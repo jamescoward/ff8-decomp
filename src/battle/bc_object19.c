@@ -1,9 +1,9 @@
 #include "common.h"
 #include "game.h"
+#include "battle.h"
 #include "battle/bc_object20.h"
 #include "battle/bc_object19.h"
 
-extern u8 D_800EE9E8[];
 extern u8 D_801032A0[];
 void func_800D5C28(s32, s32, s32, s32);
 void func_800D6D80(void);
@@ -23,7 +23,7 @@ INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object19", func_800D6D80);
  * @return Address of D_800EE9E8 as an integer.
  */
 s32 func_800D6E8C(void) {
-    return (s32)D_800EE9E8;
+    return (s32)&D_800EE9E8;
 }
 
 /**
@@ -142,7 +142,9 @@ INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object19", func_800D8CB4);
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object19", func_800D8D7C);
 
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object19", func_800D8E88);
+BattleCommandArgument *func_800D8E88(s32 arg0) {
+    return g_battleChars.chars[arg0].magicArgs;
+}
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object19", func_800D8EAC);
 
