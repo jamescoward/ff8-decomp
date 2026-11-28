@@ -16,7 +16,6 @@ extern u8 D_800F085C[];
 extern u8 D_800F0830[];
 extern u8 D_800F1668[];
 extern u8 D_800E3DA8[];
-extern u8 D_800F05F0[];
 extern u8 D_800F0854[];
 extern u8 D_80170000[];
 
@@ -44,6 +43,16 @@ typedef struct func_800B872C_arg0 {
     /** 0x00 */ s32 unk0;
     /** 0x04 */ s32 unk4;
 } func_800B872C_arg0;
+
+typedef struct D_800F05F0_Entry {
+    /** 0x00 */ u8 unk0;
+    /** 0x01 */ u8 unk1;
+    /** 0x02 */ u8 pad2[0x32];
+} D_800F05F0_Entry;
+
+#define D_800F05F0_COUNT 11
+
+extern D_800F05F0_Entry D_800F05F0[D_800F05F0_COUNT];
 
 s32 func_800B49D8(func_800B49D8_arg0 *arg0) {
     func_800B49D8_entry *entry;
@@ -744,7 +753,16 @@ s32 func_800B91CC(void) {
  *
  * @return Pointer to free slot, or 0 if none found.
  */
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object10", func_800B91E4);
+D_800F05F0_Entry *func_800B91E4(void) {
+    s32 i;
+
+    for (i = 0; i < D_800F05F0_COUNT; i++) {
+        if (D_800F05F0[i].unk1 == 0) {
+            return &D_800F05F0[i];
+        }
+    }
+    return NULL;
+}
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object10", func_800B921C);
 
@@ -786,16 +804,17 @@ INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object10", func_800BAD28);
  * @param a0 ID to match against (also checks a0 + 0x1000).
  */
 void func_800BAE28(s32 a0) {
-    u8 *base = (u8 *)(s32)D_800F05F0;
+    D_800F05F0_Entry *entry = D_800F05F0;
     s32 i = 0;
     s32 match2 = a0 + 0x1000;
+
     do {
-        if (base[0] == a0 || base[0] == match2) {
-            base[1] = 0;
+        if (entry->unk0 == a0 || entry->unk0 == match2) {
+            entry->unk1 = 0;
         }
         i++;
-        base += 0x34;
-    } while (i < 11);
+        entry++;
+    } while (i < D_800F05F0_COUNT);
 }
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object10", func_800BAE6C);
