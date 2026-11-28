@@ -9,6 +9,16 @@
   "status": "matched",
   "updated": "2026-11-28"
  },
+ "asm/ovl/battle/nonmatchings/bc_object10/func_800B6764": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "haiku",
+  "notes": [
+   "Reads the s16 at +2 of its argument: 0x3EA or 0x3EB allocates a task through func_800B853C with func_800B6584 or func_800B66E0 as its step, clears the task's byte at +0xD and stores the argument at +0x10; returns 8. Any other value writes through an uninitialised pointer in the original too (a switch with no default)."
+  ],
+  "status": "matched",
+  "updated": "2026-11-28"
+ },
  "asm/ovl/battle/nonmatchings/bc_object10/func_800B872C": {
   "attempts": 1,
   "best_diff": 0,
@@ -37,6 +47,26 @@
   "status": "skipped",
   "updated": "2026-11-28"
  },
+ "asm/ovl/battle/nonmatchings/bc_object11/func_800BC88C": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "haiku",
+  "notes": [
+   "Reads two bits from a little-endian bit stream (byte pointer at +0, bit index at +4), advances the stream by two bits, looks the two bits up in the byte table D_800E3F14, and returns func_800BC818(stream, that count), which reads that many more bits."
+  ],
+  "status": "matched",
+  "updated": "2026-11-28"
+ },
+ "asm/ovl/battle/nonmatchings/bc_object11/func_800BD1B4": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "haiku",
+  "notes": [
+   "Follows arg0->+4->+0 to a table whose first byte is a record count; for each 0x30-byte record from +0x10 it calls CompMatrix(arg1, &record->matrix at +0x10, same) in place."
+  ],
+  "status": "matched",
+  "updated": "2026-11-28"
+ },
  "asm/ovl/battle/nonmatchings/bc_object12/func_800BFF38": {
   "attempts": 1,
   "model": "sonnet",
@@ -52,6 +82,26 @@
   "model": "sonnet",
   "notes": [
    "Runs one step of a battle entity's script: resolves the cursor from the slot's mesh table, runs commands through func_800C2CBC with three callbacks, steps and checks animations, saves the cursor offset, then calls func_800C2AB0 on a flagged path, fires a pending event and increments a per-entity counter."
+  ],
+  "status": "matched",
+  "updated": "2026-11-28"
+ },
+ "asm/ovl/battle/nonmatchings/bc_object12/func_800C29C4": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "haiku",
+  "notes": [
+   "Does nothing when the slot's byte at +4 is 0x8F. Otherwise, when func_800C0CB8(slot, arg1) returns nonzero it resets the slot's entity at +0x74 (stores arg1 at +0, clears +3, +0x2A and +0x2E, sets +0x2C to 1); when it returns 0 it sets bit 0x40 of the entity's +0x2C."
+  ],
+  "status": "matched",
+  "updated": "2026-11-28"
+ },
+ "asm/ovl/battle/nonmatchings/bc_object14/func_800C66E4": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "haiku",
+  "notes": [
+   "Resets the GTE (InitGeom, offset 0xA0,0x6C, screen distance 0x200), zeroes two halfwords of D_800FA504, stores 0x200 to D_800FA500, sets bit 0x4 of D_800EEC5C and writes 0x11 to D_800FA4F8."
   ],
   "status": "matched",
   "updated": "2026-11-28"
@@ -116,6 +166,14 @@
   "status": "skipped",
   "updated": "2026-11-28"
  },
+ "asm/ovl/battle/nonmatchings/bc_object16/func_800CF38C": {
+  "attempts": 0,
+  "notes": [
+   "Reads or writes the battle scratchpad through $gp, which plain C can't express. Waiting on a decision about a macro for $gp-relative scratchpad access."
+  ],
+  "status": "skipped",
+  "updated": "2026-11-28"
+ },
  "asm/ovl/battle/nonmatchings/bc_object16/func_800CF4D4": {
   "attempts": 0,
   "notes": [
@@ -142,6 +200,22 @@
   "status": "matched",
   "updated": "2026-11-28"
  },
+ "asm/ovl/battle/nonmatchings/bc_object17/func_800D0868": {
+  "attempts": 0,
+  "notes": [
+   "Split wrong: starts mid-function (reads $v1, $a3 and $t0 without setting them), so it's the tail of the function before it. Needs a splat config change."
+  ],
+  "status": "skipped",
+  "updated": "2026-11-28"
+ },
+ "asm/ovl/battle/nonmatchings/bc_object17/func_800D0904": {
+  "attempts": 0,
+  "notes": [
+   "Thread entry that sets $gp to the scratchpad (0x1F800390) itself, which plain C can't express."
+  ],
+  "status": "skipped",
+  "updated": "2026-11-28"
+ },
  "asm/ovl/battle/nonmatchings/bc_object17/func_800D0B0C": {
   "attempts": 0,
   "notes": [
@@ -158,6 +232,24 @@
    "Returns the address of abilityCommands[D_80103308.unk13] of battle character D_80103308.unk14."
   ],
   "status": "matched",
+  "updated": "2026-11-28"
+ },
+ "asm/ovl/battle/nonmatchings/bc_object18/func_800D6294": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "haiku",
+  "notes": [
+   "If bit 0x40 of the scratchpad halfword at 0x1F8003AE is set, walks the nine 20-byte entries of D_80102E78 and, for each with a callback at +0xC, sets arg1 = callback(arg0, arg1, entry); returns arg1. D_80102E78 is still declared u8[] and used through integer offsets by its matched neighbours."
+  ],
+  "status": "matched",
+  "updated": "2026-11-28"
+ },
+ "asm/ovl/battle/nonmatchings/bc_object18/func_800D674C": {
+  "attempts": 0,
+  "notes": [
+   "Reads or writes the battle scratchpad through $gp, which plain C can't express. Waiting on a decision about a macro for $gp-relative scratchpad access."
+  ],
+  "status": "skipped",
   "updated": "2026-11-28"
  },
  "asm/ovl/battle/nonmatchings/bc_object19/func_800D87B8": {
@@ -194,6 +286,26 @@
   "model": "haiku",
   "notes": [
    "Returns the halfword D_80103162 when arg0 is nonzero, else D_80103160."
+  ],
+  "status": "matched",
+  "updated": "2026-11-28"
+ },
+ "asm/ovl/battle/nonmatchings/bc_object20/func_800DC030": {
+  "attempts": 2,
+  "best_diff": 12,
+  "model": "haiku,sonnet",
+  "notes": [
+   "Calls func_800DBF84 on the low byte of arg0 and the low half of arg2, then func_800DAD34 on the low half of arg1 and that result, returning the low 16 bits. Target keeps arg0 and arg1 in s0/s1 across the first call although nothing reads arg0 afterwards; no natural C found that does that."
+  ],
+  "status": "nonmatching",
+  "updated": "2026-11-28"
+ },
+ "asm/ovl/battle/nonmatchings/bc_object21/func_800DF6AC": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "haiku",
+  "notes": [
+   "Registers func_800DF4E4 through func_800D5C28 in slot 8, calls func_800D5D08(8, 3), writes 0xC5 to D_801031A0, 0x5F/0x80/0x10 to halfwords 0, 2 and 3 of D_80103198, and clears D_80103191. Matched by the permuter after Haiku got to 2: a local holding 0x80 fixes the scheduling."
   ],
   "status": "matched",
   "updated": "2026-11-28"
