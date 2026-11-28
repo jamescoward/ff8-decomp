@@ -27,6 +27,26 @@ typedef struct {
 
 s16 func_800BC818(func_800BC88C_arg0 *arg0, s16 arg1);
 
+typedef struct {
+    /** 0x00 */ u8 unk00[0x10];
+    /** 0x10 */ MATRIX unk10;
+} func_800BD1B4_entry;
+
+typedef struct {
+    /** 0x00 */ u8 unk0;
+    /** 0x01 */ u8 unk1[0x0F];
+    /** 0x10 */ func_800BD1B4_entry entries[1];
+} func_800BD1B4_table;
+
+typedef struct {
+    /** 0x0 */ func_800BD1B4_table *unk0;
+} func_800BD1B4_arg0_unk4;
+
+typedef struct {
+    /** 0x0 */ s32 unk0;
+    /** 0x4 */ func_800BD1B4_arg0_unk4 *unk4;
+} func_800BD1B4_arg0;
+
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object11", func_800BAEE8);
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object11", func_800BB024);
@@ -144,7 +164,16 @@ s32 func_800BD06C(BattleEffectSlot *slot) {
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object11", func_800BD0B4);
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object11", func_800BD1B4);
+void func_800BD1B4(func_800BD1B4_arg0 *arg0, MATRIX *arg1) {
+    func_800BD1B4_table *table = arg0->unk4->unk0;
+    func_800BD1B4_entry *entry = table->entries;
+    s32 i;
+
+    for (i = 0; i < table->unk0; i++) {
+        CompMatrix(arg1, &entry->unk10, &entry->unk10);
+        entry++;
+    }
+}
 
 /**
  * @brief Call func_800C00D8 with fields from the D_800F16A4 pointer.
