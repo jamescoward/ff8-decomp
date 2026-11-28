@@ -16,8 +16,36 @@ extern u8 D_800F16BC[];
 extern u8 D_800F1468[];
 extern u8 D_800F1668[];
 extern u8 D_800EEC58[];
+extern u8 D_800E3F14[];
 
 s32 func_800C42FC(void);
+
+typedef struct {
+    /** 0x0 */ u8 *unk0;
+    /** 0x4 */ s32 unk4;
+} func_800BC88C_arg0;
+
+s16 func_800BC818(func_800BC88C_arg0 *arg0, s16 arg1);
+
+typedef struct {
+    /** 0x00 */ u8 unk00[0x10];
+    /** 0x10 */ MATRIX unk10;
+} func_800BD1B4_entry;
+
+typedef struct {
+    /** 0x00 */ u8 unk0;
+    /** 0x01 */ u8 unk1[0x0F];
+    /** 0x10 */ func_800BD1B4_entry entries[1];
+} func_800BD1B4_table;
+
+typedef struct {
+    /** 0x0 */ func_800BD1B4_table *unk0;
+} func_800BD1B4_arg0_unk4;
+
+typedef struct {
+    /** 0x0 */ s32 unk0;
+    /** 0x4 */ func_800BD1B4_arg0_unk4 *unk4;
+} func_800BD1B4_arg0;
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object11", func_800BAEE8);
 
@@ -66,7 +94,21 @@ void func_800BC7D4(BattleEffectSlot *slot) {
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object11", func_800BC818);
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object11", func_800BC88C);
+s16 func_800BC88C(func_800BC88C_arg0 *arg0) {
+    u8 *ptr = arg0->unk0;
+    s32 bitIndex = arg0->unk4;
+    s32 bits = ((ptr[0] | (ptr[1] << 8)) >> bitIndex) & 3;
+    s32 nextIndex;
+
+    if (bitIndex < 6) {
+        nextIndex = bitIndex + 2;
+    } else {
+        arg0->unk0 = ptr + 1;
+        nextIndex = (arg0->unk4 + 2) & 7;
+    }
+    arg0->unk4 = nextIndex;
+    return func_800BC818(arg0, D_800E3F14[bits]);
+}
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object11", func_800BC908);
 
@@ -122,7 +164,16 @@ s32 func_800BD06C(BattleEffectSlot *slot) {
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object11", func_800BD0B4);
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object11", func_800BD1B4);
+void func_800BD1B4(func_800BD1B4_arg0 *arg0, MATRIX *arg1) {
+    func_800BD1B4_table *table = arg0->unk4->unk0;
+    func_800BD1B4_entry *entry = table->entries;
+    s32 i;
+
+    for (i = 0; i < table->unk0; i++) {
+        CompMatrix(arg1, &entry->unk10, &entry->unk10);
+        entry++;
+    }
+}
 
 /**
  * @brief Call func_800C00D8 with fields from the D_800F16A4 pointer.

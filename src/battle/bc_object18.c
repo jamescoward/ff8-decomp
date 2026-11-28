@@ -1,6 +1,7 @@
 #include "common.h"
 #include "gamestate.h"
 #include "battle.h"
+#include "psxsdk/libetc.h"
 
 extern u8 D_80102E40[];
 extern u8 D_80102E70[];
@@ -43,6 +44,24 @@ typedef struct {
 } D_80103308_Struct;
 
 extern D_80103308_Struct D_80103308;
+
+#define FUNC_800D6294_FLAG_40 0x40
+
+typedef struct {
+    /** 0x00 */ u8 pad0[0x1E];
+    /** 0x1E */ u16 unk1E;
+} func_800D6294_scratch;
+
+typedef struct func_800D6294_entry {
+    /** 0x00 */ s32 unk00;
+    /** 0x04 */ u8 unk04[4];
+    /** 0x08 */ s32 unk08;
+    /** 0x0C */ s32 (*unk0C)(s32, s32, struct func_800D6294_entry *);
+    /** 0x10 */ s8 unk10;
+    /** 0x11 */ s8 unk11;
+    /** 0x12 */ u8 unk12;
+    /** 0x13 */ u8 unk13;
+} func_800D6294_entry;
 
 /**
  * @brief Initialize 3 entries in D_80103420 table and register task handlers.
@@ -569,7 +588,24 @@ INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object18", func_800D60A0);
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object18", func_800D60F4);
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object18", func_800D6294);
+s32 func_800D6294(s32 arg0, s32 arg1) {
+    func_800D6294_scratch *spad;
+    func_800D6294_entry *entry;
+    s32 i;
+
+    entry = (func_800D6294_entry *)D_80102E78;
+    spad = (func_800D6294_scratch *)getScratchAddr(0xE4);
+    if (spad->unk1E & FUNC_800D6294_FLAG_40) {
+        // The count runs downwards while the table is walked upwards; the ascending loop does not match.
+        for (i = 9; i > 0; i--) {
+            if (entry->unk0C != NULL) {
+                arg1 = entry->unk0C(arg0, arg1, entry);
+            }
+            entry++;
+        }
+    }
+    return arg1;
+}
 
 /**
  * @brief Clear all 9 display slots and reset scratchpad bit 5.

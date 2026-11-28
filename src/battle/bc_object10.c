@@ -54,6 +54,22 @@ typedef struct D_800F05F0_Entry {
 
 extern D_800F05F0_Entry D_800F05F0[D_800F05F0_COUNT];
 
+typedef struct func_800B6764_arg0 {
+    /** 0x00 */ u8 pad0[0x2];
+    /** 0x02 */ s16 unk2;
+} func_800B6764_arg0;
+
+typedef struct func_800B6764_handler {
+    /** 0x00 */ u8 pad0[0xD];
+    /** 0x0D */ u8 unkD;
+    /** 0x0E */ u8 padE[2];
+    /** 0x10 */ func_800B6764_arg0 *unk10;
+} func_800B6764_handler;
+
+s32 func_800B6584(func_800B6764_handler *arg0);
+s32 func_800B66E0(func_800B6764_handler *arg0);
+void *func_800B853C(void *task);
+
 s32 func_800B49D8(func_800B49D8_arg0 *arg0) {
     func_800B49D8_entry *entry;
     BattleEffectSlot *slot;
@@ -309,7 +325,21 @@ INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object10", func_800B6584);
  */
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object10", func_800B66E0);
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object10", func_800B6764);
+s32 func_800B6764(func_800B6764_arg0 *arg0) {
+    func_800B6764_handler *handler;
+
+    switch (arg0->unk2) {
+    case 0x3EA:
+        handler = func_800B853C(func_800B6584);
+        break;
+    case 0x3EB:
+        handler = func_800B853C(func_800B66E0);
+        break;
+    }
+    handler->unkD = 0;
+    handler->unk10 = arg0;
+    return 8;
+}
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object10", func_800B67D4);
 

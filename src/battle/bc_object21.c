@@ -9,8 +9,8 @@ extern u8 D_80103184[];
 extern u8 D_80103188[];
 extern u8 D_80103230[];
 extern u8 D_80103340[];
-extern u8 D_801031A0[];
-extern u8 D_80103198[];
+extern s16 D_801031A0;
+extern s16 D_80103198[];
 extern u8 D_80103191[];
 void func_800D5C28(s32, s32, s32, s32);
 void func_800D5D08(s32, s32);
@@ -164,7 +164,18 @@ INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object21", func_800DF4E4);
  * parameters: D_801031A0=0xC5, D_80103198=0x5F, D_8010319C=0x80,
  * D_8010319E=0x10, D_80103191=0.
  */
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object21", func_800DF6AC);
+void func_800DF6AC(void) {
+    s32 temp;
+
+    func_800D5C28(8, 0, (s32)func_800DF4E4, 0);
+    func_800D5D08(8, 3);
+    D_801031A0 = 0xC5;
+    temp = 0x80;
+    D_80103198[0] = 0x5F;
+    D_80103198[2] = temp;
+    D_80103198[3] = 0x10;
+    D_80103191[0] = 0;
+}
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object21", func_800DF718);
 
