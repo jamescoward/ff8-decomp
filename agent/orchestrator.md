@@ -9,18 +9,25 @@ You are the reviewer for every match. Workers match; you judge.
 
 ## 1. Get on the work branch
 
-```
-git fetch origin main agent-work || git fetch origin main
-git checkout agent-work 2>/dev/null || git checkout -b agent-work origin/main
-git merge --no-edit origin/main
-```
+Each run works on its own branch, `agent-run-<YYYYMMDD-HHMM>` in UTC, started from the latest
+`main`. The session that starts the run usually names it; if it gave you a different branch
+name, use the one it gave.
 
-If the merge conflicts, abort it, push nothing, report the conflict, and stop.
+First, look for pull requests still open from earlier runs (head branches starting with
+`agent-run-`, or `agent-work`). For each one, oldest first: if it merges cleanly and its
+description says `make full` passed, squash-merge it as in Finish step 5. If it doesn't
+merge cleanly, leave it open and mention it in your reply. Then:
+
+```
+git fetch origin main
+git checkout -B <your branch> origin/main
+```
 
 ## 2. Check the baseline
 
 If `asm/` or `build/` is missing, the setup script didn't run: run
-`bash tools/agent/setup-cloud.sh`. Setup splits from `main`, so `agent-work` may list effect
+`bash tools/agent/setup-cloud.sh`. If setup ran before an earlier pull request was merged in
+step 1, `main` may now list effect
 overlays in `EFFECTS` that have no asm yet. Split those:
 
 ```
@@ -82,24 +89,24 @@ One function at a time. Never two workers at once.
    larger), how often Haiku failed where Sonnet then succeeded, and the most common reasons
    for review rejections. Commit `agent/state.json` and `agent/pilot.md` together
    ("Update agent state").
-3. `git -c push.negotiate=true push -u origin agent-work`.
-4. Open a pull request from `agent-work` to `main`, titled "Agent work <date>", not as a
+3. `git -c push.negotiate=true push -u origin <your branch>`.
+4. Open a pull request from your branch to `main`, titled "Agent work <date>", not as a
    draft. Use the GitHub tools the session has (the GitHub MCP pull request tools, or
    `gh api repos/{owner}/{repo}/pulls`; GraphQL-based `gh pr` commands may be blocked).
-   If one is still open from an earlier run (its merge failed), add this run's section to its
-   body instead. A person reads it afterwards without being a C expert, so for each function
-   the body says in plain English:
+   A person reads it afterwards without being a C expert, so for each function the body
+   says in plain English:
    - what it seems to do (no name suggestions),
    - anything unusual about the C: a cast or odd construct the match needs, a new struct
      view, a shared header it changed,
    - what review found and fixed or let through, and why.
    Then list NON_MATCHING blocks, and skipped or stuck functions with the reason.
-5. Merge the pull request into `main` with the merge method `merge`, so each function keeps
-   its own commit, and pass the SHA you pushed as the expected head. Merge only when
-   `make full` passed in step 1 on exactly what you pushed and every change in it went
+   End the body with the line "make full: Match" once step 1 passed.
+5. Squash-merge the pull request into `main` (the repository allows only squash merges),
+   with the title "Agent work <date>" and the SHA you pushed as the expected head. Merge only
+   when `make full` passed in step 1 on exactly what you pushed and every change in it went
    through review. If this run committed nothing but `agent/state.json` and `agent/pilot.md`,
    merge it all the same. If the merge fails (a conflict, or `main` moved), leave the pull
-   request open and say so in the reply; the next run merges `main` in and tries again.
+   request open and say so in the reply; the next run tries again in its step 1.
 6. Reply with a short summary: functions tried, matched, NON_MATCHING, stuck, skipped, which
    worker model got each, and anything a person needs to look at.
 
@@ -111,5 +118,5 @@ One function at a time. Never two workers at once.
 - No match statuses in the message, no AI attribution lines, as AGENTS.md says.
 - Never commit anything under `rom/`, `original/`, `asm/`, `build/`, `expected/` or `permuter/`.
 - Never push to `main`: changes reach it only by merging the pull request in Finish. Never
-  force-push or rewrite history that's already pushed.
+  force-push or rewrite history that's already pushed. Push only to your own run branch.
 - Never commit `emu/` or a memory card or savestate.
