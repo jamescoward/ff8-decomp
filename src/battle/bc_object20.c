@@ -304,7 +304,17 @@ INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object20", func_800DBF9C);
  * @param a2 Mask source value (16-bit).
  * @return Matched bit position, masked to 16 bits.
  */
+#ifdef NON_MATCHING
+s32 func_800DC030(s32 arg0, s32 arg1, s32 arg2) {
+    s32 mask;
+
+    mask = func_800DBF84(arg0 & 0xFF, arg2 & 0xFFFF);
+    arg1 = func_800DAD34(arg1 & 0xFFFF, mask & 0xFFFF);
+    return arg1 & 0xFFFF;
+}
+#else
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object20", func_800DC030);
+#endif
 
 /**
  * @brief Initialize 7 entries of D_801030F0 table (stride 0x10).
