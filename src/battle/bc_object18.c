@@ -6,7 +6,6 @@ extern u8 D_80102E40[];
 extern u8 D_80102E70[];
 extern u8 D_80102E78[];
 extern u8 D_80103240[];
-extern u8 D_80103308[];
 extern u8 D_80103420[];
 extern u8 D_8007873E[];
 void func_800D18B0(void);
@@ -20,6 +19,30 @@ void func_800D33F8(void);
 void func_800D3A00(void);
 void func_800A5F24(s32, s32);
 void func_800A2360(s32);
+
+typedef struct {
+    /** 0x00 */ u8 unk00[0x10];
+    /** 0x10 */ s16 unk10;
+    /** 0x12 */ u8 unk12;
+    /** 0x13 */ u8 unk13;
+    /** 0x14 */ s8 unk14;
+    /** 0x15 */ s8 unk15;
+    /** 0x16 */ u8 unk16;
+    /** 0x17 */ u8 unk17;
+    /** 0x18 */ s16 unk18;
+    /** 0x1A */ u8 unk1A;
+    /** 0x1B */ u8 unk1B;
+    /** 0x1C */ u8 unk1C[5];
+    /** 0x21 */ u8 unk21;
+    /** 0x22 */ u8 unk22;
+    /** 0x24 */ s16 unk24;
+    /** 0x26 */ s16 unk26;
+    /** 0x28 */ s16 unk28;
+    /** 0x2A */ u8 unk2A;
+    /** 0x2B */ u8 unk2B;
+} D_80103308_Struct;
+
+extern D_80103308_Struct D_80103308;
 
 /**
  * @brief Initialize 3 entries in D_80103420 table and register task handlers.
@@ -172,7 +195,9 @@ void func_800D3BB8(void) {
  *
  * @return Pointer to entity field (as integer).
  */
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object18", func_800D3C14);
+BattleCommand *func_800D3C14(void) {
+    return &g_battleChars.chars[D_80103308.unk14].abilityCommands[D_80103308.unk13];
+}
 
 /**
  * @brief Return the address of D_80102E40.
@@ -305,9 +330,8 @@ INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object18", func_800D4038);
  * @return Battle state byte or -1.
  */
 s32 func_800D40EC(void) {
-    s32 base = (s32)D_80103308;
-    if (*(s16 *)(base + 0x10) == 0x1000) {
-        return *(s8 *)(base + 0x14);
+    if (D_80103308.unk10 == 0x1000) {
+        return D_80103308.unk14;
     }
     return -1;
 }
@@ -321,9 +345,8 @@ s32 func_800D40EC(void) {
  * @return Battle state byte or -1.
  */
 s32 func_800D4110(void) {
-    s32 base = (s32)D_80103308;
-    if (*(s16 *)(base + 0x10) != 0) {
-        return *(s8 *)(base + 0x14);
+    if (D_80103308.unk10 != 0) {
+        return D_80103308.unk14;
     }
     return -1;
 }
@@ -387,7 +410,7 @@ INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object18", func_800D568C);
  * @param a1 Second argument passed through.
  */
 void func_800D581C(s32 a0, s32 a1) {
-    func_800D568C(a0, a1, D_80103308);
+    func_800D568C(a0, a1, &D_80103308);
 }
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object18", func_800D5840);
@@ -399,24 +422,23 @@ INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object18", func_800D5840);
  * in the battle state structure.
  */
 void func_800D5ADC(void) {
-    s32 base = (s32)D_80103308;
-    *(u8 *)(base + 0x21) = 0x40;
-    *(u8 *)(base + 0x22) = 0x38;
-    *(u16 *)(base + 0x26) = 0x40;
-    *(u16 *)(base + 0x10) = 0;
-    *(u8 *)(base + 0x12) = 0;
-    *(u8 *)(base + 0x13) = 0;
-    *(u8 *)(base + 0x16) = 0;
-    *(u8 *)(base + 0x17) = 0;
-    *(u8 *)(base + 0x1A) = 0;
-    *(u16 *)(base + 0x24) = 0;
-    *(u16 *)(base + 0x28) = 0;
-    *(u16 *)(base + 0x18) = 0;
-    *(u8 *)(base + 0x1B) = 0;
-    *(s8 *)(base + 0x14) = -1;
-    *(s8 *)(base + 0x15) = -1;
-    *(u16 *)(base + 0x10) = 0;
-    *(u8 *)(base + 0x2B) = 0;
+    D_80103308.unk21 = 0x40;
+    D_80103308.unk22 = 0x38;
+    D_80103308.unk26 = 0x40;
+    D_80103308.unk10 = 0;
+    D_80103308.unk12 = 0;
+    D_80103308.unk13 = 0;
+    D_80103308.unk16 = 0;
+    D_80103308.unk17 = 0;
+    D_80103308.unk1A = 0;
+    D_80103308.unk24 = 0;
+    D_80103308.unk28 = 0;
+    D_80103308.unk18 = 0;
+    D_80103308.unk1B = 0;
+    D_80103308.unk14 = -1;
+    D_80103308.unk15 = -1;
+    D_80103308.unk10 = 0;
+    D_80103308.unk2B = 0;
 }
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object18", func_800D5B3C);
