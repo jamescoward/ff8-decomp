@@ -1,10 +1,9 @@
 #include "common.h"
 #include "game.h"
+#include "battle.h"
 #include "battle/bc_object20.h"
 #include "battle/bc_object19.h"
 
-extern u8 D_800EE9E8[];
-extern u8 D_801032A0[];
 void func_800D5C28(s32, s32, s32, s32);
 void func_800D6D80(void);
 
@@ -23,7 +22,7 @@ INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object19", func_800D6D80);
  * @return Address of D_800EE9E8 as an integer.
  */
 s32 func_800D6E8C(void) {
-    return (s32)D_800EE9E8;
+    return (s32)&D_800EE9E8;
 }
 
 /**
@@ -39,9 +38,9 @@ s32 func_800D6E8C(void) {
  * @param a3 Third parameter (passed on stack).
  */
 void func_800D6E98(s32 a0, s32 a1, s32 a2, s32 a3) {
-    s32 base = (s32)D_801032A0;
+    D_801032A0_Struct *base = &D_801032A0;
     func_800DA3F0(a0, a1, 4, a2, 1, a3);
-    *(s32 *)(base + 8) = (s32)getItemDesc;
+    base->unk08 = getItemDesc;
     func_800D5C28(2, (s32)func_800D90B4, (s32)func_800D6D80, (s32)func_800DC0CC);
     func_800D90B4();
 }
@@ -142,7 +141,9 @@ INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object19", func_800D8CB4);
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object19", func_800D8D7C);
 
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object19", func_800D8E88);
+BattleCommandArgument *func_800D8E88(s32 arg0) {
+    return g_battleChars.chars[arg0].magicArgs;
+}
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object19", func_800D8EAC);
 
@@ -153,13 +154,13 @@ INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object19", func_800D8EAC);
  * D_801032A0[0x34 + i] to zero.
  */
 void func_800D8F54(void) {
-    u8 *base = D_801032A0;
+    D_801032A0_Struct *base = &D_801032A0;
     s32 i = 0;
-    if (base[0x24] != 0) {
+    if (base->unk24 != 0) {
         do {
-            *(u8 *)(base + i + 0x34) = 0;
+            base->unk34[i] = 0;
             i++;
-        } while (i < base[0x24]);
+        } while (i < base->unk24);
     }
 }
 

@@ -3,12 +3,30 @@
 
 #include "common.h"
 
+typedef struct {
+    /** 0x00 */ u8 unk0[8];
+} D_801032A0_unkC;
+
+typedef struct {
+    /** 0x00 */ u8 pad00[8];
+    /** 0x08 */ u8 *(*unk08)(s32);
+    /** 0x0C */ D_801032A0_unkC unk0C;
+    /** 0x14 */ u8 pad14[0x10];
+    /** 0x24 */ u8 unk24;
+    /** 0x25 */ u8 pad25[0xF];
+    /** 0x34 */ u8 unk34[1]; // indexed up to the count at 0x24, so it runs past this size
+} D_801032A0_Struct;
+
+extern D_801032A0_Struct D_801032A0;
+
 /**
  * @file
  * @brief Battle entity flag and status queries.
  */
 
 void func_800D90B4(void);
+
+void func_800DA3C0(D_801032A0_unkC *arg0);
 
 /** @brief Initialize battle object 19 with its render and update callbacks. */
 void func_800DA3F0(s32, s32, s32, s32, s32, s32);

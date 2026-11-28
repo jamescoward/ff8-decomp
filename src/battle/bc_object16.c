@@ -1,6 +1,7 @@
 #include "common.h"
 #include "battle.h"
 #include "battle/bc_object16.h"
+#include "psxsdk/libetc.h"
 #include "psxsdk/libgte.h"
 #include "battle/bc_object8.h"
 #include "battle/bc_object14.h"
@@ -21,6 +22,13 @@ extern u8 D_800FB408[];
 u32 func_8009A2E0(void);
 void func_800D13CC(void);
 void func_800D5E48(void);
+
+#define FUNC_800CED0C_FLAG_10 0x10
+
+typedef struct {
+    /** 0x00 */ u8 pad0[0x1E];
+    /** 0x1E */ u16 unk1E;
+} func_800CED0C_scratch;
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object16", func_800CA078);
 
@@ -337,7 +345,17 @@ s32 func_800CECC8(void) {
  *
  * @param a0 Nonzero to set, zero to clear.
  */
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object16", func_800CED0C);
+void func_800CED0C(s32 arg0) {
+    func_800CED0C_scratch *spad;
+
+    if (arg0 != 0) {
+        spad = (func_800CED0C_scratch *)getScratchAddr(0xE4);
+        spad->unk1E |= FUNC_800CED0C_FLAG_10;
+    } else {
+        spad = (func_800CED0C_scratch *)getScratchAddr(0xE4);
+        spad->unk1E &= ~FUNC_800CED0C_FLAG_10;
+    }
+}
 
 /**
  * @brief Return the word value at D_800FB448.

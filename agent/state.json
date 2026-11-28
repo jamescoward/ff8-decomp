@@ -9,6 +9,34 @@
   "status": "matched",
   "updated": "2026-11-28"
  },
+ "asm/ovl/battle/nonmatchings/bc_object10/func_800B872C": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "haiku",
+  "notes": [
+   "Passes the word at 0x0 and the address of the list head at 0x4 to func_800B8B60, which counts the list's entries."
+  ],
+  "status": "matched",
+  "updated": "2026-11-28"
+ },
+ "asm/ovl/battle/nonmatchings/bc_object10/func_800B91E4": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "haiku",
+  "notes": [
+   "Returns the first of the 11 D_800F05F0 entries whose byte at 0x1 is zero, or NULL."
+  ],
+  "status": "matched",
+  "updated": "2026-11-28"
+ },
+ "asm/ovl/battle/nonmatchings/bc_object11/func_800BB180": {
+  "attempts": 0,
+  "notes": [
+   "Split wrong: starts mid-function (reads $t1, $v0, $a3 and $t0 without setting them), so it's the tail of the function before it. Needs a splat config change."
+  ],
+  "status": "skipped",
+  "updated": "2026-11-28"
+ },
  "asm/ovl/battle/nonmatchings/bc_object12/func_800BFF38": {
   "attempts": 1,
   "model": "sonnet",
@@ -34,6 +62,138 @@
   "model": "sonnet",
   "notes": [
    "Builds a position vector from one of four sources picked by the s16 at +0xE (slot position, copied vector, offset looked up from a slot, or slot matrix applied to a vector plus translation), allocates an entry from the D_800FB408 pool with a task from D_800EC96C, fills it and returns 2."
+  ],
+  "status": "matched",
+  "updated": "2026-11-28"
+ },
+ "asm/ovl/battle/nonmatchings/bc_object16/func_800CED0C": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "haiku",
+  "notes": [
+   "Sets bit 0x10 of the scratchpad halfword at 0x1F8003AE when arg0 is nonzero, clears it otherwise."
+  ],
+  "status": "matched",
+  "updated": "2026-11-28"
+ },
+ "asm/ovl/battle/nonmatchings/bc_object16/func_800CED9C": {
+  "attempts": 0,
+  "notes": [
+   "Reads or writes the scratchpad through $gp. Battle threads point $gp at 0x1F800390 (see func_800D05D0), so these are register-relative scratchpad accesses that plain C can't produce without inline asm or register pinning."
+  ],
+  "status": "skipped",
+  "updated": "2026-11-28"
+ },
+ "asm/ovl/battle/nonmatchings/bc_object16/func_800CEDD4": {
+  "attempts": 0,
+  "notes": [
+   "Reads or writes the scratchpad through $gp. Battle threads point $gp at 0x1F800390 (see func_800D05D0), so these are register-relative scratchpad accesses that plain C can't produce without inline asm or register pinning."
+  ],
+  "status": "skipped",
+  "updated": "2026-11-28"
+ },
+ "asm/ovl/battle/nonmatchings/bc_object16/func_800CEDF8": {
+  "attempts": 0,
+  "notes": [
+   "Reads or writes the scratchpad through $gp. Battle threads point $gp at 0x1F800390 (see func_800D05D0), so these are register-relative scratchpad accesses that plain C can't produce without inline asm or register pinning."
+  ],
+  "status": "skipped",
+  "updated": "2026-11-28"
+ },
+ "asm/ovl/battle/nonmatchings/bc_object16/func_800CF2D0": {
+  "attempts": 0,
+  "notes": [
+   "Reads or writes the scratchpad through $gp. Battle threads point $gp at 0x1F800390 (see func_800D05D0), so these are register-relative scratchpad accesses that plain C can't produce without inline asm or register pinning."
+  ],
+  "status": "skipped",
+  "updated": "2026-11-28"
+ },
+ "asm/ovl/battle/nonmatchings/bc_object16/func_800CF300": {
+  "attempts": 0,
+  "notes": [
+   "Reads or writes the scratchpad through $gp. Battle threads point $gp at 0x1F800390 (see func_800D05D0), so these are register-relative scratchpad accesses that plain C can't produce without inline asm or register pinning."
+  ],
+  "status": "skipped",
+  "updated": "2026-11-28"
+ },
+ "asm/ovl/battle/nonmatchings/bc_object16/func_800CF4D4": {
+  "attempts": 0,
+  "notes": [
+   "Reads or writes the scratchpad through $gp. Battle threads point $gp at 0x1F800390 (see func_800D05D0), so these are register-relative scratchpad accesses that plain C can't produce without inline asm or register pinning."
+  ],
+  "status": "skipped",
+  "updated": "2026-11-28"
+ },
+ "asm/ovl/battle/nonmatchings/bc_object17/func_800D05D0": {
+  "attempts": 0,
+  "notes": [
+   "Thread entry that points $gp at the scratchpad (0x1F800390) and then loops forever calling func_800CFFC4 and switchThread. Setting $gp needs inline asm and a raw scratchpad address, which the fork rules don't allow."
+  ],
+  "status": "skipped",
+  "updated": "2026-11-28"
+ },
+ "asm/ovl/battle/nonmatchings/bc_object17/func_800D0814": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "haiku",
+  "notes": [
+   "Stores byte arg1 at scratchpad 0x1F8003EB when (arg0 & 3) >= 2, else at 0x1F8003FF."
+  ],
+  "status": "matched",
+  "updated": "2026-11-28"
+ },
+ "asm/ovl/battle/nonmatchings/bc_object17/func_800D0B0C": {
+  "attempts": 0,
+  "notes": [
+   "Reads or writes the scratchpad through $gp. Battle threads point $gp at 0x1F800390 (see func_800D05D0), so these are register-relative scratchpad accesses that plain C can't produce without inline asm or register pinning."
+  ],
+  "status": "skipped",
+  "updated": "2026-11-28"
+ },
+ "asm/ovl/battle/nonmatchings/bc_object18/func_800D3C14": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "haiku",
+  "notes": [
+   "Returns the address of abilityCommands[D_80103308.unk13] of battle character D_80103308.unk14."
+  ],
+  "status": "matched",
+  "updated": "2026-11-28"
+ },
+ "asm/ovl/battle/nonmatchings/bc_object19/func_800D87B8": {
+  "attempts": 0,
+  "notes": [
+   "Reads or writes the scratchpad through $gp. Battle threads point $gp at 0x1F800390 (see func_800D05D0), so these are register-relative scratchpad accesses that plain C can't produce without inline asm or register pinning."
+  ],
+  "status": "skipped",
+  "updated": "2026-11-28"
+ },
+ "asm/ovl/battle/nonmatchings/bc_object19/func_800D8E88": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "haiku",
+  "notes": [
+   "Returns the address of the magicArgs array (offset 0x82) of battle character entry arg0."
+  ],
+  "status": "matched",
+  "updated": "2026-11-28"
+ },
+ "asm/ovl/battle/nonmatchings/bc_object20/func_800DA3C0": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "haiku",
+  "notes": [
+   "Copies an 8-byte record from arg0 into D_801032A0 at 0x0C. D_801032A0 also holds a getItemDesc-shaped callback at 0x08 and a byte count at 0x24 for a byte run at 0x34."
+  ],
+  "status": "matched",
+  "updated": "2026-11-28"
+ },
+ "asm/ovl/battle/nonmatchings/bc_object20/func_800DA62C": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "haiku",
+  "notes": [
+   "Returns the halfword D_80103162 when arg0 is nonzero, else D_80103160."
   ],
   "status": "matched",
   "updated": "2026-11-28"
