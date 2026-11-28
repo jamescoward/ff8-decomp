@@ -5,9 +5,11 @@ The backlog is every INCLUDE_ASM in src/ (the vendored Psy-Q SDK is skipped).
 State lives in agent/state.json, keyed by "<asm folder>/<function>", because
 the same func_XXXXXXXX name can exist in several overlays.
 
-Order follows the port: the core game first, effect overlays last. Inside a
-tier, functions are taken smallest first, and an overlay that is nearly
-finished goes before one that has barely started.
+Order follows the port. Functions seen running in the game come first: every
+file in agent/traces/ lists functions a traced run of the game called (see
+tools/emu). After those, the core game goes first and effect overlays last.
+Inside a tier, functions are taken smallest first, and an overlay that is
+nearly finished goes before one that has barely started.
 
 Only the effect overlays listed in EFFECTS in the Makefile are split, so the
 rest have no asm yet. Their functions come out with "needs_split": true and
@@ -38,6 +40,7 @@ from collections import Counter
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 STATE = os.path.join(ROOT, "agent", "state.json")
+TRACES = os.path.join(ROOT, "agent", "traces")
 INCLUDE_RE = re.compile(r'INCLUDE_ASM\(\s*"([^"]+)"\s*,\s*([A-Za-z0-9_]+)\s*\)')
 SIZE_RE = r"nonmatching\s+{name}\s*,\s*(0x[0-9A-Fa-f]+)"
 
@@ -142,6 +145,21 @@ def suspect_reasons(folder, name):
     return reasons
 
 
+def traced():
+    """Map (binary, function) to how many calls the traces in agent/traces/ saw."""
+    seen = Counter()
+    if not os.path.isdir(TRACES):
+        return seen
+    for fn in sorted(os.listdir(TRACES)):
+        if not fn.endswith(".txt"):
+            continue
+        for line in open(os.path.join(TRACES, fn)):
+            parts = line.split()
+            if len(parts) == 3 and not line.startswith("#"):
+                seen[(parts[0], parts[1])] += int(parts[2])
+    return seen
+
+
 def backlog():
     items = []
     for dirpath, dirnames, filenames in os.walk(os.path.join(ROOT, "src")):
@@ -171,6 +189,7 @@ def cmd_next(args):
     state = load_state()
     items = backlog()
     remaining = Counter(i["binary"] for i in items)
+    seen = traced()
     candidates = []
     for item in items:
         entry = state.get(item["key"], {})
@@ -185,11 +204,13 @@ def cmd_next(args):
             continue
         item["tier"] = tier_of(item["folder"])
         item["previous"] = entry or None
+        item["traced_calls"] = seen[(item["binary"], item["name"])]
         candidates.append(item)
-    # Never-tried before retried, then tier, then overlays already split, then
-    # nearly-finished overlays, then small first.
+    # Never-tried before retried, then functions seen in a trace, then tier,
+    # then overlays already split, then nearly-finished overlays, then small first.
     candidates.sort(key=lambda i: (
         i["previous"] is not None,
+        i["traced_calls"] == 0,
         i["tier"],
         i["needs_split"],
         remaining[i["binary"]],
@@ -235,6 +256,8 @@ def cmd_stats(args):
                       if not os.path.exists(os.path.join(ROOT, i["folder"], i["name"] + ".s")))
     print("functions in overlays not split yet: %d (%d overlays)" % (sum(unsplit.values()), len(unsplit)))
     print("agent results:", dict(statuses))
+    seen = traced()
+    print("functions seen in traces still to do: %d" % sum(1 for i in items if seen[(i["binary"], i["name"])]))
     attempts = [e.get("attempts", 0) for e in state.values() if e.get("status") == "matched"]
     if attempts:
         print("mean attempts per match: %.1f" % (sum(attempts) / len(attempts)))
