@@ -22,6 +22,7 @@ extern u8 D_80170000[];
 
 void func_800B5B48(void);
 void func_800B8314(void);
+s32 func_800B8B60(s32 a0, s32 *a1);
 s32 func_8013E000(s32);
 void func_800C2B88(u8 *);
 
@@ -38,6 +39,11 @@ typedef struct func_800B49D8_entry {
     /** 0x04 */ void (*unk4)(s16);
     /** 0x08 */ s16 unk8;
 } func_800B49D8_entry;
+
+typedef struct func_800B872C_arg0 {
+    /** 0x00 */ s32 unk0;
+    /** 0x04 */ s32 unk4;
+} func_800B872C_arg0;
 
 s32 func_800B49D8(func_800B49D8_arg0 *arg0) {
     func_800B49D8_entry *entry;
@@ -435,7 +441,9 @@ void func_800B86C0(u8 *a0, u8 *a1, u8 *a2, s32 a3) {
 void func_800B8BEC(void);
 void func_800B9078(void);
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object10", func_800B872C);
+void func_800B872C(func_800B872C_arg0 *arg0) {
+    func_800B8B60(arg0->unk0, &arg0->unk4);
+}
 
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object10", func_800B8754);
