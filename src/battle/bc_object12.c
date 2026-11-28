@@ -25,7 +25,7 @@ s32 func_800C0CB8(BattleEffectSlot *, s32);
 s32 func_800C112C(s16);
 void func_800C15EC(s16, s32);
 s32 func_800C197C(s32, u8 **);
-void func_800C29C4(s32, s32);
+static void func_800C29C4(BattleEffectSlot *arg0, s32 arg1);
 s32 func_800BD3A0(void);
 void func_800BD230(void);
 
@@ -334,7 +334,23 @@ void func_800C26B0(BattleEffectSlot *arg0) {
 
 
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object12", func_800C29C4);
+static void func_800C29C4(BattleEffectSlot *arg0, s32 arg1) {
+    EffectStruct *ptr;
+
+    if (arg0->unk4 == 0x8F) {
+        return;
+    }
+    ptr = arg0->unk074;
+    if (func_800C0CB8(arg0, arg1) == 0) {
+        ptr->unk2C |= EFFECT_STRUCT_FLAG_UNK40;
+    } else {
+        ptr->unk0 = arg1;
+        ptr->unk3 = 0;
+        ptr->unk2E = 0;
+        ptr->unk2C = 1;
+        ptr->unk2A = 0;
+    }
+}
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object12", func_800C2A38);
 
