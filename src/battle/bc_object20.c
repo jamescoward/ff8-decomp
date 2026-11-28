@@ -11,7 +11,6 @@ extern u8 D_80103058[];
 extern u8 D_8010305C[];
 extern u8 D_80103238[];
 extern u8 D_80103248[];
-extern u8 D_801032A0[];
 extern u8 D_80103070[];
 extern u8 D_801030F0[];
 extern u16 D_80103160;
@@ -41,7 +40,9 @@ void func_800D9060(u8 *a0) {
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object20", func_800D90B4);
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object20", func_800DA3C0);
+void func_800DA3C0(D_801032A0_unkC *arg0) {
+    D_801032A0.unk0C = *arg0;
+}
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object20", func_800DA3F0);
 
