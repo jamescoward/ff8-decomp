@@ -55,8 +55,8 @@ matched ones if you plan to send work upstream.
   `main`. At the end of a run it squash-merges that branch's pull request into `main`, but only
   after Opus has reviewed every change (`agent/review.md`) and `make full` reports Match. Each
   pull request says in plain English what changed, so a person can follow it afterwards and
-  revert what they disagree with. This replaces, inside the loop only, the Git rule below that the person
-  who commits must understand the code.
+  revert what they disagree with. This replaces, inside the loop only, the Git rule below that
+  the person who commits must understand the code.
 - The permuter may run without asking, at most `-j2` under `timeout 600`.
 - The naming rules don't change: nothing but locals gets a name. The agent writes what it
   thinks a function does into `agent/state.json` notes, without suggesting names, for a person
