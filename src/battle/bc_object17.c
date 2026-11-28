@@ -1,6 +1,8 @@
 #include "common.h"
 #include "ui/icon.h"
 #include "psxsdk/libapi.h"
+#include "psxsdk/libetc.h"
+#include "battle/bc_object17.h"
 
 extern u8 D_80102E10[];
 extern u8 D_80102E14[];
@@ -11,6 +13,13 @@ extern u8 D_80103420[];
 s32 func_800D134C(void);
 void intToDecStringShort(s32, u8 *, s32);
 void replaceLeadingZeros(u8 *, s32, s32, s32);
+
+typedef struct {
+    /** 0x0 */ u8 unk0;
+    /** 0x1 */ u8 unk1;
+    /** 0x2 */ u8 unk2;
+    /** 0x3 */ u8 unk3;
+} func_800D0814_scratch;
 
 /**
  * @brief Call GetPressedButtons with a1=0, pass result to applyButtonRemapTranslation.
@@ -118,7 +127,13 @@ void func_800D0714(s32 a0, s32 a1, s32 a2) {
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object17", func_800D0760);
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object17", func_800D0814);
+void func_800D0814(s32 arg0, s32 arg1) {
+    if ((arg0 & 3) >= 2) {
+        ((func_800D0814_scratch *)getScratchAddr(0xFA))->unk3 = arg1;
+    } else {
+        ((func_800D0814_scratch *)getScratchAddr(0xFF))->unk3 = arg1;
+    }
+}
 
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object17", func_800D0844);
