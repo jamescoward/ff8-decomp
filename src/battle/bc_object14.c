@@ -11,8 +11,8 @@ extern u8 D_800FA4FC[];
 extern u8 D_800E662C[];
 extern u8 D_800F1B90[];
 extern u8 D_800FA4F8[];
-extern u8 D_800FA504[];
-extern u8 D_800FA500[];
+extern s16 D_800FA504[];
+extern s16 D_800FA500;
 extern u8 D_800EEC54[];
 extern u8 D_800F02F4[];
 s32 func_800C5B1C(u8 *a0);
@@ -222,7 +222,16 @@ INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object14", func_800C65A8);
  * D_800FA500, calls SetGeomScreen with 0x200, sets D_800FA4F8 to 0x11,
  * and sets bit 2 of D_800EEC5C.
  */
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object14", func_800C66E4);
+void func_800C66E4(void) {
+    InitGeom();
+    D_800FA504[1] = 0;
+    D_800FA504[0] = 0;
+    SetGeomOffset(0xA0, 0x6C);
+    D_800FA500 = 0x200;
+    SetGeomScreen(0x200);
+    D_800EEC5C |= BATTLE_STATE_UNK004;
+    D_800FA4F8[0] = 0x11;
+}
 
 /**
  * @brief Store constant 2 to D_800FA4F8.

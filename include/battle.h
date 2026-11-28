@@ -931,6 +931,7 @@ extern BattleTint D_800EF738[];
  * @{
  */
 #define BATTLE_STATE_UNK001 0x1
+#define BATTLE_STATE_UNK004 0x4
 #define BATTLE_STATE_UNK100 0x100
 #define BATTLE_STATE_UNK200 0x200
 /** @} */
