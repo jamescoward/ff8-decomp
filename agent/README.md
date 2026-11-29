@@ -4,8 +4,8 @@ A scheduled task runs `agent/orchestrator.md` in a cloud container. The orchestr
 functions with `tools/agent/pick.py` and hands each one to `tools/agent/pi_pilot.py`, which runs
 a worker on a cheap model through pi (`agent/worker.md` is its instructions), checks the result
 with `tools/agent/lint.py` and `make verify`, and has Opus review it against `agent/review.md`.
-The orchestrator reviews what passes once more and commits to a branch of its own for the
-run, `agent-run-<date>`. At the end of the run it opens a pull request that explains
+The driver commits what passes, in batches, on a branch of its own for the run,
+`agent-run-<date>`, and the orchestrator checks those commits and gives hints. At the end of the run it opens a pull request that explains
 each change in plain English, and squash-merges it once `make full` reports Match.
 
 The scheduled task wakes a relay session, which starts the run in a fresh session on the
@@ -16,12 +16,18 @@ repository itself, which is why the relay is there.
 |------|---------|
 | `agent/orchestrator.md` | What one scheduled run does |
 | `agent/worker.md` | How a worker matches one function |
-| `tools/agent/pi_pilot.py` | Runs one worker through pi, checks and reviews its result |
+| `tools/agent/pi_pilot.py` | Runs workers through pi, one function or a batch; checks, reviews, commits and records |
 | `agent/review.md` | What a match must pass before it's committed |
 | `agent/state.json` | Attempts and results per function |
 | `tools/agent/pick.py` | Picks the next function; records results; `stats` for progress |
 | `tools/agent/lint.py` | Mechanical checks on the diff |
 | `tools/agent/setup-cloud.sh` | Container setup: toolchain, pi, disc from R2, verified build |
+
+## Pausing
+
+Open an issue with the label `agents-paused`, or a title starting with "agents-paused", and
+every run stops at its first step without changing anything. Close the issue to start the
+loop again.
 
 ## Cloud environment
 

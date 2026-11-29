@@ -5,10 +5,20 @@ something is unclear, decide, write the decision in the run log, and carry on. W
 the steps, record what happened, push, and stop. Read AGENTS.md (the fork rules at the top
 come first), CONTRIBUTING.md, `agent/worker.md` and `agent/review.md` before you start.
 
-You are the reviewer for every match. Workers match; you judge. Workers run on cheap models
-through pi, started by `tools/agent/pi_pilot.py`, never through the Agent tool.
+Workers run on a cheap model through pi, started by `tools/agent/pi_pilot.py`, never
+through the Agent tool. The driver checks each result, has Opus review it against
+`agent/review.md` (the review AGENTS.md requires), and commits and records what passes. You
+run the batches, check what they did, give hints, and finish the run. Keep your own work per
+function small: your session is the expensive part of a run, so don't read what the driver
+has already checked unless something below says to.
 
 ## 1. Get on the work branch
+
+Before anything else, check whether the loop is paused: list the open issues of the
+repository with the GitHub tools. If any has the label `agents-paused`, or a title starting
+with "agents-paused", stop at once: change nothing, run nothing else, and reply with the
+single line "Paused by issue #<number>". The owner pauses the loop this way when the week's
+usage is running low, and closes the issue to start it again.
 
 Each run works on its own branch, `agent-run-<YYYYMMDD-HHMM>` in UTC, started from the latest
 `main`. The session that starts the run usually names it; if it gave you a different branch
@@ -40,89 +50,77 @@ which binaries mismatch and stop. Never start from a broken build.
 
 ## 3. Work through functions
 
-Do up to **16 functions** this run (fewer if the session is running long). `pick.py next`
-already leaves out functions whose asm doesn't look like a whole function
-(`pick.py suspects` lists them); don't hand those to a worker. For each:
+1. `python3 tools/agent/pick.py next` shows what comes next. If it says
+   `"needs_split": true`, its effect overlay isn't split yet: add the binary to `EFFECTS` in
+   the Makefile, run `make split-<binary>` and `make verify-<binary>`. If that matches,
+   commit the Makefile ("Build <binary> by default"). If it doesn't, revert the Makefile and
+   record the function as `skipped` with the reason. The batch leaves such functions out
+   until their overlay is split.
+2. Run a batch with the Bash tool in the background (`run_in_background: true`,
+   `timeout: 7200000`), and wait for it to finish before doing anything else:
+   `python3 tools/agent/pi_pilot.py --batch 12 --max-minutes 75 --model opencode/deepseek-v4.1-flash`
+   For each function it picks, the driver:
+   - gives pi `agent/worker.md`, the picked JSON and any previous notes. A `gp_scratch`
+     function gets a NON_MATCHING block instead of a match attempt (AGENTS.md,
+     "NON_MATCHING, guarded");
+   - runs pi up to twice, 3 rounds each and at most 25 minutes in all. The second run
+     carries on from pi's `permuter/<name>/base.c`;
+   - after each round checks scope, lint, `make verify-<binary>` and the warning count, has
+     Opus review a passing change, and sends anything that fails back to pi;
+   - commits what passes, one commit per function, and records every function in
+     `agent/state.json` and as a row of `agent/pilot.md`, with its cost. It reverts what
+     doesn't pass.
 
-1. `python3 tools/agent/pick.py next` gives the function. If it says `"needs_split": true`,
-   its effect overlay isn't split yet: add the binary to `EFFECTS` in the Makefile, run
-   `make split-<binary>` and `make verify-<binary>`. If that matches, commit the Makefile
-   ("Build <binary> by default") and run `pick.py next` again for the function and its size.
-   If it doesn't, revert the Makefile, record the function as `skipped` with the reason, and
-   pick again. Don't mark the function `in_progress`: the driver picks it through
-   `pick.py next`, which leaves `in_progress` functions out.
-   If it says `"gp_scratch": true`, the function reads or writes the battle scratchpad
-   through `$gp` and can't match (AGENTS.md, "NON_MATCHING, guarded"). The driver sees the
-   flag and has the worker follow "A `$gp` scratchpad function" in `agent/worker.md`
-   instead of matching. It counts towards the 16 like any other.
-2. The worker model is `opencode/deepseek-v4.1-flash`, for retries too. It costs a small
-   fraction of `opencode/deepseek-v4-pro`, so it gets more tries instead; pro is only for
-   the hint round in step 4.
-3. Run the worker through the driver, with the Bash tool in the background
-   (`run_in_background: true`, `timeout: 7200000`), and wait for it to finish before doing
-   anything else:
-   `python3 tools/agent/pi_pilot.py --key <key> --model opencode/deepseek-v4.1-flash --rounds 3 --timeout 1200`
-   The driver gives pi `agent/worker.md`, the picked JSON and any previous notes. It checks
-   that only `src/`, `include/` and the `EFFECTS` line changed, runs lint and
-   `make verify-<binary>`, and has Opus review a match against `agent/review.md`, sending
-   failures back to pi for up to 3 rounds. It reverts anything that doesn't pass. It prints
-   the result and the end of pi's last report (`best_diff`, `complete_c`, `where_stuck`,
-   `purpose`); the full logs are in `permuter/_pi/`. Don't pass `--record`; you record in
-   step 8. Exit status 0 is a match (for a `gp_scratch` function, a NON_MATCHING block that
-   passed: the normal build matches and `NON_MATCHING=1` builds), 1 is no match, 2 means pi itself failed (key, model or
-   network): read the log, don't record the function, and if it happens twice in a row stop
-   working through functions and go to Finish, saying why in the reply. Exit status 3 means
-   pi changed git state, and the driver left everything as it was. It prints the HEAD and
-   stash list from before the run. Put them back: `git stash pop` any stash pi added (it may
-   hold your uncommitted `agent/state.json`), `git reset <that HEAD>` if HEAD moved (not
-   `--hard`, which would lose your records), then `git checkout -- src include Makefile`.
-   Record the function as `stuck` with the note "worker changed git state", and say so in
-   the reply. The driver prints a `cost:` line with what the run cost; keep it for the run
-   log.
-4. If the driver ends with no match, run it once more the same way. The second run picks up
-   pi's `permuter/<name>/base.c` and carries on from it. If that ends `stuck` with
-   `best_diff` of 20 or less: read the target asm and the worker's `permuter/<name>/base.c`
-   and diff yourself, write a concrete hint (which construct the compiler wants, what to
-   change), and run the driver once more with `--model opencode/deepseek-v4-pro` and
-   `--hint "<hint>"`. If the diff is 3 or less after that, you may let it run
+   It ends with a table of the functions and a `cost:` line, and writes
+   `permuter/_pi/batch-<time>.json`. Exit status 0 means the batch ended normally.
+   - Exit status 2: pi failed twice in a row (key, model or network). Read the last log in
+     `permuter/_pi/`, run no more batches, and go to Finish, saying why in the reply.
+   - Exit status 3: pi changed git state, and the driver left everything as it was. It
+     printed the HEAD and stash list from before that function. Put them back:
+     `git stash pop` any stash pi added (it may hold your uncommitted `agent/state.json`),
+     `git reset <that HEAD>` if HEAD moved (not `--hard`, which would lose your records),
+     then `git checkout -- src include Makefile`. Record the function as `stuck` with the
+     note "worker changed git state", run no more batches, and say so in the reply.
+
+   Run up to 3 batches this run, fewer if the session is running long.
+3. Check what each batch committed. List its commits with `git log --oneline` and look at
+   each with `git show --stat`. Read the whole diff only when:
+   - the batch table marks it "shared header";
+   - it touches more than three files;
+   - its `agent/pilot.md` row quotes something from the review;
+   - it adds a NON_MATCHING block.
+
+   If one breaks a rule in `agent/review.md`, fix it in a follow-up commit when that's a few
+   lines that keep the match ("Fix review findings in <function>"). Otherwise
+   `git revert --no-edit <sha>`, record the function as `stuck` with the reason, and say
+   what you found in its `agent/pilot.md` row.
+4. Hint rounds, for at most 3 functions per run: a function this run left `stuck` with a
+   best diff of 20 or less. Read its target asm and `permuter/<name>/base.c`, write a
+   concrete hint (which construct the compiler wants, what to change), and run:
+   `python3 tools/agent/pi_pilot.py --key <key> --model opencode/deepseek-v4-pro --tries 1 --hint "<hint>" --commit`
+   The same exit statuses apply. If the diff is 3 or less after that, you may let it run
    `timeout 600 ./permute.sh --run -j2 --asm-dir <folder> <name>` once.
-5. On a match: the driver's review already passed, but you are still the reviewer. Review
-   the change by `agent/review.md` and fix small problems yourself as it describes, then run
-   `make verify-<binary>` again. If it needs another round of matching, revert `src/`,
-   `include/` and the Makefile and run the driver once more with the reason as `--hint`; if
-   that fails too, treat it as stuck. If it passes, commit it (see Committing).
-6. On a NON_MATCHING block from a `gp_scratch` function: review it by the `$gp` rules in
-   `agent/review.md` as well, then commit it as a NON_MATCHING block. If it fails, revert
-   and record it as `stuck`; it gets no hint round, since there's no diff to bring down.
-7. On no match: the driver has already reverted `src/`. If pi reported `complete_c: yes`
-   and `agent/review.md` allows a NON_MATCHING block, build it from
-   `permuter/<name>/base.c`, check it, and commit it. Otherwise make sure `src/` is unchanged
-   (`git checkout -- src include Makefile`).
-8. Record the result, with the model's name after `opencode/`:
-   `python3 tools/agent/pick.py record <key> --status <matched|nonmatching|stuck|skipped> --model <m> --attempts 1 --best <n> --note "<where_stuck or purpose>"`.
-   Use `skipped` for functions that need something the loop can't do (a config or splat
-   change, a struct that touches many files). Say why in the note.
-9. Add a row to the run log, `agent/pilot.md` (create it with the header row if it's
-   missing):
-   `| date | key | tier | size | model(s) | diff runs | hint given | best diff | result | review rejections | lint errors | notes |`.
-   `result` is matched, nonmatching, stuck, blocked or skipped. `review rejections` counts
-   every time review found a problem, whether you fixed it or sent it back, and `notes` says
-   what it was. When it didn't match, `notes` says in a sentence what made it hard. End
-   `notes` with the cost of every driver run for the function, added up
-   (`cost: pi $0.0123, review $0.4567`).
+5. If a hint round also fails and pi reported `complete_c: yes`, and `agent/review.md` allows
+   a NON_MATCHING block, build one from `permuter/<name>/base.c`, check it, commit it, and
+   record it as `nonmatching`. Change its `agent/pilot.md` row to say so.
+6. Use `skipped` for functions that need something the loop can't do (a config or splat
+   change, a struct that touches many files), and say why in the note:
+   `python3 tools/agent/pick.py record <key> --status skipped --note "<why>"`.
 
-One function at a time. Never two workers at once.
+Never run two drivers at once.
 
 ## 4. Finish
 
 1. `make full`. If it fails, find the commit from this run that broke it, revert it, record
-   that function as `stuck` with the reason, and run `make full` again.
+   that function as `stuck` with the reason, and run `make full` again. If any batch table
+   marked a commit "shared header", also run `make split EFFECTS=all && make verify
+   EFFECTS=all`, and treat a mismatch the same way.
 2. Add a "Run summary" section under the run log table for this run, below earlier runs'
    summaries: matches per model, match rate by size band (under 0x100, 0x100-0x300,
    larger), how often the second flash run or the pro hint round matched what the first
    flash run didn't, the most common reasons for review rejections (by the driver's Opus
-   review and by yours), and the cost: pi and review spend for the run, and per matched
-   function. Commit `agent/state.json` and `agent/pilot.md` together
+   review and by your check), and the cost: pi and review spend for the run (the batch
+   `cost:` lines added up), and per matched function. Commit `agent/state.json` and `agent/pilot.md` together
    ("Update agent state").
 3. `git -c push.negotiate=true push -u origin <your branch>`.
 4. Open a pull request from your branch to `main`, titled "Agent work <date>", not as a
@@ -147,7 +145,8 @@ One function at a time. Never two workers at once.
 
 ## Committing
 
-- One commit per function, staged by name (never `git add -A`).
+- One commit per function, staged by name (never `git add -A`). The driver commits
+  functions this way itself; your own commits follow the same rules.
 - Subject in the imperative, e.g. "Decompile func_800B49D8 in bc_object10". For a
   NON_MATCHING block: "Add NON_MATCHING C for func_800B49D8".
 - No match statuses in the message, no AI attribution lines, as AGENTS.md says.
