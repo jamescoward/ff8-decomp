@@ -68,6 +68,18 @@ typedef union {
     s32 word;
 } func_800C922C_arg1;
 
+typedef struct {
+    /** 0x00 */ u8 pad00[0xC];
+    /** 0x0C */ u16 unkC;
+    /** 0x0E */ s16 unkE;
+    /** 0x10 */ s32 unk10;
+    /** 0x14 */ u8 pad14[4];
+    /** 0x18 */ s16 unk18;
+    /** 0x1A */ s16 unk1A;
+    /** 0x1C */ s32 unk1C;
+    /** 0x20 */ BattleSpriteAnim *unk20;
+} func_800C90D0_entry;
+
 #define FUNC_800C8E54_FLAG_8000 0x8000
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object15", func_800C7354); /* 0xF8 */
@@ -167,7 +179,20 @@ s32 func_800C8E54(func_800C8E54_arg0 *arg0) {
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object15", func_800C9014); /* 0xBC */
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object15", func_800C90D0); /* 0xB0 */
+void func_800C90D0(s32 arg0, s16 arg1, s16 arg2, func_800C90D0_arg3 *arg3) {
+    BattleSpriteAnim *anim;
+    func_800C90D0_entry *entry;
+
+    anim = D_800EBF24[arg3->byte];
+    entry = func_800B2A84(D_800FB408, D_800EC980[anim->flag]);
+    entry->unkC = 0;
+    entry->unkE = 3;
+    entry->unk10 = arg0;
+    entry->unk18 = arg1;
+    entry->unk1A = arg2;
+    entry->unk1C = arg3->word;
+    entry->unk20 = anim;
+}
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object15", func_800C9180); /* 0xAC */
 

@@ -118,6 +118,13 @@ typedef struct {
  */
 BattleSpriteAnim *func_800C94B8(s32 index);
 
+typedef union {
+    u8 byte;
+    s32 word;
+} func_800C90D0_arg3;
+
+void func_800C90D0(s32 arg0, s16 arg1, s16 arg2, func_800C90D0_arg3 *arg3);
+
 /** @brief Load the GTE matrices a prim at @p pos is emitted through. */
 void func_800C96E4(SVECTOR *pos, s32 scale, s16 angle);
 
