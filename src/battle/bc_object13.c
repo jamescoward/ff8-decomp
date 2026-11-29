@@ -4,15 +4,10 @@
 #include "battle/bc_object8.h"
 #include "battle/bc_object9.h"
 #include "battle/bc_object10.h"
+#include "battle/bc_object12.h"
 #include "battle/bc_object13.h"
 
-/**
- * @name Flags in the halfword at @c 0x2C of a slot's battle entity.
- * @{
- */
-#define BATTLE_ENTITY_FLAG_UNK40 0x40
-#define BATTLE_ENTITY_FLAG_UNK100 0x100
-/** @} */
+#define FUNC_800C2B88_ARG1_UNK1000 0x1000
 
 extern u8 D_800F1A90[];
 extern u8 D_800F1A94[];
@@ -66,23 +61,13 @@ typedef struct {
     /** 0x08 */ s32 unk8;
 } func_800C438C_work;
 
-/**
- * @brief Set entity rendering mode based on status flags.
- *
- * Loads the sub-entity from a0->0x74, masks a1 to clear bit 12.
- * If bit 6 of the halfword at sub-entity+0x2C is set, calls func_800C2AB0
- * to perform a full reset. Otherwise stores the masked a1 to sub-entity byte 3.
- *
- * @param a0 Entity pointer.
- * @param a1 Rendering mode value (bit 12 cleared before use).
- */
-void func_800C2B88(s32 a0, s32 a1) {
-    u8 *entity = *(u8 **)(a0 + 0x74);
-    a1 &= ~0x1000;
-    if (*(u16 *)(entity + 0x2C) & BATTLE_ENTITY_FLAG_UNK40) {
-        func_800C2AB0(a0);
+void func_800C2B88(BattleEffectSlot *arg0, s32 arg1) {
+    EffectStruct *entity = arg0->unk074;
+    arg1 &= ~FUNC_800C2B88_ARG1_UNK1000;
+    if (entity->unk2C & EFFECT_STRUCT_FLAG_UNK40) {
+        func_800C2AB0(arg0, arg1);
     } else {
-        entity[3] = a1;
+        entity->unk3 = arg1;
     }
 }
 
@@ -90,15 +75,14 @@ void func_800C2B88(s32 a0, s32 a1) {
  * @brief Reset @p slot when its entity's flags call for it.
  *
  * @param slot Entity whose flags are checked.
- * @param arg1 Ignored; the one call site passes 4.
  * @return 0 if the slot was reset, -1 if its flags did not ask for one.
  */
-s32 func_800C2BD0(BattleEffectSlot *slot, s32 unused) {
-    if (!(slot->unk074->unk2C & (BATTLE_ENTITY_FLAG_UNK40 | BATTLE_ENTITY_FLAG_UNK100))) {
+s32 func_800C2BD0(BattleEffectSlot *slot, s32 arg1) {
+    if (!(slot->unk074->unk2C & (EFFECT_STRUCT_FLAG_UNK40 | EFFECT_STRUCT_FLAG_UNK100))) {
         return -1;
     }
     
-    func_800C2AB0(slot);
+    func_800C2AB0(slot, arg1);
     return 0;
 }
 

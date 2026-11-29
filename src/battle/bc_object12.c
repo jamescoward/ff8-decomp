@@ -9,12 +9,10 @@
 #include "battle/bc_object14.h"
 #include "battle/bc_object9.h"
 
-#define EFFECT_STRUCT_FLAG_UNK01 0x1
-#define EFFECT_STRUCT_FLAG_UNK02 0x2
-#define EFFECT_STRUCT_FLAG_UNK04 0x4
-#define EFFECT_STRUCT_FLAG_UNK08 0x8
-#define EFFECT_STRUCT_FLAG_UNK40 0x40
 #define FUNC_800C26B0_SLOT_FLAG_UNK08 0x8
+#define FUNC_800BF92C_SLOT_FLAG_UNK100000 0x100000
+#define FUNC_800BF92C_SLOT_FLAG_UNK200000 0x200000
+#define FUNC_800BF92C_ARG1_UNK3 3
 
 extern BattleEffectSlot *D_800F1A54;
 extern u8 *D_800F1A58;
@@ -87,7 +85,29 @@ void func_800BF888(func_800BF888_arg0 *arg0) {
     }
 }
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object12", func_800BF92C);
+void func_800BF92C(BattleEffectSlot *arg0, s32 arg1) {
+    EffectStruct *ptr;
+
+    if (arg0->unk4 < 16) {
+        if ((arg0->unk8 & (FUNC_800BF92C_SLOT_FLAG_UNK100000 | FUNC_800BF92C_SLOT_FLAG_UNK200000)) && arg1 != FUNC_800BF92C_ARG1_UNK3) {
+            return;
+        }
+        ptr = arg0->unk074;
+        if (ptr->unk2C & (EFFECT_STRUCT_FLAG_UNK40 | EFFECT_STRUCT_FLAG_UNK100)) {
+            if (arg1 == 0) {
+                return;
+            }
+            ptr->unk2 = 1;
+            func_800C2AB0(arg0, arg1);
+        } else {
+            ptr->unk2 = 1;
+        }
+    } else if (arg1 != 0 && (arg0->unk074->unk2C & (EFFECT_STRUCT_FLAG_UNK40 | EFFECT_STRUCT_FLAG_UNK100))) {
+        func_800C2AB0(arg0, arg1);
+    } else {
+        func_800C2B88(arg0, arg1);
+    }
+}
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object12", func_800BF9EC);
 

@@ -842,6 +842,13 @@ typedef struct {
     /* 0x30 */ u8 unk30[1];
 } EffectStruct;
 
+#define EFFECT_STRUCT_FLAG_UNK01 0x1
+#define EFFECT_STRUCT_FLAG_UNK02 0x2
+#define EFFECT_STRUCT_FLAG_UNK04 0x4
+#define EFFECT_STRUCT_FLAG_UNK08 0x8
+#define EFFECT_STRUCT_FLAG_UNK40 0x40
+#define EFFECT_STRUCT_FLAG_UNK100 0x100
+
 /**
  * @brief One battle entity slot; @ref D_800EF2D0 holds seven of them.
  *
