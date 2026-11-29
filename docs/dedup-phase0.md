@@ -186,3 +186,63 @@ anything here.
   existing callers whose prototype the scratch edit had removed). Grouping
   failures: 0 of 18.
 - `make full` reports Match for every target after Phase 1.
+
+## Phase 2: shared library linked into more overlays
+
+`tools/dedup/share_lib.py` looks in each effect overlay for runs of functions
+that are copies of a whole `src/effect/lib/*.c` file, in the same order. It
+then splits the overlay's config and source around those runs, so they build
+from the library's C, as effect_027 already did. The overlay's own functions
+between runs move to `src/effect/effect_NNN_XXXX.c`, named by offset. The
+emitter and particle counts go into `include/effect/params/effect_NNN/`, read
+from the overlay's own allocators.
+
+- 182 overlays converted, every one verified with `make verify-effect_NNN`
+  and then by `make full`. None failed.
+- 4885 effect functions now build from the library's C. 36 of them were
+  already empty functions in C, so 4849 `INCLUDE_ASM`s are gone.
+- The library's C refers to its functions and globals by name. So each
+  converted overlay's symbols file now lists those names at that overlay's
+  addresses: 6231 entries, the same names the first 20 converted overlays
+  already use. `tools/agent/lint.py` flags each of them as a new name.
+- Left for later: `lib/particlestep` and `lib/list`, which have rodata of their
+  own (392 copies); overlays whose config is already split (12); and library
+  files whose copy in an overlay writes a battle global where the library
+  writes the overlay's own (mostly `lib/common`, which stays out of those
+  overlays).
+
+## Phase 3: matched C copied onto identical functions
+
+`tools/dedup/propagate.py` gives each `INCLUDE_ASM` effect function the C of a
+copy that already matches, word for word apart from symbol names. It adds
+only the headers that declare something the copy uses, and keeps a copy only
+when the overlay still matches with no new compiler warning. A copy that
+calls a function with no prototype in the target is not tried.
+
+- 1187 candidate copies, 554 matched in 73 overlays.
+- 464 were not tried, because the target has no prototype for a function the
+  copy calls. Giving the target that prototype is type work for a person or
+  the agent loop.
+- 169 were undone, because they didn't build or didn't match. Most use a type
+  or flag from the source overlay's own header.
+
+`tools/agent/pick.py` now uses `build/dedup/groups.json` when it exists. It
+offers one function per group of copies, with the number of copies still
+asm, and leaves out an effect function whose copy already has C.
+
+## After Phases 2 and 3
+
+| | Before | After |
+|-|-------:|------:|
+| Effect functions still `INCLUDE_ASM` | 38308 | 32905 |
+| Their distinct groups | 5748 | 5520 |
+| Groups with no C anywhere (the matching work left) | 5572 | 5441 |
+| Copies whose group already has C | 6823 | 1797 |
+
+Of the 1797 copies left with C elsewhere: 1106 are library copies the
+library can't be linked for yet (`lib/rot` 266, `lib/common` 263, `lib/list`
+238, `lib/particlestep` 154 and smaller ones), 633 are copies of overlay or
+core C that Phase 3 couldn't take over, and 58 are empty functions.
+
+Matching one function from each of the 5441 groups left, and sharing it,
+would cover all 32905 functions.
