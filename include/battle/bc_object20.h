@@ -35,4 +35,12 @@ void func_800DA3F0(s32, s32, s32, s32, s32, s32);
 
 void func_800DC0CC(void);
 
+void func_800DA5AC(void);
+
+u16 func_800DCAA0(s32 *arg0, s32 *arg1, u16 arg2);
+
+void func_800DA984(s32 *arg0, s32 *arg1, u16 arg2, u16 arg3);
+
+void func_800DAA30(u16 arg0);
+
 #endif /* BATTLE_BC_OBJECT20_H */

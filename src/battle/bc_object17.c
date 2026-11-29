@@ -2,7 +2,11 @@
 #include "ui/icon.h"
 #include "psxsdk/libapi.h"
 #include "psxsdk/libetc.h"
+#include "battle.h"
 #include "battle/bc_object17.h"
+#include "battle/bc_object20.h"
+#include "btl_anim.h"
+#include "gamestate.h"
 
 extern u8 D_80102E10[];
 extern u8 D_80102E14[];
@@ -143,21 +147,33 @@ INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object17", func_800D0868);
 /**
  * @brief Wrapper for setFocusedDialog.
  */
-void func_800D08C4(void) {
-    setFocusedDialog();
+void func_800D08C4(s32 arg0) {
+    setFocusedDialog(arg0);
 }
 
 /**
  * @brief Wrapper for renderDisplay.
  */
-void func_800D08E4(void) {
-    renderDisplay();
+void func_800D08E4(s32 arg0) {
+    renderDisplay(arg0);
 }
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object17", func_800D0904);
 
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object17", func_800D0970);
+void func_800D0970(P_TAG *arg0, DRAWENV *arg1, s32 arg2) {
+    s32 xyWords[8];
+    s32 unused[8];
+    u16 result;
+
+    g_activeDrawEnv = arg1;
+    func_800D08E4(arg2);
+    func_800D0904(arg0);
+    func_800DA5AC();
+    result = func_800DCAA0(xyWords, unused, D_800EF724);
+    func_800DA984(xyWords, unused, D_800EF724, result);
+    func_800DAA30(D_800EF724);
+}
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object17", func_800D09F0);
 
