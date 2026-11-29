@@ -533,5 +533,13 @@
   ],
   "status": "matched",
   "updated": "2026-11-29"
+ },
+ "asm/ovl/menumgc/nonmatchings/menumgc/func_801E6CCC": {
+  "attempts": 0,
+  "notes": [
+   "dedup copy of menuitem:0x801E3288"
+  ],
+  "status": "matched",
+  "updated": "2026-11-29"
  }
 }

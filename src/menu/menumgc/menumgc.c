@@ -8,6 +8,7 @@
 #include "menu.h"
 #include "menumain.h"
 #include "menumain2.h"
+#include "menumain2b.h"
 #include "menumain3.h"
 #include "card.h"
 #include "menumgc.h"
@@ -21,6 +22,7 @@ extern s32 findNthSetBit(s32 a0, s32 a1);
 
 /* --- Prototypes for this unit's own functions --- */
 s32 func_801E5D64(s32 charA, s32 charB, s32 slotA, s32 slotB);
+static s32 func_801E6CCC(s32 entityId);
 s32 func_801E5E74(s32 fromChar, s32 toChar);
 s32 func_801E5F5C(s32 charIdx, s32 spellId);
 s32 func_801E6058(s32 charIdx, s32 spellId);
@@ -499,7 +501,22 @@ INCLUDE_ASM("asm/ovl/menumgc/nonmatchings/menumgc", func_801E6B8C);
  * @param a0 Menu context pointer.
  * @return 1 if the junction was toggled, 0 otherwise.
  */
-INCLUDE_ASM("asm/ovl/menumgc/nonmatchings/menumgc", func_801E6CCC);
+static s32 func_801E6CCC(s32 entityId) {
+    s32 maxHp;
+    s32 status;
+    s32 newCurHp;
+
+    maxHp = func_801F58EC(entityId);
+    status = func_801F57A4(entityId);
+    if (!(status & STATUS_KO)) {
+        return 0;
+    }
+
+    newCurHp = maxHp / 8;
+    func_801F576C(entityId, func_801F5150(newCurHp, maxHp, status));
+    func_801F5868(entityId, newCurHp);
+    return 1;
+}
 
 /**
  * @brief Toggle a magic junction slot for a character if bit 0 is set.
