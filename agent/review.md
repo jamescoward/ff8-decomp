@@ -60,4 +60,8 @@ Accept a `NON_MATCHING` block only if all of these hold:
   compile and link).
 - The normal build still matches, because the `#else` keeps the `INCLUDE_ASM`.
 
+A `gp_scratch` function (see `agent/worker.md`) needs no matching attempt or hint round
+first. Check the rest, and also that every `$gp` offset in the asm became the field at that
+offset of a `getScratchAddr(0xE4)` view, with no inline asm, register variable or raw address.
+
 Record it as `nonmatching` in the state so a later run can try to turn it into a real match.

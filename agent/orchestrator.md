@@ -50,6 +50,10 @@ already leaves out functions whose asm doesn't look like a whole function
    If it doesn't, revert the Makefile, record the function as `skipped` with the reason, and
    pick again. Then mark the function:
    `python3 tools/agent/pick.py record <key> --status in_progress`.
+   If it says `"gp_scratch": true`, the function reads or writes the battle scratchpad
+   through `$gp` and can't match (AGENTS.md, "NON_MATCHING, guarded"). Don't ask for a
+   match: tell the worker to follow "A `$gp` scratchpad function" in `agent/worker.md`, and
+   review the result as a NON_MATCHING block. It counts towards the 8 like any other.
 2. Choose the worker model:
    - `haiku` when the size is 0x100 bytes or less and it has no previous attempts,
    - `sonnet` otherwise, and for any retry.
@@ -65,13 +69,15 @@ already leaves out functions whose asm doesn't look like a whole function
    describes. If it needs another round of matching, send it back to the worker once with
    the reason; if it fails again, revert `src/` and `include/` and treat it as stuck. If it
    passes, commit it (see Committing).
-6. On `stuck` or `blocked`: if `agent/review.md` allows a NON_MATCHING block, add it, check it,
+6. On `nonmatching` from a `gp_scratch` worker: review it by the `$gp` rules in
+   `agent/review.md`, then commit it as a NON_MATCHING block.
+7. On `stuck` or `blocked`: if `agent/review.md` allows a NON_MATCHING block, add it, check it,
    and commit it. Otherwise make sure `src/` is unchanged (`git checkout -- src include Makefile`).
-7. Record the result:
+8. Record the result:
    `python3 tools/agent/pick.py record <key> --status <matched|nonmatching|stuck|skipped> --model <m> --attempts 1 --best <n> --note "<where_stuck or purpose>"`.
    Use `skipped` for functions that need something the loop can't do (a config or splat
    change, a struct that touches many files). Say why in the note.
-8. Add a row to the run log, `agent/pilot.md` (create it with the header row if it's
+9. Add a row to the run log, `agent/pilot.md` (create it with the header row if it's
    missing):
    `| date | key | tier | size | model(s) | diff runs | hint given | best diff | result | review rejections | lint errors | notes |`.
    `result` is matched, nonmatching, stuck, blocked or skipped. `review rejections` counts

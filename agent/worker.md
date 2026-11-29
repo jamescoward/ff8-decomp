@@ -62,13 +62,35 @@ Leave `src/` as it was. If your best C is complete and you believe it does the s
 the asm, keep it in `permuter/<name>/base.c` so the orchestrator can consider it for a
 `NON_MATCHING` block.
 
+## A `$gp` scratchpad function
+
+When the orchestrator says the function is `gp_scratch`, it reads or writes the scratchpad as
+`$gp` plus an offset. Battle threads point `$gp` at `0x1F800390`, which is
+`getScratchAddr(0xE4)`. C can't produce that addressing here, so don't try to match it, and
+don't use inline asm or a register variable to get it. Write C that does the same thing:
+
+- Get the base once: `spad = (func_XXXXXXXX_scratch *)getScratchAddr(0xE4);`. `$gp + 0x34`
+  becomes the field at offset 0x34 of the view, and `addiu $a0, $gp, 0x34` becomes
+  `&spad->unk34`. An absolute scratchpad address in the same function goes through the same
+  view when it falls inside it (`0x1F8003C4` is `$gp + 0x34`).
+- The view goes at the top of the .c file with placeholder fields and padding, like the other
+  `_scratch` views there. Where one offset is written with different widths on different
+  paths, use a union of placeholder structs.
+- Put the C in the guarded form from AGENTS.md, with the `INCLUDE_ASM` kept in the `#else`.
+  Use `./permuter/<name>/diff.sh` only to check that it compiles and that the control flow,
+  calls and stores line up with the asm; the diff won't reach 0.
+- Run `make verify-<binary>` (must match) and `make verify-<binary> NON_MATCHING=1` (must
+  compile and link; it won't match).
+
+Report `result: nonmatching` and `complete_c: yes`.
+
 ## Report
 
 Reply with exactly this, filled in:
 
 ```
 key: <key>
-result: matched | stuck | blocked
+result: matched | nonmatching | stuck | blocked
 diff_runs: <n>
 best_diff: <instructions still different, 0 if matched>
 complete_c: yes | no   (does base.c cover the whole function?)
