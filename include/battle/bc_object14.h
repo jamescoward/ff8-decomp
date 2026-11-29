@@ -20,6 +20,8 @@ s32 func_800C5A94(s32 arg0, s32 arg1);
 
 void func_800C6DEC(BattleEffectSlot *arg0, SVECTOR *arg1);
 
+s32 func_800C63D4(BattleEffectSlot *arg0, s32 arg1);
+
 /** @brief Look up a word from the @c D_800E662C array. */
 s32 func_800C6B1C(s32 idx);
 

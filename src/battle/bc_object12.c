@@ -6,6 +6,7 @@
 #include "battle/bc_object11.h"
 #include "battle/bc_object12.h"
 #include "battle/bc_object13.h"
+#include "battle/bc_object14.h"
 #include "battle/bc_object9.h"
 
 #define EFFECT_STRUCT_FLAG_UNK01 0x1
@@ -68,7 +69,23 @@ INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object12", func_800BF5C4);
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object12", func_800BF7E8);
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object12", func_800BF888);
+void func_800BF888(func_800BF888_arg0 *arg0) {
+    u8 flags;
+    BattleEffectSlot *src;
+    BattleEffectSlot *dst;
+
+    if (!(D_800EEC5C & BATTLE_STATE_UNK010)) {
+        flags = arg0->unk3;
+        if (flags & FUNC_800BF888_FLAG_UNK08) {
+            dst = &D_800EF2D0[arg0->unk0];
+            src = &D_800EF2D0[flags >> 6];
+            dst->pos.vx = src->unk14;
+            dst->pos.vz = src->unk18;
+            func_800C2AB0(dst, 0x16);
+            func_800C63D4(src, 9);
+        }
+    }
+}
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object12", func_800BF92C);
 

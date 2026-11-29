@@ -248,8 +248,8 @@ s32 func_800BD31C(void) {
  * @return 0 if animation was reset, 1 otherwise.
  */
 s32 func_800BD334(void) {
-    u8 *entity = *(u8 **)D_800F16A8;
-    if (entity[3] & 0x8) {
+    func_800BF888_arg0 *entity = *(func_800BF888_arg0 **)D_800F16A8;
+    if (entity->unk3 & FUNC_800BF888_FLAG_UNK08) {
         func_800BF888(entity);
         return 0;
     }
