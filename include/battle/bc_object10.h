@@ -1,9 +1,9 @@
 #ifndef BATTLE_BC_OBJECT10_H
 #define BATTLE_BC_OBJECT10_H
 
-func_800B650C();
-func_800BAE6C();
-func_800B7C48();
+void func_800B650C(void);
+void func_800BAE6C(void);
+void func_800B7C48(void);
 u8 *func_800B84C8(void);
 
 s32 func_800B51F8(VECTOR *arg0, MATRIX *arg1);
@@ -25,5 +25,7 @@ void func_800B8870(u8 *a0, s32 count);
 
 /** @brief Allocate a handler for @c func_800B8BEC and store its parameters. */
 void func_800B8F4C(s32 a0);
+
+void func_800B6A9C(void);
 
 #endif /* BATTLE_BC_OBJECT10_H */
