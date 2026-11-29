@@ -28,4 +28,8 @@ void func_800B8F4C(s32 a0);
 
 void func_800B6A9C(void);
 
+struct EffectMesh;
+
+void func_800BAD28(struct EffectMesh *arg0);
+
 #endif /* BATTLE_BC_OBJECT10_H */

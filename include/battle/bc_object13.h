@@ -5,6 +5,8 @@
 #include "psxsdk/libgte.h"
 
 void func_800C42DC(void);
+
+s32 func_800C42FC(void);
 /**
  * @file
  * @brief Battle sound sequences.

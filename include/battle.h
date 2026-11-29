@@ -854,7 +854,9 @@ typedef struct BattleEffectSlot {
     /* 0x00 */ u16 flags;          /**< See @c BATTLE_SLOT_FLAG_*. */
     /* 0x02 */ u16 unk02;          // flags again?
     /* 0x04 */ u8 unk4;
-    /* 0x05 */ u8 pad5[3];
+    /* 0x05 */ u8 unk5;
+    /* 0x06 */ u8 unk6;
+    /* 0x07 */ u8 unk7;
     /* 0x08 */ s32 unk8;
     /* 0x0C */ u16 unkC;
     /* 0x0E */ s16 facing;         /**< Angle the slot's model is turned to. */
