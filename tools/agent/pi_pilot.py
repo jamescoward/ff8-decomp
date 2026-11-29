@@ -8,14 +8,20 @@ A reviewer command (default: Opus through the claude CLI) then reads the diff ag
 agent/review.md. If review or a check fails, the reasons go back to pi for another round.
 
 Nothing is committed. A function that passes is left in the working tree for a person or
-the orchestrator to commit. A function that doesn't pass is reverted.
+the orchestrator to commit. A function that doesn't pass is reverted, and if the worker
+re-split asm/ along the way, asm/ is split again to match the reverted tree. Uncommitted
+changes to agent/state.json and agent/pilot.md are allowed and left alone, so the
+orchestrator can keep its records between functions.
 
 Usage:
-    python3 tools/agent/pi_pilot.py [--key KEY] [--model M] [--rounds N]
+    python3 tools/agent/pi_pilot.py [--key KEY] [--model M] [--rounds N] [--hint TEXT]
                                     [--timeout SECONDS] [--review-cmd CMD | --no-review]
                                     [--record] [--dry-run]
 
-The model's API key is read from the environment by pi.
+Exit status: 0 matched, 1 not matched, 2 pi itself failed (its log says why).
+
+pi comes from npm: npm install -g @earendil-works/pi-coding-agent. It reads the model's
+API key from the environment (OPENCODE_API_KEY for the opencode provider).
 """
 import argparse
 import json
@@ -32,6 +38,7 @@ LOG_DIR = os.path.join(ROOT, "permuter", "_pi")
 DEFAULT_MODEL = "opencode/deepseek-v4.1-flash"
 DEFAULT_REVIEW_CMD = "claude -p --model opus"
 ALLOWED_PREFIXES = ("src/", "include/")
+AGENT_FILES = ("agent/state.json", "agent/pilot.md")
 DIFF_RUNS = 30
 
 
@@ -44,6 +51,24 @@ def git_changes():
     out = run(["git", "status", "--porcelain", "--untracked-files=all"],
               capture_output=True, check=True).stdout
     return [(line[:2], line[3:]) for line in out.splitlines()]
+
+
+def read_agent_files():
+    """The current contents of AGENT_FILES, None for a missing file."""
+    contents = {}
+    for path in AGENT_FILES:
+        full = os.path.join(ROOT, path)
+        contents[path] = open(full, "rb").read() if os.path.exists(full) else None
+    return contents
+
+
+def asm_stamp():
+    """Changes whenever make split deletes and rewrites asm/."""
+    try:
+        st = os.stat(os.path.join(ROOT, "asm"))
+    except FileNotFoundError:
+        return None
+    return (st.st_ino, st.st_mtime_ns)
 
 
 def pick_function(key):
@@ -61,7 +86,7 @@ def pick_function(key):
     sys.exit("pi_pilot: no function with split asm available")
 
 
-def worker_prompt(item, feedback):
+def worker_prompt(item, feedback, hint):
     worker_md = open(os.path.join(ROOT, "agent", "worker.md")).read()
     parts = [
         worker_md,
@@ -69,8 +94,10 @@ def worker_prompt(item, feedback):
         "```json\n%s\n```" % json.dumps(item, indent=1),
         "Budget: at most %d runs of diff.sh. Do not run the permuter." % DIFF_RUNS,
         "Work in the repository you are in. Do not commit. Do not touch agent/, config/ or "
-        "tools/. Finish with the report from the Report section.",
+        "tools/, and do not run make split. Finish with the report from the Report section.",
     ]
+    if hint:
+        parts.append("## Hint from the orchestrator\n\n" + hint)
     if feedback:
         parts.append("## Feedback from the previous round\n\nYour earlier change is still in "
                      "the working tree. Fix these problems, then report again:\n\n" + feedback)
@@ -88,11 +115,26 @@ def run_pi(prompt, model, timeout, log_path):
             return None
 
 
-def check_scope():
-    """Return problems with which files changed. Undoes writes outside the allowed set."""
+def check_scope(agent_files):
+    """Return problems with which files changed. Undoes writes outside the allowed set.
+
+    agent_files holds what AGENT_FILES contained before pi ran; they may differ from HEAD,
+    but pi must not change them.
+    """
     problems = []
+    for path, content in agent_files.items():
+        full = os.path.join(ROOT, path)
+        current = open(full, "rb").read() if os.path.exists(full) else None
+        if current == content:
+            continue
+        problems.append("changed a file outside src/, include/ or the EFFECTS line: " + path)
+        if content is None:
+            os.remove(full)
+        else:
+            with open(full, "wb") as f:
+                f.write(content)
     for status, path in git_changes():
-        if path.startswith(ALLOWED_PREFIXES):
+        if path.startswith(ALLOWED_PREFIXES) or path in AGENT_FILES:
             continue
         if path == "Makefile":
             diff = run(["git", "diff", "-U0", "--", "Makefile"], capture_output=True).stdout
@@ -123,12 +165,12 @@ def check_match(item):
                         "a real match, so keep trying or report stuck")
 
     lint = run(["python3", "tools/agent/lint.py", "--base", "HEAD"],
-               capture_output=True, stderr=subprocess.STDOUT)
+               stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
     if lint.returncode:
         problems.append("lint errors:\n" + lint.stdout)
 
     os.utime(src)
-    verify = run(["make", "verify-" + item["binary"]], capture_output=True,
+    verify = run(["make", "verify-" + item["binary"]], stdout=subprocess.PIPE,
                  stderr=subprocess.STDOUT)
     if verify.returncode:
         problems.append("make verify-%s did not match:\n%s" %
@@ -136,12 +178,12 @@ def check_match(item):
     return problems
 
 
-def review(item, review_cmd):
+def review(item, review_cmd, log_path):
     """Ask the reviewer to judge the diff. Returns (accepted, reasons)."""
     diff = run(["git", "diff", "HEAD", "--", "src", "include", "Makefile"],
                capture_output=True).stdout
     lint = run(["python3", "tools/agent/lint.py", "--base", "HEAD"],
-               capture_output=True, stderr=subprocess.STDOUT).stdout
+               stdout=subprocess.PIPE, stderr=subprocess.STDOUT).stdout
     review_md = open(os.path.join(ROOT, "agent", "review.md")).read()
     prompt = "\n\n".join([
         "You are reviewing a matching decompilation change. The byte match and lint already "
@@ -154,19 +196,31 @@ def review(item, review_cmd):
         "Reply with a first line of exactly `VERDICT: accept` or `VERDICT: reject`. For a "
         "reject, follow with a short list of concrete problems for the worker to fix.",
     ])
-    r = run(shlex.split(review_cmd), input=prompt, capture_output=True, stderr=subprocess.STDOUT)
+    r = run(shlex.split(review_cmd), input=prompt, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
     out = r.stdout.strip()
+    with open(log_path, "w") as log:
+        log.write(out + "\n")
     m = re.search(r"VERDICT:\s*(accept|reject)", out, re.I)
     if r.returncode or not m:
         return False, "reviewer gave no verdict:\n" + out[-1500:]
     return m.group(1).lower() == "accept", out
 
 
-def revert():
+def revert(stamp):
+    """Undo the worker's change. Re-split if asm/ was rewritten from the changed tree."""
     run(["git", "checkout", "--", "src", "include", "Makefile"])
     for status, path in git_changes():
         if status.strip() == "??" and path.startswith(ALLOWED_PREFIXES):
             os.remove(os.path.join(ROOT, path))
+    if asm_stamp() != stamp:
+        print("asm/ was re-split during the run; splitting again for the reverted tree")
+        run(["make", "split"], stdout=subprocess.DEVNULL, stderr=subprocess.STDOUT)
+
+
+def report_tail(log_path, lines=15):
+    if not os.path.exists(log_path):
+        return ""
+    return "\n".join(open(log_path, errors="replace").read().splitlines()[-lines:])
 
 
 def record(item, status, model, note):
@@ -180,6 +234,7 @@ def main():
     p.add_argument("--key")
     p.add_argument("--model", default=DEFAULT_MODEL)
     p.add_argument("--rounds", type=int, default=3, help="worker rounds, feedback included")
+    p.add_argument("--hint", default="", help="extra guidance added to every round's prompt")
     p.add_argument("--timeout", type=int, default=3600, help="seconds per pi round")
     p.add_argument("--review-cmd", default=DEFAULT_REVIEW_CMD,
                    help="reads the review prompt on stdin, prints a verdict")
@@ -190,27 +245,33 @@ def main():
 
     if not args.dry_run and not shutil.which("pi"):
         sys.exit("pi_pilot: pi is not on PATH")
-    if not args.dry_run and git_changes():
+    if not args.dry_run and [c for c in git_changes() if c[1] not in AGENT_FILES]:
         sys.exit("pi_pilot: the working tree has changes; commit or stash them first")
 
     item = pick_function(args.key)
     print("function: %s (%s bytes, %s)" % (item["key"], item["size"], item["binary"]))
     if args.dry_run:
-        print(worker_prompt(item, ""))
+        print(worker_prompt(item, "", args.hint))
         return 0
 
     os.makedirs(LOG_DIR, exist_ok=True)
+    agent_files = read_agent_files()
+    stamp = asm_stamp()
     start = time.time()
     feedback, outcome, note = "", "stuck", "no round produced a passing change"
+    log = None
     for n in range(1, args.rounds + 1):
         log = os.path.join(LOG_DIR, "%s-round%d.log" % (item["name"], n))
         print("round %d: pi %s (log %s)" % (n, args.model, log))
-        code = run_pi(worker_prompt(item, feedback), args.model, args.timeout, log)
+        code = run_pi(worker_prompt(item, feedback, args.hint), args.model, args.timeout, log)
         if code is None:
             feedback, note = "The last round timed out. Be quicker and report.", "pi timed out"
             continue
+        if code != 0:
+            outcome, note = "error", "pi exited with status %d in round %d" % (code, n)
+            break
 
-        problems = check_scope() + check_match(item)
+        problems = check_scope(agent_files) + check_match(item)
         if problems:
             feedback = "\n\n".join(problems)
             note = "round %d: %s" % (n, problems[0].splitlines()[0])
@@ -220,7 +281,8 @@ def main():
         if args.no_review:
             outcome, note = "matched", "matched in round %d, not reviewed" % n
             break
-        accepted, reasons = review(item, args.review_cmd)
+        review_log = os.path.join(LOG_DIR, "%s-round%d-review.log" % (item["name"], n))
+        accepted, reasons = review(item, args.review_cmd, review_log)
         if accepted:
             outcome, note = "matched", "matched in round %d" % n
             break
@@ -229,8 +291,13 @@ def main():
 
     elapsed = int(time.time() - start)
     if outcome != "matched":
-        revert()
+        revert(stamp)
     print("result: %s after %ds. %s" % (outcome, elapsed, note))
+    if log:
+        print("last pi output:\n" + report_tail(log))
+    if outcome == "error":
+        print("pi failed, not the function: nothing is recorded.")
+        return 2
     if outcome == "matched":
         print("The change is in the working tree, not committed. Review `git diff`.")
     if args.record:

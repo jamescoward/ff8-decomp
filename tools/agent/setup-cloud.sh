@@ -10,6 +10,7 @@
 #                         Disc 1 (SLUS-00892) is required; extract checks the SHA1.
 #   AWS_ACCESS_KEY_ID     R2 access key
 #   AWS_SECRET_ACCESS_KEY R2 secret key
+#   OPENCODE_API_KEY      key for the opencode models the pi workers use
 #
 # Run from the repo root: bash tools/agent/setup-cloud.sh
 
@@ -25,6 +26,17 @@ if [ "$(id -u)" != "0" ]; then SUDO="sudo"; fi
 
 $SUDO apt-get update -qq
 $SUDO apt-get install -y -qq binutils-mipsel-linux-gnu cpp make python3-venv cmake g++ p7zip-full >/dev/null
+
+# pi runs the matching workers (tools/agent/pi_pilot.py). The package moved from
+# @mariozechner to @earendil-works; the old one offers different model names.
+if ! npm ls -g @earendil-works/pi-coding-agent >/dev/null 2>&1; then
+    npm uninstall -g @mariozechner/pi-coding-agent >/dev/null 2>&1 || true
+    npm install -g @earendil-works/pi-coding-agent >/dev/null
+fi
+pi --version >/dev/null
+if [ -z "${OPENCODE_API_KEY:-}" ]; then
+    echo "setup-cloud: OPENCODE_API_KEY is not set, so the pi workers can't run" >&2
+fi
 
 git submodule update --init --recursive --depth 1
 chmod +x tools/gcc-2.7.2-cdk/cc1 tools/gcc-2.8.0-psx/cc1 tools/objdiff/objdiff 2>/dev/null || true
