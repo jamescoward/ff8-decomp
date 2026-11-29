@@ -1,5 +1,6 @@
 #include "common.h"
 #include "battle.h"
+#include "battle/bc_object20.h"
 #include "battle/bc_object21.h"
 #include "psxsdk/libapi.h"
 
@@ -7,7 +8,7 @@ extern u8 D_80103180[];
 extern u8 D_80103182[];
 extern u8 D_80103184[];
 extern u8 D_80103188[];
-extern u8 D_80103230[];
+extern u16 D_80103230;
 extern u8 D_80103340[];
 extern s16 D_801031A0;
 extern s16 D_80103198[];
@@ -16,6 +17,14 @@ void func_800D5C28(s32, s32, s32, s32);
 void func_800D5D08(s32, s32);
 void func_800DF4E4(void);
 void func_800DF718(void);
+
+typedef struct {
+    /** 0x00 */ u8 pad00[0x64];
+    /** 0x64 */ u8 unk64[4];
+    /** 0x68 */ u8 pad68[4];
+} D_80103420_Struct;
+
+extern D_80103420_Struct D_80103420[];
 
 /**
  * @brief Store a0 into indexed array and increment the index, inside a critical section.
@@ -177,7 +186,27 @@ void func_800DF6AC(void) {
     D_80103191[0] = 0;
 }
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object21", func_800DF718);
+void func_800DF718(void) {
+    u16 prev;
+    u16 current;
+    s32 bits;
+    s32 i;
+    s32 j;
+
+    current = func_800DA62C(0);
+    prev = D_80103230;
+    D_80103230 = current;
+    bits = ((current ^ prev) & 0x78) >> 3;
+    for (i = 0; i < 4; i++) {
+        if ((bits >> i) & 1) {
+            D_80103420_Struct *p = D_80103420;
+            for (j = 0; j < 3; j++) {
+                p->unk64[i] = 0;
+                p++;
+            }
+        }
+    }
+}
 
 /**
  * @brief Register callback func_800DF718 and clear D_80103230.
@@ -187,7 +216,7 @@ INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object21", func_800DF718);
  */
 void func_800DF794(void) {
     func_800D5C28(1, func_800DF718, 0, 0);
-    *(u16 *)D_80103230 = 0;
+    D_80103230 = 0;
 }
 
 /**

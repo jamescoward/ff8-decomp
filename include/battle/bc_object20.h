@@ -28,6 +28,8 @@ void func_800D90B4(void);
 
 void func_800DA3C0(D_801032A0_unkC *arg0);
 
+u16 func_800DA62C(s32 arg0);
+
 /** @brief Initialize battle object 19 with its render and update callbacks. */
 void func_800DA3F0(s32, s32, s32, s32, s32, s32);
 
