@@ -29,6 +29,11 @@ of "next" with "gp_scratch": true, and the loop writes them as a NON_MATCHING
 block straight away (see agent/orchestrator.md). Earlier runs skipped them;
 an entry skipped for $gp is offered again.
 
+When build/dedup/groups.json exists (tools/dedup/fingerprint.py), "next"
+offers one function per group of byte-identical copies and says how many
+copies are still asm ("copies"). An effect function whose copy already has C
+is left out: tools/dedup/propagate.py gives it that C.
+
 Usage:
     python3 tools/agent/pick.py next [--count N] [--max-attempts N]
     python3 tools/agent/pick.py record KEY --status STATUS [--model M]
@@ -49,6 +54,7 @@ from collections import Counter
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 STATE = os.path.join(ROOT, "agent", "state.json")
 TRACES = os.path.join(ROOT, "agent", "traces")
+DEDUP = os.path.join(ROOT, "build", "dedup", "groups.json")
 INCLUDE_RE = re.compile(r'INCLUDE_ASM\(\s*"([^"]+)"\s*,\s*([A-Za-z0-9_]+)\s*\)')
 SIZE_RE = r"nonmatching\s+{name}\s*,\s*(0x[0-9A-Fa-f]+)"
 
@@ -202,6 +208,28 @@ def traced():
     return seen
 
 
+def dedup_groups():
+    """Map "<asm folder>/<function>" to (group id, copies still asm, group has C).
+
+    Uses build/dedup/groups.json from tools/dedup/fingerprint.py when it exists,
+    so the loop matches one copy of a function and tools/dedup/propagate.py
+    gives the others the same C. Without the file every function is offered.
+    """
+    out = {}
+    if not os.path.exists(DEDUP):
+        return out
+    with open(DEDUP) as f:
+        groups = json.load(f)
+    for grp in groups:
+        members = grp["members"]
+        copies = sum(1 for m in members if m["state"] == "asm")
+        has_c = any(m["state"] in ("c", "nonmatching") for m in members)
+        for m in members:
+            key = os.path.dirname(m["asm"]) + "/" + os.path.splitext(os.path.basename(m["asm"]))[0]
+            out[key] = (grp["id"], copies, has_c)
+    return out
+
+
 def backlog():
     items = []
     for dirpath, dirnames, filenames in os.walk(os.path.join(ROOT, "src")):
@@ -251,6 +279,17 @@ def cmd_next(args):
         item["previous"] = entry or None
         item["traced_calls"] = seen[(item["binary"], item["name"])]
         candidates.append(item)
+    # One function per group of byte-identical copies. An effect function whose
+    # copy already has C is left to tools/dedup/propagate.py.
+    groups = dedup_groups()
+    if groups:
+        for item in candidates:
+            gid, copies, has_c = groups.get(item["key"], (None, 1, False))
+            item["copies"] = copies
+            item["group"] = gid
+            item["copy_has_c"] = has_c
+        candidates = [i for i in candidates
+                      if not (i["copy_has_c"] and i["binary"].startswith("effect_"))]
     # Never-tried before retried, then functions seen in a trace, then tier,
     # then overlays already split, then nearly-finished overlays, then small first.
     candidates.sort(key=lambda i: (
@@ -262,6 +301,15 @@ def cmd_next(args):
         i["size"] if i["size"] is not None else 1 << 30,
         i["key"],
     ))
+    if groups:
+        seen_groups = set()
+        unique = []
+        for item in candidates:
+            if item["group"] is not None and item["group"] in seen_groups:
+                continue
+            seen_groups.add(item["group"])
+            unique.append(item)
+        candidates = unique
     print(json.dumps(candidates[:args.count], indent=1))
 
 
