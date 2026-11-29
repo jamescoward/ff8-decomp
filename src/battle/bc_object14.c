@@ -16,7 +16,6 @@ extern s16 D_800FA500;
 extern u8 D_800EEC54[];
 extern u8 D_800F02F4[];
 s32 func_800C5B1C(u8 *a0);
-s32 func_800C5A94(s32, s32);
 void func_800C5338(s32);
 void sndEnableReverb(s32);
 void sndDisableReverb(s32);
