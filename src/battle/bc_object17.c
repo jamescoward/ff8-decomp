@@ -2,12 +2,18 @@
 #include "ui/icon.h"
 #include "psxsdk/libapi.h"
 #include "psxsdk/libetc.h"
+#include "battle.h"
 #include "battle/bc_object17.h"
+#include "battle/bc_object20.h"
+#include "btl_anim.h"
+#include "gamestate.h"
 
+extern u8 D_80102C60[];
+extern u8 D_80102C70[];
+extern u8 D_80102D20[];
 extern u8 D_80102E10[];
-extern u8 D_80102E14[];
-extern u8 D_80102E18[];
-extern u8 D_80102E20[];
+extern u8 D_80102E14;
+extern s32 D_80102E18;
 extern u8 D_801032F8[];
 extern u8 D_80103420[];
 s32 func_800D134C(void);
@@ -20,6 +26,19 @@ typedef struct {
     /** 0x2 */ u8 unk2;
     /** 0x3 */ u8 unk3;
 } func_800D0814_scratch;
+
+typedef struct {
+    /** 0x00 */ u8 pad0[0x1E];
+    /** 0x1E */ u16 unk1E;
+} func_800D1654_scratch;
+
+typedef struct {
+    /** 0x0 */ s32 unk0;
+    /** 0x4 */ s16 unk4;
+    /** 0x6 */ s16 unk6;
+} D_80102E20_Struct;
+
+extern D_80102E20_Struct D_80102E20[];
 
 /**
  * @brief Call GetPressedButtons with a1=0, pass result to applyButtonRemapTranslation.
@@ -143,21 +162,33 @@ INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object17", func_800D0868);
 /**
  * @brief Wrapper for setFocusedDialog.
  */
-void func_800D08C4(void) {
-    setFocusedDialog();
+void func_800D08C4(s32 arg0) {
+    setFocusedDialog(arg0);
 }
 
 /**
  * @brief Wrapper for renderDisplay.
  */
-void func_800D08E4(void) {
-    renderDisplay();
+void func_800D08E4(s32 arg0) {
+    renderDisplay(arg0);
 }
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object17", func_800D0904);
 
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object17", func_800D0970);
+void func_800D0970(P_TAG *arg0, DRAWENV *arg1, s32 arg2) {
+    s32 xyWords[8];
+    s32 unused[8];
+    u16 result;
+
+    g_activeDrawEnv = arg1;
+    func_800D08E4(arg2);
+    func_800D0904(arg0);
+    func_800DA5AC();
+    result = func_800DCAA0(xyWords, unused, D_800EF724);
+    func_800DA984(xyWords, unused, D_800EF724, result);
+    func_800DAA30(D_800EF724);
+}
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object17", func_800D09F0);
 
@@ -214,8 +245,8 @@ INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object17", func_800D121C);
  * @param a0 Key value to search for (compared as s16).
  */
 void func_800D128C(s32 a0) {
-    s32 *prev = (s32 *)(s32)D_80102E18;
-    s32 *cur = (s32 *)*(s32 *)D_80102E18;
+    s32 *prev = &D_80102E18;
+    s32 *cur = (s32 *)D_80102E18;
     s32 *next;
     if (cur == 0) {
         return;
@@ -249,10 +280,10 @@ found:
  * @param a0 Entry index (stride 8 in D_80102E20).
  */
 void func_800D12E0(s32 a0) {
-    s32 *entry = (s32 *)(a0 * 8 + (s32)D_80102E20);
-    s32 *prev = (s32 *)(s32)D_80102E18;
+    D_80102E20_Struct *entry = &D_80102E20[a0];
+    s32 *prev = &D_80102E18;
     s32 *next;
-    if (*(s16 *)((u8 *)entry + 6) != 0) {
+    if (entry->unk6 != 0) {
         return;
     }
 top:
@@ -261,8 +292,8 @@ top:
     prev = next;
     goto top;
 found:
-    *(s16 *)((u8 *)entry + 6) = 1;
-    *entry = 0;
+    entry->unk6 = 1;
+    entry->unk0 = 0;
     *prev = (s32)entry;
 }
 
@@ -272,7 +303,7 @@ found:
  * @return Current value of D_80102E14 (unsigned byte).
  */
 s32 func_800D1334(void) {
-    return *(u8 *)D_80102E14;
+    return D_80102E14;
 }
 
 /**
@@ -326,7 +357,22 @@ void func_800D1648(void) {
     *(s32 *)D_80102E10 = 0;
 }
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object17", func_800D1654);
+void func_800D1654(void) {
+    func_800D1654_scratch *spad;
+    s32 i;
+
+    func_800B86C0(D_80102C60, D_80102C70, D_80102D20, 0x14);
+    func_800D1648();
+    spad = (func_800D1654_scratch *)getScratchAddr(0xE4);
+    spad->unk1E |= 0x40;
+    for (i = 0; i < 4; i++) {
+        D_80102E20[i].unk4 = i;
+        D_80102E20[i].unk6 = 0;
+        D_80102E20[i].unk0 = 0;
+    }
+    D_80102E18 = 0;
+    D_80102E14 = 0;
+}
 
 /**
  * @brief Clamp D_801032F8 to a minimum value of 2.

@@ -12,6 +12,8 @@ u8 *func_800B84C8(void);
 */
 SoundCmd* func_800B8564(s16, u8);
 
+void func_800B86C0(u8 *a0, u8 *a1, u8 *a2, s32 a3);
+
 /** @brief Initialize a linked-list array of @p count entries at @p a0. */
 void func_800B8870(u8 *a0, s32 count);
 

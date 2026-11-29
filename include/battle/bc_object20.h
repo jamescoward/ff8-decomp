@@ -28,9 +28,19 @@ void func_800D90B4(void);
 
 void func_800DA3C0(D_801032A0_unkC *arg0);
 
+u16 func_800DA62C(s32 arg0);
+
 /** @brief Initialize battle object 19 with its render and update callbacks. */
 void func_800DA3F0(s32, s32, s32, s32, s32, s32);
 
 void func_800DC0CC(void);
+
+void func_800DA5AC(void);
+
+u16 func_800DCAA0(s32 *arg0, s32 *arg1, u16 arg2);
+
+void func_800DA984(s32 *arg0, s32 *arg1, u16 arg2, u16 arg3);
+
+void func_800DAA30(u16 arg0);
 
 #endif /* BATTLE_BC_OBJECT20_H */

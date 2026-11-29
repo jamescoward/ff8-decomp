@@ -4,7 +4,7 @@
 #include "battle/bc_object10.h"
 #include "battle/bc_object14.h"
 
-extern u8 D_800EF72C[];
+extern void *D_800EF72C;
 extern u8 D_800F05C8[];
 extern u8 D_800F0290[];
 extern u8 D_800F02F8[];
@@ -22,7 +22,7 @@ extern u8 D_80170000[];
 void func_800B5B48(void);
 void func_800B8314(void);
 s32 func_800B8B60(s32 a0, s32 *a1);
-s32 func_8013E000(s32);
+void *func_8013E000(s32);
 void func_800C2B88(u8 *);
 
 // Private typedefs/structs
@@ -44,6 +44,11 @@ typedef struct func_800B872C_arg0 {
     /** 0x04 */ s32 unk4;
 } func_800B872C_arg0;
 
+typedef struct func_800B8A98_Node {
+    /** 0x00 */ struct func_800B8A98_Node *unk0;
+    /** 0x04 */ s32 unk4;
+} func_800B8A98_Node;
+
 typedef struct D_800F05F0_Entry {
     /** 0x00 */ u8 unk0;
     /** 0x01 */ u8 unk1;
@@ -55,7 +60,8 @@ typedef struct D_800F05F0_Entry {
 extern D_800F05F0_Entry D_800F05F0[D_800F05F0_COUNT];
 
 typedef struct func_800B6764_arg0 {
-    /** 0x00 */ u8 pad0[0x2];
+    /** 0x00 */ u8 unk0;
+    /** 0x01 */ u8 unk1;
     /** 0x02 */ s16 unk2;
 } func_800B6764_arg0;
 
@@ -302,7 +308,7 @@ INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object10", func_800B6334);
  * with it if non-zero.
  */
 void func_800B64E0(void) {
-    void *pool = *(void **)D_800EF72C;
+    void *pool = D_800EF72C;
     if (pool != NULL) {
         func_800B2B68(pool);
     }
@@ -312,18 +318,22 @@ INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object10", func_800B650C);
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object10", func_800B6584);
 
-/**
- * @brief State machine for resource allocation and initialization.
- *
- * State 0: Allocates a resource via func_8013E000(2), stores result in
- * D_800EF72C, increments state, falls through.
- * State 1: Stores 0xFF at ptr[1], calls func_800B8F4C(0xF), returns 2.
- * Default: Returns 0.
- *
- * @param a0 State control structure (state at +0xD, pointer at +0x10).
- * @return 2 when initialization complete, 0 otherwise.
- */
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object10", func_800B66E0);
+s32 func_800B66E0(func_800B6764_handler *arg0) {
+    func_800B6764_arg0 *entry;
+
+    entry = arg0->unk10;
+    switch (arg0->unkD) {
+    case 0:
+        D_800EF72C = func_8013E000(2);
+        arg0->unkD++;
+    case 1:
+        entry->unk1 = 0xFF;
+        func_800B8F4C(0xF);
+        return 2;
+    default:
+        return 0;
+    }
+}
 
 s32 func_800B6764(func_800B6764_arg0 *arg0) {
     func_800B6764_handler *handler;
@@ -599,7 +609,28 @@ INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object10", func_800B8944);
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object10", func_800B89F4);
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object10", func_800B8A98);
+s32 func_800B8A98(s32 arg0, func_800B8A98_Node **arg1, s32 arg2) {
+    func_800B8A98_Node *prev;
+    func_800B8A98_Node *victim;
+    s32 result;
+
+    prev = (func_800B8A98_Node *)func_800B88E0((s32)*arg1, arg2 - 1);
+    if (prev != NULL) {
+        victim = prev->unk0;
+        if (victim != NULL) {
+            prev->unk0 = victim->unk0;
+            result = victim->unk4;
+            victim->unk4 = 0;
+        }
+    } else {
+        result = 0;
+    }
+    if ((*arg1)->unk0 == NULL) {
+        (*arg1)->unk4 = 0;
+        *arg1 = NULL;
+    }
+    return result;
+}
 
 /**
  * @brief Look up entity via func_800B88E0 and return field at +4.

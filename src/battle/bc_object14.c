@@ -149,7 +149,20 @@ INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object14", func_800C599C);
  */
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object14", func_800C5A34);
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object14", func_800C5A94);
+s32 func_800C5A94(s32 arg0, s32 arg1) {
+    BattleEffectSlot *slot;
+    s32 i;
+
+    for (i = 0; i < 7; i++) {
+        slot = &D_800EF2D0[i];
+        if (slot->flags & BATTLE_SLOT_FLAG_UNK02) {
+            if (func_800C5A34(slot, arg0, arg1) != 0) {
+                return 1;
+            }
+        }
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object14", func_800C5B1C);
 

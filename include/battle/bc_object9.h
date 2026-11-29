@@ -74,6 +74,8 @@ void func_800B1564(s32, s32*, s32*, s16*);
 /** @brief Build a task pool of @p count entries of @p stride bytes. */
 void func_800B2A00(void *header, void *data, s32 stride, s32 count);
 
+void *func_800B2A38(void *pool);
+
 /**
  * @brief Take one task off @p pool and install @p task as its per-frame step.
  * @return The task's storage, or NULL if the pool is full.
