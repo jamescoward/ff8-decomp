@@ -11,4 +11,6 @@ void func_800D08E4(s32 arg0);
 
 void func_800D0904(P_TAG *arg0);
 
+void *func_800D15B4(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+
 #endif /* BC_OBJECT17_H */
