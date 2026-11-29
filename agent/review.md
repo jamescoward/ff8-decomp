@@ -1,7 +1,8 @@
 # Review: accept or reject a match
 
-Run by the orchestrator on every change before it's committed. The orchestrator runs on Opus
-and does the review itself; it never hands review to a worker. A byte match is necessary
+Run on every change before it's committed, by Opus: `tools/agent/pi_pilot.py` runs the
+mechanical checks itself and gives the Judgement to an Opus reviewer, and the orchestrator
+checks the batch's commits afterwards. Review is never handed to a worker. A byte match is necessary
 but not enough: the code also has to be something a person would have written, and something
 a port can build on.
 
@@ -15,7 +16,7 @@ a port can build on.
    (a shared struct field, a callee's prototype in its owner's header); check each one.
 5. If the change touches a header that the effect overlays include (`include/battle.h`,
    `include/effect.h`, `include/battle/*.h`, `include/effect/lib/*.h`, `include/common.h`),
-   split every effect overlay and build them all before committing:
+   split every effect overlay and build them all before the run ends:
    `make split EFFECTS=all && make verify EFFECTS=all`.
    Every binary must report Match. This takes about ten minutes.
 

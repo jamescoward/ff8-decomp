@@ -296,9 +296,10 @@ def review_system_prompt():
     for path in ("AGENTS.md", "CONTRIBUTING.md", "agent/review.md"):
         parts.append("# %s\n\n%s" % (path, open(os.path.join(ROOT, path)).read()))
     parts.append("Reply with a first line of exactly `VERDICT: accept` or `VERDICT: reject`. "
-                 "Keep the rest short: after an accept, at most three lines on anything a "
-                 "person should look at; after a reject, at most eight concrete problems for "
-                 "the worker to fix.")
+                 "Keep the rest short. After an accept, write nothing more unless a person "
+                 "really needs to look at something, and then at most three lines; don't list "
+                 "checks for someone else to make. After a reject, list at most eight "
+                 "concrete problems for the worker to fix.")
     path = os.path.join(LOG_DIR, "review-system.txt")
     with open(path, "w") as f:
         f.write("\n\n".join(parts))
