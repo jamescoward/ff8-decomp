@@ -51,6 +51,10 @@ already leaves out functions whose asm doesn't look like a whole function
    If it doesn't, revert the Makefile, record the function as `skipped` with the reason, and
    pick again. Don't mark the function `in_progress`: the driver picks it through
    `pick.py next`, which leaves `in_progress` functions out.
+   If it says `"gp_scratch": true`, the function reads or writes the battle scratchpad
+   through `$gp` and can't match (AGENTS.md, "NON_MATCHING, guarded"). The driver sees the
+   flag and has the worker follow "A `$gp` scratchpad function" in `agent/worker.md`
+   instead of matching. It counts towards the 16 like any other.
 2. The worker model is `opencode/deepseek-v4.1-flash`, for retries too. It costs a small
    fraction of `opencode/deepseek-v4-pro`, so it gets more tries instead; pro is only for
    the hint round in step 4.
@@ -64,7 +68,8 @@ already leaves out functions whose asm doesn't look like a whole function
    failures back to pi for up to 3 rounds. It reverts anything that doesn't pass. It prints
    the result and the end of pi's last report (`best_diff`, `complete_c`, `where_stuck`,
    `purpose`); the full logs are in `permuter/_pi/`. Don't pass `--record`; you record in
-   step 7. Exit status 0 is a match, 1 is no match, 2 means pi itself failed (key, model or
+   step 8. Exit status 0 is a match (for a `gp_scratch` function, a NON_MATCHING block that
+   passed: the normal build matches and `NON_MATCHING=1` builds), 1 is no match, 2 means pi itself failed (key, model or
    network): read the log, don't record the function, and if it happens twice in a row stop
    working through functions and go to Finish, saying why in the reply. Exit status 3 means
    pi changed git state, and the driver left everything as it was. It prints the HEAD and
@@ -86,15 +91,18 @@ already leaves out functions whose asm doesn't look like a whole function
    `make verify-<binary>` again. If it needs another round of matching, revert `src/`,
    `include/` and the Makefile and run the driver once more with the reason as `--hint`; if
    that fails too, treat it as stuck. If it passes, commit it (see Committing).
-6. On no match: the driver has already reverted `src/`. If pi reported `complete_c: yes`
+6. On a NON_MATCHING block from a `gp_scratch` function: review it by the `$gp` rules in
+   `agent/review.md` as well, then commit it as a NON_MATCHING block. If it fails, revert
+   and record it as `stuck`; it gets no hint round, since there's no diff to bring down.
+7. On no match: the driver has already reverted `src/`. If pi reported `complete_c: yes`
    and `agent/review.md` allows a NON_MATCHING block, build it from
    `permuter/<name>/base.c`, check it, and commit it. Otherwise make sure `src/` is unchanged
    (`git checkout -- src include Makefile`).
-7. Record the result, with the model's name after `opencode/`:
+8. Record the result, with the model's name after `opencode/`:
    `python3 tools/agent/pick.py record <key> --status <matched|nonmatching|stuck|skipped> --model <m> --attempts 1 --best <n> --note "<where_stuck or purpose>"`.
    Use `skipped` for functions that need something the loop can't do (a config or splat
    change, a struct that touches many files). Say why in the note.
-8. Add a row to the run log, `agent/pilot.md` (create it with the header row if it's
+9. Add a row to the run log, `agent/pilot.md` (create it with the header row if it's
    missing):
    `| date | key | tier | size | model(s) | diff runs | hint given | best diff | result | review rejections | lint errors | notes |`.
    `result` is matched, nonmatching, stuck, blocked or skipped. `review rejections` counts

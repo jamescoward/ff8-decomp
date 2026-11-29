@@ -859,7 +859,11 @@ typedef struct BattleEffectSlot {
     /* 0x0C */ u16 unkC;
     /* 0x0E */ s16 facing;         /**< Angle the slot's model is turned to. */
     /* 0x10 */ u16 unk10;
-    /* 0x12 */ u8 pad12[0x1C - 0x12];
+    /* 0x12 */ u8 pad12[0x14 - 0x12];
+    /* 0x14 */ u16 unk14;
+    /* 0x16 */ u8 pad16[0x18 - 0x16];
+    /* 0x18 */ u16 unk18;
+    /* 0x1A */ u8 pad1A[0x1C - 0x1A];
     /* 0x1C */ SVECTOR pos;        /**< Where the slot's model stands; @c vy is
                                         the origin a model's Y bounds are summed
                                         with. */
@@ -932,6 +936,8 @@ extern BattleTint D_800EF738[];
  */
 #define BATTLE_STATE_UNK001 0x1
 #define BATTLE_STATE_UNK004 0x4
+#define BATTLE_STATE_UNK010 0x10
+#define BATTLE_STATE_UNK080 0x80
 #define BATTLE_STATE_UNK100 0x100
 #define BATTLE_STATE_UNK200 0x200
 /** @} */

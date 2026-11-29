@@ -6,6 +6,8 @@ func_800BAE6C();
 func_800B7C48();
 u8 *func_800B84C8(void);
 
+s32 func_800B51F8(VECTOR *arg0, MATRIX *arg1);
+
 /**
 * @file
 * @brief Battle audio list structures.
