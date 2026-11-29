@@ -68,8 +68,17 @@ s32 func_800B1438(s32);
 
 void func_800B1564(s32, s32*, s32*, s16*);
 
+typedef struct func_800B2A84_Node {
+    /** 0x00 */ u16 unk0;
+    /** 0x02 */ u16 unk2;
+    /** 0x04 */ struct func_800B2A84_Node *unk4;
+    /** 0x08 */ s32 (*unk8)(struct func_800B2A84_Node *);
+} func_800B2A84_Node;
 
-
+typedef struct {
+    /** 0x00 */ func_800B2A84_Node *unk0;
+    /** 0x04 */ func_800B2A84_Node *unk4;
+} func_800B2A84_List;
 
 /** @brief Build a task pool of @p count entries of @p stride bytes. */
 void func_800B2A00(void *header, void *data, s32 stride, s32 count);
@@ -83,10 +92,10 @@ void *func_800B2A38(void *pool);
 void *func_800B2A84(void *pool, void *task);
 
 /**
- * @brief Run one frame of every task in @p pool.
+ * @brief Run one frame of every task in @p list.
  * @return The number of tasks still live afterwards.
  */
-s32 func_800B2B68(void *pool);
+s32 func_800B2B68(func_800B2A84_List *list);
 
 /** @brief Take @p size bytes off the scratchpad stack. */
 void *func_800B3698(s32 size);

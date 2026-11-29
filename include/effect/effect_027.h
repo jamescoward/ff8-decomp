@@ -20,8 +20,8 @@ extern EffectPoseTables D_801D4314;
 
 /** @brief Task pools the script's children run in, and their storage. */
 extern s32 D_801D4174;
-extern s32 D_801D42E4;
-extern s32 D_801D3854;
+extern func_800B2A84_List D_801D42E4;
+extern func_800B2A84_List D_801D3854;
 extern s32 D_801D40A4;
 extern s32 D_801D4184;
 extern s32 D_801D3884;

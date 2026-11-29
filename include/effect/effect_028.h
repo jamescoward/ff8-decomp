@@ -10,13 +10,13 @@
  * @brief Curaga: the overlay's own storage.
  */
 
-extern s32 D_801D49FC;
+extern func_800B2A84_List D_801D49FC;
 
 /** @brief Pose script the model-taking handler runs. */
 extern EffectPoseTables D_801D4AFC;
 
 /** @brief Pool the trailing sparks are allocated from. */
-extern s32 D_801D3F6C;
+extern func_800B2A84_List D_801D3F6C;
 
 /** @brief Cursor the record banks are carved off, moving up as they are taken. */
 extern u8 *D_801D3CDC;
@@ -74,7 +74,7 @@ extern u8 D_801A9FAC[];
 extern EffectTintStep D_801A9FA0[];
 
 /** @brief Pool the frame-20 child is allocated from. */
-extern s32 D_801D4ACC;
+extern func_800B2A84_List D_801D4ACC;
 
 /**
  * @brief Run one frame of the effect: its opcode, then every task pool it owns.

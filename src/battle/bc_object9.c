@@ -15,17 +15,7 @@
 
 extern u8 D_800EE490[];
 
-typedef struct func_800B2A84_Node {
-    /** 0x00 */ u16 unk0;
-    /** 0x02 */ u16 unk2;
-    /** 0x04 */ struct func_800B2A84_Node *unk4;
-    /** 0x08 */ void *unk8;
-} func_800B2A84_Node;
-
-typedef struct {
-    /** 0x00 */ func_800B2A84_Node *unk0;
-    /** 0x04 */ func_800B2A84_Node *unk4;
-} func_800B2A84_List;
+#define FUNC_800B2B68_FLAG_2 0x2
 
 typedef struct {
     /** 0x00 */ u8 unk0[0xD];
@@ -1463,7 +1453,28 @@ s32 func_800B2B00(u8 *list, s32 callback) {
     return (s32)node;
 }
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object9", func_800B2B68);
+s32 func_800B2B68(func_800B2A84_List *list) {
+    func_800B2A84_Node *node = list->unk0;
+    func_800B2A84_Node *prev = NULL;
+    s32 count = 0;
+
+    while (node != NULL) {
+        if (node->unk8(node) & FUNC_800B2B68_FLAG_2) {
+            node->unk0 = 0;
+            if (prev != NULL) {
+                prev->unk4 = node->unk4;
+            } else {
+                list->unk0 = node->unk4;
+            }
+        } else {
+            prev = node;
+            count++;
+        }
+        node = node->unk4;
+    }
+    list->unk4 = prev;
+    return count;
+}
 
 /**
  * @brief Initialize D_800EEDC8 buffer via func_800B2A00 and return it.

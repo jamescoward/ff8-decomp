@@ -4,7 +4,7 @@
 #include "battle/bc_object10.h"
 #include "battle/bc_object14.h"
 
-extern void *D_800EF72C;
+extern func_800B2A84_List *D_800EF72C;
 extern u8 D_800F05C8[];
 extern u8 D_800F0290[];
 extern u8 D_800F02F8[];
@@ -13,7 +13,7 @@ extern u8 D_800F0408[];
 extern u8 D_800F0578[];
 extern u8 D_800F082C[];
 extern u8 D_800F085C[];
-extern u8 D_800F0830[];
+extern func_800B2A84_List D_800F0830;
 extern u8 D_800F1668[];
 extern u8 D_800E3DA8[];
 extern u8 D_800F0854[];
@@ -322,7 +322,7 @@ INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object10", func_800B6334);
  * with it if non-zero.
  */
 void func_800B64E0(void) {
-    void *pool = D_800EF72C;
+    func_800B2A84_List *pool = D_800EF72C;
     if (pool != NULL) {
         func_800B2B68(pool);
     }
@@ -861,7 +861,7 @@ INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object10", func_800BA874);
  * @brief Call func_800B2B68 with D_800F0830.
  */
 void func_800BAAA4(void) {
-    func_800B2B68(D_800F0830);
+    func_800B2B68(&D_800F0830);
 }
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object10", func_800BAAC8);

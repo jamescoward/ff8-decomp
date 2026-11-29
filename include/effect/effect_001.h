@@ -86,11 +86,11 @@ extern s32 D_801C59E0;
 
 /** @brief Script entity pool: 4 entries of 0x58. */
 extern s32 D_801C59F0;
-extern s32 D_801C5B50;
+extern func_800B2A84_List D_801C5B50;
 
 /** @brief Child entity pool: 0x12C entries of 0x6C. */
 extern s32 D_801C5B60;
-extern s32 D_801CD9F0;
+extern func_800B2A84_List D_801CD9F0;
 
 /** @brief Render state for the effect's own model. */
 extern EffectRenderPart D_801CDA00;
@@ -100,7 +100,7 @@ extern EffectRender D_801D3800;
 
 /** @brief Spark pool: 0x64 entries of 0x5C. */
 extern s32 D_801D3900;
-extern s32 D_801D5CF0;
+extern func_800B2A84_List D_801D5CF0;
 
 /** @} */
 
