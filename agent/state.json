@@ -541,5 +541,13 @@
   ],
   "status": "matched",
   "updated": "2026-11-29"
+ },
+ "asm/ovl/world/nonmatchings/we_object11/func_800C3DB0": {
+  "attempts": 0,
+  "notes": [
+   "dedup copy of field:0x800AD7AC"
+  ],
+  "status": "matched",
+  "updated": "2026-11-29"
  }
 }
