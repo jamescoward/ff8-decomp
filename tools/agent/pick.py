@@ -32,9 +32,10 @@ an entry skipped for $gp is offered again.
 When build/dedup/groups.json exists (tools/dedup/fingerprint.py), "next"
 offers one function per group of byte-identical copies and says how many
 copies are still asm ("copies"). A function whose copy already has C comes
-with "copy_of" naming that copy, and with "copy_note" saying why
-tools/dedup/propagate.py couldn't just copy it when its results
-(build/dedup/propagate.json) say so.
+with "copy_of" naming that copy (a matched one when there is one, marked
+"(NON_MATCHING)" when its only C is a NON_MATCHING block), and with
+"copy_note" saying why tools/dedup/propagate.py couldn't just copy it when
+its results (build/dedup/propagate.json) say so.
 
 Usage:
     python3 tools/agent/pick.py next [--count N] [--max-attempts N]
@@ -228,8 +229,14 @@ def dedup_groups():
     for grp in groups:
         members = grp["members"]
         copies = sum(1 for m in members if m["state"] == "asm")
-        done = [m for m in members if m["state"] in ("c", "nonmatching")]
-        copy_of = "%s:%s %s" % (done[0]["binary"], done[0]["addr"], done[0]["name"]) if done else None
+        # A matched copy first: NON_MATCHING C is only a starting point.
+        done = ([m for m in members if m["state"] == "c"]
+                or [m for m in members if m["state"] == "nonmatching"])
+        copy_of = None
+        if done:
+            copy_of = "%s:%s %s" % (done[0]["binary"], done[0]["addr"], done[0]["name"])
+            if done[0]["state"] == "nonmatching":
+                copy_of += " (NON_MATCHING)"
         for m in members:
             key = os.path.dirname(m["asm"]) + "/" + os.path.splitext(os.path.basename(m["asm"]))[0]
             out[key] = (grp["id"], copies, copy_of)

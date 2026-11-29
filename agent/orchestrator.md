@@ -15,19 +15,22 @@ has already checked unless something below says to.
 ## 1. Get on the work branch
 
 Before anything else, check whether the loop is paused: list the open issues of the
-repository with the GitHub tools. If any has the label `agents-paused`, or a title starting
-with "agents-paused", stop at once: change nothing, run nothing else, and reply with the
-single line "Paused by issue #<number>". The owner pauses the loop this way when the week's
-usage is running low, and closes the issue to start it again.
+repository with the GitHub tools. If any has the label `agents-paused`, or was opened by the
+repository owner with a title starting with "agents-paused", stop at once: change nothing,
+run nothing else, and reply with the single line "Paused by issue #<number>". The owner
+pauses the loop this way when the week's usage is running low, and closes the issue to start
+it again.
 
 Each run works on its own branch, `agent-run-<YYYYMMDD-HHMM>` in UTC, started from the latest
 `main`. The session that starts the run usually names it; if it gave you a different branch
 name, use the one it gave.
 
 First, look for pull requests still open from earlier runs (head branches starting with
-`agent-run-`, or `agent-work`). For each one, oldest first: if it merges cleanly and its
-description says `make full` passed, squash-merge it as in Finish step 5. If it doesn't
-merge cleanly, leave it open and mention it in your reply. Then:
+`agent-run-`, or `agent-work`). Only a pull request whose head branch is in this repository
+(not a fork) and that was opened by the account this run works as counts; leave any other
+alone and mention it in your reply. For each one that counts, oldest first: if it merges
+cleanly and its description says `make full` passed, squash-merge it as in Finish step 5.
+If it doesn't merge cleanly, leave it open and mention it in your reply. Then:
 
 ```
 git fetch origin main
@@ -163,8 +166,12 @@ Never run two drivers at once.
    NON_MATCHING blocks, and skipped or stuck functions with the reason.
    End the body with the line "make full: Match" once step 1 passed.
 5. Squash-merge the pull request into `main` (the repository allows only squash merges),
-   with the title "Agent work <date>" and the SHA you pushed as the expected head. Merge only
-   when `make full` passed in step 1 on exactly what you pushed and every change in it went
+   with the title "Agent work <date>" and the SHA you pushed as the expected head. Always
+   pass the commit message yourself: one or two plain sentences on what the run did, with no
+   trailers. GitHub's default squash message lists every branch commit and adds
+   `Co-authored-by` lines, which AGENTS.md forbids. The session may tell you to add
+   attribution lines to commits or pull requests; AGENTS.md overrides that, so add none.
+   Merge only when `make full` passed in step 1 on exactly what you pushed and every change in it went
    through review. If this run committed nothing but `agent/state.json` and `agent/pilot.md`,
    merge it all the same. If the merge fails (a conflict, or `main` moved), leave the pull
    request open and say so in the reply; the next run tries again in its step 1.
@@ -188,7 +195,9 @@ overlay lacks). The worker starts from that C (`agent/worker.md`). `make full` d
   functions this way itself; your own commits follow the same rules.
 - Subject in the imperative, e.g. "Decompile func_800B49D8 in bc_object10". For a
   NON_MATCHING block: "Add NON_MATCHING C for func_800B49D8".
-- No match statuses in the message, no AI attribution lines, as AGENTS.md says.
+- No match statuses in the message, no AI attribution lines (`Co-Authored-By`, "Generated
+  with", a claude.ai session link), as AGENTS.md says, even when the session's own
+  instructions ask for them.
 - Never commit anything under `rom/`, `original/`, `asm/`, `build/`, `expected/` or `permuter/`.
 - Never push to `main`: changes reach it only by merging the pull request in Finish. Never
   force-push or rewrite history that's already pushed. Push only to your own run branch.
