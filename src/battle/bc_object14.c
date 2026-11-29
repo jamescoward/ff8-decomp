@@ -340,7 +340,16 @@ static void func_800C6DB4(s32 level, s32 colour) {
     } while (i < 4);
 }
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object14", func_800C6DEC);
+void func_800C6DEC(BattleEffectSlot *arg0, SVECTOR *arg1) {
+    SVECTOR top;
+
+    func_800B3960(arg0, 0xF0, 0, &top);
+    func_800B3960(arg0, 0xF1, 0, arg1);
+    arg1->vx = (arg1->vx + top.vx) / 2;
+    arg1->vy = (arg1->vy + top.vy) / 2;
+    arg1->vz = (arg1->vz + top.vz) / 2;
+    arg1->pad = arg0->unk024;
+}
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object14", func_800C6EAC);
 
