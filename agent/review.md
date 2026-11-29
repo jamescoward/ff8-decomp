@@ -38,6 +38,9 @@ Reject, and send back to the worker with the reason, when you see:
   offset visible (`unk1A`). Union members may name the shape of the data (`word`, `sv`).
 - Private structs placed next to the function instead of at the top of the file.
 - `void *` or `s32` in a new prototype where the callee's asm shows a struct or pointer type.
+- A function that other files call (in C or still in asm) without its prototype in its own
+  file's header. Lint catches the usual case; check the ones it can't see, such as a function
+  only reached through a pointer table in C.
 
 Lint warnings are prompts for this read, not automatic rejections.
 

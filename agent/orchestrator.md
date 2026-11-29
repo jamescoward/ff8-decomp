@@ -71,8 +71,14 @@ already leaves out functions whose asm doesn't look like a whole function
    step 8. Exit status 0 is a match (for a `gp_scratch` function, a NON_MATCHING block that
    passed: the normal build matches and `NON_MATCHING=1` builds), 1 is no match, 2 means pi itself failed (key, model or
    network): read the log, don't record the function, and if it happens twice in a row stop
-   working through functions and go to Finish, saying why in the reply. The driver prints a
-   `cost:` line with what the run cost; keep it for the run log.
+   working through functions and go to Finish, saying why in the reply. Exit status 3 means
+   pi changed git state, and the driver left everything as it was. It prints the HEAD and
+   stash list from before the run. Put them back: `git stash pop` any stash pi added (it may
+   hold your uncommitted `agent/state.json`), `git reset <that HEAD>` if HEAD moved (not
+   `--hard`, which would lose your records), then `git checkout -- src include Makefile`.
+   Record the function as `stuck` with the note "worker changed git state", and say so in
+   the reply. The driver prints a `cost:` line with what the run cost; keep it for the run
+   log.
 4. If the driver ends with no match, run it once more the same way. The second run picks up
    pi's `permuter/<name>/base.c` and carries on from it. If that ends `stuck` with
    `best_diff` of 20 or less: read the target asm and the worker's `permuter/<name>/base.c`
