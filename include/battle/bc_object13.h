@@ -7,6 +7,8 @@
 void func_800C42DC(void);
 
 s32 func_800C42FC(void);
+
+void func_800C3C00(void);
 /**
  * @file
  * @brief Battle sound sequences.

@@ -2,11 +2,26 @@
 #include "battle.h"
 #include "battle/bc_object9.h"
 #include "battle/bc_object10.h"
+#include "battle/bc_object13.h"
 #include "battle/bc_object14.h"
+
+typedef struct {
+    /** 0x000 */ s8 unk0;
+    /** 0x001 */ u8 pad1[0x523];
+} func_800B7C48_entry;
+
+typedef struct {
+    /** 0x0 */ s16 unk0;
+    /** 0x2 */ s16 unk2;
+    /** 0x4 */ s16 unk4;
+} func_800B7C48_vec;
+
+#define D_800EF828_COUNT 2
+#define D_800F0290_CLEAR_COUNT 8
 
 extern func_800B2A84_List *D_800EF72C;
 extern u8 D_800F05C8[];
-extern u8 D_800F0290[];
+extern s16 D_800F0290[];
 extern u8 D_800F02F8[];
 extern u8 D_800F0308[];
 extern u8 D_800F0408[];
@@ -18,12 +33,22 @@ extern u8 D_800F1668[];
 extern u8 D_800E3DA8[];
 extern u8 D_800F0854[];
 extern u8 D_80170000[];
+extern u8 D_800F0278[];
+extern u8 D_800EF7F8[];
+extern func_800B7C48_entry D_800EF828[D_800EF828_COUNT];
+extern s32 D_800F0288;
+extern func_800B7C48_vec D_800F02C0;
+extern s16 D_800F02E8;
+extern s8 D_800F02EC;
+extern s16 D_800F02F4;
+extern s16 D_800F1A1C;
+extern s8 D_800F1A24;
+extern s8 D_800F1A2C;
 
 void func_800B5B48(void);
 void func_800B8314(void);
 s32 func_800B8B60(s32 a0, s32 *a1);
 void *func_8013E000(s32);
-void func_800C2B88(u8 *);
 
 // Private typedefs/structs
 typedef struct func_800B49D8_arg0 {
@@ -252,24 +277,24 @@ s32 func_800B5604(BattleEffectSlot* arg0) {
  *
  * @param a0 Pointer to entity structure.
  */
-void func_800B56B8(u8 *a0) {
-    u8 *ptr;
+void func_800B56B8(BattleEffectSlot *a0) {
+    EffectStruct *ptr;
     s32 attr;
 
-    if (a0[4] >= 0x10) {
+    if (a0->unk4 >= 0x10) {
         return;
     }
     attr = func_800B5604(a0);
-    ptr = *(u8 **)(a0 + 0x74);
-    if (ptr[3] != 0) {
-        if (ptr[0] == attr) {
-            ptr[3] = 0;
+    ptr = a0->unk074;
+    if (ptr->unk3 != 0) {
+        if (ptr->unk0 == attr) {
+            ptr->unk3 = 0;
         } else {
-            ptr[3] = attr;
+            ptr->unk3 = attr;
         }
     } else {
-        if (ptr[0] != attr) {
-            func_800C2B88(a0);
+        if (ptr->unk0 != attr) {
+            func_800C2B88(a0, attr);
         }
     }
 }
@@ -418,7 +443,7 @@ INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object10", func_800B6C98);
  */
 s16 func_800B6D88(s32 a0) {
     if (a0 & 0x1000) {
-        return *(s16 *)(D_800F0290 + (a0 & 0xFFF) * 2);
+        return D_800F0290[a0 & 0xFFF];
     }
     return (s16)a0;
 }
@@ -433,7 +458,30 @@ INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object10", func_800B789C);
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object10", func_800B79B8);
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object10", func_800B7C48);
+void func_800B7C48(void) {
+    s32 i;
+
+    func_800C3C00();
+    func_800B2A00(D_800F0278, D_800EF7F8, 16, 2);
+    for (i = 0; i < D_800EF828_COUNT; i++) {
+        D_800EF828[i].unk0 = -1;
+    }
+    for (i = 0; i < D_800F0290_CLEAR_COUNT; i++) {
+        D_800F0290[i] = 0;
+    }
+    D_800F02F4 = 0;
+    D_800F0288 = 0;
+    D_800F02E8 = 0x1000;
+    D_800F1A1C = 0;
+    D_800F1A24 = 0;
+    D_800F1A2C = 0;
+    // Stored from the last field to the first because the forward order does not match.
+    D_800F02C0.unk4 = 0;
+    D_800F02C0.unk2 = 0;
+    D_800F02C0.unk0 = 0;
+    D_800F02A0 = 0;
+    D_800F02EC = 1;
+}
 
 /** @brief Raise @ref BATTLE_STATE_UNK100 when @p on, lower it otherwise. */
 void func_800B7D20(s32 on) {
