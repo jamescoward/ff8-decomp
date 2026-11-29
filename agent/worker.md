@@ -28,6 +28,8 @@ The fork rules at the top of AGENTS.md apply.
    already has C: start from it, renaming its symbols to your binary's own. `"copy_note"` says
    what stopped a plain copy, usually a prototype or type your file doesn't have yet. Give
    your file what it needs the way CONTRIBUTING.md says; don't change the copied code itself.
+   When `"copy_of"` ends in "(NON_MATCHING)", that C doesn't match: use it as a draft only and
+   change it as the match needs.
 2. `./permute.sh --asm-dir <folder> <name>`. Always pass the folder: overlays share function
    names. The script finds the source file and reads the compiler settings from the Makefile.
 3. Edit `permuter/<name>/base.c`, run `./permuter/<name>/diff.sh`, repeat.
