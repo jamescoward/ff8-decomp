@@ -3,6 +3,7 @@
  * @brief Clash
  */
 #include "common.h"
+#include "effect.h"
 
 INCLUDE_ASM("asm/ovl/effect_026/nonmatchings/effect_026_3978", func_801A3978);
 
@@ -134,13 +135,22 @@ void func_801A5A10(void) {
 
 INCLUDE_ASM("asm/ovl/effect_026/nonmatchings/effect_026_3978", func_801A5A18);
 
-INCLUDE_ASM("asm/ovl/effect_026/nonmatchings/effect_026_3978", func_801A5BA8);
+static void func_801A5BA8(EffectEntity *entity) {
+    entity->pc++;
+}
 
 INCLUDE_ASM("asm/ovl/effect_026/nonmatchings/effect_026_3978", func_801A5BBC);
 
-INCLUDE_ASM("asm/ovl/effect_026/nonmatchings/effect_026_3978", func_801A5C50);
+static void func_801A5C50(EffectEntity *entity) {
+    entity->pc++;
+}
 
-INCLUDE_ASM("asm/ovl/effect_026/nonmatchings/effect_026_3978", func_801A5C64);
+static void func_801A5C64(EffectEntity *entity) {
+    if (entity->unk05E == 0) {
+        entity->flags |= EFFECT_FLAG_STOP;
+        entity->pc++;
+    }
+}
 
 void func_801A5C94(void) {
 }

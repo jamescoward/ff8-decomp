@@ -3,6 +3,7 @@
  * @brief Heartbreak
  */
 #include "common.h"
+#include "effect.h"
 
 INCLUDE_ASM("asm/ovl/effect_031/nonmatchings/effect_031_1BA8", func_801A1BA8);
 
@@ -42,7 +43,10 @@ void func_801A273C(void) {
 
 INCLUDE_ASM("asm/ovl/effect_031/nonmatchings/effect_031_1BA8", func_801A2744);
 
-INCLUDE_ASM("asm/ovl/effect_031/nonmatchings/effect_031_1BA8", func_801A27EC);
+static void func_801A27EC(EffectEntity *entity) {
+    entity->flags |= EFFECT_FLAG_STOP;
+    entity->pc++;
+}
 
 void func_801A2808(void) {
 }

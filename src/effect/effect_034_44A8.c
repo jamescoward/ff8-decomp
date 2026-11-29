@@ -3,6 +3,7 @@
  * @brief Pain
  */
 #include "common.h"
+#include "effect.h"
 
 INCLUDE_ASM("asm/ovl/effect_034/nonmatchings/effect_034_44A8", func_801A44A8);
 
@@ -41,25 +42,57 @@ void func_801A4BDC(void) {
 
 INCLUDE_ASM("asm/ovl/effect_034/nonmatchings/effect_034_44A8", func_801A4BE4);
 
-INCLUDE_ASM("asm/ovl/effect_034/nonmatchings/effect_034_44A8", func_801A4CC0);
+static void func_801A4CC0(EffectEntity *entity) {
+    entity->pc++;
+}
 
-INCLUDE_ASM("asm/ovl/effect_034/nonmatchings/effect_034_44A8", func_801A4CD4);
+static void func_801A4CD4(EffectEntity *entity) {
+    entity->pc++;
+}
 
-INCLUDE_ASM("asm/ovl/effect_034/nonmatchings/effect_034_44A8", func_801A4CE8);
+static void func_801A4CE8(EffectEntity *entity) {
+    if (entity->wait == 0) {
+        entity->pc++;
+    }
+}
 
 INCLUDE_ASM("asm/ovl/effect_034/nonmatchings/effect_034_44A8", func_801A4D10);
 
-INCLUDE_ASM("asm/ovl/effect_034/nonmatchings/effect_034_44A8", func_801A4D68);
+static void func_801A4D68(EffectEntity *entity) {
+    if (entity->unk063 != 0) {
+        return;
+    }
+    if (entity->unk02A < entity->unk058) {
+        entity->unk02A++;
+        entity->unk02E++;
+        entity->pc--;
+    } else {
+        entity->pc++;
+    }
+}
 
-INCLUDE_ASM("asm/ovl/effect_034/nonmatchings/effect_034_44A8", func_801A4DC8);
+static void func_801A4DC8(EffectEntity *entity) {
+    entity->pc++;
+}
 
-INCLUDE_ASM("asm/ovl/effect_034/nonmatchings/effect_034_44A8", func_801A4DDC);
+static void func_801A4DDC(EffectEntity *entity) {
+    if (entity->unk05E == 0) {
+        entity->pc++;
+    }
+}
 
-INCLUDE_ASM("asm/ovl/effect_034/nonmatchings/effect_034_44A8", func_801A4E04);
+static void func_801A4E04(EffectEntity *entity) {
+    entity->pc++;
+}
 
-INCLUDE_ASM("asm/ovl/effect_034/nonmatchings/effect_034_44A8", func_801A4E18);
+static void func_801A4E18(EffectEntity *entity) {
+    entity->pc++;
+}
 
-INCLUDE_ASM("asm/ovl/effect_034/nonmatchings/effect_034_44A8", func_801A4E2C);
+static void func_801A4E2C(EffectEntity *entity) {
+    entity->flags |= EFFECT_FLAG_STOP;
+    entity->pc++;
+}
 
 void func_801A4E48(void) {
 }

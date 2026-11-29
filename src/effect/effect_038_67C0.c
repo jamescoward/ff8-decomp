@@ -3,6 +3,7 @@
  * @brief Quake
  */
 #include "common.h"
+#include "effect.h"
 
 INCLUDE_ASM("asm/ovl/effect_038/nonmatchings/effect_038_67C0", func_801A67C0);
 
@@ -132,13 +133,30 @@ void func_801A9BA4(void) {
 
 INCLUDE_ASM("asm/ovl/effect_038/nonmatchings/effect_038_67C0", func_801A9BAC);
 
-INCLUDE_ASM("asm/ovl/effect_038/nonmatchings/effect_038_67C0", func_801A9C5C);
+static void func_801A9C5C(EffectEntity *entity) {
+    entity->pc++;
+}
 
 INCLUDE_ASM("asm/ovl/effect_038/nonmatchings/effect_038_67C0", func_801A9C70);
 
-INCLUDE_ASM("asm/ovl/effect_038/nonmatchings/effect_038_67C0", func_801A9CC8);
+static void func_801A9CC8(EffectEntity *entity) {
+    if (entity->unk063 != 0) {
+        return;
+    }
+    if (entity->unk02A < entity->unk058) {
+        entity->unk02A++;
+        entity->pc--;
+    } else {
+        entity->pc++;
+    }
+}
 
-INCLUDE_ASM("asm/ovl/effect_038/nonmatchings/effect_038_67C0", func_801A9D18);
+static void func_801A9D18(EffectEntity *entity) {
+    if (entity->unk05E == 0) {
+        entity->flags |= EFFECT_FLAG_STOP;
+        entity->pc++;
+    }
+}
 
 void func_801A9D48(void) {
 }

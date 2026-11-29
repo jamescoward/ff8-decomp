@@ -3,6 +3,7 @@
  * @brief Mega Phoenix
  */
 #include "common.h"
+#include "effect.h"
 
 INCLUDE_ASM("asm/ovl/effect_007/nonmatchings/effect_007_9640", func_801A9640);
 
@@ -12,7 +13,20 @@ INCLUDE_ASM("asm/ovl/effect_007/nonmatchings/effect_007_9640", func_801A9904);
 
 INCLUDE_ASM("asm/ovl/effect_007/nonmatchings/effect_007_9640", func_801A9A2C);
 
-INCLUDE_ASM("asm/ovl/effect_007/nonmatchings/effect_007_9640", func_801A9AC0);
+static void func_801A9AC0(EffectEntity *entity) {
+    BattleTint *tint = D_800EF738;
+    s32 i;
+
+    entity->pos.vx = 0;
+    for (i = 0; i < 4; i++) {
+        tint->level = entity->pos.vx;
+        tint->b = 0;
+        tint->g = 0;
+        tint->r = 0;
+        tint++;
+    }
+    entity->pc++;
+}
 
 INCLUDE_ASM("asm/ovl/effect_007/nonmatchings/effect_007_9640", func_801A9B0C);
 
@@ -50,9 +64,13 @@ void func_801A9F98(void) {
 
 INCLUDE_ASM("asm/ovl/effect_007/nonmatchings/effect_007_9640", func_801A9FA0);
 
-INCLUDE_ASM("asm/ovl/effect_007/nonmatchings/effect_007_9640", func_801AA07C);
+static void func_801AA07C(EffectEntity *entity) {
+    entity->pc++;
+}
 
-INCLUDE_ASM("asm/ovl/effect_007/nonmatchings/effect_007_9640", func_801AA090);
+static void func_801AA090(EffectEntity *entity) {
+    entity->pc++;
+}
 
 INCLUDE_ASM("asm/ovl/effect_007/nonmatchings/effect_007_9640", func_801AA0A4);
 
@@ -62,13 +80,24 @@ INCLUDE_ASM("asm/ovl/effect_007/nonmatchings/effect_007_9640", func_801AA188);
 
 INCLUDE_ASM("asm/ovl/effect_007/nonmatchings/effect_007_9640", func_801AA1EC);
 
-INCLUDE_ASM("asm/ovl/effect_007/nonmatchings/effect_007_9640", func_801AA254);
+static void func_801AA254(EffectEntity *entity) {
+    if (entity->unk05E == 0) {
+        entity->pc++;
+    }
+}
 
-INCLUDE_ASM("asm/ovl/effect_007/nonmatchings/effect_007_9640", func_801AA27C);
+static void func_801AA27C(EffectEntity *entity) {
+    entity->pc++;
+}
 
-INCLUDE_ASM("asm/ovl/effect_007/nonmatchings/effect_007_9640", func_801AA290);
+static void func_801AA290(EffectEntity *entity) {
+    entity->pc++;
+}
 
-INCLUDE_ASM("asm/ovl/effect_007/nonmatchings/effect_007_9640", func_801AA2A4);
+static void func_801AA2A4(EffectEntity *entity) {
+    entity->flags |= EFFECT_FLAG_STOP;
+    entity->pc++;
+}
 
 void func_801AA2C0(void) {
 }

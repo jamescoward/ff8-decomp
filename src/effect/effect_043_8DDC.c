@@ -3,6 +3,7 @@
  * @brief Melting Bubble
  */
 #include "common.h"
+#include "effect.h"
 
 INCLUDE_ASM("asm/ovl/effect_043/nonmatchings/effect_043_8DDC", func_801A8DDC);
 
@@ -30,25 +31,53 @@ void func_801A9524(void) {
 
 INCLUDE_ASM("asm/ovl/effect_043/nonmatchings/effect_043_8DDC", func_801A952C);
 
-INCLUDE_ASM("asm/ovl/effect_043/nonmatchings/effect_043_8DDC", func_801A9608);
+static void func_801A9608(EffectEntity *entity) {
+    entity->pc++;
+}
 
-INCLUDE_ASM("asm/ovl/effect_043/nonmatchings/effect_043_8DDC", func_801A961C);
+static void func_801A961C(EffectEntity *entity) {
+    entity->pc++;
+}
 
 INCLUDE_ASM("asm/ovl/effect_043/nonmatchings/effect_043_8DDC", func_801A9630);
 
 INCLUDE_ASM("asm/ovl/effect_043/nonmatchings/effect_043_8DDC", func_801A96A4);
 
-INCLUDE_ASM("asm/ovl/effect_043/nonmatchings/effect_043_8DDC", func_801A96FC);
+static void func_801A96FC(EffectEntity *entity) {
+    if (entity->unk063 != 0) {
+        return;
+    }
+    if (entity->unk02A < entity->unk058) {
+        entity->unk02A++;
+        entity->unk02E++;
+        entity->pc--;
+    } else {
+        entity->pc++;
+    }
+}
 
-INCLUDE_ASM("asm/ovl/effect_043/nonmatchings/effect_043_8DDC", func_801A975C);
+static void func_801A975C(EffectEntity *entity) {
+    entity->pc++;
+}
 
-INCLUDE_ASM("asm/ovl/effect_043/nonmatchings/effect_043_8DDC", func_801A9770);
+static void func_801A9770(EffectEntity *entity) {
+    if (entity->unk05E == 0) {
+        entity->pc++;
+    }
+}
 
-INCLUDE_ASM("asm/ovl/effect_043/nonmatchings/effect_043_8DDC", func_801A9798);
+static void func_801A9798(EffectEntity *entity) {
+    entity->pc++;
+}
 
-INCLUDE_ASM("asm/ovl/effect_043/nonmatchings/effect_043_8DDC", func_801A97AC);
+static void func_801A97AC(EffectEntity *entity) {
+    entity->pc++;
+}
 
-INCLUDE_ASM("asm/ovl/effect_043/nonmatchings/effect_043_8DDC", func_801A97C0);
+static void func_801A97C0(EffectEntity *entity) {
+    entity->flags |= EFFECT_FLAG_STOP;
+    entity->pc++;
+}
 
 void func_801A97DC(void) {
 }

@@ -3,8 +3,22 @@
  * @brief Heartbreak
  */
 #include "common.h"
+#include "effect.h"
 
-INCLUDE_ASM("asm/ovl/effect_031/nonmatchings/effect_031_A3D8", func_801AA3D8);
+static void func_801AA3D8(EffectEntity *entity) {
+    BattleTint *tint = D_800EF738;
+    s32 i;
+
+    entity->pos.vx = 0;
+    for (i = 0; i < 4; i++) {
+        tint->level = entity->pos.vx;
+        tint->b = 0;
+        tint->g = 0;
+        tint->r = 0;
+        tint++;
+    }
+    entity->pc++;
+}
 
 INCLUDE_ASM("asm/ovl/effect_031/nonmatchings/effect_031_A3D8", func_801AA424);
 

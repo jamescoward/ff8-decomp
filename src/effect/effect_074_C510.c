@@ -4,6 +4,7 @@
  */
 #include "common.h"
 #include "effect/effect_074_C510.h"
+#include "effect.h"
 
 INCLUDE_ASM("asm/ovl/effect_074/nonmatchings/effect_074_C510", func_801AC510);
 
@@ -129,7 +130,10 @@ INCLUDE_ASM("asm/ovl/effect_074/nonmatchings/effect_074_C510", func_801AF548);
 
 INCLUDE_ASM("asm/ovl/effect_074/nonmatchings/effect_074_C510", func_801AF600);
 
-INCLUDE_ASM("asm/ovl/effect_074/nonmatchings/effect_074_C510", func_801AF67C);
+static void func_801AF67C(EffectEntity *entity) {
+    entity->flags |= EFFECT_FLAG_STOP;
+    entity->pc++;
+}
 
 void func_801AF698(void) {
 }
@@ -155,9 +159,13 @@ void func_801AF8A0(void) {
 
 INCLUDE_ASM("asm/ovl/effect_074/nonmatchings/effect_074_C510", func_801AF8A8);
 
-INCLUDE_ASM("asm/ovl/effect_074/nonmatchings/effect_074_C510", func_801AF968);
+static void func_801AF968(EffectEntity *entity) {
+    entity->pc++;
+}
 
-INCLUDE_ASM("asm/ovl/effect_074/nonmatchings/effect_074_C510", func_801AF97C);
+static void func_801AF97C(EffectEntity *entity) {
+    entity->pc++;
+}
 
 INCLUDE_ASM("asm/ovl/effect_074/nonmatchings/effect_074_C510", func_801AF990);
 
@@ -165,15 +173,24 @@ INCLUDE_ASM("asm/ovl/effect_074/nonmatchings/effect_074_C510", func_801AFA00);
 
 INCLUDE_ASM("asm/ovl/effect_074/nonmatchings/effect_074_C510", func_801AFA58);
 
-INCLUDE_ASM("asm/ovl/effect_074/nonmatchings/effect_074_C510", func_801AFAB8);
+static void func_801AFAB8(EffectEntity *entity) {
+    entity->pc++;
+}
 
-INCLUDE_ASM("asm/ovl/effect_074/nonmatchings/effect_074_C510", func_801AFACC);
+static void func_801AFACC(EffectEntity *entity) {
+    if (entity->unk05E == 0) {
+        entity->pc++;
+    }
+}
 
 INCLUDE_ASM("asm/ovl/effect_074/nonmatchings/effect_074_C510", func_801AFAF4);
 
 INCLUDE_ASM("asm/ovl/effect_074/nonmatchings/effect_074_C510", func_801AFB38);
 
-INCLUDE_ASM("asm/ovl/effect_074/nonmatchings/effect_074_C510", func_801AFB60);
+static void func_801AFB60(EffectEntity *entity) {
+    entity->flags |= EFFECT_FLAG_STOP;
+    entity->pc++;
+}
 
 void func_801AFB7C(void) {
 }
