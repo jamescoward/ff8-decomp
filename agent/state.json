@@ -9,6 +9,16 @@
   "status": "matched",
   "updated": "2026-11-28"
  },
+ "asm/ovl/battle/nonmatchings/bc_object10/func_800B53F8": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "haiku",
+  "notes": [
+   "Builds the vector from SVECTOR arg0 to arg1, passes it to func_800B51F8 with matrix arg2, then writes ApplyMatrixLV(arg2, -arg0) into arg2's translation; returns func_800B51F8's result. Looks like a look-at matrix setup."
+  ],
+  "status": "matched",
+  "updated": "2026-11-29"
+ },
  "asm/ovl/battle/nonmatchings/bc_object10/func_800B66E0": {
   "attempts": 1,
   "best_diff": 0,
@@ -87,6 +97,26 @@
   "status": "matched",
   "updated": "2026-11-28"
  },
+ "asm/ovl/battle/nonmatchings/bc_object11/func_800BD3A0": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "haiku",
+  "notes": [
+   "For each of the 7 entity slots in D_800EF2D0 whose bit is set in D_800F16B0|D_800F16B2, calls func_800C5A34(slot, 0x1A, 0x140); returns 1 on the first nonzero result, else 0."
+  ],
+  "status": "matched",
+  "updated": "2026-11-29"
+ },
+ "asm/ovl/battle/nonmatchings/bc_object12/func_800BF888": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "haiku",
+  "notes": [
+   "If battle state bit 0x10 is clear and bit 3 of the record's byte 3 is set, copies halfwords 0x14/0x18 of slot D_800EF2D0[byte3 >> 6] into pos.vx/pos.vz of slot D_800EF2D0[byte0], then calls func_800C2AB0(dst, 0x16) and func_800C63D4(src, 9)."
+  ],
+  "status": "matched",
+  "updated": "2026-11-29"
+ },
  "asm/ovl/battle/nonmatchings/bc_object12/func_800BFF38": {
   "attempts": 1,
   "model": "sonnet",
@@ -145,6 +175,16 @@
   ],
   "status": "matched",
   "updated": "2026-11-28"
+ },
+ "asm/ovl/battle/nonmatchings/bc_object15/func_800C922C": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "haiku",
+  "notes": [
+   "Fills a 0x24-byte pool entry from func_800B2A84: arg word at 0x10, record word at 0x1C, anim from D_800EBF24[record byte] at 0x20; task pointer from D_800EC980[anim flag]."
+  ],
+  "status": "matched",
+  "updated": "2026-11-29"
  },
  "asm/ovl/battle/nonmatchings/bc_object16/func_800CED0C": {
   "attempts": 1,
@@ -264,6 +304,16 @@
   "status": "skipped",
   "updated": "2026-11-28"
  },
+ "asm/ovl/battle/nonmatchings/bc_object17/func_800D15B4": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "haiku",
+  "notes": [
+   "For arg0 < 3, inside a critical section gets a record from func_800B8798(D_80102C60, arg2 & 0xF0), stores arg0/arg1/arg3 at 0/2/4 and returns the address 8 bytes in; NULL for arg0 >= 3."
+  ],
+  "status": "matched",
+  "updated": "2026-11-29"
+ },
  "asm/ovl/battle/nonmatchings/bc_object17/func_800D1654": {
   "attempts": 1,
   "best_diff": 0,
@@ -348,6 +398,16 @@
   "status": "skipped",
   "updated": "2026-11-29"
  },
+ "asm/ovl/battle/nonmatchings/bc_object20/func_800DBF9C": {
+  "attempts": 1,
+  "best_diff": 15,
+  "model": "haiku",
+  "notes": [
+   "gp_scratch. Sets scratch byte $gp+0x2B to (arg0 != 0); for the 0x2C-byte entry D_80103248[D_80103238], calls func_800DA650 when arg0 == 1, sets unk18 = 0x7E, and when unk27 != arg0 clears unk00/unk2A and sets unk25/26/27 to arg0."
+  ],
+  "status": "nonmatching",
+  "updated": "2026-11-29"
+ },
  "asm/ovl/battle/nonmatchings/bc_object20/func_800DC030": {
   "attempts": 2,
   "best_diff": 12,
@@ -357,6 +417,16 @@
   ],
   "status": "nonmatching",
   "updated": "2026-11-28"
+ },
+ "asm/ovl/battle/nonmatchings/bc_object20/func_800DC334": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "haiku",
+  "notes": [
+   "Resets the four 0x40-byte entries at D_80102F50 (halfword 0x1C = 0x8000, 0x1E = 0, bytes 0x24..0x3F = 0xFF), sets D_80103050 = 2 and D_80103054 = 0, then calls func_800DA5AC and func_800DA5DC, which advance those two indices."
+  ],
+  "status": "matched",
+  "updated": "2026-11-29"
  },
  "asm/ovl/battle/nonmatchings/bc_object21/func_800DDEE0": {
   "attempts": 2,
@@ -395,6 +465,16 @@
   ],
   "status": "skipped",
   "updated": "2026-11-28"
+ },
+ "asm/ovl/battle/nonmatchings/bc_object9/func_800B27AC": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "haiku",
+  "notes": [
+   "Two-step state machine on byte 0x0D: step 0 sets bit 0x80 in D_800EEC5C, writes 0xFF to byte 1 of the pointer at 0x10 and advances; step 1 waits for func_800C5A94(0x18, 0x40) == 0, then clears bit 0x80 and returns 2. Otherwise returns 0."
+  ],
+  "status": "matched",
+  "updated": "2026-11-29"
  },
  "asm/ovl/battle/nonmatchings/bc_object9/func_800B2A84": {
   "attempts": 1,
