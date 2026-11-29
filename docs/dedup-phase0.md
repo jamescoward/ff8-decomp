@@ -1,0 +1,188 @@
+# Duplicate functions across binaries (Phase 0)
+
+`tools/dedup/fingerprint.py` groups functions whose code is the same in every
+binary once symbol addresses are taken out. A group's members can share one C
+body. This report holds the counts from a run on 2026-11-29 against `main` at
+398b015, with every effect overlay split. Group ids are the ones in
+`build/dedup/groups.json` from that run (biggest group first).
+
+## How the groups are made
+
+Each function's splat `.s` is normalised: address and byte comments go, opcodes,
+registers and immediates stay, a symbol becomes its kind (`CALL`, `DATA`, `JTBL`)
+with its `%hi`/`%lo` marker and offset, a branch to a local label becomes its
+offset from the function's start, and a jump table becomes its list of label
+offsets. Functions with the same text form a group. The groups are then refined
+until they stop changing: two functions stay together only if each of their
+calls goes to callees in the same group. Data references don't have to agree.
+
+Tiers follow `tools/agent/pick.py`: `field` is field and field_init, `menu` is
+the 17 menu overlays, `other` is intro, tripletriad, debug and movie.
+
+Not covered: functions in hand-written asm segments (7 in `src/field/*.s`), and
+26 effect overlays that the config splits as a single `bin` segment with no code
+(effect_141, 142, 143, 147, 150, 157 to 161, 182, 259, 305, 321, 332 to 337,
+339 to 344). 317 effect overlays are covered.
+
+## Totals
+
+"Distinct" is the number of groups with at least one member in that tier.
+States: "C" matches, "NM" is the guarded NON_MATCHING form, "asm" is still
+`INCLUDE_ASM`, "SDK" is the Psy-Q SDK (not decompiled here).
+
+| Tier | Binaries | Functions | Distinct | C | NM | asm | SDK |
+|------|---------:|----------:|---------:|--:|---:|----:|----:|
+| main | 1 | 1771 | 1667 | 960 | 0 | 0 | 811 |
+| field | 2 | 603 | 583 | 603 | 0 | 0 | 0 |
+| battle | 1 | 1239 | 1212 | 843 | 2 | 394 | 0 |
+| world | 1 | 368 | 360 | 265 | 0 | 103 | 0 |
+| menu | 17 | 903 | 851 | 695 | 0 | 208 | 0 |
+| other | 4 | 230 | 220 | 230 | 0 | 0 | 0 |
+| effects | 317 | 49611 | 5893 | 11303 | 0 | 38308 | 0 |
+| **all** | 343 | **54725** | **10706** | | | | |
+
+The C and asm columns are after Phase 1 (3 functions moved from asm to C, see
+below). The core game (main to menu) has 4884 functions in 4639 groups. 2083
+groups have more than one member and 8623 are single functions. 63 groups span
+more than one tier. The commonest pairs are battle and effects (19 groups),
+battle and other (13, battle and Triple Triad share an object-list and VRAM
+queue library) and field and world (8).
+
+Group 0 holds 10070 copies of the empty function (return straight away). 10031
+of them are in effect overlays and already have C.
+
+## Free matches
+
+A free match is an `INCLUDE_ASM` function whose group already has a member in C.
+
+| Tier | Before Phase 1 | After Phase 1 |
+|------|---------------:|--------------:|
+| main | 0 | 0 |
+| field | 0 | 0 |
+| battle | 12 | 12 |
+| world | 1 | 0 |
+| menu | 5 | 3 |
+| other | 0 | 0 |
+| effects | 6823 | 6823 |
+
+Another 4 core `INCLUDE_ASM` functions differ from a group with C only in
+immediate values (see near-duplicates below).
+
+## Phase 1: core copies
+
+Each of the 18 core free matches was tried. A copy went in only when the C could
+be taken over word for word, with nothing changed but placeholder symbol names,
+and every type, prototype and global it needs already existed in the target
+binary with a matching type, so that it added no compiler warning. 3 copies met
+that and are committed. The other 15 were each built once in a scratch edit and
+verified, then reverted.
+
+Committed, each verified with `make verify-<binary>`:
+
+| Group | Target | Copied from |
+|------:|--------|-------------|
+| 2021 | world `0x800C3DB0` | field `0x800AD7AC` (`FieldPause`) |
+| 2059 | menuext `0x801E5CF8` | menuitem `0x801E47E0` |
+| 2063 | menumgc `0x801E6CCC` | menuitem `0x801E3288` |
+
+Deferred, all verified to match in a scratch build:
+
+| Group | Target | Copied from | Why it was deferred |
+|------:|--------|-------------|---------------------|
+| 447 | battle `0x800CA078` | effect_027 `0x801A1DF4` (`effectEmitTris`) | needs effect-library types; battle already has its own type for the same packet |
+| 448 | battle `0x800CA344` | effect_027 `0x801A20C0` (`effectEmitQuads`) | as above |
+| 449 | battle `0x800CA668` | effect_027 `0x801A23E4` (`effectEmitTexTris`) | as above |
+| 429 | battle `0x800CA9F0` | effect_027 `0x801A276C` (`effectEmitTexQuads`) | as above |
+| 430 | battle `0x800CADD4` | effect_027 `0x801A2B50` (`effectEmitGouraudTris`) | as above |
+| 450 | battle `0x800CB0DC` | effect_027 `0x801A2E58` (`effectEmitGouraudQuads`) | as above |
+| 451 | battle `0x800CB464` | effect_027 `0x801A31E0` (`effectEmitGouraudTexTris`) | as above |
+| 431 | battle `0x800CB820` | effect_027 `0x801A359C` (`effectEmitGouraudTexQuads`) | as above |
+| 452 | battle `0x800CBC68` | effect_027 `0x801A39E4` (`effectEmitStream`) | as above, and its battle prototype (`bc_object16.h`, also used by effect_025) has different parameter types |
+| 1287 | battle `0x800B2A38` | tripletriad `0x80098BF8` | needs the object-list types; the battle prototype takes `void *` |
+| 1290 | battle `0x800B2B68` | tripletriad `0x80098D28` (`updateObjectList`) | as above; effect overlays also call it |
+| 1296 | battle `0x800BAEE8` | tripletriad `0x800988E0` (`flushVramTransfers`) | needs the VRAM queue types; battle declares its globals as `u8[]` in two files |
+| 813 | menuext `0x801E7D88` | menuabl `0x801E3580` | the original C has 3 "makes pointer from integer" warnings, which a copy would bring along |
+| 813 | menugf `0x801E6A8C` | menuabl `0x801E3580` | as above |
+| 1281 | menusav `0x801E9ADC` | menuitem `0x801E8DB0` | menusav's own `0x801E9AD0` returns `s32` where the copy needs a sprite table pointer |
+
+The nine emitters are the whole of `src/effect/lib/emit.c`. In battle they would
+mean either a second set of types for the packet already described by
+`BattleEffectPrim`, or moving the effect library's private types into a header
+both sides include. A person should pick one; it isn't a mechanical copy.
+
+### Names to check
+
+The copies keep placeholder names. These originals have names a person may want
+to carry over (or not):
+
+- world `0x800C3DB0` is a copy of field `FieldPause`. The copy also brings the
+  file-local inline helper `RunFieldPauseScreen`, which has no address of its
+  own, into `src/world/we_object11.c` under the same name.
+- Deferred: battle `0x800CA078` to `0x800CBC68` are copies of the nine
+  `effectEmit*` functions; battle `0x800B2B68` of `updateObjectList`, battle
+  `0x800BAEE8` of `flushVramTransfers`, battle `0x800B2A38` of the function the
+  Triple Triad C calls `findFreeNode` (not in `symbols.tripletriad.txt`).
+  Group 813 also holds menujnc2 `renderMagicItemCallback`.
+
+## The 20 biggest groups
+
+| Group | Members | Bytes | Tiers | In C | One member |
+|------:|--------:|------:|-------|-----:|------------|
+| 0 | 10070 | 8 | all seven | 10058 (+12 SDK) | main `0x8001152C` |
+| 1 | 348 | 24 | effects | 0 | effect_006 `0x8019B7D4` |
+| 2 | 301 | 20 | effects | 40 | effect_001 `0x801A4124` |
+| 3 | 264 | 160 | effects | 22 | effect_007 `0x801A9B7C` |
+| 4 | 173 | 24 | effects | 0 | effect_006 `0x8019B698` |
+| 5 | 144 | 36 | effects | 3 | effect_003 `0x801A0020` |
+| 6 | 136 | 104 | effects | 3 | effect_008 `0x801ADAC8` |
+| 7 | 136 | 104 | effects | 3 | effect_008 `0x801ADB30` |
+| 8 | 135 | 124 | effects | 2 | effect_008 `0x801AD1E4` |
+| 9 | 135 | 124 | effects | 2 | effect_008 `0x801AD2E0` |
+| 10 | 135 | 384 | effects | 3 | effect_008 `0x801AD948` |
+| 11 | 134 | 128 | effects | 0 | effect_008 `0x801AD260` |
+| 12 | 133 | 144 | effects | 0 | effect_008 `0x801AD35C` |
+| 13 | 129 | 260 | effects | 0 | effect_008 `0x801AD47C` |
+| 14 | 116 | 40 | effects | 0 | effect_006 `0x80193758` |
+| 15 | 116 | 32 | effects | 0 | effect_006 `0x8019AA10` |
+| 16 | 116 | 92 | effects | 0 | effect_006 `0x8019AFDC` |
+| 17 | 116 | 60 | effects | 0 | effect_006 `0x8019F710` |
+| 18 | 115 | 24 | effects | 0 | effect_006 `0x8019CAFC` |
+| 19 | 114 | 24 | effects | 0 | effect_006 `0x80196250` |
+
+## Effect overlays
+
+- 38308 effect functions are still `INCLUDE_ASM` (11.08 MB of code).
+- They fall into 5748 groups. 176 of those groups already have C somewhere,
+  which covers 6823 of the functions.
+- If each group were matched once and every copy shared that C, the remaining
+  work would be 5572 functions (2.68 MB) instead of 38308: 32736 functions
+  (85%, or 76% of the bytes) would need no work of their own.
+- 225 of the effect functions share a group with an unmatched core function, so
+  matching that core function covers them too.
+
+## Near-duplicates
+
+Ignoring immediate values as well, the 10706 groups collapse to 8748: 2677
+groups merge with at least one other. This includes the effect library
+functions that take per-effect constants from `effect_params.h`. Not used for
+anything here.
+
+## Sanity checks
+
+- Baseline `make verify` matched every target before any change.
+- Byte check: in every multi-member group, each member's raw instruction words
+  were compared with relocated fields masked (`jal`/`j` targets, `%hi`/`%lo`
+  immediates). The first run found 1 group (2 SDK fragments in `libcd`) where a
+  conditional branch to a symbol, not a local label, hid a different offset.
+  The normaliser now keeps that offset; after the fix all 2083 multi-member
+  groups agree.
+- Shared effect library: 937 functions in effect overlays come from the 129
+  functions of `src/effect/lib/*.c`. 116 of those functions land in a single
+  group across every overlay. The other 13 split because they compile against
+  each overlay's `effect_params.h`; each split differs only in immediates or in
+  a bank size, which is expected.
+- Phase 1: all 18 core copies were built and verified, 3 committed and 15 in
+  scratch builds (for the emitters, the only differing bytes were in two
+  existing callers whose prototype the scratch edit had removed). Grouping
+  failures: 0 of 18.
+- `make full` reports Match for every target after Phase 1.
