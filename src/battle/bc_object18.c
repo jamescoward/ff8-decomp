@@ -1,6 +1,7 @@
 #include "common.h"
 #include "gamestate.h"
 #include "battle.h"
+#include "battle/bc_object18.h"
 #include "psxsdk/libetc.h"
 
 extern u8 D_80102E40[];
@@ -9,6 +10,9 @@ extern u8 D_80102E78[];
 extern u8 D_80103240[];
 extern u8 D_80103420[];
 extern u8 D_8007873E[];
+extern s32 D_80103338;
+void func_800D0760(s32, s32, s32, s32);
+void func_800CF33C(void);
 void func_800D18B0(void);
 void func_800D3044(s32, s32);
 void func_800D3164(void);
@@ -51,6 +55,11 @@ typedef struct {
     /** 0x00 */ u8 pad0[0x1E];
     /** 0x1E */ u16 unk1E;
 } func_800D6294_scratch;
+
+typedef struct {
+    /** 0x00 */ u8 pad00[0x2D];
+    /** 0x2D */ u8 unk2D;
+} func_800D4038_scratch;
 
 typedef struct func_800D6294_entry {
     /** 0x00 */ s32 unk00;
@@ -338,7 +347,32 @@ void func_800D3F70(void) {
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object18", func_800D3F78);
 
+#ifdef NON_MATCHING
+void func_800D4038(s32 arg0) {
+    func_800D4038_scratch *spad;
+
+    spad = (func_800D4038_scratch *)getScratchAddr(0xE4);
+    D_80103308.unk14 = arg0;
+    spad->unk2D = 4;
+    D_80103338 = 0;
+    func_800D0760(0, 0, 0, -1);
+    D_80103338 = 0;
+    D_80103308.unk15 = -2;
+    D_80103308.unk10 = 0;
+    D_80103308.unk2B = 0;
+    D_80103308.unk24 = 0;
+    D_80103308.unk1A = 0;
+    D_80103308.unk18 = 0;
+    if (arg0 < 0) {
+        func_800CF33C();
+    }
+    func_800D5D84(4);
+    func_800D5D84(3);
+    func_800D5C28(2, 0, 0, 0);
+}
+#else
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object18", func_800D4038);
+#endif
 
 /**
  * @brief Read battle state value or return -1.
