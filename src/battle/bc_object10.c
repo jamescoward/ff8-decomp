@@ -44,6 +44,11 @@ typedef struct func_800B872C_arg0 {
     /** 0x04 */ s32 unk4;
 } func_800B872C_arg0;
 
+typedef struct func_800B8A98_Node {
+    /** 0x00 */ struct func_800B8A98_Node *unk0;
+    /** 0x04 */ s32 unk4;
+} func_800B8A98_Node;
+
 typedef struct D_800F05F0_Entry {
     /** 0x00 */ u8 unk0;
     /** 0x01 */ u8 unk1;
@@ -604,7 +609,28 @@ INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object10", func_800B8944);
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object10", func_800B89F4);
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object10", func_800B8A98);
+s32 func_800B8A98(s32 arg0, func_800B8A98_Node **arg1, s32 arg2) {
+    func_800B8A98_Node *prev;
+    func_800B8A98_Node *victim;
+    s32 result;
+
+    prev = (func_800B8A98_Node *)func_800B88E0((s32)*arg1, arg2 - 1);
+    if (prev != NULL) {
+        victim = prev->unk0;
+        if (victim != NULL) {
+            prev->unk0 = victim->unk0;
+            result = victim->unk4;
+            victim->unk4 = 0;
+        }
+    } else {
+        result = 0;
+    }
+    if ((*arg1)->unk0 == NULL) {
+        (*arg1)->unk4 = 0;
+        *arg1 = NULL;
+    }
+    return result;
+}
 
 /**
  * @brief Look up entity via func_800B88E0 and return field at +4.
