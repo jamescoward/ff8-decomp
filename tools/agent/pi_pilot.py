@@ -112,8 +112,9 @@ def worker_prompt(item, feedback, hint):
     if hint:
         parts.append("## Hint from the orchestrator\n\n" + hint)
     if feedback:
-        parts.append("## Feedback from the previous round\n\nYour earlier change is still in "
-                     "the working tree. Fix these problems, then report again:\n\n" + feedback)
+        parts.append("## Feedback from the previous round\n\nAny change you made to src/ or "
+                     "include/ is still in the working tree. Fix these problems, then report "
+                     "again:\n\n" + feedback)
     return "\n\n".join(parts)
 
 
