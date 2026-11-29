@@ -7,16 +7,25 @@ the Makefile, tools/agent/lint.py must pass, and make verify-<binary> must repor
 A reviewer command (default: Opus through the claude CLI) then reads the diff against
 agent/review.md. If review or a check fails, the reasons go back to pi for another round.
 
-Nothing is committed. A function that passes is left in the working tree for a person or
-the orchestrator to commit. A function that doesn't pass is reverted, and if the worker
-re-split asm/ along the way, asm/ is split again to match the reverted tree. Uncommitted
-changes to agent/state.json and agent/pilot.md are allowed and left alone, so the
+By default nothing is committed: a function that passes is left in the working tree. With
+--commit, a pass is committed (staged by name, no attribution lines) and the result goes
+into agent/state.json and a row of agent/pilot.md, which are left uncommitted. --batch N
+does that for up to N functions in a row, picked by pick.py, with two driver runs each by
+default (the second carries on from pi's base.c). A function that doesn't pass is reverted,
+and if the worker re-split asm/ along the way, asm/ is split again to match the reverted
+tree. Uncommitted changes to agent/state.json and agent/pilot.md are allowed, so the
 orchestrator can keep its records between functions.
 
 Usage:
-    python3 tools/agent/pi_pilot.py [--key KEY] [--model M] [--rounds N] [--hint TEXT]
-                                    [--timeout SECONDS] [--review-cmd CMD | --no-review]
-                                    [--record] [--dry-run]
+    python3 tools/agent/pi_pilot.py [--key KEY] [--model M] [--rounds N] [--tries N]
+                                    [--hint TEXT] [--timeout SECONDS] [--function-minutes M]
+                                    [--review-cmd CMD | --no-review] [--commit | --record]
+                                    [--dry-run]
+    python3 tools/agent/pi_pilot.py --batch N [--max-minutes M] [same options, no --key]
+
+A batch prints a table of results and writes permuter/_pi/batch-<time>.json. A commit that
+touches a header every effect overlay includes is marked "shared header": the run then needs
+make verify EFFECTS=all before it ends.
 
 A function pick.py marks "gp_scratch" can't match. For one of those the worker writes a
 guarded NON_MATCHING block instead (agent/worker.md, "A $gp scratchpad function"), and
@@ -50,7 +59,10 @@ import time
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 LOG_DIR = os.path.join(ROOT, "permuter", "_pi")
 DEFAULT_MODEL = "opencode/deepseek-v4.1-flash"
-DEFAULT_REVIEW_CMD = "claude -p --model opus --output-format json"
+# No tools, MCP servers or Claude Code system prompt: the reviewer only reads the diff, and
+# its instructions come from the file the driver writes ({system}).
+DEFAULT_REVIEW_CMD = ("claude -p --model opus --output-format json --tools '' "
+                      "--strict-mcp-config --no-session-persistence --system-prompt-file {system}")
 ALLOWED_PREFIXES = ("src/", "include/")
 AGENT_FILES = ("agent/state.json", "agent/pilot.md")
 DIFF_RUNS = 30
@@ -273,28 +285,42 @@ def check_match(item, warnings_before):
     return problems
 
 
+def review_system_prompt():
+    """The reviewer's fixed instructions, written to a file. They are the same text every
+    time, so reviews close together reuse the prompt cache."""
+    parts = ["You review changes to a matching decompilation of Final Fantasy VIII. The byte "
+             "match, lint and the warning count are checked before you see a change. Judge "
+             "it against the project rules below: AGENTS.md, CONTRIBUTING.md and "
+             "agent/review.md, which has the Judgement list. You can't run commands, so "
+             "judge from the diff."]
+    for path in ("AGENTS.md", "CONTRIBUTING.md", "agent/review.md"):
+        parts.append("# %s\n\n%s" % (path, open(os.path.join(ROOT, path)).read()))
+    parts.append("Reply with a first line of exactly `VERDICT: accept` or `VERDICT: reject`. "
+                 "Keep the rest short: after an accept, at most three lines on anything a "
+                 "person should look at; after a reject, at most eight concrete problems for "
+                 "the worker to fix.")
+    path = os.path.join(LOG_DIR, "review-system.txt")
+    with open(path, "w") as f:
+        f.write("\n\n".join(parts))
+    return path
+
+
 def review(item, review_cmd, log_path):
     """Ask the reviewer to judge the diff. Returns (accepted, reasons, cost in dollars)."""
     diff = run(["git", "diff", "HEAD", "--", "src", "include", "Makefile"],
                capture_output=True).stdout
     lint = run(["python3", "tools/agent/lint.py", "--base", "HEAD"],
                stdout=subprocess.PIPE, stderr=subprocess.STDOUT).stdout
-    review_md = open(os.path.join(ROOT, "agent", "review.md")).read()
     prompt = "\n\n".join([
-        "You are reviewing a matching decompilation change. The byte match and lint already "
-        "passed. Apply the Judgement section of the review rules below, plus AGENTS.md and "
-        "CONTRIBUTING.md rules you know of. Do not run commands.",
-        review_md,
         "## Function\n\n" + item["key"] + (
             "\n\nThis function is gp_scratch, so the change is a NON_MATCHING block. Judge "
-            "it by the NON_MATCHING and `$gp` rules above instead of as a match."
+            "it by the NON_MATCHING and `$gp` rules instead of as a match."
             if item.get("gp_scratch") else ""),
         "## Lint output\n\n" + lint,
         "## Diff\n\n```diff\n" + diff + "\n```",
-        "Reply with a first line of exactly `VERDICT: accept` or `VERDICT: reject`. For a "
-        "reject, follow with a short list of concrete problems for the worker to fix.",
     ])
-    r = run(shlex.split(review_cmd), input=prompt, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+    cmd = [a.replace("{system}", review_system_prompt()) for a in shlex.split(review_cmd)]
+    r = run(cmd, input=prompt, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
     out, cost = r.stdout.strip(), 0.0
     try:
         result = json.loads(out)
@@ -327,22 +353,268 @@ def report_tail(log_path, lines=15):
     return "\n".join(open(log_path, errors="replace").read().splitlines()[-lines:])
 
 
-def record(item, status, model, note):
-    run(["python3", "tools/agent/pick.py", "record", item["key"], "--status", status,
-         "--model", model.split("/")[-1], "--attempts", "1", "--note", note[:300]],
-        stdout=subprocess.DEVNULL)
+def parse_report(log_path):
+    """The fields of pi's report (agent/worker.md, Report), as a dict of strings."""
+    fields = {}
+    for line in report_tail(log_path, 60).splitlines():
+        m = re.match(r"\s*(key|result|diff_runs|best_diff|complete_c|where_stuck|purpose|"
+                     r"files|shared_headers):\s*(.*)", line)
+        if m:
+            fields[m.group(1)] = m.group(2).strip()
+    return fields
+
+
+def attempt(item, args, model, hint, deadline):
+    """One driver run on one function: up to args.rounds pi rounds, each checked and, if it
+    passes, reviewed. Reverts a change that doesn't pass, except after a git change.
+
+    Returns a dict: outcome (matched, nonmatching, stuck, error or git), note, costs, the
+    number of review rejections and lint failures, pi's last report, and git state before.
+    """
+    os.makedirs(LOG_DIR, exist_ok=True)
+    agent_files = read_agent_files()
+    stamp = asm_stamp()
+    git_before = git_state()
+    code, output = build_binary(item)
+    if code:
+        sys.exit("pi_pilot: make verify-%s doesn't match before pi starts" % item["binary"])
+    warnings_before = count_warnings(item, output)
+    res = {"outcome": "stuck", "note": "no round produced a passing change", "pi_cost": 0.0,
+           "review_cost": 0.0, "rejections": 0, "lint_failures": 0, "diff_runs": [],
+           "report": {}, "log": None, "git_before": git_before, "model": model, "hint": hint}
+    feedback = ""
+    for n in range(1, args.rounds + 1):
+        left = deadline - time.time()
+        if left < 120:
+            res["note"] = "out of time before round %d" % n
+            break
+        log = os.path.join(LOG_DIR, "%s-round%d.log" % (item["name"], n))
+        res["log"] = log
+        print("round %d: pi %s (log %s)" % (n, model, log), flush=True)
+        code, cost = run_pi(worker_prompt(item, feedback, hint), model,
+                            int(min(args.timeout, left)), log)
+        res["pi_cost"] += cost
+        report = parse_report(log)
+        if report:
+            res["report"] = report
+            res["diff_runs"].append(report.get("diff_runs", "?"))
+        if code is None:
+            feedback = "The last round timed out. Be quicker and report."
+            res["note"] = "pi timed out in round %d" % n
+            continue
+        if code != 0:
+            res["outcome"], res["note"] = "error", "pi exited with status %d in round %d" % (code, n)
+            break
+        if git_state() != git_before:
+            res["outcome"], res["note"] = "git", "pi changed HEAD or the stash in round %d" % n
+            break
+
+        problems = check_scope(agent_files) + check_match(item, warnings_before)
+        if problems:
+            if any(p.startswith("lint errors") for p in problems):
+                res["lint_failures"] += 1
+            feedback = "\n\n".join(problems + ["Your report from that round:\n\n" +
+                                                report_tail(log, 40)])
+            res["note"] = "round %d: %s" % (n, problems[0].splitlines()[0])
+            print("  checks failed: " + res["note"], flush=True)
+            continue
+
+        if args.no_review:
+            res["outcome"], res["note"] = "matched", "matched in round %d, not reviewed" % n
+            break
+        review_log = os.path.join(LOG_DIR, "%s-round%d-review.log" % (item["name"], n))
+        accepted, reasons, cost = review(item, args.review_cmd, review_log)
+        res["review_cost"] += cost
+        if accepted:
+            res["outcome"], res["note"] = "matched", "matched in round %d" % n
+            res["review"] = reasons
+            break
+        res["rejections"] += 1
+        feedback, res["note"] = reasons, "round %d: review rejected" % n
+        print("  review rejected", flush=True)
+
+    if res["outcome"] not in ("matched", "git"):
+        revert(stamp)
+    if res["outcome"] == "matched" and item.get("gp_scratch"):
+        res["outcome"] = "nonmatching"
+        res["note"] = res["note"].replace("matched", "NON_MATCHING block passed")
+    return res
+
+
+def unit_of(item):
+    return os.path.splitext(os.path.basename(item["file"]))[0]
+
+
+SHARED_HEADERS = re.compile(r"include/(battle\.h|effect\.h|common\.h|battle/[^/]+\.h|"
+                            r"effect/lib/[^/]+\.h)$")
+
+
+def commit(item, outcome):
+    """Commit the passing change, staged by name. Returns (sha, touches a shared header)."""
+    paths = [path for status, path in git_changes()
+             if path.startswith(ALLOWED_PREFIXES) or path == "Makefile"]
+    if outcome == "nonmatching":
+        subject = "Add NON_MATCHING C for %s" % item["name"]
+    else:
+        subject = "Decompile %s in %s" % (item["name"], unit_of(item))
+    run(["git", "add", "--"] + paths, check=True)
+    run(["git", "commit", "-q", "-m", subject], check=True)
+    sha = run(["git", "rev-parse", "--short", "HEAD"], capture_output=True).stdout.strip()
+    return sha, any(SHARED_HEADERS.search(p) for p in paths)
+
+
+def record(item, status, model, attempts, best, note):
+    cmd = ["python3", "tools/agent/pick.py", "record", item["key"], "--status", status,
+           "--model", model.split("/")[-1], "--attempts", str(attempts), "--note", note[:300]]
+    if best is not None:
+        cmd += ["--best", str(best)]
+    run(cmd, stdout=subprocess.DEVNULL, check=True)
+
+
+LOG_HEADER = ("| date | key | tier | size | model(s) | diff runs | hint given | best diff | "
+              "result | review rejections | lint errors | notes |\n"
+              "|------|-----|------|------|----------|-----------|------------|-----------|"
+              "--------|-------------------|-------------|-------|\n")
+
+
+def log_row(item, results, outcome, note):
+    """Add a row for the function at the end of the table in agent/pilot.md."""
+    tier = "%s %s" % (item.get("tier", "?"),
+                      "effect" if item["binary"].startswith("effect_") else item["binary"])
+    models = ", ".join(sorted(set(r["model"].split("/")[-1] for r in results)))
+    diff_runs = "+".join(str(sum(int(d) for d in r["diff_runs"] if d.isdigit()))
+                         for r in results)
+    best = results[-1]["report"].get("best_diff", "-")
+    hint = "yes" if any(r["hint"] for r in results) else "no"
+    row = "| %s | %s | %s | 0x%x | %s | %s | %s | %s | %s | %d | %d | %s |\n" % (
+        time.strftime("%Y-%m-%d"), item["key"], tier, item["size"] or 0, models, diff_runs,
+        hint, best, outcome, sum(r["rejections"] for r in results),
+        sum(r["lint_failures"] for r in results), note.replace("|", "/").replace("\n", " "))
+    path = os.path.join(ROOT, "agent", "pilot.md")
+    lines = open(path).readlines() if os.path.exists(path) else ["# Agent loop pilot\n", "\n"]
+    try:
+        i = next(n for n, l in enumerate(lines) if l.startswith("| date |"))
+    except StopIteration:
+        lines += ["\n"] + LOG_HEADER.splitlines(True)
+        i = len(lines) - 2
+    while i < len(lines) and lines[i].startswith("|"):
+        i += 1
+    lines.insert(i, row)
+    with open(path, "w") as f:
+        f.writelines(lines)
+
+
+def best_diff(results):
+    for r in reversed(results):
+        value = r["report"].get("best_diff", "")
+        if value.isdigit():
+            return int(value)
+    return None
+
+
+def do_function(item, args, tries, deadline, save):
+    """Run the driver up to `tries` times on one function. With save, commit a pass and
+    record the result in agent/state.json and agent/pilot.md. Returns a summary dict."""
+    print("function: %s (%s bytes, %s%s)" % (item["key"], item["size"], item["binary"],
+                                             ", gp_scratch" if item.get("gp_scratch") else ""),
+          flush=True)
+    start, results = time.time(), []
+    for n in range(tries):
+        if results and time.time() > deadline - 120:
+            break
+        if n:
+            print("try %d on %s, carrying on from permuter/%s/base.c" %
+                  (n + 1, item["name"], item["name"]), flush=True)
+        res = attempt(item, args, args.model, args.hint, deadline)
+        results.append(res)
+        if res["outcome"] != "stuck":
+            break
+    last = results[-1]
+    summary = {"key": item["key"], "outcome": last["outcome"], "note": last["note"],
+               "seconds": int(time.time() - start), "tries": len(results),
+               "pi_cost": sum(r["pi_cost"] for r in results),
+               "review_cost": sum(r["review_cost"] for r in results),
+               "best_diff": best_diff(results), "report": last["report"],
+               "review": last.get("review", ""), "sha": None, "shared_header": False}
+    if last["outcome"] == "git":
+        head, stash = last["git_before"]
+        print("pi changed git state, so nothing was reverted. Before the function HEAD was "
+              "%s and the stash list was:\n%s" % (head, stash or "(empty)"), flush=True)
+    print("result: %s after %ds. %s" % (last["outcome"], summary["seconds"], last["note"]))
+    if last["log"]:
+        print("last pi output:\n" + report_tail(last["log"]))
+    print("cost: pi $%.4f, review $%.4f" % (summary["pi_cost"], summary["review_cost"]),
+          flush=True)
+    if not save or last["outcome"] in ("error", "git"):
+        return summary
+
+    report = last["report"]
+    if last["outcome"] in ("matched", "nonmatching"):
+        summary["sha"], summary["shared_header"] = commit(item, last["outcome"])
+        note = report.get("purpose", "") or last["note"]
+    else:
+        note = report.get("where_stuck", "") or last["note"]
+    record(item, last["outcome"], args.model, len(results), summary["best_diff"], note)
+    cost = "cost: pi $%.4f, review $%.4f" % (summary["pi_cost"], summary["review_cost"])
+    extra = []
+    if summary["sha"]:
+        extra.append("commit %s" % summary["sha"])
+    if last.get("review"):
+        lines = last["review"].splitlines()[1:]
+        if any(l.strip() for l in lines):
+            extra.append("review: " + " ".join(l.strip() for l in lines if l.strip()))
+    log_row(item, results, last["outcome"], ". ".join([note.rstrip(".")] + extra + [cost]))
+    return summary
+
+
+def batch_candidates(seen):
+    out = run(["python3", "tools/agent/pick.py", "next", "--count", "50"],
+              capture_output=True, check=True).stdout
+    for item in json.loads(out):
+        if item["key"] not in seen and not item["needs_split"]:
+            return item
+    return None
+
+
+def print_batch(summaries, path):
+    counts = {}
+    for s in summaries:
+        counts[s["outcome"]] = counts.get(s["outcome"], 0) + 1
+    print("\nbatch: %d functions, %s" % (len(summaries), ", ".join(
+        "%d %s" % (n, o) for o, n in sorted(counts.items()))))
+    for s in summaries:
+        print("  %-60s %-11s %-8s best %-4s $%.4f + $%.4f%s" % (
+            s["key"], s["outcome"], s["sha"] or "-",
+            "-" if s["best_diff"] is None else s["best_diff"], s["pi_cost"], s["review_cost"],
+            ", shared header" if s["shared_header"] else ""))
+    print("cost: pi $%.4f, review $%.4f" % (sum(s["pi_cost"] for s in summaries),
+                                            sum(s["review_cost"] for s in summaries)))
+    with open(path, "w") as f:
+        json.dump(summaries, f, indent=1)
+    print("details: " + os.path.relpath(path, ROOT))
 
 
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("--key")
     p.add_argument("--model", default=DEFAULT_MODEL)
-    p.add_argument("--rounds", type=int, default=3, help="worker rounds, feedback included")
+    p.add_argument("--rounds", type=int, default=3, help="worker rounds per driver run")
+    p.add_argument("--tries", type=int, help="driver runs per function (default 1, batch 2)")
     p.add_argument("--hint", default="", help="extra guidance added to every round's prompt")
-    p.add_argument("--timeout", type=int, default=3600, help="seconds per pi round")
+    p.add_argument("--timeout", type=int, default=1200, help="seconds per pi round")
+    p.add_argument("--function-minutes", type=float, default=25,
+                   help="time for one function, all tries included")
     p.add_argument("--review-cmd", default=DEFAULT_REVIEW_CMD,
-                   help="reads the review prompt on stdin, prints a verdict")
+                   help="reads the review prompt on stdin, prints a verdict; {system} becomes "
+                        "the path of the reviewer's instructions")
     p.add_argument("--no-review", action="store_true")
+    p.add_argument("--commit", action="store_true",
+                   help="commit a pass and record the result in agent/state.json and "
+                        "agent/pilot.md")
+    p.add_argument("--batch", type=int, metavar="N",
+                   help="work through up to N functions from pick.py, with --commit")
+    p.add_argument("--max-minutes", type=float, default=75,
+                   help="with --batch, start no new function after this long")
     p.add_argument("--record", action="store_true", help="write the result to agent/state.json")
     p.add_argument("--dry-run", action="store_true", help="print the prompt and stop")
     args = p.parse_args()
@@ -352,81 +624,51 @@ def main():
     if not args.dry_run and [c for c in git_changes() if c[1] not in AGENT_FILES]:
         sys.exit("pi_pilot: the working tree has changes; commit or stash them first")
 
-    item = pick_function(args.key)
-    print("function: %s (%s bytes, %s)" % (item["key"], item["size"], item["binary"]))
-    if args.dry_run:
-        print(worker_prompt(item, "", args.hint))
+    if args.batch:
+        if args.key or args.hint:
+            sys.exit("pi_pilot: --batch picks its own functions; use --key and --hint alone")
+        tries = args.tries or 2
+        start, seen, summaries, errors = time.time(), set(), [], 0
+        path = os.path.join(LOG_DIR, "batch-%s.json" % time.strftime("%Y%m%d-%H%M%S"))
+        os.makedirs(LOG_DIR, exist_ok=True)
+        while len(summaries) < args.batch and time.time() - start < args.max_minutes * 60:
+            item = batch_candidates(seen)
+            if item is None:
+                print("no more candidates with split asm")
+                break
+            seen.add(item["key"])
+            s = do_function(item, args, tries, time.time() + args.function_minutes * 60, True)
+            summaries.append(s)
+            if s["outcome"] == "git":
+                print_batch(summaries, path)
+                return 3
+            errors = errors + 1 if s["outcome"] == "error" else 0
+            if errors >= 2:
+                print("pi failed twice in a row; stopping the batch")
+                print_batch(summaries, path)
+                return 2
+        print_batch(summaries, path)
         return 0
 
-    os.makedirs(LOG_DIR, exist_ok=True)
-    agent_files = read_agent_files()
-    stamp = asm_stamp()
-    git_before = git_state()
-    code, output = build_binary(item)
-    if code:
-        sys.exit("pi_pilot: make verify-%s doesn't match before pi starts" % item["binary"])
-    warnings_before = count_warnings(item, output)
-    start = time.time()
-    feedback, outcome, note = "", "stuck", "no round produced a passing change"
-    log = None
-    pi_cost = review_cost = 0.0
-    for n in range(1, args.rounds + 1):
-        log = os.path.join(LOG_DIR, "%s-round%d.log" % (item["name"], n))
-        print("round %d: pi %s (log %s)" % (n, args.model, log))
-        code, cost = run_pi(worker_prompt(item, feedback, args.hint), args.model, args.timeout,
-                            log)
-        pi_cost += cost
-        if code is None:
-            feedback, note = "The last round timed out. Be quicker and report.", "pi timed out"
-            continue
-        if code != 0:
-            outcome, note = "error", "pi exited with status %d in round %d" % (code, n)
-            break
-        if git_state() != git_before:
-            outcome, note = "git", "pi changed HEAD or the stash in round %d" % n
-            break
-
-        problems = check_scope(agent_files) + check_match(item, warnings_before)
-        if problems:
-            feedback = "\n\n".join(problems + ["Your report from that round:\n\n" +
-                                                report_tail(log, 40)])
-            note = "round %d: %s" % (n, problems[0].splitlines()[0])
-            print("  checks failed: " + note)
-            continue
-
-        if args.no_review:
-            outcome, note = "matched", "matched in round %d, not reviewed" % n
-            break
-        review_log = os.path.join(LOG_DIR, "%s-round%d-review.log" % (item["name"], n))
-        accepted, reasons, cost = review(item, args.review_cmd, review_log)
-        review_cost += cost
-        if accepted:
-            outcome, note = "matched", "matched in round %d" % n
-            break
-        feedback, note = reasons, "round %d: review rejected" % n
-        print("  review rejected")
-
-    elapsed = int(time.time() - start)
-    if outcome not in ("matched", "git"):
-        revert(stamp)
-    if outcome == "matched" and item.get("gp_scratch"):
-        outcome, note = "nonmatching", note.replace("matched", "NON_MATCHING block passed")
-    print("result: %s after %ds. %s" % (outcome, elapsed, note))
-    if log:
-        print("last pi output:\n" + report_tail(log))
-    print("cost: pi $%.4f, review $%.4f" % (pi_cost, review_cost))
-    if outcome == "error":
+    item = pick_function(args.key)
+    if args.dry_run:
+        print("function: %s (%s bytes, %s)" % (item["key"], item["size"], item["binary"]))
+        print(worker_prompt(item, "", args.hint))
+        return 0
+    s = do_function(item, args, args.tries or 1, time.time() + args.function_minutes * 60,
+                    args.commit)
+    if s["outcome"] == "error":
         print("pi failed, not the function: nothing is recorded.")
         return 2
-    if outcome == "git":
-        print("pi changed git state, so nothing was reverted. Before the run HEAD was %s and "
-              "the stash list was:\n%s" % (git_before[0], git_before[1] or "(empty)"))
+    if s["outcome"] == "git":
         return 3
-    if outcome in ("matched", "nonmatching"):
+    if s["sha"]:
+        print("Committed as %s." % s["sha"])
+    elif s["outcome"] in ("matched", "nonmatching"):
         print("The change is in the working tree, not committed. Review `git diff`.")
-    if args.record:
-        record(item, outcome, args.model, note)
-    return 0 if outcome in ("matched", "nonmatching") else 1
+    if args.record and not args.commit:
+        record(item, s["outcome"], args.model, s["tries"], s["best_diff"], s["note"])
+    return 0 if s["outcome"] in ("matched", "nonmatching") else 1
 
 
 if __name__ == "__main__":
