@@ -13,6 +13,7 @@ extern u8 D_800FB408[];
 extern u8 D_800FA5F8[];
 extern u8 D_800E6658[];
 extern void *D_800EC96C[];
+extern void *D_800EC980[];
 
 /* GTE FLAG bits 17 and 18: divide overflow, SZ3/OTZ saturated -- out of range. */
 #define BATTLE_SPRITE_GTE_OUT_OF_RANGE ((1 << 18) | (1 << 17))
@@ -51,6 +52,21 @@ typedef struct {
     /** 0x1C */ s32 unk1C;
     /** 0x20 */ s8 *unk20;
 } func_800C8E54_entry;
+
+typedef struct {
+    /** 0x00 */ u8 pad00[0xC];
+    /** 0x0C */ u16 unkC;
+    /** 0x0E */ s16 unkE;
+    /** 0x10 */ s32 unk10;
+    /** 0x14 */ u8 pad14[8];
+    /** 0x1C */ s32 unk1C;
+    /** 0x20 */ BattleSpriteAnim *unk20;
+} func_800C922C_entry;
+
+typedef union {
+    u8 byte;
+    s32 word;
+} func_800C922C_arg1;
 
 #define FUNC_800C8E54_FLAG_8000 0x8000
 
@@ -155,7 +171,18 @@ INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object15", func_800C90D0); /* 0xB0 *
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object15", func_800C9180); /* 0xAC */
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object15", func_800C922C); /* 0x90 */
+void func_800C922C(s32 arg0, func_800C922C_arg1 *arg1) {
+    BattleSpriteAnim *anim;
+    func_800C922C_entry *entry;
+
+    anim = D_800EBF24[arg1->byte];
+    entry = func_800B2A84(D_800FB408, D_800EC980[anim->flag]);
+    entry->unkC = 0;
+    entry->unkE = 1;
+    entry->unk10 = arg0;
+    entry->unk1C = arg1->word;
+    entry->unk20 = anim;
+}
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object15", func_800C92BC); /* 0xB8 */
 
