@@ -5,7 +5,8 @@ something is unclear, decide, write the decision in the run log, and carry on. W
 the steps, record what happened, push, and stop. Read AGENTS.md (the fork rules at the top
 come first), CONTRIBUTING.md, `agent/worker.md` and `agent/review.md` before you start.
 
-You are the reviewer for every match. Workers match; you judge.
+You are the reviewer for every match. Workers match; you judge. Workers run on cheap models
+through pi, started by `tools/agent/pi_pilot.py`, never through the Agent tool.
 
 ## 1. Get on the work branch
 
@@ -39,7 +40,7 @@ which binaries mismatch and stop. Never start from a broken build.
 
 ## 3. Work through functions
 
-Do up to **8 functions** this run (fewer if the session is running long). `pick.py next`
+Do up to **16 functions** this run (fewer if the session is running long). `pick.py next`
 already leaves out functions whose asm doesn't look like a whole function
 (`pick.py suspects` lists them); don't hand those to a worker. For each:
 
@@ -48,32 +49,50 @@ already leaves out functions whose asm doesn't look like a whole function
    `make split-<binary>` and `make verify-<binary>`. If that matches, commit the Makefile
    ("Build <binary> by default") and run `pick.py next` again for the function and its size.
    If it doesn't, revert the Makefile, record the function as `skipped` with the reason, and
-   pick again. Then mark the function:
-   `python3 tools/agent/pick.py record <key> --status in_progress`.
+   pick again. Don't mark the function `in_progress`: the driver picks it through
+   `pick.py next`, which leaves `in_progress` functions out.
    If it says `"gp_scratch": true`, the function reads or writes the battle scratchpad
-   through `$gp` and can't match (AGENTS.md, "NON_MATCHING, guarded"). Don't ask for a
-   match: tell the worker to follow "A `$gp` scratchpad function" in `agent/worker.md`, and
-   review the result as a NON_MATCHING block. It counts towards the 8 like any other.
-2. Choose the worker model:
-   - `haiku` when the size is 0x100 bytes or less and it has no previous attempts,
-   - `sonnet` otherwise, and for any retry.
-3. Start the worker with the Agent tool (that model, `run_in_background: false`). Give it
-   the picked JSON, the budget, any previous notes, and tell it to follow `agent/worker.md`,
-   including its list of what review rejects. Wait for its report before doing anything else.
-4. If the worker reports `stuck` with `best_diff` of 20 or less: read the target asm and the
-   worker's `permuter/<name>/base.c` and diff yourself, write a concrete hint (which construct
-   the compiler wants, what to change), and run one more worker round with `sonnet` and the
-   hint. If the diff is 3 or less after that, you may let it run
+   through `$gp` and can't match (AGENTS.md, "NON_MATCHING, guarded"). The driver sees the
+   flag and has the worker follow "A `$gp` scratchpad function" in `agent/worker.md`
+   instead of matching. It counts towards the 16 like any other.
+2. The worker model is `opencode/deepseek-v4.1-flash`, for retries too. It costs a small
+   fraction of `opencode/deepseek-v4-pro`, so it gets more tries instead; pro is only for
+   the hint round in step 4.
+3. Run the worker through the driver, with the Bash tool in the background
+   (`run_in_background: true`, `timeout: 7200000`), and wait for it to finish before doing
+   anything else:
+   `python3 tools/agent/pi_pilot.py --key <key> --model opencode/deepseek-v4.1-flash --rounds 3 --timeout 1200`
+   The driver gives pi `agent/worker.md`, the picked JSON and any previous notes. It checks
+   that only `src/`, `include/` and the `EFFECTS` line changed, runs lint and
+   `make verify-<binary>`, and has Opus review a match against `agent/review.md`, sending
+   failures back to pi for up to 3 rounds. It reverts anything that doesn't pass. It prints
+   the result and the end of pi's last report (`best_diff`, `complete_c`, `where_stuck`,
+   `purpose`); the full logs are in `permuter/_pi/`. Don't pass `--record`; you record in
+   step 8. Exit status 0 is a match (for a `gp_scratch` function, a NON_MATCHING block that
+   passed: the normal build matches and `NON_MATCHING=1` builds), 1 is no match, 2 means pi itself failed (key, model or
+   network): read the log, don't record the function, and if it happens twice in a row stop
+   working through functions and go to Finish, saying why in the reply. The driver prints a
+   `cost:` line with what the run cost; keep it for the run log.
+4. If the driver ends with no match, run it once more the same way. The second run picks up
+   pi's `permuter/<name>/base.c` and carries on from it. If that ends `stuck` with
+   `best_diff` of 20 or less: read the target asm and the worker's `permuter/<name>/base.c`
+   and diff yourself, write a concrete hint (which construct the compiler wants, what to
+   change), and run the driver once more with `--model opencode/deepseek-v4-pro` and
+   `--hint "<hint>"`. If the diff is 3 or less after that, you may let it run
    `timeout 600 ./permute.sh --run -j2 --asm-dir <folder> <name>` once.
-5. On `matched`: review the change by `agent/review.md`. Fix small problems yourself as it
-   describes. If it needs another round of matching, send it back to the worker once with
-   the reason; if it fails again, revert `src/` and `include/` and treat it as stuck. If it
-   passes, commit it (see Committing).
-6. On `nonmatching` from a `gp_scratch` worker: review it by the `$gp` rules in
-   `agent/review.md`, then commit it as a NON_MATCHING block.
-7. On `stuck` or `blocked`: if `agent/review.md` allows a NON_MATCHING block, add it, check it,
-   and commit it. Otherwise make sure `src/` is unchanged (`git checkout -- src include Makefile`).
-8. Record the result:
+5. On a match: the driver's review already passed, but you are still the reviewer. Review
+   the change by `agent/review.md` and fix small problems yourself as it describes, then run
+   `make verify-<binary>` again. If it needs another round of matching, revert `src/`,
+   `include/` and the Makefile and run the driver once more with the reason as `--hint`; if
+   that fails too, treat it as stuck. If it passes, commit it (see Committing).
+6. On a NON_MATCHING block from a `gp_scratch` function: review it by the `$gp` rules in
+   `agent/review.md` as well, then commit it as a NON_MATCHING block. If it fails, revert
+   and record it as `stuck`; it gets no hint round, since there's no diff to bring down.
+7. On no match: the driver has already reverted `src/`. If pi reported `complete_c: yes`
+   and `agent/review.md` allows a NON_MATCHING block, build it from
+   `permuter/<name>/base.c`, check it, and commit it. Otherwise make sure `src/` is unchanged
+   (`git checkout -- src include Makefile`).
+8. Record the result, with the model's name after `opencode/`:
    `python3 tools/agent/pick.py record <key> --status <matched|nonmatching|stuck|skipped> --model <m> --attempts 1 --best <n> --note "<where_stuck or purpose>"`.
    Use `skipped` for functions that need something the loop can't do (a config or splat
    change, a struct that touches many files). Say why in the note.
@@ -82,7 +101,9 @@ already leaves out functions whose asm doesn't look like a whole function
    `| date | key | tier | size | model(s) | diff runs | hint given | best diff | result | review rejections | lint errors | notes |`.
    `result` is matched, nonmatching, stuck, blocked or skipped. `review rejections` counts
    every time review found a problem, whether you fixed it or sent it back, and `notes` says
-   what it was. When it didn't match, `notes` says in a sentence what made it hard.
+   what it was. When it didn't match, `notes` says in a sentence what made it hard. End
+   `notes` with the cost of every driver run for the function, added up
+   (`cost: pi $0.0123, review $0.4567`).
 
 One function at a time. Never two workers at once.
 
@@ -92,8 +113,10 @@ One function at a time. Never two workers at once.
    that function as `stuck` with the reason, and run `make full` again.
 2. Add a "Run summary" section under the run log table for this run, below earlier runs'
    summaries: matches per model, match rate by size band (under 0x100, 0x100-0x300,
-   larger), how often Haiku failed where Sonnet then succeeded, and the most common reasons
-   for review rejections. Commit `agent/state.json` and `agent/pilot.md` together
+   larger), how often the second flash run or the pro hint round matched what the first
+   flash run didn't, the most common reasons for review rejections (by the driver's Opus
+   review and by yours), and the cost: pi and review spend for the run, and per matched
+   function. Commit `agent/state.json` and `agent/pilot.md` together
    ("Update agent state").
 3. `git -c push.negotiate=true push -u origin <your branch>`.
 4. Open a pull request from your branch to `main`, titled "Agent work <date>", not as a

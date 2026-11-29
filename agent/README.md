@@ -1,9 +1,11 @@
 # Agent loop
 
 A scheduled task runs `agent/orchestrator.md` in a cloud container. The orchestrator picks
-functions with `tools/agent/pick.py`, hands each one to a worker (`agent/worker.md`), checks
-the result with `tools/agent/lint.py` and `agent/review.md`, and commits to a branch of its own
-for the run, `agent-run-<date>`. At the end of the run it opens a pull request that explains
+functions with `tools/agent/pick.py` and hands each one to `tools/agent/pi_pilot.py`, which runs
+a worker on a cheap model through pi (`agent/worker.md` is its instructions), checks the result
+with `tools/agent/lint.py` and `make verify`, and has Opus review it against `agent/review.md`.
+The orchestrator reviews what passes once more and commits to a branch of its own for the
+run, `agent-run-<date>`. At the end of the run it opens a pull request that explains
 each change in plain English, and squash-merges it once `make full` reports Match.
 
 The scheduled task wakes a relay session, which starts the run in a fresh session on the
@@ -14,18 +16,22 @@ repository itself, which is why the relay is there.
 |------|---------|
 | `agent/orchestrator.md` | What one scheduled run does |
 | `agent/worker.md` | How a worker matches one function |
+| `tools/agent/pi_pilot.py` | Runs one worker through pi, checks and reviews its result |
 | `agent/review.md` | What a match must pass before it's committed |
 | `agent/state.json` | Attempts and results per function |
 | `tools/agent/pick.py` | Picks the next function; records results; `stats` for progress |
 | `tools/agent/lint.py` | Mechanical checks on the diff |
-| `tools/agent/setup-cloud.sh` | Container setup: toolchain, disc from R2, verified build |
+| `tools/agent/setup-cloud.sh` | Container setup: toolchain, pi, disc from R2, verified build |
 
 ## Cloud environment
 
 - Setup script: `bash tools/agent/setup-cloud.sh`
 - Secrets: `R2_ENDPOINT`, `R2_BUCKET`, `FF8_DISC_PREFIX`, `AWS_ACCESS_KEY_ID`,
-  `AWS_SECRET_ACCESS_KEY`
-- Network: the R2 endpoint, plus the package registries, GitHub and the Ubuntu archive.
+  `AWS_SECRET_ACCESS_KEY`, `OPENCODE_API_KEY`
+- Network: the R2 endpoint and `opencode.ai`, plus the package registries, GitHub and the
+  Ubuntu archive.
+- pi is the npm package `@earendil-works/pi-coding-agent` (it used to be
+  `@mariozechner/pi-coding-agent`, which lists different models). The setup script installs it.
 
 ## Order of work
 
