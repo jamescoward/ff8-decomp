@@ -1,0 +1,448 @@
+/**
+ * @file effect_088_EB44.c
+ * @brief Invincible Moon
+ */
+#include "common.h"
+#include "effect/effect_088_EB44.h"
+#include "effect.h"
+
+INCLUDE_ASM("asm/ovl/effect_088/nonmatchings/effect_088_EB44", func_801AEB44);
+
+INCLUDE_ASM("asm/ovl/effect_088/nonmatchings/effect_088_EB44", func_801AEBC0);
+
+INCLUDE_ASM("asm/ovl/effect_088/nonmatchings/effect_088_EB44", func_801AEC40);
+
+INCLUDE_ASM("asm/ovl/effect_088/nonmatchings/effect_088_EB44", func_801AECBC);
+
+INCLUDE_ASM("asm/ovl/effect_088/nonmatchings/effect_088_EB44", func_801AED4C);
+
+INCLUDE_ASM("asm/ovl/effect_088/nonmatchings/effect_088_EB44", func_801AEE50);
+
+INCLUDE_ASM("asm/ovl/effect_088/nonmatchings/effect_088_EB44", func_801AF20C);
+
+INCLUDE_ASM("asm/ovl/effect_088/nonmatchings/effect_088_EB44", func_801AF38C);
+
+INCLUDE_ASM("asm/ovl/effect_088/nonmatchings/effect_088_EB44", func_801AF3F4);
+
+INCLUDE_ASM("asm/ovl/effect_088/nonmatchings/effect_088_EB44", func_801AF45C);
+
+INCLUDE_ASM("asm/ovl/effect_088/nonmatchings/effect_088_EB44", func_801AF668);
+
+INCLUDE_ASM("asm/ovl/effect_088/nonmatchings/effect_088_EB44", func_801AFC88);
+
+INCLUDE_ASM("asm/ovl/effect_088/nonmatchings/effect_088_EB44", func_801AFD00);
+
+INCLUDE_ASM("asm/ovl/effect_088/nonmatchings/effect_088_EB44", func_801AFE30);
+
+INCLUDE_ASM("asm/ovl/effect_088/nonmatchings/effect_088_EB44", func_801AFF5C);
+
+INCLUDE_ASM("asm/ovl/effect_088/nonmatchings/effect_088_EB44", func_801AFFC0);
+
+INCLUDE_ASM("asm/ovl/effect_088/nonmatchings/effect_088_EB44", func_801B0040);
+
+void func_801B0088(void) {
+}
+
+INCLUDE_ASM("asm/ovl/effect_088/nonmatchings/effect_088_EB44", func_801B0090);
+
+INCLUDE_ASM("asm/ovl/effect_088/nonmatchings/effect_088_EB44", func_801B0130);
+
+INCLUDE_ASM("asm/ovl/effect_088/nonmatchings/effect_088_EB44", func_801B01B8);
+
+void func_801B0214(void) {
+}
+
+INCLUDE_ASM("asm/ovl/effect_088/nonmatchings/effect_088_EB44", func_801B021C);
+
+INCLUDE_ASM("asm/ovl/effect_088/nonmatchings/effect_088_EB44", func_801B02CC);
+
+INCLUDE_ASM("asm/ovl/effect_088/nonmatchings/effect_088_EB44", func_801B0338);
+
+INCLUDE_ASM("asm/ovl/effect_088/nonmatchings/effect_088_EB44", func_801B0380);
+
+INCLUDE_ASM("asm/ovl/effect_088/nonmatchings/effect_088_EB44", func_801B03B4);
+
+INCLUDE_ASM("asm/ovl/effect_088/nonmatchings/effect_088_EB44", func_801B03DC);
+
+INCLUDE_ASM("asm/ovl/effect_088/nonmatchings/effect_088_EB44", func_801B0424);
+
+INCLUDE_ASM("asm/ovl/effect_088/nonmatchings/effect_088_EB44", func_801B0458);
+
+INCLUDE_ASM("asm/ovl/effect_088/nonmatchings/effect_088_EB44", func_801B0468);
+
+INCLUDE_ASM("asm/ovl/effect_088/nonmatchings/effect_088_EB44", func_801B0478);
+
+INCLUDE_ASM("asm/ovl/effect_088/nonmatchings/effect_088_EB44", func_801B0488);
+
+INCLUDE_ASM("asm/ovl/effect_088/nonmatchings/effect_088_EB44", func_801B0498);
+
+INCLUDE_ASM("asm/ovl/effect_088/nonmatchings/effect_088_EB44", func_801B04A8);
+
+INCLUDE_ASM("asm/ovl/effect_088/nonmatchings/effect_088_EB44", func_801B04B8);
+
+INCLUDE_ASM("asm/ovl/effect_088/nonmatchings/effect_088_EB44", func_801B04C8);
+
+INCLUDE_ASM("asm/ovl/effect_088/nonmatchings/effect_088_EB44", func_801B04D8);
+
+INCLUDE_ASM("asm/ovl/effect_088/nonmatchings/effect_088_EB44", func_801B052C);
+
+INCLUDE_ASM("asm/ovl/effect_088/nonmatchings/effect_088_EB44", func_801B0618);
+
+INCLUDE_ASM("asm/ovl/effect_088/nonmatchings/effect_088_EB44", func_801B066C);
+
+INCLUDE_ASM("asm/ovl/effect_088/nonmatchings/effect_088_EB44", func_801B08A4);
+
+void func_801B0948(void) {
+}
+
+INCLUDE_ASM("asm/ovl/effect_088/nonmatchings/effect_088_EB44", func_801B0950);
+
+INCLUDE_ASM("asm/ovl/effect_088/nonmatchings/effect_088_EB44", func_801B09F0);
+
+INCLUDE_ASM("asm/ovl/effect_088/nonmatchings/effect_088_EB44", func_801B0BE0);
+
+void func_801B0C84(void) {
+}
+
+INCLUDE_ASM("asm/ovl/effect_088/nonmatchings/effect_088_EB44", func_801B0C8C);
+
+INCLUDE_ASM("asm/ovl/effect_088/nonmatchings/effect_088_EB44", func_801B0D2C);
+
+INCLUDE_ASM("asm/ovl/effect_088/nonmatchings/effect_088_EB44", func_801B0DDC);
+
+INCLUDE_ASM("asm/ovl/effect_088/nonmatchings/effect_088_EB44", func_801B0F6C);
+
+INCLUDE_ASM("asm/ovl/effect_088/nonmatchings/effect_088_EB44", func_801B119C);
+
+INCLUDE_ASM("asm/ovl/effect_088/nonmatchings/effect_088_EB44", func_801B16B8);
+
+void func_801B16E0(void) {
+}
+
+INCLUDE_ASM("asm/ovl/effect_088/nonmatchings/effect_088_EB44", func_801B16E8);
+
+INCLUDE_ASM("asm/ovl/effect_088/nonmatchings/effect_088_EB44", func_801B1AA4);
+
+INCLUDE_ASM("asm/ovl/effect_088/nonmatchings/effect_088_EB44", func_801B1B40);
+
+INCLUDE_ASM("asm/ovl/effect_088/nonmatchings/effect_088_EB44", func_801B1C38);
+
+INCLUDE_ASM("asm/ovl/effect_088/nonmatchings/effect_088_EB44", func_801B1CC8);
+
+INCLUDE_ASM("asm/ovl/effect_088/nonmatchings/effect_088_EB44", func_801B1D68);
+
+INCLUDE_ASM("asm/ovl/effect_088/nonmatchings/effect_088_EB44", func_801B1DF0);
+
+INCLUDE_ASM("asm/ovl/effect_088/nonmatchings/effect_088_EB44", func_801B1E4C);
+
+void func_801B1E94(void) {
+}
+
+INCLUDE_ASM("asm/ovl/effect_088/nonmatchings/effect_088_EB44", func_801B1E9C);
+
+INCLUDE_ASM("asm/ovl/effect_088/nonmatchings/effect_088_EB44", func_801B1F3C);
+
+INCLUDE_ASM("asm/ovl/effect_088/nonmatchings/effect_088_EB44", func_801B20B0);
+
+INCLUDE_ASM("asm/ovl/effect_088/nonmatchings/effect_088_EB44", func_801B2134);
+
+INCLUDE_ASM("asm/ovl/effect_088/nonmatchings/effect_088_EB44", func_801B21CC);
+
+INCLUDE_ASM("asm/ovl/effect_088/nonmatchings/effect_088_EB44", func_801B2264);
+
+INCLUDE_ASM("asm/ovl/effect_088/nonmatchings/effect_088_EB44", func_801B2294);
+
+INCLUDE_ASM("asm/ovl/effect_088/nonmatchings/effect_088_EB44", func_801B231C);
+
+INCLUDE_ASM("asm/ovl/effect_088/nonmatchings/effect_088_EB44", func_801B23DC);
+
+INCLUDE_ASM("asm/ovl/effect_088/nonmatchings/effect_088_EB44", func_801B2410);
+
+INCLUDE_ASM("asm/ovl/effect_088/nonmatchings/effect_088_EB44", func_801B24AC);
+
+INCLUDE_ASM("asm/ovl/effect_088/nonmatchings/effect_088_EB44", func_801B250C);
+
+INCLUDE_ASM("asm/ovl/effect_088/nonmatchings/effect_088_EB44", func_801B27B0);
+
+INCLUDE_ASM("asm/ovl/effect_088/nonmatchings/effect_088_EB44", func_801B27C8);
+
+INCLUDE_ASM("asm/ovl/effect_088/nonmatchings/effect_088_EB44", func_801B28D8);
+
+INCLUDE_ASM("asm/ovl/effect_088/nonmatchings/effect_088_EB44", func_801B29B8);
+
+INCLUDE_ASM("asm/ovl/effect_088/nonmatchings/effect_088_EB44", func_801B2A10);
+
+INCLUDE_ASM("asm/ovl/effect_088/nonmatchings/effect_088_EB44", func_801B2BA0);
+
+INCLUDE_ASM("asm/ovl/effect_088/nonmatchings/effect_088_EB44", func_801B2BD8);
+
+INCLUDE_ASM("asm/ovl/effect_088/nonmatchings/effect_088_EB44", func_801B2CEC);
+
+INCLUDE_ASM("asm/ovl/effect_088/nonmatchings/effect_088_EB44", func_801B2E30);
+
+INCLUDE_ASM("asm/ovl/effect_088/nonmatchings/effect_088_EB44", func_801B2E68);
+
+INCLUDE_ASM("asm/ovl/effect_088/nonmatchings/effect_088_EB44", func_801B2EC4);
+
+INCLUDE_ASM("asm/ovl/effect_088/nonmatchings/effect_088_EB44", func_801B2F1C);
+
+INCLUDE_ASM("asm/ovl/effect_088/nonmatchings/effect_088_EB44", func_801B2F94);
+
+INCLUDE_ASM("asm/ovl/effect_088/nonmatchings/effect_088_EB44", func_801B2FEC);
+
+INCLUDE_ASM("asm/ovl/effect_088/nonmatchings/effect_088_EB44", func_801B3044);
+
+INCLUDE_ASM("asm/ovl/effect_088/nonmatchings/effect_088_EB44", func_801B30A0);
+
+INCLUDE_ASM("asm/ovl/effect_088/nonmatchings/effect_088_EB44", func_801B3104);
+
+INCLUDE_ASM("asm/ovl/effect_088/nonmatchings/effect_088_EB44", func_801B3164);
+
+INCLUDE_ASM("asm/ovl/effect_088/nonmatchings/effect_088_EB44", func_801B31C0);
+
+INCLUDE_ASM("asm/ovl/effect_088/nonmatchings/effect_088_EB44", func_801B3218);
+
+INCLUDE_ASM("asm/ovl/effect_088/nonmatchings/effect_088_EB44", func_801B3270);
+
+INCLUDE_ASM("asm/ovl/effect_088/nonmatchings/effect_088_EB44", func_801B32B4);
+
+INCLUDE_ASM("asm/ovl/effect_088/nonmatchings/effect_088_EB44", func_801B32F8);
+
+void func_801B3338(void) {
+}
+
+INCLUDE_ASM("asm/ovl/effect_088/nonmatchings/effect_088_EB44", func_801B3340);
+
+static void func_801B33FC(EffectEntity *entity) {
+    BattleTint *tint = D_800EF738;
+    s32 i;
+
+    entity->pos.vx = 0;
+    for (i = 0; i < 4; i++) {
+        tint->level = entity->pos.vx;
+        tint->b = 0;
+        tint->g = 0;
+        tint->r = 0;
+        tint++;
+    }
+    entity->pc++;
+}
+
+INCLUDE_ASM("asm/ovl/effect_088/nonmatchings/effect_088_EB44", func_801B3448);
+
+INCLUDE_ASM("asm/ovl/effect_088/nonmatchings/effect_088_EB44", func_801B34A4);
+
+INCLUDE_ASM("asm/ovl/effect_088/nonmatchings/effect_088_EB44", func_801B34D0);
+
+void func_801B352C(void) {
+}
+
+INCLUDE_ASM("asm/ovl/effect_088/nonmatchings/effect_088_EB44", func_801B3534);
+
+INCLUDE_ASM("asm/ovl/effect_088/nonmatchings/effect_088_EB44", func_801B35E4);
+
+INCLUDE_ASM("asm/ovl/effect_088/nonmatchings/effect_088_EB44", func_801B365C);
+
+INCLUDE_ASM("asm/ovl/effect_088/nonmatchings/effect_088_EB44", func_801B3690);
+
+void func_801B36DC(void) {
+}
+
+INCLUDE_ASM("asm/ovl/effect_088/nonmatchings/effect_088_EB44", func_801B36E4);
+
+INCLUDE_ASM("asm/ovl/effect_088/nonmatchings/effect_088_EB44", func_801B37C8);
+
+INCLUDE_ASM("asm/ovl/effect_088/nonmatchings/effect_088_EB44", func_801B37F4);
+
+void func_801B38D8(void) {
+}
+
+INCLUDE_ASM("asm/ovl/effect_088/nonmatchings/effect_088_EB44", func_801B38E0);
+
+INCLUDE_ASM("asm/ovl/effect_088/nonmatchings/effect_088_EB44", func_801B3988);
+
+INCLUDE_ASM("asm/ovl/effect_088/nonmatchings/effect_088_EB44", func_801B3C2C);
+
+INCLUDE_ASM("asm/ovl/effect_088/nonmatchings/effect_088_EB44", func_801B3DA0);
+
+INCLUDE_ASM("asm/ovl/effect_088/nonmatchings/effect_088_EB44", func_801B3DCC);
+
+void func_801B3EB0(void) {
+}
+
+INCLUDE_ASM("asm/ovl/effect_088/nonmatchings/effect_088_EB44", func_801B3EB8);
+
+INCLUDE_ASM("asm/ovl/effect_088/nonmatchings/effect_088_EB44", func_801B3F60);
+
+INCLUDE_ASM("asm/ovl/effect_088/nonmatchings/effect_088_EB44", func_801B40D4);
+
+INCLUDE_ASM("asm/ovl/effect_088/nonmatchings/effect_088_EB44", func_801B41E0);
+
+void func_801B4258(void) {
+}
+
+INCLUDE_ASM("asm/ovl/effect_088/nonmatchings/effect_088_EB44", func_801B4260);
+
+INCLUDE_ASM("asm/ovl/effect_088/nonmatchings/effect_088_EB44", func_801B4308);
+
+INCLUDE_ASM("asm/ovl/effect_088/nonmatchings/effect_088_EB44", func_801B4378);
+
+INCLUDE_ASM("asm/ovl/effect_088/nonmatchings/effect_088_EB44", func_801B43D4);
+
+INCLUDE_ASM("asm/ovl/effect_088/nonmatchings/effect_088_EB44", func_801B4424);
+
+INCLUDE_ASM("asm/ovl/effect_088/nonmatchings/effect_088_EB44", func_801B4478);
+
+INCLUDE_ASM("asm/ovl/effect_088/nonmatchings/effect_088_EB44", func_801B44C4);
+
+INCLUDE_ASM("asm/ovl/effect_088/nonmatchings/effect_088_EB44", func_801B4514);
+
+INCLUDE_ASM("asm/ovl/effect_088/nonmatchings/effect_088_EB44", func_801B4568);
+
+INCLUDE_ASM("asm/ovl/effect_088/nonmatchings/effect_088_EB44", func_801B45B8);
+
+INCLUDE_ASM("asm/ovl/effect_088/nonmatchings/effect_088_EB44", func_801B4610);
+
+INCLUDE_ASM("asm/ovl/effect_088/nonmatchings/effect_088_EB44", func_801B4654);
+
+void func_801B46A0(void) {
+}
+
+INCLUDE_ASM("asm/ovl/effect_088/nonmatchings/effect_088_EB44", func_801B46A8);
+
+INCLUDE_ASM("asm/ovl/effect_088/nonmatchings/effect_088_EB44", func_801B4798);
+
+INCLUDE_ASM("asm/ovl/effect_088/nonmatchings/effect_088_EB44", func_801B4880);
+
+INCLUDE_ASM("asm/ovl/effect_088/nonmatchings/effect_088_EB44", func_801B4904);
+
+INCLUDE_ASM("asm/ovl/effect_088/nonmatchings/effect_088_EB44", func_801B49A4);
+
+INCLUDE_ASM("asm/ovl/effect_088/nonmatchings/effect_088_EB44", func_801B4A48);
+
+INCLUDE_ASM("asm/ovl/effect_088/nonmatchings/effect_088_EB44", func_801B4AC8);
+
+INCLUDE_ASM("asm/ovl/effect_088/nonmatchings/effect_088_EB44", func_801B4B14);
+
+INCLUDE_ASM("asm/ovl/effect_088/nonmatchings/effect_088_EB44", func_801B4B90);
+
+INCLUDE_ASM("asm/ovl/effect_088/nonmatchings/effect_088_EB44", func_801B4BE4);
+
+INCLUDE_ASM("asm/ovl/effect_088/nonmatchings/effect_088_EB44", func_801B4C40);
+
+INCLUDE_ASM("asm/ovl/effect_088/nonmatchings/effect_088_EB44", func_801B4CB8);
+
+INCLUDE_ASM("asm/ovl/effect_088/nonmatchings/effect_088_EB44", func_801B4D20);
+
+INCLUDE_ASM("asm/ovl/effect_088/nonmatchings/effect_088_EB44", func_801B4D70);
+
+INCLUDE_ASM("asm/ovl/effect_088/nonmatchings/effect_088_EB44", func_801B4E30);
+
+INCLUDE_ASM("asm/ovl/effect_088/nonmatchings/effect_088_EB44", func_801B4E7C);
+
+INCLUDE_ASM("asm/ovl/effect_088/nonmatchings/effect_088_EB44", func_801B4ECC);
+
+void func_801B4F28(void) {
+}
+
+INCLUDE_ASM("asm/ovl/effect_088/nonmatchings/effect_088_EB44", func_801B4F30);
+
+INCLUDE_ASM("asm/ovl/effect_088/nonmatchings/effect_088_EB44", func_801B5164);
+
+INCLUDE_ASM("asm/ovl/effect_088/nonmatchings/effect_088_EB44", func_801B51E4);
+
+INCLUDE_ASM("asm/ovl/effect_088/nonmatchings/effect_088_EB44", func_801B5230);
+
+INCLUDE_ASM("asm/ovl/effect_088/nonmatchings/effect_088_EB44", func_801B5274);
+
+INCLUDE_ASM("asm/ovl/effect_088/nonmatchings/effect_088_EB44", func_801B52A8);
+
+INCLUDE_ASM("asm/ovl/effect_088/nonmatchings/effect_088_EB44", func_801B52EC);
+
+INCLUDE_ASM("asm/ovl/effect_088/nonmatchings/effect_088_EB44", func_801B5340);
+
+INCLUDE_ASM("asm/ovl/effect_088/nonmatchings/effect_088_EB44", func_801B539C);
+
+INCLUDE_ASM("asm/ovl/effect_088/nonmatchings/effect_088_EB44", func_801B53F0);
+
+INCLUDE_ASM("asm/ovl/effect_088/nonmatchings/effect_088_EB44", func_801B542C);
+
+INCLUDE_ASM("asm/ovl/effect_088/nonmatchings/effect_088_EB44", func_801B5488);
+
+INCLUDE_ASM("asm/ovl/effect_088/nonmatchings/effect_088_EB44", func_801B54D4);
+
+INCLUDE_ASM("asm/ovl/effect_088/nonmatchings/effect_088_EB44", func_801B550C);
+
+INCLUDE_ASM("asm/ovl/effect_088/nonmatchings/effect_088_EB44", func_801B5550);
+
+void func_801B559C(void) {
+}
+
+INCLUDE_ASM("asm/ovl/effect_088/nonmatchings/effect_088_EB44", func_801B55A4);
+
+void func_801B5680(void) {
+}
+
+INCLUDE_ASM("asm/ovl/effect_088/nonmatchings/effect_088_EB44", func_801B5688);
+
+INCLUDE_ASM("asm/ovl/effect_088/nonmatchings/effect_088_EB44", func_801B57EC);
+
+INCLUDE_ASM("asm/ovl/effect_088/nonmatchings/effect_088_EB44", func_801B5864);
+
+INCLUDE_ASM("asm/ovl/effect_088/nonmatchings/effect_088_EB44", func_801B5940);
+
+INCLUDE_ASM("asm/ovl/effect_088/nonmatchings/effect_088_EB44", func_801B5980);
+
+void func_801B59A8(void) {
+}
+
+INCLUDE_ASM("asm/ovl/effect_088/nonmatchings/effect_088_EB44", func_801B59B0);
+
+static void func_801B5A70(EffectEntity *entity) {
+    entity->pc++;
+}
+
+static void func_801B5A84(EffectEntity *entity) {
+    entity->pc++;
+}
+
+INCLUDE_ASM("asm/ovl/effect_088/nonmatchings/effect_088_EB44", func_801B5A98);
+
+INCLUDE_ASM("asm/ovl/effect_088/nonmatchings/effect_088_EB44", func_801B5B08);
+
+static void func_801B5B60(EffectEntity *entity) {
+    if (entity->unk063 != 0) {
+        return;
+    }
+    if (entity->unk02A < entity->unk058) {
+        entity->unk02A++;
+        entity->unk02E++;
+        entity->pc--;
+    } else {
+        entity->pc++;
+    }
+}
+
+static void func_801B5BC0(EffectEntity *entity) {
+    entity->pc++;
+}
+
+static void func_801B5BD4(EffectEntity *entity) {
+    if (entity->unk05E == 0) {
+        entity->pc++;
+    }
+}
+
+INCLUDE_ASM("asm/ovl/effect_088/nonmatchings/effect_088_EB44", func_801B5BFC);
+
+INCLUDE_ASM("asm/ovl/effect_088/nonmatchings/effect_088_EB44", func_801B5C40);
+
+static void func_801B5C68(EffectEntity *entity) {
+    entity->flags |= EFFECT_FLAG_STOP;
+    entity->pc++;
+}
+
+void func_801B5C84(void) {
+}
+
+INCLUDE_ASM("asm/ovl/effect_088/nonmatchings/effect_088_EB44", func_801B5C8C);

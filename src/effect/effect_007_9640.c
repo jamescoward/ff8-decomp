@@ -1,0 +1,105 @@
+/**
+ * @file effect_007_9640.c
+ * @brief Mega Phoenix
+ */
+#include "common.h"
+#include "effect.h"
+
+INCLUDE_ASM("asm/ovl/effect_007/nonmatchings/effect_007_9640", func_801A9640);
+
+INCLUDE_ASM("asm/ovl/effect_007/nonmatchings/effect_007_9640", func_801A9694);
+
+INCLUDE_ASM("asm/ovl/effect_007/nonmatchings/effect_007_9640", func_801A9904);
+
+INCLUDE_ASM("asm/ovl/effect_007/nonmatchings/effect_007_9640", func_801A9A2C);
+
+static void func_801A9AC0(EffectEntity *entity) {
+    BattleTint *tint = D_800EF738;
+    s32 i;
+
+    entity->pos.vx = 0;
+    for (i = 0; i < 4; i++) {
+        tint->level = entity->pos.vx;
+        tint->b = 0;
+        tint->g = 0;
+        tint->r = 0;
+        tint++;
+    }
+    entity->pc++;
+}
+
+INCLUDE_ASM("asm/ovl/effect_007/nonmatchings/effect_007_9640", func_801A9B0C);
+
+void func_801A9B74(void) {
+}
+
+INCLUDE_ASM("asm/ovl/effect_007/nonmatchings/effect_007_9640", func_801A9B7C);
+
+INCLUDE_ASM("asm/ovl/effect_007/nonmatchings/effect_007_9640", func_801A9C1C);
+
+INCLUDE_ASM("asm/ovl/effect_007/nonmatchings/effect_007_9640", func_801A9C34);
+
+void func_801A9C90(void) {
+}
+
+INCLUDE_ASM("asm/ovl/effect_007/nonmatchings/effect_007_9640", func_801A9C98);
+
+INCLUDE_ASM("asm/ovl/effect_007/nonmatchings/effect_007_9640", func_801A9D38);
+
+INCLUDE_ASM("asm/ovl/effect_007/nonmatchings/effect_007_9640", func_801A9D94);
+
+void func_801A9DDC(void) {
+}
+
+INCLUDE_ASM("asm/ovl/effect_007/nonmatchings/effect_007_9640", func_801A9DE4);
+
+INCLUDE_ASM("asm/ovl/effect_007/nonmatchings/effect_007_9640", func_801A9E84);
+
+INCLUDE_ASM("asm/ovl/effect_007/nonmatchings/effect_007_9640", func_801A9EDC);
+
+INCLUDE_ASM("asm/ovl/effect_007/nonmatchings/effect_007_9640", func_801A9F10);
+
+void func_801A9F98(void) {
+}
+
+INCLUDE_ASM("asm/ovl/effect_007/nonmatchings/effect_007_9640", func_801A9FA0);
+
+static void func_801AA07C(EffectEntity *entity) {
+    entity->pc++;
+}
+
+static void func_801AA090(EffectEntity *entity) {
+    entity->pc++;
+}
+
+INCLUDE_ASM("asm/ovl/effect_007/nonmatchings/effect_007_9640", func_801AA0A4);
+
+INCLUDE_ASM("asm/ovl/effect_007/nonmatchings/effect_007_9640", func_801AA130);
+
+INCLUDE_ASM("asm/ovl/effect_007/nonmatchings/effect_007_9640", func_801AA188);
+
+INCLUDE_ASM("asm/ovl/effect_007/nonmatchings/effect_007_9640", func_801AA1EC);
+
+static void func_801AA254(EffectEntity *entity) {
+    if (entity->unk05E == 0) {
+        entity->pc++;
+    }
+}
+
+static void func_801AA27C(EffectEntity *entity) {
+    entity->pc++;
+}
+
+static void func_801AA290(EffectEntity *entity) {
+    entity->pc++;
+}
+
+static void func_801AA2A4(EffectEntity *entity) {
+    entity->flags |= EFFECT_FLAG_STOP;
+    entity->pc++;
+}
+
+void func_801AA2C0(void) {
+}
+
+INCLUDE_ASM("asm/ovl/effect_007/nonmatchings/effect_007_9640", func_801AA2C8);

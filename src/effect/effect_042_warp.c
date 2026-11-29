@@ -286,7 +286,10 @@ INCLUDE_ASM("asm/ovl/effect_042/nonmatchings/effect_042_warp", func_801AA808);
 
 INCLUDE_ASM("asm/ovl/effect_042/nonmatchings/effect_042_warp", func_801AA908);
 
-INCLUDE_ASM("asm/ovl/effect_042/nonmatchings/effect_042_warp", func_801AAAD4);
+static void func_801AAAD4(EffectEntity *entity) {
+    entity->flags |= EFFECT_FLAG_STOP;
+    entity->pc++;
+}
 
 void func_801AAAF0(void) {
 }
@@ -302,7 +305,10 @@ INCLUDE_ASM("asm/ovl/effect_042/nonmatchings/effect_042_warp", func_801AAD18);
 
 INCLUDE_ASM("asm/ovl/effect_042/nonmatchings/effect_042_warp", func_801AAE10);
 
-INCLUDE_ASM("asm/ovl/effect_042/nonmatchings/effect_042_warp", func_801AB0B0);
+static void func_801AB0B0(EffectEntity *entity) {
+    entity->flags |= EFFECT_FLAG_STOP;
+    entity->pc++;
+}
 
 void func_801AB0CC(void) {
 }
@@ -348,7 +354,10 @@ INCLUDE_ASM("asm/ovl/effect_042/nonmatchings/effect_042_warp", func_801AC384);
 
 INCLUDE_ASM("asm/ovl/effect_042/nonmatchings/effect_042_warp", func_801AC4C0);
 
-INCLUDE_ASM("asm/ovl/effect_042/nonmatchings/effect_042_warp", func_801AC520);
+static void func_801AC520(EffectEntity *entity) {
+    entity->flags |= EFFECT_FLAG_STOP;
+    entity->pc++;
+}
 
 void func_801AC53C(void) {
 }

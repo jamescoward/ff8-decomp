@@ -3,6 +3,7 @@
  * @brief Ultimecia Final Form Spawn
  */
 #include "common.h"
+#include "field/fe_object1.h"
 
 INCLUDE_ASM("asm/ovl/effect_076/nonmatchings/effect_076", func_801A0000);
 
@@ -12,7 +13,12 @@ INCLUDE_ASM("asm/ovl/effect_076/nonmatchings/effect_076", func_801A0258);
 
 INCLUDE_ASM("asm/ovl/effect_076/nonmatchings/effect_076", func_801A0440);
 
-INCLUDE_ASM("asm/ovl/effect_076/nonmatchings/effect_076", func_801A04F8);
+static void func_801A04F8(void) {
+    CdSyncCallback(NULL);
+    CdReadyCallback(NULL);
+    CdFlush();
+    CdControl(CdlPause, NULL, NULL);
+}
 
 INCLUDE_ASM("asm/ovl/effect_076/nonmatchings/effect_076", func_801A0538);
 
