@@ -19,6 +19,12 @@ extern u8 D_80103420[];
 s32 func_800D134C(void);
 void intToDecStringShort(s32, u8 *, s32);
 void replaceLeadingZeros(u8 *, s32, s32, s32);
+/**
+ * Declared here with the return type the code really has. The definition in
+ * bc_object10.c is void but still leaves the pointer as its result, and it
+ * only matches written that way, so it can't share this prototype.
+ */
+void *func_800B8798(u8 *, s32);
 
 typedef struct {
     /** 0x0 */ u8 unk0;
@@ -37,6 +43,14 @@ typedef struct {
     /** 0x4 */ s16 unk4;
     /** 0x6 */ s16 unk6;
 } D_80102E20_Struct;
+
+typedef struct {
+    /** 0x0 */ u8 unk0;
+    /** 0x1 */ u8 unk1;
+    /** 0x2 */ s16 unk2;
+    /** 0x4 */ s32 unk4;
+    /** 0x8 */ u8 unk8;
+} func_800D15B4_view;
 
 extern D_80102E20_Struct D_80102E20[];
 
@@ -348,7 +362,22 @@ INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object17", func_800D1388);
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object17", func_800D13CC);
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object17", func_800D15B4);
+void *func_800D15B4(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
+    func_800D15B4_view *entry;
+
+    if (arg0 >= 3) {
+        return NULL;
+    }
+    EnterCriticalSection();
+    entry = func_800B8798(D_80102C60, arg2 & 0xF0);
+    if (entry != NULL) {
+        entry->unk0 = arg0;
+        entry->unk2 = arg1;
+        entry->unk4 = arg3;
+    }
+    ExitCriticalSection();
+    return &entry->unk8;
+}
 
 /**
  * @brief Clear D_80102E10 to zero.

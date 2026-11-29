@@ -3,6 +3,14 @@
 
 #include "common.h"
 
+typedef struct {
+    /** 0x0 */ u8 unk0;
+    /** 0x1 */ u8 pad1[2];
+    /** 0x3 */ u8 unk3;
+} func_800BF888_arg0;
+
+#define FUNC_800BF888_FLAG_UNK08 0x8
+
 u8 *func_800C0134(void);
 /**
  * @file
@@ -10,6 +18,8 @@ u8 *func_800C0134(void);
  */
 
 void func_800C2AB0(struct BattleEffectSlot *slot, s32 arg1);
+
+void func_800BF888(func_800BF888_arg0 *arg0);
 
 /** @brief Hand one animation part, stride 0x18, to the model renderer. */
 void func_800BFE1C(void *part);
