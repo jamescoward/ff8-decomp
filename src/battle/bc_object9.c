@@ -15,6 +15,17 @@
 
 extern u8 D_800EE490[];
 
+typedef struct func_800B2A84_Node {
+    /** 0x00 */ u16 unk0;
+    /** 0x02 */ u16 unk2;
+    /** 0x04 */ struct func_800B2A84_Node *unk4;
+    /** 0x08 */ void *unk8;
+} func_800B2A84_Node;
+
+typedef struct {
+    /** 0x00 */ func_800B2A84_Node *unk0;
+    /** 0x04 */ func_800B2A84_Node *unk4;
+} func_800B2A84_List;
 
 void* func_800B02AC(u8* arg0) {
     D_800E3CF0 %= 16;
@@ -1381,7 +1392,26 @@ void func_800B2A00(void *header, void *data, s32 stride, s32 count) {
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object9", func_800B2A38);
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object9", func_800B2A84);
+void *func_800B2A84(void *pool, void *task) {
+    func_800B2A84_List *list;
+    func_800B2A84_Node *node;
+
+    node = func_800B2A38(pool);
+    list = pool;
+    if (node != NULL) {
+        node->unk2 = 0;
+        node->unk4 = NULL;
+        node->unk8 = task;
+        node->unk0 |= 1;
+        if (list->unk4 != NULL) {
+            list->unk4->unk4 = node;
+        } else {
+            list->unk0 = node;
+        }
+        list->unk4 = node;
+    }
+    return node;
+}
 
 /**
  * @brief Allocate a node, initialize it, and prepend to linked list.
