@@ -2,7 +2,10 @@
 #include "gamestate.h"
 #include "battle.h"
 #include "battle/bc_object18.h"
+#include "battle/bc_object21.h"
+#include "game.h"
 #include "psxsdk/libetc.h"
+#include "ui/text.h"
 
 extern u8 D_80102E40[];
 extern u8 D_80102E70[];
@@ -18,7 +21,6 @@ void func_800D3044(s32, s32);
 void func_800D3164(void);
 void func_800D1A20(void);
 void func_800D2F14(void);
-void func_800D5C28(s32, s32, s32, s32);
 void func_800D5D08(s32, s32);
 void func_800D33F8(void);
 void func_800D3A00(void);
@@ -61,6 +63,11 @@ typedef struct {
     /** 0x2D */ u8 unk2D;
 } func_800D4038_scratch;
 
+typedef struct {
+    /** 0x00 */ u8 pad00[0x2B];
+    /** 0x2B */ s8 unk2B;
+} func_800D5B3C_scratch;
+
 typedef struct func_800D6294_entry {
     /** 0x00 */ s32 unk00;
     /** 0x04 */ u8 unk04[4];
@@ -91,7 +98,7 @@ void func_800D325C(void) {
         ptr += 0x6C;
     } while (i < 3);
     func_800D3164();
-    func_800D5C28(7, (s32)func_800D1A20, (s32)func_800D2F14, 0);
+    func_800D5C28(7, func_800D1A20, func_800D2F14, NULL);
     func_800D5D08(7, 2);
     func_800D1A20();
 }
@@ -202,7 +209,7 @@ void func_800D3BB8(void) {
     *(u16 *)(base + 2) = 0;
     *(u8 *)(base + 6) = 0;
     *(u16 *)(base + 4) = 0;
-    func_800D5C28(5, (s32)func_800D33F8, (s32)func_800D3A00, 0);
+    func_800D5C28(5, func_800D33F8, func_800D3A00, NULL);
     func_800D33F8();
 }
 
@@ -368,7 +375,7 @@ void func_800D4038(s32 arg0) {
     }
     func_800D5D84(4);
     func_800D5D84(3);
-    func_800D5C28(2, 0, 0, 0);
+    func_800D5C28(2, NULL, NULL, NULL);
 }
 #else
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object18", func_800D4038);
@@ -494,7 +501,31 @@ void func_800D5ADC(void) {
     D_80103308.unk2B = 0;
 }
 
+#ifdef NON_MATCHING
+void func_800D5B3C(void) {
+    func_800D5B3C_scratch *spad;
+    D_80103308_Struct *p;
+    s16 width;
+
+    spad = (func_800D5B3C_scratch *)getScratchAddr(0xE4);
+    p = &D_80103308;
+    func_800D5ADC();
+    func_800D5C28(4, func_800D475C, func_800D5840, NULL);
+    func_800D5C28(3, NULL, func_800D581C, NULL);
+    func_800DF6AC();
+    func_800D3D10();
+    D_80103338 = 0;
+    spad->unk2B = -1;
+    p->unk24 = 0;
+    width = getFirstLineWidth(getMenuString(20));
+    p->unk26 = width;
+    p->unk28 = (300 - width) / 2;
+    p->unk26 = width + 20;
+    func_800D475C();
+}
+#else
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object18", func_800D5B3C);
+#endif
 
 /**
  * @brief Return the address of D_80102E78.
@@ -527,15 +558,15 @@ s32 func_800D5C0C(s32 a0) {
  * @param a2 Value for offset 8.
  * @param a3 Value for offset 0xC.
  */
-void func_800D5C28(s32 a0, s32 a1, s32 a2, s32 a3) {
+void func_800D5C28(s32 a0, void (*a1)(), void (*a2)(), void (*a3)()) {
     s32 entry = (s32)D_80102E78;
     entry += a0 * 20;
     *(s8 *)(entry + 0x10) = -1;
     *(s8 *)(entry + 0x11) = -1;
     *(u8 *)(entry + 0x12) = 0;
-    *(s32 *)entry = a1;
-    *(s32 *)(entry + 8) = a2;
-    *(s32 *)(entry + 0xC) = a3;
+    *(void (**)())entry = a1;
+    *(void (**)())(entry + 8) = a2;
+    *(void (**)())(entry + 0xC) = a3;
 }
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object18", func_800D5C60);
@@ -650,7 +681,7 @@ s32 func_800D6294(s32 arg0, s32 arg1) {
 void func_800D6310(void) {
     s32 i = 8;
 top:
-    func_800D5C28(i, 0, 0, 0);
+    func_800D5C28(i, NULL, NULL, NULL);
     i--;
     if (i >= 0) goto top;
     {
