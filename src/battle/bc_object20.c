@@ -5,17 +5,16 @@
 #include "battle.h"
 #include "psxsdk/libetc.h"
 
-extern u8 D_80102F50[];
 extern s32 D_80103050;
 extern s32 D_80103054;
-extern u8 D_80103058[];
-extern u8 D_8010305C[];
 extern u8 D_80103238[];
 extern u8 D_80103248[];
 extern u8 D_80103070[];
 extern u8 D_801030F0[];
 extern u16 D_80103160;
 extern u16 D_80103162;
+extern func_800DA984_buf_entry D_800EF718[];
+extern s32 D_800EC9FC;
 
 typedef struct {
     /** 0x00 */ s16 unk00;
@@ -35,12 +34,18 @@ typedef struct {
 } func_800DBF9C_scratch;
 
 typedef struct {
-    /** 0x00 */ u8 pad00[0x1C];
+    /** 0x00 */ func_800DA984_buf_entry unk00[7];
     /** 0x1C */ u16 unk1C;
     /** 0x1E */ u16 unk1E;
-    /** 0x20 */ u8 pad20[4];
+    /** 0x20 */ u8 unk20[2];
+    /** 0x22 */ u8 unk22;
+    /** 0x23 */ u8 pad23;
     /** 0x24 */ s8 unk24[28];
 } func_800DC334_entry;
+
+extern func_800DC334_entry D_80102F50[];
+extern func_800DC334_entry *D_80103058;
+extern func_800DC334_entry *D_8010305C;
 
 void func_800DA650(func_800DBF9C_entry *arg0);
 
@@ -96,7 +101,7 @@ s32 func_800DA574(void) {
  */
 void func_800DA5AC(void) {
     s32 idx = (D_80103050 + 1) & 3;
-    *(s32 *)D_80103058 = (s32)D_80102F50 + idx * 64;
+    D_80103058 = &D_80102F50[idx];
     D_80103050 = idx;
 }
 
@@ -108,26 +113,16 @@ void func_800DA5AC(void) {
  */
 void func_800DA5DC(void) {
     s32 idx = (D_80103054 + 1) & 3;
-    *(s32 *)D_8010305C = (s32)D_80102F50 + idx * 64;
+    D_8010305C = &D_80102F50[idx];
     D_80103054 = idx;
 }
 
-/**
- * @brief Return the word value at D_80103058.
- *
- * @return Current value of D_80103058.
- */
-s32 func_800DA60C(void) {
-    return *(s32 *)D_80103058;
+func_800DC334_entry *func_800DA60C(void) {
+    return D_80103058;
 }
 
-/**
- * @brief Return the word value at D_8010305C.
- *
- * @return Current value of D_8010305C.
- */
-s32 func_800DA61C(void) {
-    return *(s32 *)D_8010305C;
+func_800DC334_entry *func_800DA61C(void) {
+    return D_8010305C;
 }
 
 u16 func_800DA62C(s32 arg0) {
@@ -148,7 +143,7 @@ INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object20", func_800DA650);
  * @return 1 if bit 15 is clear, 0 if set.
  */
 s32 func_800DA718(void) {
-    s32 val = *(u16 *)(func_800DA61C() + 0x1C) & 0x8000;
+    s32 val = func_800DA61C()->unk1C & 0x8000;
     return val == 0;
 }
 
@@ -177,7 +172,22 @@ s32 func_800DA744(s32 val) {
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object20", func_800DA778);
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object20", func_800DA984);
+void func_800DA984(func_800DA984_buf_entry *arg0, s32 *arg1, u16 arg2, u16 arg3) {
+    func_800DC334_entry *buf;
+    s32 i;
+
+    if (arg0 == NULL) {
+        arg0 = D_800EF718;
+    }
+    buf = func_800DA60C();
+    for (i = 0; i < 7; i++) {
+        buf->unk00[i] = arg0[i];
+    }
+    buf->unk22 = D_800EC9FC;
+    buf->unk1C = arg2;
+    buf->unk1E = arg3;
+    D_800EC9FC++;
+}
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object20", func_800DAA30);
 
@@ -396,7 +406,7 @@ void func_800DC334(void) {
     s32 i;
     s32 j;
 
-    entry = (func_800DC334_entry *)D_80102F50;
+    entry = D_80102F50;
     for (i = 0; i < 4; i++, entry++) {
         entry->unk1C = 0x8000;
         entry->unk1E = 0;

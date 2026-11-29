@@ -194,7 +194,7 @@ INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object17", func_800D0904);
 
 
 void func_800D0970(P_TAG *arg0, DRAWENV *arg1, s32 arg2) {
-    s32 xyWords[8];
+    func_800DA984_buf_entry xyWords[8];
     s32 unused[8];
     u16 result;
 

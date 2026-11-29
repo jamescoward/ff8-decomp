@@ -19,6 +19,10 @@ typedef struct {
 
 extern D_801032A0_Struct D_801032A0;
 
+typedef struct {
+    /** 0x00 */ u8 unk00[4];
+} func_800DA984_buf_entry;
+
 /**
  * @file
  * @brief Battle entity flag and status queries.
@@ -39,9 +43,9 @@ void func_800DA5AC(void);
 
 void func_800DA5DC(void);
 
-u16 func_800DCAA0(s32 *arg0, s32 *arg1, u16 arg2);
+u16 func_800DCAA0(func_800DA984_buf_entry *arg0, s32 *arg1, u16 arg2);
 
-void func_800DA984(s32 *arg0, s32 *arg1, u16 arg2, u16 arg3);
+void func_800DA984(func_800DA984_buf_entry *arg0, s32 *arg1, u16 arg2, u16 arg3);
 
 void func_800DAA30(u16 arg0);
 
