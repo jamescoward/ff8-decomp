@@ -40,7 +40,7 @@ which binaries mismatch and stop. Never start from a broken build.
 
 ## 3. Work through functions
 
-Do up to **8 functions** this run (fewer if the session is running long). `pick.py next`
+Do up to **16 functions** this run (fewer if the session is running long). `pick.py next`
 already leaves out functions whose asm doesn't look like a whole function
 (`pick.py suspects` lists them); don't hand those to a worker. For each:
 
@@ -51,14 +51,13 @@ already leaves out functions whose asm doesn't look like a whole function
    If it doesn't, revert the Makefile, record the function as `skipped` with the reason, and
    pick again. Don't mark the function `in_progress`: the driver picks it through
    `pick.py next`, which leaves `in_progress` functions out.
-2. Choose the worker model:
-   - `opencode/deepseek-v4.1-flash` when the size is 0x100 bytes or less and it has no
-     previous attempts,
-   - `opencode/deepseek-v4-pro` otherwise, and for any retry.
+2. The worker model is `opencode/deepseek-v4.1-flash`, for retries too. It costs a small
+   fraction of `opencode/deepseek-v4-pro`, so it gets more tries instead; pro is only for
+   the hint round in step 4.
 3. Run the worker through the driver, with the Bash tool in the background
-   (`run_in_background: true`, `timeout: 3600000`), and wait for it to finish before doing
+   (`run_in_background: true`, `timeout: 7200000`), and wait for it to finish before doing
    anything else:
-   `python3 tools/agent/pi_pilot.py --key <key> --model <model> --rounds 3 --timeout 1200`
+   `python3 tools/agent/pi_pilot.py --key <key> --model opencode/deepseek-v4.1-flash --rounds 3 --timeout 1200`
    The driver gives pi `agent/worker.md`, the picked JSON and any previous notes. It checks
    that only `src/`, `include/` and the `EFFECTS` line changed, runs lint and
    `make verify-<binary>`, and has Opus review a match against `agent/review.md`, sending
@@ -67,12 +66,15 @@ already leaves out functions whose asm doesn't look like a whole function
    `purpose`); the full logs are in `permuter/_pi/`. Don't pass `--record`; you record in
    step 7. Exit status 0 is a match, 1 is no match, 2 means pi itself failed (key, model or
    network): read the log, don't record the function, and if it happens twice in a row stop
-   working through functions and go to Finish, saying why in the reply.
-4. If the worker ends `stuck` with `best_diff` of 20 or less: read the target asm and the
-   worker's `permuter/<name>/base.c` and diff yourself, write a concrete hint (which construct
-   the compiler wants, what to change), and run the driver once more with
-   `opencode/deepseek-v4-pro` and `--hint "<hint>"`. If the diff is 3 or less after that, you
-   may let it run `timeout 600 ./permute.sh --run -j2 --asm-dir <folder> <name>` once.
+   working through functions and go to Finish, saying why in the reply. The driver prints a
+   `cost:` line with what the run cost; keep it for the run log.
+4. If the driver ends with no match, run it once more the same way. The second run picks up
+   pi's `permuter/<name>/base.c` and carries on from it. If that ends `stuck` with
+   `best_diff` of 20 or less: read the target asm and the worker's `permuter/<name>/base.c`
+   and diff yourself, write a concrete hint (which construct the compiler wants, what to
+   change), and run the driver once more with `--model opencode/deepseek-v4-pro` and
+   `--hint "<hint>"`. If the diff is 3 or less after that, you may let it run
+   `timeout 600 ./permute.sh --run -j2 --asm-dir <folder> <name>` once.
 5. On a match: the driver's review already passed, but you are still the reviewer. Review
    the change by `agent/review.md` and fix small problems yourself as it describes, then run
    `make verify-<binary>` again. If it needs another round of matching, revert `src/`,
@@ -91,7 +93,9 @@ already leaves out functions whose asm doesn't look like a whole function
    `| date | key | tier | size | model(s) | diff runs | hint given | best diff | result | review rejections | lint errors | notes |`.
    `result` is matched, nonmatching, stuck, blocked or skipped. `review rejections` counts
    every time review found a problem, whether you fixed it or sent it back, and `notes` says
-   what it was. When it didn't match, `notes` says in a sentence what made it hard.
+   what it was. When it didn't match, `notes` says in a sentence what made it hard. End
+   `notes` with the cost of every driver run for the function, added up
+   (`cost: pi $0.0123, review $0.4567`).
 
 One function at a time. Never two workers at once.
 
@@ -101,8 +105,10 @@ One function at a time. Never two workers at once.
    that function as `stuck` with the reason, and run `make full` again.
 2. Add a "Run summary" section under the run log table for this run, below earlier runs'
    summaries: matches per model, match rate by size band (under 0x100, 0x100-0x300,
-   larger), how often the flash model failed where the pro model then succeeded, and the
-   most common reasons for review rejections, by the driver's Opus review and by yours. Commit `agent/state.json` and `agent/pilot.md` together
+   larger), how often the second flash run or the pro hint round matched what the first
+   flash run didn't, the most common reasons for review rejections (by the driver's Opus
+   review and by yours), and the cost: pi and review spend for the run, and per matched
+   function. Commit `agent/state.json` and `agent/pilot.md` together
    ("Update agent state").
 3. `git -c push.negotiate=true push -u origin <your branch>`.
 4. Open a pull request from your branch to `main`, titled "Agent work <date>", not as a

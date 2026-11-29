@@ -20,6 +20,10 @@ Usage:
 
 Exit status: 0 matched, 1 not matched, 2 pi itself failed (its log says why).
 
+Each round leaves permuter/_pi/<name>-round<N>.jsonl (pi's whole session),
+<name>-round<N>.log (pi's final reply) and, when review ran, <name>-round<N>-review.log.
+It also prints what the run cost, as pi and the reviewer report it.
+
 pi comes from npm: npm install -g @earendil-works/pi-coding-agent. It reads the model's
 API key from the environment (OPENCODE_API_KEY for the opencode provider).
 """
@@ -36,7 +40,7 @@ import time
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 LOG_DIR = os.path.join(ROOT, "permuter", "_pi")
 DEFAULT_MODEL = "opencode/deepseek-v4.1-flash"
-DEFAULT_REVIEW_CMD = "claude -p --model opus"
+DEFAULT_REVIEW_CMD = "claude -p --model opus --output-format json"
 ALLOWED_PREFIXES = ("src/", "include/")
 AGENT_FILES = ("agent/state.json", "agent/pilot.md")
 DIFF_RUNS = 30
@@ -86,6 +90,10 @@ def pick_function(key):
     sys.exit("pi_pilot: no function with split asm available")
 
 
+def base_c_path(item):
+    return os.path.join(ROOT, "permuter", item["name"], "base.c")
+
+
 def worker_prompt(item, feedback, hint):
     worker_md = open(os.path.join(ROOT, "agent", "worker.md")).read()
     parts = [
@@ -96,6 +104,11 @@ def worker_prompt(item, feedback, hint):
         "Work in the repository you are in. Do not commit. Do not touch agent/, config/ or "
         "tools/, and do not run make split. Finish with the report from the Report section.",
     ]
+    if os.path.exists(base_c_path(item)):
+        parts.append("## Earlier attempt\n\n`permuter/%s/` already exists from an earlier attempt, "
+                     "and its `base.c` holds that attempt's C. Carry on from it: run `diff.sh` on "
+                     "it first. Don't run `permute.sh` again, because that replaces `base.c` "
+                     "with an empty stub." % item["name"])
     if hint:
         parts.append("## Hint from the orchestrator\n\n" + hint)
     if feedback:
@@ -105,14 +118,40 @@ def worker_prompt(item, feedback, hint):
 
 
 def run_pi(prompt, model, timeout, log_path):
-    cmd = ["pi", "-p", prompt, "--model", model]
-    with open(log_path, "w") as log:
+    """Run one pi round. Returns (exit status or None on timeout, cost in dollars).
+
+    pi's JSON events go to a .jsonl next to log_path; log_path gets its final reply, or
+    whatever it printed that wasn't JSON when there is no reply.
+    """
+    cmd = ["pi", "-p", prompt, "--model", model, "--mode", "json", "--no-session"]
+    jsonl_path = os.path.splitext(log_path)[0] + ".jsonl"
+    with open(jsonl_path, "w") as out:
         try:
-            r = run(cmd, stdout=log, stderr=subprocess.STDOUT, timeout=timeout)
-            return r.returncode
+            code = run(cmd, stdout=out, stderr=subprocess.STDOUT, timeout=timeout).returncode
         except subprocess.TimeoutExpired:
+            code = None
+    cost, reply, other = 0.0, "", []
+    for line in open(jsonl_path, errors="replace"):
+        try:
+            event = json.loads(line)
+        except ValueError:
+            other.append(line.rstrip("\n"))
+            continue
+        message = event.get("message") if isinstance(event, dict) else None
+        if event.get("type") != "message_end" or not isinstance(message, dict):
+            continue
+        if message.get("role") != "assistant":
+            continue
+        cost += (message.get("usage") or {}).get("cost", {}).get("total") or 0.0
+        text = "".join(c.get("text", "") for c in message.get("content") or []
+                       if isinstance(c, dict) and c.get("type") == "text")
+        if text.strip():
+            reply = text
+    with open(log_path, "w") as log:
+        log.write((reply or "\n".join(other)) + "\n")
+        if code is None:
             log.write("\n[pi_pilot] timed out after %d seconds\n" % timeout)
-            return None
+    return code, cost
 
 
 def check_scope(agent_files):
@@ -179,7 +218,7 @@ def check_match(item):
 
 
 def review(item, review_cmd, log_path):
-    """Ask the reviewer to judge the diff. Returns (accepted, reasons)."""
+    """Ask the reviewer to judge the diff. Returns (accepted, reasons, cost in dollars)."""
     diff = run(["git", "diff", "HEAD", "--", "src", "include", "Makefile"],
                capture_output=True).stdout
     lint = run(["python3", "tools/agent/lint.py", "--base", "HEAD"],
@@ -197,13 +236,19 @@ def review(item, review_cmd, log_path):
         "reject, follow with a short list of concrete problems for the worker to fix.",
     ])
     r = run(shlex.split(review_cmd), input=prompt, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
-    out = r.stdout.strip()
+    out, cost = r.stdout.strip(), 0.0
+    try:
+        result = json.loads(out)
+        if isinstance(result, dict) and "result" in result:
+            out, cost = str(result["result"]).strip(), result.get("total_cost_usd") or 0.0
+    except ValueError:
+        pass
     with open(log_path, "w") as log:
         log.write(out + "\n")
     m = re.search(r"VERDICT:\s*(accept|reject)", out, re.I)
     if r.returncode or not m:
-        return False, "reviewer gave no verdict:\n" + out[-1500:]
-    return m.group(1).lower() == "accept", out
+        return False, "reviewer gave no verdict:\n" + out[-1500:], cost
+    return m.group(1).lower() == "accept", out, cost
 
 
 def revert(stamp):
@@ -260,10 +305,13 @@ def main():
     start = time.time()
     feedback, outcome, note = "", "stuck", "no round produced a passing change"
     log = None
+    pi_cost = review_cost = 0.0
     for n in range(1, args.rounds + 1):
         log = os.path.join(LOG_DIR, "%s-round%d.log" % (item["name"], n))
         print("round %d: pi %s (log %s)" % (n, args.model, log))
-        code = run_pi(worker_prompt(item, feedback, args.hint), args.model, args.timeout, log)
+        code, cost = run_pi(worker_prompt(item, feedback, args.hint), args.model, args.timeout,
+                            log)
+        pi_cost += cost
         if code is None:
             feedback, note = "The last round timed out. Be quicker and report.", "pi timed out"
             continue
@@ -273,7 +321,8 @@ def main():
 
         problems = check_scope(agent_files) + check_match(item)
         if problems:
-            feedback = "\n\n".join(problems)
+            feedback = "\n\n".join(problems + ["Your report from that round:\n\n" +
+                                                report_tail(log, 40)])
             note = "round %d: %s" % (n, problems[0].splitlines()[0])
             print("  checks failed: " + note)
             continue
@@ -282,7 +331,8 @@ def main():
             outcome, note = "matched", "matched in round %d, not reviewed" % n
             break
         review_log = os.path.join(LOG_DIR, "%s-round%d-review.log" % (item["name"], n))
-        accepted, reasons = review(item, args.review_cmd, review_log)
+        accepted, reasons, cost = review(item, args.review_cmd, review_log)
+        review_cost += cost
         if accepted:
             outcome, note = "matched", "matched in round %d" % n
             break
@@ -295,6 +345,7 @@ def main():
     print("result: %s after %ds. %s" % (outcome, elapsed, note))
     if log:
         print("last pi output:\n" + report_tail(log))
+    print("cost: pi $%.4f, review $%.4f" % (pi_cost, review_cost))
     if outcome == "error":
         print("pi failed, not the function: nothing is recorded.")
         return 2
