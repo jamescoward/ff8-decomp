@@ -49,6 +49,20 @@ typedef struct func_800B8A98_Node {
     /** 0x04 */ s32 unk4;
 } func_800B8A98_Node;
 
+typedef struct func_800B88A0_arg0 {
+    /** 0x00 */ s32 unk0;
+    /** 0x04 */ s32 unk4;
+} func_800B88A0_arg0;
+
+typedef struct func_800B8798_arg0 {
+    /** 0x00 */ func_800B88A0_arg0 *unk0;
+    /** 0x04 */ func_800B8A98_Node *unk4;
+} func_800B8798_arg0;
+
+func_800B8A98_Node *func_800B88A0(func_800B88A0_arg0 *arg0);
+func_800B8A98_Node *func_800B890C(func_800B88A0_arg0 *arg0);
+s32 func_800B8944(func_800B88A0_arg0 *arg0, func_800B8A98_Node **arg1, s32 arg2);
+
 typedef struct D_800F05F0_Entry {
     /** 0x00 */ u8 unk0;
     /** 0x01 */ u8 unk1;
@@ -521,10 +535,10 @@ INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object10", func_800B8754);
  * @param a0 Pointer to entity data.
  * @param a1 Tag byte to store at result offset 1.
  */
-void func_800B8798(s32 *a0, s32 a1) {
+void func_800B8798(func_800B8798_arg0 *a0, s32 a1) {
     s32 val = func_800B8754();
     if (val != 0) {
-        u8 *result = (u8 *)func_800B8944(*a0, (s32)a0 + 4, val);
+        u8 *result = (u8 *)func_800B8944(a0->unk0, &a0->unk4, val);
         result[1] = a1;
     }
 }
@@ -610,16 +624,38 @@ end:
  *
  * @return Pointer to the allocated node, or NULL if allocation failed.
  */
-s32 *func_800B890C(void) {
-    s32 *node = func_800B88A0();
-    if (node != 0) {
-        node[0] = 0;
-        node[1] = 1;
+func_800B8A98_Node *func_800B890C(func_800B88A0_arg0 *arg0) {
+    func_800B8A98_Node *node = func_800B88A0(arg0);
+    if (node != NULL) {
+        node->unk0 = NULL;
+        node->unk4 = 1;
     }
     return node;
 }
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object10", func_800B8944);
+s32 func_800B8944(func_800B88A0_arg0 *arg0, func_800B8A98_Node **arg1, s32 arg2) {
+    func_800B8A98_Node *node;
+    func_800B8A98_Node *tail;
+
+    if (*arg1 == NULL) {
+        *arg1 = func_800B890C(arg0);
+        if (*arg1 == NULL) {
+            return 0;
+        }
+    }
+    node = func_800B88A0(arg0);
+    if (node != NULL) {
+        tail = *arg1;
+        while (tail->unk0 != NULL) {
+            tail = tail->unk0;
+        }
+        node->unk0 = NULL;
+        node->unk4 = arg2;
+        tail->unk0 = node;
+        return arg2;
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object10", func_800B89F4);
 
