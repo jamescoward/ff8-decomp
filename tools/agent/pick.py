@@ -19,7 +19,15 @@ Functions whose asm doesn't look like a whole function are left out of
 "next" and listed by "suspects": it reads saved registers it never set, has
 an epilogue without a prologue (or the reverse), or doesn't end in a jump.
 These are usually a piece of a larger function that splat cut wrongly, or
-hand-written asm. Either way no worker can match them as they stand.
+hand-written asm. Either way no worker can match them as they stand. A battle
+function that sets $gp is listed there too: C can't express that.
+
+Battle threads point $gp at the scratchpad (0x1F800390, getScratchAddr(0xE4)),
+so battle code reads and writes the scratchpad as $gp + offset. No C under the
+project's rules compiles to that, so these functions can't match. They come out
+of "next" with "gp_scratch": true, and the loop writes them as a NON_MATCHING
+block straight away (see agent/orchestrator.md). Earlier runs skipped them;
+an entry skipped for $gp is offered again.
 
 Usage:
     python3 tools/agent/pick.py next [--count N] [--max-attempts N]
@@ -121,6 +129,8 @@ def suspect_reasons(folder, name):
     if not ins:
         return []
     reasons = []
+    if is_battle(folder) and gp_use(folder, name) == "sets":
+        reasons.append("sets $gp")
     prologue = any(op == "addiu" and a.startswith("$sp, $sp, -") for op, a in ins[:12])
     epilogue = any(op == "addiu" and re.match(r"\$sp, \$sp, 0x", a) for op, a in ins)
     if epilogue and not prologue:
@@ -143,6 +153,38 @@ def suspect_reasons(folder, name):
     if not any(op in ("jr", "j", "b") for op, a in ins[-2:]):
         reasons.append("doesn't end in a jump")
     return reasons
+
+
+GP_STORES = ("sw", "sh", "sb", "swl", "swr")
+
+
+def gp_use(folder, name):
+    """Return "sets" if the asm writes $gp, "reads" if it only uses it, else None."""
+    path = os.path.join(ROOT, folder, name + ".s")
+    if not os.path.exists(path):
+        return None
+    use = None
+    for line in open(path, errors="replace"):
+        m = INS_RE.search(line)
+        if not m or "$gp" not in m.group(2):
+            continue
+        op, first = m.group(1), m.group(2).split(",")[0].strip()
+        if first == "$gp" and op not in GP_STORES:
+            return "sets"
+        use = "reads"
+    return use
+
+
+def is_battle(folder):
+    return folder.startswith("asm/ovl/battle/")
+
+
+def gp_scratch(folder, name):
+    return is_battle(folder) and gp_use(folder, name) == "reads"
+
+
+def skipped_for_gp(entry):
+    return entry.get("status") == "skipped" and "$gp" in " ".join(entry.get("notes", [])[-1:])
 
 
 def traced():
@@ -194,7 +236,9 @@ def cmd_next(args):
     for item in items:
         entry = state.get(item["key"], {})
         status = entry.get("status")
-        if status in ("skipped", "in_progress", "matched"):
+        if status in ("in_progress", "matched"):
+            continue
+        if status == "skipped" and not (skipped_for_gp(entry) and gp_scratch(item["folder"], item["name"])):
             continue
         if status in ("stuck", "nonmatching") and entry.get("attempts", 0) >= args.max_attempts:
             continue
@@ -202,6 +246,7 @@ def cmd_next(args):
         item["needs_split"] = item["size"] is None
         if not args.include_suspects and suspect_reasons(item["folder"], item["name"]):
             continue
+        item["gp_scratch"] = gp_scratch(item["folder"], item["name"])
         item["tier"] = tier_of(item["folder"])
         item["previous"] = entry or None
         item["traced_calls"] = seen[(item["binary"], item["name"])]

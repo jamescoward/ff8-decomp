@@ -131,7 +131,21 @@ INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object10", func_800B4E54);
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object10", func_800B51F8);
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object10", func_800B53F8);
+s32 func_800B53F8(SVECTOR *arg0, SVECTOR *arg1, MATRIX *arg2) {
+    VECTOR delta;
+    s32 ret;
+
+    delta.vx = arg1->vx - arg0->vx;
+    delta.vy = arg1->vy - arg0->vy;
+    delta.vz = arg1->vz - arg0->vz;
+    ret = func_800B51F8(&delta, arg2);
+    delta.vx = -arg0->vx;
+    delta.vy = -arg0->vy;
+    delta.vz = -arg0->vz;
+    // The translation words of the matrix are the first three words of a VECTOR.
+    ApplyMatrixLV(arg2, &delta, (VECTOR *)arg2->t);
+    return ret;
+}
 
 /**
  * @brief Compute 3D vector differences and initialize transformation data.

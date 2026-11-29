@@ -3,10 +3,11 @@
 #include "battle/bc_object17.h"
 #include "battle/bc_object20.h"
 #include "battle.h"
+#include "psxsdk/libetc.h"
 
 extern u8 D_80102F50[];
-extern u8 D_80103050[];
-extern u8 D_80103054[];
+extern s32 D_80103050;
+extern s32 D_80103054;
 extern u8 D_80103058[];
 extern u8 D_8010305C[];
 extern u8 D_80103238[];
@@ -15,6 +16,33 @@ extern u8 D_80103070[];
 extern u8 D_801030F0[];
 extern u16 D_80103160;
 extern u16 D_80103162;
+
+typedef struct {
+    /** 0x00 */ s16 unk00;
+    /** 0x02 */ u8 pad02[0x16];
+    /** 0x18 */ s16 unk18;
+    /** 0x1A */ u8 pad1A[0xB];
+    /** 0x25 */ u8 unk25;
+    /** 0x26 */ u8 unk26;
+    /** 0x27 */ u8 unk27;
+    /** 0x28 */ u8 pad28[2];
+    /** 0x2A */ s16 unk2A;
+} func_800DBF9C_entry;
+
+typedef struct {
+    /** 0x00 */ u8 pad00[0x2B];
+    /** 0x2B */ u8 unk2B;
+} func_800DBF9C_scratch;
+
+typedef struct {
+    /** 0x00 */ u8 pad00[0x1C];
+    /** 0x1C */ u16 unk1C;
+    /** 0x1E */ u16 unk1E;
+    /** 0x20 */ u8 pad20[4];
+    /** 0x24 */ s8 unk24[28];
+} func_800DC334_entry;
+
+void func_800DA650(func_800DBF9C_entry *arg0);
 
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object20", func_800D8F90);
@@ -67,9 +95,9 @@ s32 func_800DA574(void) {
  * as D_80102F50 + index * 64, and stores it to D_80103058.
  */
 void func_800DA5AC(void) {
-    s32 idx = (*(s32 *)D_80103050 + 1) & 3;
+    s32 idx = (D_80103050 + 1) & 3;
     *(s32 *)D_80103058 = (s32)D_80102F50 + idx * 64;
-    *(s32 *)D_80103050 = idx;
+    D_80103050 = idx;
 }
 
 /**
@@ -79,9 +107,9 @@ void func_800DA5AC(void) {
  * as D_80102F50 + index * 64, and stores it to D_8010305C.
  */
 void func_800DA5DC(void) {
-    s32 idx = (*(s32 *)D_80103054 + 1) & 3;
+    s32 idx = (D_80103054 + 1) & 3;
     *(s32 *)D_8010305C = (s32)D_80102F50 + idx * 64;
-    *(s32 *)D_80103054 = idx;
+    D_80103054 = idx;
 }
 
 /**
@@ -290,7 +318,29 @@ s32 func_800DBF84(s32 a0, s32 a1) {
     return result;
 }
 
+#ifdef NON_MATCHING
+void func_800DBF9C(s32 arg0) {
+    func_800DBF9C_scratch *spad;
+    func_800DBF9C_entry *entry;
+
+    spad = (func_800DBF9C_scratch *)getScratchAddr(0xE4);
+    spad->unk2B = (arg0 != 0);
+    entry = &((func_800DBF9C_entry *)D_80103248)[D_80103238[0]];
+    if (arg0 == 1) {
+        func_800DA650(entry);
+    }
+    entry->unk18 = 0x7E;
+    if (entry->unk27 != arg0) {
+        entry->unk00 = 0;
+        entry->unk2A = 0;
+        entry->unk27 = arg0;
+        entry->unk26 = arg0;
+        entry->unk25 = arg0;
+    }
+}
+#else
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object20", func_800DBF9C);
+#endif
 
 /**
  * @brief Apply mode mask and find matching bit position.
@@ -340,7 +390,29 @@ void func_800DC080(void) {
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object20", func_800DC0CC);
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object20", func_800DC334);
+void func_800DC334(void) {
+    func_800DC334_entry *entry;
+    s8 *p;
+    s32 i;
+    s32 j;
+
+    entry = (func_800DC334_entry *)D_80102F50;
+    for (i = 0; i < 4; i++, entry++) {
+        entry->unk1C = 0x8000;
+        entry->unk1E = 0;
+        p = entry->unk24;
+        for (j = 0; j < 7; j++, p += 4) {
+            p[0] = -1;
+            p[1] = -1;
+            p[2] = -1;
+            p[3] = -1;
+        }
+    }
+    D_80103050 = 2;
+    D_80103054 = 0;
+    func_800DA5AC();
+    func_800DA5DC();
+}
 
 /**
  * @brief Clear position halfwords in current entity entry and reset state.

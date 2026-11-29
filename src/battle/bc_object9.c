@@ -27,6 +27,14 @@ typedef struct {
     /** 0x04 */ func_800B2A84_Node *unk4;
 } func_800B2A84_List;
 
+typedef struct {
+    /** 0x00 */ u8 unk0[0xD];
+    /** 0x0D */ u8 unkD;
+    /** 0x0E */ u8 unkE;
+    /** 0x0F */ u8 unkF;
+    /** 0x10 */ u8 *unk10;
+} func_800B27AC_arg0;
+
 void* func_800B02AC(u8* arg0) {
     D_800E3CF0 %= 16;
     func_800B01E8(&D_800EE4C0.something[D_800E3CF0], arg0);
@@ -1325,7 +1333,25 @@ s32 func_800B25E4(void) {
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object9", func_800B26B8);
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object9", func_800B27AC);
+static s32 func_800B27AC(func_800B27AC_arg0 *arg0) {
+    u8 *target;
+
+    target = arg0->unk10;
+    switch (arg0->unkD) {
+    case 0:
+        D_800EEC5C |= BATTLE_STATE_UNK080;
+        target[1] = 0xFF;
+        arg0->unkD++;
+        break;
+    case 1:
+        if (func_800C5A94(0x18, 0x40) == 0) {
+            D_800EEC5C &= ~BATTLE_STATE_UNK080;
+            return 2;
+        }
+        break;
+    }
+    return 0;
+}
 
 /**
  * @brief Advance a two-phase process based on state byte at offset 0xD.

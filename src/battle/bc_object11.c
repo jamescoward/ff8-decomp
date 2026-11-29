@@ -3,10 +3,13 @@
 #include "gamestate.h"
 #include "battle/bc_object11.h"
 #include "battle/bc_object12.h"
+#include "battle/bc_object14.h"
 #include "battle/bc_object9.h"
 #include "cpu.h"
 
 
+extern u16 D_800F16B0;
+extern u16 D_800F16B2;
 extern u8 D_800F16A4[];
 extern u8 D_800F16A8[];
 extern u8 D_800F16AC[];
@@ -245,8 +248,8 @@ s32 func_800BD31C(void) {
  * @return 0 if animation was reset, 1 otherwise.
  */
 s32 func_800BD334(void) {
-    u8 *entity = *(u8 **)D_800F16A8;
-    if (entity[3] & 0x8) {
+    func_800BF888_arg0 *entity = *(func_800BF888_arg0 **)D_800F16A8;
+    if (entity->unk3 & FUNC_800BF888_FLAG_UNK08) {
         func_800BF888(entity);
         return 0;
     }
@@ -257,10 +260,23 @@ s32 func_800BD334(void) {
  * @brief Call func_800C5A34 with D_800F16AC pointer, a1=0x1A, a2=0x40.
  */
 s32 func_800BD374(void) {
-    return func_800C5A34(*(s32 *)D_800F16AC, 0x1A, 0x40);
+    return func_800C5A34(*(BattleEffectSlot **)D_800F16AC, 0x1A, 0x40);
 }
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object11", func_800BD3A0);
+s32 func_800BD3A0(void) {
+    s32 i;
+    BattleEffectSlot *slot;
+
+    for (i = 0; i < 7; i++) {
+        slot = &D_800EF2D0[i];
+        if ((((D_800F16B0 | D_800F16B2) >> i) & 1) != 0) {
+            if (func_800C5A34(slot, 0x1A, 0x140) != 0) {
+                return 1;
+            }
+        }
+    }
+    return 0;
+}
 
 /**
  * @brief Call func_800BD374 and conditionally call func_800BD3A0.

@@ -18,7 +18,12 @@ Usage:
                                     [--timeout SECONDS] [--review-cmd CMD | --no-review]
                                     [--record] [--dry-run]
 
-Exit status: 0 matched, 1 not matched, 2 pi itself failed (its log says why).
+A function pick.py marks "gp_scratch" can't match. For one of those the worker writes a
+guarded NON_MATCHING block instead (agent/worker.md, "A $gp scratchpad function"), and
+the driver accepts it when the normal build still matches and the NON_MATCHING=1 build
+compiles and links.
+
+Exit status: 0 matched (or, for gp_scratch, an accepted NON_MATCHING block), 1 not matched, 2 pi itself failed (its log says why).
 
 Each round leaves permuter/_pi/<name>-round<N>.jsonl (pi's whole session),
 <name>-round<N>.log (pi's final reply) and, when review ran, <name>-round<N>-review.log.
@@ -104,6 +109,11 @@ def worker_prompt(item, feedback, hint):
         "Work in the repository you are in. Do not commit. Do not touch agent/, config/ or "
         "tools/, and do not run make split. Finish with the report from the Report section.",
     ]
+    if item.get("gp_scratch"):
+        parts.append("## This function is gp_scratch\n\nIt reaches the scratchpad through "
+                     "`$gp`, so it can't match. Don't try: follow \"A `$gp` scratchpad "
+                     "function\" in the worker instructions above and write the guarded "
+                     "NON_MATCHING block.")
     if os.path.exists(base_c_path(item)):
         parts.append("## Earlier attempt\n\n`permuter/%s/` already exists from an earlier attempt, "
                      "and its `base.c` holds that attempt's C. Carry on from it: run `diff.sh` on "
@@ -197,10 +207,15 @@ def check_match(item):
     text = open(src, errors="replace").read()
     still_asm = re.search(r'INCLUDE_ASM\([^)]*\b%s\s*\)' % re.escape(item["name"]), text)
     guarded = re.search(r"#ifdef NON_MATCHING", text)
-    if still_asm and not guarded:
+    defined = re.search(r"\b%s\s*\([^;]*\)\s*\{" % re.escape(item["name"]), text)
+    if item.get("gp_scratch"):
+        if not (still_asm and guarded and defined):
+            return ["%s is gp_scratch: write its C in the guarded NON_MATCHING form, with the "
+                    "INCLUDE_ASM kept in the #else, in %s" % (item["name"], item["file"])]
+    elif still_asm and not guarded:
         return ["%s still has its INCLUDE_ASM in %s; put the matching C there" %
                 (item["name"], item["file"])]
-    if still_asm:
+    elif still_asm:
         problems.append("the function is only inside a NON_MATCHING block; the pilot wants "
                         "a real match, so keep trying or report stuck")
 
@@ -209,6 +224,16 @@ def check_match(item):
     if lint.returncode:
         problems.append("lint errors:\n" + lint.stdout)
 
+    if item.get("gp_scratch"):
+        os.utime(src)
+        nm = run(["make", "build-" + item["binary"], "NON_MATCHING=1"], stdout=subprocess.PIPE,
+                 stderr=subprocess.STDOUT)
+        if nm.returncode:
+            problems.append("make build-%s NON_MATCHING=1 failed; the C must compile and "
+                            "link:\n%s" % (item["binary"],
+                                            "\n".join(nm.stdout.splitlines()[-25:])))
+
+    # Touched again so the normal build doesn't reuse an object built with NON_MATCHING.
     os.utime(src)
     verify = run(["make", "verify-" + item["binary"]], stdout=subprocess.PIPE,
                  stderr=subprocess.STDOUT)
@@ -230,7 +255,10 @@ def review(item, review_cmd, log_path):
         "passed. Apply the Judgement section of the review rules below, plus AGENTS.md and "
         "CONTRIBUTING.md rules you know of. Do not run commands.",
         review_md,
-        "## Function\n\n" + item["key"],
+        "## Function\n\n" + item["key"] + (
+            "\n\nThis function is gp_scratch, so the change is a NON_MATCHING block. Judge "
+            "it by the NON_MATCHING and `$gp` rules above instead of as a match."
+            if item.get("gp_scratch") else ""),
         "## Lint output\n\n" + lint,
         "## Diff\n\n```diff\n" + diff + "\n```",
         "Reply with a first line of exactly `VERDICT: accept` or `VERDICT: reject`. For a "
@@ -343,6 +371,8 @@ def main():
     elapsed = int(time.time() - start)
     if outcome != "matched":
         revert(stamp)
+    elif item.get("gp_scratch"):
+        outcome, note = "nonmatching", note.replace("matched", "NON_MATCHING block passed")
     print("result: %s after %ds. %s" % (outcome, elapsed, note))
     if log:
         print("last pi output:\n" + report_tail(log))
@@ -350,11 +380,11 @@ def main():
     if outcome == "error":
         print("pi failed, not the function: nothing is recorded.")
         return 2
-    if outcome == "matched":
+    if outcome in ("matched", "nonmatching"):
         print("The change is in the working tree, not committed. Review `git diff`.")
     if args.record:
         record(item, outcome, args.model, note)
-    return 0 if outcome == "matched" else 1
+    return 0 if outcome in ("matched", "nonmatching") else 1
 
 
 if __name__ == "__main__":
