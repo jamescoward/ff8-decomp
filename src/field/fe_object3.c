@@ -8,8 +8,6 @@
 #include "ui/window.h"
 #include "field/fe_object3.h"
 
-extern u8 g_unpauseVibrationPattern[];
-
 static inline void RunFieldPauseScreen(void (*callback)(void)) {
     DRAWENV pauseDrawEnv;
     DRAWENV fieldDrawEnv;

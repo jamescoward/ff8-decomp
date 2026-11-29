@@ -11,4 +11,6 @@ extern void stepVibrations(void);
 extern void advanceVibrationClock(s32 delta);
 extern void initVibration(void);
 
+extern u8 g_unpauseVibrationPattern[];
+
 #endif

@@ -525,5 +525,29 @@
   ],
   "status": "matched",
   "updated": "2026-11-28"
+ },
+ "asm/ovl/menuext/nonmatchings/menuext/func_801E5CF8": {
+  "attempts": 0,
+  "notes": [
+   "dedup copy of menuitem:0x801E47E0"
+  ],
+  "status": "matched",
+  "updated": "2026-11-29"
+ },
+ "asm/ovl/menumgc/nonmatchings/menumgc/func_801E6CCC": {
+  "attempts": 0,
+  "notes": [
+   "dedup copy of menuitem:0x801E3288"
+  ],
+  "status": "matched",
+  "updated": "2026-11-29"
+ },
+ "asm/ovl/world/nonmatchings/we_object11/func_800C3DB0": {
+  "attempts": 0,
+  "notes": [
+   "dedup copy of field:0x800AD7AC"
+  ],
+  "status": "matched",
+  "updated": "2026-11-29"
  }
 }

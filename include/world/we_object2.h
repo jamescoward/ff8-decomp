@@ -62,7 +62,6 @@ extern s32  func_800A017C(SVECTOR *v);
 extern s32  func_800BEDF0(u8 *output);
 
 /* Helpers used by setupWorldRender (world-map sound/display setup). */
-extern void func_800C3DB0(void (*cb)(void));
 extern void sndEnableReverb(u32 a);
 extern void sndDisableReverb(u32 a);
 
