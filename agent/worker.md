@@ -12,6 +12,11 @@ The fork rules at the top of AGENTS.md apply.
 - At most 30 runs of `diff.sh` (the orchestrator may give a different number).
 - Stop early if 8 runs in a row don't lower the diff count. Report stuck.
 - Don't run the permuter unless the orchestrator says so.
+- Git is read-only for you: `git diff`, `git status`, `git log` and `git show` to the screen
+  are fine. Never run git commands that change the working tree, the index, the stash or
+  history (`stash`, `checkout`, `restore`, `reset`, `commit`, `add`), and never write
+  `git show` output over a file. The driver counts compiler warnings before and after your
+  change, so you don't need the old version of a file.
 
 ## Steps
 
@@ -48,6 +53,10 @@ Review sends work back for these more than anything else, so get them right firs
   (`battle.h`, `effect.h`, or anything every effect overlay includes) only when the match
   can't be written without it, and say so in the report.
 - Single-bit flags get placeholder `#define`s. Compare pointers against `NULL`.
+- If anything outside the function's own file calls it or points at it (search `asm/` for
+  `jal <name>` and `.word <name>`, and the other `.c` files), it's public: put its prototype
+  in the file's own header, with any type the prototype needs. Lint rejects a public function
+  without one.
 
 ## When it matches
 
@@ -76,5 +85,4 @@ where_stuck: <one or two sentences: which instructions differ and what you tried
 purpose: <one sentence on what the function seems to do; no name suggestions>
 files: <every file you changed>
 shared_headers: yes | no   (did you change a header every effect overlay includes?)
-warnings: <file> <before> -> <after>, for each file you changed
 ```

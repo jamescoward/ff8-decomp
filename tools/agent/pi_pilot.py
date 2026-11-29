@@ -18,7 +18,11 @@ Usage:
                                     [--timeout SECONDS] [--review-cmd CMD | --no-review]
                                     [--record] [--dry-run]
 
-Exit status: 0 matched, 1 not matched, 2 pi itself failed (its log says why).
+Exit status: 0 matched, 1 not matched, 2 pi itself failed (its log says why), 3 pi changed
+git state (moved HEAD or added a stash). After 3 nothing is reverted: a person, or the
+orchestrator, has to put the repository back.
+
+A round also fails if it raises the number of compiler warnings in the function's file.
 
 Each round leaves permuter/_pi/<name>-round<N>.jsonl (pi's whole session),
 <name>-round<N>.log (pi's final reply) and, when review ran, <name>-round<N>-review.log.
@@ -64,6 +68,25 @@ def read_agent_files():
         full = os.path.join(ROOT, path)
         contents[path] = open(full, "rb").read() if os.path.exists(full) else None
     return contents
+
+
+def git_state():
+    """HEAD and the stash list, which pi must leave alone."""
+    head = run(["git", "rev-parse", "HEAD"], capture_output=True).stdout.strip()
+    stash = run(["git", "stash", "list"], capture_output=True).stdout
+    return head, stash
+
+
+def build_binary(item):
+    """Rebuild the function's file and verify its binary. Returns (exit status, output)."""
+    os.utime(os.path.join(ROOT, item["file"]))
+    r = run(["make", "verify-" + item["binary"]], stdout=subprocess.PIPE,
+            stderr=subprocess.STDOUT)
+    return r.returncode, r.stdout
+
+
+def count_warnings(item, output):
+    return len(re.findall(r"^%s:\d+: warning" % re.escape(item["file"]), output, re.M))
 
 
 def asm_stamp():
@@ -190,7 +213,7 @@ def check_scope(agent_files):
     return problems
 
 
-def check_match(item):
+def check_match(item, warnings_before):
     """Mechanical checks. Returns a list of problems, empty when everything passes."""
     problems = []
     src = os.path.join(ROOT, item["file"])
@@ -209,12 +232,17 @@ def check_match(item):
     if lint.returncode:
         problems.append("lint errors:\n" + lint.stdout)
 
-    os.utime(src)
-    verify = run(["make", "verify-" + item["binary"]], stdout=subprocess.PIPE,
-                 stderr=subprocess.STDOUT)
-    if verify.returncode:
+    code, output = build_binary(item)
+    if code:
         problems.append("make verify-%s did not match:\n%s" %
-                        (item["binary"], "\n".join(verify.stdout.splitlines()[-25:])))
+                        (item["binary"], "\n".join(output.splitlines()[-25:])))
+    warnings_after = count_warnings(item, output)
+    if warnings_after > warnings_before:
+        problems.append("compiler warnings in %s went from %d to %d; a warning almost always "
+                        "means a wrong type (AGENTS.md, Compiler warnings):\n%s" %
+                        (item["file"], warnings_before, warnings_after, "\n".join(
+                            l for l in output.splitlines()
+                            if l.startswith(item["file"] + ":") and ": warning" in l)))
     return problems
 
 
@@ -303,6 +331,11 @@ def main():
     os.makedirs(LOG_DIR, exist_ok=True)
     agent_files = read_agent_files()
     stamp = asm_stamp()
+    git_before = git_state()
+    code, output = build_binary(item)
+    if code:
+        sys.exit("pi_pilot: make verify-%s doesn't match before pi starts" % item["binary"])
+    warnings_before = count_warnings(item, output)
     start = time.time()
     feedback, outcome, note = "", "stuck", "no round produced a passing change"
     log = None
@@ -319,8 +352,11 @@ def main():
         if code != 0:
             outcome, note = "error", "pi exited with status %d in round %d" % (code, n)
             break
+        if git_state() != git_before:
+            outcome, note = "git", "pi changed HEAD or the stash in round %d" % n
+            break
 
-        problems = check_scope(agent_files) + check_match(item)
+        problems = check_scope(agent_files) + check_match(item, warnings_before)
         if problems:
             feedback = "\n\n".join(problems + ["Your report from that round:\n\n" +
                                                 report_tail(log, 40)])
@@ -341,7 +377,7 @@ def main():
         print("  review rejected")
 
     elapsed = int(time.time() - start)
-    if outcome != "matched":
+    if outcome not in ("matched", "git"):
         revert(stamp)
     print("result: %s after %ds. %s" % (outcome, elapsed, note))
     if log:
@@ -350,6 +386,10 @@ def main():
     if outcome == "error":
         print("pi failed, not the function: nothing is recorded.")
         return 2
+    if outcome == "git":
+        print("pi changed git state, so nothing was reverted. Before the run HEAD was %s and "
+              "the stash list was:\n%s" % (git_before[0], git_before[1] or "(empty)"))
+        return 3
     if outcome == "matched":
         print("The change is in the working tree, not committed. Review `git diff`.")
     if args.record:

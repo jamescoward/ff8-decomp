@@ -9,6 +9,7 @@ Usage:
     python3 tools/agent/lint.py [--base REF]
 """
 import argparse
+import os
 import re
 import subprocess
 import sys
@@ -34,6 +35,12 @@ WARNINGS = [
 ]
 
 GOTO_LIMIT = 2
+
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
+INCLUDE_ASM_RE = re.compile(r'INCLUDE_ASM\(\s*"([^"]+)"\s*,\s*(\w+)\s*\)')
+# A function definition at file scope with its brace on the same line, as the style puts it.
+DEFINITION_RE = re.compile(r"^(?!static\b|typedef\b|struct\b|union\b|enum\b)"
+                           r"[A-Za-z_][\w\s\*]*?\b(\w+)\s*\([^;]*\)\s*\{\s*$")
 
 
 def added_lines(base):
@@ -88,12 +95,109 @@ def check_guards(path):
     return problems
 
 
+def asm_layout(folder):
+    """Split an INCLUDE_ASM folder into (binary root, unit), e.g. ("asm/ovl/battle", "bc_object15")."""
+    parts = folder.rstrip("/").split("/")
+    if "nonmatchings" not in parts:
+        return None, None
+    i = parts.index("nonmatchings")
+    return "/".join(parts[:i]), "/".join(parts[i + 1:])
+
+
+def unit_of(src_path):
+    """The binary root and unit of a source file, from the INCLUDE_ASM folders it uses."""
+    for text in (git_show("HEAD", src_path), read(src_path)):
+        for m in INCLUDE_ASM_RE.finditer(text or ""):
+            root, unit = asm_layout(m.group(1))
+            if root is not None:
+                return root, unit
+    return None, None
+
+
+def git_show(ref, path):
+    r = subprocess.run(["git", "show", "%s:%s" % (ref, path)], cwd=ROOT,
+                       capture_output=True, text=True)
+    return r.stdout if r.returncode == 0 else None
+
+
+def read(path):
+    try:
+        return open(os.path.join(ROOT, path), errors="replace").read()
+    except OSError:
+        return None
+
+
+def binary_root(path):
+    parts = path.split("/")
+    for marker in ("data", "matchings", "nonmatchings"):
+        if marker in parts:
+            return "/".join(parts[:parts.index(marker)])
+    return None
+
+
+def users_outside(name, root, unit, src_path):
+    """Places outside src_path's own unit that call or point at function `name`."""
+    asm_hits, defined_in = [], set()
+    use = re.compile(r"\b(jal|\.word)\s+%s\b" % re.escape(name))
+    for dirpath, _, filenames in os.walk(os.path.join(ROOT, "asm")):
+        for fn in filenames:
+            if not fn.endswith(".s"):
+                continue
+            rel = os.path.relpath(os.path.join(dirpath, fn), ROOT)
+            text = read(rel) or ""
+            if name not in text:
+                continue
+            here = binary_root(rel)
+            own_unit = here == root and (
+                "/%s/" % unit in rel or os.path.basename(rel).startswith(unit + "."))
+            if re.search(r"\bglabel\s+%s\b" % re.escape(name), text) and not own_unit:
+                defined_in.add(here)
+            if use.search(text) and not own_unit:
+                asm_hits.append((here, rel))
+    users = [rel for here, rel in asm_hits if here == root or here not in defined_in]
+    word = re.compile(r"\b%s\b" % re.escape(name))
+    for dirpath, _, filenames in os.walk(os.path.join(ROOT, "src")):
+        for fn in filenames:
+            rel = os.path.relpath(os.path.join(dirpath, fn), ROOT)
+            if not fn.endswith(".c") or rel == src_path:
+                continue
+            text = read(rel) or ""
+            if not word.search(text):
+                continue
+            if any(m.group(2) == name for m in INCLUDE_ASM_RE.finditer(text)):
+                continue
+            if any(DEFINITION_RE.match(l) and DEFINITION_RE.match(l).group(1) == name
+                   for l in text.splitlines()):
+                continue
+            users.append(rel)
+    return users
+
+
+def check_public_prototypes(defined):
+    """A function the change defines that other units use needs a prototype in its header."""
+    problems = []
+    for path, n, name in defined:
+        root, unit = unit_of(path)
+        if root is None:
+            continue
+        users = users_outside(name, root, unit, path)
+        if not users:
+            continue
+        header = "include/" + path[len("src/"):-len(".c")] + ".h"
+        text = read(header)
+        if text and re.search(r"\b%s\s*\([^;{]*\)\s*;" % re.escape(name), text, re.S):
+            continue
+        problems.append((path, n, "%s is used outside its file (%s) but has no prototype in %s"
+                         % (name, users[0], header)))
+    return problems
+
+
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("--base", default="origin/main")
     args = p.parse_args()
 
-    errors, warnings, gotos, touched = [], [], {}, set()
+    errors, warnings, gotos, touched, defined = [], [], {}, set(), []
     for path, n, text in added_lines(args.base):
         if path.startswith("config/symbols"):
             # Names need a human to verify them in the running game.
@@ -106,6 +210,10 @@ def main():
             continue
         touched.add(path)
         code = strip_comment(text)
+        if path.startswith("src/") and path.endswith(".c") and "/psxsdk/" not in path:
+            m = DEFINITION_RE.match(code)
+            if m:
+                defined.append((path, n, m.group(1)))
         for rx, msg in ERRORS:
             target = text if "attribution" in msg or "dash" in msg else code
             if rx.search(target):
@@ -123,6 +231,7 @@ def main():
     for path in touched:
         if path.endswith((".c", ".h")):
             errors.extend(check_guards(path))
+    errors.extend(check_public_prototypes(defined))
 
     for kind, items in (("error", errors), ("warning", warnings)):
         for path, n, msg in items:
