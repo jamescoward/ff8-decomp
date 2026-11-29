@@ -1,5 +1,6 @@
 #include "common.h"
 #include "battle.h"
+#include "item.h"
 #include "battle/bc_object8.h"
 #include "battle/bc_object9.h"
 #include "battle/bc_object10.h"
@@ -43,6 +44,18 @@ void func_800C3C0C(void);
 void func_800C3EFC(void);
 void func_800C3FE8(void);
 s32 func_800C3418(s32);
+
+typedef struct {
+    /** 0x00 */ u8 pad0[0xC];
+    /** 0x0C */ s32 unkC;
+    /** 0x10 */ s32 unk10;
+    /** 0x14 */ s32 unk14;
+    /** 0x18 */ u8 *unk18;
+    /** 0x1C */ BattleEffectSlot *unk1C;
+    /** 0x20 */ u8 unk20;
+} func_800C4228_work;
+
+s32 func_800C4114(func_800C4228_work *work);
 
 typedef struct {
     /** 0x00 */ union {
@@ -383,7 +396,23 @@ void func_800C40B4(s32 a0, s32 a1, s32 a2) {
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object13", func_800C4114);
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object13", func_800C4228);
+u8 *func_800C4228(BattleEffectSlot *arg0, s32 arg1, s32 arg2, u8 *arg3) {
+    func_800C4228_work *work = func_800B2C58(func_800C4114);
+
+    if (work != NULL) {
+        work->unk1C = arg0;
+        work->unkC = arg1;
+        work->unk10 = arg2;
+        work->unk18 = arg3;
+        work->unk14 = 0;
+        work->unk20 = (func_80023D04() & 7) + 9;
+    }
+
+    while (*arg3++ != 0xFF) {
+    }
+
+    return arg3;
+}
 
 /**
  * @brief Initialize three battle state globals.

@@ -26,4 +26,6 @@ void func_800C48A8(struct BattleEffectSlot *arg0, s32 arg1, s32 arg2, SVECTOR *a
 /** @brief Reset @p slot when its entity's flags call for it. */
 s32 func_800C2BD0(struct BattleEffectSlot *slot, s32 arg1);
 
+u8 *func_800C4228(struct BattleEffectSlot *arg0, s32 arg1, s32 arg2, u8 *arg3);
+
 #endif /* BATTLE_BC_OBJECT13_H */
