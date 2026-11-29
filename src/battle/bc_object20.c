@@ -3,6 +3,7 @@
 #include "battle/bc_object17.h"
 #include "battle/bc_object20.h"
 #include "battle.h"
+#include "psxsdk/libetc.h"
 
 extern u8 D_80102F50[];
 extern u8 D_80103050[];
@@ -15,6 +16,25 @@ extern u8 D_80103070[];
 extern u8 D_801030F0[];
 extern u16 D_80103160;
 extern u16 D_80103162;
+
+typedef struct {
+    /** 0x00 */ s16 unk00;
+    /** 0x02 */ u8 pad02[0x16];
+    /** 0x18 */ s16 unk18;
+    /** 0x1A */ u8 pad1A[0xB];
+    /** 0x25 */ u8 unk25;
+    /** 0x26 */ u8 unk26;
+    /** 0x27 */ u8 unk27;
+    /** 0x28 */ u8 pad28[2];
+    /** 0x2A */ s16 unk2A;
+} func_800DBF9C_entry;
+
+typedef struct {
+    /** 0x00 */ u8 pad00[0x2B];
+    /** 0x2B */ u8 unk2B;
+} func_800DBF9C_scratch;
+
+void func_800DA650(func_800DBF9C_entry *arg0);
 
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object20", func_800D8F90);
@@ -290,7 +310,29 @@ s32 func_800DBF84(s32 a0, s32 a1) {
     return result;
 }
 
+#ifdef NON_MATCHING
+void func_800DBF9C(s32 arg0) {
+    func_800DBF9C_scratch *spad;
+    func_800DBF9C_entry *entry;
+
+    spad = (func_800DBF9C_scratch *)getScratchAddr(0xE4);
+    spad->unk2B = (arg0 != 0);
+    entry = &((func_800DBF9C_entry *)D_80103248)[D_80103238[0]];
+    if (arg0 == 1) {
+        func_800DA650(entry);
+    }
+    entry->unk18 = 0x7E;
+    if (entry->unk27 != arg0) {
+        entry->unk00 = 0;
+        entry->unk2A = 0;
+        entry->unk27 = arg0;
+        entry->unk26 = arg0;
+        entry->unk25 = arg0;
+    }
+}
+#else
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object20", func_800DBF9C);
+#endif
 
 /**
  * @brief Apply mode mask and find matching bit position.
