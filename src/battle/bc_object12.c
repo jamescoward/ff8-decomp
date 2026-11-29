@@ -13,6 +13,9 @@
 #define FUNC_800BF92C_SLOT_FLAG_UNK100000 0x100000
 #define FUNC_800BF92C_SLOT_FLAG_UNK200000 0x200000
 #define FUNC_800BF92C_ARG1_UNK3 3
+#define FUNC_800C2AB0_SLOT_FLAG_UNK08 0x8
+#define FUNC_800C2AB0_SLOT_FLAG_UNK10 0x10
+#define FUNC_800C2AB0_ARG1_UNK1000 0x1000
 
 extern BattleEffectSlot *D_800F1A54;
 extern u8 *D_800F1A58;
@@ -27,6 +30,15 @@ s32 func_800C197C(s32, u8 **);
 static void func_800C29C4(BattleEffectSlot *arg0, s32 arg1);
 s32 func_800BD3A0(void);
 void func_800BD230(void);
+
+typedef struct {
+    /** 0x00 */ u8 pad0[0xC];
+    /** 0x0C */ BattleEffectSlot *unkC;
+    /** 0x10 */ u8 pad10[0x15 - 0x10];
+    /** 0x15 */ u8 unk15;
+} func_800C2AB0_work;
+
+s32 func_800C2A38(func_800C2AB0_work *work);
 
 /**
  * @brief Process render state machine for an entity.
@@ -391,4 +403,39 @@ static void func_800C29C4(BattleEffectSlot *arg0, s32 arg1) {
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object12", func_800C2A38);
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object12", func_800C2AB0);
+void func_800C2AB0(BattleEffectSlot *arg0, s32 arg1) {
+    BattleEffectSlot *head;
+    func_800C2AB0_work *work;
+    EffectStruct *entity;
+
+    if (arg1 == 0) {
+        return;
+    }
+    if ((arg0->unk8 & (FUNC_800C2AB0_SLOT_FLAG_UNK08 | FUNC_800C2AB0_SLOT_FLAG_UNK10)) && !(arg1 & FUNC_800C2AB0_ARG1_UNK1000)) {
+        return;
+    }
+    arg1 &= ~FUNC_800C2AB0_ARG1_UNK1000;
+    if (arg0->unk08C != NULL) {
+        work = func_800B2C58(func_800C2A38);
+        if (work != NULL) {
+            work->unkC = arg0;
+            work->unk15 = arg1;
+            head = arg0;
+            while (1) {
+                if (arg0->flags & BATTLE_SLOT_FLAG_UNK02) {
+                    entity = arg0->unk074;
+                    entity->unk2C &= ~EFFECT_STRUCT_FLAG_UNK40;
+                }
+                arg0 = arg0->unk08C;
+                if (arg0 == head) {
+                    break;
+                }
+                if (arg0 == NULL) {
+                    break;
+                }
+            }
+        }
+    } else {
+        func_800C29C4(arg0, arg1);
+    }
+}
