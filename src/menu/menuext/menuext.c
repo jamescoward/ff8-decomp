@@ -16,6 +16,8 @@ extern u8 D_801E8C20[];
 extern u8 D_801E9600[];
 s32 func_801E7D88(s32, s32, s32, s32, s32);
 
+static void func_801E5CF8(s32 cursorRenderMode, s32 index);
+
 /**
  * @brief Clear 8 bytes of extension state at D_801E8C10.
  *
@@ -111,7 +113,18 @@ INCLUDE_ASM("asm/ovl/menuext/nonmatchings/menuext", func_801E5C08);
  * @param a0 Render context pointer.
  * @param a1 Row index (modulo 11, multiplied by 13, offset by 0x41 for Y).
  */
-INCLUDE_ASM("asm/ovl/menuext/nonmatchings/menuext", func_801E5CF8);
+static void func_801E5CF8(s32 cursorRenderMode, s32 index) {
+    s32 x;
+    s32 y;
+
+    y = index % 11;
+    y *= 13;
+    y += 65;
+
+    x = 39;
+
+    func_801F0A34(cursorRenderMode, 0, x, y);
+}
 
 /**
  * @brief Render GF/summon entry at computed Y position with width 0x26.
