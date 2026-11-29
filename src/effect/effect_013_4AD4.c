@@ -5,6 +5,7 @@
 #include "common.h"
 #include "effect/effect_013_4AD4.h"
 #include "effect.h"
+#include "effect/lib/step.h"
 
 static void func_801A4AD4(EffectEntity *entity) {
     entity->unk050++;
@@ -46,7 +47,12 @@ INCLUDE_ASM("asm/ovl/effect_013/nonmatchings/effect_013_4AD4", func_801A51EC);
 
 INCLUDE_ASM("asm/ovl/effect_013/nonmatchings/effect_013_4AD4", func_801A5294);
 
-INCLUDE_ASM("asm/ovl/effect_013/nonmatchings/effect_013_4AD4", func_801A539C);
+static void func_801A539C(EffectEntity *entity) {
+    if (effectStepCounter(entity) != 0) {
+        entity->flags |= EFFECT_FLAG_STOP;
+        entity->pc++;
+    }
+}
 
 void func_801A53E4(void) {
 }
@@ -55,7 +61,12 @@ INCLUDE_ASM("asm/ovl/effect_013/nonmatchings/effect_013_4AD4", func_801A53EC);
 
 INCLUDE_ASM("asm/ovl/effect_013/nonmatchings/effect_013_4AD4", func_801A5494);
 
-INCLUDE_ASM("asm/ovl/effect_013/nonmatchings/effect_013_4AD4", func_801A5578);
+static void func_801A5578(EffectEntity *entity) {
+    if (effectStepCounter(entity) != 0) {
+        entity->flags |= EFFECT_FLAG_STOP;
+        entity->pc++;
+    }
+}
 
 void func_801A55C0(void) {
 }
