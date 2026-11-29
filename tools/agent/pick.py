@@ -31,8 +31,10 @@ an entry skipped for $gp is offered again.
 
 When build/dedup/groups.json exists (tools/dedup/fingerprint.py), "next"
 offers one function per group of byte-identical copies and says how many
-copies are still asm ("copies"). An effect function whose copy already has C
-is left out: tools/dedup/propagate.py gives it that C.
+copies are still asm ("copies"). A function whose copy already has C comes
+with "copy_of" naming that copy, and with "copy_note" saying why
+tools/dedup/propagate.py couldn't just copy it when its results
+(build/dedup/propagate.json) say so.
 
 Usage:
     python3 tools/agent/pick.py next [--count N] [--max-attempts N]
@@ -55,6 +57,7 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 STATE = os.path.join(ROOT, "agent", "state.json")
 TRACES = os.path.join(ROOT, "agent", "traces")
 DEDUP = os.path.join(ROOT, "build", "dedup", "groups.json")
+PROPAGATED = os.path.join(ROOT, "build", "dedup", "propagate.json")
 INCLUDE_RE = re.compile(r'INCLUDE_ASM\(\s*"([^"]+)"\s*,\s*([A-Za-z0-9_]+)\s*\)')
 SIZE_RE = r"nonmatching\s+{name}\s*,\s*(0x[0-9A-Fa-f]+)"
 
@@ -209,11 +212,13 @@ def traced():
 
 
 def dedup_groups():
-    """Map "<asm folder>/<function>" to (group id, copies still asm, group has C).
+    """Map "<asm folder>/<function>" to (group id, copies still asm, C copy).
 
     Uses build/dedup/groups.json from tools/dedup/fingerprint.py when it exists,
     so the loop matches one copy of a function and tools/dedup/propagate.py
-    gives the others the same C. Without the file every function is offered.
+    gives the others the same C. The C copy is "<binary>:<address> <name>" of a
+    member that already has C, or None. Without the file every function is
+    offered as before.
     """
     out = {}
     if not os.path.exists(DEDUP):
@@ -223,11 +228,20 @@ def dedup_groups():
     for grp in groups:
         members = grp["members"]
         copies = sum(1 for m in members if m["state"] == "asm")
-        has_c = any(m["state"] in ("c", "nonmatching") for m in members)
+        done = [m for m in members if m["state"] in ("c", "nonmatching")]
+        copy_of = "%s:%s %s" % (done[0]["binary"], done[0]["addr"], done[0]["name"]) if done else None
         for m in members:
             key = os.path.dirname(m["asm"]) + "/" + os.path.splitext(os.path.basename(m["asm"]))[0]
-            out[key] = (grp["id"], copies, has_c)
+            out[key] = (grp["id"], copies, copy_of)
     return out
+
+
+def propagated():
+    """Keys tools/dedup/propagate.py tried, mapped to its result, or None."""
+    if not os.path.exists(PROPAGATED):
+        return None
+    with open(PROPAGATED) as f:
+        return {r["key"]: r for r in json.load(f)}
 
 
 def backlog():
@@ -279,17 +293,20 @@ def cmd_next(args):
         item["previous"] = entry or None
         item["traced_calls"] = seen[(item["binary"], item["name"])]
         candidates.append(item)
-    # One function per group of byte-identical copies. An effect function whose
-    # copy already has C is left to tools/dedup/propagate.py.
+    # One function per group of byte-identical copies. A function whose copy
+    # already has C says so in "copy_of", and in "copy_note" why
+    # tools/dedup/propagate.py couldn't just copy it.
     groups = dedup_groups()
     if groups:
+        tried = propagated() or {}
         for item in candidates:
-            gid, copies, has_c = groups.get(item["key"], (None, 1, False))
+            gid, copies, copy_of = groups.get(item["key"], (None, 1, None))
             item["copies"] = copies
             item["group"] = gid
-            item["copy_has_c"] = has_c
-        candidates = [i for i in candidates
-                      if not (i["copy_has_c"] and i["binary"].startswith("effect_"))]
+            if copy_of:
+                item["copy_of"] = copy_of
+                if item["key"] in tried:
+                    item["copy_note"] = tried[item["key"]].get("reason", tried[item["key"]]["status"])
     # Never-tried before retried, then functions seen in a trace, then tier,
     # then overlays already split, then nearly-finished overlays, then small first.
     candidates.sort(key=lambda i: (

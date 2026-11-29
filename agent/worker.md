@@ -23,7 +23,11 @@ The fork rules at the top of AGENTS.md apply.
 1. `python3 tools/m2c/m2c.py -t mipsel-gcc-c <folder>/<name>.s` for a first draft. Look in the
    same source file for matched neighbours: they show the structs, types and style in use.
    For effect overlays, search the other `src/effect/` files for a function with the same shape;
-   many effect overlays share code, and a matched twin is the fastest route.
+   many effect overlays share code, and a matched twin is the fastest route. If the picked JSON
+   has `"copy_of"`, that function (binary, address, name) is byte-identical to yours and
+   already has C: start from it, renaming its symbols to your binary's own. `"copy_note"` says
+   what stopped a plain copy, usually a prototype or type your file doesn't have yet. Give
+   your file what it needs the way CONTRIBUTING.md says; don't change the copied code itself.
 2. `./permute.sh --asm-dir <folder> <name>`. Always pass the folder: overlays share function
    names. The script finds the source file and reads the compiler settings from the Makefile.
 3. Edit `permuter/<name>/base.c`, run `./permuter/<name>/diff.sh`, repeat.
