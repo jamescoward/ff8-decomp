@@ -3,11 +3,14 @@
 #include "battle/bc_object20.h"
 #include "battle/bc_object21.h"
 #include "psxsdk/libapi.h"
+#include "input/vibration.h"
 
 extern u8 D_80103180[];
 extern u8 D_80103182[];
+extern volatile u8 D_80103183[];
 extern u8 D_80103184[];
-extern u8 D_80103188[];
+extern volatile u8 D_80103188;
+extern u8 D_800ECA8C[];
 extern u16 D_80103230;
 extern u8 D_80103340[];
 extern s16 D_801031A0;
@@ -36,15 +39,15 @@ extern D_80103420_Struct D_80103420[];
  */
 void func_800DD1B0(s32 a0) {
     EnterCriticalSection();
-    *(u8 *)(D_80103184 + *(volatile u8 *)D_80103188) = (u8)a0;
-    *(volatile u8 *)D_80103188 = *(volatile u8 *)D_80103188 + 1;
+    D_80103184[D_80103188] = a0;
+    D_80103188++;
     ExitCriticalSection();
 }
 
 /** @brief Clear D_80103188 inside a critical section. */
 void func_800DD208(void) {
     EnterCriticalSection();
-    *(volatile u8 *)D_80103188 = 0;
+    D_80103188 = 0;
     ExitCriticalSection();
 }
 
@@ -100,7 +103,22 @@ INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object21", func_800DDCC8);
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object21", func_800DDD70);
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object21", func_800DDEE0);
+void func_800DDEE0(void) {
+    s32 n;
+    s32 v;
+
+    EnterCriticalSection();
+    n = D_80103188;
+    if (n != 0) {
+        while (n > 0) {
+            v = D_80103183[n];
+            n--;
+            startVibration(D_800ECA8C, v, 0xFF);
+            func_800DD208();
+        }
+    }
+    ExitCriticalSection();
+}
 
 /**
  * @brief Reset status: clear D_80103182 and D_80103180.
