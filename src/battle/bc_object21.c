@@ -1,5 +1,6 @@
 #include "common.h"
 #include "battle.h"
+#include "battle/bc_object18.h"
 #include "battle/bc_object20.h"
 #include "battle/bc_object21.h"
 #include "psxsdk/libapi.h"
@@ -16,7 +17,6 @@ extern u8 D_80103340[];
 extern s16 D_801031A0;
 extern s16 D_80103198[];
 extern u8 D_80103191[];
-void func_800D5C28(s32, s32, s32, s32);
 void func_800D5D08(s32, s32);
 void func_800DF4E4(void);
 void func_800DF718(void);
@@ -194,7 +194,7 @@ INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object21", func_800DF4E4);
 void func_800DF6AC(void) {
     s32 temp;
 
-    func_800D5C28(8, 0, (s32)func_800DF4E4, 0);
+    func_800D5C28(8, NULL, func_800DF4E4, NULL);
     func_800D5D08(8, 3);
     D_801031A0 = 0xC5;
     temp = 0x80;
@@ -233,7 +233,7 @@ void func_800DF718(void) {
  * Then clears the halfword at D_80103230.
  */
 void func_800DF794(void) {
-    func_800D5C28(1, func_800DF718, 0, 0);
+    func_800D5C28(1, func_800DF718, NULL, NULL);
     D_80103230 = 0;
 }
 

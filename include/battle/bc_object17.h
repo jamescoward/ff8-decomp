@@ -4,6 +4,32 @@
 #include "common.h"
 #include "psxsdk/libgpu.h"
 
+typedef struct {
+    /** 0x00 */ u8 *unk0;
+    /** 0x04 */ u8 pad04[4];
+    /** 0x08 */ s16 unk8;
+    /** 0x0A */ s16 unkA;
+    /** 0x0C */ u8 pad0C[0x0C];
+    /** 0x18 */ s32 unk18;
+    /** 0x1C */ u8 pad1C[0x20];
+    /** 0x3C */ u8 unk3C;
+    /** 0x3D */ u8 unk3D;
+    /** 0x3E */ u8 unk3E;
+    /** 0x3F */ u8 unk3F;
+    /** 0x40 */ u16 unk40;
+    /** 0x42 */ u16 unk42;
+    /** 0x44 */ u8 pad44[4];
+    /** 0x48 */ s8 unk48;
+    /** 0x49 */ u8 unk49;
+    /** 0x4A */ u8 pad4A[6];
+    /** 0x50 */ u8 unk50;
+    /** 0x51 */ u8 unk51;
+    /** 0x52 */ u8 unk52;
+    /** 0x53 */ u8 pad53;
+    /** 0x54 */ u8 unk54[0x15];
+    /** 0x69 */ u8 pad69[3];
+} D_80103420_Struct;
+
 extern void func_800D0F74(void);
 extern void func_800D0814(s32 arg0, s32 arg1);
 
@@ -12,5 +38,11 @@ void func_800D08E4(s32 arg0);
 void func_800D0904(P_TAG *arg0);
 
 void *func_800D15B4(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+
+void func_800D1940(s32 arg0, D_80103420_Struct *arg1, s32 arg2, s32 arg3);
+
+void func_800D3044(D_80103420_Struct *arg0, s32 arg1);
+
+void func_800D422C(D_80103420_Struct *arg0);
 
 #endif /* BC_OBJECT17_H */

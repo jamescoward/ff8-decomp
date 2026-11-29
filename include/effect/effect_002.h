@@ -25,7 +25,7 @@ extern BattleSpriteAnim D_801C24CC;
 extern BattleSpriteAnim D_801C2678;
 
 /** @brief Pool the effect's children run in, and its storage. */
-extern s32 D_801C4244;
+extern func_800B2A84_List D_801C4244;
 extern s32 D_801C2D24;
 
 /** @brief Pool the effect's frame task runs in, and its storage. */

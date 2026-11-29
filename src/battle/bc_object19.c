@@ -1,10 +1,10 @@
 #include "common.h"
 #include "game.h"
 #include "battle.h"
+#include "battle/bc_object18.h"
 #include "battle/bc_object20.h"
 #include "battle/bc_object19.h"
 
-void func_800D5C28(s32, s32, s32, s32);
 void func_800D6D80(void);
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object19", func_800D6AF4);
@@ -41,7 +41,7 @@ void func_800D6E98(s32 a0, s32 a1, s32 a2, s32 a3) {
     D_801032A0_Struct *base = &D_801032A0;
     func_800DA3F0(a0, a1, 4, a2, 1, a3);
     base->unk08 = getItemDesc;
-    func_800D5C28(2, (s32)func_800D90B4, (s32)func_800D6D80, (s32)func_800DC0CC);
+    func_800D5C28(2, func_800D90B4, func_800D6D80, func_800DC0CC);
     func_800D90B4();
 }
 

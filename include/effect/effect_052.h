@@ -17,10 +17,10 @@ extern EffectTintStep D_801A9C68[];
 extern u8 D_801A9C74[];
 
 /** @brief Pool the trailing sparks are allocated from. */
-extern s32 D_801D4424;
+extern func_800B2A84_List D_801D4424;
 
 /** @brief Pool the frame-20 child is allocated from. */
-extern s32 D_801D44F4;
+extern func_800B2A84_List D_801D44F4;
 
 /** @brief Pose script the model-taking handler runs. */
 extern EffectPoseTables D_801D4524;

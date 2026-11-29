@@ -60,7 +60,7 @@ extern s32 D_801D7324;
 extern s32 D_801D3EA4;
 
 /** @brief Script entity pool: 4 entries of 0x58. */
-extern s32 D_801D4104;
+extern func_800B2A84_List D_801D4104;
 
 /** @brief The two prim banks, one per parity of the frame counter. */
 extern u8 *D_801D3EBC;
@@ -76,14 +76,14 @@ extern EffectPoseModel D_801D20B8;
 extern EffectPoseModel D_801D238C;
 
 /** @brief Child entity pool: 0x40 entries of 0xC8. */
-extern s32 D_801D7314;
+extern func_800B2A84_List D_801D7314;
 
 /** @brief Render state for the effect's own model. */
 extern s32 D_801ED2F4;
 extern EffectRender D_801ED304;
 
 /** @brief Spark pool: 0x1F4 entries of 0x84. */
-extern s32 D_801E74F4;
+extern func_800B2A84_List D_801E74F4;
 extern EffectRenderPart D_801E7504;
 extern s32 D_801E7534;
 

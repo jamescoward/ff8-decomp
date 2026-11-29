@@ -30,6 +30,11 @@ typedef struct {
     /** 0x1E */ u16 unk1E;
 } func_800CED0C_scratch;
 
+typedef struct {
+    /** 0x00 */ u8 pad0[4];
+    /** 0x04 */ s32 unk4;
+} func_800CEFA0_scratch;
+
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object16", func_800CA078);
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object16", func_800CA344);
@@ -419,24 +424,44 @@ INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object16", func_800CEDF8);
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object16", func_800CEE34);
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object16", func_800CEFA0);
+#ifdef NON_MATCHING
+DR_AREA *func_800CEFA0(u32 *arg0, DR_AREA *arg1, RECT *arg2) {
+    func_800CEFA0_scratch *spad;
+    s32 xy;
+    s32 wh;
+    s32 w;
+    s32 h;
 
-/**
- * @brief Temporarily shrink entry dimensions by 2 and call func_800CEFA0.
- *
- * Saves the word at entry+4, subtracts 2 from halfwords at offsets 4 and 6,
- * calls func_800CEFA0 with the original a0/a1, then restores the word.
- *
- * @param a0 First parameter passed through to func_800CEFA0.
- * @param a1 Second parameter passed through to func_800CEFA0.
- * @param entry Pointer to entry data.
- */
-void func_800CF060(s32 a0, s32 a1, u8 *entry) {
-    s32 saved = *(s32 *)(entry + 4);
-    *(u16 *)(entry + 4) = *(u16 *)(entry + 4) - 2;
-    *(u16 *)(entry + 6) = *(u16 *)(entry + 6) - 2;
-    func_800CEFA0(a0, a1);
-    *(s32 *)(entry + 4) = saved;
+    w = arg2->w;
+    h = arg2->h;
+    if ((u32)w < 2) {
+        w = 2;
+    }
+    if ((u32)h < 2) {
+        h = 2;
+    }
+    spad = (func_800CEFA0_scratch *)getScratchAddr(0xE4);
+    xy = *(s32 *)&arg2->x;
+    wh = *(s32 *)&arg2->w;
+    *(s32 *)&arg2->w = w | (h << 16);
+    *(s32 *)&arg2->x = xy + spad->unk4;
+    SetDrawArea(arg1, arg2);
+    *(s32 *)&arg2->x = xy;
+    *(s32 *)&arg2->w = wh;
+    addPrimFast(arg0, arg1);
+
+    return arg1 + 1;
+}
+#else
+INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object16", func_800CEFA0);
+#endif
+
+void func_800CF060(u32 *arg0, DR_AREA *arg1, RECT *arg2) {
+    s32 saved = *(s32 *)&arg2->w;
+    *(u16 *)&arg2->w = *(u16 *)&arg2->w - 2;
+    *(u16 *)&arg2->h = *(u16 *)&arg2->h - 2;
+    func_800CEFA0(arg0, arg1, arg2);
+    *(s32 *)&arg2->w = saved;
 }
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object16", func_800CF0B0);

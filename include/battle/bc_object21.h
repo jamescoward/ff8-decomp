@@ -8,6 +8,7 @@ extern void func_800DD274(s32 a0);
 extern void func_800DD280(s32 a0);
 extern void func_800DDF6C(void);
 extern void func_800DEA58(s32 a0);
+extern void func_800DF6AC(void);
 extern void func_800DF794(void);
 extern void func_800DF7C8(s32 a0, s32 a1);
 

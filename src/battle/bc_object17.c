@@ -6,6 +6,7 @@
 #include "battle/bc_object17.h"
 #include "battle/bc_object20.h"
 #include "btl_anim.h"
+#include "game.h"
 #include "gamestate.h"
 
 extern u8 D_80102C60[];
@@ -51,6 +52,8 @@ typedef struct {
     /** 0x4 */ s32 unk4;
     /** 0x8 */ u8 unk8;
 } func_800D15B4_view;
+
+static void func_800D30B8(D_80103420_Struct *arg0, s32 arg1);
 
 extern D_80102E20_Struct D_80102E20[];
 
@@ -191,7 +194,7 @@ INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object17", func_800D0904);
 
 
 void func_800D0970(P_TAG *arg0, DRAWENV *arg1, s32 arg2) {
-    s32 xyWords[8];
+    func_800DA984_buf_entry xyWords[8];
     s32 unused[8];
     u16 result;
 
@@ -561,18 +564,18 @@ INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object17", func_800D2F14);
  * @param a0 Pointer to entity data.
  * @param a1 Value for the command byte at offset 0x48.
  */
-void func_800D3044(u8 *a0, s32 a1) {
-    a0[0x48] = a1;
-    a0[0x3F] = 0;
-    a0[0x50] = 0;
-    a0[0x51] = 1;
-    *(u16 *)(a0 + 0x40) = 0;
-    *(u16 *)(a0 + 0x42) = 0;
-    a0[0x3C] = 0;
-    a0[0x3D] = 0;
-    a0[0x3E] = 0;
-    *(u16 *)(a0 + 0x42) = 0;
-    a0[0x49] = 0;
+void func_800D3044(D_80103420_Struct *a0, s32 a1) {
+    a0->unk48 = a1;
+    a0->unk3F = 0;
+    a0->unk50 = 0;
+    a0->unk51 = 1;
+    a0->unk40 = 0;
+    a0->unk42 = 0;
+    a0->unk3C = 0;
+    a0->unk3D = 0;
+    a0->unk3E = 0;
+    a0->unk42 = 0;
+    a0->unk49 = 0;
     func_800D422C(a0);
 }
 
@@ -590,6 +593,20 @@ void func_800D3090(s32 index, s32 val) {
     *(u8 *)(base + 0x51) = val;
 }
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object17", func_800D30B8);
+static void func_800D30B8(D_80103420_Struct *arg0, s32 arg1) {
+    BattleCharData *chr;
+    s32 hp;
+
+    arg0->unk0 = getBattleCharName(arg0->unk48);
+    arg0->unk52 = 0;
+    chr = &g_battleChars.chars[arg0->unk48];
+    func_800D1940(0, arg0, chr->currentHp, chr->maxHp);
+    // The temporary keeps this currentHp load ahead of the stores.
+    hp = chr->currentHp;
+    arg0->unk8 = 122;
+    arg0->unkA = arg1 * 15 + 171;
+    arg0->unk18 = hp << 12;
+    func_800D422C(arg0);
+}
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object17", func_800D3164);

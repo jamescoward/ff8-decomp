@@ -2,28 +2,53 @@
 #include "battle.h"
 #include "battle/bc_object9.h"
 #include "battle/bc_object10.h"
+#include "battle/bc_object13.h"
 #include "battle/bc_object14.h"
 
-extern void *D_800EF72C;
+typedef struct {
+    /** 0x000 */ s8 unk0;
+    /** 0x001 */ u8 pad1[0x523];
+} func_800B7C48_entry;
+
+typedef struct {
+    /** 0x0 */ s16 unk0;
+    /** 0x2 */ s16 unk2;
+    /** 0x4 */ s16 unk4;
+} func_800B7C48_vec;
+
+#define D_800EF828_COUNT 2
+#define D_800F0290_CLEAR_COUNT 8
+
+extern func_800B2A84_List *D_800EF72C;
 extern u8 D_800F05C8[];
-extern u8 D_800F0290[];
+extern s16 D_800F0290[];
 extern u8 D_800F02F8[];
 extern u8 D_800F0308[];
 extern u8 D_800F0408[];
 extern u8 D_800F0578[];
 extern u8 D_800F082C[];
 extern u8 D_800F085C[];
-extern u8 D_800F0830[];
+extern func_800B2A84_List D_800F0830;
 extern u8 D_800F1668[];
 extern u8 D_800E3DA8[];
 extern u8 D_800F0854[];
 extern u8 D_80170000[];
+extern u8 D_800F0278[];
+extern u8 D_800EF7F8[];
+extern func_800B7C48_entry D_800EF828[D_800EF828_COUNT];
+extern s32 D_800F0288;
+extern func_800B7C48_vec D_800F02C0;
+extern s16 D_800F02E8;
+extern s8 D_800F02EC;
+extern s16 D_800F02F4;
+extern s16 D_800F1A1C;
+extern s8 D_800F1A24;
+extern s8 D_800F1A2C;
 
 void func_800B5B48(void);
 void func_800B8314(void);
 s32 func_800B8B60(s32 a0, s32 *a1);
 void *func_8013E000(s32);
-void func_800C2B88(u8 *);
 
 // Private typedefs/structs
 typedef struct func_800B49D8_arg0 {
@@ -48,6 +73,20 @@ typedef struct func_800B8A98_Node {
     /** 0x00 */ struct func_800B8A98_Node *unk0;
     /** 0x04 */ s32 unk4;
 } func_800B8A98_Node;
+
+typedef struct func_800B88A0_arg0 {
+    /** 0x00 */ s32 unk0;
+    /** 0x04 */ s32 unk4;
+} func_800B88A0_arg0;
+
+typedef struct func_800B8798_arg0 {
+    /** 0x00 */ func_800B88A0_arg0 *unk0;
+    /** 0x04 */ func_800B8A98_Node *unk4;
+} func_800B8798_arg0;
+
+func_800B8A98_Node *func_800B88A0(func_800B88A0_arg0 *arg0);
+func_800B8A98_Node *func_800B890C(func_800B88A0_arg0 *arg0);
+s32 func_800B8944(func_800B88A0_arg0 *arg0, func_800B8A98_Node **arg1, s32 arg2);
 
 typedef struct D_800F05F0_Entry {
     /** 0x00 */ u8 unk0;
@@ -238,24 +277,24 @@ s32 func_800B5604(BattleEffectSlot* arg0) {
  *
  * @param a0 Pointer to entity structure.
  */
-void func_800B56B8(u8 *a0) {
-    u8 *ptr;
+void func_800B56B8(BattleEffectSlot *a0) {
+    EffectStruct *ptr;
     s32 attr;
 
-    if (a0[4] >= 0x10) {
+    if (a0->unk4 >= 0x10) {
         return;
     }
     attr = func_800B5604(a0);
-    ptr = *(u8 **)(a0 + 0x74);
-    if (ptr[3] != 0) {
-        if (ptr[0] == attr) {
-            ptr[3] = 0;
+    ptr = a0->unk074;
+    if (ptr->unk3 != 0) {
+        if (ptr->unk0 == attr) {
+            ptr->unk3 = 0;
         } else {
-            ptr[3] = attr;
+            ptr->unk3 = attr;
         }
     } else {
-        if (ptr[0] != attr) {
-            func_800C2B88(a0);
+        if (ptr->unk0 != attr) {
+            func_800C2B88(a0, attr);
         }
     }
 }
@@ -322,7 +361,7 @@ INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object10", func_800B6334);
  * with it if non-zero.
  */
 void func_800B64E0(void) {
-    void *pool = D_800EF72C;
+    func_800B2A84_List *pool = D_800EF72C;
     if (pool != NULL) {
         func_800B2B68(pool);
     }
@@ -404,7 +443,7 @@ INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object10", func_800B6C98);
  */
 s16 func_800B6D88(s32 a0) {
     if (a0 & 0x1000) {
-        return *(s16 *)(D_800F0290 + (a0 & 0xFFF) * 2);
+        return D_800F0290[a0 & 0xFFF];
     }
     return (s16)a0;
 }
@@ -419,7 +458,30 @@ INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object10", func_800B789C);
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object10", func_800B79B8);
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object10", func_800B7C48);
+void func_800B7C48(void) {
+    s32 i;
+
+    func_800C3C00();
+    func_800B2A00(D_800F0278, D_800EF7F8, 16, 2);
+    for (i = 0; i < D_800EF828_COUNT; i++) {
+        D_800EF828[i].unk0 = -1;
+    }
+    for (i = 0; i < D_800F0290_CLEAR_COUNT; i++) {
+        D_800F0290[i] = 0;
+    }
+    D_800F02F4 = 0;
+    D_800F0288 = 0;
+    D_800F02E8 = 0x1000;
+    D_800F1A1C = 0;
+    D_800F1A24 = 0;
+    D_800F1A2C = 0;
+    // Stored from the last field to the first because the forward order does not match.
+    D_800F02C0.unk4 = 0;
+    D_800F02C0.unk2 = 0;
+    D_800F02C0.unk0 = 0;
+    D_800F02A0 = 0;
+    D_800F02EC = 1;
+}
 
 /** @brief Raise @ref BATTLE_STATE_UNK100 when @p on, lower it otherwise. */
 void func_800B7D20(s32 on) {
@@ -521,10 +583,10 @@ INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object10", func_800B8754);
  * @param a0 Pointer to entity data.
  * @param a1 Tag byte to store at result offset 1.
  */
-void func_800B8798(s32 *a0, s32 a1) {
+void func_800B8798(func_800B8798_arg0 *a0, s32 a1) {
     s32 val = func_800B8754();
     if (val != 0) {
-        u8 *result = (u8 *)func_800B8944(*a0, (s32)a0 + 4, val);
+        u8 *result = (u8 *)func_800B8944(a0->unk0, &a0->unk4, val);
         result[1] = a1;
     }
 }
@@ -610,16 +672,38 @@ end:
  *
  * @return Pointer to the allocated node, or NULL if allocation failed.
  */
-s32 *func_800B890C(void) {
-    s32 *node = func_800B88A0();
-    if (node != 0) {
-        node[0] = 0;
-        node[1] = 1;
+func_800B8A98_Node *func_800B890C(func_800B88A0_arg0 *arg0) {
+    func_800B8A98_Node *node = func_800B88A0(arg0);
+    if (node != NULL) {
+        node->unk0 = NULL;
+        node->unk4 = 1;
     }
     return node;
 }
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object10", func_800B8944);
+s32 func_800B8944(func_800B88A0_arg0 *arg0, func_800B8A98_Node **arg1, s32 arg2) {
+    func_800B8A98_Node *node;
+    func_800B8A98_Node *tail;
+
+    if (*arg1 == NULL) {
+        *arg1 = func_800B890C(arg0);
+        if (*arg1 == NULL) {
+            return 0;
+        }
+    }
+    node = func_800B88A0(arg0);
+    if (node != NULL) {
+        tail = *arg1;
+        while (tail->unk0 != NULL) {
+            tail = tail->unk0;
+        }
+        node->unk0 = NULL;
+        node->unk4 = arg2;
+        tail->unk0 = node;
+        return arg2;
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object10", func_800B89F4);
 
@@ -861,7 +945,7 @@ INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object10", func_800BA874);
  * @brief Call func_800B2B68 with D_800F0830.
  */
 void func_800BAAA4(void) {
-    func_800B2B68(D_800F0830);
+    func_800B2B68(&D_800F0830);
 }
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object10", func_800BAAC8);

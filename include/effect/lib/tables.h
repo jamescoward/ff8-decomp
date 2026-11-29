@@ -9,7 +9,7 @@
  */
 
 /** @brief Pool the pose-script children are allocated from. */
-extern s32 g_effectChildPool;
+extern func_800B2A84_List g_effectChildPool;
 
 /** @brief Turn every offset in @p tables into an address. */
 void effectPoseTablesRelocate(EffectPoseTables *tables);

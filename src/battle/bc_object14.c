@@ -1,7 +1,10 @@
 #include "common.h"
 #include "battle.h"
 #include "psxsdk/libgte.h"
+#include "battle/bc_object6.h"
 #include "battle/bc_object8.h"
+#include "battle/bc_object10.h"
+#include "battle/bc_object13.h"
 #include "battle/bc_object14.h"
 #include "battle/bc_object9.h"
 #include "psxsdk/libapi.h"
@@ -20,6 +23,7 @@ void func_800C5338(s32);
 void sndEnableReverb(s32);
 void sndDisableReverb(s32);
 void func_8009B6B0(void);
+static void func_800C6198(BattleEffectSlot *arg0);
 static void func_800C6DB4(s32 level, s32 colour);
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object14", func_800C4A64);
@@ -192,7 +196,20 @@ INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object14", func_800C5F98);
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object14", func_800C60A0);
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object14", func_800C6198);
+static void func_800C6198(BattleEffectSlot *arg0) {
+    if (arg0->unk6 == 0) {
+        func_800AD50C(arg0 - D_800EF2D0);
+        if (arg0->unk4 == 0x8F) {
+            arg0->flags = 0;
+            arg0->unk5 = 0;
+        }
+        arg0->unk6++;
+    } else if (func_800C42FC() == 0 && D_800F02F4[0] == 0) {
+        func_800BAD28(arg0->mesh);
+        arg0->flags = 0;
+        arg0->unk5 = 0;
+    }
+}
 
 /**
  * @brief Update animation frame counter with optional palette reset.
@@ -323,7 +340,16 @@ static void func_800C6DB4(s32 level, s32 colour) {
     } while (i < 4);
 }
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object14", func_800C6DEC);
+void func_800C6DEC(BattleEffectSlot *arg0, SVECTOR *arg1) {
+    SVECTOR top;
+
+    func_800B3960(arg0, 0xF0, 0, &top);
+    func_800B3960(arg0, 0xF1, 0, arg1);
+    arg1->vx = (arg1->vx + top.vx) / 2;
+    arg1->vy = (arg1->vy + top.vy) / 2;
+    arg1->vz = (arg1->vz + top.vz) / 2;
+    arg1->pad = arg0->unk024;
+}
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object14", func_800C6EAC);
 

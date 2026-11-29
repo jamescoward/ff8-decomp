@@ -1,15 +1,13 @@
 #include "common.h"
 #include "battle.h"
+#include "item.h"
 #include "battle/bc_object8.h"
+#include "battle/bc_object9.h"
+#include "battle/bc_object10.h"
+#include "battle/bc_object12.h"
 #include "battle/bc_object13.h"
 
-/**
- * @name Flags in the halfword at @c 0x2C of a slot's battle entity.
- * @{
- */
-#define BATTLE_ENTITY_FLAG_UNK40 0x40
-#define BATTLE_ENTITY_FLAG_UNK100 0x100
-/** @} */
+#define FUNC_800C2B88_ARG1_UNK1000 0x1000
 
 extern u8 D_800F1A90[];
 extern u8 D_800F1A94[];
@@ -42,23 +40,34 @@ void func_800C3EFC(void);
 void func_800C3FE8(void);
 s32 func_800C3418(s32);
 
-/**
- * @brief Set entity rendering mode based on status flags.
- *
- * Loads the sub-entity from a0->0x74, masks a1 to clear bit 12.
- * If bit 6 of the halfword at sub-entity+0x2C is set, calls func_800C2AB0
- * to perform a full reset. Otherwise stores the masked a1 to sub-entity byte 3.
- *
- * @param a0 Entity pointer.
- * @param a1 Rendering mode value (bit 12 cleared before use).
- */
-void func_800C2B88(s32 a0, s32 a1) {
-    u8 *entity = *(u8 **)(a0 + 0x74);
-    a1 &= ~0x1000;
-    if (*(u16 *)(entity + 0x2C) & BATTLE_ENTITY_FLAG_UNK40) {
-        func_800C2AB0(a0);
+typedef struct {
+    /** 0x00 */ u8 pad0[0xC];
+    /** 0x0C */ s32 unkC;
+    /** 0x10 */ s32 unk10;
+    /** 0x14 */ s32 unk14;
+    /** 0x18 */ u8 *unk18;
+    /** 0x1C */ BattleEffectSlot *unk1C;
+    /** 0x20 */ u8 unk20;
+} func_800C4228_work;
+
+s32 func_800C4114(func_800C4228_work *work);
+
+typedef struct {
+    /** 0x00 */ union {
+        s32 word;
+        s16 half[2];
+    } unk0;
+    /** 0x04 */ s32 unk4;
+    /** 0x08 */ s32 unk8;
+} func_800C438C_work;
+
+void func_800C2B88(BattleEffectSlot *arg0, s32 arg1) {
+    EffectStruct *entity = arg0->unk074;
+    arg1 &= ~FUNC_800C2B88_ARG1_UNK1000;
+    if (entity->unk2C & EFFECT_STRUCT_FLAG_UNK40) {
+        func_800C2AB0(arg0, arg1);
     } else {
-        entity[3] = a1;
+        entity->unk3 = arg1;
     }
 }
 
@@ -66,15 +75,14 @@ void func_800C2B88(s32 a0, s32 a1) {
  * @brief Reset @p slot when its entity's flags call for it.
  *
  * @param slot Entity whose flags are checked.
- * @param arg1 Ignored; the one call site passes 4.
  * @return 0 if the slot was reset, -1 if its flags did not ask for one.
  */
-s32 func_800C2BD0(BattleEffectSlot *slot, s32 unused) {
-    if (!(slot->unk074->unk2C & (BATTLE_ENTITY_FLAG_UNK40 | BATTLE_ENTITY_FLAG_UNK100))) {
+s32 func_800C2BD0(BattleEffectSlot *slot, s32 arg1) {
+    if (!(slot->unk074->unk2C & (EFFECT_STRUCT_FLAG_UNK40 | EFFECT_STRUCT_FLAG_UNK100))) {
         return -1;
     }
     
-    func_800C2AB0(slot);
+    func_800C2AB0(slot, arg1);
     return 0;
 }
 
@@ -372,7 +380,23 @@ void func_800C40B4(s32 a0, s32 a1, s32 a2) {
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object13", func_800C4114);
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object13", func_800C4228);
+u8 *func_800C4228(BattleEffectSlot *arg0, s32 arg1, s32 arg2, u8 *arg3) {
+    func_800C4228_work *work = func_800B2C58(func_800C4114);
+
+    if (work != NULL) {
+        work->unk1C = arg0;
+        work->unkC = arg1;
+        work->unk10 = arg2;
+        work->unk18 = arg3;
+        work->unk14 = 0;
+        work->unk20 = (func_80023D04() & 7) + 9;
+    }
+
+    while (*arg3++ != 0xFF) {
+    }
+
+    return arg3;
+}
 
 /**
  * @brief Initialize three battle state globals.
@@ -429,7 +453,21 @@ void func_800C434C(s32 a0, u8 *a1) {
     *(u8 **)(result + 0x14) = a1;
 }
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object13", func_800C438C);
+s32 func_800C438C(SVECTOR *v) {
+    func_800C438C_work *work = func_800B3698(sizeof(func_800C438C_work));
+    s32 x;
+
+    func_800B6A9C();
+    RotTransPers(v, &work->unk0.word, &work->unk4, &work->unk8);
+    x = (work->unk0.half[0] - 160) * 96 / 320 + 128;
+    if (x < 80) {
+        x = 80;
+    } else if (x >= 176) {
+        x = 175;
+    }
+    func_800B36B8(sizeof(func_800C438C_work));
+    return x;
+}
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object13", func_800C443C);
 
@@ -534,11 +572,11 @@ void func_800C47CC(s32 a0, s32 a1, s32 a2, s32 a3) {
  * @brief Process animation: call func_800C438C then func_800C44E4.
  *
  * @param a0 Entity pointer (passed as 1st arg to func_800C44E4).
- * @param a1 Animation ID (passed to func_800C438C).
+ * @param a1 Parameter (passed to func_800C438C).
  * @param a2 Parameter (passed as 3rd arg to func_800C44E4).
  * @param a3 Parameter (passed as 4th arg to func_800C44E4).
  */
-void func_800C47EC(s32 a0, s32 a1, s32 a2, s32 a3) {
+void func_800C47EC(s32 a0, SVECTOR *a1, s32 a2, s32 a3) {
     s32 result = func_800C438C(a1);
     func_800C44E4(a0, result, a2, a3);
 }
@@ -601,9 +639,9 @@ void func_800C4900(s32 a0, s32 a1, s32 a2) {
  *
  * @param a0 Entity pointer (passed as 1st arg to func_800C4588).
  * @param a1 Parameter (passed as 2nd arg to func_800C4588).
- * @param a2 Animation ID (passed to func_800C438C, result becomes 3rd arg).
+ * @param a2 Parameter (passed to func_800C438C, result becomes 3rd arg).
  */
-void func_800C4920(s32 a0, s32 a1, s32 a2) {
+void func_800C4920(s32 a0, s32 a1, SVECTOR *a2) {
     s32 result = func_800C438C(a2);
     func_800C4588(a0, a1, result);
 }
@@ -655,11 +693,11 @@ void func_800C4A00(s32 a0, s32 a1, s32 a2) {
 /**
  * @brief Process animation: call func_800C438C then func_800C4538.
  *
- * @param a0 Animation ID (passed to func_800C438C, result becomes 1st arg).
+ * @param a0 Parameter (passed to func_800C438C, result becomes 1st arg).
  * @param a1 Entity pointer (passed as 2nd arg to func_800C4538).
  * @param a2 Parameter (passed as 3rd arg to func_800C4538).
  */
-void func_800C4A20(s32 a0, s32 a1, s32 a2) {
+void func_800C4A20(SVECTOR *a0, s32 a1, s32 a2) {
     s32 result = func_800C438C(a0);
     func_800C4538(result, a1, a2);
 }

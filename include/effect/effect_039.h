@@ -10,13 +10,13 @@
  * @brief Drain: the overlay's own storage.
  */
 
-extern s32 D_801DA474;
+extern func_800B2A84_List D_801DA474;
 
 /** @brief Pose script the model-taking handler runs. */
 extern EffectPoseTables D_801AC3C8;
 
 /** @brief Pool the trailing sparks are allocated from. */
-extern s32 D_801D99E4;
+extern func_800B2A84_List D_801D99E4;
 
 /** @brief Cursor the record banks are carved off, moving up as they are taken. */
 extern u8 *D_801D9754;
@@ -75,7 +75,7 @@ extern EffectTintStep D_801A9FE4[];
 extern EffectTintStep D_801A9FF0[];
 
 /** @brief Pool the frame-20 child is allocated from. */
-extern s32 D_801DA544;
+extern func_800B2A84_List D_801DA544;
 
 /**
  * @brief Run one frame of the effect: its opcode, then every task pool it owns.

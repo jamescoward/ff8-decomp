@@ -20,6 +20,7 @@ extern u8 D_800F1468[];
 extern u8 D_800F1668[];
 extern u8 D_800EEC58[];
 extern u8 D_800E3F14[];
+extern u8 D_800E3F18[];
 
 s32 func_800C42FC(void);
 
@@ -113,7 +114,33 @@ s16 func_800BC88C(func_800BC88C_arg0 *arg0) {
     return func_800BC818(arg0, D_800E3F14[bits]);
 }
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object11", func_800BC908);
+s16 func_800BC908(func_800BC88C_arg0 *arg0) {
+    u8 *ptr = arg0->unk0;
+    s32 bitIndex = arg0->unk4;
+    s32 bits = ptr[0] & (1 << bitIndex);
+    s32 nextIndex;
+
+    if (bitIndex < 7) {
+        arg0->unk4 = bitIndex + 1;
+    } else {
+        arg0->unk0 = ptr + 1;
+        arg0->unk4 = 0;
+    }
+    if (bits == 0) {
+        return 0;
+    }
+    ptr = arg0->unk0;
+    bitIndex = arg0->unk4;
+    bits = ((ptr[0] | (ptr[1] << 8)) >> bitIndex) & 3;
+    if (bitIndex < 6) {
+        nextIndex = bitIndex + 2;
+    } else {
+        arg0->unk0 = ptr + 1;
+        nextIndex = (arg0->unk4 + 2) & 7;
+    }
+    arg0->unk4 = nextIndex;
+    return func_800BC818(arg0, D_800E3F18[bits]);
+}
 
 /**
  * @brief Read next bit from a bit stream and optionally process.
