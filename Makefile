@@ -138,31 +138,7 @@ CODE_OVERLAYS := field_init intro field \
                  tripletriad debug battle world movie
 
 ALL_EFFECT_OVERLAYS := $(filter effect_%,$(SPLAT_BINARIES))
-EFFECTS ?= effect_001 effect_025 effect_028 effect_052 effect_039 effect_056 effect_050 effect_051 \
-           effect_036 effect_027 effect_002 effect_022 effect_003 effect_004 effect_005 effect_007 \
-           effect_008 effect_009 effect_011 effect_012 effect_013 effect_014 effect_015 effect_016 \
-           effect_017 effect_019 effect_020 effect_021 effect_023 effect_024 effect_026 effect_029 \
-           effect_030 effect_031 effect_032 effect_033 effect_034 effect_035 effect_037 effect_038 \
-           effect_040 effect_041 effect_043 effect_044 effect_045 effect_046 effect_047 effect_048 \
-           effect_049 effect_053 effect_054 effect_055 effect_057 effect_058 effect_059 effect_060 \
-           effect_061 effect_062 effect_063 effect_064 effect_065 effect_067 effect_068 effect_069 \
-           effect_070 effect_071 effect_072 effect_073 effect_074 effect_078 effect_079 effect_080 \
-           effect_081 effect_082 effect_083 effect_084 effect_085 effect_086 effect_087 effect_088 \
-           effect_089 effect_090 effect_091 effect_092 effect_093 effect_094 effect_095 effect_096 \
-           effect_097 effect_098 effect_099 effect_100 effect_101 effect_102 effect_103 effect_104 \
-           effect_105 effect_106 effect_107 effect_108 effect_109 effect_110 effect_111 effect_112 \
-           effect_113 effect_114 effect_115 effect_116 effect_117 effect_118 effect_119 effect_120 \
-           effect_121 effect_122 effect_123 effect_124 effect_125 effect_126 effect_127 effect_128 \
-           effect_129 effect_130 effect_131 effect_132 effect_133 effect_134 effect_135 effect_136 \
-           effect_137 effect_138 effect_139 effect_140 effect_173 effect_207 effect_210 effect_212 \
-           effect_213 effect_214 effect_215 effect_216 effect_217 effect_226 effect_227 effect_251 \
-           effect_260 effect_271 effect_272 effect_273 effect_274 effect_275 effect_276 effect_277 \
-           effect_278 effect_279 effect_280 effect_281 effect_282 effect_283 effect_284 effect_285 \
-           effect_286 effect_287 effect_288 effect_289 effect_290 effect_291 effect_292 effect_293 \
-           effect_294 effect_295 effect_296 effect_297 effect_298 effect_299 effect_300 effect_301 \
-           effect_302 effect_303 effect_304 effect_308 effect_309 effect_310 effect_311 effect_314 \
-           effect_316 effect_317 effect_318 effect_319 effect_320 effect_322 effect_323 effect_325 \
-           effect_338 effect_345 effect_042 effect_076
+EFFECTS ?= effect_001 effect_025 effect_028 effect_052 effect_039 effect_056 effect_050 effect_051 effect_036 effect_027 effect_002 effect_022 effect_003 effect_004 effect_005 effect_007 effect_008 effect_009 effect_011 effect_012 effect_013 effect_014 effect_015 effect_016 effect_017 effect_019 effect_020 effect_021 effect_023 effect_024 effect_026 effect_029 effect_030 effect_031 effect_032 effect_033 effect_034 effect_035 effect_037 effect_038 effect_040 effect_041 effect_043 effect_044 effect_045 effect_046 effect_047 effect_048 effect_049 effect_053 effect_054 effect_055 effect_057 effect_058 effect_059 effect_060 effect_061 effect_062 effect_063 effect_064 effect_065 effect_067 effect_068 effect_069 effect_070 effect_071 effect_072 effect_073 effect_074 effect_078 effect_079 effect_080 effect_081 effect_082 effect_083 effect_084 effect_085 effect_086 effect_087 effect_088 effect_089 effect_090 effect_091 effect_092 effect_093 effect_094 effect_095 effect_096 effect_097 effect_098 effect_099 effect_100 effect_101 effect_102 effect_103 effect_104 effect_105 effect_106 effect_107 effect_108 effect_109 effect_110 effect_111 effect_112 effect_113 effect_114 effect_115 effect_116 effect_117 effect_118 effect_119 effect_120 effect_121 effect_122 effect_123 effect_124 effect_125 effect_126 effect_127 effect_128 effect_129 effect_130 effect_131 effect_132 effect_133 effect_134 effect_135 effect_136 effect_137 effect_138 effect_139 effect_140 effect_173 effect_207 effect_210 effect_212 effect_213 effect_214 effect_215 effect_216 effect_217 effect_226 effect_227 effect_251 effect_260 effect_271 effect_272 effect_273 effect_274 effect_275 effect_276 effect_277 effect_278 effect_279 effect_280 effect_281 effect_282 effect_283 effect_284 effect_285 effect_286 effect_287 effect_288 effect_289 effect_290 effect_291 effect_292 effect_293 effect_294 effect_295 effect_296 effect_297 effect_298 effect_299 effect_300 effect_301 effect_302 effect_303 effect_304 effect_308 effect_309 effect_310 effect_311 effect_314 effect_316 effect_317 effect_318 effect_319 effect_320 effect_322 effect_323 effect_325 effect_338 effect_345 effect_042 effect_076
 EFFECT_OVERLAYS := $(if $(filter all,$(EFFECTS)),$(ALL_EFFECT_OVERLAYS),$(EFFECTS))
 OVERLAYS      := $(MENU_OVERLAYS) $(CODE_OVERLAYS) $(EFFECT_OVERLAYS)
 ALL_OVERLAYS  := $(MENU_OVERLAYS) $(CODE_OVERLAYS) $(ALL_EFFECT_OVERLAYS)
