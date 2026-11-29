@@ -664,6 +664,9 @@ def main():
         return 3
     if s["sha"]:
         print("Committed as %s." % s["sha"])
+    if s["shared_header"]:
+        print("The commit touches a header every effect overlay includes: run "
+              "make split EFFECTS=all && make verify EFFECTS=all before the run ends.")
     elif s["outcome"] in ("matched", "nonmatching"):
         print("The change is in the working tree, not committed. Review `git diff`.")
     if args.record and not args.commit:
