@@ -1,0 +1,242 @@
+#!/usr/bin/env python3
+"""Pilot: match one function with a cheap model run through pi, reviewed by Opus.
+
+pi does the matching (agent/worker.md is its instructions). Everything after that is
+checked here, not trusted: the diff may only touch src/, include/ and the EFFECTS line of
+the Makefile, tools/agent/lint.py must pass, and make verify-<binary> must report a match.
+A reviewer command (default: Opus through the claude CLI) then reads the diff against
+agent/review.md. If review or a check fails, the reasons go back to pi for another round.
+
+Nothing is committed. A function that passes is left in the working tree for a person or
+the orchestrator to commit. A function that doesn't pass is reverted.
+
+Usage:
+    python3 tools/agent/pi_pilot.py [--key KEY] [--model M] [--rounds N]
+                                    [--timeout SECONDS] [--review-cmd CMD | --no-review]
+                                    [--record] [--dry-run]
+
+The model's API key is read from the environment by pi.
+"""
+import argparse
+import json
+import os
+import re
+import shlex
+import shutil
+import subprocess
+import sys
+import time
+
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
+LOG_DIR = os.path.join(ROOT, "permuter", "_pi")
+DEFAULT_MODEL = "opencode/deepseek-v4.1-flash"
+DEFAULT_REVIEW_CMD = "claude -p --model opus"
+ALLOWED_PREFIXES = ("src/", "include/")
+DIFF_RUNS = 30
+
+
+def run(cmd, **kw):
+    return subprocess.run(cmd, cwd=ROOT, text=True, **kw)
+
+
+def git_changes():
+    """Tracked changes and untracked, non-ignored files, as (status, path)."""
+    out = run(["git", "status", "--porcelain", "--untracked-files=all"],
+              capture_output=True, check=True).stdout
+    return [(line[:2], line[3:]) for line in out.splitlines()]
+
+
+def pick_function(key):
+    out = run(["python3", "tools/agent/pick.py", "next", "--count", "50"],
+              capture_output=True, check=True).stdout
+    items = json.loads(out)
+    if key:
+        for item in items:
+            if item["key"] == key:
+                return item
+        sys.exit("pi_pilot: %s is not in the next 50 candidates" % key)
+    for item in items:
+        if not item["needs_split"]:
+            return item
+    sys.exit("pi_pilot: no function with split asm available")
+
+
+def worker_prompt(item, feedback):
+    worker_md = open(os.path.join(ROOT, "agent", "worker.md")).read()
+    parts = [
+        worker_md,
+        "## Your function",
+        "```json\n%s\n```" % json.dumps(item, indent=1),
+        "Budget: at most %d runs of diff.sh. Do not run the permuter." % DIFF_RUNS,
+        "Work in the repository you are in. Do not commit. Do not touch agent/, config/ or "
+        "tools/. Finish with the report from the Report section.",
+    ]
+    if feedback:
+        parts.append("## Feedback from the previous round\n\nYour earlier change is still in "
+                     "the working tree. Fix these problems, then report again:\n\n" + feedback)
+    return "\n\n".join(parts)
+
+
+def run_pi(prompt, model, timeout, log_path):
+    cmd = ["pi", "-p", prompt, "--model", model]
+    with open(log_path, "w") as log:
+        try:
+            r = run(cmd, stdout=log, stderr=subprocess.STDOUT, timeout=timeout)
+            return r.returncode
+        except subprocess.TimeoutExpired:
+            log.write("\n[pi_pilot] timed out after %d seconds\n" % timeout)
+            return None
+
+
+def check_scope():
+    """Return problems with which files changed. Undoes writes outside the allowed set."""
+    problems = []
+    for status, path in git_changes():
+        if path.startswith(ALLOWED_PREFIXES):
+            continue
+        if path == "Makefile":
+            diff = run(["git", "diff", "-U0", "--", "Makefile"], capture_output=True).stdout
+            changed = [l for l in diff.splitlines()
+                       if l[:1] in "+-" and not l.startswith(("+++", "---"))]
+            if all(re.match(r"[+-]EFFECTS\b", l) for l in changed):
+                continue
+        problems.append("changed a file outside src/, include/ or the EFFECTS line: " + path)
+        if status.strip() == "??":
+            os.remove(os.path.join(ROOT, path))
+        else:
+            run(["git", "checkout", "--", path])
+    return problems
+
+
+def check_match(item):
+    """Mechanical checks. Returns a list of problems, empty when everything passes."""
+    problems = []
+    src = os.path.join(ROOT, item["file"])
+    text = open(src, errors="replace").read()
+    still_asm = re.search(r'INCLUDE_ASM\([^)]*\b%s\s*\)' % re.escape(item["name"]), text)
+    guarded = re.search(r"#ifdef NON_MATCHING", text)
+    if still_asm and not guarded:
+        return ["%s still has its INCLUDE_ASM in %s; put the matching C there" %
+                (item["name"], item["file"])]
+    if still_asm:
+        problems.append("the function is only inside a NON_MATCHING block; the pilot wants "
+                        "a real match, so keep trying or report stuck")
+
+    lint = run(["python3", "tools/agent/lint.py", "--base", "HEAD"],
+               capture_output=True, stderr=subprocess.STDOUT)
+    if lint.returncode:
+        problems.append("lint errors:\n" + lint.stdout)
+
+    os.utime(src)
+    verify = run(["make", "verify-" + item["binary"]], capture_output=True,
+                 stderr=subprocess.STDOUT)
+    if verify.returncode:
+        problems.append("make verify-%s did not match:\n%s" %
+                        (item["binary"], "\n".join(verify.stdout.splitlines()[-25:])))
+    return problems
+
+
+def review(item, review_cmd):
+    """Ask the reviewer to judge the diff. Returns (accepted, reasons)."""
+    diff = run(["git", "diff", "HEAD", "--", "src", "include", "Makefile"],
+               capture_output=True).stdout
+    lint = run(["python3", "tools/agent/lint.py", "--base", "HEAD"],
+               capture_output=True, stderr=subprocess.STDOUT).stdout
+    review_md = open(os.path.join(ROOT, "agent", "review.md")).read()
+    prompt = "\n\n".join([
+        "You are reviewing a matching decompilation change. The byte match and lint already "
+        "passed. Apply the Judgement section of the review rules below, plus AGENTS.md and "
+        "CONTRIBUTING.md rules you know of. Do not run commands.",
+        review_md,
+        "## Function\n\n" + item["key"],
+        "## Lint output\n\n" + lint,
+        "## Diff\n\n```diff\n" + diff + "\n```",
+        "Reply with a first line of exactly `VERDICT: accept` or `VERDICT: reject`. For a "
+        "reject, follow with a short list of concrete problems for the worker to fix.",
+    ])
+    r = run(shlex.split(review_cmd), input=prompt, capture_output=True, stderr=subprocess.STDOUT)
+    out = r.stdout.strip()
+    m = re.search(r"VERDICT:\s*(accept|reject)", out, re.I)
+    if r.returncode or not m:
+        return False, "reviewer gave no verdict:\n" + out[-1500:]
+    return m.group(1).lower() == "accept", out
+
+
+def revert():
+    run(["git", "checkout", "--", "src", "include", "Makefile"])
+    for status, path in git_changes():
+        if status.strip() == "??" and path.startswith(ALLOWED_PREFIXES):
+            os.remove(os.path.join(ROOT, path))
+
+
+def record(item, status, model, note):
+    run(["python3", "tools/agent/pick.py", "record", item["key"], "--status", status,
+         "--model", model.split("/")[-1], "--attempts", "1", "--note", note[:300]],
+        stdout=subprocess.DEVNULL)
+
+
+def main():
+    p = argparse.ArgumentParser()
+    p.add_argument("--key")
+    p.add_argument("--model", default=DEFAULT_MODEL)
+    p.add_argument("--rounds", type=int, default=3, help="worker rounds, feedback included")
+    p.add_argument("--timeout", type=int, default=3600, help="seconds per pi round")
+    p.add_argument("--review-cmd", default=DEFAULT_REVIEW_CMD,
+                   help="reads the review prompt on stdin, prints a verdict")
+    p.add_argument("--no-review", action="store_true")
+    p.add_argument("--record", action="store_true", help="write the result to agent/state.json")
+    p.add_argument("--dry-run", action="store_true", help="print the prompt and stop")
+    args = p.parse_args()
+
+    if not args.dry_run and not shutil.which("pi"):
+        sys.exit("pi_pilot: pi is not on PATH")
+    if not args.dry_run and git_changes():
+        sys.exit("pi_pilot: the working tree has changes; commit or stash them first")
+
+    item = pick_function(args.key)
+    print("function: %s (%s bytes, %s)" % (item["key"], item["size"], item["binary"]))
+    if args.dry_run:
+        print(worker_prompt(item, ""))
+        return 0
+
+    os.makedirs(LOG_DIR, exist_ok=True)
+    start = time.time()
+    feedback, outcome, note = "", "stuck", "no round produced a passing change"
+    for n in range(1, args.rounds + 1):
+        log = os.path.join(LOG_DIR, "%s-round%d.log" % (item["name"], n))
+        print("round %d: pi %s (log %s)" % (n, args.model, log))
+        code = run_pi(worker_prompt(item, feedback), args.model, args.timeout, log)
+        if code is None:
+            feedback, note = "The last round timed out. Be quicker and report.", "pi timed out"
+            continue
+
+        problems = check_scope() + check_match(item)
+        if problems:
+            feedback = "\n\n".join(problems)
+            note = "round %d: %s" % (n, problems[0].splitlines()[0])
+            print("  checks failed: " + note)
+            continue
+
+        if args.no_review:
+            outcome, note = "matched", "matched in round %d, not reviewed" % n
+            break
+        accepted, reasons = review(item, args.review_cmd)
+        if accepted:
+            outcome, note = "matched", "matched in round %d" % n
+            break
+        feedback, note = reasons, "round %d: review rejected" % n
+        print("  review rejected")
+
+    elapsed = int(time.time() - start)
+    if outcome != "matched":
+        revert()
+    print("result: %s after %ds. %s" % (outcome, elapsed, note))
+    if outcome == "matched":
+        print("The change is in the working tree, not committed. Review `git diff`.")
+    if args.record:
+        record(item, outcome, args.model, note)
+    return 0 if outcome == "matched" else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())
