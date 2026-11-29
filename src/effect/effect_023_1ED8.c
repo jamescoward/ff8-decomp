@@ -1,0 +1,63 @@
+/**
+ * @file effect_023_1ED8.c
+ * @brief Psycho Blast
+ */
+#include "common.h"
+
+INCLUDE_ASM("asm/ovl/effect_023/nonmatchings/effect_023_1ED8", func_801A1ED8);
+
+INCLUDE_ASM("asm/ovl/effect_023/nonmatchings/effect_023_1ED8", func_801A2008);
+
+INCLUDE_ASM("asm/ovl/effect_023/nonmatchings/effect_023_1ED8", func_801A2108);
+
+INCLUDE_ASM("asm/ovl/effect_023/nonmatchings/effect_023_1ED8", func_801A2234);
+
+INCLUDE_ASM("asm/ovl/effect_023/nonmatchings/effect_023_1ED8", func_801A227C);
+
+void func_801A2538(void) {
+}
+
+INCLUDE_ASM("asm/ovl/effect_023/nonmatchings/effect_023_1ED8", func_801A2540);
+
+INCLUDE_ASM("asm/ovl/effect_023/nonmatchings/effect_023_1ED8", func_801A2604);
+
+INCLUDE_ASM("asm/ovl/effect_023/nonmatchings/effect_023_1ED8", func_801A28C0);
+
+INCLUDE_ASM("asm/ovl/effect_023/nonmatchings/effect_023_1ED8", func_801A2918);
+
+void func_801A2938(void) {
+}
+
+INCLUDE_ASM("asm/ovl/effect_023/nonmatchings/effect_023_1ED8", func_801A2940);
+
+INCLUDE_ASM("asm/ovl/effect_023/nonmatchings/effect_023_1ED8", func_801A2A04);
+
+INCLUDE_ASM("asm/ovl/effect_023/nonmatchings/effect_023_1ED8", func_801A2CEC);
+
+INCLUDE_ASM("asm/ovl/effect_023/nonmatchings/effect_023_1ED8", func_801A302C);
+
+INCLUDE_ASM("asm/ovl/effect_023/nonmatchings/effect_023_1ED8", func_801A35AC);
+
+INCLUDE_ASM("asm/ovl/effect_023/nonmatchings/effect_023_1ED8", func_801A3BCC);
+
+INCLUDE_ASM("asm/ovl/effect_023/nonmatchings/effect_023_1ED8", func_801A3EF0);
+
+INCLUDE_ASM("asm/ovl/effect_023/nonmatchings/effect_023_1ED8", func_801A4294);
+
+INCLUDE_ASM("asm/ovl/effect_023/nonmatchings/effect_023_1ED8", func_801A4854);
+
+INCLUDE_ASM("asm/ovl/effect_023/nonmatchings/effect_023_1ED8", func_801A4EDC);
+
+INCLUDE_ASM("asm/ovl/effect_023/nonmatchings/effect_023_1ED8", func_801A5108);
+
+INCLUDE_ASM("asm/ovl/effect_023/nonmatchings/effect_023_1ED8", func_801A5228);
+
+INCLUDE_ASM("asm/ovl/effect_023/nonmatchings/effect_023_1ED8", func_801A588C);
+
+INCLUDE_ASM("asm/ovl/effect_023/nonmatchings/effect_023_1ED8", func_801A5AF4);
+
+INCLUDE_ASM("asm/ovl/effect_023/nonmatchings/effect_023_1ED8", func_801A5D40);
+
+INCLUDE_ASM("asm/ovl/effect_023/nonmatchings/effect_023_1ED8", func_801A5F98);
+
+INCLUDE_ASM("asm/ovl/effect_023/nonmatchings/effect_023_1ED8", func_801A6220);

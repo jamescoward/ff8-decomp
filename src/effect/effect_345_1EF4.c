@@ -1,0 +1,67 @@
+/**
+ * @file effect_345_1EF4.c
+ * @brief LV5 Death
+ */
+#include "common.h"
+
+INCLUDE_ASM("asm/ovl/effect_345/nonmatchings/effect_345_1EF4", func_801A1EF4);
+
+INCLUDE_ASM("asm/ovl/effect_345/nonmatchings/effect_345_1EF4", func_801A2024);
+
+INCLUDE_ASM("asm/ovl/effect_345/nonmatchings/effect_345_1EF4", func_801A2124);
+
+INCLUDE_ASM("asm/ovl/effect_345/nonmatchings/effect_345_1EF4", func_801A2250);
+
+INCLUDE_ASM("asm/ovl/effect_345/nonmatchings/effect_345_1EF4", func_801A2298);
+
+void func_801A2554(void) {
+}
+
+INCLUDE_ASM("asm/ovl/effect_345/nonmatchings/effect_345_1EF4", func_801A255C);
+
+INCLUDE_ASM("asm/ovl/effect_345/nonmatchings/effect_345_1EF4", func_801A2620);
+
+INCLUDE_ASM("asm/ovl/effect_345/nonmatchings/effect_345_1EF4", func_801A28DC);
+
+INCLUDE_ASM("asm/ovl/effect_345/nonmatchings/effect_345_1EF4", func_801A2934);
+
+void func_801A2954(void) {
+}
+
+INCLUDE_ASM("asm/ovl/effect_345/nonmatchings/effect_345_1EF4", func_801A295C);
+
+INCLUDE_ASM("asm/ovl/effect_345/nonmatchings/effect_345_1EF4", func_801A2A20);
+
+INCLUDE_ASM("asm/ovl/effect_345/nonmatchings/effect_345_1EF4", func_801A2D08);
+
+INCLUDE_ASM("asm/ovl/effect_345/nonmatchings/effect_345_1EF4", func_801A3048);
+
+INCLUDE_ASM("asm/ovl/effect_345/nonmatchings/effect_345_1EF4", func_801A3694);
+
+INCLUDE_ASM("asm/ovl/effect_345/nonmatchings/effect_345_1EF4", func_801A3D80);
+
+INCLUDE_ASM("asm/ovl/effect_345/nonmatchings/effect_345_1EF4", func_801A40A4);
+
+INCLUDE_ASM("asm/ovl/effect_345/nonmatchings/effect_345_1EF4", func_801A4448);
+
+INCLUDE_ASM("asm/ovl/effect_345/nonmatchings/effect_345_1EF4", func_801A4AD4);
+
+INCLUDE_ASM("asm/ovl/effect_345/nonmatchings/effect_345_1EF4", func_801A5228);
+
+INCLUDE_ASM("asm/ovl/effect_345/nonmatchings/effect_345_1EF4", func_801A5454);
+
+INCLUDE_ASM("asm/ovl/effect_345/nonmatchings/effect_345_1EF4", func_801A55AC);
+
+INCLUDE_ASM("asm/ovl/effect_345/nonmatchings/effect_345_1EF4", func_801A5718);
+
+INCLUDE_ASM("asm/ovl/effect_345/nonmatchings/effect_345_1EF4", func_801A5838);
+
+INCLUDE_ASM("asm/ovl/effect_345/nonmatchings/effect_345_1EF4", func_801A5E9C);
+
+INCLUDE_ASM("asm/ovl/effect_345/nonmatchings/effect_345_1EF4", func_801A6104);
+
+INCLUDE_ASM("asm/ovl/effect_345/nonmatchings/effect_345_1EF4", func_801A6350);
+
+INCLUDE_ASM("asm/ovl/effect_345/nonmatchings/effect_345_1EF4", func_801A65A8);
+
+INCLUDE_ASM("asm/ovl/effect_345/nonmatchings/effect_345_1EF4", func_801A6830);

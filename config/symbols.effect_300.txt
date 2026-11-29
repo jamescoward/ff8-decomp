@@ -1,0 +1,6 @@
+effectFillWords = 0x801A0020; // type:func
+effectPoseInit = 0x801A06CC; // type:func
+effectPoseFindShorts = 0x801A084C; // type:func
+effectPoseFindWords = 0x801A08B4; // type:func
+effectPoseStepChannel = 0x801A091C; // type:func
+effectPoseWalk = 0x801A0B0C; // type:func
