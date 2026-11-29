@@ -4,6 +4,7 @@
  */
 #include "common.h"
 #include "effect.h"
+#include "effect/lib/step.h"
 
 static void func_801A9778(EffectEntity *entity) {
     entity->unk050++;
@@ -14,7 +15,12 @@ static void func_801A9778(EffectEntity *entity) {
 
 INCLUDE_ASM("asm/ovl/effect_015/nonmatchings/effect_015_9778", func_801A97A8);
 
-INCLUDE_ASM("asm/ovl/effect_015/nonmatchings/effect_015_9778", func_801A9808);
+static void func_801A9808(EffectEntity *entity) {
+    if (effectStepCounter(entity) != 0) {
+        entity->flags |= EFFECT_FLAG_STOP;
+        entity->pc++;
+    }
+}
 
 void func_801A9850(void) {
 }

@@ -17,10 +17,16 @@ Functions from src/effect/lib are left to tools/dedup/share_lib.py, which
 links the library file itself.
 
 Each overlay is then built with `make verify-effect_NNN`. A copy that doesn't
-build or doesn't match is undone. --dry-run lists the copies without writing.
+build, doesn't match or adds a compiler warning is undone. An overlay that
+gained a copy is added to EFFECTS in the Makefile. Every candidate's result
+goes to build/dedup/propagate.json: "matched", "failed", or "not tried" with
+the reason; tools/agent/pick.py passes the reason on with the function.
+--new-since REF limits the run to copies of functions matched since REF, so
+a run of the agent loop only tries what it matched itself. --dry-run lists
+the copies without writing anything.
 
 Usage:
-    python3 tools/dedup/propagate.py [--asm-root DIR] [--dry-run] [effect_NNN ...]
+    python3 tools/dedup/propagate.py [--asm-root DIR] [--new-since REF] [--dry-run] [effect_NNN ...]
 """
 import argparse
 import json
@@ -32,6 +38,7 @@ from collections import defaultdict
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 GROUPS = os.path.join(ROOT, "build", "dedup", "groups.json")
+RESULTS = os.path.join(ROOT, "build", "dedup", "propagate.json")
 INS_RE = re.compile(r"^\s*/\*\s*[0-9A-F]+\s+([0-9A-F]{8})\s+[0-9A-F]{8}\s*\*/\s*(.*)$")
 SYM_RE = re.compile(r"(?<![\w.$%])([A-Za-z_][A-Za-z0-9_]*)")
 INCLUDE_ASM_RE = r'INCLUDE_ASM\("[^"]+",\s*%s\);[^\n]*\n'
@@ -196,9 +203,25 @@ def current_name(effect, addr, asm_name):
     return asm_name
 
 
-def candidates(groups, only):
+def asm_at(ref):
+    """Keys ("<asm folder>/<function>") that were INCLUDE_ASM at a git ref."""
+    r = subprocess.run(["git", "grep", "-h", "INCLUDE_ASM", ref, "--", "src"],
+                       cwd=ROOT, capture_output=True, text=True, check=True)
+    return {"%s/%s" % m for m in re.findall(r'INCLUDE_ASM\("([^"]+)",\s*(\w+)\)', r.stdout)}
+
+
+def candidates(groups, only, new_since=None):
+    """Copies to try per effect. With new_since (a set of keys that were asm
+    then), only groups whose C was written since are tried."""
     out = defaultdict(list)
     for grp in groups:
+        # A function matched since may already have been split again, which
+        # moves its asm from nonmatchings/ to matchings/.
+        if new_since is not None and not any(
+                m["state"] == "c"
+                and os.path.splitext(m["asm"])[0].replace("/matchings/", "/nonmatchings/") in new_since
+                for m in grp["members"]):
+            continue
         if grp["size"] <= 8:
             continue
         srcs = [m for m in grp["members"] if m["state"] == "c"]
@@ -310,31 +333,67 @@ def restore(snap):
             f.write(text)
 
 
+def key_of(member):
+    """The key tools/agent/pick.py and agent/state.json use for a function."""
+    return os.path.splitext(member["asm"])[0]
+
+
+def add_to_effects(effects):
+    """List effect overlays in the Makefile's EFFECTS, so make verify builds them."""
+    path = os.path.join(ROOT, "Makefile")
+    with open(path) as f:
+        text = f.read()
+    m = re.search(r"^EFFECTS \?= (.*)$", text, re.M)
+    listed = m.group(1).split()
+    extra = [e for e in sorted(effects) if e not in listed]
+    if extra:
+        text = text[:m.start(1)] + " ".join(listed + extra) + text[m.end(1):]
+        with open(path, "w") as f:
+            f.write(text)
+    return extra
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("effects", nargs="*")
     ap.add_argument("--asm-root", default=ROOT,
                     help="directory holding the asm/ tree groups.json was made from")
     ap.add_argument("--dry-run", action="store_true")
+    ap.add_argument("--new-since", metavar="REF",
+                    help="only copy C written since this git ref (functions matched since)")
     args = ap.parse_args()
     global ASM_ROOT
     ASM_ROOT = os.path.abspath(args.asm_root)
     with open(GROUPS) as f:
         groups = json.load(f)
-    work = candidates(groups, set(args.effects))
+    work = candidates(groups, set(args.effects),
+                      asm_at(args.new_since) if args.new_since else None)
+    results = []
+    touched = set()
+
+    def report(effect, dst, src, status, reason=None):
+        row = {"effect": effect, "addr": dst["addr"], "key": key_of(dst),
+               "from": "%s:%s" % (src["binary"], src["addr"]), "from_name": src["name"],
+               "status": status}
+        if reason:
+            row["reason"] = reason
+        results.append(row)
+        print(json.dumps(row))
+        sys.stdout.flush()
+
     for effect in sorted(work):
         copies = []
         for src, dst in work[effect]:
             c, err = plan_copy(src, dst)
             if err:
-                print(json.dumps({"effect": effect, "addr": dst["addr"], "skip": err}))
+                report(effect, dst, src, "not tried", err)
             else:
-                c["from"] = "%s:%s" % (src["binary"], src["addr"])
-                c["addr"] = dst["addr"]
+                c["src"] = src
+                c["dst"] = dst
                 copies.append(c)
         if args.dry_run or not copies:
             for c in copies:
-                print(json.dumps({"effect": effect, "addr": c["addr"], "from": c["from"]}))
+                report(effect, c["dst"], c["src"], "planned")
             continue
         paths = sorted({c["path"] for c in copies})
         snap = snapshot(paths)
@@ -361,9 +420,17 @@ def main():
                         continue
                     restore(one)
         for c in copies:
-            print(json.dumps({"effect": effect, "addr": c["addr"], "from": c["from"],
-                              "matched": c in kept}))
-        sys.stdout.flush()
+            if c in kept:
+                touched.add(effect)
+                report(effect, c["dst"], c["src"], "matched")
+            else:
+                report(effect, c["dst"], c["src"], "failed", "doesn't build or match as a copy")
+    if not args.dry_run:
+        extra = add_to_effects(touched)
+        if extra:
+            print(json.dumps({"added_to_EFFECTS": extra}))
+        with open(RESULTS, "w") as f:
+            json.dump(results, f, indent=1)
 
 
 if __name__ == "__main__":

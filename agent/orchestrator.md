@@ -48,6 +48,18 @@ for o in $(sed -n 's/^EFFECTS ?= //p' Makefile); do [ -d asm/ovl/$o ] || make sp
 Then `make verify`. If the baseline doesn't match, report
 which binaries mismatch and stop. Never start from a broken build.
 
+Then split every effect overlay that has no asm yet and survey the duplicates, so the batches
+match one copy of each function (see "Copies" below). Note the commit you started from:
+
+```
+for o in $(sed -n 's/^- name: \(effect_[0-9]*\)$/\1/p' config/ff8.yaml); do [ -d asm/ovl/$o ] || make split-$o >/dev/null; done
+python3 tools/dedup/fingerprint.py
+git rev-parse HEAD
+```
+
+If the survey fails, write that in the run log and carry on without it: `pick.py` then offers
+every function as before.
+
 ## 3. Work through functions
 
 1. `python3 tools/agent/pick.py next` shows what comes next. If it says
@@ -103,7 +115,22 @@ which binaries mismatch and stop. Never start from a broken build.
 5. If a hint round also fails and pi reported `complete_c: yes`, and `agent/review.md` allows
    a NON_MATCHING block, build one from `permuter/<name>/base.c`, check it, commit it, and
    record it as `nonmatching`. Change its `agent/pilot.md` row to say so.
-6. Use `skipped` for functions that need something the loop can't do (a config or splat
+6. Copies. Once the batches are done, give their matches' byte-identical copies in other effect
+   overlays the same C:
+
+   ```
+   python3 tools/dedup/fingerprint.py
+   python3 tools/dedup/propagate.py --new-since <the commit you started from>
+   ```
+
+   It copies each new match's C word for word onto its copies, renaming only symbols, keeps
+   a copy only when that overlay still matches with no new warning, and adds any overlay it
+   touched to `EFFECTS`. Review its diff yourself against `agent/review.md`, as for a
+   function: it is the review AGENTS.md requires. A copy that breaks a rule is undone with
+   `git checkout -- <file>` before you commit. Then commit what's left as one commit, staged by
+   name ("Copy matched C onto identical effect functions"). Copies aren't recorded in
+   `agent/state.json`; the pull request lists them per overlay.
+7. Use `skipped` for functions that need something the loop can't do (a config or splat
    change, a struct that touches many files), and say why in the note:
    `python3 tools/agent/pick.py record <key> --status skipped --note "<why>"`.
 
@@ -132,7 +159,8 @@ Never run two drivers at once.
    - anything unusual about the C: a cast or odd construct the match needs, a new struct
      view, a shared header it changed,
    - what review found and fixed or let through, and why.
-   Then list NON_MATCHING blocks, and skipped or stuck functions with the reason.
+   Then list the copies step 3.6 made, per overlay with the function each came from, then
+   NON_MATCHING blocks, and skipped or stuck functions with the reason.
    End the body with the line "make full: Match" once step 1 passed.
 5. Squash-merge the pull request into `main` (the repository allows only squash merges),
    with the title "Agent work <date>" and the SHA you pushed as the expected head. Merge only
@@ -142,6 +170,17 @@ Never run two drivers at once.
    request open and say so in the reply; the next run tries again in its step 1.
 6. Reply with a short summary: functions tried, matched, NON_MATCHING, stuck, skipped, which
    worker model got each, and anything a person needs to look at.
+
+## Copies
+
+Effect overlays carry many byte-identical copies of the same functions
+(`docs/dedup-phase0.md`). `tools/dedup/fingerprint.py` groups them into
+`build/dedup/groups.json`. While that file exists, `pick.py next` offers one function per
+group, with `"copies"`: how many copies are still asm, all covered by matching that one. A
+function whose copy already has C comes with `"copy_of"` naming it, and `"copy_note"` saying
+why `tools/dedup/propagate.py` couldn't just copy it (usually a prototype or type the target
+overlay lacks). The worker starts from that C (`agent/worker.md`). `make full` deletes
+`build/`, so the survey only lasts until Finish.
 
 ## Committing
 

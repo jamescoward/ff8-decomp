@@ -5,6 +5,7 @@
 #include "common.h"
 #include "effect/effect_095_C500.h"
 #include "effect.h"
+#include "effect/lib/step.h"
 
 INCLUDE_ASM("asm/ovl/effect_095/nonmatchings/effect_095_C500", func_8019C500);
 
@@ -295,7 +296,12 @@ INCLUDE_ASM("asm/ovl/effect_095/nonmatchings/effect_095_C500", func_801A1E7C);
 
 INCLUDE_ASM("asm/ovl/effect_095/nonmatchings/effect_095_C500", func_801A1ED4);
 
-INCLUDE_ASM("asm/ovl/effect_095/nonmatchings/effect_095_C500", func_801A1EF4);
+static void func_801A1EF4(EffectEntity *entity) {
+    if (effectStepCounter(entity) != 0) {
+        entity->flags |= EFFECT_FLAG_STOP;
+        entity->pc++;
+    }
+}
 
 void func_801A1F3C(void) {
 }
@@ -304,7 +310,12 @@ INCLUDE_ASM("asm/ovl/effect_095/nonmatchings/effect_095_C500", func_801A1F44);
 
 INCLUDE_ASM("asm/ovl/effect_095/nonmatchings/effect_095_C500", func_801A2114);
 
-INCLUDE_ASM("asm/ovl/effect_095/nonmatchings/effect_095_C500", func_801A2140);
+static void func_801A2140(EffectEntity *entity) {
+    if (effectStepCounter(entity) != 0) {
+        entity->flags |= EFFECT_FLAG_STOP;
+        entity->pc++;
+    }
+}
 
 void func_801A2188(void) {
 }
@@ -313,7 +324,12 @@ INCLUDE_ASM("asm/ovl/effect_095/nonmatchings/effect_095_C500", func_801A2190);
 
 INCLUDE_ASM("asm/ovl/effect_095/nonmatchings/effect_095_C500", func_801A232C);
 
-INCLUDE_ASM("asm/ovl/effect_095/nonmatchings/effect_095_C500", func_801A23E8);
+static void func_801A23E8(EffectEntity *entity) {
+    if (effectStepCounter(entity) != 0) {
+        entity->flags |= EFFECT_FLAG_STOP;
+        entity->pc++;
+    }
+}
 
 void func_801A2430(void) {
 }
@@ -333,7 +349,12 @@ INCLUDE_ASM("asm/ovl/effect_095/nonmatchings/effect_095_C500", func_801A276C);
 
 INCLUDE_ASM("asm/ovl/effect_095/nonmatchings/effect_095_C500", func_801A280C);
 
-INCLUDE_ASM("asm/ovl/effect_095/nonmatchings/effect_095_C500", func_801A282C);
+static void func_801A282C(EffectEntity *entity) {
+    if (effectStepCounter(entity) != 0) {
+        entity->flags |= EFFECT_FLAG_STOP;
+        entity->pc++;
+    }
+}
 
 void func_801A2874(void) {
 }

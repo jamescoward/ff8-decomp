@@ -22,6 +22,8 @@ repository itself, which is why the relay is there.
 | `tools/agent/pick.py` | Picks the next function; records results; `stats` for progress |
 | `tools/agent/lint.py` | Mechanical checks on the diff |
 | `tools/agent/setup-cloud.sh` | Container setup: toolchain, pi, disc from R2, verified build |
+| `tools/dedup/fingerprint.py` | Groups byte-identical functions across binaries, so a run matches one of each |
+| `tools/dedup/propagate.py` | Gives a new match's identical copies in effect overlays the same C |
 
 ## Pausing
 
