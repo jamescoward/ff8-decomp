@@ -9,6 +9,16 @@
   "status": "matched",
   "updated": "2026-11-28"
  },
+ "asm/ovl/battle/nonmatchings/bc_object10/func_800B66E0": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "haiku",
+  "notes": [
+   "Two-state step on the byte at arg0+0xD: state 0 stores func_8013E000(2) in D_800EF72C (later passed to func_800B2B68 as a pool) and falls through; state 1 writes 0xFF to byte 1 of the data at arg0+0x10, calls func_800B8F4C(0xF) and returns 2; otherwise returns 0."
+  ],
+  "status": "matched",
+  "updated": "2026-11-29"
+ },
  "asm/ovl/battle/nonmatchings/bc_object10/func_800B6764": {
   "attempts": 1,
   "best_diff": 0,
@@ -28,6 +38,16 @@
   ],
   "status": "matched",
   "updated": "2026-11-28"
+ },
+ "asm/ovl/battle/nonmatchings/bc_object10/func_800B8A98": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "haiku",
+  "notes": [
+   "Finds the node before position arg2 in the list at *arg1 via func_800B88E0, unlinks the following node, returns and clears its word at 0x4, and clears the list head when the list becomes empty."
+  ],
+  "status": "matched",
+  "updated": "2026-11-29"
  },
  "asm/ovl/battle/nonmatchings/bc_object10/func_800B91E4": {
   "attempts": 1,
@@ -95,6 +115,16 @@
   ],
   "status": "matched",
   "updated": "2026-11-28"
+ },
+ "asm/ovl/battle/nonmatchings/bc_object14/func_800C5A94": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "haiku",
+  "notes": [
+   "Walks the seven D_800EF2D0 slots; for each with flag 0x2 set calls func_800C5A34(slot, arg0, arg1) and returns 1 on the first non-zero result, else 0."
+  ],
+  "status": "matched",
+  "updated": "2026-11-29"
  },
  "asm/ovl/battle/nonmatchings/bc_object14/func_800C66E4": {
   "attempts": 1,
@@ -216,6 +246,16 @@
   "status": "skipped",
   "updated": "2026-11-28"
  },
+ "asm/ovl/battle/nonmatchings/bc_object17/func_800D0970": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "haiku",
+  "notes": [
+   "Sets g_activeDrawEnv to arg1, renders the display list via func_800D08E4(arg2), calls func_800D0904(arg0) and func_800DA5AC, then three bc_object20 helpers over two 0x20-byte stack buffers (the second unused by the callees) and D_800EF724."
+  ],
+  "status": "matched",
+  "updated": "2026-11-29"
+ },
  "asm/ovl/battle/nonmatchings/bc_object17/func_800D0B0C": {
   "attempts": 0,
   "notes": [
@@ -223,6 +263,16 @@
   ],
   "status": "skipped",
   "updated": "2026-11-28"
+ },
+ "asm/ovl/battle/nonmatchings/bc_object17/func_800D1654": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "haiku",
+  "notes": [
+   "Calls func_800B86C0 with three buffers and 0x14, then func_800D1648, sets bit 0x40 in the scratchpad halfword at 0x1F8003AE, initialises the four 8-byte D_80102E20 entries (0x4 = index, 0x6 = 0, 0x0 = 0) and clears the list head D_80102E18 and the byte D_80102E14."
+  ],
+  "status": "matched",
+  "updated": "2026-11-29"
  },
  "asm/ovl/battle/nonmatchings/bc_object18/func_800D3C14": {
   "attempts": 1,
@@ -290,6 +340,14 @@
   "status": "matched",
   "updated": "2026-11-28"
  },
+ "asm/ovl/battle/nonmatchings/bc_object20/func_800DB1BC": {
+  "attempts": 0,
+  "notes": [
+   "Uses $gp-relative scratchpad stores (battle threads point $gp at the scratchpad); can't be written in plain C until the project decides on a macro for it."
+  ],
+  "status": "skipped",
+  "updated": "2026-11-29"
+ },
  "asm/ovl/battle/nonmatchings/bc_object20/func_800DC030": {
   "attempts": 2,
   "best_diff": 12,
@@ -299,6 +357,16 @@
   ],
   "status": "nonmatching",
   "updated": "2026-11-28"
+ },
+ "asm/ovl/battle/nonmatchings/bc_object21/func_800DDEE0": {
+  "attempts": 2,
+  "best_diff": 0,
+  "model": "sonnet",
+  "notes": [
+   "Inside a critical section, takes the queued count from D_80103188 and, from the last queued byte to the first, calls startVibration(D_800ECA8C, byte, 0xFF) and then func_800DD208 (which clears the count) after each."
+  ],
+  "status": "matched",
+  "updated": "2026-11-29"
  },
  "asm/ovl/battle/nonmatchings/bc_object21/func_800DF6AC": {
   "attempts": 1,
@@ -310,6 +378,16 @@
   "status": "matched",
   "updated": "2026-11-28"
  },
+ "asm/ovl/battle/nonmatchings/bc_object21/func_800DF718": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "haiku",
+  "notes": [
+   "Reads func_800DA62C(0) into D_80103230 and, for each changed bit 3-6, clears byte 0x64+bit in each of the three 0x6C-byte entries of D_80103420."
+  ],
+  "status": "matched",
+  "updated": "2026-11-29"
+ },
  "asm/ovl/battle/nonmatchings/bc_object22/func_800E1480": {
   "attempts": 0,
   "notes": [
@@ -317,6 +395,16 @@
   ],
   "status": "skipped",
   "updated": "2026-11-28"
+ },
+ "asm/ovl/battle/nonmatchings/bc_object9/func_800B2A84": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "haiku",
+  "notes": [
+   "Takes an entry from a pool via func_800B2A38, sets bit 0 of its flags, clears 0x2 and 0x4, stores arg1 at 0x8, appends it to the list whose head and tail are at arg0+0 and arg0+4, returns it or NULL."
+  ],
+  "status": "matched",
+  "updated": "2026-11-29"
  },
  "asm/ovl/battle/nonmatchings/bc_object9/func_800B3534": {
   "attempts": 1,
