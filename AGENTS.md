@@ -34,7 +34,12 @@ INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object10", func_800B49D8);
 ```
 
 The normal build uses the asm and still matches. `make NON_MATCHING=1` builds the C, and must
-compile and link. A NON_MATCHING function is still unfinished: turning it into a real match is
+compile and link.
+
+One kind of function skips the matching attempt and goes straight to this form: battle code
+that reads or writes the scratchpad through `$gp`. Battle threads point `$gp` at `0x1F800390`,
+and no C allowed here compiles to `$gp`-relative access with this toolchain. The C reaches the
+same memory through `getScratchAddr(0xE4)` and a struct view named after the function. A NON_MATCHING function is still unfinished: turning it into a real match is
 always welcome. Upstream doesn't accept this pattern, so keep these commits separate from
 matched ones if you plan to send work upstream.
 
