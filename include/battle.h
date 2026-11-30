@@ -759,6 +759,8 @@ extern u8              D_800E3CE8;
 extern u8              D_800E3CEC[];
 extern u8              D_800E3CF0;
 extern u8              D_800E3CF1;
+extern CVECTOR D_800E3D10;
+extern CVECTOR D_800E3E80;
 extern D_800ECC48_Struct D_800ECC48[];
 extern BattleSystem    D_800ED148;
 extern BattleCmdBuf    D_800EE4C0;
@@ -880,8 +882,15 @@ typedef struct BattleEffectSlot {
                                         with. */
     /* 0x24 */ s16 unk024;
     /* 0x26 */ s16 unk026;
-    /* 0x28 */ u32 unk028;         /**< Packed RGB the textured prims are drawn with. */
-    /* 0x2C */ u8 pad02C[0x36 - 0x2C];
+    /* 0x28 */ union {
+        /* 0x00 */ u32 word;
+        /* 0x00 */ CVECTOR cv;
+    } unk028;                      /**< Packed RGB the textured prims are drawn with. */
+    /* 0x2C */ union {
+        /* 0x00 */ u32 word;
+        /* 0x00 */ CVECTOR cv;
+    } unk02C;
+    /* 0x30 */ u8 pad030[0x36 - 0x30];
     /* 0x36 */ u16 unk036;
     /* 0x38 */ u8 pad038[0x3C - 0x38];
     /* 0x3C */ s16 unk03C;         /**< Its distance above @c unk036 sizes the draw list. */
@@ -908,6 +917,7 @@ extern BattleEffectSlot D_800EF2D0[7];
 #define BATTLE_SLOT_FLAG_UNK02 0x2
 #define BATTLE_SLOT_FLAG_UNK04 0x4
 #define BATTLE_SLOT_FLAG_UNK20 0x20
+#define BATTLE_SLOT_UNK02_FLAG_UNK80 0x80
 #define FUNC_800C26B0_SLOT_FLAG_UNK08 0x8
 
 /**
