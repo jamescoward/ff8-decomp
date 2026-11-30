@@ -99,6 +99,37 @@ typedef struct {
     /** 0x0A */ u8 unkA;
 } func_800D3164_view;
 
+typedef struct {
+    /** 0x00 */ u32 unk0;
+    /** 0x04 */ u32 unk4;
+    /** 0x08 */ u32 unk8;
+    /** 0x0C */ u32 unkC;
+    /** 0x10 */ union {
+        /** 0x0 */ u32 word;
+        struct {
+            /** 0x0 */ u8 pad0[3];
+            /** 0x3 */ u8 unk13;
+        } bytes;
+    } unk10;
+} func_800D0C3C_block;
+
+typedef struct {
+    /** 0x00 */ u32 unk0;
+    /** 0x04 */ u32 unk4;
+    /** 0x08 */ u8 pad08[8];
+    /** 0x10 */ u32 unk10;
+    /** 0x14 */ u32 unk14;
+    /** 0x18 */ u32 unk18;
+    /** 0x1C */ u16 unk1C;
+    /** 0x1E */ u16 unk1E;
+    /** 0x20 */ u32 unk20;
+    /** 0x24 */ u8 pad24[0x09];
+    /** 0x2D */ u8 unk2D;
+    /** 0x2E */ u8 unk2E;
+    /** 0x2F */ u8 pad2F[0x19];
+    /** 0x48 */ func_800D0C3C_block unk48[2];
+} func_800D0C3C_scratch;
+
 static void func_800D30B8(D_80103420_Struct *arg0, s32 arg1);
 
 extern D_80102E20_Struct D_80102E20[];
@@ -259,7 +290,40 @@ INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object17", func_800D0B0C);
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object17", func_800D0B24);
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object17", func_800D0C3C);
+void func_800D0C3C(void) {
+    func_800D0C3C_block *block;
+    func_800D0C3C_scratch *spad;
+
+    block = &((func_800D0C3C_scratch *)getScratchAddr(0xE4))->unk48[0];
+    spad = (func_800D0C3C_scratch *)getScratchAddr(0xE4);
+    block->unk8 = 0xF00118;
+    block->unk4 = 0xF00118;
+    block->unk0 = 0x100018;
+    block->unk10.word &= ~0xF0;
+    block->unk10.bytes.unk13 = 0;
+    block = &spad->unk48[1];
+    block->unk8 = 0xF00100;
+    block->unk4 = 0xF00100;
+    block->unk0 = 0x100018;
+    block->unk10.word &= ~0xF0;
+    block->unk10.bytes.unk13 = 0;
+    spad->unk1C = 0;
+    spad->unk2E = 0;
+    spad->unk2D = 4;
+    func_800CF4D4(0x1000);
+    if (g_gameState.config.flags & CONFIG_UNK_10) {
+        spad->unk20 = (spad->unk20 & ~0xF) | 1;
+    } else {
+        spad->unk20 &= ~0xF;
+    }
+    spad->unk4 = 0;
+    spad->unk10 = 0;
+    spad->unk14 = 0;
+    spad->unk18 = 0;
+    spad->unk1E = 0;
+    spad->unk20 &= ~0xF0;
+    func_800CEC58(g_gameState.mainData.playTimeSeconds & 0x7FFF);
+}
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object17", func_800D0D54);
 
