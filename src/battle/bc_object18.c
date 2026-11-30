@@ -1,6 +1,7 @@
 #include "common.h"
 #include "gamestate.h"
 #include "battle.h"
+#include "battle/bc_object4.h"
 #include "battle/bc_object16.h"
 #include "battle/bc_object18.h"
 #include "battle/bc_object21.h"
@@ -57,6 +58,10 @@ extern D_80103308_Struct D_80103308;
 #define FUNC_800D5580_FLAG_3_4 0x04
 #define FUNC_800D5580_FLAG_3_20 0x20
 
+#define FUNC_800D4630_FLAG_3_2 0x02
+#define FUNC_800D4630_FLAG_3_8 0x08
+#define FUNC_800D4630_FLAG_3_10 0x10
+
 #define FUNC_800D6294_FLAG_40 0x40
 
 typedef struct {
@@ -95,6 +100,24 @@ typedef struct func_800D6294_entry {
     /** 0x12 */ u8 unk12;
     /** 0x13 */ u8 unk13;
 } func_800D6294_entry;
+
+typedef struct {
+    /** 0x00 */ u8 pad00[0x14];
+    /** 0x14 */ s8 unk14;
+    /** 0x15 */ u8 pad15[6];
+    /** 0x1B */ u8 unk1B;
+    /** 0x1C */ u8 unk1C;
+    /** 0x1D */ u8 pad1D[3];
+    /** 0x20 */ u8 unk20;
+} func_800D4630_arg0;
+
+typedef struct {
+    /** 0x00 */ u8 pad00[0x5A];
+    /** 0x5A */ u8 unk5A;
+    /** 0x5B */ u8 unk5B;
+} func_800D4630_arg2;
+
+static s32 func_800D4630(func_800D4630_arg0 *arg0, func_800D5580_arg2 *arg1, func_800D4630_arg2 *arg2);
 
 /**
  * @brief Initialize 3 entries in D_80103420 table and register task handlers.
@@ -472,7 +495,45 @@ void func_800D4264(s32 a0) {
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object18", func_800D4294);
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object18", func_800D4630);
+static s32 func_800D4630(func_800D4630_arg0 *arg0, func_800D5580_arg2 *arg1, func_800D4630_arg2 *arg2) {
+    s32 result;
+    s32 count;
+
+    result = 0;
+    if (!(arg1->unk3 & FUNC_800D4630_FLAG_3_2)) {
+        if (arg1->unk3 & FUNC_800D4630_FLAG_3_8) {
+            count = func_800A8AFC(arg0->unk14);
+            if (count != arg0->unk1B) {
+                arg2->unk5B = 0;
+            }
+            if (arg2->unk5B >= count) {
+                arg2->unk5B = count - 1;
+            }
+            arg0->unk1B = count;
+            arg0->unk1C = 7;
+            arg0->unk20 = 0x4C;
+            if (arg0->unk1B != 0) {
+                result = 1;
+            }
+        }
+        if (arg1->unk3 & FUNC_800D4630_FLAG_3_10) {
+            count = func_800A8B7C(arg0->unk14);
+            if (count != arg0->unk1B) {
+                arg2->unk5A = 0;
+            }
+            if (arg2->unk5A >= count) {
+                arg2->unk5A = count - 1;
+            }
+            arg0->unk1B = count;
+            arg0->unk1C = 6;
+            arg0->unk20 = 0x4A;
+            if (arg0->unk1B != 0) {
+                result = 1;
+            }
+        }
+    }
+    return result;
+}
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object18", func_800D475C);
 
