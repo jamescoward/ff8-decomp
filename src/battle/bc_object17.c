@@ -23,6 +23,7 @@ extern D_80103420_Struct D_80103420[];
 s32 func_800D134C(void);
 void intToDecStringShort(s32, u8 *, s32);
 void replaceLeadingZeros(u8 *, s32, s32, s32);
+static TSPRT *func_800D2A48(D_80103420_Struct *arg0, u32 *arg1, TSPRT *arg2, s32 arg3);
 /**
  * Declared here with the return type the code really has. The definition in
  * bc_object10.c is void but still leaves the pointer as its result, and it
@@ -80,6 +81,21 @@ typedef struct {
     /** 0x44 */ u16 unk44;
     /** 0x46 */ u16 unk46;
 } func_800D1E74_scratch;
+
+typedef struct {
+    /** 0x00 */ u8 pad0[0x21];
+    /** 0x21 */ u8 unk21;
+    /** 0x22 */ u8 pad22[0x1A];
+    /** 0x3C */ s16 unk3C;
+    /** 0x3E */ s16 unk3E;
+    /** 0x40 */ s16 unk40;
+    /** 0x42 */ s16 unk42;
+} func_800D2F14_scratch;
+
+typedef struct {
+    /** 0x0 */ u8 pad0[4];
+    /** 0x4 */ s16 unk4;
+} func_800D2F14_view;
 
 typedef struct func_800D1E74_arg2 {
     /** 0x00 */ u8 pad0[8];
@@ -772,7 +788,37 @@ void func_800D2EF4(s32 a0) {
     func_800D2DD4(a0, 1);
 }
 
+#ifdef NON_MATCHING
+TSPRT *func_800D2F14(u32 *arg0, TSPRT *arg1, void *arg2, s32 arg3) {
+    func_800D2F14_scratch *spad;
+    func_800D2F14_view *state;
+    TSPRT *prim;
+    s32 i;
+
+    prim = arg1;
+    spad = (func_800D2F14_scratch *)getScratchAddr(0xE4);
+    if (spad->unk21 != 0) {
+        for (i = 0; i < 3; i++) {
+            D_80103420[i].unk50 = D_80103420[i].unk51;
+        }
+    }
+    state = (func_800D2F14_view *)D_801032F8;
+    if (state->unk4 >= 0x1000) {
+        spad->unk3C = 122;
+        spad->unk3E = 165;
+        spad->unk40 = 190;
+        spad->unk42 = 51;
+        for (i = 0; i < 3; i++) {
+            if (D_80103420[i].unk49 == 1 && D_80103420[i].unk50 != 0) {
+                prim = func_800D2A48(&D_80103420[i], arg0, prim, arg3);
+            }
+        }
+    }
+    return prim;
+}
+#else
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object17", func_800D2F14);
+#endif
 
 /**
  * @brief Initialize entity fields and call func_800D422C.
