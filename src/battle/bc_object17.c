@@ -695,7 +695,7 @@ INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object17", func_800D2DD4);
  *
  * @param a0 First argument passed through.
  */
-void func_800D2ED4(s32 a0) {
+void func_800D2ED4(RECT *a0) {
     func_800D2DD4(a0, 0);
 }
 
