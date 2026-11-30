@@ -112,7 +112,9 @@ every function as before.
 4. Hint rounds, for at most 3 functions per run: a function this run left `stuck` with a
    best diff of 20 or less. Read its target asm and `permuter/<name>/base.c`, write a
    concrete hint (which construct the compiler wants, what to change), and run:
-   `python3 tools/agent/pi_pilot.py --key <key> --model opencode/deepseek-v4-pro --tries 1 --hint "<hint>" --commit`
+   `python3 tools/agent/pi_pilot.py --key <key> --model opencode/deepseek-v4.1-flash --tries 2 --hint "<hint>" --commit`
+   Hint rounds use flash, not a larger model: flash is cheap and fast enough that more
+   attempts beat one slower, dearer one.
    The same exit statuses apply. If the diff is 3 or less after that, you may let it run
    `timeout 600 ./permute.sh --run -j2 --asm-dir <folder> <name>` once.
 5. If a hint round also fails and pi reported `complete_c: yes`, and `agent/review.md` allows
@@ -147,7 +149,7 @@ Never run two drivers at once.
    EFFECTS=all`, and treat a mismatch the same way.
 2. Add a "Run summary" section under the run log table for this run, below earlier runs'
    summaries: matches per model, match rate by size band (under 0x100, 0x100-0x300,
-   larger), how often the second flash run or the pro hint round matched what the first
+   larger), how often the second flash run or the hint round matched what the first
    flash run didn't, the most common reasons for review rejections (by the driver's Opus
    review and by your check), and the cost: pi and review spend for the run (the batch
    `cost:` lines added up), and per matched function. Commit `agent/state.json` and `agent/pilot.md` together
