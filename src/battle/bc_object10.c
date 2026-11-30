@@ -1,5 +1,6 @@
 #include "common.h"
 #include "battle.h"
+#include "effect.h"
 #include "battle/bc_object9.h"
 #include "battle/bc_object10.h"
 #include "battle/bc_object13.h"
@@ -32,6 +33,8 @@ extern u8 D_800F0840[];
 extern u8 D_800F1668[];
 extern u8 D_800E3DA8[];
 extern u8 D_800F0854[];
+extern u16 D_800F0856;
+extern u8 D_800F0858;
 extern u8 *D_800F085C;
 extern u8 D_80170000[];
 extern u8 D_800F0278[];
@@ -48,6 +51,7 @@ extern s8 D_800F1A2C;
 
 void func_800B5B48(void);
 void func_800B8314(void);
+void func_800BABC0(u8 *arg0, s32 arg1);
 s32 func_800B8B60(s32 a0, s32 *a1);
 void *func_8013E000(s32);
 
@@ -92,11 +96,19 @@ s32 func_800B8944(func_800B88A0_arg0 *arg0, func_800B8A98_Node **arg1, s32 arg2)
 typedef struct D_800F05F0_Entry {
     /** 0x00 */ u8 unk0;
     /** 0x01 */ u8 unk1;
-    /** 0x02 */ u8 pad2[2];
+    /** 0x02 */ u16 unk2;
     /** 0x04 */ s32 unk4;
     /** 0x08 */ s32 unk8;
-    /** 0x0C */ u8 *unkC;
-    /** 0x10 */ u8 pad10[0x24];
+    /** 0x0C */ union {
+        struct {
+            /** 0x0C */ u8 *unkC;
+            /** 0x10 */ u8 *unk10;
+        } ptr;
+        /** 0x0C */ EffectMesh mesh;
+    } unkC;
+    /** 0x1C */ u8 pad1C[0x8];
+    /** 0x24 */ u8 unk24;
+    /** 0x25 */ u8 pad25[0xF];
 } D_800F05F0_Entry;
 
 #define D_800F05F0_COUNT 11
@@ -963,12 +975,12 @@ static D_800F05F0_Entry *func_800B96EC(D_800F05F0_Entry *arg0, func_800B96EC_arg
     entry = func_800B91E4();
     *entry = *arg0;
     entry->unk1 = 3;
-    func_800B3574(D_800F082C, arg0->unkC, arg0->unk4);
-    entry->unkC = D_800F082C;
+    func_800B3574(D_800F082C, arg0->unkC.ptr.unkC, arg0->unk4);
+    entry->unkC.ptr.unkC = D_800F082C;
     D_800F082C = (u8 *)(((u32)D_800F082C + arg0->unk4 + 3) & ~3); // The pointer goes through an integer to mask it; pointers are 32 bits wide.
     arg1->unk0 = entry->unk0;
     arg1->unk1 = 2;
-    arg1->unk4 = &entry->unkC;
+    arg1->unk4 = &entry->unkC.ptr.unkC;
     return entry;
 }
 
@@ -1029,7 +1041,36 @@ void func_800BAAC8(s32 arg0, s32 arg1, s32 arg2) {
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object10", func_800BABC0);
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object10", func_800BAD28);
+void func_800BAD28(EffectMesh *arg0) {
+    D_800F05F0_Entry *entry;
+    D_800F05F0_Entry *scan;
+    s32 i;
+
+    entry = D_800F05F0;
+    for (i = 0; i < D_800F05F0_COUNT; i++) {
+        if (&entry->unkC.mesh == arg0) {
+            break;
+        }
+        // The match needs the pointer walk; indexing rebuilds the pointer after the loop.
+        entry++;
+    }
+    if (entry->unk1 != 3) {
+        return;
+    }
+    func_800BABC0(entry->unkC.ptr.unkC, entry->unk4);
+    entry->unk1 = 0;
+    for (i = 0; i < D_800F05F0_COUNT; i++) {
+        scan = &D_800F05F0[i];
+        if (scan->unk1 == 3 && scan->unk0 == entry->unk0) {
+            return;
+        }
+    }
+    func_800BABC0(entry->unkC.ptr.unk10, entry->unk8);
+    D_800F0856 &= ~entry->unk2;
+    if (entry->unk24 != 0xFF) {
+        D_800F0858 &= ~(1 << entry->unk24);
+    }
+}
 
 /**
  * @brief Clear the active byte of entries matching a given ID.
