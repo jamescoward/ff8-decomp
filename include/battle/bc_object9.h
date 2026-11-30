@@ -108,6 +108,8 @@ void func_800B36B8(s32 size);
  */
 void *func_800B2C58(void *task);
 
+void func_800B3574(u8 *dst, u8 *src, s32 size);
+
 s32 func_800B2C80(func_800B2A84_Node *arg0);
 
 s32 func_800B2E04(u8 *arg0, s32 arg1, s32 arg2, s32 arg3);

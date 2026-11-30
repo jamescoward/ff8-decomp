@@ -26,12 +26,12 @@ extern u8 D_800F02F8[];
 extern u8 D_800F0308[];
 extern u8 D_800F0408[];
 extern u8 D_800F0578[];
-extern u8 D_800F082C[];
-extern u8 D_800F085C[];
+extern u8 *D_800F082C;
 extern func_800B2A84_List D_800F0830;
 extern u8 D_800F1668[];
 extern u8 D_800E3DA8[];
 extern u8 D_800F0854[];
+extern u8 *D_800F085C;
 extern u8 D_80170000[];
 extern u8 D_800F0278[];
 extern u8 D_800EF7F8[];
@@ -91,12 +91,25 @@ s32 func_800B8944(func_800B88A0_arg0 *arg0, func_800B8A98_Node **arg1, s32 arg2)
 typedef struct D_800F05F0_Entry {
     /** 0x00 */ u8 unk0;
     /** 0x01 */ u8 unk1;
-    /** 0x02 */ u8 pad2[0x32];
+    /** 0x02 */ u8 pad2[2];
+    /** 0x04 */ s32 unk4;
+    /** 0x08 */ s32 unk8;
+    /** 0x0C */ u8 *unkC;
+    /** 0x10 */ u8 pad10[0x24];
 } D_800F05F0_Entry;
 
 #define D_800F05F0_COUNT 11
 
 extern D_800F05F0_Entry D_800F05F0[D_800F05F0_COUNT];
+
+typedef struct func_800B96EC_arg1 {
+    /** 0x0 */ u8 unk0;
+    /** 0x1 */ u8 unk1;
+    /** 0x2 */ u8 pad2[2];
+    /** 0x4 */ u8 **unk4;
+} func_800B96EC_arg1;
+
+static D_800F05F0_Entry *func_800B96EC(D_800F05F0_Entry *arg0, func_800B96EC_arg1 *arg1);
 
 typedef struct func_800B6764_arg0 {
     /** 0x00 */ u8 unk0;
@@ -882,7 +895,7 @@ void func_800B9174(u8 *a0) {
     s32 val = *(s32 *)(a0 - 4);
     if (*(u16 *)D_800F0854 < val) {
         *(u16 *)D_800F0854 = val;
-        *(s32 *)D_800F085C = (s32)D_80170000 - *(u16 *)D_800F0854 * 8;
+        D_800F085C = D_80170000 - *(u16 *)D_800F0854 * 8;
     }
 }
 
@@ -892,7 +905,7 @@ void func_800B9174(u8 *a0) {
  * @param size Byte count to align.
  */
 void func_800B91B4(s32 size) {
-    *(s32 *)D_800F082C = (size + 3) & ~3;
+    D_800F082C = (u8 *)((size + 3) & ~3); // The aligned byte count serves as the next block's address.
 }
 
 /**
@@ -901,7 +914,7 @@ void func_800B91B4(s32 size) {
  * @return D_800F085C - D_800F082C.
  */
 s32 func_800B91CC(void) {
-    return *(s32 *)D_800F085C - *(s32 *)D_800F082C;
+    return D_800F085C - D_800F082C;
 }
 
 /**
@@ -927,7 +940,20 @@ INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object10", func_800B921C);
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object10", func_800B9518);
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object10", func_800B96EC);
+static D_800F05F0_Entry *func_800B96EC(D_800F05F0_Entry *arg0, func_800B96EC_arg1 *arg1) {
+    D_800F05F0_Entry *entry;
+
+    entry = func_800B91E4();
+    *entry = *arg0;
+    entry->unk1 = 3;
+    func_800B3574(D_800F082C, arg0->unkC, arg0->unk4);
+    entry->unkC = D_800F082C;
+    D_800F082C = (u8 *)(((u32)D_800F082C + arg0->unk4 + 3) & ~3); // The pointer goes through an integer to mask it; pointers are 32 bits wide.
+    arg1->unk0 = entry->unk0;
+    arg1->unk1 = 2;
+    arg1->unk4 = &entry->unkC;
+    return entry;
+}
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object10", func_800B97D8);
 
