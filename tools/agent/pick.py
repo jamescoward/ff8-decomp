@@ -38,7 +38,7 @@ with "copy_of" naming that copy (a matched one when there is one, marked
 its results (build/dedup/propagate.json) say so.
 
 Usage:
-    python3 tools/agent/pick.py next [--count N] [--max-attempts N]
+    python3 tools/agent/pick.py next [--count N] [--max-attempts N] [--key KEY]
     python3 tools/agent/pick.py record KEY --status STATUS [--model M]
                                        [--attempts N] [--best N] [--note TEXT]
     python3 tools/agent/pick.py stats
@@ -283,13 +283,16 @@ def cmd_next(args):
     seen = traced()
     candidates = []
     for item in items:
+        if args.key and item["key"] != args.key:
+            continue
         entry = state.get(item["key"], {})
         status = entry.get("status")
         if status in ("in_progress", "matched"):
             continue
         if status == "skipped" and not (skipped_for_gp(entry) and gp_scratch(item["folder"], item["name"])):
             continue
-        if status in ("stuck", "nonmatching") and entry.get("attempts", 0) >= args.max_attempts:
+        # A function asked for by key (a hint round) may already be past the limit.
+        if not args.key and status in ("stuck", "nonmatching") and entry.get("attempts", 0) >= args.max_attempts:
             continue
         item["size"] = size_of(item["folder"], item["name"])
         item["needs_split"] = item["size"] is None
@@ -325,7 +328,7 @@ def cmd_next(args):
         i["size"] if i["size"] is not None else 1 << 30,
         i["key"],
     ))
-    if groups:
+    if groups and not args.key:
         seen_groups = set()
         unique = []
         for item in candidates:
@@ -387,6 +390,7 @@ def main():
     n.add_argument("--count", type=int, default=1)
     n.add_argument("--max-attempts", type=int, default=3)
     n.add_argument("--include-suspects", action="store_true")
+    n.add_argument("--key", help="only this function, wherever it would sort")
     r = sub.add_parser("record")
     r.add_argument("key")
     r.add_argument("--status", required=True, choices=STATUSES)
