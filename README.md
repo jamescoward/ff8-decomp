@@ -10,6 +10,19 @@
 
 This is a work-in-progress decompilation project of Final Fantasy VIII (PS1, USA `SLUS_008.92`).
 
+## This fork
+
+This fork works towards a native port of the game, starting with the New Nintendo 3DS. It
+keeps the matching build: every binary still has to rebuild byte for byte. On top of that, a
+function that won't match can get complete C behind a `NON_MATCHING` guard, so the port has
+C for everything while the normal build keeps using the original asm.
+
+The port will replace the Psy-Q SDK, so game code reaches the hardware only through the SDK
+and uses symbols, never raw PSX addresses. `python3 tools/progress.py` counts matched
+functions, NON_MATCHING ones and lines with raw addresses for each binary, and
+`tools/emu/nonmatching.py` checks a NON_MATCHING function against the original in the
+emulator. [AGENTS.md](AGENTS.md) has the rules.
+
 ## Progress
 
 A more detailed progress report is available on [decomp.dev](https://decomp.dev/roengstrom/ff8-decomp)

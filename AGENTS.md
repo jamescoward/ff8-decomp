@@ -34,7 +34,9 @@ INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object10", func_800B49D8);
 ```
 
 The normal build uses the asm and still matches. `make NON_MATCHING=1` builds the C, and must
-compile and link.
+compile and link. Compiling only shows the C is valid, not that it behaves like the asm.
+`tools/emu/nonmatching.py` plays a schedule in the emulator twice, once with the original code
+and once with the function's C, and compares the screenshots.
 
 One kind of function skips the matching attempt and goes straight to this form: battle code
 that reads or writes the scratchpad through `$gp`. Battle threads point `$gp` at `0x1F800390`,
@@ -81,9 +83,10 @@ matched ones if you plan to send work upstream.
 | `make check` | Audit symbol declarations (`ARGS=<area>` narrows it). |
 | `./permute.sh <func>` | Set up `permuter/<func>/` for one function (see below). |
 
-The Makefile does not track header dependencies. After editing a header, delete the built
-objects of every binary whose sources include it, or run `make full`. Otherwise `make verify`
-can report a match from stale objects.
+Each C object records the headers and asm files it was built from in a `.dep` file next to it,
+so editing a header, or `make split` rewriting `asm/`, rebuilds the objects that use them.
+Switching `NON_MATCHING=1` on or off rebuilds the objects whose source has NON_MATCHING code.
+An object built before this tracking existed has no `.dep` yet; run `make full` once.
 
 By default only the effect overlays listed in `EFFECTS` in the Makefile are built. When you
 start on a new effect overlay, add it to that list. A change to anything every effect overlay

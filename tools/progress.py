@@ -1,10 +1,19 @@
 #!/usr/bin/env python3
-"""Print decomp progress as a markdown table for updating the README."""
+"""Print decomp progress as a markdown table for updating the README.
+
+C counts functions whose C matches. NON_MATCHING counts functions that have complete C
+behind the NON_MATCHING guard but still build from asm, so they are in ASM as well.
+Raw addresses counts the lines of C that use a raw PSX address, which a port has to replace
+with a symbol (the same rule as tools/agent/lint.py).
+"""
 
 import glob
 import os
 import re
 import sys
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "agent"))
+from lint import RAW_ADDRESS_RE  # noqa: E402
 
 # Overlay names in display order, with file extensions
 MENU_OVERLAYS = [
@@ -58,10 +67,17 @@ OVERLAY_SRC_GLOBS = {
 }
 
 
+def count_raw_addresses(content):
+    """Lines of C, outside comments and INCLUDE_ASM, that use a raw PSX address."""
+    code = re.sub(r"/\*.*?\*/", lambda m: "\n" * m.group(0).count("\n"), content, flags=re.S)
+    return sum(1 for line in code.split("\n")
+               if "INCLUDE_ASM" not in line and RAW_ADDRESS_RE.search(line.split("//")[0]))
+
+
 def count_functions_in_file(filepath):
     """Count C function definitions and INCLUDE_ASM macros in a .c file.
 
-    Returns (c_count, asm_count).
+    Returns (c_count, nonmatching_count, asm_count, raw_address_count).
     """
     with open(filepath) as f:
         content = f.read()
@@ -70,10 +86,17 @@ def count_functions_in_file(filepath):
 
     lines = content.split("\n")
     c_count = 0
+    nonmatching_count = 0
+    in_nonmatching = False
     i = 0
     while i < len(lines):
         line = lines[i]
         stripped = line.strip()
+
+        if re.match(r"#\s*ifdef\s+NON_MATCHING\b", stripped):
+            in_nonmatching = True
+        elif re.match(r"#\s*(else|endif)\b", stripped):
+            in_nonmatching = False
 
         # Skip INCLUDE_ASM lines
         if "INCLUDE_ASM(" in stripped:
@@ -108,11 +131,14 @@ def count_functions_in_file(filepath):
                 if first_word not in (
                     "if", "else", "for", "while", "switch", "do", "return", "{", "}",
                 ):
-                    c_count += 1
+                    if in_nonmatching:
+                        nonmatching_count += 1
+                    else:
+                        c_count += 1
 
         i += 1
 
-    return c_count, asm_count
+    return c_count, nonmatching_count, asm_count, count_raw_addresses(content)
 
 
 
@@ -132,45 +158,38 @@ def main():
 
     all_overlay_files = {f for files in overlay_sources.values() for f in files}
 
+    def count(files):
+        totals = [0, 0, 0, 0]
+        for f in files:
+            totals = [t + n for t, n in zip(totals, count_functions_in_file(f))]
+        return totals
+
     # Main binary: src/*.c minus anything claimed by an overlay.
-    c, asm = 0, 0
-    for f in sorted(glob.glob("src/*.c")):
-        if f in all_overlay_files:
-            continue
-        fc, fa = count_functions_in_file(f)
-        c += fc
-        asm += fa
-    rows.append(("SLUS_008.92", c, asm, c + asm))
+    rows.append(("SLUS_008.92", *count(f for f in sorted(glob.glob("src/*.c"))
+                                       if f not in all_overlay_files)))
 
     # Overlays: count from their own source files.
     for name in MENU_OVERLAYS + CODE_OVERLAYS:
-        c, asm = 0, 0
-        for f in overlay_sources[name]:
-            fc, fa = count_functions_in_file(f)
-            c += fc
-            asm += fa
-        ext = OVERLAY_EXT[name]
-        rows.append((f"{name}.{ext}", c, asm, c + asm))
+        rows.append((f"{name}.{OVERLAY_EXT[name]}", *count(overlay_sources[name])))
 
     # Print markdown table
-    print("| Binary | C | ASM | Total | % Decomped |")
-    print("|--------|---|-----|-------|------------|")
+    print("| Binary | C | NON_MATCHING | ASM | Total | % Decomped | % In C | Raw addresses |")
+    print("|--------|---|--------------|-----|-------|------------|--------|---------------|")
 
-    grand_c = 0
-    grand_asm = 0
-    grand_total = 0
-    for name, c, asm, total in rows:
-        pct = (c / total * 100) if total > 0 else 0
-        print(f"| `{name}` | {c} | {asm} | {total} | {pct:.1f}% |")
-        grand_c += c
-        grand_asm += asm
-        grand_total += total
+    def pct(n, total):
+        return (n / total * 100) if total > 0 else 0
 
-    grand_pct = (grand_c / grand_total * 100) if grand_total > 0 else 0
-    print(
-        f"| **Total** | **{grand_c}** | **{grand_asm}** | "
-        f"**{grand_total}** | **{grand_pct:.1f}%** |"
-    )
+    grand = [0, 0, 0, 0]
+    for name, c, nm, asm, raw in rows:
+        total = c + asm
+        print(f"| `{name}` | {c} | {nm} | {asm} | {total} | {pct(c, total):.1f}% | "
+              f"{pct(c + nm, total):.1f}% | {raw} |")
+        grand = [g + n for g, n in zip(grand, (c, nm, asm, raw))]
+
+    c, nm, asm, raw = grand
+    total = c + asm
+    print(f"| **Total** | **{c}** | **{nm}** | **{asm}** | **{total}** | "
+          f"**{pct(c, total):.1f}%** | **{pct(c + nm, total):.1f}%** | **{raw}** |")
 
 
 if __name__ == "__main__":

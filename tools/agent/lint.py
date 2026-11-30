@@ -14,9 +14,11 @@ import re
 import subprocess
 import sys
 
+# Raw PSX RAM, scratchpad or hardware register addresses instead of symbols.
+RAW_ADDRESS_RE = re.compile(r"\b0x(80|A0|1[fF]80)[0-9A-Fa-f]{4,6}\b")
+
 ERRORS = [
-    # Raw PSX RAM, scratchpad or hardware register addresses instead of symbols.
-    (re.compile(r"\b0x(80|A0|1[fF]80)[0-9A-Fa-f]{4,6}\b"), "raw PSX address; use a symbol"),
+    (RAW_ADDRESS_RE, "raw PSX address; use a symbol"),
     (re.compile(r"\b(__asm__|asm)\s*(volatile\s*)?\("), "inline asm"),
     (re.compile(r"\bregister\b.*\b(asm|__asm__)\s*\("), "register pinning"),
     (re.compile(r"\bNONMATCHING\b"), "use the guarded NON_MATCHING form (see AGENTS.md)"),

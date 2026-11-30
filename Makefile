@@ -48,6 +48,22 @@ ifdef NON_MATCHING
 NON_MATCHING_FLAGS := -DNON_MATCHING
 endif
 
+### Dependencies ###
+# Every C object records the files it was built from in a .dep file next to it: the headers
+# cpp read and the asm files INCLUDE_ASM pulled in. Each of those also gets an empty rule, so
+# a header or asm file that goes away (make split rewrites asm/) doesn't stop the build.
+CPP_DEPFLAGS = -MMD -MP -MT $@ -MF $@.cdep
+AS_DEPFLAGS = --MD $@.adep
+write_dep = { cat $@.cdep $@.adep && tr ' \\' '\n\n' < $@.adep | grep -E '\.(s|inc)$$' | sed 's/$$/:/'; } > $(@:.o=.dep) && rm -f $@.cdep $@.adep
+
+# A source with NON_MATCHING code compiles differently with NON_MATCHING=1, so its object
+# remembers which way it was built and is rebuilt when that changes.
+has_nonmatching = $(findstring NON_MATCHING,$(file <$(1)))
+nonmatching_changed = $(if $(call has_nonmatching,$(1)),$(if $(filter x$(NON_MATCHING_FLAGS),x$(strip $(file <$(2).flags))),,FORCE))
+write_flags = $(if $(call has_nonmatching,$<),printf '%s\n' '$(NON_MATCHING_FLAGS)' > $@.flags,true)
+
+.SECONDEXPANSION:
+
 ### Per-toolchain maspsx settings (aspsx-version controls pseudo-instruction expansion) ###
 PSYQ40_MASPSXFLAGS := --aspsx-version=2.56  # used by O0_SRCS
 PSYQ41_MASPSXFLAGS := --aspsx-version=2.67  # default for PsyQ 4.1 sources
@@ -130,6 +146,11 @@ LDFLAGS := -T $(LD_SCRIPT) \
 MAIN_DEP := $(basename $(LD_SCRIPT)).d
 -include $(MAIN_DEP)
 
+# What each C object was built from (see Dependencies above).
+-include $(shell find $(BUILD_DIR) -name '*.dep' 2>/dev/null)
+
+FORCE:
+
 # Overlay binaries (.ovl menu overlays + .bin code overlays).
 MENU_OVERLAYS := menumain menucfg menupty menusts menuabl menushop menuext \
                  menuitem menumgc menugf menujnc2 menusav menucrd menututo \
@@ -163,14 +184,15 @@ $(BUILD_DIR)/%.o: %.s
 # Compile C: cpp → cc1 → maspsx → GAS → .o
 # PsyQ 4.1 uses gcc-2.7.2-cdk (cygnus-2.7.2-970404 SN32.3.7)
 # PsyQ 4.3 uses gcc-2.8.0-psx (gcc 2.8.0)
-$(BUILD_DIR)/%.o: %.c
+$(BUILD_DIR)/%.o: %.c $$(call nonmatching_changed,$$*.c,$$@)
 	@mkdir -p $(dir $@)
-	$(CPP) -E -lang-c -nostdinc -Iinclude $(NON_MATCHING_FLAGS) $< -o $(BUILD_DIR)/$(*F).i && \
+	$(CPP) -E -lang-c -nostdinc -Iinclude $(NON_MATCHING_FLAGS) $(CPP_DEPFLAGS) $< -o $(BUILD_DIR)/$(*F).i && \
 	$(if $(filter $<,$(PSYQ43_SRCS)), \
 		$(PSYQ43_CC1) -quiet $(if $(filter $<,$(G4_SRCS)),-O2 -G4,$(if $(filter $<,$(NO_G0_SRCS)),-O2,$(CC_FLAGS))) $(BUILD_DIR)/$(*F).i -o $(BUILD_DIR)/$(*F).s && \
-		cat $(BUILD_DIR)/$(*F).s | $(MASPSX) $(PSYQ43_MASPSXFLAGS) $(call expand_div,$(TARGET),$<) --run-assembler $(ASFLAGS) -o $@, \
+		cat $(BUILD_DIR)/$(*F).s | $(MASPSX) $(PSYQ43_MASPSXFLAGS) $(call expand_div,$(TARGET),$<) --run-assembler $(ASFLAGS) $(AS_DEPFLAGS) -o $@, \
 		$(PSYQ41_CC1) -quiet $(if $(filter $<,$(O0_SRCS)),-O0 -G0,$(if $(filter $<,$(G4_SRCS)),-O2 -G4,$(if $(filter $<,$(NO_G0_SRCS)),-O2,$(CC_FLAGS)))) $(BUILD_DIR)/$(*F).i -o $(BUILD_DIR)/$(*F).s && \
-		cat $(BUILD_DIR)/$(*F).s | $(MASPSX) $(if $(filter $<,$(O0_SRCS)),$(PSYQ40_MASPSXFLAGS),$(PSYQ41_MASPSXFLAGS)) $(call expand_div,$(TARGET),$<) --run-assembler $(ASFLAGS) -o $@)
+		cat $(BUILD_DIR)/$(*F).s | $(MASPSX) $(if $(filter $<,$(O0_SRCS)),$(PSYQ40_MASPSXFLAGS),$(PSYQ41_MASPSXFLAGS)) $(call expand_div,$(TARGET),$<) --run-assembler $(ASFLAGS) $(AS_DEPFLAGS) -o $@) && \
+	$(write_dep) && $(write_flags)
 
 # Link: all .o files -> ELF
 $(ELF): $(LD_SCRIPT)
@@ -281,14 +303,15 @@ $$($(1)_DIR)/%.o: %.s
 	@mkdir -p $$(dir $$@)
 	$$(AS) $$(ASFLAGS) -o $$@ $$<
 
-$$($(1)_DIR)/%.o: %.c
+$$($(1)_DIR)/%.o: %.c $$$$(call nonmatching_changed,$$$$*.c,$$$$@)
 	@mkdir -p $$(dir $$@)
-	$$(CPP) -E -lang-c -nostdinc -Iinclude $$(NON_MATCHING_FLAGS) $$(if $$(wildcard include/effect/params/$(1)),-Iinclude/effect/params/$(1)) $$< -o $$($(1)_DIR)/$$(*F).i && \
+	$$(CPP) -E -lang-c -nostdinc -Iinclude $$(NON_MATCHING_FLAGS) $$(CPP_DEPFLAGS) $$(if $$(wildcard include/effect/params/$(1)),-Iinclude/effect/params/$(1)) $$< -o $$($(1)_DIR)/$$(*F).i && \
 	$$(if $$(filter $$<,$$(PSYQ43_SRCS)), \
 		$$(PSYQ43_CC1) -quiet $$(CC_FLAGS) $$($(1)_DIR)/$$(*F).i -o $$($(1)_DIR)/$$(*F).s && \
-		cat $$($(1)_DIR)/$$(*F).s | $$(MASPSX) $$(PSYQ43_MASPSXFLAGS) $$(call expand_div,$(1),$$<) --run-assembler $$(ASFLAGS) -o $$@, \
+		cat $$($(1)_DIR)/$$(*F).s | $$(MASPSX) $$(PSYQ43_MASPSXFLAGS) $$(call expand_div,$(1),$$<) --run-assembler $$(ASFLAGS) $$(AS_DEPFLAGS) -o $$@, \
 		$$(PSYQ41_CC1) -quiet $$(CC_FLAGS) $$($(1)_DIR)/$$(*F).i -o $$($(1)_DIR)/$$(*F).s && \
-		cat $$($(1)_DIR)/$$(*F).s | $$(MASPSX) $$(PSYQ41_MASPSXFLAGS) $$(call expand_div,$(1),$$<) --run-assembler $$(ASFLAGS) -o $$@)
+		cat $$($(1)_DIR)/$$(*F).s | $$(MASPSX) $$(PSYQ41_MASPSXFLAGS) $$(call expand_div,$(1),$$<) --run-assembler $$(ASFLAGS) $$(AS_DEPFLAGS) -o $$@) && \
+	$$(write_dep) && $$(write_flags)
 
 $$($(1)_DIR)/assets/%.o: assets/%.bin
 	@mkdir -p $$(dir $$@)
@@ -362,6 +385,6 @@ report: objdiff-config
 	@$(OBJDIFF) report generate -p . -o $(BUILD_DIR)/report.json
 	@python3 tools/objdiff/progress_html.py $(BUILD_DIR)/report.json $(BUILD_DIR)/progress.html
 
-.PHONY: all full build verify check setup extract mkpsxiso split splat-config clean permute build-overlays \
+.PHONY: FORCE all full build verify check setup extract mkpsxiso split splat-config clean permute build-overlays \
         expected objdiff-config report \
         $(foreach ovl,$(ALL_OVERLAYS),split-$(ovl) build-$(ovl) verify-$(ovl))
