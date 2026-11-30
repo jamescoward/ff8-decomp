@@ -21,5 +21,6 @@ void func_800D5C28(s32 a0, void (*a1)(), void (*a2)(), void (*a3)());
 void func_800D5C60(s16 *arg0);
 void func_800D5D84(s32 a0);
 void func_800D5DD8(s32 arg0);
+void func_800D5E48(void);
 
 #endif /* BATTLE_BC_OBJECT18_H */
