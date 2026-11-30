@@ -40,6 +40,10 @@ typedef struct {
 
 void func_800B3AE8(struct EffectAttachment *arg0, func_800B3B54_arg1 *arg1, u32 arg2);
 
+static func_800B2A84_List *func_800B2C14(void);
+static func_800B2A84_List *func_800B4248(void);
+static void func_800B3738(void);
+
 void* func_800B02AC(u8* arg0) {
     D_800E3CF0 %= 16;
     func_800B01E8(&D_800EE4C0.something[D_800E3CF0], arg0);
@@ -1293,19 +1297,19 @@ extern s32 D_800EEECC;
 extern u8 D_800EE45C[];
 extern u8 D_800EEDD8[];
 extern u8 D_800EEDE8[];
-extern u8 D_800EF020;
+extern func_800B2A84_List D_800EF020;
 extern u8* D_800EEED0;
 extern u8 D_800EEED4;
 extern u8 D_800EEC68[];
-extern u8 D_800EEDC8[];
+extern func_800B2A84_List D_800EEDC8[];
 
-extern s32 D_800EEC38;
-extern s32 D_800EEC44;
-extern s32 D_800EEC48;
-extern s32 D_800EEC4C;
-extern s32 D_800EEC50;
+extern func_800B2A84_List *D_800EEC38;
+extern func_800B2A84_List *D_800EEC44;
+extern func_800B2A84_List *D_800EEC48;
+extern func_800B2A84_List *D_800EEC4C;
+extern func_800B2A84_List *D_800EEC50;
 extern s8 D_800EEC54;
-extern s32 D_800EEC58;
+extern func_800B2A84_List *D_800EEC58;
 extern s8 D_800EEC60;
 extern s8 D_800F05D8;
 extern s8 D_800F1B88;
@@ -1336,7 +1340,30 @@ s32 func_800B25E4(void) {
     return 0;
 }
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object9", func_800B26B8);
+void func_800B26B8(void) {
+    func_8009B6B0();
+    func_800B2B68(D_800EEC44);
+    func_800B2B68(D_800EEC48);
+    D_800EEC60 = func_800B2B68(D_800EEC4C);
+    if (D_800EEC58 != NULL) {
+        if (func_800B2B68(D_800EEC58) == 0) {
+            D_800EEC58 = NULL;
+        }
+    }
+    D_800EEC54 = func_800B2B68(D_800EEC50);
+    func_800B3738();
+    func_800DCC08();
+    func_8009B6B0();
+    func_800B2B68(D_800EEC38);
+    func_8009B6B0();
+    func_800B64E0();
+    func_8009B6B0();
+    func_800B79B8();
+    func_800B2D0C();
+    func_800B6954();
+    func_800B3738();
+    func_800C675C();
+}
 
 static s32 func_800B27AC(func_800B27AC_arg0 *arg0) {
     u8 *target;
@@ -1498,7 +1525,7 @@ s32 func_800B2B68(func_800B2A84_List *list) {
  *
  * @return Pointer to D_800EEDC8.
  */
-u8* func_800B2C14(void) {
+static func_800B2A84_List *func_800B2C14(void) {
     func_800B2A00(D_800EEDC8, D_800EEC68, 44, 8);
     return D_800EEDC8;
 }
@@ -1720,7 +1747,7 @@ void func_800B36D8(void) {
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object9", func_800B36E8);
 
-void func_800B3738(void) {
+static void func_800B3738(void) {
     s32 i;
 
     D_800EF724 &= 0x8000;
@@ -1791,7 +1818,7 @@ INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object9", func_800B3E54);
  *
  * @return Pointer to D_800EF020.
  */
-u8* func_800B4248(void) {
+static func_800B2A84_List *func_800B4248(void) {
     s32 i;
 
     for(i = 0; i < 7; i++) {

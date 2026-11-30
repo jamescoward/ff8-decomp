@@ -68,6 +68,8 @@ s32 func_800B1438(s32);
 
 void func_800B1564(s32, s32*, s32*, s16*);
 
+void func_800B26B8(void);
+
 typedef struct func_800B2A84_Node {
     /** 0x00 */ u16 unk0;
     /** 0x02 */ u16 unk2;
