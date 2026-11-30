@@ -19,6 +19,17 @@
   "status": "matched",
   "updated": "2026-11-29"
  },
+ "asm/ovl/battle/nonmatchings/bc_object10/func_800B6584": {
+  "attempts": 3,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "out of time before round 2",
+   "Steps a small handler state machine that starts an overlay data load, fills a 256-entry halfword table, and reports completion through the handler."
+  ],
+  "status": "matched",
+  "updated": "2026-11-30"
+ },
  "asm/ovl/battle/nonmatchings/bc_object10/func_800B66E0": {
   "attempts": 1,
   "best_diff": 0,
@@ -39,6 +50,16 @@
   "status": "matched",
   "updated": "2026-11-28"
  },
+ "asm/ovl/battle/nonmatchings/bc_object10/func_800B6954": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "When a global heading is non-zero it allocates scratch space, builds a rotation matrix from that heading, rotates two fixed vectors by it, derives a matrix from the rotated pair and composes it into the frame world matrix; then it adds a per-frame offset vector to that matrix's translation and clear"
+  ],
+  "status": "matched",
+  "updated": "2026-11-30"
+ },
  "asm/ovl/battle/nonmatchings/bc_object10/func_800B789C": {
   "attempts": 1,
   "best_diff": 0,
@@ -58,6 +79,15 @@
   ],
   "status": "matched",
   "updated": "2026-11-29"
+ },
+ "asm/ovl/battle/nonmatchings/bc_object10/func_800B8564": {
+  "attempts": 1,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "out of time before round 3"
+  ],
+  "status": "stuck",
+  "updated": "2026-11-30"
  },
  "asm/ovl/battle/nonmatchings/bc_object10/func_800B872C": {
   "attempts": 1,
@@ -119,12 +149,32 @@
   "status": "matched",
   "updated": "2026-11-30"
  },
+ "asm/ovl/battle/nonmatchings/bc_object10/func_800BABC0": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Shifts the effect-pool heap block above a freed region down over it, then lowers every pointer of an in-use effect-table entry that points above the freed address, and finally lowers the pool top by the freed size."
+  ],
+  "status": "matched",
+  "updated": "2026-11-30"
+ },
  "asm/ovl/battle/nonmatchings/bc_object10/func_800BAD28": {
   "attempts": 1,
   "best_diff": 0,
   "model": "deepseek-v4.1-flash",
   "notes": [
    "Looks up the array entry whose mesh matches the argument, releases its two buffers and clears its active bit and group flags unless another active entry shares its group."
+  ],
+  "status": "matched",
+  "updated": "2026-11-30"
+ },
+ "asm/ovl/battle/nonmatchings/bc_object11/func_800BAEE8": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "It drains a queued list of 16-byte VRAM transfer requests, doing one of LoadImage, a two-block TIM upload, StoreImage or MoveImage per entry, then clears the queue count."
   ],
   "status": "matched",
   "updated": "2026-11-30"
@@ -237,12 +287,32 @@
   "status": "skipped",
   "updated": "2026-11-28"
  },
+ "asm/ovl/battle/nonmatchings/bc_object12/func_800C0178": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Builds an orientation matrix aimed along the midpoint of two positions and returns a scaled factor derived from the distance between them, or 0x1000 when the two points coincide."
+  ],
+  "status": "matched",
+  "updated": "2026-11-30"
+ },
  "asm/ovl/battle/nonmatchings/bc_object12/func_800C0BB8": {
   "attempts": 1,
   "best_diff": 0,
   "model": "deepseek-v4.1-flash",
   "notes": [
    "steps a per-entry byte cursor/counter, calling the sound helper and setting a slot flag when the cursor ends or the linked entity no longer matches the requested index"
+  ],
+  "status": "matched",
+  "updated": "2026-11-30"
+ },
+ "asm/ovl/battle/nonmatchings/bc_object12/func_800C0FD4": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Reads a two-byte header plus an optional mask byte from a stream, builds a projected screen x for an effect slot (or a fixed value), and hands the parsed values to one of two effect-entry queueing routines, returning the advanced stream pointer."
   ],
   "status": "matched",
   "updated": "2026-11-30"
@@ -308,6 +378,16 @@
   "status": "matched",
   "updated": "2026-11-29"
  },
+ "asm/ovl/battle/nonmatchings/bc_object13/func_800C45FC": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Drains the queued sound commands for the frame, dispatching each one by type, then folds the collected key-on mask into a global bitmask."
+  ],
+  "status": "matched",
+  "updated": "2026-11-30"
+ },
  "asm/ovl/battle/nonmatchings/bc_object14/func_800C550C": {
   "attempts": 1,
   "best_diff": 8,
@@ -327,6 +407,16 @@
   ],
   "status": "matched",
   "updated": "2026-11-29"
+ },
+ "asm/ovl/battle/nonmatchings/bc_object14/func_800C5BC8": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Steps a 15-frame fade for one battle effect slot, interpolating the far colour into two palette entries with a sine curve, switching to the end palette when the count runs out, and releasing the scratch palette it allocated."
+  ],
+  "status": "matched",
+  "updated": "2026-11-30"
  },
  "asm/ovl/battle/nonmatchings/bc_object14/func_800C5E68": {
   "attempts": 1,
@@ -359,6 +449,16 @@
   "status": "stuck",
   "updated": "2026-11-30"
  },
+ "asm/ovl/battle/nonmatchings/bc_object14/func_800C65A8": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Sets up both double-buffered draw and display environments and their screen rectangles, clears the first ordering-table buffer, points the prim-list head and the current graphics record at their buffers, and calls the frame setup routine."
+  ],
+  "status": "matched",
+  "updated": "2026-11-30"
+ },
  "asm/ovl/battle/nonmatchings/bc_object14/func_800C66E4": {
   "attempts": 1,
   "best_diff": 0,
@@ -388,6 +488,15 @@
   ],
   "status": "matched",
   "updated": "2026-11-29"
+ },
+ "asm/ovl/battle/nonmatchings/bc_object15/func_800C8D0C": {
+  "attempts": 1,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "out of time before round 3"
+  ],
+  "status": "stuck",
+  "updated": "2026-11-30"
  },
  "asm/ovl/battle/nonmatchings/bc_object15/func_800C8E54": {
   "attempts": 1,
@@ -637,6 +746,16 @@
   "status": "nonmatching",
   "updated": "2026-11-30"
  },
+ "asm/ovl/battle/nonmatchings/bc_object17/func_800D22C8": {
+  "attempts": 1,
+  "best_diff": 81,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Draws one battle entry's icon sprite through the battle primitive list, nudging a scratchpad colour word and two scratchpad coordinates while it draws, and returning the packet cursor; it short-circuits to the incoming cursor when the entry is above a height limit."
+  ],
+  "status": "nonmatching",
+  "updated": "2026-11-30"
+ },
  "asm/ovl/battle/nonmatchings/bc_object17/func_800D2F14": {
   "attempts": 1,
   "best_diff": 82,
@@ -738,6 +857,16 @@
   ],
   "status": "nonmatching",
   "updated": "2026-11-29"
+ },
+ "asm/ovl/battle/nonmatchings/bc_object18/func_800D5E48": {
+  "attempts": 1,
+  "best_diff": 113,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Resets a 320x216 scratch rectangle, snapshots and clears six scratch halfwords, then walks the nine 20-byte slot table calling each slot's handler and puts the snapshotted halfwords back just before the seventh call."
+  ],
+  "status": "nonmatching",
+  "updated": "2026-11-30"
  },
  "asm/ovl/battle/nonmatchings/bc_object18/func_800D6294": {
   "attempts": 1,
@@ -873,6 +1002,18 @@
   ],
   "status": "stuck",
   "updated": "2026-11-29"
+ },
+ "asm/ovl/battle/nonmatchings/bc_object20/func_800DCAA0": {
+  "attempts": 3,
+  "best_diff": 5,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "The C is byte-equivalent in control flow, calls and stores; the 13 remaining differences are all register-allocation/scheduling artifacts of the same source shape: the prologue places `move s5,a2` first instead of after `i = 0`, gcc copy-propagates `invalid = 0` into `move a0,s0` instead of `move a0",
+   "The target moves GTE data through general registers (`lw` + `mtc2 $0/$1`, `mfc2 $14`, `cfc2 $31`), and no SDK macro in the tree emits that sequence; the SDK-only C stays 55 instructions off. A hand-written inline-asm version reaches 5 (only `invalid = 0` in `s0` vs `zero`, one GTE load temp, and the",
+   "NON_MATCHING built by the orchestrator after the hint round: the original is hand-written GTE code (mtc2/mfc2 register moves) that SDK macros cannot reproduce"
+  ],
+  "status": "nonmatching",
+  "updated": "2026-11-30"
  },
  "asm/ovl/battle/nonmatchings/bc_object21/func_800DDEE0": {
   "attempts": 2,
