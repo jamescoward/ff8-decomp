@@ -13,6 +13,7 @@
 #include "battle/bc_object15.h"
 #include "battle/bc_object21.h"
 #include "sound.h"
+#include "snd_init.h"
 #include "ui/text.h"
 
 extern u8 D_800EE490[];
@@ -41,6 +42,13 @@ typedef struct {
     /** 0x13 */ u8 unk13;
     /** 0x14 */ u8 *unk14;
 } func_800B2E04_arg0;
+
+typedef struct {
+    /** 0x00 */ u8 unk0[0xC];
+    /** 0x0C */ u8 unkC;
+    /** 0x0D */ u8 unkD[3];
+    /** 0x10 */ u8 *unk10;
+} func_800B3164_arg0;
 
 void func_800B3AE8(struct EffectAttachment *arg0, func_800B3B54_arg1 *arg1, u32 arg2);
 
@@ -1294,12 +1302,13 @@ void func_800B243C(s32 arg0) {
 
 extern u8 *D_800EEED8;
 extern u8 D_800E3D0C;
+extern u8 D_800E3D0D;
 extern RECT D_800E3CFC;
 extern func_800B2E04_arg0 *D_800EEEA8;
 extern u8 D_800EEEAC;
 extern u8 D_800EEEB0[FUNC_800B2D0C_UNK_COUNT];
 extern s32 D_800EEEB8;
-extern s32 D_800EEEBC;
+extern u8 *D_800EEEBC;
 extern s32 D_800EEEC0;
 extern u8  D_800EEEC4;
 extern s32 D_800EEEC8;
@@ -1659,8 +1668,35 @@ void func_800B3128(u8 *a0) {
     *a0 = 0;
 }
 
-void func_800B3164(void);
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object9", func_800B3164);
+s32 func_800B3164(func_800B3164_arg0 *arg0) {
+    switch (arg0->unkC) {
+    case 0:
+        D_800EEEC4 = 1;
+        D_800E3D0C = 1;
+        arg0->unkC++;
+        break;
+    case 1:
+        if (sndGetEngineState() != 0) {
+            return 0;
+        }
+
+        if (D_800E3D0D != 0) {
+            D_800E3D0D = 0;
+            g_battleConfig.unk9 ^= 1;
+        }
+
+        func_800B3574(D_800EEED0, D_800EEEBC, D_800EEEC0);
+        D_800EEEC4 = 1;
+        D_800E3D0C = 2;
+        arg0->unkC++;
+        break;
+    case 2:
+        *arg0->unk10 = 1;
+        return 2;
+    }
+
+    return 0;
+}
 
 /**
  * @brief Set up audio stream from descriptor and register playback callback.
@@ -1675,7 +1711,7 @@ INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object9", func_800B3164);
 void func_800B3270(s32 *a0, u8 *a1) {
     u8 *result;
     D_800EEEB8 = (s32)a0 + a0[1];
-    D_800EEEBC = (s32)a0 + a0[2];
+    D_800EEEBC = (u8 *)a0 + a0[2];
     D_800EEEC0 = a0[3] - a0[2];
     result = func_800B2C58(func_800B3164);
     result[0xC] = 0;
