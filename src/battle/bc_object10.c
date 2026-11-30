@@ -47,6 +47,9 @@ extern u8 D_800EF7F8[];
 extern func_800B7C48_entry D_800EF828[D_800EF828_COUNT];
 extern func_800B7C48_entry *D_800F0288;
 extern func_800B7C48_vec D_800F02C0;
+extern SVECTOR D_800E3D70;
+extern SVECTOR D_800E3D78;
+extern s32 D_800F02F0;
 extern s16 D_800F02E8;
 extern s8 D_800F02EC;
 extern u16 D_800F02F4;
@@ -97,6 +100,13 @@ typedef struct func_800B789C_node {
     /** 0x00 */ u8 pad0[0xC];
     /** 0x0C */ func_800B7C48_entry *unkC;
 } func_800B789C_node;
+
+typedef struct func_800B6954_work {
+    /** 0x00 */ SVECTOR unk0;
+    /** 0x08 */ SVECTOR unk8;
+    /** 0x10 */ SVECTOR unk10;
+    /** 0x18 */ MATRIX unk18;
+} func_800B6954_work;
 
 s32 func_800B724C(func_800B789C_node *arg0);
 
@@ -461,7 +471,30 @@ INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object10", func_800B67D4);
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object10", func_800B6858);
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object10", func_800B6954);
+void func_800B6954(void) {
+    func_800B6954_work *work;
+
+    if (D_800F02A0 != 0) {
+        work = func_800B3698(0x38);
+        work->unk0.vy = 0;
+        work->unk0.vx = 0;
+        work->unk0.vz = D_800F02A0;
+        RotMatrixYXZ(&work->unk0, &work->unk18);
+        ApplyMatrixSV(&work->unk18, &D_800E3D70, &work->unk8);
+        ApplyMatrixSV(&work->unk18, &D_800E3D78, &work->unk10);
+        D_800F02F0 = func_800B53F8(&work->unk8, &work->unk10, &D_800F02C8);
+        MulMatrix0(&D_800F02C8, &work->unk18, &D_800F02C8);
+        func_800B36B8(0x38);
+    } else {
+        D_800F02F0 = func_800B53F8(&D_800E3D70, &D_800E3D78, &D_800F02C8);
+    }
+    D_800F02C8.t[0] += D_800F02C0.unk0;
+    D_800F02C8.t[1] += D_800F02C0.unk2;
+    D_800F02C8.t[2] += D_800F02C0.unk4;
+    D_800F02C0.unk4 = 0;
+    D_800F02C0.unk2 = 0;
+    D_800F02C0.unk0 = 0;
+}
 
 /**
  * @brief Call func_800B3650 with D_800F02C8 as the argument.

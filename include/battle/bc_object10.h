@@ -32,6 +32,7 @@ void func_800B8870(u8 *a0, s32 count);
 void func_800B8F4C(s32 a0);
 
 void func_800B6A9C(void);
+void func_800B6954(void);
 
 struct EffectMesh;
 
