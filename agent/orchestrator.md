@@ -73,12 +73,14 @@ every function as before.
    until their overlay is split.
 2. Run a batch with the Bash tool in the background (`run_in_background: true`,
    `timeout: 7200000`), and wait for it to finish before doing anything else:
-   `python3 tools/agent/pi_pilot.py --batch 12 --max-minutes 75 --model opencode/deepseek-v4.1-flash`
+   `python3 tools/agent/pi_pilot.py --batch 12 --max-minutes 80 --function-minutes 40 --model opencode/deepseek-v4.1-flash`
+   The batch starts no new function after 80 minutes and gives each one up to 40, so it
+   ends within the 120-minute limit of a background command.
    For each function it picks, the driver:
    - gives pi `agent/worker.md`, the picked JSON and any previous notes. A `gp_scratch`
      function gets a NON_MATCHING block instead of a match attempt (AGENTS.md,
      "NON_MATCHING, guarded");
-   - runs pi up to twice, 3 rounds each and at most 25 minutes in all. The second run
+   - runs pi up to twice, 3 rounds each and at most 40 minutes in all. The second run
      carries on from pi's `permuter/<name>/base.c`;
    - after each round checks scope, lint, `make verify-<binary>` and the warning count, has
      Opus review a passing change, and sends anything that fails back to pi;
@@ -97,7 +99,7 @@ every function as before.
      then `git checkout -- src include Makefile`. Record the function as `stuck` with the
      note "worker changed git state", run no more batches, and say so in the reply.
 
-   Run up to 3 batches this run, fewer if the session is running long.
+   Run up to 4 batches this run, fewer if the session is running long.
 3. Check what each batch committed. List its commits with `git log --oneline` and look at
    each with `git show --stat`. Read the whole diff only when:
    - the batch table marks it "shared header";
@@ -112,8 +114,10 @@ every function as before.
 4. Hint rounds, for at most 3 functions per run: a function this run left `stuck` with a
    best diff of 20 or less. Read its target asm and `permuter/<name>/base.c`, write a
    concrete hint (which construct the compiler wants, what to change), and run:
-   `python3 tools/agent/pi_pilot.py --key <key> --model opencode/deepseek-v4-pro --tries 1 --hint "<hint>" --commit`
-   The same exit statuses apply. If the diff is 3 or less after that, you may let it run
+   `python3 tools/agent/pi_pilot.py --key <key> --model opencode/deepseek-v4.1-flash --tries 2 --function-minutes 40 --hint "<hint>" --commit`
+   Hint rounds use flash, not a larger model: flash is cheap and fast enough that more
+   attempts beat one slower, dearer one.
+   The same exit statuses apply. If the diff is 5 or less after that, you may let it run
    `timeout 600 ./permute.sh --run -j2 --asm-dir <folder> <name>` once.
 5. If a hint round also fails and pi reported `complete_c: yes`, and `agent/review.md` allows
    a NON_MATCHING block, build one from `permuter/<name>/base.c`, check it, commit it, and
@@ -147,7 +151,7 @@ Never run two drivers at once.
    EFFECTS=all`, and treat a mismatch the same way.
 2. Add a "Run summary" section under the run log table for this run, below earlier runs'
    summaries: matches per model, match rate by size band (under 0x100, 0x100-0x300,
-   larger), how often the second flash run or the pro hint round matched what the first
+   larger), how often the second flash run or the hint round matched what the first
    flash run didn't, the most common reasons for review rejections (by the driver's Opus
    review and by your check), and the cost: pi and review spend for the run (the batch
    `cost:` lines added up), and per matched function. Commit `agent/state.json` and `agent/pilot.md` together
