@@ -49,4 +49,6 @@ void func_800DA984(func_800DA984_buf_entry *arg0, s32 *arg1, u16 arg2, u16 arg3)
 
 void func_800DAA30(u16 arg0);
 
+void func_800DC664(void);
+
 #endif /* BATTLE_BC_OBJECT20_H */

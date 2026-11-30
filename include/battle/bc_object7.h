@@ -48,7 +48,7 @@ void func_800B0034(void);
 
 void func_800B0054(void);
 
-BattleEntityData* func_800B0074(s32);
+u8 *func_800B0074(s32);
 
 void func_800B00A8(void);
 

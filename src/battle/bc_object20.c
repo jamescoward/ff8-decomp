@@ -3,6 +3,11 @@
 #include "battle/bc_object17.h"
 #include "battle/bc_object20.h"
 #include "battle.h"
+#include "gamestate.h"
+#include "battle/bc_object7.h"
+#include "btl_anim.h"
+#include "game.h"
+#include "psxsdk/libapi.h"
 #include "psxsdk/libetc.h"
 
 extern s32 D_80103050;
@@ -13,6 +18,12 @@ extern u8 D_80103070[];
 extern u8 D_801030F0[];
 extern u16 D_80103160;
 extern u16 D_80103162;
+
+typedef struct {
+    /** 0x00 */ u8 unk00[32];
+} func_800DC664_name;
+
+extern func_800DC664_name D_80103010[];
 extern func_800DA984_buf_entry D_800EF718[];
 extern s32 D_800EC9FC;
 
@@ -460,7 +471,39 @@ void func_800DC62C(void) {
     } while (i >= 0);
 }
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object20", func_800DC664);
+void func_800DC664(void) {
+    u16 mask570;
+    u16 mask572;
+    s32 mask;
+    s32 i;
+    s32 id;
+    u8 *str;
+
+    EnterCriticalSection();
+    mask570 = g_battleChars.unk570;
+    mask572 = g_battleChars.unk572;
+    mask = mask570 | mask572;
+    D_80103160 = mask570;
+    D_80103162 = mask572;
+    for (i = 3; i < 7; i++) {
+        if ((mask >> i) & 1) {
+            str = func_800B0074(i);
+            if (str[0] == 3) { // a name reference, its selector is in the next byte
+                id = str[1]; // selectors 0x30 to 0x3F pick a character name
+                id -= 48; // subtracting on its own line is needed for the match
+                if (id < 16) {
+                    str = getCharName(id);
+                } else if (id == 32) { // selector 0x50 is Griever
+                    str = g_gameState.mainData.party.grieverName;
+                }
+            }
+            copyString(D_80103010[i].unk00, str);
+        } else {
+            D_80103010[i].unk00[0] = 0;
+        }
+    }
+    ExitCriticalSection();
+}
 
 /**
  * @brief Wrapper for func_800DC41C and func_800DB280.
