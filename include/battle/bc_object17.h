@@ -3,6 +3,7 @@
 
 #include "common.h"
 #include "psxsdk/libgpu.h"
+#include "ui/sprite.h"
 
 typedef struct {
     /** 0x0 */ s32 unk0;
@@ -48,6 +49,10 @@ void func_800D0904(P_TAG *arg0);
 void *func_800D15B4(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 
 void func_800D1940(s32 arg0, D_80103420_Struct *arg1, s32 arg2, s32 arg3);
+
+struct func_800D1E74_arg2;
+
+TSPRT *func_800D1E74(void *arg0, TSPRT *arg1, struct func_800D1E74_arg2 *arg2, s32 arg3, s32 arg4);
 
 void func_800D3044(D_80103420_Struct *arg0, s32 arg1);
 
