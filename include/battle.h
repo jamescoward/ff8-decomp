@@ -927,10 +927,10 @@ extern BattleEffectSlot D_800EF2D0[7];
  * battle.bin's own.
  */
 typedef struct {
-    /* 0x00 */ u8 pad000[0x14];
+    /* 0x0000 */ u32 unk0000[5];
     /* 0x0014 */ u32 frontOT[(0x44 - 0x14) / 4]; /**< Ordering table the screen overlays link into. */
     /* 0x0044 */ u32 ot[(0x4040 - 0x44) / 4];   /**< Ordering table the effects link into. */
-    /* 0x4040 */ u8 unk4040[4];
+    /* 0x4040 */ u8 unk4040[0x448];
 } BattleGfx;
 
 /**
@@ -940,7 +940,8 @@ typedef struct {
  * are also written together as one word.
  */
 typedef struct {
-    /* 0x00 */ u16 unk000;
+    /* 0x00 */ u8 unk000;
+    /* 0x01 */ u8 unk001;
     /* 0x02 */ u16 level;
     /* 0x04 */ u8 pad004[0x28 - 0x4];
     /* 0x28 */ u8 r;
@@ -960,6 +961,7 @@ extern BattleTint D_800EF738[];
  */
 #define BATTLE_STATE_UNK001 0x1
 #define BATTLE_STATE_UNK004 0x4
+#define BATTLE_STATE_UNK008 0x8
 #define BATTLE_STATE_UNK010 0x10
 #define BATTLE_STATE_UNK080 0x80
 #define BATTLE_STATE_UNK100 0x100

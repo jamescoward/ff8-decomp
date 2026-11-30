@@ -1,9 +1,10 @@
 #ifndef BATTLE_BC_OBJECT10_H
 #define BATTLE_BC_OBJECT10_H
 
-extern s8 D_800F1A24;
+extern u8 D_800F1A24;
 
 void func_800B650C(void);
+void func_800BAEDC(void);
 void func_800BAE6C(void);
 void func_800B7C48(void);
 void func_800B789C(u16 *arg0, s32 arg1);
@@ -31,6 +32,7 @@ void func_800B8870(u8 *a0, s32 count);
 void func_800B8F4C(s32 a0);
 
 void func_800B6A9C(void);
+void func_800B6954(void);
 
 struct EffectMesh;
 

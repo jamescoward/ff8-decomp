@@ -118,7 +118,7 @@ void func_8009B520(void);
 
 void func_8009B59C(s32, s32*, s32*);
 
-void func_8009B5C4(s32, s32, s32, s32);
+void func_8009B5C4(s32, void *, s32, s32);
 
 void func_8009B654(void);
 

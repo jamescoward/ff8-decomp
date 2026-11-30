@@ -1218,7 +1218,7 @@ void func_8009B59C(s32 idx, s32 *out1, s32 *out2) {
  * @param dir 0 = LoadDataFromDisc, else LoadCompressedDataFromDisc.
  * @param userData Opaque value forwarded to the callback via unk128C.
  */
-void func_8009B5C4(s32 idx, s32 dst, s32 dir, s32 userData) {
+void func_8009B5C4(s32 idx, void *dst, s32 dir, s32 userData) {
     /* FIXME: magic `* 2` / `+ 1` — same issue as func_8009B59C: the table
        is conceptually CdReadEntry[] but only the flat s32[] form keeps
        gcc's dual-pointer addressing intact. */

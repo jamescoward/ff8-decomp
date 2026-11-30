@@ -7,6 +7,7 @@
 #include "battle/bc_object12.h"
 #include "battle/bc_object13.h"
 #include "battle/bc_object14.h"
+#include "battle/bc_object10.h"
 #include "battle/bc_object9.h"
 
 #define FUNC_800BF92C_SLOT_FLAG_UNK100000 0x100000
@@ -17,6 +18,14 @@
 #define FUNC_800C2AB0_ARG1_UNK1000 0x1000
 #define FUNC_800C0BB8_SLOT_FLAG_UNK400 0x400
 #define FUNC_800C0BB8_LIST_END 0xFF
+#define FUNC_800C0FD4_FLAG_UNK1 0x1
+#define FUNC_800C0FD4_FLAG_UNK2 0x2
+#define FUNC_800C0FD4_FLAG_UNK4 0x4
+#define FUNC_800C0FD4_ARG1_UNK80 0x80
+#define FUNC_800C0FD4_ARG1_UNK7F 0x7F
+#define FUNC_800C0FD4_UNK_80 0x80
+#define FUNC_800C0FD4_UNK_F1 0xF1
+#define FUNC_800C0FD4_UNK_1F 0x1F
 
 extern BattleEffectSlot *D_800F1A54;
 extern u8 *D_800F1A58;
@@ -31,6 +40,13 @@ s32 func_800C197C(s32, u8 **);
 static void func_800C29C4(BattleEffectSlot *arg0, s32 arg1);
 s32 func_800BD3A0(void);
 void func_800BD230(void);
+
+typedef struct {
+    /** 0x00 */ VECTOR unk0;
+    /** 0x10 */ u8 pad10[0x10];
+    /** 0x20 */ MATRIX unk20;
+    /** 0x40 */ u8 pad40[0x10];
+} func_800C0178_scratch;
 
 typedef struct {
     /** 0x00 */ u8 pad0[0xC];
@@ -177,7 +193,29 @@ u8 *func_800C0134(void) {
     return buf;
 }
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object12", func_800C0178);
+s16 func_800C0178(SVECTOR *arg0, SVECTOR *arg1, MATRIX *arg2, SVECTOR *arg3) {
+    func_800C0178_scratch *p;
+    s16 scale;
+    s32 length;
+
+    p = func_800B3698(0x50);
+    p->unk0.vx = arg1->vx - arg0->vx;
+    p->unk0.vy = arg1->vy - arg0->vy;
+    p->unk0.vz = arg1->vz - arg0->vz;
+    if ((p->unk0.vx | p->unk0.vy | p->unk0.vz) != 0) {
+        length = func_800B51F8(&p->unk0, &p->unk20);
+        TransposeMatrix(&p->unk20, arg2);
+        scale = (length << 12) / 5000;
+    } else {
+        RotMatrixYXZ(arg3, arg2);
+        scale = 0x1000;
+    }
+    arg2->t[0] = (arg0->vx + arg1->vx) / 2;
+    arg2->t[1] = (arg0->vy + arg1->vy) / 2;
+    arg2->t[2] = (arg0->vz + arg1->vz) / 2;
+    func_800B36B8(0x50);
+    return scale;
+}
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object12", func_800C02D4);
 
@@ -333,7 +371,48 @@ s32 func_800C0D3C(void) {
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object12", func_800C0DB0);
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object12", func_800C0FD4);
+u8 *func_800C0FD4(u8 *arg0, u16 arg1) {
+    SVECTOR *v;
+    BattleEffectSlot *slot;
+    u8 index;
+    u8 flags;
+    s32 mask;
+    s32 screenX;
+
+    v = func_800B3698(sizeof(SVECTOR));
+    index = *arg0++;
+    flags = *arg0++;
+    if (flags & FUNC_800C0FD4_FLAG_UNK4) {
+        screenX = FUNC_800C0FD4_UNK_80;
+    } else {
+        if (flags & FUNC_800C0FD4_FLAG_UNK1) {
+            slot = &D_800EF2D0[D_800F1A24];
+        } else {
+            slot = D_800F1A54;
+        }
+        func_800B3960(slot, FUNC_800C0FD4_UNK_F1, 0, v);
+        screenX = func_800C438C(v);
+    }
+    if (flags & FUNC_800C0FD4_FLAG_UNK2) {
+        mask = *arg0++ << 8;
+    } else {
+        mask = 0;
+    }
+    if ((arg1 & FUNC_800C0FD4_ARG1_UNK80) && func_800BD304() != 0) {
+        func_800C4900(FUNC_800C0FD4_UNK_1F, mask, screenX);
+    } else {
+        switch (arg1 & FUNC_800C0FD4_ARG1_UNK7F) {
+        case 0:
+            func_800C4864(D_800F1A54, index, mask, screenX);
+            break;
+        case 1:
+            func_800C4900(index, mask, screenX);
+            break;
+        }
+    }
+    func_800B36B8(sizeof(SVECTOR));
+    return arg0;
+}
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object12", func_800C112C);
 

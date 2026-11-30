@@ -12,8 +12,12 @@
 
 extern u8 D_800FA4FC[];
 extern u8 D_800E662C[];
-extern u8 D_800F1B90[];
 extern u8 D_800FA4F8[];
+extern DRAWENV D_800FA508[2];
+extern DISPENV D_800FA5C0[2];
+extern BattleGfx D_800F1BE8[2];
+extern u8 D_800E3F78;
+extern u8 D_80106000[];
 extern s16 D_800FA504[];
 extern s16 D_800FA500;
 extern u8 D_800EEC54[];
@@ -37,6 +41,14 @@ typedef struct {
 static s32 func_800C6C44(func_800C6C44_arg0 *arg0);
 void func_800C6B38(s32 arg0, s32 arg1, s32 arg2);
 
+typedef struct {
+    /** 0x00 */ union {
+        u32 word;
+        CVECTOR cv;
+    } unk0;
+    /** 0x04 */ u8 pad4[4];
+} func_800C5BC8_scratch;
+
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object14", func_800C4A64);
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object14", func_800C4B78);
@@ -51,7 +63,7 @@ INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object14", func_800C5188);
  * @param a0 Value to store.
  */
 void func_800C52C4(s32 a0) {
-    *(s32 *)D_800F1B90 = a0;
+    D_800F1B90 = a0;
 }
 
 /**
@@ -63,8 +75,8 @@ void func_800C52C4(s32 a0) {
  * @param a0 First argument passed through.
  * @param a1 Second argument passed through.
  */
-void func_800C52D0(s32 a0, s32 a1) {
-    *(s32 *)D_800F1B90 = -1;
+void func_800C52D0(s32 a0, void *(*a1)(s32)) {
+    D_800F1B90 = -1;
     func_8009B5C4(a0, a1, 0, func_800C52C4);
 }
 
@@ -77,8 +89,8 @@ void func_800C52D0(s32 a0, s32 a1) {
  * @param a0 First argument passed through.
  * @param a1 Second argument passed through.
  */
-void func_800C5304(s32 a0, s32 a1) {
-    *(s32 *)D_800F1B90 = -1;
+void func_800C5304(s32 a0, void *(*a1)(s32)) {
+    D_800F1B90 = -1;
     func_8009B5C4(a0, a1, 1, func_800C52C4);
 }
 
@@ -95,12 +107,12 @@ INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object14", func_800C5338);
  * @return Current value of D_800F1B90 after completion.
  */
 s32 func_800C53F0(void) {
-    if (*(s32 *)D_800F1B90 < 0) {
+    if (D_800F1B90 < 0) {
         EnterCriticalSection();
         sndEnableReverb(2);
         sndEnableReverb(3);
         ExitCriticalSection();
-        while (*(s32 *)D_800F1B90 < 0) {
+        while (D_800F1B90 < 0) {
             func_8009B6B0();
         }
         EnterCriticalSection();
@@ -108,7 +120,7 @@ s32 func_800C53F0(void) {
         sndDisableReverb(3);
         ExitCriticalSection();
     }
-    return *(s32 *)D_800F1B90;
+    return D_800F1B90;
 }
 
 /**
@@ -122,7 +134,7 @@ s32 func_800C53F0(void) {
  * @return -1 if D_800F1B90 < 0, otherwise current value of D_800F1B90.
  */
 s32 func_800C5490(void) {
-    volatile s32 *pVal = (volatile s32 *)D_800F1B90;
+    s32 *pVal = &D_800F1B90;
     s32 val = *pVal;
     if (val < 0) {
         if (D_800EEC5C & BATTLE_STATE_UNK200) {
@@ -196,7 +208,34 @@ s32 func_800C5B88(s32 a0) {
     return 8;
 }
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object14", func_800C5BC8);
+void func_800C5BC8(BattleEffectSlot *arg0) {
+    func_800C5BC8_scratch *scratch = func_800B3698(8);
+    s32 frame;
+    s32 scale;
+
+    // The wrapped byte has to be an int here for the compiled code to match.
+    frame = arg0->unk6 += 1;
+    if (frame < 15) {
+        scale = frame * ONE / 15;
+        scratch->unk0.word = 0;
+        SetFarColor(arg0->unk028.cv.r, arg0->unk028.cv.g, arg0->unk028.cv.b);
+        DpqColor(&scratch->unk0.cv, rsin(scale / 4), &arg0->unk028.cv);
+        arg0->unk028.cv.cd = 2;
+        SetFarColor(D_800E3E80.r, D_800E3E80.g, D_800E3E80.b);
+        DpqColor(&scratch->unk0.cv, scale, &arg0->unk02C.cv);
+        arg0->unk02C.cv.cd = 50;
+        arg0->unk7 = (scale * 255) >> 12;
+    } else {
+        arg0->unk02C.cv = D_800E3E80;
+        arg0->unk02C.cv.cd = 50;
+        arg0->unk7 = 0;
+        arg0->unk5 = 0;
+    }
+    if (!(D_800EEC5C & BATTLE_STATE_UNK001)) {
+        arg0->unk6++;
+    }
+    func_800B36B8(8);
+}
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object14", func_800C5D28);
 
@@ -274,7 +313,22 @@ INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object14", func_800C63D4);
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object14", func_800C6480);
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object14", func_800C65A8);
+void func_800C65A8(void) {
+    s32 unused[2]; // never read, but the compiled code only matches the original with it
+
+    SetDefDrawEnv(&D_800FA508[0], 0, 0, 320, 216);
+    SetDefDispEnv(&D_800FA5C0[0], 320, 0, 320, 216);
+    setRECT(&D_800FA5C0[0].screen, 0, 12, 256, 216);
+    SetDefDrawEnv(&D_800FA508[1], 320, 0, 320, 216);
+    SetDefDispEnv(&D_800FA5C0[1], 0, 0, 320, 216);
+    setRECT(&D_800FA5C0[1].screen, 0, 12, 256, 216);
+    // Each buffer is one ordering table of 4386 words.
+    ClearOTagR(D_800F1BE8[0].unk0000, 4386);
+    D_800FA5F0 = (s32)D_80106000; // the original keeps this address in the word
+    D_800FA4F8[0] = 0;
+    D_800FA5E8 = &D_800F1BE8[D_800E3F78];
+    func_800BAEDC();
+}
 
 /**
  * @brief Initialize palette and display state for battle effect.

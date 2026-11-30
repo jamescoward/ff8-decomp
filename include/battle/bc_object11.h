@@ -25,6 +25,10 @@ typedef struct {
 extern D_800F16A4_Struct *D_800F16A4;
 extern D_800F1698_Struct D_800F1698;
 
+void func_800BB024(u8 *arg0, u16 *arg1);
+
+void func_800BAEE8(void);
+
 /**
  * @file
  * @brief Battle model animation: TIM uploads, posing and OT output.
@@ -49,6 +53,8 @@ void func_800BC7D4(struct BattleEffectSlot *slot);
 s32 func_800BD06C(struct BattleEffectSlot *slot);
 
 void func_800BD0B4(struct BattleEffectSlot *slot, u8 arg1);
+
+s32 func_800BD304(void);
 
 void func_800BD658(s32 arg0);
 

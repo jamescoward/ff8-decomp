@@ -18,6 +18,9 @@ extern u8 D_80103070[];
 extern u8 D_801030F0[];
 extern u16 D_80103160;
 extern u16 D_80103162;
+extern u16 D_80103168;
+
+#define FUNC_800DCAA0_GTE_FLAG_MASK 0x66000
 
 typedef struct {
     /** 0x00 */ u8 unk00[32];
@@ -43,6 +46,11 @@ typedef struct {
     /** 0x00 */ u8 pad00[0x2B];
     /** 0x2B */ u8 unk2B;
 } func_800DBF9C_scratch;
+
+typedef union {
+    /** 0x00 */ s32 word;
+    /** 0x00 */ DVECTOR xy;
+} func_800DCAA0_sxy;
 
 typedef struct {
     /** 0x00 */ func_800DA984_buf_entry unk00[7];
@@ -599,7 +607,62 @@ static void func_800DC9A0(s32 index, SVECTOR *out, s32 a2) {
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object20", func_800DC9E4);
 
+#ifdef NON_MATCHING
+u16 func_800DCAA0(func_800DA984_buf_entry *arg0, s32 *arg1, u16 arg2) {
+    SVECTOR vecs[7];
+    SVECTOR *v;
+    BattleEffectSlot *slot;
+    func_800DCAA0_sxy *out;
+    s32 flag;
+    s32 bit;
+    s32 invalid;
+    s32 result;
+    s16 x;
+    s16 y;
+    s32 i;
+
+    out = (func_800DCAA0_sxy *)arg0;
+    slot = D_800EF2D0;
+    v = vecs;
+    for (i = 0; i < 7; i++, slot++, v++) {
+        if ((arg2 >> i) & 1) {
+            func_800B3960(slot, 0xF1, 0, v);
+        }
+    }
+    func_800B6A9C();
+    for (i = 0, v = vecs, invalid = 0, bit = 1; i < 7; i++, out++, v++, bit <<= 1) {
+        if ((arg2 >> i) & 1) {
+            gte_ldv0(v);
+            gte_rtps();
+            gte_stsxy(&out->word);
+            gte_stflg(&flag);
+            x = out->xy.vx;
+            y = out->xy.vy;
+            if (x < -0x30) {
+                invalid |= bit;
+            }
+            if (x >= 0x171) {
+                invalid |= bit;
+            }
+            if (y < -0x30) {
+                invalid |= bit;
+            }
+            if (y >= 0x109) {
+                invalid |= bit;
+            }
+            if (!(flag & FUNC_800DCAA0_GTE_FLAG_MASK)) {
+                continue;
+            }
+        }
+        invalid |= bit;
+    }
+    result = ~invalid;
+    D_80103168 = result;
+    return result;
+}
+#else
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object20", func_800DCAA0);
+#endif
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object20", func_800DCC08);
 
