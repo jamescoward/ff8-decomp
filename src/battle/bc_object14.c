@@ -26,6 +26,17 @@ void func_8009B6B0(void);
 static void func_800C6198(BattleEffectSlot *arg0);
 static void func_800C6DB4(s32 level, s32 colour);
 
+typedef struct {
+    /** 0x00 */ u8 pad0[0xC];
+    /** 0x0C */ s16 unkC;
+    /** 0x0E */ u16 unkE;
+    /** 0x10 */ u8 pad10[0xC];
+    /** 0x1C */ s16 unk1C;
+} func_800C6C44_arg0;
+
+static s32 func_800C6C44(func_800C6C44_arg0 *arg0);
+void func_800C6B38(s32 arg0, s32 arg1, s32 arg2);
+
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object14", func_800C4A64);
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object14", func_800C4B78);
@@ -294,10 +305,45 @@ s32 func_800C6B1C(s32 a0) {
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object14", func_800C6B38);
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object14", func_800C6C44);
+static s32 func_800C6C44(func_800C6C44_arg0 *arg0) {
+    s32 frame = arg0->unkC;
+    s32 param = arg0->unk1C;
+    s16 packed = arg0->unkE;
+    s32 value;
+    s32 n;
+
+    n = packed & 0xF;
+    if (frame < n) {
+        value = param / n * frame;
+    } else {
+        frame -= n;
+        n = (packed >> 4) & 0xF;
+        if (frame < n) {
+            value = param;
+        } else {
+            frame -= n;
+            n = (packed >> 8) & 0xF;
+            if (frame < n) {
+                value = param - param / n * frame;
+            } else {
+                value = -1;
+            }
+        }
+    }
+
+    if (D_800EEC5C & BATTLE_STATE_UNK001) {
+        return 0;
+    }
+
+    arg0->unkC++;
+    if (value >= 0) {
+        func_800C6B38(value & 0xFF, value & 0xFF, value & 0xFF);
+        return 0;
+    }
+    return 2;
+}
 
 extern u8 D_800FB408[];
-void func_800C6C44(void);
 
 /**
  * @brief Allocate a particle entry and store packed type + parameter.
