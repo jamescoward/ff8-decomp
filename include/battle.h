@@ -834,7 +834,9 @@ typedef struct {
     u8 unk1;
     u8 unk2;
     u8 unk3;
-    /* 0x04 */ u8 unk4[0x2A - 4];
+    /* 0x04 */ u8 unk4[0x12 - 4];
+    /* 0x12 */ u16 unk12;
+    /* 0x14 */ u8 unk14[0x2A - 0x14];
     /* 0x2A */ u8 unk2A;
     /* 0x2B */ u8 unk2B;
     u16 unk2C;

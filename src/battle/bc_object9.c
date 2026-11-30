@@ -17,6 +17,7 @@
 extern u8 D_800EE490[];
 
 #define FUNC_800B2B68_FLAG_2 0x2
+#define FUNC_800C26B0_SLOT_FLAG_UNK08 0x8
 
 typedef struct {
     /** 0x00 */ u8 unk0[0xD];
@@ -37,6 +38,8 @@ typedef struct {
     /** 0x13 */ u8 unk13;
     /** 0x14 */ u8 *unk14;
 } func_800B2E04_arg0;
+
+void func_800B3AE8(struct EffectAttachment *arg0, func_800B3B54_arg1 *arg1, u32 arg2);
 
 void* func_800B02AC(u8* arg0) {
     D_800E3CF0 %= 16;
@@ -1756,7 +1759,25 @@ INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object9", func_800B3960);
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object9", func_800B3AE8);
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object9", func_800B3B54);
+func_800B3B54_arg1 *func_800B3B54(BattleEffectSlot *arg0, func_800B3B54_arg1 *arg1, func_800B3B54_arg2 *arg2) {
+    arg0->unk02 |= FUNC_800C26B0_SLOT_FLAG_UNK08;
+    arg1[0].unk8 = (u8 *)arg2 + arg2->unk4;
+    arg1[0].unkC = (u8 *)arg2 + arg2->unk8;
+    // unk060 holds other layouts elsewhere, so the attachment view is cast here
+    func_800B3AE8((struct EffectAttachment *)arg0->unk060, arg1++, 0xC);
+
+    if (arg0->unk078 != NULL) {
+        arg1[0].unk8 = (u8 *)arg2 + arg2->unkC;
+        func_800B3AE8(arg0->unk078, arg1++, 4);
+    }
+
+    if (arg0->unk4 < 16) {
+        arg0->unk074->unk12 = arg0->unk074->unk2;
+        arg0->unk074->unk2 = 1;
+    }
+
+    return arg1;
+}
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object9", func_800B3C2C);
 
