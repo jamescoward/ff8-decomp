@@ -27,4 +27,6 @@ extern DR_AREA *func_800CEFA0(u32 *arg0, DR_AREA *arg1, RECT *arg2);
 
 TSPRT *func_800CEDF8(void *arg0, TSPRT *arg1, s32 arg2, s32 arg3);
 
+TSPRT *func_800CEE34(void *arg0, TSPRT *arg1, s32 arg2, s32 arg3, u8 *arg4, s32 arg5);
+
 #endif /* BATTLE_BC_OBJECT16_H */
