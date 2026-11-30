@@ -117,14 +117,14 @@ def asm_stamp():
 
 
 def pick_function(key):
-    out = run(["python3", "tools/agent/pick.py", "next", "--count", "50"],
-              capture_output=True, check=True).stdout
-    items = json.loads(out)
+    cmd = ["python3", "tools/agent/pick.py", "next", "--count", "50"]
     if key:
-        for item in items:
-            if item["key"] == key:
-                return item
-        sys.exit("pi_pilot: %s is not in the next 50 candidates" % key)
+        cmd += ["--key", key, "--include-suspects"]
+    items = json.loads(run(cmd, capture_output=True, check=True).stdout)
+    if key:
+        if not items:
+            sys.exit("pi_pilot: %s is not in the backlog, or is already matched or in progress" % key)
+        return items[0]
     for item in items:
         if not item["needs_split"]:
             return item
