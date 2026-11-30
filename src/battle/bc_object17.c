@@ -4,6 +4,7 @@
 #include "psxsdk/libetc.h"
 #include "battle.h"
 #include "battle/bc_object17.h"
+#include "battle/bc_object18.h"
 #include "battle/bc_object20.h"
 #include "btl_anim.h"
 #include "game.h"
@@ -52,6 +53,19 @@ typedef struct {
     /** 0x4 */ s32 unk4;
     /** 0x8 */ u8 unk8;
 } func_800D15B4_view;
+
+typedef struct {
+    /** 0x0 */ u32 unk0;
+    /** 0x4 */ s16 unk4;
+} func_800D1700_view;
+
+typedef struct {
+    /** 0x00 */ u8 pad0[0x34];
+    /** 0x34 */ s16 unk34;
+    /** 0x36 */ s16 unk36;
+    /** 0x38 */ s16 unk38;
+    /** 0x3A */ s16 unk3A;
+} func_800D1700_scratch;
 
 static void func_800D30B8(D_80103420_Struct *arg0, s32 arg1);
 
@@ -417,7 +431,57 @@ void func_800D16DC(void) {
     }
 }
 
+#ifdef NON_MATCHING
+void func_800D1700(void) {
+    func_800D1700_view *state;
+    func_800D1700_scratch *spad;
+    u32 unk0;
+    s32 x;
+
+    state = (func_800D1700_view *)D_801032F8;
+    unk0 = state->unk0;
+    while (1) {
+        if (unk0 >= 6) {
+            break;
+        }
+        switch (unk0) {
+        case 0:
+            state->unk0 = 1;
+            break;
+        case 1:
+        case 5:
+            break;
+        case 2:
+            state->unk0 = 3;
+            // fallthrough
+        case 3:
+            x = state->unk4;
+            func_800D5DD8(7);
+            x += 0x80;
+            if (x >= 0x1000) {
+                state->unk4 = 0x1000;
+                unk0 = 4;
+                continue;
+            }
+            state->unk4 = x;
+            break;
+        case 4:
+            state->unk0 = 5;
+            break;
+        }
+        // only the clamped state above goes round again
+        break;
+    }
+    spad = (func_800D1700_scratch *)getScratchAddr(0xE4);
+    spad->unk34 = 122;
+    spad->unk36 = 171;
+    spad->unk38 = 190;
+    spad->unk3A = 45;
+    func_800D5C60(&spad->unk34);
+}
+#else
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object17", func_800D1700);
+#endif
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object17", func_800D17D8);
 
