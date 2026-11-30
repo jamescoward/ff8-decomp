@@ -4,9 +4,10 @@ its screenshots into PNGs plus a contact sheet.
 
 Usage:
     python3 tools/emu/run.py SCHEDULE --card emu/card.mcd [--trace emu/trace.txt]
-                             [--out emu/out] [--sheet]
+                             [--replace LIST] [--out emu/out] [--sheet]
 
 With --trace the run uses the interpreter and logs the listed functions (trace.lua).
+With --replace it runs with the functions in LIST swapped for other code (replace.lua).
 The log is OUT/run.log.
 """
 import argparse
@@ -77,6 +78,7 @@ def main():
     p.add_argument("schedule")
     p.add_argument("--card", required=True)
     p.add_argument("--trace")
+    p.add_argument("--replace")
     p.add_argument("--out", default=os.path.join(ROOT, "emu", "out"))
     p.add_argument("--sheet", action="store_true")
     p.add_argument("--timeout", type=int, default=1800)
@@ -92,11 +94,16 @@ def main():
     env = dict(os.environ, EMU_SCHED=os.path.abspath(args.schedule), EMU_OUT=out)
     cmd = [EMU, "-no-ui", "-safe", "-testmode", "-noupdate", "-softgpu",
            "-memcard1=" + os.path.abspath(args.card), "-iso", cue[0], "-run"]
-    if args.trace:
-        env["EMU_TRACE"] = os.path.abspath(args.trace)
-        cmd += ["-interpreter", "-debugger", "-dofile", os.path.join(HERE, "trace.lua")]
+    if args.trace or args.replace:
+        cmd += ["-interpreter", "-debugger"]
     else:
         cmd += ["-dynarec"]
+    if args.replace:
+        env["EMU_REPLACE"] = os.path.abspath(args.replace)
+        cmd += ["-dofile", os.path.join(HERE, "replace.lua")]
+    if args.trace:
+        env["EMU_TRACE"] = os.path.abspath(args.trace)
+        cmd += ["-dofile", os.path.join(HERE, "trace.lua")]
     cmd += ["-dofile", os.path.join(HERE, "drive.lua")]
 
     with open(os.path.join(out, "run.log"), "w") as log:
