@@ -17,7 +17,6 @@
 extern u8 D_800EE490[];
 
 #define FUNC_800B2B68_FLAG_2 0x2
-#define FUNC_800C26B0_SLOT_FLAG_UNK08 0x8
 
 typedef struct {
     /** 0x00 */ u8 unk0[0xD];

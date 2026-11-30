@@ -908,6 +908,7 @@ extern BattleEffectSlot D_800EF2D0[7];
 #define BATTLE_SLOT_FLAG_UNK02 0x2
 #define BATTLE_SLOT_FLAG_UNK04 0x4
 #define BATTLE_SLOT_FLAG_UNK20 0x20
+#define FUNC_800C26B0_SLOT_FLAG_UNK08 0x8
 
 /**
  * @brief The battle renderer's graphics context.

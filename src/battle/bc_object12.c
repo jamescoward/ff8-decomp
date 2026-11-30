@@ -9,7 +9,6 @@
 #include "battle/bc_object14.h"
 #include "battle/bc_object9.h"
 
-#define FUNC_800C26B0_SLOT_FLAG_UNK08 0x8
 #define FUNC_800BF92C_SLOT_FLAG_UNK100000 0x100000
 #define FUNC_800BF92C_SLOT_FLAG_UNK200000 0x200000
 #define FUNC_800BF92C_ARG1_UNK3 3
