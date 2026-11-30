@@ -42,6 +42,13 @@ s32 func_800BD3A0(void);
 void func_800BD230(void);
 
 typedef struct {
+    /** 0x00 */ VECTOR unk0;
+    /** 0x10 */ u8 pad10[0x10];
+    /** 0x20 */ MATRIX unk20;
+    /** 0x40 */ u8 pad40[0x10];
+} func_800C0178_scratch;
+
+typedef struct {
     /** 0x00 */ u8 pad0[0xC];
     /** 0x0C */ BattleEffectSlot *unkC;
     /** 0x10 */ u8 pad10[0x15 - 0x10];
@@ -186,7 +193,29 @@ u8 *func_800C0134(void) {
     return buf;
 }
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object12", func_800C0178);
+s16 func_800C0178(SVECTOR *arg0, SVECTOR *arg1, MATRIX *arg2, SVECTOR *arg3) {
+    func_800C0178_scratch *p;
+    s16 scale;
+    s32 length;
+
+    p = func_800B3698(0x50);
+    p->unk0.vx = arg1->vx - arg0->vx;
+    p->unk0.vy = arg1->vy - arg0->vy;
+    p->unk0.vz = arg1->vz - arg0->vz;
+    if ((p->unk0.vx | p->unk0.vy | p->unk0.vz) != 0) {
+        length = func_800B51F8(&p->unk0, &p->unk20);
+        TransposeMatrix(&p->unk20, arg2);
+        scale = (length << 12) / 5000;
+    } else {
+        RotMatrixYXZ(arg3, arg2);
+        scale = 0x1000;
+    }
+    arg2->t[0] = (arg0->vx + arg1->vx) / 2;
+    arg2->t[1] = (arg0->vy + arg1->vy) / 2;
+    arg2->t[2] = (arg0->vz + arg1->vz) / 2;
+    func_800B36B8(0x50);
+    return scale;
+}
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object12", func_800C02D4);
 
