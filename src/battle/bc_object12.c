@@ -15,6 +15,8 @@
 #define FUNC_800C2AB0_SLOT_FLAG_UNK08 0x8
 #define FUNC_800C2AB0_SLOT_FLAG_UNK10 0x10
 #define FUNC_800C2AB0_ARG1_UNK1000 0x1000
+#define FUNC_800C0BB8_SLOT_FLAG_UNK400 0x400
+#define FUNC_800C0BB8_LIST_END 0xFF
 
 extern BattleEffectSlot *D_800F1A54;
 extern u8 *D_800F1A58;
@@ -38,6 +40,17 @@ typedef struct {
 } func_800C2AB0_work;
 
 s32 func_800C2A38(func_800C2AB0_work *work);
+
+typedef struct {
+    /** 0x00 */ u8 pad0[0xC];
+    /** 0x0C */ BattleEffectSlot *unkC;
+    /** 0x10 */ u8 *unk10;
+    /** 0x14 */ u8 unk14;
+    /** 0x15 */ u8 unk15;
+    /** 0x16 */ u16 unk16;
+} func_800C0BB8_work;
+
+static s32 func_800C0BB8(func_800C0BB8_work *arg0);
 
 /**
  * @brief Process render state machine for an entity.
@@ -246,7 +259,22 @@ s32 func_800C0B3C(s32 a0, s32 a1) {
     return 0;
 }
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object12", func_800C0BB8);
+static s32 func_800C0BB8(func_800C0BB8_work *arg0) {
+    if (arg0->unk10[0] != FUNC_800C0BB8_LIST_END) {
+        arg0->unk16++;
+        if (arg0->unk16 >= arg0->unk10[0]) {
+            func_800C550C(arg0->unkC, 0, arg0->unk14);
+            arg0->unk10++;
+            arg0->unk14 = arg0->unk14 != 1;
+        }
+    }
+    if (!(arg0->unkC->flags & BATTLE_SLOT_FLAG_UNK02) || (arg0->unkC->unk074->unk2C & EFFECT_STRUCT_FLAG_UNK40) || arg0->unkC->unk074->unk0 != arg0->unk15) {
+        func_800C550C(arg0->unkC, 0, 0);
+        arg0->unkC->flags |= FUNC_800C0BB8_SLOT_FLAG_UNK400;
+        return 2;
+    }
+    return 0;
+}
 
 /**
  * @brief Check if a table entry at the given index is valid.
