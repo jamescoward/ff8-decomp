@@ -58,7 +58,7 @@ extern s8 D_800F1A2C;
 
 void func_800B5B48(void);
 void func_800B8314(void);
-void func_800BABC0(u8 *arg0, s32 arg1);
+void func_800BABC0(u8 *arg0, u32 arg1);
 s32 func_800B8B60(s32 a0, s32 *a1);
 void *func_8013E000(s32);
 
@@ -124,12 +124,17 @@ typedef struct D_800F05F0_Entry {
         struct {
             /** 0x0C */ u8 *unkC;
             /** 0x10 */ u8 *unk10;
+            /** 0x14 */ u8 *unk14;
+            /** 0x18 */ u8 *unk18;
         } ptr;
         /** 0x0C */ EffectMesh mesh;
     } unkC;
-    /** 0x1C */ u8 pad1C[0x8];
+    /** 0x1C */ u8 *unk1C[2];
     /** 0x24 */ u8 unk24;
-    /** 0x25 */ u8 pad25[0xF];
+    /** 0x25 */ u8 pad25[0x3];
+    /** 0x28 */ u8 *unk28;
+    /** 0x2C */ u8 *unk2C;
+    /** 0x30 */ u8 *unk30;
 } D_800F05F0_Entry;
 
 #define D_800F05F0_COUNT 11
@@ -1119,7 +1124,43 @@ void func_800BAAC8(s32 arg0, s32 arg1, s32 arg2) {
     entry->unk10 = arg2;
 }
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object10", func_800BABC0);
+void func_800BABC0(u8 *arg0, u32 arg1) {
+    s32 i;
+    s32 j;
+
+    func_800B3574(arg0, arg0 + arg1, D_800F082C - arg0 - arg1);
+    for (i = 0; i < D_800F05F0_COUNT; i++) {
+        if (D_800F05F0[i].unk1 == 3) {
+            if (arg0 < D_800F05F0[i].unkC.ptr.unkC) {
+                D_800F05F0[i].unkC.ptr.unkC -= arg1;
+            }
+            if (arg0 < D_800F05F0[i].unkC.ptr.unk10) {
+                D_800F05F0[i].unkC.ptr.unk10 -= arg1;
+            }
+            if (arg0 < D_800F05F0[i].unkC.ptr.unk14) {
+                D_800F05F0[i].unkC.ptr.unk14 -= arg1;
+            }
+            if (arg0 < D_800F05F0[i].unkC.ptr.unk18) {
+                D_800F05F0[i].unkC.ptr.unk18 -= arg1;
+            }
+            for (j = 0; j < 2; j++) {
+                if (arg0 < D_800F05F0[i].unk1C[j]) {
+                    D_800F05F0[i].unk1C[j] -= arg1;
+                }
+            }
+            if (arg0 < D_800F05F0[i].unk28) {
+                D_800F05F0[i].unk28 -= arg1;
+            }
+            if (arg0 < D_800F05F0[i].unk2C) {
+                D_800F05F0[i].unk2C -= arg1;
+            }
+            if (arg0 < D_800F05F0[i].unk30) {
+                D_800F05F0[i].unk30 -= arg1 / 2 * 2;
+            }
+        }
+    }
+    D_800F082C -= arg1;
+}
 
 void func_800BAD28(EffectMesh *arg0) {
     D_800F05F0_Entry *entry;
