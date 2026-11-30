@@ -14,6 +14,11 @@ extern u8 D_800FA4FC[];
 extern u8 D_800E662C[];
 extern u8 D_800F1B90[];
 extern u8 D_800FA4F8[];
+extern DRAWENV D_800FA508[2];
+extern DISPENV D_800FA5C0[2];
+extern BattleGfx D_800F1BE8[2];
+extern u8 D_800E3F78;
+extern u8 D_80106000[];
 extern s16 D_800FA504[];
 extern s16 D_800FA500;
 extern u8 D_800EEC54[];
@@ -274,7 +279,22 @@ INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object14", func_800C63D4);
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object14", func_800C6480);
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object14", func_800C65A8);
+void func_800C65A8(void) {
+    s32 unused[2]; // never read, but the compiled code only matches the original with it
+
+    SetDefDrawEnv(&D_800FA508[0], 0, 0, 320, 216);
+    SetDefDispEnv(&D_800FA5C0[0], 320, 0, 320, 216);
+    setRECT(&D_800FA5C0[0].screen, 0, 12, 256, 216);
+    SetDefDrawEnv(&D_800FA508[1], 320, 0, 320, 216);
+    SetDefDispEnv(&D_800FA5C0[1], 0, 0, 320, 216);
+    setRECT(&D_800FA5C0[1].screen, 0, 12, 256, 216);
+    // Each buffer is one ordering table of 4386 words.
+    ClearOTagR(D_800F1BE8[0].unk0000, 4386);
+    D_800FA5F0 = (s32)D_80106000; // the original keeps this address in the word
+    D_800FA4F8[0] = 0;
+    D_800FA5E8 = &D_800F1BE8[D_800E3F78];
+    func_800BAEDC();
+}
 
 /**
  * @brief Initialize palette and display state for battle effect.
