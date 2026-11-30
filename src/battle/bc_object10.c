@@ -28,6 +28,7 @@ extern u8 D_800F0408[];
 extern u8 D_800F0578[];
 extern u8 *D_800F082C;
 extern func_800B2A84_List D_800F0830;
+extern u8 D_800F0840[];
 extern u8 D_800F1668[];
 extern u8 D_800E3DA8[];
 extern u8 D_800F0854[];
@@ -127,6 +128,22 @@ typedef struct func_800B6764_handler {
 s32 func_800B6584(func_800B6764_handler *arg0);
 s32 func_800B66E0(func_800B6764_handler *arg0);
 void *func_800B853C(void *task);
+
+typedef struct func_800BAAC8_entry {
+    /** 0x00 */ u8 pad0[0xC];
+    /** 0x0C */ u8 unkC;
+    /** 0x0D */ u8 unkD;
+    /** 0x0E */ u8 unkE;
+    /** 0x0F */ u8 unkF;
+    /** 0x10 */ s32 unk10;
+} func_800BAAC8_entry;
+
+s32 func_800B9BF8(func_800BAAC8_entry *arg0);
+s32 func_800B9F34(func_800BAAC8_entry *arg0);
+s32 func_800B97D8(func_800BAAC8_entry *arg0);
+s32 func_800BA2D0(func_800BAAC8_entry *arg0);
+s32 func_800BA640(func_800BAAC8_entry *arg0);
+s32 func_800BA874(func_800BAAC8_entry *arg0);
 
 s32 func_800B49D8(func_800B49D8_arg0 *arg0) {
     func_800B49D8_entry *entry;
@@ -974,7 +991,41 @@ void func_800BAAA4(void) {
     func_800B2B68(&D_800F0830);
 }
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object10", func_800BAAC8);
+void func_800BAAC8(s32 arg0, s32 arg1, s32 arg2) {
+    func_800BAAC8_entry *entry;
+    s32 (*handler)(func_800BAAC8_entry *node);
+
+    func_800B2A00(&D_800F0830, D_800F0840, 0x14, 1);
+    if (arg0 < 0x10) {
+        if (arg0 != 7) {
+            handler = func_800B9BF8;
+        } else {
+            handler = func_800B9F34;
+        }
+    } else if (arg0 < 0x1000) {
+        if (arg0 == 0x8F) {
+            handler = func_800BA874;
+        } else {
+            handler = func_800B97D8;
+        }
+    } else {
+        arg0 -= 0x1000;
+        if (arg0 == 7) {
+            return;
+        }
+        if (arg0 != 1 && arg0 != 9) {
+            handler = func_800BA2D0;
+        } else {
+            handler = func_800BA640;
+        }
+    }
+    entry = func_800B2A84(&D_800F0830, handler);
+    entry->unkC = arg0;
+    entry->unkF = arg1;
+    entry->unkE = 0;
+    entry->unkD = 0;
+    entry->unk10 = arg2;
+}
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object10", func_800BABC0);
 
