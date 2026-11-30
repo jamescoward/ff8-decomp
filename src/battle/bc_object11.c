@@ -18,8 +18,7 @@ extern u8 D_800F16AC[];
 extern u8 D_800F02F4[];
 extern u8 D_800F16B4[];
 extern u8 D_800F16BC[];
-extern u8 D_800F1468[];
-extern u8 D_800F1668[];
+extern s32 D_800F1668;
 extern u8 D_800EEC58[];
 extern u8 D_800E3F14[];
 extern u8 D_800E3F18[];
@@ -55,7 +54,48 @@ typedef struct {
     /** 0x4 */ func_800BD1B4_arg0_unk4 *unk4;
 } func_800BD1B4_arg0;
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object11", func_800BAEE8);
+typedef struct {
+    /** 0x00 */ u8 unk0;
+    /** 0x01 */ u8 unk1[3];
+    /** 0x04 */ RECT unk4;
+    /** 0x0C */ union {
+        /** 0x0C */ u32 word;
+        /** 0x0C */ void *ptr;
+    } unkC;
+} func_800BAEE8_entry;
+
+extern func_800BAEE8_entry D_800F1468[];
+
+void func_800BAEE8(void) {
+    s32 i;
+    func_800BAEE8_entry *p = D_800F1468;
+
+    for (i = 0; i < D_800F1668; p++, i++) {
+        switch (p->unk0) {
+            case 0:
+                LoadImage(&p->unk4, p->unkC.ptr);
+                break;
+            case 1: {
+                Tim *tim = p->unkC.ptr;
+                TimSection *image;
+
+                LoadImage(&tim->clut.rect, tim->clut.data);
+                // The pixel block starts clut.len bytes after the CLUT. Reading
+                // p->unkC again keeps the pointer load after the call above.
+                image = (TimSection *)((u8 *)&((Tim *)p->unkC.ptr)->clut + tim->clut.len);
+                LoadImage(&image->rect, image->data);
+                break;
+            }
+            case 2:
+                StoreImage(&p->unk4, p->unkC.ptr);
+                break;
+            case 3:
+                MoveImage(&p->unk4, p->unkC.word & 0xFFFF, p->unkC.word >> 16);
+                break;
+        }
+    }
+    D_800F1668 = 0;
+}
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object11", func_800BB024);
 

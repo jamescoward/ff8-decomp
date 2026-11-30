@@ -25,6 +25,8 @@ typedef struct {
 extern D_800F16A4_Struct *D_800F16A4;
 extern D_800F1698_Struct D_800F1698;
 
+void func_800BAEE8(void);
+
 /**
  * @file
  * @brief Battle model animation: TIM uploads, posing and OT output.
