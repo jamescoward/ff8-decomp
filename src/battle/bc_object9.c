@@ -11,12 +11,16 @@
 #include "battle/bc_object13.h"
 #include "battle/bc_object14.h"
 #include "battle/bc_object15.h"
+#include "battle/bc_object21.h"
 #include "sound.h"
 #include "ui/text.h"
 
 extern u8 D_800EE490[];
 
 #define FUNC_800B2B68_FLAG_2 0x2
+#define FUNC_800B2D0C_UNK3 3
+#define FUNC_800B2D0C_UNK_COUNT 3
+#define FUNC_800B2D0C_SCREEN_WIDTH 320
 
 typedef struct {
     /** 0x00 */ u8 unk0[0xD];
@@ -32,13 +36,15 @@ typedef struct {
     /** 0x0D */ u8 unkD;
     /** 0x0E */ u8 unkE;
     /** 0x0F */ u8 unkF;
-    /** 0x10 */ s16 unk10;
+    /** 0x10 */ u16 unk10;
     /** 0x12 */ u8 unk12;
     /** 0x13 */ u8 unk13;
     /** 0x14 */ u8 *unk14;
 } func_800B2E04_arg0;
 
 void func_800B3AE8(struct EffectAttachment *arg0, func_800B3B54_arg1 *arg1, u32 arg2);
+
+static void func_800B2D0C(void);
 
 static func_800B2A84_List *func_800B2C14(void);
 static func_800B2A84_List *func_800B4248(void);
@@ -1288,6 +1294,10 @@ void func_800B243C(s32 arg0) {
 
 extern u8 *D_800EEED8;
 extern u8 D_800E3D0C;
+extern RECT D_800E3CFC;
+extern func_800B2E04_arg0 *D_800EEEA8;
+extern u8 D_800EEEAC;
+extern u8 D_800EEEB0[FUNC_800B2D0C_UNK_COUNT];
 extern s32 D_800EEEB8;
 extern s32 D_800EEEBC;
 extern s32 D_800EEEC0;
@@ -1295,7 +1305,7 @@ extern u8  D_800EEEC4;
 extern s32 D_800EEEC8;
 extern s32 D_800EEECC;
 extern u8 D_800EE45C[];
-extern u8 D_800EEDD8[];
+extern func_800B2A84_List D_800EEDD8[];
 extern u8 D_800EEDE8[];
 extern func_800B2A84_List D_800EF020;
 extern u8* D_800EEED0;
@@ -1543,7 +1553,26 @@ void *func_800B2C58(void *task) {
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object9", func_800B2C80);
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object9", func_800B2D0C);
+static void func_800B2D0C(void) {
+    s32 i;
+
+    D_800EEEAC = 0;
+    for (i = 0; i < FUNC_800B2D0C_UNK_COUNT; i++) {
+        D_800EEEB0[i] = 0;
+    }
+    func_800B2B68(D_800EEDD8);
+    if (D_800EEEAC != 0) {
+        func_800DF8E4(FUNC_800B2D0C_UNK3, D_800EEEA8->unk13);
+        D_800E3CFC.w = D_800EEEA8->unk10;
+        D_800E3CFC.x = (FUNC_800B2D0C_SCREEN_WIDTH - D_800E3CFC.w) / 2;
+        func_800DF884(FUNC_800B2D0C_UNK3, &D_800E3CFC);
+        func_800DF804(FUNC_800B2D0C_UNK3, D_800EEEA8->unk12, 0);
+        func_800DF824(FUNC_800B2D0C_UNK3, D_800EEEA8->unk14);
+        func_800DF864(FUNC_800B2D0C_UNK3);
+    } else {
+        func_800DF844(FUNC_800B2D0C_UNK3);
+    }
+}
 
 s32 func_800B2E04(u8 *arg0, s32 arg1, s32 arg2, s32 arg3) {
     func_800B2E04_arg0 *node;
