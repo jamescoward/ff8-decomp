@@ -8,6 +8,7 @@
 #include "battle/bc_object13.h"
 
 #define FUNC_800C2B88_ARG1_UNK1000 0x1000
+#define FUNC_800C45FC_FLAG_UNK80000000 (1 << 31)
 
 extern u8 D_800F1A90[];
 extern u8 D_800F1A94[];
@@ -20,6 +21,15 @@ typedef struct {
     s32 unk4;
     u8 pad8[4];
 } D_800F1AB0_Type;
+
+typedef struct {
+    /** 0x00 */ u8 unk0;
+    /** 0x01 */ u8 unk1;
+    /** 0x02 */ u8 unk2;
+    /** 0x03 */ u8 unk3;
+    /** 0x04 */ s32 unk4;
+    /** 0x08 */ s32 unk8;
+} func_800C45FC_entry;
 
 extern D_800F1AB0_Type D_800F1AB0[];
 extern s32 D_800F1B70;
@@ -549,7 +559,38 @@ void func_800C4588(s32 arg0, s32 arg1, s32 arg2) {
     }
 }
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object13", func_800C45FC);
+void func_800C45FC(void) {
+    s32 i;
+    s32 mask;
+    s32 pending;
+    func_800C45FC_entry *entry = (func_800C45FC_entry *)D_800F1AB0;
+
+    for (i = 0; i < D_800F1B70; i++) {
+        switch (entry->unk0) {
+        case 0:
+            sndPlayBankSfx(entry->unk8, entry->unk4, entry->unk1, 0x7F);
+            break;
+        case 1:
+            sndCmdE4(entry->unk3);
+            sndCmdE0(entry->unk8, entry->unk1, entry->unk2);
+            break;
+        case 2:
+            sndCmdE4(entry->unk3);
+            sndCmdED(entry->unk1, entry->unk2);
+            break;
+        case 3:
+            sndPlaySfx(entry->unk3, entry->unk4, entry->unk1, 0x7F);
+            break;
+        }
+        entry++;
+    }
+
+    D_800F1B70 = 0;
+    mask = sndGatherKeyOnMask();
+    pending = D_800F1B78;
+    D_800F1B78 = 0;
+    D_800F1B80 = (D_800F1B80 & FUNC_800C45FC_FLAG_UNK80000000) | pending | (mask & 0xFFFFFF);
+}
 
 /**
  * @brief Wrapper for func_800C443C.
