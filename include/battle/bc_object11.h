@@ -52,6 +52,8 @@ s32 func_800BD06C(struct BattleEffectSlot *slot);
 
 void func_800BD0B4(struct BattleEffectSlot *slot, u8 arg1);
 
+s32 func_800BD304(void);
+
 void func_800BD658(s32 arg0);
 
 /** @brief Report whether @p anim can be posed at an explicit frame. */

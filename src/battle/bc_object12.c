@@ -7,6 +7,7 @@
 #include "battle/bc_object12.h"
 #include "battle/bc_object13.h"
 #include "battle/bc_object14.h"
+#include "battle/bc_object10.h"
 #include "battle/bc_object9.h"
 
 #define FUNC_800BF92C_SLOT_FLAG_UNK100000 0x100000
@@ -17,6 +18,14 @@
 #define FUNC_800C2AB0_ARG1_UNK1000 0x1000
 #define FUNC_800C0BB8_SLOT_FLAG_UNK400 0x400
 #define FUNC_800C0BB8_LIST_END 0xFF
+#define FUNC_800C0FD4_FLAG_UNK1 0x1
+#define FUNC_800C0FD4_FLAG_UNK2 0x2
+#define FUNC_800C0FD4_FLAG_UNK4 0x4
+#define FUNC_800C0FD4_ARG1_UNK80 0x80
+#define FUNC_800C0FD4_ARG1_UNK7F 0x7F
+#define FUNC_800C0FD4_UNK_80 0x80
+#define FUNC_800C0FD4_UNK_F1 0xF1
+#define FUNC_800C0FD4_UNK_1F 0x1F
 
 extern BattleEffectSlot *D_800F1A54;
 extern u8 *D_800F1A58;
@@ -333,7 +342,48 @@ s32 func_800C0D3C(void) {
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object12", func_800C0DB0);
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object12", func_800C0FD4);
+u8 *func_800C0FD4(u8 *arg0, u16 arg1) {
+    SVECTOR *v;
+    BattleEffectSlot *slot;
+    u8 index;
+    u8 flags;
+    s32 mask;
+    s32 screenX;
+
+    v = func_800B3698(sizeof(SVECTOR));
+    index = *arg0++;
+    flags = *arg0++;
+    if (flags & FUNC_800C0FD4_FLAG_UNK4) {
+        screenX = FUNC_800C0FD4_UNK_80;
+    } else {
+        if (flags & FUNC_800C0FD4_FLAG_UNK1) {
+            slot = &D_800EF2D0[D_800F1A24];
+        } else {
+            slot = D_800F1A54;
+        }
+        func_800B3960(slot, FUNC_800C0FD4_UNK_F1, 0, v);
+        screenX = func_800C438C(v);
+    }
+    if (flags & FUNC_800C0FD4_FLAG_UNK2) {
+        mask = *arg0++ << 8;
+    } else {
+        mask = 0;
+    }
+    if ((arg1 & FUNC_800C0FD4_ARG1_UNK80) && func_800BD304() != 0) {
+        func_800C4900(FUNC_800C0FD4_UNK_1F, mask, screenX);
+    } else {
+        switch (arg1 & FUNC_800C0FD4_ARG1_UNK7F) {
+        case 0:
+            func_800C4864(D_800F1A54, index, mask, screenX);
+            break;
+        case 1:
+            func_800C4900(index, mask, screenX);
+            break;
+        }
+    }
+    func_800B36B8(sizeof(SVECTOR));
+    return arg0;
+}
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object12", func_800C112C);
 
