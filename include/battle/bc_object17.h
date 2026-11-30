@@ -3,15 +3,24 @@
 
 #include "common.h"
 #include "psxsdk/libgpu.h"
+#include "ui/sprite.h"
+
+typedef struct {
+    /** 0x0 */ s32 unk0;
+    /** 0x4 */ s32 unk4;
+    /** 0x8 */ s16 unk8;
+    /** 0xA */ s16 unkA;
+    /** 0xC */ u8 unkC[4];
+    /** 0x10 */ u8 unk10[4];
+} func_800D1940_view;
 
 typedef struct {
     /** 0x00 */ u8 *unk0;
     /** 0x04 */ u8 pad04[4];
     /** 0x08 */ s16 unk8;
     /** 0x0A */ s16 unkA;
-    /** 0x0C */ u8 pad0C[0x0C];
-    /** 0x18 */ s32 unk18;
-    /** 0x1C */ u8 pad1C[0x20];
+    /** 0x0C */ u8 pad0C[8];
+    /** 0x14 */ func_800D1940_view unk14[2];
     /** 0x3C */ u8 unk3C;
     /** 0x3D */ u8 unk3D;
     /** 0x3E */ u8 unk3E;
@@ -41,7 +50,13 @@ void *func_800D15B4(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 
 void func_800D1940(s32 arg0, D_80103420_Struct *arg1, s32 arg2, s32 arg3);
 
+struct func_800D1E74_arg2;
+
+TSPRT *func_800D1E74(void *arg0, TSPRT *arg1, struct func_800D1E74_arg2 *arg2, s32 arg3, s32 arg4);
+
 void func_800D3044(D_80103420_Struct *arg0, s32 arg1);
+
+void func_800D3164(void);
 
 void func_800D422C(D_80103420_Struct *arg0);
 

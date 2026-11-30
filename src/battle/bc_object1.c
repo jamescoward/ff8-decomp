@@ -9,6 +9,7 @@
 #include "battle/bc_object7.h"
 #include "battle/bc_object10.h"
 #include "battle/bc_object17.h"
+#include "battle/bc_object20.h"
 
 /**
  * @file bc_object1.c

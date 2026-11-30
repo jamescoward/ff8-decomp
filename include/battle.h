@@ -834,7 +834,9 @@ typedef struct {
     u8 unk1;
     u8 unk2;
     u8 unk3;
-    /* 0x04 */ u8 unk4[0x2A - 4];
+    /* 0x04 */ u8 unk4[0x12 - 4];
+    /* 0x12 */ u16 unk12;
+    /* 0x14 */ u8 unk14[0x2A - 0x14];
     /* 0x2A */ u8 unk2A;
     /* 0x2B */ u8 unk2B;
     u16 unk2C;
@@ -895,7 +897,9 @@ typedef struct BattleEffectSlot {
     /* 0x7C */ u32 unk07C;         /**< Bit @c n set: mesh part @c n is drawn. */
     /* 0x80 */ u8 pad080[0x84 - 0x80];
     /* 0x84 */ u8 *unk084;
-    /* 0x88 */ u8 pad088[0x9C - 0x88];
+    /* 0x88 */ u8 pad088[0x8C - 0x88];
+    /* 0x8C */ struct BattleEffectSlot *unk08C;
+    /* 0x90 */ u8 pad090[0x9C - 0x90];
 } BattleEffectSlot; /* 0x9C */
 
 /** @brief Per-entity battle records the effect overlays pose their models from. */
@@ -904,6 +908,7 @@ extern BattleEffectSlot D_800EF2D0[7];
 #define BATTLE_SLOT_FLAG_UNK02 0x2
 #define BATTLE_SLOT_FLAG_UNK04 0x4
 #define BATTLE_SLOT_FLAG_UNK20 0x20
+#define FUNC_800C26B0_SLOT_FLAG_UNK08 0x8
 
 /**
  * @brief The battle renderer's graphics context.

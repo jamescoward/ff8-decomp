@@ -10,7 +10,6 @@
 
 extern u16 D_800F16B0;
 extern u16 D_800F16B2;
-extern u8 D_800F16A4[];
 extern u8 D_800F16A8[];
 extern u8 D_800F16AC[];
 extern u8 D_800F02F4[];
@@ -212,8 +211,8 @@ void func_800BD1B4(func_800BD1B4_arg0 *arg0, MATRIX *arg1) {
  * a byte at +0x10, then passes them to func_800C00D8.
  */
 void func_800BD230(void) {
-    s32 ptr = *(s32 *)D_800F16A4;
-    func_800C00D8(*(s32 *)(ptr + 8), *(u8 *)(ptr + 0x10));
+    D_800F16A4_Struct *ptr = D_800F16A4;
+    func_800C00D8(ptr->unk8, ptr->unk10);
 }
 
 /**
@@ -236,7 +235,7 @@ void func_800BD2AC(void) {
  * @return The byte value.
  */
 s32 func_800BD2D4(void) {
-    return *(u8 *)(*(s32 *)D_800F16A4 + 0x11);
+    return D_800F16A4->unk11;
 }
 
 /**
@@ -361,7 +360,7 @@ void func_800BD5FC(void) {
     }
     {
         s32 a1 = g_gameState.config.battleMsgSpeed;
-        s32 a0 = *(s32 *)(*(s32 *)D_800F16A4 + 0xC);
+        u8 *a0 = D_800F16A4->unkC;
         a1 = a1 * 8 + 8;
         func_800B2E04(a0, a1, 1, 0);
     }

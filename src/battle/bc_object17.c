@@ -4,8 +4,11 @@
 #include "psxsdk/libetc.h"
 #include "battle.h"
 #include "battle/bc_object17.h"
+#include "battle/bc_object16.h"
+#include "battle/bc_object18.h"
 #include "battle/bc_object20.h"
 #include "btl_anim.h"
+#include "character.h"
 #include "game.h"
 #include "gamestate.h"
 
@@ -16,7 +19,7 @@ extern u8 D_80102E10[];
 extern u8 D_80102E14;
 extern s32 D_80102E18;
 extern u8 D_801032F8[];
-extern u8 D_80103420[];
+extern D_80103420_Struct D_80103420[];
 s32 func_800D134C(void);
 void intToDecStringShort(s32, u8 *, s32);
 void replaceLeadingZeros(u8 *, s32, s32, s32);
@@ -26,6 +29,12 @@ void replaceLeadingZeros(u8 *, s32, s32, s32);
  * only matches written that way, so it can't share this prototype.
  */
 void *func_800B8798(u8 *, s32);
+
+#define FUNC_800D1940_UNK_60 0x60
+
+#define FUNC_800D1E74_FLAG_3E_1 0x1
+#define FUNC_800D1E74_FLAG_C_1 0x1
+#define FUNC_800D1E74_UNK_40 0x40
 
 typedef struct {
     /** 0x0 */ u8 unk0;
@@ -52,6 +61,43 @@ typedef struct {
     /** 0x4 */ s32 unk4;
     /** 0x8 */ u8 unk8;
 } func_800D15B4_view;
+
+typedef struct {
+    /** 0x0 */ u32 unk0;
+    /** 0x4 */ s16 unk4;
+} func_800D1700_view;
+
+typedef struct {
+    /** 0x00 */ u8 pad0[0x34];
+    /** 0x34 */ s16 unk34;
+    /** 0x36 */ s16 unk36;
+    /** 0x38 */ s16 unk38;
+    /** 0x3A */ s16 unk3A;
+} func_800D1700_scratch;
+
+typedef struct {
+    /** 0x00 */ u8 pad0[0x44];
+    /** 0x44 */ u16 unk44;
+    /** 0x46 */ u16 unk46;
+} func_800D1E74_scratch;
+
+typedef struct func_800D1E74_arg2 {
+    /** 0x00 */ u8 pad0[8];
+    /** 0x08 */ u16 unk8;
+    /** 0x0A */ u16 unkA;
+    /** 0x0C */ u32 unkC;
+    /** 0x10 */ u8 pad10[4];
+    /** 0x14 */ func_800D1940_view unk14[2];
+    /** 0x3C */ u8 unk3C;
+    /** 0x3D */ u8 pad3D;
+    /** 0x3E */ u8 unk3E;
+    /** 0x3F */ u8 pad3F;
+} func_800D1E74_arg2;
+
+typedef struct {
+    /** 0x00 */ u8 pad0[0xA];
+    /** 0x0A */ u8 unkA;
+} func_800D3164_view;
 
 static void func_800D30B8(D_80103420_Struct *arg0, s32 arg1);
 
@@ -417,7 +463,57 @@ void func_800D16DC(void) {
     }
 }
 
+#ifdef NON_MATCHING
+void func_800D1700(void) {
+    func_800D1700_view *state;
+    func_800D1700_scratch *spad;
+    u32 unk0;
+    s32 x;
+
+    state = (func_800D1700_view *)D_801032F8;
+    unk0 = state->unk0;
+    while (1) {
+        if (unk0 >= 6) {
+            break;
+        }
+        switch (unk0) {
+        case 0:
+            state->unk0 = 1;
+            break;
+        case 1:
+        case 5:
+            break;
+        case 2:
+            state->unk0 = 3;
+            // fallthrough
+        case 3:
+            x = state->unk4;
+            func_800D5DD8(7);
+            x += 0x80;
+            if (x >= 0x1000) {
+                state->unk4 = 0x1000;
+                unk0 = 4;
+                continue;
+            }
+            state->unk4 = x;
+            break;
+        case 4:
+            state->unk0 = 5;
+            break;
+        }
+        // only the clamped state above goes round again
+        break;
+    }
+    spad = (func_800D1700_scratch *)getScratchAddr(0xE4);
+    spad->unk34 = 122;
+    spad->unk36 = 171;
+    spad->unk38 = 190;
+    spad->unk3A = 45;
+    func_800D5C60(&spad->unk34);
+}
+#else
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object17", func_800D1700);
+#endif
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object17", func_800D17D8);
 
@@ -464,13 +560,73 @@ void func_800D18C4(s32 a0, u8 *a1) {
     a1[3] = b1;
 }
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object17", func_800D1940);
+void func_800D1940(s32 arg0, D_80103420_Struct *arg1, s32 arg2, s32 arg3) {
+    func_800D1940_view *entry;
+    u8 buf[8];
+    u8 *src;
+    u8 *dst;
+    s32 v;
+
+    entry = &arg1->unk14[arg0];
+    entry->unkA = arg2;
+    entry->unk8 = arg3;
+    if (arg0 == 1) {
+        entry->unk4 = arg2 << 12;
+    }
+    func_800D18C4(entry->unk4, entry->unk10);
+    v = (arg3 << 12) / FUNC_800D1940_UNK_60;
+    entry->unk0 = v;
+    if (v == 0) {
+        entry->unk0 = 0x1000;
+    }
+    intToDecStringShort(arg3, buf, ICON_THIN_DIGIT_0);
+    // Reusing arg0 as the counter and walking the pointers is needed for the match.
+    src = &buf[1];
+    dst = entry->unkC;
+    for (arg0 = 0; arg0 < 4; arg0++) {
+        *dst++ = *src++;
+    }
+    replaceLeadingZeros(entry->unkC, 3, ICON_THIN_DIGIT_0, ICON_THIN_SLASH);
+}
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object17", func_800D1A20);
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object17", func_800D1DAC);
 
+#ifdef NON_MATCHING
+TSPRT *func_800D1E74(void *arg0, TSPRT *arg1, func_800D1E74_arg2 *arg2, s32 arg3, s32 arg4) {
+    func_800D1E74_scratch *spad;
+    func_800D1940_view *entry;
+    s32 value;
+    s32 i;
+    u8 unk;
+
+    value = -1;
+    if ((arg2->unk3E & FUNC_800D1E74_FLAG_3E_1) && arg2->unk3C == FUNC_800D1E74_UNK_40) {
+        return arg1;
+    }
+    entry = arg2->unk14;
+    if ((arg2->unkC & FUNC_800D1E74_FLAG_C_1) && (entry->unk4 >> 12) == 0) {
+        value = 0xC0;
+    }
+    if (value < 0) {
+        value = (entry->unkA < (entry->unk8 >> 2)) << 8;
+    }
+    spad = (func_800D1E74_scratch *)getScratchAddr(0xE4);
+    spad->unk46 = value;
+    for (i = 0; i < 4; i++) {
+        unk = entry->unk10[i];
+        if (unk < 0x6A) {
+            spad->unk44 = unk;
+            arg1 = func_800CEDF8(arg0, arg1, arg3, arg4);
+        }
+        arg3 += 8;
+    }
+    return arg1;
+}
+#else
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object17", func_800D1E74);
+#endif
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object17", func_800D1F70);
 
@@ -490,10 +646,10 @@ INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object17", func_800D22C8);
  * @param a1 Passed as first arg to func_800D1E74.
  * @param a2 Passed as second arg to func_800D1E74.
  */
-void func_800D2424(u8 *a0, s32 a1, s32 a2) {
-    u16 field8 = *(u16 *)(a0 + 8);
-    u16 fieldA = *(u16 *)(a0 + 0xA);
-    func_800D1E74(a1, a2, (s32)a0, field8 + 0x61, fieldA + 2);
+void func_800D2424(func_800D1E74_arg2 *a0, void *a1, TSPRT *a2) {
+    u16 field8 = a0->unk8;
+    u16 fieldA = a0->unkA;
+    func_800D1E74(a1, a2, a0, field8 + 0x61, fieldA + 2);
 }
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object17", func_800D2464);
@@ -605,8 +761,38 @@ static void func_800D30B8(D_80103420_Struct *arg0, s32 arg1) {
     hp = chr->currentHp;
     arg0->unk8 = 122;
     arg0->unkA = arg1 * 15 + 171;
-    arg0->unk18 = hp << 12;
+    arg0->unk14[0].unk4 = hp << 12;
     func_800D422C(arg0);
 }
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object17", func_800D3164);
+void func_800D3164(void) {
+    D_80103420_Struct *entry;
+    func_800D3164_view *state;
+    s32 count;
+    s32 i;
+    u8 active;
+
+    entry = D_80103420;
+    // The local keeps the D_801032F8 load out of the loop, which the match needs.
+    state = (func_800D3164_view *)D_801032F8;
+    count = 0;
+    // Walking the pointer alongside the counter is needed for the match.
+    for (i = 0; i < PARTY_SLOT_COUNT; i++, entry++) {
+        active = g_battleChars.chars[entry->unk48].characterId != PARTY_SLOT_EMPTY;
+        entry->unk49 = active;
+        if (active == 1) {
+            entry->unk50 = 0;
+            entry->unk51 = 1;
+            entry->unk40 = 0;
+            entry->unk42 = 0;
+            entry->unk3C = 0;
+            entry->unk3D = 0;
+            entry->unk3E = 0;
+            entry->unk42 = 0; // the asm stores this field twice
+            func_800D30B8(entry, count);
+            entry->unk3F = count;
+            count++;
+        }
+    }
+    state->unkA = count;
+}

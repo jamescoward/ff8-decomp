@@ -68,6 +68,8 @@ s32 func_800B1438(s32);
 
 void func_800B1564(s32, s32*, s32*, s16*);
 
+void func_800B26B8(void);
+
 typedef struct func_800B2A84_Node {
     /** 0x00 */ u16 unk0;
     /** 0x02 */ u16 unk2;
@@ -108,6 +110,12 @@ void func_800B36B8(s32 size);
  */
 void *func_800B2C58(void *task);
 
+void func_800B3574(u8 *dst, u8 *src, s32 size);
+
+s32 func_800B2C80(func_800B2A84_Node *arg0);
+
+s32 func_800B2E04(u8 *arg0, s32 arg1, s32 arg2, s32 arg3);
+
 /** @brief Submit @p m to the GTE as the pose for the next model. */
 void func_800B3650(MATRIX *m);
 
@@ -118,5 +126,21 @@ void func_800B3650(MATRIX *m);
  *             struct view of it, battle indexes @c D_800EF2D0 by stride.
  */
 void func_800B3960(void *slot, s32 id, s32 arg2, SVECTOR *out);
+
+typedef struct {
+    /** 0x00 */ u8 *unk0;
+    /** 0x04 */ u8 *unk4;
+    /** 0x08 */ u8 *unk8;
+    /** 0x0C */ u8 *unkC;
+} func_800B3B54_arg1;
+
+typedef struct {
+    /** 0x00 */ s32 unk0;
+    /** 0x04 */ s32 unk4;
+    /** 0x08 */ s32 unk8;
+    /** 0x0C */ s32 unkC;
+} func_800B3B54_arg2;
+
+func_800B3B54_arg1 *func_800B3B54(struct BattleEffectSlot *arg0, func_800B3B54_arg1 *arg1, func_800B3B54_arg2 *arg2);
 
 #endif /* BC_OBJECT9_H */

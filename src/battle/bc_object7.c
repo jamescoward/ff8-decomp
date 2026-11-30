@@ -490,13 +490,14 @@ void func_800B0054(void) {
 }
 
 /**
- * @brief Return the first word of the data linked from a battle entity.
+ * @brief Return the data linked from a battle entity.
  *
  * @param idx Entity index into D_800ED148.entities.
- * @return First s32 word at @c entities[idx].linkedPtr.
+ * @return @c entities[idx].entityData, read as a string.
  */
-BattleEntityData* func_800B0074(s32 idx) {
-    return *D_800ED148.entities[idx].entityData;
+u8 *func_800B0074(s32 idx) {
+    // Every caller reads the start of the record as a name string.
+    return (u8 *)*D_800ED148.entities[idx].entityData;
 }
 
 /**

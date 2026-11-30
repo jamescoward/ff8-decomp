@@ -14,6 +14,8 @@ void func_800C65A8(void);
 /** @brief Clear @c D_800F1B90 and register the callback with mode 1. */
 void func_800C5304(s32 a0, s32 a1);
 
+void func_800C550C(BattleEffectSlot *arg0, s32 arg1, s32 arg2);
+
 s32 func_800C5A34(BattleEffectSlot *arg0, s32 arg1, s32 arg2);
 
 s32 func_800C5A94(s32 arg0, s32 arg1);

@@ -11,11 +11,16 @@
 #include "battle/bc_object13.h"
 #include "battle/bc_object14.h"
 #include "battle/bc_object15.h"
+#include "battle/bc_object21.h"
 #include "sound.h"
+#include "ui/text.h"
 
 extern u8 D_800EE490[];
 
 #define FUNC_800B2B68_FLAG_2 0x2
+#define FUNC_800B2D0C_UNK3 3
+#define FUNC_800B2D0C_UNK_COUNT 3
+#define FUNC_800B2D0C_SCREEN_WIDTH 320
 
 typedef struct {
     /** 0x00 */ u8 unk0[0xD];
@@ -24,6 +29,26 @@ typedef struct {
     /** 0x0F */ u8 unkF;
     /** 0x10 */ u8 *unk10;
 } func_800B27AC_arg0;
+
+typedef struct {
+    /** 0x00 */ u8 unk0[0xC];
+    /** 0x0C */ u8 unkC;
+    /** 0x0D */ u8 unkD;
+    /** 0x0E */ u8 unkE;
+    /** 0x0F */ u8 unkF;
+    /** 0x10 */ u16 unk10;
+    /** 0x12 */ u8 unk12;
+    /** 0x13 */ u8 unk13;
+    /** 0x14 */ u8 *unk14;
+} func_800B2E04_arg0;
+
+void func_800B3AE8(struct EffectAttachment *arg0, func_800B3B54_arg1 *arg1, u32 arg2);
+
+static void func_800B2D0C(void);
+
+static func_800B2A84_List *func_800B2C14(void);
+static func_800B2A84_List *func_800B4248(void);
+static void func_800B3738(void);
 
 void* func_800B02AC(u8* arg0) {
     D_800E3CF0 %= 16;
@@ -1269,6 +1294,10 @@ void func_800B243C(s32 arg0) {
 
 extern u8 *D_800EEED8;
 extern u8 D_800E3D0C;
+extern RECT D_800E3CFC;
+extern func_800B2E04_arg0 *D_800EEEA8;
+extern u8 D_800EEEAC;
+extern u8 D_800EEEB0[FUNC_800B2D0C_UNK_COUNT];
 extern s32 D_800EEEB8;
 extern s32 D_800EEEBC;
 extern s32 D_800EEEC0;
@@ -1276,21 +1305,21 @@ extern u8  D_800EEEC4;
 extern s32 D_800EEEC8;
 extern s32 D_800EEECC;
 extern u8 D_800EE45C[];
-extern u8 D_800EEDD8[];
+extern func_800B2A84_List D_800EEDD8[];
 extern u8 D_800EEDE8[];
-extern u8 D_800EF020;
+extern func_800B2A84_List D_800EF020;
 extern u8* D_800EEED0;
 extern u8 D_800EEED4;
 extern u8 D_800EEC68[];
-extern u8 D_800EEDC8[];
+extern func_800B2A84_List D_800EEDC8[];
 
-extern s32 D_800EEC38;
-extern s32 D_800EEC44;
-extern s32 D_800EEC48;
-extern s32 D_800EEC4C;
-extern s32 D_800EEC50;
+extern func_800B2A84_List *D_800EEC38;
+extern func_800B2A84_List *D_800EEC44;
+extern func_800B2A84_List *D_800EEC48;
+extern func_800B2A84_List *D_800EEC4C;
+extern func_800B2A84_List *D_800EEC50;
 extern s8 D_800EEC54;
-extern s32 D_800EEC58;
+extern func_800B2A84_List *D_800EEC58;
 extern s8 D_800EEC60;
 extern s8 D_800F05D8;
 extern s8 D_800F1B88;
@@ -1321,7 +1350,30 @@ s32 func_800B25E4(void) {
     return 0;
 }
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object9", func_800B26B8);
+void func_800B26B8(void) {
+    func_8009B6B0();
+    func_800B2B68(D_800EEC44);
+    func_800B2B68(D_800EEC48);
+    D_800EEC60 = func_800B2B68(D_800EEC4C);
+    if (D_800EEC58 != NULL) {
+        if (func_800B2B68(D_800EEC58) == 0) {
+            D_800EEC58 = NULL;
+        }
+    }
+    D_800EEC54 = func_800B2B68(D_800EEC50);
+    func_800B3738();
+    func_800DCC08();
+    func_8009B6B0();
+    func_800B2B68(D_800EEC38);
+    func_8009B6B0();
+    func_800B64E0();
+    func_8009B6B0();
+    func_800B79B8();
+    func_800B2D0C();
+    func_800B6954();
+    func_800B3738();
+    func_800C675C();
+}
 
 static s32 func_800B27AC(func_800B27AC_arg0 *arg0) {
     u8 *target;
@@ -1483,7 +1535,7 @@ s32 func_800B2B68(func_800B2A84_List *list) {
  *
  * @return Pointer to D_800EEDC8.
  */
-u8* func_800B2C14(void) {
+static func_800B2A84_List *func_800B2C14(void) {
     func_800B2A00(D_800EEDC8, D_800EEC68, 44, 8);
     return D_800EEDC8;
 }
@@ -1501,9 +1553,59 @@ void *func_800B2C58(void *task) {
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object9", func_800B2C80);
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object9", func_800B2D0C);
+static void func_800B2D0C(void) {
+    s32 i;
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object9", func_800B2E04);
+    D_800EEEAC = 0;
+    for (i = 0; i < FUNC_800B2D0C_UNK_COUNT; i++) {
+        D_800EEEB0[i] = 0;
+    }
+    func_800B2B68(D_800EEDD8);
+    if (D_800EEEAC != 0) {
+        func_800DF8E4(FUNC_800B2D0C_UNK3, D_800EEEA8->unk13);
+        D_800E3CFC.w = D_800EEEA8->unk10;
+        D_800E3CFC.x = (FUNC_800B2D0C_SCREEN_WIDTH - D_800E3CFC.w) / 2;
+        func_800DF884(FUNC_800B2D0C_UNK3, &D_800E3CFC);
+        func_800DF804(FUNC_800B2D0C_UNK3, D_800EEEA8->unk12, 0);
+        func_800DF824(FUNC_800B2D0C_UNK3, D_800EEEA8->unk14);
+        func_800DF864(FUNC_800B2D0C_UNK3);
+    } else {
+        func_800DF844(FUNC_800B2D0C_UNK3);
+    }
+}
+
+s32 func_800B2E04(u8 *arg0, s32 arg1, s32 arg2, s32 arg3) {
+    func_800B2E04_arg0 *node;
+    s32 width;
+    s32 x;
+
+    node = func_800B2A84(D_800EEDD8, func_800B2C80);
+    if (node != NULL) {
+        node->unkC = 0;
+        node->unk14 = arg0;
+        node->unkE = arg1;
+        node->unk13 = arg3;
+        // measureMessage packs width in the low half; the match needs the mask here
+        width = measureMessage(arg0) & 0xFFFF;
+        node->unkF = arg2;
+        // the match needs the byte mask rather than a u8 parameter
+        switch (arg2 & 0xFF) {
+        case 2:
+        case 3:
+            node->unk10 = 304;
+            x = 288;
+            break;
+        case 1:
+            node->unk10 = 160;
+            x = 144;
+            break;
+        default:
+            return 0;
+        }
+        node->unk12 = (x - width) / 2;
+    }
+    return 0;
+}
 
 /**
  * @brief Initialize sound system resources and configuration.
@@ -1674,7 +1776,7 @@ void func_800B36D8(void) {
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object9", func_800B36E8);
 
-void func_800B3738(void) {
+static void func_800B3738(void) {
     s32 i;
 
     D_800EF724 &= 0x8000;
@@ -1712,7 +1814,25 @@ INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object9", func_800B3960);
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object9", func_800B3AE8);
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object9", func_800B3B54);
+func_800B3B54_arg1 *func_800B3B54(BattleEffectSlot *arg0, func_800B3B54_arg1 *arg1, func_800B3B54_arg2 *arg2) {
+    arg0->unk02 |= FUNC_800C26B0_SLOT_FLAG_UNK08;
+    arg1[0].unk8 = (u8 *)arg2 + arg2->unk4;
+    arg1[0].unkC = (u8 *)arg2 + arg2->unk8;
+    // unk060 holds other layouts elsewhere, so the attachment view is cast here
+    func_800B3AE8((struct EffectAttachment *)arg0->unk060, arg1++, 0xC);
+
+    if (arg0->unk078 != NULL) {
+        arg1[0].unk8 = (u8 *)arg2 + arg2->unkC;
+        func_800B3AE8(arg0->unk078, arg1++, 4);
+    }
+
+    if (arg0->unk4 < 16) {
+        arg0->unk074->unk12 = arg0->unk074->unk2;
+        arg0->unk074->unk2 = 1;
+    }
+
+    return arg1;
+}
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object9", func_800B3C2C);
 
@@ -1727,7 +1847,7 @@ INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object9", func_800B3E54);
  *
  * @return Pointer to D_800EF020.
  */
-u8* func_800B4248(void) {
+static func_800B2A84_List *func_800B4248(void) {
     s32 i;
 
     for(i = 0; i < 7; i++) {

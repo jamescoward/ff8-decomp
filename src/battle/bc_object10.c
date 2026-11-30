@@ -1,5 +1,6 @@
 #include "common.h"
 #include "battle.h"
+#include "effect.h"
 #include "battle/bc_object9.h"
 #include "battle/bc_object10.h"
 #include "battle/bc_object13.h"
@@ -26,12 +27,15 @@ extern u8 D_800F02F8[];
 extern u8 D_800F0308[];
 extern u8 D_800F0408[];
 extern u8 D_800F0578[];
-extern u8 D_800F082C[];
-extern u8 D_800F085C[];
+extern u8 *D_800F082C;
 extern func_800B2A84_List D_800F0830;
+extern u8 D_800F0840[];
 extern u8 D_800F1668[];
 extern u8 D_800E3DA8[];
 extern u8 D_800F0854[];
+extern u16 D_800F0856;
+extern u8 D_800F0858;
+extern u8 *D_800F085C;
 extern u8 D_80170000[];
 extern u8 D_800F0278[];
 extern u8 D_800EF7F8[];
@@ -47,6 +51,7 @@ extern s8 D_800F1A2C;
 
 void func_800B5B48(void);
 void func_800B8314(void);
+void func_800BABC0(u8 *arg0, s32 arg1);
 s32 func_800B8B60(s32 a0, s32 *a1);
 void *func_8013E000(s32);
 
@@ -91,12 +96,33 @@ s32 func_800B8944(func_800B88A0_arg0 *arg0, func_800B8A98_Node **arg1, s32 arg2)
 typedef struct D_800F05F0_Entry {
     /** 0x00 */ u8 unk0;
     /** 0x01 */ u8 unk1;
-    /** 0x02 */ u8 pad2[0x32];
+    /** 0x02 */ u16 unk2;
+    /** 0x04 */ s32 unk4;
+    /** 0x08 */ s32 unk8;
+    /** 0x0C */ union {
+        struct {
+            /** 0x0C */ u8 *unkC;
+            /** 0x10 */ u8 *unk10;
+        } ptr;
+        /** 0x0C */ EffectMesh mesh;
+    } unkC;
+    /** 0x1C */ u8 pad1C[0x8];
+    /** 0x24 */ u8 unk24;
+    /** 0x25 */ u8 pad25[0xF];
 } D_800F05F0_Entry;
 
 #define D_800F05F0_COUNT 11
 
 extern D_800F05F0_Entry D_800F05F0[D_800F05F0_COUNT];
+
+typedef struct func_800B96EC_arg1 {
+    /** 0x0 */ u8 unk0;
+    /** 0x1 */ u8 unk1;
+    /** 0x2 */ u8 pad2[2];
+    /** 0x4 */ u8 **unk4;
+} func_800B96EC_arg1;
+
+static D_800F05F0_Entry *func_800B96EC(D_800F05F0_Entry *arg0, func_800B96EC_arg1 *arg1);
 
 typedef struct func_800B6764_arg0 {
     /** 0x00 */ u8 unk0;
@@ -114,6 +140,22 @@ typedef struct func_800B6764_handler {
 s32 func_800B6584(func_800B6764_handler *arg0);
 s32 func_800B66E0(func_800B6764_handler *arg0);
 void *func_800B853C(void *task);
+
+typedef struct func_800BAAC8_entry {
+    /** 0x00 */ u8 pad0[0xC];
+    /** 0x0C */ u8 unkC;
+    /** 0x0D */ u8 unkD;
+    /** 0x0E */ u8 unkE;
+    /** 0x0F */ u8 unkF;
+    /** 0x10 */ s32 unk10;
+} func_800BAAC8_entry;
+
+s32 func_800B9BF8(func_800BAAC8_entry *arg0);
+s32 func_800B9F34(func_800BAAC8_entry *arg0);
+s32 func_800B97D8(func_800BAAC8_entry *arg0);
+s32 func_800BA2D0(func_800BAAC8_entry *arg0);
+s32 func_800BA640(func_800BAAC8_entry *arg0);
+s32 func_800BA874(func_800BAAC8_entry *arg0);
 
 s32 func_800B49D8(func_800B49D8_arg0 *arg0) {
     func_800B49D8_entry *entry;
@@ -882,7 +924,7 @@ void func_800B9174(u8 *a0) {
     s32 val = *(s32 *)(a0 - 4);
     if (*(u16 *)D_800F0854 < val) {
         *(u16 *)D_800F0854 = val;
-        *(s32 *)D_800F085C = (s32)D_80170000 - *(u16 *)D_800F0854 * 8;
+        D_800F085C = D_80170000 - *(u16 *)D_800F0854 * 8;
     }
 }
 
@@ -892,7 +934,7 @@ void func_800B9174(u8 *a0) {
  * @param size Byte count to align.
  */
 void func_800B91B4(s32 size) {
-    *(s32 *)D_800F082C = (size + 3) & ~3;
+    D_800F082C = (u8 *)((size + 3) & ~3); // The aligned byte count serves as the next block's address.
 }
 
 /**
@@ -901,7 +943,7 @@ void func_800B91B4(s32 size) {
  * @return D_800F085C - D_800F082C.
  */
 s32 func_800B91CC(void) {
-    return *(s32 *)D_800F085C - *(s32 *)D_800F082C;
+    return D_800F085C - D_800F082C;
 }
 
 /**
@@ -927,7 +969,20 @@ INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object10", func_800B921C);
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object10", func_800B9518);
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object10", func_800B96EC);
+static D_800F05F0_Entry *func_800B96EC(D_800F05F0_Entry *arg0, func_800B96EC_arg1 *arg1) {
+    D_800F05F0_Entry *entry;
+
+    entry = func_800B91E4();
+    *entry = *arg0;
+    entry->unk1 = 3;
+    func_800B3574(D_800F082C, arg0->unkC.ptr.unkC, arg0->unk4);
+    entry->unkC.ptr.unkC = D_800F082C;
+    D_800F082C = (u8 *)(((u32)D_800F082C + arg0->unk4 + 3) & ~3); // The pointer goes through an integer to mask it; pointers are 32 bits wide.
+    arg1->unk0 = entry->unk0;
+    arg1->unk1 = 2;
+    arg1->unk4 = &entry->unkC.ptr.unkC;
+    return entry;
+}
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object10", func_800B97D8);
 
@@ -948,11 +1003,74 @@ void func_800BAAA4(void) {
     func_800B2B68(&D_800F0830);
 }
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object10", func_800BAAC8);
+void func_800BAAC8(s32 arg0, s32 arg1, s32 arg2) {
+    func_800BAAC8_entry *entry;
+    s32 (*handler)(func_800BAAC8_entry *node);
+
+    func_800B2A00(&D_800F0830, D_800F0840, 0x14, 1);
+    if (arg0 < 0x10) {
+        if (arg0 != 7) {
+            handler = func_800B9BF8;
+        } else {
+            handler = func_800B9F34;
+        }
+    } else if (arg0 < 0x1000) {
+        if (arg0 == 0x8F) {
+            handler = func_800BA874;
+        } else {
+            handler = func_800B97D8;
+        }
+    } else {
+        arg0 -= 0x1000;
+        if (arg0 == 7) {
+            return;
+        }
+        if (arg0 != 1 && arg0 != 9) {
+            handler = func_800BA2D0;
+        } else {
+            handler = func_800BA640;
+        }
+    }
+    entry = func_800B2A84(&D_800F0830, handler);
+    entry->unkC = arg0;
+    entry->unkF = arg1;
+    entry->unkE = 0;
+    entry->unkD = 0;
+    entry->unk10 = arg2;
+}
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object10", func_800BABC0);
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object10", func_800BAD28);
+void func_800BAD28(EffectMesh *arg0) {
+    D_800F05F0_Entry *entry;
+    D_800F05F0_Entry *scan;
+    s32 i;
+
+    entry = D_800F05F0;
+    for (i = 0; i < D_800F05F0_COUNT; i++) {
+        if (&entry->unkC.mesh == arg0) {
+            break;
+        }
+        // The match needs the pointer walk; indexing rebuilds the pointer after the loop.
+        entry++;
+    }
+    if (entry->unk1 != 3) {
+        return;
+    }
+    func_800BABC0(entry->unkC.ptr.unkC, entry->unk4);
+    entry->unk1 = 0;
+    for (i = 0; i < D_800F05F0_COUNT; i++) {
+        scan = &D_800F05F0[i];
+        if (scan->unk1 == 3 && scan->unk0 == entry->unk0) {
+            return;
+        }
+    }
+    func_800BABC0(entry->unkC.ptr.unk10, entry->unk8);
+    D_800F0856 &= ~entry->unk2;
+    if (entry->unk24 != 0xFF) {
+        D_800F0858 &= ~(1 << entry->unk24);
+    }
+}
 
 /**
  * @brief Clear the active byte of entries matching a given ID.
