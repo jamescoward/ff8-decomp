@@ -21,8 +21,6 @@ extern s32 D_80102E18;
 extern u8 D_801032F8[];
 extern D_80103420_Struct D_80103420[];
 s32 func_800D134C(void);
-s32 func_800D4110(void);
-TSPRT *func_800CF2D0(u32 *arg0, TSPRT *arg1);
 void intToDecStringShort(s32, u8 *, s32);
 void replaceLeadingZeros(u8 *, s32, s32, s32);
 static TSPRT *func_800D2A48(D_80103420_Struct *arg0, u32 *arg1, TSPRT *arg2, s32 arg3);
