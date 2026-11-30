@@ -7,6 +7,7 @@
 #include "battle/bc_object18.h"
 #include "battle/bc_object20.h"
 #include "btl_anim.h"
+#include "character.h"
 #include "game.h"
 #include "gamestate.h"
 
@@ -17,7 +18,7 @@ extern u8 D_80102E10[];
 extern u8 D_80102E14;
 extern s32 D_80102E18;
 extern u8 D_801032F8[];
-extern u8 D_80103420[];
+extern D_80103420_Struct D_80103420[];
 s32 func_800D134C(void);
 void intToDecStringShort(s32, u8 *, s32);
 void replaceLeadingZeros(u8 *, s32, s32, s32);
@@ -68,6 +69,11 @@ typedef struct {
     /** 0x38 */ s16 unk38;
     /** 0x3A */ s16 unk3A;
 } func_800D1700_scratch;
+
+typedef struct {
+    /** 0x00 */ u8 pad0[0xA];
+    /** 0x0A */ u8 unkA;
+} func_800D3164_view;
 
 static void func_800D30B8(D_80103420_Struct *arg0, s32 arg1);
 
@@ -702,4 +708,34 @@ static void func_800D30B8(D_80103420_Struct *arg0, s32 arg1) {
     func_800D422C(arg0);
 }
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object17", func_800D3164);
+void func_800D3164(void) {
+    D_80103420_Struct *entry;
+    func_800D3164_view *state;
+    s32 count;
+    s32 i;
+    u8 active;
+
+    entry = D_80103420;
+    // The local keeps the D_801032F8 load out of the loop, which the match needs.
+    state = (func_800D3164_view *)D_801032F8;
+    count = 0;
+    // Walking the pointer alongside the counter is needed for the match.
+    for (i = 0; i < PARTY_SLOT_COUNT; i++, entry++) {
+        active = g_battleChars.chars[entry->unk48].characterId != PARTY_SLOT_EMPTY;
+        entry->unk49 = active;
+        if (active == 1) {
+            entry->unk50 = 0;
+            entry->unk51 = 1;
+            entry->unk40 = 0;
+            entry->unk42 = 0;
+            entry->unk3C = 0;
+            entry->unk3D = 0;
+            entry->unk3E = 0;
+            entry->unk42 = 0; // the asm stores this field twice
+            func_800D30B8(entry, count);
+            entry->unk3F = count;
+            count++;
+        }
+    }
+    state->unkA = count;
+}

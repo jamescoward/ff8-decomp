@@ -51,6 +51,8 @@ void func_800D1940(s32 arg0, D_80103420_Struct *arg1, s32 arg2, s32 arg3);
 
 void func_800D3044(D_80103420_Struct *arg0, s32 arg1);
 
+void func_800D3164(void);
+
 void func_800D422C(D_80103420_Struct *arg0);
 
 #endif /* BC_OBJECT17_H */
