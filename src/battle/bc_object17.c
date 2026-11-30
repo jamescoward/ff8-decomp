@@ -21,6 +21,8 @@ extern s32 D_80102E18;
 extern u8 D_801032F8[];
 extern D_80103420_Struct D_80103420[];
 s32 func_800D134C(void);
+s32 func_800D4110(void);
+TSPRT *func_800CF2D0(u32 *arg0, TSPRT *arg1);
 void intToDecStringShort(s32, u8 *, s32);
 void replaceLeadingZeros(u8 *, s32, s32, s32);
 static TSPRT *func_800D2A48(D_80103420_Struct *arg0, u32 *arg1, TSPRT *arg2, s32 arg3);
@@ -32,6 +34,8 @@ static TSPRT *func_800D2A48(D_80103420_Struct *arg0, u32 *arg1, TSPRT *arg2, s32
 void *func_800B8798(u8 *, s32);
 
 #define FUNC_800D1940_UNK_60 0x60
+
+#define FUNC_800D22C8_FLAG_C_1 0x1
 
 #define FUNC_800D1E74_FLAG_3E_1 0x1
 #define FUNC_800D1E74_FLAG_C_1 0x1
@@ -91,6 +95,27 @@ typedef struct {
     /** 0x40 */ s16 unk40;
     /** 0x42 */ s16 unk42;
 } func_800D2F14_scratch;
+
+typedef struct {
+    /** 0x00 */ u32 unk0;
+    /** 0x04 */ u8 pad4[0x28];
+    /** 0x2C */ u8 unk2C;
+    /** 0x2D */ u8 pad2D[0x17];
+    /** 0x44 */ s16 unk44;
+    /** 0x46 */ s16 unk46;
+} func_800D22C8_scratch;
+
+typedef struct func_800D22C8_arg0 {
+    /** 0x00 */ u8 pad0[8];
+    /** 0x08 */ u16 unk8;
+    /** 0x0A */ u16 unkA;
+    /** 0x0C */ u32 unkC;
+    /** 0x10 */ u8 pad10[4];
+    /** 0x14 */ func_800D1940_view unk14[2];
+    /** 0x3C */ u8 unk3C;
+    /** 0x3D */ u8 pad3D[0xB];
+    /** 0x48 */ s8 unk48;
+} func_800D22C8_arg0;
 
 typedef struct {
     /** 0x0 */ u8 pad0[4];
@@ -714,7 +739,46 @@ INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object17", func_800D2044);
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object17", func_800D2134);
 
+#ifdef NON_MATCHING
+TSPRT *func_800D22C8(func_800D22C8_arg0 *arg0, u32 *arg1, TSPRT *arg2) {
+    func_800D22C8_scratch *spad;
+    TSPRT *prim;
+    u32 base;
+    u32 shade;
+    u16 unk8;
+    u16 unkA;
+    s16 unk;
+
+    spad = (func_800D22C8_scratch *)getScratchAddr(0xE4);
+    unk = 0;
+    unk8 = arg0->unk8;
+    unkA = arg0->unkA + 2;
+    if (arg0->unkC & FUNC_800D22C8_FLAG_C_1) {
+        if (arg0->unk14[0].unk4 == 0) {
+            unk = 320;
+        }
+    }
+    prim = func_800CF2D0(arg1, arg2);
+    if (arg0->unk3C < 0x40) {
+        base = spad->unk0;
+        if (func_800D4110() == arg0->unk48) {
+            shade = spad->unk2C & 0xF;
+            if (shade >= 8) {
+                shade = 0xF - shade;
+            }
+            shade = (shade << 4) + 0x40;
+            spad->unk0 = ((shade | (shade << 8) | (shade << 16)) & 0xFFFFFF) | (base & 0xFF000000);
+        }
+        spad->unk46 = unk;
+        spad->unk44 = arg0->unk48 + 8;
+        prim = func_800CEDF8(arg1, prim, unk8, unkA);
+        spad->unk0 = base;
+    }
+    return prim;
+}
+#else
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object17", func_800D22C8);
+#endif
 
 /**
  * @brief Read fields from a0 and call func_800D1E74 with rearranged args.
