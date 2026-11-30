@@ -89,6 +89,36 @@
   "status": "matched",
   "updated": "2026-11-28"
  },
+ "asm/ovl/battle/nonmatchings/bc_object10/func_800B96EC": {
+  "attempts": 2,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Copies a 0x34-byte block into the first free slot, marks the slot, copies the block's payload into a shared bump buffer, records the buffer position in the slot, advances the buffer position by the aligned payload size, and fills in the caller's descriptor"
+  ],
+  "status": "matched",
+  "updated": "2026-11-30"
+ },
+ "asm/ovl/battle/nonmatchings/bc_object10/func_800BAAC8": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Initializes a one-entry task pool and registers a per-frame handler chosen from the passed id, storing the id, a byte parameter and a word in the new task's storage; ids 0x1000 and up remap the id and one of them returns without registering."
+  ],
+  "status": "matched",
+  "updated": "2026-11-30"
+ },
+ "asm/ovl/battle/nonmatchings/bc_object10/func_800BAD28": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Looks up the array entry whose mesh matches the argument, releases its two buffers and clears its active bit and group flags unless another active entry shares its group."
+  ],
+  "status": "matched",
+  "updated": "2026-11-30"
+ },
  "asm/ovl/battle/nonmatchings/bc_object11/func_800BB180": {
   "attempts": 0,
   "notes": [
@@ -126,6 +156,17 @@
   ],
   "status": "stuck",
   "updated": "2026-11-29"
+ },
+ "asm/ovl/battle/nonmatchings/bc_object11/func_800BD0B4": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "n/a, matched. Kept the per-function slot view because the suggested battle.h union needs make split, which this worker may not run.",
+   "Matched bytes, rejected twice by review: BattleEffectSlot needs a union at 0x6C (byte array plus word) instead of six casts to a function view, unk078 needs its real type, and func_800BCF6C's prototype disagrees with this caller. Touches battle.h, so needs EFFECTS=all."
+  ],
+  "status": "stuck",
+  "updated": "2026-11-30"
  },
  "asm/ovl/battle/nonmatchings/bc_object11/func_800BD1B4": {
   "attempts": 1,
@@ -176,6 +217,16 @@
   "status": "skipped",
   "updated": "2026-11-28"
  },
+ "asm/ovl/battle/nonmatchings/bc_object12/func_800C0BB8": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "steps a per-entry byte cursor/counter, calling the sound helper and setting a slot flag when the cursor ends or the linked entity no longer matches the requested index"
+  ],
+  "status": "matched",
+  "updated": "2026-11-30"
+ },
  "asm/ovl/battle/nonmatchings/bc_object12/func_800C26B0": {
   "attempts": 1,
   "best_diff": 0,
@@ -195,6 +246,16 @@
   ],
   "status": "matched",
   "updated": "2026-11-28"
+ },
+ "asm/ovl/battle/nonmatchings/bc_object12/func_800C2AB0": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Registers an animation callback for the slot, storing the slot and a masked value in the callback record, then walks the slot chain clearing one entity flag bit per node, or falls back to the unit's setup routine when the slot has no successor."
+  ],
+  "status": "matched",
+  "updated": "2026-11-29"
  },
  "asm/ovl/battle/nonmatchings/bc_object13/func_800C4228": {
   "attempts": 1,
@@ -245,6 +306,16 @@
   ],
   "status": "matched",
   "updated": "2026-11-28"
+ },
+ "asm/ovl/battle/nonmatchings/bc_object14/func_800C6C44": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "It advances a per-entry frame counter and turns that frame into a level that ramps up, holds, then ramps down over three packed nibble durations, passes the result to the tint/setup routine, and reports when the sequence has finished."
+  ],
+  "status": "matched",
+  "updated": "2026-11-30"
  },
  "asm/ovl/battle/nonmatchings/bc_object14/func_800C6DEC": {
   "attempts": 1,
@@ -434,6 +505,36 @@
   "status": "matched",
   "updated": "2026-11-29"
  },
+ "asm/ovl/battle/nonmatchings/bc_object17/func_800D1700": {
+  "attempts": 1,
+  "best_diff": 27,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Drives a small 0..5 state machine that advances a halfword by 128 and clamps it at 0x1000, then writes a four-halfword area into the scratchpad and hands it to the rectangle helper."
+  ],
+  "status": "nonmatching",
+  "updated": "2026-11-30"
+ },
+ "asm/ovl/battle/nonmatchings/bc_object17/func_800D1940": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "fills one of two entries of the struct at arg1 with hp, max hp and generated digit strings, and scales max hp into a 12-bit fixed-point value that defaults to 1.0 when it works out to zero."
+  ],
+  "status": "matched",
+  "updated": "2026-11-30"
+ },
+ "asm/ovl/battle/nonmatchings/bc_object17/func_800D1E74": {
+  "attempts": 1,
+  "best_diff": 55,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Draws up to four icon sprites from an object's entry list, setting the scratchpad icon and colour fields before each draw."
+  ],
+  "status": "nonmatching",
+  "updated": "2026-11-30"
+ },
  "asm/ovl/battle/nonmatchings/bc_object17/func_800D30B8": {
   "attempts": 1,
   "best_diff": 0,
@@ -443,6 +544,16 @@
   ],
   "status": "matched",
   "updated": "2026-11-29"
+ },
+ "asm/ovl/battle/nonmatchings/bc_object17/func_800D3164": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Walks the three battle entries, marks each one as in use when its indexed character slot is occupied, resets the per-entry fields and calls the entry setup for each in-use entry, then stores the number of in-use entries into a state byte."
+  ],
+  "status": "matched",
+  "updated": "2026-11-30"
  },
  "asm/ovl/battle/nonmatchings/bc_object18/func_800D3C14": {
   "attempts": 1,
@@ -473,6 +584,16 @@
   ],
   "status": "nonmatching",
   "updated": "2026-11-29"
+ },
+ "asm/ovl/battle/nonmatchings/bc_object18/func_800D4134": {
+  "attempts": 1,
+  "best_diff": 4,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "The code, calls, types and loop all compile to the target; in the closest form the only difference is scheduling around the two prologue calls: the compiler emits `sw s2,24(sp)` and the register copy for the loop counter before the first call, while the target keeps the copy after `func_800A9370`. I"
+  ],
+  "status": "stuck",
+  "updated": "2026-11-30"
  },
  "asm/ovl/battle/nonmatchings/bc_object18/func_800D5B3C": {
   "attempts": 1,
@@ -598,6 +719,17 @@
   "status": "matched",
   "updated": "2026-11-29"
  },
+ "asm/ovl/battle/nonmatchings/bc_object20/func_800DC664": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "none",
+   "Worker matched it; review rejected the shared prototype change and two comments. The orchestrator finished it: func_800B0074 returns u8 * (every caller, C and asm, uses it as a name string), comments reworded, prototype in bc_object20.h for the bc_object1 caller."
+  ],
+  "status": "matched",
+  "updated": "2026-11-30"
+ },
  "asm/ovl/battle/nonmatchings/bc_object20/func_800DC9E4": {
   "attempts": 2,
   "best_diff": 0,
@@ -646,6 +778,16 @@
   "status": "skipped",
   "updated": "2026-11-28"
  },
+ "asm/ovl/battle/nonmatchings/bc_object9/func_800B26B8": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Runs one frame of the battle task lists, then steps the battle subsystems that follow."
+  ],
+  "status": "matched",
+  "updated": "2026-11-30"
+ },
  "asm/ovl/battle/nonmatchings/bc_object9/func_800B27AC": {
   "attempts": 1,
   "best_diff": 0,
@@ -676,6 +818,26 @@
   "status": "matched",
   "updated": "2026-11-29"
  },
+ "asm/ovl/battle/nonmatchings/bc_object9/func_800B2D0C": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Resets three battle state bytes, reaps the UI task list, and either redraws a centered message through the dialog slot or closes it."
+  ],
+  "status": "matched",
+  "updated": "2026-11-30"
+ },
+ "asm/ovl/battle/nonmatchings/bc_object9/func_800B2E04": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Sets up a battle message node from a text string and parameters, measures the text, and horizontally centers it for the message window."
+  ],
+  "status": "matched",
+  "updated": "2026-11-30"
+ },
  "asm/ovl/battle/nonmatchings/bc_object9/func_800B3534": {
   "attempts": 1,
   "best_diff": 19,
@@ -685,6 +847,16 @@
   ],
   "status": "skipped",
   "updated": "2026-11-28"
+ },
+ "asm/ovl/battle/nonmatchings/bc_object9/func_800B3B54": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Fills two 16-byte records from offsets in arg2, passes the slot's attachment at 0x60 and the optional one at 0x78 to func_800B3AE8, then marks the slot and resets the entity state when the slot's index is below 16."
+  ],
+  "status": "matched",
+  "updated": "2026-11-30"
  },
  "asm/ovl/effect_022/nonmatchings/effect_022/func_801A5DB8": {
   "attempts": 1,
