@@ -20,6 +20,8 @@ s32 func_800C5A34(BattleEffectSlot *arg0, s32 arg1, s32 arg2);
 
 s32 func_800C5A94(s32 arg0, s32 arg1);
 
+void func_800C5BC8(BattleEffectSlot *arg0);
+
 void func_800C5E68(BattleEffectSlot *arg0);
 
 void func_800C6DEC(BattleEffectSlot *arg0, SVECTOR *arg1);
