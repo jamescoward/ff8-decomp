@@ -37,6 +37,23 @@ git fetch origin main
 git checkout -B <your branch> origin/main
 ```
 
+Then look for run branches an earlier run pushed but never finished. The container can be
+reclaimed in the middle of a run, and since every batch is pushed (step 3.3) its work is
+still on its branch. List them with `git ls-remote origin 'refs/heads/agent-run-*'`. A
+branch counts when no pull request (open, closed or merged) has it as head, and when
+`main`'s `agent/pilot.md` doesn't already name it as adopted. Take them oldest first. For
+each one:
+
+1. `git fetch origin <branch>` and `git merge --no-edit FETCH_HEAD`. A conflict in
+   `agent/state.json` or `agent/pilot.md` is resolved by keeping the entries from both sides.
+   If anything else conflicts, `git merge --abort`, leave that branch alone and mention it in
+   your reply.
+2. Check its batch commits as in step 3.3: that run may have stopped before it could.
+3. In your run summary, write "Adopted branch <branch>" with the functions it brought in, so
+   later runs skip it. Its functions go in your pull request like your own.
+
+Push only to your own branch: never push to, or delete, the branch you adopted.
+
 ## 2. Check the baseline
 
 If `asm/` or `build/` is missing, the setup script didn't run: run
@@ -100,7 +117,10 @@ every function as before.
      note "worker changed git state", run no more batches, and say so in the reply.
 
    Run up to 4 batches this run, fewer if the session is running long.
-3. Check what each batch committed. List its commits with `git log --oneline` and look at
+3. Check what each batch committed, then push your branch:
+   `git -c push.negotiate=true push -u origin <your branch>`. This keeps the batch's work if
+   the container is reclaimed before Finish; nothing reaches `main` except through the
+   pull request. List the batch's commits with `git log --oneline` and look at
    each with `git show --stat`. Read the whole diff only when:
    - the batch table marks it "shared header";
    - it touches more than three files;
