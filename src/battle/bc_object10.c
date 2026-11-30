@@ -51,7 +51,6 @@ extern s16 D_800F02E8;
 extern s8 D_800F02EC;
 extern u16 D_800F02F4;
 extern s16 D_800F1A1C;
-extern s8 D_800F1A24;
 extern s8 D_800F1A2C;
 
 void func_800B5B48(void);

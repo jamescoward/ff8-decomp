@@ -1,6 +1,8 @@
 #ifndef BATTLE_BC_OBJECT10_H
 #define BATTLE_BC_OBJECT10_H
 
+extern s8 D_800F1A24;
+
 void func_800B650C(void);
 void func_800BAE6C(void);
 void func_800B7C48(void);
