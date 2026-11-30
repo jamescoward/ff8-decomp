@@ -3,6 +3,16 @@
 
 #include "common.h"
 
+typedef struct {
+    /** 0x00 */ u8 unk0[8];
+    /** 0x08 */ u8 *unk8;
+    /** 0x0C */ u8 *unkC;
+    /** 0x10 */ u8 unk10;
+    /** 0x11 */ u8 unk11;
+} D_800F16A4_Struct;
+
+extern D_800F16A4_Struct *D_800F16A4;
+
 /**
  * @file
  * @brief Battle model animation: TIM uploads, posing and OT output.

@@ -12,6 +12,7 @@
 #include "battle/bc_object14.h"
 #include "battle/bc_object15.h"
 #include "sound.h"
+#include "ui/text.h"
 
 extern u8 D_800EE490[];
 
@@ -24,6 +25,18 @@ typedef struct {
     /** 0x0F */ u8 unkF;
     /** 0x10 */ u8 *unk10;
 } func_800B27AC_arg0;
+
+typedef struct {
+    /** 0x00 */ u8 unk0[0xC];
+    /** 0x0C */ u8 unkC;
+    /** 0x0D */ u8 unkD;
+    /** 0x0E */ u8 unkE;
+    /** 0x0F */ u8 unkF;
+    /** 0x10 */ s16 unk10;
+    /** 0x12 */ u8 unk12;
+    /** 0x13 */ u8 unk13;
+    /** 0x14 */ u8 *unk14;
+} func_800B2E04_arg0;
 
 void* func_800B02AC(u8* arg0) {
     D_800E3CF0 %= 16;
@@ -1503,7 +1516,38 @@ INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object9", func_800B2C80);
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object9", func_800B2D0C);
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object9", func_800B2E04);
+s32 func_800B2E04(u8 *arg0, s32 arg1, s32 arg2, s32 arg3) {
+    func_800B2E04_arg0 *node;
+    s32 width;
+    s32 x;
+
+    node = func_800B2A84(D_800EEDD8, func_800B2C80);
+    if (node != NULL) {
+        node->unkC = 0;
+        node->unk14 = arg0;
+        node->unkE = arg1;
+        node->unk13 = arg3;
+        // measureMessage packs width in the low half; the match needs the mask here
+        width = measureMessage(arg0) & 0xFFFF;
+        node->unkF = arg2;
+        // the match needs the byte mask rather than a u8 parameter
+        switch (arg2 & 0xFF) {
+        case 2:
+        case 3:
+            node->unk10 = 304;
+            x = 288;
+            break;
+        case 1:
+            node->unk10 = 160;
+            x = 144;
+            break;
+        default:
+            return 0;
+        }
+        node->unk12 = (x - width) / 2;
+    }
+    return 0;
+}
 
 /**
  * @brief Initialize sound system resources and configuration.
