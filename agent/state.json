@@ -39,6 +39,16 @@
   "status": "matched",
   "updated": "2026-11-28"
  },
+ "asm/ovl/battle/nonmatchings/bc_object10/func_800B789C": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Uses the index in bits 4-7 of arg1 to pick a halfword offset table from arg0's byte offset table, then takes a task from the D_800F0278 pool, installs func_800B724C on it, and fills the first free D_800EF828 slot with the low 3 bits of arg1 and a pointer into that table."
+  ],
+  "status": "matched",
+  "updated": "2026-11-30"
+ },
  "asm/ovl/battle/nonmatchings/bc_object10/func_800B7C48": {
   "attempts": 1,
   "best_diff": 0,
@@ -188,6 +198,16 @@
   "status": "matched",
   "updated": "2026-11-29"
  },
+ "asm/ovl/battle/nonmatchings/bc_object11/func_800BD658": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "When the incoming byte at 0x800F16A4+1 is a 0xF0 sentinel it scans the first three battle slots for one whose flags bit 1 is set (stopping at the first whose byte 4 equals 4) and passes its index, otherwise the byte at 0x800F16A4+0, to the 0x800C02D4 helper along with a chosen halfword; it then reco"
+  ],
+  "status": "matched",
+  "updated": "2026-11-30"
+ },
  "asm/ovl/battle/nonmatchings/bc_object12/func_800BF888": {
   "attempts": 1,
   "best_diff": 0,
@@ -257,6 +277,17 @@
   "status": "matched",
   "updated": "2026-11-29"
  },
+ "asm/ovl/battle/nonmatchings/bc_object13/func_800C4114": {
+  "attempts": 2,
+  "best_diff": 0,
+  "model": "deepseek-v4-pro",
+  "notes": [
+   "nothing left; the only thing that held the match was gcc folding the final `if (byte == 0xFF) return 2; return 0;` into a branchless `(byte == 0xFF) << 1`. Writing that check inside the outer `if` (with the function's `return 0` after it) makes the same two-return diamond compile to the original bra",
+   "out of time before round 3"
+  ],
+  "status": "stuck",
+  "updated": "2026-11-30"
+ },
  "asm/ovl/battle/nonmatchings/bc_object13/func_800C4228": {
   "attempts": 1,
   "best_diff": 0,
@@ -277,6 +308,16 @@
   "status": "matched",
   "updated": "2026-11-29"
  },
+ "asm/ovl/battle/nonmatchings/bc_object14/func_800C550C": {
+  "attempts": 1,
+  "best_diff": 8,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Everything but the register allocation matches; the remaining 4 instructions are the offset-address add (`addu a1,v0,a3` vs `addu v0,v0,a3` plus its `lhu`) and two loop-setup instructions the scheduler places early instead of in the preheader delay slots. I got the register set right with `s32 i = 0"
+  ],
+  "status": "stuck",
+  "updated": "2026-11-30"
+ },
  "asm/ovl/battle/nonmatchings/bc_object14/func_800C5A94": {
   "attempts": 1,
   "best_diff": 0,
@@ -287,6 +328,16 @@
   "status": "matched",
   "updated": "2026-11-29"
  },
+ "asm/ovl/battle/nonmatchings/bc_object14/func_800C5E68": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Advances a slot's frame counter and, over the first 15 frames, fades two colours while setting a scale byte; afterwards it clears the colour and sets slot flags, stopping the counter while a battle state bit is set."
+  ],
+  "status": "matched",
+  "updated": "2026-11-30"
+ },
  "asm/ovl/battle/nonmatchings/bc_object14/func_800C6198": {
   "attempts": 1,
   "best_diff": 0,
@@ -296,6 +347,17 @@
   ],
   "status": "matched",
   "updated": "2026-11-29"
+ },
+ "asm/ovl/battle/nonmatchings/bc_object14/func_800C6480": {
+  "attempts": 3,
+  "best_diff": 0,
+  "model": "deepseek-v4-pro",
+  "notes": [
+   "The C is byte-identical; `make verify-battle` reports MATCH. The permuter diff still shows 2 lines because the compiled object relocates the jump table through `.rodata` while the target object names it `jtbl_800999F8`, so `diff.sh` can never reach 0. To keep the call to func_800C624C free of a type",
+   "out of time before round 3"
+  ],
+  "status": "stuck",
+  "updated": "2026-11-30"
  },
  "asm/ovl/battle/nonmatchings/bc_object14/func_800C66E4": {
   "attempts": 1,
@@ -357,6 +419,16 @@
   "status": "matched",
   "updated": "2026-11-29"
  },
+ "asm/ovl/battle/nonmatchings/bc_object15/func_800C96E4": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Sets a fixed-point scale on a work matrix, places a point through the battle's current GTE matrices into that matrix's translation, offsets the translation along the normalized direction by the given angle, and loads the result as the GTE matrices."
+  ],
+  "status": "matched",
+  "updated": "2026-11-30"
+ },
  "asm/ovl/battle/nonmatchings/bc_object16/func_800CED0C": {
   "attempts": 1,
   "best_diff": 0,
@@ -400,6 +472,16 @@
   ],
   "status": "nonmatching",
   "updated": "2026-11-29"
+ },
+ "asm/ovl/battle/nonmatchings/bc_object16/func_800CF1C0": {
+  "attempts": 1,
+  "best_diff": 48,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Draw a window: read the widget state from the scratchpad, fill two rectangles, then chain up to two draw-area packets, a background fill, an optional icon and a border on the supplied OT."
+  ],
+  "status": "nonmatching",
+  "updated": "2026-11-30"
  },
  "asm/ovl/battle/nonmatchings/bc_object16/func_800CF2D0": {
   "attempts": 0,
@@ -477,6 +559,16 @@
   "status": "matched",
   "updated": "2026-11-29"
  },
+ "asm/ovl/battle/nonmatchings/bc_object17/func_800D09F0": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "A byte-identical version exists (permuter/func_800D09F0/base_match_trick.c), but it only reaches 0 because it reads the same control halfword through three different scratchpad view bases (getScratchAddr(0xE4), (0xE8), (0xEB)); without that, gcc 2.7.2 keeps the 0x1F800390 view base in a callee-saved"
+  ],
+  "status": "stuck",
+  "updated": "2026-11-30"
+ },
  "asm/ovl/battle/nonmatchings/bc_object17/func_800D0B0C": {
   "attempts": 0,
   "notes": [
@@ -484,6 +576,16 @@
   ],
   "status": "skipped",
   "updated": "2026-11-28"
+ },
+ "asm/ovl/battle/nonmatchings/bc_object17/func_800D0C3C": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Initializes two primitive packet blocks and a scratchpad state block, then sets up the battle object and starts it from the saved play time."
+  ],
+  "status": "matched",
+  "updated": "2026-11-30"
  },
  "asm/ovl/battle/nonmatchings/bc_object17/func_800D15B4": {
   "attempts": 1,
@@ -531,6 +633,16 @@
   "model": "deepseek-v4.1-flash",
   "notes": [
    "Draws up to four icon sprites from an object's entry list, setting the scratchpad icon and colour fields before each draw."
+  ],
+  "status": "nonmatching",
+  "updated": "2026-11-30"
+ },
+ "asm/ovl/battle/nonmatchings/bc_object17/func_800D2F14": {
+  "attempts": 1,
+  "best_diff": 82,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Copies the pending byte into the current byte of three party command slots when a scratchpad flag is set, and once a stored halfword reaches 0x1000 writes four fixed scratchpad values and chains the primitive packet through the per-slot draw helper for each active slot."
   ],
   "status": "nonmatching",
   "updated": "2026-11-30"
@@ -595,6 +707,26 @@
    "Pro hint round plus 12 manual variants: still 4 (scheduling of move s2,s1 and sw s2 around the two prologue calls). Permuter not run (needs 3 or less)."
   ],
   "status": "stuck",
+  "updated": "2026-11-30"
+ },
+ "asm/ovl/battle/nonmatchings/bc_object18/func_800D4630": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "It reacts to the single/double attack flag bits of one battle command entry by recomputing how many attacks the current character can make, clamping the stored selection in the command state, updating the entry's fields, and reporting whether a selection is left."
+  ],
+  "status": "matched",
+  "updated": "2026-11-30"
+ },
+ "asm/ovl/battle/nonmatchings/bc_object18/func_800D5580": {
+  "attempts": 1,
+  "best_diff": 47,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Reads two sprite coordinates and a flag byte from the command entry, picks a palette/clut value, draws the command-name text with one helper, and on one flag repositions and draws an icon with a second helper before clearing the scratchpad colour."
+  ],
+  "status": "nonmatching",
   "updated": "2026-11-30"
  },
  "asm/ovl/battle/nonmatchings/bc_object18/func_800D5B3C": {
@@ -780,6 +912,16 @@
   "status": "skipped",
   "updated": "2026-11-28"
  },
+ "asm/ovl/battle/nonmatchings/bc_object9/func_800B24C8": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Only reviewer item 1 is not applied. There is no D_801A0000 in the battle link (only the auto-generated func_801A0000 exists at that address), and giving the buffer that symbol makes gcc emit lui/addiu instead of the target's `addiu $s1,$s0,-0x900`, so the diff goes from 0 to 9. I kept `strips = (Na"
+  ],
+  "status": "stuck",
+  "updated": "2026-11-30"
+ },
  "asm/ovl/battle/nonmatchings/bc_object9/func_800B26B8": {
   "attempts": 1,
   "best_diff": 0,
@@ -799,6 +941,17 @@
   ],
   "status": "matched",
   "updated": "2026-11-29"
+ },
+ "asm/ovl/battle/nonmatchings/bc_object9/func_800B28C8": {
+  "attempts": 2,
+  "best_diff": 2,
+  "model": "deepseek-v4-pro",
+  "notes": [
+   "nothing left in the code; the only two diff.sh lines are the jump-table reloc name (%hi(jtbl_800994E8) vs %hi(.rodata)), an artefact of the permuter target object, and make verify-battle reports MATCH. The only real diff was fixed by giving the entry a union at 0x08 (halfword view for the 0x2E04 cal",
+   "out of time before round 3"
+  ],
+  "status": "stuck",
+  "updated": "2026-11-30"
  },
  "asm/ovl/battle/nonmatchings/bc_object9/func_800B2A84": {
   "attempts": 1,
@@ -836,6 +989,16 @@
   "model": "deepseek-v4.1-flash",
   "notes": [
    "Sets up a battle message node from a text string and parameters, measures the text, and horizontally centers it for the message window."
+  ],
+  "status": "matched",
+  "updated": "2026-11-30"
+ },
+ "asm/ovl/battle/nonmatchings/bc_object9/func_800B3164": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "a per-frame task step that drives a small sound-stream state machine: it kicks off playback, waits for the sound engine to go idle, optionally flips a battle config byte and copies a buffer, then signals completion and returns 2."
   ],
   "status": "matched",
   "updated": "2026-11-30"
