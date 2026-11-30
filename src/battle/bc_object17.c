@@ -28,6 +28,8 @@ void replaceLeadingZeros(u8 *, s32, s32, s32);
  */
 void *func_800B8798(u8 *, s32);
 
+#define FUNC_800D1940_UNK_60 0x60
+
 typedef struct {
     /** 0x0 */ u8 unk0;
     /** 0x1 */ u8 unk1;
@@ -528,7 +530,34 @@ void func_800D18C4(s32 a0, u8 *a1) {
     a1[3] = b1;
 }
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object17", func_800D1940);
+void func_800D1940(s32 arg0, D_80103420_Struct *arg1, s32 arg2, s32 arg3) {
+    func_800D1940_view *entry;
+    u8 buf[8];
+    u8 *src;
+    u8 *dst;
+    s32 v;
+
+    entry = &arg1->unk14[arg0];
+    entry->unkA = arg2;
+    entry->unk8 = arg3;
+    if (arg0 == 1) {
+        entry->unk4 = arg2 << 12;
+    }
+    func_800D18C4(entry->unk4, entry->unk10);
+    v = (arg3 << 12) / FUNC_800D1940_UNK_60;
+    entry->unk0 = v;
+    if (v == 0) {
+        entry->unk0 = 0x1000;
+    }
+    intToDecStringShort(arg3, buf, ICON_THIN_DIGIT_0);
+    // Reusing arg0 as the counter and walking the pointers is needed for the match.
+    src = &buf[1];
+    dst = entry->unkC;
+    for (arg0 = 0; arg0 < 4; arg0++) {
+        *dst++ = *src++;
+    }
+    replaceLeadingZeros(entry->unkC, 3, ICON_THIN_DIGIT_0, ICON_THIN_SLASH);
+}
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object17", func_800D1A20);
 
@@ -669,7 +698,7 @@ static void func_800D30B8(D_80103420_Struct *arg0, s32 arg1) {
     hp = chr->currentHp;
     arg0->unk8 = 122;
     arg0->unkA = arg1 * 15 + 171;
-    arg0->unk18 = hp << 12;
+    arg0->unk14[0].unk4 = hp << 12;
     func_800D422C(arg0);
 }
 
