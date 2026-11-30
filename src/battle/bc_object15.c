@@ -14,6 +14,7 @@ extern u8 D_800FA5F8[];
 extern u8 D_800E6658[];
 extern void *D_800EC96C[];
 extern void *D_800EC980[];
+extern MATRIX D_800EC99C;
 
 /* GTE FLAG bits 17 and 18: divide overflow, SZ3/OTZ saturated -- out of range. */
 #define BATTLE_SPRITE_GTE_OUT_OF_RANGE ((1 << 18) | (1 << 17))
@@ -237,7 +238,26 @@ INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object15", func_800C94EC); /* 0x13C 
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object15", func_800C9628); /* 0xBC */
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object15", func_800C96E4); /* 0x100 */
+MATRIX *func_800C96E4(SVECTOR *pos, s32 scale, s32 angle) {
+    MATRIX *m = &D_800EC99C;
+    VECTOR vec;
+    s32 flag;
+
+    /* The diagonal stores go in this order for the match. */
+    m->m[2][2] = scale;
+    m->m[1][1] = scale;
+    m->m[0][0] = scale;
+    SetRotMatrix(&D_800F02C8);
+    SetTransMatrix(&D_800F02C8);
+    RotTrans(pos, (VECTOR *)m->t, &flag);
+    VectorNormal((VECTOR *)m->t, &vec);
+    m->t[0] += vec.vx * angle >> 12;
+    m->t[1] += vec.vy * angle >> 12;
+    m->t[2] += vec.vz * angle >> 12;
+    SetRotMatrix(m);
+    SetTransMatrix(m);
+    return m;
+}
 
 /**
  * @brief Emit one POLY_FT4 per sprite of the frame @p prim holds.

@@ -50,6 +50,10 @@ void *func_800D15B4(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 
 void func_800D1940(s32 arg0, D_80103420_Struct *arg1, s32 arg2, s32 arg3);
 
+void func_800D2ED4(RECT *arg0);
+
+TSPRT *func_800D2F14(u32 *arg0, TSPRT *arg1, void *arg2, s32 arg3);
+
 struct func_800D1E74_arg2;
 
 TSPRT *func_800D1E74(void *arg0, TSPRT *arg1, struct func_800D1E74_arg2 *arg2, s32 arg3, s32 arg4);

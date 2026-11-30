@@ -200,7 +200,29 @@ INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object14", func_800C5BC8);
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object14", func_800C5D28);
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object14", func_800C5E68);
+void func_800C5E68(BattleEffectSlot *arg0) {
+    s32 frame = arg0->unk6;
+    s32 scale;
+
+    if (frame < 15) {
+        scale = frame * ONE / 15;
+        SetFarColor(0, 0, 0);
+        DpqColor(&D_800E3D10, ONE - rcos(scale / 4), &arg0->unk028.cv);
+        arg0->unk028.cv.cd = 2;
+        SetFarColor(0, 0, 0);
+        DpqColor(&D_800E3E80, scale, &arg0->unk02C.cv);
+        arg0->unk02C.cv.cd = 50;
+        arg0->unk7 = ((scale * -255) >> 12) - 1;
+    } else {
+        arg0->unk028.word = 0;
+        arg0->unk5 = 0;
+        arg0->flags |= BATTLE_SLOT_FLAG_UNK04;
+        arg0->unk02 |= BATTLE_SLOT_UNK02_FLAG_UNK80;
+    }
+    if (!(D_800EEC5C & BATTLE_STATE_UNK001)) {
+        arg0->unk6++;
+    }
+}
 
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object14", func_800C5F98);

@@ -19,6 +19,8 @@ u8 *func_800C0134(void);
 
 void func_800C2AB0(struct BattleEffectSlot *slot, s32 arg1);
 
+void func_800C02D4(u8 arg0, u16 arg1);
+
 void func_800BF888(func_800BF888_arg0 *arg0);
 
 /** @brief Hand one animation part, stride 0x18, to the model renderer. */

@@ -1,6 +1,8 @@
 #include "common.h"
 #include "battle.h"
+#include "character.h"
 #include "gamestate.h"
+#include "battle/bc_object10.h"
 #include "battle/bc_object11.h"
 #include "battle/bc_object12.h"
 #include "battle/bc_object14.h"
@@ -10,6 +12,7 @@
 
 extern u16 D_800F16B0;
 extern u16 D_800F16B2;
+extern u8 D_800F16B8;
 extern u8 D_800F16A8[];
 extern u8 D_800F16AC[];
 extern u8 D_800F02F4[];
@@ -22,6 +25,8 @@ extern u8 D_800E3F14[];
 extern u8 D_800E3F18[];
 
 s32 func_800C42FC(void);
+
+#define FUNC_800BD658_UNK_F0 0xF0
 
 typedef struct {
     /** 0x0 */ u8 *unk0;
@@ -367,7 +372,38 @@ void func_800BD5FC(void) {
     *(s32 *)D_800F16B4 = 0;
 }
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object11", func_800BD658);
+void func_800BD658(s32 arg0) {
+    BattleEffectSlot *slot;
+    s32 i;
+
+    if (D_800F16A4->unk0[1] == FUNC_800BD658_UNK_F0) {
+        for (i = 0; i < PARTY_SLOT_COUNT; i++) {
+            slot = &D_800EF2D0[i];
+            if (slot->flags & BATTLE_SLOT_FLAG_UNK02) {
+                arg0 = i;
+                if (slot->unk4 == 4) {
+                    break;
+                }
+            }
+        }
+    } else {
+        arg0 = D_800F16A4->unk0[0];
+    }
+    func_800C02D4(arg0, D_800F16B2 != 0 ? D_800F16B2 : D_800F16B0);
+    if (D_800F16B2 != 0) {
+        for (i = 0; i < PARTY_SLOT_COUNT; i++) {
+            if ((D_800F16B0 >> i) & 1) {
+                D_800F1A24 = i;
+            }
+        }
+    }
+    D_800F1698.unk0 = D_800F16A4->unk0[0];
+    D_800F1698.unk1 = D_800F16B8;
+    D_800F1698.unk2 = D_800F16B0;
+    D_800F1698.unk4 = D_800F16A4;
+    D_800F1698.unk9 = 0;
+    D_800F1698.unkB = 0;
+}
 
 /**
  * @brief Clear status bits 0x410 from entity flags and update.

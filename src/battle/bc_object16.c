@@ -5,6 +5,8 @@
 #include "psxsdk/libgte.h"
 #include "battle/bc_object8.h"
 #include "battle/bc_object14.h"
+#include "battle/bc_object17.h"
+#include "ui/window.h"
 
 void func_800A5454(void);
 
@@ -22,8 +24,10 @@ extern u8 D_800FB408[];
 u32 func_8009A2E0(void);
 void func_800D13CC(void);
 void func_800D5E48(void);
+void func_800CF0B0(s32 arg0, RECT *arg1, RECT *arg2);
 
 #define FUNC_800CED0C_FLAG_10 0x10
+#define FUNC_800CF1C0_UNK_1000 4096
 
 typedef struct {
     /** 0x00 */ u8 pad0[0x1E];
@@ -34,6 +38,17 @@ typedef struct {
     /** 0x00 */ u8 pad0[4];
     /** 0x04 */ s32 unk4;
 } func_800CEFA0_scratch;
+
+typedef struct {
+    /** 0x00 */ s32 unk0;
+    /** 0x04 */ u8 pad4[0x1F];
+    /** 0x23 */ u8 unk23;
+    /** 0x24 */ u8 pad24[0x10];
+    /** 0x34 */ RECT unk34;
+    /** 0x3C */ RECT unk3C;
+    /** 0x44 */ s16 unk44;
+    /** 0x46 */ s16 unk46;
+} func_800CF1C0_scratch;
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object16", func_800CA078);
 
@@ -456,19 +471,51 @@ DR_AREA *func_800CEFA0(u32 *arg0, DR_AREA *arg1, RECT *arg2) {
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object16", func_800CEFA0);
 #endif
 
-void func_800CF060(u32 *arg0, DR_AREA *arg1, RECT *arg2) {
+DR_AREA *func_800CF060(u32 *arg0, DR_AREA *arg1, RECT *arg2) {
+    DR_AREA *result;
     s32 saved = *(s32 *)&arg2->w;
     *(u16 *)&arg2->w = *(u16 *)&arg2->w - 2;
     *(u16 *)&arg2->h = *(u16 *)&arg2->h - 2;
-    func_800CEFA0(arg0, arg1, arg2);
+    result = func_800CEFA0(arg0, arg1, arg2);
     *(s32 *)&arg2->w = saved;
+    return result;
 }
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object16", func_800CF0B0);
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object16", func_800CF164);
 
+#ifdef NON_MATCHING
+DR_AREA *func_800CF1C0(u32 *arg0, DR_AREA *arg1, s32 arg2, s32 arg3) {
+    func_800CF1C0_scratch *spad;
+    void *prim;
+    u8 bgOffset;
+    s32 small;
+
+    spad = (func_800CF1C0_scratch *)getScratchAddr(0xE4);
+    prim = arg1;
+    bgOffset = spad->unk23;
+    func_800CF0B0(arg2, &spad->unk34, &spad->unk3C);
+    small = arg2 < FUNC_800CF1C0_UNK_1000;
+    if (small) {
+        prim = func_800CF060(arg0, prim, &spad->unk3C);
+    }
+    if (arg3 != 0) {
+        spad->unk46 = 0;
+        spad->unk44 = arg3;
+        prim = func_800CEDF8(arg0, prim, spad->unk34.x, spad->unk34.y);
+    }
+    prim = func_8002B898(arg0, prim, &spad->unk3C, spad->unk0);
+    prim = func_8002B8BC(arg0, prim, &spad->unk34, spad->unk0, bgOffset);
+    if (small) {
+        prim = func_800CEFA0(arg0, prim, &spad->unk3C);
+    }
+    func_800D2ED4(&spad->unk3C);
+    return prim;
+}
+#else
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object16", func_800CF1C0);
+#endif
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object16", func_800CF2D0);
 

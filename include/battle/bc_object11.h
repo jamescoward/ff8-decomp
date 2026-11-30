@@ -11,7 +11,19 @@ typedef struct {
     /** 0x11 */ u8 unk11;
 } D_800F16A4_Struct;
 
+typedef struct {
+    /** 0x00 */ u8 unk0;
+    /** 0x01 */ u8 unk1;
+    /** 0x02 */ u16 unk2;
+    /** 0x04 */ D_800F16A4_Struct *unk4;
+    /** 0x08 */ u8 unk8;
+    /** 0x09 */ u8 unk9;
+    /** 0x0A */ u8 unkA;
+    /** 0x0B */ u8 unkB;
+} D_800F1698_Struct;
+
 extern D_800F16A4_Struct *D_800F16A4;
+extern D_800F1698_Struct D_800F1698;
 
 /**
  * @file
@@ -37,6 +49,8 @@ void func_800BC7D4(struct BattleEffectSlot *slot);
 s32 func_800BD06C(struct BattleEffectSlot *slot);
 
 void func_800BD0B4(struct BattleEffectSlot *slot, u8 arg1);
+
+void func_800BD658(s32 arg0);
 
 /** @brief Report whether @p anim can be posed at an explicit frame. */
 s32 func_800BCA3C(u8 *anim, u8 *state);

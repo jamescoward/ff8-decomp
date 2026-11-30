@@ -8,7 +8,11 @@
 
 typedef struct {
     /** 0x000 */ s8 unk0;
-    /** 0x001 */ u8 pad1[0x523];
+    /** 0x001 */ u8 pad1[0xB];
+    /** 0x00C */ s16 unkC;
+    /** 0x00E */ s16 unkE;
+    /** 0x010 */ s16 *unk10;
+    /** 0x014 */ u8 pad14[0x510];
 } func_800B7C48_entry;
 
 typedef struct {
@@ -19,6 +23,7 @@ typedef struct {
 
 #define D_800EF828_COUNT 2
 #define D_800F0290_CLEAR_COUNT 8
+#define D_800EF724_FLAG_8000 0x8000
 
 extern func_800B2A84_List *D_800EF72C;
 extern u8 D_800F05C8[];
@@ -40,13 +45,12 @@ extern u8 D_80170000[];
 extern u8 D_800F0278[];
 extern u8 D_800EF7F8[];
 extern func_800B7C48_entry D_800EF828[D_800EF828_COUNT];
-extern s32 D_800F0288;
+extern func_800B7C48_entry *D_800F0288;
 extern func_800B7C48_vec D_800F02C0;
 extern s16 D_800F02E8;
 extern s8 D_800F02EC;
-extern s16 D_800F02F4;
+extern u16 D_800F02F4;
 extern s16 D_800F1A1C;
-extern s8 D_800F1A24;
 extern s8 D_800F1A2C;
 
 void func_800B5B48(void);
@@ -88,6 +92,13 @@ typedef struct func_800B8798_arg0 {
     /** 0x00 */ func_800B88A0_arg0 *unk0;
     /** 0x04 */ func_800B8A98_Node *unk4;
 } func_800B8798_arg0;
+
+typedef struct func_800B789C_node {
+    /** 0x00 */ u8 pad0[0xC];
+    /** 0x0C */ func_800B7C48_entry *unkC;
+} func_800B789C_node;
+
+s32 func_800B724C(func_800B789C_node *arg0);
 
 func_800B8A98_Node *func_800B88A0(func_800B88A0_arg0 *arg0);
 func_800B8A98_Node *func_800B890C(func_800B88A0_arg0 *arg0);
@@ -496,7 +507,43 @@ INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object10", func_800B717C);
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object10", func_800B724C);
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object10", func_800B789C);
+void func_800B789C(u16 *arg0, s32 arg1) {
+    func_800B789C_node *task;
+    func_800B7C48_entry *entry;
+    s16 *base;
+    s32 idx;
+    s32 i;
+
+    if (arg0 != NULL) {
+        idx = (arg1 >> 4) & 0xF;
+        if (idx < *arg0) {
+            arg1 &= 7;
+            // arg0 holds a halfword count, then byte offsets to halfword tables.
+            base = (s16 *)((u8 *)arg0 + arg0[idx + 1]);
+            if ((D_800F02F4 & 0xFF00) == 0) {
+                D_800EF724 |= D_800EF724_FLAG_8000;
+            }
+            task = func_800B2A84(D_800F0278, func_800B724C);
+            if (task != NULL) {
+                entry = D_800EF828;
+                for (i = 0; i < D_800EF828_COUNT; i++) {
+                    if (entry->unk0 == -1) {
+                        break;
+                    }
+                    entry++;
+                }
+                task->unkC = entry;
+                entry->unk0 = arg1;
+                D_800F0288 = entry;
+                entry->unkE = 0;
+                entry->unkC = 0;
+                D_800F02E8 = 0;
+                entry->unk10 = base + base[arg1];
+                D_800F02F4 |= 1 << arg1;
+            }
+        }
+    }
+}
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object10", func_800B79B8);
 
@@ -512,7 +559,7 @@ void func_800B7C48(void) {
         D_800F0290[i] = 0;
     }
     D_800F02F4 = 0;
-    D_800F0288 = 0;
+    D_800F0288 = NULL;
     D_800F02E8 = 0x1000;
     D_800F1A1C = 0;
     D_800F1A24 = 0;

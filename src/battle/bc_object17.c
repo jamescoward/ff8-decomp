@@ -23,6 +23,7 @@ extern D_80103420_Struct D_80103420[];
 s32 func_800D134C(void);
 void intToDecStringShort(s32, u8 *, s32);
 void replaceLeadingZeros(u8 *, s32, s32, s32);
+static TSPRT *func_800D2A48(D_80103420_Struct *arg0, u32 *arg1, TSPRT *arg2, s32 arg3);
 /**
  * Declared here with the return type the code really has. The definition in
  * bc_object10.c is void but still leaves the pointer as its result, and it
@@ -81,6 +82,21 @@ typedef struct {
     /** 0x46 */ u16 unk46;
 } func_800D1E74_scratch;
 
+typedef struct {
+    /** 0x00 */ u8 pad0[0x21];
+    /** 0x21 */ u8 unk21;
+    /** 0x22 */ u8 pad22[0x1A];
+    /** 0x3C */ s16 unk3C;
+    /** 0x3E */ s16 unk3E;
+    /** 0x40 */ s16 unk40;
+    /** 0x42 */ s16 unk42;
+} func_800D2F14_scratch;
+
+typedef struct {
+    /** 0x0 */ u8 pad0[4];
+    /** 0x4 */ s16 unk4;
+} func_800D2F14_view;
+
 typedef struct func_800D1E74_arg2 {
     /** 0x00 */ u8 pad0[8];
     /** 0x08 */ u16 unk8;
@@ -98,6 +114,37 @@ typedef struct {
     /** 0x00 */ u8 pad0[0xA];
     /** 0x0A */ u8 unkA;
 } func_800D3164_view;
+
+typedef struct {
+    /** 0x00 */ u32 unk0;
+    /** 0x04 */ u32 unk4;
+    /** 0x08 */ u32 unk8;
+    /** 0x0C */ u32 unkC;
+    /** 0x10 */ union {
+        /** 0x0 */ u32 word;
+        struct {
+            /** 0x0 */ u8 pad0[3];
+            /** 0x3 */ u8 unk13;
+        } bytes;
+    } unk10;
+} func_800D0C3C_block;
+
+typedef struct {
+    /** 0x00 */ u32 unk0;
+    /** 0x04 */ u32 unk4;
+    /** 0x08 */ u8 pad08[8];
+    /** 0x10 */ u32 unk10;
+    /** 0x14 */ u32 unk14;
+    /** 0x18 */ u32 unk18;
+    /** 0x1C */ u16 unk1C;
+    /** 0x1E */ u16 unk1E;
+    /** 0x20 */ u32 unk20;
+    /** 0x24 */ u8 pad24[0x09];
+    /** 0x2D */ u8 unk2D;
+    /** 0x2E */ u8 unk2E;
+    /** 0x2F */ u8 pad2F[0x19];
+    /** 0x48 */ func_800D0C3C_block unk48[2];
+} func_800D0C3C_scratch;
 
 static void func_800D30B8(D_80103420_Struct *arg0, s32 arg1);
 
@@ -259,7 +306,40 @@ INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object17", func_800D0B0C);
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object17", func_800D0B24);
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object17", func_800D0C3C);
+void func_800D0C3C(void) {
+    func_800D0C3C_block *block;
+    func_800D0C3C_scratch *spad;
+
+    block = &((func_800D0C3C_scratch *)getScratchAddr(0xE4))->unk48[0];
+    spad = (func_800D0C3C_scratch *)getScratchAddr(0xE4);
+    block->unk8 = 0xF00118;
+    block->unk4 = 0xF00118;
+    block->unk0 = 0x100018;
+    block->unk10.word &= ~0xF0;
+    block->unk10.bytes.unk13 = 0;
+    block = &spad->unk48[1];
+    block->unk8 = 0xF00100;
+    block->unk4 = 0xF00100;
+    block->unk0 = 0x100018;
+    block->unk10.word &= ~0xF0;
+    block->unk10.bytes.unk13 = 0;
+    spad->unk1C = 0;
+    spad->unk2E = 0;
+    spad->unk2D = 4;
+    func_800CF4D4(0x1000);
+    if (g_gameState.config.flags & CONFIG_UNK_10) {
+        spad->unk20 = (spad->unk20 & ~0xF) | 1;
+    } else {
+        spad->unk20 &= ~0xF;
+    }
+    spad->unk4 = 0;
+    spad->unk10 = 0;
+    spad->unk14 = 0;
+    spad->unk18 = 0;
+    spad->unk1E = 0;
+    spad->unk20 &= ~0xF0;
+    func_800CEC58(g_gameState.mainData.playTimeSeconds & 0x7FFF);
+}
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object17", func_800D0D54);
 
@@ -695,7 +775,7 @@ INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object17", func_800D2DD4);
  *
  * @param a0 First argument passed through.
  */
-void func_800D2ED4(s32 a0) {
+void func_800D2ED4(RECT *a0) {
     func_800D2DD4(a0, 0);
 }
 
@@ -708,7 +788,37 @@ void func_800D2EF4(s32 a0) {
     func_800D2DD4(a0, 1);
 }
 
+#ifdef NON_MATCHING
+TSPRT *func_800D2F14(u32 *arg0, TSPRT *arg1, void *arg2, s32 arg3) {
+    func_800D2F14_scratch *spad;
+    func_800D2F14_view *state;
+    TSPRT *prim;
+    s32 i;
+
+    prim = arg1;
+    spad = (func_800D2F14_scratch *)getScratchAddr(0xE4);
+    if (spad->unk21 != 0) {
+        for (i = 0; i < 3; i++) {
+            D_80103420[i].unk50 = D_80103420[i].unk51;
+        }
+    }
+    state = (func_800D2F14_view *)D_801032F8;
+    if (state->unk4 >= 0x1000) {
+        spad->unk3C = 122;
+        spad->unk3E = 165;
+        spad->unk40 = 190;
+        spad->unk42 = 51;
+        for (i = 0; i < 3; i++) {
+            if (D_80103420[i].unk49 == 1 && D_80103420[i].unk50 != 0) {
+                prim = func_800D2A48(&D_80103420[i], arg0, prim, arg3);
+            }
+        }
+    }
+    return prim;
+}
+#else
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object17", func_800D2F14);
+#endif
 
 /**
  * @brief Initialize entity fields and call func_800D422C.

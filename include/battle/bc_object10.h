@@ -1,9 +1,12 @@
 #ifndef BATTLE_BC_OBJECT10_H
 #define BATTLE_BC_OBJECT10_H
 
+extern s8 D_800F1A24;
+
 void func_800B650C(void);
 void func_800BAE6C(void);
 void func_800B7C48(void);
+void func_800B789C(u16 *arg0, s32 arg1);
 void func_800B56B8(struct BattleEffectSlot *a0);
 u8 *func_800B84C8(void);
 
