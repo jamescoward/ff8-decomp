@@ -12,7 +12,6 @@
 
 extern u8 D_800FA4FC[];
 extern u8 D_800E662C[];
-extern u8 D_800F1B90[];
 extern u8 D_800FA4F8[];
 extern DRAWENV D_800FA508[2];
 extern DISPENV D_800FA5C0[2];
@@ -64,7 +63,7 @@ INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object14", func_800C5188);
  * @param a0 Value to store.
  */
 void func_800C52C4(s32 a0) {
-    *(s32 *)D_800F1B90 = a0;
+    D_800F1B90 = a0;
 }
 
 /**
@@ -76,8 +75,8 @@ void func_800C52C4(s32 a0) {
  * @param a0 First argument passed through.
  * @param a1 Second argument passed through.
  */
-void func_800C52D0(s32 a0, s32 a1) {
-    *(s32 *)D_800F1B90 = -1;
+void func_800C52D0(s32 a0, void *(*a1)(s32)) {
+    D_800F1B90 = -1;
     func_8009B5C4(a0, a1, 0, func_800C52C4);
 }
 
@@ -90,8 +89,8 @@ void func_800C52D0(s32 a0, s32 a1) {
  * @param a0 First argument passed through.
  * @param a1 Second argument passed through.
  */
-void func_800C5304(s32 a0, s32 a1) {
-    *(s32 *)D_800F1B90 = -1;
+void func_800C5304(s32 a0, void *(*a1)(s32)) {
+    D_800F1B90 = -1;
     func_8009B5C4(a0, a1, 1, func_800C52C4);
 }
 
@@ -108,12 +107,12 @@ INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object14", func_800C5338);
  * @return Current value of D_800F1B90 after completion.
  */
 s32 func_800C53F0(void) {
-    if (*(s32 *)D_800F1B90 < 0) {
+    if (D_800F1B90 < 0) {
         EnterCriticalSection();
         sndEnableReverb(2);
         sndEnableReverb(3);
         ExitCriticalSection();
-        while (*(s32 *)D_800F1B90 < 0) {
+        while (D_800F1B90 < 0) {
             func_8009B6B0();
         }
         EnterCriticalSection();
@@ -121,7 +120,7 @@ s32 func_800C53F0(void) {
         sndDisableReverb(3);
         ExitCriticalSection();
     }
-    return *(s32 *)D_800F1B90;
+    return D_800F1B90;
 }
 
 /**
@@ -135,7 +134,7 @@ s32 func_800C53F0(void) {
  * @return -1 if D_800F1B90 < 0, otherwise current value of D_800F1B90.
  */
 s32 func_800C5490(void) {
-    volatile s32 *pVal = (volatile s32 *)D_800F1B90;
+    s32 *pVal = &D_800F1B90;
     s32 val = *pVal;
     if (val < 0) {
         if (D_800EEC5C & BATTLE_STATE_UNK200) {

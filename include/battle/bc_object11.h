@@ -25,6 +25,8 @@ typedef struct {
 extern D_800F16A4_Struct *D_800F16A4;
 extern D_800F1698_Struct D_800F1698;
 
+void func_800BB024(u8 *arg0, u16 *arg1);
+
 void func_800BAEE8(void);
 
 /**

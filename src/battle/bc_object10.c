@@ -1,8 +1,11 @@
 #include "common.h"
 #include "battle.h"
+#include "cpu.h"
 #include "effect.h"
+#include "battle/bc_object1.h"
 #include "battle/bc_object9.h"
 #include "battle/bc_object10.h"
+#include "battle/bc_object11.h"
 #include "battle/bc_object13.h"
 #include "battle/bc_object14.h"
 
@@ -24,8 +27,12 @@ typedef struct {
 #define D_800EF828_COUNT 2
 #define D_800F0290_CLEAR_COUNT 8
 #define D_800EF724_FLAG_8000 0x8000
+#define D_800EF728_COUNT 256
+#define D_800EF728_FILL 0xC210
 
 extern func_800B2A84_List *D_800EF72C;
+extern u16 *D_800EF728;
+extern u8 D_800E3D68[];
 extern u8 D_800F05C8[];
 extern s16 D_800F0290[];
 extern u8 D_800F02F8[];
@@ -154,6 +161,8 @@ typedef struct func_800B6764_arg0 {
     /** 0x00 */ u8 unk0;
     /** 0x01 */ u8 unk1;
     /** 0x02 */ s16 unk2;
+    /** 0x04 */ u8 pad4[4];
+    /** 0x08 */ s16 unk8;
 } func_800B6764_arg0;
 
 typedef struct func_800B6764_handler {
@@ -437,7 +446,43 @@ void func_800B64E0(void) {
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object10", func_800B650C);
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object10", func_800B6584);
+s32 func_800B6584(func_800B6764_handler *arg0) {
+    func_800B6764_arg0 *entry;
+    s32 i;
+
+    entry = arg0->unk10;
+    switch (arg0->unkD) {
+    case 0:
+        FlushInstructionCache();
+        func_800C5304(entry->unk8, func_8013E000);
+        D_800EF738[0].unk000 = entry->unk8;
+        arg0->unkD++;
+        break;
+    case 1:
+        if (D_800F1B90 >= 0) {
+            func_8013E000(0);
+            func_80099FA0();
+            D_800EEC5C |= BATTLE_STATE_UNK008;
+            func_8013E000(1);
+            D_800EF728 = (u16 *)D_800FA5F0; // D_800FA5F0 holds a pointer in a word
+            D_800EF728[0] = 0;
+            for (i = 1; i < D_800EF728_COUNT; i++) {
+                D_800EF728[i] = D_800EF728_FILL;
+            }
+            D_800FA5F0 += D_800EF728_COUNT * sizeof(u16);
+            func_800BB024(D_800E3D68, D_800EF728);
+            arg0->unkD++;
+        }
+        break;
+    case 2:
+        arg0->unkD++;
+        break;
+    case 3:
+        entry->unk1 = 0xFF;
+        return 2;
+    }
+    return 0;
+}
 
 s32 func_800B66E0(func_800B6764_handler *arg0) {
     func_800B6764_arg0 *entry;

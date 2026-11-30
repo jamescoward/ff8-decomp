@@ -385,7 +385,7 @@ void func_800BD594(void) {
  * @param a0 Entity base pointer.
  * @param a1 Sound/mode parameter.
  */
-void func_800BD5B0(s32 a0, s32 a1) {
+void func_800BD5B0(s32 a0, void *(*a1)(s32)) {
     func_800B3534(a1);
     func_800C5304(a0 + 0x2FE, a1);
     FlushInstructionCache();
