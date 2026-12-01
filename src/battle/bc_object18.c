@@ -29,40 +29,6 @@ void func_800A5F24(s32, s32);
 void func_800A2360(s32);
 s32 func_800D5F98(void);
 
-typedef struct {
-    /** 0x0 */ u8 unk0;
-    /** 0x1 */ u8 pad1[3];
-} func_800D568C_entry;
-
-typedef struct {
-    /** 0x00 */ u8 unk00[0xC];
-    /** 0x0C */ func_800D568C_entry *unk0C;
-    /** 0x10 */ s16 unk10;
-    /** 0x12 */ u8 unk12;
-    /** 0x13 */ u8 unk13;
-    /** 0x14 */ s8 unk14;
-    /** 0x15 */ s8 unk15;
-    /** 0x16 */ u8 unk16;
-    /** 0x17 */ u8 unk17;
-    /** 0x18 */ s16 unk18;
-    /** 0x1A */ u8 unk1A;
-    /** 0x1B */ u8 unk1B;
-    /** 0x1C */ u8 unk1C;
-    /** 0x1D */ u8 unk1D;
-    /** 0x1E */ u8 unk1E;
-    /** 0x1F */ u8 unk1F;
-    /** 0x20 */ u8 unk20;
-    /** 0x21 */ u8 unk21;
-    /** 0x22 */ u8 unk22;
-    /** 0x24 */ s16 unk24;
-    /** 0x26 */ s16 unk26;
-    /** 0x28 */ s16 unk28;
-    /** 0x2A */ u8 unk2A;
-    /** 0x2B */ u8 unk2B;
-} D_80103308_Struct;
-
-extern D_80103308_Struct D_80103308;
-
 #ifndef NON_MATCHING
 TSPRT *func_800D568C(u32 *arg0, TSPRT *arg1, D_80103308_Struct *arg2);
 #endif
