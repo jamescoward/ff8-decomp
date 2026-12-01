@@ -1,5 +1,6 @@
 #include "common.h"
 #include "battle.h"
+#include "effect.h"
 #include "character.h"
 #include "gamestate.h"
 #include "battle/bc_object10.h"
@@ -107,7 +108,43 @@ INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object11", func_800BB140);
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object11", func_800BB180);
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object11", func_800BB1B4);
+s32 func_800BB1B4(struct EffectMesh *arg0, func_800BB1B4_arg1 *arg1, u32 *arg2, s32 arg3, s32 arg4) {
+    u32 *offsets;
+    EffectJoint *joints;
+    s32 count;
+    s16 *stream;
+    func_800BB368_out *out;
+    s32 result;
+    s32 i;
+    s32 j;
+    s32 n;
+
+    result = arg4;
+    offsets = arg0->parts;
+    count = *offsets++;
+    joints = arg0->skeleton->joints;
+    SetFarColor(arg1->unk1C, arg1->unk1D, arg1->unk1E);
+    for (i = 0; i < count; i++) {
+        stream = (s16 *)((u8 *)arg0->parts + *offsets++);
+        if (arg1->unk20 & (1 << i)) {
+            out = arg1->unk04;
+            n = *stream++;
+            for (j = 0; j < n; j++) {
+                func_800B3650(&joints[*stream++].mtx);
+                func_800BB368(&stream, &out);
+            }
+            // The address is rounded up as an integer; pointers are 32 bits wide here.
+            stream = (s16 *)(((u32)stream + 3) & ~3);
+            arg1->unk08 = *stream++;
+            arg1->unk0A = *stream++;
+            arg1->unk0C = *stream++;
+            arg1->unk0E = *stream++;
+            arg1->unk00 = stream + 2;
+            result = func_800BB3F8(arg1, arg2, arg3, result);
+        }
+    }
+    return result;
+}
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object11", func_800BB368);
 

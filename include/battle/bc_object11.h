@@ -22,10 +22,45 @@ typedef struct {
     /** 0x0B */ u8 unkB;
 } D_800F1698_Struct;
 
+struct EffectMesh;
+
+typedef struct {
+    /** 0x0 */ s32 unk0;
+    /** 0x4 */ s32 unk4;
+} func_800BB368_out;
+
+typedef struct {
+    /** 0x00 */ s16 *unk00;
+    /** 0x04 */ func_800BB368_out *unk04;
+    /** 0x08 */ u16 unk08;
+    /** 0x0A */ u16 unk0A;
+    /** 0x0C */ u16 unk0C;
+    /** 0x0E */ u16 unk0E;
+    /** 0x10 */ s32 unk10;
+    /** 0x14 */ u16 unk14;
+    /** 0x16 */ u16 unk16;
+    /** 0x18 */ u16 unk18;
+    /** 0x1A */ u16 unk1A;
+    /** 0x1C */ u8 unk1C;
+    /** 0x1D */ u8 unk1D;
+    /** 0x1E */ u8 unk1E;
+    /** 0x1F */ u8 unk1F;
+    /** 0x20 */ u32 unk20;
+    /** 0x24 */ s16 unk24;
+    /** 0x26 */ u16 unk26;
+    /** 0x28 */ s32 unk28;
+} func_800BB1B4_arg1;
+
 extern D_800F16A4_Struct *D_800F16A4;
 extern D_800F1698_Struct D_800F1698;
 
 void func_800BB024(u8 *arg0, u16 *arg1);
+
+s32 func_800BB1B4(struct EffectMesh *arg0, func_800BB1B4_arg1 *arg1, u32 *arg2, s32 arg3, s32 arg4);
+
+void func_800BB368(s16 **arg0, func_800BB368_out **arg1);
+
+s32 func_800BB3F8(func_800BB1B4_arg1 *arg0, u32 *arg1, s32 arg2, s32 arg3);
 
 void func_800BAEE8(void);
 
