@@ -81,8 +81,6 @@ extern u8 D_800EF7F8[];
 extern func_800B7C48_entry D_800EF828[D_800EF828_COUNT];
 extern func_800B7C48_entry *D_800F0288;
 extern func_800B7C48_vec D_800F02C0;
-extern SVECTOR D_800E3D70;
-extern SVECTOR D_800E3D78;
 extern s32 D_800F02F0;
 extern s16 D_800F02E8;
 extern s8 D_800F02EC;
@@ -377,13 +375,13 @@ void func_800B54A0(MATRIX* arg0, MATRIX* arg1, MATRIX* arg2) {
 /**
  * @brief Compute coordinate differences and call ratan2.
  *
- * @param a0 Pointer to first coordinate pair (s16 x at +0, s16 y at +4).
- * @param a1 Pointer to second coordinate pair (s16 x at +0, s16 y at +4).
+ * @param a0 First vector.
+ * @param a1 Second vector.
  * @return Result of ratan2(dx, dy).
  */
-s32 func_800B5528(s32 a0, s32 a1) {
-    s32 dx = *(s16 *)a0 - *(s16 *)a1;
-    s32 dy = *(s16 *)(a0 + 4) - *(s16 *)(a1 + 4);
+s32 func_800B5528(SVECTOR *a0, SVECTOR *a1) {
+    s32 dx = a0->vx - a1->vx;
+    s32 dy = a0->vz - a1->vz;
     return ratan2(dx, dy);
 }
 

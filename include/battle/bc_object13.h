@@ -24,6 +24,8 @@ void func_800C4764(u8 *sequence, s32 arg1, s32 arg2);
 
 s32 func_800C2CBC(s32 arg0, void *arg1, void *arg2, void *arg3);
 
+s32 func_800C2C28(u8 *arg0);
+
 s32 func_800C438C(SVECTOR *v);
 
 void func_800C4864(struct BattleEffectSlot *arg0, s32 arg1, s32 arg2, s32 arg3);

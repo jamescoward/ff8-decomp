@@ -58,22 +58,17 @@ typedef struct {
     /** 0x00 */ u8 pad00[0xC];
     /** 0x0C */ u16 unkC;
     /** 0x0E */ s16 unkE;
-    /** 0x10 */ s32 unk10;
+    /** 0x10 */ BattleEffectSlot *unk10;
     /** 0x14 */ u8 pad14[8];
     /** 0x1C */ s32 unk1C;
     /** 0x20 */ BattleSpriteAnim *unk20;
 } func_800C922C_entry;
 
-typedef union {
-    u8 byte;
-    s32 word;
-} func_800C922C_arg1;
-
 typedef struct {
     /** 0x00 */ u8 pad00[0xC];
     /** 0x0C */ u16 unkC;
     /** 0x0E */ s16 unkE;
-    /** 0x10 */ s32 unk10;
+    /** 0x10 */ BattleEffectSlot *unk10;
     /** 0x14 */ u8 pad14[4];
     /** 0x18 */ s16 unk18;
     /** 0x1A */ s16 unk1A;
@@ -180,7 +175,7 @@ s32 func_800C8E54(func_800C8E54_arg0 *arg0) {
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object15", func_800C9014); /* 0xBC */
 
-void func_800C90D0(s32 arg0, s16 arg1, s16 arg2, func_800C90D0_arg3 *arg3) {
+void func_800C90D0(BattleEffectSlot *arg0, s16 arg1, s16 arg2, func_800C90D0_arg3 *arg3) {
     BattleSpriteAnim *anim;
     func_800C90D0_entry *entry;
 
@@ -197,7 +192,7 @@ void func_800C90D0(s32 arg0, s16 arg1, s16 arg2, func_800C90D0_arg3 *arg3) {
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object15", func_800C9180); /* 0xAC */
 
-void func_800C922C(s32 arg0, func_800C922C_arg1 *arg1) {
+void func_800C922C(BattleEffectSlot *arg0, func_800C90D0_arg3 *arg1) {
     BattleSpriteAnim *anim;
     func_800C922C_entry *entry;
 

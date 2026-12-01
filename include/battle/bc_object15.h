@@ -4,6 +4,8 @@
 #include "common.h"
 #include "psxsdk/libgte.h"
 
+struct BattleEffectSlot;
+
 u8 *func_800C749C(void);
 
 /**
@@ -127,7 +129,11 @@ typedef union {
     s32 word;
 } func_800C90D0_arg3;
 
-void func_800C90D0(s32 arg0, s16 arg1, s16 arg2, func_800C90D0_arg3 *arg3);
+void func_800C90D0(struct BattleEffectSlot *arg0, s16 arg1, s16 arg2, func_800C90D0_arg3 *arg3);
+
+void func_800C9014(struct BattleEffectSlot *arg0, SVECTOR *arg1, func_800C90D0_arg3 *arg2);
+
+void func_800C922C(struct BattleEffectSlot *arg0, func_800C90D0_arg3 *arg1);
 
 /** @brief Load the GTE matrices a prim at @p pos is emitted through. */
 MATRIX *func_800C96E4(SVECTOR *pos, s32 scale, s32 angle);

@@ -2,6 +2,8 @@
 #define BATTLE_BC_OBJECT10_H
 
 extern u8 D_800F1A24;
+extern SVECTOR D_800E3D70;
+extern SVECTOR D_800E3D78;
 
 void func_800B650C(void);
 void func_800B67D4(void);
@@ -13,6 +15,8 @@ void func_800B56B8(struct BattleEffectSlot *a0);
 u8 *func_800B84C8(void);
 
 s32 func_800B51F8(VECTOR *arg0, MATRIX *arg1);
+
+s32 func_800B5528(SVECTOR *arg0, SVECTOR *arg1);
 
 /**
 * @file
