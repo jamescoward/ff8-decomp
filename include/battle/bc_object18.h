@@ -10,6 +10,8 @@ typedef struct {
     /** 0x03 */ u8 unk3;
 } func_800D5580_arg2;
 
+extern u8 *D_80103338;
+
 void func_800D4038(s32 arg0);
 void func_800D475C(void);
 

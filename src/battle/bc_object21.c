@@ -1,10 +1,15 @@
 #include "common.h"
 #include "battle.h"
+#include "battle/bc_object1.h"
+#include "battle/bc_object16.h"
 #include "battle/bc_object18.h"
 #include "battle/bc_object20.h"
 #include "battle/bc_object21.h"
 #include "psxsdk/libapi.h"
+#include "psxsdk/libetc.h"
+#include "input/gamepad.h"
 #include "input/vibration.h"
+#include "ui/text.h"
 
 extern u8 D_80103180[];
 extern u8 D_80103182[];
@@ -16,6 +21,7 @@ extern u16 D_80103230;
 extern u8 D_80103340[];
 extern s16 D_801031A0;
 extern s16 D_80103198[];
+extern u8 D_80103190[];
 extern u8 D_80103191[];
 void func_800D5D08(s32, s32);
 void func_800DF4E4(void);
@@ -28,6 +34,30 @@ typedef struct {
 } D_80103420_Struct;
 
 extern D_80103420_Struct D_80103420[];
+
+#define FUNC_800DF16C_FLAG_14_8000 0x8000
+#define FUNC_800DF16C_FLAG_14_4000 0x4000
+#define FUNC_800DF16C_FLAG_14_2000 0x2000
+#define FUNC_800DF16C_FLAG_14_1000 0x1000
+#define FUNC_800DF16C_FLAG_14_40 0x40
+#define FUNC_800DF16C_FLAG_14_10 0x10
+#define FUNC_800DF16C_FLAG_1E_1 0x1
+#define FUNC_800DF16C_FLAG_1E_4 0x4
+#define FUNC_800DF16C_FLAG_1C_8000000 0x08000000
+#define FUNC_800DF16C_FLAG_1C_400000 0x00400000
+
+typedef struct {
+    /** 0x00 */ u8 pad00[0x14];
+    /** 0x14 */ u16 unk14;
+    /** 0x16 */ u8 pad16[6];
+    /** 0x1C */ union {
+        /** 0x0 */ u32 word;
+        struct {
+            /** 0x0 */ u8 pad0[2];
+            /** 0x2 */ u16 unk1E;
+        } half;
+    } unk1C;
+} func_800DF16C_scratch;
 
 /**
  * @brief Store a0 into indexed array and increment the index, inside a critical section.
@@ -175,7 +205,66 @@ INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object21", func_800DEC6C);
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object21", func_800DED4C);
 
+#ifdef NON_MATCHING
+void func_800DF16C(void) {
+    func_800DF16C_scratch *spad;
+    s32 vibrationMask;
+    s32 controllerSupportsVibration;
+    u16 unk14;
+    u16 unk1E;
+
+    if (func_8009A2E0() == 0) {
+        D_80103190[0] = 0;
+        D_80103191[0] = 0;
+        return;
+    }
+    SetVibrationIntensity(0, 0, 0);
+    spad = (func_800DF16C_scratch *)getScratchAddr(0xE4);
+    if (D_80103191[0] == 0) {
+        func_800CEC64(7);
+        if (D_80103338 != NULL) {
+            if (spad->unk1C.half.unk1E & FUNC_800DF16C_FLAG_1E_4) {
+                D_80103191[0] = 2;
+            } else if (getTextSizeB(D_80103338) & 0xFFFF) { // width, the low half of the size
+                D_80103191[0] = 1;
+            } else {
+                D_80103191[0] = 2;
+            }
+        } else {
+            D_80103191[0] = 2;
+        }
+        RequestActuatorSetup(0);
+    }
+    D_80103190[0]++;
+    if (func_800DD238() == 0) {
+        unk1E = spad->unk1C.half.unk1E;
+        if ((unk1E & FUNC_800DF16C_FLAG_1E_4) || (unk1E & FUNC_800DF16C_FLAG_1E_1) ||
+            (spad->unk1C.word & (FUNC_800DF16C_FLAG_1C_8000000 | FUNC_800DF16C_FLAG_1C_400000)) !=
+                FUNC_800DF16C_FLAG_1C_400000) {
+            D_80103191[0] = 2;
+        }
+    }
+    unk14 = spad->unk14;
+    vibrationMask = IsVibrationEnabled(0);
+    controllerSupportsVibration = 1;
+    if (!IsFirstGamePadConnected() || !GetActuatorCountForGamePad(0)) {
+        SetVibrationEnabled(0, GAMEPAD_VIBRATION_DISABLED_MASK);
+        controllerSupportsVibration = 0;
+    }
+    if ((unk14 & (FUNC_800DF16C_FLAG_14_8000 | FUNC_800DF16C_FLAG_14_4000 | FUNC_800DF16C_FLAG_14_2000 |
+                  FUNC_800DF16C_FLAG_14_1000 | FUNC_800DF16C_FLAG_14_40 | FUNC_800DF16C_FLAG_14_10)) &&
+        controllerSupportsVibration) {
+        if (vibrationMask == GAMEPAD_VIBRATION_ENABLED_MASK) {
+            vibrationMask = GAMEPAD_VIBRATION_DISABLED_MASK;
+        } else {
+            vibrationMask = GAMEPAD_VIBRATION_ENABLED_MASK;
+        }
+        SetVibrationEnabled(0, vibrationMask);
+    }
+}
+#else
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object21", func_800DF16C);
+#endif
 
 
 

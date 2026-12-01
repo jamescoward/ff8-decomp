@@ -1,5 +1,6 @@
 #include "common.h"
 #include "battle.h"
+#include "effect.h"
 #include "character.h"
 #include "gamestate.h"
 #include "battle/bc_object10.h"
@@ -13,8 +14,9 @@
 extern u16 D_800F16B0;
 extern u16 D_800F16B2;
 extern u8 D_800F16B8;
+extern u8 D_800F16BA;
 extern u8 D_800F16A8[];
-extern u8 D_800F16AC[];
+extern BattleEffectSlot *D_800F16AC;
 extern u8 D_800F02F4[];
 extern u8 D_800F16B4[];
 extern u8 D_800F16BC[];
@@ -26,6 +28,11 @@ extern u8 D_800E3F18[];
 s32 func_800C42FC(void);
 
 #define FUNC_800BD658_UNK_F0 0xF0
+#define FUNC_800BECB0_UNK2C_FLAG_UNK80 0x80
+#define FUNC_800BECB0_UNK8_FLAG_UNK800000 (1 << 23)
+#define FUNC_800BECB0_UNK_1A 0x1A
+#define FUNC_800BECB0_UNK_40 0x40
+#define FUNC_800BECB0_UNK_FF 0xFF
 
 typedef struct {
     /** 0x0 */ u8 *unk0;
@@ -107,7 +114,43 @@ INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object11", func_800BB140);
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object11", func_800BB180);
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object11", func_800BB1B4);
+s32 func_800BB1B4(struct EffectMesh *arg0, func_800BB1B4_arg1 *arg1, u32 *arg2, s32 arg3, s32 arg4) {
+    u32 *offsets;
+    EffectJoint *joints;
+    s32 count;
+    s16 *stream;
+    func_800BB368_out *out;
+    s32 result;
+    s32 i;
+    s32 j;
+    s32 n;
+
+    result = arg4;
+    offsets = arg0->parts;
+    count = *offsets++;
+    joints = arg0->skeleton->joints;
+    SetFarColor(arg1->unk1C, arg1->unk1D, arg1->unk1E);
+    for (i = 0; i < count; i++) {
+        stream = (s16 *)((u8 *)arg0->parts + *offsets++);
+        if (arg1->unk20 & (1 << i)) {
+            out = arg1->unk04;
+            n = *stream++;
+            for (j = 0; j < n; j++) {
+                func_800B3650(&joints[*stream++].mtx);
+                func_800BB368(&stream, &out);
+            }
+            // The address is rounded up as an integer; pointers are 32 bits wide here.
+            stream = (s16 *)(((u32)stream + 3) & ~3);
+            arg1->unk08 = *stream++;
+            arg1->unk0A = *stream++;
+            arg1->unk0C = *stream++;
+            arg1->unk0E = *stream++;
+            arg1->unk00 = stream + 2;
+            result = func_800BB3F8(arg1, arg2, arg3, result);
+        }
+    }
+    return result;
+}
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object11", func_800BB368);
 
@@ -331,7 +374,7 @@ s32 func_800BD334(void) {
  * @brief Call func_800C5A34 with D_800F16AC pointer, a1=0x1A, a2=0x40.
  */
 s32 func_800BD374(void) {
-    return func_800C5A34(*(BattleEffectSlot **)D_800F16AC, 0x1A, 0x40);
+    return func_800C5A34(D_800F16AC, 0x1A, 0x40);
 }
 
 s32 func_800BD3A0(void) {
@@ -412,24 +455,25 @@ void func_800BD5FC(void) {
     *(s32 *)D_800F16B4 = 0;
 }
 
-void func_800BD658(s32 arg0) {
+void func_800BD658(void) {
     BattleEffectSlot *slot;
+    s32 slotIndex; // only set inside the loop, so a path that skips it uses the uninitialised value
     s32 i;
 
     if (D_800F16A4->unk0[1] == FUNC_800BD658_UNK_F0) {
         for (i = 0; i < PARTY_SLOT_COUNT; i++) {
             slot = &D_800EF2D0[i];
             if (slot->flags & BATTLE_SLOT_FLAG_UNK02) {
-                arg0 = i;
+                slotIndex = i;
                 if (slot->unk4 == 4) {
                     break;
                 }
             }
         }
     } else {
-        arg0 = D_800F16A4->unk0[0];
+        slotIndex = D_800F16A4->unk0[0];
     }
-    func_800C02D4(arg0, D_800F16B2 != 0 ? D_800F16B2 : D_800F16B0);
+    func_800C02D4(slotIndex, D_800F16B2 != 0 ? D_800F16B2 : D_800F16B0);
     if (D_800F16B2 != 0) {
         for (i = 0; i < PARTY_SLOT_COUNT; i++) {
             if ((D_800F16B0 >> i) & 1) {
@@ -501,7 +545,61 @@ INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object11", func_800BE104);
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object11", func_800BE89C);
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object11", func_800BECB0);
+s32 func_800BECB0(func_800BECB0_arg0 *arg0) {
+    u8 *ptr;
+    s32 result;
+
+    ptr = arg0->unk10;
+    switch (arg0->unkD) {
+    case 0:
+        D_800F16BA = func_800C4B78(D_800F16A4, D_800F16B0);
+        arg0->unkD++;
+    case 1:
+        if (D_800F16BA != 0) {
+            result = func_800C5A94(FUNC_800BECB0_UNK_1A, FUNC_800BECB0_UNK_40);
+        } else {
+            result = func_800BD434();
+        }
+        if (result != 0) {
+            return 0;
+        }
+        arg0->unkD++;
+    case 2: {
+        BattleEffectSlot *slot;
+
+        func_800BD658();
+        slot = D_800F16AC;
+        slot->unk8 &= ~FUNC_800BECB0_UNK8_FLAG_UNK800000;
+        if (D_800F16A4->unk0[2] != 0) {
+            func_800C2AB0(slot, D_800F16A4->unk0[2]);
+        } else {
+            func_800BD230();
+        }
+        func_800C4D70(D_800F16A4, D_800F16BA);
+        arg0->unkD++;
+    }
+    case 3: {
+        BattleEffectSlot *slot;
+        EffectStruct *effect;
+        u16 flags;
+
+        slot = D_800F16AC;
+        effect = slot->unk074;
+        flags = effect->unk2C;
+        if (!(flags & (EFFECT_STRUCT_FLAG_UNK40 | FUNC_800BECB0_UNK2C_FLAG_UNK80)) && (slot->flags & BATTLE_SLOT_FLAG_UNK02)) {
+            return 0;
+        }
+        if (D_800F02F4[0] != 0) {
+            return 0;
+        }
+        effect->unk2C = flags & ~FUNC_800BECB0_UNK2C_FLAG_UNK80;
+        func_800BD508();
+        ptr[1] = FUNC_800BECB0_UNK_FF;
+        return 2;
+    }
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object11", func_800BEE78);
 

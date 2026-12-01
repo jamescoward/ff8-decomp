@@ -9,6 +9,7 @@
 #include "battle/bc_object12.h"
 #include "battle/bc_object13.h"
 #include "battle/bc_object14.h"
+#include "battle/bc_object15.h"
 
 typedef struct {
     /** 0x000 */ s8 unk0;
@@ -31,7 +32,30 @@ typedef struct {
 #define D_800EF728_COUNT 256
 #define D_800EF728_FILL 0xC210
 #define D_800EEC5C_FLAG_20 0x20
+#define FUNC_800B51F8_UNK10001 10001
 #define FUNC_800B6AF4_ARG3_UNKFB 0xFB
+#define FUNC_800B6334_UNK0_FLAG_4 0x4
+#define FUNC_800B6334_UNK0_FLAG_800 0x800
+#define FUNC_800B6334_UNK0_FLAG_1000 0x1000
+#define FUNC_800B6334_UNK0_FLAG_2000 0x2000
+#define FUNC_800B6334_UNK0_FLAG_4000 0x4000
+#define FUNC_800B6334_UNK8_FLAG_4 0x4
+#define FUNC_800B6334_UNK8_FLAG_10 0x10
+#define FUNC_800B6334_UNK8_FLAG_20 0x20
+#define FUNC_800B6334_UNK8_FLAG_40 0x40
+#define FUNC_800B6334_UNK8_FLAG_80 0x80
+#define FUNC_800B6334_UNK8_FLAG_100 0x100
+#define FUNC_800B6334_UNK8_FLAG_200 0x200
+#define FUNC_800B6334_UNK8_FLAG_400 0x400
+#define FUNC_800B6334_UNK8_FLAG_800 0x800
+#define FUNC_800B6334_UNK8_FLAG_1000 0x1000
+#define FUNC_800B6334_UNK8_FLAG_2000 0x2000
+#define FUNC_800B6334_UNK8_FLAG_20000 0x20000
+#define FUNC_800B6334_UNK8_FLAG_40000 0x40000
+#define FUNC_800B6334_UNK8_FLAG_80000 0x80000
+#define FUNC_800B6334_UNK8_FLAG_100000 0x100000
+#define FUNC_800B6334_UNK8_FLAG_2000000 0x2000000
+#define D_800EEC5C_FLAG_400 0x400
 
 extern func_800B2A84_List *D_800EF72C;
 extern u16 *D_800EF728;
@@ -85,6 +109,29 @@ typedef struct func_800B49D8_entry {
     /** 0x04 */ void (*unk4)(s16);
     /** 0x08 */ s16 unk8;
 } func_800B49D8_entry;
+
+typedef struct func_800B6334_arg0 {
+    /** 0x00 */ union {
+        u16 half;
+        u32 word;
+    } unk0;
+    /** 0x04 */ u8 pad4[4];
+    /** 0x08 */ s32 unk8;
+    /** 0x0C */ u8 padC[0x16];
+    /** 0x22 */ s16 unk22;
+    /** 0x24 */ u8 pad24[4];
+    /** 0x28 */ union {
+        u32 word;
+        CVECTOR cv;
+    } unk28;
+    /** 0x2C */ u8 pad2C[0x5C];
+    /** 0x88 */ u8 *unk88;
+} func_800B6334_arg0;
+
+void func_800B5CB8(func_800B6334_arg0 *arg0);
+void func_800B5EC8(func_800B6334_arg0 *arg0);
+void func_800B6100(func_800B6334_arg0 *arg0);
+void func_800B6270(func_800B6334_arg0 *arg0);
 
 typedef struct func_800B872C_arg0 {
     /** 0x00 */ s32 unk0;
@@ -254,7 +301,41 @@ void func_800B4DE8(s32 arg0, s32 arg1, s32 arg2) {
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object10", func_800B4E54);
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object10", func_800B51F8);
+s32 func_800B51F8(VECTOR *arg0, MATRIX *arg1) {
+    // The declaration order is what puts the three vectors at the stack offsets the original uses.
+    VECTOR perp;
+    VECTOR cross;
+    VECTOR vec;
+    s32 length;
+
+    vec.vx = arg0->vx;
+    vec.vy = arg0->vy;
+    vec.vz = arg0->vz;
+    length = 1;
+    while (ABS(vec.vx) >= FUNC_800B51F8_UNK10001 || ABS(vec.vy) >= FUNC_800B51F8_UNK10001 || ABS(vec.vz) >= FUNC_800B51F8_UNK10001) {
+        vec.vx = (vec.vx & 1) + vec.vx / 2;
+        vec.vy = (vec.vy & 1) + vec.vy / 2;
+        vec.vz = (vec.vz & 1) + vec.vz / 2;
+        length *= 2;
+    }
+    length *= SquareRoot0(VectorNormal(&vec, &vec));
+    perp.vx = vec.vz;
+    perp.vy = 0;
+    perp.vz = -vec.vx;
+    VectorNormal(&perp, &perp);
+    OuterProduct12(&vec, &perp, &cross);
+    VectorNormal(&cross, &cross);
+    arg1->m[0][0] = perp.vx;
+    arg1->m[0][1] = perp.vy;
+    arg1->m[0][2] = perp.vz;
+    arg1->m[1][0] = cross.vx;
+    arg1->m[1][1] = cross.vy;
+    arg1->m[1][2] = cross.vz;
+    arg1->m[2][0] = vec.vx;
+    arg1->m[2][1] = vec.vy;
+    arg1->m[2][2] = vec.vz;
+    return length;
+}
 
 s32 func_800B53F8(SVECTOR *arg0, SVECTOR *arg1, MATRIX *arg2) {
     VECTOR delta;
@@ -438,7 +519,38 @@ INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object10", func_800B6100);
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object10", func_800B6270);
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object10", func_800B6334);
+void func_800B6334(func_800B6334_arg0 *arg0) {
+    s32 i;
+
+    arg0->unk22 = 0;
+    if (!(arg0->unk0.half & FUNC_800B6334_UNK0_FLAG_800)) {
+        if (arg0->unk8 & (FUNC_800B6334_UNK8_FLAG_10 | FUNC_800B6334_UNK8_FLAG_100 | FUNC_800B6334_UNK8_FLAG_400 | FUNC_800B6334_UNK8_FLAG_20000 | FUNC_800B6334_UNK8_FLAG_40000 | FUNC_800B6334_UNK8_FLAG_100000 | FUNC_800B6334_UNK8_FLAG_2000000)) {
+            func_800B5CB8(arg0);
+        } else {
+            arg0->unk28.cv = D_800E3D10;
+        }
+    }
+    if (!(arg0->unk0.half & FUNC_800B6334_UNK0_FLAG_2000) && (arg0->unk8 & (FUNC_800B6334_UNK8_FLAG_800 | FUNC_800B6334_UNK8_FLAG_4))) {
+        func_800B5EC8(arg0);
+    }
+    if (!(arg0->unk0.half & FUNC_800B6334_UNK0_FLAG_1000) && (arg0->unk8 & FUNC_800B6334_UNK8_FLAG_200)) {
+        func_800B6270(arg0);
+    }
+    if (!(D_800EEC5C & (D_800EEC5C_FLAG_400 | BATTLE_STATE_UNK010))) {
+        if (!(arg0->unk0.word & (FUNC_800B6334_UNK0_FLAG_4000 | FUNC_800B6334_UNK0_FLAG_4)) && (arg0->unk8 & (FUNC_800B6334_UNK8_FLAG_2000 | FUNC_800B6334_UNK8_FLAG_80000))) {
+            func_800B6100(arg0);
+        }
+        if (arg0->unk8 & (FUNC_800B6334_UNK8_FLAG_20 | FUNC_800B6334_UNK8_FLAG_40 | FUNC_800B6334_UNK8_FLAG_80 | FUNC_800B6334_UNK8_FLAG_100 | FUNC_800B6334_UNK8_FLAG_1000)) {
+            if (!(arg0->unk0.half & FUNC_800B6334_UNK0_FLAG_4)) {
+                for (i = 0; i < 32; i++) {
+                    if (arg0->unk8 & (FUNC_800B6334_UNK8_FLAG_20 | FUNC_800B6334_UNK8_FLAG_40 | FUNC_800B6334_UNK8_FLAG_80 | FUNC_800B6334_UNK8_FLAG_100 | FUNC_800B6334_UNK8_FLAG_1000) & (1 << i)) {
+                        arg0->unk88[i] = func_800C9628(arg0, i, arg0->unk88[i]);
+                    }
+                }
+            }
+        }
+    }
+}
 
 /**
  * @brief Call func_800B2B68 if D_800EF72C pointer is non-null.

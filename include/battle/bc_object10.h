@@ -26,6 +26,10 @@ struct func_800B8798_arg0;
 
 void func_800B8798(struct func_800B8798_arg0 *a0, s32 a1);
 
+struct func_800B6334_arg0;
+
+void func_800B6334(struct func_800B6334_arg0 *arg0);
+
 /** @brief Initialize a linked-list array of @p count entries at @p a0. */
 void func_800B8870(u8 *a0, s32 count);
 
