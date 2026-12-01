@@ -32,6 +32,7 @@ typedef struct {
 #define D_800EF728_COUNT 256
 #define D_800EF728_FILL 0xC210
 #define D_800EEC5C_FLAG_20 0x20
+#define FUNC_800B51F8_UNK10001 10001
 #define FUNC_800B6AF4_ARG3_UNKFB 0xFB
 #define FUNC_800B6334_UNK0_FLAG_4 0x4
 #define FUNC_800B6334_UNK0_FLAG_800 0x800
@@ -300,7 +301,41 @@ void func_800B4DE8(s32 arg0, s32 arg1, s32 arg2) {
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object10", func_800B4E54);
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object10", func_800B51F8);
+s32 func_800B51F8(VECTOR *arg0, MATRIX *arg1) {
+    // The declaration order is what puts the three vectors at the stack offsets the original uses.
+    VECTOR perp;
+    VECTOR cross;
+    VECTOR vec;
+    s32 length;
+
+    vec.vx = arg0->vx;
+    vec.vy = arg0->vy;
+    vec.vz = arg0->vz;
+    length = 1;
+    while (ABS(vec.vx) >= FUNC_800B51F8_UNK10001 || ABS(vec.vy) >= FUNC_800B51F8_UNK10001 || ABS(vec.vz) >= FUNC_800B51F8_UNK10001) {
+        vec.vx = (vec.vx & 1) + vec.vx / 2;
+        vec.vy = (vec.vy & 1) + vec.vy / 2;
+        vec.vz = (vec.vz & 1) + vec.vz / 2;
+        length *= 2;
+    }
+    length *= SquareRoot0(VectorNormal(&vec, &vec));
+    perp.vx = vec.vz;
+    perp.vy = 0;
+    perp.vz = -vec.vx;
+    VectorNormal(&perp, &perp);
+    OuterProduct12(&vec, &perp, &cross);
+    VectorNormal(&cross, &cross);
+    arg1->m[0][0] = perp.vx;
+    arg1->m[0][1] = perp.vy;
+    arg1->m[0][2] = perp.vz;
+    arg1->m[1][0] = cross.vx;
+    arg1->m[1][1] = cross.vy;
+    arg1->m[1][2] = cross.vz;
+    arg1->m[2][0] = vec.vx;
+    arg1->m[2][1] = vec.vy;
+    arg1->m[2][2] = vec.vz;
+    return length;
+}
 
 s32 func_800B53F8(SVECTOR *arg0, SVECTOR *arg1, MATRIX *arg2) {
     VECTOR delta;
