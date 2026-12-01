@@ -15,7 +15,6 @@ extern u8 D_80102E78[];
 extern u8 D_80103240[];
 extern u8 D_80103420[];
 extern u8 D_8007873E[];
-extern s32 D_80103338;
 void func_800D0760(s32, s32, s32, s32);
 void func_800CF33C(void);
 void func_800D18B0(void);
@@ -480,9 +479,9 @@ void func_800D4038(s32 arg0) {
     spad = (func_800D4038_scratch *)getScratchAddr(0xE4);
     D_80103308.unk14 = arg0;
     spad->unk2D = 4;
-    D_80103338 = 0;
+    D_80103338 = NULL;
     func_800D0760(0, 0, 0, -1);
-    D_80103338 = 0;
+    D_80103338 = NULL;
     D_80103308.unk15 = -2;
     D_80103308.unk10 = 0;
     D_80103308.unk2B = 0;
@@ -748,7 +747,7 @@ void func_800D5B3C(void) {
     func_800D5C28(3, NULL, func_800D581C, NULL);
     func_800DF6AC();
     func_800D3D10();
-    D_80103338 = 0;
+    D_80103338 = NULL;
     spad->unk2B = -1;
     p->unk24 = 0;
     width = getFirstLineWidth(getMenuString(20));
