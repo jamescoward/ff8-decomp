@@ -3,6 +3,7 @@
 
 #include "common.h"
 #include "battle.h"
+#include "battle/bc_object11.h"
 
 void func_800C65A8(void);
 
@@ -21,6 +22,10 @@ void func_800C5304(s32 a0, void *(*a1)(s32));
 void func_800C550C(BattleEffectSlot *arg0, s32 arg1, s32 arg2);
 
 s32 func_800C5A34(BattleEffectSlot *arg0, s32 arg1, s32 arg2);
+
+u8 func_800C4B78(D_800F16A4_Struct *arg0, u16 arg1);
+
+void func_800C4D70(D_800F16A4_Struct *arg0, u8 arg1);
 
 s32 func_800C5A94(s32 arg0, s32 arg1);
 

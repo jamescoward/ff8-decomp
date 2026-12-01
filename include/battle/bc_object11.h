@@ -12,6 +12,13 @@ typedef struct {
 } D_800F16A4_Struct;
 
 typedef struct {
+    /** 0x00 */ u8 pad0[0xD];
+    /** 0x0D */ u8 unkD;
+    /** 0x0E */ u8 padE[2];
+    /** 0x10 */ u8 *unk10;
+} func_800BECB0_arg0;
+
+typedef struct {
     /** 0x00 */ u8 unk0;
     /** 0x01 */ u8 unk1;
     /** 0x02 */ u16 unk2;
@@ -91,7 +98,11 @@ void func_800BD0B4(struct BattleEffectSlot *slot, u8 arg1);
 
 s32 func_800BD304(void);
 
-void func_800BD658(s32 arg0);
+void func_800BD658(void);
+
+void func_800BD508(void);
+
+s32 func_800BECB0(func_800BECB0_arg0 *arg0);
 
 /** @brief Report whether @p anim can be posed at an explicit frame. */
 s32 func_800BCA3C(u8 *anim, u8 *state);
