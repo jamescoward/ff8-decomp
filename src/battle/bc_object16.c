@@ -549,7 +549,7 @@ INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object16", func_800CF0B0);
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object16", func_800CF164);
 
 #ifdef NON_MATCHING
-DR_AREA *func_800CF1C0(u32 *arg0, DR_AREA *arg1, s32 arg2, s32 arg3) {
+TSPRT *func_800CF1C0(u32 *arg0, TSPRT *arg1, s32 arg2, s32 arg3) {
     func_800CF1C0_scratch *spad;
     void *prim;
     u8 bgOffset;

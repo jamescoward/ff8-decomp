@@ -30,7 +30,13 @@ void func_800A5F24(s32, s32);
 void func_800A2360(s32);
 
 typedef struct {
-    /** 0x00 */ u8 unk00[0x10];
+    /** 0x0 */ u8 unk0;
+    /** 0x1 */ u8 pad1[3];
+} func_800D568C_entry;
+
+typedef struct {
+    /** 0x00 */ u8 unk00[0xC];
+    /** 0x0C */ func_800D568C_entry *unk0C;
     /** 0x10 */ s16 unk10;
     /** 0x12 */ u8 unk12;
     /** 0x13 */ u8 unk13;
@@ -41,7 +47,11 @@ typedef struct {
     /** 0x18 */ s16 unk18;
     /** 0x1A */ u8 unk1A;
     /** 0x1B */ u8 unk1B;
-    /** 0x1C */ u8 unk1C[5];
+    /** 0x1C */ u8 unk1C;
+    /** 0x1D */ u8 unk1D;
+    /** 0x1E */ u8 unk1E;
+    /** 0x1F */ u8 unk1F;
+    /** 0x20 */ u8 unk20;
     /** 0x21 */ u8 unk21;
     /** 0x22 */ u8 unk22;
     /** 0x24 */ s16 unk24;
@@ -52,6 +62,10 @@ typedef struct {
 } D_80103308_Struct;
 
 extern D_80103308_Struct D_80103308;
+
+#ifndef NON_MATCHING
+TSPRT *func_800D568C(u32 *arg0, TSPRT *arg1, D_80103308_Struct *arg2);
+#endif
 
 typedef struct {
     /** 0x0 */ u16 unk0;
@@ -90,6 +104,18 @@ typedef struct {
     /** 0x00 */ u8 pad00[0x2B];
     /** 0x2B */ s8 unk2B;
 } func_800D5B3C_scratch;
+
+typedef struct {
+    /** 0x00 */ u8 pad00[0x21];
+    /** 0x21 */ u8 unk21;
+    /** 0x22 */ u8 pad22;
+    /** 0x23 */ u8 unk23;
+    /** 0x24 */ u8 pad24[0x10];
+    /** 0x34 */ s16 unk34;
+    /** 0x36 */ s16 unk36;
+    /** 0x38 */ s16 unk38;
+    /** 0x3A */ s16 unk3A;
+} func_800D568C_scratch;
 
 typedef struct {
     /** 0x00 */ u8 pad00[0x2C];
@@ -603,7 +629,49 @@ TSPRT *func_800D5580(void *arg0, TSPRT *arg1, func_800D5580_arg2 *arg2, u8 *arg3
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object18", func_800D5580);
 #endif
 
+#ifdef NON_MATCHING
+static TSPRT *func_800D568C(u32 *arg0, TSPRT *arg1, D_80103308_Struct *arg2) {
+    func_800D568C_scratch *spad;
+    s32 count;
+    s32 x;
+    s32 y;
+    s32 i;
+
+    spad = (func_800D568C_scratch *)getScratchAddr(0xE4);
+    if (arg2->unk1B == 0) {
+        return arg1;
+    }
+    count = arg2->unk18;
+    if (count < 0) {
+        if (spad->unk21 != 0) {
+            arg2->unk18 = 0;
+            count = 0;
+        } else {
+            count = -count;
+        }
+    }
+    if (count == 0) {
+        return arg1;
+    }
+    x = 216 - arg2->unk1F;
+    if (count < 0x1000) {
+        arg1 = func_800CF2D0(arg0, arg1);
+    }
+    y = arg2->unk1D + 10;
+    for (i = 0; i < arg2->unk1B; i++) {
+        arg1 = func_800CEE34(arg0, arg1, y, x + 7 + i * 13,
+            getBattleCommandName(arg2->unk0C[i].unk0), 7);
+    }
+    spad->unk23 = 8;
+    spad->unk34 = arg2->unk1D;
+    spad->unk36 = x;
+    spad->unk38 = arg2->unk1E;
+    spad->unk3A = arg2->unk1F;
+    return func_800CF1C0(arg0, arg1, count, arg2->unk20);
+}
+#else
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object18", func_800D568C);
+#endif
 
 /**
  * @brief Call func_800D568C with a2 = D_80103308.
@@ -611,7 +679,7 @@ INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object18", func_800D568C);
  * @param a0 First argument passed through.
  * @param a1 Second argument passed through.
  */
-void func_800D581C(s32 a0, s32 a1) {
+void func_800D581C(u32 *a0, TSPRT *a1) {
     func_800D568C(a0, a1, &D_80103308);
 }
 
