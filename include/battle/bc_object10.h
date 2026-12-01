@@ -43,6 +43,8 @@ struct EffectMesh;
 
 void func_800BAD28(struct EffectMesh *arg0);
 
-void func_800BAAC8(s32 arg0, s32 arg1, s32 arg2);
+s32 func_800BAAA4(void);
+
+void func_800BAAC8(s32 arg0, s32 arg1, BattleEntity *arg2);
 
 #endif /* BATTLE_BC_OBJECT10_H */

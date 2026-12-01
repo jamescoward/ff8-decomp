@@ -145,4 +145,13 @@ typedef struct {
 
 func_800B3B54_arg1 *func_800B3B54(struct BattleEffectSlot *arg0, func_800B3B54_arg1 *arg1, func_800B3B54_arg2 *arg2);
 
+typedef struct func_800B42B4_arg0 {
+    /** 0x00 */ u8 pad0[0xD];
+    /** 0x0D */ u8 unkD;
+    /** 0x0E */ u8 padE[2];
+    /** 0x10 */ struct func_800B42B4_arg1 *unk10;
+} func_800B42B4_arg0;
+
+s32 func_800B42B4(func_800B42B4_arg0 *arg0);
+
 #endif /* BC_OBJECT9_H */

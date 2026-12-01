@@ -29,6 +29,9 @@ extern u8 D_800EE490[];
 #define FUNC_800B3960_UNK_8F 0x8F
 #define FUNC_800B3960_FLAG_80 0x80
 
+#define FUNC_800B42B4_FLAG_1 0x1
+#define FUNC_800B42B4_FLAG_1000 0x1000
+
 typedef struct {
     /** 0x00 */ u8 unk0[0xD];
     /** 0x0D */ u8 unkD;
@@ -83,6 +86,46 @@ static void func_800B2D0C(void);
 static func_800B2A84_List *func_800B2C14(void);
 static func_800B2A84_List *func_800B4248(void);
 static void func_800B3738(void);
+
+struct func_800B42B4_arg1 {
+    /** 0x00 */ u8 pad0;
+    /** 0x01 */ u8 unk1;
+    /** 0x02 */ u8 pad2[2];
+    /** 0x04 */ BattleEntity *unk4;
+    /** 0x08 */ s16 unk8;
+    /** 0x0A */ s16 unkA;
+};
+
+typedef struct func_800B42B4_unk74 {
+    /** 0x00 */ u8 pad0[0x40];
+} func_800B42B4_unk74;
+
+typedef struct func_800B42B4_unk78 {
+    /** 0x00 */ u8 pad0[0x44];
+} func_800B42B4_unk78;
+
+typedef struct func_800B42B4_slot {
+    /** 0x00 */ u16 flags;
+    /** 0x02 */ u16 unk02;
+    /** 0x04 */ u8 unk4;
+    /** 0x05 */ u8 pad5[0xF];
+    /** 0x14 */ u16 unk14;
+    /** 0x16 */ u16 unk16;
+    /** 0x18 */ u16 unk18;
+    /** 0x1A */ u8 pad1A[2];
+    /** 0x1C */ u16 unk1C;
+    /** 0x1E */ u16 unk1E;
+    /** 0x20 */ u16 unk20;
+    /** 0x22 */ u8 pad22[0x3F];
+    /** 0x61 */ u8 unk61;
+    /** 0x62 */ u8 pad62[0x12];
+    /** 0x74 */ func_800B42B4_unk74 *unk74;
+    /** 0x78 */ func_800B42B4_unk78 *unk78;
+    /** 0x7C */ u8 pad7C[4];
+    /** 0x80 */ u8 unk80;
+    /** 0x81 */ u8 unk81;
+    /** 0x82 */ u8 pad82[0x1A];
+} func_800B42B4_slot;
 
 void* func_800B02AC(u8* arg0) {
     D_800E3CF0 %= 16;
@@ -1349,6 +1392,8 @@ extern u8 D_800EEDE8[];
 extern func_800B2A84_List D_800EF020;
 extern u8* D_800EEED0;
 extern u8 D_800EEED4;
+extern func_800B42B4_unk78 D_800EEEE0[];
+extern func_800B42B4_unk74 D_800EF030[];
 extern u8 D_800EEC68[];
 extern func_800B2A84_List D_800EEDC8[];
 
@@ -1966,7 +2011,77 @@ static func_800B2A84_List *func_800B4248(void) {
     return &D_800EF020;
 }
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object9", func_800B42B4);
+s32 func_800B42B4(func_800B42B4_arg0 *arg0) {
+    struct func_800B42B4_arg1 *unk10;
+    func_800B42B4_slot *slot;
+    s32 state;
+    s32 unk8;
+    s32 unkA;
+    u16 animParam;
+    BattleEntity *entity;
+
+    unk10 = arg0->unk10;
+    state = arg0->unkD;
+    unk8 = unk10->unk8;
+    unkA = unk10->unkA;
+    entity = unk10->unk4;
+    // BattleEffectSlot has no fields for 0x61 and 0x80, and its 0x74/0x78 hold other pointer types.
+    slot = (func_800B42B4_slot *)D_800EF2D0 + unk8;
+
+    switch (state) {
+    case 0:
+        if (slot->flags & FUNC_800B42B4_FLAG_1) {
+            return 0;
+        }
+        slot->flags |= FUNC_800B42B4_FLAG_1;
+        slot->unk4 = unkA;
+        if (entity != NULL) {
+            animParam = entity->animParam1;
+            slot->unk14 = animParam;
+            slot->unk1C = animParam;
+            animParam = entity->animParam2;
+            slot->unk16 = animParam;
+            slot->unk1E = animParam;
+            animParam = entity->animParam3;
+            slot->unk18 = animParam;
+            slot->unk20 = animParam;
+            if (unkA < 16) {
+                slot->unk80 = func_800A7A44(unk8);
+                slot->unk81 = func_800A7A8C(unk8);
+            } else {
+                slot->unk80 = 0;
+                slot->unk81 = 0;
+            }
+        }
+        if (unkA < 16 && unkA != 1 && unkA != 7 && unkA != 9) {
+            slot->unk78 = &D_800EEEE0[unk8];
+        } else {
+            slot->unk78 = NULL;
+        }
+        slot->unk74 = &D_800EF030[unk8];
+        slot->unk61 = 1;
+        func_800BAAC8(unkA, unk8, unk10->unk4);
+        arg0->unkD++;
+        // fall through
+    case 1:
+        if (func_800BAAA4() != 0) {
+            return 0;
+        }
+        if (unkA < 16 && unkA != 7) {
+            func_800BAAC8(unkA + FUNC_800B42B4_FLAG_1000, unk8, unk10->unk4);
+        }
+        arg0->unkD++;
+        break;
+    case 2:
+        if (func_800BAAA4() != 0) {
+            return 0;
+        }
+        slot->unk61 = 2;
+        unk10->unk1 = 0xFF;
+        return 2;
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object9", func_800B44D8);
 

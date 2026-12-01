@@ -238,7 +238,7 @@ typedef struct func_800BAAC8_entry {
     /** 0x0D */ u8 unkD;
     /** 0x0E */ u8 unkE;
     /** 0x0F */ u8 unkF;
-    /** 0x10 */ s32 unk10;
+    /** 0x10 */ BattleEntity *unk10;
 } func_800BAAC8_entry;
 
 s32 func_800B9BF8(func_800BAAC8_entry *arg0);
@@ -1284,11 +1284,11 @@ INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object10", func_800BA874);
 /**
  * @brief Call func_800B2B68 with D_800F0830.
  */
-void func_800BAAA4(void) {
-    func_800B2B68(&D_800F0830);
+s32 func_800BAAA4(void) {
+    return func_800B2B68(&D_800F0830);
 }
 
-void func_800BAAC8(s32 arg0, s32 arg1, s32 arg2) {
+void func_800BAAC8(s32 arg0, s32 arg1, BattleEntity *arg2) {
     func_800BAAC8_entry *entry;
     s32 (*handler)(func_800BAAC8_entry *node);
 
