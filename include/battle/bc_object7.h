@@ -30,7 +30,7 @@ u16 func_800AF9E8(s32, s32);
 
 u16 func_800AFA64(s32);
 
-// func_800AFB5C
+void func_800AFB5C(s32, s32, s32, s32);
 
 void func_800AFD0C(void);
 

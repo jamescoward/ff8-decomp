@@ -378,7 +378,20 @@ u16 func_800AFA64(s32 arg0) {
     return result;
 }
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object7", func_800AFB5C);
+void func_800AFB5C(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
+    if (arg2 == 0xFE) {
+        g_battleChars.unk5A0[arg3 - 64] = func_800AF9C4(g_battleChars.unk5A0[arg3 - 64] + func_800AF9C4(func_800AF9E8(arg1, g_battleChars.gfs[arg3 - 64].level)));
+        g_gameState.gfs[arg3 - 64].kills++;
+    } else if (arg2 != 0 && arg2 != 0xF5 && arg2 != 0x1D && arg2 != 7 && arg2 != 0xF6) {
+        g_battleChars.unk57A[arg0] = func_800AF9C4(g_battleChars.unk57A[arg0] + func_800AF9C4(func_800AF9E8(arg1, D_800ED148.entities[arg0].level)));
+    }
+
+    if (arg2 != 0x1D && arg2 != 7) {
+        g_battleChars.unk574[0] = func_800AF9C4(g_battleChars.unk574[0] + func_800AF9C4(func_800AFA64(arg1)));
+    }
+
+    g_battleChars.unk5C0[0] += func_800AF988(arg1);
+}
 
 void func_800AFD0C(void) {
     s32 i;
