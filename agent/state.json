@@ -261,6 +261,16 @@
   "status": "matched",
   "updated": "2026-12-01"
  },
+ "asm/ovl/battle/nonmatchings/bc_object11/func_800BBE48": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Computes the bounding box of a posed effect model's joints and records it on the entity, lowering a cached height when appropriate."
+  ],
+  "status": "matched",
+  "updated": "2026-12-01"
+ },
  "asm/ovl/battle/nonmatchings/bc_object11/func_800BC88C": {
   "attempts": 1,
   "best_diff": 0,
@@ -352,6 +362,16 @@
   "status": "stuck",
   "updated": "2026-12-01"
  },
+ "asm/ovl/battle/nonmatchings/bc_object12/func_800BF5C4": {
+  "attempts": 2,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "out of time before round 2"
+  ],
+  "status": "stuck",
+  "updated": "2026-12-01"
+ },
  "asm/ovl/battle/nonmatchings/bc_object12/func_800BF888": {
   "attempts": 1,
   "best_diff": 0,
@@ -371,6 +391,25 @@
   ],
   "status": "matched",
   "updated": "2026-11-29"
+ },
+ "asm/ovl/battle/nonmatchings/bc_object12/func_800BF9EC": {
+  "attempts": 2,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": 0,
+    "date": "2026-12-01",
+    "status": "stuck"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "None, it matches. A single local `func_800BF9EC_arg0 *` view compiles to a 41-instruction diff because gcc then allocates the view to s2 and scratch to s3 (the target is the reverse), so the view is a one-line macro over the parameter instead.",
+   "None, it matches. The parameter uses the larger struct type and the callback registration casts to the list callback type."
+  ],
+  "status": "stuck",
+  "updated": "2026-12-01"
  },
  "asm/ovl/battle/nonmatchings/bc_object12/func_800BFC14": {
   "attempts": 2,
@@ -410,6 +449,25 @@
   ],
   "status": "matched",
   "updated": "2026-11-30"
+ },
+ "asm/ovl/battle/nonmatchings/bc_object12/func_800C0DB0": {
+  "attempts": 2,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": 0,
+    "date": "2026-12-01",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "nothing left; the previous attempt's 17-instruction diff came from the mask build, which is `-((flags & 0x20) >> 5) & 0xFFFF8000` in the source (gcc emits andi/sltu/negu/li/and), not a ternary, which it turns into a branch.",
+   "Parses a small effect-command header from a byte stream, then queues one of four sprite forms (a plain sprite, a randomly indexed sprite, a position triple, or a bare sprite) for a battle effect slot and returns the advanced stream pointer."
+  ],
+  "status": "matched",
+  "updated": "2026-12-01"
  },
  "asm/ovl/battle/nonmatchings/bc_object12/func_800C0FD4": {
   "attempts": 1,
@@ -1173,6 +1231,16 @@
   "status": "matched",
   "updated": "2026-11-29"
  },
+ "asm/ovl/battle/nonmatchings/bc_object20/func_800DC41C": {
+  "attempts": 1,
+  "best_diff": 179,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Refreshes the current battle object's table entry and scratch flags, picks a selection mask from the arguments, and calls the object's setup, mask and selection routines."
+  ],
+  "status": "nonmatching",
+  "updated": "2026-12-01"
+ },
  "asm/ovl/battle/nonmatchings/bc_object20/func_800DC664": {
   "attempts": 1,
   "best_diff": 0,
@@ -1384,6 +1452,16 @@
   ],
   "status": "matched",
   "updated": "2026-11-30"
+ },
+ "asm/ovl/battle/nonmatchings/bc_object9/func_800B42B4": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Drives one object through a three-state sequence: on entry it claims a battle slot, copies a battle entity's animation parameters into it and starts a handler task, then advances state and finally stops when the task finishes."
+  ],
+  "status": "matched",
+  "updated": "2026-12-01"
  },
  "asm/ovl/effect_022/nonmatchings/effect_022/func_801A5DB8": {
   "attempts": 1,
