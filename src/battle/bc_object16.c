@@ -451,9 +451,9 @@ static inline u32 func_800CEE34_unk(u32 arg0, TSPRT *arg1, s32 arg2, u32 arg3, s
     addOtTagFast(arg1, arg0, tag);
     arg0 = tag;
     arg1->clut = (arg4 << 6) + getClut(TEXT_CLUT_X, TEXT_CLUT_Y);
-    arg1->drawMode = 0xE100041F;
+    arg1->drawMode = TEXT_TPAGE_PAGE1;
     setIconRGBC(arg1, ((func_800CEE34_scratch *)getScratchAddr(0xE4))->unk0);
-    setIconWH(arg1, 0xC000C);
+    setIconWH(arg1, (TEXT_GLYPH_SIZE << 16) | TEXT_GLYPH_SIZE);
     *(u32 *)&arg1->x0 = arg3;
     *(u16 *)&arg1->u0 = (arg2 % TEXT_GLYPHS_PER_ROW | (arg2 / TEXT_GLYPHS_PER_ROW) << 8) * TEXT_GLYPH_SIZE;
     return arg0;

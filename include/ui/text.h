@@ -31,6 +31,10 @@ enum {
     DIALOG_COLOR_WHITE = 7,
 };
 
+/** @brief Draw-mode words for the font's first and second texture page. */
+#define TEXT_TPAGE_PAGE1 0xE100041F
+#define TEXT_TPAGE_PAGE2 0xE100041D
+
 extern s32 getIconWidth(s32 idx);
 extern s32 getNibbleValue(s32 idx);
 extern s32 measureMessage(u8 *str);

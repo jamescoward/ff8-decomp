@@ -21,10 +21,6 @@
 /** @brief Glyph index within its texture page. */
 #define TEXT_GLYPH_INDEX_MASK 0x3FF
 
-/** @brief Draw-mode words for the font's first and second texture page. */
-#define TEXT_TPAGE_PAGE1 0xE100041F
-#define TEXT_TPAGE_PAGE2 0xE100041D
-
 extern u32 g_textBlinkTint; // Same as g_dialogs.state.textBlinkTint
 static TSPRT *drawTextIcon(P_TAG *ot, TSPRT *head, s32 idx, s32 x, s32 y);
 static inline u32 addTextGlyph(u32 head, TSPRT *p, s32 glyph, u32 colour, u32 xy);
