@@ -31,6 +31,16 @@
   "status": "stuck",
   "updated": "2026-12-01"
  },
+ "asm/ovl/battle/nonmatchings/bc_object10/func_800B6334": {
+  "attempts": 2,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "clears a halfword of a battle slot, then runs flag-gated update, colour and animation steps on it, and refreshes a byte per index through func_800C9628."
+  ],
+  "status": "matched",
+  "updated": "2026-12-01"
+ },
  "asm/ovl/battle/nonmatchings/bc_object10/func_800B6584": {
   "attempts": 3,
   "best_diff": 0,
@@ -102,6 +112,16 @@
   "status": "matched",
   "updated": "2026-11-29"
  },
+ "asm/ovl/battle/nonmatchings/bc_object10/func_800B8314": {
+  "attempts": 2,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "None; the function matches. `func_800B4E54` stays a non-static prototype at the top of the .c because its body is still `INCLUDE_ASM`, and marking it static adds a new \"declared static but never defined\" warning."
+  ],
+  "status": "stuck",
+  "updated": "2026-12-01"
+ },
  "asm/ovl/battle/nonmatchings/bc_object10/func_800B8564": {
   "attempts": 1,
   "model": "deepseek-v4.1-flash",
@@ -150,6 +170,16 @@
   ],
   "status": "matched",
   "updated": "2026-11-28"
+ },
+ "asm/ovl/battle/nonmatchings/bc_object10/func_800B9518": {
+  "attempts": 2,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "out of time before round 2"
+  ],
+  "status": "stuck",
+  "updated": "2026-12-01"
  },
  "asm/ovl/battle/nonmatchings/bc_object10/func_800B96EC": {
   "attempts": 2,
@@ -208,6 +238,16 @@
   ],
   "status": "skipped",
   "updated": "2026-11-28"
+ },
+ "asm/ovl/battle/nonmatchings/bc_object11/func_800BB1B4": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "walks each part stream of an effect mesh, poses the listed joints, transforms that part's vertices, then hands the resulting geometry on to be turned into primitives"
+  ],
+  "status": "matched",
+  "updated": "2026-12-01"
  },
  "asm/ovl/battle/nonmatchings/bc_object11/func_800BC88C": {
   "attempts": 1,
@@ -279,6 +319,16 @@
   ],
   "status": "matched",
   "updated": "2026-11-30"
+ },
+ "asm/ovl/battle/nonmatchings/bc_object11/func_800BECB0": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Runs a four-step battle effect state machine that looks up a battle slot, waits on checks, updates the active effect slot, and clears a flag before signalling completion."
+  ],
+  "status": "matched",
+  "updated": "2026-12-01"
  },
  "asm/ovl/battle/nonmatchings/bc_object12/func_800BF444": {
   "attempts": 1,
@@ -758,6 +808,24 @@
   "status": "matched",
   "updated": "2026-11-30"
  },
+ "asm/ovl/battle/nonmatchings/bc_object17/func_800D0D54": {
+  "attempts": 1,
+  "best_diff": 71,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "The C matches the control flow, calls, loads and stores, but gcc 2.7.2 assigns different registers than the original. The original keeps the `0x07CFFFFF` and `0x38100000` loop-invariant constants in s0/s3 and computes the icon draw-mode word (`0xE100041E | (code & 3) << 5`) inside the cell loop, whi"
+  ],
+  "status": "stuck",
+  "updated": "2026-12-01"
+ },
+ "asm/ovl/battle/nonmatchings/bc_object17/func_800D13CC": {
+  "attempts": 0,
+  "notes": [
+   "gp_scratch NON_MATCHING attempt: batch was stopped by the 2-hour background limit during try 2; review had rejected every earlier round"
+  ],
+  "status": "stuck",
+  "updated": "2026-12-01"
+ },
  "asm/ovl/battle/nonmatchings/bc_object17/func_800D15B4": {
   "attempts": 1,
   "best_diff": 0,
@@ -1117,6 +1185,16 @@
   "status": "matched",
   "updated": "2026-11-29"
  },
+ "asm/ovl/battle/nonmatchings/bc_object21/func_800DF16C": {
+  "attempts": 1,
+  "best_diff": 28,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Per-frame battle vibration update: decides whether a controller gets vibration feedback, forces the state back to a disabled-ish value when the pad is missing or the scratchpad status bits are wrong, and toggles vibration based on the scratchpad's 0x14 flags."
+  ],
+  "status": "nonmatching",
+  "updated": "2026-12-01"
+ },
  "asm/ovl/battle/nonmatchings/bc_object21/func_800DF6AC": {
   "attempts": 1,
   "best_diff": 0,
@@ -1144,6 +1222,16 @@
   ],
   "status": "skipped",
   "updated": "2026-11-28"
+ },
+ "asm/ovl/battle/nonmatchings/bc_object7/func_800AFB5C": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Updates battle character or GF counters for an action code, including a GF kill count and several 16-bit totals."
+  ],
+  "status": "matched",
+  "updated": "2026-12-01"
  },
  "asm/ovl/battle/nonmatchings/bc_object9/func_800B24C8": {
   "attempts": 1,
