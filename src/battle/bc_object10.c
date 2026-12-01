@@ -6,6 +6,7 @@
 #include "battle/bc_object9.h"
 #include "battle/bc_object10.h"
 #include "battle/bc_object11.h"
+#include "battle/bc_object12.h"
 #include "battle/bc_object13.h"
 #include "battle/bc_object14.h"
 
@@ -29,6 +30,8 @@ typedef struct {
 #define D_800EF724_FLAG_8000 0x8000
 #define D_800EF728_COUNT 256
 #define D_800EF728_FILL 0xC210
+#define D_800EEC5C_FLAG_20 0x20
+#define FUNC_800B6AF4_ARG3_UNKFB 0xFB
 
 extern func_800B2A84_List *D_800EF72C;
 extern u16 *D_800EF728;
@@ -114,6 +117,11 @@ typedef struct func_800B6954_work {
     /** 0x10 */ SVECTOR unk10;
     /** 0x18 */ MATRIX unk18;
 } func_800B6954_work;
+
+typedef struct func_800B6AF4_work {
+    /** 0x00 */ SVECTOR unk0;
+    /** 0x08 */ MATRIX unk8;
+} func_800B6AF4_work;
 
 s32 func_800B724C(func_800B789C_node *arg0);
 
@@ -564,7 +572,41 @@ static void func_800B6AC0(MATRIX *a0) {
     func_800B3650(&m);
 }
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object10", func_800B6AF4);
+static void func_800B6AF4(u16 *arg0, u16 *arg1, u16 *arg2, u8 arg3, u16 *arg4, u16 *arg5, u16 *arg6) {
+    func_800B6AF4_work *work;
+    MATRIX *mtx;
+
+    if (arg3 == FUNC_800B6AF4_ARG3_UNKFB) {
+        *arg4 = *arg0;
+        *arg5 = *arg1;
+        *arg6 = *arg2;
+        return;
+    }
+    work = func_800B3698(sizeof(func_800B6AF4_work));
+    mtx = func_800C0AE4(arg3, &work->unk8);
+    if (mtx != NULL) {
+        if (!(D_800EEC5C & D_800EEC5C_FLAG_20)) {
+            work->unk0.vx = *arg0;
+        } else {
+            work->unk0.vx = -*arg0;
+        }
+        work->unk0.vy = *arg1;
+        work->unk0.vz = *arg2;
+        ApplyMatrixSV(mtx, &work->unk0, &work->unk0);
+        *arg4 = work->unk0.vx + mtx->t[0];
+        *arg5 = work->unk0.vy + mtx->t[1];
+        *arg6 = work->unk0.vz + mtx->t[2];
+    } else {
+        *arg4 = *arg0;
+        *arg5 = *arg1;
+        if (!(D_800EEC5C & D_800EEC5C_FLAG_20)) {
+            *arg6 = *arg2;
+        } else {
+            *arg6 = -*arg2;
+        }
+    }
+    func_800B36B8(sizeof(func_800B6AF4_work));
+}
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object10", func_800B6C98);
 
