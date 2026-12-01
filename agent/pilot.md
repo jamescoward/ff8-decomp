@@ -282,3 +282,18 @@ Decisions made during the run:
   - Bare flag constants, and prototypes for other units' functions put in the .c file (func_800C0FD4).
 - Orchestrator check: one fix, no reverts. func_800D22C8 declared func_800D4110 and func_800CF2D0 locally in bc_object17.c; they now sit in bc_object18.h and bc_object16.h. Let through: func_800C65A8 keeps an unused two-word local that the match needs (commented), and stores an address in the integer D_800FA5F0 as the original does (commented). func_800D5E48 reads the slot table D_80102E78, still declared `u8[]`, through a function view. func_800C0FD4 names plain values (0x80, 0xF1, 0x1F) with placeholder defines.
 - Cost: pi $1.63, review $1.88, total $3.51 for the run; $0.39 per matched function.
+
+## Run summary (2026-12-01, run 10)
+
+- Functions given to workers: 10, all to deepseek-v4.1-flash through pi (0x16C to 0x1A4 bytes), in 2 batches and 1 hint round. 5 matched (func_800CEE34, func_800C39F8, func_800B3960, func_800BFC14, func_800B6AF4). 3 went in as NON_MATCHING `$gp` scratchpad functions (func_800D568C, func_800D2134, func_800D60F4). 2 stuck (func_800B59CC, func_800BF444).
+- The container restarted during batch 2 while func_800B3960 was in progress. Its partial edit was reverted and the batch started again from the beginning.
+- `make full`: Match for every binary. `make split EFFECTS=all && make verify EFFECTS=all` (needed because the batch changed battle headers): Match for all 369.
+- Matches per model: deepseek-v4.1-flash 5 of 7 matching attempts.
+- Match rate by size band: under 0x100: none picked. 0x100-0x300: 5 of 7 (plus the 3 NON_MATCHING). Nothing larger was picked.
+- Second flash run matched what the first didn't: 1 (func_800BFC14). Hint rounds (flash): 1 ran, for func_800B59CC, whose C had byte-matched but failed lint and review. pi gave no output in either round (two 20-minute timeouts), although pi answered straight afterwards. func_800BF444 got no hint round: its last 18 differences are register allocation, and the session was running long.
+- Review rejections by the driver's Opus review: 9. The most common causes:
+  - Placeholder style: a new BattleEffectSlot field named `unk88` among `unk084`/`unk08C`, and flag defines tied to one function for bits of a shared field (func_800B59CC).
+  - A static function without a prototype in the block at the top of the file (func_800B59CC).
+  - Bare numbers for text control codes and draw-mode words (func_800CEE34, raised but let through).
+- Orchestrator check: two fixes, no reverts. func_800CEE34 now uses TEXT_GLYPH_SIZE and TEXT_TPAGE_PAGE1, which moved from src/ui/text.c to include/ui/text.h so that battle code can use them. func_800B6AF4 gained a static prototype. Let through: the text control codes in func_800CEE34 stay bare numbers, as in its twin drawDecodedText; func_800D60F4 casts D_80102E78 (declared `u8[]`) to its entry view, as func_800D5E48 already does.
+- Cost: pi $0.88, review $2.00, total $2.88 for the run; $0.58 per matched function.
