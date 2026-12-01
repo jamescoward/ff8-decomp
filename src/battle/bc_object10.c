@@ -164,6 +164,7 @@ typedef struct func_800B96EC_arg1 {
 } func_800B96EC_arg1;
 
 static D_800F05F0_Entry *func_800B96EC(D_800F05F0_Entry *arg0, func_800B96EC_arg1 *arg1);
+static void func_800B6AF4(u16 *arg0, u16 *arg1, u16 *arg2, u8 arg3, u16 *arg4, u16 *arg5, u16 *arg6);
 
 typedef struct func_800B6764_arg0 {
     /** 0x00 */ u8 unk0;
