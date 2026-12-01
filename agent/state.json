@@ -9,6 +9,16 @@
   "status": "matched",
   "updated": "2026-11-28"
  },
+ "asm/ovl/battle/nonmatchings/bc_object10/func_800B51F8": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Halves a vector until each component fits within about 10000, normalises it to build an orthonormal 3x3 basis (a perpendicular vector and its cross product), stores the basis into a matrix and returns the original vector's length scaled back up by the halvings."
+  ],
+  "status": "matched",
+  "updated": "2026-12-01"
+ },
  "asm/ovl/battle/nonmatchings/bc_object10/func_800B53F8": {
   "attempts": 1,
   "best_diff": 0,
@@ -489,6 +499,15 @@
   ],
   "status": "matched",
   "updated": "2026-11-30"
+ },
+ "asm/ovl/battle/nonmatchings/bc_object14/func_800C4B78": {
+  "attempts": 1,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "out of time before round 3"
+  ],
+  "status": "stuck",
+  "updated": "2026-12-01"
  },
  "asm/ovl/battle/nonmatchings/bc_object14/func_800C550C": {
   "attempts": 1,
@@ -1093,6 +1112,16 @@
   ],
   "status": "stuck",
   "updated": "2026-11-29"
+ },
+ "asm/ovl/battle/nonmatchings/bc_object20/func_800DA778": {
+  "attempts": 1,
+  "best_diff": 30,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "The code sequence matches the target instruction for instruction, but gcc allocates `end` to t6, `first` to t4 and `&arg1[i]` to t5 instead of the target's t4/t5/t6, and schedules `first = -1` at function entry rather than in the branch delay slot. Reordering declarations, moving `end`/`i` into the "
+  ],
+  "status": "stuck",
+  "updated": "2026-12-01"
  },
  "asm/ovl/battle/nonmatchings/bc_object20/func_800DA984": {
   "attempts": 1,
