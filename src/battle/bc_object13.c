@@ -8,10 +8,11 @@
 #include "battle/bc_object13.h"
 
 #define FUNC_800C2B88_ARG1_UNK1000 0x1000
+#define FUNC_800C39F8_FLAG_8000 0x8000
 #define FUNC_800C45FC_FLAG_UNK80000000 (1 << 31)
 
 extern u8 D_800F1A90[];
-extern u8 D_800F1A94[];
+extern u16 *D_800F1A94;
 
 typedef struct {
     s8 unk0;
@@ -37,14 +38,14 @@ extern u8 D_800F1B74[];
 extern u8 D_800F1B7C[];
 extern s32 D_800F1B78;
 extern s32 D_800F1B80;
-extern u8 D_800F02F4[];
+extern u16 D_800F02F4;
 extern u8 D_800F0290[];
 extern u8 D_800F1AA0[];
-extern u8 D_800F02E8[];
+extern u16 D_800F02E8;
 
-void func_800C372C(void);
+s32 func_800C372C(s16 arg0);
 void func_800C3998(s16, s16);
-void func_800C39F8(void);
+s32 func_800C39F8(s32 arg0, u8 **arg1);
 void func_800C3C0C(void);
 void func_800C3EFC(void);
 void func_800C3FE8(void);
@@ -70,6 +71,12 @@ typedef struct {
     /** 0x04 */ s32 unk4;
     /** 0x08 */ s32 unk8;
 } func_800C438C_work;
+
+typedef struct {
+    /** 0x00 */ u8 pad0[0xC];
+    /** 0x0C */ u8 unkC;
+    /** 0x0D */ u8 unkD;
+} func_800C39F8_obj;
 
 void func_800C2B88(BattleEffectSlot *arg0, s32 arg1) {
     EffectStruct *entity = arg0->unk074;
@@ -204,7 +211,7 @@ s32 func_800C3694(u8 *a0) {
     s32 result;
     a0[0xC]++;
     result = rsin((a0[0xC] << 10) / a0[0xD]);
-    *(u16 *)D_800F02E8 = result;
+    D_800F02E8 = result;
     return (a0[0xC] >= a0[0xD]) << 1;
 }
 
@@ -214,9 +221,9 @@ s32 func_800C3694(u8 *a0) {
  * Clears D_800F02F4, sets D_800F02E8 to 0x1000, and clears bit 15 of D_800EF724.
  */
 void func_800C3704(void) {
-    *(u16 *)D_800F02F4 = 0;
-    *(u16 *)D_800F02E8 = 0x1000;
-    D_800EF724 &= 0x7FFF;
+    D_800F02F4 = 0;
+    D_800F02E8 = ONE;
+    D_800EF724 &= ~FUNC_800C39F8_FLAG_8000;
 }
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object13", func_800C372C);
@@ -238,11 +245,58 @@ void func_800C3998(s16 a0, s16 a1) {
     } else if (a0 < 8) {
         *(s16 *)(a0 * 2 + (s32)D_800F0290) = a1;
     } else if (a0 == 0x10) {
-        *(s16 *)D_800F02F4 = a1;
+        D_800F02F4 = a1;
     }
 }
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object13", func_800C39F8);
+s32 func_800C39F8(s32 arg0, u8 **arg1) {
+    func_800C39F8_obj *temp;
+
+    switch (arg0 & 0xFF) {
+    case 0:
+        func_800B789C(D_800F1A94, *(*arg1));
+        (*arg1)++;
+        return 0;
+    case 1:
+        return -1;
+    case 2:
+        *arg1 = NULL;
+        return -1;
+    case 3:
+        func_800B67D4();
+        D_800EF724 &= ~FUNC_800C39F8_FLAG_8000;
+        return 0;
+    case 4:
+        temp = func_800B2C58(func_800C3694);
+        temp->unkC = 0;
+        temp->unkD = *(*arg1);
+        (*arg1)++;
+        return 0;
+    case 5:
+        func_800B789C(D_800F1A94, func_800C372C(*(*arg1)));
+        (*arg1)++;
+        return 0;
+    case 6:
+        D_800EF724 |= FUNC_800C39F8_FLAG_8000;
+        break;
+    case 7:
+        D_800EF724 &= ~FUNC_800C39F8_FLAG_8000;
+        break;
+    case 8:
+        D_800F02F4 = 0;
+        D_800F02E8 = ONE;
+        break;
+    case 9:
+        (*arg1)++;
+        break;
+    default:
+        D_800F02F4 = 0;
+        D_800F02E8 = ONE;
+        *arg1 = NULL;
+        return -1;
+    }
+    return 0;
+}
 
 /**
  * @brief Process D_800F1A90 if non-null, updating it with callback results.
@@ -267,7 +321,7 @@ void func_800C3B6C(void) {
  */
 static void func_800C3BBC(u8 *base) {
     *(u8 **)D_800F1A90 = base + *(u16 *)(base + 2);
-    *(u8 **)D_800F1A94 = base + *(u16 *)(base + 4);
+    D_800F1A94 = (u16 *)(base + *(u16 *)(base + 4));
 }
 
 /**
