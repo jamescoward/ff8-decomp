@@ -2,6 +2,7 @@
 #define BATTLE_BC_OBJECT11_H
 
 #include "common.h"
+#include "battle.h"
 
 typedef struct {
     /** 0x00 */ u8 unk0[8];
@@ -17,6 +18,24 @@ typedef struct {
     /** 0x0E */ u8 padE[2];
     /** 0x10 */ u8 *unk10;
 } func_800BECB0_arg0;
+
+typedef struct {
+    /** 0x00 */ u8 pad00[2];
+    /** 0x02 */ u16 unk2;
+    /** 0x04 */ u8 pad04[0x30];
+    /** 0x34 */ s16 unk34;
+    /** 0x36 */ s16 unk36;
+    /** 0x38 */ s16 unk38;
+    /** 0x3A */ s16 unk3A;
+    /** 0x3C */ s16 unk3C;
+    /** 0x3E */ s16 unk3E;
+    /** 0x40 */ u8 pad40[0x24];
+    /** 0x64 */ struct EffectMesh *unk64;
+    /** 0x68 */ u8 pad68[0xC];
+    /** 0x74 */ EffectStruct *unk74;
+    /** 0x78 */ u8 pad78[0x1A];
+    /** 0x92 */ s16 unk92;
+} func_800BBE48_arg0;
 
 typedef struct {
     /** 0x00 */ u8 unk0;
@@ -64,6 +83,8 @@ extern D_800F1698_Struct D_800F1698;
 void func_800BB024(u8 *arg0, u16 *arg1);
 
 s32 func_800BB1B4(struct EffectMesh *arg0, func_800BB1B4_arg1 *arg1, u32 *arg2, s32 arg3, s32 arg4);
+
+void func_800BBE48(func_800BBE48_arg0 *arg0);
 
 void func_800BB368(s16 **arg0, func_800BB368_out **arg1);
 

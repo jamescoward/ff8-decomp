@@ -2,11 +2,13 @@
 #include "battle.h"
 #include "psxsdk/libgte.h"
 #include "effect.h"
+#include "item.h"
 #include "battle/bc_object8.h"
 #include "battle/bc_object11.h"
 #include "battle/bc_object12.h"
 #include "battle/bc_object13.h"
 #include "battle/bc_object14.h"
+#include "battle/bc_object15.h"
 #include "battle/bc_object10.h"
 #include "battle/bc_object9.h"
 
@@ -35,10 +37,25 @@
 #define FUNC_800BFC14_UNK_45 0x45
 #define FUNC_800BFC14_UNK_808080 0x808080u
 #define FUNC_800BFC14_UNK_408040 0x408040
+#define FUNC_800C0DB0_FLAG_1 0x1
+#define FUNC_800C0DB0_FLAG_2 0x2
+#define FUNC_800C0DB0_FLAG_4 0x4
+#define FUNC_800C0DB0_FLAG_8 0x8
+#define FUNC_800C0DB0_FLAG_10 0x10
+#define FUNC_800C0DB0_FLAG_20 0x20
+#define FUNC_800C0DB0_FLAG_40 0x40
+#define FUNC_800C0DB0_FLAG_800 0x800
+#define FUNC_800C0DB0_FLAG_8000 0x8000
+#define FUNC_800C0DB0_WORK_FLAG_80 0x80
+#define FUNC_800C0DB0_WORK_FLAG_100000 0x100000
+#define FUNC_800C0DB0_ANGLE_400 0x400
+#define FUNC_800C0DB0_ANGLE_800 0x800
+#define FUNC_800C0DB0_ANGLE_MASK 0xFFF
 
 extern BattleEffectSlot *D_800F1A54;
 extern u8 *D_800F1A58;
 extern EffectStruct *D_800F1A5C;
+extern u8 D_800F1A50;
 extern BattleEffectSlot *D_800F1A60;
 extern u8 *D_800F1A68;
 extern u8 D_800E3F52;
@@ -51,6 +68,7 @@ static void func_800C29C4(BattleEffectSlot *arg0, s32 arg1);
 s32 func_800BD3A0(void);
 void func_800BD230(void);
 s32 func_800BF9EC(func_800B2A84_Node *arg0);
+static u8 *func_800C0DB0(BattleEffectSlot *arg0, u8 *arg1, s32 arg2);
 
 typedef struct {
     /** 0x00 */ VECTOR unk0;
@@ -100,6 +118,22 @@ typedef struct {
     /** 0x1A */ u8 pad1A[2];
     /** 0x1C */ u32 unk1C;
 } func_800BFC14_work;
+
+typedef union {
+    /** 0x00 */ func_800C90D0_arg3 unk0;
+    /** 0x00 */ s32 word;
+    /** 0x00 */ struct {
+        /** 0x00 */ u8 unk0;
+        /** 0x01 */ u8 unk1;
+        /** 0x02 */ u8 unk2;
+        /** 0x03 */ u8 unk3;
+    } byte;
+} func_800C0DB0_unk8;
+
+typedef struct {
+    /** 0x00 */ SVECTOR unk0;
+    /** 0x08 */ func_800C0DB0_unk8 unk8;
+} func_800C0DB0_work;
 
 /**
  * @brief Process render state machine for an entity.
@@ -452,7 +486,63 @@ s32 func_800C0D3C(void) {
     return (u8)func_800B5604(D_800F1A54);
 }
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object12", func_800C0DB0);
+static u8 *func_800C0DB0(BattleEffectSlot *arg0, u8 *arg1, s32 arg2) {
+    func_800C0DB0_work *work;
+    u8 flags;
+    s32 angle;
+    s32 mask;
+    u8 count;
+
+    work = func_800B3698(sizeof(func_800C0DB0_work));
+    work->unk8.word = FUNC_800C0DB0_WORK_FLAG_100000;
+    work->unk8.byte.unk0 = *arg1++;
+    flags = *arg1++;
+    angle = (func_800B5528(&D_800E3D70, &D_800E3D78) + FUNC_800C0DB0_ANGLE_400) & FUNC_800C0DB0_ANGLE_MASK;
+    if (flags & FUNC_800C0DB0_FLAG_1) {
+        work->unk8.byte.unk1 = *arg1++;
+    }
+    if (flags & FUNC_800C0DB0_FLAG_2) {
+        work->unk8.byte.unk2 = *arg1++;
+    }
+    if (flags & FUNC_800C0DB0_FLAG_4) {
+        work->unk8.byte.unk3 = *arg1++;
+    }
+    if (angle >= FUNC_800C0DB0_ANGLE_800) {
+        work->unk8.byte.unk2 |= FUNC_800C0DB0_WORK_FLAG_80;
+    }
+    if (flags & FUNC_800C0DB0_FLAG_8) {
+        // The arithmetic form is needed for the match; a ternary compiles to a branch.
+        mask = -((flags & FUNC_800C0DB0_FLAG_20) >> 5) & -FUNC_800C0DB0_FLAG_8000;
+        if (arg2 == 0) {
+            func_800C90D0(arg0, *arg1++, mask, &work->unk8.unk0);
+        }
+    } else if (flags & FUNC_800C0DB0_FLAG_10) {
+        count = arg0->mesh->skeleton->count;
+        // The cast is needed for the match: it makes both divisions unsigned (divu).
+        D_800F1A50 = (D_800F1A50 + (u32)func_80023D04() % (count - 1) + 1) % count;
+        mask = FUNC_800C0DB0_FLAG_800;
+        if (flags & FUNC_800C0DB0_FLAG_20) {
+            mask = FUNC_800C0DB0_FLAG_8000 | FUNC_800C0DB0_FLAG_800;
+        }
+        if (arg2 == 0) {
+            func_800C90D0(arg0, D_800F1A50, mask, &work->unk8.unk0);
+        }
+    } else if (flags & FUNC_800C0DB0_FLAG_40) {
+        work->unk0.vx = func_800C2C28(arg1);
+        work->unk0.vy = func_800C2C28(arg1 + 2);
+        work->unk0.vz = func_800C2C28(arg1 + 4);
+        arg1 += 6;
+        if (arg2 == 0) {
+            func_800C9014(arg0, &work->unk0, &work->unk8.unk0);
+        }
+    } else {
+        if (arg2 == 0) {
+            func_800C922C(arg0, &work->unk8.unk0);
+        }
+    }
+    func_800B36B8(sizeof(func_800C0DB0_work));
+    return arg1;
+}
 
 u8 *func_800C0FD4(u8 *arg0, u16 arg1) {
     SVECTOR *v;

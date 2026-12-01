@@ -62,6 +62,12 @@ typedef struct {
 } func_800BD1B4_arg0;
 
 typedef struct {
+    /** 0x00 */ SVECTOR unk00;
+    /** 0x08 */ VECTOR unk08;
+    /** 0x18 */ s32 unk18;
+} func_800BBE48_scratch;
+
+typedef struct {
     /** 0x00 */ u8 unk0;
     /** 0x01 */ u8 unk1[3];
     /** 0x04 */ RECT unk4;
@@ -160,7 +166,60 @@ INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object11", func_800BBBF8);
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object11", func_800BBD00);
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object11", func_800BBE48);
+void func_800BBE48(func_800BBE48_arg0 *arg0) {
+    func_800BBE48_scratch *b = func_800B3698(sizeof(func_800BBE48_scratch));
+    EffectSkeleton *skeleton = arg0->unk64->skeleton;
+    EffectJoint *joint = skeleton->joints;
+    s16 x = joint->mtx.t[0];
+    s16 minX = x - 500;
+    s16 maxX = x + 500;
+    s16 y = joint->mtx.t[1];
+    s16 minY = y;
+    s16 maxY = y;
+    s16 z = joint->mtx.t[2];
+    s16 minZ = z - 500;
+    s16 maxZ = z + 500;
+    s32 i;
+
+    b->unk00.vy = 0; // the order of these two stores is needed for the match
+    b->unk00.vx = 0;
+    joint = &skeleton->joints[1];
+    for (i = 1; i < skeleton->count; i++) {
+        func_800B3650(&joint->mtx);
+        b->unk00.vz = joint->unk002;
+        RotTrans(&b->unk00, &b->unk08, &b->unk18);
+        if (b->unk08.vx < minX) {
+            minX = b->unk08.vx;
+        } else if (maxX < b->unk08.vx) {
+            maxX = b->unk08.vx;
+        }
+        if (b->unk08.vy < minY) {
+            minY = b->unk08.vy;
+        } else if (maxY < b->unk08.vy) {
+            maxY = b->unk08.vy;
+        }
+        if (b->unk08.vz < minZ) {
+            minZ = b->unk08.vz;
+        } else if (maxZ < b->unk08.vz) {
+            maxZ = b->unk08.vz;
+        }
+        joint++;
+    }
+    // The order of these six stores is needed for the match.
+    arg0->unk34 = minX;
+    arg0->unk3A = maxX;
+    arg0->unk36 = minY;
+    arg0->unk3C = maxY;
+    arg0->unk38 = minZ;
+    arg0->unk3E = maxZ;
+    if (!(arg0->unk2 & FUNC_800C26B0_SLOT_FLAG_UNK08)) {
+        EffectStruct *effect = arg0->unk74;
+        if (effect->unk0 == effect->unk2 && minY < arg0->unk92) {
+            arg0->unk92 = minY;
+        }
+    }
+    func_800B36B8(sizeof(func_800BBE48_scratch));
+}
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object11", func_800BC060);
 

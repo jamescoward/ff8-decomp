@@ -81,8 +81,6 @@ extern u8 D_800EF7F8[];
 extern func_800B7C48_entry D_800EF828[D_800EF828_COUNT];
 extern func_800B7C48_entry *D_800F0288;
 extern func_800B7C48_vec D_800F02C0;
-extern SVECTOR D_800E3D70;
-extern SVECTOR D_800E3D78;
 extern s32 D_800F02F0;
 extern s16 D_800F02E8;
 extern s8 D_800F02EC;
@@ -238,7 +236,7 @@ typedef struct func_800BAAC8_entry {
     /** 0x0D */ u8 unkD;
     /** 0x0E */ u8 unkE;
     /** 0x0F */ u8 unkF;
-    /** 0x10 */ s32 unk10;
+    /** 0x10 */ BattleEntity *unk10;
 } func_800BAAC8_entry;
 
 s32 func_800B9BF8(func_800BAAC8_entry *arg0);
@@ -377,13 +375,13 @@ void func_800B54A0(MATRIX* arg0, MATRIX* arg1, MATRIX* arg2) {
 /**
  * @brief Compute coordinate differences and call ratan2.
  *
- * @param a0 Pointer to first coordinate pair (s16 x at +0, s16 y at +4).
- * @param a1 Pointer to second coordinate pair (s16 x at +0, s16 y at +4).
+ * @param a0 First vector.
+ * @param a1 Second vector.
  * @return Result of ratan2(dx, dy).
  */
-s32 func_800B5528(s32 a0, s32 a1) {
-    s32 dx = *(s16 *)a0 - *(s16 *)a1;
-    s32 dy = *(s16 *)(a0 + 4) - *(s16 *)(a1 + 4);
+s32 func_800B5528(SVECTOR *a0, SVECTOR *a1) {
+    s32 dx = a0->vx - a1->vx;
+    s32 dy = a0->vz - a1->vz;
     return ratan2(dx, dy);
 }
 
@@ -1284,11 +1282,11 @@ INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object10", func_800BA874);
 /**
  * @brief Call func_800B2B68 with D_800F0830.
  */
-void func_800BAAA4(void) {
-    func_800B2B68(&D_800F0830);
+s32 func_800BAAA4(void) {
+    return func_800B2B68(&D_800F0830);
 }
 
-void func_800BAAC8(s32 arg0, s32 arg1, s32 arg2) {
+void func_800BAAC8(s32 arg0, s32 arg1, BattleEntity *arg2) {
     func_800BAAC8_entry *entry;
     s32 (*handler)(func_800BAAC8_entry *node);
 
