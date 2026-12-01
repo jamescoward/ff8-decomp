@@ -19,6 +19,18 @@
   "status": "matched",
   "updated": "2026-11-29"
  },
+ "asm/ovl/battle/nonmatchings/bc_object10/func_800B59CC": {
+  "attempts": 3,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "None; the C matches. `make verify-battle` and `make verify EFFECTS=all` both report Match for every binary (no split was run, per the worker constraint).",
+   "out of time before round 3",
+   "C matched but review and lint rejected its style (placeholder field names, flag defines belong in battle.h, missing static prototype); a hint round with these fixes got no output from pi (two 20-minute timeouts). Retry with the same hint."
+  ],
+  "status": "stuck",
+  "updated": "2026-12-01"
+ },
  "asm/ovl/battle/nonmatchings/bc_object10/func_800B6584": {
   "attempts": 3,
   "best_diff": 0,
@@ -59,6 +71,16 @@
   ],
   "status": "matched",
   "updated": "2026-11-30"
+ },
+ "asm/ovl/battle/nonmatchings/bc_object10/func_800B6AF4": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Reads three u16 inputs, optionally treats a byte tag as \"pass through unchanged\", otherwise builds a vector, rotates it by a matrix looked up from that tag with an X flip under a battle flag, and writes the resulting position plus matrix translation into three outputs."
+  ],
+  "status": "matched",
+  "updated": "2026-12-01"
  },
  "asm/ovl/battle/nonmatchings/bc_object10/func_800B789C": {
   "attempts": 1,
@@ -258,6 +280,16 @@
   "status": "matched",
   "updated": "2026-11-30"
  },
+ "asm/ovl/battle/nonmatchings/bc_object12/func_800BF444": {
+  "attempts": 1,
+  "best_diff": 18,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "The opcode sequence and control flow now line up (96 instructions both), and the remaining 18 differences are register allocation and scheduling: the target hoists the D_800F16B8 address into t7 and reuses it through t1, while gcc recomputes it and instead hoists the 0x30 constant; B2/count also swa"
+  ],
+  "status": "stuck",
+  "updated": "2026-12-01"
+ },
  "asm/ovl/battle/nonmatchings/bc_object12/func_800BF888": {
   "attempts": 1,
   "best_diff": 0,
@@ -277,6 +309,16 @@
   ],
   "status": "matched",
   "updated": "2026-11-29"
+ },
+ "asm/ovl/battle/nonmatchings/bc_object12/func_800BFC14": {
+  "attempts": 2,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Initialises a display node for an entity from its flags, formatting a 16-bit value into decimal digits in the node's character buffer or falling back to fixed characters, then sets the node's colour word."
+  ],
+  "status": "matched",
+  "updated": "2026-12-01"
  },
  "asm/ovl/battle/nonmatchings/bc_object12/func_800BFF38": {
   "attempts": 1,
@@ -346,6 +388,16 @@
   ],
   "status": "matched",
   "updated": "2026-11-29"
+ },
+ "asm/ovl/battle/nonmatchings/bc_object13/func_800C39F8": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Runs one step of a battle sound-sequence script: plays a note, updates sound flags, resets or initializes the pitch and volume globals, and advances or clears the script pointer."
+  ],
+  "status": "matched",
+  "updated": "2026-12-01"
  },
  "asm/ovl/battle/nonmatchings/bc_object13/func_800C4114": {
   "attempts": 2,
@@ -572,6 +624,16 @@
   "status": "skipped",
   "updated": "2026-11-28"
  },
+ "asm/ovl/battle/nonmatchings/bc_object16/func_800CEE34": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Emits a 12x12 font sprite packet per character of a text string at a screen position, wrapping to the next line on byte 2, stopping below 0x19, and stepping x by each glyph's packed nibble width."
+  ],
+  "status": "matched",
+  "updated": "2026-12-01"
+ },
  "asm/ovl/battle/nonmatchings/bc_object16/func_800CEFA0": {
   "attempts": 1,
   "best_diff": 25,
@@ -746,6 +808,16 @@
   "status": "nonmatching",
   "updated": "2026-11-30"
  },
+ "asm/ovl/battle/nonmatchings/bc_object17/func_800D2134": {
+  "attempts": 1,
+  "best_diff": 73,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Draws a battle command window for one command entry: it slides a 132x15 box in along the animation curve, fills the scratchpad rect used for the text and the window background, draws a narrow 8x15 highlight bar at x+89, then the full-screen draw area, and returns the next primitive."
+  ],
+  "status": "nonmatching",
+  "updated": "2026-12-01"
+ },
  "asm/ovl/battle/nonmatchings/bc_object17/func_800D22C8": {
   "attempts": 1,
   "best_diff": 81,
@@ -848,6 +920,16 @@
   "status": "nonmatching",
   "updated": "2026-11-30"
  },
+ "asm/ovl/battle/nonmatchings/bc_object18/func_800D568C": {
+  "attempts": 1,
+  "best_diff": 99,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Draws a battle menu row by taking the command count, laying out each command name as text primitives, then recording the row geometry in the scratchpad and drawing the surrounding window."
+  ],
+  "status": "nonmatching",
+  "updated": "2026-12-01"
+ },
  "asm/ovl/battle/nonmatchings/bc_object18/func_800D5B3C": {
   "attempts": 1,
   "best_diff": 2,
@@ -867,6 +949,16 @@
   ],
   "status": "nonmatching",
   "updated": "2026-11-30"
+ },
+ "asm/ovl/battle/nonmatchings/bc_object18/func_800D60F4": {
+  "attempts": 1,
+  "best_diff": 64,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Walks the nine handler entries of the D_80102E78 table, decides from the scratchpad flags which indices to run this frame, advances each entry's state byte (including the retrigger that copies the saved state byte), calls the entry's second handler with the draw context, the primitive head, the entr"
+  ],
+  "status": "nonmatching",
+  "updated": "2026-12-01"
  },
  "asm/ovl/battle/nonmatchings/bc_object18/func_800D6294": {
   "attempts": 1,
@@ -1153,6 +1245,16 @@
   ],
   "status": "skipped",
   "updated": "2026-11-28"
+ },
+ "asm/ovl/battle/nonmatchings/bc_object9/func_800B3960": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Looks up one joint matrix in the slot's mesh skeleton, composes it with the slot matrix, transforms a vector through it, returns the resulting point."
+  ],
+  "status": "matched",
+  "updated": "2026-12-01"
  },
  "asm/ovl/battle/nonmatchings/bc_object9/func_800B3B54": {
   "attempts": 1,
