@@ -93,6 +93,8 @@ void *func_800B2A38(void *pool);
  */
 void *func_800B2A84(void *pool, void *task);
 
+void *func_800B2B00(void *list, s32 (*callback)(func_800B2A84_Node *));
+
 /**
  * @brief Run one frame of every task in @p list.
  * @return The number of tasks still live afterwards.
@@ -125,7 +127,7 @@ void func_800B3650(MATRIX *m);
  * @param slot One 0x9C-byte battle entity record; the effect overlays hold a
  *             struct view of it, battle indexes @c D_800EF2D0 by stride.
  */
-void func_800B3960(void *slot, s32 id, s32 arg2, SVECTOR *out);
+s32 func_800B3960(BattleEffectSlot *slot, s32 id, s32 arg2, SVECTOR *out);
 
 typedef struct {
     /** 0x00 */ u8 *unk0;

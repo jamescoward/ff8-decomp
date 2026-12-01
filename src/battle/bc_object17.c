@@ -1,5 +1,6 @@
 #include "common.h"
 #include "ui/icon.h"
+#include "ui/window.h"
 #include "psxsdk/libapi.h"
 #include "psxsdk/libetc.h"
 #include "battle.h"
@@ -23,6 +24,7 @@ extern D_80103420_Struct D_80103420[];
 s32 func_800D134C(void);
 void intToDecStringShort(s32, u8 *, s32);
 void replaceLeadingZeros(u8 *, s32, s32, s32);
+static TSPRT *func_800D1DAC(u32 *arg0, TSPRT *arg1, D_80103420_Struct *arg2, s32 arg3, s32 arg4);
 static TSPRT *func_800D2A48(D_80103420_Struct *arg0, u32 *arg1, TSPRT *arg2, s32 arg3);
 /**
  * Declared here with the return type the code really has. The definition in
@@ -83,6 +85,13 @@ typedef struct {
     /** 0x44 */ u16 unk44;
     /** 0x46 */ u16 unk46;
 } func_800D1E74_scratch;
+
+typedef struct {
+    /** 0x00 */ s32 unk0;
+    /** 0x04 */ u8 pad4[0x30];
+    /** 0x34 */ RECT unk34;
+    /** 0x3C */ RECT unk3C;
+} func_800D2134_scratch;
 
 typedef struct {
     /** 0x00 */ u8 pad0[0x21];
@@ -735,7 +744,43 @@ INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object17", func_800D1F70);
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object17", func_800D2044);
 
+#ifdef NON_MATCHING
+static TSPRT *func_800D2134(D_80103420_Struct *arg0, u32 *arg1, TSPRT *arg2) {
+    func_800D2134_scratch *spad;
+    RECT rect;
+    s32 x;
+    s32 y;
+
+    rect.x = 0;
+    rect.y = 0;
+    rect.w = 0x138;
+    rect.h = 0xD8;
+    if (arg0->unk3C != 0) {
+        spad = (func_800D2134_scratch *)getScratchAddr(0xE4);
+        y = arg0->unkA;
+        x = 0x60 - (0x40 - g_animCurveFadeIn[arg0->unk3C]) * 0x60 / 0x40;
+        spad->unk34.y = y;
+        y += 2;
+        spad->unk34.w = 0x84;
+        spad->unk34.h = 0xF;
+        x += arg0->unk8;
+        spad->unk34.x = x;
+        x += arg0->unk4E;
+        arg2 = func_800CEE34(arg1, arg2, x, y, arg0->unk4, 7);
+        arg2 = func_800D1DAC(arg1, arg2, arg0, x + 0x61 - arg0->unk4E, y);
+        spad->unk3C = spad->unk34;
+        spad->unk3C.w = 8;
+        spad->unk3C.x += 0x59;
+        // The window helpers take the same packet buffer through a DR_AREA pointer.
+        arg2 = (TSPRT *)func_8002B3A0(arg1, (DR_AREA *)arg2, &spad->unk3C, spad->unk0, WINDOW_FRAME_RIGHT);
+        arg2 = func_800CF164(arg1, arg2, &spad->unk34, 0x38);
+        arg2 = (TSPRT *)func_800CEFA0(arg1, (DR_AREA *)arg2, &rect);
+    }
+    return arg2;
+}
+#else
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object17", func_800D2134);
+#endif
 
 #ifdef NON_MATCHING
 TSPRT *func_800D22C8(func_800D22C8_arg0 *arg0, u32 *arg1, TSPRT *arg2) {

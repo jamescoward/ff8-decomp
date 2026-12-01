@@ -6,6 +6,9 @@
 #include "battle/bc_object8.h"
 #include "battle/bc_object14.h"
 #include "battle/bc_object17.h"
+#include "ui/dialog.h"
+#include "ui/icon.h"
+#include "ui/text.h"
 #include "ui/window.h"
 
 void func_800A5454(void);
@@ -49,6 +52,10 @@ typedef struct {
     /** 0x44 */ s16 unk44;
     /** 0x46 */ s16 unk46;
 } func_800CF1C0_scratch;
+
+typedef struct {
+    /** 0x00 */ u32 unk0;
+} func_800CEE34_scratch;
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object16", func_800CA078);
 
@@ -437,7 +444,63 @@ INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object16", func_800CEDD4);
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object16", func_800CEDF8);
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object16", func_800CEE34);
+static inline u32 func_800CEE34_unk(u32 arg0, TSPRT *arg1, s32 arg2, u32 arg3, s32 arg4) {
+    u32 tag;
+
+    setlen(arg1, 5);
+    addOtTagFast(arg1, arg0, tag);
+    arg0 = tag;
+    arg1->clut = (arg4 << 6) + getClut(TEXT_CLUT_X, TEXT_CLUT_Y);
+    arg1->drawMode = TEXT_TPAGE_PAGE1;
+    setIconRGBC(arg1, ((func_800CEE34_scratch *)getScratchAddr(0xE4))->unk0);
+    setIconWH(arg1, (TEXT_GLYPH_SIZE << 16) | TEXT_GLYPH_SIZE);
+    *(u32 *)&arg1->x0 = arg3;
+    *(u16 *)&arg1->u0 = (arg2 % TEXT_GLYPHS_PER_ROW | (arg2 / TEXT_GLYPHS_PER_ROW) << 8) * TEXT_GLYPH_SIZE;
+    return arg0;
+}
+
+TSPRT *func_800CEE34(u32 *arg0, TSPRT *arg1, s32 arg2, s32 arg3, u8 *arg4, s32 arg5) {
+    u32 head;
+    u8 *widths;
+    s32 startX;
+    s32 c;
+    s32 val;
+
+    if (arg4 == NULL) {
+        return arg1;
+    }
+    widths = D_800834D8;
+    getAddrNewFast(arg0, head);
+    startX = arg2;
+    while (1) {
+        c = *arg4++;
+        if (c == MSG_NEWLINE) {
+            arg2 = startX;
+            arg3 += DIALOG_LINE_HEIGHT;
+            continue;
+        }
+        if (c < 0x19) {
+            break;
+        }
+        if (c >= 0x20) {
+            c -= 0x20;
+        } else if (c < 0x1C) {
+            c *= 0xE0;
+            c += *arg4++;
+            c -= 0x1520;
+        }
+        head = func_800CEE34_unk(head, arg1, c, (arg3 << 16) | (arg2 & 0xFFFF), arg5);
+        arg1++;
+        val = widths[c >> 1];
+        if (c & 1) {
+            val >>= 4;
+        }
+        val &= 0xF;
+        arg2 += val;
+    }
+    setAddrFast(arg0, head);
+    return arg1;
+}
 
 #ifdef NON_MATCHING
 DR_AREA *func_800CEFA0(u32 *arg0, DR_AREA *arg1, RECT *arg2) {
@@ -486,7 +549,7 @@ INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object16", func_800CF0B0);
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object16", func_800CF164);
 
 #ifdef NON_MATCHING
-DR_AREA *func_800CF1C0(u32 *arg0, DR_AREA *arg1, s32 arg2, s32 arg3) {
+TSPRT *func_800CF1C0(u32 *arg0, TSPRT *arg1, s32 arg2, s32 arg3) {
     func_800CF1C0_scratch *spad;
     void *prim;
     u8 bgOffset;

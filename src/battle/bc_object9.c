@@ -1,6 +1,8 @@
 #include "common.h"
 #include "psxsdk/libetc.h"
+#include "psxsdk/libgte.h"
 #include "battle.h"
+#include "effect.h"
 #include "game.h"
 #include "gamestate.h"
 #include "kernel.h"
@@ -22,6 +24,10 @@ extern u8 D_800EE490[];
 #define FUNC_800B2D0C_UNK3 3
 #define FUNC_800B2D0C_UNK_COUNT 3
 #define FUNC_800B2D0C_SCREEN_WIDTH 320
+
+#define FUNC_800B3960_UNK_F0 0xF0
+#define FUNC_800B3960_UNK_8F 0x8F
+#define FUNC_800B3960_FLAG_80 0x80
 
 typedef struct {
     /** 0x00 */ u8 unk0[0xD];
@@ -49,6 +55,26 @@ typedef struct {
     /** 0x0D */ u8 unkD[3];
     /** 0x10 */ u8 *unk10;
 } func_800B3164_arg0;
+
+typedef struct {
+    /** 0x00 */ s16 unk0;
+    /** 0x02 */ s16 unk2;
+    /** 0x04 */ u8 pad4[0xC];
+    /** 0x10 */ MATRIX unk10;
+} func_800B3960_joint;
+
+typedef struct {
+    /** 0x00 */ u8 unk0;
+    /** 0x01 */ u8 pad1[0x3];
+    /** 0x04 */ u8 unk4[0xC];
+    /** 0x10 */ func_800B3960_joint unk10[1];
+} func_800B3960_skeleton;
+
+typedef struct {
+    /** 0x00 */ MATRIX unk0;
+    /** 0x20 */ VECTOR unk20;
+    /** 0x30 */ s32 unk30;
+} func_800B3960_scratch;
 
 void func_800B3AE8(struct EffectAttachment *arg0, func_800B3B54_arg1 *arg1, u32 arg2);
 
@@ -1301,7 +1327,11 @@ void func_800B243C(s32 arg0) {
 // functions seem to become weird from here, most likely a split occurs
 
 extern u8 *D_800EEED8;
+extern u8 D_800E3C2C[];
 extern u8 D_800E3D0C;
+extern SVECTOR D_800E3D14;
+// this is the vz of D_800E3D14; the match needs the separate symbol
+extern s16 D_800E3D18;
 extern u8 D_800E3D0D;
 extern RECT D_800E3CFC;
 extern func_800B2E04_arg0 *D_800EEEA8;
@@ -1501,17 +1531,18 @@ void *func_800B2A84(void *pool, void *task) {
  * @param callback Value to store at node offset 8.
  * @return Pointer to the new node, or NULL if allocation failed.
  */
-s32 func_800B2B00(u8 *list, s32 callback) {
-    u8 *node = (u8 *)func_800B2A38(list);
-    if (node != 0) {
-        u16 flags = *(u16 *)node;
-        *(u16 *)(node + 2) = 0;
-        *(s32 *)(node + 8) = callback;
-        *(u16 *)node = flags | 1;
-        *(s32 *)(node + 4) = *(s32 *)list;
-        *(s32 *)list = (s32)node;
+void *func_800B2B00(void *list, s32 (*callback)(func_800B2A84_Node *)) {
+    func_800B2A84_List *listp = list;
+    func_800B2A84_Node *node = func_800B2A38(list);
+
+    if (node != NULL) {
+        node->unk2 = 0;
+        node->unk8 = callback;
+        node->unk0 |= 1;
+        node->unk4 = listp->unk0;
+        listp->unk0 = node;
     }
-    return (s32)node;
+    return node;
 }
 
 s32 func_800B2B68(func_800B2A84_List *list) {
@@ -1846,7 +1877,47 @@ void func_800B37B4(BattleEffectSlot* arg0) {
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object9", func_800B37E0);
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object9", func_800B3960);
+s32 func_800B3960(BattleEffectSlot *slot, s32 id, s32 arg2, SVECTOR *out) {
+    func_800B3960_skeleton *skeleton;
+    func_800B3960_joint *joint;
+    func_800B3960_scratch *scratch;
+
+    if (!(slot->flags & BATTLE_SLOT_FLAG_UNK02)) {
+        out->vx = slot->pos.vx;
+        out->vy = slot->pos.vy;
+        out->vz = slot->pos.vz;
+        return -1;
+    }
+    scratch = func_800B3698(sizeof(func_800B3960_scratch));
+    // EffectSkeleton has no signed halfword at 0 or byte table at 4, so this view is needed
+    skeleton = (func_800B3960_skeleton *)slot->mesh->skeleton;
+    joint = skeleton->unk10;
+    if (id >= FUNC_800B3960_UNK_F0) {
+        if (slot->unk4 != FUNC_800B3960_UNK_8F) {
+            id = skeleton->unk4[id - FUNC_800B3960_UNK_F0];
+        } else {
+            id = D_800E3C2C[id];
+        }
+        if (id & FUNC_800B3960_FLAG_80) {
+            arg2 = ONE;
+            id &= ~FUNC_800B3960_FLAG_80;
+        }
+    }
+    joint += id;
+    if (joint->unk0 >= 0) {
+        D_800E3D18 = (joint->unk2 * arg2) >> 12;
+    } else {
+        D_800E3D18 = 0;
+    }
+    CompMatrix(&slot->mtx, &joint->unk10, &scratch->unk0);
+    func_800B3650(&scratch->unk0);
+    RotTrans(&D_800E3D14, &scratch->unk20, &scratch->unk30);
+    out->vx = scratch->unk20.vx;
+    out->vy = scratch->unk20.vy;
+    out->vz = scratch->unk20.vz;
+    func_800B36B8(sizeof(func_800B3960_scratch));
+    return 0;
+}
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object9", func_800B3AE8);
 

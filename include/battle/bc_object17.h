@@ -16,9 +16,9 @@ typedef struct {
 
 typedef struct {
     /** 0x00 */ u8 *unk0;
-    /** 0x04 */ u8 pad04[4];
-    /** 0x08 */ s16 unk8;
-    /** 0x0A */ s16 unkA;
+    /** 0x04 */ u8 *unk4;
+    /** 0x08 */ u16 unk8;
+    /** 0x0A */ u16 unkA;
     /** 0x0C */ u8 pad0C[8];
     /** 0x14 */ func_800D1940_view unk14[2];
     /** 0x3C */ u8 unk3C;
@@ -30,7 +30,8 @@ typedef struct {
     /** 0x44 */ u8 pad44[4];
     /** 0x48 */ s8 unk48;
     /** 0x49 */ u8 unk49;
-    /** 0x4A */ u8 pad4A[6];
+    /** 0x4A */ u8 pad4A[4];
+    /** 0x4E */ u16 unk4E;
     /** 0x50 */ u8 unk50;
     /** 0x51 */ u8 unk51;
     /** 0x52 */ u8 unk52;
