@@ -1531,17 +1531,18 @@ void *func_800B2A84(void *pool, void *task) {
  * @param callback Value to store at node offset 8.
  * @return Pointer to the new node, or NULL if allocation failed.
  */
-s32 func_800B2B00(u8 *list, s32 callback) {
-    u8 *node = (u8 *)func_800B2A38(list);
-    if (node != 0) {
-        u16 flags = *(u16 *)node;
-        *(u16 *)(node + 2) = 0;
-        *(s32 *)(node + 8) = callback;
-        *(u16 *)node = flags | 1;
-        *(s32 *)(node + 4) = *(s32 *)list;
-        *(s32 *)list = (s32)node;
+void *func_800B2B00(void *list, s32 (*callback)(func_800B2A84_Node *)) {
+    func_800B2A84_List *listp = list;
+    func_800B2A84_Node *node = func_800B2A38(list);
+
+    if (node != NULL) {
+        node->unk2 = 0;
+        node->unk8 = callback;
+        node->unk0 |= 1;
+        node->unk4 = listp->unk0;
+        listp->unk0 = node;
     }
-    return (s32)node;
+    return node;
 }
 
 s32 func_800B2B68(func_800B2A84_List *list) {

@@ -93,6 +93,8 @@ void *func_800B2A38(void *pool);
  */
 void *func_800B2A84(void *pool, void *task);
 
+void *func_800B2B00(void *list, s32 (*callback)(func_800B2A84_Node *));
+
 /**
  * @brief Run one frame of every task in @p list.
  * @return The number of tasks still live afterwards.

@@ -26,6 +26,15 @@
 #define FUNC_800C0FD4_UNK_80 0x80
 #define FUNC_800C0FD4_UNK_F1 0xF1
 #define FUNC_800C0FD4_UNK_1F 0x1F
+#define FUNC_800BFC14_UNK2_FLAG_UNK1 0x1
+#define FUNC_800BFC14_UNK3_FLAG_UNK1 0x1
+#define FUNC_800BFC14_UNK3_FLAG_UNK4 0x4
+#define FUNC_800BFC14_UNK3_FLAG_UNK10 0x10
+#define FUNC_800BFC14_UNK_10 0x10
+#define FUNC_800BFC14_UNK_38 0x38
+#define FUNC_800BFC14_UNK_45 0x45
+#define FUNC_800BFC14_UNK_808080 0x808080u
+#define FUNC_800BFC14_UNK_408040 0x408040
 
 extern BattleEffectSlot *D_800F1A54;
 extern u8 *D_800F1A58;
@@ -33,6 +42,7 @@ extern EffectStruct *D_800F1A5C;
 extern BattleEffectSlot *D_800F1A60;
 extern u8 *D_800F1A68;
 extern u8 D_800E3F52;
+extern u8 D_800F1940[];
 s32 func_800C0CB8(BattleEffectSlot *, s32);
 s32 func_800C112C(s16);
 void func_800C15EC(s16, s32);
@@ -40,6 +50,7 @@ s32 func_800C197C(s32, u8 **);
 static void func_800C29C4(BattleEffectSlot *arg0, s32 arg1);
 s32 func_800BD3A0(void);
 void func_800BD230(void);
+s32 func_800BF9EC(func_800B2A84_Node *arg0);
 
 typedef struct {
     /** 0x00 */ VECTOR unk0;
@@ -67,6 +78,28 @@ typedef struct {
 } func_800C0BB8_work;
 
 static s32 func_800C0BB8(func_800C0BB8_work *arg0);
+
+typedef struct {
+    /** 0x00 */ u8 unk0;
+    /** 0x01 */ u8 pad1;
+    /** 0x02 */ u8 unk2;
+    /** 0x03 */ u8 unk3;
+    /** 0x04 */ u8 pad4[2];
+    /** 0x06 */ u16 unk6;
+} func_800BFC14_arg0;
+
+typedef struct {
+    /** 0x00 */ u8 pad0[0xC];
+    /** 0x0C */ u8 unkC;
+    /** 0x0D */ u8 unkD;
+    /** 0x0E */ u16 unkE;
+    /** 0x10 */ u8 unk10;
+    /** 0x11 */ u8 unk11;
+    /** 0x12 */ u8 pad12[6];
+    /** 0x18 */ s16 unk18;
+    /** 0x1A */ u8 pad1A[2];
+    /** 0x1C */ u32 unk1C;
+} func_800BFC14_work;
 
 /**
  * @brief Process render state machine for an entity.
@@ -151,7 +184,58 @@ void func_800BF92C(BattleEffectSlot *arg0, s32 arg1) {
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object12", func_800BF9EC);
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object12", func_800BFC14);
+void func_800BFC14(func_800BFC14_arg0 *arg0) {
+    func_800BFC14_work *work;
+    s32 value;
+    s32 divisor;
+    u8 *p;
+    s32 count;
+    u8 flags;
+
+    if ((arg0->unk2 & FUNC_800BFC14_UNK2_FLAG_UNK1) && !(arg0->unk3 & FUNC_800BFC14_UNK3_FLAG_UNK10)) {
+        return;
+    }
+    work = func_800B2B00(D_800F1940, func_800BF9EC);
+    if (work == NULL) {
+        return;
+    }
+    work->unkC = 0;
+    work->unkD = 0;
+    work->unk18 = arg0->unk0;
+    flags = arg0->unk3;
+    if (flags & FUNC_800BFC14_UNK3_FLAG_UNK4) {
+        work->unk10 = FUNC_800BFC14_UNK_10;
+        work->unk11 = 0;
+        count = 8;
+    } else if (flags & FUNC_800BFC14_UNK3_FLAG_UNK10) {
+        work->unk10 = FUNC_800BFC14_UNK_45;
+        work->unk11 = 0;
+        count = 0;
+    } else {
+        value = arg0->unk6;
+        divisor = 10000;
+        while (value < divisor && divisor >= 2) {
+            divisor /= 10;
+        }
+        p = &work->unk10;
+        count = 0;
+        do {
+            *p++ = value / divisor + FUNC_800BFC14_UNK_38;
+            value %= divisor;
+            count += 4;
+            divisor /= 10;
+        } while (value >= 0 && divisor > 0); // the remainder never goes negative, but the loop tests it
+        *p = 0;
+    }
+    work->unkE = count;
+    if (arg0->unk3 & FUNC_800BFC14_UNK3_FLAG_UNK1) {
+        work->unkC = 1;
+        work->unk1C = FUNC_800BFC14_UNK_408040;
+        return;
+    }
+    work->unkC = 0;
+    work->unk1C = FUNC_800BFC14_UNK_808080;
+}
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object12", func_800BFDA0);
 
@@ -177,7 +261,6 @@ void func_800C00D8(u8 *ptr, s32 count) {
     }
 }
 
-extern u8 D_800F1940[];
 extern u8 D_800F16C0[];
 
 /**
