@@ -105,7 +105,7 @@ typedef struct func_800B42B4_unk78 {
 } func_800B42B4_unk78;
 
 typedef struct func_800B42B4_slot {
-    /** 0x00 */ u16 flags;
+    /** 0x00 */ u16 unk00;
     /** 0x02 */ u16 unk02;
     /** 0x04 */ u8 unk4;
     /** 0x05 */ u8 pad5[0xF];
@@ -2030,10 +2030,10 @@ s32 func_800B42B4(func_800B42B4_arg0 *arg0) {
 
     switch (state) {
     case 0:
-        if (slot->flags & FUNC_800B42B4_FLAG_1) {
+        if (slot->unk00 & FUNC_800B42B4_FLAG_1) {
             return 0;
         }
-        slot->flags |= FUNC_800B42B4_FLAG_1;
+        slot->unk00 |= FUNC_800B42B4_FLAG_1;
         slot->unk4 = unkA;
         if (entity != NULL) {
             animParam = entity->animParam1;
