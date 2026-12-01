@@ -37,9 +37,20 @@ with "copy_of" naming that copy (a matched one when there is one, marked
 "copy_note" saying why tools/dedup/propagate.py couldn't just copy it when
 its results (build/dedup/propagate.json) say so.
 
+"stuck" lists every function left stuck by any run that is still asm, for
+the orchestrator to choose hint rounds from. Functions whose C already matched
+the bytes but failed review (best diff 0) come first, then those with fewer
+hint rounds so far, then the smallest best diff, then the smallest function.
+
+"record --hint" marks the attempt as a hint round. Each one is kept in the
+entry's "hint_rounds" with the best diff before and after it and the result,
+so a function nobody has retried can be told apart from one that resisted
+several targeted rounds.
+
 Usage:
     python3 tools/agent/pick.py next [--count N] [--max-attempts N] [--key KEY]
-    python3 tools/agent/pick.py record KEY --status STATUS [--model M]
+    python3 tools/agent/pick.py stuck [--count N]
+    python3 tools/agent/pick.py record KEY --status STATUS [--model M] [--hint]
                                        [--attempts N] [--best N] [--note TEXT]
     python3 tools/agent/pick.py stats
     python3 tools/agent/pick.py suspects
@@ -340,9 +351,44 @@ def cmd_next(args):
     print(json.dumps(candidates[:args.count], indent=1))
 
 
+def cmd_stuck(args):
+    state = load_state()
+    items = []
+    for item in backlog():
+        entry = state.get(item["key"], {})
+        if entry.get("status") != "stuck":
+            continue
+        best = entry.get("best_diff")
+        rounds = entry.get("hint_rounds", [])
+        items.append({
+            "key": item["key"],
+            "size": size_of(item["folder"], item["name"]),
+            "best_diff": best,
+            "attempts": entry.get("attempts", 0),
+            "hint_rounds": rounds,
+            "last_note": (entry.get("notes") or [""])[-1],
+            "updated": entry.get("updated"),
+        })
+    items.sort(key=lambda i: (
+        i["best_diff"] != 0,
+        len(i["hint_rounds"]),
+        i["best_diff"] if i["best_diff"] is not None else 1 << 30,
+        i["size"] if i["size"] is not None else 1 << 30,
+        i["key"],
+    ))
+    print(json.dumps(items[:args.count] if args.count else items, indent=1))
+
+
 def cmd_record(args):
     state = load_state()
     entry = state.get(args.key, {})
+    if args.hint:
+        entry.setdefault("hint_rounds", []).append({
+            "date": datetime.date.today().isoformat(),
+            "best_before": entry.get("best_diff"),
+            "best_after": args.best,
+            "status": args.status,
+        })
     entry["status"] = args.status
     entry["attempts"] = entry.get("attempts", 0) + (args.attempts or 0)
     if args.model:
@@ -398,10 +444,13 @@ def main():
     r.add_argument("--attempts", type=int)
     r.add_argument("--best", type=int)
     r.add_argument("--note")
+    r.add_argument("--hint", action="store_true", help="this attempt was a hint round")
+    s = sub.add_parser("stuck")
+    s.add_argument("--count", type=int, default=0, help="at most this many (0: all)")
     sub.add_parser("stats")
     sub.add_parser("suspects")
     args = p.parse_args()
-    {"next": cmd_next, "record": cmd_record, "stats": cmd_stats, "suspects": cmd_suspects}[args.cmd](args)
+    {"next": cmd_next, "stuck": cmd_stuck, "record": cmd_record, "stats": cmd_stats, "suspects": cmd_suspects}[args.cmd](args)
 
 
 if __name__ == "__main__":

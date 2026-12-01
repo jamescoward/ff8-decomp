@@ -131,8 +131,12 @@ every function as before.
    lines that keep the match ("Fix review findings in <function>"). Otherwise
    `git revert --no-edit <sha>`, record the function as `stuck` with the reason, and say
    what you found in its `agent/pilot.md` row.
-4. Hint rounds, for at most 3 functions per run: a function this run left `stuck` with a
-   best diff of 20 or less. Read its target asm and `permuter/<name>/base.c`, write a
+4. Hint rounds, for at most 3 functions per run, chosen from
+   `python3 tools/agent/pick.py stuck`. It lists every stuck function from this run and
+   earlier ones, byte matches that failed review first, then the ones with the fewest hint
+   rounds so far. Take functions from the top with a best diff of 20 or less, and pass over
+   one whose `hint_rounds` show earlier hints made no progress unless you have a new idea for
+   it. Read its target asm and `permuter/<name>/base.c`, write a
    concrete hint (which construct the compiler wants, what to change), and run:
    `python3 tools/agent/pi_pilot.py --key <key> --model opencode/deepseek-v4.1-flash --tries 2 --function-minutes 40 --hint "<hint>" --commit`
    Hint rounds use flash, not a larger model: flash is cheap and fast enough that more

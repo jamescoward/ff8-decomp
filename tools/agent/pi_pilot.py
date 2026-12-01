@@ -464,9 +464,11 @@ def commit(item, outcome):
     return sha, any(SHARED_HEADERS.search(p) for p in paths)
 
 
-def record(item, status, model, attempts, best, note):
+def record(item, status, model, attempts, best, note, hint):
     cmd = ["python3", "tools/agent/pick.py", "record", item["key"], "--status", status,
            "--model", model.split("/")[-1], "--attempts", str(attempts), "--note", note[:300]]
+    if hint:
+        cmd.append("--hint")
     if best is not None:
         cmd += ["--best", str(best)]
     run(cmd, stdout=subprocess.DEVNULL, check=True)
@@ -555,7 +557,8 @@ def do_function(item, args, tries, deadline, save):
         note = report.get("purpose", "") or last["note"]
     else:
         note = report.get("where_stuck", "") or last["note"]
-    record(item, last["outcome"], args.model, len(results), summary["best_diff"], note)
+    record(item, last["outcome"], args.model, len(results), summary["best_diff"], note,
+           bool(args.hint))
     cost = "cost: pi $%.4f, review $%.4f" % (summary["pi_cost"], summary["review_cost"])
     extra = []
     if summary["sha"]:
@@ -671,7 +674,8 @@ def main():
     elif s["outcome"] in ("matched", "nonmatching"):
         print("The change is in the working tree, not committed. Review `git diff`.")
     if args.record and not args.commit:
-        record(item, s["outcome"], args.model, s["tries"], s["best_diff"], s["note"])
+        record(item, s["outcome"], args.model, s["tries"], s["best_diff"], s["note"],
+               bool(args.hint))
     return 0 if s["outcome"] in ("matched", "nonmatching") else 1
 
 
