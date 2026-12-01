@@ -123,11 +123,13 @@
   "updated": "2026-11-29"
  },
  "asm/ovl/battle/nonmatchings/bc_object10/func_800B8314": {
-  "attempts": 2,
+  "attempts": 3,
   "best_diff": 0,
   "model": "deepseek-v4.1-flash",
   "notes": [
-   "None; the function matches. `func_800B4E54` stays a non-static prototype at the top of the .c because its body is still `INCLUDE_ASM`, and marking it static adds a new \"declared static but never defined\" warning."
+   "None; the function matches. `func_800B4E54` stays a non-static prototype at the top of the .c because its body is still `INCLUDE_ASM`, and marking it static adds a new \"declared static but never defined\" warning.",
+   "None; the function matches. The extra type changes were forced because returning the entry pointer from func_800B87E4 requires func_800B8B28 to return it, which needs the node's s32 word typed; the alternatives were a raw offset or an extra cast.",
+   "Hint round matched again; review keeps asking to retype the node list (D_800F02F8_Entry.unk0/unk8, node unk4, func_800B8B28/B60/B98/A98 parameters) from s32 to pointers. That refactor of already-matched neighbours is the real blocker and is best done by a person or a separate pass first."
   ],
   "status": "stuck",
   "updated": "2026-12-01"
