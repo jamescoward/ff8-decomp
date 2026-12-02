@@ -9,6 +9,16 @@
   "status": "matched",
   "updated": "2026-11-28"
  },
+ "asm/ovl/battle/nonmatchings/bc_object10/func_800B4BAC": {
+  "attempts": 1,
+  "best_diff": 47,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Best C (permuter/func_800B4BAC/base.c, 47 of 143 instructions differ) has the right control flow, the same call sequence and the same tail merging; the remaining differences are register allocation plus one loop-strength choice. In the target the outer slot loop keeps &D_800EF2D0 in s6 and recompute"
+  ],
+  "status": "stuck",
+  "updated": "2026-12-02"
+ },
  "asm/ovl/battle/nonmatchings/bc_object10/func_800B51F8": {
   "attempts": 1,
   "best_diff": 0,
@@ -172,6 +182,16 @@
   ],
   "status": "matched",
   "updated": "2026-11-29"
+ },
+ "asm/ovl/battle/nonmatchings/bc_object10/func_800B8BEC": {
+  "attempts": 2,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "n/a"
+  ],
+  "status": "stuck",
+  "updated": "2026-12-02"
  },
  "asm/ovl/battle/nonmatchings/bc_object10/func_800B91E4": {
   "attempts": 1,
@@ -1452,6 +1472,16 @@
   ],
   "status": "matched",
   "updated": "2026-11-30"
+ },
+ "asm/ovl/battle/nonmatchings/bc_object9/func_800B3C2C": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "none"
+  ],
+  "status": "stuck",
+  "updated": "2026-12-02"
  },
  "asm/ovl/battle/nonmatchings/bc_object9/func_800B42B4": {
   "attempts": 1,
