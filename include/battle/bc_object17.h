@@ -65,6 +65,14 @@ struct func_800D1E74_arg2;
 
 TSPRT *func_800D1E74(void *arg0, TSPRT *arg1, struct func_800D1E74_arg2 *arg2, s32 arg3, s32 arg4);
 
+TSPRT *func_800D2464(u32 *arg0, TSPRT *arg1, u32 arg2, u32 arg3);
+
+u32 func_800D261C(u32 *arg0, u32 arg1, u32 arg2);
+
+struct func_800D26C4_arg0;
+
+TSPRT *func_800D26C4(struct func_800D26C4_arg0 *arg0, u32 *arg1, TSPRT *arg2);
+
 void func_800D3044(D_80103420_Struct *arg0, s32 arg1);
 
 void func_800D3164(void);
