@@ -407,3 +407,18 @@ Decisions made during the run:
 - Orchestrator check: one fix, no reverts. func_800C4114 used invented define names; now placeholders and plain numbers. Read func_800D26C4's NON_MATCHING block against the asm: same calls, arguments, stores and return.
 - Skipped: func_800C2CBC needs a maspsx fix (a case label after a mult/mflo case lands before an inserted hazard nop, so one jump-table entry is one instruction early). func_800D3D4C needs a decision on func_800A5F24's fifth parameter type.
 - Cost: pi $1.68, review $0.97, total $2.66 for the run; $2.66 per matched function.
+
+## Run summary (2026-12-02, run 15)
+
+- Functions given to workers: 9, all to deepseek-v4.1-flash through pi: 8 in 4 batches (0x35c to 0x3b4 bytes) and 1 hint round (func_800B28C8). None matched in a form review accepted; no NON_MATCHING blocks; nothing skipped. All 9 are stuck.
+- Each batch picked only 1 to 3 functions in its 80 minutes, because every pick was a battle function of about 0x380 bytes that used its full 40 minutes.
+- Batch 2 ended with exit status 3. pi had not touched git: the orchestrator had committed agent state while the batch ran, so the driver saw HEAD move. Nothing needed restoring, and later batches ran with no commits during them.
+- The hint round for func_800B28C8 never reached the model: every request returned 402 Insufficient balance from the OpenCode provider. The orchestrator stopped pi work there, so the other planned hint round (func_800DA650) was not run.
+- `make full`: Match for every binary. No header changed, so no EFFECTS=all build was needed.
+- Matches per model: deepseek-v4.1-flash 0 of 9.
+- Match rate by size band: under 0x100: none picked. 0x100-0x300: 0 of 1 (the hint round that never ran). Over 0x300: 0 of 8, two of them byte matches that failed review (func_800B4E54, func_800BC420) and one within 4 instructions (func_800D4294).
+- Second flash run matched what the first didn't: 0. Hint rounds: 1, never tried (out of credit).
+- Review rejections by the driver's Opus review: the most common causes were call-site casts to private views where the callee prototype should take the callers' type, prototypes of other units' functions kept in the .c file instead of their owners' headers, GPU packets built by hand instead of with SDK macros (`SetDrawMove`), and existing documentation left stale or rewritten.
+- Orchestrator check: no commits to check. func_800D4294 is a poor hint candidate: the asm calls func_800D674C once with four arguments and once with three, which a single prototype can't express.
+- Copies: none, since nothing new matched.
+- Cost: pi $1.53, review $0.98, total $2.50 for the run; no matched function.
