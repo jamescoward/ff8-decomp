@@ -13,11 +13,15 @@
 
 typedef struct {
     /** 0x000 */ s8 unk0;
-    /** 0x001 */ u8 pad1[0xB];
+    /** 0x001 */ u8 pad1[0x5];
+    /** 0x006 */ s16 unk6;
+    /** 0x008 */ u8 pad8[0x4];
     /** 0x00C */ s16 unkC;
     /** 0x00E */ s16 unkE;
     /** 0x010 */ s16 *unk10;
-    /** 0x014 */ u8 pad14[0x510];
+    /** 0x014 */ SVECTOR unk14;
+    /** 0x01C */ SVECTOR unk1C;
+    /** 0x024 */ u8 pad24[0x500];
 } func_800B7C48_entry;
 
 typedef struct {
@@ -56,6 +60,7 @@ typedef struct {
 #define FUNC_800B6334_UNK8_FLAG_100000 0x100000
 #define FUNC_800B6334_UNK8_FLAG_2000000 0x2000000
 #define D_800EEC5C_FLAG_400 0x400
+#define D_800F02F4_FLAG_2000 0x2000
 
 extern func_800B2A84_List *D_800EF72C;
 extern u16 *D_800EF728;
@@ -65,6 +70,13 @@ extern s16 D_800F0290[];
 extern u8 D_800F02F8[];
 extern u8 D_800F0308[];
 extern u8 D_800F0408[];
+extern s16 D_800F02EA;
+extern s16 D_800F02B8;
+extern s16 D_800FA500;
+extern SVECTOR D_800F02B0;
+extern SVECTOR D_800F02A8;
+extern SVECTOR D_800E3D80;
+extern SVECTOR D_800E3D88;
 extern u8 D_800F0578[];
 extern u8 *D_800F082C;
 extern func_800B2A84_List D_800F0830;
@@ -76,7 +88,7 @@ extern u16 D_800F0856;
 extern u8 D_800F0858;
 extern u8 *D_800F085C;
 extern u8 D_80170000[];
-extern u8 D_800F0278[];
+extern func_800B2A84_List D_800F0278;
 extern u8 D_800EF7F8[];
 extern func_800B7C48_entry D_800EF828[D_800EF828_COUNT];
 extern func_800B7C48_entry *D_800F0288;
@@ -93,6 +105,9 @@ void func_800B8314(void);
 void func_800BABC0(u8 *arg0, u32 arg1);
 s32 func_800B8B60(s32 a0, s32 *a1);
 void *func_8013E000(s32);
+// The owning units' headers are also included by the effect overlays, so the prototypes stay here.
+void func_800C3B6C(void);
+s32 func_800CECC8(void);
 
 // Private typedefs/structs
 typedef struct func_800B49D8_arg0 {
@@ -759,7 +774,7 @@ void func_800B789C(u16 *arg0, s32 arg1) {
             if ((D_800F02F4 & 0xFF00) == 0) {
                 D_800EF724 |= D_800EF724_FLAG_8000;
             }
-            task = func_800B2A84(D_800F0278, func_800B724C);
+            task = func_800B2A84(&D_800F0278, func_800B724C);
             if (task != NULL) {
                 entry = D_800EF828;
                 for (i = 0; i < D_800EF828_COUNT; i++) {
@@ -781,13 +796,39 @@ void func_800B789C(u16 *arg0, s32 arg1) {
     }
 }
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object10", func_800B79B8);
+void func_800B79B8(void) {
+    if (!(D_800EEC5C & (BATTLE_STATE_UNK100 | BATTLE_STATE_UNK001))) {
+        func_800C3B6C();
+    }
+    func_800B2B68(&D_800F0278);
+    if (D_800F02F4 != 0 && !(D_800EF724 & D_800EF724_FLAG_8000) && func_800CECC8() == 1) {
+        D_800F02E8 = 0x1000;
+    }
+    if (D_800F02E8 == 0) {
+        if (D_800F02F4 & ~D_800F02F4_FLAG_2000) {
+            D_800F02B0 = D_800F0288->unk14;
+            D_800E3D70 = D_800F02B0;
+            D_800F02A8 = D_800F0288->unk1C;
+            D_800E3D78 = D_800F02A8;
+        }
+    } else if (D_800F02E8 < 0x1000) {
+        LoadAverageShort12(&D_800F0288->unk14, &D_800E3D80, 0x1000 - D_800F02E8, D_800F02E8, &D_800E3D70);
+        LoadAverageShort12(&D_800F0288->unk1C, &D_800E3D88, 0x1000 - D_800F02E8, D_800F02E8, &D_800E3D78);
+        D_800FA500 = D_800F0288->unk6 + ((D_800F02EA - D_800F0288->unk6) * D_800F02E8 >> 12);
+    } else {
+        D_800E3D70 = D_800E3D80;
+        D_800E3D78 = D_800E3D88;
+        D_800F02E8 = 0;
+        D_800FA500 = D_800F02EA;
+        D_800F02A0 = D_800F02B8;
+    }
+}
 
 void func_800B7C48(void) {
     s32 i;
 
     func_800C3C00();
-    func_800B2A00(D_800F0278, D_800EF7F8, 16, 2);
+    func_800B2A00(&D_800F0278, D_800EF7F8, 16, 2);
     for (i = 0; i < D_800EF828_COUNT; i++) {
         D_800EF828[i].unk0 = -1;
     }
