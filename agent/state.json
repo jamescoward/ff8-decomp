@@ -213,6 +213,16 @@
   "status": "matched",
   "updated": "2026-11-28"
  },
+ "asm/ovl/battle/nonmatchings/bc_object10/func_800B921C": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "none, matched."
+  ],
+  "status": "stuck",
+  "updated": "2026-12-02"
+ },
  "asm/ovl/battle/nonmatchings/bc_object10/func_800B9518": {
   "attempts": 2,
   "best_diff": 0,
@@ -450,6 +460,16 @@
   ],
   "status": "matched",
   "updated": "2026-12-01"
+ },
+ "asm/ovl/battle/nonmatchings/bc_object12/func_800BFE1C": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Nothing differs; the function matches exactly. The two private INCLUDE_ASM helpers are declared in bc_object12.h rather than static because a static declaration for an asm-defined function adds new compiler warnings."
+  ],
+  "status": "stuck",
+  "updated": "2026-12-02"
  },
  "asm/ovl/battle/nonmatchings/bc_object12/func_800BFF38": {
   "attempts": 1,
@@ -1128,6 +1148,16 @@
   "status": "nonmatching",
   "updated": "2026-12-01"
  },
+ "asm/ovl/battle/nonmatchings/bc_object18/func_800D5840": {
+  "attempts": 1,
+  "best_diff": 92,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Draws the command-name list for the current battle command, with fade and slide effects, then draws its frame and optional command description."
+  ],
+  "status": "nonmatching",
+  "updated": "2026-12-02"
+ },
  "asm/ovl/battle/nonmatchings/bc_object18/func_800D5B3C": {
   "attempts": 1,
   "best_diff": 2,
@@ -1251,6 +1281,16 @@
   ],
   "status": "skipped",
   "updated": "2026-11-29"
+ },
+ "asm/ovl/battle/nonmatchings/bc_object20/func_800DBCBC": {
+  "attempts": 1,
+  "best_diff": 128,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Draws the entity's active command and status glyphs into two layers of the battle OT, using per-entry tables and the shared scratchpad RECT."
+  ],
+  "status": "nonmatching",
+  "updated": "2026-12-02"
  },
  "asm/ovl/battle/nonmatchings/bc_object20/func_800DBF9C": {
   "attempts": 1,
