@@ -1627,15 +1627,25 @@
   "updated": "2026-11-29"
  },
  "asm/ovl/battle/nonmatchings/bc_object9/func_800B28C8": {
-  "attempts": 2,
+  "attempts": 4,
   "best_diff": 2,
-  "model": "deepseek-v4-pro",
+  "hint_rounds": [
+   {
+    "best_after": null,
+    "best_before": 2,
+    "date": "2026-12-02",
+    "status": "stuck"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
   "notes": [
    "nothing left in the code; the only two diff.sh lines are the jump-table reloc name (%hi(jtbl_800994E8) vs %hi(.rodata)), an artefact of the permuter target object, and make verify-battle reports MATCH. The only real diff was fixed by giving the entry a union at 0x08 (halfword view for the 0x2E04 cal",
-   "out of time before round 3"
+   "out of time before round 3",
+   "round 3: func_800B28C8 still has its INCLUDE_ASM in src/battle/bc_object9.c; put the matching C there",
+   "Hint round not tried: the OpenCode provider returned 402 Insufficient balance on every request."
   ],
   "status": "stuck",
-  "updated": "2026-11-30"
+  "updated": "2026-12-02"
  },
  "asm/ovl/battle/nonmatchings/bc_object9/func_800B2A84": {
   "attempts": 1,
