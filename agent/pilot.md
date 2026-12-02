@@ -358,3 +358,21 @@ Decisions made during the run:
   - Bare game values and multi-bit constants, and inconsistent choices between placeholder defines and plain numbers (func_800BF9EC, func_800C0DB0).
 - Orchestrator check: one fix, no reverts. func_800B42B4's slot view named its first field `flags`, which is now the placeholder `unk00`. Let through: func_800DC41C's prototype stays non-static at the top of bc_object20.c, although only that file calls it. func_800BBE48 reuses `FUNC_800C26B0_SLOT_FLAG_UNK08` for the same slot field.
 - Cost: pi $1.03, review $1.83, total $2.86 for the run; $0.95 per matched function.
+
+## Run summary (2026-12-02, run 13)
+
+- Functions given to workers: 11, all to deepseek-v4.1-flash through pi (0x228 to 0x2FC bytes), in 3 batches and 1 hint round. 2 matched (func_800C372C, func_800B79B8). 2 went in as NON_MATCHING (func_800DBCBC, func_800D5840). 7 stuck: func_800B3C2C, func_800B8BEC, func_800BFE1C and func_800B921C after byte matches that failed review; func_800B4BAC and func_800DC0CC far from a match; func_800D33F8 after its NON_MATCHING block was reverted.
+- The container restarted during batch 1, after func_800B3C2C and during func_800B4BAC. The source tree was clean, so the batch was simply started again. Each batch picked only 2 to 4 functions in its 80 minutes, so batch 4 was not run.
+- The hint round for func_800B8BEC got no output from pi in either round (each timed out at 20 minutes with no cost), so pi work stopped there for this run, as for exit status 2. The other two hint rounds were not run.
+- `make full`: Match for every binary. `make split EFFECTS=all && make verify EFFECTS=all` (func_800C372C added a field to `BattleEffectSlot` in battle.h): Match for all 369.
+- Matches per model: deepseek-v4.1-flash 2 of 11.
+- Match rate by size band: under 0x100 and over 0x300: none picked. 0x100-0x300: 2 of 11 (plus the 2 NON_MATCHING).
+- Second flash run matched what the first didn't: 0. Hint rounds: 1, which never ran (see above).
+- Review rejections by the driver's Opus review: the most common causes were globals and other units' prototypes declared again in the .c file instead of in their owners' headers, invented names for defines, types and fields, primitive length and code words written by hand, and raw byte-pointer walks where a struct belongs.
+- Orchestrator check: one revert, three fixes.
+  - func_800D33F8's NON_MATCHING block declared a second `D_80103420_Struct` in bc_object18.c, while bc_object17.h already defines one. Switching to the shared type needs bc_object18.c's conflicting prototypes for func_800D3044, func_800D2F14 and func_800D422C reconciled first, so the block was reverted and the function recorded as stuck.
+  - func_800D5840's NON_MATCHING C drew the slide branch from an invented `unk08` table, where the asm reuses the same `unk04` entry. Fixed, and the field removed.
+  - func_800DBCBC declared `D_80103420` a second time. Its extern moved into bc_object17.h.
+  - func_800B79B8 declared func_800C3B6C and func_800CECC8 in bc_object10.c. They now sit in bc_object13.h and bc_object16.h.
+  - Let through: func_800C372C ends without a return on the unhandled cases, with a comment saying the match needs it. It reads the low byte of `D_800F02F4` through a cast, with a comment, and keeps a prototype for func_8013EE04 in bc_object13.c because no source file owns that address yet.
+- Cost: pi $1.60, review $2.27, total $3.87 for the run; $1.94 per matched function.
