@@ -390,7 +390,7 @@ Decisions made during the run:
 
 - Functions given to workers: 8, all to deepseek-v4.1-flash through pi (0x304 to 0x358 bytes), in 3 batches and 1 hint round. 1 matched (func_800C4114, in the hint round). 1 went in as NON_MATCHING (func_800D26C4, a `$gp` scratchpad function). 2 skipped (func_800C2CBC, func_800D3D4C). The rest stuck: func_800DAA30, func_800C07B4, func_800BC060 ran out of time; func_800C675C and func_800B9BF8 reached byte matches that review rejected.
 - Each batch picked only 2 or 3 functions in its 80 minutes; several rounds timed out with pi producing nothing, so batch 4 was not run.
-- `make full`: Match for every binary. `make split EFFECTS=all && make verify EFFECTS=all` (func_800D26C4 added prototypes to bc_object17.h): see the pull request.
+- `make full`: Match for every binary. `make split EFFECTS=all && make verify EFFECTS=all` (func_800D26C4 added prototypes to bc_object17.h): Match for all 369.
 - Matches per model: deepseek-v4.1-flash 1 of 8 (with a hint).
 - Match rate by size band: under 0x100: none picked. 0x100-0x300: 1 of 1 (func_800C4114, 0x114, hint round). Over 0x300: 0 of 7 (plus 1 NON_MATCHING).
 - Second flash run matched what the first didn't: 0. Hint rounds: 1, which matched (func_800C4114, from an orchestrator draft within 10 instructions).
