@@ -18,10 +18,8 @@
 #define FUNC_800C372C_UNK8_FLAG_UNK1000 0x1000
 #define FUNC_800C372C_UNK8_FLAG_UNK40000 0x40000
 #define FUNC_800C372C_UNK8_FLAG_MASK (FUNC_800C372C_UNK8_FLAG_UNK1 | FUNC_800C372C_UNK8_FLAG_UNK20 | FUNC_800C372C_UNK8_FLAG_UNK1000 | FUNC_800C372C_UNK8_FLAG_UNK40000)
-#define FUNC_800C4114_CMD_FLAG_40 0x40
-#define FUNC_800C4114_CMD_FLAG_80 0x80
-#define FUNC_800C4114_CMD_COUNT_MASK 0x3F
-#define FUNC_800C4114_CMD_END 0xFF
+#define FUNC_800C4114_FLAG_40 0x40
+#define FUNC_800C4114_FLAG_80 0x80
 #define FUNC_800C4228_WORK_UNKC_FLAG_1 0x1
 
 extern u8 D_800F1A90[];
@@ -553,16 +551,16 @@ s32 func_800C4114(func_800C4228_work *work) {
 
     work->unk14++;
     cmd = *work->unk18;
-    if (work->unk14 == (cmd & FUNC_800C4114_CMD_COUNT_MASK)) {
+    if (work->unk14 == (cmd & 0x3F)) {
         buf = func_800B3698(sizeof(func_800C4114_buf));
-        if (!(cmd & FUNC_800C4114_CMD_FLAG_40)) {
+        if (!(cmd & FUNC_800C4114_FLAG_40)) {
             buf->unk8.byte.unk0 = 3;
             buf->unk8.byte.unk1 = 0;
             buf->unk8.byte.unk2 = work->unk20;
             buf->unk8.byte.unk3 = 0;
             func_800C90D0(work->unk1C, work->unk10, -0x8000, &buf->unk8.unk0);
         }
-        if (!(cmd & FUNC_800C4114_CMD_FLAG_80)) {
+        if (!(cmd & FUNC_800C4114_FLAG_80)) {
             func_800B3960(work->unk1C, work->unk10, 0, &buf->unk0);
             buf->unk0.vy = 0;
             r = func_800C438C(&buf->unk0);
@@ -575,7 +573,7 @@ s32 func_800C4114(func_800C4228_work *work) {
         func_800B36B8(sizeof(func_800C4114_buf));
         p = work->unk18;
         work->unk18 = p + 1;
-        if (p[1] == FUNC_800C4114_CMD_END) {
+        if (p[1] == 0xFF) {
             return 2;
         }
     }
