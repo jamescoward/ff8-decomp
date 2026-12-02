@@ -18,7 +18,7 @@ typedef struct {
 typedef struct {
     /** 0x00 */ u8 pad00[4];
     /** 0x04 */ func_800D5580_arg2 *unk04;
-    /** 0x08 */ func_800D5580_arg2 *unk08;
+    /** 0x08 */ u8 pad08[4];
     /** 0x0C */ func_800D568C_entry *unk0C;
     /** 0x10 */ s16 unk10;
     /** 0x12 */ u8 unk12;

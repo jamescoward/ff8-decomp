@@ -46,7 +46,6 @@ typedef struct {
 } D_801030F0_entry;
 
 extern D_801030F0_entry D_801030F0[];
-extern D_80103420_Struct D_80103420[];
 
 typedef struct {
     /** 0x00 */ s16 unk00;

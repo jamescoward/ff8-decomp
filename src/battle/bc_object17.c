@@ -20,7 +20,6 @@ extern u8 D_80102E10[];
 extern u8 D_80102E14;
 extern s32 D_80102E18;
 extern u8 D_801032F8[];
-extern D_80103420_Struct D_80103420[];
 s32 func_800D134C(void);
 void intToDecStringShort(s32, u8 *, s32);
 void replaceLeadingZeros(u8 *, s32, s32, s32);

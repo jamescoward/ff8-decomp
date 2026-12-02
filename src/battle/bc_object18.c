@@ -714,7 +714,6 @@ TSPRT *func_800D5840(u32 *arg0, TSPRT *arg1) {
             slide = p->unk21 - fade - 18;
             prim = func_800CF2D0(arg0, prim);
             if (slide > 0) {
-                entry = &p->unk08[i];
                 spad->unk34.x = 32 + fade;
                 spad->unk34.y = y;
                 prim = func_800D5580(arg0, prim, entry, getBattleCommandName(entry->unk0));
