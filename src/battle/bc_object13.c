@@ -7,6 +7,7 @@
 #include "battle/bc_object11.h"
 #include "battle/bc_object12.h"
 #include "battle/bc_object13.h"
+#include "battle/bc_object15.h"
 
 #define FUNC_800C2B88_ARG1_UNK1000 0x1000
 #define FUNC_800C39F8_FLAG_8000 0x8000
@@ -17,6 +18,11 @@
 #define FUNC_800C372C_UNK8_FLAG_UNK1000 0x1000
 #define FUNC_800C372C_UNK8_FLAG_UNK40000 0x40000
 #define FUNC_800C372C_UNK8_FLAG_MASK (FUNC_800C372C_UNK8_FLAG_UNK1 | FUNC_800C372C_UNK8_FLAG_UNK20 | FUNC_800C372C_UNK8_FLAG_UNK1000 | FUNC_800C372C_UNK8_FLAG_UNK40000)
+#define FUNC_800C4114_CMD_FLAG_40 0x40
+#define FUNC_800C4114_CMD_FLAG_80 0x80
+#define FUNC_800C4114_CMD_COUNT_MASK 0x3F
+#define FUNC_800C4114_CMD_END 0xFF
+#define FUNC_800C4228_WORK_UNKC_FLAG_1 0x1
 
 extern u8 D_800F1A90[];
 extern u16 *D_800F1A94;
@@ -71,6 +77,21 @@ typedef struct {
     /** 0x1C */ BattleEffectSlot *unk1C;
     /** 0x20 */ u8 unk20;
 } func_800C4228_work;
+
+typedef union {
+    /** 0x00 */ func_800C90D0_arg3 unk0;
+    /** 0x00 */ struct {
+        /** 0x00 */ u8 unk0;
+        /** 0x01 */ u8 unk1;
+        /** 0x02 */ u8 unk2;
+        /** 0x03 */ u8 unk3;
+    } byte;
+} func_800C4114_unk8;
+
+typedef struct {
+    /** 0x00 */ SVECTOR unk0;
+    /** 0x08 */ func_800C4114_unk8 unk8;
+} func_800C4114_buf;
 
 s32 func_800C4114(func_800C4228_work *work);
 
@@ -523,7 +544,43 @@ void func_800C40B4(s32 a0, s32 a1, s32 a2) {
     }
 }
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object13", func_800C4114);
+s32 func_800C4114(func_800C4228_work *work) {
+    func_800C4114_buf *buf;
+    u8 cmd;
+    s32 kind;
+    s32 r;
+    u8 *p;
+
+    work->unk14++;
+    cmd = *work->unk18;
+    if (work->unk14 == (cmd & FUNC_800C4114_CMD_COUNT_MASK)) {
+        buf = func_800B3698(sizeof(func_800C4114_buf));
+        if (!(cmd & FUNC_800C4114_CMD_FLAG_40)) {
+            buf->unk8.byte.unk0 = 3;
+            buf->unk8.byte.unk1 = 0;
+            buf->unk8.byte.unk2 = work->unk20;
+            buf->unk8.byte.unk3 = 0;
+            func_800C90D0(work->unk1C, work->unk10, -0x8000, &buf->unk8.unk0);
+        }
+        if (!(cmd & FUNC_800C4114_CMD_FLAG_80)) {
+            func_800B3960(work->unk1C, work->unk10, 0, &buf->unk0);
+            buf->unk0.vy = 0;
+            r = func_800C438C(&buf->unk0);
+            kind = 3;
+            if (work->unkC & FUNC_800C4228_WORK_UNKC_FLAG_1) {
+                kind = 2;
+            }
+            func_800C4900(kind, 0, r);
+        }
+        func_800B36B8(sizeof(func_800C4114_buf));
+        p = work->unk18;
+        work->unk18 = p + 1;
+        if (p[1] == FUNC_800C4114_CMD_END) {
+            return 2;
+        }
+    }
+    return 0;
+}
 
 u8 *func_800C4228(BattleEffectSlot *arg0, s32 arg1, s32 arg2, u8 *arg3) {
     func_800C4228_work *work = func_800B2C58(func_800C4114);
