@@ -262,6 +262,15 @@
   "status": "stuck",
   "updated": "2026-12-02"
  },
+ "asm/ovl/battle/nonmatchings/bc_object10/func_800BA2D0": {
+  "attempts": 1,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "out of time before round 3"
+  ],
+  "status": "stuck",
+  "updated": "2026-12-02"
+ },
  "asm/ovl/battle/nonmatchings/bc_object10/func_800BAAC8": {
   "attempts": 1,
   "best_diff": 0,
@@ -1357,6 +1366,16 @@
   "model": "deepseek-v4.1-flash",
   "notes": [
    "out of time before round 2"
+  ],
+  "status": "stuck",
+  "updated": "2026-12-02"
+ },
+ "asm/ovl/battle/nonmatchings/bc_object20/func_800DADB4": {
+  "attempts": 1,
+  "best_diff": 124,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "The remaining diff is register allocation: the target keeps arg0 in t0 with stack spills and keeps the masked selection bits in s8, while every C variant put arg0 in s8 and spilled the bits. I tried explicit bit variables, local pointer copies, array-indexed and pointer-walking loops, and different "
   ],
   "status": "stuck",
   "updated": "2026-12-02"
