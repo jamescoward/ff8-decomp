@@ -20,6 +20,10 @@ extern u8 D_80102E10[];
 extern u8 D_80102E14;
 extern s32 D_80102E18;
 extern u8 D_801032F8[];
+extern u32 D_800EC9BC[4];
+extern u32 D_800EC9CC[4];
+extern u32 D_800EC9DC[4];
+extern u32 D_800EC9EC[4];
 s32 func_800D134C(void);
 void intToDecStringShort(s32, u8 *, s32);
 void replaceLeadingZeros(u8 *, s32, s32, s32);
@@ -35,6 +39,9 @@ void *func_800B8798(u8 *, s32);
 #define FUNC_800D1940_UNK_60 0x60
 
 #define FUNC_800D22C8_FLAG_C_1 0x1
+
+#define FUNC_800D26C4_FLAG_3E_1 0x1
+#define FUNC_800D26C4_UNK_30 48
 
 #define FUNC_800D1E74_FLAG_3E_1 0x1
 #define FUNC_800D1E74_FLAG_C_1 0x1
@@ -176,6 +183,35 @@ typedef struct {
     /** 0x2F */ u8 pad2F[0x19];
     /** 0x48 */ func_800D0C3C_block unk48[2];
 } func_800D0C3C_scratch;
+
+typedef struct func_800D26C4_arg0 {
+    /** 0x00 */ u8 pad0[8];
+    /** 0x08 */ u16 unk8;
+    /** 0x0A */ u16 unkA;
+    /** 0x0C */ u8 padC[4];
+    /** 0x10 */ u32 unk10;
+    /** 0x14 */ u8 pad14[0x2A];
+    /** 0x3E */ u8 unk3E;
+    /** 0x3F */ u8 pad3F;
+    /** 0x40 */ s16 unk40;
+    /** 0x42 */ s16 unk42;
+    /** 0x44 */ u8 pad44[4];
+    /** 0x48 */ s8 unk48;
+} func_800D26C4_arg0;
+
+typedef struct {
+    /** 0x00 */ u8 unk0;
+    /** 0x01 */ u8 pad1[0x2B];
+    /** 0x2C */ u8 unk2C;
+    /** 0x2D */ u8 pad2D[7];
+    /** 0x34 */ s16 unk34;
+    /** 0x36 */ s16 unk36;
+    /** 0x38 */ s16 unk38;
+    /** 0x3A */ s16 unk3A;
+    /** 0x3C */ u8 pad3C[8];
+    /** 0x44 */ u16 unk44;
+    /** 0x46 */ u16 unk46;
+} func_800D26C4_scratch;
 
 static void func_800D30B8(D_80103420_Struct *arg0, s32 arg1);
 
@@ -842,7 +878,74 @@ INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object17", func_800D2464);
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object17", func_800D261C);
 
+#ifdef NON_MATCHING
+TSPRT *func_800D26C4(func_800D26C4_arg0 *arg0, u32 *arg1, TSPRT *arg2) {
+    func_800D26C4_scratch *spad;
+    TSPRT *prim;
+    u32 color1;
+    u32 color2;
+    s32 shade;
+    s32 x;
+    s32 y;
+    s32 width;
+    s32 r;
+    s32 g;
+    s32 b;
+
+    spad = (func_800D26C4_scratch *)getScratchAddr(0xE4);
+    shade = spad->unk0;
+    x = arg0->unk8 + 135;
+    y = arg0->unkA;
+    setDrawTPage((DR_TPAGE *)arg2, 1, 0, 0x1E);
+    addPrimFast(arg1, arg2);
+    arg2 = (TSPRT *)((DR_TPAGE *)arg2 + 1);
+    if (arg0->unk3E & FUNC_800D26C4_FLAG_3E_1) {
+        if (shade != 128) {
+            color1 = 0x38000000 | (((shade * 0xFF) / 128) << 16);
+            r = (shade * 0xF2) / 128;
+            g = (shade * 0xF1) / 128;
+            b = (shade * 0xEE) / 128;
+            color2 = 0x38000000 | (b << 16) | (g << 8) | r;
+        } else {
+            color1 = 0x38FF0000;
+            color2 = 0x38EEF1F2;
+        }
+        width = arg0->unk42;
+    } else {
+        width = CLAMP(arg0->unk40, 0, FUNC_800D26C4_UNK_30);
+        if (width == FUNC_800D26C4_UNK_30) {
+            color1 = func_800D261C(D_800EC9DC, arg0->unk10, shade);
+            color2 = func_800D261C(D_800EC9EC, arg0->unk10, shade);
+        } else {
+            color1 = func_800D261C(D_800EC9BC, arg0->unk10, shade);
+            color2 = func_800D261C(D_800EC9CC, arg0->unk10, shade);
+        }
+        if (func_800D4110() == arg0->unk48) {
+            b = spad->unk2C & 0xF;
+            b = (b + 8) & 0xF;
+            if (b >= 8) {
+                b = 0xF - b;
+            }
+            b <<= 5;
+            r = CLAMP((color1 & 0xFF) + b, 0, 0xFF);
+            g = CLAMP(((color1 >> 8) & 0xFF) + b, 0, 0xFF);
+            b = CLAMP(((color1 >> 16) & 0xFF) + b, 0, 0xFF);
+            color2 = 0x38000000 | (b << 16) | (g << 8) | r;
+            color1 = color2;
+        }
+    }
+    spad->unk34 = x;
+    spad->unk36 = y + 7;
+    spad->unk38 = x + width;
+    spad->unk3A = y + 10;
+    prim = func_800D2464(arg1, arg2, color1, color2);
+    spad->unk46 = 0;
+    spad->unk44 = 90;
+    return func_800CEDF8(arg1, prim, x, y + 6);
+}
+#else
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object17", func_800D26C4);
+#endif
 
 /**
  * @brief Set default position values for entries matching command type 1.
