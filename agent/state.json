@@ -19,6 +19,16 @@
   "status": "stuck",
   "updated": "2026-12-02"
  },
+ "asm/ovl/battle/nonmatchings/bc_object10/func_800B4E54": {
+  "attempts": 2,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "nothing stuck; make verify-battle reports Match. In the isolated permuter build diff.sh still prints one pair of lines differing only in the compiler's local name for the switch table (jtbl_80099520 vs .rodata), which resolves to the same bytes in the linked overlay."
+  ],
+  "status": "stuck",
+  "updated": "2026-12-02"
+ },
  "asm/ovl/battle/nonmatchings/bc_object10/func_800B51F8": {
   "attempts": 1,
   "best_diff": 0,
@@ -344,6 +354,16 @@
   "model": "deepseek-v4.1-flash",
   "notes": [
    "out of time before round 3"
+  ],
+  "status": "stuck",
+  "updated": "2026-12-02"
+ },
+ "asm/ovl/battle/nonmatchings/bc_object11/func_800BC420": {
+  "attempts": 2,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "nothing left; the earlier attempt's base_h2/base_match files already had the structure, and the final match came from keeping the parent index in a local (so it survives the calls), filling the scale vector through one s16 local in reverse store order, and reading the second vector's first halfword "
   ],
   "status": "stuck",
   "updated": "2026-12-02"
