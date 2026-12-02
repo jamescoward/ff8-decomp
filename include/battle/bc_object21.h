@@ -2,6 +2,7 @@
 #define BC_OBJECT21_H
 
 #include "common.h"
+#include "ui/sprite.h"
 
 extern s32 func_800DD238(void);
 extern void func_800DD274(s32 a0);
@@ -25,5 +26,7 @@ extern void func_800DF8A4(s32, s32);
 extern void func_800DF8C4(s32, s32);
 extern void func_800DF8E4(s32, s32);
 extern void func_800DF904(void);
+
+extern TSPRT *func_800DEC6C(u32 *arg0, TSPRT *arg1, s16 arg2, s16 arg3);
 
 #endif /* BC_OBJECT21_H */
