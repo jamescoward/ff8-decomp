@@ -10,6 +10,7 @@
 #include "battle/bc_object13.h"
 #include "battle/bc_object14.h"
 #include "battle/bc_object15.h"
+#include "battle/bc_object16.h"
 
 typedef struct {
     /** 0x000 */ s8 unk0;
@@ -105,9 +106,6 @@ void func_800B8314(void);
 void func_800BABC0(u8 *arg0, u32 arg1);
 s32 func_800B8B60(s32 a0, s32 *a1);
 void *func_8013E000(s32);
-// The owning units' headers are also included by the effect overlays, so the prototypes stay here.
-void func_800C3B6C(void);
-s32 func_800CECC8(void);
 
 // Private typedefs/structs
 typedef struct func_800B49D8_arg0 {
