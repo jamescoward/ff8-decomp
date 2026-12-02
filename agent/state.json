@@ -1080,6 +1080,14 @@
   "status": "matched",
   "updated": "2026-11-30"
  },
+ "asm/ovl/battle/nonmatchings/bc_object17/func_800D1A20": {
+  "attempts": 0,
+  "notes": [
+   "best diff 28 after 2 rounds: register allocation in the summoning-HP and ATB clamp blocks. The driver stopped with exit 3 because the orchestrator committed agent state mid-batch, not because pi touched git."
+  ],
+  "status": "stuck",
+  "updated": "2026-12-02"
+ },
  "asm/ovl/battle/nonmatchings/bc_object17/func_800D1E74": {
   "attempts": 1,
   "best_diff": 55,
