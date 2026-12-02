@@ -19,6 +19,16 @@
   "status": "stuck",
   "updated": "2026-12-02"
  },
+ "asm/ovl/battle/nonmatchings/bc_object10/func_800B4E54": {
+  "attempts": 2,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "nothing stuck; make verify-battle reports Match. In the isolated permuter build diff.sh still prints one pair of lines differing only in the compiler's local name for the switch table (jtbl_80099520 vs .rodata), which resolves to the same bytes in the linked overlay."
+  ],
+  "status": "stuck",
+  "updated": "2026-12-02"
+ },
  "asm/ovl/battle/nonmatchings/bc_object10/func_800B51F8": {
   "attempts": 1,
   "best_diff": 0,
@@ -262,6 +272,15 @@
   "status": "stuck",
   "updated": "2026-12-02"
  },
+ "asm/ovl/battle/nonmatchings/bc_object10/func_800BA2D0": {
+  "attempts": 1,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "out of time before round 3"
+  ],
+  "status": "stuck",
+  "updated": "2026-12-02"
+ },
  "asm/ovl/battle/nonmatchings/bc_object10/func_800BAAC8": {
   "attempts": 1,
   "best_diff": 0,
@@ -335,6 +354,16 @@
   "model": "deepseek-v4.1-flash",
   "notes": [
    "out of time before round 3"
+  ],
+  "status": "stuck",
+  "updated": "2026-12-02"
+ },
+ "asm/ovl/battle/nonmatchings/bc_object11/func_800BC420": {
+  "attempts": 2,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "nothing left; the earlier attempt's base_h2/base_match files already had the structure, and the final match came from keeping the parent index in a local (so it survives the calls), filling the scale vector through one s16 local in reverse store order, and reading the second vector's first halfword "
   ],
   "status": "stuck",
   "updated": "2026-12-02"
@@ -565,6 +594,15 @@
   ],
   "status": "matched",
   "updated": "2026-11-30"
+ },
+ "asm/ovl/battle/nonmatchings/bc_object12/func_800C15EC": {
+  "attempts": 1,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "gcc emits this function's switch table in .rodata behind `.align 3`, and this file's"
+  ],
+  "status": "stuck",
+  "updated": "2026-12-02"
  },
  "asm/ovl/battle/nonmatchings/bc_object12/func_800C26B0": {
   "attempts": 1,
@@ -1071,6 +1109,14 @@
   "status": "matched",
   "updated": "2026-11-30"
  },
+ "asm/ovl/battle/nonmatchings/bc_object17/func_800D1A20": {
+  "attempts": 0,
+  "notes": [
+   "best diff 28 after 2 rounds: register allocation in the summoning-HP and ATB clamp blocks. The driver stopped with exit 3 because the orchestrator committed agent state mid-batch, not because pi touched git."
+  ],
+  "status": "stuck",
+  "updated": "2026-12-02"
+ },
  "asm/ovl/battle/nonmatchings/bc_object17/func_800D1E74": {
   "attempts": 1,
   "best_diff": 55,
@@ -1109,6 +1155,16 @@
    "Draws a shaded, clamped-width sprite for one battle object, picking its two colours from per-shade colour tables (with a blinking modulation) and recording its rectangle in the scratchpad before emitting the primitive."
   ],
   "status": "nonmatching",
+  "updated": "2026-12-02"
+ },
+ "asm/ovl/battle/nonmatchings/bc_object17/func_800D2A48": {
+  "attempts": 2,
+  "best_diff": 184,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "The original reaches the scratchpad as $gp+offset, which this toolchain cannot emit from C, so the reconstructed base lives in a callee-saved register (s1) instead; that shifts every later register allocation by one (arg0 s3->s4, arg1 s5->s6, prim stays s0) and adds the lui/ori setup, so the whole b"
+  ],
+  "status": "stuck",
   "updated": "2026-12-02"
  },
  "asm/ovl/battle/nonmatchings/bc_object17/func_800D2F14": {
@@ -1194,6 +1250,16 @@
   ],
   "status": "stuck",
   "updated": "2026-11-30"
+ },
+ "asm/ovl/battle/nonmatchings/bc_object18/func_800D4294": {
+  "attempts": 1,
+  "best_diff": 4,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "The whole function matches except one register-allocation artifact: gcc folds the two reads of `entry->unk3` (the `& 0x2` guard test at 0x6C and the `& 0x1` argument to func_800DA62C at 0xAC) into one load that it keeps in `$a0`, while the target does two separate loads (a dead `$v0` load at 0x6C an"
+  ],
+  "status": "stuck",
+  "updated": "2026-12-02"
  },
  "asm/ovl/battle/nonmatchings/bc_object18/func_800D4630": {
   "attempts": 1,
@@ -1357,6 +1423,16 @@
   "model": "deepseek-v4.1-flash",
   "notes": [
    "out of time before round 2"
+  ],
+  "status": "stuck",
+  "updated": "2026-12-02"
+ },
+ "asm/ovl/battle/nonmatchings/bc_object20/func_800DADB4": {
+  "attempts": 1,
+  "best_diff": 124,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "The remaining diff is register allocation: the target keeps arg0 in t0 with stack spills and keeps the masked selection bits in s8, while every C variant put arg0 in s8 and spilled the bits. I tried explicit bit variables, local pointer copies, array-indexed and pointer-walking loops, and different "
   ],
   "status": "stuck",
   "updated": "2026-12-02"
@@ -1551,15 +1627,25 @@
   "updated": "2026-11-29"
  },
  "asm/ovl/battle/nonmatchings/bc_object9/func_800B28C8": {
-  "attempts": 2,
+  "attempts": 4,
   "best_diff": 2,
-  "model": "deepseek-v4-pro",
+  "hint_rounds": [
+   {
+    "best_after": null,
+    "best_before": 2,
+    "date": "2026-12-02",
+    "status": "stuck"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
   "notes": [
    "nothing left in the code; the only two diff.sh lines are the jump-table reloc name (%hi(jtbl_800994E8) vs %hi(.rodata)), an artefact of the permuter target object, and make verify-battle reports MATCH. The only real diff was fixed by giving the entry a union at 0x08 (halfword view for the 0x2E04 cal",
-   "out of time before round 3"
+   "out of time before round 3",
+   "round 3: func_800B28C8 still has its INCLUDE_ASM in src/battle/bc_object9.c; put the matching C there",
+   "Hint round not tried: the OpenCode provider returned 402 Insufficient balance on every request."
   ],
   "status": "stuck",
-  "updated": "2026-11-30"
+  "updated": "2026-12-02"
  },
  "asm/ovl/battle/nonmatchings/bc_object9/func_800B2A84": {
   "attempts": 1,
