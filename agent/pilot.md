@@ -422,3 +422,12 @@ Decisions made during the run:
 - Orchestrator check: no commits to check. func_800D4294 is a poor hint candidate: the asm calls func_800D674C once with four arguments and once with three, which a single prototype can't express.
 - Copies: none, since nothing new matched.
 - Cost: pi $1.53, review $0.98, total $2.50 for the run; no matched function.
+
+## Run summary (2026-12-02, run 16)
+
+- Functions given to workers: 12 in 1 batch, all to deepseek-v4.1-flash through pi. None got a real attempt: every model request returned 402 Insufficient balance from the OpenCode provider, the same as at the end of run 15, so the OpenCode credits still need a top-up before the loop can do any work.
+- The driver didn't treat the 402 as a pi failure (exit status 2). Each round produced nothing and failed the checks with a misleading "only inside a NON_MATCHING block" message, and the batch ended normally with all 12 recorded as stuck. The orchestrator discarded those 12 state and log rows, since the functions were never tried. The driver should stop the batch on a 402 from the model.
+- No more batches, hint rounds or copies were run. No source changed.
+- `make full`: Match for every binary.
+- Matches per model: deepseek-v4.1-flash 0 of 0 tried. No size-band, second-run or hint-round figures, and no review rejections.
+- Cost: pi $0.00, review $0.00.
