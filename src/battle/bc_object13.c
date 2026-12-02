@@ -4,12 +4,19 @@
 #include "battle/bc_object8.h"
 #include "battle/bc_object9.h"
 #include "battle/bc_object10.h"
+#include "battle/bc_object11.h"
 #include "battle/bc_object12.h"
 #include "battle/bc_object13.h"
 
 #define FUNC_800C2B88_ARG1_UNK1000 0x1000
 #define FUNC_800C39F8_FLAG_8000 0x8000
 #define FUNC_800C45FC_FLAG_UNK80000000 (1 << 31)
+#define FUNC_800C372C_UNK8_FLAG_UNK1 0x1
+#define FUNC_800C372C_UNK8_FLAG_UNK2 0x2
+#define FUNC_800C372C_UNK8_FLAG_UNK20 0x20
+#define FUNC_800C372C_UNK8_FLAG_UNK1000 0x1000
+#define FUNC_800C372C_UNK8_FLAG_UNK40000 0x40000
+#define FUNC_800C372C_UNK8_FLAG_MASK (FUNC_800C372C_UNK8_FLAG_UNK1 | FUNC_800C372C_UNK8_FLAG_UNK20 | FUNC_800C372C_UNK8_FLAG_UNK1000 | FUNC_800C372C_UNK8_FLAG_UNK40000)
 
 extern u8 D_800F1A90[];
 extern u16 *D_800F1A94;
@@ -39,11 +46,15 @@ extern u8 D_800F1B7C[];
 extern s32 D_800F1B78;
 extern s32 D_800F1B80;
 extern u16 D_800F02F4;
-extern u8 D_800F0290[];
-extern u8 D_800F1AA0[];
+extern s16 D_800F0290[];
+extern s16 D_800F1AA0[];
+extern u8 D_800F1A2C;
+extern u8 D_800F1A2D;
 extern u16 D_800F02E8;
 
 s32 func_800C372C(s16 arg0);
+// No source file owns this address yet, so the prototype stays here.
+s32 func_8013EE04(void);
 void func_800C3998(s16, s16);
 s32 func_800C39F8(s32 arg0, u8 **arg1);
 void func_800C3C0C(void);
@@ -226,7 +237,77 @@ void func_800C3704(void) {
     D_800EF724 &= ~FUNC_800C39F8_FLAG_8000;
 }
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object13", func_800C372C);
+s32 func_800C372C(s16 arg0) {
+    s32 count;
+    s32 i;
+    s32 mask;
+
+    if (arg0 < 8) {
+        return D_800F0290[arg0];
+    }
+    if (arg0 >= 0x78) {
+        return D_800F1AA0[0x7F - arg0];
+    }
+    switch (arg0) {
+    case 0x10:
+        // The original reads only the low byte of this halfword.
+        return *(u8 *)&D_800F02F4;
+    case 0x11:
+        return func_80023D04();
+    case 0x12:
+        break;
+    case 0x13:
+        count = 0;
+        for (i = 0; i < 3; i++) {
+            if ((D_800EF2D0[i].flags & BATTLE_SLOT_FLAG_UNK02) && !(D_800EF2D0[i].unk8 & FUNC_800C372C_UNK8_FLAG_UNK2)) {
+                count++;
+            }
+        }
+        return count;
+    case 0x14:
+        break;
+    case 0x15:
+        return D_800EF2D0[D_800F1A24].unk91;
+    case 0x16:
+        mask = D_800EF2D0[D_800F1A24].unk8;
+        if (D_800EF2D0[D_800F1A24].unk4 < 0x10) {
+            if (mask & FUNC_800C372C_UNK8_FLAG_MASK) {
+                mask |= FUNC_800C372C_UNK8_FLAG_UNK1;
+            }
+        } else {
+            mask &= ~FUNC_800C372C_UNK8_FLAG_UNK1;
+        }
+        return mask;
+    case 0x17:
+        return func_800BD2D4();
+    case 0x18:
+        return D_800F1A2C;
+    case 0x19:
+        return D_800F1A24;
+    case 0x1A:
+        return D_800F1A2D;
+    case 0x1B:
+        count = 0;
+        for (i = 0; i < 3; i++) {
+            if ((D_800EF2D0[i].flags & BATTLE_SLOT_FLAG_UNK02) && D_800EF2D0[i].unk8 == 0) {
+                count++;
+            }
+        }
+        return count;
+    case 0x1C:
+    case 0x1D:
+    case 0x1E:
+    case 0x1F:
+    case 0x20:
+    case 0x21:
+    case 0x22:
+        // Unsigned so the compiler emits divu.
+        return func_80023D04() % (u32)(arg0 - 0x1A);
+    case 0x23:
+        return func_8013EE04();
+    }
+    // Falling out here leaves v0 as the jump table target, which the match needs.
+}
 
 /**
  * @brief Store a value to one of several sound parameter tables.
