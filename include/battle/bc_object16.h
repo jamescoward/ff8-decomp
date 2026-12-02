@@ -41,4 +41,6 @@ TSPRT *func_800CF1C0(u32 *arg0, TSPRT *arg1, s32 arg2, s32 arg3);
 
 TSPRT *func_800CF164(u32 *arg0, TSPRT *arg1, RECT *arg2, s32 arg3);
 
+s32 func_800CECC8(void);
+
 #endif /* BATTLE_BC_OBJECT16_H */

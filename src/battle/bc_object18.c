@@ -5,6 +5,7 @@
 #include "battle/bc_object16.h"
 #include "battle/bc_object18.h"
 #include "battle/bc_object21.h"
+#include "btl_anim.h"
 #include "game.h"
 #include "psxsdk/libetc.h"
 #include "ui/text.h"
@@ -46,6 +47,8 @@ extern D_80102F30_Struct D_80102F30;
 #define FUNC_800D5580_FLAG_3_2 0x02
 #define FUNC_800D5580_FLAG_3_4 0x04
 #define FUNC_800D5580_FLAG_3_20 0x20
+
+#define FUNC_800D5840_FLAG_3_4 0x04
 
 #define FUNC_800D4630_FLAG_3_2 0x02
 #define FUNC_800D4630_FLAG_3_8 0x08
@@ -160,6 +163,13 @@ typedef struct {
     /** 0x5A */ u8 unk5A;
     /** 0x5B */ u8 unk5B;
 } func_800D4630_arg2;
+
+typedef struct {
+    /** 0x00 */ u8 pad00[0x23];
+    /** 0x23 */ u8 unk23;
+    /** 0x24 */ u8 pad24[0x10];
+    /** 0x34 */ RECT unk34;
+} func_800D5840_scratch;
 
 static s32 func_800D4630(func_800D4630_arg0 *arg0, func_800D5580_arg2 *arg1, func_800D4630_arg2 *arg2);
 
@@ -672,7 +682,77 @@ void func_800D581C(u32 *a0, TSPRT *a1) {
     func_800D568C(a0, a1, &D_80103308);
 }
 
+#ifdef NON_MATCHING
+TSPRT *func_800D5840(u32 *arg0, TSPRT *arg1) {
+    func_800D5840_scratch *spad;
+    D_80103308_Struct *p;
+    func_800D5580_arg2 *entry;
+    TSPRT *prim;
+    s32 count;
+    s32 fade;
+    s32 slide;
+    s32 y;
+    s32 i;
+
+    p = &D_80103308;
+    spad = (func_800D5840_scratch *)getScratchAddr(0xE4);
+    prim = arg1;
+    count = p->unk10;
+    if (count < 410) {
+        return prim;
+    }
+    spad->unk34.x = 22;
+    spad->unk34.y = 152;
+    if (count < 4096) {
+        prim = func_800CF2D0(arg0, prim);
+    }
+    y = 159;
+    for (i = 0; i < 4; i++) {
+        entry = &p->unk04[i];
+        if (p->unk1A != 0 && (entry->unk3 & FUNC_800D5840_FLAG_3_4) != 0) {
+            fade = g_animCurveFadeIn[p->unk1A] * p->unk21 / 64;
+            slide = p->unk21 - fade - 18;
+            prim = func_800CF2D0(arg0, prim);
+            if (slide > 0) {
+                spad->unk34.x = 32 + fade;
+                spad->unk34.y = y;
+                prim = func_800D5580(arg0, prim, entry, getBattleCommandName(entry->unk0));
+                spad->unk34.w = slide;
+                spad->unk34.h = 64;
+                prim = (TSPRT *)func_800CEFA0(arg0, (DR_AREA *)prim, &spad->unk34);
+            }
+            if (fade > 0) {
+                entry = &p->unk04[i];
+                spad->unk34.x = 32;
+                spad->unk34.y = y;
+                prim = func_800D5580(arg0, prim, entry, getBattleCommandName(entry->unk0));
+                spad->unk34.x = 24;
+                spad->unk34.y = y;
+                spad->unk34.w = fade;
+                spad->unk34.h = 64;
+                prim = (TSPRT *)func_800CEFA0(arg0, (DR_AREA *)prim, &spad->unk34);
+            }
+        } else {
+            spad->unk34.x = 32;
+            spad->unk34.y = y;
+            prim = func_800D5580(arg0, prim, entry, getBattleCommandName(entry->unk0));
+        }
+        y += 13;
+    }
+    spad->unk23 = 8;
+    spad->unk34.x = 22;
+    spad->unk34.y = 152;
+    spad->unk34.w = p->unk21;
+    spad->unk34.h = 64;
+    prim = func_800CF1C0(arg0, prim, count, 72);
+    if (p->unk24 != 0) {
+        prim = func_800DEC6C(arg0, prim, p->unk28, p->unk26);
+    }
+    return prim;
+}
+#else
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object18", func_800D5840);
+#endif
 
 /**
  * @brief Initialize default state fields in D_80103308.
@@ -709,7 +789,8 @@ void func_800D5B3C(void) {
     spad = (func_800D5B3C_scratch *)getScratchAddr(0xE4);
     p = &D_80103308;
     func_800D5ADC();
-    func_800D5C28(4, func_800D475C, func_800D5840, NULL);
+    // The callback table holds functions with different return types.
+    func_800D5C28(4, func_800D475C, (void (*)())func_800D5840, NULL);
     func_800D5C28(3, NULL, func_800D581C, NULL);
     func_800DF6AC();
     func_800D3D10();

@@ -1,5 +1,6 @@
 #include "common.h"
 #include "battle/bc_object8.h"
+#include "battle/bc_object16.h"
 #include "battle/bc_object17.h"
 #include "battle/bc_object18.h"
 #include "battle/bc_object20.h"
@@ -15,7 +16,6 @@ extern s32 D_80103050;
 extern s32 D_80103054;
 extern u8 D_80103238[];
 extern u8 D_80103070[];
-extern u8 D_801030F0[];
 extern u16 D_80103160;
 extern u16 D_80103162;
 extern u16 D_80103168;
@@ -27,6 +27,9 @@ extern u16 D_80103168;
 #define FUNC_800DC41C_ARG1_FLAG_40 0x40
 #define FUNC_800DC41C_ARG3_FLAG_1 0x1
 
+#define FUNC_800DBCBC_FLAG_0B_1 0x1
+#define FUNC_800DBCBC_FLAG_0B_2 0x2
+
 typedef struct {
     /** 0x00 */ u8 unk00[32];
 } func_800DC664_name;
@@ -34,6 +37,15 @@ typedef struct {
 extern func_800DC664_name D_80103010[];
 extern func_800DA984_buf_entry D_800EF718[];
 extern s32 D_800EC9FC;
+
+typedef struct {
+    /** 0x00 */ u8 *unk00;
+    /** 0x04 */ u8 pad04[0xA];
+    /** 0x0E */ u8 unk0E;
+    /** 0x0F */ u8 pad0F;
+} D_801030F0_entry;
+
+extern D_801030F0_entry D_801030F0[];
 
 typedef struct {
     /** 0x00 */ s16 unk00;
@@ -99,6 +111,19 @@ typedef struct {
     /** 0x00 */ u8 pad00[0x20];
     /** 0x20 */ s32 unk20;
 } func_800DC41C_scratch;
+
+typedef struct {
+    /** 0x00 */ u8 pad00[0x21];
+    /** 0x21 */ u8 unk21;
+    /** 0x22 */ u8 pad22;
+    /** 0x23 */ u8 unk23;
+    /** 0x24 */ u8 pad24[7];
+    /** 0x2B */ s8 unk2B;
+    /** 0x2C */ u8 pad2C[8];
+    /** 0x34 */ RECT unk34;
+    /** 0x3C */ u8 pad3C[0xA];
+    /** 0x46 */ s16 unk46;
+} func_800DBCBC_scratch;
 
 void func_800DADB4(D_80103248_entry *arg0, u16 arg1);
 void func_800DC41C(s32 arg0, u32 arg1, u8 arg2, s32 arg3, s32 arg4, s32 arg5);
@@ -340,7 +365,76 @@ void func_800DBC88(s32 a0) {
     entry->unk25 = a0;
 }
 
+#ifdef NON_MATCHING
+TSPRT *func_800DBCBC(u32 *arg0, TSPRT *arg1) {
+    func_800DBCBC_scratch *spad;
+    D_80103248_entry *entry;
+    u32 *ot;
+    u32 flags;
+    s32 count;
+    s32 x;
+    s32 y;
+    s32 i;
+
+    entry = &D_80103248[D_80103238[0]];
+    spad = (func_800DBCBC_scratch *)getScratchAddr(0xE4);
+    ot = &arg0[1];
+    if (spad->unk21 != 0) {
+        entry->unk26 = entry->unk25;
+    }
+    if (spad->unk2B != 1 && spad->unk2B != -2) {
+        return arg1;
+    }
+    if (entry->unk26 == 0) {
+        entry->unk2A = 0;
+        return arg1;
+    }
+    spad->unk46 = 0;
+    count = entry->unk2A;
+    flags = entry->unk0B;
+    if (entry->unk0C == 0 || count == 0) {
+        return arg1;
+    }
+    if (count < 0x1000) {
+        arg1 = func_800CF2D0(ot, arg1);
+    }
+    if (flags & FUNC_800DBCBC_FLAG_0B_2) {
+        x = entry->unk18 + 0xA;
+        y = entry->unk1A + 9;
+        for (i = 0; i < 3; i++) {
+            if (D_80103420[i].unk49 == 1) {
+                arg1 = func_800CEE34(ot, arg1, x, y, D_801030F0[i].unk00,
+                    D_801030F0[i].unk0E != 0 ? 7 : 0);
+                y += 0xD;
+            }
+        }
+        spad->unk34.x = entry->unk18;
+        spad->unk34.y = entry->unk1A;
+        spad->unk34.w = 0x5C;
+        spad->unk34.h = entry->unk16;
+        spad->unk23 = 8;
+        arg1 = func_800CF1C0(ot, arg1, count, 0x49);
+    }
+    if (flags & FUNC_800DBCBC_FLAG_0B_1) {
+        y = entry->unk14 + 9;
+        for (i = 3; i < 7; i++) {
+            if ((entry->unk02 >> i) & 1) {
+                arg1 = func_800CEE34(ot, arg1, 0x1C, y, D_801030F0[i].unk00, 7);
+                y += 0xD;
+            }
+        }
+        spad->unk34.x = 0x12;
+        spad->unk34.y = entry->unk14;
+        spad->unk34.w = entry->unk10;
+        spad->unk34.h = entry->unk12;
+        spad->unk23 = 8;
+        arg1 = func_800CF1C0(ot, arg1, count, 0x51);
+    }
+    return arg1;
+}
+#else
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object20", func_800DBCBC);
+#endif
 
 /**
  * @brief Decode mode bits from a1 and store type and raw value.

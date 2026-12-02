@@ -908,7 +908,9 @@ typedef struct BattleEffectSlot {
     /* 0x84 */ u8 *unk084;
     /* 0x88 */ u8 pad088[0x8C - 0x88];
     /* 0x8C */ struct BattleEffectSlot *unk08C;
-    /* 0x90 */ u8 pad090[0x9C - 0x90];
+    /* 0x90 */ u8 pad090[0x91 - 0x90];
+    /* 0x91 */ u8 unk91;
+    /* 0x92 */ u8 pad092[0x9C - 0x92];
 } BattleEffectSlot; /* 0x9C */
 
 /** @brief Per-entity battle records the effect overlays pose their models from. */

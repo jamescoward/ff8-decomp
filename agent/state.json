@@ -9,6 +9,16 @@
   "status": "matched",
   "updated": "2026-11-28"
  },
+ "asm/ovl/battle/nonmatchings/bc_object10/func_800B4BAC": {
+  "attempts": 1,
+  "best_diff": 47,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Best C (permuter/func_800B4BAC/base.c, 47 of 143 instructions differ) has the right control flow, the same call sequence and the same tail merging; the remaining differences are register allocation plus one loop-strength choice. In the target the outer slot loop keeps &D_800EF2D0 in s6 and recompute"
+  ],
+  "status": "stuck",
+  "updated": "2026-12-02"
+ },
  "asm/ovl/battle/nonmatchings/bc_object10/func_800B51F8": {
   "attempts": 1,
   "best_diff": 0,
@@ -112,6 +122,16 @@
   "status": "matched",
   "updated": "2026-11-30"
  },
+ "asm/ovl/battle/nonmatchings/bc_object10/func_800B79B8": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Advances a battle transition timer: while the state word is idle it refreshes a resource, then either seeds the 12-bit progress counter, blends two pairs of globals towards the stored start/end vectors and interpolates a distance value, or snaps them to the end values and resets the counter."
+  ],
+  "status": "matched",
+  "updated": "2026-12-02"
+ },
  "asm/ovl/battle/nonmatchings/bc_object10/func_800B7C48": {
   "attempts": 1,
   "best_diff": 0,
@@ -173,6 +193,25 @@
   "status": "matched",
   "updated": "2026-11-29"
  },
+ "asm/ovl/battle/nonmatchings/bc_object10/func_800B8BEC": {
+  "attempts": 3,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": null,
+    "best_before": 0,
+    "date": "2026-12-02",
+    "status": "stuck"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "n/a",
+   "out of time before round 3"
+  ],
+  "status": "stuck",
+  "updated": "2026-12-02"
+ },
  "asm/ovl/battle/nonmatchings/bc_object10/func_800B91E4": {
   "attempts": 1,
   "best_diff": 0,
@@ -182,6 +221,16 @@
   ],
   "status": "matched",
   "updated": "2026-11-28"
+ },
+ "asm/ovl/battle/nonmatchings/bc_object10/func_800B921C": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "none, matched."
+  ],
+  "status": "stuck",
+  "updated": "2026-12-02"
  },
  "asm/ovl/battle/nonmatchings/bc_object10/func_800B9518": {
   "attempts": 2,
@@ -421,6 +470,16 @@
   "status": "matched",
   "updated": "2026-12-01"
  },
+ "asm/ovl/battle/nonmatchings/bc_object12/func_800BFE1C": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Nothing differs; the function matches exactly. The two private INCLUDE_ASM helpers are declared in bc_object12.h rather than static because a static declaration for an asm-defined function adds new compiler warnings."
+  ],
+  "status": "stuck",
+  "updated": "2026-12-02"
+ },
  "asm/ovl/battle/nonmatchings/bc_object12/func_800BFF38": {
   "attempts": 1,
   "model": "sonnet",
@@ -508,6 +567,16 @@
   ],
   "status": "matched",
   "updated": "2026-11-29"
+ },
+ "asm/ovl/battle/nonmatchings/bc_object13/func_800C372C": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Returns a sound parameter value chosen by index, with special cases for battle effect slots, flags, random values and a couple of imported helpers."
+  ],
+  "status": "matched",
+  "updated": "2026-12-02"
  },
  "asm/ovl/battle/nonmatchings/bc_object13/func_800C39F8": {
   "attempts": 1,
@@ -1005,6 +1074,17 @@
   "status": "matched",
   "updated": "2026-11-30"
  },
+ "asm/ovl/battle/nonmatchings/bc_object18/func_800D33F8": {
+  "attempts": 1,
+  "best_diff": 81,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Advances a battle timer and a second countdown, draws a scratchpad sprite rectangle while the timer is active, and updates up to three table entries' command bytes based on a scratchpad flag and popcounts of their bitmasks.",
+   "NON_MATCHING block reverted in orchestrator check: it declared a second D_80103420_Struct in bc_object18.c while bc_object17.h already has one. Using the shared type needs bc_object18.c's conflicting prototypes for func_800D3044, func_800D2F14 and func_800D422C reconciled first. The C itself behaves like the asm."
+  ],
+  "status": "stuck",
+  "updated": "2026-12-02"
+ },
  "asm/ovl/battle/nonmatchings/bc_object18/func_800D3C14": {
   "attempts": 1,
   "best_diff": 0,
@@ -1076,6 +1156,16 @@
   ],
   "status": "nonmatching",
   "updated": "2026-12-01"
+ },
+ "asm/ovl/battle/nonmatchings/bc_object18/func_800D5840": {
+  "attempts": 1,
+  "best_diff": 92,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Draws the command-name list for the current battle command, with fade and slide effects, then draws its frame and optional command description."
+  ],
+  "status": "nonmatching",
+  "updated": "2026-12-02"
  },
  "asm/ovl/battle/nonmatchings/bc_object18/func_800D5B3C": {
   "attempts": 1,
@@ -1201,6 +1291,16 @@
   "status": "skipped",
   "updated": "2026-11-29"
  },
+ "asm/ovl/battle/nonmatchings/bc_object20/func_800DBCBC": {
+  "attempts": 1,
+  "best_diff": 128,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Draws the entity's active command and status glyphs into two layers of the battle OT, using per-entry tables and the shared scratchpad RECT."
+  ],
+  "status": "nonmatching",
+  "updated": "2026-12-02"
+ },
  "asm/ovl/battle/nonmatchings/bc_object20/func_800DBF9C": {
   "attempts": 1,
   "best_diff": 15,
@@ -1220,6 +1320,16 @@
   ],
   "status": "nonmatching",
   "updated": "2026-11-28"
+ },
+ "asm/ovl/battle/nonmatchings/bc_object20/func_800DC0CC": {
+  "attempts": 1,
+  "best_diff": 71,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "The drawing loop, switch and mask are structurally right, but gcc puts the scratchpad pointer in a3/s2 and the mask in t8 where the target has the scratchpad pointer dying after the flag reads (rematerialised for the colour into s3) and the mask in t5, which also shifts the loop's constant registers"
+  ],
+  "status": "stuck",
+  "updated": "2026-12-02"
  },
  "asm/ovl/battle/nonmatchings/bc_object20/func_800DC334": {
   "attempts": 1,
@@ -1452,6 +1562,16 @@
   ],
   "status": "matched",
   "updated": "2026-11-30"
+ },
+ "asm/ovl/battle/nonmatchings/bc_object9/func_800B3C2C": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "none"
+  ],
+  "status": "stuck",
+  "updated": "2026-12-02"
  },
  "asm/ovl/battle/nonmatchings/bc_object9/func_800B42B4": {
   "attempts": 1,

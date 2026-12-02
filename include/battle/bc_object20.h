@@ -2,6 +2,7 @@
 #define BATTLE_BC_OBJECT20_H
 
 #include "common.h"
+#include "ui/sprite.h"
 
 typedef struct {
     /** 0x00 */ u8 unk0[8];
@@ -38,6 +39,8 @@ u16 func_800DA62C(s32 arg0);
 void func_800DA3F0(s32, s32, s32, s32, s32, s32);
 
 void func_800DC0CC(void);
+
+TSPRT *func_800DBCBC(u32 *arg0, TSPRT *arg1);
 
 void func_800DA5AC(void);
 

@@ -40,6 +40,8 @@ typedef struct {
     /** 0x69 */ u8 pad69[3];
 } D_80103420_Struct;
 
+extern D_80103420_Struct D_80103420[];
+
 extern void func_800D0F74(void);
 extern void func_800D0814(s32 arg0, s32 arg1);
 

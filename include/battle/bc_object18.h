@@ -16,7 +16,9 @@ typedef struct {
 } func_800D568C_entry;
 
 typedef struct {
-    /** 0x00 */ u8 unk00[0xC];
+    /** 0x00 */ u8 pad00[4];
+    /** 0x04 */ func_800D5580_arg2 *unk04;
+    /** 0x08 */ u8 pad08[4];
     /** 0x0C */ func_800D568C_entry *unk0C;
     /** 0x10 */ s16 unk10;
     /** 0x12 */ u8 unk12;
@@ -51,7 +53,7 @@ void func_800D475C(void);
 TSPRT *func_800D5580(void *arg0, TSPRT *arg1, func_800D5580_arg2 *arg2, u8 *arg3);
 TSPRT *func_800D60F4(u32 *arg0, TSPRT *arg1);
 
-void func_800D5840(s32 a0, s32 a1);
+TSPRT *func_800D5840(u32 *arg0, TSPRT *arg1);
 void func_800D5B3C(void);
 void func_800D5C28(s32 a0, void (*a1)(), void (*a2)(), void (*a3)());
 void func_800D5C60(s16 *arg0);
