@@ -252,6 +252,16 @@
   "status": "matched",
   "updated": "2026-11-30"
  },
+ "asm/ovl/battle/nonmatchings/bc_object10/func_800B9BF8": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "nothing left; the last differences were gcc's scheduling of the `arg0->unkC` load around the two entry stores (fixed by writing the store to offset 0x00 before the one to offset 0x01) and the shared `return 0` reached by both increment paths (fixed by moving `arg0->unkD++` into cases 0 and 1 and usi"
+  ],
+  "status": "stuck",
+  "updated": "2026-12-02"
+ },
  "asm/ovl/battle/nonmatchings/bc_object10/func_800BAAC8": {
   "attempts": 1,
   "best_diff": 0,
@@ -319,6 +329,15 @@
   ],
   "status": "matched",
   "updated": "2026-12-01"
+ },
+ "asm/ovl/battle/nonmatchings/bc_object11/func_800BC060": {
+  "attempts": 1,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "out of time before round 3"
+  ],
+  "status": "stuck",
+  "updated": "2026-12-02"
  },
  "asm/ovl/battle/nonmatchings/bc_object11/func_800BC88C": {
   "attempts": 1,
@@ -499,6 +518,15 @@
   "status": "matched",
   "updated": "2026-11-30"
  },
+ "asm/ovl/battle/nonmatchings/bc_object12/func_800C07B4": {
+  "attempts": 1,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "out of time before round 3"
+  ],
+  "status": "stuck",
+  "updated": "2026-12-02"
+ },
  "asm/ovl/battle/nonmatchings/bc_object12/func_800C0BB8": {
   "attempts": 1,
   "best_diff": 0,
@@ -568,6 +596,17 @@
   "status": "matched",
   "updated": "2026-11-29"
  },
+ "asm/ovl/battle/nonmatchings/bc_object13/func_800C2CBC": {
+  "attempts": 1,
+  "best_diff": 4,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "All function instructions now match; the remaining diff is the two jump-table relocations, because maspsx binds the case label before the inserted mflo/div hazard nop, so the table's divide entry points one instruction early (one byte differs in the built overlay). I tried removing the stray NOP() a",
+   "C in permuter/func_800C2CBC/base.c matches every instruction; the one byte left is a jump-table entry for the 'acc /= val' case, which points one instruction early because maspsx places that case's label before the hazard nop it inserts after the preceding mult/mflo case. Needs a maspsx fix, which the loop does not make."
+  ],
+  "status": "skipped",
+  "updated": "2026-12-02"
+ },
  "asm/ovl/battle/nonmatchings/bc_object13/func_800C372C": {
   "attempts": 1,
   "best_diff": 0,
@@ -589,15 +628,24 @@
   "updated": "2026-12-01"
  },
  "asm/ovl/battle/nonmatchings/bc_object13/func_800C4114": {
-  "attempts": 2,
+  "attempts": 3,
   "best_diff": 0,
-  "model": "deepseek-v4-pro",
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": 0,
+    "date": "2026-12-02",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
   "notes": [
    "nothing left; the only thing that held the match was gcc folding the final `if (byte == 0xFF) return 2; return 0;` into a branchless `(byte == 0xFF) << 1`. Writing that check inside the outer `if` (with the function's `return 0` after it) makes the same two-return diamond compile to the original bra",
-   "out of time before round 3"
+   "out of time before round 3",
+   "Advances a per-effect counter and command pointer, spawning and submitting an effect on the matching command, then reports completion when the next command byte is the end marker."
   ],
-  "status": "stuck",
-  "updated": "2026-11-30"
+  "status": "matched",
+  "updated": "2026-12-02"
  },
  "asm/ovl/battle/nonmatchings/bc_object13/func_800C4228": {
   "attempts": 1,
@@ -718,6 +766,15 @@
   ],
   "status": "matched",
   "updated": "2026-11-28"
+ },
+ "asm/ovl/battle/nonmatchings/bc_object14/func_800C675C": {
+  "attempts": 1,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "diff.sh still shows two differences because the target names the last ordering-table tag `D_800F606C`, while the struct form emits `D_800F1BE8 + 0x4484`; both resolve to the same address and `make verify-battle` reports Match. Named literal prim-buffer sizes fold to shifts and lose the target's `mul"
+  ],
+  "status": "stuck",
+  "updated": "2026-12-02"
  },
  "asm/ovl/battle/nonmatchings/bc_object14/func_800C6C44": {
   "attempts": 1,
@@ -1044,6 +1101,16 @@
   "status": "nonmatching",
   "updated": "2026-11-30"
  },
+ "asm/ovl/battle/nonmatchings/bc_object17/func_800D26C4": {
+  "attempts": 1,
+  "best_diff": 186,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Draws a shaded, clamped-width sprite for one battle object, picking its two colours from per-shade colour tables (with a blinking modulation) and recording its rectangle in the scratchpad before emitting the primitive."
+  ],
+  "status": "nonmatching",
+  "updated": "2026-12-02"
+ },
  "asm/ovl/battle/nonmatchings/bc_object17/func_800D2F14": {
   "attempts": 1,
   "best_diff": 82,
@@ -1100,10 +1167,11 @@
   "best_diff": 0,
   "model": "deepseek-v4.1-flash",
   "notes": [
-   "out of time before round 2"
+   "out of time before round 2",
+   "Near match (3 instructions, induction-pointer offset) in permuter/func_800D3D4C/base_w.c, but the target passes the fifth argument of func_800A5F24 as an untruncated int (and with -129), while func_800A5F24 is defined in bc_object3.c with a u16 parameter; making it s32 breaks bc_object3. A match needs a person to decide how that call is declared."
   ],
-  "status": "stuck",
-  "updated": "2026-11-29"
+  "status": "skipped",
+  "updated": "2026-12-02"
  },
  "asm/ovl/battle/nonmatchings/bc_object18/func_800D4038": {
   "attempts": 1,
@@ -1282,6 +1350,16 @@
   ],
   "status": "matched",
   "updated": "2026-11-29"
+ },
+ "asm/ovl/battle/nonmatchings/bc_object20/func_800DAA30": {
+  "attempts": 2,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "out of time before round 2"
+  ],
+  "status": "stuck",
+  "updated": "2026-12-02"
  },
  "asm/ovl/battle/nonmatchings/bc_object20/func_800DB1BC": {
   "attempts": 0,
