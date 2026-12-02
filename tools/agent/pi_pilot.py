@@ -174,7 +174,10 @@ def run_pi(prompt, model, timeout, log_path):
     jsonl_path = os.path.splitext(log_path)[0] + ".jsonl"
     with open(jsonl_path, "w") as out:
         try:
-            code = run(cmd, stdout=out, stderr=subprocess.STDOUT, timeout=timeout).returncode
+            # pi reads stdin to the end before it starts, so an inherited stdin that
+            # never closes would leave it waiting until the timeout.
+            code = run(cmd, stdin=subprocess.DEVNULL, stdout=out, stderr=subprocess.STDOUT,
+                       timeout=timeout).returncode
         except subprocess.TimeoutExpired:
             code = None
     cost, reply, other = 0.0, "", []
