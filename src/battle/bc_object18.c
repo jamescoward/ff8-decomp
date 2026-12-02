@@ -9,11 +9,31 @@
 #include "psxsdk/libetc.h"
 #include "ui/text.h"
 
+typedef struct {
+    /** 0x0 */ s16 unk0;
+    /** 0x2 */ s16 unk2;
+    /** 0x4 */ s16 unk4;
+    /** 0x6 */ u8 unk6;
+    /** 0x7 */ u8 unk7;
+} D_80103240_Struct;
+
+typedef struct {
+    /** 0x00 */ u8 pad00[0xC];
+    /** 0x0C */ u32 unk0C;
+    /** 0x10 */ u32 unk10;
+    /** 0x14 */ u8 pad14[0x35];
+    /** 0x49 */ u8 unk49;
+    /** 0x4A */ u8 pad4A[8];
+    /** 0x52 */ u8 unk52;
+    /** 0x53 */ u8 unk53;
+    /** 0x54 */ u8 pad54[0x18];
+} D_80103420_Struct;
+
 extern u8 D_80102E40[];
 extern u8 D_80102E70[];
 extern u8 D_80102E78[];
-extern u8 D_80103240[];
-extern u8 D_80103420[];
+extern D_80103240_Struct D_80103240;
+extern D_80103420_Struct D_80103420[];
 extern u8 D_8007873E[];
 void func_800D0760(s32, s32, s32, s32);
 void func_800CF33C(void);
@@ -28,6 +48,7 @@ void func_800D3A00(void);
 void func_800A5F24(s32, s32);
 void func_800A2360(s32);
 s32 func_800D5F98(void);
+u8 func_800D3344(D_80103420_Struct *arg0);
 
 #ifndef NON_MATCHING
 TSPRT *func_800D568C(u32 *arg0, TSPRT *arg1, D_80103308_Struct *arg2);
@@ -61,6 +82,11 @@ extern D_80102F30_Struct D_80102F30;
 #define FUNC_800D60F4_FLAG_1E_40 0x40
 #define FUNC_800D60F4_FLAG_1E_800 0x800
 
+#define FUNC_800D33F8_FLAG_14_80 0x80
+#define FUNC_800D33F8_UNK_1000 0x1000
+#define FUNC_800D33F8_UNK_199 0x199
+#define FUNC_800D33F8_UNK_155 0x155
+
 typedef struct {
     /** 0x00 */ u8 pad0[0x1E];
     /** 0x1E */ u16 unk1E;
@@ -75,6 +101,16 @@ typedef struct {
     /** 0x00 */ u8 pad00[0x2B];
     /** 0x2B */ s8 unk2B;
 } func_800D5B3C_scratch;
+
+typedef struct {
+    /** 0x00 */ u8 pad00[0x14];
+    /** 0x14 */ u16 unk14;
+    /** 0x16 */ u8 pad16[0x1E];
+    /** 0x34 */ s16 unk34;
+    /** 0x36 */ s16 unk36;
+    /** 0x38 */ s16 unk38;
+    /** 0x3A */ s16 unk3A;
+} func_800D33F8_scratch;
 
 typedef struct {
     /** 0x00 */ u8 pad00[0x21];
@@ -197,12 +233,11 @@ void func_800D325C(void) {
  * @param a1 Command parameter (stored at offset 6 if a0 != 0).
  */
 void func_800D32E8(s32 a0, s32 a1) {
-    s32 base = (s32)D_80103240;
-    *(u8 *)(base + 7) = a0;
+    D_80103240.unk7 = a0;
     if (a0 == 0) {
-        *(s16 *)D_80103240 = 0;
+        D_80103240.unk0 = 0;
     } else {
-        *(u8 *)(base + 6) = a1;
+        D_80103240.unk6 = a1;
     }
 }
 
@@ -215,16 +250,16 @@ void func_800D32E8(s32 a0, s32 a1) {
  * @param bit Bit position to test (0-63, masked to 6 bits).
  * @return 1 if bit is set, 0 otherwise.
  */
-s32 func_800D330C(u8 *a0, s32 bit) {
-    s32 word;
-    s32 mask;
+s32 func_800D330C(D_80103420_Struct *arg0, s32 bit) {
+    u32 word;
+    u32 mask;
     s32 result;
     bit &= 0x3F;
     if (bit >= 32) {
-        word = *(s32 *)(a0 + 0x10);
+        word = arg0->unk10;
         bit &= 0x1F;
     } else {
-        word = *(s32 *)(a0 + 0xC);
+        word = arg0->unk0C;
         bit &= 0x1F;
     }
     mask = 1 << bit;
@@ -253,7 +288,90 @@ s32 func_800D33C0(s32 val) {
     return count;
 }
 
+#ifdef NON_MATCHING
+void func_800D33F8(void) {
+    D_80103240_Struct *state;
+    D_80103420_Struct *entry;
+    func_800D33F8_scratch *spad;
+    u16 flags;
+    u32 mask;
+    s32 found;
+    s32 count;
+    s32 i;
+    s32 value;
+
+    state = &D_80103240;
+    entry = D_80103420;
+    spad = (func_800D33F8_scratch *)getScratchAddr(0xE4);
+    flags = spad->unk14;
+    if (state->unk7 != 0) {
+        value = state->unk0 + FUNC_800D33F8_UNK_199;
+        if (value < FUNC_800D33F8_UNK_1000) {
+            func_800D5D08(5, 3);
+        } else {
+            value = FUNC_800D33F8_UNK_1000;
+            func_800D5D08(5, 2);
+        }
+        state->unk0 = value;
+        state->unk2 = value;
+    } else {
+        state->unk0 = 0;
+        state->unk4 = 0;
+    }
+    if (state->unk4 != 0) {
+        state->unk4 -= FUNC_800D33F8_UNK_155;
+        func_800D5DD8(7);
+        if (state->unk4 < 0) {
+            state->unk4 = 0;
+        }
+    }
+    state->unk7 = 0;
+    if (state->unk0 != 0) {
+        spad->unk34 = 218;
+        spad->unk36 = 164;
+        spad->unk38 = 94;
+        spad->unk3A = 52;
+        func_800D5C60(&spad->unk34);
+    }
+    if (flags & FUNC_800D33F8_FLAG_14_80) {
+        mask = 0;
+        found = 0;
+        for (i = 0; i < 3; i++) {
+            count = 0;
+            if (entry[i].unk49 != 0) {
+                mask |= entry[i].unk0C;
+                count = func_800D33C0(mask);
+                mask |= entry[i].unk10;
+                count += func_800D33C0(mask);
+            }
+            if (count >= 2) {
+                found = 1;
+            }
+        }
+        if (state->unk0 == FUNC_800D33F8_UNK_1000 && found) {
+            for (i = 0; i < 3; i++) {
+                if (entry[i].unk49 != 0) {
+                    entry[i].unk53 = entry[i].unk52;
+                    entry[i].unk52 = func_800D3344(&entry[i]);
+                }
+            }
+            state->unk4 = FUNC_800D33F8_UNK_1000;
+        }
+    } else if (state->unk0 != 0) {
+        for (i = 0; i < 3; i++) {
+            if (entry[i].unk49 != 0) {
+                if ((entry[i].unk0C | entry[i].unk10) != 0) {
+                    if (func_800D330C(&entry[i], entry[i].unk52) == 0) {
+                        entry[i].unk52 = func_800D3344(&entry[i]);
+                    }
+                }
+            }
+        }
+    }
+}
+#else
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object18", func_800D33F8);
+#endif
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object18", func_800D365C);
 
@@ -286,13 +404,12 @@ INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object18", func_800D3A00);
  * and calls func_800D33F8 to start processing.
  */
 void func_800D3BB8(void) {
-    s32 base = (s32)D_80103240;
-    *(u8 *)(base + 7) = 0;
-    *(u8 *)(base + 6) = 0;
-    *(u16 *)(base) = 0;
-    *(u16 *)(base + 2) = 0;
-    *(u8 *)(base + 6) = 0;
-    *(u16 *)(base + 4) = 0;
+    D_80103240.unk7 = 0;
+    D_80103240.unk6 = 0;
+    D_80103240.unk0 = 0;
+    D_80103240.unk2 = 0;
+    D_80103240.unk6 = 0;
+    D_80103240.unk4 = 0;
     func_800D5C28(5, func_800D33F8, func_800D3A00, NULL);
     func_800D33F8();
 }
