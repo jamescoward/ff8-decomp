@@ -479,3 +479,14 @@ Decisions made during the run:
 - `make full`: Match for every binary.
 - Matches per model: deepseek-v4.1-flash 0 of 0 tried. No size-band, second-run or hint-round figures, and no review rejections.
 - Cost: pi $0.00, review $0.00.
+
+## Run summary (2026-12-03, run 17)
+
+- Functions given to workers: 43 in 4 batches, all to deepseek-v4.1-flash through pi, all in the battle overlay. 35 matched, 5 went in as NON_MATCHING (func_800E01C8, func_800CF33C, func_800D60A0, func_800CF164, func_800DDF98, all `$gp` scratchpad functions), 3 stuck (func_800B3650, func_800D121C, func_800B650C). None skipped.
+- Matches per model: deepseek-v4.1-flash 35 of 43.
+- Match rate by size: under 0x100, 32 of 40; 0x100-0x300, 3 of 3 (the three byte-identical 0x19c particle steppers in bc_object16); larger, none tried.
+- Every match came from the first flash run (all but three in its first round). The second flash run matched nothing the first missed. One hint round (func_800B650C, a byte match that failed review over a word-wide cast on `BattleTint`) ran out of time and stayed stuck.
+- Review: the driver's Opus fixer cleaned 16 byte matches before they were accepted, mostly by retyping prototypes and globals (raw `u8[]` globals and `*(s32 *)` reads turned into typed fields), moving prototypes into owners' headers, and naming flags. The orchestrator's own check fixed two things: three two-line `//` comments in bc_object16 became `/** */` blocks, and `func_800D9018` and `func_800DD80C` got their missing static prototypes.
+- Shared headers: `include/effect.h` changed three times (`EffectMesh.unk00C` became a u16/s16 union, `EffectMesh` got `unk008`, `EffectPart` got `unk001`/`unk003`). `make split EFFECTS=all && make verify EFFECTS=all` was run at the end.
+- Copies: `tools/dedup/propagate.py` found two copies in effect_191, of func_800BC818 and func_800BC9C8. One didn't build as a copy, and the other's target lacks a prototype, so no copies went in. It also needs a `make split` after the batches, or it fails on matched functions whose asm is still under `nonmatchings/`.
+- Cost: pi $2.19, review $16.26 (batches $2.00 + $14.35, hint round $0.19 + $1.91), so $0.53 per matched function.
