@@ -173,6 +173,11 @@ typedef struct func_800B8798_arg0 {
     /** 0x0C */ s16 unkC;
 } func_800B8798_arg0;
 
+typedef struct func_800B8810_arg0 {
+    /** 0x00 */ s32 unk0;
+    /** 0x04 */ func_800B8A98_Node *unk4;
+} func_800B8810_arg0;
+
 typedef struct func_800B789C_node {
     /** 0x00 */ u8 pad0[0xC];
     /** 0x0C */ func_800B7C48_entry *unkC;
@@ -197,6 +202,7 @@ func_800B8A98_Node *func_800B890C(func_800B88A0_arg0 *arg0);
 s32 func_800B8944(func_800B88A0_arg0 *arg0, func_800B8A98_Node **arg1, s32 arg2);
 
 static func_800B8754_entry *func_800B8754(func_800B8798_arg0 *arg0);
+static void func_800B8B98(s32 arg0, func_800B8A98_Node **arg1);
 
 typedef struct D_800F05F0_Entry {
     /** 0x00 */ u8 unk0;
@@ -1000,8 +1006,8 @@ void func_800B87E4(s32 *a0) {
  *
  * @param a0 Pointer to a structure with a word at +0 and data at +4.
  */
-void func_800B8810(s32 *a0) {
-    func_800B8B98(*a0, (s32)a0 + 4);
+void func_800B8810(func_800B8810_arg0 *arg0) {
+    func_800B8B98(arg0->unk0, &arg0->unk4);
 }
 
 /**
@@ -1186,7 +1192,25 @@ s32 func_800B8B60(s32 a0, s32 *a1) {
     return count;
 }
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object10", func_800B8B98);
+static void func_800B8B98(s32 arg0, func_800B8A98_Node **arg1) {
+    func_800B8A98_Node *head;
+    func_800B8A98_Node *next;
+    func_800B8A98_Node *tail;
+
+    head = *arg1;
+    if (head != NULL) {
+        next = head->unk0;
+        if (next != NULL) {
+            head->unk0 = next->unk0;
+            next->unk0 = NULL;
+            tail = *arg1;
+            while (tail->unk0 != NULL) {
+                tail = tail->unk0;
+            }
+            tail->unk0 = next;
+        }
+    }
+}
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object10", func_800B8BEC);
 
