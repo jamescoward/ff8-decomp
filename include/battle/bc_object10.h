@@ -41,6 +41,8 @@ void func_800B8870(u8 *a0, s32 count);
 /** @brief Allocate a handler for @c func_800B8BEC and store its parameters. */
 void func_800B8F4C(s32 a0);
 
+void func_800B8FE4(s32 arg0);
+
 void func_800B6A9C(void);
 void func_800B6954(void);
 

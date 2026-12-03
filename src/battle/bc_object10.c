@@ -31,6 +31,16 @@ typedef struct {
     /** 0x4 */ s16 unk4;
 } func_800B7C48_vec;
 
+typedef struct D_800E3DA8_entry {
+    /** 0x00 */ u8 pad0[0xC];
+    /** 0x0C */ s16 unkC;
+    /** 0x0E */ s16 unkE;
+    /** 0x10 */ u8 unk10;
+    /** 0x11 */ u8 unk11;
+} D_800E3DA8_entry;
+
+extern D_800E3DA8_entry *D_800E3DA8;
+
 #define D_800EF828_COUNT 2
 #define D_800F0290_CLEAR_COUNT 8
 #define D_800EF724_FLAG_8000 0x8000
@@ -83,7 +93,6 @@ extern u8 *D_800F082C;
 extern func_800B2A84_List D_800F0830;
 extern u8 D_800F0840[];
 extern u8 D_800F1668[];
-extern u8 D_800E3DA8[];
 extern u8 D_800F0854[];
 extern u16 D_800F0856;
 extern u8 D_800F0858;
@@ -945,6 +954,7 @@ void func_800B86C0(u8 *a0, u8 *a1, u8 *a2, s32 a3) {
 
 
 void func_800B8BEC(void);
+void func_800B8E2C(void);
 void func_800B9078(void);
 
 void func_800B872C(func_800B872C_arg0 *arg0) {
@@ -1252,7 +1262,20 @@ void func_800B8F98(s32 a0) {
     }
 }
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object10", func_800B8FE4);
+void func_800B8FE4(s32 arg0) {
+    D_800E3DA8_entry *entry;
+    D_800E3DA8_entry *entry2;
+
+    if (D_800E3DA8 == NULL) {
+        entry = func_800B2C58(func_800B8E2C);
+        D_800E3DA8 = entry;
+        entry->unkC = 1;
+        entry->unk10 = 0;
+        entry2 = D_800E3DA8;
+        entry->unkE = arg0;
+        entry2->unk11 = 0xFF;
+    }
+}
 
 
 /**
@@ -1265,14 +1288,14 @@ INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object10", func_800B8FE4);
  * @param a0 Value to store at entry offset 0xE.
  */
 void func_800B9048(s32 a0) {
-    s32 ptr = *(s32 *)D_800E3DA8;
-    if (ptr != 0) {
-        s32 ptr2;
-        *(u8 *)(ptr + 0x10) = 0xFF;
-        ptr2 = *(s32 *)D_800E3DA8;
-        *(u16 *)(ptr + 0xC) = 0;
-        *(u16 *)(ptr + 0xE) = a0;
-        *(u8 *)(ptr2 + 0x11) = 0;
+    D_800E3DA8_entry *entry = D_800E3DA8;
+    if (entry != NULL) {
+        D_800E3DA8_entry *entry2;
+        entry->unk10 = 0xFF;
+        entry2 = D_800E3DA8;
+        entry->unkC = 0;
+        entry->unkE = a0;
+        entry2->unk11 = 0;
     }
 }
 
