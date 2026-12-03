@@ -23,7 +23,6 @@ void func_800D3044(s32, s32);
 void func_800D3164(void);
 void func_800D1A20(void);
 void func_800D2F14(void);
-void func_800D5D08(s32, s32);
 void func_800D33F8(void);
 void func_800D3A00(void);
 void func_800A5F24(s32, s32);
@@ -154,6 +153,14 @@ typedef struct func_800D6294_entry {
     /** 0x12 */ u8 unk12;
     /** 0x13 */ u8 unk13;
 } func_800D6294_entry;
+
+typedef struct {
+    /** 0x00 */ u8 pad00[0x10];
+    /** 0x10 */ s8 unk10;
+    /** 0x11 */ s8 unk11;
+    /** 0x12 */ u8 unk12;
+    /** 0x13 */ s8 unk13;
+} func_800D5D08_entry;
 
 typedef struct {
     /** 0x00 */ u8 pad00[0x14];
@@ -873,7 +880,25 @@ s32 func_800D5CE4(s32 a0) {
     return *(s8 *)(base + 0x10);
 }
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object18", func_800D5D08);
+void func_800D5D08(s32 arg0, s32 arg1) {
+    func_800D5D08_entry *entry;
+
+    entry = (func_800D5D08_entry *)D_80102E78;
+    entry += arg0;
+    if (arg1 > 0) {
+        if (entry->unk10 == 1) {
+            entry->unk13 = arg1;
+        } else {
+            entry->unk10 = arg1;
+        }
+        entry->unk11 = arg1;
+        entry->unk12 = 1;
+    } else {
+        entry->unk10 = -1;
+        entry->unk11 = -1;
+        entry->unk12 = 1;
+    }
+}
 
 /**
  * @brief Store a byte into an array element at stride 20.

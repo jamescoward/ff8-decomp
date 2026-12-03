@@ -23,7 +23,6 @@ extern s16 D_801031A0;
 extern s16 D_80103198[];
 extern u8 D_80103190[];
 extern u8 D_80103191[];
-void func_800D5D08(s32, s32);
 void func_800DF4E4(void);
 void func_800DF718(void);
 
