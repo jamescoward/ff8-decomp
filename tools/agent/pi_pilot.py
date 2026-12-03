@@ -6,6 +6,10 @@ checked here, not trusted: the diff may only touch src/, include/ and the EFFECT
 the Makefile, tools/agent/lint.py must pass, and make verify-<binary> must report a match.
 A reviewer command (default: Opus through the claude CLI) then reads the diff against
 agent/review.md. If review or a check fails, the reasons go back to pi for another round.
+When review rejects a change that already matches, a fixer (default: Opus through the
+claude CLI, allowed to edit src/ and include/ and to build, lint and diff) first tries to
+apply the findings itself, once per driver run (--fixes). Its version goes through the
+same checks and review; if it fails the checks, the worker's version is put back.
 
 By default nothing is committed: a function that passes is left in the working tree. With
 --commit, a pass is committed (staged by name, no attribution lines) and the result goes
@@ -19,7 +23,9 @@ orchestrator can keep its records between functions.
 Usage:
     python3 tools/agent/pi_pilot.py [--key KEY] [--model M] [--rounds N] [--tries N]
                                     [--hint TEXT] [--timeout SECONDS] [--function-minutes M]
-                                    [--review-cmd CMD | --no-review] [--commit | --record]
+                                    [--review-cmd CMD | --no-review] [--fixes N]
+                                    [--fix-timeout SECONDS] [--fix-cmd CMD]
+                                    [--commit | --record]
                                     [--dry-run]
     python3 tools/agent/pi_pilot.py --batch N [--max-minutes M] [same options, no --key]
 
@@ -64,6 +70,14 @@ DEFAULT_MODEL = "opencode-go/deepseek-v4.1-flash"
 # its instructions come from the file the driver writes ({system}).
 DEFAULT_REVIEW_CMD = ("claude -p --model opus --output-format json --tools '' "
                       "--strict-mcp-config --no-session-persistence --system-prompt-file {system}")
+# The fixer edits src/ and include/ and may build, lint and diff, nothing else.
+DEFAULT_FIX_CMD = ("claude -p --model opus --output-format json --strict-mcp-config "
+                   "--no-session-persistence --tools Read,Edit,Write,Grep,Glob,Bash "
+                   "--permission-mode dontAsk --allowedTools 'Read Grep Glob "
+                   "Edit(src/**) Edit(include/**) Write(src/**) Write(include/**) "
+                   "Bash(make verify-*) Bash(python3 tools/agent/lint.py*) "
+                   "Bash(python3 tools/diff_func.py*) Bash(git diff*)' "
+                   "--system-prompt-file {system}")
 ALLOWED_PREFIXES = ("src/", "include/")
 AGENT_FILES = ("agent/state.json", "agent/pilot.md")
 DIFF_RUNS = 30
@@ -92,6 +106,29 @@ def descendants(pid):
             out.append(child)
             todo.append(child)
     return out
+
+
+def run_tree(cmd, timeout, input=None, **kw):
+    """Run cmd, with input on its stdin if given. Returns its exit status, or None when
+    it ran out of time and it and every process it started were killed."""
+    if input is not None:
+        kw["stdin"] = subprocess.PIPE
+    proc = subprocess.Popen(cmd, cwd=ROOT, text=True, **kw)
+    try:
+        if input is not None:
+            proc.stdin.write(input)
+            proc.stdin.close()
+        return proc.wait(timeout=timeout)
+    except subprocess.TimeoutExpired:
+        # Agents run their tools in shells of their own, so killing the agent alone would
+        # leave a build it started (a make full, say) rewriting asm/ and build/.
+        for pid in [proc.pid] + descendants(proc.pid):
+            try:
+                os.kill(pid, signal.SIGKILL)
+            except ProcessLookupError:
+                pass
+        proc.wait()
+        return None
 
 
 def git_changes():
@@ -227,20 +264,8 @@ def run_pi(prompt, model, timeout, log_path):
     with open(jsonl_path, "w") as out:
         # pi reads stdin to the end before it starts, so an inherited stdin that never
         # closes would leave it waiting until the timeout.
-        proc = subprocess.Popen(cmd, cwd=ROOT, text=True, stdin=subprocess.DEVNULL,
-                                stdout=out, stderr=subprocess.STDOUT)
-        try:
-            code = proc.wait(timeout=timeout)
-        except subprocess.TimeoutExpired:
-            code = None
-            # pi runs its tools in shells of their own, so killing pi alone would leave a
-            # build it started (a make full, say) rewriting asm/ and build/ after the round.
-            for pid in [proc.pid] + descendants(proc.pid):
-                try:
-                    os.kill(pid, signal.SIGKILL)
-                except ProcessLookupError:
-                    pass
-            proc.wait()
+        code = run_tree(cmd, timeout, stdin=subprocess.DEVNULL, stdout=out,
+                        stderr=subprocess.STDOUT)
     cost, reply, other, error = read_session(jsonl_path)
     with open(log_path, "w") as log:
         log.write((reply or "\n".join(other)) + "\n")
@@ -387,6 +412,86 @@ def review(item, review_cmd, log_path):
     return m.group(1).lower() == "accept", out, cost
 
 
+def fix_system_prompt():
+    parts = ["You fix review findings in a matching decompilation of Final Fantasy VIII. A "
+             "worker wrote C that compiles to exactly the original bytes, and a reviewer "
+             "rejected it for breaking project rules. Change the C so that it keeps every "
+             "rule below and still matches. The project rules are AGENTS.md, "
+             "CONTRIBUTING.md and agent/review.md:"]
+    for path in ("AGENTS.md", "CONTRIBUTING.md", "agent/review.md"):
+        parts.append("# %s\n\n%s" % (path, open(os.path.join(ROOT, path)).read()))
+    parts.append(
+        "How to work:\n"
+        "- Edit only files under src/ and include/. Keep the change to what the findings "
+        "ask for.\n"
+        "- After each change run `make verify-<binary>`; it must report Match for that "
+        "binary. Run `python3 tools/agent/lint.py --base HEAD`; it must report no errors.\n"
+        "- Don't run git commands other than `git diff`, and don't run make full or make "
+        "split.\n"
+        "- If a finding can't be fixed without losing the match, leave it as it is and "
+        "say why.\n"
+        "- Finish with a short report: each finding, and whether you fixed it.")
+    path = os.path.join(LOG_DIR, "fix-system.txt")
+    with open(path, "w") as f:
+        f.write("\n\n".join(parts))
+    return path
+
+
+def snapshot():
+    """The worker's change under src/, include/ and the Makefile, to put back later."""
+    files = {}
+    for status, path in git_changes():
+        if path.startswith(ALLOWED_PREFIXES) or path == "Makefile":
+            full = os.path.join(ROOT, path)
+            files[path] = open(full, "rb").read() if os.path.exists(full) else None
+    return files
+
+
+def restore(files):
+    run(["git", "checkout", "--", "src", "include", "Makefile"])
+    for status, path in git_changes():
+        if status.strip() == "??" and path.startswith(ALLOWED_PREFIXES):
+            os.remove(os.path.join(ROOT, path))
+    for path, content in files.items():
+        full = os.path.join(ROOT, path)
+        if content is None:
+            if os.path.exists(full):
+                os.remove(full)
+            continue
+        os.makedirs(os.path.dirname(full), exist_ok=True)
+        with open(full, "wb") as f:
+            f.write(content)
+
+
+def fix(item, findings, fix_cmd, timeout, log_path):
+    """Have the fixer apply a reviewer's findings to a change that matches. Returns
+    (exit status or None on timeout, cost in dollars). The caller checks the result."""
+    prompt = "\n\n".join([
+        "## Function\n\n%s in %s (binary %s, so run `make verify-%s`)" % (
+            item["name"], item["file"], item["binary"], item["binary"]),
+        "## Review findings\n\n" + findings,
+        "## The change so far\n\n```diff\n" + run(
+            ["git", "diff", "HEAD", "--", "src", "include", "Makefile"],
+            capture_output=True).stdout + "\n```",
+    ])
+    cmd = [a.replace("{system}", fix_system_prompt()) for a in shlex.split(fix_cmd)]
+    out_path = os.path.splitext(log_path)[0] + ".json"
+    with open(out_path, "w") as out:
+        code = run_tree(cmd, timeout, input=prompt, stdout=out, stderr=subprocess.STDOUT)
+    text, cost = open(out_path, errors="replace").read().strip(), 0.0
+    try:
+        result = json.loads(text)
+        if isinstance(result, dict) and "result" in result:
+            text, cost = str(result["result"]).strip(), result.get("total_cost_usd") or 0.0
+    except ValueError:
+        pass
+    with open(log_path, "w") as log:
+        log.write(text + "\n")
+        if code is None:
+            log.write("\n[pi_pilot] the fixer timed out after %d seconds\n" % timeout)
+    return code, cost
+
+
 def revert(stamp):
     """Undo the worker's change. Re-split if asm/ was rewritten from the changed tree."""
     run(["git", "checkout", "--", "src", "include", "Makefile"])
@@ -431,7 +536,7 @@ def attempt(item, args, model, hint, deadline):
         sys.exit("pi_pilot: make verify-%s doesn't match before pi starts" % item["binary"])
     warnings_before = count_warnings(item, output)
     res = {"outcome": "stuck", "note": "no round produced a passing change", "pi_cost": 0.0,
-           "review_cost": 0.0, "rejections": 0, "lint_failures": 0, "diff_runs": [],
+           "review_cost": 0.0, "rejections": 0, "lint_failures": 0, "diff_runs": [], "fixes": 0,
            "report": {}, "log": None, "git_before": git_before, "model": model, "hint": hint}
     feedback = ""
     for n in range(1, args.rounds + 1):
@@ -487,6 +592,41 @@ def attempt(item, args, model, hint, deadline):
         res["rejections"] += 1
         feedback, res["note"] = reasons, "round %d: review rejected" % n
         print("  review rejected", flush=True)
+
+        # The bytes already match, and review often rejects such a change for rules a
+        # worker this size keeps missing (a prototype in the wrong header, a union instead
+        # of casts). Opus fixes those in a few lines, so let it try before pi does.
+        left = deadline - time.time()
+        if item.get("gp_scratch") or res["fixes"] >= args.fixes or left < 300:
+            continue
+        res["fixes"] += 1
+        before = snapshot()
+        fix_log = os.path.join(LOG_DIR, "%s-round%d-fix.log" % (item["name"], n))
+        print("  Opus fixing the review findings (log %s)" % fix_log, flush=True)
+        code, cost = fix(item, reasons, args.fix_cmd, int(min(args.fix_timeout, left)), fix_log)
+        res["review_cost"] += cost
+        if git_state() != git_before:
+            res["outcome"], res["note"] = "git", "the fixer changed HEAD or the stash in round %d" % n
+            break
+        problems = (check_scope(agent_files) + check_match(item, warnings_before) if code == 0
+                    else ["the fixer %s" % ("timed out" if code is None else
+                                            "exited with status %d" % code)])
+        if problems:
+            print("  fix failed the checks: " + problems[0].splitlines()[0], flush=True)
+            restore(before)
+            continue
+        review_log = os.path.join(LOG_DIR, "%s-round%d-fix-review.log" % (item["name"], n))
+        accepted, reasons, cost = review(item, args.review_cmd, review_log)
+        res["review_cost"] += cost
+        if accepted:
+            res["outcome"] = "matched"
+            res["note"] = "matched in round %d after Opus fixed the review findings" % n
+            res["review"], res["fixed"] = reasons, fix_log
+            break
+        res["rejections"] += 1
+        print("  review rejected the fix too", flush=True)
+        feedback = ("Opus has already applied some of the review findings; the working tree "
+                    "has its version. The review of that version found:\n\n" + reasons)
 
     if res["outcome"] not in ("matched", "git"):
         revert(stamp)
@@ -617,6 +757,9 @@ def do_function(item, args, tries, deadline, save):
     extra = []
     if summary["sha"]:
         extra.append("commit %s" % summary["sha"])
+    if last.get("fixed"):
+        extra.append("Opus fixed review findings before review accepted it (%s)" %
+                     os.path.relpath(last["fixed"], ROOT))
     if last.get("review"):
         lines = last["review"].splitlines()[1:]
         if any(l.strip() for l in lines):
@@ -666,6 +809,13 @@ def main():
                    help="reads the review prompt on stdin, prints a verdict; {system} becomes "
                         "the path of the reviewer's instructions")
     p.add_argument("--no-review", action="store_true")
+    p.add_argument("--fixes", type=int, default=1,
+                   help="times per driver run Opus may fix the findings when review rejects "
+                        "a change that matches (0: never)")
+    p.add_argument("--fix-timeout", type=int, default=900, help="seconds per fix")
+    p.add_argument("--fix-cmd", default=DEFAULT_FIX_CMD,
+                   help="reads the findings on stdin and edits the tree; {system} becomes the "
+                        "path of the fixer's instructions")
     p.add_argument("--commit", action="store_true",
                    help="commit a pass and record the result in agent/state.json and "
                         "agent/pilot.md")
