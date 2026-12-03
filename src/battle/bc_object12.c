@@ -431,18 +431,15 @@ static s32 func_800C0BB8(func_800C0BB8_work *arg0) {
     return 0;
 }
 
-/**
- * @brief Check if a table entry at the given index is valid.
- *
- * Loads a table pointer from a0->0x64->0xC. If the table's first
- * halfword (count) is less than a1, returns 0. Otherwise checks
- * the halfword at index a1; returns 1 if non-zero, 0 if zero.
- *
- * @param a0 Entity pointer with table reference at offset 0x64.
- * @param a1 Table index to check.
- * @return 1 if entry is valid, 0 otherwise.
- */
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object12", func_800C0CB8);
+s32 func_800C0CB8(BattleEffectSlot *arg0, s32 arg1) {
+    s16 *table;
+
+    table = arg0->mesh->unk00C.s;
+    if (table[0] < arg1 || table[arg1] == 0) {
+        return 0;
+    }
+    return 1;
+}
 
 /**
  * @brief Store byte to D_800F1A5C target, then look up address from table.
@@ -457,7 +454,7 @@ INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object12", func_800C0CB8);
 s32 func_800C0D00(s32 a0) {
     u16 *table;
     D_800F1A5C->unk0 = a0;
-    table = D_800F1A54->mesh->unk00C;
+    table = D_800F1A54->mesh->unk00C.u;
     a0 &= 0xFF;
     return (s32)table + table[a0];
 }
@@ -606,7 +603,7 @@ void func_800C26B0(BattleEffectSlot *arg0) {
     D_800F1A58 = arg0->unk06C;
     entity = arg0->unk074;
     D_800F1A5C = entity;
-    table = arg0->mesh->unk00C;
+    table = arg0->mesh->unk00C.u;
     if (entity->unk2B != 0 && !(arg0->unk02 & FUNC_800C26B0_SLOT_FLAG_UNK08)) {
         start = (s32)table + table[entity->unk2B];
         D_800F1A68 = entity->unk30;
@@ -615,7 +612,7 @@ void func_800C26B0(BattleEffectSlot *arg0) {
     D_800F1A68 = D_800F1A5C->unk4;
     do {
         entity = D_800F1A5C;
-        table = arg0->mesh->unk00C;
+        table = arg0->mesh->unk00C.u;
         start = (s32)table + table[entity->unk0];
         cursor = start + entity->unk2E;
         if (entity->unk2C & EFFECT_STRUCT_FLAG_UNK01) {
