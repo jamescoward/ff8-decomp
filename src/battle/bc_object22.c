@@ -2,6 +2,7 @@
 #include "battle/bc_object16.h"
 #include "battle/bc_object18.h"
 #include "battle/bc_object22.h"
+#include "game.h"
 #include "psxsdk/libapi.h"
 #include "psxsdk/libetc.h"
 
@@ -23,6 +24,12 @@ typedef struct {
     /** 0x44 */ s16 unk44;
     /** 0x46 */ s16 unk46;
 } func_800E0A5C_scratch;
+
+typedef struct {
+    /** 0x00 */ u8 pad00[0x34];
+    /** 0x34 */ s16 unk34;
+    /** 0x36 */ s16 unk36;
+} func_800E075C_scratch;
 
 typedef struct {
     /** 0x00 */ u8 *unk00;
@@ -78,11 +85,24 @@ void func_800E071C(s32 a0) {
 /**
  * @brief Wrapper for getMenuString.
  */
-void func_800E073C(void) {
-    getMenuString();
+u8 *func_800E073C(s32 arg0) {
+    return getMenuString(arg0);
 }
 
+#ifdef NON_MATCHING
+TSPRT *func_800E075C(u32 *arg0, TSPRT *arg1, func_800E07F8_arg2 *arg2, s32 arg3) {
+    func_800E075C_scratch *spad;
+    s32 x;
+    s32 y;
+
+    spad = (func_800E075C_scratch *)getScratchAddr(0xE4);
+    x = spad->unk34 + 0x17;
+    y = spad->unk36 + 0x21 + arg3 * 13;
+    return func_800CEE34(arg0, arg1, x, y, func_800E073C(arg2->unk00[arg3 * 5 + 5]), 7);
+}
+#else
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object22", func_800E075C);
+#endif
 
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object22", func_800E07F8);
