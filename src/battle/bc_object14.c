@@ -578,6 +578,23 @@ INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object14", func_800C6EAC);
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object14", func_800C6F88);
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object14", func_800C7134);
+void func_800C7134(s32 arg0, SVECTOR *arg1, VECTOR *arg2) {
+    s32 count = arg0 - 1;
+    s32 coef;
+    s32 i;
+
+    for (i = 0; i <= count; i++) {
+        if (i == 0) {
+            coef = 1;
+        } else if (i == 1) {
+            coef = count;
+        } else {
+            coef = coef * (count - i + 1) / i;
+        }
+        arg2[i].vx = arg1[i].vx * coef;
+        arg2[i].vy = arg1[i].vy * coef;
+        arg2[i].vz = arg1[i].vz * coef;
+    }
+}
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object14", func_800C71D8);
