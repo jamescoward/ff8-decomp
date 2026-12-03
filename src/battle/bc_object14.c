@@ -30,7 +30,11 @@ void func_8009B6B0(void);
 void func_800C58D8(u16 *arg0, s32 arg1, s32 arg2);
 static void func_800C5848(u16 *arg0, s32 arg1, s32 arg2);
 static void func_800C599C(u16 *arg0, s32 arg1);
+void func_800C5D28(BattleEffectSlot *arg0);
+void func_800C5F98(BattleEffectSlot *arg0);
+void func_800C60A0(BattleEffectSlot *arg0);
 static void func_800C6198(BattleEffectSlot *arg0);
+void func_800C62EC(BattleEffectSlot *arg0);
 static void func_800C6DB4(s32 level, s32 colour);
 
 typedef struct {
@@ -389,16 +393,16 @@ static void func_800C6198(BattleEffectSlot *arg0) {
  *
  * @param a0 Pointer to entity/animation state structure.
  */
-void func_800C624C(u8 *a0) {
-    if (a0[6] < 2) {
+void func_800C624C(BattleEffectSlot *a0) {
+    if (a0->unk6 < 2) {
         SetFarColor(0xFF, 0xFF, 0xFF);
-        DpqColor((CVECTOR *)((s32)a0 + 0x28), (a0[6] + 1) << 11, (CVECTOR *)((s32)a0 + 0x28));
-        a0[0x2B] = 0;
+        DpqColor(&a0->unk028.cv, (a0->unk6 + 1) << 11, &a0->unk028.cv);
+        a0->unk028.cv.cd = 0;
     }
-    if (a0[6] != 0) {
-        a0[6] = a0[6] - 1;
+    if (a0->unk6 != 0) {
+        a0->unk6 = a0->unk6 - 1;
     } else {
-        a0[6] = (u32)func_80023D04() % 15 + 1;
+        a0->unk6 = (u32)func_80023D04() % 15 + 1;
     }
 }
 
@@ -406,7 +410,53 @@ INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object14", func_800C62EC);
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object14", func_800C63D4);
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object14", func_800C6480);
+s32 func_800C6480(BattleEffectSlot *arg0) {
+    switch (arg0->unk5) {
+    case 1:
+    case 2:
+        func_800C5BC8(arg0);
+        return 0;
+    case 3:
+        func_800C5E68(arg0);
+        return 0;
+    case 4:
+        func_800C60A0(arg0);
+        return 0;
+    case 5:
+        func_800C6198(arg0);
+        if (arg0->unk5 == 0) {
+            return 2;
+        }
+    case 6:
+        func_800C5E68(arg0);
+        break;
+    case 7:
+        func_800C60A0(arg0);
+        break;
+    case 8:
+        func_800C624C(arg0);
+        return 0;
+    case 9:
+        func_800C62EC(arg0);
+        return 0;
+    case 10:
+    case 12:
+        func_800C5D28(arg0);
+        return 0;
+    case 11:
+        func_800C5F98(arg0);
+        return 0;
+    case 13:
+        func_800C5F98(arg0);
+        break;
+    default:
+        return 0;
+    }
+    if (arg0->unk5 == 0) {
+        func_800C63D4(arg0, 5);
+    }
+    return 0;
+}
 
 void func_800C65A8(void) {
     s32 unused[2]; // never read, but the compiled code only matches the original with it
