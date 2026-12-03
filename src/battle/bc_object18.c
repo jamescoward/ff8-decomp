@@ -34,10 +34,14 @@ TSPRT *func_800D568C(u32 *arg0, TSPRT *arg1, D_80103308_Struct *arg2);
 #endif
 
 typedef struct {
-    /** 0x0 */ u16 unk0;
-    /** 0x2 */ u16 unk2;
-    /** 0x4 */ u16 unk4;
-    /** 0x6 */ u16 unk6;
+    /** 0x0 */ union {
+        /** 0x0 */ u32 word;
+        /** 0x0 */ u16 half[2];
+    } unk0;
+    /** 0x4 */ union {
+        /** 0x4 */ u32 word;
+        /** 0x4 */ u16 half[2];
+    } unk4;
 } D_80102F30_Struct;
 
 extern D_80102F30_Struct D_80102F30;
@@ -887,7 +891,39 @@ void func_800D5C28(s32 a0, void (*a1)(), void (*a2)(), void (*a3)()) {
     *(void (**)())(entry + 0xC) = a3;
 }
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object18", func_800D5C60);
+void func_800D5C60(s16 *arg0) {
+    u32 x;
+    u32 y;
+    u32 minX = D_80102F30.unk0.word;
+    u32 minY = minX >> 16;
+    u32 maxX;
+    u32 maxY;
+
+    minX &= 0xFFFF;
+    maxX = D_80102F30.unk4.word;
+    maxY = maxX >> 16;
+    maxX &= 0xFFFF;
+    x = arg0[0];
+    y = arg0[1];
+    if (x < minX) {
+        minX = x;
+    }
+    if (y < minY) {
+        minY = y;
+    }
+    x += arg0[2];
+    y += arg0[3];
+    if (maxX < x) {
+        maxX = x;
+    }
+    if (maxY < y) {
+        maxY = y;
+    }
+    D_80102F30.unk0.half[0] = minX;
+    D_80102F30.unk0.half[1] = minY;
+    D_80102F30.unk4.half[0] = maxX;
+    D_80102F30.unk4.half[1] = maxY;
+}
 
 /**
  * @brief Read a signed byte from an array element at stride 20.
@@ -1004,10 +1040,10 @@ void func_800D5E48(void) {
     s32 i;
 
     spad = (func_800D5E48_scratch *)getScratchAddr(0xE4);
-    D_80102F30.unk0 = 320;
-    D_80102F30.unk2 = 216;
-    D_80102F30.unk4 = 0;
-    D_80102F30.unk6 = 0;
+    D_80102F30.unk0.half[0] = 320;
+    D_80102F30.unk0.half[1] = 216;
+    D_80102F30.unk4.half[0] = 0;
+    D_80102F30.unk4.half[1] = 0;
     if (spad->unk1E & (FUNC_800D5E48_FLAG_1E_1 | FUNC_800D5E48_FLAG_1E_800)) {
         unk10 = spad->unk10;
         unk12 = spad->unk12;
