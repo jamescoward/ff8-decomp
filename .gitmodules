@@ -16,3 +16,8 @@
 [submodule "tools/mkpsxiso"]
 	path = tools/mkpsxiso
 	url = https://github.com/Lameguy64/mkpsxiso.git
+[submodule "port/psyz"]
+	path = port/psyz
+	url = https://github.com/jamescoward/psyz
+	branch = ff8
+	update = none
