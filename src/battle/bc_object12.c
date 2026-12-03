@@ -677,7 +677,26 @@ static void func_800C29C4(BattleEffectSlot *arg0, s32 arg1) {
     }
 }
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object12", func_800C2A38);
+s32 func_800C2A38(func_800C2AB0_work *work) {
+    BattleEffectSlot *head;
+    BattleEffectSlot *slot;
+
+    head = work->unkC;
+    slot = head;
+    while (1) {
+        if (slot->flags & BATTLE_SLOT_FLAG_UNK02) {
+            func_800C29C4(slot, work->unk15);
+        }
+        slot = slot->unk08C;
+        if (slot == head) {
+            break;
+        }
+        if (slot == NULL) {
+            break;
+        }
+    }
+    return 2;
+}
 
 void func_800C2AB0(BattleEffectSlot *arg0, s32 arg1) {
     BattleEffectSlot *head;
