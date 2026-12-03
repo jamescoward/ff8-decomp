@@ -210,9 +210,17 @@ typedef struct {
     /** 0x52 */ u8 unk52;
 } func_800D3344_arg0;
 
+typedef struct {
+    /** 0x00 */ u8 pad00[0xC];
+    /** 0x0C */ u32 unkC;
+    /** 0x10 */ u32 unk10;
+} func_800D3734_arg2;
+
 static s32 func_800D3344(func_800D3344_arg0 *arg0);
 
 static s32 func_800D4630(func_800D4630_arg0 *arg0, func_800D5580_arg2 *arg1, func_800D4630_arg2 *arg2);
+
+static TSPRT *func_800D3734(u32 *arg0, TSPRT *arg1, func_800D3734_arg2 *arg2, s32 arg3, s32 arg4, s32 arg5);
 
 /**
  * @brief Initialize 3 entries in D_80103420 table and register task handlers.
@@ -331,14 +339,30 @@ INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object18", func_800D365C);
  *
  * @param a0 Input index, clamped if >= 0x20.
  */
-void func_800D3708(s32 a0) {
+u8 *func_800D3708(s32 a0) {
     if (a0 >= 0x20) {
         a0 -= 0x10;
     }
-    getMenuString(a0 + 0x39);
+    return getMenuString(a0 + 0x39);
 }
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object18", func_800D3734);
+static TSPRT *func_800D3734(u32 *arg0, TSPRT *arg1, func_800D3734_arg2 *arg2, s32 arg3, s32 arg4, s32 arg5) {
+    u32 word;
+    s32 bit;
+
+    // Written as two statements because masking arg5 in one assignment does not match.
+    bit = arg5;
+    if (arg5 >= 0x20) {
+        word = arg2->unk10;
+    } else {
+        word = arg2->unkC;
+    }
+    bit &= 0x1F;
+    if (word & (1 << bit)) {
+        arg1 = func_800CEE34(arg0, arg1, arg3, arg4, func_800D3708(arg5), 7);
+    }
+    return arg1;
+}
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object18", func_800D37D8);
 
