@@ -126,8 +126,10 @@ static s32 func_800CC360(ParticleEntry *p) {
     prim->dispatch = func_800C6B1C(7);
     prim->flags = BATTLE_EFFECT_PRIM_FLAG_UNK01 | BATTLE_EFFECT_PRIM_FLAG_UNK02 | BATTLE_EFFECT_PRIM_FLAG_UNK10 | BATTLE_EFFECT_PRIM_FLAG_UNK20;
 
-    // frame stays u16 because the increment below is an unsigned load, but
-    // the comparisons read it signed, so the s16 casts are needed for the match.
+    /**
+     * frame stays u16 because the increment below is an unsigned load, but
+     * the comparisons read it signed, so the s16 casts are needed for the match.
+     */
     if ((s16)p->frame >= 0) {
         prim->bgB = 0;
         prim->bgG = 0;
@@ -186,8 +188,10 @@ static s32 func_800CD1C0(ParticleEntry *p) {
     prim->dispatch = func_800C6B1C(7);
     prim->flags = BATTLE_EFFECT_PRIM_FLAG_UNK01 | BATTLE_EFFECT_PRIM_FLAG_UNK02 | BATTLE_EFFECT_PRIM_FLAG_UNK10 | BATTLE_EFFECT_PRIM_FLAG_UNK20;
 
-    // frame stays u16 because the increment below is an unsigned load, but
-    // the comparisons read it signed, so the s16 casts are needed for the match.
+    /**
+     * frame stays u16 because the increment below is an unsigned load, but
+     * the comparisons read it signed, so the s16 casts are needed for the match.
+     */
     if ((s16)p->frame >= 0) {
         prim->bgB = 0;
         prim->bgG = 0;
@@ -309,8 +313,10 @@ static s32 func_800CDB94(ParticleEntry *p) {
     prim->dispatch = func_800C6B1C(7);
     prim->flags = BATTLE_EFFECT_PRIM_FLAG_UNK01 | BATTLE_EFFECT_PRIM_FLAG_UNK02 | BATTLE_EFFECT_PRIM_FLAG_UNK10 | BATTLE_EFFECT_PRIM_FLAG_UNK20;
 
-    // frame stays u16 because the increment below is an unsigned load, but
-    // the comparisons read it signed, so the s16 casts are needed for the match.
+    /**
+     * frame stays u16 because the increment below is an unsigned load, but
+     * the comparisons read it signed, so the s16 casts are needed for the match.
+     */
     if ((s16)p->frame >= 0) {
         prim->bgB = 0;
         prim->bgG = 0;
