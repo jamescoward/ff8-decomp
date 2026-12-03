@@ -90,10 +90,11 @@ def find_definition(member):
     """(path, text, includes) of a member's C definition.
 
     The same placeholder name can exist in several binaries, so only the source
-    file of the member's own unit (the folder under matchings/) is searched.
+    file of the member's own unit (the folder under matchings/, or under
+    nonmatchings/ when the C was written after the last split) is searched.
     """
     name = member["name"]
-    unit = member["asm"].split("/matchings/", 1)[1].rsplit("/", 1)[0]
+    unit = re.split(r"/(?:non)?matchings/", member["asm"], maxsplit=1)[1].rsplit("/", 1)[0]
     pat = re.compile(r"^(static\s+)?[A-Za-z_][\w\s\*]*\b%s\s*\([^;]*\)\s*\{\s*$" % re.escape(name), re.M)
     for dirpath, _, files in os.walk(os.path.join(ROOT, "src")):
         if "psxsdk" in dirpath:
@@ -225,7 +226,7 @@ def candidates(groups, only, new_since=None):
         if grp["size"] <= 8:
             continue
         srcs = [m for m in grp["members"] if m["state"] == "c"]
-        if not srcs or any("/matchings/lib/" in m["asm"] for m in srcs):
+        if not srcs or any(re.search(r"/(?:non)?matchings/lib/", m["asm"]) for m in srcs):
             continue
         src = srcs[0]
         for m in grp["members"]:
