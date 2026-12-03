@@ -623,9 +623,9 @@ void func_800BD658(void) {
  *
  * @param a0 Pointer to entity data.
  */
-void func_800BD77C(u8 *a0) {
-    s32 flags = *(s32 *)(a0 + 8);
-    *(s32 *)(a0 + 8) = flags & ~0x410;
+void func_800BD77C(BattleEffectSlot *a0) {
+    s32 flags = a0->unk8;
+    a0->unk8 = flags & ~0x410;
     func_800B5C10(a0, flags);
 }
 

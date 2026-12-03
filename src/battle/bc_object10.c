@@ -521,8 +521,8 @@ INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object10", func_800B5B48);
  * @param a0 Entity pointer.
  * @param a1 Value to store at result offset 0x10.
  */
-void func_800B5C10(u8 *a0, s32 a1) {
-    if (*(s32 *)(a0 + 0x8C) == 0) {
+void func_800B5C10(BattleEffectSlot *a0, s32 a1) {
+    if (a0->unk08C == NULL) {
         func_800B59CC();
     } else {
         u8 *result = func_800B2C58(func_800B5B48);
@@ -542,9 +542,9 @@ void func_800B5C10(u8 *a0, s32 a1) {
  * @param a1 Sprite parameter (truncated to 16-bit).
  * @param a2 Second sprite parameter.
  */
-void func_800B5C70(s32 a0, s32 a1, s32 a2) {
+void func_800B5C70(BattleEffectSlot *a0, s32 a1, s32 a2) {
     s32 result = func_800B555C((u16)a1, a2);
-    s32 val = *(s32 *)(a0 + 8) & 0x01800000;
+    s32 val = a0->unk8 & 0x01800000;
     func_800B5C10(a0, val | result);
 }
 

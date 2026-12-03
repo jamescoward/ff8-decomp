@@ -37,6 +37,8 @@
 #define FUNC_800BFC14_UNK_45 0x45
 #define FUNC_800BFC14_UNK_808080 0x808080u
 #define FUNC_800BFC14_UNK_408040 0x408040
+#define FUNC_800BFDA0_FLAG_80000 (1 << 19)
+#define FUNC_800BFDA0_FLAG_800000 (1 << 23)
 #define FUNC_800C0DB0_FLAG_1 0x1
 #define FUNC_800C0DB0_FLAG_2 0x2
 #define FUNC_800C0DB0_FLAG_4 0x4
@@ -65,6 +67,7 @@ s32 func_800C112C(s16);
 void func_800C15EC(s16, s32);
 s32 func_800C197C(s32, u8 **);
 static void func_800C29C4(BattleEffectSlot *arg0, s32 arg1);
+static void func_800BFDA0(BattleEffectSlot *arg0, s32 arg1, s32 arg2);
 s32 func_800BD3A0(void);
 void func_800BD230(void);
 s32 func_800BF9EC(func_800B2A84_Node *arg0);
@@ -271,7 +274,13 @@ void func_800BFC14(func_800BFC14_arg0 *arg0) {
     work->unk1C = FUNC_800BFC14_UNK_808080;
 }
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object12", func_800BFDA0);
+static void func_800BFDA0(BattleEffectSlot *arg0, s32 arg1, s32 arg2) {
+    s32 index = arg0 - D_800EF2D0;
+
+    func_800B5C70(arg0, arg1 & 0xFFFF,
+                  (arg2 & ~(FUNC_800BFDA0_FLAG_80000 | FUNC_800BFDA0_FLAG_800000)) |
+                      (D_800ED148.entities[index].flags & (FUNC_800BFDA0_FLAG_80000 | FUNC_800BFDA0_FLAG_800000)));
+}
 
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object12", func_800BFE1C);
