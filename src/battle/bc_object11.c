@@ -15,7 +15,7 @@ extern u16 D_800F16B0;
 extern u16 D_800F16B2;
 extern u8 D_800F16B8;
 extern u8 D_800F16BA;
-extern u8 D_800F16A8[];
+extern EffectPart *D_800F16A8;
 extern BattleEffectSlot *D_800F16AC;
 extern u8 D_800F02F4[];
 extern u8 D_800F16B4[];
@@ -387,18 +387,14 @@ void func_800BD230(void) {
     func_800C00D8(ptr->unk8, ptr->unk10);
 }
 
-/**
- * @brief Advance the D_800F16A8 data pointer and process the old entry.
- *
- * Reads the current pointer from D_800F16A8, advances it by 0x18,
- * calls func_800BFE1C with the old pointer, then copies the first
- * byte at the new pointer to D_800F16BC.
- */
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object11", func_800BD260);
+void func_800BD260(void) {
+    func_800BFE1C(D_800F16A8++);
+    D_800F16BC[0] = D_800F16A8->unk000;
+}
 
 /** @brief Call @c func_800BFE1C with the pointer stored in @c D_800F16A8. */
 void func_800BD2AC(void) {
-    func_800BFE1C(*(void **)D_800F16A8);
+    func_800BFE1C(D_800F16A8);
 }
 
 /**
@@ -416,7 +412,7 @@ s32 func_800BD2D4(void) {
  * @return Bit 1 of byte at offset 3.
  */
 s32 func_800BD2EC(void) {
-    return *(u8 *)(*(s32 *)D_800F16A8 + 3) & 2;
+    return D_800F16A8->unk003 & 2;
 }
 
 /**
@@ -425,7 +421,7 @@ s32 func_800BD2EC(void) {
  * @return Bit 2 of byte at offset 3.
  */
 s32 func_800BD304(void) {
-    return *(u8 *)(*(s32 *)D_800F16A8 + 3) & 4;
+    return D_800F16A8->unk003 & 4;
 }
 
 /**
@@ -434,7 +430,7 @@ s32 func_800BD304(void) {
  * @return The byte value.
  */
 s32 func_800BD31C(void) {
-    return *(u8 *)(*(s32 *)D_800F16A8 + 1);
+    return D_800F16A8->unk001;
 }
 
 /**
@@ -446,7 +442,7 @@ s32 func_800BD31C(void) {
  * @return 0 if animation was reset, 1 otherwise.
  */
 s32 func_800BD334(void) {
-    func_800BF888_arg0 *entity = *(func_800BF888_arg0 **)D_800F16A8;
+    func_800BF888_arg0 *entity = (func_800BF888_arg0 *)D_800F16A8; // func_800BF888 reads the part through its own view
     if (entity->unk3 & FUNC_800BF888_FLAG_UNK08) {
         func_800BF888(entity);
         return 0;
