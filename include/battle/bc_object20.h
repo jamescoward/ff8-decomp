@@ -63,4 +63,6 @@ void func_800DAA30(u16 arg0);
 
 void func_800DC664(void);
 
+void func_800DC798(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6, s32 arg7);
+
 #endif /* BATTLE_BC_OBJECT20_H */
