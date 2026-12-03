@@ -30,6 +30,9 @@ extern u16 D_80103168;
 #define FUNC_800DBCBC_FLAG_0B_1 0x1
 #define FUNC_800DBCBC_FLAG_0B_2 0x2
 
+#define FUNC_800D9018_FLAG_40000 0x40000
+#define FUNC_800D9018_FLAG_20000 0x20000
+
 typedef struct {
     /** 0x00 */ u8 unk00[32];
 } func_800DC664_name;
@@ -130,7 +133,22 @@ void func_800DC41C(s32 arg0, u32 arg1, u8 arg2, s32 arg3, s32 arg4, s32 arg5);
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object20", func_800D8F90);
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object20", func_800D9018);
+static s32 func_800D9018(s32 arg0, s32 arg1) {
+    if (arg1 == 3) {
+        if (arg0 & FUNC_800D9018_FLAG_40000) {
+            return 1;
+        }
+    }
+    if (arg1 == 2) {
+        if (arg0 & FUNC_800D9018_FLAG_20000) {
+            return 1;
+        }
+    }
+    if (arg1 == 1) {
+        return 1;
+    }
+    return 0;
+}
 
 /**
  * @brief Adjust and dispatch entity action based on field 0x27.
