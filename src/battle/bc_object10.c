@@ -93,11 +93,13 @@ extern u8 *D_800F082C;
 extern func_800B2A84_List D_800F0830;
 extern u8 D_800F0840[];
 extern u8 D_800F1668[];
-extern u8 D_800F0854[];
+extern u16 D_800F0854;
 extern u16 D_800F0856;
 extern u8 D_800F0858;
 extern u8 *D_800F085C;
+extern u8 *D_800F0860;
 extern u8 D_80170000[];
+extern u8 D_801E8000[];
 extern func_800B2A84_List D_800F0278;
 extern u8 D_800EF7F8[];
 extern func_800B7C48_entry D_800EF828[D_800EF828_COUNT];
@@ -1336,9 +1338,9 @@ void func_800B9114(s32 a0) {
  */
 void func_800B9174(u8 *a0) {
     s32 val = *(s32 *)(a0 - 4);
-    if (*(u16 *)D_800F0854 < val) {
-        *(u16 *)D_800F0854 = val;
-        D_800F085C = D_80170000 - *(u16 *)D_800F0854 * 8;
+    if (D_800F0854 < val) {
+        D_800F0854 = val;
+        D_800F085C = D_80170000 - D_800F0854 * 8;
     }
 }
 
@@ -1544,7 +1546,20 @@ void func_800BAE28(s32 a0) {
     } while (i < D_800F05F0_COUNT);
 }
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object10", func_800BAE6C);
+void func_800BAE6C(void) {
+    s32 i;
+
+    // The buffer starts where func_8013E000's code sits, so that code memory is reused as data.
+    D_800F082C = (u8 *)func_8013E000;
+    D_800F085C = D_80170000;
+    for (i = 0; i < D_800F05F0_COUNT; i++) {
+        D_800F05F0[i].unk1 = 0;
+    }
+    D_800F0854 = 0;
+    D_800F0856 = 0x3F;
+    D_800F0858 = 0;
+    D_800F0860 = D_801E8000;
+}
 
 /**
  * @brief Clear the global D_800F1668 to zero.
