@@ -30,6 +30,11 @@ extern u8 D_800EE490[];
 #define FUNC_800B3960_UNK_8F 0x8F
 #define FUNC_800B3960_FLAG_80 0x80
 
+#define FUNC_800B3AE8_FLAG_1 0x1
+#define FUNC_800B3AE8_FLAG_2 0x2
+#define FUNC_800B3AE8_FLAG_4 0x4
+#define FUNC_800B3AE8_FLAG_8 0x8
+
 #define FUNC_800B42B4_FLAG_1 0x1
 #define FUNC_800B42B4_FLAG_1000 0x1000
 
@@ -80,7 +85,7 @@ typedef struct {
     /** 0x30 */ s32 unk30;
 } func_800B3960_scratch;
 
-void func_800B3AE8(struct EffectAttachment *arg0, func_800B3B54_arg1 *arg1, u32 arg2);
+static void func_800B3AE8(struct EffectAttachment *arg0, EffectMesh *arg1, u32 arg2);
 
 static void func_800B2D0C(void);
 
@@ -1999,18 +2004,41 @@ s32 func_800B3960(BattleEffectSlot *slot, s32 id, s32 arg2, SVECTOR *out) {
     return 0;
 }
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object9", func_800B3AE8);
+static void func_800B3AE8(struct EffectAttachment *arg0, EffectMesh *arg1, u32 arg2) {
+    EffectMesh *src;
 
-func_800B3B54_arg1 *func_800B3B54(BattleEffectSlot *arg0, func_800B3B54_arg1 *arg1, func_800B3B54_arg2 *arg2) {
+    src = arg0->mesh;
+
+    if (!(arg2 & FUNC_800B3AE8_FLAG_1)) {
+        arg1->skeleton = src->skeleton;
+    }
+
+    if (!(arg2 & FUNC_800B3AE8_FLAG_2)) {
+        arg1->parts = src->parts;
+    }
+
+    if (!(arg2 & FUNC_800B3AE8_FLAG_4)) {
+        arg1->unk008 = src->unk008;
+    }
+
+    if (!(arg2 & FUNC_800B3AE8_FLAG_8)) {
+        arg1->unk00C = src->unk00C;
+    }
+
+    arg0->mesh = arg1;
+}
+
+EffectMesh *func_800B3B54(BattleEffectSlot *arg0, EffectMesh *arg1, func_800B3B54_arg2 *arg2) {
     arg0->unk02 |= FUNC_800C26B0_SLOT_FLAG_UNK08;
-    arg1[0].unk8 = (u8 *)arg2 + arg2->unk4;
-    arg1[0].unkC = (u8 *)arg2 + arg2->unk8;
+    arg1[0].unk008 = (u8 *)arg2 + arg2->unk4;
+    // arg2 holds byte offsets of its tables, measured from arg2 itself
+    arg1[0].unk00C.u = (u16 *)((u8 *)arg2 + arg2->unk8);
     // unk060 holds other layouts elsewhere, so the attachment view is cast here
-    func_800B3AE8((struct EffectAttachment *)arg0->unk060, arg1++, 0xC);
+    func_800B3AE8((struct EffectAttachment *)arg0->unk060, arg1++, FUNC_800B3AE8_FLAG_4 | FUNC_800B3AE8_FLAG_8);
 
     if (arg0->unk078 != NULL) {
-        arg1[0].unk8 = (u8 *)arg2 + arg2->unkC;
-        func_800B3AE8(arg0->unk078, arg1++, 4);
+        arg1[0].unk008 = (u8 *)arg2 + arg2->unkC;
+        func_800B3AE8(arg0->unk078, arg1++, FUNC_800B3AE8_FLAG_4);
     }
 
     if (arg0->unk4 < 16) {

@@ -139,20 +139,13 @@ void func_800B3650(MATRIX *m);
 s32 func_800B3960(BattleEffectSlot *slot, s32 id, s32 arg2, SVECTOR *out);
 
 typedef struct {
-    /** 0x00 */ u8 *unk0;
-    /** 0x04 */ u8 *unk4;
-    /** 0x08 */ u8 *unk8;
-    /** 0x0C */ u8 *unkC;
-} func_800B3B54_arg1;
-
-typedef struct {
     /** 0x00 */ s32 unk0;
     /** 0x04 */ s32 unk4;
     /** 0x08 */ s32 unk8;
     /** 0x0C */ s32 unkC;
 } func_800B3B54_arg2;
 
-func_800B3B54_arg1 *func_800B3B54(struct BattleEffectSlot *arg0, func_800B3B54_arg1 *arg1, func_800B3B54_arg2 *arg2);
+struct EffectMesh *func_800B3B54(struct BattleEffectSlot *arg0, struct EffectMesh *arg1, func_800B3B54_arg2 *arg2);
 
 typedef struct func_800B42B4_arg0 {
     /** 0x00 */ u8 pad0[0xD];
