@@ -15,6 +15,8 @@ extern drawSlot D_80102F38[D_80102F38_COUNT];
 
 BattleCommandArgument *func_800D8E88(s32 arg0);
 
+void func_800D6F10(s32 a0, s32 a1, s32 a2, s32 a3);
+
 /** @brief Set bit 14 of the scratchpad control halfword at @c 0x1F8003AE. */
 void func_800D8A78(void);
 

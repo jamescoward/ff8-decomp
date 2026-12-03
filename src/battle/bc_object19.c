@@ -22,6 +22,14 @@ typedef struct {
     /** 0x46 */ s16 unk46;
 } func_800D6D00_scratch;
 
+typedef struct {
+    /** 0x00 */ u8 pad00[0x34];
+    /** 0x34 */ union {
+        /** 0x34 */ D_801032A0_unkC unkC;
+        /** 0x34 */ s16 half[4];
+    } unk34;
+} func_800D6F10_scratch;
+
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object19", func_800D6AF4);
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object19", func_800D6BAC);
@@ -78,7 +86,24 @@ void func_800D6E98(s32 a0, s32 a1, s32 a2, s32 a3) {
     func_800D90B4();
 }
 
+#ifdef NON_MATCHING
+void func_800D6F10(s32 a0, s32 a1, s32 a2, s32 a3) {
+    func_800D6F10_scratch *spad;
+
+    func_800DA3F0(a0, a1, 0xD, a2, 2, a3);
+    D_801032A0.unk08 = getItemDesc;
+    func_800D5C28(2, func_800D90B4, func_800D6D80, func_800DC0CC);
+    spad = (func_800D6F10_scratch *)getScratchAddr(0xE4);
+    spad->unk34.half[0] = 0x1A;
+    spad->unk34.half[1] = 0x98;
+    spad->unk34.half[2] = 0x96;
+    spad->unk34.half[3] = 0x40;
+    func_800DA3C0(&spad->unk34.unkC);
+    func_800D90B4();
+}
+#else
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object19", func_800D6F10);
+#endif
 
 static void func_800D6FA8(s32 arg0) {
     BattleAnimSubEntry *entry;
