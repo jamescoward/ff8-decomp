@@ -35,6 +35,16 @@ typedef struct D_800E3DA8_entry {
 
 extern D_800E3DA8_entry *D_800E3DA8;
 
+typedef struct {
+    /** 0x00 */ u8 pad0[0xC];
+    /** 0x0C */ s16 unkC;
+    /** 0x0E */ s16 unkE;
+} func_800B9078_arg0;
+
+#define FUNC_800B9078_DONE 2
+
+static s32 func_800B9078(func_800B9078_arg0 *arg0);
+
 #define D_800EF828_COUNT 2
 #define D_800F0290_CLEAR_COUNT 8
 #define D_800EF728_COUNT 256
@@ -960,7 +970,6 @@ void func_800B86C0(u8 *a0, u8 *a1, u8 *a2, s32 a3) {
 
 void func_800B8BEC(void);
 void func_800B8E2C(void);
-void func_800B9078(void);
 
 void func_800B872C(func_800B872C_arg0 *arg0) {
     func_800B8B60(arg0->unk0, &arg0->unk4);
@@ -1304,7 +1313,19 @@ void func_800B9048(s32 a0) {
     }
 }
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object10", func_800B9078);
+static s32 func_800B9078(func_800B9078_arg0 *arg0) {
+    s16 level;
+    s32 i;
+    s32 angle;
+
+    angle = (arg0->unkC << 12) / arg0->unkE;
+    angle = (ONE - angle) / 4;
+    level = rsin(angle);
+    for (i = 0; i < 4; i++) {
+        D_800EF738[i].level = level;
+    }
+    return (arg0->unkC++ >= arg0->unkE) ? FUNC_800B9078_DONE : 0;
+}
 
 /**
  * @brief Black out the screen tint and start the task that animates it.
