@@ -17,7 +17,14 @@ extern u8 D_800F16B8;
 extern u8 D_800F16BA;
 extern EffectPart *D_800F16A8;
 extern BattleEffectSlot *D_800F16AC;
-extern u8 D_800F02F4[];
+typedef union {
+    u16 hw;
+    u8 b[2];
+} D_800F02F4_Type;
+
+extern u8 D_800F02EC;
+extern D_800F02F4_Type D_800F02F4;
+extern u16 D_800F02E8;
 extern u8 D_800F16B4[];
 extern u8 D_800F16BC[];
 extern s32 D_800F1668;
@@ -27,6 +34,11 @@ extern u8 D_800E3F18[];
 
 s32 func_800C42FC(void);
 
+#define BATTLE_SLOT_FLAG_UNK800 0x800
+#define BATTLE_SLOT_FLAG_UNK1000 0x1000
+#define BATTLE_SLOT_FLAG_UNK2000 0x2000
+#define BATTLE_SLOT_FLAG_UNK4000 0x4000
+#define BATTLE_SLOT_COUNT 7
 #define FUNC_800BD658_UNK_F0 0xF0
 #define FUNC_800BECB0_UNK2C_FLAG_UNK80 0x80
 #define FUNC_800BECB0_UNK8_FLAG_UNK800000 (1 << 23)
@@ -534,14 +546,27 @@ s32 func_800BD434(void) {
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object11", func_800BD464);
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object11", func_800BD508);
+void func_800BD508(void) {
+    s32 i;
+
+    if (D_800F02EC != 3) {
+        if (D_800F02F4.hw != 0 || (D_800EF724 & D_800EF724_FLAG_8000) != 0) {
+            D_800F02F4.hw = 0;
+            D_800F02E8 = ONE;
+        }
+    }
+    D_800EF724 &= ~D_800EF724_FLAG_8000;
+    for (i = 0; i < BATTLE_SLOT_COUNT; i++) {
+        D_800EF2D0[i].flags &= ~(BATTLE_SLOT_FLAG_UNK800 | BATTLE_SLOT_FLAG_UNK1000 | BATTLE_SLOT_FLAG_UNK2000 | BATTLE_SLOT_FLAG_UNK4000);
+    }
+}
 
 /**
  * @brief Set bit 15 of D_800EF724 halfword and clear D_800F02F4 halfword.
  */
 void func_800BD594(void) {
-    D_800EF724 |= 0x8000;
-    *(u16 *)D_800F02F4 = 0;
+    D_800EF724 |= D_800EF724_FLAG_8000;
+    D_800F02F4.hw = 0;
 }
 
 /**
@@ -714,7 +739,7 @@ s32 func_800BECB0(func_800BECB0_arg0 *arg0) {
         if (!(flags & (EFFECT_STRUCT_FLAG_UNK40 | FUNC_800BECB0_UNK2C_FLAG_UNK80)) && (slot->flags & BATTLE_SLOT_FLAG_UNK02)) {
             return 0;
         }
-        if (D_800F02F4[0] != 0) {
+        if (D_800F02F4.b[0] != 0) {
             return 0;
         }
         effect->unk2C = flags & ~FUNC_800BECB0_UNK2C_FLAG_UNK80;
