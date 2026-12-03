@@ -14,7 +14,9 @@ Trees read on 2026-12-03:
 | PsyCross, `OpenDriver2/PsyCross` | `a54c1ec` | 2026-12-03 |
 | P3P3DS, `endercodezz/P3P3DS` | `ce587d4` | 2026-11-06 |
 | Parasite Eve II port, `Snaity-CORE/pe2-pc-port` | `f4eadd4` | 2026-12-02 |
-| This repository | `ca561ce` | |
+| This repository | `ca561ce` (matched C), `620c953` (asm, section 1) | |
+| Psy-Q signatures, `lab313ru/psx_psyq_signatures` | `e9e46e7` | 2022-01-09 |
+| Psy-Q decomp, `sozud/psy-q-decomp` | `a3f7da2` | 2026-11-14 |
 
 `Fancy2209/psyz` is a fork of `Xeeynamo/psyz` that stopped a year ago. Upstream has since
 gained a software GTE, a register-level software SPU, MDEC, a bin/cue CD drive, a PSP backend
@@ -22,9 +24,18 @@ and a licence change. Both are covered below, but only upstream is a real candid
 
 ## Summary
 
-- **Upstream PSY-Z covers FF8 best**: it implements 37 of the 44 libgte functions FF8 calls,
-  all 23 libcd calls, 14 of 18 libspu calls and 38 of 42 libgpu calls. The Fancy2209 fork
-  stubs almost everything outside libgpu.
+- **Upstream PSY-Z covers FF8 best**: counting calls from both matched C and the functions
+  that are still asm, it implements 44 of the 57 libgte functions FF8 calls, 22 of 23 libcd
+  calls, 14 of 18 libspu calls and 43 of 51 libgpu calls. The Fancy2209 fork stubs almost
+  everything outside libgpu.
+- **The unmatched code adds 22 library functions but changes little.** They are 13 libgte
+  functions (`MulMatrix2` alone has 681 call sites), four libgpu getters, `AddPrims`, `PadInit`,
+  `srand` and two libmcx calls, plus 8 of gcc's soft-float helpers. The battle, world, menu
+  and effect asm makes no libspu, libpad, libpress or libcard calls, and touches no hardware
+  register except the scratchpad.
+- **The `psxsdk/libsnd` segment is libmcx**, Psy-Q's PocketStation library (signature match
+  with Psy-Q 4.5). FF8 calls 11 of its functions; no library implements them, and a port only
+  needs them to report that no PocketStation is present.
 - **FF8's sound driver writes SPU registers directly** (`src/snd_voice.c`, `src/snd_dma.c`).
   Only upstream PSY-Z has an SPU emulated at register level that can take those writes.
   PsyCross's OpenAL SPU works at the `SpuSetVoiceAttr` level and would never see them.
@@ -40,87 +51,350 @@ and a licence change. Both are covered below, but only upstream is a real candid
   43 address-masking sites. See section 4.
 - **Recommendation: fork upstream PSY-Z**, pinned to a commit. Add a `3ds` platform modelled
   on its `src/psp/` backend, change the tag to keep the PS1 layout, and fill the gaps listed
-  in section 1 (mostly libpad and the libpress VLC2 calls). Borrow PsyCross's PGXP only if
-  stereoscopic 3D or sub-pixel precision becomes a goal later.
+  in section 1 (mostly libpad, the libpress VLC2 calls and a few libgte functions). Borrow
+  PsyCross's PGXP only if stereoscopic 3D or sub-pixel precision becomes a goal later.
 
 ## 1. Coverage of the calls FF8 makes
 
 ### How the list was made
 
-Every function and function-like macro declared in `include/psxsdk/*.h`, plus every named
-`INCLUDE_ASM` in `src/psxsdk/`, was searched for as a call in the C under `src/`, leaving out
-`src/psxsdk/` itself. Counts are call sites in the C and number of files.
+The SDK list is every function named in an `INCLUDE_ASM` or defined in C under `src/psxsdk/`
+(including `src/psxsdk/libetc/`), plus every function prototype in `include/psxsdk/*.h`:
+392 named functions. Another 419 entries are placeholders (`func_*`, `*_OBJ_*`, `EXT_*`,
+`SYS_*`), counted per file in the table below. Unnamed SDK functions can be called too, so
+calls to them were counted by address and then identified (see below).
 
-This is a lower bound. About 700 game functions (battle 394, menu 208, world 103 by the
-2026-11-29 count in `docs/dedup-phase0.md`) and most effect overlays are still `INCLUDE_ASM`,
-and their calls are not visible in C. `asm/` is not in this checkout, so the asm callers were
-not counted. Run the same search over `asm/` before the gap list below is closed.
+Calls were counted in two places, leaving out the SDK calling itself:
+
+- **Matched C**: every call of a listed name in the C under `src/`, leaving out
+  `src/psxsdk/`. Function-like macros were counted the same way, as in the first version of
+  this report.
+- **Asm**: every `.s` file under `asm/` and every hand-written `.s` under `src/`, leaving out
+  `asm/**/psxsdk/` and the `matchings/` folders (those functions are already in the C count).
+  A site is a `jal` or `j` to the function, or its address loaded with a `%hi`/`%lo` pair or
+  `la`. `.word` entries in data tables were checked by hand: all 28 are in the SDK's own
+  tables (libetc's interrupt table, libgpu's `SYS_OBJ` dispatch table and `printf` hook,
+  libpad's and libmcx's handler records), so they are left out.
+
+`asm/` was made with `make split` plus `make split-effect_NNN` for every effect overlay, so all
+343 effect overlays were looked at. 26 of them (`effect_141` to `effect_143`, `147`, `150`,
+`157` to `161`, `182`, `259`, `305`, `321`, `332` to `337`, `339` to `344`) are still one
+`bin` segment in `config/ff8.yaml` and have no asm yet. For those, the raw overlay was searched
+for `jal` instructions whose target is the start of an SDK function: 1,715 calls to 21
+functions, all of which the split code already calls. They are not in the asm columns below.
+
+Counts are per binary: the effect overlays carry their own copies of the same code, so one
+routine in 58 overlays counts 58 times. The asm counts come from commit `620c953`.
+
+Placeholder SDK entries per file:
+
+| File | Named | Placeholders |
+|---|--:|--:|
+| libgpu | 57 | 92 |
+| libgte | 108 | 22 |
+| libcd | 43 | 54 |
+| libspu | 35 | 34 |
+| libetc | 15 | 21 |
+| libetc/pad, pad_init | 17 | 6 |
+| libapi | 41 | 10 |
+| libpad | 16 | 48 |
+| libpress | 12 | 16 |
+| libcard | 16 | 9 |
+| libc | 16 | 23 |
+| libsnd (libmcx, see below) | 4 | 64 |
+| softfloat | 10 | 20 |
+| crt0 | 2 | 0 |
 
 Each library was checked for a definition of the same name that is compiled into its host
-build (for PSY-Z, the `PSYZ_SOURCES` list in `psyz/CMakeLists.txt`). A definition whose body
-is only `NOT_IMPLEMENTED` / `PSYX_UNIMPLEMENTED`, or is empty, counts as a stub. The check
-works on text, so treat a single entry as a pointer to look at, not as proof.
+build: for PSY-Z, the source files `psyz/CMakeLists.txt` lists; an `INCLUDE_ASM` in a listed
+`decomp/` file compiles to nothing on the host, so it counts as missing. A definition whose
+body is only `NOT_IMPLEMENTED` / `PSYX_UNIMPLEMENTED` (with or without a log line or `(void)`
+casts of its arguments), or is empty, counts as a stub. Every function new in this version was
+then opened by hand in all three libraries.
 
 ### Totals
 
-Columns give implemented functions, with stubs in brackets.
+"FF8 uses" gives the count in the first version of this report, from matched C only, and, where
+it changed, the count now. Asm sites are calls from functions that are still `INCLUDE_ASM`.
+Library columns give implemented functions, with stubs in brackets.
 
-| Library | FF8 uses | Call sites | PSY-Z upstream | PSY-Z fork | PsyCross |
-|---|--:|--:|---|---|---|
-| libgpu functions | 42 | 505 | 38 | 38 | 32 (+4 stubs) |
-| libgpu macros (`setPolyFT4`, `addPrim`, ...) | 40 | 482 | 40 | 40 | 40 |
-| libgte functions | 44 | 367 | 37 | 0 (+16 stubs) | 32 |
-| GTE inline macros (`gte_rtpt`, `gte_ldv3`, ...) | 59 | 649 | 50 | 11 | 50 |
-| libcd | 23 | 112 | 22 | 1 (+5 stubs) | 14 (+1 stub) |
-| libspu | 18 | 89 | 14 | 0 (+2 stubs) | 9 (+5 stubs) |
-| libetc (`VSync`, callbacks, video mode) | 5 | 105 | 5 | 3 (+2 stubs) | 4 (+1 stub) |
-| libapi (events, critical sections, root counters, threads, files) | 27 | 128 | 16 (+1 stub) | 14 (+3 stubs) | 3 (+14 stubs) |
-| libpad (`PadInitDirect`, actuators) | 10 | 17 | 0 (+4 stubs) | 0 | 5 (+5 stubs) |
-| libpress (MDEC) | 7 | 10 | 4 | 0 (+1 stub) | 5 (+1 stub) |
-| libcard | 7 | 9 | 4 (+2 stubs) | 1 (+3 stubs) | 0 (+7 stubs) |
-| libc (`memcpy`, `rand`, `sprintf`, ...) | 10 | 183 | host libc | host libc | host libc |
+| Library | FF8 uses | C sites | Asm sites | PSY-Z upstream | PSY-Z fork | PsyCross |
+|---|--:|--:|--:|---|---|---|
+| libgpu functions | 42, now 51 | 510 | 1,795 | 43 | 43 | 35 (+4 stubs) |
+| libgpu macros (`setPolyFT4`, `addPrim`, ...) | 40 | 482 | not visible | 40 | 40 | 40 |
+| libgte functions | 44, now 57 | 367 | 18,151 | 44 | 0 (+16 stubs) | 39 |
+| GTE inline macros (`gte_rtpt`, `gte_ldv3`, ...) | 59 | 649 | not visible | 50 | 11 | 50 |
+| libcd | 23 | 112 | 23 | 22 | 1 (+5 stubs) | 14 (+1 stub) |
+| libspu | 18 | 89 | 0 | 14 | 0 (+2 stubs) | 9 (+5 stubs) |
+| libetc (`VSync`, callbacks, video mode, `PadInit`) | 5, now 6 | 105 | 239 | 6 | 4 (+2 stubs) | 4 (+2 stubs) |
+| libapi (events, critical sections, root counters, threads, files) | 27 | 128 | 71 | 16 (+1 stub) | 14 (+3 stubs) | 3 (+14 stubs) |
+| libpad (`PadInitDirect`, actuators) | 10 | 17 | 0 | 0 (+4 stubs) | 0 | 5 (+5 stubs) |
+| libpress (MDEC) | 7 | 10 | 0 | 4 | 0 (+1 stub) | 5 (+1 stub) |
+| libcard | 7, now 9 | 11 | 0 | 6 (+2 stubs) | 1 (+5 stubs) | 0 (+9 stubs) |
+| libmcx (PocketStation; the `psxsdk/libsnd` segment) | 0, now 11 | 15 | 4 | 0 | 0 | 0 |
+| libc (`memcpy`, `rand`, `sprintf`, ...) | 10, now 12 | 184 | 3,830 | host libc | host libc | host libc |
+| gcc soft-float runtime (`__addsf3`, ...) | 0, now 8 | 0 | 170 | host compiler | host compiler | host compiler |
 
-In all, FF8's matched C calls 186 SDK functions and about 100 SDK macros.
+In all, FF8 calls 231 Psy-Q library functions (the first version found 193 in matched C; its
+text said 186, but its own table adds up to 193), about 100 SDK macros, and 8 soft-float
+helpers that gcc emits for `float` code in battle and two effect overlays (`effect_165`,
+`effect_200`). Macros are expanded into the code, so the asm can't show them.
+
+What changed in the matched-C numbers: a recount with the same method gives every C-only
+figure of the first version again. The C site counts above are higher in four rows only,
+because the first version did not count SDK functions that the C calls by placeholder name:
+
+- libgpu, from 505 to 510 sites: `SetPolyFT3`, `SetPolyG3`, `SetPolyFT4` and `SetPolyG4`
+  (`func_8004D664` to `func_8004D6C4`, called from `src/field/fe_object1b.c` and
+  `src/field/fe_object1_2b.c`). One of the 505, `SetDrawArea`, is inside a `NON_MATCHING`
+  block, so the normal build makes that call from asm and it is also in the asm count.
+- libcard, from 9 to 11 sites and from 7 to 9 functions: `StartCARD` (`func_8004D930`) and
+  `StopCARD` (`func_8004D968`).
+- libc, from 183 to 184 sites: `puts` (`func_80047C3C`).
+- libmcx, from 0 to 15 sites: the `cdTick`, `sfxInit` and `sfxUpdate` calls, which the first
+  version left out, plus six calls by placeholder name (see the libmcx section).
+
+The unnamed functions were identified by matching the executable against the Psy-Q
+signatures in `lab313ru/psx_psyq_signatures`.
+
+### Asm call sites by binary
+
+Sites / files. Main, field and the other overlays (`debug`, `field_init`, `intro`,
+`tripletriad`, `movie`) have no unmatched game code left, so they have no asm sites. The
+unmatched code is in battle (339 functions), world (103), the menus (211) and the effect
+overlays (32,886 function files over 317 overlays).
+
+| Library | battle | world | menu | effect overlays | Total |
+|---|--:|--:|--:|--:|--:|
+| libgpu | 35 / 12 | 23 / 4 | | 1,737 / 689 | 1,795 |
+| libgte | 144 / 44 | 77 / 28 | | 17,930 / 5,867 | 18,151 |
+| libcd | | 5 / 1 | | 18 / 3 | 23 |
+| libetc | 4 / 2 | 1 / 1 | 2 / 2 | 232 / 116 | 239 |
+| libapi | 13 / 6 | | | 58 / 58 | 71 |
+| libmcx | | | 4 / 2 | | 4 |
+| libc | 42 / 10 | 21 / 11 | | 3,767 / 943 | 3,830 |
+| soft-float | 40 / 3 | | | 130 / 6 | 170 |
+| libspu, libpad, libpress, libcard | | | | | 0 |
+
+The effect overlays' share is mostly libgte and `rand`. 58 effect overlays also contain the
+same small setup routine, twice each, that calls `ResetCallback`, `PadInit(0)`, `ResetGraph(0)`,
+`srand`, `SetFogNear`/`SetFogFar` and `SetMulRotMatrix`. It looks like a leftover from a
+stand-alone effect viewer and is probably never run in the game, but it is linked in, so the
+port must provide these functions or remove the routine.
+
+### Functions found in the asm only
+
+None of these is called from matched C. Sites / files per tier, and how each library covers it.
+
+| Library | Function | Sites | PSY-Z upstream | PSY-Z fork | PsyCross |
+|---|---|---|---|---|---|
+| libgpu | `AddPrims` | effect 6 / 5 | yes | yes | yes |
+| libgpu | `GetDrawArea`, `GetDrawMode`, `GetDrawOffset`, `GetTexWindow` (`func_8004D474`, `func_8004D3E4`, `func_8004D4BC`, `func_8004D440`) | battle 1 / 1 each | missing | missing | missing |
+| libgte | `ApplyMatrix` | battle 1 / 1, effect 35 / 28 | yes | missing | yes |
+| libgte | `MatrixNormal` | effect 40 / 40 | missing | missing | missing |
+| libgte | `MulMatrix2` | battle 1 / 1, world 1 / 1, effect 679 / 609 | missing | missing | yes |
+| libgte | `NormalColorCol` | effect 30 / 13 | yes | missing | yes |
+| libgte | `ReadGeomOffset` | effect 18 / 18 | yes | missing | missing |
+| libgte | `RotColorDpq` | effect 4 / 4 | missing | missing | missing |
+| libgte | `RotMatrixY` | battle 2 / 2, effect 58 / 58 | yes | missing | yes |
+| libgte | `RotMatrixZYX` | effect 2 / 2 | yes | missing | missing (has `RotMatrixZYX_gte`) |
+| libgte | `RotTransSV` | effect 145 / 46 | missing | missing | yes |
+| libgte | `SetFogFar` | world 1 / 1, effect 58 / 58 | missing | missing | missing |
+| libgte | `SetFogNear` | world 1 / 1, effect 58 / 58 | yes | missing | yes |
+| libgte | `SetFogNearFar` | effect 4 / 4 | yes | missing | yes |
+| libgte | `SetMulRotMatrix` | effect 58 / 58 | missing | missing | missing (has `MulRotMatrix`) |
+| libetc | `PadInit` | effect 116 / 116 | yes | yes | stub |
+| libmcx | `McxGetMem`, `McxCardType` (`func_8004EF68`, `func_80050848`) | menu 1 / 1 each | missing | missing | missing |
+| libc | `srand` | effect 58 / 58 | host libc | host libc | host libc |
+| soft-float | `__addsf3`, `__subsf3`, `__mulsf3`, `__divsf3`, `__fixsfsi`, `__floatsisf`, `__floatsidf`, `__ltdf2` | battle 40 / 3, effect 130 / 6 | host compiler | host compiler | host compiler |
+
+The functions that the matched C calls by placeholder name, listed above under "What changed",
+cover like this: `SetPolyFT4` and `SetPolyG4` are in all three; `SetPolyFT3` and `SetPolyG3`
+are in both PSY-Z trees and only declared in PsyCross. `StartCARD` and `StopCARD` work in
+upstream PSY-Z (its memory card is a file, so they have nothing to start), and are stubs in the
+fork and in PsyCross. The PSY-Z headers declare `GetDrawArea`, `GetDrawMode`, `GetDrawOffset`,
+`GetTexWindow`, `RotColorDpq`, `RotTransSV`, `SetFogFar` and `SetMulRotMatrix`, and
+`decomp/` holds the original asm of these and of `MatrixNormal` and `MulMatrix2`, but nothing
+compiles a body for the host.
+
+`MulMatrix2` is the largest new gap: 681 sites in 215 binaries. It and `RotTransSV` are
+missing in PSY-Z but present in PsyCross.
 
 ### Gaps that matter
 
 Calls that upstream PSY-Z or PsyCross doesn't implement. "PSY-Z" means upstream from here on.
+Entries added by the asm search are in the "New" rows.
 
 | Library | Missing in PSY-Z | Missing or stubbed in PsyCross |
 |---|---|---|
 | libgpu | `BreakDraw`, `ContinueDraw`, `IsIdleGPU`, `SetDrawStp` | `BreakDraw`, `ContinueDraw`, `IsIdleGPU`, `GetDrawEnv`, `GetODE`, `OpenTIM`, `ReadTIM`, `SetDrawOffset`, `SetPriority`, `SetGraphDebug` |
+| libgpu, new | `GetDrawArea`, `GetDrawMode`, `GetDrawOffset`, `GetTexWindow` | the same four, plus `SetPolyFT3`, `SetPolyG3` |
 | libgte | `ApplyMatrixSV`, `ApplyTransposeMatrixLV`, `LoadAverageCol`, `LoadAverageShort12`, `MulMatrix0`, `ScaleMatrixL`, `RotMatrix_gte` | the same minus `ApplyMatrixSV` and `MulMatrix0`, plus `MatrixNormal_2`, `OuterProduct12`, `SquareRoot12`, `TransposeMatrix`, `VectorNormal`, `VectorNormalS`, `VectorNormalSS` |
+| libgte, new | `MatrixNormal`, `MulMatrix2`, `RotColorDpq`, `RotTransSV`, `SetFogFar`, `SetMulRotMatrix` | `MatrixNormal`, `ReadGeomOffset`, `RotColorDpq`, `RotMatrixZYX`, `SetFogFar`, `SetMulRotMatrix` |
 | GTE macros | `gte_dpct`, `gte_gpf1`, `gte_gpl1`, `gte_ldbkdir`, `gte_ldfcb`, `gte_SQR`, `gte_intpl`, `gte_ldsv`, `gte_mvmva` under these names | `gte_gpf1`, `gte_gpl1`, `gte_ldfcb`, `gte_SQR`, `gte_rtps`, `gte_ldv3c`, `gte_stsxy3c`, `gte_stsxy3_ft3`, `gte_stsxy3_gt3` under these names |
 | libcd | `CdReadBreak` | `CdFlush`, `CdLastPos`, `CdMix`, `CdMode`, `CdReady`, `CdStatus`, `CdGetDiskType`, `CdReadBreak`; `CdSyncCallback` stubbed |
 | libspu | `SpuGetVoiceEnvelope`, `SpuGetReverbModeType`, `SpuSetReverbModeType`, `SpuSetReverbModeDepth` | `SpuStart`, `SpuSetNoiseClock`, `SpuGetVoiceEnvelope`, `SpuGetReverbModeType`; IRQ and reverb calls stubbed |
+| libetc, new | | `PadInit` stubbed |
 | libpad | all 10 (it only has libetc's `PadInit`/`PadRead`) | `PadChkVsync`, `PadEnableCom`, `PadInfoAct`, `PadSetActAlign`, `PadSetMainMode` stubbed |
 | libpress | `DecDCTvlc2`, `DecDCTvlcBuild`, `DecDCTvlcSize2` (it has the older `DecDCTvlc`/`DecDCTvlcSize`) | `DecDCTvlcSize2`; `DecDCTvlc2` stubbed; no MDEC at all (`DecDCTin`/`DecDCTout` don't decode; listed as TODO in its README) |
 | libapi | `GetSr`, `SetMem`, `OpenTh`/`ChangeTh`/`CloseTh`; `SystemError` stubbed | events, root counters, threads and `_bu_init` stubbed |
-| libcard | `_card_format`; `_card_auto` and `_card_wait` stubbed | all stubbed |
+| libcard | `_card_format`; `_card_auto` and `_card_wait` stubbed | all stubbed, including `StartCARD`/`StopCARD` |
+| libmcx, new | all 11 (only the header, `libmcx.h`) | all 11 |
 
 The missing GTE macros are thin wrappers over GTE operations that both software GTEs already
 have, so they cost an adapter header, not new GTE code. The missing libgte functions are a few
-lines each on top of either GTE. The libpad gap is the largest one PSY-Z has, but FF8 makes
-only 17 calls to it.
+lines each on top of either GTE; that includes the new ones, which are matrix products, fog
+constants and colour calculations with standard definitions. The four libgpu getters read back
+the current drawing settings. The libpad gap is the largest one PSY-Z has in the C, but FF8
+makes only 17 calls to it, none from the asm.
 
 Some calls do not need a replacement on the 3DS. `GetSr` and `SetMem` read and set
 processor and memory-controller state, and `EnterCriticalSection`/`ExitCriticalSection` turn
 interrupts off and on. PSY-Z maps the critical sections onto its emulated kernel's interrupt
-lock.
+lock. The soft-float helpers come from the host compiler. libmcx talks to a PocketStation,
+which a 3DS doesn't have: its 11 calls only need to answer that no PocketStation is there (see
+below).
 
-### Two things to settle in this repository first
+### The `psxsdk/libsnd` segment is libmcx
 
-- **The `psxsdk/libsnd` segment.** Its named entries `sfxInit`, `sfxUpdate` and `cdTick` are not
-  Psy-Q libsnd names, and `src/menu/menusav/menusav.c` calls `sfxUpdate(0, 0, &result)` in the
-  shape of a memory-card library call, not a sound call. Neither library has these functions.
-  Before the port maps them, someone should check against the Psy-Q libraries which library
-  this segment actually is.
-- **Hardware access outside the SDK.** The C still touches hardware directly in places the
-  replacement layer can't intercept: SPU voice and control registers in `src/snd_dma.c` (about
-  40 sites), `src/snd_voice.c` and `src/snd_note.c`, the MDEC-out DMA channel control register
-  in `src/movie/movie.c` (polled for busy), and scratchpad addresses in battle, field, world, menu and Triple Triad
-  code. The fork's rules already require these to become symbols. For the SPU, the useful
-  symbol is a register block the backend owns (see section 3).
+The segment named `psxsdk/libsnd` in `config/ff8.yaml` (file offset `0x3E7F4` to `0x41E94`,
+68 entries in `src/psxsdk/libsnd.c`) is not libsnd. It is libmcx, Psy-Q's PocketStation
+library, followed by libc's `index`. FF8 uses the PocketStation for the Chocobo World game.
+
+The evidence:
+
+- **Signatures.** Psy-Q 4.5's `LIBMCX.LIB` has four objects. Three match FF8 byte for byte
+  with relocations masked: `MCXINIT.OBJ` at `0x8004DF84` (1,136 bytes), `MCXMAIN.OBJ` at
+  `0x8004E3F4` (1,152 bytes) and `MCXDSR.OBJ` at `0x80051354` (816 bytes). The fourth,
+  `MCXCMD.OBJ`, fills the gap between them (`0x8004E874` to `0x80051354`): each of its
+  functions matches on its own, in the same order, and FF8's copy is 32 bytes shorter than
+  4.5's (10,976 against 11,008), so it is a slightly different revision. 4.4's libmcx doesn't
+  match, and 4.6 and 4.7 split `MCXCMD` into 27 objects. The last 16 bytes of the segment are
+  `index`, a BIOS call stub (`A0` table, function `0x1C`), which comes from libc.
+- **Hardware.** The code calls only kernel routines (`SysEnqIntRP`/`SysDeqIntRP` at priority 2,
+  `EnterCriticalSection`/`ExitCriticalSection`, `FlushCache`) and keeps pointers to the
+  controller and memory card serial port (`0x1F801040`), the interrupt status register
+  (`0x1F801070`) and root counter 2 (`0x1F801120` to `0x1F801128`). It doesn't touch the SPU.
+  This is how libmcx talks to the PocketStation: directly over the serial port, from its own
+  interrupt handlers, with root counter 2 as the timer.
+- **Callers.** `src/menu/menusav/menusav.c` compares a header with `"MCX0"`, the
+  PocketStation application signature, and then calls `func_8004EC64(port, block, 0)` and
+  `sfxUpdate(0, 0, &result)`. In libmcx those are `McxExecApl(port, block, 0)` and
+  `McxSync(mode, cmd, result)`, which waits for the last command and gives back its result.
+  `func_8004F200` is called with `(port, buffer, 0x280, 0x80)`, the arguments of `McxSetMem`.
+
+The entries of the segment, by Psy-Q 4.5 label. `text_*` labels are static functions inside
+the object; the names are those in PSY-Z's `decomp/symbols.470.txt` and in the signature files.
+
+| Entry here | Psy-Q libmcx |
+|---|---|
+| `func_8004DF84` (inside the `_card_status` asm of the libcard segment) | `McxStartCom` |
+| `cdTick` | `McxStopCom` |
+| `func_8004E034`, `func_8004E088`, `func_8004E0C8`, `func_8004E108`, `func_8004E2B0` | `MCXINIT` statics `text_B0`, `text_104`, `text_144`, `text_184`, `text_32C` |
+| `func_8004E3F4` | `_mcxInitSioMode` |
+| `func_8004E4C8` | `_mcxSetRC2wait` |
+| `func_8004E4E8` | `_mcxChkRC2wait` |
+| `func_8004E588` | `_mcxSioRW` |
+| `sfxUpdate` | `McxSync` |
+| `func_8004E874` | `_mcxChkRsrv` |
+| `func_8004E8C4` | `_mcxStepSio` |
+| `func_8004EAE0` | `McxGetApl` |
+| `func_8004EB8C`, `func_8004EBD0` | `MCXCMD` statics `text_328`, `text_36C` |
+| `func_8004EC64` | `McxExecApl` |
+| `func_8004ED38`, `func_8004EDEC` | statics `text_4D4`, `text_588` |
+| `func_8004EE14` | `McxGetTime` |
+| `func_8004EEB4`, `func_8004EED4` | statics `text_650`, `text_670` |
+| `func_8004EF68` | `McxGetMem` |
+| `func_8004F07C`, `func_8004F11C` | `_mcxTxGetMem`, `_mcxRxGetMem` |
+| `func_8004F200` | `McxSetMem` |
+| `func_8004F314`, `func_8004F3D8` | `_mcxTxSetMem`, `_mcxRxSetMem` |
+| `func_8004F4A0` | `McxReadDev` |
+| `func_8004F560`, `func_8004F638` | `_mcxTxReadDev`, `_mcxRxReadDev` |
+| `func_8004F848` | `McxWriteDev` |
+| `func_8004F908`, `func_8004FA0C` | `_mcxTxWriteDev`, `_mcxRxWriteDev` |
+| `func_8004FBF8` | `McxSetTime` |
+| `func_8004FD18` | `McxGetUIFS` |
+| `func_8004FDD8` | `McxSetUIFS` |
+| `func_8004FEAC`, `func_80050018` | statics `text_1658`, `text_17C4` |
+| `func_800502C8` | `McxShowTrans` |
+| `func_80050378` | `_mcxTxSetTrans` |
+| `func_800503F8` | `McxHideTrans` |
+| `func_8005049C` | `McxCurrCtrl` |
+| `func_80050558` | static `text_1D04` |
+| `func_800505D8` | `McxFlashAcs` |
+| `func_8005067C` | static `text_1E28` |
+| `func_800506B8` | `McxGetSerial` |
+| `func_80050774` | `McxSetLED` |
+| `func_80050848` | `McxCardType` |
+| `func_80050874` | `McxGetMcxInfo` |
+| `func_8005091C`, `func_80050940` | statics `text_20C8`, `text_20EC` |
+| `func_800509C0` | `McxAllInfo` |
+| `func_80050A60`, `func_80050A84` | statics `text_220C`, `text_2230` |
+| `sfxInit` | `McxExecFlag` |
+| `func_80050C8C`, `func_80050E34` | statics `text_2438`, `text_25E0` |
+| `func_80051168` | `McxGetInfo` |
+| `func_80051210`, `func_80051234` | statics `text_29BC`, `text_29E0` |
+| `func_800512F4` | `chkMemArea` |
+| `func_80051354` | `_mcxStartFastDsr` |
+| `func_80051448` | `_mcxStopFastDsr` |
+| `func_800514C0` | `_mcxVecDsr` |
+| `func_800514D4` | static `text_180` |
+| `func_80051514` | `_mcxFastDsrEnt` |
+| `index` | libc `index` (BIOS stub) |
+
+The rodata at file offset `0x1C4C` (`0xE0` bytes) holds jump tables for `MCXCMD`, not
+strings. The data from `D_8005EB98` on (handler records for `SysEnqIntRP`, the port pointers)
+and the BSS around `D_8008E7F0` are libmcx's.
+
+Two things in the configuration follow from this, and nothing has been changed here:
+
+- The segment starts 0x70 bytes too late. `McxStartCom` (`0x8004DF84`) is in the libcard
+  segment, where the split has joined it onto `_card_status`, a BIOS call stub at `0x8004DF74`
+  (12 bytes and a `nop`). The `_card_status` asm is 0x80 bytes because of it, and
+  `field_init` calls `func_8004DF84` into the middle of it. libmcx starts at file offset
+  `0x3E784`.
+- `index` belongs to libc, not to this segment.
+
+FF8 calls 11 libmcx functions: `McxStartCom`, `McxStopCom`, `McxSync`, `McxExecFlag`,
+`McxExecApl`, `McxSetMem`, `McxShowTrans`, `McxHideTrans` and `McxAllInfo` from matched C
+(`menusav.c`, `btl_anim.c`, `field_init.c`), and `McxGetMem` and `McxCardType` from the menusav
+asm. None of the three libraries implements libmcx; upstream PSY-Z has only its header. A port
+can implement the 11 so that they report no PocketStation, as on a console with only ordinary
+memory cards.
+
+### Raw hardware addresses outside the SDK
+
+Searched for literal `0x1F80xxxx` addresses in `asm/` outside the psxsdk folders and the
+`matchings/` folders, and in the C under `src/` outside `src/psxsdk/`.
+
+**Unmatched game code (asm) touches no device registers.** Every `0x1F801xxx` address found
+outside the psxsdk folders is a `.word` in main's data, in the register pointers the SDK keeps
+for itself, and only SDK code reads them. By device: serial port (`0x1F801040`, libpad and
+libmcx), interrupts (`0x1F801070`, `0x1F801074`), DMA (`0x1F801080` to `0x1F8010F4`), timers
+(`0x1F801100`, `0x1F801110`, `0x1F801114`), CD (`0x1F801800` to `0x1F801803`), GPU
+(`0x1F801810`, `0x1F801814`), MDEC (`0x1F801820`, `0x1F801824`), SPU (`0x1F801C00`) and memory
+control (`0x1F801014`, `0x1F801018`, `0x1F801020`). They go away with the SDK.
+
+**Scratchpad (`0x1F800000` to `0x1F8003FF`), unmatched asm.** Counted as `lui` of a scratchpad
+address; one `lui` can serve several accesses.
+
+| Tier | Sites | Function files | Main addresses |
+|---|--:|--:|---|
+| battle | 46 | 25 | `0x1F800390` (20), `0x1F8003D8` (6), `0x1F8003C4` (4), `0x1F8003FC`, `0x1F8003AE` |
+| world | 7 | 6 | `0x1F800000` to `0x1F800024` |
+| menu | 2 | 2 | `0x1F800300` |
+| effect overlays | 62 | 62 | `0x1F8002E0`, once in each of 62 overlays |
+
+Battle code also reaches the scratchpad through `$gp`, which battle threads point at
+`0x1F800390`: 766 `$gp`-relative accesses in 99 battle function files. These carry no address,
+so a text search for `0x1F80` misses them. Per the fork's rules they are decompiled as
+`getScratchAddr` with a struct view.
+
+**Matched C.** 47 SPU register addresses (`src/snd_dma.c` 42, `src/snd_note.c` 4,
+`src/snd_voice.c` 1), one MDEC-out DMA register in `src/movie/movie.c` (polled for busy), and
+45 literal scratchpad addresses, most in `src/battle/bc_object16.c` to `bc_object19.c` and some
+in field and world code (a few of the 45 are in comments). This matches what the first version
+of this report found; the asm adds no device access to it.
 
 ## 2. Licences
 
@@ -219,6 +493,10 @@ parsing and polygon splitting), `src/gte` (software GTE and PGXP), `src/render` 
   bypasses that API, so the SPU would have to be written again from scratch.
 - No MDEC and no CD-DA or XA playback (both listed as TODO).
 - Much of the core is C++ (`.cpp`). devkitARM builds it, but it is a second language in the port.
+- Its API files are named in upper case (`src/psx/LIBGPU.C`, ...), and its `CMakeLists.txt`
+  collects sources with `file(GLOB_RECURSE ... "*.c")`. That pattern is case-sensitive on
+  Linux, so a build there leaves the API files out. The coverage figures in section 1 count
+  them anyway.
 
 PsyCross's strong point is PGXP-Z: GTE results keep sub-pixel precision and depth, and the
 renderer can use real perspective and a Z buffer. On the 3DS this could later make true
@@ -275,10 +553,11 @@ these:
    sides. Add a host-only test with `sizeof`/`offsetof` checks for each.
 
 4. **Name clashes with the host C library.** FF8 calls `open`, `read`, `write`, `lseek`,
-   `close`, `rand`, `memcpy`, `strcpy` and has a symbol named `index` in the `psxsdk/libsnd`
-   segment. PSY-Z renames its file calls with macros (`#define open psyz_open`). The port
-   needs one decision on whether the game links against newlib's versions or PSY-Z's, and the
-   PS1 file calls (`bu00:` memory cards) must reach PSY-Z's.
+   `close`, `rand`, `srand`, `puts`, `memcpy`, `strcpy`, and libc's `index` (linked after
+   libmcx, at the end of the `psxsdk/libsnd` segment). PSY-Z renames its file calls with macros
+   (`#define open psyz_open`). The port needs one decision on whether the game links against
+   newlib's versions or PSY-Z's, and the PS1 file calls (`bu00:` memory cards) must reach
+   PSY-Z's.
 
 5. **The GTE's 32-bit path.** PSY-Z's GTE chooses a 64-bit fast path only on LP64 or Win64,
    and on 32-bit targets it uses a slower path that avoids 64-bit arithmetic. ARMv6 has
@@ -303,10 +582,11 @@ following in it:
    and 2), instead of the widened `O_TAG`. Offer the change upstream: it helps any 32-bit
    console target.
 3. Fill FF8's gaps: libpad (`PadInitDirect` and the actuator calls), the libpress VLC2 calls,
-   the libgte and GTE macro gaps, `SpuGetVoiceEnvelope` and the reverb mode calls,
-   `BreakDraw`/`ContinueDraw`/`IsIdleGPU`/`SetDrawStp`, `CdReadBreak`, `_card_format`/
-   `_card_auto`/`_card_wait`, and thread calls if the asm callers show they matter. Send
-   upstream what is generic.
+   the libgte and GTE macro gaps (`MulMatrix2` and `RotTransSV` first, by call count),
+   `SpuGetVoiceEnvelope` and the reverb mode calls, `BreakDraw`/`ContinueDraw`/`IsIdleGPU`/
+   `SetDrawStp` and the `GetDraw*`/`GetTexWindow` getters, `CdReadBreak`, `_card_format`/
+   `_card_auto`/`_card_wait`, the thread calls (one call each, all from matched C), and libmcx
+   as a "no PocketStation" stub. Send upstream what is generic.
 
 Why not the alternatives:
 
@@ -332,10 +612,7 @@ Why not the alternatives:
 
 **Do first, before writing backend code:**
 
-1. Run the coverage search over `asm/`, so the gap list includes calls from functions that
-   are not matched yet.
-2. Find out which library the `psxsdk/libsnd` segment actually is.
-3. Prototype the arena-relative tag on PSY-Z's Linux build with a PSY-Z sample, to check that
+1. Prototype the arena-relative tag on PSY-Z's Linux build with a PSY-Z sample, to check that
    the packet walker and `ClearOTagR` work with it, before relying on it.
 
 ## Sources
@@ -344,3 +621,4 @@ Why not the alternatives:
 - [OpenDriver2/PsyCross](https://github.com/OpenDriver2/PsyCross)
 - [endercodezz/P3P3DS](https://github.com/endercodezz/P3P3DS)
 - [Snaity-CORE/pe2-pc-port](https://github.com/Snaity-CORE/pe2-pc-port)
+- [lab313ru/psx_psyq_signatures](https://github.com/lab313ru/psx_psyq_signatures), [sozud/psy-q-decomp](https://github.com/sozud/psy-q-decomp)
