@@ -39,7 +39,7 @@ typedef struct {
     /** 0x4 */ s32 unk4;
 } func_800BC88C_arg0;
 
-s16 func_800BC818(func_800BC88C_arg0 *arg0, s16 arg1);
+static s16 func_800BC818(func_800BC88C_arg0 *arg0, s16 arg1);
 
 typedef struct {
     /** 0x00 */ u8 unk00[0x10];
@@ -242,7 +242,17 @@ void func_800BC7D4(BattleEffectSlot *slot) {
     }
 }
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object11", func_800BC818);
+static s16 func_800BC818(func_800BC88C_arg0 *arg0, s16 arg1) {
+    u8 *ptr = arg0->unk0;
+    s32 bitIndex = arg0->unk4;
+    s32 next = bitIndex + arg1;
+    s32 value = ((ptr[0] | (ptr[1] << 8) | (ptr[2] << 16)) >> bitIndex) & ~(-1 << arg1);
+
+    arg0->unk0 = ptr + (next >> 3);
+    arg0->unk4 = next & 7;
+    // The cast is needed for the match; it sign-extends the field.
+    return (s16)(value << (16 - arg1)) >> (16 - arg1);
+}
 
 s16 func_800BC88C(func_800BC88C_arg0 *arg0) {
     u8 *ptr = arg0->unk0;
