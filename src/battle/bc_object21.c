@@ -133,7 +133,17 @@ INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object21", func_800DD28C);
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object21", func_800DD700);
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object21", func_800DD80C);
+static TILE *func_800DD80C(u32 *arg0, TILE *arg1, u16 *arg2) {
+    setTile(arg1);
+    // colour and code bytes go out as one word: black, with code 0x60
+    *(u32 *)&arg1->r0 = 0x60 << 24;
+    arg1->x0 = arg2[0];
+    arg1->y0 = arg2[1];
+    arg1->w = arg2[2];
+    arg1->h = arg2[3];
+    addPrimFast(arg0, arg1);
+    return arg1 + 1;
+}
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object21", func_800DD86C);
 
