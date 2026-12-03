@@ -83,6 +83,7 @@ typedef struct {
 } func_800DDF98_arg0;
 
 static void func_800DDF98(func_800DDF98_arg0 *arg0);
+static TILE *func_800DD80C(u32 *arg0, TILE *arg1, u16 *arg2);
 
 /**
  * @brief Store a0 into indexed array and increment the index, inside a critical section.
