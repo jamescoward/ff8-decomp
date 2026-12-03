@@ -256,7 +256,19 @@ void func_800BBE48(func_800BBE48_arg0 *arg0) {
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object11", func_800BC060);
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object11", func_800BC3B8);
+MATRIX *func_800BC3B8(MATRIX *arg0, s32 *arg1, MATRIX *arg2) {
+    s32 i;
+    s32 j;
+    s32 scale;
+
+    for (i = 0; i < 3; i++) {
+        scale = *arg1++; // arg1[i] doesn't match, the original walks the pointer
+        for (j = 0; j < 3; j++) {
+            arg2->m[j][i] = (arg0->m[j][i] * scale) >> 12;
+        }
+    }
+    return arg2;
+}
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object11", func_800BC420);
 

@@ -109,6 +109,8 @@ u8 *func_800BB084(u8 *tim);
  */
 s32 func_800BC060(void *slot, u8 *buf, s32 mode, s32 head);
 
+MATRIX *func_800BC3B8(MATRIX *arg0, s32 *arg1, MATRIX *arg2);
+
 /** @brief Step @p anim by one frame. */
 void func_800BC420(u8 *anim);
 
