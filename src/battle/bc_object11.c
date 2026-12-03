@@ -112,7 +112,15 @@ void func_800BAEE8(void) {
     D_800F1668 = 0;
 }
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object11", func_800BB024);
+void func_800BB024(RECT *arg0, u16 *arg1) {
+    func_800BAEE8_entry *p = &D_800F1468[D_800F1668++];
+
+    if (D_800F1668 < FUNC_800BAEE8_ENTRY_COUNT) {
+        p->unk0 = 0;
+        p->unk4 = *arg0;
+        p->unkC.ptr = arg1;
+    }
+}
 
 u8 *func_800BB084(u8 *arg0) {
     func_800BAEE8_entry *p;

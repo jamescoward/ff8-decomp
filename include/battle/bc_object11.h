@@ -80,7 +80,7 @@ typedef struct {
 extern D_800F16A4_Struct *D_800F16A4;
 extern D_800F1698_Struct D_800F1698;
 
-void func_800BB024(u8 *arg0, u16 *arg1);
+void func_800BB024(RECT *arg0, u16 *arg1);
 
 s32 func_800BB1B4(struct EffectMesh *arg0, func_800BB1B4_arg1 *arg1, u32 *arg2, s32 arg3, s32 arg4);
 

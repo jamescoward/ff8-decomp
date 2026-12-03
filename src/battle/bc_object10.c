@@ -65,7 +65,7 @@ typedef struct {
 
 extern func_800B2A84_List *D_800EF72C;
 extern u16 *D_800EF728;
-extern u8 D_800E3D68[];
+extern RECT D_800E3D68;
 extern u8 D_800F05C8[];
 extern s16 D_800F0290[];
 extern u8 D_800F02F8[];
@@ -619,7 +619,7 @@ s32 func_800B6584(func_800B6764_handler *arg0) {
                 D_800EF728[i] = D_800EF728_FILL;
             }
             D_800FA5F0 += D_800EF728_COUNT * sizeof(u16);
-            func_800BB024(D_800E3D68, D_800EF728);
+            func_800BB024(&D_800E3D68, D_800EF728);
             arg0->unkD++;
         }
         break;
