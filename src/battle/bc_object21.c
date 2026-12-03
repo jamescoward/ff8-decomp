@@ -438,7 +438,16 @@ void func_800DF904(void) {
     resetAllDialogs();
 }
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object21", func_800DF924);
+s32 func_800DF924(void) {
+    s32 value;
+    s32 result;
+
+    value = func_800CEBF8() / 10922;
+    value -= value / 3 * 3;
+    value++;
+    result = CLAMP(value, 1, 3);
+    return result;
+}
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object21", func_800DF9A4);
 

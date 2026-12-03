@@ -500,10 +500,10 @@ void func_800CEBEC(s32 a0) {
  * Computes val * 125 + 14, then stores the result modulo 32768
  * back to D_800FB428. Used as a linear congruential random number step.
  */
-void func_800CEBF8(void) {
+s32 func_800CEBF8(void) {
     s32 val = *(s32 *)D_800FB428;
     val = val * 125 + 14;
-    *(s32 *)D_800FB428 = val % 32768;
+    return *(s32 *)D_800FB428 = val % 32768;
 }
 
 /**
