@@ -33,9 +33,9 @@ the driver accepts it when the normal build still matches and the NON_MATCHING=1
 compiles and links.
 
 Exit status: 0 matched (or, for gp_scratch, an accepted NON_MATCHING block), 1 not matched,
-2 pi itself failed (its log says why), 3 pi changed git state (moved HEAD or added a
-stash). After 3 nothing is reverted: a person, or the orchestrator, has to put the
-repository back.
+2 pi or a request to the model failed (its log says why), 3 pi changed git state (moved
+HEAD or added a stash). After 3 nothing is reverted: a person, or the orchestrator, has to
+put the repository back.
 
 A round also fails if it raises the number of compiler warnings in the function's file.
 
@@ -164,8 +164,38 @@ def worker_prompt(item, feedback, hint):
     return "\n\n".join(parts)
 
 
+def read_session(jsonl_path):
+    """Read pi's JSON events. Returns (cost in dollars, final reply, lines that weren't JSON,
+    the model's error message if pi's last answer from the model was an error, else "")."""
+    cost, reply, other, error = 0.0, "", [], ""
+    for line in open(jsonl_path, errors="replace"):
+        try:
+            event = json.loads(line)
+        except ValueError:
+            other.append(line.rstrip("\n"))
+            continue
+        message = event.get("message") if isinstance(event, dict) else None
+        if event.get("type") != "message_end" or not isinstance(message, dict):
+            continue
+        if message.get("role") != "assistant":
+            continue
+        cost += (message.get("usage") or {}).get("cost", {}).get("total") or 0.0
+        # pi exits with status 0 when a request to the model fails (no credit, a usage
+        # limit, an unknown model), so the failure only shows here.
+        if message.get("stopReason") == "error":
+            error = message.get("errorMessage") or "unknown error"
+        else:
+            error = ""
+        text = "".join(c.get("text", "") for c in message.get("content") or []
+                       if isinstance(c, dict) and c.get("type") == "text")
+        if text.strip():
+            reply = text
+    return cost, reply, other, error
+
+
 def run_pi(prompt, model, timeout, log_path):
-    """Run one pi round. Returns (exit status or None on timeout, cost in dollars).
+    """Run one pi round. Returns (exit status or None on timeout, cost in dollars, the
+    model's error message or "").
 
     pi's JSON events go to a .jsonl next to log_path; log_path gets its final reply, or
     whatever it printed that wasn't JSON when there is no reply.
@@ -180,28 +210,14 @@ def run_pi(prompt, model, timeout, log_path):
                        timeout=timeout).returncode
         except subprocess.TimeoutExpired:
             code = None
-    cost, reply, other = 0.0, "", []
-    for line in open(jsonl_path, errors="replace"):
-        try:
-            event = json.loads(line)
-        except ValueError:
-            other.append(line.rstrip("\n"))
-            continue
-        message = event.get("message") if isinstance(event, dict) else None
-        if event.get("type") != "message_end" or not isinstance(message, dict):
-            continue
-        if message.get("role") != "assistant":
-            continue
-        cost += (message.get("usage") or {}).get("cost", {}).get("total") or 0.0
-        text = "".join(c.get("text", "") for c in message.get("content") or []
-                       if isinstance(c, dict) and c.get("type") == "text")
-        if text.strip():
-            reply = text
+    cost, reply, other, error = read_session(jsonl_path)
     with open(log_path, "w") as log:
         log.write((reply or "\n".join(other)) + "\n")
         if code is None:
             log.write("\n[pi_pilot] timed out after %d seconds\n" % timeout)
-    return code, cost
+        if error:
+            log.write("\n[pi_pilot] the model request failed: %s\n" % error)
+    return code, cost, error
 
 
 def check_scope(agent_files):
@@ -251,7 +267,7 @@ def check_match(item, warnings_before):
         if not (still_asm and guarded and defined):
             return ["%s is gp_scratch: write its C in the guarded NON_MATCHING form, with the "
                     "INCLUDE_ASM kept in the #else, in %s" % (item["name"], item["file"])]
-    elif still_asm and not guarded:
+    elif still_asm and not defined:
         return ["%s still has its INCLUDE_ASM in %s; put the matching C there" %
                 (item["name"], item["file"])]
     elif still_asm:
@@ -395,13 +411,17 @@ def attempt(item, args, model, hint, deadline):
         log = os.path.join(LOG_DIR, "%s-round%d.log" % (item["name"], n))
         res["log"] = log
         print("round %d: pi %s (log %s)" % (n, model, log), flush=True)
-        code, cost = run_pi(worker_prompt(item, feedback, hint), model,
-                            int(min(args.timeout, left)), log)
+        code, cost, error = run_pi(worker_prompt(item, feedback, hint), model,
+                                   int(min(args.timeout, left)), log)
         res["pi_cost"] += cost
         report = parse_report(log)
         if report:
             res["report"] = report
             res["diff_runs"].append(report.get("diff_runs", "?"))
+        if error and code is not None:
+            res["outcome"] = "error"
+            res["note"] = "the model request failed in round %d: %s" % (n, error[:300])
+            break
         if code is None:
             feedback = "The last round timed out. Be quicker and report."
             res["note"] = "pi timed out in round %d" % n
