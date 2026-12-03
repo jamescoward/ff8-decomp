@@ -17,7 +17,6 @@ extern u8 D_80103240[];
 extern u8 D_80103420[];
 extern u8 D_8007873E[];
 void func_800D0760(s32, s32, s32, s32);
-void func_800CF33C(void);
 void func_800D18B0(void);
 void func_800D3044(s32, s32);
 void func_800D3164(void);

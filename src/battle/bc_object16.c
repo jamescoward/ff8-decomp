@@ -32,6 +32,8 @@ void func_800CF0B0(s32 arg0, RECT *arg1, RECT *arg2);
 
 #define FUNC_800CED0C_FLAG_10 0x10
 #define FUNC_800CF1C0_UNK_1000 4096
+#define FUNC_800CF33C_FLAG_20 0x20
+#define FUNC_800CF33C_UNK_2 2
 
 #define FUNC_800CC360_UNK_292 292
 #define FUNC_800CC360_UNK_14 14
@@ -77,6 +79,18 @@ typedef struct {
 typedef struct {
     /** 0x00 */ u32 unk0;
 } func_800CEE34_scratch;
+
+typedef struct {
+    /** 0x00 */ u32 unk0;
+    /** 0x04 */ u8 pad4[0x10];
+} func_800CF33C_unk58;
+
+typedef struct {
+    /** 0x00 */ u8 pad0[0x1E];
+    /** 0x1E */ u16 unk1E;
+    /** 0x20 */ u8 pad20[0x38];
+    /** 0x58 */ func_800CF33C_unk58 unk58[2];
+} func_800CF33C_scratch;
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object16", func_800CA078);
 
@@ -761,7 +775,25 @@ INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object16", func_800CF2D0);
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object16", func_800CF300);
 
+#ifdef NON_MATCHING
+void func_800CF33C(void) {
+    func_800CF33C_scratch *spad;
+    u32 value;
+    s32 i;
+
+    spad = (func_800CF33C_scratch *)getScratchAddr(0xE4);
+    if (spad->unk1E & FUNC_800CF33C_FLAG_20) {
+        for (i = 0; i < FUNC_800CF33C_UNK_2; i++) {
+            value = spad->unk58[i].unk0;
+            if ((value & 0xF) == 0) {
+                spad->unk58[i].unk0 = value & ~0xF0;
+            }
+        }
+    }
+}
+#else
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object16", func_800CF33C);
+#endif
 
 /**
  * @brief Process frame update with optional visual effect.
