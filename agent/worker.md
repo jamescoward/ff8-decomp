@@ -12,6 +12,8 @@ The fork rules at the top of AGENTS.md apply.
 - At most 30 runs of `diff.sh` (the orchestrator may give a different number).
 - Stop early if 8 runs in a row don't lower the diff count. Report stuck.
 - Don't run the permuter unless the orchestrator says so.
+- Don't run `make full` or `make split`. They delete and rebuild `asm/` and `build/`, which
+  takes minutes, and the driver checks the whole build itself.
 - Git is read-only for you: `git diff`, `git status`, `git log` and `git show` to the screen
   are fine. Never run git commands that change the working tree, the index, the stash or
   history (`stash`, `checkout`, `restore`, `reset`, `commit`, `add`), and never write
