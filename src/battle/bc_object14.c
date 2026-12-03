@@ -11,7 +11,7 @@
 
 
 extern u8 D_800FA4FC[];
-extern u8 D_800E662C[];
+extern s32 *D_800E662C[];
 extern u8 D_800FA4F8[];
 extern DRAWENV D_800FA508[2];
 extern DISPENV D_800FA5C0[2];
@@ -375,8 +375,8 @@ INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object14", func_800C6AA4);
  * @param a0 Array index.
  * @return The word at D_800E662C[a0].
  */
-s32 func_800C6B1C(s32 a0) {
-    return *(s32 *)(D_800E662C + a0 * 4);
+s32 *func_800C6B1C(s32 a0) {
+    return D_800E662C[a0];
 }
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object14", func_800C6B38);
