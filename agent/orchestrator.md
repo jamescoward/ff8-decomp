@@ -124,7 +124,8 @@ every function as before.
    each with `git show --stat`. Read the whole diff only when:
    - the batch table marks it "shared header";
    - it touches more than three files;
-   - its `agent/pilot.md` row quotes something from the review;
+   - its `agent/pilot.md` row quotes something from the review, or says Opus fixed review
+     findings;
    - it adds a NON_MATCHING block.
 
    If one breaks a rule in `agent/review.md`, fix it in a follow-up commit when that's a few

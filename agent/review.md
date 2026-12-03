@@ -53,6 +53,11 @@ placeholder, giving a prototype its real type), fix them yourself, check the mat
 count it as a rejection in the run log with what you fixed. Send the work back to the worker
 only when the fix needs another round of matching.
 
+The driver does this step itself: when the reviewer rejects a change that already matches,
+an Opus fixer applies the findings (moving prototypes to their owners' headers, replacing
+casts with a union, naming constants), rebuilds, and the result is reviewed again. Its row
+in `agent/pilot.md` says so, and the orchestrator reads that diff in full.
+
 ## NON_MATCHING candidates
 
 Accept a `NON_MATCHING` block only if all of these hold:
