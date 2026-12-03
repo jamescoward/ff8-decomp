@@ -173,7 +173,15 @@ INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object14", func_800C599C);
  * @param a2 Bitmask for indirect halfword check.
  * @return 0 if blocked, 1 if entity passes all checks.
  */
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object14", func_800C5A34);
+s32 func_800C5A34(BattleEffectSlot *arg0, s32 arg1, s32 arg2) {
+    if ((arg0->flags & BATTLE_SLOT_FLAG_UNK08) || (arg0->unk8 & arg1)) {
+        return 0;
+    }
+    if ((arg0->unk5 != 0) || !(arg0->unk074->unk2C & arg2)) {
+        return 1;
+    }
+    return 0;
+}
 
 s32 func_800C5A94(s32 arg0, s32 arg1) {
     BattleEffectSlot *slot;
