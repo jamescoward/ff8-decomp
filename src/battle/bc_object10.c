@@ -677,7 +677,12 @@ s32 func_800B6764(func_800B6764_arg0 *arg0) {
     return 8;
 }
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object10", func_800B67D4);
+void func_800B67D4(void) {
+    D_800E3D80 = D_800E3D70;
+    D_800E3D88 = D_800E3D78;
+    D_800F02EA = D_800FA500;
+    D_800F02B8 = D_800F02A0;
+}
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object10", func_800B6858);
 
