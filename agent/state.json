@@ -71,6 +71,16 @@
   "status": "matched",
   "updated": "2026-12-01"
  },
+ "asm/ovl/battle/nonmatchings/bc_object10/func_800B650C": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "none"
+  ],
+  "status": "stuck",
+  "updated": "2026-12-03"
+ },
  "asm/ovl/battle/nonmatchings/bc_object10/func_800B6584": {
   "attempts": 3,
   "best_diff": 0,
@@ -639,6 +649,16 @@
   "status": "matched",
   "updated": "2026-12-01"
  },
+ "asm/ovl/battle/nonmatchings/bc_object12/func_800BFDA0": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "It looks up the battle entity record matching a given slot and passes the slot, a 16-bit value and the record's flags with two bits replaced to the sprite attribute routine."
+  ],
+  "status": "matched",
+  "updated": "2026-12-03"
+ },
  "asm/ovl/battle/nonmatchings/bc_object12/func_800BFE1C": {
   "attempts": 1,
   "best_diff": 0,
@@ -754,6 +774,16 @@
   ],
   "status": "matched",
   "updated": "2026-11-28"
+ },
+ "asm/ovl/battle/nonmatchings/bc_object12/func_800C2A38": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Walks a ring of battle effect slots starting from the work item's slot, handing each flagged slot and a stored byte to func_800C29C4, and returns 2."
+  ],
+  "status": "matched",
+  "updated": "2026-12-03"
  },
  "asm/ovl/battle/nonmatchings/bc_object12/func_800C2AB0": {
   "attempts": 1,
@@ -975,6 +1005,16 @@
   ],
   "status": "stuck",
   "updated": "2026-12-02"
+ },
+ "asm/ovl/battle/nonmatchings/bc_object14/func_800C6AA4": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "fills a 12-byte drawing-area packet and a 12-byte drawing-offset packet from a rectangle into a buffer, links both into an ordering table, and returns the buffer position past them."
+  ],
+  "status": "matched",
+  "updated": "2026-12-03"
  },
  "asm/ovl/battle/nonmatchings/bc_object14/func_800C6C44": {
   "attempts": 1,
@@ -1274,6 +1314,16 @@
   "status": "stuck",
   "updated": "2026-12-01"
  },
+ "asm/ovl/battle/nonmatchings/bc_object17/func_800D0EF8": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Reads the config ATB flag and two scratchpad fields, and returns 1 (take the slow path) unless a particular scratchpad state byte, a scratchpad control bit and func_800D134C all say otherwise."
+  ],
+  "status": "matched",
+  "updated": "2026-12-03"
+ },
  "asm/ovl/battle/nonmatchings/bc_object17/func_800D121C": {
   "attempts": 1,
   "best_diff": 2,
@@ -1430,6 +1480,16 @@
   "status": "matched",
   "updated": "2026-11-30"
  },
+ "asm/ovl/battle/nonmatchings/bc_object18/func_800D3344": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "scans the 64-bit bit array starting one past a stored index, in wrap-around order, and returns the first bit that is set"
+  ],
+  "status": "matched",
+  "updated": "2026-12-03"
+ },
  "asm/ovl/battle/nonmatchings/bc_object18/func_800D33F8": {
   "attempts": 1,
   "best_diff": 81,
@@ -1551,6 +1611,16 @@
   "model": "deepseek-v4.1-flash",
   "notes": [
    "It looks up one 20-byte record in the D_80102E78 table by index and sets its state bytes, copying the passed value into a second byte when the record is already in state 1, or setting both bytes to -1 when the value is not positive, then flags the record as changed."
+  ],
+  "status": "matched",
+  "updated": "2026-12-03"
+ },
+ "asm/ovl/battle/nonmatchings/bc_object18/func_800D5DD8": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "For each entry from index arg0 down to 0, it carries the byte at 0x10 into 0x13 unless it is already 1, then forces 0x10 to 1 when positive or sets 0x13 and 0x10 to -1 otherwise."
   ],
   "status": "matched",
   "updated": "2026-12-03"
@@ -1710,6 +1780,16 @@
   ],
   "status": "stuck",
   "updated": "2026-12-02"
+ },
+ "asm/ovl/battle/nonmatchings/bc_object20/func_800DB140": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Builds a flags word from a selector argument: sets or clears bit 14, ORs in one of the other two arguments according to bits 4 and 5, then sets bits 15, 13 and 7."
+  ],
+  "status": "matched",
+  "updated": "2026-12-03"
  },
  "asm/ovl/battle/nonmatchings/bc_object20/func_800DB1BC": {
   "attempts": 0,
