@@ -185,6 +185,15 @@ typedef struct {
     /** 0x34 */ RECT unk34;
 } func_800D5840_scratch;
 
+#define FUNC_800D3344_BIT_COUNT 64
+
+typedef struct {
+    /** 0x00 */ u8 unk0[0x52];
+    /** 0x52 */ u8 unk52;
+} func_800D3344_arg0;
+
+static s32 func_800D3344(func_800D3344_arg0 *arg0);
+
 static s32 func_800D4630(func_800D4630_arg0 *arg0, func_800D5580_arg2 *arg1, func_800D4630_arg2 *arg2);
 
 /**
@@ -256,7 +265,22 @@ s32 func_800D330C(u8 *a0, s32 bit) {
     return result != 0;
 }
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object18", func_800D3344);
+static s32 func_800D3344(func_800D3344_arg0 *arg0) {
+    s32 start;
+    s32 i;
+    s32 bit;
+
+    // Written as two statements because arg0->unk52 + 1 in one does not match.
+    start = arg0->unk52;
+    start++;
+    for (i = 0; i < FUNC_800D3344_BIT_COUNT - 1; i++) {
+        bit = (start + i) & (FUNC_800D3344_BIT_COUNT - 1);
+        if (func_800D330C(arg0->unk0, bit)) {
+            return bit;
+        }
+    }
+    return arg0->unk52;
+}
 
 /**
  * @brief Count the number of set bits in a 32-bit value.
