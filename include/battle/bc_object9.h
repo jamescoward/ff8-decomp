@@ -130,6 +130,8 @@ s32 func_800B2E04(u8 *arg0, s32 arg1, s32 arg2, s32 arg3);
 /** @brief Submit @p m to the GTE as the pose for the next model. */
 void func_800B3650(MATRIX *m);
 
+void func_800B34B0(void);
+
 /**
  * @brief Read the point @p id out of @p slot's model into @p out.
  *
