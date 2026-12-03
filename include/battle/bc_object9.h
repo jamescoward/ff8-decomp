@@ -82,10 +82,17 @@ typedef struct {
     /** 0x04 */ func_800B2A84_Node *unk4;
 } func_800B2A84_List;
 
+typedef struct {
+    /** 0x00 */ u8 unk0[8];
+    /** 0x08 */ func_800B2A84_Node *unk8;
+    /** 0x0C */ s16 unkC;
+    /** 0x0E */ s16 unkE;
+} func_800B2A38_arg0;
+
 /** @brief Build a task pool of @p count entries of @p stride bytes. */
 void func_800B2A00(void *header, void *data, s32 stride, s32 count);
 
-void *func_800B2A38(void *pool);
+func_800B2A84_Node *func_800B2A38(func_800B2A38_arg0 *pool);
 
 /**
  * @brief Take one task off @p pool and install @p task as its per-frame step.

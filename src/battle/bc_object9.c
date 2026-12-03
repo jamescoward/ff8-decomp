@@ -20,6 +20,7 @@
 
 extern u8 D_800EE490[];
 
+#define FUNC_800B2A38_FLAG_1 0x1
 #define FUNC_800B2B68_FLAG_2 0x2
 #define FUNC_800B2D0C_UNK3 3
 #define FUNC_800B2D0C_UNK_COUNT 3
@@ -1542,7 +1543,19 @@ void func_800B2A00(void *header, void *data, s32 stride, s32 count) {
     }
 }
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object9", func_800B2A38);
+func_800B2A84_Node *func_800B2A38(func_800B2A38_arg0 *pool) {
+    func_800B2A84_Node *node = pool->unk8;
+    s32 i;
+
+    for (i = 0; i < pool->unkE; i++) {
+        if (!(node->unk0 & FUNC_800B2A38_FLAG_1)) {
+            return node;
+        }
+        // unkC is the size of one node in bytes, which is only known at run time.
+        node = (func_800B2A84_Node *)((u8 *)node + pool->unkC);
+    }
+    return NULL;
+}
 
 void *func_800B2A84(void *pool, void *task) {
     func_800B2A84_List *list;
