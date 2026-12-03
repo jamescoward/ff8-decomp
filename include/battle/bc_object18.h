@@ -52,6 +52,7 @@ void func_800D475C(void);
 
 TSPRT *func_800D5580(void *arg0, TSPRT *arg1, func_800D5580_arg2 *arg2, u8 *arg3);
 TSPRT *func_800D60F4(u32 *arg0, TSPRT *arg1);
+TSPRT *func_800D6938(void *arg0, TSPRT *arg1);
 
 TSPRT *func_800D5840(u32 *arg0, TSPRT *arg1);
 void func_800D5B3C(void);
