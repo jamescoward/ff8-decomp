@@ -421,7 +421,7 @@ u16 GetAutoRepeatedButtons(s32 idx, s32 offset) {
         frame->autoRepeatedButtons[3];
 }
 
-u16 GetNewlyPressedButtons(s32 idx, s32 offset) {
+s32 GetNewlyPressedButtons(s32 idx, s32 offset) {
     return GetHistoricalFrame(idx, offset)->newlyPressedButtons;
 }
 

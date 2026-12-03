@@ -9,6 +9,7 @@
 #include "psxsdk/libetc.h"
 #include "input/gamepad.h"
 #include "input/vibration.h"
+#include "snd_sfx.h"
 #include "ui/text.h"
 
 extern u8 D_80103180[];
@@ -66,6 +67,22 @@ typedef struct {
     /** 0x44 */ s16 unk44;
     /** 0x46 */ s16 unk46;
 } func_800E01C8_scratch;
+
+#define FUNC_800DDF98_UNK4_COUNT 8
+
+typedef struct {
+    /** 0x00 */ u8 pad00[0x14];
+    /** 0x14 */ u16 unk14;
+} func_800DDF98_scratch;
+
+typedef struct {
+    /** 0x00 */ u8 pad00[4];
+    /** 0x04 */ u16 unk4[FUNC_800DDF98_UNK4_COUNT];
+    /** 0x14 */ u8 pad14[4];
+    /** 0x18 */ u8 unk18;
+} func_800DDF98_arg0;
+
+static void func_800DDF98(func_800DDF98_arg0 *arg0);
 
 /**
  * @brief Store a0 into indexed array and increment the index, inside a critical section.
@@ -187,7 +204,24 @@ s32 func_800DDF90(void) {
     return 0x20;
 }
 
+#ifdef NON_MATCHING
+static void func_800DDF98(func_800DDF98_arg0 *arg0) {
+    func_800DDF98_scratch *spad;
+    u16 buttonBits;
+    u8 index;
+
+    spad = (func_800DDF98_scratch *)getScratchAddr(0xE4);
+    buttonBits = (spad->unk14 & 0xF000) | (GetNewlyPressedButtons(0, 0) & 0xFF);
+    if (buttonBits != 0) {
+        index = (arg0->unk18 + 1u) % FUNC_800DDF98_UNK4_COUNT; // the unsigned 1 keeps the wrap a mask
+        arg0->unk4[index] = buttonBits;
+        arg0->unk18 = index;
+        sendSpuCommand(2);
+    }
+}
+#else
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object21", func_800DDF98);
+#endif
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object21", func_800DE004);
 
