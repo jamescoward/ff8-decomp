@@ -9,6 +9,10 @@
  * @brief Battle scratchpad control bits.
  */
 
+#define D_80102F38_COUNT 4
+
+extern drawSlot D_80102F38[D_80102F38_COUNT];
+
 BattleCommandArgument *func_800D8E88(s32 arg0);
 
 /** @brief Set bit 14 of the scratchpad control halfword at @c 0x1F8003AE. */
