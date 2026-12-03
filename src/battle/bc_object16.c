@@ -77,6 +77,10 @@ typedef struct {
 } func_800CF1C0_scratch;
 
 typedef struct {
+    /** 0x00 */ s32 unk0;
+} func_800CF164_scratch;
+
+typedef struct {
     /** 0x00 */ u32 unk0;
 } func_800CEE34_scratch;
 
@@ -737,7 +741,19 @@ DR_AREA *func_800CF060(u32 *arg0, DR_AREA *arg1, RECT *arg2) {
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object16", func_800CF0B0);
 
+#ifdef NON_MATCHING
+TSPRT *func_800CF164(u32 *arg0, TSPRT *arg1, RECT *arg2, s32 arg3) {
+    func_800CF164_scratch *spad;
+    DR_AREA *prim;
+
+    spad = (func_800CF164_scratch *)getScratchAddr(0xE4);
+    // The window helpers take the same packet buffer through a DR_AREA pointer.
+    prim = func_8002B898(arg0, (DR_AREA *)arg1, arg2, spad->unk0);
+    return (TSPRT *)func_8002B8BC(arg0, prim, arg2, spad->unk0, arg3);
+}
+#else
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object16", func_800CF164);
+#endif
 
 #ifdef NON_MATCHING
 TSPRT *func_800CF1C0(u32 *arg0, TSPRT *arg1, s32 arg2, s32 arg3) {
