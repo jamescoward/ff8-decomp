@@ -5,11 +5,17 @@ The backlog is every INCLUDE_ASM in src/ (the vendored Psy-Q SDK is skipped).
 State lives in agent/state.json, keyed by "<asm folder>/<function>", because
 the same func_XXXXXXXX name can exist in several overlays.
 
-Order follows the port. Functions seen running in the game come first: every
-file in agent/traces/ lists functions a traced run of the game called (see
-tools/emu). After those, the core game goes first and effect overlays last.
-Inside a tier, functions are taken smallest first, and an overlay that is
-nearly finished goes before one that has barely started.
+Order follows the port, held back by what a worker can match in its time.
+Functions of LARGE bytes or more go after every smaller function, in any tier:
+the loop's workers match about two thirds of the functions under 0x200 bytes
+and few of those over 0x240, which use a worker's whole time and stop a batch
+from getting to the rest. Within each of those two groups, functions seen
+running in the game come first: every file in agent/traces/ lists functions a
+traced run of the game called (see tools/emu). After those, the core game goes
+first and effect overlays last. Inside a tier, a function with more
+byte-identical copies goes first, since matching it covers all of them, then
+an overlay that is nearly finished goes before one that has barely started,
+and functions are taken smallest first.
 
 Only the effect overlays listed in EFFECTS in the Makefile are split, so the
 rest have no asm yet. Their functions come out with "needs_split": true and
@@ -83,6 +89,9 @@ TIERS = [
     ("ovl/", 5),
     ("ovl/effect_", 9),
 ]
+
+# Functions this size or bigger are offered after all smaller ones (see above).
+LARGE = 0x240
 
 STATUSES = ("matched", "nonmatching", "stuck", "skipped", "in_progress")
 
@@ -328,13 +337,17 @@ def cmd_next(args):
                 item["copy_of"] = copy_of
                 if item["key"] in tried:
                     item["copy_note"] = tried[item["key"]].get("reason", tried[item["key"]]["status"])
-    # Never-tried before retried, then functions seen in a trace, then tier,
-    # then overlays already split, then nearly-finished overlays, then small first.
+    # Never-tried before retried, then smaller than LARGE before larger, then
+    # functions seen in a trace, then tier, then overlays already split, then more
+    # copies, then nearly-finished overlays, then small first. An overlay that isn't
+    # split has no size yet, so it counts as small until its asm exists.
     candidates.sort(key=lambda i: (
         i["previous"] is not None,
+        i["size"] is not None and i["size"] >= LARGE,
         i["traced_calls"] == 0,
         i["tier"],
         i["needs_split"],
+        -i.get("copies", 1),
         remaining[i["binary"]],
         i["size"] if i["size"] is not None else 1 << 30,
         i["key"],
