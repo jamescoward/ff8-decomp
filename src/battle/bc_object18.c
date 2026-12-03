@@ -77,6 +77,11 @@ typedef struct {
 typedef struct {
     /** 0x00 */ u8 pad00[0x2D];
     /** 0x2D */ u8 unk2D;
+} func_800D3EE8_scratch;
+
+typedef struct {
+    /** 0x00 */ u8 pad00[0x2D];
+    /** 0x2D */ u8 unk2D;
 } func_800D4038_scratch;
 
 typedef struct {
@@ -492,7 +497,27 @@ void func_800D3E58(s32 a0, s32 a1, s32 a2, s32 a3, s32 a4) {
     *(u16 *)(base + 8) = a4;
 }
 
+#ifdef NON_MATCHING
+void func_800D3EE8(void) {
+    func_800D3EE8_scratch *spad;
+    s32 index;
+
+    spad = (func_800D3EE8_scratch *)getScratchAddr(0xE4);
+    D_80103308.unk2B = 0x13;
+    spad->unk2D = 4;
+    D_80103338 = NULL;
+    func_800CED0C(0);
+    index = D_80103308.unk14;
+    D_80103308.unk24 = 0;
+    D_80103308.unk18 = 0;
+    if (index >= 0) {
+        D_80103308.unk04 = &g_battleChars.chars[index].abilityCommands[0];
+        D_80103308.unk08 = &g_battleChars.chars[index].limitBreakCommand;
+    }
+}
+#else
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object18", func_800D3EE8);
+#endif
 
 void func_800D3F70(void) {
 }
@@ -643,7 +668,7 @@ static s32 func_800D4630(func_800D4630_arg0 *arg0, func_800D5580_arg2 *arg1, fun
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object18", func_800D475C);
 
 #ifdef NON_MATCHING
-TSPRT *func_800D5580(void *arg0, TSPRT *arg1, func_800D5580_arg2 *arg2, u8 *arg3) {
+TSPRT *func_800D5580(void *arg0, TSPRT *arg1, BattleCommand *arg2, u8 *arg3) {
     func_800D5580_scratch *spad;
     s32 x;
     s32 y;
@@ -652,7 +677,7 @@ TSPRT *func_800D5580(void *arg0, TSPRT *arg1, func_800D5580_arg2 *arg2, u8 *arg3
 
     spad = (func_800D5580_scratch *)getScratchAddr(0xE4);
     spad->unk46 = 0;
-    flags = arg2->unk3;
+    flags = arg2->flags;
     x = spad->unk34;
     y = spad->unk36;
     value = 7;
@@ -737,7 +762,7 @@ void func_800D581C(u32 *a0, TSPRT *a1) {
 TSPRT *func_800D5840(u32 *arg0, TSPRT *arg1) {
     func_800D5840_scratch *spad;
     D_80103308_Struct *p;
-    func_800D5580_arg2 *entry;
+    BattleCommand *entry;
     TSPRT *prim;
     s32 count;
     s32 fade;
@@ -760,14 +785,14 @@ TSPRT *func_800D5840(u32 *arg0, TSPRT *arg1) {
     y = 159;
     for (i = 0; i < 4; i++) {
         entry = &p->unk04[i];
-        if (p->unk1A != 0 && (entry->unk3 & FUNC_800D5840_FLAG_3_4) != 0) {
+        if (p->unk1A != 0 && (entry->flags & FUNC_800D5840_FLAG_3_4) != 0) {
             fade = g_animCurveFadeIn[p->unk1A] * p->unk21 / 64;
             slide = p->unk21 - fade - 18;
             prim = func_800CF2D0(arg0, prim);
             if (slide > 0) {
                 spad->unk34.x = 32 + fade;
                 spad->unk34.y = y;
-                prim = func_800D5580(arg0, prim, entry, getBattleCommandName(entry->unk0));
+                prim = func_800D5580(arg0, prim, entry, getBattleCommandName(entry->commandId));
                 spad->unk34.w = slide;
                 spad->unk34.h = 64;
                 prim = (TSPRT *)func_800CEFA0(arg0, (DR_AREA *)prim, &spad->unk34);
@@ -776,7 +801,7 @@ TSPRT *func_800D5840(u32 *arg0, TSPRT *arg1) {
                 entry = &p->unk04[i];
                 spad->unk34.x = 32;
                 spad->unk34.y = y;
-                prim = func_800D5580(arg0, prim, entry, getBattleCommandName(entry->unk0));
+                prim = func_800D5580(arg0, prim, entry, getBattleCommandName(entry->commandId));
                 spad->unk34.x = 24;
                 spad->unk34.y = y;
                 spad->unk34.w = fade;
@@ -786,7 +811,7 @@ TSPRT *func_800D5840(u32 *arg0, TSPRT *arg1) {
         } else {
             spad->unk34.x = 32;
             spad->unk34.y = y;
-            prim = func_800D5580(arg0, prim, entry, getBattleCommandName(entry->unk0));
+            prim = func_800D5580(arg0, prim, entry, getBattleCommandName(entry->commandId));
         }
         y += 13;
     }

@@ -2,6 +2,7 @@
 #define BATTLE_BC_OBJECT18_H
 
 #include "common.h"
+#include "battle.h"
 #include "ui/sprite.h"
 
 typedef struct {
@@ -17,8 +18,8 @@ typedef struct {
 
 typedef struct {
     /** 0x00 */ u8 pad00[4];
-    /** 0x04 */ func_800D5580_arg2 *unk04;
-    /** 0x08 */ u8 pad08[4];
+    /** 0x04 */ BattleCommand *unk04;
+    /** 0x08 */ BattleCommand *unk08;
     /** 0x0C */ func_800D568C_entry *unk0C;
     /** 0x10 */ s16 unk10;
     /** 0x12 */ u8 unk12;
@@ -47,10 +48,11 @@ typedef struct {
 extern u8 *D_80103338;
 extern D_80103308_Struct D_80103308;
 
+void func_800D3EE8(void);
 void func_800D4038(s32 arg0);
 void func_800D475C(void);
 
-TSPRT *func_800D5580(void *arg0, TSPRT *arg1, func_800D5580_arg2 *arg2, u8 *arg3);
+TSPRT *func_800D5580(void *arg0, TSPRT *arg1, BattleCommand *arg2, u8 *arg3);
 TSPRT *func_800D60F4(u32 *arg0, TSPRT *arg1);
 TSPRT *func_800D6938(void *arg0, TSPRT *arg1);
 
