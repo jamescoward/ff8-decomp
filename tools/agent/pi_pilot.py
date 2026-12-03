@@ -44,7 +44,7 @@ Each round leaves permuter/_pi/<name>-round<N>.jsonl (pi's whole session),
 It also prints what the run cost, as pi and the reviewer report it.
 
 pi comes from npm: npm install -g @earendil-works/pi-coding-agent. It reads the model's
-API key from the environment (OPENCODE_API_KEY for the opencode provider).
+API key from the environment (OPENCODE_API_KEY for the opencode-go provider).
 """
 import argparse
 import json
@@ -58,7 +58,7 @@ import time
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 LOG_DIR = os.path.join(ROOT, "permuter", "_pi")
-DEFAULT_MODEL = "opencode/deepseek-v4.1-flash"
+DEFAULT_MODEL = "opencode-go/deepseek-v4.1-flash"
 # No tools, MCP servers or Claude Code system prompt: the reviewer only reads the diff, and
 # its instructions come from the file the driver writes ({system}).
 DEFAULT_REVIEW_CMD = ("claude -p --model opus --output-format json --tools '' "

@@ -90,7 +90,7 @@ every function as before.
    until their overlay is split.
 2. Run a batch with the Bash tool in the background (`run_in_background: true`,
    `timeout: 7200000`), and wait for it to finish before doing anything else:
-   `python3 tools/agent/pi_pilot.py --batch 12 --max-minutes 80 --function-minutes 40 --model opencode/deepseek-v4.1-flash`
+   `python3 tools/agent/pi_pilot.py --batch 12 --max-minutes 80 --function-minutes 40 --model opencode-go/deepseek-v4.1-flash`
    The batch starts no new function after 80 minutes and gives each one up to 40, so it
    ends within the 120-minute limit of a background command.
    For each function it picks, the driver:
@@ -138,7 +138,7 @@ every function as before.
    one whose `hint_rounds` show earlier hints made no progress unless you have a new idea for
    it. Read its target asm and `permuter/<name>/base.c`, write a
    concrete hint (which construct the compiler wants, what to change), and run:
-   `python3 tools/agent/pi_pilot.py --key <key> --model opencode/deepseek-v4.1-flash --tries 2 --function-minutes 40 --hint "<hint>" --commit`
+   `python3 tools/agent/pi_pilot.py --key <key> --model opencode-go/deepseek-v4.1-flash --tries 2 --function-minutes 40 --hint "<hint>" --commit`
    Hint rounds use flash, not a larger model: flash is cheap and fast enough that more
    attempts beat one slower, dearer one.
    The same exit statuses apply. If the diff is 5 or less after that, you may let it run
