@@ -1899,7 +1899,29 @@ void func_800B36D8(void) {
     D_800EEED8 = (u8 *)getScratchAddr(0);
 }
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object9", func_800B36E8);
+BattleEffectSlot *func_800B36E8(BattleEffectSlot *arg0) {
+    BattleEffectSlot *min;
+    BattleEffectSlot *start;
+
+    if (arg0->unk08C == NULL) {
+        return arg0;
+    }
+
+    min = arg0;
+    start = min;
+    do {
+        arg0 = arg0->unk08C;
+        if (arg0 == NULL) {
+            return start;
+        }
+
+        if (arg0 < min) {
+            min = arg0;
+        }
+    } while (arg0 != start);
+
+    return min;
+}
 
 static void func_800B3738(void) {
     s32 i;
