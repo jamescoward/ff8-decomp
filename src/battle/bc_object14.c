@@ -27,7 +27,9 @@ void func_800C5338(s32);
 void sndEnableReverb(s32);
 void sndDisableReverb(s32);
 void func_8009B6B0(void);
+void func_800C58D8(u16 *arg0, s32 arg1, s32 arg2);
 static void func_800C5848(u16 *arg0, s32 arg1, s32 arg2);
+static void func_800C599C(u16 *arg0, s32 arg1);
 static void func_800C6198(BattleEffectSlot *arg0);
 static void func_800C6DB4(s32 level, s32 colour);
 
@@ -83,6 +85,16 @@ typedef struct {
     /** 0x08 */ u8 pad8[4];
     /** 0x0C */ func_800C5848_unkC unkC[1];
 } func_800C5848_unk0;
+
+typedef struct {
+    /** 0x00 */ u16 unk0;
+    /** 0x02 */ u16 unk2;
+    /** 0x04 */ u16 unk4;
+    /** 0x06 */ u16 unk6;
+    /** 0x08 */ u8 unk8;
+    /** 0x09 */ u8 unk9;
+    /** 0x0A */ u16 unkA;
+} func_800C599C_unk0;
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object14", func_800C4A64);
 
@@ -211,7 +223,25 @@ static void func_800C5848(u16 *arg0, s32 arg1, s32 arg2) {
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object14", func_800C58D8);
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object14", func_800C599C);
+static void func_800C599C(u16 *arg0, s32 arg1) {
+    func_800C599C_unk0 *node;
+    s32 oldGroup;
+    s32 group;
+
+    if (arg0[arg1] != 0) {
+        node = (func_800C599C_unk0 *)&arg0[arg0[arg1]];
+        if (node->unk8 != 0) {
+            oldGroup = node->unkA >> 3;
+            node->unkA = (node->unkA + node->unk9) % ((node->unk8 + 1) * 8);
+            group = node->unkA >> 3;
+            if (group != oldGroup) {
+                func_800C5848(arg0, arg1, group);
+            }
+        } else {
+            func_800C58D8(arg0, arg1, node->unk9);
+        }
+    }
+}
 
 /**
  * @brief Check if an entity passes multiple flag checks.
