@@ -52,6 +52,7 @@ import os
 import re
 import shlex
 import shutil
+import signal
 import subprocess
 import sys
 import time
@@ -70,6 +71,27 @@ DIFF_RUNS = 30
 
 def run(cmd, **kw):
     return subprocess.run(cmd, cwd=ROOT, text=True, **kw)
+
+
+def descendants(pid):
+    """Every process started under pid, children first, from /proc."""
+    children = {}
+    for entry in os.listdir("/proc"):
+        if not entry.isdigit():
+            continue
+        try:
+            stat = open("/proc/%s/stat" % entry).read()
+        except OSError:
+            continue
+        # The command name in field 2 can hold spaces, so split after its closing bracket.
+        ppid = int(stat[stat.rindex(")") + 2:].split()[1])
+        children.setdefault(ppid, []).append(int(entry))
+    out, todo = [], [pid]
+    while todo:
+        for child in children.get(todo.pop(), []):
+            out.append(child)
+            todo.append(child)
+    return out
 
 
 def git_changes():
@@ -203,13 +225,22 @@ def run_pi(prompt, model, timeout, log_path):
     cmd = ["pi", "-p", prompt, "--model", model, "--mode", "json", "--no-session"]
     jsonl_path = os.path.splitext(log_path)[0] + ".jsonl"
     with open(jsonl_path, "w") as out:
+        # pi reads stdin to the end before it starts, so an inherited stdin that never
+        # closes would leave it waiting until the timeout.
+        proc = subprocess.Popen(cmd, cwd=ROOT, text=True, stdin=subprocess.DEVNULL,
+                                stdout=out, stderr=subprocess.STDOUT)
         try:
-            # pi reads stdin to the end before it starts, so an inherited stdin that
-            # never closes would leave it waiting until the timeout.
-            code = run(cmd, stdin=subprocess.DEVNULL, stdout=out, stderr=subprocess.STDOUT,
-                       timeout=timeout).returncode
+            code = proc.wait(timeout=timeout)
         except subprocess.TimeoutExpired:
             code = None
+            # pi runs its tools in shells of their own, so killing pi alone would leave a
+            # build it started (a make full, say) rewriting asm/ and build/ after the round.
+            for pid in [proc.pid] + descendants(proc.pid):
+                try:
+                    os.kill(pid, signal.SIGKILL)
+                except ProcessLookupError:
+                    pass
+            proc.wait()
     cost, reply, other, error = read_session(jsonl_path)
     with open(log_path, "w") as log:
         log.write((reply or "\n".join(other)) + "\n")
