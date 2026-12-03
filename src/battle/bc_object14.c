@@ -4,6 +4,7 @@
 #include "battle/bc_object6.h"
 #include "battle/bc_object8.h"
 #include "battle/bc_object10.h"
+#include "battle/bc_object11.h"
 #include "battle/bc_object13.h"
 #include "battle/bc_object14.h"
 #include "battle/bc_object9.h"
@@ -26,6 +27,7 @@ void func_800C5338(s32);
 void sndEnableReverb(s32);
 void sndDisableReverb(s32);
 void func_8009B6B0(void);
+static void func_800C5848(u16 *arg0, s32 arg1, s32 arg2);
 static void func_800C6198(BattleEffectSlot *arg0);
 static void func_800C6DB4(s32 level, s32 colour);
 
@@ -65,6 +67,22 @@ typedef struct {
     } unk0;
     /** 0x04 */ u8 pad4[4];
 } func_800C5BC8_scratch;
+
+#define FUNC_800C5848_UNK_BIAS 0x100
+
+typedef struct {
+    /** 0x00 */ u16 unk0;
+    /** 0x02 */ u16 unk2;
+} func_800C5848_unkC;
+
+typedef struct {
+    /** 0x00 */ s16 unk0;
+    /** 0x02 */ u16 unk2;
+    /** 0x04 */ u16 unk4;
+    /** 0x06 */ u16 unk6;
+    /** 0x08 */ u8 pad8[4];
+    /** 0x0C */ func_800C5848_unkC unkC[1];
+} func_800C5848_unk0;
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object14", func_800C4A64);
 
@@ -173,7 +191,23 @@ INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object14", func_800C561C);
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object14", func_800C5758);
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object14", func_800C5848);
+static void func_800C5848(u16 *arg0, s32 arg1, s32 arg2) {
+    SVECTOR vec;
+    func_800C5848_unk0 *unk0;
+    func_800C5848_unkC *unkC;
+    // Adding the offset to arg0 held as an integer is needed for the match, &arg0[arg1] does not match.
+    u16 *index = (u16 *)(arg1 * 2 + (s32)arg0);
+
+    if (*index != 0) {
+        unk0 = (func_800C5848_unk0 *)&arg0[*index];
+        unkC = &unk0->unkC[arg2];
+        vec.vx = unkC->unk0;
+        vec.vy = unkC->unk2 + FUNC_800C5848_UNK_BIAS;
+        vec.vz = unk0->unk4;
+        vec.pad = unk0->unk6;
+        func_800BB140(&vec, unk0->unk0, unk0->unk2 + FUNC_800C5848_UNK_BIAS);
+    }
+}
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object14", func_800C58D8);
 
