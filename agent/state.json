@@ -252,6 +252,16 @@
   "status": "stuck",
   "updated": "2026-12-02"
  },
+ "asm/ovl/battle/nonmatchings/bc_object10/func_800B8FE4": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "If the global handler pointer is still null, it allocates the handler for the frame-step callback, stores it, and fills in the initial counter, argument value and two bytes."
+  ],
+  "status": "matched",
+  "updated": "2026-12-03"
+ },
  "asm/ovl/battle/nonmatchings/bc_object10/func_800B91E4": {
   "attempts": 1,
   "best_diff": 0,
@@ -341,6 +351,16 @@
   "status": "matched",
   "updated": "2026-11-30"
  },
+ "asm/ovl/battle/nonmatchings/bc_object10/func_800BAE6C": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Initializes several battle globals, setting two pointers, a count, a mask and a byte, and clearing the active flag of all eleven entries in the effect table."
+  ],
+  "status": "matched",
+  "updated": "2026-12-03"
+ },
  "asm/ovl/battle/nonmatchings/bc_object11/func_800BAEE8": {
   "attempts": 1,
   "best_diff": 0,
@@ -351,12 +371,32 @@
   "status": "matched",
   "updated": "2026-11-30"
  },
+ "asm/ovl/battle/nonmatchings/bc_object11/func_800BB024": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Pushes a 16-byte entry (a zeroed type byte, an 8-byte rectangle copied from the argument, and the second argument stored as a pointer word) into the D_800F1468 queue at the current D_800F1668 index, incrementing the index, and does nothing once the index reaches 32."
+  ],
+  "status": "matched",
+  "updated": "2026-12-03"
+ },
  "asm/ovl/battle/nonmatchings/bc_object11/func_800BB084": {
   "attempts": 1,
   "best_diff": 0,
   "model": "deepseek-v4.1-flash",
   "notes": [
    "Queues a GPU TIM upload by recording the TIM pointer in a pending-transfer entry and returns a pointer just past the end of the TIM's pixel section."
+  ],
+  "status": "matched",
+  "updated": "2026-12-03"
+ },
+ "asm/ovl/battle/nonmatchings/bc_object11/func_800BB0DC": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Appends a 16-byte entry (tag 2, an 8-byte copied rectangle and a caller pointer) to the D_800F1468 queue and bumps D_800F1668, skipping the write when the queue is full"
   ],
   "status": "matched",
   "updated": "2026-12-03"
@@ -397,6 +437,16 @@
   ],
   "status": "stuck",
   "updated": "2026-12-02"
+ },
+ "asm/ovl/battle/nonmatchings/bc_object11/func_800BC3B8": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "It scales a 3x3 array of 16-bit fixed-point values by three successive 32-bit factors, writing out the transposed result with each product shifted right by 12, and returns the destination pointer."
+  ],
+  "status": "matched",
+  "updated": "2026-12-03"
  },
  "asm/ovl/battle/nonmatchings/bc_object11/func_800BC420": {
   "attempts": 2,
@@ -826,6 +876,16 @@
   "status": "stuck",
   "updated": "2026-11-30"
  },
+ "asm/ovl/battle/nonmatchings/bc_object14/func_800C5A34": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Checks whether an effect slot and the entity behind it pass a set of flag and state tests before the slot is used."
+  ],
+  "status": "matched",
+  "updated": "2026-12-03"
+ },
  "asm/ovl/battle/nonmatchings/bc_object14/func_800C5A94": {
   "attempts": 1,
   "best_diff": 0,
@@ -835,6 +895,16 @@
   ],
   "status": "matched",
   "updated": "2026-11-29"
+ },
+ "asm/ovl/battle/nonmatchings/bc_object14/func_800C5B1C": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Returns 0 if a global byte flag is set, if a slot search for the given two masks finds a match, or if a second global byte flag is set; otherwise writes 0xFF to a byte inside the structure the argument points at through its word at 0x10 and returns 2."
+  ],
+  "status": "matched",
+  "updated": "2026-12-03"
  },
  "asm/ovl/battle/nonmatchings/bc_object14/func_800C5BC8": {
   "attempts": 1,
@@ -1204,6 +1274,16 @@
   "status": "stuck",
   "updated": "2026-12-01"
  },
+ "asm/ovl/battle/nonmatchings/bc_object17/func_800D121C": {
+  "attempts": 1,
+  "best_diff": 2,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Only the found path's return differs. The target ends that block with the value in a0 and a jump into the shared `return arg0` tail (`lh a0,4(v1)` / `j` / `addu v0,a0`), so the found path has to be a goto to the single return at the end. Every goto-out form I tried makes gcc move that then-block out"
+  ],
+  "status": "stuck",
+  "updated": "2026-12-03"
+ },
  "asm/ovl/battle/nonmatchings/bc_object17/func_800D1388": {
   "attempts": 1,
   "best_diff": 0,
@@ -1523,6 +1603,16 @@
   "status": "skipped",
   "updated": "2026-11-28"
  },
+ "asm/ovl/battle/nonmatchings/bc_object19/func_800D6FA8": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Copies four 4-byte entries from one sub-entry of the battle anim table into a global array."
+  ],
+  "status": "matched",
+  "updated": "2026-12-03"
+ },
  "asm/ovl/battle/nonmatchings/bc_object19/func_800D87B8": {
   "attempts": 0,
   "notes": [
@@ -1722,6 +1812,16 @@
   "status": "nonmatching",
   "updated": "2026-11-30"
  },
+ "asm/ovl/battle/nonmatchings/bc_object21/func_800DD80C": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "builds a black TILE primitive from a 4-halfword rectangle, links it into an ordering table and returns the packet after it"
+  ],
+  "status": "matched",
+  "updated": "2026-12-03"
+ },
  "asm/ovl/battle/nonmatchings/bc_object21/func_800DDEE0": {
   "attempts": 2,
   "best_diff": 0,
@@ -1731,6 +1831,16 @@
   ],
   "status": "matched",
   "updated": "2026-11-29"
+ },
+ "asm/ovl/battle/nonmatchings/bc_object21/func_800DDF98": {
+  "attempts": 2,
+  "best_diff": 3,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "When the current frame's newly pressed buttons (low byte) or the scratchpad control bits are set, it records that combined halfword in the next slot of an 8-entry ring inside the caller's structure, advances the stored index and sends one command to the sound chip."
+  ],
+  "status": "nonmatching",
+  "updated": "2026-12-03"
  },
  "asm/ovl/battle/nonmatchings/bc_object21/func_800DF16C": {
   "attempts": 1,
@@ -1950,6 +2060,16 @@
   ],
   "status": "matched",
   "updated": "2026-12-01"
+ },
+ "asm/ovl/battle/nonmatchings/bc_object9/func_800B3AE8": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "copies the four word fields of the 0x10-byte record hanging off arg0's offset 0x04 into the record arg1, skipping each field whose mask bit is set, then stores arg1 back into arg0's offset 0x04."
+  ],
+  "status": "matched",
+  "updated": "2026-12-03"
  },
  "asm/ovl/battle/nonmatchings/bc_object9/func_800B3B54": {
   "attempts": 1,
