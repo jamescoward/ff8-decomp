@@ -160,9 +160,17 @@ typedef struct func_800B88A0_arg0 {
     /** 0x08 */ func_800B8A98_Node unk8[1];
 } func_800B88A0_arg0;
 
+typedef struct func_800B8754_entry {
+    /** 0x00 */ u8 unk0;
+    /** 0x01 */ u8 unk1;
+    /** 0x02 */ u8 pad2[0xA];
+} func_800B8754_entry;
+
 typedef struct func_800B8798_arg0 {
     /** 0x00 */ func_800B88A0_arg0 *unk0;
     /** 0x04 */ func_800B8A98_Node *unk4;
+    /** 0x08 */ func_800B8754_entry *unk8;
+    /** 0x0C */ s16 unkC;
 } func_800B8798_arg0;
 
 typedef struct func_800B789C_node {
@@ -187,6 +195,8 @@ s32 func_800B724C(func_800B789C_node *arg0);
 func_800B8A98_Node *func_800B88A0(func_800B88A0_arg0 *arg0);
 func_800B8A98_Node *func_800B890C(func_800B88A0_arg0 *arg0);
 s32 func_800B8944(func_800B88A0_arg0 *arg0, func_800B8A98_Node **arg1, s32 arg2);
+
+static func_800B8754_entry *func_800B8754(func_800B8798_arg0 *arg0);
 
 typedef struct D_800F05F0_Entry {
     /** 0x00 */ u8 unk0;
@@ -936,7 +946,26 @@ void func_800B872C(func_800B872C_arg0 *arg0) {
 }
 
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object10", func_800B8754);
+static func_800B8754_entry *func_800B8754(func_800B8798_arg0 *arg0) {
+    func_800B8754_entry *entry;
+    s32 count;
+    s32 i;
+
+    count = arg0->unkC;
+    i = 0;
+    if (count > 0) {
+        entry = arg0->unk8;
+        // The count check has to sit at the bottom of the loop for the match.
+        do {
+            if (entry->unk1 == 0) {
+                return entry;
+            }
+            i++;
+            entry++;
+        } while (i < count);
+    }
+    return NULL;
+}
 
 /**
  * @brief Check availability and register entity with tag byte.
@@ -949,9 +978,10 @@ INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object10", func_800B8754);
  * @param a1 Tag byte to store at result offset 1.
  */
 void func_800B8798(func_800B8798_arg0 *a0, s32 a1) {
-    s32 val = func_800B8754();
-    if (val != 0) {
-        u8 *result = (u8 *)func_800B8944(a0->unk0, &a0->unk4, val);
+    func_800B8754_entry *entry = func_800B8754(a0);
+
+    if (entry != NULL) {
+        u8 *result = (u8 *)func_800B8944(a0->unk0, &a0->unk4, (s32)entry); // The list node keeps the entry pointer in an integer field.
         result[1] = a1;
     }
 }
