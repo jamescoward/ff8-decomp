@@ -37,6 +37,8 @@ static TSPRT *func_800D2A48(D_80103420_Struct *arg0, u32 *arg1, TSPRT *arg2, s32
  */
 void *func_800B8798(u8 *, s32);
 
+#define FUNC_800D0EF8_FLAG_1E_10 0x10
+
 #define FUNC_800D1940_UNK_60 0x60
 
 #define FUNC_800D22C8_FLAG_C_1 0x1
@@ -59,6 +61,13 @@ typedef struct {
     /** 0x00 */ u8 pad0[0x1E];
     /** 0x1E */ u16 unk1E;
 } func_800D1654_scratch;
+
+typedef struct {
+    /** 0x00 */ u8 pad0[0x1E];
+    /** 0x1E */ u16 unk1E;
+    /** 0x20 */ u8 pad20[0xD];
+    /** 0x2D */ s8 unk2D;
+} func_800D0EF8_scratch;
 
 typedef struct {
     /** 0x0 */ s32 unk0;
@@ -411,7 +420,23 @@ void func_800D0C3C(void) {
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object17", func_800D0D54);
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object17", func_800D0EF8);
+s32 func_800D0EF8(void) {
+    func_800D0EF8_scratch *spad;
+    s32 value;
+
+    if (!(g_gameState.config.flags & CONFIG_ATB)) {
+        return 1;
+    }
+    spad = (func_800D0EF8_scratch *)getScratchAddr(0xE4);
+    value = spad->unk2D;
+    if (value == 4 || value < 0) {
+        return 1;
+    }
+    if (!(spad->unk1E & FUNC_800D0EF8_FLAG_1E_10) || func_800D134C() == 0) {
+        return 1;
+    }
+    return 0;
+}
 
 /**
  * @brief Set bit 3 of scratchpad control register inside a critical section.
