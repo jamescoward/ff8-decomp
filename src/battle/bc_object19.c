@@ -11,6 +11,8 @@
 #define FUNC_800D6FA8_ARG0_BASE 3
 
 void func_800D6D80(void);
+static void func_800D72C8(void);
+static void func_800D87E8(u32 *arg0, TSPRT *arg1);
 static void func_800D6FA8(s32 arg0);
 
 typedef struct {
@@ -29,6 +31,36 @@ typedef struct {
         /** 0x34 */ s16 half[4];
     } unk34;
 } func_800D6F10_scratch;
+
+typedef struct {
+    /** 0x00 */ void (*unk00)(void);
+    /** 0x04 */ u8 unk04;
+    /** 0x05 */ u8 pad05;
+    /** 0x06 */ u8 unk06;
+    /** 0x07 */ u8 unk07;
+    /** 0x08 */ u8 pad08[2];
+    /** 0x0A */ u8 unk0A;
+    /** 0x0B */ u8 unk0B;
+    /** 0x0C */ u8 pad0C[0xD];
+    /** 0x19 */ u8 unk19;
+    /** 0x1A */ u8 unk1A;
+    /** 0x1B */ u8 unk1B;
+    /** 0x1C */ u8 pad1C;
+    /** 0x1D */ u8 unk1D;
+    /** 0x1E */ u8 unk1E;
+    /** 0x1F */ u8 pad1F;
+    /** 0x20 */ u16 unk20;
+    /** 0x22 */ u16 unk22;
+    /** 0x24 */ u8 pad24[0xC];
+    /** 0x30 */ u16 unk30;
+} func_800D8AB0_view;
+
+typedef struct {
+    /** 0x00 */ u8 pad00[0x2B];
+    /** 0x2B */ s8 unk2B;
+    /** 0x2C */ u8 pad2C;
+    /** 0x2D */ u8 unk2D;
+} func_800D8AB0_scratch;
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object19", func_800D6AF4);
 
@@ -199,7 +231,35 @@ void func_800D8A94(void) {
     *(u16 *)(base + 0x1E) |= 0x2000;
 }
 
+#ifdef NON_MATCHING
+void func_800D8AB0(s32 a0, s32 a1, s32 a2, s32 a3) {
+    func_800D8AB0_view *view;
+    func_800D8AB0_scratch *spad;
+
+    view = (func_800D8AB0_view *)&D_801032A0;
+    spad = (func_800D8AB0_scratch *)getScratchAddr(0xE4);
+    view->unk06 = a2;
+    view->unk07 = a3;
+    view->unk04 = a0;
+    view->unk0A = a1;
+    view->unk20 = 0;
+    view->unk22 = 0;
+    view->unk00 = NULL;
+    view->unk0B = 0xFF;
+    view->unk19 = 1;
+    spad->unk2B = -1;
+    spad->unk2D = 2;
+    view->unk1A = 0;
+    view->unk1B = 0;
+    view->unk1D = 0;
+    view->unk1E = 0;
+    func_800D5C28(2, func_800D72C8, func_800D87E8, func_800DC0CC);
+    view->unk30 = 0;
+    func_800D72C8();
+}
+#else
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object19", func_800D8AB0);
+#endif
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object19", func_800D8B4C);
 
