@@ -906,7 +906,7 @@ typedef struct BattleEffectSlot {
     /* 0x7C */ u32 unk07C;         /**< Bit @c n set: mesh part @c n is drawn. */
     /* 0x80 */ u8 pad080[0x84 - 0x80];
     /* 0x84 */ u8 *unk084;
-    /* 0x88 */ u8 pad088[0x8C - 0x88];
+    /* 0x88 */ u8 *unk088;
     /* 0x8C */ struct BattleEffectSlot *unk08C;
     /* 0x90 */ u8 pad090[0x91 - 0x90];
     /* 0x91 */ u8 unk91;
@@ -918,9 +918,18 @@ extern BattleEffectSlot D_800EF2D0[7];
 
 #define BATTLE_SLOT_FLAG_UNK02 0x2
 #define BATTLE_SLOT_FLAG_UNK04 0x4
+#define BATTLE_SLOT_FLAG_UNK10 0x10
 #define BATTLE_SLOT_FLAG_UNK20 0x20
+#define BATTLE_SLOT_FLAG_UNK400 0x400
 #define BATTLE_SLOT_UNK02_FLAG_UNK80 0x80
 #define FUNC_800C26B0_SLOT_FLAG_UNK08 0x8
+#define BATTLE_SLOT_UNK8_FLAG_UNK02 0x2
+#define BATTLE_SLOT_UNK8_FLAG_UNK08 0x8
+#define BATTLE_SLOT_UNK8_FLAG_UNK10 0x10
+#define BATTLE_SLOT_UNK8_FLAG_UNK400 0x400
+#define BATTLE_SLOT_UNK8_FLAG_UNK1000 0x1000
+#define BATTLE_SLOT_UNK8_FLAG_UNK400000 0x400000
+#define BATTLE_SLOT_UNK8_FLAG_UNK800000 0x00800000
 
 /**
  * @brief The battle renderer's graphics context.

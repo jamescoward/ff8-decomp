@@ -122,6 +122,8 @@ void func_800B7D58(s16 *arg0, s16 *arg1, float *arg2, s32 arg3);
 void func_800BABC0(u8 *arg0, u32 arg1);
 s32 func_800B8B60(s32 a0, s32 *a1);
 void *func_8013E000(s32);
+void func_800B5748(BattleEffectSlot *arg0, s32 arg1);
+static void func_800B59CC(BattleEffectSlot *arg0, s32 arg1);
 
 // Private typedefs/structs
 typedef struct func_800B49D8_arg0 {
@@ -533,7 +535,50 @@ void func_800B56B8(BattleEffectSlot *a0) {
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object10", func_800B5748);
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object10", func_800B59CC);
+static void func_800B59CC(BattleEffectSlot *arg0, s32 arg1) {
+    s32 flags;
+    s32 newBits;
+    s32 oldBits;
+    s32 i;
+    s32 mask;
+
+    flags = arg1;
+    newBits = (arg0->unk8 ^ flags) & flags;
+    oldBits = (arg0->unk8 ^ flags) & ~flags;
+    for (i = 0; i < 32; i++) {
+        mask = 1 << i;
+        if (newBits & mask) {
+            arg0->unk088[i] = 0;
+        }
+    }
+    if (newBits & (BATTLE_SLOT_UNK8_FLAG_UNK02 | BATTLE_SLOT_UNK8_FLAG_UNK08)) {
+        flags &= ~BATTLE_SLOT_UNK8_FLAG_UNK800000;
+    }
+    if (newBits & BATTLE_SLOT_UNK8_FLAG_UNK400000) {
+        if (arg0->unk4 < 0x10) {
+            arg0->flags &= ~BATTLE_SLOT_FLAG_UNK02;
+        } else {
+            arg0->flags |= BATTLE_SLOT_FLAG_UNK10;
+            func_800C63D4(arg0, 5);
+            flags &= ~BATTLE_SLOT_UNK8_FLAG_UNK400000;
+        }
+    }
+    if (arg0->unk4 < 0x10) {
+        if ((newBits | oldBits) & (BATTLE_SLOT_UNK8_FLAG_UNK10 | BATTLE_SLOT_UNK8_FLAG_UNK400)) {
+            func_800B5748(arg0, flags);
+        }
+        if (oldBits & BATTLE_SLOT_UNK8_FLAG_UNK02) {
+            func_800C550C(arg0, 0, 0);
+            arg0->flags |= BATTLE_SLOT_FLAG_UNK400;
+        }
+        if (newBits & BATTLE_SLOT_UNK8_FLAG_UNK1000) {
+            func_800C550C(arg0, 0, 1);
+        } else if (oldBits & BATTLE_SLOT_UNK8_FLAG_UNK1000) {
+            func_800C550C(arg0, 0, 0);
+        }
+    }
+    arg0->unk8 = flags;
+}
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object10", func_800B5B48);
 
@@ -549,7 +594,7 @@ INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object10", func_800B5B48);
  */
 void func_800B5C10(BattleEffectSlot *a0, s32 a1) {
     if (a0->unk08C == NULL) {
-        func_800B59CC();
+        func_800B59CC(a0, a1);
     } else {
         u8 *result = func_800B2C58(func_800B5B48);
         *(s32 *)(result + 0xC) = (s32)a0;
