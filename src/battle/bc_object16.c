@@ -36,6 +36,9 @@ void func_800CF0B0(s32 arg0, RECT *arg1, RECT *arg2);
 #define FUNC_800CC360_UNK_292 292
 #define FUNC_800CC360_UNK_14 14
 #define FUNC_800CC360_UNK_RET_2 2
+#define FUNC_800CD1C0_UNK_292 292
+#define FUNC_800CD1C0_UNK_14 14
+#define FUNC_800CD1C0_UNK_RET_2 2
 #define BATTLE_EFFECT_PRIM_FLAG_UNK01 0x01
 #define BATTLE_EFFECT_PRIM_FLAG_UNK02 0x02
 #define BATTLE_EFFECT_PRIM_FLAG_UNK10 0x10
@@ -44,6 +47,7 @@ void func_800CF0B0(s32 arg0, RECT *arg1, RECT *arg2);
 #define BATTLE_EFFECT_PRIM_FLAG_UNK80 0x80
 
 static s32 func_800CC360(ParticleEntry *p);
+static s32 func_800CD1C0(ParticleEntry *p);
 
 typedef struct {
     /** 0x00 */ u8 pad0[0x1E];
@@ -152,7 +156,57 @@ INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object16", func_800CCB54);
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object16", func_800CCCB8);
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object16", func_800CD1C0);
+static s32 func_800CD1C0(ParticleEntry *p) {
+    SVECTOR rot;
+    MATRIX m;
+    VECTOR scale;
+    BattleEffectPrim *prim;
+
+    rot.vx = 0;
+    rot.vy = 0;
+    rot.vz = 0;
+    RotMatrix(&rot, &m);
+
+    m.t[0] = p->posX;
+    m.t[1] = p->posY;
+    m.t[2] = p->posZ;
+    scale.vx = p->sizeX;
+    scale.vy = ONE;
+    scale.vz = p->sizeX;
+    ScaleMatrix(&m, &scale);
+    CompMatrix(&D_800F02C8, &m, &m);
+    SetRotMatrix(&m);
+    SetTransMatrix(&m);
+
+    prim = func_800B3698(sizeof(BattleEffectPrim));
+    prim->dispatch = func_800C6B1C(7);
+    prim->flags = BATTLE_EFFECT_PRIM_FLAG_UNK01 | BATTLE_EFFECT_PRIM_FLAG_UNK02 | BATTLE_EFFECT_PRIM_FLAG_UNK10 | BATTLE_EFFECT_PRIM_FLAG_UNK20;
+
+    // frame stays u16 because the increment below is an unsigned load, but
+    // the comparisons read it signed, so the s16 casts are needed for the match.
+    if ((s16)p->frame >= 0) {
+        prim->bgB = 0;
+        prim->bgG = 0;
+        prim->bgR = 0;
+        prim->depth = (s16)p->frame * FUNC_800CD1C0_UNK_292;
+        prim->flags |= BATTLE_EFFECT_PRIM_FLAG_UNK40 | BATTLE_EFFECT_PRIM_FLAG_UNK80;
+    }
+
+    D_800FA5F0 = func_800CBC68(prim, D_800FA5E8->ot, 2, D_800FA5F0);
+    func_800B36B8(sizeof(BattleEffectPrim));
+
+    if (D_800EEC5C & BATTLE_STATE_UNK001) {
+        return 0;
+    }
+
+    p->sizeX = p->sizeX + p->sizeXVel;
+    p->sizeXVel = p->sizeXVel - p->sizeXVel / 8;
+    p->frame++;
+    if ((s16)p->frame > FUNC_800CD1C0_UNK_14) {
+        return FUNC_800CD1C0_UNK_RET_2;
+    }
+    return 0;
+}
 
 /**
  * @brief Draw one particle and step it, unless the battle is held.
