@@ -27,7 +27,7 @@ INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object19", func_800D6AF4);
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object19", func_800D6BAC);
 
 #ifdef NON_MATCHING
-void func_800D6D00(void *arg0, TSPRT *arg1) {
+TSPRT *func_800D6D00(void *arg0, TSPRT *arg1) {
     func_800D6D00_scratch *spad;
     s32 unk34;
     s32 unk36;
@@ -40,7 +40,7 @@ void func_800D6D00(void *arg0, TSPRT *arg1) {
     arg1 = func_800CEDF8(arg0, arg1, unk34, unk36);
     spad->unk44 = 0x4D;
     arg1 = func_800CEDF8(arg0, arg1, unk34 + 0x72, unk36);
-    func_800DEB4C(arg0, arg1, 0x15);
+    return func_800DEB4C(arg0, arg1, 0x15);
 }
 #else
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object19", func_800D6D00);
