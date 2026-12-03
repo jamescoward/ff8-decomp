@@ -1,6 +1,7 @@
 #include "common.h"
 #include "gamestate.h"
 #include "battle.h"
+#include "battle/bc_object1.h"
 #include "battle/bc_object4.h"
 #include "battle/bc_object16.h"
 #include "battle/bc_object18.h"
@@ -57,6 +58,8 @@ extern D_80102F30_Struct D_80102F30;
 
 #define FUNC_800D5E48_FLAG_1E_1 0x1
 #define FUNC_800D5E48_FLAG_1E_800 0x800
+
+#define FUNC_800D60A0_FLAG_1E_1 0x1
 
 #define FUNC_800D60F4_FLAG_1E_1 0x1
 #define FUNC_800D60F4_FLAG_1E_20 0x20
@@ -117,6 +120,11 @@ typedef struct func_800D5E48_entry {
     /** 0x00 */ void (*unk00)(struct func_800D5E48_entry *);
     /** 0x04 */ u8 pad04[0x10];
 } func_800D5E48_entry;
+
+typedef struct {
+    /** 0x00 */ u8 pad00[0x1E];
+    /** 0x1E */ u16 unk1E;
+} func_800D60A0_scratch;
 
 typedef struct func_800D60F4_entry {
     /** 0x00 */ s32 unk00;
@@ -976,7 +984,23 @@ s32 func_800D6090(void) {
     return *(u16 *)0x1F8003AE & 1;
 }
 
+#ifdef NON_MATCHING
+void func_800D60A0(s32 arg0) {
+    func_800D60A0_scratch *spad;
+
+    if (func_8009A2E0() != 0) {
+        return;
+    }
+    spad = (func_800D60A0_scratch *)getScratchAddr(0xE4);
+    if (arg0 != 0) {
+        spad->unk1E |= FUNC_800D60A0_FLAG_1E_1;
+    } else {
+        spad->unk1E &= ~FUNC_800D60A0_FLAG_1E_1;
+    }
+}
+#else
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object18", func_800D60A0);
+#endif
 
 #ifdef NON_MATCHING
 TSPRT *func_800D60F4(u32 *arg0, TSPRT *arg1) {

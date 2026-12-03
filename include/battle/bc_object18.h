@@ -60,6 +60,7 @@ void func_800D5C60(s16 *arg0);
 void func_800D5D84(s32 a0);
 void func_800D5DD8(s32 arg0);
 void func_800D5E48(void);
+void func_800D60A0(s32 arg0);
 s32 func_800D4110(void);
 
 #endif /* BATTLE_BC_OBJECT18_H */
