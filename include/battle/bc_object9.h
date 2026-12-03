@@ -101,6 +101,8 @@ typedef struct {
     /** 0x14 */ u8 *unk14;
 } func_800B2E04_arg0;
 
+extern func_800B2A84_List *D_800EEC58;
+
 /** @brief Build a task pool of @p count entries of @p stride bytes. */
 void func_800B2A00(void *header, void *data, s32 stride, s32 count);
 

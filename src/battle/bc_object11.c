@@ -28,7 +28,6 @@ extern u16 D_800F02E8;
 extern u8 D_800F16B4[];
 extern u8 D_800F16BC[];
 extern s32 D_800F1668;
-extern u8 D_800EEC58[];
 extern u8 D_800E3F14[];
 extern u8 D_800E3F18[];
 
@@ -78,6 +77,14 @@ typedef struct {
     /** 0x08 */ VECTOR unk08;
     /** 0x18 */ s32 unk18;
 } func_800BBE48_scratch;
+
+typedef struct {
+    /** 0x00 */ u16 unk00;
+    /** 0x02 */ u8 pad02[0x64 - 0x02];
+    /** 0x64 */ struct EffectMesh *unk64;
+    /** 0x68 */ struct EffectMesh *unk68;
+    /** 0x6C */ u8 pad6C[0x9C - 0x6C];
+} func_800BD464_slot;
 
 typedef struct {
     /** 0x00 */ u8 unk0;
@@ -544,7 +551,22 @@ s32 func_800BD434(void) {
     func_800BD3A0();
 }
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object11", func_800BD464);
+s32 func_800BD464(void) {
+    func_800BD464_slot *slot = (func_800BD464_slot *)D_800EF2D0;
+    s32 i;
+    s32 ret;
+
+    for (i = 0; i < BATTLE_SLOT_COUNT; i++) {
+        if ((slot[i].unk00 & BATTLE_SLOT_FLAG_UNK02) && slot[i].unk64 != slot[i].unk68) {
+            return 1;
+        }
+    }
+    ret = 0;
+    if (D_800EEC58 != NULL || D_800F02F4.b[0] != 0 || func_800C42FC() != 0) {
+        ret = 1;
+    }
+    return ret;
+}
 
 void func_800BD508(void) {
     s32 i;

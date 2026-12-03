@@ -1398,7 +1398,6 @@ extern func_800B2A84_List *D_800EEC48;
 extern func_800B2A84_List *D_800EEC4C;
 extern func_800B2A84_List *D_800EEC50;
 extern s8 D_800EEC54;
-extern func_800B2A84_List *D_800EEC58;
 extern s8 D_800EEC60;
 extern s8 D_800F05D8;
 extern s8 D_800F1B88;
