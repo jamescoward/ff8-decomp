@@ -194,6 +194,7 @@
 | 2026-12-03 | asm/ovl/battle/nonmatchings/bc_object15/func_800C8D0C | 2 battle | 0x148 | mimo-v2.6-flash | 0 | no | - | stuck | 0 | 0 | out of time before round 3. cost: pi $0.0370, review $0.0000 |
 | 2026-12-03 | asm/ovl/battle/nonmatchings/bc_object14/func_800C4B78 | 2 battle | 0x1f8 | mimo-v2.6-flash | 0 | no | - | stuck | 0 | 0 | out of time before round 3. cost: pi $0.0363, review $0.0000 |
 | 2026-12-03 | asm/ovl/battle/nonmatchings/bc_object12/func_800BF5C4 | 2 battle | 0x224 | mimo-v2.6-flash | 0 | no | - | stuck | 0 | 0 | out of time before round 3. cost: pi $0.0502, review $0.0000 |
+| 2026-12-03 | asm/ovl/battle/nonmatchings/bc_object18/func_800D4294 | 2 battle | 0x39c | kimi-k3.1-pro | 52+0 | no | - | stuck | 1 | 0 | out of time before round 2. cost: pi $6.9520, review $0.2097 |
 
 Decisions made during the run:
 - `pick.py next --count 400` returned only battle functions (no world or menu, no effects), and the biggest was 0x1c8. The five core picks are all battle. The larger one (func_800C26B0, 0x314) and the three effect picks (effect_022, the only split effect overlay with work left) came from the full list.

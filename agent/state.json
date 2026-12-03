@@ -1255,14 +1255,15 @@
   "updated": "2026-11-30"
  },
  "asm/ovl/battle/nonmatchings/bc_object18/func_800D4294": {
-  "attempts": 1,
-  "best_diff": 4,
-  "model": "deepseek-v4.1-flash",
+  "attempts": 3,
+  "best_diff": 5,
+  "model": "kimi-k3.1-pro",
   "notes": [
-   "The whole function matches except one register-allocation artifact: gcc folds the two reads of `entry->unk3` (the `& 0x2` guard test at 0x6C and the `& 0x1` argument to func_800DA62C at 0xAC) into one load that it keeps in `$a0`, while the target does two separate loads (a dead `$v0` load at 0x6C an"
+   "The whole function matches except one register-allocation artifact: gcc folds the two reads of `entry->unk3` (the `& 0x2` guard test at 0x6C and the `& 0x1` argument to func_800DA62C at 0xAC) into one load that it keeps in `$a0`, while the target does two separate loads (a dead `$v0` load at 0x6C an",
+   "out of time before round 2"
   ],
   "status": "stuck",
-  "updated": "2026-12-02"
+  "updated": "2026-12-03"
  },
  "asm/ovl/battle/nonmatchings/bc_object18/func_800D4630": {
   "attempts": 1,
