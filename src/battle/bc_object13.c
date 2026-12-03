@@ -21,6 +21,7 @@
 #define FUNC_800C4114_FLAG_40 0x40
 #define FUNC_800C4114_FLAG_80 0x80
 #define FUNC_800C4228_WORK_UNKC_FLAG_1 0x1
+#define FUNC_800C3EFC_UNK_RET_2 2
 
 extern u8 D_800F1A90[];
 extern u16 *D_800F1A94;
@@ -56,13 +57,21 @@ extern u8 D_800F1A2C;
 extern u8 D_800F1A2D;
 extern u16 D_800F02E8;
 
+typedef struct {
+    /** 0x00 */ u8 pad0[0xC];
+    /** 0x0C */ s16 unkC;
+    /** 0x0E */ s16 unkE;
+    /** 0x10 */ s16 unk10;
+    /** 0x12 */ s16 unk12;
+} func_800C3EFC_arg0;
+
 s32 func_800C372C(s16 arg0);
 // No source file owns this address yet, so the prototype stays here.
 s32 func_8013EE04(void);
 void func_800C3998(s16, s16);
 s32 func_800C39F8(s32 arg0, u8 **arg1);
 void func_800C3C0C(void);
-void func_800C3EFC(void);
+s32 func_800C3EFC(func_800C3EFC_arg0 *arg0);
 void func_800C3FE8(void);
 s32 func_800C3418(s32);
 
@@ -496,7 +505,24 @@ void func_800C3E64(s32 a0, s32 a1, s32 a2, s32 a3, s32 a4, s32 a5) {
     }
 }
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object13", func_800C3EFC);
+s32 func_800C3EFC(func_800C3EFC_arg0 *arg0) {
+    // Writing D_800F02C0.unk2 directly doesn't match; the original loads the address once.
+    func_800B7C48_vec *dst = &D_800F02C0;
+    s16 count;
+    s16 value;
+
+    value = arg0->unkC + (((arg0->unkE - arg0->unkC) * ((arg0->unk12 << 12) / arg0->unk10)) >> 12);
+    dst->unk2 = value;
+    if (arg0->unk12 & 1) {
+        dst->unk2 = -value;
+    }
+    count = arg0->unk12 + 1;
+    arg0->unk12 = count;
+    if (count >= arg0->unk10) {
+        return FUNC_800C3EFC_UNK_RET_2;
+    }
+    return 0;
+}
 
 /**
  * @brief Allocate a handler for func_800C3EFC and store three halfword params.

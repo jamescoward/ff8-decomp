@@ -3,9 +3,16 @@
 
 #define D_800EF724_FLAG_8000 0x8000
 
+typedef struct {
+    /** 0x0 */ s16 unk0;
+    /** 0x2 */ s16 unk2;
+    /** 0x4 */ s16 unk4;
+} func_800B7C48_vec;
+
 extern u8 D_800F1A24;
 extern SVECTOR D_800E3D70;
 extern SVECTOR D_800E3D78;
+extern func_800B7C48_vec D_800F02C0;
 
 void func_800B650C(void);
 void func_800B67D4(void);

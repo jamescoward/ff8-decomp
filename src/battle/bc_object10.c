@@ -25,12 +25,6 @@ typedef struct {
     /** 0x024 */ u8 pad24[0x500];
 } func_800B7C48_entry;
 
-typedef struct {
-    /** 0x0 */ s16 unk0;
-    /** 0x2 */ s16 unk2;
-    /** 0x4 */ s16 unk4;
-} func_800B7C48_vec;
-
 typedef struct D_800E3DA8_entry {
     /** 0x00 */ u8 pad0[0xC];
     /** 0x0C */ s16 unkC;
@@ -103,7 +97,6 @@ extern func_800B2A84_List D_800F0278;
 extern u8 D_800EF7F8[];
 extern func_800B7C48_entry D_800EF828[D_800EF828_COUNT];
 extern func_800B7C48_entry *D_800F0288;
-extern func_800B7C48_vec D_800F02C0;
 extern s32 D_800F02F0;
 extern s16 D_800F02E8;
 extern s8 D_800F02EC;
