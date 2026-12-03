@@ -15,7 +15,7 @@ extern u16 D_800F16B0;
 extern u16 D_800F16B2;
 extern u8 D_800F16B8;
 extern u8 D_800F16BA;
-extern u8 D_800F16A8[];
+extern EffectPart *D_800F16A8;
 extern BattleEffectSlot *D_800F16AC;
 extern u8 D_800F02F4[];
 extern u8 D_800F16B4[];
@@ -39,7 +39,7 @@ typedef struct {
     /** 0x4 */ s32 unk4;
 } func_800BC88C_arg0;
 
-s16 func_800BC818(func_800BC88C_arg0 *arg0, s16 arg1);
+static s16 func_800BC818(func_800BC88C_arg0 *arg0, s16 arg1);
 
 typedef struct {
     /** 0x00 */ u8 unk00[0x10];
@@ -77,7 +77,9 @@ typedef struct {
     } unkC;
 } func_800BAEE8_entry;
 
-extern func_800BAEE8_entry D_800F1468[];
+#define FUNC_800BAEE8_ENTRY_COUNT 32
+
+extern func_800BAEE8_entry D_800F1468[FUNC_800BAEE8_ENTRY_COUNT];
 
 void func_800BAEE8(void) {
     s32 i;
@@ -110,11 +112,42 @@ void func_800BAEE8(void) {
     D_800F1668 = 0;
 }
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object11", func_800BB024);
+void func_800BB024(RECT *arg0, u16 *arg1) {
+    func_800BAEE8_entry *p = &D_800F1468[D_800F1668++];
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object11", func_800BB084);
+    if (D_800F1668 < FUNC_800BAEE8_ENTRY_COUNT) {
+        p->unk0 = 0;
+        p->unk4 = *arg0;
+        p->unkC.ptr = arg1;
+    }
+}
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object11", func_800BB0DC);
+u8 *func_800BB084(u8 *arg0) {
+    func_800BAEE8_entry *p;
+    Tim *tim = (Tim *)arg0; // callers keep the TIM in a raw byte blob
+    TimSection *clut;
+    TimSection *image;
+
+    p = &D_800F1468[D_800F1668++];
+    if (D_800F1668 < FUNC_800BAEE8_ENTRY_COUNT) {
+        p->unk0 = 1;
+        p->unkC.ptr = tim;
+        clut = &tim->clut;
+        image = (TimSection *)((u8 *)clut + clut->len);
+        return (u8 *)image + image->len;
+    }
+    // The original returns nothing when the queue is full, so callers must not rely on the result then.
+}
+
+void func_800BB0DC(RECT *arg0, u16 *arg1) {
+    func_800BAEE8_entry *p = &D_800F1468[D_800F1668++];
+
+    if (D_800F1668 < FUNC_800BAEE8_ENTRY_COUNT) {
+        p->unk0 = 2;
+        p->unk4 = *arg0;
+        p->unkC.ptr = arg1;
+    }
+}
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object11", func_800BB140);
 
@@ -223,7 +256,19 @@ void func_800BBE48(func_800BBE48_arg0 *arg0) {
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object11", func_800BC060);
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object11", func_800BC3B8);
+MATRIX *func_800BC3B8(MATRIX *arg0, s32 *arg1, MATRIX *arg2) {
+    s32 i;
+    s32 j;
+    s32 scale;
+
+    for (i = 0; i < 3; i++) {
+        scale = *arg1++; // arg1[i] doesn't match, the original walks the pointer
+        for (j = 0; j < 3; j++) {
+            arg2->m[j][i] = (arg0->m[j][i] * scale) >> 12;
+        }
+    }
+    return arg2;
+}
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object11", func_800BC420);
 
@@ -242,7 +287,17 @@ void func_800BC7D4(BattleEffectSlot *slot) {
     }
 }
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object11", func_800BC818);
+static s16 func_800BC818(func_800BC88C_arg0 *arg0, s16 arg1) {
+    u8 *ptr = arg0->unk0;
+    s32 bitIndex = arg0->unk4;
+    s32 next = bitIndex + arg1;
+    s32 value = ((ptr[0] | (ptr[1] << 8) | (ptr[2] << 16)) >> bitIndex) & ~(-1 << arg1);
+
+    arg0->unk0 = ptr + (next >> 3);
+    arg0->unk4 = next & 7;
+    // The cast is needed for the match; it sign-extends the field.
+    return (s16)(value << (16 - arg1)) >> (16 - arg1);
+}
 
 s16 func_800BC88C(func_800BC88C_arg0 *arg0) {
     u8 *ptr = arg0->unk0;
@@ -299,7 +354,22 @@ s16 func_800BC908(func_800BC88C_arg0 *arg0) {
  * @param a0 Pointer to bit stream state (word 0 = byte ptr, word 4 = bit index).
  * @return Processed value or 0x400.
  */
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object11", func_800BC9C8);
+s16 func_800BC9C8(func_800BC88C_arg0 *arg0) {
+    u8 *ptr = arg0->unk0;
+    s32 bitIndex = arg0->unk4;
+    s32 bits = ptr[0] & (1 << bitIndex);
+
+    if (bitIndex < 7) {
+        arg0->unk4 = bitIndex + 1;
+    } else {
+        arg0->unk0 = ptr + 1;
+        arg0->unk4 = 0;
+    }
+    if (bits == 0) {
+        return 0x400;
+    }
+    return func_800BC818(arg0, 16) + 0x400;
+}
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object11", func_800BCA3C);
 
@@ -362,18 +432,14 @@ void func_800BD230(void) {
     func_800C00D8(ptr->unk8, ptr->unk10);
 }
 
-/**
- * @brief Advance the D_800F16A8 data pointer and process the old entry.
- *
- * Reads the current pointer from D_800F16A8, advances it by 0x18,
- * calls func_800BFE1C with the old pointer, then copies the first
- * byte at the new pointer to D_800F16BC.
- */
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object11", func_800BD260);
+void func_800BD260(void) {
+    func_800BFE1C(D_800F16A8++);
+    D_800F16BC[0] = D_800F16A8->unk000;
+}
 
 /** @brief Call @c func_800BFE1C with the pointer stored in @c D_800F16A8. */
 void func_800BD2AC(void) {
-    func_800BFE1C(*(void **)D_800F16A8);
+    func_800BFE1C(D_800F16A8);
 }
 
 /**
@@ -391,7 +457,7 @@ s32 func_800BD2D4(void) {
  * @return Bit 1 of byte at offset 3.
  */
 s32 func_800BD2EC(void) {
-    return *(u8 *)(*(s32 *)D_800F16A8 + 3) & 2;
+    return D_800F16A8->unk003 & 2;
 }
 
 /**
@@ -400,7 +466,7 @@ s32 func_800BD2EC(void) {
  * @return Bit 2 of byte at offset 3.
  */
 s32 func_800BD304(void) {
-    return *(u8 *)(*(s32 *)D_800F16A8 + 3) & 4;
+    return D_800F16A8->unk003 & 4;
 }
 
 /**
@@ -409,7 +475,7 @@ s32 func_800BD304(void) {
  * @return The byte value.
  */
 s32 func_800BD31C(void) {
-    return *(u8 *)(*(s32 *)D_800F16A8 + 1);
+    return D_800F16A8->unk001;
 }
 
 /**
@@ -421,7 +487,7 @@ s32 func_800BD31C(void) {
  * @return 0 if animation was reset, 1 otherwise.
  */
 s32 func_800BD334(void) {
-    func_800BF888_arg0 *entity = *(func_800BF888_arg0 **)D_800F16A8;
+    func_800BF888_arg0 *entity = (func_800BF888_arg0 *)D_800F16A8; // func_800BF888 reads the part through its own view
     if (entity->unk3 & FUNC_800BF888_FLAG_UNK08) {
         func_800BF888(entity);
         return 0;
@@ -557,9 +623,9 @@ void func_800BD658(void) {
  *
  * @param a0 Pointer to entity data.
  */
-void func_800BD77C(u8 *a0) {
-    s32 flags = *(s32 *)(a0 + 8);
-    *(s32 *)(a0 + 8) = flags & ~0x410;
+void func_800BD77C(BattleEffectSlot *a0) {
+    s32 flags = a0->unk8;
+    a0->unk8 = flags & ~0x410;
     func_800B5C10(a0, flags);
 }
 

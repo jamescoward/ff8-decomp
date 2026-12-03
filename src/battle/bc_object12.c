@@ -37,6 +37,8 @@
 #define FUNC_800BFC14_UNK_45 0x45
 #define FUNC_800BFC14_UNK_808080 0x808080u
 #define FUNC_800BFC14_UNK_408040 0x408040
+#define FUNC_800BFDA0_FLAG_80000 (1 << 19)
+#define FUNC_800BFDA0_FLAG_800000 (1 << 23)
 #define FUNC_800C0DB0_FLAG_1 0x1
 #define FUNC_800C0DB0_FLAG_2 0x2
 #define FUNC_800C0DB0_FLAG_4 0x4
@@ -65,6 +67,7 @@ s32 func_800C112C(s16);
 void func_800C15EC(s16, s32);
 s32 func_800C197C(s32, u8 **);
 static void func_800C29C4(BattleEffectSlot *arg0, s32 arg1);
+static void func_800BFDA0(BattleEffectSlot *arg0, s32 arg1, s32 arg2);
 s32 func_800BD3A0(void);
 void func_800BD230(void);
 s32 func_800BF9EC(func_800B2A84_Node *arg0);
@@ -271,7 +274,13 @@ void func_800BFC14(func_800BFC14_arg0 *arg0) {
     work->unk1C = FUNC_800BFC14_UNK_808080;
 }
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object12", func_800BFDA0);
+static void func_800BFDA0(BattleEffectSlot *arg0, s32 arg1, s32 arg2) {
+    s32 index = arg0 - D_800EF2D0;
+
+    func_800B5C70(arg0, arg1 & 0xFFFF,
+                  (arg2 & ~(FUNC_800BFDA0_FLAG_80000 | FUNC_800BFDA0_FLAG_800000)) |
+                      (D_800ED148.entities[index].flags & (FUNC_800BFDA0_FLAG_80000 | FUNC_800BFDA0_FLAG_800000)));
+}
 
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object12", func_800BFE1C);
@@ -431,18 +440,15 @@ static s32 func_800C0BB8(func_800C0BB8_work *arg0) {
     return 0;
 }
 
-/**
- * @brief Check if a table entry at the given index is valid.
- *
- * Loads a table pointer from a0->0x64->0xC. If the table's first
- * halfword (count) is less than a1, returns 0. Otherwise checks
- * the halfword at index a1; returns 1 if non-zero, 0 if zero.
- *
- * @param a0 Entity pointer with table reference at offset 0x64.
- * @param a1 Table index to check.
- * @return 1 if entry is valid, 0 otherwise.
- */
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object12", func_800C0CB8);
+s32 func_800C0CB8(BattleEffectSlot *arg0, s32 arg1) {
+    s16 *table;
+
+    table = arg0->mesh->unk00C.s;
+    if (table[0] < arg1 || table[arg1] == 0) {
+        return 0;
+    }
+    return 1;
+}
 
 /**
  * @brief Store byte to D_800F1A5C target, then look up address from table.
@@ -457,7 +463,7 @@ INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object12", func_800C0CB8);
 s32 func_800C0D00(s32 a0) {
     u16 *table;
     D_800F1A5C->unk0 = a0;
-    table = D_800F1A54->mesh->unk00C;
+    table = D_800F1A54->mesh->unk00C.u;
     a0 &= 0xFF;
     return (s32)table + table[a0];
 }
@@ -606,7 +612,7 @@ void func_800C26B0(BattleEffectSlot *arg0) {
     D_800F1A58 = arg0->unk06C;
     entity = arg0->unk074;
     D_800F1A5C = entity;
-    table = arg0->mesh->unk00C;
+    table = arg0->mesh->unk00C.u;
     if (entity->unk2B != 0 && !(arg0->unk02 & FUNC_800C26B0_SLOT_FLAG_UNK08)) {
         start = (s32)table + table[entity->unk2B];
         D_800F1A68 = entity->unk30;
@@ -615,7 +621,7 @@ void func_800C26B0(BattleEffectSlot *arg0) {
     D_800F1A68 = D_800F1A5C->unk4;
     do {
         entity = D_800F1A5C;
-        table = arg0->mesh->unk00C;
+        table = arg0->mesh->unk00C.u;
         start = (s32)table + table[entity->unk0];
         cursor = start + entity->unk2E;
         if (entity->unk2C & EFFECT_STRUCT_FLAG_UNK01) {
@@ -680,7 +686,26 @@ static void func_800C29C4(BattleEffectSlot *arg0, s32 arg1) {
     }
 }
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object12", func_800C2A38);
+s32 func_800C2A38(func_800C2AB0_work *work) {
+    BattleEffectSlot *head;
+    BattleEffectSlot *slot;
+
+    head = work->unkC;
+    slot = head;
+    while (1) {
+        if (slot->flags & BATTLE_SLOT_FLAG_UNK02) {
+            func_800C29C4(slot, work->unk15);
+        }
+        slot = slot->unk08C;
+        if (slot == head) {
+            break;
+        }
+        if (slot == NULL) {
+            break;
+        }
+    }
+    return 2;
+}
 
 void func_800C2AB0(BattleEffectSlot *arg0, s32 arg1) {
     BattleEffectSlot *head;

@@ -80,7 +80,9 @@ typedef struct {
 extern D_800F16A4_Struct *D_800F16A4;
 extern D_800F1698_Struct D_800F1698;
 
-void func_800BB024(u8 *arg0, u16 *arg1);
+void func_800BB024(RECT *arg0, u16 *arg1);
+
+void func_800BB0DC(RECT *arg0, u16 *arg1);
 
 s32 func_800BB1B4(struct EffectMesh *arg0, func_800BB1B4_arg1 *arg1, u32 *arg2, s32 arg3, s32 arg4);
 
@@ -97,8 +99,7 @@ void func_800BAEE8(void);
  * @brief Battle model animation: TIM uploads, posing and OT output.
  */
 
-/** @brief Queue the TIM at @p tim for the renderer to upload. */
-void func_800BB084(u8 *tim);
+u8 *func_800BB084(u8 *tim);
 
 /**
  * @brief Link @p slot's posed model into an ordering table.
@@ -108,6 +109,8 @@ void func_800BB084(u8 *tim);
  */
 s32 func_800BC060(void *slot, u8 *buf, s32 mode, s32 head);
 
+MATRIX *func_800BC3B8(MATRIX *arg0, s32 *arg1, MATRIX *arg2);
+
 /** @brief Step @p anim by one frame. */
 void func_800BC420(u8 *anim);
 
@@ -116,6 +119,8 @@ void func_800BC7D4(struct BattleEffectSlot *slot);
 s32 func_800BD06C(struct BattleEffectSlot *slot);
 
 void func_800BD0B4(struct BattleEffectSlot *slot, u8 arg1);
+
+void func_800BD260(void);
 
 s32 func_800BD2D4(void);
 

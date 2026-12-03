@@ -4,6 +4,7 @@
 #include "psxsdk/libetc.h"
 #include "psxsdk/libgte.h"
 #include "battle/bc_object8.h"
+#include "battle/bc_object9.h"
 #include "battle/bc_object14.h"
 #include "battle/bc_object17.h"
 #include "ui/dialog.h"
@@ -31,6 +32,28 @@ void func_800CF0B0(s32 arg0, RECT *arg1, RECT *arg2);
 
 #define FUNC_800CED0C_FLAG_10 0x10
 #define FUNC_800CF1C0_UNK_1000 4096
+#define FUNC_800CF33C_FLAG_20 0x20
+#define FUNC_800CF33C_UNK_2 2
+
+#define FUNC_800CC360_UNK_292 292
+#define FUNC_800CC360_UNK_14 14
+#define FUNC_800CC360_UNK_RET_2 2
+#define FUNC_800CD1C0_UNK_292 292
+#define FUNC_800CD1C0_UNK_14 14
+#define FUNC_800CD1C0_UNK_RET_2 2
+#define FUNC_800CDB94_UNK_292 292
+#define FUNC_800CDB94_UNK_14 14
+#define FUNC_800CDB94_UNK_RET_2 2
+#define BATTLE_EFFECT_PRIM_FLAG_UNK01 0x01
+#define BATTLE_EFFECT_PRIM_FLAG_UNK02 0x02
+#define BATTLE_EFFECT_PRIM_FLAG_UNK10 0x10
+#define BATTLE_EFFECT_PRIM_FLAG_UNK20 0x20
+#define BATTLE_EFFECT_PRIM_FLAG_UNK40 0x40
+#define BATTLE_EFFECT_PRIM_FLAG_UNK80 0x80
+
+static s32 func_800CC360(ParticleEntry *p);
+static s32 func_800CD1C0(ParticleEntry *p);
+static s32 func_800CDB94(ParticleEntry *p);
 
 typedef struct {
     /** 0x00 */ u8 pad0[0x1E];
@@ -54,8 +77,24 @@ typedef struct {
 } func_800CF1C0_scratch;
 
 typedef struct {
+    /** 0x00 */ s32 unk0;
+} func_800CF164_scratch;
+
+typedef struct {
     /** 0x00 */ u32 unk0;
 } func_800CEE34_scratch;
+
+typedef struct {
+    /** 0x00 */ u32 unk0;
+    /** 0x04 */ u8 pad4[0x10];
+} func_800CF33C_unk58;
+
+typedef struct {
+    /** 0x00 */ u8 pad0[0x1E];
+    /** 0x1E */ u16 unk1E;
+    /** 0x20 */ u8 pad20[0x38];
+    /** 0x58 */ func_800CF33C_unk58 unk58[2];
+} func_800CF33C_scratch;
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object16", func_800CA078);
 
@@ -79,7 +118,59 @@ INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object16", func_800CBEAC);
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object16", func_800CBFA8);
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object16", func_800CC360);
+static s32 func_800CC360(ParticleEntry *p) {
+    SVECTOR rot;
+    MATRIX m;
+    VECTOR scale;
+    BattleEffectPrim *prim;
+
+    rot.vx = 0;
+    rot.vy = 0;
+    rot.vz = 0;
+    RotMatrix(&rot, &m);
+
+    m.t[0] = p->posX;
+    m.t[1] = p->posY;
+    m.t[2] = p->posZ;
+    scale.vx = p->sizeX;
+    scale.vy = ONE;
+    scale.vz = p->sizeX;
+    ScaleMatrix(&m, &scale);
+    CompMatrix(&D_800F02C8, &m, &m);
+    SetRotMatrix(&m);
+    SetTransMatrix(&m);
+
+    prim = func_800B3698(sizeof(BattleEffectPrim));
+    prim->dispatch = func_800C6B1C(7);
+    prim->flags = BATTLE_EFFECT_PRIM_FLAG_UNK01 | BATTLE_EFFECT_PRIM_FLAG_UNK02 | BATTLE_EFFECT_PRIM_FLAG_UNK10 | BATTLE_EFFECT_PRIM_FLAG_UNK20;
+
+    /**
+     * frame stays u16 because the increment below is an unsigned load, but
+     * the comparisons read it signed, so the s16 casts are needed for the match.
+     */
+    if ((s16)p->frame >= 0) {
+        prim->bgB = 0;
+        prim->bgG = 0;
+        prim->bgR = 0;
+        prim->depth = (s16)p->frame * FUNC_800CC360_UNK_292;
+        prim->flags |= BATTLE_EFFECT_PRIM_FLAG_UNK40 | BATTLE_EFFECT_PRIM_FLAG_UNK80;
+    }
+
+    D_800FA5F0 = func_800CBC68(prim, D_800FA5E8->ot, 2, D_800FA5F0);
+    func_800B36B8(sizeof(BattleEffectPrim));
+
+    if (D_800EEC5C & BATTLE_STATE_UNK001) {
+        return 0;
+    }
+
+    p->sizeX = p->sizeX + p->sizeXVel;
+    p->sizeXVel = p->sizeXVel - p->sizeXVel / 8;
+    p->frame++;
+    if ((s16)p->frame > FUNC_800CC360_UNK_14) {
+        return FUNC_800CC360_UNK_RET_2;
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object16", func_800CC4FC);
 
@@ -89,7 +180,59 @@ INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object16", func_800CCB54);
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object16", func_800CCCB8);
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object16", func_800CD1C0);
+static s32 func_800CD1C0(ParticleEntry *p) {
+    SVECTOR rot;
+    MATRIX m;
+    VECTOR scale;
+    BattleEffectPrim *prim;
+
+    rot.vx = 0;
+    rot.vy = 0;
+    rot.vz = 0;
+    RotMatrix(&rot, &m);
+
+    m.t[0] = p->posX;
+    m.t[1] = p->posY;
+    m.t[2] = p->posZ;
+    scale.vx = p->sizeX;
+    scale.vy = ONE;
+    scale.vz = p->sizeX;
+    ScaleMatrix(&m, &scale);
+    CompMatrix(&D_800F02C8, &m, &m);
+    SetRotMatrix(&m);
+    SetTransMatrix(&m);
+
+    prim = func_800B3698(sizeof(BattleEffectPrim));
+    prim->dispatch = func_800C6B1C(7);
+    prim->flags = BATTLE_EFFECT_PRIM_FLAG_UNK01 | BATTLE_EFFECT_PRIM_FLAG_UNK02 | BATTLE_EFFECT_PRIM_FLAG_UNK10 | BATTLE_EFFECT_PRIM_FLAG_UNK20;
+
+    /**
+     * frame stays u16 because the increment below is an unsigned load, but
+     * the comparisons read it signed, so the s16 casts are needed for the match.
+     */
+    if ((s16)p->frame >= 0) {
+        prim->bgB = 0;
+        prim->bgG = 0;
+        prim->bgR = 0;
+        prim->depth = (s16)p->frame * FUNC_800CD1C0_UNK_292;
+        prim->flags |= BATTLE_EFFECT_PRIM_FLAG_UNK40 | BATTLE_EFFECT_PRIM_FLAG_UNK80;
+    }
+
+    D_800FA5F0 = func_800CBC68(prim, D_800FA5E8->ot, 2, D_800FA5F0);
+    func_800B36B8(sizeof(BattleEffectPrim));
+
+    if (D_800EEC5C & BATTLE_STATE_UNK001) {
+        return 0;
+    }
+
+    p->sizeX = p->sizeX + p->sizeXVel;
+    p->sizeXVel = p->sizeXVel - p->sizeXVel / 8;
+    p->frame++;
+    if ((s16)p->frame > FUNC_800CD1C0_UNK_14) {
+        return FUNC_800CD1C0_UNK_RET_2;
+    }
+    return 0;
+}
 
 /**
  * @brief Draw one particle and step it, unless the battle is held.
@@ -162,7 +305,59 @@ INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object16", func_800CD594);
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object16", func_800CD98C);
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object16", func_800CDB94);
+static s32 func_800CDB94(ParticleEntry *p) {
+    SVECTOR rot;
+    MATRIX m;
+    VECTOR scale;
+    BattleEffectPrim *prim;
+
+    rot.vx = 0;
+    rot.vy = 0;
+    rot.vz = 0;
+    RotMatrix(&rot, &m);
+
+    m.t[0] = p->posX;
+    m.t[1] = p->posY;
+    m.t[2] = p->posZ;
+    scale.vx = p->sizeX;
+    scale.vy = ONE;
+    scale.vz = p->sizeX;
+    ScaleMatrix(&m, &scale);
+    CompMatrix(&D_800F02C8, &m, &m);
+    SetRotMatrix(&m);
+    SetTransMatrix(&m);
+
+    prim = func_800B3698(sizeof(BattleEffectPrim));
+    prim->dispatch = func_800C6B1C(7);
+    prim->flags = BATTLE_EFFECT_PRIM_FLAG_UNK01 | BATTLE_EFFECT_PRIM_FLAG_UNK02 | BATTLE_EFFECT_PRIM_FLAG_UNK10 | BATTLE_EFFECT_PRIM_FLAG_UNK20;
+
+    /**
+     * frame stays u16 because the increment below is an unsigned load, but
+     * the comparisons read it signed, so the s16 casts are needed for the match.
+     */
+    if ((s16)p->frame >= 0) {
+        prim->bgB = 0;
+        prim->bgG = 0;
+        prim->bgR = 0;
+        prim->depth = (s16)p->frame * FUNC_800CDB94_UNK_292;
+        prim->flags |= BATTLE_EFFECT_PRIM_FLAG_UNK40 | BATTLE_EFFECT_PRIM_FLAG_UNK80;
+    }
+
+    D_800FA5F0 = func_800CBC68(prim, D_800FA5E8->ot, 2, D_800FA5F0);
+    func_800B36B8(sizeof(BattleEffectPrim));
+
+    if (D_800EEC5C & BATTLE_STATE_UNK001) {
+        return 0;
+    }
+
+    p->sizeX = p->sizeX + p->sizeXVel;
+    p->sizeXVel = p->sizeXVel - p->sizeXVel / 8;
+    p->frame++;
+    if ((s16)p->frame > FUNC_800CDB94_UNK_14) {
+        return FUNC_800CDB94_UNK_RET_2;
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object16", func_800CDD30);
 
@@ -546,7 +741,19 @@ DR_AREA *func_800CF060(u32 *arg0, DR_AREA *arg1, RECT *arg2) {
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object16", func_800CF0B0);
 
+#ifdef NON_MATCHING
+TSPRT *func_800CF164(u32 *arg0, TSPRT *arg1, RECT *arg2, s32 arg3) {
+    func_800CF164_scratch *spad;
+    DR_AREA *prim;
+
+    spad = (func_800CF164_scratch *)getScratchAddr(0xE4);
+    // The window helpers take the same packet buffer through a DR_AREA pointer.
+    prim = func_8002B898(arg0, (DR_AREA *)arg1, arg2, spad->unk0);
+    return (TSPRT *)func_8002B8BC(arg0, prim, arg2, spad->unk0, arg3);
+}
+#else
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object16", func_800CF164);
+#endif
 
 #ifdef NON_MATCHING
 TSPRT *func_800CF1C0(u32 *arg0, TSPRT *arg1, s32 arg2, s32 arg3) {
@@ -584,7 +791,25 @@ INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object16", func_800CF2D0);
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object16", func_800CF300);
 
+#ifdef NON_MATCHING
+void func_800CF33C(void) {
+    func_800CF33C_scratch *spad;
+    u32 value;
+    s32 i;
+
+    spad = (func_800CF33C_scratch *)getScratchAddr(0xE4);
+    if (spad->unk1E & FUNC_800CF33C_FLAG_20) {
+        for (i = 0; i < FUNC_800CF33C_UNK_2; i++) {
+            value = spad->unk58[i].unk0;
+            if ((value & 0xF) == 0) {
+                spad->unk58[i].unk0 = value & ~0xF0;
+            }
+        }
+    }
+}
+#else
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object16", func_800CF33C);
+#endif
 
 /**
  * @brief Process frame update with optional visual effect.

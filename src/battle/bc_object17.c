@@ -16,7 +16,7 @@
 extern u8 D_80102C60[];
 extern u8 D_80102C70[];
 extern u8 D_80102D20[];
-extern u8 D_80102E10[];
+extern s32 D_80102E10;
 extern u8 D_80102E14;
 extern s32 D_80102E18;
 extern u8 D_801032F8[];
@@ -27,6 +27,7 @@ extern u32 D_800EC9EC[4];
 s32 func_800D134C(void);
 void intToDecStringShort(s32, u8 *, s32);
 void replaceLeadingZeros(u8 *, s32, s32, s32);
+static void func_800D1388(void);
 static TSPRT *func_800D1DAC(u32 *arg0, TSPRT *arg1, D_80103420_Struct *arg2, s32 arg3, s32 arg4);
 static TSPRT *func_800D2A48(D_80103420_Struct *arg0, u32 *arg1, TSPRT *arg2, s32 arg3);
 /**
@@ -35,6 +36,8 @@ static TSPRT *func_800D2A48(D_80103420_Struct *arg0, u32 *arg1, TSPRT *arg2, s32
  * only matches written that way, so it can't share this prototype.
  */
 void *func_800B8798(u8 *, s32);
+
+#define FUNC_800D0EF8_FLAG_1E_10 0x10
 
 #define FUNC_800D1940_UNK_60 0x60
 
@@ -58,6 +61,13 @@ typedef struct {
     /** 0x00 */ u8 pad0[0x1E];
     /** 0x1E */ u16 unk1E;
 } func_800D1654_scratch;
+
+typedef struct {
+    /** 0x00 */ u8 pad0[0x1E];
+    /** 0x1E */ u16 unk1E;
+    /** 0x20 */ u8 pad20[0xD];
+    /** 0x2D */ s8 unk2D;
+} func_800D0EF8_scratch;
 
 typedef struct {
     /** 0x0 */ s32 unk0;
@@ -410,7 +420,23 @@ void func_800D0C3C(void) {
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object17", func_800D0D54);
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object17", func_800D0EF8);
+s32 func_800D0EF8(void) {
+    func_800D0EF8_scratch *spad;
+    s32 value;
+
+    if (!(g_gameState.config.flags & CONFIG_ATB)) {
+        return 1;
+    }
+    spad = (func_800D0EF8_scratch *)getScratchAddr(0xE4);
+    value = spad->unk2D;
+    if (value == 4 || value < 0) {
+        return 1;
+    }
+    if (!(spad->unk1E & FUNC_800D0EF8_FLAG_1E_10) || func_800D134C() == 0) {
+        return 1;
+    }
+    return 0;
+}
 
 /**
  * @brief Set bit 3 of scratchpad control register inside a critical section.
@@ -531,7 +557,7 @@ s32 func_800D1344(void) {
  * @return 1 if D_80102E10 is non-zero, 0 otherwise.
  */
 s32 func_800D134C(void) {
-    return *(s32 *)D_80102E10 != 0;
+    return D_80102E10 != 0;
 }
 
 /**
@@ -550,11 +576,24 @@ s32 func_800D135C(s32 a0) {
         return 0;
     }
     mask = 1 << a0;
-    val = *(s32 *)D_80102E10 & mask;
+    val = D_80102E10 & mask;
     return val != 0;
 }
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object17", func_800D1388);
+static void func_800D1388(void) {
+    s32 count;
+    s32 i;
+    s32 mask; // writing 1 << i inside the if doesn't match
+
+    count = 0;
+    for (i = 0; i < 32; i++) {
+        mask = 1 << i;
+        if (D_80102E10 & mask) {
+            count++;
+        }
+    }
+    D_80102E14 = count;
+}
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object17", func_800D13CC);
 
@@ -579,7 +618,7 @@ void *func_800D15B4(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
  * @brief Clear D_80102E10 to zero.
  */
 void func_800D1648(void) {
-    *(s32 *)D_80102E10 = 0;
+    D_80102E10 = 0;
 }
 
 void func_800D1654(void) {

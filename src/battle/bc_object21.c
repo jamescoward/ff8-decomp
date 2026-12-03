@@ -9,6 +9,7 @@
 #include "psxsdk/libetc.h"
 #include "input/gamepad.h"
 #include "input/vibration.h"
+#include "snd_sfx.h"
 #include "ui/text.h"
 
 extern u8 D_80103180[];
@@ -23,7 +24,6 @@ extern s16 D_801031A0;
 extern s16 D_80103198[];
 extern u8 D_80103190[];
 extern u8 D_80103191[];
-void func_800D5D08(s32, s32);
 void func_800DF4E4(void);
 void func_800DF718(void);
 
@@ -58,6 +58,32 @@ typedef struct {
         } half;
     } unk1C;
 } func_800DF16C_scratch;
+
+typedef struct {
+    /** 0x00 */ u8 pad00[0x34];
+    /** 0x34 */ s16 unk34;
+    /** 0x36 */ s16 unk36;
+    /** 0x38 */ u8 pad38[0xC];
+    /** 0x44 */ s16 unk44;
+    /** 0x46 */ s16 unk46;
+} func_800E01C8_scratch;
+
+#define FUNC_800DDF98_UNK4_COUNT 8
+
+typedef struct {
+    /** 0x00 */ u8 pad00[0x14];
+    /** 0x14 */ u16 unk14;
+} func_800DDF98_scratch;
+
+typedef struct {
+    /** 0x00 */ u8 pad00[4];
+    /** 0x04 */ u16 unk4[FUNC_800DDF98_UNK4_COUNT];
+    /** 0x14 */ u8 pad14[4];
+    /** 0x18 */ u8 unk18;
+} func_800DDF98_arg0;
+
+static void func_800DDF98(func_800DDF98_arg0 *arg0);
+static TILE *func_800DD80C(u32 *arg0, TILE *arg1, u16 *arg2);
 
 /**
  * @brief Store a0 into indexed array and increment the index, inside a critical section.
@@ -125,7 +151,17 @@ INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object21", func_800DD28C);
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object21", func_800DD700);
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object21", func_800DD80C);
+static TILE *func_800DD80C(u32 *arg0, TILE *arg1, u16 *arg2) {
+    setTile(arg1);
+    // colour and code bytes go out as one word: black, with code 0x60
+    *(u32 *)&arg1->r0 = 0x60 << 24;
+    arg1->x0 = arg2[0];
+    arg1->y0 = arg2[1];
+    arg1->w = arg2[2];
+    arg1->h = arg2[3];
+    addPrimFast(arg0, arg1);
+    return arg1 + 1;
+}
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object21", func_800DD86C);
 
@@ -169,7 +205,24 @@ s32 func_800DDF90(void) {
     return 0x20;
 }
 
+#ifdef NON_MATCHING
+static void func_800DDF98(func_800DDF98_arg0 *arg0) {
+    func_800DDF98_scratch *spad;
+    u16 buttonBits;
+    u8 index;
+
+    spad = (func_800DDF98_scratch *)getScratchAddr(0xE4);
+    buttonBits = (spad->unk14 & 0xF000) | (GetNewlyPressedButtons(0, 0) & 0xFF);
+    if (buttonBits != 0) {
+        index = (arg0->unk18 + 1u) % FUNC_800DDF98_UNK4_COUNT; // the unsigned 1 keeps the wrap a mask
+        arg0->unk4[index] = buttonBits;
+        arg0->unk18 = index;
+        sendSpuCommand(2);
+    }
+}
+#else
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object21", func_800DDF98);
+#endif
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object21", func_800DE004);
 
@@ -397,7 +450,19 @@ INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object21", func_800DFF80);
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object21", func_800E0084);
 
+#ifdef NON_MATCHING
+TSPRT *func_800E01C8(void *arg0, TSPRT *arg1) {
+    func_800E01C8_scratch *spad;
+
+    spad = (func_800E01C8_scratch *)getScratchAddr(0xE4);
+    spad->unk46 = 0;
+    spad->unk44 = 0x4E;
+    arg1 = func_800CEDF8(arg0, arg1, spad->unk34, spad->unk36);
+    return func_800DEB4C(arg0, arg1, 0x24);
+}
+#else
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object21", func_800E01C8);
+#endif
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object21", func_800E0214);
 

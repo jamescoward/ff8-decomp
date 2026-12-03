@@ -22,6 +22,8 @@ void func_800C3BE0(u8 *base);
 /** @brief Queue the AKAO sequence at @p sequence for playback. */
 void func_800C4764(u8 *sequence, s32 arg1, s32 arg2);
 
+void func_800C4784(u8 *sequence, s32 arg1, SVECTOR *arg2);
+
 s32 func_800C2CBC(s32 arg0, void *arg1, void *arg2, void *arg3);
 
 s32 func_800C2C28(u8 *arg0);

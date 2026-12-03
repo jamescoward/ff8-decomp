@@ -5,7 +5,10 @@
 #include "battle/bc_object20.h"
 #include "battle/bc_object19.h"
 
+#define FUNC_800D6FA8_ARG0_BASE 3
+
 void func_800D6D80(void);
+static void func_800D6FA8(s32 arg0);
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object19", func_800D6AF4);
 
@@ -47,7 +50,16 @@ void func_800D6E98(s32 a0, s32 a1, s32 a2, s32 a3) {
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object19", func_800D6F10);
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object19", func_800D6FA8);
+static void func_800D6FA8(s32 arg0) {
+    BattleAnimSubEntry *entry;
+    s32 i;
+
+    arg0 -= FUNC_800D6FA8_ARG0_BASE;
+    entry = &D_800EE9E8.subEntries[arg0];
+    for (i = 0; i < D_80102F38_COUNT; i++) {
+        D_80102F38[i] = entry->array0[i];
+    }
+}
 
 /**
  * @brief Count the last nonzero entry position in a 4-element array.

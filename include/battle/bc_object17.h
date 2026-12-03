@@ -45,6 +45,8 @@ extern D_80103420_Struct D_80103420[];
 extern void func_800D0F74(void);
 extern void func_800D0814(s32 arg0, s32 arg1);
 
+s32 func_800D0EF8(void);
+
 void func_800D08E4(s32 arg0);
 
 void func_800D0904(P_TAG *arg0);

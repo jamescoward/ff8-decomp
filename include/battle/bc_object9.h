@@ -82,10 +82,17 @@ typedef struct {
     /** 0x04 */ func_800B2A84_Node *unk4;
 } func_800B2A84_List;
 
+typedef struct {
+    /** 0x00 */ u8 unk0[8];
+    /** 0x08 */ func_800B2A84_Node *unk8;
+    /** 0x0C */ s16 unkC;
+    /** 0x0E */ s16 unkE;
+} func_800B2A38_arg0;
+
 /** @brief Build a task pool of @p count entries of @p stride bytes. */
 void func_800B2A00(void *header, void *data, s32 stride, s32 count);
 
-void *func_800B2A38(void *pool);
+func_800B2A84_Node *func_800B2A38(func_800B2A38_arg0 *pool);
 
 /**
  * @brief Take one task off @p pool and install @p task as its per-frame step.
@@ -105,6 +112,8 @@ s32 func_800B2B68(func_800B2A84_List *list);
 void *func_800B3698(s32 size);
 /** @brief Give the last @p size bytes taken back to the scratchpad stack. */
 void func_800B36B8(s32 size);
+
+struct BattleEffectSlot *func_800B36E8(struct BattleEffectSlot *arg0);
 
 /**
  * @brief Take one task off the shared pool and install @p task on it.
@@ -130,20 +139,13 @@ void func_800B3650(MATRIX *m);
 s32 func_800B3960(BattleEffectSlot *slot, s32 id, s32 arg2, SVECTOR *out);
 
 typedef struct {
-    /** 0x00 */ u8 *unk0;
-    /** 0x04 */ u8 *unk4;
-    /** 0x08 */ u8 *unk8;
-    /** 0x0C */ u8 *unkC;
-} func_800B3B54_arg1;
-
-typedef struct {
     /** 0x00 */ s32 unk0;
     /** 0x04 */ s32 unk4;
     /** 0x08 */ s32 unk8;
     /** 0x0C */ s32 unkC;
 } func_800B3B54_arg2;
 
-func_800B3B54_arg1 *func_800B3B54(struct BattleEffectSlot *arg0, func_800B3B54_arg1 *arg1, func_800B3B54_arg2 *arg2);
+struct EffectMesh *func_800B3B54(struct BattleEffectSlot *arg0, struct EffectMesh *arg1, func_800B3B54_arg2 *arg2);
 
 typedef struct func_800B42B4_arg0 {
     /** 0x00 */ u8 pad0[0xD];

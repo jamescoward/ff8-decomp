@@ -11,7 +11,7 @@
 
 
 extern u8 D_800FA4FC[];
-extern u8 D_800E662C[];
+extern s32 *D_800E662C[];
 extern u8 D_800FA4F8[];
 extern DRAWENV D_800FA508[2];
 extern DISPENV D_800FA5C0[2];
@@ -22,13 +22,19 @@ extern s16 D_800FA504[];
 extern s16 D_800FA500;
 extern u8 D_800EEC54[];
 extern u8 D_800F02F4[];
-s32 func_800C5B1C(u8 *a0);
 void func_800C5338(s32);
 void sndEnableReverb(s32);
 void sndDisableReverb(s32);
 void func_8009B6B0(void);
 static void func_800C6198(BattleEffectSlot *arg0);
 static void func_800C6DB4(s32 level, s32 colour);
+
+typedef struct {
+    /** 0x00 */ DR_AREA unk0;
+    /** 0x0C */ DR_OFFSET unkC;
+} func_800C6AA4_arg2;
+
+static func_800C6AA4_arg2 *func_800C6AA4(P_TAG *arg0, RECT *arg1, func_800C6AA4_arg2 *arg2);
 
 typedef struct {
     /** 0x00 */ u8 pad0[0xC];
@@ -38,7 +44,18 @@ typedef struct {
     /** 0x1C */ s16 unk1C;
 } func_800C6C44_arg0;
 
+typedef struct {
+    /** 0x00 */ u8 pad0[0x1];
+    /** 0x01 */ u8 unk1;
+} func_800C5B1C_unk10;
+
+typedef struct {
+    /** 0x00 */ u8 pad0[0x10];
+    /** 0x10 */ func_800C5B1C_unk10 *unk10;
+} func_800C5B1C_arg0;
+
 static s32 func_800C6C44(func_800C6C44_arg0 *arg0);
+s32 func_800C5B1C(func_800C5B1C_arg0 *arg0);
 void func_800C6B38(s32 arg0, s32 arg1, s32 arg2);
 
 typedef struct {
@@ -173,7 +190,15 @@ INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object14", func_800C599C);
  * @param a2 Bitmask for indirect halfword check.
  * @return 0 if blocked, 1 if entity passes all checks.
  */
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object14", func_800C5A34);
+s32 func_800C5A34(BattleEffectSlot *arg0, s32 arg1, s32 arg2) {
+    if ((arg0->flags & BATTLE_SLOT_FLAG_UNK08) || (arg0->unk8 & arg1)) {
+        return 0;
+    }
+    if ((arg0->unk5 != 0) || !(arg0->unk074->unk2C & arg2)) {
+        return 1;
+    }
+    return 0;
+}
 
 s32 func_800C5A94(s32 arg0, s32 arg1) {
     BattleEffectSlot *slot;
@@ -190,7 +215,13 @@ s32 func_800C5A94(s32 arg0, s32 arg1) {
     return 0;
 }
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object14", func_800C5B1C);
+s32 func_800C5B1C(func_800C5B1C_arg0 *arg0) {
+    if (D_800EEC54[0] != 0 || func_800C5A94(0x18, 0x40) != 0 || D_800F02F4[0] != 0) {
+        return 0;
+    }
+    arg0->unk10->unk1 = 0xFF;
+    return 2;
+}
 
 /**
  * @brief Allocate a handler with func_800C5B1C callback and initialize fields.
@@ -367,7 +398,13 @@ s32 func_800C6A8C(void) {
     return *(s32 *)D_800FA4FC - D_800FA5F0;
 }
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object14", func_800C6AA4);
+static func_800C6AA4_arg2 *func_800C6AA4(P_TAG *arg0, RECT *arg1, func_800C6AA4_arg2 *arg2) {
+    SetDrawArea(&arg2->unk0, arg1);
+    AddPrim(arg0, &arg2->unk0);
+    SetDrawOffset(&arg2->unkC, &arg1->x);
+    AddPrim(arg0, &arg2->unkC);
+    return arg2 + 1;
+}
 
 /**
  * @brief Look up a word from the D_800E662C array.
@@ -375,8 +412,8 @@ INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object14", func_800C6AA4);
  * @param a0 Array index.
  * @return The word at D_800E662C[a0].
  */
-s32 func_800C6B1C(s32 a0) {
-    return *(s32 *)(D_800E662C + a0 * 4);
+s32 *func_800C6B1C(s32 a0) {
+    return D_800E662C[a0];
 }
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object14", func_800C6B38);

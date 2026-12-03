@@ -31,6 +31,8 @@ void func_800CEC58(s32 arg0);
 
 void func_800CEC64(s32 arg0);
 
+void func_800CED0C(s32 arg0);
+
 TSPRT *func_800CEDF8(void *arg0, TSPRT *arg1, s32 arg2, s32 arg3);
 
 TSPRT *func_800CF2D0(u32 *arg0, TSPRT *arg1);
@@ -42,5 +44,7 @@ TSPRT *func_800CF1C0(u32 *arg0, TSPRT *arg1, s32 arg2, s32 arg3);
 TSPRT *func_800CF164(u32 *arg0, TSPRT *arg1, RECT *arg2, s32 arg3);
 
 s32 func_800CECC8(void);
+
+void func_800CF33C(void);
 
 #endif /* BATTLE_BC_OBJECT16_H */

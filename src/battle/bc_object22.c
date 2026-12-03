@@ -1,9 +1,17 @@
 #include "common.h"
+#include "battle/bc_object16.h"
+#include "battle/bc_object18.h"
+#include "battle/bc_object22.h"
 #include "psxsdk/libapi.h"
+#include "psxsdk/libetc.h"
 
 extern u8 D_8010334C[];
 extern u8 D_80103340[];
-extern u8 D_800EEBD0[];
+
+typedef struct {
+    /** 0x00 */ u8 pad0[0x2D];
+    /** 0x2D */ u8 unk2D;
+} func_800E1218_scratch;
 
 /**
  * @brief Call func_800E0478 with mode 0 and forwarded args.
@@ -62,7 +70,15 @@ INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object22", func_800E0BB0);
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object22", func_800E116C);
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object22", func_800E1218);
+void func_800E1218(s32 arg0, s32 arg1) {
+    func_800E1218_scratch *spad;
+
+    D_80103338 = NULL;
+    func_800CED0C(0);
+    spad = (func_800E1218_scratch *)getScratchAddr(0xE4);
+    spad->unk2D = 2;
+    func_800E116C(arg0, arg1);
+}
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object22", func_800E1270);
 
@@ -83,7 +99,7 @@ void func_800E17F4(s32 a0) {
     s32 val1 = func_800DBCBC(a0);
     s16 *tbl = (s16 *)D_80103340;
     s32 val2 = func_800E173C(a0, val1, tbl[1], tbl[0]);
-    func_800E1640(a0, a0, val2, *(u8 *)D_800EEBD0);
+    func_800E1640(a0, a0, val2, D_800EEBD0);
 }
 
 /** @brief Set the D_8010334C flag to 1 inside a critical section. */

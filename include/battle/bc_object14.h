@@ -5,6 +5,8 @@
 #include "battle.h"
 #include "battle/bc_object11.h"
 
+#define BATTLE_SLOT_FLAG_UNK08 0x8
+
 void func_800C65A8(void);
 
 /**
@@ -38,6 +40,6 @@ void func_800C6DEC(BattleEffectSlot *arg0, SVECTOR *arg1);
 s32 func_800C63D4(BattleEffectSlot *arg0, s32 arg1);
 
 /** @brief Look up a word from the @c D_800E662C array. */
-s32 func_800C6B1C(s32 idx);
+s32 *func_800C6B1C(s32 idx);
 
 #endif /* BATTLE_BC_OBJECT14_H */

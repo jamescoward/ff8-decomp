@@ -1,6 +1,7 @@
 #include "common.h"
 #include "gamestate.h"
 #include "battle.h"
+#include "battle/bc_object1.h"
 #include "battle/bc_object4.h"
 #include "battle/bc_object16.h"
 #include "battle/bc_object18.h"
@@ -17,13 +18,11 @@ extern u8 D_80103240[];
 extern u8 D_80103420[];
 extern u8 D_8007873E[];
 void func_800D0760(s32, s32, s32, s32);
-void func_800CF33C(void);
 void func_800D18B0(void);
 void func_800D3044(s32, s32);
 void func_800D3164(void);
 void func_800D1A20(void);
 void func_800D2F14(void);
-void func_800D5D08(s32, s32);
 void func_800D33F8(void);
 void func_800D3A00(void);
 void func_800A5F24(s32, s32);
@@ -58,6 +57,8 @@ extern D_80102F30_Struct D_80102F30;
 
 #define FUNC_800D5E48_FLAG_1E_1 0x1
 #define FUNC_800D5E48_FLAG_1E_800 0x800
+
+#define FUNC_800D60A0_FLAG_1E_1 0x1
 
 #define FUNC_800D60F4_FLAG_1E_1 0x1
 #define FUNC_800D60F4_FLAG_1E_20 0x20
@@ -119,6 +120,11 @@ typedef struct func_800D5E48_entry {
     /** 0x04 */ u8 pad04[0x10];
 } func_800D5E48_entry;
 
+typedef struct {
+    /** 0x00 */ u8 pad00[0x1E];
+    /** 0x1E */ u16 unk1E;
+} func_800D60A0_scratch;
+
 typedef struct func_800D60F4_entry {
     /** 0x00 */ s32 unk00;
     /** 0x04 */ s32 unk04;
@@ -149,6 +155,14 @@ typedef struct func_800D6294_entry {
 } func_800D6294_entry;
 
 typedef struct {
+    /** 0x00 */ u8 pad00[0x10];
+    /** 0x10 */ s8 unk10;
+    /** 0x11 */ s8 unk11;
+    /** 0x12 */ u8 unk12;
+    /** 0x13 */ s8 unk13;
+} func_800D5D08_entry;
+
+typedef struct {
     /** 0x00 */ u8 pad00[0x14];
     /** 0x14 */ s8 unk14;
     /** 0x15 */ u8 pad15[6];
@@ -170,6 +184,15 @@ typedef struct {
     /** 0x24 */ u8 pad24[0x10];
     /** 0x34 */ RECT unk34;
 } func_800D5840_scratch;
+
+#define FUNC_800D3344_BIT_COUNT 64
+
+typedef struct {
+    /** 0x00 */ u8 unk0[0x52];
+    /** 0x52 */ u8 unk52;
+} func_800D3344_arg0;
+
+static s32 func_800D3344(func_800D3344_arg0 *arg0);
 
 static s32 func_800D4630(func_800D4630_arg0 *arg0, func_800D5580_arg2 *arg1, func_800D4630_arg2 *arg2);
 
@@ -242,7 +265,22 @@ s32 func_800D330C(u8 *a0, s32 bit) {
     return result != 0;
 }
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object18", func_800D3344);
+static s32 func_800D3344(func_800D3344_arg0 *arg0) {
+    s32 start;
+    s32 i;
+    s32 bit;
+
+    // Written as two statements because arg0->unk52 + 1 in one does not match.
+    start = arg0->unk52;
+    start++;
+    for (i = 0; i < FUNC_800D3344_BIT_COUNT - 1; i++) {
+        bit = (start + i) & (FUNC_800D3344_BIT_COUNT - 1);
+        if (func_800D330C(arg0->unk0, bit)) {
+            return bit;
+        }
+    }
+    return arg0->unk52;
+}
 
 /**
  * @brief Count the number of set bits in a 32-bit value.
@@ -866,7 +904,25 @@ s32 func_800D5CE4(s32 a0) {
     return *(s8 *)(base + 0x10);
 }
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object18", func_800D5D08);
+void func_800D5D08(s32 arg0, s32 arg1) {
+    func_800D5D08_entry *entry;
+
+    entry = (func_800D5D08_entry *)D_80102E78;
+    entry += arg0;
+    if (arg1 > 0) {
+        if (entry->unk10 == 1) {
+            entry->unk13 = arg1;
+        } else {
+            entry->unk10 = arg1;
+        }
+        entry->unk11 = arg1;
+        entry->unk12 = 1;
+    } else {
+        entry->unk10 = -1;
+        entry->unk11 = -1;
+        entry->unk12 = 1;
+    }
+}
 
 /**
  * @brief Store a byte into an array element at stride 20.
@@ -914,7 +970,26 @@ void func_800D5DB0(s32 a0, s32 a1) {
     *(u8 *)(base + 0x12) = 1;
 }
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object18", func_800D5DD8);
+void func_800D5DD8(s32 arg0) {
+    func_800D5D08_entry *entry;
+    s32 i;
+
+    entry = (func_800D5D08_entry *)D_80102E78;
+    entry += arg0;
+    // The entries have to be walked downwards for the match.
+    for (i = arg0; i >= 0; i--) {
+        if (entry->unk10 != 1) {
+            entry->unk13 = entry->unk10;
+        }
+        if (entry->unk10 > 0) {
+            entry->unk10 = 1;
+        } else {
+            entry->unk13 = -1;
+            entry->unk10 = -1;
+        }
+        entry--;
+    }
+}
 
 #ifdef NON_MATCHING
 void func_800D5E48(void) {
@@ -977,7 +1052,23 @@ s32 func_800D6090(void) {
     return *(u16 *)0x1F8003AE & 1;
 }
 
+#ifdef NON_MATCHING
+void func_800D60A0(s32 arg0) {
+    func_800D60A0_scratch *spad;
+
+    if (func_8009A2E0() != 0) {
+        return;
+    }
+    spad = (func_800D60A0_scratch *)getScratchAddr(0xE4);
+    if (arg0 != 0) {
+        spad->unk1E |= FUNC_800D60A0_FLAG_1E_1;
+    } else {
+        spad->unk1E &= ~FUNC_800D60A0_FLAG_1E_1;
+    }
+}
+#else
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object18", func_800D60A0);
+#endif
 
 #ifdef NON_MATCHING
 TSPRT *func_800D60F4(u32 *arg0, TSPRT *arg1) {
