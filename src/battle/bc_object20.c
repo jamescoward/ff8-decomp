@@ -138,8 +138,22 @@ typedef struct {
 void func_800DADB4(D_80103248_entry *arg0, u16 arg1);
 void func_800DC41C(s32 arg0, u32 arg1, u8 arg2, s32 arg3, s32 arg4, s32 arg5);
 static s32 func_800D9018(s32 arg0, s32 arg1);
+static s32 func_800D8F90(s32 arg0);
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object20", func_800D8F90);
+static s32 func_800D8F90(s32 arg0) {
+    D_801032A0_unk00_entry *entry;
+    s32 result;
+    s32 i;
+
+    entry = D_801032A0.unk00(arg0);
+    result = 0;
+    for (i = 0; i < D_801032A0.unk24; i++, entry++) {
+        if (entry->unk00 != 0 && entry->unk01 != 0) {
+            result = i;
+        }
+    }
+    return result;
+}
 
 static s32 func_800D9018(s32 arg0, s32 arg1) {
     if (arg1 == 3) {

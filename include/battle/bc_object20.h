@@ -9,7 +9,14 @@ typedef struct {
 } D_801032A0_unkC;
 
 typedef struct {
-    /** 0x00 */ u8 pad00[8];
+    /** 0x00 */ u8 unk00;
+    /** 0x01 */ s8 unk01;
+    /** 0x02 */ u8 pad02[3];
+} D_801032A0_unk00_entry;
+
+typedef struct {
+    /** 0x00 */ D_801032A0_unk00_entry *(*unk00)(s32);
+    /** 0x04 */ u8 pad04[4];
     /** 0x08 */ u8 *(*unk08)(s32);
     /** 0x0C */ D_801032A0_unkC unk0C;
     /** 0x14 */ u8 pad14[0x10];
