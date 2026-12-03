@@ -79,6 +79,8 @@ static s32 func_800B9078(func_800B9078_arg0 *arg0);
 extern func_800B2A84_List *D_800EF72C;
 extern u16 *D_800EF728;
 extern RECT D_800E3D68;
+extern u8 D_800E3D2C[];
+extern u8 D_800E3D3C[];
 extern u8 D_800F05C8[];
 extern s16 D_800F0290[];
 extern u8 D_800F02F8[];
@@ -430,7 +432,27 @@ s32 func_800B5528(SVECTOR *a0, SVECTOR *a1) {
     return ratan2(dx, dy);
 }
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object10", func_800B555C);
+static s32 func_800B555C(u16 arg0, u32 arg1) {
+    s32 result;
+    s32 i;
+
+    result = 0;
+    for (i = 0; i < 16; i++) {
+        if ((arg0 >> i) & 1) {
+            if (D_800E3D2C[i] != 0xFF) {
+                result |= 1 << D_800E3D2C[i];
+            }
+        }
+    }
+    for (i = 0; i < 32; i++) {
+        if (arg1 & (1 << i)) {
+            if (D_800E3D3C[i] != 0xFF) {
+                result |= 1 << D_800E3D3C[i];
+            }
+        }
+    }
+    return result;
+}
 
 s32 func_800B5604(BattleEffectSlot* arg0) {
     s32 mask;
