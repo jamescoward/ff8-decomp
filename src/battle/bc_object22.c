@@ -8,10 +8,35 @@
 extern u8 D_8010334C[];
 extern u8 D_80103340[];
 
+#define FUNC_800E0A5C_UNK_44 0x4E
+
 typedef struct {
     /** 0x00 */ u8 pad0[0x2D];
     /** 0x2D */ u8 unk2D;
 } func_800E1218_scratch;
+
+typedef struct {
+    /** 0x00 */ u8 pad00[0x34];
+    /** 0x34 */ s16 unk34;
+    /** 0x36 */ s16 unk36;
+    /** 0x38 */ u8 pad38[0xC];
+    /** 0x44 */ s16 unk44;
+    /** 0x46 */ s16 unk46;
+} func_800E0A5C_scratch;
+
+typedef struct {
+    /** 0x00 */ u8 *unk00;
+    /** 0x04 */ u8 pad04[2];
+    /** 0x06 */ s16 unk06;
+    /** 0x08 */ u8 pad08[4];
+    /** 0x0C */ u8 unk0C;
+    /** 0x0D */ u8 unk0D;
+    /** 0x0E */ u8 unk0E;
+    /** 0x0F */ u8 unk0F;
+} func_800E07F8_arg2;
+
+static TSPRT *func_800E07F8(u32 *arg0, TSPRT *arg1, func_800E07F8_arg2 *arg2);
+static TSPRT *func_800E0A5C(u32 *arg0, TSPRT *arg1, func_800E07F8_arg2 *arg2);
 
 /**
  * @brief Call func_800E0478 with mode 0 and forwarded args.
@@ -62,7 +87,25 @@ INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object22", func_800E075C);
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object22", func_800E07F8);
 
+#ifdef NON_MATCHING
+static TSPRT *func_800E0A5C(u32 *arg0, TSPRT *arg1, func_800E07F8_arg2 *arg2) {
+    func_800E0A5C_scratch *spad;
+    TSPRT *prim;
+    s32 unk34;
+    s32 unk36;
+
+    spad = (func_800E0A5C_scratch *)getScratchAddr(0xE4);
+    unk34 = spad->unk34;
+    unk36 = spad->unk36;
+    prim = func_800CF2D0(arg0, arg1);
+    prim = func_800E07F8(arg0, prim, arg2);
+    spad->unk46 = 0;
+    spad->unk44 = FUNC_800E0A5C_UNK_44;
+    return func_800CEDF8(arg0, prim, unk34, unk36);
+}
+#else
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object22", func_800E0A5C);
+#endif
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object22", func_800E0AD8);
 
