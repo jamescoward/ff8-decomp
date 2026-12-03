@@ -33,6 +33,13 @@ extern u16 D_80103168;
 #define FUNC_800D9018_FLAG_40000 0x40000
 #define FUNC_800D9018_FLAG_20000 0x20000
 
+#define FUNC_800DB140_FLAG_1 0x1
+#define FUNC_800DB140_FLAG_2 0x2
+#define FUNC_800DB140_FLAG_80 0x80
+#define FUNC_800DB140_FLAG_2000 0x2000
+#define FUNC_800DB140_FLAG_4000 0x4000
+#define FUNC_800DB140_FLAG_8000 0x8000
+
 typedef struct {
     /** 0x00 */ u8 unk00[32];
 } func_800DC664_name;
@@ -350,7 +357,32 @@ void func_800DB110(s32 a0) {
     func_800D32E8(bit == 0, val & 0x40);
 }
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object20", func_800DB140);
+s32 func_800DB140(u32 arg0, s32 arg1, s32 arg2, s32 arg3) {
+    if (arg0 & FUNC_800DB140_FLAG_1) {
+        arg1 |= FUNC_800DB140_FLAG_4000;
+    } else {
+        arg1 &= ~FUNC_800DB140_FLAG_4000;
+    }
+    switch ((arg0 & 0x30) >> 4) {
+    case 0:
+        arg1 |= arg2 & arg3;
+        arg1 |= FUNC_800DB140_FLAG_8000;
+        break;
+    case 1:
+        break;
+    case 2:
+        arg1 |= arg2;
+        arg1 |= FUNC_800DB140_FLAG_8000;
+        break;
+    }
+    if (arg0 & FUNC_800DB140_FLAG_2) {
+        arg1 |= FUNC_800DB140_FLAG_2000;
+    }
+    if (arg0 & FUNC_800DB140_FLAG_80) {
+        arg1 |= FUNC_800DB140_FLAG_80;
+    }
+    return arg1;
+}
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object20", func_800DB1BC);
 

@@ -48,6 +48,8 @@ void func_800DA5DC(void);
 
 u16 func_800DCAA0(func_800DA984_buf_entry *arg0, s32 *arg1, u16 arg2);
 
+s32 func_800DB140(u32 arg0, s32 arg1, s32 arg2, s32 arg3);
+
 void func_800DA984(func_800DA984_buf_entry *arg0, s32 *arg1, u16 arg2, u16 arg3);
 
 void func_800DAA30(u16 arg0);
