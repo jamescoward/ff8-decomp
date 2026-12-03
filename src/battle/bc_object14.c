@@ -22,7 +22,6 @@ extern s16 D_800FA504[];
 extern s16 D_800FA500;
 extern u8 D_800EEC54[];
 extern u8 D_800F02F4[];
-s32 func_800C5B1C(u8 *a0);
 void func_800C5338(s32);
 void sndEnableReverb(s32);
 void sndDisableReverb(s32);
@@ -38,7 +37,18 @@ typedef struct {
     /** 0x1C */ s16 unk1C;
 } func_800C6C44_arg0;
 
+typedef struct {
+    /** 0x00 */ u8 pad0[0x1];
+    /** 0x01 */ u8 unk1;
+} func_800C5B1C_unk10;
+
+typedef struct {
+    /** 0x00 */ u8 pad0[0x10];
+    /** 0x10 */ func_800C5B1C_unk10 *unk10;
+} func_800C5B1C_arg0;
+
 static s32 func_800C6C44(func_800C6C44_arg0 *arg0);
+s32 func_800C5B1C(func_800C5B1C_arg0 *arg0);
 void func_800C6B38(s32 arg0, s32 arg1, s32 arg2);
 
 typedef struct {
@@ -198,7 +208,13 @@ s32 func_800C5A94(s32 arg0, s32 arg1) {
     return 0;
 }
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object14", func_800C5B1C);
+s32 func_800C5B1C(func_800C5B1C_arg0 *arg0) {
+    if (D_800EEC54[0] != 0 || func_800C5A94(0x18, 0x40) != 0 || D_800F02F4[0] != 0) {
+        return 0;
+    }
+    arg0->unk10->unk1 = 0xFF;
+    return 2;
+}
 
 /**
  * @brief Allocate a handler with func_800C5B1C callback and initialize fields.
