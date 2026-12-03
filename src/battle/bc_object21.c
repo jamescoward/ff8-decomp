@@ -59,6 +59,15 @@ typedef struct {
     } unk1C;
 } func_800DF16C_scratch;
 
+typedef struct {
+    /** 0x00 */ u8 pad00[0x34];
+    /** 0x34 */ s16 unk34;
+    /** 0x36 */ s16 unk36;
+    /** 0x38 */ u8 pad38[0xC];
+    /** 0x44 */ s16 unk44;
+    /** 0x46 */ s16 unk46;
+} func_800E01C8_scratch;
+
 /**
  * @brief Store a0 into indexed array and increment the index, inside a critical section.
  *
@@ -397,7 +406,19 @@ INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object21", func_800DFF80);
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object21", func_800E0084);
 
+#ifdef NON_MATCHING
+TSPRT *func_800E01C8(void *arg0, TSPRT *arg1) {
+    func_800E01C8_scratch *spad;
+
+    spad = (func_800E01C8_scratch *)getScratchAddr(0xE4);
+    spad->unk46 = 0;
+    spad->unk44 = 0x4E;
+    arg1 = func_800CEDF8(arg0, arg1, spad->unk34, spad->unk36);
+    return func_800DEB4C(arg0, arg1, 0x24);
+}
+#else
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object21", func_800E01C8);
+#endif
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object21", func_800E0214);
 
