@@ -106,6 +106,7 @@ extern s8 D_800F1A2C;
 
 void func_800B5B48(void);
 void func_800B8314(void);
+void func_800B7D58(s16 *arg0, s16 *arg1, float *arg2, s32 arg3);
 void func_800BABC0(u8 *arg0, u32 arg1);
 s32 func_800B8B60(s32 a0, s32 *a1);
 void *func_8013E000(s32);
@@ -885,7 +886,12 @@ INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object10", func_800B7D58);
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object10", func_800B7FD4);
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object10", func_800B81B4);
+void func_800B81B4(s16 *arg0, s16 *arg1, s16 *arg2, s16 *arg3, s32 arg4, float *arg5, float *arg6,
+                   float *arg7) {
+    func_800B7D58(arg0, arg1, arg5, arg4);
+    func_800B7D58(arg0, arg2, arg6, arg4);
+    func_800B7D58(arg0, arg3, arg7, arg4);
+}
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object10", func_800B8248);
 
