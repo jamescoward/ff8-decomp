@@ -157,6 +157,7 @@ typedef struct func_800B8A98_Node {
 typedef struct func_800B88A0_arg0 {
     /** 0x00 */ s32 unk0;
     /** 0x04 */ s32 unk4;
+    /** 0x08 */ func_800B8A98_Node unk8[1];
 } func_800B88A0_arg0;
 
 typedef struct func_800B8798_arg0 {
@@ -1007,7 +1008,21 @@ void func_800B8870(u8 *a0, s32 count) {
     }
 }
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object10", func_800B88A0);
+func_800B8A98_Node *func_800B88A0(func_800B88A0_arg0 *arg0) {
+    func_800B8A98_Node *node;
+    s32 count;
+    s32 i;
+
+    count = arg0->unk4;
+    // Counting from 1 instead of 0 is needed for the match.
+    for (i = 1; i <= count; i++) {
+        node = &arg0->unk8[i - 1];
+        if (node->unk4 == 0) {
+            return node;
+        }
+    }
+    return NULL;
+}
 
 /**
  * @brief Walk a linked list, following count links.
