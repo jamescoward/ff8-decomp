@@ -309,7 +309,22 @@ s16 func_800BC908(func_800BC88C_arg0 *arg0) {
  * @param a0 Pointer to bit stream state (word 0 = byte ptr, word 4 = bit index).
  * @return Processed value or 0x400.
  */
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object11", func_800BC9C8);
+s16 func_800BC9C8(func_800BC88C_arg0 *arg0) {
+    u8 *ptr = arg0->unk0;
+    s32 bitIndex = arg0->unk4;
+    s32 bits = ptr[0] & (1 << bitIndex);
+
+    if (bitIndex < 7) {
+        arg0->unk4 = bitIndex + 1;
+    } else {
+        arg0->unk0 = ptr + 1;
+        arg0->unk4 = 0;
+    }
+    if (bits == 0) {
+        return 0x400;
+    }
+    return func_800BC818(arg0, 16) + 0x400;
+}
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object11", func_800BCA3C);
 
