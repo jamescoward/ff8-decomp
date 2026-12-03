@@ -1,5 +1,6 @@
 #include "common.h"
 #include "battle.h"
+#include "kernel.h"
 #include "battle/bc_object1.h"
 #include "battle/bc_object16.h"
 #include "battle/bc_object18.h"
@@ -26,6 +27,23 @@ extern u8 D_80103190[];
 extern u8 D_80103191[];
 void func_800DF4E4(void);
 void func_800DF718(void);
+void func_800DF9A4(void);
+void func_800DFCD0(void);
+
+typedef struct {
+    /** 0x00 */ u16 unk0;
+    /** 0x02 */ u16 unk2;
+    /** 0x04 */ s16 unk4;
+    /** 0x06 */ s16 unk6;
+    /** 0x08 */ u8 unk8;
+    /** 0x09 */ s8 unk9;
+    /** 0x0A */ u8 unkA;
+    /** 0x0B */ u8 unkB;
+    /** 0x0C */ u8 unkC;
+    /** 0x0D */ u8 unkD;
+} D_80103568_Struct;
+
+extern D_80103568_Struct D_80103568;
 
 typedef struct {
     /** 0x00 */ u8 pad00[0x64];
@@ -453,7 +471,25 @@ INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object21", func_800DF9A4);
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object21", func_800DFCD0);
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object21", func_800DFEE0);
+void func_800DFEE0(s32 arg0, s32 arg1) {
+    JunctionableGfEntry *gf;
+    s32 idx;
+
+    // Indexing the array directly doesn't match; the separate pointer step is needed.
+    gf = g_kernel.junctionableGfs;
+    idx = arg1 - BATTLE_GF_ID_BASE;
+    gf += idx;
+    D_80103568.unk4 = gf->unk81 * 15;
+    D_80103568.unk6 = gf->unk80 * 15;
+    D_80103568.unk8 = arg0;
+    D_80103568.unk0 = 0;
+    D_80103568.unk2 = 0;
+    D_80103568.unk9 = -1;
+    D_80103568.unkB = 0;
+    D_80103568.unkD = 0;
+    func_800D5C28(6, func_800DF9A4, func_800DFCD0, NULL);
+    func_800D5D08(6, 3);
+}
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object21", func_800DFF80);
 
