@@ -77,7 +77,9 @@ typedef struct {
     } unkC;
 } func_800BAEE8_entry;
 
-extern func_800BAEE8_entry D_800F1468[];
+#define FUNC_800BAEE8_ENTRY_COUNT 32
+
+extern func_800BAEE8_entry D_800F1468[FUNC_800BAEE8_ENTRY_COUNT];
 
 void func_800BAEE8(void) {
     s32 i;
@@ -112,7 +114,22 @@ void func_800BAEE8(void) {
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object11", func_800BB024);
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object11", func_800BB084);
+u8 *func_800BB084(u8 *arg0) {
+    func_800BAEE8_entry *p;
+    Tim *tim = (Tim *)arg0; // callers keep the TIM in a raw byte blob
+    TimSection *clut;
+    TimSection *image;
+
+    p = &D_800F1468[D_800F1668++];
+    if (D_800F1668 < FUNC_800BAEE8_ENTRY_COUNT) {
+        p->unk0 = 1;
+        p->unkC.ptr = tim;
+        clut = &tim->clut;
+        image = (TimSection *)((u8 *)clut + clut->len);
+        return (u8 *)image + image->len;
+    }
+    // The original returns nothing when the queue is full, so callers must not rely on the result then.
+}
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object11", func_800BB0DC);
 
