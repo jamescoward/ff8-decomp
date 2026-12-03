@@ -946,7 +946,26 @@ void func_800D5DB0(s32 a0, s32 a1) {
     *(u8 *)(base + 0x12) = 1;
 }
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object18", func_800D5DD8);
+void func_800D5DD8(s32 arg0) {
+    func_800D5D08_entry *entry;
+    s32 i;
+
+    entry = (func_800D5D08_entry *)D_80102E78;
+    entry += arg0;
+    // The entries have to be walked downwards for the match.
+    for (i = arg0; i >= 0; i--) {
+        if (entry->unk10 != 1) {
+            entry->unk13 = entry->unk10;
+        }
+        if (entry->unk10 > 0) {
+            entry->unk10 = 1;
+        } else {
+            entry->unk13 = -1;
+            entry->unk10 = -1;
+        }
+        entry--;
+    }
+}
 
 #ifdef NON_MATCHING
 void func_800D5E48(void) {
