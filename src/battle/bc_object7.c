@@ -477,8 +477,8 @@ u8* func_800AFFB4(s32 a0) {
 /**
  * @brief Call getMenuString with argument 0xA.
  */
-void func_800AFFF4(void) {
-    getMenuString(0xA);
+u8* func_800AFFF4(void) {
+    return getMenuString(0xA);
 }
 
 /**

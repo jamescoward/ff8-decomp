@@ -1,16 +1,31 @@
 #include "common.h"
 #include "game.h"
 #include "battle.h"
+#include "gamestate.h"
+#include "battle/bc_object7.h"
 #include "battle/bc_object16.h"
 #include "battle/bc_object18.h"
 #include "battle/bc_object20.h"
 #include "battle/bc_object19.h"
 #include "battle/bc_object21.h"
 #include "psxsdk/libetc.h"
+#include "ui/text.h"
 
 #define FUNC_800D6FA8_ARG0_BASE 3
 
+#define FUNC_800D706C_FLAG_8 0x8
+#define FUNC_800D706C_COUNT 4
+#define FUNC_800D706C_NAME_PADDING 14
+#define FUNC_800D706C_BOX_PADDING 21
+
+typedef struct {
+    /** 0x00 */ u8 unk0;
+    /** 0x01 */ u8 unk1;
+    /** 0x02 */ u8 pad2[2];
+} func_800D706C_arg0;
+
 void func_800D6D80(void);
+static s32 func_800D706C(func_800D706C_arg0 *arg0);
 static void func_800D72C8(void);
 static void func_800D87E8(u32 *arg0, TSPRT *arg1);
 static void func_800D6FA8(s32 arg0);
@@ -192,7 +207,28 @@ s32 func_800D7038(u8 *a0) {
     return result + 1;
 }
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object19", func_800D706C);
+static s32 func_800D706C(func_800D706C_arg0 *arg0) {
+    u32 max = 0;
+    s32 i;
+
+    // Indexing arg0[i] instead of stepping the pointer doesn't match.
+    for (i = 0; i < FUNC_800D706C_COUNT; i++, arg0++) {
+        u8 *name;
+        u32 width;
+
+        if (arg0->unk1 & FUNC_800D706C_FLAG_8) {
+            name = func_800AFFF4();
+        } else {
+            name = getMagicNamePtr(arg0->unk0);
+        }
+        width = getFirstLineWidth(name) + FUNC_800D706C_NAME_PADDING;
+        if (max < width) {
+            // Adding the difference keeps the accumulator in $s0, as the original does.
+            max += width - max;
+        }
+    }
+    return (max + FUNC_800D706C_BOX_PADDING) / 2 * 2;
+}
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object19", func_800D7110);
 
