@@ -21,6 +21,10 @@
 #define FUNC_800C4114_FLAG_40 0x40
 #define FUNC_800C4114_FLAG_80 0x80
 #define FUNC_800C4228_WORK_UNKC_FLAG_1 0x1
+#define FUNC_800C3EFC_UNK_RET_2 2
+#define D_800F1AB0_COUNT 15
+#define D_800F1B74_START 0x10000
+#define D_800F1B74_END (1 << 23)
 
 extern u8 D_800F1A90[];
 extern u16 *D_800F1A94;
@@ -31,7 +35,7 @@ typedef struct {
     u8 pad2[1];
     s8 unk3;
     s32 unk4;
-    u8 pad8[4];
+    u8 *unk8;
 } D_800F1AB0_Type;
 
 typedef struct {
@@ -45,7 +49,7 @@ typedef struct {
 
 extern D_800F1AB0_Type D_800F1AB0[];
 extern s32 D_800F1B70;
-extern u8 D_800F1B74[];
+extern s32 D_800F1B74;
 extern u8 D_800F1B7C[];
 extern s32 D_800F1B78;
 extern s32 D_800F1B80;
@@ -56,15 +60,24 @@ extern u8 D_800F1A2C;
 extern u8 D_800F1A2D;
 extern u16 D_800F02E8;
 
+typedef struct {
+    /** 0x00 */ u8 pad0[0xC];
+    /** 0x0C */ s16 unkC;
+    /** 0x0E */ s16 unkE;
+    /** 0x10 */ s16 unk10;
+    /** 0x12 */ s16 unk12;
+} func_800C3EFC_arg0;
+
 s32 func_800C372C(s16 arg0);
 // No source file owns this address yet, so the prototype stays here.
 s32 func_8013EE04(void);
 void func_800C3998(s16, s16);
 s32 func_800C39F8(s32 arg0, u8 **arg1);
 void func_800C3C0C(void);
-void func_800C3EFC(void);
+s32 func_800C3EFC(func_800C3EFC_arg0 *arg0);
 void func_800C3FE8(void);
 s32 func_800C3418(s32);
+static void func_800C443C(u8 *arg0, s32 arg1, s32 arg2);
 
 typedef struct {
     /** 0x00 */ u8 pad0[0xC];
@@ -496,7 +509,24 @@ void func_800C3E64(s32 a0, s32 a1, s32 a2, s32 a3, s32 a4, s32 a5) {
     }
 }
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object13", func_800C3EFC);
+s32 func_800C3EFC(func_800C3EFC_arg0 *arg0) {
+    // Writing D_800F02C0.unk2 directly doesn't match; the original loads the address once.
+    func_800B7C48_vec *dst = &D_800F02C0;
+    s16 count;
+    s16 value;
+
+    value = arg0->unkC + (((arg0->unkE - arg0->unkC) * ((arg0->unk12 << 12) / arg0->unk10)) >> 12);
+    dst->unk2 = value;
+    if (arg0->unk12 & 1) {
+        dst->unk2 = -value;
+    }
+    count = arg0->unk12 + 1;
+    arg0->unk12 = count;
+    if (count >= arg0->unk10) {
+        return FUNC_800C3EFC_UNK_RET_2;
+    }
+    return 0;
+}
 
 /**
  * @brief Allocate a handler for func_800C3EFC and store three halfword params.
@@ -605,7 +635,7 @@ u8 *func_800C4228(BattleEffectSlot *arg0, s32 arg1, s32 arg2, u8 *arg3) {
  */
 void func_800C42DC(void) {
     D_800F1B70 = 0;
-    *(s32 *)D_800F1B74 = 0x10000;
+    D_800F1B74 = D_800F1B74_START;
     D_800F1B80 = 0;
 }
 
@@ -669,7 +699,29 @@ s32 func_800C438C(SVECTOR *v) {
     return x;
 }
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object13", func_800C443C);
+static void func_800C443C(u8 *arg0, s32 arg1, s32 arg2) {
+    D_800F1AB0_Type *entry;
+    s32 count;
+    s32 val;
+
+    if ((D_800F1B78 & arg1) != 0) {
+        return;
+    }
+    count = D_800F1B70;
+    if (count >= D_800F1AB0_COUNT) {
+        return;
+    }
+    D_800F1B70 = count + 1;
+    entry = &D_800F1AB0[count];
+    entry->unk0 = 0;
+    val = D_800F1B74;
+    entry->unk4 = arg1 | val;
+    D_800F1B80 |= entry->unk4;
+    D_800F1B78 |= entry->unk4;
+    D_800F1B74 = (val == D_800F1B74_END) ? D_800F1B74_START : val * 2;
+    entry->unk1 = arg2;
+    entry->unk8 = arg0;
+}
 
 /**
  * @brief Enqueue a type-1 command to the command table.
@@ -822,13 +874,13 @@ void func_800C47EC(s32 a0, SVECTOR *a1, s32 a2, s32 a3) {
  *
  * @param a0 Pointer to structure with nested table.
  * @param a1 Table index.
- * @return Computed pointer as integer.
+ * @return Pointer to the entry.
  */
-s32 func_800C4844(BattleEffectSlot *a0, s32 a1) {
+u8 *func_800C4844(BattleEffectSlot *a0, s32 a1) {
     u8 *base = a0->unk084;
     u8 *table = *(u8 **)(base + 0x28);
     u16 offset = *(u16 *)(table + a1 * 2 + 2);
-    return (s32)table + offset;
+    return table + offset;
 }
 
 /**
@@ -843,7 +895,7 @@ s32 func_800C4844(BattleEffectSlot *a0, s32 a1) {
  * @param a3 Processing parameter.
  */
 void func_800C4864(BattleEffectSlot *a0, s32 a1, s32 a2, s32 a3) {
-    s32 entry = func_800C4844(a0, a1);
+    u8 *entry = func_800C4844(a0, a1);
     func_800C443C(entry, a2, a3);
 }
 

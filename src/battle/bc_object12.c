@@ -37,6 +37,7 @@
 #define FUNC_800BFC14_UNK_45 0x45
 #define FUNC_800BFC14_UNK_808080 0x808080u
 #define FUNC_800BFC14_UNK_408040 0x408040
+#define FUNC_800BF7E8_ARG1_UNK10 0x10
 #define FUNC_800BFDA0_FLAG_80000 (1 << 19)
 #define FUNC_800BFDA0_FLAG_800000 (1 << 23)
 #define FUNC_800C0DB0_FLAG_1 0x1
@@ -175,7 +176,14 @@ INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object12", func_800BF444);
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object12", func_800BF5C4);
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object12", func_800BF7E8);
+s32 func_800BF7E8(func_800BF7E8_arg0 *arg0) {
+    if (!(D_800EF2D0[arg0->unkC].unk8 & (BATTLE_SLOT_UNK8_FLAG_UNK02 | BATTLE_SLOT_UNK8_FLAG_UNK08 | BATTLE_SLOT_UNK8_FLAG_UNK10)) &&
+        !(D_800EF2D0[arg0->unkC].unk074->unk2C & (EFFECT_STRUCT_FLAG_UNK40 | EFFECT_STRUCT_FLAG_UNK100))) {
+        return 0;
+    }
+    func_800B5C10(&D_800EF2D0[arg0->unkC], FUNC_800BF7E8_ARG1_UNK10);
+    return 2;
+}
 
 void func_800BF888(func_800BF888_arg0 *arg0) {
     u8 flags;

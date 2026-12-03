@@ -4,6 +4,7 @@
 #include "battle/bc_object6.h"
 #include "battle/bc_object8.h"
 #include "battle/bc_object10.h"
+#include "battle/bc_object11.h"
 #include "battle/bc_object13.h"
 #include "battle/bc_object14.h"
 #include "battle/bc_object9.h"
@@ -26,7 +27,14 @@ void func_800C5338(s32);
 void sndEnableReverb(s32);
 void sndDisableReverb(s32);
 void func_8009B6B0(void);
+void func_800C58D8(u16 *arg0, s32 arg1, s32 arg2);
+static void func_800C5848(u16 *arg0, s32 arg1, s32 arg2);
+static void func_800C599C(u16 *arg0, s32 arg1);
+void func_800C5D28(BattleEffectSlot *arg0);
+void func_800C5F98(BattleEffectSlot *arg0);
+void func_800C60A0(BattleEffectSlot *arg0);
 static void func_800C6198(BattleEffectSlot *arg0);
+void func_800C62EC(BattleEffectSlot *arg0);
 static void func_800C6DB4(s32 level, s32 colour);
 
 typedef struct {
@@ -65,6 +73,32 @@ typedef struct {
     } unk0;
     /** 0x04 */ u8 pad4[4];
 } func_800C5BC8_scratch;
+
+#define FUNC_800C5848_UNK_BIAS 0x100
+
+typedef struct {
+    /** 0x00 */ u16 unk0;
+    /** 0x02 */ u16 unk2;
+} func_800C5848_unkC;
+
+typedef struct {
+    /** 0x00 */ s16 unk0;
+    /** 0x02 */ u16 unk2;
+    /** 0x04 */ u16 unk4;
+    /** 0x06 */ u16 unk6;
+    /** 0x08 */ u8 pad8[4];
+    /** 0x0C */ func_800C5848_unkC unkC[1];
+} func_800C5848_unk0;
+
+typedef struct {
+    /** 0x00 */ u16 unk0;
+    /** 0x02 */ u16 unk2;
+    /** 0x04 */ u16 unk4;
+    /** 0x06 */ u16 unk6;
+    /** 0x08 */ u8 unk8;
+    /** 0x09 */ u8 unk9;
+    /** 0x0A */ u16 unkA;
+} func_800C599C_unk0;
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object14", func_800C4A64);
 
@@ -173,11 +207,45 @@ INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object14", func_800C561C);
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object14", func_800C5758);
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object14", func_800C5848);
+static void func_800C5848(u16 *arg0, s32 arg1, s32 arg2) {
+    SVECTOR vec;
+    func_800C5848_unk0 *unk0;
+    func_800C5848_unkC *unkC;
+    // Adding the offset to arg0 held as an integer is needed for the match, &arg0[arg1] does not match.
+    u16 *index = (u16 *)(arg1 * 2 + (s32)arg0);
+
+    if (*index != 0) {
+        unk0 = (func_800C5848_unk0 *)&arg0[*index];
+        unkC = &unk0->unkC[arg2];
+        vec.vx = unkC->unk0;
+        vec.vy = unkC->unk2 + FUNC_800C5848_UNK_BIAS;
+        vec.vz = unk0->unk4;
+        vec.pad = unk0->unk6;
+        func_800BB140(&vec, unk0->unk0, unk0->unk2 + FUNC_800C5848_UNK_BIAS);
+    }
+}
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object14", func_800C58D8);
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object14", func_800C599C);
+static void func_800C599C(u16 *arg0, s32 arg1) {
+    func_800C599C_unk0 *node;
+    s32 oldGroup;
+    s32 group;
+
+    if (arg0[arg1] != 0) {
+        node = (func_800C599C_unk0 *)&arg0[arg0[arg1]];
+        if (node->unk8 != 0) {
+            oldGroup = node->unkA >> 3;
+            node->unkA = (node->unkA + node->unk9) % ((node->unk8 + 1) * 8);
+            group = node->unkA >> 3;
+            if (group != oldGroup) {
+                func_800C5848(arg0, arg1, group);
+            }
+        } else {
+            func_800C58D8(arg0, arg1, node->unk9);
+        }
+    }
+}
 
 /**
  * @brief Check if an entity passes multiple flag checks.
@@ -325,16 +393,16 @@ static void func_800C6198(BattleEffectSlot *arg0) {
  *
  * @param a0 Pointer to entity/animation state structure.
  */
-void func_800C624C(u8 *a0) {
-    if (a0[6] < 2) {
+void func_800C624C(BattleEffectSlot *a0) {
+    if (a0->unk6 < 2) {
         SetFarColor(0xFF, 0xFF, 0xFF);
-        DpqColor((CVECTOR *)((s32)a0 + 0x28), (a0[6] + 1) << 11, (CVECTOR *)((s32)a0 + 0x28));
-        a0[0x2B] = 0;
+        DpqColor(&a0->unk028.cv, (a0->unk6 + 1) << 11, &a0->unk028.cv);
+        a0->unk028.cv.cd = 0;
     }
-    if (a0[6] != 0) {
-        a0[6] = a0[6] - 1;
+    if (a0->unk6 != 0) {
+        a0->unk6 = a0->unk6 - 1;
     } else {
-        a0[6] = (u32)func_80023D04() % 15 + 1;
+        a0->unk6 = (u32)func_80023D04() % 15 + 1;
     }
 }
 
@@ -342,7 +410,53 @@ INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object14", func_800C62EC);
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object14", func_800C63D4);
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object14", func_800C6480);
+s32 func_800C6480(BattleEffectSlot *arg0) {
+    switch (arg0->unk5) {
+    case 1:
+    case 2:
+        func_800C5BC8(arg0);
+        return 0;
+    case 3:
+        func_800C5E68(arg0);
+        return 0;
+    case 4:
+        func_800C60A0(arg0);
+        return 0;
+    case 5:
+        func_800C6198(arg0);
+        if (arg0->unk5 == 0) {
+            return 2;
+        }
+    case 6:
+        func_800C5E68(arg0);
+        break;
+    case 7:
+        func_800C60A0(arg0);
+        break;
+    case 8:
+        func_800C624C(arg0);
+        return 0;
+    case 9:
+        func_800C62EC(arg0);
+        return 0;
+    case 10:
+    case 12:
+        func_800C5D28(arg0);
+        return 0;
+    case 11:
+        func_800C5F98(arg0);
+        return 0;
+    case 13:
+        func_800C5F98(arg0);
+        break;
+    default:
+        return 0;
+    }
+    if (arg0->unk5 == 0) {
+        func_800C63D4(arg0, 5);
+    }
+    return 0;
+}
 
 void func_800C65A8(void) {
     s32 unused[2]; // never read, but the compiled code only matches the original with it
@@ -514,6 +628,23 @@ INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object14", func_800C6EAC);
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object14", func_800C6F88);
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object14", func_800C7134);
+void func_800C7134(s32 arg0, SVECTOR *arg1, VECTOR *arg2) {
+    s32 count = arg0 - 1;
+    s32 coef;
+    s32 i;
+
+    for (i = 0; i <= count; i++) {
+        if (i == 0) {
+            coef = 1;
+        } else if (i == 1) {
+            coef = count;
+        } else {
+            coef = coef * (count - i + 1) / i;
+        }
+        arg2[i].vx = arg1[i].vx * coef;
+        arg2[i].vy = arg1[i].vy * coef;
+        arg2[i].vz = arg1[i].vz * coef;
+    }
+}
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object14", func_800C71D8);

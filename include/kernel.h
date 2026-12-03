@@ -234,7 +234,8 @@ typedef struct {
     u8 statusAccuracy;     /**< +0x1B */
     GfAbilitySlot abilities[GF_ABILITY_SLOT_COUNT]; /**< +0x1C..+0x6F */
     u8 gfCompatibility[16]; /**< +0x70: Compatibility change per junctionable GF. */
-    u8 pad80[2];           /**< +0x80..+0x81: Unknown. */
+    /** 0x80 */ u8 unk80;
+    /** 0x81 */ u8 unk81;
     u8 powerModifier;      /**< +0x82 */
     u8 levelModifier;      /**< +0x83 */
 } JunctionableGfEntry; /* 132 bytes */

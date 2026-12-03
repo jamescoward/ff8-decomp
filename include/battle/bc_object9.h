@@ -89,6 +89,20 @@ typedef struct {
     /** 0x0E */ s16 unkE;
 } func_800B2A38_arg0;
 
+typedef struct {
+    /** 0x00 */ u8 unk0[0xC];
+    /** 0x0C */ u8 unkC;
+    /** 0x0D */ u8 unkD;
+    /** 0x0E */ u8 unkE;
+    /** 0x0F */ u8 unkF;
+    /** 0x10 */ u16 unk10;
+    /** 0x12 */ u8 unk12;
+    /** 0x13 */ u8 unk13;
+    /** 0x14 */ u8 *unk14;
+} func_800B2E04_arg0;
+
+extern func_800B2A84_List *D_800EEC58;
+
 /** @brief Build a task pool of @p count entries of @p stride bytes. */
 void func_800B2A00(void *header, void *data, s32 stride, s32 count);
 
@@ -123,12 +137,14 @@ void *func_800B2C58(void *task);
 
 void func_800B3574(u8 *dst, u8 *src, s32 size);
 
-s32 func_800B2C80(func_800B2A84_Node *arg0);
+s32 func_800B2C80(func_800B2E04_arg0 *arg0);
 
 s32 func_800B2E04(u8 *arg0, s32 arg1, s32 arg2, s32 arg3);
 
 /** @brief Submit @p m to the GTE as the pose for the next model. */
 void func_800B3650(MATRIX *m);
+
+void func_800B34B0(void);
 
 /**
  * @brief Read the point @p id out of @p slot's model into @p out.

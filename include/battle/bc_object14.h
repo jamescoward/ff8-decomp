@@ -39,7 +39,11 @@ void func_800C6DEC(BattleEffectSlot *arg0, SVECTOR *arg1);
 
 s32 func_800C63D4(BattleEffectSlot *arg0, s32 arg1);
 
+s32 func_800C6480(BattleEffectSlot *arg0);
+
 /** @brief Look up a word from the @c D_800E662C array. */
 s32 *func_800C6B1C(s32 idx);
+
+void func_800C7134(s32 arg0, SVECTOR *arg1, VECTOR *arg2);
 
 #endif /* BATTLE_BC_OBJECT14_H */

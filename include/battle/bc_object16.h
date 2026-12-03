@@ -27,6 +27,8 @@ extern DR_AREA *func_800CEFA0(u32 *arg0, DR_AREA *arg1, RECT *arg2);
 
 void func_800CF4D4(s32 arg0);
 
+extern s32 func_800CEBF8(void);
+
 void func_800CEC58(s32 arg0);
 
 void func_800CEC64(s32 arg0);

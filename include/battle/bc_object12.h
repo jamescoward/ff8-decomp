@@ -10,6 +10,13 @@ typedef struct {
     /** 0x3 */ u8 unk3;
 } func_800BF888_arg0;
 
+typedef struct {
+    /** 0x0 */ u8 pad0[0xC];
+    /** 0xC */ u8 unkC;
+} func_800BF7E8_arg0;
+
+s32 func_800BF7E8(func_800BF7E8_arg0 *arg0);
+
 #define FUNC_800BF888_FLAG_UNK08 0x8
 
 u8 *func_800C0134(void);

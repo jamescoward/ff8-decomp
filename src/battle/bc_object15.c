@@ -76,6 +76,23 @@ typedef struct {
     /** 0x20 */ BattleSpriteAnim *unk20;
 } func_800C90D0_entry;
 
+typedef struct {
+    /** 0x00 */ u8 pad00[0xC];
+    /** 0x0C */ u16 unkC;
+    /** 0x0E */ s16 unkE;
+    /** 0x10 */ BattleEffectSlot *unk10;
+    /** 0x14 */ u8 pad14[8];
+    /** 0x1C */ s32 unk1C;
+    /** 0x20 */ BattleSpriteAnim *unk20;
+} func_800C9424_entry;
+
+typedef struct {
+    /** 0x00 */ u8 unk0;
+    /** 0x01 */ u8 unk1;
+    /** 0x02 */ u8 unk2;
+    /** 0x03 */ u8 unk3;
+} func_800C9424_arg3;
+
 #define FUNC_800C8E54_FLAG_8000 0x8000
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object15", func_800C7354); /* 0xF8 */
@@ -209,7 +226,24 @@ INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object15", func_800C92BC); /* 0xB8 *
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object15", func_800C9374); /* 0xB0 */
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object15", func_800C9424); /* 0x94 */
+void func_800C9424(BattleEffectSlot *arg0, s32 arg1) {
+    BattleSpriteAnim *anim;
+    func_800C9424_entry *entry;
+    func_800C9424_arg3 arg3;
+
+    arg3.unk0 = arg1;
+    arg3.unk1 = 0;
+    arg3.unk2 = 0x10;
+    arg3.unk3 = 0;
+    anim = D_800EBF24[arg1];
+    entry = func_800B2A84(D_800FB408, D_800EC980[anim->flag]);
+    entry->unkC = 0;
+    entry->unk10 = arg0;
+    entry->unkE = 1;
+    entry->unk20 = anim;
+    // The cast is needed for the match: it makes gcc keep the bytes in memory.
+    entry->unk1C = *(s32 *)&arg3;
+}
 
 /**
  * @brief Look up a pointer from D_800EBF24 array with fallback.

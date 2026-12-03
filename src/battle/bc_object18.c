@@ -34,10 +34,14 @@ TSPRT *func_800D568C(u32 *arg0, TSPRT *arg1, D_80103308_Struct *arg2);
 #endif
 
 typedef struct {
-    /** 0x0 */ u16 unk0;
-    /** 0x2 */ u16 unk2;
-    /** 0x4 */ u16 unk4;
-    /** 0x6 */ u16 unk6;
+    /** 0x0 */ union {
+        /** 0x0 */ u32 word;
+        /** 0x0 */ u16 half[2];
+    } unk0;
+    /** 0x4 */ union {
+        /** 0x4 */ u32 word;
+        /** 0x4 */ u16 half[2];
+    } unk4;
 } D_80102F30_Struct;
 
 extern D_80102F30_Struct D_80102F30;
@@ -73,6 +77,11 @@ typedef struct {
 typedef struct {
     /** 0x00 */ u8 pad00[0x2D];
     /** 0x2D */ u8 unk2D;
+} func_800D3EE8_scratch;
+
+typedef struct {
+    /** 0x00 */ u8 pad00[0x2D];
+    /** 0x2D */ u8 unk2D;
 } func_800D4038_scratch;
 
 typedef struct {
@@ -102,6 +111,15 @@ typedef struct {
     /** 0x44 */ s16 unk44;
     /** 0x46 */ s16 unk46;
 } func_800D5580_scratch;
+
+typedef struct {
+    /** 0x00 */ u8 pad00[0x34];
+    /** 0x34 */ s16 unk34;
+    /** 0x36 */ s16 unk36;
+    /** 0x38 */ u8 pad38[0xC];
+    /** 0x44 */ s16 unk44;
+    /** 0x46 */ s16 unk46;
+} func_800D6938_scratch;
 
 typedef struct {
     /** 0x00 */ u8 pad00[0x10];
@@ -192,9 +210,17 @@ typedef struct {
     /** 0x52 */ u8 unk52;
 } func_800D3344_arg0;
 
+typedef struct {
+    /** 0x00 */ u8 pad00[0xC];
+    /** 0x0C */ u32 unkC;
+    /** 0x10 */ u32 unk10;
+} func_800D3734_arg2;
+
 static s32 func_800D3344(func_800D3344_arg0 *arg0);
 
 static s32 func_800D4630(func_800D4630_arg0 *arg0, func_800D5580_arg2 *arg1, func_800D4630_arg2 *arg2);
+
+static TSPRT *func_800D3734(u32 *arg0, TSPRT *arg1, func_800D3734_arg2 *arg2, s32 arg3, s32 arg4, s32 arg5);
 
 /**
  * @brief Initialize 3 entries in D_80103420 table and register task handlers.
@@ -313,14 +339,30 @@ INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object18", func_800D365C);
  *
  * @param a0 Input index, clamped if >= 0x20.
  */
-void func_800D3708(s32 a0) {
+u8 *func_800D3708(s32 a0) {
     if (a0 >= 0x20) {
         a0 -= 0x10;
     }
-    getMenuString(a0 + 0x39);
+    return getMenuString(a0 + 0x39);
 }
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object18", func_800D3734);
+static TSPRT *func_800D3734(u32 *arg0, TSPRT *arg1, func_800D3734_arg2 *arg2, s32 arg3, s32 arg4, s32 arg5) {
+    u32 word;
+    s32 bit;
+
+    // Written as two statements because masking arg5 in one assignment does not match.
+    bit = arg5;
+    if (arg5 >= 0x20) {
+        word = arg2->unk10;
+    } else {
+        word = arg2->unkC;
+    }
+    bit &= 0x1F;
+    if (word & (1 << bit)) {
+        arg1 = func_800CEE34(arg0, arg1, arg3, arg4, func_800D3708(arg5), 7);
+    }
+    return arg1;
+}
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object18", func_800D37D8);
 
@@ -479,7 +521,27 @@ void func_800D3E58(s32 a0, s32 a1, s32 a2, s32 a3, s32 a4) {
     *(u16 *)(base + 8) = a4;
 }
 
+#ifdef NON_MATCHING
+void func_800D3EE8(void) {
+    func_800D3EE8_scratch *spad;
+    s32 index;
+
+    spad = (func_800D3EE8_scratch *)getScratchAddr(0xE4);
+    D_80103308.unk2B = 0x13;
+    spad->unk2D = 4;
+    D_80103338 = NULL;
+    func_800CED0C(0);
+    index = D_80103308.unk14;
+    D_80103308.unk24 = 0;
+    D_80103308.unk18 = 0;
+    if (index >= 0) {
+        D_80103308.unk04 = &g_battleChars.chars[index].abilityCommands[0];
+        D_80103308.unk08 = &g_battleChars.chars[index].limitBreakCommand;
+    }
+}
+#else
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object18", func_800D3EE8);
+#endif
 
 void func_800D3F70(void) {
 }
@@ -630,7 +692,7 @@ static s32 func_800D4630(func_800D4630_arg0 *arg0, func_800D5580_arg2 *arg1, fun
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object18", func_800D475C);
 
 #ifdef NON_MATCHING
-TSPRT *func_800D5580(void *arg0, TSPRT *arg1, func_800D5580_arg2 *arg2, u8 *arg3) {
+TSPRT *func_800D5580(void *arg0, TSPRT *arg1, BattleCommand *arg2, u8 *arg3) {
     func_800D5580_scratch *spad;
     s32 x;
     s32 y;
@@ -639,7 +701,7 @@ TSPRT *func_800D5580(void *arg0, TSPRT *arg1, func_800D5580_arg2 *arg2, u8 *arg3
 
     spad = (func_800D5580_scratch *)getScratchAddr(0xE4);
     spad->unk46 = 0;
-    flags = arg2->unk3;
+    flags = arg2->flags;
     x = spad->unk34;
     y = spad->unk36;
     value = 7;
@@ -724,7 +786,7 @@ void func_800D581C(u32 *a0, TSPRT *a1) {
 TSPRT *func_800D5840(u32 *arg0, TSPRT *arg1) {
     func_800D5840_scratch *spad;
     D_80103308_Struct *p;
-    func_800D5580_arg2 *entry;
+    BattleCommand *entry;
     TSPRT *prim;
     s32 count;
     s32 fade;
@@ -747,14 +809,14 @@ TSPRT *func_800D5840(u32 *arg0, TSPRT *arg1) {
     y = 159;
     for (i = 0; i < 4; i++) {
         entry = &p->unk04[i];
-        if (p->unk1A != 0 && (entry->unk3 & FUNC_800D5840_FLAG_3_4) != 0) {
+        if (p->unk1A != 0 && (entry->flags & FUNC_800D5840_FLAG_3_4) != 0) {
             fade = g_animCurveFadeIn[p->unk1A] * p->unk21 / 64;
             slide = p->unk21 - fade - 18;
             prim = func_800CF2D0(arg0, prim);
             if (slide > 0) {
                 spad->unk34.x = 32 + fade;
                 spad->unk34.y = y;
-                prim = func_800D5580(arg0, prim, entry, getBattleCommandName(entry->unk0));
+                prim = func_800D5580(arg0, prim, entry, getBattleCommandName(entry->commandId));
                 spad->unk34.w = slide;
                 spad->unk34.h = 64;
                 prim = (TSPRT *)func_800CEFA0(arg0, (DR_AREA *)prim, &spad->unk34);
@@ -763,7 +825,7 @@ TSPRT *func_800D5840(u32 *arg0, TSPRT *arg1) {
                 entry = &p->unk04[i];
                 spad->unk34.x = 32;
                 spad->unk34.y = y;
-                prim = func_800D5580(arg0, prim, entry, getBattleCommandName(entry->unk0));
+                prim = func_800D5580(arg0, prim, entry, getBattleCommandName(entry->commandId));
                 spad->unk34.x = 24;
                 spad->unk34.y = y;
                 spad->unk34.w = fade;
@@ -773,7 +835,7 @@ TSPRT *func_800D5840(u32 *arg0, TSPRT *arg1) {
         } else {
             spad->unk34.x = 32;
             spad->unk34.y = y;
-            prim = func_800D5580(arg0, prim, entry, getBattleCommandName(entry->unk0));
+            prim = func_800D5580(arg0, prim, entry, getBattleCommandName(entry->commandId));
         }
         y += 13;
     }
@@ -887,7 +949,39 @@ void func_800D5C28(s32 a0, void (*a1)(), void (*a2)(), void (*a3)()) {
     *(void (**)())(entry + 0xC) = a3;
 }
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object18", func_800D5C60);
+void func_800D5C60(s16 *arg0) {
+    u32 x;
+    u32 y;
+    u32 minX = D_80102F30.unk0.word;
+    u32 minY = minX >> 16;
+    u32 maxX;
+    u32 maxY;
+
+    minX &= 0xFFFF;
+    maxX = D_80102F30.unk4.word;
+    maxY = maxX >> 16;
+    maxX &= 0xFFFF;
+    x = arg0[0];
+    y = arg0[1];
+    if (x < minX) {
+        minX = x;
+    }
+    if (y < minY) {
+        minY = y;
+    }
+    x += arg0[2];
+    y += arg0[3];
+    if (maxX < x) {
+        maxX = x;
+    }
+    if (maxY < y) {
+        maxY = y;
+    }
+    D_80102F30.unk0.half[0] = minX;
+    D_80102F30.unk0.half[1] = minY;
+    D_80102F30.unk4.half[0] = maxX;
+    D_80102F30.unk4.half[1] = maxY;
+}
 
 /**
  * @brief Read a signed byte from an array element at stride 20.
@@ -1004,10 +1098,10 @@ void func_800D5E48(void) {
     s32 i;
 
     spad = (func_800D5E48_scratch *)getScratchAddr(0xE4);
-    D_80102F30.unk0 = 320;
-    D_80102F30.unk2 = 216;
-    D_80102F30.unk4 = 0;
-    D_80102F30.unk6 = 0;
+    D_80102F30.unk0.half[0] = 320;
+    D_80102F30.unk0.half[1] = 216;
+    D_80102F30.unk4.half[0] = 0;
+    D_80102F30.unk4.half[1] = 0;
     if (spad->unk1E & (FUNC_800D5E48_FLAG_1E_1 | FUNC_800D5E48_FLAG_1E_800)) {
         unk10 = spad->unk10;
         unk12 = spad->unk12;
@@ -1177,7 +1271,26 @@ INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object18", func_800D674C);
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object18", func_800D67B8);
 
+#ifdef NON_MATCHING
+TSPRT *func_800D6938(void *arg0, TSPRT *arg1) {
+    func_800D6938_scratch *spad;
+    s32 x;
+    s32 y;
+
+    spad = (func_800D6938_scratch *)getScratchAddr(0xE4);
+    x = spad->unk34;
+    y = spad->unk36;
+    spad->unk46 = 0;
+    spad->unk44 = 0x50;
+    arg1 = func_800CEDF8(arg0, arg1, x, y);
+    spad->unk46 = 0;
+    spad->unk44 = 0x5B;
+    arg1 = func_800CEDF8(arg0, arg1, x + 0x6E, y);
+    return func_800DEB4C(arg0, arg1, 0x10);
+}
+#else
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object18", func_800D6938);
+#endif
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object18", func_800D69BC);
 

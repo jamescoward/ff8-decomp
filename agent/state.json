@@ -49,17 +49,36 @@
   "status": "matched",
   "updated": "2026-11-29"
  },
- "asm/ovl/battle/nonmatchings/bc_object10/func_800B59CC": {
-  "attempts": 3,
+ "asm/ovl/battle/nonmatchings/bc_object10/func_800B555C": {
+  "attempts": 1,
   "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Builds an output bitmask from two input masks: for each set bit of the 16-bit mask it sets the bit named by the matching byte of one table, and for each set bit of the 32-bit mask the bit named by the matching byte of a second table, skipping table bytes equal to 0xFF."
+  ],
+  "status": "matched",
+  "updated": "2026-12-03"
+ },
+ "asm/ovl/battle/nonmatchings/bc_object10/func_800B59CC": {
+  "attempts": 4,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": 0,
+    "date": "2026-12-03",
+    "status": "matched"
+   }
+  ],
   "model": "deepseek-v4.1-flash",
   "notes": [
    "None; the C matches. `make verify-battle` and `make verify EFFECTS=all` both report Match for every binary (no split was run, per the worker constraint).",
    "out of time before round 3",
-   "C matched but review and lint rejected its style (placeholder field names, flag defines belong in battle.h, missing static prototype); a hint round with these fixes got no output from pi (two 20-minute timeouts). Retry with the same hint."
+   "C matched but review and lint rejected its style (placeholder field names, flag defines belong in battle.h, missing static prototype); a hint round with these fixes got no output from pi (two 20-minute timeouts). Retry with the same hint.",
+   "Updates a battle effect slot's 32-bit flag word: it clears per-index state for newly set bits, then runs flag-dependent sound, render and attribute steps on the slot and stores the adjusted flags."
   ],
-  "status": "stuck",
-  "updated": "2026-12-01"
+  "status": "matched",
+  "updated": "2026-12-03"
  },
  "asm/ovl/battle/nonmatchings/bc_object10/func_800B6334": {
   "attempts": 2,
@@ -121,6 +140,16 @@
   "status": "matched",
   "updated": "2026-11-28"
  },
+ "asm/ovl/battle/nonmatchings/bc_object10/func_800B67D4": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Saves the current 3D view vectors and two view-related halfwords into a backup set of globals"
+  ],
+  "status": "matched",
+  "updated": "2026-12-03"
+ },
  "asm/ovl/battle/nonmatchings/bc_object10/func_800B6954": {
   "attempts": 1,
   "best_diff": 0,
@@ -170,6 +199,16 @@
   ],
   "status": "matched",
   "updated": "2026-11-29"
+ },
+ "asm/ovl/battle/nonmatchings/bc_object10/func_800B81B4": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Calls func_800B7D58 three times with a shared first pointer and index, pairing each of three inputs with its own output buffer."
+  ],
+  "status": "matched",
+  "updated": "2026-12-03"
  },
  "asm/ovl/battle/nonmatchings/bc_object10/func_800B8314": {
   "attempts": 3,
@@ -232,6 +271,16 @@
   "status": "matched",
   "updated": "2026-11-29"
  },
+ "asm/ovl/battle/nonmatchings/bc_object10/func_800B89F4": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Ensures a list head exists and a free node is available, then finds the node just before a given position and links the new free node, carrying a value, into the list after it; returns 0 if either list allocation fails."
+  ],
+  "status": "matched",
+  "updated": "2026-12-03"
+ },
  "asm/ovl/battle/nonmatchings/bc_object10/func_800B8A98": {
   "attempts": 1,
   "best_diff": 0,
@@ -277,6 +326,16 @@
   "model": "deepseek-v4.1-flash",
   "notes": [
    "If the global handler pointer is still null, it allocates the handler for the frame-step callback, stores it, and fills in the initial counter, argument value and two bytes."
+  ],
+  "status": "matched",
+  "updated": "2026-12-03"
+ },
+ "asm/ovl/battle/nonmatchings/bc_object10/func_800B9078": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Steps a task's counter from zero to its total, sets the four screen tints to a sine-derived level for the new value, and returns 2 once the counter has reached the total, otherwise 0."
   ],
   "status": "matched",
   "updated": "2026-12-03"
@@ -438,6 +497,16 @@
   "status": "matched",
   "updated": "2026-12-01"
  },
+ "asm/ovl/battle/nonmatchings/bc_object11/func_800BB368": {
+  "attempts": 2,
+  "best_diff": 32,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "The original is hand-scheduled assembly: it decrements with `addi $t0,$t0,-1` (opcode 8) in both branch delay slots, splits the GTE vector load into C-visible halfword loads plus `mtc2 $t1,$0`/`mtc2 $t3,$1` at the loop top with the next vector preloaded after `rtps`, and reads SZ2/FLAG straight into"
+  ],
+  "status": "stuck",
+  "updated": "2026-12-03"
+ },
  "asm/ovl/battle/nonmatchings/bc_object11/func_800BBE48": {
   "attempts": 1,
   "best_diff": 0,
@@ -568,6 +637,26 @@
   "status": "matched",
   "updated": "2026-11-29"
  },
+ "asm/ovl/battle/nonmatchings/bc_object11/func_800BD464": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Walks the seven battle slots looking for one whose status flag is set and whose two linked mesh pointers disagree, then reports busy while other audio/task state is non-zero."
+  ],
+  "status": "matched",
+  "updated": "2026-12-03"
+ },
+ "asm/ovl/battle/nonmatchings/bc_object11/func_800BD508": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "unless the battle is in state 3, resets the pitch to 1.0 and clears the level when the volume is zero or the enable bit is set, then clears the enable bit and the same flag bits on all seven battle slots"
+  ],
+  "status": "matched",
+  "updated": "2026-12-03"
+ },
  "asm/ovl/battle/nonmatchings/bc_object11/func_800BD658": {
   "attempts": 1,
   "best_diff": 0,
@@ -607,6 +696,16 @@
    "out of time before round 3"
   ],
   "status": "stuck",
+  "updated": "2026-12-03"
+ },
+ "asm/ovl/battle/nonmatchings/bc_object12/func_800BF7E8": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "A per-frame task callback that reads a battle effect slot index from byte 0xC of its task storage and, when the slot or its effect carries the checked flags, asks for a 0x10 update on that slot and returns 2, otherwise returns 0."
+  ],
+  "status": "matched",
   "updated": "2026-12-03"
  },
  "asm/ovl/battle/nonmatchings/bc_object12/func_800BF888": {
@@ -835,6 +934,16 @@
   "status": "matched",
   "updated": "2026-12-01"
  },
+ "asm/ovl/battle/nonmatchings/bc_object13/func_800C3EFC": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Steps a halfword counter, interpolates a value between two halfword endpoints, writes it (negated on odd steps) into a battle camera offset vector, and returns 2 once the counter reaches the step limit."
+  ],
+  "status": "matched",
+  "updated": "2026-12-03"
+ },
  "asm/ovl/battle/nonmatchings/bc_object13/func_800C4114": {
   "attempts": 3,
   "best_diff": 0,
@@ -875,6 +984,16 @@
   "status": "matched",
   "updated": "2026-11-29"
  },
+ "asm/ovl/battle/nonmatchings/bc_object13/func_800C443C": {
+  "attempts": 2,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "If no entry in the command mask is already pending and the table has room, it appends an entry recording the given pointer and flag, ORs the flag into two global bit masks, and advances a doubling value that wraps back to its start after the top bit."
+  ],
+  "status": "matched",
+  "updated": "2026-12-03"
+ },
  "asm/ovl/battle/nonmatchings/bc_object13/func_800C45FC": {
   "attempts": 1,
   "best_diff": 0,
@@ -914,6 +1033,26 @@
   ],
   "status": "stuck",
   "updated": "2026-11-30"
+ },
+ "asm/ovl/battle/nonmatchings/bc_object14/func_800C5848": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Reads a halfword offset from a table slot chosen by the second argument, and when it is set, builds a 3D vector from that record's coordinates plus a per-frame pair of halfwords and passes it to a helper."
+  ],
+  "status": "matched",
+  "updated": "2026-12-03"
+ },
+ "asm/ovl/battle/nonmatchings/bc_object14/func_800C599C": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Reads a 16-bit offset from a table entry picked by the index; if it points at a record whose byte at 0x8 is zero it calls one helper with the record's byte at 0x9, otherwise it adds that byte to the record's halfword at 0xA, stores the value modulo (byte8 + 1) * 8, and calls the other helper with th"
+  ],
+  "status": "matched",
+  "updated": "2026-12-03"
  },
  "asm/ovl/battle/nonmatchings/bc_object14/func_800C5A34": {
   "attempts": 1,
@@ -976,15 +1115,24 @@
   "updated": "2026-11-29"
  },
  "asm/ovl/battle/nonmatchings/bc_object14/func_800C6480": {
-  "attempts": 3,
+  "attempts": 4,
   "best_diff": 0,
-  "model": "deepseek-v4-pro",
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": 0,
+    "date": "2026-12-03",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
   "notes": [
    "The C is byte-identical; `make verify-battle` reports MATCH. The permuter diff still shows 2 lines because the compiled object relocates the jump table through `.rodata` while the target object names it `jtbl_800999F8`, so `diff.sh` can never reach 0. To keep the call to func_800C624C free of a type",
-   "out of time before round 3"
+   "out of time before round 3",
+   "Switches on the slot's type byte to run that type's update routine, then clears the slot via func_800C63D4 if the routine finished it."
   ],
-  "status": "stuck",
-  "updated": "2026-11-30"
+  "status": "matched",
+  "updated": "2026-12-03"
  },
  "asm/ovl/battle/nonmatchings/bc_object14/func_800C65A8": {
   "attempts": 1,
@@ -1045,6 +1193,16 @@
   "status": "matched",
   "updated": "2026-11-29"
  },
+ "asm/ovl/battle/nonmatchings/bc_object14/func_800C7134": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "For n = arg0 - 1 it walks n+1 entries of a short-vector array, computes the binomial coefficient C(n, i) by recurrence, stores each component scaled by that coefficient into a long-vector array, and ignores arg2's pad."
+  ],
+  "status": "matched",
+  "updated": "2026-12-03"
+ },
  "asm/ovl/battle/nonmatchings/bc_object15/func_800C8D0C": {
   "attempts": 2,
   "model": "mimo-v2.6-flash",
@@ -1084,6 +1242,16 @@
   ],
   "status": "matched",
   "updated": "2026-11-29"
+ },
+ "asm/ovl/battle/nonmatchings/bc_object15/func_800C9424": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Looks up an animation by index, allocates an effect entry, and fills it with the owner, that animation, a kind of 1 and a four-byte value made from the index and 0x10."
+  ],
+  "status": "matched",
+  "updated": "2026-12-03"
  },
  "asm/ovl/battle/nonmatchings/bc_object15/func_800C96E4": {
   "attempts": 1,
@@ -1439,6 +1607,16 @@
   "status": "nonmatching",
   "updated": "2026-11-30"
  },
+ "asm/ovl/battle/nonmatchings/bc_object17/func_800D261C": {
+  "attempts": 1,
+  "best_diff": 8,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "The first 0x7C of the function is byte-identical and the tail's operation tree is right; the last 9 instructions only differ in register choice. The target keeps green in v0, the 0x38000000 constant in v1 and blue<<16 in a0, while every C form I tried puts the constant in a0 (loaded/allocated first)"
+  ],
+  "status": "stuck",
+  "updated": "2026-12-03"
+ },
  "asm/ovl/battle/nonmatchings/bc_object17/func_800D26C4": {
   "attempts": 1,
   "best_diff": 186,
@@ -1510,6 +1688,16 @@
   "status": "stuck",
   "updated": "2026-12-02"
  },
+ "asm/ovl/battle/nonmatchings/bc_object18/func_800D3734": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Tests the bit named by the last argument in a 64-bit mask spread over two words of the third argument's entry, and when it is set looks up a menu string for that index and draws it at the given position through func_800CEE34, returning the updated primitive."
+  ],
+  "status": "matched",
+  "updated": "2026-12-03"
+ },
  "asm/ovl/battle/nonmatchings/bc_object18/func_800D3C14": {
   "attempts": 1,
   "best_diff": 0,
@@ -1530,6 +1718,16 @@
   ],
   "status": "skipped",
   "updated": "2026-12-02"
+ },
+ "asm/ovl/battle/nonmatchings/bc_object18/func_800D3EE8": {
+  "attempts": 1,
+  "best_diff": 3,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Resets part of the battle state block, tells the sound/SDK init helper to start, and points two fields at the current character's ability command and limit break command entries when the character index is valid."
+  ],
+  "status": "nonmatching",
+  "updated": "2026-12-03"
  },
  "asm/ovl/battle/nonmatchings/bc_object18/func_800D4038": {
   "attempts": 1,
@@ -1614,6 +1812,16 @@
   "status": "nonmatching",
   "updated": "2026-11-29"
  },
+ "asm/ovl/battle/nonmatchings/bc_object18/func_800D5C60": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Reads four 16-bit values and lowers the two stored minima while raising the two stored maxima, expanding the stored rectangle to include the given one."
+  ],
+  "status": "matched",
+  "updated": "2026-12-03"
+ },
  "asm/ovl/battle/nonmatchings/bc_object18/func_800D5D08": {
   "attempts": 1,
   "best_diff": 0,
@@ -1682,12 +1890,52 @@
   "status": "skipped",
   "updated": "2026-11-28"
  },
+ "asm/ovl/battle/nonmatchings/bc_object18/func_800D6938": {
+  "attempts": 1,
+  "best_diff": 25,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Draws two sprites at the position stored in the scratchpad (the second shifted horizontally) and then passes the resulting primitive to another draw call."
+  ],
+  "status": "nonmatching",
+  "updated": "2026-12-03"
+ },
+ "asm/ovl/battle/nonmatchings/bc_object19/func_800D6D00": {
+  "attempts": 1,
+  "best_diff": 16,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Reads two scratchpad halfwords, clears and sets scratchpad halfwords, emits two sprites through func_800CEDF8 (second one with the first coordinate offset by 0x72), and passes the last sprite to func_800DEB4C with 0x15."
+  ],
+  "status": "nonmatching",
+  "updated": "2026-12-03"
+ },
+ "asm/ovl/battle/nonmatchings/bc_object19/func_800D6F10": {
+  "attempts": 1,
+  "best_diff": 8,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "It sets up a battle object through func_800DA3F0 with a fixed type and slot count, points a table's description callback at getItemDesc, registers the render/update/free routines, writes a four-halfword rectangle into scratchpad and hands it to func_800DA3C0, then runs the render routine once."
+  ],
+  "status": "nonmatching",
+  "updated": "2026-12-03"
+ },
  "asm/ovl/battle/nonmatchings/bc_object19/func_800D6FA8": {
   "attempts": 1,
   "best_diff": 0,
   "model": "deepseek-v4.1-flash",
   "notes": [
    "Copies four 4-byte entries from one sub-entry of the battle anim table into a global array."
+  ],
+  "status": "matched",
+  "updated": "2026-12-03"
+ },
+ "asm/ovl/battle/nonmatchings/bc_object19/func_800D706C": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Takes four 4-byte entries, picks each one's magic or attack name, measures the widest name, and returns that width plus padding rounded down to an even number."
   ],
   "status": "matched",
   "updated": "2026-12-03"
@@ -1700,6 +1948,16 @@
   "status": "skipped",
   "updated": "2026-11-28"
  },
+ "asm/ovl/battle/nonmatchings/bc_object19/func_800D8AB0": {
+  "attempts": 1,
+  "best_diff": 4,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Sets the battle command object's state bytes, flag words and callback pointers and two scratchpad bytes, registers three callbacks in the shared callback table, then runs the object's update handler once."
+  ],
+  "status": "nonmatching",
+  "updated": "2026-12-03"
+ },
  "asm/ovl/battle/nonmatchings/bc_object19/func_800D8E88": {
   "attempts": 1,
   "best_diff": 0,
@@ -1709,6 +1967,16 @@
   ],
   "status": "matched",
   "updated": "2026-11-28"
+ },
+ "asm/ovl/battle/nonmatchings/bc_object20/func_800D8F90": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Calls a function pointer read from the first word of a global table with the given id, then walks the returned 5-byte records and returns the index of the last record whose first and second bytes are both nonzero."
+  ],
+  "status": "matched",
+  "updated": "2026-12-03"
  },
  "asm/ovl/battle/nonmatchings/bc_object20/func_800D9018": {
   "attempts": 1,
@@ -1879,6 +2147,26 @@
   "status": "matched",
   "updated": "2026-11-30"
  },
+ "asm/ovl/battle/nonmatchings/bc_object20/func_800DC798": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "It takes the current entity's entry from the per-index table, forwards six of its arguments to the setup routine that initialises that entry, then writes the last two arguments into the entry's halfwords at 0xC and 0xE and runs the update routine."
+  ],
+  "status": "matched",
+  "updated": "2026-12-03"
+ },
+ "asm/ovl/battle/nonmatchings/bc_object20/func_800DC820": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Picks the current table entry by the index byte at D_80103238, forwards six arguments to func_800DC41C, then writes 0x1000, two halfword arguments and the value 1 into that entry before calling func_800DB280."
+  ],
+  "status": "matched",
+  "updated": "2026-12-03"
+ },
  "asm/ovl/battle/nonmatchings/bc_object20/func_800DC9E4": {
   "attempts": 2,
   "best_diff": 0,
@@ -1961,12 +2249,52 @@
   "status": "matched",
   "updated": "2026-11-29"
  },
+ "asm/ovl/battle/nonmatchings/bc_object21/func_800DF924": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "It takes the next pseudo-random value, divides it by 10922, reduces it to a remainder mod 3, adds one and clamps the result to the range 1 to 3."
+  ],
+  "status": "matched",
+  "updated": "2026-12-03"
+ },
+ "asm/ovl/battle/nonmatchings/bc_object21/func_800DFEE0": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Fills a battle display-state struct for a junctionable GF's menu entry, storing the GF's two level bytes scaled by 15, the given byte, resetting its other fields, then registering that state's two handlers."
+  ],
+  "status": "matched",
+  "updated": "2026-12-03"
+ },
  "asm/ovl/battle/nonmatchings/bc_object21/func_800E01C8": {
   "attempts": 1,
   "best_diff": 6,
   "model": "deepseek-v4.1-flash",
   "notes": [
    "Reads the current scratchpad coordinates, stores a fixed value and zero into two adjacent scratchpad halfwords, draws a primitive at those coordinates, then passes it to another draw routine with a fixed size argument."
+  ],
+  "status": "nonmatching",
+  "updated": "2026-12-03"
+ },
+ "asm/ovl/battle/nonmatchings/bc_object22/func_800E075C": {
+  "attempts": 1,
+  "best_diff": 30,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Draws one menu text string at a scratchpad-derived position (x from offset 0x34 plus 23, y from 0x36 plus 33 plus 13 per index) using a byte read from a 5-byte-stride table through the third argument, and returns the updated primitive."
+  ],
+  "status": "nonmatching",
+  "updated": "2026-12-03"
+ },
+ "asm/ovl/battle/nonmatchings/bc_object22/func_800E0A5C": {
+  "attempts": 1,
+  "best_diff": 20,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Reads two scratchpad values, passes a primitive through two drawing helpers, rewrites two scratchpad fields, then passes the saved values to a third drawing helper."
   ],
   "status": "nonmatching",
   "updated": "2026-12-03"
@@ -2080,6 +2408,16 @@
   "status": "matched",
   "updated": "2026-11-29"
  },
+ "asm/ovl/battle/nonmatchings/bc_object9/func_800B2C80": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Checks a per-slot byte flag, decrements a countdown byte on the same record, and records the record pointer plus slot number when the slot is higher than any seen so far."
+  ],
+  "status": "matched",
+  "updated": "2026-12-03"
+ },
  "asm/ovl/battle/nonmatchings/bc_object9/func_800B2D0C": {
   "attempts": 1,
   "best_diff": 0,
@@ -2109,6 +2447,16 @@
   ],
   "status": "matched",
   "updated": "2026-11-30"
+ },
+ "asm/ovl/battle/nonmatchings/bc_object9/func_800B34B0": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Turns off reverb on the channels whose bits are clear in the 3-bit sound mask byte (silencing channel 0 when the byte is zero), then sets the master volume to 0x7F."
+  ],
+  "status": "matched",
+  "updated": "2026-12-03"
  },
  "asm/ovl/battle/nonmatchings/bc_object9/func_800B3534": {
   "attempts": 1,

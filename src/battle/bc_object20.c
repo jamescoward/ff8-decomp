@@ -138,8 +138,22 @@ typedef struct {
 void func_800DADB4(D_80103248_entry *arg0, u16 arg1);
 void func_800DC41C(s32 arg0, u32 arg1, u8 arg2, s32 arg3, s32 arg4, s32 arg5);
 static s32 func_800D9018(s32 arg0, s32 arg1);
+static s32 func_800D8F90(s32 arg0);
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object20", func_800D8F90);
+static s32 func_800D8F90(s32 arg0) {
+    D_801032A0_unk00_entry *entry;
+    s32 result;
+    s32 i;
+
+    entry = D_801032A0.unk00(arg0);
+    result = 0;
+    for (i = 0; i < D_801032A0.unk24; i++, entry++) {
+        if (entry->unk00 != 0 && entry->unk01 != 0) {
+            result = i;
+        }
+    }
+    return result;
+}
 
 static s32 func_800D9018(s32 arg0, s32 arg1) {
     if (arg1 == 3) {
@@ -775,9 +789,27 @@ void func_800DC75C(s32 a0, u8 a1, u8 a2, s32 a3, s32 a4, s32 a5) {
     func_800DB280();
 }
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object20", func_800DC798);
+void func_800DC798(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6, s32 arg7) {
+    D_80103248_entry *entry;
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object20", func_800DC820);
+    entry = &D_80103248[D_80103238[0]];
+    func_800DC41C(arg0, arg1 & 0xFF, arg2 & 0xFF, arg3, arg4, arg5);
+    entry->unk0C = arg6;
+    entry->unk0E = arg7;
+    func_800DB280();
+}
+
+void func_800DC820(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6, s32 arg7) {
+    D_80103248_entry *entry;
+
+    entry = &D_80103248[D_80103238[0]];
+    func_800DC41C(arg0, arg1 & 0xFF, arg2 & 0xFF, arg3, arg4, arg5);
+    entry->unk2A = 0x1000;
+    entry->unk0C = arg6;
+    entry->unk0E = arg7;
+    entry->unk00 = 1;
+    func_800DB280();
+}
 
 /**
  * @brief Initialize action entry and dispatch effect.

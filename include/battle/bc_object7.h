@@ -40,7 +40,7 @@ u8* func_800AFF70(s32);
 
 u8* func_800AFFB4(s32);
 
-void func_800AFFF4(void);
+u8* func_800AFFF4(void);
 
 void func_800B0014(void);
 

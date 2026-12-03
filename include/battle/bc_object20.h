@@ -9,7 +9,14 @@ typedef struct {
 } D_801032A0_unkC;
 
 typedef struct {
-    /** 0x00 */ u8 pad00[8];
+    /** 0x00 */ u8 unk00;
+    /** 0x01 */ s8 unk01;
+    /** 0x02 */ u8 pad02[3];
+} D_801032A0_unk00_entry;
+
+typedef struct {
+    /** 0x00 */ D_801032A0_unk00_entry *(*unk00)(s32);
+    /** 0x04 */ u8 pad04[4];
     /** 0x08 */ u8 *(*unk08)(s32);
     /** 0x0C */ D_801032A0_unkC unk0C;
     /** 0x14 */ u8 pad14[0x10];
@@ -55,5 +62,9 @@ void func_800DA984(func_800DA984_buf_entry *arg0, s32 *arg1, u16 arg2, u16 arg3)
 void func_800DAA30(u16 arg0);
 
 void func_800DC664(void);
+
+void func_800DC798(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6, s32 arg7);
+
+void func_800DC820(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6, s32 arg7);
 
 #endif /* BATTLE_BC_OBJECT20_H */

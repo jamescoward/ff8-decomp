@@ -25,12 +25,6 @@ typedef struct {
     /** 0x024 */ u8 pad24[0x500];
 } func_800B7C48_entry;
 
-typedef struct {
-    /** 0x0 */ s16 unk0;
-    /** 0x2 */ s16 unk2;
-    /** 0x4 */ s16 unk4;
-} func_800B7C48_vec;
-
 typedef struct D_800E3DA8_entry {
     /** 0x00 */ u8 pad0[0xC];
     /** 0x0C */ s16 unkC;
@@ -41,9 +35,18 @@ typedef struct D_800E3DA8_entry {
 
 extern D_800E3DA8_entry *D_800E3DA8;
 
+typedef struct {
+    /** 0x00 */ u8 pad0[0xC];
+    /** 0x0C */ s16 unkC;
+    /** 0x0E */ s16 unkE;
+} func_800B9078_arg0;
+
+#define FUNC_800B9078_DONE 2
+
+static s32 func_800B9078(func_800B9078_arg0 *arg0);
+
 #define D_800EF828_COUNT 2
 #define D_800F0290_CLEAR_COUNT 8
-#define D_800EF724_FLAG_8000 0x8000
 #define D_800EF728_COUNT 256
 #define D_800EF728_FILL 0xC210
 #define D_800EEC5C_FLAG_20 0x20
@@ -76,6 +79,8 @@ extern D_800E3DA8_entry *D_800E3DA8;
 extern func_800B2A84_List *D_800EF72C;
 extern u16 *D_800EF728;
 extern RECT D_800E3D68;
+extern u8 D_800E3D2C[];
+extern u8 D_800E3D3C[];
 extern u8 D_800F05C8[];
 extern s16 D_800F0290[];
 extern u8 D_800F02F8[];
@@ -104,7 +109,6 @@ extern func_800B2A84_List D_800F0278;
 extern u8 D_800EF7F8[];
 extern func_800B7C48_entry D_800EF828[D_800EF828_COUNT];
 extern func_800B7C48_entry *D_800F0288;
-extern func_800B7C48_vec D_800F02C0;
 extern s32 D_800F02F0;
 extern s16 D_800F02E8;
 extern s8 D_800F02EC;
@@ -114,9 +118,12 @@ extern s8 D_800F1A2C;
 
 void func_800B5B48(void);
 void func_800B8314(void);
+void func_800B7D58(s16 *arg0, s16 *arg1, float *arg2, s32 arg3);
 void func_800BABC0(u8 *arg0, u32 arg1);
 s32 func_800B8B60(s32 a0, s32 *a1);
 void *func_8013E000(s32);
+void func_800B5748(BattleEffectSlot *arg0, s32 arg1);
+static void func_800B59CC(BattleEffectSlot *arg0, s32 arg1);
 
 // Private typedefs/structs
 typedef struct func_800B49D8_arg0 {
@@ -211,6 +218,7 @@ s32 func_800B724C(func_800B789C_node *arg0);
 func_800B8A98_Node *func_800B88A0(func_800B88A0_arg0 *arg0);
 func_800B8A98_Node *func_800B890C(func_800B88A0_arg0 *arg0);
 s32 func_800B8944(func_800B88A0_arg0 *arg0, func_800B8A98_Node **arg1, s32 arg2);
+s32 func_800B89F4(func_800B88A0_arg0 *arg0, func_800B8A98_Node **arg1, s32 arg2, s32 arg3);
 
 static func_800B8754_entry *func_800B8754(func_800B8798_arg0 *arg0);
 static void func_800B8B98(s32 arg0, func_800B8A98_Node **arg1);
@@ -426,7 +434,27 @@ s32 func_800B5528(SVECTOR *a0, SVECTOR *a1) {
     return ratan2(dx, dy);
 }
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object10", func_800B555C);
+static s32 func_800B555C(u16 arg0, u32 arg1) {
+    s32 result;
+    s32 i;
+
+    result = 0;
+    for (i = 0; i < 16; i++) {
+        if ((arg0 >> i) & 1) {
+            if (D_800E3D2C[i] != 0xFF) {
+                result |= 1 << D_800E3D2C[i];
+            }
+        }
+    }
+    for (i = 0; i < 32; i++) {
+        if (arg1 & (1 << i)) {
+            if (D_800E3D3C[i] != 0xFF) {
+                result |= 1 << D_800E3D3C[i];
+            }
+        }
+    }
+    return result;
+}
 
 s32 func_800B5604(BattleEffectSlot* arg0) {
     s32 mask;
@@ -507,7 +535,50 @@ void func_800B56B8(BattleEffectSlot *a0) {
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object10", func_800B5748);
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object10", func_800B59CC);
+static void func_800B59CC(BattleEffectSlot *arg0, s32 arg1) {
+    s32 flags;
+    s32 newBits;
+    s32 oldBits;
+    s32 i;
+    s32 mask;
+
+    flags = arg1;
+    newBits = (arg0->unk8 ^ flags) & flags;
+    oldBits = (arg0->unk8 ^ flags) & ~flags;
+    for (i = 0; i < 32; i++) {
+        mask = 1 << i;
+        if (newBits & mask) {
+            arg0->unk088[i] = 0;
+        }
+    }
+    if (newBits & (BATTLE_SLOT_UNK8_FLAG_UNK02 | BATTLE_SLOT_UNK8_FLAG_UNK08)) {
+        flags &= ~BATTLE_SLOT_UNK8_FLAG_UNK800000;
+    }
+    if (newBits & BATTLE_SLOT_UNK8_FLAG_UNK400000) {
+        if (arg0->unk4 < 0x10) {
+            arg0->flags &= ~BATTLE_SLOT_FLAG_UNK02;
+        } else {
+            arg0->flags |= BATTLE_SLOT_FLAG_UNK10;
+            func_800C63D4(arg0, 5);
+            flags &= ~BATTLE_SLOT_UNK8_FLAG_UNK400000;
+        }
+    }
+    if (arg0->unk4 < 0x10) {
+        if ((newBits | oldBits) & (BATTLE_SLOT_UNK8_FLAG_UNK10 | BATTLE_SLOT_UNK8_FLAG_UNK400)) {
+            func_800B5748(arg0, flags);
+        }
+        if (oldBits & BATTLE_SLOT_UNK8_FLAG_UNK02) {
+            func_800C550C(arg0, 0, 0);
+            arg0->flags |= BATTLE_SLOT_FLAG_UNK400;
+        }
+        if (newBits & BATTLE_SLOT_UNK8_FLAG_UNK1000) {
+            func_800C550C(arg0, 0, 1);
+        } else if (oldBits & BATTLE_SLOT_UNK8_FLAG_UNK1000) {
+            func_800C550C(arg0, 0, 0);
+        }
+    }
+    arg0->unk8 = flags;
+}
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object10", func_800B5B48);
 
@@ -523,7 +594,7 @@ INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object10", func_800B5B48);
  */
 void func_800B5C10(BattleEffectSlot *a0, s32 a1) {
     if (a0->unk08C == NULL) {
-        func_800B59CC();
+        func_800B59CC(a0, a1);
     } else {
         u8 *result = func_800B2C58(func_800B5B48);
         *(s32 *)(result + 0xC) = (s32)a0;
@@ -677,7 +748,12 @@ s32 func_800B6764(func_800B6764_arg0 *arg0) {
     return 8;
 }
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object10", func_800B67D4);
+void func_800B67D4(void) {
+    D_800E3D80 = D_800E3D70;
+    D_800E3D88 = D_800E3D78;
+    D_800F02EA = D_800FA500;
+    D_800F02B8 = D_800F02A0;
+}
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object10", func_800B6858);
 
@@ -888,7 +964,12 @@ INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object10", func_800B7D58);
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object10", func_800B7FD4);
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object10", func_800B81B4);
+void func_800B81B4(s16 *arg0, s16 *arg1, s16 *arg2, s16 *arg3, s32 arg4, float *arg5, float *arg6,
+                   float *arg7) {
+    func_800B7D58(arg0, arg1, arg5, arg4);
+    func_800B7D58(arg0, arg2, arg6, arg4);
+    func_800B7D58(arg0, arg3, arg7, arg4);
+}
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object10", func_800B8248);
 
@@ -957,7 +1038,6 @@ void func_800B86C0(u8 *a0, u8 *a1, u8 *a2, s32 a3) {
 
 void func_800B8BEC(void);
 void func_800B8E2C(void);
-void func_800B9078(void);
 
 void func_800B872C(func_800B872C_arg0 *arg0) {
     func_800B8B60(arg0->unk0, &arg0->unk4);
@@ -1079,12 +1159,12 @@ func_800B8A98_Node *func_800B88A0(func_800B88A0_arg0 *arg0) {
  * @param count Number of links to follow.
  * @return The node reached after traversal, or NULL if a null link is hit.
  */
-s32 func_800B88E0(s32 node, s32 count) {
+func_800B8A98_Node *func_800B88E0(func_800B8A98_Node *node, s32 count) {
     s32 i = 0;
     if (count <= 0) goto end;
 loop:
-    if (node == 0) goto end;
-    node = *(s32 *)node;
+    if (node == NULL) goto end;
+    node = node->unk0;
     i++;
     if (i < count) goto loop;
 end:
@@ -1132,14 +1212,33 @@ s32 func_800B8944(func_800B88A0_arg0 *arg0, func_800B8A98_Node **arg1, s32 arg2)
     return 0;
 }
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object10", func_800B89F4);
+s32 func_800B89F4(func_800B88A0_arg0 *arg0, func_800B8A98_Node **arg1, s32 arg2, s32 arg3) {
+    func_800B8A98_Node *node;
+    func_800B8A98_Node *prev;
+
+    if (*arg1 == NULL) {
+        *arg1 = func_800B890C(arg0);
+        if (*arg1 == NULL) {
+            return 0;
+        }
+    }
+    node = func_800B88A0(arg0);
+    if (node != NULL) {
+        prev = func_800B88E0(*arg1, arg2 - 1);
+        node->unk0 = prev->unk0;
+        node->unk4 = arg3;
+        prev->unk0 = node;
+        return arg3;
+    }
+    return 0;
+}
 
 s32 func_800B8A98(s32 arg0, func_800B8A98_Node **arg1, s32 arg2) {
     func_800B8A98_Node *prev;
     func_800B8A98_Node *victim;
     s32 result;
 
-    prev = (func_800B8A98_Node *)func_800B88E0((s32)*arg1, arg2 - 1);
+    prev = func_800B88E0(*arg1, arg2 - 1);
     if (prev != NULL) {
         victim = prev->unk0;
         if (victim != NULL) {
@@ -1169,10 +1268,10 @@ s32 func_800B8A98(s32 arg0, func_800B8A98_Node **arg1, s32 arg2) {
  * @param a2 Mode parameter for func_800B88E0.
  * @return Word at result+4 if found, or 0.
  */
-s32 func_800B8B28(s32 a0, s32 *a1, s32 a2) {
-    s32 result = (s32)func_800B88E0(*a1, a2);
-    if (result != 0) {
-        return *(s32 *)(result + 4);
+s32 func_800B8B28(s32 a0, func_800B8A98_Node **a1, s32 a2) {
+    func_800B8A98_Node *result = func_800B88E0(*a1, a2);
+    if (result != NULL) {
+        return result->unk4;
     }
     return 0;
 }
@@ -1301,7 +1400,19 @@ void func_800B9048(s32 a0) {
     }
 }
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object10", func_800B9078);
+static s32 func_800B9078(func_800B9078_arg0 *arg0) {
+    s16 level;
+    s32 i;
+    s32 angle;
+
+    angle = (arg0->unkC << 12) / arg0->unkE;
+    angle = (ONE - angle) / 4;
+    level = rsin(angle);
+    for (i = 0; i < 4; i++) {
+        D_800EF738[i].level = level;
+    }
+    return (arg0->unkC++ >= arg0->unkE) ? FUNC_800B9078_DONE : 0;
+}
 
 /**
  * @brief Black out the screen tint and start the task that animates it.

@@ -49,18 +49,6 @@ typedef struct {
 typedef struct {
     /** 0x00 */ u8 unk0[0xC];
     /** 0x0C */ u8 unkC;
-    /** 0x0D */ u8 unkD;
-    /** 0x0E */ u8 unkE;
-    /** 0x0F */ u8 unkF;
-    /** 0x10 */ u16 unk10;
-    /** 0x12 */ u8 unk12;
-    /** 0x13 */ u8 unk13;
-    /** 0x14 */ u8 *unk14;
-} func_800B2E04_arg0;
-
-typedef struct {
-    /** 0x00 */ u8 unk0[0xC];
-    /** 0x0C */ u8 unkC;
     /** 0x0D */ u8 unkD[3];
     /** 0x10 */ u8 *unk10;
 } func_800B3164_arg0;
@@ -1385,6 +1373,7 @@ extern u8 D_800E3D0D;
 extern RECT D_800E3CFC;
 extern func_800B2E04_arg0 *D_800EEEA8;
 extern u8 D_800EEEAC;
+extern u8 D_800EEEAF[];
 extern u8 D_800EEEB0[FUNC_800B2D0C_UNK_COUNT];
 extern s32 D_800EEEB8;
 extern u8 *D_800EEEBC;
@@ -1409,7 +1398,6 @@ extern func_800B2A84_List *D_800EEC48;
 extern func_800B2A84_List *D_800EEC4C;
 extern func_800B2A84_List *D_800EEC50;
 extern s8 D_800EEC54;
-extern func_800B2A84_List *D_800EEC58;
 extern s8 D_800EEC60;
 extern s8 D_800F05D8;
 extern s8 D_800F1B88;
@@ -1654,7 +1642,21 @@ void *func_800B2C58(void *task) {
     return func_800B2A84(D_800EEDC8, task);
 }
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object9", func_800B2C80);
+s32 func_800B2C80(func_800B2E04_arg0 *arg0) {
+    if (D_800EEEAF[arg0->unkF] != 0) {
+        return 0;
+    }
+    arg0->unkE--;
+    if (arg0->unkE == 0xFF) {
+        return 2;
+    }
+    D_800EEEAF[arg0->unkF] = 1;
+    if (arg0->unkF > D_800EEEAC) {
+        D_800EEEA8 = arg0;
+        D_800EEEAC = arg0->unkF;
+    }
+    return 0;
+}
 
 static void func_800B2D0C(void) {
     s32 i;
@@ -1858,7 +1860,20 @@ void func_800B3470(void) {
     D_800EEED4 = 0;
 }
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object9", func_800B34B0);
+void func_800B34B0(void) {
+    s32 i;
+
+    if (D_800EEED4 != 0) {
+        for (i = 1; i < 4; i++) {
+            if (!(D_800EEED4 & (1 << i))) {
+                sndDisableReverb(i);
+            }
+        }
+    } else {
+        sndDisableReverb(0);
+    }
+    sndSetMasterVolume(0x7F);
+}
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object9", func_800B3534);
 
