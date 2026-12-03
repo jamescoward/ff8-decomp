@@ -214,6 +214,7 @@ s32 func_800B724C(func_800B789C_node *arg0);
 func_800B8A98_Node *func_800B88A0(func_800B88A0_arg0 *arg0);
 func_800B8A98_Node *func_800B890C(func_800B88A0_arg0 *arg0);
 s32 func_800B8944(func_800B88A0_arg0 *arg0, func_800B8A98_Node **arg1, s32 arg2);
+s32 func_800B89F4(func_800B88A0_arg0 *arg0, func_800B8A98_Node **arg1, s32 arg2, s32 arg3);
 
 static func_800B8754_entry *func_800B8754(func_800B8798_arg0 *arg0);
 static void func_800B8B98(s32 arg0, func_800B8A98_Node **arg1);
@@ -1091,12 +1092,12 @@ func_800B8A98_Node *func_800B88A0(func_800B88A0_arg0 *arg0) {
  * @param count Number of links to follow.
  * @return The node reached after traversal, or NULL if a null link is hit.
  */
-s32 func_800B88E0(s32 node, s32 count) {
+func_800B8A98_Node *func_800B88E0(func_800B8A98_Node *node, s32 count) {
     s32 i = 0;
     if (count <= 0) goto end;
 loop:
-    if (node == 0) goto end;
-    node = *(s32 *)node;
+    if (node == NULL) goto end;
+    node = node->unk0;
     i++;
     if (i < count) goto loop;
 end:
@@ -1144,14 +1145,33 @@ s32 func_800B8944(func_800B88A0_arg0 *arg0, func_800B8A98_Node **arg1, s32 arg2)
     return 0;
 }
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object10", func_800B89F4);
+s32 func_800B89F4(func_800B88A0_arg0 *arg0, func_800B8A98_Node **arg1, s32 arg2, s32 arg3) {
+    func_800B8A98_Node *node;
+    func_800B8A98_Node *prev;
+
+    if (*arg1 == NULL) {
+        *arg1 = func_800B890C(arg0);
+        if (*arg1 == NULL) {
+            return 0;
+        }
+    }
+    node = func_800B88A0(arg0);
+    if (node != NULL) {
+        prev = func_800B88E0(*arg1, arg2 - 1);
+        node->unk0 = prev->unk0;
+        node->unk4 = arg3;
+        prev->unk0 = node;
+        return arg3;
+    }
+    return 0;
+}
 
 s32 func_800B8A98(s32 arg0, func_800B8A98_Node **arg1, s32 arg2) {
     func_800B8A98_Node *prev;
     func_800B8A98_Node *victim;
     s32 result;
 
-    prev = (func_800B8A98_Node *)func_800B88E0((s32)*arg1, arg2 - 1);
+    prev = func_800B88E0(*arg1, arg2 - 1);
     if (prev != NULL) {
         victim = prev->unk0;
         if (victim != NULL) {
@@ -1181,10 +1201,10 @@ s32 func_800B8A98(s32 arg0, func_800B8A98_Node **arg1, s32 arg2) {
  * @param a2 Mode parameter for func_800B88E0.
  * @return Word at result+4 if found, or 0.
  */
-s32 func_800B8B28(s32 a0, s32 *a1, s32 a2) {
-    s32 result = (s32)func_800B88E0(*a1, a2);
-    if (result != 0) {
-        return *(s32 *)(result + 4);
+s32 func_800B8B28(s32 a0, func_800B8A98_Node **a1, s32 a2) {
+    func_800B8A98_Node *result = func_800B88E0(*a1, a2);
+    if (result != NULL) {
+        return result->unk4;
     }
     return 0;
 }
