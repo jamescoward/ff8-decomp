@@ -1,20 +1,50 @@
 #include "common.h"
 #include "game.h"
 #include "battle.h"
+#include "battle/bc_object16.h"
 #include "battle/bc_object18.h"
 #include "battle/bc_object20.h"
 #include "battle/bc_object19.h"
+#include "battle/bc_object21.h"
+#include "psxsdk/libetc.h"
 
 #define FUNC_800D6FA8_ARG0_BASE 3
 
 void func_800D6D80(void);
 static void func_800D6FA8(s32 arg0);
 
+typedef struct {
+    /** 0x00 */ u8 pad00[0x34];
+    /** 0x34 */ s16 unk34;
+    /** 0x36 */ s16 unk36;
+    /** 0x38 */ u8 pad38[0xC];
+    /** 0x44 */ s16 unk44;
+    /** 0x46 */ s16 unk46;
+} func_800D6D00_scratch;
+
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object19", func_800D6AF4);
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object19", func_800D6BAC);
 
+#ifdef NON_MATCHING
+void func_800D6D00(void *arg0, TSPRT *arg1) {
+    func_800D6D00_scratch *spad;
+    s32 unk34;
+    s32 unk36;
+
+    spad = (func_800D6D00_scratch *)getScratchAddr(0xE4);
+    unk34 = spad->unk34;
+    unk36 = spad->unk36;
+    spad->unk46 = 0;
+    spad->unk44 = 0x4C;
+    arg1 = func_800CEDF8(arg0, arg1, unk34, unk36);
+    spad->unk44 = 0x4D;
+    arg1 = func_800CEDF8(arg0, arg1, unk34 + 0x72, unk36);
+    func_800DEB4C(arg0, arg1, 0x15);
+}
+#else
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object19", func_800D6D00);
+#endif
 
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object19", func_800D6D80);
