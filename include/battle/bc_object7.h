@@ -50,8 +50,8 @@ void func_800B0054(void);
 
 u8 *func_800B0074(s32);
 
-void func_800B00A8(void);
+u8 * func_800B00A8(void);
 
-void func_800B00C8(void);
+u8 * func_800B00C8(void);
 
 #endif /* BC_OBJECT7_H */

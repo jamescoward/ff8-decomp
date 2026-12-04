@@ -42,7 +42,7 @@ static void func_801E58EC(s32 a0, s32 a1);
 static void func_801E5918(s32 a0, s32 a1, s32 a2);
 static u8  *func_801E59A0(s32 a0);
 static u8  *func_801E59CC(s32 a0);
-static void func_801E61A0(u8 *text, s32 data, s32 value, s32 x, s32 y);
+static void * func_801E61A0(u8 *text, s32 data, s32 value, s32 x, s32 y);
 static s32  func_801E67A8(s32 a0, s32 a1, s32 a2, s32 a3, s32 arg4);
 
 /** @brief Config menu entry point — delegates to func_801F798C. */
@@ -170,7 +170,7 @@ INCLUDE_ASM("asm/ovl/menucfg/nonmatchings/menucfg", func_801E59F8);
  * @param x X position of the panel.
  * @param y Y position of the panel.
  */
-static void func_801E61A0(u8 *text, s32 data, s32 value, s32 x, s32 y)
+static void * func_801E61A0(u8 *text, s32 data, s32 value, s32 x, s32 y)
 {
     MenuDisplayConfig *s = &g_menuDisplayCfg;
     s32 xoff = x + 10;
@@ -188,7 +188,7 @@ static void func_801E61A0(u8 *text, s32 data, s32 value, s32 x, s32 y)
     s->windowBackgroundRect.y = y;
     s->windowBackgroundRect.h = 22;
 
-    DrawMenuWindow(data, value, ONE, g_menuTint[MENU_TINT_NORMAL]);
+    return DrawMenuWindow(data, value, ONE, g_menuTint[MENU_TINT_NORMAL]);
 }
 
 INCLUDE_ASM("asm/ovl/menucfg/nonmatchings/menucfg", func_801E625C);

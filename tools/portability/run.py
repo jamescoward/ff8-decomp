@@ -26,6 +26,7 @@ CHECKS = [
     ("arg_order", False),
     ("decl_check", False),
     ("narrow_args", False),
+    ("void_returns", True),
 ]
 
 

@@ -292,8 +292,8 @@ void func_801E6060(u8 *a0) {
 /**
  * @brief Wrapper that calls GetCardCount.
  */
-void func_801E60C4(s32 card) {
-    GetCardCount(card);
+int func_801E60C4(s32 card) {
+    return GetCardCount(card);
 }
 
 /** @brief Call addItemToInventory then func_800370AC with same argument. */
@@ -428,7 +428,7 @@ INCLUDE_ASM("asm/ovl/menuext/nonmatchings/menuext", func_801E7D88);
  * @param a3 X position for the display configuration
  * @param arg5 Y position for the display configuration
  */
-void func_801E7E38(u8 *a0, s32 a1, s32 a2, s32 a3, s32 arg5) {
+void *func_801E7E38(u8 *a0, s32 a1, s32 a2, s32 a3, s32 arg5) {
     s32 cfg = (s32)&g_menuDisplayCfg;
     *(u8 *)(cfg + 0x10) = 0x55;
     *(u8 *)(cfg + 0x11) = 0;
@@ -442,7 +442,7 @@ void func_801E7E38(u8 *a0, s32 a1, s32 a2, s32 a3, s32 arg5) {
     *(s16 *)(cfg + 0x14) = *(u16 *)(a0 + 0x3A);
     *(s32 *)(cfg + 0x20) = (s32)(a0 + 0x28);
     {
-        func_801EFBB4(a1, a2, func_801E7D88);
+        return func_801EFBB4(a1, a2, func_801E7D88);
     }
 }
 

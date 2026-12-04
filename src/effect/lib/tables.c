@@ -87,8 +87,8 @@ void effectPoseTablesRelocate(EffectPoseTables *tables) {
 }
 
 /** @brief Start @p task as a child of @p owner and seed its script fields. */
-void effectStartChildScript(EffectEntity *owner, void *task, void *arg, s16 stopFrame,
-                            s16 a, s16 b) {
+EffectDrawScript *effectStartChildScript(EffectEntity *owner, void *task, void *arg, s16 stopFrame,
+                                        s16 a, s16 b) {
     EffectDrawScript *child =
         effectSpawnTask(&g_effectChildPool, task, sizeof(EffectDrawScript), owner);
 
@@ -96,4 +96,5 @@ void effectStartChildScript(EffectEntity *owner, void *task, void *arg, s16 stop
     child->stopFrame = stopFrame;
     child->unk29C = b;
     child->unk29E = a;
+    return child;
 }

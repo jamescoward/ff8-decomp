@@ -1127,8 +1127,8 @@ void func_800B86C0(u8 *a0, u8 *a1, u8 *a2, s32 a3) {
 void func_800B8BEC(void);
 void func_800B8E2C(void);
 
-void func_800B872C(func_800B872C_arg0 *arg0) {
-    func_800B8B60(arg0->unk0, &arg0->unk4);
+int func_800B872C(func_800B872C_arg0 *arg0) {
+    return func_800B8B60(arg0->unk0, &arg0->unk4);
 }
 
 
@@ -1177,8 +1177,8 @@ void func_800B8798(func_800B8798_arg0 *a0, s32 a1) {
  *
  * @param a0 Pointer to a structure with a word at +0 and data at +4.
  */
-void func_800B87E4(s32 *a0) {
-    func_800B8B28(*a0, (s32)a0 + 4, 1);
+int func_800B87E4(s32 *a0) {
+    return func_800B8B28(*a0, (s32)a0 + 4, 1);
 }
 
 /**

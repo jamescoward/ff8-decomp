@@ -557,10 +557,10 @@ void func_800DF794(void) {
  * @param a0 Second animation parameter.
  * @param a1 First animation parameter.
  */
-void func_800DF7C8(s32 a0, s32 a1) {
+int func_800DF7C8(s32 a0, s32 a1) {
     storeGpuPacket(a1);
     addPrimitive(a0);
-    getDisplayListHead();
+    return getDisplayListHead();
 }
 
 /** @brief Wrapper for setDialogTextOrigin. */

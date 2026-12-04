@@ -142,6 +142,6 @@ s32 drawNumberMenuTint(s32 ot, s32 sprt, s32 x, s32 value, s32 clut) {
  * @param x Packed position: the right edge x in the low half, y in the high half.
  * @param value Number to draw.
  */
-void drawNumberMenuTintDefault(s32 ot, s32 sprt, s32 x, s32 value) {
-    drawNumber((P_TAG *)ot, (SPRT *)sprt, x, value, g_menuTint[MENU_TINT_NORMAL], 7);
+void * drawNumberMenuTintDefault(s32 ot, s32 sprt, s32 x, s32 value) {
+    return drawNumber((P_TAG *)ot, (SPRT *)sprt, x, value, g_menuTint[MENU_TINT_NORMAL], 7);
 }

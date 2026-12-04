@@ -1,0 +1,25 @@
+# void_returns findings that aren't fixed yet, one per line: the finding, then # and why.
+# See tools/portability/void_returns.py and tools/portability/run.py. Remove a line once its
+# finding is fixed; don't add lines for new code.
+battle func_800AD564 src/battle/bc_object6.c # returning func_800B0398's pointer needs battle/bc_object9.h, and including it here changes the code (see decl_check.txt)
+battle func_800B8798 src/battle/bc_object10.c # returns the list node or NULL in $v0; writing both returns changes the code
+battle func_800CFF2C src/battle/bc_object17.c # ends in applyButtonRemapTranslation, whose declarations disagree (u16 vs int, see narrow_args.txt)
+battle func_800CFF54 src/battle/bc_object17.c # ends in applyButtonRemapTranslation, whose declarations disagree (u16 vs int, see narrow_args.txt)
+battle func_800CFF7C src/battle/bc_object17.c # ends in applyButtonRemapTranslation, whose declarations disagree (u16 vs int, see narrow_args.txt)
+menugf func_801E6B3C src/menu/menugf/menugf.c # ends in func_801F0A34, which is void too and ends in an if/else of two calls; fix that chain first
+menugf func_801E6D20 src/menu/menugf/menugf.c # returning func_801F4EA8's pointer needs menumain2b.h's prototype in scope, which changes the code (see decl_check.txt)
+menupty func_801E72BC src/menu/menupty/menupty.c # ends in func_801F4274, which has no prototype here; the callers keep its pointer in s32, retype them first
+menupty func_801E7A1C src/menu/menupty/menupty.c # returning func_801E79F8 from both branches changes the code
+menupty func_801E9074 src/menu/menupty/menupty.c # ends in func_801F4274, which has no prototype here; the callers keep its pointer in s32, retype them first
+menusav func_801E58C0 src/menu/menusav/menusav.c # ends in func_801F4274, which has no prototype in menusav.c; the callers keep its pointer in s32, retype them first
+menusav func_801E591C src/menu/menusav/menusav.c # ends in func_801F4274, which has no prototype in menusav.c; the callers keep its pointer in s32, retype them first
+menusav func_801E5978 src/menu/menusav/menusav.c # ends in func_801F4274, which has no prototype in menusav.c; the callers keep its pointer in s32, retype them first
+menusav func_801E59D4 src/menu/menusav/menusav.c # ends in func_801F4274, which has no prototype in menusav.c; the callers keep its pointer in s32, retype them first
+menusav func_801E5A30 src/menu/menusav/menusav.c # ends in func_801F4274, which has no prototype in menusav.c; the callers keep its pointer in s32, retype them first
+menusav func_801E5A8C src/menu/menusav/menusav.c # ends in func_801F4274, which has no prototype in menusav.c; the callers keep its pointer in s32, retype them first
+menusav func_801E5B70 src/menu/menusav/menusav.c # ends in func_801F4274, which has no prototype in menusav.c; the callers keep its pointer in s32, retype them first
+menusav func_801E61C0 src/menu/menusav/menusav.c # returning func_8002B898's pointer needs ui/window.h's prototype in scope, which changes the code (see decl_check.txt)
+menusav func_801E6860 src/menu/menusav/menusav.c # ends in func_801F4274, which has no prototype in menusav.c; the callers keep its pointer in s32, retype them first
+menusav func_801E68BC src/menu/menusav/menusav.c # ends in func_801F4274, which has no prototype in menusav.c; the callers keep its pointer in s32, retype them first
+menusav func_801E9D84 src/menu/menusav/menusav.c # ends in func_801E9CD4, which is still asm in menusav
+world func_8009D864 src/world/we_object2.c # $v0 is getDialogChoice's result or the -1 just loaded; no single return expresses that without changing the code
