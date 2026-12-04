@@ -18,13 +18,6 @@
 #define FUNC_800D706C_NAME_PADDING 14
 #define FUNC_800D706C_BOX_PADDING 21
 
-#define FUNC_800D7110_X_BASE 122
-#define FUNC_800D7110_Y_BASE 204
-#define FUNC_800D7110_LINE_HEIGHT 13
-#define FUNC_800D7110_HEIGHT_PADDING 12
-#define FUNC_800D7110_COUNT_MAX 15
-#define FUNC_800D7110_COUNT_MASK 0xF
-
 typedef struct {
     /** 0x00 */ u8 unk0;
     /** 0x01 */ u8 unk1;
@@ -296,16 +289,16 @@ static void func_800D7110(func_800D7110_arg0 *arg0) {
     s32 width = func_800D706C(arg0->unk24);
     s32 n;
 
-    arg0->unk10 = FUNC_800D7110_X_BASE - width;
-    arg0->unk11 = FUNC_800D7110_Y_BASE - count * FUNC_800D7110_LINE_HEIGHT;
+    arg0->unk10 = 122 - width;
+    arg0->unk11 = 204 - count * 13;
     arg0->unk13 = width;
-    arg0->unk12 = count * FUNC_800D7110_LINE_HEIGHT + FUNC_800D7110_HEIGHT_PADDING;
+    arg0->unk12 = count * 13 + 12;
     if (count & 1) {
         arg0->unk11--;
         arg0->unk12++;
     }
-    n = count < 0 ? 0 : count > FUNC_800D7110_COUNT_MAX ? FUNC_800D7110_COUNT_MAX : count;
-    arg0->unk18 = (arg0->unk18 & ~FUNC_800D7110_COUNT_MASK) | (n & FUNC_800D7110_COUNT_MASK);
+    n = count < 0 ? 0 : count > 15 ? 15 : count;
+    arg0->unk18 = (arg0->unk18 & ~0xF) | (n & 0xF);
 }
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object19", func_800D71DC);
