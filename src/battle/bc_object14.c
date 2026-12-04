@@ -26,7 +26,7 @@ extern u8 D_800F02F4[];
 void sndEnableReverb(s32);
 void sndDisableReverb(s32);
 void func_8009B6B0(void);
-void func_800C58D8(u16 *arg0, s32 arg1, s32 arg2);
+static void func_800C58D8(u16 *arg0, s32 arg1, s32 arg2);
 static void func_800C5848(u16 *arg0, s32 arg1, s32 arg2);
 static void func_800C599C(u16 *arg0, s32 arg1);
 void func_800C5D28(BattleEffectSlot *arg0);
@@ -242,7 +242,24 @@ static void func_800C5848(u16 *arg0, s32 arg1, s32 arg2) {
     }
 }
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object14", func_800C58D8);
+static void func_800C58D8(u16 *arg0, s32 arg1, s32 arg2) {
+    SVECTOR vec;
+    func_800C5848_unk0 *unk0;
+    // Adding the offset to arg0 held as an integer is needed for the match, &arg0[arg1] does not match.
+    u16 *index = (u16 *)(arg1 * 2 + (s32)arg0);
+
+    if (*index != 0) {
+        unk0 = (func_800C5848_unk0 *)&arg0[*index];
+        vec.vx = unk0->unk0;
+        vec.vy = unk0->unk2 + FUNC_800C5848_UNK_BIAS;
+        vec.vz = unk0->unk4;
+        vec.pad = unk0->unk6;
+        func_800BB140(&vec, unk0->unk0, vec.vy - arg2);
+        vec.pad = arg2;
+        vec.vy -= arg2;
+        func_800BB140(&vec, unk0->unk0, unk0->unk2 + FUNC_800C5848_UNK_BIAS + unk0->unk6 - arg2);
+    }
+}
 
 static void func_800C599C(u16 *arg0, s32 arg1) {
     func_800C599C_unk0 *node;
