@@ -107,8 +107,8 @@ extern void func_800A5D10(void);
 extern s32 getFieldTextSpeed(void); /* defined u16 in 283B0.c; read full-width here */
 extern s32  sndProcessAudio(s32 a, s32 b);
 extern s32  sndGetStatus(void);
-extern s32  getScrollState(s32 key, u8 *p18, s32 *p1C, s32 *p20, s32 *p24, s32 *p28);
-extern void func_8009CDC4(s32 a, s32 b);
+extern s32  getScrollState(s8 key, u8 *p18, s32 *p1C, s32 *p20, s32 *p24, s32 *p28);
+extern void func_8009CDC4(s32 a, s8 b);
 extern void func_8009CE40(void);
 extern s32  func_8009D7D8(s32 a);
 extern void func_8009C478(s32 *src, s32 x, s32 y);
