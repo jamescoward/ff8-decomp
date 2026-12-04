@@ -118,11 +118,14 @@ extern s8 D_800F1A2C;
 
 void func_800B8314(void);
 void func_800B7D58(s16 *arg0, s16 *arg1, float *arg2, s32 arg3);
+s32 func_800B7FD4(s16 arg0, s16 *arg1, s16 *arg2, float *arg3, s32 arg4);
 void func_800BABC0(u8 *arg0, u32 arg1);
 s32 func_800B8B60(s32 a0, s32 *a1);
 void *func_8013E000(s32);
 void func_800B5748(BattleEffectSlot *arg0, s32 arg1);
 static void func_800B59CC(BattleEffectSlot *arg0, s32 arg1);
+static func_800B7C48_vec *func_800B8248(s16 arg0, s16 *arg1, s16 *arg2, s16 *arg3, s16 *arg4, s32 arg5,
+                                         float *arg6, float *arg7, float *arg8, func_800B7C48_vec *arg9);
 
 // Private typedefs/structs
 typedef struct func_800B5B48_arg0 {
@@ -1034,7 +1037,13 @@ void func_800B81B4(s16 *arg0, s16 *arg1, s16 *arg2, s16 *arg3, s32 arg4, float *
     func_800B7D58(arg0, arg3, arg7, arg4);
 }
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object10", func_800B8248);
+static func_800B7C48_vec *func_800B8248(s16 arg0, s16 *arg1, s16 *arg2, s16 *arg3, s16 *arg4, s32 arg5,
+                                         float *arg6, float *arg7, float *arg8, func_800B7C48_vec *arg9) {
+    arg9->unk0 = func_800B7FD4(arg0, arg1, arg2, arg6, arg5);
+    arg9->unk2 = func_800B7FD4(arg0, arg1, arg3, arg7, arg5);
+    arg9->unk4 = func_800B7FD4(arg0, arg1, arg4, arg8, arg5);
+    return arg9;
+}
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object10", func_800B8314);
 
