@@ -2162,4 +2162,27 @@ s32 func_800B42B4(func_800B42B4_arg0 *arg0) {
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object9", func_800B44D8);
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object9", func_800B4920);
+s32 func_800B4920(func_800B42B4_arg0 *arg0) {
+    struct func_800B42B4_arg1 *unk10;
+    BattleEffectSlot *slot;
+
+    unk10 = arg0->unk10;
+    slot = &D_800EF2D0[unk10->unk8];
+
+    switch (arg0->unkD) {
+    case 0:
+        if (slot->unk5 != 0) {
+            return 0;
+        }
+        func_800C63D4(slot, 5);
+        arg0->unkD++;
+        break;
+    case 1:
+        if (slot->unk5 != 0) {
+            return 0;
+        }
+        unk10->unk1 = 0xFF;
+        return 2;
+    }
+    return 0;
+}
