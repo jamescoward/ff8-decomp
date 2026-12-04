@@ -7,7 +7,7 @@
 
 typedef struct {
     /** 0x0 */ s32 unk0;
-    /** 0x4 */ s32 unk4;
+    /** 0x4 */ u32 unk4;
     /** 0x8 */ s16 unk8;
     /** 0xA */ s16 unkA;
     /** 0xC */ u8 unkC[4];
@@ -44,6 +44,8 @@ extern D_80103420_Struct D_80103420[];
 
 extern void func_800D0F74(void);
 extern void func_800D0814(s32 arg0, s32 arg1);
+
+void func_800D0760(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 
 s32 func_800D0EF8(void);
 

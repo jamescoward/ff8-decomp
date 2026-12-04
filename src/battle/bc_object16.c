@@ -7,6 +7,7 @@
 #include "battle/bc_object9.h"
 #include "battle/bc_object14.h"
 #include "battle/bc_object17.h"
+#include "btl_anim.h"
 #include "ui/dialog.h"
 #include "ui/icon.h"
 #include "ui/text.h"
@@ -54,6 +55,7 @@ void func_800CF0B0(s32 arg0, RECT *arg1, RECT *arg2);
 static s32 func_800CC360(ParticleEntry *p);
 static s32 func_800CD1C0(ParticleEntry *p);
 static s32 func_800CDB94(ParticleEntry *p);
+static u8 *func_800CF418(u32 *arg0, u8 *arg1, s32 arg2, s32 arg3);
 
 typedef struct {
     /** 0x00 */ u8 pad0[0x1E];
@@ -739,7 +741,36 @@ DR_AREA *func_800CF060(u32 *arg0, DR_AREA *arg1, RECT *arg2) {
     return result;
 }
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object16", func_800CF0B0);
+void func_800CF0B0(s32 arg0, RECT *arg1, RECT *arg2) {
+    s32 a;
+    s32 xy;
+    u32 w;
+    u32 h;
+    s32 scale;
+
+    a = abs(arg0);
+    if (a == 0x1000) {
+        xy = *(s32 *)&arg1->x;
+        w = *(u32 *)&arg1->w;
+        *(s32 *)&arg2->x = xy;
+        *(u32 *)&arg2->w = w;
+        return;
+    }
+    xy = *(s32 *)&arg1->x;
+    w = arg1->w;
+    h = arg1->h;
+    if (arg0 > 0) {
+        scale = g_animCurveFadeIn[arg0 >> 6];
+        scale = 64 - scale;
+    } else {
+        scale = g_animCurveFadeOut[a / 64];
+    }
+    *(s32 *)&arg2->x = xy;
+    w = (scale * w) >> 6;
+    h = (scale * h) >> 6;
+    arg2->w = w;
+    arg2->h = h;
+}
 
 #ifdef NON_MATCHING
 TSPRT *func_800CF164(u32 *arg0, TSPRT *arg1, RECT *arg2, s32 arg3) {
@@ -858,7 +889,33 @@ void func_800CF40C(s32 a0) {
     *(s32 *)D_800FB43C = a0;
 }
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object16", func_800CF418);
+static u8 *func_800CF418(u32 *arg0, u8 *arg1, s32 arg2, s32 arg3) {
+    DR_TWIN *twin;
+    DR_OFFSET *offset;
+    DR_AREA *area;
+
+    twin = (DR_TWIN *)arg1;
+    setlen(twin, 2);
+    twin->code[0] = TEXWINDOW_OFF;
+    twin->code[1] = 0;
+    addPrimFast(arg0, twin);
+    arg1 += sizeof(DR_TWIN);
+
+    offset = (DR_OFFSET *)arg1;
+    setlen(offset, 2);
+    offset->code[0] = get_ofs(arg2, arg3);
+    offset->code[1] = 0;
+    addPrimFast(arg0, offset);
+    arg1 += sizeof(DR_OFFSET);
+
+    area = (DR_AREA *)arg1;
+    setlen(area, 2);
+    area->code[0] = get_cs(arg2, arg3);
+    area->code[1] = get_ce(arg2 + 319, arg3 + 215);
+    addPrimFast(arg0, area);
+
+    return arg1 + sizeof(DR_AREA);
+}
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object16", func_800CF4D4);
 

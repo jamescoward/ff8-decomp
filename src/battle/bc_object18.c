@@ -15,7 +15,6 @@ extern u8 D_80102E40[];
 extern u8 D_80102E70[];
 extern u8 D_80102E78[];
 extern u8 D_80103240[];
-extern u8 D_80103420[];
 extern u8 D_8007873E[];
 void func_800D0760(s32, s32, s32, s32);
 void func_800D18B0(void);
@@ -45,6 +44,17 @@ typedef struct {
 } D_80102F30_Struct;
 
 extern D_80102F30_Struct D_80102F30;
+
+typedef struct {
+    /** 0x00 */ u8 pad00[0x49];
+    /** 0x49 */ u8 unk49;
+    /** 0x4A */ u8 pad4A[0x22];
+} D_80103420_Struct;
+
+extern D_80103420_Struct D_80103420[];
+
+TSPRT *func_800D1F70(u32 *arg0, TSPRT *arg1, D_80103420_Struct *arg2, s32 arg3, s32 arg4);
+TSPRT *func_800D2044(u32 *arg0, TSPRT *arg1, D_80103420_Struct *arg2, s32 arg3, s32 arg4);
 
 #define FUNC_800D5580_FLAG_2C_2 0x02
 #define FUNC_800D5580_FLAG_3_2 0x02
@@ -83,6 +93,13 @@ typedef struct {
     /** 0x00 */ u8 pad00[0x2D];
     /** 0x2D */ u8 unk2D;
 } func_800D4038_scratch;
+
+typedef struct {
+    /** 0x00 */ u8 pad00[0x1C];
+    /** 0x1C */ u16 unk1C;
+    /** 0x1E */ u8 pad1E[0xF];
+    /** 0x2D */ u8 unk2D;
+} func_800D3F78_scratch;
 
 typedef struct {
     /** 0x00 */ u8 pad00[0x2B];
@@ -202,6 +219,8 @@ typedef struct {
     /** 0x24 */ u8 pad24[0x10];
     /** 0x34 */ RECT unk34;
 } func_800D5840_scratch;
+
+#define FUNC_800D3F78_FLAG_1C_4 0x04
 
 #define FUNC_800D3344_BIT_COUNT 64
 
@@ -329,7 +348,24 @@ s32 func_800D33C0(s32 val) {
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object18", func_800D33F8);
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object18", func_800D365C);
+TSPRT *func_800D365C(u32 *arg0, TSPRT *arg1) {
+    D_80103420_Struct *entry;
+    s32 i;
+    s32 y;
+
+    entry = D_80103420;
+    i = 0;
+    y = 0;
+    for (; i < 3; i++) {
+        if (entry->unk49 != 0) {
+            arg1 = func_800D1F70(arg0, arg1, entry, 0xE3, y + 0xAC);
+            arg1 = func_800D2044(arg0, arg1, entry, 0x103, y + 0xAC);
+            y += 0xD;
+        }
+        entry++;
+    }
+    return arg1;
+}
 
 /**
  * @brief Clamp a0 and call getMenuString with offset.
@@ -546,7 +582,30 @@ INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object18", func_800D3EE8);
 void func_800D3F70(void) {
 }
 
+#ifdef NON_MATCHING
+void func_800D3F78(void) {
+    func_800D3F78_scratch *spad;
+    s32 index;
+
+    spad = (func_800D3F78_scratch *)getScratchAddr(0xE4);
+    D_80103308.unk2B = 0x17;
+    D_80103308.unk24 = 0;
+    spad->unk1C &= ~FUNC_800D3F78_FLAG_1C_4;
+    D_80103338 = NULL;
+    spad->unk2D = 4;
+    D_80103338 = NULL;
+    func_800D0760(0, 0, 0, -1);
+    func_800D5C28(2, NULL, NULL, NULL);
+    func_800CED0C(0);
+    index = D_80103308.unk14;
+    if (index >= 0) {
+        D_80103308.unk04 = &g_battleChars.chars[index].abilityCommands[0];
+        D_80103308.unk08 = &g_battleChars.chars[index].limitBreakCommand;
+    }
+}
+#else
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object18", func_800D3F78);
+#endif
 
 #ifdef NON_MATCHING
 void func_800D4038(s32 arg0) {
@@ -1313,6 +1372,6 @@ BattleCommandArgument* func_800D6AC8(s32 index) {
  *
  * @return Always 0xA2.
  */
-s32 func_800D6AEC(void) {
+s32 func_800D6AEC(s32 arg0) { // unused, but the caller passes it in a0 and only matches when it does
     return 0xA2;
 }

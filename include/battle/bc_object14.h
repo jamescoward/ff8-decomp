@@ -6,6 +6,7 @@
 #include "battle/bc_object11.h"
 
 #define BATTLE_SLOT_FLAG_UNK08 0x8
+#define BATTLE_SLOT_UNK02_FLAG_UNK10 0x10
 
 void func_800C65A8(void);
 
@@ -20,6 +21,8 @@ void func_800C52D0(s32 a0, void *(*a1)(s32));
 
 /** @brief Clear @c D_800F1B90 and register the callback with mode 1. */
 void func_800C5304(s32 a0, void *(*a1)(s32));
+
+void func_800C5338(s32 arg0);
 
 void func_800C550C(BattleEffectSlot *arg0, s32 arg1, s32 arg2);
 

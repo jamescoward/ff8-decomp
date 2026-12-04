@@ -54,6 +54,14 @@ typedef struct {
 } func_800B3164_arg0;
 
 typedef struct {
+    /** 0x00 */ u8 pad0[0xC];
+    /** 0x0C */ u8 unkC;
+    /** 0x0D */ u8 padD[3];
+    /** 0x10 */ void *unk10;
+    /** 0x14 */ u8 *unk14;
+} func_800B2F3C_arg0;
+
+typedef struct {
     /** 0x00 */ s16 unk0;
     /** 0x02 */ s16 unk2;
     /** 0x04 */ u8 pad4[0xC];
@@ -80,6 +88,8 @@ static void func_800B2D0C(void);
 static func_800B2A84_List *func_800B2C14(void);
 static func_800B2A84_List *func_800B4248(void);
 static void func_800B3738(void);
+
+static s32 func_800B2F3C(func_800B2F3C_arg0 *arg0);
 
 struct func_800B42B4_arg1 {
     /** 0x00 */ u8 pad0;
@@ -1386,7 +1396,6 @@ extern func_800B2A84_List D_800EEDD8[];
 extern u8 D_800EEDE8[];
 extern func_800B2A84_List D_800EF020;
 extern u8* D_800EEED0;
-extern u8 D_800EEED4;
 extern func_800B42B4_unk78 D_800EEEE0[];
 extern func_800B42B4_unk74 D_800EF030[];
 extern u8 D_800EEC68[];
@@ -1726,8 +1735,24 @@ void func_800B2EDC(void) {
     func_800DF8A4(3, 0);
 }
 
-void func_800B2F3C(void);
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object9", func_800B2F3C);
+static s32 func_800B2F3C(func_800B2F3C_arg0 *arg0) {
+    switch (arg0->unkC) {
+    case 0:
+        func_800C5304(0xA3, arg0->unk10);
+        arg0->unkC++;
+        break;
+    case 1:
+        if (D_800F1B90 >= 0) {
+            func_800BB084(arg0->unk10);
+            arg0->unkC++;
+        }
+        break;
+    case 2:
+        *arg0->unk14 = 0xFF;
+        return 2;
+    }
+    return 0;
+}
 
 /**
  * @brief Allocate handler for func_800B2F3C and store entity pointers.
@@ -2163,4 +2188,27 @@ s32 func_800B42B4(func_800B42B4_arg0 *arg0) {
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object9", func_800B44D8);
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object9", func_800B4920);
+s32 func_800B4920(func_800B42B4_arg0 *arg0) {
+    struct func_800B42B4_arg1 *unk10;
+    BattleEffectSlot *slot;
+
+    unk10 = arg0->unk10;
+    slot = &D_800EF2D0[unk10->unk8];
+
+    switch (arg0->unkD) {
+    case 0:
+        if (slot->unk5 != 0) {
+            return 0;
+        }
+        func_800C63D4(slot, 5);
+        arg0->unkD++;
+        break;
+    case 1:
+        if (slot->unk5 != 0) {
+            return 0;
+        }
+        unk10->unk1 = 0xFF;
+        return 2;
+    }
+    return 0;
+}

@@ -19,7 +19,10 @@ typedef struct {
     /** 0x04 */ u8 pad04[4];
     /** 0x08 */ u8 *(*unk08)(s32);
     /** 0x0C */ D_801032A0_unkC unk0C;
-    /** 0x14 */ u8 pad14[0x10];
+    /** 0x14 */ u8 pad14[6];
+    /** 0x1A */ u8 unk1A;
+    /** 0x1B */ u8 pad1B[8];
+    /** 0x23 */ u8 unk23;
     /** 0x24 */ u8 unk24;
     /** 0x25 */ u8 pad25[0xF];
     /** 0x34 */ u8 unk34[1]; // indexed up to the count at 0x24, so it runs past this size

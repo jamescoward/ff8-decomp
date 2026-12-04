@@ -9,6 +9,13 @@ typedef struct {
     /** 0x4 */ s16 unk4;
 } func_800B7C48_vec;
 
+typedef struct {
+    /** 0x0 */ s16 unk0 : 1;
+    /** 0x0 */ s16 unk1 : 5;
+    /** 0x0 */ s16 unk6 : 10;
+} func_800B717C_arg1;
+
+extern u8 *D_800F085C;
 extern u8 D_800F1A24;
 extern SVECTOR D_800E3D70;
 extern SVECTOR D_800E3D78;
@@ -19,8 +26,10 @@ void func_800B67D4(void);
 void func_800BAEDC(void);
 void func_800BAE6C(void);
 void func_800B7C48(void);
+void func_800B7D20(s32 arg0);
 void func_800B79B8(void);
 void func_800B789C(u16 *arg0, s32 arg1);
+s32 func_800B717C(s32 arg0, func_800B717C_arg1 arg1);
 void func_800B56B8(struct BattleEffectSlot *a0);
 void func_800B5C10(struct BattleEffectSlot *a0, s32 a1);
 void func_800B5C70(struct BattleEffectSlot *a0, s32 a1, s32 a2);

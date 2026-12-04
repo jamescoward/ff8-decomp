@@ -1,5 +1,6 @@
 #include "common.h"
 #include "battle/bc_object16.h"
+#include "battle/bc_object17.h"
 #include "battle/bc_object18.h"
 #include "battle/bc_object22.h"
 #include "game.h"
@@ -30,6 +31,17 @@ typedef struct {
     /** 0x34 */ s16 unk34;
     /** 0x36 */ s16 unk36;
 } func_800E075C_scratch;
+
+typedef struct {
+    /** 0x00 */ u8 pad00[0x34];
+    /** 0x34 */ s16 unk34;
+    /** 0x36 */ s16 unk36;
+    /** 0x38 */ s16 unk38;
+    /** 0x3A */ s16 unk3A;
+    /** 0x3C */ u8 pad3C[8];
+    /** 0x44 */ s16 unk44;
+    /** 0x46 */ s16 unk46;
+} func_800E173C_scratch;
 
 typedef struct {
     /** 0x00 */ u8 *unk00;
@@ -147,7 +159,36 @@ INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object22", func_800E1270);
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object22", func_800E1640);
 
+#ifdef NON_MATCHING
+static TSPRT *func_800E173C(u32 *arg0, TSPRT *arg1, s32 arg2, s32 arg3) {
+    func_800E173C_scratch *spad;
+    TSPRT *prim;
+    s32 x;
+    s32 y;
+    s32 width;
+
+    spad = (func_800E173C_scratch *)getScratchAddr(0xE4);
+    if (arg2 < 0) {
+        arg2 = 0;
+    }
+    width = arg2 * 48 / arg3;
+    x = 257;
+    y = 207;
+    spad->unk34 = x;
+    spad->unk36 = y;
+    spad->unk38 = x + width;
+    spad->unk3A = y + 3;
+    prim = func_800D2464(arg0, arg1, 0x38FF0000, 0x38FFF2F1);
+    spad->unk46 = 0;
+    spad->unk44 = 90;
+    prim = func_800CEDF8(arg0, prim, x, y - 1);
+    spad->unk46 = 0;
+    spad->unk44 = 111;
+    return func_800CEDF8(arg0, prim, x - 5, y - 7);
+}
+#else
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object22", func_800E173C);
+#endif
 
 /**
  * @brief Process entity through display pipeline.

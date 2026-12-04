@@ -57,6 +57,7 @@ static s32 func_800B9078(func_800B9078_arg0 *arg0);
 #define FUNC_800B6334_UNK0_FLAG_1000 0x1000
 #define FUNC_800B6334_UNK0_FLAG_2000 0x2000
 #define FUNC_800B6334_UNK0_FLAG_4000 0x4000
+#define FUNC_800B6334_UNK2_FLAG_8 0x8
 #define FUNC_800B6334_UNK8_FLAG_4 0x4
 #define FUNC_800B6334_UNK8_FLAG_10 0x10
 #define FUNC_800B6334_UNK8_FLAG_20 0x20
@@ -101,7 +102,6 @@ extern u8 D_800F1668[];
 extern u16 D_800F0854;
 extern u16 D_800F0856;
 extern u8 D_800F0858;
-extern u8 *D_800F085C;
 extern u8 *D_800F0860;
 extern u8 D_80170000[];
 extern u8 D_801E8000[];
@@ -116,16 +116,26 @@ extern u16 D_800F02F4;
 extern s16 D_800F1A1C;
 extern s8 D_800F1A2C;
 
-void func_800B5B48(void);
 void func_800B8314(void);
 void func_800B7D58(s16 *arg0, s16 *arg1, float *arg2, s32 arg3);
+s32 func_800B7FD4(s16 arg0, s16 *arg1, s16 *arg2, float *arg3, s32 arg4);
 void func_800BABC0(u8 *arg0, u32 arg1);
 s32 func_800B8B60(s32 a0, s32 *a1);
 void *func_8013E000(s32);
 void func_800B5748(BattleEffectSlot *arg0, s32 arg1);
 static void func_800B59CC(BattleEffectSlot *arg0, s32 arg1);
+static func_800B7C48_vec *func_800B8248(s16 arg0, s16 *arg1, s16 *arg2, s16 *arg3, s16 *arg4, s32 arg5,
+                                         float *arg6, float *arg7, float *arg8, func_800B7C48_vec *arg9);
 
 // Private typedefs/structs
+typedef struct func_800B5B48_arg0 {
+    /** 0x00 */ u8 pad0[0xC];
+    /** 0x0C */ BattleEffectSlot *unkC;
+    /** 0x10 */ s32 unk10;
+} func_800B5B48_arg0;
+
+static s32 func_800B5B48(func_800B5B48_arg0 *arg0);
+
 typedef struct func_800B49D8_arg0 {
     /** 0x00 */ u8 pad0[0x10];
     /** 0x10 */ struct func_800B49D8_entry *unk10;
@@ -143,6 +153,10 @@ typedef struct func_800B6334_arg0 {
     /** 0x00 */ union {
         u16 half;
         u32 word;
+        struct {
+            /** 0x00 */ u16 half;
+            /** 0x02 */ u16 unk2;
+        } halves;
     } unk0;
     /** 0x04 */ u8 pad4[4];
     /** 0x08 */ s32 unk8;
@@ -153,14 +167,16 @@ typedef struct func_800B6334_arg0 {
         u32 word;
         CVECTOR cv;
     } unk28;
-    /** 0x2C */ u8 pad2C[0x5C];
+    /** 0x2C */ u8 pad2C[0x48];
+    /** 0x74 */ EffectStruct *unk74;
+    /** 0x78 */ u8 pad78[0x10];
     /** 0x88 */ u8 *unk88;
 } func_800B6334_arg0;
 
 void func_800B5CB8(func_800B6334_arg0 *arg0);
 void func_800B5EC8(func_800B6334_arg0 *arg0);
 void func_800B6100(func_800B6334_arg0 *arg0);
-void func_800B6270(func_800B6334_arg0 *arg0);
+static void func_800B6270(func_800B6334_arg0 *arg0);
 
 typedef struct func_800B872C_arg0 {
     /** 0x00 */ s32 unk0;
@@ -580,7 +596,42 @@ static void func_800B59CC(BattleEffectSlot *arg0, s32 arg1) {
     arg0->unk8 = flags;
 }
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object10", func_800B5B48);
+static s32 func_800B5B48(func_800B5B48_arg0 *arg0) {
+    BattleEffectSlot *slot;
+    BattleEffectSlot *end;
+    s32 mask;
+    s32 val;
+
+    slot = arg0->unkC;
+    func_800B59CC(slot, arg0->unk10);
+    mask = BATTLE_SLOT_UNK8_FLAG_UNK10 | BATTLE_SLOT_UNK8_FLAG_UNK20 | BATTLE_SLOT_UNK8_FLAG_UNK40 |
+           BATTLE_SLOT_UNK8_FLAG_UNK80 | BATTLE_SLOT_UNK8_FLAG_UNK100 | BATTLE_SLOT_UNK8_FLAG_UNK400 |
+           BATTLE_SLOT_UNK8_FLAG_UNK1000 | BATTLE_SLOT_UNK8_FLAG_UNK2000 | BATTLE_SLOT_UNK8_FLAG_UNK20000 |
+           BATTLE_SLOT_UNK8_FLAG_UNK40000 | BATTLE_SLOT_UNK8_FLAG_UNK80000 | BATTLE_SLOT_UNK8_FLAG_UNK100000 |
+           BATTLE_SLOT_UNK8_FLAG_UNK2000000;
+    if (slot->unk02 & BATTLE_SLOT_UNK02_FLAG_UNK40) {
+        mask = BATTLE_SLOT_UNK8_FLAG_UNK20 | BATTLE_SLOT_UNK8_FLAG_UNK40 | BATTLE_SLOT_UNK8_FLAG_UNK80 |
+               BATTLE_SLOT_UNK8_FLAG_UNK100 | BATTLE_SLOT_UNK8_FLAG_UNK1000 | BATTLE_SLOT_UNK8_FLAG_UNK2000 |
+               BATTLE_SLOT_UNK8_FLAG_UNK80000;
+    }
+    val = arg0->unk10 & ~mask;
+    end = slot;
+    // Reading unkC again instead of using end is needed for the match.
+    slot = arg0->unkC->unk08C;
+    while (1) {
+        if (slot->flags & BATTLE_SLOT_FLAG_UNK02) {
+            func_800B59CC(slot, (slot->unk8 & mask) | val);
+        }
+        slot = slot->unk08C;
+        if (slot == end) {
+            break;
+        }
+        if (slot == NULL) {
+            break;
+        }
+    }
+    return 2;
+}
 
 /**
  * @brief Register entity callback or call initialization routine.
@@ -627,7 +678,22 @@ INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object10", func_800B5FD0);
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object10", func_800B6100);
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object10", func_800B6270);
+static void func_800B6270(func_800B6334_arg0 *arg0) {
+    u8 angle;
+
+    if (arg0->unk0.halves.unk2 & FUNC_800B6334_UNK2_FLAG_8) {
+        return;
+    }
+    if (arg0->unk74->unk0 != arg0->unk74->unk2 && arg0->unk74->unk0 != 8) {
+        return;
+    }
+    if (!(arg0->unk8 & FUNC_800B6334_UNK8_FLAG_200)) {
+        return;
+    }
+    angle = arg0->unk88[9];
+    arg0->unk88[9] = angle + 1;
+    arg0->unk22 = (-((rsin(angle << 8) + 0x1000) / 2 * 100) >> 12) - 200;
+}
 
 void func_800B6334(func_800B6334_arg0 *arg0) {
     s32 i;
@@ -856,7 +922,23 @@ s16 func_800B6D88(s32 a0) {
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object10", func_800B6DBC);
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object10", func_800B717C);
+s32 func_800B717C(s32 arg0, func_800B717C_arg1 arg1) {
+    s32 result = arg0;
+    s32 i;
+
+    if (arg1.unk1 > 0) {
+        for (i = 0; i < arg1.unk1; i++) {
+            result = rsin(result / 4);
+        }
+        return result;
+    } else if (arg1.unk1 < 0) {
+        // the loop counts down to match the original
+        for (i = 0; i > arg1.unk1; i--) {
+            result = ONE - rcos(result / 4);
+        }
+    }
+    return result;
+}
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object10", func_800B724C);
 
@@ -971,7 +1053,13 @@ void func_800B81B4(s16 *arg0, s16 *arg1, s16 *arg2, s16 *arg3, s32 arg4, float *
     func_800B7D58(arg0, arg3, arg7, arg4);
 }
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object10", func_800B8248);
+static func_800B7C48_vec *func_800B8248(s16 arg0, s16 *arg1, s16 *arg2, s16 *arg3, s16 *arg4, s32 arg5,
+                                         float *arg6, float *arg7, float *arg8, func_800B7C48_vec *arg9) {
+    arg9->unk0 = func_800B7FD4(arg0, arg1, arg2, arg6, arg5);
+    arg9->unk2 = func_800B7FD4(arg0, arg1, arg3, arg7, arg5);
+    arg9->unk4 = func_800B7FD4(arg0, arg1, arg4, arg8, arg5);
+    return arg9;
+}
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object10", func_800B8314);
 

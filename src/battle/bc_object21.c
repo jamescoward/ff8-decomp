@@ -25,6 +25,9 @@ extern s16 D_801031A0;
 extern s16 D_80103198[];
 extern u8 D_80103190[];
 extern u8 D_80103191[];
+void func_800DE0C0(void);
+void func_800DE6FC(void);
+void func_800DE8EC(u8 *arg0, s32 arg1);
 void func_800DF4E4(void);
 void func_800DF718(void);
 void func_800DF9A4(void);
@@ -52,6 +55,20 @@ typedef struct {
 } D_80103420_Struct;
 
 extern D_80103420_Struct D_80103420[];
+
+typedef struct {
+    /** 0x00 */ s16 unk0;
+    /** 0x02 */ s16 unk2;
+    /** 0x04 */ u8 pad04[0x13];
+    /** 0x17 */ u8 unk17;
+} func_800DEAA4_work;
+
+typedef struct {
+    /** 0x00 */ u8 pad00[0x1E];
+    /** 0x1E */ u16 unk1E;
+} func_800DEAA4_scratch;
+
+#define FUNC_800DEAA4_FLAG_1E_800 0x800
 
 #define FUNC_800DF16C_FLAG_14_8000 0x8000
 #define FUNC_800DF16C_FLAG_14_4000 0x4000
@@ -86,6 +103,18 @@ typedef struct {
     /** 0x46 */ s16 unk46;
 } func_800E01C8_scratch;
 
+typedef struct {
+    /** 0x00 */ s16 unk0;
+    /** 0x02 */ s16 unk2[32];
+    /** 0x42 */ s16 unk42;
+    /** 0x44 */ s16 unk44;
+    /** 0x46 */ s16 unk46;
+    /** 0x48 */ u8 pad48[0xE];
+    /** 0x56 */ u8 unk56;
+    /** 0x57 */ u8 unk57;
+    /** 0x58 */ s16 unk58;
+} func_800DDCC8_work;
+
 #define FUNC_800DDF98_UNK4_COUNT 8
 
 typedef struct {
@@ -100,8 +129,29 @@ typedef struct {
     /** 0x18 */ u8 unk18;
 } func_800DDF98_arg0;
 
+#define FUNC_800DE004_UNK1A_COUNT 3
+#define FUNC_800DE004_UNK1A_FLAG_40 0x40
+#define FUNC_800DE004_UNK1A_FLAG_80 0x80
+#define FUNC_800DE004_UNK4_COUNT 8
+#define FUNC_800DE004_BUTTON_COUNT 5
+#define DUEL_BUTTON_FLAG_100 0x100
+#define DUEL_BUTTON_FLAG_200 0x200
+#define DUEL_BUTTON_FLAG_400 0x400
+#define DUEL_BUTTON_FLAG_800 0x800
+#define DUEL_BUTTON_UNK_FFFF 0xFFFF
+
+typedef struct {
+    /** 0x00 */ u8 pad00[4];
+    /** 0x04 */ u16 unk4[FUNC_800DE004_UNK4_COUNT];
+    /** 0x14 */ u8 pad14[4];
+    /** 0x18 */ u8 unk18;
+    /** 0x19 */ u8 unk19;
+    /** 0x1A */ u8 unk1A[FUNC_800DE004_UNK1A_COUNT];
+} func_800DE004_arg0;
+
 static void func_800DDF98(func_800DDF98_arg0 *arg0);
 static TILE *func_800DD80C(u32 *arg0, TILE *arg1, u16 *arg2);
+static s32 func_800DE004(func_800DE004_arg0 *arg0);
 
 /**
  * @brief Store a0 into indexed array and increment the index, inside a critical section.
@@ -183,7 +233,50 @@ static TILE *func_800DD80C(u32 *arg0, TILE *arg1, u16 *arg2) {
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object21", func_800DD86C);
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object21", func_800DDCC8);
+void func_800DDCC8(u8 *arg0) {
+    func_800DDCC8_work *work = (func_800DDCC8_work *)D_80103340;
+    s16 count;
+    s32 i;
+    s32 total;
+    s32 pos;
+    s32 first;
+    s32 v;
+    s16 *p;
+
+    p = work->unk2;
+    pos = 0;
+    total = 0;
+    work->unk44 = 0;
+    count = *arg0++;
+    first = 1;
+    work->unk42 = count;
+    /**
+     * The countdown, the first flag and the pointer walks are all needed for
+     * the match. Indexed or ascending forms compile to a different loop.
+     */
+    for (i = count; i >= 0; i--) {
+        v = *arg0++;
+        if (first) {
+            v += 2;
+            first = 0;
+        }
+        if (i == 0 && v > 10) {
+            v = 10;
+        }
+        pos += v;
+        *p++ = pos * 4 - 27;
+        total += v;
+    }
+    work->unk46 = total;
+    // An indexed loop here is reversed by the compiler and stores in the wrong order.
+    p = &work->unk2[16];
+    for (i = 0; i < 16; i++) {
+        *p++ = 0;
+    }
+    work->unk56 = 0;
+    work->unk57 = 0;
+    work->unk58 = 0x1000;
+}
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object21", func_800DDD70);
 
@@ -244,7 +337,48 @@ static void func_800DDF98(func_800DDF98_arg0 *arg0) {
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object21", func_800DDF98);
 #endif
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object21", func_800DE004);
+static s32 func_800DE004(func_800DE004_arg0 *arg0) {
+    DuelEntry *duel;
+    DuelEntry *duels;
+    u16 *inputs;
+    u16 *buttons;
+    s32 index;
+    s32 count;
+    s32 i;
+    u16 button;
+    s32 result;
+
+    duels = g_kernel.duel;
+    inputs = arg0->unk4;
+    result = -1;
+    for (i = 0; i < FUNC_800DE004_UNK1A_COUNT; i++) {
+        duel = &duels[arg0->unk1A[i] & ~(FUNC_800DE004_UNK1A_FLAG_40 | FUNC_800DE004_UNK1A_FLAG_80)];
+        count = FUNC_800DE004_BUTTON_COUNT;
+        // Indexing duel->buttons by count doesn't match; the original walks a pointer backwards.
+        buttons = &duel->buttons[FUNC_800DE004_BUTTON_COUNT - 1];
+        while (*buttons == DUEL_BUTTON_UNK_FFFF) {
+            buttons--;
+            count--;
+        }
+        index = arg0->unk18;
+        while (count > 0) {
+            // Loading and masking in a single statement doesn't match; the button needs both steps.
+            button = *buttons;
+            button &= ~(DUEL_BUTTON_FLAG_100 | DUEL_BUTTON_FLAG_200 | DUEL_BUTTON_FLAG_400 | DUEL_BUTTON_FLAG_800);
+            if (inputs[index] != button) {
+                break;
+            }
+            index = (index - 1) & (FUNC_800DE004_UNK4_COUNT - 1);
+            count--;
+            buttons--;
+        }
+        if (count == 0) {
+            result = i;
+            break;
+        }
+    }
+    return result;
+}
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object21", func_800DE0C0);
 
@@ -270,7 +404,21 @@ void func_800DEA58(s32 a0) {
     ExitCriticalSection();
 }
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object21", func_800DEAA4);
+void func_800DEAA4(s32 arg0, s32 arg1) {
+    func_800DEAA4_work *work = (func_800DEAA4_work *)D_80103340;
+    func_800DEAA4_scratch *spad;
+
+    func_800DE8EC(D_80103340, arg0);
+    work->unk0 = arg1 * 4;
+    spad = (func_800DEAA4_scratch *)getScratchAddr(0xE4);
+    spad->unk1E |= FUNC_800DEAA4_FLAG_1E_800;
+    func_800DD274(1);
+    func_800DD280(1);
+    work->unk17 = 0;
+    work->unk2 = 0;
+    func_800D5C28(6, func_800DE0C0, func_800DE6FC, NULL);
+    func_800D5D08(6, 3);
+}
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object21", func_800DEB4C);
 

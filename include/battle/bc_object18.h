@@ -48,7 +48,10 @@ typedef struct {
 extern u8 *D_80103338;
 extern D_80103308_Struct D_80103308;
 
+TSPRT *func_800D365C(u32 *arg0, TSPRT *arg1);
+
 void func_800D3EE8(void);
+void func_800D3F78(void);
 void func_800D4038(s32 arg0);
 void func_800D475C(void);
 
@@ -66,5 +69,7 @@ void func_800D5DD8(s32 arg0);
 void func_800D5E48(void);
 void func_800D60A0(s32 arg0);
 s32 func_800D4110(void);
+void func_800D69BC(s32 arg0, s32 arg1);
+s32 func_800D6AEC(s32 arg0);
 
 #endif /* BATTLE_BC_OBJECT18_H */

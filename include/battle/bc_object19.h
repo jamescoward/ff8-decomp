@@ -19,6 +19,10 @@ void func_800D6F10(s32 a0, s32 a1, s32 a2, s32 a3);
 
 void func_800D8AB0(s32 a0, s32 a1, s32 a2, s32 a3);
 
+void func_800D8EAC(s32 a0, s32 a1, s32 a2, s32 a3, s32 a4);
+
+void func_800D6AF4(s32 a0, s32 a1, s32 a2, s32 a3);
+
 /** @brief Set bit 14 of the scratchpad control halfword at @c 0x1F8003AE. */
 void func_800D8A78(void);
 

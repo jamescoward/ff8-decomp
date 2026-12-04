@@ -5,6 +5,8 @@
 #include "battle.h"
 #include "battle/bc_object8.h"
 #include "battle/bc_object9.h"
+#include "battle/bc_object10.h"
+#include "battle/bc_object11.h"
 #include "battle/bc_object14.h"
 #include "battle/bc_object15.h"
 
@@ -14,6 +16,7 @@ extern u8 D_800FA5F8[];
 extern u8 D_800E6658[];
 extern void *D_800EC96C[];
 extern void *D_800EC980[];
+extern BattleSpriteAnim *D_800EC924[];
 extern MATRIX D_800EC99C;
 
 /* GTE FLAG bits 17 and 18: divide overflow, SZ3/OTZ saturated -- out of range. */
@@ -24,8 +27,14 @@ extern MATRIX D_800EC99C;
 #define BATTLE_SPRITE_UV_MAX 0xFF
 
 static void *func_800C97E4(BattleSpritePrim *prim, u32 *ot, s32 otShift, void *head);
+static void func_800C76CC(BattleEffectSlot *arg0, MATRIX *arg1);
+void func_800C7354(struct EffectAttachment *arg0, MATRIX *arg1);
 
 // Private typedefs/structs
+typedef s32 (*func_800C9628_handler)(struct func_800B6334_arg0 *arg0, s32 arg1, s32 arg2, BattleSpriteAnim *arg3);
+
+extern func_800C9628_handler D_800EC994[];
+
 typedef struct {
     /** 0x00 */ u8 pad00[0xE];
     /** 0x0E */ s16 unkE;
@@ -68,6 +77,16 @@ typedef struct {
     /** 0x00 */ u8 pad00[0xC];
     /** 0x0C */ u16 unkC;
     /** 0x0E */ s16 unkE;
+    /** 0x10 */ SVECTOR unk10;
+    /** 0x18 */ BattleEffectSlot *unk18;
+    /** 0x1C */ s32 unk1C;
+    /** 0x20 */ BattleSpriteAnim *unk20;
+} func_800C9014_entry;
+
+typedef struct {
+    /** 0x00 */ u8 pad00[0xC];
+    /** 0x0C */ u16 unkC;
+    /** 0x0E */ s16 unkE;
     /** 0x10 */ BattleEffectSlot *unk10;
     /** 0x14 */ u8 pad14[4];
     /** 0x18 */ s16 unk18;
@@ -92,6 +111,33 @@ typedef struct {
     /** 0x02 */ u8 unk2;
     /** 0x03 */ u8 unk3;
 } func_800C9424_arg3;
+
+typedef struct {
+    /** 0x00 */ u8 unk0;
+    /** 0x01 */ u8 unk1;
+    /** 0x02 */ u8 unk2;
+    /** 0x03 */ u8 unk3;
+} func_800C9374_arg2;
+
+typedef struct {
+    /** 0x00 */ u8 pad00[0xC];
+    /** 0x0C */ u16 unkC;
+    /** 0x0E */ s16 unkE;
+    /** 0x10 */ SVECTOR unk10;
+    /** 0x18 */ u8 pad18[4];
+    /** 0x1C */ s32 unk1C;
+    /** 0x20 */ BattleSpriteAnim *unk20;
+} func_800C9374_entry;
+
+typedef struct {
+    /** 0x00 */ u8 pad00[0xC];
+    /** 0x0C */ u16 unkC;
+    /** 0x0E */ s16 unkE;
+    /** 0x10 */ SVECTOR unk10;
+    /** 0x18 */ u8 pad18[4];
+    /** 0x1C */ s32 unk1C;
+    /** 0x20 */ BattleSpriteAnim *unk20;
+} func_800C9180_entry;
 
 #define FUNC_800C8E54_FLAG_8000 0x8000
 
@@ -129,7 +175,23 @@ u8 *func_800C749C(void) {
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object15", func_800C74E0); /* 0x1EC */
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object15", func_800C76CC); /* 0xC0 */
+static void func_800C76CC(BattleEffectSlot *arg0, MATRIX *arg1) {
+    func_800BB1B4_arg1 *entry = func_800B3698(sizeof(func_800BB1B4_arg1));
+    struct EffectAttachment *attach = arg0->unk078;
+
+    entry->unk18 = 320;
+    entry->unk1A = 216;
+    entry->unk14 = 0;
+    entry->unk16 = 0;
+    entry->unk20 = -1;
+    entry->unk24 = 0;
+    // D_800F085C is a byte cursor reused here as this pointer type.
+    entry->unk04 = (func_800BB368_out *)D_800F085C;
+    entry->unk1C.word = arg0->unk028.word;
+    func_800C7354(attach, arg1);
+    D_800FA5F0 = func_800BB1B4(attach->mesh, entry, D_800FA5E8->ot, 4, D_800FA5F0);
+    func_800B36B8(sizeof(func_800BB1B4_arg1));
+}
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object15", func_800C778C); /* 0x998 */
 
@@ -190,7 +252,19 @@ s32 func_800C8E54(func_800C8E54_arg0 *arg0) {
     return 2;
 }
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object15", func_800C9014); /* 0xBC */
+void func_800C9014(BattleEffectSlot *arg0, SVECTOR *arg1, func_800C90D0_arg3 *arg2) {
+    BattleSpriteAnim *anim;
+    func_800C9014_entry *entry;
+
+    anim = D_800EBF24[arg2->byte];
+    entry = func_800B2A84(D_800FB408, D_800EC980[anim->flag]);
+    entry->unkC = 0;
+    entry->unkE = 4;
+    entry->unk10 = *arg1;
+    entry->unk18 = arg0;
+    entry->unk1C = arg2->word;
+    entry->unk20 = anim;
+}
 
 void func_800C90D0(BattleEffectSlot *arg0, s16 arg1, s16 arg2, func_800C90D0_arg3 *arg3) {
     BattleSpriteAnim *anim;
@@ -207,7 +281,18 @@ void func_800C90D0(BattleEffectSlot *arg0, s16 arg1, s16 arg2, func_800C90D0_arg
     entry->unk20 = anim;
 }
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object15", func_800C9180); /* 0xAC */
+void func_800C9180(SVECTOR *arg0, func_800C90D0_arg3 *arg1) {
+    BattleSpriteAnim *anim;
+    func_800C9180_entry *entry;
+
+    anim = D_800EBF24[arg1->byte];
+    entry = func_800B2A84(D_800FB408, D_800EC980[anim->flag]);
+    entry->unkC = 0;
+    entry->unkE = 2;
+    entry->unk10 = *arg0;
+    entry->unk1C = arg1->word;
+    entry->unk20 = anim;
+}
 
 void func_800C922C(BattleEffectSlot *arg0, func_800C90D0_arg3 *arg1) {
     BattleSpriteAnim *anim;
@@ -222,9 +307,45 @@ void func_800C922C(BattleEffectSlot *arg0, func_800C90D0_arg3 *arg1) {
     entry->unk20 = anim;
 }
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object15", func_800C92BC); /* 0xB8 */
+void func_800C92BC(BattleEffectSlot *arg0, s16 arg1, s16 arg2, u32 arg3, s32 arg4) {
+    BattleSpriteAnim *anim;
+    func_800C90D0_entry *entry;
+    func_800C9374_arg2 tag;
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object15", func_800C9374); /* 0xB0 */
+    tag.unk0 = arg4;
+    tag.unk1 = 0;
+    tag.unk2 = arg3 >> 8;
+    tag.unk3 = 0;
+    anim = D_800EBF24[arg4];
+    entry = func_800B2A84(D_800FB408, D_800EC980[anim->flag]);
+    entry->unkC = 0;
+    entry->unk10 = arg0;
+    entry->unkE = 3;
+    entry->unk18 = arg1;
+    entry->unk1A = arg2;
+    entry->unk20 = anim;
+    // The cast is needed for the match: it makes gcc keep the bytes in memory.
+    entry->unk1C = *(s32 *)&tag;
+}
+
+void func_800C9374(SVECTOR *arg0, u32 arg1, s32 arg2) {
+    BattleSpriteAnim *anim;
+    func_800C9374_entry *entry;
+    func_800C9374_arg2 tag;
+
+    tag.unk0 = arg2;
+    tag.unk1 = 0;
+    tag.unk2 = arg1 >> 8;
+    tag.unk3 = 0;
+    anim = D_800EBF24[arg2];
+    entry = func_800B2A84(D_800FB408, D_800EC980[anim->flag]);
+    entry->unkC = 0;
+    entry->unkE = 2;
+    entry->unk10 = *arg0;
+    entry->unk20 = anim;
+    // The cast is needed for the match: it makes gcc keep the bytes in memory.
+    entry->unk1C = *(s32 *)&tag;
+}
 
 void func_800C9424(BattleEffectSlot *arg0, s32 arg1) {
     BattleSpriteAnim *anim;
@@ -265,7 +386,38 @@ BattleSpriteAnim *func_800C94B8(s32 index) {
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object15", func_800C94EC); /* 0x13C */
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object15", func_800C9628); /* 0xBC */
+s32 func_800C9628(struct func_800B6334_arg0 *arg0, s32 arg1, s32 arg2) {
+    BattleSpriteAnim *anim;
+    s32 index;
+    s32 flag;
+
+    switch (arg1) {
+    case 5:
+        index = 1;
+        break;
+    case 6:
+        index = 2;
+        break;
+    case 7:
+        index = 3;
+        break;
+    case 8:
+        index = 4;
+        break;
+    case 12:
+        index = 5;
+        break;
+    default:
+        index = 0;
+        break;
+    }
+    anim = D_800EC924[index];
+    flag = anim->flag;
+    if (flag >= 0) {
+        flag = D_800EC994[flag](arg0, index, arg2, anim);
+    }
+    return flag;
+}
 
 MATRIX *func_800C96E4(SVECTOR *pos, s32 scale, s32 angle) {
     MATRIX *m = &D_800EC99C;

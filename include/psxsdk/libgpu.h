@@ -156,6 +156,10 @@ typedef struct {
     setlen(p, 1), \
     ((u32 *)(p))[1] = _get_mode(dfe, dtd, tpage)
 
+#define get_ofs(x, y) (0xe5000000 | (((y) & 0x7ff) << 11) | ((x) & 0x7ff))
+#define get_cs(x, y) (0xe3000000 | (((y) & 0x3ff) << 10) | ((x) & 0x3ff))
+#define get_ce(x, y) (0xe4000000 | (((y) & 0x3ff) << 10) | ((x) & 0x3ff))
+
 /* Store a tpage / clut into a primitive's tpage / clut field. */
 #define setTPage(p, tp, abr, x, y) \
     ((p)->tpage = getTPage((tp), (abr), (x), (y)))

@@ -23,11 +23,10 @@ extern s16 D_800FA504[];
 extern s16 D_800FA500;
 extern u8 D_800EEC54[];
 extern u8 D_800F02F4[];
-void func_800C5338(s32);
 void sndEnableReverb(s32);
 void sndDisableReverb(s32);
 void func_8009B6B0(void);
-void func_800C58D8(u16 *arg0, s32 arg1, s32 arg2);
+static void func_800C58D8(u16 *arg0, s32 arg1, s32 arg2);
 static void func_800C5848(u16 *arg0, s32 arg1, s32 arg2);
 static void func_800C599C(u16 *arg0, s32 arg1);
 void func_800C5D28(BattleEffectSlot *arg0);
@@ -145,7 +144,25 @@ void func_800C5304(s32 a0, void *(*a1)(s32)) {
     func_8009B5C4(a0, a1, 1, func_800C52C4);
 }
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object14", func_800C5338);
+void func_800C5338(s32 arg0) {
+    if (arg0 != 0) {
+        EnterCriticalSection();
+        D_800EEED4 |= D_800EEED4_FLAG_4 | D_800EEED4_FLAG_8;
+        sndEnableReverb(2);
+        sndEnableReverb(3);
+        ExitCriticalSection();
+        func_800B7D20(1);
+        D_800EEC5C |= BATTLE_STATE_UNK200;
+    } else {
+        EnterCriticalSection();
+        sndDisableReverb(2);
+        sndDisableReverb(3);
+        D_800EEED4 &= ~(D_800EEED4_FLAG_4 | D_800EEED4_FLAG_8);
+        ExitCriticalSection();
+        func_800B7D20(0);
+        D_800EEC5C &= ~BATTLE_STATE_UNK200;
+    }
+}
 
 /**
  * @brief Wait for the pending CD read to finish, with reverb on for channels 2 and 3 meanwhile.
@@ -225,7 +242,24 @@ static void func_800C5848(u16 *arg0, s32 arg1, s32 arg2) {
     }
 }
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object14", func_800C58D8);
+static void func_800C58D8(u16 *arg0, s32 arg1, s32 arg2) {
+    SVECTOR vec;
+    func_800C5848_unk0 *unk0;
+    // Adding the offset to arg0 held as an integer is needed for the match, &arg0[arg1] does not match.
+    u16 *index = (u16 *)(arg1 * 2 + (s32)arg0);
+
+    if (*index != 0) {
+        unk0 = (func_800C5848_unk0 *)&arg0[*index];
+        vec.vx = unk0->unk0;
+        vec.vy = unk0->unk2 + FUNC_800C5848_UNK_BIAS;
+        vec.vz = unk0->unk4;
+        vec.pad = unk0->unk6;
+        func_800BB140(&vec, unk0->unk0, vec.vy - arg2);
+        vec.pad = arg2;
+        vec.vy -= arg2;
+        func_800BB140(&vec, unk0->unk0, unk0->unk2 + FUNC_800C5848_UNK_BIAS + unk0->unk6 - arg2);
+    }
+}
 
 static void func_800C599C(u16 *arg0, s32 arg1) {
     func_800C599C_unk0 *node;
@@ -408,7 +442,33 @@ void func_800C624C(BattleEffectSlot *a0) {
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object14", func_800C62EC);
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object14", func_800C63D4);
+s32 func_800C63D4(BattleEffectSlot *arg0, s32 arg1) {
+    arg0->unk5 = arg1;
+    arg0->unk6 = 0;
+    switch (arg1) {
+    case 2:
+    case 12:
+        arg0->flags &= ~BATTLE_SLOT_FLAG_UNK04;
+        arg0->unk02 &= ~BATTLE_SLOT_UNK02_FLAG_UNK80;
+        break;
+    case 6:
+        if (arg0->unk02 & BATTLE_SLOT_UNK02_FLAG_UNK10) {
+            arg0->unk5 = 13;
+        }
+        break;
+    case 3:
+        if (arg0->unk8 & BATTLE_SLOT_UNK8_FLAG_UNK100000) {
+            arg0->unk5 = 11;
+        }
+        break;
+    case 1:
+        if (arg0->unk8 & BATTLE_SLOT_UNK8_FLAG_UNK100000) {
+            arg0->unk5 = 10;
+        }
+        break;
+    }
+    return 0;
+}
 
 s32 func_800C6480(BattleEffectSlot *arg0) {
     switch (arg0->unk5) {
