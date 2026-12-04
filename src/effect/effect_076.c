@@ -3,7 +3,7 @@
  * @brief Ultimecia Final Form Spawn
  */
 #include "common.h"
-#include "field/fe_object1.h"
+#include "psxsdk/libcd.h"
 
 INCLUDE_ASM("asm/ovl/effect_076/nonmatchings/effect_076", func_801A0000);
 

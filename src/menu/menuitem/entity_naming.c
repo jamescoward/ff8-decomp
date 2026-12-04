@@ -10,6 +10,7 @@
 #include "ui/icon.h"
 #include "ui/sprite.h"
 #include "ui/text.h"
+#include "btl_anim.h"
 
 /** @brief Entity naming menu options. */
 enum {

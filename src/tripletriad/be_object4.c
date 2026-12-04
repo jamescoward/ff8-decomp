@@ -21,6 +21,7 @@
 #include "tripletriad/be_object3.h"
 #include "tripletriad/be_object3b.h"
 #include "tripletriad/be_object4.h"
+#include "ui/text.h"
 
 /** @brief @c DialogConfig.flags: open and close the dialog without the animation. */
 #define DIALOG_CONFIG_INSTANT 0x01

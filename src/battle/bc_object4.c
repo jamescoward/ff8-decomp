@@ -5,6 +5,14 @@
 #include "gamestate.h"
 #include "battle/bc_object4.h"
 #include "battle/bc_object22.h"
+#include "battle/bc_object17.h"
+#include "battle/bc_object19.h"
+#include "battle/bc_object2.h"
+#include "battle/bc_object5.h"
+#include "battle/bc_object6.h"
+#include "battle/bc_object7.h"
+#include "game.h"
+#include "party_stats.h"
 
 static s32 func_800A9284(BattleCharData* arg0);
 

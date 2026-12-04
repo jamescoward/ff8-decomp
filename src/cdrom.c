@@ -6,6 +6,7 @@
 #include "cdrom.h"
 #include "cdread.h"
 #include "lzs.h"
+#include "psxsdk/libetc.h"
 
 typedef struct {
     s32 payloadSize;

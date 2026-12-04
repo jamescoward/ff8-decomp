@@ -17,6 +17,12 @@
 #include "field/fe_object3.h"
 #include "field/fe_object10.h"
 #include "input/gamepad.h"
+#include "btl_anim.h"
+#include "field/fe_object11.h"
+#include "field/fe_object2.h"
+#include "field/fe_object6.h"
+#include "input/vibration.h"
+#include "snd_init.h"
 
 /**
  * @brief Initialize the field engine's double-buffered draw/display envs.

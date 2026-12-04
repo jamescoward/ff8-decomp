@@ -17,6 +17,9 @@
 #include "sound.h"
 #include "snd_init.h"
 #include "ui/text.h"
+#include "battle/bc_object1.h"
+#include "battle/bc_object5.h"
+#include "party_stats.h"
 
 extern u8 D_800EE490[];
 

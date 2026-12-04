@@ -13,5 +13,6 @@ void func_801F7B60(void);                     /**< Menu teardown/exit helper. */
 s32 func_801F7BAC(s32);
 s32 func_801F7BE4(s32);
 void func_801F7BEC(s32);
+void func_801F7C98(s32 a0, u8 *a1);
 
 #endif /* MENUMAIN3_H */

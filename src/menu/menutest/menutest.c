@@ -5,6 +5,10 @@
 #include "menutest.h"
 #include "gamestate.h"
 #include "psxsdk/libgte.h"
+#include "menumain2b.h"
+#include "menumain3.h"
+#include "overlay.h"
+#include "ui/icon.h"
 
 /**
  * @brief Test menu task state, allocated by func_801F179C.

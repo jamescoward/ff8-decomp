@@ -11,6 +11,8 @@
 #include "ui/icon.h"
 #include "ui/sprite.h"
 #include "ui/text.h"
+#include "btl_anim.h"
+#include "btl_anim_packet.h"
 
 /**
  * @brief Card menu task state, allocated by func_801F179C.

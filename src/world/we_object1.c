@@ -16,6 +16,7 @@
 #include "ui/text.h"
 #include "btl_anim.h"
 #include "world/we_object9.h"
+#include "world/we_object7.h"
 //#include "world/we_object6.h" // Deliberately not included for matching reasons, original code likely forgot to include this
 
 

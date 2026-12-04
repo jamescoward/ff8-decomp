@@ -9,6 +9,7 @@
 #include "battle/bc_object14.h"
 #include "battle/bc_object9.h"
 #include "psxsdk/libapi.h"
+#include "item.h"
 
 
 extern u8 D_800FA4FC[];

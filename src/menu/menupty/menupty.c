@@ -4,6 +4,8 @@
 #include "menumain2.h"
 #include "menupty.h"
 #include "gamestate.h"
+#include "menumain2b.h"
+#include "overlay.h"
 
 static const s16 D_801E9528[4];
 static const s16 D_801E9530[4];

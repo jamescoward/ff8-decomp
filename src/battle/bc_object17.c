@@ -12,6 +12,7 @@
 #include "character.h"
 #include "game.h"
 #include "gamestate.h"
+#include "snd_sfx.h"
 
 extern u8 D_80102C60[];
 extern u8 D_80102C70[];

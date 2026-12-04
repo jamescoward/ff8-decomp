@@ -9,6 +9,7 @@
 #include "psxsdk/libetc.h"
 #include "snd_init.h"
 #include "snd_sfx.h"
+#include "btl_anim.h"
 
 extern u8 D_80056290[];
 extern u8 D_80083756;
@@ -254,7 +255,7 @@ s32 func_801F7C20(s32 a0) {
 }
 
 /** @brief Render save/card-related text (convert value to string, draw at position). */
-void func_801F7C98(s32 a0, s32 a1) {
+void func_801F7C98(s32 a0, u8 *a1) {
     u8 buf[16];
     intToDecStringShort(a0, buf, 0x30);
     copyString(a1, D_80056290);

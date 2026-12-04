@@ -2,6 +2,7 @@
 #include "snd_sfx.h"
 #include "psxsdk/libapi.h"
 #include "psxsdk/r3000.h"
+#include "snd_init.h"
 
 /* --- Externs (sorted by address) --- */
 

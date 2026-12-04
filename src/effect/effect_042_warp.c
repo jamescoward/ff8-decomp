@@ -7,6 +7,7 @@
 #include "psxsdk/libgpu.h"
 #include "psxsdk/inline_c.h"
 #include "effect/lib/common.h"
+#include "effect/lib/rotz.h"
 
 /** @brief A posed vertex and the projected coordinates reused by its faces. */
 typedef struct {

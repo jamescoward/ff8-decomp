@@ -11,6 +11,8 @@
 #include "world/we_object11.h"
 #include "world/we_object13.h"
 #include "btl_anim.h"
+#include "snd_init.h"
+#include "world/we_object7.h"
 
 /**
  * @brief Walk a world-engine image script and blit each record to VRAM.

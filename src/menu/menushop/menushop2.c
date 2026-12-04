@@ -14,6 +14,8 @@
 #include "ui/text.h"
 #include "game.h"
 #include "kernel.h"
+#include "battle_results/number.h"
+#include "menumain2b.h"
 
 #define SYMBOL_PERCENT 20 // Passed as argument to func_801F6AFC
 

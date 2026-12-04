@@ -14,6 +14,12 @@
 #include "ui/window.h"
 #include "ui/dialog.h"
 #include "field/fe_object10.h"
+#include "field/fe_object12.h"
+#include "field/fe_object1b.h"
+#include "field/fe_object6.h"
+#include "field/fe_object7.h"
+#include "field/fe_object8.h"
+#include "snd_init.h"
 
 /**
  * @brief Pop value from script stack and branch to one of two handlers.

@@ -4,6 +4,12 @@
 #include "gamestate.h"
 #include "kernel.h"
 #include "battle/bc_object7.h"
+#include "battle/bc_object3.h"
+#include "battle/bc_object4.h"
+#include "battle/bc_object6.h"
+#include "party_stats.h"
+#include "psxsdk/libetc.h"
+#include "snd_init.h"
 
 
 void func_800AF254(void) {

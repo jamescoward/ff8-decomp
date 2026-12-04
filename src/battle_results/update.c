@@ -9,6 +9,9 @@
 #include "numstr.h"
 #include "snd_init.h"
 #include "snd_sfx.h"
+#include "btl_anim.h"
+#include "gamestate.h"
+#include "item.h"
 
 /* --- Private functions --- */
 

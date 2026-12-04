@@ -14,6 +14,7 @@
 #include "effect/lib/step.h"
 #include "effect/effect_022_0D00.h"
 #include "effect/effect_022.h"
+#include "psxsdk/libc.h"
 
 typedef struct {
     /** 0x00 */ u8 pad000[0x24];

@@ -11,6 +11,8 @@
 #include "game.h"
 #include "psxsdk/libapi.h"
 #include "psxsdk/libetc.h"
+#include "battle/bc_object10.h"
+#include "battle/bc_object9.h"
 
 extern s32 D_80103050;
 extern s32 D_80103054;

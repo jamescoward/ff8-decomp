@@ -12,6 +12,8 @@
 #include "input/vibration.h"
 #include "snd_sfx.h"
 #include "ui/text.h"
+#include "btl_anim.h"
+#include "btl_anim_packet.h"
 
 extern u8 D_80103180[];
 extern u8 D_80103182[];

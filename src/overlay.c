@@ -13,6 +13,7 @@
 #include "render.h"
 #include "psxsdk/libapi.h"
 #include "imgtoc.h"
+#include "cdrom.h"
 
 
 /** @brief Empty stub (no-op). */

@@ -274,7 +274,7 @@ s32 func_800B85DC(s16 *out) {
             } else if (op->op == 0xFF23) {
                 s8 lo = op->param;
                 s8 hi = op->param >> 8;
-                func_8009B550(lo, hi, 0, 1, 2, 1, 2);
+                func_8009B550(lo, hi, NULL, 1, 2, 1, 2);
             } else if (op->op == 0xFF2E) {
                 u8 byteIdx = op->param;
                 u8 byteVal = op->param >> 8;
