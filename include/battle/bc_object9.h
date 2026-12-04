@@ -103,6 +103,11 @@ typedef struct {
 
 extern func_800B2A84_List *D_800EEC58;
 
+#define D_800EEED4_FLAG_4 0x4
+#define D_800EEED4_FLAG_8 0x8
+
+extern u8 D_800EEED4;
+
 /** @brief Build a task pool of @p count entries of @p stride bytes. */
 void func_800B2A00(void *header, void *data, s32 stride, s32 count);
 

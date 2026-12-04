@@ -23,7 +23,6 @@ extern s16 D_800FA504[];
 extern s16 D_800FA500;
 extern u8 D_800EEC54[];
 extern u8 D_800F02F4[];
-void func_800C5338(s32);
 void sndEnableReverb(s32);
 void sndDisableReverb(s32);
 void func_8009B6B0(void);
@@ -145,7 +144,25 @@ void func_800C5304(s32 a0, void *(*a1)(s32)) {
     func_8009B5C4(a0, a1, 1, func_800C52C4);
 }
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object14", func_800C5338);
+void func_800C5338(s32 arg0) {
+    if (arg0 != 0) {
+        EnterCriticalSection();
+        D_800EEED4 |= D_800EEED4_FLAG_4 | D_800EEED4_FLAG_8;
+        sndEnableReverb(2);
+        sndEnableReverb(3);
+        ExitCriticalSection();
+        func_800B7D20(1);
+        D_800EEC5C |= BATTLE_STATE_UNK200;
+    } else {
+        EnterCriticalSection();
+        sndDisableReverb(2);
+        sndDisableReverb(3);
+        D_800EEED4 &= ~(D_800EEED4_FLAG_4 | D_800EEED4_FLAG_8);
+        ExitCriticalSection();
+        func_800B7D20(0);
+        D_800EEC5C &= ~BATTLE_STATE_UNK200;
+    }
+}
 
 /**
  * @brief Wait for the pending CD read to finish, with reverb on for channels 2 and 3 meanwhile.

@@ -1386,7 +1386,6 @@ extern func_800B2A84_List D_800EEDD8[];
 extern u8 D_800EEDE8[];
 extern func_800B2A84_List D_800EF020;
 extern u8* D_800EEED0;
-extern u8 D_800EEED4;
 extern func_800B42B4_unk78 D_800EEEE0[];
 extern func_800B42B4_unk74 D_800EF030[];
 extern u8 D_800EEC68[];
