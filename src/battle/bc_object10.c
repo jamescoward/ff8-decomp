@@ -922,7 +922,23 @@ s16 func_800B6D88(s32 a0) {
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object10", func_800B6DBC);
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object10", func_800B717C);
+s32 func_800B717C(s32 arg0, func_800B717C_arg1 arg1) {
+    s32 result = arg0;
+    s32 i;
+
+    if (arg1.unk1 > 0) {
+        for (i = 0; i < arg1.unk1; i++) {
+            result = rsin(result / 4);
+        }
+        return result;
+    } else if (arg1.unk1 < 0) {
+        // the loop counts down to match the original
+        for (i = 0; i > arg1.unk1; i--) {
+            result = ONE - rcos(result / 4);
+        }
+    }
+    return result;
+}
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object10", func_800B724C);
 
