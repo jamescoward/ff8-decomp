@@ -31,6 +31,9 @@ void func_800D13CC(void);
 void func_800D5E48(void);
 void func_800CF0B0(s32 arg0, RECT *arg1, RECT *arg2);
 
+#define BATTLE_DRAW_W 320
+#define BATTLE_DRAW_H 216
+
 #define FUNC_800CED0C_FLAG_10 0x10
 #define FUNC_800CF1C0_UNK_1000 4096
 #define FUNC_800CF33C_FLAG_20 0x20
@@ -55,6 +58,7 @@ void func_800CF0B0(s32 arg0, RECT *arg1, RECT *arg2);
 static s32 func_800CC360(ParticleEntry *p);
 static s32 func_800CD1C0(ParticleEntry *p);
 static s32 func_800CDB94(ParticleEntry *p);
+static u8 *func_800CF418(u32 *arg0, u8 *arg1, s32 arg2, s32 arg3);
 
 typedef struct {
     /** 0x00 */ u8 pad0[0x1E];
@@ -888,7 +892,33 @@ void func_800CF40C(s32 a0) {
     *(s32 *)D_800FB43C = a0;
 }
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object16", func_800CF418);
+static u8 *func_800CF418(u32 *arg0, u8 *arg1, s32 arg2, s32 arg3) {
+    DR_TWIN *twin;
+    DR_OFFSET *offset;
+    DR_AREA *area;
+
+    twin = (DR_TWIN *)arg1;
+    setlen(twin, 2);
+    twin->code[0] = TEXWINDOW_OFF;
+    twin->code[1] = 0;
+    addPrimFast(arg0, twin);
+    arg1 += sizeof(DR_TWIN);
+
+    offset = (DR_OFFSET *)arg1;
+    setlen(offset, 2);
+    offset->code[0] = get_ofs(arg2, arg3);
+    offset->code[1] = 0;
+    addPrimFast(arg0, offset);
+    arg1 += sizeof(DR_OFFSET);
+
+    area = (DR_AREA *)arg1;
+    setlen(area, 2);
+    area->code[0] = get_cs(arg2, arg3);
+    area->code[1] = get_ce(arg2 + BATTLE_DRAW_W - 1, arg3 + BATTLE_DRAW_H - 1);
+    addPrimFast(arg0, area);
+
+    return arg1 + sizeof(DR_AREA);
+}
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object16", func_800CF4D4);
 
