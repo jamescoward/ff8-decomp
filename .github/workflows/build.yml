@@ -1,5 +1,14 @@
 name: Build
 
+# Two jobs:
+# - checks: needs no game data, so it runs on every pull request, forks included.
+# - verify: fetches the disc from R2 and rebuilds every binary byte for byte. Secrets are only
+#   given to branches of this repository, so it skips pull requests from forks.
+#
+# Never switch this to pull_request_target, and never cache or upload the disc, anything
+# extracted from it, or anything built from it: on a public repository, pull requests from
+# forks can restore this repository's caches.
+
 on:
   push:
     branches:
@@ -9,41 +18,59 @@ on:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 concurrency:
-  group: pages
-  cancel-in-progress: false
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  build:
+  checks:
+    name: Checks (no disc)
     runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
+      - name: No game data is tracked
+        run: bash tools/check_no_game_data.sh
+
+      - name: Every C file compiles
+        run: |
+          chmod +x tools/gcc-2.7.2-cdk/cc1 tools/gcc-2.8.0-psx/cc1
+          python3 tools/cc_check.py
+
+      - name: Lint the pull request's changes
+        if: github.event_name == 'pull_request'
+        run: python3 tools/agent/lint.py --base origin/${{ github.base_ref }}
+
+      # 900-odd existing findings, so this only reports for now.
+      - name: Symbol hygiene (report only)
+        continue-on-error: true
+        run: python3 tools/check_symbols.py | tail -n 1
+
+  verify:
+    name: Verify (disc)
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
         with:
           submodules: recursive
 
-      - name: Fetch originals
-        run: |
-          git clone --depth=1 \
-            https://x-access-token:${{ secrets.ORIGINALS_TOKEN }}@github.com/roengstrom/ff8-decomp-dependencies.git \
-            /tmp/deps
-          cp -r /tmp/deps/original ./
-
       - name: Install system dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y \
-            binutils-mipsel-linux-gnu \
-            cpp
+          sudo apt-get install -y binutils-mipsel-linux-gnu cpp cmake g++ p7zip-full
 
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
-          python-version: '3.x'
+          python-version: '3.12'
 
       - name: Create venv and install Python dependencies
         run: |
@@ -51,39 +78,42 @@ jobs:
           .venv/bin/pip install -r requirements.txt
 
       - name: Make toolchain binaries executable
-        run: |
-          chmod +x tools/gcc-2.7.2-cdk/cc1
-          chmod +x tools/gcc-2.8.0-psx/cc1
-          chmod +x tools/objdiff/objdiff
+        run: chmod +x tools/gcc-2.7.2-cdk/cc1 tools/gcc-2.8.0-psx/cc1 tools/objdiff/objdiff
 
-      - name: Build and verify
-        run: make full
-
-      - name: Generate progress report
-        run: make report
-
-      - name: Generate progress site and badges
-        if: github.event_name != 'pull_request'
-        run: .venv/bin/python tools/generate_progress_site.py
+      - name: Fetch the disc
         env:
-          PAGES_BASE_URL: https://roengstrom.github.io/ff8-decomp
+          R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+          R2_BUCKET: ${{ secrets.R2_BUCKET }}
+          FF8_DISC_PREFIX: ${{ secrets.FF8_DISC_PREFIX }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+        run: bash tools/fetch_disc.sh
 
-      - name: Upload progress report artifact
+      - name: Extract
+        run: |
+          make mkpsxiso
+          make extract
+
+      - name: Build and verify every binary, all effect overlays included
+        run: make full EFFECTS=all
+
+      - name: Progress report
+        continue-on-error: true
+        run: |
+          make expected EFFECTS=all
+          make report
+
+      - name: Upload progress report
+        continue-on-error: true
         uses: actions/upload-artifact@v4
         with:
-          name: SLUS_008.92_report
+          name: progress-report
           path: build/report.json
+          if-no-files-found: warn
 
-      - name: Setup Pages
-        if: github.event_name != 'pull_request'
-        uses: actions/configure-pages@v5
+      # Last, since it leaves NON_MATCHING objects in build/.
+      - name: NON_MATCHING C compiles and links
+        run: make build NON_MATCHING=1 EFFECTS=all
 
-      - name: Upload Pages artifact
-        if: github.event_name != 'pull_request'
-        uses: actions/upload-pages-artifact@v3
-        with:
-          path: public
-
-      - name: Deploy Pages
-        if: github.event_name != 'pull_request'
-        uses: actions/deploy-pages@v4
+      - name: Game data is still untracked
+        run: bash tools/check_no_game_data.sh
