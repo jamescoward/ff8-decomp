@@ -6,6 +6,11 @@
 #include "game.h"
 #include "battle/bc_object2.h"
 #include "battle/bc_object3.h"
+#include "battle/bc_object17.h"
+#include "battle/bc_object21.h"
+#include "battle/bc_object7.h"
+#include "battle/bc_object9.h"
+#include "party_stats.h"
 
 static void func_800A4350(s32 arg0, s32 arg1);
 

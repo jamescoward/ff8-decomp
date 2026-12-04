@@ -2,6 +2,10 @@
 #include "battle.h"
 #include "gamestate.h"
 #include "battle/bc_object5.h"
+#include "battle/bc_object1.h"
+#include "battle/bc_object19.h"
+#include "battle/bc_object3.h"
+#include "battle/bc_object6.h"
 
 
 u16 func_800AA034(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 unused) {

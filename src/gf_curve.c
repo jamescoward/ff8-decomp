@@ -6,6 +6,7 @@
 #include "gf_curve.h"
 #include "game.h"
 #include "ability.h"
+#include "party_stats.h"
 
 void func_8002153C(s32 partySlot, s32 stat) {
     CharacterData *cd = &g_gameState.chars[g_gameState.mainData.party.partyMembers[partySlot]];

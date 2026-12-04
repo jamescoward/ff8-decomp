@@ -3,6 +3,7 @@
 #include "menumain.h"
 #include "menumain2.h"
 #include "menumain2b.h"
+#include "menumain3.h"
 #include "menu_tint.h"
 #include "menusav.h"
 #include "memlayout.h"
@@ -23,6 +24,9 @@
 
 #ifdef ADD_OMITTED_INCLUDES
 #include "snd_init.h"
+#include "item.h"
+#include "ui/text.h"
+#include "ui/window.h"
 #endif
 
 extern u8 g_chocoboWorldChanged;
@@ -340,7 +344,6 @@ s32 writeCardSector(s32, char *, s32, s32, s32);
 static void func_801EAE74(void);
 static void func_801EAE4C(void);
 s32 func_801F6800(u16, s32, s32);
-void func_801F7C98(s32, char *);
 void func_801F7954(void);
 void func_801F7928(void);
 void func_801F7A08(void);

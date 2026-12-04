@@ -21,6 +21,9 @@
 #include "main.h"
 #include "input/gamepad.h"
 #include "btl_anim.h"
+#include "battle/bc_object1.h"
+#include "cdrom.h"
+#include "snd_init.h"
 
 #define SP_SAVE_SCRATCH(slot)                                                  \
     asm volatile("addu  $t0, %0, $zero\n\t"                                    \

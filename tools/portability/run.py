@@ -5,8 +5,9 @@
 
 Each check finds C that matches the PS1 binary but breaks a native build (see each script's
 docstring). A finding fails the run unless its check's baseline, config/portability/<check>.txt,
-lists it with the reason it can't be fixed without breaking the match. Fix new findings at the
-source instead of adding them to the baseline.
+lists it with the reason it isn't fixed: it can't be fixed without losing the match, or it is
+older than the check and still waits for its fix. Fix new findings in the C instead of adding
+them to the baseline, and remove a baseline line once its finding is fixed.
 
 The checks that read the asm need a built tree. --source-only skips them, for runs without the
 disc; they are skipped anyway when nothing is built. --all lists every finding, baselined or not,
@@ -23,6 +24,7 @@ import common  # noqa: E402
 # (module, needs built ELFs)
 CHECKS = [
     ("arg_order", False),
+    ("decl_check", False),
 ]
 
 

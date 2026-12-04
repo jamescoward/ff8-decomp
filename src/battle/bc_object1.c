@@ -10,6 +10,10 @@
 #include "battle/bc_object10.h"
 #include "battle/bc_object17.h"
 #include "battle/bc_object20.h"
+#include "battle/bc_object3.h"
+#include "battle/bc_object6.h"
+#include "battle/bc_object9.h"
+#include "snd_init.h"
 
 /**
  * @file bc_object1.c

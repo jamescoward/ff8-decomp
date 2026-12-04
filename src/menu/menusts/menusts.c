@@ -10,6 +10,7 @@
 #include "ui/icon.h"
 #include "ui/font.h"
 #include "game.h"
+#include "ui/text.h"
 
 /** @brief Look up value from D_801FA3C8 table by dividing input by 64. */
 u16 func_801E5800(s32 a0) {

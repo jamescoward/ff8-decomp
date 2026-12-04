@@ -12,6 +12,7 @@
 #include "world/we_object11.h"
 #include "world/we_object9.h"
 #include "input/gamepad.h"
+#include "world/we_object13.h"
 
 /* ---- private to renderWorldMapFrame -------------------------------------
  * Direction bits of D_800D2278 (declared in we_object1.h); only this unit

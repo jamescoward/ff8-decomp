@@ -71,6 +71,7 @@ extern u16 D_801826E2;   /**< Rule-table offset: post-game "Play / Quit" suffix 
 /* ───────────────────────── Public prototypes ───────────────────────── */
 
 /** @brief Build the active Triple Triad rules description string into @p dst. */
+extern void func_800A247C(void);
 extern void func_800A24B4(u8 *dst);
 /** @brief Queue a Triple Triad sound effect (center pan, full volume). */
 extern void playTriadSfx(s32 sfxId);

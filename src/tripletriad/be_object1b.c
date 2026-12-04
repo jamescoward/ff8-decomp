@@ -16,9 +16,6 @@ s32 drawBoardElements(void);
 s32 updateChildList(CallbackNode *node);
 s32 drawScoreDigits(void);
 
-/* Imported from be_object4.c (called only here). */
-extern void func_800A247C(s32 mode);
-
 /**
  * @brief Per-frame Triple Triad match controller (an update-list callback).
  *
@@ -157,7 +154,7 @@ s32 matchFlowHandler(HandlerNode *ctl) {
                     /* result-jingle mode: 4 = draw, 3 = lost; if won, run setup(3) then play mode 2 */
                     if (D_801D30FC == TT_WINNER_DRAW) mode = 4;
                     else if (D_801A2C70[D_801D30FC] >= 3) mode = 3;
-                    else { mode = 3; func_800A247C(mode); mode = 2; }
+                    else { func_800A247C(); mode = 2; }
                     g_resultSfxHandle = spawnGradientFade(mode);
                     ctl->counter++;
                 }

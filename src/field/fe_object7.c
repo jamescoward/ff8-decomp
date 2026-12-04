@@ -14,6 +14,10 @@
 #include "field/fe_object7.h"
 #include "ui/dialog.h"
 #include "ui/text.h"
+#include "cdrom.h"
+#include "field/fe_object8.h"
+#include "game.h"
+#include "party_stats.h"
 
 /**
  * @brief Pop a key item ID and store its value.

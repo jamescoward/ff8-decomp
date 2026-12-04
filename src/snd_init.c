@@ -5,6 +5,7 @@
 #include "snd_note.h"
 #include "snd_param.h"
 #include "snd_track.h"
+#include "psxsdk/libapi.h"
 
 
 /** @brief Initializes the SPU (Sound Processing Unit).

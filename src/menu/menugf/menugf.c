@@ -7,6 +7,7 @@
 #include "card.h"
 #include "menugf.h"
 #include "psxsdk/libgte.h"
+#include "gf.h"
 
 s32 func_801E6A8C(s32, s32, s32, s32, s32);
 

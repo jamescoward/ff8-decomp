@@ -1,0 +1,567 @@
+# decl_check findings that aren't fixed yet, one per line: the finding, then # and why.
+# See tools/portability/decl_check.py and tools/portability/run.py. Remove a line once its
+# finding is fixed; don't add lines for new code.
+IMPLICIT CdDiskReady src/cdrom.c # no header declares it yet
+IMPLICIT CdGetDiskType src/cdrom.c # no header declares it yet
+IMPLICIT CdInit src/cdrom.c # no header declares it yet
+IMPLICIT CdRead src/cdread.c # no header declares it yet
+IMPLICIT CdReadBreak src/cdread.c # no header declares it yet
+IMPLICIT CdReadSync src/cdread.c # no header declares it yet
+IMPLICIT CdSearchFile src/cdrom.c # no header declares it yet
+IMPLICIT CdSetDebug src/cdrom.c # no header declares it yet
+IMPLICIT ChangeTh src/thread.c # no header declares it yet
+IMPLICIT CloseEvent src/snd_dma.c # including psxsdk/libapi.h gives a compile error, new warnings or different code: the call and the declaration disagree
+IMPLICIT CloseTh src/thread.c # no header declares it yet
+IMPLICIT DisableEvent src/snd_dma.c # including psxsdk/libapi.h gives a compile error, new warnings or different code: the call and the declaration disagree
+IMPLICIT DrawSyncCallback src/field/fe_object1.c # no header declares it yet
+IMPLICIT EnableEvent src/snd_dma.c # including psxsdk/libapi.h gives a compile error, new warnings or different code: the call and the declaration disagree
+IMPLICIT GetAutoRepeatedButtons src/battle/bc_object17.c # no header declares it yet
+IMPLICIT GetAutoRepeatedButtons src/battle_results/update.c # no header declares it yet
+IMPLICIT OpenEvent src/snd_dma.c # including psxsdk/libapi.h gives a compile error, new warnings or different code: the call and the declaration disagree
+IMPLICIT OpenTh src/thread.c # no header declares it yet
+IMPLICIT PrintDebugText src/debug/debug.c # no header declares it yet
+IMPLICIT PrintDebugText src/debug/debug_menu.c # no header declares it yet
+IMPLICIT RunMenu src/debug/debug.c # including overlay.h gives a compile error, new warnings or different code: the call and the declaration disagree
+IMPLICIT RunMenu src/debug/debug_menu.c # including overlay.h gives a compile error, new warnings or different code: the call and the declaration disagree
+IMPLICIT RunMenu src/main.c # including overlay.h gives a compile error, new warnings or different code: the call and the declaration disagree
+IMPLICIT SetRCnt src/snd_dma.c # no header declares it yet
+IMPLICIT StartRCnt src/snd_dma.c # no header declares it yet
+IMPLICIT StopRCnt src/snd_dma.c # no header declares it yet
+IMPLICIT TestEvent src/btl_anim.c # no header declares it yet
+IMPLICIT UnDeliverEvent src/snd_dma.c # no header declares it yet
+IMPLICIT VSync src/btl_anim.c # including psxsdk/libetc.h gives a compile error, new warnings or different code: the call and the declaration disagree
+IMPLICIT _bu_init src/ovl/field_init/field_init.c # no header declares it yet
+IMPLICIT _card_auto src/ovl/field_init/field_init.c # no header declares it yet
+IMPLICIT _card_clear src/btl_anim.c # no header declares it yet
+IMPLICIT _card_format src/btl_anim.c # no header declares it yet
+IMPLICIT _card_info src/btl_anim.c # no header declares it yet
+IMPLICIT _card_load src/btl_anim.c # no header declares it yet
+IMPLICIT _card_wait src/btl_anim.c # no header declares it yet
+IMPLICIT _card_write src/btl_anim.c # no header declares it yet
+IMPLICIT addPrimitive src/battle/bc_object21.c # no header declares it yet
+IMPLICIT applyButtonRemapTranslation src/battle/bc_object17.c # including input/button_remap.h gives a compile error, new warnings or different code: the call and the declaration disagree
+IMPLICIT applyButtonRemapTranslation src/battle_results/update.c # including input/button_remap.h gives a compile error, new warnings or different code: the call and the declaration disagree
+IMPLICIT applyCardRules src/tripletriad/be_object1b.c # no header declares it yet
+IMPLICIT btlMemcpyForward src/menu/menujnc2/menujnc2.c # including btl_anim.h gives a compile error, new warnings or different code: the call and the declaration disagree
+IMPLICIT btlStrcat2 src/menu/menugf/menugf.c # including btl_anim.h gives a compile error, new warnings or different code: the call and the declaration disagree
+IMPLICIT btlStrcat2 src/menu/menujnc2/menujnc2.c # including btl_anim.h gives a compile error, new warnings or different code: the call and the declaration disagree
+IMPLICIT btlStrlen src/menu/menutips/menutips.c # including btl_anim.h gives a compile error, new warnings or different code: the call and the declaration disagree
+IMPLICIT cdBreakRead src/cdrom.c # no header declares it yet
+IMPLICIT cdReadSync src/battle/bc_object1.c # including cdrom.h gives a compile error, new warnings or different code: the call and the declaration disagree
+IMPLICIT cdReadSync src/ovl/field_init/field_init.c # including cdrom.h gives a compile error, new warnings or different code: the call and the declaration disagree
+IMPLICIT cdTick src/btl_anim.c # no header declares it yet
+IMPLICIT clearFieldFlag src/menu/menutips/menutips.c # no header declares it yet
+IMPLICIT close src/btl_anim.c # no header declares it yet
+IMPLICIT commitCardToBoard src/tripletriad/be_object2.c # no header declares it yet
+IMPLICIT copyString src/menu/menugf/menugf.c # including btl_anim.h gives a compile error, new warnings or different code: the call and the declaration disagree
+IMPLICIT copyString src/menu/menutest/menutest.c # including btl_anim.h gives a compile error, new warnings or different code: the call and the declaration disagree
+IMPLICIT copyString src/menu/menutips/menutips.c # including btl_anim.h gives a compile error, new warnings or different code: the call and the declaration disagree
+IMPLICIT decodeMessage src/menu/menushop/menushop.c # including numstr.h gives a compile error, new warnings or different code: the call and the declaration disagree
+IMPLICIT decodeMessage src/menu/menushop/menushop2.c # including numstr.h gives a compile error, new warnings or different code: the call and the declaration disagree
+IMPLICIT decrementItem src/menu/menuext/menuext.c # no header declares it yet
+IMPLICIT decrementItemByType src/battle/bc_object4.c # no header declares it yet
+IMPLICIT drawIcon src/menu/menugf/menugf.c # including ui/icon.h gives a compile error, new warnings or different code: the call and the declaration disagree
+IMPLICIT drawMessageText src/menu/menutest/menutest.c # including ui/text.h gives a compile error, new warnings or different code: the call and the declaration disagree
+IMPLICIT drawMessageText src/menu/menutips/menutips.c # including ui/text.h gives a compile error, new warnings or different code: the call and the declaration disagree
+IMPLICIT drawNumberMenuTint src/menu/menumain/menumain2b.c # including battle_results/number.h gives a compile error, new warnings or different code: the call and the declaration disagree
+IMPLICIT encodeCardFilename src/field/fe_object1.c # no header declares it yet
+IMPLICIT erase src/btl_anim.c # no header declares it yet
+IMPLICIT findBattlePartySlot src/field/fe_object4.c # no header declares it yet
+IMPLICIT findCharacterSlot src/field/fe_object4.c # no header declares it yet
+IMPLICIT findCharacterSlot src/field/fe_object5.c # no header declares it yet
+IMPLICIT findNthSetBit src/menu/menuitem/menuitem.c # no header declares it yet
+IMPLICIT findNthSetBit src/menu/menujnc2/menujnc2.c # no header declares it yet
+IMPLICIT findNthSetBit src/menu/menumain/menumain2b.c # no header declares it yet
+IMPLICIT findNthSetBit src/menu/menushop/menushop2.c # no header declares it yet
+IMPLICIT findPartySlot src/field/fe_object4.c # no header declares it yet
+IMPLICIT firstfile src/btl_anim.c # no header declares it yet
+IMPLICIT flipBuffers src/tripletriad/be_object1.c # no header declares it yet
+IMPLICIT flipTextBuffer src/tripletriad/be_object1.c # no header declares it yet
+IMPLICIT func_800174E4 src/snd_track.c # no header declares it yet
+IMPLICIT func_80021108 src/field/fe_object7.c # no header declares it yet
+IMPLICIT func_80023C48 src/menu/menumain/menumain2b.c # no header declares it yet
+IMPLICIT func_8002B898 src/menu/menusav/menusav.c # including ui/window.h gives a compile error, new warnings or different code: the call and the declaration disagree
+IMPLICIT func_8002C56C src/menu/menushop/menushop2.c # including ui/font.h gives a compile error, new warnings or different code: the call and the declaration disagree
+IMPLICIT func_80035B28 src/menu/menumain/menumain2b.c # no header declares it yet
+IMPLICIT func_80035B28 src/menu/menushop/menushop.c # no header declares it yet
+IMPLICIT func_80035B70 src/menu/menumain/menumain2b.c # no header declares it yet
+IMPLICIT func_80035B70 src/menu/menushop/menushop.c # no header declares it yet
+IMPLICIT func_80037240 src/field/fe_object6.c # no header declares it yet
+IMPLICIT func_800381BC src/field/fe_object4.c # no header declares it yet
+IMPLICIT func_80039728 src/283B0.c # no header declares it yet
+IMPLICIT func_8004D8C4 src/ovl/field_init/field_init.c # no header declares it yet
+IMPLICIT func_8004D930 src/ovl/field_init/field_init.c # no header declares it yet
+IMPLICIT func_8004D968 src/btl_anim.c # no header declares it yet
+IMPLICIT func_8004DF84 src/ovl/field_init/field_init.c # no header declares it yet
+IMPLICIT func_8004EC64 src/menu/menusav/menusav.c # no header declares it yet
+IMPLICIT func_8004F200 src/menu/menusav/menusav.c # no header declares it yet
+IMPLICIT func_800502C8 src/menu/menusav/menusav.c # no header declares it yet
+IMPLICIT func_800503F8 src/menu/menusav/menusav.c # no header declares it yet
+IMPLICIT func_800509C0 src/menu/menusav/menusav.c # no header declares it yet
+IMPLICIT func_800980B0 src/ovl/field_init/field_init.c # no header declares it yet
+IMPLICIT func_800981BC src/tripletriad/be_object1.c # no header declares it yet
+IMPLICIT func_80098B68 src/tripletriad/be_object1.c # no header declares it yet
+IMPLICIT func_80099B48 src/world/we_object0.c # no header declares it yet
+IMPLICIT func_80099C84 src/world/we_object0.c # no header declares it yet
+IMPLICIT func_8009A4DC src/world/we_object0.c # no header declares it yet
+IMPLICIT func_8009A514 src/battle/bc_object4.c # including battle/bc_object1.h gives a compile error, new warnings or different code: the call and the declaration disagree
+IMPLICIT func_8009A7C0 src/world/we_object0.c # no header declares it yet
+IMPLICIT func_8009AD3C src/world/we_object0.c # no header declares it yet
+IMPLICIT func_8009AE08 src/battle/bc_object4.c # including battle/bc_object1.h gives a compile error, new warnings or different code: the call and the declaration disagree
+IMPLICIT func_8009AF14 src/battle/bc_object3.c # including battle/bc_object1.h gives a compile error, new warnings or different code: the call and the declaration disagree
+IMPLICIT func_8009AF14 src/battle/bc_object4.c # including battle/bc_object1.h gives a compile error, new warnings or different code: the call and the declaration disagree
+IMPLICIT func_8009AF3C src/battle/bc_object4.c # including battle/bc_object1.h gives a compile error, new warnings or different code: the call and the declaration disagree
+IMPLICIT func_8009AFF0 src/battle/bc_object3.c # including battle/bc_object1.h gives a compile error, new warnings or different code: the call and the declaration disagree
+IMPLICIT func_8009B088 src/battle/bc_object3.c # including battle/bc_object1.h gives a compile error, new warnings or different code: the call and the declaration disagree
+IMPLICIT func_8009B088 src/battle/bc_object4.c # including battle/bc_object1.h gives a compile error, new warnings or different code: the call and the declaration disagree
+IMPLICIT func_8009B134 src/battle/bc_object3.c # including battle/bc_object1.h gives a compile error, new warnings or different code: the call and the declaration disagree
+IMPLICIT func_8009B15C src/battle/bc_object3.c # including battle/bc_object1.h gives a compile error, new warnings or different code: the call and the declaration disagree
+IMPLICIT func_8009B15C src/battle/bc_object4.c # including battle/bc_object1.h gives a compile error, new warnings or different code: the call and the declaration disagree
+IMPLICIT func_8009B208 src/battle/bc_object4.c # including battle/bc_object1.h gives a compile error, new warnings or different code: the call and the declaration disagree
+IMPLICIT func_8009B2A4 src/battle/bc_object3.c # including battle/bc_object1.h gives a compile error, new warnings or different code: the call and the declaration disagree
+IMPLICIT func_8009B320 src/battle/bc_object3.c # including battle/bc_object1.h gives a compile error, new warnings or different code: the call and the declaration disagree
+IMPLICIT func_8009B3D0 src/battle/bc_object1.c # no header declares it yet
+IMPLICIT func_8009B3D0 src/battle/bc_object3.c # no header declares it yet
+IMPLICIT func_8009B3D0 src/battle/bc_object5.c # no header declares it yet
+IMPLICIT func_8009B5C4 src/battle/bc_object14.c # including battle/bc_object1.h gives a compile error, new warnings or different code: the call and the declaration disagree
+IMPLICIT func_8009B748 src/world/we_object0.c # no header declares it yet
+IMPLICIT func_8009B74C src/battle/bc_object4.c # declared in several headers (include/battle/bc_object1.h, include/field/fe_object1.h); which one owns it needs deciding
+IMPLICIT func_8009B79C src/battle/bc_object3.c # including battle/bc_object1.h gives a compile error, new warnings or different code: the call and the declaration disagree
+IMPLICIT func_8009B7BC src/battle/bc_object3.c # including battle/bc_object1.h gives a compile error, new warnings or different code: the call and the declaration disagree
+IMPLICIT func_8009B924 src/battle/bc_object3.c # including battle/bc_object1.h gives a compile error, new warnings or different code: the call and the declaration disagree
+IMPLICIT func_8009BA5C src/battle/bc_object4.c # including battle/bc_object1.h gives a compile error, new warnings or different code: the call and the declaration disagree
+IMPLICIT func_8009C070 src/world/we_object0.c # no header declares it yet
+IMPLICIT func_8009C1A4 src/world/we_object0.c # no header declares it yet
+IMPLICIT func_8009C294 src/world/we_object0.c # no header declares it yet
+IMPLICIT func_8009C6CC src/world/we_object0.c # including battle/bc_object2.h gives a compile error, new warnings or different code: the call and the declaration disagree
+IMPLICIT func_8009C8CC src/world/we_object0.c # no header declares it yet
+IMPLICIT func_8009C8E0 src/world/we_object0.c # no header declares it yet
+IMPLICIT func_8009CAE0 src/world/we_object0.c # no header declares it yet
+IMPLICIT func_8009CB70 src/world/we_object0.c # no header declares it yet
+IMPLICIT func_8009CC34 src/world/we_object0.c # no header declares it yet
+IMPLICIT func_8009CC98 src/world/we_object4.c # no header declares it yet
+IMPLICIT func_8009CCC8 src/world/we_object0.c # no header declares it yet
+IMPLICIT func_8009CCDC src/world/we_object0.c # no header declares it yet
+IMPLICIT func_8009CCDC src/world/we_object4.c # no header declares it yet
+IMPLICIT func_8009CDFC src/world/we_object0.c # no header declares it yet
+IMPLICIT func_8009D0F0 src/world/we_object0.c # no header declares it yet
+IMPLICIT func_8009D3F4 src/world/we_object0.c # no header declares it yet
+IMPLICIT func_8009D44C src/world/we_object0.c # no header declares it yet
+IMPLICIT func_8009D954 src/world/we_object0.c # no header declares it yet
+IMPLICIT func_8009FE80 src/world/we_object0.c # no header declares it yet
+IMPLICIT func_8009FEBC src/world/we_object0.c # no header declares it yet
+IMPLICIT func_800A1AB8 src/battle/bc_object9.c # including battle/bc_object3.h gives a compile error, new warnings or different code: the call and the declaration disagree
+IMPLICIT func_800A1BE0 src/tripletriad/be_object1.c # no header declares it yet
+IMPLICIT func_800A1CFC src/battle/bc_object9.c # declared in several headers (include/battle/bc_object3.h, include/field/fe_object1_2b.h); which one owns it needs deciding
+IMPLICIT func_800A2208 src/tripletriad/be_object1.c # no header declares it yet
+IMPLICIT func_800A240C src/battle/bc_object4.c # including battle/bc_object3.h gives a compile error, new warnings or different code: the call and the declaration disagree
+IMPLICIT func_800A240C src/battle/bc_object9.c # including battle/bc_object3.h gives a compile error, new warnings or different code: the call and the declaration disagree
+IMPLICIT func_800A2520 src/battle/bc_object9.c # including battle/bc_object3.h gives a compile error, new warnings or different code: the call and the declaration disagree
+IMPLICIT func_800A2724 src/battle/bc_object2.c # including battle/bc_object3.h gives a compile error, new warnings or different code: the call and the declaration disagree
+IMPLICIT func_800A2D34 src/tripletriad/be_object1.c # no header declares it yet
+IMPLICIT func_800A30F8 src/battle/bc_object4.c # including battle/bc_object3.h gives a compile error, new warnings or different code: the call and the declaration disagree
+IMPLICIT func_800A30F8 src/battle/bc_object6.c # including battle/bc_object3.h gives a compile error, new warnings or different code: the call and the declaration disagree
+IMPLICIT func_800A30F8 src/battle/bc_object9.c # including battle/bc_object3.h gives a compile error, new warnings or different code: the call and the declaration disagree
+IMPLICIT func_800A40C0 src/world/we_object0.c # no header declares it yet
+IMPLICIT func_800A4320 src/battle/bc_object2.c # including battle/bc_object3.h gives a compile error, new warnings or different code: the call and the declaration disagree
+IMPLICIT func_800A4320 src/battle/bc_object9.c # including battle/bc_object3.h gives a compile error, new warnings or different code: the call and the declaration disagree
+IMPLICIT func_800A432C src/battle/bc_object2.c # including battle/bc_object3.h gives a compile error, new warnings or different code: the call and the declaration disagree
+IMPLICIT func_800A4C84 src/battle/bc_object6.c # including battle/bc_object3.h gives a compile error, new warnings or different code: the call and the declaration disagree
+IMPLICIT func_800A4C84 src/battle/bc_object9.c # including battle/bc_object3.h gives a compile error, new warnings or different code: the call and the declaration disagree
+IMPLICIT func_800A4FC4 src/battle/bc_object2.c # including battle/bc_object3.h gives a compile error, new warnings or different code: the call and the declaration disagree
+IMPLICIT func_800A4FC4 src/battle/bc_object6.c # including battle/bc_object3.h gives a compile error, new warnings or different code: the call and the declaration disagree
+IMPLICIT func_800A5210 src/battle/bc_object2.c # including battle/bc_object3.h gives a compile error, new warnings or different code: the call and the declaration disagree
+IMPLICIT func_800A5210 src/battle/bc_object4.c # including battle/bc_object3.h gives a compile error, new warnings or different code: the call and the declaration disagree
+IMPLICIT func_800A554C src/battle/bc_object4.c # including battle/bc_object3.h gives a compile error, new warnings or different code: the call and the declaration disagree
+IMPLICIT func_800A559C src/battle/bc_object4.c # including battle/bc_object3.h gives a compile error, new warnings or different code: the call and the declaration disagree
+IMPLICIT func_800A57E0 src/battle/bc_object6.c # including battle/bc_object3.h gives a compile error, new warnings or different code: the call and the declaration disagree
+IMPLICIT func_800A5948 src/battle/bc_object4.c # including battle/bc_object3.h gives a compile error, new warnings or different code: the call and the declaration disagree
+IMPLICIT func_800A59AC src/battle/bc_object9.c # including battle/bc_object3.h gives a compile error, new warnings or different code: the call and the declaration disagree
+IMPLICIT func_800A5A14 src/field/fe_object6.c # including field/fe_object1_2b.h gives a compile error, new warnings or different code: the call and the declaration disagree
+IMPLICIT func_800A5A7C src/battle/bc_object4.c # including battle/bc_object3.h gives a compile error, new warnings or different code: the call and the declaration disagree
+IMPLICIT func_800A5F24 src/battle/bc_object9.c # including battle/bc_object3.h gives a compile error, new warnings or different code: the call and the declaration disagree
+IMPLICIT func_800A610C src/world/we_object3.c # no header declares it yet
+IMPLICIT func_800A6184 src/battle/bc_object3.c # including battle/bc_object4.h gives a compile error, new warnings or different code: the call and the declaration disagree
+IMPLICIT func_800A6218 src/battle/bc_object3.c # including battle/bc_object4.h gives a compile error, new warnings or different code: the call and the declaration disagree
+IMPLICIT func_800A6288 src/battle/bc_object1.c # including battle/bc_object4.h gives a compile error, new warnings or different code: the call and the declaration disagree
+IMPLICIT func_800A6288 src/battle/bc_object3.c # including battle/bc_object4.h gives a compile error, new warnings or different code: the call and the declaration disagree
+IMPLICIT func_800A62B0 src/battle/bc_object1.c # including battle/bc_object4.h gives a compile error, new warnings or different code: the call and the declaration disagree
+IMPLICIT func_800A63DC src/battle/bc_object1.c # including battle/bc_object4.h gives a compile error, new warnings or different code: the call and the declaration disagree
+IMPLICIT func_800A6724 src/battle/bc_object1.c # including battle/bc_object4.h gives a compile error, new warnings or different code: the call and the declaration disagree
+IMPLICIT func_800A69BC src/battle/bc_object1.c # including battle/bc_object4.h gives a compile error, new warnings or different code: the call and the declaration disagree
+IMPLICIT func_800A6D30 src/battle/bc_object1.c # including battle/bc_object4.h gives a compile error, new warnings or different code: the call and the declaration disagree
+IMPLICIT func_800A6DD8 src/battle/bc_object3.c # including battle/bc_object4.h gives a compile error, new warnings or different code: the call and the declaration disagree
+IMPLICIT func_800A735C src/world/we_object0.c # no header declares it yet
+IMPLICIT func_800A779C src/battle/bc_object3.c # including battle/bc_object4.h gives a compile error, new warnings or different code: the call and the declaration disagree
+IMPLICIT func_800A7884 src/battle/bc_object1.c # including battle/bc_object4.h gives a compile error, new warnings or different code: the call and the declaration disagree
+IMPLICIT func_800A79A0 src/battle/bc_object1.c # including battle/bc_object4.h gives a compile error, new warnings or different code: the call and the declaration disagree
+IMPLICIT func_800A7B48 src/battle/bc_object1.c # including battle/bc_object4.h gives a compile error, new warnings or different code: the call and the declaration disagree
+IMPLICIT func_800A7FD0 src/battle/bc_object5.c # including battle/bc_object4.h gives a compile error, new warnings or different code: the call and the declaration disagree
+IMPLICIT func_800A8270 src/world/we_object0.c # no header declares it yet
+IMPLICIT func_800A8430 src/battle/bc_object5.c # including battle/bc_object4.h gives a compile error, new warnings or different code: the call and the declaration disagree
+IMPLICIT func_800A84CC src/battle/bc_object3.c # including battle/bc_object4.h gives a compile error, new warnings or different code: the call and the declaration disagree
+IMPLICIT func_800A853C src/battle/bc_object1.c # including battle/bc_object4.h gives a compile error, new warnings or different code: the call and the declaration disagree
+IMPLICIT func_800A864C src/battle/bc_object1.c # including battle/bc_object4.h gives a compile error, new warnings or different code: the call and the declaration disagree
+IMPLICIT func_800A86F0 src/battle/bc_object1.c # including battle/bc_object4.h gives a compile error, new warnings or different code: the call and the declaration disagree
+IMPLICIT func_800A8794 src/battle/bc_object5.c # including battle/bc_object4.h gives a compile error, new warnings or different code: the call and the declaration disagree
+IMPLICIT func_800A890C src/battle/bc_object5.c # including battle/bc_object4.h gives a compile error, new warnings or different code: the call and the declaration disagree
+IMPLICIT func_800A9240 src/battle/bc_object3.c # including battle/bc_object4.h gives a compile error, new warnings or different code: the call and the declaration disagree
+IMPLICIT func_800A9254 src/world/we_object0.c # no header declares it yet
+IMPLICIT func_800A94E0 src/battle/bc_object1.c # including battle/bc_object4.h gives a compile error, new warnings or different code: the call and the declaration disagree
+IMPLICIT func_800A9784 src/battle/bc_object5.c # including battle/bc_object4.h gives a compile error, new warnings or different code: the call and the declaration disagree
+IMPLICIT func_800A97A4 src/battle/bc_object5.c # including battle/bc_object4.h gives a compile error, new warnings or different code: the call and the declaration disagree
+IMPLICIT func_800A97D4 src/battle/bc_object1.c # including battle/bc_object4.h gives a compile error, new warnings or different code: the call and the declaration disagree
+IMPLICIT func_800A97FC src/battle/bc_object3.c # including battle/bc_object4.h gives a compile error, new warnings or different code: the call and the declaration disagree
+IMPLICIT func_800A97FC src/battle/bc_object5.c # including battle/bc_object4.h gives a compile error, new warnings or different code: the call and the declaration disagree
+IMPLICIT func_800A980C src/battle/bc_object3.c # including battle/bc_object4.h gives a compile error, new warnings or different code: the call and the declaration disagree
+IMPLICIT func_800A9888 src/battle/bc_object3.c # including battle/bc_object4.h gives a compile error, new warnings or different code: the call and the declaration disagree
+IMPLICIT func_800A9938 src/battle/bc_object5.c # including battle/bc_object4.h gives a compile error, new warnings or different code: the call and the declaration disagree
+IMPLICIT func_800A9970 src/battle/bc_object5.c # including battle/bc_object4.h gives a compile error, new warnings or different code: the call and the declaration disagree
+IMPLICIT func_800A99E8 src/battle/bc_object5.c # including battle/bc_object4.h gives a compile error, new warnings or different code: the call and the declaration disagree
+IMPLICIT func_800A9AC0 src/battle/bc_object5.c # including battle/bc_object4.h gives a compile error, new warnings or different code: the call and the declaration disagree
+IMPLICIT func_800A9C68 src/battle/bc_object5.c # including battle/bc_object4.h gives a compile error, new warnings or different code: the call and the declaration disagree
+IMPLICIT func_800A9E08 src/battle/bc_object5.c # including battle/bc_object4.h gives a compile error, new warnings or different code: the call and the declaration disagree
+IMPLICIT func_800A9E24 src/world/we_object0.c # no header declares it yet
+IMPLICIT func_800A9ED4 src/world/we_object0.c # no header declares it yet
+IMPLICIT func_800A9F98 src/battle/bc_object5.c # including battle/bc_object4.h gives a compile error, new warnings or different code: the call and the declaration disagree
+IMPLICIT func_800A9FDC src/battle/bc_object5.c # including battle/bc_object4.h gives a compile error, new warnings or different code: the call and the declaration disagree
+IMPLICIT func_800AB540 src/world/we_object0.c # no header declares it yet
+IMPLICIT func_800ABC98 src/world/we_object0.c # no header declares it yet
+IMPLICIT func_800ABD54 src/world/we_object0.c # no header declares it yet
+IMPLICIT func_800AC468 src/world/we_object0.c # no header declares it yet
+IMPLICIT func_800ACD38 src/world/we_object1.c # including world/we_object6.h gives a compile error, new warnings or different code: the call and the declaration disagree
+IMPLICIT func_800ACF84 src/battle/bc_object3.c # no header declares it yet
+IMPLICIT func_800ACF84 src/battle/bc_object6.c # no header declares it yet
+IMPLICIT func_800AD688 src/world/we_object0.c # no header declares it yet
+IMPLICIT func_800AD690 src/world/we_object0.c # no header declares it yet
+IMPLICIT func_800AD960 src/battle/bc_object9.c # including battle/bc_object6.h gives a compile error, new warnings or different code: the call and the declaration disagree
+IMPLICIT func_800ADC04 src/field/fe_object6.c # including field/fe_object4.h gives a compile error, new warnings or different code: the call and the declaration disagree
+IMPLICIT func_800ADE24 src/world/we_object6.c # no header declares it yet
+IMPLICIT func_800AE0C8 src/world/we_object6.c # no header declares it yet
+IMPLICIT func_800AE4A0 src/battle/bc_object3.c # including battle/bc_object6.h gives a compile error, new warnings or different code: the call and the declaration disagree
+IMPLICIT func_800AE524 src/battle/bc_object9.c # including battle/bc_object6.h gives a compile error, new warnings or different code: the call and the declaration disagree
+IMPLICIT func_800AE568 src/battle/bc_object3.c # including battle/bc_object6.h gives a compile error, new warnings or different code: the call and the declaration disagree
+IMPLICIT func_800AE64C src/battle/bc_object3.c # including battle/bc_object6.h gives a compile error, new warnings or different code: the call and the declaration disagree
+IMPLICIT func_800AE6C0 src/battle/bc_object3.c # including battle/bc_object6.h gives a compile error, new warnings or different code: the call and the declaration disagree
+IMPLICIT func_800AE6C0 src/battle/bc_object9.c # including battle/bc_object6.h gives a compile error, new warnings or different code: the call and the declaration disagree
+IMPLICIT func_800AE6F8 src/battle/bc_object9.c # including battle/bc_object6.h gives a compile error, new warnings or different code: the call and the declaration disagree
+IMPLICIT func_800AE788 src/battle/bc_object9.c # including battle/bc_object6.h gives a compile error, new warnings or different code: the call and the declaration disagree
+IMPLICIT func_800AE8B4 src/field/fe_object10.c # including field/fe_object4.h gives a compile error, new warnings or different code: the call and the declaration disagree
+IMPLICIT func_800AEA0C src/battle/bc_object3.c # including battle/bc_object6.h gives a compile error, new warnings or different code: the call and the declaration disagree
+IMPLICIT func_800AEF34 src/battle/bc_object3.c # including battle/bc_object6.h gives a compile error, new warnings or different code: the call and the declaration disagree
+IMPLICIT func_800AF068 src/battle/bc_object3.c # including battle/bc_object6.h gives a compile error, new warnings or different code: the call and the declaration disagree
+IMPLICIT func_800AF4BC src/battle/bc_object9.c # including battle/bc_object7.h gives a compile error, new warnings or different code: the call and the declaration disagree
+IMPLICIT func_800B0074 src/battle/bc_object9.c # including battle/bc_object7.h gives a compile error, new warnings or different code: the call and the declaration disagree
+IMPLICIT func_800B00D8 src/world/we_object6.c # including world/we_object9.h gives a compile error, new warnings or different code: the call and the declaration disagree
+IMPLICIT func_800B00E8 src/battle/bc_object9.c # including battle/bc_object8.h gives a compile error, new warnings or different code: the call and the declaration disagree
+IMPLICIT func_800B01E8 src/battle/bc_object9.c # including battle/bc_object8.h gives a compile error, new warnings or different code: the call and the declaration disagree
+IMPLICIT func_800B0248 src/battle/bc_object2.c # including battle/bc_object8.h gives a compile error, new warnings or different code: the call and the declaration disagree
+IMPLICIT func_800B0248 src/battle/bc_object3.c # including battle/bc_object8.h gives a compile error, new warnings or different code: the call and the declaration disagree
+IMPLICIT func_800B0248 src/battle/bc_object6.c # including battle/bc_object8.h gives a compile error, new warnings or different code: the call and the declaration disagree
+IMPLICIT func_800B0248 src/battle/bc_object9.c # including battle/bc_object8.h gives a compile error, new warnings or different code: the call and the declaration disagree
+IMPLICIT func_800B02AC src/battle/bc_object2.c # including battle/bc_object9.h gives a compile error, new warnings or different code: the call and the declaration disagree
+IMPLICIT func_800B02AC src/battle/bc_object6.c # including battle/bc_object9.h gives a compile error, new warnings or different code: the call and the declaration disagree
+IMPLICIT func_800B0398 src/battle/bc_object5.c # including battle/bc_object9.h gives a compile error, new warnings or different code: the call and the declaration disagree
+IMPLICIT func_800B0398 src/battle/bc_object6.c # including battle/bc_object9.h gives a compile error, new warnings or different code: the call and the declaration disagree
+IMPLICIT func_800B0574 src/battle/bc_object2.c # including battle/bc_object9.h gives a compile error, new warnings or different code: the call and the declaration disagree
+IMPLICIT func_800B0600 src/battle/bc_object2.c # including battle/bc_object9.h gives a compile error, new warnings or different code: the call and the declaration disagree
+IMPLICIT func_800B0668 src/battle/bc_object2.c # including battle/bc_object9.h gives a compile error, new warnings or different code: the call and the declaration disagree
+IMPLICIT func_800B06DC src/battle/bc_object4.c # including battle/bc_object9.h gives a compile error, new warnings or different code: the call and the declaration disagree
+IMPLICIT func_800B0754 src/battle/bc_object4.c # including battle/bc_object9.h gives a compile error, new warnings or different code: the call and the declaration disagree
+IMPLICIT func_800B0CC4 src/battle/bc_object6.c # including battle/bc_object9.h gives a compile error, new warnings or different code: the call and the declaration disagree
+IMPLICIT func_800B0F7C src/battle/bc_object2.c # including battle/bc_object9.h gives a compile error, new warnings or different code: the call and the declaration disagree
+IMPLICIT func_800B0F7C src/battle/bc_object4.c # including battle/bc_object9.h gives a compile error, new warnings or different code: the call and the declaration disagree
+IMPLICIT func_800B0F7C src/battle/bc_object6.c # including battle/bc_object9.h gives a compile error, new warnings or different code: the call and the declaration disagree
+IMPLICIT func_800B13A0 src/battle/bc_object6.c # including battle/bc_object9.h gives a compile error, new warnings or different code: the call and the declaration disagree
+IMPLICIT func_800B1564 src/battle/bc_object6.c # including battle/bc_object9.h gives a compile error, new warnings or different code: the call and the declaration disagree
+IMPLICIT func_800B1624 src/battle/bc_object3.c # no header declares it yet
+IMPLICIT func_800B17B8 src/battle/bc_object6.c # no header declares it yet
+IMPLICIT func_800B1828 src/battle/bc_object6.c # no header declares it yet
+IMPLICIT func_800B18A0 src/battle/bc_object6.c # no header declares it yet
+IMPLICIT func_800B1930 src/battle/bc_object1.c # no header declares it yet
+IMPLICIT func_800B1ACC src/battle/bc_object1.c # no header declares it yet
+IMPLICIT func_800B1D4C src/battle/bc_object3.c # no header declares it yet
+IMPLICIT func_800B2024 src/battle/bc_object1.c # no header declares it yet
+IMPLICIT func_800B2038 src/battle/bc_object1.c # no header declares it yet
+IMPLICIT func_800B2084 src/battle/bc_object1.c # no header declares it yet
+IMPLICIT func_800B2128 src/battle/bc_object6.c # no header declares it yet
+IMPLICIT func_800B243C src/battle/bc_object3.c # no header declares it yet
+IMPLICIT func_800B25E4 src/battle/bc_object1.c # no header declares it yet
+IMPLICIT func_800B2EDC src/battle/bc_object9.c # no header declares it yet
+IMPLICIT func_800B3470 src/battle/bc_object9.c # no header declares it yet
+IMPLICIT func_800B3534 src/battle/bc_object11.c # no header declares it yet
+IMPLICIT func_800B36D8 src/battle/bc_object9.c # no header declares it yet
+IMPLICIT func_800B5604 src/battle/bc_object12.c # no header declares it yet
+IMPLICIT func_800B64E0 src/battle/bc_object9.c # no header declares it yet
+IMPLICIT func_800B663C src/field/fe_object4.c # including field/fe_object7.h gives a compile error, new warnings or different code: the call and the declaration disagree
+IMPLICIT func_800B66A8 src/field/fe_object4.c # including field/fe_object7.h gives a compile error, new warnings or different code: the call and the declaration disagree
+IMPLICIT func_800B7178 src/world/we_object0.c # no header declares it yet
+IMPLICIT func_800B83B4 src/world/we_object6.c # no header declares it yet
+IMPLICIT func_800B853C src/battle/bc_object14.c # no header declares it yet
+IMPLICIT func_800B85DC src/world/we_object0.c # no header declares it yet
+IMPLICIT func_800B86C0 src/battle/bc_object17.c # including battle/bc_object10.h gives a compile error, new warnings or different code: the call and the declaration disagree
+IMPLICIT func_800B8A98 src/battle/bc_object10.c # no header declares it yet
+IMPLICIT func_800B8B28 src/battle/bc_object10.c # no header declares it yet
+IMPLICIT func_800BC44C src/world/we_object0.c # no header declares it yet
+IMPLICIT func_800BC46C src/world/we_object0.c # no header declares it yet
+IMPLICIT func_800BC570 src/world/we_object0.c # no header declares it yet
+IMPLICIT func_800BD540 src/world/we_object6.c # no header declares it yet
+IMPLICIT func_800BD6EC src/world/we_object6.c # including field/fe_object10.h gives a compile error, new warnings or different code: the call and the declaration disagree
+IMPLICIT func_800BD754 src/world/we_object6.c # no header declares it yet
+IMPLICIT func_800BD918 src/world/we_object6.c # no header declares it yet
+IMPLICIT func_800BE7FC src/world/we_object0.c # no header declares it yet
+IMPLICIT func_800BE8B0 src/world/we_object0.c # no header declares it yet
+IMPLICIT func_800BE9F8 src/world/we_object0.c # no header declares it yet
+IMPLICIT func_800BEB84 src/world/we_object0.c # no header declares it yet
+IMPLICIT func_800BEECC src/world/we_object0.c # no header declares it yet
+IMPLICIT func_800BEED4 src/world/we_object0.c # no header declares it yet
+IMPLICIT func_800C00D8 src/battle/bc_object11.c # no header declares it yet
+IMPLICIT func_800C00D8 src/effect/effect_002.c # no header declares it yet
+IMPLICIT func_800C0384 src/field/fe_object7.c # including field/fe_object12.h gives a compile error, new warnings or different code: the call and the declaration disagree
+IMPLICIT func_800C03A0 src/field/fe_object7.c # including field/fe_object12.h gives a compile error, new warnings or different code: the call and the declaration disagree
+IMPLICIT func_800C03F4 src/field/fe_object7.c # including field/fe_object12.h gives a compile error, new warnings or different code: the call and the declaration disagree
+IMPLICIT func_800C07B4 src/battle/bc_object12.c # no header declares it yet
+IMPLICIT func_800C4644 src/world/we_object0.c # no header declares it yet
+IMPLICIT func_800C675C src/battle/bc_object9.c # no header declares it yet
+IMPLICIT func_800CBC68 src/effect/effect_025.c # including battle/bc_object16.h gives a compile error, new warnings or different code: the call and the declaration disagree
+IMPLICIT func_800CED3C src/battle/bc_object6.c # no header declares it yet
+IMPLICIT func_800CED4C src/battle/bc_object6.c # no header declares it yet
+IMPLICIT func_800CEDA4 src/battle/bc_object1.c # no header declares it yet
+IMPLICIT func_800CEDA4 src/battle/bc_object17.c # no header declares it yet
+IMPLICIT func_800CF3F0 src/battle/bc_object17.c # no header declares it yet
+IMPLICIT func_800CF3FC src/battle/bc_object17.c # no header declares it yet
+IMPLICIT func_800CF40C src/battle/bc_object17.c # no header declares it yet
+IMPLICIT func_800D0530 src/battle/bc_object3.c # no header declares it yet
+IMPLICIT func_800D0530 src/battle/bc_object9.c # no header declares it yet
+IMPLICIT func_800D0B24 src/battle/bc_object7.c # no header declares it yet
+IMPLICIT func_800D0FB0 src/battle/bc_object1.c # no header declares it yet
+IMPLICIT func_800D2DD4 src/battle/bc_object17.c # no header declares it yet
+IMPLICIT func_800D3090 src/battle/bc_object9.c # no header declares it yet
+IMPLICIT func_800D32E8 src/battle/bc_object20.c # no header declares it yet
+IMPLICIT func_800D3D4C src/battle/bc_object18.c # no header declares it yet
+IMPLICIT func_800DB280 src/battle/bc_object20.c # no header declares it yet
+IMPLICIT func_800DBCBC src/battle/bc_object18.c # including battle/bc_object20.h gives a compile error, new warnings or different code: the call and the declaration disagree
+IMPLICIT func_800DBCBC src/battle/bc_object22.c # including battle/bc_object20.h gives a compile error, new warnings or different code: the call and the declaration disagree
+IMPLICIT func_800DCC08 src/battle/bc_object9.c # no header declares it yet
+IMPLICIT func_800E0478 src/battle/bc_object22.c # no header declares it yet
+IMPLICIT func_800E1640 src/battle/bc_object22.c # no header declares it yet
+IMPLICIT func_800E1880 src/battle/bc_object3.c # no header declares it yet
+IMPLICIT func_801E28D4 src/menu/menutest/menutest.c # no header declares it yet
+IMPLICIT func_801E2ABC src/menu/menugf/menugf.c # no header declares it yet
+IMPLICIT func_801E2ABC src/menu/menujnc2/menujnc2.c # no header declares it yet
+IMPLICIT func_801E2ABC src/menu/menupty/menupty.c # no header declares it yet
+IMPLICIT func_801E59B4 src/menu/menutest/menutest.c # no header declares it yet
+IMPLICIT func_801E5B6C src/menu/menupty/menupty.c # no header declares it yet
+IMPLICIT func_801E6018 src/menu/menutips/menutips.c # no header declares it yet
+IMPLICIT func_801E634C src/menu/menucrd/menucrd.c # no header declares it yet
+IMPLICIT func_801E66AC src/menu/menucrd/menucrd.c # no header declares it yet
+IMPLICIT func_801E69B0 src/menu/menugf/menugf.c # no header declares it yet
+IMPLICIT func_801E7428 src/menu/menusav/menusav.c # no header declares it yet
+IMPLICIT func_801E750C src/menu/menusts/menusts.c # no header declares it yet
+IMPLICIT func_801E7584 src/menu/menupty/menupty.c # no header declares it yet
+IMPLICIT func_801E8CE4 src/menu/menusts/menusts.c # no header declares it yet
+IMPLICIT func_801E9CD4 src/menu/menusav/menusav.c # no header declares it yet
+IMPLICIT func_801EB0B8 src/menu/menusav/menusav.c # no header declares it yet
+IMPLICIT func_801EB0F4 src/menu/menusav/menusav.c # no header declares it yet
+IMPLICIT func_801EB150 src/menu/menusav/menusav.c # no header declares it yet
+IMPLICIT func_801EB2B8 src/menu/menusav/menusav.c # no header declares it yet
+IMPLICIT func_801EB334 src/menu/menusav/menusav.c # no header declares it yet
+IMPLICIT func_801EB458 src/menu/menusav/menusav.c # no header declares it yet
+IMPLICIT func_801EB6B4 src/menu/menusav/menusav.c # no header declares it yet
+IMPLICIT func_801EB890 src/menu/menusav/menusav.c # no header declares it yet
+IMPLICIT func_801EB928 src/menu/menusav/menusav.c # no header declares it yet
+IMPLICIT func_801EFFF0 src/menu/menushop/menushop.c # no header declares it yet
+IMPLICIT func_801EFFF0 src/menu/menushop/menushop2.c # no header declares it yet
+IMPLICIT func_801F0028 src/menu/menupty/menupty.c # no header declares it yet
+IMPLICIT func_801F0884 src/menu/menumain/menumain2b.c # no header declares it yet
+IMPLICIT func_801F1200 src/menu/menujnc2/menujnc2.c # no header declares it yet
+IMPLICIT func_801F1210 src/menu/menugf/menugf.c # no header declares it yet
+IMPLICIT func_801F1210 src/menu/menujnc2/menujnc2.c # no header declares it yet
+IMPLICIT func_801F1210 src/menu/menupty/menupty.c # no header declares it yet
+IMPLICIT func_801F1CE8 src/menu/menujnc2/menujnc2.c # no header declares it yet
+IMPLICIT func_801F4274 src/menu/menupty/menupty.c # no header declares it yet
+IMPLICIT func_801F4274 src/menu/menusav/menusav.c # no header declares it yet
+IMPLICIT func_801F4EA8 src/menu/menugf/menugf.c # including menumain2b.h gives a compile error, new warnings or different code: the call and the declaration disagree
+IMPLICIT func_801F5190 src/menu/menujnc2/menujnc2.c # no header declares it yet
+IMPLICIT func_801F5300 src/menu/menujnc2/menujnc2.c # no header declares it yet
+IMPLICIT func_801F5340 src/menu/menujnc2/menujnc2.c # no header declares it yet
+IMPLICIT func_801F57DC src/menu/menuitem/menuitem.c # no header declares it yet
+IMPLICIT func_801F5938 src/menu/menuitem/menuitem.c # no header declares it yet
+IMPLICIT func_801F5984 src/menu/menugf/menugf.c # no header declares it yet
+IMPLICIT func_801F5984 src/menu/menuitem/menuitem.c # no header declares it yet
+IMPLICIT func_801F5984 src/menu/menujnc2/menujnc2.c # no header declares it yet
+IMPLICIT func_801F5984 src/menu/menumgc/menumgc.c # no header declares it yet
+IMPLICIT func_801F5984 src/menu/menupty/menupty.c # no header declares it yet
+IMPLICIT func_801F5EFC src/menu/menuitem/menuitem.c # no header declares it yet
+IMPLICIT func_801F5EFC src/menu/menushop/menushop.c # no header declares it yet
+IMPLICIT func_801F6418 src/menu/menuitem/menuitem.c # no header declares it yet
+IMPLICIT func_801F6800 src/menu/menujnc2/menujnc2.c # no header declares it yet
+IMPLICIT func_801F6A5C src/menu/menusav/menusav.c # no header declares it yet
+IMPLICIT func_801F6A5C src/menu/menushop/menushop.c # no header declares it yet
+IMPLICIT func_801F6AFC src/menu/menusts/menusts.c # including menumain2b.h gives a compile error, new warnings or different code: the call and the declaration disagree
+IMPLICIT func_801F6B28 src/menu/menuitem/menuitem.c # no header declares it yet
+IMPLICIT func_801F6FE4 src/menu/menusts/menusts.c # including menumain2b.h gives a compile error, new warnings or different code: the call and the declaration disagree
+IMPLICIT func_801F728C src/menu/menuitem/menuitem.c # no header declares it yet
+IMPLICIT func_801F728C src/menu/menujnc2/menujnc2.c # no header declares it yet
+IMPLICIT func_801F728C src/menu/menumgc/menumgc.c # no header declares it yet
+IMPLICIT func_801F728C src/menu/menushop/menushop2.c # no header declares it yet
+IMPLICIT func_801F78D8 src/menu/menujnc2/menujnc2.c # no header declares it yet
+IMPLICIT func_801F7C20 src/menu/menuitem/menuitem.c # no header declares it yet
+IMPLICIT func_801F7C20 src/menu/menujnc2/menujnc2.c # no header declares it yet
+IMPLICIT getBattleEntityType src/ui/dialog.c # no header declares it yet
+IMPLICIT getBitRank src/menu/menuitem/menuitem.c # no header declares it yet
+IMPLICIT getBitRank src/menu/menupty/menupty.c # no header declares it yet
+IMPLICIT getBokoName src/battle/bc_object3.c # no header declares it yet
+IMPLICIT getCharName src/menu/menugf/menugf.c # including game.h gives a compile error, new warnings or different code: the call and the declaration disagree
+IMPLICIT getDisplayListHead src/menu/menujnc2/menujnc2.c # including btl_anim.h gives a compile error, new warnings or different code: the call and the declaration disagree
+IMPLICIT getDisplayListHead src/menu/menutips/menutips.c # including btl_anim.h gives a compile error, new warnings or different code: the call and the declaration disagree
+IMPLICIT getKeyItemValue src/field/fe_object7.c # no header declares it yet
+IMPLICIT getMagicNamePtr src/menu/menugf/menugf.c # including game.h gives a compile error, new warnings or different code: the call and the declaration disagree
+IMPLICIT getMenuString src/battle/bc_object1.c # including game.h gives a compile error, new warnings or different code: the call and the declaration disagree
+IMPLICIT getMenuString src/menu/menugf/menugf.c # including game.h gives a compile error, new warnings or different code: the call and the declaration disagree
+IMPLICIT getMenuString src/menu/menutest/menutest.c # including game.h gives a compile error, new warnings or different code: the call and the declaration disagree
+IMPLICIT getPadHeld src/tripletriad/be_object1.c # no header declares it yet
+IMPLICIT getPadPressed src/tripletriad/be_object1.c # no header declares it yet
+IMPLICIT getPadRepeat src/tripletriad/be_object1.c # no header declares it yet
+IMPLICIT getRenderFlag src/menu/menumain/menumain2.c # no header declares it yet
+IMPLICIT getRenderFlag src/overlay.c # no header declares it yet
+IMPLICIT hideGauge src/field/fe_object9.c # including ui/gauge.h gives a compile error, new warnings or different code: the call and the declaration disagree
+IMPLICIT initGraphics src/tripletriad/be_object1.c # no header declares it yet
+IMPLICIT initScratchHeap src/tripletriad/be_object1.c # no header declares it yet
+IMPLICIT initTextBuffer src/tripletriad/be_object1.c # no header declares it yet
+IMPLICIT intToDecStringShort src/menu/menushop/menushop2.c # including numstr.h gives a compile error, new warnings or different code: the call and the declaration disagree
+IMPLICIT intToDecStringShort src/menu/menutest/menutest.c # including numstr.h gives a compile error, new warnings or different code: the call and the declaration disagree
+IMPLICIT loadBattleTimImage src/main.c # no header declares it yet
+IMPLICIT loadImageScript src/world/we_object0.c # no header declares it yet
+IMPLICIT loadSubOverlay src/menu/menutips/menutips.c # including overlay.h gives a compile error, new warnings or different code: the call and the declaration disagree
+IMPLICIT lookupFieldTable src/field/fe_object7.c # no header declares it yet
+IMPLICIT lseek src/btl_anim.c # no header declares it yet
+IMPLICIT markCardBusy src/memcard.c # no header declares it yet
+IMPLICIT markCardBusy src/ovl/field_init/field_init.c # no header declares it yet
+IMPLICIT measureMessage src/menu/menusav/menusav.c # including ui/text.h gives a compile error, new warnings or different code: the call and the declaration disagree
+IMPLICIT measureMessage src/menu/menutest/menutest.c # including ui/text.h gives a compile error, new warnings or different code: the call and the declaration disagree
+IMPLICIT measureMessage src/menu/menutips/menutips.c # including ui/text.h gives a compile error, new warnings or different code: the call and the declaration disagree
+IMPLICIT memcopy src/battle/bc_object1.c # no header declares it yet
+IMPLICIT memcopy src/field/fe_object12.c # no header declares it yet
+IMPLICIT memcopy src/ovl/field_init/field_init.c # no header declares it yet
+IMPLICIT modifyItemQuantity src/menu/menusav/menusav.c # including item.h gives a compile error, new warnings or different code: the call and the declaration disagree
+IMPLICIT nextfile src/btl_anim.c # no header declares it yet
+IMPLICIT open src/btl_anim.c # no header declares it yet
+IMPLICIT packCardId src/ovl/field_init/field_init.c # no header declares it yet
+IMPLICIT pickAudioTransition src/world/we_object0.c # no header declares it yet
+IMPLICIT pollCardReady src/memcard.c # no header declares it yet
+IMPLICIT pollCdReadStatus src/menu/menutips/menutips.c # including overlay.h gives a compile error, new warnings or different code: the call and the declaration disagree
+IMPLICIT popcount src/menu/menugf/menugf.c # no header declares it yet
+IMPLICIT popcount src/menu/menuitem/menuitem.c # no header declares it yet
+IMPLICIT popcount src/menu/menujnc2/menujnc2.c # no header declares it yet
+IMPLICIT popcount src/menu/menumain/menumain2.c # no header declares it yet
+IMPLICIT popcount src/menu/menumain/menumain2b.c # no header declares it yet
+IMPLICIT popcount src/menu/menushop/menushop2.c # no header declares it yet
+IMPLICIT read src/btl_anim.c # no header declares it yet
+IMPLICIT readPads src/tripletriad/be_object1.c # no header declares it yet
+IMPLICIT replaceLeadingZeros src/menu/menushop/menushop2.c # including numstr.h gives a compile error, new warnings or different code: the call and the declaration disagree
+IMPLICIT replaceLeadingZeros src/menu/menutest/menutest.c # including numstr.h gives a compile error, new warnings or different code: the call and the declaration disagree
+IMPLICIT resolveKernelPtr src/battle/bc_object2.c # no header declares it yet
+IMPLICIT resolveKernelPtr src/battle/bc_object7.c # no header declares it yet
+IMPLICIT resolveKernelPtr src/battle/bc_object9.c # no header declares it yet
+IMPLICIT sampleInput src/tripletriad/be_object1.c # no header declares it yet
+IMPLICIT setBattleEntityAnimSpeed src/ui/dialog.c # no header declares it yet
+IMPLICIT setBattleEntitySubField src/ui/dialog.c # no header declares it yet
+IMPLICIT setCardFlag src/ovl/field_init/field_init.c # no header declares it yet
+IMPLICIT setCardStatusSecondary src/ovl/field_init/field_init.c # no header declares it yet
+IMPLICIT setGaugeValue src/field/fe_object9.c # including ui/gauge.h gives a compile error, new warnings or different code: the call and the declaration disagree
+IMPLICIT setMenuBrightness src/menu/menutest/menutest.c # including ui/text.h gives a compile error, new warnings or different code: the call and the declaration disagree
+IMPLICIT setMenuBrightness src/menu/menutips/menutips.c # including ui/text.h gives a compile error, new warnings or different code: the call and the declaration disagree
+IMPLICIT setModeBit src/menu/menumain/menumain2.c # no header declares it yet
+IMPLICIT setModeData src/menu/menuitem/menuitem.c # no header declares it yet
+IMPLICIT setNodeDoneFlag src/tripletriad/be_object1b.c # including tripletriad/be_object3.h gives a compile error, new warnings or different code: the call and the declaration disagree
+IMPLICIT setupWorldMapView src/world/we_object0.c # no header declares it yet
+IMPLICIT setupWorldRender src/world/we_object0.c # no header declares it yet
+IMPLICIT sfxInit src/btl_anim.c # no header declares it yet
+IMPLICIT sfxInit src/menu/menusav/menusav.c # no header declares it yet
+IMPLICIT sfxUpdate src/btl_anim.c # no header declares it yet
+IMPLICIT sfxUpdate src/menu/menusav/menusav.c # no header declares it yet
+IMPLICIT showGauge src/field/fe_object9.c # including ui/gauge.h gives a compile error, new warnings or different code: the call and the declaration disagree
+IMPLICIT showGaugeFull src/field/fe_object9.c # including ui/gauge.h gives a compile error, new warnings or different code: the call and the declaration disagree
+IMPLICIT sndCmd10 src/283B0.c # including snd_init.h gives a compile error, new warnings or different code: the call and the declaration disagree
+IMPLICIT sndCmd10 src/field/fe_object5.c # including snd_init.h gives a compile error, new warnings or different code: the call and the declaration disagree
+IMPLICIT sndCmd10 src/field/fe_object7.c # including snd_init.h gives a compile error, new warnings or different code: the call and the declaration disagree
+IMPLICIT sndCmd11 src/283B0.c # including snd_init.h gives a compile error, new warnings or different code: the call and the declaration disagree
+IMPLICIT sndCmd11 src/field/fe_object5.c # including snd_init.h gives a compile error, new warnings or different code: the call and the declaration disagree
+IMPLICIT sndCmd11 src/field/fe_object7.c # including snd_init.h gives a compile error, new warnings or different code: the call and the declaration disagree
+IMPLICIT sndCmd12 src/field/fe_object5.c # including snd_init.h gives a compile error, new warnings or different code: the call and the declaration disagree
+IMPLICIT sndCmd14 src/field/fe_object5.c # including snd_init.h gives a compile error, new warnings or different code: the call and the declaration disagree
+IMPLICIT sndCmd19 src/field/fe_object5.c # including snd_init.h gives a compile error, new warnings or different code: the call and the declaration disagree
+IMPLICIT sndCmd1A src/field/fe_object5.c # including snd_init.h gives a compile error, new warnings or different code: the call and the declaration disagree
+IMPLICIT sndCmd21 src/menu/menusav/menusav.c # including snd_init.h gives a compile error, new warnings or different code: the call and the declaration disagree
+IMPLICIT sndCmd21 src/world/we_object1.c # including snd_init.h gives a compile error, new warnings or different code: the call and the declaration disagree
+IMPLICIT sndCmd40 src/283B0.c # including snd_init.h gives a compile error, new warnings or different code: the call and the declaration disagree
+IMPLICIT sndCmd40 src/field/fe_object7.c # including snd_init.h gives a compile error, new warnings or different code: the call and the declaration disagree
+IMPLICIT sndCmd45 src/283B0.c # including snd_init.h gives a compile error, new warnings or different code: the call and the declaration disagree
+IMPLICIT sndCmdC0 src/283B0.c # including snd_init.h gives a compile error, new warnings or different code: the call and the declaration disagree
+IMPLICIT sndCmdC0 src/field/fe_object5.c # including snd_init.h gives a compile error, new warnings or different code: the call and the declaration disagree
+IMPLICIT sndCmdC0 src/field/fe_object7.c # including snd_init.h gives a compile error, new warnings or different code: the call and the declaration disagree
+IMPLICIT sndCmdC1 src/283B0.c # including snd_init.h gives a compile error, new warnings or different code: the call and the declaration disagree
+IMPLICIT sndCmdC1 src/field/fe_object5.c # including snd_init.h gives a compile error, new warnings or different code: the call and the declaration disagree
+IMPLICIT sndCmdC1 src/world/we_object1.c # including snd_init.h gives a compile error, new warnings or different code: the call and the declaration disagree
+IMPLICIT sndCmdC2 src/field/fe_object5.c # including snd_init.h gives a compile error, new warnings or different code: the call and the declaration disagree
+IMPLICIT sndCmdE0 src/battle/bc_object13.c # including snd_init.h gives a compile error, new warnings or different code: the call and the declaration disagree
+IMPLICIT sndCmdE2 src/battle/bc_object13.c # including snd_init.h gives a compile error, new warnings or different code: the call and the declaration disagree
+IMPLICIT sndCmdE4 src/battle/bc_object13.c # including snd_init.h gives a compile error, new warnings or different code: the call and the declaration disagree
+IMPLICIT sndCmdED src/battle/bc_object13.c # including snd_init.h gives a compile error, new warnings or different code: the call and the declaration disagree
+IMPLICIT sndCmdF1 src/283B0.c # declared in several headers (include/snd_init.h, include/world/we_object1.h); which one owns it needs deciding
+IMPLICIT sndCmdF1 src/field/fe_object5.c # declared in several headers (include/snd_init.h, include/world/we_object1.h); which one owns it needs deciding
+IMPLICIT sndCmdF1 src/field/fe_object7.c # declared in several headers (include/snd_init.h, include/world/we_object1.h); which one owns it needs deciding
+IMPLICIT sndGatherKeyOnMask src/battle/bc_object13.c # including snd_init.h gives a compile error, new warnings or different code: the call and the declaration disagree
+IMPLICIT sndGetEngineState src/283B0.c # including snd_init.h gives a compile error, new warnings or different code: the call and the declaration disagree
+IMPLICIT sndGetEngineState src/battle/bc_object13.c # including snd_init.h gives a compile error, new warnings or different code: the call and the declaration disagree
+IMPLICIT sndGetEngineState src/field/fe_object5.c # including snd_init.h gives a compile error, new warnings or different code: the call and the declaration disagree
+IMPLICIT sndGetEngineState src/world/we_object1.c # including snd_init.h gives a compile error, new warnings or different code: the call and the declaration disagree
+IMPLICIT sndGetMaxVolume src/field/fe_object5.c # including snd_init.h gives a compile error, new warnings or different code: the call and the declaration disagree
+IMPLICIT sndGetSeqPosition src/field/fe_object5.c # including snd_init.h gives a compile error, new warnings or different code: the call and the declaration disagree
+IMPLICIT sndGetStatus src/283B0.c # declared in several headers (include/snd_init.h, include/world/we_object1.h); which one owns it needs deciding
+IMPLICIT sndGetStatus src/field/fe_object5.c # declared in several headers (include/snd_init.h, include/world/we_object1.h); which one owns it needs deciding
+IMPLICIT sndGetStatus src/field/fe_object7.c # declared in several headers (include/snd_init.h, include/world/we_object1.h); which one owns it needs deciding
+IMPLICIT sndKeyOn src/cdread.c # including snd_init.h gives a compile error, new warnings or different code: the call and the declaration disagree
+IMPLICIT sndKeyOn src/cdrom.c # including snd_init.h gives a compile error, new warnings or different code: the call and the declaration disagree
+IMPLICIT sndPlayBankSfx src/283B0.c # including snd_init.h gives a compile error, new warnings or different code: the call and the declaration disagree
+IMPLICIT sndPlayBankSfx src/battle/bc_object13.c # including snd_init.h gives a compile error, new warnings or different code: the call and the declaration disagree
+IMPLICIT sndPlayBankSfx src/world/we_object1.c # including snd_init.h gives a compile error, new warnings or different code: the call and the declaration disagree
+IMPLICIT sndPlaySfx src/283B0.c # including snd_init.h gives a compile error, new warnings or different code: the call and the declaration disagree
+IMPLICIT sndPlaySfx src/battle/bc_object13.c # including snd_init.h gives a compile error, new warnings or different code: the call and the declaration disagree
+IMPLICIT sndPlaySfx src/field/fe_object5.c # including snd_init.h gives a compile error, new warnings or different code: the call and the declaration disagree
+IMPLICIT sndPlaySfx src/field/fe_object7.c # including snd_init.h gives a compile error, new warnings or different code: the call and the declaration disagree
+IMPLICIT sndPlaySfx src/world/we_object1.c # including snd_init.h gives a compile error, new warnings or different code: the call and the declaration disagree
+IMPLICIT sndProcessAudio src/283B0.c # declared in several headers (include/snd_init.h, include/world/we_object1.h); which one owns it needs deciding
+IMPLICIT sndSeqPlayPan7bit src/menu/menusav/menusav.c # declared in several headers (include/snd_init.h, include/world/we_object1.h); which one owns it needs deciding
+IMPLICIT sndSeqSetTempo src/field/fe_object5.c # including snd_init.h gives a compile error, new warnings or different code: the call and the declaration disagree
+IMPLICIT sndSetChannelVolume src/283B0.c # declared in several headers (include/snd_init.h, include/world/we_object1.h); which one owns it needs deciding
+IMPLICIT sndSetEngineFlag src/field/fe_object5.c # including snd_init.h gives a compile error, new warnings or different code: the call and the declaration disagree
+IMPLICIT sndSetMasterVolume src/283B0.c # declared in several headers (include/snd_init.h, include/world/we_object1.h); which one owns it needs deciding
+IMPLICIT sndSetMasterVolume src/field/fe_object5.c # declared in several headers (include/snd_init.h, include/world/we_object1.h); which one owns it needs deciding
+IMPLICIT sndSetMasterVolume src/field/fe_object7.c # declared in several headers (include/snd_init.h, include/world/we_object1.h); which one owns it needs deciding
+IMPLICIT sndSetPlaybackAddr src/battle/bc_object13.c # including snd_init.h gives a compile error, new warnings or different code: the call and the declaration disagree
+IMPLICIT sndStopPlayback src/283B0.c # including snd_init.h gives a compile error, new warnings or different code: the call and the declaration disagree
+IMPLICIT sndStopPlayback src/field/fe_object7.c # including snd_init.h gives a compile error, new warnings or different code: the call and the declaration disagree
+IMPLICIT sndUploadSampleBank src/battle/bc_object13.c # including snd_init.h gives a compile error, new warnings or different code: the call and the declaration disagree
+IMPLICIT sndUploadSamples src/field/fe_object5.c # including snd_init.h gives a compile error, new warnings or different code: the call and the declaration disagree
+IMPLICIT sndUploadSamples src/world/we_object1.c # including snd_init.h gives a compile error, new warnings or different code: the call and the declaration disagree
+IMPLICIT spawnAiTurn src/tripletriad/be_object1b.c # no header declares it yet
+IMPLICIT spawnGradientFade src/tripletriad/be_object1b.c # including tripletriad/be_object3.h gives a compile error, new warnings or different code: the call and the declaration disagree
+IMPLICIT startFadeToWhite src/tripletriad/be_object1b.c # including tripletriad/be_object3.h gives a compile error, new warnings or different code: the call and the declaration disagree
+IMPLICIT storeGpuPacket src/tripletriad/be_object4.c # including btl_anim_packet.h gives a compile error, new warnings or different code: the call and the declaration disagree
+IMPLICIT sumItemQuantities src/field/fe_object7.c # no header declares it yet
+IMPLICIT swapDisplayList src/menu/menumain/menumain2.c # no header declares it yet
+IMPLICIT write src/btl_anim.c # no header declares it yet
+IMPLICIT writeCardBlock src/memcard.c # no header declares it yet
+NPARAMS func_800A5F24 src/battle/bc_object18.c src/battle/bc_object3.c # bc_object18.c declares its callees locally and keeps its own copy of D_80103420_Struct; untangling it from bc_object17.h comes first
+PARAM func_800D3044 src/battle/bc_object18.c src/battle/bc_object17.c 1 # bc_object18.c declares its callees locally and keeps its own copy of D_80103420_Struct; untangling it from bc_object17.h comes first
+PARAM func_800D422C include/battle/bc_object17.h src/battle/bc_object18.c 1 # bc_object18.c declares its callees locally and keeps its own copy of D_80103420_Struct; untangling it from bc_object17.h comes first
+PARAM openFirstFileRetry src/menu/menusav/menusav.c src/btl_anim.c 3 # the memory card wrappers in btl_anim.c pass pointers as s32; retyping them changes a dozen callers and callees at once
+PARAM readCardCreate src/menu/menusav/menusav.c src/btl_anim.c 2 # the memory card wrappers in btl_anim.c pass pointers as s32; retyping them changes a dozen callers and callees at once
+PARAM readCardCreate src/menu/menusav/menusav.c src/btl_anim.c 3 # the memory card wrappers in btl_anim.c pass pointers as s32; retyping them changes a dozen callers and callees at once
+PARAM readCardFileSync src/menu/menusav/menusav.c src/btl_anim.c 2 # the memory card wrappers in btl_anim.c pass pointers as s32; retyping them changes a dozen callers and callees at once
+PARAM readCardFileSync src/menu/menusav/menusav.c src/btl_anim.c 3 # the memory card wrappers in btl_anim.c pass pointers as s32; retyping them changes a dozen callers and callees at once
+PARAM writeCardSector src/menu/menusav/menusav.c src/btl_anim.c 2 # the memory card wrappers in btl_anim.c pass pointers as s32; retyping them changes a dozen callers and callees at once
+RETURN func_800B8798 src/battle/bc_object17.c src/battle/bc_object10.c # bc_object17.c declares it locally; its definition in bc_object10.c is void while callers use the result (see void_returns)
+RETURN func_800D2F14 src/battle/bc_object18.c src/battle/bc_object17.c # bc_object18.c declares its callees locally and keeps its own copy of D_80103420_Struct; untangling it from bc_object17.h comes first

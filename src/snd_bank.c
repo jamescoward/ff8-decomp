@@ -4,6 +4,7 @@
 #include "snd_bank.h"
 #include "snd_note.h"
 #include "snd_track.h"
+#include "snd_dma.h"
 
 static s32 func_80016DB4(s32 a0, SoundSeqTrack *a1);
 static s32 func_80016E08(s32 a0, SoundSeqTrack *a1);

@@ -1,6 +1,7 @@
 #include "common.h"
 #include "psxsdk/libgpu.h"
 #include "battle.h"
+#include "snd_init.h"
 
 /**
  * @brief Counts the number of set bits in a 32-bit bitmask.

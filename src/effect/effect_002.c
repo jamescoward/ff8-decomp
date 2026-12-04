@@ -4,6 +4,8 @@
  */
 #include "common.h"
 #include "effect/effect_002.h"
+#include "battle/bc_object14.h"
+#include "psxsdk/libc.h"
 
 /** @brief Half the frame data the task flips between. */
 #define FIRE_HALF 0xA000

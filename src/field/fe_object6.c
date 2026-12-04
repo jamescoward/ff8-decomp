@@ -10,6 +10,10 @@
 #include "psxsdk/libgte.h"
 #include "field/field_data.h"
 #include "field/fe_object6.h"
+#include "field/fe_object12.h"
+#include "field/fe_object1b.h"
+#include "game.h"
+#include "snd_init.h"
 
 /**
  * Pops 3 stack values (target, volume, pan), looks up an SFX entry in

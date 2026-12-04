@@ -12,6 +12,7 @@
 #include "ui/icon.h"
 #include "ui/text.h"
 #include "ui/window.h"
+#include "snd_sfx.h"
 
 void func_800A5454(void);
 

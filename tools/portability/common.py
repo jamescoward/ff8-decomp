@@ -1,8 +1,8 @@
 """Shared helpers for the portability checks in this directory.
 
 Each check finds C that matches the PS1 binary but breaks a native build. A finding that
-can't be fixed without breaking the match goes in the check's baseline file,
-config/portability/<check>.txt, one per line: the finding's key, then `#` and the reason.
+isn't fixed goes in the check's baseline file, config/portability/<check>.txt, one per line:
+the finding's key, then `#` and the reason (see run.py).
 """
 import os
 import re

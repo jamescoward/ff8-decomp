@@ -4,6 +4,7 @@
 #include "field/fe_object1.h"
 #include "field/fe_object1b.h"
 #include "field/fe_object8.h"
+#include "field/fe_object6.h"
 
 
 /**

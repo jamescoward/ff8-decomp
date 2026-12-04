@@ -6,6 +6,7 @@
 #include "snd_dma.h"
 #include "snd_init.h"
 #include "snd_track.h"
+#include "psxsdk/libapi.h"
 
 extern SndVoice D_80074E68;
 extern void (*D_80052298[])(SndVoice *voice);

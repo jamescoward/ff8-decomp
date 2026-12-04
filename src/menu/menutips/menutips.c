@@ -6,6 +6,10 @@
 #include "psxsdk/libgpu.h"
 #include "psxsdk/libetc.h"
 #include "psxsdk/libgte.h"
+#include "btl_anim_packet.h"
+#include "gamestate.h"
+#include "menumain2b.h"
+#include "ui/icon.h"
 
 extern u8 D_801ED430[];
 extern s16 D_801ED630;

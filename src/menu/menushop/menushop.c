@@ -14,6 +14,8 @@
 #include "btl_anim.h"
 #include "btl_anim_packet.h"
 #include "kernel.h"
+#include "battle_results/number.h"
+#include "menumain2b.h"
 
 #define SHOP_ITEM_COUNT 16
 #define ITEM_SLOT_COUNT 198

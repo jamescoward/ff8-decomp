@@ -21,6 +21,8 @@
 #include "psxsdk/libapi.h"
 #include "psxsdk/r3000.h"
 #include "gamestate.h"
+#include "game.h"
+#include "ui/font.h"
 
 
 void callCdTick(void);
@@ -1670,15 +1672,15 @@ s32 compareBytes(u8 *a, u8 *b, s32 count) {
 
 
 /** @brief Wrapper for getCharName. */
-void getCharNameWrapper(void) { getCharName(); }
+u8 *getCharNameWrapper(s32 charId) { return getCharName(charId); }
 
 
 /** @brief Wrapper for getCharName (duplicate of getCharNameWrapper). */
-void getCharNameWrapper2(void) { getCharName(); }
+u8 *getCharNameWrapper2(s32 charId) { return getCharName(charId); }
 
 
 /** @brief Wrapper for getBattleCharName. */
-void getBattleCharNameWrapper(void) { getBattleCharName(); }
+u8 *getBattleCharNameWrapper(s32 entityIdx) { return getBattleCharName(entityIdx); }
 
 
 /**

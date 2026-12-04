@@ -15,6 +15,11 @@
 #include "battle/bc_object2.h"
 #include "battle/bc_object6.h"
 #include "battle/bc_object7.h"
+#include "battle/bc_object1.h"
+#include "battle/bc_object4.h"
+#include "gf_curve.h"
+#include "item.h"
+#include "party_stats.h"
 
 static void func_800A1760(s32 arg0, BattleCharData* arg1);
 
