@@ -119,6 +119,12 @@ typedef struct {
     /** 0x00 */ u8 pad0[0x44];
     /** 0x44 */ u16 unk44;
     /** 0x46 */ u16 unk46;
+} func_800D1DAC_scratch;
+
+typedef struct {
+    /** 0x00 */ u8 pad0[0x44];
+    /** 0x44 */ u16 unk44;
+    /** 0x46 */ u16 unk46;
 } func_800D1E74_scratch;
 
 typedef struct {
@@ -837,7 +843,37 @@ void func_800D1940(s32 arg0, D_80103420_Struct *arg1, s32 arg2, s32 arg3) {
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object17", func_800D1A20);
 
+#ifdef NON_MATCHING
+static TSPRT *func_800D1DAC(u32 *arg0, TSPRT *arg1, D_80103420_Struct *arg2, s32 arg3, s32 arg4) {
+    func_800D1DAC_scratch *spad;
+    func_800D1940_view *entry;
+    u8 *src;
+    s32 value;
+    s32 i;
+    s32 unk;
+
+    entry = &arg2->unk14[1];
+    if ((entry->unk4 >> 12) == 0) {
+        value = 0xC0;
+    } else {
+        value = (entry->unkA < (entry->unk8 >> 2)) << 8;
+    }
+    spad = (func_800D1DAC_scratch *)getScratchAddr(0xE4);
+    spad->unk46 = value;
+    src = entry->unk10;
+    for (i = 0; i < 4; i++) {
+        unk = *src++;
+        if (unk < 0x6A) {
+            spad->unk44 = unk;
+            arg1 = func_800CEDF8(arg0, arg1, arg3, arg4);
+        }
+        arg3 += 8;
+    }
+    return arg1;
+}
+#else
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object17", func_800D1DAC);
+#endif
 
 #ifdef NON_MATCHING
 TSPRT *func_800D1E74(void *arg0, TSPRT *arg1, func_800D1E74_arg2 *arg2, s32 arg3, s32 arg4) {
