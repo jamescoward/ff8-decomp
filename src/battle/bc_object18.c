@@ -95,6 +95,13 @@ typedef struct {
 } func_800D4038_scratch;
 
 typedef struct {
+    /** 0x00 */ u8 pad00[0x1C];
+    /** 0x1C */ u16 unk1C;
+    /** 0x1E */ u8 pad1E[0xF];
+    /** 0x2D */ u8 unk2D;
+} func_800D3F78_scratch;
+
+typedef struct {
     /** 0x00 */ u8 pad00[0x2B];
     /** 0x2B */ s8 unk2B;
 } func_800D5B3C_scratch;
@@ -212,6 +219,8 @@ typedef struct {
     /** 0x24 */ u8 pad24[0x10];
     /** 0x34 */ RECT unk34;
 } func_800D5840_scratch;
+
+#define FUNC_800D3F78_FLAG_1C_4 0x04
 
 #define FUNC_800D3344_BIT_COUNT 64
 
@@ -573,7 +582,30 @@ INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object18", func_800D3EE8);
 void func_800D3F70(void) {
 }
 
+#ifdef NON_MATCHING
+void func_800D3F78(void) {
+    func_800D3F78_scratch *spad;
+    s32 index;
+
+    spad = (func_800D3F78_scratch *)getScratchAddr(0xE4);
+    D_80103308.unk2B = 0x17;
+    D_80103308.unk24 = 0;
+    spad->unk1C &= ~FUNC_800D3F78_FLAG_1C_4;
+    D_80103338 = NULL;
+    spad->unk2D = 4;
+    D_80103338 = NULL;
+    func_800D0760(0, 0, 0, -1);
+    func_800D5C28(2, NULL, NULL, NULL);
+    func_800CED0C(0);
+    index = D_80103308.unk14;
+    if (index >= 0) {
+        D_80103308.unk04 = &g_battleChars.chars[index].abilityCommands[0];
+        D_80103308.unk08 = &g_battleChars.chars[index].limitBreakCommand;
+    }
+}
+#else
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object18", func_800D3F78);
+#endif
 
 #ifdef NON_MATCHING
 void func_800D4038(s32 arg0) {
