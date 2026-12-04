@@ -55,6 +55,12 @@ matched ones if you plan to send work upstream.
 - Don't rely on pointers being 32 bits wide when storing them in integers. Where the original
   does this and the match needs it, use the existing integer types and leave a short comment.
 
+**Two licences.** The decompilation and the tools are CC0. The native port in `port/` is
+GPL-3.0-or-later (see `port/README.md`), so it can reuse ff9-3ds code. Never copy anything from
+`port/`, ff9-3ds's `port/` or any other GPL source into `src/`, `include/`, `config/` or `tools/`.
+Code may move from the CC0 side into `port/`, never back. The CC0 tools of ff9-decomp and
+ff9-3ds (their `tools/` directories) may be adapted anywhere.
+
 **Agent loop.** `agent/` and `tools/agent/` hold an unattended loop that matches functions (see
 `agent/README.md`). Inside that loop, and only there:
 
@@ -104,6 +110,7 @@ includes (battle or effect headers) needs `make verify EFFECTS=all`.
   (See https://github.com/sozud/psy-q-decomp for reference)
 - Generated, never edit or commit: `asm/`, `build/`, `expected/`, `objdiff.json`, and the
   asset files `make build-assets` writes. Assets come from the user's own disc.
+- `port/`: the native port, GPL-3.0-or-later. Its work order is `docs/port-plan.md`.
 - `permuter/`: scratch space that `permute.sh` creates, one directory per function. Edit
   freely, never commit.
 

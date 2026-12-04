@@ -253,4 +253,8 @@ This project stands on the shoulders of giants. A lot of work has already been p
 
 ## License
 
+The decompilation (`src/`, `include/`, `config/`) and the tools are released under CC0 1.0
+([LICENSE](LICENSE)). The native port in `port/` is GPL-3.0-or-later ([port/LICENSE](port/LICENSE));
+`port/README.md` explains the split.
+
 This project does not contain any game assets or copyrighted material. It is a clean-room decompilation for educational and preservation purposes. You must provide your own copy of the game to build.
