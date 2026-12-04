@@ -265,12 +265,12 @@ INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object15", func_800C92BC); /* 0xB8 *
 void func_800C9374(SVECTOR *arg0, u32 arg1, s32 arg2) {
     BattleSpriteAnim *anim;
     func_800C9374_entry *entry;
-    func_800C9374_arg2 arg3;
+    func_800C9374_arg2 tag;
 
-    arg3.unk0 = arg2;
-    arg3.unk1 = 0;
-    arg3.unk2 = arg1 >> 8;
-    arg3.unk3 = 0;
+    tag.unk0 = arg2;
+    tag.unk1 = 0;
+    tag.unk2 = arg1 >> 8;
+    tag.unk3 = 0;
     anim = D_800EBF24[arg2];
     entry = func_800B2A84(D_800FB408, D_800EC980[anim->flag]);
     entry->unkC = 0;
@@ -278,7 +278,7 @@ void func_800C9374(SVECTOR *arg0, u32 arg1, s32 arg2) {
     entry->unk10 = *arg0;
     entry->unk20 = anim;
     // The cast is needed for the match: it makes gcc keep the bytes in memory.
-    entry->unk1C = *(s32 *)&arg3;
+    entry->unk1C = *(s32 *)&tag;
 }
 
 void func_800C9424(BattleEffectSlot *arg0, s32 arg1) {

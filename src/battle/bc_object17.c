@@ -363,6 +363,7 @@ void func_800D0760(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
         spad->unk22 = 0;
         return;
     }
+    // The else branch tests FLAG_4 again although it is always clear there, because the match needs it.
     if (arg3 & FUNC_800D0760_FLAG_4) {
         arg0 -= 8;
         arg1 -= 8;

@@ -115,14 +115,6 @@ typedef struct {
     /** 0x58 */ s16 unk58;
 } func_800DDCC8_work;
 
-#define FUNC_800DDCC8_FIRST_EXTRA 2
-#define FUNC_800DDCC8_LAST_MAX 10
-#define FUNC_800DDCC8_POS_SCALE 4
-#define FUNC_800DDCC8_POS_OFFSET 27
-#define FUNC_800DDCC8_CLEAR_START 16
-#define FUNC_800DDCC8_CLEAR_COUNT 16
-#define FUNC_800DDCC8_UNK58_INIT 0x1000
-
 #define FUNC_800DDF98_UNK4_COUNT 8
 
 typedef struct {
@@ -244,25 +236,25 @@ void func_800DDCC8(u8 *arg0) {
     for (i = count; i >= 0; i--) {
         v = *arg0++;
         if (first) {
-            v += FUNC_800DDCC8_FIRST_EXTRA;
+            v += 2;
             first = 0;
         }
-        if (i == 0 && v > FUNC_800DDCC8_LAST_MAX) {
-            v = FUNC_800DDCC8_LAST_MAX;
+        if (i == 0 && v > 10) {
+            v = 10;
         }
         pos += v;
-        *p++ = pos * FUNC_800DDCC8_POS_SCALE - FUNC_800DDCC8_POS_OFFSET;
+        *p++ = pos * 4 - 27;
         total += v;
     }
     work->unk46 = total;
     // An indexed loop here is reversed by the compiler and stores in the wrong order.
-    p = &work->unk2[FUNC_800DDCC8_CLEAR_START];
-    for (i = 0; i < FUNC_800DDCC8_CLEAR_COUNT; i++) {
+    p = &work->unk2[16];
+    for (i = 0; i < 16; i++) {
         *p++ = 0;
     }
     work->unk56 = 0;
     work->unk57 = 0;
-    work->unk58 = FUNC_800DDCC8_UNK58_INIT;
+    work->unk58 = 0x1000;
 }
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object21", func_800DDD70);
