@@ -116,7 +116,6 @@ extern u16 D_800F02F4;
 extern s16 D_800F1A1C;
 extern s8 D_800F1A2C;
 
-void func_800B5B48(void);
 void func_800B8314(void);
 void func_800B7D58(s16 *arg0, s16 *arg1, float *arg2, s32 arg3);
 void func_800BABC0(u8 *arg0, u32 arg1);
@@ -126,6 +125,14 @@ void func_800B5748(BattleEffectSlot *arg0, s32 arg1);
 static void func_800B59CC(BattleEffectSlot *arg0, s32 arg1);
 
 // Private typedefs/structs
+typedef struct func_800B5B48_arg0 {
+    /** 0x00 */ u8 pad0[0xC];
+    /** 0x0C */ BattleEffectSlot *unkC;
+    /** 0x10 */ s32 unk10;
+} func_800B5B48_arg0;
+
+static s32 func_800B5B48(func_800B5B48_arg0 *arg0);
+
 typedef struct func_800B49D8_arg0 {
     /** 0x00 */ u8 pad0[0x10];
     /** 0x10 */ struct func_800B49D8_entry *unk10;
@@ -586,7 +593,42 @@ static void func_800B59CC(BattleEffectSlot *arg0, s32 arg1) {
     arg0->unk8 = flags;
 }
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object10", func_800B5B48);
+static s32 func_800B5B48(func_800B5B48_arg0 *arg0) {
+    BattleEffectSlot *slot;
+    BattleEffectSlot *end;
+    s32 mask;
+    s32 val;
+
+    slot = arg0->unkC;
+    func_800B59CC(slot, arg0->unk10);
+    mask = BATTLE_SLOT_UNK8_FLAG_UNK10 | BATTLE_SLOT_UNK8_FLAG_UNK20 | BATTLE_SLOT_UNK8_FLAG_UNK40 |
+           BATTLE_SLOT_UNK8_FLAG_UNK80 | BATTLE_SLOT_UNK8_FLAG_UNK100 | BATTLE_SLOT_UNK8_FLAG_UNK400 |
+           BATTLE_SLOT_UNK8_FLAG_UNK1000 | BATTLE_SLOT_UNK8_FLAG_UNK2000 | BATTLE_SLOT_UNK8_FLAG_UNK20000 |
+           BATTLE_SLOT_UNK8_FLAG_UNK40000 | BATTLE_SLOT_UNK8_FLAG_UNK80000 | BATTLE_SLOT_UNK8_FLAG_UNK100000 |
+           BATTLE_SLOT_UNK8_FLAG_UNK2000000;
+    if (slot->unk02 & BATTLE_SLOT_UNK02_FLAG_UNK40) {
+        mask = BATTLE_SLOT_UNK8_FLAG_UNK20 | BATTLE_SLOT_UNK8_FLAG_UNK40 | BATTLE_SLOT_UNK8_FLAG_UNK80 |
+               BATTLE_SLOT_UNK8_FLAG_UNK100 | BATTLE_SLOT_UNK8_FLAG_UNK1000 | BATTLE_SLOT_UNK8_FLAG_UNK2000 |
+               BATTLE_SLOT_UNK8_FLAG_UNK80000;
+    }
+    val = arg0->unk10 & ~mask;
+    end = slot;
+    // Reading unkC again instead of using end is needed for the match.
+    slot = arg0->unkC->unk08C;
+    while (1) {
+        if (slot->flags & BATTLE_SLOT_FLAG_UNK02) {
+            func_800B59CC(slot, (slot->unk8 & mask) | val);
+        }
+        slot = slot->unk08C;
+        if (slot == end) {
+            break;
+        }
+        if (slot == NULL) {
+            break;
+        }
+    }
+    return 2;
+}
 
 /**
  * @brief Register entity callback or call initialization routine.
