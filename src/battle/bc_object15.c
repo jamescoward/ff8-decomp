@@ -14,6 +14,7 @@ extern u8 D_800FA5F8[];
 extern u8 D_800E6658[];
 extern void *D_800EC96C[];
 extern void *D_800EC980[];
+extern BattleSpriteAnim *D_800EC924[];
 extern MATRIX D_800EC99C;
 
 /* GTE FLAG bits 17 and 18: divide overflow, SZ3/OTZ saturated -- out of range. */
@@ -26,6 +27,10 @@ extern MATRIX D_800EC99C;
 static void *func_800C97E4(BattleSpritePrim *prim, u32 *ot, s32 otShift, void *head);
 
 // Private typedefs/structs
+typedef s32 (*func_800C9628_handler)(struct func_800B6334_arg0 *arg0, s32 arg1, s32 arg2, BattleSpriteAnim *arg3);
+
+extern func_800C9628_handler D_800EC994[];
+
 typedef struct {
     /** 0x00 */ u8 pad00[0xE];
     /** 0x0E */ s16 unkE;
@@ -361,7 +366,38 @@ BattleSpriteAnim *func_800C94B8(s32 index) {
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object15", func_800C94EC); /* 0x13C */
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object15", func_800C9628); /* 0xBC */
+s32 func_800C9628(struct func_800B6334_arg0 *arg0, s32 arg1, s32 arg2) {
+    BattleSpriteAnim *anim;
+    s32 index;
+    s32 flag;
+
+    switch (arg1) {
+    case 5:
+        index = 1;
+        break;
+    case 6:
+        index = 2;
+        break;
+    case 7:
+        index = 3;
+        break;
+    case 8:
+        index = 4;
+        break;
+    case 12:
+        index = 5;
+        break;
+    default:
+        index = 0;
+        break;
+    }
+    anim = D_800EC924[index];
+    flag = anim->flag;
+    if (flag >= 0) {
+        flag = D_800EC994[flag](arg0, index, arg2, anim);
+    }
+    return flag;
+}
 
 MATRIX *func_800C96E4(SVECTOR *pos, s32 scale, s32 angle) {
     MATRIX *m = &D_800EC99C;
