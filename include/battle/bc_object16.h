@@ -21,7 +21,7 @@
 extern s32 func_800CBC68(BattleEffectPrim *prim, u32 *ot, s32 mode, s32 head);
 
 /** @brief Per-frame step installed on the particle tasks. */
-extern void func_800CE158(void);
+extern void func_800CE158(s32 arg0);
 
 extern DR_AREA *func_800CEFA0(u32 *arg0, DR_AREA *arg1, RECT *arg2);
 

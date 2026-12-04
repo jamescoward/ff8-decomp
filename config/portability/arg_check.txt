@@ -1,0 +1,38 @@
+# arg_check findings that aren't fixed yet, one per line: the finding, then # and why.
+# See tools/portability/arg_check.py and tools/portability/run.py. Remove a line once its
+# finding is fixed; don't add lines for new code.
+CALL battle func_8009EF64 src/battle/bc_object3.c # not looked at yet: func_8009EF64() gets 1 args, reads 4
+CALL battle func_800A7D8C src/battle/bc_object4.c # not looked at yet: func_800A7D8C() gets 3 args, reads 4
+CALL battle func_800B8564 src/battle/bc_object1.c # not looked at yet: func_800B8564() gets 2 args, reads 3
+CALL battle func_800BD658 src/battle/bc_object11.c # not looked at yet: func_800BD658() gets 0 args, reads 1
+CALL battle func_800C07B4 src/battle/bc_object12.c # not looked at yet: func_800C07B4() gets 1 args, reads 2
+CALL debug PrintBuildInfo src/debug/debug.c # reads $a1-$a3 only through PrintDebugText's unused format arguments
+CALL debug PrintDebugText src/debug/debug.c # sprintf gets three number arguments whatever the format; this call's format uses none of them
+CALL debug PrintDebugText src/debug/debug_menu.c # sprintf gets three number arguments whatever the format; this call's format uses none of them
+CALL debug RunMenu src/debug/debug.c # not looked at yet: RunMenu() gets 1 args, reads 3
+CALL debug RunMenu src/debug/debug_menu.c # not looked at yet: RunMenu() gets 2 args, reads 3
+CALL debug func_8009A60C src/debug/debug.c # not looked at yet: func_8009A60C() gets 0 args, reads 3
+CALL field func_800A62EC src/field/fe_object1.c # not looked at yet: func_800A62EC() gets 1 args, reads 2
+CALL main RunMenu src/main.c # not looked at yet: RunMenu() gets 1 args, reads 3
+CALL main calcHitStat src/party_stats.c # reads $a1 only through func_80021B58's unset val (see func_80021B58)
+CALL main func_80021B58 src/gf_curve.c # val isn't set on some switch paths, so the game returns a leftover register; giving it a value is still to be tried against the match
+CALL main func_80021B58 src/party_stats.c # val isn't set on some switch paths, so the game returns a leftover register; giving it a value is still to be tried against the match
+CALL main func_80036C74 src/gamestate.c # not looked at yet: func_80036C74() gets 0 args, reads 2
+CALL main pollCardReady src/memcard.c # not looked at yet: pollCardReady() gets 0 args, reads 1
+CALL menujnc2 func_801F5190 src/menu/menujnc2/menujnc2.c # not looked at yet: func_801F5190() gets 0 args, reads 1
+CALL menusav sndCmd21 src/menu/menusav/menusav.c # not looked at yet: sndCmd21() gets 1 args, reads 2
+DECL battle func_8009EF64 src/battle/bc_object2.c # not looked at yet: the C declares 1, the asm reads up to arg 3
+DECL battle func_800A7D8C src/battle/bc_object4.c # not looked at yet: the C declares 3, the asm reads up to arg 3
+DECL battle func_800B8564 include/battle/bc_object10.h # not looked at yet: the C declares 2, the asm reads up to arg 2
+DECL battle func_800BD658 src/battle/bc_object11.c # not looked at yet: the C declares 0, the asm reads up to arg 0
+DECL battle func_800C7134 src/battle/bc_object14.c # false positive: coef lives in $a3 and the first loop pass sets it before any read
+DECL debug PrintBuildInfo src/debug/debug.c # reads $a1-$a3 only through PrintDebugText's unused format arguments
+DECL debug func_8009A60C src/debug/debug_menu.c # not looked at yet: the C declares 0, the asm reads up to arg 2
+DECL field func_800A62EC src/field/fe_object1_3.c # not looked at yet: the C declares 1, the asm reads up to arg 1
+DECL field opHandler_ACTORMODE src/field/fe_object5.c # a2_val isn't set in cases 2 and 3, so the game passes the caller's leftover $a2; giving it a value is still to be tried against the match
+DECL main calcHitStat src/gf_curve.c # reads $a1 only through func_80021B58's unset val (see func_80021B58)
+DECL main func_80021B58 src/gf_curve.c # val isn't set on some switch paths, so the game returns a leftover register; giving it a value is still to be tried against the match
+DECL main func_80036C74 src/gamestate.c # not looked at yet: the C declares 0, the asm reads up to arg 1
+DECL menusav func_801E7BE8 src/menu/menusav/menusav.c # not looked at yet: the C declares 1, the asm reads up to arg 1
+DECL tripletriad runTriadSetupSequence src/tripletriad/be_object3.c # not looked at yet: the C declares 1, the asm reads up to arg 3
+DECL world func_8009F6EC src/world/we_object2.c # target isn't set when D_800C4D3C > 1, so the game uses a leftover register; giving it a value is still to be tried against the match

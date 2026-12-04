@@ -1124,8 +1124,8 @@ void func_800B86C0(u8 *a0, u8 *a1, u8 *a2, s32 a3) {
 }
 
 
-void func_800B8BEC(void);
-void func_800B8E2C(void);
+void func_800B8BEC(s32 arg0);
+void func_800B8E2C(s32 arg0);
 
 int func_800B872C(func_800B872C_arg0 *arg0) {
     return func_800B8B60(arg0->unk0, &arg0->unk4);

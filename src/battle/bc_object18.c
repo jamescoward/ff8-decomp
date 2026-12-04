@@ -23,7 +23,7 @@ void func_800D3164(void);
 void func_800D1A20(void);
 void func_800D2F14(void);
 void func_800D33F8(void);
-void func_800D3A00(void);
+void func_800D3A00(s32 arg0, s32 arg1);
 void func_800A5F24(s32, s32);
 void func_800A2360(s32);
 s32 func_800D5F98(void);
@@ -1324,8 +1324,8 @@ INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object18", func_800D636C);
 /**
  * @brief Wrapper for func_800DBCBC.
  */
-void func_800D672C(void) {
-    func_800DBCBC();
+void func_800D672C(s32 ot, s32 prim) {
+    func_800DBCBC(ot, prim);
 }
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object18", func_800D674C);

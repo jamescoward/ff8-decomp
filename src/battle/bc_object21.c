@@ -28,12 +28,12 @@ extern s16 D_80103198[];
 extern u8 D_80103190[];
 extern u8 D_80103191[];
 void func_800DE0C0(void);
-void func_800DE6FC(void);
+void func_800DE6FC(s32 arg0, s32 arg1);
 void func_800DE8EC(u8 *arg0, s32 arg1);
-void func_800DF4E4(void);
+void func_800DF4E4(s32 arg0, s32 arg1);
 void func_800DF718(void);
 void func_800DF9A4(void);
-void func_800DFCD0(void);
+void func_800DFCD0(s32 arg0, s32 arg1);
 
 typedef struct {
     /** 0x00 */ u16 unk0;

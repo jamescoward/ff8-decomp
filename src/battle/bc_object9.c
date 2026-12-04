@@ -1777,7 +1777,7 @@ void func_800B2FF8(s32 a0, u8 *a1) {
     }
 }
 
-void func_800B304C(void);
+void func_800B304C(s32 arg0);
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object9", func_800B304C);
 
 /**

@@ -78,8 +78,8 @@ INCLUDE_ASM("asm/ovl/menupty/nonmatchings/menupty", func_801E5B6C);
 INCLUDE_ASM("asm/ovl/menupty/nonmatchings/menupty", func_801E5CE8);
 
 /** @brief Calls func_801E5B6C then func_801F5440 in sequence. */
-void func_801E5DE4(void) {
-    func_801E5B6C();
+void func_801E5DE4(s32 a0, s32 a1) {
+    func_801E5B6C(a0, a1);
     func_801F5440();
 }
 

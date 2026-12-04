@@ -199,8 +199,8 @@ INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object22", func_800E173C);
  *
  * @param a0 Entity parameter.
  */
-void func_800E17F4(s32 a0) {
-    s32 val1 = func_800DBCBC(a0);
+void func_800E17F4(s32 a0, s32 a1) {
+    s32 val1 = func_800DBCBC(a0, a1);
     s16 *tbl = (s16 *)D_80103340;
     s32 val2 = func_800E173C(a0, val1, tbl[1], tbl[0]);
     func_800E1640(a0, a0, val2, D_800EEBD0);
