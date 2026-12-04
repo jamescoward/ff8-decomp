@@ -352,6 +352,13 @@ def check_match(item, warnings_before):
     if code:
         problems.append("make verify-%s did not match:\n%s" %
                         (item["binary"], "\n".join(output.splitlines()[-25:])))
+    elif item.get("gp_scratch"):
+        # Needs the normal build: it takes the original from the built ELF.
+        eq = run(["python3", "tools/portability/equiv.py", item["file"], "--func", item["name"],
+                  "--bin", item["binary"], "-v"], stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+        if eq.returncode:
+            problems.append("tools/portability/equiv.py finds the C behaving differently from "
+                            "the asm:\n%s" % eq.stdout)
     port = run(["python3", "tools/portability/run.py"], stdout=subprocess.PIPE,
                stderr=subprocess.STDOUT)
     if port.returncode:

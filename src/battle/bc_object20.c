@@ -659,7 +659,7 @@ void func_800DC41C(s32 arg0, u32 arg1, u8 arg2, s32 arg3, s32 arg4, s32 arg5) {
     func_800DC41C_scratch *spad;
     u32 flags;
     u16 sel;
-    s32 mask;
+    u16 mask;
     u32 mode;
 
     func_800DC080();

@@ -722,9 +722,9 @@ DR_AREA *func_800CEFA0(u32 *arg0, DR_AREA *arg1, RECT *arg2) {
     *(s32 *)&arg2->w = w | (h << 16);
     *(s32 *)&arg2->x = xy + spad->unk4;
     SetDrawArea(arg1, arg2);
+    addPrimFast(arg0, arg1);
     *(s32 *)&arg2->x = xy;
     *(s32 *)&arg2->w = wh;
-    addPrimFast(arg0, arg1);
 
     return arg1 + 1;
 }

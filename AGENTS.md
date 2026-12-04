@@ -36,7 +36,11 @@ INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object10", func_800B49D8);
 The normal build uses the asm and still matches. `make NON_MATCHING=1` builds the C, and must
 compile and link. Compiling only shows the C is valid, not that it behaves like the asm.
 `tools/emu/nonmatching.py` plays a schedule in the emulator twice, once with the original code
-and once with the function's C, and compares the screenshots.
+and once with the function's C, and compares the screenshots. `tools/portability/equiv.py` runs
+the asm and the C side by side in a small MIPS interpreter from random states and compares
+their calls, stores and return value; it must agree for every new NON_MATCHING function. The two
+find different things: equiv.py sees paths and stores no schedule shows, the emulator sees the
+whole game.
 
 One kind of function skips the matching attempt and goes straight to this form: battle code
 that reads or writes the scratchpad through `$gp`. Battle threads point `$gp` at `0x1F800390`,
