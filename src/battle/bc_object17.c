@@ -50,6 +50,25 @@ void *func_800B8798(u8 *, s32);
 #define FUNC_800D1E74_FLAG_C_1 0x1
 #define FUNC_800D1E74_UNK_40 0x40
 
+#define FUNC_800D0760_FLAG_1 0x1
+#define FUNC_800D0760_FLAG_2 0x2
+#define FUNC_800D0760_FLAG_4 0x4
+
+typedef struct {
+    /** 0x00 */ u8 pad0[0xC];
+    /** 0x0C */ s16 unkC;
+    /** 0x0E */ s16 unkE;
+    /** 0x10 */ u8 pad10;
+    /** 0x11 */ u8 unk11;
+    /** 0x12 */ u8 unk12;
+    /** 0x13 */ u8 pad13[0xD];
+    /** 0x20 */ s16 unk20;
+    /** 0x22 */ s16 unk22;
+    /** 0x24 */ u8 pad24;
+    /** 0x25 */ u8 unk25;
+    /** 0x26 */ u8 unk26;
+} func_800D0760_scratch;
+
 typedef struct {
     /** 0x0 */ u8 unk0;
     /** 0x1 */ u8 unk1;
@@ -331,7 +350,47 @@ void func_800D0714(s32 a0, s32 a1, s32 a2) {
     } while (func_800CF3FC() != 0);
 }
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object17", func_800D0760);
+void func_800D0760(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
+    func_800D0760_scratch *spad;
+
+    spad = (func_800D0760_scratch *)getScratchAddr(0xF6);
+    if (arg3 < 0) {
+        spad->unk12 = 0;
+        spad->unkC = 0;
+        spad->unkE = 0;
+        spad->unk26 = 0;
+        spad->unk20 = 0;
+        spad->unk22 = 0;
+        return;
+    }
+    if (arg3 & FUNC_800D0760_FLAG_4) {
+        arg0 -= 8;
+        arg1 -= 8;
+    } else if (!(arg3 & (FUNC_800D0760_FLAG_1 | FUNC_800D0760_FLAG_4))) {
+        arg0 -= 23;
+    }
+    if (arg3 & FUNC_800D0760_FLAG_2) {
+        if (arg2 != 0) {
+            spad->unkC = arg0;
+            spad->unkE = arg1;
+        } else {
+            spad->unkC = 0;
+            spad->unkE = 0;
+        }
+        spad->unk12 = arg2;
+        spad->unk11 = arg3 & (FUNC_800D0760_FLAG_1 | FUNC_800D0760_FLAG_4);
+    } else {
+        if (arg2 != 0) {
+            spad->unk20 = arg0;
+            spad->unk22 = arg1;
+        } else {
+            spad->unk20 = 0;
+            spad->unk22 = 0;
+        }
+        spad->unk26 = arg2;
+        spad->unk25 = arg3 & (FUNC_800D0760_FLAG_1 | FUNC_800D0760_FLAG_4);
+    }
+}
 
 void func_800D0814(s32 arg0, s32 arg1) {
     if ((arg0 & 3) >= 2) {
