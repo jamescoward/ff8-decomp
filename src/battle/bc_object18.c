@@ -814,6 +814,7 @@ TSPRT *func_800D5840(u32 *arg0, TSPRT *arg1) {
             slide = p->unk21 - fade - 18;
             prim = func_800CF2D0(arg0, prim);
             if (slide > 0) {
+                entry = p->unk08;
                 spad->unk34.x = 32 + fade;
                 spad->unk34.y = y;
                 prim = func_800D5580(arg0, prim, entry, getBattleCommandName(entry->commandId));
@@ -1190,7 +1191,8 @@ TSPRT *func_800D60F4(u32 *arg0, TSPRT *arg1) {
             if (i == 7) {
                 continue;
             }
-        } else if (!(flags & FUNC_800D60F4_FLAG_1E_40) && i != 8) {
+        }
+        if (!(flags & FUNC_800D60F4_FLAG_1E_40) && i != 8) {
             continue;
         }
         state = entry[i].unk10;

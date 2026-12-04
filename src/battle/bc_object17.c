@@ -863,7 +863,7 @@ TSPRT *func_800D22C8(func_800D22C8_arg0 *arg0, u32 *arg1, TSPRT *arg2) {
     u32 base;
     u32 shade;
     u16 unk8;
-    u16 unkA;
+    s32 unkA;
     s16 unk;
 
     spad = (func_800D22C8_scratch *)getScratchAddr(0xE4);
