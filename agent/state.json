@@ -80,6 +80,26 @@
   "status": "matched",
   "updated": "2026-12-03"
  },
+ "asm/ovl/battle/nonmatchings/bc_object10/func_800B5B48": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Updates a battle effect slot's flag word, then walks a ring of linked slots and applies the resulting flag mask to each active one."
+  ],
+  "status": "matched",
+  "updated": "2026-12-04"
+ },
+ "asm/ovl/battle/nonmatchings/bc_object10/func_800B6270": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Gates on a slot flag and an effect-record state byte, then bumps a counter byte and stores an angle derived from its sine at slot offset 0x22."
+  ],
+  "status": "matched",
+  "updated": "2026-12-04"
+ },
  "asm/ovl/battle/nonmatchings/bc_object10/func_800B6334": {
   "attempts": 2,
   "best_diff": 0,
@@ -170,6 +190,16 @@
   "status": "matched",
   "updated": "2026-12-01"
  },
+ "asm/ovl/battle/nonmatchings/bc_object10/func_800B717C": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "It repeatedly feeds an angle through rsin, or through ONE - rcos for a negative count, as many times as the signed 5-bit field of its argument asks, and returns the final value."
+  ],
+  "status": "matched",
+  "updated": "2026-12-04"
+ },
  "asm/ovl/battle/nonmatchings/bc_object10/func_800B789C": {
   "attempts": 1,
   "best_diff": 0,
@@ -209,6 +239,16 @@
   ],
   "status": "matched",
   "updated": "2026-12-03"
+ },
+ "asm/ovl/battle/nonmatchings/bc_object10/func_800B8248": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Calls a shared interpolation helper three times with different coordinate tables and stores the three 16-bit results in a three-element vector, which it returns."
+  ],
+  "status": "matched",
+  "updated": "2026-12-04"
  },
  "asm/ovl/battle/nonmatchings/bc_object10/func_800B8314": {
   "attempts": 3,
@@ -944,6 +984,16 @@
   "status": "matched",
   "updated": "2026-12-03"
  },
+ "asm/ovl/battle/nonmatchings/bc_object13/func_800C3FE8": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Advances a 12-bit progress fraction toward its total on each call, blends two 16-bit coordinate pairs from the slot's current values toward another slot's position, snaps them onto the current values once the count reaches the total, and returns 2 in that case or 0 otherwise."
+  ],
+  "status": "matched",
+  "updated": "2026-12-04"
+ },
  "asm/ovl/battle/nonmatchings/bc_object13/func_800C4114": {
   "attempts": 3,
   "best_diff": 0,
@@ -1053,6 +1103,16 @@
   ],
   "status": "matched",
   "updated": "2026-12-03"
+ },
+ "asm/ovl/battle/nonmatchings/bc_object14/func_800C58D8": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Looks up a table entry at arg1 and draws the indexed node twice through func_800BB140, first with a biased y and then with y and pad shifted by arg2."
+  ],
+  "status": "matched",
+  "updated": "2026-12-04"
  },
  "asm/ovl/battle/nonmatchings/bc_object14/func_800C599C": {
   "attempts": 1,
@@ -1687,6 +1747,16 @@
   "status": "stuck",
   "updated": "2026-12-02"
  },
+ "asm/ovl/battle/nonmatchings/bc_object17/func_800D1DAC": {
+  "attempts": 1,
+  "best_diff": 35,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Takes one entry of the passed struct, stores a small horizontal offset value into a display scratch halfword, then draws up to four icons in a row, skipping each byte that is not a valid icon index."
+  ],
+  "status": "nonmatching",
+  "updated": "2026-12-04"
+ },
  "asm/ovl/battle/nonmatchings/bc_object17/func_800D1E74": {
   "attempts": 1,
   "best_diff": 55,
@@ -1848,6 +1918,15 @@
   ],
   "status": "nonmatching",
   "updated": "2026-12-03"
+ },
+ "asm/ovl/battle/nonmatchings/bc_object18/func_800D3F78": {
+  "attempts": 1,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "resets battle command state and display scratch fields, clears a scratch flag, reinitializes a UI task slot, then points the command pointers at the selected party member's command entries."
+  ],
+  "status": "nonmatching",
+  "updated": "2026-12-04"
  },
  "asm/ovl/battle/nonmatchings/bc_object18/func_800D4038": {
   "attempts": 1,
@@ -2070,6 +2149,16 @@
   "status": "matched",
   "updated": "2026-12-03"
  },
+ "asm/ovl/battle/nonmatchings/bc_object19/func_800D7110": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Measures how many entries of a four-slot array are in use and how wide their text is, then writes four derived byte coordinates and a clamped count nibble into the object."
+  ],
+  "status": "matched",
+  "updated": "2026-12-04"
+ },
  "asm/ovl/battle/nonmatchings/bc_object19/func_800D87B8": {
   "attempts": 0,
   "notes": [
@@ -2087,6 +2176,16 @@
   ],
   "status": "nonmatching",
   "updated": "2026-12-03"
+ },
+ "asm/ovl/battle/nonmatchings/bc_object19/func_800D8CB4": {
+  "attempts": 1,
+  "best_diff": 41,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "draws two command-name sprites from the scratchpad position, choosing the sprite id and a text index from the battle object's state byte, then hands off to the text draw."
+  ],
+  "status": "nonmatching",
+  "updated": "2026-12-04"
  },
  "asm/ovl/battle/nonmatchings/bc_object19/func_800D8E88": {
   "attempts": 1,
