@@ -567,3 +567,15 @@ Decisions made during the run:
 - Shared headers: `include/battle.h` (`BattleEffectSlot.unk088`, slot flag defines), `include/kernel.h` (`JunctionableGfEntry.unk80`/`unk81` instead of padding) and several `include/battle/*.h`. `make split EFFECTS=all && make verify EFFECTS=all` was run at the end.
 - Copies: `tools/dedup/propagate.py` found nothing to copy; every match this run is in the battle overlay.
 - Cost: pi $1.91, review $8.67 (batches $1.84 + $8.47, hint rounds $0.07 + $0.20), so $0.41 per matched function.
+
+## Run summary (2026-12-04, run 19)
+
+- Functions given to workers: 31 in 3 batches, all to deepseek-v4.1-flash through pi, all in the battle overlay. 25 matched, 5 went in as NON_MATCHING (func_800D8EAC, func_800E173C, func_800D3F78, func_800D1DAC, func_800D8CB4, all `$gp` scratchpad functions), 1 stuck (func_800E116C, out of time at a best diff of 18). None skipped. No hint rounds: the session had run for five hours, and the top stuck candidate (func_800DC9E4) needs a single `mfc2 $11` GTE read that `include/psxsdk/libgte.h` has no macro for.
+- Matches per model: deepseek-v4.1-flash 25 of 31.
+- Match rate by size: under 0x100, 25 of 31 (5 of the other 6 are the NON_MATCHING scratchpad functions, which get no match attempt); 0x100-0x300 and larger, none tried.
+- The second flash run matched one function the first missed (func_800C76CC).
+- Review: the driver's Opus fixer cleaned 7 byte matches before they were accepted (func_800DDCC8, func_800D0760, func_800D6AF4, func_800CF418, func_800DE004, func_800C3FE8, func_800D7110). The orchestrator's own check made three follow-up commits: invented constant names replaced by plain numbers (func_800DDCC8, func_800D7110, func_800CF418's `BATTLE_DRAW_W/H`), `DUEL_BUTTON_UNK_END` renamed to `DUEL_BUTTON_UNK_FFFF`, a local named `arg3` in func_800C9374 renamed to `tag`, func_800C7354's prototype moved from `bc_object15.h` into `bc_object15.c` because only that file calls it, and a comment on func_800D0760's redundant `FLAG_4` test, which the match needs. Two suggestions failed to match and were dropped: folding func_800D365C's `i = 0` into the `for`, and removing that `FLAG_4` test.
+- Let through: func_800D365C declares its own `D_80103420_Struct` in `bc_object18.c`, as `bc_object21.c` already does, because including `bc_object17.h` (which has the shared one) clashes with older prototypes in `bc_object18.c`. Merging these is work for a person. func_800C9374 and func_800C92BC read a 4-byte local of `u8` fields through `*(s32 *)&`, which may be unaligned on the port.
+- Shared headers: `include/battle.h` (slot flag defines), `include/psxsdk/libgpu.h` (`get_ofs`, `get_cs`, `get_ce`), and several `include/battle/*.h`. `make split EFFECTS=all && make verify EFFECTS=all` matched at the end.
+- Copies: `tools/dedup/propagate.py` found nothing to copy; every match this run is in the battle overlay.
+- Cost: pi $1.50, review $9.02 (batches only), so $0.42 per matched function.
