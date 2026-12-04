@@ -101,7 +101,6 @@ extern u8 D_800F1668[];
 extern u16 D_800F0854;
 extern u16 D_800F0856;
 extern u8 D_800F0858;
-extern u8 *D_800F085C;
 extern u8 *D_800F0860;
 extern u8 D_80170000[];
 extern u8 D_801E8000[];

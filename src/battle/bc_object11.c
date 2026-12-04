@@ -187,7 +187,7 @@ s32 func_800BB1B4(struct EffectMesh *arg0, func_800BB1B4_arg1 *arg1, u32 *arg2, 
     offsets = arg0->parts;
     count = *offsets++;
     joints = arg0->skeleton->joints;
-    SetFarColor(arg1->unk1C, arg1->unk1D, arg1->unk1E);
+    SetFarColor(arg1->unk1C.byte.unk1C, arg1->unk1C.byte.unk1D, arg1->unk1C.byte.unk1E);
     for (i = 0; i < count; i++) {
         stream = (s16 *)((u8 *)arg0->parts + *offsets++);
         if (arg1->unk20 & (1 << i)) {

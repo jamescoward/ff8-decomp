@@ -67,10 +67,15 @@ typedef struct {
     /** 0x16 */ u16 unk16;
     /** 0x18 */ u16 unk18;
     /** 0x1A */ u16 unk1A;
-    /** 0x1C */ u8 unk1C;
-    /** 0x1D */ u8 unk1D;
-    /** 0x1E */ u8 unk1E;
-    /** 0x1F */ u8 unk1F;
+    /** 0x1C */ union {
+        /** 0x00 */ s32 word;
+        /** 0x00 */ struct {
+            /** 0x00 */ u8 unk1C;
+            /** 0x01 */ u8 unk1D;
+            /** 0x02 */ u8 unk1E;
+            /** 0x03 */ u8 unk1F;
+        } byte;
+    } unk1C;
     /** 0x20 */ u32 unk20;
     /** 0x24 */ s16 unk24;
     /** 0x26 */ u16 unk26;

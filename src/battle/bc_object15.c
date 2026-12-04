@@ -5,6 +5,8 @@
 #include "battle.h"
 #include "battle/bc_object8.h"
 #include "battle/bc_object9.h"
+#include "battle/bc_object10.h"
+#include "battle/bc_object11.h"
 #include "battle/bc_object14.h"
 #include "battle/bc_object15.h"
 
@@ -25,6 +27,7 @@ extern MATRIX D_800EC99C;
 #define BATTLE_SPRITE_UV_MAX 0xFF
 
 static void *func_800C97E4(BattleSpritePrim *prim, u32 *ot, s32 otShift, void *head);
+static void func_800C76CC(BattleEffectSlot *arg0, MATRIX *arg1);
 
 // Private typedefs/structs
 typedef s32 (*func_800C9628_handler)(struct func_800B6334_arg0 *arg0, s32 arg1, s32 arg2, BattleSpriteAnim *arg3);
@@ -171,7 +174,23 @@ u8 *func_800C749C(void) {
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object15", func_800C74E0); /* 0x1EC */
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object15", func_800C76CC); /* 0xC0 */
+static void func_800C76CC(BattleEffectSlot *arg0, MATRIX *arg1) {
+    func_800BB1B4_arg1 *entry = func_800B3698(sizeof(func_800BB1B4_arg1));
+    struct EffectAttachment *attach = arg0->unk078;
+
+    entry->unk18 = 320;
+    entry->unk1A = 216;
+    entry->unk14 = 0;
+    entry->unk16 = 0;
+    entry->unk20 = -1;
+    entry->unk24 = 0;
+    // D_800F085C is a byte cursor reused here as this pointer type.
+    entry->unk04 = (func_800BB368_out *)D_800F085C;
+    entry->unk1C.word = arg0->unk028.word;
+    func_800C7354(attach, arg1);
+    D_800FA5F0 = func_800BB1B4(attach->mesh, entry, D_800FA5E8->ot, 4, D_800FA5F0);
+    func_800B36B8(sizeof(func_800BB1B4_arg1));
+}
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object15", func_800C778C); /* 0x998 */
 

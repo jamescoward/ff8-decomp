@@ -9,6 +9,7 @@ typedef struct {
     /** 0x4 */ s16 unk4;
 } func_800B7C48_vec;
 
+extern u8 *D_800F085C;
 extern u8 D_800F1A24;
 extern SVECTOR D_800E3D70;
 extern SVECTOR D_800E3D78;
