@@ -28,6 +28,7 @@ extern MATRIX D_800EC99C;
 
 static void *func_800C97E4(BattleSpritePrim *prim, u32 *ot, s32 otShift, void *head);
 static void func_800C76CC(BattleEffectSlot *arg0, MATRIX *arg1);
+void func_800C7354(struct EffectAttachment *arg0, MATRIX *arg1);
 
 // Private typedefs/structs
 typedef s32 (*func_800C9628_handler)(struct func_800B6334_arg0 *arg0, s32 arg1, s32 arg2, BattleSpriteAnim *arg3);

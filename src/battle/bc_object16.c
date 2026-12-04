@@ -31,9 +31,6 @@ void func_800D13CC(void);
 void func_800D5E48(void);
 void func_800CF0B0(s32 arg0, RECT *arg1, RECT *arg2);
 
-#define BATTLE_DRAW_W 320
-#define BATTLE_DRAW_H 216
-
 #define FUNC_800CED0C_FLAG_10 0x10
 #define FUNC_800CF1C0_UNK_1000 4096
 #define FUNC_800CF33C_FLAG_20 0x20
@@ -914,7 +911,7 @@ static u8 *func_800CF418(u32 *arg0, u8 *arg1, s32 arg2, s32 arg3) {
     area = (DR_AREA *)arg1;
     setlen(area, 2);
     area->code[0] = get_cs(arg2, arg3);
-    area->code[1] = get_ce(arg2 + BATTLE_DRAW_W - 1, arg3 + BATTLE_DRAW_H - 1);
+    area->code[1] = get_ce(arg2 + 319, arg3 + 215);
     addPrimFast(arg0, area);
 
     return arg1 + sizeof(DR_AREA);

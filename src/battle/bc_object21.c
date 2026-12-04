@@ -138,7 +138,7 @@ typedef struct {
 #define DUEL_BUTTON_FLAG_200 0x200
 #define DUEL_BUTTON_FLAG_400 0x400
 #define DUEL_BUTTON_FLAG_800 0x800
-#define DUEL_BUTTON_UNK_END 0xFFFF
+#define DUEL_BUTTON_UNK_FFFF 0xFFFF
 
 typedef struct {
     /** 0x00 */ u8 pad00[4];
@@ -354,7 +354,7 @@ static s32 func_800DE004(func_800DE004_arg0 *arg0) {
         count = FUNC_800DE004_BUTTON_COUNT;
         // Indexing duel->buttons by count doesn't match; the original walks a pointer backwards.
         buttons = &duel->buttons[FUNC_800DE004_BUTTON_COUNT - 1];
-        while (*buttons == DUEL_BUTTON_UNK_END) {
+        while (*buttons == DUEL_BUTTON_UNK_FFFF) {
             buttons--;
             count--;
         }

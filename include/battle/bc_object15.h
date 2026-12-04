@@ -5,9 +5,6 @@
 #include "psxsdk/libgte.h"
 
 struct BattleEffectSlot;
-struct EffectAttachment;
-
-void func_800C7354(struct EffectAttachment *arg0, MATRIX *arg1);
 
 u8 *func_800C749C(void);
 
