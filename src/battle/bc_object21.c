@@ -226,11 +226,13 @@ s32 func_800DDF90(void) {
 #ifdef NON_MATCHING
 static void func_800DDF98(func_800DDF98_arg0 *arg0) {
     func_800DDF98_scratch *spad;
+    s32 pressed;
     u16 buttonBits;
     u8 index;
 
     spad = (func_800DDF98_scratch *)getScratchAddr(0xE4);
-    buttonBits = (spad->unk14 & 0xF000) | (GetNewlyPressedButtons(0, 0) & 0xFF);
+    pressed = GetNewlyPressedButtons(0, 0);
+    buttonBits = (spad->unk14 & 0xF000) | (pressed & 0xFF);
     if (buttonBits != 0) {
         index = (arg0->unk18 + 1u) % FUNC_800DDF98_UNK4_COUNT; // the unsigned 1 keeps the wrap a mask
         arg0->unk4[index] = buttonBits;
