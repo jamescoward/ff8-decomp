@@ -28,6 +28,7 @@ void func_800D6D80(void);
 static s32 func_800D706C(func_800D706C_arg0 *arg0);
 static void func_800D72C8(void);
 static void func_800D87E8(u32 *arg0, TSPRT *arg1);
+static void func_800D8D7C(u32 *arg0, TSPRT *arg1);
 static void func_800D6FA8(s32 arg0);
 
 typedef struct {
@@ -76,6 +77,14 @@ typedef struct {
     /** 0x2C */ u8 pad2C;
     /** 0x2D */ u8 unk2D;
 } func_800D8AB0_scratch;
+
+typedef struct {
+    /** 0x00 */ u8 pad00[0x34];
+    /** 0x34 */ union {
+        /** 0x34 */ D_801032A0_unkC unkC;
+        /** 0x34 */ s16 half[4];
+    } unk34;
+} func_800D8EAC_scratch;
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object19", func_800D6AF4);
 
@@ -308,7 +317,25 @@ BattleCommandArgument *func_800D8E88(s32 arg0) {
     return g_battleChars.chars[arg0].magicArgs;
 }
 
+#ifdef NON_MATCHING
+void func_800D8EAC(s32 a0, s32 a1, s32 a2, s32 a3, s32 a4) {
+    D_801032A0_Struct *base = &D_801032A0;
+    func_800D8EAC_scratch *spad;
+
+    func_800DA3F0(a0, a1, 2, a2, 1, a4);
+    func_800D5C28(2, func_800D90B4, func_800D8D7C, func_800DC0CC);
+    spad = (func_800D8EAC_scratch *)getScratchAddr(0xE4);
+    spad->unk34.half[0] = 0x1A;
+    spad->unk34.half[1] = 0x98;
+    spad->unk34.half[2] = 0x7C;
+    spad->unk34.half[3] = 0x40;
+    base->unk1A = a3;
+    func_800DA3C0(&spad->unk34.unkC);
+    func_800D90B4();
+}
+#else
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object19", func_800D8EAC);
+#endif
 
 /**
  * @brief Clear bytes at offsets 0x34+ in D_801032A0 based on count at offset 0x24.
