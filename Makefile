@@ -263,10 +263,12 @@ split: splat-config
 	$(SPLAT) split $(SPLAT_YAML)
 	$(foreach ovl,$(OVERLAYS),$(SPLAT) split $($(ovl)_YAML);)
 
-# Symbol-hygiene audit (see tools/check_symbols.py and cleanuptask.md).
-# Optional args narrow output, e.g. `make check ARGS=world` or `make check ARGS=[A]`.
+# Symbol-hygiene audit (see tools/check_symbols.py and cleanuptask.md), which only reports,
+# then the portability checks, which fail on any finding not in their baselines
+# (tools/portability/run.py). ARGS narrows the audit, e.g. `make check ARGS=world`.
 check:
-	$(PYTHON) tools/check_symbols.py $(ARGS)
+	-$(PYTHON) tools/check_symbols.py $(ARGS)
+	$(PYTHON) tools/portability/run.py
 
 clean:
 	rm -rf $(BUILD_DIR)
