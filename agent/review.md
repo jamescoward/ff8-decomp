@@ -72,6 +72,10 @@ Accept a `NON_MATCHING` block only if all of these hold:
   arguments, same stores, same control flow, same return value.
 - It compiles with `make verify-<binary> NON_MATCHING=1` (the build will mismatch; it must
   compile and link).
+- `python3 tools/portability/equiv.py <file> --func <function>` reports every trial agreeing.
+  It runs the asm and the C side by side from the same random states and compares their calls,
+  stores and return value. If it reports a difference, check the addresses it names against the
+  asm before rejecting: its docstring lists the known false positives.
 - The normal build still matches, because the `#else` keeps the `INCLUDE_ASM`.
 
 A `gp_scratch` function (see `agent/worker.md`) needs no matching attempt or hint round

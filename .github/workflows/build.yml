@@ -105,6 +105,9 @@ jobs:
       - name: Portability checks
         run: .venv/bin/python3 tools/portability/run.py
 
+      - name: NON_MATCHING C behaves like its asm
+        run: .venv/bin/python3 tools/portability/equiv.py
+
       - name: Progress report
         continue-on-error: true
         run: |
