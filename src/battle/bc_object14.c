@@ -408,7 +408,33 @@ void func_800C624C(BattleEffectSlot *a0) {
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object14", func_800C62EC);
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object14", func_800C63D4);
+s32 func_800C63D4(BattleEffectSlot *arg0, s32 arg1) {
+    arg0->unk5 = arg1;
+    arg0->unk6 = 0;
+    switch (arg1) {
+    case 2:
+    case 12:
+        arg0->flags &= ~BATTLE_SLOT_FLAG_UNK04;
+        arg0->unk02 &= ~BATTLE_SLOT_UNK02_FLAG_UNK80;
+        break;
+    case 6:
+        if (arg0->unk02 & BATTLE_SLOT_UNK02_FLAG_UNK10) {
+            arg0->unk5 = 13;
+        }
+        break;
+    case 3:
+        if (arg0->unk8 & BATTLE_SLOT_UNK8_FLAG_UNK100000) {
+            arg0->unk5 = 11;
+        }
+        break;
+    case 1:
+        if (arg0->unk8 & BATTLE_SLOT_UNK8_FLAG_UNK100000) {
+            arg0->unk5 = 10;
+        }
+        break;
+    }
+    return 0;
+}
 
 s32 func_800C6480(BattleEffectSlot *arg0) {
     switch (arg0->unk5) {

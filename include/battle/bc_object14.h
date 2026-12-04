@@ -6,6 +6,8 @@
 #include "battle/bc_object11.h"
 
 #define BATTLE_SLOT_FLAG_UNK08 0x8
+#define BATTLE_SLOT_UNK02_FLAG_UNK10 0x10
+#define BATTLE_SLOT_UNK8_FLAG_UNK100000 0x100000
 
 void func_800C65A8(void);
 
