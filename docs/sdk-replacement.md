@@ -39,8 +39,9 @@ and a licence change. Both are covered below, but only upstream is a real candid
 - **FF8's sound driver writes SPU registers directly** (`src/snd_voice.c`, `src/snd_dma.c`).
   Only upstream PSY-Z has an SPU emulated at register level that can take those writes.
   PsyCross's OpenAL SPU works at the `SpuSetVoiceAttr` level and would never see them.
-- **Licences**: upstream PSY-Z is MPL 2.0, PsyCross is MIT, and both fit a CC0 fork. The
-  Fancy2209 fork is AGPLv3, which doesn't fit.
+- **Licences**: the decompilation stays CC0 and the port in `port/` is GPL-3.0-or-later (decided
+  2026-12-04, section 2). Upstream PSY-Z (MPL 2.0), PsyCross (MIT) and ff9-3ds (GPL-3.0) all fit
+  the port. The Fancy2209 fork is AGPLv3, which doesn't fit.
 - **Neither renderer runs on the 3DS as it is.** Both look up CLUTs in fragment shaders, and
   the PICA200 has no programmable fragment stage. PSY-Z's PSP backend already solves the same
   problem with a CPU-side texture page and CLUT cache, so it is the right template for
@@ -400,13 +401,21 @@ of this report found; the asm adds no device access to it.
 
 ## 2. Licences
 
+Decided 2026-12-04: the decompilation (`src/`, `include/`, `config/`) and the tools stay CC0, so
+matched code can still go upstream. The port in `port/` is GPL-3.0-or-later (`port/LICENSE`,
+`port/README.md`), so it can reuse ff9-3ds's PS1 layer and 3DS renderer. The game will never be
+sold, so the GPL's one real cost, no closed builds, doesn't apply. Code moves from the CC0 side
+into `port/`, never back.
+
 | Project | Licence | Fits this fork? |
 |---|---|---|
-| PSY-Z upstream | MPL 2.0 for `psyz/src/psyz/` and `psyz/src/platform/`; MIT for the matching Psy-Q decomp in `decomp/` and for samples and tools; `psyz/include` marked "Unlicensed" | Yes. MPL 2.0 is copyleft per file: changes to PSY-Z's own files must be published under MPL 2.0, and a distributed 3DS binary must say where that source is. FF8's code and new files we add stay CC0. Keep PSY-Z in its own directory (a submodule or a vendored copy) so the line between the two stays clear. |
+| PSY-Z upstream | MPL 2.0 for `psyz/src/psyz/` and `psyz/src/platform/`; MIT for the matching Psy-Q decomp in `decomp/` and for samples and tools; `psyz/include` marked "Unlicensed" | Yes, in the port. MPL 2.0 is copyleft per file and allows combining with GPL code: PSY-Z's own files stay MPL 2.0 (changes to them must be published under it) and the port around them is GPL. Keep PSY-Z in its own directory (`port/psyz`) so the line stays clear. |
 | PSY-Z fork (Fancy2209) | AGPLv3 for `psyz/src/psyz/` and `psyz/src/platform/` | No. Linking it would put the whole port binary under AGPLv3. Any code taken from PSY-Z should come from upstream at an MPL commit. |
 | PsyCross | MIT | Yes, with attribution kept. |
-| Parasite Eve II port | CC0 | Yes, the same as this repository. Useful for its design and for reading. |
+| Parasite Eve II port | CC0 | Yes. Useful for its design and for reading. |
 | P3P3DS | MIT | Yes, for reference and borrowed 3DS code. |
+| ff9-3ds `port/` | GPL-3.0-or-later; `port/psx/mdec_decode.c` adapted from Mednafen, GPL-2.0-or-later | Yes, in `port/` only, with its headers kept. Never in the decompilation. |
+| ff9-decomp and ff9-3ds `tools/` | CC0 | Yes, anywhere. |
 
 Both PSY-Z and PsyCross ship Psy-Q-compatible headers that follow Sony's. PSY-Z marks its
 headers "Unlicensed" for that reason. This repository's `include/psxsdk/` is in the same

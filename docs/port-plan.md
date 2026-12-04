@@ -1,0 +1,183 @@
+# Port work order
+
+The order of work toward the native port (New 3DS first), from a review of two Final Fantasy IX
+projects that have done the same thing:
+
+- [ff9-decomp](https://github.com/maurizi/ff9-decomp) at `ca2bcb2` (2026-11-30): a finished
+  matching decompilation that was kept portable as it went.
+- [ff9-3ds](https://github.com/maurizi/ff9-3ds) at `41c3c74` (2026-11-30): a native 3DS port
+  built from it, running in the Azahar emulator but not yet tested on hardware.
+
+Read their files at those commits. Paths below starting `ff9-decomp:` or `ff9-3ds:` are in
+those repositories.
+
+## Rules for whoever works on this
+
+- Do the tasks in order. One task per pull request, unless the task says otherwise.
+- Tasks marked **Ask** need a decision from the repository owner before any code is written.
+  Write up the options and stop.
+- Licences (see `port/README.md`). Phase A is in the CC0 part of the repository: you may adapt
+  `ff9-decomp:tools/` and `ff9-3ds:tools/` (both CC0), but nothing from `ff9-3ds:port/`.
+  Phases C and D are in `port/` (GPL-3.0-or-later), where ff9-3ds's `port/` code may be adapted
+  with its headers kept and an entry in `port/README.md`.
+- `make verify` must still report Match after every change. Nothing in this plan may change
+  the PS1 build's output.
+- No game data in the repository or in a build, ever.
+- AGENTS.md and CONTRIBUTING.md still apply in full.
+
+## Phase A: keep the decompilation portable (CC0)
+
+The agent loop adds matched and NON_MATCHING C every day. Each problem below matches the PS1
+binary but breaks a native build, and ff9-3ds found every one of them by crashing. Checking for
+them now is much cheaper than finding them in the port later.
+
+### A1. Checks for C that only works on MIPS
+
+Adapt these from `ff9-decomp:tools/` to this repository (its asm layout, `config/ff8.yaml`,
+the compilers and flags the Makefile gives each file):
+
+| Tool | Finds | FF9's fix at the source |
+|---|---|---|
+| `void_returns.py` | functions declared `void` whose callers read `$v0` after the call | give the function its real return type |
+| `arg_check.py` | functions that read more argument registers than their C declares, and calls that pass fewer arguments than the callee reads | declare and pass the argument |
+| `decl_check.py` | declarations that disagree with the definition (return, parameter count, pointer against integer), and calls with no prototype in scope | fix the declaration |
+| `arg_order.py` | calls where two arguments share side effects, so the result depends on evaluation order | evaluate into a local first |
+
+Also adapt the idea of `ff9-3ds:tools/narrow_args.py`: functions with an 8 or 16 bit
+parameter whose callers see a wider prototype. ARM leaves narrowing to the caller, MIPS to the
+callee.
+
+Done when:
+
+- each tool runs on the whole tree and its findings are fixed or listed one per line in a
+  baseline file under `config/`, with the reason;
+- `make check` runs them and fails on any finding not in the baseline;
+- `tools/agent/lint.py` or `agent/review.md` runs them, so the agent loop can't add new ones.
+
+FF9 needed `REG_PASSTHROUGH(x)` and a register-pinned local for a few cases no plain C could
+match. This repository forbids register pinning. When a finding can't be fixed without breaking
+the match, list it in the baseline and leave it. Don't add a workaround macro without asking.
+
+### A2. Behaviour check for NON_MATCHING functions
+
+`tools/emu/nonmatching.py` compares screenshots after a schedule. It can't see a path the
+schedule never takes, or a wrong store that doesn't change the picture.
+
+Adapt `ff9-decomp:tools/equiv.py`. It runs the original asm and the C in a small MIPS-I
+interpreter from the same random states, and compares the calls each one makes, the memory
+each one writes and the return value. Battle functions that use the scratchpad through `$gp`
+need `$gp` preset to `0x1F800390`.
+
+Done when: it runs on all 38 NON_MATCHING definitions (7 files at the time of writing), the
+results are reported in the PR, real differences are fixed, and `agent/review.md` requires
+a clean `equiv.py` run for every new NON_MATCHING function. Keep `nonmatching.py`: the two
+checks find different things.
+
+### A3. Marking PS1-only behaviour in the C (Ask)
+
+FF9 wraps code that only works on the PS1 in macros that are the identity in the PS1 build and
+that a port redefines (`ff9-decomp:include/ff9.h`, `ff9-3ds:docs/porting-notes.md`):
+
+- `PSX_NULLABLE(p)`: a pointer the original dereferences while it can be NULL (low RAM is
+  valid memory on the PS1).
+- `PSX_IS_PTR(v)`: a value that holds a number or a pointer, told apart by its sign
+  (`0x80xxxxxx` is negative).
+- `PSX_RAM(type, addr)`: a fixed PS1 address used as memory, for the cases where the original
+  loads the address with `lui`/`ori` and a linker symbol would change the output.
+
+The last one conflicts with this repository's rule "no raw PSX addresses, use a symbol", which
+`tools/agent/lint.py` enforces. Ask the owner whether to allow it for the cases a symbol can't
+match, and whether to add the other two macros to `include/`. Then add the agreed macros and a
+tool that lists each kind of site, like `ff9-decomp:tools/raw_addr.py`.
+
+## Phase B: decide the port's memory model (Ask)
+
+### B1. The PS1 RAM image
+
+`docs/sdk-replacement.md` section 6 ends by suggesting that the arena-relative tag arena become
+a 1:1 image of PS1 RAM, and lists three problems it leaves open. ff9-3ds has built that design
+and solved all three (`ff9-3ds:docs/design.md` section 3, `ff9-3ds:port/include/psx_mem.h`,
+`ff9-3ds:tools/gen_link.py`, `ff9-3ds:tools/gen_relocs.py`):
+
+- PS1 data lives in `psx_ram[]`, a 2 MiB array inside the executable, and every data symbol
+  of every binary is placed at its PS1 offset with generated `PROVIDE(name = psx_ram + offset)`
+  lines. A named global and the literal address the code uses reach the same memory.
+- Pointers stored in data loaded from the disc are relocated when it is loaded, from a table
+  built from splat's typed `.word`s. Data pointers become `psx_ram` addresses, and function
+  pointers become a position in a table of the program's native functions. The table is made
+  on the user's machine from their disc, so the program holds none of the game's bytes.
+- All overlays are linked into the program at once, each with its own name prefix
+  (`objcopy --redefine-syms`). Calls into whichever overlay is loaded go through generated
+  trampolines.
+- OT links keep 24 bits and are rebuilt as `(psx_ram & 0xFF000000) | addr`, as in our PSY-Z
+  prototype. `psx_ram` must therefore sit at a 16 MiB aligned address.
+
+Write `docs/port-design.md`: how each part of that design applies to FF8 (its overlays, effect
+overlays, field and battle data, and the `0xFFFFFF` and `| 0x80000000` sites from section 4 of
+`docs/sdk-replacement.md`), and how it fits the PSY-Z arena prototype (the arena becomes
+`psx_ram`). Update section 6 of `docs/sdk-replacement.md` to point at it. The owner reviews the
+design before Phase C starts.
+
+## Phase C: the port's build, on the host (GPL, `port/`)
+
+### C1. Building the decompilation natively
+
+Following `ff9-3ds:tools/portify.py` and `ff9-3ds:port/include/port_prelude.h`:
+
+- copy each C file into `build/`, never editing `src/`;
+- a force-included prelude turns `INCLUDE_ASM` into nothing and replaces the hardware macros
+  with port versions;
+- link-time overrides replace game functions the port reimplements (`ff9-3ds:config/overrides.txt`);
+- the few spots nothing else can reach get text patches with an expected count, so a patch that
+  stops applying fails the build (`ff9-3ds:config/patches.txt`);
+- NON_MATCHING C is used for functions that aren't matched; functions with no C at all are
+  listed by the link.
+
+Build two targets from the start: 32-bit Linux (`gcc -m32`), the fast loop, and devkitARM.
+They reject different things.
+
+Done when every binary compiles for both targets, and the link's list of missing functions is
+in the PR.
+
+### C2. Link and relocation tables
+
+Write this repository's versions of `gen_link.py` and `gen_relocs.py` for the design agreed in
+B1, and a check like `ff9-3ds:tools/check_nodata.py` that a build holds no game data.
+
+### C3. Requests from the port to the decompilation
+
+Start `docs/port-requests.md` in the style of `ff9-3ds:docs/decomp-requests.md`: numbered
+requests for what the port needs from the decompilation (functions without C, cross-binary
+pointers, fixed addresses, hardware access). The decompilation side answers each one in place.
+
+### C4. Booting on the host
+
+Boot the 32-bit host build to the title screen with PSY-Z's existing software backends. Add
+scenario fixtures (`ff9-3ds:docs/scenario-testing.md`) to start straight into a field, a
+battle or the world map, and a RAM comparison against the emulator at the same frame
+(`ff9-3ds:tools/ram_diff.py`), which is how ff9-3ds found most of its port bugs.
+
+## Phase D: the 3DS backend (GPL, `port/`)
+
+The plan in `docs/sdk-replacement.md` section 5 stands: PSY-Z supplies the Psy-Q API, with a
+`3ds` platform modelled on its PSP backend. ff9-3ds is now the main reference for the 3DS side.
+Choose per subsystem between PSY-Z's code and ff9-3ds's, and write down why in each PR.
+
+1. **Platform**: OS, input, files on the SD card, sleep and HOME menu (`ff9-3ds:port/3ds/platform.c`).
+2. **Renderer** on the PICA200 (`ff9-3ds:port/3ds/render.c`, `ff9-3ds:docs/design.md`
+   section 4): PS1 VRAM mirrored as a 1024x512 RGBA5551 render target with the mask bit in
+   alpha, CLUT pages converted to RGBA8 in 32x32 blocks and cached by content hash, PS1 blend
+   modes as GL blend equations, semi-transparent textures drawn in two passes split on texel
+   bit 15.
+3. **Sound**: FF8's driver writes SPU registers directly, so the SPU must be emulated at
+   register level. Run it on the second core, fed by a ring of register writes
+   (`ff9-3ds:port/3ds/spu_client.c`, `ff9-3ds:port/psx/spu_*.c`).
+4. **Movies**: MDEC decoding on a worker thread (`ff9-3ds:port/game/movie.c`). Note that
+   `ff9-3ds:port/psx/mdec_decode.c` is GPL-2.0-or-later code from Mednafen.
+5. **Testing**: the Azahar harness (`ff9-3ds:tools/azahar.sh`), frame comparison between the
+   host's software renderer and the 3DS (`ff9-3ds:tools/render_diff.py`), and later the
+   hardware harness (`ff9-3ds:docs/hardware-harness.md`).
+
+Stereoscopic 3D, the dual-screen UI and touch come after the game runs at full speed. ff9-3ds's
+`docs/ui-design.md` and its GTE depth capture (`docs/design.md` section 4.3) are the reference
+for those.
