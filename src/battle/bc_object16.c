@@ -7,6 +7,7 @@
 #include "battle/bc_object9.h"
 #include "battle/bc_object14.h"
 #include "battle/bc_object17.h"
+#include "btl_anim.h"
 #include "ui/dialog.h"
 #include "ui/icon.h"
 #include "ui/text.h"
@@ -739,7 +740,36 @@ DR_AREA *func_800CF060(u32 *arg0, DR_AREA *arg1, RECT *arg2) {
     return result;
 }
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object16", func_800CF0B0);
+void func_800CF0B0(s32 arg0, RECT *arg1, RECT *arg2) {
+    s32 a;
+    s32 xy;
+    u32 w;
+    u32 h;
+    s32 scale;
+
+    a = abs(arg0);
+    if (a == 0x1000) {
+        xy = *(s32 *)&arg1->x;
+        w = *(u32 *)&arg1->w;
+        *(s32 *)&arg2->x = xy;
+        *(u32 *)&arg2->w = w;
+        return;
+    }
+    xy = *(s32 *)&arg1->x;
+    w = arg1->w;
+    h = arg1->h;
+    if (arg0 > 0) {
+        scale = g_animCurveFadeIn[arg0 >> 6];
+        scale = 64 - scale;
+    } else {
+        scale = g_animCurveFadeOut[a / 64];
+    }
+    *(s32 *)&arg2->x = xy;
+    w = (scale * w) >> 6;
+    h = (scale * h) >> 6;
+    arg2->w = w;
+    arg2->h = h;
+}
 
 #ifdef NON_MATCHING
 TSPRT *func_800CF164(u32 *arg0, TSPRT *arg1, RECT *arg2, s32 arg3) {
