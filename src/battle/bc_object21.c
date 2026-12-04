@@ -86,6 +86,26 @@ typedef struct {
     /** 0x46 */ s16 unk46;
 } func_800E01C8_scratch;
 
+typedef struct {
+    /** 0x00 */ s16 unk0;
+    /** 0x02 */ s16 unk2[32];
+    /** 0x42 */ s16 unk42;
+    /** 0x44 */ s16 unk44;
+    /** 0x46 */ s16 unk46;
+    /** 0x48 */ u8 pad48[0xE];
+    /** 0x56 */ u8 unk56;
+    /** 0x57 */ u8 unk57;
+    /** 0x58 */ s16 unk58;
+} func_800DDCC8_work;
+
+#define FUNC_800DDCC8_FIRST_EXTRA 2
+#define FUNC_800DDCC8_LAST_MAX 10
+#define FUNC_800DDCC8_POS_SCALE 4
+#define FUNC_800DDCC8_POS_OFFSET 27
+#define FUNC_800DDCC8_CLEAR_START 16
+#define FUNC_800DDCC8_CLEAR_COUNT 16
+#define FUNC_800DDCC8_UNK58_INIT 0x1000
+
 #define FUNC_800DDF98_UNK4_COUNT 8
 
 typedef struct {
@@ -183,7 +203,50 @@ static TILE *func_800DD80C(u32 *arg0, TILE *arg1, u16 *arg2) {
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object21", func_800DD86C);
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object21", func_800DDCC8);
+void func_800DDCC8(u8 *arg0) {
+    func_800DDCC8_work *work = (func_800DDCC8_work *)D_80103340;
+    s16 count;
+    s32 i;
+    s32 total;
+    s32 pos;
+    s32 first;
+    s32 v;
+    s16 *p;
+
+    p = work->unk2;
+    pos = 0;
+    total = 0;
+    work->unk44 = 0;
+    count = *arg0++;
+    first = 1;
+    work->unk42 = count;
+    /**
+     * The countdown, the first flag and the pointer walks are all needed for
+     * the match. Indexed or ascending forms compile to a different loop.
+     */
+    for (i = count; i >= 0; i--) {
+        v = *arg0++;
+        if (first) {
+            v += FUNC_800DDCC8_FIRST_EXTRA;
+            first = 0;
+        }
+        if (i == 0 && v > FUNC_800DDCC8_LAST_MAX) {
+            v = FUNC_800DDCC8_LAST_MAX;
+        }
+        pos += v;
+        *p++ = pos * FUNC_800DDCC8_POS_SCALE - FUNC_800DDCC8_POS_OFFSET;
+        total += v;
+    }
+    work->unk46 = total;
+    // An indexed loop here is reversed by the compiler and stores in the wrong order.
+    p = &work->unk2[FUNC_800DDCC8_CLEAR_START];
+    for (i = 0; i < FUNC_800DDCC8_CLEAR_COUNT; i++) {
+        *p++ = 0;
+    }
+    work->unk56 = 0;
+    work->unk57 = 0;
+    work->unk58 = FUNC_800DDCC8_UNK58_INIT;
+}
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object21", func_800DDD70);
 

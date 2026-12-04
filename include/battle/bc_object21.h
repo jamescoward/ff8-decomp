@@ -31,5 +31,6 @@ extern void func_800DF8E4(s32, s32);
 extern void func_800DF904(void);
 
 extern TSPRT *func_800DEC6C(u32 *arg0, TSPRT *arg1, s16 arg2, s16 arg3);
+extern void func_800DDCC8(u8 *arg0);
 
 #endif /* BC_OBJECT21_H */
