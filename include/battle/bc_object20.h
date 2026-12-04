@@ -48,7 +48,7 @@ u16 func_800DA62C(s32 arg0);
 /** @brief Initialize battle object 19 with its render and update callbacks. */
 void func_800DA3F0(s32, s32, s32, s32, s32, s32);
 
-void func_800DC0CC(void);
+void func_800DC0CC(s32 arg0, s32 arg1);
 
 TSPRT *func_800DBCBC(u32 *arg0, TSPRT *arg1);
 

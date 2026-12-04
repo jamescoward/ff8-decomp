@@ -90,7 +90,7 @@ s32 func_800C372C(s16 arg0);
 s32 func_8013EE04(void);
 void func_800C3998(s16, s16);
 s32 func_800C39F8(s32 arg0, u8 **arg1);
-void func_800C3C0C(void);
+void func_800C3C0C(s32 arg0);
 s32 func_800C3EFC(func_800C3EFC_arg0 *arg0);
 s32 func_800C3418(s32);
 static s32 func_800C3FE8(func_800C3FE8_arg0 *arg0);

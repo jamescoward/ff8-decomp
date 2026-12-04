@@ -36,7 +36,7 @@ typedef struct {
     /** 0x24 */ func_800D706C_arg0 *unk24;
 } func_800D7110_arg0;
 
-void func_800D6D80(void);
+void func_800D6D80(s32 arg0, s32 arg1);
 static s32 func_800D706C(func_800D706C_arg0 *arg0);
 static void func_800D7110(func_800D7110_arg0 *arg0);
 static void func_800D72C8(void);
