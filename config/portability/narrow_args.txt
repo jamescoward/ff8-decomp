@@ -1,0 +1,48 @@
+# narrow_args findings that aren't fixed yet, one per line: the finding, then # and why.
+# See tools/portability/narrow_args.py and tools/portability/run.py. Remove a line once its
+# finding is fixed; don't add lines for new code.
+IMPLICIT applyButtonRemapTranslation src/battle/bc_object17.c # no prototype in scope; the same call is in decl_check.txt
+IMPLICIT applyButtonRemapTranslation src/battle_results/update.c # no prototype in scope; the same call is in decl_check.txt
+IMPLICIT encodeCardFilename src/field/fe_object1.c # no prototype in scope; the same call is in decl_check.txt
+IMPLICIT findBattlePartySlot src/field/fe_object4.c # no prototype in scope; the same call is in decl_check.txt
+IMPLICIT findCharacterSlot src/field/fe_object4.c # no prototype in scope; the same call is in decl_check.txt
+IMPLICIT findCharacterSlot src/field/fe_object5.c # no prototype in scope; the same call is in decl_check.txt
+IMPLICIT findPartySlot src/field/fe_object4.c # no prototype in scope; the same call is in decl_check.txt
+IMPLICIT func_8009B320 src/battle/bc_object3.c # no prototype in scope; the same call is in decl_check.txt
+IMPLICIT func_8009BA5C src/battle/bc_object4.c # no prototype in scope; the same call is in decl_check.txt
+IMPLICIT func_8009C6CC src/world/we_object0.c # no prototype in scope; the same call is in decl_check.txt
+IMPLICIT func_8009C8E0 src/world/we_object0.c # no prototype in scope; the same call is in decl_check.txt
+IMPLICIT func_8009CDFC src/world/we_object0.c # no prototype in scope; the same call is in decl_check.txt
+IMPLICIT func_800A1AB8 src/battle/bc_object9.c # no prototype in scope; the same call is in decl_check.txt
+IMPLICIT func_800A30F8 src/battle/bc_object4.c # no prototype in scope; the same call is in decl_check.txt
+IMPLICIT func_800A30F8 src/battle/bc_object6.c # no prototype in scope; the same call is in decl_check.txt
+IMPLICIT func_800A30F8 src/battle/bc_object9.c # no prototype in scope; the same call is in decl_check.txt
+IMPLICIT func_800A4C84 src/battle/bc_object6.c # no prototype in scope; the same call is in decl_check.txt
+IMPLICIT func_800A4C84 src/battle/bc_object9.c # no prototype in scope; the same call is in decl_check.txt
+IMPLICIT func_800A4FC4 src/battle/bc_object2.c # no prototype in scope; the same call is in decl_check.txt
+IMPLICIT func_800A4FC4 src/battle/bc_object6.c # no prototype in scope; the same call is in decl_check.txt
+IMPLICIT func_800A59AC src/battle/bc_object9.c # no prototype in scope; the same call is in decl_check.txt
+IMPLICIT func_800A5A14 src/field/fe_object6.c # no prototype in scope; the same call is in decl_check.txt
+IMPLICIT func_800A5A7C src/battle/bc_object4.c # no prototype in scope; the same call is in decl_check.txt
+IMPLICIT func_800A5F24 src/battle/bc_object9.c # no prototype in scope; the same call is in decl_check.txt
+IMPLICIT func_800A6184 src/battle/bc_object3.c # no prototype in scope; the same call is in decl_check.txt
+IMPLICIT func_800A9784 src/battle/bc_object5.c # no prototype in scope; the same call is in decl_check.txt
+IMPLICIT func_800AE8B4 src/field/fe_object10.c # no prototype in scope; the same call is in decl_check.txt
+IMPLICIT func_800B0248 src/battle/bc_object2.c # no prototype in scope; the same call is in decl_check.txt
+IMPLICIT func_800B0248 src/battle/bc_object3.c # no prototype in scope; the same call is in decl_check.txt
+IMPLICIT func_800B0248 src/battle/bc_object6.c # no prototype in scope; the same call is in decl_check.txt
+IMPLICIT func_800B0248 src/battle/bc_object9.c # no prototype in scope; the same call is in decl_check.txt
+IMPLICIT func_800B06DC src/battle/bc_object4.c # no prototype in scope; the same call is in decl_check.txt
+IMPLICIT func_800B0754 src/battle/bc_object4.c # no prototype in scope; the same call is in decl_check.txt
+IMPLICIT func_800B0F7C src/battle/bc_object2.c # no prototype in scope; the same call is in decl_check.txt
+IMPLICIT func_800B0F7C src/battle/bc_object4.c # no prototype in scope; the same call is in decl_check.txt
+IMPLICIT func_800B0F7C src/battle/bc_object6.c # no prototype in scope; the same call is in decl_check.txt
+IMPLICIT func_801F6800 src/menu/menujnc2/menujnc2.c # no prototype in scope; the same call is in decl_check.txt
+IMPLICIT resolveKernelPtr src/battle/bc_object2.c # no prototype in scope; the same call is in decl_check.txt
+IMPLICIT resolveKernelPtr src/battle/bc_object7.c # no prototype in scope; the same call is in decl_check.txt
+IMPLICIT resolveKernelPtr src/battle/bc_object9.c # no prototype in scope; the same call is in decl_check.txt
+IMPLICIT setCardFlag src/ovl/field_init/field_init.c # no prototype in scope; the same call is in decl_check.txt
+IMPLICIT setCardStatusSecondary src/ovl/field_init/field_init.c # no prototype in scope; the same call is in decl_check.txt
+WIDE applyButtonRemapTranslation src/field/fe_object1.c src/input/button_remap.c 1 # input/button_remap.h's u16 prototype makes the caller mask the argument and the result, which changes the code
+WIDE applyButtonRemapTranslation src/tripletriad/be_object4.c src/input/button_remap.c 1 # input/button_remap.h's u16 prototype makes the caller mask the argument and the result, which changes the code
+WIDE applyButtonRemapTranslation src/world/we_object3.c src/input/button_remap.c 1 # input/button_remap.h's u16 prototype makes the caller mask the argument and the result, which changes the code
