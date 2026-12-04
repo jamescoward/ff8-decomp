@@ -68,6 +68,23 @@ typedef struct {
     /** 0x12 */ s16 unk12;
 } func_800C3EFC_arg0;
 
+typedef struct {
+    /** 0x00 */ u8 pad0[0x14];
+    /** 0x14 */ s16 unk14;
+    /** 0x16 */ u8 pad16[0x18 - 0x16];
+    /** 0x18 */ s16 unk18;
+    /** 0x1A */ u8 pad1A[0x1C - 0x1A];
+    /** 0x1C */ SVECTOR unk1C;
+} func_800C3FE8_unkC;
+
+typedef struct {
+    /** 0x00 */ u8 pad0[0xC];
+    /** 0x0C */ func_800C3FE8_unkC *unkC;
+    /** 0x10 */ func_800C3FE8_unkC *unk10;
+    /** 0x14 */ s16 unk14;
+    /** 0x16 */ s16 unk16;
+} func_800C3FE8_arg0;
+
 s32 func_800C372C(s16 arg0);
 // No source file owns this address yet, so the prototype stays here.
 s32 func_8013EE04(void);
@@ -75,8 +92,8 @@ void func_800C3998(s16, s16);
 s32 func_800C39F8(s32 arg0, u8 **arg1);
 void func_800C3C0C(void);
 s32 func_800C3EFC(func_800C3EFC_arg0 *arg0);
-void func_800C3FE8(void);
 s32 func_800C3418(s32);
+static s32 func_800C3FE8(func_800C3FE8_arg0 *arg0);
 static void func_800C443C(u8 *arg0, s32 arg1, s32 arg2);
 
 typedef struct {
@@ -549,7 +566,22 @@ void func_800C3F88(s32 a0, s32 a1, s32 a2) {
     }
 }
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object13", func_800C3FE8);
+static s32 func_800C3FE8(func_800C3FE8_arg0 *arg0) {
+    s16 count;
+    s32 frac;
+
+    count = arg0->unk16 + 1;
+    frac = (count << 12) / arg0->unk14;
+    arg0->unk16 = count;
+    arg0->unkC->unk1C.vx = arg0->unkC->unk14 + (((arg0->unk10->unk1C.vx - arg0->unkC->unk14) * frac) >> 12);
+    arg0->unkC->unk1C.vz = arg0->unkC->unk18 + (((arg0->unk10->unk1C.vz - arg0->unkC->unk18) * frac) >> 12);
+    if (arg0->unk16 < arg0->unk14) {
+        return 0;
+    }
+    arg0->unkC->unk14 = arg0->unkC->unk1C.vx;
+    arg0->unkC->unk18 = arg0->unkC->unk1C.vz;
+    return 2;
+}
 
 /**
  * @brief Allocate a handler for func_800C3FE8 and store two words + halfword.
