@@ -48,7 +48,9 @@ and a licence change. Both are covered below, but only upstream is a real candid
   PsyCross's is a C++ OpenGL abstraction (`GR_*`) built around shaders.
 - **Primitive layout is the main 32-bit issue, not `u_long`.** Both libraries make every
   primitive tag wider on the host, and FF8 depends on the PS1 layout in at least 33 structs and
-  43 address-masking sites. See section 4.
+  43 address-masking sites. See section 4. A PSY-Z prototype that keeps the PS1 tag,
+  relative to a 16 MiB aligned arena, passes PSY-Z's tests and samples unchanged on 64-bit
+  and 32-bit Linux (section 6).
 - **Recommendation: fork upstream PSY-Z**, pinned to a commit. Add a `3ds` platform modelled
   on its `src/psp/` backend, change the tag to keep the PS1 layout, and fill the gaps listed
   in section 1 (mostly libpad, the libpress VLC2 calls and a few libgte functions). Borrow
@@ -544,6 +546,8 @@ these:
    and `Draw_PushPrim`'s caller) and in the tag macros. It is the main reason to fork PSY-Z
    rather than adopt it unchanged. The same arena is where loaded overlays and disc data that
    hold PS1 pointers would live, so this probably serves the port's other pointer problems too.
+   Section 6 has the prototype: it works, and it shows every global primitive and OT must
+   live in the arena too, not only the packet buffers.
 
 3. **The headers differ, and the shared structs must agree.** FF8 prototypes use `s32`/`u8`
    where PSY-Z uses `long`/`u_char`. On ARM32 these have the same size, so calls between the
@@ -612,8 +616,171 @@ Why not the alternatives:
 
 **Do first, before writing backend code:**
 
-1. Prototype the arena-relative tag on PSY-Z's Linux build with a PSY-Z sample, to check that
-   the packet walker and `ClearOTagR` work with it, before relying on it.
+1. ~~Prototype the arena-relative tag on PSY-Z's Linux build with a PSY-Z sample, to check
+   that the packet walker and `ClearOTagR` work with it, before relying on it.~~ Done: it
+   works on 64-bit and 32-bit Linux with identical test and sample output. See section 6.
+
+## 6. Prototype: the arena-relative tag in PSY-Z
+
+Branch `claude/arena-relative-primitive-tag-gqragy` in `jamescoward/psyz` (head `71c7298`),
+six commits on `ff8` (00fb42e). The `port/psyz` submodule still points at `ff8`. Everything is behind one CMake option, `PSYZ_ARENA_TAG` (OFF by default).
+With it OFF the library builds as before.
+
+**What changed in PSY-Z**
+
+- `src/psyz/arena.c`, `include/psyz/arena.h` (new). There is one arena, 2 MiB by default
+  (`PSYZ_ARENA_SIZE`), aligned to 16 MiB. Memory comes from `Psyz_ArenaAlloc`, a bump
+  allocator. `Psyz_ArenaInit(mem, size)` lets a port supply its own aligned block, for example
+  a fixed region on the 3DS. Debug builds (no `NDEBUG`) check every `setaddr` and `nextPrim`.
+  A pointer outside the arena, an offset past the arena's end, or `nextPrim` on the end
+  marker logs and aborts. Release builds truncate silently, as the PS1 does.
+- `include/libgpu.h`. `P_TAG`, `O_TAG` and `OT_TYPE` go back to the PS1 word (`addr:24,
+  len:8`). `setaddr` stores the low 24 bits of the pointer. Because the base is 16 MiB
+  aligned, that is also the offset, and it means `setaddr(p, getaddr(q))` and
+  `setaddr(p, 0xFFFFFF)` work as they do on the PS1. `nextPrim` rebuilds the pointer as
+  `base | addr24`. `getaddr`, `isendprim`, `addPrim`, `addPrims`, `catPrim` and `termPrim`
+  are unchanged. The `u_long` packet words in `DR_*` and `LINE_*` become `PSYZ_GPU_WORD`:
+  `u32` with the switch on and `u_long` with it off. Without that, 64-bit hosts get the
+  wrong struct sizes.
+- Places that walk or build tags and needed a change:
+  - `psyz/src/psyz/libgpu.c` `GPU_Enqueue` (the DrawOTag walker). It now walks with
+    `getlen`/`isendprim`/`nextPrim` and widens 32-bit words into the `u_long` queue on
+    64-bit hosts. This also replaces the old `u_long` memcpy path.
+  - `psyz/src/psyz/libgpu.c` `psyz_cwb` (DrawPrim). It widens the words on 64-bit hosts.
+  - `decomp/src/libgpu/sys.c` ClearOTag/ClearOTagR. The last OT entry links to the
+    library's terminator packet (`D_800B89E4`), a static, so the terminator now lives in
+    the arena.
+  - `sys.c` MoveImage. It builds a PS1-layout `u32` packet.
+  - `sys.c` SetDrawEnv/SetDrawEnv2. They wrote packet words through a `u_long*` cast,
+    which writes 8-byte words on 64-bit hosts.
+  - `decomp/src/libgpu/font.c` FntOpen/FntFlush. The font tile and the 1024 `SPRT_8`
+    sprites are statics that get linked into a chain. They move to the arena.
+  - `psyz/src/psyz/libgs.c` GsSortClear. Its `tile_bg_clear` statics are linked into the
+    user's OT. They move to the arena.
+- Places that walk tags and needed no change: `otag.c` (DrawOTagIO, DumpOTag, CheckPrim)
+  and `prim.c` (NextPrim, IsEndPrim, AddPrim, AddPrims, CatPrim, TermPrim, MargePrim)
+  already use only the macros. `psyz_otc` uses `setaddr`. No GPU backend (`sdl3_gpu`,
+  `sdl3_gl`, `psp`) sees a tag. `Draw_PushPrim` and the dispatcher only get GP0 words, so
+  no backend needs a full pointer.
+- Tests and samples. With the switch on, the existing GPU, video and libgs tests, and the
+  samples `gpu_shapes`, `gpu_balls`, `gs_cube`, `gpu_hello`, `gpu_transp`, `gs_hello` and
+  `gpu_horizontal_grid`, take their OTs and linked primitives from the arena. The debug
+  check found every place that still used the stack or a static. New tests:
+  `arena::clear_otag`, `clear_otag_r`, `add_prim_chain`, `term_prim_and_is_end_prim`,
+  `pointer_outside_arena_faults`, `ps1_primitive_layout`, `base_is_16mib_aligned`, plus
+  `gpu::drawotag_chain_crosses_buffers`, which runs in both modes.
+
+**Results** (Linux, headless `SDL_VIDEODRIVER=offscreen`, Debug unless noted)
+
+| Build | Default | `PSYZ_ARENA_TAG` |
+|---|---|---|
+| x86_64, sdl3_gpu (Vulkan/lavapipe), full suite | 572 pass, 0 fail, 1 skip | 579 pass, 0 fail, 1 skip |
+| x86_64, sdl3_gl, gpu/native (+arena) | 68 pass, 1 fail | 75 pass, 1 fail |
+| i686 (`-m32`), sdl3_gpu, full suite | 572 pass, 0 fail, 1 skip | 579 pass, 0 fail, 1 skip |
+| i686 (`-m32`), sdl3_gl, gpu/native (+arena) | 68 pass, 1 fail | 75 pass, 1 fail |
+| x86_64 / i686, Release (unchecked fast path) | 568 pass, 4 fail | 574 pass, 4 fail |
+
+Before any change the baseline was 571 pass and 1 skip (sdl3_gpu), and 67 pass and 1 fail
+(sdl3_gl). Every failure in the table was already there:
+
+- `gpu::drawenv_clear_vram` on sdl3_gl. It is flaky on the unmodified build too (99.48%
+  and 99.79% match on two runs), and one arena run produced the same image byte for byte.
+- `bu::for_first_file`, `bu::for_multiple_files` and
+  `truncation::firstfile/nextfile_truncates_long_filename` in Release builds. These are
+  memory-card tests and fail the same way without the switch.
+
+The 1 skip is `events::card_info_on_empty_slot_raises_timeout`.
+
+Samples ran for 10 frames each with a `VSync` wrapper. It dumped the front buffer and all
+1024x512 of VRAM, and took no change to the samples. With the switch on, the front buffer
+and full VRAM were byte-identical to the default build for `gpu_shapes` (which also runs
+DumpOTag/CheckPrim over the whole OT every frame), `gs_cube`, `gpu_hello`, `gpu_transp`,
+`gs_hello` and `gpu_horizontal_grid`, on both x86_64 and i686. `gpu_balls` differs only in
+its on-screen VSync and elapsed-time counters. Two runs of the unmodified build differ there
+too.
+
+**Layout with the switch on.** This is checked by `arena::ps1_primitive_layout`, and the
+values are the same on x86_64 and i686:
+
+| Type | sizeof | offsets checked |
+|---|---|---|
+| `OT_TYPE` | 4 | |
+| `P_TAG` | 8 | `r0` 4, `code` 7 |
+| `POLY_FT4` | 0x28 | `code` 7, `x0` 8, `u0` 12, `clut` 14, `tpage` 22, `x3` 32, `u3` 36 |
+| `POLY_GT4` | 0x34 | `x0` 8, `clut` 14, `r1` 16, `tpage` 26, `x3` 44, `u3` 48 |
+| `SPRT` | 0x14 | `x0` 8, `u0` 12, `clut` 14, `w` 16 |
+| `TILE` | 0x10 | `x0` 8, `w` 12 |
+| `DR_MODE` | 0x0C | `code` 4 |
+| `DR_TPAGE` | 0x08 | `code` 4 |
+
+All other PSY-Q primitives also match their PS1 sizes: POLY_F3/F4/FT3/G3/G4/GT3, LINE_*,
+TILE_1/8/16, SPRT_8/16, DR_ENV 0x40, DR_TWIN, DR_AREA, DR_OFFSET, DR_MOVE 0x18, DR_LOAD 0x44,
+and GsOT_TAG 4. Without the switch, x86_64 has an 8-byte tag word and 16-byte headers.
+
+**A pointer outside the arena.** `addPrim(arena_ot, &stack_tile)` in a debug build stops
+with `psyz arena: setaddr: pointer outside the arena (0x7fff2d61cd60), arena at
+0x7f98a8000000 size 0x200000` and SIGABRT on x86_64. On i686 the message is the same, with
+the arena at 0xf7000000. In a release build the pointer is truncated and the program
+carries on.
+
+**Where the approach doesn't hold up, or needs care**
+
+1. Every primitive that a tag points to must be in the arena, and that includes the
+   library's own. PSY-Z had four such statics: the OT terminator, the font sprites and
+   tile, and GsSortClear's tiles. `break.c`'s `_CntDrEnv` (BreakDraw/ContinueDraw) would be
+   a fifth, but PSY-Z doesn't build `break.c`. For FF8 this means every global or static
+   primitive or OT in its `.data`/`.bss` must be in the arena too, not only the packet
+   buffers.
+2. The debug check can't tell a host pointer below 16 MiB from a 24-bit offset. It accepts
+   any value below the arena size as an offset. On Linux no data pointer is that low, but
+   on the 3DS `.text`/`.data`/`.bss` start at 0x00100000. A static primitive there would
+   pass the check and be walked as an arena offset.
+3. Release builds truncate silently, as the PS1 does. FF8 bugs that the PS1 survives
+   because of RAM mirroring won't be caught there.
+4. On 64-bit hosts, packet words have to be `u32` (`PSYZ_GPU_WORD`). Any code that builds
+   GPU packets as `u_long` arrays breaks there. `SetDrawEnv` did, and so does PSY-Z's
+   default 64-bit `DrawPrim` path on any primitive with 32-bit fields: a pre-existing bug,
+   fixed under the switch. This doesn't matter on the 3DS, where `u_long` is 32-bit.
+5. The 43 FF8 sites that OR in `0x80000000` must use the arena base instead
+   (`psyz_arena_base | addr24`, or `nextPrim`). Sites that mask with 0xFFFFFF keep working.
+6. `posix_memalign(16 MiB, 2 MiB)` is fine on Linux, where the slack is only address space.
+   On the 3DS it wastes memory, so use `Psyz_ArenaInit` with a region the port places
+   itself.
+
+Nothing failed because a backend or a PSY-Z API needs a full pointer in the tag. Not
+covered by this prototype: the PSP, Windows, Emscripten and iOS builds; DrawOTagIO (no
+test calls it; it only uses the macros); and BreakDraw/ContinueDraw (not built).
+
+Found along the way, and pre-existing: `IsEndPrim` is defined in `prim.c` but not declared
+in `libgpu.h`, and `libhmd.h` uses `O_TAG tag;` / `O_TAG length;` as if `O_TAG` were a
+type.
+
+### Can the same arena hold overlays and disc data with PS1 pointers?
+
+Yes, if the arena becomes a 1:1 image of PS1 RAM: offset = PS1 address − 0x80000000. Then
+FF8's fixed load addresses, its `| 0x80000000` arithmetic, its tags and any absolute PS1
+pointer all map with the same `base | (addr & 0xFFFFFF)`. Point 1 above already pushes that
+way. Once every global primitive and OT has to sit in the arena, the natural design is to
+put FF8's `.data`/`.bss`, its overlay data areas and its packet buffers there at their PS1
+offsets, for example with a linker section at a 16 MiB-aligned address, and keep only
+recompiled code and host-side state outside.
+
+What it doesn't fix:
+
+- Pointers stored in data are still PS1 values (0x80xxxxxx), not host pointers. Every
+  dereference needs the translation, or loaded data needs relocating in place, which only
+  works where it's known which words are pointers. On the 3DS a translated pointer fits in
+  the same 4-byte field. On a 64-bit PC it doesn't, so PC builds must translate at use.
+- Recompiled overlay code lives in host `.text`, not in the arena. Function pointers stored
+  in overlay data or tables can't be rebuilt from 24 bits and need a lookup table instead.
+- The 2 MiB mirror pins the layout. Anything FF8 places at a fixed PS1 address must not
+  collide with what the host allocates, so `Psyz_ArenaAlloc` would have to hand out memory
+  only from regions FF8 leaves free (the PS1 heap). It can't stay a free-for-all bump
+  allocator.
+
+I'd treat the tag arena and the RAM image as the same object from the start. The tag
+prototype shows the mechanism costs nothing at run time beyond one OR. The checked debug
+mode was what found the stray statics, and would do the same for FF8's.
 
 ## Sources
 
