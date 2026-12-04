@@ -57,6 +57,7 @@ static s32 func_800B9078(func_800B9078_arg0 *arg0);
 #define FUNC_800B6334_UNK0_FLAG_1000 0x1000
 #define FUNC_800B6334_UNK0_FLAG_2000 0x2000
 #define FUNC_800B6334_UNK0_FLAG_4000 0x4000
+#define FUNC_800B6334_UNK2_FLAG_8 0x8
 #define FUNC_800B6334_UNK8_FLAG_4 0x4
 #define FUNC_800B6334_UNK8_FLAG_10 0x10
 #define FUNC_800B6334_UNK8_FLAG_20 0x20
@@ -142,6 +143,10 @@ typedef struct func_800B6334_arg0 {
     /** 0x00 */ union {
         u16 half;
         u32 word;
+        struct {
+            /** 0x00 */ u16 half;
+            /** 0x02 */ u16 unk2;
+        } halves;
     } unk0;
     /** 0x04 */ u8 pad4[4];
     /** 0x08 */ s32 unk8;
@@ -152,14 +157,16 @@ typedef struct func_800B6334_arg0 {
         u32 word;
         CVECTOR cv;
     } unk28;
-    /** 0x2C */ u8 pad2C[0x5C];
+    /** 0x2C */ u8 pad2C[0x48];
+    /** 0x74 */ EffectStruct *unk74;
+    /** 0x78 */ u8 pad78[0x10];
     /** 0x88 */ u8 *unk88;
 } func_800B6334_arg0;
 
 void func_800B5CB8(func_800B6334_arg0 *arg0);
 void func_800B5EC8(func_800B6334_arg0 *arg0);
 void func_800B6100(func_800B6334_arg0 *arg0);
-void func_800B6270(func_800B6334_arg0 *arg0);
+static void func_800B6270(func_800B6334_arg0 *arg0);
 
 typedef struct func_800B872C_arg0 {
     /** 0x00 */ s32 unk0;
@@ -626,7 +633,22 @@ INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object10", func_800B5FD0);
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object10", func_800B6100);
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object10", func_800B6270);
+static void func_800B6270(func_800B6334_arg0 *arg0) {
+    u8 angle;
+
+    if (arg0->unk0.halves.unk2 & FUNC_800B6334_UNK2_FLAG_8) {
+        return;
+    }
+    if (arg0->unk74->unk0 != arg0->unk74->unk2 && arg0->unk74->unk0 != 8) {
+        return;
+    }
+    if (!(arg0->unk8 & FUNC_800B6334_UNK8_FLAG_200)) {
+        return;
+    }
+    angle = arg0->unk88[9];
+    arg0->unk88[9] = angle + 1;
+    arg0->unk22 = (-((rsin(angle << 8) + 0x1000) / 2 * 100) >> 12) - 200;
+}
 
 void func_800B6334(func_800B6334_arg0 *arg0) {
     s32 i;
