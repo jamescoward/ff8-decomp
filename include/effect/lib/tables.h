@@ -15,7 +15,7 @@ extern func_800B2A84_List g_effectChildPool;
 void effectPoseTablesRelocate(EffectPoseTables *tables);
 
 /** @brief Start @p task as a child of @p owner and seed its script fields. */
-void effectStartChildScript(EffectEntity *owner, void *task, void *arg,
-                            s16 stopFrame, s16 a, s16 b);
+EffectDrawScript *effectStartChildScript(EffectEntity *owner, void *task, void *arg,
+                                         s16 stopFrame, s16 a, s16 b);
 
 #endif /* EFFECT_LIB_TABLES_H */

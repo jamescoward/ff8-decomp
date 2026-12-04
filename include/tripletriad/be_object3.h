@@ -64,7 +64,6 @@ extern u8  g_claimSetupPool[];  /**< Backing element storage for the D_801D42F8 
 extern void updateFadeEffects(void);
 
 extern s32  spawnTaskNode(ObjNodeFn callback);
-extern void spawnGradientFade(s32 a0);
 extern void setNodeDoneFlag(u8 *a0, s32 a1);
 extern void initGradientFadeList(void);
 
@@ -263,6 +262,8 @@ typedef struct {
     /* 0x22 */ u8  done;      /**< When 1 the effect is finished (buildGradientFade returns 2). */
     /* 0x23 */ u8  pad23;
 } GradientFadeNode; /* 0x24 */
+
+extern GradientFadeNode *spawnGradientFade(s32 a0);
 
 /**
  * @brief Two-layer screen gradient-fade primitive (0x34 bytes), built by buildGradientFade.

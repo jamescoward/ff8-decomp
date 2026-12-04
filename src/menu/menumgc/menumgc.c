@@ -2623,7 +2623,7 @@ s32 func_801EB1A0(s32 ctx, s32 arg1, s32 index, s32 a3_unused, s32 xExtra) {
  * @param a3 Y position for menu display.
  * @param arg4 Y2 position for menu display.
  */
-void func_801EB250(u8 *a0, s32 a1, s32 a2, s32 a3, s32 arg4) {
+void * func_801EB250(u8 *a0, s32 a1, s32 a2, s32 a3, s32 arg4) {
     u8 *cfg = (u8 *)&g_menuDisplayCfg;
 
     *(u8 *)(cfg + 0x10) = 0x55;
@@ -2637,7 +2637,7 @@ void func_801EB250(u8 *a0, s32 a1, s32 a2, s32 a3, s32 arg4) {
     *(s16 *)(cfg + 0x02) = arg4;
     *(s16 *)(cfg + 0x14) = *(u16 *)(a0 + 0x34) + *(u16 *)(a0 + 0x44);
     *(s32 *)(cfg + 0x20) = (s32)(a0 + 0x24);
-    func_801EFBB4(a1, a2, func_801EB1A0);
+    return func_801EFBB4(a1, a2, func_801EB1A0);
 }
 
 INCLUDE_ASM("asm/ovl/menumgc/nonmatchings/menumgc", func_801EB2D4);

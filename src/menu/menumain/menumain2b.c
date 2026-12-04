@@ -980,8 +980,8 @@ void *func_801F4168(void *ot, void *prim, u8 *text, s32 x, s32 y, s32 progress, 
 }
 
 /** @brief Draw ability/status list line (default mode, last param = 0). */
-void func_801F4274(s32 a0, s32 a1, s32 a2, s32 a3, s32 a4, s32 a5) {
-    func_801F4168(a0, a1, a2, a3, a4, a5, 0);
+void * func_801F4274(s32 a0, s32 a1, s32 a2, s32 a3, s32 a4, s32 a5) {
+    return func_801F4168(a0, a1, a2, a3, a4, a5, 0);
 }
 
 static void *func_801F42A4(MainMenuCtx *ctx, void *ot, void *prim, s32 partySlot) {
@@ -2093,7 +2093,7 @@ s32 func_801F65F0(s32 a0, s32 a1, s32 a2, s32 a3, s32 a4, s32 a5) {
  * @param y       Panel base Y.
  * @param weaponId Weapon to display.
  */
-void func_801F66B0(s32 ctx, s32 dl, s32 x, s32 y, s32 weaponId) {
+void * func_801F66B0(s32 ctx, s32 dl, s32 x, s32 y, s32 weaponId) {
     u8 *name;
 
     x += 0xC8;
@@ -2108,7 +2108,7 @@ void func_801F66B0(s32 ctx, s32 dl, s32 x, s32 y, s32 weaponId) {
     y += 7;
     name = getWeaponName(weaponId);
     dl = func_801F0FEC(ctx, dl, x, y, name, 7);
-    DrawMenuWindow(ctx, dl, ONE, g_menuTint[MENU_TINT_NORMAL]);
+    return DrawMenuWindow(ctx, dl, ONE, g_menuTint[MENU_TINT_NORMAL]);
 }
 
 /**
@@ -2499,7 +2499,7 @@ s32 func_801F7394(s32 a0) {
  * Sets up g_menuDisplayCfg rendering params (icon 0x4A), then renders
  * the list, scroll indicator, and footer/help text.
  */
-void func_801F739C(s32 a0, s32 a1, s32 a2, s32 a3, s32 a4, MenuRowCallback a5) {
+void * func_801F739C(s32 a0, s32 a1, s32 a2, s32 a3, s32 a4, MenuRowCallback a5) {
     s32 base = (s32)&g_menuDisplayCfg;
     s32 ret1;
     s32 ret2;
@@ -2515,7 +2515,7 @@ void func_801F739C(s32 a0, s32 a1, s32 a2, s32 a3, s32 a4, MenuRowCallback a5) {
 
     ret1 = func_801F5F30(a0, a1, a2 + 0x24, a3, g_menuTint[MENU_TINT_NORMAL], *(u8 *)(base + 0x16) /* pageStart */);
     ret2 = func_801F5F60(a0, ret1, g_menuTint[MENU_TINT_NORMAL], 3);
-    func_801EFBB4(a0, ret2, a5);
+    return func_801EFBB4(a0, ret2, a5);
 }
 
 s32 func_801F7454(s32 charId, s32 magicId, s32 amount) {

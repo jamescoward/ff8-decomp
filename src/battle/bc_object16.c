@@ -512,8 +512,8 @@ s32 func_800CEBF8(void) {
 /**
  * @brief Wrapper for func_800CEBF8.
  */
-void func_800CEC38(void) {
-    func_800CEBF8();
+int func_800CEC38(void) {
+    return func_800CEBF8();
 }
 
 /**

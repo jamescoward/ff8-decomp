@@ -111,7 +111,7 @@ INCLUDE_ASM("asm/ovl/menugf/nonmatchings/menugf", func_801E6BB8);
  * @param a0 GF context pointer.
  * @param a1 Render context.
  */
-void func_801E6C84(s32 a0, s32 a1) {
+void * func_801E6C84(s32 a0, s32 a1) {
     s32 ctx = a0;
     s32 renderCtx = a1;
     s32 result;
@@ -126,7 +126,7 @@ void func_801E6C84(s32 a0, s32 a1) {
     *(s16 *)(cfg + 0x02) = 0x38;
     *(s16 *)(cfg + 0x04) = 0x150;
     *(s16 *)(cfg + 0x06) = 0xA0;
-    DrawMenuWindow(ctx, result, ONE, g_menuTint[MENU_TINT_NORMAL]);
+    return DrawMenuWindow(ctx, result, ONE, g_menuTint[MENU_TINT_NORMAL]);
 }
 
 /**

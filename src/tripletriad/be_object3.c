@@ -345,7 +345,7 @@ s32 updateCardColorFade(ScriptStateNode *node) {
  *
  * @param a0 Index into the g_gradFadeCallbacks callback table.
  */
-void spawnGradientFade(s32 a0) {
+GradientFadeNode *spawnGradientFade(s32 a0) {
     GradientFadeNode *node = allocObjNodeFront(g_gradFadeList, g_gradFadeCallbacks[a0]);
     if (node != 0) {
         node->variant = a0;
@@ -354,6 +354,7 @@ void spawnGradientFade(s32 a0) {
         node->state = 0;
         node->frame = 0;
     }
+    return node;
 }
 
 /**

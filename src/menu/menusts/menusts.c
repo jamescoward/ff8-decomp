@@ -58,8 +58,8 @@ s32 func_801E586C(s32 index) {
 /**
  * @brief Wrapper that calls getMagicNamePtr with @p a0 offset by 0x33.
  */
-void func_801E5890(s32 a0) {
-    getMagicNamePtr(a0 + 0x33);
+u8 * func_801E5890(s32 a0) {
+    return getMagicNamePtr(a0 + 0x33);
 }
 
 /**
@@ -102,7 +102,7 @@ INCLUDE_ASM("asm/ovl/menusts/nonmatchings/menusts", func_801E68A4);
  * @param a2 X position
  * @param a3 Y position
  */
-void func_801E6994(s32 a0, s32 a1, s16 a2, s16 a3) {
+void * func_801E6994(s32 a0, s32 a1, s16 a2, s16 a3) {
 
     s32 cfg = (s32)&g_menuDisplayCfg;
 
@@ -112,7 +112,7 @@ void func_801E6994(s32 a0, s32 a1, s16 a2, s16 a3) {
     *(s16 *)(cfg + 0x4) = 0xF4;
     *(s16 *)(cfg + 0x6) = 0x12;
     *(s16 *)(cfg + 0x2) = a3;
-    DrawMenuWindow(a0, a1, ONE, g_menuTint[MENU_TINT_NORMAL]);
+    return DrawMenuWindow(a0, a1, ONE, g_menuTint[MENU_TINT_NORMAL]);
 }
 
 INCLUDE_ASM("asm/ovl/menusts/nonmatchings/menusts", func_801E69E4);
@@ -319,10 +319,10 @@ void func_801E8950(s32 a0, s32 a1, s32 a2, s32 a3, s32 arg5, s32 arg6) {
  * @param stackArg1 Passed as a3 to table function, then as stack arg to DrawMenuWindow
  * @param stackArg2 Passed as stack arg to table function, then as a2 to DrawMenuWindow
  */
-void func_801E8990(s32 a0, s32 a1, s32 a2, s32 a3, s32 arg5, s32 arg6, s32 arg7) {
+void * func_801E8990(s32 a0, s32 a1, s32 a2, s32 a3, s32 arg5, s32 arg6, s32 arg7) {
     s32 (*fn)(s32, s32, s32, s32, s32, s32) = (void *)D_801E961C[a1];
     s32 result = fn(a0, a2, a3, arg5, arg6, arg7);
-    DrawMenuWindow(a2, result, arg7, g_menuTint[MENU_TINT_NORMAL]);
+    return DrawMenuWindow(a2, result, arg7, g_menuTint[MENU_TINT_NORMAL]);
 }
 
 INCLUDE_ASM("asm/ovl/menusts/nonmatchings/menusts", func_801E8A08);

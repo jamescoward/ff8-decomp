@@ -286,8 +286,8 @@ void func_800CFF7C(s32 a0) {
  * @param a0 First argument passed through.
  * @param a1 Second argument passed through.
  */
-void func_800CFFA4(s32 a0, s32 a1) {
-    GetAnalogStickAxis(a0, a1, 0);
+int func_800CFFA4(s32 a0, s32 a1) {
+    return GetAnalogStickAxis(a0, a1, 0);
 }
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object17", func_800CFFC4);
@@ -1004,10 +1004,10 @@ INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object17", func_800D22C8);
  * @param a1 Passed as first arg to func_800D1E74.
  * @param a2 Passed as second arg to func_800D1E74.
  */
-void func_800D2424(func_800D1E74_arg2 *a0, void *a1, TSPRT *a2) {
+TSPRT * func_800D2424(func_800D1E74_arg2 *a0, void *a1, TSPRT *a2) {
     u16 field8 = a0->unk8;
     u16 fieldA = a0->unkA;
-    func_800D1E74(a1, a2, a0, field8 + 0x61, fieldA + 2);
+    return func_800D1E74(a1, a2, a0, field8 + 0x61, fieldA + 2);
 }
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object17", func_800D2464);

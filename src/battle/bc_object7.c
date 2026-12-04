@@ -522,13 +522,13 @@ u8 *func_800B0074(s32 idx) {
 /**
  * @brief Call getMenuString with argument 0xF.
  */
-void func_800B00A8(void) {
-    getMenuString(0xF);
+u8 * func_800B00A8(void) {
+    return getMenuString(0xF);
 }
 
 /**
  * @brief Call getMenuString with argument 0x10.
  */
-void func_800B00C8(void) {
-    getMenuString(0x10);
+u8 * func_800B00C8(void) {
+    return getMenuString(0x10);
 }
