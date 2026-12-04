@@ -1338,6 +1338,6 @@ BattleCommandArgument* func_800D6AC8(s32 index) {
  *
  * @return Always 0xA2.
  */
-s32 func_800D6AEC(void) {
+s32 func_800D6AEC(s32 arg0) { // unused, but the caller passes it in a0 and only matches when it does
     return 0xA2;
 }
