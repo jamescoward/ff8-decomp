@@ -129,8 +129,29 @@ typedef struct {
     /** 0x18 */ u8 unk18;
 } func_800DDF98_arg0;
 
+#define FUNC_800DE004_UNK1A_COUNT 3
+#define FUNC_800DE004_UNK1A_FLAG_40 0x40
+#define FUNC_800DE004_UNK1A_FLAG_80 0x80
+#define FUNC_800DE004_UNK4_COUNT 8
+#define FUNC_800DE004_BUTTON_COUNT 5
+#define DUEL_BUTTON_FLAG_100 0x100
+#define DUEL_BUTTON_FLAG_200 0x200
+#define DUEL_BUTTON_FLAG_400 0x400
+#define DUEL_BUTTON_FLAG_800 0x800
+#define DUEL_BUTTON_UNK_END 0xFFFF
+
+typedef struct {
+    /** 0x00 */ u8 pad00[4];
+    /** 0x04 */ u16 unk4[FUNC_800DE004_UNK4_COUNT];
+    /** 0x14 */ u8 pad14[4];
+    /** 0x18 */ u8 unk18;
+    /** 0x19 */ u8 unk19;
+    /** 0x1A */ u8 unk1A[FUNC_800DE004_UNK1A_COUNT];
+} func_800DE004_arg0;
+
 static void func_800DDF98(func_800DDF98_arg0 *arg0);
 static TILE *func_800DD80C(u32 *arg0, TILE *arg1, u16 *arg2);
+static s32 func_800DE004(func_800DE004_arg0 *arg0);
 
 /**
  * @brief Store a0 into indexed array and increment the index, inside a critical section.
@@ -314,7 +335,48 @@ static void func_800DDF98(func_800DDF98_arg0 *arg0) {
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object21", func_800DDF98);
 #endif
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object21", func_800DE004);
+static s32 func_800DE004(func_800DE004_arg0 *arg0) {
+    DuelEntry *duel;
+    DuelEntry *duels;
+    u16 *inputs;
+    u16 *buttons;
+    s32 index;
+    s32 count;
+    s32 i;
+    u16 button;
+    s32 result;
+
+    duels = g_kernel.duel;
+    inputs = arg0->unk4;
+    result = -1;
+    for (i = 0; i < FUNC_800DE004_UNK1A_COUNT; i++) {
+        duel = &duels[arg0->unk1A[i] & ~(FUNC_800DE004_UNK1A_FLAG_40 | FUNC_800DE004_UNK1A_FLAG_80)];
+        count = FUNC_800DE004_BUTTON_COUNT;
+        // Indexing duel->buttons by count doesn't match; the original walks a pointer backwards.
+        buttons = &duel->buttons[FUNC_800DE004_BUTTON_COUNT - 1];
+        while (*buttons == DUEL_BUTTON_UNK_END) {
+            buttons--;
+            count--;
+        }
+        index = arg0->unk18;
+        while (count > 0) {
+            // Loading and masking in a single statement doesn't match; the button needs both steps.
+            button = *buttons;
+            button &= ~(DUEL_BUTTON_FLAG_100 | DUEL_BUTTON_FLAG_200 | DUEL_BUTTON_FLAG_400 | DUEL_BUTTON_FLAG_800);
+            if (inputs[index] != button) {
+                break;
+            }
+            index = (index - 1) & (FUNC_800DE004_UNK4_COUNT - 1);
+            count--;
+            buttons--;
+        }
+        if (count == 0) {
+            result = i;
+            break;
+        }
+    }
+    return result;
+}
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object21", func_800DE0C0);
 
