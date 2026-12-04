@@ -1,0 +1,129 @@
+"""Shared helpers for the portability checks in this directory.
+
+Each check finds C that matches the PS1 binary but breaks a native build. A finding that
+can't be fixed without breaking the match goes in the check's baseline file,
+config/portability/<check>.txt, one per line: the finding's key, then `#` and the reason.
+"""
+import os
+import re
+import sys
+
+import yaml
+
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
+MAIN = "SLUS_008.92"
+SOURCE_TYPES = ("c", ".data", ".rodata", ".bss")
+
+
+def _binaries():
+    conf = yaml.safe_load(open(os.path.join(ROOT, "config", "ff8.yaml")))
+    defaults = conf["defaults"]["options"]
+    out = {}
+    for b in conf["binaries"]:
+        name = b["name"]
+        opts = dict(defaults)
+        opts.update(b.get("options", {}))
+        opts = {k: v.format(name=name) if isinstance(v, str) else v for k, v in opts.items()}
+        sources = []
+        for seg in b["segments"]:
+            if not isinstance(seg, dict):
+                continue
+            for sub in seg.get("subsegments", []):
+                if isinstance(sub, list) and len(sub) >= 3 and sub[1] in SOURCE_TYPES:
+                    path = "%s/%s.c" % (opts["src_path"], sub[2])
+                    if path not in sources and os.path.exists(os.path.join(ROOT, path)):
+                        sources.append(path)
+        under = []
+        for f in opts.get("symbol_addrs_path", []):
+            m = re.match(r"config/symbols\.(\w+?)(?:\.private)?\.txt$", f)
+            if m:
+                other = MAIN if m.group(1) == "main" else m.group(1)
+                if other != name and other not in under:
+                    under.append(other)
+        params = os.path.join("include", "effect", "params", name)
+        out[name] = {
+            "sources": sources,
+            "elf": opts["elf_path"],
+            "under": under,
+            "includes": [params] if os.path.isdir(os.path.join(ROOT, params)) else [],
+        }
+    return out
+
+
+_CACHE = {}
+
+
+def binaries():
+    """name -> {sources, elf, under, includes}. `under` lists the binaries that stay loaded
+    below this one (main first), from its symbol_addrs_path."""
+    if "b" not in _CACHE:
+        _CACHE["b"] = _binaries()
+    return _CACHE["b"]
+
+
+def built_binaries():
+    """The binaries whose ELF exists, main first."""
+    b = binaries()
+    names = [n for n in b if os.path.exists(os.path.join(ROOT, b[n]["elf"]))]
+    return sorted(names, key=lambda n: (n != MAIN, n.startswith("effect_"), n))
+
+
+def short(name):
+    return "main" if name == MAIN else name
+
+
+def group(name):
+    """A binary's name for baseline keys: every effect overlay is `effect`, since they share code
+    and a finding in shared code shows up in each one built."""
+    return "effect" if name.startswith("effect_") else short(name)
+
+
+def is_sdk(path):
+    return "/psxsdk/" in path or path.startswith("include/psxsdk")
+
+
+def baseline_path(check):
+    return os.path.join(ROOT, "config", "portability", check + ".txt")
+
+
+def load_baseline(check):
+    """key -> reason."""
+    out = {}
+    path = baseline_path(check)
+    if not os.path.exists(path):
+        return out
+    for line in open(path):
+        line = line.rstrip("\n")
+        if not line.strip() or line.lstrip().startswith("#"):
+            continue
+        key, _, reason = line.partition(" # ")
+        out[" ".join(key.split())] = reason.strip()
+    return out
+
+
+def report(check, findings, argv=None):
+    """Print the findings (key, detail) and exit.
+
+    With --baseline, only findings missing from the baseline count, and baseline entries that
+    no longer match anything are listed so they can be removed (a check that reads built ELFs
+    can't see the effect overlays that weren't built, so these don't fail). Exit status 1 on
+    any finding that counts."""
+    argv = sys.argv[1:] if argv is None else argv
+    seen = {}
+    for key, detail in findings:
+        seen.setdefault(" ".join(key.split()), detail)
+    if "--baseline" not in argv:
+        for key, detail in sorted(seen.items()):
+            print(detail)
+        print("%s: %d findings" % (check, len(seen)))
+        return 1 if seen else 0
+    base = load_baseline(check)
+    new = sorted(k for k in seen if k not in base)
+    stale = sorted(k for k in base if k not in seen)
+    for k in new:
+        print("new: " + seen[k])
+        print("     baseline key: " + k)
+    for k in stale:
+        print("not found, remove from %s if fixed: %s" % (os.path.relpath(baseline_path(check), ROOT), k))
+    print("%s: %d findings, %d in the baseline, %d new" % (check, len(seen), len(seen) - len(new), len(new)))
+    return 1 if new else 0

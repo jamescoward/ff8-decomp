@@ -86,7 +86,8 @@ ff9-3ds (their `tools/` directories) may be adapted anywhere.
 | `make split` | Delete `asm/` and re-run splat. Needed after any change under `config/`. |
 | `make verify EFFECTS=all` | Also build all 343 battle effect overlays (slow). |
 | `make expected` | Build the target objects for objdiff. Re-run after `make split`. |
-| `make check` | Audit symbol declarations (`ARGS=<area>` narrows it). |
+| `make check` | Audit symbol declarations (`ARGS=<area>` narrows it), then run the portability checks. |
+| `python3 tools/portability/run.py` | C that matches but breaks a native build; fails on findings not in `config/portability/`. |
 | `./permute.sh <func>` | Set up `permuter/<func>/` for one function (see below). |
 | `python3 tools/cc_check.py` | Compile every C file without the disc (CI runs it on every pull request). |
 | `bash tools/check_no_game_data.sh` | Fail if git tracks anything that came from the disc. |

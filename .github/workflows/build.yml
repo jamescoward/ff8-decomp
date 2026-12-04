@@ -46,6 +46,11 @@ jobs:
         if: github.event_name == 'pull_request'
         run: python3 tools/agent/lint.py --base origin/${{ github.base_ref }}
 
+      - name: Portability checks that need no build
+        run: |
+          python3 -c 'import yaml' 2>/dev/null || pip install --break-system-packages pyyaml
+          python3 tools/portability/run.py --source-only
+
       # 900-odd existing findings, so this only reports for now.
       - name: Symbol hygiene (report only)
         continue-on-error: true
@@ -96,6 +101,9 @@ jobs:
 
       - name: Build and verify every binary, all effect overlays included
         run: make full EFFECTS=all
+
+      - name: Portability checks
+        run: .venv/bin/python3 tools/portability/run.py
 
       - name: Progress report
         continue-on-error: true

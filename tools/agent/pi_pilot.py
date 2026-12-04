@@ -3,7 +3,8 @@
 
 pi does the matching (agent/worker.md is its instructions). Everything after that is
 checked here, not trusted: the diff may only touch src/, include/ and the EFFECTS line of
-the Makefile, tools/agent/lint.py must pass, and make verify-<binary> must report a match.
+the Makefile, tools/agent/lint.py must pass, make verify-<binary> must report a match, and
+tools/portability/run.py must find nothing outside its baselines.
 A reviewer command (default: Opus through the claude CLI) then reads the diff against
 agent/review.md. If review or a check fails, the reasons go back to pi for another round.
 When review rejects a change that already matches, a fixer (default: Opus through the
@@ -76,6 +77,7 @@ DEFAULT_FIX_CMD = ("claude -p --model opus --output-format json --strict-mcp-con
                    "--permission-mode dontAsk --allowedTools 'Read Grep Glob "
                    "Edit(src/**) Edit(include/**) Write(src/**) Write(include/**) "
                    "Bash(make verify-*) Bash(python3 tools/agent/lint.py*) "
+                   "Bash(python3 tools/portability/run.py*) "
                    "Bash(python3 tools/diff_func.py*) Bash(git diff*)' "
                    "--system-prompt-file {system}")
 ALLOWED_PREFIXES = ("src/", "include/")
@@ -350,6 +352,12 @@ def check_match(item, warnings_before):
     if code:
         problems.append("make verify-%s did not match:\n%s" %
                         (item["binary"], "\n".join(output.splitlines()[-25:])))
+    port = run(["python3", "tools/portability/run.py"], stdout=subprocess.PIPE,
+               stderr=subprocess.STDOUT)
+    if port.returncode:
+        problems.append("the portability checks found new problems; fix them in the C, as each "
+                        "check's docstring in tools/portability/ says:\n%s" %
+                        "\n".join(l for l in port.stdout.splitlines() if not l.startswith("not found")))
     warnings_after = count_warnings(item, output)
     if warnings_after > warnings_before:
         problems.append("compiler warnings in %s went from %d to %d; a warning almost always "
@@ -425,7 +433,8 @@ def fix_system_prompt():
         "- Edit only files under src/ and include/. Keep the change to what the findings "
         "ask for.\n"
         "- After each change run `make verify-<binary>`; it must report Match for that "
-        "binary. Run `python3 tools/agent/lint.py --base HEAD`; it must report no errors.\n"
+        "binary. Run `python3 tools/agent/lint.py --base HEAD`; it must report no errors. "
+        "Run `python3 tools/portability/run.py`; it must report no new findings.\n"
         "- Don't run git commands other than `git diff`, and don't run make full or make "
         "split.\n"
         "- If a finding can't be fixed without losing the match, leave it as it is and "
