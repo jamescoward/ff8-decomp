@@ -25,6 +25,9 @@ extern s16 D_801031A0;
 extern s16 D_80103198[];
 extern u8 D_80103190[];
 extern u8 D_80103191[];
+void func_800DE0C0(void);
+void func_800DE6FC(void);
+void func_800DE8EC(u8 *arg0, s32 arg1);
 void func_800DF4E4(void);
 void func_800DF718(void);
 void func_800DF9A4(void);
@@ -52,6 +55,20 @@ typedef struct {
 } D_80103420_Struct;
 
 extern D_80103420_Struct D_80103420[];
+
+typedef struct {
+    /** 0x00 */ s16 unk0;
+    /** 0x02 */ s16 unk2;
+    /** 0x04 */ u8 pad04[0x13];
+    /** 0x17 */ u8 unk17;
+} func_800DEAA4_work;
+
+typedef struct {
+    /** 0x00 */ u8 pad00[0x1E];
+    /** 0x1E */ u16 unk1E;
+} func_800DEAA4_scratch;
+
+#define FUNC_800DEAA4_FLAG_1E_800 0x800
 
 #define FUNC_800DF16C_FLAG_14_8000 0x8000
 #define FUNC_800DF16C_FLAG_14_4000 0x4000
@@ -331,7 +348,21 @@ void func_800DEA58(s32 a0) {
     ExitCriticalSection();
 }
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object21", func_800DEAA4);
+void func_800DEAA4(s32 arg0, s32 arg1) {
+    func_800DEAA4_work *work = (func_800DEAA4_work *)D_80103340;
+    func_800DEAA4_scratch *spad;
+
+    func_800DE8EC(D_80103340, arg0);
+    work->unk0 = arg1 * 4;
+    spad = (func_800DEAA4_scratch *)getScratchAddr(0xE4);
+    spad->unk1E |= FUNC_800DEAA4_FLAG_1E_800;
+    func_800DD274(1);
+    func_800DD280(1);
+    work->unk17 = 0;
+    work->unk2 = 0;
+    func_800D5C28(6, func_800DE0C0, func_800DE6FC, NULL);
+    func_800D5D08(6, 3);
+}
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object21", func_800DEB4C);
 

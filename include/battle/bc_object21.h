@@ -9,6 +9,7 @@ extern void func_800DD274(s32 a0);
 extern void func_800DD280(s32 a0);
 extern void func_800DDF6C(void);
 extern void func_800DEA58(s32 a0);
+extern void func_800DEAA4(s32 arg0, s32 arg1);
 extern TSPRT *func_800DEB4C(void *arg0, TSPRT *arg1, s32 arg2);
 extern void func_800DF6AC(void);
 extern void func_800DF794(void);
