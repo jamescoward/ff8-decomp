@@ -41,28 +41,8 @@ fi
 git submodule update --init --recursive --depth 1
 chmod +x tools/gcc-2.7.2-cdk/cc1 tools/gcc-2.8.0-psx/cc1 tools/objdiff/objdiff 2>/dev/null || true
 
-# Pull the disc from R2 with a throwaway venv so awscli never lands in the project venv.
-if ! ls rom/*.bin rom/*.img rom/*.iso >/dev/null 2>&1; then
-    python3 -m venv /tmp/awscli-venv
-    /tmp/awscli-venv/bin/pip install -q awscli
-    AWS_DEFAULT_REGION=auto /tmp/awscli-venv/bin/aws s3 cp \
-        "s3://${R2_BUCKET}/${FF8_DISC_PREFIX}" rom/ \
-        --recursive --endpoint-url "$R2_ENDPOINT" \
-        --exclude "*" --include "*.bin" --include "*.img" --include "*.iso" --include "*.cue" \
-        --include "*.7z" --include "*.zip"
-    # Unpack archives flat into rom/; extract finds Disc 1 by its SHA1, whatever the names.
-    # Repeat until none are left, so an archive inside an archive (a .7z wrapped in a .zip) works.
-    for pass in 1 2 3; do
-        found=0
-        for archive in rom/*.7z rom/*.zip; do
-            [ -e "$archive" ] || continue
-            found=1
-            7z e -y -orom "$archive" >/dev/null
-            rm -f "$archive"
-        done
-        [ "$found" = 1 ] || break
-    done
-fi
+# Pull the disc from R2 (does nothing when rom/ already holds one).
+bash tools/fetch_disc.sh
 
 # venv, extract (SHA1-checked), split, build, assets, expected, verify
 make setup

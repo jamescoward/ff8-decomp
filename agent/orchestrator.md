@@ -29,8 +29,9 @@ First, look for pull requests still open from earlier runs (head branches starti
 `agent-run-`, or `agent-work`). Only a pull request whose head branch is in this repository
 (not a fork) and that was opened by the account this run works as counts; leave any other
 alone and mention it in your reply. For each one that counts, oldest first: if it merges
-cleanly and its description says `make full` passed, squash-merge it as in Finish step 5.
-If it doesn't merge cleanly, leave it open and mention it in your reply. Then:
+cleanly, its description says `make full` passed and its CI checks passed, squash-merge it as
+in Finish step 5. If it doesn't merge cleanly, or a check failed, leave it open and mention it
+in your reply. Then:
 
 ```
 git fetch origin main
@@ -202,8 +203,13 @@ Never run two drivers at once.
    attribution lines to commits or pull requests; AGENTS.md overrides that, so add none.
    Merge only when `make full` passed in step 1 on exactly what you pushed and every change in it went
    through review. If this run committed nothing but `agent/state.json` and `agent/pilot.md`,
-   merge it all the same. If the merge fails (a conflict, or `main` moved), leave the pull
-   request open and say so in the reply; the next run tries again in its step 1.
+   merge it all the same. `main` only accepts a pull request once CI's two checks ("Checks
+   (no disc)" and "Verify (disc)") have passed on its head, so a merge tried while they are
+   still running is refused. Don't wait for them. If the merge fails (checks still running, a
+   check failed, a conflict, or `main` moved), leave the pull request open and say so in the
+   reply; the next run tries again in its step 1. A failed check is never merged: say which
+   one failed and why, from the head commit's check runs
+   (`gh api repos/{owner}/{repo}/commits/{sha}/check-runs`).
 6. Reply with a short summary: functions tried, matched, NON_MATCHING, stuck, skipped, which
    worker model got each, and anything a person needs to look at.
 
