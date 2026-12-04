@@ -15,7 +15,6 @@ extern u8 D_80102E40[];
 extern u8 D_80102E70[];
 extern u8 D_80102E78[];
 extern u8 D_80103240[];
-extern u8 D_80103420[];
 extern u8 D_8007873E[];
 void func_800D0760(s32, s32, s32, s32);
 void func_800D18B0(void);
@@ -45,6 +44,17 @@ typedef struct {
 } D_80102F30_Struct;
 
 extern D_80102F30_Struct D_80102F30;
+
+typedef struct {
+    /** 0x00 */ u8 pad00[0x49];
+    /** 0x49 */ u8 unk49;
+    /** 0x4A */ u8 pad4A[0x22];
+} D_80103420_Struct;
+
+extern D_80103420_Struct D_80103420[];
+
+TSPRT *func_800D1F70(u32 *arg0, TSPRT *arg1, D_80103420_Struct *arg2, s32 arg3, s32 arg4);
+TSPRT *func_800D2044(u32 *arg0, TSPRT *arg1, D_80103420_Struct *arg2, s32 arg3, s32 arg4);
 
 #define FUNC_800D5580_FLAG_2C_2 0x02
 #define FUNC_800D5580_FLAG_3_2 0x02
@@ -329,7 +339,24 @@ s32 func_800D33C0(s32 val) {
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object18", func_800D33F8);
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object18", func_800D365C);
+TSPRT *func_800D365C(u32 *arg0, TSPRT *arg1) {
+    D_80103420_Struct *entry;
+    s32 i;
+    s32 y;
+
+    entry = D_80103420;
+    i = 0;
+    y = 0;
+    for (; i < 3; i++) {
+        if (entry->unk49 != 0) {
+            arg1 = func_800D1F70(arg0, arg1, entry, 0xE3, y + 0xAC);
+            arg1 = func_800D2044(arg0, arg1, entry, 0x103, y + 0xAC);
+            y += 0xD;
+        }
+        entry++;
+    }
+    return arg1;
+}
 
 /**
  * @brief Clamp a0 and call getMenuString with offset.
