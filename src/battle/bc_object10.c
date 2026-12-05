@@ -124,6 +124,7 @@ s32 func_800B8B60(s32 a0, s32 *a1);
 void *func_8013E000(s32);
 void func_800B5748(BattleEffectSlot *arg0, s32 arg1);
 static void func_800B59CC(BattleEffectSlot *arg0, s32 arg1);
+static void func_800B6858(s32 arg0);
 static func_800B7C48_vec *func_800B8248(s16 arg0, s16 *arg1, s16 *arg2, s16 *arg3, s16 *arg4, s32 arg5,
                                          float *arg6, float *arg7, float *arg8, func_800B7C48_vec *arg9);
 
@@ -833,7 +834,19 @@ void func_800B67D4(void) {
     D_800F02B8 = D_800F02A0;
 }
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object10", func_800B6858);
+static void func_800B6858(s32 arg0) {
+    VECTOR *vec;
+
+    vec = func_800B3698(sizeof(VECTOR));
+    vec->vx = D_800E3D70.vx - D_800E3D78.vx;
+    vec->vy = D_800E3D70.vy - D_800E3D78.vy;
+    vec->vz = D_800E3D70.vz - D_800E3D78.vz;
+    VectorNormal(vec, vec);
+    D_800E3D70.vx += (vec->vx * arg0) >> 12;
+    D_800E3D70.vy += (vec->vy * arg0) >> 12;
+    D_800E3D70.vz += (vec->vz * arg0) >> 12;
+    func_800B36B8(sizeof(VECTOR));
+}
 
 void func_800B6954(void) {
     func_800B6954_work *work;
