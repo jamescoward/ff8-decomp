@@ -25,11 +25,34 @@
 #include <stdlib.h>
 #include <sys/mman.h>
 
+#include <psyz/arena.h>
+#include <psyz/spu.h>
+
 #include "../runtime.h"
 
 #ifndef MAP_FIXED_NOREPLACE
 #define MAP_FIXED_NOREPLACE 0x100000
 #endif
+
+/* Where PSY-Z allocates its own buffers in psx_ram: 0x80008000 to 0x80010000. */
+#define PSYZ_ALLOC_LO 0x8000
+#define PSYZ_ALLOC_HI 0x10000
+
+/* Where main's copy of libspu keeps its reverb presets: the ten modes' work area starts, then
+ * their register settings. PSY-Z is built without its own copy (port/Makefile), so the program
+ * holds none of the game's bytes, and gets them from the game. */
+#define SPU_REV_STARTADDR 0x80056B0C
+#define SPU_REV_PARAM 0x80056B3C
+
+static void give_psyz_the_reverb_presets(void)
+{
+    const int32_t *start = (const int32_t *)(psx_ram + (SPU_REV_STARTADDR & (PSX_RAM_SIZE - 1)));
+    /* Mode 0 (off) has no work area: the table starts with 0xFFFE. */
+    if (start[0] != 0xFFFE) {
+        port_fatal("main's reverb presets aren't at 0x%08X", SPU_REV_STARTADDR);
+    }
+    Psyz_SpuSetReverbPresets(psx_ram + (SPU_REV_PARAM & (PSX_RAM_SIZE - 1)), start);
+}
 
 void ff8main(void); /* the game's main (src/main.c), renamed by port/tools/ff8link.py */
 
@@ -84,12 +107,20 @@ int main(int argc, char **argv) {
         usage();
     }
 
+    /* Headless for now: SDL is built without X11 and Wayland (port/Makefile). */
+    setenv("SDL_VIDEODRIVER", "offscreen", 0);
     map_psx_memory();
+    /* PSY-Z's arena is psx_ram, and the buffers PSY-Z allocates for itself go in the kernel area,
+     * which the game doesn't use (docs/port-design.md section 8). */
+    if (Psyz_ArenaInit(psx_ram, PSX_RAM_SIZE) != 0 || Psyz_ArenaSetAllocRange(PSYZ_ALLOC_LO, PSYZ_ALLOC_HI) != 0) {
+        port_fatal("PSY-Z's arena can't be psx_ram at %p", (void *)psx_ram);
+    }
     port_gp = (uint32_t)(uintptr_t)psx_scratchpad + 0x390;
     port_log("psx_ram at %p, scratchpad at %p\n", (void *)psx_ram, (void *)psx_scratchpad);
     psx_relocs_load(psxrel);
     port_disc_open(disc);
     psx_load_main();
+    give_psyz_the_reverb_presets();
     for (i = 0; i < noverlays; i++) {
         if (!port_overlay_load(overlays[i])) {
             port_fatal("%s: only the menu overlays can be loaded before the game starts", overlays[i]);

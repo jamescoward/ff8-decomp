@@ -69,8 +69,14 @@ jobs:
       - name: Install the 32-bit toolchain
         run: |
           sudo apt-get update
-          sudo apt-get install -y gcc-multilib
+          sudo apt-get install -y gcc-multilib g++-multilib cmake
           python3 -c 'import yaml' 2>/dev/null || pip install --break-system-packages pyyaml
+
+      # port/psyz has update = none, so checkout leaves it empty.
+      - name: Check out PSY-Z
+        run: |
+          git submodule update --init --checkout port/psyz
+          git -C port/psyz submodule update --init external/SDL
 
       - name: Build
         run: make -f port/Makefile -j$(nproc) port-host
@@ -111,7 +117,12 @@ jobs:
       - name: Install system dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y binutils-mipsel-linux-gnu cpp cmake g++ p7zip-full gcc-multilib
+          sudo apt-get install -y binutils-mipsel-linux-gnu cpp cmake g++ p7zip-full gcc-multilib g++-multilib
+
+      - name: Check out PSY-Z
+        run: |
+          git submodule update --init --checkout port/psyz
+          git -C port/psyz submodule update --init external/SDL
 
       - name: Set up Python
         uses: actions/setup-python@v5
@@ -159,8 +170,9 @@ jobs:
           build/port/host/ff8 --disc "$disc" --overlay menumain --overlay menucfg --no-game --ram-dump build/port/ram.bin
           .venv/bin/python3 port/tools/check_load.py build/port/host/gen/linkinfo.json build/port/psxrel.bin build/port/ram.bin menumain menucfg
           rm -f build/port/ram.bin
-          build/port/host/ff8 --disc "$disc" > build/port/boot.log 2>&1 || true
-          cat build/port/boot.log
+          # The game doesn't end on its own: give it a while, and keep the start of what it logs.
+          timeout 30 build/port/host/ff8 --disc "$disc" 2>&1 | head -c 100000 > build/port/boot.log || true
+          head -n 50 build/port/boot.log
           grep -q '^ff8main: entering the game' build/port/boot.log
 
       - name: Portability checks

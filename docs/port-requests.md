@@ -64,6 +64,8 @@ pointed at the real function.
 - `preInitStub` is defined in `src/psxsdk/crt0.c`. The port leaves out `src/psxsdk/` (PSY-Z
   replaces the SDK), so it needs to know: is this SDK code or the game's?
 
+Until then: the port gives `preInitStub` the same empty body, in `port/sdk/psyq.c`.
+
 ## R5. Placeholder names that are another binary's function
 
 `gen_link.py` resolves these by the address in the name (`build/port/<target>/gen/report.txt`,

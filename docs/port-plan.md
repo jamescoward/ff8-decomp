@@ -200,6 +200,11 @@ kernel area).
 Done when `program.txt` lists only functions that have no C (R1 and R2 of
 `docs/port-requests.md`).
 
+Built so far: PSY-Z is linked into the host program (`port/README.md`), with the GTE, the C
+library names and the SDK functions PSY-Z lacks in `port/sdk/`, and its arena allocating from
+the kernel area. `program.txt` lists no `sdk` or `port_gte_*` names. Still to do: the CD
+library's disc and the overlay loads through `psx_overlay_landed`.
+
 ### C6. Booting to the title screen
 
 Run the host build to the title screen with PSY-Z's software backends. The functions with no

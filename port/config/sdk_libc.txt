@@ -1,0 +1,23 @@
+# The C library names the game's SDK defines (Psy-Q's libc and libapi), which the game's C calls
+# or its data points to (the native function index).
+# The port renames each reference to psyq_<name> in every binary's object, so it never reaches
+# the host's C library by accident, and port/sdk/libc.c defines each psyq_<name> from a source
+# chosen for PS1 semantics (port/README.md). One name per line.
+abs
+close
+lseek
+memcpy
+memmove
+memset
+open
+printf
+rand
+read
+sprintf
+strcat
+strcmp
+strcpy
+strlen
+strncmp
+strtol
+write
