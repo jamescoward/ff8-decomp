@@ -685,7 +685,17 @@ void func_800C6DEC(BattleEffectSlot *arg0, SVECTOR *arg1) {
     arg1->pad = arg0->unk024;
 }
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object14", func_800C6EAC);
+s32 func_800C6EAC(VECTOR *arg0, VECTOR *arg1, VECTOR *arg2) {
+    s32 dot;
+    VECTOR unused; // never used, but the compiled code only matches the original with it
+    s32 angle;
+
+    dot = (arg0->vx * arg1->vx + arg0->vy * arg1->vy + arg0->vz * arg1->vz) >> 12;
+    OuterProduct12(arg0, arg1, arg2);
+    angle = ratan2(SquareRoot12((arg2->vx * arg2->vx + arg2->vy * arg2->vy + arg2->vz * arg2->vz) >> 12), dot);
+    VectorNormal(arg2, arg2);
+    return angle;
+}
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object14", func_800C6F88);
 
