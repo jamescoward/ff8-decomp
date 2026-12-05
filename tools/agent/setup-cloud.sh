@@ -25,7 +25,10 @@ SUDO=""
 if [ "$(id -u)" != "0" ]; then SUDO="sudo"; fi
 
 $SUDO apt-get update -qq
-$SUDO apt-get install -y -qq binutils-mipsel-linux-gnu cpp make python3-venv cmake g++ p7zip-full >/dev/null
+# gcc-multilib: the native port's host build is 32-bit (make -f port/Makefile port-host), and the
+# orchestrator builds and runs it every run (agent/orchestrator.md, step 2).
+$SUDO apt-get install -y -qq binutils-mipsel-linux-gnu cpp make python3-venv cmake g++ gcc-multilib \
+    p7zip-full >/dev/null
 
 # pi runs the matching workers (tools/agent/pi_pilot.py). The package moved from
 # @mariozechner to @earendil-works; the old one offers different model names.
