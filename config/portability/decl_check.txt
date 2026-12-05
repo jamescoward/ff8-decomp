@@ -299,9 +299,6 @@ IMPLICIT func_800B7178 src/world/we_object0.c # no header declares it yet
 IMPLICIT func_800B83B4 src/world/we_object6.c # no header declares it yet
 IMPLICIT func_800B853C src/battle/bc_object14.c # no header declares it yet
 IMPLICIT func_800B85DC src/world/we_object0.c # no header declares it yet
-IMPLICIT func_800B86C0 src/battle/bc_object17.c # including battle/bc_object10.h gives a compile error, new warnings or different code: the call and the declaration disagree
-IMPLICIT func_800B8A98 src/battle/bc_object10.c # no header declares it yet
-IMPLICIT func_800B8B28 src/battle/bc_object10.c # no header declares it yet
 IMPLICIT func_800BC44C src/world/we_object0.c # no header declares it yet
 IMPLICIT func_800BC46C src/world/we_object0.c # no header declares it yet
 IMPLICIT func_800BC570 src/world/we_object0.c # no header declares it yet
@@ -322,7 +319,6 @@ IMPLICIT func_800C03A0 src/field/fe_object7.c # including field/fe_object12.h gi
 IMPLICIT func_800C03F4 src/field/fe_object7.c # including field/fe_object12.h gives a compile error, new warnings or different code: the call and the declaration disagree
 IMPLICIT func_800C07B4 src/battle/bc_object12.c # no header declares it yet
 IMPLICIT func_800C4644 src/world/we_object0.c # no header declares it yet
-IMPLICIT func_800C675C src/battle/bc_object9.c # no header declares it yet
 IMPLICIT func_800CBC68 src/effect/effect_025.c # including battle/bc_object16.h gives a compile error, new warnings or different code: the call and the declaration disagree
 IMPLICIT func_800CED3C src/battle/bc_object6.c # no header declares it yet
 IMPLICIT func_800CED4C src/battle/bc_object6.c # no header declares it yet
@@ -344,7 +340,6 @@ IMPLICIT func_800DBCBC src/battle/bc_object18.c # including battle/bc_object20.h
 IMPLICIT func_800DBCBC src/battle/bc_object22.c # including battle/bc_object20.h gives a compile error, new warnings or different code: the call and the declaration disagree
 IMPLICIT func_800DCC08 src/battle/bc_object9.c # no header declares it yet
 IMPLICIT func_800E0478 src/battle/bc_object22.c # no header declares it yet
-IMPLICIT func_800E1640 src/battle/bc_object22.c # no header declares it yet
 IMPLICIT func_800E1880 src/battle/bc_object3.c # no header declares it yet
 IMPLICIT func_801E28D4 src/menu/menutest/menutest.c # no header declares it yet
 IMPLICIT func_801E2ABC src/menu/menugf/menugf.c # no header declares it yet
@@ -563,5 +558,4 @@ PARAM readCardCreate src/menu/menusav/menusav.c src/btl_anim.c 3 # the memory ca
 PARAM readCardFileSync src/menu/menusav/menusav.c src/btl_anim.c 2 # the memory card wrappers in btl_anim.c pass pointers as s32; retyping them changes a dozen callers and callees at once
 PARAM readCardFileSync src/menu/menusav/menusav.c src/btl_anim.c 3 # the memory card wrappers in btl_anim.c pass pointers as s32; retyping them changes a dozen callers and callees at once
 PARAM writeCardSector src/menu/menusav/menusav.c src/btl_anim.c 2 # the memory card wrappers in btl_anim.c pass pointers as s32; retyping them changes a dozen callers and callees at once
-RETURN func_800B8798 src/battle/bc_object17.c src/battle/bc_object10.c # bc_object17.c declares it locally; its definition in bc_object10.c is void while callers use the result (see void_returns)
 RETURN func_800D2F14 src/battle/bc_object18.c src/battle/bc_object17.c # bc_object18.c declares its callees locally and keeps its own copy of D_80103420_Struct; untangling it from bc_object17.h comes first
