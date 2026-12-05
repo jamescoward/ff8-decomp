@@ -595,14 +595,15 @@
   "updated": "2026-12-03"
  },
  "asm/ovl/battle/nonmatchings/bc_object11/func_800BC420": {
-  "attempts": 2,
+  "attempts": 3,
   "best_diff": 0,
   "model": "deepseek-v4.1-flash",
   "notes": [
-   "nothing left; the earlier attempt's base_h2/base_match files already had the structure, and the final match came from keeping the parent index in a local (so it survives the calls), filling the scale vector through one s16 local in reverse store order, and reading the second vector's first halfword "
+   "nothing left; the earlier attempt's base_h2/base_match files already had the structure, and the final match came from keeping the parent index in a local (so it survives the calls), filling the scale vector through one s16 local in reverse store order, and reading the second vector's first halfword ",
+   "Poses every joint in a two-path skeleton animation, applying hierarchy, scale, and translation before releasing the work buffer."
   ],
-  "status": "stuck",
-  "updated": "2026-12-02"
+  "status": "matched",
+  "updated": "2026-12-05"
  },
  "asm/ovl/battle/nonmatchings/bc_object11/func_800BC818": {
   "attempts": 1,
@@ -644,15 +645,27 @@
   "status": "matched",
   "updated": "2026-12-03"
  },
- "asm/ovl/battle/nonmatchings/bc_object11/func_800BCF6C": {
-  "attempts": 1,
-  "best_diff": 0,
+ "asm/ovl/battle/nonmatchings/bc_object11/func_800BCA3C": {
+  "attempts": 2,
+  "best_diff": 39,
   "model": "deepseek-v4.1-flash",
   "notes": [
-   "nothing stuck; the earlier base.c already matched. The reviewer fixes (typed parameters, per-bit flags, the union view for `unk8`) were applied and the function still matches. Retyping the public prototypes made the call sites in `func_800BD06C` and `src/effect/lib/render.c` pass raw `u8` buffers wh"
+   "The best attempt left 27 instructions different: the bit-8 test from `func_800BC818` shares one `andi` instead of the original's two, and the final flag OR selects the shifted value as its destination register. The two delta paths are genuinely separate bodies in the asm, so they remain duplicated.",
+   "Steps an effect model's animation stream for one or two frames, accumulating skeleton and joint rotation deltas from the bit stream, then re-poses the mesh."
   ],
-  "status": "stuck",
-  "updated": "2026-11-29"
+  "status": "nonmatching",
+  "updated": "2026-12-05"
+ },
+ "asm/ovl/battle/nonmatchings/bc_object11/func_800BCF6C": {
+  "attempts": 2,
+  "best_diff": 4,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "nothing stuck; the earlier base.c already matched. The reviewer fixes (typed parameters, per-bit flags, the union view for `unk8`) were applied and the function still matches. Retyping the public prototypes made the call sites in `func_800BD06C` and `src/effect/lib/render.c` pass raw `u8` buffers wh",
+   "Pose an effect attachment's mesh at a requested frame by clearing its skeleton joints and updating its animation state before handing it to the pose routine."
+  ],
+  "status": "nonmatching",
+  "updated": "2026-12-05"
  },
  "asm/ovl/battle/nonmatchings/bc_object11/func_800BD0B4": {
   "attempts": 1,
@@ -1289,13 +1302,15 @@
   "updated": "2026-11-28"
  },
  "asm/ovl/battle/nonmatchings/bc_object14/func_800C675C": {
-  "attempts": 1,
+  "attempts": 2,
+  "best_diff": 0,
   "model": "deepseek-v4.1-flash",
   "notes": [
-   "diff.sh still shows two differences because the target names the last ordering-table tag `D_800F606C`, while the struct form emits `D_800F1BE8 + 0x4484`; both resolve to the same address and `make verify-battle` reports Match. Named literal prim-buffer sizes fold to shifts and lose the target's `mul"
+   "diff.sh still shows two differences because the target names the last ordering-table tag `D_800F606C`, while the struct form emits `D_800F1BE8 + 0x4484`; both resolve to the same address and `make verify-battle` reports Match. Named literal prim-buffer sizes fold to shifts and lose the target's `mul",
+   "Draws and flips the double-buffered battle frame, updating draw/display environments, ordering tables and the primitive buffer pointers."
   ],
-  "status": "stuck",
-  "updated": "2026-12-02"
+  "status": "nonmatching",
+  "updated": "2026-12-05"
  },
  "asm/ovl/battle/nonmatchings/bc_object14/func_800C6AA4": {
   "attempts": 1,
@@ -1550,12 +1565,14 @@
   "updated": "2026-11-28"
  },
  "asm/ovl/battle/nonmatchings/bc_object16/func_800CEDF8": {
-  "attempts": 0,
+  "attempts": 1,
+  "model": "deepseek-v4.1-flash",
   "notes": [
-   "Reads or writes the scratchpad through $gp. Battle threads point $gp at 0x1F800390 (see func_800D05D0), so these are register-relative scratchpad accesses that plain C can't produce without inline asm or register pinning."
+   "Reads or writes the scratchpad through $gp. Battle threads point $gp at 0x1F800390 (see func_800D05D0), so these are register-relative scratchpad accesses that plain C can't produce without inline asm or register pinning.",
+   "Draw one icon sprite at the given position using the scratchpad's current icon index, colour and clut, and return the advanced packet pointer."
   ],
-  "status": "skipped",
-  "updated": "2026-11-28"
+  "status": "nonmatching",
+  "updated": "2026-12-05"
  },
  "asm/ovl/battle/nonmatchings/bc_object16/func_800CEE34": {
   "attempts": 1,
@@ -1634,12 +1651,15 @@
   "updated": "2026-12-03"
  },
  "asm/ovl/battle/nonmatchings/bc_object16/func_800CF38C": {
-  "attempts": 0,
+  "attempts": 1,
+  "best_diff": 6,
+  "model": "deepseek-v4.1-flash",
   "notes": [
-   "Reads or writes the battle scratchpad through $gp, which plain C can't express. Waiting on a decision about a macro for $gp-relative scratchpad access."
+   "Reads or writes the battle scratchpad through $gp, which plain C can't express. Waiting on a decision about a macro for $gp-relative scratchpad access.",
+   "Skips a per-frame step when a check returns nonzero; otherwise runs a setup call, clears a scratchpad halfword, calls another function when bit 6 of a scratchpad halfword is set, then runs a final update."
   ],
-  "status": "skipped",
-  "updated": "2026-11-28"
+  "status": "nonmatching",
+  "updated": "2026-12-05"
  },
  "asm/ovl/battle/nonmatchings/bc_object16/func_800CF418": {
   "attempts": 1,
@@ -1782,12 +1802,15 @@
   "updated": "2026-12-03"
  },
  "asm/ovl/battle/nonmatchings/bc_object17/func_800D13CC": {
-  "attempts": 0,
+  "attempts": 2,
+  "best_diff": 84,
+  "model": "deepseek-v4.1-flash",
   "notes": [
-   "gp_scratch NON_MATCHING attempt: batch was stopped by the 2-hour background limit during try 2; review had rejected every earlier round"
+   "gp_scratch NON_MATCHING attempt: batch was stopped by the 2-hour background limit during try 2; review had rejected every earlier round",
+   "Everything lines up except the scratchpad access: the target reads the halfword at $gp+0x1E directly, while C has to materialize 0x1F800390 into a register (saving/spilling it) and that one extra register shifts entry/mask from s0/s1 to s1/s0. Calls, arguments, stores, switch arms and the countdown "
   ],
   "status": "stuck",
-  "updated": "2026-12-01"
+  "updated": "2026-12-05"
  },
  "asm/ovl/battle/nonmatchings/bc_object17/func_800D15B4": {
   "attempts": 1,
@@ -2571,6 +2594,16 @@
   ],
   "status": "nonmatching",
   "updated": "2026-11-30"
+ },
+ "asm/ovl/battle/nonmatchings/bc_object20/func_800DCC08": {
+  "attempts": 1,
+  "best_diff": 288,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "The C covers the whole function and its real differences from the asm are fixed (the third func_800DC928, signed /4096 rotation, tpage word 0xE1000620, addPrimFast, full-word VZ), but it cannot reproduce the handwritten 0x130-byte frame from a 0xA8-byte C frame. equiv.py's remaining diffs are the to"
+  ],
+  "status": "stuck",
+  "updated": "2026-12-05"
  },
  "asm/ovl/battle/nonmatchings/bc_object21/func_800DD80C": {
   "attempts": 1,
