@@ -14,11 +14,13 @@ import re
 import subprocess
 import sys
 
-# Raw PSX RAM, scratchpad or hardware register addresses instead of symbols.
+# Raw PSX RAM, scratchpad or hardware register addresses instead of symbols. An address inside
+# PSX_RAM(type, addr) is allowed: it marks a site where a symbol would change the output.
 RAW_ADDRESS_RE = re.compile(r"\b0x(80|A0|1[fF]80)[0-9A-Fa-f]{4,6}\b")
+PSX_RAM_RE = re.compile(r"\bPSX_RAM\s*\([^(),]*(\([^()]*\)[^(),]*)*,\s*0x80[0-9A-Fa-f]{6}\s*\)")
 
 ERRORS = [
-    (RAW_ADDRESS_RE, "raw PSX address; use a symbol"),
+    (RAW_ADDRESS_RE, "raw PSX address; use a symbol, or PSX_RAM where a symbol can't match"),
     (re.compile(r"\b(__asm__|asm)\s*(volatile\s*)?\("), "inline asm"),
     (re.compile(r"\bregister\b.*\b(asm|__asm__)\s*\("), "register pinning"),
     (re.compile(r"\bNONMATCHING\b"), "use the guarded NON_MATCHING form (see AGENTS.md)"),
@@ -218,6 +220,8 @@ def main():
                 defined.append((path, n, m.group(1)))
         for rx, msg in ERRORS:
             target = text if "attribution" in msg or "dash" in msg else code
+            if rx is RAW_ADDRESS_RE:
+                target = PSX_RAM_RE.sub("PSX_RAM()", target)
             if rx.search(target):
                 errors.append((path, n, msg))
         for rx, msg in WARNINGS:

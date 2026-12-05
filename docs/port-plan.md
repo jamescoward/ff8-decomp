@@ -90,6 +90,11 @@ The last one conflicts with this repository's rule "no raw PSX addresses, use a 
 match, and whether to add the other two macros to `include/`. Then add the agreed macros and a
 tool that lists each kind of site, like `ff9-decomp:tools/raw_addr.py`.
 
+Decided: `PSX_RAM` is allowed inline where a symbol can't match, and all three macros are in
+`include/common.h`. `tools/agent/lint.py` accepts a main RAM address only inside `PSX_RAM`, and
+`tools/portability/raw_addr.py` lists the marked sites and the ones still to look at. B1 says
+what each macro becomes in the port.
+
 ## Phase B: decide the port's memory model (Ask)
 
 ### B1. The PS1 RAM image

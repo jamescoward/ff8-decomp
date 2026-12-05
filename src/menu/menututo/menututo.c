@@ -158,9 +158,9 @@ static void func_801E29F8(s32 a0, TutoState *data) {
  * @param output Tutorial state receiving character availability data.
  */
 void func_801E2ABC(TutoState *output) {
-    GameState *save = (GameState *)0x801D9000;
-    CharacterData *charSrc = (CharacterData *)0x801DB000;
-    GfSaveData *gfSrc = (GfSaveData *)0x801DC000;
+    GameState *save = PSX_RAM(GameState, 0x801D9000);
+    CharacterData *charSrc = PSX_RAM(CharacterData, 0x801DB000);
+    GfSaveData *gfSrc = PSX_RAM(GfSaveData, 0x801DC000);
     s32 i;
 
     for (i = 0; i < CHARACTER_COUNT; i++) {
@@ -229,7 +229,7 @@ void func_801E2ABC(TutoState *output) {
 
 /** @brief Save game state back to the tutorial save buffer. */
 static void func_801E2D3C(void) {
-    GameState *dst = (GameState *)0x801D9000;
+    GameState *dst = PSX_RAM(GameState, 0x801D9000);
     s32 i;
 
     for (i = 0; i < CHARACTER_COUNT; i++) {
@@ -250,7 +250,7 @@ static void func_801E2D3C(void) {
 
 /** @brief Restore game state from the tutorial save buffer. */
 static void func_801E2EF0(void) {
-    GameState *save = (GameState *)0x801D9000;
+    GameState *save = PSX_RAM(GameState, 0x801D9000);
     s32 i;
 
     for (i = 0; i < CHARACTER_COUNT; i++) {
@@ -1121,17 +1121,17 @@ void func_801E46DC(void) {
         ctx->pageIndex.b.hi = 3;
     }
 
-    p = (u8 *)0x801E5800;
+    p = PSX_RAM(u8, 0x801E5800);
     do {
         *p = 0;
         p++;
-    } while (p != (u8 *)0x801EF800);
+    } while (p != PSX_RAM(u8, 0x801EF800));
 
-    p = (u8 *)0x801CD000;
+    p = PSX_RAM(u8, 0x801CD000);
     do {
         *p = 0;
         p++;
-    } while (p != (u8 *)0x801E0000);
+    } while (p != PSX_RAM(u8, 0x801E0000));
 }
 
 /** @brief Warm-entry to tutorial menu with sibling overlay memory scrub. */
@@ -1155,15 +1155,15 @@ void func_801E47F8(void) {
         ctx->pageIndex.b.hi = 3;
     }
 
-    p = (u8 *)0x801E5800;
+    p = PSX_RAM(u8, 0x801E5800);
     do {
         *p++ = 0;
-    } while (p != (u8 *)0x801EF800);
+    } while (p != PSX_RAM(u8, 0x801EF800));
 
-    p = (u8 *)0x801CD000;
+    p = PSX_RAM(u8, 0x801CD000);
     do {
         *p++ = 0;
-    } while (p != (u8 *)0x801E0000);
+    } while (p != PSX_RAM(u8, 0x801E0000));
 }
 
 /**
@@ -1183,7 +1183,7 @@ static void func_801E48C0(TutoState *self) {
         if (pollCdReadStatus() != 0) {
             break;
         }
-        loadTimImage((u8 *)0x801CD000);
+        loadTimImage(PSX_RAM(u8, 0x801CD000));
         *state = 2;
         break;
 

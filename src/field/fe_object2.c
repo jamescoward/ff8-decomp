@@ -16,7 +16,7 @@
  */
 u8 *func_800ACB10(void) {
     s32 i;
-    u8 *base = (u8 *)0x80180000;
+    u8 *base = PSX_RAM(u8, 0x80180000);
 
     for (i = 0; i < 3; i++) {
         SoundBufDesc *d = &D_800D61A8[i];

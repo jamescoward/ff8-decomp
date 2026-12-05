@@ -192,14 +192,14 @@ extern WorldZone        D_800C59BC[];
     mid-packet and the fill just stops once the cursor is no longer below
     @c end, leaving the tail unused. An array declaration would have to round,
     which would move the boundaries. */
-#define WORLD_PRIM_FT3_BASE  ((POLY_FT3 *)0x801B2000)
-#define WORLD_PRIM_FT3_MID   ((POLY_FT3 *)0x801B3000)
-#define WORLD_PRIM_FT3_TOP   ((POLY_FT3 *)0x801B4000)
-#define WORLD_PRIM_FT4_BASE  ((POLY_FT4 *)0x801B4000)
-#define WORLD_PRIM_FT4_MID   ((POLY_FT4 *)0x801B6000)
-#define WORLD_PRIM_FT4_TOP   ((POLY_FT4 *)0x801B8000)
-#define WORLD_PRIM_GT3_BASE  ((POLY_GT3 *)0x801B8000)
-#define WORLD_PRIM_GT3_MID   ((POLY_GT3 *)0x801D0000)
+#define WORLD_PRIM_FT3_BASE  (PSX_RAM(POLY_FT3, 0x801B2000))
+#define WORLD_PRIM_FT3_MID   (PSX_RAM(POLY_FT3, 0x801B3000))
+#define WORLD_PRIM_FT3_TOP   (PSX_RAM(POLY_FT3, 0x801B4000))
+#define WORLD_PRIM_FT4_BASE  (PSX_RAM(POLY_FT4, 0x801B4000))
+#define WORLD_PRIM_FT4_MID   (PSX_RAM(POLY_FT4, 0x801B6000))
+#define WORLD_PRIM_FT4_TOP   (PSX_RAM(POLY_FT4, 0x801B8000))
+#define WORLD_PRIM_GT3_BASE  (PSX_RAM(POLY_GT3, 0x801B8000))
+#define WORLD_PRIM_GT3_MID   (PSX_RAM(POLY_GT3, 0x801D0000))
 #define WORLD_PRIM_GT3_TOP   ((POLY_GT3 *)WORLD_STAGE_ADDR)
 
 

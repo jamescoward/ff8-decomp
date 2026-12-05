@@ -256,7 +256,7 @@ void func_8009A638(void) {
     D_800C4D50 = 0;
     D_800C4D54 = 0;
     D_800C4D58 = 0;
-    D_800C4D5C = (WorldSection *)0x80122000;
+    D_800C4D5C = PSX_RAM(WorldSection, 0x80122000);
     D_800C4D60 = 0xFFFF;
     D_800C4D64 = NULL;
     D_800C4D74 = NULL;

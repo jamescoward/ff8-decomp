@@ -1628,7 +1628,7 @@ dispatch:
         case 0:
             closeFileDescriptorWrapper(ctx->fileHandle);
             // The original reads these words of the save buffer through hard-coded addresses.
-            D_801EC290 = *(u16 *)0x801D1000;
+            D_801EC290 = *PSX_RAM(u16, 0x801D1000);
             *stepPtr = SAVE_MENU_UNK_3C;
             break;
         case 1:
@@ -1672,7 +1672,7 @@ dispatch:
         switch (poll13) {
         case 0:
             closeFileDescriptorWrapper(ctx->fileHandle);
-            if (D_801EC290 != (D_801EC292 = *(u16 *)0x801D23A0)) {
+            if (D_801EC290 != (D_801EC292 = *PSX_RAM(u16, 0x801D23A0))) {
                 state = SAVE_MENU_SAVE_FAILED;
                 goto dispatch;
             }
@@ -2772,8 +2772,8 @@ loop_1:
                 break;
             }
             btlMemcpyForward((u8 *)GetSaveErrorHeader(), (u8 *)MENU_SUBOVERLAY_ADDR, temp_s0);
-            ((func_801E7BE8_D_801D1000 *)0x801D1000)->unk3 = 7;
-            copyString(((func_801E7BE8_D_801D1000 *)0x801D1000)->unk4, D_80056260);
+            (PSX_RAM(func_801E7BE8_D_801D1000, 0x801D1000))->unk3 = 7;
+            copyString((PSX_RAM(func_801E7BE8_D_801D1000, 0x801D1000))->unk4, D_80056260);
             func_801EB00C(1, arg0->unk3C << 4, 1, 0x36);
             temp_v0 = writeCardSector(arg0->unk3C << 4, D_8005624C, 0x801D1000, temp_s0, 0);
             var_s3 -= temp_v0;
@@ -3100,7 +3100,7 @@ loop_1:
     case 0x28: {
         func_801E7BE8_D_801D1000 *var_s0;
 
-        var_s0 = (func_801E7BE8_D_801D1000 *)0x801D1000;
+        var_s0 = PSX_RAM(func_801E7BE8_D_801D1000, 0x801D1000);
         func_801EAE4C();
         if (func_801E79CC(arg0, var_s0) == 0) {
             if (var_s0->unkE != 0) {
@@ -3142,7 +3142,7 @@ loop_1:
         s32 temp_v0;
         func_801E7BE8_D_801D1000 *var_s0;
 
-        var_s0 = (func_801E7BE8_D_801D1000 *)0x801D1000;
+        var_s0 = PSX_RAM(func_801E7BE8_D_801D1000, 0x801D1000);
         func_801EAE4C();
         arg0->unk56 = 1;
         if (func_801E79CC(arg0, var_s0) == 0) {
@@ -3167,10 +3167,10 @@ loop_1:
         s32 temp_s0;
 
         arg0->unk56 = 0;
-        func_801E7830((func_801E7BE8_D_801D1000 *)0x801D1000);
+        func_801E7830(PSX_RAM(func_801E7BE8_D_801D1000, 0x801D1000));
         temp_s0 = func_801E7550();
-        ((func_801E7BE8_D_801D1000 *)0x801D1000)->unk28 = temp_s0;
-        if (func_801E7A84(arg0, (func_801E7BE8_D_801D1000 *)0x801D1000) != 0) {
+        (PSX_RAM(func_801E7BE8_D_801D1000, 0x801D1000))->unk28 = temp_s0;
+        if (func_801E7A84(arg0, PSX_RAM(func_801E7BE8_D_801D1000, 0x801D1000)) != 0) {
             func_801EAE74();
             arg0->unk24 = func_801E74CC(0xC);
             arg0->unk16 = 0x24;
@@ -3194,7 +3194,7 @@ loop_1:
         func_801E7BE8_D_801D1000 *var_s1;
 
         func_801E7938(arg0, 1, arg0->unk46);
-        var_s1 = (func_801E7BE8_D_801D1000 *)0x801D1000;
+        var_s1 = PSX_RAM(func_801E7BE8_D_801D1000, 0x801D1000);
         temp_s0 = func_801E79CC(arg0, var_s1);
         arg0->unk24 = func_801E74CC(0xC);
         if (temp_s0 == 0) {
@@ -3229,14 +3229,14 @@ loop_1:
 
         sp14C = (ChocoboWorldData *)getChocoboWorldPtr();
         func_801E7938(arg0, 1, arg0->unk46);
-        var_s5 = (u8 *)0x801D3000;
+        var_s5 = PSX_RAM(u8, 0x801D3000);
         for (var_s0 = 0; var_s0 < 0xC7; var_s0++) {
             *var_s5 = 0;
             var_s5++;
         }
         var_s3 = 0;
         var_s8 = D_801EC08C;
-        var_s5 = (u8 *)0x801D3000;
+        var_s5 = PSX_RAM(u8, 0x801D3000);
         for (var_s0 = 0; var_s0 < 4; var_s0++) {
             for (var_s1_2 = 0; var_s1_2 < arg0->unk50[var_s0]; var_s1_2++) {
                 temp_v1 = &var_s5[(var_s8 + var_s0)[(func_801EB0B8() % 128) * 4]];
@@ -3255,8 +3255,8 @@ loop_1:
             VSync(4);
             *temp_s6 = 0x27;
         } else {
-            var_s2 = (u8 *)0x801D3000;
-            var_s1 = (u8 *)0x801D3100;
+            var_s2 = PSX_RAM(u8, 0x801D3000);
+            var_s1 = PSX_RAM(u8, 0x801D3100);
             var_s3 = 0;
             for (var_s0 = 0; var_s0 < 0xC7; var_s0++) {
                 if (*var_s2 != 0) {
@@ -3334,7 +3334,7 @@ loop_1:
         u8 *var_s0;
         s32 var_s1;
 
-        var_s0 = (u8 *)0x801D3100;
+        var_s0 = PSX_RAM(u8, 0x801D3100);
         arg0->unk20 = 0;
         for (var_s1 = 0; var_s1 < arg0->unk48; var_s1++) {
             temp_a0 = *var_s0;
@@ -3381,7 +3381,7 @@ loop_1:
         }
         break;
     case 0x3A:
-        loadTimImage((u8 *)0x801D3000);
+        loadTimImage(PSX_RAM(u8, 0x801D3000));
         arg0->unk41 = 1;
         arg0->unk20 = func_801E74CC(0x25);
         *temp_s6 = 0x3B;
@@ -3449,7 +3449,7 @@ loop_1:
     case 0x44:
         func_801E760C(arg0);
         if (pollCdReadStatus() == 0) {
-            loadTimImage((u8 *)0x801D5000);
+            loadTimImage(PSX_RAM(u8, 0x801D5000));
             D_801EC2F4 = 0;
             arg0->unk20 = func_801E74F8(D_801EBD3C[arg0->unk4F]);
             if (arg0->unk45 == 8) {

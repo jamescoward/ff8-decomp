@@ -41,6 +41,23 @@ typedef union {
 #define MTC0(value, reg) __asm__ volatile("mtc0 %0, " STRINGIFY(reg) : : "r"(value))
 
 
+/*
+ * PS1-only behaviour that a native port has to handle. In this build each macro is the plain C
+ * the original compiles from, so it changes no output; the port redefines them.
+ * tools/portability/raw_addr.py lists every use.
+ */
+
+/* A fixed PS1 main RAM address used as memory, where a linker symbol would change the output.
+ * Write a symbol instead wherever one matches. */
+#define PSX_RAM(type, addr) ((type *)(addr))
+
+/* A pointer the original dereferences while it can be NULL: low RAM is readable on the PS1. */
+#define PSX_NULLABLE(p) (p)
+
+/* True when @p v, a value that holds either a number or a pointer, holds a pointer: PS1 main
+ * RAM addresses (0x80xxxxxx) are negative as s32. */
+#define PSX_IS_PTR(v) ((s32)(v) < 0)
+
 /* Clamp value to [lo, hi] range. */
 #define CLAMP(val, lo, hi) ((val) < (lo) ? (lo) : (val) > (hi) ? (hi) : (val))
 

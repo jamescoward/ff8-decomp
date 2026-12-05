@@ -313,7 +313,7 @@ s32 isOverlayQueueEmpty(void) {
 void saveAndClearFramebuffer(s32 a0) {
     DrawSync(0);
     VSync(0);
-    StoreImage(&D_80053CF0, (u32 *)0x801BF000);
+    StoreImage(&D_80053CF0, PSX_RAM(u32, 0x801BF000));
     DrawSync(0);
     VSync(0);
     ClearImage(&D_80053CF0, 0, 0, 0);
@@ -348,7 +348,7 @@ void func_8003631C(s32 a0) {
     ClearImage(&D_80053D00, 0, 0, 0);
     DrawSync(0);
     VSync(0);
-    LoadImage(&D_80053CF0, (u32 *)0x801BF000);
+    LoadImage(&D_80053CF0, PSX_RAM(u32, 0x801BF000));
     DrawSync(0);
     VSync(0);
 

@@ -1972,7 +1972,7 @@ void func_800A5A20(Actor *actor, FieldGateway *gateways) {
     }
     // Bug: world map ids (below 72) have no D_800C2568 entry, so this checks
     // an unrelated word instead of world.ovl's size and most world exits are never prefetched.
-    if (D_800C0904[D_800C2568[D_8005F142] * FIELD_STREAM_STRIDE] < (u8 *)0x801FE000 - g_prefetchBuffer) {
+    if (D_800C0904[D_800C2568[D_8005F142] * FIELD_STREAM_STRIDE] < PSX_RAM(u8, 0x801FE000) - g_prefetchBuffer) {
         func_800A59D0();
         g_prefetchedDestId = D_8005F142;
         if (D_8005F142 >= 0x49) {

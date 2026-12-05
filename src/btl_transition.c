@@ -222,20 +222,20 @@ typedef struct {
 /* The transitions' working memory sits at fixed addresses, as in the original:
  * the target loads them as literals (lui/ori, no relocation), so a symbol would
  * not match. The two transitions share the region. */
-#define TRANSITION_STATE ((TransitionState *)0x801F0000)
+#define TRANSITION_STATE (PSX_RAM(TransitionState, 0x801F0000))
 /** Bytes cleared at TRANSITION_STATE: the state and both tables. */
 #define TRANSITION_STATE_SIZE 0x4000
-#define TRANSITION_WORK ((TransitionWork *)0x801F5000)
-#define TRANSITION_OTS ((TransitionOt *)0x801F6000)
-#define TRANSITION_PRIMS ((TransitionPrims *)0x801DE000)
+#define TRANSITION_WORK (PSX_RAM(TransitionWork, 0x801F5000))
+#define TRANSITION_OTS (PSX_RAM(TransitionOt, 0x801F6000))
+#define TRANSITION_PRIMS (PSX_RAM(TransitionPrims, 0x801DE000))
 /** Top of the transition thread's stack. */
-#define TRANSITION_THREAD_STACK ((u8 *)0x801EFFFC)
+#define TRANSITION_THREAD_STACK (PSX_RAM(u8, 0x801EFFFC))
 /** One-entry ordering table for copying the picture on screen; the packets start 16 bytes in. */
-#define SNAPSHOT_COPY_OT ((u32 *)0x801DC000)
-#define MESH_RENDER_CTX ((MeshRenderCtx *)0x801F0000)
-#define MESH_INPUT_VERTS ((SVECTOR *)0x801F0400)
-#define MESH_SCREEN_VERTS ((ScreenVert *)0x801F1000)
-#define MESH_WORK ((MeshWork *)0x801F5000)
+#define SNAPSHOT_COPY_OT (PSX_RAM(u32, 0x801DC000))
+#define MESH_RENDER_CTX (PSX_RAM(MeshRenderCtx, 0x801F0000))
+#define MESH_INPUT_VERTS (PSX_RAM(SVECTOR, 0x801F0400))
+#define MESH_SCREEN_VERTS (PSX_RAM(ScreenVert, 0x801F1000))
+#define MESH_WORK (PSX_RAM(MeshWork, 0x801F5000))
 
 extern s8 g_transitionBusy; /**< Set while a step is drawn; a step that finds it set returns at once. */
 extern u8 g_transitionVsyncs; /**< VSyncs since the last step. */

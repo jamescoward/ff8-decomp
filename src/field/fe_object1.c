@@ -186,9 +186,9 @@ s32 *func_800983F0(void) {
     D_800704B2 = 20;
 
     if (g_previousGameMode == GAME_MODE_BATTLE) {
-        buf = (u8 *)func_800BFBBC((u8 *)FIELD_SCRIPT_STAGE, (Eline *)0x80090800, (u16 *)*g_fieldScript, 0);
+        buf = (u8 *)func_800BFBBC((u8 *)FIELD_SCRIPT_STAGE, PSX_RAM(Eline, 0x80090800), (u16 *)*g_fieldScript, 0);
     } else {
-        buf = (u8 *)func_800BFBBC((u8 *)FIELD_SCRIPT_STAGE, (Eline *)0x80090800, (u16 *)*g_fieldScript, 1);
+        buf = (u8 *)func_800BFBBC((u8 *)FIELD_SCRIPT_STAGE, PSX_RAM(Eline, 0x80090800), (u16 *)*g_fieldScript, 1);
     }
 
     D_800C6D98[0] = buf;
