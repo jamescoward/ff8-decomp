@@ -21,6 +21,7 @@ repository itself, which is why the relay is there.
 | `agent/state.json` | Attempts and results per function |
 | `tools/agent/pick.py` | Picks the next function; records results; `stats` for progress |
 | `tools/agent/lint.py` | Mechanical checks on the diff |
+| `port/tools/host_trace.py` | Runs the host port and writes the functions with no C it reached to `agent/traces/host_boot.txt` |
 | `tools/agent/setup-cloud.sh` | Container setup: toolchain, pi, disc from R2, verified build |
 | `tools/fetch_disc.sh` | Copies the disc from R2; CI uses it too |
 | `tools/dedup/fingerprint.py` | Groups byte-identical functions across binaries, so a run matches one of each |
@@ -44,6 +45,16 @@ loop again.
 
 ## Order of work
 
-Core game first (field, battle, world, menus), effect overlays last, since that's the order
-a port needs them in. Inside each tier, overlays closest to finished go first, and small
+Getting the native port running comes first. Each run builds the port for the host, runs it
+from the disc and records the functions with no C it reached (`port/tools/host_trace.py`,
+`agent/traces/host_boot.txt`). `pick.py` offers those first, in the order the program reached
+them, then the functions the emulator's traces saw, then the rest of what the port's link
+needs outside the effect overlays. A function on that path that is large or was stuck before is `port_c`: the worker tries
+a short match and otherwise writes a NON_MATCHING block that `tools/portability/equiv.py` must
+agree with, since the port only needs C that behaves the same. The orchestrator also answers
+the port's requests (`docs/port-requests.md`) that need no decision.
+
+After that, core game (field, battle, world, menus), effect overlays last: a port can run
+battles without their spell animations, and the effect overlays aren't split or surveyed
+until the rest is done. Inside each tier, overlays closest to finished go first, and small
 functions before large ones. Change `TIERS` in `pick.py` to reorder.

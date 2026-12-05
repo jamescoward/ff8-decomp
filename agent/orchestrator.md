@@ -69,26 +69,40 @@ for o in $(sed -n 's/^EFFECTS ?= //p' Makefile); do [ -d asm/ovl/$o ] || make sp
 Then `make verify`. If the baseline doesn't match, report
 which binaries mismatch and stop. Never start from a broken build.
 
-Then split every effect overlay that has no asm yet and survey the duplicates, so the batches
-match one copy of each function (see "Copies" below). Note the commit you started from:
+Note the commit you started from (`git rev-parse HEAD`).
+
+Getting the native port running comes before everything else, so the run works on what the
+port needs next. Build the port for the host, so `pick.py` knows the functions its link needs
+(`build/port/host/missing.txt`, see `port/README.md`), then run it from the disc and record
+where it stops:
+
+```
+make -f port/Makefile -j8 port-host
+python3 port/tools/gen_relocs.py build/port/host/gen/linkinfo.json build/port/psxrel.bin build/port/relocs.txt
+disc=$(ls rom/*.cue rom/*.bin rom/*.iso 2>/dev/null | head -n 1)
+python3 port/tools/host_trace.py --disc "$disc" --seconds 60
+```
+
+`host_trace.py` writes `agent/traces/host_boot.txt`: the functions with no C the program
+reached, in order. `pick.py` offers those first, then the other traced functions, then the rest
+of the link's list (together, "the port's path"), and only then the rest of the backlog. Write
+the first function in that file, and how the program ended, in the run log: it is the port's
+progress from one run to the next. Commit the trace with `agent/state.json` in Finish. If a
+step fails, write that in the run log and carry on with the trace from the last run: `pick.py`
+then orders by what it has.
+
+Effect overlays come last. Only when the first function `python3 tools/agent/pick.py next`
+offers is in an effect overlay (`"tier": 9`) and not on the port's path, split every effect
+overlay that has no asm yet and survey the duplicates, so the batches match one copy of each
+function (see "Copies" below):
 
 ```
 for o in $(sed -n 's/^- name: \(effect_[0-9]*\)$/\1/p' config/ff8.yaml); do [ -d asm/ovl/$o ] || make split-$o >/dev/null; done
 python3 tools/dedup/fingerprint.py
-git rev-parse HEAD
 ```
 
 If the survey fails, write that in the run log and carry on without it: `pick.py` then offers
 every function as before.
-
-Then build the native port for the host, so `pick.py` puts the functions its link needs first
-after the traced ones (`build/port/host/missing.txt`, see `port/README.md`):
-
-```
-make -f port/Makefile -j8 port-host
-```
-
-If it fails, write that in the run log and carry on: `pick.py` then orders as before.
 
 ## 3. Work through functions
 
@@ -106,7 +120,9 @@ If it fails, write that in the run log and carry on: `pick.py` then orders as be
    For each function it picks, the driver:
    - gives pi `agent/worker.md`, the picked JSON and any previous notes. A `gp_scratch`
      function gets a NON_MATCHING block instead of a match attempt (AGENTS.md,
-     "NON_MATCHING, guarded");
+     "NON_MATCHING, guarded"). A `port_c` function (on the port's path, and large or stuck
+     before) gets a short match attempt and then a NON_MATCHING block checked by
+     `tools/portability/equiv.py`, since the port only needs C that behaves the same;
    - runs pi up to twice, 3 rounds each and at most 40 minutes in all. The second run
      carries on from pi's `permuter/<name>/base.c`;
    - after each round checks scope, lint, `make verify-<binary>`, the warning count and
@@ -145,10 +161,13 @@ If it fails, write that in the run log and carry on: `pick.py` then orders as be
    what you found in its `agent/pilot.md` row.
 4. Hint rounds, for at most 3 functions per run, chosen from
    `python3 tools/agent/pick.py stuck`. It lists every stuck function from this run and
-   earlier ones, byte matches that failed review first, then the ones with the fewest hint
+   earlier ones, those on the port's path (`"port_path": true`) first, then byte matches
+   that failed review, then the ones with the fewest hint
    rounds so far. Take functions from the top with a best diff of 20 or less, and pass over
    one whose `hint_rounds` show earlier hints made no progress unless you have a new idea for
-   it. Read its target asm and `permuter/<name>/base.c`, write a
+   it. A function on the port's path goes first whatever its best diff: its hint round is
+   `port_c`, so it may end as a NON_MATCHING block. Read its target asm and
+   `permuter/<name>/base.c`, write a
    concrete hint (which construct the compiler wants, what to change), and run:
    `python3 tools/agent/pi_pilot.py --key <key> --model opencode-go/deepseek-v4.1-flash --tries 2 --function-minutes 40 --hint "<hint>" --commit`
    Hint rounds use flash, not a larger model: flash is cheap and fast enough that more
@@ -158,8 +177,9 @@ If it fails, write that in the run log and carry on: `pick.py` then orders as be
 5. If a hint round also fails and pi reported `complete_c: yes`, and `agent/review.md` allows
    a NON_MATCHING block, build one from `permuter/<name>/base.c`, check it, commit it, and
    record it as `nonmatching`. Change its `agent/pilot.md` row to say so.
-6. Copies. Once the batches are done, give their matches' byte-identical copies in other effect
-   overlays the same C:
+6. Copies. Skip this step unless the run split the effect overlays in step 2. Once the
+   batches are done, give their matches' byte-identical copies in other effect overlays the
+   same C:
 
    ```
    python3 tools/dedup/fingerprint.py
@@ -191,6 +211,15 @@ If it fails, write that in the run log and carry on: `pick.py` then orders as be
      commit the deletions together ("Remove fixed portability baseline entries"). Leave the
      other `not found` lines: they can come from overlays that aren't built.
 
+9. Port requests. If there is time left, answer one request in `docs/port-requests.md` that
+   the decompilation side can answer without a person: R3 (split a function out with an
+   `INCLUDE_ASM`, which may change `config/`, so it doesn't need to be skipped), R4, R5, R6,
+   R8 or R9, or one entry of R10. Take the one that unblocks the most of the port's path
+   first: a function in `host_boot.txt` or the link's list. Every change must keep
+   `make verify` at Match. Commit it by itself, and write the answer under the request as the
+   file says, with the commit. Leave a request alone when it needs a decision; say so in the
+   pull request.
+
 Never run two drivers at once.
 
 ## 4. Finish
@@ -204,8 +233,11 @@ Never run two drivers at once.
    larger), how often the second flash run or the hint round matched what the first
    flash run didn't, the most common reasons for review rejections (by the driver's Opus
    review and by your check), and the cost: pi and review spend for the run (the batch
-   `cost:` lines added up), and per matched function. Commit `agent/state.json` and `agent/pilot.md` together
-   ("Update agent state").
+   `cost:` lines added up), and per matched function. Add the port's progress: the first
+   function in `agent/traces/host_boot.txt` and how the host program ended (step 2), the
+   number `pick.py stats` gives for "functions on the port's path with no C", and how many of
+   this run's functions were on the port's path. Commit `agent/state.json`, `agent/pilot.md`
+   and `agent/traces/host_boot.txt` together ("Update agent state").
 3. `git -c push.negotiate=true push -u origin <your branch>`.
 4. Open a pull request from your branch to `main`, titled "Agent work <date>", not as a
    draft. Use the GitHub tools the session has (the GitHub MCP pull request tools, or
@@ -216,8 +248,10 @@ Never run two drivers at once.
    - anything unusual about the C: a cast or odd construct the match needs, a new struct
      view, a shared header it changed,
    - what review found and fixed or let through, and why.
-   Then list the copies step 3.6 made, per overlay with the function each came from, then
-   NON_MATCHING blocks, and skipped or stuck functions with the reason.
+   Start the body with the port's progress from the run summary. Then list the copies
+   step 3.6 made, per overlay with the function each came from, then NON_MATCHING blocks
+   (saying which were `port_c`), the port requests answered, and skipped or stuck functions
+   with the reason.
    End the body with the line "make full: Match" once step 1 passed.
 5. Squash-merge the pull request into `main` (the repository allows only squash merges),
    with the title "Agent work <date>" and the SHA you pushed as the expected head. Always

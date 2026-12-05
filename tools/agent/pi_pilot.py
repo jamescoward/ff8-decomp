@@ -39,7 +39,12 @@ guarded NON_MATCHING block instead (agent/worker.md, "A $gp scratchpad function"
 the driver accepts it when the normal build still matches and the NON_MATCHING=1 build
 compiles and links.
 
-Exit status: 0 matched (or, for gp_scratch, an accepted NON_MATCHING block), 1 not matched,
+A function pick.py marks "port_c" is on the native port's path and large, or stuck before.
+The worker tries a short match and, failing that, writes the same guarded NON_MATCHING block
+(agent/worker.md, "A port_c function"). The driver accepts either: a match as usual, or a
+block under the same checks as a gp_scratch one, tools/portability/equiv.py included.
+
+Exit status: 0 matched (or, for gp_scratch and port_c, an accepted NON_MATCHING block), 1 not matched,
 2 pi or a request to the model failed (its log says why), 3 pi changed git state (moved
 HEAD or added a stash). After 3 nothing is reverted: a person, or the orchestrator, has to
 put the repository back.
@@ -83,6 +88,8 @@ DEFAULT_FIX_CMD = ("claude -p --model opus --output-format json --strict-mcp-con
 ALLOWED_PREFIXES = ("src/", "include/")
 AGENT_FILES = ("agent/state.json", "agent/pilot.md")
 DIFF_RUNS = 30
+# A port_c function tries for a match with this many diff.sh runs before writing NON_MATCHING C.
+PORT_C_DIFF_RUNS = 12
 
 
 def run(cmd, **kw):
@@ -211,6 +218,12 @@ def worker_prompt(item, feedback, hint):
                      "`$gp`, so it can't match. Don't try: follow \"A `$gp` scratchpad "
                      "function\" in the worker instructions above and write the guarded "
                      "NON_MATCHING block.")
+    elif item.get("port_c"):
+        parts.append("## This function is port_c\n\nThe native port is waiting for its C. "
+                     "Follow \"A port_c function\" in the worker instructions above: try for "
+                     "a match with at most %d runs of diff.sh, and if it doesn't match, write "
+                     "complete C that behaves the same as the guarded NON_MATCHING block."
+                     % PORT_C_DIFF_RUNS)
     if os.path.exists(base_c_path(item)):
         parts.append("## Earlier attempt\n\n`permuter/%s/` already exists from an earlier attempt, "
                      "and its `base.c` holds that attempt's C. Carry on from it: run `diff.sh` on "
@@ -313,22 +326,30 @@ def check_scope(agent_files):
     return problems
 
 
+def nonmatching_block(item):
+    """Whether the function's file has its C in a guarded NON_MATCHING block, with the
+    INCLUDE_ASM kept for the normal build."""
+    text = open(os.path.join(ROOT, item["file"]), errors="replace").read()
+    still_asm = re.search(r'INCLUDE_ASM\([^)]*\b%s\s*\)' % re.escape(item["name"]), text)
+    guarded = re.search(r"#ifdef NON_MATCHING", text)
+    defined = re.search(r"\b%s\s*\([^;]*\)\s*\{" % re.escape(item["name"]), text)
+    return bool(still_asm and guarded and defined), bool(still_asm), bool(defined)
+
+
 def check_match(item, warnings_before):
     """Mechanical checks. Returns a list of problems, empty when everything passes."""
     problems = []
     src = os.path.join(ROOT, item["file"])
-    text = open(src, errors="replace").read()
-    still_asm = re.search(r'INCLUDE_ASM\([^)]*\b%s\s*\)' % re.escape(item["name"]), text)
-    guarded = re.search(r"#ifdef NON_MATCHING", text)
-    defined = re.search(r"\b%s\s*\([^;]*\)\s*\{" % re.escape(item["name"]), text)
+    block, still_asm, defined = nonmatching_block(item)
     if item.get("gp_scratch"):
-        if not (still_asm and guarded and defined):
+        if not block:
             return ["%s is gp_scratch: write its C in the guarded NON_MATCHING form, with the "
                     "INCLUDE_ASM kept in the #else, in %s" % (item["name"], item["file"])]
     elif still_asm and not defined:
-        return ["%s still has its INCLUDE_ASM in %s; put the matching C there" %
-                (item["name"], item["file"])]
-    elif still_asm:
+        return ["%s still has its INCLUDE_ASM in %s; put the matching C there%s" %
+                (item["name"], item["file"],
+                 ", or the guarded NON_MATCHING block" if item.get("port_c") else "")]
+    elif still_asm and not (item.get("port_c") and block):
         problems.append("the function is only inside a NON_MATCHING block; the pilot wants "
                         "a real match, so keep trying or report stuck")
 
@@ -337,7 +358,7 @@ def check_match(item, warnings_before):
     if lint.returncode:
         problems.append("lint errors:\n" + lint.stdout)
 
-    if item.get("gp_scratch"):
+    if block:
         os.utime(src)
         nm = run(["make", "build-" + item["binary"], "NON_MATCHING=1"], stdout=subprocess.PIPE,
                  stderr=subprocess.STDOUT)
@@ -352,7 +373,7 @@ def check_match(item, warnings_before):
     if code:
         problems.append("make verify-%s did not match:\n%s" %
                         (item["binary"], "\n".join(output.splitlines()[-25:])))
-    elif item.get("gp_scratch"):
+    elif block:
         # Needs the normal build: it takes the original from the built ELF.
         eq = run(["python3", "tools/portability/equiv.py", item["file"], "--func", item["name"],
                   "--bin", item["binary"], "-v"], stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
@@ -400,13 +421,18 @@ def review(item, review_cmd, log_path):
     """Ask the reviewer to judge the diff. Returns (accepted, reasons, cost in dollars)."""
     diff = run(["git", "diff", "HEAD", "--", "src", "include", "Makefile"],
                capture_output=True).stdout
+    block = nonmatching_block(item)[0]
     lint = run(["python3", "tools/agent/lint.py", "--base", "HEAD"],
                stdout=subprocess.PIPE, stderr=subprocess.STDOUT).stdout
     prompt = "\n\n".join([
         "## Function\n\n" + item["key"] + (
             "\n\nThis function is gp_scratch, so the change is a NON_MATCHING block. Judge "
             "it by the NON_MATCHING and `$gp` rules instead of as a match."
-            if item.get("gp_scratch") else ""),
+            if item.get("gp_scratch") else
+            "\n\nThis function is port_c (on the native port's path), and the change is a "
+            "NON_MATCHING block: tools/portability/equiv.py has already agreed. Judge it by "
+            "the NON_MATCHING rules for port_c functions instead of as a match."
+            if block else ""),
         "## Lint output\n\n" + lint,
         "## Diff\n\n```diff\n" + diff + "\n```",
     ])
@@ -615,7 +641,8 @@ def attempt(item, args, model, hint, deadline):
         # worker this size keeps missing (a prototype in the wrong header, a union instead
         # of casts). Opus fixes those in a few lines, so let it try before pi does.
         left = deadline - time.time()
-        if item.get("gp_scratch") or res["fixes"] >= args.fixes or left < 300:
+        if (item.get("gp_scratch") or nonmatching_block(item)[0] or res["fixes"] >= args.fixes
+                or left < 300):
             continue
         res["fixes"] += 1
         before = snapshot()
@@ -648,7 +675,7 @@ def attempt(item, args, model, hint, deadline):
 
     if res["outcome"] not in ("matched", "git"):
         revert(stamp)
-    if res["outcome"] == "matched" and item.get("gp_scratch"):
+    if res["outcome"] == "matched" and nonmatching_block(item)[0]:
         res["outcome"] = "nonmatching"
         res["note"] = res["note"].replace("matched", "NON_MATCHING block passed")
     return res
@@ -731,7 +758,8 @@ def do_function(item, args, tries, deadline, save):
     """Run the driver up to `tries` times on one function. With save, commit a pass and
     record the result in agent/state.json and agent/pilot.md. Returns a summary dict."""
     print("function: %s (%s bytes, %s%s)" % (item["key"], item["size"], item["binary"],
-                                             ", gp_scratch" if item.get("gp_scratch") else ""),
+                                             ", gp_scratch" if item.get("gp_scratch") else
+                                             ", port_c" if item.get("port_c") else ""),
           flush=True)
     start, results = time.time(), []
     for n in range(tries):
