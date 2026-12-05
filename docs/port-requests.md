@@ -34,11 +34,12 @@ Until then: the program can't run them (task C6 needs the ones the boot path cal
 | `src/field/99B8.s` | `func_800A19B8` |
 | `src/cpu.s` | `FlushInstructionCache` |
 
-The port needs C that behaves the same, in the guarded NON_MATCHING form, with the `.s` file
-still used by the PS1 build. `FlushInstructionCache` needs no C: the port defines it as doing
-nothing. The table needs a C definition or a symbol, like any other data.
+The port needs C that behaves the same, with the `.s` file still used by the PS1 build.
 
-Until then: the port has none of these.
+Answered: each `.s` file now has a C file of the same name beside it (`src/lzs.c` for
+`src/lzs.s`, and so on), with these functions and the ones they call, `D_80039418` included.
+The PS1 build assembles the `.s` and never compiles the C, since the subsegment is `hasm`; the
+port builds the C (`port/tools/gen_build.py`). `FlushInstructionCache` is empty.
 
 ## R3. Functions the link can't find anywhere
 
@@ -99,8 +100,9 @@ Until then: the port leaves the tail out.
 
 ## R8. Code the port patches
 
-`port/config/patches.txt` holds 16 text patches. Each marks a spot that a clearer source would
-make unnecessary. None of these needs to change the PS1 output:
+`port/config/patches.txt` holds 17 text patches. All but one mark a spot that a clearer
+source would make unnecessary; the other gives `getScratchAddr` (`psxsdk/libetc.h`) the port's
+scratchpad, which is the port's own business. None of these needs to change the PS1 output:
 
 - **Asm macros defined inside a `.c` file** (`setPrimLen` and `setFadeQuadTail` in
   `btl_transition.c`, `SCRATCH_STACK_ENTER`/`LEAVE` and `gte_nclip` in `fe_object1.c`,
