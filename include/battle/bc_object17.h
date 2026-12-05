@@ -53,6 +53,10 @@ void func_800D08E4(s32 arg0);
 
 void func_800D0904(P_TAG *arg0);
 
+void func_800D0970(P_TAG *arg0, DRAWENV *arg1, s32 arg2);
+
+void func_800D09F0(s32 arg0, DISPENV *arg1, DRAWENV *arg2, DRAWENV *arg3);
+
 void *func_800D15B4(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 
 void func_800D1940(s32 arg0, D_80103420_Struct *arg1, s32 arg2, s32 arg3);

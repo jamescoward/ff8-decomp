@@ -16,6 +16,9 @@ void func_800C65A8(void);
  */
 
 extern s32 D_800F1B90;
+extern DR_STP D_800F1B98;
+extern s32 D_800E3F7C;
+extern s32 D_800E3F80;
 
 void func_800C52D0(s32 a0, void *(*a1)(s32));
 
@@ -39,6 +42,8 @@ s32 func_800C5A94(s32 arg0, s32 arg1);
 void func_800C5BC8(BattleEffectSlot *arg0);
 
 void func_800C5E68(BattleEffectSlot *arg0);
+
+void func_800C675C(void);
 
 void func_800C6DEC(BattleEffectSlot *arg0, SVECTOR *arg1);
 

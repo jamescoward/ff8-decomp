@@ -7,11 +7,13 @@
 #include "battle/bc_object11.h"
 #include "battle/bc_object13.h"
 #include "battle/bc_object14.h"
+#include "battle/bc_object17.h"
 #include "battle/bc_object9.h"
 #include "psxsdk/libapi.h"
+#include "psxsdk/libetc.h"
 #include "item.h"
 
-extern u8 D_800FA4FC[];
+extern s32 D_800FA4FC; // holds an address as a word, like D_800FA5F0, which it is compared against
 extern s32 *D_800E662C[];
 extern u8 D_800FA4F8[];
 extern DRAWENV D_800FA508[2];
@@ -27,6 +29,17 @@ extern u8 D_800F02F4[];
 void sndEnableReverb(s32);
 void sndDisableReverb(s32);
 void func_8009B6B0(void);
+
+// Each D_800F1BE8 buffer is one ordering table of this many words.
+#define BATTLE_OT_LEN 4386
+#define BATTLE_SCREEN_CENTER_X 160
+#define BATTLE_SCREEN_CENTER_Y 108
+// How much D_800FA4F8 drops each frame before the display is switched.
+#define FUNC_800C675C_FADE_STEP 16
+// Bytes of primitive buffer per frame, with and without BATTLE_STATE_UNK080.
+#define FUNC_800C675C_BUF_SIZE_UNK080 0x24000
+#define FUNC_800C675C_BUF_SIZE 0x1C000
+
 static void func_800C58D8(u16 *arg0, s32 arg1, s32 arg2);
 static void func_800C5848(u16 *arg0, s32 arg1, s32 arg2);
 static void func_800C599C(u16 *arg0, s32 arg1);
@@ -612,8 +625,7 @@ void func_800C65A8(void) {
     SetDefDrawEnv(&D_800FA508[1], 320, 0, 320, 216);
     SetDefDispEnv(&D_800FA5C0[1], 0, 0, 320, 216);
     setRECT(&D_800FA5C0[1].screen, 0, 12, 256, 216);
-    // Each buffer is one ordering table of 4386 words.
-    ClearOTagR(D_800F1BE8[0].unk0000, 4386);
+    ClearOTagR(D_800F1BE8[0].unk0000, BATTLE_OT_LEN);
     D_800FA5F0 = (s32)D_80106000; // the original keeps this address in the word
     D_800FA4F8[0] = 0;
     D_800FA5E8 = &D_800F1BE8[D_800E3F78];
@@ -646,7 +658,60 @@ void func_800C674C(void) {
     *(u8 *)D_800FA4F8 = 2;
 }
 
+#ifdef NON_MATCHING
+void func_800C675C(void) {
+    if (D_800EEC5C & BATTLE_STATE_UNK004) {
+        // The ordering table entry is passed on as the start of a P_TAG chain.
+        func_800D0970((P_TAG *)&D_800FA5E8->unk0000[2], &D_800FA508[D_800E3F78 ^ 1], D_800E3F7C);
+    }
+    if (D_800EEC5C & BATTLE_STATE_UNK008) {
+        VSync(1);
+        DrawSync(0);
+        VSync(1);
+    }
+    if (D_800EEC5C & BATTLE_STATE_UNK004) {
+        func_800D09F0(D_800E3F7C, &D_800FA5C0[D_800E3F78 ^ 1], &D_800FA508[D_800E3F78 ^ 1], &D_800FA508[D_800E3F78]);
+        D_800E3F80 = VSync(1);
+        if (D_800FA4F8[0] != 0) {
+            if (D_800FA4F8[0] > FUNC_800C675C_FADE_STEP) {
+                D_800FA4F8[0] -= FUNC_800C675C_FADE_STEP;
+            } else {
+                SetDispMask(D_800FA4F8[0] & 1);
+                D_800FA4F8[0] = 0;
+            }
+        }
+        ClearImage(&D_800FA508[D_800E3F78 ^ 1].clip, 0, 0, 0);
+    }
+    func_800B3330();
+    func_800C45FC();
+    if (D_800EEC5C & BATTLE_STATE_UNK008) {
+        func_800BAEE8();
+        SetDrawStp(&D_800F1B98, 1);
+        DrawPrim(&D_800F1B98);
+        DrawSync(0);
+    }
+    if (D_800EEC5C & BATTLE_STATE_UNK004) {
+        DrawOTag(&D_800F1BE8[D_800E3F78].unk0000[BATTLE_OT_LEN - 1]);
+        SetGeomScreen(D_800FA500);
+        SetGeomOffset(D_800FA504[0] + BATTLE_SCREEN_CENTER_X, D_800FA504[1] + BATTLE_SCREEN_CENTER_Y);
+        D_800FA504[1] = 0;
+        D_800FA504[0] = 0;
+    }
+    D_800E3F78 ^= 1;
+    ClearOTagR(D_800F1BE8[D_800E3F78].unk0000, BATTLE_OT_LEN);
+    // D_800FA5F0 and D_800FA4FC keep these buffer addresses as words, as the original does.
+    if (D_800EEC5C & BATTLE_STATE_UNK080) {
+        D_800FA5F0 = (s32)PSX_RAM(u8, 0x801A0000) + D_800E3F78 * FUNC_800C675C_BUF_SIZE_UNK080;
+        D_800FA4FC = D_800FA5F0 + FUNC_800C675C_BUF_SIZE_UNK080;
+    } else {
+        D_800FA5F0 = (s32)D_80106000 + D_800E3F78 * FUNC_800C675C_BUF_SIZE;
+        D_800FA4FC = D_800FA5F0 + FUNC_800C675C_BUF_SIZE;
+    }
+    D_800FA5E8 = &D_800F1BE8[D_800E3F78];
+}
+#else
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object14", func_800C675C);
+#endif
 
 /**
  * @brief Compute the difference between D_800FA4FC and D_800FA5F0.
@@ -654,7 +719,7 @@ INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object14", func_800C675C);
  * @return D_800FA4FC - D_800FA5F0.
  */
 s32 func_800C6A8C(void) {
-    return *(s32 *)D_800FA4FC - D_800FA5F0;
+    return D_800FA4FC - D_800FA5F0;
 }
 
 static func_800C6AA4_arg2 *func_800C6AA4(P_TAG *arg0, RECT *arg1, func_800C6AA4_arg2 *arg2) {
