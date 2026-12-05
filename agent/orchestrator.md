@@ -81,6 +81,15 @@ git rev-parse HEAD
 If the survey fails, write that in the run log and carry on without it: `pick.py` then offers
 every function as before.
 
+Then build the native port for the host, so `pick.py` puts the functions its link needs first
+after the traced ones (`build/port/host/missing.txt`, see `port/README.md`):
+
+```
+make -f port/Makefile -j8 port-host
+```
+
+If it fails, write that in the run log and carry on: `pick.py` then orders as before.
+
 ## 3. Work through functions
 
 1. `python3 tools/agent/pick.py next` shows what comes next. If it says
