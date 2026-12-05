@@ -52,19 +52,25 @@ def nm(tool, path):
     return defined, undefined
 
 
+def folder_binary(folder):
+    parts = folder.split("/")
+    return parts[2] if len(parts) > 2 and parts[1] == "ovl" else "main"
+
+
 def asm_functions():
-    """function -> (asm folder, is_sdk) for every INCLUDE_ASM, and the .s files' globals."""
-    out = {}
+    """function -> [(asm folder, is_sdk)] for every INCLUDE_ASM, and the .s files' globals. A name
+    can be asm in several binaries (the effect overlays' shared functions)."""
+    out = collections.defaultdict(list)
     files = subprocess.run(["git", "ls-files", "src/*.c", "src/*.s"], cwd=ROOT, capture_output=True,
                            text=True, check=True).stdout.split()
     for path in files:
         text = open(os.path.join(ROOT, path), errors="replace").read()
         if path.endswith(".s"):
             for name in ASM_GLOBAL.findall(text):
-                out.setdefault(name, (path, False))
+                out[name].append((path, False))
         else:
             for folder, name in INCLUDE_ASM.findall(text):
-                out.setdefault(name, (folder, common.is_sdk(path)))
+                out[name].append((folder, common.is_sdk(path)))
     return out
 
 
@@ -113,7 +119,7 @@ def classify(name, asm, types, sdk):
     if name in sdk:
         return "sdk"
     if name in asm:
-        return "sdk" if asm[name][1] else "missing"
+        return "sdk" if asm[name][0][1] else "missing"
     if name.startswith(("port_", "psx_")):
         return "port"
     if name.startswith(("D_", "jtbl_")) or types.get(name, "func") != "func" or \
@@ -145,7 +151,9 @@ def main():
         for sym in sorted(undefined - provided):
             kind = classify(sym, asm, types, sdk)
             if kind == "missing":
-                found[kind].add("%s %s %s" % (name, sym, asm[sym][0]))
+                # the asm of this binary or of one under it, else of whichever binary has it
+                where = [f for f, _ in asm[sym] if folder_binary(f) in [name] + chain] or [asm[sym][0][0]]
+                found[kind].add("%s %s %s" % (name, sym, where[0]))
             else:
                 found[kind].add(sym if kind != "other" else "%s %s" % (name, sym))
 

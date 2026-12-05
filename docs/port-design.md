@@ -231,9 +231,14 @@ other. From `config/ff8.yaml`:
 |---|---|---|
 | 0 mode | `0x80098000` | battle, debug, field, field_init, intro, tripletriad, world |
 | 1 effect | `0x80190000`, `0x801A0000`, `0x801B0000` | effect overlays |
-| 2 menu screen | `0x801E2800`, `0x801E5800` | the 16 menu screens |
+| 2 menu screen | `0x801E2800` | the menu screens loaded there |
 | 3 menu | `0x801EF800` | menumain |
 | 4 movie | `0x801E8000` | movie |
+| 5 second menu screen | `0x801E5800` | the menu screens loaded there |
+
+A screen at `0x801E5800` can call into one loaded at `0x801E2800` before it: menutmag calls
+`func_801E2800` of menuabl or menututo, and menushop calls menusav code that lies past
+menushop's own end. So the two addresses are separate slots.
 
 `psx_ovl_resident[slot]` holds the file id of the overlay loaded in each slot, and the loader
 hook in section 5 sets it. Some slots overlap others: effects reach `0x801FE990`, and movie

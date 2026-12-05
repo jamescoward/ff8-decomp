@@ -155,6 +155,10 @@ Built: `make port` (see `port/README.md`). Every binary compiles for both target
 Write this repository's versions of `gen_link.py` and `gen_relocs.py` for the design agreed in
 B1, and a check like `ff9-3ds:tools/check_nodata.py` that a build holds no game data.
 
+Written: `port/tools/gen_link.py`, `gen_relocs.py` and `check_nodata.py` (see `port/README.md`).
+`make port` links every binary into one program, and CI's disc job makes `psxrel.bin` and runs
+the no-data check.
+
 ### C3. Requests from the port to the decompilation
 
 Start `docs/port-requests.md` in the style of `ff9-3ds:docs/decomp-requests.md`: numbered
