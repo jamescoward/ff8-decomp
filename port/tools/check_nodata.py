@@ -10,7 +10,8 @@
 Needs the disc's binaries (make extract). Every 64-byte window of each binary's data (at 4-byte
 steps) is looked for in each file, at any alignment. Windows with few distinct bytes (zeros,
 padding, small tables) and mostly-text windows are skipped: the decompilation's C keeps the
-game's debug messages as string literals, so those are in the source anyway. For the same
+game's debug messages as string literals, so those are in the source anyway. So are ramps
+(0, 1, 2, ...), which any program may hold. For the same
 reason, with --linkinfo (gen_link.py's linkinfo.json), the data objects the C defines with an
 initial value are skipped: the port carries what the repository's C carries.
 
@@ -30,10 +31,19 @@ KEY = 8
 TEXT = bytes(c for c in range(256) if 32 <= c < 127 or c in (0, 9, 10))
 
 
+def ramp(w):
+    """Bytes that go up by the same step each time, such as 0, 1, 2, ..., perhaps after or before a
+    run of one byte (0, 0, 0, 1, 2, ...): any program may hold them (the colour and clamp tables
+    of SDL and PSY-Z do), and they carry nothing of the game's."""
+    v = [b for i, b in enumerate(w) if i == 0 or b != w[i - 1]]
+    return len({(v[i + 1] - v[i]) & 0xFF for i in range(len(v) - 1)}) == 1
+
+
 def worth_checking(w):
-    """Windows with few distinct bytes (zeros, padding, small tables) and mostly-text windows are
-    left out."""
-    return len(set(w)) >= 24 and len(w.translate(None, TEXT)) > WINDOW - WINDOW * 7 // 8
+    """Windows with few distinct bytes (zeros, padding, small tables), mostly-text windows and
+    ramps are left out."""
+    return (len(set(w)) >= 24 and len(w.translate(None, TEXT)) > WINDOW - WINDOW * 7 // 8
+            and not ramp(w))
 
 
 def c_defined(bins, linkinfo):

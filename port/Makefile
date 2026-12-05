@@ -39,6 +39,7 @@ PSYZ_SRC    := port/psyz
 PSYZ_DEFS   := -D__psyz -DPSYZ_ARENA_TAG -DPSYZ_ARENA_SIZE=0x200000
 PSYZ_CFLAGS := $(PSYZ_DEFS) -I$(PSYZ_SRC)/psyz/include
 PSYZ_CMAKE  := -DCMAKE_BUILD_TYPE=Release -DPSYZ_ARENA_TAG=ON -DPSYZ_ARENA_SIZE=0x200000 \
+               -DPSYZ_SDK_REVERB_PRESETS=OFF \
                -DSDL_X11=OFF -DSDL_WAYLAND=OFF -DSDL_UNIX_CONSOLE_BUILD=ON
 
 # The SDK's C library names, renamed to psyq_<name> in every binary's object (port/sdk/libc.c).

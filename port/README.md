@@ -76,8 +76,11 @@ goes to `build/port/`:
   allocate its own buffers only in `[0x80008000, 0x80010000)` (docs/port-design.md section 8).
   PSY-Z's platform layer is SDL3's, built static with no X11 or Wayland: the program is headless
   and SDL uses its offscreen driver. That keeps PSY-Z's own platform code, which task C6 needs
-  for its software renderer, instead of a second, null platform to maintain. `port/sdk/` holds
-  the glue:
+  for its software renderer, instead of a second, null platform to maintain. The program must
+  hold none of the game's bytes, and the SDK's tables are the game's too: PSY-Z makes libgte's
+  tables from their formulas, and is built without libspu's reverb presets
+  (`PSYZ_SDK_REVERB_PRESETS=OFF`), which the program passes it from main's own copy once main is
+  loaded (`port/runtime/host/main.c`). `port/sdk/` holds the glue:
   - `gte.c`: the `port_gte_*` calls of `port/include/port_gte.h` on PSY-Z's GTE, one register
     move or command at a time, as the PS1 macros do.
   - `libc.c`: the C library names the SDK defines (`port/config/sdk_libc.txt`). The build
