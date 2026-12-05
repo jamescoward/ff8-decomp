@@ -32,6 +32,7 @@ void func_8009B6B0(void);
 static void func_800C58D8(u16 *arg0, s32 arg1, s32 arg2);
 static void func_800C5848(u16 *arg0, s32 arg1, s32 arg2);
 static void func_800C599C(u16 *arg0, s32 arg1);
+void func_800C561C(BattleEffectSlot *arg0, s32 arg1, s32 arg2);
 void func_800C5D28(BattleEffectSlot *arg0);
 void func_800C5F98(BattleEffectSlot *arg0);
 void func_800C60A0(BattleEffectSlot *arg0);
@@ -101,6 +102,20 @@ typedef struct {
     /** 0x09 */ u8 unk9;
     /** 0x0A */ u16 unkA;
 } func_800C599C_unk0;
+
+typedef struct {
+    /** 0x00 */ u16 unk0;
+    /** 0x02 */ u16 unk2;
+    /** 0x04 */ u8 pad4[0x2C];
+    /** 0x30 */ u16 *unk30;
+} func_800C5758_arg0;
+
+typedef struct {
+    /** 0x00 */ u8 pad0[5];
+    /** 0x05 */ u8 unk5;
+    /** 0x06 */ u8 unk6;
+    /** 0x07 */ u8 unk7;
+} func_800C5758_unk0;
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object14", func_800C4A64);
 
@@ -225,7 +240,32 @@ INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object14", func_800C550C);
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object14", func_800C561C);
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object14", func_800C5758);
+void func_800C5758(BattleEffectSlot *arg0, s32 arg1) {
+    func_800C5758_arg0 *unk84 = (func_800C5758_arg0 *)arg0->unk084;
+    func_800C5758_unk0 *node;
+    s32 oldGroup;
+    s32 group;
+
+    if (unk84->unk30 != NULL && unk84->unk30[arg1] != 0) {
+        node = (func_800C5758_unk0 *)((u8 *)unk84->unk30 + unk84->unk30[arg1]);
+        if (node->unk5 != 0) {
+            if (node->unk6 != 8) {
+                oldGroup = node->unk7 >> 3;
+                node->unk7 = (node->unk7 + node->unk6) % ((node->unk5 + 1) * 8);
+                group = node->unk7 >> 3;
+            } else {
+                oldGroup = node->unk7;
+                node->unk7 = (node->unk7 + 1) % (node->unk5 + 1);
+                group = node->unk7;
+            }
+            if (group != oldGroup) {
+                func_800C550C(arg0, arg1, group);
+            }
+        } else {
+            func_800C561C(arg0, arg1, node->unk6);
+        }
+    }
+}
 
 static void func_800C5848(u16 *arg0, s32 arg1, s32 arg2) {
     SVECTOR vec;
