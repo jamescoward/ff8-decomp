@@ -89,6 +89,13 @@ typedef struct {
 } func_800CEE34_scratch;
 
 typedef struct {
+    /** 0x00 */ s32 unk0;
+    /** 0x04 */ u8 pad04[0x40];
+    /** 0x44 */ u16 unk44;
+    /** 0x46 */ u16 unk46;
+} func_800CEDF8_scratch;
+
+typedef struct {
     /** 0x00 */ u32 unk0;
     /** 0x04 */ u8 pad4[0x10];
 } func_800CF33C_unk58;
@@ -693,7 +700,16 @@ s32 func_800CEDBC(void) {
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object16", func_800CEDD4);
 
+#ifdef NON_MATCHING
+TSPRT *func_800CEDF8(void *arg0, TSPRT *arg1, s32 arg2, s32 arg3) {
+    func_800CEDF8_scratch *spad;
+
+    spad = (func_800CEDF8_scratch *)getScratchAddr(0xE4);
+    return drawIconClut(arg0, arg1, spad->unk44, arg2, arg3, spad->unk0, spad->unk46);
+}
+#else
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object16", func_800CEDF8);
+#endif
 
 static inline u32 func_800CEE34_unk(u32 arg0, TSPRT *arg1, s32 arg2, u32 arg3, s32 arg4) {
     u32 tag;
