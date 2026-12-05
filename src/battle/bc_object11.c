@@ -44,6 +44,8 @@ s32 func_800C42FC(void);
 #define FUNC_800BECB0_UNK_1A 0x1A
 #define FUNC_800BECB0_UNK_40 0x40
 #define FUNC_800BECB0_UNK_FF 0xFF
+#define FUNC_800BC420_UNK_100 0x100
+#define FUNC_800BC420_COUNT 80
 
 typedef struct {
     /** 0x0 */ u8 *unk0;
@@ -71,6 +73,36 @@ typedef struct {
     /** 0x0 */ s32 unk0;
     /** 0x4 */ func_800BD1B4_arg0_unk4 *unk4;
 } func_800BD1B4_arg0;
+
+typedef struct {
+    /** 0x00 */ s16 unk0;
+    /** 0x02 */ s16 unk2;
+    /** 0x04 */ SVECTOR unk4;
+    /** 0x0C */ s16 unkC;
+    /** 0x0E */ s16 unkE;
+    /** 0x10 */ MATRIX unk10;
+} func_800BC420_entry;
+
+typedef struct {
+    /** 0x00 */ union {
+        /** 0x00 */ u16 hw;
+        /** 0x00 */ u8 b;
+    } unk0;
+    /** 0x02 */ s16 unk2;
+    /** 0x04 */ u8 pad4[4];
+    /** 0x08 */ s16 unk8;
+    /** 0x0A */ s16 unkA;
+    /** 0x0C */ s16 unkC;
+    /** 0x0E */ u8 padE[2];
+    /** 0x10 */ func_800BC420_entry entries[1];
+} func_800BC420_skeleton;
+
+typedef struct {
+    /** 0x00 */ MATRIX unk0;
+    /** 0x20 */ MATRIX unk20;
+    /** 0x40 */ VECTOR unk40;
+    /** 0x50 */ SVECTOR unk50;
+} func_800BC420_work;
 
 typedef struct {
     /** 0x00 */ SVECTOR unk00;
@@ -275,13 +307,15 @@ void func_800BBE48(func_800BBE48_arg0 *arg0) {
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object11", func_800BC060);
 
-MATRIX *func_800BC3B8(MATRIX *arg0, s32 *arg1, MATRIX *arg2) {
+MATRIX *func_800BC3B8(MATRIX *arg0, VECTOR *arg1, MATRIX *arg2) {
+    // The original walks one pointer over the three components; indexing arg1 changes the code.
+    s32 *factor = &arg1->vx;
     s32 i;
     s32 j;
     s32 scale;
 
     for (i = 0; i < 3; i++) {
-        scale = *arg1++; // arg1[i] doesn't match, the original walks the pointer
+        scale = *factor++;
         for (j = 0; j < 3; j++) {
             arg2->m[j][i] = (arg0->m[j][i] * scale) >> 12;
         }
@@ -289,7 +323,80 @@ MATRIX *func_800BC3B8(MATRIX *arg0, s32 *arg1, MATRIX *arg2) {
     return arg2;
 }
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object11", func_800BC420);
+void func_800BC420(struct EffectAttachment *arg0) {
+    func_800BC420_skeleton *skeleton;
+    func_800BC420_entry *joint;
+    func_800BC420_entry *parent;
+    func_800BC420_entry *entries;
+    func_800BC420_work *work;
+    MATRIX matrices[FUNC_800BC420_COUNT];
+    VECTOR vectors[FUNC_800BC420_COUNT];
+    s16 scale;
+    s32 i;
+    s32 j;
+
+    work = func_800B3698(sizeof(func_800BC420_work));
+    skeleton = (func_800BC420_skeleton *)arg0->mesh->skeleton;
+    entries = skeleton->entries;
+    if (!(skeleton->unk0.hw & FUNC_800BC420_UNK_100)) {
+        for (i = 0; i < skeleton->unk0.b; i++) {
+            joint = &entries[i];
+            RotMatrixYXZ(&joint->unk4, &work->unk0);
+            if (joint->unk0 == -1) {
+                scale = skeleton->unk2;
+                work->unk40.vz = scale;
+                work->unk40.vy = scale;
+                work->unk40.vx = scale;
+                ScaleMatrix(&work->unk0, &work->unk40);
+                joint->unk10 = work->unk0;
+                joint->unk10.t[0] = (skeleton->unk8 * skeleton->unk2) >> 8;
+                joint->unk10.t[1] = (skeleton->unkA * skeleton->unk2) >> 8;
+                joint->unk10.t[2] = (skeleton->unkC * skeleton->unk2) >> 8;
+            } else {
+                parent = &entries[joint->unk0];
+                work->unk0.t[0] = 0;
+                work->unk0.t[1] = 0;
+                work->unk0.t[2] = parent->unk2;
+                CompMatrix(&parent->unk10, &work->unk0, &joint->unk10);
+            }
+        }
+    } else {
+        for (i = 0; i < skeleton->unk0.b; i++) {
+            joint = &entries[i];
+            RotMatrixYXZ(&joint->unk4, &work->unk0);
+            j = joint->unk0;
+            if (j == -1) {
+                scale = skeleton->unk2;
+                work->unk40.vz = scale;
+                work->unk40.vy = scale;
+                work->unk40.vx = scale;
+                func_800BC3B8(&work->unk0, &work->unk40, &matrices[i]);
+                vectors[i].vx = joint->unk4.pad * 4;
+                vectors[i].vy = joint->unkC * 4;
+                vectors[i].vz = joint->unkE * 4;
+                func_800BC3B8(&matrices[i], &vectors[i], &joint->unk10);
+                joint->unk10.t[0] = (skeleton->unk8 * skeleton->unk2) >> 8;
+                joint->unk10.t[1] = (skeleton->unkA * skeleton->unk2) >> 8;
+                joint->unk10.t[2] = (skeleton->unkC * skeleton->unk2) >> 8;
+            } else {
+                parent = &entries[j];
+                work->unk50.vx = 0;
+                work->unk50.vy = 0;
+                work->unk50.vz = parent->unk2;
+                ApplyMatrix(&parent->unk10, &work->unk50, &work->unk40);
+                joint->unk10.t[0] = work->unk40.vx + parent->unk10.t[0];
+                joint->unk10.t[1] = work->unk40.vy + parent->unk10.t[1];
+                joint->unk10.t[2] = work->unk40.vz + parent->unk10.t[2];
+                MulMatrix0(&matrices[j], &work->unk0, &matrices[i]);
+                vectors[i].vx = (vectors[j].vx * joint->unk4.pad) >> 10;
+                vectors[i].vy = (vectors[j].vy * joint->unkC) >> 10;
+                vectors[i].vz = (vectors[j].vz * joint->unkE) >> 10;
+                func_800BC3B8(&matrices[i], &vectors[i], &joint->unk10);
+            }
+        }
+    }
+    func_800B36B8(sizeof(func_800BC420_work));
+}
 
 /**
  * @brief Process entity data and optional extra pointer.
@@ -300,9 +407,9 @@ INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object11", func_800BC420);
  * @param slot Entity whose animations are stepped.
  */
 void func_800BC7D4(BattleEffectSlot *slot) {
-    func_800BC420(slot->unk060);
+    func_800BC420(&slot->unk060);
     if (slot->unk078 != NULL) {
-        func_800BC420((u8 *)slot->unk078);
+        func_800BC420(slot->unk078);
     }
 }
 
@@ -420,11 +527,11 @@ s32 func_800BD040(s32 a0, s32 a1) {
  * @param slot Entity whose animations are checked.
  */
 s32 func_800BD06C(BattleEffectSlot *slot) {
-    u8 *ptr = (u8 *)slot->unk078;
-    if (ptr != NULL) {
-        func_800BCA3C(ptr, ptr + 0xC);
+    struct EffectAttachment *attach = slot->unk078;
+    if (attach != NULL) {
+        func_800BCA3C(attach, &attach->unk00C);
     }
-    return func_800BCA3C(slot->unk060, slot->unk06C);
+    return func_800BCA3C(&slot->unk060, &slot->unk060.unk00C);
 }
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object11", func_800BD0B4);

@@ -470,7 +470,7 @@ static void func_800C6198(BattleEffectSlot *arg0) {
         }
         arg0->unk6++;
     } else if (func_800C42FC() == 0 && D_800F02F4[0] == 0) {
-        func_800BAD28(arg0->mesh);
+        func_800BAD28(arg0->unk060.mesh);
         arg0->flags = 0;
         arg0->unk5 = 0;
     }
