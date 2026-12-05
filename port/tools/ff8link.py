@@ -53,14 +53,29 @@ class Resolver:
         for b in self.chain(src):
             if b in self.bins and self.has(b, name):
                 return b
+        m = re.match(r"func_([0-9A-F]{8})$", name)
+        if m and self._own_code(src, int(m.group(1), 16), name):
+            return None
         cands = sorted(b for b in self.bins if b not in self.chain(src) and self.has(b, name))
         return self._pick(src, name, cands, "xt_" + name)
+
+    def _own_code(self, src, vram, what):
+        """True, with a report, for an address in the code of src or a binary under it that no
+        function of theirs starts at: it can't mean another binary's function."""
+        for b in self.chain(src):
+            if b in self.bins and self.bins[b].in_text(vram):
+                self.report.append("own code: %s uses %s, in %s's code, where no function of it starts"
+                                   % (src, what, b))
+                return True
+        return False
 
     def owner_of_addr(self, src, vram):
         """Which binary's function a code address used by `src` means (None: no function starts there)."""
         for b in self.chain(src):
             if vram in self.starts.get(b, {}):
                 return b
+        if self._own_code(src, vram, "0x%08X" % vram):
+            return None
         cands = sorted(b for b in self.bins if b not in self.chain(src) and vram in self.starts.get(b, {}))
         return self._pick(src, "0x%08X" % vram, cands, "xt_%08X" % vram,
                           lambda c: self.starts[c][vram])

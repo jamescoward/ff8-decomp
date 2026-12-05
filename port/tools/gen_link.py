@@ -41,9 +41,11 @@ TRAMPOLINES = os.path.join(ff8bins.ROOT, "port", "config", "trampolines.txt")
 
 
 def nm(tool, path):
-    """(defined globals, defined functions, undefined) of an object."""
+    """(defined globals, defined functions, undefined, static functions) of an object. A static
+    function is listed only if its name is unique in the object and no global has it."""
     out = subprocess.run([tool, path], capture_output=True, text=True, check=True).stdout
     defined, funcs, undefined = set(), set(), set()
+    statics = collections.Counter()
     for line in out.splitlines():
         f = line.split()
         if len(f) == 2 and f[0] == "U":
@@ -52,7 +54,10 @@ def nm(tool, path):
             defined.add(f[2])
             if f[1] in "TW":
                 funcs.add(f[2])
-    return defined, funcs, {u for u in undefined if not u.startswith("__")}
+        elif len(f) == 3 and f[1] == "t" and not f[2].startswith((".", "__")):
+            statics[f[2]] += 1
+    statics = {n for n, k in statics.items() if k == 1 and n not in defined}
+    return defined, funcs, {u for u in undefined if not u.startswith("__")}, statics
 
 
 def overlay_ids(bins):
@@ -75,8 +80,14 @@ def main():
     data = ff8bins.data_symbols(bins)
     defined, undefined = {}, {}
     for b in bins:
-        defined[b], dfuncs, undefined[b] = nm(args.nm, os.path.join(args.bin_dir, b + ".o"))
-        for n in dfuncs:
+        defined[b], dfuncs, undefined[b], statics = nm(args.nm, os.path.join(args.bin_dir, b + ".o"))
+        # A static function can be in a data table (a handler list, say): it is made global, so
+        # gen_relocs.py can point the table's word at it like any other function.
+        with open(os.path.join(args.out, "globalize_%s.txt" % b), "w") as f:
+            # objcopy fails on an empty list, so it always has a comment.
+            f.write("# static functions made global\n" + "".join(n + "\n" for n in sorted(statics)))
+        defined[b] |= statics
+        for n in dfuncs | statics:
             funcs[b].setdefault(n, None)
     report = []
     res = ff8link.Resolver(bins, funcs, defined)

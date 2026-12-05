@@ -88,7 +88,10 @@ $(PORT_OUT)/$(1)/gen/stamp: $$($(1)_BINOBJS) port/tools/gen_link.py port/tools/f
 		port/config/trampolines.txt config/ff8.yaml $(wildcard config/symbols.*.txt)
 	@$(PYTHON) port/tools/gen_link.py --nm $$($(1)_NM) --bin-dir $(PORT_OUT)/$(1)/bin --out $(PORT_OUT)/$(1)/gen
 	@touch $$@
-$(PORT_OUT)/$(1)/ns/%.o: $(PORT_OUT)/$(1)/bin/%.o $(PORT_OUT)/$(1)/gen/stamp
+$(PORT_OUT)/$(1)/gl/%.o: $(PORT_OUT)/$(1)/bin/%.o $(PORT_OUT)/$(1)/gen/stamp
+	@mkdir -p $$(dir $$@)
+	@$$($(1)_OBJCOPY) --globalize-symbols=$(PORT_OUT)/$(1)/gen/globalize_$$*.txt $$< $$@
+$(PORT_OUT)/$(1)/ns/%.o: $(PORT_OUT)/$(1)/gl/%.o
 	@mkdir -p $$(dir $$@)
 	@$$($(1)_OBJCOPY) --redefine-syms=$(PORT_OUT)/$(1)/gen/redefine_$$*.txt $$< $$@
 $(PORT_OUT)/$(1)/gen/tramp.o: $(PORT_OUT)/$(1)/gen/stamp
