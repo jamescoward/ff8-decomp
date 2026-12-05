@@ -170,6 +170,15 @@
   "status": "matched",
   "updated": "2026-12-03"
  },
+ "asm/ovl/battle/nonmatchings/bc_object10/func_800B6858": {
+  "attempts": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Moves the point D_800E3D70 towards D_800E3D78 by the given distance along their normalised difference. Adopted from branch agent-run-20261205-0132 (commit 725a8e4)."
+  ],
+  "status": "matched",
+  "updated": "2026-12-05"
+ },
  "asm/ovl/battle/nonmatchings/bc_object10/func_800B6954": {
   "attempts": 1,
   "best_diff": 0,
@@ -189,6 +198,15 @@
   ],
   "status": "matched",
   "updated": "2026-12-01"
+ },
+ "asm/ovl/battle/nonmatchings/bc_object10/func_800B6C98": {
+  "attempts": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Converts two indices into short vectors with func_800B6AF4 and blends them with LoadAverageShort12 by the given weight. Adopted from branch agent-run-20261205-0132 (commit 3cf0a06)."
+  ],
+  "status": "matched",
+  "updated": "2026-12-05"
  },
  "asm/ovl/battle/nonmatchings/bc_object10/func_800B717C": {
   "attempts": 1,
@@ -954,6 +972,15 @@
   "status": "skipped",
   "updated": "2026-12-02"
  },
+ "asm/ovl/battle/nonmatchings/bc_object13/func_800C3418": {
+  "attempts": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Steps a 15-frame state machine on a battle object: on its first step it clears one bit in the linked effect slot, then each step composes a matrix with the slot's matrix and passes a 0..ONE ramp to func_800C3014; returns 2 when the counter reaches 15. Adopted from branch agent-run-20261205-0132 (commit 1708504)."
+  ],
+  "status": "matched",
+  "updated": "2026-12-05"
+ },
  "asm/ovl/battle/nonmatchings/bc_object13/func_800C372C": {
   "attempts": 1,
   "best_diff": 0,
@@ -1094,6 +1121,15 @@
   "status": "stuck",
   "updated": "2026-11-30"
  },
+ "asm/ovl/battle/nonmatchings/bc_object14/func_800C5758": {
+  "attempts": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Advances the animation frame of one entry in an effect slot's frame table, wrapping by the entry's frame count, and switches group via func_800C550C when the group changes. Adopted from branch agent-run-20261205-0132 (commit 4ca2fbd)."
+  ],
+  "status": "matched",
+  "updated": "2026-12-05"
+ },
  "asm/ovl/battle/nonmatchings/bc_object14/func_800C5848": {
   "attempts": 1,
   "best_diff": 0,
@@ -1174,6 +1210,15 @@
   "status": "matched",
   "updated": "2026-11-30"
  },
+ "asm/ovl/battle/nonmatchings/bc_object14/func_800C60A0": {
+  "attempts": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Fades two colours of an effect slot in over 15 frames with DpqColor, then clears the slot and sets two of its flags. Adopted from branch agent-run-20261205-0132 (commit 28c38b8)."
+  ],
+  "status": "matched",
+  "updated": "2026-12-05"
+ },
  "asm/ovl/battle/nonmatchings/bc_object14/func_800C6198": {
   "attempts": 1,
   "best_diff": 0,
@@ -1183,6 +1228,15 @@
   ],
   "status": "matched",
   "updated": "2026-11-29"
+ },
+ "asm/ovl/battle/nonmatchings/bc_object14/func_800C62EC": {
+  "attempts": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Moves an effect slot 800 units out on its first frame, then over two frames after frame 15 brings it back with a small sine bump, then stops the slot. Adopted from branch agent-run-20261205-0132 (commit 46aa5b7)."
+  ],
+  "status": "matched",
+  "updated": "2026-12-05"
  },
  "asm/ovl/battle/nonmatchings/bc_object14/func_800C63D4": {
   "attempts": 1,
@@ -1273,6 +1327,15 @@
   "status": "matched",
   "updated": "2026-11-29"
  },
+ "asm/ovl/battle/nonmatchings/bc_object14/func_800C6EAC": {
+  "attempts": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Returns the angle between two vectors (from their dot product and the length of their cross product) and writes the normalised cross product to the third. Adopted from branch agent-run-20261205-0132 (commit 1fe0ab4)."
+  ],
+  "status": "matched",
+  "updated": "2026-12-05"
+ },
  "asm/ovl/battle/nonmatchings/bc_object14/func_800C7134": {
   "attempts": 1,
   "best_diff": 0,
@@ -1282,6 +1345,15 @@
   ],
   "status": "matched",
   "updated": "2026-12-03"
+ },
+ "asm/ovl/battle/nonmatchings/bc_object15/func_800C7354": {
+  "attempts": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Scales a matrix by the skeleton's halfword at offset 2 and copies it to every joint of the attachment's skeleton. Adopted from branch agent-run-20261205-0132 (commit 2aeeb25)."
+  ],
+  "status": "matched",
+  "updated": "2026-12-05"
  },
  "asm/ovl/battle/nonmatchings/bc_object15/func_800C76CC": {
   "attempts": 2,
@@ -1403,6 +1475,15 @@
   "status": "matched",
   "updated": "2026-11-30"
  },
+ "asm/ovl/battle/nonmatchings/bc_object16/func_800CBEAC": {
+  "attempts": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Particle update: draws a sprite for the particle, then moves it vertically with a decaying step, shrinks it and counts its frame down; returns 2 once the frame counter wraps. Adopted from branch agent-run-20261205-0132 (commit 64c49bf)."
+  ],
+  "status": "matched",
+  "updated": "2026-12-05"
+ },
  "asm/ovl/battle/nonmatchings/bc_object16/func_800CC360": {
   "attempts": 2,
   "best_diff": 0,
@@ -1432,6 +1513,15 @@
   ],
   "status": "matched",
   "updated": "2026-12-03"
+ },
+ "asm/ovl/battle/nonmatchings/bc_object16/func_800CE82C": {
+  "attempts": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Particle update: draws a sprite with a fixed palette row and advances its frame; returns bit 1 of a flag the sprite draw left behind. Adopted from branch agent-run-20261205-0132 (commit c94c156)."
+  ],
+  "status": "matched",
+  "updated": "2026-12-05"
  },
  "asm/ovl/battle/nonmatchings/bc_object16/func_800CED0C": {
   "attempts": 1,
@@ -1729,6 +1819,15 @@
   "status": "nonmatching",
   "updated": "2026-11-30"
  },
+ "asm/ovl/battle/nonmatchings/bc_object17/func_800D17D8": {
+  "attempts": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Intersects two rectangles held on the scratchpad and writes the intersection back to the first; returns 0 when they don't overlap, 1 otherwise or when a state value is ONE. Adopted from branch agent-run-20261205-0132 (commit 9b89c08)."
+  ],
+  "status": "nonmatching",
+  "updated": "2026-12-05"
+ },
  "asm/ovl/battle/nonmatchings/bc_object17/func_800D1940": {
   "attempts": 1,
   "best_diff": 0,
@@ -1766,6 +1865,24 @@
   ],
   "status": "nonmatching",
   "updated": "2026-11-30"
+ },
+ "asm/ovl/battle/nonmatchings/bc_object17/func_800D1F70": {
+  "attempts": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Draws up to four glyphs from an entry's byte list at 8-pixel steps, with a highlight value chosen from a flag or the entry's counters. Adopted from branch agent-run-20261205-0132 (commit d0f791b)."
+  ],
+  "status": "nonmatching",
+  "updated": "2026-12-05"
+ },
+ "asm/ovl/battle/nonmatchings/bc_object17/func_800D2044": {
+  "attempts": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Draws a leading glyph and then up to four glyphs from an entry's byte list at 8-pixel steps, highlighting them when a flag is set and the entry's count is zero. Adopted from branch agent-run-20261205-0132 (commit dcddf5b)."
+  ],
+  "status": "nonmatching",
+  "updated": "2026-12-05"
  },
  "asm/ovl/battle/nonmatchings/bc_object17/func_800D2134": {
   "attempts": 1,
@@ -2051,6 +2168,15 @@
   "status": "nonmatching",
   "updated": "2026-11-30"
  },
+ "asm/ovl/battle/nonmatchings/bc_object18/func_800D5F98": {
+  "attempts": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Tests whether either of two scratchpad rectangles, clamped to a 320 by 216 screen, overlaps the rectangle in D_80102F30; returns 1 when one does or when a scratchpad byte says to skip the test. Adopted from branch agent-run-20261205-0132 (commit 7ea2ca5)."
+  ],
+  "status": "nonmatching",
+  "updated": "2026-12-05"
+ },
  "asm/ovl/battle/nonmatchings/bc_object18/func_800D60A0": {
   "attempts": 1,
   "best_diff": 5,
@@ -2158,6 +2284,24 @@
   ],
   "status": "matched",
   "updated": "2026-12-04"
+ },
+ "asm/ovl/battle/nonmatchings/bc_object19/func_800D71DC": {
+  "attempts": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Refreshes a battle menu object: calls func_800D7110, reacts to two scratchpad flag bits (calling func_800A8CA4 or func_800D6FA8), clamps the cursor to the entry count and loads the selected entry. Adopted from branch agent-run-20261205-0132 (commit 8732bd7)."
+  ],
+  "status": "nonmatching",
+  "updated": "2026-12-05"
+ },
+ "asm/ovl/battle/nonmatchings/bc_object19/func_800D85B4": {
+  "attempts": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Draws the name of one battle command from a list at a position derived from the scratchpad origin and its row, greyed out when a flag bit is set. Adopted from branch agent-run-20261205-0132 (commit 813b18d)."
+  ],
+  "status": "nonmatching",
+  "updated": "2026-12-05"
  },
  "asm/ovl/battle/nonmatchings/bc_object19/func_800D87B8": {
   "attempts": 0,
@@ -2488,6 +2632,15 @@
   "status": "matched",
   "updated": "2026-12-04"
  },
+ "asm/ovl/battle/nonmatchings/bc_object21/func_800DEC6C": {
+  "attempts": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Draws a menu string and a frame inside a temporary clip rectangle on the scratchpad, restoring the old rectangle afterwards. Adopted from branch agent-run-20261205-0132 (commit d02283e)."
+  ],
+  "status": "nonmatching",
+  "updated": "2026-12-05"
+ },
  "asm/ovl/battle/nonmatchings/bc_object21/func_800DF16C": {
   "attempts": 1,
   "best_diff": 28,
@@ -2548,6 +2701,15 @@
   "status": "nonmatching",
   "updated": "2026-12-03"
  },
+ "asm/ovl/battle/nonmatchings/bc_object21/func_800E0370": {
+  "attempts": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Returns the width, rounded up to even, of the widest limit break name of a character, at least a minimum width from a global, plus padding. Adopted from branch agent-run-20261205-0132 (commit 522f11f)."
+  ],
+  "status": "matched",
+  "updated": "2026-12-05"
+ },
  "asm/ovl/battle/nonmatchings/bc_object22/func_800E075C": {
   "attempts": 1,
   "best_diff": 30,
@@ -2595,6 +2757,15 @@
   ],
   "status": "skipped",
   "updated": "2026-11-28"
+ },
+ "asm/ovl/battle/nonmatchings/bc_object22/func_800E1640": {
+  "attempts": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Draws a fixed glyph and then a three-digit number (with leading zeros blanked) at fixed screen positions through the scratchpad text state, then calls func_800CF4F4 on a second primitive list. Adopted from branch agent-run-20261205-0132 (commit 7c7caf5)."
+  ],
+  "status": "nonmatching",
+  "updated": "2026-12-05"
  },
  "asm/ovl/battle/nonmatchings/bc_object22/func_800E173C": {
   "attempts": 1,
