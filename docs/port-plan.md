@@ -147,6 +147,9 @@ They reject different things.
 Done when every binary compiles for both targets, and the link's list of missing functions is
 in the PR.
 
+Built: `make port` (see `port/README.md`). Every binary compiles for both targets, and
+`build/port/<target>/missing.txt` lists the functions the link needs that have no C.
+
 ### C2. Link and relocation tables
 
 Write this repository's versions of `gen_link.py` and `gen_relocs.py` for the design agreed in

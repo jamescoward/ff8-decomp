@@ -1,0 +1,90 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+# The native port's build (docs/port-plan.md phase C). Run from the repository root:
+#
+#   make port-host    32-bit Linux (gcc -m32): the fast loop
+#   make port-3ds     devkitARM (DEVKITARM, default /opt/devkitpro/devkitARM)
+#   make port         both
+#
+# (make -f port/Makefile <target> does the same without the PS1 build's setup.)
+#
+# Each decompilation file is copied into build/port/ by port/tools/portify.py (src/ and include/
+# are never modified) and compiled with port/include/port_prelude.h force-included and
+# NON_MATCHING defined. Each binary's objects are then linked into one relocatable object, and
+# port/tools/link_report.py lists the functions that still have no C:
+# build/port/<target>/missing.txt. The main RAM addresses portify.py had to wrap are listed in
+# build/port/addresses.txt. Nothing here reads the disc or asm/.
+
+PYTHON   ?= python3
+PORT_OUT := build/port
+DEVKITARM ?= /opt/devkitpro/devkitARM
+
+BUILD_MK := $(PORT_OUT)/build.mk
+-include $(BUILD_MK)
+$(BUILD_MK): config/ff8.yaml port/tools/gen_build.py FORCE
+	@$(PYTHON) port/tools/gen_build.py $@
+
+.PHONY: port port-host port-3ds FORCE
+FORCE:
+
+# PS1 semantics: signed char, wrapping arithmetic, no strict aliasing, no assumptions about
+# memcpy and friends (the game defines its own). 1998-era C: gnu89, and -fpermissive for what
+# newer compilers reject by default. Warnings are left to the PS1 build.
+DECOMP_CFLAGS := -std=gnu89 -fpermissive -O2 -fsigned-char -fwrapv -fno-strict-aliasing \
+                 -fno-delete-null-pointer-checks -fno-builtin -fcommon -ffunction-sections \
+                 -fdata-sections -w -DNON_MATCHING -DPORT \
+                 -Iport/include -I$(PORT_OUT)/include -include port_prelude.h
+
+host_CC      := gcc
+host_ARCH    := -m32 -fno-pie -fno-stack-protector
+host_LDR     := ld -m elf_i386 -r
+host_NM      := nm
+host_OBJCOPY := objcopy
+
+3ds_CC       := $(DEVKITARM)/bin/arm-none-eabi-gcc
+3ds_ARCH     := -D__3DS__ -march=armv6k -mtune=mpcore -mfloat-abi=hard -mtp=soft -marm -mword-relocations
+3ds_LDR      := $(DEVKITARM)/bin/arm-none-eabi-ld -r
+3ds_NM       := $(DEVKITARM)/bin/arm-none-eabi-nm
+3ds_OBJCOPY  := $(DEVKITARM)/bin/arm-none-eabi-objcopy
+
+PORT_CONFIG := port/tools/portify.py port/config/patches.txt port/config/addr_plain.txt
+
+# Portified copies of every header, then of each C file.
+PORT_HDRS := $(addprefix $(PORT_OUT)/,$(shell git ls-files 'include/*.h' 'src/*.h'))
+$(PORT_OUT)/include/%.h: include/%.h $(PORT_CONFIG)
+	@$(PYTHON) port/tools/portify.py $< $@ --report $@.addr
+$(PORT_OUT)/src/%.h: src/%.h $(PORT_CONFIG)
+	@$(PYTHON) port/tools/portify.py $< $@ --report $@.addr
+$(PORT_OUT)/src/%.c: src/%.c $(PORT_CONFIG)
+	@$(PYTHON) port/tools/portify.py $< $@ --report $@.addr
+
+# $(1) target, $(2) binary
+define bin_rules
+$(1)_OBJS_$(2) := $$(addprefix $(PORT_OUT)/$(1)/obj/$(2)/,$$(addsuffix .o,$$(PORT_SRCS_$(2))))
+$(PORT_OUT)/$(1)/obj/$(2)/%.o: $(PORT_OUT)/%.c $(PORT_HDRS) $(wildcard port/include/*.h) port/Makefile
+	@mkdir -p $$(dir $$@)
+	@$$($(1)_CC) $$($(1)_ARCH) $(DECOMP_CFLAGS) $$(addprefix -I$(PORT_OUT)/,$$(PORT_INCS_$(2))) \
+		-c $$< -o $$@.tmp && $$($(1)_OBJCOPY) --weaken-symbols=port/config/overrides.txt $$@.tmp $$@ && rm $$@.tmp
+$(PORT_OUT)/$(1)/bin/$(2).o: $$($(1)_OBJS_$(2))
+	@mkdir -p $$(dir $$@)
+	@$$($(1)_LDR) -o $$@ $$^
+endef
+
+# $(1) target
+define target_rules
+$$(foreach b,$$(PORT_BINS),$$(eval $$(call bin_rules,$(1),$$(b))))
+$(PORT_OUT)/$(1)/missing.txt: $$(foreach b,$$(PORT_BINS),$(PORT_OUT)/$(1)/bin/$$(b).o) port/tools/link_report.py
+	@$(PYTHON) port/tools/link_report.py --nm $$($(1)_NM) --dir $(PORT_OUT)/$(1)/bin --out $$@
+port-$(1): $(PORT_OUT)/$(1)/missing.txt $(PORT_OUT)/addresses.txt
+endef
+
+$(PORT_OUT)/addresses.txt: $(PORT_HDRS) $(foreach b,$(PORT_BINS),$(addprefix $(PORT_OUT)/,$(addsuffix .c,$(PORT_SRCS_$(b)))))
+	@cat $(addsuffix .addr,$(sort $^)) > $@
+	@echo "$@: $$(wc -l < $@) main RAM addresses wrapped by portify.py"
+
+$(eval $(call target_rules,host))
+$(eval $(call target_rules,3ds))
+
+port: port-host port-3ds
+
+.SECONDARY:

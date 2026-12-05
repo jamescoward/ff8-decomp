@@ -1,0 +1,4 @@
+# Literals in [0x80010000, 0x80200000) that are plain numbers, not main RAM addresses, so
+# port/tools/portify.py leaves them alone. Every occurrence of the literal in that file.
+#
+# Format: <path> | <literal> | <why it is a number>

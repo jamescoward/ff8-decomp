@@ -56,6 +56,47 @@ jobs:
         continue-on-error: true
         run: python3 tools/check_symbols.py | tail -n 1
 
+  # The native port compiles every binary for both of its targets. Needs no game data: the
+  # port is built from the C alone.
+  port-host:
+    name: Port (32-bit Linux)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install the 32-bit toolchain
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y gcc-multilib
+          python3 -c 'import yaml' 2>/dev/null || pip install --break-system-packages pyyaml
+
+      - name: Build
+        run: make -f port/Makefile -j$(nproc) port-host
+
+      - name: Functions the link needs that have no C
+        run: cat build/port/host/missing.txt
+
+  port-3ds:
+    name: Port (devkitARM)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    container: devkitpro/devkitarm:latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Python
+        run: |
+          apt-get update
+          apt-get install -y python3-yaml
+
+      - name: Build
+        run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          make -f port/Makefile -j$(nproc) port-3ds
+
   verify:
     name: Verify (disc)
     if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository

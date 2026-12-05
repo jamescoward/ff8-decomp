@@ -1,0 +1,44 @@
+# Exact-text replacements port/tools/portify.py makes in its copy of a file in build/port/
+# (src/ and include/ are never modified). Only for what the prelude, the PSY-Z layer and link
+# overrides can't reach.
+#
+# Format: <path> | <old text> | <new text> | <count>
+# The old text must occur exactly <count> times, so a patch that no longer applies (the
+# decompilation changed there) fails the build. \n in either text is a newline.
+
+# The port's versions of common.h's asm macros, before the inline functions that use them.
+include/common.h | static inline u32 linkPacket(u32 head, void *p) { | #include "port_common.h"\nstatic inline u32 linkPacket(u32 head, void *p) { | 1
+
+# The PS1 entry point is named main with an asm label. Natively that is the C library's main,
+# which calls ff8main.
+src/main.c | void ff8main(void) __asm__("main"); | void ff8main(void); | 1
+
+# A K&R parameter shadowed by a local, and an untyped register declaration shadowing a
+# parameter: older gcc accepted both.
+src/btl_anim.c | s32 port;\n    CardDataBlock *card;\n    s32 chanId; | s32 port;\n    CardDataBlock *card; | 1
+src/ui/window.c | static u8 getBattleEntitySubField(s32 idx, s32 offset) {\n    register idx; | static u8 getBattleEntitySubField(s32 idx, s32 offset) { | 1
+
+# Assembly in the original. Its C: the stored value is rand() times a halfword, shifted.
+src/btl_transition.c | rand();\n    __asm__ volatile ("li $7, 0x801F5000\\n"\n                      "lhu $4, 0xF0($7)\\n"\n                      "mult $2, $4\\n"\n                      "mflo $4\\n"\n                      "srl $4, $4, 15\\n"\n                      "sw $4, 0xFC($7)"\n                      : : : "$4", "$7", "memory"); | *(u32 *)PSX_ADDR(0x801F50FC) = ((u32)rand() * *(u16 *)PSX_ADDR(0x801F50F0)) >> 15; | 1
+src/btl_transition.c | __asm__ volatile ("ori $2, $0, " #n "; sb $2, 3(%0)" : : "r"(p) : "$2") | (((u8 *)(p))[3] = (n)) | 1
+src/btl_transition.c | __asm__ volatile ("lui $3, 0xE100; ori $2, $0, 7; ori $3, $3, 0x220; sb $2, 3(%0); sw $3, 0x1C(%0)" \\\n                      : : "r"(p) : "$2", "$3") | (((u8 *)(p))[3] = 7, *(u32 *)((u8 *)(p) + 0x1C) = 0xE1000220) | 1
+
+# Called before its definition with no prototype in scope, so a modern compiler takes the
+# implicit int declaration and then rejects the s16 definition.
+src/battle/bc_object1.c | #include "battle/bc_object1.h"\n | #include "battle/bc_object1.h"\ns16 func_8009B3D0(void *arg0);\n | 1
+
+# The world map moves the stack to the scratchpad around its heaviest calls. The port's stack
+# is native, so these do nothing.
+src/world/we_object0.c | #define SP_SAVE_SCRATCH(slot)                                                  \\\n    asm volatile("addu  $t0, %0, $zero\\n\\t"                                    \\\n                 "sw    $sp, 0($t0)\\n\\t"                                       \\\n                 "addiu $t0, $t0, -4\\n\\t"                                      \\\n                 "addu  $sp, $t0, $zero" : : "r"(slot) : "$8") | #define SP_SAVE_SCRATCH(slot) ((void)(slot)) | 1
+src/world/we_object0.c | #define SP_RESTORE()                                                           \\\n    asm volatile("addiu $sp, $sp, 4\\n\\t"                                       \\\n                 "lw    $sp, 0($sp)") | #define SP_RESTORE() ((void)0) | 1
+src/field/fe_object1.c | #define SCRATCH_STACK_ENTER()  | #define SCRATCH_STACK_ENTER() ((void)0)\n#define SCRATCH_STACK_ENTER_PSX()  | 1
+src/field/fe_object1.c | #define SCRATCH_STACK_LEAVE()  | #define SCRATCH_STACK_LEAVE() ((void)0)\n#define SCRATCH_STACK_LEAVE_PSX()  | 1
+
+# GTE macros a file defines for itself, as calls to the port's GTE (port/include/port_gte.h).
+# The PS1 definition is kept under another name.
+src/field/fe_object1.c | #define gte_nclip(out, sxy0, sxy1, sxy2) \\ | #define gte_nclip(out, sxy0, sxy1, sxy2) ((out) = port_gte_nclip_xy((u32)(sxy0), (u32)(sxy1), (u32)(sxy2)))\n#define gte_nclip_psx(out, sxy0, sxy1, sxy2) \\ | 1
+src/menu/menumain/menumain2.c | #define gte_ldfcdir_uniform( x ) __asm__ volatile ( | #define gte_ldfcdir_uniform( x ) port_gte_ldfcdir((u32)(x), (u32)(x), (u32)(x))\n#define gte_ldfcdir_uniform_psx( x ) __asm__ volatile ( | 1
+src/menu/menumain/menumain2b.c | #define gte_dpcs_get_rgb(result, rgb, value)  \\ | #define gte_dpcs_get_rgb(result, rgb, value) ((result) = port_gte_dpcs_rgb((u32)(rgb), (u32)(value)))\n#define gte_dpcs_get_rgb_psx(result, rgb, value)  \\ | 1
+
+# An addu pinned to a register for the match.
+src/menu/menuabl/menuabl.c | asm("addu %0, %1, %2"\n                : "=r"(newSlot)\n                : "r"(page * 11), "r"(newSel)); | newSlot = page * 11 + newSel; | 1
