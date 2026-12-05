@@ -33,6 +33,8 @@ void port_gte_ldopv2SV(u32);
 void port_gte_ldrgb(u32);
 void port_gte_ldrgb3(u32, u32, u32);
 void port_gte_ldsv(u32);
+void port_gte_ldsz3(u32, u32, u32);
+void port_gte_ldsz4(u32, u32, u32, u32);
 void port_gte_ldsxy3(u32, u32, u32);
 void port_gte_ldtr(u32, u32, u32);
 void port_gte_ldv0(u32);
@@ -69,6 +71,7 @@ void port_gte_stsxy3_ft3(u32);
 void port_gte_stsxy3_gt3(u32);
 void port_gte_stsxy3c(u32);
 void port_gte_stsz(u32);
+void port_gte_stsz3(u32, u32, u32);
 void port_gte_stszotz(u32);
 void port_gte_sttr(u32);
 
@@ -190,6 +193,14 @@ void port_gte_sttr(u32);
 #define gte_stszotz(r0) port_gte_stszotz((u32)(r0))
 #undef gte_sttr
 #define gte_sttr(r0) port_gte_sttr((u32)(r0))
+/* PSY-Q INLINE_C.H macros this repository's copy lacks, which only the C written for
+ * handwritten asm uses (src/field/14BD4.c): the PS1 build never compiles that C. */
+#undef gte_ldsz3
+#define gte_ldsz3(r0, r1, r2) port_gte_ldsz3((u32)(r0), (u32)(r1), (u32)(r2))
+#undef gte_ldsz4
+#define gte_ldsz4(r0, r1, r2, r3) port_gte_ldsz4((u32)(r0), (u32)(r1), (u32)(r2), (u32)(r3))
+#undef gte_stsz3
+#define gte_stsz3(r0, r1, r2) port_gte_stsz3((u32)(r0), (u32)(r1), (u32)(r2))
 
 /* GTE macros that src/ files define for themselves (port/config/patches.txt) */
 s32 port_gte_nclip_xy(u32 sxy0, u32 sxy1, u32 sxy2); /* NCLIP of three screen points: MAC0 */

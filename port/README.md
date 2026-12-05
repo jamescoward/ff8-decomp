@@ -23,6 +23,9 @@ goes to `build/port/`:
   fails the build. `port/config/addr_plain.txt` lists literals that look like main RAM
   addresses but are numbers. `port/config/overrides.txt` lists game functions the port
   replaces; they are weakened in the decompilation's objects.
+- A handwritten asm file (an `hasm` subsegment) is built from the C file of the same name
+  beside it, when there is one: `src/lzs.c` for `src/lzs.s`. The PS1 build never compiles
+  those.
 - Each binary's objects are linked into `build/port/<target>/bin/<binary>.o`.
   `port/tools/link_report.py` then lists what each binary needs from outside itself and the
   binaries loaded under it. `build/port/<target>/missing.txt` holds the functions that have no

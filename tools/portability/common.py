@@ -24,15 +24,16 @@ def _binaries():
         opts = dict(defaults)
         opts.update(b.get("options", {}))
         opts = {k: v.format(name=name) if isinstance(v, str) else v for k, v in opts.items()}
-        sources = []
+        sources, hasm_sources = [], []
         for seg in b["segments"]:
             if not isinstance(seg, dict):
                 continue
             for sub in seg.get("subsegments", []):
-                if isinstance(sub, list) and len(sub) >= 3 and sub[1] in SOURCE_TYPES:
+                if isinstance(sub, list) and len(sub) >= 3 and sub[1] in SOURCE_TYPES + ("hasm",):
                     path = "%s/%s.c" % (opts["src_path"], sub[2])
-                    if path not in sources and os.path.exists(os.path.join(ROOT, path)):
-                        sources.append(path)
+                    which = hasm_sources if sub[1] == "hasm" else sources
+                    if path not in which and os.path.exists(os.path.join(ROOT, path)):
+                        which.append(path)
         under = []
         for f in opts.get("symbol_addrs_path", []):
             m = re.match(r"config/symbols\.(\w+?)(?:\.private)?\.txt$", f)
@@ -43,6 +44,9 @@ def _binaries():
         params = os.path.join("include", "effect", "params", name)
         out[name] = {
             "sources": sources,
+            # C for handwritten asm (src/lzs.c next to src/lzs.s): the PS1 build assembles the
+            # .s and never sees the .c; the native port builds the .c.
+            "hasm_sources": hasm_sources,
             "elf": opts["elf_path"],
             "under": under,
             "includes": [params] if os.path.isdir(os.path.join(ROOT, params)) else [],

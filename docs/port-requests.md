@@ -34,11 +34,12 @@ Until then: the program can't run them (task C6 needs the ones the boot path cal
 | `src/field/99B8.s` | `func_800A19B8` |
 | `src/cpu.s` | `FlushInstructionCache` |
 
-The port needs C that behaves the same, in the guarded NON_MATCHING form, with the `.s` file
-still used by the PS1 build. `FlushInstructionCache` needs no C: the port defines it as doing
-nothing. The table needs a C definition or a symbol, like any other data.
+The port needs C that behaves the same, with the `.s` file still used by the PS1 build.
 
-Until then: the port has none of these.
+Answered: each `.s` file now has a C file of the same name beside it (`src/lzs.c` for
+`src/lzs.s`, and so on), with these functions and the ones they call, `D_80039418` included.
+The PS1 build assembles the `.s` and never compiles the C, since the subsegment is `hasm`; the
+port builds the C (`port/tools/gen_build.py`). `FlushInstructionCache` is empty.
 
 ## R3. Functions the link can't find anywhere
 
