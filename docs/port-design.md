@@ -196,7 +196,7 @@ relocated is left alone.
 and game code turns them into pointers after loading. `effectPoseTablesRelocate` in
 `src/effect/lib/tables.c` adds the table's own address to each entry, for example. On a
 32-bit target that works unchanged, because the base is a `psx_ram` address and the sum fits
-in the same word. No table is needed for these files. If C4's RAM comparison finds a data
+in the same word. No table is needed for these files. If C8's RAM comparison finds a data
 file with absolute PS1 addresses in it, that goes in `docs/port-requests.md` (C3) and gets
 its own section in `psxrel.bin`.
 
@@ -317,7 +317,7 @@ area, `PSX_NULLABLE(p)` on the port points a NULL `p` at `psx_ram`, which reads 
 would read there. ff9-3ds loads an optional dump of the BIOS's low 64 KiB, which a user makes
 from their own console or emulator (`ff9-3ds:port/psx/kernel.c`), because FF9's NULL reads saw
 BIOS data that changed field behaviour (`ff9-3ds:docs/decomp-requests.md` F20). FF8 starts
-with zeros and adds the same option only if C4's RAM comparison shows a difference that
+with zeros and adds the same option only if C8's RAM comparison shows a difference that
 comes from a NULL read.
 
 ## 8. Fitting the PSY-Z arena
@@ -338,7 +338,7 @@ The arena prototype (sdk-replacement.md section 6, PSY-Z `psyz/src/psyz/arena.c`
   fixed addresses. It needs one change: the port gives it a range to allocate from. Once
   PSY-Z has replaced the BIOS, nothing in FF8 should use the kernel area except reads through
   NULL, which land in its first few hundred bytes. So the allocation range is
-  `[0x8000, 0x10000)`, which leaves the low 32 KiB alone. C4 checks this with a write watch
+  `[0x8000, 0x10000)`, which leaves the low 32 KiB alone. C6 checks this with a write watch
   on the kernel area. The PSY-Z change is small and belongs upstream: an
   `Psyz_ArenaSetAllocRange(lo, hi)` beside `Psyz_ArenaInit`.
 - `Psyz_ArenaRewind` and `Psyz_ArenaUsed` keep their meaning inside that range.
@@ -369,5 +369,6 @@ The owner agreed all five recommendations (2026-12-05):
    works as long as it is unique per binary.
 
 Phase C follows ff9-3ds otherwise. C1 builds the C, C2 writes `gen_link.py`,
-`gen_relocs.py` and the no-game-data check for this layout, C3 starts the request list, and C4
-boots the host build and compares its RAM with the emulator's.
+`gen_relocs.py` and the no-game-data check for this layout, and C3 starts the request list.
+C4 and C5 give the program a runtime and the SDK, C6 boots it, and C7 and C8 add scenario
+fixtures and the RAM comparison with the emulator.

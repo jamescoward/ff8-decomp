@@ -167,12 +167,58 @@ pointers, fixed addresses, hardware access). The decompilation side answers each
 
 Written: `docs/port-requests.md`, R1 to R10, from the C1 and C2 reports.
 
-### C4. Booting on the host
+### C4. A runtime for the host program
 
-Boot the 32-bit host build to the title screen with PSY-Z's existing software backends. Add
-scenario fixtures (`ff9-3ds:docs/scenario-testing.md`) to start straight into a field, a
-battle or the world map, and a RAM comparison against the emulator at the same frame
-(`ff9-3ds:tools/ram_diff.py`), which is how ff9-3ds found most of its port bugs.
+`make port` links every binary into one program, but it has no entry point. Write the host
+`main` and the runtime around it, in `port/`:
+
+- map `psx_ram` at its fixed address (`0x02000000` on the host) and the scratchpad below it
+  (docs/port-design.md);
+- load main's data from the user's disc and apply `psxrel.bin` (`port/tools/gen_relocs.py`),
+  checking its link id against the program's;
+- load an overlay into its slot with its relocations, and set `psx_ovl_resident` so the
+  trampolines dispatch to it.
+
+The `port` names in `program.txt` (`port_*`, `psx_*`) are this task's to define.
+
+Done when the program starts, loads main and an overlay from the disc, and reaches
+`ff8main`.
+
+### C5. The SDK through PSY-Z
+
+Link PSY-Z for the functions the Psy-Q SDK supplied, so the `sdk` names in `program.txt` are
+gone. Where PSY-Z lacks one, add it there (upstream where it belongs) or list it in
+`port/README.md`. Give `Psyz_ArenaAlloc` its allocation range (docs/port-design.md, the
+kernel area).
+
+Done when `program.txt` lists only functions that have no C (R1 and R2 of
+`docs/port-requests.md`).
+
+### C6. Booting to the title screen
+
+Run the host build to the title screen with PSY-Z's software backends. The functions with no
+C that the boot path calls come first: record which ones the program reaches (a trace in the
+format of `agent/traces/`, so `tools/agent/pick.py` offers them first), and work through R1
+and R2 for them. Check with a write watch that nothing writes to the kernel area
+(docs/port-design.md).
+
+Done when the title screen draws on the host.
+
+### C7. Scenario fixtures
+
+Start straight into a field, a battle or the world map, as `ff9-3ds:docs/scenario-testing.md`
+does, so a bug in one mode doesn't need a playthrough to reach.
+
+Done when each of the three modes starts from a fixture.
+
+### C8. RAM comparison with the emulator
+
+Compare the port's `psx_ram` with the emulator's at the same frame
+(`ff9-3ds:tools/ram_diff.py`), which is how ff9-3ds found most of its port bugs. Add the
+traces of the fixtures' runs to `agent/traces/`, so `pick.py` puts their functions first.
+
+Done when a fixture runs a set number of frames with the RAM matching the emulator's,
+apart from differences listed and explained.
 
 ## Phase D: the 3DS backend (GPL, `port/`)
 
