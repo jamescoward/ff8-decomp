@@ -37,6 +37,7 @@ void func_800CF0B0(s32 arg0, RECT *arg1, RECT *arg2);
 #define FUNC_800CF1C0_UNK_1000 4096
 #define FUNC_800CF33C_FLAG_20 0x20
 #define FUNC_800CF33C_UNK_2 2
+#define FUNC_800CF38C_FLAG_40 0x40
 
 #define FUNC_800CC360_UNK_292 292
 #define FUNC_800CC360_UNK_14 14
@@ -106,6 +107,12 @@ typedef struct {
     /** 0x20 */ u8 pad20[0x38];
     /** 0x58 */ func_800CF33C_unk58 unk58[2];
 } func_800CF33C_scratch;
+
+typedef struct {
+    /** 0x00 */ u8 pad0[0x1C];
+    /** 0x1C */ s16 unk1C;
+    /** 0x1E */ u16 unk1E;
+} func_800CF38C_scratch;
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object16", func_800CA078);
 
@@ -921,7 +928,24 @@ INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object16", func_800CF33C);
  * scratchpad status halfword at gp+0x1E is set. Always calls
  * func_800A5454.
  */
+#ifdef NON_MATCHING
+void func_800CF38C(void) {
+    func_800CF38C_scratch *spad;
+
+    if (func_8009A2E0() != 0) {
+        return;
+    }
+    func_800D13CC();
+    spad = (func_800CF38C_scratch *)getScratchAddr(0xE4);
+    spad->unk1C = 0;
+    if (spad->unk1E & FUNC_800CF38C_FLAG_40) {
+        func_800D5E48();
+    }
+    func_800A5454();
+}
+#else
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object16", func_800CF38C);
+#endif
 
 /**
  * @brief Return the word value at D_800FB434.

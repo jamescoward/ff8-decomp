@@ -55,4 +55,6 @@ s32 func_800CECC8(void);
 
 void func_800CF33C(void);
 
+void func_800CF38C(void);
+
 #endif /* BATTLE_BC_OBJECT16_H */
