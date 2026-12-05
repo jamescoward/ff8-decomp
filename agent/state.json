@@ -1679,6 +1679,16 @@
   "status": "skipped",
   "updated": "2026-11-28"
  },
+ "asm/ovl/battle/nonmatchings/bc_object16/func_800CF630": {
+  "attempts": 2,
+  "best_diff": 729,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "out of time before round 2"
+  ],
+  "status": "stuck",
+  "updated": "2026-12-05"
+ },
  "asm/ovl/battle/nonmatchings/bc_object17/func_800D05D0": {
   "attempts": 0,
   "notes": [
@@ -1802,14 +1812,15 @@
   "updated": "2026-12-03"
  },
  "asm/ovl/battle/nonmatchings/bc_object17/func_800D13CC": {
-  "attempts": 2,
-  "best_diff": 84,
+  "attempts": 3,
+  "best_diff": 53,
   "model": "deepseek-v4.1-flash",
   "notes": [
    "gp_scratch NON_MATCHING attempt: batch was stopped by the 2-hour background limit during try 2; review had rejected every earlier round",
-   "Everything lines up except the scratchpad access: the target reads the halfword at $gp+0x1E directly, while C has to materialize 0x1F800390 into a register (saving/spilling it) and that one extra register shifts entry/mask from s0/s1 to s1/s0. Calls, arguments, stores, switch arms and the countdown "
+   "Everything lines up except the scratchpad access: the target reads the halfword at $gp+0x1E directly, while C has to materialize 0x1F800390 into a register (saving/spilling it) and that one extra register shifts entry/mask from s0/s1 to s1/s0. Calls, arguments, stores, switch arms and the countdown ",
+   "Iterates the battle's registered entries and switches on each entry's command value to toggle a scratchpad flag, update a per-entry mask word, and call the matching setup/teardown routines."
   ],
-  "status": "stuck",
+  "status": "nonmatching",
   "updated": "2026-12-05"
  },
  "asm/ovl/battle/nonmatchings/bc_object17/func_800D15B4": {
@@ -2596,11 +2607,12 @@
   "updated": "2026-11-30"
  },
  "asm/ovl/battle/nonmatchings/bc_object20/func_800DCC08": {
-  "attempts": 1,
-  "best_diff": 288,
+  "attempts": 3,
+  "best_diff": 317,
   "model": "deepseek-v4.1-flash",
   "notes": [
-   "The C covers the whole function and its real differences from the asm are fixed (the third func_800DC928, signed /4096 rotation, tpage word 0xE1000620, addPrimFast, full-word VZ), but it cannot reproduce the handwritten 0x130-byte frame from a 0xA8-byte C frame. equiv.py's remaining diffs are the to"
+   "The C covers the whole function and its real differences from the asm are fixed (the third func_800DC928, signed /4096 rotation, tpage word 0xE1000620, addPrimFast, full-word VZ), but it cannot reproduce the handwritten 0x130-byte frame from a 0xA8-byte C frame. equiv.py's remaining diffs are the to",
+   "out of time before round 2"
   ],
   "status": "stuck",
   "updated": "2026-12-05"
