@@ -592,3 +592,16 @@ Decisions made during the run:
 - Shared headers: `include/battle.h` (slot flag defines), `include/psxsdk/libgpu.h` (`get_ofs`, `get_cs`, `get_ce`), and several `include/battle/*.h`. `make split EFFECTS=all && make verify EFFECTS=all` matched at the end.
 - Copies: `tools/dedup/propagate.py` found nothing to copy; every match this run is in the battle overlay.
 - Cost: pi $1.50, review $9.02 (batches only), so $0.42 per matched function.
+
+## Run summary (2026-12-05, run 20)
+
+- Adopted branch agent-run-20261205-0733 (which had already merged agent-run-20261205-0132; neither had a pull request). It brought 11 matches (func_800C3418, func_800CBEAC, func_800B6858, func_800C7354, func_800C60A0, func_800C5758, func_800B6C98, func_800CE82C, func_800E0370, func_800C62EC, func_800C6EAC) and 8 NON_MATCHING `$gp` scratchpad blocks (func_800E1640, func_800D5F98, func_800D2044, func_800D71DC, func_800DEC6C, func_800D85B4, func_800D17D8, func_800D1F70), all from deepseek-v4.1-flash. Their state and pilot rows were never committed, so this run recorded them in `agent/state.json` from the commits; their costs are unknown.
+- Functions given to workers this run: 10 distinct in 3 batches and 1 hint round, all to deepseek-v4.1-flash through pi, all in the battle overlay. 2 matched (func_800BC420, and func_800BD0B4 in the hint round), 6 went in as NON_MATCHING (func_800CEDF8 `gp_scratch`; func_800BCF6C, func_800BCA3C, func_800C675C, func_800CF38C, func_800D13CC `port_c`), 2 stuck (func_800DCC08, best diff 288 and 317; func_800CF630, 0x8FC bytes, best 729).
+- Matches per model: deepseek-v4.1-flash 2 of 10.
+- Match rate by size: under 0x100, 0 of 2 tried (both NON_MATCHING scratchpad functions); 0x100-0x300, 1 of 3 (the hint round); larger, 1 of 5.
+- The hint round matched func_800BD0B4, which review had rejected twice before: the struct work for func_800BC420 (BattleEffectSlot at 0x60 is now a struct EffectAttachment with its state at 0x0C) removed the casts review objected to. Neither second flash run nor a repeat batch turned a first-run miss into a match.
+- Review: the driver's Opus fixer cleaned func_800C675C (raw buffer address now `PSX_RAM`) and func_800BC420 before acceptance. Common rejection causes: invented names in type names and locals, function-named defines for game values. The orchestrator's check of the batch commits found nothing to revert.
+- Shared headers: `include/battle.h` (EffectAttachment gained its state at 0x0C; BattleEffectSlot's 0x60-0x73 became one EffectAttachment), `include/psxsdk/libgte.h` (ApplyMatrix prototype) and several `include/battle/*.h`. `make split EFFECTS=all && make verify EFFECTS=all` matched.
+- Portability: 7 baseline entries the new prototypes and types fixed were removed.
+- Port: the host program now builds (the container needed `g++-multilib` and the `port/psyz` submodule), but `host_trace.py` reached no function without C: after 60 seconds it was still running, repeating `open_track_at_cd_pos: no track found for sector 826` with the .cue and with the raw .bin. No `agent/traces/host_boot.txt` was written. `pick.py stats`: functions on the port's path with no C: 65. All 10 of this run's functions were on the port's path.
+- Cost: pi $1.96, review $6.49 (batches and hint round), so $4.23 per matched function, or $1.06 per function given C.
