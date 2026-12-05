@@ -160,7 +160,7 @@ void effectAnimSlotAnchorMid(EffectEntity *entity, SVECTOR *out) {
  */
 void effectUpdateModelBounds(EffectEntity *entity) {
     BattleEffectSlot *slot = &D_800EF2D0[entity->unk02D];
-    EffectSkeleton *skeleton = slot->mesh->skeleton;
+    EffectSkeleton *skeleton = slot->unk060.mesh->skeleton;
     EffectJoint *joint = skeleton->joints;
     EffectBoundsScratch *b = func_800B3698(sizeof(EffectBoundsScratch));
     SVECTOR *bounds;

@@ -85,6 +85,20 @@ typedef struct {
     /** 0x16 */ s16 unk16;
 } func_800C3FE8_arg0;
 
+typedef struct {
+    /** 0x00 */ u8 pad0[0xC];
+    /** 0x0C */ BattleEffectSlot *unkC;
+    /** 0x10 */ u8 unk10;
+    /** 0x11 */ u8 pad11[1];
+    /** 0x12 */ u8 unk12;
+    /** 0x13 */ u8 unk13;
+} func_800C3418_arg0;
+
+typedef struct {
+    /** 0x00 */ MATRIX unk0;
+    /** 0x20 */ func_800BB1B4_arg1 unk20;
+} func_800C3418_buf;
+
 s32 func_800C372C(s16 arg0);
 // No source file owns this address yet, so the prototype stays here.
 s32 func_8013EE04(void);
@@ -92,7 +106,8 @@ void func_800C3998(s16, s16);
 s32 func_800C39F8(s32 arg0, u8 **arg1);
 void func_800C3C0C(s32 arg0);
 s32 func_800C3EFC(func_800C3EFC_arg0 *arg0);
-s32 func_800C3418(s32);
+s32 func_800C3418(func_800C3418_arg0 *arg0);
+void func_800C3014(func_800C3418_arg0 *arg0, MATRIX *arg1, func_800BB1B4_arg1 *arg2, s32 arg3);
 static s32 func_800C3FE8(func_800C3FE8_arg0 *arg0);
 static void func_800C443C(u8 *arg0, s32 arg1, s32 arg2);
 
@@ -235,7 +250,28 @@ INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object13", func_800C3014);
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object13", func_800C3104);
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object13", func_800C3418);
+s32 func_800C3418(func_800C3418_arg0 *arg0) {
+    func_800C3418_buf *buf = func_800B3698(sizeof(func_800C3418_buf));
+    u8 count;
+    s32 value;
+
+    switch (arg0->unk12) {
+    case 0:
+        arg0->unkC->unk07C &= ~(1 << arg0->unk10);
+        arg0->unk13 = 0;
+        arg0->unk12++;
+        /* fallthrough */
+    case 1:
+        CompMatrix(&D_800F02C8, &arg0->unkC->mtx, &buf->unk0);
+        value = (arg0->unk13 << 12) / 15;
+        func_800C3014(arg0, &buf->unk0, &buf->unk20, value);
+        break;
+    }
+    func_800B36B8(sizeof(func_800C3418_buf));
+    count = arg0->unk13 + 1;
+    arg0->unk13 = count;
+    return (count >= 15) << 1;
+}
 
 /**
  * @brief Allocate a handler via func_800B2C58 and initialize its fields.

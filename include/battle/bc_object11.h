@@ -116,16 +116,15 @@ u8 *func_800BB084(u8 *tim);
  */
 s32 func_800BC060(void *slot, u8 *buf, s32 mode, s32 head);
 
-MATRIX *func_800BC3B8(MATRIX *arg0, s32 *arg1, MATRIX *arg2);
+MATRIX *func_800BC3B8(MATRIX *arg0, VECTOR *arg1, MATRIX *arg2);
 
-/** @brief Step @p anim by one frame. */
-void func_800BC420(u8 *anim);
+void func_800BC420(struct EffectAttachment *arg0);
 
 void func_800BC7D4(struct BattleEffectSlot *slot);
 
 s32 func_800BD06C(struct BattleEffectSlot *slot);
 
-void func_800BD0B4(struct BattleEffectSlot *slot, u8 arg1);
+void func_800BD0B4(struct BattleEffectSlot *slot, s16 arg1);
 
 void func_800BD260(void);
 
@@ -142,9 +141,9 @@ s32 func_800BD464(void);
 s32 func_800BECB0(func_800BECB0_arg0 *arg0);
 
 /** @brief Report whether @p anim can be posed at an explicit frame. */
-s32 func_800BCA3C(u8 *anim, u8 *state);
+s32 func_800BCA3C(struct EffectAttachment *anim, struct EffectAttachment_unk00C *state);
 
-/** @brief Pose @p anim at @p frame. */
-void func_800BCF6C(u8 *anim, u8 *state, s16 frame);
+/** @brief Pose @p arg0 at @p arg2. */
+void func_800BCF6C(struct EffectAttachment *arg0, struct EffectAttachment_unk00C *arg1, s16 arg2);
 
 #endif /* BATTLE_BC_OBJECT11_H */

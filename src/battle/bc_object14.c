@@ -7,17 +7,19 @@
 #include "battle/bc_object11.h"
 #include "battle/bc_object13.h"
 #include "battle/bc_object14.h"
+#include "battle/bc_object17.h"
 #include "battle/bc_object9.h"
 #include "psxsdk/libapi.h"
+#include "psxsdk/libetc.h"
 #include "item.h"
 
-
-extern u8 D_800FA4FC[];
+extern s32 D_800FA4FC; // holds an address as a word, like D_800FA5F0, which it is compared against
 extern s32 *D_800E662C[];
 extern u8 D_800FA4F8[];
 extern DRAWENV D_800FA508[2];
 extern DISPENV D_800FA5C0[2];
 extern BattleGfx D_800F1BE8[2];
+extern CVECTOR D_800E3F74;
 extern u8 D_800E3F78;
 extern u8 D_80106000[];
 extern s16 D_800FA504[];
@@ -27,14 +29,26 @@ extern u8 D_800F02F4[];
 void sndEnableReverb(s32);
 void sndDisableReverb(s32);
 void func_8009B6B0(void);
+
+// Each D_800F1BE8 buffer is one ordering table of this many words.
+#define BATTLE_OT_LEN 4386
+#define BATTLE_SCREEN_CENTER_X 160
+#define BATTLE_SCREEN_CENTER_Y 108
+// How much D_800FA4F8 drops each frame before the display is switched.
+#define FUNC_800C675C_FADE_STEP 16
+// Bytes of primitive buffer per frame, with and without BATTLE_STATE_UNK080.
+#define FUNC_800C675C_BUF_SIZE_UNK080 0x24000
+#define FUNC_800C675C_BUF_SIZE 0x1C000
+
 static void func_800C58D8(u16 *arg0, s32 arg1, s32 arg2);
 static void func_800C5848(u16 *arg0, s32 arg1, s32 arg2);
 static void func_800C599C(u16 *arg0, s32 arg1);
+void func_800C561C(BattleEffectSlot *arg0, s32 arg1, s32 arg2);
 void func_800C5D28(BattleEffectSlot *arg0);
 void func_800C5F98(BattleEffectSlot *arg0);
 void func_800C60A0(BattleEffectSlot *arg0);
 static void func_800C6198(BattleEffectSlot *arg0);
-void func_800C62EC(BattleEffectSlot *arg0);
+static void func_800C62EC(BattleEffectSlot *arg0);
 static void func_800C6DB4(s32 level, s32 colour);
 
 typedef struct {
@@ -99,6 +113,20 @@ typedef struct {
     /** 0x09 */ u8 unk9;
     /** 0x0A */ u16 unkA;
 } func_800C599C_unk0;
+
+typedef struct {
+    /** 0x00 */ u16 unk0;
+    /** 0x02 */ u16 unk2;
+    /** 0x04 */ u8 pad4[0x2C];
+    /** 0x30 */ u16 *unk30;
+} func_800C5758_arg0;
+
+typedef struct {
+    /** 0x00 */ u8 pad0[5];
+    /** 0x05 */ u8 unk5;
+    /** 0x06 */ u8 unk6;
+    /** 0x07 */ u8 unk7;
+} func_800C5758_unk0;
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object14", func_800C4A64);
 
@@ -223,7 +251,32 @@ INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object14", func_800C550C);
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object14", func_800C561C);
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object14", func_800C5758);
+void func_800C5758(BattleEffectSlot *arg0, s32 arg1) {
+    func_800C5758_arg0 *unk84 = (func_800C5758_arg0 *)arg0->unk084;
+    func_800C5758_unk0 *node;
+    s32 oldGroup;
+    s32 group;
+
+    if (unk84->unk30 != NULL && unk84->unk30[arg1] != 0) {
+        node = (func_800C5758_unk0 *)((u8 *)unk84->unk30 + unk84->unk30[arg1]);
+        if (node->unk5 != 0) {
+            if (node->unk6 != 8) {
+                oldGroup = node->unk7 >> 3;
+                node->unk7 = (node->unk7 + node->unk6) % ((node->unk5 + 1) * 8);
+                group = node->unk7 >> 3;
+            } else {
+                oldGroup = node->unk7;
+                node->unk7 = (node->unk7 + 1) % (node->unk5 + 1);
+                group = node->unk7;
+            }
+            if (group != oldGroup) {
+                func_800C550C(arg0, arg1, group);
+            }
+        } else {
+            func_800C561C(arg0, arg1, node->unk6);
+        }
+    }
+}
 
 static void func_800C5848(u16 *arg0, s32 arg1, s32 arg2) {
     SVECTOR vec;
@@ -400,7 +453,26 @@ void func_800C5E68(BattleEffectSlot *arg0) {
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object14", func_800C5F98);
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object14", func_800C60A0);
+void func_800C60A0(BattleEffectSlot *arg0) {
+    s32 scale;
+
+    if (arg0->unk6 < 15) {
+        scale = arg0->unk6 * ONE / 15;
+        SetFarColor(0, 0, 0);
+        DpqColor(&D_800E3F74, scale, &arg0->unk028.cv);
+        arg0->unk028.cv.cd = 2;
+        DpqColor(&D_800E3E80, scale, &arg0->unk02C.cv);
+        arg0->unk02C.cv.cd = 50;
+    } else {
+        arg0->unk028.word = 0;
+        arg0->unk5 = 0;
+        arg0->flags |= BATTLE_SLOT_FLAG_UNK04;
+        arg0->unk02 |= BATTLE_SLOT_UNK02_FLAG_UNK80;
+    }
+    if (!(D_800EEC5C & BATTLE_STATE_UNK001)) {
+        arg0->unk6++;
+    }
+}
 
 static void func_800C6198(BattleEffectSlot *arg0) {
     if (arg0->unk6 == 0) {
@@ -411,7 +483,7 @@ static void func_800C6198(BattleEffectSlot *arg0) {
         }
         arg0->unk6++;
     } else if (func_800C42FC() == 0 && D_800F02F4[0] == 0) {
-        func_800BAD28(arg0->mesh);
+        func_800BAD28(arg0->unk060.mesh);
         arg0->flags = 0;
         arg0->unk5 = 0;
     }
@@ -441,7 +513,32 @@ void func_800C624C(BattleEffectSlot *a0) {
     }
 }
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object14", func_800C62EC);
+static void func_800C62EC(BattleEffectSlot *arg0) {
+    s32 frame = arg0->unk6;
+
+    if (frame < 15) {
+        if (frame == 0) {
+            arg0->pos.vz = arg0->unk18 + 800;
+        }
+    } else {
+        // Reusing frame for the angle is needed for the match, a second local
+        // does not give the same registers.
+        frame -= 15;
+        if (frame < 2) {
+            s32 half;
+            s32 off;
+
+            half = ((frame + 1) << 12) / 2;
+            off = (-(half * 800) >> 12) + 800;
+            arg0->pos.vz = arg0->unk18 + off;
+            arg0->pos.vy = -(rsin(half / 2) * 100) >> 12;
+        } else {
+            arg0->unk5 = 0;
+            arg0->pos.vz = arg0->unk18;
+        }
+    }
+    arg0->unk6++;
+}
 
 s32 func_800C63D4(BattleEffectSlot *arg0, s32 arg1) {
     arg0->unk5 = arg1;
@@ -528,8 +625,7 @@ void func_800C65A8(void) {
     SetDefDrawEnv(&D_800FA508[1], 320, 0, 320, 216);
     SetDefDispEnv(&D_800FA5C0[1], 0, 0, 320, 216);
     setRECT(&D_800FA5C0[1].screen, 0, 12, 256, 216);
-    // Each buffer is one ordering table of 4386 words.
-    ClearOTagR(D_800F1BE8[0].unk0000, 4386);
+    ClearOTagR(D_800F1BE8[0].unk0000, BATTLE_OT_LEN);
     D_800FA5F0 = (s32)D_80106000; // the original keeps this address in the word
     D_800FA4F8[0] = 0;
     D_800FA5E8 = &D_800F1BE8[D_800E3F78];
@@ -562,7 +658,60 @@ void func_800C674C(void) {
     *(u8 *)D_800FA4F8 = 2;
 }
 
+#ifdef NON_MATCHING
+void func_800C675C(void) {
+    if (D_800EEC5C & BATTLE_STATE_UNK004) {
+        // The ordering table entry is passed on as the start of a P_TAG chain.
+        func_800D0970((P_TAG *)&D_800FA5E8->unk0000[2], &D_800FA508[D_800E3F78 ^ 1], D_800E3F7C);
+    }
+    if (D_800EEC5C & BATTLE_STATE_UNK008) {
+        VSync(1);
+        DrawSync(0);
+        VSync(1);
+    }
+    if (D_800EEC5C & BATTLE_STATE_UNK004) {
+        func_800D09F0(D_800E3F7C, &D_800FA5C0[D_800E3F78 ^ 1], &D_800FA508[D_800E3F78 ^ 1], &D_800FA508[D_800E3F78]);
+        D_800E3F80 = VSync(1);
+        if (D_800FA4F8[0] != 0) {
+            if (D_800FA4F8[0] > FUNC_800C675C_FADE_STEP) {
+                D_800FA4F8[0] -= FUNC_800C675C_FADE_STEP;
+            } else {
+                SetDispMask(D_800FA4F8[0] & 1);
+                D_800FA4F8[0] = 0;
+            }
+        }
+        ClearImage(&D_800FA508[D_800E3F78 ^ 1].clip, 0, 0, 0);
+    }
+    func_800B3330();
+    func_800C45FC();
+    if (D_800EEC5C & BATTLE_STATE_UNK008) {
+        func_800BAEE8();
+        SetDrawStp(&D_800F1B98, 1);
+        DrawPrim(&D_800F1B98);
+        DrawSync(0);
+    }
+    if (D_800EEC5C & BATTLE_STATE_UNK004) {
+        DrawOTag(&D_800F1BE8[D_800E3F78].unk0000[BATTLE_OT_LEN - 1]);
+        SetGeomScreen(D_800FA500);
+        SetGeomOffset(D_800FA504[0] + BATTLE_SCREEN_CENTER_X, D_800FA504[1] + BATTLE_SCREEN_CENTER_Y);
+        D_800FA504[1] = 0;
+        D_800FA504[0] = 0;
+    }
+    D_800E3F78 ^= 1;
+    ClearOTagR(D_800F1BE8[D_800E3F78].unk0000, BATTLE_OT_LEN);
+    // D_800FA5F0 and D_800FA4FC keep these buffer addresses as words, as the original does.
+    if (D_800EEC5C & BATTLE_STATE_UNK080) {
+        D_800FA5F0 = (s32)PSX_RAM(u8, 0x801A0000) + D_800E3F78 * FUNC_800C675C_BUF_SIZE_UNK080;
+        D_800FA4FC = D_800FA5F0 + FUNC_800C675C_BUF_SIZE_UNK080;
+    } else {
+        D_800FA5F0 = (s32)D_80106000 + D_800E3F78 * FUNC_800C675C_BUF_SIZE;
+        D_800FA4FC = D_800FA5F0 + FUNC_800C675C_BUF_SIZE;
+    }
+    D_800FA5E8 = &D_800F1BE8[D_800E3F78];
+}
+#else
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object14", func_800C675C);
+#endif
 
 /**
  * @brief Compute the difference between D_800FA4FC and D_800FA5F0.
@@ -570,7 +719,7 @@ INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object14", func_800C675C);
  * @return D_800FA4FC - D_800FA5F0.
  */
 s32 func_800C6A8C(void) {
-    return *(s32 *)D_800FA4FC - D_800FA5F0;
+    return D_800FA4FC - D_800FA5F0;
 }
 
 static func_800C6AA4_arg2 *func_800C6AA4(P_TAG *arg0, RECT *arg1, func_800C6AA4_arg2 *arg2) {
@@ -685,7 +834,17 @@ void func_800C6DEC(BattleEffectSlot *arg0, SVECTOR *arg1) {
     arg1->pad = arg0->unk024;
 }
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object14", func_800C6EAC);
+s32 func_800C6EAC(VECTOR *arg0, VECTOR *arg1, VECTOR *arg2) {
+    s32 dot;
+    VECTOR unused; // never used, but the compiled code only matches the original with it
+    s32 angle;
+
+    dot = (arg0->vx * arg1->vx + arg0->vy * arg1->vy + arg0->vz * arg1->vz) >> 12;
+    OuterProduct12(arg0, arg1, arg2);
+    angle = ratan2(SquareRoot12((arg2->vx * arg2->vx + arg2->vy * arg2->vy + arg2->vz * arg2->vz) >> 12), dot);
+    VectorNormal(arg2, arg2);
+    return angle;
+}
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object14", func_800C6F88);
 

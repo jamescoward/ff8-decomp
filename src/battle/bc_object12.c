@@ -451,7 +451,7 @@ static s32 func_800C0BB8(func_800C0BB8_work *arg0) {
 s32 func_800C0CB8(BattleEffectSlot *arg0, s32 arg1) {
     s16 *table;
 
-    table = arg0->mesh->unk00C.s;
+    table = arg0->unk060.mesh->unk00C.s;
     if (table[0] < arg1 || table[arg1] == 0) {
         return 0;
     }
@@ -471,7 +471,7 @@ s32 func_800C0CB8(BattleEffectSlot *arg0, s32 arg1) {
 s32 func_800C0D00(s32 a0) {
     u16 *table;
     D_800F1A5C->unk0 = a0;
-    table = D_800F1A54->mesh->unk00C.u;
+    table = D_800F1A54->unk060.mesh->unk00C.u;
     a0 &= 0xFF;
     return (s32)table + table[a0];
 }
@@ -531,7 +531,7 @@ static u8 *func_800C0DB0(BattleEffectSlot *arg0, u8 *arg1, s32 arg2) {
             func_800C90D0(arg0, *arg1++, mask, &work->unk8.unk0);
         }
     } else if (flags & FUNC_800C0DB0_FLAG_10) {
-        count = arg0->mesh->skeleton->count;
+        count = arg0->unk060.mesh->skeleton->count;
         // The cast is needed for the match: it makes both divisions unsigned (divu).
         D_800F1A50 = (D_800F1A50 + (u32)func_80023D04() % (count - 1) + 1) % count;
         mask = FUNC_800C0DB0_FLAG_800;
@@ -617,10 +617,10 @@ void func_800C26B0(BattleEffectSlot *arg0) {
     u16 flags;
 
     D_800F1A54 = arg0;
-    D_800F1A58 = arg0->unk06C;
+    D_800F1A58 = &arg0->unk060.unk00C.unk0.b;
     entity = arg0->unk074;
     D_800F1A5C = entity;
-    table = arg0->mesh->unk00C.u;
+    table = arg0->unk060.mesh->unk00C.u;
     if (entity->unk2B != 0 && !(arg0->unk02 & FUNC_800C26B0_SLOT_FLAG_UNK08)) {
         start = (s32)table + table[entity->unk2B];
         D_800F1A68 = entity->unk30;
@@ -629,7 +629,7 @@ void func_800C26B0(BattleEffectSlot *arg0) {
     D_800F1A68 = D_800F1A5C->unk4;
     do {
         entity = D_800F1A5C;
-        table = arg0->mesh->unk00C.u;
+        table = arg0->unk060.mesh->unk00C.u;
         start = (s32)table + table[entity->unk0];
         cursor = start + entity->unk2E;
         if (entity->unk2C & EFFECT_STRUCT_FLAG_UNK01) {

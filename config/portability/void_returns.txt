@@ -2,7 +2,6 @@
 # See tools/portability/void_returns.py and tools/portability/run.py. Remove a line once its
 # finding is fixed; don't add lines for new code.
 battle func_800AD564 src/battle/bc_object6.c # returning func_800B0398's pointer needs battle/bc_object9.h, and including it here changes the code (see decl_check.txt)
-battle func_800B8798 src/battle/bc_object10.c # returns the list node or NULL in $v0; writing both returns changes the code
 battle func_800CFF2C src/battle/bc_object17.c # ends in applyButtonRemapTranslation, whose declarations disagree (u16 vs int, see narrow_args.txt)
 battle func_800CFF54 src/battle/bc_object17.c # ends in applyButtonRemapTranslation, whose declarations disagree (u16 vs int, see narrow_args.txt)
 battle func_800CFF7C src/battle/bc_object17.c # ends in applyButtonRemapTranslation, whose declarations disagree (u16 vs int, see narrow_args.txt)

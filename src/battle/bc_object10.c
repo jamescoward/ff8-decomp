@@ -84,9 +84,9 @@ extern u8 D_800E3D2C[];
 extern u8 D_800E3D3C[];
 extern u8 D_800F05C8[];
 extern s16 D_800F0290[];
-extern u8 D_800F02F8[];
-extern u8 D_800F0308[];
-extern u8 D_800F0408[];
+extern func_800B8798_arg0 D_800F02F8;
+extern func_800B88A0_arg0 D_800F0308;
+extern func_800B8754_entry D_800F0408[];
 extern s16 D_800F02EA;
 extern s16 D_800F02B8;
 extern s16 D_800FA500;
@@ -120,10 +120,11 @@ void func_800B8314(void);
 void func_800B7D58(s16 *arg0, s16 *arg1, float *arg2, s32 arg3);
 s32 func_800B7FD4(s16 arg0, s16 *arg1, s16 *arg2, float *arg3, s32 arg4);
 void func_800BABC0(u8 *arg0, u32 arg1);
-s32 func_800B8B60(s32 a0, s32 *a1);
+s32 func_800B8B60(func_800B88A0_arg0 *a0, func_800B8A98_Node **a1);
 void *func_8013E000(s32);
 void func_800B5748(BattleEffectSlot *arg0, s32 arg1);
 static void func_800B59CC(BattleEffectSlot *arg0, s32 arg1);
+static void func_800B6858(s32 arg0);
 static func_800B7C48_vec *func_800B8248(s16 arg0, s16 *arg1, s16 *arg2, s16 *arg3, s16 *arg4, s32 arg5,
                                          float *arg6, float *arg7, float *arg8, func_800B7C48_vec *arg9);
 
@@ -178,35 +179,6 @@ void func_800B5EC8(func_800B6334_arg0 *arg0);
 void func_800B6100(func_800B6334_arg0 *arg0);
 static void func_800B6270(func_800B6334_arg0 *arg0);
 
-typedef struct func_800B872C_arg0 {
-    /** 0x00 */ s32 unk0;
-    /** 0x04 */ s32 unk4;
-} func_800B872C_arg0;
-
-typedef struct func_800B8A98_Node {
-    /** 0x00 */ struct func_800B8A98_Node *unk0;
-    /** 0x04 */ s32 unk4;
-} func_800B8A98_Node;
-
-typedef struct func_800B88A0_arg0 {
-    /** 0x00 */ s32 unk0;
-    /** 0x04 */ s32 unk4;
-    /** 0x08 */ func_800B8A98_Node unk8[1];
-} func_800B88A0_arg0;
-
-typedef struct func_800B8754_entry {
-    /** 0x00 */ u8 unk0;
-    /** 0x01 */ u8 unk1;
-    /** 0x02 */ u8 pad2[0xA];
-} func_800B8754_entry;
-
-typedef struct func_800B8798_arg0 {
-    /** 0x00 */ func_800B88A0_arg0 *unk0;
-    /** 0x04 */ func_800B8A98_Node *unk4;
-    /** 0x08 */ func_800B8754_entry *unk8;
-    /** 0x0C */ s16 unkC;
-} func_800B8798_arg0;
-
 typedef struct func_800B8810_arg0 {
     /** 0x00 */ s32 unk0;
     /** 0x04 */ func_800B8A98_Node *unk4;
@@ -229,12 +201,25 @@ typedef struct func_800B6AF4_work {
     /** 0x08 */ MATRIX unk8;
 } func_800B6AF4_work;
 
+typedef struct func_800B6C98_work {
+    /** 0x00 */ union {
+        SVECTOR sv;
+        u16 half[4];
+    } unk0;
+    /** 0x08 */ union {
+        SVECTOR sv;
+        u16 half[4];
+    } unk8;
+} func_800B6C98_work;
+
 s32 func_800B724C(func_800B789C_node *arg0);
 
 func_800B8A98_Node *func_800B88A0(func_800B88A0_arg0 *arg0);
 func_800B8A98_Node *func_800B890C(func_800B88A0_arg0 *arg0);
 s32 func_800B8944(func_800B88A0_arg0 *arg0, func_800B8A98_Node **arg1, s32 arg2);
 s32 func_800B89F4(func_800B88A0_arg0 *arg0, func_800B8A98_Node **arg1, s32 arg2, s32 arg3);
+s32 func_800B8A98(func_800B88A0_arg0 *arg0, func_800B8A98_Node **arg1, s32 arg2);
+func_800B8754_entry *func_800B8B28(func_800B88A0_arg0 *a0, func_800B8A98_Node **a1, s32 a2);
 
 static func_800B8754_entry *func_800B8754(func_800B8798_arg0 *arg0);
 static void func_800B8B98(s32 arg0, func_800B8A98_Node **arg1);
@@ -275,6 +260,7 @@ typedef struct func_800B96EC_arg1 {
 
 static D_800F05F0_Entry *func_800B96EC(D_800F05F0_Entry *arg0, func_800B96EC_arg1 *arg1);
 static void func_800B6AF4(u16 *arg0, u16 *arg1, u16 *arg2, u8 arg3, u16 *arg4, u16 *arg5, u16 *arg6);
+static void func_800B6C98(u16 *arg0, u8 arg1, u8 arg2, s32 arg3, SVECTOR *arg4);
 
 typedef struct func_800B6764_arg0 {
     /** 0x00 */ u8 unk0;
@@ -821,7 +807,19 @@ void func_800B67D4(void) {
     D_800F02B8 = D_800F02A0;
 }
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object10", func_800B6858);
+static void func_800B6858(s32 arg0) {
+    VECTOR *vec;
+
+    vec = func_800B3698(sizeof(VECTOR));
+    vec->vx = D_800E3D70.vx - D_800E3D78.vx;
+    vec->vy = D_800E3D70.vy - D_800E3D78.vy;
+    vec->vz = D_800E3D70.vz - D_800E3D78.vz;
+    VectorNormal(vec, vec);
+    D_800E3D70.vx += (vec->vx * arg0) >> 12;
+    D_800E3D70.vy += (vec->vy * arg0) >> 12;
+    D_800E3D70.vz += (vec->vz * arg0) >> 12;
+    func_800B36B8(sizeof(VECTOR));
+}
 
 void func_800B6954(void) {
     func_800B6954_work *work;
@@ -902,7 +900,15 @@ static void func_800B6AF4(u16 *arg0, u16 *arg1, u16 *arg2, u8 arg3, u16 *arg4, u
     func_800B36B8(sizeof(func_800B6AF4_work));
 }
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object10", func_800B6C98);
+static void func_800B6C98(u16 *arg0, u8 arg1, u8 arg2, s32 arg3, SVECTOR *arg4) {
+    func_800B6C98_work *work;
+
+    work = func_800B3698(sizeof(func_800B6C98_work));
+    func_800B6AF4(arg0, arg0 + 1, arg0 + 2, arg1, work->unk0.half, &work->unk0.half[1], &work->unk0.half[2]);
+    func_800B6AF4(arg0, arg0 + 1, arg0 + 2, arg2, work->unk8.half, &work->unk8.half[1], &work->unk8.half[2]);
+    LoadAverageShort12(&work->unk0.sv, &work->unk8.sv, 0x1000 - arg3, arg3, arg4);
+    func_800B36B8(sizeof(func_800B6C98_work));
+}
 
 /**
  * @brief Decode a compressed index value.
@@ -1074,7 +1080,7 @@ INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object10", func_800B8314);
  */
 u8 *func_800B84C8(void) {
     u8 *buf;
-    func_800B86C0(D_800F02F8, D_800F0308, D_800F0408, 0x1E);
+    func_800B86C0(&D_800F02F8, &D_800F0308, D_800F0408, 0x1E);
     buf = D_800F05C8;
     func_800B2A00(buf, D_800F0578, 0x14, 4);
     func_800B2A84(buf, func_800B8314);
@@ -1106,19 +1112,22 @@ INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object10", func_800B8564);
  * @param a2 Data array pointer.
  * @param a3 Number of entries.
  */
-void func_800B86C0(u8 *a0, u8 *a1, u8 *a2, s32 a3) {
-    *(s32 *)a0 = (s32)a1;
-    *(s32 *)(a0 + 4) = 0;
-    *(s32 *)(a0 + 8) = (s32)a2;
-    *(u16 *)(a0 + 0xC) = a3;
+void func_800B86C0(func_800B8798_arg0 *a0, func_800B88A0_arg0 *a1, func_800B8754_entry *a2, s32 a3) {
+    func_800B8754_entry *ptr;
+    s32 i;
+
+    a0->unk0 = a1;
+    a0->unk4 = NULL;
+    a0->unk8 = a2;
+    a0->unkC = a3;
     func_800B8870(a1, a3);
     if (a3 > 0) {
-        s32 i = 0;
-        u8 *ptr = a2;
+        i = 0;
+        ptr = a2;
         do {
-            ptr[1] = 0;
+            ptr->unk1 = 0;
             i++;
-            ptr += 0xC;
+            ptr++;
         } while (i < a3);
     }
 }
@@ -1127,7 +1136,7 @@ void func_800B86C0(u8 *a0, u8 *a1, u8 *a2, s32 a3) {
 void func_800B8BEC(s32 arg0);
 void func_800B8E2C(s32 arg0);
 
-int func_800B872C(func_800B872C_arg0 *arg0) {
+int func_800B872C(func_800B8798_arg0 *arg0) {
     return func_800B8B60(arg0->unk0, &arg0->unk4);
 }
 
@@ -1163,13 +1172,15 @@ static func_800B8754_entry *func_800B8754(func_800B8798_arg0 *arg0) {
  * @param a0 Pointer to entity data.
  * @param a1 Tag byte to store at result offset 1.
  */
-void func_800B8798(func_800B8798_arg0 *a0, s32 a1) {
-    func_800B8754_entry *entry = func_800B8754(a0);
+void *func_800B8798(func_800B8798_arg0 *a0, s32 a1) {
+    u8 *result;
 
-    if (entry != NULL) {
-        u8 *result = (u8 *)func_800B8944(a0->unk0, &a0->unk4, (s32)entry); // The list node keeps the entry pointer in an integer field.
+    result = (u8 *)func_800B8754(a0);
+    if (result != NULL) {
+        result = (u8 *)func_800B8944(a0->unk0, &a0->unk4, (s32)result); // The list node keeps the entry pointer in an integer field.
         result[1] = a1;
     }
+    return result;
 }
 
 /**
@@ -1177,8 +1188,8 @@ void func_800B8798(func_800B8798_arg0 *a0, s32 a1) {
  *
  * @param a0 Pointer to a structure with a word at +0 and data at +4.
  */
-int func_800B87E4(s32 *a0) {
-    return func_800B8B28(*a0, (s32)a0 + 4, 1);
+func_800B8754_entry *func_800B87E4(func_800B8798_arg0 *a0) {
+    return func_800B8B28(a0->unk0, &a0->unk4, 1);
 }
 
 /**
@@ -1195,9 +1206,9 @@ void func_800B8810(func_800B8810_arg0 *arg0) {
  *
  * @param a0 Pointer to a structure with a word at +0 and data at +4.
  */
-void func_800B8838(s32 *a0) {
-    u8 *result = (u8 *)func_800B8A98(*a0, (s32)a0 + 4, 1);
-    if (result != 0) {
+void func_800B8838(func_800B8798_arg0 *a0) {
+    u8 *result = (u8 *)func_800B8A98(a0->unk0, &a0->unk4, 1);
+    if (result != NULL) {
         result[1] = 0;
     }
 }
@@ -1210,16 +1221,18 @@ void func_800B8838(s32 *a0) {
  * @param a0 Pointer to the list structure.
  * @param count Number of entries to initialize.
  */
-void func_800B8870(u8 *a0, s32 count) {
+void func_800B8870(func_800B88A0_arg0 *a0, s32 count) {
     s32 i = 1;
-    *(s32 *)a0 = 0;
-    *(s32 *)(a0 + 4) = count;
+    func_800B8A98_Node *node;
+
+    a0->unk0 = 0;
+    a0->unk4 = count;
     if (count > 0) {
-        a0 += 8;
+        node = a0->unk8;
         do {
-            *(s32 *)(a0 + 4) = 0;
+            node->unk4 = 0;
             i++;
-            a0 += 8;
+            node++;
         } while (i <= count);
     }
 }
@@ -1321,7 +1334,7 @@ s32 func_800B89F4(func_800B88A0_arg0 *arg0, func_800B8A98_Node **arg1, s32 arg2,
     return 0;
 }
 
-s32 func_800B8A98(s32 arg0, func_800B8A98_Node **arg1, s32 arg2) {
+s32 func_800B8A98(func_800B88A0_arg0 *arg0, func_800B8A98_Node **arg1, s32 arg2) {
     func_800B8A98_Node *prev;
     func_800B8A98_Node *victim;
     s32 result;
@@ -1356,12 +1369,12 @@ s32 func_800B8A98(s32 arg0, func_800B8A98_Node **arg1, s32 arg2) {
  * @param a2 Mode parameter for func_800B88E0.
  * @return Word at result+4 if found, or 0.
  */
-s32 func_800B8B28(s32 a0, func_800B8A98_Node **a1, s32 a2) {
+func_800B8754_entry *func_800B8B28(func_800B88A0_arg0 *a0, func_800B8A98_Node **a1, s32 a2) {
     func_800B8A98_Node *result = func_800B88E0(*a1, a2);
     if (result != NULL) {
-        return result->unk4;
+        return (func_800B8754_entry *)result->unk4;
     }
-    return 0;
+    return NULL;
 }
 
 /**
@@ -1374,20 +1387,20 @@ s32 func_800B8B28(s32 a0, func_800B8A98_Node **a1, s32 a2) {
  * @param a1 Pointer to the start of the linked list (double indirection).
  * @return Number of nodes after the first two, or 0 if list is too short.
  */
-s32 func_800B8B60(s32 a0, s32 *a1) {
+s32 func_800B8B60(func_800B88A0_arg0 *a0, func_800B8A98_Node **a1) {
     s32 count = 0;
-    a1 = *(s32 **)a1;
-    if (a1 == 0) {
+    func_800B8A98_Node *node = *a1;
+    if (node == NULL) {
         return count;
     }
-    a1 = *(s32 **)a1;
-    if (a1 == 0) {
+    node = node->unk0;
+    if (node == NULL) {
         return count;
     }
     do {
-        a1 = *(s32 **)a1;
+        node = node->unk0;
         count++;
-    } while (a1 != 0);
+    } while (node != NULL);
     return count;
 }
 

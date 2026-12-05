@@ -49,9 +49,17 @@ void func_800D0760(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 
 s32 func_800D0EF8(void);
 
+s32 func_800D121C(s32 a0);
+
+void func_800D13CC(void);
+
 void func_800D08E4(s32 arg0);
 
 void func_800D0904(P_TAG *arg0);
+
+void func_800D0970(P_TAG *arg0, DRAWENV *arg1, s32 arg2);
+
+void func_800D09F0(s32 arg0, DISPENV *arg1, DRAWENV *arg2, DRAWENV *arg3);
 
 void *func_800D15B4(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 
@@ -68,6 +76,14 @@ TSPRT *func_800D2F14(u32 *arg0, TSPRT *arg1, void *arg2, s32 arg3);
 struct func_800D1E74_arg2;
 
 TSPRT *func_800D1E74(void *arg0, TSPRT *arg1, struct func_800D1E74_arg2 *arg2, s32 arg3, s32 arg4);
+
+struct func_800D1F70_arg2;
+
+TSPRT *func_800D1F70(u32 *arg0, TSPRT *arg1, struct func_800D1F70_arg2 *arg2, s32 arg3, s32 arg4);
+
+struct func_800D2044_arg2;
+
+TSPRT *func_800D2044(u32 *arg0, TSPRT *arg1, struct func_800D2044_arg2 *arg2, s32 arg3, s32 arg4);
 
 TSPRT *func_800D2464(u32 *arg0, TSPRT *arg1, u32 arg2, u32 arg3);
 

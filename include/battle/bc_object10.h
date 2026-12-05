@@ -15,6 +15,31 @@ typedef struct {
     /** 0x0 */ s16 unk6 : 10;
 } func_800B717C_arg1;
 
+typedef struct func_800B8A98_Node {
+    /** 0x00 */ struct func_800B8A98_Node *unk0;
+    /** 0x04 */ s32 unk4;
+} func_800B8A98_Node;
+
+typedef struct func_800B88A0_arg0 {
+    /** 0x00 */ s32 unk0;
+    /** 0x04 */ s32 unk4;
+    /** 0x08 */ func_800B8A98_Node unk8[1];
+} func_800B88A0_arg0;
+
+typedef struct func_800B8754_entry {
+    /** 0x00 */ u8 unk0;
+    /** 0x01 */ u8 unk1;
+    /** 0x02 */ s16 unk2;
+    /** 0x04 */ u8 pad4[8];
+} func_800B8754_entry;
+
+typedef struct func_800B8798_arg0 {
+    /** 0x00 */ func_800B88A0_arg0 *unk0;
+    /** 0x04 */ func_800B8A98_Node *unk4;
+    /** 0x08 */ func_800B8754_entry *unk8;
+    /** 0x0C */ s16 unkC;
+} func_800B8798_arg0;
+
 extern u8 *D_800F085C;
 extern u8 D_800F1A24;
 extern SVECTOR D_800E3D70;
@@ -45,18 +70,20 @@ s32 func_800B5528(SVECTOR *arg0, SVECTOR *arg1);
 */
 SoundCmd* func_800B8564(s16, u8);
 
-void func_800B86C0(u8 *a0, u8 *a1, u8 *a2, s32 a3);
+void func_800B86C0(func_800B8798_arg0 *a0, func_800B88A0_arg0 *a1, func_800B8754_entry *a2, s32 a3);
 
-struct func_800B8798_arg0;
+void *func_800B8798(func_800B8798_arg0 *a0, s32 a1);
 
-void func_800B8798(struct func_800B8798_arg0 *a0, s32 a1);
+s32 func_800B872C(func_800B8798_arg0 *arg0);
+func_800B8754_entry *func_800B87E4(func_800B8798_arg0 *arg0);
+void func_800B8838(func_800B8798_arg0 *arg0);
 
 struct func_800B6334_arg0;
 
 void func_800B6334(struct func_800B6334_arg0 *arg0);
 
 /** @brief Initialize a linked-list array of @p count entries at @p a0. */
-void func_800B8870(u8 *a0, s32 count);
+void func_800B8870(func_800B88A0_arg0 *a0, s32 count);
 
 /** @brief Allocate a handler for @c func_800B8BEC and store its parameters. */
 void func_800B8F4C(s32 a0);

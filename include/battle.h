@@ -825,10 +825,27 @@ void func_800D0608(void); /* bc_object17: overlay VSync handler (RENDER_BATTLE) 
  * Records the effect overlays share with battle.bin
  * ---------------------------------------------------------------- */
 
+struct EffectAttachment_unk00C {
+    /* 0x00 */ union {
+        /* 0x00 */ u32 word;
+        /* 0x00 */ u16 hw;
+        /* 0x00 */ u8 b;
+        struct {
+            /* 0x00 */ u16 pad00;
+            /* 0x02 */ s16 unk2;
+        } half;
+    } unk0;
+    /* 0x04 */ s16 unk4;
+    /* 0x06 */ u8 unk6;
+    /* 0x07 */ u8 unk7;
+};
+
 /** @brief A second skeleton hung off a battle slot. */
 struct EffectAttachment {
     /* 0x00 */ u8 pad000[0x4];
     /* 0x04 */ struct EffectMesh *mesh;
+    /* 0x08 */ u8 pad008[0x4];
+    /* 0x0C */ struct EffectAttachment_unk00C unk00C;
 };
 
 typedef struct {
@@ -896,10 +913,7 @@ typedef struct BattleEffectSlot {
     /* 0x3C */ s16 unk03C;         /**< Its distance above @c unk036 sizes the draw list. */
     /* 0x3E */ u8 pad03E[0x40 - 0x3E];
     /* 0x40 */ MATRIX mtx;         /**< Pose the effect's render matrices start from. */
-    /* 0x60 */ u8 unk060[0x64 - 0x60];
-    /* 0x64 */ struct EffectMesh *mesh;
-    /* 0x68 */ u8 pad068[0x6C - 0x68];
-    /* 0x6C */ u8 unk06C[0x74 - 0x6C];
+    /* 0x60 */ struct EffectAttachment unk060;
     /* 0x74 */ EffectStruct* unk074;         /**< The battle entity behind the slot;
                                         its @c 0x2C halfword carries the flags. */
     /* 0x78 */ struct EffectAttachment *unk078;

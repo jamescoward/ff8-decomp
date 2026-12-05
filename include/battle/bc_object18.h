@@ -53,6 +53,7 @@ TSPRT *func_800D365C(u32 *arg0, TSPRT *arg1);
 void func_800D3EE8(void);
 void func_800D3F78(void);
 void func_800D4038(s32 arg0);
+s32 func_800D40EC(void);
 void func_800D475C(void);
 
 TSPRT *func_800D5580(void *arg0, TSPRT *arg1, BattleCommand *arg2, u8 *arg3);

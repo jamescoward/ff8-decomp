@@ -2018,7 +2018,7 @@ s32 func_800B3960(BattleEffectSlot *slot, s32 id, s32 arg2, SVECTOR *out) {
     }
     scratch = func_800B3698(sizeof(func_800B3960_scratch));
     // EffectSkeleton has no signed halfword at 0 or byte table at 4, so this view is needed
-    skeleton = (func_800B3960_skeleton *)slot->mesh->skeleton;
+    skeleton = (func_800B3960_skeleton *)slot->unk060.mesh->skeleton;
     joint = skeleton->unk10;
     if (id >= FUNC_800B3960_UNK_F0) {
         if (slot->unk4 != FUNC_800B3960_UNK_8F) {
@@ -2076,8 +2076,7 @@ EffectMesh *func_800B3B54(BattleEffectSlot *arg0, EffectMesh *arg1, func_800B3B5
     arg1[0].unk008 = (u8 *)arg2 + arg2->unk4;
     // arg2 holds byte offsets of its tables, measured from arg2 itself
     arg1[0].unk00C.u = (u16 *)((u8 *)arg2 + arg2->unk8);
-    // unk060 holds other layouts elsewhere, so the attachment view is cast here
-    func_800B3AE8((struct EffectAttachment *)arg0->unk060, arg1++, FUNC_800B3AE8_FLAG_4 | FUNC_800B3AE8_FLAG_8);
+    func_800B3AE8(&arg0->unk060, arg1++, FUNC_800B3AE8_FLAG_4 | FUNC_800B3AE8_FLAG_8);
 
     if (arg0->unk078 != NULL) {
         arg1[0].unk008 = (u8 *)arg2 + arg2->unkC;

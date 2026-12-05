@@ -465,20 +465,20 @@ void effectRenderModel(EffectRender *render) {
 
     effectRenderSetPose(render, slot);
     if (render->unk0DA != 0xFF) {
-        func_800BC420(slot->unk060);
-    } else if (func_800BCA3C(slot->unk060, slot->unk06C) != 0) {
-        func_800BCF6C(slot->unk060, slot->unk06C, render->unk0D8);
+        func_800BC420(&slot->unk060);
+    } else if (func_800BCA3C(&slot->unk060, &slot->unk060.unk00C) != 0) {
+        func_800BCF6C(&slot->unk060, &slot->unk060.unk00C, render->unk0D8);
     }
     CompMatrix(&D_800F02C8, &render->unk014, &render->unk034);
     if (!(slot->flags & BATTLE_SLOT_FLAG_UNK20)) {
         *render->unk00C = func_800BC060(slot, D_800FA5E8->unk4040, 0x10, *render->unk00C);
     }
     effectRenderFaceCamera(render);
-    effectRenderMesh(slot->mesh, D_800FA5E8->ot, 4, render);
+    effectRenderMesh(slot->unk060.mesh, D_800FA5E8->ot, 4, render);
     if (slot->unk078 != NULL) {
         effectRenderMesh(slot->unk078->mesh, D_800FA5E8->ot, 4, render);
     }
     if (render->unk0DA != 0xFF) {
-        func_800BC420(slot->unk060);
+        func_800BC420(&slot->unk060);
     }
 }

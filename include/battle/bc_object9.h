@@ -151,6 +151,8 @@ void func_800B3650(MATRIX *m);
 
 void func_800B34B0(void);
 
+void func_800B3330(void);
+
 /**
  * @brief Read the point @p id out of @p slot's model into @p out.
  *
