@@ -72,6 +72,11 @@ def short(name):
     return "main" if name == MAIN else name
 
 
+def full(name):
+    """A binary's name as binaries() keys it, from its name or short name ("main")."""
+    return MAIN if name == "main" else name
+
+
 def group(name):
     """A binary's name for baseline keys: every effect overlay is `effect`, since they share code
     and a finding in shared code shows up in each one built."""
@@ -101,13 +106,14 @@ def load_baseline(check):
     return out
 
 
-def report(check, findings, argv=None):
+def report(check, findings, argv=None, in_scope=None):
     """Print the findings (key, detail) and exit.
 
     With --baseline, only findings missing from the baseline count, and baseline entries that
     no longer match anything are listed so they can be removed (a check that reads built ELFs
     can't see the effect overlays that weren't built, so these don't fail). Exit status 1 on
-    any finding that counts."""
+    any finding that counts. in_scope(key), when given, says which baseline entries the run
+    could have found, for a run limited to some binaries."""
     argv = sys.argv[1:] if argv is None else argv
     seen = {}
     for key, detail in findings:
@@ -119,7 +125,7 @@ def report(check, findings, argv=None):
         return 1 if seen else 0
     base = load_baseline(check)
     new = sorted(k for k in seen if k not in base)
-    stale = sorted(k for k in base if k not in seen)
+    stale = sorted(k for k in base if k not in seen and (in_scope is None or in_scope(k)))
     for k in new:
         print("new: " + seen[k])
         print("     baseline key: " + k)

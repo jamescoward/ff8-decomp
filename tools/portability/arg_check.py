@@ -272,7 +272,7 @@ def sdk_functions():
 def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--baseline", action="store_true", help="fail only on findings not in the baseline")
-    ap.add_argument("--bin", help="only report this binary")
+    ap.add_argument("--bin", help="only scan this binary and the ones it loads")
     ap.add_argument("--why", help="explain one function's reads (needs --bin)")
     ap.add_argument("-j", type=int, default=os.cpu_count() or 1)
     a = ap.parse_args(argv)
@@ -280,6 +280,13 @@ def main(argv=None):
     if not built:
         sys.exit("arg_check: no built ELFs, run make build first")
     binaries = common.binaries()
+    in_scope = None
+    if a.bin:
+        a.bin = common.full(a.bin)
+        if a.bin not in built:
+            sys.exit("arg_check: %s isn't built" % a.bin)
+        built = [b for b in built if b == a.bin or b in binaries[a.bin]["under"]]
+        in_scope = lambda key: key.split()[1] == common.group(a.bin)  # noqa: E731
     funcs, words = {}, {}
     for b in built:
         funcs[b] = load_funcs(binaries[b]["elf"])
@@ -341,7 +348,7 @@ def main(argv=None):
             if r and max(r) + 1 > n and callee not in lib:
                 findings.append((f"CALL {g} {callee} {where.split(':')[0]}",
                                  f"CALL {common.short(b):12} {where}: {callee}() gets {n} args, reads {max(r) + 1}"))
-    return common.report("arg_check", findings, ["--baseline"] if a.baseline else [])
+    return common.report("arg_check", findings, ["--baseline"] if a.baseline else [], in_scope)
 
 
 if __name__ == "__main__":

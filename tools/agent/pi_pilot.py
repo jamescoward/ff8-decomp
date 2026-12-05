@@ -359,8 +359,8 @@ def check_match(item, warnings_before):
         if eq.returncode:
             problems.append("tools/portability/equiv.py finds the C behaving differently from "
                             "the asm:\n%s" % eq.stdout)
-    port = run(["python3", "tools/portability/run.py"], stdout=subprocess.PIPE,
-               stderr=subprocess.STDOUT)
+    port = run(["python3", "tools/portability/run.py", "--bin", item["binary"]],
+               stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
     if port.returncode:
         problems.append("the portability checks found new problems; fix them in the C, as each "
                         "check's docstring in tools/portability/ says:\n%s" %
@@ -441,7 +441,8 @@ def fix_system_prompt():
         "ask for.\n"
         "- After each change run `make verify-<binary>`; it must report Match for that "
         "binary. Run `python3 tools/agent/lint.py --base HEAD`; it must report no errors. "
-        "Run `python3 tools/portability/run.py`; it must report no new findings.\n"
+        "Run `python3 tools/portability/run.py --bin <binary>`; it must report no new "
+        "findings.\n"
         "- Don't run git commands other than `git diff`, and don't run make full or make "
         "split.\n"
         "- If a finding can't be fixed without losing the match, leave it as it is and "
@@ -483,8 +484,9 @@ def fix(item, findings, fix_cmd, timeout, log_path):
     """Have the fixer apply a reviewer's findings to a change that matches. Returns
     (exit status or None on timeout, cost in dollars). The caller checks the result."""
     prompt = "\n\n".join([
-        "## Function\n\n%s in %s (binary %s, so run `make verify-%s`)" % (
-            item["name"], item["file"], item["binary"], item["binary"]),
+        "## Function\n\n%s in %s (binary %s, so run `make verify-%s` and "
+        "`python3 tools/portability/run.py --bin %s`)" % (
+            item["name"], item["file"], item["binary"], item["binary"], item["binary"]),
         "## Review findings\n\n" + findings,
         "## The change so far\n\n```diff\n" + run(
             ["git", "diff", "HEAD", "--", "src", "include", "Makefile"],

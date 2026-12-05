@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """List functions declared `void` whose callers use $v0 after the call.
 
-    python3 tools/portability/void_returns.py [--baseline] [-j N]
+    python3 tools/portability/void_returns.py [--baseline] [--bin NAME] [-j N]
 
 Needs a built tree (`make build`). On the PS1 such code works, and matches, because $v0 still
 holds whatever the function's last callee returned. A port compiled for another CPU loses that
@@ -94,12 +94,20 @@ def v0_readers(lines):
 def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--baseline", action="store_true", help="fail only on findings not in the baseline")
+    ap.add_argument("--bin", help="only scan this binary")
     ap.add_argument("-j", type=int, default=os.cpu_count() or 1)
     args = ap.parse_args(argv)
 
     built = common.built_binaries()
     if not built:
         sys.exit("void_returns: no built ELFs, run make build first")
+    in_scope = None
+    if args.bin:
+        b = common.full(args.bin)
+        if b not in built:
+            sys.exit("void_returns: %s isn't built" % args.bin)
+        built = [b]
+        in_scope = lambda key: key.split()[0] == common.group(b)  # noqa: E731
     defs, decls, _implicit, _errors = decl_check.collect(args.j)
     void_decls = defaultdict(set)  # binary -> names a file of that binary declares void
     for (loc, name), (bins, _tus, ret, _p, _v) in decls.items():
@@ -124,7 +132,7 @@ def main(argv=None):
                 findings.append(("%s %s %s" % (common.group(b), callee, where),
                                  "%-12s %-28s %3d caller(s): %s; %s" % (
                                      common.short(b), callee, len(sites), shown, "; ".join(why[:2]))))
-    return common.report("void_returns", findings, ["--baseline"] if args.baseline else [])
+    return common.report("void_returns", findings, ["--baseline"] if args.baseline else [], in_scope)
 
 
 if __name__ == "__main__":

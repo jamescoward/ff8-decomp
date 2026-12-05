@@ -100,8 +100,9 @@ every function as before.
      "NON_MATCHING, guarded");
    - runs pi up to twice, 3 rounds each and at most 40 minutes in all. The second run
      carries on from pi's `permuter/<name>/base.c`;
-   - after each round checks scope, lint, `make verify-<binary>` and the warning count, has
-     Opus review a passing change, and sends anything that fails back to pi;
+   - after each round checks scope, lint, `make verify-<binary>`, the warning count and
+     `tools/portability/run.py --bin <binary>`, has Opus review a passing change, and sends
+     anything that fails back to pi;
    - commits what passes, one commit per function, and records every function in
      `agent/state.json` and as a row of `agent/pilot.md`, with its cost. It reverts what
      doesn't pass.
@@ -166,6 +167,20 @@ every function as before.
 7. Use `skipped` for functions that need something the loop can't do (a config or splat
    change, a struct that touches many files), and say why in the note:
    `python3 tools/agent/pick.py record <key> --status skipped --note "<why>"`.
+8. Portability baselines. Workers can't edit `config/portability/`, so two things fall to you
+   once the batches are done:
+   - A function the driver reverted because `tools/portability/run.py` found something new.
+     Read the finding and the check's docstring. If the C can fix it, give the function a
+     hint round (step 4) that says how. Add it to the baseline only if you have checked that
+     the fix loses the match: one line, the `baseline key:` run.py printed, then ` # ` and
+     why. Commit it by itself ("Baseline <check> finding in <function>"), run the function
+     again with `--key`, and list the line in the pull request. Otherwise record the
+     function as `stuck` with the finding in the note.
+   - Entries this run fixed. Run `python3 tools/portability/run.py` over the whole tree (it
+     takes a few minutes with every effect overlay built). For each `not found, remove ...`
+     line whose key names a file this run changed, delete that line from the baseline, and
+     commit the deletions together ("Remove fixed portability baseline entries"). Leave the
+     other `not found` lines: they can come from overlays that aren't built.
 
 Never run two drivers at once.
 
