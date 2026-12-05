@@ -20,6 +20,7 @@ extern u8 D_800FA4F8[];
 extern DRAWENV D_800FA508[2];
 extern DISPENV D_800FA5C0[2];
 extern BattleGfx D_800F1BE8[2];
+extern CVECTOR D_800E3F74;
 extern u8 D_800E3F78;
 extern u8 D_80106000[];
 extern s16 D_800FA504[];
@@ -442,7 +443,26 @@ void func_800C5E68(BattleEffectSlot *arg0) {
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object14", func_800C5F98);
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object14", func_800C60A0);
+void func_800C60A0(BattleEffectSlot *arg0) {
+    s32 scale;
+
+    if (arg0->unk6 < 15) {
+        scale = arg0->unk6 * ONE / 15;
+        SetFarColor(0, 0, 0);
+        DpqColor(&D_800E3F74, scale, &arg0->unk028.cv);
+        arg0->unk028.cv.cd = 2;
+        DpqColor(&D_800E3E80, scale, &arg0->unk02C.cv);
+        arg0->unk02C.cv.cd = 50;
+    } else {
+        arg0->unk028.word = 0;
+        arg0->unk5 = 0;
+        arg0->flags |= BATTLE_SLOT_FLAG_UNK04;
+        arg0->unk02 |= BATTLE_SLOT_UNK02_FLAG_UNK80;
+    }
+    if (!(D_800EEC5C & BATTLE_STATE_UNK001)) {
+        arg0->unk6++;
+    }
+}
 
 static void func_800C6198(BattleEffectSlot *arg0) {
     if (arg0->unk6 == 0) {
