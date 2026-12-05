@@ -2,6 +2,7 @@
 #include "game.h"
 #include "battle.h"
 #include "gamestate.h"
+#include "battle/bc_object4.h"
 #include "battle/bc_object7.h"
 #include "battle/bc_object16.h"
 #include "battle/bc_object18.h"
@@ -17,6 +18,11 @@
 #define FUNC_800D706C_COUNT 4
 #define FUNC_800D706C_NAME_PADDING 14
 #define FUNC_800D706C_BOX_PADDING 21
+
+#define FUNC_800D85B4_FLAG_3_2 0x02
+
+#define FUNC_800D71DC_FLAG_4000 0x4000
+#define FUNC_800D71DC_FLAG_2000 0x2000
 
 typedef struct {
     /** 0x00 */ u8 unk0;
@@ -35,6 +41,29 @@ typedef struct {
     /** 0x1C */ u8 pad1C[8];
     /** 0x24 */ func_800D706C_arg0 *unk24;
 } func_800D7110_arg0;
+
+typedef struct {
+    /** 0x00 */ u8 pad00[4];
+    /** 0x04 */ u8 unk04;
+    /** 0x05 */ u8 pad05[3];
+    /** 0x08 */ u8 unk08;
+    /** 0x09 */ u8 pad09[2];
+    /** 0x0B */ u8 unk0B;
+    /** 0x0C */ u8 unk0C;
+    /** 0x0D */ u8 pad0D[0xB];
+    /** 0x18 */ u8 unk18;
+    /** 0x19 */ u8 pad19[4];
+    /** 0x1D */ u8 unk1D;
+    /** 0x1E */ u8 pad1E[6];
+    /** 0x24 */ func_800D706C_arg0 *unk24;
+} func_800D71DC_arg0;
+
+typedef struct {
+    /** 0x00 */ u8 unk0;
+    /** 0x01 */ u8 unk1;
+    /** 0x02 */ u8 unk2;
+    /** 0x03 */ u8 unk3;
+} func_800D85B4_arg2;
 
 void func_800D6D80(s32 arg0, s32 arg1);
 static s32 func_800D706C(func_800D706C_arg0 *arg0);
@@ -115,6 +144,17 @@ typedef struct {
     /** 0x44 */ s16 unk44;
     /** 0x46 */ s16 unk46;
 } func_800D8CB4_scratch;
+
+typedef struct {
+    /** 0x00 */ u8 pad00[0x34];
+    /** 0x34 */ s16 unk34;
+    /** 0x36 */ s16 unk36;
+} func_800D85B4_scratch;
+
+typedef struct {
+    /** 0x00 */ u8 pad00[0x1E];
+    /** 0x1E */ u16 unk1E;
+} func_800D71DC_scratch;
 
 void func_800D6AF4(s32 a0, s32 a1, s32 a2, s32 a3) {
     D_801032A0_Struct *obj;
@@ -301,11 +341,62 @@ static void func_800D7110(func_800D7110_arg0 *arg0) {
     arg0->unk18 = (arg0->unk18 & ~0xF) | (n & 0xF);
 }
 
+#ifdef NON_MATCHING
+void func_800D71DC(func_800D71DC_arg0 *arg0, s32 arg1) {
+    func_800D71DC_scratch *spad;
+    u16 flags;
+    u32 before;
+    u32 nibble;
+
+    before = arg0->unk18 & 0xF;
+    // Two views of the same battle object, as func_800D7110 reads fields this one doesn't.
+    func_800D7110((func_800D7110_arg0 *)arg0);
+    spad = (func_800D71DC_scratch *)getScratchAddr(0xE4);
+    flags = spad->unk1E;
+    if ((flags & FUNC_800D71DC_FLAG_4000) || ((before != (arg0->unk18 & 0xF)) && arg1 != 0)) {
+        spad->unk1E = flags & ~FUNC_800D71DC_FLAG_4000;
+        func_800A8CA4(arg0->unk04, arg0->unk0B);
+        arg0->unk1D = 1;
+        // func_800A8CA4 may write the same halfword.
+        flags = spad->unk1E;
+    }
+    if (flags & FUNC_800D71DC_FLAG_2000) {
+        spad->unk1E = flags & ~FUNC_800D71DC_FLAG_2000;
+        func_800D6FA8(arg0->unk0B);
+    }
+    nibble = arg0->unk18 & 0xF;
+    if (arg0->unk08 >= nibble) {
+        arg0->unk08 = nibble - 1;
+    }
+    arg0->unk0C = arg0->unk24[arg0->unk08].unk0;
+}
+#else
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object19", func_800D71DC);
+#endif
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object19", func_800D72C8);
 
+#ifdef NON_MATCHING
+TSPRT *func_800D85B4(u32 *arg0, TSPRT *arg1, func_800D85B4_arg2 *arg2, s32 arg3) {
+    func_800D85B4_scratch *spad;
+    func_800D85B4_arg2 *entry;
+    u8 *name;
+    s32 x;
+    s32 y;
+
+    entry = &arg2[arg3];
+    if (entry->unk0 == 0) {
+        return arg1;
+    }
+    spad = (func_800D85B4_scratch *)getScratchAddr(0xE4);
+    x = spad->unk34 + 10;
+    y = spad->unk36 + 7 + (arg3 % 4) * 13;
+    name = getBattleCommandName(entry->unk0);
+    return func_800CEE34(arg0, arg1, x, y, name, (entry->unk3 & FUNC_800D85B4_FLAG_3_2) ? 0 : 7);
+}
+#else
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object19", func_800D85B4);
+#endif
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object19", func_800D868C);
 

@@ -6,6 +6,7 @@
 #include "battle/bc_object8.h"
 #include "battle/bc_object9.h"
 #include "battle/bc_object14.h"
+#include "battle/bc_object15.h"
 #include "battle/bc_object17.h"
 #include "btl_anim.h"
 #include "ui/dialog.h"
@@ -117,7 +118,37 @@ INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object16", func_800CB820);
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object16", func_800CBC68);
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object16", func_800CBEAC);
+s32 func_800CBEAC(ParticleEntry *arg0) {
+    BattleSpritePrim *prim;
+    void *head;
+    u16 frame;
+    s32 ret;
+
+    // posX, posY and posZ are read as the vx, vy and vz of an SVECTOR; its pad would be cmdWord, which isn't read.
+    func_800C96E4((SVECTOR *)&arg0->posX, arg0->sizeX, -(arg0->sizeX >> 3));
+    prim = func_800B3698(sizeof(BattleSpritePrim));
+    prim->anim = func_800C94B8(5);
+    prim->frame = 9 - arg0->frame;
+    prim->flags = 0;
+    // D_800FA5F0 stays an s32 because other battle code adds byte counts to it and subtracts it from an address.
+    head = func_800C9E10(prim, D_800FA5E8->ot, 2, (void *)D_800FA5F0);
+    D_800FA5F0 = (s32)head;
+    func_800B36B8(sizeof(BattleSpritePrim));
+
+    if (D_800EEC5C & BATTLE_STATE_UNK001) {
+        return 0;
+    }
+
+    frame = arg0->frame - 1;
+    // 2 when the frame counter wrapped below zero. A plain test of the top bit doesn't match.
+    ret = (frame >> 14) & 2;
+    arg0->posY += arg0->cmdWord;
+    // cmdWord is unsigned but steps as a signed value.
+    arg0->cmdWord += (s16)arg0->cmdWord >> 4;
+    arg0->frame = frame;
+    arg0->sizeX -= 64;
+    return ret;
+}
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object16", func_800CBFA8);
 
@@ -473,7 +504,29 @@ s32 func_800CE7D4(u8 *a0) {
     return 2;
 }
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object16", func_800CE82C);
+s32 func_800CE82C(ParticleEntry *arg0) {
+    BattleSpritePrim *prim;
+    void *head;
+
+    // posX, posY and posZ are read as the vx, vy and vz of an SVECTOR; its pad would be cmdWord, which isn't read.
+    func_800C96E4((SVECTOR *)&arg0->posX, arg0->sizeX, -(arg0->sizeX >> 3));
+    prim = func_800B3698(sizeof(BattleSpritePrim));
+    prim->anim = func_800C94B8(5);
+    prim->frame = arg0->frame;
+    prim->clutRow[0] = 0x11;
+    prim->flags = BATTLE_SPRITE_FLAG_KEEP_CLUT0;
+    // D_800FA5F0 stays an s32 because other battle code adds byte counts to it and subtracts it from an address.
+    head = func_800C9E10(prim, D_800FA5E8->ot, 2, (void *)D_800FA5F0);
+    D_800FA5F0 = (s32)head;
+    func_800B36B8(sizeof(BattleSpritePrim));
+
+    if (D_800EEC5C & BATTLE_STATE_UNK001) {
+        return 0;
+    }
+    arg0->frame++;
+    // Masking after the shift is needed for the match.
+    return (prim->nextOffset >> 14) & (BATTLE_SPRITE_NEXT_UNK8000 >> 14);
+}
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object16", func_800CE918);
 
