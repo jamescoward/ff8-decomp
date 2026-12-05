@@ -2,7 +2,7 @@
 
 Task B1 of [port-plan.md](port-plan.md). This is how the native port lays out PS1 memory, finds
 the pointers in what it loads from the disc, links FF8's overlays, and keeps the PS1's 24-bit
-ordering table links working. The owner reviews it before Phase C starts.
+ordering table links working. The owner has reviewed it and agreed the decisions in section 9.
 
 The design is ff9-3ds's ([ff9-3ds](https://github.com/maurizi/ff9-3ds) at `41c3c74`:
 `docs/design.md` section 3, `port/include/psx_mem.h`, `tools/gen_link.py`,
@@ -12,7 +12,7 @@ there, and it answers the three open problems at the end of section 6 of
 where FF8 differs. Nothing here changes the PS1 build. Paths starting `ff9-3ds:` are in that
 repository.
 
-Decisions the owner needs to make are collected in [section 9](#9-decisions-for-the-owner).
+The decisions the owner agreed are in [section 9](#9-decisions).
 
 ## 1. Summary
 
@@ -343,20 +343,22 @@ The arena prototype (sdk-replacement.md section 6, PSY-Z `psyz/src/psyz/arena.c`
 PSY-Z's packet walker and `ClearOTag`/`ClearOTagR` already work with this layout. The
 prototype tested them on 32-bit Linux.
 
-## 9. Decisions for the owner
+## 9. Decisions
+
+The owner agreed all five recommendations (2026-12-05):
 
 1. **16 MiB alignment for `psx_ram`** (section 3), so that a link equals the PS1 value. On
    the 3DS that means taking the start of the heap area with a replaced
-   `__system_allocateHeaps`. Recommended. The other option is ff9-3ds's `.bss` array with a
-   no-crossing check, which is simpler but makes links differ from PS1 values.
+   `__system_allocateHeaps`. Not chosen: ff9-3ds's `.bss` array with a no-crossing check,
+   which is simpler but makes links differ from PS1 values.
 2. **PSY-Z allocates its statics from `[0x80008000, 0x80010000)`** (section 8), through a
-   new `Psyz_ArenaSetAllocRange`, offered upstream. The alternative is a fixed list of PSY-Z
+   new `Psyz_ArenaSetAllocRange`, offered upstream. Not chosen: a fixed list of PSY-Z
    statics placed by the port's linker script, which avoids a PSY-Z change but has to be
    kept in step with the library.
 3. **All effect overlays linked into the program** (section 6), until C1's code size says
    otherwise.
 4. **A source macro for link rebuilds**, `PSX_OT_PTR(link)` (section 7), added like A3's
-   macros when the first such site is decompiled. It isn't added now, because no matched C
+   macros when the first such site is decompiled. This agreement covers adding it then. It isn't added now, because no matched C
    needs it yet.
 5. **The prefixes in section 6.** They are short, so linker maps stay readable. Any scheme
    works as long as it is unique per binary.
