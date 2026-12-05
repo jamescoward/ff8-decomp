@@ -42,8 +42,9 @@ goes to `build/port/`:
   build/port/relocs.txt`. It holds no game bytes but is derived from them, so it is made on
   the player's machine and never committed or shared. `port/config/trampolines.txt` lists
   extra addresses that need a trampoline, when it asks for one.
-- `port/tools/check_nodata.py FILE...` fails if a built file holds any of the disc binaries'
-  data. CI runs it on the host program.
+- `port/tools/check_nodata.py [--linkinfo LINKINFO] FILE...` fails if a built file holds any of
+  the disc binaries' data, other than what the C itself defines (with `--linkinfo`, the data
+  objects in `gen_link.py`'s "defined in C" list). CI runs it on the host program.
 
 ## Licence
 

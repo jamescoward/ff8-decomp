@@ -150,7 +150,7 @@ jobs:
           .venv/bin/python3 port/tools/gen_relocs.py build/port/host/gen/linkinfo.json build/port/psxrel.bin build/port/relocs.txt
           cut -d: -f1 build/port/relocs.txt | sort | uniq -c
           grep -v '^untyped pointer' build/port/relocs.txt | head -100
-          .venv/bin/python3 port/tools/check_nodata.py build/port/host/program.elf
+          .venv/bin/python3 port/tools/check_nodata.py --linkinfo build/port/host/gen/linkinfo.json build/port/host/program.elf
 
       - name: Portability checks
         run: .venv/bin/python3 tools/portability/run.py
