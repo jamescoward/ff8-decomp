@@ -10,6 +10,8 @@
  * @brief Battle particle system: the 0x58-byte primitive packets.
  */
 
+s32 func_800CBEAC(ParticleEntry *arg0);
+
 /**
  * @brief Process one primitive packet and link its output into an ordering
  *        table.
