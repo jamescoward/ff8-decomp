@@ -29,7 +29,6 @@ extern u8 D_800FB408[];
 
 
 u32 func_8009A2E0(void);
-void func_800D13CC(void);
 void func_800D5E48(void);
 void func_800CF0B0(s32 arg0, RECT *arg1, RECT *arg2);
 

@@ -49,6 +49,10 @@ void func_800D0760(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 
 s32 func_800D0EF8(void);
 
+s32 func_800D121C(s32 a0);
+
+void func_800D13CC(void);
+
 void func_800D08E4(s32 arg0);
 
 void func_800D0904(P_TAG *arg0);

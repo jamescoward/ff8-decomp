@@ -4,6 +4,7 @@
 #include "psxsdk/libapi.h"
 #include "psxsdk/libetc.h"
 #include "battle.h"
+#include "battle/bc_object10.h"
 #include "battle/bc_object17.h"
 #include "battle/bc_object16.h"
 #include "battle/bc_object18.h"
@@ -14,9 +15,9 @@
 #include "gamestate.h"
 #include "snd_sfx.h"
 
-extern u8 D_80102C60[];
-extern u8 D_80102C70[];
-extern u8 D_80102D20[];
+extern func_800B8798_arg0 D_80102C60;
+extern func_800B88A0_arg0 D_80102C70;
+extern func_800B8754_entry D_80102D20[];
 extern s32 D_80102E10;
 extern u8 D_80102E14;
 extern s32 D_80102E18;
@@ -32,14 +33,26 @@ static void func_800D1388(void);
 static TSPRT *func_800D1DAC(u32 *arg0, TSPRT *arg1, D_80103420_Struct *arg2, s32 arg3, s32 arg4);
 static TSPRT *func_800D2A48(D_80103420_Struct *arg0, u32 *arg1, TSPRT *arg2, s32 arg3);
 static s32 func_800D17D8(void);
-/**
- * Declared here with the return type the code really has. The definition in
- * bc_object10.c is void but still leaves the pointer as its result, and it
- * only matches written that way, so it can't share this prototype.
- */
-void *func_800B8798(u8 *, s32);
+static void func_800D16DC(void);
+
+typedef struct {
+    /** 0x00 */ u8 pad0[0x1E];
+    /** 0x1E */ u16 unk1E;
+} func_800D13CC_scratch;
 
 #define FUNC_800D0EF8_FLAG_1E_10 0x10
+
+#define FUNC_800D13CC_FLAG_1E_40 0x40
+
+#define FUNC_800D13CC_UNK2_11 0x11
+
+#define FUNC_800D13CC_UNK2_12 0x12
+
+#define FUNC_800D13CC_UNK2_40 0x40
+
+#define FUNC_800D13CC_UNK2_41 0x41
+
+#define FUNC_800D13CC_UNK2_50 0x50
 
 #define FUNC_800D1940_UNK_60 0x60
 
@@ -709,7 +722,64 @@ static void func_800D1388(void) {
     D_80102E14 = count;
 }
 
+#ifdef NON_MATCHING
+void func_800D13CC(void) {
+    func_800D13CC_scratch *spad;
+    func_800B8754_entry *entry;
+    s32 count;
+    s32 mask;
+    s32 value;
+    s32 result40EC;
+    s32 i;
+
+    count = func_800B872C(&D_80102C60);
+    for (i = 0; i < count; i++) {
+        entry = func_800B87E4(&D_80102C60);
+        if (entry != NULL) {
+            mask = 1 << entry->unk0;
+            switch (entry->unk2) {
+            case FUNC_800D13CC_UNK2_40:
+                spad = (func_800D13CC_scratch *)getScratchAddr(0xE4);
+                if (!(spad->unk1E & FUNC_800D13CC_FLAG_1E_40)) {
+                    func_800D5DD8(7);
+                }
+                spad->unk1E |= FUNC_800D13CC_FLAG_1E_40;
+                break;
+            case FUNC_800D13CC_UNK2_41:
+                spad = (func_800D13CC_scratch *)getScratchAddr(0xE4);
+                spad->unk1E &= ~FUNC_800D13CC_FLAG_1E_40;
+                break;
+            case FUNC_800D13CC_UNK2_11:
+                func_800D12E0(entry->unk0);
+                if (D_80102E10 == 0) {
+                    func_800D4038(entry->unk0);
+                }
+                D_80102E10 |= mask;
+                func_800D1388();
+                break;
+            case FUNC_800D13CC_UNK2_12:
+                value = func_800D121C(entry->unk0);
+                func_800D128C(entry->unk0);
+                result40EC = func_800D40EC();
+                D_80102E10 &= ~mask;
+                func_800D1388();
+                if (D_80102E10 == 0) {
+                    func_800D4038(-1);
+                } else if (result40EC == entry->unk0) {
+                    func_800D4038(value);
+                }
+                break;
+            case FUNC_800D13CC_UNK2_50:
+                func_800D16DC();
+                break;
+            }
+        }
+        func_800B8838(&D_80102C60);
+    }
+}
+#else
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object17", func_800D13CC);
+#endif
 
 void *func_800D15B4(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     func_800D15B4_view *entry;
@@ -718,7 +788,7 @@ void *func_800D15B4(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
         return NULL;
     }
     EnterCriticalSection();
-    entry = func_800B8798(D_80102C60, arg2 & 0xF0);
+    entry = func_800B8798(&D_80102C60, arg2 & 0xF0);
     if (entry != NULL) {
         entry->unk0 = arg0;
         entry->unk2 = arg1;
@@ -739,7 +809,7 @@ void func_800D1654(void) {
     func_800D1654_scratch *spad;
     s32 i;
 
-    func_800B86C0(D_80102C60, D_80102C70, D_80102D20, 0x14);
+    func_800B86C0(&D_80102C60, &D_80102C70, D_80102D20, 0x14);
     func_800D1648();
     spad = (func_800D1654_scratch *)getScratchAddr(0xE4);
     spad->unk1E |= 0x40;
@@ -757,7 +827,7 @@ void func_800D1654(void) {
  *
  * If the current value is less than 2, sets it to 2.
  */
-void func_800D16DC(void) {
+static void func_800D16DC(void) {
     if (*(s32 *)D_801032F8 < 2) {
         *(s32 *)D_801032F8 = 2;
     }
