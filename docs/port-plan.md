@@ -165,6 +165,8 @@ Start `docs/port-requests.md` in the style of `ff9-3ds:docs/decomp-requests.md`:
 requests for what the port needs from the decompilation (functions without C, cross-binary
 pointers, fixed addresses, hardware access). The decompilation side answers each one in place.
 
+Written: `docs/port-requests.md`, R1 to R10, from the C1 and C2 reports.
+
 ### C4. Booting on the host
 
 Boot the 32-bit host build to the title screen with PSY-Z's existing software backends. Add
