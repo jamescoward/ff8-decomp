@@ -827,10 +827,14 @@ void func_800D0608(void); /* bc_object17: overlay VSync handler (RENDER_BATTLE) 
 
 struct EffectAttachment_unk00C {
     /* 0x00 */ union {
+        /* 0x00 */ u32 word;
         /* 0x00 */ u16 hw;
         /* 0x00 */ u8 b;
+        struct {
+            /* 0x00 */ u16 pad00;
+            /* 0x02 */ s16 unk2;
+        } half;
     } unk0;
-    /* 0x02 */ s16 unk2;
     /* 0x04 */ s16 unk4;
     /* 0x06 */ u8 unk6;
     /* 0x07 */ u8 unk7;

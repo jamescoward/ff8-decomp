@@ -46,14 +46,15 @@ s32 func_800C42FC(void);
 #define FUNC_800BECB0_UNK_FF 0xFF
 #define FUNC_800BC420_UNK_100 0x100
 #define FUNC_800BC420_COUNT 80
-#define FUNC_800BCA3C_STATE_FLAG_100 0x100
-#define FUNC_800BCA3C_STATE_FLAG_400 0x400
-#define FUNC_800BCA3C_STATE_FLAG_800 0x800
+#define EFFECTATTACHMENT_UNK00C_UNK0_FLAG_100 0x100
+#define EFFECTATTACHMENT_UNK00C_UNK0_FLAG_200 0x200
+#define EFFECTATTACHMENT_UNK00C_UNK0_FLAG_400 0x400
+#define EFFECTATTACHMENT_UNK00C_UNK0_FLAG_800 0x800
 #define FUNC_800BCA3C_SKELETON_FLAG_100 0x100
 #define FUNC_800BCA3C_VALUE_FLAG_1 0x1
-#define FUNC_800BCF6C_STATE_FLAG_100 0x100
-#define FUNC_800BCF6C_STATE_FLAG_400 0x400
-#define FUNC_800BCF6C_STATE_FLAG_800 0x800
+#define FUNC_800BD0B4_UNK8_FLAG_4000 0x4000
+#define FUNC_800BD0B4_UNK8_FLAG_8000 0x8000
+#define FUNC_800BD0B4_SLOT_FLAG_8 0x8
 
 typedef struct {
     /** 0x0 */ u8 *unk0;
@@ -567,11 +568,11 @@ s32 func_800BCA3C(struct EffectAttachment *arg0, struct EffectAttachment_unk00C 
     base = mesh->unk008;
     start = base + ((u32 *)base)[arg1->unk0.b + 1];
     skeleton = (func_800BCA3C_skeleton *)mesh->skeleton;
-    stream->unk0 = start + arg1->unk2;
+    stream->unk0 = start + arg1->unk0.half.unk2;
     stream->unk4 = arg1->unk4;
     joints = skeleton->unk10;
-    for (i = 0; i < ((arg1->unk0.hw >> 9) & 1) + 1; i++) {
-        if (!(arg1->unk0.hw & FUNC_800BCA3C_STATE_FLAG_100) || arg1->unk6 == 0) {
+    for (i = 0; i < ((arg1->unk0.hw & EFFECTATTACHMENT_UNK00C_UNK0_FLAG_200) >> 9) + 1; i++) {
+        if (!(arg1->unk0.hw & EFFECTATTACHMENT_UNK00C_UNK0_FLAG_100) || arg1->unk6 == 0) {
             skeleton->unk8 += func_800BC88C(stream);
             skeleton->unkA += func_800BC88C(stream);
             skeleton->unkC += func_800BC88C(stream);
@@ -621,12 +622,12 @@ s32 func_800BCA3C(struct EffectAttachment *arg0, struct EffectAttachment_unk00C 
             break;
         }
     }
-    if (!(arg1->unk0.hw & FUNC_800BCA3C_STATE_FLAG_100) ||
-        (arg1->unk0.hw & (FUNC_800BCA3C_STATE_FLAG_100 | FUNC_800BCA3C_STATE_FLAG_400 | FUNC_800BCA3C_STATE_FLAG_800)) == FUNC_800BCA3C_STATE_FLAG_100) {
-        arg1->unk2 = stream->unk0 - start;
+    if (!(arg1->unk0.hw & EFFECTATTACHMENT_UNK00C_UNK0_FLAG_100) ||
+        (arg1->unk0.hw & (EFFECTATTACHMENT_UNK00C_UNK0_FLAG_100 | EFFECTATTACHMENT_UNK00C_UNK0_FLAG_400 | EFFECTATTACHMENT_UNK00C_UNK0_FLAG_800)) == EFFECTATTACHMENT_UNK00C_UNK0_FLAG_100) {
+        arg1->unk0.half.unk2 = stream->unk0 - start;
         arg1->unk4 = stream->unk4;
     }
-    arg1->unk0.hw = (arg1->unk0.hw & ~(FUNC_800BCA3C_STATE_FLAG_400 | FUNC_800BCA3C_STATE_FLAG_800)) |
+    arg1->unk0.hw = (arg1->unk0.hw & ~(EFFECTATTACHMENT_UNK00C_UNK0_FLAG_400 | EFFECTATTACHMENT_UNK00C_UNK0_FLAG_800)) |
         (((((arg1->unk0.hw >> 10) & 3) + 1) & 1) << 10);
     func_800BC420(arg0);
     func_800B36B8(8);
@@ -649,10 +650,10 @@ void func_800BCF6C(struct EffectAttachment *arg0, struct EffectAttachment_unk00C
     arg1->unk0.b = arg2;
     arg1->unk6 = 0;
     arg1->unk7 = base[offset];
-    arg1->unk2 = 1;
+    arg1->unk0.half.unk2 = 1;
     arg1->unk4 = 0;
-    arg1->unk0.hw &= ~(FUNC_800BCF6C_STATE_FLAG_400 | FUNC_800BCF6C_STATE_FLAG_800);
-    if (arg1->unk0.hw & FUNC_800BCF6C_STATE_FLAG_100) {
+    arg1->unk0.hw &= ~(EFFECTATTACHMENT_UNK00C_UNK0_FLAG_400 | EFFECTATTACHMENT_UNK00C_UNK0_FLAG_800);
+    if (arg1->unk0.hw & EFFECTATTACHMENT_UNK00C_UNK0_FLAG_100) {
         arg1->unk7 = (arg1->unk7 - 1) * 2 + 1;
     }
     skeleton = (func_800BCF6C_skeleton *)arg0->mesh->skeleton;
@@ -704,7 +705,34 @@ s32 func_800BD06C(BattleEffectSlot *slot) {
     return func_800BCA3C(&slot->unk060, &slot->unk060.unk00C);
 }
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object11", func_800BD0B4);
+void func_800BD0B4(BattleEffectSlot *slot, s16 arg1) {
+    struct EffectAttachment *attach;
+    EffectStruct *effect;
+    s32 unk8;
+
+    unk8 = slot->unk8;
+    slot->unk060.unk00C.unk0.word &= ~EFFECTATTACHMENT_UNK00C_UNK0_FLAG_100;
+    slot->unk060.unk00C.unk0.word &= ~EFFECTATTACHMENT_UNK00C_UNK0_FLAG_200;
+    if (unk8 & (FUNC_800BD0B4_UNK8_FLAG_8000 | FUNC_800BD0B4_UNK8_FLAG_4000)) {
+        effect = slot->unk074;
+        if (effect->unk0 == effect->unk2 && !(slot->unk02 & FUNC_800BD0B4_SLOT_FLAG_8)) {
+            if (unk8 & FUNC_800BD0B4_UNK8_FLAG_8000) {
+                slot->unk060.unk00C.unk0.word |= EFFECTATTACHMENT_UNK00C_UNK0_FLAG_100;
+            } else if (unk8 & FUNC_800BD0B4_UNK8_FLAG_4000) {
+                slot->unk060.unk00C.unk0.word |= EFFECTATTACHMENT_UNK00C_UNK0_FLAG_200;
+            }
+        }
+    }
+    attach = slot->unk078;
+    if (attach != NULL) {
+        attach->unk00C.unk0.word = (attach->unk00C.unk0.word & ~EFFECTATTACHMENT_UNK00C_UNK0_FLAG_100) |
+            (slot->unk060.unk00C.unk0.word & EFFECTATTACHMENT_UNK00C_UNK0_FLAG_100);
+        attach->unk00C.unk0.word = (attach->unk00C.unk0.word & ~EFFECTATTACHMENT_UNK00C_UNK0_FLAG_200) |
+            (slot->unk060.unk00C.unk0.word & EFFECTATTACHMENT_UNK00C_UNK0_FLAG_200);
+        func_800BCF6C(attach, &attach->unk00C, arg1);
+    }
+    func_800BCF6C(&slot->unk060, &slot->unk060.unk00C, arg1);
+}
 
 void func_800BD1B4(func_800BD1B4_arg0 *arg0, MATRIX *arg1) {
     func_800BD1B4_table *table = arg0->unk4->unk0;
