@@ -111,7 +111,7 @@ jobs:
       - name: Install system dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y binutils-mipsel-linux-gnu cpp cmake g++ p7zip-full
+          sudo apt-get install -y binutils-mipsel-linux-gnu cpp cmake g++ p7zip-full gcc-multilib
 
       - name: Set up Python
         uses: actions/setup-python@v5
@@ -142,6 +142,15 @@ jobs:
 
       - name: Build and verify every binary, all effect overlays included
         run: make full EFFECTS=all
+
+      # psxrel.bin is derived from the disc: it stays in build/ and is never uploaded.
+      - name: Port relocation tables and no game data in the port
+        run: |
+          make -f port/Makefile -j$(nproc) port-host PYTHON=.venv/bin/python3
+          .venv/bin/python3 port/tools/gen_relocs.py build/port/host/gen/linkinfo.json build/port/psxrel.bin build/port/relocs.txt
+          cut -d: -f1 build/port/relocs.txt | sort | uniq -c
+          grep -v '^untyped pointer' build/port/relocs.txt | head -100
+          .venv/bin/python3 port/tools/check_nodata.py --linkinfo build/port/host/gen/linkinfo.json build/port/host/program.elf
 
       - name: Portability checks
         run: .venv/bin/python3 tools/portability/run.py

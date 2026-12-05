@@ -1,0 +1,3 @@
+# Code addresses where more than one overlay of a slot starts a function, and a data word may
+# point (port/tools/gen_relocs.py names the ones it needs). port/tools/gen_link.py makes a
+# trampoline for each, besides those for every load address. One address per line.

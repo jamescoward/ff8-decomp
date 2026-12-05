@@ -40,12 +40,16 @@ host_ARCH    := -m32 -fno-pie -fno-stack-protector
 host_LDR     := ld -m elf_i386 -r
 host_NM      := nm
 host_OBJCOPY := objcopy
+host_TRAMP   := x86
+host_LINK    := -m32 -no-pie -Wl,-z,noexecstack -Wl,--defsym=psx_ram=0x02000000
 
 3ds_CC       := $(DEVKITARM)/bin/arm-none-eabi-gcc
 3ds_ARCH     := -D__3DS__ -march=armv6k -mtune=mpcore -mfloat-abi=hard -mtp=soft -marm -mword-relocations
 3ds_LDR      := $(DEVKITARM)/bin/arm-none-eabi-ld -r
 3ds_NM       := $(DEVKITARM)/bin/arm-none-eabi-nm
 3ds_OBJCOPY  := $(DEVKITARM)/bin/arm-none-eabi-objcopy
+3ds_TRAMP    := arm
+3ds_LINK     := -Wl,--defsym=psx_ram=0x08000000
 
 PORT_CONFIG := port/tools/portify.py port/config/patches.txt port/config/addr_plain.txt
 
@@ -75,7 +79,32 @@ define target_rules
 $$(foreach b,$$(PORT_BINS),$$(eval $$(call bin_rules,$(1),$$(b))))
 $(PORT_OUT)/$(1)/missing.txt: $$(foreach b,$$(PORT_BINS),$(PORT_OUT)/$(1)/bin/$$(b).o) port/tools/link_report.py
 	@$(PYTHON) port/tools/link_report.py --nm $$($(1)_NM) --dir $(PORT_OUT)/$(1)/bin --out $$@
-port-$(1): $(PORT_OUT)/$(1)/missing.txt $(PORT_OUT)/addresses.txt
+
+# The link data (port/tools/gen_link.py), each binary's object with its names prefixed, and a
+# link of the whole program. It has no entry point or runtime yet (task C4), so it only checks
+# that the binaries link together, and lists what is still unresolved: program.txt.
+$(1)_BINOBJS := $$(foreach b,$$(PORT_BINS),$(PORT_OUT)/$(1)/bin/$$(b).o)
+$(PORT_OUT)/$(1)/gen/stamp: $$($(1)_BINOBJS) port/tools/gen_link.py port/tools/ff8bins.py port/tools/ff8link.py \
+		port/config/trampolines.txt config/ff8.yaml $(wildcard config/symbols.*.txt)
+	@$(PYTHON) port/tools/gen_link.py --nm $$($(1)_NM) --bin-dir $(PORT_OUT)/$(1)/bin --out $(PORT_OUT)/$(1)/gen
+	@touch $$@
+$(PORT_OUT)/$(1)/gl/%.o: $(PORT_OUT)/$(1)/bin/%.o $(PORT_OUT)/$(1)/gen/stamp
+	@mkdir -p $$(dir $$@)
+	@$$($(1)_OBJCOPY) --globalize-symbols=$(PORT_OUT)/$(1)/gen/globalize_$$*.txt $$< $$@
+$(PORT_OUT)/$(1)/ns/%.o: $(PORT_OUT)/$(1)/gl/%.o
+	@mkdir -p $$(dir $$@)
+	@$$($(1)_OBJCOPY) --redefine-syms=$(PORT_OUT)/$(1)/gen/redefine_$$*.txt $$< $$@
+$(PORT_OUT)/$(1)/gen/tramp.o: $(PORT_OUT)/$(1)/gen/stamp
+	@$$($(1)_CC) $$($(1)_ARCH) -c $(PORT_OUT)/$(1)/gen/tramp_$$($(1)_TRAMP).s -o $$@
+$(1)_NSOBJS := $$(patsubst $(PORT_OUT)/$(1)/bin/%,$(PORT_OUT)/$(1)/ns/%,$$($(1)_BINOBJS))
+$(PORT_OUT)/$(1)/program.txt: $$($(1)_NSOBJS) $(PORT_OUT)/$(1)/gen/tramp.o port/tools/program_report.py
+	@$$($(1)_CC) $$($(1)_ARCH) -nostdlib -o $(PORT_OUT)/$(1)/program.elf $$($(1)_NSOBJS) $(PORT_OUT)/$(1)/gen/tramp.o \
+		$(PORT_OUT)/$(1)/gen/psx_syms.ld $$($(1)_LINK) -Wl,-e,0 -Wl,--defsym=psx_scratchpad=psx_ram-0x1000 \
+		-Wl,--warn-unresolved-symbols -Wl,-Map,$(PORT_OUT)/$(1)/program.map 2> $(PORT_OUT)/$(1)/program.log || \
+		{ grep -v 'undefined reference\|in function' $(PORT_OUT)/$(1)/program.log; exit 1; }
+	@$(PYTHON) port/tools/program_report.py --log $(PORT_OUT)/$(1)/program.log --gen $(PORT_OUT)/$(1)/gen --out $$@
+
+port-$(1): $(PORT_OUT)/$(1)/missing.txt $(PORT_OUT)/addresses.txt $(PORT_OUT)/$(1)/program.txt
 endef
 
 $(PORT_OUT)/addresses.txt: $(PORT_HDRS) $(foreach b,$(PORT_BINS),$(addprefix $(PORT_OUT)/,$(addsuffix .c,$(PORT_SRCS_$(b)))))

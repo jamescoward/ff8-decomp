@@ -29,6 +29,22 @@ goes to `build/port/`:
   C yet; the other kinds are in the files beside it.
 - `build/port/addresses.txt` lists the main RAM addresses `portify.py` wrapped in `PSX_ADDR`
   because the decompilation doesn't mark them yet.
+- `port/tools/gen_link.py` writes the link data into `build/port/<target>/gen/`, from the
+  objects and the committed configs (docs/port-design.md sections 4 to 6): the name prefix maps
+  for each binary, `psx_syms.ld` with every data symbol's place in `psx_ram`, the trampolines
+  for calls into whichever overlay is loaded, the overlay table, the native function index, and
+  `linkinfo.json`. `report.txt` lists what needed a guess. Each binary's object is renamed with
+  its map, and all of them are linked together into `build/port/<target>/program.elf`. That
+  link has no entry point or runtime yet (task C4); `program.txt` lists what it still needs.
+- `port/tools/gen_relocs.py` makes `psxrel.bin`, the relocation tables, from the disc's
+  binaries and the decompilation's split of them (`make extract` and `make split` first):
+  `python3 port/tools/gen_relocs.py build/port/host/gen/linkinfo.json build/port/psxrel.bin
+  build/port/relocs.txt`. It holds no game bytes but is derived from them, so it is made on
+  the player's machine and never committed or shared. `port/config/trampolines.txt` lists
+  extra addresses that need a trampoline, when it asks for one.
+- `port/tools/check_nodata.py [--linkinfo LINKINFO] FILE...` fails if a built file holds any of
+  the disc binaries' data, other than what the C itself defines (with `--linkinfo`, the data
+  objects in `gen_link.py`'s "defined in C" list). CI runs it on the host program.
 
 ## Licence
 
@@ -58,6 +74,9 @@ code from Mednafen). When you copy or adapt a file from another project:
 - `port/include/port_prelude.h`: adapted from ff9-3ds `port/include/port_prelude.h` (commit
   `41c3c74`), GPL-3.0-or-later.
 - `port/tools/portify.py`: adapted from ff9-3ds `tools/portify.py` (commit `41c3c74`), CC0.
+- `port/tools/gen_link.py`, `port/tools/gen_relocs.py`, `port/tools/ff8link.py` and
+  `port/tools/check_nodata.py`: adapted from ff9-3ds `tools/gen_link.py`, `tools/gen_relocs.py`,
+  `tools/psxlink.py` and `tools/check_nodata.py` (commit `41c3c74`), CC0.
 
 Anyone given a build of the port must be able to get its full source, including this
 directory and the PSY-Z commit it was built with. No build may contain game data.
