@@ -123,6 +123,9 @@ overlays, field and battle data, and the `0xFFFFFF` and `| 0x80000000` sites fro
 `psx_ram`). Update section 6 of `docs/sdk-replacement.md` to point at it. The owner reviews the
 design before Phase C starts.
 
+Written: [port-design.md](port-design.md). The owner agreed all five decisions in its section 9,
+so Phase C can start.
+
 ## Phase C: the port's build, on the host (GPL, `port/`)
 
 ### C1. Building the decompilation natively

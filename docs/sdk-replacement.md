@@ -791,6 +791,13 @@ I'd treat the tag arena and the RAM image as the same object from the start. The
 prototype shows the mechanism costs nothing at run time beyond one OR. The checked debug
 mode was what found the stray statics, and would do the same for FF8's.
 
+[port-design.md](port-design.md) takes this further, following ff9-3ds, which built the
+design for FF9 and solved all three problems above. Data pointers in loaded binaries are
+relocated when they land, from a table made from the user's disc. Function pointers become
+entries in a table of native functions, and calls into a loaded overlay go through generated
+trampolines. PSY-Z's allocator hands out memory only from part of the PS1 kernel area. That
+document is the current design. This section is kept as the prototype's record.
+
 ## Sources
 
 - [Xeeynamo/psyz](https://github.com/Xeeynamo/psyz), [Fancy2209/psyz](https://github.com/Fancy2209/psyz)
