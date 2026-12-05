@@ -194,7 +194,8 @@ void port_gte_sttr(u32);
 #undef gte_sttr
 #define gte_sttr(r0) port_gte_sttr((u32)(r0))
 /* PSY-Q INLINE_C.H macros this repository's copy lacks, which only the C written for
- * handwritten asm uses (src/field/14BD4.c): the PS1 build never compiles that C. */
+ * handwritten asm uses (src/field/14BD4.c): the PS1 build never compiles that C.
+ * ldsz3 loads SZ1-SZ3 ($17-$19), ldsz4 SZ0-SZ3 ($16-$19), stsz3 stores SZ1-SZ3 to 3 words. */
 #undef gte_ldsz3
 #define gte_ldsz3(r0, r1, r2) port_gte_ldsz3((u32)(r0), (u32)(r1), (u32)(r2))
 #undef gte_ldsz4

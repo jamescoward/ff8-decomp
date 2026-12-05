@@ -100,8 +100,9 @@ Until then: the port leaves the tail out.
 
 ## R8. Code the port patches
 
-`port/config/patches.txt` holds 16 text patches. Each marks a spot that a clearer source would
-make unnecessary. None of these needs to change the PS1 output:
+`port/config/patches.txt` holds 17 text patches. All but one mark a spot that a clearer
+source would make unnecessary; the other gives `getScratchAddr` (`psxsdk/libetc.h`) the port's
+scratchpad, which is the port's own business. None of these needs to change the PS1 output:
 
 - **Asm macros defined inside a `.c` file** (`setPrimLen` and `setFadeQuadTail` in
   `btl_transition.c`, `SCRATCH_STACK_ENTER`/`LEAVE` and `gte_nclip` in `fe_object1.c`,

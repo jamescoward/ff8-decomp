@@ -177,7 +177,7 @@ int func_800ACBD4(u32 *ot, MATRIX *view) {
                     /* Three 10-bit angles: a byte each, and two more bits each in the fourth. */
                     b3 = anim[3];
                     S32_AT(bone, 0xC) = (anim[0] << 2) | ((b3 << 10) & 0xC00) | (anim[1] << 18) |
-                                        ((b3 << 24) & 0xC000000);
+                                        (((u32)b3 << 24) & 0xC000000);
                     S16_AT(bone, 0x10) = (anim[2] << 2) | ((b3 << 6) & 0xC00);
                 }
             }
@@ -213,7 +213,8 @@ int func_800ACBD4(u32 *ot, MATRIX *view) {
             parent = (u8 *)S32_AT(inst, 4) + U16_AT(bone, 0) * 0x40;
             gte_SetRotMatrix(AT(parent, 0x14));
             gte_SetTransMatrix(AT(parent, 0x14));
-            gte_ldv0(AT(bone, 4));
+            /* The parent's vector: a bone starts at the end of its parent. */
+            gte_ldv0(AT(parent, 4));
             gte_rtps();
             gte_stlvnl(AT(bone, 0x28));
             func_800AD570((SVECTOR *)AT(bone, 0xC), (MATRIX *)AT(bone, 0x14));

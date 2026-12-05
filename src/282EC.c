@@ -44,7 +44,7 @@ void func_80037B7C(s32 *base, s32 *outA, s32 *outB) {
     s32 arg = 0; /* the asm leaves $v1 as the caller had it */
 
     if (word & 0xFF000000) {
-        arg = (word << 8) >> 8;
+        arg = (s32)((u32)word << 8) >> 8;
         word = (u32)word >> 24;
     }
     *outA = word;

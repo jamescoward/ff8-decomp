@@ -186,6 +186,11 @@ void func_800396E0(void *dst, s32 size) {
         p += 0x10;
         size -= 0x10;
     }
+    /* The asm's sb sits in the delay slot of the test for no bytes left, so when the size is
+     * a multiple of 16 it also clears the byte after the buffer. */
+    if (size == 0) {
+        *p = 0;
+    }
     while (size != 0) {
         *p++ = 0;
         size--;

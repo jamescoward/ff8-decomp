@@ -9,6 +9,9 @@
 # The port's versions of common.h's asm macros, before the inline functions that use them.
 include/common.h | static inline u32 linkPacket(u32 head, void *p) { | #include "port_common.h"\nstatic inline u32 linkPacket(u32 head, void *p) { | 1
 
+# The scratchpad base in getScratchAddr follows "(", where portify.py doesn't wrap a literal.
+include/psxsdk/libetc.h | ((u32 *)(0x1F800000 + (offset) * 4)) | ((u32 *)PSX_HW(0x1F800000 + (offset) * 4)) | 1
+
 # The PS1 entry point is named main with an asm label. Natively that is the C library's main,
 # which calls ff8main.
 src/main.c | void ff8main(void) __asm__("main"); | void ff8main(void); | 1
