@@ -20,7 +20,7 @@ A function that won't match goes in as a NON_MATCHING block, which is all the po
 list only holds functions that C calls. A function that only asm or a data table calls appears
 once its caller has C, or in the relocation tables (`gen_relocs.py`'s report).
 
-Until then: the program doesn't link (task C4 needs these first).
+Until then: the program can't run them (task C6 needs the ones the boot path calls first).
 
 ## R2. C for the handwritten `.s` files
 
