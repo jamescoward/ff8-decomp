@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Run every portability check against its baseline.
 
-    python3 tools/portability/run.py [--source-only] [--all]
+    python3 tools/portability/run.py [--source-only] [--bin NAME] [--all]
 
 Each check finds C that matches the PS1 binary but breaks a native build (see each script's
 docstring). A finding fails the run unless its check's baseline, config/portability/<check>.txt,
@@ -10,8 +10,9 @@ older than the check and still waits for its fix. Fix new findings in the C inst
 them to the baseline, and remove a baseline line once its finding is fixed.
 
 The checks that read the asm need a built tree. --source-only skips them, for runs without the
-disc; they are skipped anyway when nothing is built. --all lists every finding, baselined or not,
-and doesn't fail.
+disc; they are skipped anyway when nothing is built. --bin limits them to one binary (and the
+ones it loads), which is much faster with every effect overlay built; the agent loop uses it for
+the binary it works on. --all lists every finding, baselined or not, and doesn't fail.
 """
 import argparse
 import importlib
@@ -34,6 +35,7 @@ CHECKS = [
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--source-only", action="store_true", help="skip the checks that need a built tree")
+    ap.add_argument("--bin", help="limit the checks that need a built tree to this binary")
     ap.add_argument("--all", action="store_true", help="list every finding, ignoring the baselines")
     args = ap.parse_args()
 
@@ -43,7 +45,10 @@ def main():
         if needs_build and (args.source_only or not built):
             print("%s: skipped, needs a built tree" % name)
             continue
-        if importlib.import_module(name).main([] if args.all else ["--baseline"]) and not args.all:
+        argv = [] if args.all else ["--baseline"]
+        if needs_build and args.bin:
+            argv += ["--bin", args.bin]
+        if importlib.import_module(name).main(argv) and not args.all:
             failed.append(name)
     if failed:
         print("portability checks failed: %s. Fix the new findings in the C (see each check's "

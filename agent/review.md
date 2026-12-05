@@ -11,7 +11,7 @@ a port can build on.
 1. `python3 tools/agent/lint.py --base HEAD` reports no errors.
 2. Built objects for the touched files deleted, then `make verify-<binary>` reports `Match`.
 3. Warning count for each touched file is no higher than before (AGENTS.md, "Compiler warnings").
-4. `python3 tools/portability/run.py` reports no new findings. Each one is C that matches but
+4. `python3 tools/portability/run.py --bin <binary>` reports no new findings. Each one is C that matches but
    breaks a native build (a void function whose caller uses its return value, a call that
    passes fewer arguments than the callee reads, a declaration that disagrees with the
    definition, ...). Fix it in the C; the baselines in `config/portability/` are only for
