@@ -184,10 +184,16 @@ The `port` names in `program.txt` (`port_*`, `psx_*`) are this task's to define.
 Done when the program starts, loads main and an overlay from the disc, and reaches
 `ff8main`.
 
+Built: `build/port/host/ff8` (see `port/README.md`). It loads main and the menu overlays from
+the disc, `port/tools/check_load.py` checks them against the disc's binaries, and it runs the
+game's `main` until the first function with no C. The `port_gte_*` names are left to C5, since
+PSY-Z has a software GTE.
+
 ### C5. The SDK through PSY-Z
 
 Link PSY-Z for the functions the Psy-Q SDK supplied, so the `sdk` names in `program.txt` are
-gone. Where PSY-Z lacks one, add it there (upstream where it belongs) or list it in
+gone, and give the `port_gte_*` calls of `port/include/port_gte.h` PSY-Z's GTE. Connect the
+game's overlay loads to `psx_overlay_landed` (`port/runtime/load.c`) through PSY-Z's libcd. Where PSY-Z lacks one, add it there (upstream where it belongs) or list it in
 `port/README.md`. Give `Psyz_ArenaAlloc` its allocation range (docs/port-design.md, the
 kernel area).
 

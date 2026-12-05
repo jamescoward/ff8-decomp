@@ -26,6 +26,17 @@ def prefix(name):
     return name + "_"
 
 
+# Names the program gives a binary's symbol other than its prefix and name. main's `main` is the
+# game's entry point (ff8main in src/main.c); the host's C runtime calls its own `main`, which is
+# the port's (port/runtime/host/main.c), so the game's becomes ff8main.
+RENAMES = {("main", "main"): "ff8main"}
+
+
+def qualified(binary, name):
+    """A binary's symbol as the program names it."""
+    return RENAMES.get((binary, name), prefix(binary) + name)
+
+
 class Resolver:
     """bins: name -> ff8bins.Binary; funcs: binary -> {function: address or None};
     defined: binary -> {global names its objects define}. Trampolines it decides on collect in
@@ -38,7 +49,7 @@ class Resolver:
         self.report = []
 
     def qualified(self, binary, name):
-        return prefix(binary) + name
+        return qualified(binary, name)
 
     def has(self, binary, name):
         return name in self.defined.get(binary, ()) or name in self.funcs.get(binary, {})
@@ -115,5 +126,5 @@ def native_index(bins, funcs, tramps):
     names = set()
     for b in bins:
         for n in funcs.get(b, {}):
-            names.add(prefix(b) + n)
+            names.add(qualified(b, n))
     return sorted(names) + sorted(set(tramps) - names)

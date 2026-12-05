@@ -1,0 +1,112 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+/*
+ * The host program (32-bit Linux): the fast loop for the port, headless for now.
+ *
+ *   ff8 --disc IMAGE [--psxrel FILE] [--overlay NAME]... [--no-game] [--ram-dump FILE]
+ *       [--continue-missing]
+ *
+ * --disc       disc 1 of the user's game: a .cue, a raw .bin or an .iso
+ * --psxrel     the relocation tables (default build/port/psxrel.bin, where port/README.md makes it)
+ * --overlay    load an overlay into its slot before the game starts (only the menu overlays so far)
+ * --no-game    stop after loading, before the game's main
+ * --ram-dump   with --no-game, write psx_ram (2 MiB) to FILE there: port/tools/check_load.py
+ *              checks it against the disc's binaries
+ * --continue-missing
+ *              log a call to a function with no C and return 0 from it, instead of stopping: for
+ *              finding what a path still needs, never for comparing behaviour
+ *
+ * psx_ram is placed at 0x02000000 by the link (--defsym, port/Makefile) and the scratchpad in the
+ * page below it; both are mapped here before anything touches them (docs/port-design.md section 3).
+ *
+ * Partly adapted from ff9-3ds port/pc/platform.c (https://github.com/maurizi/ff9-3ds, commit
+ * 41c3c74), GPL-3.0-or-later.
+ */
+#include <stdio.h>
+#include <stdlib.h>
+#include <sys/mman.h>
+
+#include "../runtime.h"
+
+#ifndef MAP_FIXED_NOREPLACE
+#define MAP_FIXED_NOREPLACE 0x100000
+#endif
+
+void ff8main(void); /* the game's main (src/main.c), renamed by port/tools/ff8link.py */
+
+void plat_exit(int code) {
+    fflush(stdout);
+    fflush(stderr);
+    exit(code);
+}
+
+/* psx_scratchpad and psx_ram, one mapping: the scratchpad's page sits right below psx_ram. */
+static void map_psx_memory(void) {
+    unsigned char *lo = psx_scratchpad;
+    size_t size = (size_t)(psx_ram + PSX_RAM_SIZE - lo);
+    void *p;
+    if (psx_scratchpad + 0x1000 != psx_ram || ((uintptr_t)psx_ram & 0xFFFFFF) != 0) {
+        port_fatal("psx_ram must be 16 MiB aligned with the scratchpad's page below it (port/Makefile)");
+    }
+    p = mmap(lo, size, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANONYMOUS | MAP_FIXED_NOREPLACE, -1, 0);
+    if (p != (void *)lo) {
+        port_fatal("can't map PS1 memory at %p", (void *)lo);
+    }
+}
+
+static void usage(void) {
+    fputs("usage: ff8 --disc IMAGE [--psxrel FILE] [--overlay NAME]... [--no-game] [--ram-dump FILE]\n"
+          "           [--continue-missing]\n", stderr);
+    exit(2);
+}
+
+int main(int argc, char **argv) {
+    const char *disc = NULL, *psxrel = "build/port/psxrel.bin", *ram_dump = NULL;
+    const char *overlays[16];
+    int noverlays = 0, no_game = 0, i;
+    for (i = 1; i < argc; i++) {
+        if (port_strcmp(argv[i], "--disc") == 0 && i + 1 < argc) {
+            disc = argv[++i];
+        } else if (port_strcmp(argv[i], "--psxrel") == 0 && i + 1 < argc) {
+            psxrel = argv[++i];
+        } else if (port_strcmp(argv[i], "--overlay") == 0 && i + 1 < argc && noverlays < 16) {
+            overlays[noverlays++] = argv[++i];
+        } else if (port_strcmp(argv[i], "--ram-dump") == 0 && i + 1 < argc) {
+            ram_dump = argv[++i];
+        } else if (port_strcmp(argv[i], "--no-game") == 0) {
+            no_game = 1;
+        } else if (port_strcmp(argv[i], "--continue-missing") == 0) {
+            port_missing_continue = 1;
+        } else {
+            usage();
+        }
+    }
+    if (!disc || (ram_dump && !no_game)) {
+        usage();
+    }
+
+    map_psx_memory();
+    port_gp = (uint32_t)(uintptr_t)psx_scratchpad + 0x390;
+    port_log("psx_ram at %p, scratchpad at %p\n", (void *)psx_ram, (void *)psx_scratchpad);
+    psx_relocs_load(psxrel);
+    port_disc_open(disc);
+    psx_load_main();
+    for (i = 0; i < noverlays; i++) {
+        if (!port_overlay_load(overlays[i])) {
+            port_fatal("%s: only the menu overlays can be loaded before the game starts", overlays[i]);
+        }
+    }
+    if (no_game) {
+        if (ram_dump) {
+            FILE *f = fopen(ram_dump, "wb");
+            if (!f || fwrite(psx_ram, 1, PSX_RAM_SIZE, f) != PSX_RAM_SIZE || fclose(f) != 0) {
+                port_fatal("can't write %s", ram_dump);
+            }
+            port_log("psx_ram written to %s\n", ram_dump);
+        }
+        port_log("stopping before the game (--no-game)\n");
+        return 0;
+    }
+    port_log("ff8main: entering the game\n");
+    ff8main();
+    port_fatal("the game's main returned");
+}

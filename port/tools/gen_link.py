@@ -18,7 +18,8 @@ Writes to the output directory:
                  binaries give different addresses gets one prefixed PROVIDE per binary.
   tramp_x86.s, tramp_arm.s  the trampolines: calls whose target is whichever overlay is loaded
                  in a slot, dispatched on psx_ovl_resident[slot]. Also the overlay table
-                 (psx_overlays) and psx_native_index, the functions a data word may point to.
+                 (psx_overlays: id, slot, load address, size in RAM, path) and psx_native_index,
+                 the functions a data word may point to.
   linkinfo.json  what gen_relocs.py needs from the link. Its hash is the link id
                  (psx_linkinfo_id), which psxrel.bin must carry.
   report.txt     everything that needed a guess or a decision.
@@ -34,7 +35,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import ff8bins  # noqa: E402
 import ff8link  # noqa: E402
-from ff8link import TRAMP, prefix  # noqa: E402
+from ff8link import TRAMP, prefix, qualified  # noqa: E402
 
 LINKINFO_VERSION = 1
 TRAMPOLINES = os.path.join(ff8bins.ROOT, "port", "config", "trampolines.txt")
@@ -112,9 +113,8 @@ def main():
     # --- redefine maps --------------------------------------------------------------------------
     for b in sorted(bins):
         mapping = {}
-        if b != "main":
-            for n in defined[b] | set(funcs[b]):
-                mapping[n] = prefix(b) + n
+        for n in defined[b] | set(funcs[b]):
+            mapping[n] = qualified(b, n)
         for n in sorted(undefined[b]):
             if n in shared_data and b in shared_data[n]:
                 mapping[n] = prefix(b) + n
@@ -218,8 +218,9 @@ def main():
                "psx_overlays:"]
         for b, i in sorted(ids.items(), key=lambda t: t[1]):
             bi = bins[b]
-            out.append("    %s %d, %d, 0x%08X, psx_ovl_path_%d" % (word, i, bi.slot, bi.vram, i))
-        out.append("    %s 0, 0, 0, 0" % word)
+            lo, hi = bi.ram_range()
+            out.append("    %s %d, %d, 0x%08X, 0x%X, psx_ovl_path_%d" % (word, i, bi.slot, bi.vram, hi - lo, i))
+        out.append("    %s 0, 0, 0, 0, 0" % word)
         out += ["    .global psx_overlay_count", "psx_overlay_count:", "    %s %d" % (word, len(ids))]
         out += ['    .section .rodata.psx_ovl_paths,"a"']
         for b, i in sorted(ids.items(), key=lambda t: t[1]):

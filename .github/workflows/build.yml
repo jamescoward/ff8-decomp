@@ -150,7 +150,18 @@ jobs:
           .venv/bin/python3 port/tools/gen_relocs.py build/port/host/gen/linkinfo.json build/port/psxrel.bin build/port/relocs.txt
           cut -d: -f1 build/port/relocs.txt | sort | uniq -c
           grep -v '^untyped pointer' build/port/relocs.txt | head -100
-          .venv/bin/python3 port/tools/check_nodata.py --linkinfo build/port/host/gen/linkinfo.json build/port/host/program.elf
+          .venv/bin/python3 port/tools/check_nodata.py --linkinfo build/port/host/gen/linkinfo.json build/port/host/ff8
+
+      # The RAM dump holds game data: it stays in build/ and is never uploaded.
+      - name: The host program loads main and an overlay, and reaches the game's main
+        run: |
+          disc=$(ls rom/*.cue rom/*.bin rom/*.iso 2>/dev/null | head -n 1)
+          build/port/host/ff8 --disc "$disc" --overlay menumain --overlay menucfg --no-game --ram-dump build/port/ram.bin
+          .venv/bin/python3 port/tools/check_load.py build/port/host/gen/linkinfo.json build/port/psxrel.bin build/port/ram.bin menumain menucfg
+          rm -f build/port/ram.bin
+          build/port/host/ff8 --disc "$disc" > build/port/boot.log 2>&1 || true
+          cat build/port/boot.log
+          grep -q '^ff8main: entering the game' build/port/boot.log
 
       - name: Portability checks
         run: .venv/bin/python3 tools/portability/run.py

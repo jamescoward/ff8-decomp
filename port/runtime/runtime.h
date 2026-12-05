@@ -1,0 +1,111 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+/*
+ * The port's runtime (docs/port-plan.md task C4): PS1 memory, the relocation tables, loading main
+ * and the overlays from the user's disc, and the names the decompilation's port build leaves to
+ * it (port_gp, port_hw_addr, psx_ovl_resident, psx_bad_overlay_call).
+ *
+ * Nothing here includes the decompilation's headers: the runtime is built as plain C, and reaches
+ * the game only through psx_ram and the generated tables (port/tools/gen_link.py).
+ *
+ * The runtime never calls a C library function the game's SDK also names (memcpy, memset, printf,
+ * open, read, ...): those names belong to the game's link, where a function with no C yet is a
+ * stub (port/tools/gen_stubs.py). It uses stdio's f* functions and its own copies instead.
+ */
+#ifndef PORT_RUNTIME_H
+#define PORT_RUNTIME_H
+
+#include <stddef.h>
+#include <stdint.h>
+
+#include "port_mem.h"
+
+/* --- the generated link data (port/tools/gen_link.py) ------------------------------------------ */
+
+/* An overlay: its id (its psx_ovl_resident value), slot, load address, size in RAM with its .bss,
+ * and its path under original/ (bin/menu/menumain.ovl). */
+typedef struct {
+    uint32_t id, slot, vram, size;
+    const char *path;
+} PsxOverlay;
+
+extern const PsxOverlay psx_overlays[];
+extern const uint32_t psx_overlay_count;
+extern const uint32_t psx_native_index[];
+extern const uint32_t psx_native_count;
+extern const uint32_t psx_linkinfo_id;
+
+/* The scratchpad address the game keeps in $gp (port_common.h's GP_ macros). */
+extern uint32_t port_gp;
+
+#define PSX_SLOT_COUNT 6
+extern uint16_t psx_ovl_resident[PSX_SLOT_COUNT];
+
+/* --- messages ------------------------------------------------------------------------------------ */
+
+void port_log(const char *fmt, ...) __attribute__((format(printf, 1, 2)));
+void port_fatal(const char *fmt, ...) __attribute__((format(printf, 1, 2), noreturn));
+
+/* The platform's end of a fatal stop (exit on the host). */
+void plat_exit(int code) __attribute__((noreturn));
+
+/* The C library's memory and string functions, under the runtime's own names (see above). */
+void port_copy(void *dst, const void *src, size_t n);
+void port_zero(void *dst, size_t n);
+size_t port_strlen(const char *s);
+int port_memcmp(const void *a, const void *b, size_t n);
+int port_strcmp(const char *a, const char *b);
+int port_strncmp(const char *a, const char *b, size_t n);
+char *port_strchr(const char *s, int c);
+char *port_strrchr(const char *s, int c);
+
+/* --- the disc (disc.c) --------------------------------------------------------------------------- */
+
+#define PORT_SECTOR 2048u
+
+/* Open a disc image: a .cue (its first data track), a raw .bin of 2352-byte sectors, or an .iso
+ * of 2048-byte ones. Stops the program when it can't. */
+void port_disc_open(const char *path);
+/* Read `count` 2048-byte sectors from `lba` (absolute, as the PS1 counts them). */
+void port_disc_read(uint32_t lba, void *dst, uint32_t count);
+/* Read `size` bytes from `lba` on. */
+void port_disc_read_bytes(uint32_t lba, void *dst, uint32_t size);
+/* Find a file by its ISO 9660 path ("SLUS_008.92", "DATA/X.BIN"; case and ";1" don't matter).
+ * Returns 0 when it isn't there. */
+int port_disc_find(const char *path, uint32_t *lba, uint32_t *size);
+
+/* --- relocation and loading (load.c) ------------------------------------------------------------- */
+
+/* Read psxrel.bin (port/tools/gen_relocs.py) and check it was made for this program. */
+void psx_relocs_load(const char *path);
+/* The relocations of a section: 0 for main, an overlay's id for an overlay. NULL if it has none. */
+const uint32_t *psx_relocs(uint32_t section);
+/* Convert the pointer words of a section that lie in psx_ram's [off, off + len). */
+void psx_relocate(const uint32_t *relocs, uint32_t off, uint32_t len);
+
+/* Read main's data from the disc into psx_ram and relocate it. */
+void psx_load_main(void);
+
+const PsxOverlay *psx_overlay_by_id(uint32_t id);
+const PsxOverlay *psx_overlay_by_name(const char *name);
+
+/* An overlay's bytes have landed in psx_ram's [off, off + len): relocate them, and make it the
+ * resident overlay of its slot. Any other slot whose overlay the load overwrote is cleared. The
+ * game's loader calls this through the port's libcd (task C5); port_overlay_load below for now. */
+void psx_overlay_landed(uint32_t id, uint32_t off, uint32_t len);
+
+/* Load an overlay from the disc into its slot as the game would, through the game's table of
+ * contents in FF8DISC1.IMG. Only the menu overlays are reachable this way so far: the table of
+ * contents doesn't name its entries, and the game's code knows the others' (task C6). Returns 0 if
+ * the overlay isn't one of them. */
+int port_overlay_load(const char *name);
+
+/* --- calls to functions the program doesn't have (stubs.s, port/tools/gen_stubs.py) ------------- */
+
+/* Set by the platform: 1 to log a missing function once and return 0 from it, instead of
+ * stopping. Only for finding the next missing function on a path (task C6). */
+extern int port_missing_continue;
+
+/* The game called a function with no C yet; a generated stub calls this with its name. */
+uint32_t port_missing_call(const char *name);
+
+#endif
