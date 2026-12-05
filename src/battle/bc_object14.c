@@ -11,6 +11,8 @@
 #include "psxsdk/libapi.h"
 #include "item.h"
 
+#define FUNC_800C62EC_UNK15 15
+#define FUNC_800C62EC_UNK800 800
 
 extern u8 D_800FA4FC[];
 extern s32 *D_800E662C[];
@@ -34,7 +36,7 @@ void func_800C5D28(BattleEffectSlot *arg0);
 void func_800C5F98(BattleEffectSlot *arg0);
 void func_800C60A0(BattleEffectSlot *arg0);
 static void func_800C6198(BattleEffectSlot *arg0);
-void func_800C62EC(BattleEffectSlot *arg0);
+static void func_800C62EC(BattleEffectSlot *arg0);
 static void func_800C6DB4(s32 level, s32 colour);
 
 typedef struct {
@@ -441,7 +443,32 @@ void func_800C624C(BattleEffectSlot *a0) {
     }
 }
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object14", func_800C62EC);
+static void func_800C62EC(BattleEffectSlot *arg0) {
+    s32 frame = arg0->unk6;
+
+    if (frame < FUNC_800C62EC_UNK15) {
+        if (frame == 0) {
+            arg0->pos.vz = arg0->unk18 + FUNC_800C62EC_UNK800;
+        }
+    } else {
+        // Reusing frame for the angle is needed for the match, a second local
+        // does not give the same registers.
+        frame -= FUNC_800C62EC_UNK15;
+        if (frame < 2) {
+            s32 half;
+            s32 off;
+
+            half = ((frame + 1) << 12) / 2;
+            off = (-(half * FUNC_800C62EC_UNK800) >> 12) + FUNC_800C62EC_UNK800;
+            arg0->pos.vz = arg0->unk18 + off;
+            arg0->pos.vy = -(rsin(half / 2) * 100) >> 12;
+        } else {
+            arg0->unk5 = 0;
+            arg0->pos.vz = arg0->unk18;
+        }
+    }
+    arg0->unk6++;
+}
 
 s32 func_800C63D4(BattleEffectSlot *arg0, s32 arg1) {
     arg0->unk5 = arg1;
