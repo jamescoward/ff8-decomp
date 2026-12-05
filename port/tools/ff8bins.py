@@ -86,6 +86,7 @@ class Binary:
                 self.spans.append((off, hi, "text" if kind in TEXT_TYPES else "data", name))
         self.slot = SLOTS.get(self.vram) if self.name != "main" else None
         self._bytes = None
+        self._text = None
 
     def vram_of(self, off):
         return self.vram + off - self.start
@@ -110,7 +111,9 @@ class Binary:
                    for lo, hi, kind, _ in self.spans if kind == "text" and self.types[lo] in ("c", "hasm"))
 
     def in_text(self, vram):
-        return any(lo <= vram < hi for lo, hi in self.text_ranges())
+        if self._text is None:
+            self._text = self.text_ranges()
+        return any(lo <= vram < hi for lo, hi in self._text)
 
     @property
     def bytes(self):

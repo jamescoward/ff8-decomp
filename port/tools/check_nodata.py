@@ -23,44 +23,58 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import ff8bins  # noqa: E402
 
 WINDOW = 64
+KEY = 8
+TEXT = bytes(c for c in range(256) if 32 <= c < 127 or c in (0, 9, 10))
 
 
-def windows():
-    """The first 16 bytes of a window -> [(window, binary, file offset)]."""
-    out = {}
-    for b, bi in sorted(ff8bins.binaries().items()):
-        if not os.path.exists(os.path.join(ff8bins.ROOT, bi.target)):
-            sys.exit("check_nodata: %s isn't there (run make extract)" % bi.target)
-        data = bi.bytes
+def worth_checking(w):
+    """Windows with few distinct bytes (zeros, padding, small tables) and mostly-text windows are
+    left out."""
+    return len(set(w)) >= 24 and len(w.translate(None, TEXT)) > WINDOW - WINDOW * 7 // 8
+
+
+def check(path, bins):
+    """[(file offset, binary, binary offset)] of the windows of game data found in a file."""
+    data = open(path, "rb").read()
+    # The file is the small side: index its 8-byte keys, then look up each window of the game's
+    # data. Indexing the game's data instead takes gigabytes.
+    first = {}
+    for i in range(len(data) - WINDOW + 1):
+        first.setdefault(data[i:i + KEY], i)
+    hits = []
+    for b, bi in sorted(bins.items()):
+        game = bi.bytes
         for lo, hi in bi.data_spans():
-            for off in range(lo + (-lo % 4), min(hi, len(data)) - WINDOW + 1, 4):
-                w = data[off:off + WINDOW]
-                text = sum(32 <= c < 127 or c in (0, 9, 10) for c in w)
-                if len(set(w)) >= 24 and text < WINDOW * 7 // 8:
-                    out.setdefault(w[:16], []).append((w, b, off))
-    return out
+            for off in range(lo + (-lo % 4), min(hi, len(game)) - WINDOW + 1, 4):
+                at = first.get(game[off:off + KEY])
+                if at is None:
+                    continue
+                w = game[off:off + WINDOW]
+                if not worth_checking(w):
+                    continue
+                if data[at:at + WINDOW] != w:
+                    at = data.find(w)
+                    if at < 0:
+                        continue
+                hits.append((at, b, off))
+    return hits
 
 
 def main():
     targets = sys.argv[1:]
     if not targets:
         sys.exit(__doc__)
-    table = windows()
+    bins = ff8bins.binaries()
+    for b, bi in sorted(bins.items()):
+        if not os.path.exists(os.path.join(ff8bins.ROOT, bi.target)):
+            sys.exit("check_nodata: %s isn't there (run make extract)" % bi.target)
     bad = 0
     for t in targets:
-        data = open(t, "rb").read()
-        hits = []
-        for i in range(len(data) - WINDOW + 1):
-            cands = table.get(data[i:i + 16])
-            if cands:
-                for w, b, off in cands:
-                    if data[i:i + WINDOW] == w:
-                        hits.append((i, b, off))
-                        break
+        hits = check(t, bins)
         if hits:
             bad = 1
             print("%s: %d windows of game data, e.g. %s" % (t, len(hits), ", ".join(
-                "0x%X = %s+0x%X" % h for h in hits[:5])))
+                "0x%X = %s+0x%X" % h for h in sorted(hits)[:5])))
         else:
             print("%s: no game data" % t)
     sys.exit(bad)

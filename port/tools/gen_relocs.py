@@ -68,7 +68,7 @@ def data_words(bi, bins):
     return out
 
 
-def relocs_of(b, bins, res, report):
+def relocs_of(b, bins, res, report, func_names):
     """vram -> target for binary b: "psx_ram + 0x..", "psx_scratchpad + 0x..", or a native symbol
     (with " + addend")."""
     bi = bins[b]
@@ -92,7 +92,7 @@ def relocs_of(b, bins, res, report):
             continue
         name = None if operand.startswith("0x") or not re.match(r"[A-Za-z_]", operand) else \
             re.match(r"\w+", operand).group(0)
-        if name is not None and any(name in funcs.get(x, {}) for x in bins):
+        if name is not None and name in func_names:
             target = res.owner_of_name(b, name)
             if target == TRAMP:
                 relocs[vram] = "xt_" + name
@@ -212,11 +212,12 @@ def build(linkinfo_path, out_path, report_path=None):
     index = {n: i for i, n in enumerate(info["index"])}
     report = []
 
+    func_names = set().union(*funcs.values())
     sections = []
     counts = collections.Counter()
     for b in sorted(bins, key=lambda x: (x != "main", x)):
         bi = bins[b]
-        relocs = relocs_of(b, bins, res, report)
+        relocs = relocs_of(b, bins, res, report, func_names)
         counts["words"] += len(relocs)
         if b == "main":
             chunks = main_chunks(bi, relocs)
