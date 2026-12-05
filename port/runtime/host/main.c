@@ -25,11 +25,17 @@
 #include <stdlib.h>
 #include <sys/mman.h>
 
+#include <psyz/arena.h>
+
 #include "../runtime.h"
 
 #ifndef MAP_FIXED_NOREPLACE
 #define MAP_FIXED_NOREPLACE 0x100000
 #endif
+
+/* Where PSY-Z allocates its own buffers in psx_ram: 0x80008000 to 0x80010000. */
+#define PSYZ_ALLOC_LO 0x8000
+#define PSYZ_ALLOC_HI 0x10000
 
 void ff8main(void); /* the game's main (src/main.c), renamed by port/tools/ff8link.py */
 
@@ -84,7 +90,14 @@ int main(int argc, char **argv) {
         usage();
     }
 
+    /* Headless for now: SDL is built without X11 and Wayland (port/Makefile). */
+    setenv("SDL_VIDEODRIVER", "offscreen", 0);
     map_psx_memory();
+    /* PSY-Z's arena is psx_ram, and the buffers PSY-Z allocates for itself go in the kernel area,
+     * which the game doesn't use (docs/port-design.md section 8). */
+    if (Psyz_ArenaInit(psx_ram, PSX_RAM_SIZE) != 0 || Psyz_ArenaSetAllocRange(PSYZ_ALLOC_LO, PSYZ_ALLOC_HI) != 0) {
+        port_fatal("PSY-Z's arena can't be psx_ram at %p", (void *)psx_ram);
+    }
     port_gp = (uint32_t)(uintptr_t)psx_scratchpad + 0x390;
     port_log("psx_ram at %p, scratchpad at %p\n", (void *)psx_ram, (void *)psx_scratchpad);
     psx_relocs_load(psxrel);

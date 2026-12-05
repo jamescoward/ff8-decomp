@@ -9,7 +9,9 @@ for another CPU and replaces the Psy-Q SDK. The work order is in
 
 `make -j8 port-host` builds the decompilation's C for 32-bit Linux (`gcc -m32`, from
 `gcc-multilib`), and `make -j8 port-3ds` builds it with devkitARM (set `DEVKITARM` if it isn't
-in `/opt/devkitpro/devkitARM`). `make -j8 port` does both. Neither needs the disc. Everything
+in `/opt/devkitpro/devkitARM`). `make -j8 port` does both. Neither needs the disc. The host
+build also needs `g++-multilib` and `cmake`, and PSY-Z checked out: `git submodule update --init
+--checkout port/psyz`, then `git -C port/psyz submodule update --init external/SDL`. Everything
 goes to `build/port/`:
 
 - `port/tools/portify.py` copies each C file and header there and adapts the copy. `src/` and
@@ -68,9 +70,58 @@ goes to `build/port/`:
   menumain`. The runtime never calls a C library function whose name the game's SDK also has
   (`memcpy`, `strcmp`, `open`, ...), since the game's link defines those; `gen_stubs.py` fails
   the build if it does.
+- The host program's SDK is PSY-Z (`port/psyz`, task C5), built by its own CMake project into
+  `build/port/host/psyz/` for 32-bit Linux, with the 24-bit primitive tag relative to `psx_ram`
+  (`PSYZ_ARENA_TAG`). The program calls `Psyz_ArenaInit(psx_ram, 0x200000)` first and lets PSY-Z
+  allocate its own buffers only in `[0x80008000, 0x80010000)` (docs/port-design.md section 8).
+  PSY-Z's platform layer is SDL3's, built static with no X11 or Wayland: the program is headless
+  and SDL uses its offscreen driver. That keeps PSY-Z's own platform code, which task C6 needs
+  for its software renderer, instead of a second, null platform to maintain. `port/sdk/` holds
+  the glue:
+  - `gte.c`: the `port_gte_*` calls of `port/include/port_gte.h` on PSY-Z's GTE, one register
+    move or command at a time, as the PS1 macros do.
+  - `libc.c`: the C library names the SDK defines (`port/config/sdk_libc.txt`). The build
+    renames the game's references to `psyq_<name>`, so none reaches the host's C library by
+    accident, and each is defined from a chosen source: the host's C library where it does the
+    same (`memcpy`, `strlen`, `sprintf`, ...), PSY-Z's file functions for `open`, `read`,
+    `write`, `lseek` and `close` (the BIOS's flags and memory card paths), and the BIOS's
+    15-bit `rand`.
+  - `psyq.c`: what PSY-Z lacks (below).
+  - `layout.h`: the PS1 sizes and offsets of the structs the game passes to the SDK, checked
+    at compile time against both the decompilation's `include/psxsdk/` (`layout_game.c`) and
+    PSY-Z's headers (`layout_psyz.c`).
 - `port/tools/check_nodata.py [--linkinfo LINKINFO] FILE...` fails if a built file holds any of
   the disc binaries' data, other than what the C itself defines (with `--linkinfo`, the data
   objects in `gen_link.py`'s "defined in C" list). CI runs it on the host program.
+
+### SDK functions PSY-Z doesn't have
+
+`port/sdk/psyq.c` defines these for the host program until PSY-Z has them. Most do what FF8's own
+copy of the SDK does (its asm under `asm/nonmatchings/psxsdk/`):
+
+- libgte: `ApplyMatrixSV`, `ApplyTransposeMatrixLV`, `LoadAverageCol`, `LoadAverageShort12`,
+  `MulMatrix0` and `ScaleMatrixL`, through PSY-Z's GTE registers as the asm does.
+  `RotMatrix_gte` is PSY-Z's `RotMatrix`, which may round differently (task C8 will show).
+- libgpu: `SetDrawStp`, and the four unnamed function forms of `SetPolyFT3`, `SetPolyG3`,
+  `SetPolyFT4` and `SetPolyG4` (`func_8004D664` to `func_8004D6C4`). PSY-Z draws an ordering
+  table at once, so `BreakDraw` finds nothing to break, `IsIdleGPU` is always idle and
+  `ContinueDraw` draws what it is given.
+- libspu: `SpuGetReverbModeType`, `SpuSetReverbModeType` and `SpuSetReverbModeDepth` through
+  PSY-Z's `SpuSetReverbModeParam`; `SpuGetVoiceEnvelope` reads the voice's register.
+- libpress: `DecDCTvlc2`, `DecDCTvlcBuild` and `DecDCTvlcSize2`, on PSY-Z's `DecDCTvlc`, which
+  has its own table.
+- libpad: `PadInitDirect` on PSY-Z's `InitPAD` buffers; `PadStopCom`, `PadChkVsync`,
+  `PadEnableCom`, `PadInfoAct` (no actuators) and `PadSetMainMode` do nothing.
+- libapi and the BIOS: `EnterCriticalSection` and `ExitCriticalSection` (PSY-Z's `PS1_` names),
+  `GetSr` (interrupts enabled, outside a handler), `SetMem`, `puts` (`func_80047C3C`), and the
+  threads `OpenTh`, `ChangeTh` and `CloseTh` as host contexts with their own host stacks.
+- libcard: `func_8004D930` and `func_8004D968`, FF8's wrappers of `StartCARD2` and `StopCARD2`.
+- Not done yet, so they stop the program like a function with no C: `_card_format`, and the
+  memory card library (libmcrd) the save menu uses, which the decompilation names `sfxInit`,
+  `sfxUpdate`, `cdTick`, `func_800502C8` and `func_800503F8` (`src/psxsdk/libsnd.c`).
+
+`preInitStub` from `src/psxsdk/crt0.c` is there too (docs/port-requests.md R4). PSY-Z got
+`CdReadBreak` and `Psyz_ArenaSetAllocRange` for the port.
 
 What these reports find that the decompilation side should fix is in
 [docs/port-requests.md](../docs/port-requests.md).

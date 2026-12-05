@@ -11,8 +11,9 @@ port/tools/link_report.py. Data and other should be empty: a data symbol nothing
 reference gen_link.py couldn't resolve. The kinds are written to <out>, one `<kind> <name>` per
 line with the binary and original name where they differ, and counted.
 
-With --runtime DIR, what only the runtime's objects in DIR use is left out: the C library
-gives it to them in the program's real link (port/Makefile).
+With --runtime DIR|LIB..., what only the runtime's objects in a DIR, or the members of a static
+library LIB (PSY-Z and SDL3), use is left out: the C library gives it to them in the program's
+real link (port/Makefile).
 """
 import argparse
 import collections
@@ -24,8 +25,9 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import link_report  # noqa: E402
 
 UNDEFINED = re.compile(r"undefined reference to [`']([^']+)'")
-# "ld: <object>: in function `f':", or "ld: <object>:(.data+0x10): warning: undefined reference to ..."
-OBJECT = re.compile(r"^\S*ld\S*: ([^:(]+\.o)[:(]")
+# "ld: <object>: in function `f':", "ld: <object>:(.data+0x10): warning: undefined reference to ...",
+# or "ld: <library>.a(<member>.o): in function `f':"
+OBJECT = re.compile(r"^\S*ld\S*: ([^:(]+\.[oa])[:(]")
 
 
 def main():
@@ -33,7 +35,8 @@ def main():
     ap.add_argument("--log", required=True)
     ap.add_argument("--gen", required=True)
     ap.add_argument("--out", required=True)
-    ap.add_argument("--runtime", help="directory of the runtime's objects")
+    ap.add_argument("--runtime", nargs="+", default=[],
+                    help="directories of the runtime's objects, and the static libraries it links")
     args = ap.parse_args()
 
     origin = {}
@@ -43,14 +46,14 @@ def main():
             for line in open(os.path.join(args.gen, f)):
                 old, new = line.split()
                 origin.setdefault(new, (b, old))
-    runtime = os.path.normpath(args.runtime) + os.sep if args.runtime else None
+    runtime = [os.path.normpath(r) + ("" if r.endswith(".a") else os.sep) for r in args.runtime]
     names, obj = set(), None
     for line in open(args.log, errors="replace"):
         m = OBJECT.match(line)
         if m:
             obj = os.path.normpath(m.group(1))
         u = UNDEFINED.search(line)
-        if u and not (runtime and obj and obj.startswith(runtime)):
+        if u and not (obj and any(obj.startswith(r) for r in runtime)):
             names.add(u.group(1))
     names = sorted(names)
     asm = link_report.asm_functions()
