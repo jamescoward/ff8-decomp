@@ -13,8 +13,10 @@ go after every smaller one: the loop's workers match about two thirds of the
 functions under 0x200 bytes and few of those over 0x240, which use a worker's
 whole time and stop a batch from getting to the rest. Then functions seen
 running in the game come first: every file in agent/traces/ lists functions a
-traced run of the game called (see tools/emu). After those, the core game goes
-first. Inside a tier, a function with more byte-identical copies goes first,
+traced run of the game called (see tools/emu). Next come the functions the native
+port's link needs: build/port/host/missing.txt, which `make port-host` writes,
+lists every asm function that C calls (see port/README.md). After those, the
+core game goes first. Inside a tier, a function with more byte-identical copies goes first,
 since matching it covers all of them, then an overlay that is nearly finished
 goes before one that has barely started, and functions are taken smallest
 first.
@@ -78,6 +80,7 @@ STATE = os.path.join(ROOT, "agent", "state.json")
 TRACES = os.path.join(ROOT, "agent", "traces")
 DEDUP = os.path.join(ROOT, "build", "dedup", "groups.json")
 PROPAGATED = os.path.join(ROOT, "build", "dedup", "propagate.json")
+PORT_MISSING = os.path.join(ROOT, "build", "port", "host", "missing.txt")
 INCLUDE_RE = re.compile(r'INCLUDE_ASM\(\s*"([^"]+)"\s*,\s*([A-Za-z0-9_]+)\s*\)')
 SIZE_RE = r"nonmatching\s+{name}\s*,\s*(0x[0-9A-Fa-f]+)"
 
@@ -235,6 +238,19 @@ def traced():
     return seen
 
 
+def port_needed():
+    """Map "<asm folder>/<function>" to how many binaries' port links need it, from
+    build/port/host/missing.txt (port/tools/link_report.py). Empty without the file."""
+    needed = Counter()
+    if not os.path.exists(PORT_MISSING):
+        return needed
+    for line in open(PORT_MISSING):
+        parts = line.split()
+        if len(parts) == 3:
+            needed[parts[2] + "/" + parts[1]] += 1
+    return needed
+
+
 def dedup_groups():
     """Map "<asm folder>/<function>" to (group id, copies still asm, C copy).
 
@@ -304,6 +320,7 @@ def cmd_next(args):
     items = backlog()
     remaining = Counter(i["binary"] for i in items)
     seen = traced()
+    needed = port_needed()
     candidates = []
     for item in items:
         if args.key and item["key"] != args.key:
@@ -325,6 +342,7 @@ def cmd_next(args):
         item["tier"] = tier_of(item["folder"])
         item["previous"] = entry or None
         item["traced_calls"] = seen[(item["binary"], item["name"])]
+        item["port_needed"] = needed[item["key"]]
         candidates.append(item)
     # One function per group of byte-identical copies. A function whose copy
     # already has C says so in "copy_of", and in "copy_note" why
@@ -342,7 +360,7 @@ def cmd_next(args):
                     item["copy_note"] = tried[item["key"]].get("reason", tried[item["key"]]["status"])
     # Everything outside the effect overlays first, then never-tried before
     # retried, then smaller than LARGE before larger, then functions seen in a
-    # trace, then tier, then overlays already split, then more copies, then
+    # trace, then functions the port's link needs, then tier, then overlays already split, then more copies, then
     # nearly-finished overlays, then small first. An overlay that isn't split has
     # no size yet, so it counts as small until its asm exists.
     candidates.sort(key=lambda i: (
@@ -350,6 +368,7 @@ def cmd_next(args):
         i["previous"] is not None,
         i["size"] is not None and i["size"] >= LARGE,
         i["traced_calls"] == 0,
+        i["port_needed"] == 0,
         i["tier"],
         i["needs_split"],
         -i.get("copies", 1),
@@ -442,6 +461,9 @@ def cmd_stats(args):
     print("agent results:", dict(statuses))
     seen = traced()
     print("functions seen in traces still to do: %d" % sum(1 for i in items if seen[(i["binary"], i["name"])]))
+    if os.path.exists(PORT_MISSING):
+        needed = port_needed()
+        print("functions the port's link needs still to do: %d" % sum(1 for i in items if needed[i["key"]]))
     attempts = [e.get("attempts", 0) for e in state.values() if e.get("status") == "matched"]
     if attempts:
         print("mean attempts per match: %.1f" % (sum(attempts) / len(attempts)))
