@@ -1,0 +1,2 @@
+# Decompilation functions the port replaces with its own, one name per line. The port's build
+# weakens them in the decompilation's objects, so the port's definition wins at link time.

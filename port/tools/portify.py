@@ -1,0 +1,237 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+# Adapted from ff9-3ds tools/portify.py (https://github.com/maurizi/ff9-3ds, commit 41c3c74),
+# which is CC0. Changed for this repository's source layout and macros.
+"""Copy a decompilation C file or header into build/ with the PS1-only parts adapted.
+
+    portify.py SRC OUT [--report FILE]
+
+src/ and include/ are never modified. The copy differs from SRC in these ways:
+
+- port/config/patches.txt: exact-text replacements, each with the number of times its text
+  must occur. A patch whose text has moved or gone fails the build.
+- A register variable's pinned MIPS register (`register s32 x asm("$6")`) is dropped. It only
+  steers the PS1 compiler's register allocation.
+- Scratchpad and hardware register addresses (`0x1F80xxxx`) become `PSX_HW(0x1F80xxxx)`.
+- Main RAM addresses (`0x80xxxxxx` in [0x80010000, 0x80200000)) become `PSX_ADDR(...)`, except
+  inside `PSX_RAM(type, addr)`, which the prelude maps itself, and the literals that
+  port/config/addr_plain.txt lists as plain numbers. Each one wrapped is listed in the report:
+  the decompilation should mark it with PSX_RAM or a symbol (docs/port-requests.md).
+- Inline asm left after that fails the build, unless it is empty (a register allocation
+  barrier), inside a `#ifndef NON_MATCHING` branch, which the port never compiles, or in a
+  macro definition, which fails where the port compiles a use of it.
+"""
+import argparse
+import os
+import re
+import sys
+
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
+PATCH_FILE = os.path.join(ROOT, "port", "config", "patches.txt")
+PLAIN_FILE = os.path.join(ROOT, "port", "config", "addr_plain.txt")
+
+HW = re.compile(r"(?<![\w(])0x1[Ff]80[0-9A-Fa-f]{4}\b")
+RAM = re.compile(r"(?<!\w)0x80[0-9A-Fa-f]{6}\b")
+REG_PIN = re.compile(r'(\bregister\b[^;=()]*?)\s*(?:__asm__|asm)\s*\(\s*"[^"]*"\s*\)')
+ASM = re.compile(r"(?<![\w])(?:__asm__|asm)\b(?:\s+(?:__volatile__|volatile))?\s*\(")
+EMPTY_ASM = re.compile(r'(?:__asm__|asm)\b(?:\s+(?:__volatile__|volatile))?\s*\(\s*""\s*[:)]')
+
+
+def config_lines(path):
+    """The entries of a config file: ` | `-separated fields, without `#` comment lines."""
+    for n, line in enumerate(open(path, encoding="utf-8"), 1):
+        line = line.rstrip("\n")
+        if line.strip() and not line.lstrip().startswith("#"):
+            yield n, [f.strip() for f in line.split(" | ")]
+
+
+def check_config_paths():
+    """Every file the config names must exist, or its entries would silently never apply."""
+    missing = []
+    for path in (PATCH_FILE, PLAIN_FILE):
+        for n, fields in config_lines(path):
+            if not os.path.exists(os.path.join(ROOT, fields[0])):
+                missing.append("%s:%d: %s" % (os.path.relpath(path, ROOT), n, fields[0]))
+    if missing:
+        sys.exit("port config names files that don't exist (moved? renamed?):\n  " + "\n  ".join(missing))
+
+
+def apply_patches(rel, text):
+    for n, fields in config_lines(PATCH_FILE):
+        if len(fields) != 4:
+            sys.exit("port/config/patches.txt:%d: want `path | old | new | count`" % n)
+        path, old, new, count = fields
+        if path != rel:
+            continue
+        old = old.encode().decode("unicode_escape")
+        new = new.encode().decode("unicode_escape")
+        found = text.count(old)
+        if found != int(count):
+            sys.exit("%s: port/config/patches.txt:%d expects %s x %r, found %d" % (rel, n, count, old, found))
+        text = text.replace(old, new)
+    return text
+
+
+def plain_literals(rel):
+    out = set()
+    for n, fields in config_lines(PLAIN_FILE):
+        if fields[0] == rel:
+            out.add(fields[1].upper())
+    return out
+
+
+def blank_comments(text):
+    """The text with comments and string literals blanked out, newlines kept, so a match's offset
+    in it is the same offset in the original."""
+    out = []
+    i, n = 0, len(text)
+    while i < n:
+        if text.startswith("/*", i):
+            j = text.find("*/", i + 2)
+            j = n if j < 0 else j + 2
+            out.append(re.sub(r"[^\n]", " ", text[i:j]))
+            i = j
+        elif text.startswith("//", i):
+            j = text.find("\n", i)
+            j = n if j < 0 else j
+            out.append(" " * (j - i))
+            i = j
+        elif text[i] in "\"'":
+            q = text[i]
+            j = i + 1
+            while j < n and text[j] != q and text[j] != "\n":
+                j += 2 if text[j] == "\\" else 1
+            out.append(q + re.sub(r"[^\n]", " ", text[i + 1:j]) + (q if j < n else ""))
+            i = j + 1
+        else:
+            out.append(text[i])
+            i += 1
+    return "".join(out)
+
+
+def substitute(text, pattern, repl):
+    """Apply pattern to the comment-free view of text and splice the replacements into text."""
+    code = blank_comments(text)
+    pieces, last = [], 0
+    for m in pattern.finditer(code):
+        r = repl(m, code)
+        if r is None:
+            continue
+        pieces.append(text[last:m.start()])
+        pieces.append(r)
+        last = m.end()
+    pieces.append(text[last:])
+    return "".join(pieces)
+
+
+def define_lines(code):
+    """Line numbers of macro definitions, continuation lines included. A macro that expands to
+    asm fails when the port compiles a use of it, so the definition alone isn't an error."""
+    out, cont = set(), False
+    for n, line in enumerate(code.split("\n"), 1):
+        if cont or line.lstrip().startswith("#define"):
+            out.add(n)
+            cont = line.rstrip().endswith("\\")
+        else:
+            cont = False
+    return out
+
+
+def matching_only_lines(code):
+    """Line numbers inside the asm branch of a NON_MATCHING guard (`#ifndef NON_MATCHING`, or the
+    `#else` of `#ifdef NON_MATCHING`), and in include_asm.h's PS1 branch, which the port never
+    compiles."""
+    dead, stack = set(), []
+    for n, line in enumerate(code.split("\n"), 1):
+        t = line.strip().replace(" ", "")
+        if t.startswith("#if"):
+            if t in ("#ifndefNON_MATCHING", "#if!defined(NON_MATCHING)") or t.startswith("#if!defined(M2CTX)"):
+                stack.append("dead")
+            elif t in ("#ifdefNON_MATCHING", "#ifdefined(NON_MATCHING)"):
+                stack.append("live-nm")
+            else:
+                stack.append("other")
+            continue
+        if t.startswith("#else") and stack:
+            stack[-1] = {"dead": "live", "live-nm": "dead"}.get(stack[-1], stack[-1])
+            continue
+        if t.startswith("#endif") and stack:
+            stack.pop()
+            continue
+        if "dead" in stack:
+            dead.add(n)
+    return dead
+
+
+def in_psx_ram(code, at):
+    """Whether the literal at offset `at` is the address argument of PSX_RAM(type, addr)."""
+    depth = 0
+    i = at - 1
+    while i >= 0 and at - i < 200:
+        c = code[i]
+        if c == ")":
+            depth += 1
+        elif c == "(":
+            if depth == 0:
+                return code[max(0, i - 7):i].endswith("PSX_RAM")
+            depth -= 1
+        i -= 1
+    return False
+
+
+def portify(rel, text, report):
+    text = apply_patches(rel, text)
+    text = substitute(text, REG_PIN, lambda m, code: m.group(1))
+
+    code = blank_comments(text)
+    dead = matching_only_lines(code) | define_lines(code)
+    bad = []
+    for m in ASM.finditer(code):
+        line = code.count("\n", 0, m.start()) + 1
+        if line not in dead and not EMPTY_ASM.match(code, m.start()):
+            bad.append(line)
+    if bad:
+        sys.exit("%s: inline asm the port can't build on lines %s (add a patch to port/config/patches.txt "
+                 "or a definition to port/include/port_prelude.h)" % (rel, ", ".join(map(str, bad))))
+
+    text = substitute(text, HW, lambda m, code: "PSX_HW(%s)" % m.group(0))
+
+    plain = plain_literals(rel)
+
+    def wrap(m, code):
+        lit = m.group(0)
+        value = int(lit, 16)
+        if not 0x80010000 <= value < 0x80200000 or lit.upper() in plain:
+            return None
+        if code[max(0, m.start() - 9):m.start()].endswith("PSX_ADDR(") or in_psx_ram(code, m.start()):
+            return None
+        line = code.count("\n", 0, m.start()) + 1
+        report.append("%s:%d: %s: %s" % (rel, line, lit, text.splitlines()[line - 1].strip()))
+        return "PSX_ADDR(%s)" % lit
+
+    return substitute(text, RAM, wrap)
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    ap.add_argument("src")
+    ap.add_argument("out")
+    ap.add_argument("--report")
+    args = ap.parse_args()
+
+    check_config_paths()
+    rel = os.path.relpath(os.path.abspath(args.src), ROOT)
+    report = []
+    text = portify(rel, open(args.src, encoding="utf-8").read(), report)
+
+    os.makedirs(os.path.dirname(os.path.abspath(args.out)), exist_ok=True)
+    with open(args.out, "w", encoding="utf-8") as f:
+        f.write('#line 1 "%s"\n' % rel + text)
+    if args.report:
+        with open(args.report, "w", encoding="utf-8") as f:
+            f.write("".join(r + "\n" for r in report))
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,29 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+/*
+ * The PS1's memory in the port (docs/port-design.md sections 2 to 4): main RAM is the 2 MiB
+ * image psx_ram, 16 MiB aligned, and the scratchpad is psx_scratchpad. Both macros give an
+ * integer, as the literal they replace was.
+ */
+#ifndef PORT_MEM_H
+#define PORT_MEM_H
+
+#define PSX_RAM_SIZE 0x200000u
+#define PSX_SCRATCHPAD_SIZE 0x400u
+
+extern unsigned char psx_ram[];
+extern unsigned char psx_scratchpad[];
+
+/* A main RAM address (0x80xxxxxx) in psx_ram. */
+#define PSX_ADDR(addr) ((unsigned int)psx_ram + ((unsigned int)(addr) & (PSX_RAM_SIZE - 1)))
+
+/* A scratchpad address in psx_scratchpad, or any other 0x1F80xxxx address through
+ * port_hw_addr, which knows the device registers the port emulates and stops on the rest. */
+unsigned int port_hw_addr(unsigned int addr);
+#define PSX_HW(addr) ((unsigned int)(addr) - 0x1F800000u < PSX_SCRATCHPAD_SIZE \
+    ? (unsigned int)psx_scratchpad + ((unsigned int)(addr) - 0x1F800000u) : port_hw_addr(addr))
+
+/* A pointer the original reads while it can be NULL: NULL reads the bottom of psx_ram, as the
+ * PS1 reads low RAM. */
+#define PSX_NZ(p) ({ __typeof__(p) port_nz_ = (p); port_nz_ == 0 ? (__typeof__(p))(void *)psx_ram : port_nz_; })
+
+#endif

@@ -5,6 +5,31 @@ for another CPU and replaces the Psy-Q SDK. The work order is in
 [docs/port-plan.md](../docs/port-plan.md), and the SDK choice is explained in
 [docs/sdk-replacement.md](../docs/sdk-replacement.md).
 
+## Building
+
+`make -j8 port-host` builds the decompilation's C for 32-bit Linux (`gcc -m32`, from
+`gcc-multilib`), and `make -j8 port-3ds` builds it with devkitARM (set `DEVKITARM` if it isn't
+in `/opt/devkitpro/devkitARM`). `make -j8 port` does both. Neither needs the disc. Everything
+goes to `build/port/`:
+
+- `port/tools/portify.py` copies each C file and header there and adapts the copy. `src/` and
+  `include/` are never changed.
+- Every copy is compiled with `port/include/port_prelude.h` force-included and `NON_MATCHING`
+  defined. The prelude turns `INCLUDE_ASM` into nothing and replaces the PS1-only macros: the
+  GTE macros (`port_gte.h`), and common.h's OT link, `$gp` and address macros
+  (`port_common.h`, `port_mem.h`).
+- `port/config/patches.txt` holds exact-text replacements for the few spots nothing else can
+  reach, each with the number of times its text must occur, so a patch that stops applying
+  fails the build. `port/config/addr_plain.txt` lists literals that look like main RAM
+  addresses but are numbers. `port/config/overrides.txt` lists game functions the port
+  replaces; they are weakened in the decompilation's objects.
+- Each binary's objects are linked into `build/port/<target>/bin/<binary>.o`.
+  `port/tools/link_report.py` then lists what each binary needs from outside itself and the
+  binaries loaded under it. `build/port/<target>/missing.txt` holds the functions that have no
+  C yet; the other kinds are in the files beside it.
+- `build/port/addresses.txt` lists the main RAM addresses `portify.py` wrapped in `PSX_ADDR`
+  because the decompilation doesn't mark them yet.
+
 ## Licence
 
 Everything in `port/` is GPL-3.0-or-later ([LICENSE](LICENSE)), except the submodules and
@@ -30,7 +55,9 @@ code from Mednafen). When you copy or adapt a file from another project:
 
 ### Code taken from other projects
 
-None yet.
+- `port/include/port_prelude.h`: adapted from ff9-3ds `port/include/port_prelude.h` (commit
+  `41c3c74`), GPL-3.0-or-later.
+- `port/tools/portify.py`: adapted from ff9-3ds `tools/portify.py` (commit `41c3c74`), CC0.
 
 Anyone given a build of the port must be able to get its full source, including this
 directory and the PSY-Z commit it was built with. No build may contain game data.

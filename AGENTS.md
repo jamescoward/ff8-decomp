@@ -100,6 +100,7 @@ ff9-3ds (their `tools/` directories) may be adapted anywhere.
 | `./permute.sh <func>` | Set up `permuter/<func>/` for one function (see below). |
 | `python3 tools/cc_check.py` | Compile every C file without the disc (CI runs it on every pull request). |
 | `bash tools/check_no_game_data.sh` | Fail if git tracks anything that came from the disc. |
+| `make -j8 port` | Build the native port for 32-bit Linux and devkitARM (`port-host`, `port-3ds`), and list the functions it needs that have no C (see `port/README.md`). |
 
 Each C object records the headers and asm files it was built from in a `.dep` file next to it,
 so editing a header, or `make split` rewriting `asm/`, rebuilds the objects that use them.
