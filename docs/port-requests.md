@@ -1,0 +1,147 @@
+# Requests from the port to the decompilation
+
+Task C3 of [port-plan.md](port-plan.md). What the native port (`port/`) needs from the
+decompilation, numbered so either side can refer to one. Each request says what the port does
+until it is answered. The decompilation side answers in place, under the request, with the
+commit or pull request that did it. Nothing here may change the PS1 build's output: `make
+verify` must still report Match.
+
+The lists come from the port's build (`make port`, see `port/README.md`). Rebuild it to see
+where things stand: a request whose list is empty is done.
+
+## R1. C for the functions the port's link needs
+
+`build/port/host/missing.txt` lists, per binary, every asm function that matched or
+NON_MATCHING C calls: 219 functions at the time of writing. The port can't run a function
+without C. `tools/agent/pick.py` offers these right after the functions seen in traces, so the
+agent loop works through them.
+
+A function that won't match goes in as a NON_MATCHING block, which is all the port needs. The
+list only holds functions that C calls. A function that only asm or a data table calls appears
+once its caller has C, or in the relocation tables (`gen_relocs.py`'s report).
+
+Until then: the program doesn't link (task C4 needs these first).
+
+## R2. C for the handwritten `.s` files
+
+15 of R1's names are in handwritten assembly under `src/`, so `pick.py` never offers them:
+
+| File | Functions |
+|---|---|
+| `src/lzs.s` | `FastMemCpy`, `getOffsetTableEntry`, `func_80039444`, `func_8003947C`, `func_800396E0`, `func_80039728`, and the table `D_80039418` |
+| `src/field/14BD4.s` | `func_800ACBD4`, `func_800AD048`, `func_800AD0E8`, `func_800AD300` |
+| `src/282EC.s` | `func_80037AEC`, `func_80037B7C` |
+| `src/field/99B8.s` | `func_800A19B8` |
+| `src/cpu.s` | `FlushInstructionCache` |
+
+The port needs C that behaves the same, in the guarded NON_MATCHING form, with the `.s` file
+still used by the PS1 build. `FlushInstructionCache` needs no C: the port defines it as doing
+nothing. The table needs a C definition or a symbol, like any other data.
+
+Until then: the port has none of these.
+
+## R3. Functions the link can't find anywhere
+
+These are called from C, but no binary has C, an `INCLUDE_ASM` or a handwritten `.s` for them.
+Each probably sits inside another function's asm, or in a block splat didn't split as code:
+
+| Name | Called from | Notes |
+|---|---|---|
+| `func_800211B4` | field (`fe_object6.c`, `fe_object7.c`) | main's code range |
+| `func_8004D8C4`, `func_8004DF84` | field_init (`field_init.c`) | main's code range |
+| `func_800981BC` | tripletriad (`be_object1.c`) | tripletriad's range: in the `be_data` asm block? |
+| `func_8013E000`, `func_8013EE04` | battle (`bc_object10.c`, `bc_object13.c`) | in main's file past the mode slot (R7) |
+
+The port needs each split out as a function with an `INCLUDE_ASM` (and then R1), or the caller
+pointed at the real function.
+
+## R4. Symbol types
+
+- `g_cardScaleVec` (`0x80098154`) is `type:func` in `config/symbols.tripletriad.txt`, but C
+  reads it as a `VECTOR`. The port treats a `type:func` symbol as code, so it isn't placed in
+  `psx_ram`.
+- `preInitStub` is defined in `src/psxsdk/crt0.c`. The port leaves out `src/psxsdk/` (PSY-Z
+  replaces the SDK), so it needs to know: is this SDK code or the game's?
+
+## R5. Placeholder names that are another binary's function
+
+`gen_link.py` resolves these by the address in the name (`build/port/<target>/gen/report.txt`,
+"by address"):
+
+| Binary | Name used | Resolves to |
+|---|---|---|
+| field | `D_800D60A0` | battle's `func_800D60A0` |
+| menushop | `D_801EB150`, `D_801EB2E4` | menusav's `func_801EB150`, `func_801EB2E4` |
+
+A `D_` name for code works, but it hides that the binary calls into another one. Declaring them
+as the functions they are, in the owner's header, would make the port's guess unnecessary.
+
+## R6. Main RAM addresses not marked yet
+
+`build/port/addresses.txt` lists the literals in `[0x80010000, 0x80200000)` that
+`port/tools/portify.py` had to wrap in `PSX_ADDR`, because the source doesn't use `PSX_RAM` or
+a symbol for them: 80 at the time of writing, most in `menututo.c` (22), `menusav.c` (20) and
+`include/memlayout.h` (9). Each one should become a symbol, a `PSX_RAM(type, addr)`, or, if it
+is really a number, a line in `port/config/addr_plain.txt` (port side).
+
+Until then: portify.py wraps them, and the build works.
+
+## R7. Main's file past the mode slot
+
+main's file loads up to `0x801A0800`, over the mode overlay slot (`0x80098000`). At run time that
+range holds an overlay, so the port only copies main's file up to the slot. Most of the tail is
+zero, but `gen_relocs.py` counts 284 nonzero words from `0x8013E000` to `0x801A0388`, none of
+them a pointer it relocates. R3 shows battle calls code there (`func_8013E000`,
+`func_8013EE04`). The port needs to know what the tail holds: code, which needs C (R1), or data
+something reads, which needs symbols.
+
+Until then: the port leaves the tail out.
+
+## R8. Code the port patches
+
+`port/config/patches.txt` holds 16 text patches. Each marks a spot that a clearer source would
+make unnecessary. None of these needs to change the PS1 output:
+
+- **Asm macros defined inside a `.c` file** (`setPrimLen` and `setFadeQuadTail` in
+  `btl_transition.c`, `SCRATCH_STACK_ENTER`/`LEAVE` and `gte_nclip` in `fe_object1.c`,
+  `SP_SAVE_SCRATCH`/`SP_RESTORE` in `we_object0.c`, `gte_ldfcdir_uniform` in `menumain2.c`,
+  `gte_dpcs_get_rgb` in `menumain2b.c`). The port replaces macros from headers in its
+  prelude, but one a `.c` file defines takes effect after the prelude. Moving each to a header
+  under a name the prelude can redefine would do.
+- **An asm statement in a function body**: `transitionRandom` in `btl_transition.c`, and the
+  pinned `addu` in `menuabl.c`. These need a NON_MATCHING alternative or a macro.
+- **C newer compilers reject**: the shadowed K&R parameter `chanId` in `getCardInfo`
+  (`btl_anim.c`), the untyped `register idx;` in `getBattleEntitySubField` (`ui/window.c`), and
+  the call to `func_8009B3D0` before any prototype (`bc_object1.c`).
+- **The asm label on `ff8main`** (`main.c`): the port calls `ff8main` itself.
+
+## R9. Data defined in C
+
+13 objects matched C defines with an initial value (`g_fieldOpcodeTable` in field, and 12
+`g_intro*` globals). The port puts them in its own data, not in `psx_ram`
+(`gen_link.py` report, "defined in C"). That is only safe if nothing reaches them through their
+PS1 address: a pointer in disc data, a literal address, or another binary's symbol. Please
+confirm for each, or say which ones are reached that way.
+
+## R10. Code addresses in data that aren't a function's start
+
+`gen_relocs.py` turns each code address in the binaries' data into a native function. It can't
+for these, and keeps the PS1 address (`build/port/relocs.txt`, made from the disc; CI prints the
+first lines):
+
+- **"mid-code"** (52 words): a data word points inside a function, mostly in effect overlays
+  (effect_004, 005, 009, 013, 021, 022, 034, 035, 038, 045, 049, 055, 062, 072, 090, 092) and a
+  few in main (`0x800565DC`, `0x8005EB9C` and on) and menumain (`0x801F7F6C`). These look like
+  jump tables, or functions splat didn't split out.
+- **"own code"** (168): a binary uses an address or a `func_` name inside its own code where
+  no function of it starts, such as effect_004's `func_801A4E14`. The function is in the asm,
+  but no C file has an `INCLUDE_ASM` or C for it. It is probably inside another function's
+  asm block.
+- **"unresolved function pointer"** (117): a typed `.word` names a function no binary the
+  table's binary can reach has.
+
+The port needs each of them split out as its own function (with an `INCLUDE_ASM`, then C under
+R1), or marked as a jump table, which the port's C reaches through `switch` and never needs in
+data.
+
+Until then: those words keep their PS1 values, and calling one would crash.

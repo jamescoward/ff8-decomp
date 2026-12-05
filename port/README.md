@@ -46,6 +46,9 @@ goes to `build/port/`:
   the disc binaries' data, other than what the C itself defines (with `--linkinfo`, the data
   objects in `gen_link.py`'s "defined in C" list). CI runs it on the host program.
 
+What these reports find that the decompilation side should fix is in
+[docs/port-requests.md](../docs/port-requests.md).
+
 ## Licence
 
 Everything in `port/` is GPL-3.0-or-later ([LICENSE](LICENSE)), except the submodules and
