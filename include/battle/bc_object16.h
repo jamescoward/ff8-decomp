@@ -29,6 +29,8 @@ void func_800CF4D4(s32 arg0);
 
 extern s32 func_800CEBF8(void);
 
+s32 func_800CE82C(ParticleEntry *arg0);
+
 void func_800CEC58(s32 arg0);
 
 void func_800CEC64(s32 arg0);
