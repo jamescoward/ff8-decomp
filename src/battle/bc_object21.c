@@ -705,7 +705,29 @@ BattleCommandArgument* func_800E034C(s32 index) {
     return g_battleChars.chars[index].limitBreakArgs;
 }
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object21", func_800E0370);
+s32 func_800E0370(func_800E0370_arg0 *arg0, s32 arg1, s32 arg2) {
+    BattleCommandArgument *limitBreakArgs;
+    D_80103308_Struct *p;
+    u32 maxWidth;
+    s32 i;
+    u32 width;
+
+    limitBreakArgs = g_battleChars.chars[arg1].limitBreakArgs;
+    maxWidth = 0;
+    // Taking the address before the loop keeps it in a saved register, which the match needs.
+    p = &D_80103308;
+    // Indexing limitBreakArgs[i] instead of walking the pointer doesn't match.
+    for (i = 0; i < arg2; i++, limitBreakArgs++) {
+        width = getFirstLineWidth(arg0->unk04(limitBreakArgs->id));
+        if (maxWidth < width) {
+            maxWidth = width;
+        }
+    }
+    if (maxWidth < p->unk21) {
+        maxWidth = p->unk21;
+    }
+    return (maxWidth + 21) / 2 * 2;
+}
 
 /** @brief Wrapper for func_800D90B4. */
 void func_800E0458(void) {

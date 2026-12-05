@@ -34,4 +34,11 @@ extern void func_800DF904(void);
 extern TSPRT *func_800DEC6C(u32 *arg0, TSPRT *arg1, s32 arg2, s32 arg3);
 extern void func_800DDCC8(u8 *arg0);
 
+typedef struct {
+    /** 0x00 */ u8 unk00[4];
+    /** 0x04 */ u8 *(*unk04)(s32);
+} func_800E0370_arg0;
+
+s32 func_800E0370(func_800E0370_arg0 *arg0, s32 arg1, s32 arg2);
+
 #endif /* BC_OBJECT21_H */
