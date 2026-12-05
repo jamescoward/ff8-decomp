@@ -37,14 +37,37 @@ goes to `build/port/`:
   for each binary, `psx_syms.ld` with every data symbol's place in `psx_ram`, the trampolines
   for calls into whichever overlay is loaded, the overlay table, the native function index, and
   `linkinfo.json`. `report.txt` lists what needed a guess. Each binary's object is renamed with
-  its map, and all of them are linked together into `build/port/<target>/program.elf`. That
-  link has no entry point or runtime yet (task C4); `program.txt` lists what it still needs.
+  its map, and all of them are linked together with the target's runtime into
+  `build/port/<target>/program.elf`, without a C library: `program.txt` lists what that link
+  still needs. The 3DS has no runtime yet (phase D).
 - `port/tools/gen_relocs.py` makes `psxrel.bin`, the relocation tables, from the disc's
   binaries and the decompilation's split of them (`make extract` and `make split` first):
   `python3 port/tools/gen_relocs.py build/port/host/gen/linkinfo.json build/port/psxrel.bin
   build/port/relocs.txt`. It holds no game bytes but is derived from them, so it is made on
   the player's machine and never committed or shared. `port/config/trampolines.txt` lists
   extra addresses that need a trampoline, when it asks for one.
+- The host build also links the program you can run, `build/port/host/ff8`: the game's code,
+  the runtime in `port/runtime/` and the C library. Every function still listed in `program.txt`
+  is a stub (`port/tools/gen_stubs.py`) that stops the program and names the function the game
+  called. The runtime maps `psx_ram` at `0x02000000` with the scratchpad's page below it, reads
+  `psxrel.bin` and checks its link id, loads main's data from the disc and relocates it, and
+  then calls the game's `main`, which the link renames `ff8main`:
+
+  ```
+  build/port/host/ff8 --disc "rom/<disc 1>.cue" [--overlay menumain] [--no-game] [--continue-missing]
+  ```
+
+  The disc may be a `.cue`, a raw `.bin` or an `.iso`. `--overlay` loads an overlay into its slot
+  first, with its relocations, and marks it resident for the trampolines; only the menu overlays
+  can be found that way so far, through the game's table of contents in `FF8DISC1.IMG`. The game
+  loads the others itself, and its loader reaches the runtime through the port's libcd (task C5,
+  `psx_overlay_landed` in `port/runtime/load.c`). `--continue-missing` logs each missing function
+  once and returns 0 from it, to see what a path needs next. `--no-game --ram-dump FILE` writes
+  `psx_ram` after loading, and `port/tools/check_load.py` checks it against the disc's binaries:
+  `python3 port/tools/check_load.py build/port/host/gen/linkinfo.json build/port/psxrel.bin FILE
+  menumain`. The runtime never calls a C library function whose name the game's SDK also has
+  (`memcpy`, `strcmp`, `open`, ...), since the game's link defines those; `gen_stubs.py` fails
+  the build if it does.
 - `port/tools/check_nodata.py [--linkinfo LINKINFO] FILE...` fails if a built file holds any of
   the disc binaries' data, other than what the C itself defines (with `--linkinfo`, the data
   objects in `gen_link.py`'s "defined in C" list). CI runs it on the host program.
@@ -83,6 +106,9 @@ code from Mednafen). When you copy or adapt a file from another project:
 - `port/tools/gen_link.py`, `port/tools/gen_relocs.py`, `port/tools/ff8link.py` and
   `port/tools/check_nodata.py`: adapted from ff9-3ds `tools/gen_link.py`, `tools/gen_relocs.py`,
   `tools/psxlink.py` and `tools/check_nodata.py` (commit `41c3c74`), CC0.
+- `port/runtime/load.c` and `port/runtime/host/main.c`: partly adapted from ff9-3ds
+  `port/psx/psxrel.c`, `port/psx/mem.c` and `port/pc/platform.c` (commit `41c3c74`),
+  GPL-3.0-or-later.
 
 Anyone given a build of the port must be able to get its full source, including this
 directory and the PSY-Z commit it was built with. No build may contain game data.

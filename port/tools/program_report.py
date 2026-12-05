@@ -10,6 +10,9 @@ through the redefine maps to the binary and name it had, and sorted into the kin
 port/tools/link_report.py. Data and other should be empty: a data symbol nothing places, or a
 reference gen_link.py couldn't resolve. The kinds are written to <out>, one `<kind> <name>` per
 line with the binary and original name where they differ, and counted.
+
+With --runtime DIR, what only the runtime's objects in DIR use is left out: the C library
+gives it to them in the program's real link (port/Makefile).
 """
 import argparse
 import collections
@@ -21,6 +24,8 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import link_report  # noqa: E402
 
 UNDEFINED = re.compile(r"undefined reference to [`']([^']+)'")
+# "ld: <object>: in function `f':", or "ld: <object>:(.data+0x10): warning: undefined reference to ..."
+OBJECT = re.compile(r"^\S*ld\S*: ([^:(]+\.o)[:(]")
 
 
 def main():
@@ -28,6 +33,7 @@ def main():
     ap.add_argument("--log", required=True)
     ap.add_argument("--gen", required=True)
     ap.add_argument("--out", required=True)
+    ap.add_argument("--runtime", help="directory of the runtime's objects")
     args = ap.parse_args()
 
     origin = {}
@@ -37,7 +43,16 @@ def main():
             for line in open(os.path.join(args.gen, f)):
                 old, new = line.split()
                 origin.setdefault(new, (b, old))
-    names = sorted(set(UNDEFINED.findall(open(args.log, errors="replace").read())))
+    runtime = os.path.normpath(args.runtime) + os.sep if args.runtime else None
+    names, obj = set(), None
+    for line in open(args.log, errors="replace"):
+        m = OBJECT.match(line)
+        if m:
+            obj = os.path.normpath(m.group(1))
+        u = UNDEFINED.search(line)
+        if u and not (runtime and obj and obj.startswith(runtime)):
+            names.add(u.group(1))
+    names = sorted(names)
     asm = link_report.asm_functions()
     types = link_report.symbol_types()
     sdk = link_report.sdk_functions()

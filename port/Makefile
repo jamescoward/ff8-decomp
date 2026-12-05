@@ -27,6 +27,9 @@ $(BUILD_MK): config/ff8.yaml port/tools/gen_build.py FORCE
 .PHONY: port port-host port-3ds FORCE
 FORCE:
 
+# The runtime (port/runtime/, task C4): plain C for the target, not the decompilation's flags.
+RT_CFLAGS := -std=gnu99 -O2 -g -fno-builtin -fno-tree-loop-distribute-patterns -Wall -Wextra -Wno-unused-parameter -Iport/include -Iport/runtime
+
 # PS1 semantics: signed char, wrapping arithmetic, no strict aliasing, no assumptions about
 # memcpy and friends (the game defines its own). 1998-era C: gnu89, and -fpermissive for what
 # newer compilers reject by default. Warnings are left to the PS1 build.
@@ -81,8 +84,9 @@ $(PORT_OUT)/$(1)/missing.txt: $$(foreach b,$$(PORT_BINS),$(PORT_OUT)/$(1)/bin/$$
 	@$(PYTHON) port/tools/link_report.py --nm $$($(1)_NM) --dir $(PORT_OUT)/$(1)/bin --out $$@
 
 # The link data (port/tools/gen_link.py), each binary's object with its names prefixed, and a
-# link of the whole program. It has no entry point or runtime yet (task C4), so it only checks
-# that the binaries link together, and lists what is still unresolved: program.txt.
+# link of the whole program with the target's runtime and no C library, which lists what is still
+# unresolved: program.txt. What only the runtime uses is left out of it, since the C library gives
+# it that in the real link (the host's ff8, below).
 $(1)_BINOBJS := $$(foreach b,$$(PORT_BINS),$(PORT_OUT)/$(1)/bin/$$(b).o)
 $(PORT_OUT)/$(1)/gen/stamp: $$($(1)_BINOBJS) port/tools/gen_link.py port/tools/ff8bins.py port/tools/ff8link.py \
 		port/config/trampolines.txt config/ff8.yaml $(wildcard config/symbols.*.txt)
@@ -97,15 +101,24 @@ $(PORT_OUT)/$(1)/ns/%.o: $(PORT_OUT)/$(1)/gl/%.o
 $(PORT_OUT)/$(1)/gen/tramp.o: $(PORT_OUT)/$(1)/gen/stamp
 	@$$($(1)_CC) $$($(1)_ARCH) -c $(PORT_OUT)/$(1)/gen/tramp_$$($(1)_TRAMP).s -o $$@
 $(1)_NSOBJS := $$(patsubst $(PORT_OUT)/$(1)/bin/%,$(PORT_OUT)/$(1)/ns/%,$$($(1)_BINOBJS))
-$(PORT_OUT)/$(1)/program.txt: $$($(1)_NSOBJS) $(PORT_OUT)/$(1)/gen/tramp.o port/tools/program_report.py
+$(PORT_OUT)/$(1)/program.txt: $$($(1)_NSOBJS) $(PORT_OUT)/$(1)/gen/tramp.o $$($(1)_RT_OBJS) port/tools/program_report.py
 	@$$($(1)_CC) $$($(1)_ARCH) -nostdlib -o $(PORT_OUT)/$(1)/program.elf $$($(1)_NSOBJS) $(PORT_OUT)/$(1)/gen/tramp.o \
+		$$($(1)_RT_OBJS) \
 		$(PORT_OUT)/$(1)/gen/psx_syms.ld $$($(1)_LINK) -Wl,-e,0 -Wl,--defsym=psx_scratchpad=psx_ram-0x1000 \
 		-Wl,--warn-unresolved-symbols -Wl,-Map,$(PORT_OUT)/$(1)/program.map 2> $(PORT_OUT)/$(1)/program.log || \
 		{ grep -v 'undefined reference\|in function' $(PORT_OUT)/$(1)/program.log; exit 1; }
-	@$(PYTHON) port/tools/program_report.py --log $(PORT_OUT)/$(1)/program.log --gen $(PORT_OUT)/$(1)/gen --out $$@
+	@$(PYTHON) port/tools/program_report.py --log $(PORT_OUT)/$(1)/program.log --gen $(PORT_OUT)/$(1)/gen \
+		--runtime $(PORT_OUT)/$(1)/rt --out $$@
 
-port-$(1): $(PORT_OUT)/$(1)/missing.txt $(PORT_OUT)/addresses.txt $(PORT_OUT)/$(1)/program.txt
+port-$(1): $(PORT_OUT)/$(1)/missing.txt $(PORT_OUT)/addresses.txt $(PORT_OUT)/$(1)/program.txt $$($(1)_PROGRAM)
 endef
+
+# The host's runtime and program: build/port/host/ff8 (port/README.md). A function the program
+# still has no C for is a stub that stops it with the function's name (port/tools/gen_stubs.py).
+# The 3DS gets its runtime with its platform layer (docs/port-plan.md phase D).
+host_RT_SRCS := $(wildcard port/runtime/*.c port/runtime/host/*.c)
+host_RT_OBJS := $(patsubst port/runtime/%.c,$(PORT_OUT)/host/rt/%.o,$(host_RT_SRCS))
+host_PROGRAM := $(PORT_OUT)/host/ff8
 
 $(PORT_OUT)/addresses.txt: $(PORT_HDRS) $(foreach b,$(PORT_BINS),$(addprefix $(PORT_OUT)/,$(addsuffix .c,$(PORT_SRCS_$(b)))))
 	@cat $(addsuffix .addr,$(sort $^)) > $@
@@ -113,6 +126,18 @@ $(PORT_OUT)/addresses.txt: $(PORT_HDRS) $(foreach b,$(PORT_BINS),$(addprefix $(P
 
 $(eval $(call target_rules,host))
 $(eval $(call target_rules,3ds))
+
+$(PORT_OUT)/host/rt/%.o: port/runtime/%.c $(wildcard port/runtime/*.h) port/include/port_mem.h port/Makefile
+	@mkdir -p $(dir $@)
+	@$(host_CC) $(host_ARCH) $(RT_CFLAGS) -c $< -o $@
+$(PORT_OUT)/host/gen/stubs.o: $(PORT_OUT)/host/program.txt $(host_RT_OBJS) port/tools/gen_stubs.py
+	@$(PYTHON) port/tools/gen_stubs.py --program-txt $< --out $(PORT_OUT)/host/gen/stubs_x86.s --runtime $(host_RT_OBJS)
+	@$(host_CC) $(host_ARCH) -c $(PORT_OUT)/host/gen/stubs_x86.s -o $@
+$(host_PROGRAM): $(host_NSOBJS) $(PORT_OUT)/host/gen/tramp.o $(host_RT_OBJS) $(PORT_OUT)/host/gen/stubs.o
+	@$(host_CC) $(host_ARCH) -o $@ $(host_NSOBJS) $(PORT_OUT)/host/gen/tramp.o $(host_RT_OBJS) \
+		$(PORT_OUT)/host/gen/stubs.o $(PORT_OUT)/host/gen/psx_syms.ld $(host_LINK) \
+		-Wl,--defsym=psx_scratchpad=psx_ram-0x1000 -Wl,-Map,$(PORT_OUT)/host/ff8.map
+	@echo "$@: the host program (run it with --disc, port/README.md)"
 
 port: port-host port-3ds
 
