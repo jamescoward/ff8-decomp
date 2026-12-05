@@ -101,6 +101,28 @@ don't use inline asm or a register variable to get it. Write C that does the sam
 
 Report `result: nonmatching` and `complete_c: yes`.
 
+## A `port_c` function
+
+When the orchestrator says the function is `port_c`, the native port is waiting for its C:
+a trace saw the game call it, or the port's link needs it, and it is large or an earlier
+attempt got stuck. The port needs C that behaves the same; a match is welcome but not
+required.
+
+1. Try for a match first, as in Steps, but with at most 12 runs of `diff.sh` (an earlier
+   attempt's `base.c` counts as your start). If it matches, finish as in "When it matches".
+2. Otherwise put your C in the guarded form from AGENTS.md, with the `INCLUDE_ASM` kept in the
+   `#else`. Every rule in "What a match is not allowed to contain" still applies; only the
+   bytes may differ. The C must do what the asm does: the same calls with the same arguments,
+   the same stores, the same control flow and return value. Don't simplify a path because it
+   looks unused.
+3. Run `make verify-<binary>` (must match), `make verify-<binary> NON_MATCHING=1` (must
+   compile and link; it won't match) and
+   `python3 tools/portability/equiv.py <file> --func <name> --bin <binary> -v`. If equiv.py
+   reports a difference, read the addresses it names against the asm and fix the C.
+
+Report `result: nonmatching` and `complete_c: yes`, and say in `where_stuck` how far the
+match got.
+
 ## Report
 
 Reply with exactly this, filled in:

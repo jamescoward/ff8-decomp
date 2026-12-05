@@ -78,6 +78,13 @@ Accept a `NON_MATCHING` block only if all of these hold:
   asm before rejecting: its docstring lists the known false positives.
 - The normal build still matches, because the `#else` keeps the `INCLUDE_ASM`.
 
+A `port_c` function (on the native port's path, and large or stuck before; see
+`agent/worker.md`) needs only the worker's short matching attempt, not the full budget or a
+hint round. The rest applies in full, and the code rules for a match apply to its C: only the
+bytes may differ. Reading the C against the asm matters more here, since nothing else checks
+the paths equiv.py's random states don't reach: reject a block that leaves out a path, a call
+or a store the asm has.
+
 A `gp_scratch` function (see `agent/worker.md`) needs no matching attempt or hint round
 first. Check the rest, and also that every `$gp` offset in the asm became the field at that
 offset of a `getScratchAddr(0xE4)` view, with no inline asm, register variable or raw address.

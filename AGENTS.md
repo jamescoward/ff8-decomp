@@ -45,7 +45,11 @@ whole game.
 One kind of function skips the matching attempt and goes straight to this form: battle code
 that reads or writes the scratchpad through `$gp`. Battle threads point `$gp` at `0x1F800390`,
 and no C allowed here compiles to `$gp`-relative access with this toolchain. The C reaches the
-same memory through `getScratchAddr(0xE4)` and a struct view named after the function. A NON_MATCHING function is still unfinished: turning it into a real match is
+same memory through `getScratchAddr(0xE4)` and a struct view named after the function.
+
+Getting the port running comes first, so a function the port is waiting for (`"port_c"` from
+`tools/agent/pick.py`: on the port's path, and large or stuck before) needs only a short
+matching attempt before it may go in this form, with `equiv.py` agreeing. A NON_MATCHING function is still unfinished: turning it into a real match is
 always welcome. Upstream doesn't accept this pattern, so keep these commits separate from
 matched ones if you plan to send work upstream.
 

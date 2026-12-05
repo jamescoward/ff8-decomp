@@ -65,7 +65,9 @@ goes to `build/port/`:
   once and returns 0 from it, to see what a path needs next. `--no-game --ram-dump FILE` writes
   `psx_ram` after loading, and `port/tools/check_load.py` checks it against the disc's binaries:
   `python3 port/tools/check_load.py build/port/host/gen/linkinfo.json build/port/psxrel.bin FILE
-  menumain`. The runtime never calls a C library function whose name the game's SDK also has
+  menumain`. `port/tools/host_trace.py --disc DISC` runs the program with `--continue-missing`
+  and writes the functions it reached that have no C, in order, to
+  `agent/traces/host_boot.txt`, where the agent loop takes them first. The runtime never calls a C library function whose name the game's SDK also has
   (`memcpy`, `strcmp`, `open`, ...), since the game's link defines those; `gen_stubs.py` fails
   the build if it does.
 - `port/tools/check_nodata.py [--linkinfo LINKINFO] FILE...` fails if a built file holds any of

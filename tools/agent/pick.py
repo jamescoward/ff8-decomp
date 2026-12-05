@@ -5,18 +5,27 @@ The backlog is every INCLUDE_ASM in src/ (the vendored Psy-Q SDK is skipped).
 State lives in agent/state.json, keyed by "<asm folder>/<function>", because
 the same func_XXXXXXXX name can exist in several overlays.
 
-Order follows the port. Everything outside the effect overlays comes first,
-since a port can run battles without their spell animations but not without
-the battle, world and menu code. Within each of those two parts, functions
-never tried go before ones tried before, and functions of LARGE bytes or more
-go after every smaller one: the loop's workers match about two thirds of the
-functions under 0x200 bytes and few of those over 0x240, which use a worker's
-whole time and stop a batch from getting to the rest. Then functions seen
-running in the game come first: every file in agent/traces/ lists functions a
-traced run of the game called (see tools/emu). Next come the functions the native
-port's link needs: build/port/host/missing.txt, which `make port-host` writes,
-lists every asm function that C calls (see port/README.md). After those, the
-core game goes first. Inside a tier, a function with more byte-identical copies goes first,
+Order follows the port: getting the native port running comes before
+everything else. Functions on the port's path come first, wherever they are:
+those seen running in the game (every file in agent/traces/ lists functions a
+traced run called: the emulator's runs from tools/emu, and the host program's
+own run, host_boot.txt, which port/tools/host_trace.py writes), then those
+the native port's link needs (build/port/host/missing.txt, which `make
+port-host` writes, lists every asm function that C calls; see
+port/README.md; those in effect overlays count only when traced, since the port
+can run without spell animations at first). host_boot.txt's functions go first, in its order (the
+first is where the host program stops now), then the other traced ones,
+those the emulator saw called more often first, then the rest of the link's
+list. A function that already has a NON_MATCHING block
+gives the port its C, so it isn't on the port's path any more.
+
+After the port's path, everything outside the effect overlays comes, since a
+port can run battles without their spell animations but not without the
+battle, world and menu code. Within each part, functions never tried go
+before ones tried before, and functions of LARGE bytes or more go after every
+smaller one: the loop's workers match about two thirds of the functions under
+0x200 bytes and few of those over 0x240, which use a worker's whole time and
+stop a batch from getting to the rest. After those, the core game goes first. Inside a tier, a function with more byte-identical copies goes first,
 since matching it covers all of them, then an overlay that is nearly finished
 goes before one that has barely started, and functions are taken smallest
 first.
@@ -24,6 +33,13 @@ first.
 Only the effect overlays listed in EFFECTS in the Makefile are split, so the
 rest have no asm yet. Their functions come out with "needs_split": true and
 go after every function whose asm already exists in the same tier.
+
+A function on the port's path that is LARGE or has been stuck before comes
+out with "port_c": true. The port only needs C that behaves like the asm, so
+the worker tries a short match and otherwise writes a guarded NON_MATCHING
+block, which the driver accepts when tools/portability/equiv.py agrees (see
+agent/worker.md, "A port_c function"). It is recorded as nonmatching, so a
+later run can still try for a real match.
 
 Functions whose asm doesn't look like a whole function are left out of
 "next" and listed by "suspects": it reads saved registers it never set, has
@@ -48,7 +64,8 @@ with "copy_of" naming that copy (a matched one when there is one, marked
 its results (build/dedup/propagate.json) say so.
 
 "stuck" lists every function left stuck by any run that is still asm, for
-the orchestrator to choose hint rounds from. Functions whose C already matched
+the orchestrator to choose hint rounds from. Functions on the port's path come
+first ("port_path": true). Then functions whose C already matched
 the bytes but failed review (best diff 0) come first, then those with fewer
 hint rounds so far, then the smallest best diff, then the smallest function.
 
@@ -78,6 +95,7 @@ from collections import Counter
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 STATE = os.path.join(ROOT, "agent", "state.json")
 TRACES = os.path.join(ROOT, "agent", "traces")
+HOST_TRACE = os.path.join(TRACES, "host_boot.txt")
 DEDUP = os.path.join(ROOT, "build", "dedup", "groups.json")
 PROPAGATED = os.path.join(ROOT, "build", "dedup", "propagate.json")
 PORT_MISSING = os.path.join(ROOT, "build", "port", "host", "missing.txt")
@@ -238,6 +256,19 @@ def traced():
     return seen
 
 
+def host_order():
+    """Map (binary, function) to its place in agent/traces/host_boot.txt, the order the
+    host program reached functions with no C (port/tools/host_trace.py)."""
+    order = {}
+    if not os.path.exists(HOST_TRACE):
+        return order
+    for line in open(HOST_TRACE):
+        parts = line.split()
+        if len(parts) == 3 and not line.startswith("#"):
+            order.setdefault((parts[0], parts[1]), len(order))
+    return order
+
+
 def port_needed():
     """Map "<asm folder>/<function>" to how many binaries' port links need it, from
     build/port/host/missing.txt (port/tools/link_report.py). Empty without the file."""
@@ -249,6 +280,15 @@ def port_needed():
         if len(parts) == 3:
             needed[parts[2] + "/" + parts[1]] += 1
     return needed
+
+
+def on_port_path(item, status):
+    """Whether the native port is waiting for C for this function: a trace saw it run, or
+    the port's link needs it outside the effect overlays (the port can run without spell
+    animations at first), and it has no C yet (a NON_MATCHING block already serves the
+    port). Expects item["traced_calls"] and item["port_needed"]."""
+    needed = item["port_needed"] and not item["binary"].startswith("effect_")
+    return bool((item["traced_calls"] or needed) and status != "nonmatching")
 
 
 def dedup_groups():
@@ -321,6 +361,7 @@ def cmd_next(args):
     remaining = Counter(i["binary"] for i in items)
     seen = traced()
     needed = port_needed()
+    host = host_order()
     candidates = []
     for item in items:
         if args.key and item["key"] != args.key:
@@ -343,6 +384,10 @@ def cmd_next(args):
         item["previous"] = entry or None
         item["traced_calls"] = seen[(item["binary"], item["name"])]
         item["port_needed"] = needed[item["key"]]
+        item["host_order"] = host.get((item["binary"], item["name"]))
+        item["port_path"] = on_port_path(item, status)
+        item["port_c"] = bool(item["port_path"] and not item["gp_scratch"] and (
+            status == "stuck" or (item["size"] is not None and item["size"] >= LARGE)))
         candidates.append(item)
     # One function per group of byte-identical copies. A function whose copy
     # already has C says so in "copy_of", and in "copy_note" why
@@ -358,16 +403,22 @@ def cmd_next(args):
                 item["copy_of"] = copy_of
                 if item["key"] in tried:
                     item["copy_note"] = tried[item["key"]].get("reason", tried[item["key"]]["status"])
-    # Everything outside the effect overlays first, then never-tried before
-    # retried, then smaller than LARGE before larger, then functions seen in a
-    # trace, then functions the port's link needs, then tier, then overlays already split, then more copies, then
-    # nearly-finished overlays, then small first. An overlay that isn't split has
-    # no size yet, so it counts as small until its asm exists.
+    # The port's path first (the host program's trace in order, then other
+    # traced functions, most calls first, then the link's list),
+    # then everything outside the effect overlays, then never-tried before
+    # retried, then smaller than LARGE before larger, then tier, then overlays
+    # already split, then more copies, then nearly-finished overlays, then small
+    # first. An overlay that isn't split has no size yet, so it counts as small
+    # until its asm exists.
     candidates.sort(key=lambda i: (
+        not i["port_path"],
+        i["host_order"] is None or not i["port_path"],
+        i["host_order"] or 0,
+        i["port_path"] and i["traced_calls"] == 0,
+        -i["traced_calls"] if i["port_path"] else 0,
         i["tier"] == EFFECT_TIER,
         i["previous"] is not None,
         i["size"] is not None and i["size"] >= LARGE,
-        i["traced_calls"] == 0,
         i["port_needed"] == 0,
         i["tier"],
         i["needs_split"],
@@ -390,6 +441,8 @@ def cmd_next(args):
 
 def cmd_stuck(args):
     state = load_state()
+    seen = traced()
+    needed = port_needed()
     items = []
     for item in backlog():
         entry = state.get(item["key"], {})
@@ -397,8 +450,11 @@ def cmd_stuck(args):
             continue
         best = entry.get("best_diff")
         rounds = entry.get("hint_rounds", [])
+        item["traced_calls"] = seen[(item["binary"], item["name"])]
+        item["port_needed"] = needed[item["key"]]
         items.append({
             "key": item["key"],
+            "port_path": on_port_path(item, "stuck"),
             "size": size_of(item["folder"], item["name"]),
             "best_diff": best,
             "attempts": entry.get("attempts", 0),
@@ -407,6 +463,7 @@ def cmd_stuck(args):
             "updated": entry.get("updated"),
         })
     items.sort(key=lambda i: (
+        not i["port_path"],
         i["best_diff"] != 0,
         len(i["hint_rounds"]),
         i["best_diff"] if i["best_diff"] is not None else 1 << 30,
@@ -461,9 +518,15 @@ def cmd_stats(args):
     print("agent results:", dict(statuses))
     seen = traced()
     print("functions seen in traces still to do: %d" % sum(1 for i in items if seen[(i["binary"], i["name"])]))
+    needed = port_needed()
     if os.path.exists(PORT_MISSING):
-        needed = port_needed()
         print("functions the port's link needs still to do: %d" % sum(1 for i in items if needed[i["key"]]))
+    path = 0
+    for i in items:
+        i["traced_calls"] = seen[(i["binary"], i["name"])]
+        i["port_needed"] = needed[i["key"]]
+        path += on_port_path(i, state.get(i["key"], {}).get("status"))
+    print("functions on the port's path with no C: %d" % path)
     attempts = [e.get("attempts", 0) for e in state.values() if e.get("status") == "matched"]
     if attempts:
         print("mean attempts per match: %.1f" % (sum(attempts) / len(attempts)))

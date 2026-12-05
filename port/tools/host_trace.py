@@ -1,0 +1,105 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-3.0-or-later
+"""Run the host program and write the functions with no C it reached, in the order it reached
+them, as a trace for the agent loop (agent/traces/, docs/port-plan.md task C6).
+
+    host_trace.py --disc DISC [--seconds N] [--out agent/traces/host_boot.txt]
+                  [--missing build/port/host/missing.txt] [--program build/port/host/ff8]
+                  [-- EXTRA ARGS FOR THE PROGRAM]
+
+Runs the program with --continue-missing, which logs "missing: <name>" the first time the game
+calls each function that has no C and then returns 0 from it, until it exits, crashes or has run
+N seconds (default 60). Each logged name is the program's name for the function (a binary's
+prefix, port/tools/ff8link.py); it is mapped back to the binary and the function through
+missing.txt. tools/agent/pick.py puts the functions of host_boot.txt first, in file order, so
+the agent loop works on what stops the port next.
+
+The first missing function is where the program would stop without --continue-missing; the
+ones after it ran with an earlier function returning 0, so they are a guess at what comes next,
+not the real path. The trace keeps the order so the guess matters less the further down it is.
+
+Writes nothing, and exits 1, if the program didn't start or reached no missing function it
+could name. Prints how the run ended and the first lines of the trace.
+"""
+import argparse
+import os
+import re
+import subprocess
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from ff8link import qualified  # noqa: E402
+
+ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
+MISSING_RE = re.compile(r"^missing: (\S+)")
+
+
+def names(missing_txt):
+    """The program's name for each line of missing.txt -> (binary, function)."""
+    out = {}
+    for line in open(missing_txt):
+        parts = line.split()
+        if len(parts) == 3:
+            out.setdefault(qualified(parts[0], parts[1]), (parts[0], parts[1]))
+    return out
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    ap.add_argument("--disc", required=True)
+    ap.add_argument("--seconds", type=int, default=60)
+    ap.add_argument("--out", default=os.path.join(ROOT, "agent", "traces", "host_boot.txt"))
+    ap.add_argument("--missing", default=os.path.join(ROOT, "build", "port", "host", "missing.txt"))
+    ap.add_argument("--program", default=os.path.join(ROOT, "build", "port", "host", "ff8"))
+    ap.add_argument("--log", help="read this log instead of running the program")
+    ap.add_argument("extra", nargs="*")
+    args = ap.parse_args()
+
+    if args.log:
+        log, ended = open(args.log, errors="replace").read(), "read from %s" % args.log
+    else:
+        cmd = [args.program, "--disc", args.disc, "--continue-missing"] + args.extra
+        try:
+            r = subprocess.run(cmd, cwd=ROOT, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                               timeout=args.seconds)
+            log = r.stdout.decode(errors="replace")
+            ended = "exited with status %d" % r.returncode
+        except subprocess.TimeoutExpired as e:
+            log = (e.stdout or b"").decode(errors="replace")
+            ended = "still running after %d seconds" % args.seconds
+        except OSError as e:
+            sys.exit("host_trace.py: can't run %s: %s" % (args.program, e))
+
+    known = names(args.missing)
+    order, unknown = [], []
+    for line in log.splitlines():
+        m = MISSING_RE.match(line)
+        if not m:
+            continue
+        hit = known.get(m.group(1))
+        if hit is None:
+            unknown.append(m.group(1))
+        elif hit not in order:
+            order.append(hit)
+
+    print("the program %s; it reached %d functions with no C" % (ended, len(order) + len(unknown)))
+    if unknown:
+        # SDK functions PSY-Z doesn't supply yet, or data: not the loop's to do.
+        print("not in missing.txt (SDK or data, not the agent loop's): " + ", ".join(unknown[:20]))
+    if not order:
+        print("\n".join(log.splitlines()[-15:]))
+        sys.exit(1)
+    lines = ["# Functions with no C that the host program reached, in the order it reached them",
+             "# (port/tools/host_trace.py; the program %s). Only the first is certain: the" % ended,
+             "# rest ran after earlier ones returned 0.",
+             "# binary function calls"]
+    lines += ["%s %s 1" % (b, f) for b, f in order]
+    os.makedirs(os.path.dirname(os.path.abspath(args.out)), exist_ok=True)
+    with open(args.out, "w") as f:
+        f.write("\n".join(lines) + "\n")
+    print("wrote %s:" % os.path.relpath(args.out, ROOT))
+    print("\n".join(lines[4:14]))
+
+
+if __name__ == "__main__":
+    main()
