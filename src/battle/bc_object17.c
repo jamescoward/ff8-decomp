@@ -31,6 +31,7 @@ void replaceLeadingZeros(u8 *, s32, s32, s32);
 static void func_800D1388(void);
 static TSPRT *func_800D1DAC(u32 *arg0, TSPRT *arg1, D_80103420_Struct *arg2, s32 arg3, s32 arg4);
 static TSPRT *func_800D2A48(D_80103420_Struct *arg0, u32 *arg1, TSPRT *arg2, s32 arg3);
+static s32 func_800D17D8(void);
 /**
  * Declared here with the return type the code really has. The definition in
  * bc_object10.c is void but still leaves the pointer as its result, and it
@@ -117,6 +118,18 @@ typedef struct {
     /** 0x38 */ s16 unk38;
     /** 0x3A */ s16 unk3A;
 } func_800D1700_scratch;
+
+typedef struct {
+    /** 0x00 */ u8 pad0[0x34];
+    /** 0x34 */ s16 unk34;
+    /** 0x36 */ s16 unk36;
+    /** 0x38 */ s16 unk38;
+    /** 0x3A */ s16 unk3A;
+    /** 0x3C */ s16 unk3C;
+    /** 0x3E */ s16 unk3E;
+    /** 0x40 */ s16 unk40;
+    /** 0x42 */ s16 unk42;
+} func_800D17D8_scratch;
 
 typedef struct {
     /** 0x00 */ u8 pad0[0x44];
@@ -785,7 +798,52 @@ void func_800D1700(void) {
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object17", func_800D1700);
 #endif
 
+#ifdef NON_MATCHING
+static s32 func_800D17D8(void) {
+    func_800D17D8_scratch *spad;
+    func_800D1700_view *state;
+    s32 x0;
+    s32 y0;
+    s32 x1;
+    s32 y1;
+    s32 right0;
+    s32 bottom0;
+    s32 right1;
+    s32 bottom1;
+    s32 left;
+    s32 top;
+    s32 right;
+    s32 bottom;
+
+    state = (func_800D1700_view *)D_801032F8;
+    if (state->unk4 == 0x1000) {
+        return 1;
+    }
+    spad = (func_800D17D8_scratch *)getScratchAddr(0xE4);
+    x0 = spad->unk34;
+    y0 = spad->unk36;
+    x1 = spad->unk3C;
+    y1 = spad->unk3E;
+    right0 = x0 + spad->unk38 - 1;
+    bottom0 = y0 + spad->unk3A - 1;
+    right1 = x1 + spad->unk40 - 1;
+    bottom1 = y1 + spad->unk42 - 1;
+    left = x0 > x1 ? x0 : x1;
+    top = y0 > y1 ? y0 : y1;
+    right = right0 < right1 ? right0 : right1;
+    bottom = bottom0 < bottom1 ? bottom0 : bottom1;
+    if (left >= right || top >= bottom) {
+        return 0;
+    }
+    spad->unk38 = right - left + 1;
+    spad->unk34 = left;
+    spad->unk36 = top;
+    spad->unk3A = bottom - top + 1;
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object17", func_800D17D8);
+#endif
 
 /**
  * @brief Clear D_801032F8 word and the halfword at offset 4.
