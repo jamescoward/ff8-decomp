@@ -668,15 +668,24 @@
   "updated": "2026-12-05"
  },
  "asm/ovl/battle/nonmatchings/bc_object11/func_800BD0B4": {
-  "attempts": 1,
+  "attempts": 2,
   "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": 0,
+    "date": "2026-12-05",
+    "status": "matched"
+   }
+  ],
   "model": "deepseek-v4.1-flash",
   "notes": [
    "n/a, matched. Kept the per-function slot view because the suggested battle.h union needs make split, which this worker may not run.",
-   "Matched bytes, rejected twice by review: BattleEffectSlot needs a union at 0x6C (byte array plus word) instead of six casts to a function view, unk078 needs its real type, and func_800BCF6C's prototype disagrees with this caller. Touches battle.h, so needs EFFECTS=all."
+   "Matched bytes, rejected twice by review: BattleEffectSlot needs a union at 0x6C (byte array plus word) instead of six casts to a function view, unk078 needs its real type, and func_800BCF6C's prototype disagrees with this caller. Touches battle.h, so needs EFFECTS=all.",
+   "Updates a slot's animation state bits from its upper flag word, mirrors those bits into an optional second attachment, and poses both."
   ],
-  "status": "stuck",
-  "updated": "2026-11-30"
+  "status": "matched",
+  "updated": "2026-12-05"
  },
  "asm/ovl/battle/nonmatchings/bc_object11/func_800BD1B4": {
   "attempts": 1,
