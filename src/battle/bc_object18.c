@@ -72,6 +72,11 @@ TSPRT *func_800D2044(u32 *arg0, TSPRT *arg1, D_80103420_Struct *arg2, s32 arg3, 
 #define FUNC_800D5E48_FLAG_1E_1 0x1
 #define FUNC_800D5E48_FLAG_1E_800 0x800
 
+#define FUNC_800D5F98_FLAG_10_1 0x1
+#define FUNC_800D5F98_FLAG_10_2 0x2
+#define FUNC_800D5F98_FLAG_10_4 0x4
+#define FUNC_800D5F98_FLAG_10_8 0x8
+
 #define FUNC_800D60A0_FLAG_1E_1 0x1
 
 #define FUNC_800D60F4_FLAG_1E_1 0x1
@@ -177,6 +182,21 @@ typedef struct {
     /** 0x20 */ u8 pad20;
     /** 0x21 */ u8 unk21;
 } func_800D60F4_scratch;
+
+typedef struct {
+    /** 0x00 */ u32 unk0;
+    /** 0x04 */ u8 pad04[8];
+    /** 0x0C */ s16 unkC;
+    /** 0x0E */ s16 unkE;
+    /** 0x10 */ u32 unk10;
+} func_800D5F98_entry;
+
+typedef struct {
+    /** 0x00 */ u8 pad00[0x21];
+    /** 0x21 */ u8 unk21;
+    /** 0x22 */ u8 pad22[0x26];
+    /** 0x48 */ func_800D5F98_entry unk48[2];
+} func_800D5F98_scratch;
 
 typedef struct func_800D6294_entry {
     /** 0x00 */ s32 unk00;
@@ -1195,7 +1215,63 @@ void func_800D5E48(void) {
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object18", func_800D5E48);
 #endif
 
+#ifdef NON_MATCHING
+s32 func_800D5F98(void) {
+    func_800D5F98_scratch *spad;
+    u32 minX;
+    u32 minY;
+    u32 maxX;
+    u32 maxY;
+    u32 pos;
+    u32 x;
+    u32 y;
+    u32 width;
+    u32 height;
+    u32 tmp;
+    s32 i;
+    s32 result;
+
+    spad = (func_800D5F98_scratch *)getScratchAddr(0xE4);
+    if (spad->unk21 != 0) {
+        return 1;
+    }
+    minX = D_80102F30.unk0.word;
+    minY = minX >> 16;
+    minX &= 0xFFFF;
+    maxX = D_80102F30.unk4.word;
+    maxY = maxX >> 16;
+    maxX &= 0xFFFF;
+    result = 0;
+    for (i = 0; i < 2; i++) {
+        if (spad->unk48[i].unk10 & (FUNC_800D5F98_FLAG_10_1 | FUNC_800D5F98_FLAG_10_2
+                | FUNC_800D5F98_FLAG_10_4 | FUNC_800D5F98_FLAG_10_8)) {
+            continue;
+        }
+        pos = spad->unk48[i].unk0;
+        x = pos & 0xFFFF;
+        y = pos >> 16;
+        width = spad->unk48[i].unkC;
+        height = spad->unk48[i].unkE;
+        // clamp the rectangle to the far screen edge, 320 by 216
+        tmp = 320 - x;
+        if (tmp < width) {
+            width = tmp;
+        }
+        tmp = 216 - y;
+        if (tmp < height) {
+            height = tmp;
+        }
+        if (x + width < minX || y + height < minY || maxX < width || maxY < height) {
+            continue;
+        }
+        result = 1;
+        break;
+    }
+    return result;
+}
+#else
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object18", func_800D5F98);
+#endif
 
 /**
  * @brief Read bit 0 from scratchpad control register at 0x1F8003AE.
