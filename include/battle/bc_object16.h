@@ -29,6 +29,8 @@ extern DR_AREA *func_800CEFA0(u32 *arg0, DR_AREA *arg1, RECT *arg2);
 
 void func_800CF4D4(s32 arg0);
 
+TSPRT *func_800CF4F4(u32 *arg0, TSPRT *arg1, s32 arg2, s32 arg3);
+
 extern s32 func_800CEBF8(void);
 
 s32 func_800CE82C(ParticleEntry *arg0);
