@@ -80,6 +80,8 @@ typedef struct {
 /** @brief @ref BattleSpritePrim::flags -- skip the default roll by @ref D_800F02A0. */
 #define BATTLE_SPRITE_FLAG_NO_ROLL 0x200
 
+#define BATTLE_SPRITE_NEXT_UNK8000 0x8000
+
 /**
  * @brief The packet an animated sprite set is drawn from; taken from the battle
  *        scratch stack for the call.

@@ -4,6 +4,7 @@
 #include "battle/bc_object18.h"
 #include "battle/bc_object22.h"
 #include "game.h"
+#include "numstr.h"
 #include "psxsdk/libapi.h"
 #include "psxsdk/libetc.h"
 
@@ -31,6 +32,12 @@ typedef struct {
     /** 0x34 */ s16 unk34;
     /** 0x36 */ s16 unk36;
 } func_800E075C_scratch;
+
+typedef struct {
+    /** 0x00 */ u8 pad00[0x44];
+    /** 0x44 */ s16 unk44;
+    /** 0x46 */ s16 unk46;
+} func_800E1640_scratch;
 
 typedef struct {
     /** 0x00 */ u8 pad00[0x34];
@@ -157,7 +164,31 @@ void func_800E1218(s32 arg0, s32 arg1) {
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object22", func_800E1270);
 
+#ifdef NON_MATCHING
+void func_800E1640(u32 *arg0, u32 *arg1, TSPRT *arg2, s32 arg3) {
+    func_800E1640_scratch *spad;
+    TSPRT *prim;
+    u8 buf[8];
+
+    spad = (func_800E1640_scratch *)getScratchAddr(0xE4);
+    spad->unk46 = 0;
+    spad->unk44 = 0x14;
+    prim = func_800CEDF8(arg0, arg2, 0xFC, 0xB0);
+    intToDecStringShort(arg3, buf, 0x38);
+    replaceLeadingZeros(&buf[2], 2, 0x38, 7);
+    spad->unk46 = 0;
+    spad->unk44 = buf[2];
+    prim = func_800CEDF8(arg0, prim, 0x11A, 0xB7);
+    spad->unk44 = buf[3];
+    prim = func_800CEDF8(arg0, prim, 0x122, 0xB7);
+    spad->unk44 = buf[4];
+    prim = func_800CEDF8(arg0, prim, 0x12A, 0xB7);
+    spad->unk46 = 0;
+    func_800CF4F4(arg1, prim, 0x26, 0x3A);
+}
+#else
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object22", func_800E1640);
+#endif
 
 #ifdef NON_MATCHING
 static TSPRT *func_800E173C(u32 *arg0, TSPRT *arg1, s32 arg2, s32 arg3) {
