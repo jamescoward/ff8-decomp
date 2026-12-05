@@ -46,6 +46,11 @@ s32 func_800C42FC(void);
 #define FUNC_800BECB0_UNK_FF 0xFF
 #define FUNC_800BC420_UNK_100 0x100
 #define FUNC_800BC420_COUNT 80
+#define FUNC_800BCA3C_STATE_FLAG_100 0x100
+#define FUNC_800BCA3C_STATE_FLAG_400 0x400
+#define FUNC_800BCA3C_STATE_FLAG_800 0x800
+#define FUNC_800BCA3C_SKELETON_FLAG_100 0x100
+#define FUNC_800BCA3C_VALUE_FLAG_1 0x1
 #define FUNC_800BCF6C_STATE_FLAG_100 0x100
 #define FUNC_800BCF6C_STATE_FLAG_400 0x400
 #define FUNC_800BCF6C_STATE_FLAG_800 0x800
@@ -124,6 +129,30 @@ typedef struct {
     /** 0x0E */ u8 pad0E[6];
     /** 0x14 */ func_800BCF6C_joint unk14[1];
 } func_800BCF6C_skeleton;
+
+typedef struct {
+    /** 0x00 */ u8 pad00[4];
+    /** 0x04 */ u16 unk4;
+    /** 0x06 */ u16 unk6;
+    /** 0x08 */ u16 unk8;
+    /** 0x0A */ s16 unkA;
+    /** 0x0C */ s16 unkC;
+    /** 0x0E */ s16 unkE;
+    /** 0x10 */ u8 pad10[0x20];
+} func_800BCA3C_joint;
+
+typedef struct {
+    /** 0x00 */ union {
+        /** 0x00 */ u16 hw;
+        /** 0x00 */ u8 b;
+    } unk0;
+    /** 0x02 */ u8 pad02[6];
+    /** 0x08 */ u16 unk8;
+    /** 0x0A */ u16 unkA;
+    /** 0x0C */ u16 unkC;
+    /** 0x0E */ u8 pad0E[2];
+    /** 0x10 */ func_800BCA3C_joint unk10[1];
+} func_800BCA3C_skeleton;
 
 typedef struct {
     /** 0x00 */ SVECTOR unk00;
@@ -518,7 +547,94 @@ s16 func_800BC9C8(func_800BC88C_arg0 *arg0) {
     return func_800BC818(arg0, 16) + 0x400;
 }
 
+#ifdef NON_MATCHING
+s32 func_800BCA3C(struct EffectAttachment *arg0, struct EffectAttachment_unk00C *arg1) {
+    func_800BCA3C_skeleton *skeleton;
+    func_800BCA3C_joint *joints;
+    func_800BC88C_arg0 *stream;
+    EffectMesh *mesh;
+    u8 *base;
+    u8 *start;
+    s32 i;
+    s32 j;
+    s32 value;
+
+    if (arg1->unk6 >= arg1->unk7) {
+        return 1;
+    }
+    stream = func_800B3698(8);
+    mesh = arg0->mesh;
+    base = mesh->unk008;
+    start = base + ((u32 *)base)[arg1->unk0.b + 1];
+    skeleton = (func_800BCA3C_skeleton *)mesh->skeleton;
+    stream->unk0 = start + arg1->unk2;
+    stream->unk4 = arg1->unk4;
+    joints = skeleton->unk10;
+    for (i = 0; i < ((arg1->unk0.hw >> 9) & 1) + 1; i++) {
+        if (!(arg1->unk0.hw & FUNC_800BCA3C_STATE_FLAG_100) || arg1->unk6 == 0) {
+            skeleton->unk8 += func_800BC88C(stream);
+            skeleton->unkA += func_800BC88C(stream);
+            skeleton->unkC += func_800BC88C(stream);
+            value = func_800BC818(stream, 1);
+            skeleton->unk0.hw = (skeleton->unk0.hw & ~FUNC_800BCA3C_SKELETON_FLAG_100) | ((value & FUNC_800BCA3C_VALUE_FLAG_1) << 8);
+            if (!(value & FUNC_800BCA3C_VALUE_FLAG_1)) {
+                for (j = 0; j < skeleton->unk0.b; j++) {
+                    joints[j].unk4 += func_800BC908(stream);
+                    joints[j].unk6 += func_800BC908(stream);
+                    joints[j].unk8 += func_800BC908(stream);
+                }
+            } else {
+                for (j = 0; j < skeleton->unk0.b; j++) {
+                    joints[j].unk4 += func_800BC908(stream);
+                    joints[j].unk6 += func_800BC908(stream);
+                    joints[j].unk8 += func_800BC908(stream);
+                    joints[j].unkA = func_800BC9C8(stream);
+                    joints[j].unkC = func_800BC9C8(stream);
+                    joints[j].unkE = func_800BC9C8(stream);
+                }
+            }
+        } else {
+            skeleton->unk8 += func_800BC88C(stream) / 2;
+            skeleton->unkA += func_800BC88C(stream) / 2;
+            skeleton->unkC += func_800BC88C(stream) / 2;
+            value = func_800BC818(stream, 1);
+            skeleton->unk0.hw = (skeleton->unk0.hw & ~FUNC_800BCA3C_SKELETON_FLAG_100) | ((value & FUNC_800BCA3C_VALUE_FLAG_1) << 8);
+            if (!(value & FUNC_800BCA3C_VALUE_FLAG_1)) {
+                for (j = 0; j < skeleton->unk0.b; j++) {
+                    joints[j].unk4 += func_800BC908(stream) / 2;
+                    joints[j].unk6 += func_800BC908(stream) / 2;
+                    joints[j].unk8 += func_800BC908(stream) / 2;
+                }
+            } else {
+                for (j = 0; j < skeleton->unk0.b; j++) {
+                    joints[j].unk4 += func_800BC908(stream) / 2;
+                    joints[j].unk6 += func_800BC908(stream) / 2;
+                    joints[j].unk8 += func_800BC908(stream) / 2;
+                    joints[j].unkA = func_800BC9C8(stream);
+                    joints[j].unkC = func_800BC9C8(stream);
+                    joints[j].unkE = func_800BC9C8(stream);
+                }
+            }
+        }
+        arg1->unk6++;
+        if (arg1->unk6 >= arg1->unk7) {
+            break;
+        }
+    }
+    if (!(arg1->unk0.hw & FUNC_800BCA3C_STATE_FLAG_100) ||
+        (arg1->unk0.hw & (FUNC_800BCA3C_STATE_FLAG_100 | FUNC_800BCA3C_STATE_FLAG_400 | FUNC_800BCA3C_STATE_FLAG_800)) == FUNC_800BCA3C_STATE_FLAG_100) {
+        arg1->unk2 = stream->unk0 - start;
+        arg1->unk4 = stream->unk4;
+    }
+    arg1->unk0.hw = (arg1->unk0.hw & ~(FUNC_800BCA3C_STATE_FLAG_400 | FUNC_800BCA3C_STATE_FLAG_800)) |
+        (((((arg1->unk0.hw >> 10) & 3) + 1) & 1) << 10);
+    func_800BC420(arg0);
+    func_800B36B8(8);
+    return 0;
+}
+#else
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object11", func_800BCA3C);
+#endif
 
 #ifdef NON_MATCHING
 void func_800BCF6C(struct EffectAttachment *arg0, struct EffectAttachment_unk00C *arg1, s16 arg2) {
