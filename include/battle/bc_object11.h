@@ -143,7 +143,7 @@ s32 func_800BECB0(func_800BECB0_arg0 *arg0);
 /** @brief Report whether @p anim can be posed at an explicit frame. */
 s32 func_800BCA3C(struct EffectAttachment *anim, struct EffectAttachment_unk00C *state);
 
-/** @brief Pose @p anim at @p frame. */
-void func_800BCF6C(struct EffectAttachment *anim, struct EffectAttachment_unk00C *state, s16 frame);
+/** @brief Pose @p arg0 at @p arg2. */
+void func_800BCF6C(struct EffectAttachment *arg0, struct EffectAttachment_unk00C *arg1, s16 arg2);
 
 #endif /* BATTLE_BC_OBJECT11_H */

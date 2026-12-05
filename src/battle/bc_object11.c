@@ -46,6 +46,9 @@ s32 func_800C42FC(void);
 #define FUNC_800BECB0_UNK_FF 0xFF
 #define FUNC_800BC420_UNK_100 0x100
 #define FUNC_800BC420_COUNT 80
+#define FUNC_800BCF6C_STATE_FLAG_100 0x100
+#define FUNC_800BCF6C_STATE_FLAG_400 0x400
+#define FUNC_800BCF6C_STATE_FLAG_800 0x800
 
 typedef struct {
     /** 0x0 */ u8 *unk0;
@@ -103,6 +106,24 @@ typedef struct {
     /** 0x40 */ VECTOR unk40;
     /** 0x50 */ SVECTOR unk50;
 } func_800BC420_work;
+
+typedef struct {
+    /** 0x00 */ s16 unk0;
+    /** 0x02 */ s16 unk2;
+    /** 0x04 */ s16 unk4;
+    /** 0x06 */ u8 pad06[0x2A];
+} func_800BCF6C_joint;
+
+// EffectSkeleton has no halfwords at 0x14, so this view is needed
+typedef struct {
+    /** 0x00 */ u8 unk0;
+    /** 0x01 */ u8 pad01[7];
+    /** 0x08 */ s16 unk8;
+    /** 0x0A */ s16 unkA;
+    /** 0x0C */ s16 unkC;
+    /** 0x0E */ u8 pad0E[6];
+    /** 0x14 */ func_800BCF6C_joint unk14[1];
+} func_800BCF6C_skeleton;
 
 typedef struct {
     /** 0x00 */ SVECTOR unk00;
@@ -499,7 +520,40 @@ s16 func_800BC9C8(func_800BC88C_arg0 *arg0) {
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object11", func_800BCA3C);
 
+#ifdef NON_MATCHING
+void func_800BCF6C(struct EffectAttachment *arg0, struct EffectAttachment_unk00C *arg1, s16 arg2) {
+    func_800BCF6C_skeleton *skeleton;
+    func_800BCF6C_joint *joints;
+    u8 *base;
+    s32 offset;
+    s32 i;
+
+    base = arg0->mesh->unk008;
+    offset = ((u32 *)base)[arg2 + 1];
+    arg1->unk0.b = arg2;
+    arg1->unk6 = 0;
+    arg1->unk7 = base[offset];
+    arg1->unk2 = 1;
+    arg1->unk4 = 0;
+    arg1->unk0.hw &= ~(FUNC_800BCF6C_STATE_FLAG_400 | FUNC_800BCF6C_STATE_FLAG_800);
+    if (arg1->unk0.hw & FUNC_800BCF6C_STATE_FLAG_100) {
+        arg1->unk7 = (arg1->unk7 - 1) * 2 + 1;
+    }
+    skeleton = (func_800BCF6C_skeleton *)arg0->mesh->skeleton;
+    skeleton->unk8 = 0;
+    skeleton->unkA = 0;
+    skeleton->unkC = 0;
+    joints = skeleton->unk14;
+    for (i = 0; i < skeleton->unk0; i++) {
+        joints[i].unk4 = 0;
+        joints[i].unk2 = 0;
+        joints[i].unk0 = 0;
+    }
+    func_800BCA3C(arg0, arg1);
+}
+#else
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object11", func_800BCF6C);
+#endif
 
 /**
  * @brief Look up a byte from a nested pointer table.
