@@ -406,7 +406,7 @@ static u8 *func_801F08AC(u8 *base, s32 index) {
 u8 *func_801F08D4(s32 a0, s32 a1, s32 a2, s32 a3) {
     u8 *ptr;
     if (a0) {
-        ptr = (u8 *)0x801E0000;
+        ptr = PSX_RAM(u8, 0x801E0000);
     } else {
         ptr = D_801F7FB0;
     }

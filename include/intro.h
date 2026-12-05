@@ -23,12 +23,12 @@ typedef struct {
 } IntroFrame;
 
 /** @brief Pre-loaded 580x406 "CAUTION WRONG DISC" frame at @c 0x8017D000. */
-#define g_wrongDiscFrame      ((IntroFrame *)0x8017D000)
+#define g_wrongDiscFrame      (PSX_RAM(IntroFrame, 0x8017D000))
 #define WRONG_DISC_FRAME_W    580
 #define WRONG_DISC_FRAME_H    406
 
 /** @brief Per-stage scratch buffer where @c loadIntroSlide decodes a slide. */
-#define g_introStagedFrame    ((IntroFrame *)0x80100000)
+#define g_introStagedFrame    (PSX_RAM(IntroFrame, 0x80100000))
 
 /* --- Intro overlay entry points (defined in src/intro.c) ----------------- */
 void initIntroOverlay(void);

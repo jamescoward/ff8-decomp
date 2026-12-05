@@ -40,7 +40,7 @@ The fork rules at the top of AGENTS.md apply.
 
 ## What a match is not allowed to contain
 
-Raw addresses or offsets, inline asm, register pinning, casts that only exist to move bytes,
+Raw addresses (outside `PSX_RAM`, see AGENTS.md) or offsets, inline asm, register pinning, casts that only exist to move bytes,
 an `extern` inside a function, invented names for anything other than locals. If the only way
 to match needs one of these, stop and report it; the orchestrator decides.
 
