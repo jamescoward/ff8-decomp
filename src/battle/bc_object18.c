@@ -428,10 +428,10 @@ void func_800D33F8(void) {
     }
     state->unk7 = 0;
     if (state->unk0 != 0) {
-        spad->unk34.x = 0xDA;
-        spad->unk34.y = 0xA4;
-        spad->unk34.w = 0x5E;
-        spad->unk34.h = 0x34;
+        spad->unk34.x = 218;
+        spad->unk34.y = 164;
+        spad->unk34.w = 94;
+        spad->unk34.h = 52;
         func_800D5C60(&spad->unk34);
     }
     if (flags & FUNC_800D33F8_FLAG_14_80) {
