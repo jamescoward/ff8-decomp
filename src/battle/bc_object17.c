@@ -128,10 +128,7 @@ typedef struct {
 
 typedef struct {
     /** 0x00 */ u8 pad0[0x34];
-    /** 0x34 */ s16 unk34;
-    /** 0x36 */ s16 unk36;
-    /** 0x38 */ s16 unk38;
-    /** 0x3A */ s16 unk3A;
+    /** 0x34 */ RECT unk34;
 } func_800D1700_scratch;
 
 typedef struct {
@@ -875,10 +872,10 @@ void func_800D1700(void) {
         break;
     }
     spad = (func_800D1700_scratch *)getScratchAddr(0xE4);
-    spad->unk34 = 122;
-    spad->unk36 = 171;
-    spad->unk38 = 190;
-    spad->unk3A = 45;
+    spad->unk34.x = 122;
+    spad->unk34.y = 171;
+    spad->unk34.w = 190;
+    spad->unk34.h = 45;
     func_800D5C60(&spad->unk34);
 }
 #else

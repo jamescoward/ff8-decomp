@@ -28,6 +28,26 @@ void func_800A5F24(s32, s32);
 void func_800A2360(s32);
 s32 func_800D5F98(void);
 
+typedef struct {
+    /** 0x00 */ s16 unk0;
+    /** 0x02 */ s16 unk2;
+    /** 0x04 */ s16 unk4;
+    /** 0x06 */ u8 pad06;
+    /** 0x07 */ u8 unk7;
+} func_800D33F8_view;
+
+typedef struct {
+    /** 0x00 */ u8 pad00[0x14];
+    /** 0x14 */ u16 unk14;
+    /** 0x16 */ u8 pad16[0x1E];
+    /** 0x34 */ RECT unk34;
+} func_800D33F8_scratch;
+
+#define FUNC_800D33F8_FLAG_14_80 0x80
+#define FUNC_800D33F8_UNK1000 0x1000
+#define FUNC_800D33F8_UNK199 0x199
+#define FUNC_800D33F8_UNK155 0x155
+
 #ifndef NON_MATCHING
 TSPRT *func_800D568C(u32 *arg0, TSPRT *arg1, D_80103308_Struct *arg2);
 #endif
@@ -46,9 +66,15 @@ typedef struct {
 extern D_80102F30_Struct D_80102F30;
 
 typedef struct {
-    /** 0x00 */ u8 pad00[0x49];
+    /** 0x00 */ u8 pad00[0xC];
+    /** 0x0C */ u32 unkC;
+    /** 0x10 */ u32 unk10;
+    /** 0x14 */ u8 pad14[0x35];
     /** 0x49 */ u8 unk49;
-    /** 0x4A */ u8 pad4A[0x22];
+    /** 0x4A */ u8 pad4A[8];
+    /** 0x52 */ u8 unk52;
+    /** 0x53 */ u8 unk53;
+    /** 0x54 */ u8 pad54[0x18];
 } D_80103420_Struct;
 
 extern D_80103420_Struct D_80103420[];
@@ -245,17 +271,12 @@ typedef struct {
 #define FUNC_800D3344_BIT_COUNT 64
 
 typedef struct {
-    /** 0x00 */ u8 unk0[0x52];
-    /** 0x52 */ u8 unk52;
-} func_800D3344_arg0;
-
-typedef struct {
     /** 0x00 */ u8 pad00[0xC];
     /** 0x0C */ u32 unkC;
     /** 0x10 */ u32 unk10;
 } func_800D3734_arg2;
 
-static s32 func_800D3344(func_800D3344_arg0 *arg0);
+static s32 func_800D3344(D_80103420_Struct *arg0);
 
 static s32 func_800D4630(func_800D4630_arg0 *arg0, func_800D5580_arg2 *arg1, func_800D4630_arg2 *arg2);
 
@@ -313,16 +334,16 @@ void func_800D32E8(s32 a0, s32 a1) {
  * @param bit Bit position to test (0-63, masked to 6 bits).
  * @return 1 if bit is set, 0 otherwise.
  */
-s32 func_800D330C(u8 *a0, s32 bit) {
+s32 func_800D330C(D_80103420_Struct *a0, s32 bit) {
     s32 word;
     s32 mask;
     s32 result;
     bit &= 0x3F;
     if (bit >= 32) {
-        word = *(s32 *)(a0 + 0x10);
+        word = a0->unk10;
         bit &= 0x1F;
     } else {
-        word = *(s32 *)(a0 + 0xC);
+        word = a0->unkC;
         bit &= 0x1F;
     }
     mask = 1 << bit;
@@ -330,7 +351,7 @@ s32 func_800D330C(u8 *a0, s32 bit) {
     return result != 0;
 }
 
-static s32 func_800D3344(func_800D3344_arg0 *arg0) {
+static s32 func_800D3344(D_80103420_Struct *arg0) {
     s32 start;
     s32 i;
     s32 bit;
@@ -340,7 +361,7 @@ static s32 func_800D3344(func_800D3344_arg0 *arg0) {
     start++;
     for (i = 0; i < FUNC_800D3344_BIT_COUNT - 1; i++) {
         bit = (start + i) & (FUNC_800D3344_BIT_COUNT - 1);
-        if (func_800D330C(arg0->unk0, bit)) {
+        if (func_800D330C(arg0, bit)) {
             return bit;
         }
     }
@@ -366,7 +387,91 @@ s32 func_800D33C0(s32 val) {
     return count;
 }
 
+#ifdef NON_MATCHING
+void func_800D33F8(void) {
+    func_800D33F8_scratch *spad;
+    func_800D33F8_view *state;
+    D_80103420_Struct *entry;
+    u16 flags;
+    s32 found;
+    s32 count;
+    s32 mask;
+    s32 timer;
+    s32 mode;
+    s32 i;
+
+    spad = (func_800D33F8_scratch *)getScratchAddr(0xE4);
+    state = (func_800D33F8_view *)D_80103240;
+    entry = D_80103420;
+    flags = spad->unk14;
+    if (state->unk7 != 0) {
+        timer = state->unk0 + FUNC_800D33F8_UNK199;
+        if (timer >= FUNC_800D33F8_UNK1000) {
+            timer = FUNC_800D33F8_UNK1000;
+            mode = 2;
+        } else {
+            mode = 3;
+        }
+        func_800D5D08(5, mode);
+        state->unk0 = timer;
+        state->unk2 = timer;
+    } else {
+        state->unk0 = 0;
+        state->unk4 = 0;
+    }
+    if (state->unk4 != 0) {
+        state->unk4 -= FUNC_800D33F8_UNK155;
+        func_800D5DD8(7);
+        if (state->unk4 < 0) {
+            state->unk4 = 0;
+        }
+    }
+    state->unk7 = 0;
+    if (state->unk0 != 0) {
+        spad->unk34.x = 0xDA;
+        spad->unk34.y = 0xA4;
+        spad->unk34.w = 0x5E;
+        spad->unk34.h = 0x34;
+        func_800D5C60(&spad->unk34);
+    }
+    if (flags & FUNC_800D33F8_FLAG_14_80) {
+        mask = 0;
+        found = 0;
+        for (i = 0; i < 3; i++) {
+            count = 0;
+            if (entry[i].unk49 != 0) {
+                // mask accumulates across the entries on purpose.
+                mask |= entry[i].unkC;
+                count = func_800D33C0(mask);
+                mask |= entry[i].unk10;
+                count += func_800D33C0(mask);
+            }
+            if (count >= 2) {
+                found = 1;
+            }
+        }
+        if (state->unk0 == FUNC_800D33F8_UNK1000 && found != 0) {
+            for (i = 0; i < 3; i++) {
+                if (entry[i].unk49 != 0) {
+                    entry[i].unk53 = entry[i].unk52;
+                    entry[i].unk52 = func_800D3344(&entry[i]);
+                }
+            }
+            state->unk4 = FUNC_800D33F8_UNK1000;
+        }
+    } else if (state->unk0 != 0) {
+        for (i = 0; i < 3; i++) {
+            if (entry[i].unk49 != 0 && (entry[i].unkC | entry[i].unk10) != 0) {
+                if (func_800D330C(&entry[i], entry[i].unk52) == 0) {
+                    entry[i].unk52 = func_800D3344(&entry[i]);
+                }
+            }
+        }
+    }
+}
+#else
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object18", func_800D33F8);
+#endif
 
 TSPRT *func_800D365C(u32 *arg0, TSPRT *arg1) {
     D_80103420_Struct *entry;
@@ -1029,7 +1134,7 @@ void func_800D5C28(s32 a0, void (*a1)(), void (*a2)(), void (*a3)()) {
     *(void (**)())(entry + 0xC) = a3;
 }
 
-void func_800D5C60(s16 *arg0) {
+void func_800D5C60(RECT *arg0) {
     u32 x;
     u32 y;
     u32 minX = D_80102F30.unk0.word;
@@ -1041,16 +1146,16 @@ void func_800D5C60(s16 *arg0) {
     maxX = D_80102F30.unk4.word;
     maxY = maxX >> 16;
     maxX &= 0xFFFF;
-    x = arg0[0];
-    y = arg0[1];
+    x = arg0->x;
+    y = arg0->y;
     if (x < minX) {
         minX = x;
     }
     if (y < minY) {
         minY = y;
     }
-    x += arg0[2];
-    y += arg0[3];
+    x += arg0->w;
+    y += arg0->h;
     if (maxX < x) {
         maxX = x;
     }
