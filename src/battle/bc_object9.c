@@ -41,12 +41,6 @@ extern u8 D_800EE490[];
 #define FUNC_800B42B4_FLAG_1 0x1
 #define FUNC_800B42B4_FLAG_1000 0x1000
 
-#define FUNC_800B3C2C_UNK_32000000 0x32000000
-#define FUNC_800B3C2C_UNK_F1 0xF1
-#define FUNC_800B3C2C_SCREEN_WIDTH 320
-#define FUNC_800B3C2C_SCREEN_HEIGHT 216
-#define QUARTER_TURN (ONE / 4)
-
 typedef struct {
     /** 0x00 */ u8 unk0[0xD];
     /** 0x0D */ u8 unkD;
@@ -2121,9 +2115,9 @@ void func_800B3C2C(BattleEffectSlot *arg0) {
     attach = &arg0->unk060;
     // The original reads flags and unk02 together as one word, unk02 in the high half.
     if ((*(u32 *)&arg0->flags & (BATTLE_SLOT_FLAG_UNK20 | (BATTLE_SLOT_UNK02_FLAG_UNK20 << 16))) == 0 &&
-        arg0->unk02C.word != FUNC_800B3C2C_UNK_32000000) {
+        arg0->unk02C.word != 0x32000000) {
         // Both hold addresses as words; the match needs the unsigned compare.
-        if ((u32)(D_800FA4FC - D_800FA5F0) >= FUNC_800B3C2C_UNK_F1) {
+        if ((u32)(D_800FA4FC - D_800FA5F0) >= 0xF1) {
             D_800FA5F0 = func_800BC060(arg0, D_800FA5E8->unk4064, 0x10, D_800FA5F0);
         }
     }
@@ -2133,13 +2127,13 @@ void func_800B3C2C(BattleEffectSlot *arg0) {
         work->unk0.vy = 0;
         work->unk0.vz = arg0->mtx.t[2];
         angle = func_800B5528(&work->unk0, &D_800E3D70) - arg0->facing;
-        RotMatrixY(angle - QUARTER_TURN, &work->unk8);
+        RotMatrixY(angle - ONE / 4, &work->unk8);
     }
     func_800BD1B4(attach, &work->unk8);
-    work->unk28.unk18 = FUNC_800B3C2C_SCREEN_WIDTH;
+    work->unk28.unk18 = 320;
     work->unk28.unk14 = 0;
     work->unk28.unk16 = 0;
-    work->unk28.unk1A = FUNC_800B3C2C_SCREEN_HEIGHT;
+    work->unk28.unk1A = 216;
     // D_800F085C is a byte cursor reused here as this pointer type.
     work->unk28.unk04 = (func_800BB368_out *)D_800F085C;
     work->unk28.unk1C.word = arg0->unk028.word;
