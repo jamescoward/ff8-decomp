@@ -114,6 +114,35 @@ void port_disc_read_bytes(uint32_t lba, void *dst, uint32_t size) {
     }
 }
 
+static unsigned char bcd(uint32_t n) {
+    return (unsigned char)((n / 10) << 4 | n % 10);
+}
+
+void port_disc_read_raw(uint32_t lba, void *dst) {
+    unsigned char *out = dst;
+    uint32_t at;
+    if (!disc) {
+        port_fatal("no disc image is open");
+    }
+    if (raw_size == 2352) {
+        if (fseek(disc, (long)lba * 2352, SEEK_SET) != 0 || fread(out, 1, 2352, disc) != 2352) {
+            port_fatal("can't read disc sector %u", lba);
+        }
+        return;
+    }
+    port_zero(out, 2352);
+    port_disc_read(lba, out + 24, 1);
+    for (at = 1; at < 11; at++) {
+        out[at] = 0xFF;
+    }
+    at = lba + 150;
+    out[12] = bcd(at / 75 / 60);
+    out[13] = bcd(at / 75 % 60);
+    out[14] = bcd(at % 75);
+    out[15] = 2;
+    out[18] = out[22] = 0x08; /* subheader: data */
+}
+
 static uint32_t le32(const unsigned char *p) {
     return p[0] | p[1] << 8 | p[2] << 16 | (uint32_t)p[3] << 24;
 }

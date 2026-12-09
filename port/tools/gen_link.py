@@ -18,7 +18,8 @@ Writes to the output directory:
                  binaries give different addresses gets one prefixed PROVIDE per binary.
   tramp_x86.s, tramp_arm.s  the trampolines: calls whose target is whichever overlay is loaded
                  in a slot, dispatched on psx_ovl_resident[slot]. Also the overlay table
-                 (psx_overlays: id, slot, load address, size in RAM, path) and psx_native_index,
+                 (psx_overlays: id, slot, load address, size in RAM, the file's sector and size
+                 in FF8DISC1.IMG and whether it is LZS-packed, path) and psx_native_index,
                  the functions a data word may point to.
   linkinfo.json  what gen_relocs.py needs from the link. Its hash is the link id
                  (psx_linkinfo_id), which psxrel.bin must carry.
@@ -219,8 +220,12 @@ def main():
         for b, i in sorted(ids.items(), key=lambda t: t[1]):
             bi = bins[b]
             lo, hi = bi.ram_range()
-            out.append("    %s %d, %d, 0x%08X, 0x%X, psx_ovl_path_%d" % (word, i, bi.slot, bi.vram, hi - lo, i))
-        out.append("    %s 0, 0, 0, 0, 0" % word)
+            disc = ff8bins.disc_file(bi)
+            if disc is None:
+                sys.exit("gen_link.py: %s isn't in %s and %s" % (bi.target, ff8bins.BIN_CONFIG, ff8bins.IMG_LOCK))
+            out.append("    %s %d, %d, 0x%08X, 0x%X, %d, %d, %d, psx_ovl_path_%d"
+                       % (word, i, bi.slot, bi.vram, hi - lo, disc[0], disc[1], disc[2], i))
+        out.append("    %s 0, 0, 0, 0, 0, 0, 0, 0" % word)
         out += ["    .global psx_overlay_count", "psx_overlay_count:", "    %s %d" % (word, len(ids))]
         out += ['    .section .rodata.psx_ovl_paths,"a"']
         for b, i in sorted(ids.items(), key=lambda t: t[1]):

@@ -45,3 +45,7 @@ src/menu/menumain/menumain2b.c | #define gte_dpcs_get_rgb(result, rgb, value)  \
 
 # An addu pinned to a register for the match.
 src/menu/menuabl/menuabl.c | asm("addu %0, %1, %2"\n                : "=r"(newSlot)\n                : "r"(page * 11), "r"(newSel)); | newSlot = page * 11 + newSel; | 1
+
+# The end of every read the game's loader makes, after LZS-packed data is unpacked and before the
+# read's callback runs: the runtime relocates an overlay the read landed (port/runtime/load.c).
+src/cdread.c | void cdClearStatusAndCallback(void) {\n    g_cdReadState.status = CD_READ_IDLE;\n | void cdClearStatusAndCallback(void) {\n    g_cdReadState.status = CD_READ_IDLE;\n    port_cd_read_done(g_cdReadState.readBuffer);\n | 1

@@ -200,10 +200,13 @@ kernel area).
 Done when `program.txt` lists only functions that have no C (R1 and R2 of
 `docs/port-requests.md`).
 
-Built so far: PSY-Z is linked into the host program (`port/README.md`), with the GTE, the C
-library names and the SDK functions PSY-Z lacks in `port/sdk/`, and its arena allocating from
-the kernel area. `program.txt` lists no `sdk` or `port_gte_*` names. Still to do: the CD
-library's disc and the overlay loads through `psx_overlay_landed`.
+Built: PSY-Z is linked into the host program (`port/README.md`), with the GTE, the C library
+names and the SDK functions PSY-Z lacks in `port/sdk/`, and its arena allocating from the kernel
+area. `program.txt` lists no `sdk` or `port_gte_*` names. PSY-Z's libcd reads the disc through
+the runtime, and the game's loader lands overlays through `psx_overlay_landed`: the runtime
+follows the sectors libcd reads, and the loader's end of a read (a patch to `src/cdread.c`, after
+LZS-packed files are unpacked) relocates an overlay it covered. `--overlay` loads any overlay
+through that loader, and CI's disc job checks menus, battle, field and an effect loaded that way.
 
 ### C6. Booting to the title screen
 

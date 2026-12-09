@@ -59,15 +59,23 @@ goes to `build/port/`:
   build/port/host/ff8 --disc "rom/<disc 1>.cue" [--overlay menumain] [--no-game] [--continue-missing]
   ```
 
-  The disc may be a `.cue`, a raw `.bin` or an `.iso`. `--overlay` loads an overlay into its slot
-  first, with its relocations, and marks it resident for the trampolines; only the menu overlays
-  can be found that way so far, through the game's table of contents in `FF8DISC1.IMG`. The game
-  loads the others itself, and its loader reaches the runtime through the port's libcd (task C5,
-  `psx_overlay_landed` in `port/runtime/load.c`). `--continue-missing` logs each missing function
-  once and returns 0 from it, to see what a path needs next. `--no-game --ram-dump FILE` writes
-  `psx_ram` after loading, and `port/tools/check_load.py` checks it against the disc's binaries:
-  `python3 port/tools/check_load.py build/port/host/gen/linkinfo.json build/port/psxrel.bin FILE
-  menumain`. `port/tools/host_trace.py --disc DISC` runs the program with `--continue-missing`
+  The disc may be a `.cue`, a raw `.bin` or an `.iso`. PSY-Z's libcd reads it through the
+  runtime (`Psyz_CdSetReadCB`, with a Mode 2 header made up for an `.iso`'s sectors), so the game's
+  own reads work on all three; CD audio is PSY-Z's own, from a `.cue`'s tracks only. Overlays land
+  through the game's loader (task C5, `port/runtime/load.c`): the runtime follows the sectors
+  libcd reads, and when the loader finishes a read (`port_cd_read_done`, from a patch to
+  `src/cdread.c`, after an LZS-packed file is unpacked and before the read's callback runs) that
+  covered an overlay's file and went to its load address, the overlay is relocated and made
+  resident for the trampolines. Each overlay's place in `FF8DISC1.IMG` comes from
+  `config/SLUS_008.92_FF8DISC1.IMG.lock.yaml`, through `gen_link.py`'s overlay table. `--overlay`
+  loads an overlay before the game starts by calling the same loader (`cdReadSync`, or
+  `cdReadAsyncSync` for a packed file), by its file's name: `menumain`, `field`, `mag001` (the
+  link's `effect_001`). `--continue-missing` logs each missing function once and returns 0 from
+  it, to see what a path needs next. `--no-game --ram-dump FILE` writes `psx_ram` after loading,
+  and `port/tools/check_load.py` checks it against the disc's binaries: `python3
+  port/tools/check_load.py [--no-main] build/port/host/gen/linkinfo.json build/port/psxrel.bin
+  FILE menumain`. The loader keeps its state and its staging buffer for packed files in main's
+  data, so `--no-main` leaves main out after `--overlay`. `port/tools/host_trace.py --disc DISC` runs the program with `--continue-missing`
   and writes the functions it reached that have no C, in order, to
   `agent/traces/host_boot.txt`, where the agent loop takes them first. The runtime never calls a C library function whose name the game's SDK also has
   (`memcpy`, `strcmp`, `open`, ...), since the game's link defines those; `gen_stubs.py` fails
@@ -126,7 +134,8 @@ copy of the SDK does (its asm under `asm/nonmatchings/psxsdk/`):
   `sfxUpdate`, `cdTick`, `func_800502C8` and `func_800503F8` (`src/psxsdk/libsnd.c`).
 
 `preInitStub` from `src/psxsdk/crt0.c` is there too (docs/port-requests.md R4). PSY-Z got
-`CdReadBreak` and `Psyz_ArenaSetAllocRange` for the port.
+`CdReadBreak` and `Psyz_ArenaSetAllocRange` for the port, and its `CdRead` reads through the
+program's read callback.
 
 What these reports find that the decompilation side should fix is in
 [docs/port-requests.md](../docs/port-requests.md).

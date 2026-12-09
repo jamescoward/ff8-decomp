@@ -6,7 +6,8 @@
  *
  * Partly adapted from ff9-3ds port/psx/psxrel.c and port/psx/mem.c
  * (https://github.com/maurizi/ff9-3ds, commit 41c3c74), GPL-3.0-or-later. Changed for FF8: the
- * file's magic and section layout, slots that clear each other, and FF8's table of contents.
+ * file's magic and section layout, slots that clear each other, and overlays that land through the
+ * game's own loader.
  */
 #include <stdio.h>
 #include <stdlib.h>
@@ -184,43 +185,84 @@ void psx_overlay_landed(uint32_t id, uint32_t off, uint32_t len) {
     psx_relocate(relocs, off, len);
 }
 
-/* The game's table of contents (img_toc.bin, the first sector of FF8DISC1.IMG, which the game
- * loads to 0x80097400) holds {LBA, size} pairs. The menu files' pairs start at 0x80097420
- * (g_menuFileDescs), in the order of include/imgtoc.h's DiscFile. */
-static const char *const menu_files[] = {
-    "menumain", "menucfg", "menupty", "menusts", "menuabl", "menushop", "menuext", "menuitem", "menumgc",
-    "menugf", "menujnc2", "menusav", "menucrd", "menututo", "menutmag", "menutips", "menutest",
-};
-#define MENU_TOC_WORD (0x20 / 4)
+/* --- the game's reads from the disc (task C5) ------------------------------------------------------ */
 
-int port_overlay_load(const char *name) {
-    const PsxOverlay *o = psx_overlay_by_name(name);
-    uint32_t toc[PORT_SECTOR / 4], img_lba, img_size, lba, size, off, i;
-    if (!o) {
-        port_fatal("no overlay is called %s", name);
+/* The LBA of FF8DISC1.IMG, which holds every overlay's file. */
+static uint32_t img_lba(void) {
+    static uint32_t lba;
+    uint32_t size;
+    if (lba == 0 && !port_disc_find(IMG_FILE, &lba, &size)) {
+        port_fatal("the disc has no %s", IMG_FILE);
     }
-    for (i = 0; i < sizeof menu_files / sizeof menu_files[0]; i++) {
-        if (port_strcmp(menu_files[i], name) == 0) {
+    return lba;
+}
+
+/* The sectors read since the game's last read ended: one run, [run_first, run_next). The game
+ * reads a file in order (an LZS-packed one 10 sectors at a time), and reads a chunk again from
+ * its start after an error, which stays in the run. */
+static int run_open;
+static uint32_t run_first, run_next;
+
+void psx_cd_sector_read(uint32_t lba) {
+    if (run_open && run_first <= lba && lba <= run_next) {
+        if (lba + 1 > run_next) {
+            run_next = lba + 1;
+        }
+        return;
+    }
+    run_open = 1;
+    run_first = lba;
+    run_next = lba + 1;
+}
+
+void port_cd_read_done(void *dest) {
+    const PsxOverlay *o;
+    uint32_t base, off;
+    if (!run_open) {
+        return;
+    }
+    run_open = 0;
+    base = img_lba();
+    for (o = psx_overlays; o->id != 0; o++) {
+        uint32_t first = base + o->img_sector;
+        /* An LZS-packed file is read in whole chunks of 10 sectors, so the run may go past it. */
+        if (run_first == first && run_next >= first + (o->disc_size + PORT_SECTOR - 1) / PORT_SECTOR) {
             break;
         }
     }
-    if (i == sizeof menu_files / sizeof menu_files[0]) {
-        return 0;
+    if (o->id == 0) {
+        return;
     }
-    if (!port_disc_find(IMG_FILE, &img_lba, &img_size)) {
-        port_fatal("the disc has no %s", IMG_FILE);
+    off = o->vram & (PSX_RAM_SIZE - 1);
+    if ((unsigned char *)dest != psx_ram + off) {
+        port_log("overlay: %s was read to %p, not its load address 0x%08X: not relocated\n", o->path, dest,
+                 o->vram);
+        return;
     }
-    port_disc_read(img_lba, toc, 1);
-    lba = toc[MENU_TOC_WORD + 2 * i];
-    size = toc[MENU_TOC_WORD + 2 * i + 1];
-    off = o->vram & 0x1FFFFF;
-    if (size == 0 || size > o->size || off + size > PSX_RAM_SIZE) {
-        port_fatal("%s: the table of contents gives %u bytes at LBA %u, and the overlay is %u", name, size, lba,
-                   o->size);
+    psx_overlay_landed(o->id, off, o->size);
+    port_log("overlay: %s (id %u) landed in slot %u at 0x%08X\n", o->path, o->id, o->slot, o->vram);
+}
+
+/* The game's loader (src/cdrom.c). */
+int32_t cdReadSync(int32_t lba, uint32_t size, uint8_t *dest, void (*callback)(void));
+int32_t cdReadAsyncSync(int32_t lba, uint32_t size, void *dest, void (*callback)(void));
+
+void port_overlay_load(const char *name) {
+    const PsxOverlay *o = psx_overlay_by_name(name);
+    uint32_t lba;
+    unsigned char *dest;
+    if (!o) {
+        port_fatal("no overlay is called %s", name);
     }
-    port_disc_read_bytes(lba, psx_ram + off, size);
-    psx_overlay_landed(o->id, off, size);
-    port_log("overlay: %s (id %u) in slot %u at 0x%08X, %u bytes from LBA %u\n", o->path, o->id, o->slot, o->vram,
-             size, lba);
-    return 1;
+    lba = img_lba() + o->img_sector;
+    dest = psx_ram + (o->vram & (PSX_RAM_SIZE - 1));
+    if (o->lzs) {
+        cdReadAsyncSync((int32_t)lba, o->disc_size, dest, NULL);
+    } else {
+        cdReadSync((int32_t)lba, o->disc_size, dest, NULL);
+    }
+    if (psx_ovl_resident[o->slot] != o->id) {
+        port_fatal("%s: the game's loader read %u bytes from LBA %u, but the overlay didn't land", name,
+                   o->disc_size, lba);
+    }
 }

@@ -7,7 +7,7 @@
  *
  * --disc       disc 1 of the user's game: a .cue, a raw .bin or an .iso
  * --psxrel     the relocation tables (default build/port/psxrel.bin, where port/README.md makes it)
- * --overlay    load an overlay into its slot before the game starts (only the menu overlays so far)
+ * --overlay    load an overlay into its slot before the game starts, through the game's own loader
  * --no-game    stop after loading, before the game's main
  * --ram-dump   with --no-game, write psx_ram (2 MiB) to FILE there: port/tools/check_load.py
  *              checks it against the disc's binaries
@@ -26,6 +26,7 @@
 #include <sys/mman.h>
 
 #include <psyz/arena.h>
+#include <psyz/cd.h>
 #include <psyz/spu.h>
 
 #include "../runtime.h"
@@ -52,6 +53,26 @@ static void give_psyz_the_reverb_presets(void)
         port_fatal("main's reverb presets aren't at 0x%08X", SPU_REV_STARTADDR);
     }
     Psyz_SpuSetReverbPresets(psx_ram + (SPU_REV_PARAM & (PSX_RAM_SIZE - 1)), start);
+}
+
+/* PSY-Z's libcd reads every data sector from the runtime's disc (task C5), which follows the
+ * game's reads to find the overlays they land (port/runtime/load.c). */
+static int psyz_read_sector(struct PsyzCdRead *read) {
+    if (read->size != 2352) {
+        return -1;
+    }
+    port_disc_read_raw(read->sector, read->buffer);
+    psx_cd_sector_read(read->sector);
+    return (int)read->size;
+}
+
+static void give_psyz_the_disc(const char *path) {
+    const char *dot = port_strrchr(path, '.');
+    Psyz_CdSetReadCB(psyz_read_sector);
+    /* CD audio (CD-DA and XA) is PSY-Z's own, from a .cue's tracks: a .bin or an .iso has none. */
+    if (dot && (port_strcmp(dot, ".cue") == 0 || port_strcmp(dot, ".CUE") == 0) && Psyz_CdSetDiskPath(path) != 0) {
+        port_log("PSY-Z can't read %s: no CD audio\n", path);
+    }
 }
 
 void ff8main(void); /* the game's main (src/main.c), renamed by port/tools/ff8link.py */
@@ -107,8 +128,10 @@ int main(int argc, char **argv) {
         usage();
     }
 
-    /* Headless for now: SDL is built without X11 and Wayland (port/Makefile). */
+    /* Headless for now: SDL is built without X11 and Wayland (port/Makefile). SDL would turn SIGINT
+     * and SIGTERM into a quit event, which the game never reads: let them stop the program. */
     setenv("SDL_VIDEODRIVER", "offscreen", 0);
+    setenv("SDL_NO_SIGNAL_HANDLERS", "1", 0);
     map_psx_memory();
     /* PSY-Z's arena is psx_ram, and the buffers PSY-Z allocates for itself go in the kernel area,
      * which the game doesn't use (docs/port-design.md section 8). */
@@ -119,12 +142,11 @@ int main(int argc, char **argv) {
     port_log("psx_ram at %p, scratchpad at %p\n", (void *)psx_ram, (void *)psx_scratchpad);
     psx_relocs_load(psxrel);
     port_disc_open(disc);
+    give_psyz_the_disc(disc);
     psx_load_main();
     give_psyz_the_reverb_presets();
     for (i = 0; i < noverlays; i++) {
-        if (!port_overlay_load(overlays[i])) {
-            port_fatal("%s: only the menu overlays can be loaded before the game starts", overlays[i]);
-        }
+        port_overlay_load(overlays[i]);
     }
     if (no_game) {
         if (ram_dump) {

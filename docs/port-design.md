@@ -188,7 +188,12 @@ For FF8 the sections are:
 
 The port learns that an overlay has landed from FF8's own loader. `func_80035D30` in
 `src/overlay.c` reads an overlay's sectors to its load address, and the port's libcd tells
-the relocator which file id it is reading and where. That is where
+the relocator which sectors it is reading: each overlay's file has its place in `FF8DISC1.IMG`
+(the lock file). Several overlays (field, world, intro, movie, the effects) are LZS-packed on
+the disc: the loader reads them 10 sectors at a time into a staging buffer in main and unpacks
+them itself, so their bytes are in place only when the loader finishes the read. The port hooks
+that end (`cdClearStatusAndCallback`, before the read's callback runs) and relocates the
+overlay a finished read covered, if it went to the overlay's load address. That is where
 `ff9-3ds:port/psx/mem.c` `psx_overlay_patch` hooks in. A sector read again after it has been
 relocated is left alone.
 
