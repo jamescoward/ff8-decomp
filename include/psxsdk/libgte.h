@@ -68,6 +68,7 @@ void OuterProduct12(VECTOR *v0, VECTOR *v1, VECTOR *v2);
 void LoadAverageShort12(SVECTOR *v0, SVECTOR *v1, s32 p0, s32 p1, SVECTOR *v2);
 void LoadAverageCol(u8 *v0, u8 *v1, s32 p0, s32 p1, u8 *v2);
 MATRIX *RotMatrixX(s32 r, MATRIX *m);
+MATRIX *RotMatrixY(s32 r, MATRIX *m);
 s32 RotTransPers3(SVECTOR *v0, SVECTOR *v1, SVECTOR *v2,
                   s32 *sxy0, s32 *sxy1, s32 *sxy2, s32 *p, s32 *flag);
 s32 RotTransPers4(SVECTOR *v0, SVECTOR *v1, SVECTOR *v2, SVECTOR *v3,

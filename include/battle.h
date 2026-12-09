@@ -934,7 +934,10 @@ extern BattleEffectSlot D_800EF2D0[7];
 #define BATTLE_SLOT_FLAG_UNK04 0x4
 #define BATTLE_SLOT_FLAG_UNK10 0x10
 #define BATTLE_SLOT_FLAG_UNK20 0x20
+#define BATTLE_SLOT_FLAG_UNK200 0x200
 #define BATTLE_SLOT_FLAG_UNK400 0x400
+#define BATTLE_SLOT_UNK02_FLAG_UNK01 0x1
+#define BATTLE_SLOT_UNK02_FLAG_UNK20 0x20
 #define BATTLE_SLOT_UNK02_FLAG_UNK40 0x40
 #define BATTLE_SLOT_UNK02_FLAG_UNK80 0x80
 #define FUNC_800C26B0_SLOT_FLAG_UNK08 0x8
@@ -966,7 +969,8 @@ typedef struct {
     /* 0x0000 */ u32 unk0000[5];
     /* 0x0014 */ u32 frontOT[(0x44 - 0x14) / 4]; /**< Ordering table the screen overlays link into. */
     /* 0x0044 */ u32 ot[(0x4040 - 0x44) / 4];   /**< Ordering table the effects link into. */
-    /* 0x4040 */ u8 unk4040[0x448];
+    /* 0x4040 */ u8 unk4040[0x24];
+    /* 0x4064 */ u8 unk4064[0x448 - 0x24];
 } BattleGfx;
 
 /**
@@ -1021,5 +1025,6 @@ extern BattleGfx *D_800FA5E8;
 /** @brief Head of the prim list a posed battle model links into. */
 extern s32 D_800FA5F0;
 
+extern s32 D_800FA4FC; // holds an address as a word, like D_800FA5F0
 
 #endif /* BATTLE_H */

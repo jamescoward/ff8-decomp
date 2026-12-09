@@ -64,26 +64,6 @@ typedef struct {
 static s16 func_800BC818(func_800BC88C_arg0 *arg0, s16 arg1);
 
 typedef struct {
-    /** 0x00 */ u8 unk00[0x10];
-    /** 0x10 */ MATRIX unk10;
-} func_800BD1B4_entry;
-
-typedef struct {
-    /** 0x00 */ u8 unk0;
-    /** 0x01 */ u8 unk1[0x0F];
-    /** 0x10 */ func_800BD1B4_entry entries[1];
-} func_800BD1B4_table;
-
-typedef struct {
-    /** 0x0 */ func_800BD1B4_table *unk0;
-} func_800BD1B4_arg0_unk4;
-
-typedef struct {
-    /** 0x0 */ s32 unk0;
-    /** 0x4 */ func_800BD1B4_arg0_unk4 *unk4;
-} func_800BD1B4_arg0;
-
-typedef struct {
     /** 0x00 */ s16 unk0;
     /** 0x02 */ s16 unk2;
     /** 0x04 */ SVECTOR unk4;
@@ -734,13 +714,13 @@ void func_800BD0B4(BattleEffectSlot *slot, s16 arg1) {
     func_800BCF6C(&slot->unk060, &slot->unk060.unk00C, arg1);
 }
 
-void func_800BD1B4(func_800BD1B4_arg0 *arg0, MATRIX *arg1) {
-    func_800BD1B4_table *table = arg0->unk4->unk0;
-    func_800BD1B4_entry *entry = table->entries;
+void func_800BD1B4(struct EffectAttachment *arg0, MATRIX *arg1) {
+    EffectSkeleton *table = arg0->mesh->skeleton;
+    EffectJoint *entry = table->joints;
     s32 i;
 
-    for (i = 0; i < table->unk0; i++) {
-        CompMatrix(arg1, &entry->unk10, &entry->unk10);
+    for (i = 0; i < table->count; i++) {
+        CompMatrix(arg1, &entry->mtx, &entry->mtx);
         entry++;
     }
 }

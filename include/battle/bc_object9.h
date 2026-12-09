@@ -181,4 +181,6 @@ s32 func_800B42B4(func_800B42B4_arg0 *arg0);
 
 s32 func_800B4920(func_800B42B4_arg0 *arg0);
 
+void func_800B3C2C(struct BattleEffectSlot *arg0);
+
 #endif /* BC_OBJECT9_H */

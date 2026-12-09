@@ -79,7 +79,10 @@ typedef struct {
     /** 0x20 */ u32 unk20;
     /** 0x24 */ s16 unk24;
     /** 0x26 */ u16 unk26;
-    /** 0x28 */ s32 unk28;
+    /** 0x28 */ union {
+        /** 0x00 */ s32 word;
+        /** 0x00 */ CVECTOR cv;
+    } unk28;
 } func_800BB1B4_arg1;
 
 extern D_800F16A4_Struct *D_800F16A4;
@@ -125,6 +128,8 @@ void func_800BC7D4(struct BattleEffectSlot *slot);
 s32 func_800BD06C(struct BattleEffectSlot *slot);
 
 void func_800BD0B4(struct BattleEffectSlot *slot, s16 arg1);
+
+void func_800BD1B4(struct EffectAttachment *arg0, MATRIX *arg1);
 
 void func_800BD260(void);
 

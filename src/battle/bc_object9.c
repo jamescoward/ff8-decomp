@@ -41,6 +41,12 @@ extern u8 D_800EE490[];
 #define FUNC_800B42B4_FLAG_1 0x1
 #define FUNC_800B42B4_FLAG_1000 0x1000
 
+#define FUNC_800B3C2C_UNK_32000000 0x32000000
+#define FUNC_800B3C2C_UNK_F1 0xF1
+#define FUNC_800B3C2C_SCREEN_WIDTH 320
+#define FUNC_800B3C2C_SCREEN_HEIGHT 216
+#define QUARTER_TURN (ONE / 4)
+
 typedef struct {
     /** 0x00 */ u8 unk0[0xD];
     /** 0x0D */ u8 unkD;
@@ -83,6 +89,19 @@ typedef struct {
     /** 0x20 */ VECTOR unk20;
     /** 0x30 */ s32 unk30;
 } func_800B3960_scratch;
+
+typedef struct {
+    /** 0x00 */ SVECTOR unk0;
+    /** 0x08 */ MATRIX unk8;
+    /** 0x28 */ func_800BB1B4_arg1 unk28;
+} func_800B3C2C_work;
+
+// The second attachment is longer than the EffectAttachment embedded in the slot.
+typedef struct {
+    /** 0x00 */ struct EffectAttachment attach;
+    /** 0x14 */ u8 pad014[0x24 - 0x14];
+    /** 0x24 */ MATRIX unk24;
+} func_800B3C2C_attachment;
 
 static void func_800B3AE8(struct EffectAttachment *arg0, EffectMesh *arg1, u32 arg2);
 
@@ -2091,7 +2110,57 @@ EffectMesh *func_800B3B54(BattleEffectSlot *arg0, EffectMesh *arg1, func_800B3B5
     return arg1;
 }
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object9", func_800B3C2C);
+void func_800B3C2C(BattleEffectSlot *arg0) {
+    func_800B3C2C_work *work;
+    struct EffectAttachment *attach;
+    func_800B3C2C_attachment *second;
+    u8 color;
+    s32 angle;
+
+    work = func_800B3698(sizeof(func_800B3C2C_work));
+    attach = &arg0->unk060;
+    // The original reads flags and unk02 together as one word, unk02 in the high half.
+    if ((*(u32 *)&arg0->flags & (BATTLE_SLOT_FLAG_UNK20 | (BATTLE_SLOT_UNK02_FLAG_UNK20 << 16))) == 0 &&
+        arg0->unk02C.word != FUNC_800B3C2C_UNK_32000000) {
+        // Both hold addresses as words; the match needs the unsigned compare.
+        if ((u32)(D_800FA4FC - D_800FA5F0) >= FUNC_800B3C2C_UNK_F1) {
+            D_800FA5F0 = func_800BC060(arg0, D_800FA5E8->unk4064, 0x10, D_800FA5F0);
+        }
+    }
+    CompMatrix(&D_800F02C8, &arg0->mtx, &work->unk8);
+    if (arg0->unk02 & BATTLE_SLOT_UNK02_FLAG_UNK01) {
+        work->unk0.vx = arg0->mtx.t[0];
+        work->unk0.vy = 0;
+        work->unk0.vz = arg0->mtx.t[2];
+        angle = func_800B5528(&work->unk0, &D_800E3D70) - arg0->facing;
+        RotMatrixY(angle - QUARTER_TURN, &work->unk8);
+    }
+    func_800BD1B4(attach, &work->unk8);
+    work->unk28.unk18 = FUNC_800B3C2C_SCREEN_WIDTH;
+    work->unk28.unk14 = 0;
+    work->unk28.unk16 = 0;
+    work->unk28.unk1A = FUNC_800B3C2C_SCREEN_HEIGHT;
+    // D_800F085C is a byte cursor reused here as this pointer type.
+    work->unk28.unk04 = (func_800BB368_out *)D_800F085C;
+    work->unk28.unk1C.word = arg0->unk028.word;
+    work->unk28.unk20 = arg0->unk07C;
+    color = arg0->unk7;
+    work->unk28.unk28.cv.b = color;
+    work->unk28.unk28.cv.g = color;
+    work->unk28.unk28.cv.r = color;
+    work->unk28.unk10 = D_800FA4FC;
+    D_800FA5F0 = func_800BB1B4(attach->mesh, &work->unk28, D_800FA5E8->ot, 4, D_800FA5F0);
+    if (arg0->unk078 != NULL && !(arg0->flags & BATTLE_SLOT_FLAG_UNK200)) {
+        attach = arg0->unk078;
+        work->unk28.unk20 = -1;
+        // The slot types this pointer as the shorter EffectAttachment.
+        second = (func_800B3C2C_attachment *)arg0->unk078;
+        CompMatrix(&work->unk8, &second->unk24, &work->unk8);
+        func_800BD1B4(attach, &work->unk8);
+        D_800FA5F0 = func_800BB1B4(attach->mesh, &work->unk28, D_800FA5E8->ot, 4, D_800FA5F0);
+    }
+    func_800B36B8(sizeof(func_800B3C2C_work));
+}
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object9", func_800B3E54);
 
