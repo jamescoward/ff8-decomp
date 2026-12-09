@@ -1036,7 +1036,7 @@ void func_800D1A20(void) {
                 entry->unk4C = width;
                 entry->unk4E = (96 - width) / 2 + 1;
                 func_800D5DD8(7);
-                // The cast is needed for the match; it sign-extends the field.
+                // The original reads this field as signed here.
                 func_800D1940(1, entry, chr->summoningCurrentHp, (s16)chr->summoningMaxHp);
             }
         } else if (!(chr->summoningCountDownInProgress & FUNC_800D1A20_FLAG_1)) {
