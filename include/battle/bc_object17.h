@@ -19,18 +19,20 @@ typedef struct {
     /** 0x04 */ u8 *unk4;
     /** 0x08 */ u16 unk8;
     /** 0x0A */ u16 unkA;
-    /** 0x0C */ u8 pad0C[8];
+    /** 0x0C */ u32 unkC;
+    /** 0x10 */ u32 unk10;
     /** 0x14 */ func_800D1940_view unk14[2];
     /** 0x3C */ u8 unk3C;
     /** 0x3D */ u8 unk3D;
     /** 0x3E */ u8 unk3E;
     /** 0x3F */ u8 unk3F;
-    /** 0x40 */ u16 unk40;
-    /** 0x42 */ u16 unk42;
+    /** 0x40 */ s16 unk40;
+    /** 0x42 */ s16 unk42;
     /** 0x44 */ u8 pad44[4];
     /** 0x48 */ s8 unk48;
     /** 0x49 */ u8 unk49;
-    /** 0x4A */ u8 pad4A[4];
+    /** 0x4A */ u8 pad4A[2];
+    /** 0x4C */ s16 unk4C;
     /** 0x4E */ u16 unk4E;
     /** 0x50 */ u8 unk50;
     /** 0x51 */ u8 unk51;
@@ -43,6 +45,7 @@ typedef struct {
 extern D_80103420_Struct D_80103420[];
 
 extern void func_800D0F74(void);
+void func_800D1A20(void);
 extern void func_800D0814(s32 arg0, s32 arg1);
 
 void func_800D0760(s32 arg0, s32 arg1, s32 arg2, s32 arg3);

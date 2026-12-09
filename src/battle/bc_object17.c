@@ -1,6 +1,7 @@
 #include "common.h"
 #include "ui/icon.h"
 #include "ui/window.h"
+#include "ui/text.h"
 #include "psxsdk/libapi.h"
 #include "psxsdk/libetc.h"
 #include "battle.h"
@@ -55,6 +56,8 @@ typedef struct {
 #define FUNC_800D13CC_UNK2_50 0x50
 
 #define FUNC_800D1940_UNK_60 0x60
+
+#define FUNC_800D1A20_FLAG_1 0x1
 
 #define FUNC_800D22C8_FLAG_C_1 0x1
 
@@ -1001,7 +1004,120 @@ void func_800D1940(s32 arg0, D_80103420_Struct *arg1, s32 arg2, s32 arg3) {
     replaceLeadingZeros(entry->unkC, 3, ICON_THIN_DIGIT_0, ICON_THIN_SLASH);
 }
 
+#ifdef NON_MATCHING
+void func_800D1A20(void) {
+    D_80103420_Struct *entry;
+    BattleCharData *chr;
+    s32 i;
+    s32 j;
+    s32 displayed;
+    s32 target;
+    s32 step;
+    s32 change;
+    s32 value;
+    s32 atb;
+    s32 maxAtb;
+    s32 width;
+    s32 oldHp;
+    s32 changed;
+    s32 old;
+    u8 flags;
+    func_800D1940_view *view;
+
+    entry = D_80103420;
+    for (i = 0; i < 3; i++, entry++) {
+        if (entry->unk49 != 1) {
+            continue;
+        }
+        chr = &g_battleChars.chars[entry->unk48];
+        entry->unk10 = chr->battleStatus;
+        entry->unkC = chr->persistentStatus;
+        if (!(entry->unk3D & FUNC_800D1A20_FLAG_1)) {
+            if (chr->summoningCountDownInProgress & FUNC_800D1A20_FLAG_1) {
+                entry->unk4 = getMagicNamePtr(chr->summoningGfId);
+                width = getFirstLineWidth(entry->unk4);
+                entry->unk4C = width;
+                entry->unk4E = (96 - width) / 2 + 1;
+                func_800D5DD8(7);
+                func_800D1940(1, entry, chr->summoningCurrentHp, chr->summoningMaxHp);
+            }
+        } else if (!(chr->summoningCountDownInProgress & FUNC_800D1A20_FLAG_1)) {
+            func_800D5DD8(7);
+        }
+        func_800D1940(0, entry, chr->currentHp, chr->maxHp);
+        flags = chr->summoningCountDownInProgress;
+        change = entry->unk3E | flags;
+        entry->unk3D = flags;
+        entry->unk3E = change;
+        if (flags & FUNC_800D1A20_FLAG_1) {
+            displayed = entry->unk3C + 4;
+            if (displayed > 64) {
+                displayed = 64;
+            } else {
+                func_800D5DD8(4);
+            }
+            entry->unk3C = displayed;
+            target = (chr->summoningTimeLeft * 48) / chr->summoningTime;
+            oldHp = entry->unk42;
+            value = CLAMP(target, 0, 48);
+            entry->unk42 = value;
+            if (oldHp != value) {
+                func_800D5DD8(7);
+            }
+        } else if (!(change & FUNC_800D1A20_FLAG_1)) {
+            entry->unk3C = 0;
+        }
+        entry->unk14[0].unkA = chr->currentHp;
+        entry->unk14[1].unkA = chr->summoningCurrentHp;
+        view = entry->unk14;
+        for (j = 0; j < 2; j++, view++) {
+            if (!(entry->unk3D & FUNC_800D1A20_FLAG_1) && j == 1) {
+                break;
+            }
+            target = view->unkA << 12;
+            displayed = view->unk4;
+            step = view->unk0;
+            changed = 1;
+            if (displayed < target) {
+                displayed += step;
+                if (displayed > target) {
+                    displayed = target;
+                }
+            } else if (displayed > target) {
+                displayed -= step;
+                if (displayed < target) {
+                    displayed = target;
+                }
+                if (displayed < 0) {
+                    displayed = 0;
+                }
+            } else {
+                changed = 0;
+            }
+            if (changed) {
+                func_800D18C4(displayed, view->unk10);
+                func_800D5DD8(7);
+            }
+            view->unk4 = displayed;
+        }
+        atb = chr->currentAtb;
+        maxAtb = chr->maxAtb;
+        target = (atb * 48) / maxAtb;
+        old = entry->unk40;
+        value = CLAMP(target, 0, 48);
+        if (old != value) {
+            func_800D5DD8(7);
+        }
+        entry->unk40 = value;
+        if ((entry->unk3E & FUNC_800D1A20_FLAG_1) && entry->unk3C != 0 && entry->unk3C < 64) {
+            func_800D5DD8(7);
+        }
+    }
+    func_800D1700();
+}
+#else
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object17", func_800D1A20);
+#endif
 
 #ifdef NON_MATCHING
 static TSPRT *func_800D1DAC(u32 *arg0, TSPRT *arg1, D_80103420_Struct *arg2, s32 arg3, s32 arg4) {
