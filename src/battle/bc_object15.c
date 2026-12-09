@@ -40,7 +40,7 @@ typedef struct {
     /** 0x10 */ EffectJoint joints[1];
 } func_800C7354_skeleton;
 
-typedef s32 (*func_800C9628_handler)(struct func_800B6334_arg0 *arg0, s32 arg1, s32 arg2, BattleSpriteAnim *arg3);
+typedef s32 (*func_800C9628_handler)(struct BattleEffectSlot *arg0, s32 arg1, s32 arg2, BattleSpriteAnim *arg3);
 
 extern func_800C9628_handler D_800EC994[];
 
@@ -416,7 +416,7 @@ BattleSpriteAnim *func_800C94B8(s32 index) {
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object15", func_800C94EC); /* 0x13C */
 
-s32 func_800C9628(struct func_800B6334_arg0 *arg0, s32 arg1, s32 arg2) {
+s32 func_800C9628(struct BattleEffectSlot *arg0, s32 arg1, s32 arg2) {
     BattleSpriteAnim *anim;
     s32 index;
     s32 flag;

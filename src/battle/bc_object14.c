@@ -13,7 +13,6 @@
 #include "psxsdk/libetc.h"
 #include "item.h"
 
-extern s32 D_800FA4FC; // holds an address as a word, like D_800FA5F0, which it is compared against
 extern s32 *D_800E662C[];
 extern u8 D_800FA4F8[];
 extern DRAWENV D_800FA508[2];

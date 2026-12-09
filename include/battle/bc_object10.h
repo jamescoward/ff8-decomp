@@ -49,6 +49,7 @@ extern func_800B7C48_vec D_800F02C0;
 void func_800B650C(void);
 void func_800B67D4(void);
 void func_800BAEDC(void);
+void func_800BAE28(s32 arg0);
 void func_800BAE6C(void);
 void func_800B7C48(void);
 void func_800B7D20(s32 arg0);
@@ -78,9 +79,7 @@ s32 func_800B872C(func_800B8798_arg0 *arg0);
 func_800B8754_entry *func_800B87E4(func_800B8798_arg0 *arg0);
 void func_800B8838(func_800B8798_arg0 *arg0);
 
-struct func_800B6334_arg0;
-
-void func_800B6334(struct func_800B6334_arg0 *arg0);
+void func_800B6334(struct BattleEffectSlot *arg0);
 
 /** @brief Initialize a linked-list array of @p count entries at @p a0. */
 void func_800B8870(func_800B88A0_arg0 *a0, s32 count);

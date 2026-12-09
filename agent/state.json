@@ -576,13 +576,15 @@
   "updated": "2026-12-01"
  },
  "asm/ovl/battle/nonmatchings/bc_object11/func_800BC060": {
-  "attempts": 1,
+  "attempts": 2,
+  "best_diff": 38,
   "model": "deepseek-v4.1-flash",
   "notes": [
-   "out of time before round 3"
+   "out of time before round 3",
+   "The C is one-for-one with the asm in instruction count (214 each); what differs is register naming (flags/i land in s3/s4 the other way round) and the base gcc picks for the two loop induction pointers, so the same stores come out at positive offsets in the target and at negative offsets from a bias"
   ],
   "status": "stuck",
-  "updated": "2026-12-02"
+  "updated": "2026-12-09"
  },
  "asm/ovl/battle/nonmatchings/bc_object11/func_800BC3B8": {
   "attempts": 1,
@@ -1689,14 +1691,15 @@
   "updated": "2026-11-28"
  },
  "asm/ovl/battle/nonmatchings/bc_object16/func_800CF630": {
-  "attempts": 2,
+  "attempts": 3,
   "best_diff": 729,
   "model": "deepseek-v4.1-flash",
   "notes": [
-   "out of time before round 2"
+   "out of time before round 2",
+   "out of time before round 3"
   ],
   "status": "stuck",
-  "updated": "2026-12-05"
+  "updated": "2026-12-09"
  },
  "asm/ovl/battle/nonmatchings/bc_object17/func_800D05D0": {
   "attempts": 0,
@@ -1882,12 +1885,16 @@
   "updated": "2026-11-30"
  },
  "asm/ovl/battle/nonmatchings/bc_object17/func_800D1A20": {
-  "attempts": 0,
+  "attempts": 2,
+  "best_diff": 2,
+  "model": "deepseek-v4.1-flash",
   "notes": [
-   "best diff 28 after 2 rounds: register allocation in the summoning-HP and ATB clamp blocks. The driver stopped with exit 3 because the orchestrator committed agent state mid-batch, not because pi touched git."
+   "best diff 28 after 2 rounds: register allocation in the summoning-HP and ATB clamp blocks. The driver stopped with exit 3 because the orchestrator committed agent state mid-batch, not because pi touched git.",
+   "Control flow, calls and stores match, but register allocation still differs: the fade temporary is v0 instead of s0, the inner target value is v0 instead of v1, and the inner loop counter and digit pointer are swapped between s4/s5. Tried declaration order, separate previous-value locals, and moving",
+   "Updates each active battle character's HP, ATB and summoning bar state and redraws the affected window entries."
   ],
-  "status": "stuck",
-  "updated": "2026-12-02"
+  "status": "nonmatching",
+  "updated": "2026-12-09"
  },
  "asm/ovl/battle/nonmatchings/bc_object17/func_800D1DAC": {
   "attempts": 1,
@@ -1968,14 +1975,15 @@
   "updated": "2026-12-02"
  },
  "asm/ovl/battle/nonmatchings/bc_object17/func_800D2A48": {
-  "attempts": 2,
-  "best_diff": 184,
+  "attempts": 3,
+  "best_diff": 160,
   "model": "deepseek-v4.1-flash",
   "notes": [
-   "The original reaches the scratchpad as $gp+offset, which this toolchain cannot emit from C, so the reconstructed base lives in a callee-saved register (s1) instead; that shifts every later register allocation by one (arg0 s3->s4, arg1 s5->s6, prim stays s0) and adds the lui/ori setup, so the whole b"
+   "The original reaches the scratchpad as $gp+offset, which this toolchain cannot emit from C, so the reconstructed base lives in a callee-saved register (s1) instead; that shifts every later register allocation by one (arg0 s3->s4, arg1 s5->s6, prim stays s0) and adds the lui/ori setup, so the whole b",
+   "This is a $gp scratchpad function, so the match cannot reach 0; the C reproduces the two band draws, colour restore, packet construction and list insertion. equiv.py agrees on 103/112 trials, and the remaining low-address byte differences come from addPrimFast's uninitialised merge operand (the orig"
   ],
   "status": "stuck",
-  "updated": "2026-12-02"
+  "updated": "2026-12-09"
  },
  "asm/ovl/battle/nonmatchings/bc_object17/func_800D2F14": {
   "attempts": 1,
@@ -2018,15 +2026,16 @@
   "updated": "2026-12-03"
  },
  "asm/ovl/battle/nonmatchings/bc_object18/func_800D33F8": {
-  "attempts": 1,
-  "best_diff": 81,
+  "attempts": 2,
+  "best_diff": 87,
   "model": "deepseek-v4.1-flash",
   "notes": [
    "Advances a battle timer and a second countdown, draws a scratchpad sprite rectangle while the timer is active, and updates up to three table entries' command bytes based on a scratchpad flag and popcounts of their bitmasks.",
-   "NON_MATCHING block reverted in orchestrator check: it declared a second D_80103420_Struct in bc_object18.c while bc_object17.h already has one. Using the shared type needs bc_object18.c's conflicting prototypes for func_800D3044, func_800D2F14 and func_800D422C reconciled first. The C itself behaves like the asm."
+   "NON_MATCHING block reverted in orchestrator check: it declared a second D_80103420_Struct in bc_object18.c while bc_object17.h already has one. Using the shared type needs bc_object18.c's conflicting prototypes for func_800D3044, func_800D2F14 and func_800D422C reconciled first. The C itself behaves like the asm.",
+   "Advances a battle fade timer and a second countdown, marks a scratchpad sprite rectangle while the timer runs, then scans three table entries and updates their command bytes according to a scratchpad flag and the popcount of their bitmask."
   ],
-  "status": "stuck",
-  "updated": "2026-12-02"
+  "status": "nonmatching",
+  "updated": "2026-12-09"
  },
  "asm/ovl/battle/nonmatchings/bc_object18/func_800D365C": {
   "attempts": 1,
@@ -2130,6 +2139,17 @@
   ],
   "status": "matched",
   "updated": "2026-11-30"
+ },
+ "asm/ovl/battle/nonmatchings/bc_object18/func_800D475C": {
+  "attempts": 3,
+  "best_diff": 615,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "It is a $gp scratchpad function, so the C reaches the same bytes through getScratchAddr(0xE4) and cannot reproduce $gp-relative addressing; the C reproduces the whole 25-state switch, all 78 call sites in order and every store, but the scratch base lives in a callee-saved register, so register alloc",
+   "out of time before round 2"
+  ],
+  "status": "stuck",
+  "updated": "2026-12-09"
  },
  "asm/ovl/battle/nonmatchings/bc_object18/func_800D5580": {
   "attempts": 1,
@@ -2445,14 +2465,15 @@
   "updated": "2026-11-29"
  },
  "asm/ovl/battle/nonmatchings/bc_object20/func_800DA778": {
-  "attempts": 1,
-  "best_diff": 30,
+  "attempts": 2,
+  "best_diff": 82,
   "model": "deepseek-v4.1-flash",
   "notes": [
-   "The code sequence matches the target instruction for instruction, but gcc allocates `end` to t6, `first` to t4 and `&arg1[i]` to t5 instead of the target's t4/t5/t6, and schedules `first = -1` at function entry rather than in the branch delay slot. Reordering declarations, moving `end`/`i` into the "
+   "The code sequence matches the target instruction for instruction, but gcc allocates `end` to t6, `first` to t4 and `&arg1[i]` to t5 instead of the target's t4/t5/t6, and schedules `first = -1` at function entry rather than in the branch delay slot. Reordering declarations, moving `end`/`i` into the ",
+   "the control flow and instruction sequence now line up with the target (131 target vs 133 base instructions), but gcc still assigns `i`, `end`, `node` and `&arg1[first]` to different registers than the original (base t1/t7/t4/a3 vs target a3/t4/t3/t9). Tried while/for/do-while forms, m2c-style goto, "
   ],
   "status": "stuck",
-  "updated": "2026-12-01"
+  "updated": "2026-12-09"
  },
  "asm/ovl/battle/nonmatchings/bc_object20/func_800DA984": {
   "attempts": 1,
@@ -3043,14 +3064,25 @@
   "updated": "2026-11-30"
  },
  "asm/ovl/battle/nonmatchings/bc_object9/func_800B3C2C": {
+  "attempts": 2,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "none",
+   "Poses one battle effect entity's model and links its meshes into the effect ordering table."
+  ],
+  "status": "matched",
+  "updated": "2026-12-09"
+ },
+ "asm/ovl/battle/nonmatchings/bc_object9/func_800B3E54": {
   "attempts": 1,
   "best_diff": 0,
   "model": "deepseek-v4.1-flash",
   "notes": [
-   "none"
+   "Updates one battle effect slot's state flags, calls its animation and sound hooks, and poses its model matrix from the attached mesh."
   ],
-  "status": "stuck",
-  "updated": "2026-12-02"
+  "status": "matched",
+  "updated": "2026-12-09"
  },
  "asm/ovl/battle/nonmatchings/bc_object9/func_800B42B4": {
   "attempts": 1,

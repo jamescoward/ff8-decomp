@@ -1,5 +1,6 @@
 #include "common.h"
 #include "ui/icon.h"
+#include "ui/text.h"
 #include "ui/window.h"
 #include "psxsdk/libapi.h"
 #include "psxsdk/libetc.h"
@@ -55,6 +56,8 @@ typedef struct {
 #define FUNC_800D13CC_UNK2_50 0x50
 
 #define FUNC_800D1940_UNK_60 0x60
+
+#define FUNC_800D1A20_FLAG_1 0x1
 
 #define FUNC_800D22C8_FLAG_C_1 0x1
 
@@ -128,10 +131,7 @@ typedef struct {
 
 typedef struct {
     /** 0x00 */ u8 pad0[0x34];
-    /** 0x34 */ s16 unk34;
-    /** 0x36 */ s16 unk36;
-    /** 0x38 */ s16 unk38;
-    /** 0x3A */ s16 unk3A;
+    /** 0x34 */ RECT unk34;
 } func_800D1700_scratch;
 
 typedef struct {
@@ -875,10 +875,10 @@ void func_800D1700(void) {
         break;
     }
     spad = (func_800D1700_scratch *)getScratchAddr(0xE4);
-    spad->unk34 = 122;
-    spad->unk36 = 171;
-    spad->unk38 = 190;
-    spad->unk3A = 45;
+    spad->unk34.x = 122;
+    spad->unk34.y = 171;
+    spad->unk34.w = 190;
+    spad->unk34.h = 45;
     func_800D5C60(&spad->unk34);
 }
 #else
@@ -1004,7 +1004,115 @@ void func_800D1940(s32 arg0, D_80103420_Struct *arg1, s32 arg2, s32 arg3) {
     replaceLeadingZeros(entry->unkC, 3, ICON_THIN_DIGIT_0, ICON_THIN_SLASH);
 }
 
+#ifdef NON_MATCHING
+void func_800D1A20(void) {
+    D_80103420_Struct *entry;
+    BattleCharData *chr;
+    u8 flag;
+    u8 merged;
+    s32 cast;
+    s32 atb;
+    s32 stepValue;
+    s32 value;
+    s32 target;
+    s32 prev;
+    s32 width;
+    s32 i;
+    s32 prev2;
+    s32 j;
+
+    entry = D_80103420;
+    for (i = 0; i < 3; i++, entry++) {
+        if (entry->unk49 != 1) {
+            continue;
+        }
+        chr = &g_battleChars.chars[entry->unk48];
+        entry->unk10 = chr->battleStatus;
+        entry->unkC = chr->persistentStatus;
+        if (!(entry->unk3D & FUNC_800D1A20_FLAG_1)) {
+            if (chr->summoningCountDownInProgress & FUNC_800D1A20_FLAG_1) {
+                entry->unk4 = getMagicNamePtr(chr->summoningGfId);
+                width = getFirstLineWidth(entry->unk4);
+                entry->unk4C = width;
+                entry->unk4E = (96 - width) / 2 + 1;
+                func_800D5DD8(7);
+                // The original reads this field as signed here.
+                func_800D1940(1, entry, chr->summoningCurrentHp, (s16)chr->summoningMaxHp);
+            }
+        } else if (!(chr->summoningCountDownInProgress & FUNC_800D1A20_FLAG_1)) {
+            func_800D5DD8(7);
+        }
+        func_800D1940(0, entry, chr->currentHp, chr->maxHp);
+        flag = chr->summoningCountDownInProgress;
+        merged = entry->unk3E | flag;
+        entry->unk3D = flag;
+        entry->unk3E = merged;
+        if (flag & FUNC_800D1A20_FLAG_1) {
+            value = entry->unk3C;
+            value += 4;
+            if (value > 64) {
+                value = 64;
+            } else {
+                func_800D5DD8(4);
+            }
+            entry->unk3C = value;
+            cast = (chr->summoningTimeLeft * 48) / chr->summoningTime;
+            prev = entry->unk42;
+            cast = CLAMP(cast, 0, 48);
+            entry->unk42 = cast;
+            if (prev != cast) {
+                func_800D5DD8(7);
+            }
+        } else if (!(merged & FUNC_800D1A20_FLAG_1)) {
+            entry->unk3C = 0;
+        }
+        entry->unk14[0].unkA = chr->currentHp;
+        entry->unk14[1].unkA = chr->summoningCurrentHp;
+        for (j = 0; j < 2; j++) {
+            if (!(entry->unk3D & FUNC_800D1A20_FLAG_1) && j == 1) {
+                break;
+            }
+            value = entry->unk14[j].unk4;
+            target = entry->unk14[j].unkA;
+            target <<= 12;
+            stepValue = entry->unk14[j].unk0;
+            if (value < target) {
+                value += stepValue;
+                if (target < value) {
+                    value = target;
+                }
+                func_800D18C4(value, entry->unk14[j].unk10);
+                func_800D5DD8(7);
+            } else if (target < value) {
+                value -= stepValue;
+                if (value < target) {
+                    value = target;
+                }
+                if (value < 0) {
+                    value = 0;
+                }
+                func_800D18C4(value, entry->unk14[j].unk10);
+                func_800D5DD8(7);
+            }
+            entry->unk14[j].unk4 = value;
+        }
+        // The casts keep the division signed, as in the original.
+        atb = (s32)chr->currentAtb * 48 / (s32)chr->maxAtb;
+        prev2 = entry->unk40;
+        atb = CLAMP(atb, 0, 48);
+        if (prev2 != atb) {
+            func_800D5DD8(7);
+        }
+        entry->unk40 = atb;
+        if ((entry->unk3E & FUNC_800D1A20_FLAG_1) && entry->unk3C >= 1 && entry->unk3C < 64) {
+            func_800D5DD8(7);
+        }
+    }
+    func_800D1700();
+}
+#else
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object17", func_800D1A20);
+#endif
 
 #ifdef NON_MATCHING
 static TSPRT *func_800D1DAC(u32 *arg0, TSPRT *arg1, D_80103420_Struct *arg2, s32 arg3, s32 arg4) {

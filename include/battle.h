@@ -855,7 +855,10 @@ typedef struct {
     u8 unk3;
     /* 0x04 */ u8 unk4[0x12 - 4];
     /* 0x12 */ u16 unk12;
-    /* 0x14 */ u8 unk14[0x2A - 0x14];
+    /* 0x14 */ u8 unk14[0x24 - 0x14];
+    /* 0x24 */ s16 unk24;
+    /* 0x26 */ s16 unk26;
+    /* 0x28 */ s16 unk28;
     /* 0x2A */ u8 unk2A;
     /* 0x2B */ u8 unk2B;
     u16 unk2C;
@@ -907,11 +910,13 @@ typedef struct BattleEffectSlot {
         /* 0x00 */ u32 word;
         /* 0x00 */ CVECTOR cv;
     } unk02C;
-    /* 0x30 */ u8 pad030[0x36 - 0x30];
+    /* 0x30 */ VECTOR *unk030;
+    /* 0x34 */ s16 unk034;
     /* 0x36 */ u16 unk036;
-    /* 0x38 */ u8 pad038[0x3C - 0x38];
+    /* 0x38 */ s16 unk038;
+    /* 0x3A */ s16 unk03A;
     /* 0x3C */ s16 unk03C;         /**< Its distance above @c unk036 sizes the draw list. */
-    /* 0x3E */ u8 pad03E[0x40 - 0x3E];
+    /* 0x3E */ s16 unk03E;
     /* 0x40 */ MATRIX mtx;         /**< Pose the effect's render matrices start from. */
     /* 0x60 */ struct EffectAttachment unk060;
     /* 0x74 */ EffectStruct* unk074;         /**< The battle entity behind the slot;
@@ -922,9 +927,13 @@ typedef struct BattleEffectSlot {
     /* 0x84 */ u8 *unk084;
     /* 0x88 */ u8 *unk088;
     /* 0x8C */ struct BattleEffectSlot *unk08C;
-    /* 0x90 */ u8 pad090[0x91 - 0x90];
+    /* 0x90 */ u8 unk090;
     /* 0x91 */ u8 unk91;
-    /* 0x92 */ u8 pad092[0x9C - 0x92];
+    /* 0x92 */ s16 unk092;
+    /* 0x94 */ s16 unk094;
+    /* 0x96 */ s16 unk096;
+    /* 0x98 */ s16 unk098;
+    /* 0x9A */ s16 unk09A;
 } BattleEffectSlot; /* 0x9C */
 
 /** @brief Per-entity battle records the effect overlays pose their models from. */
@@ -966,7 +975,8 @@ typedef struct {
     /* 0x0000 */ u32 unk0000[5];
     /* 0x0014 */ u32 frontOT[(0x44 - 0x14) / 4]; /**< Ordering table the screen overlays link into. */
     /* 0x0044 */ u32 ot[(0x4040 - 0x44) / 4];   /**< Ordering table the effects link into. */
-    /* 0x4040 */ u8 unk4040[0x448];
+    /* 0x4040 */ u8 unk4040[0x24];
+    /* 0x4064 */ u8 unk4064[0x448 - 0x24];
 } BattleGfx;
 
 /**
@@ -1020,6 +1030,8 @@ extern BattleGfx *D_800FA5E8;
 
 /** @brief Head of the prim list a posed battle model links into. */
 extern s32 D_800FA5F0;
+
+extern s32 D_800FA4FC; // holds an address as a word, like D_800FA5F0, which it is compared against
 
 
 #endif /* BATTLE_H */

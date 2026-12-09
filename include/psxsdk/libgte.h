@@ -39,6 +39,7 @@ MATRIX *RotMatrix(SVECTOR *r, MATRIX *m);
 MATRIX *RotMatrix_gte(SVECTOR *r, MATRIX *m);
 MATRIX *TransMatrix(MATRIX *m, VECTOR *v);
 MATRIX *RotMatrixYXZ(SVECTOR *r, MATRIX *m);
+MATRIX *RotMatrixY(s32 r, MATRIX *m);
 MATRIX *RotMatrixZ(s32 r, MATRIX *m);
 MATRIX *CompMatrix(MATRIX *m0, MATRIX *m1, MATRIX *m2);
 MATRIX *MulMatrix(MATRIX *m0, MATRIX *m1);
