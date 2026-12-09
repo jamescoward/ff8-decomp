@@ -150,34 +150,10 @@ typedef struct func_800B49D8_entry {
     /** 0x08 */ s16 unk8;
 } func_800B49D8_entry;
 
-typedef struct func_800B6334_arg0 {
-    /** 0x00 */ union {
-        u16 half;
-        u32 word;
-        struct {
-            /** 0x00 */ u16 half;
-            /** 0x02 */ u16 unk2;
-        } halves;
-    } unk0;
-    /** 0x04 */ u8 pad4[4];
-    /** 0x08 */ s32 unk8;
-    /** 0x0C */ u8 padC[0x16];
-    /** 0x22 */ s16 unk22;
-    /** 0x24 */ u8 pad24[4];
-    /** 0x28 */ union {
-        u32 word;
-        CVECTOR cv;
-    } unk28;
-    /** 0x2C */ u8 pad2C[0x48];
-    /** 0x74 */ EffectStruct *unk74;
-    /** 0x78 */ u8 pad78[0x10];
-    /** 0x88 */ u8 *unk88;
-} func_800B6334_arg0;
-
-void func_800B5CB8(func_800B6334_arg0 *arg0);
-void func_800B5EC8(func_800B6334_arg0 *arg0);
-void func_800B6100(func_800B6334_arg0 *arg0);
-static void func_800B6270(func_800B6334_arg0 *arg0);
+void func_800B5CB8(BattleEffectSlot *arg0);
+void func_800B5EC8(BattleEffectSlot *arg0);
+void func_800B6100(BattleEffectSlot *arg0);
+static void func_800B6270(BattleEffectSlot *arg0);
 
 typedef struct func_800B8810_arg0 {
     /** 0x00 */ s32 unk0;
@@ -664,49 +640,50 @@ INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object10", func_800B5FD0);
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object10", func_800B6100);
 
-static void func_800B6270(func_800B6334_arg0 *arg0) {
+static void func_800B6270(BattleEffectSlot *arg0) {
     u8 angle;
 
-    if (arg0->unk0.halves.unk2 & FUNC_800B6334_UNK2_FLAG_8) {
+    if (arg0->unk02 & FUNC_800B6334_UNK2_FLAG_8) {
         return;
     }
-    if (arg0->unk74->unk0 != arg0->unk74->unk2 && arg0->unk74->unk0 != 8) {
+    if (arg0->unk074->unk0 != arg0->unk074->unk2 && arg0->unk074->unk0 != 8) {
         return;
     }
     if (!(arg0->unk8 & FUNC_800B6334_UNK8_FLAG_200)) {
         return;
     }
-    angle = arg0->unk88[9];
-    arg0->unk88[9] = angle + 1;
-    arg0->unk22 = (-((rsin(angle << 8) + 0x1000) / 2 * 100) >> 12) - 200;
+    angle = arg0->unk088[9];
+    arg0->unk088[9] = angle + 1;
+    arg0->pos.pad = (-((rsin(angle << 8) + 0x1000) / 2 * 100) >> 12) - 200;
 }
 
-void func_800B6334(func_800B6334_arg0 *arg0) {
+void func_800B6334(BattleEffectSlot *arg0) {
     s32 i;
 
-    arg0->unk22 = 0;
-    if (!(arg0->unk0.half & FUNC_800B6334_UNK0_FLAG_800)) {
+    arg0->pos.pad = 0;
+    if (!(arg0->flags & FUNC_800B6334_UNK0_FLAG_800)) {
         if (arg0->unk8 & (FUNC_800B6334_UNK8_FLAG_10 | FUNC_800B6334_UNK8_FLAG_100 | FUNC_800B6334_UNK8_FLAG_400 | FUNC_800B6334_UNK8_FLAG_20000 | FUNC_800B6334_UNK8_FLAG_40000 | FUNC_800B6334_UNK8_FLAG_100000 | FUNC_800B6334_UNK8_FLAG_2000000)) {
             func_800B5CB8(arg0);
         } else {
-            arg0->unk28.cv = D_800E3D10;
+            arg0->unk028.cv = D_800E3D10;
         }
     }
-    if (!(arg0->unk0.half & FUNC_800B6334_UNK0_FLAG_2000) && (arg0->unk8 & (FUNC_800B6334_UNK8_FLAG_800 | FUNC_800B6334_UNK8_FLAG_4))) {
+    if (!(arg0->flags & FUNC_800B6334_UNK0_FLAG_2000) && (arg0->unk8 & (FUNC_800B6334_UNK8_FLAG_800 | FUNC_800B6334_UNK8_FLAG_4))) {
         func_800B5EC8(arg0);
     }
-    if (!(arg0->unk0.half & FUNC_800B6334_UNK0_FLAG_1000) && (arg0->unk8 & FUNC_800B6334_UNK8_FLAG_200)) {
+    if (!(arg0->flags & FUNC_800B6334_UNK0_FLAG_1000) && (arg0->unk8 & FUNC_800B6334_UNK8_FLAG_200)) {
         func_800B6270(arg0);
     }
     if (!(D_800EEC5C & (D_800EEC5C_FLAG_400 | BATTLE_STATE_UNK010))) {
-        if (!(arg0->unk0.word & (FUNC_800B6334_UNK0_FLAG_4000 | FUNC_800B6334_UNK0_FLAG_4)) && (arg0->unk8 & (FUNC_800B6334_UNK8_FLAG_2000 | FUNC_800B6334_UNK8_FLAG_80000))) {
+        // The original tests flags and unk02 with one word load.
+        if (!(*(u32 *)&arg0->flags & (FUNC_800B6334_UNK0_FLAG_4000 | FUNC_800B6334_UNK0_FLAG_4)) && (arg0->unk8 & (FUNC_800B6334_UNK8_FLAG_2000 | FUNC_800B6334_UNK8_FLAG_80000))) {
             func_800B6100(arg0);
         }
         if (arg0->unk8 & (FUNC_800B6334_UNK8_FLAG_20 | FUNC_800B6334_UNK8_FLAG_40 | FUNC_800B6334_UNK8_FLAG_80 | FUNC_800B6334_UNK8_FLAG_100 | FUNC_800B6334_UNK8_FLAG_1000)) {
-            if (!(arg0->unk0.half & FUNC_800B6334_UNK0_FLAG_4)) {
+            if (!(arg0->flags & FUNC_800B6334_UNK0_FLAG_4)) {
                 for (i = 0; i < 32; i++) {
                     if (arg0->unk8 & (FUNC_800B6334_UNK8_FLAG_20 | FUNC_800B6334_UNK8_FLAG_40 | FUNC_800B6334_UNK8_FLAG_80 | FUNC_800B6334_UNK8_FLAG_100 | FUNC_800B6334_UNK8_FLAG_1000) & (1 << i)) {
-                        arg0->unk88[i] = func_800C9628(arg0, i, arg0->unk88[i]);
+                        arg0->unk088[i] = func_800C9628(arg0, i, arg0->unk088[i]);
                     }
                 }
             }

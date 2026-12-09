@@ -122,9 +122,7 @@ typedef struct {
  */
 BattleSpriteAnim *func_800C94B8(s32 index);
 
-struct func_800B6334_arg0;
-
-s32 func_800C9628(struct func_800B6334_arg0 *arg0, s32 arg1, s32 arg2);
+s32 func_800C9628(struct BattleEffectSlot *arg0, s32 arg1, s32 arg2);
 
 typedef union {
     u8 byte;
