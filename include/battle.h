@@ -975,7 +975,8 @@ typedef struct {
     /* 0x0000 */ u32 unk0000[5];
     /* 0x0014 */ u32 frontOT[(0x44 - 0x14) / 4]; /**< Ordering table the screen overlays link into. */
     /* 0x0044 */ u32 ot[(0x4040 - 0x44) / 4];   /**< Ordering table the effects link into. */
-    /* 0x4040 */ u8 unk4040[0x448];
+    /* 0x4040 */ u8 unk4040[0x24];
+    /* 0x4064 */ u8 unk4064[0x448 - 0x24];
 } BattleGfx;
 
 /**

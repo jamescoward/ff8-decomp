@@ -2149,7 +2149,7 @@ void func_800B3C2C(BattleEffectSlot *arg0) {
     if (!(arg0->flags & BATTLE_SLOT_FLAG_UNK20) && !(arg0->unk02 & FUNC_800B3C2C_UNK02_FLAG_20) &&
         arg0->unk02C.word != FUNC_800B3C2C_UNK02C_UNK) {
         if ((u32)(D_800FA4FC - D_800FA5F0) >= 241) {
-            D_800FA5F0 = func_800BC060(arg0, D_800FA5E8->unk4040 + 0x24, 0x10, D_800FA5F0);
+            D_800FA5F0 = func_800BC060(arg0, D_800FA5E8->unk4064, 0x10, D_800FA5F0);
         }
     }
     CompMatrix(&D_800F02C8, &arg0->mtx, &buf->unk8);
