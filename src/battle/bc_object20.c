@@ -137,6 +137,18 @@ typedef struct {
     /** 0x46 */ s16 unk46;
 } func_800DBCBC_scratch;
 
+typedef struct {
+    /** 0x00 */ s8 unk00;
+    /** 0x01 */ s8 unk01;
+    /** 0x02 */ s8 unk02;
+    /** 0x03 */ s8 unk03;
+} func_800DA778_arg0;
+
+typedef struct {
+    /** 0x00 */ s16 unk00;
+    /** 0x02 */ u8 pad02[6];
+} func_800DA778_arg1;
+
 void func_800DADB4(D_80103248_entry *arg0, u16 arg1);
 void func_800DC41C(s32 arg0, u32 arg1, u8 arg2, s32 arg3, s32 arg4, s32 arg5);
 static s32 func_800D9018(s32 arg0, s32 arg1);
@@ -290,7 +302,94 @@ s32 func_800DA744(s32 val) {
     goto top;
 }
 
+#ifdef NON_MATCHING
+s32 func_800DA778(func_800DA778_arg0 *arg0, func_800DA778_arg1 *arg1, u32 arg2, u32 arg3) {
+    s32 first = -1;
+    u32 flag = arg3 >> 31;
+    u32 end = (arg3 >> 16) & 0xFF;
+    u32 i = arg3 & 0xFF;
+    u16 mask = arg2;
+    s32 cur;
+    s32 child;
+    s32 freq;
+    s32 a;
+    s32 b;
+
+    if (mask & (arg2 >> 16)) {
+        for (; i < end; i++) {
+            if ((mask >> i) & 1) {
+                first = i;
+                break;
+            }
+        }
+        for (i++; i < end; i++) {
+            freq = arg1[i].unk00;
+            if ((mask >> i) & 1) {
+                cur = first;
+                if (freq < arg1[first].unk00) {
+                    while (1) {
+                        child = arg0[cur].unk00;
+                        if (child == -1 || freq >= arg1[child].unk00) {
+                            arg0[i].unk01 = cur;
+                            arg0[i].unk00 = child;
+                            arg0[cur].unk00 = i;
+                            if (child >= 0) {
+                                arg0[child].unk01 = i;
+                            }
+                            break;
+                        }
+                        if (cur == child) {
+                            break;
+                        }
+                        cur = child;
+                    }
+                } else {
+                    while (1) {
+                        child = arg0[cur].unk01;
+                        if (child == -1 || freq < arg1[child].unk00) {
+                            arg0[i].unk01 = child;
+                            arg0[i].unk00 = cur;
+                            arg0[cur].unk01 = i;
+                            if (child >= 0) {
+                                arg0[child].unk00 = i;
+                            }
+                            break;
+                        }
+                        if (cur == child) {
+                            break;
+                        }
+                        cur = child;
+                    }
+                }
+            }
+        }
+    }
+    if (flag != 0) {
+        return first;
+    }
+    if (first >= 0) {
+        a = first;
+        b = first;
+        while (1) {
+            if (arg0[a].unk00 < 0) {
+                break;
+            }
+            a = arg0[a].unk00;
+        }
+        while (1) {
+            if (arg0[b].unk01 < 0) {
+                break;
+            }
+            b = arg0[b].unk01;
+        }
+        arg0[a].unk00 = b;
+        arg0[b].unk01 = a;
+    }
+    return first;
+}
+#else
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object20", func_800DA778);
+#endif
 
 void func_800DA984(func_800DA984_buf_entry *arg0, s32 *arg1, u16 arg2, u16 arg3) {
     func_800DC334_entry *buf;
