@@ -26,4 +26,9 @@ unsigned int port_hw_addr(unsigned int addr);
  * PS1 reads low RAM. */
 #define PSX_NZ(p) ({ __typeof__(p) port_nz_ = (p); port_nz_ == 0 ? (__typeof__(p))(void *)psx_ram : port_nz_; })
 
+/* The game's loader has finished a read from the disc into dest, LZS-packed data unpacked, and is
+ * about to call the read's callback: the runtime relocates an overlay it landed (port/runtime/load.c).
+ * Called from src/cdread.c's cdClearStatusAndCallback, through port/config/patches.txt. */
+void port_cd_read_done(void *dest);
+
 #endif

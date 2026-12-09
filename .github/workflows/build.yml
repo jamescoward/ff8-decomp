@@ -164,11 +164,19 @@ jobs:
           .venv/bin/python3 port/tools/check_nodata.py --linkinfo build/port/host/gen/linkinfo.json build/port/host/ff8
 
       # The RAM dump holds game data: it stays in build/ and is never uploaded.
-      - name: The host program loads main and an overlay, and reaches the game's main
+      # --overlay loads through the game's own loader and PSY-Z's libcd: menus and battle as they
+      # are on the disc, field and the effect (mag001.ovl, effect_001 in the link) LZS-packed. The
+      # loader's state is in main's data, so main is checked on its own first.
+      - name: The host program loads main and overlays, and reaches the game's main
         run: |
           disc=$(ls rom/*.cue rom/*.bin rom/*.iso 2>/dev/null | head -n 1)
-          build/port/host/ff8 --disc "$disc" --overlay menumain --overlay menucfg --no-game --ram-dump build/port/ram.bin
-          .venv/bin/python3 port/tools/check_load.py build/port/host/gen/linkinfo.json build/port/psxrel.bin build/port/ram.bin menumain menucfg
+          check() { .venv/bin/python3 port/tools/check_load.py "$@"; }
+          build/port/host/ff8 --disc "$disc" --no-game --ram-dump build/port/ram.bin
+          check build/port/host/gen/linkinfo.json build/port/psxrel.bin build/port/ram.bin
+          build/port/host/ff8 --disc "$disc" --overlay menumain --overlay menucfg --overlay field --no-game --ram-dump build/port/ram.bin
+          check --no-main build/port/host/gen/linkinfo.json build/port/psxrel.bin build/port/ram.bin menumain menucfg field
+          build/port/host/ff8 --disc "$disc" --overlay battle --overlay mag001 --no-game --ram-dump build/port/ram.bin
+          check --no-main build/port/host/gen/linkinfo.json build/port/psxrel.bin build/port/ram.bin battle effect_001
           rm -f build/port/ram.bin
           # The game doesn't end on its own: give it a while, and keep the start of what it logs.
           timeout 30 build/port/host/ff8 --disc "$disc" 2>&1 | head -c 100000 > build/port/boot.log || true

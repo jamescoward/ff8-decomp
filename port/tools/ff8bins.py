@@ -5,6 +5,7 @@ Shared by port/tools/gen_link.py, which needs no disc, and port/tools/gen_relocs
 the disc's binaries and the decompilation's split of them (asm/). Only gen_relocs.py touches a
 Binary's bytes.
 """
+import fnmatch
 import os
 import re
 import subprocess
@@ -140,6 +141,29 @@ def binaries():
             out[bi.name] = bi
         _CACHE["bins"] = out
     return _CACHE["bins"]
+
+
+# How the build's targets come from the disc (tools/extract/extractdisc.py): each overlay is a
+# file in FF8DISC1.IMG, at the sector and size its lock file gives, LZS-packed or not.
+BIN_CONFIG = "config/original_bin.yaml"
+IMG_LOCK = "config/SLUS_008.92_FF8DISC1.IMG.lock.yaml"
+BIN_DIR = "original/bin/"
+
+
+def disc_file(bi):
+    """(sector in FF8DISC1.IMG, size there, LZS-packed) of a binary's file, or None (main)."""
+    if "disc" not in _CACHE:
+        entries = yaml.safe_load(open(os.path.join(ROOT, BIN_CONFIG)))["files"]
+        lock = yaml.safe_load(open(os.path.join(ROOT, IMG_LOCK)))["entries"]
+        out = {}
+        for e in entries:
+            dst = os.path.normpath(e["dst"])
+            for f in lock:
+                if fnmatch.fnmatchcase(f["path"], e["src"]):
+                    rel = os.path.normpath(os.path.join(dst, os.path.basename(f["path"])))
+                    out[BIN_DIR + rel] = (f["sector"], f["size"], bool(e["lzs"]))
+        _CACHE["disc"] = out
+    return _CACHE["disc"].get(bi.target)
 
 
 def read_symbols(path):

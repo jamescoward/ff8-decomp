@@ -3,10 +3,12 @@
 """Check what the host program loaded into psx_ram against the disc's binaries
 (docs/port-plan.md task C4).
 
-    check_load.py LINKINFO PSXREL RAM_DUMP [OVERLAY...]
+    check_load.py [--no-main] LINKINFO PSXREL RAM_DUMP [OVERLAY...]
 
 RAM_DUMP is psx_ram as `build/port/host/ff8 --no-game --ram-dump FILE` wrote it, with the
 overlays named after it loaded (--overlay). Needs the disc's binaries in original/ (make extract).
+--overlay loads through the game's own loader, which keeps its state and its LZS staging buffer
+in main's data: --no-main leaves main out when overlays were loaded.
 
 main's chunks and each overlay's file must be in psx_ram at their PS1 offsets, byte for byte,
 except the words psxrel.bin relocates. Those must hold what the relocation makes of them: a
@@ -80,11 +82,14 @@ def compare(name, ram, lo, data, relocs, errors):
 
 
 def main():
-    if len(sys.argv) < 4:
+    args = sys.argv[1:]
+    no_main = "--no-main" in args
+    args = [a for a in args if a != "--no-main"]
+    if len(args) < 3:
         sys.exit(__doc__)
-    info = json.load(open(sys.argv[1]))
-    secs = sections(open(sys.argv[2], "rb").read())
-    ram = open(sys.argv[3], "rb").read()
+    info = json.load(open(args[0]))
+    secs = sections(open(args[1], "rb").read())
+    ram = open(args[2], "rb").read()
     bins = ff8bins.binaries()
     errors = []
 
@@ -95,10 +100,11 @@ def main():
     exe = bins["main"].bytes
     if len(exe) != size:
         sys.exit("check_load.py: original/'s main is %d bytes, psxrel.bin was made for %d" % (len(exe), size))
-    count = sum(compare("main", ram, off, exe[at:at + n], relocs, errors) for off, n, at in chunks)
-    print("main: %d chunks, %d relocated words" % (nchunks, count))
+    if not no_main:
+        count = sum(compare("main", ram, off, exe[at:at + n], relocs, errors) for off, n, at in chunks)
+        print("main: %d chunks, %d relocated words" % (nchunks, count))
 
-    for name in sys.argv[4:]:
+    for name in args[3:]:
         bi = bins.get(name)
         if bi is None or name not in info["ids"]:
             sys.exit("check_load.py: no overlay %s in the link" % name)
@@ -110,7 +116,7 @@ def main():
         print(e)
     if errors:
         sys.exit("check_load.py: %d differences" % len(errors))
-    print("check_load: psx_ram holds the disc's binaries, relocated")
+    print("check_load: psx_ram holds the disc's binaries, relocated%s" % (" (main not checked)" if no_main else ""))
 
 
 if __name__ == "__main__":

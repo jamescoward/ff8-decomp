@@ -22,9 +22,12 @@
 /* --- the generated link data (port/tools/gen_link.py) ------------------------------------------ */
 
 /* An overlay: its id (its psx_ovl_resident value), slot, load address, size in RAM with its .bss,
- * and its path under original/ (bin/menu/menumain.ovl). */
+ * its file's first sector and size in FF8DISC1.IMG and whether the file is LZS-packed
+ * (config/SLUS_008.92_FF8DISC1.IMG.lock.yaml, config/original_bin.yaml), and its path under
+ * original/ (bin/menu/menumain.ovl). */
 typedef struct {
     uint32_t id, slot, vram, size;
+    uint32_t img_sector, disc_size, lzs;
     const char *path;
 } PsxOverlay;
 
@@ -72,6 +75,9 @@ void port_disc_read_bytes(uint32_t lba, void *dst, uint32_t size);
 /* Find a file by its ISO 9660 path ("SLUS_008.92", "DATA/X.BIN"; case and ";1" don't matter).
  * Returns 0 when it isn't there. */
 int port_disc_find(const char *path, uint32_t *lba, uint32_t *size);
+/* A whole 2352-byte sector as a raw image holds it. An .iso's sectors get a Mode 2 Form 1
+ * header made up for them (sync, address, mode 2, a data subheader), and no EDC or ECC. */
+void port_disc_read_raw(uint32_t lba, void *dst);
 
 /* --- relocation and loading (load.c) ------------------------------------------------------------- */
 
@@ -89,15 +95,20 @@ const PsxOverlay *psx_overlay_by_id(uint32_t id);
 const PsxOverlay *psx_overlay_by_name(const char *name);
 
 /* An overlay's bytes have landed in psx_ram's [off, off + len): relocate them, and make it the
- * resident overlay of its slot. Any other slot whose overlay the load overwrote is cleared. The
- * game's loader calls this through the port's libcd (task C5); port_overlay_load below for now. */
+ * resident overlay of its slot. Any other slot whose overlay the load overwrote is cleared. Called
+ * when the game's loader has landed one (port_cd_read_done, below). */
 void psx_overlay_landed(uint32_t id, uint32_t off, uint32_t len);
 
-/* Load an overlay from the disc into its slot as the game would, through the game's table of
- * contents in FF8DISC1.IMG. Only the menu overlays are reachable this way so far: the table of
- * contents doesn't name its entries, and the game's code knows the others' (task C6). Returns 0 if
- * the overlay isn't one of them. */
-int port_overlay_load(const char *name);
+/* The game's reads from the disc (task C5). PSY-Z's libcd reads every data sector through the
+ * platform, which reports each one here; the game's loader reports the end of each read, after
+ * LZS-packed data is unpacked, through port_cd_read_done (port_mem.h, from a patch in
+ * src/cdread.c). A read that covered an overlay's file, and went to the overlay's load address,
+ * has landed it: psx_overlay_landed. */
+void psx_cd_sector_read(uint32_t lba);
+
+/* Load an overlay into its slot through the game's own loader (cdReadSync, or cdReadAsyncSync for
+ * an LZS-packed file), from its place in FF8DISC1.IMG, before the game starts. */
+void port_overlay_load(const char *name);
 
 /* --- calls to functions the program doesn't have (stubs.s, port/tools/gen_stubs.py) ------------- */
 
