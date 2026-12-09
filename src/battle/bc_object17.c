@@ -1018,7 +1018,7 @@ void func_800D1A20(void) {
     s32 atb;
     s32 maxAtb;
     s32 width;
-    s32 oldHp;
+    s32 oldTime;
     s32 changed;
     s32 old;
     u8 flags;
@@ -1058,10 +1058,10 @@ void func_800D1A20(void) {
             }
             entry->unk3C = displayed;
             target = (chr->summoningTimeLeft * 48) / chr->summoningTime;
-            oldHp = entry->unk42;
+            oldTime = entry->unk42;
             value = CLAMP(target, 0, 48);
             entry->unk42 = value;
-            if (oldHp != value) {
+            if (oldTime != value) {
                 func_800D5DD8(7);
             }
         } else if (!(change & FUNC_800D1A20_FLAG_1)) {
