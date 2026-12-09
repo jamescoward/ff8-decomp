@@ -179,7 +179,7 @@ jobs:
           check --no-main build/port/host/gen/linkinfo.json build/port/psxrel.bin build/port/ram.bin battle effect_001
           rm -f build/port/ram.bin
           # The game doesn't end on its own: give it a while, and keep the start of what it logs.
-          timeout 30 build/port/host/ff8 --disc "$disc" 2>&1 | head -c 100000 > build/port/boot.log || true
+          timeout -k 10 30 build/port/host/ff8 --disc "$disc" 2>&1 | head -c 100000 > build/port/boot.log || true
           head -n 50 build/port/boot.log
           grep -q '^ff8main: entering the game' build/port/boot.log
 

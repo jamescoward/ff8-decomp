@@ -128,8 +128,10 @@ int main(int argc, char **argv) {
         usage();
     }
 
-    /* Headless for now: SDL is built without X11 and Wayland (port/Makefile). */
+    /* Headless for now: SDL is built without X11 and Wayland (port/Makefile). SDL would turn SIGINT
+     * and SIGTERM into a quit event, which the game never reads: let them stop the program. */
     setenv("SDL_VIDEODRIVER", "offscreen", 0);
+    setenv("SDL_NO_SIGNAL_HANDLERS", "1", 0);
     map_psx_memory();
     /* PSY-Z's arena is psx_ram, and the buffers PSY-Z allocates for itself go in the kernel area,
      * which the game doesn't use (docs/port-design.md section 8). */
