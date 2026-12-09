@@ -61,7 +61,10 @@ typedef struct {
     /** 0x20 */ u32 unk20;
     /** 0x24 */ s16 unk24;
     /** 0x26 */ u16 unk26;
-    /** 0x28 */ s32 unk28;
+    /** 0x28 */ u8 unk28;
+    /** 0x29 */ u8 unk29;
+    /** 0x2A */ u8 unk2A;
+    /** 0x2B */ u8 unk2B;
 } func_800BB1B4_arg1;
 
 extern D_800F16A4_Struct *D_800F16A4;

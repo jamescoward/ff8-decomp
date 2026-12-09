@@ -9,6 +9,7 @@
 #include "battle/bc_object4.h"
 #include "battle/bc_object9.h"
 #include "battle/bc_object10.h"
+#include "battle/bc_object11.h"
 #include "battle/bc_object12.h"
 #include "battle/bc_object13.h"
 #include "battle/bc_object14.h"
@@ -26,6 +27,9 @@ extern u8 D_800EE490[];
 
 // func_800C26B0 is declared here because bc_object12.h is shared with every effect overlay.
 void func_800C26B0(BattleEffectSlot *arg0);
+
+// func_800BD1B4 is declared here because bc_object11.h is shared with every effect overlay.
+void func_800BD1B4(struct EffectAttachment *arg0, MATRIX *arg1);
 
 #define FUNC_800B2A38_FLAG_1 0x1
 #define FUNC_800B2B68_FLAG_2 0x2
@@ -45,6 +49,11 @@ void func_800C26B0(BattleEffectSlot *arg0);
 #define FUNC_800B3E54_FLAGS_FLAG_8 0x8
 #define FUNC_800B3E54_UNK02_FLAG_4 0x4
 #define FUNC_800B3E54_UNK02_FLAG_80 0x80
+
+#define FUNC_800B3C2C_FLAGS_FLAG_200 0x200
+#define FUNC_800B3C2C_UNK02_FLAG_1 0x1
+#define FUNC_800B3C2C_UNK02_FLAG_20 0x20
+#define FUNC_800B3C2C_UNK02C_UNK 0x32000000
 
 #define FUNC_800B42B4_FLAG_1 0x1
 #define FUNC_800B42B4_FLAG_1000 0x1000
@@ -109,6 +118,18 @@ typedef struct func_800B3E54_arg0 {
     /** 0x00 */ u8 pad0[0xC];
     /** 0x0C */ BattleEffectSlot *unkC;
 } func_800B3E54_arg0;
+
+typedef struct func_800B3C2C_buf {
+    /** 0x00 */ SVECTOR unk0;
+    /** 0x08 */ MATRIX unk8;
+    /** 0x28 */ func_800BB1B4_arg1 unk28;
+} func_800B3C2C_buf;
+
+typedef struct func_800B3C2C_unk078 {
+    /** 0x00 */ struct EffectAttachment unk00;
+    /** 0x14 */ u8 pad14[0x10];
+    /** 0x24 */ MATRIX unk24;
+} func_800B3C2C_unk078;
 
 void func_800B3C2C(BattleEffectSlot *arg0);
 
@@ -2119,7 +2140,47 @@ EffectMesh *func_800B3B54(BattleEffectSlot *arg0, EffectMesh *arg1, func_800B3B5
     return arg1;
 }
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object9", func_800B3C2C);
+void func_800B3C2C(BattleEffectSlot *arg0) {
+    func_800B3C2C_buf *buf;
+    struct EffectAttachment *attach;
+
+    buf = func_800B3698(sizeof(func_800B3C2C_buf));
+    attach = &arg0->unk060;
+    if (!(arg0->flags & BATTLE_SLOT_FLAG_UNK20) && !(arg0->unk02 & FUNC_800B3C2C_UNK02_FLAG_20) &&
+        arg0->unk02C.word != FUNC_800B3C2C_UNK02C_UNK) {
+        if ((u32)(D_800FA4FC - D_800FA5F0) >= 241) {
+            D_800FA5F0 = func_800BC060(arg0, D_800FA5E8->unk4040 + 0x24, 0x10, D_800FA5F0);
+        }
+    }
+    CompMatrix(&D_800F02C8, &arg0->mtx, &buf->unk8);
+    if (arg0->unk02 & FUNC_800B3C2C_UNK02_FLAG_1) {
+        buf->unk0.vx = arg0->mtx.t[0];
+        buf->unk0.vy = 0;
+        buf->unk0.vz = arg0->mtx.t[2];
+        RotMatrixY((func_800B5528(&buf->unk0, &D_800E3D70) - arg0->facing) - 0x400, &buf->unk8);
+    }
+    func_800BD1B4(attach, &buf->unk8);
+    buf->unk28.unk18 = 320;
+    buf->unk28.unk14 = 0;
+    buf->unk28.unk16 = 0;
+    buf->unk28.unk1A = 216;
+    // D_800F085C is a byte cursor reused here as this pointer type.
+    buf->unk28.unk04 = (func_800BB368_out *)D_800F085C;
+    buf->unk28.unk1C.word = arg0->unk028.word;
+    buf->unk28.unk20 = arg0->unk07C;
+    buf->unk28.unk28 = buf->unk28.unk29 = buf->unk28.unk2A = arg0->unk7;
+    buf->unk28.unk10 = D_800FA4FC;
+    D_800FA5F0 = func_800BB1B4(attach->mesh, &buf->unk28, D_800FA5E8->ot, 4, D_800FA5F0);
+    if (arg0->unk078 != NULL && !(arg0->flags & FUNC_800B3C2C_FLAGS_FLAG_200)) {
+        attach = arg0->unk078;
+        buf->unk28.unk20 = -1;
+        // unk078 points at an attachment that carries its own matrix after the EffectAttachment part.
+        CompMatrix(&buf->unk8, &((func_800B3C2C_unk078 *)arg0->unk078)->unk24, &buf->unk8);
+        func_800BD1B4(attach, &buf->unk8);
+        D_800FA5F0 = func_800BB1B4(attach->mesh, &buf->unk28, D_800FA5E8->ot, 4, D_800FA5F0);
+    }
+    func_800B36B8(sizeof(func_800B3C2C_buf));
+}
 
 s32 func_800B3E54(func_800B3E54_arg0 *arg0) {
     BattleEffectSlot *slot;

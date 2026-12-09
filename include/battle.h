@@ -1030,5 +1030,7 @@ extern BattleGfx *D_800FA5E8;
 /** @brief Head of the prim list a posed battle model links into. */
 extern s32 D_800FA5F0;
 
+extern s32 D_800FA4FC; // holds an address as a word, like D_800FA5F0, which it is compared against
+
 
 #endif /* BATTLE_H */
