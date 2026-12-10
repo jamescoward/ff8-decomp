@@ -13,6 +13,7 @@
 #include "psxsdk/libetc.h"
 #include "battle/bc_object10.h"
 #include "battle/bc_object9.h"
+#include "ui/icon.h"
 
 extern s32 D_80103050;
 extern s32 D_80103054;
@@ -44,6 +45,15 @@ extern u16 D_80103168;
 #define FUNC_800DB140_FLAG_2000 0x2000
 #define FUNC_800DB140_FLAG_4000 0x4000
 #define FUNC_800DB140_FLAG_8000 0x8000
+
+#define FUNC_800DC0CC_SCRATCH_FLAG_1E_1 0x1
+#define FUNC_800DC0CC_SCRATCH_FLAG_1E_800 0x800
+#define FUNC_800DC0CC_SCRATCH_FLAG_2B_80 0x80
+#define FUNC_800DC0CC_FLAG_04_80 0x80
+#define FUNC_800DC0CC_FLAG_04_30 0x30
+#define FUNC_800DC0CC_FLAG_04_SHIFT 4
+#define FUNC_800DC0CC_FLAG_04_1 1
+#define FUNC_800DC0CC_FLAG_04_3 3
 
 typedef struct {
     /** 0x00 */ u8 unk00[32];
@@ -132,6 +142,23 @@ typedef struct {
     /** 0x23 */ u8 pad23;
     /** 0x24 */ s8 unk24[28];
 } func_800DC334_entry;
+
+typedef struct {
+    /** 0x00 */ u32 unk00;
+    /** 0x04 */ u8 pad04[0x1A];
+    /** 0x1E */ u16 unk1E;
+    /** 0x20 */ u8 pad20[0xB];
+    /** 0x2B */ u8 unk2B;
+} func_800DC0CC_scratch;
+
+typedef struct {
+    /** 0x00 */ func_800DA984_buf_entry unk00[7];
+    /** 0x1C */ u16 unk1C;
+    /** 0x1E */ u16 unk1E;
+    /** 0x20 */ u8 pad20[3];
+    /** 0x23 */ s8 unk23;
+    /** 0x24 */ func_800DA778_node unk24[7];
+} func_800DC0CC_buf;
 
 extern func_800DC334_entry D_80102F50[];
 extern func_800DC334_entry *D_80103058;
@@ -837,7 +864,92 @@ void func_800DC080(void) {
     } while (i < 7);
 }
 
+#ifdef NON_MATCHING
+TSPRT *func_800DC0CC(u32 *arg0, TSPRT *arg1) {
+    func_800DC0CC_buf *buf;
+    func_800DC0CC_scratch *spad;
+    D_80103248_entry *entry;
+    IconTable *table;
+    IconCell *cellBase;
+    IconCell *cell;
+    TSPRT *p;
+    TSPRT *head;
+    u32 descriptor;
+    u32 texInfo;
+    u32 metrics;
+    u32 color;
+    u32 mask;
+    u32 val;
+    u32 unk04;
+    s32 tpage;
+    s32 n;
+    s32 x;
+    s32 y;
+    s32 i;
+    s32 j;
+
+    spad = (func_800DC0CC_scratch *)getScratchAddr(0xE4);
+    if (spad->unk1E & (FUNC_800DC0CC_SCRATCH_FLAG_1E_1 | FUNC_800DC0CC_SCRATCH_FLAG_1E_800)) {
+        return arg1;
+    }
+    if (D_800EF724 & D_800EF724_FLAG_8000) {
+        return arg1;
+    }
+    if (spad->unk2B & FUNC_800DC0CC_SCRATCH_FLAG_2B_80) {
+        return arg1;
+    }
+    entry = &D_80103248[D_80103238[0]];
+    color = spad->unk00;
+    mask = entry->unk02 & entry->unk0E;
+    table = &g_iconTable;
+    head = arg1;
+    if (entry->unk04 & FUNC_800DC0CC_FLAG_04_80) {
+        return arg1;
+    }
+    unk04 = (entry->unk04 & FUNC_800DC0CC_FLAG_04_30) >> FUNC_800DC0CC_FLAG_04_SHIFT;
+    if (unk04 != FUNC_800DC0CC_FLAG_04_1 && unk04 != FUNC_800DC0CC_FLAG_04_3) {
+        return arg1;
+    }
+    mask &= ~entry->unk0C;
+    buf = (func_800DC0CC_buf *)func_800DA60C();
+    mask &= buf->unk1E;
+    for (i = buf->unk23; i >= 0; i = buf->unk24[i].unk02) {
+        if (i >= 7) {
+            break;
+        }
+        if (!((mask >> i) & 1)) {
+            continue;
+        }
+        x = buf->unk00[i].half.unk00;
+        y = buf->unk00[i].half.unk02;
+        descriptor = table->descriptors[ICON_TARGET_RED];
+        n = descriptor >> 16;
+        // the descriptor's low half is a byte offset from the table base
+        cellBase = (IconCell *)((u8 *)table + (descriptor & 0xFFFF));
+        for (j = 0; j < n; j++) {
+            cell = &cellBase[j];
+            p = &head[j];
+            texInfo = cell->texInfo;
+            val = (texInfo & ICON_UVCLUT_MASK) + (getClut(ICON_CLUT_X, ICON_CLUT_Y) << 16);
+            setIconUVClut(p, val);
+            tpage = getTPage(0, (texInfo >> ICON_ABR_SHIFT) & ICON_ABR_MASK, 0, 0);
+            tpage |= getTPage(0, 0, ICON_TPAGE_X, ICON_TPAGE_Y);
+            setTSprt(p, 1, 0, tpage);
+            setIconRGBC(p, (((texInfo >> ICON_ABE_SHIFT) & SPRT_CODE_ABE) << SPRT_CODE_SHIFT) | color);
+            metrics = cell->metrics;
+            setIconWH(p, metrics & ICON_WH_MASK);
+            setXY0(p, x + (s8)(metrics >> 8), y + (s8)(metrics >> 24));
+            addPrimFast(arg0, p);
+        }
+        if (n > 0) {
+            head = &head[n];
+        }
+    }
+    return head;
+}
+#else
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object20", func_800DC0CC);
+#endif
 
 void func_800DC334(void) {
     func_800DC334_entry *entry;
