@@ -1,0 +1,8 @@
+# Data objects the decompilation's C defines that the port still puts at their PS1 address in
+# psx_ram, one name per line (port/tools/gen_link.py). Other objects defined in C are in the
+# program's own data (docs/port-requests.md R9). An object goes here when something reaches it
+# through its PS1 address; it then holds what the binary's load put there, as on the PS1, and the
+# C's initial value is unused.
+
+# The intro's ordering tables: PSY-Z follows the 24-bit links between primitives within psx_ram.
+g_introDispCtx

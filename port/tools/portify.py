@@ -13,7 +13,9 @@ src/ and include/ are never modified. The copy differs from SRC in these ways:
   must occur. A patch whose text has moved or gone fails the build.
 - A register variable's pinned MIPS register (`register s32 x asm("$6")`) is dropped. It only
   steers the PS1 compiler's register allocation.
-- Scratchpad and hardware register addresses (`0x1F80xxxx`) become `PSX_HW(0x1F80xxxx)`.
+- Scratchpad and hardware register addresses (`0x1F80xxxx`) become `PSX_HW(0x1F80xxxx)`, and an
+  address plus an offset in their own parentheses, `(0x1F801C00 + voice * 16)`, becomes
+  `(PSX_HW(0x1F801C00 + voice * 16))`.
 - Main RAM addresses (`0x80xxxxxx` in [0x80010000, 0x80200000)) become `PSX_ADDR(...)`, except
   inside `PSX_RAM(type, addr)`, which the prelude maps itself, and the literals that
   port/config/addr_plain.txt lists as plain numbers. Each one wrapped is listed in the report:
@@ -32,6 +34,8 @@ PATCH_FILE = os.path.join(ROOT, "port", "config", "patches.txt")
 PLAIN_FILE = os.path.join(ROOT, "port", "config", "addr_plain.txt")
 
 HW = re.compile(r"(?<![\w(])0x1[Ff]80[0-9A-Fa-f]{4}\b")
+# A register address and an offset in their own parentheses: (0x1F801C00 + voice * 16).
+HW_SUM = re.compile(r"(?<![\w])\(\s*(0x1[Ff]80[0-9A-Fa-f]{4})\s*\+((?:[^()]|\([^()]*\))*)\)")
 RAM = re.compile(r"(?<!\w)0x80[0-9A-Fa-f]{6}\b")
 REG_PIN = re.compile(r'(\bregister\b[^;=()]*?)\s*(?:__asm__|asm)\s*\(\s*"[^"]*"\s*\)')
 ASM = re.compile(r"(?<![\w])(?:__asm__|asm)\b(?:\s+(?:__volatile__|volatile))?\s*\(")
@@ -195,6 +199,7 @@ def portify(rel, text, report):
         sys.exit("%s: inline asm the port can't build on lines %s (add a patch to port/config/patches.txt "
                  "or a definition to port/include/port_prelude.h)" % (rel, ", ".join(map(str, bad))))
 
+    text = substitute(text, HW_SUM, lambda m, code: "(PSX_HW(%s +%s))" % (m.group(1), m.group(2)))
     text = substitute(text, HW, lambda m, code: "PSX_HW(%s)" % m.group(0))
 
     plain = plain_literals(rel)

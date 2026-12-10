@@ -86,10 +86,12 @@ $(PORT_OUT)/src/%.c: src/%.c $(PORT_CONFIG)
 # $(1) target, $(2) binary
 define bin_rules
 $(1)_OBJS_$(2) := $$(addprefix $(PORT_OUT)/$(1)/obj/$(2)/,$$(addsuffix .o,$$(PORT_SRCS_$(2))))
-$(PORT_OUT)/$(1)/obj/$(2)/%.o: $(PORT_OUT)/%.c $(PORT_HDRS) $(wildcard port/include/*.h) port/Makefile
+$(PORT_OUT)/$(1)/obj/$(2)/%.o: $(PORT_OUT)/%.c $(PORT_HDRS) $(wildcard port/include/*.h) port/Makefile port/config/overrides.txt
 	@mkdir -p $$(dir $$@)
 	@$$($(1)_CC) $$($(1)_ARCH) $(DECOMP_CFLAGS) $$(addprefix -I$(PORT_OUT)/,$$(PORT_INCS_$(2))) \
-		-c $$< -o $$@.tmp && $$($(1)_OBJCOPY) --weaken-symbols=port/config/overrides.txt $$@.tmp $$@ && rm $$@.tmp
+		-c $$< -o $$@.tmp && { $$($(1)_NM) --defined-only -P $$@.tmp | cut -d' ' -f1 | grep -Fx -f port/config/overrides.txt > $$@.weak || true; } \
+		&& { if [ -s $$@.weak ]; then $$($(1)_OBJCOPY) --weaken-symbols=$$@.weak $$@.tmp $$@; else mv $$@.tmp $$@; fi; } \
+		&& rm -f $$@.tmp $$@.weak
 $(PORT_OUT)/$(1)/bin/$(2).o: $$($(1)_OBJS_$(2))
 	@mkdir -p $$(dir $$@)
 	@$$($(1)_LDR) -o $$@ $$^
@@ -107,7 +109,7 @@ $(PORT_OUT)/$(1)/missing.txt: $$(foreach b,$$(PORT_BINS),$(PORT_OUT)/$(1)/bin/$$
 # it that in the real link (the host's ff8, below).
 $(1)_BINOBJS := $$(foreach b,$$(PORT_BINS),$(PORT_OUT)/$(1)/bin/$$(b).o)
 $(PORT_OUT)/$(1)/gen/stamp: $$($(1)_BINOBJS) port/tools/gen_link.py port/tools/ff8bins.py port/tools/ff8link.py \
-		port/config/trampolines.txt config/ff8.yaml $(wildcard config/symbols.*.txt)
+		port/config/trampolines.txt port/config/psx_data.txt config/ff8.yaml $(wildcard config/symbols.*.txt)
 	@$(PYTHON) port/tools/gen_link.py --nm $$($(1)_NM) --bin-dir $(PORT_OUT)/$(1)/bin --out $(PORT_OUT)/$(1)/gen
 	@touch $$@
 $(PORT_OUT)/$(1)/gl/%.o: $(PORT_OUT)/$(1)/bin/%.o $(PORT_OUT)/$(1)/gen/stamp
@@ -175,8 +177,8 @@ $(PORT_OUT)/host/rt/sdk/%.o: port/sdk/%.c $(wildcard port/sdk/*.h port/runtime/*
 $(PORT_OUT)/host/rt/sdk/layout_game.o: port/sdk/layout_game.c port/sdk/layout.h $(PORT_HDRS) $(wildcard port/include/*.h) port/Makefile
 	@mkdir -p $(dir $@)
 	@$(host_CC) $(host_ARCH) $(DECOMP_CFLAGS) -c $< -o $@
-$(PORT_OUT)/host/gen/stubs.o: $(PORT_OUT)/host/program.txt $(host_RT_OBJS) port/tools/gen_stubs.py
-	@$(PYTHON) port/tools/gen_stubs.py --program-txt $< --out $(PORT_OUT)/host/gen/stubs_x86.s --runtime $(host_RT_OBJS)
+$(PORT_OUT)/host/gen/stubs.o: $(PORT_OUT)/host/program.txt $(host_RT_OBJS) $(host_SDK_LIBS) port/tools/gen_stubs.py port/tools/ff8link.py
+	@$(PYTHON) port/tools/gen_stubs.py --program-txt $< --linkinfo $(PORT_OUT)/host/gen/linkinfo.json --libs $(host_SDK_LIBS) $(shell $(host_CC) $(host_ARCH) -print-file-name=libc.so.6) $(shell $(host_CC) $(host_ARCH) -print-file-name=libm.so.6) --out $(PORT_OUT)/host/gen/stubs_x86.s --runtime $(host_RT_OBJS)
 	@$(host_CC) $(host_ARCH) -c $(PORT_OUT)/host/gen/stubs_x86.s -o $@
 $(host_PROGRAM): $(host_NSOBJS) $(PORT_OUT)/host/gen/tramp.o $(host_RT_OBJS) $(PORT_OUT)/host/gen/stubs.o $(host_SDK_LIBS)
 	@$(host_CC) $(host_ARCH) -o $@ $(host_NSOBJS) $(PORT_OUT)/host/gen/tramp.o $(host_RT_OBJS) \

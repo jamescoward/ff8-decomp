@@ -40,6 +40,7 @@ from ff8link import TRAMP, prefix, qualified  # noqa: E402
 
 LINKINFO_VERSION = 1
 TRAMPOLINES = os.path.join(ff8bins.ROOT, "port", "config", "trampolines.txt")
+PSX_DATA = os.path.join(ff8bins.ROOT, "port", "config", "psx_data.txt")
 
 
 def nm(tool, path):
@@ -166,6 +167,7 @@ def main():
         report.append("not placed: %s at 0x%08X is outside main RAM and the scratchpad" % (name, addr))
         return None
 
+    psx_data = {l.split("#")[0].strip() for l in open(PSX_DATA)} - {""}
     placed = set()
     every_defined = set().union(*defined.values())
     for n in sorted(owners):
@@ -176,6 +178,14 @@ def main():
                     lines.append(line)
             continue
         b, a = next(iter(owners[n].items()))
+        if n in defined.get(b, ()) and n in psx_data:
+            # A plain assignment, which the linker takes over the C's definition: the object is
+            # where the PS1 has it, with what the binary's load put there.
+            line = place(qualified(b, n), a)
+            if line:
+                lines.append(line.replace("PROVIDE(", "", 1)[:-2] + ";")
+                report.append("defined in C: %s %s (0x%08X) is in psx_ram (psx_data.txt)" % (b, n, a))
+            continue
         if n in defined.get(b, ()):
             report.append("defined in C: %s %s (0x%08X) is in the program's data, not psx_ram" % (b, n, a))
             continue

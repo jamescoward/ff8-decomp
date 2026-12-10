@@ -1,2 +1,5 @@
 # Decompilation functions the port replaces with its own, one name per line. The port's build
-# weakens them in the decompilation's objects, so the port's definition wins at link time.
+# weakens them in the decompilation's objects, so the port's definition wins at link time. Only the
+# object that defines one is changed: a weak reference elsewhere would not be renamed by the link.
+# The port's definitions are in port/runtime/kernel.c.
+func_800982D8

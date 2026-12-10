@@ -24,7 +24,11 @@ goes to `build/port/`:
   reach, each with the number of times its text must occur, so a patch that stops applying
   fails the build. `port/config/addr_plain.txt` lists literals that look like main RAM
   addresses but are numbers. `port/config/overrides.txt` lists game functions the port
-  replaces; they are weakened in the decompilation's objects.
+  replaces; they are weakened in the object that defines them, and the port's definitions are
+  in `port/runtime/kernel.c` (the game's writes to the BIOS's kernel tables, which the host
+  doesn't have). `port/config/psx_data.txt` lists data objects the C defines that still go at
+  their PS1 address in `psx_ram`, because something reaches them through it (an OT that PSY-Z
+  follows by its 24-bit links).
 - A handwritten asm file (an `hasm` subsegment) is built from the C file of the same name
   beside it, when there is one: `src/lzs.c` for `src/lzs.s`. The PS1 build never compiles
   those.
@@ -51,12 +55,14 @@ goes to `build/port/`:
 - The host build also links the program you can run, `build/port/host/ff8`: the game's code,
   the runtime in `port/runtime/` and the C library. Every function still listed in `program.txt`
   is a stub (`port/tools/gen_stubs.py`) that stops the program and names the function the game
-  called. The runtime maps `psx_ram` at `0x02000000` with the scratchpad's page below it, reads
+  called, and so is every function of the native index that has no C, for a data word that
+  points to it. The runtime maps `psx_ram` at `0x02000000` with the scratchpad's page below it, reads
   `psxrel.bin` and checks its link id, loads main's data from the disc and relocates it, and
   then calls the game's `main`, which the link renames `ff8main`:
 
   ```
   build/port/host/ff8 --disc "rom/<disc 1>.cue" [--overlay menumain] [--no-game] [--continue-missing]
+                      [--pad VBLANK:BUTTONS]... [--frame VBLANK:FILE]...
   ```
 
   The disc may be a `.cue`, a raw `.bin` or an `.iso`. PSY-Z's libcd reads it through the
@@ -75,9 +81,13 @@ goes to `build/port/`:
   and `port/tools/check_load.py` checks it against the disc's binaries: `python3
   port/tools/check_load.py [--no-main] build/port/host/gen/linkinfo.json build/port/psxrel.bin
   FILE menumain`. The loader keeps its state and its staging buffer for packed files in main's
-  data, so `--no-main` leaves main out after `--overlay`. `port/tools/host_trace.py --disc DISC` runs the program with `--continue-missing`
-  and writes the functions it reached that have no C, in order, to
-  `agent/traces/host_boot.txt`, where the agent loop takes them first. The runtime never calls a C library function whose name the game's SDK also has
+  data, so `--no-main` leaves main out after `--overlay`. `--pad 300:0x08F0` holds Start and
+  the four face buttons on pad 1 from the 300th vblank of the game (libetc's `PAD*` bits, until
+  the next `--pad`), for runs with nobody at the controls: the boot's intro loops until a button
+  is pressed. `--frame VBLANK:FILE` writes the frame shown at that vblank as a binary PPM.
+  `port/tools/host_trace.py --disc DISC [-- ARGS]` runs the program with `--continue-missing`
+  and the program arguments after `--`, and writes the functions it reached that have no C, in
+  order, to `agent/traces/host_boot.txt`, where the agent loop takes them first. The runtime never calls a C library function whose name the game's SDK also has
   (`memcpy`, `strcmp`, `open`, ...), since the game's link defines those; `gen_stubs.py` fails
   the build if it does.
 - The host program's SDK is PSY-Z (`port/psyz`, task C5), built by its own CMake project into
@@ -85,7 +95,9 @@ goes to `build/port/`:
   (`PSYZ_ARENA_TAG`). The program calls `Psyz_ArenaInit(psx_ram, 0x200000)` first and lets PSY-Z
   allocate its own buffers only in `[0x80008000, 0x80010000)` (docs/port-design.md section 8).
   PSY-Z's platform layer is SDL3's, built static with no X11 or Wayland: the program is headless
-  and SDL uses its offscreen driver. That keeps PSY-Z's own platform code, which task C6 needs
+  and SDL uses its offscreen driver. Its renderer is SDL_GPU, which needs a Vulkan driver even
+  then: a machine with no GPU uses Mesa's software one, lavapipe, 32-bit for this program
+  (`mesa-vulkan-drivers:i386`, which `tools/agent/setup-cloud.sh` installs). That keeps PSY-Z's own platform code, which task C6 needs
   for its software renderer, instead of a second, null platform to maintain. The program must
   hold none of the game's bytes, and the SDK's tables are the game's too: PSY-Z makes libgte's
   tables from their formulas, and is built without libspu's reverb presets
@@ -135,7 +147,9 @@ copy of the SDK does (its asm under `asm/nonmatchings/psxsdk/`):
 
 `preInitStub` from `src/psxsdk/crt0.c` is there too (docs/port-requests.md R4). PSY-Z got
 `CdReadBreak` and `Psyz_ArenaSetAllocRange` for the port, and its `CdRead` reads through the
-program's read callback.
+program's read callback. For the boot (task C6) it got a transfer callback that runs at the end
+of an SPU transfer (the sound driver waits for it), a GPU status whose field bit changes every
+vblank (`GetODE`, which the intro waits on), and `PadGetState`.
 
 What these reports find that the decompilation side should fix is in
 [docs/port-requests.md](../docs/port-requests.md).

@@ -3,7 +3,7 @@
  * The host program (32-bit Linux): the fast loop for the port, headless for now.
  *
  *   ff8 --disc IMAGE [--psxrel FILE] [--overlay NAME]... [--no-game] [--ram-dump FILE]
- *       [--continue-missing]
+ *       [--continue-missing] [--pad VBLANK:BUTTONS]... [--frame VBLANK:FILE]...
  *
  * --disc       disc 1 of the user's game: a .cue, a raw .bin or an .iso
  * --psxrel     the relocation tables (default build/port/psxrel.bin, where port/README.md makes it)
@@ -14,6 +14,10 @@
  * --continue-missing
  *              log a call to a function with no C and return 0 from it, instead of stopping: for
  *              finding what a path still needs, never for comparing behaviour
+ * --pad        from that vblank on (counted from the game's start), hold BUTTONS on pad 1 instead
+ *              of what the host's input gives: libetc's PAD* bits, pressed = 1 (0x0800 Start,
+ *              0x0040 Cross, 0 none), until the next --pad. For runs with nobody at the controls
+ * --frame      write the frame shown at that vblank to FILE, a binary PPM
  *
  * psx_ram is placed at 0x02000000 by the link (--defsym, port/Makefile) and the scratchpad in the
  * page below it; both are mapped here before anything touches them (docs/port-design.md section 3).
@@ -27,7 +31,10 @@
 
 #include <psyz/arena.h>
 #include <psyz/cd.h>
+#include <psyz/input.h>
 #include <psyz/spu.h>
+#include <psyz/system.h>
+#include <psyz/video.h>
 
 #include "../runtime.h"
 
@@ -75,6 +82,98 @@ static void give_psyz_the_disc(const char *path) {
     }
 }
 
+/* --pad: pad 1's buttons from a vblank on. PSY-Z calls the VSync callback before it reads the pads,
+ * so the frame set here is the one the game reads for that vblank. */
+#define MAX_PAD_STEPS 64
+static struct {
+    unsigned int vblank, buttons;
+} pad_steps[MAX_PAD_STEPS];
+static int npad_steps, pad_step;
+static unsigned int vblanks;
+
+/* --frame: the frames to write, in vblank order. */
+#define MAX_FRAMES 64
+static struct {
+    unsigned int vblank;
+    const char *path;
+} frames[MAX_FRAMES];
+static int nframes, frame_step;
+
+static void write_frame(const char *path) {
+    int w, h;
+    unsigned char *rgb = Psyz_VideoAllocCapturedFrame(&w, &h);
+    FILE *f;
+    if (!rgb) {
+        port_log("frame: PSY-Z gave no frame for %s\n", path);
+        return;
+    }
+    f = fopen(path, "wb");
+    if (!f || fprintf(f, "P6\n%d %d\n255\n", w, h) < 0 || fwrite(rgb, 3, (size_t)w * h, f) != (size_t)w * h ||
+        fclose(f) != 0) {
+        port_fatal("can't write %s", path);
+    }
+    free(rgb);
+    port_log("frame: vblank %u (%dx%d) written to %s\n", vblanks, w, h, path);
+}
+
+static void script_pad(void) {
+    char frame[PSYZ_PAD_BUF_LEN];
+    unsigned int pressed;
+    while (pad_step < npad_steps && pad_steps[pad_step].vblank <= vblanks) {
+        pad_step++;
+    }
+    if (pad_step == 0) {
+        return;
+    }
+    pressed = pad_steps[pad_step - 1].buttons;
+    Psyz_PadsGet(0, frame, sizeof frame);
+    frame[0] = 0x00; /* a digital pad, connected */
+    frame[1] = 0x41;
+    frame[2] = (char)~(pressed >> 8);
+    frame[3] = (char)~(pressed & 0xFF);
+    Psyz_PadsSet(0, frame, sizeof frame);
+}
+
+/* After the frame is shown, before the pads are read. */
+static void on_vsync(void) {
+    vblanks++;
+    while (frame_step < nframes && frames[frame_step].vblank <= vblanks) {
+        write_frame(frames[frame_step++].path);
+    }
+    script_pad();
+}
+
+static int parse_frame(const char *arg) {
+    char *end;
+    unsigned long vblank = strtoul(arg, &end, 0);
+    if (end == arg || *end != ':' || !end[1] || nframes == MAX_FRAMES ||
+        (nframes && vblank < frames[nframes - 1].vblank)) {
+        return -1;
+    }
+    frames[nframes].vblank = (unsigned int)vblank;
+    frames[nframes].path = end + 1;
+    nframes++;
+    return 0;
+}
+
+static int parse_pad(const char *arg) {
+    char *end;
+    unsigned long vblank = strtoul(arg, &end, 0), buttons;
+    if (end == arg || *end != ':' || npad_steps == MAX_PAD_STEPS) {
+        return -1;
+    }
+    arg = end + 1;
+    buttons = strtoul(arg, &end, 0);
+    if (end == arg || *end || buttons > 0xFFFF ||
+        (npad_steps && vblank < pad_steps[npad_steps - 1].vblank)) {
+        return -1;
+    }
+    pad_steps[npad_steps].vblank = (unsigned int)vblank;
+    pad_steps[npad_steps].buttons = (unsigned int)buttons;
+    npad_steps++;
+    return 0;
+}
+
 void ff8main(void); /* the game's main (src/main.c), renamed by port/tools/ff8link.py */
 
 void plat_exit(int code) {
@@ -99,7 +198,7 @@ static void map_psx_memory(void) {
 
 static void usage(void) {
     fputs("usage: ff8 --disc IMAGE [--psxrel FILE] [--overlay NAME]... [--no-game] [--ram-dump FILE]\n"
-          "           [--continue-missing]\n", stderr);
+          "           [--continue-missing] [--pad VBLANK:BUTTONS]... [--frame VBLANK:FILE]...\n", stderr);
     exit(2);
 }
 
@@ -120,6 +219,14 @@ int main(int argc, char **argv) {
             no_game = 1;
         } else if (port_strcmp(argv[i], "--continue-missing") == 0) {
             port_missing_continue = 1;
+        } else if (port_strcmp(argv[i], "--pad") == 0 && i + 1 < argc) {
+            if (parse_pad(argv[++i]) != 0) {
+                usage();
+            }
+        } else if (port_strcmp(argv[i], "--frame") == 0 && i + 1 < argc) {
+            if (parse_frame(argv[++i]) != 0) {
+                usage();
+            }
         } else {
             usage();
         }
@@ -158,6 +265,9 @@ int main(int argc, char **argv) {
         }
         port_log("stopping before the game (--no-game)\n");
         return 0;
+    }
+    if (npad_steps || nframes) {
+        Psyz_SetVSyncCb(on_vsync);
     }
     port_log("ff8main: entering the game\n");
     ff8main();

@@ -11,7 +11,8 @@ Runs the program with --continue-missing, which logs "missing: <name>" the first
 calls each function that has no C and then returns 0 from it, until it exits, crashes or has run
 N seconds (default 60). Each logged name is the program's name for the function (a binary's
 prefix, port/tools/ff8link.py); it is mapped back to the binary and the function through
-missing.txt. tools/agent/pick.py puts the functions of host_boot.txt first, in file order, so
+missing.txt, or, for one the game reached through a data pointer (which missing.txt doesn't list),
+through the link's native index (linkinfo.json). tools/agent/pick.py puts the functions of host_boot.txt first, in file order, so
 the agent loop works on what stops the port next.
 
 The first missing function is where the program would stop without --continue-missing; the
@@ -22,6 +23,7 @@ Writes nothing, and exits 1, if the program didn't start or reached no missing f
 could name. Prints how the run ended and the first lines of the trace.
 """
 import argparse
+import json
 import os
 import re
 import subprocess
@@ -34,13 +36,18 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), 
 MISSING_RE = re.compile(r"^missing: (\S+)")
 
 
-def names(missing_txt):
-    """The program's name for each line of missing.txt -> (binary, function)."""
+def names(missing_txt, linkinfo):
+    """The program's name for each line of missing.txt, then for each function of the native index
+    -> (binary, function)."""
     out = {}
     for line in open(missing_txt):
         parts = line.split()
         if len(parts) == 3:
             out.setdefault(qualified(parts[0], parts[1]), (parts[0], parts[1]))
+    if os.path.exists(linkinfo):
+        for b, fs in json.load(open(linkinfo))["funcs"].items():
+            for f in (fs if isinstance(fs, dict) else dict(fs)):
+                out.setdefault(qualified(b, f), (b, f))
     return out
 
 
@@ -51,6 +58,7 @@ def main():
     ap.add_argument("--out", default=os.path.join(ROOT, "agent", "traces", "host_boot.txt"))
     ap.add_argument("--missing", default=os.path.join(ROOT, "build", "port", "host", "missing.txt"))
     ap.add_argument("--program", default=os.path.join(ROOT, "build", "port", "host", "ff8"))
+    ap.add_argument("--linkinfo", default=os.path.join(ROOT, "build", "port", "host", "gen", "linkinfo.json"))
     ap.add_argument("--log", help="read this log instead of running the program")
     ap.add_argument("extra", nargs="*")
     args = ap.parse_args()
@@ -70,7 +78,7 @@ def main():
         except OSError as e:
             sys.exit("host_trace.py: can't run %s: %s" % (args.program, e))
 
-    known = names(args.missing)
+    known = names(args.missing, args.linkinfo)
     order, unknown = [], []
     for line in log.splitlines():
         m = MISSING_RE.match(line)

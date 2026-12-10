@@ -776,9 +776,9 @@ void func_800164D8(void) {
         D_80077288[2] &= ~0x10;
     }
     if (active & 0x100) {
-        func_80016C28(&D_80077368[1], D_80073CA8->unk3C, g_sndSeqState->unk3C, D_80075028.unk1C);
-        func_80016C28(&D_80077368[0], D_80073CA8->unk40, g_sndSeqState->unk40, D_80075028.unk20);
-        func_80016C28(&D_80077368[2], D_80073CA8->unk44, g_sndSeqState->unk44, D_80075028.unk24);
+        func_80016C28(&D_80077368[1], PSX_NULLABLE(D_80073CA8)->unk3C, g_sndSeqState->unk3C, D_80075028.unk1C);
+        func_80016C28(&D_80077368[0], PSX_NULLABLE(D_80073CA8)->unk40, g_sndSeqState->unk40, D_80075028.unk20);
+        func_80016C28(&D_80077368[2], PSX_NULLABLE(D_80073CA8)->unk44, g_sndSeqState->unk44, D_80075028.unk24);
         spuSetTransferControl(D_80077368[0]);
         spuSetDataFifo(D_80077368[1]);
         spuSetTransferAddr(D_80077368[2]);

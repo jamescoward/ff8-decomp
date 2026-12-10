@@ -1,0 +1,5 @@
+# Functions with no C that the host program reached, in the order it reached them
+# (port/tools/host_trace.py; the program still running after 60 seconds). Only the first is certain: the
+# rest ran after earlier ones returned 0.
+# binary function calls
+menusav func_801E7268 1
