@@ -668,3 +668,16 @@ Decisions made during the run:
 - Portability: no new findings; the run changed no matched code, so no baseline entries were fixed.
 - Port: the host program built after checking out the `port/psyz` submodule and installing `g++-multilib`. `host_trace.py` reached no function without C: after 60 seconds the program was still running, having logged `SDL_CreateGPUDevice: No supported SDL_GPU backend found!` in the container, so no `agent/traces/host_boot.txt` was written. Functions on the port's path with no C: 198 at the start of the run (with the link's list), 4 of them given C this run.
 - Cost: pi $2.05, review $1.84, total $3.89 for the run (the batch lost to the restart is not counted); $0.97 per function given C.
+
+## Run summary (2026-12-10, run 24)
+
+- Pull request #87 (run 23) was clean, but two of its CI checks were still running, so it was left open. Pull request #83 (run 22) still conflicts with `main` and was left open. No unfinished run branches to adopt.
+- Functions given to workers: 10 distinct in 3 batches and 1 hint round, all to deepseek-v4.1-flash through pi, and all on the port's path. 4 matched: func_800B724C, func_800B8564 and func_800B4E54 in batches, and func_801E7268 in the hint round. 6 went in as NON_MATCHING: func_800DB1BC and func_800DD28C (`gp_scratch`), and func_800C8D0C, func_800C112C, func_800C15EC and func_800DC0CC (`port_c`). None stuck at the end, none skipped.
+- Matches per model: deepseek-v4.1-flash 4 of 10.
+- Match rate by size: under 0x100, 0 of 1 (a NON_MATCHING scratchpad function); 0x100-0x300, 2 of 4; larger, 2 of 5.
+- The hint round turned func_801E7268 into an accepted match. Its batch run had byte-matched, but review rejected it for casts, bare numbers and misplaced prototypes. func_800DD28C ran out of time in batch 2, and its second try in batch 3 went in as NON_MATCHING.
+- Review: the driver's Opus review rejected func_801E7268 (casts, magic numbers, a roundabout max, prototypes in the middle of the file) and func_800C8D0C once each. The Opus fixer reworked func_800B724C and func_800B8564 before they were accepted. The orchestrator read every NON_MATCHING block and the fixer diffs. It removed one comment about case order from func_800C112C that only matters for a real match. It also found that `D_800F02F4` is declared with three different types across bc_object10/11/12/13/14. That older debt was left for a later cleanup.
+- Shared headers: `include/battle.h` and several `include/battle/*.h`. `make split EFFECTS=all && make verify EFFECTS=all`: Match for all 369.
+- Portability: no new findings. 7 baseline entries that this run's changes fixed were removed (decl_check, void_returns, arg_check).
+- Port: `agent/traces/host_boot.txt` starts with menusav func_801E7268, which now has C. The host program was still running after 60 seconds (it needed the `port/psyz` submodule checked out first). Functions on the port's path with no C: 195 at the start of the run, 10 of them given C this run.
+- Cost: pi $1.76, review $5.16, total $6.91 for the run; $1.73 per matched function, $0.69 per function given C.
