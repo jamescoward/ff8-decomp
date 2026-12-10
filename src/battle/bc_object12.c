@@ -68,6 +68,7 @@ extern BattleEffectSlot *D_800F1A60;
 extern func_800C112C_table D_800F1A68;
 extern u8 D_800E3F52;
 extern u8 D_800F1940[];
+extern s32 D_8013EFD8;
 s32 func_800C0CB8(BattleEffectSlot *, s32);
 s32 func_800C112C(s16);
 void func_800C15EC(s16, s32);
@@ -149,6 +150,11 @@ typedef struct {
     /** 0x14 */ SVECTOR unk14;
     /** 0x1C */ SVECTOR unk1C;
 } func_800C112C_unk078;
+
+typedef struct {
+    /** 0x00 */ u8 pad0[4];
+    /** 0x04 */ u8 unk4[0xC];
+} func_800C15EC_skeleton;
 
 /**
  * @brief Process render state machine for an entity.
@@ -736,7 +742,126 @@ s32 func_800C112C(s16 arg0) {
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object12", func_800C112C);
 #endif
 
+#ifdef NON_MATCHING
+void func_800C15EC(s16 arg0, s32 arg1) {
+    func_800C112C_unk078 *attach;
+    func_800C15EC_skeleton *skeleton;
+    s32 index;
+
+    if (arg0 >= 120) {
+        index = 127 - arg0;
+        D_800F1A68.halfs[index] = arg1;
+    }
+    if ((u16)arg0 < 8) {
+        D_800F1A5C->unk14.halfs[arg0] = arg1;
+    } else {
+        switch (arg0) {
+        case 8:
+            D_800F1A5C->unk2C = arg1;
+            break;
+        case 11:
+            D_800F1A5C->unk2 = arg1;
+            break;
+        case 13:
+            D_800F1A5C->unk24 = arg1;
+            break;
+        case 14:
+            D_800F1A5C->unk26 = arg1;
+            break;
+        case 15:
+            D_800F1A5C->unk28 = arg1;
+            break;
+        case 18:
+            D_800F1A64 = rsin(arg1);
+            break;
+        case 19:
+            D_800F1A66 = rcos(arg1);
+            break;
+        case 20:
+            attach = (func_800C112C_unk078 *)D_800F1A54->unk078;
+            if (attach != NULL) {
+                attach->unk1C.vx = arg1;
+            }
+            break;
+        case 21:
+            attach = (func_800C112C_unk078 *)D_800F1A54->unk078;
+            if (attach != NULL) {
+                attach->unk1C.vy = arg1;
+            }
+            break;
+        case 22:
+            attach = (func_800C112C_unk078 *)D_800F1A54->unk078;
+            if (attach != NULL) {
+                attach->unk1C.vz = arg1;
+            }
+            break;
+        case 23:
+            D_800F1A54->facing = arg1;
+            break;
+        case 29:
+            skeleton = (func_800C15EC_skeleton *)D_800F1A54->unk060.mesh->skeleton;
+            skeleton->unk4[0] = arg1;
+            break;
+        case 30:
+            skeleton = (func_800C15EC_skeleton *)D_800F1A54->unk060.mesh->skeleton;
+            skeleton->unk4[1] = arg1;
+            break;
+        case 32:
+            if (arg1 < 0) {
+                D_800F1A54->unk07C &= ~(1 << ~arg1);
+            } else {
+                D_800F1A54->unk07C |= 1 << (arg1 - 1);
+            }
+            break;
+        case 33:
+            D_800EF2D0[D_800F1A24].unkC = arg1;
+            break;
+        case 36:
+            D_800F1A54->unk09A = arg1;
+            break;
+        case 37:
+            D_800F1A54->unk094 = arg1;
+            break;
+        case 38:
+            D_800F1A54->unk096 = arg1;
+            break;
+        case 39:
+            D_800F1A54->unk098 = arg1;
+            break;
+        case 42:
+            D_800F1A54->unk026 = arg1;
+            break;
+        case 43:
+            D_800F1A54->unk91 = arg1;
+            break;
+        case 44:
+            D_800F1A54->pos.vz = arg1;
+            D_800F1A54->unk18 = arg1;
+            break;
+        case 45:
+            D_800EF2D0[D_800F1A24].unk096 = arg1;
+            break;
+        case 47:
+            D_8013EFD8 = arg1;
+            break;
+        case 48:
+            D_800EF2D0[D_800F1A24].unkC = arg1;
+            break;
+        case 49:
+            D_800EF2D0[D_800F1A24].facing = arg1;
+            break;
+        case 50:
+            D_800EF2D0[D_800F1A24].unk10 = arg1;
+            break;
+        case 52:
+            D_800EF2D0[D_800F1A24].pos.vy = arg1;
+            break;
+        }
+    }
+}
+#else
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object12", func_800C15EC);
+#endif
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object12", func_800C197C);
 
