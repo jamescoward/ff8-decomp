@@ -641,3 +641,18 @@ Decisions made during the run:
 - Portability: no new findings, no fixed baseline entries in the files this run changed.
 - Port: the host program built after installing `g++-multilib` and checking out the `port/psyz` submodule, but `host_trace.py` again reached no function without C. After 60 seconds it was still running, repeating `open_track_at_cd_pos: no track found for sector 826`, so no `agent/traces/host_boot.txt` was written. `pick.py stats`: functions on the port's path with no C: 61. All 9 of this run's functions were on the port's path.
 - Cost: pi $1.95, review $5.08, so $3.51 per matched function, or $1.76 per function given C.
+
+## Run summary (2026-12-10, run 23)
+
+- Pull request #82 (run 21) was clean with its checks passed and was squash-merged. Pull request #83 (run 22) merged cleanly before that but conflicts with `main` since #82 went in, so it was left open. No unfinished run branches to adopt.
+- The container was restarted during the first batch, in the middle of func_800BC060; its uncommitted edits were discarded and the batch started again. A second batch stopped after one function (exit status 3) because the orchestrator committed `agent/state.json` while the batch ran, which moved HEAD; the worker had changed nothing, its edit was discarded and the batch restarted. Records are now committed only between batches.
+- Functions given to workers: 7 distinct in 4 batches, all to deepseek-v4.1-flash through pi, all in the battle overlay and all `port_c`. None matched. 4 went in as NON_MATCHING (func_800DA778, func_800D09F0, func_800DC9E4, func_800DADB4), 3 stuck (func_800BC060, func_800DAA30, func_800C197C, func_800D636C; func_800C197C and func_800D636C were tried twice). None skipped.
+- Matches per model: deepseek-v4.1-flash 0 of 7.
+- Match rate by size: under 0x100, 0 of 1 (1 NON_MATCHING); 0x100-0x300, 0 of 1 (1 NON_MATCHING); larger, 0 of 5 (2 NON_MATCHING).
+- Neither a second flash run nor a hint round turned a miss into a match. No hint rounds ran: the session had run long after the restart.
+- Review: the driver's Opus review rejected func_800D09F0 once (a match that read one halfword through three scratchpad views) before accepting its NON_MATCHING block. The orchestrator read all four NON_MATCHING blocks against the asm and found no differences in calls, stores or control flow; no follow-up commits, no reverts.
+- func_800DC9E4's original reads one GTE register with a hand-written `mfc2`, which no SDK macro does, so C can't match it. func_800D636C reaches the scratchpad through `$gp` but wasn't offered as `gp_scratch`, so the worker spent its budget on a match attempt.
+- Shared headers: only `include/battle/bc_object20.h` and other `include/battle/*.h` files. `make split EFFECTS=all && make verify EFFECTS=all`: Match for all 369.
+- Portability: no new findings; the run changed no matched code, so no baseline entries were fixed.
+- Port: the host program built after checking out the `port/psyz` submodule and installing `g++-multilib`. `host_trace.py` reached no function without C: after 60 seconds the program was still running, having logged `SDL_CreateGPUDevice: No supported SDL_GPU backend found!` in the container, so no `agent/traces/host_boot.txt` was written. Functions on the port's path with no C: 198 at the start of the run (with the link's list), 4 of them given C this run.
+- Cost: pi $2.05, review $1.84, total $3.89 for the run (the batch lost to the restart is not counted); $0.97 per function given C.
