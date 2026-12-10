@@ -149,6 +149,12 @@ typedef struct {
     /** 0x46 */ s16 unk46;
 } func_800DBCBC_scratch;
 
+typedef struct {
+    /** 0x00 */ u8 pad00[0x14];
+    /** 0x14 */ SVECTOR unk14;
+    /** 0x1C */ u8 pad1C[0x9C - 0x1C];
+} func_800DC9E4_slot;
+
 void func_800DADB4(D_80103248_entry *arg0, u16 arg1);
 void func_800DC41C(s32 arg0, u32 arg1, u8 arg2, s32 arg3, s32 arg4, s32 arg5);
 static s32 func_800D9018(s32 arg0, s32 arg1);
@@ -979,7 +985,28 @@ static void func_800DC9A0(s32 index, SVECTOR *out, s32 a2) {
     func_800B3960(slot, 0xF0, a2, out);
 }
 
+#ifdef NON_MATCHING
+void func_800DC9E4(u16 arg0, SVECTOR *arg1, SVECTOR *arg2) {
+    func_800DC9E4_slot *slot;
+    SVECTOR ir;
+    s32 i;
+
+    func_800B6A9C();
+    slot = (func_800DC9E4_slot *)D_800EF2D0;
+    for (i = 0; i < 7; i++) {
+        if ((arg0 >> i) & 1) {
+            gte_ldv0(&slot[i].unk14);
+            gte_rtps();
+            arg1[i] = slot[i].unk14;
+            gte_stsxy(&arg2[i]);
+            gte_stsv(&ir);
+            arg2[i].vz = -ir.vz;
+        }
+    }
+}
+#else
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object20", func_800DC9E4);
+#endif
 
 #ifdef NON_MATCHING
 u16 func_800DCAA0(func_800DA984_buf_entry *arg0, s32 *arg1, u16 arg2) {

@@ -3,6 +3,7 @@
 
 #include "common.h"
 #include "ui/sprite.h"
+#include "psxsdk/libgte.h"
 
 typedef struct {
     /** 0x00 */ u8 unk0[8];
@@ -55,6 +56,8 @@ TSPRT *func_800DBCBC(u32 *arg0, TSPRT *arg1);
 void func_800DA5AC(void);
 
 void func_800DA5DC(void);
+
+void func_800DC9E4(u16 arg0, SVECTOR *arg1, SVECTOR *arg2);
 
 u16 func_800DCAA0(func_800DA984_buf_entry *arg0, s32 *arg1, u16 arg2);
 
