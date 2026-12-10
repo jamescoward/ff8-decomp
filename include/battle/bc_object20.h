@@ -31,8 +31,12 @@ typedef struct {
 
 extern D_801032A0_Struct D_801032A0;
 
-typedef struct {
+typedef union {
     /** 0x00 */ u8 unk00[4];
+    /** 0x00 */ struct {
+        s16 unk00;
+        s16 unk02;
+    } half;
 } func_800DA984_buf_entry;
 
 /**
