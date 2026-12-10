@@ -14,15 +14,56 @@
 
 typedef struct {
     /** 0x000 */ s8 unk0;
-    /** 0x001 */ u8 pad1[0x5];
+    /** 0x001 */ u8 unk1;
+    /** 0x002 */ func_800B717C_arg1 unk2;
+    /** 0x004 */ s16 unk4;
     /** 0x006 */ s16 unk6;
-    /** 0x008 */ u8 pad8[0x4];
+    /** 0x008 */ s16 unk8;
+    /** 0x00A */ s16 unkA;
     /** 0x00C */ s16 unkC;
     /** 0x00E */ s16 unkE;
     /** 0x010 */ s16 *unk10;
-    /** 0x014 */ SVECTOR unk14;
-    /** 0x01C */ SVECTOR unk1C;
-    /** 0x024 */ u8 pad24[0x500];
+    /** 0x014 */ union {
+        /** 0x014 */ SVECTOR sv;
+        /** 0x014 */ u16 half[4];
+    } unk14;
+    /** 0x01C */ union {
+        /** 0x01C */ SVECTOR sv;
+        /** 0x01C */ u16 half[4];
+    } unk1C;
+    /** 0x024 */ s16 unk24[32];
+    /** 0x064 */ union {
+        /** 0x064 */ s16 s[32];
+        /** 0x064 */ u16 u[32];
+    } unk64;
+    /** 0x0A4 */ union {
+        /** 0x0A4 */ s16 s[32];
+        /** 0x0A4 */ u16 u[32];
+    } unkA4;
+    /** 0x0E4 */ union {
+        /** 0x0E4 */ s16 s[32];
+        /** 0x0E4 */ u16 u[32];
+    } unkE4;
+    /** 0x124 */ u8 unk124[32];
+    /** 0x144 */ union {
+        /** 0x144 */ s16 s[32];
+        /** 0x144 */ u16 u[32];
+    } unk144;
+    /** 0x184 */ union {
+        /** 0x184 */ s16 s[32];
+        /** 0x184 */ u16 u[32];
+    } unk184;
+    /** 0x1C4 */ union {
+        /** 0x1C4 */ s16 s[32];
+        /** 0x1C4 */ u16 u[32];
+    } unk1C4;
+    /** 0x204 */ u8 unk204[32];
+    /** 0x224 */ float unk224[32];
+    /** 0x2A4 */ float unk2A4[32];
+    /** 0x324 */ float unk324[32];
+    /** 0x3A4 */ float unk3A4[32];
+    /** 0x424 */ float unk424[32];
+    /** 0x4A4 */ float unk4A4[32];
 } func_800B7C48_entry;
 
 typedef struct D_800E3DA8_entry {
@@ -164,6 +205,19 @@ typedef struct func_800B789C_node {
     /** 0x0C */ func_800B7C48_entry *unkC;
 } func_800B789C_node;
 
+typedef struct {
+    /** 0x0 */ union {
+        /** 0x0 */ SVECTOR sv;
+        /** 0x0 */ func_800B7C48_vec vec;
+        /** 0x0 */ u16 half[4];
+    } unk0;
+    /** 0x8 */ union {
+        /** 0x8 */ SVECTOR sv;
+        /** 0x8 */ func_800B7C48_vec vec;
+        /** 0x8 */ u16 half[4];
+    } unk8;
+} func_800B724C_vec;
+
 typedef struct func_800B6954_work {
     /** 0x00 */ SVECTOR unk0;
     /** 0x08 */ SVECTOR unk8;
@@ -236,6 +290,7 @@ typedef struct func_800B96EC_arg1 {
 static D_800F05F0_Entry *func_800B96EC(D_800F05F0_Entry *arg0, func_800B96EC_arg1 *arg1);
 static void func_800B6AF4(u16 *arg0, u16 *arg1, u16 *arg2, u8 arg3, u16 *arg4, u16 *arg5, u16 *arg6);
 static void func_800B6C98(u16 *arg0, u8 arg1, u8 arg2, s32 arg3, SVECTOR *arg4);
+static s16 *func_800B6DBC(s16 *arg0, func_800B7C48_entry *arg1);
 
 typedef struct func_800B6764_arg0 {
     /** 0x00 */ u8 unk0;
@@ -922,7 +977,116 @@ s32 func_800B717C(s32 arg0, func_800B717C_arg1 arg1) {
     return result;
 }
 
+#ifdef NON_MATCHING
+s32 func_800B724C(func_800B789C_node *arg0) {
+    func_800B7C48_entry *entry;
+    func_800B724C_vec *out;
+    s32 i;
+    s32 j;
+    s16 lower;
+    s32 t;
+    s32 frame;
+
+    entry = arg0->unkC;
+    while (entry->unkC >= entry->unkE) {
+        entry->unk10 = func_800B6DBC(entry->unk10, entry);
+        if (entry->unk10 == NULL) {
+            D_800F02F4.hw &= ~(1 << entry->unk0);
+            entry->unk0 = -1;
+            return 2;
+        }
+    }
+    out = func_800B3698(sizeof(func_800B724C_vec));
+    switch (entry->unk1) {
+    case 1:
+        if (!entry->unk2.unk0 || entry->unkC == 0) {
+            func_800B6AF4(entry->unk64.u, entry->unkA4.u, entry->unkE4.u, entry->unk124[0],
+                          entry->unk14.half, entry->unk14.half + 1, entry->unk14.half + 2);
+            func_800B6AF4(entry->unk144.u, entry->unk184.u, entry->unk1C4.u, entry->unk204[0],
+                          entry->unk1C.half, entry->unk1C.half + 1, entry->unk1C.half + 2);
+        }
+        break;
+    case 2:
+        if (entry->unkC < entry->unk24[1]) {
+            t = func_800B717C((entry->unkC << 12) / entry->unk24[1], entry->unk2);
+            out->unk0.vec.unk0 = entry->unk64.s[0] + ((entry->unk64.s[1] - entry->unk64.s[0]) * t >> 12);
+            out->unk0.vec.unk2 = entry->unkA4.s[0] + ((entry->unkA4.s[1] - entry->unkA4.s[0]) * t >> 12);
+            out->unk0.vec.unk4 = entry->unkE4.s[0] + ((entry->unkE4.s[1] - entry->unkE4.s[0]) * t >> 12);
+            if (entry->unk124[0] != entry->unk124[1]) {
+                func_800B6C98(out->unk0.half, entry->unk124[0], entry->unk124[1], t, &entry->unk14.sv);
+            } else {
+                func_800B6AF4(out->unk0.half, out->unk0.half + 1, out->unk0.half + 2, entry->unk124[0],
+                              entry->unk14.half, entry->unk14.half + 1, entry->unk14.half + 2);
+            }
+            out->unk0.vec.unk0 = entry->unk144.s[0] + ((entry->unk144.s[1] - entry->unk144.s[0]) * t >> 12);
+            out->unk0.vec.unk2 = entry->unk184.s[0] + ((entry->unk184.s[1] - entry->unk184.s[0]) * t >> 12);
+            out->unk0.vec.unk4 = entry->unk1C4.s[0] + ((entry->unk1C4.s[1] - entry->unk1C4.s[0]) * t >> 12);
+            if (entry->unk204[0] != entry->unk204[1]) {
+                func_800B6C98(out->unk0.half, entry->unk204[0], entry->unk204[1], t, &entry->unk1C.sv);
+            } else {
+                func_800B6AF4(out->unk0.half, out->unk0.half + 1, out->unk0.half + 2, entry->unk204[0],
+                              entry->unk1C.half, entry->unk1C.half + 1, entry->unk1C.half + 2);
+            }
+        } else {
+            out->unk0.vec.unk0 = entry->unk64.s[1];
+            out->unk0.vec.unk2 = entry->unkA4.s[1];
+            out->unk0.vec.unk4 = entry->unkE4.s[1];
+            func_800B6AF4(out->unk0.half, out->unk0.half + 1, out->unk0.half + 2, entry->unk124[1],
+                          entry->unk14.half, entry->unk14.half + 1, entry->unk14.half + 2);
+            out->unk0.vec.unk0 = entry->unk144.s[1];
+            out->unk0.vec.unk2 = entry->unk184.s[1];
+            out->unk0.vec.unk4 = entry->unk1C4.s[1];
+            func_800B6AF4(out->unk0.half, out->unk0.half + 1, out->unk0.half + 2, entry->unk204[1],
+                          entry->unk1C.half, entry->unk1C.half + 1, entry->unk1C.half + 2);
+        }
+        break;
+    default:
+        t = func_800B717C((entry->unkC << 12) / entry->unkE, entry->unk2);
+        frame = entry->unkE * t >> 12;
+        i = entry->unk1 - 1;
+        if (frame < entry->unk24[i]) {
+            func_800B8248(frame, entry->unk24, entry->unk64.s, entry->unkA4.s, entry->unkE4.s,
+                          entry->unk1, entry->unk224, entry->unk2A4, entry->unk324, &out->unk0.vec);
+            func_800B8248(frame, entry->unk24, entry->unk144.s, entry->unk184.s, entry->unk1C4.s,
+                          entry->unk1, entry->unk3A4, entry->unk424, entry->unk4A4, &out->unk8.vec);
+            j = 0;
+            while (frame >= entry->unk24[j]) {
+                j++;
+            }
+            lower = entry->unk24[j - 1];
+            t = ((frame - lower) << 12) / (entry->unk24[j] - lower);
+            if (entry->unk124[j] != entry->unk124[j - 1]) {
+                func_800B6C98(out->unk0.half, entry->unk124[j - 1], entry->unk124[j], t, &entry->unk14.sv);
+            } else {
+                func_800B6AF4(out->unk0.half, out->unk0.half + 1, out->unk0.half + 2, entry->unk124[j],
+                              entry->unk14.half, entry->unk14.half + 1, entry->unk14.half + 2);
+            }
+            if (entry->unk204[j] != entry->unk204[j - 1]) {
+                func_800B6C98(out->unk8.half, entry->unk204[j - 1], entry->unk204[j], t, &entry->unk1C.sv);
+            } else {
+                func_800B6AF4(out->unk8.half, out->unk8.half + 1, out->unk8.half + 2, entry->unk204[j],
+                              entry->unk1C.half, entry->unk1C.half + 1, entry->unk1C.half + 2);
+            }
+        } else {
+            func_800B6AF4(&entry->unk64.u[i], &entry->unkA4.u[i], &entry->unkE4.u[i], entry->unk124[i],
+                          entry->unk14.half, entry->unk14.half + 1, entry->unk14.half + 2);
+            func_800B6AF4(&entry->unk144.u[i], &entry->unk184.u[i], &entry->unk1C4.u[i], entry->unk204[i],
+                          entry->unk1C.half, entry->unk1C.half + 1, entry->unk1C.half + 2);
+        }
+        break;
+    }
+    if (!(D_800EEC5C & (BATTLE_STATE_UNK100 | BATTLE_STATE_UNK001))) {
+        entry->unkC += 16;
+    }
+    t = (entry->unkC << 12) / entry->unkE;
+    D_800FA500 = entry->unk4 + ((entry->unk6 - entry->unk4) * t >> 12);
+    D_800F02A0 = entry->unk8 + ((entry->unkA - entry->unk8) * t >> 12);
+    func_800B36B8(sizeof(func_800B724C_vec));
+    return 0;
+}
+#else
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object10", func_800B724C);
+#endif
 
 void func_800B789C(u16 *arg0, s32 arg1) {
     func_800B789C_node *task;
@@ -972,14 +1136,14 @@ void func_800B79B8(void) {
     }
     if (D_800F02E8 == 0) {
         if (D_800F02F4.hw & ~D_800F02F4_FLAG_2000) {
-            D_800F02B0 = D_800F0288->unk14;
+            D_800F02B0 = D_800F0288->unk14.sv;
             D_800E3D70 = D_800F02B0;
-            D_800F02A8 = D_800F0288->unk1C;
+            D_800F02A8 = D_800F0288->unk1C.sv;
             D_800E3D78 = D_800F02A8;
         }
     } else if (D_800F02E8 < 0x1000) {
-        LoadAverageShort12(&D_800F0288->unk14, &D_800E3D80, 0x1000 - D_800F02E8, D_800F02E8, &D_800E3D70);
-        LoadAverageShort12(&D_800F0288->unk1C, &D_800E3D88, 0x1000 - D_800F02E8, D_800F02E8, &D_800E3D78);
+        LoadAverageShort12(&D_800F0288->unk14.sv, &D_800E3D80, 0x1000 - D_800F02E8, D_800F02E8, &D_800E3D70);
+        LoadAverageShort12(&D_800F0288->unk1C.sv, &D_800E3D88, 0x1000 - D_800F02E8, D_800F02E8, &D_800E3D78);
         D_800FA500 = D_800F0288->unk6 + ((D_800F02EA - D_800F0288->unk6) * D_800F02E8 >> 12);
     } else {
         D_800E3D70 = D_800E3D80;
