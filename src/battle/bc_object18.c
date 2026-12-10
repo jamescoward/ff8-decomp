@@ -1123,7 +1123,7 @@ s32 func_800D5C0C(s32 a0) {
  * @param a2 Value for offset 8.
  * @param a3 Value for offset 0xC.
  */
-void func_800D5C28(s32 a0, void (*a1)(), void (*a2)(), void (*a3)()) {
+void func_800D5C28(s32 a0, void (*a1)(), void (*a2)(), TSPRT *(*a3)(u32 *, TSPRT *)) {
     s32 entry = (s32)D_80102E78;
     entry += a0 * 20;
     *(s8 *)(entry + 0x10) = -1;
@@ -1131,7 +1131,7 @@ void func_800D5C28(s32 a0, void (*a1)(), void (*a2)(), void (*a3)()) {
     *(u8 *)(entry + 0x12) = 0;
     *(void (**)())entry = a1;
     *(void (**)())(entry + 8) = a2;
-    *(void (**)())(entry + 0xC) = a3;
+    *(TSPRT *(**)(u32 *, TSPRT *))(entry + 0xC) = a3;
 }
 
 void func_800D5C60(RECT *arg0) {

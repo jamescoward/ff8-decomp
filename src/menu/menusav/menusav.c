@@ -21,11 +21,11 @@
 #include "menugrp.h"
 #include "game.h"
 #include "render.h"
+#include "ui/text.h"
 
 #ifdef ADD_OMITTED_INCLUDES
 #include "snd_init.h"
 #include "item.h"
-#include "ui/text.h"
 #include "ui/window.h"
 #endif
 
@@ -316,6 +316,7 @@ extern char D_801EB9E4[];
 extern char D_8005624C[];
 extern char D_80056260[];
 extern u8 D_801EBD3C[];
+extern ST_D_801FAB98 D_801EBD38[2];
 extern u16 D_801EBD4C[];
 extern u16 D_801EBD54[];
 extern D_801EBD5C_Entry D_801EBD5C[];
@@ -344,6 +345,8 @@ s32 writeCardSector(s32, char *, s32, s32, s32);
 static void func_801EAE74(void);
 static void func_801EAE4C(void);
 s32 func_801F6800(u16, s32, s32);
+s32 func_801E6BE0(SaveMenuCtx *ctx, s32 arg1, s32 arg2);
+void func_801E700C(s32 arg0, SaveMenuCtx *ctx);
 void func_801F7954(void);
 void func_801F7928(void);
 void func_801F7A08(void);
@@ -2215,7 +2218,41 @@ INCLUDE_ASM("asm/ovl/menusav/nonmatchings/menusav", func_801E700C); /* 0x184 */
 
 INCLUDE_ASM("asm/ovl/menusav/nonmatchings/menusav", func_801E7190); /* 0xD8 */
 
-INCLUDE_ASM("asm/ovl/menusav/nonmatchings/menusav", func_801E7268); /* 0x158 */
+void func_801E7268(s32 arg0) {
+    SaveMenuCtx *ctx;
+    s32 width;
+
+    // The menu task calls the tick callback with the task pointer and ignores its result.
+    ctx = func_801F179C((MenuTickCallback)func_801E3098, func_801E6BE0);
+    g_gameState.config.flags = 0;
+    g_gameState.config.analogVolume = 2;
+    func_801F798C();
+    func_801F7928();
+    func_801F7954();
+    if (func_801EFFB8() == MENU_TITLE) {
+        func_801F1D34(D_801EBD38);
+        func_801F1DB0(0);
+    }
+    setCdBusyFlag();
+    loadOverlayWithTimCallback(0x10, MENU_SUBOVERLAY_ADDR);
+    if (ctx != NULL) {
+        ctx->showChocoboColumn = 0;
+        func_801E700C(arg0, ctx);
+        ctx->isLoading = 1;
+        ctx->layout = 0;
+        // A label id resolves to a text pointer, but the save menu keeps message fields as s32.
+        width = getFirstLineWidth((u8 *)GetSaveMenuLabel(SAVE_TEXT_NEW_GAME));
+        // CLAMP evaluates its second argument twice, so when the CONTINUE label is wider it is looked up again.
+        width = CLAMP(width, getFirstLineWidth((u8 *)GetSaveMenuLabel(SAVE_TEXT_CONTINUE)), width);
+        ctx->titleMenuX = (384 - width) / 2;
+        func_801E3098(ctx);
+    }
+    g_chocoboWorldChanged = 0;
+    if (GetVideoMode() == MODE_PAL) {
+        g_engine.repeatDelays.b.lo = 13;
+        g_engine.repeatDelays.b.hi = 4;
+    }
+}
 
 /** @brief Call memzero16 with g_gameState and 0x13A. */
 static void func_801E73C0(void) {
@@ -3587,9 +3624,9 @@ INCLUDE_ASM("asm/ovl/menusav/nonmatchings/menusav", func_801E9988); /* 0xA8 */
  * @param a2 String pointer (null to skip rendering).
  * @return Render result from func_801F4274, or a1 if a2 is null.
  */
-s32 func_801E9A30(s32 a0, s32 a1, s32 a2) {
+s32 func_801E9A30(s32 a0, s32 a1, u8 *a2) {
     s32 s0 = a1;
-    if (a2 != 0) {
+    if (a2 != NULL) {
         s32 v0 = measureMessage(a2);
         v0 = func_801F7394((u32)v0 >> 16);
         s0 = func_801F4274(a0, s0, a2, 0xC0, (u32)(0xD8 - v0) >> 1, 0x1000);
