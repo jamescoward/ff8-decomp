@@ -761,6 +761,7 @@ extern u8              D_800E3CF0;
 extern u8              D_800E3CF1;
 extern CVECTOR D_800E3D10;
 extern CVECTOR D_800E3E80;
+extern u8 D_800E3F52;
 extern D_800ECC48_Struct D_800ECC48[];
 extern BattleSystem    D_800ED148;
 extern BattleCmdBuf    D_800EE4C0;

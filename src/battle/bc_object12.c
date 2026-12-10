@@ -70,7 +70,6 @@ extern s16 D_800F1A66;
 extern u16 D_800F1A1A;
 extern u8 D_800F16BD;
 extern u16 D_800F02F4;
-extern u8 D_800E3F52;
 extern u8 D_800F1940[];
 extern s32 D_8013EFD8;
 s32 func_800C0CB8(BattleEffectSlot *, s32);

@@ -38,8 +38,9 @@ typedef struct {
     /** 0x51 */ u8 unk51;
     /** 0x52 */ u8 unk52;
     /** 0x53 */ u8 pad53;
-    /** 0x54 */ u8 unk54[0x15];
-    /** 0x69 */ u8 pad69[3];
+    /** 0x54 */ u8 unk54[0x10];
+    /** 0x64 */ u8 unk64[4];
+    /** 0x68 */ u8 pad68[4];
 } D_80103420_Struct;
 
 extern D_80103420_Struct D_80103420[];
@@ -51,6 +52,8 @@ extern void func_800D0F74(void);
 extern void func_800D0814(s32 arg0, s32 arg1);
 
 void func_800D0760(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+
+s32 func_800CFF7C(s32 a0);
 
 s32 func_800D0EF8(void);
 
