@@ -185,4 +185,8 @@ struct func_800B4E54_arg0;
 
 s32 func_800B44D8(struct func_800B4E54_arg0 *arg0);
 
+struct func_800B8754_entry;
+
+s32 func_800B28C8(struct func_800B8754_entry *arg0);
+
 #endif /* BC_OBJECT9_H */

@@ -94,6 +94,14 @@ typedef struct func_800B4E54_handler {
 #define FUNC_800B9078_DONE 2
 #define FUNC_800B4E54_RESULT_8 8
 #define FUNC_800B4E54_RESULT_15 15
+#define FUNC_800B8754_ENTRY_UNK1_LOW 0x0F
+#define FUNC_800B8754_ENTRY_UNK1_HIGH 0xF0
+#define FUNC_800B8314_RANGE_A_FIRST 1
+#define FUNC_800B8314_RANGE_A_LAST 14
+#define FUNC_800B8314_RANGE_B_FIRST 101
+#define FUNC_800B8314_RANGE_B_LAST 119
+#define FUNC_800B8314_RANGE_C_FIRST 1001
+#define FUNC_800B8314_RANGE_C_LAST 1003
 
 static s32 func_800B9078(func_800B9078_arg0 *arg0);
 static s32 func_800B4E54(func_800B4E54_arg0 *arg0);
@@ -143,6 +151,9 @@ extern s16 D_800F0290[];
 extern func_800B8798_arg0 D_800F02F8;
 extern func_800B88A0_arg0 D_800F0308;
 extern func_800B8754_entry D_800F0408[];
+extern u8 *D_800E3DA0;
+extern u8 D_800E3DA4;
+extern u8 D_800E3DA5;
 extern u8 D_800E3DA6;
 extern s16 D_800F02EA;
 extern s16 D_800F02B8;
@@ -172,7 +183,7 @@ extern s8 D_800F02EC;
 extern s16 D_800F1A1C;
 extern s8 D_800F1A2C;
 
-void func_800B8314(void);
+static s32 func_800B8314(void);
 void func_800B7D58(s16 *arg0, s16 *arg1, float *arg2, s32 arg3);
 s32 func_800B7FD4(s16 arg0, s16 *arg1, s16 *arg2, float *arg3, s32 arg4);
 void func_800BABC0(u8 *arg0, u32 arg1);
@@ -1321,7 +1332,50 @@ static func_800B7C48_vec *func_800B8248(s16 arg0, s16 *arg1, s16 *arg2, s16 *arg
     return arg9;
 }
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object10", func_800B8314);
+static s32 func_800B8314(void) {
+    func_800B8754_entry *entry;
+    s32 count;
+    s32 i;
+    u8 result;
+
+    count = func_800B872C(&D_800F02F8);
+    for (i = 0; i < count; i++) {
+        entry = func_800B87E4(&D_800F02F8);
+        result = entry->unk1 & FUNC_800B8754_ENTRY_UNK1_LOW;
+        if (*D_800E3DA0 < entry->unk1) {
+            if (result == 0) {
+                /**
+                 * The fields from offset 8 on are laid out differently for each
+                 * range of unk2, so each handler reads the record through its own
+                 * view of it.
+                 */
+                if (entry->unk2 >= FUNC_800B8314_RANGE_A_FIRST && entry->unk2 <= FUNC_800B8314_RANGE_A_LAST) {
+                    result = func_800B28C8(entry);
+                } else if (entry->unk2 >= FUNC_800B8314_RANGE_B_FIRST && entry->unk2 <= FUNC_800B8314_RANGE_B_LAST) {
+                    result = func_800B4E54((func_800B4E54_arg0 *)entry);
+                } else if (entry->unk2 >= FUNC_800B8314_RANGE_C_FIRST && entry->unk2 <= FUNC_800B8314_RANGE_C_LAST) {
+                    result = func_800B6764((func_800B6764_arg0 *)entry);
+                }
+                D_800E3DA0++;
+            }
+            if (result == FUNC_800B4E54_RESULT_15) {
+                func_800B8838(&D_800F02F8);
+                D_800E3DA4 = 0;
+                D_800E3DA5 = 0;
+                D_800E3DA0--;
+            } else {
+                *D_800E3DA0 = entry->unk1 & FUNC_800B8754_ENTRY_UNK1_HIGH;
+                entry->unk1 = (entry->unk1 & FUNC_800B8754_ENTRY_UNK1_HIGH) | (result & FUNC_800B8754_ENTRY_UNK1_LOW);
+                D_800E3DA4 = entry->unk2;
+                D_800E3DA5 = entry->unk0;
+            }
+        }
+        if (result != FUNC_800B4E54_RESULT_15) {
+            func_800B8810(&D_800F02F8);
+        }
+    }
+    return 0;
+}
 
 /**
  * @brief Initialize sound system buffers and register playback handler.
