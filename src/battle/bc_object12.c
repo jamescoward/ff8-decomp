@@ -61,10 +61,16 @@ extern EffectStruct *D_800F1A5C;
 extern u8 D_800F1A50;
 extern BattleEffectSlot *D_800F1A60;
 extern u8 *D_800F1A68;
+extern s32 D_800F1A20;
+extern s32 D_800F1A28;
+extern s16 D_800F1A64;
+extern s16 D_800F1A66;
+extern u16 D_800F1A1A;
+extern u8 D_800F16BD;
+extern u16 D_800F02F4;
 extern u8 D_800E3F52;
 extern u8 D_800F1940[];
 s32 func_800C0CB8(BattleEffectSlot *, s32);
-s32 func_800C112C(s16);
 void func_800C15EC(s16, s32);
 s32 func_800C197C(s32, u8 **);
 static void func_800C29C4(BattleEffectSlot *arg0, s32 arg1);
@@ -138,6 +144,12 @@ typedef struct {
     /** 0x00 */ SVECTOR unk0;
     /** 0x08 */ func_800C0DB0_unk8 unk8;
 } func_800C0DB0_work;
+
+typedef struct {
+    /** 0x00 */ struct EffectAttachment unk00;
+    /** 0x14 */ u8 pad14[0x1C - 0x14];
+    /** 0x1C */ SVECTOR unk1C;
+} func_800C112C_unk078;
 
 /**
  * @brief Process render state machine for an entity.
@@ -601,7 +613,125 @@ u8 *func_800C0FD4(u8 *arg0, u16 arg1) {
     return arg0;
 }
 
+#ifdef NON_MATCHING
+s32 func_800C112C(s16 arg0) {
+    func_800C112C_unk078 *attach;
+    SVECTOR vec;
+    s32 i;
+
+    if (arg0 >= 0x78) {
+        return ((s16 *)D_800F1A68)[0x7F - arg0];
+    }
+    if ((u16)arg0 < 8) {
+        return ((s16 *)D_800F1A5C->unk14)[arg0];
+    }
+    // The cases stay out of numeric order because their order sets the block layout.
+    switch (arg0) {
+    case 0x08:
+        return D_800F1A5C->unk2C;
+    case 0x09:
+        return D_800F1A58[6];
+    case 0x0A:
+        return D_800F1A58[7];
+    case 0x0B:
+        return D_800F1A5C->unk2;
+    case 0x0C:
+        return func_80023D04();
+    case 0x0D:
+        return D_800F1A5C->unk24;
+    case 0x0E:
+        return D_800F1A5C->unk26;
+    case 0x0F:
+        return D_800F1A5C->unk28;
+    case 0x10:
+        return D_800F1A20;
+    case 0x11:
+        return D_800F1A28;
+    case 0x12:
+        return D_800F1A64;
+    case 0x13:
+        return D_800F1A66;
+    case 0x14:
+        attach = (func_800C112C_unk078 *)D_800F1A54->unk078;
+        if (attach != NULL) {
+            return attach->unk1C.vx;
+        }
+        break;
+    case 0x15:
+        attach = (func_800C112C_unk078 *)D_800F1A54->unk078;
+        if (attach != NULL) {
+            return attach->unk1C.vy;
+        }
+        break;
+    case 0x16:
+        attach = (func_800C112C_unk078 *)D_800F1A54->unk078;
+        if (attach != NULL) {
+            return attach->unk1C.vz;
+        }
+        break;
+    case 0x17:
+        return D_800F1A54->facing & 0xFFF;
+    case 0x1C:
+        if (D_800F1A54 < &D_800EF2D0[3]) {
+            return ((D_800F1A54->facing & 0xFFF) >= 0x801) << 12;
+        }
+        return 0x800;
+    case 0x18:
+        return D_800F1A24;
+    case 0x19:
+        return func_800BD2EC();
+    case 0x1A:
+        return D_800F1A1A & 0xFFF;
+    case 0x1B:
+        return D_800F1A54 - D_800EF2D0;
+    case 0x1F:
+        return D_800F1A54->unk8;
+    case 0x22:
+        return D_800ED148.unk1308;
+    case 0x23:
+        return D_800F02F4;
+    case 0x24:
+        return D_800F1A54->unk09A;
+    case 0x28:
+        return D_800EEC58 != NULL;
+    case 0x29:
+        return D_800F16BD;
+    case 0x2A:
+        return D_800F1A54->unk026;
+    case 0x2C:
+        // The original reads this halfword signed.
+        return *(s16 *)&D_800F1A54->unk18;
+    case 0x25:
+        return D_800F1A54->unk094;
+    case 0x26:
+        return D_800F1A54->unk096;
+    case 0x27:
+        return D_800F1A54->unk098;
+    case 0x2E:
+        for (i = 0; i < 7; i++) {
+            if ((D_800EF2D0[i].flags & BATTLE_SLOT_FLAG_UNK02) && &D_800EF2D0[i] != D_800F1A54) {
+                if (func_800C5A34(&D_800EF2D0[i], 0x1A, 0x40) != 0) {
+                    return 1;
+                }
+            }
+        }
+        break;
+    case 0x33:
+        return g_battleConfig.battleSceneId;
+    case 0x35:
+        func_800B3960(&D_800EF2D0[D_800F1A24], 0xF1, 0x800, &vec);
+        return vec.vy - D_800EF2D0[D_800F1A24].pos.vy;
+    case 0x36:
+        func_800B3960(&D_800EF2D0[D_800F1A24], 0xF0, 0x800, &vec);
+        return vec.vy - D_800EF2D0[D_800F1A24].pos.vy;
+    case 0x37:
+        return D_800F1A54->flags & BATTLE_SLOT_FLAG_UNK04;
+    }
+    return 0;
+}
+#else
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object12", func_800C112C);
+#endif
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object12", func_800C15EC);
 

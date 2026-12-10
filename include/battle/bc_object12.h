@@ -20,6 +20,7 @@ s32 func_800BF7E8(func_800BF7E8_arg0 *arg0);
 #define FUNC_800BF888_FLAG_UNK08 0x8
 
 u8 *func_800C0134(void);
+
 /**
  * @file
  * @brief Battle animation part lists.
@@ -35,5 +36,7 @@ void func_800BF888(func_800BF888_arg0 *arg0);
 void func_800BFE1C(void *part);
 
 MATRIX *func_800C0AE4(s16 arg0, MATRIX *arg1);
+
+s32 func_800C112C(s16 arg0);
 
 #endif /* BATTLE_BC_OBJECT12_H */

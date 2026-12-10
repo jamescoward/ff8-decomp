@@ -115,6 +115,8 @@ void func_800BD260(void);
 
 s32 func_800BD2D4(void);
 
+s32 func_800BD2EC(void);
+
 s32 func_800BD304(void);
 
 void func_800BD658(void);
