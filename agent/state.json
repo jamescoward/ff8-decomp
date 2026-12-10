@@ -947,11 +947,12 @@
   "updated": "2026-12-02"
  },
  "asm/ovl/battle/nonmatchings/bc_object12/func_800C197C": {
-  "attempts": 1,
-  "best_diff": 302,
+  "attempts": 2,
+  "best_diff": 232,
   "model": "deepseek-v4.1-flash",
   "notes": [
-   "The 64 jump-table cases still match in behaviour but about a third of the instructions differ, mostly extra saved registers and load/scheduling order through every case (target saves six registers, the C needs seven). The portability findings are fixed by giving the callee definitions in bc_object11"
+   "The 64 jump-table cases still match in behaviour but about a third of the instructions differ, mostly extra saved registers and load/scheduling order through every case (target saves six registers, the C needs seven). The portability findings are fixed by giving the callee definitions in bc_object11",
+   "The prologue, switch dispatch and most case bodies now line up; the 232 remaining differences are register allocation and block placement, mainly the 0xA0 case's load order, gcc merging the shared \"+offset; store; return 0\" tails differently, and branch displacement drift (base 842 vs target 845 ins"
   ],
   "status": "stuck",
   "updated": "2026-12-10"
@@ -2282,6 +2283,16 @@
   "status": "matched",
   "updated": "2026-11-28"
  },
+ "asm/ovl/battle/nonmatchings/bc_object18/func_800D636C": {
+  "attempts": 2,
+  "best_diff": 107,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "The diff cannot reach 0 because every scratchpad access is $gp-relative in the original (lbu/lhu/sb at 0x12, 0x14, 0x1C, 0x20, 0x21, 0x2B, 0x2D off $gp) while the C materializes 0x1F800390 through getScratchAddr(0xE4); the rest of the difference is register allocation/scheduling plus one extra `sw z"
+  ],
+  "status": "stuck",
+  "updated": "2026-12-10"
+ },
  "asm/ovl/battle/nonmatchings/bc_object18/func_800D674C": {
   "attempts": 0,
   "notes": [
@@ -2510,14 +2521,15 @@
   "updated": "2026-12-10"
  },
  "asm/ovl/battle/nonmatchings/bc_object20/func_800DADB4": {
-  "attempts": 1,
-  "best_diff": 124,
+  "attempts": 2,
+  "best_diff": 188,
   "model": "deepseek-v4.1-flash",
   "notes": [
-   "The remaining diff is register allocation: the target keeps arg0 in t0 with stack spills and keeps the masked selection bits in s8, while every C variant put arg0 in s8 and spilled the bits. I tried explicit bit variables, local pointer copies, array-indexed and pointer-walking loops, and different "
+   "The remaining diff is register allocation: the target keeps arg0 in t0 with stack spills and keeps the masked selection bits in s8, while every C variant put arg0 in s8 and spilled the bits. I tried explicit bit variables, local pointer copies, array-indexed and pointer-walking loops, and different ",
+   "Fills the seven 0x10-byte display entries from two selection bitmasks, taking each entry's position from a buffer for the active bits and looking up names for the first three, then reports a count change, adjusts the two row counts to a minimum of three, and adds the resulting vertical offset to eac"
   ],
-  "status": "stuck",
-  "updated": "2026-12-02"
+  "status": "nonmatching",
+  "updated": "2026-12-10"
  },
  "asm/ovl/battle/nonmatchings/bc_object20/func_800DB140": {
   "attempts": 1,
