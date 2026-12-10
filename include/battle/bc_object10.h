@@ -34,6 +34,18 @@ typedef struct func_800B8754_entry {
     /** 0x08 */ SoundCmd unk8;
 } func_800B8754_entry;
 
+typedef struct func_800B4E54_arg0 {
+    /** 0x00 */ u8 unk0;
+    /** 0x01 */ u8 unk1;
+    /** 0x02 */ s16 unk2;
+    /** 0x04 */ BattleEntity *unk4;
+    /** 0x08 */ s16 unk8;
+    /** 0x0A */ union {
+        /** 0x0A */ s16 unkA;
+        /** 0x0A */ u8 byte[2];
+    } unkA;
+} func_800B4E54_arg0;
+
 typedef struct func_800B8798_arg0 {
     /** 0x00 */ func_800B88A0_arg0 *unk0;
     /** 0x04 */ func_800B8A98_Node *unk4;
@@ -73,6 +85,7 @@ void func_800B56B8(struct BattleEffectSlot *a0);
 void func_800B5C10(struct BattleEffectSlot *a0, s32 a1);
 void func_800B5C70(struct BattleEffectSlot *a0, s32 a1, s32 a2);
 u8 *func_800B84C8(void);
+void *func_800B853C(void *task);
 
 s32 func_800B51F8(VECTOR *arg0, MATRIX *arg1);
 

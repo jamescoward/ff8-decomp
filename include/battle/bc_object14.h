@@ -39,6 +39,10 @@ void func_800C4D70(D_800F16A4_Struct *arg0, u8 arg1);
 
 s32 func_800C5A94(s32 arg0, s32 arg1);
 
+struct func_800B4E54_arg0;
+
+s32 func_800C5B88(struct func_800B4E54_arg0 *a0);
+
 void func_800C5BC8(BattleEffectSlot *arg0);
 
 void func_800C5E68(BattleEffectSlot *arg0);

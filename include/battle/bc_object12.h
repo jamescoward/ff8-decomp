@@ -38,4 +38,8 @@ void func_800BFE1C(void *part);
 
 MATRIX *func_800C0AE4(s16 arg0, MATRIX *arg1);
 
+struct func_800B4E54_arg0;
+
+s32 func_800BF5C4(struct func_800B4E54_arg0 *arg0);
+
 #endif /* BATTLE_BC_OBJECT12_H */

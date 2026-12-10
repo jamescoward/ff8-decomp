@@ -84,9 +84,21 @@ typedef struct {
     /** 0x0E */ s16 unkE;
 } func_800B9078_arg0;
 
+typedef struct func_800B4E54_handler {
+    /** 0x00 */ u8 pad0[0xD];
+    /** 0x0D */ u8 unkD;
+    /** 0x0E */ u8 padE[2];
+    /** 0x10 */ func_800B4E54_arg0 *unk10;
+} func_800B4E54_handler;
+
 #define FUNC_800B9078_DONE 2
+#define FUNC_800B4E54_RESULT_8 8
+#define FUNC_800B4E54_RESULT_15 15
 
 static s32 func_800B9078(func_800B9078_arg0 *arg0);
+static s32 func_800B4E54(func_800B4E54_arg0 *arg0);
+s32 func_800B4A74(func_800B4E54_handler *arg0);
+s32 func_800B4BAC(func_800B4E54_handler *arg0);
 
 #define D_800EF828_COUNT 2
 #define D_800F0290_CLEAR_COUNT 8
@@ -95,6 +107,7 @@ static s32 func_800B9078(func_800B9078_arg0 *arg0);
 #define D_800EEC5C_FLAG_20 0x20
 #define FUNC_800B51F8_UNK10001 10001
 #define FUNC_800B6AF4_ARG3_UNKFB 0xFB
+#define FUNC_800B4E54_UNK8_FLAG_1000000 0x1000000
 #define FUNC_800B6334_UNK0_FLAG_4 0x4
 #define FUNC_800B6334_UNK0_FLAG_800 0x800
 #define FUNC_800B6334_UNK0_FLAG_1000 0x1000
@@ -169,6 +182,7 @@ void *func_8013E000(s32);
 void func_800B5748(BattleEffectSlot *arg0, s32 arg1);
 static void func_800B59CC(BattleEffectSlot *arg0, s32 arg1);
 static void func_800B6858(s32 arg0);
+static s32 func_800B555C(u16 arg0, u32 arg1);
 static func_800B7C48_vec *func_800B8248(s16 arg0, s16 *arg1, s16 *arg2, s16 *arg3, s16 *arg4, s32 arg5,
                                          float *arg6, float *arg7, float *arg8, func_800B7C48_vec *arg9);
 
@@ -308,7 +322,6 @@ typedef struct func_800B6764_handler {
 
 s32 func_800B6584(func_800B6764_handler *arg0);
 s32 func_800B66E0(func_800B6764_handler *arg0);
-void *func_800B853C(void *task);
 
 typedef struct func_800BAAC8_entry {
     /** 0x00 */ u8 pad0[0xC];
@@ -377,7 +390,109 @@ void func_800B4DE8(s32 arg0, s32 arg1, s32 arg2) {
     func_800B56B8(effectSlot);
 }
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object10", func_800B4E54);
+static s32 func_800B4E54(func_800B4E54_arg0 *arg0) {
+    func_800B4E54_handler *handler;
+    BattleEffectSlot *slot;
+    s32 flags;
+    s32 mask;
+    s32 i;
+
+    switch (arg0->unk2) {
+    case 102:
+        handler = func_800B853C(func_800B42B4);
+        handler->unkD = 0;
+        handler->unk10 = arg0;
+        return FUNC_800B4E54_RESULT_8;
+    case 103:
+        func_800B44D8(arg0);
+        return FUNC_800B4E54_RESULT_15;
+    case 104:
+        return func_800BF5C4(arg0);
+    case 105:
+        slot = &D_800EF2D0[arg0->unk8];
+        if (slot->flags & BATTLE_SLOT_FLAG_UNK02) {
+            slot->flags |= BATTLE_SLOT_FLAG_UNK10;
+            handler = func_800B853C(func_800B4920);
+            handler->unkD = 0;
+            handler->unk10 = arg0;
+            return FUNC_800B4E54_RESULT_8;
+        }
+        return FUNC_800B4E54_RESULT_15;
+    case 101:
+    default:
+        break;
+    case 106:
+        func_800B5C10(&D_800EF2D0[arg0->unk8], 0);
+        func_800C2AB0(&D_800EF2D0[arg0->unk8], 3);
+        return FUNC_800B4E54_RESULT_15;
+    case 110:
+        func_800B4DE8(arg0->unk8, 0x17, 1);
+        return FUNC_800B4E54_RESULT_15;
+    case 114:
+        func_800B4DE8(arg0->unk8, 0x17, 0);
+        return FUNC_800B4E54_RESULT_15;
+    case 111:
+        func_800C2AB0(&D_800EF2D0[arg0->unk8], arg0->unkA.unkA);
+        return FUNC_800B4E54_RESULT_15;
+    case 112:
+        return func_800C5B88(arg0);
+    case 108:
+        for (i = 0; i < 3; i++) {
+            slot = &D_800EF2D0[i];
+            if (slot->flags & BATTLE_SLOT_FLAG_UNK02) {
+                func_800B4DE8(i, 0x18, 1);
+            } else {
+                slot->unk8 |= FUNC_800B4E54_UNK8_FLAG_1000000;
+            }
+        }
+        return FUNC_800B4E54_RESULT_15;
+    case 109:
+        for (i = 0; i < 3; i++) {
+            slot = &D_800EF2D0[i];
+            if (slot->flags & BATTLE_SLOT_FLAG_UNK02) {
+                func_800B4DE8(i, 0x18, 0);
+            } else {
+                slot->unk8 &= ~FUNC_800B4E54_UNK8_FLAG_1000000;
+            }
+        }
+        return FUNC_800B4E54_RESULT_15;
+    case 116:
+        handler = func_800B853C(func_800B4A74);
+        handler->unkD = 0;
+        handler->unk10 = arg0;
+        return FUNC_800B4E54_RESULT_8;
+    case 113:
+        handler = func_800B853C(func_800B49D8);
+        handler->unk10 = arg0;
+        return FUNC_800B4E54_RESULT_8;
+    case 115:
+        handler = func_800B853C(func_800B4BAC);
+        handler->unk10 = arg0;
+        return FUNC_800B4E54_RESULT_8;
+    case 117:
+        slot = &D_800EF2D0[arg0->unk8];
+        func_800B5C70(slot, arg0->unk4->statusBackup, arg0->unk4->flagsBackup);
+        func_800B56B8(slot);
+        return FUNC_800B4E54_RESULT_15;
+    case 118:
+    case 119:
+        slot = &D_800EF2D0[arg0->unk8];
+        flags = slot->unk8;
+        if (arg0->unk2 == 118) {
+            mask = func_800B555C(1 << arg0->unkA.byte[0], 0);
+        } else {
+            mask = func_800B555C(0, 1 << arg0->unkA.byte[0]);
+        }
+        flags &= ~mask;
+        if (arg0->unkA.byte[1] != 0) {
+            flags |= mask;
+        }
+        func_800B5C10(slot, flags);
+        func_800B56B8(slot);
+        return FUNC_800B4E54_RESULT_15;
+    }
+    return FUNC_800B4E54_RESULT_15;
+}
 
 s32 func_800B51F8(VECTOR *arg0, MATRIX *arg1) {
     // The declaration order is what puts the three vectors at the stack offsets the original uses.
