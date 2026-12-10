@@ -17,13 +17,8 @@ extern u8 D_800F16B8;
 extern u8 D_800F16BA;
 extern EffectPart *D_800F16A8;
 extern BattleEffectSlot *D_800F16AC;
-typedef union {
-    u16 hw;
-    u8 b[2];
-} D_800F02F4_Type;
 
 extern u8 D_800F02EC;
-extern D_800F02F4_Type D_800F02F4;
 extern u16 D_800F02E8;
 extern u8 D_800F16B4[];
 extern u8 D_800F16BC[];

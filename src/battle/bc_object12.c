@@ -55,12 +55,17 @@
 #define FUNC_800C0DB0_ANGLE_800 0x800
 #define FUNC_800C0DB0_ANGLE_MASK 0xFFF
 
+typedef union {
+    /** 0x00 */ u8 *bytes;
+    /** 0x00 */ s16 *halfs;
+} func_800C112C_table;
+
 extern BattleEffectSlot *D_800F1A54;
 extern u8 *D_800F1A58;
 extern EffectStruct *D_800F1A5C;
 extern u8 D_800F1A50;
 extern BattleEffectSlot *D_800F1A60;
-extern u8 *D_800F1A68;
+extern func_800C112C_table D_800F1A68;
 extern u8 D_800E3F52;
 extern u8 D_800F1940[];
 s32 func_800C0CB8(BattleEffectSlot *, s32);
@@ -138,6 +143,12 @@ typedef struct {
     /** 0x00 */ SVECTOR unk0;
     /** 0x08 */ func_800C0DB0_unk8 unk8;
 } func_800C0DB0_work;
+
+typedef struct {
+    /** 0x00 */ struct EffectAttachment unk00;
+    /** 0x14 */ SVECTOR unk14;
+    /** 0x1C */ SVECTOR unk1C;
+} func_800C112C_unk078;
 
 /**
  * @brief Process render state machine for an entity.
@@ -601,7 +612,129 @@ u8 *func_800C0FD4(u8 *arg0, u16 arg1) {
     return arg0;
 }
 
+#ifdef NON_MATCHING
+s32 func_800C112C(s16 arg0) {
+    SVECTOR vec;
+    func_800C112C_unk078 *attach;
+    s16 *table;
+    s32 index;
+    s32 i;
+
+    if (arg0 >= 120) {
+        index = 127 - arg0;
+        table = D_800F1A68.halfs;
+        return table[index];
+    }
+    if ((u16)arg0 < 8) {
+        return D_800F1A5C->unk14.halfs[arg0];
+    }
+    switch (arg0) {
+    case 8:
+        return D_800F1A5C->unk2C;
+    case 9:
+        return D_800F1A58[6];
+    case 10:
+        return D_800F1A58[7];
+    case 11:
+        return D_800F1A5C->unk2;
+    case 12:
+        return func_80023D04();
+    case 13:
+        return D_800F1A5C->unk24;
+    case 14:
+        return D_800F1A5C->unk26;
+    case 15:
+        return D_800F1A5C->unk28;
+    case 16:
+        return D_800F1A20;
+    case 17:
+        return D_800F1A28;
+    case 18:
+        return D_800F1A64;
+    case 19:
+        return D_800F1A66;
+    case 20:
+        attach = (func_800C112C_unk078 *)D_800F1A54->unk078;
+        if (attach != NULL) {
+            return attach->unk1C.vx;
+        }
+        return 0;
+    case 21:
+        attach = (func_800C112C_unk078 *)D_800F1A54->unk078;
+        if (attach != NULL) {
+            return attach->unk1C.vy;
+        }
+        return 0;
+    case 22:
+        attach = (func_800C112C_unk078 *)D_800F1A54->unk078;
+        if (attach != NULL) {
+            return attach->unk1C.vz;
+        }
+        return 0;
+    case 23:
+        return D_800F1A54->facing & FUNC_800C0DB0_ANGLE_MASK;
+    case 28:
+        if (D_800F1A54 < &D_800EF2D0[3]) {
+            return ((D_800F1A54->facing & FUNC_800C0DB0_ANGLE_MASK) >= 0x801) << 12;
+        }
+        return 0x800;
+    case 24:
+        return D_800F1A24;
+    case 25:
+        return func_800BD2EC();
+    case 26:
+        return D_800F1A1A & FUNC_800C0DB0_ANGLE_MASK;
+    case 27:
+        return D_800F1A54 - D_800EF2D0;
+    case 31:
+        return D_800F1A54->unk8;
+    case 34:
+        return D_800ED148.unk1308;
+    case 35:
+        return D_800F02F4.hw;
+    case 36:
+        return D_800F1A54->unk09A;
+    case 40:
+        return D_800EEC58 != NULL;
+    case 41:
+        return D_800F16BD;
+    case 42:
+        return D_800F1A54->unk026;
+    case 44:
+        // The original loads this halfword as signed; the field is unsigned for its other users.
+        return (s16)D_800F1A54->unk18;
+    case 37:
+        return D_800F1A54->unk094;
+    case 38:
+        return D_800F1A54->unk096;
+    case 39:
+        return D_800F1A54->unk098;
+    case 46:
+        for (i = 0; i < 7; i++) {
+            if ((D_800EF2D0[i].flags & BATTLE_SLOT_FLAG_UNK02) && &D_800EF2D0[i] != D_800F1A54) {
+                if (func_800C5A34(&D_800EF2D0[i], 26, 64) != 0) {
+                    return 1;
+                }
+            }
+        }
+        return 0;
+    case 51:
+        return g_battleConfig.battleSceneId;
+    case 53:
+        func_800B3960(&D_800EF2D0[D_800F1A24], 0xF1, 0x800, &vec);
+        return vec.vy - D_800EF2D0[D_800F1A24].pos.vy;
+    case 54:
+        func_800B3960(&D_800EF2D0[D_800F1A24], 0xF0, 0x800, &vec);
+        return vec.vy - D_800EF2D0[D_800F1A24].pos.vy;
+    case 55:
+        return D_800F1A54->flags & BATTLE_SLOT_FLAG_UNK04;
+    }
+    return 0;
+}
+
+#else
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object12", func_800C112C);
+#endif
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object12", func_800C15EC);
 
@@ -623,10 +756,10 @@ void func_800C26B0(BattleEffectSlot *arg0) {
     table = arg0->unk060.mesh->unk00C.u;
     if (entity->unk2B != 0 && !(arg0->unk02 & FUNC_800C26B0_SLOT_FLAG_UNK08)) {
         start = (s32)table + table[entity->unk2B];
-        D_800F1A68 = entity->unk30;
+        D_800F1A68.bytes = entity->unk30;
         func_800C2CBC(start, func_800C197C, func_800C112C, func_800C15EC);
     }
-    D_800F1A68 = D_800F1A5C->unk4;
+    D_800F1A68.bytes = D_800F1A5C->unk4;
     do {
         entity = D_800F1A5C;
         table = arg0->unk060.mesh->unk00C.u;

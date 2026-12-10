@@ -40,8 +40,20 @@ typedef struct func_800B8798_arg0 {
     /** 0x0C */ s16 unkC;
 } func_800B8798_arg0;
 
+typedef union {
+    /** 0x00 */ u16 hw;
+    /** 0x00 */ u8 b[2];
+} D_800F02F4_Type;
+
 extern u8 *D_800F085C;
 extern u8 D_800F1A24;
+extern D_800F02F4_Type D_800F02F4;
+extern s32 D_800F1A20;
+extern s32 D_800F1A28;
+extern u16 D_800F1A1A;
+extern s16 D_800F1A64;
+extern s16 D_800F1A66;
+extern u8 D_800F16BD;
 extern SVECTOR D_800E3D70;
 extern SVECTOR D_800E3D78;
 extern func_800B7C48_vec D_800F02C0;

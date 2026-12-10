@@ -112,7 +112,6 @@ extern func_800B7C48_entry *D_800F0288;
 extern s32 D_800F02F0;
 extern s16 D_800F02E8;
 extern s8 D_800F02EC;
-extern u16 D_800F02F4;
 extern s16 D_800F1A1C;
 extern s8 D_800F1A2C;
 
@@ -938,7 +937,7 @@ void func_800B789C(u16 *arg0, s32 arg1) {
             arg1 &= 7;
             // arg0 holds a halfword count, then byte offsets to halfword tables.
             base = (s16 *)((u8 *)arg0 + arg0[idx + 1]);
-            if ((D_800F02F4 & 0xFF00) == 0) {
+            if ((D_800F02F4.hw & 0xFF00) == 0) {
                 D_800EF724 |= D_800EF724_FLAG_8000;
             }
             task = func_800B2A84(&D_800F0278, func_800B724C);
@@ -957,7 +956,7 @@ void func_800B789C(u16 *arg0, s32 arg1) {
                 entry->unkC = 0;
                 D_800F02E8 = 0;
                 entry->unk10 = base + base[arg1];
-                D_800F02F4 |= 1 << arg1;
+                D_800F02F4.hw |= 1 << arg1;
             }
         }
     }
@@ -968,11 +967,11 @@ void func_800B79B8(void) {
         func_800C3B6C();
     }
     func_800B2B68(&D_800F0278);
-    if (D_800F02F4 != 0 && !(D_800EF724 & D_800EF724_FLAG_8000) && func_800CECC8() == 1) {
+    if (D_800F02F4.hw != 0 && !(D_800EF724 & D_800EF724_FLAG_8000) && func_800CECC8() == 1) {
         D_800F02E8 = 0x1000;
     }
     if (D_800F02E8 == 0) {
-        if (D_800F02F4 & ~D_800F02F4_FLAG_2000) {
+        if (D_800F02F4.hw & ~D_800F02F4_FLAG_2000) {
             D_800F02B0 = D_800F0288->unk14;
             D_800E3D70 = D_800F02B0;
             D_800F02A8 = D_800F0288->unk1C;
@@ -1002,7 +1001,7 @@ void func_800B7C48(void) {
     for (i = 0; i < D_800F0290_CLEAR_COUNT; i++) {
         D_800F0290[i] = 0;
     }
-    D_800F02F4 = 0;
+    D_800F02F4.hw = 0;
     D_800F0288 = NULL;
     D_800F02E8 = 0x1000;
     D_800F1A1C = 0;
