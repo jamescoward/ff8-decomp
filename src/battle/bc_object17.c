@@ -2,6 +2,9 @@
 #include "ui/icon.h"
 #include "ui/text.h"
 #include "ui/window.h"
+#include "ui/dialog.h"
+#include "input/gamepad.h"
+#include "input/vibration.h"
 #include "psxsdk/libapi.h"
 #include "psxsdk/libetc.h"
 #include "battle.h"
@@ -10,6 +13,7 @@
 #include "battle/bc_object16.h"
 #include "battle/bc_object18.h"
 #include "battle/bc_object20.h"
+#include "battle/bc_object21.h"
 #include "btl_anim.h"
 #include "character.h"
 #include "game.h"
@@ -41,7 +45,16 @@ typedef struct {
     /** 0x1E */ u16 unk1E;
 } func_800D13CC_scratch;
 
+typedef struct {
+    /** 0x00 */ u8 pad0[0x1E];
+    /** 0x1E */ u16 unk1E;
+    /** 0x20 */ u8 pad20[0xE];
+    /** 0x2E */ u8 unk2E;
+} func_800D09F0_scratch;
+
 #define FUNC_800D0EF8_FLAG_1E_10 0x10
+
+#define FUNC_800D09F0_FLAG_1E_80 0x80
 
 #define FUNC_800D13CC_FLAG_1E_40 0x40
 
@@ -404,12 +417,8 @@ extern u8 D_800FB440[];
  *
  * Stores a0 to D_800FB440, calls func_800CF3F0 with a1, func_800CF40C
  * with a2, then polls func_800CF3FC in a loop until it returns 0.
- *
- * @param a0 Pointer to store in D_800FB440.
- * @param a1 First init parameter.
- * @param a2 Second init parameter.
  */
-void func_800D0714(s32 a0, s32 a1, s32 a2) {
+void func_800D0714(s32 a0, DISPENV *a1, DRAWENV *a2) {
     *(s32 *)D_800FB440 = a0;
     func_800CF3F0(a1);
     func_800CF40C(a2);
@@ -504,7 +513,40 @@ void func_800D0970(P_TAG *arg0, DRAWENV *arg1, s32 arg2) {
     func_800DAA30(D_800EF724);
 }
 
+#ifdef NON_MATCHING
+void func_800D09F0(s32 arg0, DISPENV *arg1, DRAWENV *arg2, DRAWENV *arg3) {
+    func_800D09F0_scratch *spad;
+
+    spad = (func_800D09F0_scratch *)getScratchAddr(0xE4);
+    g_activeDrawEnv = arg2;
+    if (arg0 == 0) {
+        arg0 = 1;
+    }
+    func_800D0714(arg0, arg1, arg3);
+    if (getOpenDialogScale(3) == ONE) {
+        getDialogRect(3, &D_800FB420);
+        spad->unk2E = 1;
+    } else {
+        spad->unk2E = 0;
+    }
+    func_800DDEE0();
+    if (spad->unk1E & FUNC_800D09F0_FLAG_1E_80) {
+        startVibration(g_unpauseVibrationPattern, 1, 1);
+        spad->unk1E &= ~FUNC_800D09F0_FLAG_1E_80;
+    }
+    if (D_800FB42C == 0) {
+        stepVibrations();
+    } else {
+        EnterCriticalSection();
+        SetVibrationIntensity(0, 0, 0);
+        ExitCriticalSection();
+    }
+    PutDrawEnv(arg2);
+    swapDisplayList();
+}
+#else
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object17", func_800D09F0);
+#endif
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object17", func_800D0B0C);
 

@@ -576,15 +576,16 @@
   "updated": "2026-12-01"
  },
  "asm/ovl/battle/nonmatchings/bc_object11/func_800BC060": {
-  "attempts": 2,
-  "best_diff": 38,
+  "attempts": 4,
+  "best_diff": 90,
   "model": "deepseek-v4.1-flash",
   "notes": [
    "out of time before round 3",
-   "The C is one-for-one with the asm in instruction count (214 each); what differs is register naming (flags/i land in s3/s4 the other way round) and the base gcc picks for the two loop induction pointers, so the same stores come out at positive offsets in the target and at negative offsets from a bias"
+   "The C is one-for-one with the asm in instruction count (214 each); what differs is register naming (flags/i land in s3/s4 the other way round) and the base gcc picks for the two loop induction pointers, so the same stores come out at positive offsets in the target and at negative offsets from a bias",
+   "out of time before round 2"
   ],
   "status": "stuck",
-  "updated": "2026-12-09"
+  "updated": "2026-12-10"
  },
  "asm/ovl/battle/nonmatchings/bc_object11/func_800BC3B8": {
   "attempts": 1,
@@ -944,6 +945,18 @@
   ],
   "status": "stuck",
   "updated": "2026-12-02"
+ },
+ "asm/ovl/battle/nonmatchings/bc_object12/func_800C197C": {
+  "attempts": 3,
+  "best_diff": 89,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "The 64 jump-table cases still match in behaviour but about a third of the instructions differ, mostly extra saved registers and load/scheduling order through every case (target saves six registers, the C needs seven). The portability findings are fixed by giving the callee definitions in bc_object11",
+   "The prologue, switch dispatch and most case bodies now line up; the 232 remaining differences are register allocation and block placement, mainly the 0xA0 case's load order, gcc merging the shared \"+offset; store; return 0\" tails differently, and branch displacement drift (base 842 vs target 845 ins",
+   "The 0xA3 case is the only real difference left: the C caches D_800F1A5C in s0 and branches to the shared flag store, while the target reloads its %hi through v0 on both paths (target 845 instructions, C 843). The rest of the 89-instruction diff is branch-displacement drift plus the permuter's local-"
+  ],
+  "status": "stuck",
+  "updated": "2026-12-10"
  },
  "asm/ovl/battle/nonmatchings/bc_object12/func_800C26B0": {
   "attempts": 1,
@@ -1756,14 +1769,15 @@
   "updated": "2026-11-29"
  },
  "asm/ovl/battle/nonmatchings/bc_object17/func_800D09F0": {
-  "attempts": 1,
-  "best_diff": 0,
+  "attempts": 2,
+  "best_diff": 23,
   "model": "deepseek-v4.1-flash",
   "notes": [
-   "A byte-identical version exists (permuter/func_800D09F0/base_match_trick.c), but it only reaches 0 because it reads the same control halfword through three different scratchpad view bases (getScratchAddr(0xE4), (0xE8), (0xEB)); without that, gcc 2.7.2 keeps the 0x1F800390 view base in a callee-saved"
+   "A byte-identical version exists (permuter/func_800D09F0/base_match_trick.c), but it only reaches 0 because it reads the same control halfword through three different scratchpad view bases (getScratchAddr(0xE4), (0xE8), (0xEB)); without that, gcc 2.7.2 keeps the 0x1F800390 view base in a callee-saved",
+   "Sets up the draw and display environments for a battle frame, copies the open dialog rectangle and a scratchpad flag when the dialog is at normal scale, runs vibration handling, then submits the draw environment and swaps the display list."
   ],
-  "status": "stuck",
-  "updated": "2026-11-30"
+  "status": "nonmatching",
+  "updated": "2026-12-10"
  },
  "asm/ovl/battle/nonmatchings/bc_object17/func_800D0B0C": {
   "attempts": 0,
@@ -2270,6 +2284,17 @@
   "status": "matched",
   "updated": "2026-11-28"
  },
+ "asm/ovl/battle/nonmatchings/bc_object18/func_800D636C": {
+  "attempts": 3,
+  "best_diff": 107,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "The diff cannot reach 0 because every scratchpad access is $gp-relative in the original (lbu/lhu/sb at 0x12, 0x14, 0x1C, 0x20, 0x21, 0x2B, 0x2D off $gp) while the C materializes 0x1F800390 through getScratchAddr(0xE4); the rest of the difference is register allocation/scheduling plus one extra `sw z",
+   "Every scratchpad access is $gp-relative in the original (0x12, 0x14, 0x1C, 0x20, 0x21, 0x2B, 0x2D off $gp), which C cannot produce through getScratchAddr(0xE4), so the 107-instruction diff is register allocation, scheduling and the scratchpad base; the C follows every asm path, call and store, and e"
+  ],
+  "status": "stuck",
+  "updated": "2026-12-10"
+ },
  "asm/ovl/battle/nonmatchings/bc_object18/func_800D674C": {
   "attempts": 0,
   "notes": [
@@ -2465,15 +2490,16 @@
   "updated": "2026-11-29"
  },
  "asm/ovl/battle/nonmatchings/bc_object20/func_800DA778": {
-  "attempts": 2,
-  "best_diff": 82,
+  "attempts": 3,
+  "best_diff": 70,
   "model": "deepseek-v4.1-flash",
   "notes": [
    "The code sequence matches the target instruction for instruction, but gcc allocates `end` to t6, `first` to t4 and `&arg1[i]` to t5 instead of the target's t4/t5/t6, and schedules `first = -1` at function entry rather than in the branch delay slot. Reordering declarations, moving `end`/`i` into the ",
-   "the control flow and instruction sequence now line up with the target (131 target vs 133 base instructions), but gcc still assigns `i`, `end`, `node` and `&arg1[first]` to different registers than the original (base t1/t7/t4/a3 vs target a3/t4/t3/t9). Tried while/for/do-while forms, m2c-style goto, "
+   "the control flow and instruction sequence now line up with the target (131 target vs 133 base instructions), but gcc still assigns `i`, `end`, `node` and `&arg1[first]` to different registers than the original (base t1/t7/t4/a3 vs target a3/t4/t3/t9). Tried while/for/do-while forms, m2c-style goto, ",
+   "Builds a binary tree over a bitmask-selected range of indexed entries, joins the extreme leaves, and returns the first selected index or -1."
   ],
-  "status": "stuck",
-  "updated": "2026-12-09"
+  "status": "nonmatching",
+  "updated": "2026-12-10"
  },
  "asm/ovl/battle/nonmatchings/bc_object20/func_800DA984": {
   "attempts": 1,
@@ -2486,24 +2512,26 @@
   "updated": "2026-11-29"
  },
  "asm/ovl/battle/nonmatchings/bc_object20/func_800DAA30": {
-  "attempts": 2,
-  "best_diff": 0,
+  "attempts": 4,
+  "best_diff": 87,
   "model": "deepseek-v4.1-flash",
   "notes": [
+   "out of time before round 2",
    "out of time before round 2"
   ],
   "status": "stuck",
-  "updated": "2026-12-02"
+  "updated": "2026-12-10"
  },
  "asm/ovl/battle/nonmatchings/bc_object20/func_800DADB4": {
-  "attempts": 1,
-  "best_diff": 124,
+  "attempts": 2,
+  "best_diff": 188,
   "model": "deepseek-v4.1-flash",
   "notes": [
-   "The remaining diff is register allocation: the target keeps arg0 in t0 with stack spills and keeps the masked selection bits in s8, while every C variant put arg0 in s8 and spilled the bits. I tried explicit bit variables, local pointer copies, array-indexed and pointer-walking loops, and different "
+   "The remaining diff is register allocation: the target keeps arg0 in t0 with stack spills and keeps the masked selection bits in s8, while every C variant put arg0 in s8 and spilled the bits. I tried explicit bit variables, local pointer copies, array-indexed and pointer-walking loops, and different ",
+   "Fills the seven 0x10-byte display entries from two selection bitmasks, taking each entry's position from a buffer for the active bits and looking up names for the first three, then reports a count change, adjusts the two row counts to a minimum of three, and adds the resulting vertical offset to eac"
   ],
-  "status": "stuck",
-  "updated": "2026-12-02"
+  "status": "nonmatching",
+  "updated": "2026-12-10"
  },
  "asm/ovl/battle/nonmatchings/bc_object20/func_800DB140": {
   "attempts": 1,
@@ -2615,14 +2643,15 @@
   "updated": "2026-12-03"
  },
  "asm/ovl/battle/nonmatchings/bc_object20/func_800DC9E4": {
-  "attempts": 2,
-  "best_diff": 0,
+  "attempts": 3,
+  "best_diff": 5,
   "model": "deepseek-v4.1-flash",
   "notes": [
-   "out of time before round 2"
+   "out of time before round 2",
+   "Turns on the bits of a 7-bit mask, GTE-transforms each selected battle effect slot's stored short vector, and writes the source vector, the projected screen position and the negated transformed depth into two caller arrays."
   ],
-  "status": "stuck",
-  "updated": "2026-11-29"
+  "status": "nonmatching",
+  "updated": "2026-12-10"
  },
  "asm/ovl/battle/nonmatchings/bc_object20/func_800DCAA0": {
   "attempts": 3,

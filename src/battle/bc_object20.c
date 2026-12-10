@@ -52,7 +52,12 @@ extern s32 D_800EC9FC;
 
 typedef struct {
     /** 0x00 */ u8 *unk00;
-    /** 0x04 */ u8 pad04[0xA];
+    /** 0x04 */ s16 unk04;
+    /** 0x06 */ s16 unk06;
+    /** 0x08 */ s16 unk08;
+    /** 0x0A */ s16 unk0A;
+    /** 0x0C */ u8 unk0C;
+    /** 0x0D */ u8 unk0D;
     /** 0x0E */ u8 unk0E;
     /** 0x0F */ u8 pad0F;
 } D_801030F0_entry;
@@ -98,6 +103,18 @@ typedef struct {
     /** 0x2B */ u8 unk2B;
 } func_800DBF9C_scratch;
 
+typedef struct {
+    /** 0x00 */ s8 unk00;
+    /** 0x01 */ s8 unk01;
+    /** 0x02 */ s8 unk02;
+    /** 0x03 */ s8 unk03;
+} func_800DA778_node;
+
+typedef struct {
+    /** 0x00 */ s16 unk00;
+    /** 0x02 */ u8 pad02[6];
+} func_800DA778_entry;
+
 typedef union {
     /** 0x00 */ s32 word;
     /** 0x00 */ DVECTOR xy;
@@ -136,6 +153,12 @@ typedef struct {
     /** 0x3C */ u8 pad3C[0xA];
     /** 0x46 */ s16 unk46;
 } func_800DBCBC_scratch;
+
+typedef struct {
+    /** 0x00 */ u8 pad00[0x14];
+    /** 0x14 */ SVECTOR unk14;
+    /** 0x1C */ u8 pad1C[0x9C - 0x1C];
+} func_800DC9E4_slot;
 
 void func_800DADB4(D_80103248_entry *arg0, u16 arg1);
 void func_800DC41C(s32 arg0, u32 arg1, u8 arg2, s32 arg3, s32 arg4, s32 arg5);
@@ -290,7 +313,91 @@ s32 func_800DA744(s32 val) {
     goto top;
 }
 
+#ifdef NON_MATCHING
+s32 func_800DA778(func_800DA778_node *arg0, func_800DA778_entry *arg1, u32 arg2, u32 arg3) {
+    u32 i;
+    s32 first;
+    s32 node;
+    s32 child;
+    s32 next;
+    u32 end;
+    u16 mask;
+    u32 flag;
+    s32 key;
+
+    end = (arg3 >> 16) & 0xFF;
+    flag = arg3 >> 31;
+    mask = arg2 & 0xFFFF;
+    first = -1;
+    if ((mask & (arg2 >> 16)) != 0) {
+        for (i = arg3 & 0xFF; i < end; i++) {
+            if ((mask >> i) & 1) {
+                first = i;
+                break;
+            }
+        }
+        i++;
+        for (; i < end; i++) {
+            key = arg1[i].unk00;
+            node = first;
+            if ((mask >> i) & 1) {
+                if (key < arg1[first].unk00) {
+                    while (1) {
+                        child = arg0[node].unk00;
+                        if (child == -1 || key >= arg1[child].unk00) {
+                            arg0[i].unk01 = node;
+                            arg0[i].unk00 = child;
+                            arg0[node].unk00 = i;
+                            if (child >= 0) {
+                                arg0[child].unk01 = i;
+                            }
+                            break;
+                        }
+                        if (node == child) {
+                            break;
+                        }
+                        node = child;
+                    }
+                } else {
+                    while (1) {
+                        child = arg0[node].unk01;
+                        if (child == -1 || key < arg1[child].unk00) {
+                            arg0[i].unk01 = child;
+                            arg0[i].unk00 = node;
+                            arg0[node].unk01 = i;
+                            if (child >= 0) {
+                                arg0[child].unk00 = i;
+                            }
+                            break;
+                        }
+                        if (node == child) {
+                            break;
+                        }
+                        node = child;
+                    }
+                }
+            }
+        }
+    }
+    if (flag == 0) {
+        if (first >= 0) {
+            node = first;
+            while ((next = arg0[node].unk00) >= 0) {
+                node = next;
+            }
+            child = first;
+            while ((next = arg0[child].unk01) >= 0) {
+                child = next;
+            }
+            arg0[node].unk00 = child;
+            arg0[child].unk01 = node;
+        }
+    }
+    return first;
+}
+#else
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object20", func_800DA778);
+#endif
 
 void func_800DA984(func_800DA984_buf_entry *arg0, s32 *arg1, u16 arg2, u16 arg3) {
     func_800DC334_entry *buf;
@@ -357,7 +464,89 @@ u32 func_800DAD78(u32 a0, u32 a1) {
     }
 }
 
+#ifdef NON_MATCHING
+void func_800DADB4(D_80103248_entry *arg0, u16 arg1) {
+    func_800DC334_entry *buf;
+    s32 i;
+    s32 num1;
+    s32 num2;
+    s32 next;
+    u16 mask;
+
+    buf = func_800DA61C();
+    mask = buf->unk1C;
+    num1 = 0;
+    next = 9;
+    for (i = 0; i < 3; i++) {
+        D_801030F0[i].unk0D = 0;
+        if (D_80103420[i].unk49 == 1) {
+            if ((mask >> i) & 1) {
+                D_801030F0[i].unk0D = D_80103420[i].unk49;
+                D_801030F0[i].unk04 = buf->unk00[i].half.unk00;
+                D_801030F0[i].unk06 = buf->unk00[i].half.unk02 - 3;
+            }
+            D_801030F0[i].unk0A = next;
+            D_801030F0[i].unk08 = arg0->unk18 + 7;
+            D_801030F0[i].unk00 = getBattleCharName(i);
+            D_801030F0[i].unk0C = 2;
+            if ((arg1 >> i) & 1) {
+                D_801030F0[i].unk0E = D_80103420[i].unk49;
+            } else {
+                D_801030F0[i].unk0E = 0;
+            }
+            next += 13;
+            num1++;
+        }
+    }
+    num2 = 0;
+    next = 9;
+    for (i = 3; i < 7; i++) {
+        D_801030F0[i].unk0D = 0;
+        if ((arg1 >> i) & 1) {
+            if ((mask >> i) & 1) {
+                D_801030F0[i].unk0D = 1;
+                D_801030F0[i].unk04 = buf->unk00[i].half.unk00;
+                D_801030F0[i].unk06 = buf->unk00[i].half.unk02 - 3;
+            }
+            D_801030F0[i].unk08 = 25;
+            D_801030F0[i].unk0A = next;
+            D_801030F0[i].unk00 = D_80103010[i].unk00;
+            D_801030F0[i].unk0C = D_80103238[0] != 0 ? 6 : 3;
+            next += 13;
+            num2++;
+        } else {
+            D_801030F0[i].unk08 = -128;
+            D_801030F0[i].unk0A = -128;
+        }
+    }
+    if (arg0->unk08 != num2 || arg0->unk09 != num1) {
+        func_800D5DD8(7);
+    }
+    if (arg0->unk08 < num2) {
+        func_800DA650(arg0);
+    }
+    arg0->unk08 = num2;
+    arg0->unk09 = num1;
+    if (num2 < 3) {
+        num2 = 3;
+    }
+    if (num1 < 3) {
+        num1 = 3;
+    }
+    arg0->unk14 = 203 - num2 * 13;
+    arg0->unk12 = num2 * 13 + 13;
+    arg0->unk1A = 203 - num1 * 13;
+    arg0->unk16 = num1 * 13 + 13;
+    for (i = 0; i < 3; i++) {
+        D_801030F0[i].unk0A += arg0->unk1A;
+    }
+    for (i = 3; i < 7; i++) {
+        D_801030F0[i].unk0A += arg0->unk14;
+    }
+}
+#else
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object20", func_800DADB4);
+#endif
 
 /**
  * @brief Extract bits from entity byte and call func_800D32E8.
@@ -883,7 +1072,28 @@ static void func_800DC9A0(s32 index, SVECTOR *out, s32 a2) {
     func_800B3960(slot, 0xF0, a2, out);
 }
 
+#ifdef NON_MATCHING
+void func_800DC9E4(u16 arg0, SVECTOR *arg1, SVECTOR *arg2) {
+    func_800DC9E4_slot *slot;
+    SVECTOR ir;
+    s32 i;
+
+    func_800B6A9C();
+    slot = (func_800DC9E4_slot *)D_800EF2D0;
+    for (i = 0; i < 7; i++) {
+        if ((arg0 >> i) & 1) {
+            gte_ldv0(&slot[i].unk14);
+            gte_rtps();
+            arg1[i] = slot[i].unk14;
+            gte_stsxy(&arg2[i]);
+            gte_stsv(&ir);
+            arg2[i].vz = -ir.vz;
+        }
+    }
+}
+#else
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object20", func_800DC9E4);
+#endif
 
 #ifdef NON_MATCHING
 u16 func_800DCAA0(func_800DA984_buf_entry *arg0, s32 *arg1, u16 arg2) {
