@@ -30,7 +30,8 @@ typedef struct func_800B8754_entry {
     /** 0x00 */ u8 unk0;
     /** 0x01 */ u8 unk1;
     /** 0x02 */ s16 unk2;
-    /** 0x04 */ u8 pad4[8];
+    /** 0x04 */ void *unk4; // a battle entity, an entry or a callback, depending on the command in unk2
+    /** 0x08 */ SoundCmd unk8;
 } func_800B8754_entry;
 
 typedef struct func_800B8798_arg0 {
@@ -69,7 +70,7 @@ s32 func_800B5528(SVECTOR *arg0, SVECTOR *arg1);
 * @file
 * @brief Battle audio list structures.
 */
-SoundCmd* func_800B8564(s16, u8);
+SoundCmd* func_800B8564(s16, u8, void *);
 
 void func_800B86C0(func_800B8798_arg0 *a0, func_800B88A0_arg0 *a1, func_800B8754_entry *a2, s32 a3);
 
@@ -77,6 +78,7 @@ void *func_800B8798(func_800B8798_arg0 *a0, s32 a1);
 
 s32 func_800B872C(func_800B8798_arg0 *arg0);
 func_800B8754_entry *func_800B87E4(func_800B8798_arg0 *arg0);
+void func_800B8810(func_800B8798_arg0 *arg0);
 void func_800B8838(func_800B8798_arg0 *arg0);
 
 void func_800B6334(struct BattleEffectSlot *arg0);

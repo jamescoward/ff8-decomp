@@ -1,5 +1,7 @@
 #include "common.h"
 #include "battle.h"
+#include "psxsdk/libapi.h"
+#include "psxsdk/libetc.h"
 #include "cpu.h"
 #include "effect.h"
 #include "battle/bc_object1.h"
@@ -111,11 +113,15 @@ static s32 func_800B9078(func_800B9078_arg0 *arg0);
 #define FUNC_800B6334_UNK8_FLAG_2000000 0x2000000
 #define D_800EEC5C_FLAG_400 0x400
 #define D_800F02F4_FLAG_2000 0x2000
+#define FUNC_800B8564_ARG0_UNK107 107
+#define FUNC_800B8564_RANGE_START 101
+#define FUNC_800B8564_RANGE_END 120
 
 extern func_800B2A84_List *D_800EF72C;
 extern u16 *D_800EF728;
 extern RECT D_800E3D68;
 extern u8 D_800E3D2C[];
+extern u8 D_800E3DA6;
 extern u8 D_800E3D3C[];
 extern u8 D_800F05C8[];
 extern s16 D_800F0290[];
@@ -202,11 +208,6 @@ void func_800B5EC8(BattleEffectSlot *arg0);
 void func_800B6100(BattleEffectSlot *arg0);
 static void func_800B6270(BattleEffectSlot *arg0);
 
-typedef struct func_800B8810_arg0 {
-    /** 0x00 */ s32 unk0;
-    /** 0x04 */ func_800B8A98_Node *unk4;
-} func_800B8810_arg0;
-
 typedef struct func_800B789C_node {
     /** 0x00 */ u8 pad0[0xC];
     /** 0x0C */ func_800B7C48_entry *unkC;
@@ -245,7 +246,7 @@ s32 func_800B8A98(func_800B88A0_arg0 *arg0, func_800B8A98_Node **arg1, s32 arg2)
 func_800B8754_entry *func_800B8B28(func_800B88A0_arg0 *a0, func_800B8A98_Node **a1, s32 a2);
 
 static func_800B8754_entry *func_800B8754(func_800B8798_arg0 *arg0);
-static void func_800B8B98(s32 arg0, func_800B8A98_Node **arg1);
+static void func_800B8B98(func_800B88A0_arg0 *arg0, func_800B8A98_Node **arg1);
 
 typedef struct D_800F05F0_Entry {
     /** 0x00 */ u8 unk0;
@@ -1224,7 +1225,37 @@ void *func_800B853C(void *task) {
     return result;
 }
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object10", func_800B8564);
+SoundCmd *func_800B8564(s16 arg0, u8 arg1, void *arg2) {
+    func_800B8754_entry *entry;
+    s32 count;
+    s32 i;
+
+    if (arg0 == FUNC_800B8564_ARG0_UNK107) {
+        count = func_800B872C(&D_800F02F8);
+        for (i = 0; i < count; i++) {
+            entry = func_800B87E4(&D_800F02F8);
+            if (entry->unk2 >= FUNC_800B8564_RANGE_START && entry->unk2 < FUNC_800B8564_RANGE_END && (entry->unk1 & 0xF) == 0 && entry->unk1 <= arg1) {
+                func_800B8838(&D_800F02F8);
+            } else {
+                func_800B8810(&D_800F02F8);
+            }
+        }
+        return NULL;
+    }
+
+    entry = func_800B8798(&D_800F02F8, arg1 & 0xF0);
+    if (entry != NULL) {
+        entry->unk2 = arg0;
+        entry->unk4 = arg2;
+        entry->unk0 = D_800E3DA6++;
+    } else {
+        StopCallback();
+        ResetGraph(0);
+        SetDispMask(1);
+        SystemError(0x59, 2);
+    }
+    return &PSX_NULLABLE(entry)->unk8;
+}
 
 /**
  * @brief Initialize a linked list structure and clear data entries.
@@ -1323,7 +1354,7 @@ func_800B8754_entry *func_800B87E4(func_800B8798_arg0 *a0) {
  *
  * @param a0 Pointer to a structure with a word at +0 and data at +4.
  */
-void func_800B8810(func_800B8810_arg0 *arg0) {
+void func_800B8810(func_800B8798_arg0 *arg0) {
     func_800B8B98(arg0->unk0, &arg0->unk4);
 }
 
@@ -1530,7 +1561,7 @@ s32 func_800B8B60(func_800B88A0_arg0 *a0, func_800B8A98_Node **a1) {
     return count;
 }
 
-static void func_800B8B98(s32 arg0, func_800B8A98_Node **arg1) {
+static void func_800B8B98(func_800B88A0_arg0 *arg0, func_800B8A98_Node **arg1) {
     func_800B8A98_Node *head;
     func_800B8A98_Node *next;
     func_800B8A98_Node *tail;
