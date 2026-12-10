@@ -224,7 +224,8 @@
   "best_diff": 9,
   "model": "deepseek-v4.1-flash",
   "notes": [
-   "Advances a battle object's keyframe interpolation, setting two interpolated vertices, colors and a scale pair, or clears the object when the keyframe data runs out."
+   "Advances a battle object's keyframe interpolation, setting two interpolated vertices, colors and a scale pair, or clears the object when the keyframe data runs out.",
+   "Run 24 found a full match (commit 712936f on branch agent-run-20261210-1533), but main's NON_MATCHING version reshaped func_800B7C48_entry differently, so it wasn't merged. A later run can port that C onto main's struct."
   ],
   "status": "nonmatching",
   "updated": "2026-12-10"
@@ -2635,13 +2636,14 @@
  },
  "asm/ovl/battle/nonmatchings/bc_object20/func_800DC0CC": {
   "attempts": 2,
-  "best_diff": 67,
+  "best_diff": 70,
   "model": "deepseek-v4.1-flash",
   "notes": [
    "The drawing loop, switch and mask are structurally right, but gcc puts the scratchpad pointer in a3/s2 and the mask in t8 where the target has the scratchpad pointer dying after the flag reads (rematerialised for the colour into s3) and the mask in t5, which also shifts the loop's constant registers",
-   "The reviewed `if` test replaces the target's `switch` compare chain and the single `while (idx >= 0 && idx < 7)` replaces its separate bottom `bltz`/top `slti` loop-entry sequence, so those instructions cannot align. The remaining differences are register allocation for the scratchpad colour, mask, "
+   "The reviewed `if` test replaces the target's `switch` compare chain and the single `while (idx >= 0 && idx < 7)` replaces its separate bottom `bltz`/top `slti` loop-entry sequence, so those instructions cannot align. The remaining differences are register allocation for the scratchpad colour, mask, ",
+   "port_c NON_MATCHING block; equiv.py 198/198 agree. Draws the target icon sprite over each battle entity selected by a mask, using the icon table."
   ],
-  "status": "stuck",
+  "status": "nonmatching",
   "updated": "2026-12-10"
  },
  "asm/ovl/battle/nonmatchings/bc_object20/func_800DC334": {
@@ -3242,6 +3244,24 @@
   ],
   "status": "matched",
   "updated": "2026-11-29"
+ },
+ "asm/ovl/menusav/nonmatchings/menusav/func_801E7268": {
+  "attempts": 0,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-10",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Matched in a hint round after the batch's byte match failed review (casts, bare numbers, prototypes). Opens the title menu's NEW GAME / CONTINUE screen: registers the menu task, resets config state, loads the save-menu overlay and centres the title from the wider of the two labels."
+  ],
+  "status": "matched",
+  "updated": "2026-12-10"
  },
  "asm/ovl/world/nonmatchings/we_object11/func_800C3DB0": {
   "attempts": 0,
