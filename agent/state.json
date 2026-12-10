@@ -20,14 +20,15 @@
   "updated": "2026-12-02"
  },
  "asm/ovl/battle/nonmatchings/bc_object10/func_800B4E54": {
-  "attempts": 2,
+  "attempts": 3,
   "best_diff": 0,
   "model": "deepseek-v4.1-flash",
   "notes": [
-   "nothing stuck; make verify-battle reports Match. In the isolated permuter build diff.sh still prints one pair of lines differing only in the compiler's local name for the switch table (jtbl_80099520 vs .rodata), which resolves to the same bytes in the linked overlay."
+   "nothing stuck; make verify-battle reports Match. In the isolated permuter build diff.sh still prints one pair of lines differing only in the compiler's local name for the switch table (jtbl_80099520 vs .rodata), which resolves to the same bytes in the linked overlay.",
+   "Dispatch on the command word of a battle entity command entry, running one of a set of battle/effect actions per command and returning a small status code."
   ],
-  "status": "stuck",
-  "updated": "2026-12-02"
+  "status": "matched",
+  "updated": "2026-12-10"
  },
  "asm/ovl/battle/nonmatchings/bc_object10/func_800B51F8": {
   "attempts": 1,
@@ -218,6 +219,16 @@
   "status": "matched",
   "updated": "2026-12-04"
  },
+ "asm/ovl/battle/nonmatchings/bc_object10/func_800B724C": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Steps one battle effect animation entry forward each frame, interpolating position and hue between keys and passing the result to the effect sprite/mesh helpers, then stores the blended scale values in the two globals before releasing the scratch block."
+  ],
+  "status": "matched",
+  "updated": "2026-12-10"
+ },
  "asm/ovl/battle/nonmatchings/bc_object10/func_800B789C": {
   "attempts": 1,
   "best_diff": 0,
@@ -281,13 +292,15 @@
   "updated": "2026-12-01"
  },
  "asm/ovl/battle/nonmatchings/bc_object10/func_800B8564": {
-  "attempts": 1,
+  "attempts": 2,
+  "best_diff": 0,
   "model": "deepseek-v4.1-flash",
   "notes": [
-   "out of time before round 3"
+   "out of time before round 3",
+   "Queues a sound command, and for command 0x6B walks the queue releasing or advancing entries whose type and tag match."
   ],
-  "status": "stuck",
-  "updated": "2026-11-30"
+  "status": "matched",
+  "updated": "2026-12-10"
  },
  "asm/ovl/battle/nonmatchings/bc_object10/func_800B872C": {
   "attempts": 1,
@@ -937,14 +950,26 @@
   "status": "matched",
   "updated": "2026-11-30"
  },
- "asm/ovl/battle/nonmatchings/bc_object12/func_800C15EC": {
+ "asm/ovl/battle/nonmatchings/bc_object12/func_800C112C": {
   "attempts": 1,
+  "best_diff": 2,
   "model": "deepseek-v4.1-flash",
   "notes": [
-   "gcc emits this function's switch table in .rodata behind `.align 3`, and this file's"
+   "Returns one of many battle state values selected by an index, reading effect and slot globals and computing a few positions."
   ],
-  "status": "stuck",
-  "updated": "2026-12-02"
+  "status": "nonmatching",
+  "updated": "2026-12-10"
+ },
+ "asm/ovl/battle/nonmatchings/bc_object12/func_800C15EC": {
+  "attempts": 2,
+  "best_diff": 2,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "gcc emits this function's switch table in .rodata behind `.align 3`, and this file's",
+   "Copies a script-supplied value into one of several battle-slot, effect-record, attachment, skeleton or global fields selected by an index."
+  ],
+  "status": "nonmatching",
+  "updated": "2026-12-10"
  },
  "asm/ovl/battle/nonmatchings/bc_object12/func_800C197C": {
   "attempts": 3,
@@ -1405,14 +1430,16 @@
   "updated": "2026-12-04"
  },
  "asm/ovl/battle/nonmatchings/bc_object15/func_800C8D0C": {
-  "attempts": 2,
-  "model": "mimo-v2.6-flash",
+  "attempts": 3,
+  "best_diff": 5,
+  "model": "deepseek-v4.1-flash",
   "notes": [
    "out of time before round 3",
-   "out of time before round 3"
+   "out of time before round 3",
+   "Poses a sprite from the object's pad angle or, when that is zero, its scale, then allocates a sprite prim, fills it from the object, and links it into the battle prim list; it returns 2 while the following frame's offset carries bit 15."
   ],
-  "status": "stuck",
-  "updated": "2026-12-03"
+  "status": "nonmatching",
+  "updated": "2026-12-10"
  },
  "asm/ovl/battle/nonmatchings/bc_object15/func_800C8E54": {
   "attempts": 1,
@@ -2544,12 +2571,15 @@
   "updated": "2026-12-03"
  },
  "asm/ovl/battle/nonmatchings/bc_object20/func_800DB1BC": {
-  "attempts": 0,
+  "attempts": 1,
+  "best_diff": 37,
+  "model": "deepseek-v4.1-flash",
   "notes": [
-   "Uses $gp-relative scratchpad stores (battle threads point $gp at the scratchpad); can't be written in plain C until the project decides on a macro for it."
+   "Uses $gp-relative scratchpad stores (battle threads point $gp at the scratchpad); can't be written in plain C until the project decides on a macro for it.",
+   "When the entity halfword at 0x2A is nonzero, fills the scratchpad RECT (0x34) from entity fields and passes it to func_800D5C60, once for each of the two flag bits in byte 0xB, with different rectangle values."
   ],
-  "status": "skipped",
-  "updated": "2026-11-29"
+  "status": "nonmatching",
+  "updated": "2026-12-10"
  },
  "asm/ovl/battle/nonmatchings/bc_object20/func_800DBCBC": {
   "attempts": 1,
@@ -2582,14 +2612,15 @@
   "updated": "2026-11-28"
  },
  "asm/ovl/battle/nonmatchings/bc_object20/func_800DC0CC": {
-  "attempts": 1,
-  "best_diff": 71,
+  "attempts": 2,
+  "best_diff": 70,
   "model": "deepseek-v4.1-flash",
   "notes": [
-   "The drawing loop, switch and mask are structurally right, but gcc puts the scratchpad pointer in a3/s2 and the mask in t8 where the target has the scratchpad pointer dying after the flag reads (rematerialised for the colour into s3) and the mask in t5, which also shifts the loop's constant registers"
+   "The drawing loop, switch and mask are structurally right, but gcc puts the scratchpad pointer in a3/s2 and the mask in t8 where the target has the scratchpad pointer dying after the flag reads (rematerialised for the colour into s3) and the mask in t5, which also shifts the loop's constant registers",
+   "Draws the target icon over the battle entities selected by a bitmask, appending sprite packets to the ordering table."
   ],
-  "status": "stuck",
-  "updated": "2026-12-02"
+  "status": "nonmatching",
+  "updated": "2026-12-10"
  },
  "asm/ovl/battle/nonmatchings/bc_object20/func_800DC334": {
   "attempts": 1,
@@ -2675,6 +2706,17 @@
   ],
   "status": "stuck",
   "updated": "2026-12-05"
+ },
+ "asm/ovl/battle/nonmatchings/bc_object21/func_800DD28C": {
+  "attempts": 3,
+  "best_diff": 219,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "out of time before round 2",
+   "Runs a battle step state machine that advances a timer and frame counters, reacts to newly pressed buttons and a scratchpad status byte, and queues or tears down the associated display task."
+  ],
+  "status": "nonmatching",
+  "updated": "2026-12-10"
  },
  "asm/ovl/battle/nonmatchings/bc_object21/func_800DD80C": {
   "attempts": 1,
@@ -3178,6 +3220,25 @@
   ],
   "status": "matched",
   "updated": "2026-11-29"
+ },
+ "asm/ovl/menusav/nonmatchings/menusav/func_801E7268": {
+  "attempts": 2,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": 0,
+    "date": "2026-12-10",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Matched on the first diff run from the earlier attempt's base.c. The only extra work was a warning the change exposed: moving ui/text.h out of the ADD_OMITTED_INCLUDES block made the existing measureMessage call in func_801E9A30 visible as a type mismatch, so its a2 parameter is now u8 * (and compar",
+   "Opens the title menu's NEW GAME / CONTINUE screen: registers the menu task, configures game state, loads the save-menu overlay, and initializes the save context."
+  ],
+  "status": "matched",
+  "updated": "2026-12-10"
  },
  "asm/ovl/world/nonmatchings/we_object11/func_800C3DB0": {
   "attempts": 0,
