@@ -2,6 +2,7 @@
 #define BC_OBJECT17_H
 
 #include "common.h"
+#include "battle.h"
 #include "psxsdk/libgpu.h"
 #include "ui/sprite.h"
 
@@ -47,10 +48,14 @@ extern D_80103420_Struct D_80103420[];
 extern RECT D_800FB420;
 extern u8 D_800FB42C;
 
+s32 func_800CFF7C(s32 a0);
+
 extern void func_800D0F74(void);
 extern void func_800D0814(s32 arg0, s32 arg1);
 
 void func_800D0760(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+
+void func_800D0D54(BattleGfx *arg0, s32 arg1, u8 *arg2, u32 arg3);
 
 s32 func_800D0EF8(void);
 

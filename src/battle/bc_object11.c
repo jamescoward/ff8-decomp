@@ -17,13 +17,8 @@ extern u8 D_800F16B8;
 extern u8 D_800F16BA;
 extern EffectPart *D_800F16A8;
 extern BattleEffectSlot *D_800F16AC;
-typedef union {
-    u16 hw;
-    u8 b[2];
-} D_800F02F4_Type;
 
 extern u8 D_800F02EC;
-extern D_800F02F4_Type D_800F02F4;
 extern u16 D_800F02E8;
 extern u8 D_800F16B4[];
 extern u8 D_800F16BC[];
@@ -224,9 +219,9 @@ void func_800BB024(RECT *arg0, u16 *arg1) {
     }
 }
 
-u8 *func_800BB084(u8 *arg0) {
+Tim *func_800BB084(void *arg0) {
     func_800BAEE8_entry *p;
-    Tim *tim = (Tim *)arg0; // callers keep the TIM in a raw byte blob
+    Tim *tim = arg0; // callers keep the TIM in a raw byte blob
     TimSection *clut;
     TimSection *image;
 
@@ -236,7 +231,7 @@ u8 *func_800BB084(u8 *arg0) {
         p->unkC.ptr = tim;
         clut = &tim->clut;
         image = (TimSection *)((u8 *)clut + clut->len);
-        return (u8 *)image + image->len;
+        return (Tim *)((u8 *)image + image->len); // the next TIM in the blob
     }
     // The original returns nothing when the queue is full, so callers must not rely on the result then.
 }

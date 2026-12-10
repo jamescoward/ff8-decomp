@@ -24,7 +24,6 @@ extern u8 D_80106000[];
 extern s16 D_800FA504[];
 extern s16 D_800FA500;
 extern u8 D_800EEC54[];
-extern u8 D_800F02F4[];
 void sndEnableReverb(s32);
 void sndDisableReverb(s32);
 void func_8009B6B0(void);
@@ -66,13 +65,10 @@ typedef struct {
 } func_800C6C44_arg0;
 
 typedef struct {
-    /** 0x00 */ u8 pad0[0x1];
-    /** 0x01 */ u8 unk1;
-} func_800C5B1C_unk10;
-
-typedef struct {
-    /** 0x00 */ u8 pad0[0x10];
-    /** 0x10 */ func_800C5B1C_unk10 *unk10;
+    /** 0x00 */ u8 pad0[0xD];
+    /** 0x0D */ u8 unkD;
+    /** 0x0E */ u8 padE[2];
+    /** 0x10 */ func_800B4E54_arg0 *unk10;
 } func_800C5B1C_arg0;
 
 static s32 func_800C6C44(func_800C6C44_arg0 *arg0);
@@ -371,26 +367,17 @@ s32 func_800C5A94(s32 arg0, s32 arg1) {
 }
 
 s32 func_800C5B1C(func_800C5B1C_arg0 *arg0) {
-    if (D_800EEC54[0] != 0 || func_800C5A94(0x18, 0x40) != 0 || D_800F02F4[0] != 0) {
+    if (D_800EEC54[0] != 0 || func_800C5A94(0x18, 0x40) != 0 || D_800F02F4.b[0] != 0) {
         return 0;
     }
     arg0->unk10->unk1 = 0xFF;
     return 2;
 }
 
-/**
- * @brief Allocate a handler with func_800C5B1C callback and initialize fields.
- *
- * Calls func_800B853C to allocate a handler with func_800C5B1C as callback.
- * Clears byte at offset 0xD, stores a0 at offset 0x10, returns 8.
- *
- * @param a0 Entity pointer to store in handler.
- * @return Always 8.
- */
-s32 func_800C5B88(s32 a0) {
-    u8 *handler = (u8 *)func_800B853C(func_800C5B1C);
-    handler[0xD] = 0;
-    *(s32 *)(handler + 0x10) = a0;
+s32 func_800C5B88(func_800B4E54_arg0 *a0) {
+    func_800C5B1C_arg0 *handler = func_800B853C(func_800C5B1C);
+    handler->unkD = 0;
+    handler->unk10 = a0;
     return 8;
 }
 
@@ -481,7 +468,7 @@ static void func_800C6198(BattleEffectSlot *arg0) {
             arg0->unk5 = 0;
         }
         arg0->unk6++;
-    } else if (func_800C42FC() == 0 && D_800F02F4[0] == 0) {
+    } else if (func_800C42FC() == 0 && D_800F02F4.b[0] == 0) {
         func_800BAD28(arg0->unk060.mesh);
         arg0->flags = 0;
         arg0->unk5 = 0;

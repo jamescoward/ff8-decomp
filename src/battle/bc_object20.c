@@ -155,6 +155,11 @@ typedef struct {
 } func_800DBCBC_scratch;
 
 typedef struct {
+    /** 0x00 */ u8 pad00[0x34];
+    /** 0x34 */ RECT unk34;
+} func_800DB1BC_scratch;
+
+typedef struct {
     /** 0x00 */ u8 pad00[0x14];
     /** 0x14 */ SVECTOR unk14;
     /** 0x1C */ u8 pad1C[0x9C - 0x1C];
@@ -162,6 +167,7 @@ typedef struct {
 
 void func_800DADB4(D_80103248_entry *arg0, u16 arg1);
 void func_800DC41C(s32 arg0, u32 arg1, u8 arg2, s32 arg3, s32 arg4, s32 arg5);
+static void func_800DB1BC(D_80103248_entry *arg0);
 static s32 func_800D9018(s32 arg0, s32 arg1);
 static s32 func_800D8F90(s32 arg0);
 
@@ -589,7 +595,34 @@ s32 func_800DB140(u32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     return arg1;
 }
 
+#ifdef NON_MATCHING
+static void func_800DB1BC(D_80103248_entry *arg0) {
+    func_800DB1BC_scratch *spad;
+    u8 flags;
+
+    spad = (func_800DB1BC_scratch *)getScratchAddr(0xE4);
+    flags = arg0->unk0B;
+    if (arg0->unk2A == 0) {
+        return;
+    }
+    if (flags & FUNC_800DBCBC_FLAG_0B_2) {
+        spad->unk34.x = arg0->unk18;
+        spad->unk34.y = arg0->unk1A;
+        spad->unk34.w = 92;
+        spad->unk34.h = arg0->unk16;
+        func_800D5C60(&spad->unk34);
+    }
+    if (flags & FUNC_800DBCBC_FLAG_0B_1) {
+        spad->unk34.x = 18;
+        spad->unk34.y = arg0->unk14;
+        spad->unk34.w = arg0->unk10;
+        spad->unk34.h = arg0->unk12;
+        func_800D5C60(&spad->unk34);
+    }
+}
+#else
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object20", func_800DB1BC);
+#endif
 
 /**
  * @brief Read halfword at offset 0xE from current entity table entry.

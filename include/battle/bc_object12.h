@@ -4,6 +4,8 @@
 #include "common.h"
 #include "psxsdk/libgte.h"
 
+extern u8 D_800E3F52;
+
 typedef struct {
     /** 0x0 */ u8 unk0;
     /** 0x1 */ u8 pad1[2];
@@ -35,5 +37,9 @@ void func_800BF888(func_800BF888_arg0 *arg0);
 void func_800BFE1C(void *part);
 
 MATRIX *func_800C0AE4(s16 arg0, MATRIX *arg1);
+
+struct func_800B4E54_arg0;
+
+s32 func_800BF5C4(struct func_800B4E54_arg0 *arg0);
 
 #endif /* BATTLE_BC_OBJECT12_H */

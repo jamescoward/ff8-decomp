@@ -4,7 +4,6 @@
 battle func_800AD564 src/battle/bc_object6.c # returning func_800B0398's pointer needs battle/bc_object9.h, and including it here changes the code (see decl_check.txt)
 battle func_800CFF2C src/battle/bc_object17.c # ends in applyButtonRemapTranslation, whose declarations disagree (u16 vs int, see narrow_args.txt)
 battle func_800CFF54 src/battle/bc_object17.c # ends in applyButtonRemapTranslation, whose declarations disagree (u16 vs int, see narrow_args.txt)
-battle func_800CFF7C src/battle/bc_object17.c # ends in applyButtonRemapTranslation, whose declarations disagree (u16 vs int, see narrow_args.txt)
 menugf func_801E6B3C src/menu/menugf/menugf.c # ends in func_801F0A34, which is void too and ends in an if/else of two calls; fix that chain first
 menugf func_801E6D20 src/menu/menugf/menugf.c # returning func_801F4EA8's pointer needs menumain2b.h's prototype in scope, which changes the code (see decl_check.txt)
 menupty func_801E72BC src/menu/menupty/menupty.c # ends in func_801F4274, which has no prototype here; the callers keep its pointer in s32, retype them first
