@@ -98,6 +98,18 @@ typedef struct {
     /** 0x2B */ u8 unk2B;
 } func_800DBF9C_scratch;
 
+typedef struct {
+    /** 0x00 */ s8 unk00;
+    /** 0x01 */ s8 unk01;
+    /** 0x02 */ s8 unk02;
+    /** 0x03 */ s8 unk03;
+} func_800DA778_node;
+
+typedef struct {
+    /** 0x00 */ s16 unk00;
+    /** 0x02 */ u8 pad02[6];
+} func_800DA778_entry;
+
 typedef union {
     /** 0x00 */ s32 word;
     /** 0x00 */ DVECTOR xy;
@@ -290,7 +302,91 @@ s32 func_800DA744(s32 val) {
     goto top;
 }
 
+#ifdef NON_MATCHING
+s32 func_800DA778(func_800DA778_node *arg0, func_800DA778_entry *arg1, u32 arg2, u32 arg3) {
+    u32 i;
+    s32 first;
+    s32 node;
+    s32 child;
+    s32 next;
+    u32 end;
+    u16 mask;
+    u32 flag;
+    s32 key;
+
+    end = (arg3 >> 16) & 0xFF;
+    flag = arg3 >> 31;
+    mask = arg2 & 0xFFFF;
+    first = -1;
+    if ((mask & (arg2 >> 16)) != 0) {
+        for (i = arg3 & 0xFF; i < end; i++) {
+            if ((mask >> i) & 1) {
+                first = i;
+                break;
+            }
+        }
+        i++;
+        for (; i < end; i++) {
+            key = arg1[i].unk00;
+            node = first;
+            if ((mask >> i) & 1) {
+                if (key < arg1[first].unk00) {
+                    while (1) {
+                        child = arg0[node].unk00;
+                        if (child == -1 || key >= arg1[child].unk00) {
+                            arg0[i].unk01 = node;
+                            arg0[i].unk00 = child;
+                            arg0[node].unk00 = i;
+                            if (child >= 0) {
+                                arg0[child].unk01 = i;
+                            }
+                            break;
+                        }
+                        if (node == child) {
+                            break;
+                        }
+                        node = child;
+                    }
+                } else {
+                    while (1) {
+                        child = arg0[node].unk01;
+                        if (child == -1 || key < arg1[child].unk00) {
+                            arg0[i].unk01 = child;
+                            arg0[i].unk00 = node;
+                            arg0[node].unk01 = i;
+                            if (child >= 0) {
+                                arg0[child].unk00 = i;
+                            }
+                            break;
+                        }
+                        if (node == child) {
+                            break;
+                        }
+                        node = child;
+                    }
+                }
+            }
+        }
+    }
+    if (flag == 0) {
+        if (first >= 0) {
+            node = first;
+            while ((next = arg0[node].unk00) >= 0) {
+                node = next;
+            }
+            child = first;
+            while ((next = arg0[child].unk01) >= 0) {
+                child = next;
+            }
+            arg0[node].unk00 = child;
+            arg0[child].unk01 = node;
+        }
+    }
+    return first;
+}
+#else
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object20", func_800DA778);
+#endif
 
 void func_800DA984(func_800DA984_buf_entry *arg0, s32 *arg1, u16 arg2, u16 arg3) {
     func_800DC334_entry *buf;
