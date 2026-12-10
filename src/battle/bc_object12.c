@@ -54,13 +54,15 @@
 #define FUNC_800C0DB0_ANGLE_400 0x400
 #define FUNC_800C0DB0_ANGLE_800 0x800
 #define FUNC_800C0DB0_ANGLE_MASK 0xFFF
+#define FUNC_800C15EC_ARG0_UNK78 0x78
+#define FUNC_800C15EC_ARG0_UNK7F 0x7F
 
 extern BattleEffectSlot *D_800F1A54;
 extern u8 *D_800F1A58;
 extern EffectStruct *D_800F1A5C;
 extern u8 D_800F1A50;
 extern BattleEffectSlot *D_800F1A60;
-extern u8 *D_800F1A68;
+extern s16 *D_800F1A68;
 extern s32 D_800F1A20;
 extern s32 D_800F1A28;
 extern s16 D_800F1A64;
@@ -70,6 +72,7 @@ extern u8 D_800F16BD;
 extern u16 D_800F02F4;
 extern u8 D_800E3F52;
 extern u8 D_800F1940[];
+extern s32 D_8013EFD8;
 s32 func_800C0CB8(BattleEffectSlot *, s32);
 void func_800C15EC(s16, s32);
 s32 func_800C197C(s32, u8 **);
@@ -150,6 +153,12 @@ typedef struct {
     /** 0x14 */ u8 pad14[0x1C - 0x14];
     /** 0x1C */ SVECTOR unk1C;
 } func_800C112C_unk078;
+
+typedef struct {
+    /** 0x00 */ u8 pad0[4];
+    /** 0x04 */ u8 unk4;
+    /** 0x05 */ u8 unk5;
+} func_800C15EC_skeleton;
 
 /**
  * @brief Process render state machine for an entity.
@@ -620,10 +629,10 @@ s32 func_800C112C(s16 arg0) {
     s32 i;
 
     if (arg0 >= 0x78) {
-        return ((s16 *)D_800F1A68)[0x7F - arg0];
+        return D_800F1A68[0x7F - arg0];
     }
     if ((u16)arg0 < 8) {
-        return ((s16 *)D_800F1A5C->unk14)[arg0];
+        return D_800F1A5C->unk14[arg0];
     }
     switch (arg0) {
     case 0x08:
@@ -732,7 +741,124 @@ s32 func_800C112C(s16 arg0) {
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object12", func_800C112C);
 #endif
 
+#ifdef NON_MATCHING
+void func_800C15EC(s16 arg0, s32 arg1) {
+    func_800C112C_unk078 *attach;
+    func_800C15EC_skeleton *skeleton;
+
+    if (arg0 >= FUNC_800C15EC_ARG0_UNK78) {
+        D_800F1A68[FUNC_800C15EC_ARG0_UNK7F - arg0] = arg1;
+    }
+    if ((u16)arg0 < 8) {
+        D_800F1A5C->unk14[arg0] = arg1;
+        return;
+    }
+    switch (arg0) {
+    case 0x08:
+        D_800F1A5C->unk2C = arg1;
+        break;
+    case 0x0B:
+        D_800F1A5C->unk2 = arg1;
+        break;
+    case 0x0D:
+        D_800F1A5C->unk24 = arg1;
+        break;
+    case 0x0E:
+        D_800F1A5C->unk26 = arg1;
+        break;
+    case 0x0F:
+        D_800F1A5C->unk28 = arg1;
+        break;
+    case 0x12:
+        D_800F1A64 = rsin(arg1);
+        break;
+    case 0x13:
+        D_800F1A66 = rcos(arg1);
+        break;
+    case 0x14:
+        // unk078 points at an attachment with an SVECTOR after the EffectAttachment part.
+        attach = (func_800C112C_unk078 *)D_800F1A54->unk078;
+        if (attach != NULL) {
+            attach->unk1C.vx = arg1;
+        }
+        break;
+    case 0x15:
+        attach = (func_800C112C_unk078 *)D_800F1A54->unk078;
+        if (attach != NULL) {
+            attach->unk1C.vy = arg1;
+        }
+        break;
+    case 0x16:
+        attach = (func_800C112C_unk078 *)D_800F1A54->unk078;
+        if (attach != NULL) {
+            attach->unk1C.vz = arg1;
+        }
+        break;
+    case 0x17:
+        D_800F1A54->facing = arg1;
+        break;
+    case 0x1D:
+        // EffectSkeleton has no named bytes at 4 and 5, so this view is needed.
+        skeleton = (func_800C15EC_skeleton *)D_800F1A54->unk060.mesh->skeleton;
+        skeleton->unk4 = arg1;
+        break;
+    case 0x1E:
+        skeleton = (func_800C15EC_skeleton *)D_800F1A54->unk060.mesh->skeleton;
+        skeleton->unk5 = arg1;
+        break;
+    case 0x20:
+        if (arg1 < 0) {
+            D_800F1A54->unk07C &= ~(1 << ~arg1);
+        } else {
+            D_800F1A54->unk07C |= 1 << (arg1 - 1);
+        }
+        break;
+    case 0x24:
+        D_800F1A54->unk09A = arg1;
+        break;
+    case 0x25:
+        D_800F1A54->unk094 = arg1;
+        break;
+    case 0x26:
+        D_800F1A54->unk096 = arg1;
+        break;
+    case 0x27:
+        D_800F1A54->unk098 = arg1;
+        break;
+    case 0x2A:
+        D_800F1A54->unk026 = arg1;
+        break;
+    case 0x2B:
+        D_800F1A54->unk91 = arg1;
+        break;
+    case 0x2C:
+        D_800F1A54->pos.vz = arg1;
+        D_800F1A54->unk18 = arg1;
+        break;
+    case 0x2D:
+        D_800EF2D0[D_800F1A24].unk096 = arg1;
+        break;
+    case 0x2F:
+        D_8013EFD8 = arg1;
+        break;
+    case 0x21:
+    case 0x30:
+        D_800EF2D0[D_800F1A24].unkC = arg1;
+        break;
+    case 0x31:
+        D_800EF2D0[D_800F1A24].facing = arg1;
+        break;
+    case 0x32:
+        D_800EF2D0[D_800F1A24].unk10 = arg1;
+        break;
+    case 0x34:
+        D_800EF2D0[D_800F1A24].pos.vy = arg1;
+        break;
+    }
+}
+#else
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object12", func_800C15EC);
+#endif
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object12", func_800C197C);
 
@@ -752,10 +878,11 @@ void func_800C26B0(BattleEffectSlot *arg0) {
     table = arg0->unk060.mesh->unk00C.u;
     if (entity->unk2B != 0 && !(arg0->unk02 & FUNC_800C26B0_SLOT_FLAG_UNK08)) {
         start = (s32)table + table[entity->unk2B];
-        D_800F1A68 = entity->unk30;
+        // The value block is read and written as halfwords.
+        D_800F1A68 = (s16 *)entity->unk30;
         func_800C2CBC(start, func_800C197C, func_800C112C, func_800C15EC);
     }
-    D_800F1A68 = D_800F1A5C->unk4;
+    D_800F1A68 = (s16 *)D_800F1A5C->unk4;
     do {
         entity = D_800F1A5C;
         table = arg0->unk060.mesh->unk00C.u;

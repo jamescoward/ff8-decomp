@@ -855,7 +855,7 @@ typedef struct {
     u8 unk3;
     /* 0x04 */ u8 unk4[0x12 - 4];
     /* 0x12 */ u16 unk12;
-    /* 0x14 */ u8 unk14[0x24 - 0x14];
+    /* 0x14 */ s16 unk14[8];
     /* 0x24 */ s16 unk24;
     /* 0x26 */ s16 unk26;
     /* 0x28 */ s16 unk28;
