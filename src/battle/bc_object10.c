@@ -116,6 +116,28 @@ static s32 func_800B9078(func_800B9078_arg0 *arg0);
 #define FUNC_800B8564_ARG0_UNK107 107
 #define FUNC_800B8564_RANGE_START 101
 #define FUNC_800B8564_RANGE_END 120
+#define FUNC_800B4E54_UNK65 0x65
+#define FUNC_800B4E54_UNK66 0x66
+#define FUNC_800B4E54_UNK67 0x67
+#define FUNC_800B4E54_UNK68 0x68
+#define FUNC_800B4E54_UNK69 0x69
+#define FUNC_800B4E54_UNK6A 0x6A
+#define FUNC_800B4E54_UNK6B 0x6B
+#define FUNC_800B4E54_UNK6C 0x6C
+#define FUNC_800B4E54_UNK6D 0x6D
+#define FUNC_800B4E54_UNK6E 0x6E
+#define FUNC_800B4E54_UNK6F 0x6F
+#define FUNC_800B4E54_UNK70 0x70
+#define FUNC_800B4E54_UNK71 0x71
+#define FUNC_800B4E54_UNK72 0x72
+#define FUNC_800B4E54_UNK73 0x73
+#define FUNC_800B4E54_UNK74 0x74
+#define FUNC_800B4E54_UNK75 0x75
+#define FUNC_800B4E54_UNK76 0x76
+#define FUNC_800B4E54_UNK77 0x77
+#define FUNC_800B4E54_UNK8 8
+#define FUNC_800B4E54_UNKF 0xF
+#define FUNC_800B4E54_FLAG_1000000 0x1000000
 
 extern func_800B2A84_List *D_800EF72C;
 extern u16 *D_800EF728;
@@ -169,6 +191,7 @@ static void func_800B59CC(BattleEffectSlot *arg0, s32 arg1);
 static void func_800B6858(s32 arg0);
 static SVECTOR *func_800B8248(s16 arg0, s16 *arg1, s16 *arg2, s16 *arg3, s16 *arg4, s32 arg5, float *arg6,
                               float *arg7, float *arg8, SVECTOR *arg9);
+static s32 func_800B555C(u16 arg0, u32 arg1);
 
 // Private typedefs/structs
 typedef struct {
@@ -303,7 +326,6 @@ typedef struct func_800B6764_handler {
 
 s32 func_800B6584(func_800B6764_handler *arg0);
 s32 func_800B66E0(func_800B6764_handler *arg0);
-void *func_800B853C(void *task);
 
 typedef struct func_800BAAC8_entry {
     /** 0x00 */ u8 pad0[0xC];
@@ -372,7 +394,108 @@ void func_800B4DE8(s32 arg0, s32 arg1, s32 arg2) {
     func_800B56B8(effectSlot);
 }
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object10", func_800B4E54);
+s32 func_800B4E54(struct func_800B42B4_arg1 *arg0) {
+    BattleEffectSlot *slot;
+    func_800B42B4_arg0 *handler;
+    s32 flags;
+    s32 result;
+    s32 i;
+
+    switch (arg0->unk2) {
+    case FUNC_800B4E54_UNK66:
+        handler = func_800B853C(func_800B42B4);
+        handler->unkD = 0;
+        handler->unk10 = arg0;
+        return FUNC_800B4E54_UNK8;
+    case FUNC_800B4E54_UNK67:
+        func_800B44D8(arg0);
+        return FUNC_800B4E54_UNKF;
+    case FUNC_800B4E54_UNK68:
+        return func_800BF5C4(arg0);
+    case FUNC_800B4E54_UNK69:
+        slot = &D_800EF2D0[arg0->unk8];
+        if (!(slot->flags & BATTLE_SLOT_FLAG_UNK02)) {
+            return FUNC_800B4E54_UNKF;
+        }
+        slot->flags |= BATTLE_SLOT_FLAG_UNK10;
+        handler = func_800B853C(func_800B4920);
+        handler->unkD = 0;
+        handler->unk10 = arg0;
+        return FUNC_800B4E54_UNK8;
+    case FUNC_800B4E54_UNK6A:
+        func_800B5C10(&D_800EF2D0[arg0->unk8], 0);
+        func_800C2AB0(&D_800EF2D0[arg0->unk8], 3);
+        return FUNC_800B4E54_UNKF;
+    case FUNC_800B4E54_UNK6E:
+        func_800B4DE8(arg0->unk8, 0x17, 1);
+        return FUNC_800B4E54_UNKF;
+    case FUNC_800B4E54_UNK72:
+        func_800B4DE8(arg0->unk8, 0x17, 0);
+        return FUNC_800B4E54_UNKF;
+    case FUNC_800B4E54_UNK6F:
+        func_800C2AB0(&D_800EF2D0[arg0->unk8], arg0->unkA.unkA);
+        return FUNC_800B4E54_UNKF;
+    case FUNC_800B4E54_UNK70:
+        return func_800C5B88(arg0);
+    case FUNC_800B4E54_UNK6C:
+        for (i = 0; i < 3; i++) {
+            if (D_800EF2D0[i].flags & BATTLE_SLOT_FLAG_UNK02) {
+                func_800B4DE8(i, 0x18, 1);
+            } else {
+                D_800EF2D0[i].unk8 |= FUNC_800B4E54_FLAG_1000000;
+            }
+        }
+        return FUNC_800B4E54_UNKF;
+    case FUNC_800B4E54_UNK6D:
+        for (i = 0; i < 3; i++) {
+            if (D_800EF2D0[i].flags & BATTLE_SLOT_FLAG_UNK02) {
+                func_800B4DE8(i, 0x18, 0);
+            } else {
+                D_800EF2D0[i].unk8 &= ~FUNC_800B4E54_FLAG_1000000;
+            }
+        }
+        return FUNC_800B4E54_UNKF;
+    case FUNC_800B4E54_UNK74:
+        handler = func_800B853C(func_800B4A74);
+        handler->unkD = 0;
+        handler->unk10 = arg0;
+        return FUNC_800B4E54_UNK8;
+    case FUNC_800B4E54_UNK71:
+        handler = func_800B853C(func_800B49D8);
+        handler->unk10 = arg0;
+        return FUNC_800B4E54_UNK8;
+    case FUNC_800B4E54_UNK73:
+        handler = func_800B853C(func_800B4BAC);
+        handler->unk10 = arg0;
+        return FUNC_800B4E54_UNK8;
+    case FUNC_800B4E54_UNK75:
+        slot = &D_800EF2D0[arg0->unk8];
+        func_800B5C70(slot, arg0->unk4->statusBackup, arg0->unk4->flagsBackup);
+        func_800B56B8(slot);
+        return FUNC_800B4E54_UNKF;
+    case FUNC_800B4E54_UNK76:
+    case FUNC_800B4E54_UNK77:
+        slot = &D_800EF2D0[arg0->unk8];
+        flags = slot->unk8;
+        if (arg0->unk2 == FUNC_800B4E54_UNK76) {
+            result = func_800B555C((1 << arg0->unkA.byte.unkA) & 0xFFFF, 0);
+        } else {
+            result = func_800B555C(0, 1 << arg0->unkA.byte.unkA);
+        }
+        flags &= ~result;
+        if (arg0->unkA.byte.unkB != 0) {
+            flags |= result;
+        }
+        func_800B5C10(slot, flags);
+        func_800B56B8(slot);
+        return FUNC_800B4E54_UNKF;
+    case FUNC_800B4E54_UNK65:
+    case FUNC_800B4E54_UNK6B:
+    default:
+        break;
+    }
+    return FUNC_800B4E54_UNKF;
+}
 
 s32 func_800B51F8(VECTOR *arg0, MATRIX *arg1) {
     // The declaration order is what puts the three vectors at the stack offsets the original uses.

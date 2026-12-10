@@ -66,13 +66,10 @@ typedef struct {
 } func_800C6C44_arg0;
 
 typedef struct {
-    /** 0x00 */ u8 pad0[0x1];
-    /** 0x01 */ u8 unk1;
-} func_800C5B1C_unk10;
-
-typedef struct {
-    /** 0x00 */ u8 pad0[0x10];
-    /** 0x10 */ func_800C5B1C_unk10 *unk10;
+    /** 0x00 */ u8 pad0[0xD];
+    /** 0x0D */ u8 unkD;
+    /** 0x0E */ u8 padE[2];
+    /** 0x10 */ struct func_800B42B4_arg1 *unk10;
 } func_800C5B1C_arg0;
 
 static s32 func_800C6C44(func_800C6C44_arg0 *arg0);
@@ -387,10 +384,10 @@ s32 func_800C5B1C(func_800C5B1C_arg0 *arg0) {
  * @param a0 Entity pointer to store in handler.
  * @return Always 8.
  */
-s32 func_800C5B88(s32 a0) {
-    u8 *handler = (u8 *)func_800B853C(func_800C5B1C);
-    handler[0xD] = 0;
-    *(s32 *)(handler + 0x10) = a0;
+s32 func_800C5B88(struct func_800B42B4_arg1 *arg0) {
+    func_800C5B1C_arg0 *handler = func_800B853C(func_800C5B1C);
+    handler->unkD = 0;
+    handler->unk10 = arg0;
     return 8;
 }
 

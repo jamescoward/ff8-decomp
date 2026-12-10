@@ -1,6 +1,9 @@
 #ifndef BATTLE_BC_OBJECT10_H
 #define BATTLE_BC_OBJECT10_H
 
+struct func_800B42B4_arg0;
+struct func_800B42B4_arg1;
+
 #define D_800EF724_FLAG_8000 0x8000
 
 typedef struct {
@@ -61,6 +64,11 @@ void func_800B56B8(struct BattleEffectSlot *a0);
 void func_800B5C10(struct BattleEffectSlot *a0, s32 a1);
 void func_800B5C70(struct BattleEffectSlot *a0, s32 a1, s32 a2);
 u8 *func_800B84C8(void);
+void *func_800B853C(void *task);
+
+s32 func_800B4A74(struct func_800B42B4_arg0 *arg0);
+s32 func_800B4BAC(struct func_800B42B4_arg0 *arg0);
+s32 func_800B4E54(struct func_800B42B4_arg1 *arg0);
 
 s32 func_800B51F8(VECTOR *arg0, MATRIX *arg1);
 

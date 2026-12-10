@@ -4,6 +4,8 @@
 #include "common.h"
 #include "psxsdk/libgte.h"
 
+struct func_800B42B4_arg1;
+
 typedef struct {
     /** 0x0 */ u8 unk0;
     /** 0x1 */ u8 pad1[2];
@@ -16,6 +18,8 @@ typedef struct {
 } func_800BF7E8_arg0;
 
 s32 func_800BF7E8(func_800BF7E8_arg0 *arg0);
+
+s32 func_800BF5C4(struct func_800B42B4_arg1 *arg0);
 
 #define FUNC_800BF888_FLAG_UNK08 0x8
 

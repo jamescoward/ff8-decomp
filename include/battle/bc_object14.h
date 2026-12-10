@@ -8,6 +8,8 @@
 #define BATTLE_SLOT_FLAG_UNK08 0x8
 #define BATTLE_SLOT_UNK02_FLAG_UNK10 0x10
 
+struct func_800B42B4_arg1;
+
 void func_800C65A8(void);
 
 /**
@@ -57,5 +59,7 @@ s32 func_800C6480(BattleEffectSlot *arg0);
 s32 *func_800C6B1C(s32 idx);
 
 void func_800C7134(s32 arg0, SVECTOR *arg1, VECTOR *arg2);
+
+s32 func_800C5B88(struct func_800B42B4_arg1 *arg0);
 
 #endif /* BATTLE_BC_OBJECT14_H */

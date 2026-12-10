@@ -143,15 +143,6 @@ static void func_800B3738(void);
 
 static s32 func_800B2F3C(func_800B2F3C_arg0 *arg0);
 
-struct func_800B42B4_arg1 {
-    /** 0x00 */ u8 pad0;
-    /** 0x01 */ u8 unk1;
-    /** 0x02 */ u8 pad2[2];
-    /** 0x04 */ BattleEntity *unk4;
-    /** 0x08 */ s16 unk8;
-    /** 0x0A */ s16 unkA;
-};
-
 typedef struct func_800B42B4_unk74 {
     /** 0x00 */ u8 pad0[0x40];
 } func_800B42B4_unk74;
@@ -2321,7 +2312,7 @@ s32 func_800B42B4(func_800B42B4_arg0 *arg0) {
     unk10 = arg0->unk10;
     state = arg0->unkD;
     unk8 = unk10->unk8;
-    unkA = unk10->unkA;
+    unkA = unk10->unkA.unkA;
     entity = unk10->unk4;
     // BattleEffectSlot has no fields for 0x61 and 0x80, and its 0x74/0x78 hold other pointer types.
     slot = (func_800B42B4_slot *)D_800EF2D0 + unk8;
