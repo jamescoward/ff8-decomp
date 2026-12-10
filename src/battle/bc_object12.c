@@ -9,6 +9,7 @@
 #include "battle/bc_object13.h"
 #include "battle/bc_object14.h"
 #include "battle/bc_object15.h"
+#include "battle/bc_object17.h"
 #include "battle/bc_object10.h"
 #include "battle/bc_object9.h"
 
@@ -38,6 +39,14 @@
 #define FUNC_800BFC14_UNK_808080 0x808080u
 #define FUNC_800BFC14_UNK_408040 0x408040
 #define FUNC_800BF7E8_ARG1_UNK10 0x10
+#define FUNC_800BF9EC_ENTRY_COUNT 10
+#define FUNC_800BF9EC_UNK_46 0x46
+#define FUNC_800BF9EC_X_MIN 32
+#define FUNC_800BF9EC_X_MAX 288
+#define FUNC_800BF9EC_Y_MIN 32
+#define FUNC_800BF9EC_Y_MAX 152
+#define FUNC_800BF9EC_RESULT_UNK0 0
+#define FUNC_800BF9EC_RESULT_UNK2 2
 #define FUNC_800BFDA0_FLAG_80000 (1 << 19)
 #define FUNC_800BFDA0_FLAG_800000 (1 << 23)
 #define FUNC_800C0DB0_FLAG_1 0x1
@@ -76,7 +85,47 @@ static void func_800C29C4(BattleEffectSlot *arg0, s32 arg1);
 static void func_800BFDA0(BattleEffectSlot *arg0, s32 arg1, s32 arg2);
 s32 func_800BD3A0(void);
 void func_800BD230(void);
-s32 func_800BF9EC(func_800B2A84_Node *arg0);
+
+typedef union {
+    /** 0x00 */ s32 word;
+    /** 0x00 */ struct {
+        /** 0x00 */ s16 unk0;
+        /** 0x02 */ s16 unk2;
+    } half;
+} func_800BF9EC_pos;
+
+typedef union {
+    /** 0x00 */ CVECTOR cv;
+    /** 0x00 */ u32 word;
+} func_800BF9EC_color;
+
+typedef struct {
+    /** 0x00 */ func_800B2A84_Node unk0;
+    /** 0x0C */ u8 unkC;
+    /** 0x0D */ u8 unkD;
+    /** 0x0E */ u16 unkE;
+    /** 0x10 */ u8 unk10;
+    /** 0x11 */ u8 unk11;
+    /** 0x12 */ u8 pad12[6];
+    /** 0x18 */ func_800BF9EC_pos unk18;
+    /** 0x1C */ func_800BF9EC_color unk1C;
+} func_800BF9EC_arg0;
+
+typedef struct {
+    /** 0x00 */ s8 unk0;
+    /** 0x01 */ u8 unk1;
+} func_800BF9EC_entry;
+
+typedef struct {
+    /** 0x00 */ func_800BF9EC_pos unk0;
+    /** 0x04 */ func_800BF9EC_color unk4;
+    /** 0x08 */ SVECTOR unk8;
+    /** 0x10 */ s32 unk10;
+    /** 0x14 */ s32 unk14;
+} func_800BF9EC_scratch;
+
+extern func_800BF9EC_entry D_800E3F1C[][FUNC_800BF9EC_ENTRY_COUNT];
+s32 func_800BF9EC(func_800BF9EC_arg0 *arg0);
 static u8 *func_800C0DB0(BattleEffectSlot *arg0, u8 *arg1, s32 arg2);
 
 typedef struct {
@@ -243,7 +292,51 @@ void func_800BF92C(BattleEffectSlot *arg0, s32 arg1) {
     }
 }
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object12", func_800BF9EC);
+s32 func_800BF9EC(func_800BF9EC_arg0 *arg0) {
+    func_800BF9EC_scratch *scratch;
+    func_800BF9EC_entry *entry;
+    u8 unk10;
+
+    scratch = func_800B3698(0x18);
+    if (arg0->unkD == 0) {
+        func_800B3960(&D_800EF2D0[arg0->unk18.half.unk0], 0xF0, 0x1000, &scratch->unk8);
+        func_800B6A9C();
+        RotTransPers(&scratch->unk8, &arg0->unk18.word, &scratch->unk10, &scratch->unk14);
+        if (arg0->unk18.half.unk0 < FUNC_800BF9EC_X_MIN) {
+            arg0->unk18.half.unk0 = FUNC_800BF9EC_X_MIN;
+        } else if (arg0->unk18.half.unk0 > FUNC_800BF9EC_X_MAX) {
+            arg0->unk18.half.unk0 = FUNC_800BF9EC_X_MAX;
+        }
+        if (arg0->unk18.half.unk2 < FUNC_800BF9EC_Y_MIN) {
+            arg0->unk18.half.unk2 = FUNC_800BF9EC_Y_MIN;
+        } else if (arg0->unk18.half.unk2 > FUNC_800BF9EC_Y_MAX) {
+            arg0->unk18.half.unk2 = FUNC_800BF9EC_Y_MAX;
+        }
+    }
+    entry = &D_800E3F1C[arg0->unkC][arg0->unkD];
+    scratch->unk0.half.unk0 = arg0->unk18.half.unk0 - arg0->unkE;
+    scratch->unk0.half.unk2 = arg0->unk18.half.unk2 + entry->unk0;
+    if (entry->unk1 == 0) {
+        scratch->unk4.word = arg0->unk1C.word;
+    } else {
+        SetFarColor(0, 0, 0);
+        DpqColor(&arg0->unk1C.cv, (entry->unk1 & 0xF) << 8, &scratch->unk4.cv);
+        scratch->unk4.cv.cd = 4;
+    }
+    unk10 = arg0->unk10;
+    if (unk10 != FUNC_800BFC14_UNK_45) {
+        func_800D0D54(D_800FA5E8, scratch->unk0.word, &arg0->unk10, scratch->unk4.word);
+    } else {
+        arg0->unk10 = FUNC_800BF9EC_UNK_46;
+        func_800D0D54(D_800FA5E8, scratch->unk0.word, &arg0->unk10, scratch->unk4.word);
+        arg0->unk10 = unk10;
+        scratch->unk0.half.unk2 -= 0xC;
+        func_800D0D54(D_800FA5E8, scratch->unk0.word, &arg0->unk10, scratch->unk4.word);
+    }
+    func_800B36B8(0x18);
+    arg0->unkD++;
+    return (arg0->unkD < FUNC_800BF9EC_ENTRY_COUNT) ? FUNC_800BF9EC_RESULT_UNK0 : FUNC_800BF9EC_RESULT_UNK2;
+}
 
 void func_800BFC14(func_800BFC14_arg0 *arg0) {
     func_800BFC14_work *work;
@@ -256,7 +349,12 @@ void func_800BFC14(func_800BFC14_arg0 *arg0) {
     if ((arg0->unk2 & FUNC_800BFC14_UNK2_FLAG_UNK1) && !(arg0->unk3 & FUNC_800BFC14_UNK3_FLAG_UNK10)) {
         return;
     }
-    work = func_800B2B00(D_800F1940, func_800BF9EC);
+    /**
+     * func_800BF9EC takes its node as its own view instead of the generic node type. Converting
+     * the node to the view inside the function moves arg0 and the scratch pointer into each
+     * other's registers, so the conversion happens here instead.
+     */
+    work = func_800B2B00(D_800F1940, (s32 (*)(func_800B2A84_Node *))func_800BF9EC);
     if (work == NULL) {
         return;
     }
