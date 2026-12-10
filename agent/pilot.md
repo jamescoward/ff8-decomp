@@ -646,9 +646,9 @@ Decisions made during the run:
 
 - Pull request #82 (run 21) was clean with its checks passed and was squash-merged. Pull request #83 (run 22) merged cleanly before that but conflicts with `main` since #82 went in, so it was left open. No unfinished run branches to adopt.
 - The container was restarted during the first batch, in the middle of func_800BC060; its uncommitted edits were discarded and the batch started again. A second batch stopped after one function (exit status 3) because the orchestrator committed `agent/state.json` while the batch ran, which moved HEAD; the worker had changed nothing, its edit was discarded and the batch restarted. Records are now committed only between batches.
-- Functions given to workers: 7 distinct in 4 batches, all to deepseek-v4.1-flash through pi, all in the battle overlay and all `port_c`. None matched. 4 went in as NON_MATCHING (func_800DA778, func_800D09F0, func_800DC9E4, func_800DADB4), 3 stuck (func_800BC060, func_800DAA30, func_800C197C, func_800D636C; func_800C197C and func_800D636C were tried twice). None skipped.
-- Matches per model: deepseek-v4.1-flash 0 of 7.
-- Match rate by size: under 0x100, 0 of 1 (1 NON_MATCHING); 0x100-0x300, 0 of 1 (1 NON_MATCHING); larger, 0 of 5 (2 NON_MATCHING).
+- Functions given to workers: 8 distinct in 4 batches, all to deepseek-v4.1-flash through pi, all in the battle overlay and all `port_c`. None matched. 4 went in as NON_MATCHING (func_800DA778, func_800D09F0, func_800DC9E4, func_800DADB4), 4 stuck (func_800BC060, func_800DAA30, func_800C197C, func_800D636C; func_800C197C and func_800D636C were tried twice). None skipped.
+- Matches per model: deepseek-v4.1-flash 0 of 8.
+- Match rate by size: under 0x100, 0 of 1 (1 NON_MATCHING); 0x100-0x300, 0 of 2 (2 NON_MATCHING); larger, 0 of 5 (1 NON_MATCHING).
 - Neither a second flash run nor a hint round turned a miss into a match. No hint rounds ran: the session had run long after the restart.
 - Review: the driver's Opus review rejected func_800D09F0 once (a match that read one halfword through three scratchpad views) before accepting its NON_MATCHING block. The orchestrator read all four NON_MATCHING blocks against the asm and found no differences in calls, stores or control flow; no follow-up commits, no reverts.
 - func_800DC9E4's original reads one GTE register with a hand-written `mfc2`, which no SDK macro does, so C can't match it. func_800D636C reaches the scratchpad through `$gp` but wasn't offered as `gp_scratch`, so the worker spent its budget on a match attempt.
