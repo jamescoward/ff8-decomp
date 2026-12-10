@@ -625,7 +625,6 @@ s32 func_800C112C(s16 arg0) {
     if ((u16)arg0 < 8) {
         return ((s16 *)D_800F1A5C->unk14)[arg0];
     }
-    // The cases stay out of numeric order because their order sets the block layout.
     switch (arg0) {
     case 0x08:
         return D_800F1A5C->unk2C;
