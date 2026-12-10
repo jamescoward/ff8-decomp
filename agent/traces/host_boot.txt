@@ -2,4 +2,8 @@
 # (port/tools/host_trace.py; the program still running after 60 seconds). Only the first is certain: the
 # rest ran after earlier ones returned 0.
 # binary function calls
-menusav func_801E7268 1
+menusav func_801E700C 1
+main sfxInit 1
+menusav func_801E6BE0 1
+menusav func_801E2DDC 1
+menusav func_801E2E9C 1
