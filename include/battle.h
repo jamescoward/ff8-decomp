@@ -761,7 +761,6 @@ extern u8              D_800E3CF0;
 extern u8              D_800E3CF1;
 extern CVECTOR D_800E3D10;
 extern CVECTOR D_800E3E80;
-extern u8 D_800E3F52;
 extern D_800ECC48_Struct D_800ECC48[];
 extern BattleSystem    D_800ED148;
 extern BattleCmdBuf    D_800EE4C0;
@@ -856,7 +855,10 @@ typedef struct {
     u8 unk3;
     /* 0x04 */ u8 unk4[0x12 - 4];
     /* 0x12 */ u16 unk12;
-    /* 0x14 */ s16 unk14[8];
+    /* 0x14 */ union {
+        /* 0x00 */ u8 bytes[0x24 - 0x14];
+        /* 0x00 */ s16 halfs[8];
+    } unk14;
     /* 0x24 */ s16 unk24;
     /* 0x26 */ s16 unk26;
     /* 0x28 */ s16 unk28;

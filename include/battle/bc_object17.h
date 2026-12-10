@@ -2,6 +2,7 @@
 #define BC_OBJECT17_H
 
 #include "common.h"
+#include "battle.h"
 #include "psxsdk/libgpu.h"
 #include "ui/sprite.h"
 
@@ -38,9 +39,8 @@ typedef struct {
     /** 0x51 */ u8 unk51;
     /** 0x52 */ u8 unk52;
     /** 0x53 */ u8 pad53;
-    /** 0x54 */ u8 unk54[0x10];
-    /** 0x64 */ u8 unk64[4];
-    /** 0x68 */ u8 pad68[4];
+    /** 0x54 */ u8 unk54[0x15];
+    /** 0x69 */ u8 pad69[3];
 } D_80103420_Struct;
 
 extern D_80103420_Struct D_80103420[];
@@ -48,12 +48,14 @@ extern D_80103420_Struct D_80103420[];
 extern RECT D_800FB420;
 extern u8 D_800FB42C;
 
+s32 func_800CFF7C(s32 a0);
+
 extern void func_800D0F74(void);
 extern void func_800D0814(s32 arg0, s32 arg1);
 
 void func_800D0760(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 
-s32 func_800CFF7C(s32 a0);
+void func_800D0D54(BattleGfx *arg0, s32 arg1, u8 *arg2, u32 arg3);
 
 s32 func_800D0EF8(void);
 

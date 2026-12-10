@@ -91,7 +91,7 @@ void func_800BAEE8(void);
  * @brief Battle model animation: TIM uploads, posing and OT output.
  */
 
-u8 *func_800BB084(u8 *tim);
+Tim *func_800BB084(void *tim);
 
 /**
  * @brief Link @p slot's posed model into an ordering table.
@@ -113,9 +113,9 @@ void func_800BD0B4(struct BattleEffectSlot *slot, s16 arg1);
 
 void func_800BD260(void);
 
-s32 func_800BD2D4(void);
-
 s32 func_800BD2EC(void);
+
+s32 func_800BD2D4(void);
 
 s32 func_800BD304(void);
 

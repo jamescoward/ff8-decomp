@@ -921,8 +921,8 @@ void func_8009B0F8(s32 a0) {
  * @return Pointer to the command buffer, or NULL if the queue is full.
  */
 
-SoundCmd* func_8009B134(s32 arg0, s32 arg1, void *arg2) {
-    return func_800B8564(arg0, arg1, arg2);
+SoundCmd* func_8009B134(s32 arg0, s32 arg1, void* unused) {
+    return func_800B8564(arg0, arg1, unused);
 }
 
 /**

@@ -1,9 +1,6 @@
 #ifndef BATTLE_BC_OBJECT10_H
 #define BATTLE_BC_OBJECT10_H
 
-struct func_800B42B4_arg0;
-struct func_800B42B4_arg1;
-
 #define D_800EF724_FLAG_8000 0x8000
 
 typedef struct {
@@ -33,9 +30,21 @@ typedef struct func_800B8754_entry {
     /** 0x00 */ u8 unk0;
     /** 0x01 */ u8 unk1;
     /** 0x02 */ s16 unk2;
-    /** 0x04 */ void *unk4; // a battle entity, an entry or a callback, depending on the command in unk2
+    /** 0x04 */ BattleEntity *unk4;
     /** 0x08 */ SoundCmd unk8;
 } func_800B8754_entry;
+
+typedef struct func_800B4E54_arg0 {
+    /** 0x00 */ u8 unk0;
+    /** 0x01 */ u8 unk1;
+    /** 0x02 */ s16 unk2;
+    /** 0x04 */ BattleEntity *unk4;
+    /** 0x08 */ s16 unk8;
+    /** 0x0A */ union {
+        /** 0x0A */ s16 unkA;
+        /** 0x0A */ u8 byte[2];
+    } unkA;
+} func_800B4E54_arg0;
 
 typedef struct func_800B8798_arg0 {
     /** 0x00 */ func_800B88A0_arg0 *unk0;
@@ -44,8 +53,25 @@ typedef struct func_800B8798_arg0 {
     /** 0x0C */ s16 unkC;
 } func_800B8798_arg0;
 
+typedef struct func_800B921C_arg0 {
+    /** 0x0 */ s32 unk0;
+    /** 0x4 */ s32 unk4[1];
+} func_800B921C_arg0;
+
+typedef union {
+    /** 0x00 */ u16 hw;
+    /** 0x00 */ u8 b[2];
+} D_800F02F4_Type;
+
 extern u8 *D_800F085C;
 extern u8 D_800F1A24;
+extern D_800F02F4_Type D_800F02F4;
+extern s32 D_800F1A20;
+extern s32 D_800F1A28;
+extern u16 D_800F1A1A;
+extern s16 D_800F1A64;
+extern s16 D_800F1A66;
+extern u8 D_800F16BD;
 extern SVECTOR D_800E3D70;
 extern SVECTOR D_800E3D78;
 extern func_800B7C48_vec D_800F02C0;
@@ -66,10 +92,6 @@ void func_800B5C70(struct BattleEffectSlot *a0, s32 a1, s32 a2);
 u8 *func_800B84C8(void);
 void *func_800B853C(void *task);
 
-s32 func_800B4A74(struct func_800B42B4_arg0 *arg0);
-s32 func_800B4BAC(struct func_800B42B4_arg0 *arg0);
-s32 func_800B4E54(struct func_800B42B4_arg1 *arg0);
-
 s32 func_800B51F8(VECTOR *arg0, MATRIX *arg1);
 
 s32 func_800B5528(SVECTOR *arg0, SVECTOR *arg1);
@@ -78,7 +100,7 @@ s32 func_800B5528(SVECTOR *arg0, SVECTOR *arg1);
 * @file
 * @brief Battle audio list structures.
 */
-SoundCmd* func_800B8564(s16, u8, void *);
+SoundCmd* func_800B8564(s16 arg0, u8 arg1, BattleEntity *arg2);
 
 void func_800B86C0(func_800B8798_arg0 *a0, func_800B88A0_arg0 *a1, func_800B8754_entry *a2, s32 a3);
 
@@ -86,7 +108,6 @@ void *func_800B8798(func_800B8798_arg0 *a0, s32 a1);
 
 s32 func_800B872C(func_800B8798_arg0 *arg0);
 func_800B8754_entry *func_800B87E4(func_800B8798_arg0 *arg0);
-void func_800B8810(func_800B8798_arg0 *arg0);
 void func_800B8838(func_800B8798_arg0 *arg0);
 
 void func_800B6334(struct BattleEffectSlot *arg0);
@@ -109,5 +130,7 @@ void func_800BAD28(struct EffectMesh *arg0);
 s32 func_800BAAA4(void);
 
 void func_800BAAC8(s32 arg0, s32 arg1, BattleEntity *arg2);
+
+void func_800B921C(func_800B921C_arg0 *arg0, u8 *arg1);
 
 #endif /* BATTLE_BC_OBJECT10_H */

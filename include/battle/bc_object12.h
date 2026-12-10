@@ -4,7 +4,7 @@
 #include "common.h"
 #include "psxsdk/libgte.h"
 
-struct func_800B42B4_arg1;
+extern u8 D_800E3F52;
 
 typedef struct {
     /** 0x0 */ u8 unk0;
@@ -19,12 +19,9 @@ typedef struct {
 
 s32 func_800BF7E8(func_800BF7E8_arg0 *arg0);
 
-s32 func_800BF5C4(struct func_800B42B4_arg1 *arg0);
-
 #define FUNC_800BF888_FLAG_UNK08 0x8
 
 u8 *func_800C0134(void);
-
 /**
  * @file
  * @brief Battle animation part lists.
@@ -41,6 +38,8 @@ void func_800BFE1C(void *part);
 
 MATRIX *func_800C0AE4(s16 arg0, MATRIX *arg1);
 
-s32 func_800C112C(s16 arg0);
+struct func_800B4E54_arg0;
+
+s32 func_800BF5C4(struct func_800B4E54_arg0 *arg0);
 
 #endif /* BATTLE_BC_OBJECT12_H */

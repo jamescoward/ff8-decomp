@@ -53,7 +53,6 @@ extern s32 D_800F1B74;
 extern u8 D_800F1B7C[];
 extern s32 D_800F1B78;
 extern s32 D_800F1B80;
-extern u16 D_800F02F4;
 extern s16 D_800F0290[];
 extern s16 D_800F1AA0[];
 extern u8 D_800F1A2C;
@@ -317,7 +316,7 @@ s32 func_800C3694(u8 *a0) {
  * Clears D_800F02F4, sets D_800F02E8 to 0x1000, and clears bit 15 of D_800EF724.
  */
 void func_800C3704(void) {
-    D_800F02F4 = 0;
+    D_800F02F4.hw = 0;
     D_800F02E8 = ONE;
     D_800EF724 &= ~FUNC_800C39F8_FLAG_8000;
 }
@@ -336,7 +335,7 @@ s32 func_800C372C(s16 arg0) {
     switch (arg0) {
     case 0x10:
         // The original reads only the low byte of this halfword.
-        return *(u8 *)&D_800F02F4;
+        return D_800F02F4.b[0];
     case 0x11:
         return func_80023D04();
     case 0x12:
@@ -411,7 +410,7 @@ void func_800C3998(s16 a0, s16 a1) {
     } else if (a0 < 8) {
         *(s16 *)(a0 * 2 + (s32)D_800F0290) = a1;
     } else if (a0 == 0x10) {
-        D_800F02F4 = a1;
+        D_800F02F4.hw = a1;
     }
 }
 
@@ -449,14 +448,14 @@ s32 func_800C39F8(s32 arg0, u8 **arg1) {
         D_800EF724 &= ~FUNC_800C39F8_FLAG_8000;
         break;
     case 8:
-        D_800F02F4 = 0;
+        D_800F02F4.hw = 0;
         D_800F02E8 = ONE;
         break;
     case 9:
         (*arg1)++;
         break;
     default:
-        D_800F02F4 = 0;
+        D_800F02F4.hw = 0;
         D_800F02E8 = ONE;
         *arg1 = NULL;
         return -1;

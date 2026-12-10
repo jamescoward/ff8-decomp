@@ -4,12 +4,10 @@
 #include "common.h"
 #include "ui/sprite.h"
 
-extern u8 D_80103181;
-
-extern void func_800DD28C(void);
 extern s32 func_800DD238(void);
 extern void func_800DD274(s32 a0);
 extern void func_800DD280(s32 a0);
+extern void func_800DD28C(void);
 extern void func_800DDEE0(void);
 extern void func_800DDF6C(void);
 extern void func_800DEA58(s32 a0);

@@ -1,9 +1,9 @@
 #include "common.h"
 #include "battle.h"
-#include "psxsdk/libapi.h"
-#include "psxsdk/libetc.h"
 #include "cpu.h"
 #include "effect.h"
+#include "psxsdk/libapi.h"
+#include "psxsdk/libetc.h"
 #include "battle/bc_object1.h"
 #include "battle/bc_object9.h"
 #include "battle/bc_object10.h"
@@ -14,22 +14,10 @@
 #include "battle/bc_object15.h"
 #include "battle/bc_object16.h"
 
-#define FUNC_800B7C48_ENTRY_FLAG_10000 0x10000
-
-typedef union {
-    /** 0x00 */ s16 sv[32];
-    /** 0x00 */ u16 half[32];
-} func_800B7C48_half32;
-
 typedef struct {
-    /** 0x000 */ union {
-        /** 0x000 */ s32 word;
-        struct {
-            /** 0x000 */ s8 unk0;
-            /** 0x001 */ u8 unk1;
-            /** 0x002 */ func_800B717C_arg1 unk2;
-        } byte;
-    } unk0;
+    /** 0x000 */ s8 unk0;
+    /** 0x001 */ u8 unk1;
+    /** 0x002 */ func_800B717C_arg1 unk2;
     /** 0x004 */ s16 unk4;
     /** 0x006 */ s16 unk6;
     /** 0x008 */ s16 unk8;
@@ -46,13 +34,31 @@ typedef struct {
         /** 0x01C */ u16 half[4];
     } unk1C;
     /** 0x024 */ s16 unk24[32];
-    /** 0x064 */ func_800B7C48_half32 unk64;
-    /** 0x0A4 */ func_800B7C48_half32 unkA4;
-    /** 0x0E4 */ func_800B7C48_half32 unkE4;
+    /** 0x064 */ union {
+        /** 0x064 */ s16 s[32];
+        /** 0x064 */ u16 u[32];
+    } unk64;
+    /** 0x0A4 */ union {
+        /** 0x0A4 */ s16 s[32];
+        /** 0x0A4 */ u16 u[32];
+    } unkA4;
+    /** 0x0E4 */ union {
+        /** 0x0E4 */ s16 s[32];
+        /** 0x0E4 */ u16 u[32];
+    } unkE4;
     /** 0x124 */ u8 unk124[32];
-    /** 0x144 */ func_800B7C48_half32 unk144;
-    /** 0x184 */ func_800B7C48_half32 unk184;
-    /** 0x1C4 */ func_800B7C48_half32 unk1C4;
+    /** 0x144 */ union {
+        /** 0x144 */ s16 s[32];
+        /** 0x144 */ u16 u[32];
+    } unk144;
+    /** 0x184 */ union {
+        /** 0x184 */ s16 s[32];
+        /** 0x184 */ u16 u[32];
+    } unk184;
+    /** 0x1C4 */ union {
+        /** 0x1C4 */ s16 s[32];
+        /** 0x1C4 */ u16 u[32];
+    } unk1C4;
     /** 0x204 */ u8 unk204[32];
     /** 0x224 */ float unk224[32];
     /** 0x2A4 */ float unk2A4[32];
@@ -78,9 +84,29 @@ typedef struct {
     /** 0x0E */ s16 unkE;
 } func_800B9078_arg0;
 
+typedef struct func_800B4E54_handler {
+    /** 0x00 */ u8 pad0[0xD];
+    /** 0x0D */ u8 unkD;
+    /** 0x0E */ u8 padE[2];
+    /** 0x10 */ func_800B4E54_arg0 *unk10;
+} func_800B4E54_handler;
+
 #define FUNC_800B9078_DONE 2
+#define FUNC_800B4E54_RESULT_8 8
+#define FUNC_800B4E54_RESULT_15 15
+#define FUNC_800B8754_ENTRY_UNK1_LOW 0x0F
+#define FUNC_800B8754_ENTRY_UNK1_HIGH 0xF0
+#define FUNC_800B8314_RANGE_A_FIRST 1
+#define FUNC_800B8314_RANGE_A_LAST 14
+#define FUNC_800B8314_RANGE_B_FIRST 101
+#define FUNC_800B8314_RANGE_B_LAST 119
+#define FUNC_800B8314_RANGE_C_FIRST 1001
+#define FUNC_800B8314_RANGE_C_LAST 1003
 
 static s32 func_800B9078(func_800B9078_arg0 *arg0);
+static s32 func_800B4E54(func_800B4E54_arg0 *arg0);
+s32 func_800B4A74(func_800B4E54_handler *arg0);
+s32 func_800B4BAC(func_800B4E54_handler *arg0);
 
 #define D_800EF828_COUNT 2
 #define D_800F0290_CLEAR_COUNT 8
@@ -89,6 +115,7 @@ static s32 func_800B9078(func_800B9078_arg0 *arg0);
 #define D_800EEC5C_FLAG_20 0x20
 #define FUNC_800B51F8_UNK10001 10001
 #define FUNC_800B6AF4_ARG3_UNKFB 0xFB
+#define FUNC_800B4E54_UNK8_FLAG_1000000 0x1000000
 #define FUNC_800B6334_UNK0_FLAG_4 0x4
 #define FUNC_800B6334_UNK0_FLAG_800 0x800
 #define FUNC_800B6334_UNK0_FLAG_1000 0x1000
@@ -113,43 +140,21 @@ static s32 func_800B9078(func_800B9078_arg0 *arg0);
 #define FUNC_800B6334_UNK8_FLAG_2000000 0x2000000
 #define D_800EEC5C_FLAG_400 0x400
 #define D_800F02F4_FLAG_2000 0x2000
-#define FUNC_800B8564_ARG0_UNK107 107
-#define FUNC_800B8564_RANGE_START 101
-#define FUNC_800B8564_RANGE_END 120
-#define FUNC_800B4E54_UNK65 0x65
-#define FUNC_800B4E54_UNK66 0x66
-#define FUNC_800B4E54_UNK67 0x67
-#define FUNC_800B4E54_UNK68 0x68
-#define FUNC_800B4E54_UNK69 0x69
-#define FUNC_800B4E54_UNK6A 0x6A
-#define FUNC_800B4E54_UNK6B 0x6B
-#define FUNC_800B4E54_UNK6C 0x6C
-#define FUNC_800B4E54_UNK6D 0x6D
-#define FUNC_800B4E54_UNK6E 0x6E
-#define FUNC_800B4E54_UNK6F 0x6F
-#define FUNC_800B4E54_UNK70 0x70
-#define FUNC_800B4E54_UNK71 0x71
-#define FUNC_800B4E54_UNK72 0x72
-#define FUNC_800B4E54_UNK73 0x73
-#define FUNC_800B4E54_UNK74 0x74
-#define FUNC_800B4E54_UNK75 0x75
-#define FUNC_800B4E54_UNK76 0x76
-#define FUNC_800B4E54_UNK77 0x77
-#define FUNC_800B4E54_UNK8 8
-#define FUNC_800B4E54_UNKF 0xF
-#define FUNC_800B4E54_FLAG_1000000 0x1000000
 
 extern func_800B2A84_List *D_800EF72C;
 extern u16 *D_800EF728;
 extern RECT D_800E3D68;
 extern u8 D_800E3D2C[];
-extern u8 D_800E3DA6;
 extern u8 D_800E3D3C[];
 extern u8 D_800F05C8[];
 extern s16 D_800F0290[];
 extern func_800B8798_arg0 D_800F02F8;
 extern func_800B88A0_arg0 D_800F0308;
 extern func_800B8754_entry D_800F0408[];
+extern u8 *D_800E3DA0;
+extern u8 D_800E3DA4;
+extern u8 D_800E3DA5;
+extern u8 D_800E3DA6;
 extern s16 D_800F02EA;
 extern s16 D_800F02B8;
 extern s16 D_800FA500;
@@ -166,6 +171,7 @@ extern u16 D_800F0854;
 extern u16 D_800F0856;
 extern u8 D_800F0858;
 extern u8 *D_800F0860;
+extern u8 D_800F0868[];
 extern u8 D_80170000[];
 extern u8 D_801E8000[];
 extern func_800B2A84_List D_800F0278;
@@ -175,36 +181,24 @@ extern func_800B7C48_entry *D_800F0288;
 extern s32 D_800F02F0;
 extern s16 D_800F02E8;
 extern s8 D_800F02EC;
-extern u16 D_800F02F4;
 extern s16 D_800F1A1C;
 extern s8 D_800F1A2C;
 
-void func_800B8314(void);
+static s32 func_800B8314(void);
 void func_800B7D58(s16 *arg0, s16 *arg1, float *arg2, s32 arg3);
 s32 func_800B7FD4(s16 arg0, s16 *arg1, s16 *arg2, float *arg3, s32 arg4);
 void func_800BABC0(u8 *arg0, u32 arg1);
 s32 func_800B8B60(func_800B88A0_arg0 *a0, func_800B8A98_Node **a1);
+static void func_800B8810(func_800B8798_arg0 *arg0);
 void *func_8013E000(s32);
 void func_800B5748(BattleEffectSlot *arg0, s32 arg1);
-s16 *func_800B6DBC(s16 *arg0, func_800B7C48_entry *arg1);
 static void func_800B59CC(BattleEffectSlot *arg0, s32 arg1);
 static void func_800B6858(s32 arg0);
-static SVECTOR *func_800B8248(s16 arg0, s16 *arg1, s16 *arg2, s16 *arg3, s16 *arg4, s32 arg5, float *arg6,
-                              float *arg7, float *arg8, SVECTOR *arg9);
 static s32 func_800B555C(u16 arg0, u32 arg1);
+static func_800B7C48_vec *func_800B8248(s16 arg0, s16 *arg1, s16 *arg2, s16 *arg3, s16 *arg4, s32 arg5,
+                                         float *arg6, float *arg7, float *arg8, func_800B7C48_vec *arg9);
 
 // Private typedefs/structs
-typedef struct {
-    /** 0x00 */ union {
-        SVECTOR sv;
-        u16 half[4];
-    } unk0;
-    /** 0x08 */ union {
-        SVECTOR sv;
-        u16 half[4];
-    } unk8;
-} func_800B724C_work;
-
 typedef struct func_800B5B48_arg0 {
     /** 0x00 */ u8 pad0[0xC];
     /** 0x0C */ BattleEffectSlot *unkC;
@@ -235,6 +229,19 @@ typedef struct func_800B789C_node {
     /** 0x00 */ u8 pad0[0xC];
     /** 0x0C */ func_800B7C48_entry *unkC;
 } func_800B789C_node;
+
+typedef struct {
+    /** 0x0 */ union {
+        /** 0x0 */ SVECTOR sv;
+        /** 0x0 */ func_800B7C48_vec vec;
+        /** 0x0 */ u16 half[4];
+    } unk0;
+    /** 0x8 */ union {
+        /** 0x8 */ SVECTOR sv;
+        /** 0x8 */ func_800B7C48_vec vec;
+        /** 0x8 */ u16 half[4];
+    } unk8;
+} func_800B724C_vec;
 
 typedef struct func_800B6954_work {
     /** 0x00 */ SVECTOR unk0;
@@ -305,9 +312,29 @@ typedef struct func_800B96EC_arg1 {
     /** 0x4 */ u8 **unk4;
 } func_800B96EC_arg1;
 
+typedef struct func_800B9518_arg0 {
+    /** 0x0 */ s32 unk0;
+    /** 0x4 */ s32 unk4;
+} func_800B9518_arg0;
+
+// CLUTs in VRAM rows 0xE0 to 0xEF, left of x 0x100, are moved into one of the free slots.
+#define FUNC_800B9518_CLUT_Y 0xE0
+#define FUNC_800B9518_CLUT_ROWS 16
+#define FUNC_800B9518_CLUT_X_END 0x100
+#define FUNC_800B9518_CLUT_SIZE 512
+#define FUNC_800B9518_SLOT_COUNT 15
+// Only the first slots keep a copy of their CLUT in D_800F0868.
+#define FUNC_800B9518_COPIED_SLOTS 6
+// The first slots place their image in pairs, one above the other.
+#define FUNC_800B9518_PAIRED_SLOTS 12
+#define FUNC_800B9518_IMAGE_X 0x280
+
+static u16 func_800B9518(func_800B9518_arg0 *arg0, func_800B921C_arg0 *arg1, u16 arg2);
+
 static D_800F05F0_Entry *func_800B96EC(D_800F05F0_Entry *arg0, func_800B96EC_arg1 *arg1);
 static void func_800B6AF4(u16 *arg0, u16 *arg1, u16 *arg2, u8 arg3, u16 *arg4, u16 *arg5, u16 *arg6);
 static void func_800B6C98(u16 *arg0, u8 arg1, u8 arg2, s32 arg3, SVECTOR *arg4);
+static s16 *func_800B6DBC(s16 *arg0, func_800B7C48_entry *arg1);
 
 typedef struct func_800B6764_arg0 {
     /** 0x00 */ u8 unk0;
@@ -394,107 +421,108 @@ void func_800B4DE8(s32 arg0, s32 arg1, s32 arg2) {
     func_800B56B8(effectSlot);
 }
 
-s32 func_800B4E54(struct func_800B42B4_arg1 *arg0) {
+static s32 func_800B4E54(func_800B4E54_arg0 *arg0) {
+    func_800B4E54_handler *handler;
     BattleEffectSlot *slot;
-    func_800B42B4_arg0 *handler;
     s32 flags;
-    s32 result;
+    s32 mask;
     s32 i;
 
     switch (arg0->unk2) {
-    case FUNC_800B4E54_UNK66:
+    case 102:
         handler = func_800B853C(func_800B42B4);
         handler->unkD = 0;
         handler->unk10 = arg0;
-        return FUNC_800B4E54_UNK8;
-    case FUNC_800B4E54_UNK67:
+        return FUNC_800B4E54_RESULT_8;
+    case 103:
         func_800B44D8(arg0);
-        return FUNC_800B4E54_UNKF;
-    case FUNC_800B4E54_UNK68:
+        return FUNC_800B4E54_RESULT_15;
+    case 104:
         return func_800BF5C4(arg0);
-    case FUNC_800B4E54_UNK69:
+    case 105:
         slot = &D_800EF2D0[arg0->unk8];
-        if (!(slot->flags & BATTLE_SLOT_FLAG_UNK02)) {
-            return FUNC_800B4E54_UNKF;
+        if (slot->flags & BATTLE_SLOT_FLAG_UNK02) {
+            slot->flags |= BATTLE_SLOT_FLAG_UNK10;
+            handler = func_800B853C(func_800B4920);
+            handler->unkD = 0;
+            handler->unk10 = arg0;
+            return FUNC_800B4E54_RESULT_8;
         }
-        slot->flags |= BATTLE_SLOT_FLAG_UNK10;
-        handler = func_800B853C(func_800B4920);
-        handler->unkD = 0;
-        handler->unk10 = arg0;
-        return FUNC_800B4E54_UNK8;
-    case FUNC_800B4E54_UNK6A:
+        return FUNC_800B4E54_RESULT_15;
+    case 101:
+    default:
+        break;
+    case 106:
         func_800B5C10(&D_800EF2D0[arg0->unk8], 0);
         func_800C2AB0(&D_800EF2D0[arg0->unk8], 3);
-        return FUNC_800B4E54_UNKF;
-    case FUNC_800B4E54_UNK6E:
+        return FUNC_800B4E54_RESULT_15;
+    case 110:
         func_800B4DE8(arg0->unk8, 0x17, 1);
-        return FUNC_800B4E54_UNKF;
-    case FUNC_800B4E54_UNK72:
+        return FUNC_800B4E54_RESULT_15;
+    case 114:
         func_800B4DE8(arg0->unk8, 0x17, 0);
-        return FUNC_800B4E54_UNKF;
-    case FUNC_800B4E54_UNK6F:
+        return FUNC_800B4E54_RESULT_15;
+    case 111:
         func_800C2AB0(&D_800EF2D0[arg0->unk8], arg0->unkA.unkA);
-        return FUNC_800B4E54_UNKF;
-    case FUNC_800B4E54_UNK70:
+        return FUNC_800B4E54_RESULT_15;
+    case 112:
         return func_800C5B88(arg0);
-    case FUNC_800B4E54_UNK6C:
+    case 108:
         for (i = 0; i < 3; i++) {
-            if (D_800EF2D0[i].flags & BATTLE_SLOT_FLAG_UNK02) {
+            slot = &D_800EF2D0[i];
+            if (slot->flags & BATTLE_SLOT_FLAG_UNK02) {
                 func_800B4DE8(i, 0x18, 1);
             } else {
-                D_800EF2D0[i].unk8 |= FUNC_800B4E54_FLAG_1000000;
+                slot->unk8 |= FUNC_800B4E54_UNK8_FLAG_1000000;
             }
         }
-        return FUNC_800B4E54_UNKF;
-    case FUNC_800B4E54_UNK6D:
+        return FUNC_800B4E54_RESULT_15;
+    case 109:
         for (i = 0; i < 3; i++) {
-            if (D_800EF2D0[i].flags & BATTLE_SLOT_FLAG_UNK02) {
+            slot = &D_800EF2D0[i];
+            if (slot->flags & BATTLE_SLOT_FLAG_UNK02) {
                 func_800B4DE8(i, 0x18, 0);
             } else {
-                D_800EF2D0[i].unk8 &= ~FUNC_800B4E54_FLAG_1000000;
+                slot->unk8 &= ~FUNC_800B4E54_UNK8_FLAG_1000000;
             }
         }
-        return FUNC_800B4E54_UNKF;
-    case FUNC_800B4E54_UNK74:
+        return FUNC_800B4E54_RESULT_15;
+    case 116:
         handler = func_800B853C(func_800B4A74);
         handler->unkD = 0;
         handler->unk10 = arg0;
-        return FUNC_800B4E54_UNK8;
-    case FUNC_800B4E54_UNK71:
+        return FUNC_800B4E54_RESULT_8;
+    case 113:
         handler = func_800B853C(func_800B49D8);
         handler->unk10 = arg0;
-        return FUNC_800B4E54_UNK8;
-    case FUNC_800B4E54_UNK73:
+        return FUNC_800B4E54_RESULT_8;
+    case 115:
         handler = func_800B853C(func_800B4BAC);
         handler->unk10 = arg0;
-        return FUNC_800B4E54_UNK8;
-    case FUNC_800B4E54_UNK75:
+        return FUNC_800B4E54_RESULT_8;
+    case 117:
         slot = &D_800EF2D0[arg0->unk8];
         func_800B5C70(slot, arg0->unk4->statusBackup, arg0->unk4->flagsBackup);
         func_800B56B8(slot);
-        return FUNC_800B4E54_UNKF;
-    case FUNC_800B4E54_UNK76:
-    case FUNC_800B4E54_UNK77:
+        return FUNC_800B4E54_RESULT_15;
+    case 118:
+    case 119:
         slot = &D_800EF2D0[arg0->unk8];
         flags = slot->unk8;
-        if (arg0->unk2 == FUNC_800B4E54_UNK76) {
-            result = func_800B555C((1 << arg0->unkA.byte.unkA) & 0xFFFF, 0);
+        if (arg0->unk2 == 118) {
+            mask = func_800B555C(1 << arg0->unkA.byte[0], 0);
         } else {
-            result = func_800B555C(0, 1 << arg0->unkA.byte.unkA);
+            mask = func_800B555C(0, 1 << arg0->unkA.byte[0]);
         }
-        flags &= ~result;
-        if (arg0->unkA.byte.unkB != 0) {
-            flags |= result;
+        flags &= ~mask;
+        if (arg0->unkA.byte[1] != 0) {
+            flags |= mask;
         }
         func_800B5C10(slot, flags);
         func_800B56B8(slot);
-        return FUNC_800B4E54_UNKF;
-    case FUNC_800B4E54_UNK65:
-    case FUNC_800B4E54_UNK6B:
-    default:
-        break;
+        return FUNC_800B4E54_RESULT_15;
     }
-    return FUNC_800B4E54_UNKF;
+    return FUNC_800B4E54_RESULT_15;
 }
 
 s32 func_800B51F8(VECTOR *arg0, MATRIX *arg1) {
@@ -1094,109 +1122,116 @@ s32 func_800B717C(s32 arg0, func_800B717C_arg1 arg1) {
     return result;
 }
 
+#ifdef NON_MATCHING
 s32 func_800B724C(func_800B789C_node *arg0) {
-    func_800B7C48_entry *e;
-    func_800B724C_work *work;
-    s32 ratio;
-    s32 time;
-    s32 n;
+    func_800B7C48_entry *entry;
+    func_800B724C_vec *out;
     s32 i;
+    s32 j;
+    s16 lower;
+    s32 t;
+    s32 frame;
 
-    e = arg0->unkC;
-    while (e->unkC >= e->unkE) {
-        e->unk10 = func_800B6DBC(e->unk10, e);
-        if (e->unk10 == NULL) {
-            D_800F02F4 &= ~(1 << e->unk0.byte.unk0);
-            e->unk0.byte.unk0 = -1;
+    entry = arg0->unkC;
+    while (entry->unkC >= entry->unkE) {
+        entry->unk10 = func_800B6DBC(entry->unk10, entry);
+        if (entry->unk10 == NULL) {
+            D_800F02F4.hw &= ~(1 << entry->unk0);
+            entry->unk0 = -1;
             return 2;
         }
     }
-    work = func_800B3698(sizeof(func_800B724C_work));
-    switch (e->unk0.byte.unk1) {
+    out = func_800B3698(sizeof(func_800B724C_vec));
+    switch (entry->unk1) {
     case 1:
-        if (!(e->unk0.word & FUNC_800B7C48_ENTRY_FLAG_10000) || e->unkC == 0) {
-            func_800B6AF4(e->unk64.half, e->unkA4.half, e->unkE4.half, e->unk124[0], e->unk14.half,
-                          &e->unk14.half[1], &e->unk14.half[2]);
-            func_800B6AF4(e->unk144.half, e->unk184.half, e->unk1C4.half, e->unk204[0], e->unk1C.half,
-                          &e->unk1C.half[1], &e->unk1C.half[2]);
+        if (!entry->unk2.unk0 || entry->unkC == 0) {
+            func_800B6AF4(entry->unk64.u, entry->unkA4.u, entry->unkE4.u, entry->unk124[0],
+                          entry->unk14.half, entry->unk14.half + 1, entry->unk14.half + 2);
+            func_800B6AF4(entry->unk144.u, entry->unk184.u, entry->unk1C4.u, entry->unk204[0],
+                          entry->unk1C.half, entry->unk1C.half + 1, entry->unk1C.half + 2);
         }
         break;
     case 2:
-        if (e->unkC < e->unk24[1]) {
-            ratio = func_800B717C((e->unkC << 12) / e->unk24[1], e->unk0.byte.unk2);
-            work->unk0.sv.vx = e->unk64.sv[0] + ((e->unk64.sv[1] - e->unk64.sv[0]) * ratio >> 12);
-            work->unk0.sv.vy = e->unkA4.sv[0] + ((e->unkA4.sv[1] - e->unkA4.sv[0]) * ratio >> 12);
-            work->unk0.sv.vz = e->unkE4.sv[0] + ((e->unkE4.sv[1] - e->unkE4.sv[0]) * ratio >> 12);
-            if (e->unk124[0] != e->unk124[1]) {
-                func_800B6C98(work->unk0.half, e->unk124[0], e->unk124[1], ratio, &e->unk14.sv);
+        if (entry->unkC < entry->unk24[1]) {
+            t = func_800B717C((entry->unkC << 12) / entry->unk24[1], entry->unk2);
+            out->unk0.vec.unk0 = entry->unk64.s[0] + ((entry->unk64.s[1] - entry->unk64.s[0]) * t >> 12);
+            out->unk0.vec.unk2 = entry->unkA4.s[0] + ((entry->unkA4.s[1] - entry->unkA4.s[0]) * t >> 12);
+            out->unk0.vec.unk4 = entry->unkE4.s[0] + ((entry->unkE4.s[1] - entry->unkE4.s[0]) * t >> 12);
+            if (entry->unk124[0] != entry->unk124[1]) {
+                func_800B6C98(out->unk0.half, entry->unk124[0], entry->unk124[1], t, &entry->unk14.sv);
             } else {
-                func_800B6AF4(work->unk0.half, &work->unk0.half[1], &work->unk0.half[2], e->unk124[0],
-                              e->unk14.half, &e->unk14.half[1], &e->unk14.half[2]);
+                func_800B6AF4(out->unk0.half, out->unk0.half + 1, out->unk0.half + 2, entry->unk124[0],
+                              entry->unk14.half, entry->unk14.half + 1, entry->unk14.half + 2);
             }
-            work->unk0.sv.vx = e->unk144.sv[0] + ((e->unk144.sv[1] - e->unk144.sv[0]) * ratio >> 12);
-            work->unk0.sv.vy = e->unk184.sv[0] + ((e->unk184.sv[1] - e->unk184.sv[0]) * ratio >> 12);
-            work->unk0.sv.vz = e->unk1C4.sv[0] + ((e->unk1C4.sv[1] - e->unk1C4.sv[0]) * ratio >> 12);
-            if (e->unk204[0] != e->unk204[1]) {
-                func_800B6C98(work->unk0.half, e->unk204[0], e->unk204[1], ratio, &e->unk1C.sv);
+            out->unk0.vec.unk0 = entry->unk144.s[0] + ((entry->unk144.s[1] - entry->unk144.s[0]) * t >> 12);
+            out->unk0.vec.unk2 = entry->unk184.s[0] + ((entry->unk184.s[1] - entry->unk184.s[0]) * t >> 12);
+            out->unk0.vec.unk4 = entry->unk1C4.s[0] + ((entry->unk1C4.s[1] - entry->unk1C4.s[0]) * t >> 12);
+            if (entry->unk204[0] != entry->unk204[1]) {
+                func_800B6C98(out->unk0.half, entry->unk204[0], entry->unk204[1], t, &entry->unk1C.sv);
             } else {
-                func_800B6AF4(work->unk0.half, &work->unk0.half[1], &work->unk0.half[2], e->unk204[0],
-                              e->unk1C.half, &e->unk1C.half[1], &e->unk1C.half[2]);
+                func_800B6AF4(out->unk0.half, out->unk0.half + 1, out->unk0.half + 2, entry->unk204[0],
+                              entry->unk1C.half, entry->unk1C.half + 1, entry->unk1C.half + 2);
             }
         } else {
-            work->unk0.sv.vx = e->unk64.sv[1];
-            work->unk0.sv.vy = e->unkA4.sv[1];
-            work->unk0.sv.vz = e->unkE4.sv[1];
-            func_800B6AF4(work->unk0.half, &work->unk0.half[1], &work->unk0.half[2], e->unk124[1],
-                          e->unk14.half, &e->unk14.half[1], &e->unk14.half[2]);
-            work->unk0.sv.vx = e->unk144.sv[1];
-            work->unk0.sv.vy = e->unk184.sv[1];
-            work->unk0.sv.vz = e->unk1C4.sv[1];
-            func_800B6AF4(work->unk0.half, &work->unk0.half[1], &work->unk0.half[2], e->unk204[1],
-                          e->unk1C.half, &e->unk1C.half[1], &e->unk1C.half[2]);
+            out->unk0.vec.unk0 = entry->unk64.s[1];
+            out->unk0.vec.unk2 = entry->unkA4.s[1];
+            out->unk0.vec.unk4 = entry->unkE4.s[1];
+            func_800B6AF4(out->unk0.half, out->unk0.half + 1, out->unk0.half + 2, entry->unk124[1],
+                          entry->unk14.half, entry->unk14.half + 1, entry->unk14.half + 2);
+            out->unk0.vec.unk0 = entry->unk144.s[1];
+            out->unk0.vec.unk2 = entry->unk184.s[1];
+            out->unk0.vec.unk4 = entry->unk1C4.s[1];
+            func_800B6AF4(out->unk0.half, out->unk0.half + 1, out->unk0.half + 2, entry->unk204[1],
+                          entry->unk1C.half, entry->unk1C.half + 1, entry->unk1C.half + 2);
         }
         break;
     default:
-        ratio = func_800B717C((e->unkC << 12) / e->unkE, e->unk0.byte.unk2);
-        time = (e->unkE * ratio) >> 12;
-        n = e->unk0.byte.unk1 - 1;
-        if (time < e->unk24[n]) {
-            func_800B8248(time, e->unk24, e->unk64.sv, e->unkA4.sv, e->unkE4.sv, e->unk0.byte.unk1, e->unk224,
-                          e->unk2A4, e->unk324, &work->unk0.sv);
-            func_800B8248(time, e->unk24, e->unk144.sv, e->unk184.sv, e->unk1C4.sv, e->unk0.byte.unk1, e->unk3A4,
-                          e->unk424, e->unk4A4, &work->unk8.sv);
-            for (i = 0; time >= e->unk24[i]; i++) {
+        t = func_800B717C((entry->unkC << 12) / entry->unkE, entry->unk2);
+        frame = entry->unkE * t >> 12;
+        i = entry->unk1 - 1;
+        if (frame < entry->unk24[i]) {
+            func_800B8248(frame, entry->unk24, entry->unk64.s, entry->unkA4.s, entry->unkE4.s,
+                          entry->unk1, entry->unk224, entry->unk2A4, entry->unk324, &out->unk0.vec);
+            func_800B8248(frame, entry->unk24, entry->unk144.s, entry->unk184.s, entry->unk1C4.s,
+                          entry->unk1, entry->unk3A4, entry->unk424, entry->unk4A4, &out->unk8.vec);
+            j = 0;
+            while (frame >= entry->unk24[j]) {
+                j++;
             }
-            ratio = time - e->unk24[i - 1];
-            ratio = (ratio << 12) / (e->unk24[i] - e->unk24[i - 1]);
-            if (e->unk124[i] != e->unk124[i - 1]) {
-                func_800B6C98(work->unk0.half, e->unk124[i - 1], e->unk124[i], ratio, &e->unk14.sv);
+            lower = entry->unk24[j - 1];
+            t = ((frame - lower) << 12) / (entry->unk24[j] - lower);
+            if (entry->unk124[j] != entry->unk124[j - 1]) {
+                func_800B6C98(out->unk0.half, entry->unk124[j - 1], entry->unk124[j], t, &entry->unk14.sv);
             } else {
-                func_800B6AF4(work->unk0.half, &work->unk0.half[1], &work->unk0.half[2], e->unk124[i],
-                              e->unk14.half, &e->unk14.half[1], &e->unk14.half[2]);
+                func_800B6AF4(out->unk0.half, out->unk0.half + 1, out->unk0.half + 2, entry->unk124[j],
+                              entry->unk14.half, entry->unk14.half + 1, entry->unk14.half + 2);
             }
-            if (e->unk204[i] != e->unk204[i - 1]) {
-                func_800B6C98(work->unk8.half, e->unk204[i - 1], e->unk204[i], ratio, &e->unk1C.sv);
+            if (entry->unk204[j] != entry->unk204[j - 1]) {
+                func_800B6C98(out->unk8.half, entry->unk204[j - 1], entry->unk204[j], t, &entry->unk1C.sv);
             } else {
-                func_800B6AF4(work->unk8.half, &work->unk8.half[1], &work->unk8.half[2], e->unk204[i],
-                              e->unk1C.half, &e->unk1C.half[1], &e->unk1C.half[2]);
+                func_800B6AF4(out->unk8.half, out->unk8.half + 1, out->unk8.half + 2, entry->unk204[j],
+                              entry->unk1C.half, entry->unk1C.half + 1, entry->unk1C.half + 2);
             }
         } else {
-            func_800B6AF4(&e->unk64.half[n], &e->unkA4.half[n], &e->unkE4.half[n], e->unk124[n],
-                          e->unk14.half, &e->unk14.half[1], &e->unk14.half[2]);
-            func_800B6AF4(&e->unk144.half[n], &e->unk184.half[n], &e->unk1C4.half[n], e->unk204[n],
-                          e->unk1C.half, &e->unk1C.half[1], &e->unk1C.half[2]);
+            func_800B6AF4(&entry->unk64.u[i], &entry->unkA4.u[i], &entry->unkE4.u[i], entry->unk124[i],
+                          entry->unk14.half, entry->unk14.half + 1, entry->unk14.half + 2);
+            func_800B6AF4(&entry->unk144.u[i], &entry->unk184.u[i], &entry->unk1C4.u[i], entry->unk204[i],
+                          entry->unk1C.half, entry->unk1C.half + 1, entry->unk1C.half + 2);
         }
         break;
     }
     if (!(D_800EEC5C & (BATTLE_STATE_UNK100 | BATTLE_STATE_UNK001))) {
-        e->unkC += 16;
+        entry->unkC += 16;
     }
-    ratio = (e->unkC << 12) / e->unkE;
-    D_800FA500 = e->unk4 + ((e->unk6 - e->unk4) * ratio >> 12);
-    D_800F02A0 = e->unk8 + ((e->unkA - e->unk8) * ratio >> 12);
-    func_800B36B8(sizeof(func_800B724C_work));
+    t = (entry->unkC << 12) / entry->unkE;
+    D_800FA500 = entry->unk4 + ((entry->unk6 - entry->unk4) * t >> 12);
+    D_800F02A0 = entry->unk8 + ((entry->unkA - entry->unk8) * t >> 12);
+    func_800B36B8(sizeof(func_800B724C_vec));
     return 0;
 }
+#else
+INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object10", func_800B724C);
+#endif
 
 void func_800B789C(u16 *arg0, s32 arg1) {
     func_800B789C_node *task;
@@ -1211,26 +1246,26 @@ void func_800B789C(u16 *arg0, s32 arg1) {
             arg1 &= 7;
             // arg0 holds a halfword count, then byte offsets to halfword tables.
             base = (s16 *)((u8 *)arg0 + arg0[idx + 1]);
-            if ((D_800F02F4 & 0xFF00) == 0) {
+            if ((D_800F02F4.hw & 0xFF00) == 0) {
                 D_800EF724 |= D_800EF724_FLAG_8000;
             }
             task = func_800B2A84(&D_800F0278, func_800B724C);
             if (task != NULL) {
                 entry = D_800EF828;
                 for (i = 0; i < D_800EF828_COUNT; i++) {
-                    if (entry->unk0.byte.unk0 == -1) {
+                    if (entry->unk0 == -1) {
                         break;
                     }
                     entry++;
                 }
                 task->unkC = entry;
-                entry->unk0.byte.unk0 = arg1;
+                entry->unk0 = arg1;
                 D_800F0288 = entry;
                 entry->unkE = 0;
                 entry->unkC = 0;
                 D_800F02E8 = 0;
                 entry->unk10 = base + base[arg1];
-                D_800F02F4 |= 1 << arg1;
+                D_800F02F4.hw |= 1 << arg1;
             }
         }
     }
@@ -1241,11 +1276,11 @@ void func_800B79B8(void) {
         func_800C3B6C();
     }
     func_800B2B68(&D_800F0278);
-    if (D_800F02F4 != 0 && !(D_800EF724 & D_800EF724_FLAG_8000) && func_800CECC8() == 1) {
+    if (D_800F02F4.hw != 0 && !(D_800EF724 & D_800EF724_FLAG_8000) && func_800CECC8() == 1) {
         D_800F02E8 = 0x1000;
     }
     if (D_800F02E8 == 0) {
-        if (D_800F02F4 & ~D_800F02F4_FLAG_2000) {
+        if (D_800F02F4.hw & ~D_800F02F4_FLAG_2000) {
             D_800F02B0 = D_800F0288->unk14.sv;
             D_800E3D70 = D_800F02B0;
             D_800F02A8 = D_800F0288->unk1C.sv;
@@ -1270,12 +1305,12 @@ void func_800B7C48(void) {
     func_800C3C00();
     func_800B2A00(&D_800F0278, D_800EF7F8, 16, 2);
     for (i = 0; i < D_800EF828_COUNT; i++) {
-        D_800EF828[i].unk0.byte.unk0 = -1;
+        D_800EF828[i].unk0 = -1;
     }
     for (i = 0; i < D_800F0290_CLEAR_COUNT; i++) {
         D_800F0290[i] = 0;
     }
-    D_800F02F4 = 0;
+    D_800F02F4.hw = 0;
     D_800F0288 = NULL;
     D_800F02E8 = 0x1000;
     D_800F1A1C = 0;
@@ -1309,15 +1344,58 @@ void func_800B81B4(s16 *arg0, s16 *arg1, s16 *arg2, s16 *arg3, s32 arg4, float *
     func_800B7D58(arg0, arg3, arg7, arg4);
 }
 
-static SVECTOR *func_800B8248(s16 arg0, s16 *arg1, s16 *arg2, s16 *arg3, s16 *arg4, s32 arg5, float *arg6,
-                              float *arg7, float *arg8, SVECTOR *arg9) {
-    arg9->vx = func_800B7FD4(arg0, arg1, arg2, arg6, arg5);
-    arg9->vy = func_800B7FD4(arg0, arg1, arg3, arg7, arg5);
-    arg9->vz = func_800B7FD4(arg0, arg1, arg4, arg8, arg5);
+static func_800B7C48_vec *func_800B8248(s16 arg0, s16 *arg1, s16 *arg2, s16 *arg3, s16 *arg4, s32 arg5,
+                                         float *arg6, float *arg7, float *arg8, func_800B7C48_vec *arg9) {
+    arg9->unk0 = func_800B7FD4(arg0, arg1, arg2, arg6, arg5);
+    arg9->unk2 = func_800B7FD4(arg0, arg1, arg3, arg7, arg5);
+    arg9->unk4 = func_800B7FD4(arg0, arg1, arg4, arg8, arg5);
     return arg9;
 }
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object10", func_800B8314);
+static s32 func_800B8314(void) {
+    func_800B8754_entry *entry;
+    s32 count;
+    s32 i;
+    u8 result;
+
+    count = func_800B872C(&D_800F02F8);
+    for (i = 0; i < count; i++) {
+        entry = func_800B87E4(&D_800F02F8);
+        result = entry->unk1 & FUNC_800B8754_ENTRY_UNK1_LOW;
+        if (*D_800E3DA0 < entry->unk1) {
+            if (result == 0) {
+                /**
+                 * The fields from offset 8 on are laid out differently for each
+                 * range of unk2, so each handler reads the record through its own
+                 * view of it.
+                 */
+                if (entry->unk2 >= FUNC_800B8314_RANGE_A_FIRST && entry->unk2 <= FUNC_800B8314_RANGE_A_LAST) {
+                    result = func_800B28C8(entry);
+                } else if (entry->unk2 >= FUNC_800B8314_RANGE_B_FIRST && entry->unk2 <= FUNC_800B8314_RANGE_B_LAST) {
+                    result = func_800B4E54((func_800B4E54_arg0 *)entry);
+                } else if (entry->unk2 >= FUNC_800B8314_RANGE_C_FIRST && entry->unk2 <= FUNC_800B8314_RANGE_C_LAST) {
+                    result = func_800B6764((func_800B6764_arg0 *)entry);
+                }
+                D_800E3DA0++;
+            }
+            if (result == FUNC_800B4E54_RESULT_15) {
+                func_800B8838(&D_800F02F8);
+                D_800E3DA4 = 0;
+                D_800E3DA5 = 0;
+                D_800E3DA0--;
+            } else {
+                *D_800E3DA0 = entry->unk1 & FUNC_800B8754_ENTRY_UNK1_HIGH;
+                entry->unk1 = (entry->unk1 & FUNC_800B8754_ENTRY_UNK1_HIGH) | (result & FUNC_800B8754_ENTRY_UNK1_LOW);
+                D_800E3DA4 = entry->unk2;
+                D_800E3DA5 = entry->unk0;
+            }
+        }
+        if (result != FUNC_800B4E54_RESULT_15) {
+            func_800B8810(&D_800F02F8);
+        }
+    }
+    return 0;
+}
 
 /**
  * @brief Initialize sound system buffers and register playback handler.
@@ -1348,16 +1426,16 @@ void *func_800B853C(void *task) {
     return result;
 }
 
-SoundCmd *func_800B8564(s16 arg0, u8 arg1, void *arg2) {
+SoundCmd *func_800B8564(s16 arg0, u8 arg1, BattleEntity *arg2) {
     func_800B8754_entry *entry;
     s32 count;
     s32 i;
 
-    if (arg0 == FUNC_800B8564_ARG0_UNK107) {
+    if (arg0 == 0x6B) {
         count = func_800B872C(&D_800F02F8);
         for (i = 0; i < count; i++) {
             entry = func_800B87E4(&D_800F02F8);
-            if (entry->unk2 >= FUNC_800B8564_RANGE_START && entry->unk2 < FUNC_800B8564_RANGE_END && (entry->unk1 & 0xF) == 0 && entry->unk1 <= arg1) {
+            if ((u16)(entry->unk2 - 0x65) < 0x13 && (entry->unk1 & 0xF) == 0 && entry->unk1 <= arg1) {
                 func_800B8838(&D_800F02F8);
             } else {
                 func_800B8810(&D_800F02F8);
@@ -1365,7 +1443,6 @@ SoundCmd *func_800B8564(s16 arg0, u8 arg1, void *arg2) {
         }
         return NULL;
     }
-
     entry = func_800B8798(&D_800F02F8, arg1 & 0xF0);
     if (entry != NULL) {
         entry->unk2 = arg0;
@@ -1377,7 +1454,7 @@ SoundCmd *func_800B8564(s16 arg0, u8 arg1, void *arg2) {
         SetDispMask(1);
         SystemError(0x59, 2);
     }
-    return &PSX_NULLABLE(entry)->unk8;
+    return &entry->unk8;
 }
 
 /**
@@ -1477,7 +1554,7 @@ func_800B8754_entry *func_800B87E4(func_800B8798_arg0 *a0) {
  *
  * @param a0 Pointer to a structure with a word at +0 and data at +4.
  */
-void func_800B8810(func_800B8798_arg0 *arg0) {
+static void func_800B8810(func_800B8798_arg0 *arg0) {
     func_800B8B98(arg0->unk0, &arg0->unk4);
 }
 
@@ -1875,7 +1952,49 @@ D_800F05F0_Entry *func_800B91E4(void) {
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object10", func_800B921C);
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object10", func_800B9518);
+static u16 func_800B9518(func_800B9518_arg0 *arg0, func_800B921C_arg0 *arg1, u16 arg2) {
+    Tim *tim;
+    TimSection *section; // the CLUT section, then the image section after it
+    s32 count;
+    s32 i;
+    u16 used;
+    s32 slot;
+    u8 table[8];
+
+    used = 0;
+    count = arg0->unk0;
+    tim = (Tim *)((u8 *)arg0 + arg0->unk4); // unk4 is a byte offset from arg0 to the first TIM
+    for (i = 0; i < count; i++) {
+        section = &tim->clut;
+        if (section->rect.x < FUNC_800B9518_CLUT_X_END && section->rect.y >= FUNC_800B9518_CLUT_Y &&
+            section->rect.y < FUNC_800B9518_CLUT_Y + FUNC_800B9518_CLUT_ROWS) {
+            for (slot = 0; slot < FUNC_800B9518_SLOT_COUNT; slot++) {
+                if (!((arg2 | used) >> slot & 1)) {
+                    used |= 1 << slot;
+                    break;
+                }
+            }
+            table[section->rect.y - FUNC_800B9518_CLUT_Y] = slot;
+            section->rect.y = slot + FUNC_800B9518_CLUT_Y;
+            if (slot < FUNC_800B9518_COPIED_SLOTS) {
+                func_800B3574(D_800F0868 + slot * FUNC_800B9518_CLUT_SIZE, section->data, FUNC_800B9518_CLUT_SIZE);
+            }
+            // One variable for both sections, because a second local changes the register allocation.
+            section = (TimSection *)((u8 *)section + section->len);
+            if (slot < FUNC_800B9518_PAIRED_SLOTS) {
+                section->rect.x = (section->rect.x & 0x3F) + (slot / 2 << 6) + FUNC_800B9518_IMAGE_X;
+                section->rect.y = (section->rect.y & 0x7F) + ((slot & 1) << 7);
+            } else {
+                section->rect.x =
+                    (section->rect.x & 0x3F) + ((slot - FUNC_800B9518_PAIRED_SLOTS) << 6) + FUNC_800B9518_IMAGE_X;
+                section->rect.y = (section->rect.y & 0x7F) + 0x80;
+            }
+        }
+        tim = func_800BB084(tim);
+    }
+    func_800B921C(arg1, table);
+    return used;
+}
 
 static D_800F05F0_Entry *func_800B96EC(D_800F05F0_Entry *arg0, func_800B96EC_arg1 *arg1) {
     D_800F05F0_Entry *entry;
