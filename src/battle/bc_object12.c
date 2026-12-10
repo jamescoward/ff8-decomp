@@ -297,7 +297,7 @@ s32 func_800BF9EC(func_800BF9EC_arg0 *arg0) {
     func_800BF9EC_entry *entry;
     u8 unk10;
 
-    scratch = func_800B3698(0x18);
+    scratch = func_800B3698(sizeof(func_800BF9EC_scratch));
     if (arg0->unkD == 0) {
         func_800B3960(&D_800EF2D0[arg0->unk18.half.unk0], 0xF0, 0x1000, &scratch->unk8);
         func_800B6A9C();
@@ -333,7 +333,7 @@ s32 func_800BF9EC(func_800BF9EC_arg0 *arg0) {
         scratch->unk0.half.unk2 -= 0xC;
         func_800D0D54(D_800FA5E8, scratch->unk0.word, &arg0->unk10, scratch->unk4.word);
     }
-    func_800B36B8(0x18);
+    func_800B36B8(sizeof(func_800BF9EC_scratch));
     arg0->unkD++;
     return (arg0->unkD < FUNC_800BF9EC_ENTRY_COUNT) ? FUNC_800BF9EC_RESULT_UNK0 : FUNC_800BF9EC_RESULT_UNK2;
 }
