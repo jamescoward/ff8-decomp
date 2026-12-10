@@ -44,6 +44,9 @@ typedef struct {
 
 extern D_80103420_Struct D_80103420[];
 
+extern RECT D_800FB420;
+extern u8 D_800FB42C;
+
 extern void func_800D0F74(void);
 extern void func_800D0814(s32 arg0, s32 arg1);
 

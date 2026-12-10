@@ -17,7 +17,6 @@
 
 void func_800A5454(void);
 
-extern u8 D_800FB42C[];
 extern u8 D_800FB428[];
 extern u8 D_800FB434[];
 extern u8 D_800FB438[];
@@ -560,7 +559,7 @@ void func_800CEBE4(void) {
  * @param a0 Value to store (low byte).
  */
 void func_800CEBEC(s32 a0) {
-    *(u8 *)D_800FB42C = (u8)a0;
+    D_800FB42C = (u8)a0;
 }
 
 /**
@@ -960,8 +959,8 @@ s32 func_800CF3E0(void) {
  *
  * @param a0 Value to store.
  */
-void func_800CF3F0(s32 a0) {
-    *(s32 *)D_800FB438 = a0;
+void func_800CF3F0(DISPENV *a0) {
+    *(DISPENV **)D_800FB438 = a0;
 }
 
 /**
@@ -978,8 +977,8 @@ s32 func_800CF3FC(void) {
  *
  * @param a0 Value to store.
  */
-void func_800CF40C(s32 a0) {
-    *(s32 *)D_800FB43C = a0;
+void func_800CF40C(DRAWENV *a0) {
+    *(DRAWENV **)D_800FB43C = a0;
 }
 
 static u8 *func_800CF418(u32 *arg0, u8 *arg1, s32 arg2, s32 arg3) {
