@@ -171,6 +171,7 @@ extern u16 D_800F0854;
 extern u16 D_800F0856;
 extern u8 D_800F0858;
 extern u8 *D_800F0860;
+extern u8 D_800F0868[];
 extern u8 D_80170000[];
 extern u8 D_801E8000[];
 extern func_800B2A84_List D_800F0278;
@@ -310,6 +311,25 @@ typedef struct func_800B96EC_arg1 {
     /** 0x2 */ u8 pad2[2];
     /** 0x4 */ u8 **unk4;
 } func_800B96EC_arg1;
+
+typedef struct func_800B9518_arg0 {
+    /** 0x0 */ s32 unk0;
+    /** 0x4 */ s32 unk4;
+} func_800B9518_arg0;
+
+// CLUTs in VRAM rows 0xE0 to 0xEF, left of x 0x100, are moved into one of the free slots.
+#define FUNC_800B9518_CLUT_Y 0xE0
+#define FUNC_800B9518_CLUT_ROWS 16
+#define FUNC_800B9518_CLUT_X_END 0x100
+#define FUNC_800B9518_CLUT_SIZE 512
+#define FUNC_800B9518_SLOT_COUNT 15
+// Only the first slots keep a copy of their CLUT in D_800F0868.
+#define FUNC_800B9518_COPIED_SLOTS 6
+// The first slots place their image in pairs, one above the other.
+#define FUNC_800B9518_PAIRED_SLOTS 12
+#define FUNC_800B9518_IMAGE_X 0x280
+
+static u16 func_800B9518(func_800B9518_arg0 *arg0, func_800B921C_arg0 *arg1, u16 arg2);
 
 static D_800F05F0_Entry *func_800B96EC(D_800F05F0_Entry *arg0, func_800B96EC_arg1 *arg1);
 static void func_800B6AF4(u16 *arg0, u16 *arg1, u16 *arg2, u8 arg3, u16 *arg4, u16 *arg5, u16 *arg6);
@@ -1932,7 +1952,49 @@ D_800F05F0_Entry *func_800B91E4(void) {
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object10", func_800B921C);
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object10", func_800B9518);
+static u16 func_800B9518(func_800B9518_arg0 *arg0, func_800B921C_arg0 *arg1, u16 arg2) {
+    Tim *tim;
+    TimSection *section; // the CLUT section, then the image section after it
+    s32 count;
+    s32 i;
+    u16 used;
+    s32 slot;
+    u8 table[8];
+
+    used = 0;
+    count = arg0->unk0;
+    tim = (Tim *)((u8 *)arg0 + arg0->unk4); // unk4 is a byte offset from arg0 to the first TIM
+    for (i = 0; i < count; i++) {
+        section = &tim->clut;
+        if (section->rect.x < FUNC_800B9518_CLUT_X_END && section->rect.y >= FUNC_800B9518_CLUT_Y &&
+            section->rect.y < FUNC_800B9518_CLUT_Y + FUNC_800B9518_CLUT_ROWS) {
+            for (slot = 0; slot < FUNC_800B9518_SLOT_COUNT; slot++) {
+                if (!((arg2 | used) >> slot & 1)) {
+                    used |= 1 << slot;
+                    break;
+                }
+            }
+            table[section->rect.y - FUNC_800B9518_CLUT_Y] = slot;
+            section->rect.y = slot + FUNC_800B9518_CLUT_Y;
+            if (slot < FUNC_800B9518_COPIED_SLOTS) {
+                func_800B3574(D_800F0868 + slot * FUNC_800B9518_CLUT_SIZE, section->data, FUNC_800B9518_CLUT_SIZE);
+            }
+            // One variable for both sections, because a second local changes the register allocation.
+            section = (TimSection *)((u8 *)section + section->len);
+            if (slot < FUNC_800B9518_PAIRED_SLOTS) {
+                section->rect.x = (section->rect.x & 0x3F) + (slot / 2 << 6) + FUNC_800B9518_IMAGE_X;
+                section->rect.y = (section->rect.y & 0x7F) + ((slot & 1) << 7);
+            } else {
+                section->rect.x =
+                    (section->rect.x & 0x3F) + ((slot - FUNC_800B9518_PAIRED_SLOTS) << 6) + FUNC_800B9518_IMAGE_X;
+                section->rect.y = (section->rect.y & 0x7F) + 0x80;
+            }
+        }
+        tim = func_800BB084(tim);
+    }
+    func_800B921C(arg1, table);
+    return used;
+}
 
 static D_800F05F0_Entry *func_800B96EC(D_800F05F0_Entry *arg0, func_800B96EC_arg1 *arg1) {
     D_800F05F0_Entry *entry;

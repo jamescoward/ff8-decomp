@@ -53,6 +53,11 @@ typedef struct func_800B8798_arg0 {
     /** 0x0C */ s16 unkC;
 } func_800B8798_arg0;
 
+typedef struct func_800B921C_arg0 {
+    /** 0x0 */ s32 unk0;
+    /** 0x4 */ s32 unk4[1];
+} func_800B921C_arg0;
+
 typedef union {
     /** 0x00 */ u16 hw;
     /** 0x00 */ u8 b[2];
@@ -125,5 +130,7 @@ void func_800BAD28(struct EffectMesh *arg0);
 s32 func_800BAAA4(void);
 
 void func_800BAAC8(s32 arg0, s32 arg1, BattleEntity *arg2);
+
+void func_800B921C(func_800B921C_arg0 *arg0, u8 *arg1);
 
 #endif /* BATTLE_BC_OBJECT10_H */

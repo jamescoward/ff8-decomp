@@ -140,7 +140,7 @@ struct BattleEffectSlot *func_800B36E8(struct BattleEffectSlot *arg0);
  */
 void *func_800B2C58(void *task);
 
-void func_800B3574(u8 *dst, u8 *src, s32 size);
+void func_800B3574(void *dst, void *src, s32 size);
 
 s32 func_800B2C80(func_800B2E04_arg0 *arg0);
 
