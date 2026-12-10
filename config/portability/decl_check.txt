@@ -297,7 +297,6 @@ IMPLICIT func_800B663C src/field/fe_object4.c # including field/fe_object7.h giv
 IMPLICIT func_800B66A8 src/field/fe_object4.c # including field/fe_object7.h gives a compile error, new warnings or different code: the call and the declaration disagree
 IMPLICIT func_800B7178 src/world/we_object0.c # no header declares it yet
 IMPLICIT func_800B83B4 src/world/we_object6.c # no header declares it yet
-IMPLICIT func_800B853C src/battle/bc_object14.c # no header declares it yet
 IMPLICIT func_800B85DC src/world/we_object0.c # no header declares it yet
 IMPLICIT func_800BC44C src/world/we_object0.c # no header declares it yet
 IMPLICIT func_800BC46C src/world/we_object0.c # no header declares it yet
@@ -324,9 +323,7 @@ IMPLICIT func_800CED3C src/battle/bc_object6.c # no header declares it yet
 IMPLICIT func_800CED4C src/battle/bc_object6.c # no header declares it yet
 IMPLICIT func_800CEDA4 src/battle/bc_object1.c # no header declares it yet
 IMPLICIT func_800CEDA4 src/battle/bc_object17.c # no header declares it yet
-IMPLICIT func_800CF3F0 src/battle/bc_object17.c # no header declares it yet
 IMPLICIT func_800CF3FC src/battle/bc_object17.c # no header declares it yet
-IMPLICIT func_800CF40C src/battle/bc_object17.c # no header declares it yet
 IMPLICIT func_800D0530 src/battle/bc_object3.c # no header declares it yet
 IMPLICIT func_800D0530 src/battle/bc_object9.c # no header declares it yet
 IMPLICIT func_800D0B24 src/battle/bc_object7.c # no header declares it yet
@@ -433,7 +430,6 @@ IMPLICIT lookupFieldTable src/field/fe_object7.c # no header declares it yet
 IMPLICIT lseek src/btl_anim.c # no header declares it yet
 IMPLICIT markCardBusy src/memcard.c # no header declares it yet
 IMPLICIT markCardBusy src/ovl/field_init/field_init.c # no header declares it yet
-IMPLICIT measureMessage src/menu/menusav/menusav.c # including ui/text.h gives a compile error, new warnings or different code: the call and the declaration disagree
 IMPLICIT measureMessage src/menu/menutest/menutest.c # including ui/text.h gives a compile error, new warnings or different code: the call and the declaration disagree
 IMPLICIT measureMessage src/menu/menutips/menutips.c # including ui/text.h gives a compile error, new warnings or different code: the call and the declaration disagree
 IMPLICIT memcopy src/battle/bc_object1.c # no header declares it yet

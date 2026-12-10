@@ -3,7 +3,6 @@
 # finding is fixed; don't add lines for new code.
 CALL battle func_8009EF64 src/battle/bc_object3.c # not looked at yet: func_8009EF64() gets 1 args, reads 4
 CALL battle func_800A7D8C src/battle/bc_object4.c # not looked at yet: func_800A7D8C() gets 3 args, reads 4
-CALL battle func_800B8564 src/battle/bc_object1.c # not looked at yet: func_800B8564() gets 2 args, reads 3
 CALL battle func_800BD658 src/battle/bc_object11.c # not looked at yet: func_800BD658() gets 0 args, reads 1
 CALL battle func_800C07B4 src/battle/bc_object12.c # not looked at yet: func_800C07B4() gets 1 args, reads 2
 CALL debug PrintBuildInfo src/debug/debug.c # reads $a1-$a3 only through PrintDebugText's unused format arguments
@@ -23,7 +22,6 @@ CALL menujnc2 func_801F5190 src/menu/menujnc2/menujnc2.c # not looked at yet: fu
 CALL menusav sndCmd21 src/menu/menusav/menusav.c # not looked at yet: sndCmd21() gets 1 args, reads 2
 DECL battle func_8009EF64 src/battle/bc_object2.c # not looked at yet: the C declares 1, the asm reads up to arg 3
 DECL battle func_800A7D8C src/battle/bc_object4.c # not looked at yet: the C declares 3, the asm reads up to arg 3
-DECL battle func_800B8564 include/battle/bc_object10.h # not looked at yet: the C declares 2, the asm reads up to arg 2
 DECL battle func_800BD658 src/battle/bc_object11.c # not looked at yet: the C declares 0, the asm reads up to arg 0
 DECL battle func_800C7134 src/battle/bc_object14.c # false positive: coef lives in $a3 and the first loop pass sets it before any read
 DECL debug PrintBuildInfo src/debug/debug.c # reads $a1-$a3 only through PrintDebugText's unused format arguments
