@@ -2,8 +2,13 @@
 #include "battle.h"
 #include "kernel.h"
 #include "game.h"
+#include "gamestate.h"
 #include "battle/bc_object1.h"
+#include "battle/bc_object2.h"
+#include "battle/bc_object4.h"
+#include "battle/bc_object12.h"
 #include "battle/bc_object16.h"
+#include "battle/bc_object17.h"
 #include "battle/bc_object18.h"
 #include "battle/bc_object20.h"
 #include "battle/bc_object21.h"
@@ -55,9 +60,7 @@ typedef struct {
     /** 0x00 */ u8 pad00[0x64];
     /** 0x64 */ u8 unk64[4];
     /** 0x68 */ u8 pad68[4];
-} D_80103420_Struct;
-
-extern D_80103420_Struct D_80103420[];
+} func_800DF718_work;
 
 typedef struct {
     /** 0x00 */ s16 unk0;
@@ -112,6 +115,42 @@ typedef struct {
     /** 0x24 */ u8 pad24[0x10];
     /** 0x34 */ RECT unk34;
 } func_800DEC6C_scratch;
+
+typedef struct {
+    /** 0x00 */ s16 unk0;
+    /** 0x02 */ s16 unk2[16];
+    /** 0x22 */ s16 unk22[16];
+    /** 0x42 */ s16 unk42;
+    /** 0x44 */ s16 unk44;
+    /** 0x46 */ s16 unk46;
+    /** 0x48 */ s16 unk48;
+    /** 0x4A */ s16 unk4A;
+    /** 0x4C */ s16 unk4C;
+    /** 0x4E */ s16 unk4E;
+    /** 0x50 */ s16 unk50;
+    /** 0x52 */ u8 unk52;
+    /** 0x53 */ u8 unk53;
+    /** 0x54 */ u8 unk54;
+    /** 0x55 */ u8 unk55;
+    /** 0x56 */ u8 unk56;
+    /** 0x57 */ u8 unk57;
+    /** 0x58 */ s16 unk58;
+} func_800DD28C_work;
+
+typedef struct {
+    /** 0x00 */ u8 pad00[0x1E];
+    /** 0x1E */ u16 unk1E;
+    /** 0x20 */ u8 pad20;
+    /** 0x21 */ u8 unk21;
+    /** 0x22 */ u8 pad22[9];
+    /** 0x2B */ u8 unk2B;
+    /** 0x2C */ u8 pad2C;
+    /** 0x2D */ u8 unk2D;
+} func_800DD28C_scratch;
+
+#define FUNC_800DD28C_FLAG_8 0x8
+#define FUNC_800DD28C_FLAG_1E_800 0x800
+#define FUNC_800DD28C_FLAG_1E_1000 0x1000
 
 typedef struct {
     /** 0x00 */ s16 unk0;
@@ -225,7 +264,190 @@ void func_800DD280(s32 a0) {
     *(u8 *)D_80103182 = (u8)a0;
 }
 
+#ifdef NON_MATCHING
+void func_800DD28C(void) {
+    func_800DD28C_work *work;
+    func_800DD28C_scratch *spad;
+    s16 state;
+    s32 done;
+    s32 posSum;
+    s32 buttons;
+    s32 diff;
+    s32 value;
+    s32 result;
+
+    work = (func_800DD28C_work *)D_80103340;
+    spad = (func_800DD28C_scratch *)getScratchAddr(0xE4);
+    D_80103180[1] = 0;
+    work->unk55++;
+    posSum = work->unk48 + work->unk4A;
+    buttons = func_800CFF7C(0);
+    if (work->unk56 != 0) {
+        work->unk56--;
+    }
+    if (work->unk44 == work->unk42) {
+        if (work->unk58 > 0) {
+            work->unk58 -= 682;
+        }
+        if (work->unk58 < 0) {
+            work->unk58 = 0;
+        }
+    }
+
+    done = 0;
+    state = work->unk0;
+    while (!done) {
+        switch (state) {
+        case 0:
+            work->unk0 = 1;
+            done = 1;
+            break;
+        case 1:
+            if (spad->unk21 == 0) {
+                done = 1;
+                break;
+            }
+            work->unk54 = 1;
+            state = 2;
+            break;
+        case 2:
+        case 3:
+            work->unk4C = 0;
+            work->unk0 = 4;
+            state = 4;
+            break;
+        case 4:
+            if (work->unk2[work->unk44] < posSum) {
+                state = 5;
+                break;
+            }
+            if ((buttons & FUNC_800DD28C_FLAG_8) != 0 && work->unk4C == 0) {
+                work->unk4C = 1;
+            }
+            state = 7;
+            break;
+        case 5:
+            work->unk0 = 6;
+            state = 6;
+            break;
+        case 6:
+            D_80103180[1] = 1;
+            diff = posSum - work->unk2[work->unk44];
+            work->unk4E = diff;
+            if (g_gameState.mainData.fieldD20 & FIELD_D20_FLAG_1) {
+                if (diff == 25) {
+                    result = func_800CEBF8();
+                    D_800E3F52 = 1;
+                    if (result < 8193) {
+                        work->unk4C = 1;
+                        func_800DD1B0(2);
+                    } else {
+                        work->unk4C = diff;
+                        func_800DD1B0(3);
+                        work->unk22[work->unk44] = 1;
+                    }
+                }
+            } else if ((buttons & FUNC_800DD28C_FLAG_8) != 0) {
+                if (work->unk4C == 0) {
+                    value = diff + 5;
+                    if (func_8009FDD4(value) != 0) {
+                        work->unk4C = value;
+                        func_800DD1B0(3);
+                        work->unk56 = 31;
+                        D_800E3F52 = 1;
+                        work->unk22[work->unk44] = 1;
+                    } else {
+                        work->unk4C = 1;
+                    }
+                }
+            }
+            if (diff < 27) {
+                state = 7;
+                break;
+            }
+            if (func_8009FDD4(work->unk4C) != 0) {
+                work->unk57++;
+            }
+            work->unk44++;
+            func_800A63C0(work->unk44, work->unk42, work->unk4C, 32);
+            work->unk4C = 0;
+            if (work->unk44 < work->unk42) {
+                work->unk0 = 3;
+            } else {
+                work->unk0 = 8;
+            }
+            state = 7;
+            break;
+        case 7:
+            work->unk4A++;
+            if (work->unk4A >= 4) {
+                work->unk4A = 3;
+            }
+            if (spad->unk21 != 0) {
+                work->unk4A = 0;
+                work->unk48 += 4;
+            }
+            if (work->unk48 < work->unk46 * 4) {
+                done = 1;
+                break;
+            }
+            state = 9;
+            break;
+        case 8:
+            work->unk0 = 7;
+            state = 7;
+            break;
+        case 9:
+            work->unk50 = 24;
+            work->unk0 = 10;
+            state = 10;
+            break;
+        case 10:
+            work->unk50--;
+            if (work->unk50 > 0) {
+                done = 1;
+                break;
+            }
+            state = 11;
+            break;
+        case 11:
+            if (D_80103180[0] != 0) {
+                func_800D5DD8(7);
+                func_800D5D84(6);
+            }
+            work->unk0 = 12;
+            done = 1;
+            break;
+        case 12:
+            if (spad->unk21 == 0) {
+                func_800D5DD8(7);
+                done = 1;
+                break;
+            }
+            if (D_80103180[0] != 0) {
+                spad->unk1E &= ~(FUNC_800DD28C_FLAG_1E_800 | FUNC_800DD28C_FLAG_1E_1000);
+                spad->unk2D = work->unk52;
+                spad->unk2B = work->unk53;
+            }
+            func_800D5C28(6, NULL, NULL, NULL);
+            func_800DD280(0);
+            work->unk0 = 13;
+            state = 13;
+            break;
+        case 13:
+        default:
+            done = 1;
+            break;
+        }
+    }
+
+    if (D_80103180[0] != 0) {
+        func_800D0760(0, 0, 0, -1);
+    }
+}
+#else
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object21", func_800DD28C);
+#endif
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object21", func_800DD700);
 
@@ -559,7 +781,7 @@ void func_800DF718(void) {
     bits = ((current ^ prev) & 0x78) >> 3;
     for (i = 0; i < 4; i++) {
         if ((bits >> i) & 1) {
-            D_80103420_Struct *p = D_80103420;
+            func_800DF718_work *p = (func_800DF718_work *)D_80103420;
             for (j = 0; j < 3; j++) {
                 p->unk64[i] = 0;
                 p++;

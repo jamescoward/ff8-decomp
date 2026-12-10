@@ -66,7 +66,6 @@ extern EffectStruct *D_800F1A5C;
 extern u8 D_800F1A50;
 extern BattleEffectSlot *D_800F1A60;
 extern func_800C112C_table D_800F1A68;
-extern u8 D_800E3F52;
 extern u8 D_800F1940[];
 extern s32 D_8013EFD8;
 s32 func_800C0CB8(BattleEffectSlot *, s32);

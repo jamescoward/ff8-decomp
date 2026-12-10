@@ -4,6 +4,8 @@
 #include "common.h"
 #include "psxsdk/libgte.h"
 
+extern u8 D_800E3F52;
+
 typedef struct {
     /** 0x0 */ u8 unk0;
     /** 0x1 */ u8 pad1[2];

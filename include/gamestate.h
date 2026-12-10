@@ -361,6 +361,8 @@ typedef struct {
     /* 0x240 */ u8           pad40[4];                    /**< Battle vars / misc (continued). */
 } SaveMainData; /* 0x244 = 580 bytes */
 
+#define FIELD_D20_FLAG_1 0x01
+
 typedef struct {
     /* 0x00 */ u16 gameMode;
     /* 0x02 */ u16 fieldId;

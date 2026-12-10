@@ -349,8 +349,8 @@ void func_800CFF54(s32 a0) {
  *
  * @param a0 First argument passed through to GetNewlyPressedButtons.
  */
-void func_800CFF7C(s32 a0) {
-    applyButtonRemapTranslation(GetNewlyPressedButtons(a0, 0));
+s32 func_800CFF7C(s32 a0) {
+    return applyButtonRemapTranslation(GetNewlyPressedButtons(a0, 0));
 }
 
 /**
