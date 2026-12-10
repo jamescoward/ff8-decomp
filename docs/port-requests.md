@@ -102,9 +102,10 @@ Until then: the port leaves the tail out.
 
 ## R8. Code the port patches
 
-`port/config/patches.txt` holds 17 text patches. All but one mark a spot that a clearer
-source would make unnecessary; the other gives `getScratchAddr` (`psxsdk/libetc.h`) the port's
-scratchpad, which is the port's own business. None of these needs to change the PS1 output:
+`port/config/patches.txt` holds 19 text patches. All but two mark a spot that a clearer
+source would make unnecessary; the other two are the port's own business: one gives
+`getScratchAddr` (`psxsdk/libetc.h`) the port's scratchpad, the other tells the runtime when
+the game's loader has finished a read (`cdread.c`). None of these needs to change the PS1 output:
 
 - **Asm macros defined inside a `.c` file** (`setPrimLen` and `setFadeQuadTail` in
   `btl_transition.c`, `SCRATCH_STACK_ENTER`/`LEAVE` and `gte_nclip` in `fe_object1.c`,
@@ -118,6 +119,9 @@ scratchpad, which is the port's own business. None of these needs to change the 
   (`btl_anim.c`), the untyped `register idx;` in `getBattleEntitySubField` (`ui/window.c`), and
   the call to `func_8009B3D0` before any prototype (`bc_object1.c`).
 - **The asm label on `ff8main`** (`main.c`): the port calls `ff8main` itself.
+- **A kernel area address**: `initIntroOverlay` (`intro.c`) sets the CD mode from the byte at
+  `0x80`, `CdControlB(0xE, (u8 *)0x80, 0)`, which is 0 on the PS1. A macro for a kernel area
+  address, as `PSX_RAM` is for main RAM, would do.
 
 ## R9. Data defined in C
 
@@ -126,6 +130,10 @@ scratchpad, which is the port's own business. None of these needs to change the 
 (`gen_link.py` report, "defined in C"). That is only safe if nothing reaches them through their
 PS1 address: a pointer in disc data, a literal address, or another binary's symbol. Please
 confirm for each, or say which ones are reached that way.
+
+One is: `g_introDispCtx` holds the intro's ordering tables, and the links between primitives
+are 24-bit offsets into `psx_ram`, so PSY-Z can't follow a link into the program's data. The
+port now puts it at its PS1 address (`port/config/psx_data.txt`).
 
 ## R10. Code addresses in data that aren't a function's start
 

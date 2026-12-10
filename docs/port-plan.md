@@ -218,6 +218,16 @@ and R2 for them. Check with a write watch that nothing writes to the kernel area
 
 Done when the title screen draws on the host.
 
+So far: the program boots through the sound driver's start, `field_init` and the intro, whose
+first screen ("Published by Square Electronic Arts L.L.C.") draws through SDL_GPU on Mesa's
+software Vulkan driver, which does the job PSY-Z's software rasterizer would (the rasterizer
+isn't wired to a backend yet). The intro loops until a button is pressed, so the trace presses
+one (`--pad`, port/README.md); the game then loads `menumain` and `menusav`, and stops at the
+first function of the title menu that has no C, `menusav func_801E7268`, which
+`agent/traces/host_boot.txt` lists. Not done yet: the write watch on the kernel area, and the
+SDK's memory card functions the boot calls (`func_8004D8C4` and `func_8004DF84`, R3), which
+return 0 under `--continue-missing`.
+
 ### C7. Scenario fixtures
 
 Start straight into a field, a battle or the world map, as `ff9-3ds:docs/scenario-testing.md`

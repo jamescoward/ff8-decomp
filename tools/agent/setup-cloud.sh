@@ -24,11 +24,14 @@ cd "$(git rev-parse --show-toplevel)"
 SUDO=""
 if [ "$(id -u)" != "0" ]; then SUDO="sudo"; fi
 
+# The native port's host build is 32-bit (make -f port/Makefile port-host), and the orchestrator
+# builds and runs it every run (agent/orchestrator.md, step 2): gcc-multilib, g++-multilib (CMake
+# checks C++ when it configures PSY-Z and SDL), and a 32-bit Vulkan driver for SDL_GPU. Mesa's
+# lavapipe draws in software, so the program runs on a machine with no GPU.
+$SUDO dpkg --add-architecture i386
 $SUDO apt-get update -qq
-# gcc-multilib: the native port's host build is 32-bit (make -f port/Makefile port-host), and the
-# orchestrator builds and runs it every run (agent/orchestrator.md, step 2).
-$SUDO apt-get install -y -qq binutils-mipsel-linux-gnu cpp make python3-venv cmake g++ gcc-multilib \
-    p7zip-full >/dev/null
+$SUDO apt-get install -y -qq binutils-mipsel-linux-gnu cpp make python3-venv cmake g++ gcc-multilib g++-multilib \
+    mesa-vulkan-drivers:i386 libvulkan1:i386 p7zip-full >/dev/null
 
 # pi runs the matching workers (tools/agent/pi_pilot.py). The package moved from
 # @mariozechner to @earendil-works; the old one offers different model names.
