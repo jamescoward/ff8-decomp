@@ -1881,15 +1881,15 @@ s32 func_800B3164(func_800B3164_arg0 *arg0) {
  * @param a0 Audio descriptor with offsets at +4, +8, +0xC.
  * @param a1 Pointer to control byte (cleared after setup).
  */
-void func_800B3270(s32 *a0, u8 *a1) {
+void func_800B3270(func_800B3270_arg0 *arg0, u8 *arg1) {
     u8 *result;
-    D_800EEEB8 = (s32)a0 + a0[1];
-    D_800EEEBC = (u8 *)a0 + a0[2];
-    D_800EEEC0 = a0[3] - a0[2];
+    D_800EEEB8 = (s32)arg0 + arg0->unk4;
+    D_800EEEBC = (u8 *)arg0 + arg0->unk8;
+    D_800EEEC0 = arg0->unkC - arg0->unk8;
     result = func_800B2C58(func_800B3164);
     result[0xC] = 0;
-    *(s32 *)(result + 0x10) = (s32)a1;
-    *a1 = 0;
+    *(s32 *)(result + 0x10) = (s32)arg1;
+    *arg1 = 0;
 }
 
 /**

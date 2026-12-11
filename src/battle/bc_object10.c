@@ -87,7 +87,8 @@ typedef struct {
 typedef struct func_800B4E54_handler {
     /** 0x00 */ u8 pad0[0xD];
     /** 0x0D */ u8 unkD;
-    /** 0x0E */ u8 padE[2];
+    /** 0x0E */ u8 unkE;
+    /** 0x0F */ u8 padF[1];
     /** 0x10 */ func_800B4E54_arg0 *unk10;
 } func_800B4E54_handler;
 
@@ -116,6 +117,16 @@ s32 func_800B4BAC(func_800B4E54_handler *arg0);
 #define FUNC_800B51F8_UNK10001 10001
 #define FUNC_800B6AF4_ARG3_UNKFB 0xFB
 #define FUNC_800B4E54_UNK8_FLAG_1000000 0x1000000
+#define FUNC_800B4BAC_C52D0_ARG0_UNK2FE 0x2FE
+#define FUNC_800B4BAC_B330C_ARG0_UNK3 3
+#define FUNC_800B4BAC_B32E0_ARG1_UNK7F 0x7F
+#define FUNC_800B4BAC_C2AB0_ARG1_UNK1 1
+#define FUNC_800B4BAC_C2AB0_ARG1_UNK12 0x12
+#define FUNC_800B4BAC_UNK8_FLAG_02 0x2
+#define FUNC_800B4BAC_UNK8_FLAG_08 0x8
+#define FUNC_800B4BAC_UNK8_FLAG_10 0x10
+#define FUNC_800B4BAC_UNK8_FLAG_400 0x400
+#define FUNC_800B4BAC_UNK10_UNK1_FF 0xFF
 #define FUNC_800B6334_UNK0_FLAG_4 0x4
 #define FUNC_800B6334_UNK0_FLAG_800 0x800
 #define FUNC_800B6334_UNK0_FLAG_1000 0x1000
@@ -390,7 +401,69 @@ s32 func_800B49D8(func_800B49D8_arg0 *arg0) {
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object10", func_800B4A74);
 
+#ifdef NON_MATCHING
+s32 func_800B4BAC(func_800B4E54_handler *arg0) {
+    BattleEffectSlot *slot;
+    func_800B4BAC_buffer *buffer;
+    EffectMesh *mesh;
+    s32 unk8;
+    s32 i;
+    s32 j;
+
+    switch (arg0->unkD) {
+    case 0:
+        func_800C52D0(FUNC_800B4BAC_C52D0_ARG0_UNK2FE, &func_801A0000);
+        arg0->unkD++;
+        break;
+    case 1:
+        if (D_800F1B90 >= 0) {
+            func_800B330C(FUNC_800B4BAC_B330C_ARG0_UNK3);
+            arg0->unkD++;
+        }
+        break;
+    case 2:
+        buffer = &func_801A0000;
+        func_800B3270((func_800B3270_arg0 *)((u8 *)buffer + buffer->unk04[0]), &arg0->unkE);
+        arg0->unkD++;
+        break;
+    case 3:
+        if (arg0->unkE != 0) {
+            func_800B32E0(0, FUNC_800B4BAC_B32E0_ARG1_UNK7F);
+            buffer = &func_801A0000;
+            mesh = (EffectMesh *)((u8 *)buffer + buffer->unk04[8]);
+            for (i = 0; i < FUNC_800B4BAC_SLOT_COUNT; i++) {
+                slot = &D_800EF2D0[i];
+                if (slot->flags & BATTLE_SLOT_FLAG_UNK02) {
+                    unk8 = slot->unk8;
+                    if (!(unk8 & (FUNC_800B4BAC_UNK8_FLAG_02 | FUNC_800B4BAC_UNK8_FLAG_08 |
+                                  FUNC_800B4BAC_UNK8_FLAG_10))) {
+                        func_800B5C10(slot, unk8 & FUNC_800B4BAC_UNK8_FLAG_400);
+                        for (j = 0; j < FUNC_800B4BAC_ENTRY_COUNT; j++) {
+                            if (slot->unk4 == D_800E3D20[j].unk0) {
+                                mesh = func_800B3B54(slot, mesh,
+                                                     (func_800B3B54_arg2 *)((u8 *)buffer +
+                                                                           buffer->unk04[D_800E3D20[j].unk1]));
+                                func_800C2AB0(slot, FUNC_800B4BAC_C2AB0_ARG1_UNK1);
+                                break;
+                            }
+                        }
+                        if (j == FUNC_800B4BAC_ENTRY_COUNT) {
+                            func_800C2AB0(slot, FUNC_800B4BAC_C2AB0_ARG1_UNK12);
+                        }
+                    }
+                }
+            }
+            func_800C5188((u8 *)buffer + buffer->unk04[1]);
+            arg0->unk10->unk1 = FUNC_800B4BAC_UNK10_UNK1_FF;
+            return 2;
+        }
+        break;
+    }
+    return 0;
+}
+#else
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object10", func_800B4BAC);
+#endif
 
 /**
  * @brief Set or clear a bit in an entity's flags word and update state.
