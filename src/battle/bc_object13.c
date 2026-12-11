@@ -739,10 +739,10 @@ s32 func_800C430C(s32 a0) {
  * then allocates a handler via func_800B2C58 with func_800C430C as callback,
  * storing a1 pointer at handler offset 0x14.
  *
- * @param a0 Sound request parameter.
+ * @param a0 Pointer to sound data.
  * @param a1 Pointer to completion flag byte.
  */
-void func_800C434C(s32 a0, u8 *a1) {
+void func_800C434C(u32 *a0, u8 *a1) {
     u8 *result;
     *a1 = 0;
     sndSetPlaybackAddr(a0, 0);

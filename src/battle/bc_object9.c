@@ -59,12 +59,16 @@ void func_800BD1B4(struct EffectAttachment *arg0, MATRIX *arg1);
 #define FUNC_800B42B4_FLAG_1000 0x1000
 
 typedef struct {
-    /** 0x00 */ u8 unk0[0xD];
-    /** 0x0D */ u8 unkD;
-    /** 0x0E */ u8 unkE;
-    /** 0x0F */ u8 unkF;
-    /** 0x10 */ u8 *unk10;
-} func_800B27AC_arg0;
+    /** 0x00 */ u8 unk0[4];
+    /** 0x04 */ s32 unk4;
+    /** 0x08 */ s32 unk8;
+    /** 0x0C */ s32 unkC;
+} func_800B24C8_801A0900;
+
+typedef union {
+    /** 0x00 */ NameStrip unk0[PARTY_SLOT_COUNT];
+    /** 0x00 */ u16 half[PARTY_SLOT_COUNT * sizeof(NameStrip) / 2];
+} func_800B24C8_801A0000;
 
 typedef struct {
     /** 0x00 */ u8 unk0[0xC];
@@ -1463,7 +1467,42 @@ extern s8 D_800EEC60;
 extern s8 D_800F05D8;
 extern s8 D_800F1B88;
 
+#ifdef NON_MATCHING
+s32 func_800B24C8(func_800B27AC_arg0 *arg0) {
+    func_800B24C8_801A0900 *data;
+    func_800B24C8_801A0000 *strips;
+    u8 *base;
+
+    switch (arg0->unkD) {
+    case 0:
+        func_800C5304(165, D_801A0900);
+        arg0->unkD++;
+        break;
+    case 1:
+        if (D_800F1B90 < 0) {
+            break;
+        }
+        data = (func_800B24C8_801A0900 *)D_801A0900;
+        base = (u8 *)data;
+        func_800BB084(base + data->unk4);
+        strips = (func_800B24C8_801A0000 *)D_801A0000;
+        func_80037308((NameFont *)(base + data->unk8), strips->unk0);
+        func_800BB024(&D_800E3CF4, strips->half);
+        func_800C434C((u32 *)(base + data->unkC), &arg0->unkE);
+        arg0->unkD++;
+        // fall through
+    case 2:
+        if (arg0->unkE != 0) {
+            arg0->unk10[1] = 0xFF;
+            return 2;
+        }
+        break;
+    }
+    return 0;
+}
+#else
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object9", func_800B24C8);
+#endif
 
 
 s32 func_800B25E4(void) {

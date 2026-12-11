@@ -181,6 +181,16 @@ s32 func_800B42B4(func_800B42B4_arg0 *arg0);
 
 s32 func_800B4920(func_800B42B4_arg0 *arg0);
 
+typedef struct {
+    /** 0x00 */ u8 unk0[0xD];
+    /** 0x0D */ u8 unkD;
+    /** 0x0E */ u8 unkE;
+    /** 0x0F */ u8 unkF;
+    /** 0x10 */ u8 *unk10;
+} func_800B27AC_arg0;
+
+s32 func_800B24C8(func_800B27AC_arg0 *arg0);
+
 struct func_800B4E54_arg0;
 
 s32 func_800B44D8(struct func_800B4E54_arg0 *arg0);

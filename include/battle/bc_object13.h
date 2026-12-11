@@ -6,6 +6,8 @@
 
 void func_800C42DC(void);
 
+void func_800C434C(u32 *arg0, u8 *arg1);
+
 s32 func_800C42FC(void);
 
 void func_800C45FC(void);

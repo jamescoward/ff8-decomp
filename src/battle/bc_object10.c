@@ -207,7 +207,6 @@ void func_800BABC0(u8 *arg0, u32 arg1);
 s32 func_800B8B60(func_800B88A0_arg0 *a0, func_800B8A98_Node **a1);
 static void func_800B8810(func_800B8798_arg0 *arg0);
 void *func_8013E000(s32);
-void *func_801A0000(s32);
 void func_800B5748(BattleEffectSlot *arg0, s32 arg1);
 static void func_800B59CC(BattleEffectSlot *arg0, s32 arg1);
 static void func_800B6858(s32 arg0);
@@ -418,7 +417,7 @@ s32 func_800B4BAC(func_800B4E54_handler *arg0) {
 
     switch (arg0->unkD) {
     case 0:
-        func_800C52D0(0x2FE, func_801A0000);
+        func_800C52D0(0x2FE, D_801A0000);
         break;
     case 1:
         if (D_800F1B90 < 0) {

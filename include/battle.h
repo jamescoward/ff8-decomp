@@ -759,6 +759,7 @@ extern u8              D_800E3CE8;
 extern u8              D_800E3CEC[];
 extern u8              D_800E3CF0;
 extern u8              D_800E3CF1;
+extern RECT            D_800E3CF4;
 extern CVECTOR D_800E3D10;
 extern CVECTOR D_800E3E80;
 extern D_800ECC48_Struct D_800ECC48[];
@@ -1035,6 +1036,9 @@ extern BattleGfx *D_800FA5E8;
 extern s32 D_800FA5F0;
 
 extern s32 D_800FA4FC; // holds an address as a word, like D_800FA5F0, which it is compared against
+
+extern u8 D_801A0000[];
+extern u8 D_801A0900[];
 
 
 #endif /* BATTLE_H */
