@@ -123,6 +123,25 @@ typedef struct {
     /** 0x07 */ u8 unk7;
 } func_800C5758_unk0;
 
+#define FUNC_800C550C_MASK_BITS 12
+#define FUNC_800C550C_UNK_280 0x280
+#define FUNC_800C550C_UNK_40 0x40
+
+typedef struct {
+    /** 0x00 */ u8 unk0;
+    /** 0x01 */ u8 unk1;
+} func_800C550C_unk8;
+
+typedef struct {
+    /** 0x00 */ u8 unk0;
+    /** 0x01 */ u8 unk1;
+    /** 0x02 */ u8 unk2;
+    /** 0x03 */ u8 unk3;
+    /** 0x04 */ u8 unk4;
+    /** 0x05 */ u8 pad5[3];
+    /** 0x08 */ func_800C550C_unk8 unk8[1];
+} func_800C550C_unk0;
+
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object14", func_800C4A64);
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object14", func_800C4B78);
@@ -242,7 +261,44 @@ s32 func_800C5490(void) {
     }
 }
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object14", func_800C550C);
+void func_800C550C(BattleEffectSlot *arg0, s32 arg1, s32 arg2) {
+    SVECTOR vec;
+    func_800C5758_arg0 *unk84;
+    func_800C550C_unk0 *node;
+    func_800C550C_unk8 *entry;
+    u16 mask;
+    s32 group;
+    s32 offset;
+    s32 half;
+    s32 i;
+
+    if (!(arg0->flags & BATTLE_SLOT_FLAG_UNK02)) {
+        return;
+    }
+    unk84 = (func_800C5758_arg0 *)arg0->unk084;
+    if (unk84->unk30 == NULL || unk84->unk30[arg1] == 0) {
+        return;
+    }
+    node = (func_800C550C_unk0 *)((u8 *)unk84->unk30 + unk84->unk30[arg1]);
+    entry = &node->unk8[arg2];
+    mask = unk84->unk2;
+    group = node->unk0;
+    for (i = 0; i < FUNC_800C550C_MASK_BITS; i++) {
+        if ((mask >> i) & 1) {
+            if (--group == -1) {
+                group = i;
+                break;
+            }
+        }
+    }
+    offset = group / 2 * FUNC_800C550C_UNK_40 + FUNC_800C550C_UNK_280;
+    half = (group & 1) << 7;
+    vec.vx = entry->unk0 + offset;
+    vec.vy = entry->unk1 + half;
+    vec.vz = node->unk3;
+    vec.pad = node->unk4;
+    func_800BB140(&vec, node->unk1 + offset, node->unk2 + half);
+}
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object14", func_800C561C);
 
