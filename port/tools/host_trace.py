@@ -20,8 +20,9 @@ The first missing function is where the program would stop without --continue-mi
 ones after it ran with an earlier function returning 0, so they are a guess at what comes next,
 not the real path. The trace keeps the order so the guess matters less the further down it is.
 
-Writes nothing, and exits 1, if the program didn't start or reached no missing function it
-could name. Prints how the run ended and the first lines of the trace.
+A run that entered the game, reached no missing function and didn't stop on an error writes a trace
+with no functions. Otherwise, if the program didn't start or reached no missing function it could
+name, writes nothing and exits 1. Prints how the run ended and the first lines of the trace.
 """
 import argparse
 import json
@@ -95,7 +96,8 @@ def main():
     if unknown:
         # SDK functions PSY-Z doesn't supply yet, or data: not the loop's to do.
         print("not in missing.txt (SDK or data, not the agent loop's): " + ", ".join(unknown[:20]))
-    if not order:
+    clean = "ff8main: entering the game" in log and "fatal:" not in log and not ended.startswith("exited")
+    if not order and not clean:
         print("\n".join(log.splitlines()[-15:]))
         sys.exit(1)
     lines = ["# Functions with no C that the host program reached, in the order it reached them",
