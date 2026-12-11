@@ -77,12 +77,24 @@ extern BattleEffectSlot *D_800F1A60;
 extern func_800C112C_table D_800F1A68;
 extern u8 D_800F1940[];
 extern s32 D_8013EFD8;
+
+typedef struct {
+    /** 0x00 */ MATRIX unk0;
+    /** 0x20 */ MATRIX unk20[4];
+    /** 0xA0 */ MATRIX unkA0;
+} func_800C07B4_data;
+
+extern func_800C07B4_data D_800F1950;
+extern s16 D_800F1A10[];
+extern MATRIX D_800F1A30;
+
 s32 func_800C0CB8(BattleEffectSlot *, s32);
 s32 func_800C112C(s16);
 void func_800C15EC(s16, s32);
 s32 func_800C197C(s32, u8 **);
 static void func_800C29C4(BattleEffectSlot *arg0, s32 arg1);
 static void func_800BFDA0(BattleEffectSlot *arg0, s32 arg1, s32 arg2);
+static s32 func_800C07B4(s16 arg0, MATRIX *arg1);
 s32 func_800BD3A0(void);
 void func_800BD230(void);
 
@@ -475,24 +487,83 @@ INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object12", func_800C02D4);
  *
  * @param a0 Base pointer to structure.
  */
-void func_800C0780(s32 a0) {
-    s32 j = 0;
-outer:
-    {
-        s32 i = 2;
-        s32 ptr = a0 + 4;
-        do {
-            *(s16 *)ptr = 0;
-            i--;
-            ptr -= 2;
-        } while (i >= 0);
+void func_800C0780(MATRIX *a0) {
+    s32 i;
+    s32 j;
+
+    for (j = 0; j < 3; j++) {
+        for (i = 0; i < 3; i++) {
+            a0->m[j][i] = 0;
+        }
     }
-    j++;
-    a0 += 6;
-    if (j < 3) goto outer;
 }
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object12", func_800C07B4);
+static s32 func_800C07B4(s16 arg0, MATRIX *arg1) {
+    BattleEffectSlot *slot;
+    SVECTOR vec;
+    u8 index;
+    u16 type = arg0;
+    u8 byte = type;
+
+    /**
+     * The range check in front of the switch is in the original code: the
+     * switch's own range check jumps straight to the return, so the switch
+     * has no default case and the slot path sits in the else branch. Every
+     * value that passes the first check has a case, so the switch never
+     * falls through to the end of the function.
+     */
+    if ((u16)(type - 0xF1) < 9) {
+        switch (arg0) {
+        case 0xF1:
+            return 0;
+        case 0xF2:
+            *arg1 = D_800F1950.unk0;
+            return ONE;
+        case 0xF3:
+            func_800C0780(arg1);
+            arg1->t[0] = D_800F02B0.vx;
+            arg1->t[1] = D_800F02B0.vy;
+            arg1->t[2] = D_800F02B0.vz;
+            return ONE;
+        case 0xF4:
+            func_800C0780(arg1);
+            arg1->t[0] = D_800F02A8.vx;
+            arg1->t[1] = D_800F02A8.vy;
+            arg1->t[2] = D_800F02A8.vz;
+            return ONE;
+        case 0xF5:
+        case 0xF6:
+        case 0xF7:
+        case 0xF8:
+            // Indexed this way round so that the 0xF5 goes into the base address, as in the original.
+            *arg1 = (D_800F1950.unk20 - 0xF5)[arg0];
+            return D_800F1A10[arg0 - 0xF4];
+        case 0xF9:
+            *arg1 = D_800F1A30;
+            return ONE;
+        }
+    } else {
+        index = byte >> 4;
+        if (index < 0xB) {
+            if (index == 9) {
+                index = D_800F1A2C;
+            } else if (index == 0xA) {
+                index = D_800F1A24;
+            }
+            slot = &D_800EF2D0[index];
+            *arg1 = slot->mtx;
+            if ((byte & 0xF) != 0xF) {
+                func_800B3960(slot, (byte & 0xF) | 0xF0, 0x800, &vec);
+                arg1->t[0] = vec.vx;
+                arg1->t[1] = vec.vy;
+                arg1->t[2] = vec.vz;
+            }
+            return (slot->unk026 * (slot->unk09A << 1)) >> 12;
+        }
+        *arg1 = D_800F1950.unkA0;
+        return ONE;
+    }
+}
 
 /**
  * @brief Look up a sound entry and start playback if found.
@@ -507,7 +578,7 @@ INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object12", func_800C07B4);
  */
 MATRIX *func_800C0AE4(s16 a0, MATRIX *a1) {
     VECTOR buf;
-    s32 result = func_800C07B4(a0);
+    s32 result = func_800C07B4(a0, a1);
     if (result != 0) {
         buf.vz = result;
         buf.vy = result;
@@ -529,20 +600,20 @@ MATRIX *func_800C0AE4(s16 a0, MATRIX *a1) {
  * @param a1 Playback parameter.
  * @return a1 if playback started, 0 if entry not found.
  */
-s32 func_800C0B3C(s32 a0, s32 a1) {
+MATRIX *func_800C0B3C(s16 a0, MATRIX *a1) {
     VECTOR buf;
-    s32 result = func_800C07B4((s16)a0);
+    s32 result = func_800C07B4(a0, a1);
     if (result != 0) {
         s32 quotient;
-        TransposeMatrix((MATRIX *)a1, (MATRIX *)a1);
+        TransposeMatrix(a1, a1);
         quotient = 0x1000000 / result;
         buf.vz = quotient;
         buf.vy = quotient;
         buf.vx = quotient;
-        ScaleMatrix((MATRIX *)a1, &buf);
+        ScaleMatrix(a1, &buf);
         return a1;
     }
-    return 0;
+    return NULL;
 }
 
 static s32 func_800C0BB8(func_800C0BB8_work *arg0) {

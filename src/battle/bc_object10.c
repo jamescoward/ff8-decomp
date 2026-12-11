@@ -181,8 +181,6 @@ extern u8 D_800E3DA6;
 extern s16 D_800F02EA;
 extern s16 D_800F02B8;
 extern s16 D_800FA500;
-extern SVECTOR D_800F02B0;
-extern SVECTOR D_800F02A8;
 extern SVECTOR D_800E3D80;
 extern SVECTOR D_800E3D88;
 extern u8 D_800F0578[];
@@ -205,7 +203,6 @@ extern s32 D_800F02F0;
 extern s16 D_800F02E8;
 extern s8 D_800F02EC;
 extern s16 D_800F1A1C;
-extern s8 D_800F1A2C;
 
 static s32 func_800B8314(void);
 void func_800B7D58(s16 *arg0, s16 *arg1, float *arg2, s32 arg3);

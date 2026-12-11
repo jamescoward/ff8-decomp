@@ -83,6 +83,9 @@ typedef union {
 
 extern u8 *D_800F085C;
 extern u8 D_800F1A24;
+extern u8 D_800F1A2C;
+extern SVECTOR D_800F02B0;
+extern SVECTOR D_800F02A8;
 extern D_800F02F4_Type D_800F02F4;
 extern s32 D_800F1A20;
 extern s32 D_800F1A28;
