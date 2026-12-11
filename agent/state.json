@@ -10,14 +10,15 @@
   "updated": "2026-11-28"
  },
  "asm/ovl/battle/nonmatchings/bc_object10/func_800B4BAC": {
-  "attempts": 1,
-  "best_diff": 47,
+  "attempts": 2,
+  "best_diff": 73,
   "model": "deepseek-v4.1-flash",
   "notes": [
-   "Best C (permuter/func_800B4BAC/base.c, 47 of 143 instructions differ) has the right control flow, the same call sequence and the same tail merging; the remaining differences are register allocation plus one loop-strength choice. In the target the outer slot loop keeps &D_800EF2D0 in s6 and recompute"
+   "Best C (permuter/func_800B4BAC/base.c, 47 of 143 instructions differ) has the right control flow, the same call sequence and the same tail merging; the remaining differences are register allocation plus one loop-strength choice. In the target the outer slot loop keeps &D_800EF2D0 in s6 and recompute",
+   "A four-state battle task that starts a disc read of file 0x2FE into the buffer at 0x801A0000, waits for it, sets up the sound header from the loaded file's offset table, then walks the first three battle slots, attaches meshes from that file for slots whose id matches a six-entry table, finishes the"
   ],
-  "status": "stuck",
-  "updated": "2026-12-02"
+  "status": "nonmatching",
+  "updated": "2026-12-11"
  },
  "asm/ovl/battle/nonmatchings/bc_object10/func_800B4E54": {
   "attempts": 3,
@@ -2958,14 +2959,15 @@
   "updated": "2026-12-01"
  },
  "asm/ovl/battle/nonmatchings/bc_object9/func_800B24C8": {
-  "attempts": 1,
-  "best_diff": 0,
+  "attempts": 2,
+  "best_diff": 28,
   "model": "deepseek-v4.1-flash",
   "notes": [
-   "Only reviewer item 1 is not applied. There is no D_801A0000 in the battle link (only the auto-generated func_801A0000 exists at that address), and giving the buffer that symbol makes gcc emit lui/addiu instead of the target's `addiu $s1,$s0,-0x900`, so the diff goes from 0 to 9. I kept `strips = (Na"
+   "Only reviewer item 1 is not applied. There is no D_801A0000 in the battle link (only the auto-generated func_801A0000 exists at that address), and giving the buffer that symbol makes gcc emit lui/addiu instead of the target's `addiu $s1,$s0,-0x900`, so the diff goes from 0 to 9. I kept `strips = (Na",
+   "The clean C differs in 28 instructions because the strip array at 0x801A0000 has no linker symbol in the battle link, so `PSX_RAM` cannot be folded into the target's `addiu $s1,$s0,-0x900`; the only 0-diff form used the forbidden pointer arithmetic, so I kept the portable C. I reverted include/battl"
   ],
   "status": "stuck",
-  "updated": "2026-11-30"
+  "updated": "2026-12-11"
  },
  "asm/ovl/battle/nonmatchings/bc_object9/func_800B26B8": {
   "attempts": 1,
@@ -3255,24 +3257,36 @@
   "status": "matched",
   "updated": "2026-12-11"
  },
- "asm/ovl/menusav/nonmatchings/menusav/func_801E6BE0": {
+ "asm/ovl/menusav/nonmatchings/menusav/func_801E2E9C": {
   "attempts": 1,
   "best_diff": 0,
   "model": "deepseek-v4.1-flash",
   "notes": [
-   "No instructions differ. Reusing one width temporary for both column passes and for the final row count made gcc rematerialize 0x54/0x88 and place `li 6` in the branch delay slot as the target does."
+   "Reads two per-card status bytes, combines them into a single ready flag, stores it in the save-menu context and returns it."
   ],
-  "status": "stuck",
+  "status": "matched",
+  "updated": "2026-12-11"
+ },
+ "asm/ovl/menusav/nonmatchings/menusav/func_801E6BE0": {
+  "attempts": 2,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "No instructions differ. Reusing one width temporary for both column passes and for the final row count made gcc rematerialize 0x54/0x88 and place `li 6` in the branch delay slot as the target does.",
+   "Draw callback that renders the save menu frame for the current layout, chaining the label and column renderers, then submits the display list."
+  ],
+  "status": "matched",
   "updated": "2026-12-11"
  },
  "asm/ovl/menusav/nonmatchings/menusav/func_801E700C": {
-  "attempts": 2,
-  "best_diff": 4,
+  "attempts": 3,
+  "best_diff": 0,
   "model": "deepseek-v4.1-flash",
   "notes": [
-   "The whole function matches except four instructions in the slot-label width block: the target materialises the max into `$v0` and then adds 0x0E into `$s1` (copy `addu $v0,$s1,$zero` in the beqz delay slot, `addiu $s1,$v0,0xE` in both paths, `sh $s1`), while every C form I tried lets gcc expand the "
+   "The whole function matches except four instructions in the slot-label width block: the target materialises the max into `$v0` and then adds 0x0E into `$s1` (copy `addu $v0,$s1,$zero` in the beqz delay slot, `addiu $s1,$v0,0xE` in both paths, `sh $s1`), while every C form I tried lets gcc expand the ",
+   "Resets the save-menu context's card fields and computes the memory card select screen column widths and x positions from the first-line widths of the save menu labels."
   ],
-  "status": "stuck",
+  "status": "matched",
   "updated": "2026-12-11"
  },
  "asm/ovl/menusav/nonmatchings/menusav/func_801E7268": {
