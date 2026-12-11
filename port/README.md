@@ -21,6 +21,8 @@ and PSY-Z's SDL: `git -C port/psyz submodule update --init external/SDL`. Everyt
   defined. The prelude turns `INCLUDE_ASM` into nothing and replaces the PS1-only macros: the
   GTE macros (`port_gte.h`), and common.h's OT link, `$gp` and address macros
   (`port_common.h`, `port_mem.h`).
+  It is compiled with `-fno-aggressive-loop-optimizations`: the decompilation declares arrays
+  it indexes past as `[1]`, and gcc would otherwise stop a loop over one at its first element.
 - `port/config/patches.txt` holds exact-text replacements for the few spots nothing else can
   reach, each with the number of times its text must occur, so a patch that stops applying
   fails the build. `port/config/addr_plain.txt` lists literals that look like main RAM
@@ -85,7 +87,8 @@ and PSY-Z's SDL: `git -C port/psyz submodule update --init external/SDL`. Everyt
   data, so `--no-main` leaves main out after `--overlay`. `--pad 300:0x08F0` holds Start and
   the four face buttons on pad 1 from the 300th vblank of the game (libetc's `PAD*` bits, until
   the next `--pad`), for runs with nobody at the controls: the boot's intro loops until a button
-  is pressed. `--frame VBLANK:FILE` writes the frame shown at that vblank as a binary PPM.
+  is pressed. `--pad 1000:0x1000 --pad 1010:0 --pad 1100:0x0040 --pad 1110:0` then presses Up and
+  Cross on the title menu, which starts a new game (agent/orchestrator.md step 2). `--frame VBLANK:FILE` writes the frame shown at that vblank as a binary PPM.
   `--watch-kernel` makes the kernel area of `psx_ram` (`0x80000000` to `0x80007FFF`) read-only
   once the game starts, and logs each instruction that writes there, with the function it is in,
   before letting the write through (`port/runtime/host/watch.c`). Nothing should write there
@@ -205,7 +208,12 @@ copy of the SDK does (its asm under `asm/nonmatchings/psxsdk/`):
 `CdReadBreak` and `Psyz_ArenaSetAllocRange` for the port, and its `CdRead` reads through the
 program's read callback. For the boot (task C6) it got a transfer callback that runs at the end
 of an SPU transfer (the sound driver waits for it), a GPU status whose field bit changes every
-vblank (`GetODE`, which the intro waits on), and `PadGetState`.
+vblank (`GetODE`, which the intro waits on), and `PadGetState`. For the first field (task C7) its
+libcd hands the sectors of a `CdlReadN` data read to the game's `CdReadyCallback` at the drive's speed
+(75 or 150 a second) until a `CdRead` ends the stream, and `CdGetSector` reads on through a
+sector, which the movie player needs;
+and the display shows as many lines as the `DISPENV`'s `screen.h`, so a `--frame` capture of the
+menus' 216-line display is 216 lines high.
 
 What these reports find that the decompilation side should fix is in
 [docs/port-requests.md](../docs/port-requests.md).

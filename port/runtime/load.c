@@ -243,6 +243,15 @@ void port_cd_read_done(void *dest) {
     port_log("overlay: %s (id %u) landed in slot %u at 0x%08X\n", o->path, o->id, o->slot, o->vram);
 }
 
+void port_file_ptrs(void *p, unsigned int count) {
+    uint32_t *word = p;
+    for (; count != 0; count--, word++) {
+        if (*word - 0x80000000u < PSX_RAM_SIZE) {
+            *word = (uint32_t)(uintptr_t)(psx_ram + (*word & (PSX_RAM_SIZE - 1)));
+        }
+    }
+}
+
 /* The game's loader (src/cdrom.c). */
 int32_t cdReadSync(int32_t lba, uint32_t size, uint8_t *dest, void (*callback)(void));
 int32_t cdReadAsyncSync(int32_t lba, uint32_t size, void *dest, void (*callback)(void));

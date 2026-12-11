@@ -229,11 +229,8 @@ C, so `agent/traces/host_boot.txt` lists none. Three of the title menu's functio
 boot makes are in `port/sdk/psyq.c` (R3, R11). The write watch (`--watch-kernel`) sees no write
 into the kernel area from the game's start to the title menu.
 
-Not done yet: the frame PSY-Z captures is 240 lines high, while the menus set up a 216-line display
-(`menumain.c`), so the title shows two CLUT strips from VRAM in lines 224 to 239 that the PS1
-wouldn't show. Choosing NEW GAME (Up, then Cross)
-reaches `menusav func_801E2F6C`, which has no C, and then crashes in field's `func_800A2D2C`
-after `field` loads: that is the next task's path, not the title's.
+PSY-Z's display shows as many lines as the `DISPENV` sets, so the title's 216-line display no
+longer shows the CLUT strips below it.
 
 ### C7. Scenario fixtures
 
@@ -241,6 +238,18 @@ Start straight into a field, a battle or the world map, as `ff9-3ds:docs/scenari
 does, so a bug in one mode doesn't need a playthrough to reach.
 
 Done when each of the three modes starts from a fixture.
+
+So far: no fixture yet, but the boot reaches the first field without one. The trace presses Up and
+Cross on the title menu to choose NEW GAME. `menusav` then sets up the new game, the opening movie
+plays, and the field loads, draws the infirmary and runs its script to Dr. Kadowaki's first
+question. Without `--continue-missing` it gets there without calling a function that has no C.
+The port needed three fixes to get there:
+- a field's data archives hold main RAM addresses, which two patches turn into host pointers (R12
+  in `docs/port-requests.md`);
+- PSY-Z's libcd hands a streamed read's sectors to the game's `CdReadyCallback`, which the movie
+  player needs;
+- the port is built with `-fno-aggressive-loop-optimizations`, as the decompilation declares
+  arrays it indexes past as `[1]`.
 
 ### C8. RAM comparison with the emulator
 

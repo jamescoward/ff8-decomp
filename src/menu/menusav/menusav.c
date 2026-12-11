@@ -725,7 +725,27 @@ static s32 func_801E2ECC(SaveMenuCtx *a0, s32 a1) {
     }
 }
 
-INCLUDE_ASM("asm/ovl/menusav/nonmatchings/menusav", func_801E2F6C); /* 0x12C */
+void func_801E2F6C(void) {
+    s32 i;
+    u8 member;
+
+    copyString(g_gameState.squallName, (u8 *)GetSaveMenuLabel(SAVE_TEXT_SQUALL));
+    copyString(g_gameState.rinoaName, (u8 *)GetSaveMenuLabel(SAVE_TEXT_RINOA));
+    copyString(g_gameState.angeloName, (u8 *)GetSaveMenuLabel(SAVE_TEXT_ANGELO));
+    copyString(g_gameState.bokoName, (u8 *)GetSaveMenuLabel(SAVE_TEXT_BOKO));
+    copyString(g_gameState.mainData.party.grieverName, (u8 *)GetSaveMenuLabel(SAVE_TEXT_GRIEVER));
+    for (i = 0; i < 3; i++) {
+        member = g_gameState.mainData.party.partyMembers[i];
+        if (member != 0xFF && !(g_gameState.chars[member].exists & CHAR_FLAG_PRESENT)) {
+            g_gameState.mainData.party.partyMembers[i] = 0xFF;
+        }
+        member = g_gameState.battleParty[i];
+        if (member != 0xFF && !(g_gameState.chars[member].exists & CHAR_FLAG_PRESENT)) {
+            g_gameState.battleParty[i] = 0xFF;
+        }
+    }
+    g_gameState.writeMarker = 0x8FF;
+}
 
 static s32 func_801E3098(SaveMenuCtx *ctx) {
     struct DIRENTRY dirEntry;

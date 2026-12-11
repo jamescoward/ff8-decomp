@@ -33,4 +33,8 @@ unsigned int port_hw_addr(unsigned int addr);
  * Called from src/cdread.c's cdClearStatusAndCallback, through port/config/patches.txt. */
 void port_cd_read_done(void *dest);
 
+/* The first count words at p came from a file on the disc that holds main RAM addresses, such as
+ * the header of a field's data archive: make each one that still is one a pointer into psx_ram. */
+void port_file_ptrs(void *p, unsigned int count);
+
 #endif
