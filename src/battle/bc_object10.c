@@ -190,6 +190,7 @@ extern u8 *D_800F0860;
 extern u8 D_800F0868[];
 extern u8 D_80170000[];
 extern u8 D_801E8000[];
+extern s16 *D_800E3E24[];
 extern func_800B2A84_List D_800F0278;
 extern u8 D_800EF7F8[];
 extern func_800B7C48_entry D_800EF828[D_800EF828_COUNT];
@@ -378,6 +379,25 @@ typedef struct func_800BAAC8_entry {
     /** 0x0F */ u8 unkF;
     /** 0x10 */ BattleEntity *unk10;
 } func_800BAAC8_entry;
+
+typedef struct func_800B9BF8_slot {
+    /** 0x00 */ u8 pad0[0x60];
+    /** 0x60 */ struct EffectAttachment unk060;
+    /** 0x74 */ u8 pad74[0xD];
+    /** 0x81 */ u8 unk81;
+    /** 0x82 */ u8 pad82[2];
+    /** 0x84 */ D_800F05F0_Entry *unk084;
+} func_800B9BF8_slot;
+
+typedef struct func_800B9BF8_data {
+    /** 0x0000 */ u8 pad0[0x8];
+    /** 0x0008 */ u8 *unk8;
+    /** 0x000C */ u8 padC[0x14];
+    /** 0x0020 */ u8 unk20[0x3000];
+} func_800B9BF8_data;
+
+#define FUNC_800B9BF8_DATA ((func_800B9BF8_data *)D_800F0860)
+#define FUNC_800B9BF8_SLOT_STRIDE 0x10000
 
 s32 func_800B9BF8(func_800BAAC8_entry *arg0);
 s32 func_800B9F34(func_800BAAC8_entry *arg0);
@@ -2090,7 +2110,75 @@ static D_800F05F0_Entry *func_800B96EC(D_800F05F0_Entry *arg0, func_800B96EC_arg
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object10", func_800B97D8);
 
+#ifdef NON_MATCHING
+s32 func_800B9BF8(func_800BAAC8_entry *arg0) {
+    func_800B9BF8_slot *slot;
+    D_800F05F0_Entry *entry;
+    func_800B4BAC_data *buf;
+    u8 *base;
+    u8 *dst;
+    s32 i;
+
+    slot = (func_800B9BF8_slot *)&D_800EF2D0[arg0->unkF];
+
+    switch (arg0->unkD) {
+    case 0:
+        func_800C52D0(D_800E3E24[arg0->unkC][slot->unk81], D_801A0000);
+        break;
+    case 1:
+        if (D_800F1B90 < 0) {
+            return 0;
+        }
+        func_800B9518((func_800B9518_arg0 *)(D_801A0000 + FUNC_800B4BAC_DATA->unk4[5]),
+            (func_800B921C_arg0 *)(D_801A0000 + FUNC_800B4BAC_DATA->unk4[1]), ~(3 << (arg0->unkF * 2)));
+        break;
+    case 2:
+        entry = func_800B91E4();
+        for (i = 0; i < D_800F05F0_COUNT; i++) {
+            if (D_800F05F0[i].unk1 == 1 && D_800F05F0[i].unk0 == arg0->unkC) {
+                entry = &D_800F05F0[i];
+                break;
+            }
+        }
+        entry->unk0 = arg0->unkC;
+        entry->unk1 = 1;
+        entry->unk2 = 3 << (arg0->unkF * 2);
+        slot->unk060.mesh = &entry->unkC.mesh;
+        slot->unk084 = entry;
+        buf = FUNC_800B4BAC_DATA;
+        base = (u8 *)buf;
+        dst = D_80170000 + arg0->unkF * FUNC_800B9BF8_SLOT_STRIDE;
+        func_800B3574(dst, base + buf->unk4[0], buf->unk4[5] - buf->unk4[0]);
+        entry->unkC.ptr.unkC = dst;
+        dst += buf->unk4[1] - buf->unk4[0];
+        entry->unkC.ptr.unk10 = dst;
+        dst += buf->unk4[2] - buf->unk4[1];
+        entry->unkC.ptr.unk14 = dst;
+        func_800B9174(dst);
+        dst += buf->unk4[3] - buf->unk4[2];
+        entry->unk30 = dst;
+        if (buf->unk4[4] == buf->unk4[3]) {
+            entry->unk30 = NULL;
+        }
+        dst += buf->unk4[4] - buf->unk4[3];
+        entry->unk2C = dst;
+        entry->unk8 = (s32)(dst + (buf->unk4[5] - buf->unk4[4])); // The original keeps this pointer in an integer.
+        func_800B3574(FUNC_800B9BF8_DATA[arg0->unkF].unk20, base + buf->unk4[6],
+            buf->unk4[7] - buf->unk4[6]);
+        FUNC_800B9BF8_DATA[arg0->unkF].unk8 = FUNC_800B9BF8_DATA[arg0->unkF].unk20;
+        if (buf->unk4[7] == buf->unk4[6]) {
+            FUNC_800B9BF8_DATA[arg0->unkF].unk8 = NULL;
+        }
+        return 2;
+    default:
+        return 0;
+    }
+    arg0->unkD++;
+    return 0;
+}
+#else
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object10", func_800B9BF8);
+#endif
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object10", func_800B9F34);
 
