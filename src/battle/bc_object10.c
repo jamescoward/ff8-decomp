@@ -2,6 +2,7 @@
 #include "battle.h"
 #include "cpu.h"
 #include "effect.h"
+#include "snd_init.h"
 #include "psxsdk/libapi.h"
 #include "psxsdk/libetc.h"
 #include "battle/bc_object1.h"
@@ -400,6 +401,20 @@ typedef struct func_800BAAC8_entry {
     /** 0x0F */ u8 unkF;
     /** 0x10 */ BattleEntity *unk10;
 } func_800BAAC8_entry;
+
+typedef struct func_800BA2D0_data {
+    /** 0x0000 */ u8 pad0[0x18];
+    /** 0x0018 */ u8 *unk18;
+    /** 0x001C */ u8 pad1C[0x2020 - 0x1C];
+    /** 0x2020 */ u8 unk2020[0x1000];
+} func_800BA2D0_data;
+
+typedef struct func_800BA2D0_slot {
+    /** 0x00 */ u8 pad0[0x78];
+    /** 0x78 */ struct EffectAttachment *unk78;
+    /** 0x7C */ u8 pad7C[0x80 - 0x7C];
+    /** 0x80 */ u8 unk80;
+} func_800BA2D0_slot;
 
 s32 func_800B9BF8(func_800BAAC8_entry *arg0);
 s32 func_800B9F34(func_800BAAC8_entry *arg0);
@@ -2183,7 +2198,83 @@ INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object10", func_800B9BF8);
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object10", func_800B9F34);
 
+#ifdef NON_MATCHING
+s32 func_800BA2D0(func_800BAAC8_entry *arg0) {
+    func_800BA2D0_slot *slot;
+    func_800BA2D0_data *data;
+    D_800F05F0_Entry *entry2;
+    D_800F05F0_Entry *entry1;
+    func_800B4BAC_buffer *buffer;
+    s32 *offset;
+    u8 *dst;
+    s32 i;
+
+    slot = (func_800BA2D0_slot *)&D_800EF2D0[arg0->unkF];
+    switch (arg0->unkD) {
+    case 0:
+        func_800C52D0(D_800E3E50[arg0->unkC][slot->unk80], &func_801A0000);
+        arg0->unkD++;
+        break;
+    case 1:
+        if (D_800F1B90 >= 0) {
+            func_800B9518((func_800B9518_arg0 *)((u8 *)&func_801A0000 + func_801A0000.unk04[6]),
+                          (func_800B921C_arg0 *)((u8 *)&func_801A0000 + func_801A0000.unk04[1]),
+                          ~(1 << (arg0->unkF + 12)) & 0xFFFF);
+            if (func_801A0000.unk04[6] != func_801A0000.unk04[5]) {
+                func_80014094((SndBankDesc *)((u8 *)&func_801A0000 + func_801A0000.unk04[5]), arg0->unkF, 0);
+            }
+            arg0->unkD++;
+        }
+        break;
+    case 2:
+        if (sndGetEngineState() != 0) {
+            return 0;
+        }
+        entry2 = func_800B91E4();
+        for (i = 0; i < D_800F05F0_COUNT; i++) {
+            if (D_800F05F0[i].unk1 == 2 && D_800F05F0[i].unk0 == arg0->unkC) {
+                entry2 = &D_800F05F0[i];
+                break;
+            }
+        }
+        for (i = 0; i < D_800F05F0_COUNT; i++) {
+            if (D_800F05F0[i].unk1 == 1 && D_800F05F0[i].unk0 == arg0->unkC) {
+                entry1 = &D_800F05F0[i];
+                break;
+            }
+        }
+        entry2->unk0 = arg0->unkC;
+        entry2->unk1 = 2;
+        entry1->unk24 = arg0->unkF;
+        slot->unk78->mesh = (EffectMesh *)&entry2->unkC;
+        offset = &func_801A0000.unk04[0];
+        buffer = &func_801A0000;
+        dst = entry1->unk8.ptr;
+        func_800B3574(dst, (u8 *)buffer + *offset, buffer->unk04[5] - *offset);
+        entry2->unkC.ptr.unkC = dst;
+        dst += buffer->unk04[1] - *offset;
+        entry2->unkC.ptr.unk10 = dst;
+        dst += buffer->unk04[2] - buffer->unk04[1];
+        entry2->unkC.ptr.unk14 = dst;
+        func_800B9174(dst);
+        dst += buffer->unk04[3] - buffer->unk04[2];
+        entry1->unkC.ptr.unk18 = dst;
+        dst += buffer->unk04[4] - buffer->unk04[3];
+        entry1->unk28 = dst;
+        data = (func_800BA2D0_data *)D_800F0860;
+        func_800B3574(data[arg0->unkF].unk2020, (u8 *)buffer + buffer->unk04[7],
+                      buffer->unk04[8] - buffer->unk04[7]);
+        data[arg0->unkF].unk18 = data[arg0->unkF].unk2020;
+        if (buffer->unk04[8] == buffer->unk04[7]) {
+            data[arg0->unkF].unk18 = NULL;
+        }
+        return 2;
+    }
+    return 0;
+}
+#else
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object10", func_800BA2D0);
+#endif
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object10", func_800BA640);
 

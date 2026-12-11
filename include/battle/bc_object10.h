@@ -19,6 +19,7 @@ typedef struct {
 extern func_800B4BAC_entry D_800E3D20[FUNC_800B4BAC_ENTRY_COUNT];
 extern func_800B4BAC_buffer func_801A0000;
 extern s16 *D_800E3E24[];
+extern s16 *D_800E3E50[];
 
 typedef struct {
     /** 0x0 */ s16 unk0;
