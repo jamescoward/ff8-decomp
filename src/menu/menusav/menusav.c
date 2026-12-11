@@ -663,7 +663,19 @@ void func_801E2DDC(SaveMenuCtx *ctx) {
  * @param a0 Save context pointer.
  * @return 1 if available, 0 otherwise.
  */
-INCLUDE_ASM("asm/ovl/menusav/nonmatchings/menusav", func_801E2E9C); /* 0x30 */
+s32 func_801E2E9C(SaveMenuCtx *ctx) {
+    s32 ready;
+    u32 status;
+
+    status = ctx->cardStatus[0];
+    ready = status < 2;
+    status = ctx->cardStatus[1];
+    if (status < 2) {
+        ready = 1;
+    }
+    ctx->anyCardReady = ready;
+    return ready;
+}
 
 /**
  * @brief Select and decode a string ID based on save slot status.
