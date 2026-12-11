@@ -26,10 +26,21 @@ typedef struct func_800B9BF8_block {
     /** 0x00 */ u8 unk0[0x10000];
 } func_800B9BF8_block;
 
+/**
+ * The match needs the word and byte loads of this field, so the bit numbers in the
+ * FUNC_800B7C48_ENTRY_UNK0_* defines count from bit 0 of the whole word.
+ */
 typedef struct {
-    /** 0x000 */ s8 unk0;
-    /** 0x001 */ u8 unk1;
-    /** 0x002 */ func_800B717C_arg1 unk2;
+    /** 0x000 */ union {
+        /** 0x000 */ struct {
+            /** 0x000 */ s8 unk0;
+            /** 0x001 */ u8 unk1;
+            /** 0x002 */ func_800B717C_arg1 unk2;
+        } fields;
+        /** 0x000 */ u32 word;
+        /** 0x000 */ u16 half[2];
+        /** 0x000 */ u8 byte[4];
+    } unk0;
     /** 0x004 */ s16 unk4;
     /** 0x006 */ s16 unk6;
     /** 0x008 */ s16 unk8;
@@ -39,38 +50,20 @@ typedef struct {
     /** 0x010 */ s16 *unk10;
     /** 0x014 */ union {
         /** 0x014 */ SVECTOR sv;
-        /** 0x014 */ u16 half[4];
+        /** 0x014 */ s16 half[4];
     } unk14;
     /** 0x01C */ union {
         /** 0x01C */ SVECTOR sv;
-        /** 0x01C */ u16 half[4];
+        /** 0x01C */ s16 half[4];
     } unk1C;
     /** 0x024 */ s16 unk24[32];
-    /** 0x064 */ union {
-        /** 0x064 */ s16 s[32];
-        /** 0x064 */ u16 u[32];
-    } unk64;
-    /** 0x0A4 */ union {
-        /** 0x0A4 */ s16 s[32];
-        /** 0x0A4 */ u16 u[32];
-    } unkA4;
-    /** 0x0E4 */ union {
-        /** 0x0E4 */ s16 s[32];
-        /** 0x0E4 */ u16 u[32];
-    } unkE4;
+    /** 0x064 */ s16 unk64[32];
+    /** 0x0A4 */ s16 unkA4[32];
+    /** 0x0E4 */ s16 unkE4[32];
     /** 0x124 */ u8 unk124[32];
-    /** 0x144 */ union {
-        /** 0x144 */ s16 s[32];
-        /** 0x144 */ u16 u[32];
-    } unk144;
-    /** 0x184 */ union {
-        /** 0x184 */ s16 s[32];
-        /** 0x184 */ u16 u[32];
-    } unk184;
-    /** 0x1C4 */ union {
-        /** 0x1C4 */ s16 s[32];
-        /** 0x1C4 */ u16 u[32];
-    } unk1C4;
+    /** 0x144 */ s16 unk144[32];
+    /** 0x184 */ s16 unk184[32];
+    /** 0x1C4 */ s16 unk1C4[32];
     /** 0x204 */ u8 unk204[32];
     /** 0x224 */ float unk224[32];
     /** 0x2A4 */ float unk2A4[32];
@@ -254,12 +247,12 @@ typedef struct {
     /** 0x0 */ union {
         /** 0x0 */ SVECTOR sv;
         /** 0x0 */ func_800B7C48_vec vec;
-        /** 0x0 */ u16 half[4];
+        /** 0x0 */ s16 half[4];
     } unk0;
     /** 0x8 */ union {
         /** 0x8 */ SVECTOR sv;
         /** 0x8 */ func_800B7C48_vec vec;
-        /** 0x8 */ u16 half[4];
+        /** 0x8 */ s16 half[4];
     } unk8;
 } func_800B724C_vec;
 
@@ -278,13 +271,22 @@ typedef struct func_800B6AF4_work {
 typedef struct func_800B6C98_work {
     /** 0x00 */ union {
         SVECTOR sv;
-        u16 half[4];
+        s16 half[4];
     } unk0;
     /** 0x08 */ union {
         SVECTOR sv;
-        u16 half[4];
+        s16 half[4];
     } unk8;
 } func_800B6C98_work;
+
+#define FUNC_800B6DBC_UNK200 0x200
+
+#define FUNC_800B7C48_ENTRY_UNK0_BIT16 0x1
+#define FUNC_800B7C48_ENTRY_UNK0_BITS17_MASK 0x3E0000
+#define FUNC_800B7C48_ENTRY_UNK0_BITS17_15 0x1E0000
+#define FUNC_800B7C48_ENTRY_UNK0_BITS22_SHIFT 22
+#define FUNC_800B7C48_ENTRY_UNK0_BITS22_MASK 0x3
+#define FUNC_800B7C48_ENTRY_UNK0_BITS24_MASK 0x3
 
 s32 func_800B724C(func_800B789C_node *arg0);
 
@@ -369,9 +371,11 @@ typedef struct func_800B9518_arg0 {
 static u16 func_800B9518(func_800B9518_arg0 *arg0, func_800B921C_arg0 *arg1, u16 arg2);
 
 static D_800F05F0_Entry *func_800B96EC(D_800F05F0_Entry *arg0, func_800B96EC_arg1 *arg1);
-static void func_800B6AF4(u16 *arg0, u16 *arg1, u16 *arg2, u8 arg3, u16 *arg4, u16 *arg5, u16 *arg6);
-static void func_800B6C98(u16 *arg0, u8 arg1, u8 arg2, s32 arg3, SVECTOR *arg4);
+static void func_800B6AF4(s16 *arg0, s16 *arg1, s16 *arg2, u8 arg3, s16 *arg4, s16 *arg5, s16 *arg6);
+static void func_800B6C98(s16 *arg0, u8 arg1, u8 arg2, s32 arg3, SVECTOR *arg4);
 static s16 *func_800B6DBC(s16 *arg0, func_800B7C48_entry *arg1);
+static void func_800B81B4(s16 *arg0, s16 *arg1, s16 *arg2, s16 *arg3, s32 arg4, float *arg5, float *arg6,
+                          float *arg7);
 
 typedef struct func_800B6764_arg0 {
     /** 0x00 */ u8 unk0;
@@ -1179,7 +1183,7 @@ static void func_800B6AC0(MATRIX *a0) {
     func_800B3650(&m);
 }
 
-static void func_800B6AF4(u16 *arg0, u16 *arg1, u16 *arg2, u8 arg3, u16 *arg4, u16 *arg5, u16 *arg6) {
+static void func_800B6AF4(s16 *arg0, s16 *arg1, s16 *arg2, u8 arg3, s16 *arg4, s16 *arg5, s16 *arg6) {
     func_800B6AF4_work *work;
     MATRIX *mtx;
 
@@ -1215,7 +1219,7 @@ static void func_800B6AF4(u16 *arg0, u16 *arg1, u16 *arg2, u8 arg3, u16 *arg4, u
     func_800B36B8(sizeof(func_800B6AF4_work));
 }
 
-static void func_800B6C98(u16 *arg0, u8 arg1, u8 arg2, s32 arg3, SVECTOR *arg4) {
+static void func_800B6C98(s16 *arg0, u8 arg1, u8 arg2, s32 arg3, SVECTOR *arg4) {
     func_800B6C98_work *work;
 
     work = func_800B3698(sizeof(func_800B6C98_work));
@@ -1241,7 +1245,102 @@ s16 func_800B6D88(s32 a0) {
     return (s16)a0;
 }
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object10", func_800B6DBC);
+static s16 *func_800B6DBC(s16 *arg0, func_800B7C48_entry *arg1) {
+    s16 count;
+    s32 total;
+    s32 mode;
+    u16 v;
+
+    if (*arg0 == -1) {
+        return NULL;
+    }
+    count = total = 0;
+    arg1->unk0.half[1] = *arg0++;
+
+    mode = arg1->unk0.word >> FUNC_800B7C48_ENTRY_UNK0_BITS22_SHIFT & FUNC_800B7C48_ENTRY_UNK0_BITS22_MASK;
+    switch (mode) {
+    case 1:
+        arg1->unk6 = FUNC_800B6DBC_UNK200;
+        arg1->unk4 = FUNC_800B6DBC_UNK200;
+        break;
+    case 2:
+        v = *arg0++;
+        arg1->unk6 = v;
+        arg1->unk4 = v;
+        break;
+    case 3:
+        arg1->unk4 = *arg0++;
+        arg1->unk6 = *arg0++;
+        break;
+    }
+
+    switch (arg1->unk0.byte[3] & FUNC_800B7C48_ENTRY_UNK0_BITS24_MASK) {
+    case 0:
+        v = D_800F02A0;
+        arg1->unkA = v;
+        arg1->unk8 = v;
+        break;
+    case 1:
+        arg1->unkA = 0;
+        arg1->unk8 = 0;
+        break;
+    case 2:
+        v = *arg0++;
+        arg1->unkA = v;
+        arg1->unk8 = v;
+        break;
+    case 3:
+        arg1->unk8 = *arg0++;
+        arg1->unkA = *arg0++;
+        break;
+    }
+
+    switch (arg1->unk0.half[1] & FUNC_800B7C48_ENTRY_UNK0_BIT16) {
+    case 0:
+        while (*arg0 >= 0) {
+            arg1->unk24[count] = total;
+            total += (u16)*arg0++ << 4; // the cast is needed for the match
+            arg1->unk124[count] = *arg0++;
+            arg1->unk64[count] = *arg0++;
+            arg1->unkA4[count] = *arg0++;
+            arg1->unkE4[count] = *arg0++;
+            arg1->unk204[count] = *arg0++;
+            arg1->unk144[count] = *arg0++;
+            arg1->unk184[count] = *arg0++;
+            arg1->unk1C4[count] = *arg0++;
+            count++;
+        }
+        break;
+    case 1:
+        while (*arg0 >= 0) {
+            arg1->unk24[count] = total;
+            total += (u16)*arg0++ << 4; // the cast is needed for the match
+            func_800B6AF4(arg0 + 1, arg0 + 2, arg0 + 3, arg0[0], &arg1->unk64[count], &arg1->unkA4[count],
+                          &arg1->unkE4[count]);
+            func_800B6AF4(arg0 + 5, arg0 + 6, arg0 + 7, arg0[4], &arg1->unk144[count], &arg1->unk184[count],
+                          &arg1->unk1C4[count]);
+            arg0 += 8;
+            arg1->unk204[count] = FUNC_800B6AF4_ARG3_UNKFB;
+            arg1->unk124[count] = FUNC_800B6AF4_ARG3_UNKFB;
+            count++;
+        }
+        break;
+    }
+
+    if (count >= 3) {
+        func_800B81B4(arg1->unk24, arg1->unk64, arg1->unkA4, arg1->unkE4, count, arg1->unk224, arg1->unk2A4,
+                      arg1->unk324);
+        func_800B81B4(arg1->unk24, arg1->unk144, arg1->unk184, arg1->unk1C4, count, arg1->unk3A4, arg1->unk424,
+                      arg1->unk4A4);
+    }
+    if ((arg1->unk0.word & FUNC_800B7C48_ENTRY_UNK0_BITS17_MASK) == FUNC_800B7C48_ENTRY_UNK0_BITS17_15) {
+        func_800B67D4();
+    }
+    arg1->unk0.fields.unk1 = count;
+    arg1->unkE = total;
+    arg1->unkC = 0;
+    return arg0 + 1;
+}
 
 s32 func_800B717C(s32 arg0, func_800B717C_arg1 arg1) {
     s32 result = arg0;
@@ -1275,36 +1374,36 @@ s32 func_800B724C(func_800B789C_node *arg0) {
     while (entry->unkC >= entry->unkE) {
         entry->unk10 = func_800B6DBC(entry->unk10, entry);
         if (entry->unk10 == NULL) {
-            D_800F02F4.hw &= ~(1 << entry->unk0);
-            entry->unk0 = -1;
+            D_800F02F4.hw &= ~(1 << entry->unk0.fields.unk0);
+            entry->unk0.fields.unk0 = -1;
             return 2;
         }
     }
     out = func_800B3698(sizeof(func_800B724C_vec));
-    switch (entry->unk1) {
+    switch (entry->unk0.fields.unk1) {
     case 1:
-        if (!entry->unk2.unk0 || entry->unkC == 0) {
-            func_800B6AF4(entry->unk64.u, entry->unkA4.u, entry->unkE4.u, entry->unk124[0],
+        if (!entry->unk0.fields.unk2.unk0 || entry->unkC == 0) {
+            func_800B6AF4(entry->unk64, entry->unkA4, entry->unkE4, entry->unk124[0],
                           entry->unk14.half, entry->unk14.half + 1, entry->unk14.half + 2);
-            func_800B6AF4(entry->unk144.u, entry->unk184.u, entry->unk1C4.u, entry->unk204[0],
+            func_800B6AF4(entry->unk144, entry->unk184, entry->unk1C4, entry->unk204[0],
                           entry->unk1C.half, entry->unk1C.half + 1, entry->unk1C.half + 2);
         }
         break;
     case 2:
         if (entry->unkC < entry->unk24[1]) {
-            t = func_800B717C((entry->unkC << 12) / entry->unk24[1], entry->unk2);
-            out->unk0.vec.unk0 = entry->unk64.s[0] + ((entry->unk64.s[1] - entry->unk64.s[0]) * t >> 12);
-            out->unk0.vec.unk2 = entry->unkA4.s[0] + ((entry->unkA4.s[1] - entry->unkA4.s[0]) * t >> 12);
-            out->unk0.vec.unk4 = entry->unkE4.s[0] + ((entry->unkE4.s[1] - entry->unkE4.s[0]) * t >> 12);
+            t = func_800B717C((entry->unkC << 12) / entry->unk24[1], entry->unk0.fields.unk2);
+            out->unk0.vec.unk0 = entry->unk64[0] + ((entry->unk64[1] - entry->unk64[0]) * t >> 12);
+            out->unk0.vec.unk2 = entry->unkA4[0] + ((entry->unkA4[1] - entry->unkA4[0]) * t >> 12);
+            out->unk0.vec.unk4 = entry->unkE4[0] + ((entry->unkE4[1] - entry->unkE4[0]) * t >> 12);
             if (entry->unk124[0] != entry->unk124[1]) {
                 func_800B6C98(out->unk0.half, entry->unk124[0], entry->unk124[1], t, &entry->unk14.sv);
             } else {
                 func_800B6AF4(out->unk0.half, out->unk0.half + 1, out->unk0.half + 2, entry->unk124[0],
                               entry->unk14.half, entry->unk14.half + 1, entry->unk14.half + 2);
             }
-            out->unk0.vec.unk0 = entry->unk144.s[0] + ((entry->unk144.s[1] - entry->unk144.s[0]) * t >> 12);
-            out->unk0.vec.unk2 = entry->unk184.s[0] + ((entry->unk184.s[1] - entry->unk184.s[0]) * t >> 12);
-            out->unk0.vec.unk4 = entry->unk1C4.s[0] + ((entry->unk1C4.s[1] - entry->unk1C4.s[0]) * t >> 12);
+            out->unk0.vec.unk0 = entry->unk144[0] + ((entry->unk144[1] - entry->unk144[0]) * t >> 12);
+            out->unk0.vec.unk2 = entry->unk184[0] + ((entry->unk184[1] - entry->unk184[0]) * t >> 12);
+            out->unk0.vec.unk4 = entry->unk1C4[0] + ((entry->unk1C4[1] - entry->unk1C4[0]) * t >> 12);
             if (entry->unk204[0] != entry->unk204[1]) {
                 func_800B6C98(out->unk0.half, entry->unk204[0], entry->unk204[1], t, &entry->unk1C.sv);
             } else {
@@ -1312,27 +1411,27 @@ s32 func_800B724C(func_800B789C_node *arg0) {
                               entry->unk1C.half, entry->unk1C.half + 1, entry->unk1C.half + 2);
             }
         } else {
-            out->unk0.vec.unk0 = entry->unk64.s[1];
-            out->unk0.vec.unk2 = entry->unkA4.s[1];
-            out->unk0.vec.unk4 = entry->unkE4.s[1];
+            out->unk0.vec.unk0 = entry->unk64[1];
+            out->unk0.vec.unk2 = entry->unkA4[1];
+            out->unk0.vec.unk4 = entry->unkE4[1];
             func_800B6AF4(out->unk0.half, out->unk0.half + 1, out->unk0.half + 2, entry->unk124[1],
                           entry->unk14.half, entry->unk14.half + 1, entry->unk14.half + 2);
-            out->unk0.vec.unk0 = entry->unk144.s[1];
-            out->unk0.vec.unk2 = entry->unk184.s[1];
-            out->unk0.vec.unk4 = entry->unk1C4.s[1];
+            out->unk0.vec.unk0 = entry->unk144[1];
+            out->unk0.vec.unk2 = entry->unk184[1];
+            out->unk0.vec.unk4 = entry->unk1C4[1];
             func_800B6AF4(out->unk0.half, out->unk0.half + 1, out->unk0.half + 2, entry->unk204[1],
                           entry->unk1C.half, entry->unk1C.half + 1, entry->unk1C.half + 2);
         }
         break;
     default:
-        t = func_800B717C((entry->unkC << 12) / entry->unkE, entry->unk2);
+        t = func_800B717C((entry->unkC << 12) / entry->unkE, entry->unk0.fields.unk2);
         frame = entry->unkE * t >> 12;
-        i = entry->unk1 - 1;
+        i = entry->unk0.fields.unk1 - 1;
         if (frame < entry->unk24[i]) {
-            func_800B8248(frame, entry->unk24, entry->unk64.s, entry->unkA4.s, entry->unkE4.s,
-                          entry->unk1, entry->unk224, entry->unk2A4, entry->unk324, &out->unk0.vec);
-            func_800B8248(frame, entry->unk24, entry->unk144.s, entry->unk184.s, entry->unk1C4.s,
-                          entry->unk1, entry->unk3A4, entry->unk424, entry->unk4A4, &out->unk8.vec);
+            func_800B8248(frame, entry->unk24, entry->unk64, entry->unkA4, entry->unkE4,
+                          entry->unk0.fields.unk1, entry->unk224, entry->unk2A4, entry->unk324, &out->unk0.vec);
+            func_800B8248(frame, entry->unk24, entry->unk144, entry->unk184, entry->unk1C4,
+                          entry->unk0.fields.unk1, entry->unk3A4, entry->unk424, entry->unk4A4, &out->unk8.vec);
             j = 0;
             while (frame >= entry->unk24[j]) {
                 j++;
@@ -1352,9 +1451,9 @@ s32 func_800B724C(func_800B789C_node *arg0) {
                               entry->unk1C.half, entry->unk1C.half + 1, entry->unk1C.half + 2);
             }
         } else {
-            func_800B6AF4(&entry->unk64.u[i], &entry->unkA4.u[i], &entry->unkE4.u[i], entry->unk124[i],
+            func_800B6AF4(&entry->unk64[i], &entry->unkA4[i], &entry->unkE4[i], entry->unk124[i],
                           entry->unk14.half, entry->unk14.half + 1, entry->unk14.half + 2);
-            func_800B6AF4(&entry->unk144.u[i], &entry->unk184.u[i], &entry->unk1C4.u[i], entry->unk204[i],
+            func_800B6AF4(&entry->unk144[i], &entry->unk184[i], &entry->unk1C4[i], entry->unk204[i],
                           entry->unk1C.half, entry->unk1C.half + 1, entry->unk1C.half + 2);
         }
         break;
@@ -1392,13 +1491,13 @@ void func_800B789C(u16 *arg0, s32 arg1) {
             if (task != NULL) {
                 entry = D_800EF828;
                 for (i = 0; i < D_800EF828_COUNT; i++) {
-                    if (entry->unk0 == -1) {
+                    if (entry->unk0.fields.unk0 == -1) {
                         break;
                     }
                     entry++;
                 }
                 task->unkC = entry;
-                entry->unk0 = arg1;
+                entry->unk0.fields.unk0 = arg1;
                 D_800F0288 = entry;
                 entry->unkE = 0;
                 entry->unkC = 0;
@@ -1444,7 +1543,7 @@ void func_800B7C48(void) {
     func_800C3C00();
     func_800B2A00(&D_800F0278, D_800EF7F8, 16, 2);
     for (i = 0; i < D_800EF828_COUNT; i++) {
-        D_800EF828[i].unk0 = -1;
+        D_800EF828[i].unk0.fields.unk0 = -1;
     }
     for (i = 0; i < D_800F0290_CLEAR_COUNT; i++) {
         D_800F0290[i] = 0;
@@ -1476,8 +1575,8 @@ INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object10", func_800B7D58);
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object10", func_800B7FD4);
 
-void func_800B81B4(s16 *arg0, s16 *arg1, s16 *arg2, s16 *arg3, s32 arg4, float *arg5, float *arg6,
-                   float *arg7) {
+static void func_800B81B4(s16 *arg0, s16 *arg1, s16 *arg2, s16 *arg3, s32 arg4, float *arg5, float *arg6,
+                          float *arg7) {
     func_800B7D58(arg0, arg1, arg5, arg4);
     func_800B7D58(arg0, arg2, arg6, arg4);
     func_800B7D58(arg0, arg3, arg7, arg4);
