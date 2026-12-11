@@ -4,7 +4,6 @@
 CALL battle func_8009EF64 src/battle/bc_object3.c # not looked at yet: func_8009EF64() gets 1 args, reads 4
 CALL battle func_800A7D8C src/battle/bc_object4.c # not looked at yet: func_800A7D8C() gets 3 args, reads 4
 CALL battle func_800BD658 src/battle/bc_object11.c # not looked at yet: func_800BD658() gets 0 args, reads 1
-CALL battle func_800C07B4 src/battle/bc_object12.c # not looked at yet: func_800C07B4() gets 1 args, reads 2
 CALL debug PrintBuildInfo src/debug/debug.c # reads $a1-$a3 only through PrintDebugText's unused format arguments
 CALL debug PrintDebugText src/debug/debug.c # sprintf gets three number arguments whatever the format; this call's format uses none of them
 CALL debug PrintDebugText src/debug/debug_menu.c # sprintf gets three number arguments whatever the format; this call's format uses none of them
