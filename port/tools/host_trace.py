@@ -12,7 +12,8 @@ calls each function that has no C and then returns 0 from it, until it exits, cr
 N seconds (default 60). Each logged name is the program's name for the function (a binary's
 prefix, port/tools/ff8link.py); it is mapped back to the binary and the function through
 missing.txt, or, for one the game reached through a data pointer (which missing.txt doesn't list),
-through the link's native index (linkinfo.json). tools/agent/pick.py puts the functions of host_boot.txt first, in file order, so
+through the link's native index (linkinfo.json). An SDK function the port's glue doesn't do yet
+(port/sdk/, logged with its file) is left out: it is never the loop's to do. tools/agent/pick.py puts the functions of host_boot.txt first, in file order, so
 the agent loop works on what stops the port next.
 
 The first missing function is where the program would stop without --continue-missing; the
@@ -85,7 +86,7 @@ def main():
         if not m:
             continue
         hit = known.get(m.group(1))
-        if hit is None:
+        if hit is None or "(port/sdk/" in line:
             unknown.append(m.group(1))
         elif hit not in order:
             order.append(hit)
