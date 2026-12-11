@@ -110,7 +110,14 @@ def main():
         lo, hi = bi.ram_range()
         if name.startswith("D_") and src != "main" and lo <= vram < hi:
             return None
-        return res.owner_of_addr(src, vram)
+        target = res.owner_of_addr(src, vram)
+        # A binary whose RAM overlaps src's is never loaded with it, so its code isn't what a data
+        # name of src means: the name is src's memory past its own end.
+        if name.startswith("D_") and target in bins and target not in res.chain(src):
+            tlo, thi = bins[target].ram_range()
+            if src != "main" and tlo < hi and lo < thi:
+                return None
+        return target
 
     # --- redefine maps --------------------------------------------------------------------------
     for b in sorted(bins):

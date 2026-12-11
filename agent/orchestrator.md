@@ -95,11 +95,14 @@ where it stops:
 make -f port/Makefile -j8 port-host
 python3 port/tools/gen_relocs.py build/port/host/gen/linkinfo.json build/port/psxrel.bin build/port/relocs.txt
 disc=$(ls rom/*.cue rom/*.bin rom/*.iso 2>/dev/null | head -n 1)
-python3 port/tools/host_trace.py --disc "$disc" --seconds 60 -- --pad 300:0x08F0 --pad 360:0
+python3 port/tools/host_trace.py --disc "$disc" --seconds 420 -- \
+    --pad 300:0x08F0 --pad 360:0 --pad 1000:0x1000 --pad 1010:0 --pad 1100:0x0040 --pad 1110:0
 ```
 
 The boot's intro loops until a button is pressed, so the run presses one for a second
-(`--pad`, `port/README.md`) and the game goes on to the title menu.
+(`--pad`, `port/README.md`) and the game goes on to the title menu. There it presses Up and
+then Cross, which chooses NEW GAME. The opening movie plays for about five minutes before the
+first field draws, hence the seven-minute run.
 
 `host_trace.py` writes `agent/traces/host_boot.txt`: the functions with no C the program
 reached, in order. `pick.py` offers those first, then the other traced functions, then the rest

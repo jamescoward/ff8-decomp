@@ -54,3 +54,8 @@ src/cdread.c | void cdClearStatusAndCallback(void) {\n    g_cdReadState.status =
 # PS1 (the exception vector's first instruction, lui k0, 0). The port's kernel area is the bottom
 # of psx_ram, zeros, which PSY-Z doesn't allocate from (docs/port-design.md section 8).
 src/intro.c | CdControlB(0xE, (u8 *)0x80, 0); | CdControlB(0xE, (u8 *)PSX_ADDR(0x80000080), 0); | 1
+
+# A field's two data archives start with the main RAM addresses of their members, which the game
+# reads as pointers. The first holds two before its VRAM slot, the second is a FieldData.
+src/field/fe_object1.c | \n    func_800A0D6C((u8 *)FIELD_BUNDLE_STRIPS); | \n    port_file_ptrs((void *)FIELD_BUNDLE_BUF, 2);\n    func_800A0D6C((u8 *)FIELD_BUNDLE_STRIPS); | 1
+src/field/fe_object1.c | while (UpdateCdRead() != CD_READ_IDLE);\n\n    g_curFieldInfo = *g_fieldInfo; | while (UpdateCdRead() != CD_READ_IDLE);\n    port_file_ptrs((void *)FIELD_BUNDLE_BUF, sizeof(FieldData) / 4);\n\n    g_curFieldInfo = *g_fieldInfo; | 1

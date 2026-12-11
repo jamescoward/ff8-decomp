@@ -90,6 +90,13 @@ Until then: the port gives `preInitStub` the same empty body, in `port/sdk/psyq.
 A `D_` name for code works, but it hides that the binary calls into another one. Declaring them
 as the functions they are, in the owner's header, would make the port's guess unnecessary.
 
+Answered by the port: all three are data, not code. Each binary uses its name as memory past its
+own end (field writes `D_800D60A0`, menushop fills `D_801EB150` with weapon ids), and the binary
+that has a function there shares its RAM, so the two are never loaded together. `gen_link.py`
+no longer resolves a `D_` name to code in a binary whose RAM overlaps the user's, and places the
+name in `psx_ram` like other data. field's `D_800D60A0` resolved to battle's function had made the
+first field crash.
+
 ## R6. Main RAM addresses not marked yet
 
 `build/port/addresses.txt` lists the literals in `[0x80010000, 0x80200000)` that
@@ -113,8 +120,8 @@ Until then: the port leaves the tail out.
 
 ## R8. Code the port patches
 
-`port/config/patches.txt` holds 19 text patches. All but two mark a spot that a clearer
-source would make unnecessary; the other two are the port's own business: one gives
+`port/config/patches.txt` holds 21 text patches. All but two mark a spot that a clearer
+source would make unnecessary (two of them are R12's); the other two are the port's own business: one gives
 `getScratchAddr` (`psxsdk/libetc.h`) the port's scratchpad, the other tells the runtime when
 the game's loader has finished a read (`cdread.c`). None of these needs to change the PS1 output:
 
@@ -180,3 +187,28 @@ Chocobo World, which fits. Renaming the file and the functions needs the names c
 
 Until then: `port/sdk/psyq.c` defines the ones the title menu calls under their current names
 (`port/README.md`).
+
+## R12. Disc files that hold main RAM addresses
+
+A field's two data archives, which `func_800983F0` (`fe_object1.c`) unpacks to `0x800E1000`, start
+with the absolute main RAM addresses of their members (`FieldData` in `include/field/field_data.h`
+for the second; two addresses and a VRAM slot for the first), and the game reads them as pointers.
+docs/port-design.md section 5 expected data files to hold only offsets, so nothing relocated these.
+
+Until then: two patches in `port/config/patches.txt` call `port_file_ptrs` (`port/runtime/load.c`)
+after each archive is read, which turns each word that is a main RAM address into a pointer into
+`psx_ram`. A marker in the C for "this word of a disc file is a PS1 address", as `PSX_NULLABLE` is
+for NULL reads, would replace the patches. Other files with addresses in them may turn up as the
+port gets further.
+
+## R13. Arrays declared `[1]` and indexed past
+
+Structs that end in a variable number of entries declare them as one-element arrays: `CmdQueue`'s
+`entries[1]` (`include/field/fe_object3.h`), `entries[1]` in `include/world/we_object3.h` and
+`include/world.h`, and two in `src/battle/bc_object11.c`. Indexing past the first element is
+undefined in C, and modern gcc uses that: given a `CmdQueue` it knows, it stopped the field's
+model loader after one model, so the first field after the opening movie read past main RAM.
+
+Until then: the port is built with `-fno-aggressive-loop-optimizations` (`port/Makefile`). A
+flexible array member (`entries[]`) would make the flag unnecessary if the PS1 compiler takes it;
+otherwise a `VAR_ARRAY` macro that is `1` for the PS1 and empty for the port would do.
