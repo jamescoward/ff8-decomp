@@ -28,21 +28,36 @@ name, use the one it gave.
 First, look for pull requests still open from earlier runs (head branches starting with
 `agent-run-`, or `agent-work`). Only a pull request whose head branch is in this repository
 (not a fork) and that was opened by the account this run works as counts; leave any other
-alone and mention it in your reply. For each one that counts, oldest first: if it merges
-cleanly, its description says `make full` passed and its CI checks passed, squash-merge it as
-in Finish step 5. If it doesn't merge cleanly, or a check failed, leave it open and mention it
-in your reply. Then:
+alone and mention it in your reply. Skip one that a later open run pull request says it was
+built on (see below): it goes into `main` with that later one (Finish step 5). For each other
+one that counts, oldest first: if it merges cleanly, its description says `make full` passed
+and its CI checks passed, squash-merge it as in Finish step 5. If those hold but its checks
+are still running, leave it open and build on it (below). If it doesn't merge cleanly, or a
+check failed, leave it open and mention it in your reply. Then:
 
 ```
 git fetch origin main
 git checkout -B <your branch> origin/main
 ```
 
+Then build on each pull request you left open because its checks were still running, oldest
+first. Without this, `main` lacks that run's `agent/state.json`, and `pick.py` offers you the
+functions it already did. A run opens its pull request only after its last batch, so its work
+is finished. Merge the commit the pull request names, not the branch's tip:
+
+1. `git fetch origin pull/<number>/head`, check that `git rev-parse FETCH_HEAD` is the pull
+   request's `head.sha`, and `git merge --no-edit FETCH_HEAD`. Resolve conflicts as for an
+   adopted branch (below).
+2. In your run summary and pull request, write "Built on pull request #<number>". Never push
+   to its branch.
+
 Then look for run branches an earlier run pushed but never finished. The container can be
 reclaimed in the middle of a run, and since every batch is pushed (step 3.3) its work is
 still on its branch. List them with `git ls-remote origin 'refs/heads/agent-run-*'`. A
-branch counts when no pull request (open, closed or merged) has it as head, and when
-`main`'s `agent/pilot.md` doesn't already name it as adopted. Take them oldest first. For
+branch counts when no pull request (open, closed or merged) has it as head, when its newest
+commit is more than 9 hours old, and when `main`'s `agent/pilot.md` doesn't already name it as
+adopted. A branch with a newer commit may belong to a run that is still going: leave it alone
+and mention it in your reply. Take them oldest first. For
 each one:
 
 1. `git fetch origin <branch>` and `git merge --no-edit FETCH_HEAD`. A conflict in
@@ -146,7 +161,10 @@ every function as before.
      then `git checkout -- src include Makefile`. Record the function as `stuck` with the
      note "worker changed git state", run no more batches, and say so in the reply.
 
-   Run up to 4 batches this run, fewer if the session is running long.
+   Run up to 4 batches this run, fewer if the session is running long. Start no batch or
+   hint round more than 6 hours 45 minutes after the run began (the time in the branch
+   name). The next run starts 8 hours after this one, and this run's pull request needs about
+   45 minutes of CI before that run can merge it.
 3. Check what each batch committed, then push your branch:
    `git -c push.negotiate=true push -u origin <your branch>`. This keeps the batch's work if
    the container is reclaimed before Finish; nothing reaches `main` except through the
@@ -251,7 +269,8 @@ Never run two drivers at once.
    - anything unusual about the C: a cast or odd construct the match needs, a new struct
      view, a shared header it changed,
    - what review found and fixed or let through, and why.
-   Start the body with the port's progress from the run summary. Then list the copies
+   Start the body with the port's progress from the run summary, and with "Built on pull
+   request #<number>" for each one step 1 built on. Then list the copies
    step 3.6 made, per overlay with the function each came from, then NON_MATCHING blocks
    (saying which were `port_c`), the port requests answered, and skipped or stuck functions
    with the reason.
@@ -271,6 +290,10 @@ Never run two drivers at once.
    reply; the next run tries again in its step 1. A failed check is never merged: say which
    one failed and why, from the head commit's check runs
    (`gh api repos/{owner}/{repo}/commits/{sha}/check-runs`).
+   If step 1 built on a pull request that is still open, yours holds all of its changes. Merge
+   yours only if that one's checks passed too. Once yours is merged, close that one
+   (`gh api -X PATCH repos/{owner}/{repo}/pulls/<number> -f state=closed`), since it adds
+   nothing now, and say so in the reply.
 6. Reply with a short summary: functions tried, matched, NON_MATCHING, stuck, skipped, which
    worker model got each, and anything a person needs to look at.
 
