@@ -189,4 +189,10 @@ struct func_800B8754_entry;
 
 s32 func_800B28C8(struct func_800B8754_entry *arg0);
 
+void func_800B3270(s32 *a0, u8 *a1);
+
+void func_800B32E0(s32 a0, s32 a1);
+
+void func_800B330C(s32 a0);
+
 #endif /* BC_OBJECT9_H */

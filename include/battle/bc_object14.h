@@ -22,6 +22,8 @@ extern s32 D_800E3F80;
 
 void func_800C52D0(s32 a0, void *(*a1)(s32));
 
+void func_800C5188(u8 *a0);
+
 /** @brief Clear @c D_800F1B90 and register the callback with mode 1. */
 void func_800C5304(s32 a0, void *(*a1)(s32));
 
