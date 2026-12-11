@@ -472,14 +472,15 @@
   "updated": "2026-11-30"
  },
  "asm/ovl/battle/nonmatchings/bc_object10/func_800B9BF8": {
-  "attempts": 1,
-  "best_diff": 0,
+  "attempts": 2,
+  "best_diff": 87,
   "model": "deepseek-v4.1-flash",
   "notes": [
-   "nothing left; the last differences were gcc's scheduling of the `arg0->unkC` load around the two entry stores (fixed by writing the store to offset 0x00 before the one to offset 0x01) and the shared `return 0` reached by both increment paths (fixed by moving `arg0->unkD++` into cases 0 and 1 and usi"
+   "nothing left; the last differences were gcc's scheduling of the `arg0->unkC` load around the two entry stores (fixed by writing the store to offset 0x00 before the one to offset 0x01) and the shared `return 0` reached by both increment paths (fixed by moving `arg0->unkD++` into cases 0 and 1 and usi",
+   "A battle task state machine that starts a file load into the 0x801A0000 buffer, sets up its CLUTs, then fills a free effect-table entry from that buffer and copies the entry's data, returning 2 when done."
   ],
-  "status": "stuck",
-  "updated": "2026-12-02"
+  "status": "nonmatching",
+  "updated": "2026-12-11"
  },
  "asm/ovl/battle/nonmatchings/bc_object10/func_800BA2D0": {
   "attempts": 1,
@@ -914,13 +915,15 @@
   "updated": "2026-11-30"
  },
  "asm/ovl/battle/nonmatchings/bc_object12/func_800C07B4": {
-  "attempts": 1,
+  "attempts": 2,
+  "best_diff": 0,
   "model": "deepseek-v4.1-flash",
   "notes": [
-   "out of time before round 3"
+   "out of time before round 3",
+   "nothing left in the code; the only two lines the permuter diff still shows are the jump-table `%hi(jtbl_800995EC)` vs `%hi(.rodata)` reloc names, which resolve to the same address at link time and the assembled overlay matches byte for byte."
   ],
   "status": "stuck",
-  "updated": "2026-12-02"
+  "updated": "2026-12-11"
  },
  "asm/ovl/battle/nonmatchings/bc_object12/func_800C0BB8": {
   "attempts": 1,
@@ -2959,14 +2962,15 @@
   "updated": "2026-12-01"
  },
  "asm/ovl/battle/nonmatchings/bc_object9/func_800B24C8": {
-  "attempts": 2,
-  "best_diff": 28,
+  "attempts": 3,
+  "best_diff": 9,
   "model": "deepseek-v4.1-flash",
   "notes": [
    "Only reviewer item 1 is not applied. There is no D_801A0000 in the battle link (only the auto-generated func_801A0000 exists at that address), and giving the buffer that symbol makes gcc emit lui/addiu instead of the target's `addiu $s1,$s0,-0x900`, so the diff goes from 0 to 9. I kept `strips = (Na",
-   "The clean C differs in 28 instructions because the strip array at 0x801A0000 has no linker symbol in the battle link, so `PSX_RAM` cannot be folded into the target's `addiu $s1,$s0,-0x900`; the only 0-diff form used the forbidden pointer arithmetic, so I kept the portable C. I reverted include/battl"
+   "The clean C differs in 28 instructions because the strip array at 0x801A0000 has no linker symbol in the battle link, so `PSX_RAM` cannot be folded into the target's `addiu $s1,$s0,-0x900`; the only 0-diff form used the forbidden pointer arithmetic, so I kept the portable C. I reverted include/battl",
+   "It runs a small state machine that starts a sound load, then once the load callback reports completion it registers the name-strip buffers, sets a completion byte and returns done."
   ],
-  "status": "stuck",
+  "status": "nonmatching",
   "updated": "2026-12-11"
  },
  "asm/ovl/battle/nonmatchings/bc_object9/func_800B26B8": {
