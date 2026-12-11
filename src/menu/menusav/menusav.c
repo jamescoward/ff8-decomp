@@ -283,6 +283,10 @@ typedef struct {
 #define FUNC_801E7BE8_UNK45_FLAG_1 (1 << 1)
 #define CHOCOBO_WORLD_FLAG_2 (1 << 2)
 
+#define FUNC_801E700C_BOX_PADDING 14 // added to a label's text width to get its box width
+#define FUNC_801E700C_SCREEN_WIDTH 384
+#define FUNC_801E700C_HALF_WIDTH (FUNC_801E700C_SCREEN_WIDTH / 2)
+
 typedef struct {
     /** 0x00 */ u8 pad0[0x52];
     /** 0x52 */ u8 unk52[4];
@@ -2246,7 +2250,46 @@ INCLUDE_ASM("asm/ovl/menusav/nonmatchings/menusav", func_801E6B1C); /* 0xC4 */
 
 INCLUDE_ASM("asm/ovl/menusav/nonmatchings/menusav", func_801E6BE0); /* 0x42C */
 
-INCLUDE_ASM("asm/ovl/menusav/nonmatchings/menusav", func_801E700C); /* 0x184 */
+void func_801E700C(s32 arg0, SaveMenuCtx *ctx) {
+    s32 width;
+    s32 slotWidth;
+    u8 *label;
+
+    ctx->pollPort = 0;
+    ctx->cardStatus[0] = 3;
+    ctx->cardStatus[1] = 3;
+    ctx->hasPocketStation[0] = 0;
+    ctx->hasPocketStation[1] = 0;
+    // A label id resolves to a text pointer, but the save menu keeps message fields as s32.
+    if (ctx->showChocoboColumn != 0) {
+        ctx->cardColumnWidth = getFirstLineWidth((u8 *)GetSaveMenuLabel(SAVE_TEXT_FINAL_FANTASY_SAVE)) + FUNC_801E700C_BOX_PADDING;
+        ctx->cardColumnX = (FUNC_801E700C_HALF_WIDTH - ctx->cardColumnWidth) / 2 + 16;
+        ctx->chocoboColumnWidth = getFirstLineWidth((u8 *)GetSaveMenuLabel(SAVE_TEXT_CHOCOBO_WORLD)) + FUNC_801E700C_BOX_PADDING;
+        // The chocobo column is centred using the card column's width, not its own.
+        ctx->chocoboColumnX = (FUNC_801E700C_HALF_WIDTH - ctx->cardColumnWidth) / 2 + FUNC_801E700C_HALF_WIDTH;
+    } else {
+        ctx->cardColumnWidth = getFirstLineWidth((u8 *)GetSaveMenuLabel(SAVE_TEXT_FINAL_FANTASY_SAVE)) + FUNC_801E700C_BOX_PADDING;
+        ctx->cardColumnX = (FUNC_801E700C_SCREEN_WIDTH - ctx->cardColumnWidth) / 2;
+    }
+    width = getFirstLineWidth((u8 *)GetSaveMenuLabel(SAVE_TEXT_SLOT_1));
+    label = (u8 *)GetSaveMenuLabel(SAVE_TEXT_SLOT_2);
+    if (width < getFirstLineWidth(label)) {
+        slotWidth = getFirstLineWidth(label);
+    } else {
+        slotWidth = width;
+    }
+    // Going through width keeps the padded value in a saved register, which the match needs.
+    width = slotWidth + FUNC_801E700C_BOX_PADDING;
+    ctx->slotLabelWidth = width;
+
+    // The original also works out the wider of the Yes and No labels, then never uses it.
+    width = getFirstLineWidth((u8 *)GetSaveMenuLabel(SAVE_TEXT_YES));
+    label = (u8 *)GetSaveMenuLabel(SAVE_TEXT_NO);
+    if (width < getFirstLineWidth(label)) {
+        getFirstLineWidth(label);
+    }
+    ctx->helpMsg = 0;
+}
 
 INCLUDE_ASM("asm/ovl/menusav/nonmatchings/menusav", func_801E7190); /* 0xD8 */
 
