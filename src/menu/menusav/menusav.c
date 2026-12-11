@@ -15,6 +15,7 @@
 #include "cdrom.h"
 #include "menumain3.h"
 #include "btl_anim.h"
+#include "btl_anim_packet.h"
 #include "psxsdk/libetc.h"
 #include "psxsdk/kernel.h"
 #include "memcard.h"
@@ -351,6 +352,16 @@ static void func_801EAE74(void);
 static void func_801EAE4C(void);
 s32 func_801F6800(u16, s32, s32);
 s32 func_801E6BE0(SaveMenuCtx *ctx, s32 arg1, s32 arg2);
+static s32 func_801E5A8C(SaveMenuCtx *, s32, s32);
+s32 func_801E5464(s32, s32, s32, s32, s32);
+s32 func_801E5510(SaveMenuCtx *, s32, s32, s32, s32);
+s32 func_801E5688(SaveMenuCtx *, s32, s32, u16, s32, s32);
+s32 func_801E579C(SaveMenuCtx *, s32, s32, u16, s32, s32);
+s32 func_801E653C(SaveMenuCtx *, s32, s32);
+s32 func_801E6754(SaveMenuCtx *, s32, s32);
+s32 func_801E6918(s32, s32, u16);
+s32 func_801E6A80(s32, s32, u8, s32);
+s32 func_801E6B1C(s32, s32, s16);
 void func_801E700C(s32 arg0, SaveMenuCtx *ctx);
 void func_801F7954(void);
 void func_801F7928(void);
@@ -2037,9 +2048,9 @@ INCLUDE_ASM("asm/ovl/menusav/nonmatchings/menusav", func_801E579C); /* 0x124 */
  * @param a1 X position for rendering
  * @param a2 Y position for rendering
  */
-void func_801E58C0(s32 a0, s32 a1, s32 a2) {
+s32 func_801E58C0(SaveMenuCtx *a0, s32 a1, s32 a2) {
     s32 v0 = GetSaveMenuLabel(0x26);
-    func_801F4274(a1, a2, v0, 0xC0, 0x6B, 0x1000);
+    return func_801F4274(a1, a2, v0, 0xC0, 0x6B, 0x1000);
 }
 
 /**
@@ -2048,9 +2059,9 @@ void func_801E58C0(s32 a0, s32 a1, s32 a2) {
  * @param a1 X position for rendering
  * @param a2 Y position for rendering
  */
-void func_801E591C(s32 a0, s32 a1, s32 a2) {
+s32 func_801E591C(SaveMenuCtx *a0, s32 a1, s32 a2) {
     s32 v0 = GetSaveMenuLabel(0x0F);
-    func_801F4274(a1, a2, v0, 0xC0, 0x87, 0x1000);
+    return func_801F4274(a1, a2, v0, 0xC0, 0x87, 0x1000);
 }
 
 /**
@@ -2059,9 +2070,9 @@ void func_801E591C(s32 a0, s32 a1, s32 a2) {
  * @param a1 X position for rendering
  * @param a2 Y position for rendering
  */
-void func_801E5978(s32 a0, s32 a1, s32 a2) {
+s32 func_801E5978(SaveMenuCtx *a0, s32 a1, s32 a2) {
     s32 v0 = GetSaveMenuLabel(0x12);
-    func_801F4274(a1, a2, v0, 0xC0, 0x6B, 0x1000);
+    return func_801F4274(a1, a2, v0, 0xC0, 0x6B, 0x1000);
 }
 
 /**
@@ -2070,9 +2081,9 @@ void func_801E5978(s32 a0, s32 a1, s32 a2) {
  * @param a1 X position for rendering
  * @param a2 Y position for rendering
  */
-void func_801E59D4(s32 a0, s32 a1, s32 a2) {
+s32 func_801E59D4(SaveMenuCtx *a0, s32 a1, s32 a2) {
     s32 v0 = GetSaveMenuLabel(0x18);
-    func_801F4274(a1, a2, v0, 0xC0, 0x6B, 0x1000);
+    return func_801F4274(a1, a2, v0, 0xC0, 0x6B, 0x1000);
 }
 
 /**
@@ -2081,9 +2092,9 @@ void func_801E59D4(s32 a0, s32 a1, s32 a2) {
  * @param a1 X position for rendering
  * @param a2 Y position for rendering
  */
-void func_801E5A30(s32 a0, s32 a1, s32 a2) {
+s32 func_801E5A30(SaveMenuCtx *a0, s32 a1, s32 a2) {
     s32 v0 = GetSaveMenuLabel(0x27);
-    func_801F4274(a1, a2, v0, 0xC0, 0x6B, 0x1000);
+    return func_801F4274(a1, a2, v0, 0xC0, 0x6B, 0x1000);
 }
 
 /**
@@ -2092,9 +2103,9 @@ void func_801E5A30(s32 a0, s32 a1, s32 a2) {
  * @param a1 X position for rendering
  * @param a2 Y position for rendering
  */
-void func_801E5A8C(s32 a0, s32 a1, s32 a2) {
+static s32 func_801E5A8C(SaveMenuCtx *a0, s32 a1, s32 a2) {
     s32 v0 = GetSaveMenuLabel(0x13);
-    func_801F4274(a1, a2, v0, 0xC0, 0x6B, 0x1000);
+    return func_801F4274(a1, a2, v0, 0xC0, 0x6B, 0x1000);
 }
 
 /**
@@ -2109,11 +2120,11 @@ void func_801E5A8C(s32 a0, s32 a1, s32 a2) {
  * @param a2 Y position for rendering.
  * @return Render result, or a2 if skipped.
  */
-s32 func_801E5AE8(u8 *a0, s32 a1, s32 a2) {
+s32 func_801E5AE8(SaveMenuCtx *a0, s32 a1, s32 a2) {
     s32 s0 = a2;
-    if (*(s16 *)(a0 + 0x3C) > 0) {
+    if (a0->timer > 0) {
         s32 id = 0x1C;
-        if (a0[0x53] == 2) {
+        if (a0->cardReadyResult == 2) {
             id = 0x29;
         }
         s0 = func_801F4274(a1, s0, GetSaveMenuLabel(id), 0xC0, 0x6B, 0x1000);
@@ -2127,9 +2138,9 @@ s32 func_801E5AE8(u8 *a0, s32 a1, s32 a2) {
  * @param a1 X position for rendering
  * @param a2 Y position for rendering
  */
-void func_801E5B70(s32 a0, s32 a1, s32 a2) {
+s32 func_801E5B70(SaveMenuCtx *a0, s32 a1, s32 a2) {
     s32 v0 = GetSaveMenuLabel(0x17);
-    func_801F4274(a1, a2, v0, 0xC0, 0x6B, 0x1000);
+    return func_801F4274(a1, a2, v0, 0xC0, 0x6B, 0x1000);
 }
 
 /**
@@ -2217,9 +2228,9 @@ INCLUDE_ASM("asm/ovl/menusav/nonmatchings/menusav", func_801E6754); /* 0xB0 */
  * @param a0 X position for rendering
  * @param a1 Y position for rendering
  */
-void func_801E6804(s32 a0, s32 a1) {
+s32 func_801E6804(s32 a0, s32 a1) {
     s32 v0 = GetSaveMenuLabel(0x0D);
-    func_801F4274(a0, a1, v0, 0xC0, 0x64, 0x1000);
+    return func_801F4274(a0, a1, v0, 0xC0, 0x64, 0x1000);
 }
 
 /**
@@ -2227,9 +2238,9 @@ void func_801E6804(s32 a0, s32 a1) {
  * @param a0 X position for rendering
  * @param a1 Y position for rendering
  */
-void func_801E6860(s32 a0, s32 a1) {
+s32 func_801E6860(s32 a0, s32 a1) {
     s32 v0 = GetSaveMenuLabel(0x0E);
-    func_801F4274(a0, a1, v0, 0xC0, 0x64, 0x1000);
+    return func_801F4274(a0, a1, v0, 0xC0, 0x64, 0x1000);
 }
 
 /**
@@ -2237,9 +2248,9 @@ void func_801E6860(s32 a0, s32 a1) {
  * @param a0 X position for rendering
  * @param a1 Y position for rendering
  */
-void func_801E68BC(s32 a0, s32 a1) {
+s32 func_801E68BC(s32 a0, s32 a1) {
     s32 v0 = GetSaveMenuLabel(0x16);
-    func_801F4274(a0, a1, v0, 0xC0, 0x64, 0x1000);
+    return func_801F4274(a0, a1, v0, 0xC0, 0x64, 0x1000);
 }
 
 INCLUDE_ASM("asm/ovl/menusav/nonmatchings/menusav", func_801E6918); /* 0x168 */
@@ -2248,7 +2259,118 @@ INCLUDE_ASM("asm/ovl/menusav/nonmatchings/menusav", func_801E6A80); /* 0x9C */
 
 INCLUDE_ASM("asm/ovl/menusav/nonmatchings/menusav", func_801E6B1C); /* 0xC4 */
 
-INCLUDE_ASM("asm/ovl/menusav/nonmatchings/menusav", func_801E6BE0); /* 0x42C */
+s32 func_801E6BE0(SaveMenuCtx *ctx, s32 arg1, s32 arg2) {
+    s32 result = arg2;
+    s32 displayListHead;
+    // Going through y keeps these constants out of saved registers, which the match needs.
+    s32 y;
+
+    if (ctx->brightness != 0) {
+        displayListHead = getDisplayListHead();
+        func_801F1AFC();
+        setMenuBrightness(ctx->brightness);
+        if (ctx->savedPopupTimer != 0) {
+            result = func_801E6A80(arg1, result, ctx->savedPopupTimer, (ctx->selectedBlock % 3) & 0xFF);
+        }
+        if (ctx->showProgress != 0) {
+            result = func_801E6918(arg1, result, ctx->progress);
+        }
+        switch (ctx->layout) {
+        case 0:
+            ctx->helpMsg = 0;
+            result = func_801E6B1C(arg1, func_801E6754(ctx, arg1, result), ctx->brightness);
+            break;
+        case 1:
+            ctx->infoMsg = GetSaveMenuLabel(1);
+            if (ctx->showChocoboColumn != 0) {
+                y = 0x54;
+                result = func_801E5688(ctx, arg1, result, ctx->cardColumnX, y, 0);
+                y = 0x88;
+                result = func_801E5688(ctx, arg1, result, ctx->cardColumnX, y, 1);
+                y = 0x54;
+                result = func_801E579C(ctx, arg1, result, ctx->chocoboColumnX, y, 0);
+                y = 0x88;
+                result = func_801E579C(ctx, arg1, result, ctx->chocoboColumnX, y, 1);
+            } else {
+                y = 0x54;
+                result = func_801E5688(ctx, arg1, result, ctx->cardColumnX, y, 0);
+                y = 0x88;
+                result = func_801E5688(ctx, arg1, result, ctx->cardColumnX, y, 1);
+            }
+            break;
+        case 3:
+            result = func_801E58C0(ctx, arg1, result);
+            break;
+        case 2:
+            result = func_801E591C(ctx, arg1, result);
+            break;
+        case 4:
+            // The original keeps the display-list cursor in an integer.
+            result = (s32)func_801F6FE4((void *)arg1, (void *)result, 1, 0x1000);
+            // Layout 4 falls through into layout 5.
+        case 5:
+            result = func_801E653C(ctx, arg1, result);
+            break;
+        case 6:
+            result = func_801E591C(ctx, arg1, result);
+            break;
+        case 11:
+            ctx->helpMsg = 0;
+            result = func_801E5AE8(ctx, arg1, result);
+            break;
+        case 12:
+            ctx->helpMsg = 0;
+            result = func_801E5A8C(ctx, arg1, result);
+            break;
+        case 13:
+            ctx->helpMsg = 0;
+            result = func_801E5B70(ctx, arg1, result);
+            break;
+        case 7:
+            result = func_801E591C(ctx, arg1, result);
+            break;
+        case 9:
+            ctx->helpMsg = 0;
+            result = func_801E5978(ctx, arg1, result);
+            break;
+        case 10:
+            ctx->helpMsg = 0;
+            result = func_801E59D4(ctx, arg1, result);
+            break;
+        case 14:
+            ctx->helpMsg = 0;
+            result = func_801E5A30(ctx, arg1, result);
+            break;
+        case 8:
+            ctx->helpMsg = 0;
+            // The original keeps the display-list cursor in an integer.
+            result = (s32)func_801F6FE4((void *)arg1, (void *)result, 1, 0x1000);
+            break;
+        case 15:
+            ctx->helpMsg = 0;
+            result = func_801E591C(ctx, arg1, func_801E6804(arg1, result));
+            break;
+        case 16:
+            ctx->helpMsg = 0;
+            result = func_801E68BC(arg1, result);
+            break;
+        case 17:
+            ctx->helpMsg = 0;
+            result = func_801E591C(ctx, arg1, func_801E6860(arg1, result));
+            break;
+        }
+        if (ctx->layout != 0) {
+            y = 6;
+            displayListHead = func_801E5464(arg1, func_801E5510(ctx, arg1, displayListHead, 0x18, y), 0x1E, 0x1D, ctx->helpMsg);
+            if (func_801EFFB8() != 0x18) {
+                func_801F1DB0(0x1000);
+            }
+        }
+        func_801F1B10();
+        storeGpuPacket(displayListHead);
+    }
+    return result;
+}
 
 void func_801E700C(s32 arg0, SaveMenuCtx *ctx) {
     s32 width;
