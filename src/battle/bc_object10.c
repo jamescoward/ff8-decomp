@@ -2,6 +2,7 @@
 #include "battle.h"
 #include "cpu.h"
 #include "effect.h"
+#include "snd_init.h"
 #include "psxsdk/libapi.h"
 #include "psxsdk/libetc.h"
 #include "battle/bc_object1.h"
@@ -14,10 +15,32 @@
 #include "battle/bc_object15.h"
 #include "battle/bc_object16.h"
 
+typedef struct func_800B9BF8_data {
+    /** 0x00 */ u8 pad0[0x8];
+    /** 0x08 */ u8 *unk8;
+    /** 0x0C */ u8 padC[0x14];
+    /** 0x20 */ u8 unk20[0x3000];
+} func_800B9BF8_data;
+
+typedef struct func_800B9BF8_block {
+    /** 0x00 */ u8 unk0[0x10000];
+} func_800B9BF8_block;
+
+/**
+ * The match needs the word and byte loads of this field, so the bit numbers in the
+ * FUNC_800B7C48_ENTRY_UNK0_* defines count from bit 0 of the whole word.
+ */
 typedef struct {
-    /** 0x000 */ s8 unk0;
-    /** 0x001 */ u8 unk1;
-    /** 0x002 */ func_800B717C_arg1 unk2;
+    /** 0x000 */ union {
+        /** 0x000 */ struct {
+            /** 0x000 */ s8 unk0;
+            /** 0x001 */ u8 unk1;
+            /** 0x002 */ func_800B717C_arg1 unk2;
+        } fields;
+        /** 0x000 */ u32 word;
+        /** 0x000 */ u16 half[2];
+        /** 0x000 */ u8 byte[4];
+    } unk0;
     /** 0x004 */ s16 unk4;
     /** 0x006 */ s16 unk6;
     /** 0x008 */ s16 unk8;
@@ -27,38 +50,20 @@ typedef struct {
     /** 0x010 */ s16 *unk10;
     /** 0x014 */ union {
         /** 0x014 */ SVECTOR sv;
-        /** 0x014 */ u16 half[4];
+        /** 0x014 */ s16 half[4];
     } unk14;
     /** 0x01C */ union {
         /** 0x01C */ SVECTOR sv;
-        /** 0x01C */ u16 half[4];
+        /** 0x01C */ s16 half[4];
     } unk1C;
     /** 0x024 */ s16 unk24[32];
-    /** 0x064 */ union {
-        /** 0x064 */ s16 s[32];
-        /** 0x064 */ u16 u[32];
-    } unk64;
-    /** 0x0A4 */ union {
-        /** 0x0A4 */ s16 s[32];
-        /** 0x0A4 */ u16 u[32];
-    } unkA4;
-    /** 0x0E4 */ union {
-        /** 0x0E4 */ s16 s[32];
-        /** 0x0E4 */ u16 u[32];
-    } unkE4;
+    /** 0x064 */ s16 unk64[32];
+    /** 0x0A4 */ s16 unkA4[32];
+    /** 0x0E4 */ s16 unkE4[32];
     /** 0x124 */ u8 unk124[32];
-    /** 0x144 */ union {
-        /** 0x144 */ s16 s[32];
-        /** 0x144 */ u16 u[32];
-    } unk144;
-    /** 0x184 */ union {
-        /** 0x184 */ s16 s[32];
-        /** 0x184 */ u16 u[32];
-    } unk184;
-    /** 0x1C4 */ union {
-        /** 0x1C4 */ s16 s[32];
-        /** 0x1C4 */ u16 u[32];
-    } unk1C4;
+    /** 0x144 */ s16 unk144[32];
+    /** 0x184 */ s16 unk184[32];
+    /** 0x1C4 */ s16 unk1C4[32];
     /** 0x204 */ u8 unk204[32];
     /** 0x224 */ float unk224[32];
     /** 0x2A4 */ float unk2A4[32];
@@ -87,7 +92,8 @@ typedef struct {
 typedef struct func_800B4E54_handler {
     /** 0x00 */ u8 pad0[0xD];
     /** 0x0D */ u8 unkD;
-    /** 0x0E */ u8 padE[2];
+    /** 0x0E */ u8 unkE;
+    /** 0x0F */ u8 padF[1];
     /** 0x10 */ func_800B4E54_arg0 *unk10;
 } func_800B4E54_handler;
 
@@ -116,6 +122,16 @@ s32 func_800B4BAC(func_800B4E54_handler *arg0);
 #define FUNC_800B51F8_UNK10001 10001
 #define FUNC_800B6AF4_ARG3_UNKFB 0xFB
 #define FUNC_800B4E54_UNK8_FLAG_1000000 0x1000000
+#define FUNC_800B4BAC_C52D0_ARG0_UNK2FE 0x2FE
+#define FUNC_800B4BAC_B330C_ARG0_UNK3 3
+#define FUNC_800B4BAC_B32E0_ARG1_UNK7F 0x7F
+#define FUNC_800B4BAC_C2AB0_ARG1_UNK1 1
+#define FUNC_800B4BAC_C2AB0_ARG1_UNK12 0x12
+#define FUNC_800B4BAC_UNK8_FLAG_02 0x2
+#define FUNC_800B4BAC_UNK8_FLAG_08 0x8
+#define FUNC_800B4BAC_UNK8_FLAG_10 0x10
+#define FUNC_800B4BAC_UNK8_FLAG_400 0x400
+#define FUNC_800B4BAC_UNK10_UNK1_FF 0xFF
 #define FUNC_800B6334_UNK0_FLAG_4 0x4
 #define FUNC_800B6334_UNK0_FLAG_800 0x800
 #define FUNC_800B6334_UNK0_FLAG_1000 0x1000
@@ -158,8 +174,6 @@ extern u8 D_800E3DA6;
 extern s16 D_800F02EA;
 extern s16 D_800F02B8;
 extern s16 D_800FA500;
-extern SVECTOR D_800F02B0;
-extern SVECTOR D_800F02A8;
 extern SVECTOR D_800E3D80;
 extern SVECTOR D_800E3D88;
 extern u8 D_800F0578[];
@@ -170,10 +184,10 @@ extern u8 D_800F1668[];
 extern u16 D_800F0854;
 extern u16 D_800F0856;
 extern u8 D_800F0858;
-extern u8 *D_800F0860;
+extern func_800B9BF8_data *D_800F0860;
 extern u8 D_800F0868[];
-extern u8 D_80170000[];
-extern u8 D_801E8000[];
+extern func_800B9BF8_block D_80170000[];
+extern func_800B9BF8_data D_801E8000[];
 extern func_800B2A84_List D_800F0278;
 extern u8 D_800EF7F8[];
 extern func_800B7C48_entry D_800EF828[D_800EF828_COUNT];
@@ -182,7 +196,6 @@ extern s32 D_800F02F0;
 extern s16 D_800F02E8;
 extern s8 D_800F02EC;
 extern s16 D_800F1A1C;
-extern s8 D_800F1A2C;
 
 static s32 func_800B8314(void);
 void func_800B7D58(s16 *arg0, s16 *arg1, float *arg2, s32 arg3);
@@ -234,12 +247,12 @@ typedef struct {
     /** 0x0 */ union {
         /** 0x0 */ SVECTOR sv;
         /** 0x0 */ func_800B7C48_vec vec;
-        /** 0x0 */ u16 half[4];
+        /** 0x0 */ s16 half[4];
     } unk0;
     /** 0x8 */ union {
         /** 0x8 */ SVECTOR sv;
         /** 0x8 */ func_800B7C48_vec vec;
-        /** 0x8 */ u16 half[4];
+        /** 0x8 */ s16 half[4];
     } unk8;
 } func_800B724C_vec;
 
@@ -258,13 +271,22 @@ typedef struct func_800B6AF4_work {
 typedef struct func_800B6C98_work {
     /** 0x00 */ union {
         SVECTOR sv;
-        u16 half[4];
+        s16 half[4];
     } unk0;
     /** 0x08 */ union {
         SVECTOR sv;
-        u16 half[4];
+        s16 half[4];
     } unk8;
 } func_800B6C98_work;
+
+#define FUNC_800B6DBC_UNK200 0x200
+
+#define FUNC_800B7C48_ENTRY_UNK0_BIT16 0x1
+#define FUNC_800B7C48_ENTRY_UNK0_BITS17_MASK 0x3E0000
+#define FUNC_800B7C48_ENTRY_UNK0_BITS17_15 0x1E0000
+#define FUNC_800B7C48_ENTRY_UNK0_BITS22_SHIFT 22
+#define FUNC_800B7C48_ENTRY_UNK0_BITS22_MASK 0x3
+#define FUNC_800B7C48_ENTRY_UNK0_BITS24_MASK 0x3
 
 s32 func_800B724C(func_800B789C_node *arg0);
 
@@ -283,7 +305,10 @@ typedef struct D_800F05F0_Entry {
     /** 0x01 */ u8 unk1;
     /** 0x02 */ u16 unk2;
     /** 0x04 */ s32 unk4;
-    /** 0x08 */ s32 unk8;
+    /** 0x08 */ union {
+        /** 0x08 */ s32 word;
+        /** 0x08 */ u8 *ptr;
+    } unk8;
     /** 0x0C */ union {
         struct {
             /** 0x0C */ u8 *unkC;
@@ -301,9 +326,23 @@ typedef struct D_800F05F0_Entry {
     /** 0x30 */ u8 *unk30;
 } D_800F05F0_Entry;
 
+typedef struct func_800B9BF8_slot {
+    /** 0x00 */ u8 pad0[0x64];
+    /** 0x64 */ EffectMesh *unk64;
+    /** 0x68 */ u8 pad68[0x81 - 0x68];
+    /** 0x81 */ u8 unk81;
+    /** 0x82 */ u8 pad82[0x84 - 0x82];
+    /** 0x84 */ D_800F05F0_Entry *unk84;
+} func_800B9BF8_slot;
+
 #define D_800F05F0_COUNT 11
 
 extern D_800F05F0_Entry D_800F05F0[D_800F05F0_COUNT];
+extern D_800F05F0_Entry *D_800F05E0;
+
+// Each effect slot owns two bits of D_800F05F0_Entry.unk2, starting at bit slot * 2.
+#define D_800F05F0_UNK2_FLAG_1 0x1
+#define D_800F05F0_UNK2_FLAG_2 0x2
 
 typedef struct func_800B96EC_arg1 {
     /** 0x0 */ u8 unk0;
@@ -332,9 +371,11 @@ typedef struct func_800B9518_arg0 {
 static u16 func_800B9518(func_800B9518_arg0 *arg0, func_800B921C_arg0 *arg1, u16 arg2);
 
 static D_800F05F0_Entry *func_800B96EC(D_800F05F0_Entry *arg0, func_800B96EC_arg1 *arg1);
-static void func_800B6AF4(u16 *arg0, u16 *arg1, u16 *arg2, u8 arg3, u16 *arg4, u16 *arg5, u16 *arg6);
-static void func_800B6C98(u16 *arg0, u8 arg1, u8 arg2, s32 arg3, SVECTOR *arg4);
+static void func_800B6AF4(s16 *arg0, s16 *arg1, s16 *arg2, u8 arg3, s16 *arg4, s16 *arg5, s16 *arg6);
+static void func_800B6C98(s16 *arg0, u8 arg1, u8 arg2, s32 arg3, SVECTOR *arg4);
 static s16 *func_800B6DBC(s16 *arg0, func_800B7C48_entry *arg1);
+static void func_800B81B4(s16 *arg0, s16 *arg1, s16 *arg2, s16 *arg3, s32 arg4, float *arg5, float *arg6,
+                          float *arg7);
 
 typedef struct func_800B6764_arg0 {
     /** 0x00 */ u8 unk0;
@@ -363,6 +404,46 @@ typedef struct func_800BAAC8_entry {
     /** 0x10 */ BattleEntity *unk10;
 } func_800BAAC8_entry;
 
+typedef struct func_800BA2D0_data {
+    /** 0x0000 */ u8 pad0[0x18];
+    /** 0x0018 */ u8 *unk18;
+    /** 0x001C */ u8 pad1C[0x2020 - 0x1C];
+    /** 0x2020 */ u8 unk2020[0x1000];
+} func_800BA2D0_data;
+
+typedef struct func_800BA2D0_slot {
+    /** 0x00 */ u8 pad0[0x78];
+    /** 0x78 */ struct EffectAttachment *unk78;
+    /** 0x7C */ u8 pad7C[0x80 - 0x7C];
+    /** 0x80 */ u8 unk80;
+} func_800BA2D0_slot;
+
+typedef struct func_800B97D8_buffer {
+    /** 0x00 */ u8 pad0[4];
+    /** 0x04 */ s32 unk04[11];
+} func_800B97D8_buffer;
+
+typedef struct func_800B97D8_slot {
+    /** 0x00 */ u8 pad0[0x60];
+    /** 0x60 */ func_800B96EC_arg1 unk60;
+    /** 0x68 */ u8 pad68[0x84 - 0x68];
+    /** 0x84 */ D_800F05F0_Entry *unk84;
+} func_800B97D8_slot;
+
+typedef struct func_800B97D8_arg2 {
+    /** 0x00 */ u8 **unk0;
+    /** 0x04 */ u8 **unk4;
+} func_800B97D8_arg2;
+
+typedef struct func_800B97D8_arg0 {
+    /** 0x00 */ u8 pad0[0xC];
+    /** 0x0C */ u8 unkC;
+    /** 0x0D */ u8 unkD;
+    /** 0x0E */ u8 unkE;
+    /** 0x0F */ u8 unkF;
+    /** 0x10 */ func_800B97D8_arg2 *unk10;
+} func_800B97D8_arg0;
+
 s32 func_800B9BF8(func_800BAAC8_entry *arg0);
 s32 func_800B9F34(func_800BAAC8_entry *arg0);
 s32 func_800B97D8(func_800BAAC8_entry *arg0);
@@ -390,7 +471,69 @@ s32 func_800B49D8(func_800B49D8_arg0 *arg0) {
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object10", func_800B4A74);
 
+#ifdef NON_MATCHING
+s32 func_800B4BAC(func_800B4E54_handler *arg0) {
+    BattleEffectSlot *slot;
+    func_800B4BAC_buffer *buffer;
+    EffectMesh *mesh;
+    s32 unk8;
+    s32 i;
+    s32 j;
+
+    switch (arg0->unkD) {
+    case 0:
+        func_800C52D0(FUNC_800B4BAC_C52D0_ARG0_UNK2FE, &func_801A0000);
+        arg0->unkD++;
+        break;
+    case 1:
+        if (D_800F1B90 >= 0) {
+            func_800B330C(FUNC_800B4BAC_B330C_ARG0_UNK3);
+            arg0->unkD++;
+        }
+        break;
+    case 2:
+        buffer = &func_801A0000;
+        func_800B3270((func_800B3270_arg0 *)((u8 *)buffer + buffer->unk04[0]), &arg0->unkE);
+        arg0->unkD++;
+        break;
+    case 3:
+        if (arg0->unkE != 0) {
+            func_800B32E0(0, FUNC_800B4BAC_B32E0_ARG1_UNK7F);
+            buffer = &func_801A0000;
+            mesh = (EffectMesh *)((u8 *)buffer + buffer->unk04[8]);
+            for (i = 0; i < FUNC_800B4BAC_SLOT_COUNT; i++) {
+                slot = &D_800EF2D0[i];
+                if (slot->flags & BATTLE_SLOT_FLAG_UNK02) {
+                    unk8 = slot->unk8;
+                    if (!(unk8 & (FUNC_800B4BAC_UNK8_FLAG_02 | FUNC_800B4BAC_UNK8_FLAG_08 |
+                                  FUNC_800B4BAC_UNK8_FLAG_10))) {
+                        func_800B5C10(slot, unk8 & FUNC_800B4BAC_UNK8_FLAG_400);
+                        for (j = 0; j < FUNC_800B4BAC_ENTRY_COUNT; j++) {
+                            if (slot->unk4 == D_800E3D20[j].unk0) {
+                                mesh = func_800B3B54(slot, mesh,
+                                                     (func_800B3B54_arg2 *)((u8 *)buffer +
+                                                                           buffer->unk04[D_800E3D20[j].unk1]));
+                                func_800C2AB0(slot, FUNC_800B4BAC_C2AB0_ARG1_UNK1);
+                                break;
+                            }
+                        }
+                        if (j == FUNC_800B4BAC_ENTRY_COUNT) {
+                            func_800C2AB0(slot, FUNC_800B4BAC_C2AB0_ARG1_UNK12);
+                        }
+                    }
+                }
+            }
+            func_800C5188((u8 *)buffer + buffer->unk04[1]);
+            arg0->unk10->unk1 = FUNC_800B4BAC_UNK10_UNK1_FF;
+            return 2;
+        }
+        break;
+    }
+    return 0;
+}
+#else
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object10", func_800B4BAC);
+#endif
 
 /**
  * @brief Set or clear a bit in an entity's flags word and update state.
@@ -1040,7 +1183,7 @@ static void func_800B6AC0(MATRIX *a0) {
     func_800B3650(&m);
 }
 
-static void func_800B6AF4(u16 *arg0, u16 *arg1, u16 *arg2, u8 arg3, u16 *arg4, u16 *arg5, u16 *arg6) {
+static void func_800B6AF4(s16 *arg0, s16 *arg1, s16 *arg2, u8 arg3, s16 *arg4, s16 *arg5, s16 *arg6) {
     func_800B6AF4_work *work;
     MATRIX *mtx;
 
@@ -1076,7 +1219,7 @@ static void func_800B6AF4(u16 *arg0, u16 *arg1, u16 *arg2, u8 arg3, u16 *arg4, u
     func_800B36B8(sizeof(func_800B6AF4_work));
 }
 
-static void func_800B6C98(u16 *arg0, u8 arg1, u8 arg2, s32 arg3, SVECTOR *arg4) {
+static void func_800B6C98(s16 *arg0, u8 arg1, u8 arg2, s32 arg3, SVECTOR *arg4) {
     func_800B6C98_work *work;
 
     work = func_800B3698(sizeof(func_800B6C98_work));
@@ -1102,7 +1245,102 @@ s16 func_800B6D88(s32 a0) {
     return (s16)a0;
 }
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object10", func_800B6DBC);
+static s16 *func_800B6DBC(s16 *arg0, func_800B7C48_entry *arg1) {
+    s16 count;
+    s32 total;
+    s32 mode;
+    u16 v;
+
+    if (*arg0 == -1) {
+        return NULL;
+    }
+    count = total = 0;
+    arg1->unk0.half[1] = *arg0++;
+
+    mode = arg1->unk0.word >> FUNC_800B7C48_ENTRY_UNK0_BITS22_SHIFT & FUNC_800B7C48_ENTRY_UNK0_BITS22_MASK;
+    switch (mode) {
+    case 1:
+        arg1->unk6 = FUNC_800B6DBC_UNK200;
+        arg1->unk4 = FUNC_800B6DBC_UNK200;
+        break;
+    case 2:
+        v = *arg0++;
+        arg1->unk6 = v;
+        arg1->unk4 = v;
+        break;
+    case 3:
+        arg1->unk4 = *arg0++;
+        arg1->unk6 = *arg0++;
+        break;
+    }
+
+    switch (arg1->unk0.byte[3] & FUNC_800B7C48_ENTRY_UNK0_BITS24_MASK) {
+    case 0:
+        v = D_800F02A0;
+        arg1->unkA = v;
+        arg1->unk8 = v;
+        break;
+    case 1:
+        arg1->unkA = 0;
+        arg1->unk8 = 0;
+        break;
+    case 2:
+        v = *arg0++;
+        arg1->unkA = v;
+        arg1->unk8 = v;
+        break;
+    case 3:
+        arg1->unk8 = *arg0++;
+        arg1->unkA = *arg0++;
+        break;
+    }
+
+    switch (arg1->unk0.half[1] & FUNC_800B7C48_ENTRY_UNK0_BIT16) {
+    case 0:
+        while (*arg0 >= 0) {
+            arg1->unk24[count] = total;
+            total += (u16)*arg0++ << 4; // the cast is needed for the match
+            arg1->unk124[count] = *arg0++;
+            arg1->unk64[count] = *arg0++;
+            arg1->unkA4[count] = *arg0++;
+            arg1->unkE4[count] = *arg0++;
+            arg1->unk204[count] = *arg0++;
+            arg1->unk144[count] = *arg0++;
+            arg1->unk184[count] = *arg0++;
+            arg1->unk1C4[count] = *arg0++;
+            count++;
+        }
+        break;
+    case 1:
+        while (*arg0 >= 0) {
+            arg1->unk24[count] = total;
+            total += (u16)*arg0++ << 4; // the cast is needed for the match
+            func_800B6AF4(arg0 + 1, arg0 + 2, arg0 + 3, arg0[0], &arg1->unk64[count], &arg1->unkA4[count],
+                          &arg1->unkE4[count]);
+            func_800B6AF4(arg0 + 5, arg0 + 6, arg0 + 7, arg0[4], &arg1->unk144[count], &arg1->unk184[count],
+                          &arg1->unk1C4[count]);
+            arg0 += 8;
+            arg1->unk204[count] = FUNC_800B6AF4_ARG3_UNKFB;
+            arg1->unk124[count] = FUNC_800B6AF4_ARG3_UNKFB;
+            count++;
+        }
+        break;
+    }
+
+    if (count >= 3) {
+        func_800B81B4(arg1->unk24, arg1->unk64, arg1->unkA4, arg1->unkE4, count, arg1->unk224, arg1->unk2A4,
+                      arg1->unk324);
+        func_800B81B4(arg1->unk24, arg1->unk144, arg1->unk184, arg1->unk1C4, count, arg1->unk3A4, arg1->unk424,
+                      arg1->unk4A4);
+    }
+    if ((arg1->unk0.word & FUNC_800B7C48_ENTRY_UNK0_BITS17_MASK) == FUNC_800B7C48_ENTRY_UNK0_BITS17_15) {
+        func_800B67D4();
+    }
+    arg1->unk0.fields.unk1 = count;
+    arg1->unkE = total;
+    arg1->unkC = 0;
+    return arg0 + 1;
+}
 
 s32 func_800B717C(s32 arg0, func_800B717C_arg1 arg1) {
     s32 result = arg0;
@@ -1136,36 +1374,36 @@ s32 func_800B724C(func_800B789C_node *arg0) {
     while (entry->unkC >= entry->unkE) {
         entry->unk10 = func_800B6DBC(entry->unk10, entry);
         if (entry->unk10 == NULL) {
-            D_800F02F4.hw &= ~(1 << entry->unk0);
-            entry->unk0 = -1;
+            D_800F02F4.hw &= ~(1 << entry->unk0.fields.unk0);
+            entry->unk0.fields.unk0 = -1;
             return 2;
         }
     }
     out = func_800B3698(sizeof(func_800B724C_vec));
-    switch (entry->unk1) {
+    switch (entry->unk0.fields.unk1) {
     case 1:
-        if (!entry->unk2.unk0 || entry->unkC == 0) {
-            func_800B6AF4(entry->unk64.u, entry->unkA4.u, entry->unkE4.u, entry->unk124[0],
+        if (!entry->unk0.fields.unk2.unk0 || entry->unkC == 0) {
+            func_800B6AF4(entry->unk64, entry->unkA4, entry->unkE4, entry->unk124[0],
                           entry->unk14.half, entry->unk14.half + 1, entry->unk14.half + 2);
-            func_800B6AF4(entry->unk144.u, entry->unk184.u, entry->unk1C4.u, entry->unk204[0],
+            func_800B6AF4(entry->unk144, entry->unk184, entry->unk1C4, entry->unk204[0],
                           entry->unk1C.half, entry->unk1C.half + 1, entry->unk1C.half + 2);
         }
         break;
     case 2:
         if (entry->unkC < entry->unk24[1]) {
-            t = func_800B717C((entry->unkC << 12) / entry->unk24[1], entry->unk2);
-            out->unk0.vec.unk0 = entry->unk64.s[0] + ((entry->unk64.s[1] - entry->unk64.s[0]) * t >> 12);
-            out->unk0.vec.unk2 = entry->unkA4.s[0] + ((entry->unkA4.s[1] - entry->unkA4.s[0]) * t >> 12);
-            out->unk0.vec.unk4 = entry->unkE4.s[0] + ((entry->unkE4.s[1] - entry->unkE4.s[0]) * t >> 12);
+            t = func_800B717C((entry->unkC << 12) / entry->unk24[1], entry->unk0.fields.unk2);
+            out->unk0.vec.unk0 = entry->unk64[0] + ((entry->unk64[1] - entry->unk64[0]) * t >> 12);
+            out->unk0.vec.unk2 = entry->unkA4[0] + ((entry->unkA4[1] - entry->unkA4[0]) * t >> 12);
+            out->unk0.vec.unk4 = entry->unkE4[0] + ((entry->unkE4[1] - entry->unkE4[0]) * t >> 12);
             if (entry->unk124[0] != entry->unk124[1]) {
                 func_800B6C98(out->unk0.half, entry->unk124[0], entry->unk124[1], t, &entry->unk14.sv);
             } else {
                 func_800B6AF4(out->unk0.half, out->unk0.half + 1, out->unk0.half + 2, entry->unk124[0],
                               entry->unk14.half, entry->unk14.half + 1, entry->unk14.half + 2);
             }
-            out->unk0.vec.unk0 = entry->unk144.s[0] + ((entry->unk144.s[1] - entry->unk144.s[0]) * t >> 12);
-            out->unk0.vec.unk2 = entry->unk184.s[0] + ((entry->unk184.s[1] - entry->unk184.s[0]) * t >> 12);
-            out->unk0.vec.unk4 = entry->unk1C4.s[0] + ((entry->unk1C4.s[1] - entry->unk1C4.s[0]) * t >> 12);
+            out->unk0.vec.unk0 = entry->unk144[0] + ((entry->unk144[1] - entry->unk144[0]) * t >> 12);
+            out->unk0.vec.unk2 = entry->unk184[0] + ((entry->unk184[1] - entry->unk184[0]) * t >> 12);
+            out->unk0.vec.unk4 = entry->unk1C4[0] + ((entry->unk1C4[1] - entry->unk1C4[0]) * t >> 12);
             if (entry->unk204[0] != entry->unk204[1]) {
                 func_800B6C98(out->unk0.half, entry->unk204[0], entry->unk204[1], t, &entry->unk1C.sv);
             } else {
@@ -1173,27 +1411,27 @@ s32 func_800B724C(func_800B789C_node *arg0) {
                               entry->unk1C.half, entry->unk1C.half + 1, entry->unk1C.half + 2);
             }
         } else {
-            out->unk0.vec.unk0 = entry->unk64.s[1];
-            out->unk0.vec.unk2 = entry->unkA4.s[1];
-            out->unk0.vec.unk4 = entry->unkE4.s[1];
+            out->unk0.vec.unk0 = entry->unk64[1];
+            out->unk0.vec.unk2 = entry->unkA4[1];
+            out->unk0.vec.unk4 = entry->unkE4[1];
             func_800B6AF4(out->unk0.half, out->unk0.half + 1, out->unk0.half + 2, entry->unk124[1],
                           entry->unk14.half, entry->unk14.half + 1, entry->unk14.half + 2);
-            out->unk0.vec.unk0 = entry->unk144.s[1];
-            out->unk0.vec.unk2 = entry->unk184.s[1];
-            out->unk0.vec.unk4 = entry->unk1C4.s[1];
+            out->unk0.vec.unk0 = entry->unk144[1];
+            out->unk0.vec.unk2 = entry->unk184[1];
+            out->unk0.vec.unk4 = entry->unk1C4[1];
             func_800B6AF4(out->unk0.half, out->unk0.half + 1, out->unk0.half + 2, entry->unk204[1],
                           entry->unk1C.half, entry->unk1C.half + 1, entry->unk1C.half + 2);
         }
         break;
     default:
-        t = func_800B717C((entry->unkC << 12) / entry->unkE, entry->unk2);
+        t = func_800B717C((entry->unkC << 12) / entry->unkE, entry->unk0.fields.unk2);
         frame = entry->unkE * t >> 12;
-        i = entry->unk1 - 1;
+        i = entry->unk0.fields.unk1 - 1;
         if (frame < entry->unk24[i]) {
-            func_800B8248(frame, entry->unk24, entry->unk64.s, entry->unkA4.s, entry->unkE4.s,
-                          entry->unk1, entry->unk224, entry->unk2A4, entry->unk324, &out->unk0.vec);
-            func_800B8248(frame, entry->unk24, entry->unk144.s, entry->unk184.s, entry->unk1C4.s,
-                          entry->unk1, entry->unk3A4, entry->unk424, entry->unk4A4, &out->unk8.vec);
+            func_800B8248(frame, entry->unk24, entry->unk64, entry->unkA4, entry->unkE4,
+                          entry->unk0.fields.unk1, entry->unk224, entry->unk2A4, entry->unk324, &out->unk0.vec);
+            func_800B8248(frame, entry->unk24, entry->unk144, entry->unk184, entry->unk1C4,
+                          entry->unk0.fields.unk1, entry->unk3A4, entry->unk424, entry->unk4A4, &out->unk8.vec);
             j = 0;
             while (frame >= entry->unk24[j]) {
                 j++;
@@ -1213,9 +1451,9 @@ s32 func_800B724C(func_800B789C_node *arg0) {
                               entry->unk1C.half, entry->unk1C.half + 1, entry->unk1C.half + 2);
             }
         } else {
-            func_800B6AF4(&entry->unk64.u[i], &entry->unkA4.u[i], &entry->unkE4.u[i], entry->unk124[i],
+            func_800B6AF4(&entry->unk64[i], &entry->unkA4[i], &entry->unkE4[i], entry->unk124[i],
                           entry->unk14.half, entry->unk14.half + 1, entry->unk14.half + 2);
-            func_800B6AF4(&entry->unk144.u[i], &entry->unk184.u[i], &entry->unk1C4.u[i], entry->unk204[i],
+            func_800B6AF4(&entry->unk144[i], &entry->unk184[i], &entry->unk1C4[i], entry->unk204[i],
                           entry->unk1C.half, entry->unk1C.half + 1, entry->unk1C.half + 2);
         }
         break;
@@ -1253,13 +1491,13 @@ void func_800B789C(u16 *arg0, s32 arg1) {
             if (task != NULL) {
                 entry = D_800EF828;
                 for (i = 0; i < D_800EF828_COUNT; i++) {
-                    if (entry->unk0 == -1) {
+                    if (entry->unk0.fields.unk0 == -1) {
                         break;
                     }
                     entry++;
                 }
                 task->unkC = entry;
-                entry->unk0 = arg1;
+                entry->unk0.fields.unk0 = arg1;
                 D_800F0288 = entry;
                 entry->unkE = 0;
                 entry->unkC = 0;
@@ -1305,7 +1543,7 @@ void func_800B7C48(void) {
     func_800C3C00();
     func_800B2A00(&D_800F0278, D_800EF7F8, 16, 2);
     for (i = 0; i < D_800EF828_COUNT; i++) {
-        D_800EF828[i].unk0 = -1;
+        D_800EF828[i].unk0.fields.unk0 = -1;
     }
     for (i = 0; i < D_800F0290_CLEAR_COUNT; i++) {
         D_800F0290[i] = 0;
@@ -1337,8 +1575,8 @@ INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object10", func_800B7D58);
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object10", func_800B7FD4);
 
-void func_800B81B4(s16 *arg0, s16 *arg1, s16 *arg2, s16 *arg3, s32 arg4, float *arg5, float *arg6,
-                   float *arg7) {
+static void func_800B81B4(s16 *arg0, s16 *arg1, s16 *arg2, s16 *arg3, s32 arg4, float *arg5, float *arg6,
+                          float *arg7) {
     func_800B7D58(arg0, arg1, arg5, arg4);
     func_800B7D58(arg0, arg2, arg6, arg4);
     func_800B7D58(arg0, arg3, arg7, arg4);
@@ -1909,7 +2147,7 @@ void func_800B9174(u8 *a0) {
     s32 val = *(s32 *)(a0 - 4);
     if (D_800F0854 < val) {
         D_800F0854 = val;
-        D_800F085C = D_80170000 - D_800F0854 * 8;
+        D_800F085C = (u8 *)D_80170000 - D_800F0854 * 8;
     }
 }
 
@@ -2011,13 +2249,247 @@ static D_800F05F0_Entry *func_800B96EC(D_800F05F0_Entry *arg0, func_800B96EC_arg
     return entry;
 }
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object10", func_800B97D8);
+#ifdef NON_MATCHING
+s32 func_800B97D8(func_800BAAC8_entry *arg0_) {
+    func_800B97D8_arg0 *arg0 = (func_800B97D8_arg0 *)arg0_;
+    func_800B97D8_buffer *buffer;
+    func_800B97D8_slot *slot;
+    D_800F05F0_Entry *entry;
+    u8 *dst;
+    s32 i;
 
+    switch (arg0->unkD) {
+    case 0:
+        for (i = 0; i < D_800F05F0_COUNT; i++) {
+            if (D_800F05F0[i].unk1 == 3 && D_800F05F0[i].unk0 == arg0->unkC) {
+                slot = (func_800B97D8_slot *)&D_800EF2D0[arg0->unkF];
+                entry = func_800B96EC(&D_800F05F0[i], &slot->unk60);
+                D_800F05E0 = entry;
+                slot->unk84 = entry;
+                arg0->unk10->unk0 = &entry->unk1C[0];
+                arg0->unk10->unk4 = &entry->unk1C[1];
+                return 2;
+            }
+        }
+        func_800C52D0(arg0->unkC + 0x96, &func_801A0000);
+        arg0->unkD++;
+        break;
+    case 1:
+        if (D_800F1B90 >= 0) {
+            buffer = (func_800B97D8_buffer *)&func_801A0000;
+            D_800F05E0 = func_800B91E4();
+            D_800F05E0->unk1 = 3;
+            D_800F05E0->unk0 = arg0->unkC;
+            D_800F05E0->unk2 = func_800B9518((func_800B9518_arg0 *)((u8 *)buffer + buffer->unk04[10]),
+                                             (func_800B921C_arg0 *)((u8 *)buffer + buffer->unk04[1]),
+                                             D_800F0856);
+            D_800F0856 |= D_800F05E0->unk2;
+            D_800F05E0->unk24 = 0xFF;
+            if (buffer->unk04[10] != buffer->unk04[9]) {
+                for (i = 0; i < 3; i++) {
+                    if (!((D_800F0858 >> i) & 1)) {
+                        D_800F0858 |= 1 << i;
+                        D_800F05E0->unk24 = i;
+                        func_80014190((SndBankDesc *)((u8 *)buffer + buffer->unk04[9]), i, 0);
+                        break;
+                    }
+                }
+            }
+            arg0->unkD++;
+        }
+        break;
+    case 2:
+        if (sndGetEngineState() != 0) {
+            return 0;
+        }
+        buffer = (func_800B97D8_buffer *)&func_801A0000;
+        func_800B3574(D_800F082C, (u8 *)buffer + buffer->unk04[0], buffer->unk04[9] - buffer->unk04[0]);
+        dst = D_800F082C;
+        D_800F05E0->unk4 = buffer->unk04[1] - buffer->unk04[0];
+        D_800F05E0->unkC.ptr.unkC = dst;
+        D_800F05E0->unk8.word = buffer->unk04[9] - buffer->unk04[1];
+        dst += buffer->unk04[1] - buffer->unk04[0];
+        D_800F05E0->unkC.ptr.unk10 = dst;
+        dst += buffer->unk04[2] - buffer->unk04[1];
+        D_800F05E0->unkC.ptr.unk14 = dst;
+        func_800B9174(dst);
+        dst += buffer->unk04[3] - buffer->unk04[2];
+        D_800F05E0->unk30 = dst;
+        dst += buffer->unk04[4] - buffer->unk04[3];
+        D_800F05E0->unkC.ptr.unk18 = dst;
+        dst += buffer->unk04[5] - buffer->unk04[4];
+        D_800F05E0->unk2C = dst;
+        if (buffer->unk04[6] == buffer->unk04[5]) {
+            D_800F05E0->unk2C = NULL;
+        }
+        dst += buffer->unk04[6] - buffer->unk04[5];
+        D_800F05E0->unk1C[0] = dst;
+        dst += buffer->unk04[7] - buffer->unk04[6];
+        D_800F05E0->unk1C[1] = dst;
+        dst += buffer->unk04[8] - buffer->unk04[7];
+        D_800F05E0->unk28 = dst;
+        dst += buffer->unk04[9] - buffer->unk04[8];
+        D_800F082C = dst;
+        slot = (func_800B97D8_slot *)&D_800EF2D0[arg0->unkF];
+        slot->unk84 = D_800F05E0;
+        slot->unk60.unk4 = &D_800F05E0->unkC.ptr.unkC;
+        arg0->unk10->unk0 = &D_800F05E0->unk1C[0];
+        arg0->unk10->unk4 = &D_800F05E0->unk1C[1];
+        return 2;
+    }
+    return 0;
+}
+#else
+INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object10", func_800B97D8);
+#endif
+
+#ifdef NON_MATCHING
+s32 func_800B9BF8(func_800BAAC8_entry *arg0) {
+    func_800B9BF8_slot *slot;
+    D_800F05F0_Entry *entry;
+    func_800B4BAC_buffer *buffer;
+    s32 *offset;
+    u8 *dst;
+    s32 i;
+
+    slot = (func_800B9BF8_slot *)&D_800EF2D0[arg0->unkF];
+    switch (arg0->unkD) {
+    case 0:
+        func_800C52D0(D_800E3E24[arg0->unkC][slot->unk81], &func_801A0000);
+        arg0->unkD++;
+        break;
+    case 1:
+        if (D_800F1B90 >= 0) {
+            func_800B9518((func_800B9518_arg0 *)((u8 *)&func_801A0000 + func_801A0000.unk04[5]),
+                          (func_800B921C_arg0 *)((u8 *)&func_801A0000 + func_801A0000.unk04[1]),
+                          ~((D_800F05F0_UNK2_FLAG_1 | D_800F05F0_UNK2_FLAG_2) << (arg0->unkF * 2)) & 0xFFFF);
+            arg0->unkD++;
+        }
+        break;
+    case 2:
+        entry = func_800B91E4();
+        for (i = 0; i < D_800F05F0_COUNT; i++) {
+            if (D_800F05F0[i].unk1 == 1 && D_800F05F0[i].unk0 == arg0->unkC) {
+                entry = &D_800F05F0[i];
+                break;
+            }
+        }
+        entry->unk0 = arg0->unkC;
+        entry->unk1 = 1;
+        entry->unk2 = (D_800F05F0_UNK2_FLAG_1 | D_800F05F0_UNK2_FLAG_2) << (arg0->unkF * 2);
+        slot->unk64 = &entry->unkC.mesh;
+        slot->unk84 = entry;
+        offset = &func_801A0000.unk04[0];
+        buffer = &func_801A0000;
+        dst = D_80170000[arg0->unkF].unk0;
+        func_800B3574(dst, (u8 *)buffer + *offset, buffer->unk04[5] - *offset);
+        entry->unkC.ptr.unkC = dst;
+        dst += buffer->unk04[1] - *offset;
+        entry->unkC.ptr.unk10 = dst;
+        dst += buffer->unk04[2] - buffer->unk04[1];
+        entry->unkC.ptr.unk14 = dst;
+        func_800B9174(dst);
+        dst += buffer->unk04[3] - buffer->unk04[2];
+        entry->unk30 = dst;
+        if (buffer->unk04[4] == buffer->unk04[3]) {
+            entry->unk30 = NULL;
+        }
+        dst += buffer->unk04[4] - buffer->unk04[3];
+        entry->unk2C = dst;
+        entry->unk8.ptr = dst + (buffer->unk04[5] - buffer->unk04[4]);
+        func_800B3574(D_800F0860[arg0->unkF].unk20, (u8 *)buffer + buffer->unk04[6],
+                      buffer->unk04[7] - buffer->unk04[6]);
+        D_800F0860[arg0->unkF].unk8 = D_800F0860[arg0->unkF].unk20;
+        if (buffer->unk04[7] == buffer->unk04[6]) {
+            D_800F0860[arg0->unkF].unk8 = NULL;
+        }
+        return 2;
+    }
+    return 0;
+}
+#else
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object10", func_800B9BF8);
+#endif
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object10", func_800B9F34);
 
+#ifdef NON_MATCHING
+s32 func_800BA2D0(func_800BAAC8_entry *arg0) {
+    func_800BA2D0_slot *slot;
+    func_800BA2D0_data *data;
+    D_800F05F0_Entry *entry2;
+    D_800F05F0_Entry *entry1;
+    func_800B4BAC_buffer *buffer;
+    s32 *offset;
+    u8 *dst;
+    s32 i;
+
+    slot = (func_800BA2D0_slot *)&D_800EF2D0[arg0->unkF];
+    switch (arg0->unkD) {
+    case 0:
+        func_800C52D0(D_800E3E50[arg0->unkC][slot->unk80], &func_801A0000);
+        arg0->unkD++;
+        break;
+    case 1:
+        if (D_800F1B90 >= 0) {
+            func_800B9518((func_800B9518_arg0 *)((u8 *)&func_801A0000 + func_801A0000.unk04[6]),
+                          (func_800B921C_arg0 *)((u8 *)&func_801A0000 + func_801A0000.unk04[1]),
+                          ~(1 << (arg0->unkF + 12)) & 0xFFFF);
+            if (func_801A0000.unk04[6] != func_801A0000.unk04[5]) {
+                func_80014094((SndBankDesc *)((u8 *)&func_801A0000 + func_801A0000.unk04[5]), arg0->unkF, 0);
+            }
+            arg0->unkD++;
+        }
+        break;
+    case 2:
+        if (sndGetEngineState() != 0) {
+            return 0;
+        }
+        entry2 = func_800B91E4();
+        for (i = 0; i < D_800F05F0_COUNT; i++) {
+            if (D_800F05F0[i].unk1 == 2 && D_800F05F0[i].unk0 == arg0->unkC) {
+                entry2 = &D_800F05F0[i];
+                break;
+            }
+        }
+        for (i = 0; i < D_800F05F0_COUNT; i++) {
+            if (D_800F05F0[i].unk1 == 1 && D_800F05F0[i].unk0 == arg0->unkC) {
+                entry1 = &D_800F05F0[i];
+                break;
+            }
+        }
+        entry2->unk0 = arg0->unkC;
+        entry2->unk1 = 2;
+        entry1->unk24 = arg0->unkF;
+        slot->unk78->mesh = &entry2->unkC.mesh;
+        offset = &func_801A0000.unk04[0];
+        buffer = &func_801A0000;
+        dst = entry1->unk8.ptr;
+        func_800B3574(dst, (u8 *)buffer + *offset, buffer->unk04[5] - *offset);
+        entry2->unkC.ptr.unkC = dst;
+        dst += buffer->unk04[1] - *offset;
+        entry2->unkC.ptr.unk10 = dst;
+        dst += buffer->unk04[2] - buffer->unk04[1];
+        entry2->unkC.ptr.unk14 = dst;
+        func_800B9174(dst);
+        dst += buffer->unk04[3] - buffer->unk04[2];
+        entry1->unkC.ptr.unk18 = dst;
+        dst += buffer->unk04[4] - buffer->unk04[3];
+        entry1->unk28 = dst;
+        data = (func_800BA2D0_data *)D_800F0860;
+        func_800B3574(data[arg0->unkF].unk2020, (u8 *)buffer + buffer->unk04[7],
+                      buffer->unk04[8] - buffer->unk04[7]);
+        data[arg0->unkF].unk18 = data[arg0->unkF].unk2020;
+        if (buffer->unk04[8] == buffer->unk04[7]) {
+            data[arg0->unkF].unk18 = NULL;
+        }
+        return 2;
+    }
+    return 0;
+}
+#else
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object10", func_800BA2D0);
+#endif
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object10", func_800BA640);
 
@@ -2128,7 +2600,7 @@ void func_800BAD28(EffectMesh *arg0) {
             return;
         }
     }
-    func_800BABC0(entry->unkC.ptr.unk10, entry->unk8);
+    func_800BABC0(entry->unkC.ptr.unk10, entry->unk8.word);
     D_800F0856 &= ~entry->unk2;
     if (entry->unk24 != 0xFF) {
         D_800F0858 &= ~(1 << entry->unk24);
@@ -2162,7 +2634,7 @@ void func_800BAE6C(void) {
 
     // The buffer starts where func_8013E000's code sits, so that code memory is reused as data.
     D_800F082C = (u8 *)func_8013E000;
-    D_800F085C = D_80170000;
+    D_800F085C = (u8 *)D_80170000;
     for (i = 0; i < D_800F05F0_COUNT; i++) {
         D_800F05F0[i].unk1 = 0;
     }

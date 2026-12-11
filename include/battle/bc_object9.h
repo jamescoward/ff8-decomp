@@ -170,6 +170,17 @@ typedef struct {
 
 struct EffectMesh *func_800B3B54(struct BattleEffectSlot *arg0, struct EffectMesh *arg1, func_800B3B54_arg2 *arg2);
 
+typedef struct {
+    /** 0x00 */ s32 unk0;
+    /** 0x04 */ s32 unk4;
+    /** 0x08 */ s32 unk8;
+    /** 0x0C */ s32 unkC;
+} func_800B3270_arg0;
+
+void func_800B3270(func_800B3270_arg0 *arg0, u8 *arg1);
+void func_800B32E0(s32 arg0, s32 arg1);
+void func_800B330C(s32 arg0);
+
 typedef struct func_800B42B4_arg0 {
     /** 0x00 */ u8 pad0[0xD];
     /** 0x0D */ u8 unkD;

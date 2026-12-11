@@ -317,7 +317,6 @@ IMPLICIT func_800C00D8 src/effect/effect_002.c # no header declares it yet
 IMPLICIT func_800C0384 src/field/fe_object7.c # including field/fe_object12.h gives a compile error, new warnings or different code: the call and the declaration disagree
 IMPLICIT func_800C03A0 src/field/fe_object7.c # including field/fe_object12.h gives a compile error, new warnings or different code: the call and the declaration disagree
 IMPLICIT func_800C03F4 src/field/fe_object7.c # including field/fe_object12.h gives a compile error, new warnings or different code: the call and the declaration disagree
-IMPLICIT func_800C07B4 src/battle/bc_object12.c # no header declares it yet
 IMPLICIT func_800C4644 src/world/we_object0.c # no header declares it yet
 IMPLICIT func_800CBC68 src/effect/effect_025.c # including battle/bc_object16.h gives a compile error, new warnings or different code: the call and the declaration disagree
 IMPLICIT func_800CED3C src/battle/bc_object6.c # no header declares it yet

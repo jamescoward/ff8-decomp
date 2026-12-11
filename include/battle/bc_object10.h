@@ -4,6 +4,24 @@
 #define D_800EF724_FLAG_8000 0x8000
 
 typedef struct {
+    /** 0x0 */ u8 unk0;
+    /** 0x1 */ u8 unk1;
+} func_800B4BAC_entry;
+
+typedef struct {
+    /** 0x00 */ u8 pad0[4];
+    /** 0x04 */ s32 unk04[9];
+} func_800B4BAC_buffer;
+
+#define FUNC_800B4BAC_ENTRY_COUNT 6
+#define FUNC_800B4BAC_SLOT_COUNT 3
+
+extern func_800B4BAC_entry D_800E3D20[FUNC_800B4BAC_ENTRY_COUNT];
+extern func_800B4BAC_buffer func_801A0000;
+extern s16 *D_800E3E24[];
+extern s16 *D_800E3E50[];
+
+typedef struct {
     /** 0x0 */ s16 unk0;
     /** 0x2 */ s16 unk2;
     /** 0x4 */ s16 unk4;
@@ -65,6 +83,9 @@ typedef union {
 
 extern u8 *D_800F085C;
 extern u8 D_800F1A24;
+extern u8 D_800F1A2C;
+extern SVECTOR D_800F02B0;
+extern SVECTOR D_800F02A8;
 extern D_800F02F4_Type D_800F02F4;
 extern s32 D_800F1A20;
 extern s32 D_800F1A28;
