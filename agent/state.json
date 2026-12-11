@@ -10,14 +10,15 @@
   "updated": "2026-11-28"
  },
  "asm/ovl/battle/nonmatchings/bc_object10/func_800B4BAC": {
-  "attempts": 1,
-  "best_diff": 47,
+  "attempts": 2,
+  "best_diff": 80,
   "model": "deepseek-v4.1-flash",
   "notes": [
-   "Best C (permuter/func_800B4BAC/base.c, 47 of 143 instructions differ) has the right control flow, the same call sequence and the same tail merging; the remaining differences are register allocation plus one loop-strength choice. In the target the outer slot loop keeps &D_800EF2D0 in s6 and recompute"
+   "Best C (permuter/func_800B4BAC/base.c, 47 of 143 instructions differ) has the right control flow, the same call sequence and the same tail merging; the remaining differences are register allocation plus one loop-strength choice. In the target the outer slot loop keeps &D_800EF2D0 in s6 and recompute",
+   "Runs a four-state setup sequence that starts a disc load, builds meshes for the active battle effect slots from the loaded file, and marks the handler's target done."
   ],
-  "status": "stuck",
-  "updated": "2026-12-02"
+  "status": "nonmatching",
+  "updated": "2026-12-11"
  },
  "asm/ovl/battle/nonmatchings/bc_object10/func_800B4E54": {
   "attempts": 3,
@@ -208,6 +209,16 @@
   ],
   "status": "matched",
   "updated": "2026-12-05"
+ },
+ "asm/ovl/battle/nonmatchings/bc_object10/func_800B6DBC": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Reads a variable-length command stream into a battle entry (count, duration and per-frame animation tables), running the interpolatable animation setups and returning the next stream position, or NULL when the stream ends."
+  ],
+  "status": "matched",
+  "updated": "2026-12-11"
  },
  "asm/ovl/battle/nonmatchings/bc_object10/func_800B717C": {
   "attempts": 1,
@@ -470,24 +481,38 @@
   "status": "matched",
   "updated": "2026-11-30"
  },
- "asm/ovl/battle/nonmatchings/bc_object10/func_800B9BF8": {
-  "attempts": 1,
-  "best_diff": 0,
+ "asm/ovl/battle/nonmatchings/bc_object10/func_800B97D8": {
+  "attempts": 3,
+  "best_diff": 197,
   "model": "deepseek-v4.1-flash",
   "notes": [
-   "nothing left; the last differences were gcc's scheduling of the `arg0->unkC` load around the two entry stores (fixed by writing the store to offset 0x00 before the one to offset 0x01) and the shared `return 0` reached by both increment paths (fixed by moving `arg0->unkD++` into cases 0 and 1 and usi"
+   "out of time before round 2",
+   "Advances a battle effect handler state machine that finds a free effect entry, sets up a sound bank, and splits the loaded buffer into sub-buffer pointers."
   ],
-  "status": "stuck",
-  "updated": "2026-12-02"
+  "status": "nonmatching",
+  "updated": "2026-12-11"
+ },
+ "asm/ovl/battle/nonmatchings/bc_object10/func_800B9BF8": {
+  "attempts": 2,
+  "best_diff": 36,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "nothing left; the last differences were gcc's scheduling of the `arg0->unkC` load around the two entry stores (fixed by writing the store to offset 0x00 before the one to offset 0x01) and the shared `return 0` reached by both increment paths (fixed by moving `arg0->unkD++` into cases 0 and 1 and usi",
+   "Advances one battle effect setup stage for an entity, either starting an effect, uploading its texture data, or allocating an effect entry and laying out its buffers."
+  ],
+  "status": "nonmatching",
+  "updated": "2026-12-11"
  },
  "asm/ovl/battle/nonmatchings/bc_object10/func_800BA2D0": {
-  "attempts": 1,
+  "attempts": 2,
+  "best_diff": 38,
   "model": "deepseek-v4.1-flash",
   "notes": [
-   "out of time before round 3"
+   "out of time before round 3",
+   "Advances a three-stage battle effect handler that selects a sound resource, tweaks TIM data in the shared D_801A0000 block, then copies image sections into the effect buffers and returns 2 when the setup finishes."
   ],
-  "status": "stuck",
-  "updated": "2026-12-02"
+  "status": "nonmatching",
+  "updated": "2026-12-11"
  },
  "asm/ovl/battle/nonmatchings/bc_object10/func_800BAAC8": {
   "attempts": 1,
@@ -913,13 +938,16 @@
   "updated": "2026-11-30"
  },
  "asm/ovl/battle/nonmatchings/bc_object12/func_800C07B4": {
-  "attempts": 1,
+  "attempts": 3,
+  "best_diff": 0,
   "model": "deepseek-v4.1-flash",
   "notes": [
-   "out of time before round 3"
+   "out of time before round 3",
+   "out of time before round 3",
+   "returns 0x1000 or 0 for type codes 0xF1-0xF9, or copies a stored matrix into the caller's matrix and returns a scale value, with a fallback path that picks an effect slot by an index derived from the low byte's high nibble"
   ],
-  "status": "stuck",
-  "updated": "2026-12-02"
+  "status": "matched",
+  "updated": "2026-12-11"
  },
  "asm/ovl/battle/nonmatchings/bc_object12/func_800C0BB8": {
   "attempts": 1,
@@ -1196,14 +1224,24 @@
   "updated": "2026-12-04"
  },
  "asm/ovl/battle/nonmatchings/bc_object14/func_800C550C": {
-  "attempts": 1,
-  "best_diff": 8,
+  "attempts": 4,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": 0,
+    "date": "2026-12-11",
+    "status": "matched"
+   }
+  ],
   "model": "deepseek-v4.1-flash",
   "notes": [
-   "Everything but the register allocation matches; the remaining 4 instructions are the offset-address add (`addu a1,v0,a3` vs `addu v0,v0,a3` plus its `lhu`) and two loop-setup instructions the scheduler places early instead of in the preheader delay slots. I got the register set right with `s32 i = 0"
+   "Everything but the register allocation matches; the remaining 4 instructions are the offset-address add (`addu a1,v0,a3` vs `addu v0,v0,a3` plus its `lhu`) and two loop-setup instructions the scheduler places early instead of in the preheader delay slots. I got the register set right with `s32 i = 0",
+   "Nothing remains; the existing permuter draft compiled to identical bytes on the first run, and moving it into the source file kept the battle overlay byte-for-byte identical.",
+   "Picks a slot from a mask according to a stored group counter, then builds a scaled vector from the table entry and node fields and hands it to func_800BB140 to place the effect on screen."
   ],
-  "status": "stuck",
-  "updated": "2026-11-30"
+  "status": "matched",
+  "updated": "2026-12-11"
  },
  "asm/ovl/battle/nonmatchings/bc_object14/func_800C5758": {
   "attempts": 0,
@@ -2958,14 +2996,15 @@
   "updated": "2026-12-01"
  },
  "asm/ovl/battle/nonmatchings/bc_object9/func_800B24C8": {
-  "attempts": 1,
+  "attempts": 3,
   "best_diff": 0,
   "model": "deepseek-v4.1-flash",
   "notes": [
-   "Only reviewer item 1 is not applied. There is no D_801A0000 in the battle link (only the auto-generated func_801A0000 exists at that address), and giving the buffer that symbol makes gcc emit lui/addiu instead of the target's `addiu $s1,$s0,-0x900`, so the diff goes from 0 to 9. I kept `strips = (Na"
+   "Only reviewer item 1 is not applied. There is no D_801A0000 in the battle link (only the auto-generated func_801A0000 exists at that address), and giving the buffer that symbol makes gcc emit lui/addiu instead of the target's `addiu $s1,$s0,-0x900`, so the diff goes from 0 to 9. I kept `strips = (Na",
+   "out of time before round 2"
   ],
   "status": "stuck",
-  "updated": "2026-11-30"
+  "updated": "2026-12-11"
  },
  "asm/ovl/battle/nonmatchings/bc_object9/func_800B26B8": {
   "attempts": 1,
