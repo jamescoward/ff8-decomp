@@ -2246,7 +2246,7 @@ s32 func_800BA2D0(func_800BAAC8_entry *arg0) {
         entry2->unk0 = arg0->unkC;
         entry2->unk1 = 2;
         entry1->unk24 = arg0->unkF;
-        slot->unk78->mesh = (EffectMesh *)&entry2->unkC;
+        slot->unk78->mesh = &entry2->unkC.mesh;
         offset = &func_801A0000.unk04[0];
         buffer = &func_801A0000;
         dst = entry1->unk8.ptr;
