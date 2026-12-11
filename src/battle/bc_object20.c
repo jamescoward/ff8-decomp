@@ -14,6 +14,7 @@
 #include "battle/bc_object10.h"
 #include "battle/bc_object9.h"
 #include "ui/icon.h"
+#include "ui/text.h"
 
 extern s32 D_80103050;
 extern s32 D_80103054;
@@ -24,6 +25,12 @@ extern u16 D_80103162;
 extern u16 D_80103168;
 
 #define FUNC_800DCAA0_GTE_FLAG_MASK 0x66000
+
+// Only entries 3 to 6 of D_80103010 are measured, each one when the bit of the same number is set.
+#define FUNC_800DA650_FIRST_ENTRY 3
+#define FUNC_800DA650_END_ENTRY 7
+#define FUNC_800DA650_WIDTH_PADDING 18
+#define FUNC_800DA650_MIN_WIDTH 108
 
 #define FUNC_800DC41C_SCRATCH_FLAG_10 0x10
 #define FUNC_800DC41C_ARG1_FLAG_1 0x1
@@ -308,7 +315,27 @@ u16 func_800DA62C(s32 arg0) {
     return D_80103162;
 }
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object20", func_800DA650);
+void func_800DA650(D_80103248_entry *arg0) {
+    u32 width = 0;
+    u32 w;
+    s32 i;
+    s32 mask = D_80103160 | D_80103162;
+
+    for (i = FUNC_800DA650_FIRST_ENTRY; i < FUNC_800DA650_END_ENTRY; i++) {
+        if ((mask >> i) & 1) {
+            w = getFirstLineWidth(D_80103010[i].unk00);
+            if (width < w) {
+                // Adding the difference keeps the accumulator in $s0, as the original does.
+                width += w - width;
+            }
+        }
+    }
+    width = (width + FUNC_800DA650_WIDTH_PADDING) / 2 * 2;
+    if (width < FUNC_800DA650_MIN_WIDTH) {
+        width = FUNC_800DA650_MIN_WIDTH;
+    }
+    arg0->unk10 = width;
+}
 
 /**
  * @brief Check if bit 15 of a halfword at offset 0x1C is clear.
