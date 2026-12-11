@@ -596,7 +596,35 @@ static void DrawHandPointerAtMemoryCardBlock(s32 block) {
  *
  * @param a0 Save context pointer.
  */
-INCLUDE_ASM("asm/ovl/menusav/nonmatchings/menusav", func_801E2DDC); /* 0xC0 */
+void func_801E2DDC(SaveMenuCtx *ctx) {
+    s32 result = func_801EAE98(ctx->pollPort);
+
+    if (result != -1) {
+        if (ctx->pollPort == 0) {
+            ctx->cardStatus[0] = result & ~0x10;
+            if (ctx->cardStatus[0] != 0) {
+                D_80085148[0] = 0;
+            }
+            if (result & 0x10) {
+                ctx->hasPocketStation[0] = 1;
+            } else {
+                ctx->hasPocketStation[0] = 0;
+            }
+            ctx->pollPort = 0x10;
+        } else {
+            ctx->cardStatus[1] = result & ~0x10;
+            if (ctx->cardStatus[1] != 0) {
+                D_80085148[1] = 0;
+            }
+            if (result & 0x10) {
+                ctx->hasPocketStation[1] = 1;
+            } else {
+                ctx->hasPocketStation[1] = 0;
+            }
+            ctx->pollPort = 0;
+        }
+    }
+}
 
 /**
  * @brief Check save slot validity flags and store result.
@@ -616,7 +644,19 @@ INCLUDE_ASM("asm/ovl/menusav/nonmatchings/menusav", func_801E2DDC); /* 0xC0 */
  * @param a0 Save context pointer.
  * @return 1 if available, 0 otherwise.
  */
-INCLUDE_ASM("asm/ovl/menusav/nonmatchings/menusav", func_801E2E9C); /* 0x30 */
+#ifdef NON_MATCHING
+s32 func_801E2E9C(SaveMenuCtx *ctx) {
+    s32 ready = ctx->cardStatus[0] < 2;
+
+    if (ctx->cardStatus[1] < 2) {
+        ready = 1;
+    }
+    ctx->anyCardReady = ready;
+    return ready;
+}
+#else
+INCLUDE_ASM("asm/ovl/menusav/nonmatchings/menusav", func_801E2E9C);
+#endif
 
 /**
  * @brief Select and decode a string ID based on save slot status.
@@ -2214,7 +2254,36 @@ INCLUDE_ASM("asm/ovl/menusav/nonmatchings/menusav", func_801E6B1C); /* 0xC4 */
 
 INCLUDE_ASM("asm/ovl/menusav/nonmatchings/menusav", func_801E6BE0); /* 0x42C */
 
-INCLUDE_ASM("asm/ovl/menusav/nonmatchings/menusav", func_801E700C); /* 0x184 */
+#ifdef NON_MATCHING
+void func_801E700C(s32 arg0, SaveMenuCtx *ctx) {
+    s32 width;
+    u8 *label;
+
+    ctx->pollPort = 0;
+    ctx->cardStatus[0] = 3;
+    ctx->cardStatus[1] = 3;
+    ctx->hasPocketStation[0] = 0;
+    ctx->hasPocketStation[1] = 0;
+    if (ctx->showChocoboColumn) {
+        ctx->cardColumnWidth = getFirstLineWidth((u8 *)GetSaveMenuLabel(SAVE_TEXT_FINAL_FANTASY_SAVE)) + 14;
+        ctx->cardColumnX = (192 - ctx->cardColumnWidth) / 2 + 16;
+        ctx->chocoboColumnWidth = getFirstLineWidth((u8 *)GetSaveMenuLabel(SAVE_TEXT_CHOCOBO_WORLD)) + 14;
+        ctx->chocoboColumnX = (192 - ctx->cardColumnWidth) / 2 + 192;
+    } else {
+        ctx->cardColumnWidth = getFirstLineWidth((u8 *)GetSaveMenuLabel(SAVE_TEXT_FINAL_FANTASY_SAVE)) + 14;
+        ctx->cardColumnX = (384 - ctx->cardColumnWidth) / 2;
+    }
+    width = getFirstLineWidth((u8 *)GetSaveMenuLabel(SAVE_TEXT_SLOT_1));
+    label = (u8 *)GetSaveMenuLabel(SAVE_TEXT_SLOT_2);
+    ctx->slotLabelWidth = CLAMP(width, getFirstLineWidth(label), width) + 14;
+    width = getFirstLineWidth((u8 *)GetSaveMenuLabel(SAVE_TEXT_YES));
+    label = (u8 *)GetSaveMenuLabel(SAVE_TEXT_NO);
+    width = CLAMP(width, getFirstLineWidth(label), width);
+    ctx->helpMsg = 0;
+}
+#else
+INCLUDE_ASM("asm/ovl/menusav/nonmatchings/menusav", func_801E700C);
+#endif
 
 INCLUDE_ASM("asm/ovl/menusav/nonmatchings/menusav", func_801E7190); /* 0xD8 */
 
