@@ -313,11 +313,23 @@ long CloseTh(unsigned long thread) {
 
 /* --- the memory card ---------------------------------------------------------------------------- */
 
+void InitCARD2(long val);
 void StartCARD2(void);
 void StopCARD2(void);
+long ReadInitPadFlag(void);
 
-/* libcard's start and stop, as FF8's SDK wraps them. The second one's kernel patch has no host
- * counterpart. */
+/* libcard's InitCARD, StartCARD and StopCARD, which FF8's copy of the SDK has under placeholder
+ * names. The kernel patches InitCARD and StopCARD apply have no host counterpart. */
+void func_8004D8C4(long val) {
+    ChangeClearPAD(0);
+    PS1_EnterCriticalSection();
+    if (!ReadInitPadFlag()) {
+        val = 0;
+    }
+    InitCARD2(val);
+    PS1_ExitCriticalSection();
+}
+
 void func_8004D930(void) {
     PS1_EnterCriticalSection();
     StartCARD2();
@@ -329,10 +341,13 @@ void func_8004D968(void) { StopCARD2(); }
 
 long _card_format(long chan) { return NOT_YET("_card_format"); }
 
-/* src/psxsdk/libsnd.c's names: the memory card library (libmcrd) the save menu uses, which PSY-Z
- * doesn't have yet. */
+/* The PocketStation library (libmcx), which FF8's copy of the SDK has under placeholder names, and
+ * src/psxsdk/libsnd.c under libsnd's: func_8004DF84 starts its vblank driver (McxStartCom),
+ * cdTick stops it (McxStopCom), and sfxUpdate is McxSync. The host has no PocketStation, so the
+ * driver has nothing to start or stop. The rest isn't done yet. */
+void func_8004DF84(void) {}
+void cdTick(void) {}
 long sfxInit(long val) { return NOT_YET("sfxInit"); }
 long sfxUpdate(long mode, long *cmds, long *result) { return NOT_YET("sfxUpdate"); }
-void cdTick(void) { NOT_YET("cdTick"); }
 long func_800502C8(long a0, long a1, long a2) { return NOT_YET("func_800502C8"); }
 long func_800503F8(long a0) { return NOT_YET("func_800503F8"); }
