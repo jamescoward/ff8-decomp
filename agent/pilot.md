@@ -715,3 +715,14 @@ Decisions made during the run:
 - Portability: no new findings. The `measureMessage` decl_check entry, fixed by func_801E7268's change, was removed.
 - Port: `agent/traces/host_boot.txt` starts with menusav func_801E7268, which now has C. The host program was still running after 60 seconds, after checking out the `port/psyz` submodule. Functions on the port's path with no C: 195 at the start of the run.
 - Cost: pi $1.76, review $5.16, total $6.91 for the run; $1.73 per worker match, but $3.46 per function kept on `main`, because of the overlap with run 23.
+
+## Run summary (2026-12-11, run 25)
+
+- Merged PR #88 (run 24) in step 1. PR #83 (2026-12-09) no longer merges cleanly and was left open. No unfinished run branches to adopt.
+- Functions given to workers: 8, all to deepseek-v4.1-flash through pi, in 3 batches and 1 hint round. 5 matched (func_801E2DDC, func_801E700C, func_801E6BE0, func_801E2E9C in menusav; func_800C07B4 in bc_object12). 3 went in as NON_MATCHING (func_800B4BAC, func_800B24C8, func_800B9BF8 in battle, all on the port's path). None left stuck from this run.
+- Match rate by size: under 0x100, 2 of 2; 0x100-0x300, 1 of 3 (the other two NON_MATCHING); larger, 2 of 3 (the other NON_MATCHING).
+- Second attempts: func_801E700C (best 4) and func_801E6BE0 (a byte match the review turned down) stuck in batch 1 and matched when batch 2 picked them again. func_800C07B4, a byte match that ran out of time in batch 3, matched in the hint round. func_800B24C8 stuck in batch 2 and went in as NON_MATCHING in batch 3.
+- Review: Opus fixed findings in func_801E2DDC before accepting it. Review turned down the first byte match of func_801E6BE0. My check of the commits found nothing to revert. Let through: the `D_800E3CF4` extern in `include/battle.h` is padded to line up with its neighbours (the block's existing style), and `D_800E3E24` is a file-scope extern in `bc_object10.c`, like the rest of that block.
+- Shared headers: `include/battle.h`, `include/battle/bc_object9.h`, `bc_object13.h`, `bc_object14.h`. `make split EFFECTS=all && make verify EFFECTS=all` was run before the pull request.
+- Port: `agent/traces/host_boot.txt` starts with menusav func_801E700C, which now has C, and the next three traced menusav functions (func_801E6BE0, func_801E2DDC, func_801E2E9C) have C too. The host program was still running after 60 seconds. Functions on the port's path with no C: 189 at the start of the run (with the link's list); all 8 of this run's functions were on the port's path.
+- Cost: pi $1.67, review $10.86, total $12.52 for the run; $2.50 per match, $1.57 per function given C.
