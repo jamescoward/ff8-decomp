@@ -3245,6 +3245,36 @@
   "status": "matched",
   "updated": "2026-11-29"
  },
+ "asm/ovl/menusav/nonmatchings/menusav/func_801E2DDC": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Polls the memory card on the port selected by the context, stores the returned status bits with the Pocket Station bit cleared for card 0 or 1, clears that card's most-recent-save-block byte when the status changed, records whether a Pocket Station is present, and advances the poll port."
+  ],
+  "status": "matched",
+  "updated": "2026-12-11"
+ },
+ "asm/ovl/menusav/nonmatchings/menusav/func_801E6BE0": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "No instructions differ. Reusing one width temporary for both column passes and for the final row count made gcc rematerialize 0x54/0x88 and place `li 6` in the branch delay slot as the target does."
+  ],
+  "status": "stuck",
+  "updated": "2026-12-11"
+ },
+ "asm/ovl/menusav/nonmatchings/menusav/func_801E700C": {
+  "attempts": 2,
+  "best_diff": 4,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "The whole function matches except four instructions in the slot-label width block: the target materialises the max into `$v0` and then adds 0x0E into `$s1` (copy `addu $v0,$s1,$zero` in the beqz delay slot, `addiu $s1,$v0,0xE` in both paths, `sh $s1`), while every C form I tried lets gcc expand the "
+  ],
+  "status": "stuck",
+  "updated": "2026-12-11"
+ },
  "asm/ovl/menusav/nonmatchings/menusav/func_801E7268": {
   "attempts": 0,
   "best_diff": 0,
