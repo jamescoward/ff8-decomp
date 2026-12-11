@@ -1878,8 +1878,8 @@ s32 func_800B3164(func_800B3164_arg0 *arg0) {
  * stores them to D_800EEEB8/D_800EEEBC/D_800EEEC0, then registers
  * func_800B3164 as a callback and links the control byte.
  *
- * @param a0 Audio descriptor with offsets at +4, +8, +0xC.
- * @param a1 Pointer to control byte (cleared after setup).
+ * @param arg0 Audio descriptor with offsets at +4, +8, +0xC.
+ * @param arg1 Pointer to control byte (cleared after setup).
  */
 void func_800B3270(func_800B3270_arg0 *arg0, u8 *arg1) {
     u8 *result;

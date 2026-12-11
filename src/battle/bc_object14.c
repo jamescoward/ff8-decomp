@@ -146,8 +146,8 @@ void func_800C52C4(s32 a0) {
  * Stores -1 to D_800F1B90, then calls func_8009B5C4 with a2=0
  * and func_800C52C4 as the callback.
  *
- * @param a0 First argument passed through.
- * @param a1 Second argument passed through.
+ * @param arg0 First argument passed through.
+ * @param arg1 Second argument passed through.
  */
 void func_800C52D0(s32 arg0, void *arg1) {
     D_800F1B90 = -1;
