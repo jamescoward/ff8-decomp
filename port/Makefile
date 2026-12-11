@@ -3,7 +3,7 @@
 # The native port's build (docs/port-plan.md phase C). Run from the repository root:
 #
 #   make port-host    32-bit Linux (gcc -m32): the fast loop
-#   make port-3ds     devkitARM (DEVKITARM, default /opt/devkitpro/devkitARM)
+#   make port-3ds     devkitARM (DEVKITPRO, default /opt/devkitpro, with libctru and citro3d)
 #   make port         both
 #
 # (make -f port/Makefile <target> does the same without the PS1 build's setup.)
@@ -17,7 +17,8 @@
 
 PYTHON   ?= python3
 PORT_OUT := build/port
-DEVKITARM ?= /opt/devkitpro/devkitARM
+DEVKITPRO ?= /opt/devkitpro
+DEVKITARM ?= $(DEVKITPRO)/devkitARM
 
 BUILD_MK := $(PORT_OUT)/build.mk
 -include $(BUILD_MK)
@@ -63,6 +64,8 @@ host_NM      := nm
 host_OBJCOPY := objcopy
 host_TRAMP   := x86
 host_LINK    := -m32 -no-pie -Wl,-z,noexecstack -Wl,--defsym=psx_ram=0x02000000
+# The host maps the scratchpad's page right below psx_ram; the 3DS runtime defines it as an array.
+host_SCRATCH := -Wl,--defsym=psx_scratchpad=psx_ram-0x1000
 
 3ds_CC       := $(DEVKITARM)/bin/arm-none-eabi-gcc
 3ds_ARCH     := -D__3DS__ -march=armv6k -mtune=mpcore -mfloat-abi=hard -mtp=soft -marm -mword-relocations
@@ -71,6 +74,7 @@ host_LINK    := -m32 -no-pie -Wl,-z,noexecstack -Wl,--defsym=psx_ram=0x02000000
 3ds_OBJCOPY  := $(DEVKITARM)/bin/arm-none-eabi-objcopy
 3ds_TRAMP    := arm
 3ds_LINK     := -Wl,--defsym=psx_ram=0x08000000
+3ds_SCRATCH  :=
 
 PORT_CONFIG := port/tools/portify.py port/config/patches.txt port/config/addr_plain.txt
 
@@ -126,7 +130,7 @@ $(PORT_OUT)/$(1)/program.txt: $$($(1)_NSOBJS) $(PORT_OUT)/$(1)/gen/tramp.o $$($(
 		port/tools/program_report.py
 	@$$($(1)_CC) $$($(1)_ARCH) -nostdlib -o $(PORT_OUT)/$(1)/program.elf $$($(1)_NSOBJS) $(PORT_OUT)/$(1)/gen/tramp.o \
 		$$($(1)_RT_OBJS) $$($(1)_SDK_LIBS) \
-		$(PORT_OUT)/$(1)/gen/psx_syms.ld $$($(1)_LINK) -Wl,-e,0 -Wl,--defsym=psx_scratchpad=psx_ram-0x1000 \
+		$(PORT_OUT)/$(1)/gen/psx_syms.ld $$($(1)_LINK) -Wl,-e,0 $$($(1)_SCRATCH) \
 		-Wl,--warn-unresolved-symbols -Wl,-Map,$(PORT_OUT)/$(1)/program.map 2> $(PORT_OUT)/$(1)/program.log || \
 		{ grep -v 'undefined reference\|in function' $(PORT_OUT)/$(1)/program.log; exit 1; }
 	@$(PYTHON) port/tools/program_report.py --log $(PORT_OUT)/$(1)/program.log --gen $(PORT_OUT)/$(1)/gen \
@@ -137,7 +141,6 @@ endef
 
 # The host's runtime and program: build/port/host/ff8 (port/README.md). A function the program
 # still has no C for is a stub that stops it with the function's name (port/tools/gen_stubs.py).
-# The 3DS gets its runtime, and PSY-Z, with its platform layer (docs/port-plan.md phase D).
 host_RT_SRCS := $(wildcard port/runtime/*.c port/runtime/host/*.c)
 host_SDK_SRCS := $(filter-out port/sdk/layout_game.c,$(wildcard port/sdk/*.c))
 host_RT_OBJS := $(patsubst port/runtime/%.c,$(PORT_OUT)/host/rt/%.o,$(host_RT_SRCS)) \
@@ -164,6 +167,26 @@ $(PORT_OUT)/addresses.txt: $(PORT_HDRS) $(foreach b,$(PORT_BINS),$(addprefix $(P
 	@cat $(addsuffix .addr,$(sort $^)) > $@
 	@echo "$@: $$(wc -l < $@) main RAM addresses wrapped by portify.py"
 
+# The 3DS program: build/port/3ds/ff8.3dsx (port/README.md). Its runtime is port/runtime/ with
+# port/runtime/3ds/ in place of host/, and PSY-Z is built for the 3DS by PSY-Z's own toolchain file,
+# whose platform layer (psyz/src/3ds/) drives libctru and citro3d. The stubs are generated as on the
+# host. The program has no romfs: it holds none of the game's data.
+3ds_RT_SRCS := $(wildcard port/runtime/*.c port/runtime/3ds/*.c)
+3ds_RT_OBJS := $(patsubst port/runtime/%.c,$(PORT_OUT)/3ds/rt/%.o,$(3ds_RT_SRCS)) \
+               $(patsubst port/sdk/%.c,$(PORT_OUT)/3ds/rt/sdk/%.o,$(host_SDK_SRCS)) \
+               $(PORT_OUT)/3ds/rt/sdk/layout_game.o
+3ds_PROGRAM := $(PORT_OUT)/3ds/ff8.3dsx
+3ds_PSYZ := $(PORT_OUT)/3ds/psyz
+3ds_SDK_LIBS := $(3ds_PSYZ)/libpsyz.a
+3ds_CTRU := -L$(DEVKITPRO)/libctru/lib -lcitro3d -lctru -lm
+3ds_RT_CFLAGS := -Iport/runtime/3ds/include -I$(DEVKITPRO)/libctru/include
+# PSY-Z's start-up keeps the heap's first 2 MiB for its arena, which is psx_ram (psyz/src/3ds/3ds_os.c).
+3ds_WRAP := -Wl,--wrap=__system_allocateHeaps -Wl,--undefined=__wrap___system_allocateHeaps
+# What the libraries define, so that no stub stands in for it (gen_stubs.py --libs).
+3ds_LIBFILES = $(3ds_SDK_LIBS) $(DEVKITPRO)/libctru/lib/libctru.a $(DEVKITPRO)/libctru/lib/libcitro3d.a \
+               $(shell $(3ds_CC) $(3ds_ARCH) -print-file-name=libc.a) $(shell $(3ds_CC) $(3ds_ARCH) -print-file-name=libm.a) \
+               $(shell $(3ds_CC) $(3ds_ARCH) -print-file-name=libsysbase.a) $(shell $(3ds_CC) $(3ds_ARCH) -print-libgcc-file-name)
+
 $(eval $(call target_rules,host))
 $(eval $(call target_rules,3ds))
 
@@ -183,8 +206,43 @@ $(PORT_OUT)/host/gen/stubs.o: $(PORT_OUT)/host/program.txt $(host_RT_OBJS) $(hos
 $(host_PROGRAM): $(host_NSOBJS) $(PORT_OUT)/host/gen/tramp.o $(host_RT_OBJS) $(PORT_OUT)/host/gen/stubs.o $(host_SDK_LIBS)
 	@$(host_CC) $(host_ARCH) -o $@ $(host_NSOBJS) $(PORT_OUT)/host/gen/tramp.o $(host_RT_OBJS) \
 		$(PORT_OUT)/host/gen/stubs.o $(host_SDK_LIBS) -lm -ldl -lpthread $(PORT_OUT)/host/gen/psx_syms.ld $(host_LINK) \
-		-Wl,--defsym=psx_scratchpad=psx_ram-0x1000 -Wl,-Map,$(PORT_OUT)/host/ff8.map
+		$(host_SCRATCH) -Wl,-Map,$(PORT_OUT)/host/ff8.map
 	@echo "$@: the host program (run it with --disc, port/README.md)"
+
+$(3ds_PSYZ)/stamp: FORCE
+	@test -f $(PSYZ_SRC)/psyz/CMakeLists.txt || { echo "port/psyz is empty: git submodule update --init --checkout port/psyz" >&2; exit 1; }
+	@test -f $(3ds_PSYZ)/CMakeCache.txt || DEVKITPRO=$(DEVKITPRO) cmake -S $(PSYZ_SRC)/psyz -B $(3ds_PSYZ) --log-level=WARNING \
+		-DCMAKE_TOOLCHAIN_FILE=$(abspath $(PSYZ_SRC))/psyz/src/3ds/3ds.cmake $(PSYZ_CMAKE) > $(3ds_PSYZ).log 2>&1 || { cat $(3ds_PSYZ).log; exit 1; }
+	@cmake --build $(3ds_PSYZ) --target psyz psyz_3ds_shader_bin -j8 >> $(3ds_PSYZ).log 2>&1 || { cat $(3ds_PSYZ).log; exit 1; }
+	@for l in $(3ds_SDK_LIBS); do test $$l -ot $@ || { touch $@; break; }; done
+$(3ds_SDK_LIBS): $(3ds_PSYZ)/stamp
+	@:
+
+$(PORT_OUT)/3ds/rt/%.o: port/runtime/%.c $(wildcard port/runtime/*.h port/runtime/3ds/*.h port/runtime/3ds/include/*.h) port/include/port_mem.h port/Makefile $(3ds_PSYZ)/stamp
+	@mkdir -p $(dir $@)
+	@$(3ds_CC) $(3ds_ARCH) $(3ds_RT_CFLAGS) $(RT_CFLAGS) $(PSYZ_CFLAGS) -c $< -o $@
+$(PORT_OUT)/3ds/rt/sdk/%.o: port/sdk/%.c $(wildcard port/sdk/*.h port/runtime/*.h port/runtime/3ds/include/*.h) port/Makefile $(3ds_PSYZ)/stamp
+	@mkdir -p $(dir $@)
+	@$(3ds_CC) $(3ds_ARCH) $(3ds_RT_CFLAGS) $(RT_CFLAGS) $(PSYZ_CFLAGS) -c $< -o $@
+$(PORT_OUT)/3ds/rt/sdk/layout_game.o: port/sdk/layout_game.c port/sdk/layout.h $(PORT_HDRS) $(wildcard port/include/*.h) port/Makefile
+	@mkdir -p $(dir $@)
+	@$(3ds_CC) $(3ds_ARCH) $(DECOMP_CFLAGS) -c $< -o $@
+$(PORT_OUT)/3ds/gen/stubs.o: $(PORT_OUT)/3ds/program.txt $(3ds_RT_OBJS) $(3ds_SDK_LIBS) port/tools/gen_stubs.py port/tools/ff8link.py
+	@$(PYTHON) port/tools/gen_stubs.py --arch arm --nm $(3ds_NM) --program-txt $< --linkinfo $(PORT_OUT)/3ds/gen/linkinfo.json \
+		--libs $(3ds_LIBFILES) --out $(PORT_OUT)/3ds/gen/stubs_arm.s --runtime $(3ds_RT_OBJS)
+	@$(3ds_CC) $(3ds_ARCH) -c $(PORT_OUT)/3ds/gen/stubs_arm.s -o $@
+$(PORT_OUT)/3ds/ff8.elf: $(3ds_NSOBJS) $(PORT_OUT)/3ds/gen/tramp.o $(3ds_RT_OBJS) $(PORT_OUT)/3ds/gen/stubs.o $(3ds_SDK_LIBS)
+	@$(3ds_CC) $(3ds_ARCH) -specs=3dsx.specs -o $@ $(3ds_NSOBJS) $(PORT_OUT)/3ds/gen/tramp.o $(3ds_RT_OBJS) \
+		$(PORT_OUT)/3ds/gen/stubs.o $(3ds_SDK_LIBS) $(3ds_CTRU) $(PORT_OUT)/3ds/gen/psx_syms.ld $(3ds_LINK) $(3ds_WRAP) \
+		-Wl,-Map,$(PORT_OUT)/3ds/ff8.map
+$(PORT_OUT)/3ds/ff8.smdh:
+	@mkdir -p $(dir $@)
+	@$(DEVKITPRO)/tools/bin/smdhtool --create "ff8" "The FF8 decompilation's native port" "ff8-decomp" \
+		$(DEVKITPRO)/libctru/default_icon.png $@
+$(3ds_PROGRAM): $(PORT_OUT)/3ds/ff8.elf $(PORT_OUT)/3ds/ff8.smdh port/tools/check_3dsx.py
+	@$(DEVKITPRO)/tools/bin/3dsxtool $< $@.tmp --smdh=$(PORT_OUT)/3ds/ff8.smdh
+	@$(PYTHON) port/tools/check_3dsx.py $@.tmp && mv $@.tmp $@
+	@echo "$@: the 3DS program (copy it to the SD card with the disc and psxrel.bin, port/README.md)"
 
 port: port-host port-3ds
 

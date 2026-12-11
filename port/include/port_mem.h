@@ -17,10 +17,12 @@ extern unsigned char psx_scratchpad[];
 #define PSX_ADDR(addr) ((unsigned int)psx_ram + ((unsigned int)(addr) & (PSX_RAM_SIZE - 1)))
 
 /* A scratchpad address in psx_scratchpad, or any other 0x1F80xxxx address through
- * port_hw_addr, which knows the device registers the port emulates and stops on the rest. */
+ * port_hw_addr, which knows the device registers the port emulates and stops on the rest.
+ * The offset is the address's low bits, not addr - 0x1F800000: gcc would fold the subtraction
+ * into psx_scratchpad's relocation, and a .3dsx can't hold one that points below the program. */
 unsigned int port_hw_addr(unsigned int addr);
 #define PSX_HW(addr) ((unsigned int)(addr) - 0x1F800000u < PSX_SCRATCHPAD_SIZE \
-    ? (unsigned int)psx_scratchpad + ((unsigned int)(addr) - 0x1F800000u) : port_hw_addr(addr))
+    ? (unsigned int)psx_scratchpad + ((unsigned int)(addr) & (PSX_SCRATCHPAD_SIZE - 1)) : port_hw_addr(addr))
 
 /* A pointer the original reads while it can be NULL: NULL reads the bottom of psx_ram, as the
  * PS1 reads low RAM. */

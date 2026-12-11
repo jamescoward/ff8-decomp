@@ -98,10 +98,14 @@ jobs:
           apt-get update
           apt-get install -y python3-yaml
 
-      - name: Build
+      # port/psyz has update = none, so checkout leaves it empty. The 3DS build needs no SDL.
+      - name: Check out PSY-Z
         run: |
-          git config --global --add safe.directory "$GITHUB_WORKSPACE"
-          make -f port/Makefile -j$(nproc) port-3ds
+          git config --global --add safe.directory '*'
+          git submodule update --init --checkout port/psyz
+
+      - name: Build
+        run: make -f port/Makefile -j$(nproc) port-3ds
 
   verify:
     name: Verify (disc)

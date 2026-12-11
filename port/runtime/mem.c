@@ -145,7 +145,8 @@ static uint32_t mdec_out_chcr;
 
 unsigned int port_hw_addr(unsigned int addr) {
     if (addr >= 0x1F801C00u && addr < 0x1F802000u) {
-        return (unsigned int)(uintptr_t)spu_regs + (addr - 0x1F801C00u);
+        /* the low bits, not addr - 0x1F801C00: see PSX_HW (port_mem.h) */
+        return (unsigned int)(uintptr_t)spu_regs + (addr & 0x3FFu);
     }
     if (addr == 0x1F801098u) {
         mdec_out_chcr = 0;
