@@ -24,6 +24,7 @@ u8 *getCharNameWrapper2(s32 charId);
 u8 *getBattleCharNameWrapper(s32 entityIdx);
 extern void copyDisplayCoords(u16 *ofs); /**< Copy the active draw environment's draw offset to @p ofs. */
 extern void swapDisplayList(void);
+s32 readCardStatusDiscard(s32 cardId);
 
 /* Public data */
 extern u8 g_animCurveFadeOut[]; /**< Easing curve: 65 entries that rise exponentially to 64. */

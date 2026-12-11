@@ -51,6 +51,10 @@ void port_fatal(const char *fmt, ...) __attribute__((format(printf, 1, 2), noret
 /* The platform's end of a fatal stop (exit on the host). */
 void plat_exit(int code) __attribute__((noreturn));
 
+/* Host only (port/runtime/host/watch.c): from now on, log every write into psx_ram's kernel area
+ * and the function that made it (--watch-kernel). */
+void port_watch_kernel_area(void);
+
 /* The C library's memory and string functions, under the runtime's own names (see above). */
 void port_copy(void *dst, const void *src, size_t n);
 void port_zero(void *dst, size_t n);

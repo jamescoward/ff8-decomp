@@ -218,15 +218,22 @@ and R2 for them. Check with a write watch that nothing writes to the kernel area
 
 Done when the title screen draws on the host.
 
-So far: the program boots through the sound driver's start, `field_init` and the intro, whose
-first screen ("Published by Square Electronic Arts L.L.C.") draws through SDL_GPU on Mesa's
-software Vulkan driver, which does the job PSY-Z's software rasterizer would (the rasterizer
-isn't wired to a backend yet). The intro loops until a button is pressed, so the trace presses
-one (`--pad`, port/README.md); the game then loads `menumain` and `menusav`, and stops at the
-first function of the title menu that has no C, `menusav func_801E7268`, which
-`agent/traces/host_boot.txt` lists. Not done yet: the write watch on the kernel area, and the
-SDK's memory card functions the boot calls (`func_8004D8C4` and `func_8004DF84`, R3), which
-return 0 under `--continue-missing`.
+So far: the title screen draws. The program boots through the sound driver's start, `field_init`
+and the intro on SDL_GPU with Mesa's software Vulkan driver, which does the job PSY-Z's software
+rasterizer would (the rasterizer isn't wired to a backend yet). The intro loops until a button is
+pressed, so the trace presses one (`--pad`, port/README.md). The game then loads `menumain` and
+`menusav` and draws the title menu (logo, NEW GAME and Continue, the hand pointer). Without
+`--continue-missing` it runs there for the trace's 60 seconds without calling a function that has no
+C, so `agent/traces/host_boot.txt` lists none. Three of the title menu's functions are NON_MATCHING
+(`func_801E2E9C`, `func_801E700C`, `func_801E6BE0`); the memory card and PocketStation calls the
+boot makes are in `port/sdk/psyq.c` (R3, R11). The write watch (`--watch-kernel`) sees no write
+into the kernel area from the game's start to the title menu.
+
+Not done yet: the frame PSY-Z captures is 240 lines high, while the menus set up a 216-line display
+(`menumain.c`), so the title shows two CLUT strips from VRAM in lines 224 to 239 that the PS1
+wouldn't show. Choosing NEW GAME (Up, then Cross)
+reaches `menusav func_801E2F6C`, which has no C, and then crashes in field's `func_800A2D2C`
+after `field` loads: that is the next task's path, not the title's.
 
 ### C7. Scenario fixtures
 

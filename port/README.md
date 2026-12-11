@@ -62,7 +62,7 @@ goes to `build/port/`:
 
   ```
   build/port/host/ff8 --disc "rom/<disc 1>.cue" [--overlay menumain] [--no-game] [--continue-missing]
-                      [--pad VBLANK:BUTTONS]... [--frame VBLANK:FILE]...
+                      [--pad VBLANK:BUTTONS]... [--frame VBLANK:FILE]... [--watch-kernel]
   ```
 
   The disc may be a `.cue`, a raw `.bin` or an `.iso`. PSY-Z's libcd reads it through the
@@ -85,9 +85,15 @@ goes to `build/port/`:
   the four face buttons on pad 1 from the 300th vblank of the game (libetc's `PAD*` bits, until
   the next `--pad`), for runs with nobody at the controls: the boot's intro loops until a button
   is pressed. `--frame VBLANK:FILE` writes the frame shown at that vblank as a binary PPM.
+  `--watch-kernel` makes the kernel area of `psx_ram` (`0x80000000` to `0x80007FFF`) read-only
+  once the game starts, and logs each instruction that writes there, with the function it is in,
+  before letting the write through (`port/runtime/host/watch.c`). Nothing should write there
+  (docs/port-design.md section 8); reads through NULL land there and are expected.
   `port/tools/host_trace.py --disc DISC [-- ARGS]` runs the program with `--continue-missing`
   and the program arguments after `--`, and writes the functions it reached that have no C, in
-  order, to `agent/traces/host_boot.txt`, where the agent loop takes them first. The runtime never calls a C library function whose name the game's SDK also has
+  order, to `agent/traces/host_boot.txt`, where the agent loop takes them first. It leaves out SDK
+  functions that `port/sdk/` doesn't do yet, and writes a trace with no functions when the run
+  reached none and didn't stop on an error. The runtime never calls a C library function whose name the game's SDK also has
   (`memcpy`, `strcmp`, `open`, ...), since the game's link defines those; `gen_stubs.py` fails
   the build if it does.
 - The host program's SDK is PSY-Z (`port/psyz`, task C5), built by its own CMake project into
@@ -140,10 +146,18 @@ copy of the SDK does (its asm under `asm/nonmatchings/psxsdk/`):
 - libapi and the BIOS: `EnterCriticalSection` and `ExitCriticalSection` (PSY-Z's `PS1_` names),
   `GetSr` (interrupts enabled, outside a handler), `SetMem`, `puts` (`func_80047C3C`), and the
   threads `OpenTh`, `ChangeTh` and `CloseTh` as host contexts with their own host stacks.
-- libcard: `func_8004D930` and `func_8004D968`, FF8's wrappers of `StartCARD2` and `StopCARD2`.
-- Not done yet, so they stop the program like a function with no C: `_card_format`, and the
-  memory card library (libmcrd) the save menu uses, which the decompilation names `sfxInit`,
-  `sfxUpdate`, `cdTick`, `func_800502C8` and `func_800503F8` (`src/psxsdk/libsnd.c`).
+- libcard: `func_8004D8C4`, `func_8004D930` and `func_8004D968`, which look like libcard's
+  `InitCARD`, `StartCARD` and `StopCARD`, on PSY-Z's `InitCARD2`, `StartCARD2` and `StopCARD2`.
+  The kernel patches `InitCARD` applies have no host counterpart.
+- libmcx, the PocketStation library, which the decompilation names after libsnd
+  (`src/psxsdk/libsnd.c`) and with placeholders: `func_8004DF84` and `cdTick` start and stop its
+  vblank driver, which has nothing to do on the host. `func_80050848` registers the command the
+  title menu sends to each port, and `sfxUpdate` (`McxSync`) finishes it at once with
+  `McxErrInvalid`, which is what a plain memory card answers: the host has no PocketStation, and
+  PSY-Z's memory cards are always there. `sfxInit` returns 0 for a command number outside 1 to
+  15, as the original does.
+- Not done yet, so they stop the program like a function with no C: `_card_format`, the rest of
+  `sfxInit`, `func_800502C8` and `func_800503F8`.
 
 `preInitStub` from `src/psxsdk/crt0.c` is there too (docs/port-requests.md R4). PSY-Z got
 `CdReadBreak` and `Psyz_ArenaSetAllocRange` for the port, and its `CdRead` reads through the

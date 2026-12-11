@@ -12,15 +12,17 @@ calls each function that has no C and then returns 0 from it, until it exits, cr
 N seconds (default 60). Each logged name is the program's name for the function (a binary's
 prefix, port/tools/ff8link.py); it is mapped back to the binary and the function through
 missing.txt, or, for one the game reached through a data pointer (which missing.txt doesn't list),
-through the link's native index (linkinfo.json). tools/agent/pick.py puts the functions of host_boot.txt first, in file order, so
+through the link's native index (linkinfo.json). An SDK function the port's glue doesn't do yet
+(port/sdk/, logged with its file) is left out: it is never the loop's to do. tools/agent/pick.py puts the functions of host_boot.txt first, in file order, so
 the agent loop works on what stops the port next.
 
 The first missing function is where the program would stop without --continue-missing; the
 ones after it ran with an earlier function returning 0, so they are a guess at what comes next,
 not the real path. The trace keeps the order so the guess matters less the further down it is.
 
-Writes nothing, and exits 1, if the program didn't start or reached no missing function it
-could name. Prints how the run ended and the first lines of the trace.
+A run that entered the game, reached no missing function and didn't stop on an error writes a trace
+with no functions. Otherwise, if the program didn't start or reached no missing function it could
+name, writes nothing and exits 1. Prints how the run ended and the first lines of the trace.
 """
 import argparse
 import json
@@ -85,7 +87,7 @@ def main():
         if not m:
             continue
         hit = known.get(m.group(1))
-        if hit is None:
+        if hit is None or "(port/sdk/" in line:
             unknown.append(m.group(1))
         elif hit not in order:
             order.append(hit)
@@ -94,7 +96,8 @@ def main():
     if unknown:
         # SDK functions PSY-Z doesn't supply yet, or data: not the loop's to do.
         print("not in missing.txt (SDK or data, not the agent loop's): " + ", ".join(unknown[:20]))
-    if not order:
+    clean = "ff8main: entering the game" in log and "fatal:" not in log and not ended.startswith("exited")
+    if not order and not clean:
         print("\n".join(log.splitlines()[-15:]))
         sys.exit(1)
     lines = ["# Functions with no C that the host program reached, in the order it reached them",

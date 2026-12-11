@@ -173,6 +173,9 @@ def users_outside(name, root, unit, src_path):
             if any(DEFINITION_RE.match(l) and DEFINITION_RE.match(l).group(1) == name
                    for l in text.splitlines()):
                 continue
+            # A static function of the same name is that file's own (another binary's placeholder).
+            if re.search(r"^static\b[^;{(]*\b%s\s*\(" % re.escape(name), text, re.M):
+                continue
             users.append(rel)
     return users
 

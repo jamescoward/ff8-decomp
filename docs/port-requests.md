@@ -56,6 +56,17 @@ Each probably sits inside another function's asm, or in a block splat didn't spl
 The port needs each split out as a function with an `INCLUDE_ASM` (and then R1), or the caller
 pointed at the real function.
 
+Answered for `func_8004D8C4` and `func_8004DF84`: each sat after a BIOS call stub, in the asm of
+`_new_card` and of `_card_status` (a stub's `jr $t2` isn't a return, so splat ran the next function
+into it). Both are now in `config/symbols.main.txt` and have an `INCLUDE_ASM` in
+`src/psxsdk/libcard.c`. They are SDK code, so the port defines them in `port/sdk/psyq.c`.
+`func_8004D8C4` looks like libcard's `InitCARD`: it calls `ChangeClearPAD(0)`, clears its argument
+when `ReadInitPadFlag()` is 0, then calls `InitCARD2` and the three kernel patches, as `InitCARD` does.
+`func_8004DF84` looks like libmcx's `McxStartCom` (R11): it puts a vblank handler that drives the
+serial port at the end of the kernel's priority 2 interrupt chain, and `cdTick`, which takes the
+same handler out, would be `McxStopCom`. Neither name is in the symbols yet: someone should confirm
+them in the running game first.
+
 ## R4. Symbol types
 
 - `g_cardScaleVec` (`0x80098154`) is `type:func` in `config/symbols.tripletriad.txt`, but C
@@ -157,3 +168,15 @@ R1), or marked as a jump table, which the port's C reaches through `switch` and 
 data.
 
 Until then: those words keep their PS1 values, and calling one would crash.
+
+## R11. The PocketStation library under libsnd's names
+
+`src/psxsdk/libsnd.c` (from `0x8004DFF4`) doesn't look like libsnd: it drives the memory card
+ports' serial interface from a vblank handler (`D_8005EB98`, on `0x1F801040`), and the save menu
+calls it to tell a PocketStation from a memory card. It matches libmcx, Psy-Q's PocketStation
+library: `sfxUpdate(mode, cmd, result)` has the signature and return values of `McxSync`, `cdTick`
+would be `McxStopCom`, and `func_8004DF84` (R3) `McxStartCom`. FF8 uses a PocketStation for
+Chocobo World, which fits. Renaming the file and the functions needs the names confirmed first.
+
+Until then: `port/sdk/psyq.c` defines the ones the title menu calls under their current names
+(`port/README.md`).

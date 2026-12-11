@@ -3,7 +3,7 @@
  * The host program (32-bit Linux): the fast loop for the port, headless for now.
  *
  *   ff8 --disc IMAGE [--psxrel FILE] [--overlay NAME]... [--no-game] [--ram-dump FILE]
- *       [--continue-missing] [--pad VBLANK:BUTTONS]... [--frame VBLANK:FILE]...
+ *       [--continue-missing] [--pad VBLANK:BUTTONS]... [--frame VBLANK:FILE]... [--watch-kernel]
  *
  * --disc       disc 1 of the user's game: a .cue, a raw .bin or an .iso
  * --psxrel     the relocation tables (default build/port/psxrel.bin, where port/README.md makes it)
@@ -18,6 +18,9 @@
  *              of what the host's input gives: libetc's PAD* bits, pressed = 1 (0x0800 Start,
  *              0x0040 Cross, 0 none), until the next --pad. For runs with nobody at the controls
  * --frame      write the frame shown at that vblank to FILE, a binary PPM
+ * --watch-kernel
+ *              log each instruction that writes into psx_ram's kernel area, 0x80000000 to 0x80007FFF,
+ *              and the function it is in (port/runtime/host/watch.c). Nothing should: debugging only
  *
  * psx_ram is placed at 0x02000000 by the link (--defsym, port/Makefile) and the scratchpad in the
  * page below it; both are mapped here before anything touches them (docs/port-design.md section 3).
@@ -198,14 +201,15 @@ static void map_psx_memory(void) {
 
 static void usage(void) {
     fputs("usage: ff8 --disc IMAGE [--psxrel FILE] [--overlay NAME]... [--no-game] [--ram-dump FILE]\n"
-          "           [--continue-missing] [--pad VBLANK:BUTTONS]... [--frame VBLANK:FILE]...\n", stderr);
+          "           [--continue-missing] [--pad VBLANK:BUTTONS]... [--frame VBLANK:FILE]... [--watch-kernel]\n",
+          stderr);
     exit(2);
 }
 
 int main(int argc, char **argv) {
     const char *disc = NULL, *psxrel = "build/port/psxrel.bin", *ram_dump = NULL;
     const char *overlays[16];
-    int noverlays = 0, no_game = 0, i;
+    int noverlays = 0, no_game = 0, watch_kernel = 0, i;
     for (i = 1; i < argc; i++) {
         if (port_strcmp(argv[i], "--disc") == 0 && i + 1 < argc) {
             disc = argv[++i];
@@ -217,6 +221,8 @@ int main(int argc, char **argv) {
             ram_dump = argv[++i];
         } else if (port_strcmp(argv[i], "--no-game") == 0) {
             no_game = 1;
+        } else if (port_strcmp(argv[i], "--watch-kernel") == 0) {
+            watch_kernel = 1;
         } else if (port_strcmp(argv[i], "--continue-missing") == 0) {
             port_missing_continue = 1;
         } else if (port_strcmp(argv[i], "--pad") == 0 && i + 1 < argc) {
@@ -268,6 +274,9 @@ int main(int argc, char **argv) {
     }
     if (npad_steps || nframes) {
         Psyz_SetVSyncCb(on_vsync);
+    }
+    if (watch_kernel) {
+        port_watch_kernel_area();
     }
     port_log("ff8main: entering the game\n");
     ff8main();

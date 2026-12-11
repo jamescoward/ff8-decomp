@@ -15,6 +15,7 @@
 #include "cdrom.h"
 #include "menumain3.h"
 #include "btl_anim.h"
+#include "btl_anim_packet.h"
 #include "psxsdk/libetc.h"
 #include "psxsdk/kernel.h"
 #include "memcard.h"
@@ -30,6 +31,7 @@
 #endif
 
 extern u8 g_chocoboWorldChanged;
+extern u8 D_801EC300;
 extern u8 D_801EC301;
 extern u32 D_80097424[];
 extern u16 D_801EBD24[];
@@ -172,6 +174,21 @@ typedef struct {
     /** 0x5C */ u16 titleMenuX;
     /** 0x5E */ u8 readRetries;
 } SaveMenuCtx;
+
+typedef struct {
+    /** 0x00 */ DR_TPAGE tpage;
+    /** 0x08 */ u8 r0;
+    /** 0x09 */ u8 g0;
+    /** 0x0A */ u8 b0;
+    /** 0x0B */ u8 code;
+    /** 0x0C */ s16 x0;
+    /** 0x0E */ s16 y0;
+    /** 0x10 */ u8 u0;
+    /** 0x11 */ u8 v0;
+    /** 0x12 */ u16 clut;
+    /** 0x14 */ s16 w;
+    /** 0x16 */ s16 h;
+} func_801E6B1C_prim;
 
 typedef struct {
     /** 0x00 */ u8 magic[2]; // "SC"
@@ -378,6 +395,15 @@ void func_801E7830(func_801E7BE8_D_801D1000 *);
 void func_801E7938(func_801E7BE8_arg0 *, s32, s32);
 s32 func_801E79CC(func_801E7BE8_arg0 *, func_801E7BE8_D_801D1000 *);
 void func_801E7B5C(func_801E7BE8_arg0 *);
+s32 func_801E5464(s32, s32, s32, s32, s32);
+s32 func_801E5510(SaveMenuCtx *, s32, s32, s32, s32);
+s32 func_801E5688(SaveMenuCtx *, s32, s32, s32, s32, s32);
+s32 func_801E579C(SaveMenuCtx *, s32, s32, s32, s32, s32);
+s32 func_801E653C(SaveMenuCtx *, s32, s32);
+s32 func_801E6754(SaveMenuCtx *, s32, s32);
+s32 func_801E6918(s32, s32, s32);
+s32 func_801E6A80(s32, s32, s32, s32);
+s32 func_801E6B1C(s32, func_801E6B1C_prim *, s32);
 s32 func_801EAE98(s32);
 s32 func_801EB00C(s32, s32, s32, s32);
 s32 func_801EB054(s32, s32);
@@ -596,7 +622,35 @@ static void DrawHandPointerAtMemoryCardBlock(s32 block) {
  *
  * @param a0 Save context pointer.
  */
-INCLUDE_ASM("asm/ovl/menusav/nonmatchings/menusav", func_801E2DDC); /* 0xC0 */
+void func_801E2DDC(SaveMenuCtx *ctx) {
+    s32 result = func_801EAE98(ctx->pollPort);
+
+    if (result != -1) {
+        if (ctx->pollPort == 0) {
+            ctx->cardStatus[0] = result & ~0x10;
+            if (ctx->cardStatus[0] != 0) {
+                D_80085148[0] = 0;
+            }
+            if (result & 0x10) {
+                ctx->hasPocketStation[0] = 1;
+            } else {
+                ctx->hasPocketStation[0] = 0;
+            }
+            ctx->pollPort = 0x10;
+        } else {
+            ctx->cardStatus[1] = result & ~0x10;
+            if (ctx->cardStatus[1] != 0) {
+                D_80085148[1] = 0;
+            }
+            if (result & 0x10) {
+                ctx->hasPocketStation[1] = 1;
+            } else {
+                ctx->hasPocketStation[1] = 0;
+            }
+            ctx->pollPort = 0;
+        }
+    }
+}
 
 /**
  * @brief Check save slot validity flags and store result.
@@ -616,7 +670,19 @@ INCLUDE_ASM("asm/ovl/menusav/nonmatchings/menusav", func_801E2DDC); /* 0xC0 */
  * @param a0 Save context pointer.
  * @return 1 if available, 0 otherwise.
  */
-INCLUDE_ASM("asm/ovl/menusav/nonmatchings/menusav", func_801E2E9C); /* 0x30 */
+#ifdef NON_MATCHING
+s32 func_801E2E9C(SaveMenuCtx *ctx) {
+    s32 ready = ctx->cardStatus[0] < 2;
+
+    if (ctx->cardStatus[1] < 2) {
+        ready = 1;
+    }
+    ctx->anyCardReady = ready;
+    return ready;
+}
+#else
+INCLUDE_ASM("asm/ovl/menusav/nonmatchings/menusav", func_801E2E9C);
+#endif
 
 /**
  * @brief Select and decode a string ID based on save slot status.
@@ -2001,9 +2067,9 @@ INCLUDE_ASM("asm/ovl/menusav/nonmatchings/menusav", func_801E579C); /* 0x124 */
  * @param a1 X position for rendering
  * @param a2 Y position for rendering
  */
-void func_801E58C0(s32 a0, s32 a1, s32 a2) {
+s32 func_801E58C0(s32 a0, s32 a1, s32 a2) {
     s32 v0 = GetSaveMenuLabel(0x26);
-    func_801F4274(a1, a2, v0, 0xC0, 0x6B, 0x1000);
+    return func_801F4274(a1, a2, v0, 0xC0, 0x6B, 0x1000);
 }
 
 /**
@@ -2012,9 +2078,9 @@ void func_801E58C0(s32 a0, s32 a1, s32 a2) {
  * @param a1 X position for rendering
  * @param a2 Y position for rendering
  */
-void func_801E591C(s32 a0, s32 a1, s32 a2) {
+s32 func_801E591C(s32 a0, s32 a1, s32 a2) {
     s32 v0 = GetSaveMenuLabel(0x0F);
-    func_801F4274(a1, a2, v0, 0xC0, 0x87, 0x1000);
+    return func_801F4274(a1, a2, v0, 0xC0, 0x87, 0x1000);
 }
 
 /**
@@ -2023,9 +2089,9 @@ void func_801E591C(s32 a0, s32 a1, s32 a2) {
  * @param a1 X position for rendering
  * @param a2 Y position for rendering
  */
-void func_801E5978(s32 a0, s32 a1, s32 a2) {
+s32 func_801E5978(s32 a0, s32 a1, s32 a2) {
     s32 v0 = GetSaveMenuLabel(0x12);
-    func_801F4274(a1, a2, v0, 0xC0, 0x6B, 0x1000);
+    return func_801F4274(a1, a2, v0, 0xC0, 0x6B, 0x1000);
 }
 
 /**
@@ -2034,9 +2100,9 @@ void func_801E5978(s32 a0, s32 a1, s32 a2) {
  * @param a1 X position for rendering
  * @param a2 Y position for rendering
  */
-void func_801E59D4(s32 a0, s32 a1, s32 a2) {
+s32 func_801E59D4(s32 a0, s32 a1, s32 a2) {
     s32 v0 = GetSaveMenuLabel(0x18);
-    func_801F4274(a1, a2, v0, 0xC0, 0x6B, 0x1000);
+    return func_801F4274(a1, a2, v0, 0xC0, 0x6B, 0x1000);
 }
 
 /**
@@ -2045,9 +2111,9 @@ void func_801E59D4(s32 a0, s32 a1, s32 a2) {
  * @param a1 X position for rendering
  * @param a2 Y position for rendering
  */
-void func_801E5A30(s32 a0, s32 a1, s32 a2) {
+s32 func_801E5A30(s32 a0, s32 a1, s32 a2) {
     s32 v0 = GetSaveMenuLabel(0x27);
-    func_801F4274(a1, a2, v0, 0xC0, 0x6B, 0x1000);
+    return func_801F4274(a1, a2, v0, 0xC0, 0x6B, 0x1000);
 }
 
 /**
@@ -2056,9 +2122,9 @@ void func_801E5A30(s32 a0, s32 a1, s32 a2) {
  * @param a1 X position for rendering
  * @param a2 Y position for rendering
  */
-void func_801E5A8C(s32 a0, s32 a1, s32 a2) {
+s32 func_801E5A8C(s32 a0, s32 a1, s32 a2) {
     s32 v0 = GetSaveMenuLabel(0x13);
-    func_801F4274(a1, a2, v0, 0xC0, 0x6B, 0x1000);
+    return func_801F4274(a1, a2, v0, 0xC0, 0x6B, 0x1000);
 }
 
 /**
@@ -2091,9 +2157,9 @@ s32 func_801E5AE8(u8 *a0, s32 a1, s32 a2) {
  * @param a1 X position for rendering
  * @param a2 Y position for rendering
  */
-void func_801E5B70(s32 a0, s32 a1, s32 a2) {
+s32 func_801E5B70(s32 a0, s32 a1, s32 a2) {
     s32 v0 = GetSaveMenuLabel(0x17);
-    func_801F4274(a1, a2, v0, 0xC0, 0x6B, 0x1000);
+    return func_801F4274(a1, a2, v0, 0xC0, 0x6B, 0x1000);
 }
 
 /**
@@ -2174,16 +2240,27 @@ INCLUDE_ASM("asm/ovl/menusav/nonmatchings/menusav", func_801E6204); /* 0x338 */
 
 INCLUDE_ASM("asm/ovl/menusav/nonmatchings/menusav", func_801E653C); /* 0x218 */
 
-INCLUDE_ASM("asm/ovl/menusav/nonmatchings/menusav", func_801E6754); /* 0xB0 */
+s32 func_801E6754(SaveMenuCtx *ctx, s32 ot, s32 prim) {
+    s32 clutFlags = 7;
+    s32 x = ctx->titleMenuX;
+    u8 *label;
+
+    prim = func_801F0FEC((void *)ot, (void *)prim, x, 163, (u8 *)GetSaveMenuLabel(SAVE_TEXT_NEW_GAME), clutFlags);
+    label = (u8 *)GetSaveMenuLabel(SAVE_TEXT_CONTINUE);
+    if (ctx->anyCardReady == 0) {
+        clutFlags = 1;
+    }
+    return func_801F0FEC((void *)ot, (void *)prim, x, 187, label, clutFlags);
+}
 
 /**
  * @brief Render save menu entry with string ID 0x0D.
  * @param a0 X position for rendering
  * @param a1 Y position for rendering
  */
-void func_801E6804(s32 a0, s32 a1) {
+s32 func_801E6804(s32 a0, s32 a1) {
     s32 v0 = GetSaveMenuLabel(0x0D);
-    func_801F4274(a0, a1, v0, 0xC0, 0x64, 0x1000);
+    return func_801F4274(a0, a1, v0, 0xC0, 0x64, 0x1000);
 }
 
 /**
@@ -2191,9 +2268,9 @@ void func_801E6804(s32 a0, s32 a1) {
  * @param a0 X position for rendering
  * @param a1 Y position for rendering
  */
-void func_801E6860(s32 a0, s32 a1) {
+s32 func_801E6860(s32 a0, s32 a1) {
     s32 v0 = GetSaveMenuLabel(0x0E);
-    func_801F4274(a0, a1, v0, 0xC0, 0x64, 0x1000);
+    return func_801F4274(a0, a1, v0, 0xC0, 0x64, 0x1000);
 }
 
 /**
@@ -2201,20 +2278,177 @@ void func_801E6860(s32 a0, s32 a1) {
  * @param a0 X position for rendering
  * @param a1 Y position for rendering
  */
-void func_801E68BC(s32 a0, s32 a1) {
+s32 func_801E68BC(s32 a0, s32 a1) {
     s32 v0 = GetSaveMenuLabel(0x16);
-    func_801F4274(a0, a1, v0, 0xC0, 0x64, 0x1000);
+    return func_801F4274(a0, a1, v0, 0xC0, 0x64, 0x1000);
 }
 
 INCLUDE_ASM("asm/ovl/menusav/nonmatchings/menusav", func_801E6918); /* 0x168 */
 
 INCLUDE_ASM("asm/ovl/menusav/nonmatchings/menusav", func_801E6A80); /* 0x9C */
 
-INCLUDE_ASM("asm/ovl/menusav/nonmatchings/menusav", func_801E6B1C); /* 0xC4 */
+s32 func_801E6B1C(s32 ot, func_801E6B1C_prim *prim, s32 brightness) {
+    s32 shade;
+    s32 i, x, y, tx;
+    s32 ty = 256;
 
-INCLUDE_ASM("asm/ovl/menusav/nonmatchings/menusav", func_801E6BE0); /* 0x42C */
+    shade = brightness / 32;
+    y = x = tx = 0;
+    for (i = 0; i < 384; i += 128, x += 128, tx += 64) {
+        setlen(prim, 5);
+        prim->tpage.code[0] = _get_mode(1, 0, getTPage(1, 0, tx, ty));
+        prim->code = 0x64;
+        prim->r0 = shade;
+        prim->g0 = shade;
+        prim->b0 = shade;
+        prim->x0 = x;
+        prim->y0 = y;
+        prim->w = 128;
+        prim->h = 145;
+        prim->u0 = 0;
+        prim->v0 = 0;
+        prim->clut = 0x36A0;
+        addPrimFast(ot, prim);
+        prim++;
+    }
+    return (s32)prim;
+}
 
-INCLUDE_ASM("asm/ovl/menusav/nonmatchings/menusav", func_801E700C); /* 0x184 */
+#ifdef NON_MATCHING
+s32 func_801E6BE0(SaveMenuCtx *ctx, s32 ot, s32 prim) {
+    s32 head;
+
+    if (ctx->brightness != 0) {
+        head = getDisplayListHead();
+        func_801F1AFC();
+        setMenuBrightness(ctx->brightness);
+        if (ctx->savedPopupTimer != 0) {
+            prim = func_801E6A80(ot, prim, ctx->savedPopupTimer, (u8)(ctx->selectedBlock % 3));
+        }
+        if (ctx->showProgress != 0) {
+            prim = func_801E6918(ot, prim, ctx->progress);
+        }
+        switch (ctx->layout) {
+        case 0:
+            ctx->helpMsg = 0;
+            prim = func_801E6B1C(ot, (func_801E6B1C_prim *)func_801E6754(ctx, ot, prim), ctx->brightness);
+            break;
+        case 1:
+            ctx->infoMsg = GetSaveMenuLabel(SAVE_TEXT_MEMORY_CARD);
+            if (ctx->showChocoboColumn != 0) {
+                prim = func_801E5688(ctx, ot, prim, ctx->cardColumnX, 0x54, 0);
+                prim = func_801E5688(ctx, ot, prim, ctx->cardColumnX, 0x88, 1);
+                prim = func_801E579C(ctx, ot, prim, ctx->chocoboColumnX, 0x54, 0);
+                prim = func_801E579C(ctx, ot, prim, ctx->chocoboColumnX, 0x88, 1);
+            } else {
+                prim = func_801E5688(ctx, ot, prim, ctx->cardColumnX, 0x54, 0);
+                prim = func_801E5688(ctx, ot, prim, ctx->cardColumnX, 0x88, 1);
+            }
+            break;
+        case 2:
+            prim = func_801E591C((s32)ctx, ot, prim);
+            break;
+        case 3:
+            prim = func_801E58C0((s32)ctx, ot, prim);
+            break;
+        case 4:
+            prim = (s32)func_801F6FE4((void *)ot, (void *)prim, 1, 0x1000);
+        case 5:
+            prim = func_801E653C(ctx, ot, prim);
+            break;
+        case 6:
+            prim = func_801E591C((s32)ctx, ot, prim);
+            break;
+        case 7:
+            prim = func_801E591C((s32)ctx, ot, prim);
+            break;
+        case 8:
+            ctx->helpMsg = 0;
+            prim = (s32)func_801F6FE4((void *)ot, (void *)prim, 1, 0x1000);
+            break;
+        case 9:
+            ctx->helpMsg = 0;
+            prim = func_801E5978((s32)ctx, ot, prim);
+            break;
+        case 10:
+            ctx->helpMsg = 0;
+            prim = func_801E59D4((s32)ctx, ot, prim);
+            break;
+        case 11:
+            ctx->helpMsg = 0;
+            prim = func_801E5AE8((u8 *)ctx, ot, prim);
+            break;
+        case 12:
+            ctx->helpMsg = 0;
+            prim = func_801E5A8C((s32)ctx, ot, prim);
+            break;
+        case 13:
+            ctx->helpMsg = 0;
+            prim = func_801E5B70((s32)ctx, ot, prim);
+            break;
+        case 14:
+            ctx->helpMsg = 0;
+            prim = func_801E5A30((s32)ctx, ot, prim);
+            break;
+        case 15:
+            ctx->helpMsg = 0;
+            prim = func_801E591C((s32)ctx, ot, func_801E6804(ot, prim));
+            break;
+        case 16:
+            ctx->helpMsg = 0;
+            prim = func_801E68BC(ot, prim);
+            break;
+        case 17:
+            ctx->helpMsg = 0;
+            prim = func_801E591C((s32)ctx, ot, func_801E6860(ot, prim));
+            break;
+        }
+        if (ctx->layout != 0) {
+            head = func_801E5510(ctx, ot, head, 24, 6);
+            head = func_801E5464(ot, head, 30, 29, ctx->helpMsg);
+            if (func_801EFFB8() != MENU_SAVE) {
+                func_801F1DB0(0x1000);
+            }
+        }
+        func_801F1B10();
+        storeGpuPacket(head);
+    }
+    return prim;
+}
+#else
+INCLUDE_ASM("asm/ovl/menusav/nonmatchings/menusav", func_801E6BE0);
+#endif
+
+#ifdef NON_MATCHING
+void func_801E700C(s32 arg0, SaveMenuCtx *ctx) {
+    s32 width;
+    u8 *label;
+
+    ctx->pollPort = 0;
+    ctx->cardStatus[0] = 3;
+    ctx->cardStatus[1] = 3;
+    ctx->hasPocketStation[0] = 0;
+    ctx->hasPocketStation[1] = 0;
+    if (ctx->showChocoboColumn) {
+        ctx->cardColumnWidth = getFirstLineWidth((u8 *)GetSaveMenuLabel(SAVE_TEXT_FINAL_FANTASY_SAVE)) + 14;
+        ctx->cardColumnX = (192 - ctx->cardColumnWidth) / 2 + 16;
+        ctx->chocoboColumnWidth = getFirstLineWidth((u8 *)GetSaveMenuLabel(SAVE_TEXT_CHOCOBO_WORLD)) + 14;
+        ctx->chocoboColumnX = (192 - ctx->cardColumnWidth) / 2 + 192;
+    } else {
+        ctx->cardColumnWidth = getFirstLineWidth((u8 *)GetSaveMenuLabel(SAVE_TEXT_FINAL_FANTASY_SAVE)) + 14;
+        ctx->cardColumnX = (384 - ctx->cardColumnWidth) / 2;
+    }
+    width = getFirstLineWidth((u8 *)GetSaveMenuLabel(SAVE_TEXT_SLOT_1));
+    label = (u8 *)GetSaveMenuLabel(SAVE_TEXT_SLOT_2);
+    ctx->slotLabelWidth = CLAMP(width, getFirstLineWidth(label), width) + 14;
+    width = getFirstLineWidth((u8 *)GetSaveMenuLabel(SAVE_TEXT_YES));
+    label = (u8 *)GetSaveMenuLabel(SAVE_TEXT_NO);
+    width = CLAMP(width, getFirstLineWidth(label), width);
+    ctx->helpMsg = 0;
+}
+#else
+INCLUDE_ASM("asm/ovl/menusav/nonmatchings/menusav", func_801E700C);
+#endif
 
 INCLUDE_ASM("asm/ovl/menusav/nonmatchings/menusav", func_801E7190); /* 0xD8 */
 
@@ -3719,7 +3953,53 @@ static void func_801EAE74(void) {
     D_801EC301 = 0;
 }
 
-INCLUDE_ASM("asm/ovl/menusav/nonmatchings/menusav", func_801EAE98); /* 0x174 */
+s32 func_801EAE98(s32 port) {
+    s32 pocketStation = 0;
+    s32 status = -1;
+    s32 result;
+
+    switch (D_801EC301) {
+    case 0:
+        if (func_80050848(port) != 0) {
+            D_801EC301 = 1;
+            D_801EC300 = port;
+        }
+        break;
+    case 1:
+        switch (sfxUpdate(1, 0, &result)) {
+        case 0:
+            break;
+        case -1:
+            D_801EC301 = 0;
+            break;
+        case 1:
+            switch (result) {
+            case 0:
+                pocketStation = 0x10;
+                status = readCardStatusDiscard(D_801EC300) != 0;
+                break;
+            case 1:
+                status = 3;
+                markCardBusy(D_801EC300);
+                break;
+            case 2:
+                status = readCardStatusDiscard(D_801EC300) != 0;
+                break;
+            case 3:
+                status = 1;
+                markCardBusy(D_801EC300);
+                pocketStation = 0x10;
+                break;
+            default:
+                status = -1;
+                break;
+            }
+            break;
+        }
+        break;
+    }
+    return status | pocketStation;
+}
 
 /**
  * @brief Conditionally read card data and extract value.
