@@ -915,14 +915,23 @@
   "updated": "2026-11-30"
  },
  "asm/ovl/battle/nonmatchings/bc_object12/func_800C07B4": {
-  "attempts": 2,
+  "attempts": 3,
   "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": 0,
+    "date": "2026-12-11",
+    "status": "matched"
+   }
+  ],
   "model": "deepseek-v4.1-flash",
   "notes": [
    "out of time before round 3",
-   "nothing left in the code; the only two lines the permuter diff still shows are the jump-table `%hi(jtbl_800995EC)` vs `%hi(.rodata)` reloc names, which resolve to the same address at link time and the assembled overlay matches byte for byte."
+   "nothing left in the code; the only two lines the permuter diff still shows are the jump-table `%hi(jtbl_800995EC)` vs `%hi(.rodata)` reloc names, which resolve to the same address at link time and the assembled overlay matches byte for byte.",
+   "Looks up a matrix and scale for a battle effect state or slot, optionally applying a rotation and returning a fixed-point scale."
   ],
-  "status": "stuck",
+  "status": "matched",
   "updated": "2026-12-11"
  },
  "asm/ovl/battle/nonmatchings/bc_object12/func_800C0BB8": {
