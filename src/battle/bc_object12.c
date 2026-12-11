@@ -63,11 +63,25 @@
 #define FUNC_800C0DB0_ANGLE_400 0x400
 #define FUNC_800C0DB0_ANGLE_800 0x800
 #define FUNC_800C0DB0_ANGLE_MASK 0xFFF
+#define FUNC_800C07B4_UNK_F1 0xF1
+#define FUNC_800C07B4_UNK_F0 0xF0
+#define FUNC_800C07B4_UNK_F 0xF
+#define FUNC_800C07B4_UNK_800 0x800
+#define FUNC_800C07B4_STATE_COUNT 9
+#define FUNC_800C07B4_SLOT_INDEX_COUNT 11
+#define FUNC_800C07B4_SLOT_INDEX_09 9
+#define FUNC_800C07B4_SLOT_INDEX_10 10
 
 typedef union {
     /** 0x00 */ u8 *bytes;
     /** 0x00 */ s16 *halfs;
 } func_800C112C_table;
+
+typedef struct {
+    /** 0x00 */ MATRIX unk0;
+    /** 0x20 */ MATRIX unk20[4];
+    /** 0xA0 */ MATRIX unkA0;
+} func_800C07B4_view;
 
 extern BattleEffectSlot *D_800F1A54;
 extern u8 *D_800F1A58;
@@ -77,10 +91,19 @@ extern BattleEffectSlot *D_800F1A60;
 extern func_800C112C_table D_800F1A68;
 extern u8 D_800F1940[];
 extern s32 D_8013EFD8;
+extern func_800C07B4_view D_800F1950;
+extern MATRIX D_800F1A30;
+extern MATRIX D_800F1970[];
+extern s16 D_800F1A10[];
+extern SVECTOR D_800F02B0;
+extern SVECTOR D_800F02A8;
+extern u8 D_800F1A2C;
 s32 func_800C0CB8(BattleEffectSlot *, s32);
 s32 func_800C112C(s16);
 void func_800C15EC(s16, s32);
 s32 func_800C197C(s32, u8 **);
+static void func_800C0780(MATRIX *arg0);
+static s32 func_800C07B4(s32 arg0, MATRIX *arg1);
 static void func_800C29C4(BattleEffectSlot *arg0, s32 arg1);
 static void func_800BFDA0(BattleEffectSlot *arg0, s32 arg1, s32 arg2);
 s32 func_800BD3A0(void);
@@ -467,32 +490,81 @@ s16 func_800C0178(SVECTOR *arg0, SVECTOR *arg1, MATRIX *arg2, SVECTOR *arg3) {
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object12", func_800C02D4);
 
-/**
- * @brief Clear 9 halfwords in a 3x3 structure.
- *
- * Outer loop iterates 3 rows (stride 6). Inner loop clears 3 halfwords
- * per row starting at offset 4 and going backwards.
- *
- * @param a0 Base pointer to structure.
- */
-void func_800C0780(s32 a0) {
-    s32 j = 0;
-outer:
-    {
-        s32 i = 2;
-        s32 ptr = a0 + 4;
-        do {
-            *(s16 *)ptr = 0;
-            i--;
-            ptr -= 2;
-        } while (i >= 0);
+static void func_800C0780(MATRIX *arg0) {
+    s32 i;
+    s32 j;
+
+    for (j = 0; j < 3; j++) {
+        for (i = 0; i < 3; i++) {
+            arg0->m[j][i] = 0;
+        }
     }
-    j++;
-    a0 += 6;
-    if (j < 3) goto outer;
 }
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object12", func_800C07B4);
+static s32 func_800C07B4(s32 arg0, MATRIX *arg1) {
+    BattleEffectSlot *slot;
+    SVECTOR vec;
+    s16 state;
+    s16 idx = arg0;
+    u8 byte;
+    u8 index;
+
+    byte = idx;
+    state = arg0 - FUNC_800C07B4_UNK_F1;
+    // The original tests the range twice, once here and once in the switch.
+    // A plain switch on arg0 only produces the second test, so the match needs this form.
+    if ((u16)state < FUNC_800C07B4_STATE_COUNT) {
+        switch (state) {
+        case 0:
+            return 0;
+        case 1:
+            *arg1 = D_800F1950.unk0;
+            return ONE;
+        case 2:
+            func_800C0780(arg1);
+            arg1->t[0] = D_800F02B0.vx;
+            arg1->t[1] = D_800F02B0.vy;
+            arg1->t[2] = D_800F02B0.vz;
+            return ONE;
+        case 3:
+            func_800C0780(arg1);
+            arg1->t[0] = D_800F02A8.vx;
+            arg1->t[1] = D_800F02A8.vy;
+            arg1->t[2] = D_800F02A8.vz;
+            return ONE;
+        case 4:
+        case 5:
+        case 6:
+        case 7:
+            *arg1 = D_800F1970[idx - 0xF5];
+            return D_800F1A10[idx - 0xF4];
+        case 8:
+            *arg1 = D_800F1A30;
+            return ONE;
+        }
+    } else {
+        index = byte >> 4;
+        if (index < FUNC_800C07B4_SLOT_INDEX_COUNT) {
+            if (index == FUNC_800C07B4_SLOT_INDEX_09) {
+                index = D_800F1A2C;
+            } else if (index == FUNC_800C07B4_SLOT_INDEX_10) {
+                index = D_800F1A24;
+            }
+            slot = &D_800EF2D0[index];
+            *arg1 = slot->mtx;
+            index = byte & FUNC_800C07B4_UNK_F;
+            if (index != FUNC_800C07B4_UNK_F) {
+                func_800B3960(slot, index | FUNC_800C07B4_UNK_F0, FUNC_800C07B4_UNK_800, &vec);
+                arg1->t[0] = vec.vx;
+                arg1->t[1] = vec.vy;
+                arg1->t[2] = vec.vz;
+            }
+            return (slot->unk026 * (slot->unk09A << 1)) >> 12;
+        }
+        *arg1 = D_800F1950.unkA0;
+        return ONE;
+    }
+}
 
 /**
  * @brief Look up a sound entry and start playback if found.
@@ -507,7 +579,7 @@ INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object12", func_800C07B4);
  */
 MATRIX *func_800C0AE4(s16 a0, MATRIX *a1) {
     VECTOR buf;
-    s32 result = func_800C07B4(a0);
+    s32 result = func_800C07B4(a0, a1);
     if (result != 0) {
         buf.vz = result;
         buf.vy = result;
@@ -529,20 +601,20 @@ MATRIX *func_800C0AE4(s16 a0, MATRIX *a1) {
  * @param a1 Playback parameter.
  * @return a1 if playback started, 0 if entry not found.
  */
-s32 func_800C0B3C(s32 a0, s32 a1) {
+MATRIX *func_800C0B3C(s16 a0, MATRIX *a1) {
     VECTOR buf;
-    s32 result = func_800C07B4((s16)a0);
+    s32 result = func_800C07B4(a0, a1);
     if (result != 0) {
         s32 quotient;
-        TransposeMatrix((MATRIX *)a1, (MATRIX *)a1);
+        TransposeMatrix(a1, a1);
         quotient = 0x1000000 / result;
         buf.vz = quotient;
         buf.vy = quotient;
         buf.vx = quotient;
-        ScaleMatrix((MATRIX *)a1, &buf);
+        ScaleMatrix(a1, &buf);
         return a1;
     }
-    return 0;
+    return NULL;
 }
 
 static s32 func_800C0BB8(func_800C0BB8_work *arg0) {
