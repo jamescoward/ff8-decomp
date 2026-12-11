@@ -200,3 +200,15 @@ after each archive is read, which turns each word that is a main RAM address int
 `psx_ram`. A marker in the C for "this word of a disc file is a PS1 address", as `PSX_NULLABLE` is
 for NULL reads, would replace the patches. Other files with addresses in them may turn up as the
 port gets further.
+
+## R13. Arrays declared `[1]` and indexed past
+
+Structs that end in a variable number of entries declare them as one-element arrays: `CmdQueue`'s
+`entries[1]` (`include/field/fe_object3.h`), `entries[1]` in `include/world/we_object3.h` and
+`include/world.h`, and two in `src/battle/bc_object11.c`. Indexing past the first element is
+undefined in C, and modern gcc uses that: given a `CmdQueue` it knows, it stopped the field's
+model loader after one model, so the first field after the opening movie read past main RAM.
+
+Until then: the port is built with `-fno-aggressive-loop-optimizations` (`port/Makefile`). A
+flexible array member (`entries[]`) would make the flag unnecessary if the PS1 compiler takes it;
+otherwise a `VAR_ARRAY` macro that is `1` for the PS1 and empty for the port would do.

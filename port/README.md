@@ -20,6 +20,8 @@ goes to `build/port/`:
   defined. The prelude turns `INCLUDE_ASM` into nothing and replaces the PS1-only macros: the
   GTE macros (`port_gte.h`), and common.h's OT link, `$gp` and address macros
   (`port_common.h`, `port_mem.h`).
+  It is compiled with `-fno-aggressive-loop-optimizations`: the decompilation declares arrays
+  it indexes past as `[1]`, and gcc would otherwise stop a loop over one at its first element.
 - `port/config/patches.txt` holds exact-text replacements for the few spots nothing else can
   reach, each with the number of times its text must occur, so a patch that stops applying
   fails the build. `port/config/addr_plain.txt` lists literals that look like main RAM
@@ -166,7 +168,8 @@ program's read callback. For the boot (task C6) it got a transfer callback that 
 of an SPU transfer (the sound driver waits for it), a GPU status whose field bit changes every
 vblank (`GetODE`, which the intro waits on), and `PadGetState`. For the first field (task C7) its
 libcd hands the sectors of a `CdlReadN` data read to the game's `CdReadyCallback` at the drive's speed
-(75 or 150 a second), and `CdGetSector` reads on through a sector, which the movie player needs;
+(75 or 150 a second) until a `CdRead` ends the stream, and `CdGetSector` reads on through a
+sector, which the movie player needs;
 and the display shows as many lines as the `DISPENV`'s `screen.h`, so a `--frame` capture of the
 menus' 216-line display is 216 lines high.
 
