@@ -565,17 +565,6 @@ static s32 func_800C07B4(s16 arg0, MATRIX *arg1) {
     }
 }
 
-/**
- * @brief Look up a sound entry and start playback if found.
- *
- * Sign-extends a0 to 16 bits and calls func_800C07B4 to look up
- * the entry. If not found (returns 0), returns 0. Otherwise fills
- * a local buffer with the result and calls ScaleMatrix.
- *
- * @param a0 Sound ID (sign-extended to s16).
- * @param a1 Playback parameter.
- * @return a1 if playback started, 0 if entry not found.
- */
 MATRIX *func_800C0AE4(s16 a0, MATRIX *a1) {
     VECTOR buf;
     s32 result = func_800C07B4(a0, a1);
@@ -589,17 +578,6 @@ MATRIX *func_800C0AE4(s16 a0, MATRIX *a1) {
     return NULL;
 }
 
-/**
- * @brief Look up sound, compute inverse ratio, and start playback.
- *
- * Sign-extends a0, looks up sound via func_800C07B4. If found,
- * calls TransposeMatrix with a1, computes 0x1000000 / result,
- * fills a buffer with the quotient, and calls ScaleMatrix.
- *
- * @param a0 Sound ID (sign-extended to s16).
- * @param a1 Playback parameter.
- * @return a1 if playback started, 0 if entry not found.
- */
 MATRIX *func_800C0B3C(s16 a0, MATRIX *a1) {
     VECTOR buf;
     s32 result = func_800C07B4(a0, a1);
