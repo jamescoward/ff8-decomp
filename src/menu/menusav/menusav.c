@@ -279,6 +279,7 @@ typedef struct {
     /** 0x56 */ u8 unk56;
 } func_801E7BE8_arg0;
 
+#define FUNC_801EAE98_RESULT_FLAG_UNK10 0x10
 #define FUNC_801E7BE8_UNK45_FLAG_1 (1 << 1)
 #define CHOCOBO_WORLD_FLAG_2 (1 << 2)
 
@@ -594,9 +595,40 @@ static void DrawHandPointerAtMemoryCardBlock(s32 block) {
  * - Mode != 0 (second read): stores to a0[0x2F], a0[0x2D], clears
  *   D_80085149 if no data, sets a0[0x57] to 0
  *
- * @param a0 Save context pointer.
+ * @param ctx Save context pointer.
  */
-INCLUDE_ASM("asm/ovl/menusav/nonmatchings/menusav", func_801E2DDC); /* 0xC0 */
+void func_801E2DDC(SaveMenuCtx *ctx) {
+    s32 status;
+
+    status = func_801EAE98(ctx->pollPort);
+    if (status != -1) {
+        // pollPort holds a Psy-Q memory card channel: 0x00 is card slot 1, 0x10 is card slot 2.
+        // The two slots are written out separately because an indexed form doesn't match.
+        if (ctx->pollPort == 0) {
+            ctx->cardStatus[0] = status & ~FUNC_801EAE98_RESULT_FLAG_UNK10;
+            if (ctx->cardStatus[0] != 0) {
+                D_80085148[0] = 0;
+            }
+            if (status & FUNC_801EAE98_RESULT_FLAG_UNK10) {
+                ctx->hasPocketStation[0] = 1;
+            } else {
+                ctx->hasPocketStation[0] = 0;
+            }
+            ctx->pollPort = 0x10;
+        } else {
+            ctx->cardStatus[1] = status & ~FUNC_801EAE98_RESULT_FLAG_UNK10;
+            if (ctx->cardStatus[1] != 0) {
+                D_80085148[1] = 0;
+            }
+            if (status & FUNC_801EAE98_RESULT_FLAG_UNK10) {
+                ctx->hasPocketStation[1] = 1;
+            } else {
+                ctx->hasPocketStation[1] = 0;
+            }
+            ctx->pollPort = 0;
+        }
+    }
+}
 
 /**
  * @brief Check save slot validity flags and store result.
