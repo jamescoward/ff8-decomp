@@ -9,15 +9,6 @@ menugf func_801E6D20 src/menu/menugf/menugf.c # returning func_801F4EA8's pointe
 menupty func_801E72BC src/menu/menupty/menupty.c # ends in func_801F4274, which has no prototype here; the callers keep its pointer in s32, retype them first
 menupty func_801E7A1C src/menu/menupty/menupty.c # returning func_801E79F8 from both branches changes the code
 menupty func_801E9074 src/menu/menupty/menupty.c # ends in func_801F4274, which has no prototype here; the callers keep its pointer in s32, retype them first
-menusav func_801E58C0 src/menu/menusav/menusav.c # ends in func_801F4274, which has no prototype in menusav.c; the callers keep its pointer in s32, retype them first
-menusav func_801E591C src/menu/menusav/menusav.c # ends in func_801F4274, which has no prototype in menusav.c; the callers keep its pointer in s32, retype them first
-menusav func_801E5978 src/menu/menusav/menusav.c # ends in func_801F4274, which has no prototype in menusav.c; the callers keep its pointer in s32, retype them first
-menusav func_801E59D4 src/menu/menusav/menusav.c # ends in func_801F4274, which has no prototype in menusav.c; the callers keep its pointer in s32, retype them first
-menusav func_801E5A30 src/menu/menusav/menusav.c # ends in func_801F4274, which has no prototype in menusav.c; the callers keep its pointer in s32, retype them first
-menusav func_801E5A8C src/menu/menusav/menusav.c # ends in func_801F4274, which has no prototype in menusav.c; the callers keep its pointer in s32, retype them first
-menusav func_801E5B70 src/menu/menusav/menusav.c # ends in func_801F4274, which has no prototype in menusav.c; the callers keep its pointer in s32, retype them first
 menusav func_801E61C0 src/menu/menusav/menusav.c # returning func_8002B898's pointer needs ui/window.h's prototype in scope, which changes the code (see decl_check.txt)
-menusav func_801E6860 src/menu/menusav/menusav.c # ends in func_801F4274, which has no prototype in menusav.c; the callers keep its pointer in s32, retype them first
-menusav func_801E68BC src/menu/menusav/menusav.c # ends in func_801F4274, which has no prototype in menusav.c; the callers keep its pointer in s32, retype them first
 menusav func_801E9D84 src/menu/menusav/menusav.c # ends in func_801E9CD4, which is still asm in menusav
 world func_8009D864 src/world/we_object2.c # $v0 is getDialogChoice's result or the -1 just loaded; no single return expresses that without changing the code

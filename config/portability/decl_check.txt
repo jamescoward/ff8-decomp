@@ -95,6 +95,7 @@ IMPLICIT func_8004D968 src/btl_anim.c # no header declares it yet
 IMPLICIT func_8004DF84 src/ovl/field_init/field_init.c # no header declares it yet
 IMPLICIT func_8004EC64 src/menu/menusav/menusav.c # no header declares it yet
 IMPLICIT func_8004F200 src/menu/menusav/menusav.c # no header declares it yet
+IMPLICIT func_80050848 src/menu/menusav/menusav.c # no header declares it yet
 IMPLICIT func_800502C8 src/menu/menusav/menusav.c # no header declares it yet
 IMPLICIT func_800503F8 src/menu/menusav/menusav.c # no header declares it yet
 IMPLICIT func_800509C0 src/menu/menusav/menusav.c # no header declares it yet

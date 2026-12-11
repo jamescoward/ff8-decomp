@@ -15,6 +15,7 @@
 #include "cdrom.h"
 #include "menumain3.h"
 #include "btl_anim.h"
+#include "btl_anim_packet.h"
 #include "psxsdk/libetc.h"
 #include "psxsdk/kernel.h"
 #include "memcard.h"
