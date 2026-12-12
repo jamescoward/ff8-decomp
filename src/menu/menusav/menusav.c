@@ -296,8 +296,13 @@ typedef struct {
     /** 0x56 */ u8 unk56;
 } func_801E7BE8_arg0;
 
+#define FUNC_801EAE98_RESULT_FLAG_UNK10 0x10
 #define FUNC_801E7BE8_UNK45_FLAG_1 (1 << 1)
 #define CHOCOBO_WORLD_FLAG_2 (1 << 2)
+
+#define FUNC_801E700C_BOX_PADDING 14 // added to a label's text width to get its box width
+#define FUNC_801E700C_SCREEN_WIDTH 384
+#define FUNC_801E700C_HALF_WIDTH (FUNC_801E700C_SCREEN_WIDTH / 2)
 
 typedef struct {
     /** 0x00 */ u8 pad0[0x52];
@@ -363,6 +368,15 @@ static void func_801EAE74(void);
 static void func_801EAE4C(void);
 s32 func_801F6800(u16, s32, s32);
 s32 func_801E6BE0(SaveMenuCtx *ctx, s32 arg1, s32 arg2);
+static s32 func_801E5A8C(SaveMenuCtx *, s32, s32);
+s32 func_801E5464(s32, s32, s32, s32, s32);
+s32 func_801E5510(SaveMenuCtx *, s32, s32, s32, s32);
+s32 func_801E5688(SaveMenuCtx *, s32, s32, u16, s32, s32);
+s32 func_801E579C(SaveMenuCtx *, s32, s32, u16, s32, s32);
+s32 func_801E653C(SaveMenuCtx *, s32, s32);
+s32 func_801E6754(SaveMenuCtx *, s32, s32);
+s32 func_801E6918(s32, s32, u16);
+s32 func_801E6A80(s32, s32, u8, s32);
 void func_801E700C(s32 arg0, SaveMenuCtx *ctx);
 void func_801F7954(void);
 void func_801F7928(void);
@@ -395,14 +409,6 @@ void func_801E7830(func_801E7BE8_D_801D1000 *);
 void func_801E7938(func_801E7BE8_arg0 *, s32, s32);
 s32 func_801E79CC(func_801E7BE8_arg0 *, func_801E7BE8_D_801D1000 *);
 void func_801E7B5C(func_801E7BE8_arg0 *);
-s32 func_801E5464(s32, s32, s32, s32, s32);
-s32 func_801E5510(SaveMenuCtx *, s32, s32, s32, s32);
-s32 func_801E5688(SaveMenuCtx *, s32, s32, s32, s32, s32);
-s32 func_801E579C(SaveMenuCtx *, s32, s32, s32, s32, s32);
-s32 func_801E653C(SaveMenuCtx *, s32, s32);
-s32 func_801E6754(SaveMenuCtx *, s32, s32);
-s32 func_801E6918(s32, s32, s32);
-s32 func_801E6A80(s32, s32, s32, s32);
 s32 func_801E6B1C(s32, func_801E6B1C_prim *, s32);
 s32 func_801EAE98(s32);
 s32 func_801EB00C(s32, s32, s32, s32);
@@ -620,29 +626,32 @@ static void DrawHandPointerAtMemoryCardBlock(s32 block) {
  * - Mode != 0 (second read): stores to a0[0x2F], a0[0x2D], clears
  *   D_80085149 if no data, sets a0[0x57] to 0
  *
- * @param a0 Save context pointer.
+ * @param ctx Save context pointer.
  */
 void func_801E2DDC(SaveMenuCtx *ctx) {
-    s32 result = func_801EAE98(ctx->pollPort);
+    s32 status;
 
-    if (result != -1) {
+    status = func_801EAE98(ctx->pollPort);
+    if (status != -1) {
+        // pollPort holds a Psy-Q memory card channel: 0x00 is card slot 1, 0x10 is card slot 2.
+        // The two slots are written out separately because an indexed form doesn't match.
         if (ctx->pollPort == 0) {
-            ctx->cardStatus[0] = result & ~0x10;
+            ctx->cardStatus[0] = status & ~FUNC_801EAE98_RESULT_FLAG_UNK10;
             if (ctx->cardStatus[0] != 0) {
                 D_80085148[0] = 0;
             }
-            if (result & 0x10) {
+            if (status & FUNC_801EAE98_RESULT_FLAG_UNK10) {
                 ctx->hasPocketStation[0] = 1;
             } else {
                 ctx->hasPocketStation[0] = 0;
             }
             ctx->pollPort = 0x10;
         } else {
-            ctx->cardStatus[1] = result & ~0x10;
+            ctx->cardStatus[1] = status & ~FUNC_801EAE98_RESULT_FLAG_UNK10;
             if (ctx->cardStatus[1] != 0) {
                 D_80085148[1] = 0;
             }
-            if (result & 0x10) {
+            if (status & FUNC_801EAE98_RESULT_FLAG_UNK10) {
                 ctx->hasPocketStation[1] = 1;
             } else {
                 ctx->hasPocketStation[1] = 0;
@@ -670,19 +679,19 @@ void func_801E2DDC(SaveMenuCtx *ctx) {
  * @param a0 Save context pointer.
  * @return 1 if available, 0 otherwise.
  */
-#ifdef NON_MATCHING
 s32 func_801E2E9C(SaveMenuCtx *ctx) {
-    s32 ready = ctx->cardStatus[0] < 2;
+    s32 ready;
+    u32 status;
 
-    if (ctx->cardStatus[1] < 2) {
+    status = ctx->cardStatus[0];
+    ready = status < 2;
+    status = ctx->cardStatus[1];
+    if (status < 2) {
         ready = 1;
     }
     ctx->anyCardReady = ready;
     return ready;
 }
-#else
-INCLUDE_ASM("asm/ovl/menusav/nonmatchings/menusav", func_801E2E9C);
-#endif
 
 /**
  * @brief Select and decode a string ID based on save slot status.
@@ -2087,7 +2096,7 @@ INCLUDE_ASM("asm/ovl/menusav/nonmatchings/menusav", func_801E579C); /* 0x124 */
  * @param a1 X position for rendering
  * @param a2 Y position for rendering
  */
-s32 func_801E58C0(s32 a0, s32 a1, s32 a2) {
+s32 func_801E58C0(SaveMenuCtx *a0, s32 a1, s32 a2) {
     s32 v0 = GetSaveMenuLabel(0x26);
     return func_801F4274(a1, a2, v0, 0xC0, 0x6B, 0x1000);
 }
@@ -2098,7 +2107,7 @@ s32 func_801E58C0(s32 a0, s32 a1, s32 a2) {
  * @param a1 X position for rendering
  * @param a2 Y position for rendering
  */
-s32 func_801E591C(s32 a0, s32 a1, s32 a2) {
+s32 func_801E591C(SaveMenuCtx *a0, s32 a1, s32 a2) {
     s32 v0 = GetSaveMenuLabel(0x0F);
     return func_801F4274(a1, a2, v0, 0xC0, 0x87, 0x1000);
 }
@@ -2109,7 +2118,7 @@ s32 func_801E591C(s32 a0, s32 a1, s32 a2) {
  * @param a1 X position for rendering
  * @param a2 Y position for rendering
  */
-s32 func_801E5978(s32 a0, s32 a1, s32 a2) {
+s32 func_801E5978(SaveMenuCtx *a0, s32 a1, s32 a2) {
     s32 v0 = GetSaveMenuLabel(0x12);
     return func_801F4274(a1, a2, v0, 0xC0, 0x6B, 0x1000);
 }
@@ -2120,7 +2129,7 @@ s32 func_801E5978(s32 a0, s32 a1, s32 a2) {
  * @param a1 X position for rendering
  * @param a2 Y position for rendering
  */
-s32 func_801E59D4(s32 a0, s32 a1, s32 a2) {
+s32 func_801E59D4(SaveMenuCtx *a0, s32 a1, s32 a2) {
     s32 v0 = GetSaveMenuLabel(0x18);
     return func_801F4274(a1, a2, v0, 0xC0, 0x6B, 0x1000);
 }
@@ -2131,7 +2140,7 @@ s32 func_801E59D4(s32 a0, s32 a1, s32 a2) {
  * @param a1 X position for rendering
  * @param a2 Y position for rendering
  */
-s32 func_801E5A30(s32 a0, s32 a1, s32 a2) {
+s32 func_801E5A30(SaveMenuCtx *a0, s32 a1, s32 a2) {
     s32 v0 = GetSaveMenuLabel(0x27);
     return func_801F4274(a1, a2, v0, 0xC0, 0x6B, 0x1000);
 }
@@ -2142,7 +2151,7 @@ s32 func_801E5A30(s32 a0, s32 a1, s32 a2) {
  * @param a1 X position for rendering
  * @param a2 Y position for rendering
  */
-s32 func_801E5A8C(s32 a0, s32 a1, s32 a2) {
+static s32 func_801E5A8C(SaveMenuCtx *a0, s32 a1, s32 a2) {
     s32 v0 = GetSaveMenuLabel(0x13);
     return func_801F4274(a1, a2, v0, 0xC0, 0x6B, 0x1000);
 }
@@ -2159,11 +2168,11 @@ s32 func_801E5A8C(s32 a0, s32 a1, s32 a2) {
  * @param a2 Y position for rendering.
  * @return Render result, or a2 if skipped.
  */
-s32 func_801E5AE8(u8 *a0, s32 a1, s32 a2) {
+s32 func_801E5AE8(SaveMenuCtx *a0, s32 a1, s32 a2) {
     s32 s0 = a2;
-    if (*(s16 *)(a0 + 0x3C) > 0) {
+    if (a0->timer > 0) {
         s32 id = 0x1C;
-        if (a0[0x53] == 2) {
+        if (a0->cardReadyResult == 2) {
             id = 0x29;
         }
         s0 = func_801F4274(a1, s0, GetSaveMenuLabel(id), 0xC0, 0x6B, 0x1000);
@@ -2177,7 +2186,7 @@ s32 func_801E5AE8(u8 *a0, s32 a1, s32 a2) {
  * @param a1 X position for rendering
  * @param a2 Y position for rendering
  */
-s32 func_801E5B70(s32 a0, s32 a1, s32 a2) {
+s32 func_801E5B70(SaveMenuCtx *a0, s32 a1, s32 a2) {
     s32 v0 = GetSaveMenuLabel(0x17);
     return func_801F4274(a1, a2, v0, 0xC0, 0x6B, 0x1000);
 }
@@ -2334,114 +2343,122 @@ s32 func_801E6B1C(s32 ot, func_801E6B1C_prim *prim, s32 brightness) {
     return (s32)prim;
 }
 
-#ifdef NON_MATCHING
-s32 func_801E6BE0(SaveMenuCtx *ctx, s32 ot, s32 prim) {
-    s32 head;
+s32 func_801E6BE0(SaveMenuCtx *ctx, s32 arg1, s32 arg2) {
+    s32 result = arg2;
+    s32 displayListHead;
+    // Going through y keeps these constants out of saved registers, which the match needs.
+    s32 y;
 
     if (ctx->brightness != 0) {
-        head = getDisplayListHead();
+        displayListHead = getDisplayListHead();
         func_801F1AFC();
         setMenuBrightness(ctx->brightness);
         if (ctx->savedPopupTimer != 0) {
-            prim = func_801E6A80(ot, prim, ctx->savedPopupTimer, (u8)(ctx->selectedBlock % 3));
+            result = func_801E6A80(arg1, result, ctx->savedPopupTimer, (ctx->selectedBlock % 3) & 0xFF);
         }
         if (ctx->showProgress != 0) {
-            prim = func_801E6918(ot, prim, ctx->progress);
+            result = func_801E6918(arg1, result, ctx->progress);
         }
         switch (ctx->layout) {
         case 0:
             ctx->helpMsg = 0;
-            prim = func_801E6B1C(ot, (func_801E6B1C_prim *)func_801E6754(ctx, ot, prim), ctx->brightness);
+            result = func_801E6B1C(arg1, (func_801E6B1C_prim *)func_801E6754(ctx, arg1, result), ctx->brightness);
             break;
         case 1:
             ctx->infoMsg = GetSaveMenuLabel(SAVE_TEXT_MEMORY_CARD);
             if (ctx->showChocoboColumn != 0) {
-                prim = func_801E5688(ctx, ot, prim, ctx->cardColumnX, 0x54, 0);
-                prim = func_801E5688(ctx, ot, prim, ctx->cardColumnX, 0x88, 1);
-                prim = func_801E579C(ctx, ot, prim, ctx->chocoboColumnX, 0x54, 0);
-                prim = func_801E579C(ctx, ot, prim, ctx->chocoboColumnX, 0x88, 1);
+                y = 0x54;
+                result = func_801E5688(ctx, arg1, result, ctx->cardColumnX, y, 0);
+                y = 0x88;
+                result = func_801E5688(ctx, arg1, result, ctx->cardColumnX, y, 1);
+                y = 0x54;
+                result = func_801E579C(ctx, arg1, result, ctx->chocoboColumnX, y, 0);
+                y = 0x88;
+                result = func_801E579C(ctx, arg1, result, ctx->chocoboColumnX, y, 1);
             } else {
-                prim = func_801E5688(ctx, ot, prim, ctx->cardColumnX, 0x54, 0);
-                prim = func_801E5688(ctx, ot, prim, ctx->cardColumnX, 0x88, 1);
+                y = 0x54;
+                result = func_801E5688(ctx, arg1, result, ctx->cardColumnX, y, 0);
+                y = 0x88;
+                result = func_801E5688(ctx, arg1, result, ctx->cardColumnX, y, 1);
             }
             break;
-        case 2:
-            prim = func_801E591C((s32)ctx, ot, prim);
-            break;
         case 3:
-            prim = func_801E58C0((s32)ctx, ot, prim);
+            result = func_801E58C0(ctx, arg1, result);
+            break;
+        case 2:
+            result = func_801E591C(ctx, arg1, result);
             break;
         case 4:
-            prim = (s32)func_801F6FE4((void *)ot, (void *)prim, 1, 0x1000);
+            // The original keeps the display-list cursor in an integer.
+            result = (s32)func_801F6FE4((void *)arg1, (void *)result, 1, 0x1000);
+            // Layout 4 falls through into layout 5.
         case 5:
-            prim = func_801E653C(ctx, ot, prim);
+            result = func_801E653C(ctx, arg1, result);
             break;
         case 6:
-            prim = func_801E591C((s32)ctx, ot, prim);
-            break;
-        case 7:
-            prim = func_801E591C((s32)ctx, ot, prim);
-            break;
-        case 8:
-            ctx->helpMsg = 0;
-            prim = (s32)func_801F6FE4((void *)ot, (void *)prim, 1, 0x1000);
-            break;
-        case 9:
-            ctx->helpMsg = 0;
-            prim = func_801E5978((s32)ctx, ot, prim);
-            break;
-        case 10:
-            ctx->helpMsg = 0;
-            prim = func_801E59D4((s32)ctx, ot, prim);
+            result = func_801E591C(ctx, arg1, result);
             break;
         case 11:
             ctx->helpMsg = 0;
-            prim = func_801E5AE8((u8 *)ctx, ot, prim);
+            result = func_801E5AE8(ctx, arg1, result);
             break;
         case 12:
             ctx->helpMsg = 0;
-            prim = func_801E5A8C((s32)ctx, ot, prim);
+            result = func_801E5A8C(ctx, arg1, result);
             break;
         case 13:
             ctx->helpMsg = 0;
-            prim = func_801E5B70((s32)ctx, ot, prim);
+            result = func_801E5B70(ctx, arg1, result);
+            break;
+        case 7:
+            result = func_801E591C(ctx, arg1, result);
+            break;
+        case 9:
+            ctx->helpMsg = 0;
+            result = func_801E5978(ctx, arg1, result);
+            break;
+        case 10:
+            ctx->helpMsg = 0;
+            result = func_801E59D4(ctx, arg1, result);
             break;
         case 14:
             ctx->helpMsg = 0;
-            prim = func_801E5A30((s32)ctx, ot, prim);
+            result = func_801E5A30(ctx, arg1, result);
+            break;
+        case 8:
+            ctx->helpMsg = 0;
+            // The original keeps the display-list cursor in an integer.
+            result = (s32)func_801F6FE4((void *)arg1, (void *)result, 1, 0x1000);
             break;
         case 15:
             ctx->helpMsg = 0;
-            prim = func_801E591C((s32)ctx, ot, func_801E6804(ot, prim));
+            result = func_801E591C(ctx, arg1, func_801E6804(arg1, result));
             break;
         case 16:
             ctx->helpMsg = 0;
-            prim = func_801E68BC(ot, prim);
+            result = func_801E68BC(arg1, result);
             break;
         case 17:
             ctx->helpMsg = 0;
-            prim = func_801E591C((s32)ctx, ot, func_801E6860(ot, prim));
+            result = func_801E591C(ctx, arg1, func_801E6860(arg1, result));
             break;
         }
         if (ctx->layout != 0) {
-            head = func_801E5510(ctx, ot, head, 24, 6);
-            head = func_801E5464(ot, head, 30, 29, ctx->helpMsg);
+            y = 6;
+            displayListHead = func_801E5464(arg1, func_801E5510(ctx, arg1, displayListHead, 0x18, y), 0x1E, 0x1D, ctx->helpMsg);
             if (func_801EFFB8() != MENU_SAVE) {
                 func_801F1DB0(0x1000);
             }
         }
         func_801F1B10();
-        storeGpuPacket(head);
+        storeGpuPacket(displayListHead);
     }
-    return prim;
+    return result;
 }
-#else
-INCLUDE_ASM("asm/ovl/menusav/nonmatchings/menusav", func_801E6BE0);
-#endif
 
-#ifdef NON_MATCHING
 void func_801E700C(s32 arg0, SaveMenuCtx *ctx) {
     s32 width;
+    s32 slotWidth;
     u8 *label;
 
     ctx->pollPort = 0;
@@ -2449,26 +2466,36 @@ void func_801E700C(s32 arg0, SaveMenuCtx *ctx) {
     ctx->cardStatus[1] = 3;
     ctx->hasPocketStation[0] = 0;
     ctx->hasPocketStation[1] = 0;
-    if (ctx->showChocoboColumn) {
-        ctx->cardColumnWidth = getFirstLineWidth((u8 *)GetSaveMenuLabel(SAVE_TEXT_FINAL_FANTASY_SAVE)) + 14;
-        ctx->cardColumnX = (192 - ctx->cardColumnWidth) / 2 + 16;
-        ctx->chocoboColumnWidth = getFirstLineWidth((u8 *)GetSaveMenuLabel(SAVE_TEXT_CHOCOBO_WORLD)) + 14;
-        ctx->chocoboColumnX = (192 - ctx->cardColumnWidth) / 2 + 192;
+    // A label id resolves to a text pointer, but the save menu keeps message fields as s32.
+    if (ctx->showChocoboColumn != 0) {
+        ctx->cardColumnWidth = getFirstLineWidth((u8 *)GetSaveMenuLabel(SAVE_TEXT_FINAL_FANTASY_SAVE)) + FUNC_801E700C_BOX_PADDING;
+        ctx->cardColumnX = (FUNC_801E700C_HALF_WIDTH - ctx->cardColumnWidth) / 2 + 16;
+        ctx->chocoboColumnWidth = getFirstLineWidth((u8 *)GetSaveMenuLabel(SAVE_TEXT_CHOCOBO_WORLD)) + FUNC_801E700C_BOX_PADDING;
+        // The chocobo column is centred using the card column's width, not its own.
+        ctx->chocoboColumnX = (FUNC_801E700C_HALF_WIDTH - ctx->cardColumnWidth) / 2 + FUNC_801E700C_HALF_WIDTH;
     } else {
-        ctx->cardColumnWidth = getFirstLineWidth((u8 *)GetSaveMenuLabel(SAVE_TEXT_FINAL_FANTASY_SAVE)) + 14;
-        ctx->cardColumnX = (384 - ctx->cardColumnWidth) / 2;
+        ctx->cardColumnWidth = getFirstLineWidth((u8 *)GetSaveMenuLabel(SAVE_TEXT_FINAL_FANTASY_SAVE)) + FUNC_801E700C_BOX_PADDING;
+        ctx->cardColumnX = (FUNC_801E700C_SCREEN_WIDTH - ctx->cardColumnWidth) / 2;
     }
     width = getFirstLineWidth((u8 *)GetSaveMenuLabel(SAVE_TEXT_SLOT_1));
     label = (u8 *)GetSaveMenuLabel(SAVE_TEXT_SLOT_2);
-    ctx->slotLabelWidth = CLAMP(width, getFirstLineWidth(label), width) + 14;
+    if (width < getFirstLineWidth(label)) {
+        slotWidth = getFirstLineWidth(label);
+    } else {
+        slotWidth = width;
+    }
+    // Going through width keeps the padded value in a saved register, which the match needs.
+    width = slotWidth + FUNC_801E700C_BOX_PADDING;
+    ctx->slotLabelWidth = width;
+
+    // The original also works out the wider of the Yes and No labels, then never uses it.
     width = getFirstLineWidth((u8 *)GetSaveMenuLabel(SAVE_TEXT_YES));
     label = (u8 *)GetSaveMenuLabel(SAVE_TEXT_NO);
-    width = CLAMP(width, getFirstLineWidth(label), width);
+    if (width < getFirstLineWidth(label)) {
+        getFirstLineWidth(label);
+    }
     ctx->helpMsg = 0;
 }
-#else
-INCLUDE_ASM("asm/ovl/menusav/nonmatchings/menusav", func_801E700C);
-#endif
 
 INCLUDE_ASM("asm/ovl/menusav/nonmatchings/menusav", func_801E7190); /* 0xD8 */
 
