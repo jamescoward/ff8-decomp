@@ -71,6 +71,8 @@ void func_800D5E48(void);
 void func_800D60A0(s32 arg0);
 s32 func_800D4110(void);
 void func_800D69BC(s32 arg0, s32 arg1);
+void func_800D636C(void);
+void func_800D674C(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 s32 func_800D6AEC(s32 arg0);
 
 #endif /* BATTLE_BC_OBJECT18_H */
