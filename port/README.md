@@ -8,11 +8,12 @@ for another CPU and replaces the Psy-Q SDK. The work order is in
 ## Building
 
 `make -j8 port-host` builds the decompilation's C for 32-bit Linux (`gcc -m32`, from
-`gcc-multilib`), and `make -j8 port-3ds` builds it with devkitARM (set `DEVKITARM` if it isn't
-in `/opt/devkitpro/devkitARM`). `make -j8 port` does both. Neither needs the disc. The host
-build also needs `g++-multilib` and `cmake`, and PSY-Z checked out: `git submodule update --init
---checkout port/psyz`, then `git -C port/psyz submodule update --init external/SDL`. Everything
-goes to `build/port/`:
+`gcc-multilib`), and `make -j8 port-3ds` builds it with devkitPro's `3ds-dev` (devkitARM, libctru,
+citro3d; set `DEVKITPRO` if it isn't in `/opt/devkitpro`, or use the `devkitpro/devkitarm` image, as
+CI does). `make -j8 port` does both. Neither needs the disc. Both need `cmake` and PSY-Z checked
+out: `git submodule update --init --checkout port/psyz`. The host build also needs `g++-multilib`
+and PSY-Z's SDL: `git -C port/psyz submodule update --init external/SDL`. Everything goes to
+`build/port/`:
 
 - `port/tools/portify.py` copies each C file and header there and adapts the copy. `src/` and
   `include/` are never changed.
@@ -47,7 +48,7 @@ goes to `build/port/`:
   `linkinfo.json`. `report.txt` lists what needed a guess. Each binary's object is renamed with
   its map, and all of them are linked together with the target's runtime into
   `build/port/<target>/program.elf`, without a C library: `program.txt` lists what that link
-  still needs. The 3DS has no runtime yet (phase D).
+  still needs.
 - `port/tools/gen_relocs.py` makes `psxrel.bin`, the relocation tables, from the disc's
   binaries and the decompilation's split of them (`make extract` and `make split` first):
   `python3 port/tools/gen_relocs.py build/port/host/gen/linkinfo.json build/port/psxrel.bin
@@ -128,6 +129,47 @@ goes to `build/port/`:
   the disc binaries' data, other than what the C itself defines (with `--linkinfo`, the data
   objects in `gen_link.py`'s "defined in C" list). CI runs it on the host program.
 
+### The 3DS program
+
+`make port-3ds` also links `build/port/3ds/ff8.3dsx` (task D1), for the Homebrew Launcher on a New
+3DS or for Azahar. It is the host program's start-up on PSY-Z's 3DS platform layer
+(`port/psyz/psyz/src/3ds/`, built by PSY-Z's own `3ds.cmake`), which sets up the screens, the 804 MHz
+clock, the pads, HOME and sleep, and the data folder before `main` runs:
+
+- `port/runtime/3ds/main.c` takes the place of `host/main.c`. `psx_ram` is at `0x08000000`, the
+  start of the application heap, which PSY-Z's start-up keeps for its arena before malloc sees it
+  (the link wraps `__system_allocateHeaps`, docs/port-design.md section 9); the program checks
+  that the arena is `psx_ram` and stops if not. The scratchpad is a plain array. The rest
+  is as on the host: `psxrel.bin`, the disc, main's data, the reverb presets, then `ff8main`.
+  It logs each change of pad 1's buttons, as the game reads them.
+- `ctr.c` is its libctru side, apart from PSY-Z's headers (both define `s32` and `u32`, as
+  different types): everything written to stderr also goes to `ff8.log` in the data folder and
+  to the debug log (Azahar's, or gdb's), and a CPU exception is logged with its registers before
+  the system handles it. After a fatal stop the bottom screen keeps the log until START.
+- `include/ucontext.h` and `context.c` give `port/sdk/psyq.c`'s threads the part of
+  `ucontext.h` they use, since the 3DS's C library has none.
+- The stubs are ARM code (`gen_stubs.py --arch arm`). `port/tools/check_3dsx.py` fails the
+  build if the `.3dsx` holds a relocation the 3DS's loader refuses: one that points below the
+  program, which gcc makes by folding a subtraction into a symbol's address
+  (`array + (addr - 0x1F800000)`). `PSX_HW` and `port_hw_addr` take the address's low bits
+  instead for that reason. The data symbols' places in `psx_ram`, above the program, are stored
+  as offsets past its end, which the loader turns back into the same addresses.
+
+The data folder is the `.3dsx`'s folder on the SD card: put `ff8.3dsx` in `sdmc:/3ds/ff8/`. A
+`.3dsx` started without a folder (sent with `3dslink`, or by an emulator) uses `sdmc:/psyz/`. The
+folder holds disc 1 (a `.cue` with its `.bin`, a `.bin` or an `.iso`: the folder's only image, or
+the one whose name has "disc 1" in it, or the first argument, `3dslink ff8.3dsx -a DISC`), and
+`psxrel.bin` made for the 3DS's link: `python3 port/tools/gen_relocs.py
+build/port/3ds/gen/linkinfo.json build/port/3ds/psxrel.bin build/port/3ds/relocs.txt`. The host's
+`psxrel.bin` is refused, since the two links differ. PSY-Z keeps the memory cards there (`bu00/`,
+`bu10/`), and the program writes `ff8.log` at each start. The buttons are the PS1 pad's by position
+(B Cross, A Circle, Y Square, X Triangle; ZL and ZR are L2 and R2).
+
+In Azahar 2127.1 the program boots to the title menu as the host does (`field_init`, `intro`,
+then `menumain` and `menusav` once a button is pressed), on PSY-Z's citro3d renderer, and the
+d-pad moves the hand. Azahar's HOME button needs the console's HOME Menu, so pausing hasn't been
+seen working yet. The picture, sound and speed are tasks D2 and D3.
+
 ### SDK functions PSY-Z doesn't have
 
 `port/sdk/psyq.c` defines these for the host program until PSY-Z has them. Most do what FF8's own
@@ -207,6 +249,8 @@ code from Mednafen). When you copy or adapt a file from another project:
 - `port/tools/gen_link.py`, `port/tools/gen_relocs.py`, `port/tools/ff8link.py` and
   `port/tools/check_nodata.py`: adapted from ff9-3ds `tools/gen_link.py`, `tools/gen_relocs.py`,
   `tools/psxlink.py` and `tools/check_nodata.py` (commit `41c3c74`), CC0.
+- `port/runtime/3ds/ctr.c`: its exception handler adapted from ff9-3ds `port/3ds/platform.c`
+  (commit `41c3c74`), GPL-3.0-or-later.
 - `port/runtime/load.c` and `port/runtime/host/main.c`: partly adapted from ff9-3ds
   `port/psx/psxrel.c`, `port/psx/mem.c` and `port/pc/platform.c` (commit `41c3c74`),
   GPL-3.0-or-later.

@@ -11,8 +11,6 @@
 
 #include <psyz/gte.h>
 
-typedef uint32_t u32;
-
 #define D_R(r) Psyz_GteDataRead(r)
 #define D_W(r, v) Psyz_GteDataWrite(r, v)
 #define C_R(r) Psyz_GteCtrlRead(r)
