@@ -90,6 +90,8 @@ TSPRT *func_800D2044(u32 *arg0, TSPRT *arg1, D_80103420_Struct *arg2, s32 arg3, 
 
 #define FUNC_800D5840_FLAG_3_4 0x04
 
+#define FUNC_800D4134_UNK1B 0x1B
+
 #define FUNC_800D4630_FLAG_3_2 0x02
 #define FUNC_800D4630_FLAG_3_8 0x08
 #define FUNC_800D4630_FLAG_3_10 0x10
@@ -805,7 +807,32 @@ s32 func_800D4110(void) {
     return -1;
 }
 
+#ifdef NON_MATCHING
+s32 func_800D4134(D_80103308_Struct *arg0, s32 arg1) {
+    u32 maxWidth;
+    s32 width;
+    s32 i;
+
+    maxWidth = 0;
+    func_800A2360(arg1);
+    arg0->unk2A = func_800A9370(arg1);
+    for (i = 0; i < 4; i++) {
+        width = getFirstLineWidth(getBattleCommandName(arg0->unk04[i].commandId));
+        if (maxWidth < width) {
+            maxWidth = width;
+        }
+        if (arg0->unk04[i].flags & BTL_CMD_LIMIT_READY) {
+            width = getFirstLineWidth(getBattleCommandName(arg0->unk08->commandId));
+            if (maxWidth < width) {
+                maxWidth = width;
+            }
+        }
+    }
+    return (maxWidth + FUNC_800D4134_UNK1B) / 2 * 2;
+}
+#else
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object18", func_800D4134);
+#endif
 
 /**
  * @brief Clear 21 bytes in a structure (offsets 0x54-0x68).
