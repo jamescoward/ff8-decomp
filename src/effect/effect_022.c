@@ -50,6 +50,7 @@ typedef struct {
     /** 0x96 */ s16 unk096;
 } func_801A66D4_arg0;
 
+static void func_801A7098(EffectEntity *arg0);
 static void func_801A74CC(EffectEntity *arg0);
 static void func_801A764C(EffectEntity *arg0);
 static void func_801A77C8(EffectEntity *arg0);
@@ -162,10 +163,24 @@ INCLUDE_ASM("asm/ovl/effect_022/nonmatchings/effect_022", func_801A6FCC);
 
 INCLUDE_ASM("asm/ovl/effect_022/nonmatchings/effect_022", func_801A700C);
 
-void func_801A7098(void) {
+static void func_801A7098(EffectEntity *arg0) {
 }
 
-INCLUDE_ASM("asm/ovl/effect_022/nonmatchings/effect_022", func_801A70A0);
+s32 func_801A70A0(EffectEntity *arg0) {
+    EffectHandler handlers[3] = { func_801A6FCC, func_801A700C, func_801A7098 };
+
+    handlers[arg0->pc](arg0);
+    func_801A5724(arg0);
+    arg0->unk024++;
+    if (arg0->flags & EFFECT_FLAG_STOP) {
+        if (arg0->wait != 0) {
+            return 0;
+        }
+        effectReleaseWait(arg0);
+        return 2;
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/ovl/effect_022/nonmatchings/effect_022", func_801A7148);
 
