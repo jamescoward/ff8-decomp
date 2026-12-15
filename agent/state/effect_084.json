@@ -1,0 +1,12 @@
+{
+ "asm/ovl/effect_084/nonmatchings/effect_084_B25C/effectEmitterStep": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "fable",
+  "notes": [
+   "Steps one emitter: when its field at 0x62 is zero it calls effectEmitterSetup and increments that field, then calls effectEmitterOnOwner for kind 3 or effectEmitterSlide for kind 4. After that it calls func_801ABDFC, increments the field at 0x60 and calls func_801AB25C, which counts the field at 0x64 down and removes the emitter from the list when it reaches zero or below."
+  ],
+  "status": "matched",
+  "updated": "2026-12-15"
+ }
+}

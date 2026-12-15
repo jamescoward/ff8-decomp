@@ -8,5 +8,16 @@
   ],
   "status": "matched",
   "updated": "2026-12-15"
+ },
+ "asm/ovl/effect_029/nonmatchings/effect_029_7FF0/func_801A809C": {
+  "attempts": 1,
+  "best_diff": 2,
+  "model": "fable",
+  "notes": [
+   "The C cannot go into `src/effect/effect_029_7FF0.c` until `config/ff8.yaml` changes, which I may not do, so the feedback from last round can't be met by a worker. All 40 instructions match; the 2 differences are only the `lui`/`addiu` relocation for the handler table `D_801A8788`. The compiler puts that 12-byte table in the file's `.rodata`, but `config/ff8.yaml` still gives 0x8788 onwards to `[0x8788, bin, effect_029_8788]`, so the table is emitted twice and the overlay grows by 12 bytes (last round's `make verify-effect_029` with the C in place: MISMATCH, 218760 bytes against 218748). The orchestrator needs to add `[0x8788, .rodata, effect_029_7FF0]`, start the `bin` at 0x8794, and run `make split`; effect_025, the `copy_of` twin, already has its `.rodata` entries this way. After that, `base.c` drops in unchanged, with two edits in the same file: add the prototype `void func_801A804C(EffectEntity *entity);` after the includes, and change `void func_801A8094(void)` to `static void func_801A8094(EffectEntity *entity)`. I did not fake the table with a struct copy from an `extern`. `src/` is untouched this round and `git status` is clean.",
+   "Needs a config change the loop can't make: the function's 12-byte handler table D_801A8788 belongs to its file's .rodata, but config/ff8.yaml gives 0x8788 onwards to a bin segment, so C here emits the table twice. All 40 instructions matched apart from that relocation. 242 byte-identical copies in other effect overlays have the same layout."
+  ],
+  "status": "skipped",
+  "updated": "2026-12-15"
  }
 }

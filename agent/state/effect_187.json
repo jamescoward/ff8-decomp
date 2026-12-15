@@ -1,0 +1,12 @@
+{
+ "asm/ovl/effect_187/nonmatchings/effect_187/func_8019B7CC": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "fable",
+  "notes": [
+   "Writes a position for a battle effect slot into the SVECTOR passed as the fourth argument. If the slot's flag 0x02 is clear it copies the slot's own position and returns -1; otherwise it picks a joint of the slot's skeleton (indices from 0xF0 up are looked up in a table in the skeleton, where bit 0x80 forces the scale argument to ONE), transforms a vector with z = the joint's unk002 scaled by the third argument through the joint's matrix using a temporary buffer from func_800B3698, and returns 0."
+  ],
+  "status": "matched",
+  "updated": "2026-12-15"
+ }
+}

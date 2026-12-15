@@ -1,0 +1,52 @@
+{
+ "asm/ovl/effect_243/nonmatchings/effect_243/func_801A3410": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "fable",
+  "notes": [
+   "Takes the struct that the global pointer D_801CCF78 points at and copies its three s16 values at offsets 0x52, 0x56 and 0x5A into the three consecutive s16 fields at 0x8C, 0x8E and 0x90. It takes no arguments, returns nothing, and is called from 13 other functions in this overlay."
+  ],
+  "status": "matched",
+  "updated": "2026-12-15"
+ },
+ "asm/ovl/effect_243/nonmatchings/effect_243/func_801A64F4": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "fable",
+  "notes": [
+   "Reads the s16 at index 1 of the record that D_801CCF7C points to and advances D_801CCF7C by that many bytes. The `u8 *` cast is needed because the add is unscaled, and it carries a short comment saying so."
+  ],
+  "status": "matched",
+  "updated": "2026-12-15"
+ },
+ "asm/ovl/effect_243/nonmatchings/effect_243/func_801A703C": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "fable",
+  "notes": [
+   "Advances the global pointer D_801CCF7C by one s16 (2 bytes) and returns nothing. No caller shows up by name in the effect_243 asm; the matched neighbour func_801A7178 advances the same pointer by two s16."
+  ],
+  "status": "matched",
+  "updated": "2026-12-15"
+ },
+ "asm/ovl/effect_243/nonmatchings/effect_243/func_801A7178": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "fable",
+  "notes": [
+   "The function advances the pointer stored in D_801CCF7C by 4 bytes and does nothing else. Nothing in the split asm calls it or points at it, so I could not see its caller; other functions in the overlay read 16-bit values at offset 2 from the same pointer before advancing it by 2 or 4 bytes."
+  ],
+  "status": "matched",
+  "updated": "2026-12-15"
+ },
+ "asm/ovl/effect_243/nonmatchings/effect_243/func_801AB0B4": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "fable",
+  "notes": [
+   "Passes the byte at offset 0x42 of the record D_801CCF60 points to into func_801A10EC, then advances the s16 pointer D_801CCF7C by one element (2 bytes). func_801A10EC searches the 0xFF-terminated byte list at D_801CD008 for an entry whose low 7 bits equal that value and removes it by shifting the rest down."
+  ],
+  "status": "matched",
+  "updated": "2026-12-15"
+ }
+}

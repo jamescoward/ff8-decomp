@@ -1,0 +1,12 @@
+{
+ "asm/ovl/effect_033/nonmatchings/effect_033_5FEC/effectEmitterStep": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "fable",
+  "notes": [
+   "Steps one emitter: when its field at 0x62 is zero it calls effectEmitterSetup (with no argument, the emitter is still in $a0) and increments that field, then for kind 3 calls effectEmitterOnOwner and for kind 4 effectEmitterSlide. It then calls func_801A6B18, increments the counter at 0x60 and calls func_801A5FEC, all on the same emitter; effectListRun calls it."
+  ],
+  "status": "matched",
+  "updated": "2026-12-15"
+ }
+}
