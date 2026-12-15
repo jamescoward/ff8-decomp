@@ -443,14 +443,23 @@
   "updated": "2026-11-28"
  },
  "asm/ovl/battle/nonmatchings/bc_object10/func_800B921C": {
-  "attempts": 1,
+  "attempts": 2,
   "best_diff": 0,
-  "model": "deepseek-v4.1-flash",
-  "notes": [
-   "none, matched."
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": 0,
+    "date": "2026-12-15",
+    "status": "matched"
+   }
   ],
-  "status": "stuck",
-  "updated": "2026-12-02"
+  "model": "fable",
+  "notes": [
+   "none, matched.",
+   "It builds three six-entry tables from the bytes at arg1: a CLUT word `(byte + 0xE0) << 6`, a texture-page number, and a 0 or 0x80 row bit. It then walks every mesh part reached through the offset list at arg0 and, for each triangle and quad whose CLUT sits in VRAM rows 0xE0 to 0xEF left of x 0x100, rewrites the CLUT word, the low five bits of the texture-page word and the top bit of each V coordinate from those tables. Its only caller is func_800B9518, which passes the table of slots it has just moved those CLUTs into."
+  ],
+  "status": "matched",
+  "updated": "2026-12-15"
  },
  "asm/ovl/battle/nonmatchings/bc_object10/func_800B9518": {
   "attempts": 3,
