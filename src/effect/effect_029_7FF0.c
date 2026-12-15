@@ -7,6 +7,10 @@
 #include "effect.h"
 #include "effect/lib/bankclear.h"
 #include "effect/lib/drawscript.h"
+#include "effect/lib/entity.h"
+
+// Not static yet: gcc warns about a static function with no C body, and this one is still asm.
+s32 func_801A82B8(EffectEntity *entity);
 
 static void func_801A7FF0(EffectEntity *entity) {
     EffectDrawScript *script = (EffectDrawScript *)entity;
@@ -52,7 +56,11 @@ static void func_801A83A8(EffectEntity *entity) {
 
 INCLUDE_ASM("asm/ovl/effect_029/nonmatchings/effect_029_7FF0", func_801A83BC);
 
-INCLUDE_ASM("asm/ovl/effect_029/nonmatchings/effect_029_7FF0", func_801A842C);
+static void func_801A842C(EffectEntity *entity) {
+    entity->unk063 = 1;
+    effectSpawnTask(&D_801D1EDC, func_801A82B8, 88, entity);
+    entity->pc++;
+}
 
 static void func_801A8484(EffectEntity *entity) {
     if (entity->unk063 != 0) {
