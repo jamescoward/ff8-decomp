@@ -230,7 +230,7 @@ def main():
             # Names need a human to verify them in the running game.
             if text.startswith("\0REMOVED "):
                 old = text[len("\0REMOVED "):]
-                if not re.match(r"\s*(func|D|jtbl|L)_[0-9A-Fa-f]+\b", old):
+                if not re.match(r"\s*((func|D|jtbl|L)_[0-9A-Fa-f]+\b|//|$)", old):
                     errors.append((path, n, "verified name removed or changed: " + old.strip()))
             elif not re.match(r"\s*((func|D|jtbl|L)_[0-9A-Fa-f]+\s*=|//|$)", text) and not (
                     re.match(r"config/symbols\.effect_\d+\.txt$", path)

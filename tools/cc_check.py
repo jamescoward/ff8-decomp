@@ -8,8 +8,9 @@ gives it (PSYQ43_SRCS, NO_G0_SRCS, G4_SRCS, O0_SRCS). It doesn't assemble or lin
 asm the C includes isn't needed. That makes it safe to run in CI on any pull request.
 
 Files with NON_MATCHING code are compiled a second time with -DNON_MATCHING. An effect
-overlay's file gets its overlay's include/effect/params directory, and the shared
-src/effect/lib files are compiled once for every params directory.
+overlay's file gets its overlay's include/effect/params directory. A shared src/effect/lib
+file is compiled with the params directory of each overlay whose config links it, once for
+every different effect_params.h among them.
 """
 import argparse
 import os
@@ -36,7 +37,32 @@ def makefile_lists():
     return lists
 
 
-def jobs_for(path, lists, params_dirs):
+def lib_params_dirs():
+    """For each src/effect/lib file, the params directories it has to compile with: those of
+    the overlays that list it in config/ff8.yaml, one per different effect_params.h, and no
+    directory when an overlay that links it has none."""
+    out = {}
+    seen = {}
+    effect = None
+    for line in open(os.path.join(ROOT, "config/ff8.yaml")):
+        m = re.match(r"- name: (\S+)", line)
+        if m:
+            effect = m.group(1)
+            continue
+        m = re.match(r"\s*- \[0x[0-9A-Fa-f]+, c, (lib/\w+)\]", line)
+        if not m or not effect or not effect.startswith("effect_"):
+            continue
+        path = "src/effect/%s.c" % m.group(1)
+        d = os.path.join("include/effect/params", effect)
+        header = os.path.join(ROOT, d, "effect_params.h")
+        text = open(header).read() if os.path.exists(header) else None
+        if text not in seen.setdefault(path, set()):
+            seen[path].add(text)
+            out.setdefault(path, []).append([d] if text is not None else [])
+    return out
+
+
+def jobs_for(path, lists, lib_dirs):
     """Each (cc1, flags, include dirs, defines) a file has to compile under."""
     cc1 = CC1["psyq43"] if path in lists["PSYQ43_SRCS"] else CC1["psyq41"]
     if path in lists["O0_SRCS"]:
@@ -49,7 +75,7 @@ def jobs_for(path, lists, params_dirs):
         flags = ["-O2", "-G0"]
 
     if path.startswith("src/effect/lib/"):
-        includes = [[d] for d in params_dirs]
+        includes = lib_dirs.get(path, [[]])
     else:
         m = re.match(r"(effect_\d+)", os.path.basename(path))
         own = os.path.join("include/effect/params", m.group(1)) if m else None
@@ -85,10 +111,9 @@ def main():
     files = subprocess.run(["git", "ls-files", "src/*.c"], cwd=ROOT, capture_output=True,
                            text=True, check=True).stdout.split()
     lists = makefile_lists()
-    params_dir = os.path.join(ROOT, "include/effect/params")
-    params_dirs = sorted(os.path.join("include/effect/params", d) for d in os.listdir(params_dir))
+    lib_dirs = lib_params_dirs()
 
-    work = [(f, *job) for f in files for job in jobs_for(f, lists, params_dirs)]
+    work = [(f, *job) for f in files for job in jobs_for(f, lists, lib_dirs)]
     with ThreadPoolExecutor(max_workers=args.j) as pool:
         failures = [r for r in pool.map(lambda w: compile_one(*w), work) if r]
 
