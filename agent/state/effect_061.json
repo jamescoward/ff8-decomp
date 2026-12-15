@@ -9,6 +9,16 @@
   "status": "matched",
   "updated": "2026-12-15"
  },
+ "asm/ovl/effect_061/nonmatchings/effect_061/effectMatrixRotX": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "fable",
+  "notes": [
+   "It takes a scratch block from func_800B3698, fills it with the sine and cosine of the angle and a rotation matrix about the X axis built from them, multiplies the caller's matrix by that matrix in place with the GTE, and releases the block with func_800B36B8."
+  ],
+  "status": "matched",
+  "updated": "2026-12-15"
+ },
  "asm/ovl/effect_061/nonmatchings/effect_061/effectMatrixRotY": {
   "attempts": 1,
   "best_diff": 0,
