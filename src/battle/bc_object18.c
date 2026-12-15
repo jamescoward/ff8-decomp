@@ -2,8 +2,10 @@
 #include "gamestate.h"
 #include "battle.h"
 #include "battle/bc_object1.h"
+#include "battle/bc_object3.h"
 #include "battle/bc_object4.h"
 #include "battle/bc_object16.h"
+#include "battle/bc_object17.h"
 #include "battle/bc_object18.h"
 #include "battle/bc_object21.h"
 #include "btl_anim.h"
@@ -16,16 +18,8 @@ extern u8 D_80102E70[];
 extern u8 D_80102E78[];
 extern u8 D_80103240[];
 extern u8 D_8007873E[];
-void func_800D0760(s32, s32, s32, s32);
-void func_800D18B0(void);
-void func_800D3044(s32, s32);
-void func_800D3164(void);
-void func_800D1A20(void);
-void func_800D2F14(void);
 void func_800D33F8(void);
 void func_800D3A00(s32 arg0, s32 arg1);
-void func_800A5F24(s32, s32);
-void func_800A2360(s32);
 s32 func_800D5F98(void);
 
 typedef struct {
@@ -48,9 +42,7 @@ typedef struct {
 #define FUNC_800D33F8_UNK199 0x199
 #define FUNC_800D33F8_UNK155 0x155
 
-#ifndef NON_MATCHING
 TSPRT *func_800D568C(u32 *arg0, TSPRT *arg1, D_80103308_Struct *arg2);
-#endif
 
 typedef struct {
     /** 0x0 */ union {
@@ -64,23 +56,6 @@ typedef struct {
 } D_80102F30_Struct;
 
 extern D_80102F30_Struct D_80102F30;
-
-typedef struct {
-    /** 0x00 */ u8 pad00[0xC];
-    /** 0x0C */ u32 unkC;
-    /** 0x10 */ u32 unk10;
-    /** 0x14 */ u8 pad14[0x35];
-    /** 0x49 */ u8 unk49;
-    /** 0x4A */ u8 pad4A[8];
-    /** 0x52 */ u8 unk52;
-    /** 0x53 */ u8 unk53;
-    /** 0x54 */ u8 pad54[0x18];
-} D_80103420_Struct;
-
-extern D_80103420_Struct D_80103420[];
-
-TSPRT *func_800D1F70(u32 *arg0, TSPRT *arg1, D_80103420_Struct *arg2, s32 arg3, s32 arg4);
-TSPRT *func_800D2044(u32 *arg0, TSPRT *arg1, D_80103420_Struct *arg2, s32 arg3, s32 arg4);
 
 #define FUNC_800D5580_FLAG_2C_2 0x02
 #define FUNC_800D5580_FLAG_3_2 0x02
@@ -291,17 +266,18 @@ static TSPRT *func_800D3734(u32 *arg0, TSPRT *arg1, func_800D3734_arg2 *arg2, s3
  * then calls func_800D1A20.
  */
 void func_800D325C(void) {
-    s32 ptr = (s32)D_80103420;
+    // Walks a pointer because indexing D_80103420 loads its address after the first call.
+    D_80103420_Struct *entry = D_80103420;
     s32 i;
+
     func_800D18B0();
-    i = 0;
-    do {
-        func_800D3044(ptr, i);
-        i++;
-        ptr += 0x6C;
-    } while (i < 3);
+    for (i = 0; i < 3; i++) {
+        func_800D3044(entry, i);
+        entry++;
+    }
     func_800D3164();
-    func_800D5C28(7, func_800D1A20, func_800D2F14, NULL);
+    // The handlers in this table don't share a signature, so this one is cast to the table's.
+    func_800D5C28(7, func_800D1A20, (void (*)())func_800D2F14, NULL);
     func_800D5D08(7, 2);
     func_800D1A20();
 }
@@ -799,22 +775,16 @@ INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object18", func_800D4134);
  *
  * @param a0 Base pointer to structure.
  */
-void func_800D422C(s32 a0) {
-    register s32 i asm("$2") = 0xF;
-    register s32 ptr asm("$3") = a0 + 0xF;
-    do {
-        *(u8 *)(ptr + 0x54) = 0;
-        i--;
-        ptr--;
-    } while (i >= 0);
-    i = 3;
-    ptr = a0 + 3;
-    do {
-        *(u8 *)(ptr + 0x64) = 0;
-        i--;
-        ptr--;
-    } while (i >= 0);
-    *(u8 *)(a0 + 0x68) = 0;
+void func_800D422C(D_80103420_Struct *a0) {
+    s32 i;
+
+    for (i = 0; i < 16; i++) {
+        a0->unk54[i] = 0;
+    }
+    for (i = 0; i < 4; i++) {
+        a0->unk64[i] = 0;
+    }
+    a0->unk68 = 0;
 }
 
 /**
@@ -825,7 +795,7 @@ void func_800D422C(s32 a0) {
  *
  * @param a0 Base pointer passed through to func_800D422C.
  */
-void func_800D4264(s32 a0) {
+void func_800D4264(D_80103420_Struct *a0) {
     if ((g_gameState.config.flags & CONFIG_CURSOR) == 0) {
         func_800D422C(a0);
     }
@@ -913,7 +883,7 @@ INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object18", func_800D5580);
 #endif
 
 #ifdef NON_MATCHING
-static TSPRT *func_800D568C(u32 *arg0, TSPRT *arg1, D_80103308_Struct *arg2) {
+TSPRT *func_800D568C(u32 *arg0, TSPRT *arg1, D_80103308_Struct *arg2) {
     func_800D568C_scratch *spad;
     s32 count;
     s32 x;

@@ -239,24 +239,6 @@ typedef struct func_800D1E74_arg2 {
     /** 0x3F */ u8 pad3F;
 } func_800D1E74_arg2;
 
-typedef struct func_800D1F70_arg2 {
-    /** 0x00 */ u8 pad0[8];
-    /** 0x08 */ s16 unk8;
-    /** 0x0A */ s16 unkA;
-    /** 0x0C */ u32 unkC;
-    /** 0x10 */ u8 pad10[4];
-    /** 0x14 */ func_800D1940_view unk14[2];
-} func_800D1F70_arg2;
-
-typedef struct func_800D2044_arg2 {
-    /** 0x00 */ u8 pad0[8];
-    /** 0x08 */ u16 unk8;
-    /** 0x0A */ u16 unkA;
-    /** 0x0C */ u32 unkC;
-    /** 0x10 */ u8 pad10[4];
-    /** 0x14 */ func_800D1940_view unk14[2];
-} func_800D2044_arg2;
-
 typedef struct {
     /** 0x00 */ u8 pad0[0xA];
     /** 0x0A */ u8 unkA;
@@ -1224,7 +1206,7 @@ INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object17", func_800D1E74);
 #endif
 
 #ifdef NON_MATCHING
-TSPRT *func_800D1F70(u32 *arg0, TSPRT *arg1, func_800D1F70_arg2 *arg2, s32 arg3, s32 arg4) {
+TSPRT *func_800D1F70(u32 *arg0, TSPRT *arg1, D_80103420_Struct *arg2, s32 arg3, s32 arg4) {
     func_800D1F70_scratch *spad;
     func_800D1940_view *entry;
     s32 value;
@@ -1256,7 +1238,7 @@ INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object17", func_800D1F70);
 #endif
 
 #ifdef NON_MATCHING
-TSPRT *func_800D2044(u32 *arg0, TSPRT *arg1, func_800D2044_arg2 *arg2, s32 arg3, s32 arg4) {
+TSPRT *func_800D2044(u32 *arg0, TSPRT *arg1, D_80103420_Struct *arg2, s32 arg3, s32 arg4) {
     func_800D2044_scratch *spad;
     func_800D1940_view *entry;
     s32 x;

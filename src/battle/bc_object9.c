@@ -28,9 +28,6 @@ extern u8 D_800EE490[];
 // func_800C26B0 is declared here because bc_object12.h is shared with every effect overlay.
 void func_800C26B0(BattleEffectSlot *arg0);
 
-// func_800BD1B4 is declared here because bc_object11.h is shared with every effect overlay.
-void func_800BD1B4(struct EffectAttachment *arg0, MATRIX *arg1);
-
 #define FUNC_800B2A38_FLAG_1 0x1
 #define FUNC_800B2B68_FLAG_2 0x2
 #define FUNC_800B2D0C_UNK3 3

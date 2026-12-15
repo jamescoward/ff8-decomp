@@ -21,6 +21,8 @@ Reported (the PS1 build matches either way; a port compiled from src/ does not):
   RETURN    declaration and definition disagree on void, pointer or integer return.
   NPARAMS   different parameter counts (variadic and unprototyped `()` declarations excepted).
   PARAM     a parameter is a pointer on one side and an integer on the other.
+  POINTEE   a parameter or return value points at one struct type on one side and another on
+            the other, so the two sides read the same memory through different layouts.
   CONFLICT  a declaration and the definition in the same file differ in any type. A modern
             compiler rejects these as conflicting types.
   ERROR     cc1 rejected a file, so its other checks are incomplete.
@@ -174,6 +176,18 @@ def norm(t):
     return SPELLINGS.get(t, t)
 
 
+def pointee(t):
+    """The struct or typedef a pointer type points at, or None for a pointer to void, to an
+    integer or to a function, and for anything that isn't a pointer."""
+    t = norm(t)
+    if "*" not in t or "(" in t:
+        return None
+    base = norm(t.replace("*", " "))
+    if base == "void" or base in INTS or base in SPELLINGS.values() or kind(base) == ("int", 32, True):
+        return None
+    return base if isinstance(kind(base), tuple) and kind(base)[0] == "type" else None
+
+
 _COLLECTED = {}
 
 
@@ -293,6 +307,8 @@ def main(argv=None):
                     if not typedef or "void" in (kr, kd):
                         add("RETURN", key, "%s: returns '%s' vs '%s'" % (where, ret, dret))
                         continue
+                if pointee(ret) and pointee(dret) and pointee(ret) != pointee(dret):
+                    add("POINTEE", key, "%s: returns '%s' vs '%s'" % (where, ret, dret))
                 if args.types and kr != kd and isinstance(kr, tuple) and isinstance(kd, tuple):
                     print("TYPE     %s: returns '%s' vs '%s'" % (where, ret, dret))
                 if params is None or dparams is None or variadic or dvar:
@@ -305,6 +321,10 @@ def main(argv=None):
                     ints = all(k == "ptr" or (isinstance(k, tuple) and k[0] == "int") for k in (ka, kc))
                     if (ka == "ptr") != (kc == "ptr") and ints:
                         add("PARAM", key + " %d" % (i + 1),
+                            "%s: param %d '%s' vs '%s'" % (where, i + 1, a, c))
+                    elif ka == kc == "ptr" and pointee(param_type(a)) and pointee(param_type(c)) \
+                            and pointee(param_type(a)) != pointee(param_type(c)):
+                        add("POINTEE", key + " %d" % (i + 1),
                             "%s: param %d '%s' vs '%s'" % (where, i + 1, a, c))
                     elif args.types and ka != kc and isinstance(ka, tuple) and isinstance(kc, tuple) \
                             and ka[0] == kc[0] == "int":
