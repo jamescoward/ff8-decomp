@@ -256,6 +256,27 @@ Port hazards no checker models, most likely first: uninitialised locals read on 
 calls with the wrong argument count hidden by implicit declarations; enum size on 3DS
 (`port/Makefile` has no `-fno-short-enums`; unconfirmed); narrow returns seen as `int`.
 
+### Dedup (done for now; #97, #100, #103 merged)
+
+Effect functions still asm: 32886 at the start, 31680 now. Groups with no C anywhere: 5305.
+`lib/particlestep`, `lib/list`, `lib/bankclear` and `lib/rot` are linked into the overlays that
+carry them. `pick.py` passes a `near_copy_of` hint, and `propagate.py` brings prototypes along
+and undoes copies that add portability findings.
+
+For the effects lane: `python3 tools/dedup/runs.py` lists runs of functions that appear in the
+same order in many overlays (857 runs, 28211 functions still asm). The biggest are one family
+of 47 to 56 overlays based at 0x80190000 (effect_006, 018, 075, 077 and others), about 13500
+asm functions with almost no C. The best first target is the run of 23 functions at effect_006
+`0x80190000`, carried by 56 overlays: match it in one overlay, move it to a new
+`src/effect/lib` file with placeholder names, then spread it with
+`python3 tools/dedup/share_lib.py convert`. Six of its functions already matched in scratch
+work that was not landed: `handoff/dedup/e006.patch` and `effect_006.c.wip` on this branch
+(against the tree before #100).
+
+Left: `propagate.py` was cut off at effect_204 (run it for effect_204 to effect_345);
+`lib/common` (263 copies) needs its primitive-cursor symbol split in two before it can be
+linked; `lib/pose`, `lib/strands`, `lib/spawn` and `lib/drawscript` have real code variants.
+
 ## Next, in order
 
 1. Finish the fixes, open their pull request, merge on green CI.

@@ -1,0 +1,276 @@
+diff --git a/include/battle/bc_object13.h b/include/battle/bc_object13.h
+index a57a465..9a60af6 100644
+--- a/include/battle/bc_object13.h
++++ b/include/battle/bc_object13.h
+@@ -24,6 +24,12 @@ void func_800C4764(u8 *sequence, s32 arg1, s32 arg2);
+ 
+ void func_800C4784(u8 *sequence, s32 arg1, SVECTOR *arg2);
+ 
++extern u8 D_800F1B7C[];
++
++void func_800C49A8(s32 a0, u8 *a1);
++
++void func_800C4A00(s32 a0, s32 a1, s32 a2);
++
+ s32 func_800C2CBC(s32 arg0, void *arg1, void *arg2, void *arg3);
+ 
+ s32 func_800C2C28(u8 *arg0);
+diff --git a/src/battle/bc_object13.c b/src/battle/bc_object13.c
+index 4b46e70..9e2a05e 100644
+--- a/src/battle/bc_object13.c
++++ b/src/battle/bc_object13.c
+@@ -50,7 +50,6 @@ typedef struct {
+ extern D_800F1AB0_Type D_800F1AB0[];
+ extern s32 D_800F1B70;
+ extern s32 D_800F1B74;
+-extern u8 D_800F1B7C[];
+ extern s32 D_800F1B78;
+ extern s32 D_800F1B80;
+ extern s16 D_800F0290[];
+diff --git a/src/effect/effect_006.c b/src/effect/effect_006.c
+index 3e914b7..454de0e 100644
+--- a/src/effect/effect_006.c
++++ b/src/effect/effect_006.c
+@@ -3,20 +3,131 @@
+  * @brief Leviathan Summon (Tsunami)
+  */
+ #include "common.h"
++#include "effect.h"
++#include "psxsdk/libc.h"
++#include "psxsdk/libetc.h"
++#include "psxsdk/libgpu.h"
++#include "psxsdk/libgte.h"
++#include "snd_init.h"
++
++#define D_801A7588_UNK4A_8000 0x8000
++
++typedef struct {
++    /** 0x00 */ s16 unk0;
++    /** 0x02 */ u8 unk2[0x61 - 0x02];
++    /** 0x61 */ u8 unk61;
++    /** 0x62 */ u8 unk62[0xA3 - 0x62];
++    /** 0xA3 */ u8 unkA3;
++    /** 0xA4 */ u8 unkA4[0xB0 - 0xA4];
++    /** 0xB0 */ u8 *unkB0;
++    /** 0xB4 */ s32 unkB4;
++    /** 0xB8 */ s32 unkB8;
++    /** 0xBC */ s32 unkBC;
++    /** 0xC0 */ s32 unkC0;
++    /** 0xC4 */ s32 *unkC4;
++} D_801A758C_Data;
++
++typedef struct {
++    /** 0x00 */ u8 unk0[0x18];
++    /** 0x18 */ s32 unk18;
++} D_801A7020_Data;
++
++typedef struct {
++    /** 0x00 */ u8 unk0[0xC8];
++    /** 0xC8 */ u16 unkC8;
++} D_801A75A0_Data;
++
++typedef struct D_801A7588_Data {
++    /** 0x00 */ void *unk0;
++    /** 0x04 */ struct D_801A7588_Data *unk4;
++    /** 0x08 */ D_801A758C_Data *unk8;
++    /** 0x0C */ s32 unkC;
++    /** 0x10 */ s32 unk10;
++    /** 0x14 */ s32 unk14;
++    /** 0x18 */ s32 unk18;
++    /** 0x1C */ u8 unk1C[0x3E - 0x1C];
++    /** 0x3E */ u16 unk3E;
++    /** 0x40 */ u8 unk40[0x4A - 0x40];
++    /** 0x4A */ u16 unk4A;
++    /** 0x4C */ u8 unk4C[0x80 - 0x4C];
++} D_801A7588_Data;
++
++typedef struct {
++    /** 0x000 */ u8 unk0[0x100];
++    /** 0x100 */ D_801A7588_Data unk100;
++} D_801A7584_Data;
++
++extern D_801A7588_Data D_801A3200;
++extern D_801A7584_Data *D_801A7584;
++extern D_801A7588_Data *D_801A7588;
++extern D_801A758C_Data *D_801A758C;
++extern s32 D_801A7590;
++extern s32 D_801A7594;
++extern s32 D_801A7598;
++extern s32 D_801A759C;
++extern D_801A75A0_Data *D_801A75A0;
++extern s16 *D_801A75A4;
++extern D_801A7020_Data *D_801A7020[];
++extern u8 D_801A846C;
++
++void func_8019008C(s32 arg0);
++void func_801900DC(void);
++void func_80190184(void);
++void func_80190214(void);
++void func_80190234(void);
++s32 func_80190B44(s32 arg0);
+ 
+ INCLUDE_ASM("asm/ovl/effect_006/nonmatchings/effect_006", func_80190000);
+ 
+-INCLUDE_ASM("asm/ovl/effect_006/nonmatchings/effect_006", func_8019008C);
++void func_8019008C(s32 arg0) {
++    func_80190184();
++    D_801A758C->unkC0 = arg0;
++    D_801A758C->unkBC = 0;
++    func_801900DC();
++    func_80190234();
++    func_80190214();
++}
+ 
+-INCLUDE_ASM("asm/ovl/effect_006/nonmatchings/effect_006", func_801900DC);
++void func_801900DC(void) {
++    D_801A758C->unk0 = 0x5C00;
++}
+ 
+-INCLUDE_ASM("asm/ovl/effect_006/nonmatchings/effect_006", func_801900F0);
++void func_801900F0(void) {
++    ResetCallback();
++    PadInit(0);
++    ResetGraph(0);
++}
++
++void func_80190120(void) {
++    if (D_801A758C->unk0 & 0x8000) {
++        ResetCallback();
++        PadInit(0);
++        ResetGraph(0);
++        InitGeom();
++        srand(1);
++    }
++    func_80190234();
++}
+ 
+-INCLUDE_ASM("asm/ovl/effect_006/nonmatchings/effect_006", func_80190120);
++void func_80190184(void) {
++    D_801A7584_Data *buf = func_800B3698(sizeof(D_801A7584_Data));
++    D_801A7588_Data *data;
+ 
+-INCLUDE_ASM("asm/ovl/effect_006/nonmatchings/effect_006", func_80190184);
++    buf->unk100.unk0 = buf;
++    D_801A7584 = buf;
++    data = &buf->unk100;
++    data->unk4 = data;
++    D_801A7588 = data;
++    D_801A758C = data->unk8 = D_801A3200.unk8;
++    D_801A7590 = data->unkC = D_801A3200.unkC;
++    D_801A7594 = data->unk10 = D_801A3200.unk10;
++    D_801A7598 = data->unk14 = D_801A3200.unk14;
++    D_801A759C = data->unk18 = D_801A3200.unk18;
++}
+ 
+-INCLUDE_ASM("asm/ovl/effect_006/nonmatchings/effect_006", func_80190214);
++void func_80190214(void) {
++    func_800B36B8(sizeof(D_801A7584_Data));
++}
+ 
+ INCLUDE_ASM("asm/ovl/effect_006/nonmatchings/effect_006", func_80190234);
+ 
+@@ -26,17 +137,52 @@ INCLUDE_ASM("asm/ovl/effect_006/nonmatchings/effect_006", func_80190600);
+ 
+ INCLUDE_ASM("asm/ovl/effect_006/nonmatchings/effect_006", func_80190608);
+ 
+-INCLUDE_ASM("asm/ovl/effect_006/nonmatchings/effect_006", func_80190850);
++s32 func_80190850(void) {
++    return D_801A758C->unk61 & 1;
++}
++
++void func_80190868(void) {
++    func_800C4764((u8 *)D_801A758C->unkC4 + D_801A758C->unkC4[D_801A7588->unk4A >> 9],
++                  D_801A75A4[1], 0x80);
++    D_801A75A4 += 2;
++}
++
++void func_801908D8(void) {
++    s32 sequence;
++    u8 *done;
+ 
+-INCLUDE_ASM("asm/ovl/effect_006/nonmatchings/effect_006", func_80190868);
++    if (D_801A846C == 0) {
++        sequence = func_80190B44((D_801A7588->unk4A >> 9) & 0xF);
++        done = &D_801A758C->unkA3;
++        if (D_801A7588->unk4A & D_801A7588_UNK4A_8000) {
++            D_800F1B7C[0] = 0;
++        }
++        func_800C49A8(sequence, done);
++        D_801A75A4++;
++    } else {
++        D_801A7588->unk3E = D_801A75A0->unkC8;
++    }
++}
+ 
+-INCLUDE_ASM("asm/ovl/effect_006/nonmatchings/effect_006", func_801908D8);
++void func_8019098C(void) {
++    if (D_801A758C->unkA3 == 0) {
++        D_801A7588->unk3E = D_801A75A0->unkC8;
++    } else {
++        D_801A75A4++;
++    }
++}
+ 
+-INCLUDE_ASM("asm/ovl/effect_006/nonmatchings/effect_006", func_8019098C);
++void func_801909DC(void) {
++    func_800C4A00(0x80, 1, D_801A7588->unk4A >> 9);
++    D_801A75A4++;
++}
+ 
+-INCLUDE_ASM("asm/ovl/effect_006/nonmatchings/effect_006", func_801909DC);
++void func_80190A20(void) {
++    s32 word = D_801A7588->unk4A;
+ 
+-INCLUDE_ASM("asm/ovl/effect_006/nonmatchings/effect_006", func_80190A20);
++    sndCmd21(0, (word >> 9) & 0xF);
++    D_801A75A4++;
++}
+ 
+ void func_80190A64(void) {
+ }
+@@ -44,11 +190,42 @@ void func_80190A64(void) {
+ void func_80190A6C(void) {
+ }
+ 
+-INCLUDE_ASM("asm/ovl/effect_006/nonmatchings/effect_006", func_80190A74);
++void func_80190A74(void) {
++    s32 arg = D_801A75A4[1];
+ 
+-INCLUDE_ASM("asm/ovl/effect_006/nonmatchings/effect_006", func_80190AD8);
++    if (D_801A7588->unk4A & D_801A7588_UNK4A_8000) {
++        sndCmdC1(0, arg, 0);
++    } else {
++        func_8009B0F8(arg);
++    }
++    D_801A75A4 += 2;
++}
++
++void func_80190AD8(void) {
++    if (D_801A7588->unk4A & D_801A7588_UNK4A_8000) {
++        sndDisableReverb(2);
++        sndDisableReverb(3);
++    } else {
++        sndEnableReverb(2);
++        sndEnableReverb(3);
++    }
++    D_801A75A4++;
++}
+ 
+-INCLUDE_ASM("asm/ovl/effect_006/nonmatchings/effect_006", func_80190B44);
++s32 func_80190B44(s32 arg0) {
++    u8 index = D_801A758C->unkB0[arg0];
++    s32 *base;
++    s32 sequence;
++
++    if (index != 0xFF) {
++        // The sound calls take the address of a sequence as a word.
++        base = (s32 *)((u8 *)D_801A7020[index] + D_801A7020[index]->unk18);
++        sequence = base[arg0] + (s32)base;
++    } else {
++        sequence = D_801A758C->unkB8;
++    }
++    return sequence;
++}
+ 
+ INCLUDE_ASM("asm/ovl/effect_006/nonmatchings/effect_006", func_80190BAC);
+ 
