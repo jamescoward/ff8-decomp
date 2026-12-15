@@ -25,11 +25,11 @@ the port's path through the emulator traces or the link's list.
 
 10 attempts on 8 functions, all by fable. Matched 4: func_800DA650 and func_800D4134 (both
 stuck in earlier runs), func_800B921C (0x2FC, stuck before) and func_800C4D70 (0x418).
-NON_MATCHING 1: func_800D674C, a `$gp` scratchpad function that cannot match. Stuck 3, each
+NON_MATCHING 1: func_800D674C, a `$gp` scratchpad function that cannot match. Stuck 4, each
 with C that already compiles to the original bytes but ran out of rounds on review or the
 warning check: func_800ACF84 (0x520, two attempts), func_800B44D8 (0x448), func_800C02D4
 (0x4AC) and func_800C4B78 (0x1F8). By size: under 0x100, 2 of 2 matched; 0x100 to 0x300, 1 of
-2; larger, 1 of 4.
+2; larger, 1 of 4. Functions on the port's path with no C after this batch: 86.
 
 Why rounds were lost: prototypes kept in the .c file where including the owner's header
 changes another function's code (func_800ACF84), host-compiler warnings in older functions of
