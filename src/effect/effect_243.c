@@ -35,7 +35,9 @@ s32 func_801A0600(void) {
 
 INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A0608);
 
-INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A0850);
+s32 func_801A0850(void) {
+    return D_801CCF64->unk61 & D_801CCF64_STRUCT_UNK61_FLAG_1;
+}
 
 INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A0868);
 
