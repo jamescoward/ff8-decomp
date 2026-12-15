@@ -378,11 +378,19 @@ def asm_stamp():
     return (st.st_ino, st.st_mtime_ns)
 
 
+def pick_next(cmd):
+    """pick.py's answer, or stop with its own message when it refuses."""
+    result = run(cmd, capture_output=True)
+    if result.returncode:
+        sys.exit("pi_pilot: %s" % result.stderr.strip())
+    return result.stdout
+
+
 def pick_function(key):
     cmd = ["python3", "tools/agent/pick.py", "next", "--count", "50"]
     if key:
         cmd += ["--key", key, "--include-suspects"]
-    items = json.loads(run(cmd, capture_output=True, check=True).stdout)
+    items = json.loads(pick_next(cmd))
     if key:
         if not items:
             sys.exit("pi_pilot: %s is not in the backlog, or is already matched or in progress" % key)
@@ -1182,7 +1190,7 @@ def batch_candidates(seen, lane):
     cmd = ["python3", "tools/agent/pick.py", "next", "--count", "50"]
     if lane:
         cmd += ["--lane", lane]
-    out = run(cmd, capture_output=True, check=True).stdout
+    out = pick_next(cmd)
     for item in json.loads(out):
         if item["key"] not in seen and not item["needs_split"]:
             return item

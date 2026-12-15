@@ -157,8 +157,10 @@ for o in $(sed -n 's/^- name: \(effect_[0-9]*\)$/\1/p' config/ff8.yaml); do [ -d
 python3 tools/dedup/fingerprint.py
 ```
 
-If the survey fails, write that in the run log and carry on without it: `pick.py` then offers
-every function as before.
+`make full` deletes `build/`, so run both lines again after it. Without the survey `pick.py
+next` and the driver stop instead of offering an effect overlay function, because every copy
+of a function would then go to a worker of its own. If the survey itself fails, write that in
+the run log and pass `--no-survey` to `pick.py next`.
 
 ## 3. Work through functions
 
@@ -355,7 +357,9 @@ Never run two drivers at once in one session. Other lanes run in sessions of the
 Effect overlays carry many byte-identical copies of the same functions
 (`docs/dedup-phase0.md`). `tools/dedup/fingerprint.py` groups them into
 `build/dedup/groups.json`. While that file exists, `pick.py next` offers one function per
-group, with `"copies"`: how many copies are still asm, all covered by matching that one. A
+group, with `"copies"`: how many copies are still asm, all covered by matching that one. Once
+a copy is matched, the group's other copies are left out until the next survey, and
+`propagate.py` fills them in at Finish. A
 function whose copy already has C comes with `"copy_of"` naming it, and `"copy_note"` saying
 why `tools/dedup/propagate.py` couldn't just copy it (usually a prototype or type the target
 overlay lacks). The worker starts from that C (`agent/worker.md`). A function with no such
