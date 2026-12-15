@@ -23,6 +23,7 @@
 #include "psxsdk/libetc.h"
 #include "btl_anim_packet.h"
 #include "party_stats.h"
+#include "render.h"
 
 /*
  * Foreign symbols owned by other units (menumain/gamestate/battle/...). Kept
@@ -937,7 +938,7 @@ void refreshJunctionState(s32 charIdx) {
 void syncCharacterHp(s32 charIdx) {
     u16 hp = g_junctionChars[charIdx].currentHp;
     g_gameState.chars[charIdx].currentHp = hp;
-    func_801F5190();
+    func_801F5190(charIdx);
 }
 
 /**

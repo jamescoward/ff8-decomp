@@ -265,4 +265,8 @@ extern void handleCursorSubstate1(SubstateSlot *slot, s32 idx);
 extern void handleCursorSubstate2(SubstateSlot *slot, s32 idx);
 extern void handleCursorSubstate3(SubstateSlot *slot, s32 idx);
 
+extern s32 applyCardRules(TripleTriadBoard *board, s32 mode);
+extern void commitCardToBoard(TripleTriadBoard *board, s32 entityIdx, s32 col, s32 row);
+extern u8 *spawnAiTurn(s32 seat);
+
 #endif /* TRIPLETRIAD_BE_OBJECT2_H */

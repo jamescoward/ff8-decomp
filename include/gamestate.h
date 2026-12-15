@@ -500,4 +500,6 @@ extern void func_800370AC(s32 arg0);
 extern u8 *getChocoboWorldPtr(void);
 extern void enableChocoboWorld(void);
 
+extern void clearFieldFlag(s32 bitIdx);
+
 #endif /* GAMESTATE_H */

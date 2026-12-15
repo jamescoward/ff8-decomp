@@ -319,6 +319,12 @@ def main(argv=None):
             break
     if a.why:
         b = a.bin or common.MAIN
+        if a.why not in funcs[b]:
+            # the function may belong to a binary loaded under this one
+            owners = [u for u in binaries[b]["under"] if a.why in funcs.get(u, {})]
+            if not owners:
+                sys.exit("arg_check: no function %s in %s or the binaries under it" % (a.why, common.short(b)))
+            b = owners[-1]
         w = set()
         r = analyse(funcs[b][a.why], visible_reads(b), w, words[b])
         print(f"{a.why} reads {sorted(r)}:")

@@ -10,4 +10,6 @@ extern void func_800982B8(void);
 extern void func_800982D8(void);
 extern void func_80098390(void);
 
+extern void func_800980B0(void);
+
 #endif

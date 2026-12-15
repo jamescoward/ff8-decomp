@@ -23,4 +23,8 @@ extern u8 *func_80023A54(s32 cardId);
 /** @brief Give Triple Triad card @p cardId to the player; returns 0, or -1 when a monster card already has 100 copies. */
 extern s32 markItemPresent(s32 cardId);
 
+extern s32 decrementItem(s32 a0);
+extern s32 func_80023C48(void);
+extern s32 getKeyItemValue(s32 a0);
+
 #endif /* ITEM_H */

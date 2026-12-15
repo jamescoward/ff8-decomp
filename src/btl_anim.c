@@ -28,7 +28,7 @@
 void callCdTick(void);
 void shutdownCardSubsystem(void);
 void initBattleSubsystems(void);
-s32 GetAutoRepeatedButtons(s32, s32);
+u16 GetAutoRepeatedButtons(s32, s32);
 static u8 *getDisplayListPacketPtr(void);
 
 extern CardDataBlock g_cardData;

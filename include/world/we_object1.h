@@ -132,4 +132,19 @@ extern void func_8009B550(s32 slotIdx, s32 strIdx, u8 *text, s32 arg3, s32 arg4,
 
 extern s32 func_8009CC3C(void);
 
+extern void func_80099C84(void);
+extern void func_8009A4DC(s32 count);
+extern void func_8009A7C0(void);
+extern void func_8009AD3C(void);
+extern void func_8009B748(void);
+extern void func_8009C070(void);
+extern void func_8009C1A4(void);
+extern void func_8009C294(s32 cmd);
+extern void func_8009C8CC(s32 val);
+extern void func_8009CC34(void);
+extern s32 func_8009CC98(void);
+extern void func_8009CCC8(s32 val);
+extern void func_8009CCDC(s32 val);
+extern void func_8009C6CC(s32 channel, s8 vol);
+
 #endif /* WORLD_WE_OBJECT1_H */

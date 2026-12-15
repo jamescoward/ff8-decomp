@@ -48,4 +48,10 @@ extern TILE_1 D_800D4FB0[2][96];    /**< Night-sky star pool, also primed by we_
    the body works entirely off globals and never reads it. */
 extern void func_800A7E74(BattleSceneCtx *ctx);
 
+extern void func_800A735C(BattleSceneCtx *a0);
+extern void func_800A8270(SVECTOR *out);
+extern void func_800A9254(void);
+extern void func_800A9E24(BattleSceneCtx *a0);
+extern void func_800A9ED4(void);
+
 #endif /* WORLD_WE_OBJECT4_H */

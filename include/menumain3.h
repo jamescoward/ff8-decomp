@@ -15,4 +15,6 @@ s32 func_801F7BE4(s32);
 void func_801F7BEC(s32);
 void func_801F7C98(s32 a0, u8 *a1);
 
+s32 func_801F7C20(s32 a0);
+
 #endif /* MENUMAIN3_H */

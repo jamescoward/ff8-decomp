@@ -59,4 +59,20 @@ s32 func_801F7454(s32 charId, s32 magicId, s32 amount);
 void func_801F75EC(s32 charId, s32 magicId, s32 amount);
 s32 func_801F76E0(s32, s32, s32);
 
+void func_801F5190(s32 charId);
+
+void func_801F5300(void);
+
+void func_801F5340(void);
+
+s32 func_801F57DC(s32 a0);
+
+s32 func_801F5938(s32 entityId);
+
+s32 func_801F6800(u16 flags, s32 max, s32 current);
+
+s32 func_801F6A5C(void);
+
+s32 func_801F6B28(s32 a0);
+
 #endif /* MENUMAIN2B_H */

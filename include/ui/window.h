@@ -51,4 +51,8 @@ extern s32 getMaxBattleEntities(void);
 /** @brief The string table func_8002F610 looks strings up in, stored by SetNameDictionary. */
 extern s32 g_nameDictionary;
 
+extern s32 getBattleEntityType(s32 idx);
+extern void setBattleEntityAnimSpeed(s32 idx, s32 val);
+extern void setBattleEntitySubField(s32 idx, s32 offset, s32 val);
+
 #endif

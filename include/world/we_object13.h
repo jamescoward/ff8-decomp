@@ -45,4 +45,6 @@ extern s32 func_800C4450(void);
 
 extern void func_800C4AE4(s32 a);
 
+extern void func_800C4644(void);
+
 #endif /* WORLD_WE_OBJECT13_H */

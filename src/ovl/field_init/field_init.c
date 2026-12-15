@@ -11,6 +11,7 @@
 #include "psxsdk/libapi.h"
 #include "imgtoc.h"
 #include "cpu.h"
+#include "btl_anim.h"
 
 /** @brief Kernel event control block entity (stride 0xC0). */
 typedef struct {

@@ -232,3 +232,80 @@ stack slot held.
 Until then: the port builds them as they are. It should give the first three a defined value (0
 and NULL) under its own guard if a trace ever shows the unset path taken, and treat the small
 address the last two return as "no entry".
+
+## R15. Locals the original reads before setting them
+
+These come from the portability baselines (`config/portability/arg_check.txt`), not from the
+port's build. Each function has a local that some path never sets. On the PS1 the value is
+whatever the register held, and the matching C can't give it a value without changing the
+output:
+
+| Function | Local | Path that leaves it unset |
+|---|---|---|
+| `func_8009EF64` (`src/battle/bc_object2.c`) | `result` | switch value above 2 |
+| `func_800A7D8C` (`src/battle/bc_object4.c`) | `var_a3` | `arg2` above 5 |
+| `func_800BD658` (`src/battle/bc_object11.c`) | `slotIndex` | no party slot has the flag |
+| `func_80036C74` (`src/gamestate.c`) | `first`, `second` | no party member qualifies |
+| `func_80021B58` (`src/gf_curve.c`) | `val` | character id outside 8 to 10 while the party is locked |
+| `opHandler_ACTORMODE` (`src/field/fe_object5.c`) | `a2_val` | modes 2 and 3 |
+| `func_8009F6EC` (`src/world/we_object2.c`) | `target` | `D_800C4D3C` above 1 |
+
+The checker only sees such a local when it sits in an argument register, so there may be more.
+The port needs each one to start from a known value. A macro that initialises a local in the
+port and is empty for the PS1 would let the C say so; compiling the port's copies once with
+`-Wmaybe-uninitialized` would list the rest.
+
+Until then: the port reads whatever its compiler left there.
+
+## R16. Calls that pass fewer arguments than the function takes
+
+The callers have no prototype in scope, so the PS1 compiler accepts these, and the missing
+arguments are leftover registers. Passing a value changes the output:
+
+- `RunMenu` takes four arguments. `src/main.c` and `src/debug/debug.c` pass one, and
+  `func_8009A60C` (`src/debug/debug_menu.c`) passes two.
+- `sndCmd21(D_801EC2F8)` in `src/menu/menusav/menusav.c` passes one of two.
+- `PrintDebugText` in `src/debug/debug.c` and `src/debug/debug_menu.c` is called with the text
+  only; it hands three more arguments to `sprintf`, which these formats don't use.
+
+Until then: the port's callers pass whatever is on their stack or in their registers. A patch in
+`port/config/patches.txt` that passes 0 would make them defined.
+
+## R17. `func_8009D864` returns the -1 it compared against
+
+`func_8009D864` (`src/world/we_object2.c`) is `void`, but its callers read `$v0`: the result of
+`getDialogChoice` when the slot is active, and otherwise the -1 the function loaded to test the
+slot. No C form that returns -1 was found that keeps the match
+(`config/portability/void_returns.txt`).
+
+Until then: the port's callers read an undefined value. The port needs the function to return
+`getDialogChoice`'s result, or -1 for an inactive slot.
+
+## R18. Narrow types seen as `int`
+
+- `applyButtonRemapTranslation` takes and returns `u16` (`include/input/button_remap.h`).
+  `src/field/fe_object1.c`, `src/tripletriad/be_object4.c` and `src/world/we_object3.c` declare it
+  locally as `s32 (s32)`, because the real prototype makes the caller mask the argument and the
+  result, which changes the output (`config/portability/narrow_args.txt`).
+- Functions that return an 8 or 16 bit type are declared, or called with no prototype and so
+  assumed, to return `int`: `getGfAvailabilityMask` (`include/gf.h`, `u16` in `src/gamestate.c`),
+  `getDiscId` (`include/intro.h`, `s8` in `src/cdrom.c`), `getFieldTextSpeed`
+  (`include/world/we_object1.h`, `u16` in `src/283B0.c`), and the calls with no prototype that
+  `tools/portability/narrow_args.py` lists as IMPLICIT with a narrow return type.
+
+On MIPS the callee widens the value in both directions. A compiler that leaves the upper bits of
+a narrow argument or result undefined gives the caller garbage there.
+
+Until then: nothing guards these. Building the listed callers with the definition's prototype in
+the port would.
+
+## R19. Enum size on the 3DS
+
+`port/Makefile` builds the 3DS target with `arm-none-eabi-gcc` and no `-fno-short-enums`. If that
+compiler makes an enum as small as its values allow, a struct field, global or parameter of an
+enum type (`CharacterId`, `MagicId`, `BlendMode`, `CdReadStatus`, `GameVersion` and others) is one
+byte there and four on the PS1, and every later offset in the struct moves. Nobody has checked
+which default devkitARM uses.
+
+Until then: unknown. `-fno-short-enums` in `3ds_ARCH`, or a compile-time size check of the game's
+structs like `port/sdk/layout.h` has for the SDK's, would settle it.

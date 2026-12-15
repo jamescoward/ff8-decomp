@@ -8,6 +8,7 @@
 #include "menugf.h"
 #include "psxsdk/libgte.h"
 #include "gf.h"
+#include "render.h"
 
 s32 func_801E6A8C(s32, s32, s32, s32, s32);
 
@@ -81,7 +82,7 @@ INCLUDE_ASM("asm/ovl/menugf/nonmatchings/menugf", func_801E6A8C);
  * @param a3 X position for display config.
  * @param arg4 Y position for display config.
  */
-void func_801E6B3C(u8 *a0, s32 a1, s32 a2, s32 a3, s32 arg4) {
+void *func_801E6B3C(u8 *a0, s32 a1, s32 a2, s32 a3, s32 arg4) {
     u8 *cfg = &g_menuDisplayCfg;
 
     *(u8 *)(cfg + 0x10) = 0x55;
@@ -95,7 +96,7 @@ void func_801E6B3C(u8 *a0, s32 a1, s32 a2, s32 a3, s32 arg4) {
     *(s16 *)(cfg + 0x02) = arg4;
     *(s16 *)(cfg + 0x14) = *(u16 *)(a0 + 0x28);
     *(s32 *)(cfg + 0x20) = (s32)(a0 + 0x20);
-    func_801EFBB4(a1, a2, func_801E6A8C);
+    return func_801EFBB4(a1, a2, func_801E6A8C);
 }
 
 INCLUDE_ASM("asm/ovl/menugf/nonmatchings/menugf", func_801E6BB8);
@@ -147,7 +148,7 @@ void * func_801E6C84(s32 a0, s32 a1) {
  * @param arg7  Icon type (u16)
  * @param arg8  Extra parameter for func_801F0FEC
  */
-void func_801E6D20(s32 a0, s32 a1, s32 a2, s32 a3, s32 arg4, volatile unsigned int arg5, s32 arg6, u16 arg7, s32 arg8) {
+s32 func_801E6D20(s32 a0, s32 a1, s32 a2, s32 a3, s32 arg4, volatile unsigned int arg5, s32 arg6, u16 arg7, s32 arg8) {
     int new_var5;
     s32 new_var;
     s32 new_var4;
@@ -175,7 +176,7 @@ void func_801E6D20(s32 a0, s32 a1, s32 a2, s32 a3, s32 arg4, volatile unsigned i
     arg6 = a3;
     new_var4 = arg6;
     result = func_801F0FEC(a0, a1, arg4, arg6, ret, arg8);
-    func_801F4EA8(a0, ret = result, new_var2 + 0x6C, new_var4 + new_var3, arg7);
+    return func_801F4EA8(a0, ret = result, new_var2 + 0x6C, new_var4 + new_var3, arg7);
 }
 
 INCLUDE_ASM("asm/ovl/menugf/nonmatchings/menugf", func_801E6E3C);

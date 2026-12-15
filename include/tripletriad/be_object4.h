@@ -200,4 +200,12 @@ extern s32 func_800A390C(s32 flags0, s32 flags1); /**< Cursor/timer state machin
 extern s32 func_800A443C(s32 a0);                 /**< VSync-locked display-list apply. */
 extern void func_800A4504(s32 a0, s32 a1); /**< SFX (60, 32) init. */
 
+extern void func_800A1BE0(void);
+extern void func_800A2208(void);
+extern void func_800A2D34(void);
+extern s32 getPadHeld(s32 a0);
+extern s32 getPadPressed(s32 a0);
+extern s32 getPadRepeat(s32 a0);
+extern void readPads(void);
+
 #endif /* TRIPLETRIAD_BE_OBJECT4_H */
