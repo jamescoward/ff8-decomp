@@ -1,0 +1,12 @@
+{
+ "asm/ovl/effect_243/nonmatchings/effect_243/func_801A7178": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "fable",
+  "notes": [
+   "The function advances the pointer stored in D_801CCF7C by 4 bytes and does nothing else. Nothing in the split asm calls it or points at it, so I could not see its caller; other functions in the overlay read 16-bit values at offset 2 from the same pointer before advancing it by 2 or 4 bytes."
+  ],
+  "status": "matched",
+  "updated": "2026-12-15"
+ }
+}
