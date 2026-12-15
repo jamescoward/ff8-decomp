@@ -1,0 +1,12 @@
+{
+ "asm/ovl/effect_095/nonmatchings/effect_095_6D80/effectBuildMeshPacket": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "fable",
+  "notes": [
+   "Reserves an EffectPrimBuild on the effect stack, fills its stream, flags, colour and depth from the particle and pose step, then loads the particle's matrix into the GTE and calls func_80196D80 with the order table at D_800FA5E8->ot, storing the result in g_effectPrimCursor. It does this once when the particle has one copy, otherwise once per copy with the matrix translation taken from that copy's offset; it is called from effectParticleLateStep."
+  ],
+  "status": "matched",
+  "updated": "2026-12-15"
+ }
+}
