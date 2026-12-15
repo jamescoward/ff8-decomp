@@ -7,6 +7,7 @@
 #include "battle/bc_object11.h"
 #include "battle/bc_object13.h"
 #include "battle/bc_object14.h"
+#include "battle/bc_object16.h"
 #include "battle/bc_object17.h"
 #include "battle/bc_object9.h"
 #include "psxsdk/libapi.h"
@@ -112,7 +113,8 @@ typedef struct {
 typedef struct {
     /** 0x00 */ u16 unk0;
     /** 0x02 */ u16 unk2;
-    /** 0x04 */ u8 pad4[0x2C];
+    /** 0x04 */ u8 pad4[0x28];
+    /** 0x2C */ u16 *unk2C;
     /** 0x30 */ u16 *unk30;
 } func_800C5758_arg0;
 
@@ -146,7 +148,108 @@ INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object14", func_800C4A64);
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object14", func_800C4B78);
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object14", func_800C4D70);
+void func_800C4D70(D_800F16A4_Struct *arg0, u8 arg1) {
+    BattleEffectSlot *slot;
+    BattleEffectSlot *other;
+    func_800C5758_arg0 *unk84;
+    u32 value;
+    BattleEffectSlot *slots; // indexing D_800EF2D0 directly does not match
+
+    D_800F0290[0] = -1;
+    if (arg1 == 0) {
+        return;
+    }
+    slots = D_800EF2D0;
+    slot = &slots[arg0->unk0[0]];
+    D_800F02F4.hw |= D_800F02F4_FLAG_8000;
+    unk84 = (func_800C5758_arg0 *)slot->unk084; // unk084 is a byte pointer in the shared slot struct, read here through this file's view
+    other = &slots[D_800F1A24];
+    switch (arg0->unk0[1]) {
+    case 2:
+    case 6:
+    case 24:
+    case 25:
+    case 26:
+    case 27:
+    case 29:
+    case 30:
+    case 32:
+    case 33:
+    case 34:
+        if (func_800CECC8() == 1) {
+            D_800F02F4.hw &= ~D_800F02F4_FLAG_8000;
+            break;
+        }
+        if (slot->unk4 < 16) {
+            value = (slot->unk082 + (func_80023D04() & 3) + 2) % 6U;
+            if (D_800F1A2D >= 2 || (other->unk4 < 16 && (other->unk8 & (BATTLE_SLOT_UNK8_FLAG_UNK01 | BATTLE_SLOT_UNK8_FLAG_UNK20 | BATTLE_SLOT_UNK8_FLAG_UNK1000 | BATTLE_SLOT_UNK8_FLAG_UNK40000)))) {
+                value &= ~1;
+            }
+            slot->unk082 = value;
+            D_800F0290[0] = value & 0xFF;
+        } else {
+            value = 1;
+            if (slot->unk074->unk2 == 1) {
+                value = arg0->unk0[2] != 11;
+            }
+            D_800F0290[0] = 8;
+        }
+        if (arg0->unk0[1] == 6 && arg0->unk6 == 15) {
+            D_800F02F4.hw &= ~D_800F02F4_FLAG_8000;
+            break;
+        }
+        func_800B789C(unk84->unk2C, value);
+        break;
+    case 5:
+    case 11:
+    case 14:
+    case 15:
+    case 17:
+    case 18:
+    case 19:
+    case 20:
+    case 21:
+    case 22:
+    case 31:
+    case 239:
+        D_800F0290[0] = func_80023D04() & 1;
+        func_800B789C(unk84->unk2C, D_800F0290[0] | 6);
+        if (arg0->unk4 == 0xFFFE) {
+            D_800F0290[1] = 1;
+        } else {
+            D_800F0290[1] = 0;
+        }
+        D_800EF724 |= D_800EF724_FLAG_8000;
+        break;
+    case 16:
+        D_800F0290[0] = func_80023D04() & 1;
+        func_800B789C(unk84->unk2C, D_800F0290[0] | 6);
+        D_800F0290[0] = 8;
+        D_800EF724 |= D_800EF724_FLAG_8000;
+        break;
+    case 8:
+        if (!(arg0->unk0[3] & D_800F16A4_UNK3_FLAG_80)) {
+            if (func_800CECC8() == 1) {
+                D_800F02F4.hw &= ~D_800F02F4_FLAG_8000;
+                break;
+            }
+        } else {
+            D_800EF724 |= D_800EF724_FLAG_8000;
+        }
+        // Without the cast the mask is 0xFF7F instead of 0x7F and the code no longer matches
+        D_800F0290[0] = (u8)(arg0->unk0[3] & ~D_800F16A4_UNK3_FLAG_80);
+        func_800B789C(unk84->unk2C, D_800F0290[0]);
+        break;
+    case 244:
+    case 254:
+        value = (slot->unk082 + (func_80023D04() & 3) + 2) % 6U;
+        slot->unk082 = value;
+        D_800F0290[0] = value & 0xFF;
+        func_800B789C(unk84->unk2C, value);
+        D_800EF724 |= D_800EF724_FLAG_8000;
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object14", func_800C5188);
 

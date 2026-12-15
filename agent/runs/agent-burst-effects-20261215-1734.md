@@ -19,3 +19,27 @@
 | 2026-12-15 | asm/ovl/effect_243/nonmatchings/effect_243/func_801A64F4 | 9 effect | 0x20 | fable | 1 | no | 0 | matched | 0 | 0 | Reads the s16 at index 1 of the record that D_801CCF7C points to and advances D_801CCF7C by that many bytes. The `u8 *` cast is needed because the add is unscaled, and it carries a short comment saying so. commit 17dbd43. review: The `(u8 *)` cast is a real byte-stride advance through a stream of variable-length records, and the comment says why it is there. `D_801CCF7C` keeps its existing `s16 *` type. Later functions that use this stream may want a record struct with an `unk2` size field instead of `[1]`.. cost: pi $0.4574, review $0.0811 |
 | 2026-12-15 | asm/ovl/effect_243/nonmatchings/effect_243/func_801A3410 | 9 effect | 0x28 | fable | 0 | no | 0 | matched | 0 | 0 | Takes the struct that the global pointer D_801CCF78 points at and copies its three s16 values at offsets 0x52, 0x56 and 0x5A into the three consecutive s16 fields at 0x8C, 0x8E and 0x90. It takes no arguments, returns nothing, and is called from 13 other functions in this overlay. commit 08d9d92. review: The change matches, lint is clean, and the code reads naturally. The temporaries load all three fields before storing any of them, which is a plausible way to write this copy and not an artificial reordering. Placeholder field names and offsets are kept.. cost: pi $0.6165, review $0.0919 |
 | 2026-12-15 | asm/ovl/effect_243/nonmatchings/effect_243/func_801AB0B4 | 9 effect | 0x3c | fable | 0 | no | 0 | matched | 0 | 0 | Passes the byte at offset 0x42 of the record D_801CCF60 points to into func_801A10EC, then advances the s16 pointer D_801CCF7C by one element (2 bytes). func_801A10EC searches the 0xFF-terminated byte list at D_801CD008 for an entry whose low 7 bits equal that value and removes it by shifting the rest down. commit c490722. review: The change looks fine: `D_801CCF60_Struct` follows the existing `D_801CCF78_Struct` pattern with placeholder fields. If `func_801A10EC` is only called inside `effect_243.c`, a later pass should make it `static` rather than leave it in the header.. cost: pi $0.6928, review $0.0816 |
+
+## Run summary
+
+Burst batch, effects lane, built on agent-burst-effects-20261215-1352 (pull request #106).
+17 functions tried, all by fable: 15 matched on the first try, 2 could not be done by a worker.
+By size: under 0x100, 11 of 11; 0x100 to 0x300, 4 of 6.
+
+Copies: `tools/dedup/propagate.py` gave 11 more functions of effect_243 the C of this batch's
+matches (byte-identical or differing only in a constant). It could not fill the copies in other
+overlays (about 900 across func_801A7178, func_801A703C, func_801AB0B4, func_801A3410 and
+func_801A64F4): each overlay needs its own data symbol declared first, which the tool does not
+do. That survey and copy run took 70 minutes, so later batches run it only on the overlays
+they matched in.
+
+Not done:
+- effect_029 func_801A809C (242 copies): every instruction matches, but its 12-byte handler
+  table has to come out of a `bin` segment in config/ff8.yaml into the file's `.rodata`, which
+  a worker may not change. Recorded as skipped in the next batch.
+- effect_017 func_801A024C (129 copies): handwritten assembly (trapping add and sub, raw GTE
+  moves with no stack frame), so no C can match it.
+
+Review: two rejections in all, both fixed in the next round (one by the reviewer's fixer).
+Cost: workers $13.43, review $2.47. None of these functions is on the port's path.
+make full: Match.
