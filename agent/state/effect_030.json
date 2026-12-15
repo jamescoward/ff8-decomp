@@ -1,12 +1,13 @@
 {
  "asm/ovl/effect_030/nonmatchings/effect_030_8028/effectListRun": {
-  "attempts": 1,
+  "attempts": 2,
   "best_diff": 0,
-  "model": "deepseek-v4.1-flash",
+  "model": "fable",
   "notes": [
-   "No stuck point. Removed the duplicate `include/effect/effect_030_8028.h` header and relied on the existing declaration in `effect/lib/list.h`; `make verify-effect_030` reports Match with no warnings in the changed source file."
+   "No stuck point. Removed the duplicate `include/effect/effect_030_8028.h` header and relied on the existing declaration in `effect/lib/list.h`; `make verify-effect_030` reports Match with no warnings in the changed source file.",
+   "Walks the draw list from g_effectDrawList->head through each record's next pointer. For each record it reads the signed 16-bit field at offset 8: 0 calls effectEmitterStep on the record, 1 calls effectParticleStep, and any other value is skipped."
   ],
-  "status": "stuck",
+  "status": "matched",
   "updated": "2026-12-15"
  }
 }
