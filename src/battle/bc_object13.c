@@ -10,14 +10,8 @@
 #include "battle/bc_object15.h"
 
 #define FUNC_800C2B88_ARG1_UNK1000 0x1000
-#define FUNC_800C39F8_FLAG_8000 0x8000
 #define FUNC_800C45FC_FLAG_UNK80000000 (1 << 31)
-#define FUNC_800C372C_UNK8_FLAG_UNK1 0x1
-#define FUNC_800C372C_UNK8_FLAG_UNK2 0x2
-#define FUNC_800C372C_UNK8_FLAG_UNK20 0x20
-#define FUNC_800C372C_UNK8_FLAG_UNK1000 0x1000
-#define FUNC_800C372C_UNK8_FLAG_UNK40000 0x40000
-#define FUNC_800C372C_UNK8_FLAG_MASK (FUNC_800C372C_UNK8_FLAG_UNK1 | FUNC_800C372C_UNK8_FLAG_UNK20 | FUNC_800C372C_UNK8_FLAG_UNK1000 | FUNC_800C372C_UNK8_FLAG_UNK40000)
+#define FUNC_800C372C_UNK8_FLAG_MASK (BATTLE_SLOT_UNK8_FLAG_UNK01 | BATTLE_SLOT_UNK8_FLAG_UNK20 | BATTLE_SLOT_UNK8_FLAG_UNK1000 | BATTLE_SLOT_UNK8_FLAG_UNK40000)
 #define FUNC_800C4114_FLAG_40 0x40
 #define FUNC_800C4114_FLAG_80 0x80
 #define FUNC_800C4228_WORK_UNKC_FLAG_1 0x1
@@ -30,22 +24,16 @@ extern u8 D_800F1A90[];
 extern u16 *D_800F1A94;
 
 typedef struct {
-    s8 unk0;
-    s8 unk1;
-    u8 pad2[1];
-    s8 unk3;
-    s32 unk4;
-    u8 *unk8;
-} D_800F1AB0_Type;
-
-typedef struct {
     /** 0x00 */ u8 unk0;
     /** 0x01 */ u8 unk1;
     /** 0x02 */ u8 unk2;
     /** 0x03 */ u8 unk3;
     /** 0x04 */ s32 unk4;
-    /** 0x08 */ s32 unk8;
-} func_800C45FC_entry;
+    /** 0x08 */ union {
+        /** 0x08 */ u8 *ptr;
+        /** 0x08 */ s32 word;
+    } unk8;
+} D_800F1AB0_Type;
 
 extern D_800F1AB0_Type D_800F1AB0[];
 extern s32 D_800F1B70;
@@ -318,7 +306,7 @@ s32 func_800C3694(u8 *a0) {
 void func_800C3704(void) {
     D_800F02F4.hw = 0;
     D_800F02E8 = ONE;
-    D_800EF724 &= ~FUNC_800C39F8_FLAG_8000;
+    D_800EF724 &= ~D_800EF724_FLAG_8000;
 }
 
 s32 func_800C372C(s16 arg0) {
@@ -343,7 +331,7 @@ s32 func_800C372C(s16 arg0) {
     case 0x13:
         count = 0;
         for (i = 0; i < 3; i++) {
-            if ((D_800EF2D0[i].flags & BATTLE_SLOT_FLAG_UNK02) && !(D_800EF2D0[i].unk8 & FUNC_800C372C_UNK8_FLAG_UNK2)) {
+            if ((D_800EF2D0[i].flags & BATTLE_SLOT_FLAG_UNK02) && !(D_800EF2D0[i].unk8 & BATTLE_SLOT_UNK8_FLAG_UNK02)) {
                 count++;
             }
         }
@@ -356,10 +344,10 @@ s32 func_800C372C(s16 arg0) {
         mask = D_800EF2D0[D_800F1A24].unk8;
         if (D_800EF2D0[D_800F1A24].unk4 < 0x10) {
             if (mask & FUNC_800C372C_UNK8_FLAG_MASK) {
-                mask |= FUNC_800C372C_UNK8_FLAG_UNK1;
+                mask |= BATTLE_SLOT_UNK8_FLAG_UNK01;
             }
         } else {
-            mask &= ~FUNC_800C372C_UNK8_FLAG_UNK1;
+            mask &= ~BATTLE_SLOT_UNK8_FLAG_UNK01;
         }
         return mask;
     case 0x17:
@@ -429,7 +417,7 @@ s32 func_800C39F8(s32 arg0, u8 **arg1) {
         return -1;
     case 3:
         func_800B67D4();
-        D_800EF724 &= ~FUNC_800C39F8_FLAG_8000;
+        D_800EF724 &= ~D_800EF724_FLAG_8000;
         return 0;
     case 4:
         temp = func_800B2C58(func_800C3694);
@@ -442,10 +430,10 @@ s32 func_800C39F8(s32 arg0, u8 **arg1) {
         (*arg1)++;
         return 0;
     case 6:
-        D_800EF724 |= FUNC_800C39F8_FLAG_8000;
+        D_800EF724 |= D_800EF724_FLAG_8000;
         break;
     case 7:
-        D_800EF724 &= ~FUNC_800C39F8_FLAG_8000;
+        D_800EF724 &= ~D_800EF724_FLAG_8000;
         break;
     case 8:
         D_800F02F4.hw = 0;
@@ -787,7 +775,7 @@ static void func_800C443C(u8 *arg0, s32 arg1, s32 arg2) {
     D_800F1B78 |= entry->unk4;
     D_800F1B74 = (val == D_800F1B74_END) ? D_800F1B74_START : val * 2;
     entry->unk1 = arg2;
-    entry->unk8 = arg0;
+    entry->unk8.ptr = arg0;
 }
 
 /**
@@ -805,14 +793,14 @@ static void func_800C443C(u8 *arg0, s32 arg1, s32 arg2) {
 void func_800C44E4(s32 a0, s32 a1, s32 a2, s32 a3) {
     s32 count = D_800F1B70;
     if (count < 15) {
-        u8 *entry;
+        D_800F1AB0_Type *entry;
         D_800F1B70 = count + 1;
-        entry = (u8 *)&D_800F1AB0[count];
-        entry[0] = 1;
-        entry[1] = a1;
-        entry[2] = a2;
-        entry[3] = a3;
-        *(s32 *)(entry + 8) = a0;
+        entry = &D_800F1AB0[count];
+        entry->unk0 = 1;
+        entry->unk1 = a1;
+        entry->unk2 = a2;
+        entry->unk3 = a3;
+        entry->unk8.word = a0;
     }
 }
 
@@ -830,13 +818,13 @@ void func_800C44E4(s32 a0, s32 a1, s32 a2, s32 a3) {
 void func_800C4538(s32 a0, s32 a1, s32 a2) {
     s32 count = D_800F1B70;
     if (count < 15) {
-        u8 *entry;
+        D_800F1AB0_Type *entry;
         D_800F1B70 = count + 1;
-        entry = (u8 *)&D_800F1AB0[count];
-        entry[0] = 2;
-        entry[1] = a0;
-        entry[2] = a1;
-        entry[3] = a2;
+        entry = &D_800F1AB0[count];
+        entry->unk0 = 2;
+        entry->unk1 = a0;
+        entry->unk2 = a1;
+        entry->unk3 = a2;
     }
 }
 
@@ -872,16 +860,16 @@ void func_800C45FC(void) {
     s32 i;
     s32 mask;
     s32 pending;
-    func_800C45FC_entry *entry = (func_800C45FC_entry *)D_800F1AB0;
+    D_800F1AB0_Type *entry = D_800F1AB0;
 
     for (i = 0; i < D_800F1B70; i++) {
         switch (entry->unk0) {
         case 0:
-            sndPlayBankSfx(entry->unk8, entry->unk4, entry->unk1, 0x7F);
+            sndPlayBankSfx(entry->unk8.word, entry->unk4, entry->unk1, 0x7F);
             break;
         case 1:
             sndCmdE4(entry->unk3);
-            sndCmdE0(entry->unk8, entry->unk1, entry->unk2);
+            sndCmdE0(entry->unk8.word, entry->unk1, entry->unk2);
             break;
         case 2:
             sndCmdE4(entry->unk3);

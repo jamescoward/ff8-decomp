@@ -56,7 +56,6 @@ typedef struct {
 
 #define FUNC_800D09F0_FLAG_1E_80 0x80
 
-#define FUNC_800D13CC_FLAG_1E_40 0x40
 
 #define FUNC_800D13CC_UNK2_11 0x11
 
@@ -745,14 +744,14 @@ void func_800D13CC(void) {
             switch (entry->unk2) {
             case FUNC_800D13CC_UNK2_40:
                 spad = (func_800D13CC_scratch *)getScratchAddr(0xE4);
-                if (!(spad->unk1E & FUNC_800D13CC_FLAG_1E_40)) {
+                if (!(spad->unk1E & BATTLE_SCRATCH_UNK1E_FLAG_UNK40)) {
                     func_800D5DD8(7);
                 }
-                spad->unk1E |= FUNC_800D13CC_FLAG_1E_40;
+                spad->unk1E |= BATTLE_SCRATCH_UNK1E_FLAG_UNK40;
                 break;
             case FUNC_800D13CC_UNK2_41:
                 spad = (func_800D13CC_scratch *)getScratchAddr(0xE4);
-                spad->unk1E &= ~FUNC_800D13CC_FLAG_1E_40;
+                spad->unk1E &= ~BATTLE_SCRATCH_UNK1E_FLAG_UNK40;
                 break;
             case FUNC_800D13CC_UNK2_11:
                 func_800D12E0(entry->unk0);
@@ -818,7 +817,7 @@ void func_800D1654(void) {
     func_800B86C0(&D_80102C60, &D_80102C70, D_80102D20, 0x14);
     func_800D1648();
     spad = (func_800D1654_scratch *)getScratchAddr(0xE4);
-    spad->unk1E |= 0x40;
+    spad->unk1E |= BATTLE_SCRATCH_UNK1E_FLAG_UNK40;
     for (i = 0; i < 4; i++) {
         D_80102E20[i].unk4 = i;
         D_80102E20[i].unk6 = 0;

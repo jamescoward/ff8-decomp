@@ -32,14 +32,6 @@ static void func_800C76CC(BattleEffectSlot *arg0, MATRIX *arg1);
 void func_800C7354(struct EffectAttachment *arg0, MATRIX *arg1);
 
 // Private typedefs/structs
-typedef struct {
-    /** 0x00 */ u8 unk0;
-    /** 0x01 */ u8 pad1[1];
-    /** 0x02 */ s16 unk2;
-    /** 0x04 */ u8 pad4[0xC];
-    /** 0x10 */ EffectJoint joints[1];
-} func_800C7354_skeleton;
-
 typedef s32 (*func_800C9628_handler)(struct BattleEffectSlot *arg0, s32 arg1, s32 arg2, BattleSpriteAnim *arg3);
 
 extern func_800C9628_handler D_800EC994[];
@@ -163,23 +155,22 @@ typedef struct {
 #define FUNC_800C8D0C_UNK3_FLAG_80 0x80
 
 void func_800C7354(struct EffectAttachment *arg0, MATRIX *arg1) {
-    func_800C7354_skeleton *skeleton;
+    EffectSkeleton *skeleton;
     EffectJoint *joint;
     MATRIX m;
     VECTOR scale;
     s16 scaleValue;
     s32 i;
 
-    // EffectSkeleton has no halfword at 2, so this view is needed
-    skeleton = (func_800C7354_skeleton *)arg0->mesh->skeleton;
+    skeleton = arg0->mesh->skeleton;
     m = *arg1;
-    scaleValue = skeleton->unk2;
+    scaleValue = skeleton->unk002;
     scale.vz = scaleValue;
     scale.vy = scaleValue;
     scale.vx = scaleValue;
     joint = skeleton->joints;
     ScaleMatrix(&m, &scale);
-    for (i = 0; i < skeleton->unk0; i++) {
+    for (i = 0; i < skeleton->count; i++) {
         joint->mtx = m;
         joint++;
     }

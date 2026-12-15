@@ -47,6 +47,9 @@ typedef struct {
 
 extern D_80103420_Struct D_80103420[];
 
+// A bit of the halfword at 0x1E of the battle scratchpad view (getScratchAddr(0xE4)).
+#define BATTLE_SCRATCH_UNK1E_FLAG_UNK40 0x40
+
 extern RECT D_800FB420;
 extern u8 D_800FB42C;
 

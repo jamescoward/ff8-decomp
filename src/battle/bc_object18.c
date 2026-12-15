@@ -68,8 +68,6 @@ extern D_80102F30_Struct D_80102F30;
 #define FUNC_800D4630_FLAG_3_8 0x08
 #define FUNC_800D4630_FLAG_3_10 0x10
 
-#define FUNC_800D6294_FLAG_40 0x40
-
 #define FUNC_800D5E48_FLAG_1E_1 0x1
 #define FUNC_800D5E48_FLAG_1E_800 0x800
 
@@ -82,7 +80,6 @@ extern D_80102F30_Struct D_80102F30;
 
 #define FUNC_800D60F4_FLAG_1E_1 0x1
 #define FUNC_800D60F4_FLAG_1E_20 0x20
-#define FUNC_800D60F4_FLAG_1E_40 0x40
 #define FUNC_800D60F4_FLAG_1E_800 0x800
 
 typedef struct {
@@ -1402,7 +1399,7 @@ TSPRT *func_800D60F4(u32 *arg0, TSPRT *arg1) {
                 continue;
             }
         }
-        if (!(flags & FUNC_800D60F4_FLAG_1E_40) && i != 8) {
+        if (!(flags & BATTLE_SCRATCH_UNK1E_FLAG_UNK40) && i != 8) {
             continue;
         }
         state = entry[i].unk10;
@@ -1440,7 +1437,7 @@ s32 func_800D6294(s32 arg0, s32 arg1) {
 
     entry = (func_800D6294_entry *)D_80102E78;
     spad = (func_800D6294_scratch *)getScratchAddr(0xE4);
-    if (spad->unk1E & FUNC_800D6294_FLAG_40) {
+    if (spad->unk1E & BATTLE_SCRATCH_UNK1E_FLAG_UNK40) {
         // The count runs downwards while the table is walked upwards; the ascending loop does not match.
         for (i = 9; i > 0; i--) {
             if (entry->unk0C != NULL) {
