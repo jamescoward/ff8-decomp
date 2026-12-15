@@ -2384,12 +2384,14 @@
   "updated": "2026-12-10"
  },
  "asm/ovl/battle/nonmatchings/bc_object18/func_800D674C": {
-  "attempts": 0,
+  "attempts": 1,
+  "model": "fable",
   "notes": [
-   "Reads or writes the battle scratchpad through $gp, which plain C can't express. Waiting on a decision about a macro for $gp-relative scratchpad access."
+   "Reads or writes the battle scratchpad through $gp, which plain C can't express. Waiting on a decision about a macro for $gp-relative scratchpad access.",
+   "Stores -1 and 2 into the scratchpad bytes at $gp+0x2B and $gp+0x2D, clears the function pointer at the start of D_801032A0 and writes its four arguments into the bytes at offsets 4 to 7. It then registers func_800D636C, func_800D672C and func_800DC0CC through func_800D5C28 with index 2 and calls func_800D636C once. Both callers are in func_800D4294 and set only three arguments, so the fourth stored byte is whatever was in $a3."
   ],
-  "status": "skipped",
-  "updated": "2026-11-28"
+  "status": "nonmatching",
+  "updated": "2026-12-15"
  },
  "asm/ovl/battle/nonmatchings/bc_object18/func_800D6938": {
   "attempts": 1,
