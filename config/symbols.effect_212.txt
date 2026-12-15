@@ -1,4 +1,8 @@
 effectFillWords = 0x801A34D8; // type:func
+effectMatrixSetRotX = 0x801A34FC; // type:func
+effectMatrixSetRotY = 0x801A3578; // type:func
+effectMatrixSetRotZ = 0x801A35F8; // type:func
+effectMatrixSetRotZXY = 0x801A3674; // type:func
 effectPoseInit = 0x801A3EE8; // type:func
 effectPoseFindShorts = 0x801A4068; // type:func
 effectPoseFindWords = 0x801A40D0; // type:func

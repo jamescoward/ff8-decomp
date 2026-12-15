@@ -1,0 +1,11 @@
+/**
+ * @file effect_294_20E0.c
+ * @brief Antidote
+ */
+#include "common.h"
+
+INCLUDE_ASM("asm/ovl/effect_294/nonmatchings/effect_294_20E0", func_801A20E0);
+
+INCLUDE_ASM("asm/ovl/effect_294/nonmatchings/effect_294_20E0", func_801A2170);
+
+INCLUDE_ASM("asm/ovl/effect_294/nonmatchings/effect_294_20E0", func_801A2274);

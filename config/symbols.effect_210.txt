@@ -1,1 +1,5 @@
 effectFillWords = 0x801A4974; // type:func
+effectMatrixSetRotX = 0x801A4998; // type:func
+effectMatrixSetRotY = 0x801A4A14; // type:func
+effectMatrixSetRotZ = 0x801A4A94; // type:func
+effectMatrixSetRotZXY = 0x801A4B10; // type:func

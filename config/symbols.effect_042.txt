@@ -93,12 +93,15 @@ effectBanksClear = 0x801A8E28; // type:func
 effectDrawSprite = 0x801A970C; // type:func
 effectStepCounter = 0x801A97A8; // type:func
 effectFillWords = 0x801AC5E4; // type:func
+effectMatrixSetRotX = 0x801AC608; // type:func
+effectMatrixSetRotY = 0x801AC684; // type:func
+effectMatrixSetRotZ = 0x801AC704; // type:func
+effectMatrixSetRotZXY = 0x801AC780; // type:func
 effectPoseInit = 0x801ACCCC; // type:func
 effectPoseFindShorts = 0x801ACE4C; // type:func
 effectPoseFindWords = 0x801ACEB4; // type:func
 effectPoseStepChannel = 0x801ACF1C; // type:func
 effectPoseWalk = 0x801AD10C; // type:func
-
 g_effectStackBase = 0x801DC5A8;
 g_effectStackTop = 0x801DC5AC;
 g_effectEmitterBank = 0x801DC5B4;

@@ -30,3 +30,7 @@ effectModelCentre = 0x801A1E6C; // type:func
 effectZeroWords = 0x801A1ED8; // type:func
 effectStepCounter = 0x801A6FE4; // type:func
 effectFillWords = 0x801A724C; // type:func
+effectMatrixSetRotX = 0x801A7270; // type:func
+effectMatrixSetRotY = 0x801A72EC; // type:func
+effectMatrixSetRotZ = 0x801A736C; // type:func
+effectMatrixSetRotZXY = 0x801A73E8; // type:func
