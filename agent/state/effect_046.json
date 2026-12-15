@@ -1,0 +1,12 @@
+{
+ "asm/ovl/effect_046/nonmatchings/effect_046_1E2C/effectEmitStream": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "It initializes a mesh packet build state from a stream: sets the vertex pointer to just past the stream's first word unless vertices are already set, places the cursor at the stream offset given by the first word, clears the field at 0x18 unless the keep-depth flag is set, loads the far colour into the GTE, advances the cursor by 32 bytes, and returns the unchanged head argument."
+  ],
+  "status": "matched",
+  "updated": "2026-12-15"
+ }
+}
