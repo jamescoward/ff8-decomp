@@ -1,0 +1,12 @@
+{
+ "asm/ovl/effect_078/nonmatchings/effect_078_6924/effectEmitterStep": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "fable",
+  "notes": [
+   "Steps one emitter: when its field at 0x62 is zero it calls effectEmitterSetup and increments that field, then calls effectEmitterOnOwner for kind 3 or effectEmitterSlide for kind 4, then calls func_801A7450, increments the field at 0x60 and calls func_801A6924. It is called from effectListRun."
+  ],
+  "status": "matched",
+  "updated": "2026-12-15"
+ }
+}
