@@ -1,0 +1,12 @@
+{
+ "asm/ovl/effect_079/nonmatchings/effect_079_90C8/effectEmitterStep": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "fable",
+  "notes": [
+   "On an emitter's first step (the s16 at 0x62 is zero) it calls effectEmitterSetup and increments that field; then, for kind 3 it calls effectEmitterOnOwner and for kind 4 effectEmitterSlide. It then calls func_801A9BCC, increments the counter at 0x60 and calls func_801A90C8, which counts the field at 0x64 down and removes the emitter from the list when it reaches zero or below."
+  ],
+  "status": "matched",
+  "updated": "2026-12-15"
+ }
+}
