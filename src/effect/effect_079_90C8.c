@@ -3,6 +3,9 @@
  * @brief Griever Death
  */
 #include "common.h"
+#include "effect/lib/list.h"
+#include "effect/lib/spawn.h"
+#include "effect/effect_079_90C8.h"
 
 INCLUDE_ASM("asm/ovl/effect_079/nonmatchings/effect_079_90C8", func_801A90C8);
 
@@ -10,7 +13,23 @@ INCLUDE_ASM("asm/ovl/effect_079/nonmatchings/effect_079_90C8", func_801A9130);
 
 INCLUDE_ASM("asm/ovl/effect_079/nonmatchings/effect_079_90C8", func_801A9BCC);
 
-INCLUDE_ASM("asm/ovl/effect_079/nonmatchings/effect_079_90C8", effectEmitterStep);
+void effectEmitterStep(EffectEmitter *emitter) {
+    if (emitter->unk062 == 0) {
+        effectEmitterSetup(emitter);
+        emitter->unk062++;
+    }
+    switch (emitter->kind) {
+    case EMITTER_KIND_3:
+        effectEmitterOnOwner(emitter);
+        break;
+    case EMITTER_KIND_4:
+        effectEmitterSlide(emitter);
+        break;
+    }
+    func_801A9BCC(emitter);
+    emitter->unk060++;
+    func_801A90C8(emitter);
+}
 
 INCLUDE_ASM("asm/ovl/effect_079/nonmatchings/effect_079_90C8", effectEmitterOnStrand);
 
