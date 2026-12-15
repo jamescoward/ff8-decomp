@@ -1,4 +1,14 @@
 {
+ "asm/ovl/effect_243/nonmatchings/effect_243/func_801A3410": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "fable",
+  "notes": [
+   "Takes the struct that the global pointer D_801CCF78 points at and copies its three s16 values at offsets 0x52, 0x56 and 0x5A into the three consecutive s16 fields at 0x8C, 0x8E and 0x90. It takes no arguments, returns nothing, and is called from 13 other functions in this overlay."
+  ],
+  "status": "matched",
+  "updated": "2026-12-15"
+ },
  "asm/ovl/effect_243/nonmatchings/effect_243/func_801A64F4": {
   "attempts": 1,
   "best_diff": 0,
