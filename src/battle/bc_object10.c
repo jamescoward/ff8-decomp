@@ -137,7 +137,6 @@ extern RECT D_800E3D68;
 extern u8 D_800E3D2C[];
 extern u8 D_800E3D3C[];
 extern u8 D_800F05C8[];
-extern s16 D_800F0290[];
 extern func_800B8798_arg0 D_800F02F8;
 extern func_800B88A0_arg0 D_800F0308;
 extern func_800B8754_entry D_800F0408[];

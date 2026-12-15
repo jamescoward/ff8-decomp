@@ -5,12 +5,16 @@
 #include "battle.h"
 
 typedef struct {
-    /** 0x00 */ u8 unk0[8];
+    /** 0x00 */ u8 unk0[4];
+    /** 0x04 */ u16 unk4;
+    /** 0x06 */ u16 unk6;
     /** 0x08 */ u8 *unk8;
     /** 0x0C */ u8 *unkC;
     /** 0x10 */ u8 unk10;
     /** 0x11 */ u8 unk11;
 } D_800F16A4_Struct;
+
+#define D_800F16A4_UNK3_FLAG_80 0x80
 
 typedef struct {
     /** 0x00 */ u8 pad0[0xD];

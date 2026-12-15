@@ -41,10 +41,8 @@ extern s32 D_800F1B74;
 extern u8 D_800F1B7C[];
 extern s32 D_800F1B78;
 extern s32 D_800F1B80;
-extern s16 D_800F0290[];
 extern s16 D_800F1AA0[];
 extern u8 D_800F1A2C;
-extern u8 D_800F1A2D;
 extern u16 D_800F02E8;
 
 typedef struct {

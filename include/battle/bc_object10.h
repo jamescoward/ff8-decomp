@@ -81,8 +81,12 @@ typedef union {
     /** 0x00 */ u8 b[2];
 } D_800F02F4_Type;
 
+#define D_800F02F4_FLAG_8000 0x8000
+
 extern u8 *D_800F085C;
+extern s16 D_800F0290[];
 extern u8 D_800F1A24;
+extern u8 D_800F1A2D;
 extern u8 D_800F1A2C;
 extern SVECTOR D_800F02B0;
 extern SVECTOR D_800F02A8;
