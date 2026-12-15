@@ -91,6 +91,7 @@ effectPoseFindShorts = 0x801AEF30; // type:func
 effectPoseFindWords = 0x801AEF98; // type:func
 effectPoseStepChannel = 0x801AF000; // type:func
 effectPoseWalk = 0x801AF1F0; // type:func
+g_effectStackBase = 0x801E3A54;
 g_effectStackTop = 0x801E3A58;
 g_effectEmitterBank = 0x801E3E4C;
 g_effectParticleBank = 0x801E3E50;
