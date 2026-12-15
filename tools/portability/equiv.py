@@ -1,39 +1,62 @@
 #!/usr/bin/env python3
 """Check that NON_MATCHING C behaves like the asm it stands for (differential testing).
 
-    python3 tools/portability/equiv.py [--trials N] [-v] [SRC --func NAME]
+    python3 tools/portability/equiv.py [--trials N] [--seed N] [-v] [SRC --func NAME]
 
 Needs a built tree (`make build`) and asm/ (`make split`). With no SRC, checks every function
-defined inside an `#ifdef NON_MATCHING` block under src/.
+defined inside an `#ifdef NON_MATCHING` block under src/. The original comes from the built
+ELF, so the build has to be the normal one: after `make ... NON_MATCHING=1` the ELF holds the
+C itself, and the tool refuses to run until `make verify-<binary>` has put the original back.
 
 Compiles the file with -DNON_MATCHING the way the Makefile compiles it, links it at 0x80600000
 against the built ELFs' symbols, then runs the original and the C in a small MIPS-I interpreter
-from the same random states and compares what each one does that a caller can see:
-  - the calls it makes (the target, and the arguments the callee's prototype says it takes;
-    all four argument registers for a named callee with no prototype, $a0 alone for a call
-    through a pointer to an address with no name),
-  - every byte it leaves in memory outside its own stack frame,
+from the same random states and compares what each one does that a caller or a callee can see:
+  - the calls it makes: the target, and the arguments the callee's prototype says it takes.
+    With no prototype (a call through a pointer, or a callee declared `f()`), the four argument
+    registers, leaving out those the original never set,
+  - at each call, the bytes it has stored outside its own stack frame by then and the GTE
+    registers, so a store moved to the other side of a call shows,
+  - every byte it leaves in memory outside its own stack frame, and the GTE registers,
   - $v0 (unless the function is void), and whether it stops on a `break` (divide guard).
 Memory nobody wrote reads as values derived from the address and the trial's seed (mostly small
 numbers, some pointer-like, some random), except the code and rodata of the binary and of the
 binaries loaded under it, which read as the real image. External calls return values derived from
-the call number, target and arguments, and clobber the caller-saved registers. GTE commands set
-their output registers to a hash of the whole GTE register file, so the same inputs give the same
-outputs in both versions; the GTE's maths isn't modelled.
+the trial's seed, the call number, target and arguments, and clobber the caller-saved registers.
+GTE commands set their output registers to a hash of the whole GTE register file, so the same
+inputs give the same outputs in both versions; the GTE's maths isn't modelled.
 
 In battle and the effect overlays, $gp starts at 0x1F800390, the scratchpad address battle
 threads point it at, so `$gp`-relative asm and `getScratchAddr(0xE4)` C reach the same memory.
 
-Register allocation, scheduling and stack layout don't show; a real difference (a wrong operator,
-a missing store, swapped arguments) usually does within a few trials. A clean result is evidence,
-not proof: paths the random states never reach aren't tested, so the tool prints how much of the
-original ran. tools/emu/nonmatching.py, which runs the game, finds other things.
+Register allocation, scheduling and stack layout don't show. Stack memory reads as 0 until
+written, since the two versions lay out their frames differently. A local handed to an external
+call is the exception: from then on its unwritten bytes read as values derived from the seed,
+the call and the offset from the pointer, as if the callee had filled it.
 
-Stack memory below the caller's frame reads as 0 until written: the two versions lay out their
-frames differently, so a local read before anything writes it (one an external call would fill,
-say) can't compare otherwise. Known false positive: an index that random memory makes far out
-of range into a local array reads different locals in each version. Check a reported
-difference's addresses before calling the C wrong.
+Evidence. A clean result is evidence, not proof, and the tool says how much: the trials that
+ran (a trial where the original faults on a random pointer or doesn't finish is skipped), the
+paths taken, the share of the original's instructions that ran, and the share that ran in five
+or more trials. A function is reported `weak`, and fails the run, when fewer than 50 trials
+ran, when less than 80% of its instructions ran in five or more trials, or when every trial
+took the same path through a function that branches. config/portability/equiv.txt lists the
+weak functions accepted for now, each with its numbers: read their uncovered paths against the
+asm, and remove a line once its function passes.
+
+What it still can't see:
+  - a path behind a specific value: a switch case, a comparison with a constant such as 0x1000,
+    a flag combination. Random states rarely get there, and an external call returns 0, a
+    number below 16 or a random word, never a chosen constant,
+  - what a callee would have written through a pointer into memory outside the stack, and data
+    tables, which read as random values,
+  - what a local holds when a callee gets its address (the pointer compares as "stack"),
+  - a NULL or wild pointer: only an unaligned access faults, so both versions run on through
+    it the same way where a native build would crash,
+  - a wrong return type: `$v0` isn't compared for a function the C declares void.
+tools/emu/nonmatching.py, which runs the game, finds other things.
+
+Known false positive: an index that random memory makes far out of range into a local array
+reads different locals in each version. Check a reported difference's addresses before calling
+the C wrong.
 
 Adapted from ff9-decomp's tools/equiv.py (CC0).
 """
@@ -58,6 +81,11 @@ RA_SENTINEL = 0x80FFFFF0
 BATTLE_GP = 0x1F800390
 MAX_STEPS = 400000
 MASK = 0xFFFFFFFF
+LEFTOVER = "leftover"
+# What a clean result has to rest on (see "Evidence" in the docstring).
+MIN_RAN = 50
+MIN_SOLID = 80
+SOLID_TRIALS = 5
 
 
 def run(cmd, **kw):
@@ -98,7 +126,11 @@ def prototypes(ipath):
         ret, name, args = m.group(1).split(), m.group(2), m.group(3).strip()
         if name in ("if", "while", "for", "switch", "return", "sizeof"):
             continue
-        if args in ("", "void"):
+        while re.search(r"\([^()]*\)", args):  # a function pointer parameter's own list isn't more parameters
+            args = re.sub(r"\([^()]*\)", "", args)
+        if args == "":
+            n = None  # `f()` says nothing about the parameters
+        elif args == "void":
             n = 0
         elif "..." in args:
             n = None
@@ -108,6 +140,17 @@ def prototypes(ipath):
     return out
 
 
+def in_stack(a):
+    """The function's frame, its callees' and the argument slots its caller left for it."""
+    return STACK_TOP - 0x10000 <= a < STACK_TOP + 16
+
+
+def leftover(v, i):
+    """Whether argument register i holds what nobody set: its value at entry when the prototype
+    has fewer arguments, or what the last external call left in it."""
+    return v == 0xA0000000 + i or (v >> 28 == 0xC and v & 0xFF == 4 + i)
+
+
 class Mem:
     def __init__(self, seed, images, sparse=False):
         self.seed = seed
@@ -115,6 +158,8 @@ class Mem:
         self.images = images  # list of (start, bytes)
         self.w = {}
         self.cache = {}
+        self.digest = 0  # of every byte written outside the stack, whatever the order
+        self.given = []  # (pointer, call number) for each local handed to an external call
 
     def base_word(self, a):
         for start, data in self.images:
@@ -155,6 +200,15 @@ class Mem:
         v = self.w.get(a)
         if v is not None:
             return v
+        if self.given and STACK_TOP - 0x10000 <= a < STACK_TOP:
+            # A local an external call was handed and may have filled: what it reads as goes by
+            # which call got which pointer, not by where the frame put it.
+            best = None
+            for p, n in self.given:
+                if p <= a < p + 256 and (best is None or p >= best[0]):
+                    best = (p, n)
+            if best:
+                return hashlib.blake2b(struct.pack("<III", self.seed, best[1], a - best[0]), digest_size=1).digest()[0]
         return (self.base_word(a & ~3) >> (8 * (a & 3))) & 0xFF
 
     def read(self, a, n):
@@ -165,7 +219,13 @@ class Mem:
 
     def write(self, a, v, n):
         for i in range(n):
-            self.w[(a + i) & MASK] = (v >> (8 * i)) & 0xFF
+            k, b = (a + i) & MASK, (v >> (8 * i)) & 0xFF
+            if not in_stack(k):
+                old = self.w.get(k)
+                if old is not None:
+                    self.digest ^= hash((k, old))
+                self.digest ^= hash((k, b))
+            self.w[k] = b
 
 
 class AddressError(RuntimeError):
@@ -189,6 +249,7 @@ class Cpu:
         self.lo, self.hi = lo, hi  # code range executed in place (everything else is an external call)
         self.stops = stops  # entry points inside that range that still count as external calls
         self.protos, self.names = protos, addr_names
+        self.seed = seed
         self.r = [0] * 32
         for i in range(1, 32):
             self.r[i] = 0xD0000000 + i * 0x100
@@ -203,6 +264,7 @@ class Cpu:
         for i in range(64):
             self.g[i] = int.from_bytes(hashlib.blake2b(struct.pack("<II", seed, 0x6E000 + i), digest_size=4).digest(), "little")
         self.calls = []
+        self.at_call = []  # per call: digests of the memory written and of the GTE registers by then
         self.alias = {}
         self.gtelog = []
         self.events = []
@@ -230,15 +292,23 @@ class Cpu:
         n, _ = self.protos.get(name, (None, False))
         words = [self.r[4], self.r[5], self.r[6], self.r[7]]
         sp = self.r[29]
-        # A call through a pointer to an address with no name has no prototype to go by: only
-        # $a0 is compared, since the other argument registers may hold leftovers.
-        nargs = (1 if name.startswith("0x") else 4) if n is None else n
-        args = [words[i] if i < 4 else self.m.read(sp + 4 * i, 4) for i in range(min(nargs, 8))]
+        # With no prototype to go by (a call through a pointer, mostly), all four argument
+        # registers are recorded, and one nobody set since entry or the last call is marked:
+        # check() leaves out the ones the original didn't set.
+        nargs = 4 if n is None else n
+        args = [words[i] if i < 4 else self.m.read(sp + 4 * i, 4) for i in range(nargs)]
         # The C's own copies of the file's functions and data stand for the originals, and the
         # two versions' stack frames differ, so a pointer into either compares by what it is.
-        shown = [self.alias.get(a, "stack" if STACK_TOP - 0x10000 <= a < STACK_TOP + 16 else a) for a in args]
+        shown = [self.alias.get(a, "stack" if in_stack(a) else a) for a in args]
+        if n is None:
+            shown = [LEFTOVER if i and leftover(a, i) else s for i, (a, s) in enumerate(zip(args, shown))]
         self.calls.append((name, tuple(shown)))
-        h = hashlib.blake2b(repr((len(self.calls), name, args)).encode(), digest_size=8).digest()
+        self.at_call.append((self.m.digest, hash(tuple(self.g))))
+        self.m.given += [(a, len(self.calls)) for a in args if sp <= a < STACK_TOP]
+        # From what is compared, so that a pointer into the frame gives both versions the same
+        # result, and from the trial, so that a path behind a callee's result is taken in some.
+        seen = shown[:1] if n is None else shown  # a register the callee may not read mustn't steer it
+        h = hashlib.blake2b(repr((self.seed, len(self.calls), name, seen)).encode(), digest_size=8).digest()
         v = int.from_bytes(h[:4], "little")
         self.r[2] = (0, v % 16, v)[h[4] % 3]
         self.r[3] = int.from_bytes(h[4:], "little")
@@ -419,27 +489,47 @@ class Cpu:
             pc = npc
 
 
+def definitions(text):
+    """The names of the functions a piece of C defines at its top level."""
+    out, depth, head = [], 0, ""
+    text = re.sub(r"/\*.*?\*/|//[^\n]*", " ", text, flags=re.S)
+    for ch in re.sub(r"^\s*#.*$", "", text, flags=re.M):
+        if ch == "{":
+            if depth == 0:
+                m = re.search(r"\b(\w+)\s*\(([^()]|\([^()]*\))*\)\s*$", head)
+                if m and "=" not in head and m.group(1) not in ("if", "while", "for", "switch"):
+                    out.append(m.group(1))
+            depth += 1
+        elif ch == "}":
+            depth -= 1
+            head = ""
+        elif depth == 0:
+            head = "" if ch == ";" else head + ch
+    return out
+
+
 def nonmatching_functions():
-    """[(source, function)] for every function defined in an #ifdef NON_MATCHING block."""
+    """[(source, function)] for every function defined in a NON_MATCHING block: `#ifdef
+    NON_MATCHING` or `#if defined(NON_MATCHING)` up to its #else, or the #else of an #ifndef."""
     out = []
     for dirpath, _, files in os.walk(os.path.join(ROOT, "src")):
         for fn in sorted(files):
             if not fn.endswith(".c"):
                 continue
             path = os.path.relpath(os.path.join(dirpath, fn), ROOT)
-            lines = open(os.path.join(ROOT, path), errors="replace").read().splitlines()
-            stack = []  # one entry per open #if: whether it is the NON_MATCHING branch
-            for line in lines:
+            stack = []  # one entry per open #if: [in the NON_MATCHING branch, in an #ifndef NON_MATCHING]
+            kept = []
+            for line in open(os.path.join(ROOT, path), errors="replace").read().splitlines():
                 if re.match(r"\s*#\s*if", line):
-                    stack.append(bool(re.match(r"\s*#\s*ifdef\s+NON_MATCHING\b", line)))
+                    stack.append([bool(re.match(r"\s*#\s*(ifdef\s+|if\s+defined\s*\(?\s*)NON_MATCHING\b", line)),
+                                  bool(re.match(r"\s*#\s*(ifndef\s+|if\s+!\s*defined\s*\(?\s*)NON_MATCHING\b", line))])
                 elif re.match(r"\s*#\s*else", line) and stack:
-                    stack[-1] = False
+                    stack[-1] = [stack[-1][1], False]
                 elif re.match(r"\s*#\s*endif", line) and stack:
                     stack.pop()
-                elif any(stack):
-                    m = re.match(r"^[A-Za-z_][\w\s\*]*?\b(\w+)\s*\([^;]*\)\s*\{", line)
-                    if m:
-                        out.append((path, m.group(1)))
+                elif any(e[0] for e in stack):
+                    kept.append(line)
+            out += [(path, name) for name in definitions("\n".join(kept))]
     return sorted(out)
 
 
@@ -491,10 +581,36 @@ def code_images(elf):
     return out
 
 
-def check(src, func, binary, trials, verbose):
-    """Returns (agree, total, message)."""
+def built_nonmatching(loaded):
+    """The objects of these binaries that the last build compiled with NON_MATCHING=1."""
+    out = []
+    for b in loaded:
+        top = os.path.dirname(os.path.join(ROOT, common.binaries()[b]["elf"]))
+        for dirpath, _, files in os.walk(os.path.join(top, "src") if b == common.MAIN else top):
+            for fn in files:
+                if fn.endswith(".o.flags") and "NON_MATCHING" in open(os.path.join(dirpath, fn)).read():
+                    out.append(os.path.relpath(os.path.join(dirpath, fn)[:-len(".flags")], ROOT))
+    return sorted(out)
+
+
+def conditional_branches(images, lo, hi):
+    n = 0
+    for start, data in images:
+        for a in range(max(lo, start), min(hi, start + len(data) - 3), 4):
+            ins = struct.unpack_from("<I", data, a - start)[0]
+            op, rs, rt = ins >> 26, (ins >> 21) & 31, (ins >> 16) & 31
+            n += op in (5, 6, 7) or (op == 4 and rs != rt) or (op == 1 and rt in (0, 1, 0x10, 0x11))
+    return n
+
+
+def check(src, func, binary, trials, verbose, seed=0):
+    """Returns (agree, total, message, weak): weak lists why agreeing trials are thin evidence."""
     binaries = common.binaries()
     loaded = binaries[binary]["under"] + [binary]
+    stale = built_nonmatching(loaded)
+    if stale:
+        return 0, 0, ("%s was built with NON_MATCHING=1, so the build holds the C and not the original; "
+                      "run `make verify-%s` first" % (stale[0], common.short(binary))), []
     syms, index, images = {}, {}, []
     for b in loaded:
         elf = binaries[b]["elf"]
@@ -506,7 +622,7 @@ def check(src, func, binary, trials, verbose):
                 if len(p) == 4 and p[2] in "tT":
                     index[p[3]] = (int(p[0], 16), int(p[1], 16))
     if func not in index:
-        return 0, 0, "%s is not in %s's ELF" % (func, binary)
+        return 0, 0, "%s is not in %s's ELF" % (func, binary), []
     oaddr, osize = index[func]
     # nm sizes can stop short of a function's switch cases; run up to the next function instead
     osize = max(osize, min((v for v, _ in index.values() if v > oaddr), default=oaddr + osize) - oaddr)
@@ -518,7 +634,7 @@ def check(src, func, binary, trials, verbose):
         undef = [u for u in undef if not u.startswith("__maspsx_include_asm_hack_")]
         missing = [u for u in undef if u not in syms]
         if missing:
-            return 0, 0, "unresolved: " + " ".join(missing[:8])
+            return 0, 0, "unresolved: " + " ".join(missing[:8]), []
         ld = os.path.join(tmp, "x.ld")
         with open(ld, "w") as f:
             for u in undef:
@@ -532,10 +648,11 @@ def check(src, func, binary, trials, verbose):
         protos = prototypes(ipath)
         dimg = [(v, d + bytes(ms - len(d))) for v, d, ms in elf_loads(elf)]
     if func not in dsyms:
-        return 0, 0, "%s is not defined with -DNON_MATCHING" % func
+        return 0, 0, "%s is not defined with -DNON_MATCHING" % func, []
     dlo = min(v for v, _ in dimg)
     dhi = max(v + len(d) for v, d in dimg)
-    names = {v: k for k, v in syms.items()}
+    # Sizes and other absolute symbols aren't code: a random pointer that equals one has no name.
+    names = {v: k for k, v in syms.items() if v >= 0x80000000}
     # The file's other functions stand for the originals of the same name: calls to them are
     # compared as calls, not run (the original calls its own copy).
     dglobal = {l.split()[2]: int(l.split()[0], 16) for l in dglobal_lines
@@ -549,8 +666,8 @@ def check(src, func, binary, trials, verbose):
     n_args = 4 if n_args is None else n_args
     gp = BATTLE_GP if "battle" in loaded else None
 
-    paths, bad, covered, skipped, first = set(), 0, set(), 0, []
-    for t in range(trials):
+    paths, bad, hits, skipped, first = set(), 0, {}, 0, []
+    for t in range(seed, seed + trials):
         res = []
         for which in ("orig", "draft"):
             mem = Mem(t, (dimg if which == "draft" else []) + images)
@@ -567,26 +684,39 @@ def check(src, func, binary, trials, verbose):
                 cpu.events.append("address error")
             except RuntimeError as e:
                 cpu.events.append(str(e))
-            written = {k: v for k, v in mem.w.items() if not (STACK_TOP - 0x10000 <= k < STACK_TOP + 16)}
+            written = {k: v for k, v in mem.w.items() if not in_stack(k)}
             res.append((cpu, written))
         (co, wo), (cd, wd) = res
         if "address error" in co.events or "step limit" in co.events:
             skipped += 1  # the original faults on a random pointer or doesn't finish: not a real state
             continue
         paths.add(tuple(co.path[:4000]))
-        covered |= co.seen
+        for pc in co.seen:
+            hits[pc] = hits.get(pc, 0) + 1
         diffs = []
-        if co.calls != cd.calls:
-            i = next((k for k in range(min(len(co.calls), len(cd.calls))) if co.calls[k] != cd.calls[k]),
-                     min(len(co.calls), len(cd.calls)))
+        # An argument register the original never set isn't an argument, whatever the C left in it.
+        calls_d = [(nd, tuple(LEFTOVER if x == LEFTOVER else y for x, y in zip(ao, ad)))
+                   if no == nd and len(ao) == len(ad) else (nd, ad)
+                   for (no, ao), (nd, ad) in zip(co.calls, cd.calls)] + cd.calls[len(co.calls):]
+        if co.calls != calls_d:
+            i = next((k for k in range(min(len(co.calls), len(calls_d))) if co.calls[k] != calls_d[k]),
+                     min(len(co.calls), len(calls_d)))
             diffs.append("call #%d: orig %s, C %s" % (i, co.calls[i] if i < len(co.calls) else None,
-                                                       cd.calls[i] if i < len(cd.calls) else None))
+                                                       calls_d[i] if i < len(calls_d) else None))
+        elif co.at_call != cd.at_call:
+            i = next(k for k in range(len(co.calls)) if co.at_call[k] != cd.at_call[k])
+            diffs.append("call #%d (%s): %s differ by the time of the call" % (
+                i, co.calls[i][0], " and ".join(
+                    what for what, k in (("the stores made", 0), ("the GTE registers", 1))
+                    if co.at_call[i][k] != cd.at_call[i][k])))
         if wo != wd:
             ks = sorted(k for k in set(wo) | set(wd) if wo.get(k) != wd.get(k))
             diffs.append("%d memory bytes differ, first at %08X: orig %s, C %s" % (
                 len(ks), ks[0], wo.get(ks[0]), wd.get(ks[0])))
         if not is_void and co.r[2] != cd.r[2]:
             diffs.append("v0: orig %08X, C %08X" % (co.r[2], cd.r[2]))
+        if co.g != cd.g:
+            diffs.append("the GTE registers end up different")
         if co.events != cd.events:
             diffs.append("events: orig %s, C %s" % (co.events, cd.events))
         if diffs:
@@ -594,10 +724,20 @@ def check(src, func, binary, trials, verbose):
             if len(first) < (5 if verbose else 1):
                 first.append("trial %d: args %s: %s" % (t, [hex(x) for x in args], "; ".join(diffs)))
     ran = trials - skipped
-    msg = "%d/%d trials agree%s, %d paths, %d%% of the original's instructions ran" % (
+    size = max(1, osize // 4)
+    solid = 100 * sum(1 for n in hits.values() if n >= SOLID_TRIALS) // size
+    msg = "%d/%d trials agree%s, %d paths, %d%% of the original's instructions ran, %d%% in %d or more trials" % (
         ran - bad, ran, " (%d skipped: the original faulted or hit the step limit)" % skipped if skipped else "",
-        len(paths), 100 * len(covered) // max(1, osize // 4))
-    return ran - bad, ran, "\n    ".join([msg] + first)
+        len(paths), 100 * len(hits) // size, solid, SOLID_TRIALS)
+    weak = []
+    if ran < MIN_RAN:
+        weak.append("only %d trials ran (the floor is %d)" % (ran, MIN_RAN))
+    if solid < MIN_SOLID:
+        weak.append("%d%% of the instructions ran in %d or more trials (the floor is %d%%)" % (
+            solid, SOLID_TRIALS, MIN_SOLID))
+    if len(paths) == 1 and conditional_branches(images, oaddr, oaddr + osize):
+        weak.append("every trial took the same path through a function that branches")
+    return ran - bad, ran, "\n    ".join([msg] + first), weak
 
 
 def main(argv=None):
@@ -606,6 +746,7 @@ def main(argv=None):
     ap.add_argument("--func", help="the function to check in SRC")
     ap.add_argument("--bin", help="the binary SRC belongs to (default: the first built one that has it)")
     ap.add_argument("--trials", type=int, default=200)
+    ap.add_argument("--seed", type=int, default=0, help="the first trial's seed (trial N uses seed + N)")
     ap.add_argument("-v", action="store_true", help="show up to five differing trials")
     a = ap.parse_args(argv)
     if a.src:
@@ -615,7 +756,8 @@ def main(argv=None):
     else:
         todo = nonmatching_functions()
     built = common.built_binaries()
-    failed = 0
+    baseline = common.load_baseline("equiv")
+    failed, thin, seen = 0, 0, set()
     for src, func in todo:
         binary = a.bin or next((b for b in built if src in common.binaries()[b]["sources"]), None)
         if binary is None:
@@ -623,14 +765,31 @@ def main(argv=None):
             failed += 1
             continue
         try:
-            agree, total, msg = check(src, func, binary, a.trials, a.v)
+            agree, total, msg, weak = check(src, func, binary, a.trials, a.v, a.seed)
         except RuntimeError as e:
-            agree, total, msg = 0, 0, str(e)
-        ok = total and agree == total
-        failed += not ok
-        print("%-4s %s %s: %s" % ("ok" if ok else "DIFF" if total else "ERR", src, func, msg), flush=True)
-    print("equiv: %d functions, %d differ or failed" % (len(todo), failed))
-    return 1 if failed else 0
+            agree, total, msg, weak = 0, 0, str(e), []
+        key = "%s %s %s" % (common.group(binary), func, src)
+        if not total:
+            status = "ERR"
+        elif agree != total:
+            status = "DIFF"
+        elif weak:
+            status = "weak"
+            seen.add(key)
+            msg += "\n    weak evidence: " + "; ".join(weak)
+            if key in baseline:
+                msg += "\n    accepted in %s" % os.path.relpath(common.baseline_path("equiv"), ROOT)
+        else:
+            status = "ok"
+        failed += status in ("ERR", "DIFF")
+        thin += status == "weak" and key not in baseline
+        print("%-4s %s %s: %s" % (status, src, func, msg), flush=True)
+    if not a.src and a.trials >= 200:
+        for key in sorted(k for k in baseline if k not in seen):
+            print("not weak any more, remove from %s: %s" % (os.path.relpath(common.baseline_path("equiv"), ROOT), key))
+    print("equiv: %d functions, %d differ or failed, %d with weak evidence that the baseline doesn't list" % (
+        len(todo), failed, thin))
+    return 1 if failed or thin else 0
 
 
 if __name__ == "__main__":
