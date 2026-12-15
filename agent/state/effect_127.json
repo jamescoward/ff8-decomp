@@ -1,0 +1,12 @@
+{
+ "asm/ovl/effect_127/nonmatchings/effect_127_20E0/func_801A20E0": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "fable",
+  "notes": [
+   "Builds three rotation matrices from the SVECTOR in arg0 (Y from vy, X from vx, Z from vz), multiplies Y by X and that product by Z with MulMatrix0, and writes the result to the MATRIX in arg1. It has the same shape as effectMatrixSetRotZXY with the axis order changed to Y, X, Z, and is called only from func_801A2274 in the same file."
+  ],
+  "status": "matched",
+  "updated": "2026-12-15"
+ }
+}
