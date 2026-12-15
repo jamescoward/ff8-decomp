@@ -1,0 +1,158 @@
+# Where the review and follow-up work stands
+
+Written 2026-12-15, part-way through the session, in case it is cut off. This branch
+(`claude/session-notes`) holds only this note. Do not merge it.
+
+Everything below was done in private built copies of the tree under the session's scratchpad
+(`/tmp/claude-0/s/703253546678/scratchpad/tree-*`). The scratchpad may not survive, so only
+what is pushed counts. A fresh container gets a built tree with
+`bash tools/agent/setup-cloud.sh`.
+
+## Work in flight
+
+| Job | Branch | State when this was written |
+|-----|--------|-----------------------------|
+| Fixes from the reviews | `claude/busy-ritchie-m81n2a` | Three commits pushed, more to come. No pull request yet. |
+| Dedup | `claude/dedup-179729463630905` | Nothing pushed yet. Working on step 1 (uncommitted changes to `config/ff8.yaml` and effect symbols files). |
+| Planted bugs against `equiv.py` | none (review only) | Running. No report yet. |
+| Portability baselines | none (review only) | Running. No report yet. |
+| Naming | not started | Waits for the fixes to merge. |
+
+Agreed with the owner: each job is its own pull request, squash-merged once CI passes. No AI
+attribution in commits or pull requests (AGENTS.md).
+
+### Fixes (`claude/busy-ritchie-m81n2a`)
+
+Pushed so far:
+
+- `4e05009` Keep a stray .s from replacing C, and verify against the pinned sha1 (G2, part of G4)
+- `a51b561` Store the result flag in func_800DF16C when func_800DD238 succeeds (C9)
+- `6bb64d9` Make lint see new files and close the ways round its rules (G1, G12)
+
+Still to do, in priority order. Check `git log origin/main..origin/claude/busy-ritchie-m81n2a`
+first, since more may have landed after this note.
+
+Gates:
+
+- G3: decide "is it C now" in `tools/agent/pi_pilot.py` from the built object, not a regex on
+  the file; lint rejects `#if 0` and any `INCLUDE_ASM` not written literally.
+- G4: tighten `check_scope` to the item's file and header; deny `*.s`, `*.inc`,
+  `include/include_asm.h`, `psxsdk/`; hash `original/` before and after each worker round.
+- G5: the Makefile `EFFECTS` exception accepts only added `effect_NNN` tokens.
+- G6: verify every binary the change affects (from the `.dep` files) and count warnings over
+  every rebuilt object.
+- G7: start workers with an explicit environment, without the R2 disc keys.
+- G8: refuse `--no-review` with `--commit` or `--batch`.
+- G9: `tools/check_no_game_data.sh` also checks the game's own formats (ovl, x, o, elf, dat, lzs).
+- G10: put the function's `.s` in the reviewer prompt for NON_MATCHING candidates.
+- G11: take the reviewer's verdict from its last line; `tools/portability/run.py` fails a full
+  run when nothing is built; lint's prototype check accepts a brace on the next line; the
+  `#ifndef NON_MATCHING` prototype at `src/battle/bc_object18.c:51`.
+- G13: new lint rules: function-named view cast over a typed global, `getScratchAddr(N)` with
+  N other than 0xE4 in battle, duplicate typedef names, duplicate `FUNC_x_<suffix>` defines,
+  local prototypes that repeat a header, includes of `port/`, additions to
+  `config/reloc_addrs.txt`, Doxygen tags, pointer compared with `0`. Host gcc
+  `-Wreturn-type -Wuninitialized` on touched files if it can be made reliable.
+  No rule forcing placeholder parameter names (the owner accepts likely names).
+- G14: `tools/portability/decl_check.py` compares the struct names of pointer parameters.
+- G15: remove the 300-character cut on `agent/state.json` notes.
+- G16: rewrite `agent/worker.md` lines 50-61 so a worker extends the shared struct and flag
+  family before making a private view; let the loop verify a shared-header change.
+
+Battle code (the match must hold for all of these):
+
+- C1: two typedefs named `D_80103420_Struct` (`include/battle/bc_object17.h:44`,
+  `src/battle/bc_object18.c:78`); remove `config/portability/decl_check.txt:548-557`.
+- C2: prototypes that disagree with definitions: `func_800D422C`, `func_800D2F14`,
+  `func_800A5F24`, `func_800D3044`, `func_800BD1B4`, `func_800D1F70`, `func_800D2044`.
+- C3: `src/battle/bc_object17.c:432,474,476` use `getScratchAddr(0xF6/0xFA/0xFF)` to reach
+  fields of the block at 0xE4 + 0x48.
+- C4: add the missing halfword to `EffectSkeleton` and retire the per-function views of it,
+  of `D_800F1AB0` and of `D_800EF2D0`.
+- C5: duplicate flag names for bits `include/battle.h` already names.
+- C6: missing returns and uninitialised reads that the asm really has (`func_800B8A98`,
+  `func_800B6764`, `func_800C8E54`, `func_800D15B4`, `func_800B8564`): comment them and add
+  entries to `docs/port-requests.md`.
+- C7: small ones: `func_800B8A98_Node.unk4`, `ptr[1] = 0xFF` at `bc_object11.c:1069` and
+  `bc_object9.c:1524`, the bare range test at `bc_object10.c:1672`, the wrong comment above
+  `func_800B8B60`, the wrong parameter name `angle` in `func_800C96E4`.
+- C8: wrong notes in `agent/state.json`: `func_800BD508` (inverted), the notes that call
+  `D_800F02E8`, `D_800F02F4`, `D_800F0278` sound state while neighbours call them camera or
+  transition state, `func_800C0BB8`, `func_800B59CC`, `func_800B8314`, `func_800B8564`,
+  `func_800BB024`, `func_800C6198`, `func_800C5BC8`, `func_800D4630`, `func_800D0EF8`, nine
+  notes cut at 300 characters, four entries with no description.
+
+Left for the owner: CODEOWNERS or a required approval for `.github/`, `Makefile`, `tools/`,
+`config/portability/`, `config/ff8.yaml`, `agent/*.md` (today a pull request can rewrite the
+gate that judges it, and `main` requires 0 approvals); a CI gate job so a fork pull request
+can't show the skipped disc verify as green.
+
+### Dedup (`claude/dedup-<topic>-...`, one pull request per step)
+
+1. Unblock the 1,797 copies whose group already has C: `propagate.py` brings callee
+   prototypes along (464); `share_lib.py` handles library files with rodata, `lib/particlestep`
+   and `lib/list` (392); parameterise `lib/common` and `lib/rot` (529); the 12 already-split
+   overlays.
+2. Share, don't copy: find runs of groups that appear in the same order in many overlays and
+   turn pasted copies into library files. Check groups 6-13 (from effect_008 `0x801AD1E4`)
+   and 14-19 (effect_006).
+3. Match new shared files, ranked by copies times bytes.
+4. Use near-duplicates (same code but for immediates) as hints in `tools/agent/pick.py` and
+   in `propagate.py`.
+5. Update `docs/dedup-phase0.md`.
+
+## Review results so far
+
+### Agent-matched C (206 functions read from source, no match check)
+
+Covered by the fixes list above. Not yet acted on: 61 struct types are cast over the battle
+scratchpad block and disagree on field types at 12 offsets (0x2B, 0x2D, 0x44, 0x46, 0x34,
+0x10, 0x14, 0x18 among them); 292 `FUNC_xxxxxxxx_...` defines; older debt across `src/`
+(1,576 m2c-style locals in 17 files, 254 raw-offset casts, 9 inline asm sites, 8,697 Doxygen
+tags).
+
+### Gates
+
+Covered by the fixes list above. Also found: five C files beside handwritten asm are built
+only by the port and never checked against their asm (`src/282EC.c`, `src/cpu.c`,
+`src/lzs.c`, `src/field/99B8.c`, `src/field/14BD4.c`).
+
+### The 69 NON_MATCHING functions (all read against their asm)
+
+- One bug, `func_800DF16C`, fixed in `a51b561`.
+- `tools/portability/equiv.py` missed it because an external call's return value is hashed
+  from the call number, name and arguments without the trial's seed, so a function whose first
+  call has constant arguments takes the same path in every trial. Mixing the seed in raised
+  that function from 19% to 99% coverage. Not fixed in the tool yet: wait for the planted-bug
+  review, then fix both together and add a coverage floor.
+- It also compares all four argument registers on an indirect call, which gives a false
+  difference for `func_800D5E48`.
+- Clean but resting mostly on the hand read (low coverage): `func_800C112C`, `func_800C15EC`,
+  `func_800B97D8`, `func_800B724C`, `func_800DC0CC`, `func_800B4BAC`.
+- Five functions re-read a field after a call where the asm keeps the earlier value:
+  `func_800D568C`, `func_800DBCBC`, `func_800D26C4`, `func_800DADB4`, `func_800C8D0C`. Only
+  matters if a callee writes the field; direct callees were checked, not the whole tree.
+- Port hazards to add to `docs/port-requests.md` (faithful to the asm, different natively):
+  - Division with no zero check: `func_800E173C` (`bc_object22.c:205`), `func_800D1A20`
+    (`bc_object17.c:1101,1142`), `func_800B724C`.
+  - Shift counts outside 0..31 (ARM gives 0 where MIPS masks): `func_800C15EC`
+    (`bc_object12.c:957,959`), `bc_object20.c:367,376,516,539,917,1091,1023,1039`,
+    `func_800D13CC` (`bc_object17.c:781`), `func_800B724C` (`bc_object10.c:1377`).
+  - Index -1 reads in `func_800B724C`; `entry1` unset in `func_800BA2D0`
+    (`bc_object10.c:2455`); pointers kept in `s32` `D_800FA5F0` and `D_800FA4FC`.
+
+## Next, in order
+
+1. Finish the fixes, open their pull request, merge on green CI.
+2. Fix `equiv.py` (seed in the call hash, coverage floor, indirect-call arguments) once the
+   planted-bug review reports; run it over all 69 again.
+3. Add the port hazards above to `docs/port-requests.md`.
+4. Act on the baselines review when it reports.
+5. Naming: the owner accepts likely names (the aim is to make modding easier for an agent
+   later). Rewrite the naming rules in AGENTS.md and the agent documents for this fork, keep a
+   list of which names are unverified so they can be separated before contributing upstream,
+   then name from the corrected `agent/state.json` notes. A verified or likely name applies
+   to every copy in a dedup group, so rank by group size.
+6. Ideas not started: more emulator schedules (`tools/emu/schedules/` has one), a ratchet on
+   the symbol hygiene count and on the size of `config/portability/`, one attempt by a
+   stronger model before a function settles as NON_MATCHING.
