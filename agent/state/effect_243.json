@@ -1,4 +1,14 @@
 {
+ "asm/ovl/effect_243/nonmatchings/effect_243/func_801A703C": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "fable",
+  "notes": [
+   "Advances the global pointer D_801CCF7C by one s16 (2 bytes) and returns nothing. No caller shows up by name in the effect_243 asm; the matched neighbour func_801A7178 advances the same pointer by two s16."
+  ],
+  "status": "matched",
+  "updated": "2026-12-15"
+ },
  "asm/ovl/effect_243/nonmatchings/effect_243/func_801A7178": {
   "attempts": 1,
   "best_diff": 0,
