@@ -8,14 +8,11 @@
  */
 #include "common.h"
 #include "effect.h"
+#include "effect_params.h"
 #include "effect/lib/rot.h"
 
-static void effectMatrixSetRotX(s16 angle, MATRIX *m);
-static void effectMatrixSetRotY(s16 angle, MATRIX *m);
-static void effectMatrixSetRotZ(s16 angle, MATRIX *m);
-
 /** @brief Build the rotation of @p angle about X in @p m. */
-static void effectMatrixSetRotX(s16 angle, MATRIX *m) {
+void effectMatrixSetRotX(s16 angle, MATRIX *m) {
     s32 *p = (s32 *)m;
     s32 i;
     s16 sin;
@@ -34,7 +31,7 @@ static void effectMatrixSetRotX(s16 angle, MATRIX *m) {
 }
 
 /** @brief Build the rotation of @p angle about Y in @p m. */
-static void effectMatrixSetRotY(s16 angle, MATRIX *m) {
+void effectMatrixSetRotY(s16 angle, MATRIX *m) {
     s32 *p = (s32 *)m;
     s32 i;
     s16 sin;
@@ -43,8 +40,13 @@ static void effectMatrixSetRotY(s16 angle, MATRIX *m) {
     for (i = 5; i != 0; i--) {
         *p++ = 0;
     }
+#if EFFECT_ROT_Y_NEGATED
+    sin = rsin(-angle);
+    cos = rcos(-angle);
+#else
     sin = rsin(angle);
     cos = rcos(angle);
+#endif
     m->m[2][0] = sin;
     m->m[0][0] = cos;
     m->m[1][1] = ONE;
@@ -53,7 +55,7 @@ static void effectMatrixSetRotY(s16 angle, MATRIX *m) {
 }
 
 /** @brief Build the rotation of @p angle about Z in @p m. */
-static void effectMatrixSetRotZ(s16 angle, MATRIX *m) {
+void effectMatrixSetRotZ(s16 angle, MATRIX *m) {
     s32 *p = (s32 *)m;
     s32 i;
     s16 sin;
