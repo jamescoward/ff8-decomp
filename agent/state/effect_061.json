@@ -28,5 +28,15 @@
   ],
   "status": "matched",
   "updated": "2026-12-15"
+ },
+ "asm/ovl/effect_061/nonmatchings/effect_061_D22C/effectTrailAim": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "fable",
+  "notes": [
+   "Not stuck. This round only fixed the review findings; the C is unchanged and `make verify-effect_061` reports MATCH with no warnings."
+  ],
+  "status": "stuck",
+  "updated": "2026-12-15"
  }
 }

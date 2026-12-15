@@ -1,0 +1,12 @@
+{
+ "asm/ovl/effect_003/nonmatchings/effect_003/func_801A0000": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Passes its argument to func_801A07E0 and returns that function's result, acting as the entry wrapper for the effect_003 overlay."
+  ],
+  "status": "matched",
+  "updated": "2026-12-15"
+ }
+}

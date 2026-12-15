@@ -1,0 +1,12 @@
+{
+ "asm/ovl/effect_167/nonmatchings/effect_167/func_801A2EC4": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "fable",
+  "notes": [
+   "Writes a position for a battle slot into the SVECTOR it is given. If the slot's flag 0x2 is clear it copies the slot's own position and returns -1; otherwise it picks a joint of the slot's skeleton (ids from 0xF0 up are looked up in the skeleton's byte table at offset 4, and bit 0x80 of that byte forces the scale argument to 0x1000), transforms a vector whose z is the joint's second halfword scaled by the argument through that joint's matrix with RotTrans, and returns 0."
+  ],
+  "status": "matched",
+  "updated": "2026-12-15"
+ }
+}

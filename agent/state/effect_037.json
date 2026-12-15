@@ -1,0 +1,12 @@
+{
+ "asm/ovl/effect_037/nonmatchings/effect_037_4048/effectBuildMeshPacket": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "fable",
+  "notes": [
+   "Reserves an EffectPrimBuild on the effect stack, fills it from the particle's stream, colour and depth (with flags depending on step->unk03A and particle->unk1CE), then loads the particle's matrix into the GTE and calls effectEmitStream once, or once per copy with the matrix translation taken from each copy's offset. The returned list head is written to D_800FA5F0 each time and the stack space is released at the end."
+  ],
+  "status": "matched",
+  "updated": "2026-12-15"
+ }
+}
