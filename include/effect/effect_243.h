@@ -9,6 +9,10 @@ typedef struct {
 } D_801CCF60_Struct;
 
 typedef struct {
+    /** 0x00 */ u16 unk0;
+} D_801CCF64_Struct;
+
+typedef struct {
     /** 0x00 */ u8 pad0[0x52];
     /** 0x52 */ s16 unk52;
     /** 0x54 */ u8 pad54[2];
@@ -22,6 +26,7 @@ typedef struct {
 } D_801CCF78_Struct;
 
 extern D_801CCF60_Struct *D_801CCF60;
+extern D_801CCF64_Struct *D_801CCF64;
 extern D_801CCF78_Struct *D_801CCF78;
 extern s16 *D_801CCF7C;
 extern u8 D_801CDE44;
