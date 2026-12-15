@@ -28,5 +28,15 @@
   ],
   "status": "matched",
   "updated": "2026-12-15"
+ },
+ "asm/ovl/effect_016/nonmatchings/effect_016_D22C/effectTrailAim": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "fable",
+  "notes": [
+   "Not stuck. This round only fixed the review findings: effectTrailAim is already declared in include/effect/lib/trail.h, which the .c includes, so I deleted the new include/effect/effect_016_D22C.h as a second declaration. The function is public (effectDrawScriptStart calls it), so the trail.h prototype is the one it is checked against. `make verify-effect_016`, `make verify` and `make verify EFFECTS=all` all exit 0 with every target Match (369 with EFFECTS=all). I did not run `make split EFFECTS=all`, because the worker rules forbid `make split`; the driver needs to run that step if it is required."
+  ],
+  "status": "stuck",
+  "updated": "2026-12-15"
  }
 }
