@@ -24,7 +24,13 @@ static void func_801A20F4(EffectEntity *entity) {
     entity->pc++;
 }
 
-INCLUDE_ASM("asm/ovl/effect_005/nonmatchings/effect_005_1880", func_801A2108);
+static void func_801A2108(EffectEntity *entity) {
+    entity->pos.vy += entity->unk05A;
+    if (effectStepCounter(entity) != 0) {
+        entity->flags |= EFFECT_FLAG_STOP;
+        entity->pc++;
+    }
+}
 
 void func_801A2164(void) {
 }

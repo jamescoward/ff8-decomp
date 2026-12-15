@@ -86,6 +86,7 @@ effectDrawScriptRun = 0x801A7288; // type:func
 effectDrawListSpan = 0x801A73B0; // type:func
 effectDrawSprite = 0x801A7808; // type:func
 effectStepCounter = 0x801A78A4; // type:func
+g_effectStackBase = 0x801DEB54;
 g_effectStackTop = 0x801DEB58;
 g_effectEmitterBank = 0x801DEDFC;
 g_effectParticleBank = 0x801DEE00;
