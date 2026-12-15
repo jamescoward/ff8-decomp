@@ -77,7 +77,7 @@
    "None; the C matches. `make verify-battle` and `make verify EFFECTS=all` both report Match for every binary (no split was run, per the worker constraint).",
    "out of time before round 3",
    "C matched but review and lint rejected its style (placeholder field names, flag defines belong in battle.h, missing static prototype); a hint round with these fixes got no output from pi (two 20-minute timeouts). Retry with the same hint.",
-   "Updates a battle effect slot's 32-bit flag word: it clears per-index state for newly set bits, then runs flag-dependent sound, render and attribute steps on the slot and stores the adjusted flags."
+   "Replaces a battle slot's 32-bit unk8 word: clears the per-bit byte at unk088 for every bit that is newly set, drops bit 0x800000 when 0x02 or 0x08 is newly set, handles a newly set 0x400000 (slots below type 0x10 lose their in-use flag, others get flag 0x10 and func_800C63D4(slot, 5)), and for slots below type 0x10 calls func_800B5748 when bit 0x10 or 0x400 changed and func_800C550C (a table-driven vector update passed to func_800BB140) when bit 0x02 was cleared or bit 0x1000 changed. Then stores the adjusted word."
   ],
   "status": "matched",
   "updated": "2026-12-03"
@@ -186,7 +186,7 @@
   "best_diff": 0,
   "model": "deepseek-v4.1-flash",
   "notes": [
-   "When a global heading is non-zero it allocates scratch space, builds a rotation matrix from that heading, rotates two fixed vectors by it, derives a matrix from the rotated pair and composes it into the frame world matrix; then it adds a per-frame offset vector to that matrix's translation and clear"
+   "When D_800F02A0 is non-zero it allocates scratch space, builds a rotation matrix from that value as the Z angle, rotates the two fixed vectors D_800E3D70 and D_800E3D78 by it, derives the matrix D_800F02C8 from the rotated pair with func_800B53F8 and multiplies it by the rotation; otherwise it derives D_800F02C8 from the unrotated pair. Then it adds the D_800F02C0 offset vector to that matrix's translation and clears the offset."
   ],
   "status": "matched",
   "updated": "2026-11-30"
@@ -266,7 +266,7 @@
   "best_diff": 0,
   "model": "deepseek-v4.1-flash",
   "notes": [
-   "Initializes battle audio and effect tables and resets a group of battle state variables."
+   "Calls func_800C3C00, sets up the task list D_800F0278 over the pool D_800EF7F8 (func_800B2A00 with 16 and 2), marks every D_800EF828 entry unused (-1), clears the D_800F0290 values, the D_800F02F4 bit mask, the D_800F0288 pointer, three D_800F1Axx bytes, the D_800F02C0 offset vector and D_800F02A0, sets the blend weight D_800F02E8 to 0x1000 and D_800F02EC to 1. The globals it resets are the ones func_800B79B8 and func_800B6954 use for blending view vectors; none is visibly audio state."
   ],
   "status": "matched",
   "updated": "2026-11-29"
@@ -307,7 +307,7 @@
    "None; the function matches. `func_800B4E54` stays a non-static prototype at the top of the .c because its body is still `INCLUDE_ASM`, and marking it static adds a new \"declared static but never defined\" warning.",
    "None; the function matches. The extra type changes were forced because returning the entry pointer from func_800B87E4 requires func_800B8B28 to return it, which needs the node's s32 word typed; the alternatives were a raw offset or an extra cast.",
    "Hint round matched again; review keeps asking to retype the node list (D_800F02F8_Entry.unk0/unk8, node unk4, func_800B8B28/B60/B98/A98 parameters) from s32 to pointers. That refactor of already-matched neighbours is the real blocker and is best done by a person or a separate pass first.",
-   "Walks the queued sound-command entries, dispatches each pending one to its handler, and advances or rolls back the playback cursor."
+   "Walks every entry of the D_800F02F8 queue once. An entry whose byte at unk1 is above the value at the D_800E3DA0 cursor and whose low nibble is 0 is dispatched by its id at unk2 to one of three handlers (func_800B28C8, func_800B4E54, func_800B6764, one per id range) and the cursor moves up. A result of 15 removes the entry and moves the cursor back; any other result is stored in the entry's low nibble and the entry's id and sequence byte are saved in D_800E3DA4 and D_800E3DA5. The handlers start battle actions and overlay loads, so this is a general battle command queue, not a sound list."
   ],
   "status": "matched",
   "updated": "2026-12-10"
@@ -318,7 +318,7 @@
   "model": "deepseek-v4.1-flash",
   "notes": [
    "out of time before round 3",
-   "Claims a slot in the battle sound-command list, storing the command id, the caller's entity pointer and a rolling sequence byte, or for command 0x6B walks the list dropping finished entries and rotating the rest to the back, and returns the slot's 4-byte payload (stopping sound and raising a system "
+   "Adds an entry to the D_800F02F8 command queue for the priority in the high nibble of arg1, storing the id, the caller's entity pointer and a rolling sequence byte, and returns the address of the entry's payload at offset 8. When the queue is full it calls StopCallback, ResetGraph, SetDispMask and SystemError(0x59, 2) and still returns offset 8 of a NULL entry. For id 0x6B it adds nothing: it walks the queue, removes the entries in the middle id range whose low nibble is 0 and whose unk1 is at most arg1, rotates the others to the back and returns NULL."
   ],
   "status": "matched",
   "updated": "2026-12-10"
@@ -569,7 +569,7 @@
   "best_diff": 0,
   "model": "deepseek-v4.1-flash",
   "notes": [
-   "Pushes a 16-byte entry (a zeroed type byte, an 8-byte rectangle copied from the argument, and the second argument stored as a pointer word) into the D_800F1468 queue at the current D_800F1668 index, incrementing the index, and does nothing once the index reaches 32."
+   "Takes the next entry of the D_800F1468 array at index D_800F1668 and increments the index every time, even when the array is full. While the incremented index is below the entry count it clears the entry's type byte, copies the RECT argument into it and stores the second argument as its pointer; otherwise it writes nothing. The entry count constant is FUNC_800BAEE8_ENTRY_COUNT."
   ],
   "status": "matched",
   "updated": "2026-12-03"
@@ -782,7 +782,7 @@
   "best_diff": 0,
   "model": "deepseek-v4.1-flash",
   "notes": [
-   "Walks the seven battle slots looking for one whose status flag is set and whose two linked mesh pointers disagree, then reports busy while other audio/task state is non-zero."
+   "Returns 1 when any of the seven battle slots is in use (flag 0x02) and its two mesh pointers at unk060 differ, or when D_800EEC58 is set, the low byte of the D_800F02F4 mask is non-zero or func_800C42FC returns non-zero; otherwise 0."
   ],
   "status": "matched",
   "updated": "2026-12-03"
@@ -792,7 +792,7 @@
   "best_diff": 0,
   "model": "deepseek-v4.1-flash",
   "notes": [
-   "unless the battle is in state 3, resets the pitch to 1.0 and clears the level when the volume is zero or the enable bit is set, then clears the enable bit and the same flag bits on all seven battle slots"
+   "Unless D_800F02EC is 3, and when the D_800F02F4 halfword is non-zero or bit 0x8000 of D_800EF724 is set, it clears D_800F02F4 and sets D_800F02E8 to 0x1000. It then always clears bit 0x8000 of D_800EF724 and four flag bits (0x800 to 0x4000) on all seven battle slots. In func_800B79B8, D_800F02E8 is a 12-bit blend weight between two pairs of view vectors and D_800F02F4 is a bit mask with one bit per active entry; nothing in the code ties either to sound."
   ],
   "status": "matched",
   "updated": "2026-12-03"
@@ -802,7 +802,7 @@
   "best_diff": 0,
   "model": "deepseek-v4.1-flash",
   "notes": [
-   "When the incoming byte at 0x800F16A4+1 is a 0xF0 sentinel it scans the first three battle slots for one whose flags bit 1 is set (stopping at the first whose byte 4 equals 4) and passes its index, otherwise the byte at 0x800F16A4+0, to the 0x800C02D4 helper along with a chosen halfword; it then reco"
+   "When the second byte of the D_800F16A4 record is 0xF0 it scans the first three battle slots for one in use (keeping the last one found, stopping early at one whose type byte is 4) and uses its index, otherwise it uses the record's first byte; the index is left unset when no slot is in use. It passes that index to func_800C02D4 with D_800F16B2, or D_800F16B0 when D_800F16B2 is 0. When D_800F16B2 is non-zero it sets D_800F1A24 to the highest of the first three bits set in D_800F16B0. Then it fills D_800F1698 with the record's first byte, D_800F16B8, D_800F16B0 and the record pointer, and clears two of its bytes."
   ],
   "status": "matched",
   "updated": "2026-11-30"
@@ -954,7 +954,7 @@
   "best_diff": 0,
   "model": "deepseek-v4.1-flash",
   "notes": [
-   "steps a per-entry byte cursor/counter, calling the sound helper and setting a slot flag when the cursor ends or the linked entity no longer matches the requested index"
+   "Counts frames against the current byte of a duration list; when the count reaches it, calls func_800C550C on the slot with the toggling value at unk14 and moves to the next byte. When the slot is no longer in use, its linked struct has flag 0x40 set or that struct's first byte no longer equals the stored index, it calls func_800C550C(slot, 0, 0), sets slot flag 0x400 and returns 2; otherwise 0. func_800C550C builds a vector from a table entry and passes it to func_800BB140; it is not a sound call."
   ],
   "status": "matched",
   "updated": "2026-11-30"
@@ -1098,7 +1098,7 @@
   "best_diff": 0,
   "model": "deepseek-v4.1-flash",
   "notes": [
-   "Returns a sound parameter value chosen by index, with special cases for battle effect slots, flags, random values and a couple of imported helpers."
+   "Returns a value chosen by index for the byte script in func_800C39F8: below 8 a D_800F0290 entry, 0x78 and up a D_800F1AA0 entry counted back from 0x7F, 0x10 the low byte of the D_800F02F4 mask, 0x11 a random number, 0x13 and 0x1B counts of the first three battle slots that are in use with unk8 bit 0x02 clear or with unk8 zero, 0x15 and 0x16 a byte and the adjusted unk8 word of the slot picked by D_800F1A24, 0x17 func_800BD2D4, 0x18 to 0x1A three D_800F1Axx bytes, 0x1C to 0x22 a random number modulo 2 to 8, 0x23 func_8013EE04. Indices 0x12 and 0x14 return whatever is left in v0."
   ],
   "status": "matched",
   "updated": "2026-12-02"
@@ -1108,7 +1108,7 @@
   "best_diff": 0,
   "model": "deepseek-v4.1-flash",
   "notes": [
-   "Runs one step of a battle sound-sequence script: plays a note, updates sound flags, resets or initializes the pitch and volume globals, and advances or clears the script pointer."
+   "Runs one opcode of a byte script: 0 and 5 call func_800B789C on D_800F1A94 with the next script byte (5 first maps it through func_800C372C), 1 returns -1, 2 ends the script, 3 calls func_800B67D4 and clears bit 0x8000 of D_800EF724, 4 starts a func_800C3694 task holding the next byte, 6 and 7 set and clear that bit, 8 clears the D_800F02F4 mask and sets the blend weight D_800F02E8 to 0x1000, 9 skips a byte, anything else does what 8 does and ends the script. Its callees are the view-vector blend helpers of bc_object10, so this reads as a script for that blend, not for sound."
   ],
   "status": "matched",
   "updated": "2026-12-01"
@@ -1277,7 +1277,7 @@
   "best_diff": 0,
   "model": "deepseek-v4.1-flash",
   "notes": [
-   "Reads a 16-bit offset from a table entry picked by the index; if it points at a record whose byte at 0x8 is zero it calls one helper with the record's byte at 0x9, otherwise it adds that byte to the record's halfword at 0xA, stores the value modulo (byte8 + 1) * 8, and calls the other helper with th"
+   "Reads a 16-bit offset from the table entry picked by the index and does nothing when it is 0. In the record at that offset, when the byte at 8 is 0 it calls func_800C58D8 with the byte at 9; otherwise it adds the byte at 9 to the halfword at 0xA modulo (byte 8 + 1) * 8 and, when the value divided by 8 changed, calls func_800C5848 with the new quotient."
   ],
   "status": "matched",
   "updated": "2026-12-03"
@@ -1317,7 +1317,7 @@
   "best_diff": 0,
   "model": "deepseek-v4.1-flash",
   "notes": [
-   "Steps a 15-frame fade for one battle effect slot, interpolating the far colour into two palette entries with a sine curve, switching to the end palette when the count runs out, and releasing the scratch palette it allocated."
+   "Increments the slot's frame byte at unk6. For frames below 15 it sets the far colour to the slot's colour at unk028 and writes DpqColor of a zero colour at depth rsin(frame / 15 quarter turn) back into unk028, then sets the far colour to D_800E3E80 and writes the same at depth frame / 15 into unk02C, and stores frame / 15 scaled to 0..255 in unk7. From frame 15 on it copies D_800E3E80 into unk02C and clears unk7 and unk5. It increments the frame byte a second time unless battle state bit 0x001 is set, so the fade usually takes about 8 calls. It allocates 8 scratch bytes for the zero colour and frees them; it does not touch palettes."
   ],
   "status": "matched",
   "updated": "2026-11-30"
@@ -1346,7 +1346,7 @@
   "best_diff": 0,
   "model": "deepseek-v4.1-flash",
   "notes": [
-   "On the first tick it pokes the battle entity with the slot's index and resets the slot (plus a second reset when the slot's type byte is 0x8F), and otherwise, once two idle globals are clear, unregisters the slot's mesh and resets it."
+   "When the slot's counter at unk6 is 0 it calls func_800AD50C with the slot's index, clears the slot's flags and unk5 only if its type byte is 0x8F, and increments the counter. On later calls, once func_800C42FC returns 0 and the low byte of the D_800F02F4 mask is 0, it calls func_800BAD28 on the slot's mesh and clears the slot's flags and unk5."
   ],
   "status": "matched",
   "updated": "2026-11-29"
@@ -1900,7 +1900,7 @@
   "best_diff": 0,
   "model": "deepseek-v4.1-flash",
   "notes": [
-   "Reads the config ATB flag and two scratchpad fields, and returns 1 (take the slow path) unless a particular scratchpad state byte, a scratchpad control bit and func_800D134C all say otherwise."
+   "Returns 1 when the config ATB flag is clear, when the scratchpad byte at 0x2D is 4 or negative, when bit 0x10 of the scratchpad halfword at 0x1E is clear, or when func_800D134C returns 0; otherwise 0. What a return of 1 means to the callers has not been checked."
   ],
   "status": "matched",
   "updated": "2026-12-03"
@@ -2237,7 +2237,7 @@
   "best_diff": 0,
   "model": "deepseek-v4.1-flash",
   "notes": [
-   "It reacts to the single/double attack flag bits of one battle command entry by recomputing how many attacks the current character can make, clamping the stored selection in the command state, updating the entry's fields, and reporting whether a selection is left."
+   "When bit 0x02 of arg1->unk3 is clear: for bit 0x08 it takes a count from func_800A8AFC(arg0->unk14), and for bit 0x10 a count from func_800A8B7C; in each case it resets the matching cursor byte in arg2 (unk5B or unk5A) to 0 when the count changed, clamps it below the count, stores the count in arg0->unk1B and two constants in unk1C and unk20 (7 and 0x4C, or 6 and 0x4A). Returns 1 when either count is non-zero. What the two counts are has not been checked."
   ],
   "status": "matched",
   "updated": "2026-11-30"
@@ -2357,7 +2357,7 @@
   "best_diff": 64,
   "model": "deepseek-v4.1-flash",
   "notes": [
-   "Walks the nine handler entries of the D_80102E78 table, decides from the scratchpad flags which indices to run this frame, advances each entry's state byte (including the retrigger that copies the saved state byte), calls the entry's second handler with the draw context, the primitive head, the entr"
+   "Walks the nine handler entries of the D_80102E78 table, decides from the scratchpad flags at 0x1E which indices to run this frame, and takes each entry's state byte (or, when the entry's retrigger byte and scratchpad byte 0x21 are set, the saved state byte, which it also stores as the state to return to). For state 3 or 1, or state 2 while the first-stage result or flag 0x20 is set, it calls the entry's second handler with the draw context, the primitive head, the entry and the state, keeping the returned head; state 1 then goes back to the stored state. It ends by setting or clearing scratchpad flag 0x20 from the first-stage result and returns the primitive head."
   ],
   "status": "nonmatching",
   "updated": "2026-12-01"
@@ -2616,7 +2616,7 @@
   "model": "deepseek-v4.1-flash",
   "notes": [
    "The remaining diff is register allocation: the target keeps arg0 in t0 with stack spills and keeps the masked selection bits in s8, while every C variant put arg0 in s8 and spilled the bits. I tried explicit bit variables, local pointer copies, array-indexed and pointer-walking loops, and different ",
-   "Fills the seven 0x10-byte display entries from two selection bitmasks, taking each entry's position from a buffer for the active bits and looking up names for the first three, then reports a count change, adjusts the two row counts to a minimum of three, and adds the resulting vertical offset to eac"
+   "Fills the seven 0x10-byte display entries from two selection bitmasks, taking each entry's position from a buffer for the active bits and looking up names for the first three, and parks inactive entries at -128. When either row count changed it calls func_800D5DD8(7), and when the first count grew it calls func_800DA650. It stores both counts, raises each to at least three for layout, derives the two window tops and heights from them (13 pixels a row, bottom at 203), and adds the matching top to the vertical position of entries 0 to 2 and 3 to 6."
   ],
   "status": "nonmatching",
   "updated": "2026-12-10"
@@ -2709,7 +2709,7 @@
   "best_diff": 0,
   "model": "deepseek-v4.1-flash",
   "notes": [
-   "none",
+   "Inside a critical section, copies g_battleChars.unk570 and unk572 into D_80103160 and D_80103162, then for indices 3 to 6 whose bit is set in either mask copies the string func_800B0074 returns into D_80103010[i], first replacing a name reference (byte 3 followed by a selector) with a character name or the Griever name; entries whose bit is clear get an empty string.",
    "Worker matched it; review rejected the shared prototype change and two comments. The orchestrator finished it: func_800B0074 returns u8 * (every caller, C and asm, uses it as a name string), comments reworded, prototype in bc_object20.h for the bc_object1 caller."
   ],
   "status": "matched",
@@ -2825,7 +2825,7 @@
   "best_diff": 0,
   "model": "deepseek-v4.1-flash",
   "notes": [
-   "looks through the first three party slots, picks a duel move table entry from an index byte in each slot, scans that entry's button list for its used length, then walks the slot's recent input ring backwards to see whether it matches the end of the entry's sequence, returning the slot index on a mat"
+   "For each index byte in the argument's unk1A list, picks a duel move table entry (the byte without its two top flag bits), finds the used length of that entry's button list by skipping trailing 0xFFFF, then walks the argument's recent input ring backwards from unk18 comparing it with the end of the sequence (button values without bits 0x100 to 0x800). Returns the position in unk1A of the first entry whose whole sequence matches, or -1."
   ],
   "status": "matched",
   "updated": "2026-12-04"
