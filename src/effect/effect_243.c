@@ -6,6 +6,7 @@
 #include "effect/effect_243.h"
 
 void func_801A114C(s32 arg0);
+s32 func_801A1674(s32 arg0);
 
 INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A0000);
 
@@ -659,7 +660,21 @@ INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A69F4);
 
 INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A6A48);
 
-INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A6AC0);
+void func_801A6AC0(void) {
+    s32 value;
+
+    value = func_801A1674(256);
+    if (value < 0) {
+        value = ~value + 1; // written as a ones' complement plus one because -value compiles to negu, not the original's nor and addiu
+    }
+    if (D_801CCF7C[1] < value) {
+        D_801CCF7C += 3;
+    } else {
+        // The offset is in bytes.
+        value = D_801CCF7C[2];
+        D_801CCF7C = (s16 *)((u8 *)D_801CCF7C + value);
+    }
+}
 
 INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A6B1C);
 
