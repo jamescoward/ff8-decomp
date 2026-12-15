@@ -505,7 +505,11 @@ void func_801A8C00(EffectEntity *entity) {
     entity->pc++;
 }
 
-INCLUDE_ASM("asm/ovl/effect_022/nonmatchings/effect_022", func_801A8C14);
+void func_801A8C14(EffectEntity *entity) {
+    entity->unk063 = 1;
+    effectSpawnTask(&D_801E40F8, func_801A8ACC, 0x8C, entity);
+    entity->pc++;
+}
 
 void func_801A8C6C(EffectEntity *entity) {
     if (entity->unk063 != 0) {
