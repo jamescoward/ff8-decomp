@@ -115,10 +115,12 @@ required.
    bytes may differ. The C must do what the asm does: the same calls with the same arguments,
    the same stores, the same control flow and return value. Don't simplify a path because it
    looks unused.
-3. Run `make verify-<binary>` (must match), `make verify-<binary> NON_MATCHING=1` (must
-   compile and link; it won't match) and
-   `python3 tools/portability/equiv.py <file> --func <name> --bin <binary> -v`. If equiv.py
-   reports a difference, read the addresses it names against the asm and fix the C.
+3. Run, in this order, `make build-<binary> NON_MATCHING=1` (must compile and link),
+   `make verify-<binary>` (must match) and
+   `python3 tools/portability/equiv.py <file> --func <name> --bin <binary> -v`. equiv.py
+   refuses to run on a `NON_MATCHING=1` build. If it reports a difference, read the addresses
+   it names against the asm and fix the C. If it reports `weak`, its trials didn't reach
+   enough of the function: say so in `notes`, with the line it printed.
 
 Report `result: nonmatching` and `complete_c: yes`, and say in `where_stuck` how far the
 match got.

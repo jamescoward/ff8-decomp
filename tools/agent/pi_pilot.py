@@ -401,7 +401,8 @@ def check_match(item, warnings_before):
                   "--bin", item["binary"], "-v"], stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
         if eq.returncode:
             problems.append("tools/portability/equiv.py finds the C behaving differently from "
-                            "the asm:\n%s" % eq.stdout)
+                            "the asm, or its trials too thin to say (`weak`: see its docstring, "
+                            "Evidence):\n%s" % eq.stdout)
     port = run(["python3", "tools/portability/run.py", "--bin", item["binary"]],
                stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
     if port.returncode:
