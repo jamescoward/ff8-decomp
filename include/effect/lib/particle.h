@@ -120,6 +120,10 @@ typedef struct {
     /* 0x150 */ SVECTOR unk150;
 } EffectPoseStep; /* 0x158 */
 
+// Values of EffectEmitter.kind
+#define EMITTER_KIND_3 3
+#define EMITTER_KIND_4 4
+
 /**
  * @brief The lighter of the two record kinds the draw list carries.
  *
