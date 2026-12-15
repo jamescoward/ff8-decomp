@@ -3,6 +3,9 @@
  * @brief Angel Wing
  */
 #include "common.h"
+#include "effect/lib/list.h"
+#include "effect/lib/spawn.h"
+#include "effect/effect_084_B25C.h"
 
 INCLUDE_ASM("asm/ovl/effect_084/nonmatchings/effect_084_B25C", func_801AB25C);
 
@@ -10,7 +13,23 @@ INCLUDE_ASM("asm/ovl/effect_084/nonmatchings/effect_084_B25C", func_801AB2C4);
 
 INCLUDE_ASM("asm/ovl/effect_084/nonmatchings/effect_084_B25C", func_801ABDFC);
 
-INCLUDE_ASM("asm/ovl/effect_084/nonmatchings/effect_084_B25C", effectEmitterStep);
+void effectEmitterStep(EffectEmitter *emitter) {
+    if (emitter->unk062 == 0) {
+        effectEmitterSetup(emitter);
+        emitter->unk062++;
+    }
+    switch (emitter->kind) {
+    case EMITTER_KIND_3:
+        effectEmitterOnOwner(emitter);
+        break;
+    case EMITTER_KIND_4:
+        effectEmitterSlide(emitter);
+        break;
+    }
+    func_801ABDFC(emitter);
+    emitter->unk060++;
+    func_801AB25C(emitter);
+}
 
 INCLUDE_ASM("asm/ovl/effect_084/nonmatchings/effect_084_B25C", effectEmitterOnStrand);
 
