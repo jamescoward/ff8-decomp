@@ -14,11 +14,13 @@ same checks and review; if it fails the checks, the worker's version is put back
 
 By default nothing is committed: a function that passes is left in the working tree. With
 --commit, a pass is committed (staged by name, no attribution lines) and the result goes
-into agent/state.json and a row of agent/pilot.md, which are left uncommitted. --batch N
-does that for up to N functions in a row, picked by pick.py, with two driver runs each by
+into agent/state/<binary>.json and a row of the run's log, agent/runs/<branch>.md, which
+are left uncommitted. --batch N
+does that for up to N functions in a row, picked by pick.py (from one lane with --lane),
+with two driver runs each by
 default (the second carries on from pi's base.c). A function that doesn't pass is reverted,
 and if the worker re-split asm/ along the way, asm/ is split again to match the reverted
-tree. Uncommitted changes to agent/state.json and agent/pilot.md are allowed, so the
+tree. Uncommitted changes under agent/state/ and agent/runs/ are allowed, so the
 orchestrator can keep its records between functions.
 
 Usage:
@@ -28,7 +30,7 @@ Usage:
                                     [--fix-timeout SECONDS] [--fix-cmd CMD]
                                     [--commit | --record]
                                     [--dry-run]
-    python3 tools/agent/pi_pilot.py --batch N [--max-minutes M] [same options, no --key]
+    python3 tools/agent/pi_pilot.py --batch N [--lane L] [--max-minutes M] [same options, no --key]
 
 A batch prints a table of results and writes permuter/_pi/batch-<time>.json. A commit that
 touches a header every effect overlay includes is marked "shared header": the run then needs
@@ -86,7 +88,8 @@ DEFAULT_FIX_CMD = ("claude -p --model opus --output-format json --strict-mcp-con
                    "Bash(python3 tools/diff_func.py*) Bash(git diff*)' "
                    "--system-prompt-file {system}")
 ALLOWED_PREFIXES = ("src/", "include/")
-AGENT_FILES = ("agent/state.json", "agent/pilot.md")
+# The driver writes records here; pi must not.
+AGENT_DIRS = ("agent/state/", "agent/runs/")
 DIFF_RUNS = 30
 # A port_c function tries for a match with this many diff.sh runs before writing NON_MATCHING C.
 PORT_C_DIFF_RUNS = 12
@@ -147,13 +150,29 @@ def git_changes():
     return [(line[:2], line[3:]) for line in out.splitlines()]
 
 
+def is_agent_file(path):
+    return path.startswith(AGENT_DIRS)
+
+
 def read_agent_files():
-    """The current contents of AGENT_FILES, None for a missing file."""
+    """The current contents of every file under AGENT_DIRS."""
     contents = {}
-    for path in AGENT_FILES:
-        full = os.path.join(ROOT, path)
-        contents[path] = open(full, "rb").read() if os.path.exists(full) else None
+    for d in AGENT_DIRS:
+        full = os.path.join(ROOT, d)
+        if not os.path.isdir(full):
+            continue
+        for fn in sorted(os.listdir(full)):
+            path = d + fn
+            contents[path] = open(os.path.join(ROOT, path), "rb").read()
     return contents
+
+
+def run_log_path():
+    """agent/runs/<branch>.md: one log per run, so runs in different lanes don't edit
+    the same file."""
+    branch = run(["git", "rev-parse", "--abbrev-ref", "HEAD"], capture_output=True).stdout.strip()
+    name = re.sub(r"[^A-Za-z0-9._-]", "-", branch) or "detached"
+    return os.path.join(ROOT, "agent", "runs", name + ".md")
 
 
 def git_state():
@@ -294,10 +313,13 @@ def run_pi(prompt, model, timeout, log_path):
 def check_scope(agent_files):
     """Return problems with which files changed. Undoes writes outside the allowed set.
 
-    agent_files holds what AGENT_FILES contained before pi ran; they may differ from HEAD,
-    but pi must not change them.
+    agent_files holds what the files under AGENT_DIRS contained before pi ran; they may
+    differ from HEAD, but pi must not change them.
     """
     problems = []
+    for path in set(read_agent_files()) - set(agent_files):
+        problems.append("changed a file outside src/, include/ or the EFFECTS line: " + path)
+        os.remove(os.path.join(ROOT, path))
     for path, content in agent_files.items():
         full = os.path.join(ROOT, path)
         current = open(full, "rb").read() if os.path.exists(full) else None
@@ -310,7 +332,7 @@ def check_scope(agent_files):
             with open(full, "wb") as f:
                 f.write(content)
     for status, path in git_changes():
-        if path.startswith(ALLOWED_PREFIXES) or path in AGENT_FILES:
+        if path.startswith(ALLOWED_PREFIXES) or is_agent_file(path):
             continue
         if path == "Makefile":
             diff = run(["git", "diff", "-U0", "--", "Makefile"], capture_output=True).stdout
@@ -720,7 +742,7 @@ LOG_HEADER = ("| date | key | tier | size | model(s) | diff runs | hint given | 
 
 
 def log_row(item, results, outcome, note):
-    """Add a row for the function at the end of the table in agent/pilot.md."""
+    """Add a row for the function at the end of the table in the run's log."""
     tier = "%s %s" % (item.get("tier", "?"),
                       "effect" if item["binary"].startswith("effect_") else item["binary"])
     models = ", ".join(sorted(set(r["model"].split("/")[-1] for r in results)))
@@ -732,8 +754,10 @@ def log_row(item, results, outcome, note):
         time.strftime("%Y-%m-%d"), item["key"], tier, item["size"] or 0, models, diff_runs,
         hint, best, outcome, sum(r["rejections"] for r in results),
         sum(r["lint_failures"] for r in results), note.replace("|", "/").replace("\n", " "))
-    path = os.path.join(ROOT, "agent", "pilot.md")
-    lines = open(path).readlines() if os.path.exists(path) else ["# Agent loop pilot\n", "\n"]
+    path = run_log_path()
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    title = "# Agent run %s\n" % os.path.splitext(os.path.basename(path))[0]
+    lines = open(path).readlines() if os.path.exists(path) else [title]
     try:
         i = next(n for n, l in enumerate(lines) if l.startswith("| date |"))
     except StopIteration:
@@ -756,7 +780,7 @@ def best_diff(results):
 
 def do_function(item, args, tries, deadline, save):
     """Run the driver up to `tries` times on one function. With save, commit a pass and
-    record the result in agent/state.json and agent/pilot.md. Returns a summary dict."""
+    record the result in agent/state/ and the run's log. Returns a summary dict."""
     print("function: %s (%s bytes, %s%s)" % (item["key"], item["size"], item["binary"],
                                              ", gp_scratch" if item.get("gp_scratch") else
                                              ", port_c" if item.get("port_c") else ""),
@@ -814,9 +838,11 @@ def do_function(item, args, tries, deadline, save):
     return summary
 
 
-def batch_candidates(seen):
-    out = run(["python3", "tools/agent/pick.py", "next", "--count", "50"],
-              capture_output=True, check=True).stdout
+def batch_candidates(seen, lane):
+    cmd = ["python3", "tools/agent/pick.py", "next", "--count", "50"]
+    if lane:
+        cmd += ["--lane", lane]
+    out = run(cmd, capture_output=True, check=True).stdout
     for item in json.loads(out):
         if item["key"] not in seen and not item["needs_split"]:
             return item
@@ -863,19 +889,20 @@ def main():
                    help="reads the findings on stdin and edits the tree; {system} becomes the "
                         "path of the fixer's instructions")
     p.add_argument("--commit", action="store_true",
-                   help="commit a pass and record the result in agent/state.json and "
-                        "agent/pilot.md")
+                   help="commit a pass and record the result in agent/state/ and the "
+                        "run's log in agent/runs/")
     p.add_argument("--batch", type=int, metavar="N",
                    help="work through up to N functions from pick.py, with --commit")
+    p.add_argument("--lane", help="with --batch, pick only from this lane (pick.py LANES)")
     p.add_argument("--max-minutes", type=float, default=75,
                    help="with --batch, start no new function after this long")
-    p.add_argument("--record", action="store_true", help="write the result to agent/state.json")
+    p.add_argument("--record", action="store_true", help="write the result to agent/state/")
     p.add_argument("--dry-run", action="store_true", help="print the prompt and stop")
     args = p.parse_args()
 
     if not args.dry_run and not shutil.which("pi"):
         sys.exit("pi_pilot: pi is not on PATH")
-    if not args.dry_run and [c for c in git_changes() if c[1] not in AGENT_FILES]:
+    if not args.dry_run and [c for c in git_changes() if not is_agent_file(c[1])]:
         sys.exit("pi_pilot: the working tree has changes; commit or stash them first")
 
     if args.batch:
@@ -886,7 +913,7 @@ def main():
         path = os.path.join(LOG_DIR, "batch-%s.json" % time.strftime("%Y%m%d-%H%M%S"))
         os.makedirs(LOG_DIR, exist_ok=True)
         while len(summaries) < args.batch and time.time() - start < args.max_minutes * 60:
-            item = batch_candidates(seen)
+            item = batch_candidates(seen, args.lane)
             if item is None:
                 print("no more candidates with split asm")
                 break

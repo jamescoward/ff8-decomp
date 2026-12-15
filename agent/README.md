@@ -1,11 +1,11 @@
 # Agent loop
 
-A scheduled task runs `agent/orchestrator.md` in a cloud container. The orchestrator picks
+A scheduled task runs `agent/orchestrator.md` in a cloud container, once per lane. The orchestrator picks
 functions with `tools/agent/pick.py` and hands each one to `tools/agent/pi_pilot.py`, which runs
 a worker on a cheap model through pi (`agent/worker.md` is its instructions), checks the result
 with `tools/agent/lint.py` and `make verify`, and has Opus review it against `agent/review.md`.
 The driver commits what passes, in batches, on a branch of its own for the run,
-`agent-run-<date>`, and the orchestrator checks those commits and gives hints. At the end of the run it opens a pull request that explains
+`agent-run-<lane>-<date>`, and the orchestrator checks those commits and gives hints. At the end of the run it opens a pull request that explains
 each change in plain English, and squash-merges it once `make full` reports Match.
 
 The scheduled task wakes a relay session, which starts the run in a fresh session on the
@@ -18,7 +18,8 @@ repository itself, which is why the relay is there.
 | `agent/worker.md` | How a worker matches one function |
 | `tools/agent/pi_pilot.py` | Runs workers through pi, one function or a batch; checks, reviews, commits and records |
 | `agent/review.md` | What a match must pass before it's committed |
-| `agent/state.json` | Attempts and results per function |
+| `agent/state/<binary>.json` | Attempts and results per function, one file per binary |
+| `agent/runs/<branch>.md` | Each run's log: a row per function and the run summary. `before-lanes.md` holds every run before lanes |
 | `tools/agent/pick.py` | Picks the next function; records results; `stats` for progress |
 | `tools/agent/lint.py` | Mechanical checks on the diff |
 | `port/tools/host_trace.py` | Runs the host port and writes the functions with no C it reached to `agent/traces/host_boot.txt` |
@@ -26,6 +27,20 @@ repository itself, which is why the relay is there.
 | `tools/fetch_disc.sh` | Copies the disc from R2; CI uses it too |
 | `tools/dedup/fingerprint.py` | Groups byte-identical functions across binaries, so a run matches one of each |
 | `tools/dedup/propagate.py` | Gives a new match's identical copies in effect overlays the same C |
+
+## Lanes
+
+Each lane owns a set of binaries (`LANES` in `tools/agent/pick.py`): `core` (main, field,
+battle and everything no other lane owns), `world`, `menu` and `effects`. A run works in one
+lane, so runs in different lanes can go at the same time without picking the same function.
+Each lane has its own branches, pull requests and run logs, and records go into one state
+file per binary, so lanes rarely edit the same file. Only `core` runs the port's trace and
+answers port requests. Lanes merge into `main` on their own; a run merges `main` in again
+before its final check, and reverts its own commits that conflict with another lane's.
+
+To run more lanes, give each its own scheduled task whose relay names the lane and the hours
+between its runs (see the orchestrator's "Lanes"). Leave `effects` off until the port no
+longer needs the other lanes.
 
 ## Pausing
 

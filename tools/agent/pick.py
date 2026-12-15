@@ -2,8 +2,15 @@
 """Pick the next function for the agent loop and keep track of attempts.
 
 The backlog is every INCLUDE_ASM in src/ (the vendored Psy-Q SDK is skipped).
-State lives in agent/state.json, keyed by "<asm folder>/<function>", because
-the same func_XXXXXXXX name can exist in several overlays.
+State lives in agent/state/<binary>.json, one file per binary, keyed by
+"<asm folder>/<function>", because the same func_XXXXXXXX name can exist in
+several overlays. One file per binary keeps runs in different lanes from
+editing the same file.
+
+Lanes let several runs work at once without picking the same function. Each
+lane owns a set of binaries (LANES below), and "next", "stuck" and "stats"
+with --lane only look at that lane's binaries. Without --lane they look at
+every binary, as before.
 
 Order follows the port: getting the native port running comes before
 everything else. Functions on the port's path come first, wherever they are:
@@ -75,11 +82,17 @@ so a function nobody has retried can be told apart from one that resisted
 several targeted rounds.
 
 Usage:
-    python3 tools/agent/pick.py next [--count N] [--max-attempts N] [--key KEY]
-    python3 tools/agent/pick.py stuck [--count N]
+    python3 tools/agent/pick.py next [--lane L] [--count N] [--max-attempts N] [--key KEY]
+    python3 tools/agent/pick.py stuck [--lane L] [--count N]
     python3 tools/agent/pick.py record KEY --status STATUS [--model M] [--hint]
                                        [--attempts N] [--best N] [--note TEXT]
-    python3 tools/agent/pick.py stats
+    python3 tools/agent/pick.py stats [--lane L]
+    python3 tools/agent/pick.py lane BINARY
+    python3 tools/agent/pick.py migrate
+
+"migrate" folds an agent/state.json from before lanes (brought in by merging a branch from
+then) into agent/state/ and deletes it. Where both have an entry for a function, the one
+updated later wins.
     python3 tools/agent/pick.py suspects
 
 STATUS is one of: matched, nonmatching, stuck, skipped, in_progress.
@@ -93,7 +106,7 @@ import sys
 from collections import Counter
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
-STATE = os.path.join(ROOT, "agent", "state.json")
+STATE_DIR = os.path.join(ROOT, "agent", "state")
 TRACES = os.path.join(ROOT, "agent", "traces")
 HOST_TRACE = os.path.join(TRACES, "host_boot.txt")
 DEDUP = os.path.join(ROOT, "build", "dedup", "groups.json")
@@ -119,19 +132,25 @@ LARGE = 0x240
 
 STATUSES = ("matched", "nonmatching", "stuck", "skipped", "in_progress")
 
+# Each lane owns the binaries whose name starts with one of its prefixes. "core" owns
+# every binary no other lane claims: main, field, battle, the battle stages and the rest.
+LANES = {
+    "core": None,
+    "world": ("world",),
+    "menu": ("menu",),
+    "effects": ("effect_",),
+}
 
-def load_state():
-    if not os.path.exists(STATE):
-        return {}
-    with open(STATE) as f:
-        return json.load(f)
+
+def lane_of(binary):
+    for lane, prefixes in LANES.items():
+        if prefixes and binary.startswith(prefixes):
+            return lane
+    return "core"
 
 
-def save_state(state):
-    os.makedirs(os.path.dirname(STATE), exist_ok=True)
-    with open(STATE, "w") as f:
-        json.dump(state, f, indent=1, sort_keys=True)
-        f.write("\n")
+def in_lane(binary, lane):
+    return lane is None or lane_of(binary) == lane
 
 
 def binary_of(folder):
@@ -139,6 +158,35 @@ def binary_of(folder):
     if len(parts) > 2 and parts[1] == "ovl":
         return parts[2]
     return "main"
+
+
+def binary_of_key(key):
+    return binary_of(os.path.dirname(key))
+
+
+def load_state():
+    state = {}
+    if not os.path.isdir(STATE_DIR):
+        return state
+    for fn in sorted(os.listdir(STATE_DIR)):
+        if fn.endswith(".json"):
+            with open(os.path.join(STATE_DIR, fn)) as f:
+                state.update(json.load(f))
+    return state
+
+
+def save_entry(key, entry):
+    """Write one function's entry into its binary's state file."""
+    os.makedirs(STATE_DIR, exist_ok=True)
+    path = os.path.join(STATE_DIR, binary_of_key(key) + ".json")
+    state = {}
+    if os.path.exists(path):
+        with open(path) as f:
+            state = json.load(f)
+    state[key] = entry
+    with open(path, "w") as f:
+        json.dump(state, f, indent=1, sort_keys=True)
+        f.write("\n")
 
 
 def tier_of(folder):
@@ -366,6 +414,8 @@ def cmd_next(args):
     for item in items:
         if args.key and item["key"] != args.key:
             continue
+        if not args.key and not in_lane(item["binary"], args.lane):
+            continue
         entry = state.get(item["key"], {})
         status = entry.get("status")
         if status in ("in_progress", "matched"):
@@ -445,6 +495,8 @@ def cmd_stuck(args):
     needed = port_needed()
     items = []
     for item in backlog():
+        if not in_lane(item["binary"], args.lane):
+            continue
         entry = state.get(item["key"], {})
         if entry.get("status") != "stuck":
             continue
@@ -493,8 +545,7 @@ def cmd_record(args):
         entry.setdefault("notes", []).append(args.note)
         entry["notes"] = entry["notes"][-5:]
     entry["updated"] = datetime.date.today().isoformat()
-    state[args.key] = entry
-    save_state(state)
+    save_entry(args.key, entry)
     print(json.dumps({args.key: entry}, indent=1))
 
 
@@ -506,8 +557,8 @@ def cmd_suspects(args):
 
 
 def cmd_stats(args):
-    state = load_state()
-    items = backlog()
+    state = {k: e for k, e in load_state().items() if in_lane(binary_of_key(k), args.lane)}
+    items = [i for i in backlog() if in_lane(i["binary"], args.lane)]
     by_tier = Counter(tier_of(i["folder"]) for i in items)
     statuses = Counter(e.get("status") for e in state.values())
     print("backlog by tier (0 core ... 9 effects):", dict(sorted(by_tier.items())))
@@ -532,6 +583,28 @@ def cmd_stats(args):
         print("mean attempts per match: %.1f" % (sum(attempts) / len(attempts)))
 
 
+def cmd_migrate(args):
+    old = os.path.join(ROOT, "agent", "state.json")
+    if not os.path.exists(old):
+        print("no agent/state.json")
+        return
+    with open(old) as f:
+        entries = json.load(f)
+    state = load_state()
+    moved = 0
+    for key, entry in sorted(entries.items()):
+        if entry.get("updated", "") >= state.get(key, {}).get("updated", ""):
+            save_entry(key, entry)
+            moved += 1
+    os.remove(old)
+    print("moved %d of %d entries into agent/state/ and deleted agent/state.json" %
+          (moved, len(entries)))
+
+
+def cmd_lane(args):
+    print(lane_of(args.binary))
+
+
 def main():
     p = argparse.ArgumentParser()
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -539,7 +612,8 @@ def main():
     n.add_argument("--count", type=int, default=1)
     n.add_argument("--max-attempts", type=int, default=3)
     n.add_argument("--include-suspects", action="store_true")
-    n.add_argument("--key", help="only this function, wherever it would sort")
+    n.add_argument("--key", help="only this function, wherever it would sort, in any lane")
+    n.add_argument("--lane", choices=LANES, help="only this lane's binaries")
     r = sub.add_parser("record")
     r.add_argument("key")
     r.add_argument("--status", required=True, choices=STATUSES)
@@ -550,10 +624,16 @@ def main():
     r.add_argument("--hint", action="store_true", help="this attempt was a hint round")
     s = sub.add_parser("stuck")
     s.add_argument("--count", type=int, default=0, help="at most this many (0: all)")
-    sub.add_parser("stats")
+    s.add_argument("--lane", choices=LANES, help="only this lane's binaries")
+    st = sub.add_parser("stats")
+    st.add_argument("--lane", choices=LANES, help="only this lane's binaries")
     sub.add_parser("suspects")
+    ln = sub.add_parser("lane", help="print the lane a binary belongs to")
+    ln.add_argument("binary")
+    sub.add_parser("migrate")
     args = p.parse_args()
-    {"next": cmd_next, "stuck": cmd_stuck, "record": cmd_record, "stats": cmd_stats, "suspects": cmd_suspects}[args.cmd](args)
+    {"next": cmd_next, "stuck": cmd_stuck, "record": cmd_record, "stats": cmd_stats,
+     "suspects": cmd_suspects, "lane": cmd_lane, "migrate": cmd_migrate}[args.cmd](args)
 
 
 if __name__ == "__main__":
