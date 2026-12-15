@@ -6,6 +6,8 @@
 #include "effect/effect_098_A928.h"
 #include "effect.h"
 #include "effect/lib/step.h"
+#include "effect/lib/bankclear.h"
+#include "effect/lib/drawscript.h"
 
 INCLUDE_ASM("asm/ovl/effect_098/nonmatchings/effect_098_A928", func_8019A928);
 
@@ -193,7 +195,16 @@ INCLUDE_ASM("asm/ovl/effect_098/nonmatchings/effect_098_A928", func_8019E1C4);
 
 INCLUDE_ASM("asm/ovl/effect_098/nonmatchings/effect_098_A928", func_8019E264);
 
-INCLUDE_ASM("asm/ovl/effect_098/nonmatchings/effect_098_A928", func_8019E2EC);
+static void func_8019E2EC(EffectEntity *entity) {
+    EffectDrawScript *script = (EffectDrawScript *)entity;
+
+    if (entity->unk024 >= script->stopFrame) {
+
+        ((void (*)())effectDrawScriptStart)();
+        effectDrawScriptRun(script);
+        entity->pc++;
+    }
+}
 
 INCLUDE_ASM("asm/ovl/effect_098/nonmatchings/effect_098_A928", func_8019E348);
 

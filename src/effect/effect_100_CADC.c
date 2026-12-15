@@ -6,6 +6,8 @@
 #include "effect/effect_100_CADC.h"
 #include "effect.h"
 #include "effect/lib/step.h"
+#include "effect/lib/bankclear.h"
+#include "effect/lib/drawscript.h"
 
 INCLUDE_ASM("asm/ovl/effect_100/nonmatchings/effect_100_CADC", func_8019CADC);
 
@@ -144,7 +146,16 @@ INCLUDE_ASM("asm/ovl/effect_100/nonmatchings/effect_100_CADC", func_8019FED0);
 
 INCLUDE_ASM("asm/ovl/effect_100/nonmatchings/effect_100_CADC", func_8019FF70);
 
-INCLUDE_ASM("asm/ovl/effect_100/nonmatchings/effect_100_CADC", func_8019FFF8);
+static void func_8019FFF8(EffectEntity *entity) {
+    EffectDrawScript *script = (EffectDrawScript *)entity;
+
+    if (entity->unk024 >= script->stopFrame) {
+
+        ((void (*)())effectDrawScriptStart)();
+        effectDrawScriptRun(script);
+        entity->pc++;
+    }
+}
 
 INCLUDE_ASM("asm/ovl/effect_100/nonmatchings/effect_100_CADC", func_801A0054);
 

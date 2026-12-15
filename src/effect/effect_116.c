@@ -3,12 +3,15 @@
  * @brief Quezacotl Summon (Thunder Storm)
  */
 #include "common.h"
+#include "battle/bc_object14.h"
 
 INCLUDE_ASM("asm/ovl/effect_116/nonmatchings/effect_116", func_80190000);
 
 INCLUDE_ASM("asm/ovl/effect_116/nonmatchings/effect_116", func_80190020);
 
-INCLUDE_ASM("asm/ovl/effect_116/nonmatchings/effect_116", func_80190040);
+void func_80190040(void) {
+    func_800C5338(0);
+}
 
 INCLUDE_ASM("asm/ovl/effect_116/nonmatchings/effect_116", func_80190060);
 

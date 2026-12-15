@@ -3,6 +3,10 @@
  * @brief Odin Summon (Zantetsuken)
  */
 #include "common.h"
+#include "battle.h"
+#include "battle/bc_object10.h"
+
+s32 func_8019B7CC(BattleEffectSlot *slot, s32 id, s32 arg2, SVECTOR *out);
 
 INCLUDE_ASM("asm/ovl/effect_187/nonmatchings/effect_187", func_80190000);
 
@@ -150,7 +154,16 @@ INCLUDE_ASM("asm/ovl/effect_187/nonmatchings/effect_187", func_8019B690);
 
 INCLUDE_ASM("asm/ovl/effect_187/nonmatchings/effect_187", func_8019B7CC);
 
-INCLUDE_ASM("asm/ovl/effect_187/nonmatchings/effect_187", func_8019B928);
+void func_8019B928(BattleEffectSlot *arg0, SVECTOR *arg1) {
+    SVECTOR top;
+
+    func_8019B7CC(arg0, 0xF0, 0, &top);
+    func_8019B7CC(arg0, 0xF1, 0, arg1);
+    arg1->vx = (arg1->vx + top.vx) / 2;
+    arg1->vy = (arg1->vy + top.vy) / 2;
+    arg1->vz = (arg1->vz + top.vz) / 2;
+    arg1->pad = arg0->unk024;
+}
 
 INCLUDE_ASM("asm/ovl/effect_187/nonmatchings/effect_187", func_8019B9E8);
 

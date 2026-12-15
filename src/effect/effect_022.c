@@ -83,7 +83,10 @@ void func_801A5DB8(EffectEntity *arg0) {
     arg0->pc++;
 }
 
-INCLUDE_ASM("asm/ovl/effect_022/nonmatchings/effect_022", func_801A5DF4);
+void func_801A5DF4(EffectEntity *arg0) {
+    func_801A5820(arg0, 2);
+    arg0->pc++;
+}
 
 static void func_801A5E30(EffectEntity *entity) {
     entity->flags |= EFFECT_FLAG_STOP;
@@ -379,7 +382,20 @@ void func_801A813C(EffectEntity *entity) {
     entity->pc++;
 }
 
-INCLUDE_ASM("asm/ovl/effect_022/nonmatchings/effect_022", func_801A8184);
+void func_801A8184(EffectEntity *entity) {
+    BattleTint *tint = D_800EF738;
+    s32 i;
+
+    entity->pos.vx += 0x80;
+    if (entity->pos.vx >= 0x400) {
+        entity->pos.vx = 0x400;
+        entity->pc++;
+    }
+    for (i = 0; i < 4; i++) {
+        tint->level = entity->pos.vx;
+        tint++;
+    }
+}
 
 INCLUDE_ASM("asm/ovl/effect_022/nonmatchings/effect_022", func_801A81E0);
 
@@ -465,7 +481,12 @@ INCLUDE_ASM("asm/ovl/effect_022/nonmatchings/effect_022", func_801A88F0);
 
 INCLUDE_ASM("asm/ovl/effect_022/nonmatchings/effect_022", func_801A896C);
 
-INCLUDE_ASM("asm/ovl/effect_022/nonmatchings/effect_022", func_801A89F0);
+static void func_801A89F0(EffectEntity *entity) {
+    if (entity->unk024 >= 0x22) {
+        effectSpawnTask(&D_801E4338, func_801A7878, 0x38, entity);
+        entity->pc++;
+    }
+}
 
 static void func_801A8A50(EffectEntity *arg0) {
     if (arg0->unk080 == 1) {

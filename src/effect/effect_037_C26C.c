@@ -95,7 +95,12 @@ INCLUDE_ASM("asm/ovl/effect_037/nonmatchings/effect_037_C26C", func_801ADFF4);
 
 INCLUDE_ASM("asm/ovl/effect_037/nonmatchings/effect_037_C26C", func_801AE0B4);
 
-INCLUDE_ASM("asm/ovl/effect_037/nonmatchings/effect_037_C26C", func_801AE128);
+static void func_801AE128(EffectEntity *entity) {
+    if (entity->unk024 == 15) {
+        entity->unk010->unk063 = 0;
+        entity->pc++;
+    }
+}
 
 static void func_801AE15C(EffectEntity *entity) {
     if (entity->unk024 >= 15) {

@@ -358,7 +358,9 @@ Effect overlays carry many byte-identical copies of the same functions
 group, with `"copies"`: how many copies are still asm, all covered by matching that one. A
 function whose copy already has C comes with `"copy_of"` naming it, and `"copy_note"` saying
 why `tools/dedup/propagate.py` couldn't just copy it (usually a prototype or type the target
-overlay lacks). The worker starts from that C (`agent/worker.md`). `make full` deletes
+overlay lacks). The worker starts from that C (`agent/worker.md`). A function with no such
+copy may come with `"near_copy_of"`: a matched function whose code differs from it only in
+immediate values, which the worker uses as its draft. `make full` deletes
 `build/`, so the survey only lasts until Finish.
 
 ## Committing

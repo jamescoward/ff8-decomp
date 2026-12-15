@@ -4,6 +4,8 @@
  */
 #include "common.h"
 #include "effect.h"
+#include "effect/lib/bankclear.h"
+#include "effect/lib/drawscript.h"
 
 static void func_801A9B14(EffectEntity *entity) {
     BattleTint *tint = D_800EF738;
@@ -36,7 +38,16 @@ void func_801A9CE4(void) {
 
 INCLUDE_ASM("asm/ovl/effect_024/nonmatchings/effect_024_9B14", func_801A9CEC);
 
-INCLUDE_ASM("asm/ovl/effect_024/nonmatchings/effect_024_9B14", func_801A9D8C);
+static void func_801A9D8C(EffectEntity *entity) {
+    EffectDrawScript *script = (EffectDrawScript *)entity;
+
+    if (entity->unk024 >= script->stopFrame) {
+
+        ((void (*)())effectDrawScriptStart)();
+        effectDrawScriptRun(script);
+        entity->pc++;
+    }
+}
 
 INCLUDE_ASM("asm/ovl/effect_024/nonmatchings/effect_024_9B14", func_801A9DE8);
 
@@ -47,7 +58,12 @@ INCLUDE_ASM("asm/ovl/effect_024/nonmatchings/effect_024_9B14", func_801A9E38);
 
 INCLUDE_ASM("asm/ovl/effect_024/nonmatchings/effect_024_9B14", func_801A9ED8);
 
-INCLUDE_ASM("asm/ovl/effect_024/nonmatchings/effect_024_9B14", func_801A9F30);
+static void func_801A9F30(EffectEntity *entity) {
+    if (entity->unk024 == 20) {
+        entity->unk010->unk063 = 0;
+        entity->pc++;
+    }
+}
 
 static void func_801A9F64(EffectEntity *entity) {
     if (entity->unk024 >= 30) {
@@ -74,7 +90,19 @@ INCLUDE_ASM("asm/ovl/effect_024/nonmatchings/effect_024_9B14", func_801AA0F8);
 
 INCLUDE_ASM("asm/ovl/effect_024/nonmatchings/effect_024_9B14", func_801AA188);
 
-INCLUDE_ASM("asm/ovl/effect_024/nonmatchings/effect_024_9B14", func_801AA1E0);
+static void func_801AA1E0(EffectEntity *entity) {
+    if (entity->unk063 == 0) {
+        if (entity->unk02A < entity->unk058) {
+            entity->unk02A++;
+            entity->unk02E++;
+            entity->pc--;
+        } else {
+
+            *(s16 *)entity->unk060 = 20;
+            entity->pc++;
+        }
+    }
+}
 
 INCLUDE_ASM("asm/ovl/effect_024/nonmatchings/effect_024_9B14", func_801AA244);
 

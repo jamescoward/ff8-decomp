@@ -5,8 +5,19 @@
 #include "common.h"
 #include "effect/effect_029_7FF0.h"
 #include "effect.h"
+#include "effect/lib/bankclear.h"
+#include "effect/lib/drawscript.h"
 
-INCLUDE_ASM("asm/ovl/effect_029/nonmatchings/effect_029_7FF0", func_801A7FF0);
+static void func_801A7FF0(EffectEntity *entity) {
+    EffectDrawScript *script = (EffectDrawScript *)entity;
+
+    if (entity->unk024 >= script->stopFrame) {
+
+        ((void (*)())effectDrawScriptStart)();
+        effectDrawScriptRun(script);
+        entity->pc++;
+    }
+}
 
 INCLUDE_ASM("asm/ovl/effect_029/nonmatchings/effect_029_7FF0", func_801A804C);
 
@@ -17,7 +28,12 @@ INCLUDE_ASM("asm/ovl/effect_029/nonmatchings/effect_029_7FF0", func_801A809C);
 
 INCLUDE_ASM("asm/ovl/effect_029/nonmatchings/effect_029_7FF0", func_801A813C);
 
-INCLUDE_ASM("asm/ovl/effect_029/nonmatchings/effect_029_7FF0", func_801A8198);
+static void func_801A8198(EffectEntity *entity) {
+    if (entity->unk024 == 41) {
+        entity->unk010->unk063 = 0;
+        entity->pc++;
+    }
+}
 
 INCLUDE_ASM("asm/ovl/effect_029/nonmatchings/effect_029_7FF0", func_801A81CC);
 

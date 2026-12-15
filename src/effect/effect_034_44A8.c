@@ -33,9 +33,20 @@ INCLUDE_ASM("asm/ovl/effect_034/nonmatchings/effect_034_44A8", func_801A49FC);
 
 INCLUDE_ASM("asm/ovl/effect_034/nonmatchings/effect_034_44A8", func_801A4A9C);
 
-INCLUDE_ASM("asm/ovl/effect_034/nonmatchings/effect_034_44A8", func_801A4B20);
+static void func_801A4B20(EffectEntity *entity) {
+    if (entity->unk024 == 20) {
+        entity->unk010->unk063 = 0;
+        entity->pc++;
+    }
+}
 
-INCLUDE_ASM("asm/ovl/effect_034/nonmatchings/effect_034_44A8", func_801A4B54);
+static void func_801A4B54(EffectEntity *entity) {
+    if (entity->unk024 >= 20) {
+        func_800BFE1C(&entity->animSet->anims[entity->unk02A].parts[entity->unk02B]);
+        entity->flags |= EFFECT_FLAG_STOP;
+        entity->pc++;
+    }
+}
 
 void func_801A4BDC(void) {
 }

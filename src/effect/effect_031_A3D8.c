@@ -4,6 +4,8 @@
  */
 #include "common.h"
 #include "effect.h"
+#include "effect/lib/bankclear.h"
+#include "effect/lib/drawscript.h"
 
 static void func_801AA3D8(EffectEntity *entity) {
     BattleTint *tint = D_800EF738;
@@ -36,7 +38,16 @@ void func_801AA5A8(void) {
 
 INCLUDE_ASM("asm/ovl/effect_031/nonmatchings/effect_031_A3D8", func_801AA5B0);
 
-INCLUDE_ASM("asm/ovl/effect_031/nonmatchings/effect_031_A3D8", func_801AA650);
+static void func_801AA650(EffectEntity *entity) {
+    EffectDrawScript *script = (EffectDrawScript *)entity;
+
+    if (entity->unk024 >= script->stopFrame) {
+
+        ((void (*)())effectDrawScriptStart)();
+        effectDrawScriptRun(script);
+        entity->pc++;
+    }
+}
 
 INCLUDE_ASM("asm/ovl/effect_031/nonmatchings/effect_031_A3D8", func_801AA6AC);
 
