@@ -26,7 +26,7 @@ Burst batch, effects lane, built on agent-burst-effects-20261215-1352 (pull requ
 17 functions tried, all by fable: 15 matched on the first try, 2 could not be done by a worker.
 By size: under 0x100, 11 of 11; 0x100 to 0x300, 4 of 6.
 
-Copies: `tools/dedup/propagate.py` gave 13 more functions of effect_243 the C of this batch's
+Copies: `tools/dedup/propagate.py` gave 11 more functions of effect_243 the C of this batch's
 matches (byte-identical or differing only in a constant). It could not fill the copies in other
 overlays (about 900 across func_801A7178, func_801A703C, func_801AB0B4, func_801A3410 and
 func_801A64F4): each overlay needs its own data symbol declared first, which the tool does not
