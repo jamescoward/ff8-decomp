@@ -1,0 +1,6 @@
+#ifndef EFFECT_PARAMS_H
+#define EFFECT_PARAMS_H
+
+#define EFFECT_ROT_Y_NEGATED 0
+
+#endif /* EFFECT_PARAMS_H */

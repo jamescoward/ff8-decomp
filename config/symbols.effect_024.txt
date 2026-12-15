@@ -68,6 +68,7 @@ effectEmitterOnOwner = 0x801A7A48; // type:func
 effectEmitterSlide = 0x801A7C58; // type:func
 effectListAppend = 0x801A86C8; // type:func
 effectListRemove = 0x801A8704; // type:func
+effectListClear = 0x801A8744; // type:func
 effectListRun = 0x801A875C; // type:func
 effectEmitterSetup = 0x801A87E4; // type:func
 effectStepFireSlots = 0x801A8A18; // type:func

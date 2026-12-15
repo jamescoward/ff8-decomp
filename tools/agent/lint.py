@@ -99,6 +99,17 @@ def git_show(ref, path):
     return r.stdout if r.returncode == 0 else None
 
 
+def carried_header(path, n, base):
+    """True when a Doxygen tag is the file header an effect overlay already had: splitting
+    effect_NNN.c around a library run gives each new effect_NNN_XXXX.c the same header."""
+    m = re.match(r"(src/effect/effect_\d+)_\w+\.c$", path)
+    if not m or n > 4:
+        return False
+    old = git_show(base, m.group(1) + ".c") or ""
+    line = ((read(path) or "").splitlines() + [""] * n)[n - 1]
+    return "@brief" in old and ("@file" in line or line in old.splitlines())
+
+
 def changes(base):
     """What the change adds: path -> (set of added line numbers, removed lines). A file git
     doesn't track yet counts as added from its first line to its last."""
@@ -739,6 +750,8 @@ def main():
         elif defined:
             notes.append("asm/ is missing (no split tree), so the check that a function used "
                          "outside its file has a prototype in its header was skipped")
+        errors = [e for e in errors
+                  if not (e[2].startswith("Doxygen") and carried_header(e[0], e[1], args.base))]
 
     if args.all:
         for kind, items in (("error", errors), ("warning", warnings)):

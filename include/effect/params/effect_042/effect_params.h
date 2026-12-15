@@ -9,5 +9,6 @@
 /** @brief Highest index each ring reaches before it wraps. */
 #define EFFECT_EMITTER_COUNT 9
 #define EFFECT_PARTICLE_COUNT 29
+#define EFFECT_ROT_Y_NEGATED 1
 
 #endif /* EFFECT_PARAMS_H */
