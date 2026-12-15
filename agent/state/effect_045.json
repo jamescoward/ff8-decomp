@@ -8,5 +8,15 @@
   ],
   "status": "matched",
   "updated": "2026-12-15"
+ },
+ "asm/ovl/effect_045/nonmatchings/effect_045/effectMatrixRotY": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "fable",
+  "notes": [
+   "Takes a 0x24-byte scratch record from func_800B3698, fills it with the sine and cosine of the angle (rsin of the angle and of the angle plus 0x400) and a rotation matrix about the Y axis built from them. It then multiplies the caller's matrix by that rotation in place through the GTE and releases the scratch record with func_800B36B8."
+  ],
+  "status": "matched",
+  "updated": "2026-12-15"
  }
 }
