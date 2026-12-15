@@ -946,6 +946,24 @@
   "status": "matched",
   "updated": "2026-11-30"
  },
+ "asm/ovl/battle/nonmatchings/bc_object12/func_800C02D4": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-15",
+    "status": "stuck"
+   }
+  ],
+  "model": "fable",
+  "notes": [
+   "Not stuck. This round only fixed the review points. (1) Both unrelated comment hunks in bc_object10.c are reverted; its diff is now only the removal of the local `extern s16 D_800F1A1C`. (2) `D_800F1A1C` stays `u16` in bc_object10.h: bc_object10.c's only user (func_800B7C48) stores 0 to it with `sh`, so the sign doesn't affect it, and every reader in the asm (func_800C02D4, func_800C197C) loads it with `lhu`. bc_object10.c has the same 2 warnings as before (both at line 747, `ApplyMatrixLV`), and bc_object12.c and bc_object10.h have none. (3) `FUNC_800C02D4_UNK_F1` and `FUNC_800C02D4_ANGLE_800` are gone; the function now uses the existing `FUNC_800C0FD4_UNK_F1` and `FUNC_800C0DB0_ANGLE_800`. `FUNC_800C02D4_UNK_F0` stays because bc_object12.c has no other `_F0` name; the only ones are private to bc_object9.c (`FUNC_800B3960_UNK_F0`) and bc_object11.c (`FUNC_800BD658_UNK_F0`, a different meaning). `tools/agent/lint.py` reports 0 errors, 0 warnings."
+  ],
+  "status": "stuck",
+  "updated": "2026-12-15"
+ },
  "asm/ovl/battle/nonmatchings/bc_object12/func_800C07B4": {
   "attempts": 3,
   "best_diff": 0,
