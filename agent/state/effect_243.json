@@ -9,6 +9,16 @@
   "status": "matched",
   "updated": "2026-12-15"
  },
+ "asm/ovl/effect_243/nonmatchings/effect_243/func_801A3A78": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "fable",
+  "notes": [
+   "Advances the s16 pointer D_801CCF7C by four entries (8 bytes) and returns nothing. Nothing in effect_243's asm calls or points at it by name, so its caller is not visible."
+  ],
+  "status": "matched",
+  "updated": "2026-12-15"
+ },
  "asm/ovl/effect_243/nonmatchings/effect_243/func_801A64F4": {
   "attempts": 1,
   "best_diff": 0,
