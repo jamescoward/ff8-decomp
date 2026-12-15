@@ -928,7 +928,8 @@ typedef struct BattleEffectSlot {
     /* 0x7C */ u32 unk07C;         /**< Bit @c n set: mesh part @c n is drawn. */
     /* 0x80 */ u8 unk080;
     /* 0x81 */ u8 unk081;
-    /* 0x82 */ u8 pad082[0x84 - 0x82];
+    /* 0x82 */ u8 unk082;
+    /* 0x83 */ u8 pad083;
     /* 0x84 */ u8 *unk084;
     /* 0x88 */ u8 *unk088;
     /* 0x8C */ struct BattleEffectSlot *unk08C;

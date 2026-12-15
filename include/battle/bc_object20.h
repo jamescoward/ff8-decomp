@@ -17,7 +17,10 @@ typedef struct {
 
 typedef struct {
     /** 0x00 */ D_801032A0_unk00_entry *(*unk00)(s32);
-    /** 0x04 */ u8 pad04[4];
+    /** 0x04 */ u8 unk04;
+    /** 0x05 */ u8 unk05;
+    /** 0x06 */ u8 unk06;
+    /** 0x07 */ u8 unk07;
     /** 0x08 */ u8 *(*unk08)(s32);
     /** 0x0C */ D_801032A0_unkC unk0C;
     /** 0x14 */ u8 pad14[6];

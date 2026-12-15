@@ -137,7 +137,6 @@ extern RECT D_800E3D68;
 extern u8 D_800E3D2C[];
 extern u8 D_800E3D3C[];
 extern u8 D_800F05C8[];
-extern s16 D_800F0290[];
 extern func_800B8798_arg0 D_800F02F8;
 extern func_800B88A0_arg0 D_800F0308;
 extern func_800B8754_entry D_800F0408[];
@@ -330,6 +329,43 @@ typedef struct func_800B9518_arg0 {
     /** 0x4 */ s32 unk4;
 } func_800B9518_arg0;
 
+/**
+ * EffectMeshTri and EffectMeshQuad read these bytes as whole words and halfwords.
+ * func_800B921C changes single bytes inside them, so it has its own views.
+ */
+typedef struct func_800B921C_tri {
+    /** 0x00 */ u8 pad0[0x7];
+    /** 0x07 */ u8 unk7;
+    /** 0x08 */ u8 pad8;
+    /** 0x09 */ u8 unk9;
+    /** 0x0A */ u16 unkA;
+    /** 0x0C */ u8 padC;
+    /** 0x0D */ u8 unkD;
+    /** 0x0E */ u16 unkE;
+} func_800B921C_tri;
+
+typedef struct func_800B921C_quad {
+    /** 0x00 */ u8 pad0[0x9];
+    /** 0x09 */ u8 unk9;
+    /** 0x0A */ u16 unkA;
+    /** 0x0C */ u8 padC;
+    /** 0x0D */ u8 unkD;
+    /** 0x0E */ u16 unkE;
+    /** 0x10 */ u8 pad10;
+    /** 0x11 */ u8 unk11;
+    /** 0x12 */ u8 pad12;
+    /** 0x13 */ u8 unk13;
+} func_800B921C_quad;
+
+typedef struct func_800B921C_table {
+    /** 0x00 */ u16 unk0[8];
+    /** 0x10 */ u16 unk10[8];
+} func_800B921C_table;
+
+#define FUNC_800B921C_ENTRY_COUNT 6
+// Halfwords after the triangle and quad counts that func_800B921C doesn't use.
+#define FUNC_800B921C_HEADER_SKIP 4
+
 // CLUTs in VRAM rows 0xE0 to 0xEF, left of x 0x100, are moved into one of the free slots.
 #define FUNC_800B9518_CLUT_Y 0xE0
 #define FUNC_800B9518_CLUT_ROWS 16
@@ -341,7 +377,12 @@ typedef struct func_800B9518_arg0 {
 // The first slots place their image in pairs, one above the other.
 #define FUNC_800B9518_PAIRED_SLOTS 12
 #define FUNC_800B9518_IMAGE_X 0x280
+// Texture pages are 64 VRAM pixels wide.
+#define FUNC_800B9518_IMAGE_TPAGE (FUNC_800B9518_IMAGE_X / 64)
+// The high bit of a texture v coordinate selects the lower 128 rows of the page.
+#define FUNC_800B9518_LOWER_HALF 0x80
 
+static void func_800B921C(func_800B921C_arg0 *arg0, u8 *arg1);
 static u16 func_800B9518(func_800B9518_arg0 *arg0, func_800B921C_arg0 *arg1, u16 arg2);
 
 static D_800F05F0_Entry *func_800B96EC(D_800F05F0_Entry *arg0, func_800B96EC_arg1 *arg1);
@@ -2149,7 +2190,98 @@ D_800F05F0_Entry *func_800B91E4(void) {
     return NULL;
 }
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object10", func_800B921C);
+static void func_800B921C(func_800B921C_arg0 *arg0, u8 *arg1) {
+    /**
+     * The count and the offsets are read through one walking pointer, and base is taken from it.
+     * Reading them as arg0->unk0 and arg0->unk4[i] changes the register allocation.
+     */
+    s32 *words = &arg0->unk0;
+    u8 *base;
+    func_800B921C_table table;
+    u8 lowerHalf[8];
+    s32 i;
+    s32 j;
+    s32 count;
+    s16 *stream;
+    s16 groups;
+    s16 n;
+    s16 tris;
+    s16 quads;
+    func_800B921C_tri *tri;
+    func_800B921C_quad *quad;
+    u16 clut;
+    u16 y;
+    u16 x;
+    s32 row;
+
+    for (i = 0; i < FUNC_800B921C_ENTRY_COUNT; i++) {
+        table.unk0[i] = (*arg1 + FUNC_800B9518_CLUT_Y) << 6;
+        if (*arg1 < FUNC_800B9518_PAIRED_SLOTS) {
+            table.unk10[i] = *arg1 / 2 + FUNC_800B9518_IMAGE_TPAGE;
+            lowerHalf[i] = (*arg1 & 1) << 7;
+        } else {
+            // The u16 cast keeps the constant 0xFFFE instead of -2, which the match needs.
+            table.unk10[i] = *arg1 + (u16)(FUNC_800B9518_IMAGE_TPAGE - FUNC_800B9518_PAIRED_SLOTS);
+            lowerHalf[i] = FUNC_800B9518_LOWER_HALF;
+        }
+        arg1++;
+    }
+    base = (u8 *)words;
+    count = *words++;
+    for (i = 0; i < count; i++) {
+        stream = (s16 *)(base + *words++);
+        groups = *stream++;
+        for (j = 0; j < groups; j++) {
+            stream++;
+            n = *stream++;
+            stream += n * 3;
+        }
+        // The address is rounded up as an integer; pointers are 32 bits wide here.
+        stream = (s16 *)(((u32)stream + 3) & ~3);
+        tris = *stream++;
+        quads = *stream++;
+        stream += FUNC_800B921C_HEADER_SKIP;
+        tri = (func_800B921C_tri *)stream;
+        for (j = 0; j < tris; j++) {
+            s32 idx; // Each loop needs its own, or the register allocation changes.
+
+            clut = tri->unkA;
+            row = clut >> 6;
+            y = row;
+            x = (clut & 0x3F) << 4;
+            if (x < FUNC_800B9518_CLUT_X_END && y >= FUNC_800B9518_CLUT_Y &&
+                y < FUNC_800B9518_CLUT_Y + FUNC_800B9518_CLUT_ROWS) {
+                idx = row - FUNC_800B9518_CLUT_Y;
+                tri->unkA = table.unk0[idx] | (clut & 0x803F);
+                tri->unkE = table.unk10[idx] | (tri->unkE & 0xFFE0);
+                tri->unk9 = lowerHalf[idx] | (tri->unk9 & 0x7F);
+                tri->unkD = lowerHalf[idx] | (tri->unkD & 0x7F);
+                tri->unk7 = lowerHalf[idx] | (tri->unk7 & 0x7F);
+            }
+            tri++;
+        }
+        quad = (func_800B921C_quad *)tri;
+        for (j = 0; j < quads; j++) {
+            s32 idx;
+
+            clut = quad->unkA;
+            row = clut >> 6;
+            y = row;
+            x = (clut & 0x3F) << 4;
+            if (x < FUNC_800B9518_CLUT_X_END && y >= FUNC_800B9518_CLUT_Y &&
+                y < FUNC_800B9518_CLUT_Y + FUNC_800B9518_CLUT_ROWS) {
+                idx = row - FUNC_800B9518_CLUT_Y;
+                quad->unkA = table.unk0[idx] | (clut & 0x803F);
+                quad->unkE = table.unk10[idx] | (quad->unkE & 0xFFE0);
+                quad->unk9 = lowerHalf[idx] | (quad->unk9 & 0x7F);
+                quad->unkD = lowerHalf[idx] | (quad->unkD & 0x7F);
+                quad->unk11 = lowerHalf[idx] | (quad->unk11 & 0x7F);
+                quad->unk13 = lowerHalf[idx] | (quad->unk13 & 0x7F);
+            }
+            quad++;
+        }
+    }
+}
 
 static u16 func_800B9518(func_800B9518_arg0 *arg0, func_800B921C_arg0 *arg1, u16 arg2) {
     Tim *tim;

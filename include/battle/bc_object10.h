@@ -81,8 +81,12 @@ typedef union {
     /** 0x00 */ u8 b[2];
 } D_800F02F4_Type;
 
+#define D_800F02F4_FLAG_8000 0x8000
+
 extern u8 *D_800F085C;
+extern s16 D_800F0290[];
 extern u8 D_800F1A24;
+extern u8 D_800F1A2D;
 extern u8 D_800F1A2C;
 extern SVECTOR D_800F02B0;
 extern SVECTOR D_800F02A8;
@@ -151,8 +155,6 @@ void func_800BAD28(struct EffectMesh *arg0);
 s32 func_800BAAA4(void);
 
 void func_800BAAC8(s32 arg0, s32 arg1, BattleEntity *arg2);
-
-void func_800B921C(func_800B921C_arg0 *arg0, u8 *arg1);
 
 s32 func_800B5604(BattleEffectSlot *arg0);
 void func_800B64E0(void);
