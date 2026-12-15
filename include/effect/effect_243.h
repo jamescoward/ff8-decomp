@@ -24,6 +24,7 @@ typedef struct {
 extern D_801CCF60_Struct *D_801CCF60;
 extern D_801CCF78_Struct *D_801CCF78;
 extern s16 *D_801CCF7C;
+extern u8 D_801CDE44;
 
 void func_801A10EC(s32 arg0);
 void func_801A3410(void);
