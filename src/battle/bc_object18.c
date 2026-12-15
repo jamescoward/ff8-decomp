@@ -7,6 +7,7 @@
 #include "battle/bc_object16.h"
 #include "battle/bc_object17.h"
 #include "battle/bc_object18.h"
+#include "battle/bc_object20.h"
 #include "battle/bc_object21.h"
 #include "btl_anim.h"
 #include "game.h"
@@ -21,6 +22,7 @@ extern u8 D_8007873E[];
 void func_800D33F8(void);
 void func_800D3A00(s32 arg0, s32 arg1);
 s32 func_800D5F98(void);
+void func_800D636C(void);
 
 typedef struct {
     /** 0x00 */ s16 unk0;
@@ -131,6 +133,13 @@ typedef struct {
     /** 0x44 */ s16 unk44;
     /** 0x46 */ s16 unk46;
 } func_800D5580_scratch;
+
+typedef struct {
+    /** 0x00 */ u8 pad00[0x2B];
+    /** 0x2B */ s8 unk2B;
+    /** 0x2C */ u8 pad2C;
+    /** 0x2D */ u8 unk2D;
+} func_800D674C_scratch;
 
 typedef struct {
     /** 0x00 */ u8 pad00[0x34];
@@ -1472,11 +1481,28 @@ INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object18", func_800D636C);
 /**
  * @brief Wrapper for func_800DBCBC.
  */
-void func_800D672C(s32 ot, s32 prim) {
+void func_800D672C(u32 *ot, TSPRT *prim) {
     func_800DBCBC(ot, prim);
 }
 
+#ifdef NON_MATCHING
+void func_800D674C(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
+    func_800D674C_scratch *spad;
+
+    spad = (func_800D674C_scratch *)getScratchAddr(0xE4);
+    spad->unk2B = -1;
+    D_801032A0.unk04 = arg0;
+    D_801032A0.unk00 = NULL;
+    D_801032A0.unk05 = arg1;
+    D_801032A0.unk06 = arg2;
+    D_801032A0.unk07 = arg3;
+    spad->unk2D = 2;
+    func_800D5C28(2, func_800D636C, func_800D672C, func_800DC0CC);
+    func_800D636C();
+}
+#else
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object18", func_800D674C);
+#endif
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object18", func_800D67B8);
 
