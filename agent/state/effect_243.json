@@ -1,4 +1,14 @@
 {
+ "asm/ovl/effect_243/nonmatchings/effect_243/func_801A00DC": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "fable",
+  "notes": [
+   "Writes the 16-bit value 0x5C00 to offset 0 of the record that the pointer D_801CCF64 points at. Its only caller is func_801A008C in the same file, which calls it right after storing a value at offset 0xC0 of the same record."
+  ],
+  "status": "matched",
+  "updated": "2026-12-15"
+ },
  "asm/ovl/effect_243/nonmatchings/effect_243/func_801A0600": {
   "attempts": 1,
   "best_diff": 0,
