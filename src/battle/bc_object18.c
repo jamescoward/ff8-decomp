@@ -258,6 +258,7 @@ typedef struct {
 } func_800D3734_arg2;
 
 static s32 func_800D3344(D_80103420_Struct *arg0);
+static s32 func_800D4134(D_80103308_Struct *arg0, s32 arg1);
 
 static s32 func_800D4630(func_800D4630_arg0 *arg0, func_800D5580_arg2 *arg1, func_800D4630_arg2 *arg2);
 
@@ -771,7 +772,29 @@ s32 func_800D4110(void) {
     return -1;
 }
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object18", func_800D4134);
+static s32 func_800D4134(D_80103308_Struct *arg0, s32 arg1) {
+    u32 max;
+    u32 width;
+    s32 i;
+
+    max = 0;
+    func_800A2360(arg1);
+    arg0->unk2A = func_800A9370(arg1);
+    for (i = 0; i < 4; i++) {
+        width = getFirstLineWidth(getBattleCommandName(arg0->unk04[i].commandId));
+        if (max < width) {
+            max = width;
+        }
+        if (arg0->unk04[i].flags & BTL_CMD_LIMIT_READY) {
+            width = getFirstLineWidth(getBattleCommandName(arg0->unk08->commandId));
+            if (max < width) {
+                max = width;
+            }
+        }
+    }
+    max = (max + 27) / 2 * 2;
+    return max;
+}
 
 /**
  * @brief Clear 21 bytes in a structure (offsets 0x54-0x68).
