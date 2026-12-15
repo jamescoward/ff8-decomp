@@ -9,6 +9,16 @@
   "status": "matched",
   "updated": "2026-12-15"
  },
+ "asm/ovl/effect_243/nonmatchings/effect_243/func_801A0214": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "fable",
+  "notes": [
+   "Calls func_800B36B8 with the constant 0x180 and returns nothing. It is called from func_801A008C, func_801A0BAC and func_801A0E50, all in this overlay."
+  ],
+  "status": "matched",
+  "updated": "2026-12-15"
+ },
  "asm/ovl/effect_243/nonmatchings/effect_243/func_801A0600": {
   "attempts": 1,
   "best_diff": 0,
