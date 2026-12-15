@@ -1,0 +1,199 @@
+diff --git a/include/battle/bc_object6.h b/include/battle/bc_object6.h
+index f111d72..a356ac6 100644
+--- a/include/battle/bc_object6.h
++++ b/include/battle/bc_object6.h
+@@ -28,7 +28,7 @@ void func_800AD4A4(s32);
+ 
+ void func_800AD50C(s32);
+ 
+-void func_800AD564(s32, s32);
++s32 func_800AD564(s32, s32);
+ 
+ void func_800AD5D4(s32, u8*);
+ 
+diff --git a/include/menugf.h b/include/menugf.h
+index 262e842..0273537 100644
+--- a/include/menugf.h
++++ b/include/menugf.h
+@@ -44,13 +44,13 @@ void func_801E58C8(u8 *a0, s32 a1);
+ void func_801E5988(u8 *a0, u8 *a1);
+ 
+ /** @brief Render a GF detail row (menugf's own; see the file note). */
+-void func_801E6B3C(u8 *a0, s32 a1, s32 a2, s32 a3, s32 arg4);
++void *func_801E6B3C(u8 *a0, s32 a1, s32 a2, s32 a3, s32 arg4);
+ 
+ /** @brief Render the GF panel body for the selected GF. */
+ void * func_801E6C84(s32 a0, s32 a1);
+ 
+ /** @brief Render a GF ability/compatibility entry. */
+-void func_801E6D20(s32 a0, s32 a1, s32 a2, s32 a3, s32 arg4,
++s32 func_801E6D20(s32 a0, s32 a1, s32 a2, s32 a3, s32 arg4,
+                    volatile unsigned int arg5, s32 arg6, u16 arg7, s32 arg8);
+ 
+ /** @brief Refresh the cached GF availability list. */
+diff --git a/src/battle/bc_object17.c b/src/battle/bc_object17.c
+index 9e8606c..307cb44 100644
+--- a/src/battle/bc_object17.c
++++ b/src/battle/bc_object17.c
+@@ -331,8 +331,8 @@ extern D_80102E20_Struct D_80102E20[];
+  *
+  * @param a0 First argument passed through to GetPressedButtons.
+  */
+-void func_800CFF2C(s32 a0) {
+-    applyButtonRemapTranslation(GetPressedButtons(a0, 0));
++s32 func_800CFF2C(s32 a0) {
++    return applyButtonRemapTranslation(GetPressedButtons(a0, 0));
+ }
+ 
+ /**
+@@ -340,8 +340,8 @@ void func_800CFF2C(s32 a0) {
+  *
+  * @param a0 First argument passed through to GetAutoRepeatedButtons.
+  */
+-void func_800CFF54(s32 a0) {
+-    applyButtonRemapTranslation(GetAutoRepeatedButtons(a0, 0));
++s32 func_800CFF54(s32 a0) {
++    return applyButtonRemapTranslation(GetAutoRepeatedButtons(a0, 0));
+ }
+ 
+ /**
+diff --git a/src/battle/bc_object6.c b/src/battle/bc_object6.c
+index 7923ffa..a30efcb 100644
+--- a/src/battle/bc_object6.c
++++ b/src/battle/bc_object6.c
+@@ -267,11 +267,11 @@ void func_800AD50C(s32 arg0) {
+  * @param a0 Entity index (stride 0xD0).
+  * @param a1 Sub-index for u16 table lookup.
+  */
+-void func_800AD564(s32 arg0, s32 arg1) {
++s32 func_800AD564(s32 arg0, s32 arg1) {
+     Unk4Struct* temp_v1;
+ 
+     temp_v1 = *D_800ED148.entities[arg0].monsterAiSection;
+-    func_800B0398(func_800A9784(*(arg1 + GET_OFFSET(u16, temp_v1, temp_v1->unk8)), GET_OFFSET(s32, temp_v1, temp_v1->unkC)));
++    return func_800B0398(func_800A9784(*(arg1 + GET_OFFSET(u16, temp_v1, temp_v1->unk8)), GET_OFFSET(s32, temp_v1, temp_v1->unkC)));
+ }
+ 
+ void func_800AD5D4(s32 partySlot, u8* arg1) {
+diff --git a/src/menu/menugf/menugf.c b/src/menu/menugf/menugf.c
+index e636a24..29091e1 100644
+--- a/src/menu/menugf/menugf.c
++++ b/src/menu/menugf/menugf.c
+@@ -81,7 +81,7 @@ INCLUDE_ASM("asm/ovl/menugf/nonmatchings/menugf", func_801E6A8C);
+  * @param a3 X position for display config.
+  * @param arg4 Y position for display config.
+  */
+-void func_801E6B3C(u8 *a0, s32 a1, s32 a2, s32 a3, s32 arg4) {
++void *func_801E6B3C(u8 *a0, s32 a1, s32 a2, s32 a3, s32 arg4) {
+     u8 *cfg = &g_menuDisplayCfg;
+ 
+     *(u8 *)(cfg + 0x10) = 0x55;
+@@ -95,7 +95,7 @@ void func_801E6B3C(u8 *a0, s32 a1, s32 a2, s32 a3, s32 arg4) {
+     *(s16 *)(cfg + 0x02) = arg4;
+     *(s16 *)(cfg + 0x14) = *(u16 *)(a0 + 0x28);
+     *(s32 *)(cfg + 0x20) = (s32)(a0 + 0x20);
+-    func_801EFBB4(a1, a2, func_801E6A8C);
++    return func_801EFBB4(a1, a2, func_801E6A8C);
+ }
+ 
+ INCLUDE_ASM("asm/ovl/menugf/nonmatchings/menugf", func_801E6BB8);
+@@ -147,7 +147,7 @@ void * func_801E6C84(s32 a0, s32 a1) {
+  * @param arg7  Icon type (u16)
+  * @param arg8  Extra parameter for func_801F0FEC
+  */
+-void func_801E6D20(s32 a0, s32 a1, s32 a2, s32 a3, s32 arg4, volatile unsigned int arg5, s32 arg6, u16 arg7, s32 arg8) {
++s32 func_801E6D20(s32 a0, s32 a1, s32 a2, s32 a3, s32 arg4, volatile unsigned int arg5, s32 arg6, u16 arg7, s32 arg8) {
+     int new_var5;
+     s32 new_var;
+     s32 new_var4;
+@@ -175,7 +175,7 @@ void func_801E6D20(s32 a0, s32 a1, s32 a2, s32 a3, s32 arg4, volatile unsigned i
+     arg6 = a3;
+     new_var4 = arg6;
+     result = func_801F0FEC(a0, a1, arg4, arg6, ret, arg8);
+-    func_801F4EA8(a0, ret = result, new_var2 + 0x6C, new_var4 + new_var3, arg7);
++    return func_801F4EA8(a0, ret = result, new_var2 + 0x6C, new_var4 + new_var3, arg7);
+ }
+ 
+ INCLUDE_ASM("asm/ovl/menugf/nonmatchings/menugf", func_801E6E3C);
+diff --git a/src/menu/menupty/menupty.c b/src/menu/menupty/menupty.c
+index 86f2ddb..6bdee3d 100644
+--- a/src/menu/menupty/menupty.c
++++ b/src/menu/menupty/menupty.c
+@@ -132,10 +132,10 @@ INCLUDE_ASM("asm/ovl/menupty/nonmatchings/menupty", func_801E71A0);
+  * @param a1 X position
+  * @param a2 Y position
+  */
+-void func_801E72BC(s32 a0, s32 a1, s32 a2) {
++s32 func_801E72BC(s32 a0, s32 a1, s32 a2) {
+     s32 result = func_801E5954(7);
+ 
+-    func_801F4274(a1, a2, result, 0xC0, 0x6B, 0x1000);
++    return func_801F4274(a1, a2, result, 0xC0, 0x6B, 0x1000);
+ }
+ 
+ INCLUDE_ASM("asm/ovl/menupty/nonmatchings/menupty", func_801E7318);
+@@ -297,12 +297,15 @@ s32 func_801E79F8(u8 *a0, s32 a1, s32 a2, s32 a3) {
+  *
+  * @param a0 Party context pointer.
+  */
+-void func_801E7A1C(u8 *a0) {
++s32 func_801E7A1C(u8 *a0) {
++    s32 ret;
++
+     if (a0[0x43] == 3) {
+-        func_801E79F8(a0, a0[0x33], a0[0x37], a0[0x36]);
++        ret = func_801E79F8(a0, a0[0x33], a0[0x37], a0[0x36]);
+     } else {
+-        func_801E79F8(a0, a0[0x32], a0[0x35], a0[0x34]);
++        ret = func_801E79F8(a0, a0[0x32], a0[0x35], a0[0x34]);
+     }
++    return ret;
+ }
+ 
+ INCLUDE_ASM("asm/ovl/menupty/nonmatchings/menupty", func_801E7A6C);
+@@ -339,9 +342,9 @@ INCLUDE_ASM("asm/ovl/menupty/nonmatchings/menupty", func_801E8E00);
+  * @param a1 X position
+  * @param a2 Y position
+  */
+-void func_801E9074(s32 a0, s32 a1, s32 a2) {
++s32 func_801E9074(s32 a0, s32 a1, s32 a2) {
+     s32 result = func_801E5954(8);
+-    func_801F4274(a1, a2, result, 0xC0, 0x6B, 0x1000);
++    return func_801F4274(a1, a2, result, 0xC0, 0x6B, 0x1000);
+ }
+ 
+ INCLUDE_ASM("asm/ovl/menupty/nonmatchings/menupty", func_801E90D0);
+diff --git a/src/menu/menusav/menusav.c b/src/menu/menusav/menusav.c
+index 701ed4e..3d58eb8 100644
+--- a/src/menu/menusav/menusav.c
++++ b/src/menu/menusav/menusav.c
+@@ -2257,12 +2257,12 @@ INCLUDE_ASM("asm/ovl/menusav/nonmatchings/menusav", func_801E613C); /* 0x84 */
+  * @param a2 Width value (0x80 added).
+  * @param a3 Height value (0x1F added).
+  */
+-void func_801E61C0(s32 a0, s32 a1, s32 a2, s32 a3) {
++s32 func_801E61C0(s32 a0, s32 a1, s32 a2, s32 a3) {
+     s32 buf[2];
+     *(u16 *)((u8 *)buf + 0) = a2 + 0x80;
+     *(u16 *)((u8 *)buf + 2) = a3 + 0x1F;
+     *(s32 *)((u8 *)buf + 4) = 0x1600D0;
+-    func_8002B898(a0, a1, (s32)buf, g_menuTint[MENU_TINT_NORMAL]);
++    return func_8002B898(a0, a1, (s32)buf, g_menuTint[MENU_TINT_NORMAL]);
+ }
+ 
+ INCLUDE_ASM("asm/ovl/menusav/nonmatchings/menusav", func_801E6204); /* 0x338 */
+@@ -3952,12 +3952,12 @@ INCLUDE_ASM("asm/ovl/menusav/nonmatchings/menusav", func_801E9CD4); /* 0xB0 */
+  * @param a3 Y offset added to source Y coordinate.
+  * @param src Pointer to source rectangle (4 halfwords: x, y, w, h).
+  */
+-void func_801E9D84(s32 a0, s32 a1, s32 a2, s32 a3, u16 *src) {
++s32 func_801E9D84(s32 a0, s32 a1, s32 a2, s32 a3, u16 *src) {
+     g_menuDisplayCfg.windowBackgroundRect.x = src[0] + a2;
+     g_menuDisplayCfg.windowBackgroundRect.y = src[1] + a3;
+     g_menuDisplayCfg.windowBackgroundRect.w = src[2];
+     g_menuDisplayCfg.windowBackgroundRect.h = src[3];
+-    func_801E9CD4(a0, a1, (s32)&g_menuDisplayCfg, g_menuTint[MENU_TINT_NORMAL], (s32)src);
++    return func_801E9CD4(a0, a1, (s32)&g_menuDisplayCfg, g_menuTint[MENU_TINT_NORMAL], (s32)src);
+ }
+ 
+ INCLUDE_ASM("asm/ovl/menusav/nonmatchings/menusav", func_801E9DE8); /* 0x128 */

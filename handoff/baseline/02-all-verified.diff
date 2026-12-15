@@ -1,0 +1,1125 @@
+diff --git a/include/battle/bc_object10.h b/include/battle/bc_object10.h
+index d401565..1ebc013 100644
+--- a/include/battle/bc_object10.h
++++ b/include/battle/bc_object10.h
+@@ -154,4 +154,7 @@ void func_800BAAC8(s32 arg0, s32 arg1, BattleEntity *arg2);
+ 
+ void func_800B921C(func_800B921C_arg0 *arg0, u8 *arg1);
+ 
++extern s32 func_800B5604(BattleEffectSlot *arg0);
++extern void func_800B64E0(void);
++
+ #endif /* BATTLE_BC_OBJECT10_H */
+diff --git a/include/battle/bc_object16.h b/include/battle/bc_object16.h
+index f8c8fe8..7fc81e8 100644
+--- a/include/battle/bc_object16.h
++++ b/include/battle/bc_object16.h
+@@ -61,4 +61,9 @@ void func_800CF33C(void);
+ 
+ void func_800CF38C(void);
+ 
++extern s32 func_800CED3C(void);
++extern s32 func_800CED4C(void);
++extern s32 func_800CEDA4(void);
++extern s32 func_800CF3FC(void);
++
+ #endif /* BATTLE_BC_OBJECT16_H */
+diff --git a/include/battle/bc_object17.h b/include/battle/bc_object17.h
+index a25952c..caa9ff4 100644
+--- a/include/battle/bc_object17.h
++++ b/include/battle/bc_object17.h
+@@ -1,114 +1,117 @@
+-#ifndef BC_OBJECT17_H
+-#define BC_OBJECT17_H
+-
+-#include "common.h"
+-#include "battle.h"
+-#include "psxsdk/libgpu.h"
+-#include "ui/sprite.h"
+-
+-typedef struct {
+-    /** 0x0 */ s32 unk0;
+-    /** 0x4 */ u32 unk4;
+-    /** 0x8 */ s16 unk8;
+-    /** 0xA */ s16 unkA;
+-    /** 0xC */ u8 unkC[4];
+-    /** 0x10 */ u8 unk10[4];
+-} func_800D1940_view;
+-
+-typedef struct {
+-    /** 0x00 */ u8 *unk0;
+-    /** 0x04 */ u8 *unk4;
+-    /** 0x08 */ u16 unk8;
+-    /** 0x0A */ u16 unkA;
+-    /** 0x0C */ u32 unkC;
+-    /** 0x10 */ u32 unk10;
+-    /** 0x14 */ func_800D1940_view unk14[2];
+-    /** 0x3C */ u8 unk3C;
+-    /** 0x3D */ u8 unk3D;
+-    /** 0x3E */ u8 unk3E;
+-    /** 0x3F */ u8 unk3F;
+-    /** 0x40 */ s16 unk40;
+-    /** 0x42 */ s16 unk42;
+-    /** 0x44 */ u8 pad44[4];
+-    /** 0x48 */ s8 unk48;
+-    /** 0x49 */ u8 unk49;
+-    /** 0x4A */ u8 pad4A[2];
+-    /** 0x4C */ u16 unk4C;
+-    /** 0x4E */ u16 unk4E;
+-    /** 0x50 */ u8 unk50;
+-    /** 0x51 */ u8 unk51;
+-    /** 0x52 */ u8 unk52;
+-    /** 0x53 */ u8 pad53;
+-    /** 0x54 */ u8 unk54[0x15];
+-    /** 0x69 */ u8 pad69[3];
+-} D_80103420_Struct;
+-
+-extern D_80103420_Struct D_80103420[];
+-
+-extern RECT D_800FB420;
+-extern u8 D_800FB42C;
+-
+-s32 func_800CFF7C(s32 a0);
+-
+-extern void func_800D0F74(void);
+-extern void func_800D0814(s32 arg0, s32 arg1);
+-
+-void func_800D0760(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+-
+-void func_800D0D54(BattleGfx *arg0, s32 arg1, u8 *arg2, u32 arg3);
+-
+-s32 func_800D0EF8(void);
+-
+-s32 func_800D121C(s32 a0);
+-
+-void func_800D13CC(void);
+-
+-void func_800D08E4(s32 arg0);
+-
+-void func_800D0904(P_TAG *arg0);
+-
+-void func_800D0970(P_TAG *arg0, DRAWENV *arg1, s32 arg2);
+-
+-void func_800D09F0(s32 arg0, DISPENV *arg1, DRAWENV *arg2, DRAWENV *arg3);
+-
+-void *func_800D15B4(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+-
+-void func_800D1940(s32 arg0, D_80103420_Struct *arg1, s32 arg2, s32 arg3);
+-
+-void func_800D1A20(void);
+-
+-struct func_800D22C8_arg0;
+-
+-TSPRT *func_800D22C8(struct func_800D22C8_arg0 *arg0, u32 *arg1, TSPRT *arg2);
+-
+-void func_800D2ED4(RECT *arg0);
+-
+-TSPRT *func_800D2F14(u32 *arg0, TSPRT *arg1, void *arg2, s32 arg3);
+-
+-struct func_800D1E74_arg2;
+-
+-TSPRT *func_800D1E74(void *arg0, TSPRT *arg1, struct func_800D1E74_arg2 *arg2, s32 arg3, s32 arg4);
+-
+-struct func_800D1F70_arg2;
+-
+-TSPRT *func_800D1F70(u32 *arg0, TSPRT *arg1, struct func_800D1F70_arg2 *arg2, s32 arg3, s32 arg4);
+-
+-struct func_800D2044_arg2;
+-
+-TSPRT *func_800D2044(u32 *arg0, TSPRT *arg1, struct func_800D2044_arg2 *arg2, s32 arg3, s32 arg4);
+-
+-TSPRT *func_800D2464(u32 *arg0, TSPRT *arg1, u32 arg2, u32 arg3);
+-
+-u32 func_800D261C(u32 *arg0, u32 arg1, u32 arg2);
+-
+-struct func_800D26C4_arg0;
+-
+-TSPRT *func_800D26C4(struct func_800D26C4_arg0 *arg0, u32 *arg1, TSPRT *arg2);
+-
+-void func_800D3044(D_80103420_Struct *arg0, s32 arg1);
+-
+-void func_800D3164(void);
+-
+-void func_800D422C(D_80103420_Struct *arg0);
+-
++#ifndef BC_OBJECT17_H
++#define BC_OBJECT17_H
++
++#include "common.h"
++#include "battle.h"
++#include "psxsdk/libgpu.h"
++#include "ui/sprite.h"
++
++typedef struct {
++    /** 0x0 */ s32 unk0;
++    /** 0x4 */ u32 unk4;
++    /** 0x8 */ s16 unk8;
++    /** 0xA */ s16 unkA;
++    /** 0xC */ u8 unkC[4];
++    /** 0x10 */ u8 unk10[4];
++} func_800D1940_view;
++
++typedef struct {
++    /** 0x00 */ u8 *unk0;
++    /** 0x04 */ u8 *unk4;
++    /** 0x08 */ u16 unk8;
++    /** 0x0A */ u16 unkA;
++    /** 0x0C */ u32 unkC;
++    /** 0x10 */ u32 unk10;
++    /** 0x14 */ func_800D1940_view unk14[2];
++    /** 0x3C */ u8 unk3C;
++    /** 0x3D */ u8 unk3D;
++    /** 0x3E */ u8 unk3E;
++    /** 0x3F */ u8 unk3F;
++    /** 0x40 */ s16 unk40;
++    /** 0x42 */ s16 unk42;
++    /** 0x44 */ u8 pad44[4];
++    /** 0x48 */ s8 unk48;
++    /** 0x49 */ u8 unk49;
++    /** 0x4A */ u8 pad4A[2];
++    /** 0x4C */ u16 unk4C;
++    /** 0x4E */ u16 unk4E;
++    /** 0x50 */ u8 unk50;
++    /** 0x51 */ u8 unk51;
++    /** 0x52 */ u8 unk52;
++    /** 0x53 */ u8 pad53;
++    /** 0x54 */ u8 unk54[0x15];
++    /** 0x69 */ u8 pad69[3];
++} D_80103420_Struct;
++
++extern D_80103420_Struct D_80103420[];
++
++extern RECT D_800FB420;
++extern u8 D_800FB42C;
++
++s32 func_800CFF7C(s32 a0);
++
++extern void func_800D0F74(void);
++extern void func_800D0814(s32 arg0, s32 arg1);
++
++void func_800D0760(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
++
++void func_800D0D54(BattleGfx *arg0, s32 arg1, u8 *arg2, u32 arg3);
++
++s32 func_800D0EF8(void);
++
++s32 func_800D121C(s32 a0);
++
++void func_800D13CC(void);
++
++void func_800D08E4(s32 arg0);
++
++void func_800D0904(P_TAG *arg0);
++
++void func_800D0970(P_TAG *arg0, DRAWENV *arg1, s32 arg2);
++
++void func_800D09F0(s32 arg0, DISPENV *arg1, DRAWENV *arg2, DRAWENV *arg3);
++
++void *func_800D15B4(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
++
++void func_800D1940(s32 arg0, D_80103420_Struct *arg1, s32 arg2, s32 arg3);
++
++void func_800D1A20(void);
++
++struct func_800D22C8_arg0;
++
++TSPRT *func_800D22C8(struct func_800D22C8_arg0 *arg0, u32 *arg1, TSPRT *arg2);
++
++void func_800D2ED4(RECT *arg0);
++
++TSPRT *func_800D2F14(u32 *arg0, TSPRT *arg1, void *arg2, s32 arg3);
++
++struct func_800D1E74_arg2;
++
++TSPRT *func_800D1E74(void *arg0, TSPRT *arg1, struct func_800D1E74_arg2 *arg2, s32 arg3, s32 arg4);
++
++struct func_800D1F70_arg2;
++
++TSPRT *func_800D1F70(u32 *arg0, TSPRT *arg1, struct func_800D1F70_arg2 *arg2, s32 arg3, s32 arg4);
++
++struct func_800D2044_arg2;
++
++TSPRT *func_800D2044(u32 *arg0, TSPRT *arg1, struct func_800D2044_arg2 *arg2, s32 arg3, s32 arg4);
++
++TSPRT *func_800D2464(u32 *arg0, TSPRT *arg1, u32 arg2, u32 arg3);
++
++u32 func_800D261C(u32 *arg0, u32 arg1, u32 arg2);
++
++struct func_800D26C4_arg0;
++
++TSPRT *func_800D26C4(struct func_800D26C4_arg0 *arg0, u32 *arg1, TSPRT *arg2);
++
++void func_800D3044(D_80103420_Struct *arg0, s32 arg1);
++
++void func_800D3164(void);
++
++void func_800D422C(D_80103420_Struct *arg0);
++
++extern void func_800D0530(void);
++extern void func_800D3090(s32 index, s32 val);
++
+ #endif /* BC_OBJECT17_H */
+\ No newline at end of file
+diff --git a/include/battle/bc_object18.h b/include/battle/bc_object18.h
+index 3539a74..34e0e62 100644
+--- a/include/battle/bc_object18.h
++++ b/include/battle/bc_object18.h
+@@ -73,4 +73,6 @@ s32 func_800D4110(void);
+ void func_800D69BC(s32 arg0, s32 arg1);
+ s32 func_800D6AEC(s32 arg0);
+ 
++extern void func_800D32E8(s32 a0, s32 a1);
++
+ #endif /* BATTLE_BC_OBJECT18_H */
+diff --git a/include/battle/bc_object6.h b/include/battle/bc_object6.h
+index f111d72..a356ac6 100644
+--- a/include/battle/bc_object6.h
++++ b/include/battle/bc_object6.h
+@@ -28,7 +28,7 @@ void func_800AD4A4(s32);
+ 
+ void func_800AD50C(s32);
+ 
+-void func_800AD564(s32, s32);
++s32 func_800AD564(s32, s32);
+ 
+ void func_800AD5D4(s32, u8*);
+ 
+diff --git a/include/battle/bc_object9.h b/include/battle/bc_object9.h
+index 8c67e1d..1daeace 100644
+--- a/include/battle/bc_object9.h
++++ b/include/battle/bc_object9.h
+@@ -200,4 +200,26 @@ struct func_800B8754_entry;
+ 
+ s32 func_800B28C8(struct func_800B8754_entry *arg0);
+ 
++extern s32 func_800B1930(s32 arg0);
++
++extern void func_800B1ACC(void);
++
++extern s32 func_800B1D4C(s32 arg0, s32 arg1);
++
++extern void func_800B2024(void);
++
++extern void func_800B2038(void);
++
++extern void func_800B2084(void);
++
++extern void func_800B243C(s32 arg0);
++
++extern s32 func_800B25E4(void);
++
++extern void func_800B2EDC(void);
++
++extern void func_800B3470(void);
++
++extern void func_800B36D8(void);
++
+ #endif /* BC_OBJECT9_H */
+diff --git a/include/btl_anim.h b/include/btl_anim.h
+index 8c61f61..cdfcfc4 100644
+--- a/include/btl_anim.h
++++ b/include/btl_anim.h
+@@ -30,4 +30,14 @@ s32 readCardStatusDiscard(s32 cardId);
+ extern u8 g_animCurveFadeOut[]; /**< Easing curve: 65 entries that rise exponentially to 64. */
+ extern u8 g_animCurveFadeIn[]; /**< g_animCurveFadeOut reversed: falls exponentially from 64. */
+ 
++extern void markCardBusy(s32 cardId);
++
++extern s32 packCardId(s32 port, s32 slot);
++
++extern s32 pollCardReady(s32 id);
++
++extern void setCardFlag(s8 val);
++
++extern void setCardStatusSecondary(s32 cardId, u8 val);
++
+ #endif /* BTL_ANIM_H */
+diff --git a/include/cdread.h b/include/cdread.h
+index 6a60df6..65b6da4 100644
+--- a/include/cdread.h
++++ b/include/cdread.h
+@@ -13,4 +13,6 @@ void cdPollSeekState(void);
+ void func_80039140(void);
+ void func_80039218(void);
+ 
++extern void cdBreakRead(void);
++
+ #endif /* CDREAD_H */
+diff --git a/include/field_init.h b/include/field_init.h
+index e2cc3c9..8e1b86e 100644
+--- a/include/field_init.h
++++ b/include/field_init.h
+@@ -10,4 +10,6 @@ extern void func_800982B8(void);
+ extern void func_800982D8(void);
+ extern void func_80098390(void);
+ 
++extern void func_800980B0(void);
++
+ #endif
+diff --git a/include/game.h b/include/game.h
+index d9fbfeb..e7694ba 100644
+--- a/include/game.h
++++ b/include/game.h
+@@ -47,4 +47,10 @@ u8 *getBattleCommandDesc(s32 id);
+ /** @brief Zero @p count 16-byte units starting at @p ptr. */
+ void memzero16(s32 *ptr, s32 count);
+ 
++extern void decrementItemByType(s32 itemId);
++
++extern s32 func_80021108(s32 charId, s32 magicId);
++
++extern u8 * getBokoName(void);
++
+ #endif /* GAME_H */
+diff --git a/include/gamestate.h b/include/gamestate.h
+index 1d810e5..b084483 100644
+--- a/include/gamestate.h
++++ b/include/gamestate.h
+@@ -500,4 +500,6 @@ extern void func_800370AC(s32 arg0);
+ extern u8 *getChocoboWorldPtr(void);
+ extern void enableChocoboWorld(void);
+ 
++extern void clearFieldFlag(s32 bitIdx);
++
+ #endif /* GAMESTATE_H */
+diff --git a/include/item.h b/include/item.h
+index 1eb19cd..f630c63 100644
+--- a/include/item.h
++++ b/include/item.h
+@@ -23,4 +23,8 @@ extern u8 *func_80023A54(s32 cardId);
+ /** @brief Give Triple Triad card @p cardId to the player; returns 0, or -1 when a monster card already has 100 copies. */
+ extern s32 markItemPresent(s32 cardId);
+ 
++extern s32 decrementItem(s32 a0);
++extern s32 func_80023C48(void);
++extern s32 getKeyItemValue(s32 a0);
++
+ #endif /* ITEM_H */
+diff --git a/include/menugf.h b/include/menugf.h
+index 262e842..0273537 100644
+--- a/include/menugf.h
++++ b/include/menugf.h
+@@ -44,13 +44,13 @@ void func_801E58C8(u8 *a0, s32 a1);
+ void func_801E5988(u8 *a0, u8 *a1);
+ 
+ /** @brief Render a GF detail row (menugf's own; see the file note). */
+-void func_801E6B3C(u8 *a0, s32 a1, s32 a2, s32 a3, s32 arg4);
++void *func_801E6B3C(u8 *a0, s32 a1, s32 a2, s32 a3, s32 arg4);
+ 
+ /** @brief Render the GF panel body for the selected GF. */
+ void * func_801E6C84(s32 a0, s32 a1);
+ 
+ /** @brief Render a GF ability/compatibility entry. */
+-void func_801E6D20(s32 a0, s32 a1, s32 a2, s32 a3, s32 arg4,
++s32 func_801E6D20(s32 a0, s32 a1, s32 a2, s32 a3, s32 arg4,
+                    volatile unsigned int arg5, s32 arg6, u16 arg7, s32 arg8);
+ 
+ /** @brief Refresh the cached GF availability list. */
+diff --git a/include/menumain.h b/include/menumain.h
+index 0aa2802..d53baa9 100644
+--- a/include/menumain.h
++++ b/include/menumain.h
+@@ -53,4 +53,7 @@ void func_801F00A0(void);
+ void func_801F010C(s32 width);
+ void func_801F0224(void);
+ 
++extern s32 func_801EFFF0(void);
++extern s32 func_801F0028(void);
++
+ #endif /* MENUMAIN_H */
+diff --git a/include/menumain2.h b/include/menumain2.h
+index 023171e..5299822 100644
+--- a/include/menumain2.h
++++ b/include/menumain2.h
+@@ -111,4 +111,7 @@ s32 func_801F22F4(void);
+ u16 func_801F2370(void);
+ void func_801F23D0(s32, s32, u8 *);
+ 
++extern s32 func_801F1200(void);
++extern void func_801F1210(s32 a0, s32 a1);
++
+ #endif /* MENUMAIN2_H */
+diff --git a/include/menumain2b.h b/include/menumain2b.h
+index 29f8e17..ed1d834 100644
+--- a/include/menumain2b.h
++++ b/include/menumain2b.h
+@@ -59,4 +59,20 @@ s32 func_801F7454(s32 charId, s32 magicId, s32 amount);
+ void func_801F75EC(s32 charId, s32 magicId, s32 amount);
+ s32 func_801F76E0(s32, s32, s32);
+ 
++extern void func_801F5190(s32 charId);
++
++extern void func_801F5300(void);
++
++extern void func_801F5340(void);
++
++extern s32 func_801F57DC(s32 a0);
++
++extern s32 func_801F5938(s32 entityId);
++
++extern s32 func_801F6800(u16 flags, s32 max, s32 current);
++
++extern s32 func_801F6A5C(void);
++
++extern s32 func_801F6B28(s32 a0);
++
+ #endif /* MENUMAIN2B_H */
+diff --git a/include/menumain3.h b/include/menumain3.h
+index e281854..361c20e 100644
+--- a/include/menumain3.h
++++ b/include/menumain3.h
+@@ -15,4 +15,6 @@ s32 func_801F7BE4(s32);
+ void func_801F7BEC(s32);
+ void func_801F7C98(s32 a0, u8 *a1);
+ 
++extern s32 func_801F7C20(s32 a0);
++
+ #endif /* MENUMAIN3_H */
+diff --git a/include/menusav.h b/include/menusav.h
+index ea7143e..a318444 100644
+--- a/include/menusav.h
++++ b/include/menusav.h
+@@ -7,4 +7,8 @@ extern void func_801E7190(s32 arg0); /**< Save-point save menu. */
+ extern void func_801E7268(s32 arg0); /**< Title menu: NEW GAME / Continue (screen 0x10). */
+ extern void func_801EAD28(s32 arg0);
+ 
++extern void func_801E7428(void);
++extern s32 func_801EB0B8(void);
++extern void func_801EB928(void);
++
+ #endif /* MENUSAV_H */
+diff --git a/include/psxsdk/libapi.h b/include/psxsdk/libapi.h
+index 44ede5b..6d16197 100644
+--- a/include/psxsdk/libapi.h
++++ b/include/psxsdk/libapi.h
+@@ -20,4 +20,30 @@ s32 EnterCriticalSection(void);
+ void ExitCriticalSection(void);
+ /** @brief Read the CPU's status register. */
+ u32 GetSr(void);
++extern int ChangeTh(unsigned long th);
++
++extern int CloseTh(unsigned long th);
++
++extern long TestEvent(unsigned long ev);
++
++extern void _bu_init(void);
++
++extern long _card_auto(long val);
++
++extern long _card_clear(long chan);
++
++extern long _card_format(long chan);
++
++extern long _card_info(long chan);
++
++extern long _card_load(long chan);
++
++extern long _card_wait(long chan);
++
++extern int close(int fd);
++
++extern int lseek(int fd, unsigned int offset, int flag);
++
++extern int open(char *name, int mode);
++
+ #endif /* LIBAPI_H */
+diff --git a/include/psxsdk/libcd.h b/include/psxsdk/libcd.h
+index 5ab2a6b..2962d13 100644
+--- a/include/psxsdk/libcd.h
++++ b/include/psxsdk/libcd.h
+@@ -56,4 +56,10 @@ s32 CdMode(void);
+ u8 *CdLastPos(void);
+ void CdFlush(void);
+ 
++extern int CdDiskReady(int mode);
++extern int CdGetDiskType(void);
++extern int CdInit(void);
++extern void CdReadBreak(void);
++extern int CdSetDebug(int level);
++
+ #endif /* LIBCD_H */
+diff --git a/include/render.h b/include/render.h
+index 12551f4..a651d09 100644
+--- a/include/render.h
++++ b/include/render.h
+@@ -17,4 +17,12 @@ void setRenderFlag(u8 val);
+ void dispatchDrawCallback(void);
+ void SetModeBit0(void);
+ 
++extern s32 findNthSetBit(s32 a0, s32 a1);
++extern s32 func_80035B28(s32 arg0, s32 arg1);
++extern s32 func_80035B70(s32 arg0, s32 arg1);
++extern s32 getBitRank(s32 a0, s32 a1);
++extern s32 popcount(s32 a0);
++extern void setModeBit(s32 a0);
++extern void setModeData(s32 a0);
++
+ #endif /* RENDER_H */
+diff --git a/include/snd_bank.h b/include/snd_bank.h
+index 9d2c63e..d16a463 100644
+--- a/include/snd_bank.h
++++ b/include/snd_bank.h
+@@ -8,4 +8,6 @@ extern void func_80017AAC(s32 *cmd, s32 sfx1, s32 sfx2, s32 noStop);
+ extern void func_80017D14(SoundMusicConfig *seq, SoundSeqTrack *tracks);
+ extern void func_80017D5C(void);
+ 
++extern void func_800174E4(s32 id, u32 mode);
++
+ #endif /* SND_BANK_H */
+diff --git a/include/tripletriad/be_object1.h b/include/tripletriad/be_object1.h
+index 8b86d47..159e84a 100644
+--- a/include/tripletriad/be_object1.h
++++ b/include/tripletriad/be_object1.h
+@@ -185,4 +185,12 @@ extern s8      g_ttFadeCounter;   /**< Card game's fade counter; counts toward 0
+ extern DRAWENV g_ttDrawEnvs[2];   /**< Card game's double-buffered draw environments. */
+ extern DISPENV g_ttDispEnvs[2];   /**< Card game's double-buffered display environments. */
+ 
++extern void flipBuffers(void);
++extern void flipTextBuffer(void);
++extern void func_80098B68(void);
++extern void initGraphics(void);
++extern void initScratchHeap(void);
++extern void initTextBuffer(void);
++extern void sampleInput(void);
++
+ #endif /* TRIPLETRIAD_BE_OBJECT1_H */
+diff --git a/include/tripletriad/be_object2.h b/include/tripletriad/be_object2.h
+index 355d26c..2163e69 100644
+--- a/include/tripletriad/be_object2.h
++++ b/include/tripletriad/be_object2.h
+@@ -265,4 +265,8 @@ extern void handleCursorSubstate1(SubstateSlot *slot, s32 idx);
+ extern void handleCursorSubstate2(SubstateSlot *slot, s32 idx);
+ extern void handleCursorSubstate3(SubstateSlot *slot, s32 idx);
+ 
++extern s32 applyCardRules(TripleTriadBoard *board, s32 mode);
++extern void commitCardToBoard(TripleTriadBoard *board, s32 entityIdx, s32 col, s32 row);
++extern u8 * spawnAiTurn(s32 seat);
++
+ #endif /* TRIPLETRIAD_BE_OBJECT2_H */
+diff --git a/include/tripletriad/be_object4.h b/include/tripletriad/be_object4.h
+index 7f189fc..ebb4b37 100644
+--- a/include/tripletriad/be_object4.h
++++ b/include/tripletriad/be_object4.h
+@@ -200,4 +200,12 @@ extern s32 func_800A390C(s32 flags0, s32 flags1); /**< Cursor/timer state machin
+ extern s32 func_800A443C(s32 a0);                 /**< VSync-locked display-list apply. */
+ extern void func_800A4504(s32 a0, s32 a1); /**< SFX (60, 32) init. */
+ 
++extern void func_800A1BE0(void);
++extern void func_800A2208(void);
++extern void func_800A2D34(void);
++extern s32 getPadHeld(s32 a0);
++extern s32 getPadPressed(s32 a0);
++extern s32 getPadRepeat(s32 a0);
++extern void readPads(void);
++
+ #endif /* TRIPLETRIAD_BE_OBJECT4_H */
+diff --git a/include/ui/window.h b/include/ui/window.h
+index 1d38d3b..45fb92b 100644
+--- a/include/ui/window.h
++++ b/include/ui/window.h
+@@ -51,4 +51,8 @@ extern s32 getMaxBattleEntities(void);
+ /** @brief The string table func_8002F610 looks strings up in, stored by SetNameDictionary. */
+ extern s32 g_nameDictionary;
+ 
++extern s32 getBattleEntityType(s32 idx);
++extern void setBattleEntityAnimSpeed(s32 idx, s32 val);
++extern void setBattleEntitySubField(s32 idx, s32 offset, s32 val);
++
+ #endif
+diff --git a/include/world/we_object1.h b/include/world/we_object1.h
+index ecd83f2..4e4f864 100644
+--- a/include/world/we_object1.h
++++ b/include/world/we_object1.h
+@@ -132,4 +132,19 @@ extern void func_8009B550(s32 slotIdx, s32 strIdx, u8 *text, s32 arg3, s32 arg4,
+ 
+ extern s32 func_8009CC3C(void);
+ 
++extern void func_80099C84(void);
++extern void func_8009A4DC(s32 count);
++extern void func_8009A7C0(void);
++extern void func_8009AD3C(void);
++extern void func_8009B748(void);
++extern void func_8009C070(void);
++extern void func_8009C1A4(void);
++extern void func_8009C294(s32 cmd);
++extern void func_8009C8CC(s32 val);
++extern void func_8009CC34(void);
++extern s32 func_8009CC98(void);
++extern void func_8009CCC8(s32 val);
++extern void func_8009CCDC(s32 val);
++extern void func_8009C6CC(s32 channel, s8 vol);
++
+ #endif /* WORLD_WE_OBJECT1_H */
+diff --git a/include/world/we_object10.h b/include/world/we_object10.h
+index a3622ec..3e94a41 100644
+--- a/include/world/we_object10.h
++++ b/include/world/we_object10.h
+@@ -69,4 +69,11 @@ extern void func_800BEC60(u8 *flags);
+ extern void func_800BF20C(CmdDesc *p, s32 kind, s32 arg);
+ extern void func_800BF2E8(GlyphHeader *p, s32 *ot, WorldPrimBank *pools);
+ 
++extern s32 func_800BD754(s32 target);
++extern void func_800BE9F8(s32 arg);
++extern s32 func_800BEB84(s32 idx);
++extern void func_800BEECC(void);
++extern s32 func_800BEED4(void);
++extern s32 func_800BD6EC(u32 kind);
++
+ #endif /* WORLD_WE_OBJECT10_H */
+diff --git a/include/world/we_object13.h b/include/world/we_object13.h
+index b06941f..fb3f315 100644
+--- a/include/world/we_object13.h
++++ b/include/world/we_object13.h
+@@ -45,4 +45,6 @@ extern s32 func_800C4450(void);
+ 
+ extern void func_800C4AE4(s32 a);
+ 
++extern void func_800C4644(void);
++
+ #endif /* WORLD_WE_OBJECT13_H */
+diff --git a/include/world/we_object2.h b/include/world/we_object2.h
+index 69a64b0..0560d68 100644
+--- a/include/world/we_object2.h
++++ b/include/world/we_object2.h
+@@ -73,4 +73,13 @@ extern void func_8009E5C8(VECTOR *pos, u8 *p, SVECTOR *ang, void *x);
+ 
+ extern void func_8009D8A8(s32 a0);
+ 
++extern void func_8009CDFC(s32 a0, s8 val);
++extern void func_8009D0F0(void);
++extern void func_8009D3F4(void);
++extern void func_8009D44C(s32 marker);
++extern void func_8009D954(void);
++extern void func_8009FE80(SVECTOR *a0, MATRIX *a1);
++extern void loadImageScript(s32 *script);
++extern s32 pickAudioTransition(s32 mapId, s32 cmd);
++
+ #endif /* WORLD_WE_OBJECT2_H */
+diff --git a/include/world/we_object3.h b/include/world/we_object3.h
+index 73158dd..672bcef 100644
+--- a/include/world/we_object3.h
++++ b/include/world/we_object3.h
+@@ -213,4 +213,7 @@ typedef struct {
+     WorldSprite sprite[WORLD_FAN_SPRITES];
+ } WorldSpriteRec;        /* 0xDC */
+ 
++extern void func_800A40C0(void);
++extern s32 func_800A610C(WorldObject *head);
++
+ #endif /* WORLD_WE_OBJECT3_H */
+diff --git a/include/world/we_object4.h b/include/world/we_object4.h
+index 02469fc..c3176c6 100644
+--- a/include/world/we_object4.h
++++ b/include/world/we_object4.h
+@@ -48,4 +48,10 @@ extern TILE_1 D_800D4FB0[2][96];    /**< Night-sky star pool, also primed by we_
+    the body works entirely off globals and never reads it. */
+ extern void func_800A7E74(BattleSceneCtx *ctx);
+ 
++extern void func_800A735C(BattleSceneCtx *a0);
++extern void func_800A8270(SVECTOR *out);
++extern void func_800A9254(void);
++extern void func_800A9E24(BattleSceneCtx *a0);
++extern void func_800A9ED4(void);
++
+ #endif /* WORLD_WE_OBJECT4_H */
+diff --git a/include/world/we_object5.h b/include/world/we_object5.h
+index 6a21268..39f7528 100644
+--- a/include/world/we_object5.h
++++ b/include/world/we_object5.h
+@@ -62,4 +62,8 @@ extern s32  func_800AC0A0(s32 type, VECTOR *pos, SVECTOR *vec, u16 flags);
+ 
+ extern void func_800AC2B8(void);
+ 
++extern void func_800AB540(s32 screenX, s32 screenY, s32 mode);
++extern void func_800ABC98(void);
++extern void func_800ABD54(void);
++
+ #endif /* WORLD_WE_OBJECT5_H */
+diff --git a/include/world/we_object6.h b/include/world/we_object6.h
+index 6d9fffc..76785a8 100644
+--- a/include/world/we_object6.h
++++ b/include/world/we_object6.h
+@@ -36,4 +36,7 @@ extern ScriptOp *func_800AF004(u8 *base, s32 flag);
+ 
+ extern s32 func_800B21EC(WorldSpriteRec *rec, s32 mode, s32 c, s32 d);
+ 
++extern void func_800AD688(void);
++extern void func_800AD690(void);
++
+ #endif /* WORLD_WE_OBJECT6_H */
+diff --git a/include/world/we_object7.h b/include/world/we_object7.h
+index e7acaa6..32e9dae 100644
+--- a/include/world/we_object7.h
++++ b/include/world/we_object7.h
+@@ -48,4 +48,7 @@ extern void func_800B893C(void);
+ 
+ extern void func_800B3FD4(Slot *slot, s32 mode);
+ 
++extern void func_800B7178(void);
++extern s32 func_800B85DC(s16 *out);
++
+ #endif /* WORLD_WE_OBJECT7_H */
+diff --git a/include/world/we_object9.h b/include/world/we_object9.h
+index 65d8d21..41edd99 100644
+--- a/include/world/we_object9.h
++++ b/include/world/we_object9.h
+@@ -96,4 +96,7 @@ extern void func_800BC51C(VECTOR *src, VECTOR *dst);
+ 
+ extern void func_800BC544(VECTOR *src, VECTOR *dst);
+ 
++extern void func_800BC44C(void);
++extern s32 func_800BC46C(u16 *out);
++
+ #endif /* WORLD_WE_OBJECT9_H */
+diff --git a/src/battle/bc_object1.c b/src/battle/bc_object1.c
+index 05f3745..e616f51 100644
+--- a/src/battle/bc_object1.c
++++ b/src/battle/bc_object1.c
+@@ -14,6 +14,7 @@
+ #include "battle/bc_object6.h"
+ #include "battle/bc_object9.h"
+ #include "snd_init.h"
++#include "battle/bc_object16.h"
+ 
+ /**
+  * @file bc_object1.c
+diff --git a/src/battle/bc_object17.c b/src/battle/bc_object17.c
+index 9e8606c..307cb44 100644
+--- a/src/battle/bc_object17.c
++++ b/src/battle/bc_object17.c
+@@ -331,8 +331,8 @@ extern D_80102E20_Struct D_80102E20[];
+  *
+  * @param a0 First argument passed through to GetPressedButtons.
+  */
+-void func_800CFF2C(s32 a0) {
+-    applyButtonRemapTranslation(GetPressedButtons(a0, 0));
++s32 func_800CFF2C(s32 a0) {
++    return applyButtonRemapTranslation(GetPressedButtons(a0, 0));
+ }
+ 
+ /**
+@@ -340,8 +340,8 @@ void func_800CFF2C(s32 a0) {
+  *
+  * @param a0 First argument passed through to GetAutoRepeatedButtons.
+  */
+-void func_800CFF54(s32 a0) {
+-    applyButtonRemapTranslation(GetAutoRepeatedButtons(a0, 0));
++s32 func_800CFF54(s32 a0) {
++    return applyButtonRemapTranslation(GetAutoRepeatedButtons(a0, 0));
+ }
+ 
+ /**
+diff --git a/src/battle/bc_object2.c b/src/battle/bc_object2.c
+index 3c77277..92e034b 100644
+--- a/src/battle/bc_object2.c
++++ b/src/battle/bc_object2.c
+@@ -20,6 +20,8 @@
+ #include "gf_curve.h"
+ #include "item.h"
+ #include "party_stats.h"
++#include "battle/bc_object8.h"
++#include "battle/bc_object9.h"
+ 
+ static void func_800A1760(s32 arg0, BattleCharData* arg1);
+ 
+diff --git a/src/battle/bc_object3.c b/src/battle/bc_object3.c
+index f4bf2bd..3c9c66e 100644
+--- a/src/battle/bc_object3.c
++++ b/src/battle/bc_object3.c
+@@ -11,6 +11,7 @@
+ #include "battle/bc_object7.h"
+ #include "battle/bc_object9.h"
+ #include "party_stats.h"
++#include "battle/bc_object8.h"
+ 
+ static void func_800A4350(s32 arg0, s32 arg1);
+ 
+diff --git a/src/battle/bc_object6.c b/src/battle/bc_object6.c
+index 7923ffa..eec6feb 100644
+--- a/src/battle/bc_object6.c
++++ b/src/battle/bc_object6.c
+@@ -12,6 +12,7 @@
+ #include "battle/bc_object7.h"
+ #include "cdrom.h"
+ #include "snd_init.h"
++#include "battle/bc_object16.h"
+ 
+ void func_800A2F54(void); // cant include bc_object3.h
+ 
+@@ -267,11 +268,11 @@ void func_800AD50C(s32 arg0) {
+  * @param a0 Entity index (stride 0xD0).
+  * @param a1 Sub-index for u16 table lookup.
+  */
+-void func_800AD564(s32 arg0, s32 arg1) {
++s32 func_800AD564(s32 arg0, s32 arg1) {
+     Unk4Struct* temp_v1;
+ 
+     temp_v1 = *D_800ED148.entities[arg0].monsterAiSection;
+-    func_800B0398(func_800A9784(*(arg1 + GET_OFFSET(u16, temp_v1, temp_v1->unk8)), GET_OFFSET(s32, temp_v1, temp_v1->unkC)));
++    return func_800B0398(func_800A9784(*(arg1 + GET_OFFSET(u16, temp_v1, temp_v1->unk8)), GET_OFFSET(s32, temp_v1, temp_v1->unkC)));
+ }
+ 
+ void func_800AD5D4(s32 partySlot, u8* arg1) {
+diff --git a/src/battle/bc_object9.c b/src/battle/bc_object9.c
+index 1467d8e..9464984 100644
+--- a/src/battle/bc_object9.c
++++ b/src/battle/bc_object9.c
+@@ -22,6 +22,7 @@
+ #include "battle/bc_object5.h"
+ #include "item.h"
+ #include "party_stats.h"
++#include "battle/bc_object17.h"
+ 
+ extern u8 D_800EE490[];
+ 
+diff --git a/src/field/fe_object7.c b/src/field/fe_object7.c
+index 5be3444..accf8e7 100644
+--- a/src/field/fe_object7.c
++++ b/src/field/fe_object7.c
+@@ -18,6 +18,7 @@
+ #include "field/fe_object8.h"
+ #include "game.h"
+ #include "party_stats.h"
++#include "item.h"
+ 
+ /**
+  * @brief Pop a key item ID and store its value.
+diff --git a/src/memcard.c b/src/memcard.c
+index 01d948a..293d216 100644
+--- a/src/memcard.c
++++ b/src/memcard.c
+@@ -1,5 +1,6 @@
+ #include "common.h"
+ #include "memcard.h"
++#include "btl_anim.h"
+ 
+ extern u8 g_gameVersion;
+ 
+@@ -146,7 +147,7 @@ s32 func_800379AC(s32 arg0)
+ {
+     u8 buffer[0x80];
+     s32 i;
+-    if (pollCardReady() != 2)
++    if (pollCardReady(arg0) != 2)
+         return 0;
+     mcFillFF(buffer);
+     if (!writeCardBlock(arg0, buffer, 0))
+diff --git a/src/menu/menugf/menugf.c b/src/menu/menugf/menugf.c
+index e636a24..621bbc8 100644
+--- a/src/menu/menugf/menugf.c
++++ b/src/menu/menugf/menugf.c
+@@ -8,6 +8,7 @@
+ #include "menugf.h"
+ #include "psxsdk/libgte.h"
+ #include "gf.h"
++#include "render.h"
+ 
+ s32 func_801E6A8C(s32, s32, s32, s32, s32);
+ 
+@@ -81,7 +82,7 @@ INCLUDE_ASM("asm/ovl/menugf/nonmatchings/menugf", func_801E6A8C);
+  * @param a3 X position for display config.
+  * @param arg4 Y position for display config.
+  */
+-void func_801E6B3C(u8 *a0, s32 a1, s32 a2, s32 a3, s32 arg4) {
++void *func_801E6B3C(u8 *a0, s32 a1, s32 a2, s32 a3, s32 arg4) {
+     u8 *cfg = &g_menuDisplayCfg;
+ 
+     *(u8 *)(cfg + 0x10) = 0x55;
+@@ -95,7 +96,7 @@ void func_801E6B3C(u8 *a0, s32 a1, s32 a2, s32 a3, s32 arg4) {
+     *(s16 *)(cfg + 0x02) = arg4;
+     *(s16 *)(cfg + 0x14) = *(u16 *)(a0 + 0x28);
+     *(s32 *)(cfg + 0x20) = (s32)(a0 + 0x20);
+-    func_801EFBB4(a1, a2, func_801E6A8C);
++    return func_801EFBB4(a1, a2, func_801E6A8C);
+ }
+ 
+ INCLUDE_ASM("asm/ovl/menugf/nonmatchings/menugf", func_801E6BB8);
+@@ -147,7 +148,7 @@ void * func_801E6C84(s32 a0, s32 a1) {
+  * @param arg7  Icon type (u16)
+  * @param arg8  Extra parameter for func_801F0FEC
+  */
+-void func_801E6D20(s32 a0, s32 a1, s32 a2, s32 a3, s32 arg4, volatile unsigned int arg5, s32 arg6, u16 arg7, s32 arg8) {
++s32 func_801E6D20(s32 a0, s32 a1, s32 a2, s32 a3, s32 arg4, volatile unsigned int arg5, s32 arg6, u16 arg7, s32 arg8) {
+     int new_var5;
+     s32 new_var;
+     s32 new_var4;
+@@ -175,7 +176,7 @@ void func_801E6D20(s32 a0, s32 a1, s32 a2, s32 a3, s32 arg4, volatile unsigned i
+     arg6 = a3;
+     new_var4 = arg6;
+     result = func_801F0FEC(a0, a1, arg4, arg6, ret, arg8);
+-    func_801F4EA8(a0, ret = result, new_var2 + 0x6C, new_var4 + new_var3, arg7);
++    return func_801F4EA8(a0, ret = result, new_var2 + 0x6C, new_var4 + new_var3, arg7);
+ }
+ 
+ INCLUDE_ASM("asm/ovl/menugf/nonmatchings/menugf", func_801E6E3C);
+diff --git a/src/menu/menuitem/menuitem.c b/src/menu/menuitem/menuitem.c
+index 6180405..82cb6a0 100644
+--- a/src/menu/menuitem/menuitem.c
++++ b/src/menu/menuitem/menuitem.c
+@@ -26,6 +26,7 @@
+ #include "ui/sprite.h"
+ #include "ui/text.h"
+ #include "ui/window.h"
++#include "render.h"
+ 
+ #define ALL_GFS 0xFF /**< Targets all GFs. */
+ #define INVALID_BUTTON_ID 0xFFFF /** Invalid or absent button ID. */
+diff --git a/src/menu/menujnc2/menujnc2.c b/src/menu/menujnc2/menujnc2.c
+index 4e92bd6..0581c06 100644
+--- a/src/menu/menujnc2/menujnc2.c
++++ b/src/menu/menujnc2/menujnc2.c
+@@ -23,6 +23,7 @@
+ #include "psxsdk/libetc.h"
+ #include "btl_anim_packet.h"
+ #include "party_stats.h"
++#include "render.h"
+ 
+ /*
+  * Foreign symbols owned by other units (menumain/gamestate/battle/...). Kept
+@@ -937,7 +938,7 @@ void refreshJunctionState(s32 charIdx) {
+ void syncCharacterHp(s32 charIdx) {
+     u16 hp = g_junctionChars[charIdx].currentHp;
+     g_gameState.chars[charIdx].currentHp = hp;
+-    func_801F5190();
++    func_801F5190(charIdx);
+ }
+ 
+ /**
+diff --git a/src/menu/menumain/menumain2b.c b/src/menu/menumain/menumain2b.c
+index 13e3ec7..75d7719 100644
+--- a/src/menu/menumain/menumain2b.c
++++ b/src/menu/menumain/menumain2b.c
+@@ -22,6 +22,7 @@
+ #include "ui/font.h"
+ #include "ui/icon.h"
+ #include "ui/text.h"
++#include "item.h"
+ 
+ /** @brief The persistent statuses the menu draws as icons: all but KO. */
+ #define STATUS_ICON_MASK (STATUS_POISON | STATUS_PETRIFY | STATUS_DARKNESS | STATUS_SILENCE | \
+diff --git a/src/menu/menupty/menupty.c b/src/menu/menupty/menupty.c
+index 86f2ddb..b275610 100644
+--- a/src/menu/menupty/menupty.c
++++ b/src/menu/menupty/menupty.c
+@@ -6,6 +6,7 @@
+ #include "gamestate.h"
+ #include "menumain2b.h"
+ #include "overlay.h"
++#include "render.h"
+ 
+ static const s16 D_801E9528[4];
+ static const s16 D_801E9530[4];
+@@ -132,10 +133,10 @@ INCLUDE_ASM("asm/ovl/menupty/nonmatchings/menupty", func_801E71A0);
+  * @param a1 X position
+  * @param a2 Y position
+  */
+-void func_801E72BC(s32 a0, s32 a1, s32 a2) {
++s32 func_801E72BC(s32 a0, s32 a1, s32 a2) {
+     s32 result = func_801E5954(7);
+ 
+-    func_801F4274(a1, a2, result, 0xC0, 0x6B, 0x1000);
++    return func_801F4274(a1, a2, result, 0xC0, 0x6B, 0x1000);
+ }
+ 
+ INCLUDE_ASM("asm/ovl/menupty/nonmatchings/menupty", func_801E7318);
+@@ -297,12 +298,15 @@ s32 func_801E79F8(u8 *a0, s32 a1, s32 a2, s32 a3) {
+  *
+  * @param a0 Party context pointer.
+  */
+-void func_801E7A1C(u8 *a0) {
++s32 func_801E7A1C(u8 *a0) {
++    s32 ret;
++
+     if (a0[0x43] == 3) {
+-        func_801E79F8(a0, a0[0x33], a0[0x37], a0[0x36]);
++        ret = func_801E79F8(a0, a0[0x33], a0[0x37], a0[0x36]);
+     } else {
+-        func_801E79F8(a0, a0[0x32], a0[0x35], a0[0x34]);
++        ret = func_801E79F8(a0, a0[0x32], a0[0x35], a0[0x34]);
+     }
++    return ret;
+ }
+ 
+ INCLUDE_ASM("asm/ovl/menupty/nonmatchings/menupty", func_801E7A6C);
+@@ -339,9 +343,9 @@ INCLUDE_ASM("asm/ovl/menupty/nonmatchings/menupty", func_801E8E00);
+  * @param a1 X position
+  * @param a2 Y position
+  */
+-void func_801E9074(s32 a0, s32 a1, s32 a2) {
++s32 func_801E9074(s32 a0, s32 a1, s32 a2) {
+     s32 result = func_801E5954(8);
+-    func_801F4274(a1, a2, result, 0xC0, 0x6B, 0x1000);
++    return func_801F4274(a1, a2, result, 0xC0, 0x6B, 0x1000);
+ }
+ 
+ INCLUDE_ASM("asm/ovl/menupty/nonmatchings/menupty", func_801E90D0);
+diff --git a/src/menu/menusav/menusav.c b/src/menu/menusav/menusav.c
+index 701ed4e..3d58eb8 100644
+--- a/src/menu/menusav/menusav.c
++++ b/src/menu/menusav/menusav.c
+@@ -2257,12 +2257,12 @@ INCLUDE_ASM("asm/ovl/menusav/nonmatchings/menusav", func_801E613C); /* 0x84 */
+  * @param a2 Width value (0x80 added).
+  * @param a3 Height value (0x1F added).
+  */
+-void func_801E61C0(s32 a0, s32 a1, s32 a2, s32 a3) {
++s32 func_801E61C0(s32 a0, s32 a1, s32 a2, s32 a3) {
+     s32 buf[2];
+     *(u16 *)((u8 *)buf + 0) = a2 + 0x80;
+     *(u16 *)((u8 *)buf + 2) = a3 + 0x1F;
+     *(s32 *)((u8 *)buf + 4) = 0x1600D0;
+-    func_8002B898(a0, a1, (s32)buf, g_menuTint[MENU_TINT_NORMAL]);
++    return func_8002B898(a0, a1, (s32)buf, g_menuTint[MENU_TINT_NORMAL]);
+ }
+ 
+ INCLUDE_ASM("asm/ovl/menusav/nonmatchings/menusav", func_801E6204); /* 0x338 */
+@@ -3952,12 +3952,12 @@ INCLUDE_ASM("asm/ovl/menusav/nonmatchings/menusav", func_801E9CD4); /* 0xB0 */
+  * @param a3 Y offset added to source Y coordinate.
+  * @param src Pointer to source rectangle (4 halfwords: x, y, w, h).
+  */
+-void func_801E9D84(s32 a0, s32 a1, s32 a2, s32 a3, u16 *src) {
++s32 func_801E9D84(s32 a0, s32 a1, s32 a2, s32 a3, u16 *src) {
+     g_menuDisplayCfg.windowBackgroundRect.x = src[0] + a2;
+     g_menuDisplayCfg.windowBackgroundRect.y = src[1] + a3;
+     g_menuDisplayCfg.windowBackgroundRect.w = src[2];
+     g_menuDisplayCfg.windowBackgroundRect.h = src[3];
+-    func_801E9CD4(a0, a1, (s32)&g_menuDisplayCfg, g_menuTint[MENU_TINT_NORMAL], (s32)src);
++    return func_801E9CD4(a0, a1, (s32)&g_menuDisplayCfg, g_menuTint[MENU_TINT_NORMAL], (s32)src);
+ }
+ 
+ INCLUDE_ASM("asm/ovl/menusav/nonmatchings/menusav", func_801E9DE8); /* 0x128 */
+diff --git a/src/menu/menushop/menushop.c b/src/menu/menushop/menushop.c
+index 78b5403..cfe1150 100644
+--- a/src/menu/menushop/menushop.c
++++ b/src/menu/menushop/menushop.c
+@@ -16,6 +16,7 @@
+ #include "kernel.h"
+ #include "battle_results/number.h"
+ #include "menumain2b.h"
++#include "render.h"
+ 
+ #define SHOP_ITEM_COUNT 16
+ #define ITEM_SLOT_COUNT 198
+diff --git a/src/menu/menushop/menushop2.c b/src/menu/menushop/menushop2.c
+index eebcaaf..c5ce6c1 100644
+--- a/src/menu/menushop/menushop2.c
++++ b/src/menu/menushop/menushop2.c
+@@ -16,6 +16,7 @@
+ #include "kernel.h"
+ #include "battle_results/number.h"
+ #include "menumain2b.h"
++#include "render.h"
+ 
+ #define SYMBOL_PERCENT 20 // Passed as argument to func_801F6AFC
+ 
+diff --git a/src/ovl/field_init/field_init.c b/src/ovl/field_init/field_init.c
+index 3298d12..7b39f5f 100644
+--- a/src/ovl/field_init/field_init.c
++++ b/src/ovl/field_init/field_init.c
+@@ -11,6 +11,7 @@
+ #include "psxsdk/libapi.h"
+ #include "imgtoc.h"
+ #include "cpu.h"
++#include "btl_anim.h"
+ 
+ /** @brief Kernel event control block entity (stride 0xC0). */
+ typedef struct {

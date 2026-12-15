@@ -44,7 +44,7 @@ call returns, with its results over the 69 functions.
 | Fixes from the reviews | `claude/busy-ritchie-m81n2a` | Three commits pushed, more to come. No pull request yet. |
 | Dedup | `claude/dedup-179729463630905` | Nothing pushed yet. Working on step 1 (uncommitted changes to `config/ff8.yaml` and effect symbols files). |
 | Planted bugs against `equiv.py` | `claude/equiv-fixes-...` | Review done (see below). Now turning its prototype fix into a pull request. |
-| Portability baselines | none (review only) | Running. No report yet. |
+| Portability baselines | `claude/baseline-fixes-...` | Review done (see below). Now turning its verified patch into a pull request. |
 | Naming | not started | Waits for the fixes to merge. |
 
 Agreed with the owner: each job is its own pull request, squash-merged once CI passes. No AI
@@ -197,6 +197,39 @@ Blind spots, by cause in `tools/portability/equiv.py`:
 The follow-up pull request is to: apply fixes A to E, G, H, P; add `--seed`, evidence
 thresholds with a baseline file under `config/portability/`, a guard against a NON_MATCHING
 build, sturdier discovery of the blocks; and reorder the steps in `agent/review.md`.
+
+### Portability baselines (done)
+
+Real entry counts: decl_check 554, narrow_args 45, arg_check 32, void_returns 11.
+
+`handoff/baseline/02-all-verified.diff` (53 files) clears 188 entries with every target still
+matching (`make verify`, default EFFECTS; compiler output identical for all 5,652 units; not
+yet run with `make full` or `EFFECTS=all`). After it: decl_check 385, narrow_args 37,
+void_returns 1, arg_check 30. One more entry was already stale.
+
+- void_returns: 10 of 11 fixed by returning the callee's value. World `func_8009D864` can't be
+  fixed with the match kept; the port must return -1 when `field00 == -1`.
+- decl_check: 336 of the 493 testable implicit calls compile to the same code with the right
+  prototype in scope. 172 are in the patch. 164 more are blocked because the owner's header
+  holds another declaration that disagrees with a call; the blockers are in `snd_init.h` (45),
+  `battle/bc_object4.h` (35), `bc_object3.h` (19), `bc_object1.h` (16), `bc_object6.h` (10),
+  `bc_object9.h` (9), `psxsdk/libapi.h` (7). Fixing about 66 bad calls and 90 type warnings
+  unblocks them. Not attempted.
+- arg_check: 2 fixed, 2 checker false positives (`func_800A62EC`, a jump table it can't find),
+  13 are uninitialised locals that sit in an argument register, 10 are calls passing too few
+  arguments (`RunMenu`, `sndCmd21`, `PrintDebugText`, `PrintBuildInfo`).
+- The SDK prototypes in the patch were written from memory and need checking against the
+  Psy-Q reference before merging.
+
+Checker gaps worth closing: nothing checks narrow return types (32 sites, e.g.
+`getGfAvailabilityMask`, `getDiscId`); `jalr` calls and calls inside macros are skipped;
+`raw_addr.py` never fails anything and skips `include/common.h`; the C beside handwritten asm
+is read by no checker; `arg_check --why` crashes for a function in an underlying binary.
+
+Port hazards no checker models, most likely first: uninitialised locals read on some path
+(compile the portified tree with `-Wmaybe-uninitialized -Wreturn-type` and baseline it); 36
+calls with the wrong argument count hidden by implicit declarations; enum size on 3DS
+(`port/Makefile` has no `-fno-short-enums`; unconfirmed); narrow returns seen as `int`.
 
 ## Next, in order
 
