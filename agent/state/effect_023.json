@@ -1,0 +1,12 @@
+{
+ "asm/ovl/effect_023/nonmatchings/effect_023_B444/effectTrailAim": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "fable",
+  "notes": [
+   "Fills entries 1 to 5 of the draw list's trail array with points shifted left by 16. The points come from func_800B3960 on the draw list's battle effect slot (ids 0xF1 and 0xF0), or from the SVECTOR that D_801AF5F0 points at when the draw list's unk024 is 2; the slot's unk024 and unk03C supply the Y of entries 1 and 5, and entry 2 gets Y 0."
+  ],
+  "status": "matched",
+  "updated": "2026-12-15"
+ }
+}
