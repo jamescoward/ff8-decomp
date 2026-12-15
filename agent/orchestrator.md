@@ -181,9 +181,13 @@ every function as before.
      `tools/portability/equiv.py`, since the port only needs C that behaves the same;
    - runs pi up to twice, 3 rounds each and at most 40 minutes in all. The second run
      carries on from pi's `permuter/<name>/base.c`;
-   - after each round checks scope, lint, `make verify-<binary>`, the warning count and
-     `tools/portability/run.py --bin <binary>`, has Opus review a passing change, and sends
-     anything that fails back to pi;
+   - starts pi with only the environment it needs (its model key and the proxy settings),
+     so a worker can't read the disc or GitHub keys;
+   - after each round checks scope (new files too, and that nothing under `original/`
+     changed), lint, `make verify-<binary>` for every binary built from a file the change
+     touches, the warning count of every file that was rebuilt and
+     `tools/portability/run.py`, reads from the built object whether the function is C
+     now, has Opus review a passing change, and sends anything that fails back to pi;
    - commits what passes, one commit per function, and records every function in
      `agent/state/<binary>.json` and as a row of your run's log, `agent/runs/<your branch>.md`,
      with its cost. It reverts what
@@ -193,8 +197,10 @@ every function as before.
    `permuter/_pi/batch-<time>.json`. Exit status 0 means the batch ended normally.
    - Exit status 2: pi failed twice in a row (key, model or network). Read the last log in
      `permuter/_pi/`, run no more batches, and go to Finish, saying why in the reply.
-   - Exit status 3: pi changed git state, and the driver left everything as it was. It
-     printed the HEAD and stash list from before that function. Put them back:
+   - Exit status 3: pi changed git state or a file under `original/`, and the driver left
+     everything as it was. If its note names `original/`, extract the disc again
+     (`make extract`) and run `make full` before anything else.
+     Otherwise it printed the HEAD and stash list from before that function. Put them back:
      `git stash pop` any stash pi added (it may hold your uncommitted records),
      `git reset <that HEAD>` if HEAD moved (not `--hard`, which would lose your records),
      then `git checkout -- src include Makefile`. Record the function as `stuck` with the

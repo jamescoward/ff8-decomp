@@ -9,19 +9,27 @@ a port can build on.
 ## Mechanical checks (all must pass)
 
 1. `python3 tools/agent/lint.py --base HEAD` reports no errors.
-2. Built objects for the touched files deleted, then `make verify-<binary>` reports `Match`.
-3. Warning count for each touched file is no higher than before (AGENTS.md, "Compiler warnings").
-4. `python3 tools/portability/run.py --bin <binary>` reports no new findings. Each one is C that matches but
+2. Every binary built from a file the change touches (the driver reads this from the `.dep`
+   files next to the objects) is rebuilt and `make verify-<binary>` reports `Match`. The
+   function counts as C only when the built object says so: it defines the function and
+   wasn't assembled from the function's `.s`.
+3. Warning count for each rebuilt file is no higher than before (AGENTS.md, "Compiler warnings").
+4. `python3 tools/portability/run.py --bin <binary>` reports no new findings (the whole run
+   when more than one binary was rebuilt). Each one is C that matches but
    breaks a native build (a void function whose caller uses its return value, a call that
    passes fewer arguments than the callee reads, a declaration that disagrees with the
    definition, ...). Fix it in the C; the baselines in `config/portability/` are only for
    findings that can't be fixed without losing the match, and the worker doesn't add to them.
-5. `git diff --stat` touches only the source file, its header, the Makefile `EFFECTS` list if
-   needed, and the records under `agent/state/` and `agent/runs/`. Other files are allowed only when the match needs them
-   (a shared struct field, a callee's prototype in its owner's header); check each one.
+5. `git status` (new files count, `git diff` alone doesn't show them) touches only the source
+   file, its header, new `effect_NNN` names on the Makefile `EFFECTS` line, and the records
+   under `agent/state/` and `agent/runs/`. Other C files and headers are allowed only when the
+   match needs them (a shared struct field, a callee's prototype in its owner's header); the
+   driver lists them for the reviewer, who checks each one. The SDK, `include/include_asm.h`,
+   `.s` and `.inc` files and everything under `original/` are never touched.
 6. If the change touches a header that the effect overlays include (`include/battle.h`,
    `include/effect.h`, `include/battle/*.h`, `include/effect/lib/*.h`, `include/common.h`),
-   split every effect overlay and build them all before the run ends:
+   the driver has verified the overlays that are built. The ones outside `EFFECTS` are not,
+   so split every effect overlay and build them all before the run ends:
    `make split EFFECTS=all && make verify EFFECTS=all`.
    Every binary must report Match. This takes about ten minutes.
 
@@ -32,7 +40,12 @@ Reject, and send back to the worker with the reason, when you see:
 - Casts, temporaries, or statement order that only make sense as a way to move bytes, in a
   function that isn't close to the compiler's natural output for simple code.
 - Raw offsets on pointers where a struct field belongs. Add or extend the struct instead,
-  following CONTRIBUTING.md (one struct type per global; `func_XXXXXXXX_arg0` for a local view).
+  following CONTRIBUTING.md (one struct type per global).
+- A view named after the function (`func_XXXXXXXX_arg0`, `_slot`, `_entry`) over memory that
+  already has a struct type, when adding a field to that type would do. A view is right only
+  when the same bytes really are read as two different things.
+- A new `FUNC_XXXXXXXX_...` flag for a bit of a shared field. The bit gets the name the
+  struct's header already has, or one new placeholder there.
 - Hardware access that isn't behind an SDK call or macro (`include/psxsdk/`). A port will
   replace the SDK, so the game code must not touch hardware directly.
 - Names other than locals that aren't the existing placeholders.
@@ -69,7 +82,8 @@ Accept a `NON_MATCHING` block only if all of these hold:
 
 - The worker reported `complete_c: yes` after its full budget plus one round with a hint.
 - You've read the C against the asm and believe it behaves the same: same calls with the same
-  arguments, same stores, same control flow, same return value.
+  arguments, same stores, same control flow, same return value. The driver puts the
+  function's asm in the reviewer's prompt for this.
 - It compiles with `make verify-<binary> NON_MATCHING=1` (the build will mismatch; it must
   compile and link).
 - `python3 tools/portability/equiv.py <file> --func <function>` reports every trial agreeing.

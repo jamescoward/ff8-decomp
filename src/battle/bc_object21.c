@@ -711,7 +711,9 @@ void func_800DF16C(void) {
         RequestActuatorSetup(0);
     }
     D_80103190[0]++;
-    if (func_800DD238() == 0) {
+    if (func_800DD238() != 0) {
+        D_80103191[0] = 2;
+    } else {
         unk1E = spad->unk1C.half.unk1E;
         if ((unk1E & FUNC_800DF16C_FLAG_1E_4) || (unk1E & FUNC_800DF16C_FLAG_1E_1) ||
             (spad->unk1C.word & (FUNC_800DF16C_FLAG_1C_8000000 | FUNC_800DF16C_FLAG_1C_400000)) !=

@@ -28,9 +28,6 @@ extern u8 D_800EE490[];
 // func_800C26B0 is declared here because bc_object12.h is shared with every effect overlay.
 void func_800C26B0(BattleEffectSlot *arg0);
 
-// func_800BD1B4 is declared here because bc_object11.h is shared with every effect overlay.
-void func_800BD1B4(struct EffectAttachment *arg0, MATRIX *arg1);
-
 #define FUNC_800B2A38_FLAG_1 0x1
 #define FUNC_800B2B68_FLAG_2 0x2
 #define FUNC_800B2D0C_UNK3 3
@@ -47,12 +44,8 @@ void func_800BD1B4(struct EffectAttachment *arg0, MATRIX *arg1);
 #define FUNC_800B3AE8_FLAG_8 0x8
 
 #define FUNC_800B3E54_FLAGS_FLAG_8 0x8
-#define FUNC_800B3E54_UNK02_FLAG_4 0x4
-#define FUNC_800B3E54_UNK02_FLAG_80 0x80
 
 #define FUNC_800B3C2C_FLAGS_FLAG_200 0x200
-#define FUNC_800B3C2C_UNK02_FLAG_1 0x1
-#define FUNC_800B3C2C_UNK02_FLAG_20 0x20
 #define FUNC_800B3C2C_UNK02C_UNK 0x32000000
 
 #define FUNC_800B42B4_FLAG_1 0x1
@@ -63,7 +56,7 @@ typedef struct {
     /** 0x0D */ u8 unkD;
     /** 0x0E */ u8 unkE;
     /** 0x0F */ u8 unkF;
-    /** 0x10 */ u8 *unk10;
+    /** 0x10 */ func_800B8754_entry *unk10;
 } func_800B27AC_arg0;
 
 typedef struct {
@@ -80,20 +73,6 @@ typedef struct {
     /** 0x10 */ void *unk10;
     /** 0x14 */ u8 *unk14;
 } func_800B2F3C_arg0;
-
-typedef struct {
-    /** 0x00 */ s16 unk0;
-    /** 0x02 */ s16 unk2;
-    /** 0x04 */ u8 pad4[0xC];
-    /** 0x10 */ MATRIX unk10;
-} func_800B3960_joint;
-
-typedef struct {
-    /** 0x00 */ u8 unk0;
-    /** 0x01 */ u8 pad1[0x3];
-    /** 0x04 */ u8 unk4[0xC];
-    /** 0x10 */ func_800B3960_joint unk10[1];
-} func_800B3960_skeleton;
 
 typedef struct {
     /** 0x00 */ MATRIX unk0;
@@ -1515,13 +1494,13 @@ void func_800B26B8(void) {
 }
 
 static s32 func_800B27AC(func_800B27AC_arg0 *arg0) {
-    u8 *target;
+    func_800B8754_entry *target;
 
     target = arg0->unk10;
     switch (arg0->unkD) {
     case 0:
         D_800EEC5C |= BATTLE_STATE_UNK080;
-        target[1] = 0xFF;
+        target->unk1 = 0xFF;
         arg0->unkD++;
         break;
     case 1:
@@ -2023,9 +2002,10 @@ BattleEffectSlot *func_800B36E8(BattleEffectSlot *arg0) {
 static void func_800B3738(void) {
     s32 i;
 
-    D_800EF724 &= 0x8000;
+    D_800EF724 &= D_800EF724_FLAG_8000;
     for (i = 0; i < 7; i++) {
-        if ((D_800EF2D0[i].flags & 2) && !(D_800EF2D0[i].unk02 & 4) && !(D_800EF2D0[i].flags & 0x10)) {
+        if ((D_800EF2D0[i].flags & BATTLE_SLOT_FLAG_UNK02) && !(D_800EF2D0[i].unk02 & BATTLE_SLOT_UNK02_FLAG_UNK04) &&
+            !(D_800EF2D0[i].flags & BATTLE_SLOT_FLAG_UNK10)) {
             D_800EF724 |= 1 << i;
         }
     }
@@ -2055,8 +2035,8 @@ void func_800B37B4(BattleEffectSlot* arg0) {
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object9", func_800B37E0);
 
 s32 func_800B3960(BattleEffectSlot *slot, s32 id, s32 arg2, SVECTOR *out) {
-    func_800B3960_skeleton *skeleton;
-    func_800B3960_joint *joint;
+    EffectSkeleton *skeleton;
+    EffectJoint *joint;
     func_800B3960_scratch *scratch;
 
     if (!(slot->flags & BATTLE_SLOT_FLAG_UNK02)) {
@@ -2066,12 +2046,11 @@ s32 func_800B3960(BattleEffectSlot *slot, s32 id, s32 arg2, SVECTOR *out) {
         return -1;
     }
     scratch = func_800B3698(sizeof(func_800B3960_scratch));
-    // EffectSkeleton has no signed halfword at 0 or byte table at 4, so this view is needed
-    skeleton = (func_800B3960_skeleton *)slot->unk060.mesh->skeleton;
-    joint = skeleton->unk10;
+    skeleton = slot->unk060.mesh->skeleton;
+    joint = skeleton->joints;
     if (id >= FUNC_800B3960_UNK_F0) {
         if (slot->unk4 != FUNC_800B3960_UNK_8F) {
-            id = skeleton->unk4[id - FUNC_800B3960_UNK_F0];
+            id = skeleton->unk004[id - FUNC_800B3960_UNK_F0];
         } else {
             id = D_800E3C2C[id];
         }
@@ -2081,12 +2060,12 @@ s32 func_800B3960(BattleEffectSlot *slot, s32 id, s32 arg2, SVECTOR *out) {
         }
     }
     joint += id;
-    if (joint->unk0 >= 0) {
-        D_800E3D18 = (joint->unk2 * arg2) >> 12;
+    if (joint->unk000 >= 0) {
+        D_800E3D18 = (joint->unk002 * arg2) >> 12;
     } else {
         D_800E3D18 = 0;
     }
-    CompMatrix(&slot->mtx, &joint->unk10, &scratch->unk0);
+    CompMatrix(&slot->mtx, &joint->mtx, &scratch->unk0);
     func_800B3650(&scratch->unk0);
     RotTrans(&D_800E3D14, &scratch->unk20, &scratch->unk30);
     out->vx = scratch->unk20.vx;
@@ -2121,7 +2100,7 @@ static void func_800B3AE8(struct EffectAttachment *arg0, EffectMesh *arg1, u32 a
 }
 
 EffectMesh *func_800B3B54(BattleEffectSlot *arg0, EffectMesh *arg1, func_800B3B54_arg2 *arg2) {
-    arg0->unk02 |= FUNC_800C26B0_SLOT_FLAG_UNK08;
+    arg0->unk02 |= BATTLE_SLOT_UNK02_FLAG_UNK08;
     arg1[0].unk008 = (u8 *)arg2 + arg2->unk4;
     // arg2 holds byte offsets of its tables, measured from arg2 itself
     arg1[0].unk00C.u = (u16 *)((u8 *)arg2 + arg2->unk8);
@@ -2146,14 +2125,14 @@ void func_800B3C2C(BattleEffectSlot *arg0) {
 
     buf = func_800B3698(sizeof(func_800B3C2C_buf));
     attach = &arg0->unk060;
-    if (!(arg0->flags & BATTLE_SLOT_FLAG_UNK20) && !(arg0->unk02 & FUNC_800B3C2C_UNK02_FLAG_20) &&
+    if (!(arg0->flags & BATTLE_SLOT_FLAG_UNK20) && !(arg0->unk02 & BATTLE_SLOT_UNK02_FLAG_UNK20) &&
         arg0->unk02C.word != FUNC_800B3C2C_UNK02C_UNK) {
         if ((u32)(D_800FA4FC - D_800FA5F0) >= 241) {
             D_800FA5F0 = func_800BC060(arg0, D_800FA5E8->unk4064, 0x10, D_800FA5F0);
         }
     }
     CompMatrix(&D_800F02C8, &arg0->mtx, &buf->unk8);
-    if (arg0->unk02 & FUNC_800B3C2C_UNK02_FLAG_1) {
+    if (arg0->unk02 & BATTLE_SLOT_UNK02_FLAG_UNK01) {
         buf->unk0.vx = arg0->mtx.t[0];
         buf->unk0.vy = 0;
         buf->unk0.vz = arg0->mtx.t[2];
@@ -2224,9 +2203,9 @@ s32 func_800B3E54(func_800B3E54_arg0 *arg0) {
         }
     }
 
-    if (!(slot->unk02 & FUNC_800B3E54_UNK02_FLAG_4)) {
+    if (!(slot->unk02 & BATTLE_SLOT_UNK02_FLAG_UNK04)) {
         func_800B6334(slot);
-        if (!(slot->unk02 & FUNC_800B3E54_UNK02_FLAG_4) && slot->unk5 != 0) {
+        if (!(slot->unk02 & BATTLE_SLOT_UNK02_FLAG_UNK04) && slot->unk5 != 0) {
             ret = func_800C6480(slot);
             if (ret != 0) {
                 return ret;
@@ -2235,7 +2214,7 @@ s32 func_800B3E54(func_800B3E54_arg0 *arg0) {
     }
 
     // The original tests flags and unk02 with one word load, so the unk02 bits sit in the high half.
-    if (!(*(u32 *)&slot->flags & (((FUNC_800B3E54_UNK02_FLAG_80 | FUNC_800B3E54_UNK02_FLAG_4) << 16) |
+    if (!(*(u32 *)&slot->flags & (((BATTLE_SLOT_UNK02_FLAG_UNK80 | BATTLE_SLOT_UNK02_FLAG_UNK04) << 16) |
                                   BATTLE_SLOT_FLAG_UNK04))) {
         func_800BBE48(slot);
         func_800B3C2C(slot);
@@ -2246,7 +2225,7 @@ s32 func_800B3E54(func_800B3E54_arg0 *arg0) {
           (slot->unk074->unk2C & EFFECT_STRUCT_FLAG_UNK40)) &&
         !(D_800EEC5C & (BATTLE_STATE_UNK001 | BATTLE_STATE_UNK200))) {
         func_800C26B0(slot);
-        slot->unk02 &= ~FUNC_800B3E54_UNK02_FLAG_4;
+        slot->unk02 &= ~BATTLE_SLOT_UNK02_FLAG_UNK04;
     } else if (slot->unk4 != FUNC_800B3960_UNK_8F) {
         func_800BC7D4(slot);
     }

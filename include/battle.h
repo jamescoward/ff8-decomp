@@ -844,7 +844,7 @@ struct EffectAttachment_unk00C {
 struct EffectAttachment {
     /* 0x00 */ u8 pad000[0x4];
     /* 0x04 */ struct EffectMesh *mesh;
-    /* 0x08 */ u8 pad008[0x4];
+    /* 0x08 */ struct EffectMesh *unk008;
     /* 0x0C */ struct EffectAttachment_unk00C unk00C;
 };
 
@@ -926,7 +926,9 @@ typedef struct BattleEffectSlot {
                                         its @c 0x2C halfword carries the flags. */
     /* 0x78 */ struct EffectAttachment *unk078;
     /* 0x7C */ u32 unk07C;         /**< Bit @c n set: mesh part @c n is drawn. */
-    /* 0x80 */ u8 pad080[0x84 - 0x80];
+    /* 0x80 */ u8 unk080;
+    /* 0x81 */ u8 unk081;
+    /* 0x82 */ u8 pad082[0x84 - 0x82];
     /* 0x84 */ u8 *unk084;
     /* 0x88 */ u8 *unk088;
     /* 0x8C */ struct BattleEffectSlot *unk08C;
@@ -947,25 +949,40 @@ extern BattleEffectSlot D_800EF2D0[7];
 #define BATTLE_SLOT_FLAG_UNK10 0x10
 #define BATTLE_SLOT_FLAG_UNK20 0x20
 #define BATTLE_SLOT_FLAG_UNK400 0x400
+#define BATTLE_SLOT_FLAG_UNK800 0x800
+#define BATTLE_SLOT_FLAG_UNK1000 0x1000
+#define BATTLE_SLOT_FLAG_UNK2000 0x2000
+#define BATTLE_SLOT_FLAG_UNK4000 0x4000
+#define BATTLE_SLOT_UNK02_FLAG_UNK01 0x1
+#define BATTLE_SLOT_UNK02_FLAG_UNK04 0x4
+#define BATTLE_SLOT_UNK02_FLAG_UNK08 0x8
+#define BATTLE_SLOT_UNK02_FLAG_UNK20 0x20
 #define BATTLE_SLOT_UNK02_FLAG_UNK40 0x40
 #define BATTLE_SLOT_UNK02_FLAG_UNK80 0x80
-#define FUNC_800C26B0_SLOT_FLAG_UNK08 0x8
+#define BATTLE_SLOT_UNK8_FLAG_UNK01 0x1
 #define BATTLE_SLOT_UNK8_FLAG_UNK02 0x2
+#define BATTLE_SLOT_UNK8_FLAG_UNK04 0x4
 #define BATTLE_SLOT_UNK8_FLAG_UNK08 0x8
 #define BATTLE_SLOT_UNK8_FLAG_UNK10 0x10
 #define BATTLE_SLOT_UNK8_FLAG_UNK20 0x20
 #define BATTLE_SLOT_UNK8_FLAG_UNK40 0x40
 #define BATTLE_SLOT_UNK8_FLAG_UNK80 0x80
 #define BATTLE_SLOT_UNK8_FLAG_UNK100 0x100
+#define BATTLE_SLOT_UNK8_FLAG_UNK200 0x200
 #define BATTLE_SLOT_UNK8_FLAG_UNK400 0x400
+#define BATTLE_SLOT_UNK8_FLAG_UNK800 0x800
 #define BATTLE_SLOT_UNK8_FLAG_UNK1000 0x1000
 #define BATTLE_SLOT_UNK8_FLAG_UNK2000 0x2000
+#define BATTLE_SLOT_UNK8_FLAG_UNK4000 0x4000
+#define BATTLE_SLOT_UNK8_FLAG_UNK8000 0x8000
 #define BATTLE_SLOT_UNK8_FLAG_UNK20000 0x20000
 #define BATTLE_SLOT_UNK8_FLAG_UNK40000 0x40000
 #define BATTLE_SLOT_UNK8_FLAG_UNK80000 0x80000
 #define BATTLE_SLOT_UNK8_FLAG_UNK100000 0x100000
+#define BATTLE_SLOT_UNK8_FLAG_UNK200000 0x200000
 #define BATTLE_SLOT_UNK8_FLAG_UNK400000 0x400000
 #define BATTLE_SLOT_UNK8_FLAG_UNK800000 0x800000
+#define BATTLE_SLOT_UNK8_FLAG_UNK1000000 0x1000000
 #define BATTLE_SLOT_UNK8_FLAG_UNK2000000 0x2000000
 
 /**

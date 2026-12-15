@@ -3,6 +3,7 @@
 
 #include "common.h"
 #include "battle.h"
+#include "battle/bc_object17.h"
 #include "ui/sprite.h"
 
 typedef struct {
@@ -60,6 +61,7 @@ TSPRT *func_800D5580(void *arg0, TSPRT *arg1, BattleCommand *arg2, u8 *arg3);
 TSPRT *func_800D60F4(u32 *arg0, TSPRT *arg1);
 TSPRT *func_800D6938(void *arg0, TSPRT *arg1);
 
+void func_800D422C(D_80103420_Struct *a0);
 TSPRT *func_800D5840(u32 *arg0, TSPRT *arg1);
 void func_800D5B3C(void);
 void func_800D5C28(s32 a0, void (*a1)(), void (*a2)(), TSPRT *(*a3)(u32 *, TSPRT *));

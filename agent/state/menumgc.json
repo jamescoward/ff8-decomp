@@ -2,7 +2,7 @@
  "asm/ovl/menumgc/nonmatchings/menumgc/func_801E6CCC": {
   "attempts": 0,
   "notes": [
-   "dedup copy of menuitem:0x801E3288"
+   "Byte-identical to menuitem's function at 0x801E3288. When the entity's status has the KO bit, sets its current HP to an eighth of its maximum, stores the status func_801F5150 returns for that HP, and returns 1; otherwise returns 0 and changes nothing."
   ],
   "status": "matched",
   "updated": "2026-11-29"
