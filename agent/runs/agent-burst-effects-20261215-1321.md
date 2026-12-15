@@ -14,3 +14,15 @@
 | 2026-12-15 | asm/ovl/effect_081/nonmatchings/effect_081/effectMatrixIdentity | 9 effect | 0x38 | fable | 1 | no | 0 | matched | 0 | 0 | Writes the identity into the MATRIX it is given: ONE (0x1000) on the diagonal of the 3x3 part, zero in the other six entries and zero in the three translation words. It is called from the shared effect library code in this overlay (effectEmitterSpawn, effectScatter, effectParticlePose, effectParticleAdvance). commit d3f2f04. review: The order of the stores (column by column) is the only odd thing here, and it is plain C with no tricks. `ONE` and `MATRIX` are SDK names, and the function keeps its existing symbol.. cost: pi $0.4646, review $0.0862 |
 | 2026-12-15 | asm/ovl/effect_081/nonmatchings/effect_081/effectMatrixRotY | 9 effect | 0x18c | fable | 0 | no | 0 | matched | 0 | 0 | Takes a 0x24-byte EffectRotScratch block from func_800B3698, fills it with the sine and cosine of the angle (two rsin calls) and a rotation matrix about the Y axis built from them, multiplies the caller's matrix by it in place with gte_MulMatrix0, then hands the block back through func_800B36B8. It is called from the shared effect library code in this overlay (effectEmitterSpawn, effectScatter, effectParticlePose). commit 93d5b02. review: The C reads as natural code for a Y rotation matrix, uses the SDK GTE macro, and has no raw offsets or invented names.. cost: pi $0.5875, review $0.0851 |
 | 2026-12-15 | asm/ovl/effect_081/nonmatchings/effect_081/effectMatrixRotX | 9 effect | 0x190 | fable | 0 | no | 0 | matched | 0 | 0 | It takes a 0x24-byte scratch block from func_800B3698, stores rsin(angle) and rsin((angle + 0x400) & 0xFFF) in it, and builds a rotation matrix about the X axis from those two values. It then multiplies the caller's matrix by it in place with gte_MulMatrix0 and releases the block with func_800B36B8. commit e0e4da6. cost: pi $0.4146, review $0.0775 |
+
+## Run summary
+
+Burst batch, effects lane, started from 67fac4f. 12 functions tried, 12 matched, all by fable
+(first try; two needed a second round after a lint error). All 12 are under 0x200 bytes: the
+identity, X rotation and Y rotation matrix helpers of effect_045, effect_016, effect_061 and
+effect_081. Each is byte-identical to a function of `src/effect/lib/rot.c`, which
+`tools/dedup/share_lib.py` could not link into these four overlays, so the C was written into
+the overlay's own file. `tools/dedup/propagate.py --new-since` found no further copies to fill.
+After this batch the lane skips copies of library functions and picks groups with no C.
+No review rejections. Cost: workers $7.79, review $1.00. None of these is on the port's path.
+make full: Match.
