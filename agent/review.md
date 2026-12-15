@@ -17,7 +17,7 @@ a port can build on.
    definition, ...). Fix it in the C; the baselines in `config/portability/` are only for
    findings that can't be fixed without losing the match, and the worker doesn't add to them.
 5. `git diff --stat` touches only the source file, its header, the Makefile `EFFECTS` list if
-   needed, and `agent/state.json`. Other files are allowed only when the match needs them
+   needed, and the records under `agent/state/` and `agent/runs/`. Other files are allowed only when the match needs them
    (a shared struct field, a callee's prototype in its owner's header); check each one.
 6. If the change touches a header that the effect overlays include (`include/battle.h`,
    `include/effect.h`, `include/battle/*.h`, `include/effect/lib/*.h`, `include/common.h`),
@@ -61,7 +61,7 @@ only when the fix needs another round of matching.
 The driver does this step itself: when the reviewer rejects a change that already matches,
 an Opus fixer applies the findings (moving prototypes to their owners' headers, replacing
 casts with a union, naming constants), rebuilds, and the result is reviewed again. Its row
-in `agent/pilot.md` says so, and the orchestrator reads that diff in full.
+in the run's log (`agent/runs/<branch>.md`) says so, and the orchestrator reads that diff in full.
 
 ## NON_MATCHING candidates
 
