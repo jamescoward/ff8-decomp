@@ -131,6 +131,26 @@ def read(path):
         return None
 
 
+def library_names(base, cache={}):
+    """Names of the shared effect library that some effect overlay's symbols file had at base.
+
+    src/effect/lib is one source linked into many effect overlays, and its C refers to its
+    functions and globals by name. An overlay that starts to link a library file needs those
+    names at its own addresses, so there they are the library's existing names, not new ones.
+    """
+    if base not in cache:
+        r = subprocess.run(["git", "grep", "-h", "-o", "-E", r"^\s*\w+\s*=", base, "--",
+                            "config/symbols.effect_*.txt"], cwd=ROOT, capture_output=True, text=True)
+        had = {line.split("=")[0].strip() for line in r.stdout.splitlines()}
+        used = set()
+        for d in ("src/effect/lib", "include/effect/lib"):
+            full = os.path.join(ROOT, d)
+            for fn in os.listdir(full) if os.path.isdir(full) else []:
+                used |= set(re.findall(r"\b[A-Za-z_]\w*\b", read(os.path.join(d, fn)) or ""))
+        cache[base] = had & used
+    return cache[base]
+
+
 def binary_root(path):
     parts = path.split("/")
     for marker in ("data", "matchings", "nonmatchings"):
@@ -212,7 +232,9 @@ def main():
                 old = text[len("\0REMOVED "):]
                 if not re.match(r"\s*(func|D|jtbl|L)_[0-9A-Fa-f]+\b", old):
                     errors.append((path, n, "verified name removed or changed: " + old.strip()))
-            elif not re.match(r"\s*((func|D|jtbl|L)_[0-9A-Fa-f]+\s*=|//|$)", text):
+            elif not re.match(r"\s*((func|D|jtbl|L)_[0-9A-Fa-f]+\s*=|//|$)", text) and not (
+                    re.match(r"config/symbols\.effect_\d+\.txt$", path)
+                    and text.split("=")[0].strip() in library_names(args.base)):
                 errors.append((path, n, "new name in symbols file; names need human verification"))
             continue
         touched.add(path)
