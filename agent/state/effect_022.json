@@ -19,6 +19,16 @@
   "status": "matched",
   "updated": "2026-11-28"
  },
+ "asm/ovl/effect_022/nonmatchings/effect_022/func_801A70A0": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "fable",
+  "notes": [
+   "Each frame it calls one of three handlers (func_801A6FCC, func_801A700C, func_801A7098) picked by the entity's pc byte, then calls func_801A5724 on the entity and increments the entity's unk024 counter. It returns 2 after calling effectReleaseWait when the entity's stop flag is set and its wait byte is zero, and 0 otherwise."
+  ],
+  "status": "matched",
+  "updated": "2026-12-15"
+ },
  "asm/ovl/effect_022/nonmatchings/effect_022/func_801A79A0": {
   "attempts": 1,
   "best_diff": 0,
