@@ -1,0 +1,12 @@
+{
+ "asm/ovl/effect_045/nonmatchings/effect_045/effectMatrixIdentity": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "fable",
+  "notes": [
+   "Writes a 3x3 identity rotation (0x1000 on the diagonal, zero elsewhere) and a zero translation into the MATRIX it is given. Within effect_045 it is called from effectScatter and from five still-unmatched functions in effect_045_1D44 and effect_045_6820."
+  ],
+  "status": "matched",
+  "updated": "2026-12-15"
+ }
+}

@@ -1,0 +1,5 @@
+# Agent run agent-burst-effects-20261215-1321
+
+| date | key | tier | size | model(s) | diff runs | hint given | best diff | result | review rejections | lint errors | notes |
+|------|-----|------|------|----------|-----------|------------|-----------|--------|-------------------|-------------|-------|
+| 2026-12-15 | asm/ovl/effect_045/nonmatchings/effect_045/effectMatrixIdentity | 9 effect | 0x38 | fable | 4 | no | 0 | matched | 0 | 1 | Writes a 3x3 identity rotation (0x1000 on the diagonal, zero elsewhere) and a zero translation into the MATRIX it is given. Within effect_045 it is called from effectScatter and from five still-unmatched functions in effect_045_1D44 and effect_045_6820. commit c850a35. review: The function body is a plain identity-matrix fill and follows the rules. The new header holds only its prototype, so it is fine if anything outside `effect_045.c` calls the function. If nothing does, the function belongs `static` in the .c file and the header should go; nothing in the diff shows either way.. cost: pi $1.7604, review $0.0925 |
