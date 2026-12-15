@@ -10,7 +10,15 @@ typedef struct {
     /** 0x20 */ s16 unk020;
     /** 0x22 */ u8 pad022[0x30 - 0x22];
     /** 0x30 */ VECTOR unk030;
-    /** 0x40 */ u8 pad040[0x68 - 0x40];
+    /** 0x40 */ u8 pad040[0x58 - 0x40];
+    /** 0x58 */ s16 unk058;
+    /** 0x5A */ s16 unk05A;
+    /** 0x5C */ s16 unk05C;
+    /** 0x5E */ u8 pad05E[0x60 - 0x5E];
+    /** 0x60 */ s16 unk060;
+    /** 0x62 */ s16 unk062;
+    /** 0x64 */ s16 unk064;
+    /** 0x66 */ u8 pad066[0x68 - 0x66];
     /** 0x68 */ s16 unk068;
     /** 0x6A */ u8 pad06A[0x70 - 0x6A];
 } func_801A722C_arg0;
@@ -45,8 +53,9 @@ extern EffectRender D_801F3118;
 
 void func_801A568C(EffectEntity *arg0, s16 arg1);
 void func_801A5724(EffectEntity *arg0);
-void func_801A5820(EffectEntity *arg0, s32 arg1);
+void func_801A5820(EffectEntity *arg0, s16 arg1);
 s32 func_801A6AC0(EffectEntity *arg0);
+s32 func_801A6D04(EffectEntity *arg0);
 void func_801A6DD0(EffectEntity *arg0);
 void func_801A6E50(EffectEntity *arg0);
 s32 func_801A6F20(EffectEntity *arg0);
