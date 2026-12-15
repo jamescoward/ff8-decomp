@@ -8,5 +8,15 @@
   ],
   "status": "matched",
   "updated": "2026-12-15"
+ },
+ "asm/ovl/effect_016/nonmatchings/effect_016/effectMatrixRotY": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "fable",
+  "notes": [
+   "It takes a matrix and an angle, gets a 0x24-byte temporary block from func_800B3698, fills it with the sine and cosine of the angle and a rotation matrix about the Y axis, multiplies the caller's matrix by it in place with the GTE, then releases the block with func_800B36B8. Callers in this overlay are effectEmitterSpawn, effectScatter and effectParticlePose."
+  ],
+  "status": "matched",
+  "updated": "2026-12-15"
  }
 }
