@@ -123,6 +123,8 @@ void func_800BD658(void);
 
 void func_800BD508(void);
 
+void func_800BD1B4(struct EffectAttachment *arg0, MATRIX *arg1);
+
 s32 func_800BD464(void);
 
 s32 func_800BECB0(func_800BECB0_arg0 *arg0);

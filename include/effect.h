@@ -167,16 +167,24 @@ typedef struct {
 
 /** @brief One animated joint: a local matrix at a fixed stride. */
 typedef struct {
-    /* 0x00 */ u8 pad000[0x2];
+    /* 0x00 */ s16 unk000;
     /* 0x02 */ s16 unk002;
-    /* 0x04 */ u8 pad004[0x10 - 0x4];
+    /* 0x04 */ SVECTOR unk004;
+    /* 0x0C */ s16 unk00C;
+    /* 0x0E */ s16 unk00E;
     /* 0x10 */ MATRIX mtx;
 } EffectJoint; /* 0x30 */
 
 /** @brief Joint count followed by the joints themselves. */
 typedef struct EffectSkeleton {
     /* 0x00 */ u8 count;
-    /* 0x01 */ u8 pad001[0x10 - 0x1];
+    /* 0x01 */ u8 pad001;
+    /* 0x02 */ s16 unk002;
+    /* 0x04 */ u8 unk004[4];
+    /* 0x08 */ s16 unk008;
+    /* 0x0A */ s16 unk00A;
+    /* 0x0C */ s16 unk00C;
+    /* 0x0E */ u8 pad00E[2];
     /* 0x10 */ EffectJoint joints[1];
 } EffectSkeleton;
 

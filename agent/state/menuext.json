@@ -2,7 +2,7 @@
  "asm/ovl/menuext/nonmatchings/menuext/func_801E5CF8": {
   "attempts": 0,
   "notes": [
-   "dedup copy of menuitem:0x801E47E0"
+   "Byte-identical to menuitem's function at 0x801E47E0. Draws a cursor through func_801F0A34 in the given render mode at x 39 and y 65 + 13 * (index % 11)."
   ],
   "status": "matched",
   "updated": "2026-11-29"

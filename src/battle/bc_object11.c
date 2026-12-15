@@ -47,9 +47,6 @@ s32 func_800C42FC(void);
 #define EFFECTATTACHMENT_UNK00C_UNK0_FLAG_800 0x800
 #define FUNC_800BCA3C_SKELETON_FLAG_100 0x100
 #define FUNC_800BCA3C_VALUE_FLAG_1 0x1
-#define FUNC_800BD0B4_UNK8_FLAG_4000 0x4000
-#define FUNC_800BD0B4_UNK8_FLAG_8000 0x8000
-#define FUNC_800BD0B4_SLOT_FLAG_8 0x8
 
 typedef struct {
     /** 0x0 */ u8 *unk0;
@@ -58,35 +55,7 @@ typedef struct {
 
 static s16 func_800BC818(func_800BC88C_arg0 *arg0, s16 arg1);
 
-typedef struct {
-    /** 0x00 */ u8 unk00[0x10];
-    /** 0x10 */ MATRIX unk10;
-} func_800BD1B4_entry;
-
-typedef struct {
-    /** 0x00 */ u8 unk0;
-    /** 0x01 */ u8 unk1[0x0F];
-    /** 0x10 */ func_800BD1B4_entry entries[1];
-} func_800BD1B4_table;
-
-typedef struct {
-    /** 0x0 */ func_800BD1B4_table *unk0;
-} func_800BD1B4_arg0_unk4;
-
-typedef struct {
-    /** 0x0 */ s32 unk0;
-    /** 0x4 */ func_800BD1B4_arg0_unk4 *unk4;
-} func_800BD1B4_arg0;
-
-typedef struct {
-    /** 0x00 */ s16 unk0;
-    /** 0x02 */ s16 unk2;
-    /** 0x04 */ SVECTOR unk4;
-    /** 0x0C */ s16 unkC;
-    /** 0x0E */ s16 unkE;
-    /** 0x10 */ MATRIX unk10;
-} func_800BC420_entry;
-
+// EffectSkeleton's count is a byte, and func_800BC420 also reads it with the byte after it as one halfword.
 typedef struct {
     /** 0x00 */ union {
         /** 0x00 */ u16 hw;
@@ -98,7 +67,7 @@ typedef struct {
     /** 0x0A */ s16 unkA;
     /** 0x0C */ s16 unkC;
     /** 0x0E */ u8 padE[2];
-    /** 0x10 */ func_800BC420_entry entries[1];
+    /** 0x10 */ EffectJoint entries[1];
 } func_800BC420_skeleton;
 
 typedef struct {
@@ -155,14 +124,6 @@ typedef struct {
     /** 0x08 */ VECTOR unk08;
     /** 0x18 */ s32 unk18;
 } func_800BBE48_scratch;
-
-typedef struct {
-    /** 0x00 */ u16 unk00;
-    /** 0x02 */ u8 pad02[0x64 - 0x02];
-    /** 0x64 */ struct EffectMesh *unk64;
-    /** 0x68 */ struct EffectMesh *unk68;
-    /** 0x6C */ u8 pad6C[0x9C - 0x6C];
-} func_800BD464_slot;
 
 typedef struct {
     /** 0x00 */ u8 unk0;
@@ -342,7 +303,7 @@ void func_800BBE48(BattleEffectSlot *arg0) {
     arg0->unk03C = maxY;
     arg0->unk038 = minZ;
     arg0->unk03E = maxZ;
-    if (!(arg0->unk02 & FUNC_800C26B0_SLOT_FLAG_UNK08)) {
+    if (!(arg0->unk02 & BATTLE_SLOT_UNK02_FLAG_UNK08)) {
         EffectStruct *effect = arg0->unk074;
         if (effect->unk0 == effect->unk2 && minY < arg0->unk092) {
             arg0->unk092 = minY;
@@ -371,9 +332,9 @@ MATRIX *func_800BC3B8(MATRIX *arg0, VECTOR *arg1, MATRIX *arg2) {
 
 void func_800BC420(struct EffectAttachment *arg0) {
     func_800BC420_skeleton *skeleton;
-    func_800BC420_entry *joint;
-    func_800BC420_entry *parent;
-    func_800BC420_entry *entries;
+    EffectJoint *joint;
+    EffectJoint *parent;
+    EffectJoint *entries;
     func_800BC420_work *work;
     MATRIX matrices[FUNC_800BC420_COUNT];
     VECTOR vectors[FUNC_800BC420_COUNT];
@@ -387,57 +348,57 @@ void func_800BC420(struct EffectAttachment *arg0) {
     if (!(skeleton->unk0.hw & FUNC_800BC420_UNK_100)) {
         for (i = 0; i < skeleton->unk0.b; i++) {
             joint = &entries[i];
-            RotMatrixYXZ(&joint->unk4, &work->unk0);
-            if (joint->unk0 == -1) {
+            RotMatrixYXZ(&joint->unk004, &work->unk0);
+            if (joint->unk000 == -1) {
                 scale = skeleton->unk2;
                 work->unk40.vz = scale;
                 work->unk40.vy = scale;
                 work->unk40.vx = scale;
                 ScaleMatrix(&work->unk0, &work->unk40);
-                joint->unk10 = work->unk0;
-                joint->unk10.t[0] = (skeleton->unk8 * skeleton->unk2) >> 8;
-                joint->unk10.t[1] = (skeleton->unkA * skeleton->unk2) >> 8;
-                joint->unk10.t[2] = (skeleton->unkC * skeleton->unk2) >> 8;
+                joint->mtx = work->unk0;
+                joint->mtx.t[0] = (skeleton->unk8 * skeleton->unk2) >> 8;
+                joint->mtx.t[1] = (skeleton->unkA * skeleton->unk2) >> 8;
+                joint->mtx.t[2] = (skeleton->unkC * skeleton->unk2) >> 8;
             } else {
-                parent = &entries[joint->unk0];
+                parent = &entries[joint->unk000];
                 work->unk0.t[0] = 0;
                 work->unk0.t[1] = 0;
-                work->unk0.t[2] = parent->unk2;
-                CompMatrix(&parent->unk10, &work->unk0, &joint->unk10);
+                work->unk0.t[2] = parent->unk002;
+                CompMatrix(&parent->mtx, &work->unk0, &joint->mtx);
             }
         }
     } else {
         for (i = 0; i < skeleton->unk0.b; i++) {
             joint = &entries[i];
-            RotMatrixYXZ(&joint->unk4, &work->unk0);
-            j = joint->unk0;
+            RotMatrixYXZ(&joint->unk004, &work->unk0);
+            j = joint->unk000;
             if (j == -1) {
                 scale = skeleton->unk2;
                 work->unk40.vz = scale;
                 work->unk40.vy = scale;
                 work->unk40.vx = scale;
                 func_800BC3B8(&work->unk0, &work->unk40, &matrices[i]);
-                vectors[i].vx = joint->unk4.pad * 4;
-                vectors[i].vy = joint->unkC * 4;
-                vectors[i].vz = joint->unkE * 4;
-                func_800BC3B8(&matrices[i], &vectors[i], &joint->unk10);
-                joint->unk10.t[0] = (skeleton->unk8 * skeleton->unk2) >> 8;
-                joint->unk10.t[1] = (skeleton->unkA * skeleton->unk2) >> 8;
-                joint->unk10.t[2] = (skeleton->unkC * skeleton->unk2) >> 8;
+                vectors[i].vx = joint->unk004.pad * 4;
+                vectors[i].vy = joint->unk00C * 4;
+                vectors[i].vz = joint->unk00E * 4;
+                func_800BC3B8(&matrices[i], &vectors[i], &joint->mtx);
+                joint->mtx.t[0] = (skeleton->unk8 * skeleton->unk2) >> 8;
+                joint->mtx.t[1] = (skeleton->unkA * skeleton->unk2) >> 8;
+                joint->mtx.t[2] = (skeleton->unkC * skeleton->unk2) >> 8;
             } else {
                 parent = &entries[j];
                 work->unk50.vx = 0;
                 work->unk50.vy = 0;
-                work->unk50.vz = parent->unk2;
-                ApplyMatrix(&parent->unk10, &work->unk50, &work->unk40);
-                joint->unk10.t[0] = work->unk40.vx + parent->unk10.t[0];
-                joint->unk10.t[1] = work->unk40.vy + parent->unk10.t[1];
-                joint->unk10.t[2] = work->unk40.vz + parent->unk10.t[2];
+                work->unk50.vz = parent->unk002;
+                ApplyMatrix(&parent->mtx, &work->unk50, &work->unk40);
+                joint->mtx.t[0] = work->unk40.vx + parent->mtx.t[0];
+                joint->mtx.t[1] = work->unk40.vy + parent->mtx.t[1];
+                joint->mtx.t[2] = work->unk40.vz + parent->mtx.t[2];
                 MulMatrix0(&matrices[j], &work->unk0, &matrices[i]);
-                vectors[i].vx = (vectors[j].vx * joint->unk4.pad) >> 10;
-                vectors[i].vy = (vectors[j].vy * joint->unkC) >> 10;
-                vectors[i].vz = (vectors[j].vz * joint->unkE) >> 10;
-                func_800BC3B8(&matrices[i], &vectors[i], &joint->unk10);
+                vectors[i].vx = (vectors[j].vx * joint->unk004.pad) >> 10;
+                vectors[i].vy = (vectors[j].vy * joint->unk00C) >> 10;
+                vectors[i].vz = (vectors[j].vz * joint->unk00E) >> 10;
+                func_800BC3B8(&matrices[i], &vectors[i], &joint->mtx);
             }
         }
     }
@@ -708,12 +669,12 @@ void func_800BD0B4(BattleEffectSlot *slot, s16 arg1) {
     unk8 = slot->unk8;
     slot->unk060.unk00C.unk0.word &= ~EFFECTATTACHMENT_UNK00C_UNK0_FLAG_100;
     slot->unk060.unk00C.unk0.word &= ~EFFECTATTACHMENT_UNK00C_UNK0_FLAG_200;
-    if (unk8 & (FUNC_800BD0B4_UNK8_FLAG_8000 | FUNC_800BD0B4_UNK8_FLAG_4000)) {
+    if (unk8 & (BATTLE_SLOT_UNK8_FLAG_UNK8000 | BATTLE_SLOT_UNK8_FLAG_UNK4000)) {
         effect = slot->unk074;
-        if (effect->unk0 == effect->unk2 && !(slot->unk02 & FUNC_800BD0B4_SLOT_FLAG_8)) {
-            if (unk8 & FUNC_800BD0B4_UNK8_FLAG_8000) {
+        if (effect->unk0 == effect->unk2 && !(slot->unk02 & BATTLE_SLOT_UNK02_FLAG_UNK08)) {
+            if (unk8 & BATTLE_SLOT_UNK8_FLAG_UNK8000) {
                 slot->unk060.unk00C.unk0.word |= EFFECTATTACHMENT_UNK00C_UNK0_FLAG_100;
-            } else if (unk8 & FUNC_800BD0B4_UNK8_FLAG_4000) {
+            } else if (unk8 & BATTLE_SLOT_UNK8_FLAG_UNK4000) {
                 slot->unk060.unk00C.unk0.word |= EFFECTATTACHMENT_UNK00C_UNK0_FLAG_200;
             }
         }
@@ -729,14 +690,14 @@ void func_800BD0B4(BattleEffectSlot *slot, s16 arg1) {
     func_800BCF6C(&slot->unk060, &slot->unk060.unk00C, arg1);
 }
 
-void func_800BD1B4(func_800BD1B4_arg0 *arg0, MATRIX *arg1) {
-    func_800BD1B4_table *table = arg0->unk4->unk0;
-    func_800BD1B4_entry *entry = table->entries;
+void func_800BD1B4(struct EffectAttachment *arg0, MATRIX *arg1) {
+    EffectSkeleton *skeleton = arg0->mesh->skeleton;
+    EffectJoint *joint = skeleton->joints;
     s32 i;
 
-    for (i = 0; i < table->unk0; i++) {
-        CompMatrix(arg1, &entry->unk10, &entry->unk10);
-        entry++;
+    for (i = 0; i < skeleton->count; i++) {
+        CompMatrix(arg1, &joint->mtx, &joint->mtx);
+        joint++;
     }
 }
 
@@ -852,12 +813,12 @@ s32 func_800BD434(void) {
 }
 
 s32 func_800BD464(void) {
-    func_800BD464_slot *slot = (func_800BD464_slot *)D_800EF2D0;
+    BattleEffectSlot *slot = D_800EF2D0;
     s32 i;
     s32 ret;
 
     for (i = 0; i < BATTLE_SLOT_COUNT; i++) {
-        if ((slot[i].unk00 & BATTLE_SLOT_FLAG_UNK02) && slot[i].unk64 != slot[i].unk68) {
+        if ((slot[i].flags & BATTLE_SLOT_FLAG_UNK02) && slot[i].unk060.mesh != slot[i].unk060.unk008) {
             return 1;
         }
     }

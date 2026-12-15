@@ -40,12 +40,6 @@ void func_800CF0B0(s32 arg0, RECT *arg1, RECT *arg2);
 #define FUNC_800CC360_UNK_292 292
 #define FUNC_800CC360_UNK_14 14
 #define FUNC_800CC360_UNK_RET_2 2
-#define FUNC_800CD1C0_UNK_292 292
-#define FUNC_800CD1C0_UNK_14 14
-#define FUNC_800CD1C0_UNK_RET_2 2
-#define FUNC_800CDB94_UNK_292 292
-#define FUNC_800CDB94_UNK_14 14
-#define FUNC_800CDB94_UNK_RET_2 2
 #define BATTLE_EFFECT_PRIM_FLAG_UNK01 0x01
 #define BATTLE_EFFECT_PRIM_FLAG_UNK02 0x02
 #define BATTLE_EFFECT_PRIM_FLAG_UNK10 0x10
@@ -260,7 +254,7 @@ static s32 func_800CD1C0(ParticleEntry *p) {
         prim->bgB = 0;
         prim->bgG = 0;
         prim->bgR = 0;
-        prim->depth = (s16)p->frame * FUNC_800CD1C0_UNK_292;
+        prim->depth = (s16)p->frame * FUNC_800CC360_UNK_292;
         prim->flags |= BATTLE_EFFECT_PRIM_FLAG_UNK40 | BATTLE_EFFECT_PRIM_FLAG_UNK80;
     }
 
@@ -274,8 +268,8 @@ static s32 func_800CD1C0(ParticleEntry *p) {
     p->sizeX = p->sizeX + p->sizeXVel;
     p->sizeXVel = p->sizeXVel - p->sizeXVel / 8;
     p->frame++;
-    if ((s16)p->frame > FUNC_800CD1C0_UNK_14) {
-        return FUNC_800CD1C0_UNK_RET_2;
+    if ((s16)p->frame > FUNC_800CC360_UNK_14) {
+        return FUNC_800CC360_UNK_RET_2;
     }
     return 0;
 }
@@ -385,7 +379,7 @@ static s32 func_800CDB94(ParticleEntry *p) {
         prim->bgB = 0;
         prim->bgG = 0;
         prim->bgR = 0;
-        prim->depth = (s16)p->frame * FUNC_800CDB94_UNK_292;
+        prim->depth = (s16)p->frame * FUNC_800CC360_UNK_292;
         prim->flags |= BATTLE_EFFECT_PRIM_FLAG_UNK40 | BATTLE_EFFECT_PRIM_FLAG_UNK80;
     }
 
@@ -399,8 +393,8 @@ static s32 func_800CDB94(ParticleEntry *p) {
     p->sizeX = p->sizeX + p->sizeXVel;
     p->sizeXVel = p->sizeXVel - p->sizeXVel / 8;
     p->frame++;
-    if ((s16)p->frame > FUNC_800CDB94_UNK_14) {
-        return FUNC_800CDB94_UNK_RET_2;
+    if ((s16)p->frame > FUNC_800CC360_UNK_14) {
+        return FUNC_800CC360_UNK_RET_2;
     }
     return 0;
 }

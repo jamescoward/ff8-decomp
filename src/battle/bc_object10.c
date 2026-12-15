@@ -121,39 +121,13 @@ s32 func_800B4BAC(func_800B4E54_handler *arg0);
 #define D_800EEC5C_FLAG_20 0x20
 #define FUNC_800B51F8_UNK10001 10001
 #define FUNC_800B6AF4_ARG3_UNKFB 0xFB
-#define FUNC_800B4E54_UNK8_FLAG_1000000 0x1000000
 #define FUNC_800B4BAC_C52D0_ARG0_UNK2FE 0x2FE
 #define FUNC_800B4BAC_B330C_ARG0_UNK3 3
 #define FUNC_800B4BAC_B32E0_ARG1_UNK7F 0x7F
 #define FUNC_800B4BAC_C2AB0_ARG1_UNK1 1
 #define FUNC_800B4BAC_C2AB0_ARG1_UNK12 0x12
-#define FUNC_800B4BAC_UNK8_FLAG_02 0x2
-#define FUNC_800B4BAC_UNK8_FLAG_08 0x8
-#define FUNC_800B4BAC_UNK8_FLAG_10 0x10
-#define FUNC_800B4BAC_UNK8_FLAG_400 0x400
 #define FUNC_800B4BAC_UNK10_UNK1_FF 0xFF
-#define FUNC_800B6334_UNK0_FLAG_4 0x4
-#define FUNC_800B6334_UNK0_FLAG_800 0x800
-#define FUNC_800B6334_UNK0_FLAG_1000 0x1000
-#define FUNC_800B6334_UNK0_FLAG_2000 0x2000
-#define FUNC_800B6334_UNK0_FLAG_4000 0x4000
 #define FUNC_800B6334_UNK2_FLAG_8 0x8
-#define FUNC_800B6334_UNK8_FLAG_4 0x4
-#define FUNC_800B6334_UNK8_FLAG_10 0x10
-#define FUNC_800B6334_UNK8_FLAG_20 0x20
-#define FUNC_800B6334_UNK8_FLAG_40 0x40
-#define FUNC_800B6334_UNK8_FLAG_80 0x80
-#define FUNC_800B6334_UNK8_FLAG_100 0x100
-#define FUNC_800B6334_UNK8_FLAG_200 0x200
-#define FUNC_800B6334_UNK8_FLAG_400 0x400
-#define FUNC_800B6334_UNK8_FLAG_800 0x800
-#define FUNC_800B6334_UNK8_FLAG_1000 0x1000
-#define FUNC_800B6334_UNK8_FLAG_2000 0x2000
-#define FUNC_800B6334_UNK8_FLAG_20000 0x20000
-#define FUNC_800B6334_UNK8_FLAG_40000 0x40000
-#define FUNC_800B6334_UNK8_FLAG_80000 0x80000
-#define FUNC_800B6334_UNK8_FLAG_100000 0x100000
-#define FUNC_800B6334_UNK8_FLAG_2000000 0x2000000
 #define D_800EEC5C_FLAG_400 0x400
 #define D_800F02F4_FLAG_2000 0x2000
 
@@ -411,13 +385,6 @@ typedef struct func_800BA2D0_data {
     /** 0x2020 */ u8 unk2020[0x1000];
 } func_800BA2D0_data;
 
-typedef struct func_800BA2D0_slot {
-    /** 0x00 */ u8 pad0[0x78];
-    /** 0x78 */ struct EffectAttachment *unk78;
-    /** 0x7C */ u8 pad7C[0x80 - 0x7C];
-    /** 0x80 */ u8 unk80;
-} func_800BA2D0_slot;
-
 typedef struct func_800B97D8_buffer {
     /** 0x00 */ u8 pad0[4];
     /** 0x04 */ s32 unk04[11];
@@ -505,9 +472,9 @@ s32 func_800B4BAC(func_800B4E54_handler *arg0) {
                 slot = &D_800EF2D0[i];
                 if (slot->flags & BATTLE_SLOT_FLAG_UNK02) {
                     unk8 = slot->unk8;
-                    if (!(unk8 & (FUNC_800B4BAC_UNK8_FLAG_02 | FUNC_800B4BAC_UNK8_FLAG_08 |
-                                  FUNC_800B4BAC_UNK8_FLAG_10))) {
-                        func_800B5C10(slot, unk8 & FUNC_800B4BAC_UNK8_FLAG_400);
+                    if (!(unk8 & (BATTLE_SLOT_UNK8_FLAG_UNK02 | BATTLE_SLOT_UNK8_FLAG_UNK08 |
+                                  BATTLE_SLOT_UNK8_FLAG_UNK10))) {
+                        func_800B5C10(slot, unk8 & BATTLE_SLOT_UNK8_FLAG_UNK400);
                         for (j = 0; j < FUNC_800B4BAC_ENTRY_COUNT; j++) {
                             if (slot->unk4 == D_800E3D20[j].unk0) {
                                 mesh = func_800B3B54(slot, mesh,
@@ -616,7 +583,7 @@ static s32 func_800B4E54(func_800B4E54_arg0 *arg0) {
             if (slot->flags & BATTLE_SLOT_FLAG_UNK02) {
                 func_800B4DE8(i, 0x18, 1);
             } else {
-                slot->unk8 |= FUNC_800B4E54_UNK8_FLAG_1000000;
+                slot->unk8 |= BATTLE_SLOT_UNK8_FLAG_UNK1000000;
             }
         }
         return FUNC_800B4E54_RESULT_15;
@@ -626,7 +593,7 @@ static s32 func_800B4E54(func_800B4E54_arg0 *arg0) {
             if (slot->flags & BATTLE_SLOT_FLAG_UNK02) {
                 func_800B4DE8(i, 0x18, 0);
             } else {
-                slot->unk8 &= ~FUNC_800B4E54_UNK8_FLAG_1000000;
+                slot->unk8 &= ~BATTLE_SLOT_UNK8_FLAG_UNK1000000;
             }
         }
         return FUNC_800B4E54_RESULT_15;
@@ -991,7 +958,7 @@ static void func_800B6270(BattleEffectSlot *arg0) {
     if (arg0->unk074->unk0 != arg0->unk074->unk2 && arg0->unk074->unk0 != 8) {
         return;
     }
-    if (!(arg0->unk8 & FUNC_800B6334_UNK8_FLAG_200)) {
+    if (!(arg0->unk8 & BATTLE_SLOT_UNK8_FLAG_UNK200)) {
         return;
     }
     angle = arg0->unk088[9];
@@ -1003,28 +970,28 @@ void func_800B6334(BattleEffectSlot *arg0) {
     s32 i;
 
     arg0->pos.pad = 0;
-    if (!(arg0->flags & FUNC_800B6334_UNK0_FLAG_800)) {
-        if (arg0->unk8 & (FUNC_800B6334_UNK8_FLAG_10 | FUNC_800B6334_UNK8_FLAG_100 | FUNC_800B6334_UNK8_FLAG_400 | FUNC_800B6334_UNK8_FLAG_20000 | FUNC_800B6334_UNK8_FLAG_40000 | FUNC_800B6334_UNK8_FLAG_100000 | FUNC_800B6334_UNK8_FLAG_2000000)) {
+    if (!(arg0->flags & BATTLE_SLOT_FLAG_UNK800)) {
+        if (arg0->unk8 & (BATTLE_SLOT_UNK8_FLAG_UNK10 | BATTLE_SLOT_UNK8_FLAG_UNK100 | BATTLE_SLOT_UNK8_FLAG_UNK400 | BATTLE_SLOT_UNK8_FLAG_UNK20000 | BATTLE_SLOT_UNK8_FLAG_UNK40000 | BATTLE_SLOT_UNK8_FLAG_UNK100000 | BATTLE_SLOT_UNK8_FLAG_UNK2000000)) {
             func_800B5CB8(arg0);
         } else {
             arg0->unk028.cv = D_800E3D10;
         }
     }
-    if (!(arg0->flags & FUNC_800B6334_UNK0_FLAG_2000) && (arg0->unk8 & (FUNC_800B6334_UNK8_FLAG_800 | FUNC_800B6334_UNK8_FLAG_4))) {
+    if (!(arg0->flags & BATTLE_SLOT_FLAG_UNK2000) && (arg0->unk8 & (BATTLE_SLOT_UNK8_FLAG_UNK800 | BATTLE_SLOT_UNK8_FLAG_UNK04))) {
         func_800B5EC8(arg0);
     }
-    if (!(arg0->flags & FUNC_800B6334_UNK0_FLAG_1000) && (arg0->unk8 & FUNC_800B6334_UNK8_FLAG_200)) {
+    if (!(arg0->flags & BATTLE_SLOT_FLAG_UNK1000) && (arg0->unk8 & BATTLE_SLOT_UNK8_FLAG_UNK200)) {
         func_800B6270(arg0);
     }
     if (!(D_800EEC5C & (D_800EEC5C_FLAG_400 | BATTLE_STATE_UNK010))) {
         // The original tests flags and unk02 with one word load.
-        if (!(*(u32 *)&arg0->flags & (FUNC_800B6334_UNK0_FLAG_4000 | FUNC_800B6334_UNK0_FLAG_4)) && (arg0->unk8 & (FUNC_800B6334_UNK8_FLAG_2000 | FUNC_800B6334_UNK8_FLAG_80000))) {
+        if (!(*(u32 *)&arg0->flags & (BATTLE_SLOT_FLAG_UNK4000 | BATTLE_SLOT_FLAG_UNK04)) && (arg0->unk8 & (BATTLE_SLOT_UNK8_FLAG_UNK2000 | BATTLE_SLOT_UNK8_FLAG_UNK80000))) {
             func_800B6100(arg0);
         }
-        if (arg0->unk8 & (FUNC_800B6334_UNK8_FLAG_20 | FUNC_800B6334_UNK8_FLAG_40 | FUNC_800B6334_UNK8_FLAG_80 | FUNC_800B6334_UNK8_FLAG_100 | FUNC_800B6334_UNK8_FLAG_1000)) {
-            if (!(arg0->flags & FUNC_800B6334_UNK0_FLAG_4)) {
+        if (arg0->unk8 & (BATTLE_SLOT_UNK8_FLAG_UNK20 | BATTLE_SLOT_UNK8_FLAG_UNK40 | BATTLE_SLOT_UNK8_FLAG_UNK80 | BATTLE_SLOT_UNK8_FLAG_UNK100 | BATTLE_SLOT_UNK8_FLAG_UNK1000)) {
+            if (!(arg0->flags & BATTLE_SLOT_FLAG_UNK04)) {
                 for (i = 0; i < 32; i++) {
-                    if (arg0->unk8 & (FUNC_800B6334_UNK8_FLAG_20 | FUNC_800B6334_UNK8_FLAG_40 | FUNC_800B6334_UNK8_FLAG_80 | FUNC_800B6334_UNK8_FLAG_100 | FUNC_800B6334_UNK8_FLAG_1000) & (1 << i)) {
+                    if (arg0->unk8 & (BATTLE_SLOT_UNK8_FLAG_UNK20 | BATTLE_SLOT_UNK8_FLAG_UNK40 | BATTLE_SLOT_UNK8_FLAG_UNK80 | BATTLE_SLOT_UNK8_FLAG_UNK100 | BATTLE_SLOT_UNK8_FLAG_UNK1000) & (1 << i)) {
                         arg0->unk088[i] = func_800C9628(arg0, i, arg0->unk088[i]);
                     }
                 }
@@ -1114,6 +1081,7 @@ s32 func_800B6764(func_800B6764_arg0 *arg0) {
         handler = func_800B853C(func_800B66E0);
         break;
     }
+    // The original has no default case, so any other value writes through an unset handler.
     handler->unkD = 0;
     handler->unk10 = arg0;
     return 8;
@@ -1673,7 +1641,8 @@ SoundCmd *func_800B8564(s16 arg0, u8 arg1, BattleEntity *arg2) {
         count = func_800B872C(&D_800F02F8);
         for (i = 0; i < count; i++) {
             entry = func_800B87E4(&D_800F02F8);
-            if ((u16)(entry->unk2 - 0x65) < 0x13 && (entry->unk1 & 0xF) == 0 && entry->unk1 <= arg1) {
+            if (entry->unk2 >= FUNC_800B8314_RANGE_B_FIRST && entry->unk2 <= FUNC_800B8314_RANGE_B_LAST &&
+                (entry->unk1 & 0xF) == 0 && entry->unk1 <= arg1) {
                 func_800B8838(&D_800F02F8);
             } else {
                 func_800B8810(&D_800F02F8);
@@ -1692,7 +1661,8 @@ SoundCmd *func_800B8564(s16 arg0, u8 arg1, BattleEntity *arg2) {
         SetDispMask(1);
         SystemError(0x59, 2);
     }
-    return &entry->unk8;
+    // When no entry was free the original still returns the address of unk8 in a NULL entry.
+    return &PSX_NULLABLE(entry)->unk8;
 }
 
 /**
@@ -1942,6 +1912,7 @@ s32 func_800B8A98(func_800B88A0_arg0 *arg0, func_800B8A98_Node **arg1, s32 arg2)
             result = victim->unk4;
             victim->unk4 = 0;
         }
+        // The original leaves the result unset when that node has nothing after it.
     } else {
         result = 0;
     }
@@ -1972,16 +1943,6 @@ func_800B8754_entry *func_800B8B28(func_800B88A0_arg0 *a0, func_800B8A98_Node **
     return NULL;
 }
 
-/**
- * @brief Count nodes in a linked list after skipping the first two.
- *
- * Dereferences the pointer at *a1 twice to skip two header nodes,
- * then walks the list counting nodes until NULL.
- *
- * @param a0 Unused first parameter.
- * @param a1 Pointer to the start of the linked list (double indirection).
- * @return Number of nodes after the first two, or 0 if list is too short.
- */
 s32 func_800B8B60(func_800B88A0_arg0 *a0, func_800B8A98_Node **a1) {
     s32 count = 0;
     func_800B8A98_Node *node = *a1;
@@ -2415,7 +2376,7 @@ INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object10", func_800B9F34);
 
 #ifdef NON_MATCHING
 s32 func_800BA2D0(func_800BAAC8_entry *arg0) {
-    func_800BA2D0_slot *slot;
+    BattleEffectSlot *slot;
     func_800BA2D0_data *data;
     D_800F05F0_Entry *entry2;
     D_800F05F0_Entry *entry1;
@@ -2424,10 +2385,10 @@ s32 func_800BA2D0(func_800BAAC8_entry *arg0) {
     u8 *dst;
     s32 i;
 
-    slot = (func_800BA2D0_slot *)&D_800EF2D0[arg0->unkF];
+    slot = &D_800EF2D0[arg0->unkF];
     switch (arg0->unkD) {
     case 0:
-        func_800C52D0(D_800E3E50[arg0->unkC][slot->unk80], &func_801A0000);
+        func_800C52D0(D_800E3E50[arg0->unkC][slot->unk080], &func_801A0000);
         arg0->unkD++;
         break;
     case 1:
@@ -2461,7 +2422,7 @@ s32 func_800BA2D0(func_800BAAC8_entry *arg0) {
         entry2->unk0 = arg0->unkC;
         entry2->unk1 = 2;
         entry1->unk24 = arg0->unkF;
-        slot->unk78->mesh = &entry2->unkC.mesh;
+        slot->unk078->mesh = &entry2->unkC.mesh;
         offset = &func_801A0000.unk04[0];
         buffer = &func_801A0000;
         dst = entry1->unk8.ptr;

@@ -2,7 +2,7 @@
  "asm/ovl/world/nonmatchings/we_object11/func_800C3DB0": {
   "attempts": 0,
   "notes": [
-   "dedup copy of field:0x800AD7AC"
+   "Byte-identical to field's function at 0x800AD7AC. Passes its callback argument straight to RunFieldPauseScreen."
   ],
   "status": "matched",
   "updated": "2026-11-29"

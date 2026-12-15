@@ -13,13 +13,8 @@
 #include "battle/bc_object10.h"
 #include "battle/bc_object9.h"
 
-#define FUNC_800BF92C_SLOT_FLAG_UNK100000 0x100000
-#define FUNC_800BF92C_SLOT_FLAG_UNK200000 0x200000
 #define FUNC_800BF92C_ARG1_UNK3 3
-#define FUNC_800C2AB0_SLOT_FLAG_UNK08 0x8
-#define FUNC_800C2AB0_SLOT_FLAG_UNK10 0x10
 #define FUNC_800C2AB0_ARG1_UNK1000 0x1000
-#define FUNC_800C0BB8_SLOT_FLAG_UNK400 0x400
 #define FUNC_800C0BB8_LIST_END 0xFF
 #define FUNC_800C0FD4_FLAG_UNK1 0x1
 #define FUNC_800C0FD4_FLAG_UNK2 0x2
@@ -211,11 +206,6 @@ typedef struct {
     /** 0x1C */ SVECTOR unk1C;
 } func_800C112C_unk078;
 
-typedef struct {
-    /** 0x00 */ u8 pad0[4];
-    /** 0x04 */ u8 unk4[0xC];
-} func_800C15EC_skeleton;
-
 /**
  * @brief Process render state machine for an entity.
  *
@@ -284,7 +274,7 @@ void func_800BF92C(BattleEffectSlot *arg0, s32 arg1) {
     EffectStruct *ptr;
 
     if (arg0->unk4 < 16) {
-        if ((arg0->unk8 & (FUNC_800BF92C_SLOT_FLAG_UNK100000 | FUNC_800BF92C_SLOT_FLAG_UNK200000)) && arg1 != FUNC_800BF92C_ARG1_UNK3) {
+        if ((arg0->unk8 & (BATTLE_SLOT_UNK8_FLAG_UNK100000 | BATTLE_SLOT_UNK8_FLAG_UNK200000)) && arg1 != FUNC_800BF92C_ARG1_UNK3) {
             return;
         }
         ptr = arg0->unk074;
@@ -605,7 +595,7 @@ static s32 func_800C0BB8(func_800C0BB8_work *arg0) {
     }
     if (!(arg0->unkC->flags & BATTLE_SLOT_FLAG_UNK02) || (arg0->unkC->unk074->unk2C & EFFECT_STRUCT_FLAG_UNK40) || arg0->unkC->unk074->unk0 != arg0->unk15) {
         func_800C550C(arg0->unkC, 0, 0);
-        arg0->unkC->flags |= FUNC_800C0BB8_SLOT_FLAG_UNK400;
+        arg0->unkC->flags |= BATTLE_SLOT_FLAG_UNK400;
         return 2;
     }
     return 0;
@@ -891,7 +881,7 @@ INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object12", func_800C112C);
 #ifdef NON_MATCHING
 void func_800C15EC(s16 arg0, s32 arg1) {
     func_800C112C_unk078 *attach;
-    func_800C15EC_skeleton *skeleton;
+    EffectSkeleton *skeleton;
     s32 index;
 
     if (arg0 >= 120) {
@@ -945,12 +935,12 @@ void func_800C15EC(s16 arg0, s32 arg1) {
             D_800F1A54->facing = arg1;
             break;
         case 29:
-            skeleton = (func_800C15EC_skeleton *)D_800F1A54->unk060.mesh->skeleton;
-            skeleton->unk4[0] = arg1;
+            skeleton = D_800F1A54->unk060.mesh->skeleton;
+            skeleton->unk004[0] = arg1;
             break;
         case 30:
-            skeleton = (func_800C15EC_skeleton *)D_800F1A54->unk060.mesh->skeleton;
-            skeleton->unk4[1] = arg1;
+            skeleton = D_800F1A54->unk060.mesh->skeleton;
+            skeleton->unk004[1] = arg1;
             break;
         case 32:
             if (arg1 < 0) {
@@ -1025,7 +1015,7 @@ void func_800C26B0(BattleEffectSlot *arg0) {
     entity = arg0->unk074;
     D_800F1A5C = entity;
     table = arg0->unk060.mesh->unk00C.u;
-    if (entity->unk2B != 0 && !(arg0->unk02 & FUNC_800C26B0_SLOT_FLAG_UNK08)) {
+    if (entity->unk2B != 0 && !(arg0->unk02 & BATTLE_SLOT_UNK02_FLAG_UNK08)) {
         start = (s32)table + table[entity->unk2B];
         D_800F1A68.bytes = entity->unk30;
         func_800C2CBC(start, func_800C197C, func_800C112C, func_800C15EC);
@@ -1127,7 +1117,7 @@ void func_800C2AB0(BattleEffectSlot *arg0, s32 arg1) {
     if (arg1 == 0) {
         return;
     }
-    if ((arg0->unk8 & (FUNC_800C2AB0_SLOT_FLAG_UNK08 | FUNC_800C2AB0_SLOT_FLAG_UNK10)) && !(arg1 & FUNC_800C2AB0_ARG1_UNK1000)) {
+    if ((arg0->unk8 & (BATTLE_SLOT_UNK8_FLAG_UNK08 | BATTLE_SLOT_UNK8_FLAG_UNK10)) && !(arg1 & FUNC_800C2AB0_ARG1_UNK1000)) {
         return;
     }
     arg1 &= ~FUNC_800C2AB0_ARG1_UNK1000;

@@ -53,13 +53,28 @@ Review sends work back for these more than anything else, so get them right firs
 - Private typedefs and structs go at the top of the .c file, after the includes and existing
   prototypes, never next to the function. Field offsets go in front: `/** 0x0E */ s16 unkE;`.
 - A prototype gets the types the callee really uses: read the callee's asm. Never `void *` or
-  `s32` as a shortcut for a pointer. Use an existing struct (`BattleEffectSlot`, `EffectEntity`)
-  when its layout fits; when it doesn't, make a view named after the function.
+  `s32` as a shortcut for a pointer.
+- One struct type per global, and per kind of record. Look for the type first: the global's
+  `extern`, and what the matched functions around yours use for the same pointer
+  (`BattleEffectSlot`, `EffectEntity`, `EffectSkeleton`). When that type has padding or the
+  wrong width where your function reads a field, change the type: split the padding and add
+  a placeholder field at that offset. Make a view named after the function
+  (`func_XXXXXXXX_arg0`) only when the shared type can't hold what you need, because the same
+  bytes really are read as two different things, and say why in a comment on the view. Lint
+  warns about a function-named view cast over a global that already has a struct type.
+- The same goes for flags. Before you define a flag, search the struct's header and the
+  matched functions that test the same field for that bit, and use the name that is there
+  (`BATTLE_SLOT_UNK8_FLAG_UNK10`). When the bit has no name yet, add one placeholder next to
+  the struct it belongs to, named after the struct and field, not after your function. A
+  `FUNC_XXXXXXXX_...` name is only for a value that means something in your function alone.
 - Don't add documentation of any kind: no Doxygen, no `@brief`, no comments on new prototypes.
   A comment is only for something the code can't say, such as a cast the match needs.
-- Keep the diff to the function, its own file and its own header. Change a shared header
-  (`battle.h`, `effect.h`, or anything every effect overlay includes) only when the match
-  can't be written without it, and say so in the report.
+- Keep the diff to the function, its own file, its own header, and the header that owns a
+  struct or flag you had to extend. Changing a shared header (`battle.h`, `effect.h`, or
+  anything every effect overlay includes) is right when a field or flag belongs there: the
+  driver rebuilds and verifies every built binary that includes the header, and counts their
+  warnings. Say so in the report. Never touch the SDK (`src/psxsdk/`, `include/psxsdk/`),
+  `include/include_asm.h`, or any `.s` or `.inc` file: the driver undoes it and fails the round.
 - Single-bit flags get placeholder `#define`s. Compare pointers against `NULL`.
 - If anything outside the function's own file calls it or points at it (search `asm/` for
   `jal <name>` and `.word <name>`, and the other `.c` files), it's public: put its prototype
@@ -136,7 +151,8 @@ diff_runs: <n>
 best_diff: <instructions still different, 0 if matched>
 complete_c: yes | no   (does base.c cover the whole function?)
 where_stuck: <one or two sentences: which instructions differ and what you tried>
-purpose: <one sentence on what the function seems to do; no name suggestions>
+purpose: <one or two full sentences on what the function does, from its code and callers;
+         say only what you can see, and no name suggestions. The result is recorded with it.>
 files: <every file you changed>
 shared_headers: yes | no   (did you change a header every effect overlay includes?)
 ```

@@ -1,102 +1,496 @@
 #!/usr/bin/env python3
 """Reject matches that cheat, or that would get in the way of a port.
 
-Looks only at lines the change adds (git diff against BASE, default origin/main)
-under src/, include/ and config/. Errors fail the run; warnings go to the
-reviewer, who decides.
+Looks only at lines the change adds (git diff against BASE, default origin/main, plus files
+git doesn't track yet) under src/, include/ and config/. Errors fail the run; warnings go to
+the reviewer, who decides.
 
 Usage:
     python3 tools/agent/lint.py [--base REF]
+    python3 tools/agent/lint.py --all [-v]
+
+--all runs the rules over every line of every tracked C file and header instead, and prints
+how many findings each rule has (-v lists them). It never fails: it is there to measure a rule
+against the code that already exists.
 """
 import argparse
+import bisect
 import os
 import re
 import subprocess
 import sys
 
-# Raw PSX RAM, scratchpad or hardware register addresses instead of symbols. An address inside
-# PSX_RAM(type, addr) is allowed: it marks a site where a symbol would change the output.
-RAW_ADDRESS_RE = re.compile(r"\b0x(80|A0|1[fF]80)[0-9A-Fa-f]{4,6}\b")
-PSX_RAM_RE = re.compile(r"\bPSX_RAM\s*\([^(),]*(\([^()]*\)[^(),]*)*,\s*0x80[0-9A-Fa-f]{6}\s*\)")
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
+sys.path.insert(0, os.path.join(ROOT, "tools", "portability"))
 
+PATHS = ("src", "include", "config", "tools")
+PRIMITIVES = "u8|s8|u16|s16|u32|s32|char|short|int|long|void"
+
+# An address inside PSX_RAM(type, addr) is allowed: it marks a site where a symbol would
+# change the output.
+PSX_RAM_RE = re.compile(r"\bPSX_RAM\s*\([^(),]*(\([^()]*\)[^(),]*)*,\s*0[xX]80[0-9A-Fa-f]{6}\s*\)")
+# Whole addresses are eight hex digits (or a decimal number just as large); shorter literals
+# such as 0x800000 are flags.
+HEX8_RE = re.compile(r"\b0[xX]([0-9A-Fa-f]{8})[uUlL]*\b")
+DECIMAL_RE = re.compile(r"(?<![\w.])([1-9][0-9]{8,9})[uUlL]*\b")
+# The high half of an address, shifted or multiplied into place.
+HIGH_HALF_RE = re.compile(r"\b0[xX](80[0-7][0-9A-Fa-f]|[aA]0[0-7][0-9A-Fa-f]|[19bB][fF][8cC]0)[uUlL]*"
+                          r"\s*\)*\s*(<<\s*(16|0[xX]10)\b|\*\s*(65536|0[xX]10000)\b)")
+
+ASM_FREE = ("include/include_asm.h", "include/psxsdk/", "src/psxsdk/")
+INCLUDE_ASM_LINE_RE = re.compile(r'^INCLUDE_(ASM|RODATA)\("asm[\w./]*", \w+\);[ \t]*$', re.M)
+INCLUDE_ASM_RE = re.compile(r'INCLUDE_ASM\(\s*"([^"]+)"\s*,\s*(\w+)\s*\)')
+
+# (pattern, message, which text it reads: "raw", "code" (comments blanked) or "bare"
+# (comments and string contents blanked))
 ERRORS = [
-    (RAW_ADDRESS_RE, "raw PSX address; use a symbol, or PSX_RAM where a symbol can't match"),
-    (re.compile(r"\b(__asm__|asm)\s*(volatile\s*)?\("), "inline asm"),
-    (re.compile(r"\bregister\b.*\b(asm|__asm__)\s*\("), "register pinning"),
-    (re.compile(r"\bNONMATCHING\b"), "use the guarded NON_MATCHING form (see AGENTS.md)"),
-    (re.compile(r"for\s*\(\s*;\s*;\s*\)"), "write endless loops as while (1)"),
-    (re.compile(r"^\s+extern\b"), "extern inside a function body; include the owner's header"),
-    (re.compile(r"Co-Authored-By|Generated with", re.I), "AI attribution"),
+    (re.compile(r"\bNONMATCHING\b"), "use the guarded NON_MATCHING form (see AGENTS.md)", "bare"),
+    (re.compile(r"\bfor\s*\(\s*;\s*(1|TRUE|true)?\s*;\s*\)"), "write endless loops as while (1)", "bare"),
+    (re.compile(r"^[ \t]*#[ \t]*if[ \t]+0\b", re.M), "#if 0 block; delete the code instead", "bare"),
+    (re.compile(r"Co-Authored-By|Generated with", re.I), "AI attribution", "raw"),
+    (re.compile(r"^[ \t]*#[ \t]*include[ \t]*[\"<][^\">\n]*\bport/", re.M),
+     "include of the GPL port from the CC0 side", "code"),
+    (re.compile(r"[@\\](brief|param|file|returns?|note|see|details)\b"),
+     "Doxygen documentation; write it only when a person asks for it", "comments"),
+    (re.compile(r"\bgetScratchAddr\s*\([^()]*\)\s*\)*\s*[-+]\s*(0[xX][0-9A-Fa-f]+|\d+)"),
+     "raw offset from getScratchAddr; use a struct view and its fields", "bare"),
 ]
 
 WARNINGS = [
-    (re.compile(r"\bvolatile\b"), "volatile: needed, or forcing a match?"),
-    (re.compile(r"\bregister\b"), "register keyword"),
-    (re.compile(r"\(\s*(u8|s8|u16|s16|u32|s32|char|short|int|long)\s*\*\s*\)\s*\(?\s*\w+\s*\+\s*0x"),
-     "pointer arithmetic with a raw offset; use a struct field"),
-    (re.compile(r"—|→"), "em dash or arrow in a comment"),
-    (re.compile(r"\bdo\s*\{\s*\}\s*while\s*\(\s*0\s*\)"), "empty do-while, a match trick?"),
+    (re.compile(r"\bvolatile\b"), "volatile: needed, or forcing a match?", "bare"),
+    (re.compile(r"\bregister\b"), "register keyword", "bare"),
+    (re.compile(r"\(\s*(%s)\s*\*+\s*\)\s*\(?\s*&?[\w.>\-]+\s*\)?\s*\+\s*(0[xX][0-9A-Fa-f]+|\d+)\b" % PRIMITIVES),
+     "pointer arithmetic with a raw offset; use a struct field", "bare"),
+    (re.compile(r"\(\s*\(\s*(%s)\s*\*+\s*\)\s*&?[\w.>\-]+\s*\)\s*\[\s*(0[xX][0-9A-Fa-f]+|\d+)\s*\]" % PRIMITIVES),
+     "a cast pointer indexed by a raw number; use a struct field", "bare"),
+    (re.compile(r"—|→"), "em dash or arrow in a comment", "raw"),
+    (re.compile(r"\bdo\s*\{\s*\}\s*while\s*\(\s*0\s*\)"), "empty do-while, a match trick?", "bare"),
 ]
 
 GOTO_LIMIT = 2
 
-ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
-INCLUDE_ASM_RE = re.compile(r'INCLUDE_ASM\(\s*"([^"]+)"\s*,\s*(\w+)\s*\)')
-# A function definition at file scope with its brace on the same line, as the style puts it.
-DEFINITION_RE = re.compile(r"^(?!static\b|typedef\b|struct\b|union\b|enum\b)"
-                           r"[A-Za-z_][\w\s\*]*?\b(\w+)\s*\([^;]*\)\s*\{\s*$")
+# A function definition at file scope. The brace may be on the line after the signature.
+DEFINITION_RE = re.compile(r"^(?!static\b|typedef\b|struct\b|union\b|enum\b|extern\b)"
+                           r"[A-Za-z_][\w \t\*]*?\b(\w+)[ \t]*\((?:[^;{}()]|\([^()]*\))*\)\s*\{", re.M)
+# A prototype at file scope that isn't static.
+PROTOTYPE_RE = re.compile(r"^(?!static\b|typedef\b|return\b)(?:extern[ \t]+)?"
+                          r"[A-Za-z_][\w \t\*]*?\b(\w+)[ \t]*\((?:[^;{}()]|\([^()]*\))*\)\s*;", re.M)
+TYPEDEF_RE = re.compile(r"\btypedef\s+(?:struct|union|enum)\b\s*\w*\s*\{")
+FUNC_DEFINE_RE = re.compile(r"^[ \t]*#[ \t]*define[ \t]+(FUNC_[0-9A-Fa-f]{8})_(\w+)[ \t]+(\S+)[ \t]*$", re.M)
+VIEW_CAST_RE = re.compile(r"\(\s*(func_[0-9A-Fa-f]{8}_\w+)\s*\*\s*\)\s*&?\s*((?:D|g)_\w+)")
+SCRATCH_RE = re.compile(r"\bgetScratchAddr\s*\(\s*([^()]*?)\s*\)")
+# The scratchpad word battle threads point $gp at, as getScratchAddr counts it.
+BATTLE_SCRATCH_BASE = 0xE4
 
 
-def added_lines(base):
-    diff = subprocess.run(
-        ["git", "diff", "-U0", base, "--", "src", "include", "config"],
-        capture_output=True, text=True, check=True).stdout
+def git(*args):
+    return subprocess.run(["git"] + list(args), cwd=ROOT, capture_output=True, text=True)
+
+
+def read(path):
+    try:
+        return open(os.path.join(ROOT, path), errors="replace").read()
+    except OSError:
+        return None
+
+
+def git_show(ref, path):
+    r = git("show", "%s:%s" % (ref, path))
+    return r.stdout if r.returncode == 0 else None
+
+
+def changes(base):
+    """What the change adds: path -> (set of added line numbers, removed lines). A file git
+    doesn't track yet counts as added from its first line to its last."""
+    out = {}
+    diff = git("diff", "-U0", base, "--", *PATHS)
+    if diff.returncode:
+        sys.exit("lint: git diff against %s failed:\n%s" % (base, diff.stderr))
     path, lineno = None, 0
-    for line in diff.splitlines():
+    for line in diff.stdout.splitlines():
         if line.startswith("+++ "):
             path = line[6:] if line.startswith("+++ b/") else None
+            if path:
+                out.setdefault(path, (set(), []))
+        elif line.startswith("--- "):
+            if line.startswith("--- a/"):
+                out.setdefault(line[6:], (set(), []))
+                path = line[6:]
         elif line.startswith("@@"):
             lineno = int(re.search(r"\+(\d+)", line).group(1))
         elif line.startswith("+") and path:
-            yield path, lineno, line[1:]
+            out[path][0].add(lineno)
             lineno += 1
-        elif line.startswith("-") and not line.startswith("--- ") and path and path.startswith("config/symbols"):
-            yield path, 0, "\0REMOVED " + line[1:]
+        elif line.startswith("-") and path:
+            out[path][1].append(line[1:])
+    untracked = git("ls-files", "--others", "--exclude-standard", "--", *PATHS).stdout
+    for path in untracked.splitlines():
+        text = read(path)
+        if text is not None:
+            out[path] = (set(range(1, len(text.splitlines()) + 1)), [])
+    return out
 
 
-def strip_comment(code):
-    code = re.sub(r"/\*.*?\*/", "", code)
-    return code.split("//")[0]
+TOKEN_RE = re.compile(r"//[^\n]*|/\*.*?\*/|\"(?:\\.|[^\"\\\n])*\"|'(?:\\.|[^'\\\n])*'", re.S)
 
 
-def check_guards(path):
-    """Every #ifdef NON_MATCHING must keep the INCLUDE_ASM in its #else."""
-    problems = []
-    try:
-        lines = open(path, errors="replace").read().splitlines()
-    except OSError:
-        return problems
+def spaces(text):
+    return re.sub(r"[^\n]", " ", text)
+
+
+def blank(text, strings):
+    """The text with comments turned into spaces, and string and character contents too when
+    `strings` is set. Line breaks stay, so offsets and line numbers still fit the file.
+    Returns (text, the comments alone with everything else blanked)."""
+    comments, last = [], 0
+
+    def replace(m):
+        nonlocal last
+        token = m.group(0)
+        if token[0] == "/":
+            comments.append(spaces(text[last:m.start()]) + token)
+            last = m.end()
+            return spaces(token)
+        return token[0] + spaces(token[1:-1]) + token[-1] if strings else token
+
+    code = TOKEN_RE.sub(replace, text)
+    comments.append(spaces(text[last:]))
+    return code, "".join(comments)
+
+
+class Source:
+    """One C file or header, in the forms the rules read."""
+
+    def __init__(self, path, text):
+        self.path, self.raw = path, text
+        self.code, self.comments = blank(text, False)
+        self.bare = blank(text, True)[0]
+        self.starts = [0] + [m.end() for m in re.finditer("\n", text)]
+
+    def line(self, offset):
+        return bisect.bisect_right(self.starts, offset)
+
+    def lines(self, start, end):
+        return range(self.line(start), self.line(max(start, end - 1)) + 1)
+
+    def view(self, name):
+        return getattr(self, name)
+
+
+_SOURCES = {}
+
+
+def source(path):
+    if path not in _SOURCES:
+        text = read(path)
+        _SOURCES[path] = Source(path, text) if text is not None else None
+    return _SOURCES[path]
+
+
+def is_address(value):
+    """Whether a number is a PS1 address: main RAM through any of its mirrors, the scratchpad
+    and hardware registers, or the BIOS. Bit 31 alone is a flag."""
+    if value in (0x80000000, 0xA0000000):
+        return False
+    region, rest = value & 0xE0000000, value & 0x1FFFFFFF
+    if region not in (0x00000000, 0x80000000, 0xA0000000):
+        return False
+    if rest < 0x00800000:
+        return region != 0
+    return 0x1F800000 <= rest < 0x1F810000 or 0x1FC00000 <= rest < 0x1FC80000
+
+
+def address_findings(src):
+    if src.path.startswith(ASM_FREE[1:]):
+        return
+    allowed = [m.span() for m in PSX_RAM_RE.finditer(src.bare)]
+    msg = "raw PSX address; use a symbol, or PSX_RAM where a symbol can't match"
+    for rx, base in ((HEX8_RE, 16), (DECIMAL_RE, 10)):
+        for m in rx.finditer(src.bare):
+            if not is_address(int(m.group(1), base)):
+                continue
+            if any(a <= m.start() and m.end() <= b for a, b in allowed):
+                continue
+            yield m.start(), m.end(), msg
+    for m in HIGH_HALF_RE.finditer(src.bare):
+        yield m.start(), m.end(), "raw PSX address built from its halves; use a symbol"
+
+
+def asm_findings(src):
+    """Any use of the asm keyword: inline asm, a register or symbol pinned with an asm label,
+    or a macro that hides the keyword."""
+    if src.path.startswith(ASM_FREE):
+        return
+    for m in re.finditer(r"\b(__asm__|__asm|asm)\b", src.bare):
+        start = src.bare.rfind("\n", 0, m.start()) + 1
+        if re.match(r"[ \t]*#[ \t]*include\b", src.bare[start:m.start()]):
+            continue
+        yield m.start(), m.end(), "inline asm, or a register or symbol pinned with an asm label"
+    for m in re.finditer(r"\bINCLUDE_(ASM|RODATA)\b", src.code):
+        start = src.code.rfind("\n", 0, m.start()) + 1
+        if start != m.start() or not INCLUDE_ASM_LINE_RE.match(src.code, start):
+            yield m.start(), m.end(), ("INCLUDE_ASM must be written out on its own line: "
+                                       'INCLUDE_ASM("asm/...", name);')
+
+
+def extern_findings(src):
+    depth = 0
+    for m in re.finditer(r"[{}]|\bextern\b", src.bare):
+        token = m.group(0)
+        if token == "{":
+            depth += 1
+        elif token == "}":
+            depth = max(0, depth - 1)
+        elif depth:
+            yield m.start(), m.end(), "extern inside a function body; include the owner's header"
+
+
+def null_findings(src):
+    """A pointer compared with 0. Types aren't known here, so this only sees a name the file
+    declares as a pointer and never as a number."""
+    pointers = set(re.findall(r"\*\s*(\w+)\s*(?=[,;)=])", src.bare))
+    numbers = set(re.findall(r"\b(?:%s)\s+(\w+)\s*(?=[,;)=\[])" % PRIMITIVES, src.bare))
+    names = pointers - numbers
+    if not names:
+        return
+    for m in re.finditer(r"(?<![\w.>*\]])(\w+)\s*[!=]=\s*0\b(?![xX.])", src.bare):
+        if m.group(1) in names:
+            yield m.start(), m.end(), "pointer compared with 0; compare it with NULL"
+
+
+def view_cast_findings(src):
+    for m in VIEW_CAST_RE.finditer(src.bare):
+        declared = extern_type(src, m.group(2))
+        if declared and not re.fullmatch(PRIMITIVES, declared):
+            yield m.start(), m.end(), ("%s already has the type %s; add the field to that type "
+                                       "instead of casting to a view" % (m.group(2), declared))
+
+
+_EXTERNS = {}
+
+
+def extern_type(src, name):
+    """The type a header (or the file itself) declares a global with, or None."""
+    if not _EXTERNS:
+        for path in git("ls-files", "include").stdout.split():
+            if path.endswith(".h"):
+                text = read(path) or ""
+                for m in re.finditer(r"^extern\s+(?:struct\s+)?(\w+)\s*\**\s*(\w+)\s*[;\[]", text, re.M):
+                    _EXTERNS.setdefault(m.group(2), m.group(1))
+    m = re.search(r"^extern\s+(?:struct\s+)?(\w+)\s*\**\s*%s\s*[;\[]" % re.escape(name), src.bare, re.M)
+    return m.group(1) if m else _EXTERNS.get(name)
+
+
+def scratch_findings(src):
+    if not src.path.startswith("src/battle/"):
+        return
+    for m in SCRATCH_RE.finditer(src.bare):
+        try:
+            if int(m.group(1), 0) == BATTLE_SCRATCH_BASE:
+                continue
+        except ValueError:
+            pass
+        yield m.start(), m.end(), ("getScratchAddr(%s): battle code reaches the scratchpad through "
+                                   "the view at getScratchAddr(0x%X) and its fields"
+                                   % (m.group(1), BATTLE_SCRATCH_BASE))
+
+
+def func_define_findings(src):
+    seen = {}
+    defines = list(FUNC_DEFINE_RE.finditer(src.bare))
+    for m in defines:
+        seen.setdefault((m.group(2), m.group(3)), set()).add(m.group(1))
+    for m in defines:
+        others = seen[(m.group(2), m.group(3))] - {m.group(1)}
+        if others:
+            yield m.start(), m.end(), ("%s_%s has the same value as %s_%s; one flag name per meaning"
+                                       % (m.group(1), m.group(2), sorted(others)[0], m.group(2)))
+
+
+ERROR_CHECKS = [address_findings, asm_findings, extern_findings, null_findings]
+WARNING_CHECKS = [view_cast_findings, scratch_findings, func_define_findings]
+
+
+def guard_findings(src):
+    """NON_MATCHING may only appear as #ifdef NON_MATCHING <C> #else <the INCLUDE_ASM of the
+    functions that C defines> #endif."""
+    lines = src.code.splitlines()
     i = 0
     while i < len(lines):
-        if re.match(r"\s*#\s*ifdef\s+NON_MATCHING\b", lines[i]):
-            start, depth, saw_else, saw_asm = i, 1, False, False
+        l = lines[i]
+        if not re.match(r"\s*#", l) or not re.search(r"\bNON_MATCHING\b", l):
             i += 1
-            while i < len(lines) and depth:
-                l = lines[i]
-                if re.match(r"\s*#\s*if", l):
-                    depth += 1
-                elif re.match(r"\s*#\s*endif", l):
-                    depth -= 1
-                elif depth == 1 and re.match(r"\s*#\s*else", l):
-                    saw_else = True
-                elif saw_else and "INCLUDE_ASM" in l:
-                    saw_asm = True
-                i += 1
-            if not (saw_else and saw_asm):
-                problems.append((path, start + 1, "NON_MATCHING block without #else INCLUDE_ASM"))
             continue
+        start = i
+        if not re.match(r"\s*#\s*ifdef\s+NON_MATCHING\s*$", l):
+            yield start + 1, "write the guard as #ifdef NON_MATCHING, with the C first"
+            i += 1
+            continue
+        depth, saw_else, body, tail = 1, False, [], []
         i += 1
-    return problems
+        while i < len(lines) and depth:
+            l = lines[i]
+            if re.match(r"\s*#\s*if", l):
+                depth += 1
+            elif re.match(r"\s*#\s*endif", l):
+                depth -= 1
+            elif depth == 1 and re.match(r"\s*#\s*else", l):
+                saw_else = True
+            elif saw_else:
+                tail.append(l)
+            else:
+                body.append(l)
+            i += 1
+        asm = [m.group(2) for m in INCLUDE_ASM_RE.finditer("\n".join(tail))]
+        rest = [t for t in tail if t.strip() and not INCLUDE_ASM_LINE_RE.match(t)]
+        defined = set(m.group(1) for m in re.finditer(
+            r"\b(\w+)[ \t]*\((?:[^;{}()]|\([^()]*\))*\)\s*\{", "\n".join(body)))
+        if not (saw_else and asm):
+            yield start + 1, "NON_MATCHING block without #else INCLUDE_ASM"
+        elif rest:
+            yield start + 1, "the #else of a NON_MATCHING block holds only INCLUDE_ASM lines"
+        else:
+            for name in asm:
+                if name not in defined:
+                    yield start + 1, ("the #else of this NON_MATCHING block includes the asm of %s, "
+                                      "which the block doesn't define" % name)
+
+
+def binaries_of(path):
+    """(name, info) of the binaries whose sources include path, effect overlays as one."""
+    try:
+        import common
+    except ImportError:
+        return None
+    found, seen = [], set()
+    for name, info in common.binaries().items():
+        if path in info["sources"]:
+            key = tuple(info["sources"])
+            if key not in seen:
+                seen.add(key)
+                found.append((name, info))
+    return found
+
+
+_INCLUDES = {}
+
+
+_HEADERS = {}
+
+
+def headers_of(path, extra):
+    """Every header a source reads, through the headers it includes."""
+    key = (path, tuple(extra))
+    if key not in _HEADERS:
+        _HEADERS[key] = find_headers(path, extra)
+    return _HEADERS[key]
+
+
+def find_headers(path, extra):
+    todo, seen = [path], []
+    while todo:
+        current = todo.pop()
+        text = _INCLUDES.get(current)
+        if text is None:
+            src = source(current)
+            text = _INCLUDES[current] = re.findall(r'^[ \t]*#[ \t]*include[ \t]*"([^"]+)"',
+                                                   src.code if src else "", re.M)
+        for inc in text:
+            for folder in list(extra) + ["include"]:
+                candidate = os.path.normpath(os.path.join(folder, inc))
+                if os.path.exists(os.path.join(ROOT, candidate)):
+                    if candidate not in seen:
+                        seen.append(candidate)
+                        todo.append(candidate)
+                    break
+    return seen
+
+
+_TYPEDEFS = {}
+
+
+def typedefs(src):
+    """(name, body, line) of each struct, union or enum typedef."""
+    if src.path not in _TYPEDEFS:
+        _TYPEDEFS[src.path] = find_typedefs(src)
+    return _TYPEDEFS[src.path]
+
+
+def find_typedefs(src):
+    out = []
+    for m in TYPEDEF_RE.finditer(src.bare):
+        depth, i = 1, m.end()
+        while i < len(src.bare) and depth:
+            depth += {"{": 1, "}": -1}.get(src.bare[i], 0)
+            i += 1
+        name = re.match(r"\s*(\w+)", src.bare[i:])
+        if name:
+            out.append((name.group(1), " ".join(src.bare[m.start():i].split()), src.line(m.start())))
+    return out
+
+
+def typedef_findings(paths):
+    """A typedef name with two different bodies among the files of one binary."""
+    found, skipped = {}, False
+    for path in paths:
+        if not (path.startswith("src/") and path.endswith(".c")):
+            continue
+        owners = binaries_of(path)
+        if owners is None:
+            skipped = True
+            continue
+        for name, info in owners:
+            bodies = {}
+            for unit in info["sources"]:
+                for f in [unit] + headers_of(unit, info["includes"]):
+                    src = source(f)
+                    for tname, body, n in typedefs(src) if src else []:
+                        bodies.setdefault(tname, {}).setdefault(body, set()).add((f, n))
+            for tname, by_body in bodies.items():
+                if len(by_body) < 2:
+                    continue
+                places = sorted(min(p) for p in by_body.values())
+                for f, n in places:
+                    other = next(p for p in places if p != (f, n))
+                    found[(f, n)] = ("typedef %s is defined differently at %s:%d; one type per name"
+                                     % (tname, other[0], other[1]))
+    return found, skipped
+
+
+_DEFINED = {}
+
+
+def defined_in(info):
+    """name -> the source of this binary that defines it."""
+    key = tuple(info["sources"])
+    if key not in _DEFINED:
+        table = {}
+        for unit in info["sources"]:
+            src = source(unit)
+            for m in DEFINITION_RE.finditer(src.bare if src else ""):
+                table.setdefault(m.group(1), unit)
+        _DEFINED[key] = table
+    return _DEFINED[key]
+
+
+def has_prototype(text, name):
+    return bool(re.search(r"\b%s\s*\([^;{]*\)\s*;" % re.escape(name), text, re.S))
+
+
+def local_prototype_findings(src):
+    """A prototype in a .c file for a function another file defines and declares in its header."""
+    owners = binaries_of(src.path) or []
+    for m in PROTOTYPE_RE.finditer(src.bare):
+        name = m.group(1)
+        for _, info in owners:
+            owner = defined_in(info).get(name)
+            if owner is None or owner == src.path:
+                continue
+            header = "include/" + owner[len("src/"):-len(".c")] + ".h"
+            if has_prototype(read(header) or "", name):
+                yield m.start(), m.end(), ("%s is already declared in %s; include that header "
+                                           "instead of declaring it again" % (name, header))
+                break
 
 
 def asm_layout(folder):
@@ -118,19 +512,6 @@ def unit_of(src_path):
     return None, None
 
 
-def git_show(ref, path):
-    r = subprocess.run(["git", "show", "%s:%s" % (ref, path)], cwd=ROOT,
-                       capture_output=True, text=True)
-    return r.stdout if r.returncode == 0 else None
-
-
-def read(path):
-    try:
-        return open(os.path.join(ROOT, path), errors="replace").read()
-    except OSError:
-        return None
-
-
 def binary_root(path):
     parts = path.split("/")
     for marker in ("data", "matchings", "nonmatchings"):
@@ -141,7 +522,7 @@ def binary_root(path):
 
 def users_outside(name, root, unit, src_path):
     """Places outside src_path's own unit that call or point at function `name`."""
-    asm_hits, defined_in = [], set()
+    asm_hits, defined_in_asm = [], set()
     use = re.compile(r"\b(jal|\.word)\s+%s\b" % re.escape(name))
     for dirpath, _, filenames in os.walk(os.path.join(ROOT, "asm")):
         for fn in filenames:
@@ -155,10 +536,10 @@ def users_outside(name, root, unit, src_path):
             own_unit = here == root and (
                 "/%s/" % unit in rel or os.path.basename(rel).startswith(unit + "."))
             if re.search(r"\bglabel\s+%s\b" % re.escape(name), text) and not own_unit:
-                defined_in.add(here)
+                defined_in_asm.add(here)
             if use.search(text) and not own_unit:
                 asm_hits.append((here, rel))
-    users = [rel for here, rel in asm_hits if here == root or here not in defined_in]
+    users = [rel for here, rel in asm_hits if here == root or here not in defined_in_asm]
     word = re.compile(r"\b%s\b" % re.escape(name))
     for dirpath, _, filenames in os.walk(os.path.join(ROOT, "src")):
         for fn in filenames:
@@ -170,8 +551,7 @@ def users_outside(name, root, unit, src_path):
                 continue
             if any(m.group(2) == name for m in INCLUDE_ASM_RE.finditer(text)):
                 continue
-            if any(DEFINITION_RE.match(l) and DEFINITION_RE.match(l).group(1) == name
-                   for l in text.splitlines()):
+            if any(m.group(1) == name for m in DEFINITION_RE.finditer(text)):
                 continue
             # A static function of the same name is that file's own (another binary's placeholder).
             if re.search(r"^static\b[^;{(]*\b%s\s*\(" % re.escape(name), text, re.M):
@@ -191,60 +571,194 @@ def check_public_prototypes(defined):
         if not users:
             continue
         header = "include/" + path[len("src/"):-len(".c")] + ".h"
-        text = read(header)
-        if text and re.search(r"\b%s\s*\([^;{]*\)\s*;" % re.escape(name), text, re.S):
+        if has_prototype(read(header) or "", name):
             continue
         problems.append((path, n, "%s is used outside its file (%s) but has no prototype in %s"
                          % (name, users[0], header)))
     return problems
 
 
+def hasm_sources():
+    """The .s files config/ff8.yaml builds as handwritten asm, or None when it can't be read."""
+    try:
+        import yaml
+        import common
+    except ImportError:
+        return None
+    conf = yaml.safe_load(open(os.path.join(ROOT, "config", "ff8.yaml")))
+    defaults = conf["defaults"]["options"]
+    out = set()
+    for b in conf["binaries"]:
+        src_path = b.get("options", {}).get("src_path", defaults["src_path"]).format(name=b["name"])
+        for seg in b["segments"]:
+            for sub in seg.get("subsegments", []) if isinstance(seg, dict) else []:
+                if isinstance(sub, list) and len(sub) >= 3 and sub[1] == "hasm":
+                    out.add("%s/%s.s" % (src_path, sub[2]))
+    return out
+
+
+def library_names(base, cache={}):
+    """Names of the shared effect library that some effect overlay's symbols file had at base.
+
+    src/effect/lib is one source linked into many effect overlays, and its C refers to its
+    functions and globals by name. An overlay that starts to link a library file needs those
+    names at its own addresses, so there they are the library's existing names, not new ones.
+    """
+    if base not in cache:
+        r = subprocess.run(["git", "grep", "-h", "-o", "-E", r"^\s*\w+\s*=", base, "--",
+                            "config/symbols.effect_*.txt"], cwd=ROOT, capture_output=True, text=True)
+        had = {line.split("=")[0].strip() for line in r.stdout.splitlines()}
+        used = set()
+        for d in ("src/effect/lib", "include/effect/lib"):
+            full = os.path.join(ROOT, d)
+            for fn in os.listdir(full) if os.path.isdir(full) else []:
+                used |= set(re.findall(r"\b[A-Za-z_]\w*\b", read(os.path.join(d, fn)) or ""))
+        cache[base] = had & used
+    return cache[base]
+
+
+def check_symbols(path, added, removed, errors, base):
+    """Names need a human to verify them in the running game."""
+    lines = (read(path) or "").splitlines()
+    for old in removed:
+        if not re.match(r"\s*((func|D|jtbl|L)_[0-9A-Fa-f]+\b|//|$)", old):
+            errors.append((path, 0, "verified name removed or changed: " + old.strip()))
+    for n in sorted(added):
+        text = lines[n - 1] if n <= len(lines) else ""
+        if not re.match(r"\s*((func|D|jtbl|L)_[0-9A-Fa-f]+\s*=|//|$)", text) and not (
+                re.match(r"config/symbols\.effect_\d+\.txt$", path)
+                and text.split("=")[0].strip() in library_names(base)):
+            errors.append((path, n, "new name in symbols file; names need human verification"))
+
+
+def check_source(src, added, errors, warnings, defined):
+    """Run the rules over one C file or header. `added` is the set of line numbers the change
+    adds, or None for every line."""
+    def hit(start, end):
+        lines = src.lines(start, end)
+        return added is None or any(n in added for n in lines)
+
+    for rules, checks, out in ((ERRORS, ERROR_CHECKS, errors), (WARNINGS, WARNING_CHECKS, warnings)):
+        for rx, msg, view in rules:
+            for m in rx.finditer(src.view(view)):
+                if hit(m.start(), m.end()):
+                    out.append((src.path, src.line(m.start()), msg))
+        for check in checks:
+            for start, end, msg in check(src):
+                if hit(start, end):
+                    out.append((src.path, src.line(start), msg))
+    gotos = sum(1 for m in re.finditer(r"\bgoto\b", src.bare) if hit(m.start(), m.end()))
+    if gotos > GOTO_LIMIT and added is not None:
+        warnings.append((src.path, 0, "%d new gotos" % gotos))
+    if src.path.startswith("src/") and src.path.endswith(".c"):
+        for start, end, msg in local_prototype_findings(src):
+            if hit(start, end):
+                errors.append((src.path, src.line(start), msg))
+        if "/psxsdk/" not in src.path:
+            for m in DEFINITION_RE.finditer(src.bare):
+                if hit(m.start(), m.end()):
+                    defined.append((src.path, src.line(m.start()), m.group(1)))
+
+
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("--base", default="origin/main")
+    p.add_argument("--all", action="store_true",
+                   help="run the rules over every line of every tracked file and count the findings")
+    p.add_argument("-v", "--verbose", action="store_true", help="with --all, list the findings")
     args = p.parse_args()
 
-    errors, warnings, gotos, touched, defined = [], [], {}, set(), []
-    for path, n, text in added_lines(args.base):
-        if path.startswith("config/symbols"):
-            # Names need a human to verify them in the running game.
-            if text.startswith("\0REMOVED "):
-                old = text[len("\0REMOVED "):]
-                if not re.match(r"\s*(func|D|jtbl|L)_[0-9A-Fa-f]+\b", old):
-                    errors.append((path, n, "verified name removed or changed: " + old.strip()))
-            elif not re.match(r"\s*((func|D|jtbl|L)_[0-9A-Fa-f]+\s*=|//|$)", text):
-                errors.append((path, n, "new name in symbols file; names need human verification"))
-            continue
-        touched.add(path)
-        code = strip_comment(text)
-        if path.startswith("src/") and path.endswith(".c") and "/psxsdk/" not in path:
-            m = DEFINITION_RE.match(code)
-            if m:
-                defined.append((path, n, m.group(1)))
-        for rx, msg in ERRORS:
-            target = text if "attribution" in msg or "dash" in msg else code
-            if rx is RAW_ADDRESS_RE:
-                target = PSX_RAM_RE.sub("PSX_RAM()", target)
-            if rx.search(target):
-                errors.append((path, n, msg))
-        for rx, msg in WARNINGS:
-            target = text if "dash" in msg else code
-            if rx.search(target):
-                warnings.append((path, n, msg))
-        if re.search(r"\bgoto\b", code):
-            gotos[path] = gotos.get(path, 0) + 1
+    errors, warnings, defined, notes = [], [], [], []
+    if args.all:
+        changed = {path: (None, []) for path in git("ls-files", "src", "include").stdout.split()}
+    else:
+        changed = changes(args.base)
 
-    for path, count in gotos.items():
-        if count > GOTO_LIMIT:
-            warnings.append((path, 0, f"{count} new gotos"))
-    for path in touched:
-        if path.endswith((".c", ".h")):
-            errors.extend(check_guards(path))
-    errors.extend(check_public_prototypes(defined))
+    hasm = hasm_sources()
+    c_files = []
+    for path, (added, removed) in sorted(changed.items()):
+        exists = os.path.exists(os.path.join(ROOT, path))
+        if path.startswith("tools/"):
+            # Only the licence boundary is checked in tools/.
+            src = source(path) if exists and path.endswith((".c", ".h")) else None
+            for m in ERRORS[4][0].finditer(src.code) if src else []:
+                if added is None or src.line(m.start()) in added:
+                    errors.append((path, src.line(m.start()), ERRORS[4][1]))
+            continue
+        if path.startswith("config/"):
+            if path.startswith("config/symbols") and not args.all:
+                check_symbols(path, added, removed, errors, args.base)
+            if path == "config/reloc_addrs.txt" and added:
+                errors.append((path, min(added), "don't add entries to config/reloc_addrs.txt"))
+            continue
+        if not exists:
+            continue
+        if path.startswith("src/") and path.endswith((".s", ".S")) and (args.all or added):
+            if hasm is None:
+                notes.append("could not read config/ff8.yaml, so %s was not checked against "
+                             "the hasm subsegments" % path)
+            elif path not in hasm:
+                errors.append((path, 0, "a .s file under src/ that is not a hasm subsegment; "
+                                        "no handwritten asm"))
+            continue
+        if not path.endswith((".c", ".h")):
+            continue
+        src = source(path)
+        if src is None:
+            continue
+        check_source(src, added, errors, warnings, defined)
+        if not src.path.startswith(ASM_FREE[1:]):
+            for n, msg in guard_findings(src):
+                errors.append((path, n, msg))
+        if path.endswith(".c"):
+            c_files.append(path)
+
+    # A header's typedef can clash with one in any file that includes it, so every touched
+    # source's binary is compared, and a finding counts when the change adds either side.
+    touched = set(c_files)
+    if not args.all:
+        headers = [p for p in changed if p.startswith("include/") and p.endswith(".h")]
+        if headers:
+            for path in git("ls-files", "src").stdout.split():
+                if path.endswith(".c") and path not in touched:
+                    text = read(path) or ""
+                    if any('"%s"' % h[len("include/"):] in text for h in headers):
+                        touched.add(path)
+    clashes, skipped = typedef_findings(sorted(touched))
+    if skipped:
+        notes.append("PyYAML is missing, so typedefs and local prototypes were not compared "
+                     "across each binary")
+    for (path, n), msg in sorted(clashes.items()):
+        added = changed.get(path, (set(), []))[0]
+        if added is None or n in added:
+            errors.append((path, n, msg))
+
+    if not args.all:
+        if os.path.isdir(os.path.join(ROOT, "asm")):
+            errors.extend(check_public_prototypes(defined))
+        elif defined:
+            notes.append("asm/ is missing (no split tree), so the check that a function used "
+                         "outside its file has a prototype in its header was skipped")
+
+    if args.all:
+        for kind, items in (("error", errors), ("warning", warnings)):
+            counts = {}
+            for path, n, msg in items:
+                key = re.sub(r"\b(func|FUNC|D|g)_\w+|\b\S+\.[ch]:\d+|getScratchAddr\([^)]*\)|\d+ new", "…", msg)
+                counts[key] = counts.get(key, 0) + 1
+                if args.verbose:
+                    print("%s: %s:%d: %s" % (kind, path, n, msg))
+            for key, count in sorted(counts.items(), key=lambda kv: -kv[1]):
+                print("%6d %s: %s" % (count, kind, key))
+        for note in notes:
+            print("lint: " + note)
+        return 0
 
     for kind, items in (("error", errors), ("warning", warnings)):
         for path, n, msg in items:
             print(f"{kind}: {path}:{n}: {msg}")
+    for note in notes:
+        print("lint: " + note)
     print(f"lint: {len(errors)} errors, {len(warnings)} warnings")
     return 1 if errors else 0
 
