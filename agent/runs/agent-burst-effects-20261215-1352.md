@@ -20,3 +20,31 @@
 | 2026-12-15 | asm/ovl/effect_003/nonmatchings/effect_003/func_801A0000 | 9 effect | 0x20 | deepseek-v4.1-flash | 2 | no | 0 | matched | 0 | 1 | Passes its argument to func_801A07E0 and returns that function's result, acting as the entry wrapper for the effect_003 overlay. commit 660b333. review: The diff looks fine. The `func_801A07E0` prototype sits at the top of the `.c` without `static`, which is acceptable while that function is still `INCLUDE_ASM` in the same file.. cost: pi $0.0228, review $0.0829 |
 | 2026-12-15 | asm/ovl/effect_029/nonmatchings/effect_029_1DDC/effectEmitStream | 9 effect | 0x150 | fable | 3 | no | 0 | matched | 0 | 0 | Sets up a mesh stream walk on the EffectPrimBuild (vertex pointer unless EFFECT_EMIT_VERTS_SET, cursor from the stream's first word, clears unk018 unless EFFECT_EMIT_KEEP_DEPTH, loads the far colour into the GTE). It then visits only stream entries 3, 4 and 7, calling func_801A1DDC, func_801A21C0 and func_801A24C8 for the non-zero ones, and returns the advanced prim list head; the other five entries are skipped without a call. commit d003264. review: The `stream + 2` that lint flags skips the stream's two-word header. That is a data-driven stream layout, not a struct the code already has, so I accepted it.. cost: pi $0.8209, review $0.1157 |
 | 2026-12-15 | asm/ovl/effect_043/nonmatchings/effect_043_5FA4/effectEmitterStep | 9 effect | 0xa0 | deepseek-v4.1-flash | 5 | no | 0 | matched | 2 | 1 | Steps an emitter for one frame: if it has not been set up yet it runs setup and marks it initialized, then runs the owner-following or sliding step depending on its kind, calls another helper, increments its frame counter, and runs the remaining helper. It is called from the emitter stepping loop. commit 42053cf. review: The function body reads like natural source. The kind constants use placeholder names, and the shared-header edit only adds `#define`s, so other overlays build the same code. The new header is the file's own.. cost: pi $0.0445, review $0.6359 |
+
+## Run summary
+
+Burst batch, effects lane, built on agent-burst-effects-20261215-1321 (pull request #104). The
+run was stopped for about 90 minutes by a usage limit and carried on afterwards.
+
+15 functions matched: 12 by fable, 3 by flash (effect_046 effectEmitStream, effect_003
+func_801A0000, effect_043 effectEmitterStep). One more by copy: `tools/dedup/propagate.py`
+gave effect_095 func_80196D80 the C of effect_046 effectEmitStream. Stuck: effectTrailAim in
+effect_016_D22C and effect_061_D22C (the C matched; review rejected the extra header twice and
+the time ran out). Flash was stuck once (effect_030 effectListRun) and fable matched it next.
+By size: under 0x100, 5 of 5; 0x100 to 0x300, 10 of 12.
+
+Review rejections: a second declaration of a function that a library header already declares
+(four times), and views named after a callee where the fixer then tidied prototypes (three
+functions were changed by the reviewer's fixer before they were accepted: effect_167
+func_801A2EC4, effect_014 and effect_047 effectBuildMeshPacket).
+
+Copies: propagate.py could not fill the other copies of effectTrailAim (23), of
+effectBuildMeshPacket (18) and of func_801A2EC4 (6) because each overlay needs its own data
+symbol or callee prototype declared. Five effectBuildMeshPacket and effectListRun copies it did
+build were undone because lint found no prototype for them in the file's own header.
+
+effect_167 func_801A2EC4 added two placeholder defines to include/effect.h, so every effect
+overlay was split and built: make verify EFFECTS=all reports Match for all 369 targets.
+
+Cost: workers $16.12, review $5.30. None of these functions is on the port's path.
+make full: Match.
