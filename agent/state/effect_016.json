@@ -1,0 +1,12 @@
+{
+ "asm/ovl/effect_016/nonmatchings/effect_016/effectMatrixIdentity": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "fable",
+  "notes": [
+   "Writes a 3x3 identity rotation (4096 on the diagonal, 0 elsewhere) into the MATRIX it is given and zeroes the three translation components. Within effect_016 it is called from func_801A50EC and func_801A6204 in effect_016_1EBC."
+  ],
+  "status": "matched",
+  "updated": "2026-12-15"
+ }
+}
