@@ -525,7 +525,17 @@ def cmd_stuck(args):
     print(json.dumps(items[:args.count] if args.count else items, indent=1))
 
 
+def describes(note):
+    """Whether a note says what a function does, rather than only how the run went."""
+    note = (note or "").strip()
+    return len(note.split()) >= 4 and not re.match(
+        r"(matched in round|NON_MATCHING block passed|dedup copy of)\b", note)
+
+
 def cmd_record(args):
+    if args.status in ("matched", "nonmatching") and not describes(args.note):
+        sys.exit("pick: a %s function is recorded with a note that says what it does; "
+                 "\"%s\" doesn't" % (args.status, args.note or ""))
     state = load_state()
     entry = state.get(args.key, {})
     if args.hint:

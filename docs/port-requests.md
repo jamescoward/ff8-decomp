@@ -212,3 +212,23 @@ model loader after one model, so the first field after the opening movie read pa
 Until then: the port is built with `-fno-aggressive-loop-optimizations` (`port/Makefile`). A
 flexible array member (`entries[]`) would make the flag unnecessary if the PS1 compiler takes it;
 otherwise a `VAR_ARRAY` macro that is `1` for the PS1 and empty for the port would do.
+
+## R14. Battle functions that use a value the original never set
+
+These match, so the original does the same, and a native build of the C is free to do something
+else. Each site has a comment saying so:
+
+| Function | File | What is unset |
+|---|---|---|
+| `func_800B8A98` | `src/battle/bc_object10.c` | the return value, when the node before the one asked for is the last in its list |
+| `func_800B6764` | `src/battle/bc_object10.c` | `handler`, written through when `unk2` is neither 0x3EA nor 0x3EB |
+| `func_800C8E54` | `src/battle/bc_object15.c` | `slot` and `vec`, stored in the new entry when `unkE` is not 1 to 4 |
+| `func_800B8564` | `src/battle/bc_object10.c` | returns the address of `unk8` in a NULL entry when the list is full (after `SystemError`) |
+| `func_800D15B4` | `src/battle/bc_object17.c` | returns the address of `unk8` in a NULL entry when the list is full |
+
+The last two are marked `PSX_NULLABLE`. On the PS1 the first three read whatever the register or
+stack slot held.
+
+Until then: the port builds them as they are. It should give the first three a defined value (0
+and NULL) under its own guard if a trace ever shows the unset path taken, and treat the small
+address the last two return as "no entry".

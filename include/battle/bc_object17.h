@@ -38,12 +38,17 @@ typedef struct {
     /** 0x50 */ u8 unk50;
     /** 0x51 */ u8 unk51;
     /** 0x52 */ u8 unk52;
-    /** 0x53 */ u8 pad53;
-    /** 0x54 */ u8 unk54[0x15];
+    /** 0x53 */ u8 unk53;
+    /** 0x54 */ u8 unk54[16];
+    /** 0x64 */ u8 unk64[4];
+    /** 0x68 */ u8 unk68;
     /** 0x69 */ u8 pad69[3];
 } D_80103420_Struct;
 
 extern D_80103420_Struct D_80103420[];
+
+// A bit of the halfword at 0x1E of the battle scratchpad view (getScratchAddr(0xE4)).
+#define BATTLE_SCRATCH_UNK1E_FLAG_UNK40 0x40
 
 extern RECT D_800FB420;
 extern u8 D_800FB42C;
@@ -75,6 +80,8 @@ void *func_800D15B4(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 
 void func_800D1940(s32 arg0, D_80103420_Struct *arg1, s32 arg2, s32 arg3);
 
+void func_800D18B0(void);
+
 void func_800D1A20(void);
 
 struct func_800D22C8_arg0;
@@ -89,13 +96,9 @@ struct func_800D1E74_arg2;
 
 TSPRT *func_800D1E74(void *arg0, TSPRT *arg1, struct func_800D1E74_arg2 *arg2, s32 arg3, s32 arg4);
 
-struct func_800D1F70_arg2;
+TSPRT *func_800D1F70(u32 *arg0, TSPRT *arg1, D_80103420_Struct *arg2, s32 arg3, s32 arg4);
 
-TSPRT *func_800D1F70(u32 *arg0, TSPRT *arg1, struct func_800D1F70_arg2 *arg2, s32 arg3, s32 arg4);
-
-struct func_800D2044_arg2;
-
-TSPRT *func_800D2044(u32 *arg0, TSPRT *arg1, struct func_800D2044_arg2 *arg2, s32 arg3, s32 arg4);
+TSPRT *func_800D2044(u32 *arg0, TSPRT *arg1, D_80103420_Struct *arg2, s32 arg3, s32 arg4);
 
 TSPRT *func_800D2464(u32 *arg0, TSPRT *arg1, u32 arg2, u32 arg3);
 
@@ -108,7 +111,5 @@ TSPRT *func_800D26C4(struct func_800D26C4_arg0 *arg0, u32 *arg1, TSPRT *arg2);
 void func_800D3044(D_80103420_Struct *arg0, s32 arg1);
 
 void func_800D3164(void);
-
-void func_800D422C(D_80103420_Struct *arg0);
 
 #endif /* BC_OBJECT17_H */
