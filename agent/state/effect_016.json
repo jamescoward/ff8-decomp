@@ -9,6 +9,16 @@
   "status": "matched",
   "updated": "2026-12-15"
  },
+ "asm/ovl/effect_016/nonmatchings/effect_016/effectMatrixRotX": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "fable",
+  "notes": [
+   "Takes a block of 0x24 bytes from func_800B3698, fills it with the sine and cosine of the angle and a 3x3 matrix that rotates about the X axis by that angle, multiplies the caller's matrix by it in place with the GTE, and gives the block back through func_800B36B8. Within this overlay it is called from effectEmitterSpawn, effectScatter and effectParticlePose."
+  ],
+  "status": "matched",
+  "updated": "2026-12-15"
+ },
  "asm/ovl/effect_016/nonmatchings/effect_016/effectMatrixRotY": {
   "attempts": 1,
   "best_diff": 0,
