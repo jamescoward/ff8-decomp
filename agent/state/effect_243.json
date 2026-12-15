@@ -39,6 +39,16 @@
   "status": "matched",
   "updated": "2026-12-15"
  },
+ "asm/ovl/effect_243/nonmatchings/effect_243/func_801A0E50": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "fable",
+  "notes": [
+   "Calls func_801A0214 with no arguments and returns nothing; func_801A0214 in turn calls func_800B36B8(0x180). Nothing in effect_243's asm refers to func_801A0E50 by symbol (no `jal`, no `.word`), so it is declared `static`."
+  ],
+  "status": "matched",
+  "updated": "2026-12-15"
+ },
  "asm/ovl/effect_243/nonmatchings/effect_243/func_801A3410": {
   "attempts": 1,
   "best_diff": 0,
