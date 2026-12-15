@@ -29,6 +29,16 @@
   "status": "matched",
   "updated": "2026-12-15"
  },
+ "asm/ovl/effect_081/nonmatchings/effect_081_6C94/effectBuildMeshPacket": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "fable",
+  "notes": [
+   "It reserves a 0x68-byte record on the effect stack, fills it from the particle (stream pointer, flag word, and, when the particle's field at 0x1CE is non-zero, its colour and that value), clears or sets to 0x100 ten halfwords at 0x18 to 0x2A, then loads the particle's matrix into the GTE and calls func_801A4EC0 once, or once per copy with the copy's offset written into the matrix translation. Each call's return value is stored back to D_800FA5F0, and the stack record is released at the end."
+  ],
+  "status": "matched",
+  "updated": "2026-12-15"
+ },
  "asm/ovl/effect_081/nonmatchings/effect_081_B428/effectTrailAim": {
   "attempts": 1,
   "best_diff": 0,
