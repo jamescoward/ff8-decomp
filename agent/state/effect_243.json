@@ -19,6 +19,16 @@
   "status": "matched",
   "updated": "2026-12-15"
  },
+ "asm/ovl/effect_243/nonmatchings/effect_243/func_801A6AC0": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "fable",
+  "notes": [
+   "Calls func_801A1674(0x100), which returns a signed random value scaled by its argument, and takes the absolute value. If the s16 at index 1 of the record D_801CCF7C points to is less than that value, it advances D_801CCF7C by three s16 entries; otherwise it advances D_801CCF7C by the byte offset stored at index 2."
+  ],
+  "status": "matched",
+  "updated": "2026-12-15"
+ },
  "asm/ovl/effect_243/nonmatchings/effect_243/func_801A703C": {
   "attempts": 1,
   "best_diff": 0,

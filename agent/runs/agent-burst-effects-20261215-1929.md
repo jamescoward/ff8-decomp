@@ -1,0 +1,5 @@
+# Agent run agent-burst-effects-20261215-1929
+
+| date | key | tier | size | model(s) | diff runs | hint given | best diff | result | review rejections | lint errors | notes |
+|------|-----|------|------|----------|-----------|------------|-----------|--------|-------------------|-------------|-------|
+| 2026-12-15 | asm/ovl/effect_243/nonmatchings/effect_243/func_801A6AC0 | 9 effect | 0x5c | fable | 4 | no | 0 | matched | 1 | 0 | Calls func_801A1674(0x100), which returns a signed random value scaled by its argument, and takes the absolute value. If the s16 at index 1 of the record D_801CCF7C points to is less than that value, it advances D_801CCF7C by three s16 entries; otherwise it advances D_801CCF7C by the byte offset stored at index 2. commit 33e39ef. Opus fixed review findings before review accepted it (permuter/_pi/func_801A6AC0-round1-fix.log). review: The prototype for `func_801A1674` sits at file scope next to the existing one, which is fine for a function that is still `INCLUDE_ASM`. The `~value + 1` form has a comment saying the match needs it.. cost: pi $0.6524, review $0.3627 |
