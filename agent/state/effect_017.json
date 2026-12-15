@@ -1,0 +1,12 @@
+{
+ "asm/ovl/effect_017/nonmatchings/effect_017_024C/func_801A024C": {
+  "attempts": 1,
+  "best_diff": 75,
+  "model": "fable",
+  "notes": [
+   "The feedback asks for matching C in src/, but none can exist: the target is handwritten assembly (splat marks it \"Handwritten function\"). It uses the trapping `sub`/`add` instructions that gcc 2.7.2 never emits, holds values in $t4-$t7 across raw `mtc2`/`gpf`/`mfc2` with no stack frame, and reads the fifth argument straight from 0x10($sp). Only inline asm or a handwritten `.s` gives those bytes, and both are forbidden, so I re-read the asm to confirm and spent no more diff.sh runs."
+  ],
+  "status": "stuck",
+  "updated": "2026-12-15"
+ }
+}
