@@ -19,6 +19,16 @@
   "status": "matched",
   "updated": "2026-11-28"
  },
+ "asm/ovl/effect_022/nonmatchings/effect_022/func_801A6F20": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "fable",
+  "notes": [
+   "Calls one of three handlers (func_801A6DD0, func_801A6E50, func_801A6F18) chosen by the entity's pc byte, then calls func_801A568C with the entity and the s16 at offset 0x30, and increments the counter at 0x24. When the entity's stop flag is set and its wait count is zero it calls effectReleaseWait and returns 2; otherwise it returns 0."
+  ],
+  "status": "matched",
+  "updated": "2026-12-15"
+ },
  "asm/ovl/effect_022/nonmatchings/effect_022/func_801A70A0": {
   "attempts": 1,
   "best_diff": 0,
