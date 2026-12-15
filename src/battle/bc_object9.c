@@ -56,7 +56,7 @@ typedef struct {
     /** 0x0D */ u8 unkD;
     /** 0x0E */ u8 unkE;
     /** 0x0F */ u8 unkF;
-    /** 0x10 */ u8 *unk10;
+    /** 0x10 */ func_800B8754_entry *unk10;
 } func_800B27AC_arg0;
 
 typedef struct {
@@ -1494,13 +1494,13 @@ void func_800B26B8(void) {
 }
 
 static s32 func_800B27AC(func_800B27AC_arg0 *arg0) {
-    u8 *target;
+    func_800B8754_entry *target;
 
     target = arg0->unk10;
     switch (arg0->unkD) {
     case 0:
         D_800EEC5C |= BATTLE_STATE_UNK080;
-        target[1] = 0xFF;
+        target->unk1 = 0xFF;
         arg0->unkD++;
         break;
     case 1:
