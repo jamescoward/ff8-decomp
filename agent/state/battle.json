@@ -919,14 +919,15 @@
   "updated": "2026-12-03"
  },
  "asm/ovl/battle/nonmatchings/bc_object12/func_800BFE1C": {
-  "attempts": 1,
+  "attempts": 2,
   "best_diff": 0,
   "model": "deepseek-v4.1-flash",
   "notes": [
-   "Nothing differs; the function matches exactly. The two private INCLUDE_ASM helpers are declared in bc_object12.h rather than static because a static declaration for an asm-defined function adds new compiler warnings."
+   "Nothing differs; the function matches exactly. The two private INCLUDE_ASM helpers are declared in bc_object12.h rather than static because a static declaration for an asm-defined function adds new compiler warnings.",
+   "Nothing differs; the function matches exactly."
   ],
   "status": "stuck",
-  "updated": "2026-12-02"
+  "updated": "2026-12-15"
  },
  "asm/ovl/battle/nonmatchings/bc_object12/func_800BFF38": {
   "attempts": 1,
