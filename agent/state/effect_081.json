@@ -9,6 +9,16 @@
   "status": "matched",
   "updated": "2026-12-15"
  },
+ "asm/ovl/effect_081/nonmatchings/effect_081/effectMatrixRotX": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "fable",
+  "notes": [
+   "It takes a 0x24-byte scratch block from func_800B3698, stores rsin(angle) and rsin((angle + 0x400) & 0xFFF) in it, and builds a rotation matrix about the X axis from those two values. It then multiplies the caller's matrix by it in place with gte_MulMatrix0 and releases the block with func_800B36B8."
+  ],
+  "status": "matched",
+  "updated": "2026-12-15"
+ },
  "asm/ovl/effect_081/nonmatchings/effect_081/effectMatrixRotY": {
   "attempts": 1,
   "best_diff": 0,
