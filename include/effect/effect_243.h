@@ -4,6 +4,11 @@
 #include "common.h"
 
 typedef struct {
+    /** 0x00 */ u8 pad0[0x42];
+    /** 0x42 */ u8 unk42;
+} D_801CCF60_Struct;
+
+typedef struct {
     /** 0x00 */ u8 pad0[0x52];
     /** 0x52 */ s16 unk52;
     /** 0x54 */ u8 pad54[2];
@@ -16,9 +21,11 @@ typedef struct {
     /** 0x90 */ s16 unk90;
 } D_801CCF78_Struct;
 
+extern D_801CCF60_Struct *D_801CCF60;
 extern D_801CCF78_Struct *D_801CCF78;
 extern s16 *D_801CCF7C;
 
+void func_801A10EC(s32 arg0);
 void func_801A3410(void);
 
 #endif
