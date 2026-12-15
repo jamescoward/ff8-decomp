@@ -1,0 +1,147 @@
+--- ../tree-equiv/tools/portability/equiv.py	2026-12-15 00:04:40.248157451 +0000
++++ equiv_fix.py	2026-12-15 00:46:06.538861255 +0000
+@@ -46,8 +46,16 @@
+ import sys
+ import tempfile
+ 
+-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+-sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
++_T = os.environ["EQUIV_TREE"]
++sys.path.insert(0, os.path.join(_T, "tools", "portability"))
++sys.path.insert(0, os.path.join(_T, "tools"))
++FIX = set(os.environ.get("EQFIX", "").split(","))
++LEFT = "leftover"
++
++
++def leftover(v, i):
++    """An argument register nobody set: its value at entry, or what the last external call left."""
++    return v == 0xA0000000 + i or v == 0xD0000000 + (4 + i) * 0x100 or (v >> 28 == 0xC and v & 0xFF == 4 + i)
+ import cc_check  # noqa: E402
+ import common  # noqa: E402
+ 
+@@ -98,7 +106,12 @@
+         ret, name, args = m.group(1).split(), m.group(2), m.group(3).strip()
+         if name in ("if", "while", "for", "switch", "return", "sizeof"):
+             continue
+-        if args in ("", "void"):
++        if "P" in FIX:
++            while re.search(r"\([^()]*\)", args):  # a function pointer parameter's own list isn't more parameters
++                args = re.sub(r"\([^()]*\)", "", args)
++        if args == "" and "P" in FIX:
++            n = None  # `f()` says nothing about the parameters
++        elif args in ("", "void"):
+             n = 0
+         elif "..." in args:
+             n = None
+@@ -115,6 +128,8 @@
+         self.images = images  # list of (start, bytes)
+         self.w = {}
+         self.cache = {}
++        self.dig = 0
++        self.given = []  # (pointer, call number) for stack pointers handed to external calls
+ 
+     def base_word(self, a):
+         for start, data in self.images:
+@@ -155,6 +170,15 @@
+         v = self.w.get(a)
+         if v is not None:
+             return v
++        if self.given and STACK_TOP - 0x10000 <= a < STACK_TOP:
++            # A local an external call was handed and may have filled: what it holds depends on
++            # which call got which pointer, not on where the frame put it.
++            best = None
++            for p, n in self.given:
++                if p <= a < p + 256 and (best is None or p >= best[0]):
++                    best = (p, n)
++            if best:
++                return hashlib.blake2b(struct.pack("<III", self.seed, best[1], a - best[0]), digest_size=1).digest()[0]
+         return (self.base_word(a & ~3) >> (8 * (a & 3))) & 0xFF
+ 
+     def read(self, a, n):
+@@ -165,7 +189,13 @@
+ 
+     def write(self, a, v, n):
+         for i in range(n):
+-            self.w[(a + i) & MASK] = (v >> (8 * i)) & 0xFF
++            k, b = (a + i) & MASK, (v >> (8 * i)) & 0xFF
++            if not (STACK_TOP - 0x10000 <= k < STACK_TOP + 16):
++                old = self.w.get(k)
++                if old is not None:
++                    self.dig ^= hash((k, old))
++                self.dig ^= hash((k, b))
++            self.w[k] = b
+ 
+ 
+ class AddressError(RuntimeError):
+@@ -190,6 +220,7 @@
+         self.stops = stops  # entry points inside that range that still count as external calls
+         self.protos, self.names = protos, addr_names
+         self.r = [0] * 32
++        self.seed = seed
+         for i in range(1, 32):
+             self.r[i] = 0xD0000000 + i * 0x100
+         self.r[4:8] = args
+@@ -232,13 +263,32 @@
+         sp = self.r[29]
+         # A call through a pointer to an address with no name has no prototype to go by: only
+         # $a0 is compared, since the other argument registers may hold leftovers.
++        if "D" in FIX and n is None and target < 0x80000000:
++            name = f"0x{target:08X}"  # a size or other absolute symbol that happens to equal a random pointer
+         nargs = (1 if name.startswith("0x") else 4) if n is None else n
+-        args = [words[i] if i < 4 else self.m.read(sp + 4 * i, 4) for i in range(min(nargs, 8))]
++        if "D" in FIX and n is None:
++            nargs = 4
++        args = [words[i] if i < 4 else self.m.read(sp + 4 * i, 4) for i in range(nargs if "C" in FIX else min(nargs, 8))]
+         # The C's own copies of the file's functions and data stand for the originals, and the
+         # two versions' stack frames differ, so a pointer into either compares by what it is.
+         shown = [self.alias.get(a, "stack" if STACK_TOP - 0x10000 <= a < STACK_TOP + 16 else a) for a in args]
++        if "D" in FIX and n is None:
++            shown = shown[:1] + [LEFT if leftover(a, i + 1) else s for i, (a, s) in enumerate(zip(args[1:], shown[1:]))]
++        if "F" in FIX:
++            # what a local handed to the callee holds (unwritten bytes show as None)
++            shown += [("local",) + tuple(self.m.w.get(a + k) for k in range(int(os.environ.get("EQF_N", "8"))))
++                      for a in args if sp <= a < STACK_TOP]
++        if "B" in FIX:
++            shown.append(("mem", self.m.dig))
++        if "E" in FIX:
++            shown.append(("gte", hash(tuple(self.g))))
+         self.calls.append((name, tuple(shown)))
+-        h = hashlib.blake2b(repr((len(self.calls), name, args)).encode(), digest_size=8).digest()
++        if "G" in FIX:
++            self.m.given += [(a, len(self.calls)) for a in args if sp <= a < STACK_TOP]  # in this frame, not a random pointer
++        # Hash what the comparison sees (so a pointer into the frame gives the same result in both
++        # versions), and the trial, so a path behind a callee's result is taken in some trials.
++        hargs = [s for s in shown if not isinstance(s, tuple) and s != LEFT] if "H" in FIX else args
++        h = hashlib.blake2b(repr((len(self.calls), name, hargs) + ((self.seed,) if "A" in FIX else ())).encode(), digest_size=8).digest()
+         v = int.from_bytes(h[:4], "little")
+         self.r[2] = (0, v % 16, v)[h[4] % 3]
+         self.r[3] = int.from_bytes(h[4:], "little")
+@@ -576,6 +626,28 @@
+         paths.add(tuple(co.path[:4000]))
+         covered |= co.seen
+         diffs = []
++        if "D" in FIX:
++            # an argument register the original never set isn't an argument
++            for k in range(min(len(co.calls), len(cd.calls))):
++                (no, ao), (nd, ad) = co.calls[k], cd.calls[k]
++                if no == nd and len(ao) == len(ad) and LEFT in ao:
++                    cd.calls[k] = (nd, tuple(LEFT if x == LEFT else y for x, y in zip(ao, ad)))
++        if "F" in FIX:
++            # compare a local handed to a callee as far as both versions wrote it
++            for k in range(min(len(co.calls), len(cd.calls))):
++                (no, ao), (nd, ad) = co.calls[k], cd.calls[k]
++                if no != nd or len(ao) != len(ad):
++                    continue
++                ao, ad = list(ao), list(ad)
++                for j, (x, y) in enumerate(zip(ao, ad)):
++                    if isinstance(x, tuple) and isinstance(y, tuple) and x[:1] == y[:1] == ("local",):
++                        m = 1
++                        while m < len(x) and x[m] is not None and y[m] is not None:
++                            m += 1
++                        ao[j], ad[j] = x[:m], y[:m]
++                co.calls[k], cd.calls[k] = (no, tuple(ao)), (nd, tuple(ad))
++        if "E" in FIX and co.g != cd.g:
++            diffs.append("the GTE registers end up different")
+         if co.calls != cd.calls:
+             i = next((k for k in range(min(len(co.calls), len(cd.calls))) if co.calls[k] != cd.calls[k]),
+                      min(len(co.calls), len(cd.calls)))

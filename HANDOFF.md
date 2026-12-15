@@ -43,7 +43,7 @@ call returns, with its results over the 69 functions.
 |-----|--------|-----------------------------|
 | Fixes from the reviews | `claude/busy-ritchie-m81n2a` | Three commits pushed, more to come. No pull request yet. |
 | Dedup | `claude/dedup-179729463630905` | Nothing pushed yet. Working on step 1 (uncommitted changes to `config/ff8.yaml` and effect symbols files). |
-| Planted bugs against `equiv.py` | none (review only) | Running. No report yet. |
+| Planted bugs against `equiv.py` | `claude/equiv-fixes-...` | Review done (see below). Now turning its prototype fix into a pull request. |
 | Portability baselines | none (review only) | Running. No report yet. |
 | Naming | not started | Waits for the fixes to merge. |
 
@@ -169,6 +169,34 @@ only by the port and never checked against their asm (`src/282EC.c`, `src/cpu.c`
     `func_800D13CC` (`bc_object17.c:781`), `func_800B724C` (`bc_object10.c:1377`).
   - Index -1 reads in `func_800B724C`; `entry1` unset in `func_800BA2D0`
     (`bc_object10.c:2455`); pointers kept in `s32` `D_800FA5F0` and `D_800FA4FC`.
+
+### Planted bugs against `equiv.py` (done)
+
+74 planted bugs over 26 functions: the stock tool caught 44 (59%). With the prototype fixes in
+`handoff/eq/equiv_fix.diff` it catches 61 (82%) and adds no false differences over the 69 on
+two seed ranges. The 13 still missed are rare or dead paths. `handoff/eq/mutants.jsonl` lists
+every mutant.
+
+Blind spots, by cause in `tools/portability/equiv.py`:
+
+- An external call's return value ignores the trial seed (line 241). This hid the
+  `func_800DF16C` bug. Fix A.
+- Calls and stores are compared separately, so a store moved across a call passes. Fix B.
+- The stack is opaque: a local passed by pointer, or filled by a callee, is never compared.
+  Fixes F (heuristic, least trusted) and G.
+- A call through a pointer compares `$a0` only (fix D); arguments past the 8th are dropped
+  (fix C); `f()` counts as no arguments and function-pointer parameters over-count (fix P);
+  GTE state is never compared (fix E); the return hash uses raw stack pointers, which gives
+  false differences (fix H).
+- No minimum on evidence: 1 trial of 1 at 19% coverage is "ok". The printed coverage counts a
+  block hit once in 200 trials.
+- After `make ... NON_MATCHING=1` the tool compares the C with itself, because that build
+  overwrites `build/`. `agent/review.md` lists that build before the equiv step.
+- There is no seed option, and results move between seed ranges.
+
+The follow-up pull request is to: apply fixes A to E, G, H, P; add `--seed`, evidence
+thresholds with a baseline file under `config/portability/`, a guard against a NON_MATCHING
+build, sturdier discovery of the blocks; and reorder the steps in `agent/review.md`.
 
 ## Next, in order
 
