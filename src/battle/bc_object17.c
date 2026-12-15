@@ -800,7 +800,8 @@ void *func_800D15B4(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
         entry->unk4 = arg3;
     }
     ExitCriticalSection();
-    return &entry->unk8;
+    // When no entry was free the original still returns the address of unk8 in a NULL entry.
+    return &PSX_NULLABLE(entry)->unk8;
 }
 
 /**

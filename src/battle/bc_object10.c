@@ -1114,6 +1114,7 @@ s32 func_800B6764(func_800B6764_arg0 *arg0) {
         handler = func_800B853C(func_800B66E0);
         break;
     }
+    // The original has no default case, so any other value writes through an unset handler.
     handler->unkD = 0;
     handler->unk10 = arg0;
     return 8;
@@ -1673,7 +1674,8 @@ SoundCmd *func_800B8564(s16 arg0, u8 arg1, BattleEntity *arg2) {
         count = func_800B872C(&D_800F02F8);
         for (i = 0; i < count; i++) {
             entry = func_800B87E4(&D_800F02F8);
-            if ((u16)(entry->unk2 - 0x65) < 0x13 && (entry->unk1 & 0xF) == 0 && entry->unk1 <= arg1) {
+            if (entry->unk2 >= FUNC_800B8314_RANGE_B_FIRST && entry->unk2 <= FUNC_800B8314_RANGE_B_LAST &&
+                (entry->unk1 & 0xF) == 0 && entry->unk1 <= arg1) {
                 func_800B8838(&D_800F02F8);
             } else {
                 func_800B8810(&D_800F02F8);
@@ -1692,7 +1694,8 @@ SoundCmd *func_800B8564(s16 arg0, u8 arg1, BattleEntity *arg2) {
         SetDispMask(1);
         SystemError(0x59, 2);
     }
-    return &entry->unk8;
+    // When no entry was free the original still returns the address of unk8 in a NULL entry.
+    return &PSX_NULLABLE(entry)->unk8;
 }
 
 /**
@@ -1942,6 +1945,7 @@ s32 func_800B8A98(func_800B88A0_arg0 *arg0, func_800B8A98_Node **arg1, s32 arg2)
             result = victim->unk4;
             victim->unk4 = 0;
         }
+        // The original leaves the result unset when that node has nothing after it.
     } else {
         result = 0;
     }
@@ -1972,16 +1976,6 @@ func_800B8754_entry *func_800B8B28(func_800B88A0_arg0 *a0, func_800B8A98_Node **
     return NULL;
 }
 
-/**
- * @brief Count nodes in a linked list after skipping the first two.
- *
- * Dereferences the pointer at *a1 twice to skip two header nodes,
- * then walks the list counting nodes until NULL.
- *
- * @param a0 Unused first parameter.
- * @param a1 Pointer to the start of the linked list (double indirection).
- * @return Number of nodes after the first two, or 0 if list is too short.
- */
 s32 func_800B8B60(func_800B88A0_arg0 *a0, func_800B8A98_Node **a1) {
     s32 count = 0;
     func_800B8A98_Node *node = *a1;

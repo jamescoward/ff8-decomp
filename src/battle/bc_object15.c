@@ -321,6 +321,7 @@ s32 func_800C8E54(func_800C8E54_arg0 *arg0) {
         vec.pad = 0;
         break;
     }
+    // The original has no default case, so any other value stores an unset slot and vec.
     entry = func_800B2A84(D_800FB408, D_800EC96C[arg0->unk20[3]]);
     entry->unkC = 0;
     entry->unk10 = vec;
@@ -497,7 +498,7 @@ s32 func_800C9628(struct BattleEffectSlot *arg0, s32 arg1, s32 arg2) {
     return flag;
 }
 
-MATRIX *func_800C96E4(SVECTOR *pos, s32 scale, s32 angle) {
+MATRIX *func_800C96E4(SVECTOR *pos, s32 scale, s32 arg2) {
     MATRIX *m = &D_800EC99C;
     VECTOR vec;
     s32 flag;
@@ -510,9 +511,9 @@ MATRIX *func_800C96E4(SVECTOR *pos, s32 scale, s32 angle) {
     SetTransMatrix(&D_800F02C8);
     RotTrans(pos, (VECTOR *)m->t, &flag);
     VectorNormal((VECTOR *)m->t, &vec);
-    m->t[0] += vec.vx * angle >> 12;
-    m->t[1] += vec.vy * angle >> 12;
-    m->t[2] += vec.vz * angle >> 12;
+    m->t[0] += vec.vx * arg2 >> 12;
+    m->t[1] += vec.vy * arg2 >> 12;
+    m->t[2] += vec.vz * arg2 >> 12;
     SetRotMatrix(m);
     SetTransMatrix(m);
     return m;
