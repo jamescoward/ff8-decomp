@@ -1,0 +1,12 @@
+{
+ "asm/ovl/effect_081/nonmatchings/effect_081/effectMatrixIdentity": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "fable",
+  "notes": [
+   "Writes the identity into the MATRIX it is given: ONE (0x1000) on the diagonal of the 3x3 part, zero in the other six entries and zero in the three translation words. It is called from the shared effect library code in this overlay (effectEmitterSpawn, effectScatter, effectParticlePose, effectParticleAdvance)."
+  ],
+  "status": "matched",
+  "updated": "2026-12-15"
+ }
+}
