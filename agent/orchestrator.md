@@ -39,6 +39,13 @@ to its own file, `agent/runs/<your branch>.md`, so lanes don't edit the same rec
 files, such as headers under `include/` and the portability baselines, can still conflict;
 Finish step 1 deals with that.
 
+Branches and pull requests from before lanes still write `agent/state.json` and
+`agent/pilot.md`. Git usually carries their changes over to the new files when you merge
+one. If `agent/state.json` exists after a merge, run `python3 tools/agent/pick.py migrate`,
+which folds it into `agent/state/` and deletes it, and commit the result ("Move agent state
+into agent/state/"). If `agent/pilot.md` comes back, move what it adds to the end of
+`agent/runs/before-lanes.md` and delete it in the same commit.
+
 ## 1. Get on the work branch
 
 Before anything else, check whether the loop is paused: list the open issues of the
