@@ -17,3 +17,22 @@
 | 2026-12-15 | asm/ovl/effect_243/nonmatchings/effect_243/func_801AD44C | 9 effect | 0x18 | fable | 60 | no | 4 | stuck | 0 | 0 | The target keeps the loaded pointer in $a0 and the address of D_801CCF7C in $a1, with only the sum in $v0; every form gives $v0/$v1 (or $v0/$v1/$a0) for them, so the 4 register-only instructions still differ. This round I ran diff.sh once (4, unchanged) and compiled 25 more candidates directly with cc1, reading the assembly: reused parameters, dead reads of the script arguments, 4- and 8-byte struct locals, const-function calls, long long locals, dead division and identical if/else arms. None reproduces the target's registers without extra instructions or a stack frame. cost: pi $3.9153, review $0.0000 |
 | 2026-12-15 | asm/ovl/effect_243/nonmatchings/effect_243/func_801A0214 | 9 effect | 0x20 | fable | 0 | no | 0 | matched | 0 | 0 | Calls func_800B36B8 with the constant 0x180 and returns nothing. It is called from func_801A008C, func_801A0BAC and func_801A0E50, all in this overlay. commit c7aaf30. review: The call goes through `bc_object9.h`, the owner's header. The function is a static with its prototype at the top of the file, and there are no casts or invented names.. cost: pi $0.4924, review $0.0791 |
 | 2026-12-15 | asm/ovl/effect_243/nonmatchings/effect_243/func_801A0E50 | 9 effect | 0x20 | fable | 0 | no | 0 | matched | 0 | 0 | Calls func_801A0214 with no arguments and returns nothing; func_801A0214 in turn calls func_800B36B8(0x180). Nothing in effect_243's asm refers to func_801A0E50 by symbol (no `jal`, no `.word`), so it is declared `static`. commit 725ef2b. cost: pi $0.4139, review $0.0754 |
+
+## Run summary
+
+Burst batch, effects lane, built on agent-burst-effects-20261215-1734 (pull request #108);
+main was merged in before the final check. 15 functions tried, all by fable: 14 matched on
+the first try, 1 stuck. All are under 0x100 bytes apart from effect_115 func_801A1C88.
+Most are small script-step functions of effect_243 whose groups have many copies in other
+overlays (up to 58). `tools/dedup/propagate.py`, run on the overlays this batch touched, found
+nothing more to fill: the copies elsewhere need each overlay's own script cursor declared
+first, as in the previous batch.
+
+Stuck: effect_243 func_801AD44C (0x18 bytes). Four instructions differ only in which
+registers hold the pointer and the address; about 25 forms of the C were tried without moving
+them.
+
+Review: one rejection, fixed by the reviewer's fixer before it was accepted. No shared header
+changed. Cost: workers $13.12, review $1.81. None of these functions is on the port's path.
+The session that ran the burst stopped after this batch when its usage ran out.
+make full: Match.
