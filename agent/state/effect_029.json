@@ -1,0 +1,12 @@
+{
+ "asm/ovl/effect_029/nonmatchings/effect_029_1DDC/effectEmitStream": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "fable",
+  "notes": [
+   "Sets up a mesh stream walk on the EffectPrimBuild (vertex pointer unless EFFECT_EMIT_VERTS_SET, cursor from the stream's first word, clears unk018 unless EFFECT_EMIT_KEEP_DEPTH, loads the far colour into the GTE). It then visits only stream entries 3, 4 and 7, calling func_801A1DDC, func_801A21C0 and func_801A24C8 for the non-zero ones, and returns the advanced prim list head; the other five entries are skipped without a call."
+  ],
+  "status": "matched",
+  "updated": "2026-12-15"
+ }
+}
