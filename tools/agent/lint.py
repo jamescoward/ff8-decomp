@@ -597,7 +597,27 @@ def hasm_sources():
     return out
 
 
-def check_symbols(path, added, removed, errors):
+def library_names(base, cache={}):
+    """Names of the shared effect library that some effect overlay's symbols file had at base.
+
+    src/effect/lib is one source linked into many effect overlays, and its C refers to its
+    functions and globals by name. An overlay that starts to link a library file needs those
+    names at its own addresses, so there they are the library's existing names, not new ones.
+    """
+    if base not in cache:
+        r = subprocess.run(["git", "grep", "-h", "-o", "-E", r"^\s*\w+\s*=", base, "--",
+                            "config/symbols.effect_*.txt"], cwd=ROOT, capture_output=True, text=True)
+        had = {line.split("=")[0].strip() for line in r.stdout.splitlines()}
+        used = set()
+        for d in ("src/effect/lib", "include/effect/lib"):
+            full = os.path.join(ROOT, d)
+            for fn in os.listdir(full) if os.path.isdir(full) else []:
+                used |= set(re.findall(r"\b[A-Za-z_]\w*\b", read(os.path.join(d, fn)) or ""))
+        cache[base] = had & used
+    return cache[base]
+
+
+def check_symbols(path, added, removed, errors, base):
     """Names need a human to verify them in the running game."""
     lines = (read(path) or "").splitlines()
     for old in removed:
@@ -605,7 +625,9 @@ def check_symbols(path, added, removed, errors):
             errors.append((path, 0, "verified name removed or changed: " + old.strip()))
     for n in sorted(added):
         text = lines[n - 1] if n <= len(lines) else ""
-        if not re.match(r"\s*((func|D|jtbl|L)_[0-9A-Fa-f]+\s*=|//|$)", text):
+        if not re.match(r"\s*((func|D|jtbl|L)_[0-9A-Fa-f]+\s*=|//|$)", text) and not (
+                re.match(r"config/symbols\.effect_\d+\.txt$", path)
+                and text.split("=")[0].strip() in library_names(base)):
             errors.append((path, n, "new name in symbols file; names need human verification"))
 
 
@@ -665,7 +687,7 @@ def main():
             continue
         if path.startswith("config/"):
             if path.startswith("config/symbols") and not args.all:
-                check_symbols(path, added, removed, errors)
+                check_symbols(path, added, removed, errors, args.base)
             if path == "config/reloc_addrs.txt" and added:
                 errors.append((path, min(added), "don't add entries to config/reloc_addrs.txt"))
             continue
