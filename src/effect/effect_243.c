@@ -3,6 +3,7 @@
  * @brief BGH251F2 1st Turret Exploding
  */
 #include "common.h"
+#include "effect/effect_243.h"
 
 INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A0000);
 
@@ -664,7 +665,9 @@ INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A70DC);
 
 INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A7138);
 
-INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A7178);
+void func_801A7178(void) {
+    D_801CCF7C += 2;
+}
 
 INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A7190);
 
