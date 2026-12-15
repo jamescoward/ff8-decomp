@@ -246,3 +246,92 @@ core C that Phase 3 couldn't take over, and 58 are empty functions.
 
 Matching one function from each of the 5441 groups left, and sharing it,
 would cover all 32905 functions.
+
+## Phase 4: library files that differ between overlays
+
+`tools/dedup/share_lib.py` now works on configs that are already split, takes
+a library file's rodata along, and matches every form a library file compiles
+to: a file that includes `effect_params.h` builds differently per overlay, and
+`--run LIB@ADDRESS` tries a file at an address in an overlay that has no form
+yet.
+
+- `lib/particlestep`: 45 more overlays. Its jump table is cut out of the
+  overlay's rodata; when alignment bytes sit in front of it the config gets a
+  `pad` entry.
+- `lib/list`: 47 more overlays. `lib/bankclear`: 32 more.
+- `lib/rot`: 133 more overlays (532 functions). Their `RotY` negates the
+  angle, so `EFFECT_ROT_Y_NEGATED` in `effect_params.h` picks the form, and
+  `RotX`, `RotY` and `RotZ` are public because other files of those overlays
+  call them.
+- `tools/cc_check.py` compiles a library file once for each distinct
+  `effect_params.h` among the overlays that link it.
+- A name the library already uses, given to another overlay's copy in its
+  symbols file, is no longer a new name for `tools/agent/lint.py`.
+- Not done: `lib/common` (263 copies). In 30 overlays one of its functions
+  writes the battle primitive cursor where the others write the overlay's
+  own, so the file needs two symbols where it has one. `lib/pose` (71),
+  `lib/strands` (56), `lib/spawn` (24) and `lib/drawscript` (19) have copies
+  whose code differs in more than a constant.
+
+## Phase 5: prototypes, near-duplicates and runs
+
+`tools/dedup/propagate.py`:
+
+- A copy that calls a function the target has no prototype for brings one
+  along: the header that declares it, or the prototype of the source's own
+  copy with the symbols renamed.
+- An empty function takes the target's own prototype, or `void f(void)`.
+- A function with no identical C copy takes the C of a near-duplicate when
+  the values that differ are literals in that C.
+- A copy that failed isn't built again while its C is the same
+  (`build/dedup/propagate.json`, `--retry` builds it anyway).
+- An overlay's copies are undone when `tools/portability/run.py` fails with
+  them. A copy can match and still repeat a declaration the checks reject:
+  93 copies in 38 overlays did, 44 of them a one-call wrapper that took the
+  C of `pollCdReadStatus`.
+
+One run over the overlays up to effect_203 kept 82 copies in 38 overlays. It was
+stopped there: effect_204 and later are not tried yet, nor is effect_006.
+
+`tools/dedup/fingerprint.py` gives each group a `"near"` class: groups whose
+code is the same once immediate values are taken out (8745 classes for 10700
+groups). `tools/agent/pick.py` passes `"near_copy_of"` with a function that
+has no C copy but has a matched near-duplicate, for the worker to start from.
+
+`tools/dedup/runs.py` lists runs: the same functions in the same order in many
+overlays, which is how a shared source file shows up. It finds 857 runs
+covering 43254 functions, 28211 of them still asm. The biggest, by asm bytes:
+
+| Rank | Length | Overlays | Still asm | First function |
+|-----:|-------:|---------:|----------:|----------------|
+| 1 | 75 | 47 | 3055 | effect_018 `0x801ACFC0` |
+| 2 | 69 | 48 | 2880 | effect_018 `0x801A0E70` |
+| 3 | 57 | 47 | 1645 | effect_006 `0x80199620` |
+| 4 | 30 | 47 | 1175 | effect_006 `0x801A05A8` |
+| 5 | 48 | 47 | 1833 | effect_018 `0x801AFE08` |
+| 6 | 23 | 56 | 1176 | effect_006 `0x80190000` |
+| 7 | 33 | 47 | 1363 | effect_075 `0x801AFB4C` |
+| 8 | 2 | 101 | 202 | effect_007 `0x801A1CD8` |
+| 9 | 8 | 18 | 144 | effect_063 `0x801A0020` |
+| 10 | 21 | 48 | 384 | effect_018 `0x801A8590` |
+
+Runs 1 to 7 and 10 are one family of about 47 to 56 overlays based at
+`0x80190000` (effect_006, effect_018, effect_075, effect_077 and others) and
+hold about 13500 of the functions still asm. None is a library file yet:
+almost none of their functions has C. Matching one overlay's copy of a run,
+moving it to a file under `src/effect/lib` and running `share_lib.py convert`
+gives it to every overlay of the run.
+
+## After Phases 4 and 5
+
+| | Before | After |
+|-|-------:|------:|
+| Effect functions still `INCLUDE_ASM` | 32886 | 31680 |
+| Groups with no C anywhere (the matching work left) | 5437 | 5305 |
+| Copies whose group already has C | 1782 | 1155 |
+| Functions built from the shared library | 5822 | 6942 |
+
+Of the 1155 copies left with C elsewhere: 473 are library copies
+(`lib/common` 263, `lib/pose` 71, `lib/strands` 56, `lib/spawn` 24,
+`lib/drawscript` 19 and smaller ones), 624 are copies of overlay or core C
+that Phase 3 and Phase 5 couldn't take over, and 58 are empty functions.

@@ -146,7 +146,13 @@ INCLUDE_ASM("asm/ovl/effect_013/nonmatchings/effect_013_4AD4", func_801A6720);
 
 INCLUDE_ASM("asm/ovl/effect_013/nonmatchings/effect_013_4AD4", func_801A6770);
 
-INCLUDE_ASM("asm/ovl/effect_013/nonmatchings/effect_013_4AD4", func_801A67D0);
+static void func_801A67D0(EffectEntity *entity) {
+    if (entity->unk024 >= 0x46) {
+        func_800BFE1C(entity->animSet->anims[entity->unk02A].parts);
+        entity->flags |= EFFECT_FLAG_STOP;
+        entity->pc++;
+    }
+}
 
 void func_801A6848(void) {
 }

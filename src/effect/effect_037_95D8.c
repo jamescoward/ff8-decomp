@@ -3,8 +3,20 @@
  * @brief Drink Magic
  */
 #include "common.h"
+#include "effect.h"
+#include "effect/lib/bankclear.h"
+#include "effect/lib/drawscript.h"
 
-INCLUDE_ASM("asm/ovl/effect_037/nonmatchings/effect_037_95D8", func_801A95D8);
+static void func_801A95D8(EffectEntity *entity) {
+    EffectDrawScript *script = (EffectDrawScript *)entity;
+
+    if (entity->unk024 >= script->stopFrame) {
+
+        ((void (*)())effectDrawScriptStart)();
+        effectDrawScriptRun(script);
+        entity->pc++;
+    }
+}
 
 INCLUDE_ASM("asm/ovl/effect_037/nonmatchings/effect_037_95D8", func_801A9634);
 

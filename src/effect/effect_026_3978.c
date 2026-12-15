@@ -5,6 +5,7 @@
 #include "common.h"
 #include "effect.h"
 #include "effect/lib/step.h"
+#include "effect/lib/entity.h"
 
 INCLUDE_ASM("asm/ovl/effect_026/nonmatchings/effect_026_3978", func_801A3978);
 
@@ -164,7 +165,10 @@ INCLUDE_ASM("asm/ovl/effect_026/nonmatchings/effect_026_3978", func_801A564C);
 
 INCLUDE_ASM("asm/ovl/effect_026/nonmatchings/effect_026_3978", func_801A56FC);
 
-INCLUDE_ASM("asm/ovl/effect_026/nonmatchings/effect_026_3978", func_801A5868);
+static void func_801A5868(EffectEntity *entity) {
+    effectSlotAnchor0(entity, &entity->pos);
+    entity->pc++;
+}
 
 INCLUDE_ASM("asm/ovl/effect_026/nonmatchings/effect_026_3978", func_801A58A4);
 

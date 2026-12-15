@@ -22,6 +22,10 @@ their calls goes to callees that are themselves in the same group. A call
 whose callee has no asm of its own (outside the split binaries) has to name
 the same symbol.
 
+Each group also gets "near": groups with the same number have the same code
+once immediate values are taken out as well, so C that matches one of them is
+a close draft for the others.
+
 Each member is also tagged with its source state: "c" (the function has C
 that matches), "nonmatching" (C behind #ifdef NON_MATCHING, asm otherwise),
 "asm" (still INCLUDE_ASM) or "sdk" (Psy-Q SDK, never decompiled here).
@@ -56,6 +60,7 @@ DLABEL_RE = re.compile(r"^\s*(?:dlabel|glabel|jlabel)\s+(\S+)")
 SECTION_RE = re.compile(r"^\s*\.section\s+(\S+)")
 LOCAL_LABEL_RE = re.compile(r"\.L([0-9A-Fa-f]{8})\w*")
 SYMBOL_RE = re.compile(r"(?<![\w.$])([A-Za-z_][A-Za-z0-9_.]*)(\s*[+-]\s*0x[0-9A-Fa-f]+|\s*[+-]\s*\d+)?")
+IMM_RE = re.compile(r"-?0x[0-9A-Fa-f]+|(?<![\w$@])-?\d+\b")
 INCLUDE_RE = re.compile(r'INCLUDE_ASM\(\s*"([^"]+)"\s*,\s*([A-Za-z0-9_]+)\s*\)')
 IFDEF_RE = re.compile(r"^\s*#\s*(ifdef|ifndef|if|else|elif|endif)\b\s*(.*)")
 
@@ -123,7 +128,7 @@ def binary_of(rel_dir, roots):
 
 class Function:
     __slots__ = ("binary", "name", "addr", "folder", "path", "text", "calls",
-                 "size", "state", "base_hash", "group")
+                 "size", "state", "base_hash", "group", "near")
 
     def __init__(self):
         self.calls = []
@@ -415,6 +420,17 @@ def main():
     for i, f in enumerate(funcs):
         groups[cls[i]].append(f)
 
+    # Near-duplicates: groups whose code is the same once immediate values and
+    # jump tables are left out as well (a copy only shows its jump tables
+    # where its binary's config has rodata).
+    near = {}
+    for members in groups.values():
+        text = [IMM_RE.sub("N", l) for l in members[0].text if not l.startswith("JTBL[")]
+        h = hashlib.sha1("\n".join(text).encode()).hexdigest()
+        near.setdefault(h, len(near))
+        for x in members:
+            x.near = near[h]
+
     # Stable group ids: biggest first, then by first member.
     ordered = sorted(groups.values(), key=lambda m: (-len(m), min((x.binary, x.addr) for x in m)))
     out_groups = []
@@ -424,6 +440,7 @@ def main():
             "id": gid,
             "size": members[0].size,
             "instructions": len(members[0].text),
+            "near": members[0].near,
             "members": [{
                 "binary": x.binary,
                 "tier": tier_of(x.binary),
@@ -443,6 +460,7 @@ def main():
         "groups_before_call_refinement": base_groups,
         "refinement_rounds": rounds,
         "unresolved_calls": unresolved,
+        "near_duplicate_classes": len(near),
     }
     with open(os.path.join(args.out, "summary.json"), "w") as f:
         json.dump(summary, f, indent=1)

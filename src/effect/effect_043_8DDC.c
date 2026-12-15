@@ -5,6 +5,8 @@
 #include "common.h"
 #include "effect.h"
 
+s32 func_801A9084(EffectEntity *entity);
+
 INCLUDE_ASM("asm/ovl/effect_043/nonmatchings/effect_043_8DDC", func_801A8DDC);
 
 INCLUDE_ASM("asm/ovl/effect_043/nonmatchings/effect_043_8DDC", func_801A9084);
@@ -13,7 +15,12 @@ INCLUDE_ASM("asm/ovl/effect_043/nonmatchings/effect_043_8DDC", func_801A9230);
 
 INCLUDE_ASM("asm/ovl/effect_043/nonmatchings/effect_043_8DDC", func_801A92C4);
 
-INCLUDE_ASM("asm/ovl/effect_043/nonmatchings/effect_043_8DDC", func_801A9320);
+static void func_801A9320(EffectEntity *entity) {
+    if (func_801A9084(entity) != 0) {
+        entity->flags |= EFFECT_FLAG_STOP;
+        entity->pc++;
+    }
+}
 
 void func_801A9368(void) {
 }
@@ -22,9 +29,20 @@ INCLUDE_ASM("asm/ovl/effect_043/nonmatchings/effect_043_8DDC", func_801A9370);
 
 INCLUDE_ASM("asm/ovl/effect_043/nonmatchings/effect_043_8DDC", func_801A9410);
 
-INCLUDE_ASM("asm/ovl/effect_043/nonmatchings/effect_043_8DDC", func_801A9468);
+static void func_801A9468(EffectEntity *entity) {
+    if (entity->unk024 == 60) {
+        entity->unk010->unk063 = 0;
+        entity->pc++;
+    }
+}
 
-INCLUDE_ASM("asm/ovl/effect_043/nonmatchings/effect_043_8DDC", func_801A949C);
+static void func_801A949C(EffectEntity *entity) {
+    if (entity->unk024 >= 60) {
+        func_800BFE1C(&entity->animSet->anims[entity->unk02A].parts[entity->unk02B]);
+        entity->flags |= EFFECT_FLAG_STOP;
+        entity->pc++;
+    }
+}
 
 void func_801A9524(void) {
 }

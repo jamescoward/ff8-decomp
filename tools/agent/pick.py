@@ -68,7 +68,9 @@ copies are still asm ("copies"). A function whose copy already has C comes
 with "copy_of" naming that copy (a matched one when there is one, marked
 "(NON_MATCHING)" when its only C is a NON_MATCHING block), and with
 "copy_note" saying why tools/dedup/propagate.py couldn't just copy it when
-its results (build/dedup/propagate.json) say so.
+its results (build/dedup/propagate.json) say so. A function with no such copy
+comes with "near_copy_of" when a matched function in another group differs
+from it only in immediate values: a close draft.
 
 "stuck" lists every function left stuck by any run that is still asm, for
 the orchestrator to choose hint rounds from. Functions on the port's path come
@@ -340,19 +342,28 @@ def on_port_path(item, status):
 
 
 def dedup_groups():
-    """Map "<asm folder>/<function>" to (group id, copies still asm, C copy).
+    """Map "<asm folder>/<function>" to (group id, copies still asm, C copy, near copy).
 
     Uses build/dedup/groups.json from tools/dedup/fingerprint.py when it exists,
     so the loop matches one copy of a function and tools/dedup/propagate.py
     gives the others the same C. The C copy is "<binary>:<address> <name>" of a
-    member that already has C, or None. Without the file every function is
-    offered as before.
+    member that already has C, or None. The near copy is the same for a
+    function with C in another group whose code differs from this one only in
+    immediate values, or None. Without the file every function is offered as
+    before.
     """
     out = {}
     if not os.path.exists(DEDUP):
         return out
     with open(DEDUP) as f:
         groups = json.load(f)
+    # One matched function per class of near-duplicates. The empty function
+    # is nobody's draft.
+    near = {}
+    for grp in groups:
+        done = [m for m in grp["members"] if m["state"] == "c"]
+        if done and grp.get("near") is not None and grp["size"] > 8:
+            near.setdefault(grp["near"], "%s:%s %s" % (done[0]["binary"], done[0]["addr"], done[0]["name"]))
     for grp in groups:
         members = grp["members"]
         copies = sum(1 for m in members if m["state"] == "asm")
@@ -366,7 +377,7 @@ def dedup_groups():
                 copy_of += " (NON_MATCHING)"
         for m in members:
             key = os.path.dirname(m["asm"]) + "/" + os.path.splitext(os.path.basename(m["asm"]))[0]
-            out[key] = (grp["id"], copies, copy_of)
+            out[key] = (grp["id"], copies, copy_of, None if done else near.get(grp.get("near")))
     return out
 
 
@@ -446,9 +457,11 @@ def cmd_next(args):
     if groups:
         tried = propagated() or {}
         for item in candidates:
-            gid, copies, copy_of = groups.get(item["key"], (None, 1, None))
+            gid, copies, copy_of, near_copy = groups.get(item["key"], (None, 1, None, None))
             item["copies"] = copies
             item["group"] = gid
+            if near_copy:
+                item["near_copy_of"] = near_copy
             if copy_of:
                 item["copy_of"] = copy_of
                 if item["key"] in tried:

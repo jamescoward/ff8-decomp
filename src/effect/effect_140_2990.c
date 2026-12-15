@@ -3,6 +3,7 @@
  * @brief Phoenix Pinion (Rebirth Flame)
  */
 #include "common.h"
+#include "battle/bc_object14.h"
 
 INCLUDE_ASM("asm/ovl/effect_140/nonmatchings/effect_140_2990", func_80192990);
 
@@ -40,7 +41,9 @@ INCLUDE_ASM("asm/ovl/effect_140/nonmatchings/effect_140_2990", func_801946B4);
 
 INCLUDE_ASM("asm/ovl/effect_140/nonmatchings/effect_140_2990", func_8019478C);
 
-INCLUDE_ASM("asm/ovl/effect_140/nonmatchings/effect_140_2990", func_801947AC);
+void func_801947AC(void) {
+    func_800C5338(0);
+}
 
 INCLUDE_ASM("asm/ovl/effect_140/nonmatchings/effect_140_2990", func_801947CC);
 

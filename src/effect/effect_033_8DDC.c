@@ -6,6 +6,8 @@
 #include "effect/effect_033_8DDC.h"
 #include "effect.h"
 
+s32 func_801A9098(EffectEntity *entity);
+
 INCLUDE_ASM("asm/ovl/effect_033/nonmatchings/effect_033_8DDC", func_801A8DDC);
 
 INCLUDE_ASM("asm/ovl/effect_033/nonmatchings/effect_033_8DDC", func_801A9098);
@@ -45,7 +47,12 @@ INCLUDE_ASM("asm/ovl/effect_033/nonmatchings/effect_033_8DDC", func_801A942C);
 
 INCLUDE_ASM("asm/ovl/effect_033/nonmatchings/effect_033_8DDC", func_801A94CC);
 
-INCLUDE_ASM("asm/ovl/effect_033/nonmatchings/effect_033_8DDC", func_801A9528);
+static void func_801A9528(EffectEntity *entity) {
+    if (func_801A9098(entity) != 0) {
+        entity->flags |= EFFECT_FLAG_STOP;
+        entity->pc++;
+    }
+}
 
 void func_801A9570(void) {
 }

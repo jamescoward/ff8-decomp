@@ -3,6 +3,10 @@
  * @brief Zantetsuken
  */
 #include "common.h"
+#include "battle.h"
+#include "battle/bc_object10.h"
+
+s32 func_801A2EC4(BattleEffectSlot *slot, s32 id, s32 arg2, SVECTOR *out);
 
 INCLUDE_ASM("asm/ovl/effect_167/nonmatchings/effect_167", func_801A0000);
 
@@ -52,7 +56,16 @@ INCLUDE_ASM("asm/ovl/effect_167/nonmatchings/effect_167", func_801A2D64);
 
 INCLUDE_ASM("asm/ovl/effect_167/nonmatchings/effect_167", func_801A2EC4);
 
-INCLUDE_ASM("asm/ovl/effect_167/nonmatchings/effect_167", func_801A3020);
+void func_801A3020(BattleEffectSlot *arg0, SVECTOR *arg1) {
+    SVECTOR top;
+
+    func_801A2EC4(arg0, 0xF0, 0, &top);
+    func_801A2EC4(arg0, 0xF1, 0, arg1);
+    arg1->vx = (arg1->vx + top.vx) / 2;
+    arg1->vy = (arg1->vy + top.vy) / 2;
+    arg1->vz = (arg1->vz + top.vz) / 2;
+    arg1->pad = arg0->unk024;
+}
 
 INCLUDE_ASM("asm/ovl/effect_167/nonmatchings/effect_167", func_801A30E0);
 

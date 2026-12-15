@@ -31,7 +31,9 @@ The fork rules at the top of AGENTS.md apply.
    what stopped a plain copy, usually a prototype or type your file doesn't have yet. Give
    your file what it needs the way CONTRIBUTING.md says; don't change the copied code itself.
    When `"copy_of"` ends in "(NON_MATCHING)", that C doesn't match: use it as a draft only and
-   change it as the match needs.
+   change it as the match needs. `"near_copy_of"` names a matched function whose code differs
+   from yours only in immediate values (a count, an offset, a constant): start from its C and
+   change the values your asm shows.
 2. `./permute.sh --asm-dir <folder> <name>`. Always pass the folder: overlays share function
    names. The script finds the source file and reads the compiler settings from the Makefile.
 3. Edit `permuter/<name>/base.c`, run `./permuter/<name>/diff.sh`, repeat.
