@@ -62,10 +62,15 @@ of "next" with "gp_scratch": true, and the loop writes them as a NON_MATCHING
 block straight away (see agent/orchestrator.md). Earlier runs skipped them;
 an entry skipped for $gp is offered again.
 
-When build/dedup/groups.json exists (tools/dedup/fingerprint.py), "next"
-offers one function per group of byte-identical copies and says how many
-copies are still asm ("copies"). A function whose copy already has C comes
-with "copy_of" naming that copy (a matched one when there is one, marked
+Effect overlays are mostly copies of each other, so "next" stops with an error
+when it would offer one of their functions and build/dedup/groups.json
+(tools/dedup/fingerprint.py) doesn't exist; --no-survey offers them anyway.
+With that file, "next" offers one function per group of byte-identical
+copies and says how many copies are still asm ("copies"). A group one of
+whose copies got C after the survey is left out until the next survey:
+tools/dedup/propagate.py gives its other copies the same C. A function whose
+copy already has C comes with "copy_of" naming that copy (a matched one when
+there is one, marked
 "(NON_MATCHING)" when its only C is a NON_MATCHING block), and with
 "copy_note" saying why tools/dedup/propagate.py couldn't just copy it when
 its results (build/dedup/propagate.json) say so. A function with no such copy
@@ -84,7 +89,7 @@ so a function nobody has retried can be told apart from one that resisted
 several targeted rounds.
 
 Usage:
-    python3 tools/agent/pick.py next [--lane L] [--count N] [--max-attempts N] [--key KEY]
+    python3 tools/agent/pick.py next [--lane L] [--count N] [--max-attempts N] [--key KEY] [--no-survey]
     python3 tools/agent/pick.py stuck [--lane L] [--count N]
     python3 tools/agent/pick.py record KEY --status STATUS [--model M] [--hint]
                                        [--attempts N] [--best N] [--note TEXT]
@@ -381,6 +386,26 @@ def dedup_groups():
     return out
 
 
+def matched_since_survey(still_asm):
+    """Ids of the groups with a copy the survey saw as asm that has C now.
+
+    still_asm is the keys that are INCLUDE_ASM now. tools/dedup/propagate.py gives
+    the other copies of such a group the same C, so they don't go to a worker.
+    """
+    out = set()
+    if not os.path.exists(DEDUP):
+        return out
+    with open(DEDUP) as f:
+        groups = json.load(f)
+    for grp in groups:
+        for m in grp["members"]:
+            key = os.path.dirname(m["asm"]) + "/" + os.path.splitext(os.path.basename(m["asm"]))[0]
+            if m["state"] == "asm" and key not in still_asm:
+                out.add(grp["id"])
+                break
+    return out
+
+
 def propagated():
     """Keys tools/dedup/propagate.py tried, mapped to its result, or None."""
     if not os.path.exists(PROPAGATED):
@@ -456,6 +481,10 @@ def cmd_next(args):
     groups = dedup_groups()
     if groups:
         tried = propagated() or {}
+        if not args.key:
+            done = matched_since_survey(set(i["key"] for i in items))
+            candidates = [i for i in candidates
+                          if groups.get(i["key"], (None,))[0] not in done]
         for item in candidates:
             gid, copies, copy_of, near_copy = groups.get(item["key"], (None, 1, None, None))
             item["copies"] = copies
@@ -490,6 +519,13 @@ def cmd_next(args):
         i["size"] if i["size"] is not None else 1 << 30,
         i["key"],
     ))
+    if not groups and not args.key and not args.no_survey and any(
+            i["tier"] == EFFECT_TIER for i in candidates[:args.count]):
+        # Without the survey every copy of a function goes to a worker of its own.
+        sys.exit("pick: effect overlay functions are next and build/dedup/groups.json is "
+                 "missing (make full deletes it). Split every effect overlay and run "
+                 "tools/dedup/fingerprint.py first (agent/orchestrator.md), or "
+                 "pass --no-survey if the survey itself fails.")
     if groups and not args.key:
         seen_groups = set()
         unique = []
@@ -637,6 +673,8 @@ def main():
     n.add_argument("--include-suspects", action="store_true")
     n.add_argument("--key", help="only this function, wherever it would sort, in any lane")
     n.add_argument("--lane", choices=LANES, help="only this lane's binaries")
+    n.add_argument("--no-survey", action="store_true",
+                   help="offer effect overlay functions without build/dedup/groups.json")
     r = sub.add_parser("record")
     r.add_argument("key")
     r.add_argument("--status", required=True, choices=STATUSES)
