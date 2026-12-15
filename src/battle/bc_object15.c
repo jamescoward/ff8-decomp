@@ -242,12 +242,15 @@ INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object15", func_800C8BD4); /* 0x138 
 
 #ifdef NON_MATCHING
 s32 func_800C8D0C(func_800C9180_entry *arg0) {
+    func_800C8D0C_tag tag;
     BattleSpritePrim *prim;
     void *head;
     s32 angle;
     s32 scale;
+    s32 next;
 
-    scale = arg0->unk1C.bytes.unk2 & 0x7F;
+    tag = arg0->unk1C;
+    scale = tag.bytes.unk2 & 0x7F;
     angle = arg0->unk10.pad;
     if (angle == 0) {
         angle = scale << 4;
@@ -256,23 +259,24 @@ s32 func_800C8D0C(func_800C9180_entry *arg0) {
     prim = func_800B3698(sizeof(BattleSpritePrim));
     prim->anim = arg0->unk20;
     prim->frame = arg0->unkC;
-    prim->angle = arg0->unk1C.bytes.unk1 << 4;
-    prim->scale.vx = (arg0->unk1C.bytes.unk2 & FUNC_800C8D0C_UNK2_FLAG_80) ? -ONE : ONE;
+    prim->angle = tag.bytes.unk1 << 4;
+    prim->scale.vx = (tag.bytes.unk2 & FUNC_800C8D0C_UNK2_FLAG_80) ? -ONE : ONE;
     prim->scale.vy = ONE;
     prim->flags = BATTLE_SPRITE_FLAG_ROTATE | BATTLE_SPRITE_FLAG_SCALE;
-    if (arg0->unk1C.bytes.unk3 & FUNC_800C8D0C_UNK3_FLAG_80) {
-        prim->clutRow[0] = arg0->unk1C.bytes.unk3 & 0x7F;
+    if (tag.bytes.unk3 & FUNC_800C8D0C_UNK3_FLAG_80) {
+        prim->clutRow[0] = tag.bytes.unk3 & 0x7F;
         prim->flags |= BATTLE_SPRITE_FLAG_KEEP_CLUT0;
     }
     // D_800FA5F0 stays an s32 because other battle code adds byte counts to it and subtracts it from an address.
     head = func_800C9E10(prim, D_800FA5E8->ot, 2, (void *)D_800FA5F0);
     D_800FA5F0 = (s32)head;
+    next = prim->nextOffset;
     func_800B36B8(sizeof(BattleSpritePrim));
     if (D_800EEC5C & BATTLE_STATE_UNK001) {
         return 0;
     }
     arg0->unkC++;
-    return (prim->nextOffset & BATTLE_SPRITE_NEXT_UNK8000) ? 2 : 0;
+    return (next & BATTLE_SPRITE_NEXT_UNK8000) ? 2 : 0;
 }
 #else
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object15", func_800C8D0C); /* 0x148 */
