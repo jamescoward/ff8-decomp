@@ -1,4 +1,14 @@
 {
+ "asm/ovl/effect_022/nonmatchings/effect_022/func_801A5820": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "fable",
+  "notes": [
+   "Takes a 0x30-byte scratch block from func_800B3698, builds a matrix in it from the entity's rotation at 0x44, position at 0x1C and scale VECTOR at 0x30, and loads it into the GTE. It then walks the SVECTOR list behind the pointer at 0x4C in steps of 8, starting at index arg1 * 2, for (unk04 / 8) - 1 rounds; each round spawns a 0x70-byte func_801A6D04 task from D_801EC688, stores the rotated vector at the task's 0x1C, stores a per-axis offset from the entity position divided by 8 at 0x58..0x5C, and stores the negative of that divided by 16 at 0x60..0x64."
+  ],
+  "status": "matched",
+  "updated": "2026-12-15"
+ },
  "asm/ovl/effect_022/nonmatchings/effect_022/func_801A5DB8": {
   "attempts": 1,
   "best_diff": 0,
