@@ -188,6 +188,10 @@ typedef struct EffectSkeleton {
     /* 0x10 */ EffectJoint joints[1];
 } EffectSkeleton;
 
+// A joint id at or above this indexes EffectSkeleton.unk004 instead of the joints.
+#define EFFECT_SKELETON_UNK_F0 0xF0
+#define EFFECT_SKELETON_FLAG_80 0x80
+
 /**
  * @brief The skeleton and part table an effect's mesh is drawn from.
  *
