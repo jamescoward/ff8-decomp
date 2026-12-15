@@ -95,6 +95,13 @@ DEFAULT_FIX_CMD = ("claude -p --model opus --output-format json --strict-mcp-con
                    "Bash(python3 tools/portability/run.py*) "
                    "Bash(python3 tools/diff_func.py*) Bash(git diff*)' "
                    "--system-prompt-file {system}")
+# A model named "claude/<name>" runs the worker on that Claude model through the claude CLI
+# instead of pi, for the functions the cheap models get stuck on.
+CLAUDE_PREFIX = "claude/"
+CLAUDE_WORKER_CMD = ("claude -p --model {model} --output-format json --strict-mcp-config "
+                     "--no-session-persistence --tools Read,Edit,Write,Grep,Glob,Bash "
+                     "--permission-mode dontAsk --allowedTools 'Read Grep Glob Edit Write Bash'")
+CLAUDE_ENV_DENIED = ("AWS_", "R2_", "FF8_DISC_", "GH_", "GITHUB_")
 ALLOWED_PREFIXES = ("src/", "include/")
 # Under the allowed prefixes, a worker may still not touch the SDK or the macro that pulls
 # asm in, and only C files and headers at all (no .s, no .inc).
@@ -461,6 +468,8 @@ def run_pi(prompt, model, timeout, log_path):
     pi's JSON events go to a .jsonl next to log_path; log_path gets its final reply, or
     whatever it printed that wasn't JSON when there is no reply.
     """
+    if model.startswith(CLAUDE_PREFIX):
+        return run_claude(prompt, model[len(CLAUDE_PREFIX):], timeout, log_path)
     cmd = ["pi", "-p", prompt, "--model", model, "--mode", "json", "--no-session"]
     jsonl_path = os.path.splitext(log_path)[0] + ".jsonl"
     with open(jsonl_path, "w") as out:
@@ -471,6 +480,33 @@ def run_pi(prompt, model, timeout, log_path):
     cost, reply, other, error = read_session(jsonl_path)
     with open(log_path, "w") as log:
         log.write((reply or "\n".join(other)) + "\n")
+        if code is None:
+            log.write("\n[pi_pilot] timed out after %d seconds\n" % timeout)
+        if error:
+            log.write("\n[pi_pilot] the model request failed: %s\n" % error)
+    return code, cost, error
+
+
+def run_claude(prompt, model, timeout, log_path):
+    """Run one worker round on a Claude model through the claude CLI. Returns what run_pi
+    returns. The worker gets the same tools pi has (files and a shell) and the driver's
+    environment without the disc bucket's keys; the driver checks its work the same way."""
+    cmd = [a.replace("{model}", model) for a in shlex.split(CLAUDE_WORKER_CMD)]
+    env = {k: v for k, v in os.environ.items() if not k.startswith(CLAUDE_ENV_DENIED)}
+    out_path = os.path.splitext(log_path)[0] + ".json"
+    with open(out_path, "w") as out:
+        code = run_tree(cmd, timeout, input=prompt, stdout=out, stderr=subprocess.STDOUT, env=env)
+    text, cost, error = open(out_path, errors="replace").read().strip(), 0.0, ""
+    try:
+        result = json.loads(text)
+        if isinstance(result, dict) and "result" in result:
+            text, cost = str(result["result"]).strip(), result.get("total_cost_usd") or 0.0
+            if result.get("is_error"):
+                error = text[-300:]
+    except ValueError:
+        pass
+    with open(log_path, "w") as log:
+        log.write(text + "\n")
         if code is None:
             log.write("\n[pi_pilot] timed out after %d seconds\n" % timeout)
         if error:
