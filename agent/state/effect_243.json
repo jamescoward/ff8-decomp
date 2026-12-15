@@ -1,4 +1,14 @@
 {
+ "asm/ovl/effect_243/nonmatchings/effect_243/func_801A0600": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "fable",
+  "notes": [
+   "The function takes no arguments it uses and returns 0. Nothing in effect_243's asm calls it or points at it, so it is left non-static like the unreferenced empty functions already matched in the same file, and it has no header prototype."
+  ],
+  "status": "matched",
+  "updated": "2026-12-15"
+ },
  "asm/ovl/effect_243/nonmatchings/effect_243/func_801A3410": {
   "attempts": 1,
   "best_diff": 0,
