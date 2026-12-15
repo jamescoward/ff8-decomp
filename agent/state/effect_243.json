@@ -38,5 +38,15 @@
   ],
   "status": "matched",
   "updated": "2026-12-15"
+ },
+ "asm/ovl/effect_243/nonmatchings/effect_243/func_801AB0B4": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "fable",
+  "notes": [
+   "Passes the byte at offset 0x42 of the record D_801CCF60 points to into func_801A10EC, then advances the s16 pointer D_801CCF7C by one element (2 bytes). func_801A10EC searches the 0xFF-terminated byte list at D_801CD008 for an entry whose low 7 bits equal that value and removes it by shifting the rest down."
+  ],
+  "status": "matched",
+  "updated": "2026-12-15"
  }
 }
