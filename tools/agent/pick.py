@@ -88,6 +88,11 @@ Usage:
                                        [--attempts N] [--best N] [--note TEXT]
     python3 tools/agent/pick.py stats [--lane L]
     python3 tools/agent/pick.py lane BINARY
+    python3 tools/agent/pick.py migrate
+
+"migrate" folds an agent/state.json from before lanes (brought in by merging a branch from
+then) into agent/state/ and deletes it. Where both have an entry for a function, the one
+updated later wins.
     python3 tools/agent/pick.py suspects
 
 STATUS is one of: matched, nonmatching, stuck, skipped, in_progress.
@@ -578,6 +583,24 @@ def cmd_stats(args):
         print("mean attempts per match: %.1f" % (sum(attempts) / len(attempts)))
 
 
+def cmd_migrate(args):
+    old = os.path.join(ROOT, "agent", "state.json")
+    if not os.path.exists(old):
+        print("no agent/state.json")
+        return
+    with open(old) as f:
+        entries = json.load(f)
+    state = load_state()
+    moved = 0
+    for key, entry in sorted(entries.items()):
+        if entry.get("updated", "") >= state.get(key, {}).get("updated", ""):
+            save_entry(key, entry)
+            moved += 1
+    os.remove(old)
+    print("moved %d of %d entries into agent/state/ and deleted agent/state.json" %
+          (moved, len(entries)))
+
+
 def cmd_lane(args):
     print(lane_of(args.binary))
 
@@ -607,9 +630,10 @@ def main():
     sub.add_parser("suspects")
     ln = sub.add_parser("lane", help="print the lane a binary belongs to")
     ln.add_argument("binary")
+    sub.add_parser("migrate")
     args = p.parse_args()
     {"next": cmd_next, "stuck": cmd_stuck, "record": cmd_record, "stats": cmd_stats,
-     "suspects": cmd_suspects, "lane": cmd_lane}[args.cmd](args)
+     "suspects": cmd_suspects, "lane": cmd_lane, "migrate": cmd_migrate}[args.cmd](args)
 
 
 if __name__ == "__main__":

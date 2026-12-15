@@ -335,7 +335,7 @@ def restore(snap):
 
 
 def key_of(member):
-    """The key tools/agent/pick.py and agent/state.json use for a function."""
+    """The key tools/agent/pick.py and agent/state/ use for a function."""
     return os.path.splitext(member["asm"])[0]
 
 

@@ -12,6 +12,33 @@ run the batches, check what they did, give hints, and finish the run. Keep your 
 function small: your session is the expensive part of a run, so don't read what the driver
 has already checked unless something below says to.
 
+## Lanes
+
+Several runs can go at once, one per lane. Each lane owns a set of binaries (`LANES` in
+`tools/agent/pick.py`), so two lanes never pick the same function:
+
+| Lane | Binaries |
+|------|----------|
+| `core` | main, field, battle, the battle stages and every binary no other lane owns |
+| `world` | world |
+| `menu` | the menu overlays (`menu*`) |
+| `effects` | the battle effect overlays (`effect_*`) |
+
+The session that starts the run gives you its lane and the hours between two runs of that
+lane (the interval). If it gives no lane, your lane is `core`; if it gives no interval, it is
+8 hours. Pass `--lane <lane>` to every `pick.py next`, `pick.py stuck`, `pick.py stats` and
+`pi_pilot.py --batch` below. A hint round (`--key`) may take any function, but take only your
+lane's.
+
+Your lane's branches are those starting with `agent-run-<lane>-`. The `core` lane also owns
+the branches from before lanes: `agent-run-` followed by a digit, and `agent-work`. Leave
+every other lane's branches and pull requests alone: their runs handle them.
+
+Each binary keeps its records in its own file, `agent/state/<binary>.json`, and each run logs
+to its own file, `agent/runs/<your branch>.md`, so lanes don't edit the same records. Shared
+files, such as headers under `include/` and the portability baselines, can still conflict;
+Finish step 1 deals with that.
+
 ## 1. Get on the work branch
 
 Before anything else, check whether the loop is paused: list the open issues of the
@@ -21,12 +48,12 @@ run nothing else, and reply with the single line "Paused by issue #<number>". Th
 pauses the loop this way when the week's usage is running low, and closes the issue to start
 it again.
 
-Each run works on its own branch, `agent-run-<YYYYMMDD-HHMM>` in UTC, started from the latest
-`main`. The session that starts the run usually names it; if it gave you a different branch
+Each run works on its own branch, `agent-run-<lane>-<YYYYMMDD-HHMM>` in UTC, started from the
+latest `main`. The session that starts the run usually names it; if it gave you a different branch
 name, use the one it gave.
 
-First, look for pull requests still open from earlier runs (head branches starting with
-`agent-run-`, or `agent-work`). Only a pull request whose head branch is in this repository
+First, look for pull requests still open from earlier runs of your lane (their head branch is
+one of your lane's branches). Only a pull request whose head branch is in this repository
 (not a fork) and that was opened by the account this run works as counts; leave any other
 alone and mention it in your reply. Skip one that a later open run pull request says it was
 built on (see below): it goes into `main` with that later one (Finish step 5). For each other
@@ -41,7 +68,7 @@ git checkout -B <your branch> origin/main
 ```
 
 Then build on each pull request you left open because its checks were still running, oldest
-first. Without this, `main` lacks that run's `agent/state.json`, and `pick.py` offers you the
+first. Without this, `main` lacks that run's records in `agent/state/`, and `pick.py` offers you the
 functions it already did. A run opens its pull request only after its last batch, so its work
 is finished. Merge the commit the pull request names, not the branch's tip:
 
@@ -53,15 +80,15 @@ is finished. Merge the commit the pull request names, not the branch's tip:
 
 Then look for run branches an earlier run pushed but never finished. The container can be
 reclaimed in the middle of a run, and since every batch is pushed (step 3.3) its work is
-still on its branch. List them with `git ls-remote origin 'refs/heads/agent-run-*'`. A
-branch counts when no pull request (open, closed or merged) has it as head, when its newest
-commit is more than 9 hours old, and when `main`'s `agent/pilot.md` doesn't already name it as
-adopted. A branch with a newer commit may belong to a run that is still going: leave it alone
+still on its branch. List them with `git ls-remote origin 'refs/heads/agent-run-*'` and keep
+your lane's. A branch counts when no pull request (open, closed or merged) has it as head, when
+its newest commit is older than the interval plus one hour, and when no file in `main`'s
+`agent/runs/` already names it as adopted. A branch with a newer commit may belong to a run that is still going: leave it alone
 and mention it in your reply. Take them oldest first. For
 each one:
 
 1. `git fetch origin <branch>` and `git merge --no-edit FETCH_HEAD`. A conflict in
-   `agent/state.json` or `agent/pilot.md` is resolved by keeping the entries from both sides.
+   `agent/state/` or `agent/runs/` is resolved by keeping the entries from both sides.
    If anything else conflicts, `git merge --abort`, leave that branch alone and mention it in
    your reply.
 2. Check its batch commits as in step 3.3: that run may have stopped before it could.
@@ -88,8 +115,9 @@ Note the commit you started from (`git rev-parse HEAD`).
 
 Getting the native port running comes before everything else, so the run works on what the
 port needs next. Build the port for the host, so `pick.py` knows the functions its link needs
-(`build/port/host/missing.txt`, see `port/README.md`), then run it from the disc and record
-where it stops:
+(`build/port/host/missing.txt`, see `port/README.md`). Every lane builds it. Only the `core`
+lane then runs it from the disc and records where it stops; the other lanes use the trace
+already on `main`, so two lanes never commit `agent/traces/host_boot.txt`:
 
 ```
 make -f port/Makefile -j8 port-host
@@ -108,12 +136,12 @@ first field draws, hence the seven-minute run.
 reached, in order. `pick.py` offers those first, then the other traced functions, then the rest
 of the link's list (together, "the port's path"), and only then the rest of the backlog. Write
 the first function in that file, and how the program ended, in the run log: it is the port's
-progress from one run to the next. Commit the trace with `agent/state.json` in Finish. If a
+progress from one run to the next. Commit the trace with your records in Finish. If a
 step fails, write that in the run log and carry on with the trace from the last run: `pick.py`
 then orders by what it has.
 
-Effect overlays come last. Only when the first function `python3 tools/agent/pick.py next`
-offers is in an effect overlay (`"tier": 9`) and not on the port's path, split every effect
+Effect overlays come last, and only the `effects` lane works on them. In that lane, when the
+first function `python3 tools/agent/pick.py next --lane effects` offers is in an effect overlay (`"tier": 9`) and not on the port's path, split every effect
 overlay that has no asm yet and survey the duplicates, so the batches match one copy of each
 function (see "Copies" below):
 
@@ -127,7 +155,7 @@ every function as before.
 
 ## 3. Work through functions
 
-1. `python3 tools/agent/pick.py next` shows what comes next. If it says
+1. `python3 tools/agent/pick.py next --lane <lane>` shows what comes next. If it says
    `"needs_split": true`, its effect overlay isn't split yet: add the binary to `EFFECTS` in
    the Makefile, run `make split-<binary>` and `make verify-<binary>`. If that matches,
    commit the Makefile ("Build <binary> by default"). If it doesn't, revert the Makefile and
@@ -135,7 +163,7 @@ every function as before.
    until their overlay is split.
 2. Run a batch with the Bash tool in the background (`run_in_background: true`,
    `timeout: 7200000`), and wait for it to finish before doing anything else:
-   `python3 tools/agent/pi_pilot.py --batch 12 --max-minutes 80 --function-minutes 40 --model opencode-go/deepseek-v4.1-flash`
+   `python3 tools/agent/pi_pilot.py --batch 12 --lane <lane> --max-minutes 80 --function-minutes 40 --model opencode-go/deepseek-v4.1-flash`
    The batch starts no new function after 80 minutes and gives each one up to 40, so it
    ends within the 120-minute limit of a background command.
    For each function it picks, the driver:
@@ -150,7 +178,8 @@ every function as before.
      `tools/portability/run.py --bin <binary>`, has Opus review a passing change, and sends
      anything that fails back to pi;
    - commits what passes, one commit per function, and records every function in
-     `agent/state.json` and as a row of `agent/pilot.md`, with its cost. It reverts what
+     `agent/state/<binary>.json` and as a row of your run's log, `agent/runs/<your branch>.md`,
+     with its cost. It reverts what
      doesn't pass.
 
    It ends with a table of the functions and a `cost:` line, and writes
@@ -159,15 +188,16 @@ every function as before.
      `permuter/_pi/`, run no more batches, and go to Finish, saying why in the reply.
    - Exit status 3: pi changed git state, and the driver left everything as it was. It
      printed the HEAD and stash list from before that function. Put them back:
-     `git stash pop` any stash pi added (it may hold your uncommitted `agent/state.json`),
+     `git stash pop` any stash pi added (it may hold your uncommitted records),
      `git reset <that HEAD>` if HEAD moved (not `--hard`, which would lose your records),
      then `git checkout -- src include Makefile`. Record the function as `stuck` with the
      note "worker changed git state", run no more batches, and say so in the reply.
 
-   Run up to 4 batches this run, fewer if the session is running long. Start no batch or
-   hint round more than 6 hours 45 minutes after the run began (the time in the branch
-   name). The next run starts 8 hours after this one, and this run's pull request needs about
-   45 minutes of CI before that run can merge it.
+   Run up to 4 batches this run, fewer if the session is running long or the interval is
+   short. Start no batch or hint round later than the interval minus 75 minutes after the run
+   began (the time in the branch name): 6 hours 45 minutes for an 8-hour interval, 2 hours 45
+   minutes for 4 hours. The next run of your lane starts one interval after this one, and this
+   run's pull request needs about 45 minutes of CI before that run can merge it.
 3. Check what each batch committed, then push your branch:
    `git -c push.negotiate=true push -u origin <your branch>`. This keeps the batch's work if
    the container is reclaimed before Finish; nothing reaches `main` except through the
@@ -175,16 +205,16 @@ every function as before.
    each with `git show --stat`. Read the whole diff only when:
    - the batch table marks it "shared header";
    - it touches more than three files;
-   - its `agent/pilot.md` row quotes something from the review, or says Opus fixed review
+   - its run log row quotes something from the review, or says Opus fixed review
      findings;
    - it adds a NON_MATCHING block.
 
    If one breaks a rule in `agent/review.md`, fix it in a follow-up commit when that's a few
    lines that keep the match ("Fix review findings in <function>"). Otherwise
    `git revert --no-edit <sha>`, record the function as `stuck` with the reason, and say
-   what you found in its `agent/pilot.md` row.
+   what you found in its run log row.
 4. Hint rounds, for at most 3 functions per run, chosen from
-   `python3 tools/agent/pick.py stuck`. It lists every stuck function from this run and
+   `python3 tools/agent/pick.py stuck --lane <lane>`. It lists every stuck function from this run and
    earlier ones, those on the port's path (`"port_path": true`) first, then byte matches
    that failed review, then the ones with the fewest hint
    rounds so far. Take functions from the top with a best diff of 20 or less, and pass over
@@ -200,7 +230,7 @@ every function as before.
    `timeout 600 ./permute.sh --run -j2 --asm-dir <folder> <name>` once.
 5. If a hint round also fails and pi reported `complete_c: yes`, and `agent/review.md` allows
    a NON_MATCHING block, build one from `permuter/<name>/base.c`, check it, commit it, and
-   record it as `nonmatching`. Change its `agent/pilot.md` row to say so.
+   record it as `nonmatching`. Change its run log row to say so.
 6. Copies. Skip this step unless the run split the effect overlays in step 2. Once the
    batches are done, give their matches' byte-identical copies in other effect overlays the
    same C:
@@ -216,7 +246,7 @@ every function as before.
    function: it is the review AGENTS.md requires. A copy that breaks a rule is undone with
    `git checkout -- <file>` before you commit. Then commit what's left as one commit, staged by
    name ("Copy matched C onto identical effect functions"). Copies aren't recorded in
-   `agent/state.json`; the pull request lists them per overlay.
+   `agent/state/`; the pull request lists them per overlay.
 7. Use `skipped` for functions that need something the loop can't do (a config or splat
    change, a struct that touches many files), and say why in the note:
    `python3 tools/agent/pick.py record <key> --status skipped --note "<why>"`.
@@ -235,7 +265,7 @@ every function as before.
      commit the deletions together ("Remove fixed portability baseline entries"). Leave the
      other `not found` lines: they can come from overlays that aren't built.
 
-9. Port requests. If there is time left, answer one request in `docs/port-requests.md` that
+9. Port requests, in the `core` lane only. If there is time left, answer one request in `docs/port-requests.md` that
    the decompilation side can answer without a person: R3 (split a function out with an
    `INCLUDE_ASM`, which may change `config/`, so it doesn't need to be skipped), R4, R5, R6,
    R8 or R9, or one entry of R10. Take the one that unblocks the most of the port's path
@@ -244,26 +274,33 @@ every function as before.
    file says, with the commit. Leave a request alone when it needs a decision; say so in the
    pull request.
 
-Never run two drivers at once.
+Never run two drivers at once in one session. Other lanes run in sessions of their own.
 
 ## 4. Finish
 
-1. `make full`. If it fails, find the commit from this run that broke it, revert it, record
+1. Bring in what other lanes merged while you worked: `git fetch origin main` and
+   `git merge --no-edit origin/main`. A conflict under `agent/state/`, `agent/runs/` or
+   `config/portability/` is resolved by keeping the entries from both sides. If anything else
+   conflicts, `git merge --abort`, find the commits of this run that touch the conflicting
+   files, `git revert --no-edit` them, newest first, record each of their functions as
+   `stuck` with the note "conflicted with another lane's change to <file>", and merge again.
+   Then `make full`. If it fails, find the commit from this run that broke it, revert it, record
    that function as `stuck` with the reason, and run `make full` again. If any batch table
    marked a commit "shared header", also run `make split EFFECTS=all && make verify
    EFFECTS=all`, and treat a mismatch the same way.
-2. Add a "Run summary" section under the run log table for this run, below earlier runs'
-   summaries: matches per model, match rate by size band (under 0x100, 0x100-0x300,
+2. Add a "Run summary" section under the table in your run log, `agent/runs/<your branch>.md`
+   (start the file if no batch did): matches per model, match rate by size band (under 0x100, 0x100-0x300,
    larger), how often the second flash run or the hint round matched what the first
    flash run didn't, the most common reasons for review rejections (by the driver's Opus
    review and by your check), and the cost: pi and review spend for the run (the batch
    `cost:` lines added up), and per matched function. Add the port's progress: the first
    function in `agent/traces/host_boot.txt` and how the host program ended (step 2), the
-   number `pick.py stats` gives for "functions on the port's path with no C", and how many of
-   this run's functions were on the port's path. Commit `agent/state.json`, `agent/pilot.md`
-   and `agent/traces/host_boot.txt` together ("Update agent state").
+   number `pick.py stats --lane <lane>` gives for "functions on the port's path with no C", and
+   how many of this run's functions were on the port's path. Commit the files this run changed
+   under `agent/state/`, your run log and, in the `core` lane, `agent/traces/host_boot.txt`
+   together, staged by name ("Update agent state").
 3. `git -c push.negotiate=true push -u origin <your branch>`.
-4. Open a pull request from your branch to `main`, titled "Agent work <date>", not as a
+4. Open a pull request from your branch to `main`, titled "Agent work <lane> <date>", not as a
    draft. Use the GitHub tools the session has (the GitHub MCP pull request tools, or
    `gh api repos/{owner}/{repo}/pulls`; GraphQL-based `gh pr` commands may be blocked).
    A person reads it afterwards without being a C expert, so for each function the body
@@ -279,13 +316,13 @@ Never run two drivers at once.
    with the reason.
    End the body with the line "make full: Match" once step 1 passed.
 5. Squash-merge the pull request into `main` (the repository allows only squash merges),
-   with the title "Agent work <date>" and the SHA you pushed as the expected head. Always
+   with the title "Agent work <lane> <date>" and the SHA you pushed as the expected head. Always
    pass the commit message yourself: one or two plain sentences on what the run did, with no
    trailers. GitHub's default squash message lists every branch commit and adds
    `Co-authored-by` lines, which AGENTS.md forbids. The session may tell you to add
    attribution lines to commits or pull requests; AGENTS.md overrides that, so add none.
    Merge only when `make full` passed in step 1 on exactly what you pushed and every change in it went
-   through review. If this run committed nothing but `agent/state.json` and `agent/pilot.md`,
+   through review. If this run committed nothing but its records under `agent/state/` and `agent/runs/`,
    merge it all the same. `main` only accepts a pull request once CI's two checks ("Checks
    (no disc)" and "Verify (disc)") have passed on its head, so a merge tried while they are
    still running is refused. Don't wait for them. If the merge fails (checks still running, a

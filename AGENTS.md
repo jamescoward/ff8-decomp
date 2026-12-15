@@ -84,7 +84,7 @@ ff9-3ds (their `tools/` directories) may be adapted anywhere.
   the person who commits must understand the code.
 - The permuter may run without asking, at most `-j2` under `timeout 600`.
 - The naming rules don't change: nothing but locals gets a name. The agent writes what it
-  thinks a function does into `agent/state.json` notes, without suggesting names, for a person
+  thinks a function does into the notes in `agent/state/`, without suggesting names, for a person
   to verify in the running game.
 
 ## Commands
