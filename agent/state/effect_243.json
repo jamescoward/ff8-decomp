@@ -19,6 +19,16 @@
   "status": "matched",
   "updated": "2026-12-15"
  },
+ "asm/ovl/effect_243/nonmatchings/effect_243/func_801A0850": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "fable",
+  "notes": [
+   "Returns bit 0 of the byte at offset 0x61 of the record that D_801CCF64 points to. Nothing in effect_243's split asm calls it or points at it, so it is left non-static without a header prototype, like func_801A0600 beside it."
+  ],
+  "status": "matched",
+  "updated": "2026-12-15"
+ },
  "asm/ovl/effect_243/nonmatchings/effect_243/func_801A3410": {
   "attempts": 1,
   "best_diff": 0,
