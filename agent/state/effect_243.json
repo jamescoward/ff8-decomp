@@ -69,6 +69,16 @@
   "status": "matched",
   "updated": "2026-12-15"
  },
+ "asm/ovl/effect_243/nonmatchings/effect_243/func_801A80AC": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "fable",
+  "notes": [
+   "Stores a zero byte to the global D_801CDE44 and returns. Its address is taken inside func_801A7EE4 in the same file, which also reads and writes that byte; no other file refers to it."
+  ],
+  "status": "matched",
+  "updated": "2026-12-15"
+ },
  "asm/ovl/effect_243/nonmatchings/effect_243/func_801A84A0": {
   "attempts": 1,
   "best_diff": 0,
