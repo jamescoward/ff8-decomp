@@ -6,6 +6,7 @@
 #include "gamestate.h"
 #include "menumain2b.h"
 #include "overlay.h"
+#include "render.h"
 
 static const s16 D_801E9528[4];
 static const s16 D_801E9530[4];
@@ -132,10 +133,10 @@ INCLUDE_ASM("asm/ovl/menupty/nonmatchings/menupty", func_801E71A0);
  * @param a1 X position
  * @param a2 Y position
  */
-void func_801E72BC(s32 a0, s32 a1, s32 a2) {
+s32 func_801E72BC(s32 a0, s32 a1, s32 a2) {
     s32 result = func_801E5954(7);
 
-    func_801F4274(a1, a2, result, 0xC0, 0x6B, 0x1000);
+    return func_801F4274(a1, a2, result, 0xC0, 0x6B, 0x1000);
 }
 
 INCLUDE_ASM("asm/ovl/menupty/nonmatchings/menupty", func_801E7318);
@@ -297,12 +298,15 @@ s32 func_801E79F8(u8 *a0, s32 a1, s32 a2, s32 a3) {
  *
  * @param a0 Party context pointer.
  */
-void func_801E7A1C(u8 *a0) {
+s32 func_801E7A1C(u8 *a0) {
+    s32 ret;
+
     if (a0[0x43] == 3) {
-        func_801E79F8(a0, a0[0x33], a0[0x37], a0[0x36]);
+        ret = func_801E79F8(a0, a0[0x33], a0[0x37], a0[0x36]);
     } else {
-        func_801E79F8(a0, a0[0x32], a0[0x35], a0[0x34]);
+        ret = func_801E79F8(a0, a0[0x32], a0[0x35], a0[0x34]);
     }
+    return ret;
 }
 
 INCLUDE_ASM("asm/ovl/menupty/nonmatchings/menupty", func_801E7A6C);
@@ -339,9 +343,9 @@ INCLUDE_ASM("asm/ovl/menupty/nonmatchings/menupty", func_801E8E00);
  * @param a1 X position
  * @param a2 Y position
  */
-void func_801E9074(s32 a0, s32 a1, s32 a2) {
+s32 func_801E9074(s32 a0, s32 a1, s32 a2) {
     s32 result = func_801E5954(8);
-    func_801F4274(a1, a2, result, 0xC0, 0x6B, 0x1000);
+    return func_801F4274(a1, a2, result, 0xC0, 0x6B, 0x1000);
 }
 
 INCLUDE_ASM("asm/ovl/menupty/nonmatchings/menupty", func_801E90D0);

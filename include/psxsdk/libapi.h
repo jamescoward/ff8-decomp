@@ -20,4 +20,18 @@ s32 EnterCriticalSection(void);
 void ExitCriticalSection(void);
 /** @brief Read the CPU's status register. */
 u32 GetSr(void);
+
+long TestEvent(long);
+int CloseTh(long);
+int ChangeTh(long);
+long open(char *, unsigned long);
+long close(long);
+long lseek(long, long, long);
+void _bu_init(void);
+long _card_info(long chan);
+long _card_clear(long chan);
+long _card_load(long chan);
+long _card_auto(long val);
+long _card_wait(long drv);
+
 #endif /* LIBAPI_H */

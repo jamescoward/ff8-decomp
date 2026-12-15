@@ -53,4 +53,7 @@ void func_801F00A0(void);
 void func_801F010C(s32 width);
 void func_801F0224(void);
 
+s32 func_801EFFF0(void);
+s32 func_801F0028(void);
+
 #endif /* MENUMAIN_H */

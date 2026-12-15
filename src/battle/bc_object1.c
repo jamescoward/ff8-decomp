@@ -14,6 +14,7 @@
 #include "battle/bc_object6.h"
 #include "battle/bc_object9.h"
 #include "snd_init.h"
+#include "battle/bc_object16.h"
 
 /**
  * @file bc_object1.c

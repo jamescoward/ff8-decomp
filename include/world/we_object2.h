@@ -73,4 +73,13 @@ extern void func_8009E5C8(VECTOR *pos, u8 *p, SVECTOR *ang, void *x);
 
 extern void func_8009D8A8(s32 a0);
 
+extern void func_8009CDFC(s32 a0, s8 val);
+extern void func_8009D0F0(void);
+extern void func_8009D3F4(void);
+extern void func_8009D44C(s32 marker);
+extern void func_8009D954(void);
+extern void func_8009FE80(SVECTOR *a0, MATRIX *a1);
+extern void loadImageScript(s32 *script);
+extern s32 pickAudioTransition(s32 mapId, s32 cmd);
+
 #endif /* WORLD_WE_OBJECT2_H */

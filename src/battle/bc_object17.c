@@ -331,8 +331,8 @@ extern D_80102E20_Struct D_80102E20[];
  *
  * @param a0 First argument passed through to GetPressedButtons.
  */
-void func_800CFF2C(s32 a0) {
-    applyButtonRemapTranslation(GetPressedButtons(a0, 0));
+s32 func_800CFF2C(s32 a0) {
+    return applyButtonRemapTranslation(GetPressedButtons(a0, 0));
 }
 
 /**
@@ -340,8 +340,8 @@ void func_800CFF2C(s32 a0) {
  *
  * @param a0 First argument passed through to GetAutoRepeatedButtons.
  */
-void func_800CFF54(s32 a0) {
-    applyButtonRemapTranslation(GetAutoRepeatedButtons(a0, 0));
+s32 func_800CFF54(s32 a0) {
+    return applyButtonRemapTranslation(GetAutoRepeatedButtons(a0, 0));
 }
 
 /**

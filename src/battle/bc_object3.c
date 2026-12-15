@@ -11,6 +11,7 @@
 #include "battle/bc_object7.h"
 #include "battle/bc_object9.h"
 #include "party_stats.h"
+#include "battle/bc_object8.h"
 
 static void func_800A4350(s32 arg0, s32 arg1);
 

@@ -17,4 +17,12 @@ void setRenderFlag(u8 val);
 void dispatchDrawCallback(void);
 void SetModeBit0(void);
 
+s32 findNthSetBit(s32 a0, s32 a1);
+s32 func_80035B28(s32 arg0, s32 arg1);
+s32 func_80035B70(s32 arg0, s32 arg1);
+s32 getBitRank(s32 a0, s32 a1);
+s32 popcount(s32 a0);
+void setModeBit(s32 a0);
+void setModeData(s32 a0);
+
 #endif /* RENDER_H */

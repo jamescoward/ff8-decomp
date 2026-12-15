@@ -47,4 +47,10 @@ u8 *getBattleCommandDesc(s32 id);
 /** @brief Zero @p count 16-byte units starting at @p ptr. */
 void memzero16(s32 *ptr, s32 count);
 
+void decrementItemByType(s32 itemId);
+
+s32 func_80021108(s32 charId, s32 magicId);
+
+u8 *getBokoName(void);
+
 #endif /* GAME_H */

@@ -13,4 +13,6 @@ void cdPollSeekState(void);
 void func_80039140(void);
 void func_80039218(void);
 
+void cdBreakRead(void);
+
 #endif /* CDREAD_H */

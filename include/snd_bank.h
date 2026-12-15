@@ -8,4 +8,6 @@ extern void func_80017AAC(s32 *cmd, s32 sfx1, s32 sfx2, s32 noStop);
 extern void func_80017D14(SoundMusicConfig *seq, SoundSeqTrack *tracks);
 extern void func_80017D5C(void);
 
+extern void func_800174E4(s32 id, u32 mode);
+
 #endif /* SND_BANK_H */

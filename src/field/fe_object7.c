@@ -18,6 +18,7 @@
 #include "field/fe_object8.h"
 #include "game.h"
 #include "party_stats.h"
+#include "item.h"
 
 /**
  * @brief Pop a key item ID and store its value.

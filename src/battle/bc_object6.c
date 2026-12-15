@@ -12,6 +12,7 @@
 #include "battle/bc_object7.h"
 #include "cdrom.h"
 #include "snd_init.h"
+#include "battle/bc_object16.h"
 
 void func_800A2F54(void); // cant include bc_object3.h
 
@@ -267,11 +268,11 @@ void func_800AD50C(s32 arg0) {
  * @param a0 Entity index (stride 0xD0).
  * @param a1 Sub-index for u16 table lookup.
  */
-void func_800AD564(s32 arg0, s32 arg1) {
+s32 func_800AD564(s32 arg0, s32 arg1) {
     Unk4Struct* temp_v1;
 
     temp_v1 = *D_800ED148.entities[arg0].monsterAiSection;
-    func_800B0398(func_800A9784(*(arg1 + GET_OFFSET(u16, temp_v1, temp_v1->unk8)), GET_OFFSET(s32, temp_v1, temp_v1->unkC)));
+    return func_800B0398(func_800A9784(*(arg1 + GET_OFFSET(u16, temp_v1, temp_v1->unk8)), GET_OFFSET(s32, temp_v1, temp_v1->unkC)));
 }
 
 void func_800AD5D4(s32 partySlot, u8* arg1) {

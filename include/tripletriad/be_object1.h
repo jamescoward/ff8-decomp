@@ -185,4 +185,12 @@ extern s8      g_ttFadeCounter;   /**< Card game's fade counter; counts toward 0
 extern DRAWENV g_ttDrawEnvs[2];   /**< Card game's double-buffered draw environments. */
 extern DISPENV g_ttDispEnvs[2];   /**< Card game's double-buffered display environments. */
 
+extern void flipBuffers(void);
+extern void flipTextBuffer(void);
+extern void func_80098B68(void);
+extern void initGraphics(void);
+extern void initScratchHeap(void);
+extern void initTextBuffer(void);
+extern void sampleInput(void);
+
 #endif /* TRIPLETRIAD_BE_OBJECT1_H */

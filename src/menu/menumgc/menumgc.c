@@ -14,11 +14,10 @@
 #include "menumgc.h"
 #include "numstr.h"
 #include "psxsdk/libetc.h"
+#include "render.h"
 
 
 
-extern s32 popcount(s32 a0);
-extern s32 findNthSetBit(s32 a0, s32 a1);
 
 /* --- Prototypes for this unit's own functions --- */
 s32 func_801E5D64(s32 charA, s32 charB, s32 slotA, s32 slotB);

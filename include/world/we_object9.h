@@ -96,4 +96,7 @@ extern void func_800BC51C(VECTOR *src, VECTOR *dst);
 
 extern void func_800BC544(VECTOR *src, VECTOR *dst);
 
+extern void func_800BC44C(void);
+extern s32 func_800BC46C(u16 *out);
+
 #endif /* WORLD_WE_OBJECT9_H */

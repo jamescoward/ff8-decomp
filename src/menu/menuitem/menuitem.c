@@ -26,6 +26,7 @@
 #include "ui/sprite.h"
 #include "ui/text.h"
 #include "ui/window.h"
+#include "render.h"
 
 #define ALL_GFS 0xFF /**< Targets all GFs. */
 #define INVALID_BUTTON_ID 0xFFFF /** Invalid or absent button ID. */

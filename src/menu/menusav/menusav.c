@@ -351,9 +351,7 @@ extern s32 D_801EC2F8;
 
 void initCardDataBlock(void);
 void initCardEventHandlers(void);
-void setModeBit(s32);
 void dispatchVsyncCallback(void);
-s32 pollCardReady(s32);
 s32 pollCardStatus(s32);
 s32 openFirstFileRetry(s32, char *, struct DIRENTRY *);
 s32 cardNextFile(struct DIRENTRY *);
@@ -361,12 +359,10 @@ s32 compareBytes(void *, void *, s32);
 s32 readCardFileSync(s32, char *, void *, s32, s32);
 s32 pollCardEventsDiscard(void);
 void closeFileDescriptorWrapper(s32);
-void markCardBusy(s32);
 s32 createCardFile(s32, char *, s32);
 s32 writeCardSector(s32, char *, s32, s32, s32);
 static void func_801EAE74(void);
 static void func_801EAE4C(void);
-s32 func_801F6800(u16, s32, s32);
 s32 func_801E6BE0(SaveMenuCtx *ctx, s32 arg1, s32 arg2);
 static s32 func_801E5A8C(SaveMenuCtx *, s32, s32);
 s32 func_801E5464(s32, s32, s32, s32, s32);
@@ -2257,12 +2253,12 @@ INCLUDE_ASM("asm/ovl/menusav/nonmatchings/menusav", func_801E613C); /* 0x84 */
  * @param a2 Width value (0x80 added).
  * @param a3 Height value (0x1F added).
  */
-void func_801E61C0(s32 a0, s32 a1, s32 a2, s32 a3) {
+s32 func_801E61C0(s32 a0, s32 a1, s32 a2, s32 a3) {
     s32 buf[2];
     *(u16 *)((u8 *)buf + 0) = a2 + 0x80;
     *(u16 *)((u8 *)buf + 2) = a3 + 0x1F;
     *(s32 *)((u8 *)buf + 4) = 0x1600D0;
-    func_8002B898(a0, a1, (s32)buf, g_menuTint[MENU_TINT_NORMAL]);
+    return func_8002B898(a0, a1, (s32)buf, g_menuTint[MENU_TINT_NORMAL]);
 }
 
 INCLUDE_ASM("asm/ovl/menusav/nonmatchings/menusav", func_801E6204); /* 0x338 */
@@ -3952,12 +3948,12 @@ INCLUDE_ASM("asm/ovl/menusav/nonmatchings/menusav", func_801E9CD4); /* 0xB0 */
  * @param a3 Y offset added to source Y coordinate.
  * @param src Pointer to source rectangle (4 halfwords: x, y, w, h).
  */
-void func_801E9D84(s32 a0, s32 a1, s32 a2, s32 a3, u16 *src) {
+s32 func_801E9D84(s32 a0, s32 a1, s32 a2, s32 a3, u16 *src) {
     g_menuDisplayCfg.windowBackgroundRect.x = src[0] + a2;
     g_menuDisplayCfg.windowBackgroundRect.y = src[1] + a3;
     g_menuDisplayCfg.windowBackgroundRect.w = src[2];
     g_menuDisplayCfg.windowBackgroundRect.h = src[3];
-    func_801E9CD4(a0, a1, (s32)&g_menuDisplayCfg, g_menuTint[MENU_TINT_NORMAL], (s32)src);
+    return func_801E9CD4(a0, a1, (s32)&g_menuDisplayCfg, g_menuTint[MENU_TINT_NORMAL], (s32)src);
 }
 
 INCLUDE_ASM("asm/ovl/menusav/nonmatchings/menusav", func_801E9DE8); /* 0x128 */

@@ -30,4 +30,14 @@ s32 readCardStatusDiscard(s32 cardId);
 extern u8 g_animCurveFadeOut[]; /**< Easing curve: 65 entries that rise exponentially to 64. */
 extern u8 g_animCurveFadeIn[]; /**< g_animCurveFadeOut reversed: falls exponentially from 64. */
 
+extern void markCardBusy(s32 cardId);
+
+extern s32 packCardId(s32 port, s32 slot);
+
+extern s32 pollCardReady(s32 id);
+
+extern void setCardFlag(s8 val);
+
+extern void setCardStatusSecondary(s32 cardId, u8 val);
+
 #endif /* BTL_ANIM_H */

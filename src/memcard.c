@@ -1,5 +1,6 @@
 #include "common.h"
 #include "memcard.h"
+#include "btl_anim.h"
 
 extern u8 g_gameVersion;
 
@@ -146,7 +147,7 @@ s32 func_800379AC(s32 arg0)
 {
     u8 buffer[0x80];
     s32 i;
-    if (pollCardReady() != 2)
+    if (pollCardReady(arg0) != 2)
         return 0;
     mcFillFF(buffer);
     if (!writeCardBlock(arg0, buffer, 0))

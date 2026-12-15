@@ -20,6 +20,8 @@
 #include "gf_curve.h"
 #include "item.h"
 #include "party_stats.h"
+#include "battle/bc_object8.h"
+#include "battle/bc_object9.h"
 
 static void func_800A1760(s32 arg0, BattleCharData* arg1);
 

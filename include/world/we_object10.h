@@ -69,4 +69,11 @@ extern void func_800BEC60(u8 *flags);
 extern void func_800BF20C(CmdDesc *p, s32 kind, s32 arg);
 extern void func_800BF2E8(GlyphHeader *p, s32 *ot, WorldPrimBank *pools);
 
+extern s32 func_800BD754(s32 target);
+extern void func_800BE9F8(s32 arg);
+extern s32 func_800BEB84(s32 idx);
+extern void func_800BEECC(void);
+extern s32 func_800BEED4(void);
+extern s32 func_800BD6EC(u32 kind);
+
 #endif /* WORLD_WE_OBJECT10_H */

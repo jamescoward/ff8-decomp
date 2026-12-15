@@ -48,4 +48,7 @@ extern void func_800B893C(void);
 
 extern void func_800B3FD4(Slot *slot, s32 mode);
 
+extern void func_800B7178(void);
+extern s32 func_800B85DC(s16 *out);
+
 #endif /* WORLD_WE_OBJECT7_H */
