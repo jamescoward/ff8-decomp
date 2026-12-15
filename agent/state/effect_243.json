@@ -118,5 +118,15 @@
   ],
   "status": "matched",
   "updated": "2026-12-15"
+ },
+ "asm/ovl/effect_243/nonmatchings/effect_243/func_801AD44C": {
+  "attempts": 1,
+  "best_diff": 4,
+  "model": "fable",
+  "notes": [
+   "The target keeps the loaded pointer in $a0 and the address of D_801CCF7C in $a1, with only the sum in $v0; every form gives $v0/$v1 (or $v0/$v1/$a0) for them, so the 4 register-only instructions still differ. This round I ran diff.sh once (4, unchanged) and compiled 25 more candidates directly with cc1, reading the assembly: reused parameters, dead reads of the script arguments, 4- and 8-byte struct locals, const-function calls, long long locals, dead division and identical if/else arms. None reproduces the target's registers without extra instructions or a stack frame."
+  ],
+  "status": "stuck",
+  "updated": "2026-12-15"
  }
 }
