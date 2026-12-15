@@ -4,32 +4,43 @@
 Several effect overlays carry byte-identical copies of the functions in
 src/effect/lib/*.c. An overlay uses a library file by listing it as a `c`
 subsegment in config/ff8.yaml at the offset where its run of functions starts,
-as effect_027 does. This tool finds such runs in an overlay that hasn't been
-converted yet and rewrites it to use the library:
+as effect_027 does. This tool finds such runs in an overlay, whether its
+config is one C file or already split, and rewrites it to use the library:
 
-  - config/ff8.yaml: the overlay's single `c` subsegment is split around each
-    library run, and its `.rodata` is split the same way;
-  - src/effect/effect_NNN.c keeps the overlay's own functions up to the first
-    run; each later stretch of its own functions moves to
-    src/effect/effect_NNN_XXXX.c, named by its offset like effect_022_0D00.c;
+  - config/ff8.yaml: the C file that holds a run is split around it. Its
+    `.rodata` is split the same way, and a library file with a jump table
+    gets a `.rodata` subsegment of its own, cut out of the bin after the code
+    when the overlay's config has no rodata there yet;
+  - the overlay's own functions before the run stay in their file; each later
+    stretch moves to src/effect/effect_NNN_XXXX.c, named by its offset like
+    effect_022_0D00.c. Prototypes in the file's header follow their functions;
   - config/symbols.effect_NNN.txt gets the names the library's C refers to,
-    at this overlay's addresses (the same names the converted overlays use);
-  - include/effect/params/effect_NNN/effect_params.h gets the emitter and
-    particle counts, read from this overlay's own allocators, when a library
-    file needs them.
+    at this overlay's addresses (the same names the converted overlays use),
+    and the overlay's own C and headers switch to those names;
+  - include/effect/params/effect_NNN/effect_params.h gets what the library
+    file reads from it: the emitter and particle counts, read from this
+    overlay's own allocators, and any other value from the overlay whose form
+    of the file this one matches.
 
 A run counts when every function in it is in the same group as the library's
-function (tools/dedup/fingerprint.py), or differs from it only in immediates
-(the per-overlay counts). Library files with rodata of their own are left out.
+function (tools/dedup/fingerprint.py), or has the same code once immediates
+are taken out. A library file may compile to different code in different
+overlays, from their effect_params.h. Every form found among the overlays
+that already link the file is tried. --run LIB@ADDRESS makes the first overlay
+of a new form: it takes the functions from ADDRESS on as that library file
+without comparing them, and leaves what its effect_params.h already says.
 
-The tool only rewrites files. Check each overlay with
-    make split-effect_NNN && make verify-effect_NNN
-and undo the overlay's changes when it doesn't match (--files lists them).
+`plan` lists what would change. `apply` rewrites the files and nothing else.
+`convert` applies, then runs `make split-effect_NNN && make verify-effect_NNN`
+and undoes the overlay's changes when it doesn't match or gains a compiler
+warning. It tries all of an overlay's library files at once, then one at a
+time. Converting an overlay moves its asm, so plan from a copy of asm/ taken
+when groups.json was made (--asm-root).
 
 Usage:
-    python3 tools/dedup/share_lib.py plan [effect_NNN ...]
-    python3 tools/dedup/share_lib.py apply effect_NNN
-    python3 tools/dedup/share_lib.py files effect_NNN
+    python3 tools/dedup/share_lib.py plan [--asm-root DIR] [effect_NNN ...]
+    python3 tools/dedup/share_lib.py apply [--asm-root DIR] effect_NNN
+    python3 tools/dedup/share_lib.py convert [--asm-root DIR] [--run LIB@ADDRESS] [effect_NNN ...]
 """
 import argparse
 import hashlib
@@ -66,8 +77,10 @@ def load_groups():
 
 
 def masked_hash(path, cache={}):
+    """A function's code with immediates taken out. Its jump tables are left
+    out too: a copy only shows them where its overlay's config has rodata."""
     if path not in cache:
-        text = F.parse_function(os.path.join(ASM_ROOT, path))[2]
+        text = [l for l in F.parse_function(os.path.join(ASM_ROOT, path))[2] if not l.startswith("JTBL[")]
         cache[path] = hashlib.sha1("\n".join(IMM_RE.sub("N", l) for l in text).encode()).hexdigest()
     return cache[path]
 
@@ -140,44 +153,68 @@ class Index:
                 if mm:
                     self.libs[mm.group(1)].setdefault(b, []).append(m)
 
-    def reference(self, lib):
-        effects = sorted(self.libs[lib])
-        return effects[0], self.libs[lib][effects[0]]
+    def references(self, lib):
+        """One overlay per form of a library file: (effect, members).
 
-    def runs(self, effect, units=None, used=()):
-        """Library runs found in an effect: (lib, start index, length, exact).
+        A library file can compile to different code in different overlays,
+        from what their effect_params.h says. Each form found among the
+        overlays that already link the file can be matched against.
+        """
+        out = []
+        seen = set()
+        for effect in sorted(self.libs[lib]):
+            members = self.libs[lib][effect]
+            form = tuple(masked_hash(m["asm"]) for m in members)
+            if form not in seen:
+                seen.add(form)
+                out.append((effect, members))
+        return out
+
+    def reference(self, lib):
+        return self.references(lib)[0]
+
+    def runs(self, effect, units=None, used=(), forced=()):
+        """Library runs found in an effect: (lib, start index, length, exact,
+        reference effect).
 
         units gives each function's source unit; a run has to sit inside one
         of the overlay's own units. Library files in used are already linked.
+        forced lists (lib, address) runs to take without comparing the code,
+        for the first overlay to use a new form of a library file.
         """
         members = self.funcs.get(effect, [])
         found = []
+        for lib, addr in forced:
+            ref_effect, ref = self.reference(lib)
+            starts = [i for i, m in enumerate(members) if int(m["addr"], 16) == addr]
+            if starts and lib not in used:
+                found.append((lib, starts[0], len(ref), False, ref_effect))
         for lib in sorted(self.libs):
-            if lib in used or (units is None and effect in self.libs[lib]):
+            if lib in used or (units is None and effect in self.libs[lib]) or lib in [f[0] for f in forced]:
                 continue
-            _, ref = self.reference(lib)
-            n = len(ref)
-            ref_g = [self.gid[m["asm"]] for m in ref]
-            ref_h = [masked_hash(m["asm"]) for m in ref]
-            for i in range(len(members) - n + 1):
-                if units is not None and (units[i].startswith("lib/") or len(set(units[i:i + n])) != 1):
-                    continue
-                exact = True
-                ok = True
-                for j in range(n):
-                    m = members[i + j]
-                    if self.gid[m["asm"]] == ref_g[j]:
+            for ref_effect, ref in self.references(lib):
+                n = len(ref)
+                ref_g = [self.gid[m["asm"]] for m in ref]
+                ref_h = [masked_hash(m["asm"]) for m in ref]
+                for i in range(len(members) - n + 1):
+                    if units is not None and (units[i].startswith("lib/") or len(set(units[i:i + n])) != 1):
                         continue
-                    if masked_hash(m["asm"]) == ref_h[j]:
-                        exact = False
-                        continue
-                    ok = False
-                    break
-                if ok:
-                    found.append((lib, i, n, exact))
+                    exact = True
+                    ok = True
+                    for j in range(n):
+                        m = members[i + j]
+                        if self.gid[m["asm"]] == ref_g[j]:
+                            continue
+                        if masked_hash(m["asm"]) == ref_h[j]:
+                            exact = False
+                            continue
+                        ok = False
+                        break
+                    if ok:
+                        found.append((lib, i, n, exact, ref_effect))
         # Drop overlapping runs, keeping the longer one, and a second run of
         # the same library file: one object can be linked only once.
-        found.sort(key=lambda r: (-r[2], r[1]))
+        found.sort(key=lambda r: (-r[2], r[1], not r[3]))
         taken = set()
         libs = set()
         keep = []
@@ -294,6 +331,44 @@ def unit_users(cache={}):
     return cache
 
 
+def params_defines(effect):
+    """The #defines of an overlay's effect_params.h, in order."""
+    path = os.path.join(ROOT, "include", "effect", "params", effect, "effect_params.h")
+    out = {}
+    if os.path.exists(path):
+        with open(path) as f:
+            for m in re.finditer(r"^#define (\w+) (\S+)[ \t]*$", f.read(), re.M):
+                if m.group(1) != "EFFECT_PARAMS_H":
+                    out[m.group(1)] = m.group(2)
+    return out
+
+
+def lib_params(lib, cache={}):
+    """The effect_params.h names a library file reads, directly or through a
+    library header."""
+    if lib in cache:
+        return cache[lib]
+    known = set(PARAMS_NAMES)
+    base = os.path.join(ROOT, "include", "effect", "params")
+    for d in os.listdir(base):
+        known |= set(params_defines(d))
+    words = set()
+    seen = set()
+
+    def walk(path):
+        if path in seen or not os.path.exists(path):
+            return
+        seen.add(path)
+        with open(path) as f:
+            text = f.read()
+        words.update(re.findall(r"\b[A-Z][A-Z0-9_]+\b", text))
+        for inc in re.findall(r'#include "(effect/lib/[\w]+\.h)"', text):
+            walk(os.path.join(ROOT, "include", inc))
+    walk(os.path.join(ROOT, "src", "effect", lib + ".c"))
+    cache[lib] = words & known
+    return cache[lib]
+
+
 class Plan:
     def __init__(self, effect, reason=None):
         self.effect = effect
@@ -307,8 +382,9 @@ class Plan:
         self.live = {}
 
 
-def make_plan(idx, effect, only=None):
-    """Plan the library files an overlay can take. only limits it to some."""
+def make_plan(idx, effect, only=None, forced=()):
+    """Plan the library files an overlay can take. only limits it to some;
+    forced names (lib, address) runs to take whatever their code is."""
     parts, bi = effect_block(effect)
     if bi is None:
         return Plan(effect, "not in ff8.yaml")
@@ -337,7 +413,7 @@ def make_plan(idx, effect, only=None):
     if set(units) != {n for _, n in text}:
         return Plan(effect, "a C file has no function")
     used = {n for _, n in text if n.startswith("lib/")}
-    runs = [r for r in idx.runs(effect, units, used) if only is None or r[0] in only]
+    runs = [r for r in idx.runs(effect, units, used, forced) if only is None or r[0] in only]
     if not runs:
         return Plan(effect, "no library run")
 
@@ -345,28 +421,48 @@ def make_plan(idx, effect, only=None):
     by_addr = {addr: name for name, (addr, _) in own.items()}
     plan.live = {m["asm"]: by_addr.get(int(m["addr"], 16), m["name"]) for m in members}
 
-    # Counts for effect_params.h, from this effect's own allocators.
-    params_path = os.path.join(ROOT, "include", "effect", "params", effect, "effect_params.h")
-    if any(lib_includes_params(r[0]) for r in runs) and not os.path.exists(params_path):
-        counts = {}
-        for lib, name in (("lib/emitteralloc", "EFFECT_EMITTER_COUNT"), ("lib/particlealloc", "EFFECT_PARTICLE_COUNT")):
-            _, ref = idx.reference(lib)
-            h = masked_hash(ref[0]["asm"])
-            for m in members:
-                if masked_hash(m["asm"]) == h:
-                    for line in F.parse_function(os.path.join(ASM_ROOT, m["asm"]))[2]:
-                        mm = re.match(r"slti \$v0,\$s0,(0x[0-9A-Fa-f]+|\d+)$", line)
-                        if mm:
-                            counts[name] = int(mm.group(1), 0)
-                            break
-                    break
-        if all(n in counts for n in PARAMS_NAMES):
-            plan.params = counts
-        else:
-            for r in runs:
-                if lib_includes_params(r[0]):
-                    plan.dropped.append((r[0], "needs counts this overlay doesn't show"))
-            runs = [r for r in runs if not lib_includes_params(r[0])]
+    # What each library file reads from effect_params.h: the ring sizes come
+    # from this effect's own allocators, anything else from the overlay whose
+    # form of the file this one matches.
+    have = params_defines(effect)
+    counts = {}
+    for lib, name in (("lib/emitteralloc", "EFFECT_EMITTER_COUNT"), ("lib/particlealloc", "EFFECT_PARTICLE_COUNT")):
+        if not idx.libs[lib]:
+            continue
+        _, ref = idx.reference(lib)
+        h = masked_hash(ref[0]["asm"])
+        for m in members:
+            if masked_hash(m["asm"]) == h:
+                for line in F.parse_function(os.path.join(ASM_ROOT, m["asm"]))[2]:
+                    mm = re.match(r"slti \$v0,\$s0,(0x[0-9A-Fa-f]+|\d+)$", line)
+                    if mm:
+                        counts[name] = "0x%X" % int(mm.group(1), 0)
+                        break
+                break
+    wanted = {}
+    fits = []
+    for run in runs:
+        theirs = params_defines(run[4])
+        mine = {}
+        missing = None
+        for name in sorted(lib_params(run[0])):
+            value = counts.get(name) if name in PARAMS_NAMES else theirs.get(name)
+            if name in have and run[0] in [f[0] for f in forced]:
+                continue
+            if name in have or name in wanted:
+                if value is not None and int(have.get(name) or wanted.get(name), 0) != int(value, 0):
+                    missing = "%s is already %s here" % (name, have.get(name) or wanted.get(name))
+            elif value is None:
+                missing = "needs %s, which this overlay doesn't show" % name
+            else:
+                mine[name] = value
+        if missing:
+            plan.dropped.append((run[0], missing))
+            continue
+        wanted.update(mine)
+        fits.append(run)
+    runs = fits
+    plan.params = wanted or None
 
     # Names the library C refers to, mapped to this overlay's addresses. A
     # library file whose names would clash with what the overlay already has,
@@ -376,8 +472,8 @@ def make_plan(idx, effect, only=None):
     kept = []
     rodata_of = {}
     for run in runs:
-        lib, i, n, _ = run
-        ref_effect, ref = idx.reference(lib)
+        lib, i, n, _, ref_effect = run
+        ref = idx.libs[lib][ref_effect]
         ref_syms = read_symbols(os.path.join(ROOT, "config", "symbols.%s.txt" % ref_effect))
         mine = {}
         problem = None
@@ -404,8 +500,8 @@ def make_plan(idx, effect, only=None):
                     if not pm:
                         problem = "jump table %s is named %s here" % (rn, tn)
                         break
-                    if ro_start is None:
-                        ro_start = int(pm.group(1), 16) - vram
+                    at = int(pm.group(1), 16) - vram
+                    ro_start = at if ro_start is None else min(ro_start, at)
                     continue
                 if rn == tn or rn in taken:
                     continue
@@ -445,7 +541,7 @@ def make_plan(idx, effect, only=None):
     # Pieces: every C file in order, with the units that hold a run cut around it.
     unit_off = {n: o for o, n in text}
     in_run = {}
-    for lib, i, n, _ in runs:
+    for lib, i, n, _, _ in runs:
         for j in range(i, i + n):
             in_run[j] = lib
     pieces = []
@@ -509,7 +605,14 @@ def make_plan(idx, effect, only=None):
                 if ro < at:
                     return Plan(effect, "jump tables overlap")
                 if ro > at:
-                    new_tail.append((at, "bin", name if at == o else "%s_%04X" % (effect, at)))
+                    # Rodata comes before data, so only alignment may sit in between.
+                    target = re.search(r"target_path: (\S+)", block).group(1)
+                    with open(os.path.join(ROOT, target), "rb") as f:
+                        f.seek(at)
+                        gap = f.read(ro - at)
+                    if ro - at >= 8 or any(gap):
+                        return Plan(effect, "the jump table of %s isn't next to the overlay's rodata" % lib)
+                    new_tail.append((at, "pad", None))
                 new_tail.append((ro, ".rodata", lib))
                 at = ro + size
             if inside:
@@ -834,11 +937,20 @@ def apply_plan(plan):
     if plan.params:
         d = os.path.join(ROOT, "include", "effect", "params", effect)
         os.makedirs(d, exist_ok=True)
-        with open(os.path.join(d, "effect_params.h"), "w") as f:
-            f.write("#ifndef EFFECT_PARAMS_H\n#define EFFECT_PARAMS_H\n\n")
-            f.write("#define EFFECT_EMITTER_COUNT 0x%X\n" % plan.params["EFFECT_EMITTER_COUNT"])
-            f.write("#define EFFECT_PARTICLE_COUNT 0x%X\n" % plan.params["EFFECT_PARTICLE_COUNT"])
-            f.write("\n#endif /* EFFECT_PARAMS_H */\n")
+        path = os.path.join(d, "effect_params.h")
+        defines = ["#define %s %s" % kv for kv in plan.params.items()]
+        if os.path.exists(path):
+            with open(path) as f:
+                lines = f.read().rstrip("\n").split("\n")
+            at = max(i for i, l in enumerate(lines) if l.startswith("#endif"))
+            while at > 0 and not lines[at - 1].strip():
+                at -= 1
+            lines[at:at] = defines
+            text = "\n".join(lines) + "\n"
+        else:
+            text = "#ifndef EFFECT_PARAMS_H\n#define EFFECT_PARAMS_H\n\n%s\n\n#endif /* EFFECT_PARAMS_H */\n" % "\n".join(defines)
+        with open(path, "w") as f:
+            f.write(text)
     return None
 
 
@@ -879,10 +991,10 @@ def build(effect):
     return r.returncode == 0 and "MATCH!" in r.stdout, warnings
 
 
-def convert(idx, effect):
+def convert(idx, effect, forced=()):
     """Apply an overlay's plan and keep what still matches: first every
     library file at once, then one at a time."""
-    plan = make_plan(idx, effect)
+    plan = make_plan(idx, effect, None, forced)
     if plan.reason:
         return {"effect": effect, "skip": plan.reason}
     libs = [r[0] for r in plan.runs]
@@ -892,7 +1004,7 @@ def convert(idx, effect):
     baseline = []
 
     def attempt(only):
-        p = make_plan(idx, effect, only)
+        p = make_plan(idx, effect, only, forced)
         if p.reason:
             return p.reason
         snap = snapshot(effect)
@@ -937,7 +1049,13 @@ def main():
     ap.add_argument("effects", nargs="*")
     ap.add_argument("--asm-root", default=ROOT,
                     help="directory holding the asm/ tree groups.json was made from")
+    ap.add_argument("--run", action="append", default=[], metavar="LIB@ADDRESS",
+                    help="with one effect: take the functions from ADDRESS on as this library "
+                         "file without comparing the code (the first overlay to use a new form of it)")
     args = ap.parse_args()
+    forced = [(r.split("@")[0], int(r.split("@")[1], 16)) for r in args.run]
+    if forced and len(args.effects) != 1:
+        ap.error("--run needs exactly one effect")
     global ASM_ROOT
     ASM_ROOT = os.path.abspath(args.asm_root)
     P.ASM_ROOT = ASM_ROOT
@@ -947,14 +1065,14 @@ def main():
     done = []
     for e in effects:
         if args.cmd == "convert":
-            r = convert(idx, e)
+            r = convert(idx, e, forced)
             print(json.dumps(r))
             sys.stdout.flush()
             if r.get("libs"):
                 done.append(e)
                 total += r["functions"]
             continue
-        plan = make_plan(idx, e)
+        plan = make_plan(idx, e, None, forced)
         if plan.reason:
             print(json.dumps({"effect": e, "skip": plan.reason}))
             continue
