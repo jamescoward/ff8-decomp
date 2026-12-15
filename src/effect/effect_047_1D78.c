@@ -3,6 +3,7 @@
  * @brief Curse
  */
 #include "common.h"
+#include "effect/effect_047_1D78.h"
 
 INCLUDE_ASM("asm/ovl/effect_047/nonmatchings/effect_047_1D78", func_801A1D78);
 

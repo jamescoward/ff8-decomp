@@ -1,0 +1,12 @@
+{
+ "asm/ovl/effect_060/nonmatchings/effect_060_B444/effectTrailAim": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "fable",
+  "notes": [
+   "Fills entries 1 to 5 of the draw list's trail array with 16.16 fixed-point points. It gets each point either by copying the SVECTOR that D_801AF71C points to (when the draw list's unk024 is 2) or by calling func_800B3960 on the battle effect slot with 0xF1 or 0xF0, and uses the slot's unk024 and unk03C for two of the vy values. It is called from effectDrawScriptStart."
+  ],
+  "status": "matched",
+  "updated": "2026-12-15"
+ }
+}
