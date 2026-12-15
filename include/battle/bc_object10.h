@@ -35,7 +35,7 @@ typedef struct {
 
 typedef struct func_800B8A98_Node {
     /** 0x00 */ struct func_800B8A98_Node *unk0;
-    /** 0x04 */ s32 unk4;
+    /** 0x04 */ s32 unk4; // a func_800B8754_entry pointer, kept as the integer the list functions pass around
 } func_800B8A98_Node;
 
 typedef struct func_800B88A0_arg0 {

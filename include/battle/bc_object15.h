@@ -138,7 +138,7 @@ void func_800C922C(struct BattleEffectSlot *arg0, func_800C90D0_arg3 *arg1);
 void func_800C9424(struct BattleEffectSlot *arg0, s32 arg1);
 
 /** @brief Load the GTE matrices a prim at @p pos is emitted through. */
-MATRIX *func_800C96E4(SVECTOR *pos, s32 scale, s32 angle);
+MATRIX *func_800C96E4(SVECTOR *pos, s32 scale, s32 arg2);
 
 /**
  * @brief Draw one frame of a sprite animation into @p ot.

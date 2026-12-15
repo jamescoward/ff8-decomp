@@ -385,13 +385,9 @@ IMPLICIT storeGpuPacket src/tripletriad/be_object4.c # including btl_anim_packet
 IMPLICIT sumItemQuantities src/field/fe_object7.c # no header declares it yet
 IMPLICIT write src/btl_anim.c # no header declares it yet
 IMPLICIT writeCardBlock src/memcard.c # no header declares it yet
-NPARAMS func_800A5F24 src/battle/bc_object18.c src/battle/bc_object3.c # bc_object18.c declares its callees locally and keeps its own copy of D_80103420_Struct; untangling it from bc_object17.h comes first
-PARAM func_800D3044 src/battle/bc_object18.c src/battle/bc_object17.c 1 # bc_object18.c declares its callees locally and keeps its own copy of D_80103420_Struct; untangling it from bc_object17.h comes first
-PARAM func_800D422C include/battle/bc_object17.h src/battle/bc_object18.c 1 # bc_object18.c declares its callees locally and keeps its own copy of D_80103420_Struct; untangling it from bc_object17.h comes first
 PARAM openFirstFileRetry src/menu/menusav/menusav.c src/btl_anim.c 3 # the memory card wrappers in btl_anim.c pass pointers as s32; retyping them changes a dozen callers and callees at once
 PARAM readCardCreate src/menu/menusav/menusav.c src/btl_anim.c 2 # the memory card wrappers in btl_anim.c pass pointers as s32; retyping them changes a dozen callers and callees at once
 PARAM readCardCreate src/menu/menusav/menusav.c src/btl_anim.c 3 # the memory card wrappers in btl_anim.c pass pointers as s32; retyping them changes a dozen callers and callees at once
 PARAM readCardFileSync src/menu/menusav/menusav.c src/btl_anim.c 2 # the memory card wrappers in btl_anim.c pass pointers as s32; retyping them changes a dozen callers and callees at once
 PARAM readCardFileSync src/menu/menusav/menusav.c src/btl_anim.c 3 # the memory card wrappers in btl_anim.c pass pointers as s32; retyping them changes a dozen callers and callees at once
 PARAM writeCardSector src/menu/menusav/menusav.c src/btl_anim.c 2 # the memory card wrappers in btl_anim.c pass pointers as s32; retyping them changes a dozen callers and callees at once
-RETURN func_800D2F14 src/battle/bc_object18.c src/battle/bc_object17.c # bc_object18.c declares its callees locally and keeps its own copy of D_80103420_Struct; untangling it from bc_object17.h comes first

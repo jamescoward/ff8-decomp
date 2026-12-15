@@ -51,9 +51,9 @@ IMPLICIT resolveKernelPtr src/battle/bc_object9.c # no prototype in scope; the s
 RETURN applyButtonRemapTranslation src/field/fe_object1.c src/input/button_remap.c # input/button_remap.h's u16 prototype makes the caller mask the argument and the result, which changes the code
 RETURN applyButtonRemapTranslation src/tripletriad/be_object4.c src/input/button_remap.c # input/button_remap.h's u16 prototype makes the caller mask the argument and the result, which changes the code
 RETURN applyButtonRemapTranslation src/world/we_object3.c src/input/button_remap.c # input/button_remap.h's u16 prototype makes the caller mask the argument and the result, which changes the code
-RETURN getDiscId include/intro.h src/cdrom.c # declaring the definition's 8 or 16 bit return type makes the callers extend the result again, which changes the code (docs/port-requests.md R17)
-RETURN getFieldTextSpeed include/world/we_object1.h src/283B0.c # declaring the definition's 8 or 16 bit return type makes the callers extend the result again, which changes the code (docs/port-requests.md R17)
-RETURN getGfAvailabilityMask include/gf.h src/gamestate.c # declaring the definition's 8 or 16 bit return type makes the callers extend the result again, which changes the code (docs/port-requests.md R17)
+RETURN getDiscId include/intro.h src/cdrom.c # declaring the definition's 8 or 16 bit return type makes the callers extend the result again, which changes the code (docs/port-requests.md R18)
+RETURN getFieldTextSpeed include/world/we_object1.h src/283B0.c # declaring the definition's 8 or 16 bit return type makes the callers extend the result again, which changes the code (docs/port-requests.md R18)
+RETURN getGfAvailabilityMask include/gf.h src/gamestate.c # declaring the definition's 8 or 16 bit return type makes the callers extend the result again, which changes the code (docs/port-requests.md R18)
 WIDE applyButtonRemapTranslation src/field/fe_object1.c src/input/button_remap.c 1 # input/button_remap.h's u16 prototype makes the caller mask the argument and the result, which changes the code
 WIDE applyButtonRemapTranslation src/tripletriad/be_object4.c src/input/button_remap.c 1 # input/button_remap.h's u16 prototype makes the caller mask the argument and the result, which changes the code
 WIDE applyButtonRemapTranslation src/world/we_object3.c src/input/button_remap.c 1 # input/button_remap.h's u16 prototype makes the caller mask the argument and the result, which changes the code

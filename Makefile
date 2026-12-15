@@ -176,8 +176,10 @@ full:
 	$(MAKE) build-assets
 	$(MAKE) verify
 
-# Assemble: .s -> .o
-$(BUILD_DIR)/%.o: %.s
+# Handwritten asm: only the hasm subsegments of config/ff8.yaml (HASM_SRCS, from binaries.mk)
+# are assembled from src/. These rules name their objects, so they win over the C rule for a
+# unit that also has a .c for the native port.
+$(patsubst %.s,$(BUILD_DIR)/%.o,$(HASM_SRCS)): $(BUILD_DIR)/%.o: %.s
 	@mkdir -p $(dir $@)
 	$(AS) $(ASFLAGS) -o $@ $<
 
@@ -194,6 +196,14 @@ $(BUILD_DIR)/%.o: %.c $$(call nonmatching_changed,$$*.c,$$@)
 		cat $(BUILD_DIR)/$(*F).s | $(MASPSX) $(if $(filter $<,$(O0_SRCS)),$(PSYQ40_MASPSXFLAGS),$(PSYQ41_MASPSXFLAGS)) $(call expand_div,$(TARGET),$<) --run-assembler $(ASFLAGS) $(AS_DEPFLAGS) -o $@) && \
 	$(write_dep) && $(write_flags)
 
+# Assemble splat's output: .s -> .o. This comes after the C rule, so a .s next to a .c never
+# replaces the C, and a .s under src/ that is not hasm is refused.
+not_hasm = $(if $(filter src/%,$(1)),$(error $(1) is not a hasm subsegment in $(SPLAT_CONF), and only those are assembled from src/))
+$(BUILD_DIR)/%.o: %.s
+	$(call not_hasm,$<)
+	@mkdir -p $(dir $@)
+	$(AS) $(ASFLAGS) -o $@ $<
+
 # Link: all .o files -> ELF
 $(ELF): $(LD_SCRIPT)
 	@mkdir -p $(dir $@)
@@ -206,23 +216,23 @@ $(BUILT_EXE): $(ELF)
 # Build everything (main + overlays)
 build: $(BUILT_EXE) build-overlays
 
-# Build and compare SHA1 against originals (main + overlays).
+# Build and compare SHA1 against the sha1 config/ff8.yaml pins for each binary
+# (main + overlays), so a changed file under original/ can't make a build pass.
 # Builds each overlay; any build failure or SHA1 mismatch fails the target.
-# The name/built/original triples go through a file rather than being expanded
+# The name/built/sha1 triples go through a file rather than being expanded
 # into the recipe: inline, several hundred overlays exceed the kernel's 128 KB
 # limit on a single shell argument and make dies with "Argument list too long".
 VERIFY_LIST := $(BUILD_DIR)/verify.list
 
 verify: $(BUILT_EXE) $(foreach ovl,$(OVERLAYS),build-$(ovl))
 	@mkdir -p $(BUILD_DIR)
-	$(file >$(VERIFY_LIST),$(MAIN) $(BUILT_EXE) $(TARGET))
-	$(foreach ovl,$(OVERLAYS),$(file >>$(VERIFY_LIST),$(notdir $($(ovl)_TARGET)) $($(ovl)_BIN) $($(ovl)_TARGET)))
+	$(file >$(VERIFY_LIST),$(MAIN) $(BUILT_EXE) $($(MAIN)_SHA1))
+	$(foreach ovl,$(OVERLAYS),$(file >>$(VERIFY_LIST),$(notdir $($(ovl)_TARGET)) $($(ovl)_BIN) $($(ovl)_SHA1)))
 	@FAIL=0; \
 	printf "%-20s  %-40s  %-40s  %s\n" "Name" "Expected" "Actual" "State"; \
 	printf "%-20s  %-40s  %-40s  %s\n" "--------------------" "----------------------------------------" "----------------------------------------" "--------"; \
-	while read -r NAME BUILT ORIG; do \
+	while read -r NAME BUILT O; do \
 		B=$$(sha1sum "$$BUILT" | cut -d' ' -f1); \
-		O=$$(sha1sum "$$ORIG" | cut -d' ' -f1); \
 		if [ "$$B" = "$$O" ]; then \
 			printf "%-20s  %s  \033[32m%s\033[0m  \033[32m%s\033[0m\n" "$$NAME" "$$O" "$$B" "Match"; \
 		else \
@@ -301,7 +311,7 @@ split-$(1): splat-config
 
 # An object's path is the binary's build_path plus the source path, whatever
 # directory that source lives in -- so these two rules need no per-overlay paths.
-$$($(1)_DIR)/%.o: %.s
+$$(patsubst %.s,$$($(1)_DIR)/%.o,$$(HASM_SRCS)): $$($(1)_DIR)/%.o: %.s
 	@mkdir -p $$(dir $$@)
 	$$(AS) $$(ASFLAGS) -o $$@ $$<
 
@@ -314,6 +324,11 @@ $$($(1)_DIR)/%.o: %.c $$$$(call nonmatching_changed,$$$$*.c,$$$$@)
 		$$(PSYQ41_CC1) -quiet $$(CC_FLAGS) $$($(1)_DIR)/$$(*F).i -o $$($(1)_DIR)/$$(*F).s && \
 		cat $$($(1)_DIR)/$$(*F).s | $$(MASPSX) $$(PSYQ41_MASPSXFLAGS) $$(call expand_div,$(1),$$<) --run-assembler $$(ASFLAGS) $$(AS_DEPFLAGS) -o $$@) && \
 	$$(write_dep) && $$(write_flags)
+
+$$($(1)_DIR)/%.o: %.s
+	$$(call not_hasm,$$<)
+	@mkdir -p $$(dir $$@)
+	$$(AS) $$(ASFLAGS) -o $$@ $$<
 
 $$($(1)_DIR)/assets/%.o: assets/%.bin
 	@mkdir -p $$(dir $$@)
@@ -331,7 +346,7 @@ build-$(1): $$($(1)_BIN)
 verify-$(1): $$($(1)_BIN)
 	@echo "Verifying $(notdir $$($(1)_TARGET))..."
 	@BUILT=$$$$(sha1sum $$($(1)_BIN) | cut -d' ' -f1) && \
-	ORIG=$$$$(sha1sum $$($(1)_TARGET) | cut -d' ' -f1) && \
+	ORIG=$$($(1)_SHA1) && \
 	echo "  Original: $$$$ORIG" && \
 	echo "  Built:    $$$$BUILT" && \
 	if [ "$$$$BUILT" = "$$$$ORIG" ]; then \

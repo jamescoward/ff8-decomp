@@ -213,7 +213,27 @@ Until then: the port is built with `-fno-aggressive-loop-optimizations` (`port/M
 flexible array member (`entries[]`) would make the flag unnecessary if the PS1 compiler takes it;
 otherwise a `VAR_ARRAY` macro that is `1` for the PS1 and empty for the port would do.
 
-## R14. Locals the original reads before setting them
+## R14. Battle functions that use a value the original never set
+
+These match, so the original does the same, and a native build of the C is free to do something
+else. Each site has a comment saying so:
+
+| Function | File | What is unset |
+|---|---|---|
+| `func_800B8A98` | `src/battle/bc_object10.c` | the return value, when the node before the one asked for is the last in its list |
+| `func_800B6764` | `src/battle/bc_object10.c` | `handler`, written through when `unk2` is neither 0x3EA nor 0x3EB |
+| `func_800C8E54` | `src/battle/bc_object15.c` | `slot` and `vec`, stored in the new entry when `unkE` is not 1 to 4 |
+| `func_800B8564` | `src/battle/bc_object10.c` | returns the address of `unk8` in a NULL entry when the list is full (after `SystemError`) |
+| `func_800D15B4` | `src/battle/bc_object17.c` | returns the address of `unk8` in a NULL entry when the list is full |
+
+The last two are marked `PSX_NULLABLE`. On the PS1 the first three read whatever the register or
+stack slot held.
+
+Until then: the port builds them as they are. It should give the first three a defined value (0
+and NULL) under its own guard if a trace ever shows the unset path taken, and treat the small
+address the last two return as "no entry".
+
+## R15. Locals the original reads before setting them
 
 These come from the portability baselines (`config/portability/arg_check.txt`), not from the
 port's build. Each function has a local that some path never sets. On the PS1 the value is
@@ -237,7 +257,7 @@ port and is empty for the PS1 would let the C say so; compiling the port's copie
 
 Until then: the port reads whatever its compiler left there.
 
-## R15. Calls that pass fewer arguments than the function takes
+## R16. Calls that pass fewer arguments than the function takes
 
 The callers have no prototype in scope, so the PS1 compiler accepts these, and the missing
 arguments are leftover registers. Passing a value changes the output:
@@ -251,7 +271,7 @@ arguments are leftover registers. Passing a value changes the output:
 Until then: the port's callers pass whatever is on their stack or in their registers. A patch in
 `port/config/patches.txt` that passes 0 would make them defined.
 
-## R16. `func_8009D864` returns the -1 it compared against
+## R17. `func_8009D864` returns the -1 it compared against
 
 `func_8009D864` (`src/world/we_object2.c`) is `void`, but its callers read `$v0`: the result of
 `getDialogChoice` when the slot is active, and otherwise the -1 the function loaded to test the
@@ -261,7 +281,7 @@ slot. No C form that returns -1 was found that keeps the match
 Until then: the port's callers read an undefined value. The port needs the function to return
 `getDialogChoice`'s result, or -1 for an inactive slot.
 
-## R17. Narrow types seen as `int`
+## R18. Narrow types seen as `int`
 
 - `applyButtonRemapTranslation` takes and returns `u16` (`include/input/button_remap.h`).
   `src/field/fe_object1.c`, `src/tripletriad/be_object4.c` and `src/world/we_object3.c` declare it
@@ -279,7 +299,7 @@ a narrow argument or result undefined gives the caller garbage there.
 Until then: nothing guards these. Building the listed callers with the definition's prototype in
 the port would.
 
-## R18. Enum size on the 3DS
+## R19. Enum size on the 3DS
 
 `port/Makefile` builds the 3DS target with `arm-none-eabi-gcc` and no `-fno-short-enums`. If that
 compiler makes an enum as small as its values allow, a struct field, global or parameter of an

@@ -11,7 +11,8 @@ reason. Fix new findings in the C instead of adding them to the baseline, and re
 line once its finding is fixed.
 
 The checks that read the asm need a built tree. --source-only skips them, for runs without the
-disc; they are skipped anyway when nothing is built. --bin limits them to one binary (and the
+disc. Without it, a tree with nothing built fails the run, so a missing build can't pass for
+a clean one. --bin limits them to one binary (and the
 ones it loads), which is much faster with every effect overlay built; the agent loop uses it for
 the binary it works on. --all lists every finding, baselined or not, and doesn't fail.
 """
@@ -40,10 +41,13 @@ def main():
     ap.add_argument("--all", action="store_true", help="list every finding, ignoring the baselines")
     args = ap.parse_args()
 
-    built = bool(common.built_binaries())
+    if not args.source_only and not common.built_binaries():
+        print("portability checks failed: nothing is built, so the checks that read the asm "
+              "can't run. Build first (make verify), or pass --source-only.")
+        return 1
     failed = []
     for name, needs_build in CHECKS:
-        if needs_build and (args.source_only or not built):
+        if needs_build and args.source_only:
             print("%s: skipped, needs a built tree" % name)
             continue
         argv = [] if args.all else ["--baseline"]

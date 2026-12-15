@@ -27,10 +27,11 @@ over defaults. Paths are resolved relative to the working directory.
 Usage: gen_splat_config.py CONFIG --out TEMPLATE [--make FILE] [--check]
   --out    where to write each generated config, as a path template containing
            {name}, for example build/splat/{name}.yaml
-  --make   also write a make fragment defining <name>_TARGET, <name>_YAML,
-           <name>_LD, <name>_ELF and <name>_DIR for each binary plus
-           SPLAT_BINARIES listing them all, so a Makefile can use the same
-           paths this config gives splat instead of deriving its own
+  --make   also write a make fragment defining <name>_TARGET, <name>_SHA1,
+           <name>_YAML, <name>_LD, <name>_ELF and <name>_DIR for each binary plus
+           SPLAT_BINARIES listing them all and HASM_SRCS listing the source of
+           every hasm subsegment, so a Makefile can use the same paths this
+           config gives splat instead of deriving its own
   --check  regenerate and exit non-zero if any output file would change
 """
 import argparse
@@ -66,6 +67,18 @@ def expand(entry, defaults):
     }
 
 
+def hasm_sources(cfg):
+    """The handwritten asm files of one binary: its hasm subsegments, under src_path."""
+    out = []
+    for seg in cfg["segments"]:
+        if not isinstance(seg, dict):
+            continue
+        for sub in seg.get("subsegments", []):
+            if isinstance(sub, list) and len(sub) >= 3 and sub[1] == "hasm":
+                out.append("%s/%s.s" % (cfg["options"]["src_path"], sub[2]))
+    return out
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("config", help="compact multi-binary config to expand")
@@ -86,16 +99,19 @@ def main():
 
     changed = []
     make_lines = []
+    hasm = []
     for entry in binaries:
         cfg = expand(entry, defaults)
         opts = cfg["options"]
         make_lines += [
             f"{entry['name']}_TARGET := {opts['target_path']}",
+            f"{entry['name']}_SHA1 := {entry['sha1']}",
             f"{entry['name']}_YAML := {args.out.format(name=entry['name'])}",
             f"{entry['name']}_LD := {opts['ld_script_path']}",
             f"{entry['name']}_ELF := {opts['elf_path']}",
             f"{entry['name']}_DIR := {opts['build_path']}",
         ]
+        hasm += [path for path in hasm_sources(cfg) if path not in hasm]
         out_path = args.out.format(name=entry["name"])
         os.makedirs(os.path.dirname(out_path) or ".", exist_ok=True)
         text = yaml.safe_dump(cfg, sort_keys=False, default_flow_style=None)
@@ -109,6 +125,7 @@ def main():
     if args.make:
         make_lines.append("SPLAT_BINARIES := %s"
                           % " ".join(e["name"] for e in binaries))
+        make_lines.append("HASM_SRCS := %s" % " ".join(hasm))
         text = "# Generated from %s. Do not edit.\n%s\n" % (
             args.config, "\n".join(make_lines))
         old = open(args.make).read() if os.path.exists(args.make) else None
