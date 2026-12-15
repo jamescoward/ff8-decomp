@@ -1,0 +1,12 @@
+{
+ "asm/ovl/effect_061/nonmatchings/effect_061/effectMatrixIdentity": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "fable",
+  "notes": [
+   "Writes an identity transform into the MATRIX it is given: the three diagonal entries of the 3x3 rotation part are set to ONE (0x1000), the other six to 0, and the three translation components to 0. In this overlay it is called from the shared effect library code (effectEmitterSpawn, effectScatter, effectParticlePose)."
+  ],
+  "status": "matched",
+  "updated": "2026-12-15"
+ }
+}
