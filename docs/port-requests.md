@@ -270,8 +270,8 @@ Until then: the port's callers read an undefined value. The port needs the funct
 - Functions that return an 8 or 16 bit type are declared, or called with no prototype and so
   assumed, to return `int`: `getGfAvailabilityMask` (`include/gf.h`, `u16` in `src/gamestate.c`),
   `getDiscId` (`include/intro.h`, `s8` in `src/cdrom.c`), `getFieldTextSpeed`
-  (`include/world/we_object1.h`, `u16` in `src/283B0.c`), and the implicit calls
-  `narrow_args.py` lists as RETURN.
+  (`include/world/we_object1.h`, `u16` in `src/283B0.c`), and the calls with no prototype that
+  `tools/portability/narrow_args.py` lists as IMPLICIT with a narrow return type.
 
 On MIPS the callee widens the value in both directions. A compiler that leaves the upper bits of
 a narrow argument or result undefined gives the caller garbage there.
