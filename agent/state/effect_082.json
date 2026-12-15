@@ -1,0 +1,12 @@
+{
+ "asm/ovl/effect_082/nonmatchings/effect_082_B428/effectTrailAim": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "fable",
+  "notes": [
+   "Fills entries 1 to 5 of the draw list's trail array with 16.16 fixed-point points for the slot the draw list refers to. Each point comes from func_800B3960 (ids 0xF1 and 0xF0) or, when the draw list's unk024 is 2, from the SVECTOR that D_801AD454 points to; entry 1 takes its Y from the slot's unk024, entry 2 is entry 1 with Y zeroed, and entry 5 is entry 1 with Y from the slot's unk03C."
+  ],
+  "status": "matched",
+  "updated": "2026-12-15"
+ }
+}
