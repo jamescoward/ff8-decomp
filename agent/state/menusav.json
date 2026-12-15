@@ -1,0 +1,20 @@
+{
+ "asm/ovl/menusav/nonmatchings/menusav/func_801E7268": {
+  "attempts": 0,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-10",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Matched in a hint round after the batch's byte match failed review (casts, bare numbers, prototypes). Opens the title menu's NEW GAME / CONTINUE screen: registers the menu task, resets config state, loads the save-menu overlay and centres the title from the wider of the two labels."
+  ],
+  "status": "matched",
+  "updated": "2026-12-10"
+ }
+}
