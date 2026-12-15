@@ -1,0 +1,81 @@
+ok   src/battle/bc_object10.c func_800B4BAC: 600/600 trials agree, 7 paths, 74% of the original's instructions ran
+ok   src/battle/bc_object10.c func_800B724C: 255/255 trials agree (345 skipped: the original faulted or hit the step limit), 30 paths, 64% of the original's instructions ran
+ok   src/battle/bc_object10.c func_800B97D8: 586/586 trials agree (14 skipped: the original faulted or hit the step limit), 20 paths, 57% of the original's instructions ran
+ok   src/battle/bc_object10.c func_800B9BF8: 500/500 trials agree (100 skipped: the original faulted or hit the step limit), 4 paths, 90% of the original's instructions ran
+ok   src/battle/bc_object10.c func_800BA2D0: 519/519 trials agree (81 skipped: the original faulted or hit the step limit), 5 paths, 88% of the original's instructions ran
+ok   src/battle/bc_object11.c func_800BCA3C: 460/460 trials agree (140 skipped: the original faulted or hit the step limit), 8 paths, 87% of the original's instructions ran
+ok   src/battle/bc_object11.c func_800BCF6C: 87/87 trials agree (513 skipped: the original faulted or hit the step limit), 39 paths, 100% of the original's instructions ran
+ok   src/battle/bc_object12.c func_800C112C: 488/488 trials agree (112 skipped: the original faulted or hit the step limit), 4 paths, 30% of the original's instructions ran
+ok   src/battle/bc_object12.c func_800C15EC: 487/487 trials agree (113 skipped: the original faulted or hit the step limit), 4 paths, 31% of the original's instructions ran
+ok   src/battle/bc_object14.c func_800C675C: 600/600 trials agree, 16 paths, 100% of the original's instructions ran
+DIFF src/battle/bc_object15.c func_800C8D0C: 182/184 trials agree (416 skipped: the original faulted or hit the step limit), 16 paths, 100% of the original's instructions ran
+    trial 44: args ['0x0', '0xa0000001', '0xa0000002', '0xa0000003']: 2 memory bytes differ, first at 0000002C: orig 0, C None
+    trial 409: args ['0x0', '0xa0000001', '0xa0000002', '0xa0000003']: 2 memory bytes differ, first at 0000002C: orig 0, C None
+ok   src/battle/bc_object16.c func_800CEDF8: 600/600 trials agree, 1 paths, 100% of the original's instructions ran
+ok   src/battle/bc_object16.c func_800CEFA0: 368/368 trials agree (232 skipped: the original faulted or hit the step limit), 4 paths, 100% of the original's instructions ran
+ok   src/battle/bc_object16.c func_800CF164: 600/600 trials agree, 1 paths, 100% of the original's instructions ran
+ok   src/battle/bc_object16.c func_800CF1C0: 600/600 trials agree, 4 paths, 100% of the original's instructions ran
+ok   src/battle/bc_object16.c func_800CF33C: 600/600 trials agree, 5 paths, 100% of the original's instructions ran
+ok   src/battle/bc_object16.c func_800CF38C: 600/600 trials agree, 3 paths, 100% of the original's instructions ran
+ok   src/battle/bc_object17.c func_800D09F0: 600/600 trials agree, 8 paths, 88% of the original's instructions ran
+ok   src/battle/bc_object17.c func_800D13CC: 346/346 trials agree (254 skipped: the original faulted or hit the step limit), 16 paths, 45% of the original's instructions ran
+ok   src/battle/bc_object17.c func_800D1700: 600/600 trials agree, 4 paths, 100% of the original's instructions ran
+ok   src/battle/bc_object17.c func_800D17D8: 600/600 trials agree, 32 paths, 100% of the original's instructions ran
+ok   src/battle/bc_object17.c func_800D1A20: 600/600 trials agree, 15 paths, 98% of the original's instructions ran
+ok   src/battle/bc_object17.c func_800D1DAC: 368/368 trials agree (232 skipped: the original faulted or hit the step limit), 30 paths, 100% of the original's instructions ran
+ok   src/battle/bc_object17.c func_800D1E74: 368/368 trials agree (232 skipped: the original faulted or hit the step limit), 54 paths, 100% of the original's instructions ran
+ok   src/battle/bc_object17.c func_800D1F70: 368/368 trials agree (232 skipped: the original faulted or hit the step limit), 35 paths, 100% of the original's instructions ran
+ok   src/battle/bc_object17.c func_800D2044: 368/368 trials agree (232 skipped: the original faulted or hit the step limit), 35 paths, 100% of the original's instructions ran
+ok   src/battle/bc_object17.c func_800D2134: 517/517 trials agree (83 skipped: the original faulted or hit the step limit), 3 paths, 100% of the original's instructions ran
+ok   src/battle/bc_object17.c func_800D22C8: 372/372 trials agree (228 skipped: the original faulted or hit the step limit), 11 paths, 100% of the original's instructions ran
+ok   src/battle/bc_object17.c func_800D26C4: 246/246 trials agree (354 skipped: the original faulted or hit the step limit), 16 paths, 96% of the original's instructions ran
+ok   src/battle/bc_object17.c func_800D2F14: 600/600 trials agree, 5 paths, 100% of the original's instructions ran
+ok   src/battle/bc_object18.c func_800D33F8: 600/600 trials agree, 112 paths, 100% of the original's instructions ran
+ok   src/battle/bc_object18.c func_800D3EE8: 600/600 trials agree, 2 paths, 100% of the original's instructions ran
+ok   src/battle/bc_object18.c func_800D3F78: 600/600 trials agree, 2 paths, 100% of the original's instructions ran
+ok   src/battle/bc_object18.c func_800D4038: 600/600 trials agree, 2 paths, 100% of the original's instructions ran
+ok   src/battle/bc_object18.c func_800D5580: 600/600 trials agree, 14 paths, 100% of the original's instructions ran
+ok   src/battle/bc_object18.c func_800D568C: 510/510 trials agree (90 skipped: the original faulted or hit the step limit), 78 paths, 100% of the original's instructions ran
+ok   src/battle/bc_object18.c func_800D5840: 600/600 trials agree, 26 paths, 99% of the original's instructions ran
+ok   src/battle/bc_object18.c func_800D5B3C: 600/600 trials agree, 1 paths, 100% of the original's instructions ran
+DIFF src/battle/bc_object18.c func_800D5E48: 596/600 trials agree, 329 paths, 100% of the original's instructions ran
+    trial 243: args ['0xa0000000', '0xa0000001', '0xa0000002', '0xa0000003']: call #5: orig ('D_10000', (2148544240, 3221226757, 3221226758, 3221226759)), C ('D_10000', (2148544240, 3, 3221226758, 3221226759))
+    trial 299: args ['0xa0000000', '0xa0000001', '0xa0000002', '0xa0000003']: call #4: orig ('func_8009B270', (2148544260, 3221226501)), C ('func_8009B270', (2148544260, 7))
+    trial 475: args ['0xa0000000', '0xa0000001', '0xa0000002', '0xa0000003']: call #0: orig ('_MACRO_INC_GUARD', (2148544120, 2684354561, 2684354562, 2684354563)), C ('_MACRO_INC_GUARD', (2148544120, 0, 2684354562, 2684354563))
+    trial 517: args ['0xa0000000', '0xa0000001', '0xa0000002', '0xa0000003']: call #0: orig ('_MACRO_INC_GUARD', (2148544160, 2684354561, 2684354562, 2684354563)), C ('_MACRO_INC_GUARD', (2148544160, 13, 2684354562, 2684354563))
+ok   src/battle/bc_object18.c func_800D5F98: 600/600 trials agree, 58 paths, 100% of the original's instructions ran
+ok   src/battle/bc_object18.c func_800D60A0: 600/600 trials agree, 3 paths, 100% of the original's instructions ran
+ok   src/battle/bc_object18.c func_800D60F4: 600/600 trials agree, 82 paths, 100% of the original's instructions ran
+ok   src/battle/bc_object18.c func_800D6938: 600/600 trials agree, 1 paths, 100% of the original's instructions ran
+ok   src/battle/bc_object19.c func_800D6D00: 600/600 trials agree, 1 paths, 100% of the original's instructions ran
+ok   src/battle/bc_object19.c func_800D6F10: 600/600 trials agree, 1 paths, 100% of the original's instructions ran
+ok   src/battle/bc_object19.c func_800D71DC: 372/372 trials agree (228 skipped: the original faulted or hit the step limit), 8 paths, 96% of the original's instructions ran
+ok   src/battle/bc_object19.c func_800D85B4: 600/600 trials agree, 5 paths, 100% of the original's instructions ran
+ok   src/battle/bc_object19.c func_800D8AB0: 600/600 trials agree, 1 paths, 100% of the original's instructions ran
+ok   src/battle/bc_object19.c func_800D8CB4: 600/600 trials agree, 3 paths, 100% of the original's instructions ran
+ok   src/battle/bc_object19.c func_800D8EAC: 600/600 trials agree, 1 paths, 100% of the original's instructions ran
+ok   src/battle/bc_object20.c func_800DA778: 574/574 trials agree (26 skipped: the original faulted or hit the step limit), 11 paths, 90% of the original's instructions ran
+ok   src/battle/bc_object20.c func_800DADB4: 295/295 trials agree (305 skipped: the original faulted or hit the step limit), 72 paths, 100% of the original's instructions ran
+ok   src/battle/bc_object20.c func_800DB1BC: 435/435 trials agree (165 skipped: the original faulted or hit the step limit), 5 paths, 100% of the original's instructions ran
+ok   src/battle/bc_object20.c func_800DBCBC: 600/600 trials agree, 7 paths, 86% of the original's instructions ran
+ok   src/battle/bc_object20.c func_800DBF9C: 600/600 trials agree, 3 paths, 100% of the original's instructions ran
+ok   src/battle/bc_object20.c func_800DC030: 600/600 trials agree, 1 paths, 100% of the original's instructions ran
+ok   src/battle/bc_object20.c func_800DC0CC: 588/588 trials agree (12 skipped: the original faulted or hit the step limit), 11 paths, 66% of the original's instructions ran
+ok   src/battle/bc_object20.c func_800DC41C: 600/600 trials agree, 14 paths, 100% of the original's instructions ran
+ok   src/battle/bc_object20.c func_800DC9E4: 462/462 trials agree (138 skipped: the original faulted or hit the step limit), 82 paths, 100% of the original's instructions ran
+ok   src/battle/bc_object20.c func_800DCAA0: 460/460 trials agree (140 skipped: the original faulted or hit the step limit), 205 paths, 100% of the original's instructions ran
+ok   src/battle/bc_object21.c func_800DD28C: 600/600 trials agree, 127 paths, 91% of the original's instructions ran
+ok   src/battle/bc_object21.c func_800DDF98: 483/483 trials agree (117 skipped: the original faulted or hit the step limit), 2 paths, 100% of the original's instructions ran
+ok   src/battle/bc_object21.c func_800DEC6C: 600/600 trials agree, 1 paths, 100% of the original's instructions ran
+DIFF src/battle/bc_object21.c func_800DF16C: 453/600 trials agree, 77 paths, 99% of the original's instructions ran
+    trial 1: args ['0xa0000000', '0xa0000001', '0xa0000002', '0xa0000003']: 1 memory bytes differ, first at 80103191: orig 2, C 1
+    trial 4: args ['0xa0000000', '0xa0000001', '0xa0000002', '0xa0000003']: 1 memory bytes differ, first at 80103191: orig 2, C None
+    trial 15: args ['0xa0000000', '0xa0000001', '0xa0000002', '0xa0000003']: 1 memory bytes differ, first at 80103191: orig 2, C None
+    trial 20: args ['0xa0000000', '0xa0000001', '0xa0000002', '0xa0000003']: 1 memory bytes differ, first at 80103191: orig 2, C None
+    trial 26: args ['0xa0000000', '0xa0000001', '0xa0000002', '0xa0000003']: 1 memory bytes differ, first at 80103191: orig 2, C 1
+ok   src/battle/bc_object21.c func_800E01C8: 600/600 trials agree, 1 paths, 100% of the original's instructions ran
+ok   src/battle/bc_object22.c func_800E075C: 368/368 trials agree (232 skipped: the original faulted or hit the step limit), 1 paths, 100% of the original's instructions ran
+ok   src/battle/bc_object22.c func_800E0A5C: 600/600 trials agree, 1 paths, 100% of the original's instructions ran
+ok   src/battle/bc_object22.c func_800E1640: 600/600 trials agree, 1 paths, 100% of the original's instructions ran
+ok   src/battle/bc_object22.c func_800E173C: 600/600 trials agree, 2 paths, 100% of the original's instructions ran
+equiv: 69 functions, 3 differ or failed

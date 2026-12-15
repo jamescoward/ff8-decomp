@@ -8,6 +8,35 @@ Everything below was done in private built copies of the tree under the session'
 what is pushed counts. A fresh container gets a built tree with
 `bash tools/agent/setup-cloud.sh`.
 
+## Picking this up in a new session
+
+A new session starts on `main` and will not see this file unless it is told to. Start it with:
+
+> Read `HANDOFF.md` on branch `claude/session-notes` (`git fetch origin claude/session-notes &&
+> git show origin/claude/session-notes:HANDOFF.md`) and carry on from "Next, in order".
+
+Then:
+
+1. Run `bash tools/agent/setup-cloud.sh` to get the disc and a verified build (needs the
+   environment's R2 variables; about 15 minutes).
+2. Look at what landed since this note: `git log --oneline cfc00d4..origin/main`, the open pull
+   requests, and `git log origin/main..origin/<branch>` for each branch in the table below.
+   Work that was not pushed is gone; redo it from the lists here.
+3. Give each job its own copy of the built tree (`cp -a`), so parallel jobs don't share a
+   working directory or a build.
+
+What this note does not hold: the reviewers' full reports (the lists below are condensed from
+them, with the file and line references kept), and the reports of the two reviews that had not
+finished. If those two never reported, run them again: the planted-bug test of
+`tools/portability/equiv.py` (mutate NON_MATCHING C and see what the tool passes), and the
+review of `config/portability/` (try to fix sampled baseline entries with the match kept, and
+look for native-build hazards no checker covers).
+
+`handoff/` on this branch has the reviewers' scratch scripts: `handoff/gates/` reproduces the
+lint and driver evasions (they expect a worktree at a path set in each script), and
+`handoff/nm-read/equiv2.py` is `equiv.py` with the trial seed mixed into the value an external
+call returns, with its results over the 69 functions.
+
 ## Work in flight
 
 | Job | Branch | State when this was written |
