@@ -2568,14 +2568,23 @@
   "updated": "2026-11-28"
  },
  "asm/ovl/battle/nonmatchings/bc_object20/func_800DA650": {
-  "attempts": 1,
-  "best_diff": 4,
-  "model": "deepseek-v4.1-flash",
-  "notes": [
-   "The target gives the accumulator `s0` and loop index `s1`, but the straightforward `if (width < w) width = w;` gives the reverse and 15 instructions differ. A ternary assignment fixes the allocation but emits `move v1,s0` plus a reversed branch, leaving 4 instructions different."
+  "attempts": 2,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": 4,
+    "date": "2026-12-15",
+    "status": "matched"
+   }
   ],
-  "status": "stuck",
-  "updated": "2026-11-29"
+  "model": "fable",
+  "notes": [
+   "The target gives the accumulator `s0` and loop index `s1`, but the straightforward `if (width < w) width = w;` gives the reverse and 15 instructions differ. A ternary assignment fixes the allocation but emits `move v1,s0` plus a reversed branch, leaving 4 instructions different.",
+   "Takes the bitwise OR of D_80103160 and D_80103162, and for each index 3 to 6 whose bit is set, measures the first-line width of the string D_80103010[i].unk00 with getFirstLineWidth and keeps the largest. It then adds 18, clears the lowest bit, raises the result to at least 108 and stores it in arg0->unk10."
+  ],
+  "status": "matched",
+  "updated": "2026-12-15"
  },
  "asm/ovl/battle/nonmatchings/bc_object20/func_800DA778": {
   "attempts": 3,

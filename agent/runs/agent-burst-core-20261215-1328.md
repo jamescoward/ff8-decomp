@@ -1,0 +1,5 @@
+# Agent run agent-burst-core-20261215-1328
+
+| date | key | tier | size | model(s) | diff runs | hint given | best diff | result | review rejections | lint errors | notes |
+|------|-----|------|------|----------|-----------|------------|-----------|--------|-------------------|-------------|-------|
+| 2026-12-15 | asm/ovl/battle/nonmatchings/bc_object20/func_800DA650 | 2 battle | 0xc8 | fable | 24 | yes | 0 | matched | 2 | 0 | Takes the bitwise OR of D_80103160 and D_80103162, and for each index 3 to 6 whose bit is set, measures the first-line width of the string D_80103010[i].unk00 with getFirstLineWidth and keeps the largest. It then adds 18, clears the lowest bit, raises the result to at least 108 and stores it in arg0->unk10. commit 7acc31f. review: The `do { } while (0)` around the width rounding exists only to steer register allocation. A comment says so and the function is otherwise plain, so it is acceptable, though a later pass could try to remove it.. cost: pi $2.1042, review $0.7279 |
