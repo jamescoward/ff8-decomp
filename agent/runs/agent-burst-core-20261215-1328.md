@@ -12,3 +12,33 @@
 | 2026-12-15 | asm/ovl/battle/nonmatchings/bc_object9/func_800B44D8 | 2 battle | 0x448 | fable | 8 | yes | 0 | stuck | 1 | 0 | Not stuck. `make verify` reports Match for all 224 built binaries, but `make verify EFFECTS=all` could not run here: it stops at "No rule to make target build/splat/effect_006.ovl.ld", which needs the `make split` I am not allowed to run, so the driver has to do the all-effects build for the battle.h change. cost: pi $3.7973, review $0.6717 |
 | 2026-12-15 | asm/ovl/battle/nonmatchings/bc_object12/func_800C02D4 | 2 battle | 0x4ac | fable | 8 | yes | 0 | stuck | 1 | 0 | Not stuck. This round only fixed the review points. (1) Both unrelated comment hunks in bc_object10.c are reverted; its diff is now only the removal of the local `extern s16 D_800F1A1C`. (2) `D_800F1A1C` stays `u16` in bc_object10.h: bc_object10.c's only user (func_800B7C48) stores 0 to it with `sh`, so the sign doesn't affect it, and every reader in the asm (func_800C02D4, func_800C197C) loads it with `lhu`. bc_object10.c has the same 2 warnings as before (both at line 747, `ApplyMatrixLV`), and bc_object12.c and bc_object10.h have none. (3) `FUNC_800C02D4_UNK_F1` and `FUNC_800C02D4_ANGLE_800` are gone; the function now uses the existing `FUNC_800C0FD4_UNK_F1` and `FUNC_800C0DB0_ANGLE_800`. `FUNC_800C02D4_UNK_F0` stays because bc_object12.c has no other `_F0` name; the only ones are private to bc_object9.c (`FUNC_800B3960_UNK_F0`) and bc_object11.c (`FUNC_800BD658_UNK_F0`, a different meaning). `tools/agent/lint.py` reports 0 errors, 0 warnings. cost: pi $2.6027, review $0.6438 |
 | 2026-12-15 | asm/ovl/battle/nonmatchings/bc_object14/func_800C4B78 | 2 battle | 0x1f8 | fable | 2 | yes | 0 | stuck | 2 | 0 | Not stuck. Both flagged warnings are in older code in bc_object10.c that this change only touched to remove a duplicate extern; the original really leaves both variables unset, so each flagged line now carries a comment saying so and the C is unchanged. cost: pi $3.2479, review $0.8441 |
+
+## Run summary
+
+Burst batch, core lane, started from 67fac4f; main was merged in twice. A usage limit stopped
+the run for about 90 minutes.
+
+Port progress: the host program was built and run from the disc for 420 seconds (NEW GAME
+chosen at the title menu). It was still running at the end and reached no function without C,
+so `agent/traces/host_boot.txt` is unchanged and lists none. Every function tried here is on
+the port's path through the emulator traces or the link's list.
+
+10 attempts on 8 functions, all by fable. Matched 4: func_800DA650 and func_800D4134 (both
+stuck in earlier runs), func_800B921C (0x2FC, stuck before) and func_800C4D70 (0x418).
+NON_MATCHING 1: func_800D674C, a `$gp` scratchpad function that cannot match. Stuck 3, each
+with C that already compiles to the original bytes but ran out of rounds on review or the
+warning check: func_800ACF84 (0x520, two attempts), func_800B44D8 (0x448), func_800C02D4
+(0x4AC) and func_800C4B78 (0x1F8). By size: under 0x100, 2 of 2 matched; 0x100 to 0x300, 1 of
+2; larger, 1 of 4.
+
+Why rounds were lost: prototypes kept in the .c file where including the owner's header
+changes another function's code (func_800ACF84), host-compiler warnings in older functions of
+a file the change touched, and duplicate externs. Later batches give these workers five rounds
+instead of three.
+
+func_800C4D70 named a padding byte in `BattleEffectSlot` (include/battle.h, `unk082`), which
+every effect overlay includes: make split EFFECTS=all and make verify EFFECTS=all report Match
+for all 369 targets.
+
+Cost: workers $42.81, review $6.49; $9.86 per function that went in.
+make full: Match.
