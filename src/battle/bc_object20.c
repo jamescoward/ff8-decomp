@@ -14,6 +14,7 @@
 #include "battle/bc_object10.h"
 #include "battle/bc_object9.h"
 #include "ui/icon.h"
+#include "ui/text.h"
 
 extern s32 D_80103050;
 extern s32 D_80103054;
@@ -51,6 +52,9 @@ extern u16 D_80103168;
 #define FUNC_800DC0CC_FLAG_04_SHIFT 4
 #define FUNC_800DC0CC_FLAG_04_1 1
 #define FUNC_800DC0CC_FLAG_04_3 3
+
+#define FUNC_800DA650_WIDTH_PADDING 18
+#define FUNC_800DA650_MIN_WIDTH 108
 
 typedef struct {
     /** 0x00 */ u8 unk00[32];
@@ -308,7 +312,31 @@ u16 func_800DA62C(s32 arg0) {
     return D_80103162;
 }
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object20", func_800DA650);
+void func_800DA650(D_80103248_entry *arg0) {
+    u32 width;
+    s32 i;
+    s32 mask;
+    u32 w;
+
+    width = 0;
+    mask = D_80103160 | D_80103162;
+    for (i = 3; i < 7; i++) {
+        if ((mask >> i) & 1) {
+            w = getFirstLineWidth(D_80103010[i].unk00);
+            if (width < w) {
+                width = w;
+            }
+        }
+    }
+    // The do-while is needed for the match: it changes which registers hold width and i.
+    do {
+        width = ((width + FUNC_800DA650_WIDTH_PADDING) >> 1) << 1;
+        if (width < FUNC_800DA650_MIN_WIDTH) {
+            width = FUNC_800DA650_MIN_WIDTH;
+        }
+    } while (0);
+    arg0->unk10 = width;
+}
 
 /**
  * @brief Check if bit 15 of a halfword at offset 0x1C is clear.
