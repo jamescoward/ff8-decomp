@@ -646,7 +646,8 @@ def check_match(item, baselines):
                   "--bin", item["binary"], "-v"], stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
         if eq.returncode:
             problems.append("tools/portability/equiv.py finds the C behaving differently from "
-                            "the asm:\n%s" % eq.stdout)
+                            "the asm, or its trials too thin to say (`weak`: see its docstring, "
+                            "Evidence):\n%s" % eq.stdout)
     hosted = new_host_warnings(changed_paths())
     if hosted:
         problems.append("a modern compiler warns about a missing return or a variable used "

@@ -84,13 +84,19 @@ Accept a `NON_MATCHING` block only if all of these hold:
 - You've read the C against the asm and believe it behaves the same: same calls with the same
   arguments, same stores, same control flow, same return value. The driver puts the
   function's asm in the reviewer's prompt for this.
-- It compiles with `make verify-<binary> NON_MATCHING=1` (the build will mismatch; it must
-  compile and link).
-- `python3 tools/portability/equiv.py <file> --func <function>` reports every trial agreeing.
-  It runs the asm and the C side by side from the same random states and compares their calls,
-  stores and return value. If it reports a difference, check the addresses it names against the
-  asm before rejecting: its docstring lists the known false positives.
-- The normal build still matches, because the `#else` keeps the `INCLUDE_ASM`.
+- It compiles with `make build-<binary> NON_MATCHING=1` (it must compile and link).
+- After that, `make verify-<binary>` still matches, because the `#else` keeps the `INCLUDE_ASM`.
+  Run it before the next step: equiv.py takes the original from the built ELF, and refuses to
+  run on a `NON_MATCHING=1` build, which holds the C instead.
+- `python3 tools/portability/equiv.py <file> --func <function>` reports `ok`: every trial
+  agrees and the evidence isn't weak. It runs the asm and the C side by side from the same
+  random states and compares their calls, their stores (also at the time of each call) and the
+  return value. If it reports a difference, check the addresses it names against the asm before
+  rejecting: its docstring lists the known false positives. If it reports `weak` (too few
+  trials ran, too little of the function ran in five or more trials, or every trial took one
+  path), the agreement says little: accept the block only after reading every path the trials
+  didn't take against the asm, and add its line to `config/portability/equiv.txt` with the
+  numbers equiv.py printed as the reason.
 
 A `port_c` function (on the native port's path, and large or stuck before; see
 `agent/worker.md`) needs only the worker's short matching attempt, not the full budget or a
