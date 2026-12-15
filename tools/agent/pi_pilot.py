@@ -260,7 +260,7 @@ def build(binaries, sources, target="verify", flags=()):
         if os.path.exists(full):
             os.utime(full)
     if "main" in binaries or len(binaries) > WIDE_BUILD:
-        cmd = ["make", "-j2", target]
+        cmd = ["make", "-j2", "--output-sync=target", target]
     else:
         cmd = ["make"] + ["%s-%s" % (target, b) for b in binaries]
     r = run(cmd + list(flags), stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
@@ -278,6 +278,56 @@ def warning_counts(output):
     for path in re.findall(r"^((?:src|include)/\S+?):\d+: warning", output, re.M):
         counts[path] = counts.get(path, 0) + 1
     return counts
+
+
+HOST_WARNING_RE = re.compile(r"^(\S+?):(\d+):\d+: warning: (.*)$", re.M)
+
+
+def host_warnings(path, text=None):
+    """What a modern compiler says about missing returns and variables used before they are
+    set, as [(line, message)]. The PS1 compiler doesn't warn about either, and a native build
+    of such code behaves differently from the original. `text` replaces the file's contents,
+    to ask about another version of it. Returns None when clang isn't installed."""
+    if not shutil.which("clang"):
+        return None
+    cmd = ["clang", "-target", "mipsel-unknown-linux-gnu", "-std=gnu89", "-fsyntax-only",
+           "-DPERMUTER", "-nostdinc", "-Iinclude", "-Wno-everything", "-Wreturn-type",
+           "-Wuninitialized", "-Wsometimes-uninitialized", "-ferror-limit=0"]
+    m = re.match(r"(effect_\d+)", os.path.basename(path))
+    if m and os.path.isdir(os.path.join(ROOT, "include", "effect", "params", m.group(1))):
+        cmd.append("-Iinclude/effect/params/" + m.group(1))
+    found = []
+    for define in ([], ["-DNON_MATCHING"]):
+        if text is None:
+            r = run(cmd + define + [path], capture_output=True)
+        else:
+            r = run(cmd + define + ["-x", "c", "-"], input=text, capture_output=True)
+        for _, line, message in HOST_WARNING_RE.findall(r.stderr):
+            if (int(line), message) not in found:
+                found.append((int(line), message))
+    return found
+
+
+def new_host_warnings(paths):
+    """The host compiler's warnings the change adds to the C files in `paths`, leaving out a
+    line that carries a comment (which is where the code says the original does this too)."""
+    out = []
+    for path in paths:
+        full = os.path.join(ROOT, path)
+        if not (path.startswith("src/") and path.endswith(".c") and os.path.exists(full)):
+            continue
+        now = host_warnings(path)
+        if not now:
+            continue
+        old = run(["git", "show", "HEAD:" + path], capture_output=True)
+        before = [m for _, m in host_warnings(path, old.stdout) or []] if old.returncode == 0 else []
+        lines = open(full, errors="replace").read().splitlines()
+        for line, message in now:
+            if message in before:
+                before.remove(message)
+            elif not re.search(r"//|/\*", lines[line - 1] if line <= len(lines) else ""):
+                out.append("%s:%d: %s" % (path, line, message))
+    return out
 
 
 def originals_stamp():
@@ -597,6 +647,11 @@ def check_match(item, baselines):
         if eq.returncode:
             problems.append("tools/portability/equiv.py finds the C behaving differently from "
                             "the asm:\n%s" % eq.stdout)
+    hosted = new_host_warnings(changed_paths())
+    if hosted:
+        problems.append("a modern compiler warns about a missing return or a variable used "
+                        "before it is set. Fix the C; if the original really does this, say "
+                        "so in a comment on that line:\n" + "\n".join(hosted))
     port_cmd = ["python3", "tools/portability/run.py"]
     if binaries == [item["binary"]]:
         port_cmd += ["--bin", item["binary"]]
