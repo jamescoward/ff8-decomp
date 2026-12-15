@@ -28,5 +28,15 @@
   ],
   "status": "matched",
   "updated": "2026-11-28"
+ },
+ "asm/ovl/effect_022/nonmatchings/effect_022/func_801A8C14": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "fable",
+  "notes": [
+   "Opcode handler in the table used by func_801A8CF4. It sets the entity's unk063 to 1, spawns a task of 0x8C bytes from the pool D_801E40F8 that runs func_801A8ACC with the entity as owner, then advances the entity's pc by one."
+  ],
+  "status": "matched",
+  "updated": "2026-12-15"
  }
 }
