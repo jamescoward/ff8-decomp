@@ -1,0 +1,12 @@
+{
+ "asm/ovl/effect_014/nonmatchings/effect_014_72C0/effectBuildMeshPacket": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "fable",
+  "notes": [
+   "Reserves a 0x68-byte record on the effect stack, fills it from the particle (mesh stream, flags 0x30 when step->unk03A is 0, colour and depth weight with flags 0xC0 when particle->unk1CE is non-zero, and a fixed set of 0 and 0x100 halfwords), then calls func_801A5228 with it and the ordering table from D_800FA5E8, storing the result in g_effectPrimCursor. With one copy it loads the particle matrix into the GTE once; otherwise it does so for each copy after writing that copy's offset into the matrix translation, and finally releases the stack record."
+  ],
+  "status": "matched",
+  "updated": "2026-12-15"
+ }
+}
