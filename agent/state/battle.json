@@ -1231,14 +1231,24 @@
   "updated": "2026-12-03"
  },
  "asm/ovl/battle/nonmatchings/bc_object14/func_800C4B78": {
-  "attempts": 2,
-  "model": "mimo-v2.6-flash",
+  "attempts": 3,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-15",
+    "status": "stuck"
+   }
+  ],
+  "model": "fable",
   "notes": [
    "out of time before round 3",
-   "out of time before round 3"
+   "out of time before round 3",
+   "Not stuck. Both flagged warnings are in older code in bc_object10.c that this change only touched to remove a duplicate extern; the original really leaves both variables unset, so each flagged line now carries a comment saying so and the C is unchanged."
   ],
   "status": "stuck",
-  "updated": "2026-12-03"
+  "updated": "2026-12-15"
  },
  "asm/ovl/battle/nonmatchings/bc_object14/func_800C4D70": {
   "attempts": 1,
