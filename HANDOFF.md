@@ -51,12 +51,16 @@ The owner wants the rest of this week's quota spent on decompiling. Until the we
 - Scheduled task "ff8-decomp decomp burst end" fires once at 16:35 Vietnam time on Wednesday:
   the session finishes, turns the regular relay back on and turns the wake-up off.
 
+- Session "ff8-decomp decomp burst: Opus stand-in" (`session_01NmtTNeBZDmx1DU3cp7vTai`, Opus)
+  is woken every two hours from midnight by "ff8-decomp decomp burst Opus stand-in wake-up"
+  (`trig_01HNiChvuqjDaVR5c9VXFuyT`). It works only while the Fable session is stopped by a
+  usage limit, and turns its own wake-up off after the end.
+
 If the burst session never did its end steps, do them by hand: enable the relay, disable the
 wake-up.
 
-Pull requests: #101 (fixes) merged. #98 (`equiv.py`), #99 (baselines), #100 (dedup library
-links) and #102 (Claude-model workers in the driver) are open and waiting on CI; merge each
-when green.
+Pull requests: #98 (`equiv.py`), #99 (baselines), #100 (dedup library links) and #101 (fixes)
+are merged. #102 (Claude-model workers in the driver) is waiting on CI; merge it when green.
 
 ## Work in flight
 
