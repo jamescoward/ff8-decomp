@@ -37,6 +37,27 @@ lint and driver evasions (they expect a worktree at a path set in each script), 
 `handoff/nm-read/equiv2.py` is `equiv.py` with the trial seed mixed into the value an external
 call returns, with its results over the 69 functions.
 
+## Decomp burst (set up 2026-12-15, ends Wed 2026-12-16 17:00 Vietnam time)
+
+The owner wants the rest of this week's quota spent on decompiling. Until the weekly reset:
+
+- The regular loop's scheduled task, "ff8-decomp agent loop relay"
+  (`trig_01TtgK3kwz7dN3TnM3CheExc`), is paused.
+- Session "ff8-decomp decomp burst" (`session_01NmtTNdZCwW3VHfEnXiF4tN`, Fable) orchestrates the
+  `core` and `effects` lanes through `tools/agent/pi_pilot.py`, choosing the worker model per
+  function (`opencode-go/deepseek-v4.1-flash`, or `claude/fable` once #102 is merged).
+- Scheduled task "ff8-decomp decomp burst wake-up" (`trig_0165iGeQZFwUonXpDjPsd2aS`) sends it
+  its instructions every two hours from 23:00 Vietnam time, so it restarts after a usage limit.
+- Scheduled task "ff8-decomp decomp burst end" fires once at 16:35 Vietnam time on Wednesday:
+  the session finishes, turns the regular relay back on and turns the wake-up off.
+
+If the burst session never did its end steps, do them by hand: enable the relay, disable the
+wake-up.
+
+Pull requests: #101 (fixes) merged. #98 (`equiv.py`), #99 (baselines), #100 (dedup library
+links) and #102 (Claude-model workers in the driver) are open and waiting on CI; merge each
+when green.
+
 ## Work in flight
 
 | Job | Branch | State when this was written |
