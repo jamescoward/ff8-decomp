@@ -1,6 +1,6 @@
 /**
  * @file effect_042_C810.c
- * @brief Shoot: rotation helpers and the scaled model renderer.
+ * @brief Shoot
  */
 #include "common.h"
 
