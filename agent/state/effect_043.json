@@ -1,0 +1,12 @@
+{
+ "asm/ovl/effect_043/nonmatchings/effect_043_5FA4/effectEmitterStep": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Steps an emitter for one frame: if it has not been set up yet it runs setup and marks it initialized, then runs the owner-following or sliding step depending on its kind, calls another helper, increments its frame counter, and runs the remaining helper. It is called from the emitter stepping loop."
+  ],
+  "status": "matched",
+  "updated": "2026-12-15"
+ }
+}
