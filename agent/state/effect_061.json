@@ -8,5 +8,15 @@
   ],
   "status": "matched",
   "updated": "2026-12-15"
+ },
+ "asm/ovl/effect_061/nonmatchings/effect_061/effectMatrixRotY": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "fable",
+  "notes": [
+   "Takes a scratch block from func_800B3698, fills it with the sine and cosine of the angle and a rotation matrix about the Y axis built from them, multiplies the caller's matrix by it in place with gte_MulMatrix0, and releases the block with func_800B36B8. It is called from the overlay's lib code (effectEmitterSpawn, effectScatter, effectParticlePose)."
+  ],
+  "status": "matched",
+  "updated": "2026-12-15"
  }
 }
