@@ -1,4 +1,14 @@
 {
+ "asm/ovl/effect_243/nonmatchings/effect_243/func_801A64F4": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "fable",
+  "notes": [
+   "Reads the s16 at index 1 of the record that D_801CCF7C points to and advances D_801CCF7C by that many bytes. The `u8 *` cast is needed because the add is unscaled, and it carries a short comment saying so."
+  ],
+  "status": "matched",
+  "updated": "2026-12-15"
+ },
  "asm/ovl/effect_243/nonmatchings/effect_243/func_801A703C": {
   "attempts": 1,
   "best_diff": 0,
