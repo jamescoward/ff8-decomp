@@ -227,7 +227,16 @@ void func_801A3874(void) {
 
 INCLUDE_ASM("asm/ovl/effect_244/nonmatchings/effect_244", func_801A387C);
 
-INCLUDE_ASM("asm/ovl/effect_244/nonmatchings/effect_244", func_801A3978);
+void func_801A3978(void) {
+    D_801CCF78_Struct *temp = D_801CCF78;
+    s32 val52 = temp->unk52;
+    s32 val56 = temp->unk56;
+    s32 val5A = temp->unk5A;
+
+    temp->unk8C = val52;
+    temp->unk8E = val56;
+    temp->unk90 = val5A;
+}
 
 void func_801A39A0(void) {
 }
