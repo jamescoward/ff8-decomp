@@ -173,6 +173,27 @@ typedef struct {
     u8 unk1;
 } ST_D_800C5984;
 
+typedef struct {
+    /* 0x00 */ u16 unk0;
+    /* 0x02 */ u16 unk2;
+    /* 0x04 */ u16 unk4;
+    /* 0x06 */ u16 unk6;
+} D_800C5928_Struct;
+
+typedef struct {
+    /* 0x00 */ u16 unk0;
+    /* 0x02 */ u16 unk2;
+} D_800D2130_Struct;
+
+typedef struct {
+    /* 0x00 */ u16 unk0;
+    /* 0x02 */ u16 unk2;
+} D_800D2290_Struct;
+
+#define D_800C5968_KIND_COUNT 64
+#define D_800C5968_ENTRY_COUNT 4
+#define D_800C5968_EMPTY -1
+
 /* world globals (we_object7) */
 extern s32 D_800C4D2C;
 extern s32 D_800C4D40;
@@ -212,6 +233,11 @@ extern s32 D_800C5D54;
  */
 extern u8 *D_800C976C;
 extern ST_D_800C5984 D_800C5984[];
+extern D_800C5928_Struct D_800C5928[];
+extern s8 D_800C5968[D_800C5968_KIND_COUNT][D_800C5968_ENTRY_COUNT];
+extern D_800D2130_Struct D_800D2130[];
+extern D_800D2290_Struct D_800D2290[];
+extern u8 D_800DD668;
 extern u16 D_800C5C44[];
 extern s32 D_800C97A4;
 extern s32 D_800C9878;
@@ -328,14 +354,13 @@ extern SlotEntry      D_800DBFB8[];       /**< Battle/world slot table (stride 0
  * array keep working.
  *
  * @note @c actorMode was previously written as running all the way to
- *       0x65; @ref func_800A568C reads a signed halfword at 0x46, so the
- *       array is capped there. Where it really ends is still unknown —
- *       nothing indexes it yet.
+ *       0x65; @ref func_800A568C reads a signed halfword at 0x46.
  */
 typedef struct {
     /* 0x00 */ u8  opParam;           /**< Set from script opcode @c param. */
     /* 0x01 */ u8  pad01;
-    /* 0x02 */ u8  actorMode[0x46 - 0x02]; /**< Per-actor mode byte. */
+    /* 0x02 */ u8  actorMode[0x06 - 0x02]; /**< Per-actor mode byte. */
+    /* 0x06 */ u8  unk6[0x46 - 0x06];
     /* 0x46 */ s16 regionMask;        /**< Bit @c i enables world region @c i. */
     /* 0x48 */ u8  pad48[0x66 - 0x48];
     /* 0x66 */ u8  flags;             /**< Bit flags (bits 0x20, 0x40 used). */

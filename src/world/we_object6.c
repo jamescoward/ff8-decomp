@@ -4,6 +4,9 @@
 #include "world/we_object10.h"
 #include "psxsdk/libc.h"
 
+#define FUNC_800AEEB0_LIST_LEN 64
+#define FUNC_800AEEB0_LIST_END 0xFF
+
 extern SlotEntry D_800C5B5C[];
 extern u8 D_800D243F;
 
@@ -304,7 +307,44 @@ INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object6", func_800AE518);
 
 INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object6", func_800AEB58);
 
-INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object6", func_800AEEB0);
+void func_800AEEB0(WorldFlags *arg0, D_800D2290_Struct *arg1, D_800D2130_Struct *arg2, s8 *arg3) {
+    s32 i;
+    s32 j;
+    s32 outIndex;
+    u8 kind;
+    s32 signedKind;
+
+    D_800DD668 = 0;
+    outIndex = 0;
+    for (i = 0; i < FUNC_800AEEB0_LIST_LEN; i++) {
+        kind = arg0->unk6[i];
+        if (kind == FUNC_800AEEB0_LIST_END) {
+            return;
+        }
+        if (kind < D_800C5968_KIND_COUNT) {
+            arg3[D_800DD668] = kind;
+            signedKind = (s8)kind; // The signed copy is only for the match; kind is below 64.
+            for (j = 0; j < D_800DD668; j++) {
+                if (arg3[j] == signedKind) {
+                    // A goto matches here; a found flag or a second test of j does not.
+                    goto next;
+                }
+            }
+            for (j = 0; j < D_800C5968_ENTRY_COUNT; j++) {
+                if (D_800C5968[signedKind][j] == D_800C5968_EMPTY) {
+                    break;
+                }
+                arg1[outIndex].unk0 = D_800C5928[D_800C5968[signedKind][j]].unk0;
+                arg1[outIndex].unk2 = D_800C5928[D_800C5968[signedKind][j]].unk2;
+                arg2[outIndex].unk0 = D_800C5928[D_800C5968[signedKind][j]].unk4;
+                arg2[outIndex].unk2 = D_800C5928[D_800C5968[signedKind][j]].unk6;
+                outIndex++;
+            }
+        next:
+            D_800DD668++;
+        }
+    }
+}
 
 INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object6", func_800AF004);
 
