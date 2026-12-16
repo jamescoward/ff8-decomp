@@ -3,6 +3,12 @@
  * @brief Ultimecia Final Form Death
  */
 #include "common.h"
+#include "battle.h"
+#include "battle/bc_object9.h"
+
+s32 func_801B2100(s32 arg0);
+
+void func_801A1998(u16 *arg0, s32 arg1, s32 arg2);
 
 INCLUDE_ASM("asm/ovl/effect_077/nonmatchings/effect_077", func_801A0000);
 
@@ -119,7 +125,9 @@ INCLUDE_ASM("asm/ovl/effect_077/nonmatchings/effect_077", func_801A1950);
 
 INCLUDE_ASM("asm/ovl/effect_077/nonmatchings/effect_077", func_801A1998);
 
-INCLUDE_ASM("asm/ovl/effect_077/nonmatchings/effect_077", func_801A1A24);
+static void func_801A1A24(u16 *arg0, s32 arg1) {
+    func_801A1998(arg0, arg1, 0x100);
+}
 
 INCLUDE_ASM("asm/ovl/effect_077/nonmatchings/effect_077", func_801A1A44);
 
@@ -982,7 +990,9 @@ INCLUDE_ASM("asm/ovl/effect_077/nonmatchings/effect_077", func_801B1CDC);
 
 INCLUDE_ASM("asm/ovl/effect_077/nonmatchings/effect_077", func_801B1D48);
 
-INCLUDE_ASM("asm/ovl/effect_077/nonmatchings/effect_077", func_801B1E94);
+static void func_801B1E94(s32 arg0) {
+    func_801B2100(arg0);
+}
 
 INCLUDE_ASM("asm/ovl/effect_077/nonmatchings/effect_077", func_801B1EB4);
 

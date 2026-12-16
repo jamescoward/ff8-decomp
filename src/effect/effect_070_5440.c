@@ -3,6 +3,7 @@
  * @brief Shockwave Pulsar
  */
 #include "common.h"
+#include "effect/effect_070_5440.h"
 
 INCLUDE_ASM("asm/ovl/effect_070/nonmatchings/effect_070_5440", func_801A5440);
 
