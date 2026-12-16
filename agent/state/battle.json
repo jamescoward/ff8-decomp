@@ -2582,7 +2582,7 @@
   "updated": "2026-11-28"
  },
  "asm/ovl/battle/nonmatchings/bc_object18/func_800D636C": {
-  "attempts": 4,
+  "attempts": 5,
   "best_diff": 107,
   "hint_rounds": [
    {
@@ -2590,6 +2590,12 @@
     "best_before": 107,
     "date": "2026-12-16",
     "status": "skipped"
+   },
+   {
+    "best_after": 107,
+    "best_before": 107,
+    "date": "2026-12-16",
+    "status": "nonmatching"
    }
   ],
   "model": "fable",
@@ -2597,9 +2603,10 @@
    "The diff cannot reach 0 because every scratchpad access is $gp-relative in the original (lbu/lhu/sb at 0x12, 0x14, 0x1C, 0x20, 0x21, 0x2B, 0x2D off $gp) while the C materializes 0x1F800390 through getScratchAddr(0xE4); the rest of the difference is register allocation/scheduling plus one extra `sw z",
    "Every scratchpad access is $gp-relative in the original (0x12, 0x14, 0x1C, 0x20, 0x21, 0x2B, 0x2D off $gp), which C cannot produce through getScratchAddr(0xE4), so the 107-instruction diff is register allocation, scheduling and the scratchpad base; the C follows every asm path, call and store, and e",
    "for a person: blocked in round 2: The equiv.py gate cannot pass without a line in config/portability/equiv.txt, which I am not allowed to touch. The default 200-trial run reports \"weak ... 200/200 trials agree, 7 paths, 60% of the original's instructions ran, 40% in 5 or more trials (the floor is 80%)\"; that coverage is measured on the original asm (the 8 switch cases sit behind the step value), so no change to the C can raise it. With `--trials 20000` (seeds 1, 7 and 1000) it reports ok: 20000/20000 agree, 14 paths, 89% ran, 87% in 5 or more trials. A person has to decide whether to add: `battle func_800D636C src/battle/bc_object18.c # 200 trials ran, 7 paths, 60% of the instructions ran, 40% in 5 or more trials`. No match was attempted because every scratchpad access is $gp-relative; best_diff is the earlier attempt's figure.",
-   "Weak default equiv.py evidence (the switch cases sit behind the step value); a 20000-trial run agreed on every trial with 87% coverage, so it is baselined and can be tried again."
+   "Weak default equiv.py evidence (the switch cases sit behind the step value); a 20000-trial run agreed on every trial with 87% coverage, so it is baselined and can be tried again.",
+   "A per-frame step handler that func_800D674C registers through func_800D5C28 with index 2. It returns at once if func_800DD238 is non-zero, and unregisters itself (scratch byte 0x2D set to 4, 0x2B to -1, bit 4 of 0x1C cleared) if func_800D40EC no longer equals the signed byte at D_801032A0+4 or is negative. Otherwise it switches on the first word of D_801032A0 as a step number 0 to 7: step 0 opens something through func_800DC75C or func_800DC8B8 using the bytes of a BattleCommand, step 1 reads func_800DB280 and the scratch halfwords at 0x12/0x14 to move to step 2 or 5 or to back out, and the later steps queue an entry with func_800D3E58, call the func_800D5D08/5D84/5DD8 helpers and advance the step."
   ],
-  "status": "stuck",
+  "status": "nonmatching",
   "updated": "2026-12-16"
  },
  "asm/ovl/battle/nonmatchings/bc_object18/func_800D674C": {
