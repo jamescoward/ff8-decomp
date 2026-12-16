@@ -3,6 +3,7 @@
  * @brief BGH251F2 1st Turret Exploding
  */
 #include "common.h"
+#include "psxsdk/libetc.h"
 #include "psxsdk/libgte.h"
 #include "battle.h"
 #include "battle/bc_object9.h"
@@ -10,6 +11,7 @@
 #include "effect/effect_243.h"
 
 static void func_801A00DC(void);
+static void func_801A00F0(void);
 static void func_801A0214(void);
 static void func_801A0F3C(void);
 void func_801A1938(u16 *arg0, s32 arg1, s32 arg2);
@@ -31,7 +33,11 @@ static void func_801A00DC(void) {
     D_801CCF64->unk0 = 0x5C00;
 }
 
-INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A00F0);
+static void func_801A00F0(void) {
+    ResetCallback();
+    PadInit(0);
+    ResetGraph(0);
+}
 
 INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A0120);
 
