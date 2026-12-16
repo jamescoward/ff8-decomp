@@ -173,6 +173,30 @@ typedef struct {
     u8 unk1;
 } ST_D_800C5984;
 
+typedef struct {
+    /* 0x00 */ u16 unk0;
+    /* 0x02 */ u16 unk2;
+    /* 0x04 */ u16 unk4;
+    /* 0x06 */ u16 unk6;
+} D_800C5928_Struct;
+
+typedef struct {
+    /* 0x00 */ u16 unk0;
+    /* 0x02 */ u16 unk2;
+    /* 0x04 */ u16 unk4;
+    /* 0x06 */ s16 unk6;
+} D_800C5C44_Struct;
+
+typedef struct {
+    /* 0x00 */ u16 unk0;
+    /* 0x02 */ u16 unk2;
+} D_800D2130_Struct;
+
+typedef struct {
+    /* 0x00 */ u16 unk0;
+    /* 0x02 */ u16 unk2;
+} D_800D2290_Struct;
+
 /* world globals (we_object7) */
 extern s32 D_800C4D2C;
 extern s32 D_800C4D40;
@@ -212,7 +236,14 @@ extern s32 D_800C5D54;
  */
 extern u8 *D_800C976C;
 extern ST_D_800C5984 D_800C5984[];
-extern u16 D_800C5C44[];
+extern D_800C5928_Struct D_800C5928[];
+extern s8 D_800C5968[64][4];
+extern D_800D2130_Struct D_800D2130[];
+extern D_800D2290_Struct D_800D2290[];
+extern u8 D_800DD668;
+extern D_800C5C44_Struct D_800C5C44[];
+extern D_800C5C44_Struct D_800C5D44;
+extern D_800C5C44_Struct D_800C5D4C;
 extern s32 D_800C97A4;
 extern s32 D_800C9878;
 extern s16 D_800C987C;
@@ -288,6 +319,20 @@ extern CVECTOR        D_800DB0D0[3];    /**< Map-view HUD palette (copied from D
                                                @note func_800A8400 also sums stop 0's channels to
                                                centre the location-name banner; that use is not
                                                understood. */
+
+typedef struct {
+    /** 0x00 */ s32 unk0;
+    /** 0x04 */ s32 unk4;
+    /** 0x08 */ s32 unk8;
+    /** 0x0C */ u16 unkC;
+    /** 0x0E */ u8 unkE;
+    /** 0x0F */ u8 unkF;
+} D_800DC9B8_Struct;
+
+extern D_800DC9B8_Struct D_800DC9B8[];
+extern u8 D_800DCAB8;
+extern u8 D_800DCAB9;
+extern s8 D_800DCABA;
 /** Per-slot message/section key block. A slot holds @c WORLD_SLOT_NONE when
     it is unclaimed; @c func_800A610C also returns that when no section
     qualifies. */
@@ -314,14 +359,13 @@ extern SlotEntry      D_800DBFB8[];       /**< Battle/world slot table (stride 0
  * array keep working.
  *
  * @note @c actorMode was previously written as running all the way to
- *       0x65; @ref func_800A568C reads a signed halfword at 0x46, so the
- *       array is capped there. Where it really ends is still unknown —
- *       nothing indexes it yet.
+ *       0x65; @ref func_800A568C reads a signed halfword at 0x46.
  */
 typedef struct {
     /* 0x00 */ u8  opParam;           /**< Set from script opcode @c param. */
     /* 0x01 */ u8  pad01;
-    /* 0x02 */ u8  actorMode[0x46 - 0x02]; /**< Per-actor mode byte. */
+    /* 0x02 */ u8  actorMode[0x06 - 0x02]; /**< Per-actor mode byte. */
+    /* 0x06 */ u8  unk6[0x46 - 0x06];
     /* 0x46 */ s16 regionMask;        /**< Bit @c i enables world region @c i. */
     /* 0x48 */ u8  pad48[0x66 - 0x48];
     /* 0x66 */ u8  flags;             /**< Bit flags (bits 0x20, 0x40 used). */
@@ -402,6 +446,20 @@ typedef struct {
     u8  sel69;          /**< 0x69: 2-bit selector consumed when D_800C971C != 0. */
 } Entity;
 
+typedef struct {
+    /** 0x00 */ VECTOR pos;
+    /** 0x10 */ SVECTOR screen;
+    /** 0x18 */ s16 unk18;
+    /** 0x1A */ s16 yaw;
+    /** 0x1C */ s16 pitch;
+    /** 0x1E */ u8 pad1E[0x0E];
+    /** 0x2C */ s16 unk2C;
+    /** 0x2E */ s8 targetIdx;
+    /** 0x2F */ s8 status;
+    /** 0x30 */ s8 unk30;
+    /** 0x31 */ u8 pad31[0x03];
+} TrackEntry;
+
 /**
  * @brief Per-actor 36-byte state record indexed by actor id.
  *
@@ -413,10 +471,12 @@ typedef struct {
     /* 0x00 */ u8 pad00[2];
     /* 0x02 */ s8 unk02;            /**< Signed counter / clamp value. */
     /* 0x03 */ u8 unk03;            /**< Byte counter (range-checked against 1..2). */
-    /* 0x04 */ u8 pad04[0x1A];
+    /* 0x04 */ u8 pad04[0x14];
+    /* 0x18 */ TrackEntry *unk18;
+    /* 0x1C */ u8 pad1C[2];
     /* 0x1E */ s8 flag1E;           /**< -1 disables actor; otherwise active. */
     /* 0x1F */ s8 unk1F;            /**< Signed phase byte (-1, 0, 1). */
-    /* 0x20 */ u8 pad20[4];
+    /* 0x20 */ u32 unk20;
 } ActorRecord;                       /* 0x24 bytes */
 
 /**

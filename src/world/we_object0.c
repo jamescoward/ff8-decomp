@@ -101,12 +101,10 @@ extern u8     *D_800C9E74;
 extern u8     *D_800C9E78;
 extern s32     D_800C9E7C;
 extern s32    *D_800C9FEC;
-extern s32     D_800C9FF0[];
-extern s32     D_800D2130[];
+extern s8      D_800C9FF0[];
 extern s32    *D_800D2230;
 extern s32    *D_800D2268;
 extern s32     D_800D2270;
-extern s32     D_800D2290[];
 extern u8      D_800D23DC;   /**< Same byte as @c D_800D23D8[4]. */
 extern SVECTOR D_800D2450;
 extern s32    *D_800D245C;
@@ -174,7 +172,7 @@ s32 WorldMain(void)
         func_800AD698(&g_worldTransfer, D_800D23D8);
         func_80099C84();
         func_800B7240(g_worldTransfer.param.entrance.entranceIndex);
-        func_800AEEB0(D_800D23D8, D_800D2290, D_800D2130, D_800C9FF0);
+        func_800AEEB0((WorldFlags *)D_800D23D8, D_800D2290, D_800D2130, D_800C9FF0); // WorldMain's match needs D_800D23D8 as u8[].
         func_800A581C();
         loadImageScript(D_800C9FEC);
         loadImageScript(D_800D2268);
