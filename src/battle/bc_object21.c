@@ -198,6 +198,12 @@ typedef struct {
     /** 0x1A */ u8 unk1A[FUNC_800DE004_UNK1A_COUNT];
 } func_800DE004_arg0;
 
+typedef struct {
+    /** 0x00 */ u8 pad00[0x34];
+    /** 0x34 */ s16 unk34;
+    /** 0x36 */ s16 unk36;
+} func_800DFF80_scratch;
+
 static void func_800DDF98(func_800DDF98_arg0 *arg0);
 static TILE *func_800DD80C(u32 *arg0, TILE *arg1, u16 *arg2);
 static s32 func_800DE004(func_800DE004_arg0 *arg0);
@@ -897,7 +903,33 @@ void func_800DFEE0(s32 arg0, s32 arg1) {
     func_800D5D08(6, 3);
 }
 
+#ifdef NON_MATCHING
+TSPRT *func_800DFF80(u32 *arg0, TSPRT *arg1, void *arg2, s32 arg3) {
+    func_800DFF80_scratch *spad;
+    func_800E0370_arg0 *obj;
+    BattleCommandArgument *entry;
+    s32 x;
+    s32 y;
+    s32 color;
+
+    spad = (func_800DFF80_scratch *)getScratchAddr(0xE4);
+    obj = arg2;
+    y = spad->unk36 + 7;
+    x = spad->unk34 + 0xA;
+    y += arg3 % 4 * 13;
+    entry = &obj->unk00(obj->unk1B)[arg3];
+    color = 7;
+    if (entry->flags & BTL_CMD_ARG_UNAVAILABLE) {
+        color = 1;
+    }
+    if (!(entry->flags & BTL_CMD_ARG_EMPTY)) {
+        arg1 = func_800CEE34(arg0, arg1, x, y, obj->unk04(entry->id), color);
+    }
+    return arg1;
+}
+#else
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object21", func_800DFF80);
+#endif
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object21", func_800E0084);
 
