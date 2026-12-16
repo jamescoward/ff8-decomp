@@ -781,7 +781,10 @@ void func_801A729C(void) {
     D_801CCF7C += 2;
 }
 
-INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A72C0);
+void func_801A72C0(void) {
+    D_801CCF78->unk12 = D_801CCF7C[1] + D_801CCF78->unk1B;
+    D_801CCF7C += 2;
+}
 
 void func_801A72EC(void) {
     s32 value;
