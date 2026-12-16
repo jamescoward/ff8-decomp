@@ -107,7 +107,20 @@ INCLUDE_ASM("asm/ovl/effect_092/nonmatchings/effect_092_7864", func_801A9AEC);
 
 INCLUDE_ASM("asm/ovl/effect_092/nonmatchings/effect_092_7864", func_801A9C90);
 
-INCLUDE_ASM("asm/ovl/effect_092/nonmatchings/effect_092_7864", func_801A9CF0);
+static void func_801A9CF0(EffectEntity *entity) {
+    BattleTint *tint = D_800EF738;
+    s32 i;
+
+    entity->pos.vx += 0x100;
+    if (entity->pos.vx >= 0x600) {
+        entity->pos.vx = 0x600;
+        entity->pc++;
+    }
+    for (i = 0; i < 4; i++) {
+        tint->level = entity->pos.vx;
+        tint++;
+    }
+}
 
 INCLUDE_ASM("asm/ovl/effect_092/nonmatchings/effect_092_7864", func_801A9D4C);
 

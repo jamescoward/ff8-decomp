@@ -5,6 +5,8 @@
 #include "common.h"
 #include "effect/effect_094_D458.h"
 #include "effect.h"
+#include "effect/lib/bankclear.h"
+#include "effect/lib/drawscript.h"
 
 INCLUDE_ASM("asm/ovl/effect_094/nonmatchings/effect_094_D458", func_801AD458);
 
@@ -23,7 +25,16 @@ void func_801AD904(void) {
 
 INCLUDE_ASM("asm/ovl/effect_094/nonmatchings/effect_094_D458", func_801AD90C);
 
-INCLUDE_ASM("asm/ovl/effect_094/nonmatchings/effect_094_D458", func_801AD9AC);
+static void func_801AD9AC(EffectEntity *entity) {
+    EffectDrawScript *script = (EffectDrawScript *)entity;
+
+    if (entity->unk024 >= script->stopFrame) {
+
+        ((void (*)())effectDrawScriptStart)();
+        effectDrawScriptRun(script);
+        entity->pc++;
+    }
+}
 
 INCLUDE_ASM("asm/ovl/effect_094/nonmatchings/effect_094_D458", func_801ADA08);
 
@@ -85,7 +96,20 @@ INCLUDE_ASM("asm/ovl/effect_094/nonmatchings/effect_094_D458", func_801AEBCC);
 
 INCLUDE_ASM("asm/ovl/effect_094/nonmatchings/effect_094_D458", func_801AED5C);
 
-INCLUDE_ASM("asm/ovl/effect_094/nonmatchings/effect_094_D458", func_801AEDBC);
+static void func_801AEDBC(EffectEntity *entity) {
+    BattleTint *tint = D_800EF738;
+    s32 i;
+
+    entity->pos.vx += 0x100;
+    if (entity->pos.vx >= 0x600) {
+        entity->pos.vx = 0x600;
+        entity->pc++;
+    }
+    for (i = 0; i < 4; i++) {
+        tint->level = entity->pos.vx;
+        tint++;
+    }
+}
 
 INCLUDE_ASM("asm/ovl/effect_094/nonmatchings/effect_094_D458", func_801AEE18);
 

@@ -3,6 +3,7 @@
  * @brief Angelo Recover
  */
 #include "common.h"
+#include "effect/effect_093_1F10.h"
 
 INCLUDE_ASM("asm/ovl/effect_093/nonmatchings/effect_093_1F10", func_801A1F10);
 

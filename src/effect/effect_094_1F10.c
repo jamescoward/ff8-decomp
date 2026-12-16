@@ -3,6 +3,7 @@
  * @brief Angelo Reverse
  */
 #include "common.h"
+#include "effect/effect_094_1F10.h"
 
 INCLUDE_ASM("asm/ovl/effect_094/nonmatchings/effect_094_1F10", func_801A1F10);
 
