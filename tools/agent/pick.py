@@ -56,6 +56,13 @@ These are usually a piece of a larger function that splat cut wrongly, or
 hand-written asm. Either way no worker can match them as they stand. A battle
 function that sets $gp is listed there too: C can't express that.
 
+Two kinds of function only a person can take on are left out of "next" too, and
+"person" lists them with why (--record marks them skipped, the reason in the note):
+hand-written assembly (splat marks it handwritten and it uses a trapping add or sub,
+which gcc never emits), and functions whose C can't go in until config/ff8.yaml changes
+(a jump table outside the function's own .rodata, or a table it copies like a local array
+initialiser that lies in a `bin`). Neither check fires on any function that is matched.
+
 Battle threads point $gp at the scratchpad (0x1F800390, getScratchAddr(0xE4)),
 so battle code reads and writes the scratchpad as $gp + offset. No C under the
 project's rules compiles to that, so these functions can't match. They come out
@@ -102,6 +109,7 @@ Usage:
 then) into agent/state/ and deletes it. Where both have an entry for a function, the one
 updated later wins.
     python3 tools/agent/pick.py suspects
+    python3 tools/agent/pick.py person [--lane L] [--record]
 
 STATUS is one of: matched, nonmatching, stuck, skipped, in_progress.
 """
@@ -297,6 +305,123 @@ def skipped_for_gp(entry):
     return entry.get("status") == "skipped" and "$gp" in " ".join(entry.get("notes", [])[-1:])
 
 
+TRAPPING_RE = re.compile(r"\s(add|addi|sub)\s+\$(?!gp\b)\w+.*handwritten instruction")
+
+
+def handwritten(folder, name):
+    """Why a function is hand-written assembly no C can become, or None. splat marks a
+    function "Handwritten function" for many reasons, among them GTE moves the SDK's macros
+    produce, so the mark alone isn't enough: the function must also use a trapping add or sub
+    (add, addi, sub), which gcc never emits. The few matched functions with the mark use
+    addi only on $gp, which battle code adjusts by hand."""
+    path = os.path.join(ROOT, folder, name + ".s")
+    if not os.path.exists(path):
+        return None
+    text = open(path, errors="replace").read()
+    if "Handwritten function" not in text:
+        return None
+    m = TRAPPING_RE.search(text)
+    if not m:
+        return None
+    return ("hand-written assembly: splat marks it handwritten and it uses the trapping `%s`, "
+            "which gcc never emits; it needs a hasm subsegment in config/ff8.yaml or a "
+            "decision on a NON_MATCHING block" % m.group(1))
+
+
+def subsegments(binary, cache={}):
+    """[(vram start, vram end, type, name)] of a binary's subsegments, from config/ff8.yaml."""
+    if binary in cache:
+        return cache[binary]
+    text = open(os.path.join(ROOT, "config", "ff8.yaml"), errors="replace").read()
+    name = "SLUS_008.92" if binary == "main" else binary
+    m = re.search(r"^- name: %s\s*\n(.*?)(?=^- name: |\Z)" % re.escape(name), text, re.M | re.S)
+    out, last = [], None
+    for seg in re.split(r"^  - ", m.group(1) if m else "", flags=re.M)[1:]:
+        end = re.match(r"\[(0x[0-9A-Fa-f]+)\]", seg)
+        if end and last:
+            # The end of the segment before it.
+            base, subs = last
+            subs.append((end.group(1), None, None))
+        start = re.search(r"^\s*start: (0x[0-9A-Fa-f]+)", seg, re.M)
+        vram = re.search(r"^\s*vram: (0x[0-9A-Fa-f]+)", seg, re.M)
+        if not (start and vram):
+            continue
+        base = int(vram.group(1), 16) - int(start.group(1), 16)
+        subs = re.findall(r"^\s*- \[(0x[0-9A-Fa-f]+),\s*([.\w]+)(?:,\s*([\w/.]+))?", seg, re.M)
+        last = (base, subs)
+        out.append(last)
+    ranges = []
+    for base, subs in out:
+        for i, (off, kind, sub) in enumerate(subs):
+            if kind and i + 1 < len(subs):
+                ranges.append((base + int(off, 16), base + int(subs[i + 1][0], 16), kind, sub))
+    cache[binary] = ranges
+    return ranges
+
+
+def data_users(folder, cache={}):
+    """symbol -> how many functions' asm under the binary's asm root load its address."""
+    root = folder.split("/nonmatchings/")[0].split("/matchings/")[0]
+    if root not in cache:
+        users = Counter()
+        for dirpath, _, filenames in os.walk(os.path.join(ROOT, root)):
+            for fn in filenames:
+                if fn.endswith(".s") and "/data" not in dirpath:
+                    text = open(os.path.join(dirpath, fn), errors="replace").read()
+                    users.update(set(re.findall(r"%lo\((D_[0-9A-Fa-f]{8})\)", text)))
+        cache[root] = users
+    return cache[root]
+
+
+def segment_at(binary, addr):
+    for lo, hi, kind, sub in subsegments(binary):
+        if lo <= addr < hi:
+            return kind, sub
+    return None
+
+
+def needs_config(folder, name, binary):
+    """Why C for this function can't go in until config/ff8.yaml changes, or None:
+    - its jump table isn't in its own .s (splat puts the file's .rodata there), so the
+      table lies in a `bin` or in another file's .rodata, and the C's switch would emit
+      a second one;
+    - it copies a table of words to the stack, the way a local array initialiser compiles,
+      no other function uses the table, and it lies in a `bin` of the same binary: the C
+      would put it in the file's .rodata and the binary would grow (effect_029's dispatcher
+      before #110)."""
+    path = os.path.join(ROOT, folder, name + ".s")
+    if not os.path.exists(path):
+        return None
+    text = open(path, errors="replace").read()
+    defined = set(re.findall(r"^\s*(?:dlabel|jlabel|glabel)\s+(\w+)", text, re.M))
+    for table in sorted(set(re.findall(r"%hi\((jtbl_\w+)\)", text)) - defined):
+        return ("its jump table %s is outside its own .rodata; config/ff8.yaml has to give the "
+                "table to the function's file first" % table)
+    for m in re.finditer(r"addiu\s+(\$\w+), \$\w+, %lo\((D_([0-9A-Fa-f]{8}))\)", text):
+        reg, sym = m.group(1), m.group(2)
+        if sym in defined:
+            continue
+        seg = segment_at(binary, int(m.group(3), 16))
+        # A table only this function uses; a global that others use too is a struct copy,
+        # which C writes with an extern.
+        if not seg or seg[0] != "bin" or data_users(folder)[sym] > 1:
+            continue
+        after = text[m.end():m.end() + 900]
+        loads = re.findall(r"\blw\s+(\$\w+), 0x[0-9A-Fa-f]+\(%s\)" % re.escape(reg), after)
+        if len(loads) >= 2 and all(re.search(r"\bsw\s+%s, 0x[0-9A-Fa-f]+\(\$sp\)" % re.escape(r), after)
+                                   for r in loads[:2]):
+            return ("it copies the table %s to the stack like a local array initialiser, and the "
+                    "table lies in the `bin` %s of config/ff8.yaml: the C would put it in its "
+                    "file's .rodata, so the yaml has to give it there first" % (sym, seg[1]))
+    return None
+
+
+def for_person(item):
+    """Why only a person can take this function on, or None."""
+    return (handwritten(item["folder"], item["name"]) or
+            needs_config(item["folder"], item["name"], item["binary"]))
+
+
 def traced():
     """Map (binary, function) to how many calls the traces in agent/traces/ saw."""
     seen = Counter()
@@ -478,6 +603,10 @@ def cmd_next(args):
         item["needs_split"] = item["size"] is None
         if not args.include_suspects and suspect_reasons(item["folder"], item["name"]):
             continue
+        # Hand-written asm and functions that need a config change go to a person
+        # (`pick.py person`), not a worker.
+        if not args.key and for_person(item):
+            continue
         item["gp_scratch"] = gp_scratch(item["folder"], item["name"])
         item["tier"] = tier_of(item["folder"])
         item["previous"] = entry or None
@@ -628,6 +757,30 @@ def cmd_suspects(args):
             print("%s: %s" % (item["key"], "; ".join(reasons)))
 
 
+def cmd_person(args):
+    """The functions only a person can take on (hand-written asm, a config/ff8.yaml change
+    first), with why. --record marks those not yet skipped as skipped, the reason in the note,
+    so the run's records and pull request list them."""
+    state = load_state()
+    found = []
+    for item in backlog():
+        if not in_lane(item["binary"], args.lane):
+            continue
+        why = for_person(item)
+        if not why:
+            continue
+        entry = state.get(item["key"], {})
+        new = entry.get("status") not in ("skipped", "matched", "nonmatching")
+        found.append({"key": item["key"], "why": why, "recorded": not new})
+        if args.record and new:
+            entry["status"] = "skipped"
+            entry.setdefault("notes", []).append("for a person: " + why)
+            entry["notes"] = entry["notes"][-5:]
+            entry["updated"] = datetime.date.today().isoformat()
+            save_entry(item["key"], entry)
+    print(json.dumps(found, indent=1))
+
+
 def cmd_stats(args):
     state = {k: e for k, e in load_state().items() if in_lane(binary_of_key(k), args.lane)}
     items = [i for i in backlog() if in_lane(i["binary"], args.lane)]
@@ -702,12 +855,17 @@ def main():
     st = sub.add_parser("stats")
     st.add_argument("--lane", choices=LANES, help="only this lane's binaries")
     sub.add_parser("suspects")
+    pe = sub.add_parser("person", help="functions only a person can take on, and why")
+    pe.add_argument("--lane", choices=LANES, help="only this lane's binaries")
+    pe.add_argument("--record", action="store_true",
+                    help="record those not yet skipped as skipped, with the reason")
     ln = sub.add_parser("lane", help="print the lane a binary belongs to")
     ln.add_argument("binary")
     sub.add_parser("migrate")
     args = p.parse_args()
     {"next": cmd_next, "stuck": cmd_stuck, "record": cmd_record, "stats": cmd_stats,
-     "suspects": cmd_suspects, "lane": cmd_lane, "migrate": cmd_migrate}[args.cmd](args)
+     "suspects": cmd_suspects, "person": cmd_person, "lane": cmd_lane,
+     "migrate": cmd_migrate}[args.cmd](args)
 
 
 if __name__ == "__main__":

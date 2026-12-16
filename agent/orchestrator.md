@@ -158,6 +158,13 @@ progress from one run to the next. Commit the trace with your records in Finish.
 step fails, write that in the run log and carry on with the trace from the last run: `pick.py`
 then orders by what it has.
 
+Then record what only a person can take on:
+`python3 tools/agent/pick.py person --lane <lane> --record`. It lists hand-written assembly
+and functions whose C needs a `config/ff8.yaml` change first, each with why, and records those
+not yet recorded as `skipped` (`"recorded": false` in its output). `pick.py next` never offers
+them. List the newly recorded ones in the pull request under "For a person". In the
+`effects` lane, run it again after the split below.
+
 Effect overlays come last, and only the `effects` lane works on them. In that lane, when the
 first function `python3 tools/agent/pick.py next --lane effects` offers is in an effect overlay (`"tier": 9`) and not on the port's path, split every effect
 overlay that has no asm yet and survey the duplicates, so the batches match one copy of each
