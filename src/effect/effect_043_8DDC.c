@@ -3,9 +3,12 @@
  * @brief Melting Bubble
  */
 #include "common.h"
+#include "effect/effect_043_8DDC.h"
 #include "effect.h"
+#include "effect/lib/entity.h"
 
 s32 func_801A9084(EffectEntity *entity);
+s32 func_801A952C(EffectEntity *entity);
 
 INCLUDE_ASM("asm/ovl/effect_043/nonmatchings/effect_043_8DDC", func_801A8DDC);
 
@@ -59,7 +62,11 @@ static void func_801A961C(EffectEntity *entity) {
 
 INCLUDE_ASM("asm/ovl/effect_043/nonmatchings/effect_043_8DDC", func_801A9630);
 
-INCLUDE_ASM("asm/ovl/effect_043/nonmatchings/effect_043_8DDC", func_801A96A4);
+static void func_801A96A4(EffectEntity *entity) {
+    entity->unk063 = 1;
+    effectSpawnTask(&D_801D929C, func_801A952C, 0x58, entity);
+    entity->pc++;
+}
 
 static void func_801A96FC(EffectEntity *entity) {
     if (entity->unk063 != 0) {
