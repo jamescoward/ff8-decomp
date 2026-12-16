@@ -1,0 +1,5 @@
+# Agent run agent-core-fable-20261216-2242
+
+| date | key | tier | size | model(s) | diff runs | hint given | best diff | result | review rejections | lint errors | notes |
+|------|-----|------|------|----------|-----------|------------|-----------|--------|-------------------|-------------|-------|
+| 2026-12-16 | asm/ovl/battle/nonmatchings/bc_object17/func_800D0D54 | 2 battle | 0x1a4 | fable | 35 | yes | 66 | blocked | 0 | 0 | for a person: blocked in round 2: The equiv.py gate cannot be passed from the C side: the default run reports `weak` because its 200 random states rarely enter the cell loop (61% of the original's instructions ran), and that coverage depends only on the original and the seed. Passing needs either a byte match or a line for this function in config/portability/equiv.txt, and config/ is off limits to me, so a person has to decide. The match itself is stuck at 66: the two constants 0x07CFFFFF and 0x38100000 should sit in s0/s3 with x in t4, but gcc ties x or y to arg1's s0. cost: pi $6.4043, review $0.0000 |
