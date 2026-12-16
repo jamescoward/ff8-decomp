@@ -362,10 +362,11 @@ effectTrailAim's `D_801AF23C`. The tool now:
   overlay's copies, and reports a copy that points at the source's functions
   through data as not tried.
 
-One run over every effect overlay, on `main` at ebd60f2 and then at c21239c
-for the overlays the second form of a global affects:
+One run over every effect overlay, on `main` at ebd60f2, then again on the
+overlays that main's later work or the second form of a global touched (main at
+006d57f):
 
-- 2774 candidate copies: 1292 matched in 129 overlays, 619 failed and 863 were
+- 2782 candidate copies: 1292 matched in 129 overlays, 627 failed and 863 were
   not tried.
 - The groups that motivated the change: effect_243 `func_801A7178` 324 more
   copies (285 near copies not tried), `func_801A703C` 161, `func_801A3410`,
@@ -383,7 +384,7 @@ Failed, with what a sample of each shows:
 | effect_027 `0x801A9330`, `0x801A9208`, `0x801A9318`, `0x801A98EC` | 86 | the C reads `EFFECT_TINT_STEP` from `effect_params.h`, which the target's doesn't define |
 | effect_005 `0x801A240C` | 39 | a pointer type the target's `effectDrawScriptRun` prototype disagrees with (a new warning) |
 | effectBuildMeshPacket | 8 | the target declares battle's `D_800FA5F0` as an integer where the copy stores a pointer |
-| others | 122 | |
+| others | 130 | |
 
 Not tried: 498 near copies whose differing values aren't literals in the C,
 and 351 copies that point at the source's own functions through a handler
@@ -392,9 +393,10 @@ copy doesn't name, so the tool can't rename them.
 
 | | Before | After |
 |-|-------:|------:|
-| Effect functions still `INCLUDE_ASM` (main at c21239c) | 31506 | 30222 |
-| Groups with no C anywhere | | 5192 |
-| Copies whose group already has C | | 3809 |
+| Effect functions still `INCLUDE_ASM` (main at 006d57f) | 31489 | 30214 |
+
+After the run, measured with main at c21239c, 5192 groups have no C anywhere
+and 3809 asm functions are copies of a function that has C.
 
 Main's matches since ebd60f2 (effect_243's `func_801A6AC0`, `func_801A84A0`,
 `func_801A3A78` and others) give about 2800 more candidate copies that this run
