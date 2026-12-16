@@ -6,6 +6,7 @@
 #include "psxsdk/libgte.h"
 #include "battle.h"
 #include "battle/bc_object9.h"
+#include "battle/bc_object10.h"
 #include "effect/effect_243.h"
 
 static void func_801A00DC(void);
@@ -850,7 +851,10 @@ INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A8158);
 
 INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A81B8);
 
-INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A8230);
+void func_801A8230(void) {
+    D_800EF724 |= D_800EF724_FLAG_8000;
+    D_801CCF7C++;
+}
 
 INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A8254);
 
