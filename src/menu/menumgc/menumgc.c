@@ -16,6 +16,7 @@
 #include "psxsdk/libetc.h"
 #include "render.h"
 
+#define FUNC_801E6F54_UNK_4 4
 
 
 
@@ -32,7 +33,7 @@ void func_801E6810(MagicMenuCtx *ctx, s32 a1, s32 row);
 void func_801E6858(MagicMenuCtx *ctx, s32 a1, s32 row);
 void func_801E6940(MagicMenuCtx *ctx, s32 a1, s32 row);
 s32 func_801E6DD0(s32 charIdx, s32 spellId, s32 targetMask);
-u8 *func_801E6F54(s32 charIdx, s32 slot, s32 page);
+u8 *func_801E6F54(s32 arg0, s32 arg1, s32 arg2);
 
 /**
  * @brief Format a string with escape sequence substitution.
@@ -555,7 +556,21 @@ s32 func_801E6D58(s32 a0) {
 
 INCLUDE_ASM("asm/ovl/menumgc/nonmatchings/menumgc", func_801E6DD0);
 
-INCLUDE_ASM("asm/ovl/menumgc/nonmatchings/menumgc", func_801E6F54);
+u8 *func_801E6F54(s32 arg0, s32 arg1, s32 arg2) {
+    s32 magicId;
+    s32 quantity;
+    u8 *desc;
+
+    arg1 %= FUNC_801E6F54_UNK_4;
+    arg1 += arg2 * FUNC_801E6F54_UNK_4;
+    magicId = g_gameState.chars[arg0].magic[arg1].magicId;
+    quantity = g_gameState.chars[arg0].magic[arg1].quantity;
+    desc = NULL;
+    if (quantity != 0 && magicId != 0) {
+        desc = getSpellDesc(magicId);
+    }
+    return desc;
+}
 
 /**
  * @brief Main magic menu per-frame update and state machine.
