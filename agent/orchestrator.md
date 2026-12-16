@@ -269,7 +269,7 @@ the run log and pass `--no-survey` to `pick.py next`.
 
    ```
    python3 tools/dedup/fingerprint.py
-   python3 tools/dedup/propagate.py --new-since <the commit you started from>
+   python3 tools/dedup/propagate.py -j 4 --new-since <the commit you started from>
    ```
 
    It copies each new match's C word for word onto its copies, renaming only symbols, keeps

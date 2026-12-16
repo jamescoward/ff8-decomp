@@ -42,18 +42,26 @@ library's headers), preferring the headers the source's own header includes.
 An overlay at the source's own addresses keeps the source's names, and its
 globals are declared the same way. A view type named after a symbol
 (func_801A2EC4_scratch) and flags named after one (FUNC_801A5100_ARG0_FLAG_10)
-come along renamed after the target's symbol. A copy that points at the
-source's own functions through data names functions its asm doesn't, so it
-isn't tried.
+come along renamed after the target's symbol. A function that copies a table
+of handlers from its own .rodata (a script dispatcher) has the handlers'
+names paired from the two tables too; a copy that points at the source's own
+functions through data the asm doesn't name isn't tried. A handler the target
+overlay defines as an empty function with another signature (void f(void)
+where the table wants f(EffectEntity *)) takes the source's: an empty function
+compiles the same whatever its parameters are. A prototype brought for a
+function the target already has C for is that definition's, static included.
 
 A copy that is a public function another file of the overlay calls (its asm
 or C, the effect library's C included) gets its prototype in the target
 file's own header, as the source has it, with the symbols renamed.
 
-Each overlay is then built with `make verify-effect_NNN`. A copy that doesn't
-build, doesn't match or adds a compiler warning is undone, and so are an
-overlay's copies that a new tools/portability/run.py finding names (all of
-them, in halves, when it names none). An overlay that
+Each overlay is then built with `make verify-effect_NNN`, --jobs of them at
+once. A copy that doesn't build, doesn't match or adds a compiler warning is
+undone. Then tools/portability/run.py runs once over the whole tree; an
+overlay whose copies a new finding names is checked again by itself, and its
+copies the finding names are undone, in halves (every overlay's, when a
+finding names no copy). Some checks read every source file, so an overlay's
+check counts only the findings that name its own copies. An overlay that
 gained a copy is added to EFFECTS in the Makefile. Every candidate's result
 goes to build/dedup/propagate.json: "matched", "failed", or "not tried" with
 the reason; tools/agent/pick.py passes the reason on with the function. A
@@ -64,9 +72,10 @@ a run of the agent loop only tries what it matched itself. --dry-run lists
 the copies without writing anything.
 
 Usage:
-    python3 tools/dedup/propagate.py [--asm-root DIR] [--new-since REF] [--retry] [--dry-run] [effect_NNN ...]
+    python3 tools/dedup/propagate.py [--asm-root DIR] [--new-since REF] [--retry] [--dry-run] [-j N] [effect_NNN ...]
 """
 import argparse
+import concurrent.futures
 import hashlib
 import json
 import os
@@ -90,7 +99,12 @@ FAILED_BEFORE = "doesn't build or match as a copy (not tried again: the C hasn't
 ASM_ROOT = ROOT
 
 
-def asm_names(path):
+WORD_RE = re.compile(r"^\s*/\*[^*]*\*/\s*\.word\s+([A-Za-z_]\w*)")
+
+
+def asm_names(path, rodata=False):
+    """The symbols a function's instructions name, in order; with rodata, the symbols its
+    own .rodata holds instead (a table of handlers the function copies, say)."""
     out = []
     section = ".text"
     with open(os.path.join(ASM_ROOT, path)) as f:
@@ -98,6 +112,11 @@ def asm_names(path):
             s = line.strip()
             if s.startswith(".section"):
                 section = s.split()[1]
+                continue
+            if rodata:
+                m = WORD_RE.match(line)
+                if section.startswith(".rodata") and m:
+                    out.append(m.group(1))
                 continue
             if not section.startswith(".text"):
                 continue
@@ -119,6 +138,10 @@ def rename_map(src_asm, dst_asm):
     b = asm_names(dst_asm)
     if len(a) != len(b):
         return None
+    # A handler table in the function's own .rodata names functions the instructions don't.
+    ra, rb = asm_names(src_asm, True), asm_names(dst_asm, True)
+    if len(ra) == len(rb):
+        a, b = a + ra, b + rb
     out = {}
     for x, y in zip(a, b):
         if x == y:
@@ -513,8 +536,10 @@ def bring_globals(body, names, src_path, dst_path, effect, declared, target_text
     words = set(re.findall(r"\b([A-Z_][A-Z0-9_]*)\b", body.split("{", 1)[1]))
     for where, text in texts:
         for m in re.finditer(r"^#\s*define\s+(\w+)[ \t]+([^\n]*)$", strip_comments(text), re.M):
+            # Named after a symbol (renamed) or not (EFFECT_TINT_STEP), as long as the
+            # target doesn't have it yet.
             new = rename(m.group(1))
-            if new == m.group(1) or new not in words or new in declared \
+            if new not in words or new in declared or any(d["name"] == new for d in out) \
                     or re.search(r"#\s*define\s+%s\b" % re.escape(new), target_text):
                 continue
             home = define_home(where, text, names, effect, dst_path)
@@ -657,8 +682,15 @@ def plan_copy(src, dst, empty=False):
                        and own_definition(src["binary"], w) and not own_definition(dst["binary"], w))
         if stale:
             return None, "points at %s through data, which the copy can't rename" % stale[0]
+    retypes = []
     for callee in sorted(calls):
         if callee in declared:
+            continue
+        retyped = retype_empty(callee, names, src_path, path, dst["binary"])
+        if retyped:
+            retypes.append(retyped)
+            home, _, new = retyped
+            protos.append(("proto", path if home == path else own_header(home), new + ";"))
             continue
         if re.search(r"^[^\n]*\b%s\s*\([^;{]*\)\s*;" % re.escape(callee), target_text, re.M):
             continue
@@ -687,7 +719,55 @@ def plan_copy(src, dst, empty=False):
         if not has_prototype(proto["path"], dst_name):
             decls.append(proto)
     return {"path": path, "name": dst_name, "body": body, "protos": protos, "decls": decls,
-            "includes": chosen, "all_includes": includes}, None
+            "retypes": retypes, "includes": chosen, "all_includes": includes}, None
+
+
+def retype_empty(callee, names, src_path, dst_path, effect):
+    """(file, old signature, new signature) when the target overlay defines callee as an
+    empty function whose signature differs from the one the source gives its own copy. An
+    empty function compiles the same whatever its parameters are, so it takes the source's
+    (a handler in a table needs the table's type), keeping its own static. None otherwise."""
+    home = own_definition(effect, callee)
+    if home is None or src_path is None:
+        return None
+    with open(home, errors="replace") as f:
+        m = re.search(r"^((?:static\s+)?[A-Za-z_][^\n;{(]*\b%s\s*\([^;{]*\))\s*\{\s*\}"
+                      % re.escape(callee), strip_comments(f.read()), re.M)
+    if not m:
+        return None
+    old = re.sub(r"\s+", " ", m.group(1))
+    static = old.startswith("static ")
+    if static and home != dst_path:
+        return None
+    src_name = [k for k, v in names.items() if v == callee] or [callee]
+    for _, text in source_texts(src_path):
+        found = re.search(r"^((?:static\s+)?[A-Za-z_][^\n;{(]*\b%s\s*\([^;{]*\))\s*[;{]"
+                          % re.escape(src_name[0]), strip_comments(text), re.M)
+        if found:
+            new = renamer(names)(re.sub(r"^(?:static|extern) ", "", re.sub(r"\s+", " ", found.group(1))))
+            if new == re.sub(r"^static ", "", old):
+                return None
+            return home, old, ("static " if static else "") + new
+    return None
+
+
+def signature_re(sig):
+    """A regex for a function's signature however it is spaced."""
+    return r"\s*".join(re.escape(t) for t in re.findall(r"\w+|[^\w\s]", sig))
+
+
+def retype(home, old, new):
+    """Give an empty function, and its prototypes in its file and header, a new signature."""
+    plain_old, plain_new = re.sub(r"^static ", "", old), re.sub(r"^static ", "", new)
+    for path in (home, own_header(home)):
+        if not os.path.exists(path):
+            continue
+        with open(path) as f:
+            text = f.read()
+        text = re.sub(r"^(static\s+)?" + signature_re(plain_old) + r"(\s*[;{])",
+                      lambda m: (m.group(1) or "") + plain_new + m.group(2), text, flags=re.M)
+        with open(path, "w") as f:
+            f.write(text)
 
 
 def shared_headers(cache=[]):
@@ -739,6 +819,18 @@ def bring_prototype(callee, names, src_path, dst_path, effect):
     home = own_definition(effect, callee)
     if home is None:
         return None
+    # When the overlay already has C for it, the prototype is that definition's, static
+    # included.
+    with open(home, errors="replace") as f:
+        m = re.search(r"^((?:static\s+)?[A-Za-z_][^\n;{(]*\b%s\s*\([^;{]*\))\s*\{" % re.escape(callee),
+                      strip_comments(f.read()), re.M)
+    if m:
+        line = re.sub(r"\s+", " ", m.group(1)) + ";"
+        if home == dst_path:
+            return "proto", dst_path, line
+        if line.startswith("static "):
+            return None
+        return "proto", own_header(home), line
     old = [k for k, v in names.items() if v == callee] or [callee]
     with open(src_path, errors="replace") as f:
         texts = [f.read()]
@@ -894,6 +986,8 @@ def copy_paths(c):
             out.add(os.path.join(ROOT, "src", "effect", os.path.basename(path)[:-2] + ".c"))
     for d in c.get("decls", []):
         out.add(d["path"])
+    for home, _, _ in c.get("retypes", []):
+        out |= {home, own_header(home)}
     return out
 
 
@@ -903,6 +997,10 @@ def apply_copy(c, all_includes=False):
     text, n = re.subn(INCLUDE_ASM_RE % re.escape(c["name"]), lambda m: c["body"] + "\n", text, count=1)
     if n != 1:
         return False
+    if c["body"].startswith("static "):
+        # Another copy may already have brought a prototype for it, without the static.
+        text = re.sub(r"^(?!static\b)([A-Za-z_][^\n;{(]*\b%s\s*\([^;{]*\)\s*;)" % re.escape(c["name"]),
+                      r"static \1", text, flags=re.M)
     wanted = c["all_includes"] if all_includes else c["includes"]
     missing = [i for i in wanted if i not in text]
     if missing:
@@ -912,10 +1010,18 @@ def apply_copy(c, all_includes=False):
         text = "\n".join(lines)
     with open(c["path"], "w") as f:
         f.write(text)
+    for home, old, new in c.get("retypes", []):
+        retype(home, old, new)
     for _, path, line in c.get("protos", []):
         with open(path if os.path.exists(path) else c["path"]) as f:
-            if line not in f.read():
-                add_prototype(path, line, c["path"])
+            text = f.read()
+        name = re.search(r"\b(\w+)\s*\([^()]*\)\s*;\s*$", line)
+        if path.endswith(".c") and name and not line.startswith("static ") and re.search(
+                r"^static\s[^\n;{(]*\b%s\s*\(" % re.escape(name.group(1)), text, re.M):
+            # Another copy already made it a static function of this file.
+            line = "static " + line
+        if line not in text:
+            add_prototype(path, line, c["path"])
     for d in c.get("decls", []):
         add_decl(d, c["path"])
     return True
@@ -940,10 +1046,11 @@ def verify(effect, paths, baseline):
     return ok and all(warnings[p] <= baseline.get(p, 0) for p in paths)
 
 
-def portable(effect):
-    """Whether the portability checks pass for the overlay as it is now built,
-    and the source files their new findings name."""
-    r = subprocess.run([sys.executable, os.path.join(ROOT, "tools", "portability", "run.py"), "--bin", effect],
+def portable(effect=None):
+    """Whether the portability checks pass for the overlay as it is now built (every built
+    binary without one), and the source files and symbols their new findings name."""
+    r = subprocess.run([sys.executable, os.path.join(ROOT, "tools", "portability", "run.py")]
+                       + (["--bin", effect] if effect else []),
                        cwd=ROOT, capture_output=True, text=True)
     named = set()
     for line in (r.stdout + r.stderr).split("\n"):
@@ -1006,6 +1113,131 @@ def add_to_effects(effects):
     return extra
 
 
+def row_of(effect, dst, src, status, reason=None, text=None):
+    row = {"effect": effect, "addr": dst["addr"], "key": key_of(dst),
+           "from": "%s:%s" % (src["binary"], src["addr"]), "from_name": src["name"],
+           "status": status}
+    if reason:
+        row["reason"] = reason
+    if text:
+        row["hash"] = text
+    return row
+
+
+def build_overlay(job):
+    """Plan an overlay's copies, write them and keep those that build and match with no new
+    warning. Returns (result rows of the copies not kept, the overlay's kept copies and what
+    the portability step needs, or None)."""
+    effect, items, dry_run, retry, before, asm_root = job
+    global ASM_ROOT
+    ASM_ROOT = asm_root
+    results = []
+
+    def report(dst, src, status, reason=None, text=None):
+        results.append(row_of(effect, dst, src, status, reason, text))
+        print(json.dumps(results[-1]))
+        sys.stdout.flush()
+
+    copies = []
+    for src, dst, empty in items:
+        c, err = plan_copy(src, dst, empty)
+        if err:
+            report(dst, src, "not tried", err)
+            continue
+        c["src"] = src
+        c["dst"] = dst
+        c["hash"] = hashlib.sha1("\n".join(
+            [c["body"]] + c["all_includes"] + [p[2] for p in c["protos"]]
+            + [d["text"] or d["path"] for d in c["decls"]]
+            + [r[2] for r in c["retypes"]]).encode()).hexdigest()
+        old = before.get(key_of(dst), {})
+        if old.get("status") == "failed" and old.get("hash") == c["hash"] and not retry:
+            report(dst, src, "failed", FAILED_BEFORE, c["hash"])
+        else:
+            copies.append(c)
+    if dry_run or not copies:
+        for c in copies:
+            report(c["dst"], c["src"], "planned")
+        return results, None
+    paths = sorted(set().union(*[copy_paths(c) for c in copies]))
+    snap = snapshot(paths)
+    paths = [p for p in paths if p.endswith(".c")]
+    _, baseline = build(effect, paths)
+    for c in copies:
+        apply_copy(c)
+    if verify(effect, paths, baseline):
+        kept = copies
+    else:
+        # Try them one at a time and keep the ones that match.
+        restore(snap)
+        kept = []
+        for c in copies:
+            one = snapshot(copy_paths(c))
+            apply_copy(c)
+            if verify(effect, paths, baseline):
+                kept.append(c)
+                continue
+            restore(one)
+            if c["all_includes"] != c["includes"]:
+                apply_copy(c, all_includes=True)
+                if verify(effect, paths, baseline):
+                    kept.append(c)
+                    continue
+                restore(one)
+    for c in copies:
+        if c not in kept:
+            report(c["dst"], c["src"], "failed", "doesn't build or match as a copy", c["hash"])
+    if not kept:
+        return results, None
+    return results, {"effect": effect, "kept": kept, "snap": snap, "paths": paths,
+                     "baseline": baseline}
+
+
+def settle(effect, overlay, strict=False):
+    """Check one overlay's kept copies with the portability checks: keep the copies the new
+    findings don't name, then try the others in halves until each bad one is alone. Returns
+    (kept, the copies the checks reject). With strict, any new finding counts, for when the
+    findings name no copy at all."""
+    kept, snap, paths, baseline = (overlay[k] for k in ("kept", "snap", "paths", "baseline"))
+
+    found = {}
+
+    def clean(copies):
+        # Some checks read every source file, so a finding that names none of these copies
+        # belongs to another overlay's.
+        ok, found["named"] = portable(effect)
+        return ok or not strict and not any(mentions(c, found["named"]) for c in copies)
+
+    if clean(kept):
+        return kept, []
+    named = found["named"]
+    unportable = []
+    suspects = [c for c in kept if mentions(c, named)] or kept
+    kept = [c for c in kept if c not in suspects]
+    restore(snap)
+    for c in kept:
+        apply_copy(c)
+    if kept and not (verify(effect, paths, baseline) and clean(kept)):
+        restore(snap)
+        suspects, kept = kept + suspects, []
+    todo = [suspects]
+    while todo:
+        part = todo.pop(0)
+        one = snapshot(set().union(*[copy_paths(c) for c in part]))
+        for c in part:
+            apply_copy(c)
+        if verify(effect, paths, baseline) and clean(part):
+            kept += part
+            continue
+        restore(one)
+        if len(part) == 1:
+            unportable += part
+        else:
+            todo[:0] = [part[:len(part) // 2], part[len(part) // 2:]]
+    build(effect, paths)
+    return kept, unportable
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("effects", nargs="*")
@@ -1016,6 +1248,8 @@ def main():
                     help="only copy C written since this git ref (functions matched since)")
     ap.add_argument("--retry", action="store_true",
                     help="also try the copies that failed before with the same C")
+    ap.add_argument("-j", "--jobs", type=int, default=1,
+                    help="overlays to build at once")
     args = ap.parse_args()
     global ASM_ROOT
     ASM_ROOT = os.path.abspath(args.asm_root)
@@ -1030,102 +1264,47 @@ def main():
         with open(RESULTS) as f:
             before = {r["key"]: r for r in json.load(f)}
 
-    def report(effect, dst, src, status, reason=None, text=None):
-        row = {"effect": effect, "addr": dst["addr"], "key": key_of(dst),
-               "from": "%s:%s" % (src["binary"], src["addr"]), "from_name": src["name"],
-               "status": status}
-        if reason:
-            row["reason"] = reason
-        if text:
-            row["hash"] = text
-        results.append(row)
-        print(json.dumps(row))
-        sys.stdout.flush()
+    jobs = [(effect, work[effect], args.dry_run, args.retry,
+             {k: r for k, r in before.items() if r.get("effect") == effect}, ASM_ROOT)
+            for effect in sorted(work)]
+    if args.jobs > 1 and len(jobs) > 1:
+        # Each overlay builds in a directory of its own and its copies write only its own
+        # files, so overlays can go side by side.
+        with concurrent.futures.ProcessPoolExecutor(args.jobs) as pool:
+            done = list(pool.map(build_overlay, jobs))
+    else:
+        done = [build_overlay(job) for job in jobs]
+    pending = {}
+    for rows, overlay in done:
+        results += rows
+        if overlay:
+            pending[overlay["effect"]] = overlay
 
-    for effect in sorted(work):
-        copies = []
-        for src, dst, empty in work[effect]:
-            c, err = plan_copy(src, dst, empty)
-            if err:
-                report(effect, dst, src, "not tried", err)
-                continue
-            c["src"] = src
-            c["dst"] = dst
-            c["hash"] = hashlib.sha1("\n".join(
-                [c["body"]] + c["all_includes"] + [p[2] for p in c["protos"]]
-                + [d["text"] or d["path"] for d in c["decls"]]).encode()).hexdigest()
-            old = before.get(key_of(dst), {})
-            if old.get("status") == "failed" and old.get("hash") == c["hash"] and not args.retry:
-                report(effect, dst, src, "failed", FAILED_BEFORE, c["hash"])
-            else:
-                copies.append(c)
-        if args.dry_run or not copies:
-            for c in copies:
-                report(effect, c["dst"], c["src"], "planned")
-            continue
-        paths = sorted(set().union(*[copy_paths(c) for c in copies]))
-        snap = snapshot(paths)
-        paths = [p for p in paths if p.endswith(".c")]
-        _, baseline = build(effect, paths)
-        for c in copies:
-            apply_copy(c)
-        if verify(effect, paths, baseline):
-            kept = copies
-        else:
-            # Try them one at a time and keep the ones that match.
-            restore(snap)
-            kept = []
-            for c in copies:
-                one = snapshot(copy_paths(c))
-                apply_copy(c)
-                if verify(effect, paths, baseline):
-                    kept.append(c)
-                    continue
-                restore(one)
-                if c["all_includes"] != c["includes"]:
-                    apply_copy(c, all_includes=True)
-                    if verify(effect, paths, baseline):
-                        kept.append(c)
-                        continue
-                    restore(one)
-        unportable = []
-        ok, named = portable(effect) if kept else (True, set())
-        if not ok:
-            # A copy can match and still repeat a declaration the checks
-            # reject. Keep the copies the new findings don't name, then try
-            # the others in halves until each bad one is alone.
-            suspects = [c for c in kept if mentions(c, named)] or kept
-            kept = [c for c in kept if c not in suspects]
-            restore(snap)
-            for c in kept:
-                apply_copy(c)
-            if kept and not (verify(effect, paths, baseline) and portable(effect)[0]):
-                restore(snap)
-                suspects, kept = kept + suspects, []
-            todo = [suspects]
-            while todo:
-                part = todo.pop(0)
-                one = snapshot(set().union(*[copy_paths(c) for c in part]))
-                for c in part:
-                    apply_copy(c)
-                if verify(effect, paths, baseline) and portable(effect)[0]:
-                    kept += part
-                    continue
-                restore(one)
-                if len(part) == 1:
-                    unportable += part
-                else:
-                    todo[:0] = [part[:len(part) // 2], part[len(part) // 2:]]
-            build(effect, paths)
-        for c in copies:
+    # A copy can match and still repeat a declaration the portability checks reject. Some of
+    # those checks read every source file, so they run once over the whole tree; an overlay
+    # whose copies a new finding names is checked again by itself, its copies in halves.
+    # When a finding names no copy, every overlay is.
+    settled = {}
+    if pending:
+        ok, named = portable()
+        blamed = [] if ok else [e for e in sorted(pending)
+                                if any(mentions(c, named) for c in pending[e]["kept"])]
+        for effect in blamed:
+            settled[effect] = settle(effect, pending[effect])
+        if not ok and not blamed:
+            for effect in sorted(pending):
+                settled[effect] = settle(effect, pending[effect], strict=True)
+    for effect, overlay in sorted(pending.items()):
+        kept, unportable = settled.get(effect, (overlay["kept"], []))
+        if kept:
+            touched.add(effect)
+        for c in overlay["kept"]:
             if c in kept:
-                touched.add(effect)
-                report(effect, c["dst"], c["src"], "matched")
-            elif c in unportable:
-                report(effect, c["dst"], c["src"], "failed",
-                        "the overlay fails tools/portability/run.py with it", c["hash"])
+                results.append(row_of(effect, c["dst"], c["src"], "matched"))
             else:
-                report(effect, c["dst"], c["src"], "failed", "doesn't build or match as a copy", c["hash"])
+                results.append(row_of(effect, c["dst"], c["src"], "failed",
+                                      "the overlay fails tools/portability/run.py with it", c["hash"]))
+            print(json.dumps(results[-1]))
     if not args.dry_run:
         extra = add_to_effects(touched)
         if extra:
