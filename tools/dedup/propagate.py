@@ -39,6 +39,12 @@ the source has it: in the header of the target file, or at the top of the
 target file when the source declares it in its .c. A header the tool writes
 includes what its declarations need (common.h, the SDK's or the effect
 library's headers), preferring the headers the source's own header includes.
+An overlay at the source's own addresses keeps the source's names, and its
+globals are declared the same way. A view type named after a symbol
+(func_801A2EC4_scratch) and flags named after one (FUNC_801A5100_ARG0_FLAG_10)
+come along renamed after the target's symbol. A copy that points at the
+source's own functions through data names functions its asm doesn't, so it
+isn't tried.
 
 A copy that is a public function another file of the overlay calls (its asm
 or C, the effect library's C included) gets its prototype in the target
@@ -46,7 +52,8 @@ file's own header, as the source has it, with the symbols renamed.
 
 Each overlay is then built with `make verify-effect_NNN`. A copy that doesn't
 build, doesn't match or adds a compiler warning is undone, and so are an
-overlay's copies when tools/portability/run.py fails with them. An overlay that
+overlay's copies that a new tools/portability/run.py finding names (all of
+them, in halves, when it names none). An overlay that
 gained a copy is added to EFFECTS in the Makefile. Every candidate's result
 goes to build/dedup/propagate.json: "matched", "failed", or "not tried" with
 the reason; tools/agent/pick.py passes the reason on with the function. A
