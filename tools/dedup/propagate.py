@@ -920,7 +920,12 @@ def portable(effect):
     named = set()
     for line in (r.stdout + r.stderr).split("\n"):
         if line.startswith("new:"):
-            named |= {os.path.join(ROOT, p) for p in re.findall(r"\b(src/[\w/]+\.c)\b", line)}
+            paths = re.findall(r"\b(src/[\w/]+\.c)\b", line)
+            if "ERROR" in line:
+                # A file cc1 rejects names no symbol.
+                named |= {os.path.join(ROOT, p) for p in paths}
+            for p in paths:
+                line = line.replace(p, "")
             named |= set(re.findall(r"\b[A-Za-z_]\w*\b", line)) - KEYWORDS
     return r.returncode == 0, named
 
