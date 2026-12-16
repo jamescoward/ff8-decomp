@@ -8,5 +8,15 @@
   ],
   "status": "matched",
   "updated": "2026-12-16"
+ },
+ "asm/ovl/effect_054/nonmatchings/effect_054_91BC/func_801A982C": {
+  "attempts": 2,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "This is an opcode handler for an effect entity. It sets entity->unk063 to 1, starts a task in the D_801D3130 pool that runs func_801A969C with a 0x58-byte stride and the entity as its owner, then moves the entity's pc on by one."
+  ],
+  "status": "matched",
+  "updated": "2026-12-16"
  }
 }

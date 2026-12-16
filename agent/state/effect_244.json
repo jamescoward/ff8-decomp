@@ -1,4 +1,24 @@
 {
+ "asm/ovl/effect_244/nonmatchings/effect_244/func_801A3410": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "It loads the pointer in D_801CCF78 and copies the three s16 values at offsets 0x52, 0x56 and 0x5A of that record into the s16 fields at 0x8C, 0x8E and 0x90. Several other functions in effect_244 call it, all still in asm (for example func_801A8D5C, func_801A9328 and func_801AA0D0)."
+  ],
+  "status": "matched",
+  "updated": "2026-12-16"
+ },
+ "asm/ovl/effect_244/nonmatchings/effect_244/func_801A64F4": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "The function moves the global s16 pointer D_801CCF7C forward by the byte count stored in its second halfword (D_801CCF7C[1]). Nothing in the effect_244 asm calls it directly with jal or lists it with .word."
+  ],
+  "status": "matched",
+  "updated": "2026-12-16"
+ },
  "asm/ovl/effect_244/nonmatchings/effect_244/func_801A703C": {
   "attempts": 1,
   "best_diff": 0,
@@ -15,6 +35,16 @@
   "model": "deepseek-v4.1-flash",
   "notes": [
    "Adds 2 to the s16 pointer D_801CCF7C, advancing it by 4 bytes."
+  ],
+  "status": "matched",
+  "updated": "2026-12-16"
+ },
+ "asm/ovl/effect_244/nonmatchings/effect_244/func_801AB0B4": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "The function calls func_801A10EC with the byte at offset 0x42 of the record D_801CCF60 points to. It then moves the s16 pointer D_801CCF7C forward by one element (2 bytes). From its code, func_801A10EC looks the value up in the 0xFF-terminated byte table D_801CD008, comparing only the low 7 bits of each entry."
   ],
   "status": "matched",
   "updated": "2026-12-16"

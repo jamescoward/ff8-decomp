@@ -26,5 +26,15 @@
   ],
   "status": "matched",
   "updated": "2026-12-15"
+ },
+ "asm/ovl/effect_047/nonmatchings/effect_047_C808/func_801AE088": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "It clears the halfword at offset 0x164 of the struct that D_801D955C points to. func_801AE60C in the same file passes its address as a callback argument (in $a3)."
+  ],
+  "status": "matched",
+  "updated": "2026-12-16"
  }
 }
