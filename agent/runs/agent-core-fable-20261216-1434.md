@@ -1,0 +1,5 @@
+# Agent run agent-core-fable-20261216-1434
+
+| date | key | tier | size | model(s) | diff runs | hint given | best diff | result | review rejections | lint errors | notes |
+|------|-----|------|------|----------|-----------|------------|-----------|--------|-------------------|-------------|-------|
+| 2026-12-16 | asm/ovl/battle/nonmatchings/bc_object10/func_800B650C | 2 battle | 0x78 | fable | 11 | yes | 0 | matched | 0 | 0 | Resets the four BattleTint entries in D_800EF738: for each it clears bits 8, 9 and 10 of the first word, points the field at 0x18 at the entry's own data at 0x4, and zeroes level and the byte at 0x21. It sets D_800EF72C and D_800EF734 to zero before the loop and D_800EF7E8 after it; func_800B25E4 in bc_object9 calls it. commit 12bff514. review: The `byte` temporary is a small register trick, but the function is otherwise plain C and the comment explains why the temporary is there. The `include/battle.h` changes are only the placeholder fields this function stores to.. cost: pi $2.5607, review $0.0937 |
