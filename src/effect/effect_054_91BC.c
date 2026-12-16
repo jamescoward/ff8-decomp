@@ -5,8 +5,18 @@
 #include "common.h"
 #include "effect/effect_054_91BC.h"
 #include "effect.h"
+#include "effect/lib/entity.h"
 #include "effect/lib/bankclear.h"
 #include "effect/lib/drawscript.h"
+
+// The table is copied whole onto the stack, so it is typed as a struct for the copy to be one assignment.
+typedef struct {
+    /** 0x00 */ EffectHandler unk0[3];
+} D_801A9BF8_type;
+
+static s32 func_801A9278(EffectEntity *entity);
+
+extern D_801A9BF8_type D_801A9BF8;
 
 static void func_801A91BC(EffectEntity *entity) {
     BattleTint *tint = D_800EF738;
@@ -28,7 +38,21 @@ INCLUDE_ASM("asm/ovl/effect_054/nonmatchings/effect_054_91BC", func_801A9208);
 void func_801A9270(void) {
 }
 
-INCLUDE_ASM("asm/ovl/effect_054/nonmatchings/effect_054_91BC", func_801A9278);
+static s32 func_801A9278(EffectEntity *entity) {
+    D_801A9BF8_type handlers;
+
+    handlers = D_801A9BF8;
+    handlers.unk0[entity->pc](entity);
+    entity->unk024++;
+    if (entity->flags & EFFECT_FLAG_STOP) {
+        if (entity->wait != 0) {
+            return 0;
+        }
+        effectReleaseWait(entity);
+        return 2;
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/ovl/effect_054/nonmatchings/effect_054_91BC", func_801A9318);
 
