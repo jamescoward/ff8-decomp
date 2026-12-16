@@ -3,6 +3,9 @@
  * @brief Doom Activation
  */
 #include "common.h"
+#include "battle.h"
+
+s32 func_801A24A8(s32 arg0);
 
 INCLUDE_ASM("asm/ovl/effect_009/nonmatchings/effect_009_1D7C", func_801A1D7C);
 
@@ -23,7 +26,9 @@ INCLUDE_ASM("asm/ovl/effect_009/nonmatchings/effect_009_1D7C", func_801A24A8);
 
 INCLUDE_ASM("asm/ovl/effect_009/nonmatchings/effect_009_1D7C", func_801A2764);
 
-INCLUDE_ASM("asm/ovl/effect_009/nonmatchings/effect_009_1D7C", func_801A27BC);
+static void func_801A27BC(s32 arg0) {
+    func_801A24A8(arg0);
+}
 
 void func_801A27DC(void) {
 }

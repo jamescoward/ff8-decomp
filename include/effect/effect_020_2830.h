@@ -10,4 +10,6 @@ extern func_800B2A84_List D_801D05A0;
 
 extern func_800B2A84_List D_801D1AE0;
 
+extern s32 D_801D0300;
+
 #endif /* EFFECT_EFFECT_020_2830_H */

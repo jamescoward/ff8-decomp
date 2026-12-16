@@ -12,15 +12,35 @@ s32 func_801A66D0(EffectEntity *entity);
 s32 func_801A5A34(EffectEntity *entity);
 
 s32 func_801A6898(EffectEntity *entity);
+void func_801A2830(EffectEntity *entity);
+void func_801A2878(EffectEntity *entity);
+void func_801A2EBC(EffectEntity *entity);
+void func_801A2F14(EffectEntity *entity);
 
 INCLUDE_ASM("asm/ovl/effect_020/nonmatchings/effect_020_2830", func_801A2830);
 
 INCLUDE_ASM("asm/ovl/effect_020/nonmatchings/effect_020_2830", func_801A2878);
 
-void func_801A2B34(void) {
+static void func_801A2B34(EffectEntity *entity) {
 }
 
-INCLUDE_ASM("asm/ovl/effect_020/nonmatchings/effect_020_2830", func_801A2B3C);
+static s32 func_801A2B3C(EffectEntity *entity) {
+    EffectHandler handlers[3] = { func_801A2830, func_801A2878, func_801A2B34 };
+
+    handlers[entity->pc](entity);
+    if (D_801D0300 == 0) {
+        entity->unk038.vz++;
+    }
+    entity->unk024++;
+    if (entity->flags & EFFECT_FLAG_STOP) {
+        if (entity->wait != 0) {
+            return 0;
+        }
+        effectReleaseWait(entity);
+        return 2;
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/ovl/effect_020/nonmatchings/effect_020_2830", func_801A2C00);
 
@@ -28,10 +48,26 @@ INCLUDE_ASM("asm/ovl/effect_020/nonmatchings/effect_020_2830", func_801A2EBC);
 
 INCLUDE_ASM("asm/ovl/effect_020/nonmatchings/effect_020_2830", func_801A2F14);
 
-void func_801A2F34(void) {
+static void func_801A2F34(EffectEntity *entity) {
 }
 
-INCLUDE_ASM("asm/ovl/effect_020/nonmatchings/effect_020_2830", func_801A2F3C);
+static s32 func_801A2F3C(EffectEntity *entity) {
+    EffectHandler handlers[3] = { func_801A2EBC, func_801A2F14, func_801A2F34 };
+
+    handlers[entity->pc](entity);
+    if (D_801D0300 == 0) {
+        entity->unk038.vz++;
+    }
+    entity->unk024++;
+    if (entity->flags & EFFECT_FLAG_STOP) {
+        if (entity->wait != 0) {
+            return 0;
+        }
+        effectReleaseWait(entity);
+        return 2;
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/ovl/effect_020/nonmatchings/effect_020_2830", func_801A3000);
 

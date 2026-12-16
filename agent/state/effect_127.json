@@ -1,0 +1,30 @@
+{
+ "asm/ovl/effect_127/nonmatchings/effect_127/func_801A1C88": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "The function sets prim->verts from the stream unless EFFECT_EMIT_UNK2000 is set. It then points prim->cursor at the stream plus its first word and loads the GTE far colour from prim's r, g and b. After that it goes through eight words, one at a time: for each nonzero word it calls the matching primitive builder (func_801A0020 to func_801A1840) and keeps the head pointer it returns; for a zero word it moves the cursor on by one. It returns the final head. func_801A2274 in effect_127_20E0 calls it."
+  ],
+  "status": "matched",
+  "updated": "2026-12-16"
+ },
+ "asm/ovl/effect_127/nonmatchings/effect_127_20E0/func_801A20E0": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "fable",
+  "notes": [
+   "Builds three rotation matrices from the SVECTOR in arg0 (Y from vy, X from vx, Z from vz), multiplies Y by X and that product by Z with MulMatrix0, and writes the result to the MATRIX in arg1. It has the same shape as effectMatrixSetRotZXY with the axis order changed to Y, X, Z, and is called only from func_801A2274 in the same file."
+  ],
+  "status": "matched",
+  "updated": "2026-12-15"
+ },
+ "asm/ovl/effect_127/nonmatchings/effect_127_20E0/func_801A2170": {
+  "attempts": 0,
+  "notes": [
+   "Handwritten GTE assembly (sub/add, gpf, interleaved mtc2/mfc2), not compiler output: it matches only with inline asm, which the rules forbid, so no C can go in. Skipped with all 129 byte-identical copies; it needs a decision outside the loop (for example building these as handwritten asm in config)."
+  ],
+  "status": "skipped",
+  "updated": "2026-12-16"
+ }
+}

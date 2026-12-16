@@ -5,7 +5,8 @@
 #include "common.h"
 #include "effect.h"
 #include "effect/lib/entity.h"
-#include "effect/effect_034_44A8.h"
+
+extern func_800B2A84_List D_801D30E4;
 
 s32 func_801A4BE4(EffectEntity *entity);
 
@@ -73,7 +74,7 @@ static void func_801A4CE8(EffectEntity *entity) {
 
 static void func_801A4D10(EffectEntity *entity) {
     entity->unk063 = 1;
-    effectSpawnTask(&D_801D30E4, func_801A4BE4, 0x58, entity);
+    effectSpawnTask(&D_801D30E4, func_801A4BE4, 88, entity);
     entity->pc++;
 }
 

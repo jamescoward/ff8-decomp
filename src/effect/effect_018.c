@@ -7,16 +7,19 @@
 #include "cd.h"
 #include "battle.h"
 #include "effect.h"
+#include "battle/bc_object9.h"
 
 void func_801A114C(s32 arg0);
-
-void func_801A1938(s32 arg0, s32 arg1, s32 arg2);
 
 CdReadStatus func_801A0214(void);
 
 extern u8 D_801DF300;
 
 void func_801A10EC(s32 arg0);
+
+s32 func_801B1050(s32 arg0);
+
+void func_801A1938(u16 *arg0, s32 arg1, s32 arg2);
 
 INCLUDE_ASM("asm/ovl/effect_018/nonmatchings/effect_018", func_801A0000);
 
@@ -136,8 +139,8 @@ INCLUDE_ASM("asm/ovl/effect_018/nonmatchings/effect_018", func_801A18F0);
 
 INCLUDE_ASM("asm/ovl/effect_018/nonmatchings/effect_018", func_801A1938);
 
-void func_801A19C4(s32 arg0, s32 arg1) {
-    func_801A1938(arg0, arg1, 256);
+static void func_801A19C4(u16 *arg0, s32 arg1) {
+    func_801A1938(arg0, arg1, 0x100);
 }
 
 INCLUDE_ASM("asm/ovl/effect_018/nonmatchings/effect_018", func_801A19E4);
@@ -1061,7 +1064,9 @@ INCLUDE_ASM("asm/ovl/effect_018/nonmatchings/effect_018", func_801B0C2C);
 
 INCLUDE_ASM("asm/ovl/effect_018/nonmatchings/effect_018", func_801B0C98);
 
-INCLUDE_ASM("asm/ovl/effect_018/nonmatchings/effect_018", func_801B0DE4);
+static void func_801B0DE4(s32 arg0) {
+    func_801B1050(arg0);
+}
 
 INCLUDE_ASM("asm/ovl/effect_018/nonmatchings/effect_018", func_801B0E04);
 

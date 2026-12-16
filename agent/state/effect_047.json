@@ -8,5 +8,33 @@
   ],
   "status": "matched",
   "updated": "2026-12-15"
+ },
+ "asm/ovl/effect_047/nonmatchings/effect_047_C808/func_801AC808": {
+  "attempts": 0,
+  "notes": [
+   "Handwritten GTE assembly (sub/add, gpf, interleaved mtc2/mfc2), not compiler output: it matches only with inline asm, which the rules forbid, so no C can go in. Skipped with all 129 byte-identical copies; it needs a decision outside the loop (for example building these as handwritten asm in config)."
+  ],
+  "status": "skipped",
+  "updated": "2026-12-16"
+ },
+ "asm/ovl/effect_047/nonmatchings/effect_047_C808/func_801AE078": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "fable",
+  "notes": [
+   "Stores zero in the 16-bit field at offset 0x164 of the structure that the pointer D_801D955C points to. Its address is passed as the last argument to func_8009B5C4 from func_801AE288, right after that function writes the same field."
+  ],
+  "status": "matched",
+  "updated": "2026-12-15"
+ },
+ "asm/ovl/effect_047/nonmatchings/effect_047_C808/func_801AE088": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "It clears the halfword at offset 0x164 of the struct that D_801D955C points to. func_801AE60C in the same file passes its address as a callback argument (in $a3)."
+  ],
+  "status": "matched",
+  "updated": "2026-12-16"
  }
 }

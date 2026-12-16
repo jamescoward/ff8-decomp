@@ -4,10 +4,23 @@
  */
 #include "common.h"
 #include "battle/bc_object14.h"
+#include "effect/lib/rot.h"
+#include "effect/effect_065_2990.h"
 
 INCLUDE_ASM("asm/ovl/effect_065/nonmatchings/effect_065_2990", func_801A2990);
 
-INCLUDE_ASM("asm/ovl/effect_065/nonmatchings/effect_065_2990", func_801A2A20);
+void func_801A2A20(SVECTOR *arg0, MATRIX *arg1) {
+    MATRIX ry;
+    MATRIX rx;
+    MATRIX rz;
+    MATRIX yx;
+
+    effectMatrixSetRotY(arg0->vy, &ry);
+    effectMatrixSetRotX(arg0->vx, &rx);
+    MulMatrix0(&ry, &rx, &yx);
+    effectMatrixSetRotZ(arg0->vz, &rz);
+    MulMatrix0(&yx, &rz, arg1);
+}
 
 INCLUDE_ASM("asm/ovl/effect_065/nonmatchings/effect_065_2990", func_801A2AB0);
 

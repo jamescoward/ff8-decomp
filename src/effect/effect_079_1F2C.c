@@ -4,6 +4,9 @@
  */
 #include "common.h"
 #include "effect/effect_079_1F2C.h"
+#include "battle.h"
+
+s32 func_801A2658(s32 arg0);
 
 INCLUDE_ASM("asm/ovl/effect_079/nonmatchings/effect_079_1F2C", func_801A1F2C);
 
@@ -24,7 +27,9 @@ INCLUDE_ASM("asm/ovl/effect_079/nonmatchings/effect_079_1F2C", func_801A2658);
 
 INCLUDE_ASM("asm/ovl/effect_079/nonmatchings/effect_079_1F2C", func_801A2914);
 
-INCLUDE_ASM("asm/ovl/effect_079/nonmatchings/effect_079_1F2C", func_801A296C);
+static void func_801A296C(s32 arg0) {
+    func_801A2658(arg0);
+}
 
 void func_801A298C(void) {
 }

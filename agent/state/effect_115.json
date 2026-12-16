@@ -1,0 +1,20 @@
+{
+ "asm/ovl/effect_115/nonmatchings/effect_115/func_801A1C88": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "fable",
+  "notes": [
+   "Walks one mesh stream: unless flag 0x2000 is set it points the builder's vertex pointer just past the stream's two-word header, sets the cursor to the stream plus its first word, and loads the builder's three colour bytes into the GTE far colour. It then calls eight emitters in turn (func_801A0020 to func_801A1840), each only when the cursor's current entry is non-zero and otherwise stepping the cursor one word, and returns the prim pointer handed on between them. Its one caller is func_801A21E4 in effect_115_20E0."
+  ],
+  "status": "matched",
+  "updated": "2026-12-15"
+ },
+ "asm/ovl/effect_115/nonmatchings/effect_115_20E0/func_801A20E0": {
+  "attempts": 0,
+  "notes": [
+   "Handwritten GTE assembly (sub/add, gpf, interleaved mtc2/mfc2), not compiler output: it matches only with inline asm, which the rules forbid, so no C can go in. Skipped with all 129 byte-identical copies; it needs a decision outside the loop (for example building these as handwritten asm in config)."
+  ],
+  "status": "skipped",
+  "updated": "2026-12-16"
+ }
+}

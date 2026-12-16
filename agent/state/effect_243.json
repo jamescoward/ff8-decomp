@@ -1,4 +1,124 @@
 {
+ "asm/ovl/effect_243/nonmatchings/effect_243/func_801A00DC": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "fable",
+  "notes": [
+   "Writes the 16-bit value 0x5C00 to offset 0 of the record that the pointer D_801CCF64 points at. Its only caller is func_801A008C in the same file, which calls it right after storing a value at offset 0xC0 of the same record."
+  ],
+  "status": "matched",
+  "updated": "2026-12-15"
+ },
+ "asm/ovl/effect_243/nonmatchings/effect_243/func_801A00F0": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "It calls the Psy-Q SDK's ResetCallback(), then PadInit(0), then ResetGraph(0), which resets the callback system, the pad driver and the GPU. Nothing in effect_243's asm calls it or points at it, so it is `static` with a prototype at the top of the file."
+  ],
+  "status": "matched",
+  "updated": "2026-12-16"
+ },
+ "asm/ovl/effect_243/nonmatchings/effect_243/func_801A0214": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "fable",
+  "notes": [
+   "Calls func_800B36B8 with the constant 0x180 and returns nothing. It is called from func_801A008C, func_801A0BAC and func_801A0E50, all in this overlay."
+  ],
+  "status": "matched",
+  "updated": "2026-12-15"
+ },
+ "asm/ovl/effect_243/nonmatchings/effect_243/func_801A0600": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "fable",
+  "notes": [
+   "The function takes no arguments it uses and returns 0. Nothing in effect_243's asm calls it or points at it, so it is left non-static like the unreferenced empty functions already matched in the same file, and it has no header prototype."
+  ],
+  "status": "matched",
+  "updated": "2026-12-15"
+ },
+ "asm/ovl/effect_243/nonmatchings/effect_243/func_801A0850": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "fable",
+  "notes": [
+   "Returns bit 0 of the byte at offset 0x61 of the record that D_801CCF64 points to. Nothing in effect_243's split asm calls it or points at it, so it is left non-static without a header prototype, like func_801A0600 beside it."
+  ],
+  "status": "matched",
+  "updated": "2026-12-15"
+ },
+ "asm/ovl/effect_243/nonmatchings/effect_243/func_801A0E50": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "fable",
+  "notes": [
+   "Calls func_801A0214 with no arguments and returns nothing; func_801A0214 in turn calls func_800B36B8(0x180). Nothing in effect_243's asm refers to func_801A0E50 by symbol (no `jal`, no `.word`), so it is declared `static`."
+  ],
+  "status": "matched",
+  "updated": "2026-12-15"
+ },
+ "asm/ovl/effect_243/nonmatchings/effect_243/func_801A0F3C": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "It writes zero to all 8 words of the s32 array D_801AE294. Nothing outside effect_243.c calls it, so it is `static`."
+  ],
+  "status": "matched",
+  "updated": "2026-12-16"
+ },
+ "asm/ovl/effect_243/nonmatchings/effect_243/func_801A1604": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "It reads the s32 at D_801CCF64->unk74, rounds its argument up to a multiple of 4 when it isn't one (by adding 4 and clearing the low two bits), adds that to unk74, and returns the old unk74 value. It works like a bump allocator over a buffer. Its only caller is func_801A5AB8 in the same overlay, which is still asm."
+  ],
+  "status": "matched",
+  "updated": "2026-12-16"
+ },
+ "asm/ovl/effect_243/nonmatchings/effect_243/func_801A16CC": {
+  "attempts": 2,
+  "best_diff": 8,
+  "model": "opus",
+  "notes": [
+   "The target keeps arg0 in $a3 across `jal rand` and leaves the delay slot as nop. gcc 2.7.2 always saves the value in s0 and puts the move in the delay slot, so the diff stays at 8 instructions; only inline asm or register pinning could change that, and neither is allowed. The neighbour func_801A1674 begins the same way and splat marks it \"Handwritten function\", and none of the 58 copies has C anywhere in src/."
+  ],
+  "status": "stuck",
+  "updated": "2026-12-16"
+ },
+ "asm/ovl/effect_243/nonmatchings/effect_243/func_801A18C4": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "It returns a pointer to one of 16 RECT entries in D_801CDBC8, picked by the low 4 bits of the byte counter at offset 0x43 of the D_801CCF6C record, and adds 1 to that counter, so the entries are used in rotation. Nothing in effect_243's asm calls it by name, but func_801A1938 uses the same rotation inline: it fills the chosen RECT and passes it to func_800BB024."
+  ],
+  "status": "matched",
+  "updated": "2026-12-16"
+ },
+ "asm/ovl/effect_243/nonmatchings/effect_243/func_801A19C4": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "It calls func_801A1938 with its two arguments and a fixed third argument of 0x100, which func_801A1938 stores as a halfword at offset 4 of an entry in D_801CDBC8 before calling func_800BB024. Its only caller is func_801A1C64, which calls it when the word at offset 0xF4 of the D_801CCF5C record is 0x100, and otherwise calls func_801A1938 directly with that word as the third argument."
+  ],
+  "status": "matched",
+  "updated": "2026-12-16"
+ },
+ "asm/ovl/effect_243/nonmatchings/effect_243/func_801A1B8C": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "The function takes arg0 as an index into the array of 8-byte records at D_801CCF64->unk9C. It returns bits 4-9 of the record's first halfword in the low 6 bits, ORed with the low 9 bits of the second halfword shifted left by 6. Its two callers, func_801A6CA8 and func_801ABCFC, store the result as a halfword."
+  ],
+  "status": "matched",
+  "updated": "2026-12-16"
+ },
  "asm/ovl/effect_243/nonmatchings/effect_243/func_801A3410": {
   "attempts": 1,
   "best_diff": 0,
@@ -9,6 +129,36 @@
   "status": "matched",
   "updated": "2026-12-15"
  },
+ "asm/ovl/effect_243/nonmatchings/effect_243/func_801A3438": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "It loads the pointer in D_801CCF78 and copies three s16 fields of that record, at 0x5E, 0x62 and 0x66, into the three s16 fields at 0x94, 0x96 and 0x98. Nothing in effect_243's asm refers to it by name, so it is probably reached through a function table or callback set elsewhere."
+  ],
+  "status": "matched",
+  "updated": "2026-12-16"
+ },
+ "asm/ovl/effect_243/nonmatchings/effect_243/func_801A3A78": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "fable",
+  "notes": [
+   "Advances the s16 pointer D_801CCF7C by four entries (8 bytes) and returns nothing. Nothing in effect_243's asm calls or points at it by name, so its caller is not visible."
+  ],
+  "status": "matched",
+  "updated": "2026-12-15"
+ },
+ "asm/ovl/effect_243/nonmatchings/effect_243/func_801A64C8": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "The function takes the high byte of the halfword at offset 0x4A of the object D_801CCF60 points to, multiplies it by 128, and stores the result as a halfword at offset 0x3E of the same object. It then moves the script pointer D_801CCF7C forward by one halfword."
+  ],
+  "status": "matched",
+  "updated": "2026-12-16"
+ },
  "asm/ovl/effect_243/nonmatchings/effect_243/func_801A64F4": {
   "attempts": 1,
   "best_diff": 0,
@@ -18,6 +168,36 @@
   ],
   "status": "matched",
   "updated": "2026-12-15"
+ },
+ "asm/ovl/effect_243/nonmatchings/effect_243/func_801A6898": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "It sets the byte at offset 0x37 of the record that D_801CCF5C->unk44 points to to 2, then advances the s16 script pointer D_801CCF7C by one halfword. It has the same shape as the matched func_801A6BB0 next to it, which looks like one command handler in the overlay's script interpreter."
+  ],
+  "status": "matched",
+  "updated": "2026-12-16"
+ },
+ "asm/ovl/effect_243/nonmatchings/effect_243/func_801A6AC0": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "fable",
+  "notes": [
+   "Calls func_801A1674(0x100), which returns a signed random value scaled by its argument, and takes the absolute value. If the s16 at index 1 of the record D_801CCF7C points to is less than that value, it advances D_801CCF7C by three s16 entries; otherwise it advances D_801CCF7C by the byte offset stored at index 2."
+  ],
+  "status": "matched",
+  "updated": "2026-12-15"
+ },
+ "asm/ovl/effect_243/nonmatchings/effect_243/func_801A6BB0": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "It writes 0x7F80 to the 16-bit field at offset 0x34 of the record that D_801CCF5C->unk44 points to. It then moves the s16 script pointer D_801CCF7C forward by one entry (2 bytes), like the other short script-step handlers around it in effect_243."
+  ],
+  "status": "matched",
+  "updated": "2026-12-16"
  },
  "asm/ovl/effect_243/nonmatchings/effect_243/func_801A703C": {
   "attempts": 1,
@@ -39,6 +219,196 @@
   "status": "matched",
   "updated": "2026-12-15"
  },
+ "asm/ovl/effect_243/nonmatchings/effect_243/func_801A71A8": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "It reads two halfwords from the command stream D_801CCF7C: the first is a byte offset into the D_801CCF6C buffer, and the second is stored as a byte at offset 0x14 of the record found there. It then moves the stream pointer on by 6 bytes (three halfwords)."
+  ],
+  "status": "matched",
+  "updated": "2026-12-16"
+ },
+ "asm/ovl/effect_243/nonmatchings/effect_243/func_801A729C": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "It copies the second halfword of the script stream at D_801CCF7C into the halfword at offset 0x12 of the D_801CCF78 record, then moves the D_801CCF7C stream pointer forward 4 bytes (two halfwords). It has the same shape as the neighbouring script-opcode handlers that advance D_801CCF7C."
+  ],
+  "status": "matched",
+  "updated": "2026-12-16"
+ },
+ "asm/ovl/effect_243/nonmatchings/effect_243/func_801A72C0": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "It reads the second s16 of the current script entry at D_801CCF7C, adds the byte at offset 0x1B of the D_801CCF78 record, and stores the sum in that record's s16 at 0x12. It then moves the script pointer forward by 4 bytes (two s16s). It is the same as func_801A729C except for the added byte at 0x1B."
+  ],
+  "status": "matched",
+  "updated": "2026-12-16"
+ },
+ "asm/ovl/effect_243/nonmatchings/effect_243/func_801A72EC": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "It calls func_801A1674(256) and takes the absolute value of the result. If the s16 at index 1 of the D_801CCF7C cursor is less than that value, the cursor moves forward 3 halfwords (6 bytes). Otherwise it moves forward by the signed byte offset stored at index 2."
+  ],
+  "status": "matched",
+  "updated": "2026-12-16"
+ },
+ "asm/ovl/effect_243/nonmatchings/effect_243/func_801A7418": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "It copies the byte at offset 2 of the s16 stream at D_801CCF7C into byte 0x6 of the D_801CCF74 record, then moves the stream pointer on 4 bytes (two s16 entries). It sits among the other stream-command handlers in this file that read their operands from D_801CCF7C and step past them."
+  ],
+  "status": "matched",
+  "updated": "2026-12-16"
+ },
+ "asm/ovl/effect_243/nonmatchings/effect_243/func_801A7448": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "It reads the second s16 of the command stream at D_801CCF7C into the s16 at offset 0x48 of the D_801CCF78 record, then moves the stream pointer forward two halfwords (4 bytes). Nothing in asm/ calls it directly, so it is probably reached through a handler table."
+  ],
+  "status": "matched",
+  "updated": "2026-12-16"
+ },
+ "asm/ovl/effect_243/nonmatchings/effect_243/func_801A7780": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "It reads the signed halfword at offset 2 of the current script position D_801CCF7C and moves D_801CCF7C forward by 4 bytes. It then stores D_801CCF64->unk70 plus that halfword shifted left by 16 into D_801CCF64->unk74."
+  ],
+  "status": "matched",
+  "updated": "2026-12-16"
+ },
+ "asm/ovl/effect_243/nonmatchings/effect_243/func_801A80AC": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "fable",
+  "notes": [
+   "Stores a zero byte to the global D_801CDE44 and returns. Its address is taken inside func_801A7EE4 in the same file, which also reads and writes that byte; no other file refers to it."
+  ],
+  "status": "matched",
+  "updated": "2026-12-15"
+ },
+ "asm/ovl/effect_243/nonmatchings/effect_243/func_801A80B8": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "It copies the byte at offset 2 of the current effect script entry (D_801CCF7C) into field 0xA2 of the object D_801CCF64 points to. It then moves the script pointer on by 4 bytes. Nothing in effect_243's asm references it by name, so it is probably reached through a table of script handlers, like its neighbours that also advance D_801CCF7C."
+  ],
+  "status": "matched",
+  "updated": "2026-12-16"
+ },
+ "asm/ovl/effect_243/nonmatchings/effect_243/func_801A8230": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Sets bit 15 (0x8000) of the battle flag word D_800EF724, using the existing D_800EF724_FLAG_8000 from battle/bc_object10.h, and moves the effect script pointer D_801CCF7C forward by one halfword. It has no direct callers, so it is probably reached through a table of effect script command handlers, like its neighbours that only advance D_801CCF7C."
+  ],
+  "status": "matched",
+  "updated": "2026-12-16"
+ },
+ "asm/ovl/effect_243/nonmatchings/effect_243/func_801A84A0": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "fable",
+  "notes": [
+   "The function advances the s16 pointer D_801CCF7C by three entries (6 bytes) and does nothing else. No caller or .word reference to it appears in asm/ovl/effect_243, so I can't see from where it is used."
+  ],
+  "status": "matched",
+  "updated": "2026-12-15"
+ },
+ "asm/ovl/effect_243/nonmatchings/effect_243/func_801AA8CC": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "It reads the next s16 from the command stream that D_801CCF7C points to (the halfword after the current one), moves the stream pointer forward by one halfword, and stores the value into field 0x12 of the record D_801CCF78 points to. No asm in effect_243 calls it with jal, so it is probably reached through a handler table, like its matched neighbours."
+  ],
+  "status": "matched",
+  "updated": "2026-12-16"
+ },
+ "asm/ovl/effect_243/nonmatchings/effect_243/func_801AAC40": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "The function reads the 32-bit value at offset 0xF0 of the D_801CCF5C record and uses it as an index into the D_801CCF78 record. It zeroes the halfword at index in the s16 array at offset 0xC, and the byte at index in the u8 array at offset 0x44. It is called from func_801AA714 and func_801AA7BC in the same overlay."
+  ],
+  "status": "matched",
+  "updated": "2026-12-16"
+ },
+ "asm/ovl/effect_243/nonmatchings/effect_243/func_801AAE50": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "The function calls func_801AADFC, then writes 0x16 to the byte at offset 0x1C of the struct D_801CCF78 points to. func_801AADFC passes the halfword at D_801CCF7C[1] to func_801A17B8, writes 1 to byte 0x1E of the same struct and moves D_801CCF7C on by 4 bytes, so this looks like a script command handler. No direct caller turned up in effect_243's asm."
+  ],
+  "status": "matched",
+  "updated": "2026-12-16"
+ },
+ "asm/ovl/effect_243/nonmatchings/effect_243/func_801AAEFC": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "It calls func_801AADFC and then sets the byte at offset 0x1E of the D_801CCF78 record to 9. Its twin func_801AAE50 does the same, except it writes 0x16 to offset 0x1C."
+  ],
+  "status": "matched",
+  "updated": "2026-12-16"
+ },
+ "asm/ovl/effect_243/nonmatchings/effect_243/func_801AAF28": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "The function calls func_801AADFC and then writes 5 to the byte at offset 0x1C (unk1C) of the struct that D_801CCF78 points to. Nothing in effect_243's asm or C calls it by name, so it is probably reached through a pointer, like its neighbours."
+  ],
+  "status": "matched",
+  "updated": "2026-12-16"
+ },
+ "asm/ovl/effect_243/nonmatchings/effect_243/func_801AAF54": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Calls func_801AADFC, then writes 6 into the byte at offset 0x1C of the struct D_801CCF78 points to. No caller or pointer to it shows up in effect_243's asm or C."
+  ],
+  "status": "matched",
+  "updated": "2026-12-16"
+ },
+ "asm/ovl/effect_243/nonmatchings/effect_243/func_801AB064": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "It sets bit 0x8000 in the halfword at offset 0xCA of the struct that D_801CCF78 points to. It then moves the s16 script cursor D_801CCF7C on by one entry (2 bytes), the same pattern as the neighbouring script-opcode handlers."
+  ],
+  "status": "matched",
+  "updated": "2026-12-16"
+ },
+ "asm/ovl/effect_243/nonmatchings/effect_243/func_801AB08C": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "The function clears bit 0x8000 of field unkCA in the record that D_801CCF78 points to. It then moves the s16 script pointer D_801CCF7C forward by one entry (2 bytes). Nothing in the effect_243 asm calls it by name or points at it, so it is probably reached through a table of script-command handlers, like the functions around it."
+  ],
+  "status": "matched",
+  "updated": "2026-12-16"
+ },
  "asm/ovl/effect_243/nonmatchings/effect_243/func_801AB0B4": {
   "attempts": 1,
   "best_diff": 0,
@@ -48,5 +418,135 @@
   ],
   "status": "matched",
   "updated": "2026-12-15"
+ },
+ "asm/ovl/effect_243/nonmatchings/effect_243/func_801AB168": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Copies the second halfword of the current script entry (D_801CCF7C[1]) into the field at offset 0xCA of the record D_801CCF78 points to, then moves the script pointer D_801CCF7C forward by 4 bytes. It sits among the effect's other script-command handlers that each consume one entry."
+  ],
+  "status": "matched",
+  "updated": "2026-12-16"
+ },
+ "asm/ovl/effect_243/nonmatchings/effect_243/func_801ABC1C": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "The function passes its incoming argument straight to func_801ABE88 and ignores the result. func_801ABE88 checks D_801CDE44. When it is zero, it calls func_801A1AA8 and then func_801A18F0, and if func_801A18F0 returns zero it moves D_801CCF7C forward by 4. Otherwise it copies the halfword at offset 0xC8 of D_801CCF78 to offset 0x3E of D_801CCF60. It returns func_801A18F0's result, or its own argument if that call never happened. Nothing in the asm calls func_801ABC1C or points at it, so it stays `static`."
+  ],
+  "status": "matched",
+  "updated": "2026-12-16"
+ },
+ "asm/ovl/effect_243/nonmatchings/effect_243/func_801ABCAC": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "It moves the global s16 pointer D_801CCF7C forward by four halfwords (8 bytes). The pointer seems to walk through a command stream, and many small functions in this file move it forward by different amounts."
+  ],
+  "status": "matched",
+  "updated": "2026-12-16"
+ },
+ "asm/ovl/effect_243/nonmatchings/effect_243/func_801ABCC4": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "It moves the global halfword pointer D_801CCF7C forward by 3 halfwords (6 bytes), which looks like skipping over a 3-halfword record in a command stream. No code in effect_243's asm or C calls it or points at it by name."
+  ],
+  "status": "matched",
+  "updated": "2026-12-16"
+ },
+ "asm/ovl/effect_243/nonmatchings/effect_243/func_801ABDA4": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "The function reads the s16 values at index 1 and 2 of the command stream at D_801CCF7C. It stores them in the halfwords at offsets 0x92 and 0x9A of the D_801CCF78 record, then moves the stream pointer forward by three halfwords. Nothing in the effect_243 asm calls it with jal or lists it in a .word table, so it is probably reached through a pointer table."
+  ],
+  "status": "matched",
+  "updated": "2026-12-16"
+ },
+ "asm/ovl/effect_243/nonmatchings/effect_243/func_801AC5FC": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "It reads the second halfword of the current command in the stream that D_801CCF7C points to. It stores that value in the 0x9C field of the D_801CCF78 record and moves the stream pointer forward 4 bytes. Several matched functions in this file follow the same pattern, so it looks like one handler of an effect script interpreter."
+  ],
+  "status": "matched",
+  "updated": "2026-12-16"
+ },
+ "asm/ovl/effect_243/nonmatchings/effect_243/func_801ACEC4": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Calls func_801ACE48, which clears unkBC, masks unkCC, stores the results of func_801A16FC and func_801A1188 and moves the D_801CCF7C script pointer forward by 4. Then it sets the unk1C byte of the D_801CCF78 struct to 2. Nothing in effect_243's asm calls or points at this function directly, so it is probably reached through a table that is built at run time."
+  ],
+  "status": "matched",
+  "updated": "2026-12-16"
+ },
+ "asm/ovl/effect_243/nonmatchings/effect_243/func_801AD058": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "It stores a pointer to the second s16 of the current script position (D_801CCF7C + 1) in field 0xBC of the D_801CCF78 record, then moves the script pointer D_801CCF7C forward by 8 bytes. Other functions in this overlay clear field 0xBC (func_801ACE48) or copy it into the D_801CCF5C record at 0x4C (func_801A4320)."
+  ],
+  "status": "matched",
+  "updated": "2026-12-16"
+ },
+ "asm/ovl/effect_243/nonmatchings/effect_243/func_801AD0FC": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "It runs func_801AD094, which stores the halfword at D_801CCF7C+2 into D_801CCF78->unkB8, calls func_801A1188(2), sets unk1C to 2, sets unkCC to 0x40000000 and moves D_801CCF7C forward by 4. Then it overwrites D_801CCF78->unk1C with 3. Nothing in effect_243's asm calls it directly, so it is most likely reached through a table of script handlers like its neighbours."
+  ],
+  "status": "matched",
+  "updated": "2026-12-16"
+ },
+ "asm/ovl/effect_243/nonmatchings/effect_243/func_801AD44C": {
+  "attempts": 1,
+  "best_diff": 4,
+  "model": "fable",
+  "notes": [
+   "The target keeps the loaded pointer in $a0 and the address of D_801CCF7C in $a1, with only the sum in $v0; every form gives $v0/$v1 (or $v0/$v1/$a0) for them, so the 4 register-only instructions still differ. This round I ran diff.sh once (4, unchanged) and compiled 25 more candidates directly with cc1, reading the assembly: reused parameters, dead reads of the script arguments, 4- and 8-byte struct locals, const-function calls, long long locals, dead division and identical if/else arms. None reproduces the target's registers without extra instructions or a stack frame."
+  ],
+  "status": "stuck",
+  "updated": "2026-12-15"
+ },
+ "asm/ovl/effect_243/nonmatchings/effect_243/func_801AD690": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "It stores 1 in the s16 at offset 0 of the struct that D_801CCF74 points to, then calls func_801AD464. func_801AD464 sets up more effect state: it sets unk8 of the same struct to 0x80000000 and fills several tables. The only caller is func_801A0000 in the same overlay."
+  ],
+  "status": "matched",
+  "updated": "2026-12-16"
+ },
+ "asm/ovl/effect_243/nonmatchings/effect_243/func_801AD8A4": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Using the pointers held in the globals D_801CCF74 and D_801CCF6C, it clears the 32-bit value at offset 0x8 and the halfword at offset 0x0 of the first object, and the halfword at offset 0x1A of the second. Its only caller is func_801AD7CC in the same overlay, which is still asm."
+  ],
+  "status": "matched",
+  "updated": "2026-12-16"
+ },
+ "asm/ovl/effect_243/nonmatchings/effect_243/func_801ADBC8": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "It sets field 0x3E of the effect object pointed to by D_801CCF60 to its field 0x4A shifted right by 9 and then left by 7, then moves the s16 script pointer D_801CCF7C forward by one entry. Nothing in effect_243's asm references it, so it is probably called through a handler table, like the other script-opcode functions next to it."
+  ],
+  "status": "matched",
+  "updated": "2026-12-16"
  }
 }

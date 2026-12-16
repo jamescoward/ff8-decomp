@@ -1,0 +1,20 @@
+{
+ "asm/ovl/effect_122/nonmatchings/effect_122/func_801A1C88": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "It points the primitive builder's vertex pointer just past the stream header unless EFFECT_EMIT_UNK2000 is set, puts the cursor at the offset that the stream's first word gives, and loads the builder's r/g/b as the GTE far color. Then it goes through eight primitive-group builders (func_801A0020 to func_801A1840). When the cursor word is nonzero it calls that group's builder, which returns the new list head; when the word is zero it skips that slot. It returns the final head."
+  ],
+  "status": "matched",
+  "updated": "2026-12-16"
+ },
+ "asm/ovl/effect_122/nonmatchings/effect_122_20E0/func_801A20E0": {
+  "attempts": 0,
+  "notes": [
+   "Handwritten GTE assembly (sub/add, gpf, interleaved mtc2/mfc2), not compiler output: it matches only with inline asm, which the rules forbid, so no C can go in. Skipped with all 129 byte-identical copies; it needs a decision outside the loop (for example building these as handwritten asm in config)."
+  ],
+  "status": "skipped",
+  "updated": "2026-12-16"
+ }
+}

@@ -3,6 +3,7 @@
  * @brief Storm Breath
  */
 #include "common.h"
+#include "effect/effect_011_0D38.h"
 
 INCLUDE_ASM("asm/ovl/effect_011/nonmatchings/effect_011_0D38", func_801A0D38);
 
