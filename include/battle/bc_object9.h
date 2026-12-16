@@ -134,6 +134,10 @@ void func_800B36B8(s32 size);
 
 struct BattleEffectSlot *func_800B36E8(struct BattleEffectSlot *arg0);
 
+void func_800B37B4(BattleEffectSlot *arg0);
+
+void func_800B37E0(u16 arg0, SVECTOR *arg1);
+
 /**
  * @brief Take one task off the shared pool and install @p task on it.
  * @return The task's storage, or NULL if the pool is full.
@@ -160,6 +164,11 @@ void func_800B3330(void);
  *             struct view of it, battle indexes @c D_800EF2D0 by stride.
  */
 s32 func_800B3960(BattleEffectSlot *slot, s32 id, s32 arg2, SVECTOR *out);
+
+#define FUNC_800B3960_UNK_F0 0xF0
+#define FUNC_800B3960_UNK_F1 0xF1
+#define FUNC_800B3960_ARG2_UNK800 0x800
+#define FUNC_800B3960_ARG2_UNK1000 0x1000
 
 typedef struct {
     /** 0x00 */ s32 unk0;
