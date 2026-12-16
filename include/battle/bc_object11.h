@@ -75,6 +75,16 @@ typedef struct {
 } func_800BB1B4_arg1;
 
 extern D_800F16A4_Struct *D_800F16A4;
+extern SubEntry *D_800F16A8;
+extern BattleEffectSlot *D_800F16AC;
+extern u16 D_800F16B0;
+extern u16 D_800F16B2;
+extern u8 *D_800F16B4;
+extern u8 D_800F16B8;
+#define D_800F16B8_FLAG_UNK2 0x2
+extern u8 D_800F16B9;
+extern u8 D_800F16BB;
+extern u8 D_800F16BC[];
 extern D_800F1698_Struct D_800F1698;
 
 void func_800BB024(RECT *arg0, u16 *arg1);
