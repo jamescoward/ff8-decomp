@@ -814,7 +814,9 @@ INCLUDE_ASM("asm/ovl/effect_244/nonmatchings/effect_244", func_801A83B0);
 
 INCLUDE_ASM("asm/ovl/effect_244/nonmatchings/effect_244", func_801A8428);
 
-INCLUDE_ASM("asm/ovl/effect_244/nonmatchings/effect_244", func_801A8488);
+void func_801A8488(void) {
+    D_801CCF7C += 2;
+}
 
 void func_801A84A0(void) {
     D_801CCF7C += 3;
