@@ -906,7 +906,8 @@ binaries:
     - [0xA4B8, .rodata, lib/particlestep]
     - [0xA4CC, pad]
     - [0xA4D0, .rodata, lib/list]
-    - [0xA4FC, bin, effect_007_A4FC]
+    - [0xA4FC, .rodata, effect_007_9694]
+    - [0xA520, bin, effect_007_A520]
   - [0x379E4]
 - name: effect_008
   sha1: 5cba255514d63d99eebe123c311ae5f1ef1dec1a
@@ -950,7 +951,8 @@ binaries:
     - [0x135E0, .rodata, lib/particlestep]
     - [0x135F4, pad]
     - [0x135F8, .rodata, lib/list]
-    - [0x13624, bin, effect_008_13624]
+    - [0x13624, .rodata, effect_008_D3EC]
+    - [0x136F0, bin, effect_008_136F0]
   - [0x5A830]
 - name: effect_009
   sha1: 266caff2c6f3f8e45eca09dea4935724714b5eb2
@@ -1104,7 +1106,8 @@ binaries:
     - [0xFDD0, .rodata, lib/particlestep]
     - [0xFDE4, pad]
     - [0xFDE8, .rodata, lib/list]
-    - [0xFE14, bin, effect_014_FE14]
+    - [0xFE14, .rodata, effect_014_C9C8]
+    - [0xFE50, bin, effect_014_FE50]
   - [0x59060]
 - name: effect_015
   sha1: 87756194aaad00815b2154cc357de77e2ab74db8
@@ -1148,7 +1151,8 @@ binaries:
     - [0xACB8, .rodata, lib/particlestep]
     - [0xACCC, pad]
     - [0xACD0, .rodata, lib/list]
-    - [0xACFC, bin, effect_015_ACFC]
+    - [0xACFC, .rodata, effect_015_9458]
+    - [0xAD08, bin, effect_015_AD08]
   - [0x3A7EC]
 - name: effect_016
   sha1: 7e8f8bbec8494c6281042b0b60e7598ce59cd245
@@ -1190,7 +1194,8 @@ binaries:
     - [0xF158, .rodata, lib/particlestep]
     - [0xF16C, pad]
     - [0xF170, .rodata, lib/list]
-    - [0xF19C, bin, effect_016_F19C]
+    - [0xF19C, .rodata, effect_016_E1A0]
+    - [0xF1A8, bin, effect_016_F1A8]
   - [0x3F334]
 - name: effect_017
   sha1: 46ddad0ffd0c0faf04d852c4e4f60ec7922cd9e7
@@ -1266,7 +1271,8 @@ binaries:
     - [0xF154, .rodata, lib/particlestep]
     - [0xF168, pad]
     - [0xF16C, .rodata, lib/list]
-    - [0xF198, bin, effect_019_F198]
+    - [0xF198, .rodata, effect_019_C118]
+    - [0xF1A4, bin, effect_019_F1A4]
   - [0x46B64]
 - name: effect_020
   sha1: 41819375ee682a69be583a69ce818fb61589c00c
@@ -1387,7 +1393,8 @@ binaries:
     - [0xF514, .rodata, lib/particlestep]
     - [0xF528, pad]
     - [0xF52C, .rodata, lib/list]
-    - [0xF558, bin, effect_023_F558]
+    - [0xF558, .rodata, effect_023_D4B0]
+    - [0xF58C, bin, effect_023_F58C]
   - [0x44C74]
 - name: effect_024
   sha1: eb16265bad98806252497c51d3e62781b08b89cd
@@ -1425,7 +1432,8 @@ binaries:
     - [0xA510, .rodata, lib/particlestep]
     - [0xA524, pad]
     - [0xA528, .rodata, lib/list]
-    - [0xA554, bin, effect_024_A554]
+    - [0xA554, .rodata, effect_024_9B14]
+    - [0xA578, bin, effect_024_A578]
   - [0x3AF48]
 - name: effect_025
   sha1: 759122767c1509712ce1016d12c494df57d62392
@@ -1696,7 +1704,9 @@ binaries:
     - [0xD178, .rodata, lib/particlestep]
     - [0xD18C, pad]
     - [0xD190, .rodata, lib/list]
-    - [0xD1BC, bin, effect_031_D1BC]
+    - [0xD1BC, .rodata, effect_031_A3D8]
+    - [0xD1E0, .rodata, effect_031_B7D0]
+    - [0xD1EC, bin, effect_031_D1EC]
   - [0x4B130]
 - name: effect_032
   sha1: ca5e5991cb91eda61813c277b7cfb3cf0cf90e83
@@ -1768,7 +1778,9 @@ binaries:
     - [0xB24C, .rodata, effect_033_3E4C]
     - [0xB260, pad]
     - [0xB264, .rodata, lib/list]
-    - [0xB290, bin, effect_033_B290]
+    - [0xB290, .rodata, effect_033_8DDC]
+    - [0xB2B4, .rodata, effect_033_A608]
+    - [0xB2C0, bin, effect_033_B2C0]
   - [0x3C994]
 - name: effect_034
   sha1: 846fb8534b692bfa5b8cab3c1ea5d683f324b37e
@@ -1902,7 +1914,8 @@ binaries:
     - [0xE6BC, .rodata, lib/particlestep]
     - [0xE6D0, pad]
     - [0xE6D4, .rodata, lib/list]
-    - [0xE700, bin, effect_037_E700]
+    - [0xE700, .rodata, effect_037_95D8]
+    - [0xE70C, bin, effect_037_E70C]
   - [0x47CBC]
 - name: effect_038
   sha1: f67484bc7f4238a677e2a34d21f5b91ee6bfa69c
@@ -2034,7 +2047,8 @@ binaries:
     - [0xBECC, .rodata, lib/particlestep]
     - [0xBEE0, pad]
     - [0xBEE4, .rodata, lib/list]
-    - [0xBF10, bin, effect_041_BF10]
+    - [0xBF10, .rodata, effect_041_8E60]
+    - [0xBF1C, bin, effect_041_BF1C]
   - [0x3A23C]
 - name: effect_042
   sha1: c560c8343bde305260812182504c12c504045296
@@ -2080,7 +2094,8 @@ binaries:
     - [0xE498, .rodata, lib/particlestep]
     - [0xE4AC, pad]
     - [0xE4B0, .rodata, lib/list]
-    - [0xE4DC, bin, effect_042]
+    - [0xE4DC, .rodata, effect_042_script]
+    - [0xE4E8, bin, effect_042_E4E8]
   - [0x3C5A0]
 - name: effect_043
   sha1: d0bc38383514f26db82d199e58142355bdd21067
@@ -2117,7 +2132,8 @@ binaries:
     - [0x99BC, .rodata, lib/particlestep]
     - [0x99D0, pad]
     - [0x99D4, .rodata, lib/list]
-    - [0x9A00, bin, effect_043_9A00]
+    - [0x9A00, .rodata, effect_043_8DDC]
+    - [0x9A0C, bin, effect_043_9A0C]
   - [0x3880C]
 - name: effect_044
   sha1: 35f4132376326338f61426abceda068b13102af1
@@ -2208,7 +2224,8 @@ binaries:
     - [0x8CE8, .rodata, lib/particlestep]
     - [0x8CFC, pad]
     - [0x8D00, .rodata, lib/list]
-    - [0x8D2C, bin, effect_046_8D2C]
+    - [0x8D2C, .rodata, effect_046_7444]
+    - [0x8D50, bin, effect_046_8D50]
   - [0x3EB4C]
 - name: effect_047
   sha1: 31d1c6307caad277665598f4c4ddb0c38a10dbb6
@@ -2250,7 +2267,8 @@ binaries:
     - [0xFC7C, .rodata, lib/particlestep]
     - [0xFC90, pad]
     - [0xFC94, .rodata, lib/list]
-    - [0xFCC0, bin, effect_047_FCC0]
+    - [0xFCC0, .rodata, effect_047_C808]
+    - [0xFD08, bin, effect_047_FD08]
   - [0x4829C]
 - name: effect_048
   sha1: ec5bffbc63618c111342be0c39d9cec32351e04b
@@ -2289,7 +2307,8 @@ binaries:
     - [0xA748, .rodata, effect_048_4738]
     - [0xA75C, pad]
     - [0xA760, .rodata, lib/list]
-    - [0xA78C, bin, effect_048_A78C]
+    - [0xA78C, .rodata, effect_048_96B8]
+    - [0xA7B0, bin, effect_048_A7B0]
   - [0x3FB60]
 - name: effect_049
   sha1: 026cb8a74083eb5dcacddf0f320d8546e70601e3
@@ -2460,7 +2479,8 @@ binaries:
     - [0x9B74, .rodata, lib/particlestep]
     - [0x9B88, pad]
     - [0x9B8C, .rodata, lib/list]
-    - [0x9BB8, bin, effect_053_9BB8]
+    - [0x9BB8, .rodata, effect_053_8D4C]
+    - [0x9BDC, bin, effect_053_9BDC]
   - [0x35338]
 - name: effect_054
   sha1: 8260bb65d383a92b02e7ed68c0548642943b5946
@@ -2498,7 +2518,8 @@ binaries:
     - [0x9BB4, .rodata, lib/particlestep]
     - [0x9BC8, pad]
     - [0x9BCC, .rodata, lib/list]
-    - [0x9BF8, bin, effect_054_9BF8]
+    - [0x9BF8, .rodata, effect_054_91BC]
+    - [0x9C1C, bin, effect_054_9C1C]
   - [0x33F44]
 - name: effect_055
   sha1: ba21e7c01873d2ebc4663da2bf6518984561d62a
@@ -2602,7 +2623,8 @@ binaries:
     - [0xA510, .rodata, lib/particlestep]
     - [0xA524, pad]
     - [0xA528, .rodata, lib/list]
-    - [0xA554, bin, effect_057_A554]
+    - [0xA554, .rodata, effect_057_9B14]
+    - [0xA578, bin, effect_057_A578]
   - [0x3B870]
 - name: effect_058
   sha1: b807d61db177307a411f058cf26065b065982519
@@ -2639,7 +2661,8 @@ binaries:
     - [0x9B70, .rodata, lib/particlestep]
     - [0x9B84, pad]
     - [0x9B88, .rodata, lib/list]
-    - [0x9BB4, bin, effect_058_9BB4]
+    - [0x9BB4, .rodata, effect_058_8D4C]
+    - [0x9BD8, bin, effect_058_9BD8]
   - [0x38254]
 - name: effect_059
   sha1: 52386daec49eb860d4cb5bdc93604dcca999b32f
@@ -2676,7 +2699,8 @@ binaries:
     - [0x9B70, .rodata, lib/particlestep]
     - [0x9B84, pad]
     - [0x9B88, .rodata, lib/list]
-    - [0x9BB4, bin, effect_059_9BB4]
+    - [0x9BB4, .rodata, effect_059_8D4C]
+    - [0x9BD8, bin, effect_059_9BD8]
   - [0x38254]
 - name: effect_060
   sha1: be641d0c6499e1cc9a05eb07655676eb51e85829
@@ -2721,7 +2745,8 @@ binaries:
     - [0xF61C, .rodata, lib/particlestep]
     - [0xF630, pad]
     - [0xF634, .rodata, lib/list]
-    - [0xF660, bin, effect_060_F660]
+    - [0xF660, .rodata, effect_060_D420]
+    - [0xF6C0, bin, effect_060_F6C0]
   - [0x47828]
 - name: effect_061
   sha1: b7cd64a3233ed17ad50592288289f955c5fa40f0
@@ -2763,7 +2788,8 @@ binaries:
     - [0xF160, .rodata, lib/particlestep]
     - [0xF174, pad]
     - [0xF178, .rodata, lib/list]
-    - [0xF1A4, bin, effect_061_F1A4]
+    - [0xF1A4, .rodata, effect_061_E1A4]
+    - [0xF1B0, bin, effect_061_F1B0]
   - [0x3DDFC]
 - name: effect_062
   sha1: 43c71e90043acbb63acb908ec78809ca68724f8c
@@ -2902,7 +2928,8 @@ binaries:
     - [0xA510, .rodata, lib/particlestep]
     - [0xA524, pad]
     - [0xA528, .rodata, lib/list]
-    - [0xA554, bin, effect_067_A554]
+    - [0xA554, .rodata, effect_067_9B14]
+    - [0xA578, bin, effect_067_A578]
   - [0x3AF48]
 - name: effect_068
   sha1: 57bf952a57f3af5426080ce571a6f99d69a8ad7b
@@ -3071,7 +3098,8 @@ binaries:
     - [0xA524, .rodata, lib/particlestep]
     - [0xA538, pad]
     - [0xA53C, .rodata, lib/list]
-    - [0xA568, bin, effect_073_A568]
+    - [0xA568, .rodata, effect_073_96AC]
+    - [0xA58C, bin, effect_073_A58C]
   - [0x39BAC]
 - name: effect_074
   sha1: bd0d2c7e998c8ebbd849fd6699f9d21f6956492d
@@ -3112,7 +3140,8 @@ binaries:
     - [0xFDEC, .rodata, lib/particlestep]
     - [0xFE00, pad]
     - [0xFE04, .rodata, lib/list]
-    - [0xFE30, bin, effect_074_FE30]
+    - [0xFE30, .rodata, effect_074_C564]
+    - [0xFE6C, bin, effect_074_FE6C]
   - [0x59DF0]
 - name: effect_075
   sha1: a4509e68d50d54e5dee8790556b6f10c72557600
@@ -3196,7 +3225,8 @@ binaries:
     - [0xA55C, .rodata, effect_078_44FC]
     - [0xA570, pad]
     - [0xA574, .rodata, lib/list]
-    - [0xA5A0, bin, effect_078_A5A0]
+    - [0xA5A0, .rodata, effect_078_9718]
+    - [0xA5C4, bin, effect_078_A5C4]
   - [0x3804C]
 - name: effect_079
   sha1: cc6a8a839c9f4945ff97edf901453c6ec19f2002
@@ -3239,7 +3269,8 @@ binaries:
     - [0x13330, .rodata, lib/particlestep]
     - [0x13344, pad]
     - [0x13348, .rodata, lib/list]
-    - [0x13374, bin, effect_079_13374]
+    - [0x13374, .rodata, effect_079_C6E4]
+    - [0x1342C, bin, effect_079_1342C]
   - [0x556C8]
 - name: effect_080
   sha1: 2ea7de60ea3e6125f7061213759fa035f4c38019
@@ -3324,7 +3355,8 @@ binaries:
     - [0xD3CC, .rodata, lib/particlestep]
     - [0xD3E0, pad]
     - [0xD3E4, .rodata, lib/list]
-    - [0xD410, bin, effect_081_D410]
+    - [0xD410, .rodata, effect_081_C39C]
+    - [0xD41C, bin, effect_081_D41C]
   - [0x3DD5C]
 - name: effect_082
   sha1: ed0ef1ed1033f1f0689d8cf8178eaae347af3c59
@@ -3365,7 +3397,8 @@ binaries:
     - [0xD398, .rodata, lib/particlestep]
     - [0xD3AC, pad]
     - [0xD3B0, .rodata, lib/list]
-    - [0xD3DC, bin, effect_082_D3DC]
+    - [0xD3DC, .rodata, effect_082_C39C]
+    - [0xD3E8, bin, effect_082_D3E8]
   - [0x3CF58]
 - name: effect_083
   sha1: ec842d1aa086c6f78f209adda3b1989adad73d23
@@ -3405,7 +3438,8 @@ binaries:
     - [0xF6E4, .rodata, lib/particlestep]
     - [0xF6F8, pad]
     - [0xF6FC, .rodata, lib/list]
-    - [0xF728, bin, effect_083_F728]
+    - [0xF728, .rodata, effect_083_C1D4]
+    - [0xF734, bin, effect_083_F734]
   - [0x54CB4]
 - name: effect_084
   sha1: f63bd6327aa8fd7ac71012fb3e653094fa5903ff
@@ -3452,7 +3486,8 @@ binaries:
     - [0x14CEC, .rodata, lib/particlestep]
     - [0x14D00, pad]
     - [0x14D04, .rodata, lib/list]
-    - [0x14D30, bin, effect_084_14D30]
+    - [0x14D30, .rodata, effect_084_F7AC]
+    - [0x14D60, bin, effect_084_14D60]
   - [0x5A090]
 - name: effect_085
   sha1: dcd2c7b2ac43389a895bd48488b452d2d8b7e08b
@@ -3495,7 +3530,8 @@ binaries:
     - [0x13AC8, .rodata, lib/particlestep]
     - [0x13ADC, pad]
     - [0x13AE0, .rodata, lib/list]
-    - [0x13B0C, bin, effect_085_13B0C]
+    - [0x13B0C, .rodata, effect_085_D2D0]
+    - [0x13BD4, bin, effect_085_13BD4]
   - [0x5174C]
 - name: effect_086
   sha1: ef09a37a160c9f809f30b4c907cf0d57244ee6d4
@@ -3568,7 +3604,8 @@ binaries:
     - [0x167A4, .rodata, lib/particlestep]
     - [0x167B8, pad]
     - [0x167BC, .rodata, lib/list]
-    - [0x167E8, bin, effect_087_167E8]
+    - [0x167E8, .rodata, effect_087_ED38]
+    - [0x16824, bin, effect_087_16824]
   - [0x5BB34]
 - name: effect_088
   sha1: c597a77e53c9ec8c10d886bf0fb9903590ec2593
@@ -3611,7 +3648,8 @@ binaries:
     - [0x15F3C, .rodata, lib/particlestep]
     - [0x15F50, pad]
     - [0x15F54, .rodata, lib/list]
-    - [0x15F80, bin, effect_088_15F80]
+    - [0x15F80, .rodata, effect_088_ED4C]
+    - [0x15FBC, bin, effect_088_15FBC]
   - [0x5A9D8]
 - name: effect_089
   sha1: 0cc6050e91cda6ce91564b4a318aaef6dc0bc73a
@@ -3708,7 +3746,8 @@ binaries:
     - [0x12350, .rodata, lib/particlestep]
     - [0x12364, pad]
     - [0x12368, .rodata, lib/list]
-    - [0x12394, bin, effect_091_12394]
+    - [0x12394, .rodata, effect_091_F4B4]
+    - [0x123AC, bin, effect_091_123AC]
   - [0x51ACC]
 - name: effect_092
   sha1: 1ebfb1de0a9904448bf5f87fc03e4f9f3b4b8ea9
@@ -3784,7 +3823,8 @@ binaries:
     - [0xF8E0, .rodata, lib/particlestep]
     - [0xF8F4, pad]
     - [0xF8F8, .rodata, lib/list]
-    - [0xF924, bin, effect_093_F924]
+    - [0xF924, .rodata, effect_093_D458]
+    - [0xF93C, bin, effect_093_F93C]
   - [0x4E960]
 - name: effect_094
   sha1: 62e6a833b327c70130688cb1894f6545d476fd1b
@@ -3829,7 +3869,8 @@ binaries:
     - [0xF8E0, .rodata, lib/particlestep]
     - [0xF8F4, pad]
     - [0xF8F8, .rodata, lib/list]
-    - [0xF924, bin, effect_094_F924]
+    - [0xF924, .rodata, effect_094_D458]
+    - [0xF93C, bin, effect_094_F93C]
   - [0x4F390]
 - name: effect_095
   sha1: 4b14b93043d7c10fdc8cf4810a7c2449f9f8772a
@@ -3953,7 +3994,8 @@ binaries:
     - [0x10398, .rodata, effect_097_5020]
     - [0x103AC, pad]
     - [0x103B0, .rodata, lib/list]
-    - [0x103DC, bin, effect_097_103DC]
+    - [0x103DC, .rodata, effect_097_A944]
+    - [0x1048C, bin, effect_097_1048C]
   - [0x4EF7C]
 - name: effect_098
   sha1: 9f848850744026f0f70bf58e90981d05b4b97f38
@@ -3995,7 +4037,8 @@ binaries:
     - [0x1088C, .rodata, lib/particlestep]
     - [0x108A0, pad]
     - [0x108A4, .rodata, lib/list]
-    - [0x108D0, bin, effect_098_108D0]
+    - [0x108D0, .rodata, effect_098_A928]
+    - [0x10990, bin, effect_098_10990]
   - [0x50020]
 - name: effect_099
   sha1: 47a2ab83d49d37c3966275a18d5592214172d8dc
@@ -4040,7 +4083,8 @@ binaries:
     - [0x134D8, .rodata, lib/particlestep]
     - [0x134EC, pad]
     - [0x134F0, .rodata, lib/list]
-    - [0x1351C, bin, effect_099_1351C]
+    - [0x1351C, .rodata, effect_099_B8C4]
+    - [0x13694, bin, effect_099_13694]
   - [0x5522C]
 - name: effect_100
   sha1: 3ac8c24a78eb01de47db1e15179a7ca5b6712627
@@ -4084,7 +4128,8 @@ binaries:
     - [0x142A0, .rodata, lib/particlestep]
     - [0x142B4, pad]
     - [0x142B8, .rodata, lib/list]
-    - [0x142E4, bin, effect_100_142E4]
+    - [0x142E4, .rodata, effect_100_CADC]
+    - [0x143A0, bin, effect_100_143A0]
   - [0x53D80]
 - name: effect_101
   sha1: 5d3a569d2c87131105ce3e9d2680def0a290c0d2
@@ -8247,5 +8292,6 @@ binaries:
     - [0xFD98, .rodata, lib/particlestep]
     - [0xFDAC, pad]
     - [0xFDB0, .rodata, lib/list]
-    - [0xFDDC, bin, effect_345_FDDC]
+    - [0xFDDC, .rodata, effect_345_C564]
+    - [0xFE18, bin, effect_345_FE18]
   - [0x59028]
