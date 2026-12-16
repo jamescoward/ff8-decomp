@@ -3,6 +3,7 @@
 #include "menu.h"
 #include "menumain.h"
 #include "menumain2.h"
+#include "numstr.h"
 #include "menu_tint.h"
 #include "card.h"
 #include "menugf.h"
@@ -67,7 +68,23 @@ INCLUDE_ASM("asm/ovl/menugf/nonmatchings/menugf", func_801E6884);
 
 INCLUDE_ASM("asm/ovl/menugf/nonmatchings/menugf", func_801E69B0);
 
-INCLUDE_ASM("asm/ovl/menugf/nonmatchings/menugf", func_801E6A8C);
+// The OT and the packet cursor arrive as s32 because every MenuRowCallback shares that type, so they are pointers stored in integers.
+s32 func_801E6A8C(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
+    u8 buf[0x80];
+    s32 result = arg1;
+    // dataPtr holds a different kind of value for each panel. For this one it is the address of a table of encoded strings.
+    u8 *itemText = ((u8 **)g_menuDisplayCfg.dataPtr)[arg2];
+
+    if (itemText != NULL) {
+        s32 deltaX = arg4 + 10;
+        s32 x = g_menuDisplayCfg.windowBackgroundRect.x + deltaX;
+        s32 y = g_menuDisplayCfg.windowBackgroundRect.y + 9;
+
+        decodeMessage(itemText, buf, -1);
+        result = func_801F0FEC((void *)arg0, (void *)arg1, x, y, buf, 7);
+    }
+    return result;
+}
 
 /**
  * @brief Configure GF ability list display and register callback.
