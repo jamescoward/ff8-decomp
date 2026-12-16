@@ -1,0 +1,22 @@
+{
+ "asm/ovl/effect_244/nonmatchings/effect_244/func_801A703C": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Increments the global s16 pointer D_801CCF7C by one element, advancing it two bytes."
+  ],
+  "status": "matched",
+  "updated": "2026-12-16"
+ },
+ "asm/ovl/effect_244/nonmatchings/effect_244/func_801A7178": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Adds 2 to the s16 pointer D_801CCF7C, advancing it by 4 bytes."
+  ],
+  "status": "matched",
+  "updated": "2026-12-16"
+ }
+}

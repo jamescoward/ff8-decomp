@@ -1,0 +1,12 @@
+{
+ "asm/ovl/effect_054/nonmatchings/effect_054_91BC/func_801A9278": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Calls the handler selected by entity->pc from a three-entry table, increments the counter at offset 0x24, and when bit 0 of the flags at offset 0x26 is set returns 0 if the wait field at 0x28 is nonzero, otherwise releases the wait and returns 2."
+  ],
+  "status": "matched",
+  "updated": "2026-12-16"
+ }
+}
