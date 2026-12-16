@@ -28,6 +28,4 @@ typedef struct {
 
 EffectTri *func_801A5228(func_801A5228_arg0 *arg0, u32 *arg1, s32 arg2, EffectTri *arg3);
 
-extern s32 D_801DDFFC;
-
 #endif /* EFFECT_EFFECT_014_1EF4_H */

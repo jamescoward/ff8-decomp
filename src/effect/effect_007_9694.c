@@ -8,28 +8,6 @@
 #include "effect/effect_007_9694.h"
 #include "effect/lib/tables.h"
 
-#define EFFECT_TINT_MAX 0x400
-
-#define EFFECT_TINT_STEP 0x100
-
-void func_801A9DDC(EffectEntity *entity);
-
-static void func_801A9D94(EffectEntity *entity);
-
-void func_801A9D38(EffectEntity *entity);
-
-void func_801A9C90(EffectEntity *entity);
-
-static void func_801A9C34(EffectEntity *entity);
-
-static void func_801A9C1C(EffectEntity *entity);
-
-void func_801A9B74(EffectEntity *entity);
-
-static void func_801A9B0C(EffectEntity *entity);
-
-static void func_801A9AC0(EffectEntity *entity);
-
 s32 func_801A9DE4(EffectEntity *entity);
 
 s32 func_801A9C98(EffectEntity *entity);
@@ -59,78 +37,21 @@ static void func_801A9AC0(EffectEntity *entity) {
     entity->pc++;
 }
 
-static void func_801A9B0C(EffectEntity *entity) {
-    BattleTint *tint = D_800EF738;
-    s32 i;
+INCLUDE_ASM("asm/ovl/effect_007/nonmatchings/effect_007_9694", func_801A9B0C);
 
-    entity->pos.vx += EFFECT_TINT_STEP;
-    if (entity->pos.vx >= EFFECT_TINT_MAX) {
-        entity->pos.vx = EFFECT_TINT_MAX;
-        entity->flags |= EFFECT_FLAG_STOP;
-        entity->pc++;
-    }
-    for (i = 0; i < 4; i++) {
-        tint->level = entity->pos.vx;
-        tint++;
-    }
+void func_801A9B74(void) {
 }
 
-void func_801A9B74(EffectEntity *entity) {
+INCLUDE_ASM("asm/ovl/effect_007/nonmatchings/effect_007_9694", func_801A9B7C);
+
+INCLUDE_ASM("asm/ovl/effect_007/nonmatchings/effect_007_9694", func_801A9C1C);
+
+INCLUDE_ASM("asm/ovl/effect_007/nonmatchings/effect_007_9694", func_801A9C34);
+
+void func_801A9C90(void) {
 }
 
-static s32 func_801A9B7C(EffectEntity *entity) {
-    EffectHandler handlers[3] = { func_801A9AC0, func_801A9B0C, func_801A9B74 };
-
-    handlers[entity->pc](entity);
-    entity->unk024++;
-    if (entity->flags & EFFECT_FLAG_STOP) {
-        if (entity->wait != 0) {
-            return 0;
-        }
-        effectReleaseWait(entity);
-        return 2;
-    }
-    return 0;
-}
-
-static void func_801A9C1C(EffectEntity *entity) {
-    entity->pos.vx = EFFECT_TINT_MAX;
-    entity->pc++;
-}
-
-static void func_801A9C34(EffectEntity *entity) {
-    BattleTint *tint = D_800EF738;
-    s32 i;
-
-    entity->pos.vx -= EFFECT_TINT_STEP;
-    if (entity->pos.vx <= 0) {
-        entity->pos.vx = 0;
-        entity->flags |= EFFECT_FLAG_STOP;
-        entity->pc++;
-    }
-    for (i = 0; i < 4; i++) {
-        tint->level = entity->pos.vx;
-        tint++;
-    }
-}
-
-void func_801A9C90(EffectEntity *entity) {
-}
-
-s32 func_801A9C98(EffectEntity *entity) {
-    EffectHandler handlers[3] = { func_801A9C1C, func_801A9C34, func_801A9C90 };
-
-    handlers[entity->pc](entity);
-    entity->unk024++;
-    if (entity->flags & EFFECT_FLAG_STOP) {
-        if (entity->wait != 0) {
-            return 0;
-        }
-        effectReleaseWait(entity);
-        return 2;
-    }
-    return 0;
-}
+INCLUDE_ASM("asm/ovl/effect_007/nonmatchings/effect_007_9694", func_801A9C98);
 
 INCLUDE_ASM("asm/ovl/effect_007/nonmatchings/effect_007_9694", func_801A9D38);
 
@@ -141,23 +62,10 @@ static void func_801A9D94(EffectEntity *entity) {
     }
 }
 
-void func_801A9DDC(EffectEntity *entity) {
+void func_801A9DDC(void) {
 }
 
-s32 func_801A9DE4(EffectEntity *entity) {
-    EffectHandler handlers[3] = { func_801A9D38, func_801A9D94, func_801A9DDC };
-
-    handlers[entity->pc](entity);
-    entity->unk024++;
-    if (entity->flags & EFFECT_FLAG_STOP) {
-        if (entity->wait != 0) {
-            return 0;
-        }
-        effectReleaseWait(entity);
-        return 2;
-    }
-    return 0;
-}
+INCLUDE_ASM("asm/ovl/effect_007/nonmatchings/effect_007_9694", func_801A9DE4);
 
 static void func_801A9E84(EffectEntity *entity) {
     effectStartChildScript(entity, func_801A9DE4, &D_801ACD44, 0, 0x2D, 0);

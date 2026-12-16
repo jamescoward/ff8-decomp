@@ -8,10 +8,6 @@
 #include "effect/lib/bankclear.h"
 #include "effect/lib/drawscript.h"
 
-#define EFFECT_TINT_MAX 0x400
-
-#define EFFECT_TINT_STEP 0x100
-
 static void func_801A7444(EffectEntity *entity) {
     BattleTint *tint = D_800EF738;
     s32 i;
@@ -27,47 +23,16 @@ static void func_801A7444(EffectEntity *entity) {
     entity->pc++;
 }
 
-static void func_801A7490(EffectEntity *entity) {
-    BattleTint *tint = D_800EF738;
-    s32 i;
-
-    entity->pos.vx += EFFECT_TINT_STEP;
-    if (entity->pos.vx >= EFFECT_TINT_MAX) {
-        entity->pos.vx = EFFECT_TINT_MAX;
-        entity->flags |= EFFECT_FLAG_STOP;
-        entity->pc++;
-    }
-    for (i = 0; i < 4; i++) {
-        tint->level = entity->pos.vx;
-        tint++;
-    }
-}
+INCLUDE_ASM("asm/ovl/effect_046/nonmatchings/effect_046_7444", func_801A7490);
 
 void func_801A74F8(void) {
 }
 
 INCLUDE_ASM("asm/ovl/effect_046/nonmatchings/effect_046_7444", func_801A7500);
 
-static void func_801A75A0(EffectEntity *entity) {
-    entity->pos.vx = EFFECT_TINT_MAX;
-    entity->pc++;
-}
+INCLUDE_ASM("asm/ovl/effect_046/nonmatchings/effect_046_7444", func_801A75A0);
 
-static void func_801A75B8(EffectEntity *entity) {
-    BattleTint *tint = D_800EF738;
-    s32 i;
-
-    entity->pos.vx -= EFFECT_TINT_STEP;
-    if (entity->pos.vx <= 0) {
-        entity->pos.vx = 0;
-        entity->flags |= EFFECT_FLAG_STOP;
-        entity->pc++;
-    }
-    for (i = 0; i < 4; i++) {
-        tint->level = entity->pos.vx;
-        tint++;
-    }
-}
+INCLUDE_ASM("asm/ovl/effect_046/nonmatchings/effect_046_7444", func_801A75B8);
 
 void func_801A7614(void) {
 }
