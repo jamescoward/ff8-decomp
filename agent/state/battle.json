@@ -3251,6 +3251,15 @@
   "status": "skipped",
   "updated": "2026-11-28"
  },
+ "asm/ovl/battle/nonmatchings/bc_object9/func_800B3574": {
+  "attempts": 0,
+  "model": "fable",
+  "notes": [
+   "Hand-written asm (bgez $zero branches): copies arg2 bytes from arg1 to arg0, forwards when dst is below src, else backwards from the end; 16 bytes as four words while at least 16 remain, then bytes. NON_MATCHING from the worker's C, read against both paths by the orchestrator; equiv.py weak (one direction per random state), baselined."
+  ],
+  "status": "nonmatching",
+  "updated": "2026-12-16"
+ },
  "asm/ovl/battle/nonmatchings/bc_object9/func_800B3650": {
   "attempts": 2,
   "best_diff": 16,
