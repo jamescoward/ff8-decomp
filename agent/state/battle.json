@@ -2874,15 +2874,24 @@
   "updated": "2026-11-29"
  },
  "asm/ovl/battle/nonmatchings/bc_object20/func_800DAA30": {
-  "attempts": 4,
-  "best_diff": 87,
-  "model": "deepseek-v4.1-flash",
+  "attempts": 5,
+  "best_diff": 150,
+  "hint_rounds": [
+   {
+    "best_after": 150,
+    "best_before": 87,
+    "date": "2026-12-16",
+    "status": "nonmatching"
+   }
+  ],
+  "model": "fable",
   "notes": [
    "out of time before round 2",
-   "out of time before round 2"
+   "out of time before round 2",
+   "It asks func_800DC9E4 for the position and projected point of each slot in the arg0 bit mask, averages the positions of the slots whose projected vz is negative, rotates two points 0x80 either side of that average on x, and turns the normalised difference into an angle stored in D_80103062 and a value of 0, 3, 4 or 5 stored in D_80103060. It then sets the seven 4-byte link records at offset 0x24 of the current func_800DA60C buffer to -1, rebuilds them with three func_800DA778 passes keyed on the projected vx (odd value) or vz (even value), and stores the last index of the resulting chain at offset 0x23."
   ],
-  "status": "stuck",
-  "updated": "2026-12-10"
+  "status": "nonmatching",
+  "updated": "2026-12-16"
  },
  "asm/ovl/battle/nonmatchings/bc_object20/func_800DADB4": {
   "attempts": 2,
