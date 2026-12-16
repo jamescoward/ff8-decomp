@@ -1,4 +1,54 @@
 {
+ "asm/ovl/effect_243/nonmatchings/effect_243/func_801A00DC": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "fable",
+  "notes": [
+   "Writes the 16-bit value 0x5C00 to offset 0 of the record that the pointer D_801CCF64 points at. Its only caller is func_801A008C in the same file, which calls it right after storing a value at offset 0xC0 of the same record."
+  ],
+  "status": "matched",
+  "updated": "2026-12-15"
+ },
+ "asm/ovl/effect_243/nonmatchings/effect_243/func_801A0214": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "fable",
+  "notes": [
+   "Calls func_800B36B8 with the constant 0x180 and returns nothing. It is called from func_801A008C, func_801A0BAC and func_801A0E50, all in this overlay."
+  ],
+  "status": "matched",
+  "updated": "2026-12-15"
+ },
+ "asm/ovl/effect_243/nonmatchings/effect_243/func_801A0600": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "fable",
+  "notes": [
+   "The function takes no arguments it uses and returns 0. Nothing in effect_243's asm calls it or points at it, so it is left non-static like the unreferenced empty functions already matched in the same file, and it has no header prototype."
+  ],
+  "status": "matched",
+  "updated": "2026-12-15"
+ },
+ "asm/ovl/effect_243/nonmatchings/effect_243/func_801A0850": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "fable",
+  "notes": [
+   "Returns bit 0 of the byte at offset 0x61 of the record that D_801CCF64 points to. Nothing in effect_243's split asm calls it or points at it, so it is left non-static without a header prototype, like func_801A0600 beside it."
+  ],
+  "status": "matched",
+  "updated": "2026-12-15"
+ },
+ "asm/ovl/effect_243/nonmatchings/effect_243/func_801A0E50": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "fable",
+  "notes": [
+   "Calls func_801A0214 with no arguments and returns nothing; func_801A0214 in turn calls func_800B36B8(0x180). Nothing in effect_243's asm refers to func_801A0E50 by symbol (no `jal`, no `.word`), so it is declared `static`."
+  ],
+  "status": "matched",
+  "updated": "2026-12-15"
+ },
  "asm/ovl/effect_243/nonmatchings/effect_243/func_801A3410": {
   "attempts": 1,
   "best_diff": 0,
@@ -9,12 +59,32 @@
   "status": "matched",
   "updated": "2026-12-15"
  },
+ "asm/ovl/effect_243/nonmatchings/effect_243/func_801A3A78": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "fable",
+  "notes": [
+   "Advances the s16 pointer D_801CCF7C by four entries (8 bytes) and returns nothing. Nothing in effect_243's asm calls or points at it by name, so its caller is not visible."
+  ],
+  "status": "matched",
+  "updated": "2026-12-15"
+ },
  "asm/ovl/effect_243/nonmatchings/effect_243/func_801A64F4": {
   "attempts": 1,
   "best_diff": 0,
   "model": "fable",
   "notes": [
    "Reads the s16 at index 1 of the record that D_801CCF7C points to and advances D_801CCF7C by that many bytes. The `u8 *` cast is needed because the add is unscaled, and it carries a short comment saying so."
+  ],
+  "status": "matched",
+  "updated": "2026-12-15"
+ },
+ "asm/ovl/effect_243/nonmatchings/effect_243/func_801A6AC0": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "fable",
+  "notes": [
+   "Calls func_801A1674(0x100), which returns a signed random value scaled by its argument, and takes the absolute value. If the s16 at index 1 of the record D_801CCF7C points to is less than that value, it advances D_801CCF7C by three s16 entries; otherwise it advances D_801CCF7C by the byte offset stored at index 2."
   ],
   "status": "matched",
   "updated": "2026-12-15"
@@ -39,6 +109,26 @@
   "status": "matched",
   "updated": "2026-12-15"
  },
+ "asm/ovl/effect_243/nonmatchings/effect_243/func_801A80AC": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "fable",
+  "notes": [
+   "Stores a zero byte to the global D_801CDE44 and returns. Its address is taken inside func_801A7EE4 in the same file, which also reads and writes that byte; no other file refers to it."
+  ],
+  "status": "matched",
+  "updated": "2026-12-15"
+ },
+ "asm/ovl/effect_243/nonmatchings/effect_243/func_801A84A0": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "fable",
+  "notes": [
+   "The function advances the s16 pointer D_801CCF7C by three entries (6 bytes) and does nothing else. No caller or .word reference to it appears in asm/ovl/effect_243, so I can't see from where it is used."
+  ],
+  "status": "matched",
+  "updated": "2026-12-15"
+ },
  "asm/ovl/effect_243/nonmatchings/effect_243/func_801AB0B4": {
   "attempts": 1,
   "best_diff": 0,
@@ -47,6 +137,16 @@
    "Passes the byte at offset 0x42 of the record D_801CCF60 points to into func_801A10EC, then advances the s16 pointer D_801CCF7C by one element (2 bytes). func_801A10EC searches the 0xFF-terminated byte list at D_801CD008 for an entry whose low 7 bits equal that value and removes it by shifting the rest down."
   ],
   "status": "matched",
+  "updated": "2026-12-15"
+ },
+ "asm/ovl/effect_243/nonmatchings/effect_243/func_801AD44C": {
+  "attempts": 1,
+  "best_diff": 4,
+  "model": "fable",
+  "notes": [
+   "The target keeps the loaded pointer in $a0 and the address of D_801CCF7C in $a1, with only the sum in $v0; every form gives $v0/$v1 (or $v0/$v1/$a0) for them, so the 4 register-only instructions still differ. This round I ran diff.sh once (4, unchanged) and compiled 25 more candidates directly with cc1, reading the assembly: reused parameters, dead reads of the script arguments, 4- and 8-byte struct locals, const-function calls, long long locals, dead division and identical if/else arms. None reproduces the target's registers without extra instructions or a stack frame."
+  ],
+  "status": "stuck",
   "updated": "2026-12-15"
  }
 }
