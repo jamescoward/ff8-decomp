@@ -5,6 +5,12 @@
 #include "common.h"
 #include "effect/effect_244.h"
 
+typedef struct {
+    /** 0x0 */ s16 unk0;
+    /** 0x2 */ s16 unk2;
+    /** 0x4 */ s16 unk4;
+} func_801A6AC0_Cmd;
+
 INCLUDE_ASM("asm/ovl/effect_244/nonmatchings/effect_244", func_801A0000);
 
 INCLUDE_ASM("asm/ovl/effect_244/nonmatchings/effect_244", func_801A008C);
@@ -648,7 +654,23 @@ INCLUDE_ASM("asm/ovl/effect_244/nonmatchings/effect_244", func_801A69F4);
 
 INCLUDE_ASM("asm/ovl/effect_244/nonmatchings/effect_244", func_801A6A48);
 
-INCLUDE_ASM("asm/ovl/effect_244/nonmatchings/effect_244", func_801A6AC0);
+void func_801A6AC0(void) {
+    func_801A6AC0_Cmd *cmd;
+    s32 value;
+
+    value = func_801A1674(256);
+    if (value < 0) {
+        value = ~value + 1; // written as a ones' complement plus one because -value compiles to negu, not the original's nor and addiu
+    }
+    cmd = (func_801A6AC0_Cmd *)D_801CCF7C;
+    if (cmd->unk2 < value) {
+        D_801CCF7C = (s16 *)(cmd + 1);
+    } else {
+        // The offset is in bytes.
+        value = cmd->unk4;
+        D_801CCF7C = (s16 *)((u8 *)cmd + value);
+    }
+}
 
 INCLUDE_ASM("asm/ovl/effect_244/nonmatchings/effect_244", func_801A6B1C);
 
