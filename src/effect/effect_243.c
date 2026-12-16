@@ -709,7 +709,10 @@ INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A6774);
 
 INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A67F0);
 
-INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A6898);
+void func_801A6898(void) {
+    D_801CCF5C->unk44->unk37 = 2;
+    D_801CCF7C++;
+}
 
 INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A68C8);
 
