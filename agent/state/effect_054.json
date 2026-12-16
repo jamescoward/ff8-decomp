@@ -9,6 +9,16 @@
   "status": "matched",
   "updated": "2026-12-16"
  },
+ "asm/ovl/effect_054/nonmatchings/effect_054_91BC/func_801A9394": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "It copies a 3-entry handler table from D_801A9C04 onto the stack, calls the handler picked by entity->pc, and adds one to entity->unk024. If EFFECT_FLAG_STOP is set and entity->wait is 0, it calls effectReleaseWait and returns 2; otherwise it returns 0. func_801A98E8 passes it as the per-frame callback of a task it spawns."
+  ],
+  "status": "matched",
+  "updated": "2026-12-16"
+ },
  "asm/ovl/effect_054/nonmatchings/effect_054_91BC/func_801A982C": {
   "attempts": 2,
   "best_diff": 0,

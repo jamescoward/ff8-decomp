@@ -9,12 +9,42 @@
   "status": "matched",
   "updated": "2026-12-16"
  },
+ "asm/ovl/effect_244/nonmatchings/effect_244/func_801A3978": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "The function reads the three s16 fields at 0x52, 0x56 and 0x5A of the record that D_801CCF78 points to. It copies them into the s16 fields at 0x8C, 0x8E and 0x90 of the same record."
+  ],
+  "status": "matched",
+  "updated": "2026-12-16"
+ },
+ "asm/ovl/effect_244/nonmatchings/effect_244/func_801A3A78": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Moves the s16 pointer D_801CCF7C forward by four halfwords (8 bytes), which skips a fixed-size record in the command stream it walks. No other code in the effect_244 asm refers to the function directly."
+  ],
+  "status": "matched",
+  "updated": "2026-12-16"
+ },
  "asm/ovl/effect_244/nonmatchings/effect_244/func_801A64F4": {
   "attempts": 1,
   "best_diff": 0,
   "model": "opus",
   "notes": [
    "The function moves the global s16 pointer D_801CCF7C forward by the byte count stored in its second halfword (D_801CCF7C[1]). Nothing in the effect_244 asm calls it directly with jal or lists it with .word."
+  ],
+  "status": "matched",
+  "updated": "2026-12-16"
+ },
+ "asm/ovl/effect_244/nonmatchings/effect_244/func_801A6AC0": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "The function calls func_801A1674(256) and takes the absolute value of the result. It compares that value with the s16 at index 1 of the D_801CCF7C stream pointer. If the value is greater, the pointer moves forward 3 halfwords (6 bytes). Otherwise it moves forward by the number of bytes in the s16 at index 2, so it works like a random conditional branch in a script stream."
   ],
   "status": "matched",
   "updated": "2026-12-16"
@@ -29,6 +59,16 @@
   "status": "matched",
   "updated": "2026-12-16"
  },
+ "asm/ovl/effect_244/nonmatchings/effect_244/func_801A7054": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "It moves the effect's command pointer D_801CCF7C forward by the signed 16-bit value stored at index 1 of the current command. That value is counted in bytes. This acts as a relative jump in the effect's command stream."
+  ],
+  "status": "matched",
+  "updated": "2026-12-16"
+ },
  "asm/ovl/effect_244/nonmatchings/effect_244/func_801A7178": {
   "attempts": 1,
   "best_diff": 0,
@@ -39,12 +79,52 @@
   "status": "matched",
   "updated": "2026-12-16"
  },
+ "asm/ovl/effect_244/nonmatchings/effect_244/func_801A7190": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "The function moves the s16 pointer D_801CCF7C forward by two elements (4 bytes) and returns nothing. It is identical to its neighbour func_801A7178. Nothing else in effect_244's asm refers to it by name, so it may only be reached through a table the splitter did not label."
+  ],
+  "status": "matched",
+  "updated": "2026-12-16"
+ },
+ "asm/ovl/effect_244/nonmatchings/effect_244/func_801A7400": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Moves the s16 pointer D_801CCF7C forward by one element (2 bytes). It looks like a step over one halfword in the effect's command stream. Nothing in effect_244's asm or C refers to it by name."
+  ],
+  "status": "matched",
+  "updated": "2026-12-16"
+ },
+ "asm/ovl/effect_244/nonmatchings/effect_244/func_801A84A0": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Moves the global s16 pointer D_801CCF7C forward by three halfwords (6 bytes). Neighbouring functions step the same pointer by other amounts, so it looks like the read cursor of an effect command stream, and this function skips over one 3-halfword command."
+  ],
+  "status": "matched",
+  "updated": "2026-12-16"
+ },
  "asm/ovl/effect_244/nonmatchings/effect_244/func_801AB0B4": {
   "attempts": 1,
   "best_diff": 0,
   "model": "opus",
   "notes": [
    "The function calls func_801A10EC with the byte at offset 0x42 of the record D_801CCF60 points to. It then moves the s16 pointer D_801CCF7C forward by one element (2 bytes). From its code, func_801A10EC looks the value up in the 0xFF-terminated byte table D_801CD008, comparing only the low 7 bits of each entry."
+  ],
+  "status": "matched",
+  "updated": "2026-12-16"
+ },
+ "asm/ovl/effect_244/nonmatchings/effect_244/func_801AB0F0": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "It calls func_801A10EC with the byte at offset 0x42 of the struct D_801CCF60 points to, then moves the s16 pointer D_801CCF7C forward by one element (2 bytes). Neighbouring code in this file reads D_801CCF7C as a command stream, so this looks like the handler for one effect script command."
   ],
   "status": "matched",
   "updated": "2026-12-16"

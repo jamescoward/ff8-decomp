@@ -6,5 +6,15 @@
   ],
   "status": "skipped",
   "updated": "2026-12-16"
+ },
+ "asm/ovl/effect_034/nonmatchings/effect_034_44A8/func_801A4D10": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "It sets the entity's byte at 0x63 to 1 and starts a task through effectSpawnTask, using the pool D_801D30E4, the per-frame routine func_801A4BE4, a stride of 88 and the entity as owner. It then moves the entity's pc on by one. Its code is byte-identical to func_801A42F4 in effect_001."
+  ],
+  "status": "matched",
+  "updated": "2026-12-16"
  }
 }
