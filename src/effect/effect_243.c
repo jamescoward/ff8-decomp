@@ -679,7 +679,10 @@ INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A62DC);
 
 INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A6490);
 
-INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A64C8);
+void func_801A64C8(void) {
+    D_801CCF60->unk3E = (D_801CCF60->unk4A >> 8) << 7;
+    D_801CCF7C++;
+}
 
 void func_801A64F4(void) {
     // The offset is in bytes.

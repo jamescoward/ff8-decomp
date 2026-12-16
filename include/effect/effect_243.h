@@ -15,8 +15,12 @@ typedef struct {
 } D_801CCF5C_Struct;
 
 typedef struct {
-    /** 0x00 */ u8 pad0[0x42];
+    /** 0x00 */ u8 pad0[0x3E];
+    /** 0x3E */ s16 unk3E;
+    /** 0x40 */ u8 pad40[0x2];
     /** 0x42 */ u8 unk42;
+    /** 0x43 */ u8 pad43[0x7];
+    /** 0x4A */ u16 unk4A;
 } D_801CCF60_Struct;
 
 #define D_801CCF64_STRUCT_UNK61_FLAG_1 0x1
