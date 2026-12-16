@@ -827,14 +827,15 @@
   "updated": "2026-12-01"
  },
  "asm/ovl/battle/nonmatchings/bc_object12/func_800BF444": {
-  "attempts": 1,
+  "attempts": 3,
   "best_diff": 18,
-  "model": "deepseek-v4.1-flash",
+  "model": "opus",
   "notes": [
-   "The opcode sequence and control flow now line up (96 instructions both), and the remaining 18 differences are register allocation and scheduling: the target hoists the D_800F16B8 address into t7 and reuses it through t1, while gcc recomputes it and instead hoists the 0x30 constant; B2/count also swa"
+   "The opcode sequence and control flow now line up (96 instructions both), and the remaining 18 differences are register allocation and scheduling: the target hoists the D_800F16B8 address into t7 and reuses it through t1, while gcc recomputes it and instead hoists the 0x30 constant; B2/count also swa",
+   "out of time before round 2"
   ],
   "status": "stuck",
-  "updated": "2026-12-01"
+  "updated": "2026-12-15"
  },
  "asm/ovl/battle/nonmatchings/bc_object12/func_800BF5C4": {
   "attempts": 3,
@@ -918,14 +919,16 @@
   "updated": "2026-12-03"
  },
  "asm/ovl/battle/nonmatchings/bc_object12/func_800BFE1C": {
-  "attempts": 1,
+  "attempts": 3,
   "best_diff": 0,
   "model": "deepseek-v4.1-flash",
   "notes": [
-   "Nothing differs; the function matches exactly. The two private INCLUDE_ASM helpers are declared in bc_object12.h rather than static because a static declaration for an asm-defined function adds new compiler warnings."
+   "Nothing differs; the function matches exactly. The two private INCLUDE_ASM helpers are declared in bc_object12.h rather than static because a static declaration for an asm-defined function adds new compiler warnings.",
+   "Nothing differs; the function matches exactly.",
+   "Nothing differs; the function matches exactly. It was already matched in base.c, then integrated into the source file and verified with make verify-battle."
   ],
   "status": "stuck",
-  "updated": "2026-12-02"
+  "updated": "2026-12-16"
  },
  "asm/ovl/battle/nonmatchings/bc_object12/func_800BFF38": {
   "attempts": 1,
@@ -3061,8 +3064,8 @@
   "updated": "2026-12-04"
  },
  "asm/ovl/battle/nonmatchings/bc_object6/func_800ACF84": {
-  "attempts": 2,
-  "best_diff": 0,
+  "attempts": 4,
+  "best_diff": 84,
   "hint_rounds": [
    {
     "best_after": 0,
@@ -3077,10 +3080,11 @@
     "status": "stuck"
    }
   ],
-  "model": "fable",
+  "model": "opus",
   "notes": [
    "The function now matches, but the three lint errors remain: bc_object6.c still declares func_800B0754, func_800B1C3C and func_800B1C68 itself. Including bc_object9.h makes the battle overlay mismatch in func_800ADC48 (the u16 prototype of func_800B0F7C adds an andi there; four rewrites of that statement did not rematch) and adds 7 warnings in older functions, so I left the file-scope prototypes in with a comment.",
-   "Not stuck. The four -Wreturn-type findings are in older functions (func_8009B270, func_8009B390, func_800B0F9C, func_800B1050) that the original binary really does leave without setting a return value: the two loops fall out with no result when nothing is found, and the two switches have no default path. I added a comment saying so on each flagged line instead of changing the code."
+   "Not stuck. The four -Wreturn-type findings are in older functions (func_8009B270, func_8009B390, func_800B0F9C, func_800B1050) that the original binary really does leave without setting a return value: the two loops fall out with no result when nothing is found, and the two switches have no default path. I added a comment saying so on each flagged line instead of changing the code.",
+   "The match is where the last round left it: the instructions are the same, but 84 registers are swapped (arg0 s0/s1, the AI-section pointers s2/s3/s4, the entity pointer s1/s2). This round I fixed the lint error and did not try for the match again. equiv.py still reports a difference, and C cannot remove it (see notes)."
   ],
   "status": "stuck",
   "updated": "2026-12-15"
@@ -3329,7 +3333,7 @@
   "updated": "2026-12-01"
  },
  "asm/ovl/battle/nonmatchings/bc_object9/func_800B44D8": {
-  "attempts": 1,
+  "attempts": 3,
   "best_diff": 0,
   "hint_rounds": [
    {
@@ -3339,12 +3343,13 @@
     "status": "stuck"
    }
   ],
-  "model": "fable",
+  "model": "deepseek-v4.1-flash",
   "notes": [
-   "Not stuck. `make verify` reports Match for all 224 built binaries, but `make verify EFFECTS=all` could not run here: it stops at \"No rule to make target build/splat/effect_006.ovl.ld\", which needs the `make split` I am not allowed to run, so the driver has to do the all-effects build for the battle.h change."
+   "Not stuck. `make verify` reports Match for all 224 built binaries, but `make verify EFFECTS=all` could not run here: it stops at \"No rule to make target build/splat/effect_006.ovl.ld\", which needs the `make split` I am not allowed to run, so the driver has to do the all-effects build for the battle.h change.",
+   "none"
   ],
   "status": "stuck",
-  "updated": "2026-12-15"
+  "updated": "2026-12-16"
  },
  "asm/ovl/battle/nonmatchings/bc_object9/func_800B4920": {
   "attempts": 1,
