@@ -207,7 +207,41 @@ void func_800B7178(void) {
     D_800C4DC8 = 0;
 }
 
-INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object7", func_800B7240);
+void func_800B7240(s32 v) {
+    u8 *base;
+    s32 *list;
+    s32 count;
+    s32 idx;
+
+    D_800C987C = 0;
+    D_800C9878 = 0;
+    // Each branch repeats the lookup and count; a shared path does not generate the same code.
+    if (D_800D23D8[0] == 1 || D_800D23D8[0] == 2) {
+        base = D_800C976C;
+        list = (s32 *)(base + ((s32 *)base)[v]);
+        for (count = 0; list[count] != 0; count++);
+        if (count != 0) {
+            D_800C9878 = (s32)(base + list[func_8009CC3C() % count]); // the original stores this pointer in an s32
+        }
+    } else if (D_800D23D8[0] == 3 || D_800D23D8[0] == 4) {
+        base = D_800C976C;
+        idx = v;
+        if (idx == 64) {
+            idx = 0;
+        } else if (idx == 65) {
+            idx = 14;
+        } else if (idx == 66) {
+            idx = 1;
+        } else if (idx == 67) {
+            idx = 15;
+        }
+        list = (s32 *)(base + ((s32 *)base)[idx]);
+        for (count = 0; list[count] != 0; count++);
+        if (count != 0) {
+            D_800C9878 = (s32)(base + list[func_8009CC3C() % count]); // the original stores this pointer in an s32
+        }
+    }
+}
 
 INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object7", func_800B73A4);
 

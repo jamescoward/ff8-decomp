@@ -22,7 +22,7 @@ extern s32 D_800DCAD8;
 
 extern s32  func_800B4AA0(void);
 extern void func_800B56A0(void);
-extern void func_800B7240(s8 v);
+extern void func_800B7240(s32 v);
 extern void func_800B881C(void);
 extern void func_800B893C(void);
 
