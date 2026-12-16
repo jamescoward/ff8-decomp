@@ -1,0 +1,10 @@
+{
+ "asm/ovl/effect_292/nonmatchings/effect_292_20E0/func_801A2170": {
+  "attempts": 0,
+  "notes": [
+   "Handwritten GTE assembly (sub/add, gpf, interleaved mtc2/mfc2), not compiler output: it matches only with inline asm, which the rules forbid, so no C can go in. Skipped with all 129 byte-identical copies; it needs a decision outside the loop (for example building these as handwritten asm in config)."
+  ],
+  "status": "skipped",
+  "updated": "2026-12-16"
+ }
+}

@@ -4,9 +4,10 @@
   "best_diff": 82,
   "model": "deepseek-v4.1-flash",
   "notes": [
-   "The target is a handwritten assembly function using trapping `sub`/`add`, no stack frame, hand-interleaved `lhu`/`mtc2`/`gpf`/`mfc2`/`sh`, and no matching SDK macro sequence. The pure-C version using only the SDK GTE macros behaves the same but spills the delta to the stack and emits `subu`/`addu`, leaving 82 instructions different; only the forbidden inline-asm version matches all 260 bytes."
+   "The target is a handwritten assembly function using trapping `sub`/`add`, no stack frame, hand-interleaved `lhu`/`mtc2`/`gpf`/`mfc2`/`sh`, and no matching SDK macro sequence. The pure-C version using only the SDK GTE macros behaves the same but spills the delta to the stack and emits `subu`/`addu`, leaving 82 instructions different; only the forbidden inline-asm version matches all 260 bytes.",
+   "Handwritten GTE assembly (sub/add, gpf, interleaved mtc2/mfc2), not compiler output: it matches only with inline asm, which the rules forbid, so no C can go in. Skipped with all 129 byte-identical copies; it needs a decision outside the loop (for example building these as handwritten asm in config)."
   ],
-  "status": "stuck",
+  "status": "skipped",
   "updated": "2026-12-16"
  }
 }

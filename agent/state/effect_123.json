@@ -4,9 +4,10 @@
   "best_diff": 0,
   "model": "deepseek-v4.1-flash",
   "notes": [
-   "`permuter/func_801A0370/base.c` still matches all 260 bytes, but only with custom inline-asm GTE delta/GPF/add macros, which `tools/agent/lint.py` rejects. A pure-C version using only the SDK GTE macros compiles and behaves the same but spills the computed delta to the stack and is 86 instructions off, because no SDK macro emits the handwritten interleaved `lhu`/`sub`/`mtc2`, `gpf`, and `mfc2`/`add`/`sh` sequence. No lint-clean matching C can be placed in `src/effect/effect_123_024C.c` without an orchestrator exception or an SDK macro."
+   "`permuter/func_801A0370/base.c` still matches all 260 bytes, but only with custom inline-asm GTE delta/GPF/add macros, which `tools/agent/lint.py` rejects. A pure-C version using only the SDK GTE macros compiles and behaves the same but spills the computed delta to the stack and is 86 instructions off, because no SDK macro emits the handwritten interleaved `lhu`/`sub`/`mtc2`, `gpf`, and `mfc2`/`add`/`sh` sequence. No lint-clean matching C can be placed in `src/effect/effect_123_024C.c` without an orchestrator exception or an SDK macro.",
+   "Handwritten GTE assembly (sub/add, gpf, interleaved mtc2/mfc2), not compiler output: it matches only with inline asm, which the rules forbid, so no C can go in. Skipped with all 129 byte-identical copies; it needs a decision outside the loop (for example building these as handwritten asm in config)."
   ],
-  "status": "stuck",
+  "status": "skipped",
   "updated": "2026-12-16"
  }
 }

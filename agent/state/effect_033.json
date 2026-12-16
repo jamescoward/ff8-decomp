@@ -8,5 +8,13 @@
   ],
   "status": "matched",
   "updated": "2026-12-15"
+ },
+ "asm/ovl/effect_033/nonmatchings/effect_033_9844/func_801A9844": {
+  "attempts": 0,
+  "notes": [
+   "Handwritten GTE assembly (sub/add, gpf, interleaved mtc2/mfc2), not compiler output: it matches only with inline asm, which the rules forbid, so no C can go in. Skipped with all 129 byte-identical copies; it needs a decision outside the loop (for example building these as handwritten asm in config)."
+  ],
+  "status": "skipped",
+  "updated": "2026-12-16"
  }
 }
