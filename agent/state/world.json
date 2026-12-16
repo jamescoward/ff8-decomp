@@ -1,4 +1,62 @@
 {
+ "asm/ovl/world/nonmatchings/we_object10/func_800BEC60": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "For each of up to two actor records selected by the flags buffer, scans the record's TrackEntry array for entries with unk30 == 1, computes the squared distance from D_800C9770[0] to the entry's screen position using GTE SQR, and stores the smallest squared distance, or -1 when no entry qualifies, in the record's unk20 field."
+  ],
+  "status": "matched",
+  "updated": "2026-12-16"
+ },
+ "asm/ovl/world/nonmatchings/we_object10/func_800BF024": {
+  "attempts": 1,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "out of time before round 3"
+  ],
+  "status": "stuck",
+  "updated": "2026-12-16"
+ },
+ "asm/ovl/world/nonmatchings/we_object10/func_800BF20C": {
+  "attempts": 1,
+  "best_diff": 47,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "for a person: blocked in round 1: The target is handwritten GTE assembly, not compiler output: it uses raw COP2 register transfers and a `multu`/`srl` sequence that gcc 2.8.0 never emits for ordinary C arithmetic, so the closest C still differs in 47 instructions. Matching requires either a hand-written `.s`/`hasm` entry in config or inline assembly for non-GTE arithmetic, both forbidden by the rules; complete behaviorally-equivalent C using only SDK GTE macros is saved in `permuter/func_800BF20C/base.c`."
+  ],
+  "status": "skipped",
+  "updated": "2026-12-16"
+ },
+ "asm/ovl/world/nonmatchings/we_object11/func_800BFBFC": {
+  "attempts": 1,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "out of time before round 3"
+  ],
+  "status": "stuck",
+  "updated": "2026-12-16"
+ },
+ "asm/ovl/world/nonmatchings/we_object11/func_800BFFEC": {
+  "attempts": 2,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": 0,
+    "date": "2026-12-16",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "for a person: blocked in round 2: The function matches and the globals are now declared in include/world/we_object11.h, but review item 1 requires SetFogFar/SetFogNear to be declared in include/psxsdk/libgte.h, which the worker rules and driver forbid editing; they are temporarily declared in include/world/we_object11.h instead.",
+   "SetFogFar/SetFogNear/SetFogNearFar now declared in libgte.h by the orchestrator (3be289c); retry with a hint",
+   "Clears a 64-entry s32 array and a 32-entry pointer array, then sets the far color and fog distances and uploads two matrices as the color and light matrices."
+  ],
+  "status": "matched",
+  "updated": "2026-12-16"
+ },
  "asm/ovl/world/nonmatchings/we_object11/func_800C3DB0": {
   "attempts": 0,
   "notes": [
@@ -6,5 +64,74 @@
   ],
   "status": "matched",
   "updated": "2026-11-29"
+ },
+ "asm/ovl/world/nonmatchings/we_object13/func_800C4480": {
+  "attempts": 2,
+  "best_diff": 5,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "out of time before round 2"
+  ],
+  "status": "stuck",
+  "updated": "2026-12-16"
+ },
+ "asm/ovl/world/nonmatchings/we_object13/func_800C4558": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Queries the CD streaming controller state. When streaming is active, it either reports whether the current buffer slot is non-null or waits for that slot to drain, returning -1 if the controller leaves the streaming state; error status returns -1 and other statuses return 0."
+  ],
+  "status": "matched",
+  "updated": "2026-12-16"
+ },
+ "asm/ovl/world/nonmatchings/we_object6/func_800AEEB0": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Initializes D_800DD668 to zero and walks up to 64 bytes from offset 6 of the world-state buffer. For each byte below 64 it records it in arg3 without duplicates, copies up to four matching 16-bit field pairs from D_800C5928 into arg1 and arg2, and returns early on byte 0xFF."
+  ],
+  "status": "matched",
+  "updated": "2026-12-16"
+ },
+ "asm/ovl/world/nonmatchings/we_object7/func_800B5ADC": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Selects an 8-byte entry from a table by index (indices at least 64 index D_800C5C44 from the start, index 1 uses D_800C5D44, all other indices use D_800C5D4C) and, for its mode field 1 through 4, fills four SVECTOR offsets around a square based on the entry's two unsigned halfword fields and a size argument, zeroes their y components, optionally returns the entry's third halfword, and returns the mode or 0."
+  ],
+  "status": "matched",
+  "updated": "2026-12-16"
+ },
+ "asm/ovl/world/nonmatchings/we_object7/func_800B7240": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Clears two globals, selects a table entry from D_800C976C based on a byte value from D_800D23D8 (remapping indices 64 through 67 in the second case), counts the nonzero entries in the selected list, and if the count is nonzero stores into D_800C9878 the base plus the list entry picked by func_8009CC3C() % count."
+  ],
+  "status": "matched",
+  "updated": "2026-12-16"
+ },
+ "asm/ovl/world/nonmatchings/we_object7/func_800B881C": {
+  "attempts": 3,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": 0,
+    "date": "2026-12-16",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "none",
+   "Builds a 16-byte record from the world camera position, camera angle, and a glyph lookup at that position; records whether the descriptor type is below 6, broadcasts the record to 16 entries at D_800DC9B8, stores a copy at D_800DCAC8, and updates D_800DCAB8, D_800DCAB9, D_800DCABA, and D_800DCAD8."
+  ],
+  "status": "matched",
+  "updated": "2026-12-16"
  }
 }

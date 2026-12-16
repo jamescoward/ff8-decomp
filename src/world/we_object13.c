@@ -214,7 +214,29 @@ INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object13", func_800C4480);
  * }
  * @endverbatim
  */
-INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object13", func_800C4558);
+s32 func_800C4558(s32 arg0, s32 *arg1) {
+    switch (D_800E3E70.status) {
+    case STREAM_STATUS_0:
+        break;
+    case STREAM_STATUS_1:
+        if (arg0 != 0) {
+            if (D_800E3E70.buffers[D_800E3E70.bufIdx] != NULL) {
+                return 1;
+            }
+        } else {
+            // Wait for the stream callback to consume the current buffer.
+            while (D_800E3E70.buffers[D_800E3E70.bufIdx] != NULL) {
+                if (D_800E3E70.status != STREAM_STATUS_1) {
+                    return -1;
+                }
+            }
+        }
+        break;
+    case STREAM_STATUS_2:
+        return -1;
+    }
+    return 0;
+}
 
 /** Exchanges the callback pointer, returning the previous value.
  * @param newVal New callback value to store.
