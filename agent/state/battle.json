@@ -2662,12 +2662,21 @@
   "updated": "2026-12-04"
  },
  "asm/ovl/battle/nonmatchings/bc_object19/func_800D8D7C": {
-  "attempts": 2,
+  "attempts": 3,
+  "hint_rounds": [
+   {
+    "best_after": null,
+    "best_before": null,
+    "date": "2026-12-16",
+    "status": "nonmatching"
+   }
+  ],
   "model": "fable",
   "notes": [
-   "The function reads and writes the scratchpad through $gp, which this toolchain can't produce from C, so no match was attempted. The C is in the guarded NON_MATCHING form with the INCLUDE_ASM kept in the #else."
+   "The function reads and writes the scratchpad through $gp, which this toolchain can't produce from C, so no match was attempted. The C is in the guarded NON_MATCHING form with the INCLUDE_ASM kept in the #else.",
+   "When the scratchpad byte at $gp+0x21 is set it clamps a negative D_801032A0.unk18 to zero, and returns the primitive pointer unchanged if unk18 is zero. Otherwise it calls func_800DBCBC, stores the rectangle 26, 152, 124, 64 and the absolute value of unk18, unk28 and unk21 into the scratchpad, calls func_800DEC6C with D_80103308.unk28 and unk26 when D_801032A0.unk30 is nonzero, and returns func_800DED4C's result with func_800D8B4C and func_800D8CB4 as callbacks."
   ],
-  "status": "stuck",
+  "status": "nonmatching",
   "updated": "2026-12-16"
  },
  "asm/ovl/battle/nonmatchings/bc_object19/func_800D8E88": {
