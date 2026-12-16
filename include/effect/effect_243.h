@@ -2,6 +2,7 @@
 #define EFFECT_EFFECT_243_H
 
 #include "common.h"
+#include "psxsdk/libgpu.h"
 
 typedef struct {
     /** 0x00 */ u8 pad0[0x34];
@@ -29,6 +30,8 @@ typedef struct {
 typedef struct {
     /** 0x00 */ u8 pad0[0x1A];
     /** 0x1A */ s16 unk1A;
+    /** 0x1C */ u8 pad1C[0x27];
+    /** 0x43 */ u8 unk43;
 } D_801CCF6C_Struct;
 
 typedef struct {
@@ -73,6 +76,7 @@ typedef struct {
 #define D_801CCF78_STRUCT_UNKCA_FLAG_8000 0x8000
 
 #define D_801AE294_COUNT 8
+#define D_801CDBC8_COUNT 16
 
 extern s32 D_801AE294[D_801AE294_COUNT];
 extern D_801CCF5C_Struct *D_801CCF5C;
@@ -82,6 +86,7 @@ extern D_801CCF6C_Struct *D_801CCF6C;
 extern D_801CCF74_Struct *D_801CCF74;
 extern D_801CCF78_Struct *D_801CCF78;
 extern s16 *D_801CCF7C;
+extern RECT D_801CDBC8[D_801CDBC8_COUNT];
 extern u8 D_801CDE44;
 
 void func_801A10EC(s32 arg0);
