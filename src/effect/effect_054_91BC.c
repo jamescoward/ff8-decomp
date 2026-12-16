@@ -9,15 +9,11 @@
 #include "effect/lib/bankclear.h"
 #include "effect/lib/drawscript.h"
 
-// The table is copied whole onto the stack, so it is typed as a struct for the copy to be one assignment.
-typedef struct {
-    /** 0x00 */ EffectHandler unk0[3];
-} D_801A9BF8_type;
+void func_801A9208(EffectEntity *entity);
+void func_801A9318(EffectEntity *entity);
+void func_801A9330(EffectEntity *entity);
 
 static s32 func_801A9278(EffectEntity *entity);
-
-extern D_801A9BF8_type D_801A9BF8;
-extern D_801A9BF8_type D_801A9C04;
 
 static void func_801A91BC(EffectEntity *entity) {
     BattleTint *tint = D_800EF738;
@@ -36,14 +32,13 @@ static void func_801A91BC(EffectEntity *entity) {
 
 INCLUDE_ASM("asm/ovl/effect_054/nonmatchings/effect_054_91BC", func_801A9208);
 
-void func_801A9270(void) {
+void func_801A9270(EffectEntity *entity) {
 }
 
 static s32 func_801A9278(EffectEntity *entity) {
-    D_801A9BF8_type handlers;
+    EffectHandler handlers[3] = { func_801A91BC, func_801A9208, func_801A9270 };
 
-    handlers = D_801A9BF8;
-    handlers.unk0[entity->pc](entity);
+    handlers[entity->pc](entity);
     entity->unk024++;
     if (entity->flags & EFFECT_FLAG_STOP) {
         if (entity->wait != 0) {
@@ -59,14 +54,13 @@ INCLUDE_ASM("asm/ovl/effect_054/nonmatchings/effect_054_91BC", func_801A9318);
 
 INCLUDE_ASM("asm/ovl/effect_054/nonmatchings/effect_054_91BC", func_801A9330);
 
-void func_801A938C(void) {
+void func_801A938C(EffectEntity *entity) {
 }
 
 static s32 func_801A9394(EffectEntity *entity) {
-    D_801A9BF8_type handlers;
+    EffectHandler handlers[3] = { func_801A9318, func_801A9330, func_801A938C };
 
-    handlers = D_801A9C04;
-    handlers.unk0[entity->pc](entity);
+    handlers[entity->pc](entity);
     entity->unk024++;
     if (entity->flags & EFFECT_FLAG_STOP) {
         if (entity->wait != 0) {
