@@ -1604,7 +1604,8 @@ binaries:
     - [0x8744, .rodata, lib/particlestep]
     - [0x8758, pad]
     - [0x875C, .rodata, lib/list]
-    - [0x8788, bin, effect_029_8788]
+    - [0x8788, .rodata, effect_029_7FF0]
+    - [0x8794, bin, effect_029_8794]
   - [0x3567C]
 - name: effect_030
   sha1: 657aff70f8d134b11b82bac749abd43632956db4
