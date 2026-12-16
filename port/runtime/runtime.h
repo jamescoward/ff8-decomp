@@ -122,6 +122,13 @@ void port_scenario_load(const char *path);
 /* Pad 1's buttons for the next vblank while port_scenario_waiting() (port_mem.h): libetc's PAD*
  * bits, pressed = 1. They take the game through the intro and the title menu's NEW GAME. */
 unsigned int port_scenario_title_pad(void);
+/* Write what the fixture sets in psx_ram to path when the game applies it, for the emulator
+ * (tools/emu/scenario.lua). */
+void port_scenario_write_pokes(const char *path);
+/* Write psx_ram to path at the start of that frame of the scenario's mode, counted from 1
+ * (port_scenario_frame, port_mem.h). The program ends after the last one. Frames must rise;
+ * returns -1 when they don't or there are too many. */
+int port_scenario_ram_at(unsigned int frame, const char *path);
 
 /* --- calls to functions the program doesn't have (stubs.s, port/tools/gen_stubs.py) ------------- */
 

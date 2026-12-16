@@ -4,7 +4,7 @@
  *
  *   ff8 --disc IMAGE [--psxrel FILE] [--overlay NAME]... [--no-game] [--ram-dump FILE]
  *       [--continue-missing] [--scenario FILE] [--frames N] [--pad VBLANK:BUTTONS]...
- *       [--frame VBLANK:FILE]... [--watch-kernel]
+ *       [--frame VBLANK:FILE]... [--scenario-pokes FILE] [--ram-at FRAME:FILE]... [--watch-kernel]
  *
  * --disc       disc 1 of the user's game: a .cue, a raw .bin or an .iso
  * --psxrel     the relocation tables (default build/port/psxrel.bin, where port/README.md makes it)
@@ -19,6 +19,10 @@
  *              port/scenarios/). The program presses its own way through the intro and the title
  *              menu, and vblanks then count from the scenario's start instead of the game's
  * --frames     end the program, with status 0, at that vblank
+ * --scenario-pokes
+ *              with --scenario, write what the fixture changed in psx_ram to FILE, for the emulator
+ * --ram-at     with --scenario, write psx_ram to FILE at the start of that frame of the scenario's
+ *              mode (the game's frames, not vblanks), and end the program after the last one
  * --pad        from that vblank on (counted from the game's start), hold BUTTONS on pad 1 instead
  *              of what the host's input gives: libetc's PAD* bits, pressed = 1 (0x0800 Start,
  *              0x0040 Cross, 0 none), until the next --pad. For runs with nobody at the controls
@@ -124,15 +128,22 @@ static void write_frame(const char *path) {
     port_log("frame: vblank %u (%dx%d) written to %s\n", vblanks, w, h, path);
 }
 
+/* The frames libpad leaves in the game's buffers: a digital pad in port 1 with these buttons held,
+ * and nothing in port 2 (0xFF, then what the buffer held, which is zeros). */
 static void hold_pad(unsigned int pressed) {
-    char frame[PSYZ_PAD_BUF_LEN];
-    Psyz_PadsGet(0, frame, sizeof frame);
-    frame[0] = 0x00; /* a digital pad, connected */
+    char frame[PSYZ_PAD_BUF_LEN] = {0};
     frame[1] = 0x41;
     frame[2] = (char)~(pressed >> 8);
     frame[3] = (char)~(pressed & 0xFF);
     Psyz_PadsSet(0, frame, sizeof frame);
+    frame[0] = (char)0xFF;
+    frame[1] = frame[2] = frame[3] = 0;
+    Psyz_PadsSet(1, frame, sizeof frame);
 }
+
+/* A run from a fixture has a digital pad with nothing pressed until --pad says otherwise, so it
+ * doesn't depend on what is plugged into the host. */
+static int scenario_run;
 
 static void script_pad(void) {
     while (pad_step < npad_steps && pad_steps[pad_step].vblank <= vblanks) {
@@ -140,6 +151,8 @@ static void script_pad(void) {
     }
     if (pad_step != 0) {
         hold_pad(pad_steps[pad_step - 1].buttons);
+    } else if (scenario_run) {
+        hold_pad(0);
     }
 }
 
@@ -216,7 +229,8 @@ static void map_psx_memory(void) {
 static void usage(void) {
     fputs("usage: ff8 --disc IMAGE [--psxrel FILE] [--overlay NAME]... [--no-game] [--ram-dump FILE]\n"
           "           [--continue-missing] [--scenario FILE] [--frames N] [--pad VBLANK:BUTTONS]...\n"
-          "           [--frame VBLANK:FILE]... [--watch-kernel]\n",
+          "           [--frame VBLANK:FILE]... [--scenario-pokes FILE] [--ram-at FRAME:FILE]...\n"
+          "           [--watch-kernel]\n",
           stderr);
     exit(2);
 }
@@ -242,6 +256,14 @@ int main(int argc, char **argv) {
             port_missing_continue = 1;
         } else if (port_strcmp(argv[i], "--scenario") == 0 && i + 1 < argc) {
             scenario = argv[++i];
+        } else if (port_strcmp(argv[i], "--scenario-pokes") == 0 && i + 1 < argc) {
+            port_scenario_write_pokes(argv[++i]);
+        } else if (port_strcmp(argv[i], "--ram-at") == 0 && i + 1 < argc) {
+            char *end;
+            unsigned long frame = strtoul(argv[++i], &end, 0);
+            if (*end != ':' || !end[1] || port_scenario_ram_at((unsigned int)frame, end + 1) != 0) {
+                usage();
+            }
         } else if (port_strcmp(argv[i], "--frames") == 0 && i + 1 < argc) {
             last_vblank = (unsigned int)strtoul(argv[++i], NULL, 0);
             if (!last_vblank) {
@@ -269,6 +291,7 @@ int main(int argc, char **argv) {
     setenv("SDL_NO_SIGNAL_HANDLERS", "1", 0);
     if (scenario) {
         port_scenario_load(scenario);
+        scenario_run = 1;
     }
     map_psx_memory();
     /* PSY-Z's arena is psx_ram, and the buffers PSY-Z allocates for itself go in the kernel area,

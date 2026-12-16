@@ -1,0 +1,129 @@
+-- Starts the game where a scenario fixture of the native port does (port/runtime/scenario.c),
+-- and writes main RAM at chosen frames of the scenario's mode, to compare with the port's
+-- (docs/port-plan.md task C8).
+-- Needs the interpreter (-interpreter -debugger); the dynarec doesn't stop on breakpoints.
+--
+-- Like the port, it presses Cross about twice a second from power-on, which ends the intro and
+-- chooses NEW GAME on the title menu, whose hand it moves there from Continue when the menu
+-- sets it. The game then sets up a new game.
+--
+-- EMU_SCENARIO names the file the port wrote with --scenario-pokes. Its lines are
+--   ADDRESS HEXBYTES    put the bytes at the address
+--   seed N              call the game's srand with N
+-- They are applied where main is about to enter the first mode of a new game, which is where
+-- the port applies the fixture.
+-- EMU_MARK is "ADDRESS SIGNATURE": a function the mode calls first thing in each frame, and the
+-- first bytes of its code, since overlays share addresses (sigs.py). The port counts the same
+-- calls (port_scenario_frame).
+-- EMU_RAM_AT is "FRAME:FILE,FRAME:FILE,...": when the function is entered for the FRAMEth time,
+-- counted from 1, write main RAM (2 MiB) to FILE. The emulator quits after the last one.
+local ffi = require('ffi')
+local mem = ffi.cast('uint8_t*', PCSX.getMemPtr())
+
+-- The top of the loop in main (src/main.c) that reads g_gameMode and runs that mode.
+local MODE_LOOP = 0x8001200C
+local SRAND = 0x80047D04
+
+-- In the title menu (menusav.ovl), right after it puts the hand on Continue: the call that
+-- follows the store to the menu's titleCursor, with the first bytes of its code and the
+-- field's offset. The menu's state is in s4 there.
+local TITLE_HAND_SET = 0x801E31F0
+local TITLE_HAND_SIG = '9dab070c000000005c008596'
+local TITLE_CURSOR = 0x50
+
+local function rd8(a) return mem[bit.band(a, 0x1fffff)] end
+
+local function matches(a, sig)
+  for i = 0, #sig / 2 - 1 do
+    if rd8(a + i) ~= tonumber(sig:sub(i * 2 + 1, i * 2 + 2), 16) then return false end
+  end
+  return true
+end
+
+local pokes, seed = {}, nil
+for line in io.lines(os.getenv('EMU_SCENARIO')) do
+  local addr, bytes = line:match('^(%x%x%x%x%x%x%x%x)%s+(%x+)')
+  if addr then
+    pokes[#pokes + 1] = { at = bit.band(tonumber(addr, 16), 0x1fffff), bytes = bytes }
+  elseif line:match('^seed%s') then
+    seed = tonumber(line:match('^seed%s+(%d+)'))
+  end
+end
+
+local markAddr, markSig = (os.getenv('EMU_MARK') or ''):match('^(%x+)%s+(%x+)')
+markAddr = tonumber(markAddr, 16)
+
+local dumps = {}
+for frame, path in (os.getenv('EMU_RAM_AT') or ''):gmatch('(%d+):([^,]+)') do
+  dumps[#dumps + 1] = { frame = tonumber(frame), path = path }
+end
+
+-- 0 before the mode loop is reached, 1 while srand runs, 2 once the scenario has started.
+local state = 0
+local vsyncs = 0
+local pad = PCSX.SIO0.slots[1].pads[1]
+local CROSS = PCSX.CONSTS.PAD.BUTTON.CROSS
+
+scenarioVsync = PCSX.Events.createEventListener('GPU::Vsync', function()
+  if state == 0 and vsyncs % 32 < 4 then
+    pad.setOverride(CROSS)
+  else
+    pad.clearOverride(CROSS)
+  end
+  vsyncs = vsyncs + 1
+end)
+
+scenarioTitle = PCSX.addBreakpoint(TITLE_HAND_SET, 'Exec', 4, 'title hand', function()
+  if state == 0 and matches(TITLE_HAND_SET, TITLE_HAND_SIG) then
+    local menu = PCSX.getRegisters().GPR.n.s4
+    mem[bit.band(menu + TITLE_CURSOR, 0x1fffff)] = 0
+  end
+  return true
+end)
+local saved = {}
+local frames, nextDump = 0, 1
+
+scenarioStart = PCSX.addBreakpoint(MODE_LOOP, 'Exec', 4, 'scenario start', function()
+  local regs = PCSX.getRegisters()
+  if state == 0 then
+    for _, p in ipairs(pokes) do
+      for i = 0, #p.bytes / 2 - 1 do
+        mem[p.at + i] = tonumber(p.bytes:sub(i * 2 + 1, i * 2 + 2), 16)
+      end
+    end
+    if seed then
+      -- Run srand(seed) and come back here: the BIOS keeps the seed, wherever it likes.
+      for i = 0, 31 do saved[i] = regs.GPR.r[i] end
+      regs.GPR.n.a0 = seed
+      regs.GPR.n.ra = MODE_LOOP
+      regs.pc = SRAND
+      state = 1
+      return true
+    end
+  elseif state == 1 then
+    for i = 0, 31 do regs.GPR.r[i] = saved[i] end
+  end
+  if state < 2 then
+    state = 2
+    print(string.format('SCENARIO started at vsync %d, %d pokes', vsyncs, #pokes))
+  end
+  return true
+end)
+
+if markAddr then
+  scenarioMark = PCSX.addBreakpoint(markAddr, 'Exec', 4, 'scenario frame', function()
+    if state < 2 or not matches(markAddr, markSig) then return true end
+    frames = frames + 1
+    local d = dumps[nextDump]
+    if d and frames == d.frame then
+      local f = io.open(d.path, 'wb')
+      f:write(ffi.string(mem, 0x200000))
+      f:close()
+      print(string.format('SCENARIO frame %d at vsync %d written to %s', frames, vsyncs, d.path))
+      nextDump = nextDump + 1
+      if nextDump > #dumps then PCSX.quit(0) end
+    end
+    return true
+  end)
+end
+print(string.format('SCENARIO armed: %d pokes, %d dumps', #pokes, #dumps))

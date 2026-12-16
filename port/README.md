@@ -66,7 +66,7 @@ and PSY-Z's SDL: `git -C port/psyz submodule update --init external/SDL`. Everyt
   ```
   build/port/host/ff8 --disc "rom/<disc 1>.cue" [--overlay menumain] [--no-game] [--continue-missing]
                       [--scenario FILE] [--frames N] [--pad VBLANK:BUTTONS]... [--frame VBLANK:FILE]...
-                      [--watch-kernel]
+                      [--scenario-pokes FILE] [--ram-at FRAME:FILE]... [--watch-kernel]
   ```
 
   The disc may be a `.cue`, a raw `.bin` or an `.iso`. PSY-Z's libcd reads it through the
@@ -94,9 +94,10 @@ and PSY-Z's SDL: `git -C port/psyz submodule update --init external/SDL`. Everyt
   once the game starts, and logs each instruction that writes there, with the function it is in,
   before letting the write through (`port/runtime/host/watch.c`). Nothing should write there
   (docs/port-design.md section 8); reads through NULL land there and are expected.
-  `port/tools/host_trace.py --disc DISC [-- ARGS]` runs the program with `--continue-missing`
+  `port/tools/host_trace.py --disc DISC [--out FILE] [-- ARGS]` runs the program with `--continue-missing`
   and the program arguments after `--`, and writes the functions it reached that have no C, in
-  order, to `agent/traces/host_boot.txt`, where the agent loop takes them first. It leaves out SDK
+  order, to `agent/traces/host_boot.txt`, where the agent loop takes them first; with `--out` and
+  `-- --scenario FIXTURE`, to a fixture's trace (`host_world.txt`, `host_battle.txt`). It leaves out SDK
   functions that `port/sdk/` doesn't do yet, and writes a trace with no functions when the run
   reached none and didn't stop on an error. The runtime never calls a C library function whose name the game's SDK also has
   (`memcpy`, `strcmp`, `open`, ...), since the game's link defines those; `gen_stubs.py` fails
@@ -109,8 +110,9 @@ and PSY-Z's SDL: `git -C port/psyz submodule update --init external/SDL`. Everyt
   then go to the first field (a patch to `src/main.c`), `port/include/port_scenario_main.h` sets
   the variables the game itself sets to go somewhere else: the field's id and where the player
   stands, the way out of a field onto the world map, or an encounter met on the world map. From
-  there on the pad is the host's again, and `--pad`, `--frame` and `--frames` count vblanks from
-  the scenario's start. `--frames N` ends the program with status 0 at vblank N.
+  there on pad 1 is a digital pad with nothing pressed until `--pad` says otherwise, and `--pad`,
+  `--frame` and `--frames` count vblanks from the scenario's start. `seed=` in a fixture is what
+  the game's `rand` starts from. `--frames N` ends the program with status 0 at vblank N.
   `python3 port/tools/scenario_check.py --disc DISC [--allow-missing] FIXTURE...` runs fixtures
   for 300 frames each and fails unless each one starts, runs them and ends on a frame that isn't
   one colour; with `--allow-missing` a fixture may also stop at a function with no C yet, which it
@@ -119,6 +121,24 @@ and PSY-Z's SDL: `git -C port/psyz submodule update --init external/SDL`. Everyt
   `func_800B650C` in battle). A fixture has a new game's party and story state, which not every
   field can start from: field 131 never finishes loading, and fields 100, 103 and 105 unpack a
   model past the end of main RAM. Task C8's emulator runs will show whether the PS1 does the same.
+- `python3 port/tools/ram_compare.py --disc DISC.cue port/scenarios/field.txt` compares the
+  program's `psx_ram` with a PS1's main RAM at the same frame of a fixture (task C8), which shows
+  where the port behaves differently from the game. It needs the emulator (`bash
+  tools/emu/setup.sh`). The program writes `psx_ram` at the start of the mode's frame 300
+  (`--ram-at FRAME:FILE`; the patched top of the field's frame loop counts them) and the variables
+  the fixture set (`--scenario-pokes FILE`). `tools/emu/scenario.lua` then starts a new game in the
+  emulator the same way, with Cross and the title menu's hand moved to NEW GAME, sets the same
+  variables and seed where `main` is about to enter its first mode, and writes its RAM when the
+  field's frame function is entered for the 300th time. Frames are the game's, not vblanks: the
+  PS1 spends more vblanks loading from the CD. `port/tools/ram_diff.py` compares the two a word at
+  a time, taking a pointer into `psx_ram` or the scratchpad, a native function's address and a
+  link to the end of an ordering table as equal to their PS1 values, and fails on any byte that
+  differs outside the ranges listed, each with its reason, in `port/config/ram_diff.txt` (any
+  scenario: what the port doesn't keep in `psx_ram`, and clocks) and
+  `port/scenarios/field.ram_diff.txt` (this one). CI's disc job runs it. `field.txt` matches at
+  frame 300, with every difference explained. Only the field has a frame to count so far: the
+  world map and the battle need a `port_scenario_frame()` call and an entry in `ram_compare.py`
+  once they run. What the comparison found is in `docs/port-requests.md` (R15, R20 to R22).
 - The host program's SDK is PSY-Z (`port/psyz`, task C5), built by its own CMake project into
   `build/port/host/psyz/` for 32-bit Linux, with the 24-bit primitive tag relative to `psx_ram`
   (`PSYZ_ARENA_TAG`). The program calls `Psyz_ArenaInit(psx_ram, 0x200000)` first and lets PSY-Z
@@ -271,6 +291,7 @@ code from Mednafen). When you copy or adapt a file from another project:
   `tools/psxlink.py` and `tools/check_nodata.py` (commit `41c3c74`), CC0.
 - `port/runtime/3ds/ctr.c`: its exception handler adapted from ff9-3ds `port/3ds/platform.c`
   (commit `41c3c74`), GPL-3.0-or-later.
+- `port/tools/ram_diff.py`: adapted from ff9-3ds `tools/ram_diff.py` (commit `41c3c74`), CC0.
 - `port/runtime/load.c` and `port/runtime/host/main.c`: partly adapted from ff9-3ds
   `port/psx/psxrel.c`, `port/psx/mem.c` and `port/pc/platform.c` (commit `41c3c74`),
   GPL-3.0-or-later.

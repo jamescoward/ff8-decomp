@@ -66,3 +66,11 @@ src/field/fe_object1.c | while (UpdateCdRead() != CD_READ_IDLE);\n\n    g_curFie
 src/menu/menusav/menusav.c | ctx->titleCursor = one; | ctx->titleCursor = port_scenario_waiting() ? 0 : one; | 1
 src/main.c | static CdFileDesc g_fileTableDesc[] = {{IMG_TOC_SECTOR, IMG_TOC_SIZE}};\n | static CdFileDesc g_fileTableDesc[] = {{IMG_TOC_SECTOR, IMG_TOC_SIZE}};\n#include "port_scenario_main.h"\n | 1
 src/main.c | IntroMain(INTRO_SCREEN_INSERT_DISC);\n            ReloadDiscTables();\n        }\n | IntroMain(INTRO_SCREEN_INSERT_DISC);\n            ReloadDiscTables();\n        }\n        port_scenario_apply();\n | 1
+
+# The top of the field's frame loop, where the runtime counts the game's frames to dump psx_ram at
+# one (--ram-at, docs/port-plan.md task C8). The emulator stops at the same call.
+src/field/fe_object1.c |     while (1) {\n        func_80099180();\n |     while (1) {\n        port_scenario_frame();\n        func_80099180();\n | 1
+
+# The glyph table has 24 pairs, and its last one is past the end of the C array, in a `bin`
+# subsegment of two bytes that ends the file (docs/port-requests.md R20). The PS1 reads on into it.
+src/ovl/field_init/field_init_font.c | 0x4A, 0x49, 0x20, 0x57,\n}; | 0x4A, 0x49, 0x20, 0x57, 0x5F, 0x65,\n}; | 1

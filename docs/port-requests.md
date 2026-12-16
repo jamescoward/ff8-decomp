@@ -250,6 +250,12 @@ output:
 | `opHandler_ACTORMODE` (`src/field/fe_object5.c`) | `a2_val` | modes 2 and 3 |
 | `func_8009F6EC` (`src/world/we_object2.c`) | `target` | `D_800C4D3C` above 1 |
 
+Task C8's RAM comparison found one more kind: `func_800A1CFC` (`src/field/fe_object1_2b.c`)
+passes `func_800A736C` and `func_800A7224` its locals `v38` and `v30`, three halfwords each, and
+both copy four (`RenderSlotVec4`). The fourth is the padding after the local on the stack, which
+lands in each model's `unk1E` and the copies made from it. It was 0 on the PS1 in the run
+compared; the port copies whatever its own stack holds.
+
 The checker only sees such a local when it sits in an argument register, so there may be more.
 The port needs each one to start from a known value. A macro that initialises a local in the
 port and is empty for the PS1 would let the C say so; compiling the port's copies once with
@@ -309,3 +315,44 @@ which default devkitARM uses.
 
 Until then: unknown. `-fno-short-enums` in `3ds_ARCH`, or a compile-time size check of the game's
 structs like `port/sdk/layout.h` has for the SDK's, would settle it.
+
+## R20. The field font's glyph table is two bytes short
+
+`g_fieldFontGlyphs` (`src/ovl/field_init/field_init_font.c`) starts with the first and last
+character it covers, 0xE8 and 0xFF: 24 pairs of bytes, which `func_80098330` copies to
+`D_8008369C`. The C array holds 23. The last pair, `0x5F, 0x65`, is the two-byte `bin` subsegment
+that ends `field_init`'s file (`[0x990, bin]` in `config/ff8.yaml`), so the PS1 reads on into it
+and the port read whatever followed its own array. Task C8's RAM comparison found it.
+
+The port needs the array to hold all 24 pairs. The file is 0x992 bytes long, so a `.data`
+section that ends there can't be padded to a multiple of four.
+
+Until then: `port/config/patches.txt` adds the pair to the port's copy.
+
+## R21. The field's DrawSync callback is data
+
+`FieldMain` passes `D_800982F0` to `DrawSyncCallback` (`src/field/fe_object1.c`). It is a
+function of nine instructions that the split keeps as `.rodata` (`asm/field/data/2F0.rodata.s`):
+it calls `VSync(1)` and stores the result in the word at `0x800D5EA8`, which nothing else
+names. The port has no C for it, so the callback it registers points at MIPS code in `psx_ram`.
+
+The port needs it split as a function, with C.
+
+Until then: PSY-Z draws an ordering table at once and never calls a DrawSync callback, so the
+word stays 0, which `port/scenarios/field.ram_diff.txt` lists. Nothing reads it.
+
+## R22. A script word with no argument
+
+`func_80037B7C` (`src/282EC.s`) splits a script word into an opcode and an argument. For a word
+with no top byte it stores `$v1` as the argument without setting it: whatever the caller, the
+field's script loop in `func_800BD9C4`, last had there. `src/282EC.c` gives 0 instead, as its
+comment says. Some handlers keep the argument all the same: in the field of
+`port/scenarios/field.txt` the third actor's script runs such a word in the first frame, and its
+handler stores the argument in the actor's `field_0x1FC`, which is 0xFF on the PS1 and 0 in the
+port (task C8's RAM comparison, `port/scenarios/field.ram_diff.txt`).
+
+The port needs to know whether any handler's behaviour depends on that value, and if one does,
+what `$v1` holds at the call: it is left by the handler that ran before, or by the code ahead of
+the loop.
+
+Until then: the port passes 0.

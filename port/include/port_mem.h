@@ -42,4 +42,9 @@ void port_file_ptrs(void *p, unsigned int count);
  * NEW GAME for it (port/config/patches.txt). */
 int port_scenario_waiting(void);
 
+/* A frame of the scenario's mode is about to start: called at the top of the mode's frame loop
+ * (port/config/patches.txt), so the runtime can count the game's frames, which the PS1 and the port
+ * reach after different numbers of vblanks (docs/port-plan.md task C8). */
+void port_scenario_frame(void);
+
 #endif

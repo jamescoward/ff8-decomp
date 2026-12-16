@@ -271,6 +271,24 @@ traces of the fixtures' runs to `agent/traces/`, so `pick.py` puts their functio
 Done when a fixture runs a set number of frames with the RAM matching the emulator's,
 apart from differences listed and explained.
 
+Built: `port/tools/ram_compare.py` (`port/README.md`), which CI's disc job runs on the field
+fixture. The host program and the emulator start the same new game, apply the same fixture and
+seed, and write their RAM at the start of the field's frame 300, counted by the calls of the
+function the field makes first in each frame. `port/tools/ram_diff.py` compares the two with
+pointers taken as equal to their PS1 values, and every byte that differs is in a range with its
+reason: what the port doesn't keep in `psx_ram` (the kernel area, main's code, the SDK's own
+data, the stack) and clocks in `port/config/ram_diff.txt`, and this field's own in
+`port/scenarios/field.ram_diff.txt`. `agent/traces/host_world.txt` and `host_battle.txt` hold
+the functions with no C the two other fixtures reach, and the orchestrator renews them each run.
+
+What the comparison found, beyond the fixes it needed in the test's own setup (the same presses
+on both sides, a connected pad): the field font's glyph table is two bytes short in C, so the
+port read its last pair from elsewhere (patched in the port, R20 in `docs/port-requests.md`);
+a script word with no argument hands its handler a register's leftover on the PS1 and 0 in the
+port (R22); the field's DrawSync callback is code the split keeps as data (R21); and two
+functions copy a halfword of stack padding into each model (R15). The world map and the battle
+can't be compared until they run their frames.
+
 ## Phase D: the 3DS backend (GPL, `port/`)
 
 The plan in `docs/sdk-replacement.md` section 5 stands: PSY-Z supplies the Psy-Q API, with a

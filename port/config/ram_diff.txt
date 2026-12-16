@@ -1,0 +1,27 @@
+# Differences between the host program's psx_ram and a PS1's main RAM that are expected in any
+# scenario (port/tools/ram_diff.py, docs/port-plan.md task C8). A scenario's own are in the file
+# beside its fixture (port/scenarios/NAME.ram_diff.txt).
+
+# What the port doesn't keep in psx_ram.
+0x80000000-0x80010000 # the BIOS's kernel area. The port has no BIOS, and PSY-Z allocates its own buffers from 0x80008000 (docs/port-design.md section 8)
+0x80010000-0x8005169C # main's code. The port runs native code and loads only main's data
+0x80056554-0x8005EC24 # the SDK's data (libpad, libspu, libetc, libcd, libgpu, libcard, libmcx). The port's SDK is PSY-Z, which keeps its state outside psx_ram
+0x8005F0F0-0x8005F0F4 # where crt0 keeps the address it returns to in the BIOS
+0x8008A400-0x8008E958 # the SDK's .bss, to the end of main's .bss
+0x8008E958-0x8008E968 # the header the BIOS's InitHeap writes at the start of the heap, which crt0 puts after main's .bss
+0x801F8000-0x80200000 # the PS1's stack, 0x8000 bytes as crt0 sets it up. The port's stack is the host's
+
+# Clocks. The PS1 spends more vblanks loading from the CD than the port does, and the host's
+# timers run on its own clock.
+g_secondTicker # counts vblanks towards the play time's next second
+g_countdownTicker # counts vblanks towards the countdown's next second
+g_gameState+0xCD0-0xCD4 # the play time in seconds
+D_800516A0 # the sound driver's sum of its last four root counter readings
+D_800516A4 # the sound driver's count of the ticks it has run
+D_800516A8 # the sound driver's last four root counter readings
+D_80072F60 # the last two vblank counts the sound driver saw
+D_80072F68 # the sound driver's ticks since the vblank count last changed
+
+# The title menu, on the way to the fixture.
+D_80085144 # the next slot of the overlay queue. The title menu queues two loads of its graphics as it leaves for a new game: the PS1 leaves while the second is still queued, and the port's reads finish at once, so it has taken both
+D_80085208 # the parameter of the last load taken from the overlay queue: see D_80085144
