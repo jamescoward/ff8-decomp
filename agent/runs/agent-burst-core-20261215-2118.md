@@ -10,10 +10,10 @@
 
 ## Run summary
 
-- Matches per model: none. Three functions tried, all stuck: func_800ACF84 and func_800BF444 on opus, func_800BFE1C and func_800B44D8 on deepseek-v4.1-flash.
+- Matches per model: none. Four functions tried, all stuck: func_800ACF84 and func_800BF444 on opus, func_800BFE1C and func_800B44D8 on deepseek-v4.1-flash.
 - Match rate by size band: under 0x100 none tried; 0x100-0x300 0 of 2; larger 0 of 2.
 - Second flash run or hint round: func_800BFE1C and func_800B44D8 each got a second flash try, and neither passed.
 - Review rejections: func_800BFE1C and func_800B44D8 both reached a byte match, but review rejected them, and every fix then added a missing-return or uninitialized-variable warning from the modern compiler. func_800BF444 stopped on the same warning. func_800ACF84 is 84 registers off, and equiv.py shows a difference that comes from the original passing uninitialized registers.
 - The same failure (the modern compiler's warning check) stopped three functions in a row, so the core lane stopped here.
-- Cost: pi $11.13, review $7.24. No function matched.
+- Cost: pi $10.98, review $7.25. No function matched.
 - Port: the host trace on main was not rerun. `pick.py stats --lane core` gives 87 functions on the port's path with no C. Three of this run's four functions were on the port's path.
