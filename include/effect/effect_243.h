@@ -70,6 +70,8 @@ typedef struct {
     /** 0xCA */ s16 unkCA;
 } D_801CCF78_Struct;
 
+#define D_801CCF78_STRUCT_UNKCA_FLAG_8000 0x8000
+
 #define D_801AE294_COUNT 8
 
 extern s32 D_801AE294[D_801AE294_COUNT];
