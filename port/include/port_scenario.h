@@ -1,0 +1,28 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+/*
+ * A scenario fixture (docs/port-plan.md task C7): where the program goes instead of the first
+ * field of a new game. The runtime reads the fixture (port/runtime/scenario.c), and the game's
+ * main applies it once the title menu has set up a new game (port_scenario_main.h).
+ */
+#ifndef PORT_SCENARIO_H
+#define PORT_SCENARIO_H
+
+enum { PORT_SCENARIO_NONE, PORT_SCENARIO_FIELD, PORT_SCENARIO_WORLD, PORT_SCENARIO_BATTLE };
+
+/* A value the fixture doesn't give is PORT_SCENARIO_UNSET, and the game's own is kept. */
+#define PORT_SCENARIO_UNSET (-0x7FFFFFFF - 1)
+
+typedef struct {
+    int kind;
+    int field;                    /* the field's id */
+    int x, y, triangle, facing;   /* where the player stands in the field */
+    int entrance, vehicle;        /* world map: the place the player comes out of, and on what */
+    int battle;                   /* the encounter's id */
+} PortScenario;
+
+extern PortScenario port_scenario;
+
+/* The game's main has applied the fixture and is about to enter its mode. */
+void port_scenario_started(void);
+
+#endif

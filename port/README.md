@@ -65,7 +65,8 @@ and PSY-Z's SDL: `git -C port/psyz submodule update --init external/SDL`. Everyt
 
   ```
   build/port/host/ff8 --disc "rom/<disc 1>.cue" [--overlay menumain] [--no-game] [--continue-missing]
-                      [--pad VBLANK:BUTTONS]... [--frame VBLANK:FILE]... [--watch-kernel]
+                      [--scenario FILE] [--frames N] [--pad VBLANK:BUTTONS]... [--frame VBLANK:FILE]...
+                      [--watch-kernel]
   ```
 
   The disc may be a `.cue`, a raw `.bin` or an `.iso`. PSY-Z's libcd reads it through the
@@ -100,6 +101,24 @@ and PSY-Z's SDL: `git -C port/psyz submodule update --init external/SDL`. Everyt
   reached none and didn't stop on an error. The runtime never calls a C library function whose name the game's SDK also has
   (`memcpy`, `strcmp`, `open`, ...), since the game's link defines those; `gen_stubs.py` fails
   the build if it does.
+- `--scenario FILE` starts the program in a field, on the world map or in a battle (task C7), from
+  a fixture: a few `key=value` lines, described in `port/runtime/scenario.c`, with three in
+  `port/scenarios/`. Nothing of the game's is in a fixture. The program boots as usual and presses
+  Cross through the intro and the title menu, whose hand starts on NEW GAME for it (a patch to
+  `src/menu/menusav/menusav.c`), so the game sets up a new game's state itself. Where `main` would
+  then go to the first field (a patch to `src/main.c`), `port/include/port_scenario_main.h` sets
+  the variables the game itself sets to go somewhere else: the field's id and where the player
+  stands, the way out of a field onto the world map, or an encounter met on the world map. From
+  there on the pad is the host's again, and `--pad`, `--frame` and `--frames` count vblanks from
+  the scenario's start. `--frames N` ends the program with status 0 at vblank N.
+  `python3 port/tools/scenario_check.py --disc DISC [--allow-missing] FIXTURE...` runs fixtures
+  for 300 frames each and fails unless each one starts, runs them and ends on a frame that isn't
+  one colour; with `--allow-missing` a fixture may also stop at a function with no C yet, which it
+  names. CI's disc job runs it. Today `field.txt` runs, and `world.txt` and `battle.txt` load
+  their overlay and stop at the first function with no C (`func_800BFFEC` in world,
+  `func_800B650C` in battle). A fixture has a new game's party and story state, which not every
+  field can start from: field 131 never finishes loading, and fields 100, 103 and 105 unpack a
+  model past the end of main RAM. Task C8's emulator runs will show whether the PS1 does the same.
 - The host program's SDK is PSY-Z (`port/psyz`, task C5), built by its own CMake project into
   `build/port/host/psyz/` for 32-bit Linux, with the 24-bit primitive tag relative to `psx_ram`
   (`PSYZ_ARENA_TAG`). The program calls `Psyz_ArenaInit(psx_ram, 0x200000)` first and lets PSY-Z
@@ -162,7 +181,8 @@ the one whose name has "disc 1" in it, or the first argument, `3dslink ff8.3dsx 
 `psxrel.bin` made for the 3DS's link: `python3 port/tools/gen_relocs.py
 build/port/3ds/gen/linkinfo.json build/port/3ds/psxrel.bin build/port/3ds/relocs.txt`. The host's
 `psxrel.bin` is refused, since the two links differ. PSY-Z keeps the memory cards there (`bu00/`,
-`bu10/`), and the program writes `ff8.log` at each start. The buttons are the PS1 pad's by position
+`bu10/`), and the program writes `ff8.log` at each start. A fixture copied there as `scenario.txt`
+starts the program in it, as `--scenario` does on the host. The buttons are the PS1 pad's by position
 (B Cross, A Circle, Y Square, X Triangle; ZL and ZR are L2 and R2).
 
 In Azahar 2127.1 the program boots to the title menu as the host does (`field_init`, `intro`,

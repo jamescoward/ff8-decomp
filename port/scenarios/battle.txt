@@ -1,0 +1,3 @@
+# A battle: the first encounter of the disc's list, met on the world map, with a new game's party.
+kind=battle
+battle=0

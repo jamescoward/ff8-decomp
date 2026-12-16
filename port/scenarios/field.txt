@@ -1,0 +1,3 @@
+# A field: a room of Balamb Garden, with a new game's party (Squall) and story state.
+kind=field
+field=145

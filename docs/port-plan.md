@@ -239,7 +239,18 @@ does, so a bug in one mode doesn't need a playthrough to reach.
 
 Done when each of the three modes starts from a fixture.
 
-So far: no fixture yet, but the boot reaches the first field without one. The trace presses Up and
+Built: `--scenario FILE` (`port/README.md`), with a fixture for each mode in `port/scenarios/`
+and `port/tools/scenario_check.py`, which CI's disc job runs on them. A fixture is a few
+`key=value` lines and holds nothing of the game's. The program presses its own way through the
+intro and the title menu's NEW GAME, so the game sets up a new game's state itself, and `main`
+then goes where the fixture says instead of to the first field. The 3DS program reads
+`scenario.txt` from its data folder. The field fixture runs and draws. The world map and the
+battle fixtures load their overlay and enter the mode, then stop at its first function with no C
+(`func_800BFFEC` in world, `func_800B650C` in battle): how far each gets from there is the agent
+loop's work, and task C8 adds their traces for it. Some fields don't start from a new game's state
+(`port/README.md`), which task C8's emulator runs should explain.
+
+Before the fixtures, the boot reached the first field without one. The trace presses Up and
 Cross on the title menu to choose NEW GAME. `menusav` then sets up the new game, the opening movie
 plays, and the field loads, draws the infirmary and runs its script to Dr. Kadowaki's first
 question. Without `--continue-missing` it gets there without calling a function that has no C.

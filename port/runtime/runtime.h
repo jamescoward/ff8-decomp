@@ -18,6 +18,7 @@
 #include <stdint.h>
 
 #include "port_mem.h"
+#include "port_scenario.h"
 
 /* --- the generated link data (port/tools/gen_link.py) ------------------------------------------ */
 
@@ -113,6 +114,14 @@ void psx_cd_sector_read(uint32_t lba);
 /* Load an overlay into its slot through the game's own loader (cdReadSync, or cdReadAsyncSync for
  * an LZS-packed file), from its place in FF8DISC1.IMG, before the game starts. */
 void port_overlay_load(const char *name);
+
+/* --- scenario fixtures (scenario.c) -------------------------------------------------------------- */
+
+/* Read a fixture. Stops the program when it can't. */
+void port_scenario_load(const char *path);
+/* Pad 1's buttons for the next vblank while port_scenario_waiting() (port_mem.h): libetc's PAD*
+ * bits, pressed = 1. They take the game through the intro and the title menu's NEW GAME. */
+unsigned int port_scenario_title_pad(void);
 
 /* --- calls to functions the program doesn't have (stubs.s, port/tools/gen_stubs.py) ------------- */
 
