@@ -5,14 +5,20 @@
 #include "psxsdk/libgpu.h"
 
 typedef struct {
-    /** 0x00 */ u8 pad0[0x34];
+    /** 0x00 */ s16 unk0;
+    /** 0x02 */ u8 pad2[0x6];
+    /** 0x08 */ s32 unk8;
+    /** 0x0C */ u8 padC[0x24];
+    /** 0x30 */ s32 unk30;
     /** 0x34 */ s16 unk34;
     /** 0x36 */ u8 pad36[1];
     /** 0x37 */ u8 unk37;
 } D_801CCF5C_Struct_Unk44;
 
 typedef struct {
-    /** 0x00 */ u8 pad0[0x44];
+    /** 0x00 */ u8 pad0[0x24];
+    /** 0x24 */ s16 unk24;
+    /** 0x26 */ u8 pad26[0x1E];
     /** 0x44 */ D_801CCF5C_Struct_Unk44 *unk44;
     /** 0x48 */ u8 pad48[0xA8];
     /** 0xF0 */ s32 unkF0;
