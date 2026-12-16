@@ -3,6 +3,7 @@
  * @brief BGH251F2 3rd Turret Exploding
  */
 #include "common.h"
+#include "effect/effect_245.h"
 
 INCLUDE_ASM("asm/ovl/effect_245/nonmatchings/effect_245", func_801A0000);
 
@@ -611,7 +612,10 @@ INCLUDE_ASM("asm/ovl/effect_245/nonmatchings/effect_245", func_801A6490);
 
 INCLUDE_ASM("asm/ovl/effect_245/nonmatchings/effect_245", func_801A64C8);
 
-INCLUDE_ASM("asm/ovl/effect_245/nonmatchings/effect_245", func_801A64F4);
+void func_801A64F4(void) {
+    // The offset is in bytes.
+    D_801CCF7C = (s16 *)((u8 *)D_801CCF7C + D_801CCF7C[1]);
+}
 
 INCLUDE_ASM("asm/ovl/effect_245/nonmatchings/effect_245", func_801A6514);
 
