@@ -7,6 +7,15 @@
 #include "effect.h"
 #include "effect/lib/bankclear.h"
 #include "effect/lib/drawscript.h"
+#include "effect/lib/entity.h"
+
+#define EFFECT_TINT_STEP 0x100
+
+void func_801AE244(EffectEntity *entity);
+
+void func_801AE1FC(EffectEntity *entity);
+
+static void func_801AE1A0(EffectEntity *entity);
 
 static void func_801AE1A0(EffectEntity *entity) {
     EffectDrawScript *script = (EffectDrawScript *)entity;
@@ -21,10 +30,23 @@ static void func_801AE1A0(EffectEntity *entity) {
 
 INCLUDE_ASM("asm/ovl/effect_016/nonmatchings/effect_016_E1A0", func_801AE1FC);
 
-void func_801AE244(void) {
+void func_801AE244(EffectEntity *entity) {
 }
 
-INCLUDE_ASM("asm/ovl/effect_016/nonmatchings/effect_016_E1A0", func_801AE24C);
+static s32 func_801AE24C(EffectEntity *entity) {
+    EffectHandler handlers[3] = { func_801AE1A0, func_801AE1FC, func_801AE244 };
+
+    handlers[entity->pc](entity);
+    entity->unk024++;
+    if (entity->flags & EFFECT_FLAG_STOP) {
+        if (entity->wait != 0) {
+            return 0;
+        }
+        effectReleaseWait(entity);
+        return 2;
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/ovl/effect_016/nonmatchings/effect_016_E1A0", func_801AE2EC);
 
@@ -66,7 +88,21 @@ static void func_801AE72C(EffectEntity *entity) {
 
 INCLUDE_ASM("asm/ovl/effect_016/nonmatchings/effect_016_E1A0", func_801AE788);
 
-INCLUDE_ASM("asm/ovl/effect_016/nonmatchings/effect_016_E1A0", func_801AE7B4);
+static void func_801AE7B4(EffectEntity *entity) {
+    BattleTint *tint = D_800EF738;
+    s32 i;
+
+    entity->pos.vx -= EFFECT_TINT_STEP;
+    if (entity->pos.vx <= 0) {
+        entity->pos.vx = 0;
+        entity->flags |= EFFECT_FLAG_STOP;
+        entity->pc++;
+    }
+    for (i = 0; i < 4; i++) {
+        tint->level = entity->pos.vx;
+        tint++;
+    }
+}
 
 void func_801AE810(void) {
 }
