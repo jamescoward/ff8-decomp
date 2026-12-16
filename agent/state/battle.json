@@ -863,15 +863,24 @@
   "updated": "2026-12-15"
  },
  "asm/ovl/battle/nonmatchings/bc_object12/func_800BF5C4": {
-  "attempts": 3,
+  "attempts": 4,
   "best_diff": 0,
-  "model": "mimo-v2.6-flash",
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": 0,
+    "date": "2026-12-16",
+    "status": "matched"
+   }
+  ],
+  "model": "fable",
   "notes": [
    "out of time before round 2",
-   "out of time before round 3"
+   "out of time before round 3",
+   "It passes the pointer at offset 4 of its record to func_800BF444, then picks one of twelve per-frame task callbacks from byte 1 of D_800F16A4 (and, on some paths, its fields at 0x2, 0x4, 0x6 and 0x10), setting bit 0x10000000 or 0x40000000 of D_800EEC5C on two of those paths. It installs the chosen callback with func_800B853C, clears the new task's byte 0xD, stores the record pointer at its offset 0x10 and returns 8."
   ],
-  "status": "stuck",
-  "updated": "2026-12-03"
+  "status": "matched",
+  "updated": "2026-12-16"
  },
  "asm/ovl/battle/nonmatchings/bc_object12/func_800BF7E8": {
   "attempts": 1,
