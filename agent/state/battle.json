@@ -919,15 +919,16 @@
   "updated": "2026-12-03"
  },
  "asm/ovl/battle/nonmatchings/bc_object12/func_800BFE1C": {
-  "attempts": 2,
+  "attempts": 3,
   "best_diff": 0,
   "model": "deepseek-v4.1-flash",
   "notes": [
    "Nothing differs; the function matches exactly. The two private INCLUDE_ASM helpers are declared in bc_object12.h rather than static because a static declaration for an asm-defined function adds new compiler warnings.",
-   "Nothing differs; the function matches exactly."
+   "Nothing differs; the function matches exactly.",
+   "Nothing differs; the function matches exactly. It was already matched in base.c, then integrated into the source file and verified with make verify-battle."
   ],
   "status": "stuck",
-  "updated": "2026-12-15"
+  "updated": "2026-12-16"
  },
  "asm/ovl/battle/nonmatchings/bc_object12/func_800BFF38": {
   "attempts": 1,
@@ -3332,7 +3333,7 @@
   "updated": "2026-12-01"
  },
  "asm/ovl/battle/nonmatchings/bc_object9/func_800B44D8": {
-  "attempts": 1,
+  "attempts": 3,
   "best_diff": 0,
   "hint_rounds": [
    {
@@ -3342,12 +3343,13 @@
     "status": "stuck"
    }
   ],
-  "model": "fable",
+  "model": "deepseek-v4.1-flash",
   "notes": [
-   "Not stuck. `make verify` reports Match for all 224 built binaries, but `make verify EFFECTS=all` could not run here: it stops at \"No rule to make target build/splat/effect_006.ovl.ld\", which needs the `make split` I am not allowed to run, so the driver has to do the all-effects build for the battle.h change."
+   "Not stuck. `make verify` reports Match for all 224 built binaries, but `make verify EFFECTS=all` could not run here: it stops at \"No rule to make target build/splat/effect_006.ovl.ld\", which needs the `make split` I am not allowed to run, so the driver has to do the all-effects build for the battle.h change.",
+   "none"
   ],
   "status": "stuck",
-  "updated": "2026-12-15"
+  "updated": "2026-12-16"
  },
  "asm/ovl/battle/nonmatchings/bc_object9/func_800B4920": {
   "attempts": 1,
