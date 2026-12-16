@@ -3242,15 +3242,24 @@
   "updated": "2026-12-01"
  },
  "asm/ovl/battle/nonmatchings/bc_object9/func_800B24C8": {
-  "attempts": 3,
+  "attempts": 4,
   "best_diff": 0,
-  "model": "deepseek-v4.1-flash",
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": 0,
+    "date": "2026-12-16",
+    "status": "matched"
+   }
+  ],
+  "model": "fable",
   "notes": [
    "Only reviewer item 1 is not applied. There is no D_801A0000 in the battle link (only the auto-generated func_801A0000 exists at that address), and giving the buffer that symbol makes gcc emit lui/addiu instead of the target's `addiu $s1,$s0,-0x900`, so the diff goes from 0 to 9. I kept `strips = (Na",
-   "out of time before round 2"
+   "out of time before round 2",
+   "A three-step handler driven by the byte at offset 0xD of its argument. Step 0 starts a compressed disc read of file 0xA5 to 0x801A0900; step 1 waits for the read to finish, then queues the TIM at the file's first offset, draws the three party name strips at 0x801A0000 using the font at the second offset, queues them as an image load for the RECT at D_800E3CF4, and passes the data at the third offset to func_800C434C with the byte at 0xE as its completion flag; step 2 waits for that flag, then stores 0xFF in unk1 of the entry at offset 0x10 and returns 2."
   ],
-  "status": "stuck",
-  "updated": "2026-12-11"
+  "status": "matched",
+  "updated": "2026-12-16"
  },
  "asm/ovl/battle/nonmatchings/bc_object9/func_800B26B8": {
   "attempts": 1,
