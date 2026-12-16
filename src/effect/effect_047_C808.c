@@ -71,7 +71,9 @@ void func_801AE078(void) {
     D_801D955C->unk164 = 0;
 }
 
-INCLUDE_ASM("asm/ovl/effect_047/nonmatchings/effect_047_C808", func_801AE088);
+void func_801AE088(void) {
+    D_801D955C->unk164 = 0;
+}
 
 INCLUDE_ASM("asm/ovl/effect_047/nonmatchings/effect_047_C808", func_801AE098);
 
