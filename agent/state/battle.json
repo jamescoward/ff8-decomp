@@ -633,10 +633,18 @@
   "best_diff": 32,
   "model": "deepseek-v4.1-flash",
   "notes": [
-   "The original is hand-scheduled assembly: it decrements with `addi $t0,$t0,-1` (opcode 8) in both branch delay slots, splits the GTE vector load into C-visible halfword loads plus `mtc2 $t1,$0`/`mtc2 $t3,$1` at the loop top with the next vector preloaded after `rtps`, and reads SZ2/FLAG straight into"
+   "The original is hand-scheduled assembly: it decrements with `addi $t0,$t0,-1` (opcode 8) in both branch delay slots, splits the GTE vector load into C-visible halfword loads plus `mtc2 $t1,$0`/`mtc2 $t3,$1` at the loop top with the next vector preloaded after `rtps`, and reads SZ2/FLAG straight into",
+   "for a person: hand-written assembly: splat marks it handwritten and it uses the trapping `addi`, which gcc never emits; it needs a hasm subsegment in config/ff8.yaml or a decision on a NON_MATCHING block"
   ],
-  "status": "stuck",
-  "updated": "2026-12-03"
+  "status": "skipped",
+  "updated": "2026-12-16"
+ },
+ "asm/ovl/battle/nonmatchings/bc_object11/func_800BB3F8": {
+  "notes": [
+   "for a person: hand-written assembly: splat marks it handwritten and it uses the trapping `add`, which gcc never emits; it needs a hasm subsegment in config/ff8.yaml or a decision on a NON_MATCHING block"
+  ],
+  "status": "skipped",
+  "updated": "2026-12-16"
  },
  "asm/ovl/battle/nonmatchings/bc_object11/func_800BBE48": {
   "attempts": 1,
