@@ -1,10 +1,20 @@
 {
  "asm/ovl/menucrd/nonmatchings/menucrd/DrawCardPicture": {
-  "attempts": 2,
+  "attempts": 4,
   "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": 0,
+    "date": "2026-12-16",
+    "status": "stuck"
+   }
+  ],
   "model": "deepseek-v4.1-flash",
   "notes": [
-   "None; it matches. A single DrawSpriteFromTable call changes register allocation and breaks the match, so the two calls are required."
+   "None; it matches. A single DrawSpriteFromTable call changes register allocation and breaks the match, so the two calls are required.",
+   "None; the function matches. Reusing head for the result, rather than a separate local, was needed to keep the target's trailing moves.",
+   "byte match, rejected on types only: review wants ot/head as void * here but rejects the casts that then appear in DrawCardInfoPanel (s32 ot/head) and around func_801F0FEC (returns u32). Needs menucrd.c's panel drawers retyped together, best done by a person first."
   ],
   "status": "stuck",
   "updated": "2026-12-16"
@@ -24,7 +34,8 @@
   "best_diff": 0,
   "model": "deepseek-v4.1-flash",
   "notes": [
-   "none"
+   "none",
+   "byte match, rejected on types only: review wants ot/head as void * here but rejects the casts that then appear in DrawCardInfoPanel (s32 ot/head) and around func_801F0FEC (returns u32). Needs menucrd.c's panel drawers retyped together, best done by a person first."
   ],
   "status": "stuck",
   "updated": "2026-12-16"
@@ -34,7 +45,8 @@
   "best_diff": 0,
   "model": "deepseek-v4.1-flash",
   "notes": [
-   "none"
+   "none",
+   "byte match, rejected on types only: review wants ot/head as void * here but rejects the casts that then appear in DrawCardInfoPanel (s32 ot/head) and around func_801F0FEC (returns u32). Needs menucrd.c's panel drawers retyped together, best done by a person first."
   ],
   "status": "stuck",
   "updated": "2026-12-16"
