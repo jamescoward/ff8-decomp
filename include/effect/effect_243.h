@@ -36,6 +36,8 @@ typedef struct {
     /** 0x62 */ u8 pad62[0xE];
     /** 0x70 */ s32 unk70;
     /** 0x74 */ s32 unk74;
+    /** 0x78 */ u8 pad78[0x2A];
+    /** 0xA2 */ u8 unkA2;
 } D_801CCF64_Struct;
 
 typedef struct {

@@ -892,7 +892,11 @@ void func_801A80AC(void) {
     D_801CDE44 = 0;
 }
 
-INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A80B8);
+void func_801A80B8(void) {
+    // The script holds a single byte at this position.
+    D_801CCF64->unkA2 = ((u8 *)D_801CCF7C)[2];
+    D_801CCF7C += 2;
+}
 
 INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A80E8);
 
