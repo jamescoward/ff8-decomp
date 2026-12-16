@@ -68,7 +68,7 @@ void *effectSpawnTask(void *pool, void *task, s32 stride,
         owner->wait++;
         node->unk02C = node->animSet->anims[node->unk02A].unk000;
         node->unk02D =
-            node->animSet->anims[node->unk02A].parts[node->unk02B].unk000;
+            node->animSet->anims[node->unk02A].parts[node->unk02B].half[0].unk0;
     }
     return node;
 }

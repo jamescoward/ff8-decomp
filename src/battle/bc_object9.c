@@ -22,6 +22,7 @@
 #include "battle/bc_object5.h"
 #include "item.h"
 #include "party_stats.h"
+#include "ui/sprite.h"
 
 extern u8 D_800EE490[];
 
@@ -57,6 +58,29 @@ typedef struct {
     /** 0x0F */ u8 unkF;
     /** 0x10 */ func_800B8754_entry *unk10;
 } func_800B27AC_arg0;
+
+typedef struct {
+    /** 0x00 */ u8 pad0[4];
+    /** 0x04 */ s32 unk4;
+    /** 0x08 */ s32 unk8;
+    /** 0x0C */ s32 unkC;
+} func_800B24C8_file;
+
+/**
+ * The load buffer at func_801A0000 while this function uses it: the file sits 0x900 bytes in,
+ * and the party name strips are drawn into the space in front of it. The strips are then
+ * queued as 16-bit image data, hence the union.
+ */
+typedef struct {
+    /** 0x000 */ union {
+        /** 0x000 */ NameStrip strips[PARTY_SLOT_COUNT];
+        /** 0x000 */ u16 half[1];
+    } unk0;
+    /** 0x900 */ func_800B24C8_file unk900;
+} func_800B24C8_buffer;
+
+#define FUNC_800B24C8_BUFFER ((func_800B24C8_buffer *)&func_801A0000)
+#define FUNC_800B24C8_C5304_ARG0_UNKA5 0xA5
 
 typedef struct {
     /** 0x00 */ u8 unk0[0xC];
@@ -120,6 +144,7 @@ static func_800B2A84_List *func_800B4248(void);
 static void func_800B3738(void);
 
 static s32 func_800B2F3C(func_800B2F3C_arg0 *arg0);
+static s32 func_800B24C8(func_800B27AC_arg0 *arg0);
 
 struct func_800B42B4_arg1 {
     /** 0x00 */ u8 pad0;
@@ -1441,7 +1466,36 @@ extern s8 D_800EEC60;
 extern s8 D_800F05D8;
 extern s8 D_800F1B88;
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object9", func_800B24C8);
+static s32 func_800B24C8(func_800B27AC_arg0 *arg0) {
+    func_800B24C8_file *file;
+    NameStrip *strips;
+
+    switch (arg0->unkD) {
+    case 0:
+        func_800C5304(FUNC_800B24C8_C5304_ARG0_UNKA5, &FUNC_800B24C8_BUFFER->unk900);
+        arg0->unkD++;
+        break;
+    case 1:
+        if (D_800F1B90 < 0) {
+            break;
+        }
+        file = &FUNC_800B24C8_BUFFER->unk900;
+        func_800BB084((u8 *)file + file->unk4);
+        strips = FUNC_800B24C8_BUFFER->unk0.strips;
+        func_80037308((NameFont *)((u8 *)file + file->unk8), strips);
+        func_800BB024(&D_800E3CF4, FUNC_800B24C8_BUFFER->unk0.half);
+        func_800C434C((u32 *)((u8 *)file + file->unkC), &arg0->unkE);
+        arg0->unkD++;
+        // fallthrough
+    case 2:
+        if (arg0->unkE != 0) {
+            arg0->unk10->unk1 = FUNC_800B8754_ENTRY_UNK1_UNKFF;
+            return 2;
+        }
+        break;
+    }
+    return 0;
+}
 
 
 s32 func_800B25E4(void) {

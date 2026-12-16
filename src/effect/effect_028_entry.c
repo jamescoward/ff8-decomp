@@ -31,7 +31,7 @@ void *func_801A0000(EffectAnimSet *animSet) {
     entity->animSet = animSet;
     entity->unk02C = animSet->anims[entity->unk02A].unk000;
     entity->unk02D =
-        entity->animSet->anims[entity->unk02A].parts[entity->unk02B].unk000;
+        entity->animSet->anims[entity->unk02A].parts[entity->unk02B].half[0].unk0;
     entity->pc = 0;
     entity->unk05A = animSet->anims->unk010;
     entity->unk058 = animSet->anims->unk011;

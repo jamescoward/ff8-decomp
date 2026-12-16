@@ -52,6 +52,8 @@ typedef struct func_800B8754_entry {
     /** 0x08 */ SoundCmd unk8;
 } func_800B8754_entry;
 
+#define FUNC_800B8754_ENTRY_UNK1_UNKFF 0xFF
+
 typedef struct func_800B4E54_arg0 {
     /** 0x00 */ u8 unk0;
     /** 0x01 */ u8 unk1;

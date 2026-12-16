@@ -25,7 +25,7 @@ void func_800C52D0(s32 arg0, void *arg1);
 void func_800C5188(u8 *arg0);
 
 /** @brief Clear @c D_800F1B90 and register the callback with mode 1. */
-void func_800C5304(s32 a0, void *(*a1)(s32));
+void func_800C5304(s32 a0, void *a1);
 
 void func_800C5338(s32 arg0);
 
@@ -35,7 +35,9 @@ void func_800C5758(BattleEffectSlot *arg0, s32 arg1);
 
 s32 func_800C5A34(BattleEffectSlot *arg0, s32 arg1, s32 arg2);
 
-u8 func_800C4B78(D_800F16A4_Struct *arg0, u16 arg1);
+s32 func_800C4A64(BattleEffectSlot *arg0, s32 arg1);
+
+u8 func_800C4B78(D_800F16A4_Struct *arg0, s32 arg1);
 
 void func_800C4D70(D_800F16A4_Struct *arg0, u8 arg1);
 
@@ -50,6 +52,8 @@ void func_800C5BC8(BattleEffectSlot *arg0);
 void func_800C5E68(BattleEffectSlot *arg0);
 
 void func_800C675C(void);
+
+void func_800C6D3C(s32 a0, s32 a1, s32 a2, s32 a3);
 
 void func_800C6DEC(BattleEffectSlot *arg0, SVECTOR *arg1);
 

@@ -228,21 +228,29 @@ typedef struct {
 } BattleVec3u;
 
 typedef struct {
-    u8 unk0;
-    u8 unk1;
-    u8 unk2;
-    u8 unk3;
-    u16 unk4;
-    u16 unk6;
-    u32 unk8;
-    u8 unkC;
-    u8 unkD;
-    u8 unkE;
-    u8 unkF;
-    u16 unk10;
-    u16 unk12;
-    s32 unk14;
+    /** 0x0 */ u8 unk0;
+    /** 0x1 */ u8 unk1;
+    /** 0x2 */ u8 unk2;
+    /** 0x3 */ u8 unk3;
+    /** 0x4 */ u16 unk4;
+    /** 0x6 */ u16 unk6;
+    /** 0x8 */ u32 unk8;
+} SubEntryHalf; // 12 bytes
+
+typedef struct {
+    /** 0x00 */ SubEntryHalf half[2];
 } SubEntry; // 24 bytes
+
+// SubEntryHalf.unk2 holds a two-bit value in the bits of this mask.
+#define SUB_ENTRY_HALF_UNK2_MASK_UNK30 0x30
+#define SUB_ENTRY_HALF_UNK2_VALUE_UNK10 0x10
+#define SUB_ENTRY_HALF_UNK2_VALUE_UNK20 0x20
+#define SUB_ENTRY_HALF_UNK2_VALUE_UNK30 0x30
+#define SUB_ENTRY_HALF_UNK2_FLAG_UNK40 0x40
+#define SUB_ENTRY_HALF_UNK3_FLAG_UNK02 0x2
+#define SUB_ENTRY_HALF_UNK4_FLAG_UNK04 0x4
+#define SUB_ENTRY_HALF_UNK8_FLAG_UNK10000 0x10000
+#define SUB_ENTRY_HALF_UNK0_UNK_FF 0xFF
 
 /** @brief 20-byte action-queue entry in @c BattleSystem.entries. */
 typedef struct {
@@ -759,6 +767,7 @@ extern u8              D_800E3CE8;
 extern u8              D_800E3CEC[];
 extern u8              D_800E3CF0;
 extern u8              D_800E3CF1;
+extern RECT D_800E3CF4;
 extern CVECTOR D_800E3D10;
 extern CVECTOR D_800E3E80;
 extern D_800ECC48_Struct D_800ECC48[];
@@ -818,6 +827,8 @@ u8 *func_800B04A0(u32 a0, u8 *buf);
 /* --- Battle animation lifecycle --- */
 
 void func_800D0608(void); /* bc_object17: overlay VSync handler (RENDER_BATTLE) */
+
+void *func_8013E000(s32);
 
 
 
@@ -1041,6 +1052,9 @@ extern BattleTint D_800EF738[];
 #define BATTLE_STATE_UNK080 0x80
 #define BATTLE_STATE_UNK100 0x100
 #define BATTLE_STATE_UNK200 0x200
+#define BATTLE_STATE_UNK10000000 0x10000000
+#define BATTLE_STATE_UNK20000000 0x20000000
+#define BATTLE_STATE_UNK40000000 0x40000000
 /** @} */
 
 /** @brief State the battle loop and its effects share; see the flags above. */

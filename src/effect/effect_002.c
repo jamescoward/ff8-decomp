@@ -155,7 +155,7 @@ void *func_801A0000(EffectAnimSet *animSet) {
         child = func_800B2A84(&D_801C4244, func_801A1340);
         child->frame = 0;
         child->seat = 0;
-        child->slot = D_801C2CF4->anims->parts->unk000;
+        child->slot = D_801C2CF4->anims->parts->half[0].unk0;
         child->age = 0;
     }
     if (!(D_801C2CF4->flags & EFFECT_ANIMSET_FLAG_LOADED)) {
@@ -424,7 +424,7 @@ static s32 func_801A0A70(FireChild *flame) {
                 /* The wrap weights the entry offset's last use: unwrapped,
                  * seat takes s0 and the offset s1. */
                 do {
-                    next->slot = set->anims[seat].parts->unk000;
+                    next->slot = set->anims[seat].parts->half[0].unk0;
                     next->age = 0;
                 } while (0);
             }
@@ -433,7 +433,7 @@ static s32 func_801A0A70(FireChild *flame) {
     flame->age++;
     if (flame->frame == FIRE_CUE_BURST_FRAME) {
         for (part = 0; part < D_801C2CF4->anims[flame->seat].unk010; part++) {
-            slot = D_801C2CF4->anims[flame->seat].parts[part].unk000;
+            slot = D_801C2CF4->anims[flame->seat].parts[part].half[0].unk0;
             slots = D_800EF2D0;
             spread = slots[slot].unk026 * 175 >> 8;
             if (spread > FIRE_CUE_SPREAD_MAX) {
@@ -653,7 +653,7 @@ static s32 func_801A1340(FireChild *cue) {
                 /* The wrap weights the entry offset's last use: unwrapped,
                  * seat takes s0 and the offset s1. */
                 do {
-                    next->slot = set->anims[seat].parts->unk000;
+                    next->slot = set->anims[seat].parts->half[0].unk0;
                     next->age = 0;
                 } while (0);
             }

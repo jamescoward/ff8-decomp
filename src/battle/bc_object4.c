@@ -98,8 +98,8 @@ void func_800A6310(u8 arg0) {
 
     for (i = 0; i < entry->unk10; i++) {
         subEntry = &D_800ED148.Array844[i];
-        func_800A09D0(subEntry->unk0);
-        func_800A5210(subEntry->unk0);
+        func_800A09D0(subEntry->half[0].unk0);
+        func_800A5210(subEntry->half[0].unk0);
     }
 }
 
@@ -144,8 +144,8 @@ void func_800A63DC(void) {
         }
         
         D_800ED148.unk5C1 = 0;
-        func_800A09D0(subEntry->unk0);
-        func_800A5210(subEntry->unk0);
+        func_800A09D0(subEntry->half[0].unk0);
+        func_800A5210(subEntry->half[0].unk0);
         D_800ED148.unk1290 = 0;
     }
 }

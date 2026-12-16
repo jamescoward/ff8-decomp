@@ -204,12 +204,12 @@ void func_800A1EC8(s32 arg0, s32 arg1, s32 arg2, u16 arg3, s32 arg4, s32 arg5) {
 }
 
 void func_800A1F74(SubEntry* arg0) {
-    func_8009EAEC(arg0->unk0);
-    func_8009CA14(arg0->unk0);
-    func_800A1EC8(arg0->unk0, arg0->unk2, arg0->unk3, arg0->unk6, arg0->unk4, arg0->unk8);
-    
-    if (arg0->unkC != 255) {
-        func_800A1EC8(arg0->unkC, arg0->unkE, arg0->unkF, arg0->unk12, arg0->unk10, arg0->unk14);
+    func_8009EAEC(arg0->half[0].unk0);
+    func_8009CA14(arg0->half[0].unk0);
+    func_800A1EC8(arg0->half[0].unk0, arg0->half[0].unk2, arg0->half[0].unk3, arg0->half[0].unk6, arg0->half[0].unk4, arg0->half[0].unk8);
+
+    if (arg0->half[1].unk0 != SUB_ENTRY_HALF_UNK0_UNK_FF) {
+        func_800A1EC8(arg0->half[1].unk0, arg0->half[1].unk2, arg0->half[1].unk3, arg0->half[1].unk6, arg0->half[1].unk4, arg0->half[1].unk8);
     }
 }
 
@@ -1937,20 +1937,20 @@ void func_800A5210(s32 arg0) {
     SubEntry* temp_v1;
 
     temp_v1 = &D_800ED148.Array844[D_800ED148.unk5C1++];
-    temp_v1->unk0 = arg0;
-    temp_v1->unk1 = D_800EE4C0.unk4;
-    temp_v1->unk2 = D_800EE4C0.flags5;
-    temp_v1->unk3 = D_800EE4C0.flags6;
-    temp_v1->unk4 = D_800EE4C0.unk1E;
-    temp_v1->unk6 = D_800EE4C0.unkC;
-    temp_v1->unk8 = D_800EE4C0.unk10;
-    temp_v1->unkC = D_800EE4C0.unk7;
-    temp_v1->unkD = D_800EE4C0.unk8;
-    temp_v1->unkE = D_800EE4C0.unk9;
-    temp_v1->unkF = D_800EE4C0.unkA;
-    temp_v1->unk10 = D_800EE4C0.unk20;
-    temp_v1->unk12 = D_800EE4C0.unk14;
-    temp_v1->unk14 = D_800EE4C0.unk18;
+    temp_v1->half[0].unk0 = arg0;
+    temp_v1->half[0].unk1 = D_800EE4C0.unk4;
+    temp_v1->half[0].unk2 = D_800EE4C0.flags5;
+    temp_v1->half[0].unk3 = D_800EE4C0.flags6;
+    temp_v1->half[0].unk4 = D_800EE4C0.unk1E;
+    temp_v1->half[0].unk6 = D_800EE4C0.unkC;
+    temp_v1->half[0].unk8 = D_800EE4C0.unk10;
+    temp_v1->half[1].unk0 = D_800EE4C0.unk7;
+    temp_v1->half[1].unk1 = D_800EE4C0.unk8;
+    temp_v1->half[1].unk2 = D_800EE4C0.unk9;
+    temp_v1->half[1].unk3 = D_800EE4C0.unkA;
+    temp_v1->half[1].unk4 = D_800EE4C0.unk20;
+    temp_v1->half[1].unk6 = D_800EE4C0.unk14;
+    temp_v1->half[1].unk8 = D_800EE4C0.unk18;
 }
 
 void func_800A52E4(s32 arg0) {
