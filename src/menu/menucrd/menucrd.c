@@ -6,6 +6,7 @@
 #include "menumain2.h"
 #include "menumain2b.h"
 #include "menucrd.h"
+#include "numstr.h"
 #include "overlay.h"
 #include "psxsdk/libgte.h"
 #include "ui/icon.h"
@@ -238,8 +239,8 @@ s32 func_801E6058(CardMenuState *state, s32 a1, s32 a2, s32 a3, s32 stackArg) {
     g_menuDisplayCfg.windowBackgroundRect.y = stackArg;
     g_menuDisplayCfg.scrollOffset = state->scroll;
     g_menuDisplayCfg.dataPtr = (s32)state->rowText;
-    g_menuDisplayCfg.itemId = state->card;
-    g_menuDisplayCfg.itemAttr = state->unk2C;
+    g_menuDisplayCfg.unk1E[0] = state->card;
+    g_menuDisplayCfg.unk1E[1] = state->unk2C;
     func_801EFBB4(a1, a2, func_801E5F7C);
 }
 
@@ -362,7 +363,43 @@ static s32 func_801E66AC(CardMenuState *state, s32 ot, s32 head, s32 x, s32 y) {
     return (s32)DrawMenuWindow((void *)ot, (void *)head, ONE, g_menuTint[MENU_TINT_NORMAL]);
 }
 
-INCLUDE_ASM("asm/ovl/menucrd/nonmatchings/menucrd", func_801E67E4);
+// The OT and the packet cursor stay s32 because func_801EFBB4 calls this through MenuRowCallback, which every row renderer shares.
+s32 func_801E67E4(s32 a0, s32 a1, s32 a2, s32 a3, s32 a4) {
+    MenuDisplayConfig *cfg = &g_menuDisplayCfg;
+    s32 card = cfg->unk1E[a2];
+    s32 color = DIALOG_COLOR_WHITE;
+    s32 textId;
+    s32 levelX;
+    s32 nameX;
+    s32 width;
+    u8 cardText[512];
+    u8 levelText[512];
+    u8 *text;
+
+    if (GetCardCount(card) < 0) {
+        text = NULL;
+    } else {
+        // Attribute 7 is the card's name. GetCardAttribute returns every attribute as s32, so this one holds a pointer to the encoded text.
+        decodeMessage((u8 *)GetCardAttribute(card, 7), cardText, -1);
+        text = cardText;
+    }
+    if (text != NULL) {
+        // Cards from 77 on (levels 8 to 10) use menu text 8 for this row, the others text 7.
+        if (card >= 77) {
+            textId = 8;
+        } else {
+            textId = 7;
+        }
+        decodeMessage(func_801E5800(textId), levelText, -1);
+        // The x offsets go through levelX and nameX because adding them inline puts the additions in a different order than the original.
+        levelX = a4 + 11;
+        a1 = func_801F0FEC((void *)a0, (void *)a1, cfg->windowBackgroundRect.x + levelX, cfg->windowBackgroundRect.y + 6, levelText, color);
+        width = getFirstLineWidth(text);
+        nameX = a4 + 326;
+        a1 = func_801F0FEC((void *)a0, (void *)a1, cfg->windowBackgroundRect.x + nameX - width, cfg->windowBackgroundRect.y + 6, text, color);
+    }
+    return a1;
+}
 
 /**
  * Initializes a card info dialog box and registers func_801E67E4
@@ -385,8 +422,8 @@ s32 func_801E6920(CardMenuState *state, s32 a1, s32 a2, s32 a3, s32 stackArg) {
     g_menuDisplayCfg.windowBackgroundRect.y = stackArg;
     g_menuDisplayCfg.scrollOffset = state->scroll;
     g_menuDisplayCfg.dataPtr = (s32)state->rowText;
-    g_menuDisplayCfg.itemId = state->card;
-    g_menuDisplayCfg.itemAttr = state->unk2C;
+    g_menuDisplayCfg.unk1E[0] = state->card;
+    g_menuDisplayCfg.unk1E[1] = state->unk2C;
     func_801EFBB4(a1, a2, func_801E67E4);
 }
 
