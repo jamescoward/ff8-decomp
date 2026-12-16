@@ -953,15 +953,24 @@
   "updated": "2026-12-03"
  },
  "asm/ovl/battle/nonmatchings/bc_object12/func_800BFE1C": {
-  "attempts": 3,
+  "attempts": 4,
   "best_diff": 0,
-  "model": "deepseek-v4.1-flash",
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": 0,
+    "date": "2026-12-16",
+    "status": "matched"
+   }
+  ],
+  "model": "fable",
   "notes": [
    "Nothing differs; the function matches exactly. The two private INCLUDE_ASM helpers are declared in bc_object12.h rather than static because a static declaration for an asm-defined function adds new compiler warnings.",
    "Nothing differs; the function matches exactly.",
-   "Nothing differs; the function matches exactly. It was already matched in base.c, then integrated into the source file and verified with make verify-battle."
+   "Nothing differs; the function matches exactly. It was already matched in base.c, then integrated into the source file and verified with make verify-battle.",
+   "Takes one 24-byte part record, hands it to func_800A1F74, and calls func_8013E000(3) when the slot the record's first byte indexes has unk4 equal to 0x8C. If that slot has flag 0x02 set and 0x10 clear, it sets the slot's sprite attributes through func_800BFDA0 (starting a func_800BF7E8 task holding the slot index when bit 4 of the record's unk4 is set and the slot is not busy), then either starts a fixed sequence of slot calls or func_800BF92C and func_800B56B8 depending on bit 0x40 of unk2, clears bit 0x10000000 of D_800EEC5C or calls func_800C6D3C, calls func_800C9424 with 0x26, 0x27 or 0x28 chosen by bits 0x30 of unk2, calls func_800BF888 and func_800BFC14, and repeats the attribute and display calls for a second slot when the record's unkC is not 0xFF."
   ],
-  "status": "stuck",
+  "status": "matched",
   "updated": "2026-12-16"
  },
  "asm/ovl/battle/nonmatchings/bc_object12/func_800BFF38": {
