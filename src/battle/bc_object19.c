@@ -163,7 +163,8 @@ void func_800D6AF4(s32 a0, s32 a1, s32 a2, s32 a3) {
     obj = &D_801032A0;
     func_800DA3F0(a0, a1, 3, a2, 1, a3);
     obj->unk23 = func_800D6AEC(a0);
-    func_800D5C28(2, func_800D90B4, func_800D69BC, func_800DC0CC);
+    // The callback table holds functions with different return types.
+    func_800D5C28(2, func_800D90B4, (void (*)())func_800D69BC, func_800DC0CC);
     spad = (func_800D6AF4_scratch *)getScratchAddr(0xE4);
     spad->unk34.half[0] = 26;
     spad->unk34.half[1] = 152;

@@ -36,7 +36,8 @@ extern void func_800DF904(void);
 
 extern TSPRT *func_800DEC6C(u32 *arg0, TSPRT *arg1, s32 arg2, s32 arg3);
 extern void func_800DDCC8(u8 *arg0);
-extern TSPRT *func_800DED4C(u32 *arg0, TSPRT *arg1, void *arg2, TSPRT *(*arg3)(u32 *, TSPRT *, void *, s32), TSPRT *(*arg4)(u32 *, TSPRT *, void *));
+// arg4 is called with three arguments, but some of the callbacks passed take only the first two.
+extern TSPRT *func_800DED4C(u32 *arg0, TSPRT *arg1, void *arg2, TSPRT *(*arg3)(u32 *, TSPRT *, void *, s32), TSPRT *(*arg4)());
 
 typedef struct {
     /** 0x00 */ BattleCommandArgument *(*unk00)(s32);
