@@ -77,6 +77,8 @@ typedef struct {
     /** 0x11 */ u8 pad11[1];
     /** 0x12 */ u8 unk12;
     /** 0x13 */ u8 unk13;
+    /** 0x14 */ u8 pad14[0x1C - 0x14];
+    /** 0x1C */ CVECTOR unk1C;
 } func_800C3418_arg0;
 
 typedef struct {
@@ -231,7 +233,25 @@ s32 func_800C2C80(s32 a0, u8 *a1) {
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object13", func_800C2CBC);
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object13", func_800C3014);
+void func_800C3014(func_800C3418_arg0 *arg0, MATRIX *arg1, func_800BB1B4_arg1 *arg2, s32 arg3) {
+    func_800BD1B4(&arg0->unkC->unk060, arg1);
+    SetFarColor(0, 0, 0);
+    DpqColor(&arg0->unk1C, arg3, &arg2->unk1C.cv);
+    arg2->unk1C.byte.unk1F = 2;
+    arg2->unk18 = 320;
+    // unk28 to unk2B are cleared with one word store; the cast is needed for the match.
+    *(s32 *)&arg2->unk28 = 0;
+    // D_800F085C is a byte cursor reused here as this pointer type.
+    arg2->unk04 = (func_800BB368_out *)D_800F085C;
+    arg2->unk1A = 216;
+    arg2->unk14 = 0;
+    arg2->unk16 = 0;
+    // The order of these two stores is needed for the match.
+    arg2->unk20 = 1 << arg0->unk10;
+    arg2->unk10 = D_800FA4FC;
+    D_800FA5F0 = func_800BB1B4(arg0->unkC->unk060.mesh, arg2, D_800FA5E8->ot, 4, D_800FA5F0);
+    func_800BC420(&arg0->unkC->unk060);
+}
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object13", func_800C3104);
 
