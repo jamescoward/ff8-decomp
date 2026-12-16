@@ -74,14 +74,34 @@ Review sends work back for these more than anything else, so get them right firs
 - Keep the diff to the function, its own file, its own header, and the header that owns a
   struct or flag you had to extend. Changing a shared header (`battle.h`, `effect.h`, or
   anything every effect overlay includes) is right when a field or flag belongs there: the
-  driver rebuilds and verifies every built binary that includes the header, and counts their
-  warnings. Say so in the report. Never touch the SDK (`src/psxsdk/`, `include/psxsdk/`),
+  driver splits and builds every effect overlay, the ones outside `EFFECTS` too, verifies
+  every binary that includes the header, and counts their warnings. Don't run `make split`
+  or `make verify EFFECTS=all` for it yourself. Say so in the report. Never touch the SDK (`src/psxsdk/`, `include/psxsdk/`),
   `include/include_asm.h`, or any `.s` or `.inc` file: the driver undoes it and fails the round.
 - Single-bit flags get placeholder `#define`s. Compare pointers against `NULL`.
 - If anything outside the function's own file calls it or points at it (search `asm/` for
   `jal <name>` and `.word <name>`, and the other `.c` files), it's public: put its prototype
   in the file's own header, with any type the prototype needs. Lint rejects a public function
   without one.
+- Before you add a header or a prototype for a function in an effect overlay, look in
+  `include/effect/lib/*.h`. Many effect functions (`effectTrailAim`, `effectDrawScriptStart`
+  and others) are library code declared there, and the overlay's `.c` already includes that
+  header. Declaring them again, in a new `effect_NNN_XXXX.h` or anywhere else, is a second
+  declaration, and review has rejected it again and again.
+- A function you call gets its prototype by including its owner's header. If including it
+  changes another function's code in the same file and breaks that function's match (the
+  header's prototype gives a return type the other function's caller never had, say), first
+  check whether the header's prototype is wrong: read the callee's asm and its other callers,
+  and if a different type is right for all of them, fix it in the header. If the header is
+  right and the other function still needs what it had, don't include the header: declare
+  only what your function needs at the top of the `.c` file, exactly as the header declares
+  it, with a comment on the line saying which function's match the header breaks, e.g.
+  `void func_800B0754(s32, s32, s32, u16); // bc_object9.h breaks func_800ADC48's match`.
+  AGENTS.md allows this (keep the match and say which rule and why). The driver checks the
+  claim by building once with the header included; if that still matches, the round fails.
+- The driver compiles the files you change with a modern compiler too (`-Wreturn-type`,
+  `-Wuninitialized`). Only a warning in a function you wrote or changed counts. Leave older
+  functions that warn alone: don't add comments to them or change them.
 
 ## When it matches
 
@@ -143,6 +163,11 @@ Report `result: nonmatching` and `complete_c: yes`, and say in `where_stuck` how
 match got.
 
 ## Report
+
+Report `result: blocked` only when the rules leave you no way on: the match needs something
+only a person can decide or do, such as a change under `config/` or a rule that can't be kept
+any other way. Say exactly what in `where_stuck`. The driver then stops and records the
+function for a person, so don't use it for a function that is merely hard: that is `stuck`.
 
 Reply with exactly this, filled in:
 
