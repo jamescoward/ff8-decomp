@@ -748,10 +748,10 @@ s32 func_800C430C(s32 a0) {
  * @param a0 Sound request parameter.
  * @param a1 Pointer to completion flag byte.
  */
-void func_800C434C(s32 a0, u8 *a1) {
+void func_800C434C(u32 *a0, u8 *a1) {
     u8 *result;
     *a1 = 0;
-    sndSetPlaybackAddr(a0, 0);
+    sndSetPlaybackAddr((s32)a0, 0); // sndSetPlaybackAddr takes the address as an integer
     result = func_800B2C58(func_800C430C);
     *(u8 **)(result + 0x14) = a1;
 }

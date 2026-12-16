@@ -25,7 +25,7 @@ void func_800C52D0(s32 arg0, void *arg1);
 void func_800C5188(u8 *arg0);
 
 /** @brief Clear @c D_800F1B90 and register the callback with mode 1. */
-void func_800C5304(s32 a0, void *(*a1)(s32));
+void func_800C5304(s32 a0, void *a1);
 
 void func_800C5338(s32 arg0);
 

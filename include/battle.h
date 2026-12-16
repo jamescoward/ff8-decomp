@@ -759,6 +759,7 @@ extern u8              D_800E3CE8;
 extern u8              D_800E3CEC[];
 extern u8              D_800E3CF0;
 extern u8              D_800E3CF1;
+extern RECT D_800E3CF4;
 extern CVECTOR D_800E3D10;
 extern CVECTOR D_800E3E80;
 extern D_800ECC48_Struct D_800ECC48[];

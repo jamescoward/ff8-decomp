@@ -289,7 +289,7 @@ void func_800C52D0(s32 arg0, void *arg1) {
  * @param a0 First argument passed through.
  * @param a1 Second argument passed through.
  */
-void func_800C5304(s32 a0, void *(*a1)(s32)) {
+void func_800C5304(s32 a0, void *a1) {
     D_800F1B90 = -1;
     func_8009B5C4(a0, a1, 1, func_800C52C4);
 }
