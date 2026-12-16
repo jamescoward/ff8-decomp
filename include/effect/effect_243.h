@@ -42,6 +42,8 @@ typedef struct {
     /** 0x8C */ s16 unk8C;
     /** 0x8E */ s16 unk8E;
     /** 0x90 */ s16 unk90;
+    /** 0x92 */ u8 pad92[0x38];
+    /** 0xCA */ s16 unkCA;
 } D_801CCF78_Struct;
 
 #define D_801AE294_COUNT 8

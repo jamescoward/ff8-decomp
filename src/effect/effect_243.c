@@ -1060,7 +1060,10 @@ void func_801AB12C(void) {
     D_801CCF7C++;
 }
 
-INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801AB168);
+void func_801AB168(void) {
+    D_801CCF78->unkCA = D_801CCF7C[1];
+    D_801CCF7C += 2;
+}
 
 void func_801AB18C(void) {
 }
