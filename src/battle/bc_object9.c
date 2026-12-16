@@ -25,6 +25,7 @@
 #include "ui/sprite.h"
 
 extern u8 D_800EE490[];
+extern u8 D_800EF1F0[][0x20];
 
 // func_800C26B0 is declared here because bc_object12.h is shared with every effect overlay.
 void func_800C26B0(BattleEffectSlot *arg0);
@@ -50,6 +51,11 @@ void func_800C26B0(BattleEffectSlot *arg0);
 
 #define FUNC_800B42B4_FLAG_1 0x1
 #define FUNC_800B42B4_FLAG_1000 0x1000
+
+#define FUNC_800B44D8_UNK4_UNK8E 0x8E
+#define FUNC_800B44D8_UNKB_FLAG_1 0x1
+#define FUNC_800B44D8_FLAG_4 0x4
+#define FUNC_800B44D8_FLAG_8 0x8
 
 typedef struct {
     /** 0x00 */ u8 unk0[0xD];
@@ -2474,7 +2480,126 @@ s32 func_800B42B4(func_800B42B4_arg0 *arg0) {
     return 0;
 }
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object9", func_800B44D8);
+s32 func_800B44D8(struct func_800B4E54_arg0 *arg0) {
+    func_800B3E54_arg0 *task;
+    BattleEffectSlot *slot;
+    BattleEffectSlot *other;
+    BattleEntity *entity;
+    func_800B3E54_unk078 *attach;
+    EffectStruct *effect;
+    s32 unk8;
+    s32 unkA;
+    u32 word;
+    u8 ret;
+    s32 i;
+    u16 animParam;
+
+    task = func_800B2A84(&D_800EF020, func_800B3E54);
+    unk8 = arg0->unk8;
+    slot = &D_800EF2D0[unk8];
+    task->unkC = slot;
+    entity = arg0->unk4;
+    slot->flags = BATTLE_SLOT_FLAG_UNK02 | BATTLE_SLOT_FLAG_UNK01;
+    slot->unk02 = BATTLE_SLOT_UNK02_FLAG_UNK04;
+    animParam = entity->animParam1;
+    slot->unk14 = animParam;
+    slot->pos.vx = animParam;
+    animParam = entity->animParam2;
+    slot->unk16 = animParam;
+    slot->pos.vy = animParam;
+    animParam = entity->animParam3;
+    slot->pos.pad = 0;
+    slot->unk024 = 0;
+    slot->unk18 = animParam;
+    slot->pos.vz = animParam;
+    func_800B37B4(slot);
+    slot->unk030 = NULL;
+    slot->unk8 = 0;
+    slot->unk026 = slot->unk060.mesh->skeleton->unk002 * 4;
+    slot->unk074->unk3 = 0;
+    slot->unk074->unk1 = 0;
+    slot->unk074->unk24 = 0;
+    slot->unk074->unk26 = 0;
+    slot->unk074->unk28 = 0;
+    slot->unk074->unk2B = 0;
+    slot->unk028.cv = D_800E3D10;
+    slot->unk02C.cv = D_800E3E80;
+    slot->unk5 = 0;
+    slot->unk060.unk008 = slot->unk060.mesh;
+    // func_80023D04 returns s32, but the original takes the remainder unsigned.
+    slot->unk082 = (u32)func_80023D04() % 6;
+    slot->unk083 = func_80023D04();
+    slot->unk060.unk00C.unk0.b = 0xFF;
+    slot->unk088 = D_800EF1F0[unk8];
+    slot->unk08C = NULL;
+    // The original clears the two flags one after the other. One expression folds them into a single mask.
+    word = slot->unk060.unk00C.unk0.word & ~EFFECTATTACHMENT_UNK00C_UNK0_FLAG_200;
+    word &= ~EFFECTATTACHMENT_UNK00C_UNK0_FLAG_100;
+    slot->unk060.unk00C.unk0.word = word;
+    slot->unk090 = (u32)func_80023D04() % 45 + 15;
+    slot->unk092 = 0;
+    slot->unk094 = 0x1000;
+    slot->unk096 = 0x1000;
+    slot->unk098 = 0x1000;
+    slot->unk09A = 0x1000;
+    // unk078 points at an attachment that carries its own rotation after the EffectAttachment part.
+    attach = (func_800B3E54_unk078 *)slot->unk078;
+    if (attach != NULL) {
+        attach->unk14.vx = attach->unk14.vy = attach->unk14.vz = 0;
+        attach->unk1C.vx = attach->unk1C.vy = attach->unk1C.vz = 0;
+        attach->unk00.unk008 = attach->unk00.mesh;
+    }
+    if (slot->unk4 < 16) {
+        slot->unk91 = 0;
+    } else {
+        ret = func_800A7AB8(unk8);
+        if (ret & FUNC_800B44D8_FLAG_8) {
+            slot->unk91 = 5;
+        } else if (ret & FUNC_800B44D8_FLAG_4) {
+            slot->unk91 = 4;
+        } else {
+            slot->unk91 = 3 - ret;
+        }
+    }
+    if (slot->unk4 < 16 && D_800F0860[unk8].unk0.unk008 != NULL) {
+        func_800B3AE8(&slot->unk060, &D_800F0860[unk8].unk0, FUNC_800B3AE8_FLAG_4);
+        if (slot->unk078 != NULL) {
+            func_800B3AE8(slot->unk078, &D_800F0860[unk8].unk10, FUNC_800B3AE8_FLAG_4);
+        }
+    }
+    func_800C2AB0(slot, 8);
+    unkA = arg0->unkA.byte[0];
+    if (unkA != 0) {
+        slot->unk074->unk2 = unkA;
+        func_800B5C70(slot, entity->statusBackup, entity->flagsBackup);
+    } else {
+        func_800B5C70(slot, entity->statusBackup, entity->flagsBackup);
+        func_800B56B8(slot);
+        effect = slot->unk074;
+        if (effect->unk3 != 0) {
+            effect->unk2 = effect->unk3;
+        } else {
+            effect->unk2 = 1;
+        }
+    }
+    if (arg0->unkA.byte[1] & FUNC_800B44D8_UNKB_FLAG_1) {
+        slot->flags |= BATTLE_SLOT_FLAG_UNK04;
+    }
+    slot->unk07C = -1;
+    if (slot->unk4 == FUNC_800B3960_UNK_8F) {
+        slot->unk02 &= ~BATTLE_SLOT_UNK02_FLAG_UNK04;
+        for (i = 3; i < 7; i++) {
+            other = &D_800EF2D0[i];
+            if ((other->flags & BATTLE_SLOT_FLAG_UNK02) && other->unk4 == FUNC_800B44D8_UNK4_UNK8E) {
+                slot->unk08C = other;
+                other->unk08C = slot;
+                break;
+            }
+        }
+        slot->unk026 = 0x1000;
+    }
+    return 0;
+}
 
 s32 func_800B4920(func_800B42B4_arg0 *arg0) {
     struct func_800B42B4_arg1 *unk10;

@@ -15,13 +15,6 @@
 #include "battle/bc_object15.h"
 #include "battle/bc_object16.h"
 
-typedef struct func_800B9BF8_data {
-    /** 0x00 */ u8 pad0[0x8];
-    /** 0x08 */ u8 *unk8;
-    /** 0x0C */ u8 padC[0x14];
-    /** 0x20 */ u8 unk20[0x3000];
-} func_800B9BF8_data;
-
 typedef struct func_800B9BF8_block {
     /** 0x00 */ u8 unk0[0x10000];
 } func_800B9BF8_block;
@@ -171,7 +164,6 @@ extern u8 D_800F1668[];
 extern u16 D_800F0854;
 extern u16 D_800F0856;
 extern u8 D_800F0858;
-extern func_800B9BF8_data *D_800F0860;
 extern u8 D_800F0868[];
 extern func_800B9BF8_block D_80170000[];
 extern func_800B9BF8_data D_801E8000[];
@@ -2612,9 +2604,9 @@ s32 func_800B9BF8(func_800BAAC8_entry *arg0) {
         entry->unk8.ptr = dst + (buffer->unk04[5] - buffer->unk04[4]);
         func_800B3574(D_800F0860[arg0->unkF].unk20, (u8 *)buffer + buffer->unk04[6],
                       buffer->unk04[7] - buffer->unk04[6]);
-        D_800F0860[arg0->unkF].unk8 = D_800F0860[arg0->unkF].unk20;
+        D_800F0860[arg0->unkF].unk0.unk008 = D_800F0860[arg0->unkF].unk20;
         if (buffer->unk04[7] == buffer->unk04[6]) {
-            D_800F0860[arg0->unkF].unk8 = NULL;
+            D_800F0860[arg0->unkF].unk0.unk008 = NULL;
         }
         return 2;
     }

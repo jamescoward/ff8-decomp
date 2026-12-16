@@ -1,6 +1,8 @@
 #ifndef BATTLE_BC_OBJECT10_H
 #define BATTLE_BC_OBJECT10_H
 
+#include "effect.h"
+
 #define D_800EF724_FLAG_8000 0x8000
 
 typedef struct {
@@ -106,6 +108,14 @@ extern u8 D_800F16BD;
 extern SVECTOR D_800E3D70;
 extern SVECTOR D_800E3D78;
 extern func_800B7C48_vec D_800F02C0;
+
+typedef struct func_800B9BF8_data {
+    /** 0x00 */ EffectMesh unk0;
+    /** 0x10 */ EffectMesh unk10;
+    /** 0x20 */ u8 unk20[0x3000];
+} func_800B9BF8_data;
+
+extern func_800B9BF8_data *D_800F0860;
 
 void func_800B650C(void);
 void func_800B67D4(void);
