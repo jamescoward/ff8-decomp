@@ -120,8 +120,12 @@ jobs:
 
       - name: Install system dependencies
         run: |
+          # The host program is 32-bit and draws with SDL_GPU, which needs a Vulkan driver: Mesa's
+          # software one, as tools/agent/setup-cloud.sh installs.
+          sudo dpkg --add-architecture i386
           sudo apt-get update
-          sudo apt-get install -y binutils-mipsel-linux-gnu cpp cmake g++ p7zip-full gcc-multilib g++-multilib
+          sudo apt-get install -y binutils-mipsel-linux-gnu cpp cmake g++ p7zip-full gcc-multilib g++-multilib \
+            mesa-vulkan-drivers:i386 libvulkan1:i386
 
       - name: Check out PSY-Z
         run: |
@@ -186,6 +190,16 @@ jobs:
           timeout -k 10 30 build/port/host/ff8 --disc "$disc" 2>&1 | head -c 100000 > build/port/boot.log || true
           head -n 50 build/port/boot.log
           grep -q '^ff8main: entering the game' build/port/boot.log
+
+      # Task C7's fixtures (port/scenarios/). The field must run its frames and draw. The world map
+      # and the battle stop today at their first function with no C, so their result is printed
+      # but doesn't fail the job: make them fail it too once they run their frames. The logs and
+      # frames come from the game: they stay in build/ and are never uploaded.
+      - name: The host program starts from the scenario fixtures
+        run: |
+          disc=$(ls rom/*.cue rom/*.bin rom/*.iso 2>/dev/null | head -n 1)
+          .venv/bin/python3 port/tools/scenario_check.py --disc "$disc" port/scenarios/field.txt
+          .venv/bin/python3 port/tools/scenario_check.py --disc "$disc" --allow-missing port/scenarios/world.txt port/scenarios/battle.txt || true
 
       - name: Portability checks
         run: .venv/bin/python3 tools/portability/run.py

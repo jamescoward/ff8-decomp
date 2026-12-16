@@ -37,4 +37,9 @@ void port_cd_read_done(void *dest);
  * the header of a field's data archive: make each one that still is one a pointer into psx_ram. */
 void port_file_ptrs(void *p, unsigned int count);
 
+/* A scenario fixture was read and the game hasn't reached it yet (port/runtime/scenario.c): the
+ * runtime is pressing Cross to get through the intro and the title menu, which starts its hand on
+ * NEW GAME for it (port/config/patches.txt). */
+int port_scenario_waiting(void);
+
 #endif

@@ -3,7 +3,8 @@
  * The host program (32-bit Linux): the fast loop for the port, headless for now.
  *
  *   ff8 --disc IMAGE [--psxrel FILE] [--overlay NAME]... [--no-game] [--ram-dump FILE]
- *       [--continue-missing] [--pad VBLANK:BUTTONS]... [--frame VBLANK:FILE]... [--watch-kernel]
+ *       [--continue-missing] [--scenario FILE] [--frames N] [--pad VBLANK:BUTTONS]...
+ *       [--frame VBLANK:FILE]... [--watch-kernel]
  *
  * --disc       disc 1 of the user's game: a .cue, a raw .bin or an .iso
  * --psxrel     the relocation tables (default build/port/psxrel.bin, where port/README.md makes it)
@@ -14,6 +15,10 @@
  * --continue-missing
  *              log a call to a function with no C and return 0 from it, instead of stopping: for
  *              finding what a path still needs, never for comparing behaviour
+ * --scenario   start in the field, world map or battle a fixture describes (port/runtime/scenario.c,
+ *              port/scenarios/). The program presses its own way through the intro and the title
+ *              menu, and vblanks then count from the scenario's start instead of the game's
+ * --frames     end the program, with status 0, at that vblank
  * --pad        from that vblank on (counted from the game's start), hold BUTTONS on pad 1 instead
  *              of what the host's input gives: libetc's PAD* bits, pressed = 1 (0x0800 Start,
  *              0x0040 Cross, 0 none), until the next --pad. For runs with nobody at the controls
@@ -92,7 +97,7 @@ static struct {
     unsigned int vblank, buttons;
 } pad_steps[MAX_PAD_STEPS];
 static int npad_steps, pad_step;
-static unsigned int vblanks;
+static unsigned int vblanks, last_vblank;
 
 /* --frame: the frames to write, in vblank order. */
 #define MAX_FRAMES 64
@@ -119,16 +124,8 @@ static void write_frame(const char *path) {
     port_log("frame: vblank %u (%dx%d) written to %s\n", vblanks, w, h, path);
 }
 
-static void script_pad(void) {
+static void hold_pad(unsigned int pressed) {
     char frame[PSYZ_PAD_BUF_LEN];
-    unsigned int pressed;
-    while (pad_step < npad_steps && pad_steps[pad_step].vblank <= vblanks) {
-        pad_step++;
-    }
-    if (pad_step == 0) {
-        return;
-    }
-    pressed = pad_steps[pad_step - 1].buttons;
     Psyz_PadsGet(0, frame, sizeof frame);
     frame[0] = 0x00; /* a digital pad, connected */
     frame[1] = 0x41;
@@ -137,11 +134,28 @@ static void script_pad(void) {
     Psyz_PadsSet(0, frame, sizeof frame);
 }
 
+static void script_pad(void) {
+    while (pad_step < npad_steps && pad_steps[pad_step].vblank <= vblanks) {
+        pad_step++;
+    }
+    if (pad_step != 0) {
+        hold_pad(pad_steps[pad_step - 1].buttons);
+    }
+}
+
 /* After the frame is shown, before the pads are read. */
 static void on_vsync(void) {
+    if (port_scenario_waiting()) {
+        hold_pad(port_scenario_title_pad());
+        return;
+    }
     vblanks++;
     while (frame_step < nframes && frames[frame_step].vblank <= vblanks) {
         write_frame(frames[frame_step++].path);
+    }
+    if (last_vblank && vblanks >= last_vblank) {
+        port_log("frames: stopping at vblank %u\n", vblanks);
+        plat_exit(0);
     }
     script_pad();
 }
@@ -201,13 +215,14 @@ static void map_psx_memory(void) {
 
 static void usage(void) {
     fputs("usage: ff8 --disc IMAGE [--psxrel FILE] [--overlay NAME]... [--no-game] [--ram-dump FILE]\n"
-          "           [--continue-missing] [--pad VBLANK:BUTTONS]... [--frame VBLANK:FILE]... [--watch-kernel]\n",
+          "           [--continue-missing] [--scenario FILE] [--frames N] [--pad VBLANK:BUTTONS]...\n"
+          "           [--frame VBLANK:FILE]... [--watch-kernel]\n",
           stderr);
     exit(2);
 }
 
 int main(int argc, char **argv) {
-    const char *disc = NULL, *psxrel = "build/port/psxrel.bin", *ram_dump = NULL;
+    const char *disc = NULL, *psxrel = "build/port/psxrel.bin", *ram_dump = NULL, *scenario = NULL;
     const char *overlays[16];
     int noverlays = 0, no_game = 0, watch_kernel = 0, i;
     for (i = 1; i < argc; i++) {
@@ -225,6 +240,13 @@ int main(int argc, char **argv) {
             watch_kernel = 1;
         } else if (port_strcmp(argv[i], "--continue-missing") == 0) {
             port_missing_continue = 1;
+        } else if (port_strcmp(argv[i], "--scenario") == 0 && i + 1 < argc) {
+            scenario = argv[++i];
+        } else if (port_strcmp(argv[i], "--frames") == 0 && i + 1 < argc) {
+            last_vblank = (unsigned int)strtoul(argv[++i], NULL, 0);
+            if (!last_vblank) {
+                usage();
+            }
         } else if (port_strcmp(argv[i], "--pad") == 0 && i + 1 < argc) {
             if (parse_pad(argv[++i]) != 0) {
                 usage();
@@ -245,6 +267,9 @@ int main(int argc, char **argv) {
      * and SIGTERM into a quit event, which the game never reads: let them stop the program. */
     setenv("SDL_VIDEODRIVER", "offscreen", 0);
     setenv("SDL_NO_SIGNAL_HANDLERS", "1", 0);
+    if (scenario) {
+        port_scenario_load(scenario);
+    }
     map_psx_memory();
     /* PSY-Z's arena is psx_ram, and the buffers PSY-Z allocates for itself go in the kernel area,
      * which the game doesn't use (docs/port-design.md section 8). */
@@ -272,7 +297,7 @@ int main(int argc, char **argv) {
         port_log("stopping before the game (--no-game)\n");
         return 0;
     }
-    if (npad_steps || nframes) {
+    if (npad_steps || nframes || last_vblank || scenario) {
         Psyz_SetVSyncCb(on_vsync);
     }
     if (watch_kernel) {

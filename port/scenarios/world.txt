@@ -1,0 +1,4 @@
+# The world map, entered as from a field, by the first entrance of wm2field.tbl, on foot.
+kind=world
+entrance=0
+vehicle=0
