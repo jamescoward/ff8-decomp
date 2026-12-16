@@ -1,0 +1,12 @@
+{
+ "asm/ovl/effect_273/nonmatchings/effect_273_024C/func_801A024C": {
+  "attempts": 1,
+  "best_diff": 70,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "The target is handwritten assembly using trapping `sub`/`add`, no stack frame, and hand-interleaved `lhu`/`sub`/`mtc2`, `gpf`, `mfc2`/`add`/`sh` that no SDK macro or gcc 2.7.2/2.8.0 C produces; the complete pure-C version using the SDK GTE macros behaves the same but spills the delta to the stack and differs in 70 instructions. Only forbidden inline asm matches all 260 bytes, so `src/effect/effect_273_024C.c` remains `INCLUDE_ASM`."
+  ],
+  "status": "stuck",
+  "updated": "2026-12-16"
+ }
+}
