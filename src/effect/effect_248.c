@@ -3,6 +3,19 @@
  * @brief Soldier Entrance After BGH251F2 Death
  */
 #include "common.h"
+#include "effect/effect_248.h"
+#include "cd.h"
+#include "battle.h"
+
+void func_801A114C(s32 arg0);
+
+void func_801A1938(s32 arg0, s32 arg1, s32 arg2);
+
+CdReadStatus func_801A0214(void);
+
+extern u8 D_801C9BB8;
+
+void func_801A10EC(s32 arg0);
 
 INCLUDE_ASM("asm/ovl/effect_248/nonmatchings/effect_248", func_801A0000);
 
@@ -52,7 +65,9 @@ INCLUDE_ASM("asm/ovl/effect_248/nonmatchings/effect_248", func_801A0B44);
 
 INCLUDE_ASM("asm/ovl/effect_248/nonmatchings/effect_248", func_801A0BAC);
 
-INCLUDE_ASM("asm/ovl/effect_248/nonmatchings/effect_248", func_801A0E50);
+s32 func_801A0E50(void) {
+    return func_801A0214();
+}
 
 INCLUDE_ASM("asm/ovl/effect_248/nonmatchings/effect_248", func_801A0E70);
 
@@ -120,7 +135,9 @@ INCLUDE_ASM("asm/ovl/effect_248/nonmatchings/effect_248", func_801A18F0);
 
 INCLUDE_ASM("asm/ovl/effect_248/nonmatchings/effect_248", func_801A1938);
 
-INCLUDE_ASM("asm/ovl/effect_248/nonmatchings/effect_248", func_801A19C4);
+void func_801A19C4(s32 arg0, s32 arg1) {
+    func_801A1938(arg0, arg1, 256);
+}
 
 INCLUDE_ASM("asm/ovl/effect_248/nonmatchings/effect_248", func_801A19E4);
 
@@ -186,7 +203,16 @@ INCLUDE_ASM("asm/ovl/effect_248/nonmatchings/effect_248", func_801A3184);
 
 INCLUDE_ASM("asm/ovl/effect_248/nonmatchings/effect_248", func_801A321C);
 
-INCLUDE_ASM("asm/ovl/effect_248/nonmatchings/effect_248", func_801A3410);
+void func_801A3410(void) {
+    D_801C8CEC_Struct *temp = D_801C8CEC;
+    s32 val52 = temp->unk52;
+    s32 val56 = temp->unk56;
+    s32 val5A = temp->unk5A;
+
+    temp->unk8C = val52;
+    temp->unk8E = val56;
+    temp->unk90 = val5A;
+}
 
 INCLUDE_ASM("asm/ovl/effect_248/nonmatchings/effect_248", func_801A3438);
 
@@ -211,7 +237,16 @@ void func_801A3874(void) {
 
 INCLUDE_ASM("asm/ovl/effect_248/nonmatchings/effect_248", func_801A387C);
 
-INCLUDE_ASM("asm/ovl/effect_248/nonmatchings/effect_248", func_801A3978);
+void func_801A3978(void) {
+    D_801C8CEC_Struct *temp = D_801C8CEC;
+    s32 val52 = temp->unk52;
+    s32 val56 = temp->unk56;
+    s32 val5A = temp->unk5A;
+
+    temp->unk8C = val52;
+    temp->unk8E = val56;
+    temp->unk90 = val5A;
+}
 
 void func_801A39A0(void) {
 }
@@ -612,7 +647,10 @@ INCLUDE_ASM("asm/ovl/effect_248/nonmatchings/effect_248", func_801A62C4);
 
 INCLUDE_ASM("asm/ovl/effect_248/nonmatchings/effect_248", func_801A62FC);
 
-INCLUDE_ASM("asm/ovl/effect_248/nonmatchings/effect_248", func_801A6328);
+void func_801A6328(void) {
+
+    D_801C8CF0 = (s16 *)((u8 *)D_801C8CF0 + D_801C8CF0[1]);
+}
 
 INCLUDE_ASM("asm/ovl/effect_248/nonmatchings/effect_248", func_801A6348);
 
@@ -655,9 +693,14 @@ void func_801A6CB0(void) {
 
 INCLUDE_ASM("asm/ovl/effect_248/nonmatchings/effect_248", func_801A6CB8);
 
-INCLUDE_ASM("asm/ovl/effect_248/nonmatchings/effect_248", func_801A6E70);
+void func_801A6E70(void) {
+    D_801C8CF0++;
+}
 
-INCLUDE_ASM("asm/ovl/effect_248/nonmatchings/effect_248", func_801A6E88);
+void func_801A6E88(void) {
+
+    D_801C8CF0 = (s16 *)((u8 *)D_801C8CF0 + D_801C8CF0[1]);
+}
 
 INCLUDE_ASM("asm/ovl/effect_248/nonmatchings/effect_248", func_801A6EA8);
 
@@ -665,9 +708,13 @@ INCLUDE_ASM("asm/ovl/effect_248/nonmatchings/effect_248", func_801A6F10);
 
 INCLUDE_ASM("asm/ovl/effect_248/nonmatchings/effect_248", func_801A6F6C);
 
-INCLUDE_ASM("asm/ovl/effect_248/nonmatchings/effect_248", func_801A6FAC);
+void func_801A6FAC(void) {
+    D_801C8CF0 += 2;
+}
 
-INCLUDE_ASM("asm/ovl/effect_248/nonmatchings/effect_248", func_801A6FC4);
+void func_801A6FC4(void) {
+    D_801C8CF0 += 2;
+}
 
 INCLUDE_ASM("asm/ovl/effect_248/nonmatchings/effect_248", func_801A6FDC);
 
@@ -689,7 +736,9 @@ void func_801A7184(void) {
 
 INCLUDE_ASM("asm/ovl/effect_248/nonmatchings/effect_248", func_801A718C);
 
-INCLUDE_ASM("asm/ovl/effect_248/nonmatchings/effect_248", func_801A7234);
+void func_801A7234(void) {
+    D_801C8CF0++;
+}
 
 INCLUDE_ASM("asm/ovl/effect_248/nonmatchings/effect_248", func_801A724C);
 
@@ -738,7 +787,9 @@ INCLUDE_ASM("asm/ovl/effect_248/nonmatchings/effect_248", func_801A7CDC);
 
 INCLUDE_ASM("asm/ovl/effect_248/nonmatchings/effect_248", func_801A7D18);
 
-INCLUDE_ASM("asm/ovl/effect_248/nonmatchings/effect_248", func_801A7EE0);
+void func_801A7EE0(void) {
+    D_801C9BB8 = 0;
+}
 
 INCLUDE_ASM("asm/ovl/effect_248/nonmatchings/effect_248", func_801A7EEC);
 
@@ -758,7 +809,9 @@ INCLUDE_ASM("asm/ovl/effect_248/nonmatchings/effect_248", func_801A81E4);
 
 INCLUDE_ASM("asm/ovl/effect_248/nonmatchings/effect_248", func_801A825C);
 
-INCLUDE_ASM("asm/ovl/effect_248/nonmatchings/effect_248", func_801A82BC);
+void func_801A82BC(void) {
+    D_801C8CF0 += 2;
+}
 
 INCLUDE_ASM("asm/ovl/effect_248/nonmatchings/effect_248", func_801A82D4);
 
@@ -784,7 +837,9 @@ INCLUDE_ASM("asm/ovl/effect_248/nonmatchings/effect_248", func_801A8708);
 
 INCLUDE_ASM("asm/ovl/effect_248/nonmatchings/effect_248", func_801A8824);
 
-INCLUDE_ASM("asm/ovl/effect_248/nonmatchings/effect_248", func_801A88D0);
+void func_801A88D0(void) {
+    D_801C8CF0 += 2;
+}
 
 INCLUDE_ASM("asm/ovl/effect_248/nonmatchings/effect_248", func_801A88E8);
 
@@ -799,7 +854,9 @@ INCLUDE_ASM("asm/ovl/effect_248/nonmatchings/effect_248", func_801A8A84);
 void func_801A8AE4(void) {
 }
 
-INCLUDE_ASM("asm/ovl/effect_248/nonmatchings/effect_248", func_801A8AEC);
+void func_801A8AEC(void) {
+    D_801C8CF0++;
+}
 
 INCLUDE_ASM("asm/ovl/effect_248/nonmatchings/effect_248", func_801A8B04);
 
@@ -925,11 +982,20 @@ INCLUDE_ASM("asm/ovl/effect_248/nonmatchings/effect_248", func_801AAF00);
 
 INCLUDE_ASM("asm/ovl/effect_248/nonmatchings/effect_248", func_801AAF28);
 
-INCLUDE_ASM("asm/ovl/effect_248/nonmatchings/effect_248", func_801AAF50);
+void func_801AAF50(void) {
+    func_801A10EC(D_801C8CD4->unk42);
+    D_801C8CF0++;
+}
 
-INCLUDE_ASM("asm/ovl/effect_248/nonmatchings/effect_248", func_801AAF8C);
+void func_801AAF8C(void) {
+    func_801A10EC(D_801C8CD4->unk42);
+    D_801C8CF0++;
+}
 
-INCLUDE_ASM("asm/ovl/effect_248/nonmatchings/effect_248", func_801AAFC8);
+void func_801AAFC8(void) {
+    func_801A114C(D_801C8CD4->unk42);
+    D_801C8CF0++;
+}
 
 INCLUDE_ASM("asm/ovl/effect_248/nonmatchings/effect_248", func_801AB004);
 
@@ -1027,7 +1093,9 @@ INCLUDE_ASM("asm/ovl/effect_248/nonmatchings/effect_248", func_801AC15C);
 
 INCLUDE_ASM("asm/ovl/effect_248/nonmatchings/effect_248", func_801AC23C);
 
-INCLUDE_ASM("asm/ovl/effect_248/nonmatchings/effect_248", func_801AC2CC);
+void func_801AC2CC(void) {
+    D_801C8CF0 += 2;
+}
 
 INCLUDE_ASM("asm/ovl/effect_248/nonmatchings/effect_248", func_801AC2E4);
 
@@ -1132,7 +1200,9 @@ INCLUDE_ASM("asm/ovl/effect_248/nonmatchings/effect_248", func_801ADCE0);
 
 INCLUDE_ASM("asm/ovl/effect_248/nonmatchings/effect_248", func_801ADD38);
 
-INCLUDE_ASM("asm/ovl/effect_248/nonmatchings/effect_248", func_801ADD90);
+void func_801ADD90(void) {
+    D_801C8CF0 += 2;
+}
 
 INCLUDE_ASM("asm/ovl/effect_248/nonmatchings/effect_248", func_801ADDA8);
 
