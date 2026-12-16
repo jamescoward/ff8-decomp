@@ -36,9 +36,10 @@ Usage:
     python3 tools/agent/pi_pilot.py --batch N [--lane L] [--max-minutes M] [same options, no --key]
 
 A batch prints a table of results and writes permuter/_pi/batch-<time>.json. A change to a
-header is verified against every built binary that includes it. A commit that touches a
-header every effect overlay includes is also marked "shared header": the effect overlays
-outside EFFECTS aren't built, so the run still needs make verify EFFECTS=all before it ends.
+header is verified against every built binary that includes it. When it touches a header
+every effect overlay includes, the driver first splits the effect overlays that have no asm
+yet and builds all of them (EFFECTS=all), so the overlays outside EFFECTS are verified too;
+workers may not split. Such a commit is marked "shared header" in the batch table.
 
 A function pick.py marks "gp_scratch" can't match. For one of those the worker writes a
 guarded NON_MATCHING block instead (agent/worker.md, "A $gp scratchpad function"), and
@@ -55,7 +56,17 @@ Exit status: 0 matched (or, for gp_scratch and port_c, an accepted NON_MATCHING 
 HEAD or added a stash) or a file under original/. After 3 nothing is reverted: a person, or
 the orchestrator, has to put the repository back.
 
-A round also fails if it raises the number of compiler warnings in any file that was rebuilt.
+A round also fails if it raises the number of compiler warnings in any file that was rebuilt,
+or if a modern compiler (clang -Wreturn-type -Wuninitialized) warns about a function the
+change wrote or rewrote and the base didn't have that warning. Warnings in functions the
+change left as they were don't count.
+
+A .c file may declare a function that its owner's header declares too only when including
+the header breaks another function's match; lint lets such a prototype through when a comment
+on its line says so, and the driver checks it by building once with the header included.
+
+A worker that reports `result: blocked` (only a person can decide how to go on) ends the
+function: it is recorded as skipped, with the worker's reason, instead of using more rounds.
 
 --no-review skips the reviewer, so it can't be combined with --commit or --batch.
 
@@ -77,6 +88,7 @@ import shutil
 import signal
 import subprocess
 import sys
+import tempfile
 import time
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
@@ -124,7 +136,9 @@ PORT_C_DIFF_RUNS = 12
 
 
 def run(cmd, **kw):
-    return subprocess.run(cmd, cwd=ROOT, text=True, **kw)
+    kw.setdefault("cwd", ROOT)
+    kw.setdefault("text", True)
+    return subprocess.run(cmd, **kw)
 
 
 def descendants(pid):
@@ -260,12 +274,57 @@ def affected(item, paths):
     return sorted(binaries), sorted(sources)
 
 
+def default_effects():
+    """The effect overlays the Makefile builds by default (its EFFECTS line)."""
+    m = re.search(r"^EFFECTS \?=(.*)$", open(os.path.join(ROOT, "Makefile")).read(), re.M)
+    return set(m.group(1).split()) if m else set()
+
+
+def all_effects():
+    """Every effect overlay config/ff8.yaml lists."""
+    text = open(os.path.join(ROOT, "config", "ff8.yaml")).read()
+    return re.findall(r"^- name: (effect_\d+)\s*$", text, re.M)
+
+
+_ALL_EFFECTS_BUILT = []
+
+
+def build_all_effects():
+    """Split every effect overlay that has no asm yet and build them all once from the tree
+    without the change, so that their objects' .dep files exist and a change to a header they
+    include is verified against every one of them, not only those in EFFECTS. Workers may not
+    split, so the driver does it. Returns a problem, or None."""
+    if _ALL_EFFECTS_BUILT:
+        return None
+    for overlay in all_effects():
+        if not os.path.isdir(os.path.join(ROOT, "asm", "ovl", overlay)):
+            r = run(["make", "split-" + overlay], stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+            if r.returncode:
+                return "make split-%s failed:\n%s" % (overlay, "\n".join(r.stdout.splitlines()[-15:]))
+    print("  the change touches a header every effect overlay includes; building all of them "
+          "once without it", flush=True)
+    saved = snapshot()
+    restore({})
+    r = run(["make", "-j%d" % (os.cpu_count() or 2), "--output-sync=target", "build",
+             "EFFECTS=all"], stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+    restore(saved)
+    if r.returncode:
+        return ("make build EFFECTS=all failed on the tree without the change, so the effect "
+                "overlays outside EFFECTS can't be checked:\n%s" %
+                "\n".join(r.stdout.splitlines()[-15:]))
+    _ALL_EFFECTS_BUILT.append(True)
+    return None
+
+
 def build(binaries, sources, target="verify", flags=()):
     """Rebuild `sources` and make `target` for each binary. Returns (exit status, output)."""
     for source in sources:
         full = os.path.join(ROOT, source)
         if os.path.exists(full):
             os.utime(full)
+    defaults = default_effects()
+    if any(b.startswith("effect_") and b not in defaults for b in binaries):
+        flags = list(flags) + ["EFFECTS=all"]
     if "main" in binaries or len(binaries) > WIDE_BUILD:
         cmd = ["make", "-j2", "--output-sync=target", target]
     else:
@@ -290,50 +349,100 @@ def warning_counts(output):
 HOST_WARNING_RE = re.compile(r"^(\S+?):(\d+):\d+: warning: (.*)$", re.M)
 
 
-def host_warnings(path, text=None):
+def host_warnings(path, root=ROOT):
     """What a modern compiler says about missing returns and variables used before they are
     set, as [(line, message)]. The PS1 compiler doesn't warn about either, and a native build
-    of such code behaves differently from the original. `text` replaces the file's contents,
-    to ask about another version of it. Returns None when clang isn't installed."""
+    of such code behaves differently from the original. `root` is the tree to compile `path`
+    and its headers from. Returns None when clang isn't installed."""
     if not shutil.which("clang"):
         return None
     cmd = ["clang", "-target", "mipsel-unknown-linux-gnu", "-std=gnu89", "-fsyntax-only",
            "-DPERMUTER", "-nostdinc", "-Iinclude", "-Wno-everything", "-Wreturn-type",
            "-Wuninitialized", "-Wsometimes-uninitialized", "-ferror-limit=0"]
     m = re.match(r"(effect_\d+)", os.path.basename(path))
-    if m and os.path.isdir(os.path.join(ROOT, "include", "effect", "params", m.group(1))):
+    if m and os.path.isdir(os.path.join(root, "include", "effect", "params", m.group(1))):
         cmd.append("-Iinclude/effect/params/" + m.group(1))
     found = []
     for define in ([], ["-DNON_MATCHING"]):
-        if text is None:
-            r = run(cmd + define + [path], capture_output=True)
-        else:
-            r = run(cmd + define + ["-x", "c", "-"], input=text, capture_output=True)
+        r = run(cmd + define + [path], capture_output=True, cwd=root)
         for _, line, message in HOST_WARNING_RE.findall(r.stderr):
             if (int(line), message) not in found:
                 found.append((int(line), message))
     return found
 
 
+FUNCTION_START_RE = re.compile(r"^[A-Za-z_][\w \t\*]*?\b(\w+)\s*\([^;]*$")
+
+
+def function_at(lines, n):
+    """(name, text) of the function definition that holds line n (1-based), or None. A
+    definition starts at column 0 and ends at the first "}" at column 0 after it."""
+    if not 0 < n <= len(lines):
+        return None
+    end = n - 1
+    while end < len(lines) and not lines[end].startswith("}"):
+        end += 1
+    i = end - 1
+    while i >= 0 and not lines[i].startswith("}"):
+        m = FUNCTION_START_RE.match(lines[i])
+        if m:
+            return m.group(1), "\n".join(lines[i:end + 1])
+        i -= 1
+    return None
+
+
+def function_texts(lines):
+    """name -> text of every function definition in the file."""
+    out = {}
+    for n, line in enumerate(lines, 1):
+        if line.startswith("}"):
+            found = function_at(lines, n)
+            if found:
+                out.setdefault(found[0], found[1])
+    return out
+
+
 def new_host_warnings(paths):
-    """The host compiler's warnings the change adds to the C files in `paths`, leaving out a
-    line that carries a comment (which is where the code says the original does this too)."""
+    """The host compiler's warnings the change adds to the C files in `paths`. A warning
+    counts only in a function the change wrote or rewrote: one in a function whose text is the
+    same before the change was there already. That holds even when the base didn't report it,
+    because one error in a file (a type that clashes with a header, say) stops clang from
+    looking at any function after it, and a change that fixes such an error uncovers warnings
+    that were always there. The base is compiled from its own tree, headers included. A line
+    that carries a comment (where the code says the original does this too) is left out."""
     out = []
-    for path in paths:
-        full = os.path.join(ROOT, path)
-        if not (path.startswith("src/") and path.endswith(".c") and os.path.exists(full)):
-            continue
-        now = host_warnings(path)
-        if not now:
-            continue
-        old = run(["git", "show", "HEAD:" + path], capture_output=True)
-        before = [m for _, m in host_warnings(path, old.stdout) or []] if old.returncode == 0 else []
-        lines = open(full, errors="replace").read().splitlines()
-        for line, message in now:
-            if message in before:
-                before.remove(message)
-            elif not re.search(r"//|/\*", lines[line - 1] if line <= len(lines) else ""):
+    base_root = None
+    try:
+        for path in paths:
+            full = os.path.join(ROOT, path)
+            if not (path.startswith("src/") and path.endswith(".c") and os.path.exists(full)):
+                continue
+            now = host_warnings(path)
+            if not now:
+                continue
+            old = run(["git", "show", "HEAD:" + path], capture_output=True)
+            if old.returncode == 0 and base_root is None:
+                base_root = tempfile.mkdtemp(prefix="pi_pilot_base_")
+                archive = run(["git", "archive", "--format=tar", "HEAD", "include", "src"],
+                              capture_output=True, text=False)
+                run(["tar", "-x", "-C", base_root], input=archive.stdout, text=False)
+            before = ([m for _, m in host_warnings(path, base_root) or []]
+                      if old.returncode == 0 else [])
+            lines = open(full, errors="replace").read().splitlines()
+            old_functions = function_texts(old.stdout.splitlines()) if old.returncode == 0 else {}
+            for line, message in now:
+                if message in before:
+                    before.remove(message)
+                    continue
+                if re.search(r"//|/\*", lines[line - 1] if line <= len(lines) else ""):
+                    continue
+                found = function_at(lines, line)
+                if found and old_functions.get(found[0]) == found[1]:
+                    continue
                 out.append("%s:%d: %s" % (path, line, message))
+    finally:
+        if base_root:
+            shutil.rmtree(base_root, ignore_errors=True)
     return out
 
 
@@ -625,6 +734,44 @@ def warning_baseline(binaries, sources, baselines):
     return baselines[key]
 
 
+def kept_prototype_problems(item):
+    """A .c file may declare a function its owner's header already declares only when
+    including that header breaks the match (lint lets such a prototype through when a comment
+    on its line says so). Check the claim: build once with the header included and those
+    prototypes removed. If that still matches, the header can be included."""
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import lint
+    lint._SOURCES.clear()
+    problems = []
+    for path, (added, _) in sorted(lint.changes("HEAD").items()):
+        full = os.path.join(ROOT, path)
+        if not (path.startswith("src/") and path.endswith(".c") and os.path.exists(full)):
+            continue
+        for header, names in sorted(lint.kept_local_prototypes(path, added).items()):
+            text = open(full).read()
+            lines = [l for l in text.splitlines(True)
+                     if not any(re.match(r"[A-Za-z_][^(;]*\b%s\s*\([^;{]*\)\s*;" % n, l)
+                                for n in names)]
+            last = max((i for i, l in enumerate(lines) if l.startswith("#include")), default=-1)
+            lines.insert(last + 1, '#include "%s"\n' % header[len("include/"):])
+            binaries, sources = affected(item, [path])
+            try:
+                with open(full, "w") as f:
+                    f.write("".join(lines))
+                code, _ = build(binaries, sources)
+            finally:
+                with open(full, "w") as f:
+                    f.write(text)
+            build(binaries, sources)
+            if code == 0:
+                problems.append("%s declares %s itself, saying %s can't be included, but with "
+                                "that header included instead it still builds and matches. "
+                                "Include the header and delete the prototypes." %
+                                (path, ", ".join(names), header))
+    lint._SOURCES.clear()
+    return problems
+
+
 def check_match(item, baselines):
     """Mechanical checks. Returns (problems, whether the change is a NON_MATCHING block);
     the list is empty when everything passes.
@@ -638,6 +785,11 @@ def check_match(item, baselines):
     if lint.returncode:
         problems.append("lint errors:\n" + lint.stdout)
 
+    if any(SHARED_HEADERS.search(p) for p in changed_paths()):
+        problem = build_all_effects()
+        if problem:
+            problems.append(problem)
+            return problems, False
     binaries, sources = affected(item, changed_paths())
     before = warning_baseline(binaries, sources, baselines)
     code, output = build(binaries, sources)
@@ -705,6 +857,7 @@ def check_match(item, baselines):
         problems.append("the portability checks found new problems; fix them in the C, as each "
                         "check's docstring in tools/portability/ says:\n%s" %
                         "\n".join(l for l in port.stdout.splitlines() if not l.startswith("not found")))
+    problems += kept_prototype_problems(item)
     after = warning_counts(output)
     worse = sorted(path for path in after if after[path] > before.get(path, 0))
     if worse:
@@ -920,7 +1073,7 @@ def attempt(item, args, model, hint, deadline):
     """One driver run on one function: up to args.rounds pi rounds, each checked and, if it
     passes, reviewed. Reverts a change that doesn't pass, except after a git change.
 
-    Returns a dict: outcome (matched, nonmatching, stuck, error or git), note, costs, the
+    Returns a dict: outcome (matched, nonmatching, stuck, blocked, error or git), note, costs, the
     number of review rejections and lint failures, pi's last report, and git state before.
     """
     os.makedirs(LOG_DIR, exist_ok=True)
@@ -968,6 +1121,12 @@ def attempt(item, args, model, hint, deadline):
             break
         if originals_stamp() != originals:
             res["outcome"], res["note"] = "git", "pi changed a file under original/ in round %d" % n
+            break
+        if report.get("result", "").split()[:1] == ["blocked"]:
+            # Only a person can unblock it (agent/worker.md, Report), so more rounds won't help.
+            res["outcome"] = "blocked"
+            res["note"] = "blocked in round %d: %s" % (n, report.get("where_stuck", "") or
+                                                       "no reason given")
             break
 
         problems = check_scope(agent_files)
@@ -1164,12 +1323,15 @@ def do_function(item, args, tries, deadline, save):
         return summary
 
     report = last["report"]
+    status = last["outcome"]
     if last["outcome"] in ("matched", "nonmatching"):
         summary["sha"], summary["shared_header"] = commit(item, last["outcome"])
         note = report.get("purpose", "") or last["note"]
+    elif last["outcome"] == "blocked":
+        status, note = "skipped", "for a person: " + last["note"]
     else:
         note = report.get("where_stuck", "") or last["note"]
-    record(item, last["outcome"], args.model, len(results), summary["best_diff"], note,
+    record(item, status, args.model, len(results), summary["best_diff"], note,
            bool(args.hint))
     cost = "cost: pi $%.4f, review $%.4f" % (summary["pi_cost"], summary["review_cost"])
     extra = []
@@ -1297,14 +1459,14 @@ def main():
     if s["sha"]:
         print("Committed as %s." % s["sha"])
     if s["shared_header"]:
-        print("The commit touches a header every effect overlay includes. Every built binary "
-              "that includes it was verified; the overlays outside EFFECTS were not, so run "
-              "make split EFFECTS=all && make verify EFFECTS=all before the run ends.")
-    elif s["outcome"] in ("matched", "nonmatching"):
+        print("The commit touches a header every effect overlay includes; every effect "
+              "overlay was split, built and verified with it.")
+    elif s["outcome"] in ("matched", "nonmatching") and not s["sha"]:
         print("The change is in the working tree, not committed. Review `git diff`.")
     if args.record and not args.commit:
-        record(item, s["outcome"], args.model, s["tries"], s["best_diff"], s["note"],
-               bool(args.hint))
+        blocked = s["outcome"] == "blocked"
+        record(item, "skipped" if blocked else s["outcome"], args.model, s["tries"],
+               s["best_diff"], ("for a person: " if blocked else "") + s["note"], bool(args.hint))
     return 0 if s["outcome"] in ("matched", "nonmatching") else 1
 
 

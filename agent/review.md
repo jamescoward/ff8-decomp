@@ -28,10 +28,15 @@ a port can build on.
    `.s` and `.inc` files and everything under `original/` are never touched.
 6. If the change touches a header that the effect overlays include (`include/battle.h`,
    `include/effect.h`, `include/battle/*.h`, `include/effect/lib/*.h`, `include/common.h`),
-   the driver has verified the overlays that are built. The ones outside `EFFECTS` are not,
-   so split every effect overlay and build them all before the run ends:
-   `make split EFFECTS=all && make verify EFFECTS=all`.
-   Every binary must report Match. This takes about ten minutes.
+   the driver splits every effect overlay that has no asm yet and builds them all
+   (`EFFECTS=all`), so every binary that includes the header is verified, the overlays outside
+   `EFFECTS` too. Every binary must report Match.
+7. `clang -Wreturn-type -Wuninitialized` adds no warning to a function the change wrote or
+   rewrote. Warnings in functions the change left as they were don't count.
+8. A prototype in a `.c` file for a function whose owner's header declares it is allowed only
+   when it is exactly the header's, a comment on its line says including the header breaks
+   another function's match, and the driver's build with the header included instead fails
+   or mismatches.
 
 ## Judgement (read the diff)
 
@@ -57,6 +62,9 @@ Reject, and send back to the worker with the reason, when you see:
   offset visible (`unk1A`). Union members may name the shape of the data (`word`, `sv`).
 - Private structs placed next to the function instead of at the top of the file.
 - `void *` or `s32` in a new prototype where the callee's asm shows a struct or pointer type.
+- A second declaration of something a header already declares, `include/effect/lib/*.h`
+  included. The one exception is the prototype of mechanical check 8: check that its comment
+  names the function whose match the header breaks.
 - A function that other files call (in C or still in asm) without its prototype in its own
   file's header. Lint catches the usual case; check the ones it can't see, such as a function
   only reached through a pointer table in C.

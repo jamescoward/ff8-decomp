@@ -488,8 +488,32 @@ def has_prototype(text, name):
     return bool(re.search(r"\b%s\s*\([^;{]*\)\s*;" % re.escape(name), text, re.S))
 
 
+C_TYPE_WORDS = {"void", "char", "short", "int", "long", "signed", "unsigned", "float", "double",
+                "const", "volatile", "struct", "union", "enum"}
+
+
+def signature(text, name):
+    """The return and parameter types of the first prototype of `name` in `text`, without
+    parameter names or spacing, or None."""
+    m = re.search(r"(?:^|[;}\n])\s*(?:extern\s+)?([\w \t\*]*?)\b%s\s*\(([^;{]*)\)\s*;"
+                  % re.escape(name), text, re.S)
+    if m is None:
+        return None
+    params = []
+    for param in m.group(2).split(","):
+        words = re.findall(r"\w+|\*", param)
+        if len(words) > 1 and re.match(r"[A-Za-z_]", words[-1]) and words[-1] not in C_TYPE_WORDS:
+            words = words[:-1]
+        params.append(" ".join(words))
+    return " ".join(re.findall(r"\w+|\*", m.group(1))), tuple(params)
+
+
 def local_prototype_findings(src):
-    """A prototype in a .c file for a function another file defines and declares in its header."""
+    """A prototype in a .c file for a function another file defines and declares in its header.
+    Yields (start, end, message, header, kept): kept is True when the line carries a comment
+    and the prototype agrees with the header's, which is how a file declares what it needs
+    when including the owner's header would break another function's match (AGENTS.md, keep
+    the match and say which rule and why). The driver checks that claim by building."""
     owners = binaries_of(src.path) or []
     for m in PROTOTYPE_RE.finditer(src.bare):
         name = m.group(1)
@@ -498,10 +522,34 @@ def local_prototype_findings(src):
             if owner is None or owner == src.path:
                 continue
             header = "include/" + owner[len("src/"):-len(".c")] + ".h"
-            if has_prototype(read(header) or "", name):
-                yield m.start(), m.end(), ("%s is already declared in %s; include that header "
-                                           "instead of declaring it again" % (name, header))
+            text = read(header) or ""
+            if has_prototype(text, name):
+                ours = Source(src.path, src.raw[m.start():m.end()]).bare
+                line = src.raw[src.starts[src.line(m.end() - 1) - 1]:].split("\n", 1)[0]
+                kept = (bool(re.search(r"//|/\*", line)) and
+                        signature(ours, name) == signature(blank(text, True)[0], name))
+                if kept:
+                    msg = ("%s is declared in %s too; the comment says including that header "
+                           "would break the match, and the driver checks that by building "
+                           "with it" % (name, header))
+                else:
+                    msg = ("%s is already declared in %s; include that header instead of "
+                           "declaring it again. If including it breaks another function's "
+                           "match, keep this prototype exactly as the header has it and say "
+                           "so in a comment on the line" % (name, header))
+                yield m.start(), m.end(), msg, header, kept
                 break
+
+
+def kept_local_prototypes(path, added=None):
+    """{header: [names]} for the prototypes in `path` that lint lets stand because including
+    their owner's header is said to break the match; only those on `added` lines, if given."""
+    src = source(path)
+    out = {}
+    for start, end, msg, header, kept in local_prototype_findings(src) if src else []:
+        if kept and (added is None or any(n in added for n in src.lines(start, end))):
+            out.setdefault(header, []).append(PROTOTYPE_RE.match(src.bare, start).group(1))
+    return out
 
 
 def asm_layout(folder):
@@ -662,9 +710,9 @@ def check_source(src, added, errors, warnings, defined):
     if gotos > GOTO_LIMIT and added is not None:
         warnings.append((src.path, 0, "%d new gotos" % gotos))
     if src.path.startswith("src/") and src.path.endswith(".c"):
-        for start, end, msg in local_prototype_findings(src):
+        for start, end, msg, _, kept in local_prototype_findings(src):
             if hit(start, end):
-                errors.append((src.path, src.line(start), msg))
+                (warnings if kept else errors).append((src.path, src.line(start), msg))
         if "/psxsdk/" not in src.path:
             for m in DEFINITION_RE.finditer(src.bare):
                 if hit(m.start(), m.end()):

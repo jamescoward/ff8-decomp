@@ -187,13 +187,19 @@ the run log and pass `--no-survey` to `pick.py next`.
      so a worker can't read the disc or GitHub keys;
    - after each round checks scope (new files too, and that nothing under `original/`
      changed), lint, `make verify-<binary>` for every binary built from a file the change
-     touches, the warning count of every file that was rebuilt and
+     touches (when that is a header every effect overlay includes, it first splits and
+     builds every effect overlay, so the ones outside `EFFECTS` are verified too), the
+     warning count of every file that was rebuilt, the modern compiler's warnings in the
+     functions the change wrote, a build with the owner's header included for any prototype
+     a file declares again because that header is said to break the match, and
      `tools/portability/run.py`, reads from the built object whether the function is C
      now, has Opus review a passing change, and sends anything that fails back to pi;
    - commits what passes, one commit per function, and records every function in
      `agent/state/<binary>.json` and as a row of your run's log, `agent/runs/<your branch>.md`,
      with its cost. It reverts what
-     doesn't pass.
+     doesn't pass. A function the worker reports `blocked` (only a person can decide how to
+     go on) gets no more rounds: it is recorded as `skipped`, its note starting "for a
+     person:". List those in the pull request.
 
    It ends with a table of the functions and a `cost:` line, and writes
    `permuter/_pi/batch-<time>.json`. Exit status 0 means the batch ended normally.
