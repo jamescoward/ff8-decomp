@@ -18,11 +18,17 @@ typedef struct {
     int x, y, triangle, facing;   /* where the player stands in the field */
     int entrance, vehicle;        /* world map: the place the player comes out of, and on what */
     int battle;                   /* the encounter's id */
+    int seed;                     /* what rand starts from */
 } PortScenario;
 
 extern PortScenario port_scenario;
 
+/* The fixture set size bytes of the game's at p, in psx_ram. */
+void port_scenario_set(const void *p, unsigned int size);
 /* The game's main has applied the fixture and is about to enter its mode. */
 void port_scenario_started(void);
+
+/* The BIOS's srand, which the game's rand reads (port/sdk/libc.c). */
+void port_rand_seed(unsigned int seed);
 
 #endif

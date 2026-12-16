@@ -16,16 +16,22 @@
 
 #include "port_scenario.h"
 
-#define PORT_SCENARIO_SET(lvalue, value)       \
-    do {                                       \
-        if ((value) != PORT_SCENARIO_UNSET) {  \
-            (lvalue) = (value);                \
-        }                                      \
+/* Set a variable of the game's, and tell the runtime, which lists what a fixture set for the
+ * emulator (--scenario-pokes). */
+#define PORT_SCENARIO_SET(lvalue, value)                    \
+    do {                                                    \
+        if ((value) != PORT_SCENARIO_UNSET) {               \
+            (lvalue) = (value);                             \
+            port_scenario_set(&(lvalue), sizeof(lvalue));   \
+        }                                                   \
     } while (0)
 
 static void port_scenario_apply(void) {
     if (port_scenario.kind == PORT_SCENARIO_NONE) {
         return;
+    }
+    if (port_scenario.seed != PORT_SCENARIO_UNSET) {
+        port_rand_seed(port_scenario.seed);
     }
     PORT_SCENARIO_SET(g_curFieldId, port_scenario.field);
     PORT_SCENARIO_SET(g_fieldContext.position_x, port_scenario.x);
@@ -34,18 +40,18 @@ static void port_scenario_apply(void) {
     PORT_SCENARIO_SET(g_fieldContext.facingDirection, port_scenario.facing);
     switch (port_scenario.kind) {
     case PORT_SCENARIO_WORLD:
-        g_gameMode = GAME_MODE_WORLD;
-        g_previousGameMode = GAME_MODE_FIELD;
+        PORT_SCENARIO_SET(g_gameMode, GAME_MODE_WORLD);
+        PORT_SCENARIO_SET(g_previousGameMode, GAME_MODE_FIELD);
         PORT_SCENARIO_SET(g_worldTransfer.param.entrance.entranceIndex, port_scenario.entrance);
         PORT_SCENARIO_SET(g_worldTransfer.vehicle, port_scenario.vehicle);
         PORT_SCENARIO_SET(g_worldTransfer.param.entrance.facingDirection, port_scenario.facing);
         break;
     case PORT_SCENARIO_BATTLE:
-        g_gameMode = GAME_MODE_BATTLE;
-        g_previousGameMode = GAME_MODE_WORLD;
-        g_worldTransfer.mode = WORLD_EXIT_TO_BATTLE;
-        g_worldTransfer.param.battle.sceneLow = port_scenario.battle & 0xFF;
-        g_worldTransfer.param.battle.sceneHigh = port_scenario.battle >> 8;
+        PORT_SCENARIO_SET(g_gameMode, GAME_MODE_BATTLE);
+        PORT_SCENARIO_SET(g_previousGameMode, GAME_MODE_WORLD);
+        PORT_SCENARIO_SET(g_worldTransfer.mode, WORLD_EXIT_TO_BATTLE);
+        PORT_SCENARIO_SET(g_worldTransfer.param.battle.sceneLow, port_scenario.battle & 0xFF);
+        PORT_SCENARIO_SET(g_worldTransfer.param.battle.sceneHigh, port_scenario.battle >> 8);
         break;
     }
     port_scenario_started();

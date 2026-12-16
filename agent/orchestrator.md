@@ -123,8 +123,8 @@ Note the commit you started from (`git rev-parse HEAD`).
 Getting the native port running comes before everything else, so the run works on what the
 port needs next. Build the port for the host, so `pick.py` knows the functions its link needs
 (`build/port/host/missing.txt`, see `port/README.md`). Every lane builds it. Only the `core`
-lane then runs it from the disc and records where it stops; the other lanes use the trace
-already on `main`, so two lanes never commit `agent/traces/host_boot.txt`:
+lane then runs it from the disc and records where it stops; the other lanes use the traces
+already on `main`, so two lanes never commit `agent/traces/host_*.txt`:
 
 ```
 make -f port/Makefile -j8 port-host
@@ -139,8 +139,19 @@ The boot's intro loops until a button is pressed, so the run presses one for a s
 then Cross, which chooses NEW GAME. The opening movie plays for about five minutes before the
 first field draws, hence the seven-minute run.
 
-`host_trace.py` writes `agent/traces/host_boot.txt`: the functions with no C the program
-reached, in order. `pick.py` offers those first, then the other traced functions, then the rest
+The world map and the battle don't come up in that run, so trace them from their scenario
+fixtures too (`port/scenarios/`, `port/README.md`), which start the program in each:
+
+```
+for mode in world battle; do
+    python3 port/tools/host_trace.py --disc "$disc" --seconds 120 \
+        --out agent/traces/host_$mode.txt -- --scenario port/scenarios/$mode.txt
+done
+```
+
+`host_trace.py` writes `agent/traces/host_boot.txt` and the two fixtures' traces: the functions
+with no C the program reached, in order. `pick.py` offers those first (the boot's, then a function
+from each fixture in turn), then the other traced functions, then the rest
 of the link's list (together, "the port's path"), and only then the rest of the backlog. Write
 the first function in that file, and how the program ended, in the run log: it is the port's
 progress from one run to the next. Commit the trace with your records in Finish. If a
@@ -312,8 +323,8 @@ Never run two drivers at once in one session. Other lanes run in sessions of the
    function in `agent/traces/host_boot.txt` and how the host program ended (step 2), the
    number `pick.py stats --lane <lane>` gives for "functions on the port's path with no C", and
    how many of this run's functions were on the port's path. Commit the files this run changed
-   under `agent/state/`, your run log and, in the `core` lane, `agent/traces/host_boot.txt`
-   together, staged by name ("Update agent state").
+   under `agent/state/`, your run log and, in the `core` lane, `agent/traces/host_boot.txt`,
+   `host_world.txt` and `host_battle.txt` together, staged by name ("Update agent state").
 3. `git -c push.negotiate=true push -u origin <your branch>`.
 4. Open a pull request from your branch to `main`, titled "Agent work <lane> <date>", not as a
    draft. Use the GitHub tools the session has (the GitHub MCP pull request tools, or

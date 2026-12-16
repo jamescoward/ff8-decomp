@@ -1,0 +1,26 @@
+# Differences from the PS1 expected in field.txt up to the field's frame 300, on top of
+# port/config/ram_diff.txt (port/tools/ram_compare.py, docs/port-plan.md task C8).
+
+D_800D5EA0 # the scanline the frame's drawing was started at (VSync(1)): a clock
+g_curFieldSfx+0x4-0x8 # the scanline the frame's drawing finished at, which the field's DrawSync callback stores. The callback is code the split keeps as data (D_800982F0), so the port has none, and PSY-Z never calls one (docs/port-requests.md R21). Nothing reads the word
+D_800706A0+0x8-0xC@0x18x8 # each draw point's shimmer offset, picked with the play time's vblank counter (g_secondTicker)
+D_800C6DA0+0x84-0x88@0x88x8 # each draw point's two colour bytes, picked with the same counter
+
+# A script word with no argument gives its handler whatever the register $v1 held on the PS1, and
+# 0 in the port (func_80037B7C, docs/port-requests.md R22). The third actor's script runs such a
+# word in the first frame, and its handler keeps the value in the actor's field_0x1FC.
+0x800920F4-0x800920F8 # the third actor's field_0x1FC: 0xFF on the PS1, 0 in the port
+
+# func_800A1CFC passes func_800A736C and func_800A7224 a vector of three halfwords from its
+# stack, and they copy four, so the fourth is whatever the stack held: 0 on the PS1 here, other
+# values in the port (docs/port-requests.md R15). These are the copies in the field's models.
+0x80123ED8-0x80123EDC # the padding after a model's position
+0x80123F70-0x80123F74 # the same, in the copy the model keeps to see a change
+0x801318BC-0x801318C0 # the padding after a model's position
+0x8013908C-0x80139090 # the padding after a model's position
+0x80139094-0x80139098 # the padding after a model's angles
+0x80140398-0x8014039C # the padding after a model's position
+0x801403A0-0x801403A4 # the padding after a model's angles
+0x801478F8-0x801478FC # the padding after a model's position
+0x80147900-0x80147904 # the padding after a model's angles
+0x80147990-0x80147994 # the same, in the copy the model keeps to see a change

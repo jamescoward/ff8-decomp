@@ -1,0 +1,114 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-3.0-or-later
+"""Run a scenario fixture in the host program and in the PS1 emulator, and compare their main RAM
+at the same frame of the game (docs/port-plan.md task C8).
+
+    ram_compare.py --disc DISC.cue [--frame N] [--seconds N] [--out build/port/ram]
+                   [--program build/port/host/ff8] [--all] FIXTURE
+
+Needs the emulator (bash tools/emu/setup.sh) and the disc as a .cue, which is what it reads.
+
+1. The host program runs the fixture and writes psx_ram at the start of frame N of the fixture's
+   mode (--ram-at, default 300), and the variables the fixture set (--scenario-pokes).
+2. The emulator boots the disc, starts a new game the same way, sets the same variables, and
+   writes its RAM when it reaches the same frame (tools/emu/scenario.lua). Frames are counted
+   by the calls of a function the mode makes once a frame, since the PS1 takes more vblanks
+   to load than the port does.
+3. port/tools/ram_diff.py compares the two, with port/config/ram_diff.txt and the file beside
+   the fixture (NAME.ram_diff.txt) as the differences that are expected.
+
+Exits 1 when a difference is not explained. Everything it writes holds game data and stays in
+build/.
+"""
+import argparse
+import os
+import re
+import subprocess
+import sys
+
+ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
+EMU = os.path.join(ROOT, "emu", "squashfs-root", "usr", "bin", "pcsx-redux")
+
+# For each kind of fixture: the overlay the mode runs in, and the function it calls first thing
+# in each frame, where the port's build has port_scenario_frame() (port/config/patches.txt).
+MARKS = {"field": ("field", "func_80099180")}
+
+
+def kind_of(fixture):
+    for line in open(fixture):
+        m = re.match(r"kind=(\w+)", line)
+        if m:
+            return m.group(1)
+    sys.exit("%s has no kind= line" % fixture)
+
+
+def run(cmd, log_path, seconds, env=None, cwd=ROOT):
+    with open(log_path, "wb") as log:
+        try:
+            return subprocess.run(cmd, cwd=cwd, env=env, stdout=log, stderr=subprocess.STDOUT,
+                                  timeout=seconds).returncode
+        except subprocess.TimeoutExpired:
+            return None
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    ap.add_argument("--disc", required=True)
+    ap.add_argument("--frame", type=int, default=300)
+    ap.add_argument("--seconds", type=int, default=600)
+    ap.add_argument("--out", default=os.path.join(ROOT, "build", "port", "ram"))
+    ap.add_argument("--program", default=os.path.join(ROOT, "build", "port", "host", "ff8"))
+    ap.add_argument("--all", action="store_true", help="list the expected differences too")
+    ap.add_argument("fixture")
+    args = ap.parse_args()
+
+    fixture, disc, out = os.path.abspath(args.fixture), os.path.abspath(args.disc), os.path.abspath(args.out)
+    kind = kind_of(fixture)
+    if kind not in MARKS:
+        sys.exit("no frame to count in a %s yet: the mode needs a port_scenario_frame() call and an "
+                 "entry in MARKS" % kind)
+    if not os.path.exists(EMU):
+        sys.exit("no emulator: bash tools/emu/setup.sh")
+    binary, mark = MARKS[kind]
+    name = os.path.splitext(os.path.basename(fixture))[0]
+    os.makedirs(out, exist_ok=True)
+    path = lambda suffix: os.path.join(out, name + suffix)  # noqa: E731
+    for suffix in (".port.bin", ".emu.bin", ".pokes"):
+        if os.path.exists(path(suffix)):
+            os.remove(path(suffix))
+
+    status = run([args.program, "--disc", disc, "--scenario", fixture, "--scenario-pokes", path(".pokes"),
+                  "--ram-at", "%d:%s" % (args.frame, path(".port.bin"))], path(".port.log"), args.seconds)
+    if status != 0 or not os.path.exists(path(".port.bin")):
+        sys.stdout.write(open(path(".port.log"), errors="replace").read()[-2000:])
+        sys.exit("the host program didn't reach frame %d of %s (%s)" % (
+            args.frame, name, "still running" if status is None else "status %d" % status))
+
+    signature = subprocess.check_output(
+        [sys.executable, os.path.join(ROOT, "tools", "emu", "sigs.py"), binary, "--only", mark],
+        universal_newlines=True).strip()
+    if not signature:
+        sys.exit("tools/emu/sigs.py doesn't know %s in %s" % (mark, binary))
+    env = dict(os.environ, EMU_SCENARIO=path(".pokes"), EMU_MARK=signature,
+               EMU_RAM_AT="%d:%s" % (args.frame, path(".emu.bin")))
+    run([EMU, "-no-ui", "-safe", "-testmode", "-noupdate", "-softgpu",
+         "-memcard1=" + os.path.join(out, "card.mcd"), "-iso", disc, "-run", "-interpreter", "-debugger",
+         "-dofile", os.path.join(ROOT, "tools", "emu", "scenario.lua")], path(".emu.log"), args.seconds, env, out)
+    if not os.path.exists(path(".emu.bin")):
+        sys.stdout.write(open(path(".emu.log"), errors="replace").read()[-2000:])
+        sys.exit("the emulator didn't reach frame %d of %s" % (args.frame, name))
+
+    explained = [os.path.join(ROOT, "port", "config", "ram_diff.txt")]
+    own = os.path.splitext(fixture)[0] + ".ram_diff.txt"
+    if os.path.exists(own):
+        explained.append(own)
+    print("%s, frame %d of the %s:" % (os.path.relpath(fixture), args.frame, kind), flush=True)
+    return subprocess.call(
+        [sys.executable, os.path.join(ROOT, "port", "tools", "ram_diff.py"), "--port", path(".port.bin"),
+         "--emu", path(".emu.bin"), "--program", args.program,
+         "--linkinfo", os.path.join(os.path.dirname(args.program), "gen", "linkinfo.json"),
+         "--binaries", binary, "--explained"] + explained + (["--all"] if args.all else []))
+
+
+if __name__ == "__main__":
+    sys.exit(main())

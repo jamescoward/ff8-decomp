@@ -16,7 +16,8 @@ Order follows the port: getting the native port running comes before
 everything else. Functions on the port's path come first, wherever they are:
 those seen running in the game (every file in agent/traces/ lists functions a
 traced run called: the emulator's runs from tools/emu, and the host program's
-own run, host_boot.txt, which port/tools/host_trace.py writes), then those
+own runs, host_boot.txt and one for each scenario fixture, which
+port/tools/host_trace.py writes), then those
 the native port's link needs (build/port/host/missing.txt, which `make
 port-host` writes, lists every asm function that C calls; see
 port/README.md; those in effect overlays count only when traced, since the port
@@ -312,15 +313,27 @@ def traced():
 
 
 def host_order():
-    """Map (binary, function) to its place in agent/traces/host_boot.txt, the order the
-    host program reached functions with no C (port/tools/host_trace.py)."""
+    """Map (binary, function) to its place in the host program's traces, the order it
+    reached functions with no C (port/tools/host_trace.py): agent/traces/host_boot.txt,
+    then the scenario fixtures' traces (the other host_*.txt), a function from each in turn,
+    so each mode's next missing function comes before any mode's second."""
+    traces = []
+    if os.path.isdir(TRACES):
+        names = sorted(fn for fn in os.listdir(TRACES) if fn.startswith("host_") and fn.endswith(".txt"))
+        for fn in [os.path.basename(HOST_TRACE)] + [fn for fn in names if fn != os.path.basename(HOST_TRACE)]:
+            if fn not in names:
+                continue
+            rows = []
+            for line in open(os.path.join(TRACES, fn)):
+                parts = line.split()
+                if len(parts) == 3 and not line.startswith("#"):
+                    rows.append((parts[0], parts[1]))
+            traces.append(rows)
     order = {}
-    if not os.path.exists(HOST_TRACE):
-        return order
-    for line in open(HOST_TRACE):
-        parts = line.split()
-        if len(parts) == 3 and not line.startswith("#"):
-            order.setdefault((parts[0], parts[1]), len(order))
+    for i in range(max([len(rows) for rows in traces] + [0])):
+        for rows in traces:
+            if i < len(rows):
+                order.setdefault(rows[i], len(order))
     return order
 
 

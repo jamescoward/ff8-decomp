@@ -15,6 +15,7 @@
  *   entrance=       world: the place the player comes out of, an index into wm2field.tbl
  *   vehicle=        world: what the player is on or in
  *   battle=ID       battle: the encounter, met on the world map
+ *   seed=N          what the game's rand starts from (the BIOS's srand)
  *
  * Numbers are decimal or 0x hex. A key left out keeps the game's own value. Blank lines and
  * lines starting with # are skipped.
@@ -25,7 +26,7 @@
 
 PortScenario port_scenario = {
     PORT_SCENARIO_NONE,  PORT_SCENARIO_UNSET, PORT_SCENARIO_UNSET, PORT_SCENARIO_UNSET, PORT_SCENARIO_UNSET,
-    PORT_SCENARIO_UNSET, PORT_SCENARIO_UNSET, PORT_SCENARIO_UNSET, PORT_SCENARIO_UNSET,
+    PORT_SCENARIO_UNSET, PORT_SCENARIO_UNSET, PORT_SCENARIO_UNSET, PORT_SCENARIO_UNSET, PORT_SCENARIO_UNSET,
 };
 
 static int started;
@@ -41,6 +42,7 @@ static const struct {
     {"y", &port_scenario.y},               {"triangle", &port_scenario.triangle},
     {"facing", &port_scenario.facing},     {"entrance", &port_scenario.entrance},
     {"vehicle", &port_scenario.vehicle},   {"battle", &port_scenario.battle},
+    {"seed", &port_scenario.seed},
 };
 
 /* A whole decimal or 0x number, with an optional minus sign. Returns 0 when s isn't one. */
@@ -133,7 +135,77 @@ unsigned int port_scenario_title_pad(void) {
     return title_vblanks++ % 32 < 4 ? 0x0040 : 0;
 }
 
+/* --- what the fixture changed, and psx_ram at a frame of the game (task C8) ---------------------- */
+
+static FILE *pokes;
+
+#define MAX_RAM_DUMPS 8
+static struct {
+    unsigned int frame;
+    const char *path;
+} ram_dumps[MAX_RAM_DUMPS];
+static unsigned int nram_dumps, ram_dump_step, game_frames;
+
+/* The file lists what the emulator needs to start the same scenario (tools/emu/scenario.lua):
+ * "seed N", and "ADDRESS HEXBYTES" with the PS1's address for each variable the fixture set. */
+void port_scenario_write_pokes(const char *path) {
+    pokes = fopen(path, "w");
+    if (!pokes) {
+        port_fatal("can't write %s", path);
+    }
+}
+
+int port_scenario_ram_at(unsigned int frame, const char *path) {
+    if (nram_dumps == MAX_RAM_DUMPS || frame == 0 || (nram_dumps && frame <= ram_dumps[nram_dumps - 1].frame)) {
+        return -1;
+    }
+    ram_dumps[nram_dumps].frame = frame;
+    ram_dumps[nram_dumps].path = path;
+    nram_dumps++;
+    return 0;
+}
+
+void port_scenario_set(const void *p, unsigned int size) {
+    const unsigned char *bytes = p;
+    unsigned int i;
+    if (bytes < psx_ram || bytes + size > psx_ram + PSX_RAM_SIZE) {
+        port_fatal("a scenario set %u bytes at %p, outside psx_ram", size, p);
+    }
+    if (pokes) {
+        fprintf(pokes, "%08X ", 0x80000000u + (unsigned int)(bytes - psx_ram));
+        for (i = 0; i < size; i++) {
+            fprintf(pokes, "%02x", bytes[i]);
+        }
+        fputc('\n', pokes);
+    }
+}
+
 void port_scenario_started(void) {
     started = 1;
     port_log("scenario: %s started, %u vblanks after the game\n", kind_names[port_scenario.kind], title_vblanks);
+    if (pokes) {
+        if (port_scenario.seed != PORT_SCENARIO_UNSET) {
+            fprintf(pokes, "seed %u\n", (unsigned int)port_scenario.seed);
+        }
+        if (fclose(pokes) != 0) {
+            port_fatal("can't write the scenario's pokes");
+        }
+        pokes = NULL;
+    }
+}
+
+void port_scenario_frame(void) {
+    FILE *f;
+    if (!started || ram_dump_step == nram_dumps || ++game_frames != ram_dumps[ram_dump_step].frame) {
+        return;
+    }
+    f = fopen(ram_dumps[ram_dump_step].path, "wb");
+    if (!f || fwrite(psx_ram, 1, PSX_RAM_SIZE, f) != PSX_RAM_SIZE || fclose(f) != 0) {
+        port_fatal("can't write %s", ram_dumps[ram_dump_step].path);
+    }
+    port_log("scenario: psx_ram at the start of frame %u written to %s\n", game_frames, ram_dumps[ram_dump_step].path);
+    if (++ram_dump_step == nram_dumps) {
+        port_log("scenario: stopping after the last --ram-at\n");
+        plat_exit(0);
+    }
 }

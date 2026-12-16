@@ -201,6 +201,18 @@ jobs:
           .venv/bin/python3 port/tools/scenario_check.py --disc "$disc" port/scenarios/field.txt
           .venv/bin/python3 port/tools/scenario_check.py --disc "$disc" --allow-missing port/scenarios/world.txt port/scenarios/battle.txt || true
 
+      # Task C8: the field fixture's RAM at frame 300 against the emulator's, with every
+      # difference explained (port/config/ram_diff.txt, port/scenarios/field.ram_diff.txt). The
+      # emulator is a download: when it can't be had, this is skipped with a warning instead of
+      # failing every pull request. The RAM images hold game data and stay in build/.
+      - name: The field fixture's RAM matches the emulator's
+        run: |
+          if ! bash tools/emu/setup.sh; then
+            echo "::warning::the emulator couldn't be set up, so the RAM comparison didn't run"
+            exit 0
+          fi
+          .venv/bin/python3 port/tools/ram_compare.py --disc "$(ls rom/*.cue | head -n 1)" port/scenarios/field.txt
+
       - name: Portability checks
         run: .venv/bin/python3 tools/portability/run.py
 

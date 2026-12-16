@@ -2,3 +2,4 @@
 kind=world
 entrance=0
 vehicle=0
+seed=1

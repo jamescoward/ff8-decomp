@@ -61,3 +61,6 @@ int psyq_rand(void) {
     rand_next = rand_next * 0x41C64E6Du + 0x3039u;
     return (int)((rand_next >> 16) & 0x7FFF);
 }
+
+/* A scenario fixture's seed= (port/runtime/scenario.c): what the BIOS's srand would set. */
+void port_rand_seed(unsigned int seed) { rand_next = seed; }
