@@ -63,6 +63,8 @@ extern void func_800D0814(s32 arg0, s32 arg1);
 
 void func_800D11D4(s32 a0);
 
+s32 func_800D1344(void);
+
 void func_800D0760(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 
 void func_800D0D54(BattleGfx *arg0, s32 arg1, u8 *arg2, u32 arg3);

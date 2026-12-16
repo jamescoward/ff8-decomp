@@ -85,6 +85,14 @@ s32 func_800DB140(u32 arg0, s32 arg1, s32 arg2, s32 arg3);
 
 s32 func_800DB248(void);
 
+u16 func_800DB280(void);
+
+void func_800DBC88(s32 a0);
+
+void func_800DC75C(s32 a0, u8 a1, u8 a2, s32 a3, s32 a4, s32 a5);
+
+void func_800DC8B8(s32 a0, s32 a1, s32 a2, s32 a3, s32 arg5, s32 arg6);
+
 s32 func_800DBF84(s32 a0, s32 a1);
 
 void func_800DA984(func_800DA984_buf_entry *arg0, s32 *arg1, u16 arg2, u16 arg3);
