@@ -1933,7 +1933,69 @@ void func_800B34B0(void) {
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object9", func_800B3534);
 
+#ifdef NON_MATCHING
+void func_800B3574(void *dst, void *src, s32 size) {
+    u32 *dstWords;
+    u32 *srcWords;
+    u8 *dstBytes;
+    u8 *srcBytes;
+    u32 remaining;
+    u32 word0;
+    u32 word1;
+    u32 word2;
+    u32 word3;
+
+    remaining = size;
+    if (dst < src) {
+        dstWords = dst;
+        srcWords = src;
+        while (remaining >= 16) {
+            word0 = srcWords[0];
+            word1 = srcWords[1];
+            word2 = srcWords[2];
+            word3 = srcWords[3];
+            dstWords[0] = word0;
+            dstWords[1] = word1;
+            dstWords[2] = word2;
+            dstWords[3] = word3;
+            dstWords += 4;
+            srcWords += 4;
+            remaining -= 16;
+        }
+        dstBytes = (u8 *)dstWords;
+        srcBytes = (u8 *)srcWords;
+        while (remaining != 0) {
+            remaining--;
+            *dstBytes++ = *srcBytes++;
+        }
+    } else {
+        // The regions may overlap with dst above src, so this copies from the end.
+        dstWords = (u32 *)((u8 *)dst + remaining);
+        srcWords = (u32 *)((u8 *)src + remaining);
+        while (remaining >= 16) {
+            word0 = srcWords[-1];
+            word1 = srcWords[-2];
+            word2 = srcWords[-3];
+            word3 = srcWords[-4];
+            dstWords[-1] = word0;
+            dstWords[-2] = word1;
+            dstWords[-3] = word2;
+            dstWords[-4] = word3;
+            srcWords -= 4;
+            dstWords -= 4;
+            remaining -= 16;
+        }
+        dstBytes = (u8 *)dstWords;
+        srcBytes = (u8 *)srcWords;
+        while (remaining != 0) {
+            remaining--;
+            *--dstBytes = *--srcBytes;
+        }
+    }
+}
+#else
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object9", func_800B3574);
+#endif
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object9", func_800B3650);
 
