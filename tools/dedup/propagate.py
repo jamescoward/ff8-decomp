@@ -439,6 +439,10 @@ def bring_globals(body, names, src_path, dst_path, effect, declared, target_text
     old_of = {}
     for old, new in names.items():
         old_of.setdefault(new, old)
+    # An overlay at the same addresses keeps the source's names.
+    for _, text in texts[1:]:
+        for name in re.findall(r"^extern\b[^;(]*?\b(\w+)\s*(?:\[[^\]]*\])?\s*;", strip_comments(text), re.M):
+            old_of.setdefault(name, name)
     used = set(re.findall(r"(?<!->)(?<!\.)\b([A-Za-z_]\w*)\b(?!\s*\()", body.split("{", 1)[1]))
     out = []
     for new in sorted(used & set(old_of)):
@@ -481,6 +485,23 @@ def bring_globals(body, names, src_path, dst_path, effect, declared, target_text
         if missing and where.endswith(".h"):
             return "the declaration of %s needs %s" % (old, ", ".join(sorted(missing)))
         out.append({"path": path, "name": new, "text": text, "includes": includes})
+    # A view named after a symbol (func_801A2EC4_scratch) that the body uses.
+    body_words = set(re.findall(r"\b([A-Za-z_]\w*)\b", body))
+    for where, text in texts:
+        for t in re.findall(r"\}\s*(\w+)\s*;", strip_comments(text)):
+            new = rename(t)
+            if new == t or new not in body_words or new in declared or declared_in(new, target_text) \
+                    or any(d["name"] == new or (d["text"] or "").find("} %s;" % new) >= 0 for d in out):
+                continue
+            if any(declared_in(new, open(h, errors="replace").read()) for h in overlay_headers(effect)):
+                return "the type %s already exists in %s" % (new, effect)
+            found = find_typedef(t, [(where, text)])
+            path = dst_path if where.endswith(".c") else own_header(dst_path)
+            text_new = rename(found)
+            includes, missing = decl_includes(text_new, declared if path.endswith(".c") else set(), [])
+            if missing:
+                return "the type %s needs %s" % (new, ", ".join(sorted(missing)))
+            out.insert(0, {"path": path, "name": new, "text": text_new, "includes": includes})
     # Flags and constants the source defines for itself.
     words = set(re.findall(r"\b([A-Z_][A-Z0-9_]*)\b", body.split("{", 1)[1]))
     for where, text in texts:
