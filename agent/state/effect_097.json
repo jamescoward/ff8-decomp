@@ -6,5 +6,15 @@
   ],
   "status": "skipped",
   "updated": "2026-12-16"
+ },
+ "asm/ovl/effect_097/nonmatchings/effect_097_A944/func_8019C4E4": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "It sets the s16 at offset 0x164 of the struct that D_801C9EF8 points to back to 0. func_8019C6F4 passes its address as a callback, in a path that first stores a value to that same field 0x164."
+  ],
+  "status": "matched",
+  "updated": "2026-12-16"
  }
 }

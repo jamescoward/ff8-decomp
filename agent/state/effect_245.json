@@ -1,0 +1,32 @@
+{
+ "asm/ovl/effect_245/nonmatchings/effect_245/func_801A3410": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Reads the three s16 fields at offsets 0x52, 0x56 and 0x5A of the record D_801CCF78 points to, and copies them into the three consecutive s16 fields at 0x8C, 0x8E and 0x90 of the same record. Many functions in effect_245 call it (func_801A8D5C, func_801A9328, func_801AA0D0, func_801AC924 and others)."
+  ],
+  "status": "matched",
+  "updated": "2026-12-16"
+ },
+ "asm/ovl/effect_245/nonmatchings/effect_245/func_801A64F4": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Moves the s16 pointer D_801CCF7C forward by a byte offset that it reads from its own second halfword (D_801CCF7C[1]). This looks like a relative jump in a script or command stream."
+  ],
+  "status": "matched",
+  "updated": "2026-12-16"
+ },
+ "asm/ovl/effect_245/nonmatchings/effect_245/func_801AB0B4": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "The function reads the byte at offset 0x42 of the record that D_801CCF60 points to and passes it to func_801A10EC. Then it moves the s16 script pointer D_801CCF7C forward by one entry (2 bytes)."
+  ],
+  "status": "matched",
+  "updated": "2026-12-16"
+ }
+}

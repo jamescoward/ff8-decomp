@@ -122,7 +122,26 @@ INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A1030);
 
 INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A10EC);
 
-INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A114C);
+void func_801A114C(s32 arg0) {
+    s32 i;
+    u8 val;
+    u8 *list;
+
+    i = 0;
+    list = D_801CD008;
+    // A while (1) loop lets gcc load 0xFF once before the loop, which the original doesn't do.
+loop:
+    val = list[i];
+    if (val == 0xFF) {
+        list[i] = arg0;
+        return;
+    }
+    if ((val & 0x7F) == arg0) {
+        return;
+    }
+    i++;
+    goto loop;
+}
 
 INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A1188);
 
@@ -705,7 +724,16 @@ INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A6218);
 
 INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A62DC);
 
-INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A6490);
+void func_801A6490(void) {
+    D_801CCF5C_Struct_Unk44 *unk44;
+
+    unk44 = D_801CCF5C->unk44;
+    unk44->unk0 = 0;
+    D_801CCF7C = NULL;
+    D_801CCF60->unk3E = D_801CCF5C->unk24;
+    unk44->unk30 = 0;
+    unk44->unk8 = 0;
+}
 
 void func_801A64C8(void) {
     D_801CCF60->unk3E = (D_801CCF60->unk4A >> 8) << 7;
@@ -732,7 +760,11 @@ void func_801A6898(void) {
     D_801CCF7C++;
 }
 
-INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A68C8);
+void func_801A68C8(void) {
+    D_801CCF5C->unk44->unk37 = 3;
+    D_801CCF78->unkB6 = D_801CCF7C[1];
+    D_801CCF7C += 2;
+}
 
 INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A6900);
 
@@ -1111,7 +1143,10 @@ void func_801AAE50(void) {
 
 INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801AAE7C);
 
-INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801AAEC4);
+void func_801AAEC4(void) {
+    func_801AADFC();
+    D_801CCF78->unk1E = D_801CCF60->unk4A >> 12;
+}
 
 void func_801AAEFC(void) {
     func_801AADFC();

@@ -39,6 +39,16 @@
   "status": "matched",
   "updated": "2026-12-16"
  },
+ "asm/ovl/effect_045/nonmatchings/effect_045_1D44/func_801A27AC": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "The function picks one of three handlers (func_801A272C, func_801A2784, func_801A27A4) by the entity's pc byte and calls it. It then adds 1 to unk038.vz unless D_801D0D60 is set, and adds 1 to unk024. If EFFECT_FLAG_STOP is set and wait is 0, it calls effectReleaseWait and returns 2; in every other case it returns 0."
+  ],
+  "status": "matched",
+  "updated": "2026-12-16"
+ },
  "asm/ovl/effect_045/nonmatchings/effect_045_5784/func_801A5938": {
   "attempts": 0,
   "notes": [
