@@ -932,7 +932,38 @@ s32 func_800BEC1C(s32 kind) {
     return 0;
 }
 
-INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object10", func_800BEC60);
+void func_800BEC60(u8 *arg0) {
+    SVECTOR diff;
+    VECTOR sq;
+    u32 best;
+    u32 dist;
+    s32 i;
+    s32 j;
+    ActorRecord *rec;
+    TrackEntry *entry;
+
+    rec = D_800DD6A8;
+    // Written as (arg0 + i)[2] because arg0[i + 2] swaps the operands of the address add.
+    for (i = 0; (arg0 + i)[2] != 0xFF && i < 2; i++, rec++) {
+        best = -1;
+        entry = rec->unk18;
+        for (j = 0; j < rec->unk02; j++, entry++) {
+            if (entry->unk30 == 1) {
+                diff.vx = D_800C9770[0].vx - entry->screen.vx;
+                diff.vy = D_800C9770[0].vy - entry->screen.vy;
+                diff.vz = D_800C9770[0].vz - entry->screen.vz;
+                gte_ldsv(&diff);
+                gte_SQR(0);
+                gte_stlvnl(&sq);
+                dist = sq.vx + sq.vy + sq.vz;
+                if (dist < best) {
+                    best = dist;
+                }
+            }
+        }
+        rec->unk20 = best;
+    }
+}
 
 /**
  * @brief Search g_gameState array for an active entry with type 0xA2.

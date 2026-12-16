@@ -1,18 +1,34 @@
 #include "common.h"
 #include "psxsdk/libetc.h"
 #include "psxsdk/libgpu.h"
+#include "psxsdk/libgte.h"
 #include "gamestate.h"
 #include "input/gamepad.h"
 #include "input/vibration.h"
 #include "ui/icon.h"
 #include "ui/window.h"
 #include "world/we_object11.h"
+#include "world/we_object10.h"
 
 INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object11", func_800BF80C);
 INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object11", func_800BFBFC);
 INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object11", func_800BFCC0);
 INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object11", func_800BFD10);
-INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object11", func_800BFFEC);
+void func_800BFFEC(void) {
+    s32 i;
+
+    for (i = 0; i < 64; i++) {
+        D_800E1D58[i] = 0;
+    }
+    for (i = 0; i < 32; i++) {
+        D_800DDB00[i] = NULL;
+    }
+    SetFarColor(0, 60, 120);
+    SetFogFar(0x800, 0x200);
+    SetFogNear(0x200, 0x200);
+    SetColorMatrix(&D_800C5DB8);
+    SetLightMatrix(&D_800C5DD8);
+}
 INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object11", func_800C0084);
 INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object11", func_800C0154);
 INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object11", func_800C0224);

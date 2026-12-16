@@ -15,7 +15,7 @@
  * current buffer.
  */
 typedef struct StreamState {
-    u8 *volatile *buffers;       /* 0x00: NULL-terminated array of destination buffers (slots are volatile pointers) */
+    /** 0x00 */ u8 *volatile *volatile buffers; // Pointer and slots are volatile so a wait loop rereads them.
     u32 pad_04;
     volatile s32 blocksPerBuf;   /* 0x08: blocks to read into each buffer (reload for remaining) */
     u32 pad_0C;
@@ -28,6 +28,10 @@ typedef struct StreamState {
     volatile u8 status;          /* 0x25: status flag (0 idle, 2 error/done) */
 } StreamState;
 
+#define STREAM_STATUS_0 0
+#define STREAM_STATUS_1 1
+#define STREAM_STATUS_2 2
+
 extern StreamState D_800E3E70;
 extern void (*D_800E3E60)(s32, void *);
 extern u8   D_800987C0;
@@ -36,7 +40,7 @@ extern void func_80047C3C(u8 *msg);
 
 /* Advance the streaming pipeline one tick. Returns the controller's status:
    0 while idle, -1 on error, otherwise the pending block count. */
-extern s32 func_800C4558(s32 mode, s32 *out);
+extern s32 func_800C4558(s32 arg0, s32 *arg1);
 /* Stream one @p len -byte record from @p src through the staging buffer
    @p buf. Returns 0 while the transfer is still in flight. */
 extern s32 func_800C4480(s32 src, s32 len, u32 *buf);
