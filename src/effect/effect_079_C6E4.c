@@ -5,6 +5,11 @@
 #include "common.h"
 #include "effect/effect_079_C6E4.h"
 #include "effect.h"
+#include "memcard.h"
+#include "effect/lib/bankclear.h"
+#include "effect/lib/drawscript.h"
+
+extern u8 D_801EA36C;
 
 INCLUDE_ASM("asm/ovl/effect_079/nonmatchings/effect_079_C6E4", func_801AC6E4);
 
@@ -118,7 +123,16 @@ INCLUDE_ASM("asm/ovl/effect_079/nonmatchings/effect_079_C6E4", func_801AE9AC);
 
 INCLUDE_ASM("asm/ovl/effect_079/nonmatchings/effect_079_C6E4", func_801AEA4C);
 
-INCLUDE_ASM("asm/ovl/effect_079/nonmatchings/effect_079_C6E4", func_801AEAFC);
+static void func_801AEAFC(EffectEntity *entity) {
+    EffectDrawScript *script = (EffectDrawScript *)entity;
+
+    if (entity->unk024 >= script->stopFrame) {
+
+        ((void (*)())effectDrawScriptStart)();
+        effectDrawScriptRun(script);
+        entity->pc++;
+    }
+}
 
 INCLUDE_ASM("asm/ovl/effect_079/nonmatchings/effect_079_C6E4", func_801AEB58);
 
@@ -343,7 +357,9 @@ void func_801B2CD0(void) {
 
 INCLUDE_ASM("asm/ovl/effect_079/nonmatchings/effect_079_C6E4", func_801B2CD8);
 
-INCLUDE_ASM("asm/ovl/effect_079/nonmatchings/effect_079_C6E4", func_801B2D98);
+void func_801B2D98(void) {
+    D_801EA36C = VERSION_USA;
+}
 
 static void func_801B2DA8(EffectEntity *entity) {
     entity->pc++;

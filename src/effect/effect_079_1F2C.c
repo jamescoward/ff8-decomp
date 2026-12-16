@@ -3,6 +3,7 @@
  * @brief Griever Death
  */
 #include "common.h"
+#include "effect/effect_079_1F2C.h"
 
 INCLUDE_ASM("asm/ovl/effect_079/nonmatchings/effect_079_1F2C", func_801A1F2C);
 
