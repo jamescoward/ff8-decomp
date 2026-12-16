@@ -1,4 +1,14 @@
 {
+ "asm/ovl/effect_292/nonmatchings/effect_292/func_801A1C88": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Unless flag EFFECT_EMIT_UNK2000 is set, it sets the vertex pointer to just after the stream header. It then moves the stream cursor by the stream's first word and sets the GTE far colour from the prim's RGB. After that it goes through eight primitive-group builders in order (func_801A0020 to func_801A1840): each one runs when its count word at the cursor is non-zero, otherwise the cursor just steps past that word. It returns the updated primitive list head, and func_801A2274 calls it."
+  ],
+  "status": "matched",
+  "updated": "2026-12-16"
+ },
  "asm/ovl/effect_292/nonmatchings/effect_292_20E0/func_801A20E0": {
   "attempts": 1,
   "best_diff": 0,
