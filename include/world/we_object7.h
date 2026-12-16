@@ -14,6 +14,8 @@ typedef struct {
 
 /* File-private world data. */
 extern u8 *D_800C96C8;
+extern D_800DC9B8_Struct D_800DCAC8;
+extern s32 D_800DCAD8;
 
 /* func_8009D8A8 is defined in we_object2; func_800A5DC8 is main-binary.
  * Caller-local prototypes. */

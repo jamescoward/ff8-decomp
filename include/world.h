@@ -288,6 +288,20 @@ extern CVECTOR        D_800DB0D0[3];    /**< Map-view HUD palette (copied from D
                                                @note func_800A8400 also sums stop 0's channels to
                                                centre the location-name banner; that use is not
                                                understood. */
+
+typedef struct {
+    /** 0x00 */ s32 unk0;
+    /** 0x04 */ s32 unk4;
+    /** 0x08 */ s32 unk8;
+    /** 0x0C */ u16 unkC;
+    /** 0x0E */ u8 unkE;
+    /** 0x0F */ u8 unkF;
+} D_800DC9B8_Struct;
+
+extern D_800DC9B8_Struct D_800DC9B8[];
+extern u8 D_800DCAB8;
+extern u8 D_800DCAB9;
+extern s8 D_800DCABA;
 /** Per-slot message/section key block. A slot holds @c WORLD_SLOT_NONE when
     it is unclaimed; @c func_800A610C also returns that when no section
     qualifies. */

@@ -296,7 +296,39 @@ s32 func_800B85DC(s16 *out) {
     return result;
 }
 
-INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object7", func_800B881C);
+void func_800B881C(void) {
+    D_800DC9B8_Struct rec;
+    GlyphQuery query;
+    VECTOR unused; // the stack layout only matches with it
+    D_800DC9B8_Struct *p;
+    CmdDesc *desc;
+    s32 type;
+    s32 i;
+
+    p = &rec;
+    D_800DCAB8 = 3;
+    D_800DCAB9 = 0;
+    D_800DCAD8 = 0;
+    // The first three fields are stored through p: writing them directly to rec
+    // lets gcc forward them into query and drop three instructions. Writing the
+    // other fields through p changes the registers gcc allocates for rec and query.
+    p->unk0 = D_800C9868.vx;
+    p->unk4 = D_800C9868.vz;
+    p->unk8 = -D_800C9868.vy;
+    rec.unkC = D_800C977A;
+    D_800DCABA = -1;
+    query.pos.vx = rec.unk0;
+    query.pos.vy = rec.unk4;
+    query.pos.vz = rec.unk8;
+    query.buf.angle = worldPosToCell(&query.pos, &query.buf.proj);
+    desc = glyphAt(&query, NULL);
+    type = desc->type;
+    rec.unkE = type < 6;
+    for (i = 0; i < 16; i++) {
+        D_800DC9B8[i] = rec;
+    }
+    D_800DCAC8 = rec;
+}
 
 INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object7", func_800B893C);
 
