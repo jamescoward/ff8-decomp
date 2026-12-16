@@ -4,9 +4,6 @@
 #include "world/we_object10.h"
 #include "psxsdk/libc.h"
 
-#define FUNC_800AEEB0_LIST_LEN 64
-#define FUNC_800AEEB0_LIST_END 0xFF
-
 extern SlotEntry D_800C5B5C[];
 extern u8 D_800D243F;
 
@@ -316,12 +313,12 @@ void func_800AEEB0(WorldFlags *arg0, D_800D2290_Struct *arg1, D_800D2130_Struct 
 
     D_800DD668 = 0;
     outIndex = 0;
-    for (i = 0; i < FUNC_800AEEB0_LIST_LEN; i++) {
+    for (i = 0; i < 64; i++) {
         kind = arg0->unk6[i];
-        if (kind == FUNC_800AEEB0_LIST_END) {
+        if (kind == 0xFF) {
             return;
         }
-        if (kind < D_800C5968_KIND_COUNT) {
+        if (kind < 64) {
             arg3[D_800DD668] = kind;
             signedKind = (s8)kind; // The signed copy is only for the match; kind is below 64.
             for (j = 0; j < D_800DD668; j++) {
@@ -330,8 +327,8 @@ void func_800AEEB0(WorldFlags *arg0, D_800D2290_Struct *arg1, D_800D2130_Struct 
                     goto next;
                 }
             }
-            for (j = 0; j < D_800C5968_ENTRY_COUNT; j++) {
-                if (D_800C5968[signedKind][j] == D_800C5968_EMPTY) {
+            for (j = 0; j < 4; j++) {
+                if (D_800C5968[signedKind][j] == -1) {
                     break;
                 }
                 arg1[outIndex].unk0 = D_800C5928[D_800C5968[signedKind][j]].unk0;

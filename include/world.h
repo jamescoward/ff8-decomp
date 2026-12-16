@@ -197,10 +197,6 @@ typedef struct {
     /* 0x02 */ u16 unk2;
 } D_800D2290_Struct;
 
-#define D_800C5968_KIND_COUNT 64
-#define D_800C5968_ENTRY_COUNT 4
-#define D_800C5968_EMPTY -1
-
 /* world globals (we_object7) */
 extern s32 D_800C4D2C;
 extern s32 D_800C4D40;
@@ -241,7 +237,7 @@ extern s32 D_800C5D54;
 extern u8 *D_800C976C;
 extern ST_D_800C5984 D_800C5984[];
 extern D_800C5928_Struct D_800C5928[];
-extern s8 D_800C5968[D_800C5968_KIND_COUNT][D_800C5968_ENTRY_COUNT];
+extern s8 D_800C5968[64][4];
 extern D_800D2130_Struct D_800D2130[];
 extern D_800D2290_Struct D_800D2290[];
 extern u8 D_800DD668;
