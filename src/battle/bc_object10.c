@@ -132,6 +132,8 @@ s32 func_800B4BAC(func_800B4E54_handler *arg0);
 #define D_800F02F4_FLAG_2000 0x2000
 
 extern func_800B2A84_List *D_800EF72C;
+extern s32 D_800EF734;
+extern s32 D_800EF7E8;
 extern u16 *D_800EF728;
 extern RECT D_800E3D68;
 extern u8 D_800E3D2C[];
@@ -168,7 +170,6 @@ extern func_800B7C48_entry *D_800F0288;
 extern s32 D_800F02F0;
 extern s16 D_800F02E8;
 extern s8 D_800F02EC;
-extern s16 D_800F1A1C;
 
 static s32 func_800B8314(void);
 void func_800B7D58(s16 *arg0, s16 *arg1, float *arg2, s32 arg3);
@@ -1054,7 +1055,24 @@ void func_800B64E0(void) {
     }
 }
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object10", func_800B650C);
+void func_800B650C(void) {
+    s32 i;
+    u8 *byte;
+
+    D_800EF72C = NULL;
+    D_800EF734 = 0;
+    for (i = 0; i < 4; i++) {
+        D_800EF738[i].unk001_0 = 0;
+        D_800EF738[i].unk001_1 = 0;
+        D_800EF738[i].unk001_2 = 0;
+        D_800EF738[i].unk018 = D_800EF738[i].unk004;
+        D_800EF738[i].level = 0;
+        // The match needs the address in a local: a direct store shares the entry's base register.
+        byte = &D_800EF738[i].unk021;
+        *byte = 0;
+    }
+    D_800EF7E8 = 0;
+}
 
 s32 func_800B6584(func_800B6764_handler *arg0) {
     func_800B6764_arg0 *entry;
