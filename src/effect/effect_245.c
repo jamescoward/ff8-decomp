@@ -3,6 +3,7 @@
  * @brief BGH251F2 3rd Turret Exploding
  */
 #include "common.h"
+#include "effect/effect_245.h"
 
 INCLUDE_ASM("asm/ovl/effect_245/nonmatchings/effect_245", func_801A0000);
 
@@ -186,7 +187,16 @@ INCLUDE_ASM("asm/ovl/effect_245/nonmatchings/effect_245", func_801A3184);
 
 INCLUDE_ASM("asm/ovl/effect_245/nonmatchings/effect_245", func_801A321C);
 
-INCLUDE_ASM("asm/ovl/effect_245/nonmatchings/effect_245", func_801A3410);
+void func_801A3410(void) {
+    D_801CCF78_Struct *temp = D_801CCF78;
+    s32 val52 = temp->unk52;
+    s32 val56 = temp->unk56;
+    s32 val5A = temp->unk5A;
+
+    temp->unk8C = val52;
+    temp->unk8E = val56;
+    temp->unk90 = val5A;
+}
 
 INCLUDE_ASM("asm/ovl/effect_245/nonmatchings/effect_245", func_801A3438);
 
@@ -611,7 +621,10 @@ INCLUDE_ASM("asm/ovl/effect_245/nonmatchings/effect_245", func_801A6490);
 
 INCLUDE_ASM("asm/ovl/effect_245/nonmatchings/effect_245", func_801A64C8);
 
-INCLUDE_ASM("asm/ovl/effect_245/nonmatchings/effect_245", func_801A64F4);
+void func_801A64F4(void) {
+    // The offset is in bytes.
+    D_801CCF7C = (s16 *)((u8 *)D_801CCF7C + D_801CCF7C[1]);
+}
 
 INCLUDE_ASM("asm/ovl/effect_245/nonmatchings/effect_245", func_801A6514);
 
@@ -925,7 +938,10 @@ INCLUDE_ASM("asm/ovl/effect_245/nonmatchings/effect_245", func_801AB064);
 
 INCLUDE_ASM("asm/ovl/effect_245/nonmatchings/effect_245", func_801AB08C);
 
-INCLUDE_ASM("asm/ovl/effect_245/nonmatchings/effect_245", func_801AB0B4);
+void func_801AB0B4(void) {
+    func_801A10EC(D_801CCF60->unk42);
+    D_801CCF7C++;
+}
 
 INCLUDE_ASM("asm/ovl/effect_245/nonmatchings/effect_245", func_801AB0F0);
 

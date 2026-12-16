@@ -8,5 +8,15 @@
   ],
   "status": "matched",
   "updated": "2026-12-15"
+ },
+ "asm/ovl/effect_043/nonmatchings/effect_043_8DDC/func_801A96A4": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Sets the entity's unk063 byte to 1, starts a 0x58-byte task running func_801A952C from the task list D_801D929C with the entity as its owner, then moves the entity's script pc on by one. It is one of the opcode handlers in this file's effect script. The next handler, func_801A96FC, waits for unk063 to go back to 0 and then repeats the opcode until the count runs out."
+  ],
+  "status": "matched",
+  "updated": "2026-12-16"
  }
 }
