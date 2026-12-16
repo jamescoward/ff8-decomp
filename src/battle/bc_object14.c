@@ -38,6 +38,11 @@ void func_8009B6B0(void);
 // Bytes of primitive buffer per frame, with and without BATTLE_STATE_UNK080.
 #define FUNC_800C675C_BUF_SIZE_UNK080 0x24000
 #define FUNC_800C675C_BUF_SIZE 0x1C000
+// GPU code of a TILE (0x60) with its semi-transparent bit (0x02) set.
+#define FUNC_800C6B38_TILE_CODE 0x62
+// Rows of tiles and the height of each row in pixels.
+#define FUNC_800C6B38_STRIPS 27
+#define FUNC_800C6B38_STRIP_H 8
 
 static void func_800C58D8(u16 *arg0, s32 arg1, s32 arg2);
 static void func_800C5848(u16 *arg0, s32 arg1, s32 arg2);
@@ -74,7 +79,6 @@ typedef struct {
 
 static s32 func_800C6C44(func_800C6C44_arg0 *arg0);
 s32 func_800C5B1C(func_800C5B1C_arg0 *arg0);
-void func_800C6B38(s32 arg0, s32 arg1, s32 arg2);
 
 typedef struct {
     /** 0x00 */ union {
@@ -596,7 +600,29 @@ void func_800C5E68(BattleEffectSlot *arg0) {
 }
 
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object14", func_800C5F98);
+void func_800C5F98(BattleEffectSlot *arg0) {
+    s32 frame = arg0->unk6;
+    s32 scale;
+
+    if (frame < 15) {
+        scale = frame * ONE / 15;
+        SetFarColor(0, 0, 0);
+        DpqColor(&D_800E3D10, scale, &arg0->unk028.cv);
+        arg0->unk028.cv.cd = 2;
+        SetFarColor(0, 0, 0);
+        DpqColor(&D_800E3E80, scale, &arg0->unk02C.cv);
+        arg0->unk02C.cv.cd = 50;
+        arg0->unk7 = 0;
+    } else {
+        arg0->unk028.word = 0;
+        arg0->unk5 = 0;
+        arg0->flags |= BATTLE_SLOT_FLAG_UNK04;
+        arg0->unk02 |= BATTLE_SLOT_UNK02_FLAG_UNK80;
+    }
+    if (!(D_800EEC5C & BATTLE_STATE_UNK001)) {
+        arg0->unk6++;
+    }
+}
 
 void func_800C60A0(BattleEffectSlot *arg0) {
     s32 scale;
@@ -885,7 +911,40 @@ s32 *func_800C6B1C(s32 a0) {
     return D_800E662C[a0];
 }
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object14", func_800C6B38);
+void func_800C6B38(s32 arg0, s32 arg1, s32 arg2) {
+    TILE *tile;
+    u32 colour;
+    s32 xy;
+    s32 i;
+    u32 wh;
+
+    /**
+     * The colour, the position and the size are each stored as one word, as the
+     * original does. setTile, setRGB0 and setXY0 store bytes and halfwords and
+     * don't match, so only the length is set on its own.
+     */
+    colour = (arg0 & 0xFF) | ((arg1 & 0xFF) << 8) | ((arg2 & 0xFF) << 16) | (FUNC_800C6B38_TILE_CODE << 24);
+    xy = 0;
+    wh = (FUNC_800C6B38_STRIP_H << 16) | BATTLE_SCREEN_CENTER_X;
+    // D_800FA5F0 stays an s32 because other battle code adds byte counts to it and subtracts it from an address.
+    tile = (TILE *)D_800FA5F0;
+    for (i = 0; i < FUNC_800C6B38_STRIPS; i++) {
+        setlen(tile, 3);
+        setSprtRGBC(tile, colour);
+        *(u32 *)&tile->x0 = xy; // x0 in the low half, y0 in the high half
+        setSprtWH(tile, wh);
+        addPrim(D_800FA5E8->ot, tile);
+        tile++;
+        setlen(tile, 3);
+        setSprtRGBC(tile, colour);
+        *(u32 *)&tile->x0 = xy | BATTLE_SCREEN_CENTER_X;
+        setSprtWH(tile, wh);
+        addPrim(D_800FA5E8->ot, tile);
+        tile++;
+        xy += FUNC_800C6B38_STRIP_H << 16;
+    }
+    D_800FA5F0 = (s32)tile;
+}
 
 static s32 func_800C6C44(func_800C6C44_arg0 *arg0) {
     s32 frame = arg0->unkC;

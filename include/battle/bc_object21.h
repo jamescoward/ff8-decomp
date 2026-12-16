@@ -2,6 +2,7 @@
 #define BC_OBJECT21_H
 
 #include "common.h"
+#include "battle.h"
 #include "ui/sprite.h"
 
 extern s32 func_800DD238(void);
@@ -35,10 +36,14 @@ extern void func_800DF904(void);
 
 extern TSPRT *func_800DEC6C(u32 *arg0, TSPRT *arg1, s32 arg2, s32 arg3);
 extern void func_800DDCC8(u8 *arg0);
+// arg4 is called with three arguments, but some of the callbacks passed take only the first two.
+extern TSPRT *func_800DED4C(u32 *arg0, TSPRT *arg1, void *arg2, TSPRT *(*arg3)(u32 *, TSPRT *, void *, s32), TSPRT *(*arg4)());
 
 typedef struct {
-    /** 0x00 */ u8 unk00[4];
+    /** 0x00 */ BattleCommandArgument *(*unk00)(s32);
     /** 0x04 */ u8 *(*unk04)(s32);
+    /** 0x08 */ u8 pad08[0x13];
+    /** 0x1B */ s8 unk1B;
 } func_800E0370_arg0;
 
 s32 func_800E0370(func_800E0370_arg0 *arg0, s32 arg1, s32 arg2);

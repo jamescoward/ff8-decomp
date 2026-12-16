@@ -55,6 +55,7 @@ typedef struct {
     /** 0x1A */ u16 unk1A;
     /** 0x1C */ union {
         /** 0x00 */ s32 word;
+        /** 0x00 */ CVECTOR cv;
         /** 0x00 */ struct {
             /** 0x00 */ u8 unk1C;
             /** 0x01 */ u8 unk1D;

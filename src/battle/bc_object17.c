@@ -26,7 +26,21 @@ extern func_800B8754_entry D_80102D20[];
 extern s32 D_80102E10;
 extern u8 D_80102E14;
 extern s32 D_80102E18;
-extern u8 D_801032F8[];
+typedef struct {
+    /** 0x0 */ s32 unk0;
+    /** 0x4 */ s16 unk4;
+    /** 0x6 */ s16 unk6;
+    /** 0x8 */ s16 unk8;
+    /** 0xA */ u8 unkA;
+} D_801032F8_Struct;
+
+extern D_801032F8_Struct D_801032F8;
+
+#define FUNC_800D2DD4_MAX_X 313
+#define FUNC_800D2DD4_ENTRY_SPAN 14
+#define FUNC_800D2DD4_ROW_Y 165
+#define FUNC_800D2DD4_ROW_SPAN 5
+
 extern u32 D_800EC9BC[4];
 extern u32 D_800EC9CC[4];
 extern u32 D_800EC9DC[4];
@@ -39,6 +53,7 @@ static TSPRT *func_800D1DAC(u32 *arg0, TSPRT *arg1, D_80103420_Struct *arg2, s32
 static TSPRT *func_800D2A48(D_80103420_Struct *arg0, u32 *arg1, TSPRT *arg2, s32 arg3);
 static s32 func_800D17D8(void);
 static void func_800D16DC(void);
+static void func_800D2DD4(RECT *arg0, s32 arg1);
 
 typedef struct {
     /** 0x00 */ u8 pad0[0x1E];
@@ -113,11 +128,6 @@ typedef struct {
     /** 0x4 */ s32 unk4;
     /** 0x8 */ u8 unk8;
 } func_800D15B4_view;
-
-typedef struct {
-    /** 0x0 */ u32 unk0;
-    /** 0x4 */ s16 unk4;
-} func_800D1700_view;
 
 typedef struct {
     /** 0x00 */ u8 pad0[0x34];
@@ -198,11 +208,6 @@ typedef struct func_800D22C8_arg0 {
     /** 0x48 */ s8 unk48;
 } func_800D22C8_arg0;
 
-typedef struct {
-    /** 0x0 */ u8 pad0[4];
-    /** 0x4 */ s16 unk4;
-} func_800D2F14_view;
-
 typedef struct func_800D1E74_arg2 {
     /** 0x00 */ u8 pad0[8];
     /** 0x08 */ u16 unk8;
@@ -215,11 +220,6 @@ typedef struct func_800D1E74_arg2 {
     /** 0x3E */ u8 unk3E;
     /** 0x3F */ u8 pad3F;
 } func_800D1E74_arg2;
-
-typedef struct {
-    /** 0x00 */ u8 pad0[0xA];
-    /** 0x0A */ u8 unkA;
-} func_800D3164_view;
 
 typedef struct {
     /** 0x00 */ u32 unk0;
@@ -833,19 +833,19 @@ void func_800D1654(void) {
  * If the current value is less than 2, sets it to 2.
  */
 static void func_800D16DC(void) {
-    if (*(s32 *)D_801032F8 < 2) {
-        *(s32 *)D_801032F8 = 2;
+    if (D_801032F8.unk0 < 2) {
+        D_801032F8.unk0 = 2;
     }
 }
 
 #ifdef NON_MATCHING
 void func_800D1700(void) {
-    func_800D1700_view *state;
+    D_801032F8_Struct *state;
     func_800D1700_scratch *spad;
     u32 unk0;
     s32 x;
 
-    state = (func_800D1700_view *)D_801032F8;
+    state = &D_801032F8;
     unk0 = state->unk0;
     while (1) {
         if (unk0 >= 6) {
@@ -893,7 +893,6 @@ INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object17", func_800D1700);
 #ifdef NON_MATCHING
 static s32 func_800D17D8(void) {
     func_800D17D8_scratch *spad;
-    func_800D1700_view *state;
     s32 x0;
     s32 y0;
     s32 x1;
@@ -907,8 +906,7 @@ static s32 func_800D17D8(void) {
     s32 right;
     s32 bottom;
 
-    state = (func_800D1700_view *)D_801032F8;
-    if (state->unk4 == 0x1000) {
+    if (D_801032F8.unk4 == 0x1000) {
         return 1;
     }
     spad = (func_800D17D8_scratch *)getScratchAddr(0xE4);
@@ -943,9 +941,8 @@ INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object17", func_800D17D8);
  * Zeros the 32-bit value at D_801032F8 and the 16-bit value at D_801032F8+4.
  */
 void func_800D18B0(void) {
-    s32 base = (s32)D_801032F8;
-    *(s32 *)base = 0;
-    *(s16 *)(base + 4) = 0;
+    D_801032F8.unk0 = 0;
+    D_801032F8.unk4 = 0;
 }
 
 /**
@@ -1430,7 +1427,7 @@ INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object17", func_800D26C4);
  * to D_801032F8 offsets 6 and 8.
  */
 void func_800D29E8(void) {
-    s32 base = (s32)D_801032F8;
+    s32 base = (s32)&D_801032F8;
     s32 i = 0;
     register s32 one asm("$7") = 1;
     s32 val1 = 0xDA;
@@ -1451,7 +1448,66 @@ top:
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object17", func_800D2A48);
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object17", func_800D2DD4);
+static void func_800D2DD4(RECT *arg0, s32 arg1) {
+    D_801032F8_Struct *state;
+    s32 i;
+    D_80103420_Struct *entry;
+    s32 left;
+    s32 top;
+    s32 right;
+    s32 bottom;
+    s32 edge;
+    s32 rowY;
+    s32 low;
+    s32 high;
+    s32 limit;
+
+    left = arg0->x;
+    top = arg0->y;
+    if (left < FUNC_800D2DD4_MAX_X) {
+        // right and bottom are the last column and row inside the rectangle. Loading the
+        // size first and adding the corner after is the only order found that matches.
+        right = arg0->w;
+        bottom = arg0->h;
+        right += left - 1;
+        bottom += top - 1;
+        // Walking the pointer alongside the counter is needed for the match.
+        for (i = 0, entry = D_80103420; i < PARTY_SLOT_COUNT; i++, entry++) {
+            if (entry->unk49 != 0 && entry->unkA + FUNC_800D2DD4_ENTRY_SPAN >= top && bottom >= entry->unkA) {
+                // Working out the edge in each branch, not once before them, keeps it inside the
+                // loop as in the original.
+                if (arg1 != 0) {
+                    edge = right + 1;
+                    if (entry->unk44 < edge) {
+                        entry->unk44 = edge;
+                    }
+                } else {
+                    edge = right + 1;
+                    if (entry->unk46 < edge) {
+                        entry->unk46 = edge;
+                    }
+                }
+            }
+        }
+        // The original compares top against the row's last line held in a register, which
+        // only happens with the row's first line in a local.
+        rowY = FUNC_800D2DD4_ROW_Y;
+        if (rowY + FUNC_800D2DD4_ROW_SPAN >= top && bottom >= rowY) {
+            // The pointer local and the separate limit are both needed for the register allocation.
+            state = &D_801032F8;
+            // Both old values are read before either store, which the match needs.
+            low = state->unk6;
+            high = state->unk8;
+            limit = right + 1;
+            if (left < low) {
+                state->unk6 = left;
+            }
+            if (high < limit) {
+                state->unk8 = limit;
+            }
+        }
+    }
+}
 
 /**
  * @brief Call func_800D2DD4 with a1 = 0.
@@ -1467,14 +1523,13 @@ void func_800D2ED4(RECT *a0) {
  *
  * @param a0 First argument passed through.
  */
-void func_800D2EF4(s32 a0) {
+void func_800D2EF4(RECT *a0) {
     func_800D2DD4(a0, 1);
 }
 
 #ifdef NON_MATCHING
 TSPRT *func_800D2F14(u32 *arg0, TSPRT *arg1, void *arg2, s32 arg3) {
     func_800D2F14_scratch *spad;
-    func_800D2F14_view *state;
     TSPRT *prim;
     s32 i;
 
@@ -1485,8 +1540,7 @@ TSPRT *func_800D2F14(u32 *arg0, TSPRT *arg1, void *arg2, s32 arg3) {
             D_80103420[i].unk50 = D_80103420[i].unk51;
         }
     }
-    state = (func_800D2F14_view *)D_801032F8;
-    if (state->unk4 >= 0x1000) {
+    if (D_801032F8.unk4 >= 0x1000) {
         spad->unk3C = 122;
         spad->unk3E = 165;
         spad->unk40 = 190;
@@ -1560,14 +1614,14 @@ static void func_800D30B8(D_80103420_Struct *arg0, s32 arg1) {
 
 void func_800D3164(void) {
     D_80103420_Struct *entry;
-    func_800D3164_view *state;
+    D_801032F8_Struct *state;
     s32 count;
     s32 i;
     u8 active;
 
     entry = D_80103420;
     // The local keeps the D_801032F8 load out of the loop, which the match needs.
-    state = (func_800D3164_view *)D_801032F8;
+    state = &D_801032F8;
     count = 0;
     // Walking the pointer alongside the counter is needed for the match.
     for (i = 0; i < PARTY_SLOT_COUNT; i++, entry++) {

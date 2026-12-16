@@ -65,7 +65,8 @@ typedef struct {
     /** 0x03 */ u8 unk3;
 } func_800D85B4_arg2;
 
-void func_800D6D80(s32 arg0, s32 arg1);
+TSPRT *func_800D6BAC(u32 *arg0, TSPRT *arg1, void *arg2, s32 arg3);
+TSPRT *func_800D6D80(u32 *arg0, TSPRT *arg1);
 static s32 func_800D706C(func_800D706C_arg0 *arg0);
 static void func_800D7110(func_800D7110_arg0 *arg0);
 static void func_800D72C8(void);
@@ -81,6 +82,21 @@ typedef struct {
     /** 0x44 */ s16 unk44;
     /** 0x46 */ s16 unk46;
 } func_800D6D00_scratch;
+
+typedef struct {
+    /** 0x00 */ u8 pad00[0x21];
+    /** 0x21 */ u8 unk21;
+    /** 0x22 */ u8 pad22[8];
+    /** 0x2A */ u8 unk2A;
+    /** 0x2B */ u8 pad2B[4];
+    /** 0x2F */ u8 unk2F;
+    /** 0x30 */ s16 unk30;
+    /** 0x32 */ u16 unk32;
+    /** 0x34 */ s16 unk34;
+    /** 0x36 */ s16 unk36;
+    /** 0x38 */ s16 unk38;
+    /** 0x3A */ s16 unk3A;
+} func_800D6D80_scratch;
 
 typedef struct {
     /** 0x00 */ u8 pad00[0x34];
@@ -163,7 +179,8 @@ void func_800D6AF4(s32 a0, s32 a1, s32 a2, s32 a3) {
     obj = &D_801032A0;
     func_800DA3F0(a0, a1, 3, a2, 1, a3);
     obj->unk23 = func_800D6AEC(a0);
-    func_800D5C28(2, func_800D90B4, func_800D69BC, func_800DC0CC);
+    // The callback table holds functions with different return types.
+    func_800D5C28(2, func_800D90B4, (void (*)())func_800D69BC, func_800DC0CC);
     spad = (func_800D6AF4_scratch *)getScratchAddr(0xE4);
     spad->unk34.half[0] = 26;
     spad->unk34.half[1] = 152;
@@ -196,7 +213,41 @@ INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object19", func_800D6D00);
 #endif
 
 
+#ifdef NON_MATCHING
+TSPRT *func_800D6D80(u32 *arg0, TSPRT *arg1) {
+    D_801032A0_Struct *obj;
+    func_800D6D80_scratch *spad;
+    s32 count;
+
+    obj = &D_801032A0;
+    spad = (func_800D6D80_scratch *)getScratchAddr(0xE4);
+    if (spad->unk21 != 0 && obj->unk18 < 0) {
+        obj->unk18 = 0;
+    }
+    if (obj->unk18 != 0) {
+        arg1 = func_800DBCBC(arg0, arg1);
+        spad->unk34 = 26;
+        spad->unk36 = 152;
+        spad->unk38 = 150;
+        spad->unk3A = 64;
+        count = obj->unk18;
+        if (count < 0) {
+            count = -count;
+        }
+        spad->unk30 = count;
+        spad->unk32 = obj->unk28;
+        spad->unk2F = 4;
+        spad->unk2A = obj->unk21;
+        if (obj->unk30 != 0) {
+            arg1 = func_800DEC6C(arg0, arg1, D_80103308.unk28, D_80103308.unk26);
+        }
+        return func_800DED4C(arg0, arg1, obj, func_800D6BAC, func_800D6D00);
+    }
+    return arg1;
+}
+#else
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object19", func_800D6D80);
+#endif
 
 /**
  * @brief Return the address of D_800EE9E8.
@@ -223,7 +274,8 @@ void func_800D6E98(s32 a0, s32 a1, s32 a2, s32 a3) {
     D_801032A0_Struct *base = &D_801032A0;
     func_800DA3F0(a0, a1, 4, a2, 1, a3);
     base->unk08 = getItemDesc;
-    func_800D5C28(2, func_800D90B4, func_800D6D80, func_800DC0CC);
+    // The callback table holds functions with different return types.
+    func_800D5C28(2, func_800D90B4, (void (*)())func_800D6D80, func_800DC0CC);
     func_800D90B4();
 }
 
@@ -233,7 +285,8 @@ void func_800D6F10(s32 a0, s32 a1, s32 a2, s32 a3) {
 
     func_800DA3F0(a0, a1, 0xD, a2, 2, a3);
     D_801032A0.unk08 = getItemDesc;
-    func_800D5C28(2, func_800D90B4, func_800D6D80, func_800DC0CC);
+    // The callback table holds functions with different return types.
+    func_800D5C28(2, func_800D90B4, (void (*)())func_800D6D80, func_800DC0CC);
     spad = (func_800D6F10_scratch *)getScratchAddr(0xE4);
     spad->unk34.half[0] = 0x1A;
     spad->unk34.half[1] = 0x98;

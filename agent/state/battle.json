@@ -92,6 +92,16 @@
   "status": "matched",
   "updated": "2026-12-04"
  },
+ "asm/ovl/battle/nonmatchings/bc_object10/func_800B5EC8": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "fable",
+  "notes": [
+   "Does nothing if bit 8 of the slot's unk02 is set, or if the entity's unk0 and unk2 bytes fail a test that depends on whether the slot's unk4 is below 16 (below 16: unk0 must not be 19, and must equal unk2 unless unk0 is 16, where they must differ; otherwise unk0 must equal unk2 or be 8). When the test passes it rotates the slot's matrix about Y with RotMatrixY: by a per-frame counter byte (unk088[11], incremented each call) times 256 when unk8 has bit 0x800, or by a fixed 0x800 when unk8 has bit 0x4."
+  ],
+  "status": "matched",
+  "updated": "2026-12-16"
+ },
  "asm/ovl/battle/nonmatchings/bc_object10/func_800B6270": {
   "attempts": 1,
   "best_diff": 0,
@@ -1130,6 +1140,16 @@
   "status": "skipped",
   "updated": "2026-12-02"
  },
+ "asm/ovl/battle/nonmatchings/bc_object13/func_800C3014": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "fable",
+  "notes": [
+   "Sets up the attachment at offset 0x60 of the task's BattleEffectSlot with the given matrix, sets the far colour to black, and fades the task's colour at 0x1C by arg3 with DpqColor into the draw record's colour. It then fills the draw record (320 by 216, origin 0, byte 0x1F set to 2, a mask of 1 shifted by the task's byte at 0x10, the D_800F085C and D_800FA4FC values), draws the slot's mesh through func_800BB1B4 into D_800FA5E8's ordering table, stores the result in D_800FA5F0, and calls func_800BC420 on the attachment."
+  ],
+  "status": "matched",
+  "updated": "2026-12-16"
+ },
  "asm/ovl/battle/nonmatchings/bc_object13/func_800C3418": {
   "attempts": 0,
   "model": "deepseek-v4.1-flash",
@@ -1406,6 +1426,16 @@
   "status": "matched",
   "updated": "2026-11-30"
  },
+ "asm/ovl/battle/nonmatchings/bc_object14/func_800C5F98": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "fable",
+  "notes": [
+   "For the first 15 frames of the slot's counter (unk6) it works out counter * 4096 / 15 and uses it to depth-cue D_800E3D10 into the slot's first colour (code byte 2) and D_800E3E80 into its second colour (code byte 50), both towards a black far colour, and clears unk7. After that it zeroes the first colour and unk5 and sets flag 0x04 in flags and 0x80 in unk02; the counter goes up by one each call unless bit 0x001 of D_800EEC5C is set."
+  ],
+  "status": "matched",
+  "updated": "2026-12-16"
+ },
  "asm/ovl/battle/nonmatchings/bc_object14/func_800C60A0": {
   "attempts": 0,
   "model": "deepseek-v4.1-flash",
@@ -1504,6 +1534,16 @@
   ],
   "status": "matched",
   "updated": "2026-12-03"
+ },
+ "asm/ovl/battle/nonmatchings/bc_object14/func_800C6B38": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "fable",
+  "notes": [
+   "Builds 54 semi-transparent TILE primitives (code 0x62), each 160x8, in 27 rows of two that together cover a 320x216 area, all in the colour given by the three byte arguments, and links each one into D_800FA5E8->ot. It takes the primitives from the cursor in D_800FA5F0 and stores the advanced cursor back; func_800C6C44 calls it with one value for all three colour bytes, and effect_066 and effect_186 also call it."
+  ],
+  "status": "matched",
+  "updated": "2026-12-16"
  },
  "asm/ovl/battle/nonmatchings/bc_object14/func_800C6C44": {
   "attempts": 1,
@@ -2161,6 +2201,16 @@
   "status": "stuck",
   "updated": "2026-12-09"
  },
+ "asm/ovl/battle/nonmatchings/bc_object17/func_800D2DD4": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "fable",
+  "notes": [
+   "Takes a RECT and a selector. If the RECT's x is below 313, it walks the three D_80103420 entries and, for each with unk49 set whose unkA row range (unkA to unkA + 14) overlaps the RECT vertically, raises unk44 (selector non-zero) or unk46 (selector zero) to the RECT's right edge plus one. If the RECT also overlaps rows 165 to 170, it lowers the s16 at D_801032F8 + 6 to the RECT's x and raises the s16 at + 8 to the right edge plus one."
+  ],
+  "status": "matched",
+  "updated": "2026-12-16"
+ },
  "asm/ovl/battle/nonmatchings/bc_object17/func_800D2F14": {
   "attempts": 1,
   "best_diff": 82,
@@ -2486,6 +2536,15 @@
   "status": "nonmatching",
   "updated": "2026-12-03"
  },
+ "asm/ovl/battle/nonmatchings/bc_object18/func_800D69BC": {
+  "attempts": 1,
+  "model": "fable",
+  "notes": [
+   "If the scratchpad byte at $gp+0x21 is set and the signed halfword at 0x18 of D_801032A0 is negative, it clears that halfword. If the halfword is then non-zero it calls func_800DBCBC, writes a rectangle (26, 152, D_801032A0's byte 0x23, 64) and several other fields into the scratchpad (the halfword's absolute value at $gp+0x30), calls func_800DEC6C with two D_80103308 halfwords when D_801032A0's halfword at 0x30 is non-zero, and returns func_800DED4C called with D_801032A0 and the callbacks func_800D67B8 and func_800D6938; otherwise it returns the primitive pointer unchanged."
+  ],
+  "status": "nonmatching",
+  "updated": "2026-12-16"
+ },
  "asm/ovl/battle/nonmatchings/bc_object19/func_800D6AF4": {
   "attempts": 1,
   "best_diff": 0,
@@ -2505,6 +2564,16 @@
   ],
   "status": "nonmatching",
   "updated": "2026-12-03"
+ },
+ "asm/ovl/battle/nonmatchings/bc_object19/func_800D6D80": {
+  "attempts": 1,
+  "best_diff": 66,
+  "model": "fable",
+  "notes": [
+   "A draw callback taking an ordering-table pointer and a primitive pointer, registered through func_800D5C28 by func_800D6E98 and func_800D6F10. If the scratchpad byte at 0x21 is set and D_801032A0.unk18 is negative it zeroes unk18; if unk18 is then zero it returns the primitive pointer unchanged. Otherwise it calls func_800DBCBC, writes the four halfwords 26, 152, 150, 64 to scratchpad 0x34..0x3A, stores the absolute value of unk18, unk28 and unk21 plus the constant 4 into scratchpad 0x30, 0x32, 0x2A and 0x2F, calls func_800DEC6C with D_80103308.unk28/unk26 when D_801032A0.unk30 is nonzero, and returns func_800DED4C(arg0, prim, &D_801032A0, func_800D6BAC, func_800D6D00)."
+  ],
+  "status": "nonmatching",
+  "updated": "2026-12-16"
  },
  "asm/ovl/battle/nonmatchings/bc_object19/func_800D6F10": {
   "attempts": 1,
@@ -2591,6 +2660,15 @@
   ],
   "status": "nonmatching",
   "updated": "2026-12-04"
+ },
+ "asm/ovl/battle/nonmatchings/bc_object19/func_800D8D7C": {
+  "attempts": 2,
+  "model": "fable",
+  "notes": [
+   "The function reads and writes the scratchpad through $gp, which this toolchain can't produce from C, so no match was attempted. The C is in the guarded NON_MATCHING form with the INCLUDE_ASM kept in the #else."
+  ],
+  "status": "stuck",
+  "updated": "2026-12-16"
  },
  "asm/ovl/battle/nonmatchings/bc_object19/func_800D8E88": {
   "attempts": 1,
@@ -3002,6 +3080,16 @@
   "status": "matched",
   "updated": "2026-12-03"
  },
+ "asm/ovl/battle/nonmatchings/bc_object21/func_800DFF80": {
+  "attempts": 1,
+  "best_diff": 16,
+  "model": "fable",
+  "notes": [
+   "Draws one entry of a list: it calls the object's first function pointer with the signed byte at 0x1B to get a BattleCommandArgument array, takes entry arg3, and unless the entry has BTL_CMD_ARG_EMPTY set, draws the string that the object's second function pointer returns for the entry's id through func_800CEE34. The text is placed at scratchpad unk34 + 10 and unk36 + 7 + (arg3 % 4) * 13, with last argument 1 when BTL_CMD_ARG_UNAVAILABLE is set and 7 otherwise, and the primitive pointer is returned (unchanged for an empty entry)."
+  ],
+  "status": "nonmatching",
+  "updated": "2026-12-16"
+ },
  "asm/ovl/battle/nonmatchings/bc_object21/func_800E01C8": {
   "attempts": 1,
   "best_diff": 6,
@@ -3040,6 +3128,16 @@
   ],
   "status": "nonmatching",
   "updated": "2026-12-03"
+ },
+ "asm/ovl/battle/nonmatchings/bc_object22/func_800E0AD8": {
+  "attempts": 1,
+  "best_diff": 50,
+  "model": "fable",
+  "notes": [
+   "It calls func_800CF2D0 on the primitive buffer, then clears the signed halfword at offset 4 of D_801032A0 when the scratchpad byte at $gp+0x21 is set and that halfword is negative. If the halfword is non-zero it writes a rectangle (32, 152, 134, 64) and several byte and halfword fields into the scratchpad, stores the halfword's absolute value at $gp+0x30, and returns func_800DED4C called with D_801032A0 and the callbacks func_800E075C and func_800E0A5C; otherwise it returns the primitive pointer from func_800CF2D0."
+  ],
+  "status": "nonmatching",
+  "updated": "2026-12-16"
  },
  "asm/ovl/battle/nonmatchings/bc_object22/func_800E116C": {
   "attempts": 2,
@@ -3301,9 +3399,10 @@
   "best_diff": 82,
   "model": "fable",
   "notes": [
-   "for a person: blocked in round 2: I could not do what the feedback asked (\"put the matching C there\"), because no matching C exists: the target is hand-written assembly, and a byte match would need inline asm or a handwritten .s, both forbidden. It uses `bgez $zero` as its unconditional branch, which gcc never emits (only four other functions in all of asm/ have it), keeps all four loops with the test at the top and a jump back, and loads through $t0-$t3 while $v0/$v1/$a3 are free. A person or the orchestrator has to decide whether it stays INCLUDE_ASM or the complete C in permuter/func_800B3574/base.c goes in as a guarded NON_MATCHING block. I left src/ as it was, as the worker rules say for a function that doesn't match. On a scratch copy of bc_object9.c with base.c in the guarded form, equiv.py reported `weak`: \"115/115 trials agree (85 skipped: the original faulted or hit the step limit), 28 paths, 56% of the original's instructions ran, 56% in 5 or more trials\". No trial disagreed, but coverage is below the 80% floor; a 2000-trial run was too slow to finish and I stopped it."
+   "for a person: blocked in round 2: I could not do what the feedback asked (\"put the matching C there\"), because no matching C exists: the target is hand-written assembly, and a byte match would need inline asm or a handwritten .s, both forbidden. It uses `bgez $zero` as its unconditional branch, which gcc never emits (only four other functions in all of asm/ have it), keeps all four loops with the test at the top and a jump back, and loads through $t0-$t3 while $v0/$v1/$a3 are free. A person or the orchestrator has to decide whether it stays INCLUDE_ASM or the complete C in permuter/func_800B3574/base.c goes in as a guarded NON_MATCHING block. I left src/ as it was, as the worker rules say for a function that doesn't match. On a scratch copy of bc_object9.c with base.c in the guarded form, equiv.py reported `weak`: \"115/115 trials agree (85 skipped: the original faulted or hit the step limit), 28 paths, 56% of the original's instructions ran, 56% in 5 or more trials\". No trial disagreed, but coverage is below the 80% floor; a 2000-trial run was too slow to finish and I stopped it.",
+   "Hand-written asm (bgez $zero branches): copies arg2 bytes from arg1 to arg0, forwards when dst is below src, else backwards from the end; 16 bytes as four words while at least 16 remain, then bytes. NON_MATCHING from the worker's C, read against both paths by the orchestrator; equiv.py weak (one direction per random state), baselined."
   ],
-  "status": "skipped",
+  "status": "nonmatching",
   "updated": "2026-12-16"
  },
  "asm/ovl/battle/nonmatchings/bc_object9/func_800B3650": {

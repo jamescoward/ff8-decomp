@@ -29,7 +29,8 @@ typedef struct {
     /** 0x3F */ u8 unk3F;
     /** 0x40 */ s16 unk40;
     /** 0x42 */ s16 unk42;
-    /** 0x44 */ u8 pad44[4];
+    /** 0x44 */ s16 unk44;
+    /** 0x46 */ s16 unk46;
     /** 0x48 */ s8 unk48;
     /** 0x49 */ u8 unk49;
     /** 0x4A */ u8 pad4A[2];
@@ -91,6 +92,7 @@ struct func_800D22C8_arg0;
 TSPRT *func_800D22C8(struct func_800D22C8_arg0 *arg0, u32 *arg1, TSPRT *arg2);
 
 void func_800D2ED4(RECT *arg0);
+void func_800D2EF4(RECT *arg0);
 
 TSPRT *func_800D2F14(u32 *arg0, TSPRT *arg1, void *arg2, s32 arg3);
 

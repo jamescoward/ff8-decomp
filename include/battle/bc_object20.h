@@ -17,18 +17,30 @@ typedef struct {
 
 typedef struct {
     /** 0x00 */ D_801032A0_unk00_entry *(*unk00)(s32);
-    /** 0x04 */ u8 unk04;
-    /** 0x05 */ u8 unk05;
+    /** 0x04 */ union {
+        /** 0x00 */ s16 half;
+        /** 0x00 */ struct {
+            /** 0x00 */ u8 unk04;
+            /** 0x01 */ u8 unk05;
+        } byte;
+    } unk04;
     /** 0x06 */ u8 unk06;
     /** 0x07 */ u8 unk07;
     /** 0x08 */ u8 *(*unk08)(s32);
     /** 0x0C */ D_801032A0_unkC unk0C;
-    /** 0x14 */ u8 pad14[6];
+    /** 0x14 */ u8 pad14[4];
+    /** 0x18 */ s16 unk18;
     /** 0x1A */ u8 unk1A;
-    /** 0x1B */ u8 pad1B[8];
+    /** 0x1B */ u8 pad1B[6];
+    /** 0x21 */ u8 unk21;
+    /** 0x22 */ u8 pad22;
     /** 0x23 */ u8 unk23;
     /** 0x24 */ u8 unk24;
-    /** 0x25 */ u8 pad25[0xF];
+    /** 0x25 */ u8 pad25[3];
+    /** 0x28 */ u16 unk28;
+    /** 0x2A */ u8 pad2A[6];
+    /** 0x30 */ s16 unk30;
+    /** 0x32 */ u8 pad32[2];
     /** 0x34 */ u8 unk34[1]; // indexed up to the count at 0x24, so it runs past this size
 } D_801032A0_Struct;
 

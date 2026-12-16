@@ -45,6 +45,7 @@ typedef struct {
 #define FUNC_800D33F8_UNK155 0x155
 
 TSPRT *func_800D568C(u32 *arg0, TSPRT *arg1, D_80103308_Struct *arg2);
+TSPRT *func_800D67B8(u32 *arg0, TSPRT *arg1, void *arg2, s32 arg3);
 
 typedef struct {
     /** 0x0 */ union {
@@ -149,6 +150,21 @@ typedef struct {
     /** 0x44 */ s16 unk44;
     /** 0x46 */ s16 unk46;
 } func_800D6938_scratch;
+
+typedef struct {
+    /** 0x00 */ u8 pad00[0x21];
+    /** 0x21 */ u8 unk21;
+    /** 0x22 */ u8 pad22[8];
+    /** 0x2A */ u8 unk2A;
+    /** 0x2B */ u8 pad2B[4];
+    /** 0x2F */ u8 unk2F;
+    /** 0x30 */ s16 unk30;
+    /** 0x32 */ s16 unk32;
+    /** 0x34 */ s16 unk34;
+    /** 0x36 */ s16 unk36;
+    /** 0x38 */ s16 unk38;
+    /** 0x3A */ s16 unk3A;
+} func_800D69BC_scratch;
 
 typedef struct {
     /** 0x00 */ u8 pad00[0x10];
@@ -1514,9 +1530,9 @@ void func_800D674C(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
 
     spad = (func_800D674C_scratch *)getScratchAddr(0xE4);
     spad->unk2B = -1;
-    D_801032A0.unk04 = arg0;
+    D_801032A0.unk04.byte.unk04 = arg0;
     D_801032A0.unk00 = NULL;
-    D_801032A0.unk05 = arg1;
+    D_801032A0.unk04.byte.unk05 = arg1;
     D_801032A0.unk06 = arg2;
     D_801032A0.unk07 = arg3;
     spad->unk2D = 2;
@@ -1550,7 +1566,39 @@ TSPRT *func_800D6938(void *arg0, TSPRT *arg1) {
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object18", func_800D6938);
 #endif
 
+#ifdef NON_MATCHING
+TSPRT *func_800D69BC(u32 *arg0, TSPRT *arg1) {
+    func_800D69BC_scratch *spad;
+    s32 count;
+
+    spad = (func_800D69BC_scratch *)getScratchAddr(0xE4);
+    if (spad->unk21 != 0 && D_801032A0.unk18 < 0) {
+        D_801032A0.unk18 = 0;
+    }
+    if (D_801032A0.unk18 != 0) {
+        arg1 = func_800DBCBC(arg0, arg1);
+        spad->unk34 = 26;
+        spad->unk36 = 152;
+        spad->unk3A = 64;
+        spad->unk38 = D_801032A0.unk23;
+        count = D_801032A0.unk18;
+        if (count < 0) {
+            count = -count;
+        }
+        spad->unk30 = count;
+        spad->unk32 = D_801032A0.unk28;
+        spad->unk2F = 4;
+        spad->unk2A = D_801032A0.unk21;
+        if (D_801032A0.unk30 != 0) {
+            arg1 = func_800DEC6C(arg0, arg1, D_80103308.unk28, D_80103308.unk26);
+        }
+        return func_800DED4C(arg0, arg1, &D_801032A0, func_800D67B8, func_800D6938);
+    }
+    return arg1;
+}
+#else
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object18", func_800D69BC);
+#endif
 
 /**
  * @brief Get pointer to entity data at given index.
