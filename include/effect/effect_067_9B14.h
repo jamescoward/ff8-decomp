@@ -1,0 +1,14 @@
+#ifndef EFFECT_EFFECT_067_9B14_H
+#define EFFECT_EFFECT_067_9B14_H
+
+#include "common.h"
+#include "battle/bc_object9.h"
+#include "effect/lib/particle.h"
+
+extern func_800B2A84_List D_801D530C;
+
+extern func_800B2A84_List D_801D487C;
+
+extern EffectPoseTables D_801D533C;
+
+#endif /* EFFECT_EFFECT_067_9B14_H */
