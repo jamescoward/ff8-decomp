@@ -208,7 +208,7 @@ typedef struct func_800B49D8_entry {
 } func_800B49D8_entry;
 
 void func_800B5CB8(BattleEffectSlot *arg0);
-void func_800B5EC8(BattleEffectSlot *arg0);
+static void func_800B5EC8(BattleEffectSlot *arg0);
 void func_800B6100(BattleEffectSlot *arg0);
 static void func_800B6270(BattleEffectSlot *arg0);
 
@@ -985,7 +985,38 @@ void func_800B5C70(BattleEffectSlot *a0, s32 a1, s32 a2) {
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object10", func_800B5CB8);
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object10", func_800B5EC8);
+static void func_800B5EC8(BattleEffectSlot *arg0) {
+    s32 differs;
+    u8 angle;
+
+    if (arg0->unk02 & FUNC_800B6334_UNK2_FLAG_8) {
+        return;
+    }
+    if (arg0->unk4 < 16) {
+        if (arg0->unk074->unk0 == 19) {
+            return;
+        }
+        differs = arg0->unk074->unk0 != arg0->unk074->unk2;
+        /**
+         * Value 16 returns when unk0 and unk2 are equal, every other value when they differ.
+         * Nested ifs, flipping differs in its own statement, or a ternary into a local all
+         * test once after the branches join, but the original tests each branch on its own,
+         * and only this ternary compared against 0 compiles that way.
+         */
+        if ((arg0->unk074->unk0 == 16 ? differs ^ 1 : differs) != 0) {
+            return;
+        }
+    } else if (arg0->unk074->unk0 != arg0->unk074->unk2 && arg0->unk074->unk0 != 8) {
+        return;
+    }
+    if (arg0->unk8 & BATTLE_SLOT_UNK8_FLAG_UNK800) {
+        angle = arg0->unk088[11];
+        arg0->unk088[11] = angle + 1;
+        RotMatrixY(angle << 8, &arg0->mtx);
+    } else if (arg0->unk8 & BATTLE_SLOT_UNK8_FLAG_UNK04) {
+        RotMatrixY(2048, &arg0->mtx);
+    }
+}
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object10", func_800B5FD0);
 
