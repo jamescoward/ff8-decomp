@@ -17,6 +17,7 @@ typedef struct {
 static s32 func_801A9278(EffectEntity *entity);
 
 extern D_801A9BF8_type D_801A9BF8;
+extern D_801A9BF8_type D_801A9C04;
 
 static void func_801A91BC(EffectEntity *entity) {
     BattleTint *tint = D_800EF738;
@@ -61,7 +62,21 @@ INCLUDE_ASM("asm/ovl/effect_054/nonmatchings/effect_054_91BC", func_801A9330);
 void func_801A938C(void) {
 }
 
-INCLUDE_ASM("asm/ovl/effect_054/nonmatchings/effect_054_91BC", func_801A9394);
+static s32 func_801A9394(EffectEntity *entity) {
+    D_801A9BF8_type handlers;
+
+    handlers = D_801A9C04;
+    handlers.unk0[entity->pc](entity);
+    entity->unk024++;
+    if (entity->flags & EFFECT_FLAG_STOP) {
+        if (entity->wait != 0) {
+            return 0;
+        }
+        effectReleaseWait(entity);
+        return 2;
+    }
+    return 0;
+}
 
 static void func_801A9434(EffectEntity *entity) {
     EffectDrawScript *script = (EffectDrawScript *)entity;
