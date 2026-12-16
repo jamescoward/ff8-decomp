@@ -2241,15 +2241,24 @@
   "updated": "2026-12-02"
  },
  "asm/ovl/battle/nonmatchings/bc_object17/func_800D2A48": {
-  "attempts": 3,
+  "attempts": 4,
   "best_diff": 160,
-  "model": "deepseek-v4.1-flash",
+  "hint_rounds": [
+   {
+    "best_after": 160,
+    "best_before": 160,
+    "date": "2026-12-16",
+    "status": "nonmatching"
+   }
+  ],
+  "model": "fable",
   "notes": [
    "The original reaches the scratchpad as $gp+offset, which this toolchain cannot emit from C, so the reconstructed base lives in a callee-saved register (s1) instead; that shifts every later register allocation by one (arg0 s3->s4, arg1 s5->s6, prim stays s0) and adds the lui/ori setup, so the whole b",
-   "This is a $gp scratchpad function, so the match cannot reach 0; the C reproduces the two band draws, colour restore, packet construction and list insertion. equiv.py agrees on 103/112 trials, and the remaining low-address byte differences come from addPrimFast's uninitialised merge operand (the orig"
+   "This is a $gp scratchpad function, so the match cannot reach 0; the C reproduces the two band draws, colour restore, packet construction and list insertion. equiv.py agrees on 103/112 trials, and the remaining low-address byte differences come from addPrimFast's uninitialised merge operand (the orig",
+   "Builds draw packets for one record in two horizontal bands of a 15-pixel-high row, x 0x7A to 0xDA and x 0xDA to 0x138, clipping each band by the record's fields at 0x46 and 0x44 and calling func_800D22C8, func_800D2424 and func_800D26C4 to fill them. For the second band it temporarily replaces the scratchpad colour word with a shade from a scratchpad counter when func_800D4110() equals the record's field 0x48, and when the scratchpad byte at 0x21 is zero it links two five-word packets with code words 0x01000000 and 0x80000000 into the list before the final func_800CEFA0 call."
   ],
-  "status": "stuck",
-  "updated": "2026-12-09"
+  "status": "nonmatching",
+  "updated": "2026-12-16"
  },
  "asm/ovl/battle/nonmatchings/bc_object17/func_800D2DD4": {
   "attempts": 1,
