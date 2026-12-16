@@ -3332,25 +3332,32 @@
   "updated": "2026-11-29"
  },
  "asm/ovl/battle/nonmatchings/bc_object9/func_800B28C8": {
-  "attempts": 4,
-  "best_diff": 2,
+  "attempts": 5,
+  "best_diff": 0,
   "hint_rounds": [
    {
     "best_after": null,
     "best_before": 2,
     "date": "2026-12-02",
     "status": "stuck"
+   },
+   {
+    "best_after": 0,
+    "best_before": 2,
+    "date": "2026-12-16",
+    "status": "matched"
    }
   ],
-  "model": "deepseek-v4.1-flash",
+  "model": "fable",
   "notes": [
    "nothing left in the code; the only two diff.sh lines are the jump-table reloc name (%hi(jtbl_800994E8) vs %hi(.rodata)), an artefact of the permuter target object, and make verify-battle reports MATCH. The only real diff was fixed by giving the entry a union at 0x08 (halfword view for the 0x2E04 cal",
    "out of time before round 3",
    "round 3: func_800B28C8 still has its INCLUDE_ASM in src/battle/bc_object9.c; put the matching C there",
-   "Hint round not tried: the OpenCode provider returned 402 Insufficient balance on every request."
+   "Hint round not tried: the OpenCode provider returned 402 Insufficient balance on every request.",
+   "It handles one queued battle entry whose unk2 is 1 to 14, switching on that value: it calls func_800C66E4, func_800C674C, func_800B8F4C(0xF), func_800B8F98(0xD), func_800B2E04 with a pointer and three values from the entry, or a function pointer stored in the entry with the entry's word at 0x08 as its argument, and returns 15. For values 9, 13 and 14 it instead starts a task through func_800B853C (func_800B24C8, func_800B27AC or func_800B2848), stores the entry in the task's unk10, and returns 8."
   ],
-  "status": "stuck",
-  "updated": "2026-12-02"
+  "status": "matched",
+  "updated": "2026-12-16"
  },
  "asm/ovl/battle/nonmatchings/bc_object9/func_800B2A38": {
   "attempts": 1,
