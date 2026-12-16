@@ -8,6 +8,14 @@ typedef struct {
     /** 0x42 */ u8 unk42;
 } D_801CCF60_Struct;
 
+#define D_801CCF64_STRUCT_UNK61_FLAG_1 0x1
+
+typedef struct {
+    /** 0x00 */ u16 unk0;
+    /** 0x02 */ u8 pad2[0x5F];
+    /** 0x61 */ u8 unk61;
+} D_801CCF64_Struct;
+
 typedef struct {
     /** 0x00 */ u8 pad0[0x52];
     /** 0x52 */ s16 unk52;
@@ -22,8 +30,10 @@ typedef struct {
 } D_801CCF78_Struct;
 
 extern D_801CCF60_Struct *D_801CCF60;
+extern D_801CCF64_Struct *D_801CCF64;
 extern D_801CCF78_Struct *D_801CCF78;
 extern s16 *D_801CCF7C;
+extern u8 D_801CDE44;
 
 void func_801A10EC(s32 arg0);
 void func_801A3410(void);

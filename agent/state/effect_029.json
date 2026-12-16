@@ -20,5 +20,15 @@
   ],
   "status": "matched",
   "updated": "2026-12-16"
+ },
+ "asm/ovl/effect_029/nonmatchings/effect_029_7FF0/func_801A842C": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "fable",
+  "notes": [
+   "A script opcode handler that sets the entity's byte at 0x63 to 1, spawns an 88-byte task from the list at D_801D1EDC running func_801A82B8 with this entity as owner, then advances the entity's script position by one."
+  ],
+  "status": "matched",
+  "updated": "2026-12-15"
  }
 }
