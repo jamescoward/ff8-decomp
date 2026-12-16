@@ -1227,7 +1227,13 @@ INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801AD7CC);
 
 INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801AD830);
 
-INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801AD8A4);
+void func_801AD8A4(void) {
+    s32 *unk8 = &D_801CCF74->unk8; // a D_801CCF74_Struct pointer local here doesn't match, only a pointer to this field does
+
+    *unk8 = 0;
+    D_801CCF74->unk0 = 0;
+    D_801CCF6C->unk1A = 0;
+}
 
 INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801AD8C4);
 
