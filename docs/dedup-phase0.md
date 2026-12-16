@@ -367,7 +367,8 @@ overlays that main's later work or the second form of a global touched (main at
 006d57f):
 
 - 2782 candidate copies: 1292 matched in 129 overlays, 627 failed and 863 were
-  not tried.
+  not tried. Main's own work matched 17 of the 1292 in the meantime, so the
+  branch takes 1275 functions in 127 overlays from asm to C.
 - The groups that motivated the change: effect_243 `func_801A7178` 324 more
   copies (285 near copies not tried), `func_801A703C` 161, `func_801A3410`,
   `func_801A64F4` and `func_801AB0B4` 108 each, effectTrailAim 23 (all of
