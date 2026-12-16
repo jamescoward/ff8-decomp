@@ -91,6 +91,9 @@ static void func_800BFDA0(BattleEffectSlot *arg0, s32 arg1, s32 arg2);
 static s32 func_800C07B4(s16 arg0, MATRIX *arg1);
 s32 func_800BD3A0(void);
 void func_800BD230(void);
+s32 func_800BF168(func_800BECB0_arg0 *arg0);
+s32 func_800BF308(func_800BECB0_arg0 *arg0);
+void func_800BF444(D_800F16A4_Struct *arg0);
 
 typedef union {
     /** 0x00 */ s32 word;
@@ -251,8 +254,68 @@ INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object12", func_800BF308);
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object12", func_800BF444);
 
+s32 func_800BF5C4(func_800B4E54_arg0 *arg0) {
+    func_800BECB0_arg0 *handler;
+    void *task;
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object12", func_800BF5C4);
+    // This kind of record carries a D_800F16A4_Struct where the others carry an entity.
+    func_800BF444((D_800F16A4_Struct *)arg0->unk4);
+    switch (D_800F16A4->unk0[1]) {
+    case 0:
+        if (D_800F16A4->unk10 != 0) {
+            task = func_800BF0E8;
+        } else {
+            task = func_800BEFD0;
+        }
+        break;
+    case 0x26:
+    case 0xF4:
+    case 0xFE:
+        if (D_800F16A4->unk4 == 0x46 || D_800F16A4->unk4 == 0xF) {
+            task = func_800BD804;
+            D_800F16A4->unk0[2] = 0xB;
+            D_800EEC5C |= BATTLE_STATE_UNK40000000;
+        } else {
+            task = func_800BE104;
+        }
+        break;
+    case 0xEC:
+    case 0xF5:
+        task = func_800BE89C;
+        break;
+    case 0xF7:
+        task = func_800BDE28;
+        break;
+    case 0xF1:
+        task = func_800BF168;
+        break;
+    case 0xED:
+    case 0xEE:
+        task = func_800BF308;
+        break;
+    case 0x1C:
+        D_800EEC5C |= BATTLE_STATE_UNK10000000;
+    default:
+        if (D_800F16A4->unk4 != 0xFFFF) {
+            if (D_800F16A4->unk6 == 0) {
+                task = func_800BECB0;
+            } else if (D_800F16A4->unk0[2] == 0) {
+            // The match needs this case inside the branch it shares.
+            case 0xFC:
+                task = func_800BDF94;
+            } else {
+                task = func_800BD804;
+            }
+        } else {
+            task = func_800BEE78;
+        }
+        break;
+    }
+    handler = func_800B853C(task);
+    handler->unkD = 0;
+    handler->unk10 = arg0;
+    return 8;
+}
 
 s32 func_800BF7E8(func_800BF7E8_arg0 *arg0) {
     if (!(D_800EF2D0[arg0->unkC].unk8 & (BATTLE_SLOT_UNK8_FLAG_UNK02 | BATTLE_SLOT_UNK8_FLAG_UNK08 | BATTLE_SLOT_UNK8_FLAG_UNK10)) &&

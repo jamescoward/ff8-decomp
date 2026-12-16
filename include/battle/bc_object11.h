@@ -16,11 +16,13 @@ typedef struct {
 
 #define D_800F16A4_UNK3_FLAG_80 0x80
 
+struct func_800B4E54_arg0;
+
 typedef struct {
     /** 0x00 */ u8 pad0[0xD];
     /** 0x0D */ u8 unkD;
     /** 0x0E */ u8 padE[2];
-    /** 0x10 */ u8 *unk10;
+    /** 0x10 */ struct func_800B4E54_arg0 *unk10;
 } func_800BECB0_arg0;
 
 typedef struct {
@@ -132,7 +134,21 @@ void func_800BD1B4(struct EffectAttachment *arg0, MATRIX *arg1);
 
 s32 func_800BD464(void);
 
+s32 func_800BD804(func_800BECB0_arg0 *arg0);
+
+s32 func_800BDE28(func_800BECB0_arg0 *arg0);
+
+s32 func_800BDF94(func_800BECB0_arg0 *arg0);
+
+s32 func_800BE104(func_800BECB0_arg0 *arg0);
+
+s32 func_800BE89C(func_800BECB0_arg0 *arg0);
+
 s32 func_800BECB0(func_800BECB0_arg0 *arg0);
+
+s32 func_800BEE78(func_800BECB0_arg0 *arg0);
+
+s32 func_800BEFD0(func_800BECB0_arg0 *arg0);
 
 /** @brief Report whether @p anim can be posed at an explicit frame. */
 s32 func_800BCA3C(struct EffectAttachment *anim, struct EffectAttachment_unk00C *state);

@@ -979,7 +979,7 @@ INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object11", func_800BE104);
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object11", func_800BE89C);
 
 s32 func_800BECB0(func_800BECB0_arg0 *arg0) {
-    u8 *ptr;
+    func_800B4E54_arg0 *ptr;
     s32 result;
 
     ptr = arg0->unk10;
@@ -1027,7 +1027,7 @@ s32 func_800BECB0(func_800BECB0_arg0 *arg0) {
         }
         effect->unk2C = flags & ~FUNC_800BECB0_UNK2C_FLAG_UNK80;
         func_800BD508();
-        ptr[1] = FUNC_800BECB0_UNK_FF;
+        ptr->unk1 = FUNC_800BECB0_UNK_FF;
         return 2;
     }
     }

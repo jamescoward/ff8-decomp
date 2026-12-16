@@ -1042,6 +1042,8 @@ extern BattleTint D_800EF738[];
 #define BATTLE_STATE_UNK080 0x80
 #define BATTLE_STATE_UNK100 0x100
 #define BATTLE_STATE_UNK200 0x200
+#define BATTLE_STATE_UNK10000000 0x10000000
+#define BATTLE_STATE_UNK40000000 0x40000000
 /** @} */
 
 /** @brief State the battle loop and its effects share; see the flags above. */
