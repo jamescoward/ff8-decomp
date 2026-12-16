@@ -1,0 +1,32 @@
+{
+ "asm/ovl/menucrd/nonmatchings/menucrd/DrawCardPicture": {
+  "attempts": 2,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "None; it matches. A single DrawSpriteFromTable call changes register allocation and breaks the match, so the two calls are required."
+  ],
+  "status": "stuck",
+  "updated": "2026-12-16"
+ },
+ "asm/ovl/menucrd/nonmatchings/menucrd/func_801E5F7C": {
+  "attempts": 2,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "none"
+  ],
+  "status": "stuck",
+  "updated": "2026-12-16"
+ },
+ "asm/ovl/menucrd/nonmatchings/menucrd/func_801E634C": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "none"
+  ],
+  "status": "stuck",
+  "updated": "2026-12-16"
+ }
+}
