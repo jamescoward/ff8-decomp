@@ -2573,15 +2573,24 @@
   "updated": "2026-11-28"
  },
  "asm/ovl/battle/nonmatchings/bc_object18/func_800D636C": {
-  "attempts": 3,
+  "attempts": 4,
   "best_diff": 107,
-  "model": "deepseek-v4.1-flash",
+  "hint_rounds": [
+   {
+    "best_after": 107,
+    "best_before": 107,
+    "date": "2026-12-16",
+    "status": "skipped"
+   }
+  ],
+  "model": "fable",
   "notes": [
    "The diff cannot reach 0 because every scratchpad access is $gp-relative in the original (lbu/lhu/sb at 0x12, 0x14, 0x1C, 0x20, 0x21, 0x2B, 0x2D off $gp) while the C materializes 0x1F800390 through getScratchAddr(0xE4); the rest of the difference is register allocation/scheduling plus one extra `sw z",
-   "Every scratchpad access is $gp-relative in the original (0x12, 0x14, 0x1C, 0x20, 0x21, 0x2B, 0x2D off $gp), which C cannot produce through getScratchAddr(0xE4), so the 107-instruction diff is register allocation, scheduling and the scratchpad base; the C follows every asm path, call and store, and e"
+   "Every scratchpad access is $gp-relative in the original (0x12, 0x14, 0x1C, 0x20, 0x21, 0x2B, 0x2D off $gp), which C cannot produce through getScratchAddr(0xE4), so the 107-instruction diff is register allocation, scheduling and the scratchpad base; the C follows every asm path, call and store, and e",
+   "for a person: blocked in round 2: The equiv.py gate cannot pass without a line in config/portability/equiv.txt, which I am not allowed to touch. The default 200-trial run reports \"weak ... 200/200 trials agree, 7 paths, 60% of the original's instructions ran, 40% in 5 or more trials (the floor is 80%)\"; that coverage is measured on the original asm (the 8 switch cases sit behind the step value), so no change to the C can raise it. With `--trials 20000` (seeds 1, 7 and 1000) it reports ok: 20000/20000 agree, 14 paths, 89% ran, 87% in 5 or more trials. A person has to decide whether to add: `battle func_800D636C src/battle/bc_object18.c # 200 trials ran, 7 paths, 60% of the instructions ran, 40% in 5 or more trials`. No match was attempted because every scratchpad access is $gp-relative; best_diff is the earlier attempt's figure."
   ],
-  "status": "stuck",
-  "updated": "2026-12-10"
+  "status": "skipped",
+  "updated": "2026-12-16"
  },
  "asm/ovl/battle/nonmatchings/bc_object18/func_800D674C": {
   "attempts": 1,
