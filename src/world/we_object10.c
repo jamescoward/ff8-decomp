@@ -16,9 +16,6 @@
 
 
 
-#define ACTOR_RECORD_COUNT 2
-#define ACTOR_LIST_END 0xFF
-
 static void func_800BEFEC(u8 *base);
 
 
@@ -947,7 +944,7 @@ void func_800BEC60(u8 *arg0) {
 
     rec = D_800DD6A8;
     // Written as (arg0 + i)[2] because arg0[i + 2] swaps the operands of the address add.
-    for (i = 0; (arg0 + i)[2] != ACTOR_LIST_END && i < ACTOR_RECORD_COUNT; i++, rec++) {
+    for (i = 0; (arg0 + i)[2] != 0xFF && i < 2; i++, rec++) {
         best = -1;
         entry = rec->unk18;
         for (j = 0; j < rec->unk02; j++, entry++) {
