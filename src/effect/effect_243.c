@@ -1058,7 +1058,10 @@ void func_801AB064(void) {
     D_801CCF7C++;
 }
 
-INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801AB08C);
+void func_801AB08C(void) {
+    D_801CCF78->unkCA &= ~D_801CCF78_STRUCT_UNKCA_FLAG_8000;
+    D_801CCF7C++;
+}
 
 void func_801AB0B4(void) {
     func_801A10EC(D_801CCF60->unk42);
