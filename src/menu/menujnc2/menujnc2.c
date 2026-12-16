@@ -3868,7 +3868,7 @@ s32 renderGfMagicGrid(JunctionMenuCtx *ctx, s32 renderCtx, s32 cursorY, s32 xBas
  * for a 4-rows-per-column grid. Looks up the GF for list slot
  * col * 4 + row through the available-GF index list (D_801EEDE0), then
  * renders the GF magic name (id + 0x40) colored 7 when not junctioned,
- * 1 when junctioned to the displayed character (g_menuDisplayCfg.itemAttr),
+ * 1 when junctioned to the displayed character (g_menuDisplayCfg.unk1E[1]),
  * or 0 when junctioned to another character. Junctioned GFs also get the
  * 0xC0 marker icon. Finally draws the GF level via drawNumberMenuTint
  * at a packed (y << 16 | x) position.
@@ -3888,12 +3888,12 @@ s32 renderGfMagicEntry(s32 renderCtx, s32 cursorY, s32 col, s32 row, s32 xOff) {
     JunctionGfEntry *gf;
     u8 *namePtr;
 
-    if (g_menuDisplayCfg.itemId > (idx = col * 4 + row)) {
+    if (g_menuDisplayCfg.unk1E[0] > (idx = col * 4 + row)) {
         idx = D_801EEDE0[idx];
         gf = &g_junctionGfTable[idx];
         color = 7;
         if (gf->charIdx != 0xFF) {
-            color = gf->charIdx == g_menuDisplayCfg.itemAttr;
+            color = gf->charIdx == g_menuDisplayCfg.unk1E[1];
         }
         namePtr = getMagicNamePtr(idx + 0x40);
         cursorY = func_801F0FEC(renderCtx, cursorY, 0xC + g_menuDisplayCfg.windowBackgroundRect.x + xOff, 7 + g_menuDisplayCfg.windowBackgroundRect.y + row * 13, namePtr, color);
@@ -3939,8 +3939,8 @@ s32 renderGfMagicPanel(JunctionMenuCtx *ctx, s32 renderCtx, s32 cursorY, s32 x, 
     g_menuDisplayCfg.pageStart = ctx->unk44;
     g_menuDisplayCfg.pageEnd = ctx->unk45;
     g_menuDisplayCfg.scrollOffset = ctx->unk34;
-    g_menuDisplayCfg.itemId = ctx->discCount;
-    g_menuDisplayCfg.itemAttr = ctx->charIdx;
+    g_menuDisplayCfg.unk1E[0] = ctx->discCount;
+    g_menuDisplayCfg.unk1E[1] = ctx->charIdx;
 
     result = drawIcon(renderCtx, cursorY, ICON_LV, x + 0x7F, y, g_menuTint[MENU_TINT_NORMAL]);
 
@@ -4577,7 +4577,7 @@ s32 renderJunctionComposite(JunctionMenuCtx *ctx, s32 renderCtx, s32 cursorY, s3
  * Per-item callback of the magic junction list (registered via
  * func_801EFBB4) for a 4-rows-per-column grid. Reads the character's
  * magic slot col * 4 + row from g_gameState (the character is
- * g_menuDisplayCfg.itemId), skips empty slots (no spell or zero
+ * g_menuDisplayCfg.unk1E[0]), skips empty slots (no spell or zero
  * quantity), and renders the spell name colored 7 when free, 1 when
  * currently junctioned (func_801F1CE8, which also earns the 0xC0
  * junction marker icon), or 0 when unavailable per the availability
@@ -4603,7 +4603,7 @@ s32 renderMagicJunctionEntry(s32 renderCtx, s32 cursorY, s32 col, s32 row, s32 x
     s32 charIdx;
     u8 *namePtr;
 
-    charIdx = g_menuDisplayCfg.itemId;
+    charIdx = g_menuDisplayCfg.unk1E[0];
     slot = col * 4 + row;
     magicId = g_gameState.chars[charIdx].magic[slot].magicId;
     qty = g_gameState.chars[charIdx].magic[slot].quantity;
@@ -4659,7 +4659,7 @@ s32 renderMagicListPanel(JunctionMenuCtx *ctx, s32 renderCtx, s32 cursorY, s32 x
     g_menuDisplayCfg.pageStart = ctx->unk44;
     g_menuDisplayCfg.pageEnd = ctx->unk45;
     g_menuDisplayCfg.scrollOffset = ctx->unk34;
-    g_menuDisplayCfg.itemId = ctx->charIdx;
+    g_menuDisplayCfg.unk1E[0] = ctx->charIdx;
     g_menuDisplayCfg.dataPtr = ctx->dataPtr2;
 
     if (ctx->discCount >= 5) {
@@ -4705,7 +4705,7 @@ s32 renderAbilityListEntry(s32 ctx, s32 cursorY, s32 row, s32 col, s32 panelX) {
         idx = (row * 11) + col;
         cfgX = g_menuDisplayCfg.windowBackgroundRect.x;
         cfgY = g_menuDisplayCfg.windowBackgroundRect.y;
-        if (idx < g_menuDisplayCfg.itemId) {
+        if (idx < g_menuDisplayCfg.unk1E[0]) {
             colY = col * 13;
             {
                 s32 xOff = panelX + 0x16;
@@ -4812,19 +4812,19 @@ s32 renderAbilityListPanel(JunctionMenuCtx *ctx, s32 renderCtx, s32 cursorY, s32
         break;
     case 1:
         cfg->dataPtr = (s32)D_801EEF10;
-        cfg->itemAttr = type;
-        cfg->itemId = D_801EEF38;
+        cfg->unk1E[1] = type;
+        cfg->unk1E[0] = D_801EEF38;
         break;
     case 2:
         cfg->dataPtr = (s32)D_801EEF40;
-        cfg->itemAttr = type;
-        cfg->itemId = D_801EEF9A;
+        cfg->unk1E[1] = type;
+        cfg->unk1E[0] = D_801EEF9A;
         break;
     }
 
     cursorY = func_801F5F30(renderCtx, cursorY, panelX + 0x28, y, g_menuTint[MENU_TINT_NORMAL], ctx->unk44);
 
-    if (cfg->itemId >= 0xC) {
+    if (cfg->unk1E[0] >= 0xC) {
         cursorY = func_801F5F60(renderCtx, cursorY, g_menuTint[MENU_TINT_NORMAL], 3);
     }
 
