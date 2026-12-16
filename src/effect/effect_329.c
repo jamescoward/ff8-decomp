@@ -3,6 +3,11 @@
  * @brief Gilgamesh - Excaliber
  */
 #include "common.h"
+#include "psxsdk/libgte.h"
+#include "battle.h"
+#include "effect.h"
+
+s32 func_8019B00C(BattleEffectSlot *slot, s32 id, s32 arg2, SVECTOR *out);
 
 INCLUDE_ASM("asm/ovl/effect_329/nonmatchings/effect_329", func_80190000);
 
@@ -180,7 +185,16 @@ INCLUDE_ASM("asm/ovl/effect_329/nonmatchings/effect_329", func_8019AEA0);
 
 INCLUDE_ASM("asm/ovl/effect_329/nonmatchings/effect_329", func_8019B00C);
 
-INCLUDE_ASM("asm/ovl/effect_329/nonmatchings/effect_329", func_8019B168);
+void func_8019B168(BattleEffectSlot *arg0, SVECTOR *arg1) {
+    SVECTOR top;
+
+    func_8019B00C(arg0, 0xF0, 0, &top);
+    func_8019B00C(arg0, 0xF1, 0, arg1);
+    arg1->vx = (arg1->vx + top.vx) / 2;
+    arg1->vy = (arg1->vy + top.vy) / 2;
+    arg1->vz = (arg1->vz + top.vz) / 2;
+    arg1->pad = arg0->unk024;
+}
 
 INCLUDE_ASM("asm/ovl/effect_329/nonmatchings/effect_329", func_8019B228);
 
