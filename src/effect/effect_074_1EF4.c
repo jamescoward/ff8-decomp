@@ -3,6 +3,7 @@
  * @brief LV?Death (Quistis)
  */
 #include "common.h"
+#include "effect/effect_074_1EF4.h"
 
 INCLUDE_ASM("asm/ovl/effect_074/nonmatchings/effect_074_1EF4", func_801A1EF4);
 

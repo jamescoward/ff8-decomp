@@ -6,6 +6,8 @@
 #include "effect/effect_074_C564.h"
 #include "effect.h"
 
+s32 func_801AC7D4(EffectEntity *entity);
+
 INCLUDE_ASM("asm/ovl/effect_074/nonmatchings/effect_074_C564", func_801AC564);
 
 INCLUDE_ASM("asm/ovl/effect_074/nonmatchings/effect_074_C564", func_801AC7D4);
@@ -14,7 +16,12 @@ INCLUDE_ASM("asm/ovl/effect_074/nonmatchings/effect_074_C564", func_801AC8FC);
 
 INCLUDE_ASM("asm/ovl/effect_074/nonmatchings/effect_074_C564", func_801AC990);
 
-INCLUDE_ASM("asm/ovl/effect_074/nonmatchings/effect_074_C564", func_801AC9EC);
+static void func_801AC9EC(EffectEntity *entity) {
+    if (func_801AC7D4(entity) != 0) {
+        entity->flags |= EFFECT_FLAG_STOP;
+        entity->pc++;
+    }
+}
 
 void func_801ACA34(void) {
 }
