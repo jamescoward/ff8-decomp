@@ -413,7 +413,12 @@ void func_801E6810(MagicMenuCtx *arg0, s32 arg1, s32 arg2) {
  * @param a1 X position parameter.
  * @param a2 Row index (multiplied by 13 and offset by 0x71 for Y position).
  */
-INCLUDE_ASM("asm/ovl/menumgc/nonmatchings/menumgc", func_801E6858);
+void func_801E6858(MagicMenuCtx *arg0, s32 arg1, s32 arg2) {
+    s32 width = 202; // loading 202 into its own variable first is needed for the match
+
+    width -= arg0->unk5B >> 1;
+    func_801F0A34(arg1, 8, width, arg2 * 13 + 113);
+}
 
 /**
  * @brief Render magic entry at Y position computed from row modulo 4.
