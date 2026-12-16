@@ -51,10 +51,20 @@ The worker tries a short match and, failing that, writes the same guarded NON_MA
 (agent/worker.md, "A port_c function"). The driver accepts either: a match as usual, or a
 block under the same checks as a gp_scratch one, tools/portability/equiv.py included.
 
+Workers climb a ladder (--model, default DEFAULT_LADDER): the first driver run on a
+function uses deepseek-v4.1-flash through pi, the second Fable through the claude CLI.
+--large-model starts functions of LARGE bytes or more higher up. Fable's usage limit is
+separate from Opus's: when a Fable round fails on its limit (the claude CLI's JSON result is
+an error that names a usage or rate limit), the same round runs again on Opus, the run's log
+says so, and later rounds go straight to Opus. The state records the model that ran.
+
 Exit status: 0 matched (or, for gp_scratch and port_c, an accepted NON_MATCHING block), 1 not matched,
 2 pi or a request to the model failed (its log says why), 3 pi changed git state (moved
-HEAD or added a stash) or a file under original/. After 3 nothing is reverted: a person, or
-the orchestrator, has to put the repository back.
+HEAD or added a stash) or a file under original/, 4 a Claude model ran out of usage with
+nothing left to fall back on (a worker on Opus, the reviewer or the fixer). After 3 nothing
+is reverted: a person, or the orchestrator, has to put the repository back. After 4 the
+function's change is reverted and nothing of it is committed or recorded, so the next run
+starts it again; what the batch did before it stays.
 
 A round also fails if it raises the number of compiler warnings in any file that was rebuilt,
 or if a modern compiler (clang -Wreturn-type -Wuninitialized) warns about a function the
@@ -93,7 +103,15 @@ import time
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 LOG_DIR = os.path.join(ROOT, "permuter", "_pi")
-DEFAULT_MODEL = "opencode-go/deepseek-v4.1-flash"
+# The worker ladder: each driver run on a function takes the next model, so a function the
+# cheap model misses goes to Fable. No Opus worker unless Fable is out of usage (below).
+DEFAULT_LADDER = "opencode-go/deepseek-v4.1-flash,claude/fable"
+# Fable's usage limit is separate from Opus's. When a Fable worker hits it, the same round runs
+# again on Opus instead of counting as a failed attempt.
+FALLBACKS = {"claude/fable": "claude/opus"}
+# How the claude CLI words a usage or rate limit in its result.
+USAGE_LIMIT_RE = re.compile(r"usage limit|rate limit|hit your [\w -]{0,20}limit|limit reached|"
+                            r"limit (?:will )?resets?|out of (?:extra )?usage|\b429\b", re.I)
 # No tools, MCP servers or Claude Code system prompt: the reviewer only reads the diff, and
 # its instructions come from the file the driver writes ({system}).
 DEFAULT_REVIEW_CMD = ("claude -p --model opus --output-format json --tools '' "
@@ -133,6 +151,22 @@ AGENT_DIRS = ("agent/state/", "agent/runs/")
 DIFF_RUNS = 30
 # A port_c function tries for a match with this many diff.sh runs before writing NON_MATCHING C.
 PORT_C_DIFF_RUNS = 12
+
+
+class UsageLimit(Exception):
+    """A Claude model the driver needs is out of usage, and nothing is left to fall back on."""
+
+
+# Models that hit their usage limit during this driver run: later rounds go straight to the
+# fallback.
+LIMITED = set()
+
+
+def worker_model(model):
+    """The model a round runs on: the one asked for, or its fallback once it hit its limit."""
+    while model in LIMITED and model in FALLBACKS:
+        model = FALLBACKS[model]
+    return model
 
 
 def run(cmd, **kw):
@@ -621,7 +655,10 @@ def run_claude(prompt, model, timeout, log_path):
             if result.get("is_error"):
                 error = text[-300:]
     except ValueError:
-        pass
+        if code:
+            error = text[-300:]
+    if error and USAGE_LIMIT_RE.search(error):
+        error = "usage limit: " + error
     with open(log_path, "w") as log:
         log.write(text + "\n")
         if code is None:
@@ -948,6 +985,8 @@ def review(item, review_cmd, log_path, block):
     with open(log_path, "w") as log:
         log.write(out + "\n")
     verdict = verdict_of(out)
+    if verdict is None and USAGE_LIMIT_RE.search(out[-500:]):
+        raise UsageLimit("the reviewer is out of usage: " + out[-300:])
     if r.returncode or verdict is None:
         return False, "reviewer gave no verdict:\n" + out[-1500:], cost
     return verdict == "accept", out, cost
@@ -1031,6 +1070,8 @@ def fix(item, findings, fix_cmd, timeout, log_path):
         log.write(text + "\n")
         if code is None:
             log.write("\n[pi_pilot] the fixer timed out after %d seconds\n" % timeout)
+    if code and USAGE_LIMIT_RE.search(text[-500:]):
+        raise UsageLimit("the fixer is out of usage: " + text[-300:])
     return code, cost
 
 
@@ -1073,8 +1114,10 @@ def attempt(item, args, model, hint, deadline):
     """One driver run on one function: up to args.rounds pi rounds, each checked and, if it
     passes, reviewed. Reverts a change that doesn't pass, except after a git change.
 
-    Returns a dict: outcome (matched, nonmatching, stuck, blocked, error or git), note, costs, the
-    number of review rejections and lint failures, pi's last report, and git state before.
+    Returns a dict: outcome (matched, nonmatching, stuck, blocked, limit, error or git), note,
+    costs, the number of review rejections and lint failures, pi's last report, the model the
+    last round ran on, and git state before. "limit" means a Claude model ran out of usage with
+    nothing left to fall back on; the change is reverted.
     """
     os.makedirs(LOG_DIR, exist_ok=True)
     agent_files = read_agent_files()
@@ -1090,118 +1133,135 @@ def attempt(item, args, model, hint, deadline):
            "review_cost": 0.0, "rejections": 0, "lint_failures": 0, "diff_runs": [], "fixes": 0,
            "report": {}, "log": None, "git_before": git_before, "model": model, "hint": hint}
     feedback = ""
-    for n in range(1, args.rounds + 1):
-        left = deadline - time.time()
-        if left < 120:
-            res["note"] = "out of time before round %d" % n
-            break
-        log = os.path.join(LOG_DIR, "%s-round%d.log" % (item["name"], n))
-        res["log"] = log
-        print("round %d: pi %s (log %s)" % (n, model, log), flush=True)
-        code, cost, error = run_pi(worker_prompt(item, feedback, hint), model,
-                                   int(min(args.timeout, left)), log)
-        res["pi_cost"] += cost
-        report = parse_report(log)
-        if report:
-            res["report"] = report
-            res["diff_runs"].append(report.get("diff_runs", "?"))
-        if error and code is not None:
-            res["outcome"] = "error"
-            res["note"] = "the model request failed in round %d: %s" % (n, error)
-            break
-        if code is None:
-            feedback = "The last round timed out. Be quicker and report."
-            res["note"] = "pi timed out in round %d" % n
-            continue
-        if code != 0:
-            res["outcome"], res["note"] = "error", "pi exited with status %d in round %d" % (code, n)
-            break
-        if git_state() != git_before:
-            res["outcome"], res["note"] = "git", "pi changed HEAD or the stash in round %d" % n
-            break
-        if originals_stamp() != originals:
-            res["outcome"], res["note"] = "git", "pi changed a file under original/ in round %d" % n
-            break
-        if report.get("result", "").split()[:1] == ["blocked"]:
-            # Only a person can unblock it (agent/worker.md, Report), so more rounds won't help.
-            res["outcome"] = "blocked"
-            res["note"] = "blocked in round %d: %s" % (n, report.get("where_stuck", "") or
-                                                       "no reason given")
-            break
+    try:
+        for n in range(1, args.rounds + 1):
+            left = deadline - time.time()
+            if left < 120:
+                res["note"] = "out of time before round %d" % n
+                break
+            log = os.path.join(LOG_DIR, "%s-round%d.log" % (item["name"], n))
+            res["log"] = log
+            while True:
+                if worker_model(model) != model:
+                    fallback = worker_model(model)
+                    print("  %s is out of usage, so %s runs this round instead" % (model, fallback),
+                          flush=True)
+                    res["fallback"] = "%s was out of usage, so %s ran instead" % (
+                        model.split("/")[-1], fallback.split("/")[-1])
+                    model = res["model"] = fallback
+                print("round %d: pi %s (log %s)" % (n, model, log), flush=True)
+                code, cost, error = run_pi(worker_prompt(item, feedback, hint), model,
+                                           int(min(args.timeout, left)), log)
+                res["pi_cost"] += cost
+                if not error.startswith("usage limit"):
+                    break
+                LIMITED.add(model)
+                if worker_model(model) == model:
+                    raise UsageLimit("%s is out of usage: %s" % (model, error))
+            report = parse_report(log)
+            if report:
+                res["report"] = report
+                res["diff_runs"].append(report.get("diff_runs", "?"))
+            if error and code is not None:
+                res["outcome"] = "error"
+                res["note"] = "the model request failed in round %d: %s" % (n, error)
+                break
+            if code is None:
+                feedback = "The last round timed out. Be quicker and report."
+                res["note"] = "pi timed out in round %d" % n
+                continue
+            if code != 0:
+                res["outcome"], res["note"] = "error", "pi exited with status %d in round %d" % (code, n)
+                break
+            if git_state() != git_before:
+                res["outcome"], res["note"] = "git", "pi changed HEAD or the stash in round %d" % n
+                break
+            if originals_stamp() != originals:
+                res["outcome"], res["note"] = "git", "pi changed a file under original/ in round %d" % n
+                break
+            if report.get("result", "").split()[:1] == ["blocked"]:
+                # Only a person can unblock it (agent/worker.md, Report), so more rounds won't help.
+                res["outcome"] = "blocked"
+                res["note"] = "blocked in round %d: %s" % (n, report.get("where_stuck", "") or
+                                                           "no reason given")
+                break
 
-        problems = check_scope(agent_files)
-        checks, block = check_match(item, baselines)
-        problems += checks
-        if not problems and not purpose_of(report):
-            problems.append("your report has no `purpose:` line that says what the function "
-                            "does; the result is recorded with it, so write one or two "
-                            "plain sentences")
-        if problems:
-            if any(p.startswith("lint errors") for p in problems):
-                res["lint_failures"] += 1
-            feedback = "\n\n".join(problems + ["Your report from that round:\n\n" +
-                                                report_tail(log, 40)])
-            res["note"] = "round %d: %s" % (n, problems[0].splitlines()[0])
-            print("  checks failed: " + res["note"], flush=True)
-            continue
-
-        if args.no_review:
-            res["outcome"], res["note"] = "matched", "matched in round %d, not reviewed" % n
-            break
-        review_log = os.path.join(LOG_DIR, "%s-round%d-review.log" % (item["name"], n))
-        accepted, reasons, cost = review(item, args.review_cmd, review_log, block)
-        res["review_cost"] += cost
-        if accepted:
-            res["outcome"], res["note"] = "matched", "matched in round %d" % n
-            res["review"] = reasons
-            break
-        res["rejections"] += 1
-        feedback, res["note"] = reasons, "round %d: review rejected" % n
-        print("  review rejected", flush=True)
-
-        # The bytes already match, and review often rejects such a change for rules a
-        # worker this size keeps missing (a prototype in the wrong header, a union instead
-        # of casts). Opus fixes those in a few lines, so let it try before pi does.
-        left = deadline - time.time()
-        if item.get("gp_scratch") or block or res["fixes"] >= args.fixes or left < 300:
-            continue
-        res["fixes"] += 1
-        before = snapshot()
-        fix_log = os.path.join(LOG_DIR, "%s-round%d-fix.log" % (item["name"], n))
-        print("  Opus fixing the review findings (log %s)" % fix_log, flush=True)
-        code, cost = fix(item, reasons, args.fix_cmd, int(min(args.fix_timeout, left)), fix_log)
-        res["review_cost"] += cost
-        if git_state() != git_before:
-            res["outcome"], res["note"] = "git", "the fixer changed HEAD or the stash in round %d" % n
-            break
-        if originals_stamp() != originals:
-            res["outcome"] = "git"
-            res["note"] = "the fixer changed a file under original/ in round %d" % n
-            break
-        if code == 0:
             problems = check_scope(agent_files)
-            checks, fixed_block = check_match(item, baselines)
+            checks, block = check_match(item, baselines)
             problems += checks
-        else:
-            problems, fixed_block = ["the fixer %s" % ("timed out" if code is None else
-                                                       "exited with status %d" % code)], block
-        if problems:
-            print("  fix failed the checks: " + problems[0].splitlines()[0], flush=True)
-            restore(before)
-            continue
-        block = fixed_block
-        review_log = os.path.join(LOG_DIR, "%s-round%d-fix-review.log" % (item["name"], n))
-        accepted, reasons, cost = review(item, args.review_cmd, review_log, block)
-        res["review_cost"] += cost
-        if accepted:
-            res["outcome"] = "matched"
-            res["note"] = "matched in round %d after Opus fixed the review findings" % n
-            res["review"], res["fixed"] = reasons, fix_log
-            break
-        res["rejections"] += 1
-        print("  review rejected the fix too", flush=True)
-        feedback = ("Opus has already applied some of the review findings; the working tree "
-                    "has its version. The review of that version found:\n\n" + reasons)
+            if not problems and not purpose_of(report):
+                problems.append("your report has no `purpose:` line that says what the function "
+                                "does; the result is recorded with it, so write one or two "
+                                "plain sentences")
+            if problems:
+                if any(p.startswith("lint errors") for p in problems):
+                    res["lint_failures"] += 1
+                feedback = "\n\n".join(problems + ["Your report from that round:\n\n" +
+                                                    report_tail(log, 40)])
+                res["note"] = "round %d: %s" % (n, problems[0].splitlines()[0])
+                print("  checks failed: " + res["note"], flush=True)
+                continue
+
+            if args.no_review:
+                res["outcome"], res["note"] = "matched", "matched in round %d, not reviewed" % n
+                break
+            review_log = os.path.join(LOG_DIR, "%s-round%d-review.log" % (item["name"], n))
+            accepted, reasons, cost = review(item, args.review_cmd, review_log, block)
+            res["review_cost"] += cost
+            if accepted:
+                res["outcome"], res["note"] = "matched", "matched in round %d" % n
+                res["review"] = reasons
+                break
+            res["rejections"] += 1
+            feedback, res["note"] = reasons, "round %d: review rejected" % n
+            print("  review rejected", flush=True)
+
+            # The bytes already match, and review often rejects such a change for rules a
+            # worker this size keeps missing (a prototype in the wrong header, a union instead
+            # of casts). Opus fixes those in a few lines, so let it try before pi does.
+            left = deadline - time.time()
+            if item.get("gp_scratch") or block or res["fixes"] >= args.fixes or left < 300:
+                continue
+            res["fixes"] += 1
+            before = snapshot()
+            fix_log = os.path.join(LOG_DIR, "%s-round%d-fix.log" % (item["name"], n))
+            print("  Opus fixing the review findings (log %s)" % fix_log, flush=True)
+            code, cost = fix(item, reasons, args.fix_cmd, int(min(args.fix_timeout, left)), fix_log)
+            res["review_cost"] += cost
+            if git_state() != git_before:
+                res["outcome"], res["note"] = "git", "the fixer changed HEAD or the stash in round %d" % n
+                break
+            if originals_stamp() != originals:
+                res["outcome"] = "git"
+                res["note"] = "the fixer changed a file under original/ in round %d" % n
+                break
+            if code == 0:
+                problems = check_scope(agent_files)
+                checks, fixed_block = check_match(item, baselines)
+                problems += checks
+            else:
+                problems, fixed_block = ["the fixer %s" % ("timed out" if code is None else
+                                                           "exited with status %d" % code)], block
+            if problems:
+                print("  fix failed the checks: " + problems[0].splitlines()[0], flush=True)
+                restore(before)
+                continue
+            block = fixed_block
+            review_log = os.path.join(LOG_DIR, "%s-round%d-fix-review.log" % (item["name"], n))
+            accepted, reasons, cost = review(item, args.review_cmd, review_log, block)
+            res["review_cost"] += cost
+            if accepted:
+                res["outcome"] = "matched"
+                res["note"] = "matched in round %d after Opus fixed the review findings" % n
+                res["review"], res["fixed"] = reasons, fix_log
+                break
+            res["rejections"] += 1
+            print("  review rejected the fix too", flush=True)
+            feedback = ("Opus has already applied some of the review findings; the working tree "
+                        "has its version. The review of that version found:\n\n" + reasons)
+    except UsageLimit as e:
+        # Nothing of this function is committed or recorded, so the next run starts it again.
+        res["outcome"], res["note"] = "limit", str(e)
 
     if res["outcome"] not in ("matched", "git"):
         revert(stamp)
@@ -1285,6 +1345,20 @@ def best_diff(results):
     return None
 
 
+# pick.py's LARGE: functions this size or bigger use a worker's whole time.
+LARGE = 0x240
+
+
+def ladder(item, args):
+    """The worker model for each driver run on the function, in order; the last repeats.
+    --model gives the ladder; --large-model, when given, starts a large function there."""
+    models = [m.strip() for m in args.model.split(",") if m.strip()]
+    large = args.large_model
+    if large and (item.get("size") or 0) >= LARGE:
+        models = models[models.index(large):] if large in models else [large]
+    return models
+
+
 def do_function(item, args, tries, deadline, save):
     """Run the driver up to `tries` times on one function. With save, commit a pass and
     record the result in agent/state/ and the run's log. Returns a summary dict."""
@@ -1293,13 +1367,15 @@ def do_function(item, args, tries, deadline, save):
                                              ", port_c" if item.get("port_c") else ""),
           flush=True)
     start, results = time.time(), []
+    models = ladder(item, args)
     for n in range(tries):
         if results and time.time() > deadline - 120:
             break
+        model = models[min(n, len(models) - 1)]
         if n:
-            print("try %d on %s, carrying on from permuter/%s/base.c" %
-                  (n + 1, item["name"], item["name"]), flush=True)
-        res = attempt(item, args, args.model, args.hint, deadline)
+            print("try %d on %s with %s, carrying on from permuter/%s/base.c" %
+                  (n + 1, item["name"], model, item["name"]), flush=True)
+        res = attempt(item, args, model, args.hint, deadline)
         results.append(res)
         if res["outcome"] != "stuck":
             break
@@ -1309,7 +1385,8 @@ def do_function(item, args, tries, deadline, save):
                "pi_cost": sum(r["pi_cost"] for r in results),
                "review_cost": sum(r["review_cost"] for r in results),
                "best_diff": best_diff(results), "report": last["report"],
-               "review": last.get("review", ""), "sha": None, "shared_header": False}
+               "review": last.get("review", ""), "sha": None, "shared_header": False,
+               "model": last["model"]}
     if last["outcome"] == "git":
         head, stash = last["git_before"]
         print("pi changed git state or original/, so nothing was reverted. Before the function "
@@ -1319,7 +1396,10 @@ def do_function(item, args, tries, deadline, save):
         print("last pi output:\n" + report_tail(last["log"]))
     print("cost: pi $%.4f, review $%.4f" % (summary["pi_cost"], summary["review_cost"]),
           flush=True)
-    if not save or last["outcome"] in ("error", "git"):
+    if last["outcome"] == "limit":
+        print("Out of usage: nothing of %s is committed or recorded, so the next run starts it "
+              "again." % item["key"], flush=True)
+    if not save or last["outcome"] in ("error", "git", "limit"):
         return summary
 
     report = last["report"]
@@ -1331,12 +1411,13 @@ def do_function(item, args, tries, deadline, save):
         status, note = "skipped", "for a person: " + last["note"]
     else:
         note = report.get("where_stuck", "") or last["note"]
-    record(item, status, args.model, len(results), summary["best_diff"], note,
+    record(item, status, last["model"], len(results), summary["best_diff"], note,
            bool(args.hint))
     cost = "cost: pi $%.4f, review $%.4f" % (summary["pi_cost"], summary["review_cost"])
     extra = []
     if summary["sha"]:
         extra.append("commit %s" % summary["sha"])
+    extra += [r["fallback"] for r in results if r.get("fallback")]
     if last.get("fixed"):
         extra.append("Opus fixed review findings before review accepted it (%s)" %
                      os.path.relpath(last["fixed"], ROOT))
@@ -1380,7 +1461,13 @@ def print_batch(summaries, path):
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("--key")
-    p.add_argument("--model", default=DEFAULT_MODEL)
+    p.add_argument("--model", default=DEFAULT_LADDER,
+                   help="the worker model, or a comma-separated ladder: driver run N on a "
+                        "function uses the Nth model, and the last one repeats (default %s)" %
+                        DEFAULT_LADDER)
+    p.add_argument("--large-model", metavar="M",
+                   help="start functions of 0x%X bytes or more on this model, further up the "
+                        "ladder" % LARGE)
     p.add_argument("--rounds", type=int, default=3, help="worker rounds per driver run")
     p.add_argument("--tries", type=int, help="driver runs per function (default 1, batch 2)")
     p.add_argument("--hint", default="", help="extra guidance added to every round's prompt")
@@ -1436,6 +1523,11 @@ def main():
             if s["outcome"] == "git":
                 print_batch(summaries, path)
                 return 3
+            if s["outcome"] == "limit":
+                print("a Claude model is out of usage with nothing to fall back on; stopping the "
+                      "batch")
+                print_batch(summaries, path)
+                return 4
             errors = errors + 1 if s["outcome"] == "error" else 0
             if errors >= 2:
                 print("pi failed twice in a row; stopping the batch")
@@ -1456,6 +1548,8 @@ def main():
         return 2
     if s["outcome"] == "git":
         return 3
+    if s["outcome"] == "limit":
+        return 4
     if s["sha"]:
         print("Committed as %s." % s["sha"])
     if s["shared_header"]:
@@ -1465,7 +1559,7 @@ def main():
         print("The change is in the working tree, not committed. Review `git diff`.")
     if args.record and not args.commit:
         blocked = s["outcome"] == "blocked"
-        record(item, "skipped" if blocked else s["outcome"], args.model, s["tries"],
+        record(item, "skipped" if blocked else s["outcome"], s["model"], s["tries"],
                s["best_diff"], ("for a person: " if blocked else "") + s["note"], bool(args.hint))
     return 0 if s["outcome"] in ("matched", "nonmatching") else 1
 

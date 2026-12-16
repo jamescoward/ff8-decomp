@@ -113,7 +113,7 @@
   "updated": "2026-12-01"
  },
  "asm/ovl/battle/nonmatchings/bc_object10/func_800B650C": {
-  "attempts": 3,
+  "attempts": 4,
   "best_diff": 0,
   "hint_rounds": [
    {
@@ -121,15 +121,22 @@
     "best_before": 0,
     "date": "2026-12-03",
     "status": "stuck"
+   },
+   {
+    "best_after": 0,
+    "best_before": 0,
+    "date": "2026-12-16",
+    "status": "matched"
    }
   ],
-  "model": "deepseek-v4.1-flash",
+  "model": "fable",
   "notes": [
    "none",
-   "none"
+   "none",
+   "Resets the four BattleTint entries in D_800EF738: for each it clears bits 8, 9 and 10 of the first word, points the field at 0x18 at the entry's own data at 0x4, and zeroes level and the byte at 0x21. It sets D_800EF72C and D_800EF734 to zero before the loop and D_800EF7E8 after it; func_800B25E4 in bc_object9 calls it."
   ],
-  "status": "stuck",
-  "updated": "2026-12-03"
+  "status": "matched",
+  "updated": "2026-12-16"
  },
  "asm/ovl/battle/nonmatchings/bc_object10/func_800B6584": {
   "attempts": 3,
@@ -626,10 +633,18 @@
   "best_diff": 32,
   "model": "deepseek-v4.1-flash",
   "notes": [
-   "The original is hand-scheduled assembly: it decrements with `addi $t0,$t0,-1` (opcode 8) in both branch delay slots, splits the GTE vector load into C-visible halfword loads plus `mtc2 $t1,$0`/`mtc2 $t3,$1` at the loop top with the next vector preloaded after `rtps`, and reads SZ2/FLAG straight into"
+   "The original is hand-scheduled assembly: it decrements with `addi $t0,$t0,-1` (opcode 8) in both branch delay slots, splits the GTE vector load into C-visible halfword loads plus `mtc2 $t1,$0`/`mtc2 $t3,$1` at the loop top with the next vector preloaded after `rtps`, and reads SZ2/FLAG straight into",
+   "for a person: hand-written assembly: splat marks it handwritten and it uses the trapping `addi`, which gcc never emits; it needs a hasm subsegment in config/ff8.yaml or a decision on a NON_MATCHING block"
   ],
-  "status": "stuck",
-  "updated": "2026-12-03"
+  "status": "skipped",
+  "updated": "2026-12-16"
+ },
+ "asm/ovl/battle/nonmatchings/bc_object11/func_800BB3F8": {
+  "notes": [
+   "for a person: hand-written assembly: splat marks it handwritten and it uses the trapping `add`, which gcc never emits; it needs a hasm subsegment in config/ff8.yaml or a decision on a NON_MATCHING block"
+  ],
+  "status": "skipped",
+  "updated": "2026-12-16"
  },
  "asm/ovl/battle/nonmatchings/bc_object11/func_800BBE48": {
   "attempts": 1,
@@ -950,7 +965,7 @@
   "updated": "2026-11-30"
  },
  "asm/ovl/battle/nonmatchings/bc_object12/func_800C02D4": {
-  "attempts": 1,
+  "attempts": 2,
   "best_diff": 0,
   "hint_rounds": [
    {
@@ -962,10 +977,11 @@
   ],
   "model": "fable",
   "notes": [
-   "Not stuck. This round only fixed the review points. (1) Both unrelated comment hunks in bc_object10.c are reverted; its diff is now only the removal of the local `extern s16 D_800F1A1C`. (2) `D_800F1A1C` stays `u16` in bc_object10.h: bc_object10.c's only user (func_800B7C48) stores 0 to it with `sh`, so the sign doesn't affect it, and every reader in the asm (func_800C02D4, func_800C197C) loads it with `lhu`. bc_object10.c has the same 2 warnings as before (both at line 747, `ApplyMatrixLV`), and bc_object12.c and bc_object10.h have none. (3) `FUNC_800C02D4_UNK_F1` and `FUNC_800C02D4_ANGLE_800` are gone; the function now uses the existing `FUNC_800C0FD4_UNK_F1` and `FUNC_800C0DB0_ANGLE_800`. `FUNC_800C02D4_UNK_F0` stays because bc_object12.c has no other `_F0` name; the only ones are private to bc_object9.c (`FUNC_800B3960_UNK_F0`) and bc_object11.c (`FUNC_800BD658_UNK_F0`, a different meaning). `tools/agent/lint.py` reports 0 errors, 0 warnings."
+   "Not stuck. This round only fixed the review points. (1) Both unrelated comment hunks in bc_object10.c are reverted; its diff is now only the removal of the local `extern s16 D_800F1A1C`. (2) `D_800F1A1C` stays `u16` in bc_object10.h: bc_object10.c's only user (func_800B7C48) stores 0 to it with `sh`, so the sign doesn't affect it, and every reader in the asm (func_800C02D4, func_800C197C) loads it with `lhu`. bc_object10.c has the same 2 warnings as before (both at line 747, `ApplyMatrixLV`), and bc_object12.c and bc_object10.h have none. (3) `FUNC_800C02D4_UNK_F1` and `FUNC_800C02D4_ANGLE_800` are gone; the function now uses the existing `FUNC_800C0FD4_UNK_F1` and `FUNC_800C0DB0_ANGLE_800`. `FUNC_800C02D4_UNK_F0` stays because bc_object12.c has no other `_F0` name; the only ones are private to bc_object9.c (`FUNC_800B3960_UNK_F0`) and bc_object11.c (`FUNC_800BD658_UNK_F0`, a different meaning). `tools/agent/lint.py` reports 0 errors, 0 warnings.",
+   "Stores arg0 in D_800F1A2C and the bit mask arg1 in D_800F1A1C, counts the mask's set bits into D_800F1A2D and keeps the highest set bit's index in D_800F1A24. It then reads points 0xF0 and 0xF1 of slot arg0 and of either the single masked slot or the masked slots' bounding-box centre (func_800B37E0), sets slot arg0's facing, fills the matrices in D_800F1950 and the scales in D_800F1A10 through func_800C0178, sets D_800F1A20 and D_800F1A28, and clears bit 0x10 of unk02 on every masked slot when one or none is masked, or sets it when several are."
   ],
-  "status": "stuck",
-  "updated": "2026-12-15"
+  "status": "matched",
+  "updated": "2026-12-16"
  },
  "asm/ovl/battle/nonmatchings/bc_object12/func_800C07B4": {
   "attempts": 3,
@@ -2837,15 +2853,24 @@
   "updated": "2026-11-30"
  },
  "asm/ovl/battle/nonmatchings/bc_object20/func_800DCC08": {
-  "attempts": 3,
-  "best_diff": 317,
-  "model": "deepseek-v4.1-flash",
+  "attempts": 4,
+  "best_diff": 307,
+  "hint_rounds": [
+   {
+    "best_after": 307,
+    "best_before": 317,
+    "date": "2026-12-16",
+    "status": "skipped"
+   }
+  ],
+  "model": "fable",
   "notes": [
    "The C covers the whole function and its real differences from the asm are fixed (the third func_800DC928, signed /4096 rotation, tpage word 0xE1000620, addPrimFast, full-word VZ), but it cannot reproduce the handwritten 0x130-byte frame from a 0xA8-byte C frame. equiv.py's remaining diffs are the to",
-   "out of time before round 2"
+   "out of time before round 2",
+   "for a person: blocked in round 1: A match is out of reach with the SDK headers as they are, and the guarded NON_MATCHING block has one real difference I can't remove within the rules. The asm loads the three colours with `mtc2` into GTE RGB0-2 only; the only SDK macro that loads them, `gte_ldrgb3`, also writes RGBC ($6), so RGBC ends up different and the DPCT results stored in each POLY_G3's `pad1`/`pad2` bytes differ. Fixing it needs a colour load that leaves RGBC alone, added to `include/psxsdk/` (which I may not touch) or allowed as inline asm; a person has to decide that, or accept the RGBC difference. I did not attempt a byte match beyond one `diff.sh` compile check: the asm also uses register-form GTE access (`mtc2`/`mfc2`/`cfc2`) that no macro in `include/psxsdk/` produces."
   ],
-  "status": "stuck",
-  "updated": "2026-12-05"
+  "status": "skipped",
+  "updated": "2026-12-16"
  },
  "asm/ovl/battle/nonmatchings/bc_object21/func_800DD28C": {
   "attempts": 2,
@@ -3063,6 +3088,16 @@
   "status": "nonmatching",
   "updated": "2026-12-04"
  },
+ "asm/ovl/battle/nonmatchings/bc_object6/func_800AB9B4": {
+  "attempts": 1,
+  "best_diff": 185,
+  "model": "fable",
+  "notes": [
+   "for a person: blocked in round 2: The C is in src/ in the guarded NON_MATCHING form, but equiv.py's default run still reports `weak` (8% of instructions in 5 or more trials, floor 80%). That number depends only on the original asm and the tool's random states, so no change to the C can raise it; passing the gate needs a line for this function in config/portability/equiv.txt, which I may not touch. The match itself stopped at 185 of 1352 instructions for the reasons in the previous report (no new diff.sh runs this round)."
+  ],
+  "status": "skipped",
+  "updated": "2026-12-16"
+ },
  "asm/ovl/battle/nonmatchings/bc_object6/func_800ACF84": {
   "attempts": 4,
   "best_diff": 84,
@@ -3221,6 +3256,16 @@
   "status": "matched",
   "updated": "2026-12-04"
  },
+ "asm/ovl/battle/nonmatchings/bc_object9/func_800B304C": {
+  "attempts": 1,
+  "best_diff": 4,
+  "model": "fable",
+  "notes": [
+   "for a person: blocked in round 2: The struct form the review asked for needs a new symbol, `D_801A0000 = 0x801A0000;`, in config/symbols.battle.txt, which I may not touch. With a load-buffer struct at `D_801A0000` (three NameStrips at 0x000, the NameFont at 0x900), gcc emits the target's instructions exactly, including `addiu s0,a0,-0x900`; the 4 remaining diffs are only the relocation name (`D_801A0000`+0x900 instead of `D_801A0900`) and give the same bytes once linked. Nothing defines `D_801A0000` for the battle link today, so it would fail as undefined. The only other form that matches is the rejected subtraction from `&D_801A0900`, so I restored src/ to `INCLUDE_ASM`; `make verify-battle` reports MATCH."
+  ],
+  "status": "skipped",
+  "updated": "2026-12-16"
+ },
  "asm/ovl/battle/nonmatchings/bc_object9/func_800B3164": {
   "attempts": 1,
   "best_diff": 0,
@@ -3250,6 +3295,16 @@
   ],
   "status": "skipped",
   "updated": "2026-11-28"
+ },
+ "asm/ovl/battle/nonmatchings/bc_object9/func_800B3574": {
+  "attempts": 1,
+  "best_diff": 82,
+  "model": "fable",
+  "notes": [
+   "for a person: blocked in round 2: I could not do what the feedback asked (\"put the matching C there\"), because no matching C exists: the target is hand-written assembly, and a byte match would need inline asm or a handwritten .s, both forbidden. It uses `bgez $zero` as its unconditional branch, which gcc never emits (only four other functions in all of asm/ have it), keeps all four loops with the test at the top and a jump back, and loads through $t0-$t3 while $v0/$v1/$a3 are free. A person or the orchestrator has to decide whether it stays INCLUDE_ASM or the complete C in permuter/func_800B3574/base.c goes in as a guarded NON_MATCHING block. I left src/ as it was, as the worker rules say for a function that doesn't match. On a scratch copy of bc_object9.c with base.c in the guarded form, equiv.py reported `weak`: \"115/115 trials agree (85 skipped: the original faulted or hit the step limit), 28 paths, 56% of the original's instructions ran, 56% in 5 or more trials\". No trial disagreed, but coverage is below the 80% floor; a 2000-trial run was too slow to finish and I stopped it."
+  ],
+  "status": "skipped",
+  "updated": "2026-12-16"
  },
  "asm/ovl/battle/nonmatchings/bc_object9/func_800B3650": {
   "attempts": 2,

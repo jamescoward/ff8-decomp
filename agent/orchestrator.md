@@ -158,6 +158,13 @@ progress from one run to the next. Commit the trace with your records in Finish.
 step fails, write that in the run log and carry on with the trace from the last run: `pick.py`
 then orders by what it has.
 
+Then record what only a person can take on:
+`python3 tools/agent/pick.py person --lane <lane> --record`. It lists hand-written assembly
+and functions whose C needs a `config/ff8.yaml` change first, each with why, and records those
+not yet recorded as `skipped` (`"recorded": false` in its output). `pick.py next` never offers
+them. List the newly recorded ones in the pull request under "For a person". In the
+`effects` lane, run it again after the split below.
+
 Effect overlays come last, and only the `effects` lane works on them. In that lane, when the
 first function `python3 tools/agent/pick.py next --lane effects` offers is in an effect overlay (`"tier": 9`) and not on the port's path, split every effect
 overlay that has no asm yet and survey the duplicates, so the batches match one copy of each
@@ -183,17 +190,24 @@ the run log and pass `--no-survey` to `pick.py next`.
    until their overlay is split.
 2. Run a batch with the Bash tool in the background (`run_in_background: true`,
    `timeout: 7200000`), and wait for it to finish before doing anything else:
-   `python3 tools/agent/pi_pilot.py --batch 12 --lane <lane> --max-minutes 80 --function-minutes 40 --model opencode-go/deepseek-v4.1-flash`
+   `python3 tools/agent/pi_pilot.py --batch 12 --lane <lane> --max-minutes 80 --function-minutes 40`
+   In the `core` lane add `--large-model claude/fable`, which starts functions of 0x240 bytes
+   or more on Fable: flash rarely matches those.
    The batch starts no new function after 80 minutes and gives each one up to 40, so it
    ends within the 120-minute limit of a background command.
+   Workers climb a ladder: the first driver run on a function uses
+   `opencode-go/deepseek-v4.1-flash` through pi, the second `claude/fable` through the claude
+   CLI. There are no Opus workers, except as a fallback: Fable's usage limit is separate from
+   Opus's, so when a Fable round fails on its limit the driver runs that round again on Opus
+   and says so in the run log row. The state records the model that ran.
    For each function it picks, the driver:
    - gives pi `agent/worker.md`, the picked JSON and any previous notes. A `gp_scratch`
      function gets a NON_MATCHING block instead of a match attempt (AGENTS.md,
      "NON_MATCHING, guarded"). A `port_c` function (on the port's path, and large or stuck
      before) gets a short match attempt and then a NON_MATCHING block checked by
      `tools/portability/equiv.py`, since the port only needs C that behaves the same;
-   - runs pi up to twice, 3 rounds each and at most 40 minutes in all. The second run
-     carries on from pi's `permuter/<name>/base.c`;
+   - runs the worker up to twice, 3 rounds each and at most 40 minutes in all, flash first
+     and then Fable. The second run carries on from the first's `permuter/<name>/base.c`;
    - starts pi with only the environment it needs (its model key and the proxy settings),
      so a worker can't read the disc or GitHub keys;
    - after each round checks scope (new files too, and that nothing under `original/`
@@ -224,6 +238,11 @@ the run log and pass `--no-survey` to `pick.py next`.
      `git reset <that HEAD>` if HEAD moved (not `--hard`, which would lose your records),
      then `git checkout -- src include Makefile`. Record the function as `stuck` with the
      note "worker changed git state", run no more batches, and say so in the reply.
+   - Exit status 4: a Claude model ran out of usage with nothing to fall back on (Opus, as
+     a worker after Fable's limit, or as the reviewer or fixer). The driver reverted that
+     function and recorded nothing for it, so the next run starts it again; what the batch
+     committed before it stands. Run no more batches or hint rounds, go to Finish, and say
+     in the reply which limit was hit.
 
    Run up to 4 batches this run, fewer if the session is running long or the interval is
    short. Start no batch or hint round later than the interval minus 75 minutes after the run
@@ -269,7 +288,7 @@ the run log and pass `--no-survey` to `pick.py next`.
 
    ```
    python3 tools/dedup/fingerprint.py
-   python3 tools/dedup/propagate.py --new-since <the commit you started from>
+   python3 tools/dedup/propagate.py -j 4 --new-since <the commit you started from>
    ```
 
    It copies each new match's C word for word onto its copies, renaming only symbols, keeps
@@ -322,8 +341,8 @@ Never run two drivers at once in one session. Other lanes run in sessions of the
    EFFECTS=all`, and treat a mismatch the same way.
 2. Add a "Run summary" section under the table in your run log, `agent/runs/<your branch>.md`
    (start the file if no batch did): matches per model, match rate by size band (under 0x100, 0x100-0x300,
-   larger), how often the second flash run or the hint round matched what the first
-   flash run didn't, the most common reasons for review rejections (by the driver's Opus
+   larger), how often the Fable run or the hint round matched what the flash run didn't,
+   how often Fable fell back to Opus, the most common reasons for review rejections (by the driver's Opus
    review and by your check), and the cost: pi and review spend for the run (the batch
    `cost:` lines added up), and per matched function. Add the port's progress: the first
    function in `agent/traces/host_boot.txt` and how the host program ended (step 2), the
