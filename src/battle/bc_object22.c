@@ -87,28 +87,28 @@ static TSPRT *func_800E0AD8(u32 *arg0, TSPRT *arg1);
 /**
  * @brief Call func_800E0478 with mode 0 and forwarded args.
  */
-void func_800E060C(s32 a0, s32 a1, s32 a2, s32 a3, s32 a4) {
+void func_800E060C(s32 a0, s32 a1, s32 a2, s32 a3, BattleCommandArgument *(*a4)(s32)) {
     func_800E0478(0, a0, a1, a2, a3, a4);
 }
 
 /**
  * @brief Call func_800E0478 with mode 1 and forwarded args.
  */
-void func_800E0650(s32 a0, s32 a1, s32 a2, s32 a3, s32 a4) {
+void func_800E0650(s32 a0, s32 a1, s32 a2, s32 a3, BattleCommandArgument *(*a4)(s32)) {
     func_800E0478(1, a0, a1, a2, a3, a4);
 }
 
 /**
  * @brief Call func_800E0478 with mode 2 and forwarded args.
  */
-void func_800E0694(s32 a0, s32 a1, s32 a2, s32 a3, s32 a4) {
+void func_800E0694(s32 a0, s32 a1, s32 a2, s32 a3, BattleCommandArgument *(*a4)(s32)) {
     func_800E0478(2, a0, a1, a2, a3, a4);
 }
 
 /**
  * @brief Call func_800E0478 with mode 3 and forwarded args.
  */
-void func_800E06D8(s32 a0, s32 a1, s32 a2, s32 a3, s32 a4) {
+void func_800E06D8(s32 a0, s32 a1, s32 a2, s32 a3, BattleCommandArgument *(*a4)(s32)) {
     func_800E0478(3, a0, a1, a2, a3, a4);
 }
 

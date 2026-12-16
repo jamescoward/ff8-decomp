@@ -19,6 +19,8 @@ extern s32 D_800F1B90;
 extern DR_STP D_800F1B98;
 extern s32 D_800E3F7C;
 extern s32 D_800E3F80;
+extern DRAWENV D_800FA508[2];
+extern u8 D_800E3F78;
 
 void func_800C52D0(s32 arg0, void *arg1);
 
@@ -50,6 +52,11 @@ s32 func_800C5B88(struct func_800B4E54_arg0 *a0);
 void func_800C5BC8(BattleEffectSlot *arg0);
 
 void func_800C5E68(BattleEffectSlot *arg0);
+
+void func_800C66E4(void);
+
+// func_800B8BEC passes a zero and func_800B28C8 passes nothing, so the match needs this without a parameter list.
+void func_800C674C();
 
 void func_800C675C(void);
 

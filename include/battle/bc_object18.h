@@ -46,6 +46,8 @@ typedef struct {
     /** 0x2B */ u8 unk2B;
 } D_80103308_Struct;
 
+#define D_80103308_UNK1A_UNK40 0x40
+
 extern u8 *D_80103338;
 extern D_80103308_Struct D_80103308;
 

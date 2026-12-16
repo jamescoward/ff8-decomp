@@ -48,4 +48,6 @@ typedef struct {
 
 s32 func_800E0370(func_800E0370_arg0 *arg0, s32 arg1, s32 arg2);
 
+BattleCommandArgument *func_800E034C(s32 index);
+
 #endif /* BC_OBJECT21_H */

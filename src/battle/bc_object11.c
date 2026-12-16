@@ -11,17 +11,10 @@
 #include "cpu.h"
 
 
-extern u16 D_800F16B0;
-extern u16 D_800F16B2;
-extern u8 D_800F16B8;
 extern u8 D_800F16BA;
-extern SubEntry *D_800F16A8;
-extern BattleEffectSlot *D_800F16AC;
 
 extern u8 D_800F02EC;
 extern u16 D_800F02E8;
-extern u8 D_800F16B4[];
-extern u8 D_800F16BC[];
 extern s32 D_800F1668;
 extern u8 D_800E3F14[];
 extern u8 D_800E3F18[];
@@ -41,10 +34,6 @@ s32 func_800C42FC(void);
 #define FUNC_800BECB0_UNK_FF 0xFF
 #define FUNC_800BC420_UNK_100 0x100
 #define FUNC_800BC420_COUNT 80
-#define EFFECTATTACHMENT_UNK00C_UNK0_FLAG_100 0x100
-#define EFFECTATTACHMENT_UNK00C_UNK0_FLAG_200 0x200
-#define EFFECTATTACHMENT_UNK00C_UNK0_FLAG_400 0x400
-#define EFFECTATTACHMENT_UNK00C_UNK0_FLAG_800 0x800
 #define FUNC_800BCA3C_SKELETON_FLAG_100 0x100
 #define FUNC_800BCA3C_VALUE_FLAG_1 0x1
 
@@ -876,7 +865,7 @@ void func_800BD5B0(s32 a0, void *(*a1)(s32)) {
  * computed slot, mode 1, and parameter 0. Clears D_800F16B4 on return.
  */
 void func_800BD5FC(void) {
-    if (*(s32 *)D_800F16B4 == 0) {
+    if (D_800F16B4 == NULL) {
         return;
     }
     {
@@ -885,7 +874,7 @@ void func_800BD5FC(void) {
         a1 = a1 * 8 + 8;
         func_800B2E04(a0, a1, 1, 0);
     }
-    *(s32 *)D_800F16B4 = 0;
+    D_800F16B4 = NULL;
 }
 
 void func_800BD658(void) {

@@ -2,6 +2,7 @@
 #define BATTLE_BC_OBJECT20_H
 
 #include "common.h"
+#include "battle.h"
 #include "ui/sprite.h"
 #include "psxsdk/libgte.h"
 
@@ -63,10 +64,10 @@ void func_800D90B4(void);
 
 void func_800DA3C0(D_801032A0_unkC *arg0);
 
-u16 func_800DA62C(s32 arg0);
+s32 func_800DA62C(s32 arg0);
 
 /** @brief Initialize battle object 19 with its render and update callbacks. */
-void func_800DA3F0(s32, s32, s32, s32, s32, s32);
+void func_800DA3F0(s32, s32, s32, s32, s32, BattleCommandArgument *(*)(s32));
 
 TSPRT *func_800DC0CC(u32 *arg0, TSPRT *arg1);
 
@@ -81,6 +82,10 @@ void func_800DC9E4(u16 arg0, SVECTOR *arg1, SVECTOR *arg2);
 u16 func_800DCAA0(func_800DA984_buf_entry *arg0, s32 *arg1, u16 arg2);
 
 s32 func_800DB140(u32 arg0, s32 arg1, s32 arg2, s32 arg3);
+
+s32 func_800DB248(void);
+
+s32 func_800DBF84(s32 a0, s32 a1);
 
 void func_800DA984(func_800DA984_buf_entry *arg0, s32 *arg1, u16 arg2, u16 arg3);
 

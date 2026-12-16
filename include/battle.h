@@ -859,6 +859,11 @@ struct EffectAttachment {
     /* 0x0C */ struct EffectAttachment_unk00C unk00C;
 };
 
+#define EFFECTATTACHMENT_UNK00C_UNK0_FLAG_100 0x100
+#define EFFECTATTACHMENT_UNK00C_UNK0_FLAG_200 0x200
+#define EFFECTATTACHMENT_UNK00C_UNK0_FLAG_400 0x400
+#define EFFECTATTACHMENT_UNK00C_UNK0_FLAG_800 0x800
+
 typedef struct {
     u8 unk0;
     u8 unk1;
@@ -908,7 +913,7 @@ typedef struct BattleEffectSlot {
     /* 0x10 */ u16 unk10;
     /* 0x12 */ u8 pad12[0x14 - 0x12];
     /* 0x14 */ u16 unk14;
-    /* 0x16 */ u8 pad16[0x18 - 0x16];
+    /* 0x16 */ u16 unk16;
     /* 0x18 */ u16 unk18;
     /* 0x1A */ u8 pad1A[0x1C - 0x1A];
     /* 0x1C */ SVECTOR pos;        /**< Where the slot's model stands; @c vy is
@@ -940,7 +945,7 @@ typedef struct BattleEffectSlot {
     /* 0x80 */ u8 unk080;
     /* 0x81 */ u8 unk081;
     /* 0x82 */ u8 unk082;
-    /* 0x83 */ u8 pad083;
+    /* 0x83 */ u8 unk083;
     /* 0x84 */ u8 *unk084;
     /* 0x88 */ u8 *unk088;
     /* 0x8C */ struct BattleEffectSlot *unk08C;
@@ -956,6 +961,7 @@ typedef struct BattleEffectSlot {
 /** @brief Per-entity battle records the effect overlays pose their models from. */
 extern BattleEffectSlot D_800EF2D0[7];
 
+#define BATTLE_SLOT_FLAG_UNK01 0x1
 #define BATTLE_SLOT_FLAG_UNK02 0x2
 #define BATTLE_SLOT_FLAG_UNK04 0x4
 #define BATTLE_SLOT_FLAG_UNK10 0x10

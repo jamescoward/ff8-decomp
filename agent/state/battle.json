@@ -411,7 +411,7 @@
   "updated": "2026-12-03"
  },
  "asm/ovl/battle/nonmatchings/bc_object10/func_800B8BEC": {
-  "attempts": 3,
+  "attempts": 4,
   "best_diff": 0,
   "hint_rounds": [
    {
@@ -419,15 +419,22 @@
     "best_before": 0,
     "date": "2026-12-02",
     "status": "stuck"
+   },
+   {
+    "best_after": 0,
+    "best_before": 0,
+    "date": "2026-12-16",
+    "status": "matched"
    }
   ],
-  "model": "deepseek-v4.1-flash",
+  "model": "fable",
   "notes": [
    "n/a",
-   "out of time before round 3"
+   "out of time before round 3",
+   "Computes a grey level interpolated between the two bytes at arg0 offsets 0x10 and 0x11 by the ratio of the counter at 0x0C to the limit at 0x0E, stores it in D_800F05D8, and adds ten 32x216 textured quads covering the screen in that colour, textured from the other draw buffer's area. It calls func_8009A3F4 when the byte at 0x11 is non-zero and the counter is 5, advances the counter, and returns 2 once the counter has reached the limit (calling func_800C674C first when the byte at 0x11 is zero), otherwise 0."
   ],
-  "status": "stuck",
-  "updated": "2026-12-02"
+  "status": "matched",
+  "updated": "2026-12-16"
  },
  "asm/ovl/battle/nonmatchings/bc_object10/func_800B8FE4": {
   "attempts": 1,
@@ -852,15 +859,24 @@
   "updated": "2026-12-01"
  },
  "asm/ovl/battle/nonmatchings/bc_object12/func_800BF444": {
-  "attempts": 3,
-  "best_diff": 18,
-  "model": "opus",
+  "attempts": 4,
+  "best_diff": 22,
+  "hint_rounds": [
+   {
+    "best_after": 22,
+    "best_before": 18,
+    "date": "2026-12-16",
+    "status": "nonmatching"
+   }
+  ],
+  "model": "fable",
   "notes": [
    "The opcode sequence and control flow now line up (96 instructions both), and the remaining 18 differences are register allocation and scheduling: the target hoists the D_800F16B8 address into t7 and reuses it through t1, while gcc recomputes it and instead hoists the 0x30 constant; B2/count also swa",
-   "out of time before round 2"
+   "out of time before round 2",
+   "Stores its record pointer in D_800F16A4 and seeds the neighbouring globals from it: the part list at offset 8 into D_800F16A8, the D_800EF2D0 slot picked by byte 0 into D_800F16AC, and the pointer at 0xC into D_800F16B4. It then walks byte 0x11 plus one 0x14-byte records and each record's 0x18-byte parts, ORing 1 << (part byte 0) into D_800F16B0; for parts with bit 8 of byte 3 set it stores the top two bits of that byte in D_800F16B9 and ORs the matching bit into D_800F16B2, and it sets bit 2 of D_800F16B8 when a part's byte 2 has both 0x30 bits. Finally it copies the first record's part count to D_800F16BD, the first part's byte 0 to D_800F16BC when that count is non-zero, and the record's byte 0 to D_800F16BB."
   ],
-  "status": "stuck",
-  "updated": "2026-12-15"
+  "status": "nonmatching",
+  "updated": "2026-12-16"
  },
  "asm/ovl/battle/nonmatchings/bc_object12/func_800BF5C4": {
   "attempts": 4,
@@ -2380,15 +2396,32 @@
   "updated": "2026-12-15"
  },
  "asm/ovl/battle/nonmatchings/bc_object18/func_800D4294": {
-  "attempts": 3,
-  "best_diff": 5,
-  "model": "kimi-k3.1-pro",
+  "attempts": 5,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": 5,
+    "date": "2026-12-16",
+    "status": "skipped"
+   },
+   {
+    "best_after": 0,
+    "best_before": 0,
+    "date": "2026-12-16",
+    "status": "matched"
+   }
+  ],
+  "model": "fable",
   "notes": [
    "The whole function matches except one register-allocation artifact: gcc folds the two reads of `entry->unk3` (the `& 0x2` guard test at 0x6C and the `& 0x1` argument to func_800DA62C at 0xAC) into one load that it keeps in `$a0`, while the target does two separate loads (a dead `$v0` load at 0x6C an",
-   "out of time before round 2"
+   "out of time before round 2",
+   "for a person: blocked in round 1: The C is a byte match and is in src/ (`make verify-battle` reports MATCH, also after a `NON_MATCHING=1` build and back), but `tools/portability/run.py --bin battle` fails with one new arg_check finding: \"CALL battle func_800D674C src/battle/bc_object18.c: gets 3 args, reads 4\". On the switch's default path the original calls func_800D674C without setting $a3, so the callee stores func_800D4294's caller's leftover $a3 in D_801032A0.unk07; any fourth argument in C adds an instruction and breaks the match. A person has to decide: add that key to config/portability/arg_check.txt (its header says not to for new code, and I may not touch config/), or give up the match for a guarded NON_MATCHING block that passes a definite value.",
+   "The byte match's only problem was an arg_check finding for a call that really passes a leftover $a3; baselined in ebe14f80, so it can be tried again.",
+   "It takes a command-menu state record and a battle command, swaps in the record's alternative command when the record's byte at 0x1A is set and the command has its limit-ready flag, and then opens what the command needs. A command that acts at once has its target mask worked out and is queued through func_800D3E58 (returns 2); otherwise the matching sub-menu is opened by sub-menu type (returns 1); an unavailable or empty command plays sound 5 and returns 0."
   ],
-  "status": "stuck",
-  "updated": "2026-12-03"
+  "status": "matched",
+  "updated": "2026-12-16"
  },
  "asm/ovl/battle/nonmatchings/bc_object18/func_800D4630": {
   "attempts": 1,
@@ -3307,25 +3340,32 @@
   "updated": "2026-11-29"
  },
  "asm/ovl/battle/nonmatchings/bc_object9/func_800B28C8": {
-  "attempts": 4,
-  "best_diff": 2,
+  "attempts": 5,
+  "best_diff": 0,
   "hint_rounds": [
    {
     "best_after": null,
     "best_before": 2,
     "date": "2026-12-02",
     "status": "stuck"
+   },
+   {
+    "best_after": 0,
+    "best_before": 2,
+    "date": "2026-12-16",
+    "status": "matched"
    }
   ],
-  "model": "deepseek-v4.1-flash",
+  "model": "fable",
   "notes": [
    "nothing left in the code; the only two diff.sh lines are the jump-table reloc name (%hi(jtbl_800994E8) vs %hi(.rodata)), an artefact of the permuter target object, and make verify-battle reports MATCH. The only real diff was fixed by giving the entry a union at 0x08 (halfword view for the 0x2E04 cal",
    "out of time before round 3",
    "round 3: func_800B28C8 still has its INCLUDE_ASM in src/battle/bc_object9.c; put the matching C there",
-   "Hint round not tried: the OpenCode provider returned 402 Insufficient balance on every request."
+   "Hint round not tried: the OpenCode provider returned 402 Insufficient balance on every request.",
+   "It handles one queued battle entry whose unk2 is 1 to 14, switching on that value: it calls func_800C66E4, func_800C674C, func_800B8F4C(0xF), func_800B8F98(0xD), func_800B2E04 with a pointer and three values from the entry, or a function pointer stored in the entry with the entry's word at 0x08 as its argument, and returns 15. For values 9, 13 and 14 it instead starts a task through func_800B853C (func_800B24C8, func_800B27AC or func_800B2848), stores the entry in the task's unk10, and returns 8."
   ],
-  "status": "stuck",
-  "updated": "2026-12-02"
+  "status": "matched",
+  "updated": "2026-12-16"
  },
  "asm/ovl/battle/nonmatchings/bc_object9/func_800B2A38": {
   "attempts": 1,
@@ -3530,7 +3570,7 @@
   "updated": "2026-12-01"
  },
  "asm/ovl/battle/nonmatchings/bc_object9/func_800B44D8": {
-  "attempts": 3,
+  "attempts": 4,
   "best_diff": 0,
   "hint_rounds": [
    {
@@ -3538,14 +3578,21 @@
     "best_before": null,
     "date": "2026-12-15",
     "status": "stuck"
+   },
+   {
+    "best_after": 0,
+    "best_before": 0,
+    "date": "2026-12-16",
+    "status": "matched"
    }
   ],
-  "model": "deepseek-v4.1-flash",
+  "model": "fable",
   "notes": [
    "Not stuck. `make verify` reports Match for all 224 built binaries, but `make verify EFFECTS=all` could not run here: it stops at \"No rule to make target build/splat/effect_006.ovl.ld\", which needs the `make split` I am not allowed to run, so the driver has to do the all-effects build for the battle.h change.",
-   "none"
+   "none",
+   "Sets up the battle slot picked by the argument's index: it queues func_800B3E54 as a task pointing at the slot, copies the entity's three anim params into the slot, resets the slot's colours, scale and attachment fields, sets unk91 from func_800A7AB8, and hooks up the D_800F0860 meshes when the slot's unk4 is below 16. It then applies the entity's status through func_800B5C70 and, when unk4 is 0x8F, links the slot both ways with the slot among 3 to 6 whose unk4 is 0x8E."
   ],
-  "status": "stuck",
+  "status": "matched",
   "updated": "2026-12-16"
  },
  "asm/ovl/battle/nonmatchings/bc_object9/func_800B4920": {
