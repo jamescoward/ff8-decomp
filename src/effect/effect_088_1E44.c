@@ -3,6 +3,24 @@
  * @brief Invincible Moon
  */
 #include "common.h"
+#include "battle.h"
+#include "effect.h"
+#include "effect/lib/entity.h"
+#include "effect/effect_088_1E44.h"
+
+void func_801A30BC(EffectEntity *entity);
+
+void func_801A309C(EffectEntity *entity);
+
+void func_801A3044(EffectEntity *entity);
+
+void func_801A24A4(EffectEntity *entity);
+
+void func_801A21E8(EffectEntity *entity);
+
+void func_801A21A0(EffectEntity *entity);
+
+s32 func_801A2570(s32 arg0);
 
 INCLUDE_ASM("asm/ovl/effect_088/nonmatchings/effect_088_1E44", func_801A1E44);
 
@@ -14,16 +32,34 @@ INCLUDE_ASM("asm/ovl/effect_088/nonmatchings/effect_088_1E44", func_801A21A0);
 
 INCLUDE_ASM("asm/ovl/effect_088/nonmatchings/effect_088_1E44", func_801A21E8);
 
-void func_801A24A4(void) {
+void func_801A24A4(EffectEntity *entity) {
 }
 
-INCLUDE_ASM("asm/ovl/effect_088/nonmatchings/effect_088_1E44", func_801A24AC);
+static s32 func_801A24AC(EffectEntity *entity) {
+    EffectHandler handlers[3] = { func_801A21A0, func_801A21E8, func_801A24A4 };
+
+    handlers[entity->pc](entity);
+    if (D_801E89F4 == 0) {
+        entity->unk038.vz++;
+    }
+    entity->unk024++;
+    if (entity->flags & EFFECT_FLAG_STOP) {
+        if (entity->wait != 0) {
+            return 0;
+        }
+        effectReleaseWait(entity);
+        return 2;
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/ovl/effect_088/nonmatchings/effect_088_1E44", func_801A2570);
 
 INCLUDE_ASM("asm/ovl/effect_088/nonmatchings/effect_088_1E44", func_801A282C);
 
-INCLUDE_ASM("asm/ovl/effect_088/nonmatchings/effect_088_1E44", func_801A2884);
+static void func_801A2884(s32 arg0) {
+    func_801A2570(arg0);
+}
 
 void func_801A28A4(void) {
 }
@@ -45,10 +81,26 @@ INCLUDE_ASM("asm/ovl/effect_088/nonmatchings/effect_088_1E44", func_801A3044);
 
 INCLUDE_ASM("asm/ovl/effect_088/nonmatchings/effect_088_1E44", func_801A309C);
 
-void func_801A30BC(void) {
+void func_801A30BC(EffectEntity *entity) {
 }
 
-INCLUDE_ASM("asm/ovl/effect_088/nonmatchings/effect_088_1E44", func_801A30C4);
+static s32 func_801A30C4(EffectEntity *entity) {
+    EffectHandler handlers[3] = { func_801A3044, func_801A309C, func_801A30BC };
+
+    handlers[entity->pc](entity);
+    if (D_801E89F4 == 0) {
+        entity->unk038.vz++;
+    }
+    entity->unk024++;
+    if (entity->flags & EFFECT_FLAG_STOP) {
+        if (entity->wait != 0) {
+            return 0;
+        }
+        effectReleaseWait(entity);
+        return 2;
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/ovl/effect_088/nonmatchings/effect_088_1E44", func_801A3188);
 

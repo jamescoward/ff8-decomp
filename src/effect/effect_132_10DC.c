@@ -3,6 +3,7 @@
  * @brief Disolving Acid
  */
 #include "common.h"
+#include "effect/effect_132_10DC.h"
 
 INCLUDE_ASM("asm/ovl/effect_132/nonmatchings/effect_132_10DC", func_801A10DC);
 

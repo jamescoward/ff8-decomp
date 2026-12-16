@@ -7,6 +7,13 @@
 #include "effect.h"
 #include "effect/lib/bankclear.h"
 #include "effect/lib/drawscript.h"
+#include "effect/lib/entity.h"
+
+void func_801AC278(EffectEntity *entity);
+
+void func_801AC230(EffectEntity *entity);
+
+static void func_801AC1D4(EffectEntity *entity);
 
 static void func_801AC1D4(EffectEntity *entity) {
     EffectDrawScript *script = (EffectDrawScript *)entity;
@@ -21,10 +28,23 @@ static void func_801AC1D4(EffectEntity *entity) {
 
 INCLUDE_ASM("asm/ovl/effect_083/nonmatchings/effect_083_C1D4", func_801AC230);
 
-void func_801AC278(void) {
+void func_801AC278(EffectEntity *entity) {
 }
 
-INCLUDE_ASM("asm/ovl/effect_083/nonmatchings/effect_083_C1D4", func_801AC280);
+static s32 func_801AC280(EffectEntity *entity) {
+    EffectHandler handlers[3] = { func_801AC1D4, func_801AC230, func_801AC278 };
+
+    handlers[entity->pc](entity);
+    entity->unk024++;
+    if (entity->flags & EFFECT_FLAG_STOP) {
+        if (entity->wait != 0) {
+            return 0;
+        }
+        effectReleaseWait(entity);
+        return 2;
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/ovl/effect_083/nonmatchings/effect_083_C1D4", func_801AC320);
 

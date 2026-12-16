@@ -3,6 +3,7 @@
  * @brief Bad Breath
  */
 #include "common.h"
+#include "effect/effect_113_1B90.h"
 
 INCLUDE_ASM("asm/ovl/effect_113/nonmatchings/effect_113_1B90", func_801A1B90);
 

@@ -3,6 +3,7 @@
  * @brief Shotgun
  */
 #include "common.h"
+#include "effect/effect_281_2F00.h"
 
 INCLUDE_ASM("asm/ovl/effect_281/nonmatchings/effect_281_2F00", func_801A2F00);
 

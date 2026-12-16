@@ -5,6 +5,19 @@
 #include "common.h"
 #include "effect/effect_092_7864.h"
 #include "effect.h"
+#include "effect/lib/entity.h"
+
+void func_801A9298(EffectEntity *entity);
+
+void func_801A8FC4(EffectEntity *entity);
+
+void func_801A8F98(EffectEntity *entity);
+
+void func_801A7C70(EffectEntity *entity);
+
+void func_801A7C28(EffectEntity *entity);
+
+void func_801A7B9C(EffectEntity *entity);
 
 INCLUDE_ASM("asm/ovl/effect_092/nonmatchings/effect_092_7864", func_801A7864);
 
@@ -18,10 +31,23 @@ INCLUDE_ASM("asm/ovl/effect_092/nonmatchings/effect_092_7864", func_801A7B9C);
 
 INCLUDE_ASM("asm/ovl/effect_092/nonmatchings/effect_092_7864", func_801A7C28);
 
-void func_801A7C70(void) {
+void func_801A7C70(EffectEntity *entity) {
 }
 
-INCLUDE_ASM("asm/ovl/effect_092/nonmatchings/effect_092_7864", func_801A7C78);
+static s32 func_801A7C78(EffectEntity *entity) {
+    EffectHandler handlers[3] = { func_801A7B9C, func_801A7C28, func_801A7C70 };
+
+    handlers[entity->pc](entity);
+    entity->unk024++;
+    if (entity->flags & EFFECT_FLAG_STOP) {
+        if (entity->wait != 0) {
+            return 0;
+        }
+        effectReleaseWait(entity);
+        return 2;
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/ovl/effect_092/nonmatchings/effect_092_7864", func_801A7D18);
 
@@ -83,10 +109,23 @@ INCLUDE_ASM("asm/ovl/effect_092/nonmatchings/effect_092_7864", func_801A8F98);
 
 INCLUDE_ASM("asm/ovl/effect_092/nonmatchings/effect_092_7864", func_801A8FC4);
 
-void func_801A9298(void) {
+void func_801A9298(EffectEntity *entity) {
 }
 
-INCLUDE_ASM("asm/ovl/effect_092/nonmatchings/effect_092_7864", func_801A92A0);
+static s32 func_801A92A0(EffectEntity *entity) {
+    EffectHandler handlers[3] = { func_801A8F98, func_801A8FC4, func_801A9298 };
+
+    handlers[entity->pc](entity);
+    entity->unk024++;
+    if (entity->flags & EFFECT_FLAG_STOP) {
+        if (entity->wait != 0) {
+            return 0;
+        }
+        effectReleaseWait(entity);
+        return 2;
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/ovl/effect_092/nonmatchings/effect_092_7864", func_801A9340);
 

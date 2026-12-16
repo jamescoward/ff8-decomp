@@ -3,8 +3,12 @@
  * @brief Holy Water
  */
 #include "common.h"
+#include "battle.h"
+#include "effect/effect_296_3028.h"
 
-INCLUDE_ASM("asm/ovl/effect_296/nonmatchings/effect_296", func_801A0000);
+static void func_801A0000(s32 arg0) {
+    func_801A329C(arg0);
+}
 
 INCLUDE_ASM("asm/ovl/effect_296/nonmatchings/effect_296", func_801A0020);
 

@@ -3,8 +3,12 @@
  * @brief Breath
  */
 #include "common.h"
+#include "battle.h"
+#include "effect/effect_129_2FF8.h"
 
-INCLUDE_ASM("asm/ovl/effect_129/nonmatchings/effect_129", func_801A0000);
+static void func_801A0000(s32 arg0) {
+    func_801A6EA8(arg0);
+}
 
 INCLUDE_ASM("asm/ovl/effect_129/nonmatchings/effect_129", func_801A0020);
 

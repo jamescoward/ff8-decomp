@@ -9,6 +9,8 @@
 #include "effect/lib/bankclear.h"
 #include "effect/lib/drawscript.h"
 
+s32 func_801A0C50(s32 arg0);
+
 INCLUDE_ASM("asm/ovl/effect_095/nonmatchings/effect_095_C708", func_8019C708);
 
 INCLUDE_ASM("asm/ovl/effect_095/nonmatchings/effect_095_C708", func_8019C80C);
@@ -148,21 +150,37 @@ INCLUDE_ASM("asm/ovl/effect_095/nonmatchings/effect_095_C708", func_8019EE3C);
 
 INCLUDE_ASM("asm/ovl/effect_095/nonmatchings/effect_095_C708", func_8019EE84);
 
-INCLUDE_ASM("asm/ovl/effect_095/nonmatchings/effect_095_C708", func_8019EEB8);
+void func_8019EEB8(void) {
+    D_801C38AC->unk164 = 0;
+}
 
-INCLUDE_ASM("asm/ovl/effect_095/nonmatchings/effect_095_C708", func_8019EEC8);
+void func_8019EEC8(void) {
+    D_801C38AC->unk164 = 0;
+}
 
-INCLUDE_ASM("asm/ovl/effect_095/nonmatchings/effect_095_C708", func_8019EED8);
+void func_8019EED8(void) {
+    D_801C38AC->unk164 = 0;
+}
 
-INCLUDE_ASM("asm/ovl/effect_095/nonmatchings/effect_095_C708", func_8019EEE8);
+void func_8019EEE8(void) {
+    D_801C38AC->unk164 = 0;
+}
 
-INCLUDE_ASM("asm/ovl/effect_095/nonmatchings/effect_095_C708", func_8019EEF8);
+void func_8019EEF8(void) {
+    D_801C38AC->unk164 = 0;
+}
 
-INCLUDE_ASM("asm/ovl/effect_095/nonmatchings/effect_095_C708", func_8019EF08);
+void func_8019EF08(void) {
+    D_801C38AC->unk164 = 0;
+}
 
-INCLUDE_ASM("asm/ovl/effect_095/nonmatchings/effect_095_C708", func_8019EF18);
+void func_8019EF18(void) {
+    D_801C38AC->unk164 = 0;
+}
 
-INCLUDE_ASM("asm/ovl/effect_095/nonmatchings/effect_095_C708", func_8019EF28);
+void func_8019EF28(void) {
+    D_801C38AC->unk164 = 0;
+}
 
 INCLUDE_ASM("asm/ovl/effect_095/nonmatchings/effect_095_C708", func_8019EF38);
 
@@ -226,7 +244,9 @@ INCLUDE_ASM("asm/ovl/effect_095/nonmatchings/effect_095_C708", func_801A0C50);
 
 INCLUDE_ASM("asm/ovl/effect_095/nonmatchings/effect_095_C708", func_801A0F0C);
 
-INCLUDE_ASM("asm/ovl/effect_095/nonmatchings/effect_095_C708", func_801A0F64);
+static void func_801A0F64(s32 arg0) {
+    func_801A0C50(arg0);
+}
 
 void func_801A0F84(void) {
 }

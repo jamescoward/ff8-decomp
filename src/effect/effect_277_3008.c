@@ -3,6 +3,7 @@
  * @brief Funguar Laser
  */
 #include "common.h"
+#include "effect/effect_277_3008.h"
 
 INCLUDE_ASM("asm/ovl/effect_277/nonmatchings/effect_277_3008", func_801A3008);
 

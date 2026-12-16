@@ -3,6 +3,7 @@
  * @brief "Brrawghh!"
  */
 #include "common.h"
+#include "effect/effect_289_2FF8.h"
 
 INCLUDE_ASM("asm/ovl/effect_289/nonmatchings/effect_289_2FF8", func_801A2FF8);
 

@@ -3,6 +3,7 @@
  * @brief Saliva
  */
 #include "common.h"
+#include "effect/effect_138_2FF8.h"
 
 INCLUDE_ASM("asm/ovl/effect_138/nonmatchings/effect_138_2FF8", func_801A2FF8);
 
