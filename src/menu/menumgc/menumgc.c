@@ -396,7 +396,12 @@ void func_801E67E0(s32 charIdx, s32 slotIdx, s32 value) {
  * @param a1 X position parameter.
  * @param a2 Row index (multiplied by 13 and offset by 0x78 for Y position).
  */
-INCLUDE_ASM("asm/ovl/menumgc/nonmatchings/menumgc", func_801E6810);
+void func_801E6810(MagicMenuCtx *arg0, s32 arg1, s32 arg2) {
+    s32 width = 202; // loading 202 into its own variable first is needed for the match
+
+    width -= arg0->unk5B >> 1;
+    func_801F0A34(arg1, 8, width, arg2 * 13 + 120);
+}
 
 /**
  * @brief Render magic entry with adjusted width based on character attribute.
