@@ -9,6 +9,7 @@
 #include "effect/lib/drawscript.h"
 #include "effect/lib/entity.h"
 
+void func_801A804C(EffectEntity *entity);
 // Not static yet: gcc warns about a static function with no C body, and this one is still asm.
 s32 func_801A82B8(EffectEntity *entity);
 
@@ -25,10 +26,23 @@ static void func_801A7FF0(EffectEntity *entity) {
 
 INCLUDE_ASM("asm/ovl/effect_029/nonmatchings/effect_029_7FF0", func_801A804C);
 
-void func_801A8094(void) {
+static void func_801A8094(EffectEntity *entity) {
 }
 
-INCLUDE_ASM("asm/ovl/effect_029/nonmatchings/effect_029_7FF0", func_801A809C);
+static s32 func_801A809C(EffectEntity *entity) {
+    EffectHandler handlers[3] = { func_801A7FF0, func_801A804C, func_801A8094 };
+
+    handlers[entity->pc](entity);
+    entity->unk024++;
+    if (entity->flags & EFFECT_FLAG_STOP) {
+        if (entity->wait != 0) {
+            return 0;
+        }
+        effectReleaseWait(entity);
+        return 2;
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/ovl/effect_029/nonmatchings/effect_029_7FF0", func_801A813C);
 
