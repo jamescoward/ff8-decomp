@@ -25,6 +25,9 @@ extern u8 D_80106000[];
 extern s16 D_800FA504[];
 extern s16 D_800FA500;
 extern u8 D_800EEC54[];
+extern u8 D_800F02EC;
+extern u8 D_800F1B88;
+extern u16 D_800E3F68[];
 void sndEnableReverb(s32);
 void sndDisableReverb(s32);
 void func_8009B6B0(void);
@@ -129,6 +132,9 @@ typedef struct {
     /** 0x07 */ u8 unk7;
 } func_800C5758_unk0;
 
+#define FUNC_800C4B78_UNK_193 193U // unsigned so that the modulo is unsigned, which the match needs
+#define FUNC_800C4B78_UNK_256 256
+
 #define FUNC_800C550C_MASK_BITS 12
 #define FUNC_800C550C_UNK_280 0x280
 #define FUNC_800C550C_UNK_40 0x40
@@ -150,7 +156,67 @@ typedef struct {
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object14", func_800C4A64);
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object14", func_800C4B78);
+u8 func_800C4B78(D_800F16A4_Struct *arg0, s32 arg1) {
+    BattleEffectSlot *slot;
+    func_800C5758_arg0 *unk84;
+
+    slot = &D_800EF2D0[arg0->unk0[0]];
+    unk84 = (func_800C5758_arg0 *)slot->unk084; // unk084 is a byte pointer in the shared slot struct, read here through this file's view
+    switch (arg0->unk0[1]) {
+    case 6:
+        if (arg0->unk6 == 15) {
+            D_800EEC5C |= BATTLE_STATE_UNK20000000;
+        }
+    case 2:
+    case 24:
+    case 25:
+    case 26:
+    case 27:
+    case 29:
+    case 30:
+    case 31:
+    case 32:
+    case 33:
+    case 34:
+        if (D_800F02EC == 0) {
+            return 0;
+        }
+        if (unk84->unk2C == NULL) {
+            break;
+        }
+        return func_800C4A64(slot, arg1);
+    case 8:
+        if (arg0->unk0[3] == 0xFF) {
+            break;
+        }
+        if (D_800F02EC == 0) {
+            return 0;
+        }
+        if (unk84->unk2C == NULL) {
+            break;
+        }
+        if (arg0->unk0[3] & D_800F16A4_UNK3_FLAG_80) {
+            return 1;
+        }
+        return D_800E3F68[D_800F1B88] + func_80023D04() % FUNC_800C4B78_UNK_193 >= FUNC_800C4B78_UNK_256;
+    case 5:
+    case 11:
+    case 14:
+    case 15:
+    case 16:
+    case 17:
+    case 18:
+    case 19:
+    case 20:
+    case 21:
+    case 22:
+    case 239:
+    case 244:
+    case 254:
+        return 1;
+    }
+    return 0;
+}
 
 void func_800C4D70(D_800F16A4_Struct *arg0, u8 arg1) {
     BattleEffectSlot *slot;
