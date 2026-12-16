@@ -3537,7 +3537,7 @@
   "updated": "2026-12-01"
  },
  "asm/ovl/battle/nonmatchings/bc_object9/func_800B44D8": {
-  "attempts": 3,
+  "attempts": 4,
   "best_diff": 0,
   "hint_rounds": [
    {
@@ -3545,14 +3545,21 @@
     "best_before": null,
     "date": "2026-12-15",
     "status": "stuck"
+   },
+   {
+    "best_after": 0,
+    "best_before": 0,
+    "date": "2026-12-16",
+    "status": "matched"
    }
   ],
-  "model": "deepseek-v4.1-flash",
+  "model": "fable",
   "notes": [
    "Not stuck. `make verify` reports Match for all 224 built binaries, but `make verify EFFECTS=all` could not run here: it stops at \"No rule to make target build/splat/effect_006.ovl.ld\", which needs the `make split` I am not allowed to run, so the driver has to do the all-effects build for the battle.h change.",
-   "none"
+   "none",
+   "Sets up the battle slot picked by the argument's index: it queues func_800B3E54 as a task pointing at the slot, copies the entity's three anim params into the slot, resets the slot's colours, scale and attachment fields, sets unk91 from func_800A7AB8, and hooks up the D_800F0860 meshes when the slot's unk4 is below 16. It then applies the entity's status through func_800B5C70 and, when unk4 is 0x8F, links the slot both ways with the slot among 3 to 6 whose unk4 is 0x8E."
   ],
-  "status": "stuck",
+  "status": "matched",
   "updated": "2026-12-16"
  },
  "asm/ovl/battle/nonmatchings/bc_object9/func_800B4920": {
