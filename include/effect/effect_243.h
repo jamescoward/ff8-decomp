@@ -12,6 +12,8 @@ typedef struct {
 typedef struct {
     /** 0x00 */ u8 pad0[0x44];
     /** 0x44 */ D_801CCF5C_Struct_Unk44 *unk44;
+    /** 0x48 */ u8 pad48[0xA8];
+    /** 0xF0 */ s32 unkF0;
 } D_801CCF5C_Struct;
 
 typedef struct {
@@ -45,11 +47,13 @@ typedef struct {
 } D_801CCF74_Struct;
 
 typedef struct {
-    /** 0x00 */ u8 pad0[0x12];
+    /** 0x00 */ u8 pad0[0xC];
+    /** 0x0C */ s16 unkC[3];
     /** 0x12 */ s16 unk12;
     /** 0x14 */ u8 pad14[7];
     /** 0x1B */ u8 unk1B;
-    /** 0x1C */ u8 pad1C[0x2C];
+    /** 0x1C */ u8 pad1C[0x28];
+    /** 0x44 */ u8 unk44[4];
     /** 0x48 */ s16 unk48;
     /** 0x4A */ u8 pad4A[8];
     /** 0x52 */ s16 unk52;
