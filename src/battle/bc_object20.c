@@ -305,7 +305,7 @@ func_800DC334_entry *func_800DA61C(void) {
     return D_8010305C;
 }
 
-u16 func_800DA62C(s32 arg0) {
+s32 func_800DA62C(s32 arg0) {
     if (arg0 == 0) {
         return D_80103160;
     }

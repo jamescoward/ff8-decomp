@@ -7,10 +7,13 @@
 #include "battle/bc_object16.h"
 #include "battle/bc_object17.h"
 #include "battle/bc_object18.h"
+#include "battle/bc_object19.h"
 #include "battle/bc_object20.h"
 #include "battle/bc_object21.h"
+#include "battle/bc_object22.h"
 #include "btl_anim.h"
 #include "game.h"
+#include "kernel.h"
 #include "psxsdk/libetc.h"
 #include "ui/text.h"
 
@@ -23,6 +26,10 @@ void func_800D33F8(void);
 void func_800D3A00(s32 arg0, s32 arg1);
 s32 func_800D5F98(void);
 void func_800D636C(void);
+// No parameter list: func_800D4294's default case calls it with three arguments, and the
+// original leaves the fourth register as it was. A full prototype can't match that call.
+void func_800D674C();
+static BattleCommandArgument *func_800D6AC8(s32 index);
 
 typedef struct {
     /** 0x00 */ s16 unk0;
@@ -43,6 +50,10 @@ typedef struct {
 #define FUNC_800D33F8_UNK1000 0x1000
 #define FUNC_800D33F8_UNK199 0x199
 #define FUNC_800D33F8_UNK155 0x155
+
+#define FUNC_800D4294_UNK20 0x20
+#define FUNC_800D4294_UNK10 0x10
+#define FUNC_800D4294_UNK4 4
 
 TSPRT *func_800D568C(u32 *arg0, TSPRT *arg1, D_80103308_Struct *arg2);
 TSPRT *func_800D67B8(u32 *arg0, TSPRT *arg1, void *arg2, s32 arg3);
@@ -846,7 +857,116 @@ void func_800D4264(D_80103420_Struct *a0) {
     }
 }
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object18", func_800D4294);
+s32 func_800D4294(D_80103308_Struct *arg0, BattleCommand *arg1) {
+    s32 result;
+    s32 value;
+    s32 target;
+    s32 mask;
+    s32 sub;
+    s32 i;
+    s32 bit;
+    s32 flags;
+    s32 flag1A;
+    s32 id;
+    s32 a3;
+
+    result = 0;
+    if (arg0->unk1A != 0 && (arg1->flags & BTL_CMD_LIMIT_READY)) {
+        arg1 = arg0->unk08;
+        arg0->unk1A = D_80103308_UNK1A_UNK40;
+    } else {
+        arg0->unk1A = 0;
+    }
+    func_800D5D08(4, 2);
+    func_800D5D08(3, 2);
+    if (!(arg1->flags & BTL_CMD_UNAVAILABLE) && arg1->commandId != 0) {
+        sub = arg1->subMenuFlags & SUB_MENU_MASK;
+        target = arg1->targetInfo;
+        if (arg1->subMenuFlags & SUB_MENU_NONE) {
+            flag1A = arg0->unk1A != 0;
+            flags = arg1->flags;
+            if (target & TARGET_INFO_NO_CURSOR) {
+                mask = func_800DA62C(flags & BTL_CMD_TARGETS_KO);
+                if (target & TARGET_INFO_ENEMY_SIDE) {
+                    bit = 1 << 3;
+                    for (i = 3; i < 7; i++) {
+                        // Testing mask & (1 << i) directly compiles to a shift of mask instead.
+                        value = 1 << i;
+                        if (mask & value) {
+                            // The original shifts i by itself here, not 1 by i.
+                            bit = i << i;
+                            break;
+                        }
+                    }
+                } else {
+                    bit = 1 << arg0->unk14;
+                }
+                bit = func_800DB140(target, bit, mask, func_800DBF84(target, 0xFFFF));
+                func_800D3E58(arg1->commandId, 0, bit & 0xFFFF, 0, func_800DB248() & 0xFFFF);
+                result = 2;
+            } else {
+                func_800D674C(arg0->unk14, arg1->commandId, arg1->subMenuFlags, flag1A);
+            }
+        } else {
+            switch (sub) {
+            case SUB_MENU_MAGIC:
+                id = arg1->commandId;
+                a3 = 1;
+                switch (id) {
+                case BATTLE_CMD_DOUBLE:
+                    a3 = 2;
+                    break;
+                case BATTLE_CMD_TRIPLE:
+                    a3 = 3;
+                    break;
+                }
+                func_800D8EAC(arg0->unk14, 1, FUNC_800D4294_UNK20, a3, func_800D8E88);
+                break;
+            case SUB_MENU_ITEM:
+                if (arg1->commandId == BATTLE_CMD_DOUBLE) {
+                    func_800D6F10(arg0->unk14, 2, FUNC_800D4294_UNK20, func_800D6E8C);
+                } else {
+                    func_800D6E98(arg0->unk14, 2, FUNC_800D4294_UNK20, func_800D6E8C);
+                }
+                break;
+            case SUB_MENU_GF:
+                func_800D6AF4(arg0->unk14, 3, FUNC_800D4294_UNK10, func_800D6AC8);
+                break;
+            case SUB_MENU_DRAW:
+                func_800D8AB0(arg0->unk14, arg1->commandId, arg1->targetInfo, arg1->flags);
+                break;
+            case SUB_MENU_BLUE_MAGIC:
+                func_800E0650(arg0->unk14, arg1->commandId, FUNC_800D4294_UNK4, arg0->unk2A, func_800E034C);
+                break;
+            case SUB_MENU_COMBINE:
+                func_800E0694(arg0->unk14, arg1->commandId, FUNC_800D4294_UNK4, arg0->unk2A, func_800E034C);
+                break;
+            case SUB_MENU_SHOT:
+                func_800E06D8(arg0->unk14, arg1->commandId, FUNC_800D4294_UNK4, arg0->unk2A, func_800E034C);
+                break;
+            case SUB_MENU_LIMIT:
+                func_800E060C(arg0->unk14, arg1->commandId, FUNC_800D4294_UNK4, arg0->unk2A, func_800E034C);
+                break;
+            case SUB_MENU_SLOT:
+                func_800E1218(arg0->unk14, arg1->commandId);
+                break;
+            default:
+                // The original sets no fourth argument here, so the callee stores whatever the
+                // register held.
+                func_800D674C(arg0->unk14, arg1->commandId, arg1->subMenuFlags);
+                break;
+            }
+        }
+        func_800D11D4(2);
+        if (result == 0) {
+            result = 1;
+        }
+    } else {
+        func_800D11D4(5);
+        result = 0;
+    }
+    return result;
+}
 
 static s32 func_800D4630(func_800D4630_arg0 *arg0, func_800D5580_arg2 *arg1, func_800D4630_arg2 *arg2) {
     s32 result;
@@ -1608,7 +1728,7 @@ INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object18", func_800D69BC);
  * @param index Entity index.
  * @return Pointer to entity data.
  */
-BattleCommandArgument* func_800D6AC8(s32 index) {
+static BattleCommandArgument *func_800D6AC8(s32 index) {
     return g_battleChars.chars[index].gfArgs;
 }
 

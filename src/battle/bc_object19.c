@@ -188,7 +188,7 @@ typedef struct {
     /** 0x3A */ s16 unk3A;
 } func_800D8D7C_scratch;
 
-void func_800D6AF4(s32 a0, s32 a1, s32 a2, s32 a3) {
+void func_800D6AF4(s32 a0, s32 a1, s32 a2, BattleCommandArgument *(*a3)(s32)) {
     D_801032A0_Struct *obj;
     func_800D6AF4_scratch *spad;
 
@@ -267,11 +267,10 @@ INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object19", func_800D6D80);
 
 /**
  * @brief Return the address of D_800EE9E8.
- *
- * @return Address of D_800EE9E8 as an integer.
  */
-s32 func_800D6E8C(void) {
-    return (s32)&D_800EE9E8;
+BattleCommandArgument *func_800D6E8C(s32 arg0) {
+    // The slots at the start of D_800EE9E8 have the same 5-byte layout as a command argument.
+    return (BattleCommandArgument *)D_800EE9E8.animSlots;
 }
 
 /**
@@ -286,7 +285,7 @@ s32 func_800D6E8C(void) {
  * @param a2 Configuration value (passed as fourth arg).
  * @param a3 Third parameter (passed on stack).
  */
-void func_800D6E98(s32 a0, s32 a1, s32 a2, s32 a3) {
+void func_800D6E98(s32 a0, s32 a1, s32 a2, BattleCommandArgument *(*a3)(s32)) {
     D_801032A0_Struct *base = &D_801032A0;
     func_800DA3F0(a0, a1, 4, a2, 1, a3);
     base->unk08 = getItemDesc;
@@ -296,7 +295,7 @@ void func_800D6E98(s32 a0, s32 a1, s32 a2, s32 a3) {
 }
 
 #ifdef NON_MATCHING
-void func_800D6F10(s32 a0, s32 a1, s32 a2, s32 a3) {
+void func_800D6F10(s32 a0, s32 a1, s32 a2, BattleCommandArgument *(*a3)(s32)) {
     func_800D6F10_scratch *spad;
 
     func_800DA3F0(a0, a1, 0xD, a2, 2, a3);
@@ -599,7 +598,7 @@ BattleCommandArgument *func_800D8E88(s32 arg0) {
 }
 
 #ifdef NON_MATCHING
-void func_800D8EAC(s32 a0, s32 a1, s32 a2, s32 a3, s32 a4) {
+void func_800D8EAC(s32 a0, s32 a1, s32 a2, s32 a3, BattleCommandArgument *(*a4)(s32)) {
     D_801032A0_Struct *base = &D_801032A0;
     func_800D8EAC_scratch *spad;
 
