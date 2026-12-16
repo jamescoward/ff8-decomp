@@ -40,6 +40,9 @@ typedef struct {
     /** 0x90 */ s16 unk90;
 } D_801CCF78_Struct;
 
+#define D_801AE294_COUNT 8
+
+extern s32 D_801AE294[D_801AE294_COUNT];
 extern D_801CCF60_Struct *D_801CCF60;
 extern D_801CCF64_Struct *D_801CCF64;
 extern D_801CCF6C_Struct *D_801CCF6C;
