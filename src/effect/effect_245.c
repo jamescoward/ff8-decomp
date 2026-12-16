@@ -3,6 +3,14 @@
  * @brief BGH251F2 3rd Turret Exploding
  */
 #include "common.h"
+#include "cd.h"
+#include "battle.h"
+
+void func_801A1938(s32 arg0, s32 arg1, s32 arg2);
+
+CdReadStatus func_801A0214(void);
+
+extern u8 D_801CDE44;
 
 INCLUDE_ASM("asm/ovl/effect_245/nonmatchings/effect_245", func_801A0000);
 
@@ -52,7 +60,9 @@ INCLUDE_ASM("asm/ovl/effect_245/nonmatchings/effect_245", func_801A0B44);
 
 INCLUDE_ASM("asm/ovl/effect_245/nonmatchings/effect_245", func_801A0BAC);
 
-INCLUDE_ASM("asm/ovl/effect_245/nonmatchings/effect_245", func_801A0E50);
+s32 func_801A0E50(void) {
+    return func_801A0214();
+}
 
 INCLUDE_ASM("asm/ovl/effect_245/nonmatchings/effect_245", func_801A0E70);
 
@@ -120,7 +130,9 @@ INCLUDE_ASM("asm/ovl/effect_245/nonmatchings/effect_245", func_801A18F0);
 
 INCLUDE_ASM("asm/ovl/effect_245/nonmatchings/effect_245", func_801A1938);
 
-INCLUDE_ASM("asm/ovl/effect_245/nonmatchings/effect_245", func_801A19C4);
+void func_801A19C4(s32 arg0, s32 arg1) {
+    func_801A1938(arg0, arg1, 256);
+}
 
 INCLUDE_ASM("asm/ovl/effect_245/nonmatchings/effect_245", func_801A19E4);
 
@@ -737,7 +749,9 @@ INCLUDE_ASM("asm/ovl/effect_245/nonmatchings/effect_245", func_801A7EA8);
 
 INCLUDE_ASM("asm/ovl/effect_245/nonmatchings/effect_245", func_801A7EE4);
 
-INCLUDE_ASM("asm/ovl/effect_245/nonmatchings/effect_245", func_801A80AC);
+void func_801A80AC(void) {
+    D_801CDE44 = 0;
+}
 
 INCLUDE_ASM("asm/ovl/effect_245/nonmatchings/effect_245", func_801A80B8);
 
