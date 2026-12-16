@@ -41,7 +41,9 @@ typedef struct {
 } D_801CCF64_Struct;
 
 typedef struct {
-    /** 0x00 */ u8 pad0[0x1A];
+    /** 0x00 */ u8 pad0[0x14];
+    /** 0x14 */ u8 unk14;
+    /** 0x15 */ u8 pad15[0x5];
     /** 0x1A */ s16 unk1A;
     /** 0x1C */ u8 pad1C[0x27];
     /** 0x43 */ u8 unk43;
