@@ -113,11 +113,11 @@ void func_8009BC28(void) {
     
     count = g_kernel.renzokukenFinishers[D_800ED148.unk132E].hitCount;
     subEntry = func_8009BBD0()->subEntries;
-    D_800ED148.entities[subEntry->unk0].unkC9 = count;
+    D_800ED148.entities[subEntry->half[0].unk0].unkC9 = count;
     
     for (i = 0; i < count; i++, subEntry++) {
-        func_800A09D0(subEntry->unk0);
-        func_800A5210(subEntry->unk0);
+        func_800A09D0(subEntry->half[0].unk0);
+        func_800A5210(subEntry->half[0].unk0);
     }
 }
 
@@ -128,8 +128,8 @@ void func_8009BCE4(void) { // might be related to renzokuken finishing blow
 
     subEntry = func_8009BBD0()->subEntries;
     for (i = 0; i < D_800ED148.unk1305; i++, subEntry++) {
-        func_800A09D0(subEntry->unk0); 
-        func_800A5210(subEntry->unk0);
+        func_800A09D0(subEntry->half[0].unk0); 
+        func_800A5210(subEntry->half[0].unk0);
     }
 }
 

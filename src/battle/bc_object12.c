@@ -3,6 +3,7 @@
 #include "psxsdk/libgte.h"
 #include "effect.h"
 #include "item.h"
+#include "battle/bc_object3.h"
 #include "battle/bc_object8.h"
 #include "battle/bc_object11.h"
 #include "battle/bc_object12.h"
@@ -70,6 +71,7 @@ extern u8 D_800F1A50;
 extern BattleEffectSlot *D_800F1A60;
 extern func_800C112C_table D_800F1A68;
 extern u8 D_800F1940[];
+extern func_800C90D0_arg3 D_800E3F44;
 extern s32 D_8013EFD8;
 
 typedef struct {
@@ -175,15 +177,6 @@ typedef struct {
 } func_800C0BB8_work;
 
 static s32 func_800C0BB8(func_800C0BB8_work *arg0);
-
-typedef struct {
-    /** 0x00 */ u8 unk0;
-    /** 0x01 */ u8 pad1;
-    /** 0x02 */ u8 unk2;
-    /** 0x03 */ u8 unk3;
-    /** 0x04 */ u8 pad4[2];
-    /** 0x06 */ u16 unk6;
-} func_800BFC14_arg0;
 
 typedef struct {
     /** 0x00 */ u8 pad0[0xC];
@@ -326,15 +319,15 @@ s32 func_800BF7E8(func_800BF7E8_arg0 *arg0) {
     return 2;
 }
 
-void func_800BF888(func_800BF888_arg0 *arg0) {
+void func_800BF888(SubEntry *arg0) {
     u8 flags;
     BattleEffectSlot *src;
     BattleEffectSlot *dst;
 
     if (!(D_800EEC5C & BATTLE_STATE_UNK010)) {
-        flags = arg0->unk3;
+        flags = arg0->half[0].unk3;
         if (flags & FUNC_800BF888_FLAG_UNK08) {
-            dst = &D_800EF2D0[arg0->unk0];
+            dst = &D_800EF2D0[arg0->half[0].unk0];
             src = &D_800EF2D0[flags >> 6];
             dst->pos.vx = src->unk14;
             dst->pos.vz = src->unk18;
@@ -414,7 +407,7 @@ s32 func_800BF9EC(func_800BF9EC_arg0 *arg0) {
     return (arg0->unkD < FUNC_800BF9EC_ENTRY_COUNT) ? FUNC_800BF9EC_RESULT_UNK0 : FUNC_800BF9EC_RESULT_UNK2;
 }
 
-void func_800BFC14(func_800BFC14_arg0 *arg0) {
+void func_800BFC14(SubEntryHalf *arg0) {
     func_800BFC14_work *work;
     s32 value;
     s32 divisor;
@@ -480,8 +473,66 @@ static void func_800BFDA0(BattleEffectSlot *arg0, s32 arg1, s32 arg2) {
                       (D_800ED148.entities[index].flags & (FUNC_800BFDA0_FLAG_80000 | FUNC_800BFDA0_FLAG_800000)));
 }
 
+void func_800BFE1C(SubEntry *arg0) {
+    BattleEffectSlot *slot = &D_800EF2D0[arg0->half[0].unk0];
+    func_800BF7E8_arg0 *task;
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object12", func_800BFE1C);
+    func_800A1F74(arg0);
+    if (slot->unk4 == 140) {
+        func_8013E000(3);
+    }
+    // The original reads flags together with unk02 as one word; reading the u16 field alone doesn't match.
+    if ((*(u32 *)&slot->flags & (BATTLE_SLOT_FLAG_UNK02 | BATTLE_SLOT_FLAG_UNK10)) != BATTLE_SLOT_FLAG_UNK02) {
+        return;
+    }
+    if ((arg0->half[0].unk4 & SUB_ENTRY_HALF_UNK4_FLAG_UNK04) &&
+        !(slot->unk8 & (BATTLE_SLOT_UNK8_FLAG_UNK02 | BATTLE_SLOT_UNK8_FLAG_UNK08 | BATTLE_SLOT_UNK8_FLAG_UNK10)) &&
+        !(slot->unk074->unk2C & (EFFECT_STRUCT_FLAG_UNK40 | EFFECT_STRUCT_FLAG_UNK100))) {
+        func_800BFDA0(slot, arg0->half[0].unk4 & ~SUB_ENTRY_HALF_UNK4_FLAG_UNK04, arg0->half[0].unk8);
+        task = func_800B2A84(D_800F1940, func_800BF7E8);
+        task->unkC = slot - D_800EF2D0;
+    } else {
+        func_800BFDA0(slot, arg0->half[0].unk4, arg0->half[0].unk8);
+    }
+    if (arg0->half[0].unk2 & SUB_ENTRY_HALF_UNK2_FLAG_UNK40) {
+        func_800C922C(slot, &D_800E3F44);
+        func_800C63D4(slot, 7);
+        func_800C4920(13, 8, &slot->pos);
+        func_800C4920(14, 16, &slot->pos);
+    } else {
+        if (!(arg0->half[0].unk8 & SUB_ENTRY_HALF_UNK8_FLAG_UNK10000)) {
+            func_800BF92C(slot, arg0->half[0].unk1);
+        }
+        func_800B56B8(slot);
+    }
+    if (!(D_800EEC5C & BATTLE_STATE_UNK10000000)) {
+        if (arg0->half[0].unk3 & SUB_ENTRY_HALF_UNK3_FLAG_UNK02) {
+            func_800C6D3C(0, 1, 0, 0xFF);
+        }
+    } else {
+        D_800EEC5C &= ~BATTLE_STATE_UNK10000000;
+    }
+    switch (arg0->half[0].unk2 & SUB_ENTRY_HALF_UNK2_MASK_UNK30) {
+    case SUB_ENTRY_HALF_UNK2_VALUE_UNK30:
+        func_800C9424(slot, 38);
+        break;
+    case SUB_ENTRY_HALF_UNK2_VALUE_UNK10:
+        func_800C9424(slot, 39);
+        break;
+    case SUB_ENTRY_HALF_UNK2_VALUE_UNK20:
+        func_800C9424(slot, 40);
+        break;
+    }
+    func_800BF888(arg0);
+    func_800BFC14(&arg0->half[0]);
+    if (arg0->half[1].unk0 != SUB_ENTRY_HALF_UNK0_UNK_FF) {
+        slot = &D_800EF2D0[arg0->half[1].unk0];
+        func_800B5C70(slot, arg0->half[1].unk4, arg0->half[1].unk8);
+        func_800BF92C(slot, arg0->half[1].unk1);
+        func_800B56B8(slot);
+        func_800BFC14(&arg0->half[1]);
+    }
+}
 
 /**
  * @brief Call func_800BFE1C for each of count entries at stride 0x18.
@@ -492,11 +543,11 @@ INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object12", func_800BFE1C);
  * @param ptr Base pointer to first entry.
  * @param count Number of entries to process.
  */
-void func_800C00D8(u8 *ptr, s32 count) {
+void func_800C00D8(SubEntry *ptr, s32 count) {
     s32 i = 0;
     while (i < count) {
-        u8 *cur = ptr;
-        ptr += 0x18;
+        SubEntry *cur = ptr;
+        ptr++;
         func_800BFE1C(cur);
         i++;
     }

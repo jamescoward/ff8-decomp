@@ -21,7 +21,7 @@ void *func_801A0000(EffectAnimSet *animSet) {
     EffectEntity *entity;
     u8 slot;
 
-    slot = animSet->anims->parts->unk000;
+    slot = animSet->anims->parts->half[0].unk0;
     func_800B2A00(&D_801D3F94, &D_801D3EC4, 0x64, 2);
     entity = effectSpawnTask(&D_801D3F94, func_801A81D0, 0x64, NULL);
     entity->animSet = animSet;

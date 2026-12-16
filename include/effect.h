@@ -58,15 +58,6 @@ typedef struct EffectModel {
     /** 0x88 */ u8 pad088[0x100 - 0x88];
 } EffectModel; /* >= 0x100 */
 
-/** @brief One member of an animated part list; stride 24. */
-typedef struct {
-    /* 0x00 */ u8 unk000;
-    /* 0x01 */ u8 unk001;
-    /* 0x02 */ u8 pad002;
-    /* 0x03 */ u8 unk003;
-    /* 0x04 */ u8 pad004[0x18 - 0x4];
-} EffectPart; /* 0x18 */
-
 /** @brief Per-part render state hung off @ref EffectRender. */
 typedef struct {
     /* 0x00 */ u8 pad000[0x4];
@@ -231,7 +222,7 @@ typedef struct {
 typedef struct {
     /* 0x00 */ u8 unk000;
     /* 0x01 */ u8 pad001[0x8 - 0x1];
-    /* 0x08 */ EffectPart *parts;
+    /* 0x08 */ SubEntry *parts;
     /* 0x0C */ u8 pad00C[0x10 - 0xC];
     /* 0x10 */ u8 unk010;
     /* 0x11 */ u8 unk011;

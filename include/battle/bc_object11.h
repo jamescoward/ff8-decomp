@@ -8,7 +8,7 @@ typedef struct {
     /** 0x00 */ u8 unk0[4];
     /** 0x04 */ u16 unk4;
     /** 0x06 */ u16 unk6;
-    /** 0x08 */ u8 *unk8;
+    /** 0x08 */ SubEntry *unk8;
     /** 0x0C */ u8 *unkC;
     /** 0x10 */ u8 unk10;
     /** 0x11 */ u8 unk11;

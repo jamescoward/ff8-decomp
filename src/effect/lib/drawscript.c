@@ -39,7 +39,7 @@ void effectDrawScriptStart(EffectDrawScript *script) {
     g_effectDrawList->strandLen = model->unk05A;
     for (i = 0; i < g_effectDrawList->strandLen; i++) {
         g_effectDrawList->parts[i] =
-            script->animSet->anims[script->anim].parts[i].unk000;
+            script->animSet->anims[script->anim].parts[i].half[0].unk0;
     }
     g_effectDrawList->span = script->unk29E;
     effectTrailAim();

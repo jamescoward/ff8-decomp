@@ -15,7 +15,7 @@ extern u16 D_800F16B0;
 extern u16 D_800F16B2;
 extern u8 D_800F16B8;
 extern u8 D_800F16BA;
-extern EffectPart *D_800F16A8;
+extern SubEntry *D_800F16A8;
 extern BattleEffectSlot *D_800F16AC;
 
 extern u8 D_800F02EC;
@@ -714,7 +714,7 @@ void func_800BD230(void) {
 
 void func_800BD260(void) {
     func_800BFE1C(D_800F16A8++);
-    D_800F16BC[0] = D_800F16A8->unk000;
+    D_800F16BC[0] = D_800F16A8->half[0].unk0;
 }
 
 /** @brief Call @c func_800BFE1C with the pointer stored in @c D_800F16A8. */
@@ -737,7 +737,7 @@ s32 func_800BD2D4(void) {
  * @return Bit 1 of byte at offset 3.
  */
 s32 func_800BD2EC(void) {
-    return D_800F16A8->unk003 & 2;
+    return D_800F16A8->half[0].unk3 & 2;
 }
 
 /**
@@ -746,7 +746,7 @@ s32 func_800BD2EC(void) {
  * @return Bit 2 of byte at offset 3.
  */
 s32 func_800BD304(void) {
-    return D_800F16A8->unk003 & 4;
+    return D_800F16A8->half[0].unk3 & 4;
 }
 
 /**
@@ -755,7 +755,7 @@ s32 func_800BD304(void) {
  * @return The byte value.
  */
 s32 func_800BD31C(void) {
-    return D_800F16A8->unk001;
+    return D_800F16A8->half[0].unk1;
 }
 
 /**
@@ -767,8 +767,8 @@ s32 func_800BD31C(void) {
  * @return 0 if animation was reset, 1 otherwise.
  */
 s32 func_800BD334(void) {
-    func_800BF888_arg0 *entity = (func_800BF888_arg0 *)D_800F16A8; // func_800BF888 reads the part through its own view
-    if (entity->unk3 & FUNC_800BF888_FLAG_UNK08) {
+    SubEntry *entity = D_800F16A8;
+    if (entity->half[0].unk3 & FUNC_800BF888_FLAG_UNK08) {
         func_800BF888(entity);
         return 0;
     }
