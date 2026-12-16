@@ -28,14 +28,21 @@ Reported (the PS1 build matches either way; a port compiled from src/ does not):
   ERROR     cc1 rejected a file, so its other checks are incomplete.
 With --types, integer width and sign differences are listed too (not counted).
 
+What cc1 says about a file is kept in build/portability/aux/, keyed on the preprocessed text,
+the cc1 binary and its flags, so a later run only runs cc1 on files whose preprocessed text
+changed. --no-cache runs cc1 on every file.
+
 Adapted from ff9-decomp's tools/decl_check.py (CC0).
 """
 import argparse
+import hashlib
+import json
 import os
 import re
 import subprocess
 import sys
 import tempfile
+import threading
 from collections import defaultdict
 from concurrent.futures import ThreadPoolExecutor
 
@@ -44,6 +51,9 @@ import common  # noqa: E402
 
 ROOT = common.ROOT
 CC1 = {"psyq41": "tools/gcc-2.7.2-cdk/cc1", "psyq43": "tools/gcc-2.8.0-psx/cc1"}
+CC1_FLAGS = ["-quiet", "-O2", "-G0"]
+CACHE = os.path.join(ROOT, "build", "portability", "aux")
+USE_CACHE = [True]
 AUX = re.compile(r"^/\* (\S+):(\d+):([NOI])([CF]) \*/ (.*?);(?: /\*.*\*/)?$")
 INTS = {"char": (8, None), "short": (16, True), "int": (32, True), "long": (32, True),
         "s8": (8, True), "u8": (8, False), "s16": (16, True), "u16": (16, False), "s32": (32, True),
@@ -75,11 +85,35 @@ def run_aux(unit, psyq43, tmp):
     if r.returncode != 0:
         return unit, None, r.stderr.strip().splitlines()[:4]
     cc1 = CC1["psyq43"] if src in psyq43 else CC1["psyq41"]
-    r = subprocess.run([cc1, "-quiet", "-O2", "-G0", "-aux-info", base + ".aux", base + ".i",
-                        "-o", "/dev/null"], cwd=ROOT, capture_output=True, text=True)
+    with open(base + ".i", "rb") as f:
+        key = hashlib.sha1(cc1_hash(cc1).encode() + b"\0" + " ".join(CC1_FLAGS).encode() + b"\0"
+                           + f.read()).hexdigest()
+    cached = os.path.join(CACHE, key[:2], key + ".json")
+    if USE_CACHE[0] and os.path.exists(cached):
+        with open(cached) as f:
+            lines, errs = json.load(f)
+        return unit, lines, errs
+    r = subprocess.run([cc1] + CC1_FLAGS + ["-aux-info", base + ".aux", base + ".i", "-o", "/dev/null"],
+                       cwd=ROOT, capture_output=True, text=True)
     errs = [l for l in r.stderr.splitlines() if ": " in l and "warning" not in l]
     lines = open(base + ".aux").read().splitlines() if os.path.exists(base + ".aux") else []
-    return unit, lines, (errs[:4] if r.returncode != 0 and errs else None)
+    errs = errs[:4] if r.returncode != 0 and errs else None
+    if USE_CACHE[0]:
+        os.makedirs(os.path.dirname(cached), exist_ok=True)
+        # Written under another name first, so a reader never sees half a file.
+        part = "%s.%d.%d" % (cached, os.getpid(), threading.get_ident())
+        with open(part, "w") as f:
+            json.dump([lines, errs], f)
+        os.replace(part, cached)
+    return unit, lines, errs
+
+
+def cc1_hash(path, cache={}):
+    """The SHA1 of a cc1 binary, so a new compiler doesn't reuse what the old one said."""
+    if path not in cache:
+        with open(os.path.join(ROOT, path), "rb") as f:
+            cache[path] = hashlib.sha1(f.read()).hexdigest()
+    return cache[path]
 
 
 def split_params(s):
@@ -280,7 +314,10 @@ def main(argv=None):
     ap.add_argument("--types", action="store_true", help="also list integer width and sign differences")
     ap.add_argument("--implicit", action="store_true", help="list every implicit call site")
     ap.add_argument("-j", type=int, default=os.cpu_count() or 1)
+    ap.add_argument("--no-cache", action="store_true", help="run cc1 on every file, ignoring build/portability/aux")
     args = ap.parse_args(argv)
+    if args.no_cache:
+        USE_CACHE[0] = False
 
     defs, decls, implicit, errors = collect(args.j)
 
@@ -330,10 +367,13 @@ def main(argv=None):
                             and ka[0] == kc[0] == "int":
                         print("TYPE     %s: param %d '%s' vs '%s'" % (where, i + 1, a, c))
 
+    by_name = defaultdict(list)
+    for (loc, n2), info in decls.items():
+        by_name[n2].append((loc, info))
     for name, ds in defs.items():
         for dloc, (dbins, dtus, dret, dparams, dvar, _st) in ds.items():
-            for (loc, n2), (bins, tus, ret, params, variadic) in decls.items():
-                if n2 != name or not (dtus & tus) or loc == dloc or params is None or dparams is None:
+            for loc, (bins, tus, ret, params, variadic) in by_name[name]:
+                if not (dtus & tus) or loc == dloc or params is None or dparams is None:
                     continue
                 a = [norm(param_type(x)) for x in params]
                 c = [norm(param_type(x)) for x in dparams]
