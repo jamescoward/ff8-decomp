@@ -6,6 +6,15 @@
 #include "effect.h"
 #include "effect/lib/bankclear.h"
 #include "effect/lib/drawscript.h"
+#include "effect/lib/entity.h"
+#include "effect/effect_057_9B14.h"
+#include "effect/lib/tables.h"
+
+s32 func_801A9E38(EffectEntity *entity);
+
+s32 func_801A9CEC(EffectEntity *entity);
+
+s32 func_801A9FF4(EffectEntity *entity);
 
 static void func_801A9B14(EffectEntity *entity) {
     BattleTint *tint = D_800EF738;
@@ -56,7 +65,10 @@ void func_801A9E30(void) {
 
 INCLUDE_ASM("asm/ovl/effect_057/nonmatchings/effect_057_9B14", func_801A9E38);
 
-INCLUDE_ASM("asm/ovl/effect_057/nonmatchings/effect_057_9B14", func_801A9ED8);
+static void func_801A9ED8(EffectEntity *entity) {
+    effectStartChildScript(entity, func_801A9E38, &D_801D533C, 0, 0x2D, 0);
+    entity->pc++;
+}
 
 static void func_801A9F30(EffectEntity *entity) {
     if (entity->unk024 == 20) {
@@ -88,7 +100,11 @@ static void func_801AA0E4(EffectEntity *entity) {
 
 INCLUDE_ASM("asm/ovl/effect_057/nonmatchings/effect_057_9B14", func_801AA0F8);
 
-INCLUDE_ASM("asm/ovl/effect_057/nonmatchings/effect_057_9B14", func_801AA188);
+static void func_801AA188(EffectEntity *entity) {
+    entity->unk063 = 1;
+    effectSpawnTask(&D_801D530C, func_801A9FF4, 0x58, entity);
+    entity->pc++;
+}
 
 static void func_801AA1E0(EffectEntity *entity) {
     if (entity->unk063 == 0) {
@@ -104,7 +120,13 @@ static void func_801AA1E0(EffectEntity *entity) {
     }
 }
 
-INCLUDE_ASM("asm/ovl/effect_057/nonmatchings/effect_057_9B14", func_801AA244);
+static void func_801AA244(EffectEntity *entity) {
+
+    if (--*(s16 *)entity->unk060 <= 0) {
+        effectSpawnTask(&D_801D487C, func_801A9CEC, 0x40, entity);
+        entity->pc++;
+    }
+}
 
 static void func_801AA2AC(EffectEntity *entity) {
     if (entity->unk05E == 0) {

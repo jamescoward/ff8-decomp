@@ -5,6 +5,10 @@
 #include "common.h"
 #include "effect.h"
 #include "effect/lib/step.h"
+#include "effect/lib/entity.h"
+#include "effect/effect_035_1944.h"
+
+s32 func_801A26AC(EffectEntity *entity);
 
 INCLUDE_ASM("asm/ovl/effect_035/nonmatchings/effect_035_1944", func_801A1944);
 
@@ -79,7 +83,11 @@ static void func_801A27C8(EffectEntity *entity) {
     entity->pc++;
 }
 
-INCLUDE_ASM("asm/ovl/effect_035/nonmatchings/effect_035_1944", func_801A27DC);
+static void func_801A27DC(EffectEntity *entity) {
+    entity->unk063 = 1;
+    effectSpawnTask(&D_801C46A4, func_801A26AC, 0x64, entity);
+    entity->pc++;
+}
 
 static void func_801A2834(EffectEntity *entity) {
     if (entity->unk063 != 0) {

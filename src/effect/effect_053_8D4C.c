@@ -5,6 +5,9 @@
 #include "common.h"
 #include "effect/effect_053_8D4C.h"
 #include "effect.h"
+#include "effect/lib/tables.h"
+
+s32 func_801A949C(EffectEntity *entity);
 
 s32 func_801A8FBC(EffectEntity *entity);
 
@@ -59,7 +62,10 @@ void func_801A9494(void) {
 
 INCLUDE_ASM("asm/ovl/effect_053/nonmatchings/effect_053_8D4C", func_801A949C);
 
-INCLUDE_ASM("asm/ovl/effect_053/nonmatchings/effect_053_8D4C", func_801A953C);
+static void func_801A953C(EffectEntity *entity) {
+    effectStartChildScript(entity, func_801A949C, &D_801AAA68, 0, 0x2D, 0);
+    entity->pc++;
+}
 
 static void func_801A9594(EffectEntity *entity) {
     if (entity->unk024 == 10) {

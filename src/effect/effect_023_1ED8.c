@@ -3,6 +3,7 @@
  * @brief Psycho Blast
  */
 #include "common.h"
+#include "effect/effect_023_1ED8.h"
 
 INCLUDE_ASM("asm/ovl/effect_023/nonmatchings/effect_023_1ED8", func_801A1ED8);
 

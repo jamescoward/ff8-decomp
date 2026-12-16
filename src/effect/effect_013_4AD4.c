@@ -6,6 +6,14 @@
 #include "effect/effect_013_4AD4.h"
 #include "effect.h"
 #include "effect/lib/step.h"
+#include "effect/effect_013_0BBC.h"
+#include "effect/lib/entity.h"
+
+s32 func_801A64E8(EffectEntity *entity);
+
+s32 func_801A4C14(EffectEntity *entity);
+
+s32 func_801A6200(EffectEntity *entity);
 
 static void func_801A4AD4(EffectEntity *entity) {
     entity->unk050++;
@@ -109,7 +117,14 @@ void func_801A5FA4(void) {
 
 INCLUDE_ASM("asm/ovl/effect_013/nonmatchings/effect_013_4AD4", func_801A5FAC);
 
-INCLUDE_ASM("asm/ovl/effect_013/nonmatchings/effect_013_4AD4", func_801A604C);
+static void func_801A604C(EffectEntity *arg0) {
+    BattleEffectSlot *slot = &D_800EF2D0[arg0->unk02D];
+
+    func_801A10D8(&D_801DE760, &D_801DA8E0, &D_801D8970, &D_801D89A0, slot, arg0->unk02D);
+    arg0->flags |= EFFECT_FLAG_UNK08;
+    slot->flags |= BATTLE_SLOT_FLAG_UNK04;
+    arg0->pc++;
+}
 
 INCLUDE_ASM("asm/ovl/effect_013/nonmatchings/effect_013_4AD4", func_801A60FC);
 
@@ -133,7 +148,12 @@ static void func_801A6438(EffectEntity *entity) {
     entity->pc++;
 }
 
-INCLUDE_ASM("asm/ovl/effect_013/nonmatchings/effect_013_4AD4", func_801A644C);
+static void func_801A644C(EffectEntity *entity) {
+    if (entity->unk024 >= 0x10) {
+        effectSpawnTask(&D_801D3D50, func_801A6200, 0x30, entity);
+        entity->pc++;
+    }
+}
 
 INCLUDE_ASM("asm/ovl/effect_013/nonmatchings/effect_013_4AD4", func_801A64AC);
 
@@ -142,9 +162,17 @@ void func_801A64E0(void) {
 
 INCLUDE_ASM("asm/ovl/effect_013/nonmatchings/effect_013_4AD4", func_801A64E8);
 
-INCLUDE_ASM("asm/ovl/effect_013/nonmatchings/effect_013_4AD4", func_801A6720);
+static void func_801A6720(EffectEntity *entity) {
+    effectSpawnTask(&D_801D4C60, func_801A4C14, 0x60, entity);
+    entity->pc++;
+}
 
-INCLUDE_ASM("asm/ovl/effect_013/nonmatchings/effect_013_4AD4", func_801A6770);
+static void func_801A6770(EffectEntity *entity) {
+    if (entity->unk024 >= 0x19) {
+        effectSpawnTask(&D_801D3D50, func_801A64E8, 0x30, entity);
+        entity->pc++;
+    }
+}
 
 static void func_801A67D0(EffectEntity *entity) {
     if (entity->unk024 >= 0x46) {

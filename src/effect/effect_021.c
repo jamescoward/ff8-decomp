@@ -3,6 +3,7 @@
  * @brief Triple
  */
 #include "common.h"
+#include "effect/effect_021.h"
 
 INCLUDE_ASM("asm/ovl/effect_021/nonmatchings/effect_021", func_801A0000);
 
