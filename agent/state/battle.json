@@ -1288,7 +1288,7 @@
   "updated": "2026-12-03"
  },
  "asm/ovl/battle/nonmatchings/bc_object14/func_800C4B78": {
-  "attempts": 3,
+  "attempts": 4,
   "best_diff": 0,
   "hint_rounds": [
    {
@@ -1296,16 +1296,23 @@
     "best_before": null,
     "date": "2026-12-15",
     "status": "stuck"
+   },
+   {
+    "best_after": 0,
+    "best_before": 0,
+    "date": "2026-12-16",
+    "status": "matched"
    }
   ],
   "model": "fable",
   "notes": [
    "out of time before round 3",
    "out of time before round 3",
-   "Not stuck. Both flagged warnings are in older code in bc_object10.c that this change only touched to remove a duplicate extern; the original really leaves both variables unset, so each flagged line now carries a comment saying so and the C is unchanged."
+   "Not stuck. Both flagged warnings are in older code in bc_object10.c that this change only touched to remove a duplicate extern; the original really leaves both variables unset, so each flagged line now carries a comment saying so and the C is unchanged.",
+   "It takes a D_800F16A4_Struct, looks up the battle slot indexed by its first byte and switches on its second byte to return 0 or 1. Some values always return 1; others return 0 unless D_800F02EC is nonzero and the slot's unk084 data has a pointer at 0x2C, and then return either the result of func_800C4A64(slot, arg1) or, for value 8, a test of a D_800E3F68 entry (indexed by D_800F1B88) plus a random number modulo 193 against 0x100. Value 6 with unk6 equal to 15 also sets bit 0x20000000 in D_800EEC5C."
   ],
-  "status": "stuck",
-  "updated": "2026-12-15"
+  "status": "matched",
+  "updated": "2026-12-16"
  },
  "asm/ovl/battle/nonmatchings/bc_object14/func_800C4D70": {
   "attempts": 1,
