@@ -8,5 +8,15 @@
   ],
   "status": "matched",
   "updated": "2026-12-15"
+ },
+ "asm/ovl/effect_020/nonmatchings/effect_020_2830/func_801A2F3C": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "It calls one of three handlers (func_801A2EBC, func_801A2F14, func_801A2F34), chosen by the entity's pc. It increments unk038.vz when D_801D0300 is zero and always increments unk024. If EFFECT_FLAG_STOP is set and wait is zero, it calls effectReleaseWait and returns 2; otherwise it returns 0."
+  ],
+  "status": "matched",
+  "updated": "2026-12-16"
  }
 }

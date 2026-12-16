@@ -3,5 +3,9 @@
  * @brief Elvoret Entrance
  */
 #include "common.h"
+#include "battle.h"
+#include "effect/effect_017_1038.h"
 
-INCLUDE_ASM("asm/ovl/effect_017/nonmatchings/effect_017", func_801A0000);
+static void func_801A0000(s32 arg0) {
+    func_801A17A8(arg0);
+}

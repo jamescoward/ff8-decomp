@@ -3,6 +3,7 @@
  * @brief Griever Tail Falling Off
  */
 #include "common.h"
+#include "effect/effect_064_3980.h"
 
 INCLUDE_ASM("asm/ovl/effect_064/nonmatchings/effect_064_3980", func_801A3980);
 

@@ -5,6 +5,8 @@
 #include "common.h"
 #include "effect/effect_047_1D78.h"
 
+s32 func_801A24F8(s32 arg0);
+
 INCLUDE_ASM("asm/ovl/effect_047/nonmatchings/effect_047_1D78", func_801A1D78);
 
 INCLUDE_ASM("asm/ovl/effect_047/nonmatchings/effect_047_1D78", func_801A1EA8);
@@ -26,7 +28,9 @@ INCLUDE_ASM("asm/ovl/effect_047/nonmatchings/effect_047_1D78", func_801A24F8);
 
 INCLUDE_ASM("asm/ovl/effect_047/nonmatchings/effect_047_1D78", func_801A27B4);
 
-INCLUDE_ASM("asm/ovl/effect_047/nonmatchings/effect_047_1D78", func_801A280C);
+static void func_801A280C(s32 arg0) {
+    func_801A24F8(arg0);
+}
 
 void func_801A282C(void) {
 }

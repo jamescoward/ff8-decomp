@@ -3,6 +3,7 @@
  * @brief Junk
  */
 #include "common.h"
+#include "effect/effect_044_131C.h"
 
 INCLUDE_ASM("asm/ovl/effect_044/nonmatchings/effect_044_131C", func_801A131C);
 

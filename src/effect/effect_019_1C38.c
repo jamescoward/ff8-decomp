@@ -3,6 +3,9 @@
  * @brief Raldo Ball
  */
 #include "common.h"
+#include "battle.h"
+
+s32 func_801A2364(s32 arg0);
 
 INCLUDE_ASM("asm/ovl/effect_019/nonmatchings/effect_019_1C38", func_801A1C38);
 
@@ -23,7 +26,9 @@ INCLUDE_ASM("asm/ovl/effect_019/nonmatchings/effect_019_1C38", func_801A2364);
 
 INCLUDE_ASM("asm/ovl/effect_019/nonmatchings/effect_019_1C38", func_801A2620);
 
-INCLUDE_ASM("asm/ovl/effect_019/nonmatchings/effect_019_1C38", func_801A2678);
+static void func_801A2678(s32 arg0) {
+    func_801A2364(arg0);
+}
 
 void func_801A2698(void) {
 }

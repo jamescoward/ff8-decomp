@@ -3,6 +3,7 @@
  * @brief Griever Summon
  */
 #include "common.h"
+#include "effect/effect_069_3A4C.h"
 
 INCLUDE_ASM("asm/ovl/effect_069/nonmatchings/effect_069_3A4C", func_801A3A4C);
 

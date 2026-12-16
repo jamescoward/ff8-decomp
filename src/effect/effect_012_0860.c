@@ -3,6 +3,7 @@
  * @brief Blade Shot
  */
 #include "common.h"
+#include "effect/effect_012_0860.h"
 
 INCLUDE_ASM("asm/ovl/effect_012/nonmatchings/effect_012_0860", func_801A0860);
 

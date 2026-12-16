@@ -1,0 +1,20 @@
+{
+ "asm/ovl/effect_292/nonmatchings/effect_292_20E0/func_801A20E0": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "It builds a Y rotation matrix, an X rotation matrix and a Z rotation matrix from the vy, vx and vz angles of an SVECTOR. It multiplies them in the order Y\u00b7X\u00b7Z and writes the result to the output MATRIX. Its only caller is func_801A2274 in the same file."
+  ],
+  "status": "matched",
+  "updated": "2026-12-16"
+ },
+ "asm/ovl/effect_292/nonmatchings/effect_292_20E0/func_801A2170": {
+  "attempts": 0,
+  "notes": [
+   "Handwritten GTE assembly (sub/add, gpf, interleaved mtc2/mfc2), not compiler output: it matches only with inline asm, which the rules forbid, so no C can go in. Skipped with all 129 byte-identical copies; it needs a decision outside the loop (for example building these as handwritten asm in config)."
+  ],
+  "status": "skipped",
+  "updated": "2026-12-16"
+ }
+}

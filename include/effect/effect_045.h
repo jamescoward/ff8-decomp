@@ -3,6 +3,8 @@
 
 #include "effect.h"
 
+extern s32 D_801D0D60;
+
 void effectMatrixIdentity(MATRIX *m);
 void effectMatrixRotX(MATRIX *m, s32 angle);
 void effectMatrixRotY(MATRIX *m, s32 angle);
