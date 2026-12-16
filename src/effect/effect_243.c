@@ -9,6 +9,9 @@
 #include "battle/bc_object9.h"
 #include "battle/bc_object10.h"
 #include "effect/effect_243.h"
+#include "cd.h"
+
+extern u8 D_801CDE44;
 
 static void func_801A00DC(void);
 static void func_801A00F0(void);

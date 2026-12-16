@@ -5,8 +5,19 @@
 #include "common.h"
 #include "effect/effect_083_C1D4.h"
 #include "effect.h"
+#include "effect/lib/bankclear.h"
+#include "effect/lib/drawscript.h"
 
-INCLUDE_ASM("asm/ovl/effect_083/nonmatchings/effect_083_C1D4", func_801AC1D4);
+static void func_801AC1D4(EffectEntity *entity) {
+    EffectDrawScript *script = (EffectDrawScript *)entity;
+
+    if (entity->unk024 >= script->stopFrame) {
+
+        ((void (*)())effectDrawScriptStart)();
+        effectDrawScriptRun(script);
+        entity->pc++;
+    }
+}
 
 INCLUDE_ASM("asm/ovl/effect_083/nonmatchings/effect_083_C1D4", func_801AC230);
 
@@ -68,7 +79,20 @@ static void func_801AD1C4(EffectEntity *entity) {
     entity->pc++;
 }
 
-INCLUDE_ASM("asm/ovl/effect_083/nonmatchings/effect_083_C1D4", func_801AD210);
+static void func_801AD210(EffectEntity *entity) {
+    BattleTint *tint = D_800EF738;
+    s32 i;
+
+    entity->pos.vx += 0x200;
+    if (entity->pos.vx >= 0x800) {
+        entity->pos.vx = 0x800;
+        entity->pc++;
+    }
+    for (i = 0; i < 4; i++) {
+        tint->level = entity->pos.vx;
+        tint++;
+    }
+}
 
 INCLUDE_ASM("asm/ovl/effect_083/nonmatchings/effect_083_C1D4", func_801AD26C);
 

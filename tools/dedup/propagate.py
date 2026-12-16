@@ -29,9 +29,31 @@ of the target file when the function lives there, otherwise in the header of
 the file it lives in. An empty function takes the target's own prototype, or
 `void f(void)` when it has none.
 
+A copy that reads a global the target overlay has under its own address
+brings the declaration along: the extern the source has for its own global,
+renamed, and the struct type it needs, renamed after the target's global (a
+type named D_801CCF78_Struct becomes D_801A75A0_Struct), so each global keeps
+its own type. When a header of the target overlay already declares the global,
+the target file includes that header; otherwise the declaration goes where
+the source has it: in the header of the target file, or at the top of the
+target file when the source declares it in its .c. A header the tool writes
+includes what its declarations need (common.h, the SDK's or the effect
+library's headers), preferring the headers the source's own header includes.
+An overlay at the source's own addresses keeps the source's names, and its
+globals are declared the same way. A view type named after a symbol
+(func_801A2EC4_scratch) and flags named after one (FUNC_801A5100_ARG0_FLAG_10)
+come along renamed after the target's symbol. A copy that points at the
+source's own functions through data names functions its asm doesn't, so it
+isn't tried.
+
+A copy that is a public function another file of the overlay calls (its asm
+or C, the effect library's C included) gets its prototype in the target
+file's own header, as the source has it, with the symbols renamed.
+
 Each overlay is then built with `make verify-effect_NNN`. A copy that doesn't
 build, doesn't match or adds a compiler warning is undone, and so are an
-overlay's copies when tools/portability/run.py fails with them. An overlay that
+overlay's copies that a new tools/portability/run.py finding names (all of
+them, in halves, when it names none). An overlay that
 gained a copy is added to EFFECTS in the Makefile. Every candidate's result
 goes to build/dedup/propagate.json: "matched", "failed", or "not tried" with
 the reason; tools/agent/pick.py passes the reason on with the function. A
@@ -300,6 +322,280 @@ def substitute(body, values):
     return head + "{" + rest
 
 
+def renamer(names):
+    """Rename symbols, and types or views named after them (D_801CCF78_Struct)."""
+    order = sorted(names.items(), key=lambda kv: -len(kv[0]))
+    # Flags named after a symbol (FUNC_801A5100_ARG0_FLAG_10) follow it.
+    order += [(a.upper(), b.upper()) for a, b in order
+              if re.match(r"(func|D)_[0-9A-F]{8}$", a) and re.match(r"(func|D)_[0-9A-F]{8}$", b)]
+
+    def run(text):
+        for old, new in order:
+            text = re.sub(r"\b%s(?=\b|_[A-Za-z])" % re.escape(old), new, text)
+        return text
+    return run
+
+
+def source_texts(src_path):
+    """(path, text) of a source file and of the effect overlay headers it includes."""
+    with open(src_path, errors="replace") as f:
+        text = f.read()
+    out = [(src_path, text)]
+    for inc in re.findall(r"^#include [<\"][^>\"]+[>\"]", text, re.M):
+        if EFFECT_HEADER_RE.match(inc) and os.path.exists(header_path(inc)):
+            with open(header_path(inc), errors="replace") as f:
+                out.append((header_path(inc), f.read()))
+    return out
+
+
+def own_header(path):
+    """The header of an effect source file."""
+    return os.path.join(ROOT, "include", "effect", os.path.basename(path)[:-2] + ".h")
+
+
+def include_of(path):
+    return '#include "%s"' % os.path.relpath(path, os.path.join(ROOT, "include")).replace(os.sep, "/")
+
+
+def overlay_headers(effect):
+    """The headers of an overlay's own source files."""
+    d = os.path.join(ROOT, "include", "effect")
+    return [os.path.join(d, fn) for fn in sorted(os.listdir(d))
+            if re.match(r"%s(_\w+)?\.h$" % effect, fn)]
+
+
+def find_typedef(name, texts):
+    """The typedef of a struct or union named name in texts, braces matched."""
+    for _, text in texts:
+        # The fields' offset comments come along.
+        text = re.sub(r"[ \t]*//[^\n]*", "", text)
+        for m in re.finditer(r"^typedef\s+(?:struct|union)\b[^{;]*\{", text, re.M):
+            depth, i = 0, m.end() - 1
+            while i < len(text):
+                depth += {"{": 1, "}": -1}.get(text[i], 0)
+                if depth == 0:
+                    break
+                i += 1
+            tail = re.match(r"\}\s*(\w+)\s*;", text[i:])
+            if tail and tail.group(1) == name:
+                return text[m.start():i + tail.end()]
+    return None
+
+
+def type_words(text):
+    """Identifiers a declaration uses as types: the ones another name follows."""
+    words = set(re.findall(r"\b([A-Za-z_]\w*)\b\s*\**\s*(?=[A-Za-z_])", strip_comments(text))) - KEYWORDS
+    return words - set(re.findall(r"\}\s*(\w+)\s*;", text))
+
+
+def decl_includes(text, defined, prefer):
+    """Headers a block of declarations needs, beyond the names in defined."""
+    want = type_words(text) - defined
+    for inc in ['#include "common.h"']:
+        want -= provides(inc)
+    chosen = []
+    # The header that declares a name itself first, then one that includes it.
+    for find in (direct_provides, provides):
+        for inc in prefer + psx_headers() + shared_headers():
+            if not want:
+                break
+            got = find(inc) & want
+            if got and inc not in chosen:
+                chosen.append(inc)
+                want -= provides(inc)
+    return chosen, want
+
+
+def direct_provides(include, cache={}):
+    """Identifiers a header declares itself."""
+    if include not in cache:
+        path = header_path(include)
+        text = ""
+        if os.path.exists(path):
+            with open(path, errors="replace") as f:
+                text = strip_comments(f.read())
+        cache[include] = set()
+        for r in DECL_RES:
+            cache[include] |= set(r.findall(text))
+    return cache[include]
+
+
+def psx_headers(cache=[]):
+    if not cache:
+        d = os.path.join(ROOT, "include", "psxsdk")
+        cache.extend('#include "psxsdk/%s"' % fn for fn in sorted(os.listdir(d)) if fn.endswith(".h"))
+    return cache
+
+
+def declared_in(name, text):
+    """Whether text declares the global or type name."""
+    text = strip_comments(text)
+    return bool(re.search(r"^extern\b[^;(]*\b%s\b[^;(]*;" % re.escape(name), text, re.M)
+                or re.search(r"\}\s*%s\s*;" % re.escape(name), text)
+                or re.search(r"^typedef\b[^;{]*\b%s\s*;" % re.escape(name), text, re.M)
+                or re.search(r"^#\s*define\s+%s\b" % re.escape(name), text, re.M))
+
+
+def bring_globals(body, names, src_path, dst_path, effect, declared, target_text):
+    """Declarations the target needs for the globals the copy reads.
+
+    A list of {"path", "name", "text", "includes"}, one per global; or a
+    string saying why a global can't be declared."""
+    rename = renamer(names)
+    texts = source_texts(src_path)
+    old_of = {}
+    for old, new in names.items():
+        old_of.setdefault(new, old)
+    # An overlay at the same addresses keeps the source's names.
+    for _, text in texts[1:]:
+        for name in re.findall(r"^extern\b[^;(]*?\b(\w+)\s*(?:\[[^\]]*\])?\s*;", strip_comments(text), re.M):
+            old_of.setdefault(name, name)
+    used = set(re.findall(r"(?<!->)(?<!\.)\b([A-Za-z_]\w*)\b(?!\s*\()", body.split("{", 1)[1]))
+    out = []
+    for new in sorted(used & set(old_of)):
+        if new in declared or declared_in(new, target_text) or own_definition(effect, new):
+            continue
+        home = [h for h in overlay_headers(effect) if declared_in(new, open(h, errors="replace").read())]
+        if home:
+            out.append({"path": home[0], "name": new, "text": None, "includes": []})
+            continue
+        old = old_of[new]
+        for where, text in texts:
+            m = re.search(r"^extern\b[^;(]*\b%s\b[^;(]*;" % re.escape(old), strip_comments(text), re.M)
+            if m:
+                break
+        else:
+            return "no declaration of %s to copy" % old
+        blocks = []
+        pending = [m.group(0)]
+        seen = set()
+        while pending:
+            block = pending.pop()
+            blocks.insert(0, block)
+            for word in sorted(type_words(block)):
+                if word in seen or word in declared or word in KEYWORDS:
+                    continue
+                seen.add(word)
+                body_of = find_typedef(word, texts)
+                if body_of and not any(provides(i) & {word} for i in shared_headers()):
+                    pending.append(body_of)
+        text = rename("\n\n".join(blocks))
+        for t in re.findall(r"\}\s*(\w+)\s*;", text):
+            if any(declared_in(t, open(h, errors="replace").read()) for h in overlay_headers(effect)) \
+                    or declared_in(t, target_text):
+                return "the type %s already exists in %s" % (t, effect)
+        path = dst_path if where.endswith(".c") else own_header(dst_path)
+        prefer = [i for i in re.findall(r"^#include [<\"][^>\"]+[>\"]", texts[[w for w, _ in texts].index(where)][1], re.M)
+                  if not EFFECT_HEADER_RE.match(i)]
+        # A header includes what it needs itself.
+        includes, missing = decl_includes(text, declared if path.endswith(".c") else set(), prefer)
+        if missing and where.endswith(".h"):
+            return "the declaration of %s needs %s" % (old, ", ".join(sorted(missing)))
+        out.append({"path": path, "name": new, "text": text, "includes": includes})
+    # A view named after a symbol (func_801A2EC4_scratch) that the body uses.
+    body_words = set(re.findall(r"\b([A-Za-z_]\w*)\b", body))
+    for where, text in texts:
+        for t in re.findall(r"\}\s*(\w+)\s*;", strip_comments(text)):
+            new = rename(t)
+            if new == t or new not in body_words or new in declared or declared_in(new, target_text) \
+                    or any(d["name"] == new or (d["text"] or "").find("} %s;" % new) >= 0 for d in out):
+                continue
+            if any(declared_in(new, open(h, errors="replace").read()) for h in overlay_headers(effect)):
+                return "the type %s already exists in %s" % (new, effect)
+            found = find_typedef(t, [(where, text)])
+            path = dst_path if where.endswith(".c") else own_header(dst_path)
+            text_new = rename(found)
+            includes, missing = decl_includes(text_new, declared if path.endswith(".c") else set(), [])
+            if missing:
+                return "the type %s needs %s" % (new, ", ".join(sorted(missing)))
+            out.insert(0, {"path": path, "name": new, "text": text_new, "includes": includes})
+    # Flags and constants the source defines for itself.
+    words = set(re.findall(r"\b([A-Z_][A-Z0-9_]*)\b", body.split("{", 1)[1]))
+    for where, text in texts:
+        for m in re.finditer(r"^#\s*define\s+(\w+)[ \t]+([^\n]*)$", strip_comments(text), re.M):
+            new = rename(m.group(1))
+            if new == m.group(1) or new not in words or new in declared \
+                    or re.search(r"#\s*define\s+%s\b" % re.escape(new), target_text):
+                continue
+            home = define_home(where, text, names, effect, dst_path)
+            if home is None:
+                return "no place in %s for %s" % (effect, new)
+            out.append({"path": home, "name": new, "text": "#define %s %s" % (new, m.group(2).strip()),
+                        "includes": []})
+    return out
+
+
+def define_home(where, text, names, effect, dst_path):
+    """Where a define from the source's file `where` goes in the target: the
+    file that holds the target's copy of a function `where` declares, or the
+    target file itself."""
+    if where.endswith(".c"):
+        return dst_path
+    for f in re.findall(r"\b(\w+)\s*\([^;{]*\)\s*;", strip_comments(text)):
+        if f in names:
+            home = own_definition(effect, names[f])
+            if home:
+                return own_header(home)
+    return own_header(dst_path)
+
+
+def overlay_users(effect, name, dst_path):
+    """Whether a file of the overlay other than dst_path calls or points at name."""
+    unit = os.path.basename(dst_path)[:-2]
+    use = re.compile(r"\b(?:jal|\.word)\s+%s\b" % re.escape(name))
+    base = os.path.join(ASM_ROOT, "asm", "ovl", effect)
+    for dirpath, _, files in os.walk(base):
+        if os.path.basename(dirpath) == unit:
+            continue
+        for fn in files:
+            if fn.endswith(".s"):
+                with open(os.path.join(dirpath, fn), errors="replace") as f:
+                    if use.search(f.read()):
+                        return True
+    word = re.compile(r"\b%s\s*\(" % re.escape(name))
+    for path in overlay_sources(effect):
+        if path == dst_path:
+            continue
+        with open(path, errors="replace") as f:
+            text = f.read()
+        if word.search(text) and not re.search(r'INCLUDE_ASM\("[^"]+",\s*%s\)' % re.escape(name), text):
+            return True
+    return False
+
+
+def overlay_sources(effect, cache={}):
+    """The C files config/ff8.yaml builds into an overlay."""
+    if effect not in cache:
+        out, inside = [], False
+        with open(os.path.join(ROOT, "config", "ff8.yaml")) as f:
+            for line in f:
+                if line.startswith("- name: "):
+                    inside = line.strip() == "- name: %s" % effect
+                    continue
+                m = inside and re.match(r"^\s+- \[0x[0-9A-Fa-f]+, c, ([\w/]+)\]", line)
+                if m:
+                    out.append(os.path.join(ROOT, "src", "effect", m.group(1) + ".c"))
+        cache[effect] = out
+    return cache[effect]
+
+
+def public_prototype(dst_name, names, src_path, dst_path, body):
+    """The prototype a public copy needs in the target file's header: the
+    source's prototype (or definition), renamed."""
+    old = [k for k, v in names.items() if v == dst_name][0]
+    for _, text in source_texts(src_path) if src_path else []:
+        m = re.search(r"^((?:static\s+)?[A-Za-z_][^\n;{(]*\b%s\s*\([^;{]*\))\s*;" % re.escape(old),
+                      strip_comments(text), re.M)
+        if m:
+            line = m.group(1)
+            break
+    else:
+        line = body.split("{", 1)[0].strip()
+    line = re.sub(r"^static\s+", "", re.sub(r"\s+", " ", renamer(names)(line))) + ";"
+    return {"path": own_header(dst_path), "name": dst_name, "text": line, "proto": True,
+            "includes": decl_includes(line, set(), [])[0]}
+
+
 def plan_copy(src, dst, empty=False):
     found = find_definition(src)
     if found is None and empty:
@@ -321,8 +617,7 @@ def plan_copy(src, dst, empty=False):
         body = substitute(body, values)
         if body is None:
             return None, "the values that differ from the near copy aren't literals in its C"
-    for old, new in sorted(names.items(), key=lambda kv: -len(kv[0])):
-        body = re.sub(r"\b%s\b" % re.escape(old), new, body)
+    body = renamer(names)(body)
     path = target_file(dst["binary"], dst_name)
     if path is None:
         return None, "no INCLUDE_ASM for %s" % dst_name
@@ -354,6 +649,14 @@ def plan_copy(src, dst, empty=False):
     for inc in existing + chosen:
         declared |= provides(inc)
     calls = set(re.findall(r"\b([A-Za-z_]\w*)\s*\(", body.split("{", 1)[1])) - KEYWORDS
+    # A function the copy points at (a handler table) needs one as well.
+    words = set(re.findall(r"(?<!->)(?<!\.)\b([A-Za-z_]\w*)\b", body.split("{", 1)[1]))
+    calls |= {n for n in words & set(names.values()) if own_definition(dst["binary"], n)}
+    if src["binary"].startswith("effect_"):
+        stale = sorted(w for w in words - set(names.values()) if re.match(r"func_[0-9A-F]{8}$", w)
+                       and own_definition(src["binary"], w) and not own_definition(dst["binary"], w))
+        if stale:
+            return None, "points at %s through data, which the copy can't rename" % stale[0]
     for callee in sorted(calls):
         if callee in declared:
             continue
@@ -364,12 +667,26 @@ def plan_copy(src, dst, empty=False):
         found = bring_prototype(callee, names, src_path, path, dst["binary"])
         if found is None:
             return None, "no prototype for %s in the target" % callee
+        if isinstance(found, str):
+            return None, "%s: %s" % (callee, found)
         if found[0] == "include":
             chosen.append(found[1])
             declared |= provides(found[1])
         else:
             protos.append(found)
-    return {"path": path, "name": dst_name, "body": body, "protos": protos,
+    # Every global the copy reads needs a declaration in the target.
+    decls = []
+    if src_path is not None:
+        found = bring_globals(body, names, src_path, path, dst["binary"], declared, target_text)
+        if isinstance(found, str):
+            return None, found
+        decls = found
+    # Another file of the overlay calls the copy: its header declares it.
+    if not body.startswith("static ") and overlay_users(dst["binary"], dst_name, path):
+        proto = public_prototype(dst_name, names, src_path, path, body)
+        if not has_prototype(proto["path"], dst_name):
+            decls.append(proto)
+    return {"path": path, "name": dst_name, "body": body, "protos": protos, "decls": decls,
             "includes": chosen, "all_includes": includes}, None
 
 
@@ -434,13 +751,28 @@ def bring_prototype(callee, names, src_path, dst_path, effect):
                       strip_comments(text), re.M)
         if m:
             line = re.sub(r"\s+", " ", m.group(1))
-            line = re.sub(r"^static ", "", line)
-            for a, b in sorted(names.items(), key=lambda kv: -len(kv[0])):
-                line = re.sub(r"\b%s\b" % re.escape(a), b, line)
-            if home == dst_path:
-                return "proto", dst_path, line + ";"
-            unit = os.path.basename(home)[:-2]
-            return "proto", os.path.join(ROOT, "include", "effect", unit + ".h"), line + ";"
+            line = re.sub(r"^(?:static|extern) ", "", line)
+            rename = renamer(names)
+            line = rename(line) + ";"
+            dst = dst_path if home == dst_path else own_header(home)
+            own = ""
+            if os.path.exists(dst):
+                with open(dst, errors="replace") as f:
+                    own = f.read()
+            # A view type named after the function comes along, renamed after
+            # the target's function.
+            missing = {t for t in decl_includes(line, set(), [])[1] if not declared_in(t, own)}
+            pairs = [(rename(t), t) for path, text in source_texts(src_path)
+                     for t in re.findall(r"\}\s*(\w+)\s*;", strip_comments(text))]
+            types = []
+            for t in sorted(missing):
+                old_t = [o for n, o in pairs if n == t]
+                found = old_t and find_typedef(old_t[0], source_texts(src_path))
+                if not found or any(declared_in(t, open(h, errors="replace").read())
+                                    for h in overlay_headers(effect)):
+                    return "its prototype needs %s" % t
+                types.append(rename(found))
+            return "proto", dst, "\n\n".join(types + [line])
     return None
 
 
@@ -450,6 +782,10 @@ def add_prototype(path, line, user):
     if path.endswith(".c"):
         with open(path) as f:
             lines = f.read().split("\n")
+        own = "\n".join(lines)
+        lines = insert_includes(lines, [i for i in decl_includes(line, set(), [])[0]
+                                        if not provides(i) <= set().union(*[provides(e) for e in
+                                            re.findall(r'^#include "[^"]+"', own, re.M)] + [set()])])
         last = max(i for i, l in enumerate(lines) if l.startswith("#include"))
         lines[last + 1:last + 1] = ["", line]
         with open(path, "w") as f:
@@ -460,13 +796,15 @@ def add_prototype(path, line, user):
     if os.path.exists(path):
         with open(path) as f:
             lines = f.read().rstrip("\n").split("\n")
+        lines = insert_includes(lines, decl_includes(line, set(), [])[0])
         at = max(i for i, l in enumerate(lines) if l.startswith("#endif"))
         lines[at:at] = [line, ""]
         text = "\n".join(lines) + "\n"
     else:
         guard = "EFFECT_%s_H" % unit.upper()
-        text = ("#ifndef %s\n#define %s\n\n#include \"common.h\"\n#include \"effect.h\"\n\n%s\n\n#endif /* %s */\n"
-                % (guard, guard, line, guard))
+        includes = ['#include "common.h"'] + decl_includes(line, set(), [])[0]
+        text = ("#ifndef %s\n#define %s\n\n%s\n\n%s\n\n#endif /* %s */\n"
+                % (guard, guard, "\n".join(includes), line, guard))
     with open(path, "w") as f:
         f.write(text)
     for c in (os.path.join(ROOT, "src", "effect", unit + ".c"), user):
@@ -480,6 +818,73 @@ def add_prototype(path, line, user):
                 f.write("\n".join(lines))
 
 
+def has_prototype(path, name):
+    if not os.path.exists(path):
+        return False
+    with open(path, errors="replace") as f:
+        return bool(re.search(r"\b%s\s*\([^;{]*\)\s*;" % re.escape(name), strip_comments(f.read())))
+
+
+def insert_includes(lines, includes):
+    """Add the include lines that are missing, after the last one there is."""
+    missing = [i for i in includes if i not in lines]
+    if missing:
+        at = [i for i, l in enumerate(lines) if l.startswith("#include")]
+        at = at[-1] + 1 if at else next(i for i, l in enumerate(lines) if l.startswith("#define")) + 2
+        lines[at:at] = missing
+    return lines
+
+
+def add_decl(d, user):
+    """Write a declaration a copy brought along, and include its header in user."""
+    if d["text"] is not None and d["path"].endswith(".c"):
+        with open(d["path"]) as f:
+            text = f.read()
+        if not declared_in(d["name"], text):
+            lines = text.split("\n")
+            last = max(i for i, l in enumerate(lines) if l.startswith("#include"))
+            lines[last + 1:last + 1] = ["", d["text"]]
+            with open(d["path"], "w") as f:
+                f.write("\n".join(lines))
+        return
+    if d["text"] is not None and not d.get("proto"):
+        # An earlier copy may have declared the same global in another header.
+        effect = re.match(r"effect_\d+", os.path.basename(user)).group(0)
+        home = [h for h in overlay_headers(effect)
+                if h != d["path"] and declared_in(d["name"], open(h, errors="replace").read())]
+        if home:
+            d = dict(d, path=home[0], text=None)
+    if d["text"] is not None:
+        includes = ['#include "common.h"'] + d.get("includes", [])
+        if os.path.exists(d["path"]):
+            with open(d["path"]) as f:
+                text = f.read()
+            if d.get("proto") and has_prototype(d["path"], d["name"]) or \
+                    not d.get("proto") and declared_in(d["name"], text):
+                lines = None
+            else:
+                lines = insert_includes(text.rstrip("\n").split("\n"), includes)
+                at = max(i for i, l in enumerate(lines) if l.startswith("#endif"))
+                lines[at:at] = [d["text"], ""]
+        else:
+            unit = os.path.basename(d["path"])[:-2]
+            guard = "EFFECT_%s_H" % unit.upper()
+            lines = ["#ifndef " + guard, "#define " + guard, ""] + includes + ["", d["text"], "",
+                                                                                "#endif /* %s */" % guard]
+        if lines is not None:
+            with open(d["path"], "w") as f:
+                f.write("\n".join(lines) + "\n")
+    with open(user) as f:
+        text = f.read()
+    if d.get("proto"):
+        # The header's prototype replaces one at the top of the file.
+        text = re.sub(r"^(?!static\b)[A-Za-z_][^\n;{(]*\b%s\s*\([^;{]*\)\s*;\n\n?" % re.escape(d["name"]),
+                      "", text, count=1, flags=re.M)
+    lines = insert_includes(text.split("\n"), [include_of(d["path"])])
+    with open(user, "w") as f:
+        f.write("\n".join(lines))
+
+
 def copy_paths(c):
     """Every file applying a copy may write."""
     out = {c["path"]}
@@ -487,6 +892,8 @@ def copy_paths(c):
         out.add(path)
         if path.endswith(".h"):
             out.add(os.path.join(ROOT, "src", "effect", os.path.basename(path)[:-2] + ".c"))
+    for d in c.get("decls", []):
+        out.add(d["path"])
     return out
 
 
@@ -509,6 +916,8 @@ def apply_copy(c, all_includes=False):
         with open(path if os.path.exists(path) else c["path"]) as f:
             if line not in f.read():
                 add_prototype(path, line, c["path"])
+    for d in c.get("decls", []):
+        add_decl(d, c["path"])
     return True
 
 
@@ -532,10 +941,29 @@ def verify(effect, paths, baseline):
 
 
 def portable(effect):
-    """The portability checks pass for the overlay as it is now built."""
+    """Whether the portability checks pass for the overlay as it is now built,
+    and the source files their new findings name."""
     r = subprocess.run([sys.executable, os.path.join(ROOT, "tools", "portability", "run.py"), "--bin", effect],
                        cwd=ROOT, capture_output=True, text=True)
-    return r.returncode == 0
+    named = set()
+    for line in (r.stdout + r.stderr).split("\n"):
+        if line.startswith("new:"):
+            paths = re.findall(r"\b(src/[\w/]+\.c)\b", line)
+            if "ERROR" in line:
+                # A file cc1 rejects names no symbol.
+                named |= {os.path.join(ROOT, p) for p in paths}
+            for p in paths:
+                line = line.replace(p, "")
+            named |= set(re.findall(r"\b[A-Za-z_]\w*\b", line)) - KEYWORDS
+    return r.returncode == 0, named
+
+
+def mentions(c, named):
+    """Whether a portability finding names a file a copy writes, or a symbol
+    the copy defines, calls or declares."""
+    text = "\n".join([c["body"]] + [p[2] for p in c["protos"]] + [d["text"] or "" for d in c["decls"]])
+    words = set(re.findall(r"\b[A-Za-z_]\w*\b", text)) - KEYWORDS - {"void", "s32", "u32", "s16", "u16", "u8", "s8"}
+    return bool(words & named) or bool(copy_paths(c) & named)
 
 
 def snapshot(paths):
@@ -624,7 +1052,8 @@ def main():
             c["src"] = src
             c["dst"] = dst
             c["hash"] = hashlib.sha1("\n".join(
-                [c["body"]] + c["all_includes"] + [p[2] for p in c["protos"]]).encode()).hexdigest()
+                [c["body"]] + c["all_includes"] + [p[2] for p in c["protos"]]
+                + [d["text"] or d["path"] for d in c["decls"]]).encode()).hexdigest()
             old = before.get(key_of(dst), {})
             if old.get("status") == "failed" and old.get("hash") == c["hash"] and not args.retry:
                 report(effect, dst, src, "failed", FAILED_BEFORE, c["hash"])
@@ -659,19 +1088,44 @@ def main():
                         kept.append(c)
                         continue
                     restore(one)
-        why = "doesn't build or match as a copy"
-        if kept and not portable(effect):
-            # A copy can match and still repeat a declaration the checks reject.
+        unportable = []
+        ok, named = portable(effect) if kept else (True, set())
+        if not ok:
+            # A copy can match and still repeat a declaration the checks
+            # reject. Keep the copies the new findings don't name, then try
+            # the others in halves until each bad one is alone.
+            suspects = [c for c in kept if mentions(c, named)] or kept
+            kept = [c for c in kept if c not in suspects]
             restore(snap)
+            for c in kept:
+                apply_copy(c)
+            if kept and not (verify(effect, paths, baseline) and portable(effect)[0]):
+                restore(snap)
+                suspects, kept = kept + suspects, []
+            todo = [suspects]
+            while todo:
+                part = todo.pop(0)
+                one = snapshot(set().union(*[copy_paths(c) for c in part]))
+                for c in part:
+                    apply_copy(c)
+                if verify(effect, paths, baseline) and portable(effect)[0]:
+                    kept += part
+                    continue
+                restore(one)
+                if len(part) == 1:
+                    unportable += part
+                else:
+                    todo[:0] = [part[:len(part) // 2], part[len(part) // 2:]]
             build(effect, paths)
-            kept = []
-            why = "the overlay fails tools/portability/run.py with its copies"
         for c in copies:
             if c in kept:
                 touched.add(effect)
                 report(effect, c["dst"], c["src"], "matched")
+            elif c in unportable:
+                report(effect, c["dst"], c["src"], "failed",
+                        "the overlay fails tools/portability/run.py with it", c["hash"])
             else:
-                report(effect, c["dst"], c["src"], "failed", why, c["hash"])
+                report(effect, c["dst"], c["src"], "failed", "doesn't build or match as a copy", c["hash"])
     if not args.dry_run:
         extra = add_to_effects(touched)
         if extra:

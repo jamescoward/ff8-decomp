@@ -8,6 +8,10 @@
 #include "psxsdk/inline_c.h"
 #include "effect/lib/common.h"
 #include "effect/lib/rotz.h"
+#include "effect/lib/entity.h"
+#include "effect/effect_042_warp.h"
+
+s32 func_801AC384(EffectEntity *entity);
 
 /** @brief A posed vertex and the projected coordinates reused by its faces. */
 typedef struct {
@@ -353,7 +357,12 @@ void func_801AC37C(void) {
 
 INCLUDE_ASM("asm/ovl/effect_042/nonmatchings/effect_042_warp", func_801AC384);
 
-INCLUDE_ASM("asm/ovl/effect_042/nonmatchings/effect_042_warp", func_801AC4C0);
+static void func_801AC4C0(EffectEntity *entity) {
+    if (entity->unk024 >= 0x8) {
+        effectSpawnTask(&D_801E2300, func_801AC384, 0x1FC, entity);
+        entity->pc++;
+    }
+}
 
 static void func_801AC520(EffectEntity *entity) {
     entity->flags |= EFFECT_FLAG_STOP;

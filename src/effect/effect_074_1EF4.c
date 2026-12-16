@@ -3,6 +3,7 @@
  * @brief LV?Death (Quistis)
  */
 #include "common.h"
+#include "effect/effect_074_1EF4.h"
 #include "battle.h"
 
 s32 func_801A2620(s32 arg0);

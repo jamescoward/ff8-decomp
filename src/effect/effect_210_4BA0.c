@@ -3,6 +3,7 @@
  * @brief Bloodfest
  */
 #include "common.h"
+#include "battle/bc_object14.h"
 
 INCLUDE_ASM("asm/ovl/effect_210/nonmatchings/effect_210_4BA0", func_801A4BA0);
 
@@ -22,7 +23,9 @@ INCLUDE_ASM("asm/ovl/effect_210/nonmatchings/effect_210_4BA0", func_801A56F8);
 
 INCLUDE_ASM("asm/ovl/effect_210/nonmatchings/effect_210_4BA0", func_801A5D18);
 
-INCLUDE_ASM("asm/ovl/effect_210/nonmatchings/effect_210_4BA0", func_801A5D38);
+void func_801A5D38(void) {
+    func_800C5338(0);
+}
 
 INCLUDE_ASM("asm/ovl/effect_210/nonmatchings/effect_210_4BA0", func_801A5D58);
 

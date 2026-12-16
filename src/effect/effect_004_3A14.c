@@ -5,6 +5,12 @@
 #include "common.h"
 #include "effect.h"
 #include "effect/lib/common.h"
+#include "effect/lib/entity.h"
+#include "effect/effect_004_3A14.h"
+
+s32 func_801A551C(EffectEntity *entity);
+
+s32 func_801A5354(EffectEntity *entity);
 
 INCLUDE_ASM("asm/ovl/effect_004/nonmatchings/effect_004_3A14", func_801A3A14);
 
@@ -147,7 +153,10 @@ void func_801A534C(void) {
 
 INCLUDE_ASM("asm/ovl/effect_004/nonmatchings/effect_004_3A14", func_801A5354);
 
-INCLUDE_ASM("asm/ovl/effect_004/nonmatchings/effect_004_3A14", func_801A540C);
+static void func_801A540C(EffectEntity *entity) {
+    effectSpawnTask(&D_801CA4D4, func_801A5354, 0x40, entity);
+    entity->pc++;
+}
 
 INCLUDE_ASM("asm/ovl/effect_004/nonmatchings/effect_004_3A14", func_801A545C);
 
@@ -162,7 +171,11 @@ static void func_801A5654(EffectEntity *entity) {
     entity->pc++;
 }
 
-INCLUDE_ASM("asm/ovl/effect_004/nonmatchings/effect_004_3A14", func_801A5668);
+static void func_801A5668(EffectEntity *entity) {
+    entity->unk063 = 1;
+    effectSpawnTask(&D_801C9AC4, func_801A551C, 0x5C, entity);
+    entity->pc++;
+}
 
 static void func_801A56C0(EffectEntity *entity) {
     if (entity->unk063 != 0) {

@@ -3,6 +3,7 @@
  * @brief Griever Death
  */
 #include "common.h"
+#include "effect/effect_079_1F2C.h"
 #include "battle.h"
 
 s32 func_801A2658(s32 arg0);

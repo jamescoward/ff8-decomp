@@ -3,6 +3,7 @@
  * @brief Carbuncle Summon (Ruby Light)
  */
 #include "common.h"
+#include "battle/bc_object14.h"
 
 INCLUDE_ASM("asm/ovl/effect_278/nonmatchings/effect_278_20E0", func_801A20E0);
 
@@ -30,7 +31,9 @@ INCLUDE_ASM("asm/ovl/effect_278/nonmatchings/effect_278_20E0", func_801A3184);
 
 INCLUDE_ASM("asm/ovl/effect_278/nonmatchings/effect_278_20E0", func_801A327C);
 
-INCLUDE_ASM("asm/ovl/effect_278/nonmatchings/effect_278_20E0", func_801A329C);
+void func_801A329C(void) {
+    func_800C5338(0);
+}
 
 INCLUDE_ASM("asm/ovl/effect_278/nonmatchings/effect_278_20E0", func_801A32BC);
 

@@ -3,6 +3,7 @@
  * @brief LV5 Death
  */
 #include "common.h"
+#include "effect/effect_345_1EF4.h"
 
 INCLUDE_ASM("asm/ovl/effect_345/nonmatchings/effect_345_1EF4", func_801A1EF4);
 

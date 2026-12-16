@@ -335,3 +335,71 @@ Of the 1155 copies left with C elsewhere: 473 are library copies
 (`lib/common` 263, `lib/pose` 71, `lib/strands` 56, `lib/spawn` 24,
 `lib/drawscript` 19 and smaller ones), 624 are copies of overlay or core C
 that Phase 3 and Phase 5 couldn't take over, and 58 are empty functions.
+
+## Phase 6: globals, types and prototypes come along
+
+`tools/dedup/propagate.py` copied matched C onto functions whose overlay had
+never declared what the C reads. The build then failed on an undeclared
+global, for example effect_243's script cursor `D_801CCF7C` or
+effectTrailAim's `D_801AF23C`. The tool now:
+
+- declares each global the copy reads: the source's extern, renamed to the
+  target's global, with the struct type it needs renamed after that global
+  (`D_801CCF78_Struct` becomes `D_801C9CB8_Struct`), so each global keeps a type
+  of its own. The declaration goes in the target file's header, or at the top
+  of the target file when the source declares it in its .c; when a header of
+  the overlay already declares the global, the file includes that header. An
+  overlay at the source's own addresses (effect_244 and effect_245 next to
+  effect_243) keeps the source's names and is handled the same way;
+- brings a view type named after a symbol (`func_801A2EC4_scratch`,
+  `func_801A5100_arg0`) and the flags named after it
+  (`FUNC_801A5100_ARG0_FLAG_10`), renamed after the target's symbol;
+- gives a public copy that another file of the overlay calls (its asm or C,
+  the effect library's C included) its prototype in the target file's header;
+- writes headers that include what their declarations need, preferring the
+  headers that declare a type themselves;
+- undoes only the copies a portability finding names, instead of all of an
+  overlay's copies, and reports a copy that points at the source's functions
+  through data as not tried.
+
+One run over every effect overlay, on `main` at ebd60f2, then again on the
+overlays that main's later work or the second form of a global touched (main at
+006d57f):
+
+- 2782 candidate copies: 1292 matched in 129 overlays, 627 failed and 863 were
+  not tried. Main's own work matched 17 of the 1292 in the meantime, so the
+  branch takes 1275 functions in 127 overlays from asm to C.
+- The groups that motivated the change: effect_243 `func_801A7178` 324 more
+  copies (285 near copies not tried), `func_801A703C` 161, `func_801A3410`,
+  `func_801A64F4` and `func_801AB0B4` 108 each, effectTrailAim 23 (all of
+  them), effectBuildMeshPacket 13 of 21, effect_167 `func_801A2EC4` 5 of 5.
+
+Failed, with what a sample of each shows:
+
+| Source | Copies | Why |
+|--------|-------:|-----|
+| main `pollCdReadStatus` | 197 | the target's wrapper passes its argument on, so the C takes one parameter too few (portability) |
+| field `0x800ADC9C` | 58 | the bytes don't match |
+| battle `0x800AFFF4` | 63 | didn't match from battle's C; main has since matched effect_243's copy (`func_801A0214`), which does, so they are among the new candidates below |
+| effect_001 `0x801A42F4` | 46 | `battle/bc_object9.h` needs `battle.h` first, which the target file doesn't include |
+| effect_027 `0x801A9330`, `0x801A9208`, `0x801A9318`, `0x801A98EC` | 86 | the C reads `EFFECT_TINT_STEP` from `effect_params.h`, which the target's doesn't define |
+| effect_005 `0x801A240C` | 39 | a pointer type the target's `effectDrawScriptRun` prototype disagrees with (a new warning) |
+| effectBuildMeshPacket | 8 | the target declares battle's `D_800FA5F0` as an integer where the copy stores a pointer |
+| others | 130 | |
+
+Not tried: 498 near copies whose differing values aren't literals in the C,
+and 351 copies that point at the source's own functions through a handler
+table in data (effect_025 `0x801A70D0` and its family), which the asm of the
+copy doesn't name, so the tool can't rename them.
+
+| | Before | After |
+|-|-------:|------:|
+| Effect functions still `INCLUDE_ASM` (main at 006d57f) | 31489 | 30214 |
+
+After the run, measured with main at c21239c, 5192 groups have no C anywhere
+and 3809 asm functions are copies of a function that has C.
+
+Main's matches since ebd60f2 (effect_243's `func_801A6AC0`, `func_801A84A0`,
+`func_801A3A78` and others) give about 2800 more candidate copies that this run
+didn't try; `--new-since` runs of the agent loop or the next full run take
+them.

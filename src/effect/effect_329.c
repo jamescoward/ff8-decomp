@@ -3,6 +3,17 @@
  * @brief Gilgamesh - Excaliber
  */
 #include "common.h"
+#include "psxsdk/libgte.h"
+#include "battle.h"
+#include "effect.h"
+
+typedef struct {
+    /** 0x00 */ MATRIX unk0;
+    /** 0x20 */ VECTOR unk20;
+    /** 0x30 */ s32 unk30;
+} func_8019B00C_scratch;
+
+s32 func_8019B00C(BattleEffectSlot *slot, s32 id, s32 arg2, SVECTOR *out);
 
 INCLUDE_ASM("asm/ovl/effect_329/nonmatchings/effect_329", func_80190000);
 
@@ -178,9 +189,60 @@ INCLUDE_ASM("asm/ovl/effect_329/nonmatchings/effect_329", func_8019AD28);
 
 INCLUDE_ASM("asm/ovl/effect_329/nonmatchings/effect_329", func_8019AEA0);
 
-INCLUDE_ASM("asm/ovl/effect_329/nonmatchings/effect_329", func_8019B00C);
+s32 func_8019B00C(BattleEffectSlot *slot, s32 id, s32 arg2, SVECTOR *out) {
+    SVECTOR offset;
+    EffectSkeleton *skeleton;
+    EffectJoint *joints;
+    EffectJoint *joint;
+    func_8019B00C_scratch *scratch;
+    MATRIX *mtx;
 
-INCLUDE_ASM("asm/ovl/effect_329/nonmatchings/effect_329", func_8019B168);
+    offset.vx = 0;
+    offset.vy = 0;
+    offset.vz = 0;
+    if (!(slot->flags & BATTLE_SLOT_FLAG_UNK02)) {
+        out->vx = slot->pos.vx;
+        out->vy = slot->pos.vy;
+        out->vz = slot->pos.vz;
+        return -1;
+    }
+    scratch = func_800B3698(sizeof(func_8019B00C_scratch));
+    skeleton = slot->unk060.mesh->skeleton;
+    joints = skeleton->joints;
+    if (id >= EFFECT_SKELETON_UNK_F0) {
+        id = skeleton->unk004[id - EFFECT_SKELETON_UNK_F0];
+        if (id & EFFECT_SKELETON_FLAG_80) {
+            arg2 = ONE;
+            id &= ~EFFECT_SKELETON_FLAG_80;
+        }
+    }
+    joint = &joints[id];
+    if (joint->unk000 >= 0) {
+        offset.vz = (joint->unk002 * arg2) >> 12;
+    } else {
+        offset.vz = 0;
+    }
+    mtx = &joint->mtx;
+    SetRotMatrix(mtx);
+    SetTransMatrix(mtx);
+    RotTrans(&offset, &scratch->unk20, &scratch->unk30);
+    out->vx = scratch->unk20.vx;
+    out->vy = scratch->unk20.vy;
+    out->vz = scratch->unk20.vz;
+    func_800B36B8(sizeof(func_8019B00C_scratch));
+    return 0;
+}
+
+void func_8019B168(BattleEffectSlot *arg0, SVECTOR *arg1) {
+    SVECTOR top;
+
+    func_8019B00C(arg0, 0xF0, 0, &top);
+    func_8019B00C(arg0, 0xF1, 0, arg1);
+    arg1->vx = (arg1->vx + top.vx) / 2;
+    arg1->vy = (arg1->vy + top.vy) / 2;
+    arg1->vz = (arg1->vz + top.vz) / 2;
+    arg1->pad = arg0->unk024;
+}
 
 INCLUDE_ASM("asm/ovl/effect_329/nonmatchings/effect_329", func_8019B228);
 

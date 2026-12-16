@@ -3,6 +3,7 @@
  * @brief Dark Mist/Poison Mist
  */
 #include "common.h"
+#include "effect/effect_013_0BBC.h"
 
 INCLUDE_ASM("asm/ovl/effect_013/nonmatchings/effect_013_0BBC", func_801A0BBC);
 

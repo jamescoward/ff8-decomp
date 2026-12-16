@@ -6,6 +6,7 @@
 #include "effect.h"
 #include "effect/lib/bankclear.h"
 #include "effect/lib/drawscript.h"
+#include "effect/effect_030_9500.h"
 
 static void func_801A9500(EffectEntity *entity) {
     BattleTint *tint = D_800EF738;

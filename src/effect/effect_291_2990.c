@@ -3,6 +3,7 @@
  * @brief Pandemona Summon (Tornado Zone)
  */
 #include "common.h"
+#include "battle/bc_object14.h"
 
 INCLUDE_ASM("asm/ovl/effect_291/nonmatchings/effect_291_2990", func_80192990);
 
@@ -22,7 +23,9 @@ INCLUDE_ASM("asm/ovl/effect_291/nonmatchings/effect_291_2990", func_80193408);
 
 INCLUDE_ASM("asm/ovl/effect_291/nonmatchings/effect_291_2990", func_80193A28);
 
-INCLUDE_ASM("asm/ovl/effect_291/nonmatchings/effect_291_2990", func_80193A48);
+void func_80193A48(void) {
+    func_800C5338(0);
+}
 
 INCLUDE_ASM("asm/ovl/effect_291/nonmatchings/effect_291_2990", func_80193A68);
 

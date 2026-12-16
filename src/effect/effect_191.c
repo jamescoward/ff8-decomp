@@ -3,6 +3,16 @@
  * @brief Doomtrain Summon (Runaway Train)
  */
 #include "common.h"
+#include "battle.h"
+
+extern u8 D_801A77D0[];
+
+typedef struct {
+    /** 0x0 */ u8 *unk0;
+    /** 0x4 */ s32 unk4;
+} func_80192C3C_arg0;
+
+s16 func_80192BC8(func_80192C3C_arg0 *arg0, s16 arg1);
 
 INCLUDE_ASM("asm/ovl/effect_191/nonmatchings/effect_191", func_80190000);
 
@@ -30,7 +40,21 @@ INCLUDE_ASM("asm/ovl/effect_191/nonmatchings/effect_191", func_80192814);
 
 INCLUDE_ASM("asm/ovl/effect_191/nonmatchings/effect_191", func_80192BC8);
 
-INCLUDE_ASM("asm/ovl/effect_191/nonmatchings/effect_191", func_80192C3C);
+s16 func_80192C3C(func_80192C3C_arg0 *arg0) {
+    u8 *ptr = arg0->unk0;
+    s32 bitIndex = arg0->unk4;
+    s32 bits = ((ptr[0] | (ptr[1] << 8)) >> bitIndex) & 3;
+    s32 nextIndex;
+
+    if (bitIndex < 6) {
+        nextIndex = bitIndex + 2;
+    } else {
+        arg0->unk0 = ptr + 1;
+        nextIndex = (arg0->unk4 + 2) & 7;
+    }
+    arg0->unk4 = nextIndex;
+    return func_80192BC8(arg0, D_801A77D0[bits]);
+}
 
 INCLUDE_ASM("asm/ovl/effect_191/nonmatchings/effect_191", func_80192CB8);
 

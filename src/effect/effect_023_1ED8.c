@@ -3,6 +3,7 @@
  * @brief Psycho Blast
  */
 #include "common.h"
+#include "effect/effect_023_1ED8.h"
 #include "battle.h"
 
 s32 func_801A2604(s32 arg0);

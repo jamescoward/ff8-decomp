@@ -3,6 +3,7 @@
  * @brief Demon Slice
  */
 #include "common.h"
+#include "battle/bc_object14.h"
 
 INCLUDE_ASM("asm/ovl/effect_251/nonmatchings/effect_251_4158", func_801A4158);
 
@@ -24,7 +25,9 @@ INCLUDE_ASM("asm/ovl/effect_251/nonmatchings/effect_251_4158", func_801A4D80);
 
 INCLUDE_ASM("asm/ovl/effect_251/nonmatchings/effect_251_4158", func_801A53A0);
 
-INCLUDE_ASM("asm/ovl/effect_251/nonmatchings/effect_251_4158", func_801A53C0);
+void func_801A53C0(void) {
+    func_800C5338(0);
+}
 
 INCLUDE_ASM("asm/ovl/effect_251/nonmatchings/effect_251_4158", func_801A53E0);
 

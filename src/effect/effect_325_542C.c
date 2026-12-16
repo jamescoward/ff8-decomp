@@ -3,6 +3,7 @@
  * @brief Diablos Summon (Dark Messenger)
  */
 #include "common.h"
+#include "battle/bc_object14.h"
 
 INCLUDE_ASM("asm/ovl/effect_325/nonmatchings/effect_325_542C", func_8019542C);
 
@@ -24,7 +25,9 @@ INCLUDE_ASM("asm/ovl/effect_325/nonmatchings/effect_325_542C", func_801961E4);
 
 INCLUDE_ASM("asm/ovl/effect_325/nonmatchings/effect_325_542C", func_80196804);
 
-INCLUDE_ASM("asm/ovl/effect_325/nonmatchings/effect_325_542C", func_80196824);
+void func_80196824(void) {
+    func_800C5338(0);
+}
 
 INCLUDE_ASM("asm/ovl/effect_325/nonmatchings/effect_325_542C", func_80196844);
 
