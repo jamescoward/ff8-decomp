@@ -37,30 +37,40 @@ lint and driver evasions (they expect a worktree at a path set in each script), 
 `handoff/nm-read/equiv2.py` is `equiv.py` with the trial seed mixed into the value an external
 call returns, with its results over the 69 functions.
 
-## Decomp burst (set up 2026-12-15, ends Wed 2026-12-16 17:00 Vietnam time)
+## After the burst (set up 2026-12-16 10:20 UTC)
 
-The owner wants the rest of this week's quota spent on decompiling. Until the weekly reset:
+The decomp burst ran from 13:00 UTC on 2026-12-15 to 09:30 UTC on 2026-12-16 and handed back
+correctly: the regular relay (`trig_01TtgK3kwz7dN3TnM3CheExc`, three Opus lanes every 6 hours)
+is enabled, and both burst wake-ups (`trig_0165iGeQZFwUonXpDjPsd2aS`,
+`trig_01HNiChvuqjDaVR5c9VXFuyT`) are disabled. Its summary is
+`agent/runs/agent-burst-core-20261216-0945.md` on main (#114). On main, INCLUDE_ASM went from
+32,217 to 32,022: effects 31,680 to 31,489, core 537 to 533, NON_MATCHING 69 to 70. #105 (picker:
+one worker per group of copies, survey required) merged during the burst.
 
-- The regular loop's scheduled task, "ff8-decomp agent loop relay"
-  (`trig_01TtgK3kwz7dN3TnM3CheExc`), is paused.
-- Session "ff8-decomp decomp burst" (`session_01NmtTNdZCwW3VHfEnXiF4tN`, Fable) orchestrates the
-  `core` and `effects` lanes through `tools/agent/pi_pilot.py`, choosing the worker model per
-  function (`opencode-go/deepseek-v4.1-flash`, or `claude/fable` once #102 is merged).
-- Scheduled task "ff8-decomp decomp burst wake-up" (`trig_0165iGeQZFwUonXpDjPsd2aS`) sends it
-  its instructions every two hours from 23:00 Vietnam time, so it restarts after a usage limit.
-- Scheduled task "ff8-decomp decomp burst end" fires once at 16:35 Vietnam time on Wednesday:
-  the session finishes, turns the regular relay back on and turns the wake-up off.
+Two sessions now run on their own, each woken every 4 hours (minute 22) by its own scheduled task
+and turning that task off when finished or blocked:
 
-- Session "ff8-decomp decomp burst: Opus stand-in" (`session_01NmtTNeBZDmx1DU3cp7vTai`, Opus)
-  is woken every two hours from midnight by "ff8-decomp decomp burst Opus stand-in wake-up"
-  (`trig_01HNiChvuqjDaVR5c9VXFuyT`). It works only while the Fable session is stopped by a
-  usage limit, and turns its own wake-up off after the end.
+- "ff8-decomp port plan: C7 and C8" (`session_01NmtTNeQLAjJ1H8GtgUnPtV`, Fable), woken by
+  "ff8-decomp port plan wake-up" (`trig_01VzFG4ki8dRPqAdYt4aXzbK`). C7 then C8 of
+  docs/port-plan.md, one pull request each, branches `claude/port-plan-<task>`.
+- "ff8-decomp agent loop: burst lessons" (`session_01NmtTNg5aMiP3Bniw6objsv`, Opus), woken by
+  "ff8-decomp burst lessons wake-up" (`trig_01UoMWtWWejiATPyUiDAfQRd`). Four tooling changes, one
+  pull request each, branches `claude/loop-<topic>`: (a) driver/gate fixes that lost functions
+  whose C already matched (warning check counts only new warnings, owner-header include breaking
+  another function, driver runs EFFECTS=all, check include/effect/lib before adding headers);
+  (b) propagate.py declares a copy's symbols and prototypes (about 900 copies waiting) and runs
+  on touched overlays only; (c) worker ladder flash, then Fable, then Opus only when Fable hits
+  its usage limit (Fable has its own limit, separate from Opus); (d) picker skips handwritten
+  and config-blocked functions.
 
-If the burst session never did its end steps, do them by hand: enable the relay, disable the
-wake-up.
+Burst lessons, from its run logs: in core, most "stuck" functions had C that compiled to the
+original bytes and lost on the gates, not the match; Fable did better than Opus as a core
+worker (small sample); flash matched most effect functions it tried for a few cents, Fable
+nearly all at $0.5 to $1.5 each.
 
-Pull requests: #98 (`equiv.py`), #99 (baselines), #100 (dedup library links) and #101 (fixes)
-are merged. #102 (Claude-model workers in the driver) is waiting on CI; merge it when green.
+The old scheduled task "Port plan next task (old, no repo access: delete)"
+(`trig_01FW9knV2Nv32Cs62isRXiJu`) can be deleted by the owner; "Port plan next task"
+(`trig_01Pum7zspAvmta8yFF3hoDwG`) is disabled and superseded by the port plan session.
 
 ## Work in flight
 
