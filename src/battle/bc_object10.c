@@ -99,8 +99,6 @@ typedef struct func_800B4E54_handler {
 } func_800B4E54_handler;
 
 #define FUNC_800B9078_DONE 2
-#define FUNC_800B4E54_RESULT_8 8
-#define FUNC_800B4E54_RESULT_15 15
 #define FUNC_800B8754_ENTRY_UNK1_LOW 0x0F
 #define FUNC_800B8754_ENTRY_UNK1_HIGH 0xF0
 #define FUNC_800B8314_RANGE_A_FIRST 1
@@ -1746,7 +1744,7 @@ SoundCmd *func_800B8564(s16 arg0, u8 arg1, BattleEntity *arg2) {
     entry = func_800B8798(&D_800F02F8, arg1 & 0xF0);
     if (entry != NULL) {
         entry->unk2 = arg0;
-        entry->unk4 = arg2;
+        entry->unk4.entity = arg2;
         entry->unk0 = D_800E3DA6++;
     } else {
         StopCallback();
@@ -1755,7 +1753,7 @@ SoundCmd *func_800B8564(s16 arg0, u8 arg1, BattleEntity *arg2) {
         SystemError(0x59, 2);
     }
     // When no entry was free the original still returns the address of unk8 in a NULL entry.
-    return &PSX_NULLABLE(entry)->unk8;
+    return &PSX_NULLABLE(entry)->unk8.cmd;
 }
 
 /**

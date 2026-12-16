@@ -50,11 +50,26 @@ typedef struct func_800B8754_entry {
     /** 0x00 */ u8 unk0;
     /** 0x01 */ u8 unk1;
     /** 0x02 */ s16 unk2;
-    /** 0x04 */ BattleEntity *unk4;
-    /** 0x08 */ SoundCmd unk8;
+    /** 0x04 */ union {
+        /** 0x04 */ BattleEntity *entity;
+        /** 0x04 */ u8 *ptr;
+        /** 0x04 */ void (*func)(s32);
+    } unk4;
+    /** 0x08 */ union {
+        /** 0x08 */ SoundCmd cmd;
+        /** 0x08 */ s32 word;
+        /** 0x08 */ struct {
+            /** 0x08 */ s16 unk8;
+            /** 0x0A */ u8 unkA;
+            /** 0x0B */ u8 unkB;
+        } half;
+    } unk8;
 } func_800B8754_entry;
 
 #define FUNC_800B8754_ENTRY_UNK1_UNKFF 0xFF
+
+#define FUNC_800B4E54_RESULT_8 8
+#define FUNC_800B4E54_RESULT_15 15
 
 typedef struct func_800B4E54_arg0 {
     /** 0x00 */ u8 unk0;
@@ -158,6 +173,8 @@ void func_800B8870(func_800B88A0_arg0 *a0, s32 count);
 
 /** @brief Allocate a handler for @c func_800B8BEC and store its parameters. */
 void func_800B8F4C(s32 a0);
+
+void func_800B8F98(s32 a0);
 
 void func_800B8FE4(s32 arg0);
 

@@ -53,7 +53,10 @@ void func_800C5BC8(BattleEffectSlot *arg0);
 
 void func_800C5E68(BattleEffectSlot *arg0);
 
-void func_800C674C(s32 arg0);
+void func_800C66E4(void);
+
+// func_800B8BEC passes a zero and func_800B28C8 passes nothing, so the match needs this without a parameter list.
+void func_800C674C();
 
 void func_800C675C(void);
 

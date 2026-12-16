@@ -1603,7 +1603,47 @@ ret0:
     return 0;
 }
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object9", func_800B28C8);
+s32 func_800B28C8(func_800B8754_entry *arg0) {
+    func_800B27AC_arg0 *task;
+
+    switch (arg0->unk2) {
+    case 1:
+        func_800C66E4();
+        break;
+    case 2:
+        func_800C674C();
+        break;
+    case 3:
+        func_800B8F4C(15);
+        break;
+    case 4:
+        func_800B8F98(13);
+        break;
+    case 8:
+        func_800B2E04(arg0->unk4.ptr, arg0->unk8.half.unk8, arg0->unk8.half.unkA, arg0->unk8.half.unkB);
+        break;
+    case 9:
+        task = func_800B853C(func_800B24C8);
+        task->unkD = 0;
+        task->unk10 = arg0;
+        return FUNC_800B4E54_RESULT_8;
+    case 10:
+        arg0->unk4.func(arg0->unk8.word);
+        break;
+    case 13:
+        task = func_800B853C(func_800B27AC);
+        task->unkD = 0;
+        task->unkF = 20;
+        task->unk10 = arg0;
+        return FUNC_800B4E54_RESULT_8;
+    case 14:
+        task = func_800B853C(func_800B2848);
+        task->unkD = 0;
+        task->unk10 = arg0;
+        return FUNC_800B4E54_RESULT_8;
+    }
+    return FUNC_800B4E54_RESULT_15;
+}
 
 /**
  * @brief Initialize a table header and zero its entries.
