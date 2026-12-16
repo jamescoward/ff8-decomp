@@ -1514,9 +1514,9 @@ void func_800D674C(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
 
     spad = (func_800D674C_scratch *)getScratchAddr(0xE4);
     spad->unk2B = -1;
-    D_801032A0.unk04 = arg0;
+    D_801032A0.unk04.byte.unk04 = arg0;
     D_801032A0.unk00 = NULL;
-    D_801032A0.unk05 = arg1;
+    D_801032A0.unk04.byte.unk05 = arg1;
     D_801032A0.unk06 = arg2;
     D_801032A0.unk07 = arg3;
     spad->unk2D = 2;
