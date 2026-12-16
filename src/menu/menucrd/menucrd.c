@@ -13,6 +13,7 @@
 #include "ui/text.h"
 #include "btl_anim.h"
 #include "btl_anim_packet.h"
+#include "battle_results/number.h"
 
 /**
  * @brief Card menu task state, allocated by func_801F179C.
@@ -29,18 +30,24 @@ typedef struct {
     /* 0x2D */ u8 pad2D;
     /* 0x2E */ s16 card;            /**< Card under the cursor. */
     /* 0x30 */ s16 intensity;       /**< Menu color intensity. */
-    /* 0x32 */ u16 groupCounts[4];  /**< Card copies owned per level group: 1-5, 6-7, 8-9, 10. */
-    /* 0x3A */ u16 totalCount;      /**< Card copies owned in all. */
+    /* 0x32 */ u16 unk32[5];
     /* 0x3C */ u8 pad3C[6];
     /* 0x42 */ u8 unk42;
 } CardMenuState;
 
+typedef struct {
+    /* 0x00 */ s16 unk0;
+    /* 0x02 */ s16 unk2;
+} D_801E6D08Entry;
+
 #define CARD_BACKSIDE_INDEX 11
+#define D_801E6D08_END 0xFFF
 
 extern DVECTOR g_cardRankOffsets[];
 extern s16 D_801E7D64;
 extern s16 D_801E7D66;
 extern SpriteTable g_currentPageCardTable;
+extern D_801E6D08Entry D_801E6D08[];
 
 extern s16 getGameStateS16(void);
 
@@ -53,6 +60,7 @@ s32 func_801E69AC(CardMenuState *state, s32 a1, s32 a2);
 s32 GetCardAttribute(s32 card, s32 field);
 static void *DrawCardBacksideSprite(CardMenuState *, void *, void *, s32, s32);
 static s32 DrawCardInfoPanel(CardMenuState *, s32, s32, s32, s32);
+static s32 func_801E66AC(CardMenuState *, s32, s32, s32, s32);
 
 /** @brief Look up string @p a0 in menu text category 0xD. */
 u8 *func_801E5800(s32 a0) {
@@ -144,17 +152,17 @@ void func_801E5980(CardMenuState *state) {
     s32 cardIdx = i;
     s32 count;
 
-    state->groupCounts[0] = 0;
-    state->groupCounts[1] = 0;
-    state->groupCounts[2] = 0;
-    state->groupCounts[3] = 0;
-    state->totalCount = 0;
+    state->unk32[0] = 0;
+    state->unk32[1] = 0;
+    state->unk32[2] = 0;
+    state->unk32[3] = 0;
+    state->unk32[4] = 0;
 
     do {
         count = GetCardCount(cardIdx);
         if (count > 0) {
             sum += count;
-            state->groupCounts[0] += count;
+            state->unk32[0] += count;
         }
         i++;
         cardIdx++;
@@ -165,7 +173,7 @@ void func_801E5980(CardMenuState *state) {
         count = GetCardCount(cardIdx);
         if (count > 0) {
             sum += count;
-            state->groupCounts[1] += count;
+            state->unk32[1] += count;
         }
         i++;
         cardIdx++;
@@ -176,7 +184,7 @@ void func_801E5980(CardMenuState *state) {
         count = GetCardCount(cardIdx);
         if (count > 0) {
             sum += count;
-            state->groupCounts[2] += count;
+            state->unk32[2] += count;
         }
         i++;
         cardIdx++;
@@ -187,13 +195,13 @@ void func_801E5980(CardMenuState *state) {
         count = GetCardCount(cardIdx);
         if (count > 0) {
             sum += count;
-            state->groupCounts[3] += count;
+            state->unk32[3] += count;
         }
         i++;
         cardIdx++;
     } while (i < 11);
 
-    state->totalCount = sum;
+    state->unk32[4] = sum;
 }
 
 INCLUDE_ASM("asm/ovl/menucrd/nonmatchings/menucrd", func_801E5ABC);
@@ -325,7 +333,34 @@ static s32 DrawCardInfoPanel(CardMenuState *state, s32 ot, s32 head, s32 x, s32 
     return head;
 }
 
-INCLUDE_ASM("asm/ovl/menucrd/nonmatchings/menucrd", func_801E66AC);
+// ot and head stay s32 like the other panel drawers here, since drawNumberMenuTint takes them as s32 and the menumain drawers as pointers.
+static s32 func_801E66AC(CardMenuState *state, s32 ot, s32 head, s32 x, s32 y) {
+    MenuDisplayConfig *cfg = &g_menuDisplayCfg;
+    s32 color = DIALOG_COLOR_WHITE;
+    D_801E6D08Entry *entry = D_801E6D08;
+    s32 posY = y + 7;
+    s32 posX;
+
+    while (1) {
+        if (entry->unk0 == D_801E6D08_END) {
+            break;
+        }
+        posX = x + 7;
+        head = func_801F0FEC((void *)ot, (void *)head, posX, posY, func_801E5800(entry->unk0), color);
+        posX = x + 152;
+        head = drawNumberMenuTint(ot, head, (posY << 16) | (posX & 0xFFFF), state->unk32[entry->unk2], color);
+        posY += 14;
+        entry++;
+    }
+
+    cfg->iconType = 0;
+    cfg->iconSubType = 0;
+    cfg->windowBackgroundRect.x = x;
+    cfg->windowBackgroundRect.y = y;
+    cfg->windowBackgroundRect.w = 161;
+    cfg->windowBackgroundRect.h = 83;
+    return (s32)DrawMenuWindow((void *)ot, (void *)head, ONE, g_menuTint[MENU_TINT_NORMAL]);
+}
 
 INCLUDE_ASM("asm/ovl/menucrd/nonmatchings/menucrd", func_801E67E4);
 
