@@ -1463,7 +1463,6 @@ extern func_800B2A84_List *D_800EEC4C;
 extern func_800B2A84_List *D_800EEC50;
 extern s8 D_800EEC54;
 extern s8 D_800EEC60;
-extern s8 D_800F05D8;
 extern s8 D_800F1B88;
 
 static s32 func_800B24C8(func_800B27AC_arg0 *arg0) {

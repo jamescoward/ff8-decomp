@@ -89,6 +89,14 @@ typedef struct {
     /** 0x0E */ s16 unkE;
 } func_800B9078_arg0;
 
+typedef struct func_800B8BEC_arg0 {
+    /** 0x00 */ u8 pad0[0xC];
+    /** 0x0C */ s16 unkC;
+    /** 0x0E */ s16 unkE;
+    /** 0x10 */ u8 unk10;
+    /** 0x11 */ u8 unk11;
+} func_800B8BEC_arg0;
+
 typedef struct func_800B4E54_handler {
     /** 0x00 */ u8 pad0[0xD];
     /** 0x0D */ u8 unkD;
@@ -108,8 +116,12 @@ typedef struct func_800B4E54_handler {
 #define FUNC_800B8314_RANGE_B_LAST 119
 #define FUNC_800B8314_RANGE_C_FIRST 1001
 #define FUNC_800B8314_RANGE_C_LAST 1003
+#define FUNC_800B8BEC_STRIP_COUNT 10
+#define FUNC_800B8BEC_STRIP_WIDTH 32
+#define FUNC_800B8BEC_STRIP_HEIGHT 216
 
 static s32 func_800B9078(func_800B9078_arg0 *arg0);
+static s32 func_800B8BEC(func_800B8BEC_arg0 *arg0);
 static s32 func_800B4E54(func_800B4E54_arg0 *arg0);
 s32 func_800B4A74(func_800B4E54_handler *arg0);
 s32 func_800B4BAC(func_800B4E54_handler *arg0);
@@ -1787,7 +1799,6 @@ void func_800B86C0(func_800B8798_arg0 *a0, func_800B88A0_arg0 *a1, func_800B8754
 }
 
 
-void func_800B8BEC(s32 arg0);
 void func_800B8E2C(s32 arg0);
 
 int func_800B872C(func_800B8798_arg0 *arg0) {
@@ -2069,7 +2080,68 @@ static void func_800B8B98(func_800B88A0_arg0 *arg0, func_800B8A98_Node **arg1) {
     }
 }
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object10", func_800B8BEC);
+static s32 func_800B8BEC(func_800B8BEC_arg0 *arg0) {
+    POLY_FT4 *prim;
+    s32 i;
+    s32 level;
+    s32 color;
+
+    level = arg0->unk10 + (((arg0->unk11 - arg0->unk10) * ((arg0->unkC << 12) / arg0->unkE)) >> 12);
+    D_800F05D8 = level;
+    color = (level << 8) | 0x2C000000;
+    // From here on level holds the packed colour word. A separate local for it doesn't match.
+    level = level | color | (level << 16);
+    // D_800FA5F0 keeps the prim list head in a word, which relies on 32-bit pointers.
+    prim = (POLY_FT4 *)D_800FA5F0;
+    for (i = 0; i < FUNC_800B8BEC_STRIP_COUNT; i++) {
+        /**
+         * The match needs whole-word stores here instead of setPolyFT4 and setRGB0.
+         * The tag word is the POLY_FT4 length of 9 words with a null link, and the colour
+         * word packs the grey level into r0, g0 and b0 with the POLY_FT4 code 0x2C on top.
+         */
+        prim->tag = 0x09000000;
+        *(u32 *)&prim->r0 = level;
+        prim->x2 = i * FUNC_800B8BEC_STRIP_WIDTH;
+        prim->x0 = i * FUNC_800B8BEC_STRIP_WIDTH;
+        prim->y1 = 0;
+        prim->y0 = 0;
+        prim->x3 = i * FUNC_800B8BEC_STRIP_WIDTH + FUNC_800B8BEC_STRIP_WIDTH;
+        prim->x1 = i * FUNC_800B8BEC_STRIP_WIDTH + FUNC_800B8BEC_STRIP_WIDTH;
+        prim->y3 = FUNC_800B8BEC_STRIP_HEIGHT;
+        prim->y2 = FUNC_800B8BEC_STRIP_HEIGHT;
+        if (i & 1) {
+            prim->u2 = FUNC_800B8BEC_STRIP_WIDTH;
+        } else {
+            prim->u2 = 0;
+        }
+        prim->u0 = prim->u2;
+        prim->v1 = 0;
+        prim->v0 = 0;
+        if (!(i & 1)) {
+            prim->u3 = FUNC_800B8BEC_STRIP_WIDTH;
+        } else {
+            prim->u3 = FUNC_800B8BEC_STRIP_WIDTH * 2;
+        }
+        prim->u1 = prim->u3;
+        prim->v3 = FUNC_800B8BEC_STRIP_HEIGHT;
+        prim->v2 = FUNC_800B8BEC_STRIP_HEIGHT;
+        prim->tpage = GetTPage(2, 0, D_800FA508[D_800E3F78 ^ 1].clip.x + i * FUNC_800B8BEC_STRIP_WIDTH, 0);
+        AddPrim(&D_800FA5E8->unk0000[1], prim);
+        prim++;
+    }
+    D_800FA5F0 = (s32)prim;
+    if (arg0->unk11 != 0 && arg0->unkC == 5) {
+        func_8009A3F4();
+    }
+    if (arg0->unkC++ >= arg0->unkE) {
+        if (arg0->unk11 == 0) {
+            // The callee ignores its argument.
+            func_800C674C(0);
+        }
+        return 2;
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object10", func_800B8E2C);
 

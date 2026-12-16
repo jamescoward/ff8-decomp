@@ -16,11 +16,9 @@
 
 extern s32 *D_800E662C[];
 extern u8 D_800FA4F8[];
-extern DRAWENV D_800FA508[2];
 extern DISPENV D_800FA5C0[2];
 extern BattleGfx D_800F1BE8[2];
 extern CVECTOR D_800E3F74;
-extern u8 D_800E3F78;
 extern u8 D_80106000[];
 extern s16 D_800FA504[];
 extern s16 D_800FA500;
@@ -891,7 +889,7 @@ void func_800C66E4(void) {
 /**
  * @brief Store constant 2 to D_800FA4F8.
  */
-void func_800C674C(void) {
+void func_800C674C(s32 arg0) {
     *(u8 *)D_800FA4F8 = 2;
 }
 
