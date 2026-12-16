@@ -94,6 +94,10 @@ extern D_800F02F4_Type D_800F02F4;
 extern s32 D_800F1A20;
 extern s32 D_800F1A28;
 extern u16 D_800F1A1A;
+extern u16 D_800F1A1C;
+#define D_800F1A1C_FLAG_UNK1 0x1
+#define D_800F1A1C_FLAG_UNK2 0x2
+#define D_800F1A1C_FLAG_UNK4 0x4
 extern s16 D_800F1A64;
 extern s16 D_800F1A66;
 extern u8 D_800F16BD;

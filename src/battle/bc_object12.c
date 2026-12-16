@@ -22,7 +22,6 @@
 #define FUNC_800C0FD4_ARG1_UNK80 0x80
 #define FUNC_800C0FD4_ARG1_UNK7F 0x7F
 #define FUNC_800C0FD4_UNK_80 0x80
-#define FUNC_800C0FD4_UNK_F1 0xF1
 #define FUNC_800C0FD4_UNK_1F 0x1F
 #define FUNC_800BFC14_UNK2_FLAG_UNK1 0x1
 #define FUNC_800BFC14_UNK3_FLAG_UNK1 0x1
@@ -150,6 +149,18 @@ typedef struct {
 } func_800C2AB0_work;
 
 s32 func_800C2A38(func_800C2AB0_work *work);
+
+typedef struct {
+    /** 0x00 */ u8 pad0[0x10];
+    /** 0x10 */ SVECTOR unk10;
+    /** 0x18 */ SVECTOR unk18;
+    /** 0x20 */ SVECTOR unk20;
+    /** 0x28 */ SVECTOR unk28;
+    /** 0x30 */ SVECTOR unk30;
+    /** 0x38 */ SVECTOR unk38;
+    /** 0x40 */ SVECTOR unk40;
+    /** 0x48 */ u8 pad48[0x78 - 0x48];
+} func_800C02D4_scratch;
 
 typedef struct {
     /** 0x00 */ u8 pad0[0xC];
@@ -301,7 +312,7 @@ s32 func_800BF9EC(func_800BF9EC_arg0 *arg0) {
 
     scratch = func_800B3698(sizeof(func_800BF9EC_scratch));
     if (arg0->unkD == 0) {
-        func_800B3960(&D_800EF2D0[arg0->unk18.half.unk0], 0xF0, 0x1000, &scratch->unk8);
+        func_800B3960(&D_800EF2D0[arg0->unk18.half.unk0], FUNC_800B3960_UNK_F0, FUNC_800B3960_ARG2_UNK1000, &scratch->unk8);
         func_800B6A9C();
         RotTransPers(&scratch->unk8, &arg0->unk18.word, &scratch->unk10, &scratch->unk14);
         if (arg0->unk18.half.unk0 < FUNC_800BF9EC_X_MIN) {
@@ -467,7 +478,98 @@ s16 func_800C0178(SVECTOR *arg0, SVECTOR *arg1, MATRIX *arg2, SVECTOR *arg3) {
     return scale;
 }
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object12", func_800C02D4);
+void func_800C02D4(u8 arg0, u16 arg1) {
+    func_800C02D4_scratch *p;
+    BattleEffectSlot *slot;
+    BattleEffectSlot *other;
+    s32 i;
+    s16 scale;
+
+    D_800F1A2C = arg0;
+    D_800F1A2D = 0;
+    for (i = 0; i < 7; i++) {
+        if ((arg1 >> i) & 1) {
+            D_800F1A24 = i;
+            D_800F1A2D++;
+        }
+    }
+    D_800F1A1C = arg1;
+    p = func_800B3698(sizeof(func_800C02D4_scratch));
+    slot = &D_800EF2D0[D_800F1A2C];
+    p->unk18.vx = slot->pos.vx;
+    p->unk18.vy = slot->unk024;
+    p->unk18.vz = slot->pos.vz;
+    func_800B3960(slot, FUNC_800B3960_UNK_F0, FUNC_800B3960_ARG2_UNK800, &p->unk28);
+    func_800B3960(slot, FUNC_800B3960_UNK_F1, FUNC_800B3960_ARG2_UNK800, &p->unk38);
+    if (D_800F1A2D == 1) {
+        other = &D_800EF2D0[D_800F1A24];
+        func_800B3960(other, FUNC_800B3960_UNK_F0, FUNC_800B3960_ARG2_UNK800, &p->unk30);
+        func_800B3960(other, FUNC_800B3960_UNK_F1, FUNC_800B3960_ARG2_UNK800, &p->unk40);
+        if (other->unk4 >= BATTLE_SLOT_UNK4_UNK60 && other->unk4 < BATTLE_SLOT_UNK4_UNK62) {
+            p->unk20.vx = p->unk40.vx;
+            p->unk20.vz = p->unk40.vz;
+        } else {
+            p->unk20.vx = other->pos.vx;
+            p->unk20.vz = other->pos.vz;
+        }
+        p->unk20.vy = other->unk024;
+        if (D_800F1A2C != D_800F1A24) {
+            slot->facing = func_800B5528(&p->unk18, &p->unk20);
+            D_800F1A1A = func_800B5528(&p->unk20, &p->unk18);
+        } else {
+            func_800B37B4(slot);
+        }
+    } else {
+        func_800B37E0(D_800F1A1C, &p->unk20);
+        p->unk30.vx = p->unk40.vx = p->unk20.vx;
+        p->unk30.vy = p->unk28.vy;
+        p->unk40.vy = p->unk38.vy;
+        p->unk30.vz = p->unk40.vz = p->unk20.vz;
+        func_800B37B4(slot);
+    }
+    p->unk10.vx = p->unk10.vz = 0;
+    if (D_800F1A1C & (D_800F1A1C_FLAG_UNK1 | D_800F1A1C_FLAG_UNK2 | D_800F1A1C_FLAG_UNK4)) {
+        p->unk10.vy = 0;
+    } else {
+        p->unk10.vy = FUNC_800C0DB0_ANGLE_800;
+    }
+    RotMatrixYXZ(&p->unk10, &D_800F1950.unkA0);
+    D_800F1950.unkA0.t[0] = p->unk20.vx;
+    D_800F1950.unkA0.t[1] = p->unk20.vy;
+    D_800F1950.unkA0.t[2] = p->unk20.vz;
+    p->unk10.vx = slot->unkC;
+    p->unk10.vy = slot->facing + FUNC_800C0DB0_ANGLE_800;
+    p->unk10.vz = slot->unk10;
+    scale = func_800C0178(&p->unk18, &p->unk20, &D_800F1950.unk0, &p->unk10);
+    D_800F1A10[0] = scale;
+    if (arg1 != (1 << arg0)) {
+        D_800F1A20 = (scale * 625) >> 9;
+        if (D_800F1A2D == 1) {
+            D_800F1A28 = D_800F1A20 - (((slot->unk026 + other->unk026) * 125) >> 8);
+        }
+    } else {
+        D_800F1A20 = 1000;
+        D_800F1A28 = 1000;
+    }
+    D_800F1A10[1] = func_800C0178(&p->unk28, &p->unk30, &D_800F1950.unk20[0], &p->unk10);
+    D_800F1A10[2] = func_800C0178(&p->unk28, &p->unk40, &D_800F1950.unk20[1], &p->unk10);
+    D_800F1A10[3] = func_800C0178(&p->unk38, &p->unk30, &D_800F1950.unk20[2], &p->unk10);
+    D_800F1A10[4] = func_800C0178(&p->unk38, &p->unk40, &D_800F1950.unk20[3], &p->unk10);
+    if (D_800F1A2D < 2) {
+        for (i = 0; i < 7; i++) {
+            if ((arg1 >> i) & 1) {
+                D_800EF2D0[i].unk02 &= ~BATTLE_SLOT_UNK02_FLAG_UNK10;
+            }
+        }
+    } else {
+        for (i = 0; i < 7; i++) {
+            if ((arg1 >> i) & 1) {
+                D_800EF2D0[i].unk02 |= BATTLE_SLOT_UNK02_FLAG_UNK10;
+            }
+        }
+    }
+    func_800B36B8(sizeof(func_800C02D4_scratch));
+}
 
 /**
  * @brief Clear 9 halfwords in a 3x3 structure.
@@ -543,7 +645,7 @@ static s32 func_800C07B4(s16 arg0, MATRIX *arg1) {
             slot = &D_800EF2D0[index];
             *arg1 = slot->mtx;
             if ((byte & 0xF) != 0xF) {
-                func_800B3960(slot, (byte & 0xF) | 0xF0, 0x800, &vec);
+                func_800B3960(slot, (byte & 0xF) | FUNC_800B3960_UNK_F0, FUNC_800B3960_ARG2_UNK800, &vec);
                 arg1->t[0] = vec.vx;
                 arg1->t[1] = vec.vy;
                 arg1->t[2] = vec.vz;
@@ -730,7 +832,7 @@ u8 *func_800C0FD4(u8 *arg0, u16 arg1) {
         } else {
             slot = D_800F1A54;
         }
-        func_800B3960(slot, FUNC_800C0FD4_UNK_F1, 0, v);
+        func_800B3960(slot, FUNC_800B3960_UNK_F1, 0, v);
         screenX = func_800C438C(v);
     }
     if (flags & FUNC_800C0FD4_FLAG_UNK2) {
@@ -863,10 +965,10 @@ s32 func_800C112C(s16 arg0) {
     case 51:
         return g_battleConfig.battleSceneId;
     case 53:
-        func_800B3960(&D_800EF2D0[D_800F1A24], 0xF1, 0x800, &vec);
+        func_800B3960(&D_800EF2D0[D_800F1A24], FUNC_800B3960_UNK_F1, FUNC_800B3960_ARG2_UNK800, &vec);
         return vec.vy - D_800EF2D0[D_800F1A24].pos.vy;
     case 54:
-        func_800B3960(&D_800EF2D0[D_800F1A24], 0xF0, 0x800, &vec);
+        func_800B3960(&D_800EF2D0[D_800F1A24], FUNC_800B3960_UNK_F0, FUNC_800B3960_ARG2_UNK800, &vec);
         return vec.vy - D_800EF2D0[D_800F1A24].pos.vy;
     case 55:
         return D_800F1A54->flags & BATTLE_SLOT_FLAG_UNK04;
@@ -1060,7 +1162,7 @@ void func_800C26B0(BattleEffectSlot *arg0) {
         func_800C2AB0(D_800F1A54, D_800F1A5C->unk3);
     }
     if (D_800E3F52 != 0) {
-        func_800B3960(D_800F1A60, 0xF1, 0, &sp10);
+        func_800B3960(D_800F1A60, FUNC_800B3960_UNK_F1, 0, &sp10);
         func_800C48A8(D_800F1A60, D_800F1A60->unk4 == 0, 0, &sp10);
         D_800E3F52 = 0;
     }

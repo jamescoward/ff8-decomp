@@ -170,7 +170,6 @@ extern func_800B7C48_entry *D_800F0288;
 extern s32 D_800F02F0;
 extern s16 D_800F02E8;
 extern s8 D_800F02EC;
-extern s16 D_800F1A1C;
 
 static s32 func_800B8314(void);
 void func_800B7D58(s16 *arg0, s16 *arg1, float *arg2, s32 arg3);
