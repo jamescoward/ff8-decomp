@@ -1,0 +1,74 @@
+{
+ "asm/ovl/menucrd/nonmatchings/menucrd/DrawCardPicture": {
+  "attempts": 4,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": 0,
+    "date": "2026-12-16",
+    "status": "stuck"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "None; it matches. A single DrawSpriteFromTable call changes register allocation and breaks the match, so the two calls are required.",
+   "None; the function matches. Reusing head for the result, rather than a separate local, was needed to keep the target's trailing moves.",
+   "byte match, rejected on types only: review wants ot/head as void * here but rejects the casts that then appear in DrawCardInfoPanel (s32 ot/head) and around func_801F0FEC (returns u32). Needs menucrd.c's panel drawers retyped together, best done by a person first."
+  ],
+  "status": "stuck",
+  "updated": "2026-12-16"
+ },
+ "asm/ovl/menucrd/nonmatchings/menucrd/GetCardAttribute": {
+  "attempts": 1,
+  "best_diff": 2,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "for a person: blocked in round 2: The plain switch matches the instruction sequence, but the two name-pointer paths require symbol-relative negative offsets: `(u8 *)D_801E7182 - 2` and `(u8 *)&D_801E7772 - 0x66`. Their real bases 0x801E7180 and 0x801E770C have no symbols and config is off limits; expressing them as fields of a struct over D_801E7090 changes the emitted immediates and relocations (34 instructions differ), so the match needs a human decision on the raw offsets or base symbols."
+  ],
+  "status": "skipped",
+  "updated": "2026-12-16"
+ },
+ "asm/ovl/menucrd/nonmatchings/menucrd/func_801E5F7C": {
+  "attempts": 2,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "none",
+   "byte match, rejected on types only: review wants ot/head as void * here but rejects the casts that then appear in DrawCardInfoPanel (s32 ot/head) and around func_801F0FEC (returns u32). Needs menucrd.c's panel drawers retyped together, best done by a person first."
+  ],
+  "status": "stuck",
+  "updated": "2026-12-16"
+ },
+ "asm/ovl/menucrd/nonmatchings/menucrd/func_801E634C": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "none",
+   "byte match, rejected on types only: review wants ot/head as void * here but rejects the casts that then appear in DrawCardInfoPanel (s32 ot/head) and around func_801F0FEC (returns u32). Needs menucrd.c's panel drawers retyped together, best done by a person first."
+  ],
+  "status": "stuck",
+  "updated": "2026-12-16"
+ },
+ "asm/ovl/menucrd/nonmatchings/menucrd/func_801E66AC": {
+  "attempts": 2,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Walks a table of card entries until a 0xFFF sentinel, drawing each entry's name text and count at fixed screen offsets, then configures the shared display rectangle and draws the card summary window via DrawMenuWindow."
+  ],
+  "status": "matched",
+  "updated": "2026-12-16"
+ },
+ "asm/ovl/menucrd/nonmatchings/menucrd/func_801E67E4": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Panel row callback that reads a byte from the shared menu display config at the itemId offset plus the row index, decodes that card's text when GetCardCount is non-negative, and then draws the level label and card text with func_801F0FEC before returning the updated packet pointer. It is registered by func_801E6920 for the card info dialog and does no drawing when GetCardCount is negative."
+  ],
+  "status": "matched",
+  "updated": "2026-12-16"
+ }
+}
