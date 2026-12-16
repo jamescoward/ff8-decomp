@@ -8,6 +8,7 @@
 #include "world/we_object4.h"
 #include "world/we_object5.h"
 #include "world/we_object6.h"
+#include "world/we_object7.h"
 #include "world/we_object10.h"
 #include "world/we_object11.h"
 #include "world/we_object9.h"

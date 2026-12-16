@@ -183,6 +183,13 @@ typedef struct {
 typedef struct {
     /* 0x00 */ u16 unk0;
     /* 0x02 */ u16 unk2;
+    /* 0x04 */ u16 unk4;
+    /* 0x06 */ s16 unk6;
+} D_800C5C44_Struct;
+
+typedef struct {
+    /* 0x00 */ u16 unk0;
+    /* 0x02 */ u16 unk2;
 } D_800D2130_Struct;
 
 typedef struct {
@@ -238,7 +245,9 @@ extern s8 D_800C5968[D_800C5968_KIND_COUNT][D_800C5968_ENTRY_COUNT];
 extern D_800D2130_Struct D_800D2130[];
 extern D_800D2290_Struct D_800D2290[];
 extern u8 D_800DD668;
-extern u16 D_800C5C44[];
+extern D_800C5C44_Struct D_800C5C44[];
+extern D_800C5C44_Struct D_800C5D44;
+extern D_800C5C44_Struct D_800C5D4C;
 extern s32 D_800C97A4;
 extern s32 D_800C9878;
 extern s16 D_800C987C;

@@ -9,6 +9,8 @@
 
 /* ActorRecord now lives in world.h (shared across world TUs). */
 
+#define D_800C5C44_FIRST_INDEX 64 // D_800C5C44[0] is the entry for index 64
+
 
 
 INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object7", func_800B310C);
@@ -88,7 +90,88 @@ INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object7", func_800B56A0);
 
 INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object7", func_800B5974);
 
-INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object7", func_800B5ADC);
+s32 func_800B5ADC(s32 arg0, SVECTOR *arg1, u16 *arg2, s32 arg3) {
+    D_800C5C44_Struct *e;
+    s32 result;
+    s16 z;
+    s16 x;
+    s16 half_x;
+
+    if (arg0 >= D_800C5C44_FIRST_INDEX) {
+        e = &D_800C5C44[arg0 - D_800C5C44_FIRST_INDEX];
+    } else if (arg0 == 1) {
+        e = &D_800C5D44;
+    } else {
+        e = &D_800C5D4C;
+    }
+
+    /**
+     * The fields are unsigned in memory but the original halves them as signed
+     * values (lhu, then sll and sra), so the halving casts them to s16.
+     */
+    if (e->unk6 == 1) {
+        result = 1;
+        x = ((s16)e->unk0 >> 1) + arg3;
+        z = ((s16)e->unk2 >> 1) + arg3;
+        arg1[3].vx = -x;
+        arg1[0].vx = -x;
+        arg1[2].vx = x;
+        arg1[1].vx = x;
+        arg1[1].vz = z;
+        arg1[0].vz = z;
+        arg1[3].vz = -z;
+        arg1[2].vz = -z;
+    } else if (e->unk6 == 2) {
+        result = 2;
+        x = -(e->unk0 + arg3);
+        z = ((s16)e->unk2 >> 1) + arg3;
+        arg1[2].vx = -arg3;
+        arg1[1].vx = -arg3;
+        arg1[3].vx = x;
+        arg1[0].vx = x;
+        arg1[1].vz = z;
+        arg1[0].vz = z;
+        arg1[3].vz = -z;
+        arg1[2].vz = -z;
+    } else if (e->unk6 == 3) {
+        result = 3;
+        half_x = (s16)e->unk0 >> 1;
+        x = arg3 + (half_x >> 1);
+        z = ((s16)e->unk2 >> 1) + arg3;
+        arg1[0].vx = -x;
+        arg1[3].vx = x;
+        x = half_x + arg3;
+        arg1[1].vx = -x;
+        arg1[2].vx = x;
+        arg1[3].vz = -z;
+        arg1[0].vz = -z;
+        arg1[2].vz = z;
+        arg1[1].vz = z;
+    } else if (e->unk6 == 4) {
+        result = 4;
+        x = ((s16)e->unk0 >> 1) + arg3;
+        z = ((s16)e->unk2 >> 1) + arg3;
+        arg1[3].vx = -x;
+        arg1[0].vx = -x;
+        arg1[2].vx = x;
+        arg1[1].vx = x;
+        arg1[1].vz = z;
+        arg1[0].vz = z;
+        arg1[3].vz = -z;
+        arg1[2].vz = -z;
+    } else {
+        return 0;
+    }
+
+    arg1[3].vy = 0;
+    arg1[2].vy = 0;
+    arg1[1].vy = 0;
+    arg1[0].vy = 0;
+    if (arg2 != NULL) {
+        *arg2 = e->unk4;
+    }
+    return result;
+}
 
 INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object7", func_800B5C60);
 
@@ -130,8 +213,8 @@ INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object7", func_800B6968);
  * @brief Compute a layout offset for an actor based on a 1..4 step counter.
  *
  * Looks up the actor's pair-of-mode-keys from @c D_800C5984 (indexed by
- * @c D_800D23D8[idx+2] * 2). Each key indexes into @c D_800C5C44 (stride
- * 4 u16s = 8 bytes) to retrieve a halfword that is biased by 0x80. The
+ * @c D_800D23D8[idx+2] * 2). Each key indexes into @c D_800C5C44 (8-byte
+ * entries) to retrieve a halfword that is biased by 0x80. The
  * resulting two values @p a and @p b are accumulated into a step-dependent
  * sum: +a@@1, +b@@2, +0x10+b@@3, +0x10+a@@4.
  *
@@ -142,14 +225,14 @@ INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object7", func_800B6968);
 s32 func_800B7080(s32 idx, s32 count) {
     s32 i = idx;
     ActorRecord *e;
-    u16 *cmds;
+    D_800C5C44_Struct *cmds;
     u8 *pairs;
     u8 *modes;
     u8 *pair;
     s32 a, b;
     s32 result;
     s32 one = 1;
-    s32 four = 4;
+    s32 first_index = D_800C5C44_FIRST_INDEX; // with the constant itself gcc folds the index math and the match breaks
 
     e = &D_800DD6A8[i];
     if (e->flag1E != -1) {
@@ -161,8 +244,8 @@ s32 func_800B7080(s32 idx, s32 count) {
     modes = D_800D23D8;
 
     pair = &pairs[modes[i + 2] * 2];
-    a = (s32)cmds[(pair[0] - 0x40) * four] - 0x80;
-    b = (s32)cmds[(pair[1] - 0x40) * four] - 0x80;
+    a = cmds[pair[0] - first_index].unk0 - 0x80;
+    b = cmds[pair[1] - first_index].unk0 - 0x80;
 
     result = 0;
     if (count > 0) {
