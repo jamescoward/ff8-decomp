@@ -302,3 +302,11 @@ linked; `lib/pose`, `lib/strands`, `lib/spawn` and `lib/drawscript` have real co
 6. Ideas not started: more emulator schedules (`tools/emu/schedules/` has one), a ratchet on
    the symbol hygiene count and on the size of `config/portability/`, one attempt by a
    stronger model before a function settles as NON_MATCHING.
+
+## Decisions
+
+- 2026-12-17: the four hand-written GTE functions in we_object11 (func_800C3278,
+  func_800C3674, func_800C3714, func_800C3918) wait until the world fixture reaches them. Then
+  they get guarded NON_MATCHING C written with the SDK's GTE macros, checked with
+  `tools/emu/nonmatching.py` if `equiv.py` can't run GTE instructions. No hand-written-asm
+  section in `config/ff8.yaml`.
