@@ -16,6 +16,7 @@
 #include "btl_anim.h"
 #include "btl_anim_packet.h"
 #include "battle_results/number.h"
+#include "battle_results/update.h"
 #include "snd_sfx.h"
 
 /**
@@ -380,7 +381,28 @@ void func_801E5F4C(CardMenuState *state) {
     func_801E582C(state);
 }
 
-INCLUDE_ASM("asm/ovl/menucrd/nonmatchings/menucrd", func_801E5F7C);
+// The OT and packet cursor are pointers passed as s32, the type every MenuRowCallback shares.
+s32 func_801E5F7C(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
+    MenuDisplayConfig *cfg = &g_menuDisplayCfg;
+    u8 **table = (u8 **)cfg->dataPtr; // dataPtr is an s32 shared by every menu, here it holds a table of text pointers
+    u8 *text = table[arg2];
+    s32 result = arg1;
+
+    if (text != NULL) {
+        u8 buf[1024];
+        s32 x;
+        s32 y;
+        s32 value;
+        s32 deltaX = arg4 + 10; // a separate temporary, the code only matches with it
+
+        x = cfg->windowBackgroundRect.x + deltaX;
+        y = cfg->windowBackgroundRect.y + 7;
+        value = GetCardAttribute(cfg->unk1E[arg2], 1);
+        formatMessage(text, buf, 0, 0, 0, value, 0);
+        result = func_801F0FEC((void *)arg0, (void *)result, x, y, buf, 7);
+    }
+    return result;
+}
 
 /**
  * Initializes a card dialog box with scroll parameters and
