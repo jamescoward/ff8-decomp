@@ -14,6 +14,7 @@
 #include "battle/bc_object14.h"
 #include "battle/bc_object15.h"
 #include "battle/bc_object16.h"
+#include "battle/bc_object17.h"
 
 typedef struct func_800B9BF8_block {
     /** 0x00 */ u8 unk0[0x10000];
@@ -98,6 +99,12 @@ typedef struct func_800B4E54_handler {
     /** 0x10 */ func_800B4E54_arg0 *unk10;
 } func_800B4E54_handler;
 
+typedef struct {
+    /** 0x0 */ s16 unk0;
+    /** 0x2 */ s16 unk2;
+    /** 0x4 */ u16 unk4;
+} func_800B5FD0_arg0;
+
 #define FUNC_800B9078_DONE 2
 #define FUNC_800B8754_ENTRY_UNK1_LOW 0x0F
 #define FUNC_800B8754_ENTRY_UNK1_HIGH 0xF0
@@ -133,6 +140,8 @@ s32 func_800B4BAC(func_800B4E54_handler *arg0);
 #define FUNC_800B4BAC_C2AB0_ARG1_UNK1 1
 #define FUNC_800B4BAC_C2AB0_ARG1_UNK12 0x12
 #define FUNC_800B4BAC_UNK10_UNK1_FF 0xFF
+#define FUNC_800B5FD0_ARG1_UNK_NEG1111 (-1111)
+#define FUNC_800B5FD0_TEXT_UNK24 24
 #define FUNC_800B6334_UNK2_FLAG_8 0x8
 #define D_800EEC5C_FLAG_400 0x400
 #define D_800F02F4_FLAG_2000 0x2000
@@ -213,6 +222,7 @@ typedef struct func_800B49D8_entry {
 
 void func_800B5CB8(BattleEffectSlot *arg0);
 static void func_800B5EC8(BattleEffectSlot *arg0);
+static void func_800B5FD0(func_800B5FD0_arg0 *arg0, s32 arg1, u32 arg2);
 void func_800B6100(BattleEffectSlot *arg0);
 static void func_800B6270(BattleEffectSlot *arg0);
 
@@ -1022,7 +1032,31 @@ static void func_800B5EC8(BattleEffectSlot *arg0) {
     }
 }
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object10", func_800B5FD0);
+static void func_800B5FD0(func_800B5FD0_arg0 *arg0, s32 arg1, u32 arg2) {
+    u8 text[3];
+    u8 *digit;
+    s32 pos;
+
+    if (arg1 == FUNC_800B5FD0_ARG1_UNK_NEG1111) {
+        return;
+    }
+    if (arg1 < 0) {
+        arg1 = 0;
+    }
+    arg1 = (arg1 + 10) / 30;
+    digit = text;
+    if (arg1 >= 10) {
+        pos = (arg0->unk2 << 16) | ((arg0->unk0 - 8) & 0xFFFF);
+        *digit++ = arg1 / 10 + FUNC_800B5FD0_TEXT_UNK24;
+        arg1 %= 10;
+    } else {
+        pos = (arg0->unk2 << 16) | ((arg0->unk0 - 4) & 0xFFFF);
+    }
+    digit[0] = arg1 + FUNC_800B5FD0_TEXT_UNK24;
+    digit[1] = 0;
+    func_800D0D54(&D_800FA5E8->ot[(arg0->unk4 >> 2) - 8], pos, text, arg2);
+    func_800D0D54(D_800FA5E8->unk0000, pos, text, arg2 | FUNC_800D0D54_ARG3_FLAG_4000000);
+}
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object10", func_800B6100);
 

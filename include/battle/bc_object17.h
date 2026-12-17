@@ -70,7 +70,9 @@ s32 func_800D1344(void);
 
 void func_800D0760(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 
-void func_800D0D54(BattleGfx *arg0, s32 arg1, u8 *arg2, u32 arg3);
+#define FUNC_800D0D54_ARG3_FLAG_4000000 0x4000000
+
+void func_800D0D54(u32 *arg0, s32 arg1, u8 *arg2, u32 arg3);
 
 s32 func_800D0EF8(void);
 
