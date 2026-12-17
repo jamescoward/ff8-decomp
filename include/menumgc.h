@@ -127,6 +127,7 @@ typedef struct {
 
 extern s16 D_801EC814[];          /**< Per-command text id; also the cursor x position (func_801E69EC). */
 extern s16 D_801EC820[];          /**< Sort popup option text ids, terminated by -1. */
+extern Unk40 D_801EC830[];
 extern BattleCharData D_801EC9F0; /**< Stats of the character on screen, recomputed by func_801F537C. */
 extern BattleCharData D_801ECBC0; /**< Stats of the exchange partner. */
 extern BattleCharData D_801ECD90; /**< Stats of the character sliding out, drawn during a switch. */

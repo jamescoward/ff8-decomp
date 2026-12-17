@@ -19,6 +19,7 @@
 #define FUNC_801E6F54_UNK_4 4
 #define ROW_HEIGHT 13
 #define MAX_MAGIC_STOCK 100
+#define FUNC_801E64FC_UNK_64 64
 
 
 
@@ -388,7 +389,57 @@ INCLUDE_ASM("asm/ovl/menumgc/nonmatchings/menumgc", func_801E6058);
 
 INCLUDE_ASM("asm/ovl/menumgc/nonmatchings/menumgc", func_801E626C);
 
-INCLUDE_ASM("asm/ovl/menumgc/nonmatchings/menumgc", func_801E64FC);
+s32 func_801E64FC(s32 arg0, s32 arg1) {
+    u8 buf[FUNC_801E64FC_UNK_64];
+    u8 *orderTable; // indexing it with orderTable[i] in the last loop doesn't match
+    /**
+     * Steps through the slots one byte at a time: magicId, then quantity.
+     * A MagicSlot pointer (slot->magicId, slot->quantity, slot++) and magic[i]
+     * both compile to offsets 0 and 1 with one step of 2, where the original
+     * steps by 1 twice.
+     */
+    u8 *p;
+    s32 i;
+    Unk40 *orders = D_801EC830;
+
+    orderTable = orders[arg1].unk00;
+    if (orderTable[0] == 0) {
+        return 0;
+    }
+
+    for (i = 0; i < FUNC_801E64FC_UNK_64; i++) {
+        buf[i] = 0;
+    }
+
+    p = &g_gameState.chars[arg0].magic[0].magicId;
+    for (i = 0; i < MAGIC_SLOT_COUNT; i++) {
+        s32 id = *p++;
+        s32 qty = *p++;
+        if (id != 0 && qty != 0) {
+            buf[id] = qty;
+        }
+    }
+
+    p = &g_gameState.chars[arg0].magic[0].magicId;
+    for (i = 0; i < MAGIC_SLOT_COUNT; i++) {
+        *p++ = 0;
+        *p++ = 0;
+    }
+
+    p = &g_gameState.chars[arg0].magic[0].magicId;
+    for (i = 0; i < FUNC_801E64FC_UNK_64; i++) {
+        s32 id = *orderTable++;
+        if (id == 0) {
+            break;
+        }
+        if (buf[id] != 0) {
+            *p++ = id;
+            *p++ = buf[id];
+        }
+    }
+
+    return 1;
+}
 
 /**
  * @brief Look up a magic spell ID for a character's slot.
