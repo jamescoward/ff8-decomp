@@ -110,9 +110,12 @@ typedef struct func_800B4E54_handler {
 #define FUNC_800B8BEC_STRIP_COUNT 10
 #define FUNC_800B8BEC_STRIP_WIDTH 32
 #define FUNC_800B8BEC_STRIP_HEIGHT 216
+#define FUNC_800B8E2C_WIDTH 320
+#define FUNC_800B8E2C_HEIGHT 216
 
 static s32 func_800B9078(func_800B9078_arg0 *arg0);
 static s32 func_800B8BEC(func_800B8BEC_arg0 *arg0);
+static s32 func_800B8E2C(D_800E3DA8_entry *arg0);
 static s32 func_800B4E54(func_800B4E54_arg0 *arg0);
 s32 func_800B4A74(func_800B4E54_handler *arg0);
 s32 func_800B4BAC(func_800B4E54_handler *arg0);
@@ -1789,8 +1792,6 @@ void func_800B86C0(func_800B8798_arg0 *a0, func_800B88A0_arg0 *a1, func_800B8754
 }
 
 
-void func_800B8E2C(s32 arg0);
-
 int func_800B872C(func_800B8798_arg0 *arg0) {
     return func_800B8B60(arg0->unk0, &arg0->unk4);
 }
@@ -2133,7 +2134,40 @@ static s32 func_800B8BEC(func_800B8BEC_arg0 *arg0) {
     return 0;
 }
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object10", func_800B8E2C);
+static s32 func_800B8E2C(D_800E3DA8_entry *arg0) {
+    TILE *prim;
+    s32 level;
+    s32 color;
+
+    level = arg0->unk10 + (((arg0->unk11 - arg0->unk10) * ((arg0->unkC << 12) / arg0->unkE)) >> 12);
+    // D_800FA5F0 keeps the prim list head in a word, which relies on 32-bit pointers.
+    prim = (TILE *)D_800FA5F0;
+    prim->x0 = 0;
+    prim->y0 = 0;
+    /**
+     * The match needs whole-word stores here instead of setTile, setSemiTrans and setRGB0.
+     * The tag word is the TILE length of 3 words with a null link, and the colour word packs
+     * the grey level into r0, g0 and b0 with the semi-transparent TILE code 0x62 on top.
+     */
+    prim->tag = 0x03000000;
+    prim->w = FUNC_800B8E2C_WIDTH;
+    color = level | (level << 8) | (level << 16);
+    // The finished colour word goes back into level. Storing the expression directly doesn't match.
+    level = color | 0x62000000;
+    *(u32 *)&prim->r0 = level;
+    prim->h = FUNC_800B8E2C_HEIGHT;
+    AddPrim(&D_800FA5E8->unk0000[3], prim);
+    prim++;
+    D_800FA5F0 = (s32)prim;
+    if (arg0->unkC < arg0->unkE) {
+        arg0->unkC++;
+        if (arg0->unkC >= arg0->unkE && arg0->unk11 == 0) {
+            D_800E3DA8 = NULL;
+            return 2;
+        }
+    }
+    return 0;
+}
 
 /**
  * @brief Allocate handler for func_800B8BEC and store initial params.
