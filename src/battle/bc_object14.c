@@ -5,6 +5,7 @@
 #include "battle/bc_object8.h"
 #include "battle/bc_object10.h"
 #include "battle/bc_object11.h"
+#include "battle/bc_object12.h"
 #include "battle/bc_object13.h"
 #include "battle/bc_object14.h"
 #include "battle/bc_object16.h"
@@ -146,6 +147,11 @@ typedef struct {
 
 #define FUNC_800C4B78_UNK_193 193U // unsigned so that the modulo is unsigned, which the match needs
 #define FUNC_800C4B78_UNK_256 256
+
+#define FUNC_800C5188_UNK_3 3
+#define FUNC_800C5188_SLOT_UNK_3 3
+#define FUNC_800C5188_UNK_2000 0x2000U // unsigned so that the compare is unsigned, which the match needs
+#define FUNC_800C5188_UNK_16 0x16
 
 #define FUNC_800C550C_MASK_BITS 12
 #define FUNC_800C550C_UNK_280 0x280
@@ -357,7 +363,39 @@ void func_800C4D70(D_800F16A4_Struct *arg0, u8 arg1) {
     }
 }
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object14", func_800C5188);
+void func_800C5188(u8 *arg0) {
+    BattleEffectSlot *slots; // indexing D_800EF2D0 directly does not match
+    BattleEffectSlot *slot;
+    func_800C5758_arg0 *unk84;
+    s32 value;
+
+    if (D_800F02EC == 0 || D_800F02EC == FUNC_800C5188_UNK_3) {
+        return;
+    }
+    if (D_800EF738[0].unk000 == FUNC_800C4A64_UNK_11) {
+        return;
+    }
+    if (D_800EF738[0].unk000 >= FUNC_800C4A64_RANGE_START &&
+        D_800EF738[0].unk000 < FUNC_800C4A64_RANGE_END) {
+        return;
+    }
+    if (D_800F16BB < FUNC_800C5188_SLOT_UNK_3) {
+        slots = D_800EF2D0;
+        slot = &slots[D_800F16BB];
+        if ((slot->flags & BATTLE_SLOT_FLAG_UNK02) &&
+            !(slot->unk8 & (BATTLE_SLOT_UNK8_FLAG_UNK02 | BATTLE_SLOT_UNK8_FLAG_UNK08 |
+                            BATTLE_SLOT_UNK8_FLAG_UNK10)) &&
+            func_80023D04() < FUNC_800C5188_UNK_2000) {
+            func_800C02D4(D_800F16BB, 1 << D_800F16BB);
+            value = func_80023D04() & 1;
+            // unk084 is a byte pointer in the shared slot struct, read here through this file's view
+            unk84 = (func_800C5758_arg0 *)slots[D_800F16BB].unk084;
+            func_800B789C(unk84->unk2C, value | FUNC_800C5188_UNK_16);
+            return;
+        }
+    }
+    func_800C3BE0(arg0);
+}
 
 /**
  * @brief Store a word value to D_800F1B90.
