@@ -302,7 +302,33 @@ s32 func_801E5D14(s32 a0, s32 a1, s32 a2, s32 a3) {
 
 INCLUDE_ASM("asm/ovl/menumgc/nonmatchings/menumgc", func_801E5D64);
 
-INCLUDE_ASM("asm/ovl/menumgc/nonmatchings/menumgc", func_801E5E74);
+s32 func_801E5E74(s32 arg0, s32 arg1) {
+    s32 result = 0;
+    // Walks each MagicSlot one byte at a time (magicId, then quantity). The original steps
+    // the pointer by one byte twice per slot, and indexing magic[] or walking MagicSlot
+    // pointers steps by two at once, so neither matches.
+    u8 *slot = &g_gameState.chars[arg0].magic[0].magicId;
+    s32 i;
+
+    for (i = 0; i < MAGIC_SLOT_COUNT; i++) {
+        s32 spellId = *slot++;
+        s32 qty = *slot++;
+
+        if (spellId != 0 && qty != 0) {
+            s32 moved = func_801F7454(arg1, spellId, qty);
+
+            if (moved != 0) {
+                result = 1;
+            }
+            func_801F75EC(arg0, spellId, moved);
+        }
+    }
+    func_801F1B4C(arg0);
+    func_801F5400(arg0);
+    func_801F1B4C(arg1);
+    func_801F5400(arg1);
+    return result;
+}
 
 INCLUDE_ASM("asm/ovl/menumgc/nonmatchings/menumgc", func_801E5F5C);
 
