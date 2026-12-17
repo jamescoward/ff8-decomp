@@ -10,11 +10,37 @@
 #include "gamestate.h"
 #include "menumain2b.h"
 #include "ui/icon.h"
+#include "snd_sfx.h"
+
+typedef struct {
+    /** 0x00 */ s16 unk0;
+    /** 0x02 */ s16 unk2;
+    /** 0x04 */ s16 unk4;
+    /** 0x06 */ s16 unk6;
+} D_801EC310_Struct;
+
+typedef struct {
+    /** 0x00 */ s32 unk0;
+    /** 0x04 */ u8 pad4[0xC];
+    /** 0x10 */ u16 unk10;
+    /** 0x12 */ u8 pad12[0x12];
+    /** 0x24 */ s16 unk24;
+    /** 0x26 */ u16 unk26;
+    /** 0x28 */ u16 unk28;
+    /** 0x2A */ s16 unk2A;
+    /** 0x2C */ u8 pad2C[0x10];
+    /** 0x3C */ union {
+        s32 word;
+        struct {
+            /** 0x3C */ u16 lo;
+        } half;
+    } unk3C;
+} WorkStruct;
 
 extern u8 D_801ED430[];
 extern s16 D_801ED630;
 extern s16 D_801EC410;
-extern u8 D_801EC310[];
+extern D_801EC310_Struct D_801EC310[];
 extern u8 D_801EC420[];
 extern u16 D_801EC412;
 extern u16 D_801EC414;
@@ -24,9 +50,11 @@ extern u8 D_801E8310[];
 extern s16 D_801ED420;
 extern s16 D_801ED422;
 
-void func_801E5A10(void *);
+s32 pollCdReadStatus(void); // overlay.h breaks func_801E696C's match: loadSubOverlay rejects D_801EC420
+static s32 func_801E6474(s32 a0);
+static void func_801E64B0(s32 a0);
 extern s8 D_801E6B0C;
-extern s8 D_801E6B10[];
+extern u8 D_801E6B10[];
 
 /** @brief Look up string @p a0 in menu text category 0xD. */
 u8 *func_801E5800(s32 a0) {
@@ -196,7 +224,189 @@ void func_801E597C(s32 a0) {
     D_801EC410 = func_801E6018(buf + 1, (s32)D_801E8310, (s32)D_801EC310);
 }
 
-INCLUDE_ASM("asm/ovl/menutips/nonmatchings/menutips", func_801E5A10);
+void func_801E5A10(WorkStruct *work) {
+    u16 inputRepeat = g_menuDisplayCfg.inputRepeat;
+    u16 inputNew = g_menuDisplayCfg.inputNew;
+    u16 *statePtr = &work->unk10; // The match needs the state stores through this pointer.
+
+    switch (work->unk10) {
+    case 0:
+        work->unk24 = 0;
+        work->unk26 = 0;
+        *statePtr = 1;
+        break;
+    case 1:
+        if (pollCdReadStatus() == 0) {
+            *statePtr = 2;
+        }
+        break;
+    case 2:
+        func_801E64B0(0);
+        *statePtr = 3;
+        break;
+    case 3:
+        if (pollCdReadStatus() == 0) {
+            *statePtr = 4;
+        }
+        break;
+    case 4:
+        func_801E597C(0);
+        work->unk2A = 1;
+        *statePtr = 5;
+        break;
+    case 5:
+        work->unk24 += 0x100;
+        work->unk26 += 0x100;
+        if (work->unk24 >= 0x1000) {
+            work->unk24 = 0x1000;
+            work->unk26 = 0x1000;
+            *statePtr = 6;
+        }
+        func_801E590C(1, 0);
+        break;
+    case 6:
+        *statePtr = 7;
+        // fall through
+    case 7:
+        if (D_801EC410 != 0) {
+            D_801E6B10[work->unk28] = func_801F6768(inputRepeat, D_801EC410, D_801E6B10[work->unk28]);
+        }
+        func_801E590C(1, D_801E6B10[work->unk28]);
+        if (inputNew & PADRdown) {
+            if (D_801EC410 != 0) {
+                sendSpuCommand(2);
+                *statePtr = 8;
+            }
+        }
+        if (inputNew & PADRup) {
+            sendSpuCommand(3);
+            *statePtr = 12;
+        }
+        if (inputNew & PADLright) {
+            if (D_801EC416 != 0xFFFF) {
+                sendSpuCommand(2);
+                *statePtr = 16;
+            }
+        }
+        if (inputNew & PADLleft) {
+            if (D_801EC414 != 0xFFFF) {
+                sendSpuCommand(2);
+                *statePtr = 14;
+            }
+        }
+        if (inputNew & PADRleft) {
+            work->unk3C.word = func_801E58C0();
+            if (work->unk3C.word >= 0) {
+                sendSpuCommand(2);
+                *statePtr = 10;
+            } else {
+                sendSpuCommand(5);
+            }
+        }
+        break;
+    case 8:
+        func_801E64B0(D_801EC310[D_801E6B10[work->unk28]].unk4);
+        func_801E582C(work->unk28, D_801E6B10[work->unk28]);
+        func_801E590C(1, D_801E6B10[work->unk28]);
+        *statePtr = 9;
+        break;
+    case 9:
+        if (func_801E6474(D_801EC310[D_801E6B10[work->unk28]].unk4) != 0) {
+            s32 tmp = D_801EC310[D_801E6B10[work->unk28]].unk4;
+            func_801E597C(tmp);
+            work->unk28 = tmp;
+            *statePtr = 6;
+        }
+        func_801E590C(1, D_801E6B10[work->unk28]);
+        break;
+    case 10:
+        func_801E64B0(work->unk3C.half.lo);
+        func_801E590C(1, D_801E6B10[work->unk28]);
+        *statePtr = 11;
+        break;
+    case 11:
+        if (func_801E6474(work->unk3C.half.lo) != 0) {
+            s32 tmp = work->unk3C.half.lo;
+            func_801E597C(tmp);
+            work->unk28 = tmp;
+            // The original loads the whole high halfword; a s16 field here compiles to a byte load.
+            D_801E6B10[work->unk28] = work->unk3C.word >> 16;
+            *statePtr = 6;
+        }
+        func_801E590C(1, D_801E6B10[work->unk28]);
+        break;
+    case 12:
+        if (D_801EC412 == 0xFFFF) {
+            *statePtr = 18;
+        } else {
+            func_801E582C(work->unk28, D_801E6B10[work->unk28]);
+            func_801E64B0(D_801EC412);
+            *statePtr = 13;
+        }
+        func_801E590C(1, D_801E6B10[work->unk28]);
+        break;
+    case 13:
+        if (func_801E6474(D_801EC412) != 0) {
+            work->unk28 = D_801EC412;
+            func_801E597C(D_801EC412);
+            *statePtr = 6;
+        }
+        func_801E590C(1, D_801E6B10[work->unk28]);
+        break;
+    case 14:
+        func_801E582C(work->unk28, D_801E6B10[work->unk28]);
+        func_801E64B0(D_801EC414);
+        *statePtr = 15;
+        func_801E590C(1, D_801E6B10[work->unk28]);
+        break;
+    case 15:
+        if (func_801E6474(D_801EC414) != 0) {
+            work->unk28 = D_801EC414;
+            func_801E597C(D_801EC414);
+            *statePtr = 6;
+        }
+        func_801E590C(1, D_801E6B10[work->unk28]);
+        break;
+    case 16:
+        func_801E582C(work->unk28, D_801E6B10[work->unk28]);
+        func_801E64B0(D_801EC416);
+        *statePtr = 17;
+        func_801E590C(1, D_801E6B10[work->unk28]);
+        break;
+    case 17:
+        if (func_801E6474(D_801EC416) != 0) {
+            work->unk28 = D_801EC416;
+            func_801E597C(D_801EC416);
+            *statePtr = 6;
+        }
+        func_801E590C(1, D_801E6B10[work->unk28]);
+        break;
+    case 18:
+        *statePtr = 19;
+        // fall through
+    case 19:
+        work->unk24 -= 0x100;
+        work->unk26 -= 0x100;
+        if (work->unk24 <= 0) {
+            work->unk24 = 0;
+            *statePtr = 20;
+        }
+        func_801E590C(1, D_801E6B10[work->unk28]);
+        break;
+    case 20:
+        if (pollCdReadStatus() == 0) {
+            *statePtr = 21;
+        }
+        break;
+    case 21:
+        func_801F18FC(&work->unk0);
+        func_801F0BB0();
+        break;
+    }
+    setTextBrightness(work->unk24);
+    func_801F1DB0(work->unk24);
+    func_801F0948(work->unk24);
+}
 
 /**
  * Number display format parameters, returned by getMenuString.
@@ -300,7 +510,7 @@ INCLUDE_ASM("asm/ovl/menutips/nonmatchings/menutips", func_801E6018);
  *
  * @return 1 if tips system was not ready (selection saved), 0 otherwise.
  */
-s32 func_801E6474(void) {
+static s32 func_801E6474(s32 a0) {
     if (pollCdReadStatus() == 0) {
         D_801ED420 = D_801ED422;
         return 1;
@@ -318,7 +528,7 @@ s32 func_801E6474(void) {
  *
  * @param a0 Page index into the tips entry table.
  */
-void func_801E64B0(s32 a0) {
+static void func_801E64B0(s32 a0) {
     s32 base = (s32)D_801EC420;
     u16 *entry;
     u16 id;
@@ -534,14 +744,6 @@ u8 func_801E688C(void) {
         return temp_v0_2->value2D;
     }
 }
-
-typedef struct {
-    u8 pad00[0x24];
-    s16 unk24;
-    s16 unk26;
-    s16 unk28;
-    s16 unk2A;
-} WorkStruct;
 
 /**
  * @brief Initialize the tips overlay state and kick off the work loop.
