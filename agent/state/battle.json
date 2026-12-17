@@ -3346,7 +3346,7 @@
   "updated": "2026-12-16"
  },
  "asm/ovl/battle/nonmatchings/bc_object6/func_800ACF84": {
-  "attempts": 4,
+  "attempts": 5,
   "best_diff": 84,
   "hint_rounds": [
    {
@@ -3360,16 +3360,23 @@
     "best_before": 0,
     "date": "2026-12-15",
     "status": "stuck"
+   },
+   {
+    "best_after": 84,
+    "best_before": 84,
+    "date": "2026-12-17",
+    "status": "skipped"
    }
   ],
-  "model": "opus",
+  "model": "fable",
   "notes": [
    "The function now matches, but the three lint errors remain: bc_object6.c still declares func_800B0754, func_800B1C3C and func_800B1C68 itself. Including bc_object9.h makes the battle overlay mismatch in func_800ADC48 (the u16 prototype of func_800B0F7C adds an andi there; four rewrites of that statement did not rematch) and adds 7 warnings in older functions, so I left the file-scope prototypes in with a comment.",
    "Not stuck. The four -Wreturn-type findings are in older functions (func_8009B270, func_8009B390, func_800B0F9C, func_800B1050) that the original binary really does leave without setting a return value: the two loops fall out with no result when nothing is found, and the two switches have no default path. I added a comment saying so on each flagged line instead of changing the code.",
-   "The match is where the last round left it: the instructions are the same, but 84 registers are swapped (arg0 s0/s1, the AI-section pointers s2/s3/s4, the entity pointer s1/s2). This round I fixed the lint error and did not try for the match again. equiv.py still reports a difference, and C cannot remove it (see notes)."
+   "The match is where the last round left it: the instructions are the same, but 84 registers are swapped (arg0 s0/s1, the AI-section pointers s2/s3/s4, the entity pointer s1/s2). This round I fixed the lint error and did not try for the match again. equiv.py still reports a difference, and C cannot remove it (see notes).",
+   "for a person: blocked in round 1: The C is complete and in src/ in the guarded NON_MATCHING form, but equiv.py reports DIFF (166/178 trials agree) and no C can remove it. When arg0 < 3 and arg1 is 0, 1 or 4, the original passes func_800AB9B4 values built from $s0, $s3, $s4 and $s5, which it only sets when arg0 >= 3, so it reads whatever the caller left there. All 12 differing trials are this case. The 84 differing instructions are register choice only (arg0 in s0 instead of s1, the three AI-section pointers and the entity pointer permuted). A person has to decide: accept the difference in config/portability/equiv.txt (it is also `weak`: \"30% of the original's instructions ran, 20% in 5 or more trials\"), or allow a cast-only pointer for a further match attempt. The allocator dump suggests the original reuses one pointer for the AI offset base, the entity at D_800ED148 + arg0 * 0xD0 and D_800ED148 itself; one trial of that shape with a cast-only pointer made the diff worse (108) and still left arg0 in s0, so I dropped it."
   ],
-  "status": "stuck",
-  "updated": "2026-12-15"
+  "status": "skipped",
+  "updated": "2026-12-17"
  },
  "asm/ovl/battle/nonmatchings/bc_object7/func_800AFB5C": {
   "attempts": 1,
