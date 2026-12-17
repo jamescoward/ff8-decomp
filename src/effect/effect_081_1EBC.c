@@ -1,5 +1,12 @@
 #include "common.h"
 #include "effect/effect_081_1EBC.h"
+#include "effect/lib/entity.h"
+
+void func_801A251C(EffectEntity *entity);
+
+void func_801A2260(EffectEntity *entity);
+
+void func_801A2218(EffectEntity *entity);
 
 s32 func_801A25E8(s32 arg0);
 
@@ -13,10 +20,26 @@ INCLUDE_ASM("asm/ovl/effect_081/nonmatchings/effect_081_1EBC", func_801A2218);
 
 INCLUDE_ASM("asm/ovl/effect_081/nonmatchings/effect_081_1EBC", func_801A2260);
 
-void func_801A251C(void) {
+void func_801A251C(EffectEntity *entity) {
 }
 
-INCLUDE_ASM("asm/ovl/effect_081/nonmatchings/effect_081_1EBC", func_801A2524);
+s32 func_801A2524(EffectEntity *entity) {
+    EffectHandler handlers[3] = { func_801A2218, func_801A2260, func_801A251C };
+
+    handlers[entity->pc](entity);
+    if (D_801D6390 == 0) {
+        entity->unk038.vz++;
+    }
+    entity->unk024++;
+    if (entity->flags & EFFECT_FLAG_STOP) {
+        if (entity->wait != 0) {
+            return 0;
+        }
+        effectReleaseWait(entity);
+        return 2;
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/ovl/effect_081/nonmatchings/effect_081_1EBC", func_801A25E8);
 

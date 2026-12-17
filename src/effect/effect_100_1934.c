@@ -3,6 +3,15 @@
  * @brief ChocoBocle
  */
 #include "common.h"
+#include "effect.h"
+#include "effect/lib/entity.h"
+#include "effect/effect_100_1934.h"
+
+void func_80191D20(EffectEntity *entity);
+
+void func_80191CC4(EffectEntity *entity);
+
+void func_80191C90(EffectEntity *entity);
 
 INCLUDE_ASM("asm/ovl/effect_100/nonmatchings/effect_100_1934", func_80191934);
 
@@ -14,10 +23,23 @@ INCLUDE_ASM("asm/ovl/effect_100/nonmatchings/effect_100_1934", func_80191C90);
 
 INCLUDE_ASM("asm/ovl/effect_100/nonmatchings/effect_100_1934", func_80191CC4);
 
-void func_80191D20(void) {
+void func_80191D20(EffectEntity *entity) {
 }
 
-INCLUDE_ASM("asm/ovl/effect_100/nonmatchings/effect_100_1934", func_80191D28);
+s32 func_80191D28(EffectEntity *entity) {
+    EffectHandler handlers[3] = { func_80191C90, func_80191CC4, func_80191D20 };
+
+    handlers[entity->pc](entity);
+    entity->unk024++;
+    if (entity->flags & EFFECT_FLAG_STOP) {
+        if (entity->wait != 0) {
+            return 0;
+        }
+        effectReleaseWait(entity);
+        return 2;
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/ovl/effect_100/nonmatchings/effect_100_1934", func_80191DC8);
 

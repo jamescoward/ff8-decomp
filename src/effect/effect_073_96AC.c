@@ -7,6 +7,16 @@
 #include "effect.h"
 #include "effect/lib/entity.h"
 
+static s32 func_801A9CB0(EffectEntity *entity);
+
+s32 func_801A9FB8(EffectEntity *entity);
+
+void func_801A9CA8(EffectEntity *entity);
+
+void func_801A9C4C(EffectEntity *entity);
+
+void func_801A9C34(EffectEntity *entity);
+
 void func_801A9DF4(EffectEntity *entity);
 
 static void func_801A9DAC(EffectEntity *entity);
@@ -66,10 +76,23 @@ INCLUDE_ASM("asm/ovl/effect_073/nonmatchings/effect_073_96AC", func_801A9C34);
 
 INCLUDE_ASM("asm/ovl/effect_073/nonmatchings/effect_073_96AC", func_801A9C4C);
 
-void func_801A9CA8(void) {
+void func_801A9CA8(EffectEntity *entity) {
 }
 
-INCLUDE_ASM("asm/ovl/effect_073/nonmatchings/effect_073_96AC", func_801A9CB0);
+static s32 func_801A9CB0(EffectEntity *entity) {
+    EffectHandler handlers[3] = { func_801A9C34, func_801A9C4C, func_801A9CA8 };
+
+    handlers[entity->pc](entity);
+    entity->unk024++;
+    if (entity->flags & EFFECT_FLAG_STOP) {
+        if (entity->wait != 0) {
+            return 0;
+        }
+        effectReleaseWait(entity);
+        return 2;
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/ovl/effect_073/nonmatchings/effect_073_96AC", func_801A9D50);
 
@@ -130,11 +153,21 @@ static void func_801AA0A8(EffectEntity *entity) {
 
 INCLUDE_ASM("asm/ovl/effect_073/nonmatchings/effect_073_96AC", func_801AA0BC);
 
-INCLUDE_ASM("asm/ovl/effect_073/nonmatchings/effect_073_96AC", func_801AA19C);
+static void func_801AA19C(EffectEntity *entity) {
+    entity->unk063 = 1;
+    effectSpawnTask(&D_801D5DB4, func_801A9FB8, 0x58, entity);
+    entity->pc++;
+}
 
 INCLUDE_ASM("asm/ovl/effect_073/nonmatchings/effect_073_96AC", func_801AA1F4);
 
-INCLUDE_ASM("asm/ovl/effect_073/nonmatchings/effect_073_96AC", func_801AA258);
+static void func_801AA258(EffectEntity *entity) {
+
+    if (--*(s16 *)entity->unk060 <= 0) {
+        effectSpawnTask(&D_801D5064, func_801A9CB0, 0x40, entity);
+        entity->pc++;
+    }
+}
 
 static void func_801AA2C0(EffectEntity *entity) {
     if (entity->unk05E == 0) {
