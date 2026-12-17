@@ -9,6 +9,16 @@
   "status": "matched",
   "updated": "2026-11-28"
  },
+ "asm/ovl/battle/nonmatchings/bc_object10/func_800B4A74": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "It is a step function that func_800B853C is given, and each call runs one stage picked by arg0->unkD. Stage 0 waits until func_800C5A94(0x101A, 0x40) returns 0, then moves on to stage 1. Stage 1 sets bit 0x80 in D_800EEC5C and advances. Stage 2 calls func_800C4900(0x15, 0, 0x80), then goes through the first three D_800EF2D0 slots: for each one with flag 0x2 set and none of the unk8 bits 0x101A set, it calls func_800B5C10(slot, unk8 & 0x400) and func_800C2AB0(slot, 0x11). It then sets arg0->unk10->unk1 to 0xFF and returns 2. Every other call returns 0."
+  ],
+  "status": "matched",
+  "updated": "2026-12-17"
+ },
  "asm/ovl/battle/nonmatchings/bc_object10/func_800B4BAC": {
   "attempts": 2,
   "best_diff": 80,
