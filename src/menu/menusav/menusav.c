@@ -406,6 +406,7 @@ static s32 func_801E7A84(func_801E7BE8_arg0 *a0, func_801E7BE8_D_801D1000 *a1);
 static D_801EBD5C_Entry *func_801E7B40(s32 a0);
 static void func_801E7BE8(func_801E7BE8_arg0 *arg0);
 static void func_801EB890(void);
+static s32 func_801EB334(s32 a0);
 s32 readCardCreate(s32, char *, void *, s32, s32);
 s32 func_801E760C(func_801E7BE8_arg0 *);
 s32 func_801E76C4(func_801E7BE8_arg0 *, func_801E7BE8_D_801D1000 *);
@@ -4361,7 +4362,48 @@ s32 func_801EB2E4(void) {
     return (buf[7] << 8) + (buf[8] << 4) + buf[9];
 }
 
-INCLUDE_ASM("asm/ovl/menusav/nonmatchings/menusav", func_801EB334); /* 0xD4 */
+static s32 func_801EB334(s32 a0) {
+    u8 buf[16];
+    u8 *p; // reading buf through a pointer is needed for the match
+    s32 hundreds;
+    s32 tens;
+    s32 ones;
+    s32 number;
+    s32 res;
+
+    p = buf;
+    func_801EB1AC(a0, p, 0);
+    tens = p[6];
+    ones = p[7];
+    hundreds = p[5];
+    number = ones + tens * 10 + hundreds * 100;
+    res = 6;
+    if (ones == 7) {
+        res = 5;
+        if (tens == ones) {
+            res = 4;
+        }
+    }
+    if (ones + tens == 0) {
+        res = 3;
+    }
+    if (ones == tens && hundreds == tens) {
+        res = 2;
+    }
+    if (number == 0) {
+        res = 1;
+    }
+    if (number == 777) {
+        res = 1;
+    }
+    if (number == 8) {
+        res = 1;
+    }
+    if (number == 211) {
+        res = 0;
+    }
+    return res;
+}
 
 /**
  * @brief Look up save icon display value from table.
