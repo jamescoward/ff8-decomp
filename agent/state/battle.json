@@ -436,6 +436,16 @@
   "status": "matched",
   "updated": "2026-12-16"
  },
+ "asm/ovl/battle/nonmatchings/bc_object10/func_800B8E2C": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "fable",
+  "notes": [
+   "Each call it queues one semi-transparent 320x216 TILE at the screen origin into the battle graphics context, with a grey level interpolated between the entry's unk10 and unk11 bytes by unkC / unkE. It then advances unkC while it is below unkE; on the call where unkC reaches unkE with unk11 equal to 0 it clears D_800E3DA8 and returns 2, and otherwise it returns 0."
+  ],
+  "status": "matched",
+  "updated": "2026-12-17"
+ },
  "asm/ovl/battle/nonmatchings/bc_object10/func_800B8FE4": {
   "attempts": 1,
   "best_diff": 0,
