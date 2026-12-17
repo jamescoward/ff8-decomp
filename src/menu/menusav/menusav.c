@@ -300,6 +300,11 @@ typedef struct {
 #define FUNC_801E7BE8_UNK45_FLAG_1 (1 << 1)
 #define CHOCOBO_WORLD_FLAG_2 (1 << 2)
 
+#define FUNC_801EB890_MUL 9U
+#define FUNC_801EB890_SHIFT 7
+#define FUNC_801EB890_SCALE 10
+#define FUNC_801EB890_BIAS 0x200
+
 #define FUNC_801E700C_BOX_PADDING 14 // added to a label's text width to get its box width
 #define FUNC_801E700C_SCREEN_WIDTH 384
 #define FUNC_801E700C_HALF_WIDTH (FUNC_801E700C_SCREEN_WIDTH / 2)
@@ -398,6 +403,7 @@ static void func_801E7B18(s32 a0);
 static s32 func_801E7A84(func_801E7BE8_arg0 *a0, func_801E7BE8_D_801D1000 *a1);
 static D_801EBD5C_Entry *func_801E7B40(s32 a0);
 static void func_801E7BE8(func_801E7BE8_arg0 *arg0);
+static void func_801EB890(void);
 s32 readCardCreate(s32, char *, void *, s32, s32);
 s32 func_801E760C(func_801E7BE8_arg0 *);
 s32 func_801E76C4(func_801E7BE8_arg0 *, func_801E7BE8_D_801D1000 *);
@@ -4411,7 +4417,20 @@ void func_801EB850(void) {
  * and stores at offsets 0x03, 0x10, 0x12, 0x32 in the save data.
  * Finally calls func_801EB850 to update checksum.
  */
-INCLUDE_ASM("asm/ovl/menusav/nonmatchings/menusav", func_801EB890); /* 0x98 */
+static void func_801EB890(void) {
+    ChocoboWorldData *chocobo = getChocoboWorldPtr();
+
+    chocobo->maxHp = func_801EB408(chocobo->level, chocobo->rank);
+    // The split assignments are needed for the match: the fields are stored and reloaded around the calls.
+    chocobo->unk10 = (func_801EB0B8() & 0xFF) * FUNC_801EB890_MUL >> FUNC_801EB890_SHIFT;
+    chocobo->unk12 = (func_801EB0B8() & 0xFF) * FUNC_801EB890_MUL >> FUNC_801EB890_SHIFT;
+    chocobo->unk10 <<= FUNC_801EB890_SCALE;
+    chocobo->unk12 <<= FUNC_801EB890_SCALE;
+    chocobo->unk32 = 0;
+    chocobo->unk10 += FUNC_801EB890_BIAS;
+    chocobo->unk12 += FUNC_801EB890_BIAS;
+    func_801EB850();
+}
 
 /**
  * @brief Initialize save data structure with default values.
