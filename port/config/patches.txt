@@ -26,6 +26,13 @@ src/btl_transition.c | rand();\n    __asm__ volatile ("li $7, 0x801F5000\\n"\n  
 src/btl_transition.c | __asm__ volatile ("ori $2, $0, " #n "; sb $2, 3(%0)" : : "r"(p) : "$2") | (((u8 *)(p))[3] = (n)) | 1
 src/btl_transition.c | __asm__ volatile ("lui $3, 0xE100; ori $2, $0, 7; ori $3, $3, 0x220; sb $2, 3(%0); sw $3, 0x1C(%0)" \\\n                      : : "r"(p) : "$2", "$3") | (((u8 *)(p))[3] = 7, *(u32 *)((u8 *)(p) + 0x1C) = 0xE1000220) | 1
 
+# The battle stage overlay loads at 0x8013E000, and the battle passes its entry point's address
+# as the load's destination and as the start of a buffer that reuses the stage's memory. In the
+# port the function's name is a native trampoline, so these take the PS1 address in psx_ram
+# (docs/port-requests.md R24).
+src/battle/bc_object10.c | func_800C5304(entry->unk8, func_8013E000); | func_800C5304(entry->unk8, (void *)PSX_ADDR(0x8013E000)); | 1
+src/battle/bc_object10.c | D_800F082C = (u8 *)func_8013E000; | D_800F082C = (u8 *)PSX_ADDR(0x8013E000); | 1
+
 # Called before its definition with no prototype in scope, so a modern compiler takes the
 # implicit int declaration and then rejects the s16 definition.
 src/battle/bc_object1.c | #include "battle/bc_object1.h"\n | #include "battle/bc_object1.h"\ns16 func_8009B3D0(void *arg0);\n | 1
