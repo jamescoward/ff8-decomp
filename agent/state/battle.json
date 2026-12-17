@@ -3392,6 +3392,16 @@
   "status": "nonmatching",
   "updated": "2026-12-03"
  },
+ "asm/ovl/battle/nonmatchings/bc_object21/func_800E0214": {
+  "attempts": 1,
+  "best_diff": 73,
+  "model": "opus",
+  "notes": [
+   "If scratchpad byte 0x21 is set and D_801032A0.unk18 is negative, it first clears unk18. When unk18 is non-zero, it calls func_800DBCBC, writes a fixed position (26, 152) and several D_801032A0 fields into the scratchpad (with the absolute value of unk18 at 0x30), and draws the extra func_800DEC6C layer when unk30 is set. It then calls func_800DED4C with func_800E01C8 and either func_800DFF80 (when D_801032A0.unk16 < 3) or func_800E0084 as the row callback, and returns the primitive pointer. Its only caller is func_800E0478, which takes its address; it is the twin of bc_object18's func_800D69BC."
+  ],
+  "status": "nonmatching",
+  "updated": "2026-12-17"
+ },
  "asm/ovl/battle/nonmatchings/bc_object21/func_800E0370": {
   "attempts": 0,
   "model": "deepseek-v4.1-flash",
