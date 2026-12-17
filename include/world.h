@@ -250,7 +250,6 @@ extern D_800C5C44_Struct D_800C5C44[];
 extern D_800C5C44_Struct D_800C5D44;
 extern D_800C5C44_Struct D_800C5D4C;
 extern s32 D_800C97A4;
-extern s32 D_800C9878;
 extern s16 D_800C987C;
 extern u8  D_800D23D8[];
 extern s32 D_800DCB48;
@@ -364,6 +363,11 @@ extern WorldPos       D_800D23C0;        /**< Composed camera/world position out
 extern u8             D_800D2440;        /**< Scatter key (5 bits). */
 extern SlotEntry      D_800DBFB8[];       /**< Battle/world slot table (stride 0x28). */
 extern VECTOR D_800DBF48;
+extern VECTOR D_800DCB08;
+extern VECTOR D_800DCB18;
+extern VECTOR D_800DCB28;
+extern VECTOR D_800DCB38;
+extern VECTOR D_800DD670;
 
 /**
  * @brief Struct view over @c D_800D23D8 (world-state flag buffer).
@@ -505,10 +509,19 @@ typedef struct {
  */
 typedef struct {
     /* 0x00 */ s16 time;
-    /* 0x02 */ u8 pad02[0x1E];
+    /* 0x02 */ u8 pad02[0x02];
+    /* 0x04 */ s8 unk4;
+    /* 0x05 */ u8 pad05[0x1B];
 } KeyframeNode;                      /* 0x20 bytes */
 
+// Values of KeyframeNode.unk4
+#define KEYFRAME_NODE_UNK4_1 1
+#define KEYFRAME_NODE_UNK4_2 2
+#define KEYFRAME_NODE_UNK4_3 3
+
 extern ActorRecord D_800DD6A8[];
+extern KeyframeNode *D_800C5D58;
+extern KeyframeNode *D_800C9878;
 
 /**
  * @brief Slot in the 64-entry world-particle pool at @c D_800D9CB0.

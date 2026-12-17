@@ -7,6 +7,8 @@
 #include "world/we_object3.h"
 #include "world/we_object9.h"
 #include "world/we_object1.h"
+#include "world/we_object5.h"
+#include "world/we_object10.h"
 
 /* ActorRecord now lives in world.h (shared across world TUs). */
 
@@ -326,7 +328,75 @@ s32 func_800B5ADC(s32 arg0, SVECTOR *arg1, u16 *arg2, s32 arg3) {
     return result;
 }
 
-INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object7", func_800B5C60);
+void func_800B5C60(KeyframeNode *arg0, s16 arg1, MATRIX *arg2, SVECTOR *arg3,
+                   SVECTOR *arg4, SVECTOR *arg5, ActorRecord *arg6) {
+    KeyframeNode *node;
+    KeyframeNode *next;
+    s32 mode;
+    s16 t;
+    s16 angle;
+    VECTOR va;
+    MATRIX mat;
+    SVECTOR angles;
+    SVECTOR offset;
+    SVECTOR rot;
+    VECTOR vb;
+
+    node = func_800B674C(arg0, arg1, &t, arg6);
+    if (arg1 == 0 || D_800C5D58 != node) {
+        func_800ACA70(&D_800DCB28, arg2);
+        func_800ACBD0(&D_800DCB38, arg4);
+        if (arg1 == 0) {
+            D_800DCB08 = D_800DCB28;
+            D_800DCB18 = D_800DCB38;
+        }
+    }
+
+    angle = func_800A5DC8(D_800C9868.vx, D_800C9868.vy);
+
+    func_800B6034(&va, node, arg6);
+    mode = node->unk4;
+    if (mode == KEYFRAME_NODE_UNK4_1) {
+        next = node + 1;
+        func_800B6034(&vb, next, arg6);
+        func_800BE4D8(&vb, &va, t, &D_800DD670);
+    } else if (mode == KEYFRAME_NODE_UNK4_2) {
+        D_800DD670 = va;
+    } else if (mode == KEYFRAME_NODE_UNK4_3) {
+        func_800BE4D8(&va, &D_800DCB28, t, &D_800DD670);
+    }
+
+    func_800B63C0(&va, node, arg6);
+    mode = node->unk4;
+    if (mode == KEYFRAME_NODE_UNK4_1) {
+        next = node + 1;
+        func_800B63C0(&vb, next, arg6);
+        func_800BE4D8(&vb, &va, t, &D_800DD658);
+    } else if (mode == KEYFRAME_NODE_UNK4_2) {
+        D_800DD658 = va;
+    } else if (mode == KEYFRAME_NODE_UNK4_3) {
+        func_800BE4D8(&va, &D_800DCB38, t, &D_800DD658);
+    }
+
+    func_800AC778(&D_800DD670, &D_800DD658, angle, &mat, &angles, &offset, &rot);
+
+    if (arg2 != NULL) {
+        *arg2 = mat;
+    }
+    if (arg3 != NULL) {
+        *arg3 = angles;
+    }
+    if (arg5 != NULL) {
+        *arg5 = offset;
+    }
+    if (arg4 != NULL) {
+        *arg4 = rot;
+    }
+
+    D_800C5D58 = node;
+    D_800DCB08 = D_800DD670;
+    D_800DCB18 = D_800DD658;
+}
 
 INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object7", func_800B6034);
 
@@ -450,14 +520,14 @@ void func_800B7240(s32 v) {
     s32 idx;
 
     D_800C987C = 0;
-    D_800C9878 = 0;
+    D_800C9878 = NULL;
     // Each branch repeats the lookup and count; a shared path does not generate the same code.
     if (D_800D23D8[0] == 1 || D_800D23D8[0] == 2) {
         base = D_800C976C;
         list = (s32 *)(base + ((s32 *)base)[v]);
         for (count = 0; list[count] != 0; count++);
         if (count != 0) {
-            D_800C9878 = (s32)(base + list[func_8009CC3C() % count]); // the original stores this pointer in an s32
+            D_800C9878 = (KeyframeNode *)(base + list[func_8009CC3C() % count]); // the list holds byte offsets into the keyframe file
         }
     } else if (D_800D23D8[0] == 3 || D_800D23D8[0] == 4) {
         base = D_800C976C;
@@ -474,7 +544,7 @@ void func_800B7240(s32 v) {
         list = (s32 *)(base + ((s32 *)base)[idx]);
         for (count = 0; list[count] != 0; count++);
         if (count != 0) {
-            D_800C9878 = (s32)(base + list[func_8009CC3C() % count]); // the original stores this pointer in an s32
+            D_800C9878 = (KeyframeNode *)(base + list[func_8009CC3C() % count]); // the list holds byte offsets into the keyframe file
         }
     }
 }

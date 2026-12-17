@@ -33,4 +33,11 @@ extern s32 func_800B5ADC(s32 arg0, SVECTOR *arg1, u16 *arg2, s32 arg3);
 extern void func_800B7178(void);
 extern s32 func_800B85DC(s16 *out);
 
+extern KeyframeNode *func_800B674C(KeyframeNode *arg0, s16 arg1, s16 *arg2,
+                                   ActorRecord *arg3);
+extern void func_800B6034(VECTOR *arg0, KeyframeNode *arg1, ActorRecord *arg2);
+extern void func_800B63C0(VECTOR *arg0, KeyframeNode *arg1, ActorRecord *arg2);
+extern void func_800B5C60(KeyframeNode *arg0, s16 arg1, MATRIX *arg2, SVECTOR *arg3,
+                          SVECTOR *arg4, SVECTOR *arg5, ActorRecord *arg6);
+
 #endif /* WORLD_WE_OBJECT7_H */
