@@ -492,7 +492,39 @@ s32 func_800B49D8(func_800B49D8_arg0 *arg0) {
     return 2;
 }
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object10", func_800B4A74);
+s32 func_800B4A74(func_800B4E54_handler *arg0) {
+    BattleEffectSlot *slot;
+    s32 unk8;
+    s32 i;
+
+    switch (arg0->unkD) {
+    case 0:
+        if (func_800C5A94(0x101A, 0x40) != 0) {
+            break;
+        }
+        arg0->unkD++;
+    case 1:
+        D_800EEC5C |= BATTLE_STATE_UNK080;
+        arg0->unkD++;
+        break;
+    case 2:
+        func_800C4900(0x15, 0, 0x80);
+        for (i = 0; i < FUNC_800B4BAC_SLOT_COUNT; i++) {
+            slot = &D_800EF2D0[i];
+            if (slot->flags & BATTLE_SLOT_FLAG_UNK02) {
+                unk8 = slot->unk8;
+                if (!(unk8 & (BATTLE_SLOT_UNK8_FLAG_UNK02 | BATTLE_SLOT_UNK8_FLAG_UNK08 | BATTLE_SLOT_UNK8_FLAG_UNK10 |
+                              BATTLE_SLOT_UNK8_FLAG_UNK1000))) {
+                    func_800B5C10(slot, unk8 & BATTLE_SLOT_UNK8_FLAG_UNK400);
+                    func_800C2AB0(slot, 0x11);
+                }
+            }
+        }
+        arg0->unk10->unk1 = 0xFF;
+        return 2;
+    }
+    return 0;
+}
 
 #ifdef NON_MATCHING
 s32 func_800B4BAC(func_800B4E54_handler *arg0) {
