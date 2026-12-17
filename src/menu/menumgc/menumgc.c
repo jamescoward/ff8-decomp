@@ -36,7 +36,7 @@ void func_801E6810(MagicMenuCtx *ctx, s32 a1, s32 row);
 void func_801E6858(MagicMenuCtx *ctx, s32 a1, s32 row);
 void func_801E6940(MagicMenuCtx *ctx, s32 a1, s32 row);
 s32 func_801E6DD0(s32 charIdx, s32 spellId, s32 targetMask);
-s32 func_801E6B8C(s32 arg0, s32 arg1, s32 arg2, u16 arg3);
+s32 func_801E6B8C(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 u8 *func_801E6F54(s32 arg0, s32 arg1, s32 arg2);
 
 /**
@@ -729,7 +729,44 @@ void func_801E6B3C(s32 a0, s32 a1) {
     func_801F0A34(a0, 0, 0xD4, (a1 % 4) * 13 + 0x43);
 }
 
-INCLUDE_ASM("asm/ovl/menumgc/nonmatchings/menumgc", func_801E6B8C);
+s32 func_801E6B8C(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
+    s32 currentHp;
+    s32 maxHp;
+    s32 status;
+    s32 newHp;
+    s32 result;
+    s32 clampedHp;
+
+    currentHp = func_801F57DC(arg0);
+    maxHp = func_801F58EC(arg0);
+    status = func_801F57A4(arg0);
+    newHp = ((arg1 + arg2) / 2) * arg2;
+    result = 0;
+    if ((status & STATUS_ZOMBIE) && !(arg3 & STATUS_ZOMBIE)) {
+        newHp = 0;
+    }
+    if (status & STATUS_KO) {
+        newHp = 0;
+    }
+    newHp += currentHp;
+    if (newHp >= 0) {
+        clampedHp = newHp > maxHp ? maxHp : newHp;
+    } else {
+        clampedHp = 0;
+    }
+    newHp = clampedHp;
+    status = func_801F5150(newHp, maxHp, status);
+    if (status & arg3) {
+        status &= ~arg3;
+        result = 1;
+    }
+    func_801F5868(arg0, newHp);
+    func_801F576C(arg0, status);
+    if (currentHp != newHp) {
+        result = 1;
+    }
+    return result;
+}
 
 /**
  * @brief Toggle a magic junction slot for a character using slot/8 division.
