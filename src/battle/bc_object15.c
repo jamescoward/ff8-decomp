@@ -276,7 +276,44 @@ INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object15", func_800C87C8); /* 0x2B0 
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object15", func_800C8A78); /* 0x15C */
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object15", func_800C8BD4); /* 0x138 */
+s32 func_800C8BD4(func_800C9180_entry *arg0) {
+    func_800C8D0C_tag tag;
+    BattleSpritePrim *prim;
+    s32 angle;
+    s32 size;
+    s16 scale;
+    s32 next;
+
+    tag = arg0->unk1C;
+    // Taking the address keeps tag on the stack, which the match needs.
+    size = ((&tag)->bytes.unk2 & 0x7F) << 8;
+    scale = size;
+    angle = arg0->unk10.pad;
+    if (angle == 0) {
+        angle = size >> 4;
+    }
+    func_800C96E4(&arg0->unk10, scale, -angle);
+    prim = func_800B3698(sizeof(BattleSpritePrim));
+    prim->anim = func_800C94B8(5);
+    prim->frame = arg0->unkC;
+    prim->angle = tag.bytes.unk1 << 4;
+    prim->scale.vx = (tag.bytes.unk2 & FUNC_800C8D0C_UNK2_FLAG_80) ? -ONE : ONE;
+    prim->scale.vy = ONE;
+    // The original stores flags twice, so the keep-CLUT bit is set in a second write.
+    prim->flags = BATTLE_SPRITE_FLAG_ROTATE | BATTLE_SPRITE_FLAG_SCALE;
+    prim->clutRow[0] = 17;
+    prim->flags |= BATTLE_SPRITE_FLAG_KEEP_CLUT0;
+    // D_800FA5F0 stays an s32 because other battle code adds byte counts to it and subtracts it from an address.
+    D_800FA5F0 = (s32)func_800C9E10(prim, D_800FA5E8->ot, 2, (void *)D_800FA5F0);
+    // Reading the offset as signed tests its top bit the way the original code does.
+    next = (s16)prim->nextOffset;
+    func_800B36B8(sizeof(BattleSpritePrim));
+    if (D_800EEC5C & BATTLE_STATE_UNK001) {
+        return 0;
+    }
+    arg0->unkC++;
+    return (next < 0) ? 2 : 0;
+}
 
 #ifdef NON_MATCHING
 s32 func_800C8D0C(func_800C9180_entry *arg0) {
