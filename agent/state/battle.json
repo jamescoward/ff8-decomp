@@ -3143,6 +3143,16 @@
   "status": "nonmatching",
   "updated": "2026-12-10"
  },
+ "asm/ovl/battle/nonmatchings/bc_object21/func_800DD700": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "fable",
+  "notes": [
+   "Fills four TILE primitives from a rectangle of four u16 values and links each into the ordering table passed as the first argument, then returns the pointer past the last primitive. Two tiles are 0x126 wide and 2 high (at the first and fourth rectangle values as y), two are 2 wide and 0x18 high (at the first and third rectangle values as x, y plus 2); the fourth argument is written as each tile's colour-and-code word. Its only caller is func_800DD86C in the same file."
+  ],
+  "status": "matched",
+  "updated": "2026-12-17"
+ },
  "asm/ovl/battle/nonmatchings/bc_object21/func_800DD80C": {
   "attempts": 1,
   "best_diff": 0,
