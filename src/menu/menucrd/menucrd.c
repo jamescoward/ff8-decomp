@@ -8,6 +8,7 @@
 #include "menucrd.h"
 #include "numstr.h"
 #include "overlay.h"
+#include "psxsdk/libetc.h"
 #include "psxsdk/libgte.h"
 #include "ui/icon.h"
 #include "ui/sprite.h"
@@ -15,6 +16,7 @@
 #include "btl_anim.h"
 #include "btl_anim_packet.h"
 #include "battle_results/number.h"
+#include "snd_sfx.h"
 
 /**
  * @brief Card menu task state, allocated by func_801F179C.
@@ -23,16 +25,21 @@
  * tick/draw callbacks).
  */
 typedef struct {
-    /* 0x00 */ u8 pad00[0x20];
+    /* 0x00 */ s32 unk0;
+    /* 0x04 */ u8 pad04[0xC];
+    /* 0x10 */ u16 unk10;
+    /* 0x12 */ u8 pad12[0xE];
     /* 0x20 */ u8 *rowText[2];      /**< Row text the list panels draw (MenuDisplayConfig.dataPtr). */
-    /* 0x28 */ u16 scroll;
-    /* 0x2A */ u8 pad2A[2];
-    /* 0x2C */ u8 unk2C;
-    /* 0x2D */ u8 pad2D;
+    /* 0x28 */ s16 scroll;
+    /* 0x2A */ u8 unk2A;
+    /* 0x2B */ u8 unk2B;
+    /* 0x2C */ u16 unk2C;
     /* 0x2E */ s16 card;            /**< Card under the cursor. */
     /* 0x30 */ s16 intensity;       /**< Menu color intensity. */
     /* 0x32 */ u16 unk32[5];
-    /* 0x3C */ u8 pad3C[6];
+    /* 0x3C */ u8 pad3C[2];
+    /* 0x3E */ s16 unk3E;
+    /* 0x40 */ s16 unk40;
     /* 0x42 */ u8 unk42;
 } CardMenuState;
 
@@ -43,6 +50,13 @@ typedef struct {
 
 #define CARD_BACKSIDE_INDEX 11
 #define D_801E6D08_END 0xFFF
+#define CARDS_PER_PAGE 11
+#define CARD_PAGE_COUNT 10
+#define CARD_LAST_PAGE (CARD_PAGE_COUNT - 1)
+#define CARD_MENU_FADE_STEP 256
+#define CARD_MENU_FADE_MAX 4096
+#define CARD_PAGE_SCROLL_STEP 409
+#define CARD_PAGE_SCROLL_START 3687
 
 extern DVECTOR g_cardRankOffsets[];
 extern s16 D_801E7D64;
@@ -205,7 +219,157 @@ void func_801E5980(CardMenuState *state) {
     state->unk32[4] = sum;
 }
 
-INCLUDE_ASM("asm/ovl/menucrd/nonmatchings/menucrd", func_801E5ABC);
+void func_801E5ABC(CardMenuState *state) {
+    u16 inputRepeat = g_menuDisplayCfg.inputRepeat;
+    u16 inputNew = g_menuDisplayCfg.inputNew;
+    u16 *statePtr = &state->unk10; // writing the field directly doesn't match
+
+    switch (*statePtr) {
+    case 0:
+        state->intensity = 0;
+        *statePtr = 2;
+        break;
+    case 1:
+        break;
+    case 2:
+        if (pollCdReadStatus() == 0) {
+            *statePtr = 3;
+        }
+        break;
+    case 3:
+        if (pollCdReadStatus() == 0) {
+            *statePtr = 4;
+        }
+        break;
+    case 4:
+        state->unk42 = 0;
+        state->intensity += CARD_MENU_FADE_STEP;
+        if (state->intensity >= CARD_MENU_FADE_MAX) {
+            state->intensity = CARD_MENU_FADE_MAX;
+            *statePtr = 5;
+        }
+        func_801E58B4(1, state->card);
+        break;
+    case 5: {
+        s32 page = state->card / CARDS_PER_PAGE;
+        s32 slot = state->card % CARDS_PER_PAGE;
+        s32 oldSlot = slot;
+
+        slot = func_801F6768(inputRepeat, CARDS_PER_PAGE, slot);
+        if (oldSlot != slot) {
+            state->unk40 = oldSlot;
+            state->unk3E = 0;
+        }
+        func_801E58B4(1, state->card);
+        state->card = page * CARDS_PER_PAGE + slot;
+        state->rowText[0] = func_801E591C(state->card);
+        if (inputRepeat & PADLleft) {
+            *statePtr = 6;
+        }
+        if (inputRepeat & PADLright) {
+            *statePtr = 8;
+        }
+        if (inputNew & PADRup) {
+            sendSpuCommand(3);
+            *statePtr = 10;
+        }
+        break;
+    }
+    case 6: {
+        s32 page;
+        s32 slot;
+
+        sendSpuCommand(1);
+        state->unk2B = state->unk2A;
+        state->unk2C = state->card;
+        state->rowText[1] = state->rowText[0];
+        page = state->card / CARDS_PER_PAGE;
+        slot = state->card % CARDS_PER_PAGE;
+        func_801E58B4(1, state->card);
+        page--;
+        if (page < 0) {
+            page = CARD_LAST_PAGE;
+        }
+        state->unk2A = page;
+        func_801E58A4(page);
+        state->card = page * CARDS_PER_PAGE + slot;
+        state->scroll = -CARD_PAGE_SCROLL_START;
+        state->rowText[0] = func_801E591C(state->card);
+        *statePtr = 7;
+        break;
+    }
+    case 7:
+        func_801E58B4(1, state->card);
+        state->scroll += CARD_PAGE_SCROLL_STEP;
+        if (state->scroll >= 0) {
+            state->scroll = 0;
+            *statePtr = 5;
+        }
+        if (inputNew & PADLleft) {
+            *statePtr = 6;
+        }
+        if (inputNew & PADLright) {
+            *statePtr = 8;
+        }
+        break;
+    case 8: {
+        s32 page;
+        s32 slot;
+
+        sendSpuCommand(1);
+        func_801E58B4(1, state->card);
+        state->unk2B = state->unk2A;
+        state->unk2C = state->card;
+        state->rowText[1] = state->rowText[0];
+        page = state->card / CARDS_PER_PAGE;
+        slot = state->card % CARDS_PER_PAGE;
+        page++;
+        if (page >= CARD_PAGE_COUNT) {
+            page = 0;
+        }
+        state->unk2A = page;
+        func_801E58A4(page);
+        state->card = page * CARDS_PER_PAGE + slot;
+        state->rowText[0] = func_801E591C(state->card);
+        state->scroll = CARD_PAGE_SCROLL_START;
+        *statePtr = 9;
+        break;
+    }
+    case 9:
+        func_801E58B4(1, state->card);
+        state->scroll -= CARD_PAGE_SCROLL_STEP;
+        if (state->scroll <= 0) {
+            state->scroll = 0;
+            *statePtr = 5;
+        }
+        if (inputNew & PADLleft) {
+            *statePtr = 6;
+        }
+        if (inputNew & PADLright) {
+            *statePtr = 8;
+        }
+        break;
+    case 10:
+        *statePtr = 11;
+        // fall through
+    case 11:
+        state->intensity -= CARD_MENU_FADE_STEP;
+        if (state->intensity <= 0) {
+            state->intensity = 0;
+            loadOverlayWithTimCallback(9, MENU_IMAGE_ADDR);
+            loadOverlayWithTimCallback(10, MENU_UNK_801D5000_ADDR);
+            *statePtr = 12;
+        } else {
+            func_801E58B4(1, state->card);
+        }
+        break;
+    case 12:
+        func_801F18FC(&state->unk0);
+        func_801F0BB0();
+        break;
+    }
+    func_801F0948(state->intensity);
+}
 
 /**
  * @brief Card menu tick: run the state machine, then the card image loader.
