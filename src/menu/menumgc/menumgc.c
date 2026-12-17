@@ -18,6 +18,7 @@
 
 #define FUNC_801E6F54_UNK_4 4
 #define ROW_HEIGHT 13
+#define MAX_MAGIC_STOCK 100
 
 
 
@@ -300,7 +301,24 @@ s32 func_801E5D14(s32 a0, s32 a1, s32 a2, s32 a3) {
     return (r1 | r2) != 0;
 }
 
-INCLUDE_ASM("asm/ovl/menumgc/nonmatchings/menumgc", func_801E5D64);
+s32 func_801E5D64(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
+    s32 spellA = g_gameState.chars[arg0].magic[arg2].magicId;
+    s32 spellB = g_gameState.chars[arg1].magic[arg3].magicId;
+    s32 qty;
+
+    D_801ED014 = spellB;
+    if (func_801E5D14(arg0, arg1, spellA, spellB) != 0 && spellA != spellB) {
+        qty = func_801E5CAC(arg0, spellB);
+        if (qty + func_801E5CAC(arg1, spellB) <= MAX_MAGIC_STOCK) {
+            qty = func_801E5CAC(arg1, spellA);
+            if (qty + func_801E5CAC(arg0, spellA) <= MAX_MAGIC_STOCK) {
+                return 1;
+            }
+        }
+        return 0;
+    }
+    return 1;
+}
 
 s32 func_801E5E74(s32 arg0, s32 arg1) {
     s32 result = 0;

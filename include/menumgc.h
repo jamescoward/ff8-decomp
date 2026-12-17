@@ -133,6 +133,7 @@ extern BattleCharData D_801ECD90; /**< Stats of the character sliding out, drawn
 extern Unk14 D_801ECF60[];
 extern Unk40 D_801ECF90[];
 extern s16 D_801ED010[];
+extern u8 D_801ED014;
 extern u8 D_801ED020[];           /**< Scratch buffer for the formatted prompt strings. */
 
 #endif /* MENUMGC_H */
