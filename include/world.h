@@ -658,6 +658,7 @@ typedef struct {
 } TransformEntry;
 
 extern u8 *D_800D2288;
+extern u8 *D_800D228C;
 extern Slot *D_800D226C;
 extern TransformEntry *D_800D2128;
 

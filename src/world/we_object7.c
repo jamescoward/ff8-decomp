@@ -24,7 +24,25 @@
 #define D_800C4D38_RANGE_40_START 0x40
 #define D_800C4D38_RANGE_40_COUNT 3
 
+static inline void func_800B3FD4_1(VECTOR *out, VECTOR *in) {
+    out->vx = in->vx;
+    out->vy = -in->vz;
+    out->vz = in->vy;
+}
 
+#define D_800C4D38_IS_RANGE_20_OR_84(x) \
+    (((x) >= D_800C4D38_RANGE_20_START && \
+      (x) < D_800C4D38_RANGE_20_START + D_800C4D38_RANGE_20_COUNT) || \
+     (x) == D_800C4D38_STATE_84)
+
+#define D_800C4D38_IS_ANY_STATE(x) \
+    (((x) >= 0 && (x) < 10) || (x) == D_800C4D38_STATE_80 || \
+     ((x) >= D_800C4D38_RANGE_10_START && \
+      (x) < D_800C4D38_RANGE_10_START + D_800C4D38_RANGE_10_COUNT) || \
+     ((x) >= D_800C4D38_RANGE_40_START && \
+      (x) < D_800C4D38_RANGE_40_START + D_800C4D38_RANGE_40_COUNT) || \
+     (x) == D_800C4D38_STATE_31 || D_800C4D38_IS_RANGE_20_OR_84(x) || \
+     (x) == D_800C4D38_STATE_32 || (x) == D_800C4D38_STATE_30)
 
 INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object7", func_800B310C);
 
@@ -91,7 +109,78 @@ INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object7", func_800B3AB8);
 
 INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object7", func_800B3ED0);
 
-INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object7", func_800B3FD4);
+void func_800B3FD4(Slot *slot, u8 mode) {
+    s32 i;
+    s32 index;
+    s32 marker;
+    SlotEntry *entry;
+    VECTOR pos;
+
+    for (i = 0; i < D_800C5B50; i++) {
+        entry = &D_800DBFB8[i];
+        marker = func_800B00D8(entry->marker);
+        index = -1;
+        if ((marker >= 0 && marker < 10) || marker == D_800C4D38_STATE_80) {
+            index = D_800C971C != 0;
+        } else if (marker == D_800C4D38_STATE_32) {
+            index = 2;
+        } else if (marker == D_800C4D38_STATE_31) {
+            index = D_800C971C != 0;
+        } else if (marker == D_800C4D38_STATE_30) {
+            index = 3;
+        } else if (i == D_800C5C28) {
+            index = D_800C971C != 0 ? 5 : 4;
+        }
+        if (index >= 0) {
+            func_800B3FD4_1(&pos, &entry->position);
+            slot->tracks[index].trans_x = pos.vx;
+            slot->tracks[index].trans_z = pos.vy;
+            slot->tracks[index].trans_y = pos.vz;
+            slot->tracks[index].rot_y = entry->vec.vy;
+        }
+    }
+
+    index = -1;
+    if ((D_800C4D38 >= 0 && D_800C4D38 < 10) || D_800C4D38 == D_800C4D38_STATE_80) {
+        index = D_800C971C != 0;
+    } else if (D_800C4D38 == D_800C4D38_STATE_32) {
+        index = 2;
+    } else if (D_800C4D38 == D_800C4D38_STATE_31) {
+        index = D_800C971C != 0;
+    } else if (D_800C4D38 == D_800C4D38_STATE_30) {
+        index = 3;
+    } else if (D_800C4D38_IS_RANGE_20_OR_84(D_800C4D38)) {
+        index = D_800C971C != 0 ? 5 : 4;
+    }
+    if (index >= 0) {
+        slot->tracks[index].trans_x = D_800C9868.vx;
+        slot->tracks[index].trans_z = D_800C9868.vy;
+        slot->tracks[index].trans_y = D_800C9868.vz;
+        slot->tracks[index].rot_y = D_800C9770[1].vy;
+    }
+
+    slot->unk60 = D_800D239A;
+    if (D_800C4D38_IS_ANY_STATE(D_800C4D38)) {
+        slot->unk6C.bytes.unk6C = D_800C4D3C;
+    }
+    slot->unk6C.bytes.unk6E = D_800C4D28 == 3 ? 0 : (u8)D_800C4D28;
+    slot->scene.vehicle = D_800C4D38;
+    slot->scene.param.battle.sceneLow = 0xFF;
+    slot->scene.param.battle.sceneHigh = 0xFF;
+    // The range test is repeated inside each branch because the match needs it.
+    if (mode == 1 && D_800C4D38_IS_RANGE_20_OR_84(D_800C4D38)) {
+        if (D_800C971C != 0) {
+            if (D_800C4D38_IS_RANGE_20_OR_84(D_800C4D38)) {
+                slot->unk63 = -1;
+            }
+        } else {
+            if (D_800C4D38_IS_RANGE_20_OR_84(D_800C4D38)) {
+                slot->unk62 = -1;
+            }
+        }
+    }
+    g_gameState.locationId = D_800D228C[func_800A5E40(D_800C9868.vx, D_800C9868.vy)];
+}
 
 static inline s32 func_800B438C_1(s32 arg0, s32 arg1, s32 arg2) {
     if ((arg0 >= 0 && arg0 < 10) || arg0 == D_800C4D38_STATE_80) {
@@ -103,9 +192,7 @@ static inline s32 func_800B438C_1(s32 arg0, s32 arg1, s32 arg2) {
     if (arg0 == D_800C4D38_STATE_30) {
         return 3;
     }
-    if ((arg0 >= D_800C4D38_RANGE_20_START &&
-         arg0 < D_800C4D38_RANGE_20_START + D_800C4D38_RANGE_20_COUNT) ||
-        arg0 == D_800C4D38_STATE_84) {
+    if (D_800C4D38_IS_RANGE_20_OR_84(arg0)) {
         return arg2;
     }
     if (arg0 == D_800C4D38_STATE_31) {
@@ -115,16 +202,7 @@ static inline s32 func_800B438C_1(s32 arg0, s32 arg1, s32 arg2) {
 }
 
 static inline void func_800B438C_2(Slot *arg0, s32 arg1) {
-    if ((arg1 >= 0 && arg1 < 10) || arg1 == D_800C4D38_STATE_80 ||
-        (arg1 >= D_800C4D38_RANGE_10_START &&
-         arg1 < D_800C4D38_RANGE_10_START + D_800C4D38_RANGE_10_COUNT) ||
-        (arg1 >= D_800C4D38_RANGE_40_START &&
-         arg1 < D_800C4D38_RANGE_40_START + D_800C4D38_RANGE_40_COUNT) ||
-        arg1 == D_800C4D38_STATE_31 ||
-        (arg1 >= D_800C4D38_RANGE_20_START &&
-         arg1 < D_800C4D38_RANGE_20_START + D_800C4D38_RANGE_20_COUNT) ||
-        arg1 == D_800C4D38_STATE_84 || arg1 == D_800C4D38_STATE_32 ||
-        arg1 == D_800C4D38_STATE_30) {
+    if (D_800C4D38_IS_ANY_STATE(arg1)) {
         D_800C4D3C = arg0->unk6C.bytes.unk6C;
     } else {
         D_800C4D3C = 0;
