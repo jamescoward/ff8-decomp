@@ -274,6 +274,35 @@ typedef struct {
     /** 0x34 */ RECT unk34;
 } func_800D5840_scratch;
 
+typedef struct {
+    /** 0x00 */ u8 pad00[0x12];
+    /** 0x12 */ u16 unk12;
+    /** 0x14 */ u16 unk14;
+    /** 0x16 */ u8 pad16[6];
+    /** 0x1C */ u16 unk1C;
+    /** 0x1E */ u8 pad1E[2];
+    /** 0x20 */ u8 unk20;
+    /** 0x21 */ u8 unk21;
+    /** 0x22 */ u8 pad22[9];
+    /** 0x2B */ s8 unk2B;
+    /** 0x2C */ u8 pad2C;
+    /** 0x2D */ s8 unk2D;
+} func_800D636C_scratch;
+
+// D_801032A0 seen by func_800D636C: the first word, a function pointer in D_801032A0_Struct,
+// holds a step number here, and the byte at 0x04 is read signed.
+typedef struct {
+    /** 0x00 */ s32 unk00;
+    /** 0x04 */ s8 unk04;
+    /** 0x05 */ u8 unk05;
+    /** 0x06 */ u8 unk06;
+    /** 0x07 */ u8 unk07;
+} func_800D636C_view;
+
+#define FUNC_800D636C_FLAG_12_40 0x40
+#define FUNC_800D636C_FLAG_14_10 0x10
+#define FUNC_800D636C_FLAG_14_20 0x20
+
 #define FUNC_800D3F78_FLAG_1C_4 0x04
 
 #define FUNC_800D3344_BIT_COUNT 64
@@ -1635,7 +1664,139 @@ top:
     }
 }
 
+#ifdef NON_MATCHING
+void func_800D636C(void) {
+    func_800D636C_scratch *spad;
+    func_800D636C_view *view;
+    BattleCommand *command;
+    s32 result;
+    s32 step;
+    u16 unk12;
+    u16 unk14;
+
+    result = 0;
+    if (func_800DD238() != 0) {
+        return;
+    }
+    spad = (func_800D636C_scratch *)getScratchAddr(0xE4);
+    view = (func_800D636C_view *)&D_801032A0;
+    unk12 = 0;
+    unk14 = 0;
+    if (spad->unk2D == 2) {
+        unk12 = spad->unk12;
+        unk14 = spad->unk14;
+    }
+    step = func_800D40EC();
+    if (step != view->unk04 || step < 0) {
+        spad->unk2D = 4;
+        spad->unk2B = -1;
+        spad->unk1C &= ~FUNC_800D3F78_FLAG_1C_4;
+        func_800D5C28(2, NULL, NULL, NULL);
+        return;
+    }
+    step = view->unk00;
+    while (1) {
+        switch (step) {
+        case 0:
+            if (D_80103308.unk1A == D_80103308_UNK1A_UNK40) {
+                command = D_80103308.unk08;
+            } else {
+                command = func_800D3C14();
+            }
+            if (view->unk07 == 0) {
+                func_800DC75C(spad->unk20 & 0xF, command->targetInfo, command->subMenuFlags, command->flags, 0x1D,
+                    D_80103308.unk13 * 13 + 0xA1);
+            } else {
+                func_800DC8B8(spad->unk20 & 0xF, command->targetInfo, command->subMenuFlags, command->flags, 0x1D,
+                    D_80103308.unk13 * 13 + 0xA1);
+            }
+            func_800D5D08(4, 2);
+            func_800D5D08(2, 2);
+            D_80103338 = NULL;
+            view->unk00 = 1;
+            return;
+        case 1:
+            result = func_800DB280();
+            if ((result & 0x7F) == 0) {
+                func_800D11D4(5);
+                step = 5;
+                continue;
+            }
+            if (unk12 & FUNC_800D636C_FLAG_12_40) {
+                func_800D11D4(2);
+                step = 2;
+                continue;
+            }
+            if (unk14 & FUNC_800D636C_FLAG_14_10) {
+                func_800D11D4(3);
+                step = 5;
+                continue;
+            }
+            if (!(unk14 & FUNC_800D636C_FLAG_14_20)) {
+                return;
+            }
+            if (func_800D1344() == 0) {
+                return;
+            }
+            func_800D11D4(7);
+            spad->unk2B = -1;
+            func_800D5D08(4, 2);
+            func_800D5DD8(7);
+            func_800D3EE8();
+            return;
+        case 2:
+            // The original sets no fifth argument here, so the callee stores whatever its stack
+            // slot held.
+            func_800D3E58(view->unk05, 0, result & 0xFFFF, 0, 0);
+            func_800D3E18(view->unk04);
+            func_800D0760(0, 0, 0, -1);
+            func_800D5D08(2, 2);
+            func_800D5D08(4, 2);
+            func_800D5D84(4);
+            func_800D5D84(2);
+            func_800DBC88(0);
+            func_800D32E8(0, 0);
+            func_800D5DD8(7);
+            view->unk00 = 3;
+            return;
+        case 3:
+            func_800D15B4(view->unk04, 0x12, 0x80, 0);
+            func_800D5DD8(7);
+            func_800D0760(0, 0, 0, -1);
+            view->unk00 = 4;
+            return;
+        case 4:
+            if (spad->unk21 != 0) {
+                spad->unk2B = -1;
+            }
+            func_800D0760(0, 0, 0, -1);
+            return;
+        case 5:
+            func_800D5D08(2, 3);
+            func_800D5D84(2);
+            func_800D5DD8(7);
+            func_800DBC88(0);
+            view->unk00 = 6;
+            return;
+        case 6:
+            func_800D5DD8(7);
+            view->unk00 = 7;
+            return;
+        case 7:
+            func_800D5DD8(7);
+            if (spad->unk21 != 0) {
+                func_800D3F78();
+                view->unk04 = -2;
+            }
+            return;
+        default:
+            return;
+        }
+    }
+}
+#else
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object18", func_800D636C);
+#endif
 
 /**
  * @brief Wrapper for func_800DBCBC.
