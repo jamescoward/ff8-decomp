@@ -1,4 +1,14 @@
 {
+ "asm/ovl/world/nonmatchings/we_object1/func_800997E8": {
+  "attempts": 1,
+  "best_diff": 105,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Match reached 105 differing instructions out of 216; remaining differences are register allocation and instruction scheduling after restructuring the control flow. equiv.py agrees on all 108 executable trials but reports weak evidence: \"43% of the instructions ran in 5 or more trials (the floor is 80%)\"."
+  ],
+  "status": "stuck",
+  "updated": "2026-12-17"
+ },
  "asm/ovl/world/nonmatchings/we_object10/func_800BEC60": {
   "attempts": 1,
   "best_diff": 0,
@@ -113,6 +123,16 @@
   "status": "matched",
   "updated": "2026-12-16"
  },
+ "asm/ovl/world/nonmatchings/we_object6/func_800AE0C8": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Uses slot IDs 0x5C and 0x5E with the world slot list. If slot 0x5C exists it clears one of two context bytes, otherwise in mode 0 it maps certain vehicle values through `func_800B0010` into those bytes. If the selected byte maps through `func_800B00D8` to a value in 0x20 to 0x28 or 0x84, it builds rotation and translation from track 4 or 5 and emits a slot entry, recording its index in `D_800C5C28`. Finally, when GF 13 does not exist, it emits a slot entry with ID 0x5E and `D_800C5C08` and records its index in `D_800C5C34`."
+  ],
+  "status": "matched",
+  "updated": "2026-12-17"
+ },
  "asm/ovl/world/nonmatchings/we_object6/func_800AE31C": {
   "attempts": 2,
   "best_diff": 0,
@@ -123,6 +143,16 @@
   "status": "stuck",
   "updated": "2026-12-16"
  },
+ "asm/ovl/world/nonmatchings/we_object6/func_800AEB58": {
+  "attempts": 1,
+  "best_diff": 45,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "The C structure matches the asm, but register allocation differs (s3/s4/s5 hold the constant 1, coordinate pointer and unsigned mode in a rotated order) and the unsigned/signed loads of the mode byte appear in the opposite order, with the target also having one extra nop before the loop branch. Attempts to vary the load placement and declaration order did not change the allocation or reduce the diff."
+  ],
+  "status": "stuck",
+  "updated": "2026-12-17"
+ },
  "asm/ovl/world/nonmatchings/we_object6/func_800AEEB0": {
   "attempts": 1,
   "best_diff": 0,
@@ -132,6 +162,56 @@
   ],
   "status": "matched",
   "updated": "2026-12-16"
+ },
+ "asm/ovl/world/nonmatchings/we_object6/func_800AF004": {
+  "attempts": 1,
+  "best_diff": 45,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "The C in the guarded NON_MATCHING block is complete and compiles/links; 45 instructions still differ, mostly branch-target offsets and instruction scheduling around loop exits and the result assignment. equiv.py agrees but reports weak evidence: \"weak src/world/we_object6.c func_800AF004: 61/61 trials agree (139 skipped: the original faulted or hit the step limit), 2 paths, 64% of the original's instructions ran, 64% in 5 or more trials\"."
+  ],
+  "status": "stuck",
+  "updated": "2026-12-17"
+ },
+ "asm/ovl/world/nonmatchings/we_object6/func_800B01A0": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Projects a world position into a cell and screen-space coordinates, using the two cell-offset helpers to classify the cell and writing that classification through an optional byte output. It temporarily clears the GTE translation vector while projecting the combined camera, offset and cell position, applies a depth-dependent vertical adjustment, writes the resulting vector and optional cell id, restores the translation vector, and returns a status of -1, 0 or 1."
+  ],
+  "status": "matched",
+  "updated": "2026-12-17"
+ },
+ "asm/ovl/world/nonmatchings/we_object6/func_800B164C": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Sets the global dispatch code from the scene state's vehicle byte, then selects a source vector using the world transfer mode, entrance index, an argument byte array, a global mode byte, the scene mode, or a global slot entry, and writes the resulting position while also updating a rotation scratch vector and global angle. It then calls func_800B18B8, stores func_800BD998's result into a global, and copies a byte from the slot record's flags word into D_800C4D28."
+  ],
+  "status": "matched",
+  "updated": "2026-12-17"
+ },
+ "asm/ovl/world/nonmatchings/we_object6/func_800B18B8": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "For each active world slot index among several globals, this copies the given position vector through func_800BC544 into that slot's position, writes the second element of the angle array into the slot's vec field, and applies the per-slot dispatch-code and flag gates before doing so."
+  ],
+  "status": "matched",
+  "updated": "2026-12-17"
+ },
+ "asm/ovl/world/nonmatchings/we_object7/func_800B56A0": {
+  "attempts": 2,
+  "best_diff": 0,
+  "model": "fable",
+  "notes": [
+   "out of time before round 2"
+  ],
+  "status": "stuck",
+  "updated": "2026-12-17"
  },
  "asm/ovl/world/nonmatchings/we_object7/func_800B5ADC": {
   "attempts": 1,
@@ -153,6 +233,15 @@
   "status": "matched",
   "updated": "2026-12-16"
  },
+ "asm/ovl/world/nonmatchings/we_object7/func_800B83B4": {
+  "attempts": 1,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "out of time before round 3"
+  ],
+  "status": "stuck",
+  "updated": "2026-12-17"
+ },
  "asm/ovl/world/nonmatchings/we_object7/func_800B881C": {
   "attempts": 3,
   "best_diff": 0,
@@ -171,5 +260,25 @@
   ],
   "status": "matched",
   "updated": "2026-12-16"
+ },
+ "asm/ovl/world/nonmatchings/we_object7/func_800B893C": {
+  "attempts": 1,
+  "best_diff": 43,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Builds a 16-byte record from either the D_800DBFB8 entry indexed by D_800C5C1C or the camera globals, appends it to the D_800DC9B8 ring when its position differs from D_800DCAC8, and updates D_800DCAD8 and D_800DCAB9 under dispatch-dependent conditions. When D_800C5C20 is nonnegative it copies the current D_800DC9B8 record into D_800DBFB8[D_800C5C20], clamps the position Y component to 0x40, projects it with worldPosToCell and glyphAt while publishing the descriptor to D_800C4D6C, and stores the record's unkC into the slot's vec.vy before copying the record to D_800DCAC8."
+  ],
+  "status": "nonmatching",
+  "updated": "2026-12-17"
+ },
+ "asm/ovl/world/nonmatchings/we_object8/func_800B99A4": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Checks the currently active world slot against a distance threshold using the GTE square distance from the camera scratch vector and returns 1 with an output halfword set to 0x2C8 when within range; otherwise, in state 0 it picks a randomized world cell from the current vector, resolves its glyph through worldPosToCell and glyphAt, and if the glyph type is 8 copies its position into the slot and advances a state counter. In subsequent states it advances a shared frame counter, calls func_800AB2D4 to spawn particles at the slot position during states 1 and 3, and clears the active descriptor once the final state timer expires."
+  ],
+  "status": "matched",
+  "updated": "2026-12-17"
  }
 }

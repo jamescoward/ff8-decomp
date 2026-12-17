@@ -20,10 +20,13 @@ typedef enum {
     VEHICLE_ON_FOOT = 0x00, // 0x00 to 0x09 and 0x80
     VEHICLE_TRAIN = 0x10, // 0x10 to 0x16
     VEHICLE_CAR = 0x20, // 0x20 to 0x28 and 0x84
+    VEHICLE_UNK28 = 0x28,
     VEHICLE_BALAMB_GARDEN = 0x30,
     VEHICLE_CHOCOBO = 0x31,
     VEHICLE_RAGNAROK = 0x32,
-    VEHICLE_BOAT = 0x40 // 0x40 to 0x42
+    VEHICLE_BOAT = 0x40, // 0x40 to 0x42
+    VEHICLE_UNK80 = 0x80,
+    VEHICLE_UNK84 = 0x84
 } Vehicle;
 
 typedef struct {
@@ -287,7 +290,9 @@ typedef struct {
     /* 0x07 */ u8 move;               /**< Move type (1-6). */
     /* 0x08 */ u32 saveCount;         /**< Chocobo World save count. */
     /* 0x0C */ u16 idRelated;         /**< Unknown ID field. */
-    /* 0x0E */ u8 pad0E[6];           /**< Unknown. */
+    /* 0x0E */ u8 pad0E[2];
+    /* 0x10 */ u16 unk10;
+    /* 0x12 */ u16 unk12;
     /* 0x14 */ u8 itemClassACount;    /**< Class A items found. */
     /* 0x15 */ u8 itemClassBCount;    /**< Class B items found. */
     /* 0x16 */ u8 itemClassCCount;    /**< Class C items found. */
@@ -298,7 +303,9 @@ typedef struct {
     /* 0x2D */ u8 bokoAttack;         /**< Boko attack level (star count bitfield). */
     /* 0x2E */ u8 pad2E;              /**< Unknown. */
     /* 0x2F */ u8 homeWalking;        /**< Home walking distance. */
-    /* 0x30 */ u8 pad30[16];          /**< Unknown. */
+    /* 0x30 */ u8 pad30[2];
+    /* 0x32 */ u16 unk32;
+    /* 0x34 */ u8 pad34[12];
 } ChocoboWorldData; /* 0x40 = 64 bytes */
 
 #define CHOCOBO_FLAG_ENABLED 0x1
@@ -497,7 +504,7 @@ extern void setPartyLeader(s32 charId);
 extern u32 func_80036EC0(void);
 
 extern void func_800370AC(s32 arg0);
-extern u8 *getChocoboWorldPtr(void);
+extern ChocoboWorldData *getChocoboWorldPtr(void);
 extern void enableChocoboWorld(void);
 
 extern void clearFieldFlag(s32 bitIdx);

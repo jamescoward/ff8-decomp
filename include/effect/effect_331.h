@@ -2,27 +2,61 @@
 #define EFFECT_EFFECT_331_H
 
 #include "common.h"
+#include "psxsdk/libgpu.h"
 
 extern s16 *D_801D82AC;
 
 typedef struct {
-    /** 0x00 */ u8 pad0[0x52];
+    /** 0x00 */ u8 pad0[0xC];
+    /** 0x0C */ s16 unkC[3];
+    /** 0x12 */ s16 unk12;
+    /** 0x14 */ u8 pad14[7];
+    /** 0x1B */ u8 unk1B;
+    /** 0x1C */ u8 unk1C;
+    /** 0x1D */ u8 pad1D;
+    /** 0x1E */ u8 unk1E;
+    /** 0x1F */ u8 pad1F[0x25];
+    /** 0x44 */ u8 unk44[4];
+    /** 0x48 */ s16 unk48;
+    /** 0x4A */ u8 pad4A[8];
     /** 0x52 */ s16 unk52;
     /** 0x54 */ u8 pad54[2];
     /** 0x56 */ s16 unk56;
     /** 0x58 */ u8 pad58[2];
     /** 0x5A */ s16 unk5A;
-    /** 0x5C */ u8 pad5C[0x30];
+    /** 0x5C */ u8 pad5C[2];
+    /** 0x5E */ s16 unk5E;
+    /** 0x60 */ u8 pad60[2];
+    /** 0x62 */ s16 unk62;
+    /** 0x64 */ u8 pad64[2];
+    /** 0x66 */ s16 unk66;
+    /** 0x68 */ u8 pad68[0x24];
     /** 0x8C */ s16 unk8C;
     /** 0x8E */ s16 unk8E;
     /** 0x90 */ s16 unk90;
+    /** 0x92 */ s16 unk92;
+    /** 0x94 */ s16 unk94;
+    /** 0x96 */ s16 unk96;
+    /** 0x98 */ s16 unk98;
+    /** 0x9A */ s16 unk9A;
+    /** 0x9C */ s16 unk9C;
+    /** 0x9E */ u8 pad9E[0x18];
+    /** 0xB6 */ s16 unkB6;
+    /** 0xB8 */ u8 padB8[4];
+    /** 0xBC */ s16 *unkBC;
+    /** 0xC0 */ u8 padC0[0xA];
+    /** 0xCA */ s16 unkCA;
 } D_801D82A8_Struct;
 
 extern D_801D82A8_Struct *D_801D82A8;
 
 typedef struct {
-    /** 0x00 */ u8 pad0[0x42];
+    /** 0x00 */ u8 pad0[0x3E];
+    /** 0x3E */ s16 unk3E;
+    /** 0x40 */ u8 pad40[0x2];
     /** 0x42 */ u8 unk42;
+    /** 0x43 */ u8 pad43[0x7];
+    /** 0x4A */ u16 unk4A;
 } D_801D8290_Struct;
 
 extern D_801D8290_Struct *D_801D8290;
@@ -90,5 +124,16 @@ typedef struct {
 } D_801D82A4_Struct;
 
 extern D_801D82A4_Struct *D_801D82A4;
+
+#define D_801AEC5C_COUNT 8
+extern s32 D_801AEC5C[D_801AEC5C_COUNT];
+
+#define D_801D8338_COUNT 128
+extern u8 D_801D8338[D_801D8338_COUNT];
+
+#define D_801D8EF8_COUNT 16
+extern RECT D_801D8EF8[D_801D8EF8_COUNT];
+
+#define D_801D82A8_STRUCT_UNKCA_FLAG_8000 0x8000
 
 #endif /* EFFECT_EFFECT_331_H */

@@ -448,3 +448,38 @@ no prototype for `gte_SetFarColor` and 6 with no declaration of `D_800FA5F0`.
 | Groups with no C anywhere | | 5187 |
 | asm effect functions that are copies of a function with C | | 2536 |
 | Group 3 (the dispatcher) in C | 26 | 213 |
+
+## Phase 8: copies the tool couldn't make before
+
+#135 taught `tools/dedup/propagate.py` four things the failed copies of Phase 7
+needed: to bring an earlier copy's struct types up to the source's current
+form, to bring the array-size defines a declaration uses, to keep a copy public
+when another file of the overlay uses it, and to retype an empty handler that a
+header declares. `propagate.py --new-since d218106 --retry` on `main` at c39a01d:
+
+- 1388 functions in 74 overlays went from asm to C. 1361 of them are effect_243's
+  script opcodes (52 or 55 copies each), and 16 are copies of the effect_029
+  dispatcher, which leaves one of its copies in an overlay with a `.rodata`
+  table still in asm.
+- 73 more matched in effect_078, effect_206 and effect_261, and were undone:
+  `tools/agent/lint.py` takes a function of another overlay at the same address
+  for a use from another file.
+- effect_244, effect_245 and effect_246, at effect_243's own addresses, failed
+  24 copies each: the tool didn't update a type the target already had under
+  the source's own name.
+
+| | Before | After |
+|-|-------:|------:|
+| Effect functions still `INCLUDE_ASM` | 28709 | 27321 |
+
+After #139 (lint counts only files of the same binary as users of a function)
+and #141 (the tool also updates types already in scope, which an overlay at the
+source's own addresses has), the same run on effect_078, effect_206, effect_261,
+effect_244, effect_245 and effect_246 matched 142 more: 1 in effect_078, 26 in
+effect_206, 46 in effect_261 and 23 in each of the other three. Left in them:
+effect_243 `func_801A0214` in three, whose return type the targets disagree
+with, and effect_006 `func_80190E50` in two.
+
+| | Before | After |
+|-|-------:|------:|
+| Effect functions still `INCLUDE_ASM` | 27321 | 27179 |

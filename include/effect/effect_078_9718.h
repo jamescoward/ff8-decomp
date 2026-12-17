@@ -4,8 +4,9 @@
 #include "common.h"
 #include "effect/lib/particle.h"
 #include "battle/bc_object9.h"
+#include "effect.h"
 
-void func_801A9D24(void);
+void func_801A9D24(EffectEntity *entity);
 
 extern EffectPoseTables D_801D4284;
 

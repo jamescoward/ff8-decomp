@@ -1,0 +1,22 @@
+{
+ "asm/ovl/menupty/nonmatchings/menupty/func_801E5B6C": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Swaps the magic slots, commands, abilities, junctioned GFs, and junctions between two character records in g_gameState.chars selected by the two arguments, using a local temporary record."
+  ],
+  "status": "matched",
+  "updated": "2026-12-17"
+ },
+ "asm/ovl/menupty/nonmatchings/menupty/func_801E7584": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "none"
+  ],
+  "status": "stuck",
+  "updated": "2026-12-17"
+ }
+}

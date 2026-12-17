@@ -117,8 +117,8 @@ and PSY-Z's SDL: `git -C port/psyz submodule update --init external/SDL`. Everyt
   for 300 frames each and fails unless each one starts, runs them and ends on a frame that isn't
   one colour; with `--allow-missing` a fixture may also stop at a function with no C yet, which it
   names. CI's disc job runs it. Today `field.txt` runs, and `world.txt` and `battle.txt` load
-  their overlay and stop at the first function with no C (`func_800BFFEC` in world,
-  `func_800B650C` in battle). A fixture has a new game's party and story state, which not every
+  their overlay and stop at the first function with no C (`func_8009A954` in world,
+  `func_800DCC08` in battle). A fixture has a new game's party and story state, which not every
   field can start from: field 131 never finishes loading, and fields 100, 103 and 105 unpack a
   model past the end of main RAM. Task C8's emulator runs will show whether the PS1 does the same.
 - `python3 port/tools/ram_compare.py --disc DISC.cue port/scenarios/field.txt` compares the

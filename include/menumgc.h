@@ -99,6 +99,11 @@ typedef struct {
     /* 0x73 */ u8 pad73[0x1];          /**< Padding to 0x74; the task pool slot itself runs on to 0x77. */
 } MagicMenuCtx; /* 0x74 of the task slot's 0x78 bytes */
 
+#define MAGIC_COMMAND_MASK_UNK01 0x01
+#define MAGIC_COMMAND_MASK_UNK02 0x02
+#define MAGIC_COMMAND_MASK_UNK04 0x04
+#define MAGIC_COMMAND_MASK_UNK08 0x08
+
 /** @brief Bits of MagicMenuCtx.drawFlags, read by the draw callback func_801EBF08. */
 #define MAGIC_DRAW_TWO_CHOICE   0x01  /**< Two-choice transfer prompt is up. */
 #define MAGIC_DRAW_THREE_CHOICE 0x02  /**< Three-choice transfer prompt is up. */
@@ -122,12 +127,14 @@ typedef struct {
 
 extern s16 D_801EC814[];          /**< Per-command text id; also the cursor x position (func_801E69EC). */
 extern s16 D_801EC820[];          /**< Sort popup option text ids, terminated by -1. */
+extern Unk40 D_801EC830[];
 extern BattleCharData D_801EC9F0; /**< Stats of the character on screen, recomputed by func_801F537C. */
 extern BattleCharData D_801ECBC0; /**< Stats of the exchange partner. */
 extern BattleCharData D_801ECD90; /**< Stats of the character sliding out, drawn during a switch. */
 extern Unk14 D_801ECF60[];
 extern Unk40 D_801ECF90[];
 extern s16 D_801ED010[];
+extern u8 D_801ED014;
 extern u8 D_801ED020[];           /**< Scratch buffer for the formatted prompt strings. */
 
 #endif /* MENUMGC_H */

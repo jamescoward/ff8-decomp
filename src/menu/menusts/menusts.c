@@ -4,6 +4,7 @@
 #include "menu.h"
 #include "menumain.h"
 #include "menumain2.h"
+#include "menumain3.h"
 #include "menusts.h"
 #include "numstr.h"
 #include "gamestate.h"
@@ -11,6 +12,10 @@
 #include "ui/font.h"
 #include "game.h"
 #include "ui/text.h"
+
+#define D_801E9604_END 0xFF
+
+static void *func_801E750C(void *arg0, void *arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5);
 
 /** @brief Look up value from D_801FA3C8 table by dividing input by 64. */
 u16 func_801E5800(s32 a0) {
@@ -212,7 +217,41 @@ s32 func_801E72D8(s32 displayList, s32 ot, s32 x, s32 y, s32 mode) {
     return ot;
 }
 
-INCLUDE_ASM("asm/ovl/menusts/nonmatchings/menusts", func_801E750C);
+static void *func_801E750C(void *arg0, void *arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5) {
+    MenustsTableEntry *entry = D_801E9604;
+    MenuDisplayConfig *cfg = &g_menuDisplayCfg; // writing through g_menuDisplayCfg directly doesn't match
+    s32 rowY;
+    s32 textX;
+    s32 color;
+    s32 last;
+    s32 i;
+
+    arg3 += 187;
+    rowY = arg3 + 9;
+    arg2 += 24;
+    textX = arg2 + 26;
+    entry += arg5; // &D_801E9604[arg5] computes the address in another order and doesn't match
+    if (entry->unk0 == D_801E9604_END) {
+        return arg1;
+    }
+    color = DIALOG_COLOR_WHITE;
+    if (func_801F79F8(SEALED_LIMIT_BREAK) != 0) {
+        color = DIALOG_COLOR_GRAY;
+    }
+    last = entry->unk1;
+    for (i = entry->unk0; i <= last; i++) {
+        // func_801F0FEC returns the display list pointer as u32, and giving it its pointer type breaks menumain's match
+        arg1 = (void *)func_801F0FEC(arg0, arg1, textX, rowY, getTempLimitBreakName(i), color);
+        rowY += 13;
+    }
+    cfg->iconType = ICON_SPECIAL;
+    cfg->windowBackgroundRect.w = 158;
+    cfg->iconSubType = 0;
+    cfg->windowBackgroundRect.x = arg2;
+    cfg->windowBackgroundRect.y = arg3;
+    cfg->windowBackgroundRect.h = 28;
+    return arg1;
+}
 
 /**
  * @brief Compute centered X position after subtracting rendered width.
@@ -249,7 +288,7 @@ INCLUDE_ASM("asm/ovl/menusts/nonmatchings/menusts", func_801E86F0);
  * @param arg5 Fourth render parameter
  * @param arg6 Fifth render parameter
  */
-void func_801E8850(s32 a0, s32 a1, s32 a2, s32 a3, s32 arg5, s32 arg6) {
+void func_801E8850(s32 a0, void *a1, void *a2, s32 a3, s32 arg5, s32 arg6) {
     func_801E750C(a1, a2, a3, arg5, arg6, 6);
 }
 
@@ -262,7 +301,7 @@ void func_801E8850(s32 a0, s32 a1, s32 a2, s32 a3, s32 arg5, s32 arg6) {
  * @param arg5 Fourth render parameter
  * @param arg6 Fifth render parameter
  */
-void func_801E8890(s32 a0, s32 a1, s32 a2, s32 a3, s32 arg5, s32 arg6) {
+void func_801E8890(s32 a0, void *a1, void *a2, s32 a3, s32 arg5, s32 arg6) {
     func_801E750C(a1, a2, a3, arg5, arg6, 7);
 }
 
@@ -275,7 +314,7 @@ void func_801E8890(s32 a0, s32 a1, s32 a2, s32 a3, s32 arg5, s32 arg6) {
  * @param arg5 Fourth render parameter
  * @param arg6 Fifth render parameter
  */
-void func_801E88D0(s32 a0, s32 a1, s32 a2, s32 a3, s32 arg5, s32 arg6) {
+void func_801E88D0(s32 a0, void *a1, void *a2, s32 a3, s32 arg5, s32 arg6) {
     func_801E750C(a1, a2, a3, arg5, arg6, 8);
 }
 
@@ -288,7 +327,7 @@ void func_801E88D0(s32 a0, s32 a1, s32 a2, s32 a3, s32 arg5, s32 arg6) {
  * @param arg5 Fourth render parameter
  * @param arg6 Fifth render parameter
  */
-void func_801E8910(s32 a0, s32 a1, s32 a2, s32 a3, s32 arg5, s32 arg6) {
+void func_801E8910(s32 a0, void *a1, void *a2, s32 a3, s32 arg5, s32 arg6) {
     func_801E750C(a1, a2, a3, arg5, arg6, 9);
 }
 
@@ -301,7 +340,7 @@ void func_801E8910(s32 a0, s32 a1, s32 a2, s32 a3, s32 arg5, s32 arg6) {
  * @param arg5 Fourth render parameter
  * @param arg6 Fifth render parameter
  */
-void func_801E8950(s32 a0, s32 a1, s32 a2, s32 a3, s32 arg5, s32 arg6) {
+void func_801E8950(s32 a0, void *a1, void *a2, s32 a3, s32 arg5, s32 arg6) {
     func_801E750C(a1, a2, a3, arg5, arg6, 0xA);
 }
 

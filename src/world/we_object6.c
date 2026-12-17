@@ -2,7 +2,24 @@
 #include "world.h"
 #include "world/we_object6.h"
 #include "world/we_object10.h"
+#include "world/we_object9.h"
+#include "world/we_object7.h"
+#include "world/we_object5.h"
 #include "psxsdk/libc.h"
+
+#define FUNC_800AE0C8_UNK_5C 0x5C
+#define FUNC_800AE0C8_UNK_5E 0x5E
+#define FUNC_800B164C_UNK_3E 0x3E
+#define FUNC_800B164C_UNK_1 1
+#define FUNC_800B164C_UNK_2 2
+#define FUNC_800B164C_UNK_3 3
+#define FUNC_800B164C_UNK_4 4
+
+#define FUNC_800B01A0_STATUS_UNSET -1 // the cell distance test passed, the screen test still decides
+#define FUNC_800B01A0_MAX_CELL_DIST 6
+#define FUNC_800B01A0_SCREEN_MIN_X -199
+#define FUNC_800B01A0_SCREEN_MAX_X 520
+#define FUNC_800B01A0_SCREEN_MIN_Y -29
 
 extern SlotEntry D_800C5B5C[];
 extern u8 D_800D243F;
@@ -248,26 +265,26 @@ s32 func_800ADE24(u8 *actor, SlotEntry *slot, Slot *ctx) {
                 if (lowByte == 1) {
                     rot.vz = 0;
                     rot.vx = 0;
-                    rot.vy = ctx->tracks[0].rot_y;
-                    trans.vx = ctx->tracks[0].trans_x;
-                    trans.vy = ctx->tracks[0].trans_y;
-                    trans.vz = -ctx->tracks[0].trans_z;
+                    rot.vy = ctx->tracks[2].rot_y;
+                    trans.vx = ctx->tracks[2].trans_x;
+                    trans.vy = ctx->tracks[2].trans_y;
+                    trans.vz = -ctx->tracks[2].trans_z;
                     func_800BD82C(actor, slot, 1, 0, &rot, &trans);
                 } else if (lowByte == 0x40) {
                     rot.vz = 0;
                     rot.vx = 0;
-                    rot.vy = ctx->tracks[1].rot_y;
-                    trans.vx = ctx->tracks[1].trans_x;
-                    trans.vy = ctx->tracks[1].trans_y;
-                    trans.vz = -ctx->tracks[1].trans_z;
+                    rot.vy = ctx->tracks[3].rot_y;
+                    trans.vx = ctx->tracks[3].trans_x;
+                    trans.vy = ctx->tracks[3].trans_y;
+                    trans.vz = -ctx->tracks[3].trans_z;
                     func_800BD82C(actor, slot, 0x40, 0, &rot, &trans);
                 } else if (lowByte == 0x41) {
                     rot.vz = 0;
                     rot.vx = 0;
-                    rot.vy = ctx->tracks[1].rot_y;
-                    trans.vx = ctx->tracks[1].trans_x;
-                    trans.vy = ctx->tracks[1].trans_y;
-                    trans.vz = -ctx->tracks[1].trans_z;
+                    rot.vy = ctx->tracks[3].rot_y;
+                    trans.vx = ctx->tracks[3].trans_x;
+                    trans.vy = ctx->tracks[3].trans_y;
+                    trans.vz = -ctx->tracks[3].trans_z;
                     func_800BD82C(actor, slot, 0x41, 2, &rot, &trans);
                 } else if ((s8)highByte >= 0) {
                     s32 rz;
@@ -296,7 +313,54 @@ s32 func_800ADE24(u8 *actor, SlotEntry *slot, Slot *ctx) {
     return didWork;
 }
 
-INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object6", func_800AE0C8);
+void func_800AE0C8(WorldObjList *worldObjList, SlotEntry *slot, Slot *ctx, SceneState *st) {
+    GameState *gs;
+    SVECTOR rot;
+    VECTOR trans;
+    u8 vehicle;
+    s8 marker;
+    Track *track;
+    u8 trackIdx; // indexing the array with the ternary directly doesn't match
+
+    gs = &g_gameState;
+
+    if (func_800BD754(FUNC_800AE0C8_UNK_5C) >= 0) {
+        if (D_800C971C != 0) {
+            ctx->unk63 = -1;
+        } else {
+            ctx->unk62 = -1;
+        }
+    } else if (st->mode == 0) {
+        vehicle = st->vehicle;
+        if ((vehicle >= VEHICLE_CAR && vehicle <= VEHICLE_UNK28) || vehicle == VEHICLE_UNK84) {
+            if (D_800C971C != 0) {
+                ctx->unk63 = func_800B0010(st->vehicle);
+            } else {
+                ctx->unk62 = func_800B0010(st->vehicle);
+            }
+        }
+    }
+
+    marker = D_800C971C != 0 ? ctx->unk63 : ctx->unk62;
+
+    if ((func_800B00D8(marker) >= VEHICLE_CAR && func_800B00D8(marker) <= VEHICLE_UNK28) || func_800B00D8(marker) == VEHICLE_UNK84) {
+        trackIdx = D_800C971C != 0 ? 5 : 4;
+        track = &ctx->tracks[trackIdx];
+        rot.vz = 0;
+        rot.vx = 0;
+        rot.vy = track->rot_y;
+        trans.vx = track->trans_x;
+        trans.vy = track->trans_y;
+        trans.vz = -track->trans_z;
+        func_800BD82C(worldObjList, slot, marker, 0, &rot, &trans);
+        D_800C5C28 = D_800C5B50++;
+    }
+
+    if (!(gs->gfs[13].exists & GF_EXISTS)) {
+        func_800BD82C(worldObjList, &D_800DBFB8[D_800C5B50], FUNC_800AE0C8_UNK_5E, 0, NULL, &D_800C5C08);
+        D_800C5C34 = D_800C5B50++;
+    }
+}
 
 INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object6", func_800AE31C);
 
@@ -427,7 +491,70 @@ s32 func_800B00D8(u32 kind) {
     return out;
 }
 
-INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object6", func_800B01A0);
+s32 func_800B01A0(s16 arg0, s16 arg1, VECTOR *arg2, SVECTOR *arg3, s8 *arg4, s16 *arg5) {
+    SVECTOR vec;
+    DVECTOR scr;
+    SVECTOR cell;
+    SVECTOR delta;
+    VECTOR savedTrans;
+    s32 depth;
+    s16 cellId;
+    s32 status;
+
+    status = FUNC_800B01A0_STATUS_UNSET;
+    gte_sttr(&savedTrans);
+    gte_ldtr(0, 0, 0);
+
+    cellId = worldPosToCell(arg2, &cell);
+    // ABS from common.h tests x <= 0 and doesn't match, the original tests x > 0
+    if (!((func_800A4700(cellId, arg1) > 0 ? func_800A4700(cellId, arg1) : -func_800A4700(cellId, arg1)) < FUNC_800B01A0_MAX_CELL_DIST &&
+          (func_800A475C(cellId, arg1) > 0 ? func_800A475C(cellId, arg1) : -func_800A475C(cellId, arg1)) < FUNC_800B01A0_MAX_CELL_DIST)) {
+        status = 0;
+        if (arg4 != NULL) {
+            *arg4 = 0;
+        }
+    } else {
+        if (arg4 != NULL) {
+            *arg4 = 1;
+        }
+    }
+
+    func_800AC9F4(&delta, arg0, cellId);
+    vec.vx = D_800DB0E8.vx + delta.vx + cell.vx;
+    vec.vy = D_800DB0E8.vy + delta.vy + cell.vy;
+    vec.vz = D_800DB0E8.vz + delta.vz + cell.vz;
+
+    gte_ldv0(&vec);
+    gte_rtps();
+    gte_stsz(&depth);
+    depth = (depth >> 2) - D_800C4D30;
+    if (depth >= 0) {
+        s16 tmp = cell.vy * (ONE - depth) / ONE;
+        depth >>= 6;
+        cell.vy = tmp + depth * depth;
+    }
+
+    if (status == FUNC_800B01A0_STATUS_UNSET) {
+        vec.vy = D_800DB0E8.vy + delta.vy + cell.vy;
+        gte_ldv0(&vec);
+        gte_rtps();
+        gte_stsxy(&scr);
+        status = 0;
+        if (scr.vx >= FUNC_800B01A0_SCREEN_MIN_X && scr.vx < FUNC_800B01A0_SCREEN_MAX_X) {
+            status = scr.vy >= FUNC_800B01A0_SCREEN_MIN_Y;
+        }
+    }
+
+    if (arg5 != NULL) {
+        *arg5 = cellId;
+    }
+    arg3->vx = delta.vx + cell.vx;
+    arg3->vy = delta.vy + cell.vy;
+    arg3->vz = delta.vz + cell.vz;
+
+    gte_SetTransVector(&savedTrans);
+    return status;
+}
 
 INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object6", func_800B04CC);
 
@@ -437,9 +564,89 @@ INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object6", func_800B1174);
 
 INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object6", func_800B13B8);
 
-INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object6", func_800B164C);
+void func_800B164C(SceneState *arg0, Slot *arg1, u8 *arg2, VECTOR *arg3) {
+    D_800C4D38 = arg0->vehicle;
+    if (g_worldTransfer.mode == WORLD_ENTER_FROM_BATTLE || g_worldTransfer.mode == WORLD_ENTER_FROM_MENU ||
+        g_worldTransfer.mode == WORLD_ENTER_FROM_LOAD ||
+        (g_worldTransfer.mode == WORLD_ENTER_FROM_FIELD &&
+            g_worldTransfer.param.entrance.entranceIndex == FUNC_800B164C_UNK_3E)) {
+        func_800B438C(D_800D226C, arg0->mode);
+    } else if (arg2[0] == FUNC_800B164C_UNK_1) {
+        func_800BC51C(&D_800DD6C0->vecA, arg3);
+    } else if (arg2[0] == FUNC_800B164C_UNK_2 || arg2[0] == FUNC_800B164C_UNK_3) {
+        func_800BC51C(&D_800DD6C0->vecB, arg3);
+    } else if (D_800D23D8[0] == FUNC_800B164C_UNK_4) {
+        func_800BC51C(&D_800DD6E4->vecB, arg3);
+    } else if (arg0->mode == 0) {
+        arg3->vx = D_800D2120[g_worldTransfer.param.entrance.entranceIndex].unk0;
+        arg3->vy = D_800D2120[g_worldTransfer.param.entrance.entranceIndex].unk4;
+        arg3->vz = D_800D2120[g_worldTransfer.param.entrance.entranceIndex].unk8;
+        D_800D239A = D_800D2120[g_worldTransfer.param.entrance.entranceIndex].unkA << 4;
+        // The match needs z cleared before x, and y stored last.
+        D_800C9770[1].vz = 0;
+        D_800C9770[1].vx = 0;
+        D_800C9770[1].vy = D_800D2120[g_worldTransfer.param.entrance.entranceIndex].unkB << 4;
+    } else if (D_800C5C18 >= 0) {
+        SlotEntry *entry = &D_800DBFB8[D_800C5C18];
+        arg3->vx = entry->position.vx;
+        arg3->vy = -entry->position.vz;
+        arg3->vz = entry->position.vy;
+    }
+    func_800B18B8(arg2, arg3, D_800C9770);
+    D_800C4D44 = func_800BD998(D_800C4D38);
+    D_800C4D28 = arg1->unk6C.bytes.unk6E;
+}
 
-INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object6", func_800B18B8);
+void func_800B18B8(u8 *arg0, VECTOR *arg1, SVECTOR *arg2) {
+    SlotEntry *slot;
+    if (D_800C5C18 >= 0) {
+        slot = &D_800DBFB8[D_800C5C18];
+        func_800BC544(arg1, &slot->position);
+        slot->vec = arg2[1];
+    }
+    if (D_800C5C1C >= 0) {
+        if (D_800C4D38 == VEHICLE_CHOCOBO && D_800C5BFC == 0) {
+            slot = &D_800DBFB8[D_800C5C1C];
+            func_800BC544(arg1, &slot->position);
+            slot->vec = arg2[1];
+        }
+    }
+    if (D_800C5C20 >= 0) {
+        if (D_800C5BFC == 0) {
+            slot = &D_800DBFB8[D_800C5C20];
+            func_800BC544(arg1, &slot->position);
+            slot->vec = arg2[1];
+        }
+    }
+    if (D_800C5C28 >= 0) {
+        if ((D_800C4D38 >= VEHICLE_CAR && D_800C4D38 <= VEHICLE_UNK28) || D_800C4D38 == VEHICLE_UNK84) {
+            slot = &D_800DBFB8[D_800C5C28];
+            func_800BC544(arg1, &slot->position);
+            slot->vec = arg2[1];
+        }
+    }
+    if (D_800C5C24 >= 0) {
+        if (D_800C4D38 == VEHICLE_RAGNAROK) {
+            slot = &D_800DBFB8[D_800C5C24];
+            func_800BC544(arg1, &slot->position);
+            slot->vec = arg2[1];
+        }
+    }
+    if (D_800C5C2C >= 0) {
+        if (D_800C4D38 == VEHICLE_BALAMB_GARDEN) {
+            slot = &D_800DBFB8[D_800C5C2C];
+            func_800BC544(arg1, &slot->position);
+            slot->vec = arg2[1];
+        }
+    }
+    if (D_800C5C30 >= 0) {
+        if (D_800C4D38 == VEHICLE_BALAMB_GARDEN) {
+            slot = &D_800DBFB8[D_800C5C30];
+            func_800BC544(arg1, &slot->position);
+            slot->vec = arg2[1];
+        }
+    }
+}
 
 INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object6", func_800B1BCC);
 

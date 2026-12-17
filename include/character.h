@@ -174,6 +174,8 @@ typedef enum {
 } MagicId;
 
 #define MAGIC_SLOT_COUNT 32
+#define CHAR_COMMAND_SLOT_COUNT 4
+#define CHAR_ABILITY_SLOT_COUNT 4
 
 /** @brief CharacterData::exists bit 0: character is present in the roster. */
 #define CHAR_FLAG_PRESENT 0x1
@@ -210,13 +212,12 @@ typedef struct {
     /* 0x0E */ u8 spdBonus;            /**< Speed bonus (VTS). */
     /* 0x0F */ u8 lckBonus;            /**< Luck bonus (CHC). */
     /* 0x10 */ MagicSlot magic[MAGIC_SLOT_COUNT]; /**< Magic inventory (32 spell slots). */
-    /* 0x50 */ u8 commands[3];         /**< Equipped battle commands. */
-    /* 0x53 */ u8 padCommand;          /**< Unused command slot (padding). */
-    /* 0x54 */ u8 abilities[4];        /**< Equipped character abilities. */
+    /* 0x50 */ u8 commands[CHAR_COMMAND_SLOT_COUNT]; /**< Equipped battle commands (the last slot is unused). */
+    /* 0x54 */ u8 abilities[CHAR_ABILITY_SLOT_COUNT]; /**< Equipped character abilities. */
     /* 0x58 */ u16 junctedGfs;         /**< Bitfield of junctioned GFs (1 bit per GF). */
     /* 0x5A */ u8 unknown5A;           /**< Unknown (used). */
     /* 0x5B */ u8 modelVariant;      /**< Alternate model (SeeD/Galbadia costume). */
-    /* 0x5C */ u8 junctions[20];        /**< Junction slots (indexed by JunctionType, last byte reserved). */
+    /* 0x5C */ u8 junctions[JUNCTION_SLOT_SIZE]; /**< Junction slots (indexed by JunctionType, last byte reserved). */
     /* 0x70 */ u16 gfCompatibility[16];/**< GF compatibility values (one per GF). */
     /* 0x90 */ u16 kills;              /**< Kill count. */
     /* 0x92 */ u16 kos;                /**< KO count. */
