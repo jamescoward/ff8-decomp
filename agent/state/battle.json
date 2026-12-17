@@ -1248,6 +1248,16 @@
   "status": "matched",
   "updated": "2026-12-05"
  },
+ "asm/ovl/battle/nonmatchings/bc_object13/func_800C3568": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "fable",
+  "notes": [
+   "Registers func_800C3104 as a task through func_800B2C58 and, if a task comes back, stores the effect slot and the mesh part index in it, then walks that part's record list in the slot's mesh to find the smallest leading s16 value (capped at 80) and stores it as a byte. It also clears the task's state byte, copies the SVECTOR argument and the colour D_800E3D10 into the task, and stores the last argument as an s16."
+  ],
+  "status": "matched",
+  "updated": "2026-12-17"
+ },
  "asm/ovl/battle/nonmatchings/bc_object13/func_800C372C": {
   "attempts": 1,
   "best_diff": 0,
