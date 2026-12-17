@@ -19,4 +19,6 @@ extern func_800B2A84_List D_801D3D50;
 
 extern func_800B2A84_List D_801D4C60;
 
+extern func_800B2A84_List D_801D3980;
+
 #endif /* EFFECT_EFFECT_013_4AD4_H */

@@ -3,6 +3,7 @@
  * @brief Breath
  */
 #include "common.h"
+#include "effect/effect_129_2FF8.h"
 
 INCLUDE_ASM("asm/ovl/effect_129/nonmatchings/effect_129_2FF8", func_801A2FF8);
 

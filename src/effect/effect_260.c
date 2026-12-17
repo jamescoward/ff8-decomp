@@ -3,8 +3,12 @@
  * @brief Shockwave Pulsar (Quistis)
  */
 #include "common.h"
+#include "battle.h"
+#include "effect/effect_260_53B8.h"
 
-INCLUDE_ASM("asm/ovl/effect_260/nonmatchings/effect_260", func_801A0000);
+static void func_801A0000(s32 arg0) {
+    func_801A8468(arg0);
+}
 
 INCLUDE_ASM("asm/ovl/effect_260/nonmatchings/effect_260", func_801A0020);
 

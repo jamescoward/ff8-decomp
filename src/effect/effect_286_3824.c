@@ -3,6 +3,7 @@
  * @brief Mini Pulse Cannon
  */
 #include "common.h"
+#include "effect/effect_286_3824.h"
 
 INCLUDE_ASM("asm/ovl/effect_286/nonmatchings/effect_286_3824", func_801A3824);
 

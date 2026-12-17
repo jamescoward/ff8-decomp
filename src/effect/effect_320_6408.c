@@ -3,6 +3,7 @@
  * @brief Dark Flare
  */
 #include "common.h"
+#include "effect/effect_320_6408.h"
 
 INCLUDE_ASM("asm/ovl/effect_320/nonmatchings/effect_320_6408", func_801A6408);
 

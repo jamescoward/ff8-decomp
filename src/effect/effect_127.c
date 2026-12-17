@@ -4,6 +4,7 @@
  */
 #include "common.h"
 #include "effect/effect_127.h"
+#include "effect/effect_127_3028.h"
 
 EffectTri *func_801A0020(EffectPrimBuild *prim, u32 *ot, s32 otShift, EffectTri *head);
 EffectTri *func_801A0308(EffectPrimBuild *prim, u32 *ot, s32 otShift, EffectTri *head);
@@ -14,7 +15,9 @@ EffectTri *func_801A10DC(EffectPrimBuild *prim, u32 *ot, s32 otShift, EffectTri 
 EffectTri *func_801A1480(EffectPrimBuild *prim, u32 *ot, s32 otShift, EffectTri *head);
 EffectTri *func_801A1840(EffectPrimBuild *prim, u32 *ot, s32 otShift, EffectTri *head);
 
-INCLUDE_ASM("asm/ovl/effect_127/nonmatchings/effect_127", func_801A0000);
+static void func_801A0000(s32 arg0) {
+    func_801A3444(arg0);
+}
 
 INCLUDE_ASM("asm/ovl/effect_127/nonmatchings/effect_127", func_801A0020);
 

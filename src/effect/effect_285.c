@@ -3,8 +3,12 @@
  * @brief Thunder Summon
  */
 #include "common.h"
+#include "battle.h"
+#include "effect/effect_285_3B08.h"
 
-INCLUDE_ASM("asm/ovl/effect_285/nonmatchings/effect_285", func_801A0000);
+static void func_801A0000(s32 arg0) {
+    func_801A4C60(arg0);
+}
 
 INCLUDE_ASM("asm/ovl/effect_285/nonmatchings/effect_285", func_801A0020);
 

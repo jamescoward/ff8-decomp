@@ -36,7 +36,9 @@ INCLUDE_ASM("asm/ovl/effect_065/nonmatchings/effect_065_2990", func_801A32B0);
 
 INCLUDE_ASM("asm/ovl/effect_065/nonmatchings/effect_065_2990", func_801A34BC);
 
-INCLUDE_ASM("asm/ovl/effect_065/nonmatchings/effect_065_2990", func_801A3ADC);
+static void func_801A3ADC(void) {
+    func_800C5338(0x1);
+}
 
 void func_801A3AFC(void) {
     func_800C5338(0);

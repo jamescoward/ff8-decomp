@@ -3,6 +3,7 @@
  * @brief Sonic Wave
  */
 #include "common.h"
+#include "effect/effect_139_2FA0.h"
 
 INCLUDE_ASM("asm/ovl/effect_139/nonmatchings/effect_139_2FA0", func_801A2FA0);
 

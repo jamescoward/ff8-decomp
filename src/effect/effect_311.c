@@ -1,6 +1,10 @@
 #include "common.h"
+#include "battle.h"
+#include "effect/effect_311_30DC.h"
 
-INCLUDE_ASM("asm/ovl/effect_311/nonmatchings/effect_311", func_801A0000);
+static void func_801A0000(s32 arg0) {
+    func_801A51C0(arg0);
+}
 
 INCLUDE_ASM("asm/ovl/effect_311/nonmatchings/effect_311", func_801A0020);
 

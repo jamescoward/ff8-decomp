@@ -3,6 +3,7 @@
  * @brief Petrify Stare
  */
 #include "common.h"
+#include "effect/effect_120_3028.h"
 
 INCLUDE_ASM("asm/ovl/effect_120/nonmatchings/effect_120_3028", func_801A3028);
 

@@ -3,6 +3,7 @@
  * @brief Burning Rave (Zell's Finisher)
  */
 #include "common.h"
+#include "effect/effect_212_48E4.h"
 
 INCLUDE_ASM("asm/ovl/effect_212/nonmatchings/effect_212_48E4", func_801A48E4);
 

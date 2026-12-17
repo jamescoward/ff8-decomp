@@ -27,4 +27,68 @@ typedef struct {
 
 extern D_801C6660_Struct *D_801C6660;
 
+typedef struct {
+    /** 0x00 */ u16 unk0;
+    /** 0x02 */ u16 unk2;
+    /** 0x04 */ u8 pad4[0x4];
+} D_801C6664_Struct_Unk9C;
+
+typedef struct {
+    /** 0x00 */ u16 unk0;
+    /** 0x02 */ u8 pad2[0x5F];
+    /** 0x61 */ u8 unk61;
+    /** 0x62 */ u8 pad62[0xE];
+    /** 0x70 */ s32 unk70;
+    /** 0x74 */ s32 unk74;
+    /** 0x78 */ u8 pad78[0x24];
+    /** 0x9C */ D_801C6664_Struct_Unk9C *unk9C;
+    /** 0xA0 */ u8 padA0[0x2];
+    /** 0xA2 */ u8 unkA2;
+} D_801C6664_Struct;
+
+extern D_801C6664_Struct *D_801C6664;
+
+typedef struct {
+    /** 0x00 */ s16 unk0;
+    /** 0x02 */ u8 pad2[0x6];
+    /** 0x08 */ s32 unk8;
+    /** 0x0C */ u8 padC[0x24];
+    /** 0x30 */ s32 unk30;
+    /** 0x34 */ s16 unk34;
+    /** 0x36 */ u8 pad36[1];
+    /** 0x37 */ u8 unk37;
+} D_801C665C_Struct_Unk44;
+
+typedef struct {
+    /** 0x00 */ u8 pad0[0x24];
+    /** 0x24 */ s16 unk24;
+    /** 0x26 */ u8 pad26[0x1E];
+    /** 0x44 */ D_801C665C_Struct_Unk44 *unk44;
+    /** 0x48 */ u8 pad48[0xA8];
+    /** 0xF0 */ s32 unkF0;
+} D_801C665C_Struct;
+
+extern D_801C665C_Struct *D_801C665C;
+
+typedef struct {
+    /** 0x00 */ u8 pad0[0x14];
+    /** 0x14 */ u8 unk14;
+    /** 0x15 */ u8 pad15[0x5];
+    /** 0x1A */ s16 unk1A;
+    /** 0x1C */ u8 pad1C[0x27];
+    /** 0x43 */ u8 unk43;
+} D_801C666C_Struct;
+
+extern D_801C666C_Struct *D_801C666C;
+
+typedef struct {
+    /** 0x00 */ s16 unk0;
+    /** 0x02 */ u8 pad2[4];
+    /** 0x06 */ u8 unk6;
+    /** 0x07 */ u8 pad7;
+    /** 0x08 */ s32 unk8;
+} D_801C6674_Struct;
+
+extern D_801C6674_Struct *D_801C6674;
+
 #endif /* EFFECT_EFFECT_234_H */

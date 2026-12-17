@@ -3,10 +3,23 @@
  * @brief Maelstrom
  */
 #include "common.h"
+#include "effect.h"
+#include "effect/lib/rot.h"
 
 INCLUDE_ASM("asm/ovl/effect_207/nonmatchings/effect_207_542C", func_801A542C);
 
-INCLUDE_ASM("asm/ovl/effect_207/nonmatchings/effect_207_542C", func_801A5550);
+void func_801A5550(SVECTOR *arg0, MATRIX *arg1) {
+    MATRIX ry;
+    MATRIX rx;
+    MATRIX rz;
+    MATRIX yx;
+
+    effectMatrixSetRotY(arg0->vy, &ry);
+    effectMatrixSetRotX(arg0->vx, &rx);
+    MulMatrix0(&ry, &rx, &yx);
+    effectMatrixSetRotZ(arg0->vz, &rz);
+    MulMatrix0(&yx, &rz, arg1);
+}
 
 INCLUDE_ASM("asm/ovl/effect_207/nonmatchings/effect_207_542C", func_801A55E0);
 

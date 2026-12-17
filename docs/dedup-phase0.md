@@ -403,3 +403,48 @@ Main's matches since ebd60f2 (effect_243's `func_801A6AC0`, `func_801A84A0`,
 `func_801A3A78` and others) give about 2800 more candidate copies that this run
 didn't try; `--new-since` runs of the agent loop or the next full run take
 them.
+
+## Phase 7: the effect_029 dispatcher's copies
+
+Main matched effect_029's script dispatcher `func_801A809C` (group 3, 264
+members) by moving its table of three handlers from a `bin` segment into
+`.rodata`, and moved the same table into `.rodata` in 44 more overlays. Each
+copy's C names its own overlay's handlers, which only that overlay's `.rodata`
+holds, so `tools/dedup/propagate.py` now pairs the handlers of the two tables
+and gives an empty handler the type the table needs.
+
+`propagate.py --new-since d218106` (main just before the dispatcher was
+matched), first with the tool before that change and then again with it, on
+`main` at 30d2851:
+
+- 1505 functions in 186 overlays went from asm to C. 187 of them are copies of
+  the dispatcher, the rest are copies of other functions matched since
+  d218106, mostly effect_243's script opcodes (53 to 106 copies each) and
+  effect_047 `func_801AE078` (103).
+- effect_261 lost its 20 copies: `tools/agent/lint.py` takes effect_289's
+  own `func_801A4C48` for a call to effect_261's.
+- The copies drop comments, so three comments of effect_243's that explain a
+  cast or a form the match needs were put back by hand.
+
+The dispatcher's 51 copies still in asm:
+
+| Copies | Overlays | Why |
+|-------:|----------|-----|
+| 34 | effect_030, 041, 042, 071, 080, 095, 096 | the table is still in a `bin` segment, so the tool can't pair the handlers |
+| 15 | effect_015, 031, 032, 033, 037, 041, 042, 046, 099, 100 | another file of the overlay calls the dispatcher, and the copy is `static` as in the source, so the link fails |
+| 2 | effect_073, effect_078 | the empty third handler is declared `void f(void)` in the file's header, so it keeps that type and the table initialiser warns |
+
+Other copies that failed or weren't tried: 1739 failed, most of them
+effect_243 functions failing in blocks of 54 to 57 copies, where a sample shows
+the target already declares the global with a struct type that lacks the
+fields the copy reads, or the copy uses an array size macro (`D_801A7630_COUNT`)
+it doesn't bring along. 244 weren't tried: 178 near copies whose differing
+values aren't literals in the C, 36 dispatchers with the table in data, 24 with
+no prototype for `gte_SetFarColor` and 6 with no declaration of `D_800FA5F0`.
+
+| | Before | After |
+|-|-------:|------:|
+| Effect functions still `INCLUDE_ASM` (main at 30d2851) | 30214 | 28709 |
+| Groups with no C anywhere | | 5187 |
+| asm effect functions that are copies of a function with C | | 2536 |
+| Group 3 (the dispatcher) in C | 26 | 213 |

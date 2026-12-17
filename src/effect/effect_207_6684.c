@@ -3,6 +3,7 @@
  * @brief Maelstrom
  */
 #include "common.h"
+#include "effect/effect_207_6684.h"
 
 INCLUDE_ASM("asm/ovl/effect_207/nonmatchings/effect_207_6684", func_801A6684);
 

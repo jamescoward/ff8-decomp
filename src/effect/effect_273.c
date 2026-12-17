@@ -3,5 +3,9 @@
  * @brief Mad Rush
  */
 #include "common.h"
+#include "battle.h"
+#include "effect/effect_273_0F9C.h"
 
-INCLUDE_ASM("asm/ovl/effect_273/nonmatchings/effect_273", func_801A0000);
+static void func_801A0000(s32 arg0) {
+    func_801A146C(arg0);
+}
