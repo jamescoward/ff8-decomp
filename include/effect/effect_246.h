@@ -7,23 +7,56 @@
 extern s16 *D_801CCF7C;
 
 typedef struct {
-    /** 0x00 */ u8 pad0[0x52];
+    /** 0x00 */ u8 pad0[0xC];
+    /** 0x0C */ s16 unkC[3];
+    /** 0x12 */ s16 unk12;
+    /** 0x14 */ u8 pad14[7];
+    /** 0x1B */ u8 unk1B;
+    /** 0x1C */ u8 unk1C;
+    /** 0x1D */ u8 pad1D;
+    /** 0x1E */ u8 unk1E;
+    /** 0x1F */ u8 pad1F[0x25];
+    /** 0x44 */ u8 unk44[4];
+    /** 0x48 */ s16 unk48;
+    /** 0x4A */ u8 pad4A[8];
     /** 0x52 */ s16 unk52;
     /** 0x54 */ u8 pad54[2];
     /** 0x56 */ s16 unk56;
     /** 0x58 */ u8 pad58[2];
     /** 0x5A */ s16 unk5A;
-    /** 0x5C */ u8 pad5C[0x30];
+    /** 0x5C */ u8 pad5C[2];
+    /** 0x5E */ s16 unk5E;
+    /** 0x60 */ u8 pad60[2];
+    /** 0x62 */ s16 unk62;
+    /** 0x64 */ u8 pad64[2];
+    /** 0x66 */ s16 unk66;
+    /** 0x68 */ u8 pad68[0x24];
     /** 0x8C */ s16 unk8C;
     /** 0x8E */ s16 unk8E;
     /** 0x90 */ s16 unk90;
+    /** 0x92 */ s16 unk92;
+    /** 0x94 */ s16 unk94;
+    /** 0x96 */ s16 unk96;
+    /** 0x98 */ s16 unk98;
+    /** 0x9A */ s16 unk9A;
+    /** 0x9C */ s16 unk9C;
+    /** 0x9E */ u8 pad9E[0x18];
+    /** 0xB6 */ s16 unkB6;
+    /** 0xB8 */ u8 padB8[4];
+    /** 0xBC */ s16 *unkBC;
+    /** 0xC0 */ u8 padC0[0xA];
+    /** 0xCA */ s16 unkCA;
 } D_801CCF78_Struct;
 
 extern D_801CCF78_Struct *D_801CCF78;
 
 typedef struct {
-    /** 0x00 */ u8 pad0[0x42];
+    /** 0x00 */ u8 pad0[0x3E];
+    /** 0x3E */ s16 unk3E;
+    /** 0x40 */ u8 pad40[0x2];
     /** 0x42 */ u8 unk42;
+    /** 0x43 */ u8 pad43[0x7];
+    /** 0x4A */ u16 unk4A;
 } D_801CCF60_Struct;
 
 extern D_801CCF60_Struct *D_801CCF60;
@@ -50,14 +83,20 @@ typedef struct {
 extern D_801CCF64_Struct *D_801CCF64;
 
 typedef struct {
-    /** 0x00 */ u8 pad0[0x34];
+    /** 0x00 */ s16 unk0;
+    /** 0x02 */ u8 pad2[0x6];
+    /** 0x08 */ s32 unk8;
+    /** 0x0C */ u8 padC[0x24];
+    /** 0x30 */ s32 unk30;
     /** 0x34 */ s16 unk34;
     /** 0x36 */ u8 pad36[1];
     /** 0x37 */ u8 unk37;
 } D_801CCF5C_Struct_Unk44;
 
 typedef struct {
-    /** 0x00 */ u8 pad0[0x44];
+    /** 0x00 */ u8 pad0[0x24];
+    /** 0x24 */ s16 unk24;
+    /** 0x26 */ u8 pad26[0x1E];
     /** 0x44 */ D_801CCF5C_Struct_Unk44 *unk44;
     /** 0x48 */ u8 pad48[0xA8];
     /** 0xF0 */ s32 unkF0;
@@ -94,5 +133,7 @@ extern u8 D_801CD008[D_801CD008_COUNT];
 
 #define D_801CDBC8_COUNT 16
 extern RECT D_801CDBC8[D_801CDBC8_COUNT];
+
+#define D_801CCF78_STRUCT_UNKCA_FLAG_8000 0x8000
 
 #endif /* EFFECT_EFFECT_246_H */

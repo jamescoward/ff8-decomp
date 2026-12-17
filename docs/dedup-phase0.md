@@ -471,3 +471,15 @@ header declares. `propagate.py --new-since d218106 --retry` on `main` at c39a01d
 | | Before | After |
 |-|-------:|------:|
 | Effect functions still `INCLUDE_ASM` | 28709 | 27321 |
+
+After #139 (lint counts only files of the same binary as users of a function)
+and #141 (the tool also updates types already in scope, which an overlay at the
+source's own addresses has), the same run on effect_078, effect_206, effect_261,
+effect_244, effect_245 and effect_246 matched 142 more: 1 in effect_078, 26 in
+effect_206, 46 in effect_261 and 23 in each of the other three. Left in them:
+effect_243 `func_801A0214` in three, whose return type the targets disagree
+with, and effect_006 `func_80190E50` in two.
+
+| | Before | After |
+|-|-------:|------:|
+| Effect functions still `INCLUDE_ASM` | 27321 | 27179 |
