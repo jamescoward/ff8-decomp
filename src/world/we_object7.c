@@ -447,6 +447,59 @@ void func_800B881C(void) {
     D_800DCAC8 = rec;
 }
 
+#ifdef NON_MATCHING
+void func_800B893C(void) {
+    D_800DC9B8_Struct rec;
+    GlyphQuery query;
+    CmdDesc *desc;
+
+    if (D_800C5BFC != 0) {
+        rec.unk0 = D_800DBFB8[D_800C5C1C].position.vx;
+        rec.unk4 = D_800DBFB8[D_800C5C1C].position.vy;
+        rec.unk8 = D_800DBFB8[D_800C5C1C].position.vz;
+        rec.unkC = D_800DBFB8[D_800C5C1C].vec.vy;
+        desc = D_800C4D68;
+    } else {
+        rec.unk0 = D_800C9868.vx;
+        rec.unk4 = D_800C9868.vz;
+        rec.unk8 = -D_800C9868.vy;
+        rec.unkC = D_800C977A;
+        desc = D_800C4D64;
+    }
+    rec.unkE = desc->type < 6;
+
+    if (rec.unk0 != D_800DCAC8.unk0 || rec.unk8 != D_800DCAC8.unk8) {
+        D_800DC9B8[D_800DCAB8] = rec;
+        D_800DCAB8 = (D_800DCAB8 + 1) & 0xF;
+    }
+    D_800DCAD8 = 0;
+    if (D_800C5C20 >= 0) {
+        if ((D_800C4D38 == 0x31 || D_800C5BFC != 0) &&
+            (D_800DCAB9 != ((D_800DCAB8 + 0xD) & 0xF) ||
+             (D_800C5BFC == 4 && D_800DCAB8 != D_800DCAB9))) {
+            if (D_800C4D50 == 0 || D_800DCAB9 == ((D_800DCAB8 + 0x11) & 0xF)) {
+                D_800DCAB9 = (D_800DCAB9 + 1) & 0xF;
+            }
+            D_800DCAD8 = 1;
+        }
+        if (D_800C5C20 >= 0) {
+            D_800DBFB8[D_800C5C20].position.vx = D_800DC9B8[D_800DCAB9].unk0;
+            D_800DBFB8[D_800C5C20].position.vy = D_800DC9B8[D_800DCAB9].unk4;
+            D_800DBFB8[D_800C5C20].position.vz = D_800DC9B8[D_800DCAB9].unk8;
+            if (D_800DBFB8[D_800C5C20].position.vy >= 0x41) {
+                D_800DBFB8[D_800C5C20].position.vy = 0x40;
+            }
+            query.pos = D_800DBFB8[D_800C5C20].position;
+            query.buf.angle = worldPosToCell(&query.pos, &query.buf.proj);
+            desc = glyphAt(&query, NULL);
+            D_800C4D6C = desc;
+            D_800DBFB8[D_800C5C20].vec.vy = D_800DC9B8[D_800DCAB9].unkC;
+        }
+    }
+    D_800DCAC8 = rec;
+}
+#else
 INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object7", func_800B893C);
+#endif
 
 
