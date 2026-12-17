@@ -1981,7 +1981,7 @@
   "updated": "2026-11-28"
  },
  "asm/ovl/battle/nonmatchings/bc_object16/func_800CF630": {
-  "attempts": 4,
+  "attempts": 5,
   "best_diff": 729,
   "hint_rounds": [
    {
@@ -1989,6 +1989,12 @@
     "best_before": 729,
     "date": "2026-12-17",
     "status": "skipped"
+   },
+   {
+    "best_after": 729,
+    "best_before": 729,
+    "date": "2026-12-17",
+    "status": "nonmatching"
    }
   ],
   "model": "fable",
@@ -1996,9 +2002,10 @@
    "out of time before round 2",
    "out of time before round 3",
    "for a person: blocked in round 2: The C agrees with the asm in every trial, but equiv.py's default 200-trial run stays `weak` (76% of the instructions in 5 or more trials, floor 80%), and no change to the C can move that figure because it measures how much of the original random states reach. Passing the gate needs a baseline line in config/portability/equiv.txt, which I may not touch: `battle func_800CF630 src/battle/bc_object16.c # 126 trials ran (74 skipped), 70 paths, 79% of the instructions ran, 76% in 5 or more trials; with --trials 3000 all agree, 88% ran, 87% in 5 or more trials`.",
-   "Weak default equiv.py evidence only; a longer run agreed on every trial, so it is baselined and can be tried again."
+   "Weak default equiv.py evidence only; a longer run agreed on every trial, so it is baselined and can be tried again.",
+   "Builds the battle screen's 11-entry ordering table for the frame at the end of D_800FB458: it queues VRAM move packets that restore and save the screen area under each of the two records at scratch 0x48, draws those records through func_800CEDF8 (clipped against D_800FB420 when scratch 0x2E is set), adds six fixed move packets when scratch 0x21 is set, and calls func_800D60F4 and func_800CF418. It then stops the GPU's current list with BreakDraw (up to 500 tries) and, if that worked and D_800FB43C is not NULL, appends packets that put back the GPU's current texture window, draw mode, offset and area, and resumes with ContinueDraw."
   ],
-  "status": "stuck",
+  "status": "nonmatching",
   "updated": "2026-12-17"
  },
  "asm/ovl/battle/nonmatchings/bc_object17/func_800D05D0": {
