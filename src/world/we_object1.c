@@ -735,7 +735,7 @@ void func_8009C1A4(void) {
  * toggles display bit @c 0x20 of @c D_800780D8[0x108] / @c D_800D23D8[0x66]
  * (cleared when both pass, set otherwise). Then @c func_8009D630 tears down prior
  * state; if a command descriptor @c D_800C4D64 is active, its flag bit is mirrored
- * into @c D_800D226C->unk6C (bit @c 0x100). Finally it stamps the scene state
+ * into @c D_800D226C->unk6C.word (bit @c 0x100). Finally it stamps the scene state
  * @c g_worldTransfer (mode 1, dispatch code, markers), calls @c func_800B3FD4, clears
  * the slot's action byte, closes every @c D_800C526C slot's dialog at once, pushes 2 display frames,
  * and submits the scene color tag.
@@ -760,7 +760,7 @@ void func_8009C294(s32 cmd) {
     }
     func_8009D630();
     if (D_800C4D64 != 0) {
-        D_800D226C->unk6C = (D_800D226C->unk6C & ~0x100) | ((D_800C4D64->flag << 5) & 0x100);
+        D_800D226C->unk6C.word = (D_800D226C->unk6C.word & ~0x100) | ((D_800C4D64->flag << 5) & 0x100);
     }
     g_worldTransfer.mode = WORLD_EXIT_TO_FIELD;
     g_worldTransfer.param.entrance.entranceIndex = cmd;

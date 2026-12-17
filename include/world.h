@@ -128,9 +128,12 @@ typedef struct {
     /* 0x10 */ s8 marker;           /**< Scan terminator / type byte. */
     /* 0x11 */ u8 pad11;
     /* 0x12 */ s8 lookupIdx;        /**< Index into D_800DDB00 when >= 0. */
-    /* 0x13 */ u8 pad13;
+    /* 0x13 */ s8 unk13;
     /* 0x14 */ SVECTOR vec;         /**< First 8 bytes of the tail — vy/vz used by func_800BDxxx perturb-and-emit helpers. */
-    /* 0x1C */ u8 tail[0x0C];       /**< Remaining 12 bytes of the tail. */
+    /* 0x1C */ s16 unk1C;
+    /* 0x1E */ s16 unk1E;
+    /* 0x20 */ s16 unk20;
+    /* 0x22 */ u8 pad22[6];
 } SlotEntry; /* 0x28 = 40 bytes */
 
 /**
@@ -202,7 +205,7 @@ extern s32 D_800C4D2C;
 extern s32 D_800C4D40;
 extern s32 D_800C4D44;
 extern s32 D_800C4D58;
-extern s32 D_800C4D70;
+extern CmdDesc *D_800C4D70;
 extern s32 D_800C4D98;
 extern s32 D_800C4DA0;        /* = Entry12.val0 >> 1 (set by collectActiveKeyEntries) */
 extern s32 D_800C4DA4;        /* = Entry12.val1 >> 1 (set by collectActiveKeyEntries) */
@@ -216,6 +219,7 @@ extern s32 D_800C5B54;
 extern s32 D_800C5B58;
 extern s32 D_800C5BFC;
 extern s32 D_800C5C04;
+extern VECTOR D_800C5C08;
 extern s32 D_800C5C18;
 extern s32 D_800C5C1C;
 extern s32 D_800C5C20;
@@ -227,6 +231,7 @@ extern s32 D_800C5C38;
 extern s32 D_800C5C3C;
 extern s32 D_800C5C40;
 extern s32 D_800C5D54;
+extern s32 D_800C5D68;
 /**
  * @brief Pointer to the dialogue/action table buffer.
  *
@@ -273,6 +278,7 @@ typedef struct {
  * (Cross-overlay main-binary symbols g_gameState.fieldVars and g_fieldVars are owned
  * by field.h / gamestate.h respectively and are not redeclared here.) */
 extern s32            D_800C4D20;
+extern s32 D_800C4D28;
 extern s32            D_800C4D30;        /**< World-map zoom/scale constant (set by setupWorldMapView).
                                                Stored as a word, but @ref func_800A8270 uses only its low
                                                half — hence the @c (u16) cast at that one site. */
@@ -312,6 +318,16 @@ extern s32           *D_800C9744;        /**< Texture-strip animation block: a N
                                               strip record (see func_800A7B38). */
 extern SVECTOR        D_800C9E38;     /**< Per-frame camera movement deltas ([0]=x, [2]=z); cleared on world init (we_object1), fed to the particle camera-follow drift (we_object4). */
 extern s16            D_800D239A;
+
+typedef struct {
+    /* 0x00 */ s32 unk0;
+    /* 0x04 */ s32 unk4;
+    /* 0x08 */ s16 unk8;
+    /* 0x0A */ u8 unkA;
+    /* 0x0B */ u8 unkB;
+} D_800D2120_Struct;
+
+extern D_800D2120_Struct *D_800D2120;
 extern CVECTOR        D_800DB0D0[3];    /**< Map-view HUD palette (copied from D_800C5448 by
                                                func_800ABC98): three RGB stops, dark to light.
                                                func_800A8A28 spans them as the backdrop gradient
@@ -347,6 +363,7 @@ extern WorldXform     D_800D2390;        /**< World-transform record (16 bytes).
 extern WorldPos       D_800D23C0;        /**< Composed camera/world position output. */
 extern u8             D_800D2440;        /**< Scatter key (5 bits). */
 extern SlotEntry      D_800DBFB8[];       /**< Battle/world slot table (stride 0x28). */
+extern VECTOR D_800DBF48;
 
 /**
  * @brief Struct view over @c D_800D23D8 (world-state flag buffer).
@@ -579,9 +596,8 @@ extern KindParams D_800C5480[];
 /**
  * @brief 12-byte transform track (translation + y-rotation).
  *
- * Two of these live inside @c Slot at offsets 0x18 (track A) and 0x24
- * (track B). The translation z is negated when copied into a VECTOR
- * (PSX y-down convention).
+ * @c Slot holds an array of these. The translation z is negated when
+ * copied into a VECTOR (PSX y-down convention).
  */
 typedef struct {
     /* 0x00 */ s32 trans_x;
@@ -594,18 +610,27 @@ typedef struct {
  * @brief Slot-state record at @c *D_800D226C (used by 0xFF13/0xFF14
  * placement opcodes and 0xFF28 / 0xFF2E flag handlers).
  *
- * Holds two transform tracks and a 64-bit flag set; the trailing
+ * Holds transform tracks and a 64-bit flag set; the trailing
  * @c bytes pair selects per-action data via the 0xFF2E handler.
  */
 typedef struct {
-    /* 0x00 */ u8 pad00[0x18];
-    /* 0x18 */ Track tracks[2];   /**< Track A at 0x18, Track B at 0x24. */
-    /* 0x30 */ u8 pad30[0x38];
+    /* 0x00 */ Track tracks[6];
+    /* 0x48 */ u8 pad48[0x1A];
+    /* 0x62 */ s8 unk62;
+    /* 0x63 */ s8 unk63;
+    /* 0x64 */ u8 pad64[0x04];
     /* 0x68 */ SceneState scene;  /**< Saved scene state; the world entry loop
                                        saves the whole record here on a cold
                                        start and restores @c cmd from it on a
                                        warm one. */
-    /* 0x6C */ s32 unk6C;         /**< Flags word; see SLOT_FLAG_CMD_MIRROR. */
+    /* 0x6C */ union {
+        s32 word;
+        struct {
+            u8 pad6C[2];
+            u8 unk6E;
+            u8 pad6F;
+        } bytes;
+    } unk6C;         /**< Flags word; see SLOT_FLAG_CMD_MIRROR. */
     /* 0x70 */ u8 pad70[0x4];
     /* 0x74 */ u32 flags[2];      /**< 64-bit flag set (low/high). */
     /* 0x7C */ u8 bytes[2];       /**< Action bytes selectable by 0xFF2E. */

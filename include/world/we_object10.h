@@ -75,5 +75,6 @@ extern s32 func_800BEB84(s32 idx);
 extern void func_800BEECC(void);
 extern s32 func_800BEED4(void);
 extern s32 func_800BD6EC(u32 kind);
+extern s32 func_800BD998(u32 arg0);
 
 #endif /* WORLD_WE_OBJECT10_H */
