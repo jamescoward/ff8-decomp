@@ -23,6 +23,8 @@
 #include "game.h"
 #include "render.h"
 #include "ui/text.h"
+#include "ui/icon.h"
+#include "psxsdk/libgte.h"
 
 #ifdef ADD_OMITTED_INCLUDES
 #include "snd_init.h"
@@ -370,7 +372,7 @@ static void func_801EAE74(void);
 static void func_801EAE4C(void);
 s32 func_801E6BE0(SaveMenuCtx *ctx, s32 arg1, s32 arg2);
 static s32 func_801E5A8C(SaveMenuCtx *, s32, s32);
-s32 func_801E5464(s32, s32, s32, s32, s32);
+static s32 func_801E5464(s32, s32, s32, s32, s32);
 s32 func_801E5510(SaveMenuCtx *, s32, s32, s32, s32);
 s32 func_801E5688(SaveMenuCtx *, s32, s32, u16, s32, s32);
 s32 func_801E579C(SaveMenuCtx *, s32, s32, u16, s32, s32);
@@ -2082,7 +2084,25 @@ dispatch:
 }
 
 
-INCLUDE_ASM("asm/ovl/menusav/nonmatchings/menusav", func_801E5464); /* 0xAC */
+static s32 func_801E5464(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
+    MenuDisplayConfig *cfg = &g_menuDisplayCfg;
+    // The save menu keeps its ordering table, display list cursor and text pointers in integers.
+    void *ot = (void *)arg0;
+    void *prim = (void *)arg1;
+    u8 *text = (u8 *)arg4;
+
+    if (text != NULL) {
+        // func_801F0FEC returns the display list pointer as u32, and giving it its pointer type breaks menumain's match
+        prim = (void *)func_801F0FEC(ot, prim, arg2 + 10, arg3 + 9, text, 7);
+    }
+    cfg->iconType = ICON_HELP;
+    cfg->iconSubType = 0;
+    cfg->windowBackgroundRect.x = arg2;
+    cfg->windowBackgroundRect.y = arg3;
+    // Width 324 and height 26 go in with one word store, which the match needs.
+    *(s32 *)&cfg->windowBackgroundRect.w = 26 << 16 | 324;
+    return (s32)DrawMenuWindow(ot, prim, ONE, g_menuTint[MENU_TINT_NORMAL]);
+}
 
 INCLUDE_ASM("asm/ovl/menusav/nonmatchings/menusav", func_801E5510); /* 0xB4 */
 
