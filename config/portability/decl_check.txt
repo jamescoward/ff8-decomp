@@ -44,7 +44,6 @@ IMPLICIT copyString src/menu/menutest/menutest.c # including btl_anim.h gives a 
 IMPLICIT copyString src/menu/menutips/menutips.c # including btl_anim.h gives a compile error, new warnings or different code: the call and the declaration disagree
 IMPLICIT decodeMessage src/menu/menushop/menushop.c # including numstr.h gives a compile error, new warnings or different code: the call and the declaration disagree
 IMPLICIT decodeMessage src/menu/menushop/menushop2.c # including numstr.h gives a compile error, new warnings or different code: the call and the declaration disagree
-IMPLICIT drawIcon src/menu/menugf/menugf.c # including ui/icon.h gives a compile error, new warnings or different code: the call and the declaration disagree
 IMPLICIT drawMessageText src/menu/menutest/menutest.c # including ui/text.h gives a compile error, new warnings or different code: the call and the declaration disagree
 IMPLICIT drawMessageText src/menu/menutips/menutips.c # including ui/text.h gives a compile error, new warnings or different code: the call and the declaration disagree
 IMPLICIT drawNumberMenuTint src/menu/menumain/menumain2b.c # including battle_results/number.h gives a compile error, new warnings or different code: the call and the declaration disagree
@@ -239,26 +238,19 @@ IMPLICIT func_801E2ABC src/menu/menugf/menugf.c # no header declares it yet
 IMPLICIT func_801E2ABC src/menu/menujnc2/menujnc2.c # no header declares it yet
 IMPLICIT func_801E2ABC src/menu/menupty/menupty.c # no header declares it yet
 IMPLICIT func_801E59B4 src/menu/menutest/menutest.c # no header declares it yet
-IMPLICIT func_801E5B6C src/menu/menupty/menupty.c # no header declares it yet
 IMPLICIT func_801E6018 src/menu/menutips/menutips.c # no header declares it yet
 IMPLICIT func_801E634C src/menu/menucrd/menucrd.c # no header declares it yet
 IMPLICIT func_801E66AC src/menu/menucrd/menucrd.c # no header declares it yet
-IMPLICIT func_801E750C src/menu/menusts/menusts.c # no header declares it yet
 IMPLICIT func_801E7584 src/menu/menupty/menupty.c # no header declares it yet
 IMPLICIT func_801E8CE4 src/menu/menusts/menusts.c # no header declares it yet
 IMPLICIT func_801E9CD4 src/menu/menusav/menusav.c # no header declares it yet
-IMPLICIT func_801EB0F4 src/menu/menusav/menusav.c # no header declares it yet
-IMPLICIT func_801EB150 src/menu/menusav/menusav.c # no header declares it yet
-IMPLICIT func_801EB2B8 src/menu/menusav/menusav.c # no header declares it yet
 IMPLICIT func_801EB334 src/menu/menusav/menusav.c # no header declares it yet
 IMPLICIT func_801EB458 src/menu/menusav/menusav.c # no header declares it yet
 IMPLICIT func_801EB6B4 src/menu/menusav/menusav.c # no header declares it yet
-IMPLICIT func_801EB890 src/menu/menusav/menusav.c # no header declares it yet
 IMPLICIT func_801F0884 src/menu/menumain/menumain2b.c # no header declares it yet
 IMPLICIT func_801F1CE8 src/menu/menujnc2/menujnc2.c # no header declares it yet
 IMPLICIT func_801F4274 src/menu/menupty/menupty.c # no header declares it yet
 IMPLICIT func_801F4274 src/menu/menusav/menusav.c # no header declares it yet
-IMPLICIT func_801F4EA8 src/menu/menugf/menugf.c # including menumain2b.h gives a compile error, new warnings or different code: the call and the declaration disagree
 IMPLICIT func_801F5984 src/menu/menugf/menugf.c # no header declares it yet
 IMPLICIT func_801F5984 src/menu/menuitem/menuitem.c # no header declares it yet
 IMPLICIT func_801F5984 src/menu/menujnc2/menujnc2.c # no header declares it yet
@@ -274,12 +266,9 @@ IMPLICIT func_801F728C src/menu/menujnc2/menujnc2.c # no header declares it yet
 IMPLICIT func_801F728C src/menu/menumgc/menumgc.c # no header declares it yet
 IMPLICIT func_801F728C src/menu/menushop/menushop2.c # no header declares it yet
 IMPLICIT func_801F78D8 src/menu/menujnc2/menujnc2.c # no header declares it yet
-IMPLICIT getCharName src/menu/menugf/menugf.c # including game.h gives a compile error, new warnings or different code: the call and the declaration disagree
 IMPLICIT getDisplayListHead src/menu/menujnc2/menujnc2.c # including btl_anim.h gives a compile error, new warnings or different code: the call and the declaration disagree
 IMPLICIT getDisplayListHead src/menu/menutips/menutips.c # including btl_anim.h gives a compile error, new warnings or different code: the call and the declaration disagree
-IMPLICIT getMagicNamePtr src/menu/menugf/menugf.c # including game.h gives a compile error, new warnings or different code: the call and the declaration disagree
 IMPLICIT getMenuString src/battle/bc_object1.c # including game.h gives a compile error, new warnings or different code: the call and the declaration disagree
-IMPLICIT getMenuString src/menu/menugf/menugf.c # including game.h gives a compile error, new warnings or different code: the call and the declaration disagree
 IMPLICIT getMenuString src/menu/menutest/menutest.c # including game.h gives a compile error, new warnings or different code: the call and the declaration disagree
 IMPLICIT getRenderFlag src/menu/menumain/menumain2.c # no header declares it yet
 IMPLICIT getRenderFlag src/overlay.c # no header declares it yet
