@@ -314,6 +314,14 @@ typedef struct {
 
 #define CARD_STATUS_UNK2 2
 
+#define FUNC_801E6204_LABEL_X_OFFSET 24
+#define FUNC_801E6204_LABEL_Y_OFFSET 21
+#define FUNC_801E6204_BOX_WIDTH 336
+#define FUNC_801E6204_BOX_HEIGHT 53
+#define FUNC_801E6204_RGB_HALF_MASK 0x7F7F7F
+#define FUNC_801E6204_RGB_QUARTER_MASK 0x3F3F3F
+#define FUNC_801E6204_DIM_COLOR(color) (((((color) >> 1) & FUNC_801E6204_RGB_HALF_MASK) + (((color) >> 2) & FUNC_801E6204_RGB_QUARTER_MASK)) | ((color) & COLOUR_WORD_CODE))
+
 #define FUNC_801E700C_BOX_PADDING 14 // added to a label's text width to get its box width
 #define FUNC_801E700C_SCREEN_WIDTH 384
 #define FUNC_801E700C_HALF_WIDTH (FUNC_801E700C_SCREEN_WIDTH / 2)
@@ -395,6 +403,14 @@ void *func_801E55C4(SaveMenuCtx *, void *, void *, s32, s32, s32);
 s32 func_801E5688(SaveMenuCtx *, s32, s32, u16, s32, s32);
 s32 func_801E579C(SaveMenuCtx *, s32, s32, s32, s32, s32);
 s32 func_801E6204(SaveMenuCtx *, s32, s32, s32, s32, s32);
+s32 func_801E5BCC(s32, s32, s32, s32, s32);
+s32 func_801E5C38(s32, s32, s32, s32, s32);
+s32 func_801E5D04(s32, s32, s32, s32, s32);
+s32 func_801E5DC4(s32, s32, s32, s32, s32);
+s32 func_801E5E30(s32, s32, s32, s32, s32);
+s32 func_801E5EE0(s32, s32, s32, s32, s32);
+s32 func_801E6060(s32, s32, s32, s32, s32);
+s32 func_801E613C(s32, s32, s32, s32, s32);
 s32 func_801E653C(SaveMenuCtx *, s32, s32);
 s32 func_801E6754(SaveMenuCtx *, s32, s32);
 s32 func_801E6918(s32, s32, u16);
@@ -2373,7 +2389,80 @@ s32 func_801E61C0(s32 a0, s32 a1, s32 a2, s32 a3) {
     return func_8002B898(a0, a1, (s32)buf, g_menuTint[MENU_TINT_NORMAL]);
 }
 
-INCLUDE_ASM("asm/ovl/menusav/nonmatchings/menusav", func_801E6204); /* 0x338 */
+s32 func_801E6204(SaveMenuCtx *ctx, s32 ot, s32 prim, s32 x, s32 y, s32 block) {
+    // The save menu keeps its ordering table and display list cursor in integers.
+    u8 *text;
+    u32 color;
+    s32 textColor;
+    s32 drawText;
+    s32 textX;
+    s32 textY;
+    MenuDisplayConfig *cfg = &g_menuDisplayCfg;
+
+    color = g_menuTint[MENU_TINT_NORMAL];
+    textColor = DIALOG_COLOR_WHITE;
+    drawText = 1;
+    textX = x + FUNC_801E6204_LABEL_X_OFFSET;
+    textY = y + FUNC_801E6204_LABEL_Y_OFFSET;
+
+    switch (g_memoryCardBlockStatus[block]) {
+    case BLOCK_FF8_SAVE:
+        prim = func_801E5C38(ot, prim, x, y, block);
+        prim = func_801E5BCC(ot, prim, x, y, block);
+        prim = func_801E6060(ot, prim, x, y, block);
+        prim = func_801E5D04(ot, prim, x, y, block);
+        prim = func_801E5E30(ot, prim, x, y, block);
+        prim = func_801E5DC4(ot, prim, x, y, block);
+        prim = func_801E5EE0(ot, prim, x, y, block);
+        prim = func_801E61C0(ot, prim, x, y);
+        break;
+    case BLOCK_DAMAGED:
+        if (ctx->isLoading == 1) {
+            text = GetSaveMenuLabel(SAVE_TEXT_CANT_LOAD_DAMAGED);
+        } else {
+            text = GetSaveMenuLabel(SAVE_TEXT_DATA_DAMAGED);
+        }
+        prim = func_801F0FEC((void *)ot, (void *)prim, textX, textY, text, textColor);
+        break;
+    case BLOCK_CHOCOBO_WORLD:
+        text = GetSaveMenuLabel(SAVE_TEXT_CHOCOBO_WORLD);
+        prim = func_801F0FEC((void *)ot, (void *)prim, textX, textY, text, textColor);
+        color = FUNC_801E6204_DIM_COLOR(color);
+        break;
+    case BLOCK_CHOCOBO_WORLD_FAILED:
+        text = GetSaveMenuLabel(SAVE_TEXT_CHOCOBO_WORLD_BAD_DOWNLOAD);
+        prim = func_801F0FEC((void *)ot, (void *)prim, textX, textY, text, textColor);
+        color = FUNC_801E6204_DIM_COLOR(color);
+        break;
+    case BLOCK_OTHER_TITLE:
+        text = GetSaveMenuLabel(SAVE_TEXT_OTHER_TITLE);
+        prim = func_801F0FEC((void *)ot, (void *)prim, textX, textY, text, textColor);
+        color = FUNC_801E6204_DIM_COLOR(color);
+        break;
+    case BLOCK_UNUSED:
+        text = GetSaveMenuLabel(SAVE_TEXT_UNUSED_BLOCK);
+        prim = func_801F0FEC((void *)ot, (void *)prim, textX, textY, text, textColor);
+        if (ctx->isLoading == 1) {
+            color = FUNC_801E6204_DIM_COLOR(color);
+        }
+        break;
+    case BLOCK_NO_CARD:
+        drawText = 0;
+        color = FUNC_801E6204_DIM_COLOR(color);
+        break;
+    }
+
+    if (drawText != 0) {
+        prim = func_801E613C(ot, prim, x, y, block);
+    }
+    cfg->iconType = 0;
+    cfg->iconSubType = 0;
+    cfg->windowBackgroundRect.x = x;
+    cfg->windowBackgroundRect.y = y;
+    // The width and height go in with one word store, which the match needs.
+    *(s32 *)&cfg->windowBackgroundRect.w = FUNC_801E6204_BOX_HEIGHT << 16 | FUNC_801E6204_BOX_WIDTH;
+    return (s32)DrawMenuWindow((void *)ot, (void *)prim, ONE, color);
+}
 
 s32 func_801E653C(SaveMenuCtx *ctx, s32 ot, s32 prim) {
     MenuDisplayConfig *cfg = &g_menuDisplayCfg;
