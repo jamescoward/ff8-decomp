@@ -10,6 +10,8 @@
 #include "gamestate.h"
 #include "item.h"
 #include "psxsdk/libgte.h"
+#include "numstr.h"
+#include "ui/text.h"
 
 extern u8 D_801E8C10[];
 extern u8 D_801E8C20[];
@@ -399,21 +401,27 @@ INCLUDE_ASM("asm/ovl/menuext/nonmatchings/menuext", func_801E7B00);
 
 INCLUDE_ASM("asm/ovl/menuext/nonmatchings/menuext", func_801E7C9C);
 
-/**
- * @brief Render text entry from data table at computed position.
- *
- * Looks up a pointer from the g_menuDisplayCfg table at index a2, decodes it
- * with decodeMessage, then renders at position computed from g_menuDisplayCfg
- * base coordinates plus offsets.
- *
- * @param a0 Render context
- * @param a1 Return value if no entry found
- * @param a2 Table index for entry lookup
- * @param a3 Unused
- * @param arg5 X offset added to base position
- * @return Result of func_801F0FEC if entry exists, otherwise a1
- */
-INCLUDE_ASM("asm/ovl/menuext/nonmatchings/menuext", func_801E7D88);
+// The OT and the packet cursor arrive as s32 because every MenuRowCallback shares that type, so they are pointers stored in integers.
+s32 func_801E7D88(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
+    MenuDisplayConfig *cfg = &g_menuDisplayCfg;
+    // dataPtr holds a different kind of value for each panel. For this one it is the address of a table of encoded strings.
+    u8 **table = (u8 **)cfg->dataPtr;
+    u8 buf[DIALOG_MSG_BUF_SIZE];
+    u8 *entry = table[arg2];
+    s32 result = arg1;
+    s32 x, y;
+
+    if (entry != NULL) {
+        // The offset goes through its own variable because adding it inline puts the additions in a different order than the original.
+        s32 deltaX = arg4 + 10;
+
+        x = cfg->windowBackgroundRect.x + deltaX;
+        y = cfg->windowBackgroundRect.y + 9;
+        decodeMessage(entry, buf, -1);
+        result = func_801F0FEC((void *)arg0, (void *)result, x, y, buf, DIALOG_COLOR_WHITE);
+    }
+    return result;
+}
 
 /**
  * @brief Configure display parameters and invoke callback for extension rendering.
