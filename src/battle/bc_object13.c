@@ -89,7 +89,7 @@ typedef struct {
 s32 func_800C372C(s16 arg0);
 // No source file owns this address yet, so the prototype stays here.
 s32 func_8013EE04(void);
-void func_800C3998(s16, s16);
+void func_800C3998(s16, s32);
 s32 func_800C39F8(s32 arg0, u8 **arg1);
 void func_800C3C0C(s32 arg0);
 s32 func_800C3EFC(func_800C3EFC_arg0 *arg0);
@@ -207,11 +207,11 @@ s32 func_800C2C28(u8 *ptr) {
  * @param a1 Current script pointer.
  * @return Updated script pointer.
  */
-s32 func_800C2C44(s32 a0, u8 *a1) {
+u8 *func_800C2C44(s32 a0, u8 *a1) {
     if (a0 != 0) {
-        return (s32)a1 + func_800C2C10(a1 + 1);
+        return a1 + func_800C2C10(a1 + 1);
     }
-    return (s32)a1 + 2;
+    return a1 + 2;
 }
 
 /**
@@ -224,14 +224,146 @@ s32 func_800C2C44(s32 a0, u8 *a1) {
  * @param a1 Current script pointer.
  * @return Updated script pointer.
  */
-s32 func_800C2C80(s32 a0, u8 *a1) {
+u8 *func_800C2C80(s32 a0, u8 *a1) {
     if (a0 != 0) {
-        return (s32)a1 + func_800C2C28(a1 + 1);
+        return a1 + func_800C2C28(a1 + 1);
     }
-    return (s32)a1 + 3;
+    return a1 + 3;
 }
 
+#ifdef NON_MATCHING
+u8 *func_800C2CBC(u8 *arg0, s32 (*arg1)(s32, u8 **), s32 (*arg2)(s16), void (*arg3)(s16, s32)) {
+    s32 vars[16];
+    s32 acc;
+    s32 val;
+    u8 op;
+
+    while (1) {
+        op = *arg0;
+        if (op < 0xC0) {
+            arg0++;
+            if (arg1(op, &arg0) != 0) {
+                break;
+            }
+            continue;
+        }
+        if (op < 0xE4) {
+            switch (op & 3) {
+            case 0:
+                val = func_800C2C28(arg0 + 1);
+                arg0 += 3;
+                break;
+            case 1:
+                val = func_800C2C10(arg0 + 1);
+                arg0 += 2;
+                break;
+            case 2:
+                val = func_800C2C1C(arg0 + 1);
+                arg0 += 2;
+                break;
+            case 3:
+                val = func_800C2C1C(arg0 + 1);
+                if (val >= 0x80) {
+                    val = vars[0xFF - val];
+                } else {
+                    val = arg2(val);
+                }
+                arg0 += 2;
+                break;
+            }
+            switch (op & 0xFC) {
+            case 0xC0:
+                acc = val;
+                break;
+            case 0xC4:
+                acc += val;
+                break;
+            case 0xC8:
+                acc -= val;
+                break;
+            case 0xCC:
+                acc *= val;
+                break;
+            case 0xD0:
+                acc /= val;
+                break;
+            case 0xD4:
+                acc &= val;
+                break;
+            case 0xD8:
+                acc |= val;
+                break;
+            case 0xDC:
+                acc ^= val;
+                break;
+            case 0xE0:
+                acc %= val;
+                break;
+            }
+            continue;
+        }
+        switch (op) {
+        case 0xE4:
+            acc = 0;
+            break;
+        case 0xE5:
+            val = func_800C2C1C(arg0 + 1);
+            if (val >= 0x80) {
+                vars[0xFF - val] = acc;
+            } else {
+                arg3(val, acc);
+            }
+            arg0 += 2;
+            break;
+        case 0xE6:
+            arg0 = func_800C2C44(1, arg0);
+            break;
+        case 0xE7:
+            arg0 = func_800C2C44(acc > 0, arg0);
+            break;
+        case 0xE8:
+            arg0 = func_800C2C44(acc >= 0, arg0);
+            break;
+        case 0xE9:
+            arg0 = func_800C2C44(acc == 0, arg0);
+            break;
+        case 0xEA:
+            arg0 = func_800C2C44(acc != 0, arg0);
+            break;
+        case 0xEB:
+            arg0 = func_800C2C44(acc <= 0, arg0);
+            break;
+        case 0xEC:
+            arg0 = func_800C2C44(acc < 0, arg0);
+            break;
+        case 0xED:
+            arg0 = func_800C2C80(1, arg0);
+            break;
+        case 0xEE:
+            arg0 = func_800C2C80(acc > 0, arg0);
+            break;
+        case 0xEF:
+            arg0 = func_800C2C80(acc >= 0, arg0);
+            break;
+        case 0xF0:
+            arg0 = func_800C2C80(acc == 0, arg0);
+            break;
+        case 0xF1:
+            arg0 = func_800C2C80(acc != 0, arg0);
+            break;
+        case 0xF2:
+            arg0 = func_800C2C80(acc <= 0, arg0);
+            break;
+        case 0xF3:
+            arg0 = func_800C2C80(acc < 0, arg0);
+            break;
+        }
+    }
+    return arg0;
+}
+#else
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object13", func_800C2CBC);
+#endif
 
 void func_800C3014(func_800C3418_arg0 *arg0, MATRIX *arg1, func_800BB1B4_arg1 *arg2, s32 arg3) {
     func_800BD1B4(&arg0->unkC->unk060, arg1);
@@ -410,7 +542,7 @@ s32 func_800C372C(s16 arg0) {
  * @param a0 Channel/register index (sign-extended to s16).
  * @param a1 Value to store.
  */
-void func_800C3998(s16 a0, s16 a1) {
+void func_800C3998(s16 a0, s32 a1) {
     if (a0 >= 0x78) {
         *(s16 *)((0x7F - a0) * 2 + (s32)D_800F1AA0) = a1;
     } else if (a0 < 8) {
@@ -476,9 +608,9 @@ s32 func_800C39F8(s32 arg0, u8 **arg1) {
  * with it and three callback function pointers, storing the result back.
  */
 void func_800C3B6C(void) {
-    s32 ptr = *(s32 *)D_800F1A90;
-    if (ptr != 0) {
-        *(s32 *)D_800F1A90 = func_800C2CBC(ptr, func_800C39F8, func_800C372C, func_800C3998);
+    u8 *ptr = *(u8 **)D_800F1A90;
+    if (ptr != NULL) {
+        *(u8 **)D_800F1A90 = func_800C2CBC(ptr, func_800C39F8, func_800C372C, func_800C3998);
     }
 }
 
