@@ -867,6 +867,16 @@
   "status": "matched",
   "updated": "2026-12-01"
  },
+ "asm/ovl/battle/nonmatchings/bc_object11/func_800BEFD0": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "A state machine stepped by the byte at arg0+0xD. In state 0 it waits until func_800BD374 returns 0, then moves on. In state 1 it clears bit 23 of the word at D_800F16AC+8 and calls func_800C2AB0 with D_800F16AC and the byte D_800F16A4->unk0[2]. If that byte is not 10, it writes 0xFF to byte +1 of arg0->unk10 and returns 2; if it is 10, it moves to the next state and returns 0. In state 2 it waits for func_800BD374 to return 0, then writes 0xFF to that same +1 byte and returns 2. func_800BF5C4 in bc_object12 uses it as a task callback."
+  ],
+  "status": "matched",
+  "updated": "2026-12-17"
+ },
  "asm/ovl/battle/nonmatchings/bc_object12/func_800BF444": {
   "attempts": 4,
   "best_diff": 22,
