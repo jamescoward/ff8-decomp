@@ -3,5 +3,3 @@
 # rest ran after earlier ones returned 0.
 # binary function calls
 world func_8009A954 1
-world func_800AF004 1
-world func_800B83B4 1
