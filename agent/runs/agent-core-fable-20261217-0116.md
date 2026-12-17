@@ -1,0 +1,5 @@
+# Agent run agent-core-fable-20261217-0116
+
+| date | key | tier | size | model(s) | diff runs | hint given | best diff | result | review rejections | lint errors | notes |
+|------|-----|------|------|----------|-----------|------------|-----------|--------|-------------------|-------------|-------|
+| 2026-12-17 | asm/ovl/battle/nonmatchings/bc_object13/func_800C2CBC | 2 battle | 0x358 | fable | 2 | yes | 4 | blocked | 0 | 0 | for a person: blocked in round 2: The default equiv.py run stays `weak` and no C change can alter that: the share of instructions reached depends only on the random script bytes the tool feeds the original, and most of them are opcodes below 0xC0 that end the trial at the first callback. Passing needs either a line for this function in config/portability/equiv.txt or a larger trial count in the driver, both of which are outside what I may touch. The match itself is unchanged: all 214 instructions match and one jump-table entry (the divide case) points one instruction early because of where maspsx puts its hazard nop. cost: pi $2.0587, review $0.0000 |
