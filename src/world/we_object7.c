@@ -5,13 +5,37 @@
 #include "world/we_object6.h"
 #include "world/we_object7.h"
 #include "world/we_object3.h"
+#include "world/we_object9.h"
 #include "world/we_object1.h"
+#include "world/we_object5.h"
+#include "world/we_object10.h"
 
 /* ActorRecord now lives in world.h (shared across world TUs). */
 
 #define D_800C5C44_FIRST_INDEX 64 // D_800C5C44[0] is the entry for index 64
 
+#define D_800C4D38_RANGE_10_COUNT 7
+#define D_800C4D38_RANGE_40_COUNT 3
 
+static inline void func_800B3FD4_1(VECTOR *out, VECTOR *in) {
+    out->vx = in->vx;
+    out->vy = -in->vz;
+    out->vz = in->vy;
+}
+
+#define D_800C4D38_IS_RANGE_20_OR_84(x) \
+    (((x) >= VEHICLE_CAR && \
+      (x) <= VEHICLE_UNK28) || \
+     (x) == VEHICLE_UNK84)
+
+#define D_800C4D38_IS_ANY_STATE(x) \
+    (((x) >= 0 && (x) < 10) || (x) == VEHICLE_UNK80 || \
+     ((x) >= VEHICLE_TRAIN && \
+      (x) < VEHICLE_TRAIN + D_800C4D38_RANGE_10_COUNT) || \
+     ((x) >= VEHICLE_BOAT && \
+      (x) < VEHICLE_BOAT + D_800C4D38_RANGE_40_COUNT) || \
+     (x) == VEHICLE_CHOCOBO || D_800C4D38_IS_RANGE_20_OR_84(x) || \
+     (x) == VEHICLE_RAGNAROK || (x) == VEHICLE_BALAMB_GARDEN)
 
 INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object7", func_800B310C);
 
@@ -78,9 +102,131 @@ INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object7", func_800B3AB8);
 
 INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object7", func_800B3ED0);
 
-INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object7", func_800B3FD4);
+void func_800B3FD4(Slot *slot, u8 mode) {
+    s32 i;
+    s32 index;
+    s32 marker;
+    SlotEntry *entry;
+    VECTOR pos;
 
-INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object7", func_800B438C);
+    for (i = 0; i < D_800C5B50; i++) {
+        entry = &D_800DBFB8[i];
+        marker = func_800B00D8(entry->marker);
+        index = -1;
+        if ((marker >= 0 && marker < 10) || marker == VEHICLE_UNK80) {
+            index = D_800C971C != 0;
+        } else if (marker == VEHICLE_RAGNAROK) {
+            index = 2;
+        } else if (marker == VEHICLE_CHOCOBO) {
+            index = D_800C971C != 0;
+        } else if (marker == VEHICLE_BALAMB_GARDEN) {
+            index = 3;
+        } else if (i == D_800C5C28) {
+            index = D_800C971C != 0 ? 5 : 4;
+        }
+        if (index >= 0) {
+            func_800B3FD4_1(&pos, &entry->position);
+            slot->tracks[index].trans_x = pos.vx;
+            slot->tracks[index].trans_z = pos.vy;
+            slot->tracks[index].trans_y = pos.vz;
+            slot->tracks[index].rot_y = entry->vec.vy;
+        }
+    }
+
+    index = -1;
+    if ((D_800C4D38 >= 0 && D_800C4D38 < 10) || D_800C4D38 == VEHICLE_UNK80) {
+        index = D_800C971C != 0;
+    } else if (D_800C4D38 == VEHICLE_RAGNAROK) {
+        index = 2;
+    } else if (D_800C4D38 == VEHICLE_CHOCOBO) {
+        index = D_800C971C != 0;
+    } else if (D_800C4D38 == VEHICLE_BALAMB_GARDEN) {
+        index = 3;
+    } else if (D_800C4D38_IS_RANGE_20_OR_84(D_800C4D38)) {
+        index = D_800C971C != 0 ? 5 : 4;
+    }
+    if (index >= 0) {
+        slot->tracks[index].trans_x = D_800C9868.vx;
+        slot->tracks[index].trans_z = D_800C9868.vy;
+        slot->tracks[index].trans_y = D_800C9868.vz;
+        slot->tracks[index].rot_y = D_800C9770[1].vy;
+    }
+
+    slot->unk60 = D_800D239A;
+    if (D_800C4D38_IS_ANY_STATE(D_800C4D38)) {
+        slot->unk6C.bytes.unk6C = D_800C4D3C;
+    }
+    slot->unk6C.bytes.unk6E = D_800C4D28 == 3 ? 0 : (u8)D_800C4D28;
+    slot->scene.vehicle = D_800C4D38;
+    slot->scene.param.battle.sceneLow = 0xFF;
+    slot->scene.param.battle.sceneHigh = 0xFF;
+    // The range test is repeated inside each branch because the match needs it.
+    if (mode == 1 && D_800C4D38_IS_RANGE_20_OR_84(D_800C4D38)) {
+        if (D_800C971C != 0) {
+            if (D_800C4D38_IS_RANGE_20_OR_84(D_800C4D38)) {
+                slot->unk63 = -1;
+            }
+        } else {
+            if (D_800C4D38_IS_RANGE_20_OR_84(D_800C4D38)) {
+                slot->unk62 = -1;
+            }
+        }
+    }
+    g_gameState.locationId = D_800D228C[func_800A5E40(D_800C9868.vx, D_800C9868.vy)];
+}
+
+static inline s32 func_800B438C_1(s32 arg0, s32 arg1, s32 arg2) {
+    if ((arg0 >= 0 && arg0 < 10) || arg0 == VEHICLE_UNK80) {
+        return arg1;
+    }
+    if (arg0 == VEHICLE_RAGNAROK) {
+        return 2;
+    }
+    if (arg0 == VEHICLE_BALAMB_GARDEN) {
+        return 3;
+    }
+    if (D_800C4D38_IS_RANGE_20_OR_84(arg0)) {
+        return arg2;
+    }
+    if (arg0 == VEHICLE_CHOCOBO) {
+        return arg1;
+    }
+    return -1;
+}
+
+static inline void func_800B438C_2(Slot *arg0, s32 arg1) {
+    if (D_800C4D38_IS_ANY_STATE(arg1)) {
+        D_800C4D3C = arg0->unk6C.bytes.unk6C;
+    } else {
+        D_800C4D3C = 0;
+    }
+}
+
+void func_800B438C(Slot *arg0, u8 arg1) {
+    s32 index;
+    Track *track;
+
+    index = -1;
+    if (D_800C971C != 0) {
+        index = func_800B438C_1(D_800C4D38, 1, 5);
+    } else {
+        index = func_800B438C_1(D_800C4D38, 0, 4);
+    }
+
+    if (index >= 0) {
+        track = &arg0->tracks[index];
+        D_800C9868.vx = track->trans_x;
+        D_800C9868.vy = track->trans_z;
+        D_800C9868.vz = track->trans_y;
+        D_800C9770[1].vz = 0;
+        D_800C9770[1].vx = 0;
+        D_800C9770[1].vy = track->rot_y;
+        D_800D239A = arg0->unk60;
+    }
+
+    func_800B438C_2(arg0, D_800C4D38);
+    D_800C4D28 = arg0->unk6C.bytes.unk6E;
+}
 
 INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object7", func_800B454C);
 
@@ -173,7 +319,75 @@ s32 func_800B5ADC(s32 arg0, SVECTOR *arg1, u16 *arg2, s32 arg3) {
     return result;
 }
 
-INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object7", func_800B5C60);
+void func_800B5C60(KeyframeNode *arg0, s16 arg1, MATRIX *arg2, SVECTOR *arg3,
+                   SVECTOR *arg4, SVECTOR *arg5, ActorRecord *arg6) {
+    KeyframeNode *node;
+    KeyframeNode *next;
+    s32 mode;
+    s16 t;
+    s16 angle;
+    VECTOR va;
+    MATRIX mat;
+    SVECTOR angles;
+    SVECTOR offset;
+    SVECTOR rot;
+    VECTOR vb;
+
+    node = func_800B674C(arg0, arg1, &t, arg6);
+    if (arg1 == 0 || D_800C5D58 != node) {
+        func_800ACA70(&D_800DCB28, arg2);
+        func_800ACBD0(&D_800DCB38, arg4);
+        if (arg1 == 0) {
+            D_800DCB08 = D_800DCB28;
+            D_800DCB18 = D_800DCB38;
+        }
+    }
+
+    angle = func_800A5DC8(D_800C9868.vx, D_800C9868.vy);
+
+    func_800B6034(&va, node, arg6);
+    mode = node->unk4;
+    if (mode == KEYFRAME_NODE_UNK4_1) {
+        next = node + 1;
+        func_800B6034(&vb, next, arg6);
+        func_800BE4D8(&vb, &va, t, &D_800DD670);
+    } else if (mode == KEYFRAME_NODE_UNK4_2) {
+        D_800DD670 = va;
+    } else if (mode == KEYFRAME_NODE_UNK4_3) {
+        func_800BE4D8(&va, &D_800DCB28, t, &D_800DD670);
+    }
+
+    func_800B63C0(&va, node, arg6);
+    mode = node->unk4;
+    if (mode == KEYFRAME_NODE_UNK4_1) {
+        next = node + 1;
+        func_800B63C0(&vb, next, arg6);
+        func_800BE4D8(&vb, &va, t, &D_800DD658);
+    } else if (mode == KEYFRAME_NODE_UNK4_2) {
+        D_800DD658 = va;
+    } else if (mode == KEYFRAME_NODE_UNK4_3) {
+        func_800BE4D8(&va, &D_800DCB38, t, &D_800DD658);
+    }
+
+    func_800AC778(&D_800DD670, &D_800DD658, angle, &mat, &angles, &offset, &rot);
+
+    if (arg2 != NULL) {
+        *arg2 = mat;
+    }
+    if (arg3 != NULL) {
+        *arg3 = angles;
+    }
+    if (arg5 != NULL) {
+        *arg5 = offset;
+    }
+    if (arg4 != NULL) {
+        *arg4 = rot;
+    }
+
+    D_800C5D58 = node;
+    D_800DCB08 = D_800DD670;
+    D_800DCB18 = D_800DD658;
+}
 
 INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object7", func_800B6034);
 
@@ -297,14 +511,14 @@ void func_800B7240(s32 v) {
     s32 idx;
 
     D_800C987C = 0;
-    D_800C9878 = 0;
+    D_800C9878 = NULL;
     // Each branch repeats the lookup and count; a shared path does not generate the same code.
     if (D_800D23D8[0] == 1 || D_800D23D8[0] == 2) {
         base = D_800C976C;
         list = (s32 *)(base + ((s32 *)base)[v]);
         for (count = 0; list[count] != 0; count++);
         if (count != 0) {
-            D_800C9878 = (s32)(base + list[func_8009CC3C() % count]); // the original stores this pointer in an s32
+            D_800C9878 = (KeyframeNode *)(base + list[func_8009CC3C() % count]); // the list holds byte offsets into the keyframe file
         }
     } else if (D_800D23D8[0] == 3 || D_800D23D8[0] == 4) {
         base = D_800C976C;
@@ -321,7 +535,7 @@ void func_800B7240(s32 v) {
         list = (s32 *)(base + ((s32 *)base)[idx]);
         for (count = 0; list[count] != 0; count++);
         if (count != 0) {
-            D_800C9878 = (s32)(base + list[func_8009CC3C() % count]); // the original stores this pointer in an s32
+            D_800C9878 = (KeyframeNode *)(base + list[func_8009CC3C() % count]); // the list holds byte offsets into the keyframe file
         }
     }
 }

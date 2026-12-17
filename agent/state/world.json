@@ -9,6 +9,16 @@
   "status": "stuck",
   "updated": "2026-12-17"
  },
+ "asm/ovl/world/nonmatchings/we_object1/func_8009A954": {
+  "attempts": 1,
+  "best_diff": 8,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "The only mismatch is instruction scheduling in the D_800E8094/D_800C9FEC block: the target hoists that load and its address setup above the D_800C96FC/D_800C96C8 stores, while the C keeps it at its source position. Moving the statement, introducing temporaries, swapping operands and using pointer-typed declarations did not remove it; the guarded NON_MATCHING C is complete and equiv.py agrees 200/200 trials."
+  ],
+  "status": "stuck",
+  "updated": "2026-12-17"
+ },
  "asm/ovl/world/nonmatchings/we_object10/func_800BEC60": {
   "attempts": 1,
   "best_diff": 0,
@@ -37,6 +47,16 @@
   ],
   "status": "skipped",
   "updated": "2026-12-16"
+ },
+ "asm/ovl/world/nonmatchings/we_object11/func_800BF80C": {
+  "attempts": 1,
+  "best_diff": 310,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "The C matches the asm's behavior, but the handwritten assembly register allocation and scheduling differ from compiler output (310 instructions differ). equiv.py reports: 14/14 trials agree (186 skipped: the original faulted or hit the step limit), 13 paths, 93% of the original's instructions ran, 72% in 5 or more trials; weak evidence: only 14 trials ran (the floor is 50); 72% of the instructions ran in 5 or more trials (the floor is 80%)."
+  ],
+  "status": "stuck",
+  "updated": "2026-12-17"
  },
  "asm/ovl/world/nonmatchings/we_object11/func_800BFBFC": {
   "attempts": 1,
@@ -134,14 +154,23 @@
   "updated": "2026-12-17"
  },
  "asm/ovl/world/nonmatchings/we_object6/func_800AE31C": {
-  "attempts": 2,
+  "attempts": 3,
   "best_diff": 0,
-  "model": "fable",
-  "notes": [
-   "Not stuck. The earlier base.c used types that did not exist; once it used the real ActorRecord and TrackEntry types it matched, and `make verify-world` reports MATCH."
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": 0,
+    "date": "2026-12-17",
+    "status": "matched"
+   }
   ],
-  "status": "stuck",
-  "updated": "2026-12-16"
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Not stuck. The earlier base.c used types that did not exist; once it used the real ActorRecord and TrackEntry types it matched, and `make verify-world` reports MATCH.",
+   "Initializes up to two actor records from the world-state flags and the per-actor CD sector data, including their track-entry lists, then walks each actor's entries to set the target index and distance fields and calls func_800B7080 and func_800AEB58."
+  ],
+  "status": "matched",
+  "updated": "2026-12-17"
  },
  "asm/ovl/world/nonmatchings/we_object6/func_800AEB58": {
   "attempts": 1,
@@ -203,12 +232,51 @@
   "status": "matched",
   "updated": "2026-12-17"
  },
- "asm/ovl/world/nonmatchings/we_object7/func_800B56A0": {
-  "attempts": 2,
+ "asm/ovl/world/nonmatchings/we_object6/func_800B1BCC": {
+  "attempts": 1,
   "best_diff": 0,
-  "model": "fable",
+  "model": "deepseek-v4.1-flash",
   "notes": [
-   "out of time before round 2"
+   "none"
+  ],
+  "status": "stuck",
+  "updated": "2026-12-17"
+ },
+ "asm/ovl/world/nonmatchings/we_object7/func_800B3FD4": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Saves current world-map state into the supplied Slot: it fills transform tracks from the active D_800DBFB8 entries selected by their markers and from the global camera position and angle, copies map display and vehicle fields into the slot bytes and scene record, clears an action marker for vehicle states 0x20..0x28 or 0x84 when mode is 1, and writes a table byte indexed by the camera tile into g_gameState.locationId."
+  ],
+  "status": "matched",
+  "updated": "2026-12-17"
+ },
+ "asm/ovl/world/nonmatchings/we_object7/func_800B438C": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Selects a track index from D_800C4D38 when D_800C971C is zero or non-zero, copies that track's translation and rotation into camera scratch globals, and writes the slot's unk60 value to D_800D239A. It then copies the slot's unk6C byte 0x6C to D_800C4D3C for a set of D_800C4D38 values (otherwise zero) and always copies unk6C byte 0x6E to D_800C4D28."
+  ],
+  "status": "matched",
+  "updated": "2026-12-17"
+ },
+ "asm/ovl/world/nonmatchings/we_object7/func_800B56A0": {
+  "attempts": 3,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": 0,
+    "date": "2026-12-17",
+    "status": "stuck"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "out of time before round 2",
+   "None; matched. The four callees are declared in the .c rather than static because their bodies are still INCLUDE_ASM and a static prototype adds four warnings, which the warning check forbids."
   ],
   "status": "stuck",
   "updated": "2026-12-17"
@@ -222,6 +290,16 @@
   ],
   "status": "matched",
   "updated": "2026-12-16"
+ },
+ "asm/ovl/world/nonmatchings/we_object7/func_800B5C60": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Resolves the current keyframe node from the linked list and recomputes two transform vectors from the node and its optional next node, blending or copying them into the shared transform buffers. It then composes the output matrix and three short vectors, copies them into the optional caller buffers, and updates the cached node pointer and transform snapshots."
+  ],
+  "status": "matched",
+  "updated": "2026-12-17"
  },
  "asm/ovl/world/nonmatchings/we_object7/func_800B7240": {
   "attempts": 1,
@@ -279,6 +357,16 @@
    "Checks the currently active world slot against a distance threshold using the GTE square distance from the camera scratch vector and returns 1 with an output halfword set to 0x2C8 when within range; otherwise, in state 0 it picks a randomized world cell from the current vector, resolves its glyph through worldPosToCell and glyphAt, and if the glyph type is 8 copies its position into the slot and advances a state counter. In subsequent states it advances a shared frame counter, calls func_800AB2D4 to spawn particles at the slot position during states 1 and 3, and clears the active descriptor once the final state timer expires."
   ],
   "status": "matched",
+  "updated": "2026-12-17"
+ },
+ "asm/ovl/world/nonmatchings/we_object9/func_800BB150": {
+  "attempts": 1,
+  "best_diff": 25,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "The C is complete and matches the target instruction-for-instruction except for 25 lines: a 16-byte larger stack frame and the target caching the address of D_800C4D38 in s0 where the C reloads it. Port_c allows the guarded NON_MATCHING form; equiv.py reports 200/200 trials agree."
+  ],
+  "status": "stuck",
   "updated": "2026-12-17"
  }
 }
