@@ -396,6 +396,7 @@ static void func_801E73C0(void);
 static void func_801E73E8(void);
 static void func_801E7408(void);
 static s32 GetHeaderSize(void);
+static u8 *GetSaveMenuLabel(SaveMenuText id);
 static s32 func_801EB458(u8 arg0);
 static MemoryCardFileHeader *GetSaveErrorHeader(void);
 static void func_801E283C(void);
@@ -601,7 +602,7 @@ static s32 BuildSaveFile(s32 slot, u8 *dst) {
     return (sizeof(SaveFile) + MEMORY_CARD_FRAME_SIZE - 1) / MEMORY_CARD_FRAME_SIZE * MEMORY_CARD_FRAME_SIZE;
 }
 
-u8 *GetSaveMenuLabel(SaveMenuText id) {
+static u8 *GetSaveMenuLabel(SaveMenuText id) {
     return func_801F08D4(MENU_TEXT_TABLE_MNGRP, MNGRP1_SECTION_SAVE_MENU, id, MENU_TEXT_LABEL);
 }
 
@@ -754,11 +755,11 @@ void func_801E2F6C(void) {
     s32 i;
     u8 member;
 
-    copyString(g_gameState.squallName, (u8 *)GetSaveMenuLabel(SAVE_TEXT_SQUALL));
-    copyString(g_gameState.rinoaName, (u8 *)GetSaveMenuLabel(SAVE_TEXT_RINOA));
-    copyString(g_gameState.angeloName, (u8 *)GetSaveMenuLabel(SAVE_TEXT_ANGELO));
-    copyString(g_gameState.bokoName, (u8 *)GetSaveMenuLabel(SAVE_TEXT_BOKO));
-    copyString(g_gameState.mainData.party.grieverName, (u8 *)GetSaveMenuLabel(SAVE_TEXT_GRIEVER));
+    copyString(g_gameState.squallName, GetSaveMenuLabel(SAVE_TEXT_SQUALL));
+    copyString(g_gameState.rinoaName, GetSaveMenuLabel(SAVE_TEXT_RINOA));
+    copyString(g_gameState.angeloName, GetSaveMenuLabel(SAVE_TEXT_ANGELO));
+    copyString(g_gameState.bokoName, GetSaveMenuLabel(SAVE_TEXT_BOKO));
+    copyString(g_gameState.mainData.party.grieverName, GetSaveMenuLabel(SAVE_TEXT_GRIEVER));
     for (i = 0; i < 3; i++) {
         member = g_gameState.mainData.party.partyMembers[i];
         if (member != 0xFF && !(g_gameState.chars[member].exists & CHAR_FLAG_PRESENT)) {
@@ -2355,8 +2356,8 @@ s32 func_801E6754(SaveMenuCtx *ctx, s32 ot, s32 prim) {
     s32 x = ctx->titleMenuX;
     u8 *label;
 
-    prim = func_801F0FEC((void *)ot, (void *)prim, x, 163, (u8 *)GetSaveMenuLabel(SAVE_TEXT_NEW_GAME), clutFlags);
-    label = (u8 *)GetSaveMenuLabel(SAVE_TEXT_CONTINUE);
+    prim = func_801F0FEC((void *)ot, (void *)prim, x, 163, GetSaveMenuLabel(SAVE_TEXT_NEW_GAME), clutFlags);
+    label = GetSaveMenuLabel(SAVE_TEXT_CONTINUE);
     if (ctx->anyCardReady == 0) {
         clutFlags = 1;
     }
@@ -2548,17 +2549,17 @@ void func_801E700C(s32 arg0, SaveMenuCtx *ctx) {
     ctx->hasPocketStation[0] = 0;
     ctx->hasPocketStation[1] = 0;
     if (ctx->showChocoboColumn != 0) {
-        ctx->cardColumnWidth = getFirstLineWidth((u8 *)GetSaveMenuLabel(SAVE_TEXT_FINAL_FANTASY_SAVE)) + FUNC_801E700C_BOX_PADDING;
+        ctx->cardColumnWidth = getFirstLineWidth(GetSaveMenuLabel(SAVE_TEXT_FINAL_FANTASY_SAVE)) + FUNC_801E700C_BOX_PADDING;
         ctx->cardColumnX = (FUNC_801E700C_HALF_WIDTH - ctx->cardColumnWidth) / 2 + 16;
-        ctx->chocoboColumnWidth = getFirstLineWidth((u8 *)GetSaveMenuLabel(SAVE_TEXT_CHOCOBO_WORLD)) + FUNC_801E700C_BOX_PADDING;
+        ctx->chocoboColumnWidth = getFirstLineWidth(GetSaveMenuLabel(SAVE_TEXT_CHOCOBO_WORLD)) + FUNC_801E700C_BOX_PADDING;
         // The chocobo column is centred using the card column's width, not its own.
         ctx->chocoboColumnX = (FUNC_801E700C_HALF_WIDTH - ctx->cardColumnWidth) / 2 + FUNC_801E700C_HALF_WIDTH;
     } else {
-        ctx->cardColumnWidth = getFirstLineWidth((u8 *)GetSaveMenuLabel(SAVE_TEXT_FINAL_FANTASY_SAVE)) + FUNC_801E700C_BOX_PADDING;
+        ctx->cardColumnWidth = getFirstLineWidth(GetSaveMenuLabel(SAVE_TEXT_FINAL_FANTASY_SAVE)) + FUNC_801E700C_BOX_PADDING;
         ctx->cardColumnX = (FUNC_801E700C_SCREEN_WIDTH - ctx->cardColumnWidth) / 2;
     }
-    width = getFirstLineWidth((u8 *)GetSaveMenuLabel(SAVE_TEXT_SLOT_1));
-    label = (u8 *)GetSaveMenuLabel(SAVE_TEXT_SLOT_2);
+    width = getFirstLineWidth(GetSaveMenuLabel(SAVE_TEXT_SLOT_1));
+    label = GetSaveMenuLabel(SAVE_TEXT_SLOT_2);
     if (width < getFirstLineWidth(label)) {
         slotWidth = getFirstLineWidth(label);
     } else {
@@ -2569,8 +2570,8 @@ void func_801E700C(s32 arg0, SaveMenuCtx *ctx) {
     ctx->slotLabelWidth = width;
 
     // The original also works out the wider of the Yes and No labels, then never uses it.
-    width = getFirstLineWidth((u8 *)GetSaveMenuLabel(SAVE_TEXT_YES));
-    label = (u8 *)GetSaveMenuLabel(SAVE_TEXT_NO);
+    width = getFirstLineWidth(GetSaveMenuLabel(SAVE_TEXT_YES));
+    label = GetSaveMenuLabel(SAVE_TEXT_NO);
     if (width < getFirstLineWidth(label)) {
         getFirstLineWidth(label);
     }
@@ -2603,7 +2604,7 @@ void func_801E7268(s32 arg0) {
         ctx->layout = 0;
         width = getFirstLineWidth(GetSaveMenuLabel(SAVE_TEXT_NEW_GAME));
         // CLAMP evaluates its second argument twice, so when the CONTINUE label is wider it is looked up again.
-        width = CLAMP(width, getFirstLineWidth((u8 *)GetSaveMenuLabel(SAVE_TEXT_CONTINUE)), width);
+        width = CLAMP(width, getFirstLineWidth(GetSaveMenuLabel(SAVE_TEXT_CONTINUE)), width);
         ctx->titleMenuX = (384 - width) / 2;
         func_801E3098(ctx);
     }
