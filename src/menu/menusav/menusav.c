@@ -417,6 +417,8 @@ s32 func_801E6B1C(s32, func_801E6B1C_prim *, s32);
 s32 func_801EAE98(s32);
 s32 func_801EB00C(s32, s32, s32, s32);
 s32 func_801EB054(s32, s32);
+void *func_801E9ADC(void *, void *, MenuDisplayConfig *, u32, MagazinePageEntry *);
+void *func_801E9BC4(void *, void *, MenuDisplayConfig *, u32, MagazinePageEntry *);
 
 static SaveBlockHeader *GetSaveBlockHeader(s32 block) {
     return &SAVE_BLOCK_HEADERS[block];
@@ -3959,7 +3961,14 @@ INCLUDE_ASM("asm/ovl/menusav/nonmatchings/menusav", func_801E9ADC); /* 0xE8 */
 
 INCLUDE_ASM("asm/ovl/menusav/nonmatchings/menusav", func_801E9BC4); /* 0x110 */
 
-INCLUDE_ASM("asm/ovl/menusav/nonmatchings/menusav", func_801E9CD4); /* 0xB0 */
+void *func_801E9CD4(void *ot, void *prim, MenuDisplayConfig *cfg, u32 color, MagazinePageEntry *magPage) {
+    prim = func_801E9BC4(ot, prim, cfg, color, magPage);
+    prim = func_801E9ADC(ot, prim, cfg, color, magPage);
+    g_menuDisplayCfg.iconType = 0;
+    g_menuDisplayCfg.iconSubType = 0;
+    g_menuDisplayCfg.windowBackgroundRect = cfg->windowBackgroundRect;
+    return DrawMenuWindow(ot, prim, 0x1000, color);
+}
 
 /**
  * @brief Copy rectangle parameters with offset and dispatch rendering.
@@ -3974,12 +3983,12 @@ INCLUDE_ASM("asm/ovl/menusav/nonmatchings/menusav", func_801E9CD4); /* 0xB0 */
  * @param a3 Y offset added to source Y coordinate.
  * @param src Pointer to source rectangle (4 halfwords: x, y, w, h).
  */
-s32 func_801E9D84(s32 a0, s32 a1, s32 a2, s32 a3, u16 *src) {
-    g_menuDisplayCfg.windowBackgroundRect.x = src[0] + a2;
-    g_menuDisplayCfg.windowBackgroundRect.y = src[1] + a3;
-    g_menuDisplayCfg.windowBackgroundRect.w = src[2];
-    g_menuDisplayCfg.windowBackgroundRect.h = src[3];
-    return func_801E9CD4(a0, a1, (s32)&g_menuDisplayCfg, g_menuTint[MENU_TINT_NORMAL], (s32)src);
+void *func_801E9D84(void *a0, void *a1, s32 a2, s32 a3, MagazinePageEntry *src) {
+    g_menuDisplayCfg.windowBackgroundRect.x = src->windowX + a2;
+    g_menuDisplayCfg.windowBackgroundRect.y = src->windowY + a3;
+    g_menuDisplayCfg.windowBackgroundRect.w = src->windowWidth;
+    g_menuDisplayCfg.windowBackgroundRect.h = src->windowHeight;
+    return func_801E9CD4(a0, a1, &g_menuDisplayCfg, g_menuTint[MENU_TINT_NORMAL], src);
 }
 
 INCLUDE_ASM("asm/ovl/menusav/nonmatchings/menusav", func_801E9DE8); /* 0x128 */
