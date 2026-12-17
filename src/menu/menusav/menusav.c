@@ -4239,7 +4239,16 @@ INCLUDE_ASM("asm/ovl/menusav/nonmatchings/menusav", func_801EB270); /* 0x48 */
  * @param a0 BCD-encoded value.
  * @return Decimal value, or 100 if input is zero.
  */
-INCLUDE_ASM("asm/ovl/menusav/nonmatchings/menusav", func_801EB2B8); /* 0x2C */
+s32 func_801EB2B8(s32 arg0) {
+    s32 decimal;
+
+    if (arg0 == 0) {
+        decimal = 100;
+    } else {
+        decimal = (arg0 >> 4) * 10 + (arg0 & 0xF);
+    }
+    return decimal;
+}
 
 /**
  * @brief Convert save checksum to packed color value.
