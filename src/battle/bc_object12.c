@@ -1255,12 +1255,11 @@ INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object12", func_800C15EC);
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object12", func_800C197C);
 
-// The script address is kept as an integer because func_800C2CBC takes and returns it that way.
 void func_800C26B0(BattleEffectSlot *arg0) {
     SVECTOR sp10;
     u16 *table;
-    s32 cursor;
-    s32 start;
+    u8 *cursor;
+    u8 *start;
     EffectStruct *entity;
     u16 flags;
 
@@ -1270,7 +1269,7 @@ void func_800C26B0(BattleEffectSlot *arg0) {
     D_800F1A5C = entity;
     table = arg0->unk060.mesh->unk00C.u;
     if (entity->unk2B != 0 && !(arg0->unk02 & BATTLE_SLOT_UNK02_FLAG_UNK08)) {
-        start = (s32)table + table[entity->unk2B];
+        start = (u8 *)table + table[entity->unk2B];
         D_800F1A68.bytes = entity->unk30;
         func_800C2CBC(start, func_800C197C, func_800C112C, func_800C15EC);
     }
@@ -1278,7 +1277,7 @@ void func_800C26B0(BattleEffectSlot *arg0) {
     do {
         entity = D_800F1A5C;
         table = arg0->unk060.mesh->unk00C.u;
-        start = (s32)table + table[entity->unk0];
+        start = (u8 *)table + table[entity->unk0];
         cursor = start + entity->unk2E;
         if (entity->unk2C & EFFECT_STRUCT_FLAG_UNK01) {
             entity->unk2C &= ~EFFECT_STRUCT_FLAG_UNK01;
@@ -1307,8 +1306,8 @@ void func_800C26B0(BattleEffectSlot *arg0) {
                 }
             }
         }
-    } while (cursor == 0);
-    start = (s32)table + table[D_800F1A5C->unk0];
+    } while (cursor == NULL);
+    start = (u8 *)table + table[D_800F1A5C->unk0];
     D_800F1A5C->unk2E = cursor - start;
     if (D_800F1A5C->unk3 != 0 && (D_800F1A5C->unk2C & EFFECT_STRUCT_FLAG_UNK40)) {
         func_800C2AB0(D_800F1A54, D_800F1A5C->unk3);
