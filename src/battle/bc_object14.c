@@ -14,6 +14,11 @@
 #include "psxsdk/libetc.h"
 #include "item.h"
 
+typedef struct {
+    /** 0x00 */ u16 unk0;
+    /** 0x02 */ u16 unk2;
+} D_800E3F54_Struct;
+
 extern s32 *D_800E662C[];
 extern u8 D_800FA4F8[];
 extern DISPENV D_800FA5C0[2];
@@ -26,6 +31,7 @@ extern u8 D_800EEC54[];
 extern u8 D_800F02EC;
 extern u8 D_800F1B88;
 extern u16 D_800E3F68[];
+extern D_800E3F54_Struct D_800E3F54[];
 void sndEnableReverb(s32);
 void sndDisableReverb(s32);
 void func_8009B6B0(void);
@@ -130,6 +136,14 @@ typedef struct {
     /** 0x07 */ u8 unk7;
 } func_800C5758_unk0;
 
+#define FUNC_800C4A64_SCENE_UNK_1003 1003
+#define FUNC_800C4A64_SCENE_UNK_63 63
+#define FUNC_800C4A64_UNK_11 11
+#define FUNC_800C4A64_RANGE_START 152
+#define FUNC_800C4A64_RANGE_END 157
+#define FUNC_800C4A64_UNK_2 2
+#define FUNC_800C4A64_UNK_256 256
+
 #define FUNC_800C4B78_UNK_193 193U // unsigned so that the modulo is unsigned, which the match needs
 #define FUNC_800C4B78_UNK_256 256
 
@@ -152,7 +166,31 @@ typedef struct {
     /** 0x08 */ func_800C550C_unk8 unk8[1];
 } func_800C550C_unk0;
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object14", func_800C4A64);
+s32 func_800C4A64(BattleEffectSlot *arg0, s32 arg1) {
+    s32 value;
+
+    if (g_battleConfig.battleSceneId == FUNC_800C4A64_SCENE_UNK_1003 ||
+        g_battleConfig.battleSceneId == FUNC_800C4A64_SCENE_UNK_63) {
+        if (arg1 & ~7) {
+            return 0;
+        }
+    }
+    if (D_800EF738[0].unk000 == FUNC_800C4A64_UNK_11 ||
+        (D_800EF738[0].unk000 >= FUNC_800C4A64_RANGE_START && D_800EF738[0].unk000 < FUNC_800C4A64_RANGE_END)) {
+        return 0;
+    }
+    if (D_800F02EC == FUNC_800C4A64_UNK_2) {
+        return 1;
+    }
+    // The sum is kept untruncated so that the test below sees when the u8 field wraps.
+    value = arg0->unk083 + D_800E3F54[D_800F1B88].unk0;
+    if (D_800E3F54[D_800F1B88].unk2 != 0) {
+        // func_80023D04 returns s32, but the original takes the remainder unsigned.
+        value += (u32)func_80023D04() % D_800E3F54[D_800F1B88].unk2;
+    }
+    arg0->unk083 = value;
+    return value >= FUNC_800C4A64_UNK_256;
+}
 
 u8 func_800C4B78(D_800F16A4_Struct *arg0, s32 arg1) {
     BattleEffectSlot *slot;

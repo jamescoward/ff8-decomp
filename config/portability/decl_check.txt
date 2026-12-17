@@ -170,7 +170,6 @@ IMPLICIT func_800ACF84 src/battle/bc_object6.c # no header declares it yet
 IMPLICIT func_800AD960 src/battle/bc_object9.c # including battle/bc_object6.h gives a compile error, new warnings or different code: the call and the declaration disagree
 IMPLICIT func_800ADC04 src/field/fe_object6.c # including field/fe_object4.h gives a compile error, new warnings or different code: the call and the declaration disagree
 IMPLICIT func_800ADE24 src/world/we_object6.c # no header declares it yet
-IMPLICIT func_800AE0C8 src/world/we_object6.c # no header declares it yet
 IMPLICIT func_800AE4A0 src/battle/bc_object3.c # including battle/bc_object6.h gives a compile error, new warnings or different code: the call and the declaration disagree
 IMPLICIT func_800AE524 src/battle/bc_object9.c # including battle/bc_object6.h gives a compile error, new warnings or different code: the call and the declaration disagree
 IMPLICIT func_800AE568 src/battle/bc_object3.c # including battle/bc_object6.h gives a compile error, new warnings or different code: the call and the declaration disagree
@@ -185,7 +184,6 @@ IMPLICIT func_800AEF34 src/battle/bc_object3.c # including battle/bc_object6.h g
 IMPLICIT func_800AF068 src/battle/bc_object3.c # including battle/bc_object6.h gives a compile error, new warnings or different code: the call and the declaration disagree
 IMPLICIT func_800AF4BC src/battle/bc_object9.c # including battle/bc_object7.h gives a compile error, new warnings or different code: the call and the declaration disagree
 IMPLICIT func_800B0074 src/battle/bc_object9.c # including battle/bc_object7.h gives a compile error, new warnings or different code: the call and the declaration disagree
-IMPLICIT func_800B00D8 src/world/we_object6.c # including world/we_object9.h gives a compile error, new warnings or different code: the call and the declaration disagree
 IMPLICIT func_800B00E8 src/battle/bc_object9.c # including battle/bc_object8.h gives a compile error, new warnings or different code: the call and the declaration disagree
 IMPLICIT func_800B01E8 src/battle/bc_object9.c # including battle/bc_object8.h gives a compile error, new warnings or different code: the call and the declaration disagree
 IMPLICIT func_800B0248 src/battle/bc_object6.c # including battle/bc_object8.h gives a compile error, new warnings or different code: the call and the declaration disagree

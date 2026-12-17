@@ -9,6 +9,16 @@
   "status": "matched",
   "updated": "2026-11-28"
  },
+ "asm/ovl/battle/nonmatchings/bc_object10/func_800B4A74": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "It is a step function that func_800B853C is given, and each call runs one stage picked by arg0->unkD. Stage 0 waits until func_800C5A94(0x101A, 0x40) returns 0, then moves on to stage 1. Stage 1 sets bit 0x80 in D_800EEC5C and advances. Stage 2 calls func_800C4900(0x15, 0, 0x80), then goes through the first three D_800EF2D0 slots: for each one with flag 0x2 set and none of the unk8 bits 0x101A set, it calls func_800B5C10(slot, unk8 & 0x400) and func_800C2AB0(slot, 0x11). It then sets arg0->unk10->unk1 to 0xFF and returns 2. Every other call returns 0."
+  ],
+  "status": "matched",
+  "updated": "2026-12-17"
+ },
  "asm/ovl/battle/nonmatchings/bc_object10/func_800B4BAC": {
   "attempts": 2,
   "best_diff": 80,
@@ -101,6 +111,16 @@
   ],
   "status": "matched",
   "updated": "2026-12-16"
+ },
+ "asm/ovl/battle/nonmatchings/bc_object10/func_800B5FD0": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "fable",
+  "notes": [
+   "Returns at once when the second argument is -1111; otherwise it clamps that value to zero or more, adds 10, divides by 30, and builds a one- or two-character string from the result by adding 24 to each decimal digit. It then calls func_800D0D54 twice with that string and a position packed from the first argument's two s16 fields (x shifted left by 8 for two digits, 4 for one): once on an ordering-table entry indexed from the first argument's third field, and once on D_800FA5E8->unk0000 with flag 0x4000000 added to the third argument."
+  ],
+  "status": "matched",
+  "updated": "2026-12-17"
  },
  "asm/ovl/battle/nonmatchings/bc_object10/func_800B6270": {
   "attempts": 1,
@@ -435,6 +455,16 @@
   ],
   "status": "matched",
   "updated": "2026-12-16"
+ },
+ "asm/ovl/battle/nonmatchings/bc_object10/func_800B8E2C": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "fable",
+  "notes": [
+   "Each call it queues one semi-transparent 320x216 TILE at the screen origin into the battle graphics context, with a grey level interpolated between the entry's unk10 and unk11 bytes by unkC / unkE. It then advances unkC while it is below unkE; on the call where unkC reaches unkE with unk11 equal to 0 it clears D_800E3DA8 and returns 2, and otherwise it returns 0."
+  ],
+  "status": "matched",
+  "updated": "2026-12-17"
  },
  "asm/ovl/battle/nonmatchings/bc_object10/func_800B8FE4": {
   "attempts": 1,
@@ -867,6 +897,16 @@
   "status": "matched",
   "updated": "2026-12-01"
  },
+ "asm/ovl/battle/nonmatchings/bc_object11/func_800BEFD0": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "A state machine stepped by the byte at arg0+0xD. In state 0 it waits until func_800BD374 returns 0, then moves on. In state 1 it clears bit 23 of the word at D_800F16AC+8 and calls func_800C2AB0 with D_800F16AC and the byte D_800F16A4->unk0[2]. If that byte is not 10, it writes 0xFF to byte +1 of arg0->unk10 and returns 2; if it is 10, it moves to the next state and returns 0. In state 2 it waits for func_800BD374 to return 0, then writes 0xFF to that same +1 byte and returns 2. func_800BF5C4 in bc_object12 uses it as a task callback."
+  ],
+  "status": "matched",
+  "updated": "2026-12-17"
+ },
  "asm/ovl/battle/nonmatchings/bc_object12/func_800BF444": {
   "attempts": 4,
   "best_diff": 22,
@@ -1228,6 +1268,16 @@
   "status": "matched",
   "updated": "2026-12-05"
  },
+ "asm/ovl/battle/nonmatchings/bc_object13/func_800C3568": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "fable",
+  "notes": [
+   "Registers func_800C3104 as a task through func_800B2C58 and, if a task comes back, stores the effect slot and the mesh part index in it, then walks that part's record list in the slot's mesh to find the smallest leading s16 value (capped at 80) and stores it as a byte. It also clears the task's state byte, copies the SVECTOR argument and the colour D_800E3D10 into the task, and stores the last argument as an s16."
+  ],
+  "status": "matched",
+  "updated": "2026-12-17"
+ },
  "asm/ovl/battle/nonmatchings/bc_object13/func_800C372C": {
   "attempts": 1,
   "best_diff": 0,
@@ -1337,6 +1387,16 @@
   ],
   "status": "matched",
   "updated": "2026-12-03"
+ },
+ "asm/ovl/battle/nonmatchings/bc_object14/func_800C4A64": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "The function returns 0 in two cases: when the battle scene id (g_battleConfig.battleSceneId) is 0x3EB or 0x3F and arg1 has bits above the low three, or when the byte D_800EF738[0].unk000 is 0x0B or between 0x98 and 0x9C. Otherwise it returns 1 when D_800F02EC is 2. Failing that, it adds a base value from a 4-byte table indexed by D_800F1B88 to the slot's byte unk083, plus a random value modulo the table's second value when that is not zero. It stores the sum back in the byte and returns whether the sum reached 256. Its only caller is func_800C4B78, for several command types."
+  ],
+  "status": "matched",
+  "updated": "2026-12-17"
  },
  "asm/ovl/battle/nonmatchings/bc_object14/func_800C4B78": {
   "attempts": 4,
@@ -1678,6 +1738,26 @@
   ],
   "status": "matched",
   "updated": "2026-12-04"
+ },
+ "asm/ovl/battle/nonmatchings/bc_object15/func_800C86B4": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "fable",
+  "notes": [
+   "Returns 0 without doing anything while bit 0 of D_800EEC5C is set. Otherwise, when the entry's slot pointer at 0x18 is not NULL, it allocates a task from D_800FB408 running func_800C8528, fills it with a zero counter, the first byte of the entry's sprite animation, the entry's SVECTOR, the slot's facing angle, rand() % 4096 and a value scaled from byte 2 of the entry's tag word, then calls func_800C4920(0x72, 0x8000, &entry->unk10); it returns 2."
+  ],
+  "status": "matched",
+  "updated": "2026-12-17"
+ },
+ "asm/ovl/battle/nonmatchings/bc_object15/func_800C8BD4": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "fable",
+  "notes": [
+   "It builds a sprite primitive for an entry: it positions it with func_800C96E4 using a size taken from the low 7 bits of the entry's third tag byte (shifted left 8) and an angle from the entry's SVECTOR pad or, when that is zero, the size shifted right 4. It sets the animation from func_800C94B8(5), the frame from the entry's counter, a rotation from the second tag byte, a horizontal flip from the top bit of the third tag byte and CLUT row 17, and draws it with func_800C9E10. Unless bit 0 of D_800EEC5C is set it advances the entry's frame counter and returns 2 when the next frame offset has its top bit set, otherwise 0."
+  ],
+  "status": "matched",
+  "updated": "2026-12-17"
  },
  "asm/ovl/battle/nonmatchings/bc_object15/func_800C8D0C": {
   "attempts": 3,
@@ -2797,6 +2877,16 @@
   "status": "nonmatching",
   "updated": "2026-12-05"
  },
+ "asm/ovl/battle/nonmatchings/bc_object19/func_800D868C": {
+  "attempts": 1,
+  "best_diff": 2,
+  "model": "opus",
+  "notes": [
+   "For entry arg3 of a 4-byte array, if its first byte is nonzero, it draws a text string at the scratchpad base position (x+10, y+7+(arg3%4)*13) through func_800CEE34. The string comes from func_800AFFF4 when bit 0x8 of the entry's second byte is set, otherwise from getMagicNamePtr(first byte). If bit 0x4 is set, it also sets scratchpad halfwords 0x46=0 and 0x44=0xC0 and calls func_800CEDF8 at x + scratch[0x38] - 14. It returns the updated primitive pointer. Its address is taken in func_800D87E8, which suggests it is used as a per-row draw callback."
+  ],
+  "status": "nonmatching",
+  "updated": "2026-12-17"
+ },
  "asm/ovl/battle/nonmatchings/bc_object19/func_800D87B8": {
   "attempts": 0,
   "notes": [
@@ -3143,6 +3233,16 @@
   "status": "nonmatching",
   "updated": "2026-12-10"
  },
+ "asm/ovl/battle/nonmatchings/bc_object21/func_800DD700": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "fable",
+  "notes": [
+   "Fills four TILE primitives from a rectangle of four u16 values and links each into the ordering table passed as the first argument, then returns the pointer past the last primitive. Two tiles are 0x126 wide and 2 high (at the first and fourth rectangle values as y), two are 2 wide and 0x18 high (at the first and third rectangle values as x, y plus 2); the fourth argument is written as each tile's colour-and-code word. Its only caller is func_800DD86C in the same file."
+  ],
+  "status": "matched",
+  "updated": "2026-12-17"
+ },
  "asm/ovl/battle/nonmatchings/bc_object21/func_800DD80C": {
   "attempts": 1,
   "best_diff": 0,
@@ -3202,6 +3302,16 @@
   ],
   "status": "matched",
   "updated": "2026-12-04"
+ },
+ "asm/ovl/battle/nonmatchings/bc_object21/func_800DEB4C": {
+  "attempts": 1,
+  "best_diff": 49,
+  "model": "opus",
+  "notes": [
+   "If the scratchpad byte at $gp+0x2A is below 2, it returns arg1 unchanged. Otherwise it sets $gp+0x46 to 0 or 0x140 depending on bit 0x2 of $gp+0x2C, then calls func_800CEDF8 four times. Each call is placed using the scratchpad values at $gp+0x34..0x3A and arg2, with $gp+0x44 set beforehand to 0x5C, 0x5D, 0x32 and then the byte at $gp+0x28 plus 0x29. It returns the last call's result (a TSPRT pointer). It is called from bc_object19.c."
+  ],
+  "status": "nonmatching",
+  "updated": "2026-12-17"
  },
  "asm/ovl/battle/nonmatchings/bc_object21/func_800DEC6C": {
   "attempts": 0,
@@ -3281,6 +3391,16 @@
   ],
   "status": "nonmatching",
   "updated": "2026-12-03"
+ },
+ "asm/ovl/battle/nonmatchings/bc_object21/func_800E0214": {
+  "attempts": 1,
+  "best_diff": 73,
+  "model": "opus",
+  "notes": [
+   "If scratchpad byte 0x21 is set and D_801032A0.unk18 is negative, it first clears unk18. When unk18 is non-zero, it calls func_800DBCBC, writes a fixed position (26, 152) and several D_801032A0 fields into the scratchpad (with the absolute value of unk18 at 0x30), and draws the extra func_800DEC6C layer when unk30 is set. It then calls func_800DED4C with func_800E01C8 and either func_800DFF80 (when D_801032A0.unk16 < 3) or func_800E0084 as the row callback, and returns the primitive pointer. Its only caller is func_800E0478, which takes its address; it is the twin of bc_object18's func_800D69BC."
+  ],
+  "status": "nonmatching",
+  "updated": "2026-12-17"
  },
  "asm/ovl/battle/nonmatchings/bc_object21/func_800E0370": {
   "attempts": 0,

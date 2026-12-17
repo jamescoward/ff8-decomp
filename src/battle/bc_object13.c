@@ -74,11 +74,12 @@ typedef struct {
     /** 0x00 */ u8 pad0[0xC];
     /** 0x0C */ BattleEffectSlot *unkC;
     /** 0x10 */ u8 unk10;
-    /** 0x11 */ u8 pad11[1];
+    /** 0x11 */ u8 unk11;
     /** 0x12 */ u8 unk12;
     /** 0x13 */ u8 unk13;
-    /** 0x14 */ u8 pad14[0x1C - 0x14];
+    /** 0x14 */ SVECTOR unk14;
     /** 0x1C */ CVECTOR unk1C;
+    /** 0x20 */ s16 unk20;
 } func_800C3418_arg0;
 
 typedef struct {
@@ -93,6 +94,7 @@ void func_800C3998(s16, s32);
 s32 func_800C39F8(s32 arg0, u8 **arg1);
 void func_800C3C0C(s32 arg0);
 s32 func_800C3EFC(func_800C3EFC_arg0 *arg0);
+s32 func_800C3104(func_800C3418_arg0 *arg0);
 s32 func_800C3418(func_800C3418_arg0 *arg0);
 void func_800C3014(func_800C3418_arg0 *arg0, MATRIX *arg1, func_800BB1B4_arg1 *arg2, s32 arg3);
 static s32 func_800C3FE8(func_800C3FE8_arg0 *arg0);
@@ -427,7 +429,38 @@ void func_800C3518(s32 a0, s32 a1) {
     *(s32 *)(result + 0x1C) = 0xFF;
 }
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object13", func_800C3568);
+void func_800C3568(BattleEffectSlot *arg0, u8 arg1, SVECTOR *arg2, s32 arg3) {
+    func_800C3418_arg0 *task;
+    u32 *parts;
+    s16 *entry;
+    s32 lowest;
+    s32 count;
+    s32 i;
+    s32 triples;
+
+    task = func_800B2C58(func_800C3104);
+    if (task != NULL) {
+        lowest = 80;
+        task->unkC = arg0;
+        task->unk10 = arg1;
+        parts = arg0->unk060.mesh->parts;
+        entry = (s16 *)((u8 *)parts + parts[arg1 + 1]);
+        count = *entry++;
+        for (i = 0; i < count; i++) {
+            if (*entry < lowest) {
+                lowest = *entry;
+            }
+            entry++;
+            triples = *entry++;
+            entry += triples * 3;
+        }
+        task->unk11 = lowest;
+        task->unk12 = 0;
+        task->unk14 = *arg2;
+        task->unk1C = D_800E3D10;
+        task->unk20 = arg3;
+    }
+}
 
 /**
  * @brief Increment progress counter and compute pitch ratio.

@@ -79,6 +79,8 @@ class Binary:
         subs.sort(key=lambda s: s[0])
         self.spans = []
         self.types = {off: kind for off, kind, _ in subs}
+        bss = [off for off, kind, _ in subs if kind in ("bss", ".bss")]
+        self.bss_start = bss[0] if bss else self.end
         for i, (off, kind, name) in enumerate(subs):
             hi = subs[i + 1][0] if i + 1 < len(subs) else self.end
             if kind in ("bss", ".bss"):
@@ -98,6 +100,12 @@ class Binary:
     def ram_range(self):
         """[lo, hi) of the RAM the loaded binary covers, .bss included."""
         return self.vram_of(self.start), self.vram_of(self.end) + self.bss_size
+
+    def bss_range(self):
+        """[lo, hi) of the binary's .bss: from its first bss subsegment, or the end of its file
+        when it has none, for bss_size bytes."""
+        lo = self.vram_of(self.bss_start)
+        return lo, lo + self.bss_size
 
     def text_ranges(self):
         return [(self.vram_of(lo), self.vram_of(hi)) for lo, hi, kind, _ in self.spans if kind == "text"]

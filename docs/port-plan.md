@@ -246,7 +246,7 @@ intro and the title menu's NEW GAME, so the game sets up a new game's state itse
 then goes where the fixture says instead of to the first field. The 3DS program reads
 `scenario.txt` from its data folder. The field fixture runs and draws. The world map and the
 battle fixtures load their overlay and enter the mode, then stop at its first function with no C
-(`func_800BFFEC` in world, `func_800B650C` in battle): how far each gets from there is the agent
+(`func_8009A954` in world, `func_800DCC08` in battle): how far each gets from there is the agent
 loop's work, and task C8 adds their traces for it. Some fields don't start from a new game's state
 (`port/README.md`), which task C8's emulator runs should explain.
 

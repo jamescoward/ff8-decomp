@@ -84,7 +84,6 @@ typedef enum {
    names them yet, so they are file-local declarations here rather than a
    header's public surface. */
 extern s32     D_800C4D08;   /**< Hand-off action code published on the way out. */
-extern s32     D_800C4D28;   /**< Map display mode; see MAP_DISPLAY_*. */
 extern s32     D_800C4D80;   /**< Last render-callback status. */
 extern s32     D_800C4F0C[];
 extern s32     D_800C4FC4;   /**< Frames left in the settle countdown. */
@@ -97,7 +96,6 @@ extern u8     *D_800C9768;
 extern s32     D_800C97D8;
 extern s32     D_800C9828[];
 extern SVECTOR D_800C9E60;   /**< Scratch copy of the camera's second angle triple. */
-extern u8     *D_800C9E74;
 extern u8     *D_800C9E78;
 extern s32     D_800C9E7C;
 extern s32    *D_800C9FEC;
@@ -201,7 +199,7 @@ s32 WorldMain(void)
         }
 
         func_800A40C0();
-        func_800AE31C(D_800D23D8);
+        func_800AE31C((WorldFlags *)D_800D23D8); // WorldMain's match needs D_800D23D8 as u8[].
         func_800ABD54();
         func_800ABC98();
         func_800A9ED4();

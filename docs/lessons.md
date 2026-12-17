@@ -1,0 +1,67 @@
+# Lessons for the next decompilation
+
+Notes for starting a similar project from scratch (FF7 next). Written while the FF8 work is
+still running, so they will change. Each point says what happened here and what to do
+differently.
+
+## Setup order
+
+- Get the compiler, splat config and `make verify` working before any agent touches C. Every
+  later tool assumes a build that matches.
+- Write the gates (lint, review, portability checks, equivalence checks) before the loop runs at
+  any scale. Here they were added piece by piece, and each new gate rejected work the agents
+  had already done.
+- Set up the licence split in the first commit: the decompilation and tools under one licence,
+  the port under another, and a rule that code only moves one way.
+- Get a host build of the port and one fixture running early. Once the port can report which
+  function it stopped at, the picker can work on what the port needs first instead of what is
+  easiest.
+
+## The loop
+
+- Survey duplicates before matching. The effect overlays had groups of up to 348 identical
+  copies. Match one copy, then copy the C onto the rest with a tool. Without the survey the
+  picker gave twelve workers the same function at once.
+- After a match, leave the rest of its group out of the queue until the copies are filled.
+- Check what "stuck" means. Most core functions marked stuck had C that matched but was
+  rejected by a gate, often for patterns the older code already used. Log which gate rejected
+  what, and keep the matching C so a person can look at it.
+- Keep hand-written asm away from workers. Trapping `add` and `sub`, or code marked
+  handwritten, will never match. Record it for a person straight away.
+- One session per area of the code. Two sessions changing the same tool at once (here
+  `propagate.py`) cost a revert.
+- Agents should not merge their own work without CI. Some sessions can't merge at all, so plan
+  for a sweeper or a person to press the button.
+
+## Models
+
+- Log the model of every attempt, every round, not only the one that finished. Without that you
+  can't compare models.
+- Compare models on the same kind of function. Here Opus got the small effect functions and
+  Fable got the large core ones, so their match rates said nothing about which was better.
+  Alternate models on the same queue from the start.
+- A cheap model first (flash) is worth it for small functions: about half of small core
+  functions and most small effect functions matched at a few cents each.
+- What counts is cost per match, not cost per attempt.
+
+## Quota
+
+- Set a daily budget per lane. The weekly allowance ran out early because one lane (the core
+  run on large stuck functions) spent several dollars per attempt.
+- The orchestrators, reviews and wake-ups also spend the allowance. If it runs out, the whole
+  loop stops, not only matching.
+- Know how each model's allowance is counted before planning around it.
+
+## Things outside the project that broke
+
+- A model provider's sign-in failed for an evening (503) and stopped every cheap worker. The
+  driver should tell a provider outage from a bad key and retry later.
+- Docker Hub refused image pulls for a few hours and failed one CI job on every branch. Pin or
+  mirror build images, and teach the sweeper to re-run a job that failed for that reason.
+
+## Working from a phone
+
+- Everything so far was run from a phone. What made that work: pull requests written in plain
+  English, a sweeper for green PRs, a digest every few days with a push notification, and
+  notes in one place (`HANDOFF.md`) so a new session can pick up the work.
+- Put anything you'll want later in the repository or a shared doc, not only in a chat.

@@ -14,6 +14,7 @@
 #include "battle/bc_object14.h"
 #include "battle/bc_object15.h"
 #include "battle/bc_object16.h"
+#include "battle/bc_object17.h"
 
 typedef struct func_800B9BF8_block {
     /** 0x00 */ u8 unk0[0x10000];
@@ -98,6 +99,12 @@ typedef struct func_800B4E54_handler {
     /** 0x10 */ func_800B4E54_arg0 *unk10;
 } func_800B4E54_handler;
 
+typedef struct {
+    /** 0x0 */ s16 unk0;
+    /** 0x2 */ s16 unk2;
+    /** 0x4 */ u16 unk4;
+} func_800B5FD0_arg0;
+
 #define FUNC_800B9078_DONE 2
 #define FUNC_800B8754_ENTRY_UNK1_LOW 0x0F
 #define FUNC_800B8754_ENTRY_UNK1_HIGH 0xF0
@@ -110,9 +117,12 @@ typedef struct func_800B4E54_handler {
 #define FUNC_800B8BEC_STRIP_COUNT 10
 #define FUNC_800B8BEC_STRIP_WIDTH 32
 #define FUNC_800B8BEC_STRIP_HEIGHT 216
+#define FUNC_800B8E2C_WIDTH 320
+#define FUNC_800B8E2C_HEIGHT 216
 
 static s32 func_800B9078(func_800B9078_arg0 *arg0);
 static s32 func_800B8BEC(func_800B8BEC_arg0 *arg0);
+static s32 func_800B8E2C(D_800E3DA8_entry *arg0);
 static s32 func_800B4E54(func_800B4E54_arg0 *arg0);
 s32 func_800B4A74(func_800B4E54_handler *arg0);
 s32 func_800B4BAC(func_800B4E54_handler *arg0);
@@ -130,6 +140,8 @@ s32 func_800B4BAC(func_800B4E54_handler *arg0);
 #define FUNC_800B4BAC_C2AB0_ARG1_UNK1 1
 #define FUNC_800B4BAC_C2AB0_ARG1_UNK12 0x12
 #define FUNC_800B4BAC_UNK10_UNK1_FF 0xFF
+#define FUNC_800B5FD0_ARG1_UNK_NEG1111 (-1111)
+#define FUNC_800B5FD0_TEXT_UNK24 24
 #define FUNC_800B6334_UNK2_FLAG_8 0x8
 #define D_800EEC5C_FLAG_400 0x400
 #define D_800F02F4_FLAG_2000 0x2000
@@ -210,6 +222,7 @@ typedef struct func_800B49D8_entry {
 
 void func_800B5CB8(BattleEffectSlot *arg0);
 static void func_800B5EC8(BattleEffectSlot *arg0);
+static void func_800B5FD0(func_800B5FD0_arg0 *arg0, s32 arg1, u32 arg2);
 void func_800B6100(BattleEffectSlot *arg0);
 static void func_800B6270(BattleEffectSlot *arg0);
 
@@ -479,7 +492,39 @@ s32 func_800B49D8(func_800B49D8_arg0 *arg0) {
     return 2;
 }
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object10", func_800B4A74);
+s32 func_800B4A74(func_800B4E54_handler *arg0) {
+    BattleEffectSlot *slot;
+    s32 unk8;
+    s32 i;
+
+    switch (arg0->unkD) {
+    case 0:
+        if (func_800C5A94(0x101A, 0x40) != 0) {
+            break;
+        }
+        arg0->unkD++;
+    case 1:
+        D_800EEC5C |= BATTLE_STATE_UNK080;
+        arg0->unkD++;
+        break;
+    case 2:
+        func_800C4900(0x15, 0, 0x80);
+        for (i = 0; i < FUNC_800B4BAC_SLOT_COUNT; i++) {
+            slot = &D_800EF2D0[i];
+            if (slot->flags & BATTLE_SLOT_FLAG_UNK02) {
+                unk8 = slot->unk8;
+                if (!(unk8 & (BATTLE_SLOT_UNK8_FLAG_UNK02 | BATTLE_SLOT_UNK8_FLAG_UNK08 | BATTLE_SLOT_UNK8_FLAG_UNK10 |
+                              BATTLE_SLOT_UNK8_FLAG_UNK1000))) {
+                    func_800B5C10(slot, unk8 & BATTLE_SLOT_UNK8_FLAG_UNK400);
+                    func_800C2AB0(slot, 0x11);
+                }
+            }
+        }
+        arg0->unk10->unk1 = 0xFF;
+        return 2;
+    }
+    return 0;
+}
 
 #ifdef NON_MATCHING
 s32 func_800B4BAC(func_800B4E54_handler *arg0) {
@@ -1019,7 +1064,31 @@ static void func_800B5EC8(BattleEffectSlot *arg0) {
     }
 }
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object10", func_800B5FD0);
+static void func_800B5FD0(func_800B5FD0_arg0 *arg0, s32 arg1, u32 arg2) {
+    u8 text[3];
+    u8 *digit;
+    s32 pos;
+
+    if (arg1 == FUNC_800B5FD0_ARG1_UNK_NEG1111) {
+        return;
+    }
+    if (arg1 < 0) {
+        arg1 = 0;
+    }
+    arg1 = (arg1 + 10) / 30;
+    digit = text;
+    if (arg1 >= 10) {
+        pos = (arg0->unk2 << 16) | ((arg0->unk0 - 8) & 0xFFFF);
+        *digit++ = arg1 / 10 + FUNC_800B5FD0_TEXT_UNK24;
+        arg1 %= 10;
+    } else {
+        pos = (arg0->unk2 << 16) | ((arg0->unk0 - 4) & 0xFFFF);
+    }
+    digit[0] = arg1 + FUNC_800B5FD0_TEXT_UNK24;
+    digit[1] = 0;
+    func_800D0D54(&D_800FA5E8->ot[(arg0->unk4 >> 2) - 8], pos, text, arg2);
+    func_800D0D54(D_800FA5E8->unk0000, pos, text, arg2 | FUNC_800D0D54_ARG3_FLAG_4000000);
+}
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object10", func_800B6100);
 
@@ -1789,8 +1858,6 @@ void func_800B86C0(func_800B8798_arg0 *a0, func_800B88A0_arg0 *a1, func_800B8754
 }
 
 
-void func_800B8E2C(s32 arg0);
-
 int func_800B872C(func_800B8798_arg0 *arg0) {
     return func_800B8B60(arg0->unk0, &arg0->unk4);
 }
@@ -2133,7 +2200,40 @@ static s32 func_800B8BEC(func_800B8BEC_arg0 *arg0) {
     return 0;
 }
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object10", func_800B8E2C);
+static s32 func_800B8E2C(D_800E3DA8_entry *arg0) {
+    TILE *prim;
+    s32 level;
+    s32 color;
+
+    level = arg0->unk10 + (((arg0->unk11 - arg0->unk10) * ((arg0->unkC << 12) / arg0->unkE)) >> 12);
+    // D_800FA5F0 keeps the prim list head in a word, which relies on 32-bit pointers.
+    prim = (TILE *)D_800FA5F0;
+    prim->x0 = 0;
+    prim->y0 = 0;
+    /**
+     * The match needs whole-word stores here instead of setTile, setSemiTrans and setRGB0.
+     * The tag word is the TILE length of 3 words with a null link, and the colour word packs
+     * the grey level into r0, g0 and b0 with the semi-transparent TILE code 0x62 on top.
+     */
+    prim->tag = 0x03000000;
+    prim->w = FUNC_800B8E2C_WIDTH;
+    color = level | (level << 8) | (level << 16);
+    // The finished colour word goes back into level. Storing the expression directly doesn't match.
+    level = color | 0x62000000;
+    *(u32 *)&prim->r0 = level;
+    prim->h = FUNC_800B8E2C_HEIGHT;
+    AddPrim(&D_800FA5E8->unk0000[3], prim);
+    prim++;
+    D_800FA5F0 = (s32)prim;
+    if (arg0->unkC < arg0->unkE) {
+        arg0->unkC++;
+        if (arg0->unkC >= arg0->unkE && arg0->unk11 == 0) {
+            D_800E3DA8 = NULL;
+            return 2;
+        }
+    }
+    return 0;
+}
 
 /**
  * @brief Allocate handler for func_800B8BEC and store initial params.
