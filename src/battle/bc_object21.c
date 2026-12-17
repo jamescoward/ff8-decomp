@@ -40,6 +40,7 @@ void func_800DF4E4(s32 arg0, s32 arg1);
 void func_800DF718(void);
 void func_800DF9A4(void);
 void func_800DFCD0(s32 arg0, s32 arg1);
+TSPRT *func_800E0084(u32 *arg0, TSPRT *arg1, void *arg2, s32 arg3);
 
 typedef struct {
     /** 0x00 */ u16 unk0;
@@ -222,6 +223,21 @@ typedef struct {
     /** 0x34 */ s16 unk34;
     /** 0x36 */ s16 unk36;
 } func_800DFF80_scratch;
+
+typedef struct {
+    /** 0x00 */ u8 pad00[0x21];
+    /** 0x21 */ u8 unk21;
+    /** 0x22 */ u8 pad22[8];
+    /** 0x2A */ u8 unk2A;
+    /** 0x2B */ u8 pad2B[4];
+    /** 0x2F */ u8 unk2F;
+    /** 0x30 */ s16 unk30;
+    /** 0x32 */ s16 unk32;
+    /** 0x34 */ s16 unk34;
+    /** 0x36 */ s16 unk36;
+    /** 0x38 */ s16 unk38;
+    /** 0x3A */ s16 unk3A;
+} func_800E0214_scratch;
 
 static void func_800DDF98(func_800DDF98_arg0 *arg0);
 static TILE *func_800DD80C(u32 *arg0, TILE *arg1, u16 *arg2);
@@ -1034,7 +1050,45 @@ TSPRT *func_800E01C8(void *arg0, TSPRT *arg1) {
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object21", func_800E01C8);
 #endif
 
+#ifdef NON_MATCHING
+TSPRT *func_800E0214(u32 *arg0, TSPRT *arg1) {
+    func_800E0214_scratch *spad;
+    TSPRT *(*draw)(u32 *, TSPRT *, void *, s32);
+    s32 count;
+
+    spad = (func_800E0214_scratch *)getScratchAddr(0xE4);
+    if (spad->unk21 != 0 && D_801032A0.unk18 < 0) {
+        D_801032A0.unk18 = 0;
+    }
+    if (D_801032A0.unk18 != 0) {
+        arg1 = func_800DBCBC(arg0, arg1);
+        spad->unk34 = 26;
+        spad->unk36 = 152;
+        spad->unk38 = D_801032A0.unk23;
+        spad->unk3A = D_801032A0.unk2F;
+        count = D_801032A0.unk18;
+        if (count < 0) {
+            count = -count;
+        }
+        spad->unk30 = count;
+        spad->unk32 = D_801032A0.unk28;
+        spad->unk2A = D_801032A0.unk21;
+        spad->unk2F = D_801032A0.unk15;
+        if (D_801032A0.unk30 != 0) {
+            arg1 = func_800DEC6C(arg0, arg1, D_80103308.unk28, D_80103308.unk26);
+        }
+        if (D_801032A0.unk16 < 3) {
+            draw = func_800DFF80;
+        } else {
+            draw = func_800E0084;
+        }
+        return func_800DED4C(arg0, arg1, &D_801032A0, draw, func_800E01C8);
+    }
+    return arg1;
+}
+#else
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object21", func_800E0214);
+#endif
 
 /**
  * @brief Get pointer to entity data at given index.
