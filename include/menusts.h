@@ -34,11 +34,17 @@ typedef struct {
     u16 unk6;
 } MenustsStatusEntry;
 
+typedef struct {
+    u8 unk0;
+    u8 unk1;
+} MenustsTableEntry;
+
 /* ======================================================================== */
 /* Data owned by this unit                                                  */
 /* ======================================================================== */
 
 extern s32 D_801E961C[];
+extern MenustsTableEntry D_801E9604[];
 extern StatusEntry D_801E95CC[];
 extern BattleCharData D_801E9EE4;
 extern MenustsStatusEntry D_801E9964[]; /**< Status table (8-byte entries). */
