@@ -4,6 +4,7 @@
 #include "world/we_object10.h"
 #include "world/we_object9.h"
 #include "world/we_object7.h"
+#include "world/we_object5.h"
 #include "psxsdk/libc.h"
 
 #define FUNC_800AE0C8_UNK_5C 0x5C
@@ -13,6 +14,12 @@
 #define FUNC_800B164C_UNK_2 2
 #define FUNC_800B164C_UNK_3 3
 #define FUNC_800B164C_UNK_4 4
+
+#define FUNC_800B01A0_STATUS_UNSET -1 // the cell distance test passed, the screen test still decides
+#define FUNC_800B01A0_MAX_CELL_DIST 6
+#define FUNC_800B01A0_SCREEN_MIN_X -199
+#define FUNC_800B01A0_SCREEN_MAX_X 520
+#define FUNC_800B01A0_SCREEN_MIN_Y -29
 
 extern SlotEntry D_800C5B5C[];
 extern u8 D_800D243F;
@@ -484,7 +491,70 @@ s32 func_800B00D8(u32 kind) {
     return out;
 }
 
-INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object6", func_800B01A0);
+s32 func_800B01A0(s16 arg0, s16 arg1, VECTOR *arg2, SVECTOR *arg3, s8 *arg4, s16 *arg5) {
+    SVECTOR vec;
+    DVECTOR scr;
+    SVECTOR cell;
+    SVECTOR delta;
+    VECTOR savedTrans;
+    s32 depth;
+    s16 cellId;
+    s32 status;
+
+    status = FUNC_800B01A0_STATUS_UNSET;
+    gte_sttr(&savedTrans);
+    gte_ldtr(0, 0, 0);
+
+    cellId = worldPosToCell(arg2, &cell);
+    // ABS from common.h tests x <= 0 and doesn't match, the original tests x > 0
+    if (!((func_800A4700(cellId, arg1) > 0 ? func_800A4700(cellId, arg1) : -func_800A4700(cellId, arg1)) < FUNC_800B01A0_MAX_CELL_DIST &&
+          (func_800A475C(cellId, arg1) > 0 ? func_800A475C(cellId, arg1) : -func_800A475C(cellId, arg1)) < FUNC_800B01A0_MAX_CELL_DIST)) {
+        status = 0;
+        if (arg4 != NULL) {
+            *arg4 = 0;
+        }
+    } else {
+        if (arg4 != NULL) {
+            *arg4 = 1;
+        }
+    }
+
+    func_800AC9F4(&delta, arg0, cellId);
+    vec.vx = D_800DB0E8.vx + delta.vx + cell.vx;
+    vec.vy = D_800DB0E8.vy + delta.vy + cell.vy;
+    vec.vz = D_800DB0E8.vz + delta.vz + cell.vz;
+
+    gte_ldv0(&vec);
+    gte_rtps();
+    gte_stsz(&depth);
+    depth = (depth >> 2) - D_800C4D30;
+    if (depth >= 0) {
+        s16 tmp = cell.vy * (ONE - depth) / ONE;
+        depth >>= 6;
+        cell.vy = tmp + depth * depth;
+    }
+
+    if (status == FUNC_800B01A0_STATUS_UNSET) {
+        vec.vy = D_800DB0E8.vy + delta.vy + cell.vy;
+        gte_ldv0(&vec);
+        gte_rtps();
+        gte_stsxy(&scr);
+        status = 0;
+        if (scr.vx >= FUNC_800B01A0_SCREEN_MIN_X && scr.vx < FUNC_800B01A0_SCREEN_MAX_X) {
+            status = scr.vy >= FUNC_800B01A0_SCREEN_MIN_Y;
+        }
+    }
+
+    if (arg5 != NULL) {
+        *arg5 = cellId;
+    }
+    arg3->vx = delta.vx + cell.vx;
+    arg3->vy = delta.vy + cell.vy;
+    arg3->vz = delta.vz + cell.vz;
+
+    gte_SetTransVector(&savedTrans);
+    return status;
+}
 
 INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object6", func_800B04CC);
 
