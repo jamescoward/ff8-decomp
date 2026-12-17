@@ -2381,15 +2381,24 @@
   "updated": "2026-11-28"
  },
  "asm/ovl/battle/nonmatchings/bc_object18/func_800D3D4C": {
-  "attempts": 2,
-  "best_diff": 0,
-  "model": "deepseek-v4.1-flash",
+  "attempts": 3,
+  "best_diff": 3,
+  "hint_rounds": [
+   {
+    "best_after": 3,
+    "best_before": 0,
+    "date": "2026-12-17",
+    "status": "nonmatching"
+   }
+  ],
+  "model": "fable",
   "notes": [
    "out of time before round 2",
    "Near match (3 instructions, induction-pointer offset) in permuter/func_800D3D4C/base_w.c, but the target passes the fifth argument of func_800A5F24 as an untruncated int (and with -129), while func_800A5F24 is defined in bc_object3.c with a u16 parameter; making it s32 breaks bc_object3. A match needs a person to decide how that call is declared.",
-   "On the port's path: offered again so the near match can go in as a guarded NON_MATCHING block."
+   "On the port's path: offered again so the near match can go in as a guarded NON_MATCHING block.",
+   "Walks the 12-byte records of the D_80102E40 table, up to the count in D_80102E70 (re-read every pass), and calls func_800A5F24 for each with (arg1 ? index : 0, arg0, byte at +0, byte at +1, halfword at +2 with bit 0x80 cleared). It then calls func_800D3D10, which resets the count to zero."
   ],
-  "status": "stuck",
+  "status": "nonmatching",
   "updated": "2026-12-17"
  },
  "asm/ovl/battle/nonmatchings/bc_object18/func_800D3EE8": {
