@@ -89,6 +89,16 @@
   "status": "matched",
   "updated": "2026-12-17"
  },
+ "asm/ovl/menumgc/nonmatchings/menumgc/func_801E6B8C": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Reads a character's current HP, max HP, and status flags, computes a health change from the two numeric parameters, clears the change for KO and certain zombie-status cases, clamps the resulting HP between 0 and max HP, and updates the status via func_801F5150. It then stores the new HP and status through func_801F5868 and func_801F576C, clearing any bits from the passed mask, and returns whether the HP or status changed."
+  ],
+  "status": "matched",
+  "updated": "2026-12-17"
+ },
  "asm/ovl/menumgc/nonmatchings/menumgc/func_801E6CCC": {
   "attempts": 0,
   "notes": [

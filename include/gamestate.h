@@ -297,7 +297,7 @@ typedef struct {
     /* 0x15 */ u8 itemClassBCount;    /**< Class B items found. */
     /* 0x16 */ u8 itemClassCCount;    /**< Class C items found. */
     /* 0x17 */ u8 itemClassDCount;    /**< Class D items found. */
-    /* 0x18 */ u8 pad18[16];          /**< Unknown. */
+    /* 0x18 */ u8 unk18[16];          /**< Unknown. */
     /* 0x28 */ u32 associatedSaveId;  /**< Associated main save ID. */
     /* 0x2C */ u8 pad2C;              /**< Unknown. */
     /* 0x2D */ u8 bokoAttack;         /**< Boko attack level (star count bitfield). */

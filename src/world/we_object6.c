@@ -21,6 +21,19 @@
 #define FUNC_800B01A0_SCREEN_MAX_X 520
 #define FUNC_800B01A0_SCREEN_MIN_Y -29
 
+#define FUNC_800AE31C_ACTOR_COUNT 2
+#define FUNC_800AE31C_MODE_NONE 0xFF
+
+typedef union {
+    u8 byte;
+    u32 word;
+} func_800AE31C_word;
+
+typedef struct {
+    /** 0x000 */ func_800AE31C_word unk00[3];
+    /** 0x00C */ u8 unk0C[0x800 - 0x0C];
+} func_800AE31C_block;
+
 extern SlotEntry D_800C5B5C[];
 extern u8 D_800D243F;
 
@@ -362,7 +375,65 @@ void func_800AE0C8(WorldObjList *worldObjList, SlotEntry *slot, Slot *ctx, Scene
     }
 }
 
-INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object6", func_800AE31C);
+void func_800AE31C(WorldFlags *flags) {
+    TrackEntry *entry;
+    ActorRecord *actor;
+    func_800AE31C_word *header;
+    s32 i;
+    s32 j;
+
+    entry = D_800DD6F0;
+    for (i = 0, actor = D_800DD6A8; i < FUNC_800AE31C_ACTOR_COUNT; i++, actor++) {
+        if (flags->actorMode[i] == FUNC_800AE31C_MODE_NONE) {
+            continue;
+        }
+        // Stepping a byte pointer by whole blocks, rather than indexing a block array, is what keeps the header reads walking for the match.
+        header = (func_800AE31C_word *)(D_800C9E74 + i * sizeof(func_800AE31C_block));
+        actor->unk01 = header->byte;
+        actor->unk00 = header++->word >> 8;
+        actor->unk04 = header++->word;
+        actor->unk08 = header++->word;
+        actor->unk0C = (u8 *)header; // the data that follows the header, taken from the walked pointer because the match needs it
+        actor->unk18 = entry;
+        if (flags->opParam == 1) {
+            actor->unk10 = 80;
+        } else {
+            actor->unk10 = 100;
+        }
+        actor->unk1C = 30;
+        actor->unk14 = 0;
+        actor->unk1F = 0;
+        actor->unk20 = -1;
+        if (flags->opParam >= 1 && flags->opParam <= 4) {
+            actor->flag1E = flags->actorMode[3];
+        } else {
+            actor->flag1E = 1;
+        }
+        if (flags->opParam == 1) {
+            actor->unk02 = 3;
+        } else {
+            actor->unk02 = 5;
+        }
+        for (j = 0; j < actor->unk02; j++, entry++) {
+            if (flags->opParam == 1) {
+                if (j == 1) {
+                    entry->targetIdx = (actor->flag1E == j) ? 1 : -1;
+                } else {
+                    entry->targetIdx = 0;
+                }
+            } else if (j == 2) {
+                entry->targetIdx = 0;
+            } else if (j < 2) {
+                entry->targetIdx = 1;
+            } else {
+                entry->targetIdx = -1;
+            }
+            entry->unk28 = 0;
+            entry->unk20 = func_800B7080(i, j);
+            func_800AEB58(entry, actor);
+        }
+    }
+}
 
 INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object6", func_800AE518);
 

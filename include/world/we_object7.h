@@ -21,16 +21,24 @@ extern s32 D_800DCAD8;
  * Caller-local prototypes. */
 
 extern s32  func_800B4AA0(void);
+extern s32  func_800B7080(s32 idx, s32 count);
 extern void func_800B56A0(void);
 extern void func_800B7240(s32 v);
 extern void func_800B881C(void);
 extern void func_800B893C(void);
 
-extern void func_800B3FD4(Slot *slot, s32 mode);
+extern void func_800B3FD4(Slot *slot, u8 mode);
 extern void func_800B438C(Slot *, u8);
 
 extern s32 func_800B5ADC(s32 arg0, SVECTOR *arg1, u16 *arg2, s32 arg3);
 extern void func_800B7178(void);
 extern s32 func_800B85DC(s16 *out);
+
+extern KeyframeNode *func_800B674C(KeyframeNode *arg0, s16 arg1, s16 *arg2,
+                                   ActorRecord *arg3);
+extern void func_800B6034(VECTOR *arg0, KeyframeNode *arg1, ActorRecord *arg2);
+extern void func_800B63C0(VECTOR *arg0, KeyframeNode *arg1, ActorRecord *arg2);
+extern void func_800B5C60(KeyframeNode *arg0, s16 arg1, MATRIX *arg2, SVECTOR *arg3,
+                          SVECTOR *arg4, SVECTOR *arg5, ActorRecord *arg6);
 
 #endif /* WORLD_WE_OBJECT7_H */
