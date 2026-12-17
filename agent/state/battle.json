@@ -1749,6 +1749,16 @@
   "status": "matched",
   "updated": "2026-12-17"
  },
+ "asm/ovl/battle/nonmatchings/bc_object15/func_800C8BD4": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "fable",
+  "notes": [
+   "It builds a sprite primitive for an entry: it positions it with func_800C96E4 using a size taken from the low 7 bits of the entry's third tag byte (shifted left 8) and an angle from the entry's SVECTOR pad or, when that is zero, the size shifted right 4. It sets the animation from func_800C94B8(5), the frame from the entry's counter, a rotation from the second tag byte, a horizontal flip from the top bit of the third tag byte and CLUT row 17, and draws it with func_800C9E10. Unless bit 0 of D_800EEC5C is set it advances the entry's frame counter and returns 2 when the next frame offset has its top bit set, otherwise 0."
+  ],
+  "status": "matched",
+  "updated": "2026-12-17"
+ },
  "asm/ovl/battle/nonmatchings/bc_object15/func_800C8D0C": {
   "attempts": 3,
   "best_diff": 37,
