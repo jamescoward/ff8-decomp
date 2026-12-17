@@ -406,6 +406,7 @@ static s32 func_801E7A84(func_801E7BE8_arg0 *a0, func_801E7BE8_D_801D1000 *a1);
 static D_801EBD5C_Entry *func_801E7B40(s32 a0);
 static void func_801E7BE8(func_801E7BE8_arg0 *arg0);
 static void func_801EB890(void);
+static void func_801EB6B4(void);
 static s32 func_801EB334(s32 a0);
 s32 readCardCreate(s32, char *, void *, s32, s32);
 s32 func_801E760C(func_801E7BE8_arg0 *);
@@ -4482,7 +4483,7 @@ s32 func_801EB5F0(s32 key1, s32 key2, s32 count, u8 *table) {
 
 INCLUDE_ASM("asm/ovl/menusav/nonmatchings/menusav", func_801EB630); /* 0x84 */
 
-void func_801EB6B4(void) {
+static void func_801EB6B4(void) {
     ChocoboWorldData *chocobo = getChocoboWorldPtr();
     s32 unk10 = chocobo->unk10;
     s32 unk12 = chocobo->unk12;
@@ -4496,10 +4497,10 @@ void func_801EB6B4(void) {
             value = func_801EB578(unk10, unk12);
             high = value >> 8;
             value &= 0xFF;
-        } while (func_801EB5F0(value, high, i, &chocobo->pad18[0]) == 0);
+        } while (func_801EB5F0(value, high, i, &chocobo->unk18[0]) == 0);
 
-        chocobo->pad18[i * 2] = value;
-        chocobo->pad18[i * 2 + 1] = high;
+        chocobo->unk18[i * 2] = value;
+        chocobo->unk18[i * 2 + 1] = high;
     }
 }
 
