@@ -318,6 +318,16 @@ typedef struct {
 #define FUNC_801E700C_SCREEN_WIDTH 384
 #define FUNC_801E700C_HALF_WIDTH (FUNC_801E700C_SCREEN_WIDTH / 2)
 
+#define MEMORY_CARD_BLOCK_COUNT 15
+#define BLOCK_ROWS_PER_PAGE 3
+#define FUNC_801E653C_ROW_SPACING 53
+#define FUNC_801E653C_LIST_X 24
+#define FUNC_801E653C_LIST_Y 56
+#define FUNC_801E653C_SLIDE_WIDTH 384
+#define FUNC_801E653C_BOX_X 16
+#define FUNC_801E653C_BOX_W 352
+#define FUNC_801E653C_BOX_H 79
+
 typedef struct {
     /** 0x00 */ u8 pad0[0x52];
     /** 0x52 */ u8 unk52[4];
@@ -384,6 +394,7 @@ s32 func_801E5510(SaveMenuCtx *, s32, s32, s32, s32);
 s32 func_801E55C4(SaveMenuCtx *, s32, s32, s32, s32, s32);
 s32 func_801E5688(SaveMenuCtx *, s32, s32, u16, s32, s32);
 s32 func_801E579C(SaveMenuCtx *, s32, s32, s32, s32, s32);
+s32 func_801E6204(SaveMenuCtx *, s32, s32, s32, s32, s32);
 s32 func_801E653C(SaveMenuCtx *, s32, s32);
 s32 func_801E6754(SaveMenuCtx *, s32, s32);
 s32 func_801E6918(s32, s32, u16);
@@ -2349,7 +2360,59 @@ s32 func_801E61C0(s32 a0, s32 a1, s32 a2, s32 a3) {
 
 INCLUDE_ASM("asm/ovl/menusav/nonmatchings/menusav", func_801E6204); /* 0x338 */
 
-INCLUDE_ASM("asm/ovl/menusav/nonmatchings/menusav", func_801E653C); /* 0x218 */
+s32 func_801E653C(SaveMenuCtx *ctx, s32 ot, s32 prim) {
+    MenuDisplayConfig *cfg = &g_menuDisplayCfg;
+    s32 slide = ctx->pageSlide;
+    s32 x = FUNC_801E653C_LIST_X;
+    s32 y = FUNC_801E653C_LIST_Y;
+    // The (u8) cast is needed for the match; a u8 local for the page doesn't match.
+    s32 block = (u8)(ctx->selectedBlock / BLOCK_ROWS_PER_PAGE) * BLOCK_ROWS_PER_PAGE;
+    s32 i;
+    s32 column;
+    s32 tableValue;
+
+    if (slide != 0) {
+        tableValue = D_801FA3C8[(slide < 0 ? -slide : slide) / 64];
+        if (slide < 0) {
+            tableValue = -tableValue;
+            // Two statements, because the single expression doesn't match the original.
+            column = block + BLOCK_ROWS_PER_PAGE;
+            column %= MEMORY_CARD_BLOCK_COUNT;
+        } else {
+            column = block - BLOCK_ROWS_PER_PAGE;
+            if (column < 0) {
+                column = block + MEMORY_CARD_BLOCK_COUNT - BLOCK_ROWS_PER_PAGE;
+            }
+        }
+        tableValue = tableValue * FUNC_801E653C_SLIDE_WIDTH / 4096;
+        x += tableValue;
+        if (slide > 0) {
+            x -= FUNC_801E653C_SLIDE_WIDTH;
+        } else {
+            x += FUNC_801E653C_SLIDE_WIDTH;
+        }
+        for (i = 0; i < BLOCK_ROWS_PER_PAGE; i++) {
+            prim = func_801E6204(ctx, ot, prim, x, y, i + column);
+            y += FUNC_801E653C_ROW_SPACING;
+        }
+        x = tableValue + FUNC_801E653C_LIST_X;
+        y = FUNC_801E653C_LIST_Y;
+    }
+    for (i = 0; i < BLOCK_ROWS_PER_PAGE; i++) {
+        prim = func_801E6204(ctx, ot, prim, x, y, i + block);
+        y += FUNC_801E653C_ROW_SPACING;
+    }
+    if (g_memoryCardBlockStatus[0] != BLOCK_NO_CARD) {
+        cfg->iconType = 0;
+        cfg->windowBackgroundRect.x = FUNC_801E653C_BOX_X;
+        cfg->windowBackgroundRect.y = FUNC_801E653C_LIST_Y;
+        cfg->windowBackgroundRect.w = FUNC_801E653C_BOX_W;
+        cfg->iconSubType = 0;
+        cfg->windowBackgroundRect.h = FUNC_801E653C_BOX_H;
+        prim = func_801F5F60(ot, prim, g_menuTint[MENU_TINT_NORMAL], 3);
+    }
+    return prim;
+}
 
 s32 func_801E6754(SaveMenuCtx *ctx, s32 ot, s32 prim) {
     s32 clutFlags = 7;
