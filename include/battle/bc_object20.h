@@ -18,6 +18,7 @@ typedef struct {
 } D_801032A0_unk00_entry;
 
 #define D_801032A0_UNK00_ENTRY_UNK04_FLAG_2 0x02
+#define D_801032A0_UNK00_ENTRY_UNK04_FLAG_4 0x04
 
 typedef struct {
     /** 0x00 */ D_801032A0_unk00_entry *(*unk00)(s32);

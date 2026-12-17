@@ -189,6 +189,15 @@ typedef struct {
 } func_800D868C_scratch;
 
 typedef struct {
+    /** 0x00 */ u8 pad00[0x34];
+    /** 0x34 */ s16 unk34;
+    /** 0x36 */ s16 unk36;
+    /** 0x38 */ u8 pad38[0xC];
+    /** 0x44 */ s16 unk44;
+    /** 0x46 */ s16 unk46;
+} func_800D8B4C_scratch;
+
+typedef struct {
     /** 0x00 */ u8 pad00[0x1E];
     /** 0x1E */ u16 unk1E;
 } func_800D71DC_scratch;
@@ -606,7 +615,46 @@ void func_800D8AB0(s32 a0, s32 a1, s32 a2, s32 a3) {
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object19", func_800D8AB0);
 #endif
 
+#ifdef NON_MATCHING
+TSPRT *func_800D8B4C(u32 *arg0, TSPRT *arg1, void *arg2, s32 arg3) {
+    func_800D8B4C_scratch *spad;
+    D_801032A0_Struct *obj;
+    D_801032A0_unk00_entry *entry;
+    u8 *name;
+    s32 spadX;
+    s32 x;
+    s32 y;
+    s32 color;
+
+    spad = (func_800D8B4C_scratch *)getScratchAddr(0xE4);
+    obj = arg2;
+    spadX = spad->unk34;
+    x = spadX + 0xC;
+    y = spad->unk36 + 7;
+    entry = &obj->unk00(obj->unk1B)[arg3];
+    y += (arg3 % 4) * 13;
+    if (entry->unk04 & D_801032A0_UNK00_ENTRY_UNK04_FLAG_4) {
+        spad->unk46 = 0;
+        spad->unk44 = 0xC0;
+        arg1 = func_800CEDF8(arg0, arg1, spadX + 0x4D, y);
+    }
+    if (entry->unk01 <= 0) {
+        return arg1;
+    }
+    color = 7;
+    if (entry->unk04 & D_801032A0_UNK00_ENTRY_UNK04_FLAG_2) {
+        color = 0;
+    }
+    name = getMagicNamePtr(entry->unk00);
+    arg1 = func_800CEE34(arg0, arg1, x, y, name, color);
+    if (color != 0) {
+        arg1 = drawNumberMenuTintDefault((s32)arg0, (s32)arg1, (y << 16) | ((spadX + 0x70) & 0xFFFF), entry->unk01);
+    }
+    return arg1;
+}
+#else
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object19", func_800D8B4C);
+#endif
 
 #ifdef NON_MATCHING
 TSPRT *func_800D8CB4(u32 *arg0, TSPRT *arg1, D_801032A0_Struct *arg2) {
