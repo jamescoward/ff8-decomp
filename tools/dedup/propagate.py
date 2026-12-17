@@ -34,7 +34,9 @@ brings the declaration along: the extern the source has for its own global,
 renamed, and the struct type it needs, renamed after the target's global (a
 type named D_801CCF78_Struct becomes D_801A75A0_Struct), so each global keeps
 its own type. When a header of the target overlay already declares the global,
-the target file includes that header; otherwise the declaration goes where
+the target file includes that header, and the types an earlier copy brought
+for it are brought up to date: each takes the source's current form, renamed,
+when the fields it names are all among the source's. Otherwise the declaration goes where
 the source has it: in the header of the target file, or at the top of the
 target file when the source declares it in its .c. A header the tool writes
 includes what its declarations need (common.h, the SDK's or the effect
@@ -42,18 +44,22 @@ library's headers), preferring the headers the source's own header includes.
 An overlay at the source's own addresses keeps the source's names, and its
 globals are declared the same way. A view type named after a symbol
 (func_801A2EC4_scratch) and flags named after one (FUNC_801A5100_ARG0_FLAG_10)
-come along renamed after the target's symbol. A function that copies a table
+come along renamed after the target's symbol, and so do the defines that a
+brought declaration uses (an array's D_801AE294_COUNT), each ahead of the line
+that uses it. A function that copies a table
 of handlers from its own .rodata (a script dispatcher) has the handlers'
 names paired from the two tables too; a copy that points at the source's own
 functions through data the asm doesn't name isn't tried. A handler the target
 overlay defines as an empty function with another signature (void f(void)
 where the table wants f(EffectEntity *)) takes the source's: an empty function
-compiles the same whatever its parameters are. A prototype brought for a
+compiles the same whatever its parameters are, and its prototypes in its file
+and header change with it. A prototype brought for a
 function the target already has C for is that definition's, static included.
 
-A copy that is a public function another file of the overlay calls (its asm
-or C, the effect library's C included) gets its prototype in the target
-file's own header, as the source has it, with the symbols renamed.
+A copy that another file of the overlay calls or takes the address of (its
+asm or C, the effect library's C included) is public even when the source's
+is static, and gets its prototype in the target file's own header, as the
+source has it, with the symbols renamed.
 
 Each overlay is then built with `make verify-effect_NNN`, --jobs of them at
 once. A copy that doesn't build, doesn't match or adds a compiler warning is
