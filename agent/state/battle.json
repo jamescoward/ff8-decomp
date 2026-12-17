@@ -1689,6 +1689,16 @@
   "status": "matched",
   "updated": "2026-12-04"
  },
+ "asm/ovl/battle/nonmatchings/bc_object15/func_800C86B4": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "fable",
+  "notes": [
+   "Returns 0 without doing anything while bit 0 of D_800EEC5C is set. Otherwise, when the entry's slot pointer at 0x18 is not NULL, it allocates a task from D_800FB408 running func_800C8528, fills it with a zero counter, the first byte of the entry's sprite animation, the entry's SVECTOR, the slot's facing angle, rand() % 4096 and a value scaled from byte 2 of the entry's tag word, then calls func_800C4920(0x72, 0x8000, &entry->unk10); it returns 2."
+  ],
+  "status": "matched",
+  "updated": "2026-12-17"
+ },
  "asm/ovl/battle/nonmatchings/bc_object15/func_800C8D0C": {
   "attempts": 3,
   "best_diff": 37,
