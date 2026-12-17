@@ -474,7 +474,7 @@ void func_800B893C(void) {
     }
     D_800DCAD8 = 0;
     if (D_800C5C20 >= 0) {
-        if ((D_800C4D38 == 0x31 || D_800C5BFC != 0) &&
+        if ((D_800C4D38 == VEHICLE_CHOCOBO || D_800C5BFC != 0) &&
             (D_800DCAB9 != ((D_800DCAB8 + 0xD) & 0xF) ||
              (D_800C5BFC == 4 && D_800DCAB8 != D_800DCAB9))) {
             if (D_800C4D50 == 0 || D_800DCAB9 == ((D_800DCAB8 + 0x11) & 0xF)) {
