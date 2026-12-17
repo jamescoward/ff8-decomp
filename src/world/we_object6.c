@@ -2,7 +2,11 @@
 #include "world.h"
 #include "world/we_object6.h"
 #include "world/we_object10.h"
+#include "world/we_object9.h"
 #include "psxsdk/libc.h"
+
+#define FUNC_800AE0C8_UNK_5C 0x5C
+#define FUNC_800AE0C8_UNK_5E 0x5E
 
 extern SlotEntry D_800C5B5C[];
 extern u8 D_800D243F;
@@ -248,26 +252,26 @@ s32 func_800ADE24(u8 *actor, SlotEntry *slot, Slot *ctx) {
                 if (lowByte == 1) {
                     rot.vz = 0;
                     rot.vx = 0;
-                    rot.vy = ctx->tracks[0].rot_y;
-                    trans.vx = ctx->tracks[0].trans_x;
-                    trans.vy = ctx->tracks[0].trans_y;
-                    trans.vz = -ctx->tracks[0].trans_z;
+                    rot.vy = ctx->tracks[2].rot_y;
+                    trans.vx = ctx->tracks[2].trans_x;
+                    trans.vy = ctx->tracks[2].trans_y;
+                    trans.vz = -ctx->tracks[2].trans_z;
                     func_800BD82C(actor, slot, 1, 0, &rot, &trans);
                 } else if (lowByte == 0x40) {
                     rot.vz = 0;
                     rot.vx = 0;
-                    rot.vy = ctx->tracks[1].rot_y;
-                    trans.vx = ctx->tracks[1].trans_x;
-                    trans.vy = ctx->tracks[1].trans_y;
-                    trans.vz = -ctx->tracks[1].trans_z;
+                    rot.vy = ctx->tracks[3].rot_y;
+                    trans.vx = ctx->tracks[3].trans_x;
+                    trans.vy = ctx->tracks[3].trans_y;
+                    trans.vz = -ctx->tracks[3].trans_z;
                     func_800BD82C(actor, slot, 0x40, 0, &rot, &trans);
                 } else if (lowByte == 0x41) {
                     rot.vz = 0;
                     rot.vx = 0;
-                    rot.vy = ctx->tracks[1].rot_y;
-                    trans.vx = ctx->tracks[1].trans_x;
-                    trans.vy = ctx->tracks[1].trans_y;
-                    trans.vz = -ctx->tracks[1].trans_z;
+                    rot.vy = ctx->tracks[3].rot_y;
+                    trans.vx = ctx->tracks[3].trans_x;
+                    trans.vy = ctx->tracks[3].trans_y;
+                    trans.vz = -ctx->tracks[3].trans_z;
                     func_800BD82C(actor, slot, 0x41, 2, &rot, &trans);
                 } else if ((s8)highByte >= 0) {
                     s32 rz;
@@ -296,7 +300,54 @@ s32 func_800ADE24(u8 *actor, SlotEntry *slot, Slot *ctx) {
     return didWork;
 }
 
-INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object6", func_800AE0C8);
+void func_800AE0C8(WorldObjList *worldObjList, SlotEntry *slot, Slot *ctx, SceneState *st) {
+    GameState *gs;
+    SVECTOR rot;
+    VECTOR trans;
+    u8 vehicle;
+    s8 marker;
+    Track *track;
+    u8 trackIdx; // indexing the array with the ternary directly doesn't match
+
+    gs = &g_gameState;
+
+    if (func_800BD754(FUNC_800AE0C8_UNK_5C) >= 0) {
+        if (D_800C971C != 0) {
+            ctx->unk63 = -1;
+        } else {
+            ctx->unk62 = -1;
+        }
+    } else if (st->mode == 0) {
+        vehicle = st->vehicle;
+        if ((vehicle >= VEHICLE_CAR && vehicle <= VEHICLE_UNK28) || vehicle == VEHICLE_UNK84) {
+            if (D_800C971C != 0) {
+                ctx->unk63 = func_800B0010(st->vehicle);
+            } else {
+                ctx->unk62 = func_800B0010(st->vehicle);
+            }
+        }
+    }
+
+    marker = D_800C971C != 0 ? ctx->unk63 : ctx->unk62;
+
+    if ((func_800B00D8(marker) >= VEHICLE_CAR && func_800B00D8(marker) <= VEHICLE_UNK28) || func_800B00D8(marker) == VEHICLE_UNK84) {
+        trackIdx = D_800C971C != 0 ? 5 : 4;
+        track = &ctx->tracks[trackIdx];
+        rot.vz = 0;
+        rot.vx = 0;
+        rot.vy = track->rot_y;
+        trans.vx = track->trans_x;
+        trans.vy = track->trans_y;
+        trans.vz = -track->trans_z;
+        func_800BD82C(worldObjList, slot, marker, 0, &rot, &trans);
+        D_800C5C28 = D_800C5B50++;
+    }
+
+    if (!(gs->gfs[13].exists & GF_EXISTS)) {
+        func_800BD82C(worldObjList, &D_800DBFB8[D_800C5B50], FUNC_800AE0C8_UNK_5E, 0, NULL, &D_800C5C08);
+        D_800C5C34 = D_800C5B50++;
+    }
+}
 
 INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object6", func_800AE31C);
 

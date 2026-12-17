@@ -216,6 +216,7 @@ extern s32 D_800C5B54;
 extern s32 D_800C5B58;
 extern s32 D_800C5BFC;
 extern s32 D_800C5C04;
+extern VECTOR D_800C5C08;
 extern s32 D_800C5C18;
 extern s32 D_800C5C1C;
 extern s32 D_800C5C20;
@@ -579,9 +580,8 @@ extern KindParams D_800C5480[];
 /**
  * @brief 12-byte transform track (translation + y-rotation).
  *
- * Two of these live inside @c Slot at offsets 0x18 (track A) and 0x24
- * (track B). The translation z is negated when copied into a VECTOR
- * (PSX y-down convention).
+ * @c Slot holds an array of these. The translation z is negated when
+ * copied into a VECTOR (PSX y-down convention).
  */
 typedef struct {
     /* 0x00 */ s32 trans_x;
@@ -594,13 +594,15 @@ typedef struct {
  * @brief Slot-state record at @c *D_800D226C (used by 0xFF13/0xFF14
  * placement opcodes and 0xFF28 / 0xFF2E flag handlers).
  *
- * Holds two transform tracks and a 64-bit flag set; the trailing
+ * Holds transform tracks and a 64-bit flag set; the trailing
  * @c bytes pair selects per-action data via the 0xFF2E handler.
  */
 typedef struct {
-    /* 0x00 */ u8 pad00[0x18];
-    /* 0x18 */ Track tracks[2];   /**< Track A at 0x18, Track B at 0x24. */
-    /* 0x30 */ u8 pad30[0x38];
+    /* 0x00 */ Track tracks[6];
+    /* 0x48 */ u8 pad48[0x1A];
+    /* 0x62 */ s8 unk62;
+    /* 0x63 */ s8 unk63;
+    /* 0x64 */ u8 pad64[0x04];
     /* 0x68 */ SceneState scene;  /**< Saved scene state; the world entry loop
                                        saves the whole record here on a cold
                                        start and restores @c cmd from it on a
