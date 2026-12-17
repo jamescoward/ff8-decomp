@@ -907,6 +907,15 @@
   "status": "matched",
   "updated": "2026-12-17"
  },
+ "asm/ovl/battle/nonmatchings/bc_object12/func_800BF308": {
+  "attempts": 1,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "out of time before round 3"
+  ],
+  "status": "stuck",
+  "updated": "2026-12-17"
+ },
  "asm/ovl/battle/nonmatchings/bc_object12/func_800BF444": {
   "attempts": 4,
   "best_diff": 22,
@@ -1443,6 +1452,16 @@
   "status": "matched",
   "updated": "2026-12-15"
  },
+ "asm/ovl/battle/nonmatchings/bc_object14/func_800C5188": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Checks the state byte D_800F02EC and D_800EF738[0].unk000, then if D_800F16BB is below 3, the selected slot is active with certain flags clear, and func_80023D04 returns below 0x2000, enables a bit through func_800C02D4 and calls func_800B789C on the slot's data with the low bit of a second func_80023D04 result ORed with 0x16. Otherwise calls func_800C3BE0 with the passed base pointer."
+  ],
+  "status": "matched",
+  "updated": "2026-12-17"
+ },
  "asm/ovl/battle/nonmatchings/bc_object14/func_800C5338": {
   "attempts": 1,
   "best_diff": 0,
@@ -1472,6 +1491,16 @@
   ],
   "status": "matched",
   "updated": "2026-12-11"
+ },
+ "asm/ovl/battle/nonmatchings/bc_object14/func_800C561C": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Draws two related line primitives for an effect slot's selected node: it looks up the node for a given index, decodes a 12-bit mask and group index into screen coordinates, then calls the line-drawing helper twice with the vertical offset adjusted by the supplied value."
+  ],
+  "status": "matched",
+  "updated": "2026-12-17"
  },
  "asm/ovl/battle/nonmatchings/bc_object14/func_800C5758": {
   "attempts": 0,
@@ -1551,6 +1580,16 @@
   ],
   "status": "matched",
   "updated": "2026-11-30"
+ },
+ "asm/ovl/battle/nonmatchings/bc_object14/func_800C5D28": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Allocates an 8-byte scratch buffer, increments the byte frame counter at offset 6 of a battle effect slot, and if the new value is below 15 interpolates the slot's two CVECTOR fields at 0x28 and 0x2C from its own color and the global color at D_800E3E80 using a scale of frame*4096/15, with cd values 2 and 50 and clearing byte 7; otherwise copies D_800E3E80 into the CVECTOR at 0x2C, sets its cd to 50, and clears bytes 7 and 5. It then increments the frame counter again unless bit 0 of D_800EEC5C is set and releases the scratch buffer. It is called from func_800C6480 for cases 10 and 12."
+  ],
+  "status": "matched",
+  "updated": "2026-12-17"
  },
  "asm/ovl/battle/nonmatchings/bc_object14/func_800C5E68": {
   "attempts": 1,
@@ -2059,6 +2098,16 @@
   ],
   "status": "skipped",
   "updated": "2026-11-28"
+ },
+ "asm/ovl/battle/nonmatchings/bc_object16/func_800CF4F4": {
+  "attempts": 1,
+  "best_diff": 38,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Writes six five-word move packets containing source and destination coordinates and a size into the ordering table through addPrimFast, then returns the pointer past them; if the scratchpad byte at offset 0x21 is nonzero, it returns the input pointer unchanged."
+  ],
+  "status": "nonmatching",
+  "updated": "2026-12-17"
  },
  "asm/ovl/battle/nonmatchings/bc_object16/func_800CF630": {
   "attempts": 5,
@@ -3698,6 +3747,16 @@
   ],
   "status": "matched",
   "updated": "2026-11-30"
+ },
+ "asm/ovl/battle/nonmatchings/bc_object9/func_800B3330": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "When the pending-command byte is set, it dispatches based on a selector value: resets the sound command state and uploads a bank, enables reverb and issues command 0x10 storing its halfword result, configures/stops sound channels and reverb, or issues command C1 with the stored channel and bank values. It then clears the pending-command byte."
+  ],
+  "status": "matched",
+  "updated": "2026-12-17"
  },
  "asm/ovl/battle/nonmatchings/bc_object9/func_800B34B0": {
   "attempts": 1,
