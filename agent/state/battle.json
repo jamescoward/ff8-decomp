@@ -1121,16 +1121,25 @@
   "updated": "2026-12-10"
  },
  "asm/ovl/battle/nonmatchings/bc_object12/func_800C197C": {
-  "attempts": 3,
-  "best_diff": 89,
-  "model": "deepseek-v4.1-flash",
+  "attempts": 4,
+  "best_diff": 66,
+  "hint_rounds": [
+   {
+    "best_after": 66,
+    "best_before": 89,
+    "date": "2026-12-17",
+    "status": "skipped"
+   }
+  ],
+  "model": "fable",
   "notes": [
    "The 64 jump-table cases still match in behaviour but about a third of the instructions differ, mostly extra saved registers and load/scheduling order through every case (target saves six registers, the C needs seven). The portability findings are fixed by giving the callee definitions in bc_object11",
    "The prologue, switch dispatch and most case bodies now line up; the 232 remaining differences are register allocation and block placement, mainly the 0xA0 case's load order, gcc merging the shared \"+offset; store; return 0\" tails differently, and branch displacement drift (base 842 vs target 845 ins",
-   "The 0xA3 case is the only real difference left: the C caches D_800F1A5C in s0 and branches to the shared flag store, while the target reloads its %hi through v0 on both paths (target 845 instructions, C 843). The rest of the 89-instruction diff is branch-displacement drift plus the permuter's local-"
+   "The 0xA3 case is the only real difference left: the C caches D_800F1A5C in s0 and branches to the shared flag store, while the target reloads its %hi through v0 on both paths (target 845 instructions, C 843). The rest of the 89-instruction diff is branch-displacement drift plus the permuter's local-",
+   "for a person: blocked in round 2: Both ways forward need a change under config/, which I may not make. The weak equiv.py result comes from the default 200 trials rarely hitting any of the 64 switch cases, so passing the gate needs a baseline line in config/portability/equiv.txt. A real match needs the bc_object11/bc_object12 .rodata split in config/ff8.yaml changed and `make split`: the instructions already agree (845 vs 845, the 66 diff lines are relocation spelling only), but gcc's `.align 3` before the switch table makes battle.ovl 4 bytes too long, because the table sits at offset 0x19C of a .rodata that starts at 0x800995EC."
   ],
-  "status": "stuck",
-  "updated": "2026-12-10"
+  "status": "skipped",
+  "updated": "2026-12-17"
  },
  "asm/ovl/battle/nonmatchings/bc_object12/func_800C26B0": {
   "attempts": 1,
