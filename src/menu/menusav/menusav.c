@@ -4440,7 +4440,26 @@ s32 func_801EB5F0(s32 key1, s32 key2, s32 count, u8 *table) {
 
 INCLUDE_ASM("asm/ovl/menusav/nonmatchings/menusav", func_801EB630); /* 0x84 */
 
-INCLUDE_ASM("asm/ovl/menusav/nonmatchings/menusav", func_801EB6B4); /* 0xB4 */
+void func_801EB6B4(void) {
+    ChocoboWorldData *chocobo = getChocoboWorldPtr();
+    s32 unk10 = chocobo->unk10;
+    s32 unk12 = chocobo->unk12;
+    s32 i;
+
+    for (i = 0; i < 8; i++) {
+        u32 value;
+        s32 high;
+
+        do {
+            value = func_801EB578(unk10, unk12);
+            high = value >> 8;
+            value &= 0xFF;
+        } while (func_801EB5F0(value, high, i, &chocobo->pad18[0]) == 0);
+
+        chocobo->pad18[i * 2] = value;
+        chocobo->pad18[i * 2 + 1] = high;
+    }
+}
 
 INCLUDE_ASM("asm/ovl/menusav/nonmatchings/menusav", func_801EB768); /* 0xE8 */
 
