@@ -2499,15 +2499,24 @@
   "updated": "2026-11-30"
  },
  "asm/ovl/battle/nonmatchings/bc_object18/func_800D475C": {
-  "attempts": 3,
+  "attempts": 4,
   "best_diff": 615,
-  "model": "deepseek-v4.1-flash",
+  "hint_rounds": [
+   {
+    "best_after": null,
+    "best_before": 615,
+    "date": "2026-12-17",
+    "status": "skipped"
+   }
+  ],
+  "model": "fable",
   "notes": [
    "It is a $gp scratchpad function, so the C reaches the same bytes through getScratchAddr(0xE4) and cannot reproduce $gp-relative addressing; the C reproduces the whole 25-state switch, all 78 call sites in order and every store, but the scratch base lives in a callee-saved register, so register alloc",
-   "out of time before round 2"
+   "out of time before round 2",
+   "for a person: blocked in round 2: The `weak` result cannot be fixed from `src/` or `include/`, so the working tree is unchanged this round. A person has to read the block and add this line to `config/portability/equiv.txt`, which I may not touch: `battle func_800D475C src/battle/bc_object18.c # 200 trials ran, 9 paths, 23% of the instructions ran, 23% in 5 or more trials; with --trials 20000 all agree, 49% ran, 34% in 5 or more trials`."
   ],
-  "status": "stuck",
-  "updated": "2026-12-09"
+  "status": "skipped",
+  "updated": "2026-12-17"
  },
  "asm/ovl/battle/nonmatchings/bc_object18/func_800D5580": {
   "attempts": 1,
