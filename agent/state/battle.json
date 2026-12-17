@@ -3253,6 +3253,16 @@
   "status": "matched",
   "updated": "2026-12-04"
  },
+ "asm/ovl/battle/nonmatchings/bc_object21/func_800DEB4C": {
+  "attempts": 1,
+  "best_diff": 49,
+  "model": "opus",
+  "notes": [
+   "If the scratchpad byte at $gp+0x2A is below 2, it returns arg1 unchanged. Otherwise it sets $gp+0x46 to 0 or 0x140 depending on bit 0x2 of $gp+0x2C, then calls func_800CEDF8 four times. Each call is placed using the scratchpad values at $gp+0x34..0x3A and arg2, with $gp+0x44 set beforehand to 0x5C, 0x5D, 0x32 and then the byte at $gp+0x28 plus 0x29. It returns the last call's result (a TSPRT pointer). It is called from bc_object19.c."
+  ],
+  "status": "nonmatching",
+  "updated": "2026-12-17"
+ },
  "asm/ovl/battle/nonmatchings/bc_object21/func_800DEC6C": {
   "attempts": 0,
   "model": "deepseek-v4.1-flash",
