@@ -2,6 +2,7 @@
 #include "game.h"
 #include "battle.h"
 #include "gamestate.h"
+#include "battle_results/number.h"
 #include "battle/bc_object4.h"
 #include "battle/bc_object7.h"
 #include "battle/bc_object16.h"
@@ -77,6 +78,12 @@ static void func_800D72C8(void);
 static void func_800D87E8(u32 *arg0, TSPRT *arg1);
 static TSPRT *func_800D8D7C(u32 *arg0, TSPRT *arg1);
 static void func_800D6FA8(s32 arg0);
+
+typedef struct {
+    /** 0x00 */ u8 pad00[0x34];
+    /** 0x34 */ s16 unk34;
+    /** 0x36 */ s16 unk36;
+} func_800D6BAC_scratch;
 
 typedef struct {
     /** 0x00 */ u8 pad00[0x34];
@@ -219,7 +226,38 @@ void func_800D6AF4(s32 a0, s32 a1, s32 a2, BattleCommandArgument *(*a3)(s32)) {
     func_800D90B4();
 }
 
+#ifdef NON_MATCHING
+TSPRT *func_800D6BAC(u32 *arg0, TSPRT *arg1, void *arg2, s32 arg3) {
+    func_800D6BAC_scratch *spad;
+    D_801032A0_Struct *obj;
+    D_801032A0_unk00_entry *entry;
+    s16 spadX;
+    s32 x;
+    s32 y;
+    s32 count;
+    s32 color;
+
+    spad = (func_800D6BAC_scratch *)getScratchAddr(0xE4);
+    obj = arg2;
+    spadX = spad->unk34;
+    x = spadX + 0xC;
+    y = spad->unk36 + 7;
+    entry = &obj->unk00(obj->unk1B)[arg3];
+    y += arg3 % 4 * 13;
+    count = entry->unk01 - obj->unk34[arg3];
+    color = 7;
+    if (count <= 0) {
+        return arg1;
+    }
+    if (entry->unk04 & D_801032A0_UNK00_ENTRY_UNK04_FLAG_2) {
+        color = 0;
+    }
+    arg1 = func_800CEE34(arg0, arg1, x, y, getItemName(entry->unk00), color);
+    return drawNumber((P_TAG *)arg0, (SPRT *)arg1, (y << 16) | ((spadX + 0x8A) & 0xFFFF), count, 0x64808080, color);
+}
+#else
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object19", func_800D6BAC);
+#endif
 
 #ifdef NON_MATCHING
 TSPRT *func_800D6D00(void *arg0, TSPRT *arg1) {

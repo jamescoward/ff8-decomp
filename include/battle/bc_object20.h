@@ -13,8 +13,11 @@ typedef struct {
 typedef struct {
     /** 0x00 */ u8 unk00;
     /** 0x01 */ s8 unk01;
-    /** 0x02 */ u8 pad02[3];
+    /** 0x02 */ u8 pad02[2];
+    /** 0x04 */ u8 unk04;
 } D_801032A0_unk00_entry;
+
+#define D_801032A0_UNK00_ENTRY_UNK04_FLAG_2 0x02
 
 typedef struct {
     /** 0x00 */ D_801032A0_unk00_entry *(*unk00)(s32);
@@ -35,7 +38,8 @@ typedef struct {
     /** 0x17 */ u8 pad17;
     /** 0x18 */ s16 unk18;
     /** 0x1A */ u8 unk1A;
-    /** 0x1B */ u8 pad1B[6];
+    /** 0x1B */ s8 unk1B;
+    /** 0x1C */ u8 pad1C[5];
     /** 0x21 */ u8 unk21;
     /** 0x22 */ u8 pad22;
     /** 0x23 */ u8 unk23;
@@ -46,7 +50,7 @@ typedef struct {
     /** 0x2F */ u8 unk2F;
     /** 0x30 */ s16 unk30;
     /** 0x32 */ u8 pad32[2];
-    /** 0x34 */ u8 unk34[1]; // indexed up to the count at 0x24, so it runs past this size
+    /** 0x34 */ s8 unk34[1]; // indexed up to the count at 0x24, so it runs past this size
 } D_801032A0_Struct;
 
 extern D_801032A0_Struct D_801032A0;
