@@ -1338,6 +1338,16 @@
   "status": "matched",
   "updated": "2026-12-03"
  },
+ "asm/ovl/battle/nonmatchings/bc_object14/func_800C4A64": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "The function returns 0 in two cases: when the battle scene id (g_battleConfig.battleSceneId) is 0x3EB or 0x3F and arg1 has bits above the low three, or when the byte D_800EF738[0].unk000 is 0x0B or between 0x98 and 0x9C. Otherwise it returns 1 when D_800F02EC is 2. Failing that, it adds a base value from a 4-byte table indexed by D_800F1B88 to the slot's byte unk083, plus a random value modulo the table's second value when that is not zero. It stores the sum back in the byte and returns whether the sum reached 256. Its only caller is func_800C4B78, for several command types."
+  ],
+  "status": "matched",
+  "updated": "2026-12-17"
+ },
  "asm/ovl/battle/nonmatchings/bc_object14/func_800C4B78": {
   "attempts": 4,
   "best_diff": 0,
