@@ -99,6 +99,11 @@ typedef struct {
     /* 0x73 */ u8 pad73[0x1];          /**< Padding to 0x74; the task pool slot itself runs on to 0x77. */
 } MagicMenuCtx; /* 0x74 of the task slot's 0x78 bytes */
 
+#define MAGIC_COMMAND_MASK_UNK01 0x01
+#define MAGIC_COMMAND_MASK_UNK02 0x02
+#define MAGIC_COMMAND_MASK_UNK04 0x04
+#define MAGIC_COMMAND_MASK_UNK08 0x08
+
 /** @brief Bits of MagicMenuCtx.drawFlags, read by the draw callback func_801EBF08. */
 #define MAGIC_DRAW_TWO_CHOICE   0x01  /**< Two-choice transfer prompt is up. */
 #define MAGIC_DRAW_THREE_CHOICE 0x02  /**< Three-choice transfer prompt is up. */

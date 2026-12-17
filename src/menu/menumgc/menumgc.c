@@ -343,7 +343,23 @@ s32 func_801E668C(s32 a0) {
     return mask != 0;
 }
 
-INCLUDE_ASM("asm/ovl/menumgc/nonmatchings/menumgc", func_801E66C0);
+void func_801E66C0(MagicMenuCtx *ctx) {
+    s32 charIdx = ctx->charIdx;
+    s32 result = _getJunctionableCharMask();
+    s32 bit = 1 << charIdx;
+
+    bit &= result;
+    ctx->commandMask = bit ? (MAGIC_COMMAND_MASK_UNK08 | MAGIC_COMMAND_MASK_UNK01) : MAGIC_COMMAND_MASK_UNK08;
+    if (func_801F79F8(SEALED_MAGIC) != 0) {
+        ctx->commandMask = MAGIC_COMMAND_MASK_UNK08;
+    }
+    if (popcount(func_80036EC0()) >= 2) {
+        ctx->commandMask |= MAGIC_COMMAND_MASK_UNK02 | MAGIC_COMMAND_MASK_UNK04;
+    }
+    if (((ctx->commandMask >> ctx->commandIdx) & MAGIC_COMMAND_MASK_UNK01) == 0) {
+        ctx->commandIdx = func_80035B28(ctx->commandMask, ctx->commandIdx);
+    }
+}
 
 /**
  * @brief Get the quantity of a magic spell in a character's slot.
