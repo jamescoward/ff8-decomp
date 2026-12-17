@@ -1,8 +1,10 @@
 #include "common.h"
+#include "battle.h"
 #include "gamestate.h"
 #include "menu.h"
 #include "menumain.h"
 #include "menumain2.h"
+#include "numstr.h"
 #include "menu_tint.h"
 #include "card.h"
 #include "menugf.h"
@@ -11,6 +13,14 @@
 #include "render.h"
 
 s32 func_801E6A8C(s32, s32, s32, s32, s32);
+static void *func_801E6884(void *, void *, s32, s32, s32, s32);
+static void *func_801E69B0(void *arg0, void *arg1, s32 arg2, s32 arg3, u16 arg4);
+
+#define GF_ICONS_PER_ROW 8
+#define GF_ICON_COLUMN_SPACING 40
+#define GF_ICON_ROW_SPACING 72
+#define GF_ICON_ORIGIN_X 12
+#define GF_ICON_ORIGIN_Y 14
 
 INCLUDE_ASM("asm/ovl/menugf/nonmatchings/menugf", func_801E5800);
 
@@ -65,9 +75,40 @@ INCLUDE_ASM("asm/ovl/menugf/nonmatchings/menugf", func_801E5A60);
 
 INCLUDE_ASM("asm/ovl/menugf/nonmatchings/menugf", func_801E6884);
 
-INCLUDE_ASM("asm/ovl/menugf/nonmatchings/menugf", func_801E69B0);
+static void *func_801E69B0(void *arg0, void *arg1, s32 arg2, s32 arg3, u16 arg4) {
+    s32 i;
+    s32 x;
+    s32 y;
+    s32 level;
 
-INCLUDE_ASM("asm/ovl/menugf/nonmatchings/menugf", func_801E6A8C);
+    for (i = 0; i < GF_COUNT; i++) {
+        if ((arg4 >> i) & 1) {
+            x = (i % GF_ICONS_PER_ROW) * GF_ICON_COLUMN_SPACING + GF_ICON_ORIGIN_X;
+            y = (i / GF_ICONS_PER_ROW) * GF_ICON_ROW_SPACING + GF_ICON_ORIGIN_Y;
+            level = g_battleChars.gfs[i].level;
+            arg1 = func_801E6884(arg0, arg1, arg2 + x, arg3 + y, i, level);
+        }
+    }
+    return arg1;
+}
+
+// The OT and the packet cursor arrive as s32 because every MenuRowCallback shares that type, so they are pointers stored in integers.
+s32 func_801E6A8C(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
+    u8 buf[0x80];
+    s32 result = arg1;
+    // dataPtr holds a different kind of value for each panel. For this one it is the address of a table of encoded strings.
+    u8 *itemText = ((u8 **)g_menuDisplayCfg.dataPtr)[arg2];
+
+    if (itemText != NULL) {
+        s32 deltaX = arg4 + 10;
+        s32 x = g_menuDisplayCfg.windowBackgroundRect.x + deltaX;
+        s32 y = g_menuDisplayCfg.windowBackgroundRect.y + 9;
+
+        decodeMessage(itemText, buf, -1);
+        result = func_801F0FEC((void *)arg0, (void *)arg1, x, y, buf, 7);
+    }
+    return result;
+}
 
 /**
  * @brief Configure GF ability list display and register callback.
@@ -112,14 +153,13 @@ INCLUDE_ASM("asm/ovl/menugf/nonmatchings/menugf", func_801E6BB8);
  * @param a0 GF context pointer.
  * @param a1 Render context.
  */
-void * func_801E6C84(s32 a0, s32 a1) {
-    s32 ctx = a0;
-    s32 renderCtx = a1;
-    s32 result;
+void * func_801E6C84(void *a0, void *a1) {
+    void *ctx = a0;
+    void *renderCtx = a1;
+    void *result;
     u8 *cfg;
 
-    result = getGfAvailabilityMask() & 0xFFFF;
-    result = func_801E69B0(ctx, renderCtx, 0x18, 0x38, result);
+    result = func_801E69B0(ctx, renderCtx, 0x18, 0x38, getGfAvailabilityMask());
     cfg = &g_menuDisplayCfg;
     *(u8 *)(cfg + 0x10) = 0x50;
     *(u8 *)(cfg + 0x11) = 0;

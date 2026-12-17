@@ -243,7 +243,6 @@ IMPLICIT func_801E5B6C src/menu/menupty/menupty.c # no header declares it yet
 IMPLICIT func_801E6018 src/menu/menutips/menutips.c # no header declares it yet
 IMPLICIT func_801E634C src/menu/menucrd/menucrd.c # no header declares it yet
 IMPLICIT func_801E66AC src/menu/menucrd/menucrd.c # no header declares it yet
-IMPLICIT func_801E69B0 src/menu/menugf/menugf.c # no header declares it yet
 IMPLICIT func_801E750C src/menu/menusts/menusts.c # no header declares it yet
 IMPLICIT func_801E7584 src/menu/menupty/menupty.c # no header declares it yet
 IMPLICIT func_801E8CE4 src/menu/menusts/menusts.c # no header declares it yet
