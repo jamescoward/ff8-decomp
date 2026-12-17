@@ -102,6 +102,7 @@ typedef struct {
 } func_800B2E04_arg0;
 
 extern func_800B2A84_List *D_800EEC58;
+extern u8 D_800EEC60;
 
 #define D_800EEED4_FLAG_2 0x2
 #define D_800EEED4_FLAG_4 0x4

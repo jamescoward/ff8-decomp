@@ -20,6 +20,7 @@ extern u8 D_800E3F14[];
 extern u8 D_800E3F18[];
 
 s32 func_800C42FC(void);
+func_800B2A84_List *func_801B0000(D_800F1698_Struct *arg0);
 
 #define BATTLE_SLOT_FLAG_UNK800 0x800
 #define BATTLE_SLOT_FLAG_UNK1000 0x1000
@@ -938,7 +939,7 @@ void func_800BD594(void) {
  * @param a0 Entity base pointer.
  * @param a1 Sound/mode parameter.
  */
-void func_800BD5B0(s32 a0, void *(*a1)(s32)) {
+void func_800BD5B0(s32 a0, func_800B2A84_List *(*a1)(D_800F1698_Struct *)) {
     func_800B3534(a1);
     func_800C5304(a0 + 0x2FE, a1);
     FlushInstructionCache();
@@ -1111,7 +1112,40 @@ s32 func_800BECB0(func_800BECB0_arg0 *arg0) {
     return 0;
 }
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object11", func_800BEE78);
+s32 func_800BEE78(func_800BECB0_arg0 *arg0) {
+    func_800B4E54_arg0 *ptr;
+
+    ptr = arg0->unk10;
+    switch (arg0->unkD) {
+    case 0:
+        func_800BD5FC();
+        func_800BD5B0(D_800F16A4->unk6, func_801B0000);
+        arg0->unkD++;
+        break;
+    case 1:
+        if (D_800F1B90 >= 0) {
+            arg0->unkD = 2;
+        }
+        break;
+    case 2:
+        if (D_800EEC60 == 0 && D_800F02F4.b[0] == 0) {
+            func_800BD658();
+            D_800F0290[0] = -1;
+            D_800EEC58 = func_801B0000(&D_800F1698);
+            arg0->unkD++;
+        }
+        break;
+    case 3:
+        if (func_800BD464() == 0) {
+            func_800BD508();
+            D_800EEC5C &= ~BATTLE_STATE_UNK010;
+            ptr->unk1 = FUNC_800BECB0_UNK_FF;
+            return 2;
+        }
+        break;
+    }
+    return 0;
+}
 
 s32 func_800BEFD0(func_800BECB0_arg0 *arg0) {
     func_800B4E54_arg0 *ptr;
