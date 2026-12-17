@@ -1,0 +1,12 @@
+{
+ "asm/ovl/menutips/nonmatchings/menutips/func_801E6018": {
+  "attempts": 1,
+  "best_diff": 88,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "The portable C cannot match the original's two handwritten `addi $gp, $gp, \u00b10x80` scratchpad instructions, leaving 88 differing instructions; equiv.py reports 199/199 trials agreeing but flags weak evidence: `weak evidence: 53% of the instructions ran in 5 or more trials (the floor is 80%)`."
+  ],
+  "status": "stuck",
+  "updated": "2026-12-17"
+ }
+}
