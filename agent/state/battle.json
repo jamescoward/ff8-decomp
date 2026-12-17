@@ -1974,15 +1974,24 @@
   "updated": "2026-11-28"
  },
  "asm/ovl/battle/nonmatchings/bc_object16/func_800CF630": {
-  "attempts": 3,
+  "attempts": 4,
   "best_diff": 729,
-  "model": "deepseek-v4.1-flash",
+  "hint_rounds": [
+   {
+    "best_after": 729,
+    "best_before": 729,
+    "date": "2026-12-17",
+    "status": "skipped"
+   }
+  ],
+  "model": "fable",
   "notes": [
    "out of time before round 2",
-   "out of time before round 3"
+   "out of time before round 3",
+   "for a person: blocked in round 2: The C agrees with the asm in every trial, but equiv.py's default 200-trial run stays `weak` (76% of the instructions in 5 or more trials, floor 80%), and no change to the C can move that figure because it measures how much of the original random states reach. Passing the gate needs a baseline line in config/portability/equiv.txt, which I may not touch: `battle func_800CF630 src/battle/bc_object16.c # 126 trials ran (74 skipped), 70 paths, 79% of the instructions ran, 76% in 5 or more trials; with --trials 3000 all agree, 88% ran, 87% in 5 or more trials`."
   ],
-  "status": "stuck",
-  "updated": "2026-12-09"
+  "status": "skipped",
+  "updated": "2026-12-17"
  },
  "asm/ovl/battle/nonmatchings/bc_object17/func_800D05D0": {
   "attempts": 0,
