@@ -11,6 +11,11 @@
 #include "psxsdk/libgte.h"
 #include "gf.h"
 #include "render.h"
+#include "game.h"
+#include "ui/icon.h"
+#include "ui/sprite.h"
+#include "ui/font.h"
+#include "menumain2b.h"
 
 s32 func_801E6A8C(s32, s32, s32, s32, s32);
 static void *func_801E6884(void *, void *, s32, s32, s32, s32);
@@ -61,8 +66,8 @@ INCLUDE_ASM("asm/ovl/menugf/nonmatchings/menugf", func_801E592C);
  * @param a0 Pointer to GF ability data (offset +0x40 used for alternate lookup).
  * @param a1 Destination or context pointer for ability storage.
  */
-void func_801E5988(u8 *a0, u8 *a1) {
-    s32 val;
+void func_801E5988(s32 a0, u8 *a1) {
+    u8 *val;
     val = getMenuString(0x79);
     copyString(a1, val);
     val = getMagicNamePtr(a0 + 0x40);
@@ -73,7 +78,21 @@ INCLUDE_ASM("asm/ovl/menugf/nonmatchings/menugf", func_801E59E0);
 
 INCLUDE_ASM("asm/ovl/menugf/nonmatchings/menugf", func_801E5A60);
 
-INCLUDE_ASM("asm/ovl/menugf/nonmatchings/menugf", func_801E6884);
+static void *func_801E6884(void *arg0, void *arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5) {
+    u8 buf[16];
+    s32 color;
+    s32 digitBase;
+    s32 textX;
+
+    digitBase = g_numberFormat.digits[0];
+    arg1 = DrawPortrait(arg0, arg1, arg4 + 0x20, arg2, arg3, g_menuTint[MENU_TINT_NORMAL]);
+    color = func_801F3FB4(func_801F2240(arg4));
+    arg1 = drawIconClut(arg0, arg1, 0x15, arg2 - 2, arg3 + 0x34, g_menuTint[MENU_TINT_NORMAL], (color << 6) + 2);
+    textX = arg2 + 0xA;
+    intToDecStringShort(arg5, buf, digitBase);
+    replaceLeadingZeros(&buf[2], 2, digitBase, *getMenuString(0xB));
+    return func_8002C56C(arg0, arg1, textX, arg3 + 0x34, &buf[2], color);
+}
 
 static void *func_801E69B0(void *arg0, void *arg1, s32 arg2, s32 arg3, u16 arg4) {
     s32 i;
@@ -188,14 +207,14 @@ void * func_801E6C84(void *a0, void *a1) {
  * @param arg7  Icon type (u16)
  * @param arg8  Extra parameter for func_801F0FEC
  */
-s32 func_801E6D20(s32 a0, s32 a1, s32 a2, s32 a3, s32 arg4, volatile unsigned int arg5, s32 arg6, u16 arg7, s32 arg8) {
+void *func_801E6D20(void *a0, void *a1, s32 a2, s32 a3, s32 arg4, volatile unsigned int arg5, s32 arg6, u16 arg7, s32 arg8) {
     int new_var5;
     s32 new_var;
     s32 new_var4;
     unsigned char new_var3;
     s32 base;
     s32 new_var2;
-    s32 ret;
+    u8 *ret;
     s32 result;
 
     new_var = arg5;
@@ -216,7 +235,7 @@ s32 func_801E6D20(s32 a0, s32 a1, s32 a2, s32 a3, s32 arg4, volatile unsigned in
     arg6 = a3;
     new_var4 = arg6;
     result = func_801F0FEC(a0, a1, arg4, arg6, ret, arg8);
-    return func_801F4EA8(a0, ret = result, new_var2 + 0x6C, new_var4 + new_var3, arg7);
+    return func_801F4EA8(a0, result, new_var2 + 0x6C, new_var4 + new_var3, arg7);
 }
 
 INCLUDE_ASM("asm/ovl/menugf/nonmatchings/menugf", func_801E6E3C);
