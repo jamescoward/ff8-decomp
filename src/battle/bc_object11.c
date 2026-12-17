@@ -9,6 +9,7 @@
 #include "battle/bc_object14.h"
 #include "battle/bc_object9.h"
 #include "cpu.h"
+#include "snd_init.h"
 
 
 extern u8 D_800F16BA;
@@ -44,6 +45,7 @@ func_800B2A84_List *func_801B0000(D_800F1698_Struct *arg0);
 #define FUNC_800BC060_POLY_G3_TAG 0x06000000
 #define FUNC_800BC060_GTE_FLAG_20000 0x20000
 #define FUNC_800BC060_GTE_FLAG_40000 0x40000
+#define FUNC_800BDE28_UNK_900 900
 
 typedef struct {
     /** 0x0 */ u8 *unk0;
@@ -1048,7 +1050,45 @@ s32 func_800BD7A8(u8 *a0) {
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object11", func_800BD804);
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object11", func_800BDE28);
+s32 func_800BDE28(func_800BECB0_arg0 *arg0) {
+    func_800B4E54_arg0 *ptr;
+
+    ptr = arg0->unk10;
+    switch (arg0->unkD) {
+    case 0:
+        if (func_800BD434() != 0) {
+            return 0;
+        }
+        arg0->unkD++;
+    case 1:
+        D_800EEC5C |= BATTLE_STATE_UNK010;
+        func_800BD658();
+        D_800F1698.unk1 |= D_800F1698_UNK1_FLAG_1;
+        func_800B37B4(D_800F16AC);
+        // The same address is an overlay entry point and bc_object10.h's load buffer.
+        D_800EEC58 = ((func_800B2A84_List *(*)(D_800F1698_Struct *))&func_801A0000)(&D_800F1698);
+        D_800F1678.unk2 = 0;
+        arg0->unkD++;
+        break;
+    case 2:
+        if (func_800BD464() == 0) {
+            func_800BD508();
+            D_800EEC5C &= ~BATTLE_STATE_UNK010;
+            ptr->unk1 = FUNC_800BECB0_UNK_FF;
+            return 2;
+        }
+        if (D_800EEC58 == NULL) {
+            s16 *counter = &D_800F1678.unk2; // the match needs the increment through a pointer
+
+            (*counter)++;
+            if (*counter >= FUNC_800BDE28_UNK_900) {
+                sndCmdF1();
+            }
+        }
+        break;
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object11", func_800BDF94);
 
