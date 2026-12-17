@@ -1,4 +1,14 @@
 {
+ "asm/ovl/menugf/nonmatchings/menugf/func_801E6884": {
+  "attempts": 2,
+  "best_diff": 0,
+  "model": "fable",
+  "notes": [
+   "Draws one cell made of a portrait (index arg4 + 0x20) at (arg2, arg3), then icon 0x15 below it at (arg2 - 2, arg3 + 0x34) with a clut derived from func_801F3FB4(func_801F2240(arg4)), then arg5 as a two-digit number with leading zeros blanked at (arg2 + 0xA, arg3 + 0x34) in that same colour. It returns the advanced primitive pointer, and its only caller is func_801E69B0, which calls it in a loop over a grid."
+  ],
+  "status": "matched",
+  "updated": "2026-12-17"
+ },
  "asm/ovl/menugf/nonmatchings/menugf/func_801E69B0": {
   "attempts": 1,
   "best_diff": 0,

@@ -1,4 +1,23 @@
 {
+ "asm/ovl/menusav/nonmatchings/menusav/func_801E6A80": {
+  "attempts": 3,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": 0,
+    "date": "2026-12-17",
+    "status": "stuck"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "None; the function still matches byte for byte, and the new decl_check finding was fixed by giving func_801F728C's definition the u8 * argument type its declaration and callee use.",
+   "None; the function matches byte for byte. The third prototype parameter had to be s32 rather than u8 because a u8 parameter emits an extra andi and unsigned comparison; the caller at line 2370 still needs no casts."
+  ],
+  "status": "stuck",
+  "updated": "2026-12-17"
+ },
  "asm/ovl/menusav/nonmatchings/menusav/func_801E7268": {
   "attempts": 0,
   "best_diff": 0,
@@ -16,5 +35,35 @@
   ],
   "status": "matched",
   "updated": "2026-12-10"
+ },
+ "asm/ovl/menusav/nonmatchings/menusav/func_801EB0F4": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Converts an unsigned value into a decimal digit string by repeatedly subtracting decreasing powers of ten from the value, adding a fixed character offset to each digit, writing the digits to an output buffer, and null-terminating the result."
+  ],
+  "status": "matched",
+  "updated": "2026-12-17"
+ },
+ "asm/ovl/menusav/nonmatchings/menusav/func_801EB2B8": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Returns 100 when the input is zero; otherwise converts the input as a packed BCD byte by taking the upper nibble times 10 plus the lower nibble."
+  ],
+  "status": "matched",
+  "updated": "2026-12-17"
+ },
+ "asm/ovl/menusav/nonmatchings/menusav/func_801EB890": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Updates the Chocobo World save data by setting the max HP byte from the level and rank, computing two 16-bit values from func_801EB0B8 results, clearing the halfword at offset 0x32, and refreshing the checksum via func_801EB850."
+  ],
+  "status": "matched",
+  "updated": "2026-12-17"
  }
 }

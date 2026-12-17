@@ -1,4 +1,64 @@
 {
+ "asm/ovl/menumgc/nonmatchings/menumgc/func_801E5D64": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Reads the selected magic-slot spell IDs for two characters, stores the second spell ID in D_801ED014, and checks whether the two spells can be exchanged without the combined stock of either spell exceeding 100. Returns 1 when the exchange is allowed and 0 when it would overflow."
+  ],
+  "status": "matched",
+  "updated": "2026-12-17"
+ },
+ "asm/ovl/menumgc/nonmatchings/menumgc/func_801E5E74": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Transfers each stocked spell from one character's 32 magic slots to another using func_801F7454, then removes the transferred quantity from the source with func_801F75EC. Returns 1 if any spell was moved, 0 otherwise, and refreshes the menus and party stats for both characters."
+  ],
+  "status": "matched",
+  "updated": "2026-12-17"
+ },
+ "asm/ovl/menumgc/nonmatchings/menumgc/func_801E5F5C": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Checks whether the spell in a character's first junction slot matches the given spell; if so, temporarily clears that spell from the inventory and junction, recalculates the character's battle stats, and reports whether the resulting current HP is lower than the saved HP, then restores the state."
+  ],
+  "status": "matched",
+  "updated": "2026-12-17"
+ },
+ "asm/ovl/menumgc/nonmatchings/menumgc/func_801E6058": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Clears empty magic slots for the two given characters and checks the first character's HP junction spell, returning 0 if it has none, if the second character already has 100 of it, or if every slot of the second character is occupied by other spells. It computes the transferable quantity, temporarily reduces that spell's quantity and recalculates the first character's battle stats, restores the spell, junction and saved HP, recalculates stats, and returns whether the recalculated current HP is lower than the saved HP."
+  ],
+  "status": "matched",
+  "updated": "2026-12-17"
+ },
+ "asm/ovl/menumgc/nonmatchings/menumgc/func_801E64FC": {
+  "attempts": 2,
+  "best_diff": 0,
+  "model": "fable",
+  "notes": [
+   "Returns 0 if row arg1 of the 64-byte-per-row table D_801EC830 starts with a zero byte. Otherwise it records character arg0's stocked quantity per spell id in a 64-byte stack buffer, clears all 32 magic slots, refills them from the front in the order the table row lists spell ids (stopping at a zero entry and skipping spells with no stock), and returns 1."
+  ],
+  "status": "matched",
+  "updated": "2026-12-17"
+ },
+ "asm/ovl/menumgc/nonmatchings/menumgc/func_801E66C0": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Rebuilds the context's command mask from whether the current character is in the junctionable-char mask, clears it when func_801F79F8 reports the magic bit is sealed, and adds two more bits when func_80036EC0 has two or more set bits. If the current command index selects a clear bit in the mask, it advances the command index with func_80035B28."
+  ],
+  "status": "matched",
+  "updated": "2026-12-17"
+ },
  "asm/ovl/menumgc/nonmatchings/menumgc/func_801E6810": {
   "attempts": 1,
   "best_diff": 0,
@@ -19,6 +79,16 @@
   "status": "matched",
   "updated": "2026-12-16"
  },
+ "asm/ovl/menumgc/nonmatchings/menumgc/func_801E6940": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Computes a width from the context's sort option count and the row argument, then scales a falloff-table value indexed by the popup slide and calls func_801F0A34 with the resulting position, width, and the caller's mode argument."
+  ],
+  "status": "matched",
+  "updated": "2026-12-17"
+ },
  "asm/ovl/menumgc/nonmatchings/menumgc/func_801E6CCC": {
   "attempts": 0,
   "notes": [
@@ -26,6 +96,16 @@
   ],
   "status": "matched",
   "updated": "2026-11-29"
+ },
+ "asm/ovl/menumgc/nonmatchings/menumgc/func_801E6DD0": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Applies a menu spell's attack entry to the characters selected by a target bitmask, accumulating whether any target changed: it dispatches by the entry's attack type to three helpers and then plays a sound effect based on the attack type if any target changed, or sends SPU command 5 otherwise. Returns the accumulated result."
+  ],
+  "status": "matched",
+  "updated": "2026-12-17"
  },
  "asm/ovl/menumgc/nonmatchings/menumgc/func_801E6F54": {
   "attempts": 1,

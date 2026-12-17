@@ -6,5 +6,15 @@
   ],
   "status": "matched",
   "updated": "2026-11-29"
+ },
+ "asm/ovl/menuext/nonmatchings/menuext/func_801E7D88": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Looks up the pointer at index arg2 in the table stored in g_menuDisplayCfg.dataPtr. If it is non-NULL, decodes that message into a 128-byte buffer and draws it via func_801F0FEC at the menu window background rect x plus arg4 plus 10 and y plus 9 with color 7, returning the updated cursor value; otherwise it returns arg1 unchanged."
+  ],
+  "status": "matched",
+  "updated": "2026-12-17"
  }
 }
