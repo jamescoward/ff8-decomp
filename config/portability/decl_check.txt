@@ -212,7 +212,6 @@ IMPLICIT func_800BD540 src/world/we_object6.c # no header declares it yet
 IMPLICIT func_800BD918 src/world/we_object6.c # no header declares it yet
 IMPLICIT func_800BE7FC src/world/we_object0.c # no header declares it yet
 IMPLICIT func_800BE8B0 src/world/we_object0.c # no header declares it yet
-IMPLICIT func_800C00D8 src/battle/bc_object11.c # no header declares it yet
 IMPLICIT func_800C00D8 src/effect/effect_002.c # no header declares it yet
 IMPLICIT func_800C0384 src/field/fe_object7.c # including field/fe_object12.h gives a compile error, new warnings or different code: the call and the declaration disagree
 IMPLICIT func_800C03A0 src/field/fe_object7.c # including field/fe_object12.h gives a compile error, new warnings or different code: the call and the declaration disagree
@@ -224,10 +223,7 @@ IMPLICIT func_800D0B24 src/battle/bc_object7.c # no header declares it yet
 IMPLICIT func_800D0FB0 src/battle/bc_object1.c # no header declares it yet
 IMPLICIT func_800D2DD4 src/battle/bc_object17.c # no header declares it yet
 IMPLICIT func_800D3090 src/battle/bc_object9.c # no header declares it yet
-IMPLICIT func_800D3D4C src/battle/bc_object18.c # no header declares it yet
 IMPLICIT func_800DB280 src/battle/bc_object20.c # no header declares it yet
-IMPLICIT func_800DBCBC src/battle/bc_object18.c # including battle/bc_object20.h gives a compile error, new warnings or different code: the call and the declaration disagree
-IMPLICIT func_800DBCBC src/battle/bc_object22.c # including battle/bc_object20.h gives a compile error, new warnings or different code: the call and the declaration disagree
 IMPLICIT func_800DCC08 src/battle/bc_object9.c # no header declares it yet
 IMPLICIT func_800E0478 src/battle/bc_object22.c # no header declares it yet
 IMPLICIT func_800E1880 src/battle/bc_object3.c # no header declares it yet
