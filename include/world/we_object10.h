@@ -22,7 +22,9 @@ typedef struct {
     u8 unk2[2];
     u8 unk4[2];
     u8 ids[0x40]; /**< 0x06: object ids present in this list */
-} WorldObjList; /* 0x46 bytes */
+    /** 0x46 */ u8 pad46[0x25];
+    /** 0x6B */ u8 unk6B[2];
+} WorldObjList; /* 0x6D bytes */
 
 extern u8             D_800DCE78[];
 extern s32            D_800C5DAC;

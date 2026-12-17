@@ -4,6 +4,7 @@
 #include "world.h"
 #include "world/we_object6.h"
 #include "world/we_object7.h"
+#include "world/we_object2.h"
 #include "world/we_object3.h"
 #include "world/we_object9.h"
 #include "world/we_object1.h"
@@ -21,6 +22,17 @@ static inline void func_800B3FD4_1(VECTOR *out, VECTOR *in) {
     out->vx = in->vx;
     out->vy = -in->vz;
     out->vz = in->vy;
+}
+
+static inline s32 func_800B83B4_1(s32 marker) {
+    s32 j;
+
+    for (j = 0; j < D_800C5B50; j++) {
+        if (marker == D_800DBFB8[j].marker) {
+            return j;
+        }
+    }
+    return -1;
 }
 
 #define D_800C4D38_IS_RANGE_20_OR_84(x) \
@@ -552,7 +564,47 @@ INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object7", func_800B816C);
 
 INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object7", func_800B8230);
 
-INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object7", func_800B83B4);
+void func_800B83B4(WorldObjList *worldObjList) {
+    s32 i;
+    s32 index;
+    s32 marker;
+    s32 id;
+    D_800C96FC_Struct *entries;
+    SlotEntry *slot;
+
+    entries = D_800C96FC;
+    for (i = 0; i < 2; i++) {
+        // The pointer form is needed for the match.
+        id = *(worldObjList->unk6B + i);
+        if (id == 0) {
+            continue;
+        }
+        func_8009D840(i);
+        if (entries[id].unkA == 0x30) {
+            index = func_800B83B4_1(0x40);
+            slot = &D_800DBFB8[index];
+            slot->position.vx = entries[id].unk0;
+            slot->position.vy = entries[id].unk8;
+            slot->position.vz = entries[id].unk4;
+            slot->vec.vy = entries[id].unkB;
+
+            index = func_800B83B4_1(0x41);
+            slot = &D_800DBFB8[index];
+            slot->position.vx = entries[id].unk0;
+            slot->position.vy = entries[id].unk8;
+            slot->position.vz = entries[id].unk4;
+            slot->vec.vy = entries[id].unkB;
+        } else {
+            marker = func_800B0010(entries[id].unkA);
+            index = func_800B83B4_1(marker);
+            slot = &D_800DBFB8[index];
+            slot->position.vx = entries[id].unk0;
+            slot->position.vy = entries[id].unk8;
+            slot->position.vz = entries[id].unk4;
+            slot->vec.vy = entries[id].unkB;
+        }
+    }
+}
 
 
 
