@@ -439,7 +439,8 @@ s32 func_801E6B1C(s32, func_801E6B1C_prim *, s32);
 s32 func_801EAE98(s32);
 s32 func_801EB00C(s32, s32, s32, s32);
 s32 func_801EB054(s32, s32);
-void *func_801E9ADC(void *, void *, MenuDisplayConfig *, u32, MagazinePageEntry *);
+SpriteTable *func_801E9AD0(void);
+void *func_801E9ADC(void *, TSPRT *, MenuDisplayConfig *, u32, MagazinePageEntry *);
 void *func_801E9BC4(void *, void *, MenuDisplayConfig *, u32, MagazinePageEntry *);
 
 static SaveBlockHeader *GetSaveBlockHeader(s32 block) {
@@ -4086,11 +4087,26 @@ s32 func_801E9AB4(s32 a0) {
 }
 
 /** @brief Return base address of save sprite data (0x801CD000). */
-s32 func_801E9AD0(void) {
-    return 0x801CD000;
+SpriteTable *func_801E9AD0(void) {
+    return PSX_RAM(SpriteTable, MENU_IMAGE_ADDR);
 }
 
-INCLUDE_ASM("asm/ovl/menusav/nonmatchings/menusav", func_801E9ADC); /* 0xE8 */
+void *func_801E9ADC(void *arg0, TSPRT *arg1, MenuDisplayConfig *arg2, u32 arg3, MagazinePageEntry *arg4) {
+    MagazinePageOverlay *overlay;
+    s32 i;
+    s32 x;
+    s32 y;
+
+    overlay = arg4->pictureOverlays;
+    for (i = 0; i < 4; i++, overlay++) {
+        if (overlay->id != INVALID_ID) {
+            x = arg2->windowBackgroundRect.x + overlay->x;
+            y = arg2->windowBackgroundRect.y + overlay->y;
+            arg1 = DrawSpriteFromTable(arg0, arg1, func_801E9AD0(), overlay->id, x, y, arg3);
+        }
+    }
+    return arg1;
+}
 
 INCLUDE_ASM("asm/ovl/menusav/nonmatchings/menusav", func_801E9BC4); /* 0x110 */
 
