@@ -36,6 +36,7 @@ void func_801E6810(MagicMenuCtx *ctx, s32 a1, s32 row);
 void func_801E6858(MagicMenuCtx *ctx, s32 a1, s32 row);
 void func_801E6940(MagicMenuCtx *ctx, s32 a1, s32 row);
 s32 func_801E6DD0(s32 charIdx, s32 spellId, s32 targetMask);
+s32 func_801E6B8C(s32 arg0, s32 arg1, s32 arg2, u16 arg3);
 u8 *func_801E6F54(s32 arg0, s32 arg1, s32 arg2);
 
 /**
@@ -715,7 +716,57 @@ s32 func_801E6D58(s32 a0) {
     return 1;
 }
 
-INCLUDE_ASM("asm/ovl/menumgc/nonmatchings/menumgc", func_801E6DD0);
+s32 func_801E6DD0(s32 charIdx, s32 spellId, s32 targetMask) {
+    MagicEntry *magic;
+    s32 result;
+    s32 i;
+    s32 mask;
+    s32 attackType;
+    s32 power;
+    u16 status;
+    u8 mag;
+
+    magic = &g_kernel.magic[spellId];
+    attackType = magic->attackType;
+    power = magic->power;
+    status = magic->status1 & 0xFF;
+    result = 0;
+
+    for (i = 0; i < 8; i++) {
+        mask = 1 << i;
+        if (targetMask & mask) {
+            mag = g_charMenuInfo[charIdx].mag;
+            switch (attackType) {
+            case 3:
+                result |= func_801E6B8C(i, mag, power, status);
+                break;
+            case 5:
+                result |= func_801E6CCC(i);
+                break;
+            case 6:
+                result |= func_801E6D58(i);
+                break;
+            }
+        }
+    }
+
+    if (result != 0) {
+        switch (attackType) {
+        case 3:
+            playSoundEffect(10);
+            break;
+        case 5:
+            playSoundEffect(11);
+            break;
+        case 6:
+            playSoundEffect(11);
+            break;
+        }
+    } else {
+        sendSpuCommand(5);
+    }
+    return result;
+}
 
 u8 *func_801E6F54(s32 arg0, s32 arg1, s32 arg2) {
     s32 magicId;
