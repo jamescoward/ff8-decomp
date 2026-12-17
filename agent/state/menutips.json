@@ -1,4 +1,14 @@
 {
+ "asm/ovl/menutips/nonmatchings/menutips/func_801E5A10": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Runs one frame of the tips menu: a 22-way switch on work->unk10 does CD polling, page loading, fade-in and fade-out of the brightness fields, button-driven navigation and history push/pop, and afterward applies the brightness and calls func_801F18FC, func_801F0BB0, setTextBrightness, func_801F1DB0 and func_801F0948."
+  ],
+  "status": "matched",
+  "updated": "2026-12-17"
+ },
  "asm/ovl/menutips/nonmatchings/menutips/func_801E6018": {
   "attempts": 1,
   "best_diff": 88,

@@ -1,4 +1,14 @@
 {
+ "asm/ovl/menugf/nonmatchings/menugf/func_801E5A60": {
+  "attempts": 1,
+  "best_diff": 249,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "The C is complete and equivalent in behaviour; equiv.py reports \"weak src/menu/menugf/menugf.c func_801E5A60: 133/133 trials agree (67 skipped: the original faulted or hit the step limit), 19 paths, 28% of the original's instructions ran, 10% in 5 or more trials\". A byte match reached 249 differing instructions, with remaining differences being callee-saved register allocation and branch-layout/instruction-order differences in the state 17 and state 20 blocks, which source-order variants did not change."
+  ],
+  "status": "stuck",
+  "updated": "2026-12-17"
+ },
  "asm/ovl/menugf/nonmatchings/menugf/func_801E6884": {
   "attempts": 2,
   "best_diff": 0,
@@ -28,5 +38,15 @@
   ],
   "status": "matched",
   "updated": "2026-12-16"
+ },
+ "asm/ovl/menugf/nonmatchings/menugf/func_801E7988": {
+  "attempts": 1,
+  "best_diff": 53,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "The C is complete and equiv.py agrees on 139/139 trials. The remaining 53 instructions differ mainly in register allocation: the target keeps arg1 in s5, the display-list head in s6, and a zero copy in s4, while the compiler folds those variables away; case 1 also orders the rotation division and 0x180 adjustment differently. Variable reuse and declaration/assignment repositioning did not remove the fold."
+  ],
+  "status": "stuck",
+  "updated": "2026-12-17"
  }
 }

@@ -8,5 +8,15 @@
   ],
   "status": "matched",
   "updated": "2026-12-17"
+ },
+ "asm/ovl/menusts/nonmatchings/menusts/func_801E8CE4": {
+  "attempts": 1,
+  "best_diff": 186,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "for a person: blocked in round 1: The C is complete and in the guarded form, the normal build matches, and the NON_MATCHING build compiles and links, but the best match attempt still differs in 186 instructions because GCC keeps the zero coordinate in a register (`$fp`) in the target; matching would need a disallowed register barrier. Official `equiv.py` reports DIFF only from two symbol/address-collision artifacts (`menusts_VRAM` at 0x801E5800 vs `func_801E5800`, and `g_charMenuInfo` at 0x801FABC8 treated as stack in one side); locally patching those shows 107/107 trials agree, but it is still `weak` at 78% solid instructions, which needs a person to update tools or `config/portability/equiv.txt`."
+  ],
+  "status": "skipped",
+  "updated": "2026-12-17"
  }
 }
