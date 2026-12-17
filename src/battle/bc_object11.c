@@ -1090,7 +1090,47 @@ s32 func_800BDE28(func_800BECB0_arg0 *arg0) {
     return 0;
 }
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object11", func_800BDF94);
+s32 func_800BDF94(func_800BECB0_arg0 *arg0) {
+    func_800B4E54_arg0 *ptr = arg0->unk10;
+
+    switch (arg0->unkD) {
+    case 0:
+        if (func_800C5A94(FUNC_800BECB0_UNK_1A, FUNC_800BECB0_UNK_40) != 0) {
+            return 0;
+        }
+        arg0->unkD++;
+        // fall through to start loading straight away
+    case 1:
+        // The same address is an overlay entry point and bc_object10.h's load buffer.
+        func_800BD5B0(D_800F16A4->unk6, (func_800B2A84_List *(*)(D_800F1698_Struct *))&func_801A0000);
+        arg0->unkD++;
+        break;
+    case 2:
+        if (D_800F1B90 >= 0 && D_800EEC60 == 0) {
+            arg0->unkD++;
+        }
+        break;
+    case 3:
+        func_800BD5FC();
+        func_800BD658();
+        func_800B37B4(D_800F16AC);
+        D_800F0290[0] = -1;
+        // The same address is an overlay entry point and bc_object10.h's load buffer.
+        D_800EEC58 = ((func_800B2A84_List *(*)(D_800F1698_Struct *))&func_801A0000)(&D_800F1698);
+        D_800EEC5C |= BATTLE_STATE_UNK010;
+        arg0->unkD++;
+        break;
+    case 4:
+        if (func_800BD464() == 0) {
+            func_800BD508();
+            D_800EEC5C &= ~BATTLE_STATE_UNK010;
+            ptr->unk1 = FUNC_800BECB0_UNK_FF;
+            return 2;
+        }
+        break;
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object11", func_800BE104);
 
