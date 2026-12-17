@@ -7,6 +7,26 @@
 #include "world/we_object5.h"
 #include "psxsdk/libc.h"
 
+#define SCRIPT_OP_FF01 0xFF01
+#define SCRIPT_OP_FF04 0xFF04
+#define SCRIPT_OP_FF05 0xFF05
+#define SCRIPT_OP_FF0A 0xFF0A
+#define SCRIPT_OP_FF0B 0xFF0B
+#define SCRIPT_OP_FF0C 0xFF0C
+#define SCRIPT_OP_FF0D 0xFF0D
+#define SCRIPT_OP_FF0E 0xFF0E
+#define SCRIPT_OP_FF16 0xFF16
+
+#define FUNC_800AF004_STATE_0 0
+#define FUNC_800AF004_STATE_1 1
+#define FUNC_800AF004_STATE_2 2
+#define FUNC_800AF004_MODE_1 1
+#define FUNC_800AF004_MODE_2 2
+#define FUNC_800AF004_MODE_3 3
+#define FUNC_800AF004_MODE_4 4
+#define FUNC_800AF004_MODE_5 5
+#define FUNC_800AF004_MODE_6 6
+
 #define FUNC_800AE0C8_UNK_5C 0x5C
 #define FUNC_800AE0C8_UNK_5E 0x5E
 #define FUNC_800B164C_UNK_3E 0x3E
@@ -478,7 +498,95 @@ void func_800AEEB0(WorldFlags *arg0, D_800D2290_Struct *arg1, D_800D2130_Struct 
     }
 }
 
-INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object6", func_800AF004);
+ScriptOp *func_800AF004(u8 *arg0, s32 arg1) {
+    ScriptOp *p;
+    ScriptOp *result;
+    s32 i;
+    u32 *table; // byte offsets from arg0, ending with a zero
+    u32 start;
+    s32 state;
+    s32 mode;
+    u16 op;
+    s32 r;
+
+    result = NULL;
+    table = (u32 *)arg0;
+    for (i = 0; (start = table[i]) != 0; i++) {
+        p = (ScriptOp *)(arg0 + start);
+        state = FUNC_800AF004_STATE_0;
+        // result is always NULL here; the test is only there for the match.
+        while (result == NULL) {
+            op = p->op;
+            if (op == SCRIPT_OP_FF01) {
+                state = FUNC_800AF004_STATE_1;
+            } else if (op == SCRIPT_OP_FF04) {
+                state = FUNC_800AF004_STATE_2;
+                mode = FUNC_800AF004_MODE_3;
+            } else if (state == FUNC_800AF004_STATE_0) {
+                // Nothing counts before the first marker.
+            } else if (state == FUNC_800AF004_STATE_1) {
+                r = func_800AF28C(p);
+                if (r < 0) {
+                    break;
+                }
+                if (r == 0 && p->op == SCRIPT_OP_FF0E) {
+                    p = (ScriptOp *)(arg0 + p->param);
+                    continue;
+                }
+            } else if (state == FUNC_800AF004_STATE_2) {
+                if (op == SCRIPT_OP_FF16) {
+                    if (arg1 != 0) {
+                        break;
+                    }
+                    return result;
+                } else if (op == SCRIPT_OP_FF05) {
+                    if (mode != FUNC_800AF004_MODE_2 && mode != FUNC_800AF004_MODE_5) {
+                        break;
+                    }
+                } else if (op == SCRIPT_OP_FF0A) {
+                    mode = FUNC_800AF004_MODE_1;
+                } else if (op == SCRIPT_OP_FF0B) {
+                    if (mode == FUNC_800AF004_MODE_1) {
+                        state = FUNC_800AF004_STATE_2;
+                        mode = FUNC_800AF004_MODE_3;
+                    } else if (mode == FUNC_800AF004_MODE_4) {
+                        mode = FUNC_800AF004_MODE_3;
+                    }
+                } else if (op == SCRIPT_OP_FF0C) {
+                    if (mode == FUNC_800AF004_MODE_2 || mode == FUNC_800AF004_MODE_5) {
+                        mode = FUNC_800AF004_MODE_4;
+                    }
+                } else if (op == SCRIPT_OP_FF0D) {
+                    if (mode == FUNC_800AF004_MODE_2 || mode == FUNC_800AF004_MODE_5) {
+                        mode = FUNC_800AF004_MODE_6;
+                    }
+                } else if (mode == FUNC_800AF004_MODE_1 || mode == FUNC_800AF004_MODE_4) {
+                    r = func_800AF28C(p);
+                    if (r < 0) {
+                        if (mode == FUNC_800AF004_MODE_1) {
+                            mode = FUNC_800AF004_MODE_2;
+                        } else if (mode == FUNC_800AF004_MODE_4) {
+                            mode = FUNC_800AF004_MODE_5;
+                        }
+                    } else if (r == 0 && p->op == SCRIPT_OP_FF0E) {
+                        p = (ScriptOp *)(arg0 + p->param);
+                        continue;
+                    }
+                } else if (mode == FUNC_800AF004_MODE_3 || mode == FUNC_800AF004_MODE_6) {
+                    if (p->op == SCRIPT_OP_FF0E) {
+                        p = (ScriptOp *)(arg0 + p->param);
+                        continue;
+                    }
+                    result = p;
+                    goto done; // returning p here instead breaks the match
+                }
+            }
+            p++;
+        }
+    }
+done:
+    return result;
+}
 
 INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object6", func_800AF28C);
 
