@@ -14,3 +14,28 @@
 | 2026-12-17 | asm/ovl/battle/nonmatchings/bc_object10/func_800B4A74 | 2 battle | 0x138 | opus | 1 | no | 0 | matched | 0 | 0 | It is a step function that func_800B853C is given, and each call runs one stage picked by arg0->unkD. Stage 0 waits until func_800C5A94(0x101A, 0x40) returns 0, then moves on to stage 1. Stage 1 sets bit 0x80 in D_800EEC5C and advances. Stage 2 calls func_800C4900(0x15, 0, 0x80), then goes through the first three D_800EF2D0 slots: for each one with flag 0x2 set and none of the unk8 bits 0x101A set, it calls func_800B5C10(slot, unk8 & 0x400) and func_800C2AB0(slot, 0x11). It then sets arg0->unk10->unk1 to 0xFF and returns 2. Every other call returns 0. commit b0b968df. cost: pi $0.4553, review $0.0806 |
 | 2026-12-17 | asm/ovl/battle/nonmatchings/bc_object15/func_800C8BD4 | 2 battle | 0x138 | fable | 45 | no | 0 | matched | 2 | 0 | It builds a sprite primitive for an entry: it positions it with func_800C96E4 using a size taken from the low 7 bits of the entry's third tag byte (shifted left 8) and an angle from the entry's SVECTOR pad or, when that is zero, the size shifted right 4. It sets the animation from func_800C94B8(5), the frame from the entry's counter, a rotation from the second tag byte, a horizontal flip from the top bit of the third tag byte and CLUT row 17, and draws it with func_800C9E10. Unless bit 0 of D_800EEC5C is set it advances the entry's frame counter and returns 2 when the next frame offset has its top bit set, otherwise 0. commit cad6bb27. review: The diff follows the rules closely enough to accept. - **`(&tag)->bytes.unk2`:** this is a small, commented trick to keep `tag` on the stack. It is acceptable for a function this size. - **Double `flags` store, `(s16)nextOffset` read, `s32` round-trip of `D_800FA5F0`:** each one has a comment explaining why the match needs it. - **Names:** every flag and field used is an existing placeholder.. cost: pi $5.8384, review $1.6166 |
 | 2026-12-17 | asm/ovl/battle/nonmatchings/bc_object21/func_800E0214 | 2 battle | 0x138 | opus | 2 | no | 73 | nonmatching | 0 | 0 | If scratchpad byte 0x21 is set and D_801032A0.unk18 is negative, it first clears unk18. When unk18 is non-zero, it calls func_800DBCBC, writes a fixed position (26, 152) and several D_801032A0 fields into the scratchpad (with the absolute value of unk18 at 0x30), and draws the extra func_800DEC6C layer when unk30 is set. It then calls func_800DED4C with func_800E01C8 and either func_800DFF80 (when D_801032A0.unk16 < 3) or func_800E0084 as the row callback, and returns the primitive pointer. Its only caller is func_800E0478, which takes its address; it is the twin of bc_object18's func_800D69BC. commit 403722c1. review: The C matches the asm on every path: same calls and arguments, the same scratch stores in the same order and widths, and the same return value. The header fields are each used by the function.. cost: pi $0.5848, review $0.1284 |
+
+## Fable vs Opus
+
+The next 12 core functions in `pick.py` order (none on the port's path), alternating the worker: odd ones on Fable (`claude/fable`), even ones on Opus (`claude/opus`). Both had the same settings (`--tries 2`, `--timeout 1800`, `--function-minutes 45`), no hints and no flash in front. Fable never hit its limit, so no round fell back to Opus. Reviews and review fixes ran on Opus for both, as usual.
+
+| # | function | size | worker | result | diff runs | worker cost | review cost |
+|---|----------|------|--------|--------|-----------|-------------|-------------|
+| 1 | func_800DD700 | 0x10c | fable | matched (Opus fixed review findings) | 1 | $0.36 | $0.35 |
+| 2 | func_800C4A64 | 0x114 | opus | matched (Opus fixed review findings) | 1 | $0.35 | $0.57 |
+| 3 | func_800C86B4 | 0x114 | fable | matched | 4 | $1.02 | $0.10 |
+| 4 | func_800BEFD0 | 0x118 | opus | matched (round 2) | 9 | $0.66 | $0.08 |
+| 5 | func_800B8E2C | 0x120 | fable | matched | 11 | $1.11 | $0.09 |
+| 6 | func_800DEB4C | 0x120 | opus | NON_MATCHING (`$gp` function, no match attempted) | 2 | $0.42 | $0.12 |
+| 7 | func_800C3568 | 0x12c | fable | matched | 9 | $2.17 | $0.09 |
+| 8 | func_800D868C | 0x12c | opus | NON_MATCHING (`$gp` function, no match attempted) | 1 | $0.42 | $0.12 |
+| 9 | func_800B5FD0 | 0x130 | fable | matched | 1 | $1.62 | $0.75 |
+| 10 | func_800B4A74 | 0x138 | opus | matched | 1 | $0.46 | $0.08 |
+| 11 | func_800C8BD4 | 0x138 | fable | matched (round 3) | 45 | $5.84 | $1.62 |
+| 12 | func_800E0214 | 0x138 | opus | NON_MATCHING (`$gp` function, no match attempted) | 2 | $0.58 | $0.13 |
+
+- **Fable:** 6 matched, 0 NON_MATCHING, 0 stuck. Worker cost $12.11, so $2.02 per attempt and $2.02 per match.
+- **Opus:** 3 matched, 3 NON_MATCHING, 0 stuck. Worker cost $2.89, so $0.48 per attempt and $0.48 per function that went in. On the three functions it could match it matched all three, for $1.47 ($0.49 per match).
+- **Not like for like:** the alternation gave all three `$gp` scratchpad functions to Opus. Those go straight to NON_MATCHING, so Opus had only three functions to match against Fable's six. All twelve are 0x10c to 0x138 bytes, so the sizes are comparable. Fable's cost is dominated by func_800C8BD4 (45 diff runs, $5.84); without it, Fable averaged $1.26 per match.
+- **Fable's cost is undercounted:** the container restarted twice during the comparison. The first try of func_800C3568 (Fable) was cut off before it recorded anything, so its cost isn't in the table.
+- **Reading it:** on these small core functions both models matched everything they tried. Opus did it at about a quarter of Fable's worker cost per match. Six functions per model is a small sample, and none were large or stuck before, which is where Fable spent most of this run.
