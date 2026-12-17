@@ -16,7 +16,7 @@ extern void func_800AE31C(u8 *flags);
 extern s32  func_800AE518(u8 *flags);
 extern void func_800AEEB0(WorldFlags *flags, D_800D2290_Struct *a, D_800D2130_Struct *b, s8 *c);
 extern void func_800B04CC(SVECTOR *ang, MATRIX *m, u8 *flags, s32 v);
-extern void func_800B164C(SceneState *st, Slot *slot, u8 *flags, VECTOR *pos);
+extern void func_800B164C(SceneState *arg0, Slot *arg1, u8 *arg2, VECTOR *arg3);
 extern void func_800B18B8(u8 *flags, VECTOR *pos, SVECTOR *ang);
 extern s32  func_800B1BCC(u8 *p);
 

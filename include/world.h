@@ -274,6 +274,7 @@ typedef struct {
  * (Cross-overlay main-binary symbols g_gameState.fieldVars and g_fieldVars are owned
  * by field.h / gamestate.h respectively and are not redeclared here.) */
 extern s32            D_800C4D20;
+extern s32 D_800C4D28;
 extern s32            D_800C4D30;        /**< World-map zoom/scale constant (set by setupWorldMapView).
                                                Stored as a word, but @ref func_800A8270 uses only its low
                                                half — hence the @c (u16) cast at that one site. */
@@ -313,6 +314,16 @@ extern s32           *D_800C9744;        /**< Texture-strip animation block: a N
                                               strip record (see func_800A7B38). */
 extern SVECTOR        D_800C9E38;     /**< Per-frame camera movement deltas ([0]=x, [2]=z); cleared on world init (we_object1), fed to the particle camera-follow drift (we_object4). */
 extern s16            D_800D239A;
+
+typedef struct {
+    /* 0x00 */ s32 unk0;
+    /* 0x04 */ s32 unk4;
+    /* 0x08 */ s16 unk8;
+    /* 0x0A */ u8 unkA;
+    /* 0x0B */ u8 unkB;
+} D_800D2120_Struct;
+
+extern D_800D2120_Struct *D_800D2120;
 extern CVECTOR        D_800DB0D0[3];    /**< Map-view HUD palette (copied from D_800C5448 by
                                                func_800ABC98): three RGB stops, dark to light.
                                                func_800A8A28 spans them as the backdrop gradient
@@ -607,7 +618,14 @@ typedef struct {
                                        saves the whole record here on a cold
                                        start and restores @c cmd from it on a
                                        warm one. */
-    /* 0x6C */ s32 unk6C;         /**< Flags word; see SLOT_FLAG_CMD_MIRROR. */
+    /* 0x6C */ union {
+        s32 word;
+        struct {
+            u8 pad6C[2];
+            u8 unk6E;
+            u8 pad6F;
+        } bytes;
+    } unk6C;         /**< Flags word; see SLOT_FLAG_CMD_MIRROR. */
     /* 0x70 */ u8 pad70[0x4];
     /* 0x74 */ u32 flags[2];      /**< 64-bit flag set (low/high). */
     /* 0x7C */ u8 bytes[2];       /**< Action bytes selectable by 0xFF2E. */

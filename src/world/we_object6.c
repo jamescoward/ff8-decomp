@@ -3,10 +3,16 @@
 #include "world/we_object6.h"
 #include "world/we_object10.h"
 #include "world/we_object9.h"
+#include "world/we_object7.h"
 #include "psxsdk/libc.h"
 
 #define FUNC_800AE0C8_UNK_5C 0x5C
 #define FUNC_800AE0C8_UNK_5E 0x5E
+#define FUNC_800B164C_UNK_3E 0x3E
+#define FUNC_800B164C_UNK_1 1
+#define FUNC_800B164C_UNK_2 2
+#define FUNC_800B164C_UNK_3 3
+#define FUNC_800B164C_UNK_4 4
 
 extern SlotEntry D_800C5B5C[];
 extern u8 D_800D243F;
@@ -488,7 +494,38 @@ INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object6", func_800B1174);
 
 INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object6", func_800B13B8);
 
-INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object6", func_800B164C);
+void func_800B164C(SceneState *arg0, Slot *arg1, u8 *arg2, VECTOR *arg3) {
+    D_800C4D38 = arg0->vehicle;
+    if (g_worldTransfer.mode == WORLD_ENTER_FROM_BATTLE || g_worldTransfer.mode == WORLD_ENTER_FROM_MENU ||
+        g_worldTransfer.mode == WORLD_ENTER_FROM_LOAD ||
+        (g_worldTransfer.mode == WORLD_ENTER_FROM_FIELD &&
+            g_worldTransfer.param.entrance.entranceIndex == FUNC_800B164C_UNK_3E)) {
+        func_800B438C(D_800D226C, arg0->mode);
+    } else if (arg2[0] == FUNC_800B164C_UNK_1) {
+        func_800BC51C(&D_800DD6C0->vecA, arg3);
+    } else if (arg2[0] == FUNC_800B164C_UNK_2 || arg2[0] == FUNC_800B164C_UNK_3) {
+        func_800BC51C(&D_800DD6C0->vecB, arg3);
+    } else if (D_800D23D8[0] == FUNC_800B164C_UNK_4) {
+        func_800BC51C(&D_800DD6E4->vecB, arg3);
+    } else if (arg0->mode == 0) {
+        arg3->vx = D_800D2120[g_worldTransfer.param.entrance.entranceIndex].unk0;
+        arg3->vy = D_800D2120[g_worldTransfer.param.entrance.entranceIndex].unk4;
+        arg3->vz = D_800D2120[g_worldTransfer.param.entrance.entranceIndex].unk8;
+        D_800D239A = D_800D2120[g_worldTransfer.param.entrance.entranceIndex].unkA << 4;
+        // The match needs z cleared before x, and y stored last.
+        D_800C9770[1].vz = 0;
+        D_800C9770[1].vx = 0;
+        D_800C9770[1].vy = D_800D2120[g_worldTransfer.param.entrance.entranceIndex].unkB << 4;
+    } else if (D_800C5C18 >= 0) {
+        SlotEntry *entry = &D_800DBFB8[D_800C5C18];
+        arg3->vx = entry->position.vx;
+        arg3->vy = -entry->position.vz;
+        arg3->vz = entry->position.vy;
+    }
+    func_800B18B8(arg2, arg3, D_800C9770);
+    D_800C4D44 = func_800BD998(D_800C4D38);
+    D_800C4D28 = arg1->unk6C.bytes.unk6E;
+}
 
 INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object6", func_800B18B8);
 
