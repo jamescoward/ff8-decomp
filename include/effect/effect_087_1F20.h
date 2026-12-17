@@ -1,0 +1,8 @@
+#ifndef EFFECT_EFFECT_087_1F20_H
+#define EFFECT_EFFECT_087_1F20_H
+
+#include "common.h"
+
+extern s32 D_801E979C;
+
+#endif /* EFFECT_EFFECT_087_1F20_H */

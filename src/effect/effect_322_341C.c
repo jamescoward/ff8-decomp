@@ -3,6 +3,7 @@
  * @brief Zan
  */
 #include "common.h"
+#include "effect/effect_322_341C.h"
 
 INCLUDE_ASM("asm/ovl/effect_322/nonmatchings/effect_322_341C", func_801A341C);
 

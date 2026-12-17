@@ -3,8 +3,12 @@
  * @brief Micro Missiles (Quistis)
  */
 #include "common.h"
+#include "battle.h"
+#include "effect/effect_299_2F18.h"
 
-INCLUDE_ASM("asm/ovl/effect_299/nonmatchings/effect_299", func_801A0000);
+static void func_801A0000(s32 arg0) {
+    func_801A3E3C(arg0);
+}
 
 INCLUDE_ASM("asm/ovl/effect_299/nonmatchings/effect_299", func_801A0020);
 

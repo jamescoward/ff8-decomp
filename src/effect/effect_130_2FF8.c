@@ -3,6 +3,7 @@
  * @brief Eerie Sound Wave
  */
 #include "common.h"
+#include "effect/effect_130_2FF8.h"
 
 INCLUDE_ASM("asm/ovl/effect_130/nonmatchings/effect_130_2FF8", func_801A2FF8);
 

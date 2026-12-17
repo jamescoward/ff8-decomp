@@ -3,6 +3,7 @@
  * @brief Micro Missiles
  */
 #include "common.h"
+#include "effect/effect_284_2F00.h"
 
 INCLUDE_ASM("asm/ovl/effect_284/nonmatchings/effect_284_2F00", func_801A2F00);
 

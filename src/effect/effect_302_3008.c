@@ -3,6 +3,7 @@
  * @brief Snipe Laser
  */
 #include "common.h"
+#include "effect/effect_302_3008.h"
 
 INCLUDE_ASM("asm/ovl/effect_302/nonmatchings/effect_302_3008", func_801A3008);
 

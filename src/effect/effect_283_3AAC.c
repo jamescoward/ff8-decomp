@@ -3,6 +3,7 @@
  * @brief Magic Summon
  */
 #include "common.h"
+#include "effect/effect_283_3AAC.h"
 
 INCLUDE_ASM("asm/ovl/effect_283/nonmatchings/effect_283_3AAC", func_801A3AAC);
 

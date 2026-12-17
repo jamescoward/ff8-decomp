@@ -3,6 +3,7 @@
  * @brief Gastric Juice
  */
 #include "common.h"
+#include "effect/effect_128_1268.h"
 
 INCLUDE_ASM("asm/ovl/effect_128/nonmatchings/effect_128_1268", func_801A1268);
 

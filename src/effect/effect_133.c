@@ -3,8 +3,12 @@
  * @brief Hypnotize
  */
 #include "common.h"
+#include "battle.h"
+#include "effect/effect_133_2EF0.h"
 
-INCLUDE_ASM("asm/ovl/effect_133/nonmatchings/effect_133", func_801A0000);
+static void func_801A0000(s32 arg0) {
+    func_801A3980(arg0);
+}
 
 INCLUDE_ASM("asm/ovl/effect_133/nonmatchings/effect_133", func_801A0020);
 

@@ -3,6 +3,9 @@
  * @brief ChocoMeteor
  */
 #include "common.h"
+#include "battle.h"
+
+s32 func_80192608(s32 arg0);
 
 INCLUDE_ASM("asm/ovl/effect_099/nonmatchings/effect_099_1DA4", func_80191DA4);
 
@@ -32,7 +35,9 @@ INCLUDE_ASM("asm/ovl/effect_099/nonmatchings/effect_099_1DA4", func_80192608);
 
 INCLUDE_ASM("asm/ovl/effect_099/nonmatchings/effect_099_1DA4", func_801928C4);
 
-INCLUDE_ASM("asm/ovl/effect_099/nonmatchings/effect_099_1DA4", func_8019291C);
+static void func_8019291C(s32 arg0) {
+    func_80192608(arg0);
+}
 
 void func_8019293C(void) {
 }

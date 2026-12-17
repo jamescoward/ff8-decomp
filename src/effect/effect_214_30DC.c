@@ -3,6 +3,7 @@
  * @brief Gravija
  */
 #include "common.h"
+#include "effect/effect_214_30DC.h"
 
 INCLUDE_ASM("asm/ovl/effect_214/nonmatchings/effect_214_30DC", func_801A30DC);
 
