@@ -139,6 +139,13 @@ typedef struct func_800B3C2C_unk078 {
     /** 0x24 */ MATRIX unk24;
 } func_800B3C2C_unk078;
 
+typedef struct func_800B37E0_bounds {
+    /** 0x00 */ s16 unk0;
+    /** 0x02 */ s16 unk2;
+    /** 0x04 */ s16 unk4;
+    /** 0x06 */ s16 unk6;
+} func_800B37E0_bounds;
+
 void func_800B3C2C(BattleEffectSlot *arg0);
 
 static void func_800B3AE8(struct EffectAttachment *arg0, EffectMesh *arg1, u32 arg2);
@@ -2224,7 +2231,48 @@ void func_800B37B4(BattleEffectSlot* arg0) {
     arg0->unk10 = 0;
 }
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object9", func_800B37E0);
+void func_800B37E0(u16 arg0, SVECTOR *arg1) {
+    func_800B37E0_bounds *bounds;
+    BattleEffectSlot *slot;
+    s32 i;
+    s16 x;
+    s16 z;
+
+    bounds = NULL;
+    for (i = 0; i < D_800EF2D0_COUNT; i++) {
+        if ((arg0 >> i) & 1) {
+            slot = &D_800EF2D0[i];
+            if (bounds == NULL) {
+                bounds = func_800B3698(8);
+                x = slot->pos.vx;
+                bounds->unk2 = x;
+                bounds->unk0 = x;
+                z = slot->pos.vz;
+                bounds->unk6 = z;
+                bounds->unk4 = z;
+            } else {
+                if (slot->pos.vx < bounds->unk0) {
+                    bounds->unk0 = slot->pos.vx;
+                }
+                if (slot->pos.vx > bounds->unk2) {
+                    bounds->unk2 = slot->pos.vx;
+                }
+                if (slot->pos.vz < bounds->unk4) {
+                    bounds->unk4 = slot->pos.vz;
+                }
+                if (slot->pos.vz > bounds->unk6) {
+                    bounds->unk6 = slot->pos.vz;
+                }
+            }
+        }
+    }
+    if (bounds != NULL) {
+        func_800B36B8(8);
+    }
+    arg1->vx = (PSX_NULLABLE(bounds)->unk0 + PSX_NULLABLE(bounds)->unk2) / 2;
+    arg1->vy = 0;
+    arg1->vz = (PSX_NULLABLE(bounds)->unk4 + PSX_NULLABLE(bounds)->unk6) / 2;
+}
 
 s32 func_800B3960(BattleEffectSlot *slot, s32 id, s32 arg2, SVECTOR *out) {
     EffectSkeleton *skeleton;
