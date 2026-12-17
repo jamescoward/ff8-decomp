@@ -11,26 +11,17 @@ typedef struct {
 } D_801032A0_unkC;
 
 typedef struct {
-    /** 0x00 */ u8 unk00;
-    /** 0x01 */ s8 unk01;
-    /** 0x02 */ u8 pad02[2];
-    /** 0x04 */ u8 unk04;
-} D_801032A0_unk00_entry;
-
-#define D_801032A0_UNK00_ENTRY_UNK04_FLAG_2 0x02
-#define D_801032A0_UNK00_ENTRY_UNK04_FLAG_4 0x04
-
-typedef struct {
-    /** 0x00 */ D_801032A0_unk00_entry *(*unk00)(s32);
+    /** 0x00 */ BattleCommandArgument *(*unk00)(s32);
     /** 0x04 */ union {
         /** 0x00 */ s16 half;
         /** 0x00 */ struct {
             /** 0x00 */ u8 unk04;
             /** 0x01 */ u8 unk05;
+            /** 0x02 */ u8 unk06;
+            /** 0x03 */ u8 unk07;
         } byte;
+        /** 0x00 */ u8 *(*fn)(s32);
     } unk04;
-    /** 0x06 */ u8 unk06;
-    /** 0x07 */ u8 unk07;
     /** 0x08 */ u8 *(*unk08)(s32);
     /** 0x0C */ D_801032A0_unkC unk0C;
     /** 0x14 */ u8 unk14;

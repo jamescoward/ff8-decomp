@@ -220,14 +220,14 @@ static s32 func_800D9018(s32 arg0, s32 arg1);
 static s32 func_800D8F90(s32 arg0);
 
 static s32 func_800D8F90(s32 arg0) {
-    D_801032A0_unk00_entry *entry;
+    BattleCommandArgument *entry;
     s32 result;
     s32 i;
 
     entry = D_801032A0.unk00(arg0);
     result = 0;
     for (i = 0; i < D_801032A0.unk24; i++, entry++) {
-        if (entry->unk00 != 0 && entry->unk01 != 0) {
+        if (entry->id != 0 && entry->count != 0) {
             result = i;
         }
     }
@@ -288,8 +288,7 @@ void func_800DA3F0(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, BattleComma
     obj->unk24 = arg3;
     obj->unk25 = arg2;
     obj->unk26 = 0;
-    // The callers' callback returns BattleCommandArgument records, which have the same layout as D_801032A0_unk00_entry.
-    obj->unk00 = (D_801032A0_unk00_entry *(*)(s32))arg5;
+    obj->unk00 = arg5;
     if (arg3 >= 4) {
         arg3 = 4;
     }
