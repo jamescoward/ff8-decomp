@@ -476,9 +476,14 @@ def bring_globals(body, names, src_path, dst_path, effect, declared, target_text
     used = set(re.findall(r"(?<!->)(?<!\.)\b([A-Za-z_]\w*)\b(?!\s*\()", body.split("{", 1)[1]))
     out = []
     for new in sorted(used & set(old_of)):
-        if new in declared or declared_in(new, target_text) or own_definition(effect, new):
+        if own_definition(effect, new):
             continue
         home = [h for h in overlay_headers(effect) if declared_in(new, open(h, errors="replace").read())]
+        if home or declared_in(new, target_text):
+            # An earlier copy declared it, perhaps with an older form of the source's type.
+            out.extend(sync_types(old_of[new], texts, effect, dst_path, rename, declared))
+        if new in declared or declared_in(new, target_text):
+            continue
         if home:
             out.append({"path": home[0], "name": new, "text": None, "includes": []})
             continue
@@ -532,8 +537,10 @@ def bring_globals(body, names, src_path, dst_path, effect, declared, target_text
             if missing:
                 return "the type %s needs %s" % (new, ", ".join(sorted(missing)))
             out.insert(0, {"path": path, "name": new, "text": text_new, "includes": includes})
-    # Flags and constants the source defines for itself.
-    words = set(re.findall(r"\b([A-Z_][A-Z0-9_]*)\b", body.split("{", 1)[1]))
+    # Flags and constants the source defines for itself, for the body or for a
+    # declaration that comes along (an array's size).
+    words = set(re.findall(r"\b([A-Z_][A-Z0-9_]*)\b",
+                           "\n".join([body.split("{", 1)[1]] + [d["text"] or "" for d in out])))
     for where, text in texts:
         for m in re.finditer(r"^#\s*define\s+(\w+)[ \t]+([^\n]*)$", strip_comments(text), re.M):
             # Named after a symbol (renamed) or not (EFFECT_TINT_STEP), as long as the
@@ -546,7 +553,83 @@ def bring_globals(body, names, src_path, dst_path, effect, declared, target_text
             if home is None:
                 return "no place in %s for %s" % (effect, new)
             out.append({"path": home, "name": new, "text": "#define %s %s" % (new, m.group(2).strip()),
-                        "includes": []})
+                        "includes": [], "define": True})
+    return out
+
+
+def typedef_span(name, text):
+    """(start, end) of the typedef of a struct or union named name in text, braces matched."""
+    for m in re.finditer(r"^typedef\s+(?:struct|union)\b[^{;]*\{", text, re.M):
+        depth, i = 0, m.end() - 1
+        while i < len(text):
+            depth += {"{": 1, "}": -1}.get(text[i], 0)
+            if depth == 0:
+                break
+            i += 1
+        tail = re.match(r"\}\s*(\w+)\s*;", text[i:])
+        if tail and tail.group(1) == name:
+            return m.start(), i + tail.end()
+    return None
+
+
+def named_fields(typedef):
+    """The fields of a typedef, offset comment included, apart from padding."""
+    inner = re.sub(r"[ \t]*//[^\n]*", "", typedef.split("{", 1)[1].rsplit("}", 1)[0])
+    out = set()
+    for line in inner.split("\n"):
+        line = re.sub(r"\s+", " ", line).strip()
+        if line and not re.search(r"\bpad\w*\s*(\[[^\]]*\])?\s*;$", line):
+            out.add(line)
+    return out
+
+
+def sync_types(old, texts, effect, dst_path, rename, declared):
+    """Replacements for the struct types of a global the target already declares,
+    where an earlier copy brought an older form of the source's type: each type the
+    source's declaration of old needs, renamed, takes the place of the target's when
+    the target's named fields are all among the source's. Types the target doesn't
+    have yet go in front of the first one replaced."""
+    for _, text in texts:
+        m = re.search(r"^extern\b[^;(]*\b%s\b[^;(]*;" % re.escape(old), strip_comments(text), re.M)
+        if m:
+            break
+    else:
+        return []
+    chain, pending, seen = [], [m.group(0)], set()
+    while pending:
+        block = pending.pop()
+        for word in sorted(type_words(block)):
+            if word in seen or word in declared or word in KEYWORDS:
+                continue
+            seen.add(word)
+            found = find_typedef(word, texts)
+            if found and not any(provides(i) & {word} for i in shared_headers()):
+                chain.insert(0, (word, found))
+                pending.append(found)
+    files = overlay_headers(effect) + overlay_sources(effect)
+    if dst_path not in files:
+        files.append(dst_path)
+    out, missing = [], []
+    for word, found in chain:
+        new_name, new_text = rename(word), rename(found)
+        for path in files:
+            if not os.path.exists(path):
+                continue
+            with open(path, errors="replace") as f:
+                text = f.read()
+            span = typedef_span(new_name, text)
+            if span:
+                break
+        else:
+            missing.append(new_text)
+            continue
+        have = text[span[0]:span[1]]
+        mine, theirs = named_fields(have), named_fields(new_text)
+        if mine == theirs or not mine <= theirs:
+            continue
+        out.append({"path": path, "name": new_name, "replace": have,
+                    "text": "\n\n".join(missing + [new_text]), "includes": []})
+        missing = []
     return out
 
 
@@ -668,6 +751,9 @@ def plan_copy(src, dst, empty=False):
         texts = [target_text] + [open(h, errors="replace").read() for h in headers if os.path.exists(h)]
         if any(public.search(t) for t in texts):
             body = body[len("static "):]
+    # Another file of the overlay calls it or points at it, from asm or C, so it can't be static.
+    if body.startswith("static ") and overlay_users(dst["binary"], dst_name, path):
+        body = body[len("static "):]
     # Every function the copy calls needs a prototype in scope.
     protos = []
     declared = set()
@@ -684,13 +770,15 @@ def plan_copy(src, dst, empty=False):
             return None, "points at %s through data, which the copy can't rename" % stale[0]
     retypes = []
     for callee in sorted(calls):
-        if callee in declared:
-            continue
+        # Before the declared check: a header of the overlay may declare an empty
+        # handler with the signature it has to lose.
         retyped = retype_empty(callee, names, src_path, path, dst["binary"])
         if retyped:
             retypes.append(retyped)
             home, _, new = retyped
             protos.append(("proto", path if home == path else own_header(home), new + ";"))
+            continue
+        if callee in declared:
             continue
         if re.search(r"^[^\n]*\b%s\s*\([^;{]*\)\s*;" % re.escape(callee), target_text, re.M):
             continue
@@ -929,6 +1017,25 @@ def insert_includes(lines, includes):
 
 def add_decl(d, user):
     """Write a declaration a copy brought along, and include its header in user."""
+    if d.get("replace") is not None:
+        # A newer form of a type the target has. Another copy may have written it already.
+        with open(d["path"]) as f:
+            text = f.read()
+        if d["replace"] in text:
+            with open(d["path"], "w") as f:
+                f.write(text.replace(d["replace"], d["text"], 1))
+        return
+    if d.get("define") and d["path"].endswith(".h") and os.path.exists(d["path"]):
+        # Before the first line that uses it (an array's size), when one does.
+        with open(d["path"]) as f:
+            lines = f.read().split("\n")
+        if not any(re.match(r"#\s*define\s+%s\b" % re.escape(d["name"]), l) for l in lines):
+            use = [i for i, l in enumerate(lines) if re.search(r"\b%s\b" % re.escape(d["name"]), l)]
+            if use:
+                lines[use[0]:use[0]] = [d["text"]]
+                with open(d["path"], "w") as f:
+                    f.write("\n".join(lines))
+                return
     if d["text"] is not None and d["path"].endswith(".c"):
         with open(d["path"]) as f:
             text = f.read()
