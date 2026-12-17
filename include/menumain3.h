@@ -4,6 +4,8 @@
 #include "common.h"
 
 s32 func_801F776C(s32, s32);
+void func_801F784C(s32 a0, s32 a1, s32 a2);
+void func_801F78D8(s32 a0, s32 a1);
 void func_801F798C(void);
 s32 func_801F79F8(s32);
 s32 func_801F7A54(void);
