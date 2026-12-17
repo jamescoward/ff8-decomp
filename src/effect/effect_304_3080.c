@@ -3,6 +3,7 @@
  * @brief Boomerang Sword
  */
 #include "common.h"
+#include "effect/effect_304_3080.h"
 
 INCLUDE_ASM("asm/ovl/effect_304/nonmatchings/effect_304_3080", func_801A3080);
 

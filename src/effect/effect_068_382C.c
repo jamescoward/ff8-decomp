@@ -3,6 +3,24 @@
 #include "effect/lib/entity.h"
 #include "effect/effect_068_382C.h"
 
+void func_801A871C(EffectEntity *entity);
+
+void func_801A86E0(EffectEntity *entity);
+
+void func_801A8658(EffectEntity *entity);
+
+void func_801A85B0(EffectEntity *entity);
+
+void func_801A855C(EffectEntity *entity);
+
+void func_801A80F4(EffectEntity *entity);
+
+void func_801A55E8(EffectEntity *entity);
+
+void func_801A5594(EffectEntity *entity);
+
+void func_801A54D8(EffectEntity *entity);
+
 s32 func_801A5B70(EffectEntity *entity);
 
 static void func_801A382C(EffectEntity *entity) {
@@ -137,10 +155,23 @@ INCLUDE_ASM("asm/ovl/effect_068/nonmatchings/effect_068_382C", func_801A54D8);
 
 INCLUDE_ASM("asm/ovl/effect_068/nonmatchings/effect_068_382C", func_801A5594);
 
-void func_801A55E8(void) {
+void func_801A55E8(EffectEntity *entity) {
 }
 
-INCLUDE_ASM("asm/ovl/effect_068/nonmatchings/effect_068_382C", func_801A55F0);
+static s32 func_801A55F0(EffectEntity *entity) {
+    EffectHandler handlers[3] = { func_801A54D8, func_801A5594, func_801A55E8 };
+
+    handlers[entity->pc](entity);
+    entity->unk024++;
+    if (entity->flags & EFFECT_FLAG_STOP) {
+        if (entity->wait != 0) {
+            return 0;
+        }
+        effectReleaseWait(entity);
+        return 2;
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/ovl/effect_068/nonmatchings/effect_068_382C", func_801A5690);
 
@@ -271,19 +302,45 @@ INCLUDE_ASM("asm/ovl/effect_068/nonmatchings/effect_068_382C", func_801A80F4);
 
 INCLUDE_ASM("asm/ovl/effect_068/nonmatchings/effect_068_382C", func_801A855C);
 
-void func_801A85B0(void) {
+void func_801A85B0(EffectEntity *entity) {
 }
 
-INCLUDE_ASM("asm/ovl/effect_068/nonmatchings/effect_068_382C", func_801A85B8);
+static s32 func_801A85B8(EffectEntity *entity) {
+    EffectHandler handlers[3] = { func_801A80F4, func_801A855C, func_801A85B0 };
+
+    handlers[entity->pc](entity);
+    entity->unk024++;
+    if (entity->flags & EFFECT_FLAG_STOP) {
+        if (entity->wait != 0) {
+            return 0;
+        }
+        effectReleaseWait(entity);
+        return 2;
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/ovl/effect_068/nonmatchings/effect_068_382C", func_801A8658);
 
 INCLUDE_ASM("asm/ovl/effect_068/nonmatchings/effect_068_382C", func_801A86E0);
 
-void func_801A871C(void) {
+void func_801A871C(EffectEntity *entity) {
 }
 
-INCLUDE_ASM("asm/ovl/effect_068/nonmatchings/effect_068_382C", func_801A8724);
+static s32 func_801A8724(EffectEntity *entity) {
+    EffectHandler handlers[3] = { func_801A8658, func_801A86E0, func_801A871C };
+
+    handlers[entity->pc](entity);
+    entity->unk024++;
+    if (entity->flags & EFFECT_FLAG_STOP) {
+        if (entity->wait != 0) {
+            return 0;
+        }
+        effectReleaseWait(entity);
+        return 2;
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/ovl/effect_068/nonmatchings/effect_068_382C", func_801A87C4);
 

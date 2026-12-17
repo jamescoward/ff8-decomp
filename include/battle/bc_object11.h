@@ -116,7 +116,7 @@ Tim *func_800BB084(void *tim);
  * @param slot One 0x9C-byte battle entity record.
  * @return The new head of the list @p head came from.
  */
-s32 func_800BC060(void *slot, u8 *buf, s32 mode, s32 head);
+s32 func_800BC060(BattleEffectSlot *slot, u32 *buf, s32 mode, s32 head);
 
 MATRIX *func_800BC3B8(MATRIX *arg0, VECTOR *arg1, MATRIX *arg2);
 

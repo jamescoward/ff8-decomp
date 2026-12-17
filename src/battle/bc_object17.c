@@ -284,6 +284,18 @@ typedef struct {
     /** 0x46 */ u16 unk46;
 } func_800D26C4_scratch;
 
+typedef struct {
+    /** 0x00 */ u32 unk0;
+    /** 0x04 */ u16 unk4;
+    /** 0x06 */ u16 unk6;
+    /** 0x08 */ u8 pad8[0x19];
+    /** 0x21 */ u8 unk21;
+    /** 0x22 */ u8 pad22[0xA];
+    /** 0x2C */ u8 unk2C;
+    /** 0x2D */ u8 pad2D[7];
+    /** 0x34 */ RECT unk34;
+} func_800D2A48_scratch;
+
 static void func_800D30B8(D_80103420_Struct *arg0, s32 arg1);
 
 extern D_80102E20_Struct D_80102E20[];
@@ -1446,7 +1458,120 @@ top:
     *(s16 *)(base + 8) = 0x7A;
 }
 
+#ifdef NON_MATCHING
+static TSPRT *func_800D2A48(D_80103420_Struct *arg0, u32 *arg1, TSPRT *arg2, s32 arg3) {
+    func_800D2A48_scratch *spad;
+    TSPRT *prim;
+    DR_MOVE *move;
+    RECT rect;
+    u32 color;
+    u32 shade;
+    s32 left;
+    s32 width;
+    s32 srcX;
+    s32 moveWidth;
+    s32 dstX;
+    s32 dstY;
+
+    spad = (func_800D2A48_scratch *)getScratchAddr(0xE4);
+    if (spad->unk21 != 0) {
+        arg0->unk3E = arg0->unk3D;
+        if (!(arg0->unk3E & FUNC_800D1E74_FLAG_3E_1)) {
+            arg0->unk3C = 0;
+        }
+    }
+    prim = func_800CF2D0(arg1, arg2);
+    left = arg0->unk46;
+    if (left < 0x7A) {
+        left = 0x7A;
+    }
+    prim = func_800D2134(arg0, arg1, prim);
+    width = 0xDA - left;
+    if (width > 0) {
+        rect.x = left;
+        rect.y = arg0->unkA;
+        rect.w = width;
+        rect.h = 0xF;
+        if (func_800D17D8() != 0) {
+            /**
+             * The helpers below take the same record through their own views and the same packet
+             * buffer as a DR_AREA. The original also passes &rect as a fourth argument here, which
+             * func_800D22C8 never reads.
+             */
+            prim = func_800D22C8((func_800D22C8_arg0 *)arg0, arg1, prim);
+            prim = (TSPRT *)func_800CEFA0(arg1, (DR_AREA *)prim, &rect);
+        }
+    }
+    left = arg0->unk44;
+    if (left < 0xDA) {
+        left = 0xDA;
+    }
+    width = 0x138 - left;
+    if (width > 0) {
+        spad->unk34.x = left;
+        spad->unk34.y = arg0->unkA;
+        spad->unk34.w = width;
+        spad->unk34.h = 0xF;
+        if (func_800D17D8() == 0 || spad->unk34.h <= 0) {
+            return func_800CF2D0(arg1, prim);
+        }
+        rect = spad->unk34;
+        color = spad->unk0;
+        if (func_800D4110() == arg0->unk48) {
+            shade = spad->unk2C & 0xF;
+            if (shade >= 8) {
+                shade = 0xF - shade;
+            }
+            shade = (shade << 4) + 0x40;
+            spad->unk0 = ((shade | (shade << 8) | (shade << 16)) & 0xFFFFFF) | (color & 0xFF000000);
+        }
+        if (left < 0x100) {
+            prim = func_800D2424((func_800D1E74_arg2 *)arg0, arg1, prim);
+        }
+        spad->unk0 = color;
+        if (left < 0x138) {
+            prim = func_800D26C4((func_800D26C4_arg0 *)arg0, arg1, prim);
+        }
+        spad->unk34.x = left;
+        spad->unk34.y = arg0->unkA;
+        // Worked out again so that width doesn't take a saved register: with an odd arg1 the list
+        // insertions below keep stale bytes of theirs, and equiv.py compares them with the original's.
+        spad->unk34.w = 0x138 - left;
+        spad->unk34.h = 0xF;
+        if (spad->unk21 == 0) {
+            srcX = spad->unk34.x - 0xDA + arg0->unk3F * 0xC0;
+            moveWidth = 0x138 - spad->unk34.x;
+            if (moveWidth > 0) {
+                dstX = spad->unk34.x + spad->unk4;
+                dstY = spad->unk34.y + spad->unk6;
+                move = (DR_MOVE *)prim;
+                move->code[0] = 0x01000000;
+                move->code[1] = 0x80000000;
+                move->code[2] = (srcX & 0xFFFF) | (0xD8 << 16);
+                setlen(move, 5);
+                move->code[4] = (moveWidth & 0xFFFF) | (8 << 16);
+                move->code[3] = (dstX & 0xFFFF) | (dstY << 16);
+                addPrimFast(arg1 - 1, move);
+                srcX += 0x60;
+                dstY += 8;
+                move++;
+                move->code[0] = 0x01000000;
+                move->code[1] = 0x80000000;
+                move->code[2] = (srcX & 0xFFFF) | (0xD8 << 16);
+                setlen(move, 5);
+                move->code[3] = (dstX & 0xFFFF) | (dstY << 16);
+                move->code[4] = (moveWidth & 0xFFFF) | (7 << 16);
+                addPrimFast(arg1 - 1, move);
+                prim = (TSPRT *)(move + 1);
+            }
+        }
+        prim = (TSPRT *)func_800CEFA0(arg1, (DR_AREA *)prim, &spad->unk34);
+    }
+    return func_800CF2D0(arg1, prim);
+}
+#else
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object17", func_800D2A48);
+#endif
 
 static void func_800D2DD4(RECT *arg0, s32 arg1) {
     D_801032F8_Struct *state;

@@ -4,6 +4,14 @@
  */
 #include "common.h"
 #include "effect.h"
+#include "effect/lib/entity.h"
+#include "effect/effect_042_script.h"
+
+void func_801A94D0(EffectEntity *entity);
+
+static void func_801A9488(EffectEntity *entity);
+
+void func_801A942C(EffectEntity *entity);
 
 s32 func_801A9124(EffectEntity *entity);
 
@@ -22,9 +30,22 @@ static void func_801A9488(EffectEntity *entity) {
     }
 }
 
-void func_801A94D0(void) {
+void func_801A94D0(EffectEntity *entity) {
 }
 
-INCLUDE_ASM("asm/ovl/effect_042/nonmatchings/effect_042_script", func_801A94D8);
+s32 func_801A94D8(EffectEntity *entity) {
+    EffectHandler handlers[3] = { func_801A942C, func_801A9488, func_801A94D0 };
+
+    handlers[entity->pc](entity);
+    entity->unk024++;
+    if (entity->flags & EFFECT_FLAG_STOP) {
+        if (entity->wait != 0) {
+            return 0;
+        }
+        effectReleaseWait(entity);
+        return 2;
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/ovl/effect_042/nonmatchings/effect_042_script", func_801A9578);

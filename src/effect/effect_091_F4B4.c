@@ -7,6 +7,19 @@
 #include "effect.h"
 #include "effect/lib/bankclear.h"
 #include "effect/lib/drawscript.h"
+#include "effect/lib/entity.h"
+
+void func_801AFA4C(EffectEntity *entity);
+
+void func_801AFA04(EffectEntity *entity);
+
+static void func_801AF9A8(EffectEntity *entity);
+
+void func_801AF900(EffectEntity *entity);
+
+void func_801AF8A0(EffectEntity *entity);
+
+void func_801AF834(EffectEntity *entity);
 
 INCLUDE_ASM("asm/ovl/effect_091/nonmatchings/effect_091_F4B4", func_801AF4B4);
 
@@ -22,10 +35,23 @@ INCLUDE_ASM("asm/ovl/effect_091/nonmatchings/effect_091_F4B4", func_801AF834);
 
 INCLUDE_ASM("asm/ovl/effect_091/nonmatchings/effect_091_F4B4", func_801AF8A0);
 
-void func_801AF900(void) {
+void func_801AF900(EffectEntity *entity) {
 }
 
-INCLUDE_ASM("asm/ovl/effect_091/nonmatchings/effect_091_F4B4", func_801AF908);
+static s32 func_801AF908(EffectEntity *entity) {
+    EffectHandler handlers[3] = { func_801AF834, func_801AF8A0, func_801AF900 };
+
+    handlers[entity->pc](entity);
+    entity->unk024++;
+    if (entity->flags & EFFECT_FLAG_STOP) {
+        if (entity->wait != 0) {
+            return 0;
+        }
+        effectReleaseWait(entity);
+        return 2;
+    }
+    return 0;
+}
 
 static void func_801AF9A8(EffectEntity *entity) {
     EffectDrawScript *script = (EffectDrawScript *)entity;
@@ -40,10 +66,23 @@ static void func_801AF9A8(EffectEntity *entity) {
 
 INCLUDE_ASM("asm/ovl/effect_091/nonmatchings/effect_091_F4B4", func_801AFA04);
 
-void func_801AFA4C(void) {
+void func_801AFA4C(EffectEntity *entity) {
 }
 
-INCLUDE_ASM("asm/ovl/effect_091/nonmatchings/effect_091_F4B4", func_801AFA54);
+static s32 func_801AFA54(EffectEntity *entity) {
+    EffectHandler handlers[3] = { func_801AF9A8, func_801AFA04, func_801AFA4C };
+
+    handlers[entity->pc](entity);
+    entity->unk024++;
+    if (entity->flags & EFFECT_FLAG_STOP) {
+        if (entity->wait != 0) {
+            return 0;
+        }
+        effectReleaseWait(entity);
+        return 2;
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/ovl/effect_091/nonmatchings/effect_091_F4B4", func_801AFAF4);
 

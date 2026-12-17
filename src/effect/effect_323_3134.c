@@ -3,6 +3,7 @@
  * @brief Metsu
  */
 #include "common.h"
+#include "effect/effect_323_3134.h"
 
 INCLUDE_ASM("asm/ovl/effect_323/nonmatchings/effect_323_3134", func_801A3134);
 

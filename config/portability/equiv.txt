@@ -12,10 +12,13 @@ battle func_800BCA3C src/battle/bc_object11.c # 156 trials ran (44 skipped), 2 p
 battle func_800BCF6C src/battle/bc_object11.c # 28 trials ran (172 skipped), 13 paths, 100% of the instructions ran, 100% in 5 or more trials
 battle func_800C112C src/battle/bc_object12.c # 167 trials ran (33 skipped), 4 paths, 30% of the instructions ran, 19% in 5 or more trials
 battle func_800C15EC src/battle/bc_object12.c # 166 trials ran (34 skipped), 4 paths, 26% of the instructions ran, 19% in 5 or more trials
+battle func_800C2CBC src/battle/bc_object13.c # 199 trials ran, 51% of the instructions ran, 27% in 5 or more trials; with --trials 20000 all agree, 97% ran, 97% in 5 or more trials, and every instruction matches the original
+battle func_800CF630 src/battle/bc_object16.c # 126 trials ran (74 skipped), 70 paths, 79% of the instructions ran, 76% in 5 or more trials; with --trials 3000 all agree, 88% ran, 87% in 5 or more trials
 battle func_800D13CC src/battle/bc_object17.c # 121 trials ran (79 skipped), 7 paths, 45% of the instructions ran, 28% in 5 or more trials
 battle func_800D1700 src/battle/bc_object17.c # 200 trials ran, 3 paths, 94% of the instructions ran, 72% in 5 or more trials
 battle func_800D1A20 src/battle/bc_object17.c # 200 trials ran, 4 paths, 64% of the instructions ran, 17% in 5 or more trials
 battle func_800D5840 src/battle/bc_object18.c # 200 trials ran, 16 paths, 99% of the instructions ran, 71% in 5 or more trials
+battle func_800D636C src/battle/bc_object18.c # 200 trials ran, 7 paths, 60% of the instructions ran, 40% in 5 or more trials; with --trials 20000 all agree, 89% ran, 87% in 5 or more trials
 battle func_800DA778 src/battle/bc_object20.c # 192 trials ran (8 skipped), 9 paths, 89% of the instructions ran, 25% in 5 or more trials
 battle func_800DB1BC src/battle/bc_object20.c # 136 trials ran (64 skipped), 5 paths, 100% of the instructions ran, 57% in 5 or more trials
 battle func_800DBCBC src/battle/bc_object20.c # 200 trials ran, 5 paths, 86% of the instructions ran, 29% in 5 or more trials

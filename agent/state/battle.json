@@ -674,16 +674,25 @@
   "updated": "2026-12-01"
  },
  "asm/ovl/battle/nonmatchings/bc_object11/func_800BC060": {
-  "attempts": 4,
-  "best_diff": 90,
-  "model": "deepseek-v4.1-flash",
+  "attempts": 5,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": 90,
+    "date": "2026-12-17",
+    "status": "matched"
+   }
+  ],
+  "model": "fable",
   "notes": [
    "out of time before round 3",
    "The C is one-for-one with the asm in instruction count (214 each); what differs is register naming (flags/i land in s3/s4 the other way round) and the base gcc picks for the two loop induction pointers, so the same stores come out at positive offsets in the target and at negative offsets from a bias",
-   "out of time before round 2"
+   "out of time before round 2",
+   "Builds a matrix from the slot's matrix and the midpoint of two of its X/Z extents, projects ten points of a flat octagon-like fan scaled to half those extents, and gives up if the GTE flags show clipping or the fan faces away. Otherwise it writes a draw-tpage primitive, eight gouraud triangles coloured from the slot's colour word at the shared first point, and a closing draw-tpage primitive into the buffer at `head`, links them into the ordering table entry chosen by the first point's depth, and returns the address after the last primitive."
   ],
-  "status": "stuck",
-  "updated": "2026-12-10"
+  "status": "matched",
+  "updated": "2026-12-17"
  },
  "asm/ovl/battle/nonmatchings/bc_object11/func_800BC3B8": {
   "attempts": 1,
@@ -1112,16 +1121,25 @@
   "updated": "2026-12-10"
  },
  "asm/ovl/battle/nonmatchings/bc_object12/func_800C197C": {
-  "attempts": 3,
-  "best_diff": 89,
-  "model": "deepseek-v4.1-flash",
+  "attempts": 4,
+  "best_diff": 66,
+  "hint_rounds": [
+   {
+    "best_after": 66,
+    "best_before": 89,
+    "date": "2026-12-17",
+    "status": "skipped"
+   }
+  ],
+  "model": "fable",
   "notes": [
    "The 64 jump-table cases still match in behaviour but about a third of the instructions differ, mostly extra saved registers and load/scheduling order through every case (target saves six registers, the C needs seven). The portability findings are fixed by giving the callee definitions in bc_object11",
    "The prologue, switch dispatch and most case bodies now line up; the 232 remaining differences are register allocation and block placement, mainly the 0xA0 case's load order, gcc merging the shared \"+offset; store; return 0\" tails differently, and branch displacement drift (base 842 vs target 845 ins",
-   "The 0xA3 case is the only real difference left: the C caches D_800F1A5C in s0 and branches to the shared flag store, while the target reloads its %hi through v0 on both paths (target 845 instructions, C 843). The rest of the 89-instruction diff is branch-displacement drift plus the permuter's local-"
+   "The 0xA3 case is the only real difference left: the C caches D_800F1A5C in s0 and branches to the shared flag store, while the target reloads its %hi through v0 on both paths (target 845 instructions, C 843). The rest of the 89-instruction diff is branch-displacement drift plus the permuter's local-",
+   "for a person: blocked in round 2: Both ways forward need a change under config/, which I may not make. The weak equiv.py result comes from the default 200 trials rarely hitting any of the 64 switch cases, so passing the gate needs a baseline line in config/portability/equiv.txt. A real match needs the bc_object11/bc_object12 .rodata split in config/ff8.yaml changed and `make split`: the instructions already agree (845 vs 845, the 66 diff lines are relocation spelling only), but gcc's `.align 3` before the switch table makes battle.ovl 4 bytes too long, because the table sits at offset 0x19C of a .rodata that starts at 0x800995EC."
   ],
-  "status": "stuck",
-  "updated": "2026-12-10"
+  "status": "skipped",
+  "updated": "2026-12-17"
  },
  "asm/ovl/battle/nonmatchings/bc_object12/func_800C26B0": {
   "attempts": 1,
@@ -1164,15 +1182,32 @@
   "updated": "2026-11-29"
  },
  "asm/ovl/battle/nonmatchings/bc_object13/func_800C2CBC": {
-  "attempts": 1,
+  "attempts": 3,
   "best_diff": 4,
-  "model": "deepseek-v4.1-flash",
-  "notes": [
-   "All function instructions now match; the remaining diff is the two jump-table relocations, because maspsx binds the case label before the inserted mflo/div hazard nop, so the table's divide entry points one instruction early (one byte differs in the built overlay). I tried removing the stray NOP() a",
-   "C in permuter/func_800C2CBC/base.c matches every instruction; the one byte left is a jump-table entry for the 'acc /= val' case, which points one instruction early because maspsx places that case's label before the hazard nop it inserts after the preceding mult/mflo case. Needs a maspsx fix, which the loop does not make."
+  "hint_rounds": [
+   {
+    "best_after": 4,
+    "best_before": 4,
+    "date": "2026-12-17",
+    "status": "skipped"
+   },
+   {
+    "best_after": 4,
+    "best_before": 4,
+    "date": "2026-12-17",
+    "status": "nonmatching"
+   }
   ],
-  "status": "skipped",
-  "updated": "2026-12-02"
+  "model": "fable",
+  "notes": [
+   "C in permuter/func_800C2CBC/base.c matches every instruction; the one byte left is a jump-table entry for the 'acc /= val' case, which points one instruction early because maspsx places that case's label before the hazard nop it inserts after the preceding mult/mflo case. Needs a maspsx fix, which the loop does not make.",
+   "On the port's path: offered again so the near match can go in as a guarded NON_MATCHING block.",
+   "for a person: blocked in round 2: The default equiv.py run stays `weak` and no C change can alter that: the share of instructions reached depends only on the random script bytes the tool feeds the original, and most of them are opcodes below 0xC0 that end the trial at the first callback. Passing needs either a line for this function in config/portability/equiv.txt or a larger trial count in the driver, both of which are outside what I may touch. The match itself is unchanged: all 214 instructions match and one jump-table entry (the divide case) points one instruction early because of where maspsx puts its hazard nop.",
+   "Weak default equiv.py evidence only; a longer run agreed on every trial, so it is baselined and can be tried again.",
+   "Runs a bytecode script from the pointer it is given and returns the pointer where it stopped. Opcodes below 0xC0 go to the first callback (which ends the run when it returns non-zero); 0xC0 to 0xE3 fetch an operand (immediate, one of 16 local slots, or the second callback) and combine it into an accumulator; 0xE4 to 0xF3 clear the accumulator, store it to a local slot or through the third callback, or branch on its sign via func_800C2C44 / func_800C2C80."
+  ],
+  "status": "nonmatching",
+  "updated": "2026-12-17"
  },
  "asm/ovl/battle/nonmatchings/bc_object13/func_800C3014": {
   "attempts": 1,
@@ -1946,15 +1981,32 @@
   "updated": "2026-11-28"
  },
  "asm/ovl/battle/nonmatchings/bc_object16/func_800CF630": {
-  "attempts": 3,
+  "attempts": 5,
   "best_diff": 729,
-  "model": "deepseek-v4.1-flash",
+  "hint_rounds": [
+   {
+    "best_after": 729,
+    "best_before": 729,
+    "date": "2026-12-17",
+    "status": "skipped"
+   },
+   {
+    "best_after": 729,
+    "best_before": 729,
+    "date": "2026-12-17",
+    "status": "nonmatching"
+   }
+  ],
+  "model": "fable",
   "notes": [
    "out of time before round 2",
-   "out of time before round 3"
+   "out of time before round 3",
+   "for a person: blocked in round 2: The C agrees with the asm in every trial, but equiv.py's default 200-trial run stays `weak` (76% of the instructions in 5 or more trials, floor 80%), and no change to the C can move that figure because it measures how much of the original random states reach. Passing the gate needs a baseline line in config/portability/equiv.txt, which I may not touch: `battle func_800CF630 src/battle/bc_object16.c # 126 trials ran (74 skipped), 70 paths, 79% of the instructions ran, 76% in 5 or more trials; with --trials 3000 all agree, 88% ran, 87% in 5 or more trials`.",
+   "Weak default equiv.py evidence only; a longer run agreed on every trial, so it is baselined and can be tried again.",
+   "Builds the battle screen's 11-entry ordering table for the frame at the end of D_800FB458: it queues VRAM move packets that restore and save the screen area under each of the two records at scratch 0x48, draws those records through func_800CEDF8 (clipped against D_800FB420 when scratch 0x2E is set), adds six fixed move packets when scratch 0x21 is set, and calls func_800D60F4 and func_800CF418. It then stops the GPU's current list with BreakDraw (up to 500 tries) and, if that worked and D_800FB43C is not NULL, appends packets that put back the GPU's current texture window, draw mode, offset and area, and resumes with ContinueDraw."
   ],
-  "status": "stuck",
-  "updated": "2026-12-09"
+  "status": "nonmatching",
+  "updated": "2026-12-17"
  },
  "asm/ovl/battle/nonmatchings/bc_object17/func_800D05D0": {
   "attempts": 0,
@@ -2040,15 +2092,24 @@
   "updated": "2026-11-30"
  },
  "asm/ovl/battle/nonmatchings/bc_object17/func_800D0D54": {
-  "attempts": 3,
-  "best_diff": 77,
-  "model": "deepseek-v4.1-flash",
+  "attempts": 4,
+  "best_diff": 66,
+  "hint_rounds": [
+   {
+    "best_after": 66,
+    "best_before": 77,
+    "date": "2026-12-16",
+    "status": "skipped"
+   }
+  ],
+  "model": "fable",
   "notes": [
    "The C matches the control flow, calls, loads and stores, but gcc 2.7.2 assigns different registers than the original. The original keeps the `0x07CFFFFF` and `0x38100000` loop-invariant constants in s0/s3 and computes the icon draw-mode word (`0xE100041E | (code & 3) << 5`) inside the cell loop, whi",
-   "out of time before round 2"
+   "out of time before round 2",
+   "for a person: blocked in round 2: The equiv.py gate cannot be passed from the C side: the default run reports `weak` because its 200 random states rarely enter the cell loop (61% of the original's instructions ran), and that coverage depends only on the original and the seed. Passing needs either a byte match or a line for this function in config/portability/equiv.txt, and config/ is off limits to me, so a person has to decide. The match itself is stuck at 66: the two constants 0x07CFFFFF and 0x38100000 should sit in s0/s3 with x in t4, but gcc ties x or y to arg1's s0."
   ],
-  "status": "stuck",
-  "updated": "2026-12-10"
+  "status": "skipped",
+  "updated": "2026-12-16"
  },
  "asm/ovl/battle/nonmatchings/bc_object17/func_800D0EF8": {
   "attempts": 1,
@@ -2232,15 +2293,24 @@
   "updated": "2026-12-02"
  },
  "asm/ovl/battle/nonmatchings/bc_object17/func_800D2A48": {
-  "attempts": 3,
+  "attempts": 4,
   "best_diff": 160,
-  "model": "deepseek-v4.1-flash",
+  "hint_rounds": [
+   {
+    "best_after": 160,
+    "best_before": 160,
+    "date": "2026-12-16",
+    "status": "nonmatching"
+   }
+  ],
+  "model": "fable",
   "notes": [
    "The original reaches the scratchpad as $gp+offset, which this toolchain cannot emit from C, so the reconstructed base lives in a callee-saved register (s1) instead; that shifts every later register allocation by one (arg0 s3->s4, arg1 s5->s6, prim stays s0) and adds the lui/ori setup, so the whole b",
-   "This is a $gp scratchpad function, so the match cannot reach 0; the C reproduces the two band draws, colour restore, packet construction and list insertion. equiv.py agrees on 103/112 trials, and the remaining low-address byte differences come from addPrimFast's uninitialised merge operand (the orig"
+   "This is a $gp scratchpad function, so the match cannot reach 0; the C reproduces the two band draws, colour restore, packet construction and list insertion. equiv.py agrees on 103/112 trials, and the remaining low-address byte differences come from addPrimFast's uninitialised merge operand (the orig",
+   "Builds draw packets for one record in two horizontal bands of a 15-pixel-high row, x 0x7A to 0xDA and x 0xDA to 0x138, clipping each band by the record's fields at 0x46 and 0x44 and calling func_800D22C8, func_800D2424 and func_800D26C4 to fill them. For the second band it temporarily replaces the scratchpad colour word with a shade from a scratchpad counter when func_800D4110() equals the record's field 0x48, and when the scratchpad byte at 0x21 is zero it links two five-word packets with code words 0x01000000 and 0x80000000 into the list before the final func_800CEFA0 call."
   ],
-  "status": "stuck",
-  "updated": "2026-12-09"
+  "status": "nonmatching",
+  "updated": "2026-12-16"
  },
  "asm/ovl/battle/nonmatchings/bc_object17/func_800D2DD4": {
   "attempts": 1,
@@ -2335,15 +2405,25 @@
   "updated": "2026-11-28"
  },
  "asm/ovl/battle/nonmatchings/bc_object18/func_800D3D4C": {
-  "attempts": 2,
-  "best_diff": 0,
-  "model": "deepseek-v4.1-flash",
+  "attempts": 3,
+  "best_diff": 3,
+  "hint_rounds": [
+   {
+    "best_after": 3,
+    "best_before": 0,
+    "date": "2026-12-17",
+    "status": "nonmatching"
+   }
+  ],
+  "model": "fable",
   "notes": [
    "out of time before round 2",
-   "Near match (3 instructions, induction-pointer offset) in permuter/func_800D3D4C/base_w.c, but the target passes the fifth argument of func_800A5F24 as an untruncated int (and with -129), while func_800A5F24 is defined in bc_object3.c with a u16 parameter; making it s32 breaks bc_object3. A match needs a person to decide how that call is declared."
+   "Near match (3 instructions, induction-pointer offset) in permuter/func_800D3D4C/base_w.c, but the target passes the fifth argument of func_800A5F24 as an untruncated int (and with -129), while func_800A5F24 is defined in bc_object3.c with a u16 parameter; making it s32 breaks bc_object3. A match needs a person to decide how that call is declared.",
+   "On the port's path: offered again so the near match can go in as a guarded NON_MATCHING block.",
+   "Walks the 12-byte records of the D_80102E40 table, up to the count in D_80102E70 (re-read every pass), and calls func_800A5F24 for each with (arg1 ? index : 0, arg0, byte at +0, byte at +1, halfword at +2 with bit 0x80 cleared). It then calls func_800D3D10, which resets the count to zero."
   ],
-  "status": "skipped",
-  "updated": "2026-12-02"
+  "status": "nonmatching",
+  "updated": "2026-12-17"
  },
  "asm/ovl/battle/nonmatchings/bc_object18/func_800D3EE8": {
   "attempts": 1,
@@ -2434,15 +2514,24 @@
   "updated": "2026-11-30"
  },
  "asm/ovl/battle/nonmatchings/bc_object18/func_800D475C": {
-  "attempts": 3,
+  "attempts": 4,
   "best_diff": 615,
-  "model": "deepseek-v4.1-flash",
+  "hint_rounds": [
+   {
+    "best_after": null,
+    "best_before": 615,
+    "date": "2026-12-17",
+    "status": "skipped"
+   }
+  ],
+  "model": "fable",
   "notes": [
    "It is a $gp scratchpad function, so the C reaches the same bytes through getScratchAddr(0xE4) and cannot reproduce $gp-relative addressing; the C reproduces the whole 25-state switch, all 78 call sites in order and every store, but the scratch base lives in a callee-saved register, so register alloc",
-   "out of time before round 2"
+   "out of time before round 2",
+   "for a person: blocked in round 2: The `weak` result cannot be fixed from `src/` or `include/`, so the working tree is unchanged this round. A person has to read the block and add this line to `config/portability/equiv.txt`, which I may not touch: `battle func_800D475C src/battle/bc_object18.c # 200 trials ran, 9 paths, 23% of the instructions ran, 23% in 5 or more trials; with --trials 20000 all agree, 49% ran, 34% in 5 or more trials`."
   ],
-  "status": "stuck",
-  "updated": "2026-12-09"
+  "status": "skipped",
+  "updated": "2026-12-17"
  },
  "asm/ovl/battle/nonmatchings/bc_object18/func_800D5580": {
   "attempts": 1,
@@ -2564,15 +2653,32 @@
   "updated": "2026-11-28"
  },
  "asm/ovl/battle/nonmatchings/bc_object18/func_800D636C": {
-  "attempts": 3,
+  "attempts": 5,
   "best_diff": 107,
-  "model": "deepseek-v4.1-flash",
+  "hint_rounds": [
+   {
+    "best_after": 107,
+    "best_before": 107,
+    "date": "2026-12-16",
+    "status": "skipped"
+   },
+   {
+    "best_after": 107,
+    "best_before": 107,
+    "date": "2026-12-16",
+    "status": "nonmatching"
+   }
+  ],
+  "model": "fable",
   "notes": [
    "The diff cannot reach 0 because every scratchpad access is $gp-relative in the original (lbu/lhu/sb at 0x12, 0x14, 0x1C, 0x20, 0x21, 0x2B, 0x2D off $gp) while the C materializes 0x1F800390 through getScratchAddr(0xE4); the rest of the difference is register allocation/scheduling plus one extra `sw z",
-   "Every scratchpad access is $gp-relative in the original (0x12, 0x14, 0x1C, 0x20, 0x21, 0x2B, 0x2D off $gp), which C cannot produce through getScratchAddr(0xE4), so the 107-instruction diff is register allocation, scheduling and the scratchpad base; the C follows every asm path, call and store, and e"
+   "Every scratchpad access is $gp-relative in the original (0x12, 0x14, 0x1C, 0x20, 0x21, 0x2B, 0x2D off $gp), which C cannot produce through getScratchAddr(0xE4), so the 107-instruction diff is register allocation, scheduling and the scratchpad base; the C follows every asm path, call and store, and e",
+   "for a person: blocked in round 2: The equiv.py gate cannot pass without a line in config/portability/equiv.txt, which I am not allowed to touch. The default 200-trial run reports \"weak ... 200/200 trials agree, 7 paths, 60% of the original's instructions ran, 40% in 5 or more trials (the floor is 80%)\"; that coverage is measured on the original asm (the 8 switch cases sit behind the step value), so no change to the C can raise it. With `--trials 20000` (seeds 1, 7 and 1000) it reports ok: 20000/20000 agree, 14 paths, 89% ran, 87% in 5 or more trials. A person has to decide whether to add: `battle func_800D636C src/battle/bc_object18.c # 200 trials ran, 7 paths, 60% of the instructions ran, 40% in 5 or more trials`. No match was attempted because every scratchpad access is $gp-relative; best_diff is the earlier attempt's figure.",
+   "Weak default equiv.py evidence (the switch cases sit behind the step value); a 20000-trial run agreed on every trial with 87% coverage, so it is baselined and can be tried again.",
+   "A per-frame step handler that func_800D674C registers through func_800D5C28 with index 2. It returns at once if func_800DD238 is non-zero, and unregisters itself (scratch byte 0x2D set to 4, 0x2B to -1, bit 4 of 0x1C cleared) if func_800D40EC no longer equals the signed byte at D_801032A0+4 or is negative. Otherwise it switches on the first word of D_801032A0 as a step number 0 to 7: step 0 opens something through func_800DC75C or func_800DC8B8 using the bytes of a BattleCommand, step 1 reads func_800DB280 and the scratch halfwords at 0x12/0x14 to move to step 2 or 5 or to back out, and the later steps queue an entry with func_800D3E58, call the func_800D5D08/5D84/5DD8 helpers and advance the step."
   ],
-  "status": "stuck",
-  "updated": "2026-12-10"
+  "status": "nonmatching",
+  "updated": "2026-12-16"
  },
  "asm/ovl/battle/nonmatchings/bc_object18/func_800D674C": {
   "attempts": 1,
@@ -2839,15 +2945,24 @@
   "updated": "2026-11-29"
  },
  "asm/ovl/battle/nonmatchings/bc_object20/func_800DAA30": {
-  "attempts": 4,
-  "best_diff": 87,
-  "model": "deepseek-v4.1-flash",
+  "attempts": 5,
+  "best_diff": 150,
+  "hint_rounds": [
+   {
+    "best_after": 150,
+    "best_before": 87,
+    "date": "2026-12-16",
+    "status": "nonmatching"
+   }
+  ],
+  "model": "fable",
   "notes": [
    "out of time before round 2",
-   "out of time before round 2"
+   "out of time before round 2",
+   "It asks func_800DC9E4 for the position and projected point of each slot in the arg0 bit mask, averages the positions of the slots whose projected vz is negative, rotates two points 0x80 either side of that average on x, and turns the normalised difference into an angle stored in D_80103062 and a value of 0, 3, 4 or 5 stored in D_80103060. It then sets the seven 4-byte link records at offset 0x24 of the current func_800DA60C buffer to -1, rebuilds them with three func_800DA778 passes keyed on the projected vx (odd value) or vz (even value), and stores the last index of the resulting chain at offset 0x23."
   ],
-  "status": "stuck",
-  "updated": "2026-12-10"
+  "status": "nonmatching",
+  "updated": "2026-12-16"
  },
  "asm/ovl/battle/nonmatchings/bc_object20/func_800DADB4": {
   "attempts": 2,
@@ -3264,7 +3379,7 @@
   "updated": "2026-12-16"
  },
  "asm/ovl/battle/nonmatchings/bc_object6/func_800ACF84": {
-  "attempts": 4,
+  "attempts": 5,
   "best_diff": 84,
   "hint_rounds": [
    {
@@ -3278,16 +3393,23 @@
     "best_before": 0,
     "date": "2026-12-15",
     "status": "stuck"
+   },
+   {
+    "best_after": 84,
+    "best_before": 84,
+    "date": "2026-12-17",
+    "status": "skipped"
    }
   ],
-  "model": "opus",
+  "model": "fable",
   "notes": [
    "The function now matches, but the three lint errors remain: bc_object6.c still declares func_800B0754, func_800B1C3C and func_800B1C68 itself. Including bc_object9.h makes the battle overlay mismatch in func_800ADC48 (the u16 prototype of func_800B0F7C adds an andi there; four rewrites of that statement did not rematch) and adds 7 warnings in older functions, so I left the file-scope prototypes in with a comment.",
    "Not stuck. The four -Wreturn-type findings are in older functions (func_8009B270, func_8009B390, func_800B0F9C, func_800B1050) that the original binary really does leave without setting a return value: the two loops fall out with no result when nothing is found, and the two switches have no default path. I added a comment saying so on each flagged line instead of changing the code.",
-   "The match is where the last round left it: the instructions are the same, but 84 registers are swapped (arg0 s0/s1, the AI-section pointers s2/s3/s4, the entity pointer s1/s2). This round I fixed the lint error and did not try for the match again. equiv.py still reports a difference, and C cannot remove it (see notes)."
+   "The match is where the last round left it: the instructions are the same, but 84 registers are swapped (arg0 s0/s1, the AI-section pointers s2/s3/s4, the entity pointer s1/s2). This round I fixed the lint error and did not try for the match again. equiv.py still reports a difference, and C cannot remove it (see notes).",
+   "for a person: blocked in round 1: The C is complete and in src/ in the guarded NON_MATCHING form, but equiv.py reports DIFF (166/178 trials agree) and no C can remove it. When arg0 < 3 and arg1 is 0, 1 or 4, the original passes func_800AB9B4 values built from $s0, $s3, $s4 and $s5, which it only sets when arg0 >= 3, so it reads whatever the caller left there. All 12 differing trials are this case. The 84 differing instructions are register choice only (arg0 in s0 instead of s1, the three AI-section pointers and the entity pointer permuted). A person has to decide: accept the difference in config/portability/equiv.txt (it is also `weak`: \"30% of the original's instructions ran, 20% in 5 or more trials\"), or allow a cast-only pointer for a further match attempt. The allocator dump suggests the original reuses one pointer for the AI offset base, the entity at D_800ED148 + arg0 * 0xD0 and D_800ED148 itself; one trial of that shape with a cast-only pointer made the diff worse (108) and still left arg0 in s0, so I dropped it."
   ],
-  "status": "stuck",
-  "updated": "2026-12-15"
+  "status": "skipped",
+  "updated": "2026-12-17"
  },
  "asm/ovl/battle/nonmatchings/bc_object7/func_800AFB5C": {
   "attempts": 1,
