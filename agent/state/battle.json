@@ -1182,7 +1182,7 @@
   "updated": "2026-11-29"
  },
  "asm/ovl/battle/nonmatchings/bc_object13/func_800C2CBC": {
-  "attempts": 2,
+  "attempts": 3,
   "best_diff": 4,
   "hint_rounds": [
    {
@@ -1190,17 +1190,23 @@
     "best_before": 4,
     "date": "2026-12-17",
     "status": "skipped"
+   },
+   {
+    "best_after": 4,
+    "best_before": 4,
+    "date": "2026-12-17",
+    "status": "nonmatching"
    }
   ],
   "model": "fable",
   "notes": [
-   "All function instructions now match; the remaining diff is the two jump-table relocations, because maspsx binds the case label before the inserted mflo/div hazard nop, so the table's divide entry points one instruction early (one byte differs in the built overlay). I tried removing the stray NOP() a",
    "C in permuter/func_800C2CBC/base.c matches every instruction; the one byte left is a jump-table entry for the 'acc /= val' case, which points one instruction early because maspsx places that case's label before the hazard nop it inserts after the preceding mult/mflo case. Needs a maspsx fix, which the loop does not make.",
    "On the port's path: offered again so the near match can go in as a guarded NON_MATCHING block.",
    "for a person: blocked in round 2: The default equiv.py run stays `weak` and no C change can alter that: the share of instructions reached depends only on the random script bytes the tool feeds the original, and most of them are opcodes below 0xC0 that end the trial at the first callback. Passing needs either a line for this function in config/portability/equiv.txt or a larger trial count in the driver, both of which are outside what I may touch. The match itself is unchanged: all 214 instructions match and one jump-table entry (the divide case) points one instruction early because of where maspsx puts its hazard nop.",
-   "Weak default equiv.py evidence only; a longer run agreed on every trial, so it is baselined and can be tried again."
+   "Weak default equiv.py evidence only; a longer run agreed on every trial, so it is baselined and can be tried again.",
+   "Runs a bytecode script from the pointer it is given and returns the pointer where it stopped. Opcodes below 0xC0 go to the first callback (which ends the run when it returns non-zero); 0xC0 to 0xE3 fetch an operand (immediate, one of 16 local slots, or the second callback) and combine it into an accumulator; 0xE4 to 0xF3 clear the accumulator, store it to a local slot or through the third callback, or branch on its sign via func_800C2C44 / func_800C2C80."
   ],
-  "status": "stuck",
+  "status": "nonmatching",
   "updated": "2026-12-17"
  },
  "asm/ovl/battle/nonmatchings/bc_object13/func_800C3014": {
