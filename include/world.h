@@ -128,9 +128,12 @@ typedef struct {
     /* 0x10 */ s8 marker;           /**< Scan terminator / type byte. */
     /* 0x11 */ u8 pad11;
     /* 0x12 */ s8 lookupIdx;        /**< Index into D_800DDB00 when >= 0. */
-    /* 0x13 */ u8 pad13;
+    /* 0x13 */ s8 unk13;
     /* 0x14 */ SVECTOR vec;         /**< First 8 bytes of the tail — vy/vz used by func_800BDxxx perturb-and-emit helpers. */
-    /* 0x1C */ u8 tail[0x0C];       /**< Remaining 12 bytes of the tail. */
+    /* 0x1C */ s16 unk1C;
+    /* 0x1E */ s16 unk1E;
+    /* 0x20 */ s16 unk20;
+    /* 0x22 */ u8 pad22[6];
 } SlotEntry; /* 0x28 = 40 bytes */
 
 /**
@@ -202,7 +205,7 @@ extern s32 D_800C4D2C;
 extern s32 D_800C4D40;
 extern s32 D_800C4D44;
 extern s32 D_800C4D58;
-extern s32 D_800C4D70;
+extern CmdDesc *D_800C4D70;
 extern s32 D_800C4D98;
 extern s32 D_800C4DA0;        /* = Entry12.val0 >> 1 (set by collectActiveKeyEntries) */
 extern s32 D_800C4DA4;        /* = Entry12.val1 >> 1 (set by collectActiveKeyEntries) */
@@ -228,6 +231,7 @@ extern s32 D_800C5C38;
 extern s32 D_800C5C3C;
 extern s32 D_800C5C40;
 extern s32 D_800C5D54;
+extern s32 D_800C5D68;
 /**
  * @brief Pointer to the dialogue/action table buffer.
  *
@@ -359,6 +363,7 @@ extern WorldXform     D_800D2390;        /**< World-transform record (16 bytes).
 extern WorldPos       D_800D23C0;        /**< Composed camera/world position output. */
 extern u8             D_800D2440;        /**< Scatter key (5 bits). */
 extern SlotEntry      D_800DBFB8[];       /**< Battle/world slot table (stride 0x28). */
+extern VECTOR D_800DBF48;
 
 /**
  * @brief Struct view over @c D_800D23D8 (world-state flag buffer).
