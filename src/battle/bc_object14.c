@@ -547,7 +547,42 @@ void func_800C550C(BattleEffectSlot *arg0, s32 arg1, s32 arg2) {
     func_800BB140(&vec, node->unk1 + offset, node->unk2 + half);
 }
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object14", func_800C561C);
+void func_800C561C(BattleEffectSlot *arg0, s32 arg1, s32 arg2) {
+    SVECTOR vec;
+    func_800C5758_arg0 *unk84;
+    func_800C550C_unk0 *node;
+    u16 mask;
+    s32 group;
+    s32 offset;
+    s32 half;
+    s32 i;
+
+    unk84 = (func_800C5758_arg0 *)arg0->unk084;
+    if (unk84->unk30 == NULL || unk84->unk30[arg1] == 0) {
+        return;
+    }
+    node = (func_800C550C_unk0 *)((u8 *)unk84->unk30 + unk84->unk30[arg1]);
+    mask = unk84->unk2;
+    group = node->unk0;
+    for (i = 0; i < FUNC_800C550C_MASK_BITS; i++) {
+        if ((mask >> i) & 1) {
+            if (--group == -1) {
+                group = i;
+                break;
+            }
+        }
+    }
+    offset = group / 2 * FUNC_800C550C_UNK_40 + FUNC_800C550C_UNK_280;
+    half = (group & 1) << 7;
+    vec.vx = node->unk1 + offset;
+    vec.vy = node->unk2 + half;
+    vec.vz = node->unk3;
+    vec.pad = node->unk4;
+    func_800BB140(&vec, vec.vx, vec.vy - arg2);
+    vec.pad = arg2;
+    vec.vy -= arg2;
+    func_800BB140(&vec, vec.vx, node->unk2 + half + node->unk4 - arg2);
+}
 
 void func_800C5758(BattleEffectSlot *arg0, s32 arg1) {
     func_800C5758_arg0 *unk84 = (func_800C5758_arg0 *)arg0->unk084;
