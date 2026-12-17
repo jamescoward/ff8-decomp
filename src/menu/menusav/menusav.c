@@ -32,6 +32,11 @@
 #include "ui/window.h"
 #endif
 
+#define BCD_DIGIT_MAX 9
+#define FUNC_801EB458_DIGITS 4
+#define FUNC_801EB458_SPLIT_THRESHOLD 165 // a random byte at or above this splits the value randomly
+#define FUNC_801EB458_SCALE_BASE 128 // the value is scaled by 128 to 255 out of 256
+
 extern u8 g_chocoboWorldChanged;
 extern u8 D_801EC300;
 extern u8 D_801EC301;
@@ -389,6 +394,7 @@ static void func_801E73E8(void);
 static void func_801E7408(void);
 void func_801F728C(s32, s32);
 static s32 GetHeaderSize(void);
+static s32 func_801EB458(u8 arg0);
 static MemoryCardFileHeader *GetSaveErrorHeader(void);
 static void func_801E283C(void);
 static void LoadInitOut(void);
@@ -4427,7 +4433,55 @@ s32 func_801EB408(s32 a0, s32 a1) {
     return func_801EB1DC(a0_new + v0);
 }
 
-INCLUDE_ASM("asm/ovl/menusav/nonmatchings/menusav", func_801EB458); /* 0x120 */
+// arg0 and the result are packed BCD, one decimal digit per nibble.
+static s32 func_801EB458(u8 arg0) {
+    s32 value;
+    s32 result;
+    u32 rand_val;
+    s32 i;
+    s32 clamped;
+    s32 temp;
+    s32 base;
+    s32 digit;
+
+    value = (arg0 >> 4) * 10 + (arg0 & 0xF);
+    result = 0;
+    rand_val = func_801EB0B8() & 0xFF;
+    if (rand_val >= FUNC_801EB458_SPLIT_THRESHOLD) {
+        for (i = 0; i < FUNC_801EB458_DIGITS; i++) {
+            clamped = value;
+            if (value >= BCD_DIGIT_MAX) {
+                clamped = BCD_DIGIT_MAX;
+            }
+            result <<= 4;
+            temp = ((clamped + 1) * (func_801EB0B8() & 0xFF)) >> 8;
+            value -= temp;
+            result += temp;
+        }
+    } else {
+        rand_val = func_801EB0B8() & 0xFF;
+        value = value * ((rand_val >> 1) + FUNC_801EB458_SCALE_BASE);
+        value >>= 8;
+        base = value >> 2;
+        value &= 3;
+        for (i = 0; i < FUNC_801EB458_DIGITS; i++) {
+            result <<= 4;
+            digit = base;
+            if (value > 0) {
+                value -= 1;
+                digit += 1;
+            }
+            if (digit > BCD_DIGIT_MAX) {
+                digit = BCD_DIGIT_MAX;
+            }
+            result += digit;
+        }
+    }
+    if (result == 0) {
+        result = 1;
+    }
+    return result;
+}
 
 /**
  * @brief Find a unique coordinate pair by repeated random sampling.
