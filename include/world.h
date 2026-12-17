@@ -473,7 +473,11 @@ typedef struct {
     /** 0x18 */ s16 unk18;
     /** 0x1A */ s16 yaw;
     /** 0x1C */ s16 pitch;
-    /** 0x1E */ u8 pad1E[0x0E];
+    /** 0x1E */ u8 pad1E[0x02];
+    /** 0x20 */ s32 unk20;
+    /** 0x24 */ s32 unk24;
+    /** 0x28 */ u16 unk28;
+    /** 0x2A */ u16 unk2A;
     /** 0x2C */ s16 unk2C;
     /** 0x2E */ s8 targetIdx;
     /** 0x2F */ s8 status;
@@ -489,12 +493,17 @@ typedef struct {
  * @c unk1F (signed phase byte read by @c func_800B674C).
  */
 typedef struct {
-    /* 0x00 */ u8 pad00[2];
+    /* 0x00 */ u8 unk00;
+    /* 0x01 */ u8 unk01;
     /* 0x02 */ s8 unk02;            /**< Signed counter / clamp value. */
     /* 0x03 */ u8 unk03;            /**< Byte counter (range-checked against 1..2). */
-    /* 0x04 */ u8 pad04[0x14];
+    /* 0x04 */ u32 unk04;
+    /* 0x08 */ u32 unk08;
+    /* 0x0C */ u8 *unk0C;
+    /* 0x10 */ s32 unk10;
+    /* 0x14 */ s32 unk14;
     /* 0x18 */ TrackEntry *unk18;
-    /* 0x1C */ u8 pad1C[2];
+    /* 0x1C */ s16 unk1C;
     /* 0x1E */ s8 flag1E;           /**< -1 disables actor; otherwise active. */
     /* 0x1F */ s8 unk1F;            /**< Signed phase byte (-1, 0, 1). */
     /* 0x20 */ u32 unk20;
@@ -520,6 +529,8 @@ typedef struct {
 #define KEYFRAME_NODE_UNK4_3 3
 
 extern ActorRecord D_800DD6A8[];
+extern TrackEntry D_800DD6F0[];
+extern u8 *D_800C9E74;
 extern KeyframeNode *D_800C5D58;
 extern KeyframeNode *D_800C9878;
 

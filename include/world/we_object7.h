@@ -21,6 +21,7 @@ extern s32 D_800DCAD8;
  * Caller-local prototypes. */
 
 extern s32  func_800B4AA0(void);
+extern s32  func_800B7080(s32 idx, s32 count);
 extern void func_800B56A0(void);
 extern void func_800B7240(s32 v);
 extern void func_800B881C(void);
