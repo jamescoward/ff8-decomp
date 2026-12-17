@@ -605,7 +605,9 @@ def sync_types(old, texts, effect, dst_path, rename, declared):
     while pending:
         block = pending.pop()
         for word in sorted(type_words(block)):
-            if word in seen or word in declared or word in KEYWORDS:
+            # A type already in scope isn't skipped: in an overlay at the source's own
+            # addresses it is the very type to bring up to date.
+            if word in seen or word in KEYWORDS:
                 continue
             seen.add(word)
             found = find_typedef(word, texts)
