@@ -527,7 +527,56 @@ void func_800B164C(SceneState *arg0, Slot *arg1, u8 *arg2, VECTOR *arg3) {
     D_800C4D28 = arg1->unk6C.bytes.unk6E;
 }
 
-INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object6", func_800B18B8);
+void func_800B18B8(u8 *arg0, VECTOR *arg1, SVECTOR *arg2) {
+    SlotEntry *slot;
+    if (D_800C5C18 >= 0) {
+        slot = &D_800DBFB8[D_800C5C18];
+        func_800BC544(arg1, &slot->position);
+        slot->vec = arg2[1];
+    }
+    if (D_800C5C1C >= 0) {
+        if (D_800C4D38 == VEHICLE_CHOCOBO && D_800C5BFC == 0) {
+            slot = &D_800DBFB8[D_800C5C1C];
+            func_800BC544(arg1, &slot->position);
+            slot->vec = arg2[1];
+        }
+    }
+    if (D_800C5C20 >= 0) {
+        if (D_800C5BFC == 0) {
+            slot = &D_800DBFB8[D_800C5C20];
+            func_800BC544(arg1, &slot->position);
+            slot->vec = arg2[1];
+        }
+    }
+    if (D_800C5C28 >= 0) {
+        if ((D_800C4D38 >= VEHICLE_CAR && D_800C4D38 <= VEHICLE_UNK28) || D_800C4D38 == VEHICLE_UNK84) {
+            slot = &D_800DBFB8[D_800C5C28];
+            func_800BC544(arg1, &slot->position);
+            slot->vec = arg2[1];
+        }
+    }
+    if (D_800C5C24 >= 0) {
+        if (D_800C4D38 == VEHICLE_RAGNAROK) {
+            slot = &D_800DBFB8[D_800C5C24];
+            func_800BC544(arg1, &slot->position);
+            slot->vec = arg2[1];
+        }
+    }
+    if (D_800C5C2C >= 0) {
+        if (D_800C4D38 == VEHICLE_BALAMB_GARDEN) {
+            slot = &D_800DBFB8[D_800C5C2C];
+            func_800BC544(arg1, &slot->position);
+            slot->vec = arg2[1];
+        }
+    }
+    if (D_800C5C30 >= 0) {
+        if (D_800C4D38 == VEHICLE_BALAMB_GARDEN) {
+            slot = &D_800DBFB8[D_800C5C30];
+            func_800BC544(arg1, &slot->position);
+            slot->vec = arg2[1];
+        }
+    }
+}
 
 INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object6", func_800B1BCC);
 
