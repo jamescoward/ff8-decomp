@@ -3,8 +3,12 @@
  * @brief Antidote
  */
 #include "common.h"
+#include "battle.h"
+#include "effect/effect_294_2FA0.h"
 
-INCLUDE_ASM("asm/ovl/effect_294/nonmatchings/effect_294", func_801A0000);
+static void func_801A0000(s32 arg0) {
+    func_801A31E8(arg0);
+}
 
 INCLUDE_ASM("asm/ovl/effect_294/nonmatchings/effect_294", func_801A0020);
 

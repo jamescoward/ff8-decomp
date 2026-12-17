@@ -8,6 +8,12 @@
 #include "effect/lib/entity.h"
 #include "effect/lib/tables.h"
 
+void func_801A9368(EffectEntity *entity);
+
+static void func_801A9320(EffectEntity *entity);
+
+void func_801A92C4(EffectEntity *entity);
+
 s32 func_801A9370(EffectEntity *entity);
 
 s32 func_801A9084(EffectEntity *entity);
@@ -28,10 +34,23 @@ static void func_801A9320(EffectEntity *entity) {
     }
 }
 
-void func_801A9368(void) {
+void func_801A9368(EffectEntity *entity) {
 }
 
-INCLUDE_ASM("asm/ovl/effect_043/nonmatchings/effect_043_8DDC", func_801A9370);
+s32 func_801A9370(EffectEntity *entity) {
+    EffectHandler handlers[3] = { func_801A92C4, func_801A9320, func_801A9368 };
+
+    handlers[entity->pc](entity);
+    entity->unk024++;
+    if (entity->flags & EFFECT_FLAG_STOP) {
+        if (entity->wait != 0) {
+            return 0;
+        }
+        effectReleaseWait(entity);
+        return 2;
+    }
+    return 0;
+}
 
 static void func_801A9410(EffectEntity *entity) {
     effectStartChildScript(entity, func_801A9370, &D_801AAC84, 0, 0x2D, 0);

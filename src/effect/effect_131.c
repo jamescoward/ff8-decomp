@@ -3,5 +3,9 @@
  * @brief Bad Breath
  */
 #include "common.h"
+#include "battle.h"
+#include "effect/effect_131_0F9C.h"
 
-INCLUDE_ASM("asm/ovl/effect_131/nonmatchings/effect_131", func_801A0000);
+static void func_801A0000(s32 arg0) {
+    func_801A2A48(arg0);
+}

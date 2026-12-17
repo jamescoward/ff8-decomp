@@ -1,4 +1,5 @@
 #include "common.h"
+#include "effect/effect_319_2F58.h"
 
 INCLUDE_ASM("asm/ovl/effect_319/nonmatchings/effect_319_2F58", func_801A2F58);
 

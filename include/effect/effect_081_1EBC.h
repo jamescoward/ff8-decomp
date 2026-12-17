@@ -4,6 +4,7 @@
 #include "common.h"
 #include "effect/lib/emit.h"
 #include "effect/lib/particle.h"
+#include "effect.h"
 
 typedef struct {
     /** 0x00 */ s32 *unk0;
@@ -27,5 +28,9 @@ typedef struct {
 } func_801A4EC0_arg0; /* 0x68 */
 
 EffectTri *func_801A4EC0(func_801A4EC0_arg0 *arg0, u32 *arg1, s32 arg2, EffectTri *arg3);
+
+extern s32 D_801D6390;
+
+s32 func_801A2524(EffectEntity *entity);
 
 #endif /* EFFECT_EFFECT_081_1EBC_H */

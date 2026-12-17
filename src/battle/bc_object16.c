@@ -14,13 +14,15 @@
 #include "ui/text.h"
 #include "ui/window.h"
 #include "snd_sfx.h"
+#include "battle_results/display.h"
+#include "battle/bc_object18.h"
 
 void func_800A5454(void);
 
 extern u8 D_800FB428[];
 extern u8 D_800FB434[];
 extern u8 D_800FB438[];
-extern u8 D_800FB43C[];
+extern DRAWENV *D_800FB43C;
 extern u8 D_800FB444[];
 extern u8 D_800FB448[];
 extern u8 D_800F1B80[];
@@ -30,6 +32,10 @@ extern u8 D_800FB408[];
 u32 func_8009A2E0(void);
 void func_800D5E48(void);
 void func_800CF0B0(s32 arg0, RECT *arg1, RECT *arg2);
+
+extern u32 D_800FB458[];
+extern u32 *D_80102C58;
+extern u32 *D_80102C5C;
 
 #define FUNC_800CED0C_FLAG_10 0x10
 #define FUNC_800CF1C0_UNK_1000 4096
@@ -50,7 +56,7 @@ void func_800CF0B0(s32 arg0, RECT *arg1, RECT *arg2);
 static s32 func_800CC360(ParticleEntry *p);
 static s32 func_800CD1C0(ParticleEntry *p);
 static s32 func_800CDB94(ParticleEntry *p);
-static u8 *func_800CF418(u32 *arg0, u8 *arg1, s32 arg2, s32 arg3);
+static DR_TWIN *func_800CF418(u32 *arg0, DR_TWIN *arg1, s32 arg2, s32 arg3);
 
 typedef struct {
     /** 0x00 */ u8 pad0[0x1E];
@@ -105,6 +111,54 @@ typedef struct {
     /** 0x1C */ s16 unk1C;
     /** 0x1E */ u16 unk1E;
 } func_800CF38C_scratch;
+
+typedef union {
+    u32 word;
+    struct {
+        /** 0x00 */ u8 unk0;
+        /** 0x01 */ u8 unk1;
+        /** 0x02 */ u8 unk2;
+        /** 0x03 */ u8 unk3;
+    } bytes;
+} func_800CF630_unk10;
+
+typedef struct {
+    /** 0x00 */ s32 unk0;
+    /** 0x04 */ s32 unk4;
+    /** 0x08 */ s32 unk8;
+    /** 0x0C */ s16 unkC;
+    /** 0x0E */ s16 unkE;
+    /** 0x10 */ func_800CF630_unk10 unk10;
+} func_800CF630_unk48;
+
+typedef struct {
+    /** 0x00 */ u8 pad0[4];
+    /** 0x04 */ u16 unk4;
+    /** 0x06 */ u16 unk6;
+    /** 0x08 */ u32 unk8;
+    /** 0x0C */ u32 unkC;
+    /** 0x10 */ u8 pad10[0xE];
+    /** 0x1E */ u16 unk1E;
+    /** 0x20 */ u8 pad20;
+    /** 0x21 */ u8 unk21;
+    /** 0x22 */ u8 unk22;
+    /** 0x23 */ u8 pad23[0xB];
+    /** 0x2E */ u8 unk2E;
+    /** 0x2F */ u8 pad2F[0x15];
+    /** 0x44 */ u16 unk44;
+    /** 0x46 */ u16 unk46;
+    /** 0x48 */ func_800CF630_unk48 unk48[2];
+} func_800CF630_scratch;
+
+// The command byte of each of a packet's two words is written on its own, which the SDK's
+// u32 code[] can't express.
+typedef struct {
+    /** 0x00 */ u32 tag;
+    /** 0x04 */ u8 pad4[3];
+    /** 0x07 */ u8 unk7;
+    /** 0x08 */ u8 pad8[3];
+    /** 0x0B */ u8 unkB;
+} func_800CF630_packet;
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object16", func_800CA078);
 
@@ -972,27 +1026,28 @@ s32 func_800CF3FC(void) {
  * @param a0 Value to store.
  */
 void func_800CF40C(DRAWENV *a0) {
-    *(DRAWENV **)D_800FB43C = a0;
+    D_800FB43C = a0;
 }
 
-static u8 *func_800CF418(u32 *arg0, u8 *arg1, s32 arg2, s32 arg3) {
+static DR_TWIN *func_800CF418(u32 *arg0, DR_TWIN *arg1, s32 arg2, s32 arg3) {
     DR_TWIN *twin;
     DR_OFFSET *offset;
     DR_AREA *area;
 
-    twin = (DR_TWIN *)arg1;
+    twin = arg1;
     setlen(twin, 2);
     twin->code[0] = TEXWINDOW_OFF;
     twin->code[1] = 0;
     addPrimFast(arg0, twin);
-    arg1 += sizeof(DR_TWIN);
+    arg1++;
 
+    // The three packets are the same size, so arg1 steps over each of them.
     offset = (DR_OFFSET *)arg1;
     setlen(offset, 2);
     offset->code[0] = get_ofs(arg2, arg3);
     offset->code[1] = 0;
     addPrimFast(arg0, offset);
-    arg1 += sizeof(DR_OFFSET);
+    arg1++;
 
     area = (DR_AREA *)arg1;
     setlen(area, 2);
@@ -1000,11 +1055,315 @@ static u8 *func_800CF418(u32 *arg0, u8 *arg1, s32 arg2, s32 arg3) {
     area->code[1] = get_ce(arg2 + 319, arg3 + 215);
     addPrimFast(arg0, area);
 
-    return arg1 + sizeof(DR_AREA);
+    return arg1 + 1;
 }
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object16", func_800CF4D4);
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object16", func_800CF4F4);
 
+#ifdef NON_MATCHING
+void func_800CF630(void) {
+    func_800CF630_scratch *spad;
+    func_800CF630_unk48 *rec;
+    func_800CF630_packet *packet;
+    u32 *ot;
+    u32 *otEntry;
+    u32 *cont;
+    TSPRT *prim;
+    TSPRT *clipped;
+    DR_MOVE *move;
+    DR_AREA *area;
+    DR_TWIN *twin;
+    DR_MODE *mode;
+    DR_OFFSET *offset;
+    s32 baseX;
+    s32 baseY;
+    s32 flags;
+    s32 size;
+    s32 pos;
+    s32 x;
+    s32 y;
+    s32 width;
+    s32 height;
+    s32 right;
+    s32 bottom;
+    s32 clipLeft;
+    s32 clipTop;
+    s32 clipRight;
+    s32 clipBottom;
+    s32 clipWidth;
+    s32 clipHeight;
+    u32 limit;
+    u32 areaStart;
+    u32 areaEnd;
+    s32 srcX;
+    s32 dstX;
+    s32 dstY;
+    s32 i;
+
+    spad = (func_800CF630_scratch *)getScratchAddr(0xE4);
+    baseY = spad->unk6;
+    baseX = spad->unk4;
+    spad->unk8 = get_cs(baseX, baseY);
+    spad->unkC = get_ce(baseX + 319, baseY + 215);
+    D_80102C58 = &D_800FB458[0xF00];
+    D_80102C5C = D_800FB458;
+    ClearOTag(D_80102C58, 11);
+    ot = D_80102C58;
+    move = (DR_MOVE *)&ot[11];
+
+    if (spad->unk22 == 0 || spad->unk21 != 0) {
+        for (i = 0; i < 2; i++) {
+            spad->unk48[i].unk10.word &= ~0xF0;
+        }
+    } else {
+        for (i = 0; i < 2; i++) {
+            rec = &spad->unk48[i];
+            if (rec->unk10.word & 0xF0) {
+                setlen(move, 5);
+                move->code[0] = 0x01000000;
+                move->code[1] = 0x80000000;
+                move->code[2] = rec->unk8;
+                move->code[3] = rec->unk4;
+                move->code[4] = rec->unk0;
+                addPrimFast(ot, move);
+                move++;
+            }
+        }
+    }
+
+    // Counts down because the packets are linked and laid out in this order.
+    for (i = 1; i >= 0; i--) {
+        rec = &spad->unk48[i];
+        if (rec->unk10.bytes.unk2 != 0) {
+            if (rec->unk10.word & 0xF) {
+                otEntry = &ot[7];
+            } else {
+                otEntry = &ot[1];
+            }
+            size = rec->unk0;
+            x = rec->unkC;
+            y = rec->unkE;
+            if (x < 0) {
+                x = 0;
+            }
+            if (y < 0) {
+                y = 0;
+            }
+            limit = 0x140 - (size & 0xFFFF);
+            if (limit < (u32)x) {
+                x = limit;
+            }
+            limit = 0xD8 - ((size >> 16) & 0xFFFF);
+            if (limit < (u32)y) {
+                y = limit;
+            }
+            pos = ((x + baseX) & 0xFFFF) | ((y + baseY) << 16);
+            setlen(move, 5);
+            move->code[0] = 0x01000000;
+            move->code[1] = 0x80000000;
+            move->code[2] = pos;
+            move->code[3] = rec->unk8;
+            move->code[4] = rec->unk0;
+            addPrimFast(otEntry, move);
+            move++;
+            rec->unk4 = pos;
+            rec->unk10.word = (rec->unk10.word & ~0xF0) | 0x10;
+        } else {
+            rec->unk10.word &= ~0xF0;
+        }
+    }
+    prim = (TSPRT *)move;
+
+    if (!(spad->unk1E & BATTLE_SCRATCH_UNK1E_FLAG_UNK40)) {
+        func_800D0760(0, 0, 0, -1);
+    }
+
+    if (func_8009A2E0() == 0 && ((spad->unk1E & BATTLE_SCRATCH_UNK1E_FLAG_UNK1000) || !(spad->unk1E & (BATTLE_SCRATCH_UNK1E_FLAG_UNK800 | BATTLE_SCRATCH_UNK1E_FLAG_UNK1)))) {
+        for (i = 0; i < 2; i++) {
+            rec = &spad->unk48[i];
+            if (rec->unk10.bytes.unk2 != 0) {
+                flags = rec->unk10.word;
+                areaStart = spad->unk8;
+                areaEnd = spad->unkC;
+                if (flags & 0xF) {
+                    otEntry = &ot[8];
+                } else {
+                    otEntry = &ot[2];
+                    if (spad->unk2E != 0 && (flags & 0xF0)) {
+                        pos = rec->unk4;
+                        size = rec->unk0;
+                        clipLeft = spad->unk4;
+                        clipTop = spad->unk6;
+                        y = pos >> 16;
+                        x = (s16)pos;
+                        height = size >> 16;
+                        width = (s16)size;
+                        right = width - 1 + x;
+                        bottom = height - 1 + y;
+                        clipLeft += D_800FB420.x;
+                        clipRight = clipLeft + D_800FB420.w - 1;
+                        clipTop += D_800FB420.y;
+                        clipBottom = clipTop + D_800FB420.h - 1;
+                        clipped = prim;
+                        if (x < clipRight && clipLeft < right && y < clipBottom && clipTop < bottom) {
+                            if (x >= clipLeft) {
+                                clipLeft = x;
+                            }
+                            if (y >= clipTop) {
+                                clipTop = y;
+                            }
+                            if (clipRight >= right) {
+                                clipRight = right;
+                            }
+                            if (clipBottom >= bottom) {
+                                clipBottom = bottom;
+                            }
+                            clipWidth = clipRight - clipLeft + 1;
+                            clipHeight = clipBottom - clipTop + 1;
+                            if (clipWidth > 0 && clipHeight > 0) {
+                                if (width == clipWidth && height == clipHeight) {
+                                    clipped = NULL;
+                                } else {
+                                    pos = rec->unk4;
+                                    move = (DR_MOVE *)prim;
+                                    setlen(move, 5);
+                                    move->code[0] = 0x01000000;
+                                    move->code[1] = 0x80000000;
+                                    move->code[3] = (clipLeft & 0xFFFF) | (clipTop << 16);
+                                    move->code[4] = (clipWidth & 0xFFFF) | (clipHeight << 16);
+                                    move->code[2] = (((clipLeft - (s16)pos) & 0xFFFF) | ((clipTop - (pos >> 16)) << 16)) + rec->unk8;
+                                    addPrimFast(otEntry, move);
+                                    clipped = (TSPRT *)(move + 1);
+                                }
+                            }
+                        }
+                        if (clipped == NULL) {
+                            continue;
+                        }
+                        prim = clipped;
+                    }
+                }
+                x = rec->unkC;
+                y = rec->unkE;
+                if (rec->unk10.bytes.unk3 != 0) {
+                    if (rec->unk10.bytes.unk1 != 0) {
+                        dstX = x;
+                    } else {
+                        dstX = x + 0x10;
+                    }
+                    spad->unk46 = 0;
+                    spad->unk44 = rec->unk10.bytes.unk3 + 0x18;
+                    prim = func_800CEDF8(otEntry, prim, dstX, y + 7);
+                }
+                spad->unk46 = 0;
+                spad->unk44 = rec->unk10.bytes.unk1;
+                prim = func_800CEDF8(otEntry, prim, x, y);
+                spad->unk44 = rec->unk10.bytes.unk1;
+                prim = func_800CEDF8(otEntry, prim, x, y);
+
+                area = (DR_AREA *)prim;
+                area->code[0] = areaStart;
+                area->code[1] = areaEnd;
+                setlen(area, 2);
+                addPrimFast(otEntry, area);
+                area++;
+
+                twin = (DR_TWIN *)area;
+                setlen(twin, 2);
+                twin->code[0] = TEXWINDOW_OFF;
+                twin->code[1] = 0;
+                addPrimFast(otEntry, twin);
+                prim = (TSPRT *)(twin + 1);
+            }
+            rec->unk10.bytes.unk3 = 0;
+        }
+    }
+
+    if (spad->unk21 != 0) {
+        move = (DR_MOVE *)prim;
+        srcX = 0;
+        dstX = (spad->unk4 + 0xDA) & 0xFFFF;
+        for (i = 0; i < 3; i++) {
+            dstY = i * 0xF + 0xAB;
+            move->code[2] = dstX | (dstY << 16);
+            setlen(move, 5);
+            move->code[0] = 0x01000000;
+            move->code[1] = 0x80000000;
+            move->code[3] = (srcX & 0xFFFF) | (0xD8 << 16);
+            move->code[4] = 0x60 | (8 << 16);
+            addPrimFast(ot, move);
+            move++;
+            srcX += 0x60;
+            setlen(move, 5);
+            move->code[0] = 0x01000000;
+            move->code[1] = 0x80000000;
+            move->code[2] = dstX | ((dstY + 8) << 16);
+            move->code[3] = (srcX & 0xFFFF) | (0xD8 << 16);
+            move->code[4] = 0x60 | (7 << 16);
+            addPrimFast(ot, move);
+            move++;
+            srcX += 0x60;
+        }
+        prim = (TSPRT *)move;
+    }
+
+    prim = func_800D60F4(&ot[3], prim);
+    twin = func_800CF418(&ot[3], (DR_TWIN *)prim, baseX, baseY);
+    twin = func_800CF418(ot, twin, baseX, baseY);
+    spad->unk22 = 1;
+
+    for (i = 0; i < 500; i++) {
+        cont = BreakDraw();
+        // BreakDraw returns -1 in place of an address when it can't stop the drawing.
+        if (cont != (u32 *)-1) {
+            break;
+        }
+    }
+    if (cont == (u32 *)-1) {
+        return;
+    }
+    if (D_800FB43C == NULL) {
+        return;
+    }
+
+    waitGpuIdle();
+    mode = (DR_MODE *)(twin + 1);
+    offset = (DR_OFFSET *)(mode + 1);
+    area = (DR_AREA *)(offset + 1);
+    func_8004D440(twin);
+    func_8004D3E4(mode);
+    func_8004D4BC(offset);
+    func_8004D474(area);
+    otEntry = &ot[9];
+
+    setlen(twin, 2);
+    addPrimFast(otEntry, twin);
+    packet = (func_800CF630_packet *)twin;
+    packet->unk7 = 0xE1;
+    twin->code[1] = 0;
+
+    setlen(mode, 2);
+    addPrimFast(otEntry, mode);
+    packet = (func_800CF630_packet *)mode;
+    packet->unk7 = 0xE1;
+    packet->unkB = 0xE2;
+
+    setlen(offset, 2);
+    addPrimFast(otEntry, offset);
+    packet = (func_800CF630_packet *)offset;
+    packet->unk7 = 0xE5;
+    offset->code[1] = 0;
+
+    setlen(area, 2);
+    addPrimFast(otEntry, area);
+    packet = (func_800CF630_packet *)area;
+    packet->unk7 = 0xE3;
+    packet->unkB = 0xE4;
+
+    ContinueDraw(ot, cont);
+}
+#else
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object16", func_800CF630);
+#endif

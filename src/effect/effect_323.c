@@ -3,8 +3,12 @@
  * @brief Metsu
  */
 #include "common.h"
+#include "battle.h"
+#include "effect/effect_323_3134.h"
 
-INCLUDE_ASM("asm/ovl/effect_323/nonmatchings/effect_323", func_801A0000);
+static void func_801A0000(s32 arg0) {
+    func_801A446C(arg0);
+}
 
 INCLUDE_ASM("asm/ovl/effect_323/nonmatchings/effect_323", func_801A0020);
 

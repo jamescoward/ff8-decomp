@@ -17,13 +17,24 @@
 #include "psxsdk/libetc.h"
 #include "ui/text.h"
 
-extern u8 D_80102E40[];
-extern u8 D_80102E70[];
+typedef struct {
+    /** 0x00 */ u8 unk0;
+    /** 0x01 */ u8 unk1;
+    /** 0x02 */ u16 unk2;
+    /** 0x04 */ s32 unk4;
+    /** 0x08 */ u16 unk8;
+} D_80102E40_Entry;
+
+#define D_80102E40_ENTRY_UNK2_FLAG_80 0x80
+
+extern D_80102E40_Entry D_80102E40[];
+extern s32 D_80102E70;
 extern u8 D_80102E78[];
 extern u8 D_80103240[];
 extern u8 D_8007873E[];
 void func_800D33F8(void);
 void func_800D3A00(s32 arg0, s32 arg1);
+void func_800D3D4C(s32 arg0, s32 arg1);
 s32 func_800D5F98(void);
 void func_800D636C(void);
 // No parameter list: func_800D4294's default case calls it with three arguments, and the
@@ -273,6 +284,35 @@ typedef struct {
     /** 0x24 */ u8 pad24[0x10];
     /** 0x34 */ RECT unk34;
 } func_800D5840_scratch;
+
+typedef struct {
+    /** 0x00 */ u8 pad00[0x12];
+    /** 0x12 */ u16 unk12;
+    /** 0x14 */ u16 unk14;
+    /** 0x16 */ u8 pad16[6];
+    /** 0x1C */ u16 unk1C;
+    /** 0x1E */ u8 pad1E[2];
+    /** 0x20 */ u8 unk20;
+    /** 0x21 */ u8 unk21;
+    /** 0x22 */ u8 pad22[9];
+    /** 0x2B */ s8 unk2B;
+    /** 0x2C */ u8 pad2C;
+    /** 0x2D */ s8 unk2D;
+} func_800D636C_scratch;
+
+// D_801032A0 seen by func_800D636C: the first word, a function pointer in D_801032A0_Struct,
+// holds a step number here, and the byte at 0x04 is read signed.
+typedef struct {
+    /** 0x00 */ s32 unk00;
+    /** 0x04 */ s8 unk04;
+    /** 0x05 */ u8 unk05;
+    /** 0x06 */ u8 unk06;
+    /** 0x07 */ u8 unk07;
+} func_800D636C_view;
+
+#define FUNC_800D636C_FLAG_12_40 0x40
+#define FUNC_800D636C_FLAG_14_10 0x10
+#define FUNC_800D636C_FLAG_14_20 0x20
 
 #define FUNC_800D3F78_FLAG_1C_4 0x04
 
@@ -579,13 +619,8 @@ BattleCommand *func_800D3C14(void) {
     return &g_battleChars.chars[D_80103308.unk14].abilityCommands[D_80103308.unk13];
 }
 
-/**
- * @brief Return the address of D_80102E40.
- *
- * @return Address of D_80102E40 as an integer.
- */
-s32 func_800D3C50(void) {
-    return (s32)D_80102E40;
+D_80102E40_Entry *func_800D3C50(void) {
+    return D_80102E40;
 }
 
 /**
@@ -595,8 +630,8 @@ s32 func_800D3C50(void) {
  * @return Word at offset 4 of the entry.
  */
 s32 func_800D3C5C(s32 index) {
-    u8 *base = (u8 *)func_800D3C50();
-    return *(s32 *)(base + index * 12 + 4);
+    D_80102E40_Entry *base = func_800D3C50();
+    return base[index].unk4;
 }
 
 /**
@@ -606,8 +641,8 @@ s32 func_800D3C5C(s32 index) {
  * @return Halfword at offset 2 of the entry.
  */
 u16 func_800D3C98(s32 index) {
-    u8 *base = (u8 *)func_800D3C50();
-    return *(u16 *)(base + index * 12 + 2);
+    D_80102E40_Entry *base = func_800D3C50();
+    return base[index].unk2;
 }
 
 /**
@@ -617,24 +652,24 @@ u16 func_800D3C98(s32 index) {
  * @return Halfword at offset 8 of the entry.
  */
 u16 func_800D3CD4(s32 index) {
-    u8 *base = (u8 *)func_800D3C50();
-    return *(u16 *)(base + index * 12 + 8);
+    D_80102E40_Entry *base = func_800D3C50();
+    return base[index].unk8;
 }
 
 /**
  * @brief Clear D_80102E70 to zero.
  */
 void func_800D3D10(void) {
-    *(s32 *)D_80102E70 = 0;
+    D_80102E70 = 0;
 }
 
 /**
  * @brief Decrement D_80102E70 if it is positive.
  */
 void func_800D3D1C(void) {
-    s32 val = *(s32 *)D_80102E70;
+    s32 val = D_80102E70;
     if (val > 0) {
-        *(s32 *)D_80102E70 = val - 1;
+        D_80102E70 = val - 1;
     }
 }
 
@@ -644,10 +679,23 @@ void func_800D3D1C(void) {
  * @return Current value of D_80102E70.
  */
 s32 func_800D3D3C(void) {
-    return *(s32 *)D_80102E70;
+    return D_80102E70;
 }
 
+#ifdef NON_MATCHING
+void func_800D3D4C(s32 arg0, s32 arg1) {
+    D_80102E40_Entry *entry;
+    s32 i;
+
+    entry = func_800D3C50();
+    for (i = 0; i < D_80102E70; i++) {
+        func_800A5F24(arg1 != 0 ? i : 0, arg0, entry[i].unk0, entry[i].unk1, entry[i].unk2 & ~D_80102E40_ENTRY_UNK2_FLAG_80);
+    }
+    func_800D3D10();
+}
+#else
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object18", func_800D3D4C);
+#endif
 
 /**
  * @brief Call func_800D3D4C with a1 = 1.
@@ -681,15 +729,15 @@ void func_800D3E38(s32 a0) {
  * @param a4 Duration (halfword, 5th arg on stack).
  */
 void func_800D3E58(s32 a0, s32 a1, s32 a2, s32 a3, s32 a4) {
-    u8 *base = (u8 *)func_800D3C50();
-    s32 idx = *(s32 *)D_80102E70;
-    *(s32 *)D_80102E70 = idx + 1;
-    base += idx * 12;
-    *(u8 *)(base + 0) = a0;
-    *(u8 *)(base + 1) = a1;
-    *(u16 *)(base + 2) = a2;
-    *(s32 *)(base + 4) = a3;
-    *(u16 *)(base + 8) = a4;
+    D_80102E40_Entry *base = func_800D3C50();
+    s32 idx = D_80102E70;
+    D_80102E70 = idx + 1;
+    base += idx;
+    base->unk0 = a0;
+    base->unk1 = a1;
+    base->unk2 = a2;
+    base->unk4 = a3;
+    base->unk8 = a4;
 }
 
 #ifdef NON_MATCHING
@@ -1635,7 +1683,139 @@ top:
     }
 }
 
+#ifdef NON_MATCHING
+void func_800D636C(void) {
+    func_800D636C_scratch *spad;
+    func_800D636C_view *view;
+    BattleCommand *command;
+    s32 result;
+    s32 step;
+    u16 unk12;
+    u16 unk14;
+
+    result = 0;
+    if (func_800DD238() != 0) {
+        return;
+    }
+    spad = (func_800D636C_scratch *)getScratchAddr(0xE4);
+    view = (func_800D636C_view *)&D_801032A0;
+    unk12 = 0;
+    unk14 = 0;
+    if (spad->unk2D == 2) {
+        unk12 = spad->unk12;
+        unk14 = spad->unk14;
+    }
+    step = func_800D40EC();
+    if (step != view->unk04 || step < 0) {
+        spad->unk2D = 4;
+        spad->unk2B = -1;
+        spad->unk1C &= ~FUNC_800D3F78_FLAG_1C_4;
+        func_800D5C28(2, NULL, NULL, NULL);
+        return;
+    }
+    step = view->unk00;
+    while (1) {
+        switch (step) {
+        case 0:
+            if (D_80103308.unk1A == D_80103308_UNK1A_UNK40) {
+                command = D_80103308.unk08;
+            } else {
+                command = func_800D3C14();
+            }
+            if (view->unk07 == 0) {
+                func_800DC75C(spad->unk20 & 0xF, command->targetInfo, command->subMenuFlags, command->flags, 0x1D,
+                    D_80103308.unk13 * 13 + 0xA1);
+            } else {
+                func_800DC8B8(spad->unk20 & 0xF, command->targetInfo, command->subMenuFlags, command->flags, 0x1D,
+                    D_80103308.unk13 * 13 + 0xA1);
+            }
+            func_800D5D08(4, 2);
+            func_800D5D08(2, 2);
+            D_80103338 = NULL;
+            view->unk00 = 1;
+            return;
+        case 1:
+            result = func_800DB280();
+            if ((result & 0x7F) == 0) {
+                func_800D11D4(5);
+                step = 5;
+                continue;
+            }
+            if (unk12 & FUNC_800D636C_FLAG_12_40) {
+                func_800D11D4(2);
+                step = 2;
+                continue;
+            }
+            if (unk14 & FUNC_800D636C_FLAG_14_10) {
+                func_800D11D4(3);
+                step = 5;
+                continue;
+            }
+            if (!(unk14 & FUNC_800D636C_FLAG_14_20)) {
+                return;
+            }
+            if (func_800D1344() == 0) {
+                return;
+            }
+            func_800D11D4(7);
+            spad->unk2B = -1;
+            func_800D5D08(4, 2);
+            func_800D5DD8(7);
+            func_800D3EE8();
+            return;
+        case 2:
+            // The original sets no fifth argument here, so the callee stores whatever its stack
+            // slot held.
+            func_800D3E58(view->unk05, 0, result & 0xFFFF, 0, 0);
+            func_800D3E18(view->unk04);
+            func_800D0760(0, 0, 0, -1);
+            func_800D5D08(2, 2);
+            func_800D5D08(4, 2);
+            func_800D5D84(4);
+            func_800D5D84(2);
+            func_800DBC88(0);
+            func_800D32E8(0, 0);
+            func_800D5DD8(7);
+            view->unk00 = 3;
+            return;
+        case 3:
+            func_800D15B4(view->unk04, 0x12, 0x80, 0);
+            func_800D5DD8(7);
+            func_800D0760(0, 0, 0, -1);
+            view->unk00 = 4;
+            return;
+        case 4:
+            if (spad->unk21 != 0) {
+                spad->unk2B = -1;
+            }
+            func_800D0760(0, 0, 0, -1);
+            return;
+        case 5:
+            func_800D5D08(2, 3);
+            func_800D5D84(2);
+            func_800D5DD8(7);
+            func_800DBC88(0);
+            view->unk00 = 6;
+            return;
+        case 6:
+            func_800D5DD8(7);
+            view->unk00 = 7;
+            return;
+        case 7:
+            func_800D5DD8(7);
+            if (spad->unk21 != 0) {
+                func_800D3F78();
+                view->unk04 = -2;
+            }
+            return;
+        default:
+            return;
+        }
+    }
+}
+#else
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object18", func_800D636C);
+#endif
 
 /**
  * @brief Wrapper for func_800DBCBC.

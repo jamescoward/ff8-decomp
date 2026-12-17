@@ -356,3 +356,21 @@ what `$v1` holds at the call: it is left by the handler that ran before, or by t
 the loop.
 
 Until then: the port passes 0.
+
+## R23. Four handwritten GTE functions in `we_object11`
+
+`func_800C3278`, `func_800C3674`, `func_800C3714` and `func_800C3918` are handwritten assembly
+inside `src/world/we_object11.c`'s `INCLUDE_ASM`s, marked `/* Handwritten function */` in their
+`.s` files. They load vertices into the GTE, project them with `rtpt` and store the screen
+positions and depths into arrays. They use the trapping `add`, `addi` and `sub`, which the
+compiler never emits, so no C will match them, and `pick.py` never offers them.
+
+The port needs C for each when the world fixture's trace (`agent/traces/host_world.txt`)
+reaches them, not before. Each goes in as a guarded NON_MATCHING block, with the GTE reached
+through the macros in `include/psxsdk/libgte.h` (`gte_ldv3`, `gte_rtpt`, `gte_stsxy3`, ...),
+not a hand-written `.s` beside the C as in R2, and no new subsegment in `config/ff8.yaml`.
+`equiv.py` compares what each GTE command is given, so it can check them;
+`tools/emu/nonmatching.py` on the world fixture checks the projected output. The C can't trap
+on overflow, which the original only does if a counter or pointer it adds to overflows.
+
+Until then: nothing, since the port doesn't reach them yet.

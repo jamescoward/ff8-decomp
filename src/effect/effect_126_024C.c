@@ -3,8 +3,21 @@
  * @brief Electric Discharge
  */
 #include "common.h"
+#include "effect.h"
+#include "effect/lib/rot.h"
 
-INCLUDE_ASM("asm/ovl/effect_126/nonmatchings/effect_126_024C", func_801A024C);
+void func_801A024C(SVECTOR *arg0, MATRIX *arg1) {
+    MATRIX ry;
+    MATRIX rx;
+    MATRIX rz;
+    MATRIX yx;
+
+    effectMatrixSetRotY(arg0->vy, &ry);
+    effectMatrixSetRotX(arg0->vx, &rx);
+    MulMatrix0(&ry, &rx, &yx);
+    effectMatrixSetRotZ(arg0->vz, &rz);
+    MulMatrix0(&yx, &rz, arg1);
+}
 
 INCLUDE_ASM("asm/ovl/effect_126/nonmatchings/effect_126_024C", func_801A02DC);
 

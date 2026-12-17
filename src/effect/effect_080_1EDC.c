@@ -3,6 +3,18 @@
  * @brief Ultimecia Junctioning to Griever
  */
 #include "common.h"
+#include "battle.h"
+#include "effect.h"
+#include "effect/lib/entity.h"
+#include "effect/effect_080_1EDC.h"
+
+void func_801A253C(EffectEntity *entity);
+
+void func_801A2280(EffectEntity *entity);
+
+void func_801A2238(EffectEntity *entity);
+
+s32 func_801A2608(s32 arg0);
 
 INCLUDE_ASM("asm/ovl/effect_080/nonmatchings/effect_080_1EDC", func_801A1EDC);
 
@@ -14,16 +26,34 @@ INCLUDE_ASM("asm/ovl/effect_080/nonmatchings/effect_080_1EDC", func_801A2238);
 
 INCLUDE_ASM("asm/ovl/effect_080/nonmatchings/effect_080_1EDC", func_801A2280);
 
-void func_801A253C(void) {
+void func_801A253C(EffectEntity *entity) {
 }
 
-INCLUDE_ASM("asm/ovl/effect_080/nonmatchings/effect_080_1EDC", func_801A2544);
+static s32 func_801A2544(EffectEntity *entity) {
+    EffectHandler handlers[3] = { func_801A2238, func_801A2280, func_801A253C };
+
+    handlers[entity->pc](entity);
+    if (D_801DA758 == 0) {
+        entity->unk038.vz++;
+    }
+    entity->unk024++;
+    if (entity->flags & EFFECT_FLAG_STOP) {
+        if (entity->wait != 0) {
+            return 0;
+        }
+        effectReleaseWait(entity);
+        return 2;
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/ovl/effect_080/nonmatchings/effect_080_1EDC", func_801A2608);
 
 INCLUDE_ASM("asm/ovl/effect_080/nonmatchings/effect_080_1EDC", func_801A28C4);
 
-INCLUDE_ASM("asm/ovl/effect_080/nonmatchings/effect_080_1EDC", func_801A291C);
+static void func_801A291C(s32 arg0) {
+    func_801A2608(arg0);
+}
 
 void func_801A293C(void) {
 }

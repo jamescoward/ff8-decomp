@@ -3,6 +3,7 @@
  * @brief Bad Breath (Quistis)
  */
 #include "common.h"
+#include "effect/effect_300_10C8.h"
 
 INCLUDE_ASM("asm/ovl/effect_300/nonmatchings/effect_300_10C8", func_801A10C8);
 

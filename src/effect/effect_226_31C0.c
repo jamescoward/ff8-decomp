@@ -3,6 +3,7 @@
  * @brief White Wind
  */
 #include "common.h"
+#include "effect/effect_226_31C0.h"
 
 INCLUDE_ASM("asm/ovl/effect_226/nonmatchings/effect_226_31C0", func_801A31C0);
 

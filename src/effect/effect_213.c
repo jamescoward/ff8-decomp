@@ -3,5 +3,9 @@
  * @brief Storm Breath
  */
 #include "common.h"
+#include "battle.h"
+#include "effect/effect_213_0D38.h"
 
-INCLUDE_ASM("asm/ovl/effect_213/nonmatchings/effect_213", func_801A0000);
+static void func_801A0000(s32 arg0) {
+    func_801A3958(arg0);
+}

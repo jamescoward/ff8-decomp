@@ -3,6 +3,18 @@
  * @brief Angelo Strike
  */
 #include "common.h"
+#include "battle.h"
+#include "effect.h"
+#include "effect/lib/entity.h"
+#include "effect/effect_087_1F20.h"
+
+void func_801A2580(EffectEntity *entity);
+
+void func_801A22C4(EffectEntity *entity);
+
+void func_801A227C(EffectEntity *entity);
+
+s32 func_801A264C(s32 arg0);
 
 INCLUDE_ASM("asm/ovl/effect_087/nonmatchings/effect_087_1F20", func_801A1F20);
 
@@ -14,16 +26,34 @@ INCLUDE_ASM("asm/ovl/effect_087/nonmatchings/effect_087_1F20", func_801A227C);
 
 INCLUDE_ASM("asm/ovl/effect_087/nonmatchings/effect_087_1F20", func_801A22C4);
 
-void func_801A2580(void) {
+void func_801A2580(EffectEntity *entity) {
 }
 
-INCLUDE_ASM("asm/ovl/effect_087/nonmatchings/effect_087_1F20", func_801A2588);
+static s32 func_801A2588(EffectEntity *entity) {
+    EffectHandler handlers[3] = { func_801A227C, func_801A22C4, func_801A2580 };
+
+    handlers[entity->pc](entity);
+    if (D_801E979C == 0) {
+        entity->unk038.vz++;
+    }
+    entity->unk024++;
+    if (entity->flags & EFFECT_FLAG_STOP) {
+        if (entity->wait != 0) {
+            return 0;
+        }
+        effectReleaseWait(entity);
+        return 2;
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/ovl/effect_087/nonmatchings/effect_087_1F20", func_801A264C);
 
 INCLUDE_ASM("asm/ovl/effect_087/nonmatchings/effect_087_1F20", func_801A2908);
 
-INCLUDE_ASM("asm/ovl/effect_087/nonmatchings/effect_087_1F20", func_801A2960);
+static void func_801A2960(s32 arg0) {
+    func_801A264C(arg0);
+}
 
 void func_801A2980(void) {
 }

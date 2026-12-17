@@ -11,6 +11,7 @@
 #include "game.h"
 #include "psxsdk/libapi.h"
 #include "psxsdk/libetc.h"
+#include "psxsdk/inline_c.h"
 #include "battle/bc_object10.h"
 #include "battle/bc_object9.h"
 #include "ui/icon.h"
@@ -18,6 +19,8 @@
 
 extern s32 D_80103050;
 extern s32 D_80103054;
+extern u16 D_80103060;
+extern s16 D_80103062;
 extern u8 D_80103238[];
 extern u8 D_80103070[];
 extern u16 D_80103160;
@@ -36,6 +39,8 @@ extern u16 D_80103168;
 
 #define FUNC_800D9018_FLAG_40000 0x40000
 #define FUNC_800D9018_FLAG_20000 0x20000
+
+#define FUNC_800DA778_ARG3_FLAG_80000000 0x80000000
 
 #define FUNC_800DB140_FLAG_1 0x1
 #define FUNC_800DB140_FLAG_2 0x2
@@ -197,6 +202,7 @@ typedef struct {
 } func_800DC9E4_slot;
 
 void func_800DADB4(D_80103248_entry *arg0, u16 arg1);
+void func_800DC928(void);
 void func_800DC41C(s32 arg0, u32 arg1, u8 arg2, s32 arg3, s32 arg4, s32 arg5);
 static void func_800DB1BC(D_80103248_entry *arg0);
 static s32 func_800D9018(s32 arg0, s32 arg1);
@@ -477,7 +483,117 @@ void func_800DA984(func_800DA984_buf_entry *arg0, s32 *arg1, u16 arg2, u16 arg3)
     D_800EC9FC++;
 }
 
+#ifdef NON_MATCHING
+void func_800DAA30(u16 arg0) {
+    SVECTOR pos[7];
+    SVECTOR screen[7];
+    SVECTOR dir;
+    s32 in[2];
+    VECTOR left;
+    VECTOR right;
+    func_800DA778_entry *keys;
+    func_800DC0CC_buf *buf;
+    func_800DA778_node *nodes;
+    s32 sumX;
+    s32 sumY;
+    s32 sumZ;
+    s32 count;
+    s32 i;
+    s32 x;
+    s32 y;
+    s32 z;
+    s32 angle;
+    s32 kind;
+    s32 next;
+    s32 last;
+
+    func_800DC9E4(arg0, pos, screen);
+    sumX = 0;
+    sumY = 0;
+    sumZ = 0;
+    count = 0;
+    for (i = 0; i < 7; i++) {
+        if (((arg0 >> i) & 1) && screen[i].vz < 0) {
+            count++;
+            sumX += pos[i].vx;
+            sumZ += pos[i].vz;
+            sumY += pos[i].vy;
+        }
+    }
+    kind = 0;
+    if (count != 0) {
+        sumX /= count;
+        sumY /= count;
+        sumZ /= count;
+        func_800DC928();
+        // The original loads VXY0 and VZ0 from registers, so VZ0 gets all 32 bits.
+        in[0] = ((sumX - 0x80) & 0xFFFF) | (sumY << 16);
+        in[1] = sumZ;
+        gte_ldv0(in);
+        gte_rt();
+        gte_stlvnl(&left);
+        in[0] = ((sumX + 0x80) & 0xFFFF) | (sumY << 16);
+        gte_ldv0(in);
+        gte_rt();
+        gte_stlvnl(&right);
+        dir.vx = right.vx - left.vx;
+        dir.vy = right.vy - left.vy;
+        dir.vz = right.vz - left.vz;
+        VectorNormalSS(&dir, &dir);
+        z = dir.vz;
+        x = dir.vx;
+        y = dir.vy;
+        if ((double)(z < 0 ? -z : z) < 2896.7468175388967) {
+            angle = -ratan2(y, x);
+        } else {
+            angle = ratan2(z, x);
+        }
+        angle &= 0xFFF;
+        D_80103062 = angle;
+        angle = (angle + 0x200) & 0xFFF;
+        if (angle < 0x400) {
+            kind = 3;
+        } else if (angle < 0x801) {
+            kind = 4;
+        } else if (angle < 0xC00) {
+            kind = 5;
+        } else {
+            kind = 0;
+        }
+    }
+    D_80103060 = kind;
+    // func_800DA778 reads one halfword of each 8-byte record: vx here, vz below.
+    keys = (func_800DA778_entry *)&screen[0].vx;
+    if (!(kind & 1)) {
+        keys = (func_800DA778_entry *)&screen[0].vz;
+    }
+    buf = (func_800DC0CC_buf *)func_800DA60C();
+    for (i = 0; i < 7; i++) {
+        buf->unk24[i].unk00 = -1;
+        buf->unk24[i].unk01 = -1;
+        buf->unk24[i].unk02 = -1;
+        buf->unk24[i].unk03 = -1;
+    }
+    buf = (func_800DC0CC_buf *)func_800DA60C();
+    nodes = buf->unk24;
+    func_800DA778(nodes, keys, arg0 | 0x70000, 0x30000);
+    func_800DA778(nodes, keys, arg0 | 0x780000, 0x70003);
+    // The third pass links the records through their second pair of bytes.
+    next = func_800DA778((func_800DA778_node *)&buf->unk24[0].unk02, keys, arg0 | 0x7F0000, FUNC_800DA778_ARG3_FLAG_80000000 | 0x70000);
+    last = -1;
+    while (next >= 0) {
+        last = next;
+        next = nodes[last].unk03;
+        if (last == next) {
+            break;
+        }
+    }
+    buf = (func_800DC0CC_buf *)func_800DA60C();
+    buf->unk23 = last;
+}
+#else
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object20", func_800DAA30);
+#endif
 
 /**
  * @brief Walk a bitmask low-to-high (start at 0x10000) and return the

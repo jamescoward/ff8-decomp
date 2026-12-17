@@ -3,6 +3,7 @@
  * @brief Oil Shot
  */
 #include "common.h"
+#include "effect/effect_136_31F8.h"
 
 INCLUDE_ASM("asm/ovl/effect_136/nonmatchings/effect_136_31F8", func_801A31F8);
 

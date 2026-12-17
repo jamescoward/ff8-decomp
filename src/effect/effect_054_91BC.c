@@ -8,6 +8,11 @@
 #include "effect/lib/entity.h"
 #include "effect/lib/bankclear.h"
 #include "effect/lib/drawscript.h"
+#include "effect/lib/tables.h"
+
+static s32 func_801A94E0(EffectEntity *entity);
+
+static s32 func_801A9394(EffectEntity *entity);
 
 void func_801A9208(EffectEntity *entity);
 void func_801A9318(EffectEntity *entity);
@@ -104,7 +109,10 @@ static s32 func_801A94E0(EffectEntity *entity) {
     return 0;
 }
 
-INCLUDE_ASM("asm/ovl/effect_054/nonmatchings/effect_054_91BC", func_801A9580);
+static void func_801A9580(EffectEntity *entity) {
+    effectStartChildScript(entity, func_801A94E0, &D_801D3160, 0, 0x2D, 0);
+    entity->pc++;
+}
 
 static void func_801A95D8(EffectEntity *entity) {
     if (entity->unk024 == 30) {
@@ -156,7 +164,13 @@ static void func_801A9884(EffectEntity *entity) {
     }
 }
 
-INCLUDE_ASM("asm/ovl/effect_054/nonmatchings/effect_054_91BC", func_801A98E8);
+static void func_801A98E8(EffectEntity *entity) {
+
+    if (--*(s16 *)entity->unk060 <= 0) {
+        effectSpawnTask(&D_801D26A0, func_801A9394, 0x40, entity);
+        entity->pc++;
+    }
+}
 
 static void func_801A9950(EffectEntity *entity) {
     if (entity->unk05E == 0) {

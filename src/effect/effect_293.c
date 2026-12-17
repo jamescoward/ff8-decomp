@@ -3,8 +3,12 @@
  * @brief Eye Drops
  */
 #include "common.h"
+#include "battle.h"
+#include "effect/effect_293_3080.h"
 
-INCLUDE_ASM("asm/ovl/effect_293/nonmatchings/effect_293", func_801A0000);
+static void func_801A0000(s32 arg0) {
+    func_801A3298(arg0);
+}
 
 INCLUDE_ASM("asm/ovl/effect_293/nonmatchings/effect_293", func_801A0020);
 

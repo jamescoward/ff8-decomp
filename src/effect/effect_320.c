@@ -3,8 +3,12 @@
  * @brief Dark Flare
  */
 #include "common.h"
+#include "battle.h"
+#include "effect/effect_320_6408.h"
 
-INCLUDE_ASM("asm/ovl/effect_320/nonmatchings/effect_320", func_801A0000);
+static void func_801A0000(s32 arg0) {
+    func_801A70A4(arg0);
+}
 
 INCLUDE_ASM("asm/ovl/effect_320/nonmatchings/effect_320", func_801A0020);
 

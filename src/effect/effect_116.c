@@ -7,7 +7,9 @@
 
 INCLUDE_ASM("asm/ovl/effect_116/nonmatchings/effect_116", func_80190000);
 
-INCLUDE_ASM("asm/ovl/effect_116/nonmatchings/effect_116", func_80190020);
+static void func_80190020(void) {
+    func_800C5338(0x1);
+}
 
 void func_80190040(void) {
     func_800C5338(0);

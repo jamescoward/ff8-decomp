@@ -48,8 +48,11 @@ typedef struct {
 
 extern D_80103420_Struct D_80103420[];
 
-// A bit of the halfword at 0x1E of the battle scratchpad view (getScratchAddr(0xE4)).
+// Bits of the halfword at 0x1E of the battle scratchpad view (getScratchAddr(0xE4)).
+#define BATTLE_SCRATCH_UNK1E_FLAG_UNK1 0x1
 #define BATTLE_SCRATCH_UNK1E_FLAG_UNK40 0x40
+#define BATTLE_SCRATCH_UNK1E_FLAG_UNK800 0x800
+#define BATTLE_SCRATCH_UNK1E_FLAG_UNK1000 0x1000
 
 extern RECT D_800FB420;
 extern u8 D_800FB42C;
@@ -62,6 +65,8 @@ extern void func_800D0F74(void);
 extern void func_800D0814(s32 arg0, s32 arg1);
 
 void func_800D11D4(s32 a0);
+
+s32 func_800D1344(void);
 
 void func_800D0760(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 

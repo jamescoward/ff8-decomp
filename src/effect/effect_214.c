@@ -3,8 +3,12 @@
  * @brief Gravija
  */
 #include "common.h"
+#include "battle.h"
+#include "effect/effect_214_30DC.h"
 
-INCLUDE_ASM("asm/ovl/effect_214/nonmatchings/effect_214", func_801A0000);
+static void func_801A0000(s32 arg0) {
+    func_801A514C(arg0);
+}
 
 INCLUDE_ASM("asm/ovl/effect_214/nonmatchings/effect_214", func_801A0020);
 
