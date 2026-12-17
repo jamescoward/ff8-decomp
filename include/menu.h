@@ -333,6 +333,8 @@ typedef struct {
     u8 id; /**< 0x03: ID. */
 } MagazinePageOverlay; /* 0x4 bytes */
 
+#define MAGAZINE_PAGE_OVERLAY_COUNT 4
+
 /**
  * @brief Magazine page. Each entry repesents one page view (mmag.bin content).
  */
@@ -363,8 +365,8 @@ typedef struct {
     u16 duelComboX; /**< 0x20: Duel combo X. */
     u8 duelComboY; /**< 0x22: Duel combo Y. */
     u8 footerFlag; /**< 0x23: Footer flag. */
-    MagazinePageOverlay pictureOverlays[4]; /**< 0x24: Picture overlays in the page. */
-    MagazinePageOverlay textOverlays[4]; /**< 0x34: Text overlays in the page. */
+    MagazinePageOverlay pictureOverlays[MAGAZINE_PAGE_OVERLAY_COUNT]; /**< 0x24: Picture overlays in the page. */
+    MagazinePageOverlay textOverlays[MAGAZINE_PAGE_OVERLAY_COUNT]; /**< 0x34: Text overlays in the page. */
 } MagazinePageEntry; /** 0x44 bytes */
 
 /**

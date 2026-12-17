@@ -4081,9 +4081,9 @@ s32 func_801E9A30(s32 a0, s32 a1, u8 *a2) {
  * @param a0 Sprite index.
  * @return Base address + halfword offset from table entry.
  */
-s32 func_801E9AB4(s32 a0) {
-    s32 base = 0x801CE800;
-    return *(u16 *)(base + a0 * 2 + 2) + base;
+u8 *func_801E9AB4(s32 a0) {
+    Mngrp_string *table = PSX_RAM(Mngrp_string, 0x801CE800);
+    return (u8 *)table + table->offsets[a0]; // the offsets count from the start of the table
 }
 
 /** @brief Return base address of save sprite data (0x801CD000). */
@@ -4108,7 +4108,31 @@ void *func_801E9ADC(void *arg0, TSPRT *arg1, MenuDisplayConfig *arg2, u32 arg3, 
     return arg1;
 }
 
-INCLUDE_ASM("asm/ovl/menusav/nonmatchings/menusav", func_801E9BC4); /* 0x110 */
+void *func_801E9BC4(void *ot, void *prim, MenuDisplayConfig *cfg, u32 color, MagazinePageEntry *magPage) {
+    MagazinePageOverlay *overlay;
+    s32 i;
+    s32 x;
+    s32 y;
+    u32 pkt; // getDisplayListHead and storeGpuPacket pass packet pointers as 32-bit integers
+
+    overlay = magPage->textOverlays;
+    for (i = 0; i < MAGAZINE_PAGE_OVERLAY_COUNT; i++, overlay++) {
+        if (overlay->id != INVALID_ID) {
+            x = cfg->windowBackgroundRect.x + overlay->x;
+            y = cfg->windowBackgroundRect.y + overlay->y;
+            if ((i & 1) == 0) {
+                pkt = getDisplayListHead();
+                storeGpuPacket((u32)prim);
+            }
+            drawMessageText(ot, x, y, func_801E9AB4(overlay->id));
+            if ((i & 1) == 0) {
+                prim = (void *)getDisplayListHead();
+                storeGpuPacket(pkt);
+            }
+        }
+    }
+    return prim;
+}
 
 void *func_801E9CD4(void *ot, void *prim, MenuDisplayConfig *cfg, u32 color, MagazinePageEntry *magPage) {
     prim = func_801E9BC4(ot, prim, cfg, color, magPage);
