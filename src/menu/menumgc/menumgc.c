@@ -17,6 +17,9 @@
 #include "render.h"
 
 #define FUNC_801E6F54_UNK_4 4
+#define ROW_HEIGHT 13
+#define MAX_MAGIC_STOCK 100
+#define FUNC_801E64FC_UNK_64 64
 
 
 
@@ -33,6 +36,7 @@ void func_801E6810(MagicMenuCtx *ctx, s32 a1, s32 row);
 void func_801E6858(MagicMenuCtx *ctx, s32 a1, s32 row);
 void func_801E6940(MagicMenuCtx *ctx, s32 a1, s32 row);
 s32 func_801E6DD0(s32 charIdx, s32 spellId, s32 targetMask);
+s32 func_801E6B8C(s32 arg0, s32 arg1, s32 arg2, u16 arg3);
 u8 *func_801E6F54(s32 arg0, s32 arg1, s32 arg2);
 
 /**
@@ -299,17 +303,213 @@ s32 func_801E5D14(s32 a0, s32 a1, s32 a2, s32 a3) {
     return (r1 | r2) != 0;
 }
 
-INCLUDE_ASM("asm/ovl/menumgc/nonmatchings/menumgc", func_801E5D64);
+s32 func_801E5D64(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
+    s32 spellA = g_gameState.chars[arg0].magic[arg2].magicId;
+    s32 spellB = g_gameState.chars[arg1].magic[arg3].magicId;
+    s32 qty;
 
-INCLUDE_ASM("asm/ovl/menumgc/nonmatchings/menumgc", func_801E5E74);
+    D_801ED014 = spellB;
+    if (func_801E5D14(arg0, arg1, spellA, spellB) != 0 && spellA != spellB) {
+        qty = func_801E5CAC(arg0, spellB);
+        if (qty + func_801E5CAC(arg1, spellB) <= MAX_MAGIC_STOCK) {
+            qty = func_801E5CAC(arg1, spellA);
+            if (qty + func_801E5CAC(arg0, spellA) <= MAX_MAGIC_STOCK) {
+                return 1;
+            }
+        }
+        return 0;
+    }
+    return 1;
+}
 
-INCLUDE_ASM("asm/ovl/menumgc/nonmatchings/menumgc", func_801E5F5C);
+s32 func_801E5E74(s32 arg0, s32 arg1) {
+    s32 result = 0;
+    // Walks each MagicSlot one byte at a time (magicId, then quantity). The original steps
+    // the pointer by one byte twice per slot, and indexing magic[] or walking MagicSlot
+    // pointers steps by two at once, so neither matches.
+    u8 *slot = &g_gameState.chars[arg0].magic[0].magicId;
+    s32 i;
 
-INCLUDE_ASM("asm/ovl/menumgc/nonmatchings/menumgc", func_801E6058);
+    for (i = 0; i < MAGIC_SLOT_COUNT; i++) {
+        s32 spellId = *slot++;
+        s32 qty = *slot++;
+
+        if (spellId != 0 && qty != 0) {
+            s32 moved = func_801F7454(arg1, spellId, qty);
+
+            if (moved != 0) {
+                result = 1;
+            }
+            func_801F75EC(arg0, spellId, moved);
+        }
+    }
+    func_801F1B4C(arg0);
+    func_801F5400(arg0);
+    func_801F1B4C(arg1);
+    func_801F5400(arg1);
+    return result;
+}
+
+s32 func_801E5F5C(s32 arg0, s32 arg1) {
+    BattleCharData battleCharData;
+    u16 savedHp;
+    s32 junction;
+    s32 quantity;
+    s32 slot;
+    s32 currentHp;
+
+    savedHp = g_gameState.chars[arg0].currentHp;
+    func_801F7B10(arg0);
+
+    junction = g_gameState.chars[arg0].junctions[JUNCTION_HP];
+    if (junction != arg1) {
+        return 0;
+    }
+
+    quantity = func_801E5CAC(arg0, junction);
+    slot = func_801E5C00(arg0, junction);
+
+    g_gameState.chars[arg0].magic[slot].magicId = 0;
+    g_gameState.chars[arg0].magic[slot].quantity = 0;
+    g_gameState.chars[arg0].junctions[JUNCTION_HP] = 0;
+
+    func_801F537C(arg0, &battleCharData);
+    currentHp = battleCharData.currentHp;
+
+    g_gameState.chars[arg0].magic[slot].magicId = junction;
+    g_gameState.chars[arg0].magic[slot].quantity = quantity;
+    g_gameState.chars[arg0].junctions[JUNCTION_HP] = junction;
+    g_gameState.chars[arg0].currentHp = savedHp;
+
+    func_801F5400(arg0);
+
+    return currentHp < savedHp;
+}
+
+s32 func_801E6058(s32 arg0, s32 arg1) {
+    BattleCharData battleCharData;
+    u16 savedHp;
+    s32 junction;
+    s32 quantity;
+    s32 slot;
+    s32 i;
+    s32 mask;
+    s32 quantity2;
+    s32 transfer;
+    s32 currentHp;
+    MagicSlot *magic;
+
+    savedHp = g_gameState.chars[arg0].currentHp;
+    func_801F7B10(arg0);
+    func_801F7B10(arg1);
+    junction = g_gameState.chars[arg0].junctions[JUNCTION_HP];
+    if (junction == 0) {
+        return 0;
+    }
+    magic = g_gameState.chars[arg1].magic;
+    mask = 0;
+    // An indexed loop doesn't match; the original walks a pointer through the slots.
+    for (i = 0; i < MAGIC_SLOT_COUNT; i++, magic++) {
+        s32 magicId = magic->magicId;
+        s32 magicQty = magic->quantity;
+        if (magicId == junction) {
+            if (magicQty == MAX_MAGIC_STOCK) {
+                return 0;
+            }
+        } else if (magicId != 0) {
+            mask |= 1 << i;
+        }
+    }
+    if (mask == -1) {
+        return 0;
+    }
+
+    quantity = func_801E5CAC(arg0, junction);
+    if (quantity == 0) {
+        return 0;
+    }
+
+    slot = func_801E5C00(arg0, junction);
+    quantity2 = func_801E5CAC(arg1, junction);
+    if (quantity2 != 0) {
+        transfer = MAX_MAGIC_STOCK - quantity2;
+        if (quantity < transfer) {
+            transfer = quantity;
+        }
+    } else {
+        transfer = 0;
+        for (i = 0; i < MAGIC_SLOT_COUNT; i++) {
+            if (g_gameState.chars[arg1].magic[i].magicId == 0) {
+                transfer = quantity;
+            }
+        }
+    }
+
+    g_gameState.chars[arg0].magic[slot].quantity -= transfer;
+    func_801F537C(arg0, &battleCharData);
+    currentHp = battleCharData.currentHp;
+    g_gameState.chars[arg0].magic[slot].magicId = junction;
+    g_gameState.chars[arg0].magic[slot].quantity = quantity;
+    g_gameState.chars[arg0].junctions[JUNCTION_HP] = junction;
+    g_gameState.chars[arg0].currentHp = savedHp;
+    func_801F5400(arg0);
+
+    return currentHp < savedHp;
+}
 
 INCLUDE_ASM("asm/ovl/menumgc/nonmatchings/menumgc", func_801E626C);
 
-INCLUDE_ASM("asm/ovl/menumgc/nonmatchings/menumgc", func_801E64FC);
+s32 func_801E64FC(s32 arg0, s32 arg1) {
+    u8 buf[FUNC_801E64FC_UNK_64];
+    u8 *orderTable; // indexing it with orderTable[i] in the last loop doesn't match
+    /**
+     * Steps through the slots one byte at a time: magicId, then quantity.
+     * A MagicSlot pointer (slot->magicId, slot->quantity, slot++) and magic[i]
+     * both compile to offsets 0 and 1 with one step of 2, where the original
+     * steps by 1 twice.
+     */
+    u8 *p;
+    s32 i;
+    Unk40 *orders = D_801EC830;
+
+    orderTable = orders[arg1].unk00;
+    if (orderTable[0] == 0) {
+        return 0;
+    }
+
+    for (i = 0; i < FUNC_801E64FC_UNK_64; i++) {
+        buf[i] = 0;
+    }
+
+    p = &g_gameState.chars[arg0].magic[0].magicId;
+    for (i = 0; i < MAGIC_SLOT_COUNT; i++) {
+        s32 id = *p++;
+        s32 qty = *p++;
+        if (id != 0 && qty != 0) {
+            buf[id] = qty;
+        }
+    }
+
+    p = &g_gameState.chars[arg0].magic[0].magicId;
+    for (i = 0; i < MAGIC_SLOT_COUNT; i++) {
+        *p++ = 0;
+        *p++ = 0;
+    }
+
+    p = &g_gameState.chars[arg0].magic[0].magicId;
+    for (i = 0; i < FUNC_801E64FC_UNK_64; i++) {
+        s32 id = *orderTable++;
+        if (id == 0) {
+            break;
+        }
+        if (buf[id] != 0) {
+            *p++ = id;
+            *p++ = buf[id];
+        }
+    }
+
+    return 1;
+}
 
 /**
  * @brief Look up a magic spell ID for a character's slot.
@@ -342,7 +542,23 @@ s32 func_801E668C(s32 a0) {
     return mask != 0;
 }
 
-INCLUDE_ASM("asm/ovl/menumgc/nonmatchings/menumgc", func_801E66C0);
+void func_801E66C0(MagicMenuCtx *ctx) {
+    s32 charIdx = ctx->charIdx;
+    s32 result = _getJunctionableCharMask();
+    s32 bit = 1 << charIdx;
+
+    bit &= result;
+    ctx->commandMask = bit ? (MAGIC_COMMAND_MASK_UNK08 | MAGIC_COMMAND_MASK_UNK01) : MAGIC_COMMAND_MASK_UNK08;
+    if (func_801F79F8(SEALED_MAGIC) != 0) {
+        ctx->commandMask = MAGIC_COMMAND_MASK_UNK08;
+    }
+    if (popcount(func_80036EC0()) >= 2) {
+        ctx->commandMask |= MAGIC_COMMAND_MASK_UNK02 | MAGIC_COMMAND_MASK_UNK04;
+    }
+    if (((ctx->commandMask >> ctx->commandIdx) & MAGIC_COMMAND_MASK_UNK01) == 0) {
+        ctx->commandIdx = func_80035B28(ctx->commandMask, ctx->commandIdx);
+    }
+}
 
 /**
  * @brief Get the quantity of a magic spell in a character's slot.
@@ -436,10 +652,25 @@ void func_801E68A0(s32 a0, s32 a1) {
  * @param a1 Row index (modulo 4, multiplied by 13, offset by 0x8D for Y)
  */
 void func_801E68F0(s32 a0, s32 a1) {
-    func_801F0A34(a0, 0, 0xD4, (a1 % 4) * 13 + 0x8D);
+    func_801F0A34(a0, 0, 0xD4, (a1 % 4) * ROW_HEIGHT + 0x8D);
 }
 
-INCLUDE_ASM("asm/ovl/menumgc/nonmatchings/menumgc", func_801E6940);
+void func_801E6940(MagicMenuCtx *arg0, s32 arg1, s32 arg2) {
+    s32 y;
+    s32 slide;
+
+    /**
+     * One local carried through every step of the slide, and y built in two
+     * statements between them, are needed for the match.
+     */
+    slide = arg0->sortPopupSlide;
+    y = 208 - arg0->sortOptionCount * ROW_HEIGHT;
+    y += arg2 * ROW_HEIGHT;
+    slide = ONE - slide;
+    slide = D_801FA3C8[slide / 64];
+    slide = slide * 160 / ONE;
+    func_801F0A34(arg1, 0, 42 - slide, y);
+}
 
 /**
  * @brief Draw the command-row cursor over command @p a2.
@@ -554,7 +785,57 @@ s32 func_801E6D58(s32 a0) {
     return 1;
 }
 
-INCLUDE_ASM("asm/ovl/menumgc/nonmatchings/menumgc", func_801E6DD0);
+s32 func_801E6DD0(s32 charIdx, s32 spellId, s32 targetMask) {
+    MagicEntry *magic;
+    s32 result;
+    s32 i;
+    s32 mask;
+    s32 attackType;
+    s32 power;
+    u16 status;
+    u8 mag;
+
+    magic = &g_kernel.magic[spellId];
+    attackType = magic->attackType;
+    power = magic->power;
+    status = magic->status1 & 0xFF;
+    result = 0;
+
+    for (i = 0; i < 8; i++) {
+        mask = 1 << i;
+        if (targetMask & mask) {
+            mag = g_charMenuInfo[charIdx].mag;
+            switch (attackType) {
+            case 3:
+                result |= func_801E6B8C(i, mag, power, status);
+                break;
+            case 5:
+                result |= func_801E6CCC(i);
+                break;
+            case 6:
+                result |= func_801E6D58(i);
+                break;
+            }
+        }
+    }
+
+    if (result != 0) {
+        switch (attackType) {
+        case 3:
+            playSoundEffect(10);
+            break;
+        case 5:
+            playSoundEffect(11);
+            break;
+        case 6:
+            playSoundEffect(11);
+            break;
+        }
+    } else {
+        sendSpuCommand(5);
+    }
+    return result;
+}
 
 u8 *func_801E6F54(s32 arg0, s32 arg1, s32 arg2) {
     s32 magicId;
