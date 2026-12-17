@@ -206,7 +206,6 @@ IMPLICIT func_800B2128 src/battle/bc_object6.c # no header declares it yet
 IMPLICIT func_800B3534 src/battle/bc_object11.c # no header declares it yet
 IMPLICIT func_800B663C src/field/fe_object4.c # including field/fe_object7.h gives a compile error, new warnings or different code: the call and the declaration disagree
 IMPLICIT func_800B66A8 src/field/fe_object4.c # including field/fe_object7.h gives a compile error, new warnings or different code: the call and the declaration disagree
-IMPLICIT func_800B83B4 src/world/we_object6.c # no header declares it yet
 IMPLICIT func_800BC570 src/world/we_object0.c # no header declares it yet
 IMPLICIT func_800BD540 src/world/we_object6.c # no header declares it yet
 IMPLICIT func_800BD918 src/world/we_object6.c # no header declares it yet

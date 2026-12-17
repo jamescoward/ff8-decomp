@@ -4,6 +4,7 @@
 #include "world.h"
 #include "world/we_object6.h"
 #include "world/we_object7.h"
+#include "world/we_object2.h"
 #include "world/we_object3.h"
 #include "world/we_object9.h"
 #include "world/we_object1.h"
@@ -21,6 +22,17 @@ static inline void func_800B3FD4_1(VECTOR *out, VECTOR *in) {
     out->vx = in->vx;
     out->vy = -in->vz;
     out->vz = in->vy;
+}
+
+static inline s32 func_800B83B4_1(s32 marker) {
+    s32 j;
+
+    for (j = 0; j < D_800C5B50; j++) {
+        if (marker == D_800DBFB8[j].marker) {
+            return j;
+        }
+    }
+    return -1;
 }
 
 #define D_800C4D38_IS_RANGE_20_OR_84(x) \
@@ -389,9 +401,185 @@ void func_800B5C60(KeyframeNode *arg0, s16 arg1, MATRIX *arg2, SVECTOR *arg3,
     D_800DCB18 = D_800DD658;
 }
 
-INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object7", func_800B6034);
+void func_800B6034(VECTOR *arg0, KeyframeNode *arg1, ActorRecord *arg2) {
+    SVECTOR angles;
+    SVECTOR pos;
+    SVECTOR diff;
+    VECTOR vec;
+    VECTOR offset;
+    MATRIX mat;
+    TrackEntry *dirEnd;
+    TrackEntry *dirStart;
+    TrackEntry *out;
+    s32 index;
 
-INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object7", func_800B63C0);
+    index = arg1->unk2;
+    if (index == KEYFRAME_NODE_UNK2_5) {
+        arg0->vx = arg1->unk8;
+        arg0->vy = arg1->unkC;
+        arg0->vz = arg1->unk10;
+        return;
+    }
+    if (index == KEYFRAME_NODE_UNK2_6) {
+        pos.vx = D_800DCB08.vx - D_800DCB18.vx;
+        pos.vy = D_800DCB08.vy - D_800DCB18.vy;
+        pos.vz = D_800DCB08.vz - D_800DCB18.vz;
+        angles.vx = arg1->unk8;
+        angles.vy = arg1->unkC;
+        angles.vz = arg1->unk10;
+        RotMatrix(&angles, &mat);
+        SetRotMatrix(&mat);
+        // Clearing t from the last element down is needed for the match.
+        mat.t[2] = 0;
+        mat.t[1] = 0;
+        mat.t[0] = 0;
+        SetTransMatrix(&mat);
+        gte_ldv0(&pos);
+        gte_mvmva(1, 0, 0, 0, 0);
+        gte_stlvnl(&vec);
+        func_800B63C0(&offset, arg1, arg2);
+        arg0->vx = offset.vx + vec.vx;
+        arg0->vy = offset.vy + vec.vy;
+        arg0->vz = offset.vz + vec.vz;
+        return;
+    }
+    if (arg1->unk2 < KEYFRAME_NODE_UNK2_0 || arg1->unk2 > KEYFRAME_NODE_UNK2_4) {
+        if (arg1->unk2 >= KEYFRAME_NODE_UNK2_12 && arg1->unk2 <= KEYFRAME_NODE_UNK2_16) {
+            index -= KEYFRAME_NODE_UNK2_12;
+        } else {
+            index -= KEYFRAME_NODE_UNK2_7;
+        }
+    }
+    pos.vx = arg1->unk8;
+    pos.vy = arg1->unkC;
+    pos.vz = arg1->unk10;
+    if (arg2->flag1E == 1) {
+        dirStart = arg2->unk18;
+        dirEnd = dirStart + arg2->unk02 - 1;
+        out = dirStart + index;
+    } else {
+        dirStart = arg2->unk18 + arg2->unk02 - 1;
+        dirEnd = arg2->unk18;
+        out = arg2->unk18 + arg2->unk02 - index - 1;
+    }
+    if (arg1->unk2 >= KEYFRAME_NODE_UNK2_0 && arg1->unk2 <= KEYFRAME_NODE_UNK2_4) {
+        diff.vx = dirEnd->pos.vx - dirStart->pos.vx;
+        diff.vy = dirEnd->pos.vy - dirStart->pos.vy; // overwritten below, but the store is needed for the match
+        diff.vz = dirEnd->pos.vz - dirStart->pos.vz;
+        diff.vy = 0;
+        func_800BE578(&diff, &angles);
+        RotMatrix(&angles, &mat);
+        SetRotMatrix(&mat);
+        // Clearing t from the last element down is needed for the match.
+        mat.t[2] = 0;
+        mat.t[1] = 0;
+        mat.t[0] = 0;
+        SetTransMatrix(&mat);
+        gte_ldv0(&pos);
+        gte_mvmva(1, 0, 0, 0, 0);
+        gte_stlvnl(&vec);
+    } else {
+        vec.vx = pos.vx;
+        vec.vy = pos.vy;
+        vec.vz = pos.vz;
+    }
+    arg0->vx = out->pos.vx + vec.vx;
+    arg0->vy = out->pos.vy + vec.vy;
+    arg0->vz = out->pos.vz + vec.vz;
+    if (arg1->unk2 >= KEYFRAME_NODE_UNK2_12 && arg1->unk2 <= KEYFRAME_NODE_UNK2_16) {
+        arg0->vy = pos.vy;
+    }
+}
+
+void func_800B63C0(VECTOR *arg0, KeyframeNode *arg1, ActorRecord *arg2) {
+    SVECTOR angles;
+    SVECTOR pos;
+    SVECTOR diff;
+    MATRIX mat;
+    VECTOR vec;
+    VECTOR offset;
+    TrackEntry *dirEnd;
+    TrackEntry *dirStart;
+    TrackEntry *out;
+    s32 index;
+
+    index = arg1->unk3;
+    if (index == KEYFRAME_NODE_UNK3_5) {
+        arg0->vx = arg1->unk14;
+        arg0->vy = arg1->unk18;
+        arg0->vz = arg1->unk1C;
+        return;
+    }
+    if (index == KEYFRAME_NODE_UNK3_6) {
+        pos.vx = D_800DCB18.vx - D_800DCB08.vx;
+        pos.vy = D_800DCB18.vy - D_800DCB08.vy;
+        pos.vz = D_800DCB18.vz - D_800DCB08.vz;
+        angles.vx = arg1->unk14;
+        angles.vy = arg1->unk18;
+        angles.vz = arg1->unk1C;
+        RotMatrix(&angles, &mat);
+        SetRotMatrix(&mat);
+        // Clearing t from the last element down is needed for the match.
+        mat.t[2] = 0;
+        mat.t[1] = 0;
+        mat.t[0] = 0;
+        SetTransMatrix(&mat);
+        gte_ldv0(&pos);
+        gte_mvmva(1, 0, 0, 0, 0);
+        gte_stlvnl(&vec);
+        func_800B6034(&offset, arg1, arg2);
+        arg0->vx = offset.vx + vec.vx;
+        arg0->vy = offset.vy + vec.vy;
+        arg0->vz = offset.vz + vec.vz;
+        return;
+    }
+    if (arg1->unk3 < KEYFRAME_NODE_UNK3_0 || arg1->unk3 > KEYFRAME_NODE_UNK3_4) {
+        if (arg1->unk3 >= KEYFRAME_NODE_UNK3_12 && arg1->unk3 <= KEYFRAME_NODE_UNK3_16) {
+            index -= KEYFRAME_NODE_UNK3_12;
+        } else {
+            index -= KEYFRAME_NODE_UNK3_7;
+        }
+    }
+    pos.vx = arg1->unk14;
+    pos.vy = arg1->unk18;
+    pos.vz = arg1->unk1C;
+    if (arg2->flag1E == 1) {
+        dirStart = arg2->unk18;
+        dirEnd = dirStart + arg2->unk02 - 1;
+        out = dirStart + index;
+    } else {
+        dirStart = arg2->unk18 + arg2->unk02 - 1;
+        dirEnd = arg2->unk18;
+        out = arg2->unk18 + arg2->unk02 - index - 1;
+    }
+    if (arg1->unk3 >= KEYFRAME_NODE_UNK3_0 && arg1->unk3 <= KEYFRAME_NODE_UNK3_4) {
+        diff.vx = dirEnd->pos.vx - dirStart->pos.vx;
+        diff.vy = dirEnd->pos.vy - dirStart->pos.vy; // overwritten below, but the store is needed for the match
+        diff.vz = dirEnd->pos.vz - dirStart->pos.vz;
+        diff.vy = 0;
+        func_800BE578(&diff, &angles);
+        RotMatrix(&angles, &mat);
+        SetRotMatrix(&mat);
+        // Clearing t from the last element down is needed for the match.
+        mat.t[2] = 0;
+        mat.t[1] = 0;
+        mat.t[0] = 0;
+        SetTransMatrix(&mat);
+        gte_ldv0(&pos);
+        gte_mvmva(1, 0, 0, 0, 0);
+        gte_stlvnl(&vec);
+    } else {
+        vec.vx = pos.vx;
+        vec.vy = pos.vy;
+        vec.vz = pos.vz;
+    }
+    arg0->vx = out->pos.vx + vec.vx;
+    arg0->vy = out->pos.vy + vec.vy;
+    arg0->vz = out->pos.vz + vec.vz;
+    if (arg1->unk3 >= KEYFRAME_NODE_UNK3_12 && arg1->unk3 <= KEYFRAME_NODE_UNK3_16) {
+        arg0->vy = pos.vy;
+    }
+}
 
 /**
  * @brief Walk a sorted @c KeyframeNode list to find the entry matching
@@ -552,7 +740,47 @@ INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object7", func_800B816C);
 
 INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object7", func_800B8230);
 
-INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object7", func_800B83B4);
+void func_800B83B4(WorldObjList *worldObjList) {
+    s32 i;
+    s32 index;
+    s32 marker;
+    s32 id;
+    D_800C96FC_Struct *entries;
+    SlotEntry *slot;
+
+    entries = D_800C96FC;
+    for (i = 0; i < 2; i++) {
+        // The pointer form is needed for the match.
+        id = *(worldObjList->unk6B + i);
+        if (id == 0) {
+            continue;
+        }
+        func_8009D840(i);
+        if (entries[id].unkA == 0x30) {
+            index = func_800B83B4_1(0x40);
+            slot = &D_800DBFB8[index];
+            slot->position.vx = entries[id].unk0;
+            slot->position.vy = entries[id].unk8;
+            slot->position.vz = entries[id].unk4;
+            slot->vec.vy = entries[id].unkB;
+
+            index = func_800B83B4_1(0x41);
+            slot = &D_800DBFB8[index];
+            slot->position.vx = entries[id].unk0;
+            slot->position.vy = entries[id].unk8;
+            slot->position.vz = entries[id].unk4;
+            slot->vec.vy = entries[id].unkB;
+        } else {
+            marker = func_800B0010(entries[id].unkA);
+            index = func_800B83B4_1(marker);
+            slot = &D_800DBFB8[index];
+            slot->position.vx = entries[id].unk0;
+            slot->position.vy = entries[id].unk8;
+            slot->position.vz = entries[id].unk4;
+            slot->vec.vy = entries[id].unkB;
+        }
+    }
+}
 
 
 
