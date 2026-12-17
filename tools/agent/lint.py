@@ -579,6 +579,28 @@ def binary_root(path):
     return None
 
 
+def binaries_of_sources(cache={}):
+    """{C source path: names of the binaries config/ff8.yaml builds it into}, or None when
+    the config can't be read."""
+    if "map" not in cache:
+        try:
+            import yaml
+        except ImportError:
+            cache["map"] = None
+            return None
+        conf = yaml.safe_load(open(os.path.join(ROOT, "config", "ff8.yaml")))
+        defaults = conf["defaults"]["options"]
+        out = {}
+        for b in conf["binaries"]:
+            src_path = b.get("options", {}).get("src_path", defaults["src_path"]).format(name=b["name"])
+            for seg in b["segments"]:
+                for sub in seg.get("subsegments", []) if isinstance(seg, dict) else []:
+                    if isinstance(sub, list) and len(sub) >= 3 and sub[1] == "c":
+                        out.setdefault("%s/%s.c" % (src_path, sub[2]), set()).add(b["name"])
+        cache["map"] = out
+    return cache["map"]
+
+
 def users_outside(name, root, unit, src_path):
     """Places outside src_path's own unit that call or point at function `name`."""
     asm_hits, defined_in_asm = [], set()
@@ -600,10 +622,16 @@ def users_outside(name, root, unit, src_path):
                 asm_hits.append((here, rel))
     users = [rel for here, rel in asm_hits if here == root or here not in defined_in_asm]
     word = re.compile(r"\b%s\b" % re.escape(name))
+    # A C file counts only when it is built into a binary src_path is built into: another
+    # overlay can have a function of the same placeholder name at the same address.
+    built = binaries_of_sources()
+    own = built.get(src_path) if built else None
     for dirpath, _, filenames in os.walk(os.path.join(ROOT, "src")):
         for fn in filenames:
             rel = os.path.relpath(os.path.join(dirpath, fn), ROOT)
             if not fn.endswith(".c") or rel == src_path:
+                continue
+            if own and rel in built and not built[rel] & own:
                 continue
             text = read(rel) or ""
             if not word.search(text):
