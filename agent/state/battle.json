@@ -674,16 +674,25 @@
   "updated": "2026-12-01"
  },
  "asm/ovl/battle/nonmatchings/bc_object11/func_800BC060": {
-  "attempts": 4,
-  "best_diff": 90,
-  "model": "deepseek-v4.1-flash",
+  "attempts": 5,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": 90,
+    "date": "2026-12-17",
+    "status": "matched"
+   }
+  ],
+  "model": "fable",
   "notes": [
    "out of time before round 3",
    "The C is one-for-one with the asm in instruction count (214 each); what differs is register naming (flags/i land in s3/s4 the other way round) and the base gcc picks for the two loop induction pointers, so the same stores come out at positive offsets in the target and at negative offsets from a bias",
-   "out of time before round 2"
+   "out of time before round 2",
+   "Builds a matrix from the slot's matrix and the midpoint of two of its X/Z extents, projects ten points of a flat octagon-like fan scaled to half those extents, and gives up if the GTE flags show clipping or the fan faces away. Otherwise it writes a draw-tpage primitive, eight gouraud triangles coloured from the slot's colour word at the shared first point, and a closing draw-tpage primitive into the buffer at `head`, links them into the ordering table entry chosen by the first point's depth, and returns the address after the last primitive."
   ],
-  "status": "stuck",
-  "updated": "2026-12-10"
+  "status": "matched",
+  "updated": "2026-12-17"
  },
  "asm/ovl/battle/nonmatchings/bc_object11/func_800BC3B8": {
   "attempts": 1,
