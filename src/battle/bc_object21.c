@@ -455,7 +455,41 @@ void func_800DD28C(void) {
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object21", func_800DD28C);
 #endif
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object21", func_800DD700);
+static TILE *func_800DD700(u32 *arg0, TILE *arg1, u16 *arg2, u32 arg3) {
+    setTile(arg1);
+    // colour and code bytes go out as one word, over the code setTile wrote
+    *(u32 *)&arg1->r0 = arg3;
+    arg1->x0 = arg2[0];
+    arg1->y0 = arg2[1];
+    arg1->w = 294;
+    arg1->h = 2;
+    addPrimFast(arg0, arg1);
+    arg1++;
+    setTile(arg1);
+    *(u32 *)&arg1->r0 = arg3;
+    arg1->x0 = arg2[0];
+    arg1->y0 = arg2[3];
+    arg1->w = 294;
+    arg1->h = 2;
+    addPrimFast(arg0, arg1);
+    arg1++;
+    setTile(arg1);
+    *(u32 *)&arg1->r0 = arg3;
+    arg1->x0 = arg2[0];
+    arg1->y0 = arg2[1] + 2;
+    arg1->w = 2;
+    arg1->h = 24;
+    addPrimFast(arg0, arg1);
+    arg1++;
+    setTile(arg1);
+    *(u32 *)&arg1->r0 = arg3;
+    arg1->x0 = arg2[2];
+    arg1->y0 = arg2[1] + 2;
+    arg1->w = 2;
+    arg1->h = 24;
+    addPrimFast(arg0, arg1);
+    return arg1 + 1;
+}
 
 static TILE *func_800DD80C(u32 *arg0, TILE *arg1, u16 *arg2) {
     setTile(arg1);
