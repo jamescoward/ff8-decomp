@@ -14,16 +14,7 @@
 
 #define D_800C5C44_FIRST_INDEX 64 // D_800C5C44[0] is the entry for index 64
 
-#define D_800C4D38_STATE_80 0x80
-#define D_800C4D38_STATE_84 0x84
-#define D_800C4D38_STATE_30 0x30
-#define D_800C4D38_STATE_31 0x31
-#define D_800C4D38_STATE_32 0x32
-#define D_800C4D38_RANGE_10_START 0x10
 #define D_800C4D38_RANGE_10_COUNT 7
-#define D_800C4D38_RANGE_20_START 0x20
-#define D_800C4D38_RANGE_20_COUNT 9
-#define D_800C4D38_RANGE_40_START 0x40
 #define D_800C4D38_RANGE_40_COUNT 3
 
 static inline void func_800B3FD4_1(VECTOR *out, VECTOR *in) {
@@ -33,18 +24,18 @@ static inline void func_800B3FD4_1(VECTOR *out, VECTOR *in) {
 }
 
 #define D_800C4D38_IS_RANGE_20_OR_84(x) \
-    (((x) >= D_800C4D38_RANGE_20_START && \
-      (x) < D_800C4D38_RANGE_20_START + D_800C4D38_RANGE_20_COUNT) || \
-     (x) == D_800C4D38_STATE_84)
+    (((x) >= VEHICLE_CAR && \
+      (x) <= VEHICLE_UNK28) || \
+     (x) == VEHICLE_UNK84)
 
 #define D_800C4D38_IS_ANY_STATE(x) \
-    (((x) >= 0 && (x) < 10) || (x) == D_800C4D38_STATE_80 || \
-     ((x) >= D_800C4D38_RANGE_10_START && \
-      (x) < D_800C4D38_RANGE_10_START + D_800C4D38_RANGE_10_COUNT) || \
-     ((x) >= D_800C4D38_RANGE_40_START && \
-      (x) < D_800C4D38_RANGE_40_START + D_800C4D38_RANGE_40_COUNT) || \
-     (x) == D_800C4D38_STATE_31 || D_800C4D38_IS_RANGE_20_OR_84(x) || \
-     (x) == D_800C4D38_STATE_32 || (x) == D_800C4D38_STATE_30)
+    (((x) >= 0 && (x) < 10) || (x) == VEHICLE_UNK80 || \
+     ((x) >= VEHICLE_TRAIN && \
+      (x) < VEHICLE_TRAIN + D_800C4D38_RANGE_10_COUNT) || \
+     ((x) >= VEHICLE_BOAT && \
+      (x) < VEHICLE_BOAT + D_800C4D38_RANGE_40_COUNT) || \
+     (x) == VEHICLE_CHOCOBO || D_800C4D38_IS_RANGE_20_OR_84(x) || \
+     (x) == VEHICLE_RAGNAROK || (x) == VEHICLE_BALAMB_GARDEN)
 
 INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object7", func_800B310C);
 
@@ -122,13 +113,13 @@ void func_800B3FD4(Slot *slot, u8 mode) {
         entry = &D_800DBFB8[i];
         marker = func_800B00D8(entry->marker);
         index = -1;
-        if ((marker >= 0 && marker < 10) || marker == D_800C4D38_STATE_80) {
+        if ((marker >= 0 && marker < 10) || marker == VEHICLE_UNK80) {
             index = D_800C971C != 0;
-        } else if (marker == D_800C4D38_STATE_32) {
+        } else if (marker == VEHICLE_RAGNAROK) {
             index = 2;
-        } else if (marker == D_800C4D38_STATE_31) {
+        } else if (marker == VEHICLE_CHOCOBO) {
             index = D_800C971C != 0;
-        } else if (marker == D_800C4D38_STATE_30) {
+        } else if (marker == VEHICLE_BALAMB_GARDEN) {
             index = 3;
         } else if (i == D_800C5C28) {
             index = D_800C971C != 0 ? 5 : 4;
@@ -143,13 +134,13 @@ void func_800B3FD4(Slot *slot, u8 mode) {
     }
 
     index = -1;
-    if ((D_800C4D38 >= 0 && D_800C4D38 < 10) || D_800C4D38 == D_800C4D38_STATE_80) {
+    if ((D_800C4D38 >= 0 && D_800C4D38 < 10) || D_800C4D38 == VEHICLE_UNK80) {
         index = D_800C971C != 0;
-    } else if (D_800C4D38 == D_800C4D38_STATE_32) {
+    } else if (D_800C4D38 == VEHICLE_RAGNAROK) {
         index = 2;
-    } else if (D_800C4D38 == D_800C4D38_STATE_31) {
+    } else if (D_800C4D38 == VEHICLE_CHOCOBO) {
         index = D_800C971C != 0;
-    } else if (D_800C4D38 == D_800C4D38_STATE_30) {
+    } else if (D_800C4D38 == VEHICLE_BALAMB_GARDEN) {
         index = 3;
     } else if (D_800C4D38_IS_RANGE_20_OR_84(D_800C4D38)) {
         index = D_800C971C != 0 ? 5 : 4;
@@ -185,19 +176,19 @@ void func_800B3FD4(Slot *slot, u8 mode) {
 }
 
 static inline s32 func_800B438C_1(s32 arg0, s32 arg1, s32 arg2) {
-    if ((arg0 >= 0 && arg0 < 10) || arg0 == D_800C4D38_STATE_80) {
+    if ((arg0 >= 0 && arg0 < 10) || arg0 == VEHICLE_UNK80) {
         return arg1;
     }
-    if (arg0 == D_800C4D38_STATE_32) {
+    if (arg0 == VEHICLE_RAGNAROK) {
         return 2;
     }
-    if (arg0 == D_800C4D38_STATE_30) {
+    if (arg0 == VEHICLE_BALAMB_GARDEN) {
         return 3;
     }
     if (D_800C4D38_IS_RANGE_20_OR_84(arg0)) {
         return arg2;
     }
-    if (arg0 == D_800C4D38_STATE_31) {
+    if (arg0 == VEHICLE_CHOCOBO) {
         return arg1;
     }
     return -1;
