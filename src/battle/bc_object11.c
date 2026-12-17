@@ -1113,5 +1113,31 @@ s32 func_800BECB0(func_800BECB0_arg0 *arg0) {
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object11", func_800BEE78);
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object11", func_800BEFD0);
+s32 func_800BEFD0(func_800BECB0_arg0 *arg0) {
+    func_800B4E54_arg0 *ptr;
+
+    ptr = arg0->unk10;
+    switch (arg0->unkD) {
+    case 0:
+        if (func_800BD374() != 0) {
+            return 0;
+        }
+        arg0->unkD++;
+    case 1:
+        D_800F16AC->unk8 &= ~FUNC_800BECB0_UNK8_FLAG_UNK800000;
+        func_800C2AB0(D_800F16AC, D_800F16A4->unk0[2]);
+        if (D_800F16A4->unk0[2] != 10) {
+            ptr->unk1 = FUNC_800BECB0_UNK_FF;
+            return 2;
+        }
+        arg0->unkD++;
+        return 0;
+    case 2:
+        if (func_800BD374() != 0) {
+            return 0;
+        }
+        ptr->unk1 = FUNC_800BECB0_UNK_FF;
+        return 2;
+    }
+} // The original has no return for other states; adding one breaks the match.
 

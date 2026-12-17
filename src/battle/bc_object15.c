@@ -2,12 +2,14 @@
 #include "psxsdk/libgte.h"
 #include "psxsdk/libgpu.h"
 #include "psxsdk/inline_c.h"
+#include "psxsdk/libc.h"
 #include "battle.h"
 #include "effect.h"
 #include "battle/bc_object8.h"
 #include "battle/bc_object9.h"
 #include "battle/bc_object10.h"
 #include "battle/bc_object11.h"
+#include "battle/bc_object13.h"
 #include "battle/bc_object14.h"
 #include "battle/bc_object15.h"
 
@@ -145,10 +147,22 @@ typedef struct {
     /** 0x0C */ u16 unkC;
     /** 0x0E */ s16 unkE;
     /** 0x10 */ SVECTOR unk10;
-    /** 0x18 */ u8 pad18[4];
+    /** 0x18 */ BattleEffectSlot *unk18;
     /** 0x1C */ func_800C8D0C_tag unk1C;
     /** 0x20 */ BattleSpriteAnim *unk20;
 } func_800C9180_entry;
+
+typedef struct {
+    /** 0x00 */ u8 pad00[0xC];
+    /** 0x0C */ s16 unkC;
+    /** 0x0E */ s16 unkE;
+    /** 0x10 */ SVECTOR unk10;
+    /** 0x18 */ u16 unk18;
+    /** 0x1A */ u16 unk1A;
+    /** 0x1C */ s16 unk1C;
+} func_800C8528_arg0;
+
+s32 func_800C8528(func_800C8528_arg0 *arg0);
 
 #define FUNC_800C8E54_FLAG_8000 0x8000
 #define FUNC_800C8D0C_UNK2_FLAG_80 0x80
@@ -232,13 +246,74 @@ INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object15", func_800C8124); /* 0x404 
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object15", func_800C8528); /* 0x18C */
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object15", func_800C86B4); /* 0x114 */
+s32 func_800C86B4(func_800C9180_entry *arg0) {
+    func_800C8D0C_tag tag;
+    BattleEffectSlot *slot;
+    BattleSpriteAnim *anim;
+    func_800C8528_arg0 *entry;
+
+    if (D_800EEC5C & BATTLE_STATE_UNK001) {
+        return 0;
+    }
+    slot = arg0->unk18;
+    if (slot != NULL) {
+        tag = arg0->unk1C;
+        anim = arg0->unk20;
+        entry = func_800B2A84(D_800FB408, func_800C8528);
+        entry->unkC = 0;
+        entry->unkE = anim->unk000[0];
+        entry->unk10 = arg0->unk10;
+        entry->unk18 = slot->facing;
+        entry->unk1A = rand() % 4096;
+        // Taking the address keeps tag on the stack, which the match needs.
+        entry->unk1C = (u32)((((&tag)->bytes.unk2 << 8) & 0x7FFF) * 5) >> 2;
+        func_800C4920(0x72, 0x8000, &arg0->unk10);
+    }
+    return 2;
+}
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object15", func_800C87C8); /* 0x2B0 */
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object15", func_800C8A78); /* 0x15C */
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object15", func_800C8BD4); /* 0x138 */
+s32 func_800C8BD4(func_800C9180_entry *arg0) {
+    func_800C8D0C_tag tag;
+    BattleSpritePrim *prim;
+    s32 angle;
+    s32 size;
+    s16 scale;
+    s32 next;
+
+    tag = arg0->unk1C;
+    // Taking the address keeps tag on the stack, which the match needs.
+    size = ((&tag)->bytes.unk2 & 0x7F) << 8;
+    scale = size;
+    angle = arg0->unk10.pad;
+    if (angle == 0) {
+        angle = size >> 4;
+    }
+    func_800C96E4(&arg0->unk10, scale, -angle);
+    prim = func_800B3698(sizeof(BattleSpritePrim));
+    prim->anim = func_800C94B8(5);
+    prim->frame = arg0->unkC;
+    prim->angle = tag.bytes.unk1 << 4;
+    prim->scale.vx = (tag.bytes.unk2 & FUNC_800C8D0C_UNK2_FLAG_80) ? -ONE : ONE;
+    prim->scale.vy = ONE;
+    // The original stores flags twice, so the keep-CLUT bit is set in a second write.
+    prim->flags = BATTLE_SPRITE_FLAG_ROTATE | BATTLE_SPRITE_FLAG_SCALE;
+    prim->clutRow[0] = 17;
+    prim->flags |= BATTLE_SPRITE_FLAG_KEEP_CLUT0;
+    // D_800FA5F0 stays an s32 because other battle code adds byte counts to it and subtracts it from an address.
+    D_800FA5F0 = (s32)func_800C9E10(prim, D_800FA5E8->ot, 2, (void *)D_800FA5F0);
+    // Reading the offset as signed tests its top bit the way the original code does.
+    next = (s16)prim->nextOffset;
+    func_800B36B8(sizeof(BattleSpritePrim));
+    if (D_800EEC5C & BATTLE_STATE_UNK001) {
+        return 0;
+    }
+    arg0->unkC++;
+    return (next < 0) ? 2 : 0;
+}
 
 #ifdef NON_MATCHING
 s32 func_800C8D0C(func_800C9180_entry *arg0) {
