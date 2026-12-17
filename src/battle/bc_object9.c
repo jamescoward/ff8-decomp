@@ -139,6 +139,13 @@ typedef struct func_800B3C2C_unk078 {
     /** 0x24 */ MATRIX unk24;
 } func_800B3C2C_unk078;
 
+typedef struct func_800B37E0_bounds {
+    /** 0x00 */ s16 unk0;
+    /** 0x02 */ s16 unk2;
+    /** 0x04 */ s16 unk4;
+    /** 0x06 */ s16 unk6;
+} func_800B37E0_bounds;
+
 void func_800B3C2C(BattleEffectSlot *arg0);
 
 static void func_800B3AE8(struct EffectAttachment *arg0, EffectMesh *arg1, u32 arg2);
@@ -1446,7 +1453,7 @@ extern func_800B2E04_arg0 *D_800EEEA8;
 extern u8 D_800EEEAC;
 extern u8 D_800EEEAF[];
 extern u8 D_800EEEB0[FUNC_800B2D0C_UNK_COUNT];
-extern s32 D_800EEEB8;
+extern SndBankDesc *D_800EEEB8;
 extern u8 *D_800EEEBC;
 extern s32 D_800EEEC0;
 extern u8  D_800EEEC4;
@@ -1468,7 +1475,6 @@ extern func_800B2A84_List *D_800EEC48;
 extern func_800B2A84_List *D_800EEC4C;
 extern func_800B2A84_List *D_800EEC50;
 extern s8 D_800EEC54;
-extern s8 D_800EEC60;
 extern s8 D_800F1B88;
 
 static s32 func_800B24C8(func_800B27AC_arg0 *arg0) {
@@ -1960,7 +1966,7 @@ s32 func_800B3164(func_800B3164_arg0 *arg0) {
  */
 void func_800B3270(func_800B3270_arg0 *arg0, u8 *arg1) {
     u8 *result;
-    D_800EEEB8 = (s32)arg0 + arg0->unk4;
+    D_800EEEB8 = (SndBankDesc *)((u8 *)arg0 + arg0->unk4);
     D_800EEEBC = (u8 *)arg0 + arg0->unk8;
     D_800EEEC0 = arg0->unkC - arg0->unk8;
     result = func_800B2C58(func_800B3164);
@@ -1993,7 +1999,40 @@ void func_800B330C(s32 a0) {
     D_800EEEC8 = a0;
 }
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object9", func_800B3330);
+void func_800B3330(void) {
+    if (D_800EEEC4 == 0) {
+        return;
+    }
+
+    switch (D_800E3D0C) {
+    case 1:
+        sndCmdF0();
+        sndUploadBank(D_800EEEB8, 0);
+        break;
+    case 2:
+        D_800EEED4 |= D_800EEED4_FLAG_2;
+        sndEnableReverb(1);
+        // The sound command buffer holds the bank's address as an s32 argument.
+        D_8005F11C = sndCmd10((s32)D_800EEED0);
+        break;
+    case 3:
+        if (D_800EEEC8 != 0) {
+            sndCmdC2(D_8005F11C, D_800EEEC8, 0, D_800EEECC);
+        } else {
+            sndCmdC0(D_8005F11C, D_800EEECC);
+        }
+        sndDisableReverb(1);
+        D_800EEED4 &= ~D_800EEED4_FLAG_2;
+        break;
+    case 4:
+        sndCmdC1(0, D_800EEEC8, 0);
+        break;
+    default:
+        break;
+    }
+
+    D_800EEEC4 = 0;
+}
 
 /**
  * @brief Initialize sound data pointer based on g_battleConfig.unk9 flag.
@@ -2192,7 +2231,48 @@ void func_800B37B4(BattleEffectSlot* arg0) {
     arg0->unk10 = 0;
 }
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object9", func_800B37E0);
+void func_800B37E0(u16 arg0, SVECTOR *arg1) {
+    func_800B37E0_bounds *bounds;
+    BattleEffectSlot *slot;
+    s32 i;
+    s16 x;
+    s16 z;
+
+    bounds = NULL;
+    for (i = 0; i < D_800EF2D0_COUNT; i++) {
+        if ((arg0 >> i) & 1) {
+            slot = &D_800EF2D0[i];
+            if (bounds == NULL) {
+                bounds = func_800B3698(8);
+                x = slot->pos.vx;
+                bounds->unk2 = x;
+                bounds->unk0 = x;
+                z = slot->pos.vz;
+                bounds->unk6 = z;
+                bounds->unk4 = z;
+            } else {
+                if (slot->pos.vx < bounds->unk0) {
+                    bounds->unk0 = slot->pos.vx;
+                }
+                if (slot->pos.vx > bounds->unk2) {
+                    bounds->unk2 = slot->pos.vx;
+                }
+                if (slot->pos.vz < bounds->unk4) {
+                    bounds->unk4 = slot->pos.vz;
+                }
+                if (slot->pos.vz > bounds->unk6) {
+                    bounds->unk6 = slot->pos.vz;
+                }
+            }
+        }
+    }
+    if (bounds != NULL) {
+        func_800B36B8(8);
+    }
+    arg1->vx = (PSX_NULLABLE(bounds)->unk0 + PSX_NULLABLE(bounds)->unk2) / 2;
+    arg1->vy = 0;
+    arg1->vz = (PSX_NULLABLE(bounds)->unk4 + PSX_NULLABLE(bounds)->unk6) / 2;
+}
 
 s32 func_800B3960(BattleEffectSlot *slot, s32 id, s32 arg2, SVECTOR *out) {
     EffectSkeleton *skeleton;

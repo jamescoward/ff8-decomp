@@ -41,7 +41,7 @@ void func_8004D440(DR_TWIN *arg0);
 void func_8004D474(DR_AREA *arg0);
 void func_8004D4BC(DR_OFFSET *arg0);
 
-TSPRT *func_800CF4F4(u32 *arg0, TSPRT *arg1, s32 arg2, s32 arg3);
+DR_MOVE *func_800CF4F4(u32 *arg0, DR_MOVE *arg1, s32 arg2, s32 arg3);
 
 extern s32 func_800CEBF8(void);
 

@@ -36,6 +36,13 @@ typedef struct {
     /** 0x0B */ u8 unkB;
 } D_800F1698_Struct;
 
+#define D_800F1698_UNK1_FLAG_1 0x1
+
+typedef struct {
+    /** 0x0 */ s16 unk0;
+    /** 0x2 */ s16 unk2;
+} D_800F1678_Struct;
+
 struct EffectMesh;
 
 typedef struct {
@@ -86,6 +93,7 @@ extern u8 D_800F16B9;
 extern u8 D_800F16BB;
 extern u8 D_800F16BC[];
 extern D_800F1698_Struct D_800F1698;
+extern D_800F1678_Struct D_800F1678;
 
 void func_800BB024(RECT *arg0, u16 *arg1);
 
