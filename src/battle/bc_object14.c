@@ -748,7 +748,33 @@ void func_800C5BC8(BattleEffectSlot *arg0) {
     func_800B36B8(8);
 }
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object14", func_800C5D28);
+void func_800C5D28(BattleEffectSlot *arg0) {
+    func_800C5BC8_scratch *scratch = func_800B3698(8);
+    s32 frame;
+    s32 scale;
+
+    frame = arg0->unk6 += 1;
+    if (frame < 15) {
+        scale = frame * ONE / 15;
+        scratch->unk0.word = 0;
+        SetFarColor(arg0->unk028.cv.r, arg0->unk028.cv.g, arg0->unk028.cv.b);
+        DpqColor(&scratch->unk0.cv, scale, &arg0->unk028.cv);
+        arg0->unk028.cv.cd = 2;
+        SetFarColor(D_800E3E80.r, D_800E3E80.g, D_800E3E80.b);
+        DpqColor(&scratch->unk0.cv, scale, &arg0->unk02C.cv);
+        arg0->unk02C.cv.cd = 50;
+        arg0->unk7 = 0;
+    } else {
+        arg0->unk02C.cv = D_800E3E80;
+        arg0->unk02C.cv.cd = 50;
+        arg0->unk7 = 0;
+        arg0->unk5 = 0;
+    }
+    if (!(D_800EEC5C & BATTLE_STATE_UNK001)) {
+        arg0->unk6++;
+    }
+    func_800B36B8(8);
+}
 
 void func_800C5E68(BattleEffectSlot *arg0) {
     s32 frame = arg0->unk6;
