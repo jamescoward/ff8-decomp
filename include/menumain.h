@@ -17,6 +17,8 @@
 #include "menu.h"
 #include "psxsdk/libgpu.h"
 
+#define D_801FA27B_FLAG_UNK2 0x2
+
 /**
  * @brief Stores the display, drawing, and ordering table data for a menu render buffer.
  *

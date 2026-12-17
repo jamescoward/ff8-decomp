@@ -39,6 +39,16 @@
   "status": "matched",
   "updated": "2026-12-17"
  },
+ "asm/ovl/menumgc/nonmatchings/menumgc/func_801E626C": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Swaps two magic slots between two party members, merging quantities when the other character already has the spell and clearing any replaced slots, then restores junctions, updates derived values, and returns whether either character's current HP fell below its saved value."
+  ],
+  "status": "matched",
+  "updated": "2026-12-17"
+ },
  "asm/ovl/menumgc/nonmatchings/menumgc/func_801E64FC": {
   "attempts": 2,
   "best_diff": 0,
