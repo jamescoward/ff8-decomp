@@ -17,13 +17,24 @@
 #include "psxsdk/libetc.h"
 #include "ui/text.h"
 
-extern u8 D_80102E40[];
-extern u8 D_80102E70[];
+typedef struct {
+    /** 0x00 */ u8 unk0;
+    /** 0x01 */ u8 unk1;
+    /** 0x02 */ u16 unk2;
+    /** 0x04 */ s32 unk4;
+    /** 0x08 */ u16 unk8;
+} D_80102E40_Entry;
+
+#define D_80102E40_ENTRY_UNK2_FLAG_80 0x80
+
+extern D_80102E40_Entry D_80102E40[];
+extern s32 D_80102E70;
 extern u8 D_80102E78[];
 extern u8 D_80103240[];
 extern u8 D_8007873E[];
 void func_800D33F8(void);
 void func_800D3A00(s32 arg0, s32 arg1);
+void func_800D3D4C(s32 arg0, s32 arg1);
 s32 func_800D5F98(void);
 void func_800D636C(void);
 // No parameter list: func_800D4294's default case calls it with three arguments, and the
@@ -608,13 +619,8 @@ BattleCommand *func_800D3C14(void) {
     return &g_battleChars.chars[D_80103308.unk14].abilityCommands[D_80103308.unk13];
 }
 
-/**
- * @brief Return the address of D_80102E40.
- *
- * @return Address of D_80102E40 as an integer.
- */
-s32 func_800D3C50(void) {
-    return (s32)D_80102E40;
+D_80102E40_Entry *func_800D3C50(void) {
+    return D_80102E40;
 }
 
 /**
@@ -624,8 +630,8 @@ s32 func_800D3C50(void) {
  * @return Word at offset 4 of the entry.
  */
 s32 func_800D3C5C(s32 index) {
-    u8 *base = (u8 *)func_800D3C50();
-    return *(s32 *)(base + index * 12 + 4);
+    D_80102E40_Entry *base = func_800D3C50();
+    return base[index].unk4;
 }
 
 /**
@@ -635,8 +641,8 @@ s32 func_800D3C5C(s32 index) {
  * @return Halfword at offset 2 of the entry.
  */
 u16 func_800D3C98(s32 index) {
-    u8 *base = (u8 *)func_800D3C50();
-    return *(u16 *)(base + index * 12 + 2);
+    D_80102E40_Entry *base = func_800D3C50();
+    return base[index].unk2;
 }
 
 /**
@@ -646,24 +652,24 @@ u16 func_800D3C98(s32 index) {
  * @return Halfword at offset 8 of the entry.
  */
 u16 func_800D3CD4(s32 index) {
-    u8 *base = (u8 *)func_800D3C50();
-    return *(u16 *)(base + index * 12 + 8);
+    D_80102E40_Entry *base = func_800D3C50();
+    return base[index].unk8;
 }
 
 /**
  * @brief Clear D_80102E70 to zero.
  */
 void func_800D3D10(void) {
-    *(s32 *)D_80102E70 = 0;
+    D_80102E70 = 0;
 }
 
 /**
  * @brief Decrement D_80102E70 if it is positive.
  */
 void func_800D3D1C(void) {
-    s32 val = *(s32 *)D_80102E70;
+    s32 val = D_80102E70;
     if (val > 0) {
-        *(s32 *)D_80102E70 = val - 1;
+        D_80102E70 = val - 1;
     }
 }
 
@@ -673,10 +679,23 @@ void func_800D3D1C(void) {
  * @return Current value of D_80102E70.
  */
 s32 func_800D3D3C(void) {
-    return *(s32 *)D_80102E70;
+    return D_80102E70;
 }
 
+#ifdef NON_MATCHING
+void func_800D3D4C(s32 arg0, s32 arg1) {
+    D_80102E40_Entry *entry;
+    s32 i;
+
+    entry = func_800D3C50();
+    for (i = 0; i < D_80102E70; i++) {
+        func_800A5F24(arg1 != 0 ? i : 0, arg0, entry[i].unk0, entry[i].unk1, entry[i].unk2 & ~D_80102E40_ENTRY_UNK2_FLAG_80);
+    }
+    func_800D3D10();
+}
+#else
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object18", func_800D3D4C);
+#endif
 
 /**
  * @brief Call func_800D3D4C with a1 = 1.
@@ -710,15 +729,15 @@ void func_800D3E38(s32 a0) {
  * @param a4 Duration (halfword, 5th arg on stack).
  */
 void func_800D3E58(s32 a0, s32 a1, s32 a2, s32 a3, s32 a4) {
-    u8 *base = (u8 *)func_800D3C50();
-    s32 idx = *(s32 *)D_80102E70;
-    *(s32 *)D_80102E70 = idx + 1;
-    base += idx * 12;
-    *(u8 *)(base + 0) = a0;
-    *(u8 *)(base + 1) = a1;
-    *(u16 *)(base + 2) = a2;
-    *(s32 *)(base + 4) = a3;
-    *(u16 *)(base + 8) = a4;
+    D_80102E40_Entry *base = func_800D3C50();
+    s32 idx = D_80102E70;
+    D_80102E70 = idx + 1;
+    base += idx;
+    base->unk0 = a0;
+    base->unk1 = a1;
+    base->unk2 = a2;
+    base->unk4 = a3;
+    base->unk8 = a4;
 }
 
 #ifdef NON_MATCHING
