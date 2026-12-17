@@ -164,6 +164,13 @@ MATRIX *ScaleMatrixL(MATRIX *m, VECTOR *v) {
     return m;
 }
 
+/* The fog's depth cue from where it is full, as the asm's SetDQA and SetDQB (ctc2 to registers 27
+ * and 28) set it: DQA = -64 * a / h, and DQB = 1.25 in 8.24 fixed point. */
+void SetFogFar(long a, long h) {
+    C_W(27, (u32)(int32_t)(-a * 64 / h));
+    C_W(28, 0x1400000);
+}
+
 /* --- libgpu ------------------------------------------------------------------------------------- */
 
 void SetDrawStp(DR_STP *p, int pbw) {

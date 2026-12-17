@@ -120,10 +120,12 @@ def relocs_of(b, bins, res, report, func_names):
             relocs[vram] = "psx_scratchpad + 0x%X" % (value & 0x3FF)
 
     def data_ranges(x):
-        """A binary's data while it is loaded. main's file runs on past its data into the mode
-        slot, which holds an overlay at run time, so main's ranges stop there."""
+        """A binary's data and .bss while it is loaded. main's file runs on past its data into
+        the mode slot, which holds an overlay at run time, so main's ranges stop there."""
         xb = bins[x]
         out = [(xb.vram_of(lo), xb.vram_of(hi)) for lo, hi in xb.data_spans()]
+        if xb.bss_size:
+            out.append(xb.bss_range())
         return [(lo, min(hi, MODE_SLOT)) for lo, hi in out if lo < MODE_SLOT] if x == "main" else out
 
     known_data = data_ranges(b) + (data_ranges("main") if b != "main" else [])

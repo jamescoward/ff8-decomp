@@ -374,3 +374,17 @@ not a hand-written `.s` beside the C as in R2, and no new subsegment in `config/
 on overflow, which the original only does if a counter or pointer it adds to overflows.
 
 Until then: nothing, since the port doesn't reach them yet.
+
+## R24. The battle stage's load address taken from a function's name
+
+`func_800B6584` (`src/battle/bc_object10.c`) passes `func_8013E000` to `func_800C5304` as the
+place to read the battle stage's file to, and `func_800BAE6C` sets `D_800F082C` to it as the
+start of a buffer that reuses the stage's memory. Both use the address `0x8013E000`, not the
+function: the stage's code lands there and the battle later calls it (`func_8013E000(0)` and so
+on, R3 and R7). In the port the name is a native trampoline, so the read went into the program's
+own code and the battle fixture crashed in the LZS unpacker under its first disc read.
+
+The port needs a data name for the stage's load address that these two sites use, so a native
+build can tell the address from the code that runs there.
+
+Until then: `port/config/patches.txt` gives both sites `PSX_ADDR(0x8013E000)`.
