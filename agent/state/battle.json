@@ -102,6 +102,16 @@
   "status": "matched",
   "updated": "2026-12-16"
  },
+ "asm/ovl/battle/nonmatchings/bc_object10/func_800B5FD0": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "fable",
+  "notes": [
+   "Returns at once when the second argument is -1111; otherwise it clamps that value to zero or more, adds 10, divides by 30, and builds a one- or two-character string from the result by adding 24 to each decimal digit. It then calls func_800D0D54 twice with that string and a position packed from the first argument's two s16 fields (x shifted left by 8 for two digits, 4 for one): once on an ordering-table entry indexed from the first argument's third field, and once on D_800FA5E8->unk0000 with flag 0x4000000 added to the third argument."
+  ],
+  "status": "matched",
+  "updated": "2026-12-17"
+ },
  "asm/ovl/battle/nonmatchings/bc_object10/func_800B6270": {
   "attempts": 1,
   "best_diff": 0,
