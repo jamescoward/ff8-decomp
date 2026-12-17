@@ -887,6 +887,16 @@
   "status": "matched",
   "updated": "2026-11-30"
  },
+ "asm/ovl/battle/nonmatchings/bc_object11/func_800BDE28": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Runs a three-state step machine on arg0->unkD. State 0 aborts when func_800BD434() returns nonzero, state 1 sets battle state bit 0x10, reinitializes the effect data, calls the overlay entry at func_801A0000 with D_800F1698 and advances, and state 2 waits for func_800BD464() to return zero before clearing that bit, setting arg0->unk10->unk1 to 0xFF and returning 2, while otherwise incrementing a 16-bit counter and calling sndCmdF1() when it reaches 900."
+  ],
+  "status": "matched",
+  "updated": "2026-12-17"
+ },
  "asm/ovl/battle/nonmatchings/bc_object11/func_800BECB0": {
   "attempts": 1,
   "best_diff": 0,
@@ -896,6 +906,16 @@
   ],
   "status": "matched",
   "updated": "2026-12-01"
+ },
+ "asm/ovl/battle/nonmatchings/bc_object11/func_800BEE78": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Advances a battle effect callback through states 0 to 3, calling the setup/state functions, registering the func_801B0000 callback, and updating state and status values. Returns 2 only after the state 3 completion path, otherwise returns 0."
+  ],
+  "status": "matched",
+  "updated": "2026-12-17"
  },
  "asm/ovl/battle/nonmatchings/bc_object11/func_800BEFD0": {
   "attempts": 1,
@@ -2848,6 +2868,16 @@
   "status": "matched",
   "updated": "2026-12-04"
  },
+ "asm/ovl/battle/nonmatchings/bc_object19/func_800D6BAC": {
+  "attempts": 2,
+  "best_diff": 83,
+  "model": "opus",
+  "notes": [
+   "It takes the 5-byte entry at index arg3 from the list that arg2's callback at 0x00 returns (called with the signed byte at arg2+0x1B). It subtracts the signed byte at arg2+0x34+arg3 from the entry's signed byte at 0x01, and if the result is not positive it returns arg1 unchanged. Otherwise it draws getItemName(entry byte 0x00) with func_800CEE34 at scratch x+12, y+7+(arg3%4)*13, then draws the difference with drawNumber at x+0x8A. The colour is 7, or 0 when bit 0x02 of the entry's byte 0x04 is set. func_800D6D80 passes it to func_800DED4C as a per-row draw callback."
+  ],
+  "status": "nonmatching",
+  "updated": "2026-12-17"
+ },
  "asm/ovl/battle/nonmatchings/bc_object19/func_800D6D00": {
   "attempts": 1,
   "best_diff": 16,
@@ -2953,6 +2983,16 @@
   ],
   "status": "nonmatching",
   "updated": "2026-12-03"
+ },
+ "asm/ovl/battle/nonmatchings/bc_object19/func_800D8B4C": {
+  "attempts": 1,
+  "best_diff": 78,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Draws one battle menu entry by calling the object's callback to get an entry, optionally drawing a separator primitive at the current scratchpad position, then drawing the entry's magic name in a color chosen from its flags and, when that color is nonzero, drawing its signed count with the menu tint. Returns the updated primitive pointer and leaves the original unchanged when the entry count is not positive."
+  ],
+  "status": "nonmatching",
+  "updated": "2026-12-17"
  },
  "asm/ovl/battle/nonmatchings/bc_object19/func_800D8CB4": {
   "attempts": 1,
@@ -3342,6 +3382,15 @@
   "status": "matched",
   "updated": "2026-12-04"
  },
+ "asm/ovl/battle/nonmatchings/bc_object21/func_800DE8EC": {
+  "attempts": 1,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "out of time before round 3"
+  ],
+  "status": "stuck",
+  "updated": "2026-12-17"
+ },
  "asm/ovl/battle/nonmatchings/bc_object21/func_800DEAA4": {
   "attempts": 1,
   "best_diff": 0,
@@ -3430,6 +3479,16 @@
   ],
   "status": "nonmatching",
   "updated": "2026-12-16"
+ },
+ "asm/ovl/battle/nonmatchings/bc_object21/func_800E0084": {
+  "attempts": 1,
+  "best_diff": 58,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Reads two screen coordinates from the scratchpad, resolves a battle command argument entry by index through the object's callback pointers, chooses color 1 when the entry is unavailable or 7 otherwise, and when the entry is not empty draws its text with func_800CEE34 and its count with drawNumber; otherwise it returns the incoming primitive pointer."
+  ],
+  "status": "nonmatching",
+  "updated": "2026-12-17"
  },
  "asm/ovl/battle/nonmatchings/bc_object21/func_800E01C8": {
   "attempts": 1,
