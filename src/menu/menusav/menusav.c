@@ -4099,6 +4099,10 @@ s32 func_801EB0B8(void) {
     return (u8)(func_801F6A5C() % 256);
 }
 
+static const u32 D_801EBCF8[] = {
+    1000000000, 100000000, 10000000, 1000000, 100000, 10000, 1000, 100, 10, 1, 0,
+};
+
 /**
  * @brief Convert a value to variable-radix digit string using D_801EBCF8 table.
  *
@@ -4132,7 +4136,25 @@ s32 func_801EB0B8(void) {
  * @param a1 Output character buffer.
  * @param a2 Character offset added to each digit.
  */
-INCLUDE_ASM("asm/ovl/menusav/nonmatchings/menusav", func_801EB0F4); /* 0x5C */
+void func_801EB0F4(u32 value, u8 *out, s32 offset) {
+    const u32 *t;
+    u32 d;
+    s32 digit;
+
+    t = D_801EBCF8;
+    while (*t != 0) {
+        digit = 0;
+        d = *t++;
+        while (value >= d) {
+            value -= d;
+            digit++;
+        }
+        digit += offset;
+        *out = digit;
+        out++;
+    }
+    *out = 0;
+}
 
 /**
  * @brief Convert a value to variable-radix digit string using D_801EBD14 table.
@@ -4143,7 +4165,25 @@ INCLUDE_ASM("asm/ovl/menusav/nonmatchings/menusav", func_801EB0F4); /* 0x5C */
  * @param a1 Output character buffer.
  * @param a2 Character offset added to each digit.
  */
-INCLUDE_ASM("asm/ovl/menusav/nonmatchings/menusav", func_801EB150); /* 0x5C */
+void func_801EB150(u32 value, u8 *out, s32 offset) {
+    const u32 *t;
+    u32 d;
+    s32 digit;
+
+    t = &D_801EBCF8[7];
+    while (*t != 0) {
+        digit = 0;
+        d = *t++;
+        while (value >= d) {
+            value -= d;
+            digit++;
+        }
+        digit += offset;
+        *out = digit;
+        out++;
+    }
+    *out = 0;
+}
 
 /**
  * @brief Convert a 32-bit value to 8 hex digit characters.
