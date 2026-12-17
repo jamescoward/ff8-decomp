@@ -9,6 +9,7 @@
 #include "battle/bc_object9.h"
 #include "effect.h"
 #include "battle/bc_object10.h"
+#include "cd.h"
 
 void func_801AD464(void);
 
@@ -84,7 +85,15 @@ INCLUDE_ASM("asm/ovl/effect_245/nonmatchings/effect_245", func_801A0E70);
 
 INCLUDE_ASM("asm/ovl/effect_245/nonmatchings/effect_245", func_801A0EF4);
 
-INCLUDE_ASM("asm/ovl/effect_245/nonmatchings/effect_245", func_801A0F3C);
+static void func_801A0F3C(void) {
+    s32 *ptr = D_801AE294;
+    s32 i;
+
+
+    for (i = 0; i < D_801AE294_COUNT; i++) {
+        *ptr++ = 0;
+    }
+}
 
 void func_801A0F60(void) {
 }
@@ -100,7 +109,26 @@ INCLUDE_ASM("asm/ovl/effect_245/nonmatchings/effect_245", func_801A1030);
 
 INCLUDE_ASM("asm/ovl/effect_245/nonmatchings/effect_245", func_801A10EC);
 
-INCLUDE_ASM("asm/ovl/effect_245/nonmatchings/effect_245", func_801A114C);
+void func_801A114C(s32 arg0) {
+    s32 i;
+    u8 val;
+    u8 *list;
+
+    i = 0;
+    list = D_801CD008;
+
+loop:
+    val = list[i];
+    if (val == 0xFF) {
+        list[i] = arg0;
+        return;
+    }
+    if ((val & 0x7F) == arg0) {
+        return;
+    }
+    i++;
+    goto loop;
+}
 
 INCLUDE_ASM("asm/ovl/effect_245/nonmatchings/effect_245", func_801A1188);
 
@@ -150,7 +178,13 @@ INCLUDE_ASM("asm/ovl/effect_245/nonmatchings/effect_245", func_801A1768);
 
 INCLUDE_ASM("asm/ovl/effect_245/nonmatchings/effect_245", func_801A17B8);
 
-INCLUDE_ASM("asm/ovl/effect_245/nonmatchings/effect_245", func_801A18C4);
+RECT *func_801A18C4(void) {
+    D_801CCF6C_Struct *p = D_801CCF6C;
+    RECT *rect = D_801CDBC8;
+
+    rect += p->unk43++ & 0xF;
+    return rect;
+}
 
 INCLUDE_ASM("asm/ovl/effect_245/nonmatchings/effect_245", func_801A18F0);
 
@@ -707,12 +741,12 @@ void func_801A6AC0(void) {
 
     value = func_801A1674(256);
     if (value < 0) {
-        value = ~value + 1;
+        value = ~value + 1; // written as a ones' complement plus one because -value compiles to negu, not the original's nor and addiu
     }
     if (D_801CCF7C[1] < value) {
         D_801CCF7C += 3;
     } else {
-
+        // The offset is in bytes.
         value = D_801CCF7C[2];
         D_801CCF7C = (s16 *)((u8 *)D_801CCF7C + value);
     }
@@ -781,12 +815,12 @@ void func_801A72EC(void) {
 
     value = func_801A1674(256);
     if (value < 0) {
-        value = ~value + 1;
+        value = ~value + 1; // written as a ones' complement plus one because -value compiles to negu, not the original's nor and addiu
     }
     if (D_801CCF7C[1] < value) {
         D_801CCF7C += 3;
     } else {
-
+        // The offset is in bytes.
         value = D_801CCF7C[2];
         D_801CCF7C = (s16 *)((u8 *)D_801CCF7C + value);
     }
@@ -867,7 +901,7 @@ void func_801A80AC(void) {
 }
 
 void func_801A80B8(void) {
-
+    // The script holds a single byte at this position.
     D_801CCF64->unkA2 = ((u8 *)D_801CCF7C)[2];
     D_801CCF7C += 2;
 }
@@ -1277,7 +1311,7 @@ INCLUDE_ASM("asm/ovl/effect_245/nonmatchings/effect_245", func_801AD7CC);
 INCLUDE_ASM("asm/ovl/effect_245/nonmatchings/effect_245", func_801AD830);
 
 void func_801AD8A4(void) {
-    s32 *unk8 = &D_801CCF74->unk8;
+    s32 *unk8 = &D_801CCF74->unk8; // a D_801CCF74_Struct pointer local here doesn't match, only a pointer to this field does
 
     *unk8 = 0;
     D_801CCF74->unk0 = 0;
