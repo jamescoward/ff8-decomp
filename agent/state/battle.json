@@ -2847,6 +2847,16 @@
   "status": "nonmatching",
   "updated": "2026-12-05"
  },
+ "asm/ovl/battle/nonmatchings/bc_object19/func_800D868C": {
+  "attempts": 1,
+  "best_diff": 2,
+  "model": "opus",
+  "notes": [
+   "For entry arg3 of a 4-byte array, if its first byte is nonzero, it draws a text string at the scratchpad base position (x+10, y+7+(arg3%4)*13) through func_800CEE34. The string comes from func_800AFFF4 when bit 0x8 of the entry's second byte is set, otherwise from getMagicNamePtr(first byte). If bit 0x4 is set, it also sets scratchpad halfwords 0x46=0 and 0x44=0xC0 and calls func_800CEDF8 at x + scratch[0x38] - 14. It returns the updated primitive pointer. Its address is taken in func_800D87E8, which suggests it is used as a per-row draw callback."
+  ],
+  "status": "nonmatching",
+  "updated": "2026-12-17"
+ },
  "asm/ovl/battle/nonmatchings/bc_object19/func_800D87B8": {
   "attempts": 0,
   "notes": [
