@@ -52,5 +52,6 @@ extern s32 func_800BEED4(void);
 extern s32 func_800BD6EC(u32 kind);
 extern s32 func_800BD998(u32 arg0);
 extern void func_800BE4D8(VECTOR *a, VECTOR *b, s32 t, VECTOR *out);
+extern void func_800BE578(SVECTOR *dir, SVECTOR *out);
 
 #endif /* WORLD_WE_OBJECT10_H */

@@ -518,10 +518,24 @@ typedef struct {
  */
 typedef struct {
     /* 0x00 */ s16 time;
-    /* 0x02 */ u8 pad02[0x02];
+    /* 0x02 */ s8 unk2;
+    /* 0x03 */ u8 pad03;
     /* 0x04 */ s8 unk4;
-    /* 0x05 */ u8 pad05[0x1B];
+    /* 0x05 */ u8 pad05[0x03];
+    /* 0x08 */ s32 unk8;
+    /* 0x0C */ s32 unkC;
+    /* 0x10 */ s32 unk10;
+    /* 0x14 */ u8 pad14[0x0C];
 } KeyframeNode;                      /* 0x20 bytes */
+
+// Values of KeyframeNode.unk2
+#define KEYFRAME_NODE_UNK2_0 0
+#define KEYFRAME_NODE_UNK2_4 4
+#define KEYFRAME_NODE_UNK2_5 5
+#define KEYFRAME_NODE_UNK2_6 6
+#define KEYFRAME_NODE_UNK2_7 7
+#define KEYFRAME_NODE_UNK2_12 12
+#define KEYFRAME_NODE_UNK2_16 16
 
 // Values of KeyframeNode.unk4
 #define KEYFRAME_NODE_UNK4_1 1
