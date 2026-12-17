@@ -17,6 +17,7 @@
 #include "render.h"
 
 #define FUNC_801E6F54_UNK_4 4
+#define ROW_HEIGHT 13
 
 
 
@@ -436,10 +437,25 @@ void func_801E68A0(s32 a0, s32 a1) {
  * @param a1 Row index (modulo 4, multiplied by 13, offset by 0x8D for Y)
  */
 void func_801E68F0(s32 a0, s32 a1) {
-    func_801F0A34(a0, 0, 0xD4, (a1 % 4) * 13 + 0x8D);
+    func_801F0A34(a0, 0, 0xD4, (a1 % 4) * ROW_HEIGHT + 0x8D);
 }
 
-INCLUDE_ASM("asm/ovl/menumgc/nonmatchings/menumgc", func_801E6940);
+void func_801E6940(MagicMenuCtx *arg0, s32 arg1, s32 arg2) {
+    s32 y;
+    s32 slide;
+
+    /**
+     * One local carried through every step of the slide, and y built in two
+     * statements between them, are needed for the match.
+     */
+    slide = arg0->sortPopupSlide;
+    y = 208 - arg0->sortOptionCount * ROW_HEIGHT;
+    y += arg2 * ROW_HEIGHT;
+    slide = ONE - slide;
+    slide = D_801FA3C8[slide / 64];
+    slide = slide * 160 / ONE;
+    func_801F0A34(arg1, 0, 42 - slide, y);
+}
 
 /**
  * @brief Draw the command-row cursor over command @p a2.
