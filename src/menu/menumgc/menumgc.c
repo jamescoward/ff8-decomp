@@ -386,7 +386,76 @@ s32 func_801E5F5C(s32 arg0, s32 arg1) {
     return currentHp < savedHp;
 }
 
-INCLUDE_ASM("asm/ovl/menumgc/nonmatchings/menumgc", func_801E6058);
+s32 func_801E6058(s32 arg0, s32 arg1) {
+    BattleCharData battleCharData;
+    u16 savedHp;
+    s32 junction;
+    s32 quantity;
+    s32 slot;
+    s32 i;
+    s32 mask;
+    s32 quantity2;
+    s32 transfer;
+    s32 currentHp;
+    MagicSlot *magic;
+
+    savedHp = g_gameState.chars[arg0].currentHp;
+    func_801F7B10(arg0);
+    func_801F7B10(arg1);
+    junction = g_gameState.chars[arg0].junctions[JUNCTION_HP];
+    if (junction == 0) {
+        return 0;
+    }
+    magic = g_gameState.chars[arg1].magic;
+    mask = 0;
+    // An indexed loop doesn't match; the original walks a pointer through the slots.
+    for (i = 0; i < MAGIC_SLOT_COUNT; i++, magic++) {
+        s32 magicId = magic->magicId;
+        s32 magicQty = magic->quantity;
+        if (magicId == junction) {
+            if (magicQty == MAX_MAGIC_STOCK) {
+                return 0;
+            }
+        } else if (magicId != 0) {
+            mask |= 1 << i;
+        }
+    }
+    if (mask == -1) {
+        return 0;
+    }
+
+    quantity = func_801E5CAC(arg0, junction);
+    if (quantity == 0) {
+        return 0;
+    }
+
+    slot = func_801E5C00(arg0, junction);
+    quantity2 = func_801E5CAC(arg1, junction);
+    if (quantity2 != 0) {
+        transfer = MAX_MAGIC_STOCK - quantity2;
+        if (quantity < transfer) {
+            transfer = quantity;
+        }
+    } else {
+        transfer = 0;
+        for (i = 0; i < MAGIC_SLOT_COUNT; i++) {
+            if (g_gameState.chars[arg1].magic[i].magicId == 0) {
+                transfer = quantity;
+            }
+        }
+    }
+
+    g_gameState.chars[arg0].magic[slot].quantity -= transfer;
+    func_801F537C(arg0, &battleCharData);
+    currentHp = battleCharData.currentHp;
+    g_gameState.chars[arg0].magic[slot].magicId = junction;
+    g_gameState.chars[arg0].magic[slot].quantity = quantity;
+    g_gameState.chars[arg0].junctions[JUNCTION_HP] = junction;
+    g_gameState.chars[arg0].currentHp = savedHp;
+    func_801F5400(arg0);
+
+    return currentHp < savedHp;
+}
 
 INCLUDE_ASM("asm/ovl/menumgc/nonmatchings/menumgc", func_801E626C);
 
