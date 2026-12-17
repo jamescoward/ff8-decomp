@@ -8,6 +8,12 @@
 #include "effect/lib/tables.h"
 #include "effect/lib/entity.h"
 
+void func_801A9D24(EffectEntity *entity);
+
+void func_801A9CC8(EffectEntity *entity);
+
+void func_801A9CB0(EffectEntity *entity);
+
 void func_801A9E7C(EffectEntity *entity);
 
 static void func_801A9E34(EffectEntity *entity);
@@ -73,10 +79,23 @@ INCLUDE_ASM("asm/ovl/effect_078/nonmatchings/effect_078_9718", func_801A9CB0);
 
 INCLUDE_ASM("asm/ovl/effect_078/nonmatchings/effect_078_9718", func_801A9CC8);
 
-void func_801A9D24(void) {
+void func_801A9D24(EffectEntity *entity) {
 }
 
-INCLUDE_ASM("asm/ovl/effect_078/nonmatchings/effect_078_9718", func_801A9D2C);
+s32 func_801A9D2C(EffectEntity *entity) {
+    EffectHandler handlers[3] = { func_801A9CB0, func_801A9CC8, func_801A9D24 };
+
+    handlers[entity->pc](entity);
+    entity->unk024++;
+    if (entity->flags & EFFECT_FLAG_STOP) {
+        if (entity->wait != 0) {
+            return 0;
+        }
+        effectReleaseWait(entity);
+        return 2;
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/ovl/effect_078/nonmatchings/effect_078_9718", func_801A9DCC);
 
