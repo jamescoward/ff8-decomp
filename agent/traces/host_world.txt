@@ -2,4 +2,4 @@
 # (port/tools/host_trace.py; the program exited with status -11). Only the first is certain: the
 # rest ran after earlier ones returned 0.
 # binary function calls
-world func_800BFFEC 1
+main SetFogFar 1
