@@ -36,6 +36,13 @@ s32 func_800C42FC(void);
 #define FUNC_800BC420_COUNT 80
 #define FUNC_800BCA3C_SKELETON_FLAG_100 0x100
 #define FUNC_800BCA3C_VALUE_FLAG_1 0x1
+#define FUNC_800BC060_POINT_COUNT 10
+#define FUNC_800BC060_PRIM_COUNT 8
+#define FUNC_800BC060_ANGLE 512
+// A POLY_G3 is 6 words long after its tag, and the tag's link starts out empty.
+#define FUNC_800BC060_POLY_G3_TAG 0x06000000
+#define FUNC_800BC060_GTE_FLAG_20000 0x20000
+#define FUNC_800BC060_GTE_FLAG_40000 0x40000
 
 typedef struct {
     /** 0x0 */ u8 *unk0;
@@ -115,6 +122,19 @@ typedef struct {
 } func_800BBE48_scratch;
 
 typedef struct {
+    /** 0x0 */ s32 unk0;
+    /** 0x4 */ u16 unk4;
+    /** 0x6 */ u8 pad6[2];
+} func_800BC060_point;
+
+typedef struct {
+    /** 0x00 */ MATRIX unk0;
+    /** 0x20 */ func_800BC060_point unk20[FUNC_800BC060_POINT_COUNT];
+    /** 0x70 */ s32 unk70;
+    /** 0x74 */ s32 unk74;
+} func_800BC060_work;
+
+typedef struct {
     /** 0x00 */ u8 unk0;
     /** 0x01 */ u8 unk1[3];
     /** 0x04 */ RECT unk4;
@@ -127,6 +147,9 @@ typedef struct {
 #define FUNC_800BAEE8_ENTRY_COUNT 32
 
 extern func_800BAEE8_entry D_800F1468[FUNC_800BAEE8_ENTRY_COUNT];
+extern VECTOR D_800E3E84;
+extern SVECTOR D_800E3EA4[FUNC_800BC060_POINT_COUNT];
+extern MATRIX D_800E3EF4;
 
 void func_800BAEE8(void) {
     s32 i;
@@ -301,7 +324,72 @@ void func_800BBE48(BattleEffectSlot *arg0) {
     func_800B36B8(sizeof(func_800BBE48_scratch));
 }
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object11", func_800BC060);
+s32 func_800BC060(BattleEffectSlot *slot, u32 *buf, s32 mode, s32 head) {
+    func_800BC060_work *work;
+    DR_TPAGE *tpage;
+    POLY_G3 *prim;
+    s32 flags;
+    s32 i;
+    s16 centerX;
+    s16 centerZ;
+    s16 halfX;
+    s16 halfZ;
+
+    work = func_800B3698(sizeof(func_800BC060_work));
+    centerX = (slot->unk034 + slot->unk03A) / 2;
+    D_800E3EF4.t[0] = centerX;
+    halfX = slot->unk03A - centerX;
+    centerZ = (slot->unk038 + slot->unk03E) / 2;
+    D_800E3EF4.t[2] = centerZ;
+    halfZ = slot->unk03E - centerZ;
+    work->unk0 = slot->mtx;
+    work->unk0.t[1] = slot->unk024;
+    CompMatrix(&work->unk0, &D_800E3EF4, &work->unk0);
+    ScaleMatrixL(&work->unk0, &D_800E3E84);
+    CompMatrix(&D_800F02C8, &work->unk0, &work->unk0);
+    func_800B3650(&work->unk0);
+    D_800E3EA4[3].vx = -halfX;
+    D_800E3EA4[2].vx = D_800E3EA4[4].vx = -((rsin(FUNC_800BC060_ANGLE) * halfX) >> 12);
+    D_800E3EA4[7].vx = halfX;
+    D_800E3EA4[6].vx = D_800E3EA4[8].vx = (rsin(FUNC_800BC060_ANGLE) * halfX) >> 12;
+    D_800E3EA4[1].vz = D_800E3EA4[9].vz = -halfZ;
+    D_800E3EA4[2].vz = D_800E3EA4[8].vz = -((rsin(FUNC_800BC060_ANGLE) * halfZ) >> 12);
+    D_800E3EA4[5].vz = halfZ;
+    D_800E3EA4[4].vz = D_800E3EA4[6].vz = (rsin(FUNC_800BC060_ANGLE) * halfZ) >> 12;
+    flags = 0;
+    for (i = 0; i < FUNC_800BC060_POINT_COUNT; i++) {
+        work->unk20[i].unk4 = RotTransPers(&D_800E3EA4[i], &work->unk20[i].unk0, &work->unk74, &work->unk70);
+        flags |= work->unk70;
+    }
+    if ((flags & (FUNC_800BC060_GTE_FLAG_20000 | FUNC_800BC060_GTE_FLAG_40000)) ||
+        NormalClip(work->unk20[0].unk0, work->unk20[1].unk0, work->unk20[2].unk0) < 0) {
+        func_800B36B8(sizeof(func_800BC060_work));
+        return head;
+    }
+    // head holds the address of the next free primitive as a word.
+    tpage = (DR_TPAGE *)head;
+    buf += work->unk20[0].unk4 >> (mode - 2);
+    SetDrawTPage(tpage, 1, 1, getTPage(0, 1, 0, 0));
+    AddPrim(buf, tpage);
+    prim = (POLY_G3 *)(tpage + 1);
+    for (i = 0; i < FUNC_800BC060_PRIM_COUNT; i++) {
+        prim->tag = FUNC_800BC060_POLY_G3_TAG;
+        // Each colour and each screen position is stored as one word, which the match needs.
+        *(u32 *)&prim->r0 = slot->unk02C.word;
+        *(u32 *)&prim->r1 = 0;
+        *(u32 *)&prim->r2 = 0;
+        *(s32 *)&prim->x0 = work->unk20[0].unk0;
+        // Indexing unk20 with i + 1 and i + 2 changes the code.
+        *(s32 *)&prim->x1 = (&work->unk20[i])[1].unk0;
+        *(s32 *)&prim->x2 = (&work->unk20[i])[2].unk0;
+        AddPrim(buf, prim++);
+    }
+    tpage = (DR_TPAGE *)prim;
+    SetDrawTPage(tpage, 1, 1, getTPage(0, 2, 0, 0));
+    AddPrim(buf, tpage);
+    func_800B36B8(sizeof(func_800BC060_work));
+    return (s32)(tpage + 1);
+}
 
 MATRIX *func_800BC3B8(MATRIX *arg0, VECTOR *arg1, MATRIX *arg2) {
     // The original walks one pointer over the three components; indexing arg1 changes the code.
