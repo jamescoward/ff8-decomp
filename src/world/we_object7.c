@@ -5,11 +5,24 @@
 #include "world/we_object6.h"
 #include "world/we_object7.h"
 #include "world/we_object3.h"
+#include "world/we_object9.h"
 #include "world/we_object1.h"
 
 /* ActorRecord now lives in world.h (shared across world TUs). */
 
 #define D_800C5C44_FIRST_INDEX 64 // D_800C5C44[0] is the entry for index 64
+
+#define D_800C4D38_STATE_80 0x80
+#define D_800C4D38_STATE_84 0x84
+#define D_800C4D38_STATE_30 0x30
+#define D_800C4D38_STATE_31 0x31
+#define D_800C4D38_STATE_32 0x32
+#define D_800C4D38_RANGE_10_START 0x10
+#define D_800C4D38_RANGE_10_COUNT 7
+#define D_800C4D38_RANGE_20_START 0x20
+#define D_800C4D38_RANGE_20_COUNT 9
+#define D_800C4D38_RANGE_40_START 0x40
+#define D_800C4D38_RANGE_40_COUNT 3
 
 
 
@@ -80,7 +93,69 @@ INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object7", func_800B3ED0);
 
 INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object7", func_800B3FD4);
 
-INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object7", func_800B438C);
+static inline s32 func_800B438C_1(s32 arg0, s32 arg1, s32 arg2) {
+    if ((arg0 >= 0 && arg0 < 10) || arg0 == D_800C4D38_STATE_80) {
+        return arg1;
+    }
+    if (arg0 == D_800C4D38_STATE_32) {
+        return 2;
+    }
+    if (arg0 == D_800C4D38_STATE_30) {
+        return 3;
+    }
+    if ((arg0 >= D_800C4D38_RANGE_20_START &&
+         arg0 < D_800C4D38_RANGE_20_START + D_800C4D38_RANGE_20_COUNT) ||
+        arg0 == D_800C4D38_STATE_84) {
+        return arg2;
+    }
+    if (arg0 == D_800C4D38_STATE_31) {
+        return arg1;
+    }
+    return -1;
+}
+
+static inline void func_800B438C_2(Slot *arg0, s32 arg1) {
+    if ((arg1 >= 0 && arg1 < 10) || arg1 == D_800C4D38_STATE_80 ||
+        (arg1 >= D_800C4D38_RANGE_10_START &&
+         arg1 < D_800C4D38_RANGE_10_START + D_800C4D38_RANGE_10_COUNT) ||
+        (arg1 >= D_800C4D38_RANGE_40_START &&
+         arg1 < D_800C4D38_RANGE_40_START + D_800C4D38_RANGE_40_COUNT) ||
+        arg1 == D_800C4D38_STATE_31 ||
+        (arg1 >= D_800C4D38_RANGE_20_START &&
+         arg1 < D_800C4D38_RANGE_20_START + D_800C4D38_RANGE_20_COUNT) ||
+        arg1 == D_800C4D38_STATE_84 || arg1 == D_800C4D38_STATE_32 ||
+        arg1 == D_800C4D38_STATE_30) {
+        D_800C4D3C = arg0->unk6C.bytes.unk6C;
+    } else {
+        D_800C4D3C = 0;
+    }
+}
+
+void func_800B438C(Slot *arg0, u8 arg1) {
+    s32 index;
+    Track *track;
+
+    index = -1;
+    if (D_800C971C != 0) {
+        index = func_800B438C_1(D_800C4D38, 1, 5);
+    } else {
+        index = func_800B438C_1(D_800C4D38, 0, 4);
+    }
+
+    if (index >= 0) {
+        track = &arg0->tracks[index];
+        D_800C9868.vx = track->trans_x;
+        D_800C9868.vy = track->trans_z;
+        D_800C9868.vz = track->trans_y;
+        D_800C9770[1].vz = 0;
+        D_800C9770[1].vx = 0;
+        D_800C9770[1].vy = track->rot_y;
+        D_800D239A = arg0->unk60;
+    }
+
+    func_800B438C_2(arg0, D_800C4D38);
+    D_800C4D28 = arg0->unk6C.bytes.unk6E;
+}
 
 INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object7", func_800B454C);
 
