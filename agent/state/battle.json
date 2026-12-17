@@ -1197,9 +1197,10 @@
    "All function instructions now match; the remaining diff is the two jump-table relocations, because maspsx binds the case label before the inserted mflo/div hazard nop, so the table's divide entry points one instruction early (one byte differs in the built overlay). I tried removing the stray NOP() a",
    "C in permuter/func_800C2CBC/base.c matches every instruction; the one byte left is a jump-table entry for the 'acc /= val' case, which points one instruction early because maspsx places that case's label before the hazard nop it inserts after the preceding mult/mflo case. Needs a maspsx fix, which the loop does not make.",
    "On the port's path: offered again so the near match can go in as a guarded NON_MATCHING block.",
-   "for a person: blocked in round 2: The default equiv.py run stays `weak` and no C change can alter that: the share of instructions reached depends only on the random script bytes the tool feeds the original, and most of them are opcodes below 0xC0 that end the trial at the first callback. Passing needs either a line for this function in config/portability/equiv.txt or a larger trial count in the driver, both of which are outside what I may touch. The match itself is unchanged: all 214 instructions match and one jump-table entry (the divide case) points one instruction early because of where maspsx puts its hazard nop."
+   "for a person: blocked in round 2: The default equiv.py run stays `weak` and no C change can alter that: the share of instructions reached depends only on the random script bytes the tool feeds the original, and most of them are opcodes below 0xC0 that end the trial at the first callback. Passing needs either a line for this function in config/portability/equiv.txt or a larger trial count in the driver, both of which are outside what I may touch. The match itself is unchanged: all 214 instructions match and one jump-table entry (the divide case) points one instruction early because of where maspsx puts its hazard nop.",
+   "Weak default equiv.py evidence only; a longer run agreed on every trial, so it is baselined and can be tried again."
   ],
-  "status": "skipped",
+  "status": "stuck",
   "updated": "2026-12-17"
  },
  "asm/ovl/battle/nonmatchings/bc_object13/func_800C3014": {
@@ -1988,9 +1989,10 @@
   "notes": [
    "out of time before round 2",
    "out of time before round 3",
-   "for a person: blocked in round 2: The C agrees with the asm in every trial, but equiv.py's default 200-trial run stays `weak` (76% of the instructions in 5 or more trials, floor 80%), and no change to the C can move that figure because it measures how much of the original random states reach. Passing the gate needs a baseline line in config/portability/equiv.txt, which I may not touch: `battle func_800CF630 src/battle/bc_object16.c # 126 trials ran (74 skipped), 70 paths, 79% of the instructions ran, 76% in 5 or more trials; with --trials 3000 all agree, 88% ran, 87% in 5 or more trials`."
+   "for a person: blocked in round 2: The C agrees with the asm in every trial, but equiv.py's default 200-trial run stays `weak` (76% of the instructions in 5 or more trials, floor 80%), and no change to the C can move that figure because it measures how much of the original random states reach. Passing the gate needs a baseline line in config/portability/equiv.txt, which I may not touch: `battle func_800CF630 src/battle/bc_object16.c # 126 trials ran (74 skipped), 70 paths, 79% of the instructions ran, 76% in 5 or more trials; with --trials 3000 all agree, 88% ran, 87% in 5 or more trials`.",
+   "Weak default equiv.py evidence only; a longer run agreed on every trial, so it is baselined and can be tried again."
   ],
-  "status": "skipped",
+  "status": "stuck",
   "updated": "2026-12-17"
  },
  "asm/ovl/battle/nonmatchings/bc_object17/func_800D05D0": {
