@@ -12,6 +12,8 @@ static const s16 D_801E9528[4];
 static const s16 D_801E9530[4];
 extern u8 D_801E9540;
 
+static void func_801E5B6C(s32 arg0, s32 arg1);
+
 INCLUDE_ASM("asm/ovl/menupty/nonmatchings/menupty", func_801E5800);
 
 /**
@@ -74,7 +76,43 @@ s32 func_801E59EC(s32 a0, s32 a1, s32 a2) {
 
 INCLUDE_ASM("asm/ovl/menupty/nonmatchings/menupty", func_801E5A08);
 
-INCLUDE_ASM("asm/ovl/menupty/nonmatchings/menupty", func_801E5B6C);
+static void func_801E5B6C(s32 arg0, s32 arg1) {
+    CharacterData *a;
+    CharacterData *b;
+    CharacterData tmp;
+    u16 tmpGf;
+    s32 i;
+
+    a = &g_gameState.chars[arg0];
+    b = &g_gameState.chars[arg1];
+
+    for (i = 0; i < MAGIC_SLOT_COUNT; i++) {
+        tmp.magic[i].magicId = b->magic[i].magicId;
+        tmp.magic[i].quantity = b->magic[i].quantity;
+        b->magic[i].magicId = a->magic[i].magicId;
+        b->magic[i].quantity = a->magic[i].quantity;
+        a->magic[i].magicId = tmp.magic[i].magicId;
+        a->magic[i].quantity = tmp.magic[i].quantity;
+    }
+    for (i = 0; i < CHAR_COMMAND_SLOT_COUNT; i++) {
+        tmp.commands[i] = b->commands[i];
+        b->commands[i] = a->commands[i];
+        a->commands[i] = tmp.commands[i];
+    }
+    for (i = 0; i < CHAR_ABILITY_SLOT_COUNT; i++) {
+        tmp.abilities[i] = b->abilities[i];
+        b->abilities[i] = a->abilities[i];
+        a->abilities[i] = tmp.abilities[i];
+    }
+    tmpGf = b->junctedGfs;
+    b->junctedGfs = a->junctedGfs;
+    a->junctedGfs = tmpGf;
+    for (i = 0; i < JUNCTION_SLOT_SIZE; i++) {
+        tmp.junctions[i] = b->junctions[i];
+        b->junctions[i] = a->junctions[i];
+        a->junctions[i] = tmp.junctions[i];
+    }
+}
 
 INCLUDE_ASM("asm/ovl/menupty/nonmatchings/menupty", func_801E5CE8);
 
