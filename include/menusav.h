@@ -2,6 +2,9 @@
 #define MENUSAV_H
 
 #include "common.h"
+#include "menugrp.h"
+
+u8 *GetSaveMenuLabel(SaveMenuText id);
 
 extern void func_801E7190(s32 arg0); /**< Save-point save menu. */
 extern void func_801E7268(s32 arg0); /**< Title menu: NEW GAME / Continue (screen 0x10). */
