@@ -330,7 +330,41 @@ s32 func_801E5E74(s32 arg0, s32 arg1) {
     return result;
 }
 
-INCLUDE_ASM("asm/ovl/menumgc/nonmatchings/menumgc", func_801E5F5C);
+s32 func_801E5F5C(s32 arg0, s32 arg1) {
+    BattleCharData battleCharData;
+    u16 savedHp;
+    s32 junction;
+    s32 quantity;
+    s32 slot;
+    s32 currentHp;
+
+    savedHp = g_gameState.chars[arg0].currentHp;
+    func_801F7B10(arg0);
+
+    junction = g_gameState.chars[arg0].junctions[JUNCTION_HP];
+    if (junction != arg1) {
+        return 0;
+    }
+
+    quantity = func_801E5CAC(arg0, junction);
+    slot = func_801E5C00(arg0, junction);
+
+    g_gameState.chars[arg0].magic[slot].magicId = 0;
+    g_gameState.chars[arg0].magic[slot].quantity = 0;
+    g_gameState.chars[arg0].junctions[JUNCTION_HP] = 0;
+
+    func_801F537C(arg0, &battleCharData);
+    currentHp = battleCharData.currentHp;
+
+    g_gameState.chars[arg0].magic[slot].magicId = junction;
+    g_gameState.chars[arg0].magic[slot].quantity = quantity;
+    g_gameState.chars[arg0].junctions[JUNCTION_HP] = junction;
+    g_gameState.chars[arg0].currentHp = savedHp;
+
+    func_801F5400(arg0);
+
+    return currentHp < savedHp;
+}
 
 INCLUDE_ASM("asm/ovl/menumgc/nonmatchings/menumgc", func_801E6058);
 
