@@ -2106,7 +2106,25 @@ static s32 func_801E5464(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     return (s32)DrawMenuWindow(ot, prim, ONE, g_menuTint[MENU_TINT_NORMAL]);
 }
 
-INCLUDE_ASM("asm/ovl/menusav/nonmatchings/menusav", func_801E5510); /* 0xB4 */
+s32 func_801E5510(SaveMenuCtx *ctx, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
+    MenuDisplayConfig *cfg = &g_menuDisplayCfg;
+    void *ot = (void *)arg1;
+    void *prim = (void *)arg2;
+    // The save menu keeps text pointers in integers.
+    u8 *text = (u8 *)ctx->infoMsg;
+
+    if (text != NULL) {
+        // func_801F0FEC returns the display list pointer as u32, and giving it its pointer type breaks menumain's match
+        prim = (void *)func_801F0FEC(ot, prim, arg3 + 32, arg4 + 7, text, 7);
+    }
+    cfg->iconType = ICON_INFO;
+    cfg->iconSubType = 0;
+    cfg->windowBackgroundRect.x = arg3;
+    cfg->windowBackgroundRect.y = arg4;
+    // Width 244 and height 22 go in with one word store, which the match needs.
+    *(s32 *)&cfg->windowBackgroundRect.w = 22 << 16 | 244;
+    return (s32)DrawMenuWindow(ot, prim, ONE, g_menuTint[MENU_TINT_NORMAL]);
+}
 
 INCLUDE_ASM("asm/ovl/menusav/nonmatchings/menusav", func_801E55C4); /* 0xC4 */
 
