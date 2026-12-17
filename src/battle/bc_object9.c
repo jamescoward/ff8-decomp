@@ -1446,7 +1446,7 @@ extern func_800B2E04_arg0 *D_800EEEA8;
 extern u8 D_800EEEAC;
 extern u8 D_800EEEAF[];
 extern u8 D_800EEEB0[FUNC_800B2D0C_UNK_COUNT];
-extern s32 D_800EEEB8;
+extern SndBankDesc *D_800EEEB8;
 extern u8 *D_800EEEBC;
 extern s32 D_800EEEC0;
 extern u8  D_800EEEC4;
@@ -1960,7 +1960,7 @@ s32 func_800B3164(func_800B3164_arg0 *arg0) {
  */
 void func_800B3270(func_800B3270_arg0 *arg0, u8 *arg1) {
     u8 *result;
-    D_800EEEB8 = (s32)arg0 + arg0->unk4;
+    D_800EEEB8 = (SndBankDesc *)((u8 *)arg0 + arg0->unk4);
     D_800EEEBC = (u8 *)arg0 + arg0->unk8;
     D_800EEEC0 = arg0->unkC - arg0->unk8;
     result = func_800B2C58(func_800B3164);
@@ -1993,7 +1993,40 @@ void func_800B330C(s32 a0) {
     D_800EEEC8 = a0;
 }
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object9", func_800B3330);
+void func_800B3330(void) {
+    if (D_800EEEC4 == 0) {
+        return;
+    }
+
+    switch (D_800E3D0C) {
+    case 1:
+        sndCmdF0();
+        sndUploadBank(D_800EEEB8, 0);
+        break;
+    case 2:
+        D_800EEED4 |= D_800EEED4_FLAG_2;
+        sndEnableReverb(1);
+        // The sound command buffer holds the bank's address as an s32 argument.
+        D_8005F11C = sndCmd10((s32)D_800EEED0);
+        break;
+    case 3:
+        if (D_800EEEC8 != 0) {
+            sndCmdC2(D_8005F11C, D_800EEEC8, 0, D_800EEECC);
+        } else {
+            sndCmdC0(D_8005F11C, D_800EEECC);
+        }
+        sndDisableReverb(1);
+        D_800EEED4 &= ~D_800EEED4_FLAG_2;
+        break;
+    case 4:
+        sndCmdC1(0, D_800EEEC8, 0);
+        break;
+    default:
+        break;
+    }
+
+    D_800EEEC4 = 0;
+}
 
 /**
  * @brief Initialize sound data pointer based on g_battleConfig.unk9 flag.
