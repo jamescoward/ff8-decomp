@@ -23,12 +23,19 @@
 #include "game.h"
 #include "render.h"
 #include "ui/text.h"
+#include "ui/icon.h"
+#include "psxsdk/libgte.h"
 
 #ifdef ADD_OMITTED_INCLUDES
 #include "snd_init.h"
 #include "item.h"
 #include "ui/window.h"
 #endif
+
+#define BCD_DIGIT_MAX 9
+#define FUNC_801EB458_DIGITS 4
+#define FUNC_801EB458_SPLIT_THRESHOLD 165 // a random byte at or above this splits the value randomly
+#define FUNC_801EB458_SCALE_BASE 128 // the value is scaled by 128 to 255 out of 256
 
 extern u8 g_chocoboWorldChanged;
 extern u8 D_801EC300;
@@ -135,8 +142,8 @@ typedef struct {
     /** 0x00 */ s32 task[4];
     /** 0x10 */ u16 state;
     /** 0x12 */ u8 pad12[0xE];
-    /** 0x20 */ s32 helpMsg;
-    /** 0x24 */ s32 infoMsg;
+    /** 0x20 */ u8 *helpMsg;
+    /** 0x24 */ u8 *infoMsg;
     /** 0x28 */ s32 fileHandle;
     /** 0x2C */ u8 hasPocketStation[2];
     /** 0x2E */ u8 cardStatus[2];
@@ -260,8 +267,8 @@ typedef struct {
     /** 0x18 */ u16 unk18;
     /** 0x1A */ u16 unk1A;
     /** 0x1C */ u8 pad1C[4];
-    /** 0x20 */ s32 unk20;
-    /** 0x24 */ s32 unk24;
+    /** 0x20 */ u8 *unk20;
+    /** 0x24 */ u8 *unk24;
     /** 0x28 */ u8 pad28[4];
     /** 0x2C */ s16 unk2C;
     /** 0x2E */ s16 unk2E;
@@ -305,9 +312,21 @@ typedef struct {
 #define FUNC_801EB890_SCALE 10
 #define FUNC_801EB890_BIAS 0x200
 
+#define CARD_STATUS_UNK2 2
+
 #define FUNC_801E700C_BOX_PADDING 14 // added to a label's text width to get its box width
 #define FUNC_801E700C_SCREEN_WIDTH 384
 #define FUNC_801E700C_HALF_WIDTH (FUNC_801E700C_SCREEN_WIDTH / 2)
+
+#define MEMORY_CARD_BLOCK_COUNT 15
+#define BLOCK_ROWS_PER_PAGE 3
+#define FUNC_801E653C_ROW_SPACING 53
+#define FUNC_801E653C_LIST_X 24
+#define FUNC_801E653C_LIST_Y 56
+#define FUNC_801E653C_SLIDE_WIDTH 384
+#define FUNC_801E653C_BOX_X 16
+#define FUNC_801E653C_BOX_W 352
+#define FUNC_801E653C_BOX_H 79
 
 typedef struct {
     /** 0x00 */ u8 pad0[0x52];
@@ -370,10 +389,12 @@ static void func_801EAE74(void);
 static void func_801EAE4C(void);
 s32 func_801E6BE0(SaveMenuCtx *ctx, s32 arg1, s32 arg2);
 static s32 func_801E5A8C(SaveMenuCtx *, s32, s32);
-s32 func_801E5464(s32, s32, s32, s32, s32);
+static s32 func_801E5464(s32, s32, s32, s32, u8 *);
 s32 func_801E5510(SaveMenuCtx *, s32, s32, s32, s32);
+s32 func_801E55C4(SaveMenuCtx *, s32, s32, s32, s32, s32);
 s32 func_801E5688(SaveMenuCtx *, s32, s32, u16, s32, s32);
-s32 func_801E579C(SaveMenuCtx *, s32, s32, u16, s32, s32);
+s32 func_801E579C(SaveMenuCtx *, s32, s32, s32, s32, s32);
+s32 func_801E6204(SaveMenuCtx *, s32, s32, s32, s32, s32);
 s32 func_801E653C(SaveMenuCtx *, s32, s32);
 s32 func_801E6754(SaveMenuCtx *, s32, s32);
 s32 func_801E6918(s32, s32, u16);
@@ -385,8 +406,9 @@ void func_801F7A08(void);
 static void func_801E73C0(void);
 static void func_801E73E8(void);
 static void func_801E7408(void);
-void func_801F728C(s32, s32);
 static s32 GetHeaderSize(void);
+static u8 *GetSaveMenuLabel(SaveMenuText id);
+static s32 func_801EB458(u8 arg0);
 static MemoryCardFileHeader *GetSaveErrorHeader(void);
 static void func_801E283C(void);
 static void LoadInitOut(void);
@@ -397,13 +419,15 @@ s32 func_801E2E9C(SaveMenuCtx *);
 void func_801E2F6C(void);
 
 static void DrawHandPointer(SaveMenuCtx *ctx, s32 slot, s32 column);
-static s32 func_801E2ECC(SaveMenuCtx *a0, s32 a1);
+static u8 *func_801E2ECC(SaveMenuCtx *a0, s32 a1);
 static s32 func_801E3098(SaveMenuCtx *ctx);
 static void func_801E7B18(s32 a0);
 static s32 func_801E7A84(func_801E7BE8_arg0 *a0, func_801E7BE8_D_801D1000 *a1);
 static D_801EBD5C_Entry *func_801E7B40(s32 a0);
 static void func_801E7BE8(func_801E7BE8_arg0 *arg0);
 static void func_801EB890(void);
+static void func_801EB6B4(void);
+static s32 func_801EB334(s32 a0);
 s32 readCardCreate(s32, char *, void *, s32, s32);
 s32 func_801E760C(func_801E7BE8_arg0 *);
 s32 func_801E76C4(func_801E7BE8_arg0 *, func_801E7BE8_D_801D1000 *);
@@ -415,6 +439,8 @@ s32 func_801E6B1C(s32, func_801E6B1C_prim *, s32);
 s32 func_801EAE98(s32);
 s32 func_801EB00C(s32, s32, s32, s32);
 s32 func_801EB054(s32, s32);
+void *func_801E9ADC(void *, void *, MenuDisplayConfig *, u32, MagazinePageEntry *);
+void *func_801E9BC4(void *, void *, MenuDisplayConfig *, u32, MagazinePageEntry *);
 
 static SaveBlockHeader *GetSaveBlockHeader(s32 block) {
     return &SAVE_BLOCK_HEADERS[block];
@@ -587,11 +613,11 @@ static s32 BuildSaveFile(s32 slot, u8 *dst) {
     return (sizeof(SaveFile) + MEMORY_CARD_FRAME_SIZE - 1) / MEMORY_CARD_FRAME_SIZE * MEMORY_CARD_FRAME_SIZE;
 }
 
-s32 GetSaveMenuLabel(SaveMenuText id) {
+static u8 *GetSaveMenuLabel(SaveMenuText id) {
     return func_801F08D4(MENU_TEXT_TABLE_MNGRP, MNGRP1_SECTION_SAVE_MENU, id, MENU_TEXT_LABEL);
 }
 
-static s32 GetSaveMenuHelpText(SaveMenuText id) {
+static u8 *GetSaveMenuHelpText(SaveMenuText id) {
     return func_801F08D4(MENU_TEXT_TABLE_MNGRP, MNGRP1_SECTION_SAVE_MENU, id, MENU_TEXT_HELP);
 }
 
@@ -709,7 +735,7 @@ s32 func_801E2E9C(SaveMenuCtx *ctx) {
  * @param a1 Mode selector (0 or non-zero).
  * @return Decoded string pointer.
  */
-static s32 func_801E2ECC(SaveMenuCtx *a0, s32 a1) {
+static u8 *func_801E2ECC(SaveMenuCtx *a0, s32 a1) {
     s32 idx;
     s32 v0;
 
@@ -740,11 +766,11 @@ void func_801E2F6C(void) {
     s32 i;
     u8 member;
 
-    copyString(g_gameState.squallName, (u8 *)GetSaveMenuLabel(SAVE_TEXT_SQUALL));
-    copyString(g_gameState.rinoaName, (u8 *)GetSaveMenuLabel(SAVE_TEXT_RINOA));
-    copyString(g_gameState.angeloName, (u8 *)GetSaveMenuLabel(SAVE_TEXT_ANGELO));
-    copyString(g_gameState.bokoName, (u8 *)GetSaveMenuLabel(SAVE_TEXT_BOKO));
-    copyString(g_gameState.mainData.party.grieverName, (u8 *)GetSaveMenuLabel(SAVE_TEXT_GRIEVER));
+    copyString(g_gameState.squallName, GetSaveMenuLabel(SAVE_TEXT_SQUALL));
+    copyString(g_gameState.rinoaName, GetSaveMenuLabel(SAVE_TEXT_RINOA));
+    copyString(g_gameState.angeloName, GetSaveMenuLabel(SAVE_TEXT_ANGELO));
+    copyString(g_gameState.bokoName, GetSaveMenuLabel(SAVE_TEXT_BOKO));
+    copyString(g_gameState.mainData.party.grieverName, GetSaveMenuLabel(SAVE_TEXT_GRIEVER));
     for (i = 0; i < 3; i++) {
         member = g_gameState.mainData.party.partyMembers[i];
         if (member != 0xFF && !(g_gameState.chars[member].exists & CHAR_FLAG_PRESENT)) {
@@ -2082,15 +2108,80 @@ dispatch:
 }
 
 
-INCLUDE_ASM("asm/ovl/menusav/nonmatchings/menusav", func_801E5464); /* 0xAC */
+static s32 func_801E5464(s32 arg0, s32 arg1, s32 arg2, s32 arg3, u8 *arg4) {
+    MenuDisplayConfig *cfg = &g_menuDisplayCfg;
+    // The save menu keeps its ordering table and display list cursor in integers.
+    void *ot = (void *)arg0;
+    void *prim = (void *)arg1;
+    u8 *text = arg4;
 
-INCLUDE_ASM("asm/ovl/menusav/nonmatchings/menusav", func_801E5510); /* 0xB4 */
+    if (text != NULL) {
+        // func_801F0FEC returns the display list pointer as u32, and giving it its pointer type breaks menumain's match
+        prim = (void *)func_801F0FEC(ot, prim, arg2 + 10, arg3 + 9, text, 7);
+    }
+    cfg->iconType = ICON_HELP;
+    cfg->iconSubType = 0;
+    cfg->windowBackgroundRect.x = arg2;
+    cfg->windowBackgroundRect.y = arg3;
+    // Width 324 and height 26 go in with one word store, which the match needs.
+    *(s32 *)&cfg->windowBackgroundRect.w = 26 << 16 | 324;
+    return (s32)DrawMenuWindow(ot, prim, ONE, g_menuTint[MENU_TINT_NORMAL]);
+}
+
+s32 func_801E5510(SaveMenuCtx *ctx, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
+    MenuDisplayConfig *cfg = &g_menuDisplayCfg;
+    void *ot = (void *)arg1;
+    void *prim = (void *)arg2;
+    u8 *text = ctx->infoMsg;
+
+    if (text != NULL) {
+        // func_801F0FEC returns the display list pointer as u32, and giving it its pointer type breaks menumain's match
+        prim = (void *)func_801F0FEC(ot, prim, arg3 + 32, arg4 + 7, text, 7);
+    }
+    cfg->iconType = ICON_INFO;
+    cfg->iconSubType = 0;
+    cfg->windowBackgroundRect.x = arg3;
+    cfg->windowBackgroundRect.y = arg4;
+    // Width 244 and height 22 go in with one word store, which the match needs.
+    *(s32 *)&cfg->windowBackgroundRect.w = 22 << 16 | 244;
+    return (s32)DrawMenuWindow(ot, prim, ONE, g_menuTint[MENU_TINT_NORMAL]);
+}
 
 INCLUDE_ASM("asm/ovl/menusav/nonmatchings/menusav", func_801E55C4); /* 0xC4 */
 
 INCLUDE_ASM("asm/ovl/menusav/nonmatchings/menusav", func_801E5688); /* 0x114 */
 
-INCLUDE_ASM("asm/ovl/menusav/nonmatchings/menusav", func_801E579C); /* 0x124 */
+s32 func_801E579C(SaveMenuCtx *ctx, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5) {
+    MenuDisplayConfig *cfg;
+    void *ot = (void *)arg1;
+    void *prim;
+    s32 color;
+    s32 x;
+    s32 y;
+    u8 *text;
+
+    prim = (void *)func_801E55C4(ctx, arg1, arg2, arg3, arg4, arg5 & 1);
+    color = DIALOG_COLOR_GRAY;
+    cfg = &g_menuDisplayCfg;
+    if (ctx->cardStatus[arg5] < CARD_STATUS_UNK2) {
+        color = DIALOG_COLOR_WHITE;
+    }
+    if (ctx->hasPocketStation[arg5] == 0) {
+        color = DIALOG_COLOR_UNK0;
+    }
+    x = arg3 + 7;
+    y = arg4 + 16;
+    text = GetSaveMenuLabel(SAVE_TEXT_CHOCOBO_WORLD);
+    // func_801F0FEC returns the display list pointer as u32, and giving it its pointer type breaks menumain's match
+    prim = (void *)func_801F0FEC(ot, prim, x, y, text, color);
+    cfg->iconType = 0;
+    cfg->iconSubType = 0;
+    cfg->windowBackgroundRect.x = arg3;
+    cfg->windowBackgroundRect.y = arg4;
+    cfg->windowBackgroundRect.w = ctx->chocoboColumnWidth;
+    cfg->windowBackgroundRect.h = 34;
+    return (s32)DrawMenuWindow(ot, prim, ONE, g_menuTint[MENU_TINT_NORMAL]);
+}
 
 /**
  * @brief Render save menu entry with string ID 0x26 (save slot label).
@@ -2099,7 +2190,7 @@ INCLUDE_ASM("asm/ovl/menusav/nonmatchings/menusav", func_801E579C); /* 0x124 */
  * @param a2 Y position for rendering
  */
 s32 func_801E58C0(SaveMenuCtx *a0, s32 a1, s32 a2) {
-    s32 v0 = GetSaveMenuLabel(0x26);
+    u8 *v0 = GetSaveMenuLabel(0x26);
     return func_801F4274(a1, a2, v0, 0xC0, 0x6B, 0x1000);
 }
 
@@ -2110,7 +2201,7 @@ s32 func_801E58C0(SaveMenuCtx *a0, s32 a1, s32 a2) {
  * @param a2 Y position for rendering
  */
 s32 func_801E591C(SaveMenuCtx *a0, s32 a1, s32 a2) {
-    s32 v0 = GetSaveMenuLabel(0x0F);
+    u8 *v0 = GetSaveMenuLabel(0x0F);
     return func_801F4274(a1, a2, v0, 0xC0, 0x87, 0x1000);
 }
 
@@ -2121,7 +2212,7 @@ s32 func_801E591C(SaveMenuCtx *a0, s32 a1, s32 a2) {
  * @param a2 Y position for rendering
  */
 s32 func_801E5978(SaveMenuCtx *a0, s32 a1, s32 a2) {
-    s32 v0 = GetSaveMenuLabel(0x12);
+    u8 *v0 = GetSaveMenuLabel(0x12);
     return func_801F4274(a1, a2, v0, 0xC0, 0x6B, 0x1000);
 }
 
@@ -2132,7 +2223,7 @@ s32 func_801E5978(SaveMenuCtx *a0, s32 a1, s32 a2) {
  * @param a2 Y position for rendering
  */
 s32 func_801E59D4(SaveMenuCtx *a0, s32 a1, s32 a2) {
-    s32 v0 = GetSaveMenuLabel(0x18);
+    u8 *v0 = GetSaveMenuLabel(0x18);
     return func_801F4274(a1, a2, v0, 0xC0, 0x6B, 0x1000);
 }
 
@@ -2143,7 +2234,7 @@ s32 func_801E59D4(SaveMenuCtx *a0, s32 a1, s32 a2) {
  * @param a2 Y position for rendering
  */
 s32 func_801E5A30(SaveMenuCtx *a0, s32 a1, s32 a2) {
-    s32 v0 = GetSaveMenuLabel(0x27);
+    u8 *v0 = GetSaveMenuLabel(0x27);
     return func_801F4274(a1, a2, v0, 0xC0, 0x6B, 0x1000);
 }
 
@@ -2154,7 +2245,7 @@ s32 func_801E5A30(SaveMenuCtx *a0, s32 a1, s32 a2) {
  * @param a2 Y position for rendering
  */
 static s32 func_801E5A8C(SaveMenuCtx *a0, s32 a1, s32 a2) {
-    s32 v0 = GetSaveMenuLabel(0x13);
+    u8 *v0 = GetSaveMenuLabel(0x13);
     return func_801F4274(a1, a2, v0, 0xC0, 0x6B, 0x1000);
 }
 
@@ -2189,7 +2280,7 @@ s32 func_801E5AE8(SaveMenuCtx *a0, s32 a1, s32 a2) {
  * @param a2 Y position for rendering
  */
 s32 func_801E5B70(SaveMenuCtx *a0, s32 a1, s32 a2) {
-    s32 v0 = GetSaveMenuLabel(0x17);
+    u8 *v0 = GetSaveMenuLabel(0x17);
     return func_801F4274(a1, a2, v0, 0xC0, 0x6B, 0x1000);
 }
 
@@ -2269,15 +2360,67 @@ s32 func_801E61C0(s32 a0, s32 a1, s32 a2, s32 a3) {
 
 INCLUDE_ASM("asm/ovl/menusav/nonmatchings/menusav", func_801E6204); /* 0x338 */
 
-INCLUDE_ASM("asm/ovl/menusav/nonmatchings/menusav", func_801E653C); /* 0x218 */
+s32 func_801E653C(SaveMenuCtx *ctx, s32 ot, s32 prim) {
+    MenuDisplayConfig *cfg = &g_menuDisplayCfg;
+    s32 slide = ctx->pageSlide;
+    s32 x = FUNC_801E653C_LIST_X;
+    s32 y = FUNC_801E653C_LIST_Y;
+    // The (u8) cast is needed for the match; a u8 local for the page doesn't match.
+    s32 block = (u8)(ctx->selectedBlock / BLOCK_ROWS_PER_PAGE) * BLOCK_ROWS_PER_PAGE;
+    s32 i;
+    s32 column;
+    s32 tableValue;
+
+    if (slide != 0) {
+        tableValue = D_801FA3C8[(slide < 0 ? -slide : slide) / 64];
+        if (slide < 0) {
+            tableValue = -tableValue;
+            // Two statements, because the single expression doesn't match the original.
+            column = block + BLOCK_ROWS_PER_PAGE;
+            column %= MEMORY_CARD_BLOCK_COUNT;
+        } else {
+            column = block - BLOCK_ROWS_PER_PAGE;
+            if (column < 0) {
+                column = block + MEMORY_CARD_BLOCK_COUNT - BLOCK_ROWS_PER_PAGE;
+            }
+        }
+        tableValue = tableValue * FUNC_801E653C_SLIDE_WIDTH / 4096;
+        x += tableValue;
+        if (slide > 0) {
+            x -= FUNC_801E653C_SLIDE_WIDTH;
+        } else {
+            x += FUNC_801E653C_SLIDE_WIDTH;
+        }
+        for (i = 0; i < BLOCK_ROWS_PER_PAGE; i++) {
+            prim = func_801E6204(ctx, ot, prim, x, y, i + column);
+            y += FUNC_801E653C_ROW_SPACING;
+        }
+        x = tableValue + FUNC_801E653C_LIST_X;
+        y = FUNC_801E653C_LIST_Y;
+    }
+    for (i = 0; i < BLOCK_ROWS_PER_PAGE; i++) {
+        prim = func_801E6204(ctx, ot, prim, x, y, i + block);
+        y += FUNC_801E653C_ROW_SPACING;
+    }
+    if (g_memoryCardBlockStatus[0] != BLOCK_NO_CARD) {
+        cfg->iconType = 0;
+        cfg->windowBackgroundRect.x = FUNC_801E653C_BOX_X;
+        cfg->windowBackgroundRect.y = FUNC_801E653C_LIST_Y;
+        cfg->windowBackgroundRect.w = FUNC_801E653C_BOX_W;
+        cfg->iconSubType = 0;
+        cfg->windowBackgroundRect.h = FUNC_801E653C_BOX_H;
+        prim = func_801F5F60(ot, prim, g_menuTint[MENU_TINT_NORMAL], 3);
+    }
+    return prim;
+}
 
 s32 func_801E6754(SaveMenuCtx *ctx, s32 ot, s32 prim) {
     s32 clutFlags = 7;
     s32 x = ctx->titleMenuX;
     u8 *label;
 
-    prim = func_801F0FEC((void *)ot, (void *)prim, x, 163, (u8 *)GetSaveMenuLabel(SAVE_TEXT_NEW_GAME), clutFlags);
-    label = (u8 *)GetSaveMenuLabel(SAVE_TEXT_CONTINUE);
+    prim = func_801F0FEC((void *)ot, (void *)prim, x, 163, GetSaveMenuLabel(SAVE_TEXT_NEW_GAME), clutFlags);
+    label = GetSaveMenuLabel(SAVE_TEXT_CONTINUE);
     if (ctx->anyCardReady == 0) {
         clutFlags = 1;
     }
@@ -2290,7 +2433,7 @@ s32 func_801E6754(SaveMenuCtx *ctx, s32 ot, s32 prim) {
  * @param a1 Y position for rendering
  */
 s32 func_801E6804(s32 a0, s32 a1) {
-    s32 v0 = GetSaveMenuLabel(0x0D);
+    u8 *v0 = GetSaveMenuLabel(0x0D);
     return func_801F4274(a0, a1, v0, 0xC0, 0x64, 0x1000);
 }
 
@@ -2300,7 +2443,7 @@ s32 func_801E6804(s32 a0, s32 a1) {
  * @param a1 Y position for rendering
  */
 s32 func_801E6860(s32 a0, s32 a1) {
-    s32 v0 = GetSaveMenuLabel(0x0E);
+    u8 *v0 = GetSaveMenuLabel(0x0E);
     return func_801F4274(a0, a1, v0, 0xC0, 0x64, 0x1000);
 }
 
@@ -2310,7 +2453,7 @@ s32 func_801E6860(s32 a0, s32 a1) {
  * @param a1 Y position for rendering
  */
 s32 func_801E68BC(s32 a0, s32 a1) {
-    s32 v0 = GetSaveMenuLabel(0x16);
+    u8 *v0 = GetSaveMenuLabel(0x16);
     return func_801F4274(a0, a1, v0, 0xC0, 0x64, 0x1000);
 }
 
@@ -2468,19 +2611,18 @@ void func_801E700C(s32 arg0, SaveMenuCtx *ctx) {
     ctx->cardStatus[1] = 3;
     ctx->hasPocketStation[0] = 0;
     ctx->hasPocketStation[1] = 0;
-    // A label id resolves to a text pointer, but the save menu keeps message fields as s32.
     if (ctx->showChocoboColumn != 0) {
-        ctx->cardColumnWidth = getFirstLineWidth((u8 *)GetSaveMenuLabel(SAVE_TEXT_FINAL_FANTASY_SAVE)) + FUNC_801E700C_BOX_PADDING;
+        ctx->cardColumnWidth = getFirstLineWidth(GetSaveMenuLabel(SAVE_TEXT_FINAL_FANTASY_SAVE)) + FUNC_801E700C_BOX_PADDING;
         ctx->cardColumnX = (FUNC_801E700C_HALF_WIDTH - ctx->cardColumnWidth) / 2 + 16;
-        ctx->chocoboColumnWidth = getFirstLineWidth((u8 *)GetSaveMenuLabel(SAVE_TEXT_CHOCOBO_WORLD)) + FUNC_801E700C_BOX_PADDING;
+        ctx->chocoboColumnWidth = getFirstLineWidth(GetSaveMenuLabel(SAVE_TEXT_CHOCOBO_WORLD)) + FUNC_801E700C_BOX_PADDING;
         // The chocobo column is centred using the card column's width, not its own.
         ctx->chocoboColumnX = (FUNC_801E700C_HALF_WIDTH - ctx->cardColumnWidth) / 2 + FUNC_801E700C_HALF_WIDTH;
     } else {
-        ctx->cardColumnWidth = getFirstLineWidth((u8 *)GetSaveMenuLabel(SAVE_TEXT_FINAL_FANTASY_SAVE)) + FUNC_801E700C_BOX_PADDING;
+        ctx->cardColumnWidth = getFirstLineWidth(GetSaveMenuLabel(SAVE_TEXT_FINAL_FANTASY_SAVE)) + FUNC_801E700C_BOX_PADDING;
         ctx->cardColumnX = (FUNC_801E700C_SCREEN_WIDTH - ctx->cardColumnWidth) / 2;
     }
-    width = getFirstLineWidth((u8 *)GetSaveMenuLabel(SAVE_TEXT_SLOT_1));
-    label = (u8 *)GetSaveMenuLabel(SAVE_TEXT_SLOT_2);
+    width = getFirstLineWidth(GetSaveMenuLabel(SAVE_TEXT_SLOT_1));
+    label = GetSaveMenuLabel(SAVE_TEXT_SLOT_2);
     if (width < getFirstLineWidth(label)) {
         slotWidth = getFirstLineWidth(label);
     } else {
@@ -2491,8 +2633,8 @@ void func_801E700C(s32 arg0, SaveMenuCtx *ctx) {
     ctx->slotLabelWidth = width;
 
     // The original also works out the wider of the Yes and No labels, then never uses it.
-    width = getFirstLineWidth((u8 *)GetSaveMenuLabel(SAVE_TEXT_YES));
-    label = (u8 *)GetSaveMenuLabel(SAVE_TEXT_NO);
+    width = getFirstLineWidth(GetSaveMenuLabel(SAVE_TEXT_YES));
+    label = GetSaveMenuLabel(SAVE_TEXT_NO);
     if (width < getFirstLineWidth(label)) {
         getFirstLineWidth(label);
     }
@@ -2523,10 +2665,9 @@ void func_801E7268(s32 arg0) {
         func_801E700C(arg0, ctx);
         ctx->isLoading = 1;
         ctx->layout = 0;
-        // A label id resolves to a text pointer, but the save menu keeps message fields as s32.
-        width = getFirstLineWidth((u8 *)GetSaveMenuLabel(SAVE_TEXT_NEW_GAME));
+        width = getFirstLineWidth(GetSaveMenuLabel(SAVE_TEXT_NEW_GAME));
         // CLAMP evaluates its second argument twice, so when the CONTINUE label is wider it is looked up again.
-        width = CLAMP(width, getFirstLineWidth((u8 *)GetSaveMenuLabel(SAVE_TEXT_CONTINUE)), width);
+        width = CLAMP(width, getFirstLineWidth(GetSaveMenuLabel(SAVE_TEXT_CONTINUE)), width);
         ctx->titleMenuX = (384 - width) / 2;
         func_801E3098(ctx);
     }
@@ -2604,12 +2745,12 @@ s32 func_801E74BC(void) {
 }
 
 /** @brief Draw inner panel with section id 0xE and clear flag. */
-s32 func_801E74CC(s32 a0) {
+u8 *func_801E74CC(s32 a0) {
     return func_801F08D4(1, 0xE, a0, 0);
 }
 
 /** @brief Draw inner panel with section id 0xE and set flag. */
-s32 func_801E74F8(s32 a0) {
+u8 *func_801E74F8(s32 a0) {
     return func_801F08D4(1, 0xE, a0, 1);
 }
 
@@ -2967,7 +3108,7 @@ loop_1:
         break;
     }
     case 0xC: {
-        s32 temp_s0;
+        u8 *temp_s0;
 
         arg0->unk20 = 0;
         playSoundEffect(0x10);
@@ -3197,7 +3338,7 @@ loop_1:
         break;
     }
     case 0x1C: {
-        s32 temp_s0;
+        u8 *temp_s0;
 
         temp_s0 = func_801E74CC(0x1A);
         arg0->unk4A = 1;
@@ -3275,7 +3416,7 @@ loop_1:
     }
     case 0x21: {
         s32 var_s0;
-        s32 var_s1;
+        u8 *var_s1;
 
         playSoundEffect(0x10);
         var_s1 = func_801E74CC(5);
@@ -3939,7 +4080,14 @@ INCLUDE_ASM("asm/ovl/menusav/nonmatchings/menusav", func_801E9ADC); /* 0xE8 */
 
 INCLUDE_ASM("asm/ovl/menusav/nonmatchings/menusav", func_801E9BC4); /* 0x110 */
 
-INCLUDE_ASM("asm/ovl/menusav/nonmatchings/menusav", func_801E9CD4); /* 0xB0 */
+void *func_801E9CD4(void *ot, void *prim, MenuDisplayConfig *cfg, u32 color, MagazinePageEntry *magPage) {
+    prim = func_801E9BC4(ot, prim, cfg, color, magPage);
+    prim = func_801E9ADC(ot, prim, cfg, color, magPage);
+    g_menuDisplayCfg.iconType = 0;
+    g_menuDisplayCfg.iconSubType = 0;
+    g_menuDisplayCfg.windowBackgroundRect = cfg->windowBackgroundRect;
+    return DrawMenuWindow(ot, prim, 0x1000, color);
+}
 
 /**
  * @brief Copy rectangle parameters with offset and dispatch rendering.
@@ -3954,12 +4102,12 @@ INCLUDE_ASM("asm/ovl/menusav/nonmatchings/menusav", func_801E9CD4); /* 0xB0 */
  * @param a3 Y offset added to source Y coordinate.
  * @param src Pointer to source rectangle (4 halfwords: x, y, w, h).
  */
-s32 func_801E9D84(s32 a0, s32 a1, s32 a2, s32 a3, u16 *src) {
-    g_menuDisplayCfg.windowBackgroundRect.x = src[0] + a2;
-    g_menuDisplayCfg.windowBackgroundRect.y = src[1] + a3;
-    g_menuDisplayCfg.windowBackgroundRect.w = src[2];
-    g_menuDisplayCfg.windowBackgroundRect.h = src[3];
-    return func_801E9CD4(a0, a1, (s32)&g_menuDisplayCfg, g_menuTint[MENU_TINT_NORMAL], (s32)src);
+void *func_801E9D84(void *a0, void *a1, s32 a2, s32 a3, MagazinePageEntry *src) {
+    g_menuDisplayCfg.windowBackgroundRect.x = src->windowX + a2;
+    g_menuDisplayCfg.windowBackgroundRect.y = src->windowY + a3;
+    g_menuDisplayCfg.windowBackgroundRect.w = src->windowWidth;
+    g_menuDisplayCfg.windowBackgroundRect.h = src->windowHeight;
+    return func_801E9CD4(a0, a1, &g_menuDisplayCfg, g_menuTint[MENU_TINT_NORMAL], src);
 }
 
 INCLUDE_ASM("asm/ovl/menusav/nonmatchings/menusav", func_801E9DE8); /* 0x128 */
@@ -4314,7 +4462,48 @@ s32 func_801EB2E4(void) {
     return (buf[7] << 8) + (buf[8] << 4) + buf[9];
 }
 
-INCLUDE_ASM("asm/ovl/menusav/nonmatchings/menusav", func_801EB334); /* 0xD4 */
+static s32 func_801EB334(s32 a0) {
+    u8 buf[16];
+    u8 *p; // reading buf through a pointer is needed for the match
+    s32 hundreds;
+    s32 tens;
+    s32 ones;
+    s32 number;
+    s32 res;
+
+    p = buf;
+    func_801EB1AC(a0, p, 0);
+    tens = p[6];
+    ones = p[7];
+    hundreds = p[5];
+    number = ones + tens * 10 + hundreds * 100;
+    res = 6;
+    if (ones == 7) {
+        res = 5;
+        if (tens == ones) {
+            res = 4;
+        }
+    }
+    if (ones + tens == 0) {
+        res = 3;
+    }
+    if (ones == tens && hundreds == tens) {
+        res = 2;
+    }
+    if (number == 0) {
+        res = 1;
+    }
+    if (number == 777) {
+        res = 1;
+    }
+    if (number == 8) {
+        res = 1;
+    }
+    if (number == 211) {
+        res = 0;
+    }
+    return res;
+}
 
 /**
  * @brief Look up save icon display value from table.
@@ -4337,7 +4526,55 @@ s32 func_801EB408(s32 a0, s32 a1) {
     return func_801EB1DC(a0_new + v0);
 }
 
-INCLUDE_ASM("asm/ovl/menusav/nonmatchings/menusav", func_801EB458); /* 0x120 */
+// arg0 and the result are packed BCD, one decimal digit per nibble.
+static s32 func_801EB458(u8 arg0) {
+    s32 value;
+    s32 result;
+    u32 rand_val;
+    s32 i;
+    s32 clamped;
+    s32 temp;
+    s32 base;
+    s32 digit;
+
+    value = (arg0 >> 4) * 10 + (arg0 & 0xF);
+    result = 0;
+    rand_val = func_801EB0B8() & 0xFF;
+    if (rand_val >= FUNC_801EB458_SPLIT_THRESHOLD) {
+        for (i = 0; i < FUNC_801EB458_DIGITS; i++) {
+            clamped = value;
+            if (value >= BCD_DIGIT_MAX) {
+                clamped = BCD_DIGIT_MAX;
+            }
+            result <<= 4;
+            temp = ((clamped + 1) * (func_801EB0B8() & 0xFF)) >> 8;
+            value -= temp;
+            result += temp;
+        }
+    } else {
+        rand_val = func_801EB0B8() & 0xFF;
+        value = value * ((rand_val >> 1) + FUNC_801EB458_SCALE_BASE);
+        value >>= 8;
+        base = value >> 2;
+        value &= 3;
+        for (i = 0; i < FUNC_801EB458_DIGITS; i++) {
+            result <<= 4;
+            digit = base;
+            if (value > 0) {
+                value -= 1;
+                digit += 1;
+            }
+            if (digit > BCD_DIGIT_MAX) {
+                digit = BCD_DIGIT_MAX;
+            }
+            result += digit;
+        }
+    }
+    if (result == 0) {
+        result = 1;
+    }
+    return result;
+}
 
 /**
  * @brief Find a unique coordinate pair by repeated random sampling.
@@ -4393,7 +4630,26 @@ s32 func_801EB5F0(s32 key1, s32 key2, s32 count, u8 *table) {
 
 INCLUDE_ASM("asm/ovl/menusav/nonmatchings/menusav", func_801EB630); /* 0x84 */
 
-INCLUDE_ASM("asm/ovl/menusav/nonmatchings/menusav", func_801EB6B4); /* 0xB4 */
+static void func_801EB6B4(void) {
+    ChocoboWorldData *chocobo = getChocoboWorldPtr();
+    s32 unk10 = chocobo->unk10;
+    s32 unk12 = chocobo->unk12;
+    s32 i;
+
+    for (i = 0; i < 8; i++) {
+        u32 value;
+        s32 high;
+
+        do {
+            value = func_801EB578(unk10, unk12);
+            high = value >> 8;
+            value &= 0xFF;
+        } while (func_801EB5F0(value, high, i, &chocobo->unk18[0]) == 0);
+
+        chocobo->unk18[i * 2] = value;
+        chocobo->unk18[i * 2 + 1] = high;
+    }
+}
 
 INCLUDE_ASM("asm/ovl/menusav/nonmatchings/menusav", func_801EB768); /* 0xE8 */
 

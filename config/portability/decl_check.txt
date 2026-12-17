@@ -241,10 +241,6 @@ IMPLICIT func_801E634C src/menu/menucrd/menucrd.c # no header declares it yet
 IMPLICIT func_801E66AC src/menu/menucrd/menucrd.c # no header declares it yet
 IMPLICIT func_801E7584 src/menu/menupty/menupty.c # no header declares it yet
 IMPLICIT func_801E8CE4 src/menu/menusts/menusts.c # no header declares it yet
-IMPLICIT func_801E9CD4 src/menu/menusav/menusav.c # no header declares it yet
-IMPLICIT func_801EB334 src/menu/menusav/menusav.c # no header declares it yet
-IMPLICIT func_801EB458 src/menu/menusav/menusav.c # no header declares it yet
-IMPLICIT func_801EB6B4 src/menu/menusav/menusav.c # no header declares it yet
 IMPLICIT func_801F0884 src/menu/menumain/menumain2b.c # no header declares it yet
 IMPLICIT func_801F1CE8 src/menu/menujnc2/menujnc2.c # no header declares it yet
 IMPLICIT func_801F4274 src/menu/menupty/menupty.c # no header declares it yet
@@ -261,7 +257,6 @@ IMPLICIT func_801F6AFC src/menu/menusts/menusts.c # including menumain2b.h gives
 IMPLICIT func_801F6FE4 src/menu/menusts/menusts.c # including menumain2b.h gives a compile error, new warnings or different code: the call and the declaration disagree
 IMPLICIT func_801F728C src/menu/menuitem/menuitem.c # no header declares it yet
 IMPLICIT func_801F728C src/menu/menujnc2/menujnc2.c # no header declares it yet
-IMPLICIT func_801F728C src/menu/menumgc/menumgc.c # no header declares it yet
 IMPLICIT func_801F728C src/menu/menushop/menushop2.c # no header declares it yet
 IMPLICIT func_801F78D8 src/menu/menujnc2/menujnc2.c # no header declares it yet
 IMPLICIT getDisplayListHead src/menu/menujnc2/menujnc2.c # including btl_anim.h gives a compile error, new warnings or different code: the call and the declaration disagree

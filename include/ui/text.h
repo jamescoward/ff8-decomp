@@ -23,6 +23,7 @@ enum {
 };
 
 enum {
+    DIALOG_COLOR_UNK0 = 0,
     DIALOG_COLOR_GRAY = 1,
     DIALOG_COLOR_YELLOW = 2,
     DIALOG_COLOR_RED = 3,

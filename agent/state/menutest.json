@@ -1,0 +1,12 @@
+{
+ "asm/ovl/menutest/nonmatchings/menutest/func_801E59B4": {
+  "attempts": 2,
+  "best_diff": 0,
+  "model": "fable",
+  "notes": [
+   "Matched; `make verify-menutest` reports MATCH with 12 warnings in menutest.c, none of them new. Two review points could not be met as asked: (1) the `goto copy` stays, with a comment, because three structured forms each failed to match (a second `if (ch != 0x26)` after the switch, 70 instructions off; a separate copy loop in the 0x26 case, 50 off; an if/else before the switch, 49 off); (6) `D_801E7ADC` is now `extern u8 D_801E7ADC[]` and used without `&`, but its size is not in the symbols file because `config/` is off limits to me and `config/symbols.menutest.txt` has no entry for it, so a person has to add that."
+  ],
+  "status": "stuck",
+  "updated": "2026-12-17"
+ }
+}
