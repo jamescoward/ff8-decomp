@@ -53,7 +53,7 @@ typedef struct {
 static void func_801E5B6C(s32 arg0, s32 arg1);
 static void func_801E5F94(func_801E7584_arg0 *arg0, s32 arg1, s32 arg2);
 static s32 func_801E7318(func_801E7584_arg0 *arg0, s32 arg1, s32 arg2);
-// Only this file calls these. They can't be static while their bodies are INCLUDE_ASM.
+// Only this file calls these. Declared static, they would warn as used but never defined while their bodies are INCLUDE_ASM.
 void func_801E5800(func_801E7584_arg0 *arg0, s32 arg1);
 s32 func_801E59AC(func_801E7584_arg0 *arg0);
 s32 func_801E5A08(func_801E7584_arg0 *arg0, s32 arg1, s32 arg2);

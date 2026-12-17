@@ -4098,7 +4098,7 @@ void *func_801E9ADC(void *arg0, TSPRT *arg1, MenuDisplayConfig *arg2, u32 arg3, 
     s32 y;
 
     overlay = arg4->pictureOverlays;
-    for (i = 0; i < 4; i++, overlay++) {
+    for (i = 0; i < MAGAZINE_PAGE_OVERLAY_COUNT; i++, overlay++) {
         if (overlay->id != INVALID_ID) {
             x = arg2->windowBackgroundRect.x + overlay->x;
             y = arg2->windowBackgroundRect.y + overlay->y;
