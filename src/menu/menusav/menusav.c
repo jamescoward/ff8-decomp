@@ -391,7 +391,7 @@ s32 func_801E6BE0(SaveMenuCtx *ctx, s32 arg1, s32 arg2);
 static s32 func_801E5A8C(SaveMenuCtx *, s32, s32);
 static s32 func_801E5464(s32, s32, s32, s32, u8 *);
 s32 func_801E5510(SaveMenuCtx *, s32, s32, s32, s32);
-s32 func_801E55C4(SaveMenuCtx *, s32, s32, s32, s32, s32);
+void *func_801E55C4(SaveMenuCtx *, void *, void *, s32, s32, s32);
 s32 func_801E5688(SaveMenuCtx *, s32, s32, u16, s32, s32);
 s32 func_801E579C(SaveMenuCtx *, s32, s32, s32, s32, s32);
 s32 func_801E6204(SaveMenuCtx *, s32, s32, s32, s32, s32);
@@ -2147,20 +2147,34 @@ s32 func_801E5510(SaveMenuCtx *ctx, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     return (s32)DrawMenuWindow(ot, prim, ONE, g_menuTint[MENU_TINT_NORMAL]);
 }
 
-INCLUDE_ASM("asm/ovl/menusav/nonmatchings/menusav", func_801E55C4); /* 0xC4 */
+void *func_801E55C4(SaveMenuCtx *ctx, void *ot, void *prim, s32 arg3, s32 arg4, s32 arg5) {
+    MenuDisplayConfig *cfg = &g_menuDisplayCfg;
+
+    arg3 -= 4;
+    arg4 -= 8;
+    // func_801F0FEC returns the display list pointer as u32, and giving it its pointer type breaks menumain's match
+    prim = (void *)func_801F0FEC(ot, prim, arg3 + 7, arg4 + 6, GetSaveMenuLabel(arg5 + 2), 7);
+    cfg->iconType = 0;
+    cfg->iconSubType = 0;
+    cfg->windowBackgroundRect.x = arg3;
+    cfg->windowBackgroundRect.y = arg4;
+    cfg->windowBackgroundRect.w = ctx->slotLabelWidth;
+    cfg->windowBackgroundRect.h = 21;
+    return DrawMenuWindow(ot, prim, ONE, g_menuTint[MENU_TINT_NORMAL]);
+}
 
 INCLUDE_ASM("asm/ovl/menusav/nonmatchings/menusav", func_801E5688); /* 0x114 */
 
 s32 func_801E579C(SaveMenuCtx *ctx, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5) {
     MenuDisplayConfig *cfg;
     void *ot = (void *)arg1;
-    void *prim;
+    void *prim = (void *)arg2;
     s32 color;
     s32 x;
     s32 y;
     u8 *text;
 
-    prim = (void *)func_801E55C4(ctx, arg1, arg2, arg3, arg4, arg5 & 1);
+    prim = func_801E55C4(ctx, ot, prim, arg3, arg4, arg5 & 1);
     color = DIALOG_COLOR_GRAY;
     cfg = &g_menuDisplayCfg;
     if (ctx->cardStatus[arg5] < CARD_STATUS_UNK2) {
