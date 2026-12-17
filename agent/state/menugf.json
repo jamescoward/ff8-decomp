@@ -1,0 +1,22 @@
+{
+ "asm/ovl/menugf/nonmatchings/menugf/func_801E69B0": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Loops over all 16 GF slots, and for each bit set in the availability mask computes its grid position, reads that GF's level from g_battleChars, and passes the slot index and level to func_801E6884, threading the returned pointer through the loop."
+  ],
+  "status": "matched",
+  "updated": "2026-12-16"
+ },
+ "asm/ovl/menugf/nonmatchings/menugf/func_801E6A8C": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Looks up the message pointer at the given index in the display config table. If the pointer is non-NULL, it decodes the message into a local buffer and draws it at the window position plus the given offsets with func_801F0FEC, returning the updated packet cursor; otherwise it returns the cursor argument unchanged."
+  ],
+  "status": "matched",
+  "updated": "2026-12-16"
+ }
+}

@@ -16,6 +16,7 @@
 #include "psxsdk/libetc.h"
 #include "render.h"
 
+#define FUNC_801E6F54_UNK_4 4
 
 
 
@@ -32,7 +33,7 @@ void func_801E6810(MagicMenuCtx *ctx, s32 a1, s32 row);
 void func_801E6858(MagicMenuCtx *ctx, s32 a1, s32 row);
 void func_801E6940(MagicMenuCtx *ctx, s32 a1, s32 row);
 s32 func_801E6DD0(s32 charIdx, s32 spellId, s32 targetMask);
-u8 *func_801E6F54(s32 charIdx, s32 slot, s32 page);
+u8 *func_801E6F54(s32 arg0, s32 arg1, s32 arg2);
 
 /**
  * @brief Format a string with escape sequence substitution.
@@ -396,7 +397,12 @@ void func_801E67E0(s32 charIdx, s32 slotIdx, s32 value) {
  * @param a1 X position parameter.
  * @param a2 Row index (multiplied by 13 and offset by 0x78 for Y position).
  */
-INCLUDE_ASM("asm/ovl/menumgc/nonmatchings/menumgc", func_801E6810);
+void func_801E6810(MagicMenuCtx *arg0, s32 arg1, s32 arg2) {
+    s32 width = 202; // loading 202 into its own variable first is needed for the match
+
+    width -= arg0->unk5B >> 1;
+    func_801F0A34(arg1, 8, width, arg2 * 13 + 120);
+}
 
 /**
  * @brief Render magic entry with adjusted width based on character attribute.
@@ -408,7 +414,12 @@ INCLUDE_ASM("asm/ovl/menumgc/nonmatchings/menumgc", func_801E6810);
  * @param a1 X position parameter.
  * @param a2 Row index (multiplied by 13 and offset by 0x71 for Y position).
  */
-INCLUDE_ASM("asm/ovl/menumgc/nonmatchings/menumgc", func_801E6858);
+void func_801E6858(MagicMenuCtx *arg0, s32 arg1, s32 arg2) {
+    s32 width = 202; // loading 202 into its own variable first is needed for the match
+
+    width -= arg0->unk5B >> 1;
+    func_801F0A34(arg1, 8, width, arg2 * 13 + 113);
+}
 
 /**
  * @brief Render magic entry at Y position computed from row modulo 4.
@@ -545,7 +556,21 @@ s32 func_801E6D58(s32 a0) {
 
 INCLUDE_ASM("asm/ovl/menumgc/nonmatchings/menumgc", func_801E6DD0);
 
-INCLUDE_ASM("asm/ovl/menumgc/nonmatchings/menumgc", func_801E6F54);
+u8 *func_801E6F54(s32 arg0, s32 arg1, s32 arg2) {
+    s32 magicId;
+    s32 quantity;
+    u8 *desc;
+
+    arg1 %= FUNC_801E6F54_UNK_4;
+    arg1 += arg2 * FUNC_801E6F54_UNK_4;
+    magicId = g_gameState.chars[arg0].magic[arg1].magicId;
+    quantity = g_gameState.chars[arg0].magic[arg1].quantity;
+    desc = NULL;
+    if (quantity != 0 && magicId != 0) {
+        desc = getSpellDesc(magicId);
+    }
+    return desc;
+}
 
 /**
  * @brief Main magic menu per-frame update and state machine.

@@ -57,6 +57,34 @@
   "status": "matched",
   "updated": "2026-12-16"
  },
+ "asm/ovl/world/nonmatchings/we_object11/func_800C3278": {
+  "notes": [
+   "for a person: hand-written assembly: splat marks it handwritten and it uses the trapping `add`, which gcc never emits; it needs a hasm subsegment in config/ff8.yaml or a decision on a NON_MATCHING block"
+  ],
+  "status": "skipped",
+  "updated": "2026-12-16"
+ },
+ "asm/ovl/world/nonmatchings/we_object11/func_800C3674": {
+  "notes": [
+   "for a person: hand-written assembly: splat marks it handwritten and it uses the trapping `sub`, which gcc never emits; it needs a hasm subsegment in config/ff8.yaml or a decision on a NON_MATCHING block"
+  ],
+  "status": "skipped",
+  "updated": "2026-12-16"
+ },
+ "asm/ovl/world/nonmatchings/we_object11/func_800C3714": {
+  "notes": [
+   "for a person: hand-written assembly: splat marks it handwritten and it uses the trapping `add`, which gcc never emits; it needs a hasm subsegment in config/ff8.yaml or a decision on a NON_MATCHING block"
+  ],
+  "status": "skipped",
+  "updated": "2026-12-16"
+ },
+ "asm/ovl/world/nonmatchings/we_object11/func_800C3918": {
+  "notes": [
+   "for a person: hand-written assembly: splat marks it handwritten and it uses the trapping `add`, which gcc never emits; it needs a hasm subsegment in config/ff8.yaml or a decision on a NON_MATCHING block"
+  ],
+  "status": "skipped",
+  "updated": "2026-12-16"
+ },
  "asm/ovl/world/nonmatchings/we_object11/func_800C3DB0": {
   "attempts": 0,
   "notes": [
@@ -83,6 +111,16 @@
    "Queries the CD streaming controller state. When streaming is active, it either reports whether the current buffer slot is non-null or waits for that slot to drain, returning -1 if the controller leaves the streaming state; error status returns -1 and other statuses return 0."
   ],
   "status": "matched",
+  "updated": "2026-12-16"
+ },
+ "asm/ovl/world/nonmatchings/we_object6/func_800AE31C": {
+  "attempts": 2,
+  "best_diff": 0,
+  "model": "fable",
+  "notes": [
+   "Not stuck. The earlier base.c used types that did not exist; once it used the real ActorRecord and TrackEntry types it matched, and `make verify-world` reports MATCH."
+  ],
+  "status": "stuck",
   "updated": "2026-12-16"
  },
  "asm/ovl/world/nonmatchings/we_object6/func_800AEEB0": {

@@ -1,4 +1,24 @@
 {
+ "asm/ovl/menumgc/nonmatchings/menumgc/func_801E6810": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Computes a width as 0xCA minus half of the byte at offset 0x5B of the magic menu context, then calls func_801F0A34 with the given horizontal position, constant 8, that width, and a vertical position of row * 13 + 0x78 for the exchange prompt row."
+  ],
+  "status": "matched",
+  "updated": "2026-12-16"
+ },
+ "asm/ovl/menumgc/nonmatchings/menumgc/func_801E6858": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Calls func_801F0A34 with the given x, fixed y slot 8, width 202 minus half of the context byte at offset 0x5B, and a y position of row times 13 plus 113."
+  ],
+  "status": "matched",
+  "updated": "2026-12-16"
+ },
  "asm/ovl/menumgc/nonmatchings/menumgc/func_801E6CCC": {
   "attempts": 0,
   "notes": [
@@ -6,5 +26,15 @@
   ],
   "status": "matched",
   "updated": "2026-11-29"
+ },
+ "asm/ovl/menumgc/nonmatchings/menumgc/func_801E6F54": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Returns the description pointer for the magic spell in the given page and row of a character's 32-slot magic list, or NULL when the slot's quantity or spell ID is zero."
+  ],
+  "status": "matched",
+  "updated": "2026-12-16"
  }
 }
