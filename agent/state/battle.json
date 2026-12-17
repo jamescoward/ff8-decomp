@@ -1187,10 +1187,11 @@
   "model": "deepseek-v4.1-flash",
   "notes": [
    "All function instructions now match; the remaining diff is the two jump-table relocations, because maspsx binds the case label before the inserted mflo/div hazard nop, so the table's divide entry points one instruction early (one byte differs in the built overlay). I tried removing the stray NOP() a",
-   "C in permuter/func_800C2CBC/base.c matches every instruction; the one byte left is a jump-table entry for the 'acc /= val' case, which points one instruction early because maspsx places that case's label before the hazard nop it inserts after the preceding mult/mflo case. Needs a maspsx fix, which the loop does not make."
+   "C in permuter/func_800C2CBC/base.c matches every instruction; the one byte left is a jump-table entry for the 'acc /= val' case, which points one instruction early because maspsx places that case's label before the hazard nop it inserts after the preceding mult/mflo case. Needs a maspsx fix, which the loop does not make.",
+   "On the port's path: offered again so the near match can go in as a guarded NON_MATCHING block."
   ],
-  "status": "skipped",
-  "updated": "2026-12-02"
+  "status": "stuck",
+  "updated": "2026-12-17"
  },
  "asm/ovl/battle/nonmatchings/bc_object13/func_800C3014": {
   "attempts": 1,
@@ -2376,10 +2377,11 @@
   "model": "deepseek-v4.1-flash",
   "notes": [
    "out of time before round 2",
-   "Near match (3 instructions, induction-pointer offset) in permuter/func_800D3D4C/base_w.c, but the target passes the fifth argument of func_800A5F24 as an untruncated int (and with -129), while func_800A5F24 is defined in bc_object3.c with a u16 parameter; making it s32 breaks bc_object3. A match needs a person to decide how that call is declared."
+   "Near match (3 instructions, induction-pointer offset) in permuter/func_800D3D4C/base_w.c, but the target passes the fifth argument of func_800A5F24 as an untruncated int (and with -129), while func_800A5F24 is defined in bc_object3.c with a u16 parameter; making it s32 breaks bc_object3. A match needs a person to decide how that call is declared.",
+   "On the port's path: offered again so the near match can go in as a guarded NON_MATCHING block."
   ],
-  "status": "skipped",
-  "updated": "2026-12-02"
+  "status": "stuck",
+  "updated": "2026-12-17"
  },
  "asm/ovl/battle/nonmatchings/bc_object18/func_800D3EE8": {
   "attempts": 1,
