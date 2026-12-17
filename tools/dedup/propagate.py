@@ -650,7 +650,8 @@ def define_home(where, text, names, effect, dst_path):
 def overlay_users(effect, name, dst_path):
     """Whether a file of the overlay other than dst_path calls or points at name."""
     unit = os.path.basename(dst_path)[:-2]
-    use = re.compile(r"\b(?:jal|\.word)\s+%s\b" % re.escape(name))
+    # A call, a table entry, or its address loaded to pass on (a task's callback).
+    use = re.compile(r"\b(?:jal|\.word)\s+%s\b|%%(?:hi|lo)\(%s\)" % (re.escape(name), re.escape(name)))
     base = os.path.join(ASM_ROOT, "asm", "ovl", effect)
     for dirpath, _, files in os.walk(base):
         if os.path.basename(dirpath) == unit:
@@ -852,10 +853,13 @@ def retype(home, old, new):
             continue
         with open(path) as f:
             text = f.read()
-        text = re.sub(r"^(static\s+)?" + signature_re(plain_old) + r"(\s*[;{])",
-                      lambda m: (m.group(1) or "") + plain_new + m.group(2), text, flags=re.M)
+        changed = re.sub(r"^(static\s+)?" + signature_re(plain_old) + r"(\s*[;{])",
+                         lambda m: (m.group(1) or "") + plain_new + m.group(2), text, flags=re.M)
+        if changed != text and path.endswith(".h"):
+            # The header now names the new parameter's type, so it includes what declares it.
+            changed = "\n".join(insert_includes(changed.split("\n"), decl_includes(plain_new, set(), [])[0]))
         with open(path, "w") as f:
-            f.write(text)
+            f.write(changed)
 
 
 def shared_headers(cache=[]):
