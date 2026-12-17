@@ -1,0 +1,12 @@
+{
+ "asm/ovl/menusts/nonmatchings/menusts/func_801E750C": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Looks up a two-byte entry in D_801E9604 by the sixth argument, returning the second argument unchanged when the entry's first byte is 0xFF. Otherwise it selects a color flag from func_801F79F8(0x20), draws each entry between the two bytes using getTempLimitBreakName and func_801F0FEC, then configures and returns through g_menuDisplayCfg with fixed icon and window rectangle values."
+  ],
+  "status": "matched",
+  "updated": "2026-12-17"
+ }
+}

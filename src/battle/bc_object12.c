@@ -432,13 +432,13 @@ s32 func_800BF9EC(func_800BF9EC_arg0 *arg0) {
     }
     unk10 = arg0->unk10;
     if (unk10 != FUNC_800BFC14_UNK_45) {
-        func_800D0D54(D_800FA5E8, scratch->unk0.word, &arg0->unk10, scratch->unk4.word);
+        func_800D0D54(D_800FA5E8->unk0000, scratch->unk0.word, &arg0->unk10, scratch->unk4.word);
     } else {
         arg0->unk10 = FUNC_800BF9EC_UNK_46;
-        func_800D0D54(D_800FA5E8, scratch->unk0.word, &arg0->unk10, scratch->unk4.word);
+        func_800D0D54(D_800FA5E8->unk0000, scratch->unk0.word, &arg0->unk10, scratch->unk4.word);
         arg0->unk10 = unk10;
         scratch->unk0.half.unk2 -= 0xC;
-        func_800D0D54(D_800FA5E8, scratch->unk0.word, &arg0->unk10, scratch->unk4.word);
+        func_800D0D54(D_800FA5E8->unk0000, scratch->unk0.word, &arg0->unk10, scratch->unk4.word);
     }
     func_800B36B8(sizeof(func_800BF9EC_scratch));
     arg0->unkD++;
