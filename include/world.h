@@ -652,8 +652,14 @@ typedef struct {
     /* 0x01 */ u8 unk01;
     /* 0x02 */ s8 unk02;            /**< Signed counter / clamp value. */
     /* 0x03 */ u8 unk03;            /**< Byte counter (range-checked against 1..2). */
-    /* 0x04 */ u32 unk04;
-    /* 0x08 */ u32 unk08;
+    /* 0x04 */ union {
+        u32 word;
+        u8 bytes[4];
+    } unk04;
+    /* 0x08 */ union {
+        u32 word;
+        u8 bytes[4];
+    } unk08;
     /* 0x0C */ VECTOR *unk0C;
     /* 0x10 */ s32 unk10;
     /* 0x14 */ s32 unk14;

@@ -486,8 +486,8 @@ void func_800AE31C(WorldFlags *flags) {
         header = (func_800AE31C_word *)(D_800C9E74 + i * sizeof(func_800AE31C_block));
         actor->unk01 = header->byte;
         actor->unk00 = header++->word >> 8;
-        actor->unk04 = header++->word;
-        actor->unk08 = header++->word;
+        actor->unk04.word = header++->word;
+        actor->unk08.word = header++->word;
         actor->unk0C = (VECTOR *)header; // the data that follows the header, taken from the walked pointer because the match needs it
         actor->unk18 = entry;
         if (flags->opParam == 1) {
@@ -592,10 +592,10 @@ s32 func_800AE518(u8 *flags) {
             side = actor->flag1E;
             last = actor->unk18;
             if (side == 1) {
-                list = (u8 *)&actor->unk08;
+                list = actor->unk08.bytes;
             } else {
                 last = &last[actor->unk02 - 1];
-                list = (u8 *)&actor->unk04;
+                list = actor->unk04.bytes;
             }
             if (side == 1) {
                 level = last->unk28;
@@ -749,10 +749,9 @@ s32 func_800AEB58(TrackEntry *entry, ActorRecord *group) {
         if (group->unk1C == 0) {
             k = entry - group->unk18;
             if (mode != 1 ? group->unk02 - 1 == k : k == 0) {
-                // The words at 0x04 and 0x08 are read here as a run of bytes.
-                list = (u8 *)&group->unk04;
+                list = group->unk04.bytes;
                 if (mode == 1) {
-                    list = (u8 *)&group->unk08;
+                    list = group->unk08.bytes;
                 }
                 if (group->flag1E == 1) {
                     idx = entry->unk28;
