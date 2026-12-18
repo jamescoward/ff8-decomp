@@ -7,6 +7,7 @@
 #include "world/we_object5.h"
 #include "psxsdk/libc.h"
 #include "world/we_object1.h"
+#include "world/we_object4.h"
 
 #define SCRIPT_OP_FF01 0xFF01
 #define SCRIPT_OP_FF02 0xFF02
@@ -529,7 +530,182 @@ void func_800AE31C(WorldFlags *flags) {
     }
 }
 
+#ifdef NON_MATCHING
+s32 func_800AE518(u8 *flags) {
+    s16 height;
+    s32 ret;
+    ActorRecord *actor;
+    TrackEntry *entry;
+    u8 *list;
+    s32 i;
+    s32 j;
+    s32 k;
+    s32 dist;
+    s32 best;
+    s32 level;
+    u32 speed;
+    u32 sq;
+    u32 remain;
+    u32 denom;
+    TrackEntry *last;
+    s32 found;
+    s32 clamped;
+    s32 result;
+    s32 side;
+
+    ret = 0;
+    for (i = 0, actor = D_800DD6A8; flags[i + 2] != FUNC_800AE31C_MODE_NONE; i++, actor++) {
+        if (i >= FUNC_800AE31C_ACTOR_COUNT) {
+            break;
+        }
+        if (actor->unk1C > 0) {
+            actor->unk1C--;
+        }
+        if (actor->unk1C != 0) {
+            continue;
+        }
+        if (actor->unk14 == 0) {
+            actor->unk14 = 16;
+        }
+        actor->unk14 += 4;
+        if (actor->unk14 >= 9 && !(D_800D23D8[0] >= D_800D23D8_RANGE_1_4_FIRST && D_800D23D8[0] <= D_800D23D8_RANGE_1_4_LAST) && actor->unk20 < 0x800000) {
+            func_800B5974(func_800B0010(D_800C4D38), &height, NULL, 0);
+            sq = height * height;
+            denom = 0x800000 - sq;
+            remain = 0;
+            if (sq < actor->unk20) {
+                remain = actor->unk20 - sq;
+            }
+            speed = actor->unk10 * remain / denom * 8;
+            if (actor->unk10 < speed) {
+                speed = actor->unk10;
+            }
+            if (actor->unk14 >= 32) {
+                if (speed >= actor->unk14) {
+                    speed = actor->unk14;
+                }
+            } else {
+                speed = 32;
+            }
+            actor->unk14 = speed;
+        } else {
+            side = actor->flag1E;
+            last = actor->unk18;
+            if (side == 1) {
+                list = (u8 *)&actor->unk08;
+            } else {
+                last = &last[actor->unk02 - 1];
+                list = (u8 *)&actor->unk04;
+            }
+            if (side == 1) {
+                level = last->unk28;
+            } else {
+                level = actor->unk01 - 1 - last->unk28;
+            }
+            best = 0x7FFFFFFF;
+            for (k = 0; k < actor->unk00; k++, list++) {
+                if (side == 1) {
+                    dist = *list - level;
+                } else {
+                    dist = level - *list;
+                }
+                if (dist > 0 && dist < best) {
+                    best = dist;
+                }
+            }
+            if (side == 1) {
+                dist = actor->unk01 - level;
+            } else {
+                dist = level - actor->unk01;
+            }
+            if (dist > 0 && dist < best) {
+                best = dist;
+            }
+            if (best < 4) {
+                clamped = actor->unk10 - (3 - best) * 20;
+                if (clamped < 10) {
+                    clamped = 10;
+                }
+                if (clamped < actor->unk14) {
+                    actor->unk14 = clamped;
+                }
+            }
+        }
+        for (j = 0, entry = actor->unk18; j < actor->unk02; j++, entry++) {
+            clamped = 0;
+            if (actor->unk14 >= 0) {
+                clamped = actor->unk10;
+                if (clamped >= actor->unk14) {
+                    clamped = actor->unk14;
+                }
+            }
+            actor->unk14 = clamped;
+            entry->unk2A = entry->unk28;
+            entry->unk24 = entry->unk20;
+            entry->unk20 += actor->unk14 * D_800D2264 >> 1;
+        }
+    }
+
+    for (i = 0, actor = D_800DD6A8; flags[i + 2] != FUNC_800AE31C_MODE_NONE; i++, actor++) {
+        if (i >= FUNC_800AE31C_ACTOR_COUNT) {
+            break;
+        }
+        found = 0;
+        if (actor->unk1C == 0) {
+            actor->unk03 = 0;
+        }
+        for (j = 0, entry = actor->unk18; j < actor->unk02; j++, entry++) {
+            result = func_800AEB58(entry, actor);
+            if (result == 2) {
+                actor->unk03 = 2;
+                found = 1;
+            } else if (result == 1) {
+                actor->unk03 = 1;
+                found = 1;
+            }
+        }
+        func_800B3868((TrackObj *)actor); // func_800B3868 reads the same record through its own type
+        if (func_800B3AB8(actor, 0) != 0 && actor->unk1C == 0) {
+            func_800BE69C(actor);
+            actor->unk1C = 15;
+            actor->unk14 = 0;
+            if (!(D_800D243F & D_800D243F_FLAG_40) && func_800BE720(actor) == 0) {
+                func_800B73A4(actor);
+            }
+        }
+        if (actor->unk03 == 1 && found && actor->unk1C > 0 && flags[actor - D_800DD6A8 + 2] == 1) {
+            func_800B7530(actor);
+        }
+        func_800B3868((TrackObj *)actor);
+        if (actor->unk1C == 0 && actor->unk03 == 2) {
+            actor->flag1E = -actor->flag1E;
+            ret |= 1 << i;
+            if (D_800D243F & D_800D243F_FLAG_40) {
+                actor->unk1C = -1;
+            } else {
+                actor->unk1C = 30;
+            }
+            actor->unk14 = 0;
+            actor->unk1F = 0;
+            for (j = 0, entry = actor->unk18; j < actor->unk02; j++, entry++) {
+                entry->unk28 = 0;
+                if (flags[0] == 1) {
+                    entry->unk20 = func_800B7080(i, j);
+                    if (entry->targetIdx != 0) {
+                        entry->targetIdx = -entry->targetIdx;
+                    }
+                } else {
+                    entry->unk20 = func_800B7080(i, j);
+                }
+                func_800AEB58(entry, actor);
+            }
+        }
+    }
+    return ret;
+}
+#else
 INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object6", func_800AE518);
+#endif
 
 s32 func_800AEB58(TrackEntry *entry, ActorRecord *group) {
     SVECTOR diff;

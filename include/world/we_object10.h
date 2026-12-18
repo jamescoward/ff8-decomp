@@ -36,6 +36,7 @@ extern void func_800BAC84(u8 *p);
 extern s32  func_800BA870(u8 *p);
 extern s32 func_800BEF6C(void);
 extern void func_800BE69C(ActorRecord *group);
+extern s32 func_800BE720(ActorRecord *arg0);
 extern s32 func_800BE5F8(KeyframeNode *rec);
 extern void func_8009C5FC(s32 *data);
 extern s32 func_800BD82C(WorldObjList *worldObjList, SlotEntry *slot, s32 marker, s32 flag, SVECTOR *rot, VECTOR *trans);
