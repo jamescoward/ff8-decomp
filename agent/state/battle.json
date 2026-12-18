@@ -947,6 +947,16 @@
   "status": "matched",
   "updated": "2026-12-17"
  },
+ "asm/ovl/battle/nonmatchings/bc_object12/func_800BF168": {
+  "attempts": 1,
+  "best_diff": 12,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "The C is complete and behaves identically, but 12 instructions still differ: gcc puts the pointer at `arg0->unk10` in `s2` and the address of `D_800F16A4` in `s3`, while the target has them swapped, and the call to `func_800BD464` reloads the argument into `a0` instead of reusing the value set at the start of case 1."
+  ],
+  "status": "stuck",
+  "updated": "2026-12-17"
+ },
  "asm/ovl/battle/nonmatchings/bc_object12/func_800BF308": {
   "attempts": 1,
   "model": "deepseek-v4.1-flash",
@@ -1818,6 +1828,25 @@
   "status": "matched",
   "updated": "2026-12-04"
  },
+ "asm/ovl/battle/nonmatchings/bc_object15/func_800C8528": {
+  "attempts": 2,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": 3,
+    "date": "2026-12-18",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "The last comparison block has only a register-allocation difference: target keeps the 0x70000 constant in a0 and the shifted frame in v0 (`lui a0` / `sll v0` / `slt v0,a0,v0`), while every C formulation tried produces the swapped assignment (`lui v0` / `sll a0` / `slt v0,v0,a0`). I tried local temporaries, casts, ternary and branch forms, declaration and earlier-statement variations without changing the swap.",
+   "Builds a rotation/translation and scale matrix for a battle effect entry, then allocates a 0x58-byte effect primitive, sets its dispatch callback, flags and depth from the entry's frame counter, and submits it to the effect list. After releasing the scratch allocation it leaves the primitive as-is if battle state bit 1 is set; otherwise it increments the entry's frame counter and returns 2 once that counter reaches 8."
+  ],
+  "status": "matched",
+  "updated": "2026-12-18"
+ },
  "asm/ovl/battle/nonmatchings/bc_object15/func_800C86B4": {
   "attempts": 1,
   "best_diff": 0,
@@ -2441,6 +2470,16 @@
   "status": "nonmatching",
   "updated": "2026-11-30"
  },
+ "asm/ovl/battle/nonmatchings/bc_object17/func_800D2464": {
+  "attempts": 1,
+  "best_diff": 79,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "for a person: blocked in round 2: The C is complete and equiv.py agrees on all reachable paths (161/161 trials), but the width == 0x30 branch needs scratchpad width exactly 0x30, which random states hit about 7.5e-5 of the time, so coverage stays at 68% against the 80% floor and equiv.py reports weak. Accepting this needs a line for battle func_800D2464 src/battle/bc_object17.c in config/portability/equiv.txt, which workers are forbidden to edit, so a person must add it; after that this is a normal complete `nonmatching` gp_scratch block."
+  ],
+  "status": "skipped",
+  "updated": "2026-12-17"
+ },
  "asm/ovl/battle/nonmatchings/bc_object17/func_800D261C": {
   "attempts": 1,
   "best_diff": 8,
@@ -2562,6 +2601,16 @@
   ],
   "status": "matched",
   "updated": "2026-12-03"
+ },
+ "asm/ovl/battle/nonmatchings/bc_object18/func_800D3A00": {
+  "attempts": 2,
+  "best_diff": 93,
+  "model": "opus",
+  "notes": [
+   "If scratchpad byte 0x21 is set, it copies halfword 0 of D_80103240 into halfword 2. If that halfword is zero, it clears byte 0x52 of the three D_80103420 entries and returns the primitive pointer unchanged. Otherwise it draws an item at (218,164) with id 0x52 or 0x5B in scratch 0x44, depending on D_80103240 byte 6, then calls func_800D37D8 or func_800D365C. It sets the scratch rectangle at 0x34 to (218,164,94,52), saves the halfword at 0x46 of the three D_80103420 entries, calls func_800CF1C0 with the count clamped to 0..0x1000, restores those halfwords and calls func_800D2EF4 on scratch 0x3C. It is the second handler that func_800D3BB8 registers through func_800D5C28."
+  ],
+  "status": "nonmatching",
+  "updated": "2026-12-17"
  },
  "asm/ovl/battle/nonmatchings/bc_object18/func_800D3C14": {
   "attempts": 1,
@@ -3102,6 +3151,16 @@
   "status": "matched",
   "updated": "2026-11-28"
  },
+ "asm/ovl/battle/nonmatchings/bc_object20/func_800DA3F0": {
+  "attempts": 2,
+  "best_diff": 66,
+  "model": "opus",
+  "notes": [
+   "Sets up the D_801032A0 list state. It stores the given arguments and callback, caps the count at 0x24 at 4, and stores the entry's starting value, read from D_80103420[arg0].unk54[arg1]. It records the highest valid index found by func_800D8F90 and computes ((value or 1) + 4) / 4 for both. If the entry's value comes out larger than the last index's, it zeroes the value. It then clears func_800D8F54's per-entry bytes, sets fixed values at 0x2C/0x2E, sets the scratchpad bytes at $gp+0x28/0x29/0x2B/0x2D, and installs getSpellDesc as the description callback at 0x08."
+  ],
+  "status": "nonmatching",
+  "updated": "2026-12-17"
+ },
  "asm/ovl/battle/nonmatchings/bc_object20/func_800DA62C": {
   "attempts": 1,
   "best_diff": 0,
@@ -3548,6 +3607,16 @@
   ],
   "status": "matched",
   "updated": "2026-12-05"
+ },
+ "asm/ovl/battle/nonmatchings/bc_object21/func_800E0478": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "It initializes the D_801032A0 state via func_800DA3F0, selects one of four name/description callback pairs based on arg0 and stores them on the object, computes a value with func_800E0370 or a constant 152, clamps arg4 to 4 and stores a derived byte at offset 0x2F, registers three callbacks with func_800D5C28, sets two fields at offsets 0x2C and 0x2E, and calls the update wrapper."
+  ],
+  "status": "matched",
+  "updated": "2026-12-17"
  },
  "asm/ovl/battle/nonmatchings/bc_object22/func_800E075C": {
   "attempts": 1,
