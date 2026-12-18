@@ -59,7 +59,7 @@ extern void func_800BDB5C(SlotEntry *input, s32 flag, s32 mode);
 extern void func_800BDBE0(SlotEntry *target, s32 unitCount);
 extern void func_800BDC94(SlotEntry *input);
 extern void func_800BDDC4(SlotEntry *input, s32 arg1);
-extern void func_800BDEF4(SlotEntry *input, s32 arg1, s32 arg2);
+extern s32 func_800BDEF4(SlotEntry *input, s32 arg1, s32 arg2);
 extern void func_800BE040(void);
 extern s32 func_800BE158(s32 idx);
 extern void func_800BE1A8(SlotEntry *input, s32 marker, s32 threshold);
