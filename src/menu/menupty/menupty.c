@@ -164,17 +164,80 @@ s32 func_801E59AC(func_801E7584_arg0 *arg0) {
  * @param a2 Additional offset.
  * @return Computed display position.
  */
-s32 func_801E59EC(s32 a0, s32 a1, s32 a2) {
-    s32 v0;
-    if (a1 != 0) {
-        v0 = a0 + 0x47;
+u8 *func_801E59EC(func_801E7584_arg0 *arg0, s32 arg1, s32 arg2) {
+    u8 *v0;
+    if (arg1 != 0) {
+        v0 = arg0->unk47;
     } else {
-        v0 = a0 + 0x44;
+        v0 = arg0->unk44;
     }
-    return v0 + a2;
+    return v0 + arg2;
 }
 
+#ifdef NON_MATCHING
+s32 func_801E5A08(func_801E7584_arg0 *arg0, s32 arg1, s32 arg2) {
+    s32 inGrid;
+    s32 index;
+    s32 savedGrid;
+    s32 savedIndex;
+    s32 bit1;
+    s32 bit2;
+    s32 tmp;
+    s32 i;
+    u8 *p1;
+    u8 *p2;
+
+    if (arg1 == arg2) {
+        return 1;
+    }
+    inGrid = arg0->unk41;
+    if (inGrid != 0) {
+        index = arg0->unk43;
+    } else {
+        index = arg0->unk42;
+    }
+    savedGrid = arg0->unk2E;
+    savedIndex = arg0->unk30;
+    if (arg1 == 0xFF) {
+        tmp = arg1;
+        arg1 = arg2;
+        arg2 = tmp;
+        tmp = inGrid;
+        inGrid = savedGrid;
+        savedGrid = tmp;
+        tmp = index;
+        index = savedIndex;
+        savedIndex = tmp;
+    }
+    bit1 = 0;
+    if (arg1 != 0xFF) {
+        bit1 = (arg0->unk2A >> arg1) & 1;
+    }
+    bit2 = 0;
+    if (arg2 != 0xFF) {
+        if ((arg0->unk2A >> arg2) & 1) {
+            bit2 = 1;
+        }
+    }
+    if (inGrid != savedGrid && (bit1 | bit2) != 0) {
+        return 0;
+    }
+    p1 = func_801E59EC(arg0, inGrid, index);
+    p2 = func_801E59EC(arg0, savedGrid, savedIndex);
+    tmp = *p1;
+    *p1 = *p2;
+    *p2 = tmp;
+    arg0->unk2C = 0;
+    for (i = 0; i < 3; i++) {
+        if (arg0->unk44[i] != 0xFF) {
+            arg0->unk2C |= 1 << arg0->unk44[i];
+        }
+    }
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/ovl/menupty/nonmatchings/menupty", func_801E5A08);
+#endif
 
 static void func_801E5B6C(s32 arg0, s32 arg1) {
     CharacterData *a;
