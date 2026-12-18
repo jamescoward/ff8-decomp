@@ -476,7 +476,7 @@ void func_800AE31C(WorldFlags *flags) {
         actor->unk00 = header++->word >> 8;
         actor->unk04 = header++->word;
         actor->unk08 = header++->word;
-        actor->unk0C = (u8 *)header; // the data that follows the header, taken from the walked pointer because the match needs it
+        actor->unk0C = (VECTOR *)header; // the data that follows the header, taken from the walked pointer because the match needs it
         actor->unk18 = entry;
         if (flags->opParam == 1) {
             actor->unk10 = 80;
@@ -520,7 +520,88 @@ void func_800AE31C(WorldFlags *flags) {
 
 INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object6", func_800AE518);
 
-INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object6", func_800AEB58);
+s32 func_800AEB58(TrackEntry *entry, ActorRecord *group) {
+    SVECTOR diff;
+    VECTOR sq;
+    VECTOR *pts;
+    u8 *list;
+    u32 dist;
+    s32 ret;
+    s32 idx;
+    s32 n;
+    s32 k;
+    s32 i;
+    s32 t;
+    s32 d;
+    s8 mode;
+    u8 umode;
+
+    ret = 0;
+    pts = group->unk0C;
+    umode = group->flag1E;
+    mode = group->flag1E;
+    while (1) {
+        if (mode == 1) {
+            idx = entry->unk28;
+        } else {
+            n = entry->unk28 + 1;
+            idx = group->unk01 - n;
+        }
+        diff.vx = pts[idx + mode].vx - pts[idx].vx;
+        diff.vy = pts[idx + mode].vy - pts[idx].vy;
+        diff.vz = pts[idx + mode].vz - pts[idx].vz;
+        gte_ldsv(&diff);
+        gte_SQR(0);
+        gte_stlvnl(&sq);
+        dist = SquareRoot0(sq.vx + sq.vy + sq.vz);
+        if (entry->unk20 < dist) {
+            break;
+        }
+        entry->unk28++;
+        entry->unk20 -= dist;
+        if (group->unk1C == 0) {
+            k = entry - group->unk18;
+            if (mode != 1 ? group->unk02 - 1 == k : k == 0) {
+                // The words at 0x04 and 0x08 are read here as a run of bytes.
+                list = (u8 *)&group->unk04;
+                if (mode == 1) {
+                    list = (u8 *)&group->unk08;
+                }
+                if (group->flag1E == 1) {
+                    idx = entry->unk28;
+                } else {
+                    n = entry->unk28 + 1;
+                    idx = group->unk01 - n;
+                }
+                for (i = 0; i < group->unk00; i++) {
+                    if (list[i] == idx) {
+                        ret = 1;
+                        group->unk1C = 30;
+                        group->unk14 = 0;
+                        group->unk1F++;
+                    }
+                }
+            }
+        }
+        if (entry->unk28 >= group->unk01 - 1) {
+            group->unk1F++;
+            return 2;
+        }
+    }
+    // The match needs this copy kept unsigned and converted at each use.
+    if ((s8)umode == 1) {
+        idx = entry->unk28;
+    } else {
+        n = entry->unk28 + 1;
+        idx = group->unk01 - n;
+    }
+    t = entry->unk20 >> 3;
+    d = dist >> 3;
+    entry->pos.vx = pts[idx].vx + (pts[idx + (s8)umode].vx - pts[idx].vx) * t / d;
+    entry->pos.vy = pts[idx].vy + (pts[idx + (s8)umode].vy - pts[idx].vy) * t / d;
+    entry->pos.vz = pts[idx].vz + (pts[idx + (s8)umode].vz - pts[idx].vz) * t / d;
+    return ret;
+}
 
 void func_800AEEB0(WorldFlags *arg0, D_800D2290_Struct *arg1, D_800D2130_Struct *arg2, s8 *arg3) {
     s32 i;
