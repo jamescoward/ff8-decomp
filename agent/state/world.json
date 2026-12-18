@@ -48,6 +48,16 @@
   "status": "stuck",
   "updated": "2026-12-17"
  },
+ "asm/ovl/world/nonmatchings/we_object1/func_8009B954": {
+  "attempts": 1,
+  "best_diff": 104,
+  "model": "opus",
+  "notes": [
+   "for a person: blocked in round 3: The NON_MATCHING C is in place, make verify-world reports MATCH, and equiv.py agrees on all 186 of its trials, but it rates the evidence weak (73% of instructions ran in 5 or more trials, the floor is 80%). That number counts only the original asm, so no change to the C can raise it, and equiv.py has no option to seed the globals those paths need. The paths it rarely reaches need exact global values: D_800C4DB8 at 1 or 2, D_800C4D38 at 0x32, a fresh press of button bit 0x40, a stick axis of -1, or D_800D244C equal to &D_800CA040. Last round a scratch copy of equiv.py that seeded those values ran 3755 trials, all agreeing, with 100% of instructions run and 97% run 5 or more times. The one branch still under 5 trials, the choice==1 tail at 0x8009BF24-BF4C, I checked by hand against the asm. A person needs to add this line to config/portability/equiv.txt, which I may not touch: `world func_8009B954 src/world/we_object1.c # 186 trials ran (14 skipped), 24 paths, 77% of the instructions ran, 73% in 5 or more trials; with seeded cursor state, button and dialog globals, 3755 trials all agree, 100% ran, 97% in 5 or more trials`"
+  ],
+  "status": "skipped",
+  "updated": "2026-12-18"
+ },
  "asm/ovl/world/nonmatchings/we_object10/func_800BEC60": {
   "attempts": 1,
   "best_diff": 0,
@@ -125,6 +135,16 @@
   "status": "matched",
   "updated": "2026-12-16"
  },
+ "asm/ovl/world/nonmatchings/we_object11/func_800C2C00": {
+  "attempts": 2,
+  "best_diff": 0,
+  "model": "fable",
+  "notes": [
+   "It marks all 64 entries of D_800E1B90 unused, reads a file into arg2, and for each of the D_800DD668 kinds listed in arg0 walks backwards through the table at the end of that file to find the kind's entries. For each kind not yet loaded it loads the kind's TIM images (reading a second file first when the entry's top nibble is 0xD), uploads texture pages and CLUTs at the positions in arg4 and arg3 with the CLUT's 0x8000 bit set on every non-zero colour, records the results in D_800E1BD8, D_800DD980 and D_800E1BD0, turns the object's offset at 0x38 into an address and hands the object to func_800C0CA4. A last loop calls func_800C1718 for negative kinds and func_800C0D00 for the others, and the function returns the advanced buffer pointer that started as arg1."
+  ],
+  "status": "matched",
+  "updated": "2026-12-18"
+ },
  "asm/ovl/world/nonmatchings/we_object11/func_800C3278": {
   "notes": [
    "for a person: hand-written assembly: splat marks it handwritten and it uses the trapping `add`, which gcc never emits; it needs a hasm subsegment in config/ff8.yaml or a decision on a NON_MATCHING block"
@@ -181,6 +201,16 @@
   "status": "matched",
   "updated": "2026-12-16"
  },
+ "asm/ovl/world/nonmatchings/we_object2/func_8009DB88": {
+  "attempts": 2,
+  "best_diff": 0,
+  "model": "fable",
+  "notes": [
+   "It clears the control record passed in (D_800C9758) and refills it each frame from the pad buttons in D_800D2278 and the analog axes in D_800C96D8, with one button layout for the on-foot and chocobo values of D_800C4D38 and another for the car, Ragnarok and Balamb Garden values. When D_800D23D8[0] is 13 it instead steers toward the target cell in D_800C4DA0/D_800C4DA4 and the position in D_800C9700, wrapping around the world grid, and sets the speed and turn bytes from the distance and angle difference. A fresh press of pad bit 0x100 steps D_800C4D28 through its four map display modes and switches D_800D23D8[0] into or out of state 12."
+  ],
+  "status": "matched",
+  "updated": "2026-12-18"
+ },
  "asm/ovl/world/nonmatchings/we_object3/func_800A50A0": {
   "attempts": 1,
   "best_diff": 219,
@@ -190,6 +220,16 @@
   ],
   "status": "skipped",
   "updated": "2026-12-17"
+ },
+ "asm/ovl/world/nonmatchings/we_object6/func_800ACDC4": {
+  "attempts": 1,
+  "best_diff": 352,
+  "model": "opus",
+  "notes": [
+   "for a person: blocked in round 1: The asm uses `ncct` and stores SZ1\u2013SZ3 with one base register (`gte_stsz3c`), but `include/psxsdk/inline_c.h` has no `gte_ncct`, `gte_stsz3c` or `gte_strgb3_gt3` (no SDK macro even reads SZ1/SZ2), and `port/include/port_gte.h` has no `ncct` either. Neither a match nor the guarded NON_MATCHING form, which equiv.py checks against the asm's exact GTE command sequence, can be written until someone adds those macros to the SDK header and the port. That is a change I'm not allowed to make. The full C is in `permuter/func_800ACDC4/base.c` with the three macros defined locally; it is 352 instructions off (560 against 561), mostly register allocation and a frame 8 bytes too big. It was not built in the tree and equiv.py was not run. Before it goes into `src/` it also needs four things:"
+  ],
+  "status": "skipped",
+  "updated": "2026-12-18"
  },
  "asm/ovl/world/nonmatchings/we_object6/func_800AE0C8": {
   "attempts": 1,
@@ -263,6 +303,16 @@
   "status": "matched",
   "updated": "2026-12-17"
  },
+ "asm/ovl/world/nonmatchings/we_object6/func_800AF28C": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Evaluates one world-script condition opcode (0xFF02 to 0xFF39) against the script parameter. It returns 1 if the condition holds, -1 if it fails and 0 for an unknown opcode. The conditions test world state such as a halfword in D_800D23D8, the current map cell or cell group, the current vehicle range in D_800C4D38, the distance to slots in the D_800DBFB8 table and the angle to them, pad presses and stick deflection, D_800D226C flag bits and bytes, the current command descriptor, the dialog choice, and the battle config result."
+  ],
+  "status": "matched",
+  "updated": "2026-12-18"
+ },
  "asm/ovl/world/nonmatchings/we_object6/func_800B01A0": {
   "attempts": 1,
   "best_diff": 0,
@@ -272,6 +322,16 @@
   ],
   "status": "matched",
   "updated": "2026-12-17"
+ },
+ "asm/ovl/world/nonmatchings/we_object6/func_800B04CC": {
+  "attempts": 1,
+  "best_diff": 345,
+  "model": "opus",
+  "notes": [
+   "The earlier attempt's base.c still differs in 345 of 632 instructions, mostly register allocation, scheduling and a stack frame 32 bytes smaller (112 against 144). The structure, calls and stores line up. The last round had already put the C into src/ in the guarded NON_MATCHING form, so this round only ran the checks. `make build-world NON_MATCHING=1` compiles and links, and its only warnings are the older func_800BD82C ones at lines 307-336. `make verify-world` reports MATCH. equiv.py found no difference but reported weak evidence: \"weak src/world/we_object6.c func_800B04CC: 122/122 trials agree (78 skipped: the original faulted or hit the step limit), 87 paths, 87% of the original's instructions ran, 71% in 5 or more trials\" (the floor is 80%)."
+  ],
+  "status": "stuck",
+  "updated": "2026-12-18"
  },
  "asm/ovl/world/nonmatchings/we_object6/func_800B164C": {
   "attempts": 1,
@@ -303,6 +363,16 @@
   "status": "stuck",
   "updated": "2026-12-17"
  },
+ "asm/ovl/world/nonmatchings/we_object6/func_800B21EC": {
+  "attempts": 1,
+  "best_diff": 196,
+  "model": "opus",
+  "notes": [
+   "for a person: blocked in round 2: The guarded NON_MATCHING C from the previous round is unchanged and stays at 196 differing instructions (register allocation, and gcc turning the D_800D23D8[i + 2] and pts.unk20[i] lookups into pointers). The default equiv.py run stops at 77-78% of the instructions run in 5 or more trials because random states never reach the mode / D_800C4D38 constant branches. With those two values forced to the compared constants (a scratch copy of equiv.py, 3000 trials), all 2347 trials that ran agree, covering 100% of the instructions, 99% of them in 5 or more trials. Clearing \"weak\" needs a person to add a config/portability/equiv.txt line, which I'm not allowed to touch."
+  ],
+  "status": "skipped",
+  "updated": "2026-12-18"
+ },
  "asm/ovl/world/nonmatchings/we_object7/func_800B3FD4": {
   "attempts": 1,
   "best_diff": 0,
@@ -322,6 +392,16 @@
   ],
   "status": "matched",
   "updated": "2026-12-17"
+ },
+ "asm/ovl/world/nonmatchings/we_object7/func_800B4AA0": {
+  "attempts": 3,
+  "best_diff": 56,
+  "model": "fable",
+  "notes": [
+   "In the VEHICLE_BALAMB_GARDEN branch the asm passes $s5 as the first argument of func_800A2D50 (800B5440), and this function only saves and restores $s5, never writes it. No defined value can produce that, and reusing `kind` would not help because `kind` lives in $s2 on its own path. The C that is byte-identical needs a never-set local, so the function is now in the guarded form passing a defined value."
+  ],
+  "status": "stuck",
+  "updated": "2026-12-18"
  },
  "asm/ovl/world/nonmatchings/we_object7/func_800B56A0": {
   "attempts": 6,
@@ -415,6 +495,44 @@
   "status": "matched",
   "updated": "2026-12-16"
  },
+ "asm/ovl/world/nonmatchings/we_object7/func_800B76F8": {
+  "attempts": 1,
+  "model": "opus",
+  "notes": [
+   "On its first call (D_800C4D2C negative) it sets up a 60-frame transition. It works out per-frame steps toward camera and position targets, using func_8009FF0C, func_800A009C, func_800A0000 and func_8009FF70 with 50 and D_800C4D3C, and the per-index values from func_800AC370 and func_800AC3EC. It then sets D_800C4D58 to 319 and a turn step for tail.vy. Each frame it applies those steps: for the first 41 frames it lowers D_800C4D58 by 8 (clamped to 0..319) and turns, and after that it moves the camera values. At frame 61 it snaps to the final values, clears the state, then updates the world cell and position copies and calls SetGeomScreen."
+  ],
+  "status": "nonmatching",
+  "updated": "2026-12-18"
+ },
+ "asm/ovl/world/nonmatchings/we_object7/func_800B7C70": {
+  "attempts": 1,
+  "model": "opus",
+  "notes": [
+   "The first time it runs (when D_800C4D2C is negative), it sets a bitmask in D_800C4D2C and works out per-frame steps over 60 frames. These steps move the current camera and view values (D_800C9870, D_800C9730, D_800C4D30, D_800D2390 angles, and the tables from func_800AC370 and func_800AC3EC) towards targets taken from the func_8009FF0C, func_800A009C, func_800A0000 and func_8009FF70 helpers. After that it applies the steps frame by frame until they finish."
+  ],
+  "status": "nonmatching",
+  "updated": "2026-12-18"
+ },
+ "asm/ovl/world/nonmatchings/we_object7/func_800B816C": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Advances the global at D_800C4D58 by 12 and clamps it to 0..799, increments D_800DCB48, and returns 1 while clearing D_800C4D2C, D_800D23D8[0], D_800C5C04 and D_800C4D58 once the counter reaches 64. On entry, if D_800C4D2C is negative it first resets those control globals and D_800C4D40/D_800C4D44."
+  ],
+  "status": "matched",
+  "updated": "2026-12-18"
+ },
+ "asm/ovl/world/nonmatchings/we_object7/func_800B8230": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Initializes the attack timer state when D_800C4D2C is negative, then advances the current slot's Y position by D_800DCB4C and counts up to 31, resetting state and returning 1 at the limit. It copies the slot position into D_800C9868 with a swapped and negated axis, projects the slot position into D_800C9770, and copies the slot's vec into D_800C9770[1]."
+  ],
+  "status": "matched",
+  "updated": "2026-12-18"
+ },
  "asm/ovl/world/nonmatchings/we_object7/func_800B83B4": {
   "attempts": 2,
   "best_diff": 0,
@@ -455,6 +573,16 @@
   "status": "nonmatching",
   "updated": "2026-12-17"
  },
+ "asm/ovl/world/nonmatchings/we_object8/func_800B8C70": {
+  "attempts": 1,
+  "best_diff": 324,
+  "model": "opus",
+  "notes": [
+   "for a person: blocked in round 2: Stock equiv.py can't test this function: as the first function in its file it shares its address with gcc's __gnu_compiled_c label, which equiv.py's list of file functions (equiv.py:659, which only leaves out names with a \".\") counts, so the C run stops at its first instruction as a call (0/200). Fixing that is a change under tools/, which needs a person. A scratchpad copy that ignores only that label reports \"199/200 trials agree, 11 paths, 67% of the original's instructions ran, 6% in 5 or more trials\". The one differing trial is a random func_800B97A0 return used as an out-of-range index into the 3-entry mid[] stack array, and the real function returns 0..2. The match itself got to 324 instructions different: control flow, calls and stores line up, and what's left is stack-slot reuse between the state blocks and the s4..s8 register shuffle that follows."
+  ],
+  "status": "skipped",
+  "updated": "2026-12-18"
+ },
  "asm/ovl/world/nonmatchings/we_object8/func_800B99A4": {
   "attempts": 1,
   "best_diff": 0,
@@ -464,6 +592,16 @@
   ],
   "status": "matched",
   "updated": "2026-12-17"
+ },
+ "asm/ovl/world/nonmatchings/we_object8/func_800B9D38": {
+  "attempts": 1,
+  "best_diff": 41,
+  "model": "opus",
+  "notes": [
+   "for a person: blocked in round 2: equiv.py agrees on every trial but stays weak (default run: \"200/200 trials agree, 15 paths, 31% of the original's instructions ran, 14% in 5 or more trials\"; with --trials 3000: \"3000/3000 trials agree, 30 paths, 45% of the original's instructions ran, 33% in 5 or more trials\"), because random states rarely pass the pad, D_800C4D7C, D_800C4DBC and D_800D23D8 checks. Only a full match or a person adding the function to config/portability/equiv.txt can clear that, and config/ is off limits to me. For the match: storing D_800D23D8[0] = 10 after D_800DBF74 += 0x80 fixed the s1/s2 swap at the top, and an if/else into a u8 local fixed most of the state-4 clamp. In base.c the only real difference left is that the original keeps the full address of D_800DBF81 in a2 for its single store (`addiu a2,a0,%lo`), where my C reuses the s5 register of a later load. Every other differing line is a branch offset shifted by that one instruction."
+  ],
+  "status": "skipped",
+  "updated": "2026-12-18"
  },
  "asm/ovl/world/nonmatchings/we_object9/func_800BA870": {
   "attempts": 1,
@@ -494,5 +632,15 @@
   ],
   "status": "stuck",
   "updated": "2026-12-17"
+ },
+ "asm/ovl/world/nonmatchings/we_object9/func_800BB4E8": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Once per frame it looks at the current vehicle value D_800C4D38 and the active command descriptors (D_800C4D64/68/6C), and calls the we_object10 and we_object9 particle and effect emitters for the matching D_800DBFB8 slot entries. On foot it also handles the D_800C4D78 marker 0x5D link, and in the car range it starts vibration through startVibration when D_800C4D4C becomes non-zero. It ends by calling func_800BE040 in the boat range, then loading D_800C9838 as the rotation and translation matrix."
+  ],
+  "status": "matched",
+  "updated": "2026-12-18"
  }
 }
