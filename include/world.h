@@ -190,10 +190,8 @@ typedef struct {
     /* 0x1A */ s16 unk1A;
     /* 0x1C */ s16 unk1C;
     /* 0x1E */ u8 pad1E[2];
-    /* 0x20 */ s32 unk20;
-    /* 0x24 */ s32 unk24;
-    /* 0x28 */ s32 unk28;
-    /* 0x2C */ u8 pad2C[0x24];
+    /* 0x20 */ VECTOR unk20;
+    /* 0x30 */ u8 pad30[0x20];
     /* 0x50 */ s16 unk50;
     /* 0x52 */ u16 field52;
     /* 0x54 */ POLY_G3 *unk54;

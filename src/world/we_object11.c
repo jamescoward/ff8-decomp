@@ -70,7 +70,21 @@ void func_800BFFEC(void) {
 }
 INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object11", func_800C0084);
 INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object11", func_800C0154);
-INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object11", func_800C0224);
+void func_800C0224(s32 arg0, VECTOR *arg1, s32 arg2) {
+    LookupTarget *obj;
+
+    switch (arg2) {
+    case 0:
+        obj = D_800DDB00[arg0];
+        obj->unk20 = *arg1;
+        break;
+    case 1:
+        D_800DDB00[arg0]->unk20.vx += arg1->vx;
+        D_800DDB00[arg0]->unk20.vy += arg1->vy;
+        D_800DDB00[arg0]->unk20.vz += arg1->vz;
+        break;
+    }
+}
 INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object11", func_800C02D8);
 u8 *func_800C0CA4(s32 arg0, func_800C0CA4_arg1 *arg1, u8 *arg2) {
     D_800E1D58_Struct *obj;
@@ -204,9 +218,9 @@ u8 *func_800C0D00(s32 arg0, s32 arg1, u8 *arg2) {
     D_800DDB00[arg0]->unk18 = 0;
     D_800DDB00[arg0]->unk1A = 0;
     D_800DDB00[arg0]->unk1C = 0;
-    D_800DDB00[arg0]->unk20 = 0x1000;
-    D_800DDB00[arg0]->unk24 = 0x1000;
-    D_800DDB00[arg0]->unk28 = 0x1000;
+    D_800DDB00[arg0]->unk20.vx = 0x1000;
+    D_800DDB00[arg0]->unk20.vy = 0x1000;
+    D_800DDB00[arg0]->unk20.vz = 0x1000;
     D_800DDB00[arg0]->unk50 = 0;
     D_800DDB00[arg0]->field52 = 0;
     return (u8 *)ft4;
@@ -227,9 +241,9 @@ u8 *func_800C1718(s32 arg0, s32 arg1, u8 *arg2) {
     D_800DDB00[arg0]->unk18 = 0;
     D_800DDB00[arg0]->unk1A = 0;
     D_800DDB00[arg0]->unk1C = 0;
-    D_800DDB00[arg0]->unk20 = 0x1000;
-    D_800DDB00[arg0]->unk24 = 0x1000;
-    D_800DDB00[arg0]->unk28 = 0x1000;
+    D_800DDB00[arg0]->unk20.vx = 0x1000;
+    D_800DDB00[arg0]->unk20.vy = 0x1000;
+    D_800DDB00[arg0]->unk20.vz = 0x1000;
     D_800DDB00[arg0]->unk50 = 0;
     D_800DDB00[arg0]->field52 = 0;
     D_800DDB00[arg0]->unk60 = 0;
