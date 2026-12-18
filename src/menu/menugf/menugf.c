@@ -16,9 +16,11 @@
 #include "ui/sprite.h"
 #include "ui/font.h"
 #include "menumain2b.h"
+#include "ability_list.h"
 
 s32 func_801E6A8C(s32, s32, s32, s32, s32);
 static void func_801E592C(s32 a0);
+static void func_801E59E0(s32 arg0, s32 arg1, AbilityListEntry *arg2);
 static void *func_801E6884(void *, void *, s32, s32, s32, s32);
 static void *func_801E69B0(void *arg0, void *arg1, s32 arg2, s32 arg3, u16 arg4);
 
@@ -90,7 +92,24 @@ void func_801E5988(s32 a0, u8 *a1) {
     btlStrcat2(a1, val);
 }
 
-INCLUDE_ASM("asm/ovl/menugf/nonmatchings/menugf", func_801E59E0);
+static void func_801E59E0(s32 arg0, s32 arg1, AbilityListEntry *arg2) {
+    s32 found;
+    s32 i;
+    u8 learning;
+
+    learning = g_gameState.gfs[arg0].learning;
+    found = 0;
+    if (learning != 0) {
+        for (i = 0; i < arg1; i++) {
+            if (arg2[i].slotIndex == learning) {
+                found = 1;
+            }
+        }
+        if (found == 0) {
+            g_gameState.gfs[arg0].learning = 0;
+        }
+    }
+}
 
 INCLUDE_ASM("asm/ovl/menugf/nonmatchings/menugf", func_801E5A60);
 
