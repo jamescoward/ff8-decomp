@@ -7,6 +7,7 @@
 #include "menu_tint.h"
 #include "menusav.h"
 #include "numstr.h"
+#include "battle_results/number.h"
 #include "memlayout.h"
 #include "gamestate.h"
 #include "overlay.h"
@@ -25,6 +26,7 @@
 #include "render.h"
 #include "ui/text.h"
 #include "ui/icon.h"
+#include "ui/font.h"
 #include "psxsdk/libgte.h"
 
 #ifdef ADD_OMITTED_INCLUDES
@@ -420,7 +422,7 @@ s32 func_801E6060(s32, s32, s32, s32, s32);
 static s32 func_801E613C(s32, s32, s32, s32, s32);
 s32 func_801E653C(SaveMenuCtx *, s32, s32);
 s32 func_801E6754(SaveMenuCtx *, s32, s32);
-s32 func_801E6918(s32, s32, u16);
+s32 func_801E6918(s32, s32, s32);
 s32 func_801E6A80(s32, s32, u8, s32);
 void func_801E700C(s32 arg0, SaveMenuCtx *ctx);
 void func_801F7954(void);
@@ -2364,9 +2366,39 @@ s32 func_801E5BCC(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     return arg1;
 }
 
-INCLUDE_ASM("asm/ovl/menusav/nonmatchings/menusav", func_801E5C38); /* 0xCC */
+s32 func_801E5C38(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
+    SaveBlockHeader *header;
+    u8 buf[16];
+    s32 x;
+    s32 y;
+    s32 prev;
 
-INCLUDE_ASM("asm/ovl/menusav/nonmatchings/menusav", func_801E5D04); /* 0xC0 */
+    header = GetSaveBlockHeader(arg4);
+    x = arg2 + 196;
+    y = arg3 + 19;
+    // The save menu keeps its ordering table and display list cursor in integers.
+    prev = (s32)drawIcon((void *)arg0, (void *)arg1, ICON_DISC, x, y, g_menuTint[MENU_TINT_NORMAL]);
+    x = arg2 + 228;
+    buf[0] = getMenuString(11)[2] + header->disc;
+    buf[1] = 0;
+    return (s32)func_8002C56C((void *)arg0, (void *)prev, x, y, buf, DIALOG_COLOR_WHITE);
+}
+
+s32 func_801E5D04(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
+    SaveBlockHeader *header;
+    s32 x;
+    s32 y;
+
+    header = GetSaveBlockHeader(arg4);
+    x = arg2 + 0x88;
+    y = arg3 + 0x11;
+    getMenuString(0xB);
+    // The save menu keeps its ordering table and display list cursor in integers.
+    arg1 = func_801F0FEC((void *)arg0, (void *)arg1, x, y, func_801F6AFC(0x12), 7);
+    x = arg2 + 0xB0;
+    arg1 = drawNumberMenuTint(arg0, arg1, (y << 16) | (x & 0xFFFF), header->leaderLevel, 7);
+    return arg1;
+}
 
 s32 func_801E5DC4(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     SaveBlockHeader *header;
@@ -2702,7 +2734,69 @@ s32 func_801E68BC(s32 a0, s32 a1) {
     return func_801F4274(a0, a1, v0, 0xC0, 0x64, 0x1000);
 }
 
-INCLUDE_ASM("asm/ovl/menusav/nonmatchings/menusav", func_801E6918); /* 0x168 */
+// The save menu passes its ordering table and display list cursor around as integers, so ot and prim stay s32 to agree with func_801E6BE0.
+s32 func_801E6918(s32 ot, s32 prim, s32 progress) {
+    MenuDisplayConfig *cfg;
+    ModeSprt *p;
+    DR_TWIN *tw;
+    u32 color;
+    s32 width;
+    s32 x;
+    s32 y;
+    s32 boxX;
+    s32 boxY;
+
+    width = (progress * 160) / 4096;
+    width &= 0xFFFE;
+    // The positions go through x, y, boxX and boxY because the match needs them loaded here, before the first packet. Writing the constants inline doesn't match.
+    x = 112;
+    y = 109;
+    color = g_menuTint[MENU_TINT_NORMAL];
+    cfg = &g_menuDisplayCfg;
+    boxX = 104;
+    boxY = 100;
+    // The SDK builds this packet only through the SetTexWindow call, which the original doesn't make.
+    tw = (DR_TWIN *)prim;
+    setlen(tw, 2);
+    tw->code[0] = TEXWINDOW_OFF;
+    tw->code[1] = 0;
+    addPrimFast(ot, tw);
+    prim += sizeof(DR_TWIN);
+    p = (ModeSprt *)prim;
+    setSprtRGBC(p, color);
+    setlen(p, 7);
+    p->drawMode = _get_mode(1, 0, getTPage(0, 0, ICON_TPAGE_X, ICON_TPAGE_Y));
+    p->texWindow[0] = TEXWINDOW(31, 31, 0, 2);
+    p->texWindow[1] = 0;
+    p->code = SPRT_CODE >> SPRT_CODE_SHIFT;
+    setXY0(p, x, y);
+    setWH(p, width, 8);
+    // u0, v0 and clut go in with one word store, which the match needs.
+    *(u32 *)&p->u0 = getClut(256, 229) << 16;
+    addPrimFast(ot, p);
+    prim += sizeof(ModeSprt);
+    p = (ModeSprt *)prim;
+    x = 111;
+    y = 108;
+    setSprtRGBC(p, color);
+    setlen(p, 7);
+    p->drawMode = _get_mode(1, 0, getTPage(0, 0, ICON_TPAGE_X, ICON_TPAGE_Y));
+    p->texWindow[0] = TEXWINDOW(31, 31, 2, 3);
+    p->texWindow[1] = 0;
+    p->code = SPRT_CODE >> SPRT_CODE_SHIFT;
+    setXY0(p, x, y);
+    // Width 162 and height 8 go in with one word store, which the match needs.
+    setSprtWH(p, 8 << 16 | 162);
+    *(u32 *)&p->u0 = getClut(256, 226) << 16;
+    addPrimFast(ot, p);
+    cfg->iconType = ICON_INFO;
+    cfg->iconSubType = 0;
+    cfg->windowBackgroundRect.x = boxX;
+    cfg->windowBackgroundRect.y = boxY;
+    // Width 176 and height 24 go in with one word store, which the match needs.
+    *(s32 *)&cfg->windowBackgroundRect.w = 24 << 16 | 176;
+    return (s32)DrawMenuWindow((void *)ot, p + 1, ONE, g_menuTint[MENU_TINT_NORMAL]);
+}
 
 INCLUDE_ASM("asm/ovl/menusav/nonmatchings/menusav", func_801E6A80); /* 0x9C */
 
