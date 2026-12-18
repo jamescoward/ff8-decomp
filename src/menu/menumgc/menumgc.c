@@ -3089,7 +3089,7 @@ void *func_801EBBE4(MagicMenuCtx *ctx, u32 *ot, void *prim, s32 x, s32 y) {
     g_menuDisplayCfg.windowBackgroundRect.y = y;
     g_menuDisplayCfg.windowBackgroundRect.w = ctx->unk5B;
     g_menuDisplayCfg.windowBackgroundRect.h = 51;
-    return DrawMenuWindow(ot, afterThirdRow, 0x1000, g_menuTint[MENU_TINT_NORMAL]);
+    return DrawMenuWindow(ot, afterThirdRow, ONE, g_menuTint[MENU_TINT_NORMAL]);
 }
 
 INCLUDE_ASM("asm/ovl/menumgc/nonmatchings/menumgc", func_801EBD40);
