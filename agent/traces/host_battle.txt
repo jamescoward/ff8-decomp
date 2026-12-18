@@ -3,4 +3,3 @@
 # rest ran after earlier ones returned 0.
 # binary function calls
 battle func_800DCC08 1
-battle func_800B3330 1

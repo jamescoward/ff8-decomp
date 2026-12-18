@@ -19,14 +19,25 @@
   "status": "matched",
   "updated": "2026-12-17"
  },
+ "asm/ovl/menusav/nonmatchings/menusav/func_801E55C4": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Adjusts the incoming x and y coordinates by -4 and -8, draws the save-menu label indexed by arg5 + 2 through func_801F0FEC, configures the menu window rectangle with the context's slot label width and height 21, then draws the menu window and returns its result."
+  ],
+  "status": "matched",
+  "updated": "2026-12-17"
+ },
  "asm/ovl/menusav/nonmatchings/menusav/func_801E5688": {
-  "attempts": 2,
+  "attempts": 4,
   "best_diff": 0,
   "model": "fable",
   "notes": [
-   "Nothing; the earlier attempt's base.c already matched. Keeping the old `u16` type for the fourth parameter broke the build's match, so the existing prototype was changed to `s32` (the asm uses the full register, and the callers pass a `u16` field either way)."
+   "Nothing; the earlier attempt's base.c already matched. Keeping the old `u16` type for the fourth parameter broke the build's match, so the existing prototype was changed to `s32` (the asm uses the full register, and the callers pass a `u16` field either way).",
+   "Draws one memory card column box on the save menu: it calls func_801E55C4 for the header with arg5 & 1, draws the \"Final Fantasy save\" label at x+7, y+16 in white when the card status for slot arg5 is below 2 and gray otherwise, then sets the window rectangle to the card column width and height 34 and returns the result of DrawMenuWindow. func_801E6BE0 calls it twice, for slots 0 and 1."
   ],
-  "status": "stuck",
+  "status": "matched",
   "updated": "2026-12-17"
  },
  "asm/ovl/menusav/nonmatchings/menusav/func_801E579C": {
@@ -35,6 +46,16 @@
   "model": "deepseek-v4.1-flash",
   "notes": [
    "Draws the Chocobo World entry inside the save menu: it builds a primitive with a placeholder call, picks a text colour from the card status and PocketStation flag, draws the Chocobo World label, configures the menu window rectangle, and draws the window."
+  ],
+  "status": "matched",
+  "updated": "2026-12-17"
+ },
+ "asm/ovl/menusav/nonmatchings/menusav/func_801E6204": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Draws one memory card save-slot row at the given x/y and block index: it picks a label from the card block status, renders the slot details through the helper chain for a valid FF8 save, applies a dimmed menu tint for the status cases that need it, optionally renders the slot number, sets up the window rectangle, and calls DrawMenuWindow to return the updated display-list pointer. It is called by func_801E653C for each visible row on the save-block page."
   ],
   "status": "matched",
   "updated": "2026-12-17"
@@ -50,11 +71,12 @@
   "updated": "2026-12-17"
  },
  "asm/ovl/menusav/nonmatchings/menusav/func_801E6918": {
-  "attempts": 1,
+  "attempts": 2,
   "best_diff": 0,
   "model": "deepseek-v4.1-flash",
   "notes": [
-   "None; all 90 instructions match. The dependency on the removed SDK helper was replaced with the existing setSprtWH macro so psxsdk/libgpu.h stays untouched; menusav, menumain and the main binary all verify."
+   "None; all 90 instructions match. The dependency on the removed SDK helper was replaced with the existing setSprtWH macro so psxsdk/libgpu.h stays untouched; menusav, menumain and the main binary all verify.",
+   "none"
   ],
   "status": "stuck",
   "updated": "2026-12-17"
@@ -95,6 +117,26 @@
   ],
   "status": "matched",
   "updated": "2026-12-10"
+ },
+ "asm/ovl/menusav/nonmatchings/menusav/func_801E9ADC": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Draws up to four magazine picture overlay sprites from a magazine page entry, offset by the display configuration's window rectangle and skipping entries whose id is 0xFF. Returns the updated primitive/display-list pointer."
+  ],
+  "status": "matched",
+  "updated": "2026-12-17"
+ },
+ "asm/ovl/menusav/nonmatchings/menusav/func_801E9BC4": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Iterates the four text overlays of a magazine page, and for each overlay with a valid id computes its position from the menu window background rectangle plus the overlay offsets, resolves the overlay id through func_801E9AB4, and draws the message with drawMessageText. On even loop indices it commits the current primitive pointer and restores the previously captured display-list head with getDisplayListHead and storeGpuPacket, returning the resulting pointer."
+  ],
+  "status": "matched",
+  "updated": "2026-12-17"
  },
  "asm/ovl/menusav/nonmatchings/menusav/func_801E9CD4": {
   "attempts": 1,

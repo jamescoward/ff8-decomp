@@ -31,12 +31,15 @@ u8 *getSpellDesc(s32 spellId);
 u8 *getItemName(s32 itemId);
 u8 *getItemDesc(s32 itemId);
 
+u8 *getRinoaLimitBreak1Name(s32 id);
 u8 *getRinoaLimitBreak2Name(s32 id);
 u8 *getDuelName(s32 id);
 u8 *getShotName(s32 id);
 u8 *getRenzokukenFinisherName(s32 id);
 u8 *getBlueMagicName(s32 id);
+u8 *getBlueMagicDesc(s32 id);
 u8 *getTempLimitBreakName(s32 id);
+u8 *getTempLimitBreakDesc(s32 id);
 
 u8 *getAbilityName(s32 abilityId);
 u8 *getMagicNamePtr(s32 magicId);

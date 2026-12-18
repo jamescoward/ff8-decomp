@@ -11,6 +11,7 @@
 #include "battle/bc_object11.h"
 #include "battle/bc_object13.h"
 #include "battle/bc_object14.h"
+#include "battle/bc_object16.h"
 #include "battle/bc_object15.h"
 
 extern BattleSpriteAnim *D_800EBF24[];
@@ -162,7 +163,11 @@ typedef struct {
     /** 0x1C */ s16 unk1C;
 } func_800C8528_arg0;
 
-s32 func_800C8528(func_800C8528_arg0 *arg0);
+static s32 func_800C8528(func_800C8528_arg0 *arg0);
+
+#define FUNC_800C8528_UNK_2 2
+#define FUNC_800C8528_UNK_4 4
+#define FUNC_800C8528_UNK_8 8
 
 #define FUNC_800C8E54_FLAG_8000 0x8000
 #define FUNC_800C8D0C_UNK2_FLAG_80 0x80
@@ -244,7 +249,53 @@ INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object15", func_800C778C); /* 0x998 
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object15", func_800C8124); /* 0x404 */
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object15", func_800C8528); /* 0x18C */
+static s32 func_800C8528(func_800C8528_arg0 *arg0) {
+    SVECTOR rot;
+    MATRIX m;
+    VECTOR scale;
+    BattleEffectPrim *prim;
+    s16 frame;
+    s16 scaleValue;
+
+    rot.vx = 0;
+    rot.vy = arg0->unk18;
+    rot.vz = arg0->unk1A;
+    RotMatrix(&rot, &m);
+    m.t[0] = arg0->unk10.vx;
+    m.t[1] = arg0->unk10.vy;
+    m.t[2] = arg0->unk10.vz;
+    scaleValue = arg0->unk1C;
+    scale.vz = scaleValue;
+    scale.vy = scaleValue;
+    scale.vx = scaleValue;
+    ScaleMatrix(&m, &scale);
+    CompMatrix(&D_800F02C8, &m, &m);
+    SetRotMatrix(&m);
+    SetTransMatrix(&m);
+
+    prim = func_800B3698(sizeof(BattleEffectPrim));
+    prim->dispatch = func_800C6B1C(arg0->unkE + 8);
+    prim->unk08.word = 0;
+    prim->flags = BATTLE_EFFECT_PRIM_FLAG_UNK01 | BATTLE_EFFECT_PRIM_FLAG_UNK02 | BATTLE_EFFECT_PRIM_FLAG_UNK10 | BATTLE_EFFECT_PRIM_FLAG_UNK20;
+    frame = arg0->unkC;
+    if (frame < FUNC_800C8528_UNK_2) {
+        prim->depth = 0x1000 - (frame << 11);
+        prim->flags |= BATTLE_EFFECT_PRIM_FLAG_UNK40 | BATTLE_EFFECT_PRIM_FLAG_UNK80;
+    } else if (frame >= FUNC_800C8528_UNK_4) {
+        prim->depth = (frame - FUNC_800C8528_UNK_4) << 10;
+        prim->flags |= BATTLE_EFFECT_PRIM_FLAG_UNK40 | BATTLE_EFFECT_PRIM_FLAG_UNK80;
+    }
+    D_800FA5F0 = func_800CBC68(prim, D_800FA5E8->ot, 2, D_800FA5F0);
+    func_800B36B8(sizeof(BattleEffectPrim));
+    if (D_800EEC5C & BATTLE_STATE_UNK001) {
+        return 0;
+    }
+    arg0->unkC++;
+    if (arg0->unkC >= FUNC_800C8528_UNK_8) {
+        return 2;
+    }
+    return 0;
+}
 
 s32 func_800C86B4(func_800C9180_entry *arg0) {
     func_800C8D0C_tag tag;
