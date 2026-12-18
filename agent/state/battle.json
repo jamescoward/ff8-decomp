@@ -102,6 +102,15 @@
   "status": "matched",
   "updated": "2026-12-04"
  },
+ "asm/ovl/battle/nonmatchings/bc_object10/func_800B5CB8": {
+  "attempts": 1,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "out of time before round 3"
+  ],
+  "status": "stuck",
+  "updated": "2026-12-18"
+ },
  "asm/ovl/battle/nonmatchings/bc_object10/func_800B5EC8": {
   "attempts": 1,
   "best_diff": 0,
@@ -317,6 +326,16 @@
   ],
   "status": "matched",
   "updated": "2026-11-29"
+ },
+ "asm/ovl/battle/nonmatchings/bc_object10/func_800B7FD4": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Binary-searches a sorted s16 key table for the segment containing the given frame value, then interpolates a result from two s16 value tables and a float table using floating-point arithmetic, returning the truncated integer. It is called by func_800B8248 in the same file to interpolate each vector component."
+  ],
+  "status": "matched",
+  "updated": "2026-12-18"
  },
  "asm/ovl/battle/nonmatchings/bc_object10/func_800B81B4": {
   "attempts": 1,
@@ -586,6 +605,34 @@
   ],
   "status": "nonmatching",
   "updated": "2026-12-11"
+ },
+ "asm/ovl/battle/nonmatchings/bc_object10/func_800BA640": {
+  "attempts": 3,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": 0,
+    "date": "2026-12-18",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "out of time before round 2",
+   "A three-step battle effect handler. It loads effect data selected by the node's unkC and slot unkF, updates or releases the sound bank and its image slots, then waits for the sound engine and copies the block into the matching type-1 entry while patching its mesh part offset, pointers and slot byte before returning 2."
+  ],
+  "status": "matched",
+  "updated": "2026-12-18"
+ },
+ "asm/ovl/battle/nonmatchings/bc_object10/func_800BA874": {
+  "attempts": 1,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "out of time before round 3"
+  ],
+  "status": "stuck",
+  "updated": "2026-12-18"
  },
  "asm/ovl/battle/nonmatchings/bc_object10/func_800BAAC8": {
   "attempts": 1,
@@ -1356,6 +1403,16 @@
   ],
   "status": "matched",
   "updated": "2026-12-01"
+ },
+ "asm/ovl/battle/nonmatchings/bc_object13/func_800C3C0C": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Allocates 16 bytes of scratchpad space, fills its two SVECTORs from one point or two averaged points of a battle effect slot, then samples another point from a second slot and adjusts that slot's matrix translation by the difference. Decrements the task counter, and when it reaches zero clears a flag bit on the second slot and returns 2, otherwise returns 0."
+  ],
+  "status": "matched",
+  "updated": "2026-12-18"
  },
  "asm/ovl/battle/nonmatchings/bc_object13/func_800C3EFC": {
   "attempts": 1,
@@ -2320,14 +2377,23 @@
   "updated": "2026-12-03"
  },
  "asm/ovl/battle/nonmatchings/bc_object17/func_800D121C": {
-  "attempts": 1,
+  "attempts": 2,
   "best_diff": 2,
+  "hint_rounds": [
+   {
+    "best_after": 2,
+    "best_before": 2,
+    "date": "2026-12-18",
+    "status": "nonmatching"
+   }
+  ],
   "model": "deepseek-v4.1-flash",
   "notes": [
-   "Only the found path's return differs. The target ends that block with the value in a0 and a jump into the shared `return arg0` tail (`lh a0,4(v1)` / `j` / `addu v0,a0`), so the found path has to be a goto to the single return at the end. Every goto-out form I tried makes gcc move that then-block out"
+   "Only the found path's return differs. The target ends that block with the value in a0 and a jump into the shared `return arg0` tail (`lh a0,4(v1)` / `j` / `addu v0,a0`), so the found path has to be a goto to the single return at the end. Every goto-out form I tried makes gcc move that then-block out",
+   "Walks the linked list headed by D_80102E18; if an entry's unk4 equals arg0, it returns the next entry's unk4 when one exists, otherwise returns the list head's unk4 or -1. If no entry matches, it also returns the list head's unk4, or -1 when the list is empty."
   ],
-  "status": "stuck",
-  "updated": "2026-12-03"
+  "status": "nonmatching",
+  "updated": "2026-12-18"
  },
  "asm/ovl/battle/nonmatchings/bc_object17/func_800D1388": {
   "attempts": 1,
@@ -2601,6 +2667,16 @@
   ],
   "status": "matched",
   "updated": "2026-12-03"
+ },
+ "asm/ovl/battle/nonmatchings/bc_object18/func_800D37D8": {
+  "attempts": 1,
+  "best_diff": 109,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Calls func_800CF2D0, then if arg2 has a nonzero field at offset 4, computes a fade amount from g_animCurveFadeOut and draws a rectangle through func_800CEFA0 plus a left window frame through func_8002B3A0 for active entries in D_80103420 when the fade is large enough. It then draws all active entries using the other command field and finishes with another func_800CEFA0 rectangle."
+  ],
+  "status": "nonmatching",
+  "updated": "2026-12-18"
  },
  "asm/ovl/battle/nonmatchings/bc_object18/func_800D3A00": {
   "attempts": 2,
@@ -3471,6 +3547,16 @@
   "status": "matched",
   "updated": "2026-12-04"
  },
+ "asm/ovl/battle/nonmatchings/bc_object21/func_800DE6FC": {
+  "attempts": 1,
+  "best_diff": 102,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Draws up to three duel entries' names and button glyphs into a primitive list when the work block's `unk2` is nonzero, updates scratchpad drawing fields, and then calls func_800DE550 to draw the result. It returns the primitive pointer returned by func_800DE550, and is registered as a callback alongside func_800DE0C0."
+  ],
+  "status": "nonmatching",
+  "updated": "2026-12-18"
+ },
  "asm/ovl/battle/nonmatchings/bc_object21/func_800DE8EC": {
   "attempts": 1,
   "model": "deepseek-v4.1-flash",
@@ -3548,6 +3634,16 @@
   ],
   "status": "matched",
   "updated": "2026-12-03"
+ },
+ "asm/ovl/battle/nonmatchings/bc_object21/func_800DFCD0": {
+  "attempts": 2,
+  "best_diff": 97,
+  "model": "opus",
+  "notes": [
+   "When bit 0x1 of the scratchpad halfword at 0x1E is set, D_80103568.unk8 is non-zero and D_80103568.unk9 is not negative, it adds a group of sprites near screen position (248,180) through func_800CEDF8. Which sprites depend on unk9, unk6, unk4, unkA bit 0, unkC, reverseButtonRemap(7) and, when unk2 is non-zero, the three bytes at unkE that aren't 7. It then chains func_800CF2D0 and func_800CF4F4(.., 30, 66) and returns the next primitive pointer. It is the draw callback that func_800DFF0C's caller registers with func_800D5C28(6, func_800DF9A4, func_800DFCD0, NULL)."
+  ],
+  "status": "nonmatching",
+  "updated": "2026-12-18"
  },
  "asm/ovl/battle/nonmatchings/bc_object21/func_800DFEE0": {
   "attempts": 1,
