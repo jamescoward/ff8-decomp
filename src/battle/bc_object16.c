@@ -51,9 +51,11 @@ extern u32 *D_80102C5C;
 #define FUNC_800CA078_FLAG_1 0x1
 #define FUNC_800CA078_FLAG_2 0x2
 #define FUNC_800CA078_FLAG_4 0x4
+#define FUNC_800CA078_FLAG_8 0x8
 #define FUNC_800CA078_FLAG_10 0x10
 #define FUNC_800CA078_FLAG_20 0x20
 #define FUNC_800CA078_FLAG_40 0x40
+#define FUNC_800CA078_FLAG_80 0x80
 #define FUNC_800CA078_GTE_FLAG_20000 0x20000
 #define FUNC_800CA078_GTE_FLAG_40000 0x40000
 #define FUNC_800CA078_FLAG_2000000 0x2000000
@@ -85,6 +87,29 @@ typedef struct {
     /** 0x10 */ u16 unk10;
     /** 0x12 */ u16 unk12;
 } func_800CA078_packet;
+
+typedef struct {
+    /** 0x00 */ u32 unk0;
+    /** 0x04 */ u16 unk4;
+    /** 0x06 */ u16 unk6;
+    /** 0x08 */ u16 unk8;
+    /** 0x0A */ u16 unkA;
+} func_800CA344_rec;
+
+// The packet has the shape of a POLY_F4, but its colour and code are read and written as one
+// word, which the SDK's separate bytes can't express.
+typedef struct {
+    /** 0x00 */ u32 tag;
+    /** 0x04 */ u32 unk4;
+    /** 0x08 */ u16 unk8;
+    /** 0x0A */ u16 unkA;
+    /** 0x0C */ u16 unkC;
+    /** 0x0E */ u16 unkE;
+    /** 0x10 */ u16 unk10;
+    /** 0x12 */ u16 unk12;
+    /** 0x14 */ u16 unk14;
+    /** 0x16 */ u16 unk16;
+} func_800CA344_packet;
 
 typedef struct {
     /** 0x00 */ u32 unk0;
@@ -298,7 +323,92 @@ s32 func_800CA078(BattleEffectPrim *arg0, u32 *arg1, s32 arg2, s32 arg3) {
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object16", func_800CA078);
 #endif
 
+#ifdef NON_MATCHING
+s32 func_800CA344(BattleEffectPrim *arg0, u32 *arg1, s32 arg2, s32 arg3) {
+    func_800CA344_rec *rec;
+    func_800CA344_packet *packet;
+    s32 *verts;
+    s32 count;
+    s32 i;
+    s32 clip;
+
+    count = *arg0->unk20;
+    rec = (func_800CA344_rec *)++arg0->unk20;
+    verts = arg0->unk04;
+    // arg3 holds the packet's address as an integer, as the callers pass it.
+    packet = (func_800CA344_packet *)arg3;
+    for (i = 0; i < count; i++, rec++) {
+        gte_ldv3(&verts[rec->unk4], &verts[rec->unk6], &verts[rec->unk8]);
+        gte_rtpt();
+        setlen(packet, 5);
+        packet->unk4 = rec->unk0;
+        if (arg0->flags & BATTLE_EFFECT_PRIM_FLAG_UNK01) {
+            packet->unk4 |= FUNC_800CA078_FLAG_2000000;
+        }
+        if (arg0->flags & BATTLE_EFFECT_PRIM_FLAG_UNK04) {
+            packet->unk4 &= ~FUNC_800CA078_FLAG_2000000;
+        }
+        gte_stflg(&arg0->unk30);
+        if (arg0->unk30 & (FUNC_800CA078_GTE_FLAG_20000 | FUNC_800CA078_GTE_FLAG_40000)) {
+            continue;
+        }
+        gte_nclip();
+        clip = 0;
+        gte_stopz(&arg0->unk24);
+        if (arg0->unk24 < 0 && !(arg0->flags & BATTLE_EFFECT_PRIM_FLAG_UNK10)) {
+            continue;
+        }
+        gte_stsxy3(&packet->unk8, &packet->unkC, &packet->unk10);
+        gte_ldv0(&verts[rec->unkA]);
+        gte_rtps();
+        if (packet->unk8 > FUNC_800CA078_SCREEN_WIDTH) {
+            clip = FUNC_800CA078_FLAG_1;
+        }
+        if (packet->unkC > FUNC_800CA078_SCREEN_WIDTH) {
+            clip |= FUNC_800CA078_FLAG_2;
+        }
+        if (packet->unk10 > FUNC_800CA078_SCREEN_WIDTH) {
+            clip |= FUNC_800CA078_FLAG_4;
+        }
+        if (packet->unkA > FUNC_800CA078_SCREEN_HEIGHT) {
+            clip |= FUNC_800CA078_FLAG_10;
+        }
+        if (packet->unkE > FUNC_800CA078_SCREEN_HEIGHT) {
+            clip |= FUNC_800CA078_FLAG_20;
+        }
+        if (packet->unk12 > FUNC_800CA078_SCREEN_HEIGHT) {
+            clip |= FUNC_800CA078_FLAG_40;
+        }
+        gte_stsxy(&packet->unk14);
+        gte_avsz4();
+        if (packet->unk14 > FUNC_800CA078_SCREEN_WIDTH) {
+            clip |= FUNC_800CA078_FLAG_8;
+        }
+        if (packet->unk16 > FUNC_800CA078_SCREEN_HEIGHT) {
+            clip |= FUNC_800CA078_FLAG_80;
+        }
+        if ((clip & (FUNC_800CA078_FLAG_1 | FUNC_800CA078_FLAG_2 | FUNC_800CA078_FLAG_4 | FUNC_800CA078_FLAG_8)) ==
+                (FUNC_800CA078_FLAG_1 | FUNC_800CA078_FLAG_2 | FUNC_800CA078_FLAG_4 | FUNC_800CA078_FLAG_8) ||
+            (clip & (FUNC_800CA078_FLAG_10 | FUNC_800CA078_FLAG_20 | FUNC_800CA078_FLAG_40 | FUNC_800CA078_FLAG_80)) ==
+                (FUNC_800CA078_FLAG_10 | FUNC_800CA078_FLAG_20 | FUNC_800CA078_FLAG_40 | FUNC_800CA078_FLAG_80)) {
+            continue;
+        }
+        gte_stotz(&arg0->unk2C);
+        if (arg0->flags & BATTLE_EFFECT_PRIM_FLAG_UNK40) {
+            gte_ldrgb(&packet->unk4);
+            gte_lddp(arg0->depth);
+            gte_dpcs();
+            gte_strgb(&packet->unk4);
+        }
+        addPrim(&arg1[arg0->unk2C >> arg2], packet);
+        packet++;
+    }
+    arg0->unk20 = (s32 *)rec;
+    return (s32)packet;
+}
+#else
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object16", func_800CA344);
+#endif
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object16", func_800CA668);
 
