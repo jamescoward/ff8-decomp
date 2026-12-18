@@ -2035,23 +2035,23 @@ TSPRT *func_800D69BC(u32 *arg0, TSPRT *arg1) {
     s32 count;
 
     spad = (func_800D69BC_scratch *)getScratchAddr(0xE4);
-    if (spad->unk21 != 0 && D_801032A0.unk18 < 0) {
-        D_801032A0.unk18 = 0;
+    if (spad->unk21 != 0 && D_801032A0.unk18.sv < 0) {
+        D_801032A0.unk18.sv = 0;
     }
-    if (D_801032A0.unk18 != 0) {
+    if (D_801032A0.unk18.sv != 0) {
         arg1 = func_800DBCBC(arg0, arg1);
         spad->unk34 = 26;
         spad->unk36 = 152;
         spad->unk3A = 64;
-        spad->unk38 = D_801032A0.unk23;
-        count = D_801032A0.unk18;
+        spad->unk38 = D_801032A0.unk20.b.unk23;
+        count = D_801032A0.unk18.sv;
         if (count < 0) {
             count = -count;
         }
         spad->unk30 = count;
-        spad->unk32 = D_801032A0.unk28;
+        spad->unk32 = D_801032A0.unk28.uv.unk28;
         spad->unk2F = 4;
-        spad->unk2A = D_801032A0.unk21;
+        spad->unk2A = D_801032A0.unk20.b.unk21;
         if (D_801032A0.unk30 != 0) {
             arg1 = func_800DEC6C(arg0, arg1, D_80103308.unk28, D_80103308.unk26);
         }

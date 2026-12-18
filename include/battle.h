@@ -730,7 +730,7 @@ typedef struct {
  */
 typedef struct {
     /* 0x00 */ s32 *dispatch;        /**< Pointer to dispatch list (handler addr at @c [0]). */
-    /* 0x04 */ u8  pad04[0x4];       /**< Tail pointer (set to dispatch+8 in some flag paths). */
+    /* 0x04 */ s32 *unk04;
     /* 0x08 */ union {
         /* 0x00 */ u32 word;
         struct {
@@ -743,9 +743,10 @@ typedef struct {
     /* 0x0C */ s32 depth;            /**< Depth/sort key. */
     /* 0x10 */ u8  pad10[0x4];
     /* 0x14 */ s32 cmd;              /**< Packet command word (set to @c 0x3867 here). */
-    /* 0x18 */ u8  pad18[0x4];       /**< Cleared when flag bit @c 0x1000 unset. */
+    /* 0x18 */ s32 unk18;
     /* 0x1C */ s32 flags;            /**< Attribute/flag word (bits @c 0x1000 / @c 0x2000 read by @c func_800CBC68). */
-    /* 0x20 */ u8  pad20[0x38];      /**< Working pointer + remaining unmapped fields. */
+    /* 0x20 */ s32 *unk20;
+    /* 0x24 */ u8  pad24[0x34];
 } BattleEffectPrim; /* 0x58 */
 
 #define BATTLE_EFFECT_PRIM_FLAG_UNK01 0x01
@@ -754,6 +755,8 @@ typedef struct {
 #define BATTLE_EFFECT_PRIM_FLAG_UNK20 0x20
 #define BATTLE_EFFECT_PRIM_FLAG_UNK40 0x40
 #define BATTLE_EFFECT_PRIM_FLAG_UNK80 0x80
+#define BATTLE_EFFECT_PRIM_FLAG_UNK1000 0x1000
+#define BATTLE_EFFECT_PRIM_FLAG_UNK2000 0x2000
 
 /* ---------------------------------------------------------------- *
  *  Battle data symbols (battle overlay region).
@@ -865,7 +868,9 @@ struct EffectAttachment_unk00C {
 
 /** @brief A second skeleton hung off a battle slot. */
 struct EffectAttachment {
-    /* 0x00 */ u8 pad000[0x4];
+    /* 0x00 */ u8 unk000;
+    /* 0x01 */ u8 unk001;
+    /* 0x02 */ u8 pad002[2];
     /* 0x04 */ struct EffectMesh *mesh;
     /* 0x08 */ struct EffectMesh *unk008;
     /* 0x0C */ struct EffectAttachment_unk00C unk00C;
@@ -901,8 +906,11 @@ typedef struct {
 #define EFFECT_STRUCT_FLAG_UNK02 0x2
 #define EFFECT_STRUCT_FLAG_UNK04 0x4
 #define EFFECT_STRUCT_FLAG_UNK08 0x8
+#define EFFECT_STRUCT_FLAG_UNK10 0x10
+#define EFFECT_STRUCT_FLAG_UNK20 0x20
 #define EFFECT_STRUCT_FLAG_UNK40 0x40
 #define EFFECT_STRUCT_FLAG_UNK100 0x100
+#define EFFECT_STRUCT_FLAG_UNK200 0x200
 
 /**
  * @brief One battle entity slot; @ref D_800EF2D0 holds seven of them.
@@ -1069,6 +1077,7 @@ extern BattleTint D_800EF738[];
 #define BATTLE_STATE_UNK004 0x4
 #define BATTLE_STATE_UNK008 0x8
 #define BATTLE_STATE_UNK010 0x10
+#define BATTLE_STATE_UNK020 0x20
 #define BATTLE_STATE_UNK080 0x80
 #define BATTLE_STATE_UNK100 0x100
 #define BATTLE_STATE_UNK200 0x200

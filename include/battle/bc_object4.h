@@ -16,7 +16,7 @@ void func_800A62DC(s32, s32, s32, s32);
 
 s32 func_800A62FC(void);
 
-void func_800A6310(u8);
+void func_800A6310(u16);
 
 void func_800A63C0(s16, s16, s16, s16);
 
