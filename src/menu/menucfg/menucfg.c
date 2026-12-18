@@ -482,7 +482,33 @@ static void * func_801E61A0(u8 *text, void *data, void *value, s32 x, s32 y)
 
 INCLUDE_ASM("asm/ovl/menucfg/nonmatchings/menucfg", func_801E625C);
 
-INCLUDE_ASM("asm/ovl/menucfg/nonmatchings/menucfg", func_801E6438);
+static void * func_801E6438(CfgContext *a0, void *a1, void *a2, s32 a3, s32 arg4) {
+    MenuDisplayConfig *cfg;
+    u8 *text;
+    s32 width;
+    s32 x;
+    s32 y;
+
+    y = arg4 + 5;
+    text = func_801E59A0(a0->unk29 + 50);
+    width = getFirstLineWidth(text);
+    x = a3 + (FUNC_801E6804_WINDOW_WIDTH - width) / 2;
+    // func_801F0FEC returns the display list pointer as u32, and giving it a pointer return type breaks the match of func_801F3ABC in menumain
+    a2 = (void *)func_801F0FEC(a1, a2, x, y, text, DIALOG_COLOR_WHITE);
+    cfg = &g_menuDisplayCfg;
+    cfg->iconType = 0;
+    cfg->iconSubType = 0;
+    cfg->windowBackgroundRect.x = a3;
+    cfg->windowBackgroundRect.y = arg4;
+    cfg->windowBackgroundRect.w = FUNC_801E6804_WINDOW_WIDTH;
+    cfg->windowBackgroundRect.h = FUNC_801E6804_WINDOW_HEIGHT;
+    /**
+     * func_801F5F60 holds the display list pointers in s32, as do func_801F739C in menumain and callers in
+     * menujnc2, menututo, menutips and menushop, so giving it pointer types is a change across those overlays.
+     */
+    a2 = (void *)func_801F5F60((s32)a1, (s32)a2, g_menuTint[MENU_TINT_NORMAL], 3);
+    return DrawMenuWindow(a1, a2, ONE, g_menuTint[MENU_TINT_NORMAL]);
+}
 
 #ifdef NON_MATCHING
 static void * func_801E6538(CfgContext *a0, void *a1, void *a2, s32 a3, s32 arg4) {
