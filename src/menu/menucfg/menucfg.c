@@ -6,6 +6,7 @@
 #include "menucfg.h"
 #include "input/gamepad.h"
 #include "psxsdk/libgte.h"
+#include "gamestate.h"
 
 /** One row of the config table @c D_801E7094: an option id and its state. */
 typedef struct {
@@ -23,7 +24,14 @@ typedef struct {
     option is offered: @c flag_2D is cleared when no battle animation is running,
     @c flag_2E when the analog-axis probe reports no pad. */
 typedef struct {
-    u8 unk00[0x2D];
+    /** 0x00 */ u8 unk00[0x24];
+    /** 0x24 */ s16 unk24;
+    /** 0x26 */ s16 unk26;
+    /** 0x28 */ u8 unk28;
+    /** 0x29 */ u8 unk29;
+    /** 0x2A */ u8 unk2A;
+    /** 0x2B */ u8 unk2B;
+    /** 0x2C */ u8 unk2C;
     u8 flag_2D;
     u8 flag_2E;
 } CfgContext;
@@ -33,6 +41,21 @@ typedef struct {
 
 /** The config option table, CFG_ENTRY_END-terminated. */
 extern CfgEntry D_801E7094[];
+
+typedef struct {
+    /** 0x00 */ u16 unk0;
+    /** 0x02 */ u16 unk2;
+    /** 0x04 */ u16 unk4;
+    /** 0x06 */ u16 unk6;
+    /** 0x08 */ u16 unk8;
+    /** 0x0A */ s16 unkA;
+    /** 0x0C */ u32 unkC;
+} D_801E6FD4Entry;
+
+#define D_801E6FD4_END 0xFFFF
+
+extern D_801E6FD4Entry D_801E6FD4[];
+extern u16 D_801E70EC;
 
 /* All file-local; the overlay is a single translation unit and only
    func_801E5800 is reached from outside it. */
@@ -48,6 +71,9 @@ static void * func_801E6538(CfgContext *a0, void *a1, void *a2, s32 a3, s32 arg4
 static void * func_801E67A8(CfgContext *a0, void *a1, void *a2, s32 a3, s32 arg4);
 static void * func_801E6804(CfgContext *a0, void *a1, void *a2, s32 a3, s32 arg4);
 static void * func_801E68E4(CfgContext *a0, void *a1, void *a2, s32 a3, s32 arg4);
+// Only this file calls these. Declared static, they would warn as used but never defined while their bodies are INCLUDE_ASM.
+void func_801E59F8(CfgContext *arg0);
+s32 func_801E6D34(CfgContext *arg0, void *ot, void *prim);
 
 /** @brief Config menu entry point — delegates to func_801F798C. */
 void func_801E5800(s32 a0) {
@@ -246,4 +272,36 @@ INCLUDE_ASM("asm/ovl/menucfg/nonmatchings/menucfg", func_801E698C);
 
 INCLUDE_ASM("asm/ovl/menucfg/nonmatchings/menucfg", func_801E6D34);
 
-INCLUDE_ASM("asm/ovl/menucfg/nonmatchings/menucfg", func_801E6E58);
+void func_801E6E58(void) {
+    CfgContext *ctx;
+    D_801E6FD4Entry *entry;
+    s32 value;
+    u8 *config;
+
+    ctx = func_801F179C(func_801E59F8, func_801E6D34);
+    D_801E70EC = 0;
+    // The table's unk8 is a byte offset into the config block.
+    config = (u8 *)&g_gameState.config;
+    func_801F0948(0);
+    while (1) {
+        entry = &D_801E6FD4[D_801E70EC];
+        if (entry->unk0 == D_801E6FD4_END) {
+            break;
+        }
+        value = entry->unk6;
+        if (value < 6) {
+            if (value >= 3) {
+                entry->unkA = (4 - config[entry->unk8]) << 10;
+            }
+        }
+        D_801E70EC++;
+    }
+    if (ctx != NULL) {
+        func_801E587C(ctx);
+        ctx->unk24 = 0;
+        ctx->unk26 = 0x1000;
+        ctx->unk29 = 0;
+        ctx->unk2B = func_801E5820(ctx);
+        func_801E59F8(ctx);
+    }
+}
