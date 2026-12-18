@@ -1,4 +1,34 @@
 {
+ "asm/ovl/menugf/nonmatchings/menugf/func_801E5800": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Reads a signed halfword at offset 0x2C of the menu context and uses it to index the D_801FA3C8 falloff table (or defaults to 0x1000 when zero), scales the resulting value by 240/4096, and offsets it by 0x9F. It also takes a list index modulo 11, scales that by 13 and offsets it by 0x42, then passes both coordinates to func_801F0994 along with a zero first argument."
+  ],
+  "status": "matched",
+  "updated": "2026-12-18"
+ },
+ "asm/ovl/menugf/nonmatchings/menugf/func_801E592C": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Computes the grid position of an index in an 8-column layout, scaling the column remainder by 40 and the row quotient by 72, adding 0x24 and 0x46 offsets, then calls func_801F0994 with 0 and those coordinates to draw a GF ability icon."
+  ],
+  "status": "matched",
+  "updated": "2026-12-18"
+ },
+ "asm/ovl/menugf/nonmatchings/menugf/func_801E59E0": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Reads the currently learning ability byte for the GF at index arg0 from save data, then scans arg1 entries of an AbilityListEntry array; if the learning byte is nonzero and no entry's slotIndex matches it, clears that learning byte to zero."
+  ],
+  "status": "matched",
+  "updated": "2026-12-18"
+ },
  "asm/ovl/menugf/nonmatchings/menugf/func_801E5A60": {
   "attempts": 2,
   "best_diff": 56,
@@ -39,6 +69,35 @@
   ],
   "status": "matched",
   "updated": "2026-12-16"
+ },
+ "asm/ovl/menugf/nonmatchings/menugf/func_801E6BB8": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Configures and draws a GF menu panel: based on a byte at offset 0x30 of the context, it picks one of two string-id tables, draws those strings with func_801F5A38 at the given position offset by (0x1A, 6), then sets g_menuDisplayCfg's rectangle and icon fields and calls DrawMenuWindow to draw the frame."
+  ],
+  "status": "matched",
+  "updated": "2026-12-18"
+ },
+ "asm/ovl/menugf/nonmatchings/menugf/func_801E733C": {
+  "attempts": 2,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "for a person: blocked in round 2: The C in src/ matches (make verify-menugf: MATCH, menugf warnings unchanged at 11), but the review wants the OT and cursor as pointers with no casts. That needs func_801F5F30/func_801F5F60 (include/menumain2b.h) retyped to void *. I tried it: every binary still matched, but it adds about 40 new warnings in menuabl, menujnc2, menushop, menutips, menututo, menusav and menumain2b, whose callers hold the cursor as s32. Clearing them means retyping callers in six other overlays, outside this function's scope, so a person has to decide on that refactor or accept the cast. Point 4 is fixed with the existing GF_LIST_ROWS. Point 3: func_801E70A8 is a MenuRowCallback (gets OT, cursor, page, row index), so its s32 signature follows the typedef; making it static adds a \"declared static but never defined\" warning while it is INCLUDE_ASM, so it stays non-static like func_801E6A8C."
+  ],
+  "status": "skipped",
+  "updated": "2026-12-18"
+ },
+ "asm/ovl/menugf/nonmatchings/menugf/func_801E77B4": {
+  "attempts": 1,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "out of time before round 3"
+  ],
+  "status": "stuck",
+  "updated": "2026-12-18"
  },
  "asm/ovl/menugf/nonmatchings/menugf/func_801E7988": {
   "attempts": 4,

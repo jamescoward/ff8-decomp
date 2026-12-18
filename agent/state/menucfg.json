@@ -1,0 +1,62 @@
+{
+ "asm/ovl/menucfg/nonmatchings/menucfg/func_801E625C": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "none"
+  ],
+  "status": "stuck",
+  "updated": "2026-12-18"
+ },
+ "asm/ovl/menucfg/nonmatchings/menucfg/func_801E6438": {
+  "attempts": 1,
+  "best_diff": 18,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "The C is complete and matches the control flow, calls, stores, and constants, but GCC 2.7.2 allocates registers differently: the target keeps seven callee-saved values in a different s0-s3 order and emits the two argument moves before the width arithmetic, while every source shape tried either produced six callee-saved registers (62 instructions) or the correct 64 instructions with late argument moves and rotated registers. Tried y early, local width/w/x temporaries, one-step versus two-step x assignment, parameter types, declaration permutations, and local argument aliases."
+  ],
+  "status": "stuck",
+  "updated": "2026-12-18"
+ },
+ "asm/ovl/menucfg/nonmatchings/menucfg/func_801E6804": {
+  "attempts": 1,
+  "best_diff": 37,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "All operations and instruction semantics match once the shift is written as `/ 2`, but register allocation differs: the target keeps six callee-saved values (`s0`-`s5`), while this C lets the width value reuse `a2`'s register and uses only five, changing the prologue/epilogue and register assignments throughout; source ordering, locals, parameter types, and old-style declarations did not alter it."
+  ],
+  "status": "stuck",
+  "updated": "2026-12-18"
+ },
+ "asm/ovl/menucfg/nonmatchings/menucfg/func_801E68E4": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Calls four panel-rendering helpers in sequence with the same context pointer, buffer pointers, and x coordinate, adding 0x1B, 0x2F, 0x9E, and 0xC3 to the y coordinate for each panel, and returns the last call's result. It is invoked from the config menu screen path when a display-state value is below 0x1000."
+  ],
+  "status": "matched",
+  "updated": "2026-12-18"
+ },
+ "asm/ovl/menucfg/nonmatchings/menucfg/func_801E6D34": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Draws the config menu by setting menu brightness, drawing an optional scaled-width panel and options list, rendering the config window, then finalizing the display list and returning the updated packet pointer."
+  ],
+  "status": "matched",
+  "updated": "2026-12-18"
+ },
+ "asm/ovl/menucfg/nonmatchings/menucfg/func_801E6E58": {
+  "attempts": 2,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Registers func_801E59F8 and func_801E6D34 as the menu task's tick and draw callbacks with func_801F179C, calls func_801F0948(0), and walks the table D_801E6FD4 until an entry's unk0 is 0xFFFF; for each entry with unk6 from 3 to 5 it sets unkA to (4 - config byte at offset unk8) << 10. If a context came back, it calls func_801E587C on it, sets unk24 = 0, unk26 = 0x1000, unk29 = 0, stores the result of func_801E5820 in unk2B, and calls func_801E59F8 once."
+  ],
+  "status": "matched",
+  "updated": "2026-12-18"
+ }
+}
