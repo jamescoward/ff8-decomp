@@ -1455,7 +1455,32 @@ s32 func_800B1BCC(WorldFlags *flags) {
     return result;
 }
 
-INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object6", func_800B1FD0);
+void func_800B1FD0(WorldFlags *flags, s32 arg1) {
+    VECTOR unused; // never used, but the compiled code only matches the original with it
+    s32 i;
+    s32 marker;
+    SVECTOR *rot;
+
+    for (i = 0; i < D_800C5B50; i++) {
+        marker = func_800B00D8(D_800DBFB8[i].marker);
+        if ((marker >= 0 && marker < 10) || marker == VEHICLE_UNK80) {
+            D_800C5C18 = i;
+            break;
+        }
+    }
+    flags->opParam = 0;
+    D_800C4D38 = marker;
+    D_800C4D2C = D_800C4D2C_FLAG_80000000;
+    D_800C9868.vx = D_800CA034[arg1].unk0;
+    D_800C9868.vy = D_800CA034[arg1].unk4;
+    D_800C9868.vz = D_800CA034[arg1].unk8;
+    rot = &D_800C9770[1];
+    rot->vx = 0;
+    rot->vy = 0;
+    rot->vz = 0;
+    func_800B18B8(&flags->opParam, &D_800C9868, D_800C9770);
+    D_800C9878 = NULL;
+}
 
 void func_800B20E4(WorldFlags *flags, s32 arg1, s32 arg2, s32 arg3) {
     s32 param;
