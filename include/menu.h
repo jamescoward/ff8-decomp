@@ -113,6 +113,9 @@ typedef s32 (*MenuRowCallback)(s32, s32, s32, s32, s32);
 /** @brief Shared menu display state (lives in menumain BSS at 0x801FAB00). */
 extern MenuDisplayConfig g_menuDisplayCfg;
 
+// GP0(E2h) texture window word. The masks and offsets are in units of 8 pixels.
+#define TEXWINDOW(maskX, maskY, offX, offY) (0xE2000000 | (offY) << 15 | (offX) << 10 | (maskY) << 5 | (maskX))
+
 /**
  * @brief Per-character junction menu state (g_junctionChars, stride 28).
  *
