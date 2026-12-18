@@ -66,5 +66,6 @@ extern s32 func_800BE158(s32 idx);
 extern void func_800BE1A8(SlotEntry *input, s32 marker, s32 threshold);
 extern void func_800BE284(SlotEntry *arg0);
 extern void func_800BE3D0(SlotEntry *arg0, SlotEntry *arg1);
+extern s32 func_800BE958(void);
 
 #endif /* WORLD_WE_OBJECT10_H */

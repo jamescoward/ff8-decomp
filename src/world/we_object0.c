@@ -361,7 +361,7 @@ s32 WorldMain(void)
         }
 
         if (D_800C4FC4 <= 0) {
-            func_800BE9F8(func_800B1BCC(D_800D23D8));
+            func_800BE9F8(func_800B1BCC((WorldFlags *)D_800D23D8)); // WorldMain's match needs D_800D23D8 as u8[].
             func_800B56A0();
 
             padBank = D_800C4D04;

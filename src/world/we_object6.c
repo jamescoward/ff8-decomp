@@ -88,6 +88,16 @@
 #define FUNC_800AF28C_PARAM_UNK32 0x32
 #define FUNC_800AF28C_UNK81_COUNT 2
 #define FUNC_800AF28C_TRAIN_COUNT 7
+#define FUNC_800B1BCC_ON_FOOT_COUNT 10
+#define FUNC_800B1BCC_AMOUNT 3000
+#define FUNC_800B1BCC_STR_4 4
+#define FUNC_800B1BCC_STR_5 5
+#define FUNC_800B1BCC_STR_6 6
+#define FUNC_800B1BCC_STR_7 7
+#define FUNC_800B1BCC_STR_8 8
+#define FUNC_800B1BCC_STR_9 9
+#define FUNC_800B1BCC_STR_10 10
+#define FUNC_800B1BCC_SLOT_9 9
 // The coordinate tests below look at groups of 4 by 4 world cells, 32 groups to a row.
 #define FUNC_800AF28C_GROUP_CELLS 4
 #define FUNC_800AF28C_GROUP_COLS 32
@@ -118,6 +128,7 @@ typedef union {
 } func_800AF28C_buf;
 
 extern SlotEntry D_800C5B5C[];
+#define D_800D243F_FLAG_40 0x40
 extern u8 D_800D243F;
 
 void func_800ACC68(MATRIX *outMat, SVECTOR *angles, SVECTOR *rotBuf, SVECTOR *offset) {
@@ -1331,7 +1342,118 @@ void func_800B18B8(u8 *arg0, VECTOR *arg1, SVECTOR *arg2) {
     }
 }
 
-INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object6", func_800B1BCC);
+s32 func_800B1BCC(WorldFlags *flags) {
+    s32 result;
+    s32 i;
+    s32 ret;
+    s32 found;
+    s32 mode;
+    s32 msg;
+    s32 first;
+    s32 last;
+
+    result = -1;
+    if (D_800C4D38 >= VEHICLE_TRAIN && D_800C4D38 < VEHICLE_TRAIN + FUNC_800AF28C_TRAIN_COUNT) {
+        if (flags->opParam == 3) {
+            i = 0;
+        } else if (flags->opParam == 4) {
+            i = 1;
+        } else {
+            return -1;
+        }
+        // func_800BD640's match needs the byte-aligned SlotTarget view of an ActorRecord.
+        ret = func_800BD640(flags->actorMode[i], (SlotTarget *)&D_800DD6A8[i]);
+        if (ret >= 0) {
+            if ((D_800D243F & D_800D243F_FLAG_40) && ret == 1) {
+                func_800B1FD0(flags, 1);
+            } else {
+                if (D_800DD6A8[i].unk1C > 0 && (D_800DD6A8[i].unk03 == 1 || D_800DD6A8[i].unk03 == 2)) {
+                    switch (ret) {
+                    case 1:
+                        first = FUNC_800B1BCC_STR_5;
+                        break;
+                    case 0:
+                        first = FUNC_800B1BCC_STR_4;
+                        break;
+                    default:
+                        first = FUNC_800B1BCC_STR_6;
+                        break;
+                    }
+                    func_8009B550(0, first, NULL, 1, 2, 1, 2);
+                    D_800DD6A8[i].unk1C = -1;
+                }
+                result = ret;
+                ret = func_8009D864(0);
+                if (ret >= 0) {
+                    func_8009D8A8(0);
+                    if (ret == 0) {
+                        func_800B1FD0(flags, result);
+                    }
+                    D_800DD6A8[i].unk1C = 0;
+                }
+            }
+        }
+    }
+    if (((D_800C4D38 >= VEHICLE_ON_FOOT && D_800C4D38 < VEHICLE_ON_FOOT + FUNC_800B1BCC_ON_FOOT_COUNT) || D_800C4D38 == VEHICLE_UNK80) && (flags->opParam == 0 || flags->opParam == D_800D23D8_STATE_14)) {
+        found = func_800BE958();
+        if (found >= 0) {
+            result = found;
+            if (found == func_800BD640(flags->actorMode[0], (SlotTarget *)&D_800DD6A8[0])) {
+                i = 0;
+                mode = 3;
+            } else if (found == func_800BD640(flags->actorMode[1], (SlotTarget *)&D_800DD6A8[1])) {
+                i = 1;
+                mode = 4;
+            } else {
+                return result;
+            }
+            if (D_800DD6A8[i].unk1C > 0) {
+                if (found == 1) {
+                    msg = FUNC_800B1BCC_STR_7;
+                } else if (found == 0) {
+                    msg = FUNC_800B1BCC_STR_8;
+                    if (D_800DD6A8[i].flag1E == -1) {
+                        msg = FUNC_800B1BCC_STR_7;
+                    }
+                } else if (found == 2) { // found can only be 0, 1 or 2 here.
+                    msg = FUNC_800B1BCC_STR_9;
+                    if (D_800DD6A8[i].flag1E == -1) {
+                        msg = FUNC_800B1BCC_STR_7;
+                    }
+                }
+                func_8009B550(0, msg, NULL, 1, 2, 1, 2);
+                D_800DD6A8[i].unk1C = -1;
+                D_800D23D8[0] = D_800D23D8_STATE_14;
+            } else {
+                ret = func_8009D864(0);
+                if (ret < 0) {
+                    return result;
+                }
+                func_8009D8A8(0);
+                if (ret == 0) {
+                    if (func_800BD040(FUNC_800B1BCC_AMOUNT)) {
+                        func_800BD058(FUNC_800B1BCC_AMOUNT);
+                        func_800B20E4(flags, i, mode, found);
+                    } else {
+                        func_8009B358(FUNC_800B1BCC_SLOT_9, FUNC_800B1BCC_STR_10, NULL);
+                        D_800D23D8[0] = 0;
+                    }
+                } else if (ret == 1) {
+                    D_800D23D8[0] = 0;
+                }
+                D_800DD6A8[i].unk1C = 0;
+            }
+        }
+    } else if (D_800C4D38 == VEHICLE_RAGNAROK && (flags->opParam == 0 || flags->opParam == D_800D23D8_STATE_14)) {
+        last = func_800BE958();
+        if (last >= 0) {
+            if (last == 3) {
+                result = last;
+            }
+        }
+    }
+    return result;
+}
 
 INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object6", func_800B1FD0);
 

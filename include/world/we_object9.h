@@ -100,5 +100,8 @@ extern void func_800BC570(D_800D2290_Struct *arg1, D_800D2130_Struct *arg2, s8 *
 
 extern void func_800BC44C(void);
 extern s32 func_800BC46C(u16 *out);
+extern s32 func_800BD040(s32 arg0);
+extern s32 func_800BD058(s32 amount);
+extern s32 func_800BD640(u8 kind, SlotTarget *t);
 
 #endif /* WORLD_WE_OBJECT9_H */
