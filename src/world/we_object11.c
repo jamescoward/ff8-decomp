@@ -30,11 +30,12 @@ typedef struct {
     } unk38;
 } func_800C0CA4_arg1;
 
-// These four are private, but gcc warns about a static prototype while the body is still asm.
+// These are private, but gcc warns about a static prototype while the body is still asm.
 u8 *func_800C02D8(func_800C0CA4_arg1 *arg0, s32 arg1, s32 arg2, s32 arg3);
 u8 *func_800C0CA4(s32 arg0, func_800C0CA4_arg1 *arg1, u8 *arg2);
 u8 *func_800C0D00(s32 arg0, s32 arg1, u8 *arg2);
 u8 *func_800C1718(s32 arg0, s32 arg1, u8 *arg2);
+void func_800C3278(s32 *arg0, MATRIX *arg1);
 
 #define FUNC_800C2C00_ENTRY_TYPE_MASK 0xF0000000
 #define FUNC_800C2C00_ENTRY_TYPE_D 0xD0000000
@@ -43,7 +44,14 @@ u8 *func_800C1718(s32 arg0, s32 arg1, u8 *arg2);
 
 INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object11", func_800BF80C);
 INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object11", func_800BFBFC);
-INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object11", func_800BFCC0);
+void func_800BFCC0(s32 *arg0, MATRIX *arg1) {
+    s32 i;
+
+    for (i = 0; i < 32; i++) {
+        D_800DD8F8[i] = D_800DDB00[i];
+    }
+    func_800C3278(arg0 + 1, arg1);
+}
 INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object11", func_800BFD10);
 void func_800BFFEC(void) {
     s32 i;
