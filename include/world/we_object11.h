@@ -14,8 +14,61 @@ extern u8 D_800E1B90[D_800E1B90_COUNT];
 extern u16 D_800E1BD0[4];
 extern u16 D_800E1BD8[64][3];
 typedef struct {
-    /** 0x00 */ u8 pad0[0x44];
+    /** 0x00 */ u8 pad0[0x0C];
+    /** 0x0C */ CVECTOR unkC;
+    /** 0x10 */ CVECTOR unk10;
+    /** 0x14 */ CVECTOR unk14;
+} D_800E1D58_Struct_unk4;
+
+typedef struct {
+    /** 0x00 */ u8 pad0[0x10];
+    /** 0x10 */ CVECTOR unk10;
+    /** 0x14 */ CVECTOR unk14;
+    /** 0x18 */ CVECTOR unk18;
+    /** 0x1C */ CVECTOR unk1C;
+} D_800E1D58_Struct_unk8;
+
+typedef struct {
+    /** 0x00 */ u8 pad0[6];
+    /** 0x06 */ u16 unk6;
+    /** 0x08 */ u16 unk8;
+    /** 0x0A */ u16 unkA;
+    /** 0x0C */ u16 unkC;
+    /** 0x0E */ u16 unkE;
+    /** 0x10 */ CVECTOR unk10;
+    /** 0x14 */ u8 pad14[4];
+} D_800E1D58_Struct_unkC;
+
+typedef struct {
+    /** 0x00 */ u8 pad0[8];
+    /** 0x08 */ u16 unk8;
+    /** 0x0A */ u16 unkA;
+    /** 0x0C */ u16 unkC;
+    /** 0x0E */ u16 unkE;
+    /** 0x10 */ u16 unk10;
+    /** 0x12 */ u16 unk12;
+    /** 0x14 */ CVECTOR unk14;
+    /** 0x18 */ u8 pad18[4];
+} D_800E1D58_Struct_unk10;
+
+typedef struct D_800E1D58_Struct {
+    /** 0x00 */ LookupTargetUnk4 *unk0;
+    /** 0x04 */ D_800E1D58_Struct_unk4 *unk4;
+    /** 0x08 */ D_800E1D58_Struct_unk8 *unk8;
+    /** 0x0C */ D_800E1D58_Struct_unkC *unkC;
+    /** 0x10 */ D_800E1D58_Struct_unk10 *unk10;
+    /** 0x14 */ u8 pad14[0x18];
+    /** 0x2C */ s32 unk2C;
+    /** 0x30 */ s32 unk30;
+    /** 0x34 */ s32 unk34;
+    /** 0x38 */ s32 unk38;
+    /** 0x3C */ s32 unk3C;
+    /** 0x40 */ u8 pad40[4];
     /** 0x44 */ u8 *unk44;
+    /** 0x48 */ u8 pad48[0xA];
+    /** 0x52 */ u16 unk52;
+    /** 0x54 */ u16 *unk54;
+    /** 0x58 */ SVECTOR *unk58;
 } D_800E1D58_Struct;
 
 extern D_800E1D58_Struct *D_800E1D58[64];

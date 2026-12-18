@@ -10,6 +10,8 @@
 #include "world/we_object11.h"
 #include "world/we_object10.h"
 #include "cd.h"
+#include "lzs.h"
+#include "field/fe_object1.h"
 
 // The layout of the SDK's TIM_IMAGE, which libgpu.h doesn't declare.
 typedef struct {
@@ -73,7 +75,134 @@ u8 *func_800C0CA4(s32 arg0, func_800C0CA4_arg1 *arg1, u8 *arg2) {
     obj->unk44 = NULL;
     return func_800C02D8(arg1, 0x11, arg0, arg0);
 }
-INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object11", func_800C0D00);
+u8 *func_800C0D00(s32 arg0, s32 arg1, u8 *arg2) {
+    s32 i;
+    s32 j;
+    s32 misalign;
+    u16 *primCursor;
+    POLY_G3 *g3;
+    POLY_G4 *g4;
+    POLY_FT3 *ft3;
+    POLY_FT4 *ft4;
+    LookupTarget *obj;
+
+    if (D_800DDB00[arg0] != NULL) {
+        return NULL;
+    }
+    obj = (LookupTarget *)arg2;
+    D_800DDB00[arg0] = obj;
+    obj->unk0.ptr = D_800E1D58[arg1];
+    D_800DDB00[arg0]->unk60 = 0;
+    D_800DDB00[arg0]->unk72 = 0;
+    D_800DDB00[arg0]->unk61 = 0xFF;
+    D_800DDB00[arg0]->unk62 = 0;
+    D_800DDB00[arg0]->unk70 = 0;
+    D_800DDB00[arg0]->unk71 = 0;
+    D_800DDB00[arg0]->unk78 = -1;
+    D_800DDB00[arg0]->unk7C = 0xFFFF;
+    D_800DDB00[arg0]->unk4 = (LookupTargetUnk4 *)(D_800DDB00[arg0] + 1);
+    FastMemCpy((u8 *)D_800DDB00[arg0]->unk4, (u8 *)D_800DDB00[arg0]->unk0.ptr->unk0, D_800DDB00[arg0]->unk0.ptr->unk2C * sizeof(LookupTargetUnk4) + sizeof(LookupTargetUnk4));
+    D_800DDB00[arg0]->unk64 = D_800E1D58[arg1]->unk52;
+    D_800DDB00[arg0]->unk68 = D_800E1D58[arg1]->unk54;
+    D_800DDB00[arg0]->unk8 = D_800E1D58[arg1]->unk58;
+    D_800DDB00[arg0]->unk4->unkC = 0;
+    D_800DDB00[arg0]->unk4->unkE = 0;
+    D_800DDB00[arg0]->unk4->unk10 = 0x400;
+    D_800DDB00[arg0]->unk4->unk4 = 0;
+    D_800DDB00[arg0]->unk4->unk6 = 0;
+    D_800DDB00[arg0]->unk4->unk8 = 0;
+    primCursor = (u16 *)&D_800DDB00[arg0]->unk4[D_800DDB00[arg0]->unk0.ptr->unk2C + 2];
+    D_800DDB00[arg0]->unk80 = primCursor;
+    for (j = 0; j < D_800E1D58[arg1]->unk30 + D_800E1D58[arg1]->unk34 + D_800E1D58[arg1]->unk38 + D_800E1D58[arg1]->unk3C; j++) {
+        D_800DDB00[arg0]->unk80[0] = 0;
+    }
+    primCursor += D_800E1D58[arg1]->unk30 + D_800E1D58[arg1]->unk34 + D_800E1D58[arg1]->unk38 + D_800E1D58[arg1]->unk3C;
+    // The alignment test reads the address as an integer, which relies on 32-bit pointers.
+    misalign = (u32)primCursor & 3;
+    if (misalign != 0) {
+        primCursor = (u16 *)((u8 *)primCursor + (4 - misalign));
+    }
+    D_800DDB00[arg0]->unkC = D_800DDB00[arg0]->unk68[0] << 4;
+    D_800DDB00[arg0]->unkE = D_800DDB00[arg0]->unk68[1];
+    D_800DDB00[arg0]->unk6C = D_800DDB00[arg0]->unk8;
+    ft4 = (POLY_FT4 *)primCursor;
+    D_800DDB00[arg0]->unk54 = (POLY_G3 *)ft4;
+    for (i = 0; i < 2; i++) {
+        D_800DDB00[arg0]->unk58[i] = (POLY_G3 *)ft4;
+        g3 = (POLY_G3 *)ft4;
+        for (j = 0; j < D_800E1D58[arg1]->unk30; j++) {
+            func_8004D684(g3);
+            g3->r0 = D_800E1D58[arg1]->unk4[j].unkC.r;
+            g3->g0 = D_800E1D58[arg1]->unk4[j].unkC.g;
+            g3->b0 = D_800E1D58[arg1]->unk4[j].unkC.b;
+            g3->r1 = D_800E1D58[arg1]->unk4[j].unk10.r;
+            g3->g1 = D_800E1D58[arg1]->unk4[j].unk10.g;
+            g3->b1 = D_800E1D58[arg1]->unk4[j].unk10.b;
+            g3->r2 = D_800E1D58[arg1]->unk4[j].unk14.r;
+            g3->g2 = D_800E1D58[arg1]->unk4[j].unk14.g;
+            g3->b2 = D_800E1D58[arg1]->unk4[j].unk14.b;
+            g3++;
+        }
+        g4 = (POLY_G4 *)g3;
+        for (j = 0; j < D_800E1D58[arg1]->unk34; j++) {
+            func_8004D6C4(g4);
+            g4->r0 = D_800E1D58[arg1]->unk8[j].unk10.r;
+            g4->g0 = D_800E1D58[arg1]->unk8[j].unk10.g;
+            g4->b0 = D_800E1D58[arg1]->unk8[j].unk10.b;
+            g4->r1 = D_800E1D58[arg1]->unk8[j].unk14.r;
+            g4->g1 = D_800E1D58[arg1]->unk8[j].unk14.g;
+            g4->b1 = D_800E1D58[arg1]->unk8[j].unk14.b;
+            g4->r2 = D_800E1D58[arg1]->unk8[j].unk18.r;
+            g4->g2 = D_800E1D58[arg1]->unk8[j].unk18.g;
+            g4->b2 = D_800E1D58[arg1]->unk8[j].unk18.b;
+            g4->r3 = D_800E1D58[arg1]->unk8[j].unk1C.r;
+            g4->g3 = D_800E1D58[arg1]->unk8[j].unk1C.g;
+            g4->b3 = D_800E1D58[arg1]->unk8[j].unk1C.b;
+            g4++;
+        }
+        ft3 = (POLY_FT3 *)g4;
+        for (j = 0; j < D_800E1D58[arg1]->unk38; j++) {
+            func_8004D664(ft3);
+            ft3->r0 = D_800E1D58[arg1]->unkC[j].unk10.r;
+            ft3->g0 = D_800E1D58[arg1]->unkC[j].unk10.g;
+            ft3->b0 = D_800E1D58[arg1]->unkC[j].unk10.b;
+            ft3->pad1 = D_800E1D58[arg1]->unkC[j].unk10.cd;
+            ft3->tpage = D_800E1D58[arg1]->unkC[j].unkE;
+            ft3->clut = D_800E1D58[arg1]->unkC[j].unkC;
+            *(u16 *)&ft3->u0 = D_800E1D58[arg1]->unkC[j].unk6;
+            *(u16 *)&ft3->u1 = D_800E1D58[arg1]->unkC[j].unk8;
+            *(u16 *)&ft3->u2 = D_800E1D58[arg1]->unkC[j].unkA;
+            ft3++;
+        }
+        ft4 = (POLY_FT4 *)ft3;
+        for (j = 0; j < D_800E1D58[arg1]->unk3C; j++) {
+            func_8004D6A4(ft4);
+            ft4->r0 = D_800E1D58[arg1]->unk10[j].unk14.r;
+            ft4->g0 = D_800E1D58[arg1]->unk10[j].unk14.g;
+            ft4->b0 = D_800E1D58[arg1]->unk10[j].unk14.b;
+            ft4->pad1 = D_800E1D58[arg1]->unk10[j].unk14.cd;
+            ft4->tpage = D_800E1D58[arg1]->unk10[j].unk12;
+            ft4->clut = D_800E1D58[arg1]->unk10[j].unk10;
+            *(u16 *)&ft4->u0 = D_800E1D58[arg1]->unk10[j].unk8;
+            *(u16 *)&ft4->u1 = D_800E1D58[arg1]->unk10[j].unkA;
+            *(u16 *)&ft4->u2 = D_800E1D58[arg1]->unk10[j].unkC;
+            *(u16 *)&ft4->u3 = D_800E1D58[arg1]->unk10[j].unkE;
+            ft4++;
+        }
+    }
+    D_800DDB00[arg0]->unk10 = 0;
+    D_800DDB00[arg0]->unk12 = 400;
+    D_800DDB00[arg0]->unk14 = 0;
+    D_800DDB00[arg0]->unk18 = 0;
+    D_800DDB00[arg0]->unk1A = 0;
+    D_800DDB00[arg0]->unk1C = 0;
+    D_800DDB00[arg0]->unk20 = 0x1000;
+    D_800DDB00[arg0]->unk24 = 0x1000;
+    D_800DDB00[arg0]->unk28 = 0x1000;
+    D_800DDB00[arg0]->unk50 = 0;
+    D_800DDB00[arg0]->field52 = 0;
+    return (u8 *)ft4;
+}
 u8 *func_800C1718(s32 arg0, s32 arg1, u8 *arg2) {
     LookupTarget *obj;
 
@@ -82,7 +211,7 @@ u8 *func_800C1718(s32 arg0, s32 arg1, u8 *arg2) {
     }
     obj = (LookupTarget *)arg2;
     D_800DDB00[arg0] = obj;
-    obj->unk0 = arg1;
+    obj->unk0.word = arg1;
     D_800DDB00[arg0]->unk60 = 0;
     D_800DDB00[arg0]->unk10 = 0;
     D_800DDB00[arg0]->unk12 = 400;
