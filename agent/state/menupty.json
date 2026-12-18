@@ -10,13 +10,14 @@
   "updated": "2026-12-17"
  },
  "asm/ovl/menupty/nonmatchings/menupty/func_801E7584": {
-  "attempts": 1,
+  "attempts": 2,
   "best_diff": 0,
   "model": "deepseek-v4.1-flash",
   "notes": [
-   "none"
+   "none",
+   "Allocates the party menu task with func_801E5F94 as tick callback and func_801E7318 as draw callback, recalculates party stats, sets the menu list/mode, and initializes the task state with availability masks, party and reserve member slots, and UI state before invoking func_801E5F94. For menu modes 1 and 29 it additionally calls func_801F5440, passes a task field at offset 0x26 to func_801F1DB0, and selects menu list 0x35 via func_801F1DBC."
   ],
-  "status": "stuck",
+  "status": "matched",
   "updated": "2026-12-17"
  }
 }

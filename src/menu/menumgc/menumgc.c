@@ -29,7 +29,7 @@ static s32 func_801E6CCC(s32 entityId);
 s32 func_801E5E74(s32 fromChar, s32 toChar);
 s32 func_801E5F5C(s32 charIdx, s32 spellId);
 s32 func_801E6058(s32 charIdx, s32 spellId);
-s32 func_801E626C(s32 charA, s32 charB, s32 slotA, s32 slotB);
+s32 func_801E626C(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 s32 func_801E64FC(s32 charIdx, s32 order);
 void func_801E66C0(MagicMenuCtx *ctx);
 void func_801E6810(MagicMenuCtx *ctx, s32 a1, s32 row);
@@ -457,7 +457,69 @@ s32 func_801E6058(s32 arg0, s32 arg1) {
     return currentHp < savedHp;
 }
 
-INCLUDE_ASM("asm/ovl/menumgc/nonmatchings/menumgc", func_801E626C);
+s32 func_801E626C(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
+    s32 spellA;
+    s32 spellB;
+    s32 qtyA;
+    s32 qtyB;
+    s32 junctionA;
+    s32 junctionB;
+    s32 savedHpA;
+    s32 savedHpB;
+    s32 temp;
+
+    savedHpA = g_gameState.chars[arg0].currentHp;
+    savedHpB = g_gameState.chars[arg1].currentHp;
+    spellA = g_gameState.chars[arg0].magic[arg2].magicId;
+    qtyA = g_gameState.chars[arg0].magic[arg2].quantity;
+    spellB = g_gameState.chars[arg1].magic[arg3].magicId;
+    qtyB = g_gameState.chars[arg1].magic[arg3].quantity;
+
+    junctionA = func_801E5C50(arg0, spellA);
+    junctionB = func_801E5C50(arg1, spellB);
+
+    func_801F78D8(arg0, spellA);
+    func_801F78D8(arg1, spellB);
+
+    if (spellA != spellB) {
+        temp = func_801E5CAC(arg1, spellA);
+        if (temp != 0) {
+            qtyA = temp + func_801E5CAC(arg0, spellA);
+            g_gameState.chars[arg1].magic[arg3].magicId = 0;
+            g_gameState.chars[arg1].magic[arg3].quantity = 0;
+            arg3 = func_801E5C00(arg1, spellA);
+        }
+        temp = func_801E5CAC(arg0, spellB);
+        if (temp != 0) {
+            qtyB = temp + func_801E5CAC(arg1, spellB);
+            g_gameState.chars[arg0].magic[arg2].magicId = 0;
+            g_gameState.chars[arg0].magic[arg2].quantity = 0;
+            arg2 = func_801E5C00(arg0, spellB);
+        }
+    }
+
+    g_gameState.chars[arg0].magic[arg2].magicId = spellB;
+    g_gameState.chars[arg0].magic[arg2].quantity = qtyB;
+    g_gameState.chars[arg1].magic[arg3].magicId = spellA;
+    g_gameState.chars[arg1].magic[arg3].quantity = qtyA;
+
+    if (junctionA >= 0) {
+        func_801F784C(arg0, spellB, junctionA);
+    }
+    if (junctionB >= 0) {
+        func_801F784C(arg1, spellA, junctionB);
+    }
+
+    func_801F5400(arg0);
+    func_801F5400(arg1);
+    func_801F7B10(arg0);
+    func_801F7B10(arg1);
+
+    if (g_gameState.chars[arg0].currentHp < savedHpA) {
+        return 1;
+    }
+    return g_gameState.chars[arg1].currentHp < savedHpB;
+}
 
 s32 func_801E64FC(s32 arg0, s32 arg1) {
     u8 buf[FUNC_801E64FC_UNK_64];

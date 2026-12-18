@@ -8,5 +8,15 @@
   ],
   "status": "stuck",
   "updated": "2026-12-17"
+ },
+ "asm/ovl/menutest/nonmatchings/menutest/func_801E5D74": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Advances the test menu state machine: it switches on the current state to poll input, update intensity and scroll, load question/header data, count correct answers, play sound commands, and transition between states. It finishes each call by updating the menu text brightness through func_801F1DB0, setTextBrightness and func_801F0948."
+  ],
+  "status": "matched",
+  "updated": "2026-12-17"
  }
 }
