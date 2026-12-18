@@ -112,6 +112,13 @@ typedef struct {
     /** 0x1E */ u16 unk1E;
 } func_800CF38C_scratch;
 
+typedef struct {
+    /** 0x00 */ u8 pad0[4];
+    /** 0x04 */ u16 unk4;
+    /** 0x06 */ u8 pad6[0x1B];
+    /** 0x21 */ u8 unk21;
+} func_800CF4F4_scratch;
+
 typedef union {
     u32 word;
     struct {
@@ -1060,7 +1067,48 @@ static DR_TWIN *func_800CF418(u32 *arg0, DR_TWIN *arg1, s32 arg2, s32 arg3) {
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object16", func_800CF4D4);
 
+#ifdef NON_MATCHING
+DR_MOVE *func_800CF4F4(u32 *arg0, DR_MOVE *arg1, s32 arg2, s32 arg3) {
+    func_800CF4F4_scratch *spad;
+    s32 i;
+    s32 dstX;
+    s32 srcX;
+    s32 dstY;
+
+    spad = (func_800CF4F4_scratch *)getScratchAddr(0xE4);
+    if (spad->unk21 != 0) {
+        return arg1;
+    }
+    dstX = (spad->unk4 + arg2 + 0xDA) & 0xFFFF;
+    srcX = arg2;
+    dstY = 0xAB;
+    for (i = 0; i < 3; i++) {
+        setlen(arg1, arg3 > 0 ? 5 : 0);
+        arg1->code[0] = 0x01000000;
+        arg1->code[1] = 0x80000000;
+        arg1->code[2] = (srcX & 0xFFFF) | (0xD8 << 16);
+        arg1->code[3] = dstX | (dstY << 16);
+        arg1->code[4] = (arg3 & 0xFFFF) | (8 << 16);
+        addPrimFast(arg0 - 1, arg1);
+        arg1++;
+        srcX += 0x60;
+        dstY += 8;
+        setlen(arg1, arg3 > 0 ? 5 : 0);
+        arg1->code[0] = 0x01000000;
+        arg1->code[1] = 0x80000000;
+        arg1->code[2] = (srcX & 0xFFFF) | (0xD8 << 16);
+        arg1->code[3] = dstX | (dstY << 16);
+        arg1->code[4] = (arg3 & 0xFFFF) | (7 << 16);
+        addPrimFast(arg0 - 1, arg1);
+        arg1++;
+        srcX += 0x60;
+        dstY += 7;
+    }
+    return arg1;
+}
+#else
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object16", func_800CF4F4);
+#endif
 
 #ifdef NON_MATCHING
 void func_800CF630(void) {

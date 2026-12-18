@@ -10,11 +10,21 @@
   "updated": "2026-12-17"
  },
  "asm/ovl/world/nonmatchings/we_object1/func_8009A954": {
-  "attempts": 1,
+  "attempts": 3,
   "best_diff": 8,
+  "model": "fable",
+  "notes": [
+   "The only mismatch is instruction scheduling in the D_800E8094/D_800C9FEC block: the target hoists that load and its address setup above the D_800C96FC/D_800C96C8 stores, while the C keeps it at its source position. Moving the statement, introducing temporaries, swapping operands and using pointer-typed declarations did not remove it; the guarded NON_MATCHING C is complete and equiv.py agrees 200/200 trials.",
+   "Only the scheduling of the D_800E8094 load differs: the target hoists it and its add two statements up (above the D_800C96F8/D_800C96FC stores), the C keeps it next to the D_800C9FEC store. A pointer or offset local at four positions and three ways of writing the last three assignments gave 8, 11 or 33; none went below 8."
+  ],
+  "status": "stuck",
+  "updated": "2026-12-17"
+ },
+ "asm/ovl/world/nonmatchings/we_object1/func_8009AEE4": {
+  "attempts": 1,
   "model": "deepseek-v4.1-flash",
   "notes": [
-   "The only mismatch is instruction scheduling in the D_800E8094/D_800C9FEC block: the target hoists that load and its address setup above the D_800C96FC/D_800C96C8 stores, while the C keeps it at its source position. Moving the statement, introducing temporaries, swapping operands and using pointer-typed declarations did not remove it; the guarded NON_MATCHING C is complete and equiv.py agrees 200/200 trials."
+   "out of time before round 3"
   ],
   "status": "stuck",
   "updated": "2026-12-17"
@@ -193,13 +203,16 @@
   "updated": "2026-12-16"
  },
  "asm/ovl/world/nonmatchings/we_object6/func_800AF004": {
-  "attempts": 1,
-  "best_diff": 45,
-  "model": "deepseek-v4.1-flash",
+  "attempts": 4,
+  "best_diff": 0,
+  "model": "fable",
   "notes": [
-   "The C in the guarded NON_MATCHING block is complete and compiles/links; 45 instructions still differ, mostly branch-target offsets and instruction scheduling around loop exits and the result assignment. equiv.py agrees but reports weak evidence: \"weak src/world/we_object6.c func_800AF004: 61/61 trials agree (139 skipped: the original faulted or hit the step limit), 2 paths, 64% of the original's instructions ran, 64% in 5 or more trials\"."
+   "The C in the guarded NON_MATCHING block is complete and compiles/links; 45 instructions still differ, mostly branch-target offsets and instruction scheduling around loop exits and the result assignment. equiv.py agrees but reports weak evidence: \"weak src/world/we_object6.c func_800AF004: 61/61 trials agree (139 skipped: the original faulted or hit the step limit), 2 paths, 64% of the original's instructions ran, 64% in 5 or more trials\".",
+   "The best draft in permuter/func_800AF004/base.c still differs in 7 instructions: the four loop-invariant constant loads are scheduled before the initial pointer setup, and the outer-loop offset load uses v0 instead of a0. The guarded C in src uses breaks instead of gotos to clear the lint warning (40 instructions differ); equiv.py agrees 61/61 but reports weak evidence: \"weak src/world/we_object6.c func_800AF004: 61/61 trials agree (139 skipped: the original faulted or hit the step limit), 2 paths, 64% of the original's instructions ran, 64% in 5 or more trials\".",
+   "Matched, and `make verify-world` reports MATCH with 0 warnings in we_object6.c. Review points 1 to 5 are fixed; point 6 is only partly fixed: the odd nesting is gone, but `result = p; goto done;` stays (with a comment) because `return result` there was tried and leaves 37 instructions different, since gcc drops the `result = p` assignment and returns `p` directly.",
+   "Fable's byte match from batch 2 failed review on small points (an out-of-bounds one-element array view over the offset table, a dead loop condition with no comment). The orchestrator replaced the view with a u32 pointer and commented the condition and the goto; still matches. commit 060390a."
   ],
-  "status": "stuck",
+  "status": "matched",
   "updated": "2026-12-17"
  },
  "asm/ovl/world/nonmatchings/we_object6/func_800B01A0": {
@@ -301,6 +314,35 @@
   "status": "matched",
   "updated": "2026-12-17"
  },
+ "asm/ovl/world/nonmatchings/we_object7/func_800B6034": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Computes an output position vector for a keyframe node and actor record: short-circuits for node mode bytes 5 and 6, otherwise selects two track entries and a target track entry from the actor record, transforms the node offset with the GTE (or copies it directly for higher modes), adds it to the target track's position, and applies a Y override for mode bytes 12..16."
+  ],
+  "status": "matched",
+  "updated": "2026-12-17"
+ },
+ "asm/ovl/world/nonmatchings/we_object7/func_800B63C0": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Computes a world-space position for a KeyframeNode and actor: it copies unk14/unk18/unk1C directly for kind 5, applies a GTE rotation to a camera-difference vector for kind 6, and otherwise resolves an entry from the actor's TrackEntry array, optionally rotating the position difference with func_800BE578 and adding the result to the selected entry's position. For range 12..16 it also copies the source vy back to the output."
+  ],
+  "status": "matched",
+  "updated": "2026-12-17"
+ },
+ "asm/ovl/world/nonmatchings/we_object7/func_800B674C": {
+  "attempts": 1,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "out of time before round 3"
+  ],
+  "status": "stuck",
+  "updated": "2026-12-17"
+ },
  "asm/ovl/world/nonmatchings/we_object7/func_800B7240": {
   "attempts": 1,
   "best_diff": 0,
@@ -312,12 +354,14 @@
   "updated": "2026-12-16"
  },
  "asm/ovl/world/nonmatchings/we_object7/func_800B83B4": {
-  "attempts": 1,
+  "attempts": 2,
+  "best_diff": 0,
   "model": "deepseek-v4.1-flash",
   "notes": [
-   "out of time before round 3"
+   "out of time before round 3",
+   "Loops over two bytes in the world obj-list buffer and, for each nonzero one, clears the corresponding state with func_8009D840 and looks up a 12-byte record in the D_800C96FC table. It copies the record's position and rotation fields into the D_800DBFB8 slot matching the record's marker, and for marker type 0x30 it copies first into the slot marked 0x40 and then into the slot marked 0x41."
   ],
-  "status": "stuck",
+  "status": "matched",
   "updated": "2026-12-17"
  },
  "asm/ovl/world/nonmatchings/we_object7/func_800B881C": {
@@ -357,6 +401,16 @@
    "Checks the currently active world slot against a distance threshold using the GTE square distance from the camera scratch vector and returns 1 with an output halfword set to 0x2C8 when within range; otherwise, in state 0 it picks a randomized world cell from the current vector, resolves its glyph through worldPosToCell and glyphAt, and if the glyph type is 8 copies its position into the slot and advances a state counter. In subsequent states it advances a shared frame counter, calls func_800AB2D4 to spawn particles at the slot position during states 1 and 3, and clears the active descriptor once the final state timer expires."
   ],
   "status": "matched",
+  "updated": "2026-12-17"
+ },
+ "asm/ovl/world/nonmatchings/we_object9/func_800BA870": {
+  "attempts": 1,
+  "best_diff": 153,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "for a person: blocked in round 2: The complete equivalent C is in permuter/func_800BA870/base.c and uses gte_stsz3 (present in port/include/port_gte.h) to read SZ1..SZ3, but the PS1 SDK header include/psxsdk/libgte.h lacks gte_stsz3/gte_stsz3c. Defining it in the .c is inline asm (lint error) and adding it to include/psxsdk/ is forbidden, so the PS1 NON_MATCHING build and equiv.py cannot compile a rule-compliant C version; a person needs to add the missing Psy-Q macro to the SDK header."
+  ],
+  "status": "skipped",
   "updated": "2026-12-17"
  },
  "asm/ovl/world/nonmatchings/we_object9/func_800BB150": {

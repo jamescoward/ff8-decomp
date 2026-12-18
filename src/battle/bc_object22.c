@@ -238,7 +238,7 @@ void func_800E1640(u32 *arg0, u32 *arg1, TSPRT *arg2, s32 arg3) {
     spad->unk44 = buf[4];
     prim = func_800CEDF8(arg0, prim, 0x12A, 0xB7);
     spad->unk46 = 0;
-    func_800CF4F4(arg1, prim, 0x26, 0x3A);
+    func_800CF4F4(arg1, (DR_MOVE *)prim, 0x26, 0x3A);
 }
 #else
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object22", func_800E1640);

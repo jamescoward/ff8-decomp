@@ -32,7 +32,7 @@ extern s32 func_800B01A0(s16 viewY, s16 viewX, VECTOR *pos, SVECTOR *screenOut,
 
 extern void func_800ACDC4(GlyphHeader *p, BattleSceneCtx *ctx, WorldPrimBank *pools);
 
-extern ScriptOp *func_800AF004(u8 *base, s32 flag);
+extern ScriptOp *func_800AF004(u8 *arg0, s32 arg1);
 
 extern s32 func_800B21EC(WorldSpriteRec *rec, s32 mode, s32 c, s32 d);
 

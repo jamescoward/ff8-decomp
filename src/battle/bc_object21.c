@@ -20,6 +20,7 @@
 #include "ui/text.h"
 #include "btl_anim.h"
 #include "btl_anim_packet.h"
+#include "battle_results/number.h"
 
 extern u8 D_80103180[];
 extern u8 D_80103182[];
@@ -100,6 +101,12 @@ typedef struct {
         } half;
     } unk1C;
 } func_800DF16C_scratch;
+
+typedef struct {
+    /** 0x00 */ u8 pad00[0x34];
+    /** 0x34 */ s16 unk34;
+    /** 0x36 */ s16 unk36;
+} func_800E0084_scratch;
 
 typedef struct {
     /** 0x00 */ u8 pad00[0x34];
@@ -1034,7 +1041,37 @@ TSPRT *func_800DFF80(u32 *arg0, TSPRT *arg1, void *arg2, s32 arg3) {
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object21", func_800DFF80);
 #endif
 
+#ifdef NON_MATCHING
+TSPRT *func_800E0084(u32 *arg0, TSPRT *arg1, void *arg2, s32 arg3) {
+    func_800E0084_scratch *spad;
+    func_800E0370_arg0 *obj;
+    BattleCommandArgument *entry;
+    s16 spadX;
+    s16 spadY;
+    s32 x;
+    s32 y;
+    s32 color;
+
+    spad = (func_800E0084_scratch *)getScratchAddr(0xE4);
+    obj = arg2;
+    spadX = spad->unk34;
+    spadY = spad->unk36;
+    entry = &obj->unk00(obj->unk1B)[arg3];
+    x = spadX + 0xA;
+    y = spadY + 7 + arg3 % 4 * 13;
+    color = 7;
+    if (entry->flags & BTL_CMD_ARG_UNAVAILABLE) {
+        color = 1;
+    }
+    if (!(entry->flags & BTL_CMD_ARG_EMPTY)) {
+        arg1 = func_800CEE34(arg0, arg1, x, y, obj->unk04(entry->id), color);
+        return drawNumber((P_TAG *)arg0, (SPRT *)arg1, (y << 16) | ((spadX + 0x8E) & 0xFFFF), entry->count, 0x64808080, color);
+    }
+    return arg1;
+}
+#else
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object21", func_800E0084);
+#endif
 
 #ifdef NON_MATCHING
 TSPRT *func_800E01C8(void *arg0, TSPRT *arg1) {
