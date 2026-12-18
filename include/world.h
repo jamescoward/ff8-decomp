@@ -585,10 +585,15 @@ typedef struct {
 typedef struct {
     /** 0x00 */ VECTOR pos;
     /** 0x10 */ SVECTOR screen;
-    /** 0x18 */ s16 unk18;
-    /** 0x1A */ s16 yaw;
-    /** 0x1C */ s16 pitch;
-    /** 0x1E */ u8 pad1E[0x02];
+    /** 0x18 */ union {
+        SVECTOR sv;
+        struct {
+            /** 0x18 */ s16 unk18;
+            /** 0x1A */ s16 yaw;
+            /** 0x1C */ s16 pitch;
+            /** 0x1E */ u8 pad1E[0x02];
+        } half;
+    } unk18;
     /** 0x20 */ s32 unk20;
     /** 0x24 */ s32 unk24;
     /** 0x28 */ u16 unk28;

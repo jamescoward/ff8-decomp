@@ -12,6 +12,11 @@
 #include "world/we_object1.h"
 #include "world/we_object9.h"
 
+// An eighth of a turn, in the 4096-per-turn angle units of the GTE.
+#define FUNC_800BE040_ANGLE_OFFSET 0x200
+// Midpoint of the 0 to 255 random value from func_8009CC3C.
+#define FUNC_800BE040_RANDOM_MID 128
+
 
 
 
@@ -463,7 +468,21 @@ void func_800BDDC4(SlotEntry *input, s32 arg1) {
 
 INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object10", func_800BDEF4);
 
-INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object10", func_800BE040);
+void func_800BE040(void) {
+    VECTOR pos;
+    SVECTOR angles;
+    s32 r;
+
+    pos = D_800DD6A8[0].unk18[1].pos;
+    angles = D_800DD6A8[0].unk18[1].unk18.sv;
+    r = func_8009CC3C();
+    angles.vy += FUNC_800BE040_ANGLE_OFFSET + (r - FUNC_800BE040_RANDOM_MID) * 4;
+    func_800AC0A0(0, &pos, &angles, 3);
+    angles = D_800DD6A8[0].unk18[1].unk18.sv;
+    r = func_8009CC3C();
+    angles.vy -= FUNC_800BE040_ANGLE_OFFSET + (r - FUNC_800BE040_RANDOM_MID) * 4;
+    func_800AC0A0(0, &pos, &angles, 3);
+}
 
 
 /**
