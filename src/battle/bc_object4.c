@@ -82,7 +82,7 @@ s32 func_800A62FC(void) {
  *
  * @param a0 Value to store at D_800EEBC8.
  */
-void func_800A6310(u8 arg0) {
+void func_800A6310(u16 arg0) {
     s32 i;
     BattleEntry* entry;
     SubEntry* subEntry;

@@ -36,10 +36,10 @@ typedef struct {
     } unk8;
 } D_800F1AB0_Type;
 
+extern MATRIX D_800F1A70;
 extern D_800F1AB0_Type D_800F1AB0[];
 extern s32 D_800F1B70;
 extern s32 D_800F1B74;
-extern u8 D_800F1B7C[];
 extern s32 D_800F1B78;
 extern s32 D_800F1B80;
 extern s16 D_800F1AA0[];
@@ -398,7 +398,58 @@ void func_800C3014(func_800C3418_arg0 *arg0, MATRIX *arg1, func_800BB1B4_arg1 *a
     func_800BC420(&arg0->unkC->unk060);
 }
 
+#ifdef NON_MATCHING
+s32 func_800C3104(func_800C3418_arg0 *arg0) {
+    func_800C3418_buf *buf = func_800B3698(sizeof(func_800C3418_buf));
+    EffectSkeleton *skeleton = arg0->unkC->unk060.mesh->skeleton;
+    EffectJoint *joints = skeleton->joints;
+    EffectJoint *joint;
+    EffectJoint *parent;
+    MATRIX *m;
+    s32 i;
+    u8 count;
+
+    switch (arg0->unk12) {
+    case 0:
+        arg0->unkC->unk07C &= ~(1 << arg0->unk10);
+        arg0->unk13 = 0;
+        arg0->unk12++;
+        D_800F1A70 = joints[arg0->unk11].mtx;
+        /* fallthrough */
+    case 1:
+        joints[arg0->unk11].mtx = D_800F1A70;
+        for (i = arg0->unk11 + 1; i < skeleton->count; i++) {
+            joint = &joints[i];
+            RotMatrixYXZ(&joint->unk004, &buf->unk0);
+            parent = &joints[joint->unk000];
+            buf->unk0.t[0] = 0;
+            buf->unk0.t[1] = 0;
+            buf->unk0.t[2] = parent->unk002;
+            CompMatrix(&parent->mtx, &buf->unk0, &joint->mtx);
+        }
+        CompMatrix(&D_800F02C8, &arg0->unkC->mtx, &buf->unk0);
+        func_800C3014(arg0, &buf->unk0, &buf->unk20, (arg0->unk13 << 12) / 15);
+        if (!(D_800EEC5C & BATTLE_STATE_UNK001)) {
+            m = &D_800F1A70;
+            RotMatrixX(arg0->unk20, m);
+            m->t[0] += arg0->unk14.vx;
+            m->t[1] += arg0->unk14.vy;
+            m->t[2] += arg0->unk14.vz;
+            arg0->unk14.vx -= arg0->unk14.vx >> 3;
+            arg0->unk14.vy -= arg0->unk14.vy >> 3;
+            arg0->unk14.vz -= arg0->unk14.vz >> 3;
+            arg0->unk14.vy += 100;
+        }
+        break;
+    }
+    func_800B36B8(sizeof(func_800C3418_buf));
+    count = arg0->unk13 + 1;
+    arg0->unk13 = count;
+    return (count >= 15) << 1;
+}
+#else
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object13", func_800C3104);
+#endif
 
 s32 func_800C3418(func_800C3418_arg0 *arg0) {
     func_800C3418_buf *buf = func_800B3698(sizeof(func_800C3418_buf));
@@ -1243,7 +1294,7 @@ s32 func_800C4968(s32 a0) {
 void func_800C49A8(s32 a0, u8 *a1) {
     u8 *result;
     sndCmdE2(a0);
-    sndUploadSampleBank(a0, *(u8 *)D_800F1B7C);
+    sndUploadSampleBank(a0, D_800F1B7C);
     result = func_800B2C58(func_800C4968);
     *(u8 **)(result + 0x14) = a1;
     *a1 = 0;

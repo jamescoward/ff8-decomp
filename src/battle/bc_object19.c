@@ -62,13 +62,6 @@ typedef struct {
     /** 0x24 */ func_800D706C_arg0 *unk24;
 } func_800D71DC_arg0;
 
-typedef struct {
-    /** 0x00 */ u8 unk0;
-    /** 0x01 */ u8 unk1;
-    /** 0x02 */ u8 unk2;
-    /** 0x03 */ u8 unk3;
-} func_800D85B4_arg2;
-
 TSPRT *func_800D6BAC(u32 *arg0, TSPRT *arg1, void *arg2, s32 arg3);
 TSPRT *func_800D8B4C(u32 *arg0, TSPRT *arg1, void *arg2, s32 arg3);
 TSPRT *func_800D6D80(u32 *arg0, TSPRT *arg1);
@@ -77,6 +70,7 @@ static void func_800D7110(func_800D7110_arg0 *arg0);
 static void func_800D72C8(void);
 static TSPRT *func_800D87E8(u32 *arg0, TSPRT *arg1);
 static TSPRT *func_800D8D7C(u32 *arg0, TSPRT *arg1);
+static TSPRT *func_800D87B8(u32 *arg0, TSPRT *arg1);
 static void func_800D6FA8(s32 arg0);
 
 typedef struct {
@@ -217,18 +211,37 @@ typedef struct {
     /** 0x3A */ s16 unk3A;
 } func_800D8D7C_scratch;
 
+typedef struct {
+    /** 0x00 */ u8 pad00[0x21];
+    /** 0x21 */ u8 unk21;
+    /** 0x22 */ u8 pad22;
+    /** 0x23 */ u8 unk23;
+    /** 0x24 */ u8 pad24[4];
+    /** 0x28 */ u8 unk28;
+    /** 0x29 */ u8 pad29;
+    /** 0x2A */ u8 unk2A;
+    /** 0x2B */ u8 pad2B[4];
+    /** 0x2F */ u8 unk2F;
+    /** 0x30 */ s16 unk30;
+    /** 0x32 */ s16 unk32;
+    /** 0x34 */ s16 unk34;
+    /** 0x36 */ s16 unk36;
+    /** 0x38 */ s16 unk38;
+    /** 0x3A */ s16 unk3A;
+} func_800D87E8_scratch;
+
 void func_800D6AF4(s32 a0, s32 a1, s32 a2, BattleCommandArgument *(*a3)(s32)) {
     D_801032A0_Struct *obj;
     func_800D6AF4_scratch *spad;
 
     obj = &D_801032A0;
     func_800DA3F0(a0, a1, 3, a2, 1, a3);
-    obj->unk23 = func_800D6AEC(a0);
+    obj->unk20.b.unk23 = func_800D6AEC(a0);
     func_800D5C28(2, func_800D90B4, func_800D69BC, func_800DC0CC);
     spad = (func_800D6AF4_scratch *)getScratchAddr(0xE4);
     spad->unk34.half[0] = 26;
     spad->unk34.half[1] = 152;
-    spad->unk34.half[2] = obj->unk23;
+    spad->unk34.half[2] = obj->unk20.b.unk23;
     spad->unk34.half[3] = 64;
     func_800DA3C0(&spad->unk34.unkC);
     func_800D90B4();
@@ -296,23 +309,23 @@ TSPRT *func_800D6D80(u32 *arg0, TSPRT *arg1) {
 
     obj = &D_801032A0;
     spad = (func_800D6D80_scratch *)getScratchAddr(0xE4);
-    if (spad->unk21 != 0 && obj->unk18 < 0) {
-        obj->unk18 = 0;
+    if (spad->unk21 != 0 && obj->unk18.sv < 0) {
+        obj->unk18.sv = 0;
     }
-    if (obj->unk18 != 0) {
+    if (obj->unk18.sv != 0) {
         arg1 = func_800DBCBC(arg0, arg1);
         spad->unk34 = 26;
         spad->unk36 = 152;
         spad->unk38 = 150;
         spad->unk3A = 64;
-        count = obj->unk18;
+        count = obj->unk18.sv;
         if (count < 0) {
             count = -count;
         }
         spad->unk30 = count;
-        spad->unk32 = obj->unk28;
+        spad->unk32 = obj->unk28.uv.unk28;
         spad->unk2F = 4;
-        spad->unk2A = obj->unk21;
+        spad->unk2A = obj->unk20.b.unk21;
         if (obj->unk30 != 0) {
             arg1 = func_800DEC6C(arg0, arg1, D_80103308.unk28, D_80103308.unk26);
         }
@@ -502,14 +515,16 @@ INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object19", func_800D71DC);
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object19", func_800D72C8);
 
 #ifdef NON_MATCHING
-TSPRT *func_800D85B4(u32 *arg0, TSPRT *arg1, func_800D85B4_arg2 *arg2, s32 arg3) {
+TSPRT *func_800D85B4(u32 *arg0, TSPRT *arg1, void *arg2, s32 arg3) {
     func_800D85B4_scratch *spad;
+    func_800D85B4_arg2 *entries;
     func_800D85B4_arg2 *entry;
     u8 *name;
     s32 x;
     s32 y;
 
-    entry = &arg2[arg3];
+    entries = arg2;
+    entry = &entries[arg3];
     if (entry->unk0 == 0) {
         return arg1;
     }
@@ -524,14 +539,16 @@ INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object19", func_800D85B4);
 #endif
 
 #ifdef NON_MATCHING
-TSPRT *func_800D868C(u32 *arg0, TSPRT *arg1, func_800D85B4_arg2 *arg2, s32 arg3) {
+TSPRT *func_800D868C(u32 *arg0, TSPRT *arg1, void *arg2, s32 arg3) {
     func_800D868C_scratch *spad;
+    func_800D85B4_arg2 *entries;
     func_800D85B4_arg2 *entry;
     u8 *name;
     s32 x;
     s32 y;
 
-    entry = &arg2[arg3];
+    entries = arg2;
+    entry = &entries[arg3];
     if (entry->unk0 == 0) {
         return arg1;
     }
@@ -558,7 +575,84 @@ INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object19", func_800D868C);
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object19", func_800D87B8);
 
+#ifdef NON_MATCHING
+static TSPRT *func_800D87E8(u32 *arg0, TSPRT *arg1) {
+    func_800D87E8_scratch *spad;
+    u8 *str;
+    s32 width;
+    s32 x;
+    s32 count;
+
+    spad = (func_800D87E8_scratch *)getScratchAddr(0xE4);
+    arg1 = func_800DBCBC(arg0, arg1);
+    if (D_801032A0.unk1B != 0) {
+        switch (D_801032A0.unk1A) {
+        case 1:
+            str = func_800B00A8();
+            break;
+        case 3:
+            str = getMenuString(0x34);
+            break;
+        default:
+            str = func_800B00C8();
+            break;
+        }
+        width = getTextWidth(str);
+        x = (304 - width) / 2;
+        spad->unk34 = x;
+        spad->unk38 = width + 16;
+        spad->unk3A = 30;
+        spad->unk23 = 8;
+        spad->unk36 = 93;
+        arg1 = func_800CEE34(arg0, arg1, x + 8, 102, str, 7);
+        arg1 = func_800CF1C0(arg0, arg1, 0x1000, 86);
+    }
+    spad->unk28 = 0;
+    spad->unk2A = 0;
+    spad->unk32 = 0;
+    count = D_801032A0.unk20.sv.unk22;
+    if (count != 0) {
+        if (spad->unk21 != 0 && count < 0) {
+            D_801032A0.unk20.sv.unk22 = 0;
+            count = 0;
+        }
+        if (count < 0) {
+            count = -count;
+        }
+        if (count != 0) {
+            spad->unk34 = D_801032A0.unk14;
+            spad->unk36 = D_801032A0.unk15;
+            spad->unk38 = D_801032A0.unk16;
+            spad->unk30 = count;
+            spad->unk3A = D_801032A0.unk17;
+            spad->unk2F = D_801032A0.unk18.b >> 4;
+            arg1 = func_800DED4C(arg0, arg1, D_801032A0.unk28.ptr, func_800D85B4, func_800D87B8);
+        }
+    }
+    count = D_801032A0.unk20.sv.unk20;
+    if (count != 0) {
+        if (spad->unk21 != 0 && count < 0) {
+            D_801032A0.unk20.sv.unk20 = 0;
+            count = 0;
+        }
+        if (count < 0) {
+            count = -count;
+        }
+        if (count != 0) {
+            spad->unk34 = D_801032A0.unk0C.unk4;
+            spad->unk36 = D_801032A0.unk0C.unk5;
+            spad->unk38 = D_801032A0.unk0C.unk7;
+            spad->unk30 = count;
+            spad->unk3A = D_801032A0.unk0C.unk6;
+            spad->unk2F = D_801032A0.unk18.b & 0xF;
+            arg1 = func_800DED4C(arg0, arg1, D_801032A0.unk24.ptr, func_800D868C, func_800D87B8);
+        }
+    }
+    return func_800CF2D0(arg0, arg1);
+}
+#else
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object19", func_800D87E8);
+#endif
 
 /**
  * @brief Set bit 14 (0x4000) of the scratchpad control halfword at 0x1F8003AE.
@@ -691,23 +785,23 @@ static TSPRT *func_800D8D7C(u32 *arg0, TSPRT *arg1) {
 
     obj = &D_801032A0;
     spad = (func_800D8D7C_scratch *)getScratchAddr(0xE4);
-    if (spad->unk21 != 0 && obj->unk18 < 0) {
-        obj->unk18 = 0;
+    if (spad->unk21 != 0 && obj->unk18.sv < 0) {
+        obj->unk18.sv = 0;
     }
-    if (obj->unk18 != 0) {
+    if (obj->unk18.sv != 0) {
         arg1 = func_800DBCBC(arg0, arg1);
         spad->unk34 = 26;
         spad->unk36 = 152;
         spad->unk38 = 124;
         spad->unk3A = 64;
-        count = obj->unk18;
+        count = obj->unk18.sv;
         if (count < 0) {
             count = -count;
         }
         spad->unk30 = count;
-        spad->unk32 = obj->unk28;
+        spad->unk32 = obj->unk28.uv.unk28;
         spad->unk2F = 4;
-        spad->unk2A = obj->unk21;
+        spad->unk2A = obj->unk20.b.unk21;
         if (obj->unk30 != 0) {
             arg1 = func_800DEC6C(arg0, arg1, D_80103308.unk28, D_80103308.unk26);
         }
@@ -752,11 +846,11 @@ INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object19", func_800D8EAC);
 void func_800D8F54(void) {
     D_801032A0_Struct *base = &D_801032A0;
     s32 i = 0;
-    if (base->unk24 != 0) {
+    if (base->unk24.b.unk24 != 0) {
         do {
             base->unk34[i] = 0;
             i++;
-        } while (i < base->unk24);
+        } while (i < base->unk24.b.unk24);
     }
 }
 

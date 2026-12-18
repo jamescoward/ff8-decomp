@@ -58,6 +58,46 @@
   "status": "skipped",
   "updated": "2026-12-18"
  },
+ "asm/ovl/world/nonmatchings/we_object10/func_800BDEF4": {
+  "attempts": 2,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "It makes a threshold from how far input->position.vy is below D_800C97F4 (capped at 0), plus 0x80 or 0xE0 depending on arg2, plus twice D_800C4D4C. If a func_8009CC3C random value is below that threshold, it spawns one particle of kind 0xA (arg1 == 0) or 0xB at the entry's position with y set to D_800C97F4, with input->vec's vy jittered by (rand - 128) * 16 and both jitter flags set. It then builds a mirrored angle that is never used. func_800BB4E8 calls it for vehicle 50 (VEHICLE_BALAMB_GARDEN) when the command type is 0xA-0xB or 0x1E-0x22, and ignores the return value."
+  ],
+  "status": "matched",
+  "updated": "2026-12-18"
+ },
+ "asm/ovl/world/nonmatchings/we_object10/func_800BE040": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Snapshots the position and three-halfword angle vector of the second TrackEntry linked from the first ActorRecord in D_800DD6A8, then emits two marker-0 particles via func_800AC0A0 with the angle vector's vy offset by +0x200 and -0x200 respectively plus random jitter derived from func_8009CC3C."
+  ],
+  "status": "matched",
+  "updated": "2026-12-18"
+ },
+ "asm/ovl/world/nonmatchings/we_object10/func_800BE284": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Builds a rotation matrix from the slot's vec angles with vz negated, then for each of two 8-byte entries at D_800C5D9C reloads that matrix, copies the slot position with y lowered by 0x92 as the GTE translation vector, transforms the entry through mvmva, and emits it through func_800AC0A0 with marker 0xC when D_800C4D4C is non-zero and always with marker 0xD."
+  ],
+  "status": "matched",
+  "updated": "2026-12-18"
+ },
+ "asm/ovl/world/nonmatchings/we_object10/func_800BE3D0": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "It builds a pitch/yaw angle pair from the horizontal difference between a vector at offset 0x1C of its second argument and three halfwords at offset 0x1C of its first argument, and lowers the first argument's position by 200 units. It then calls func_800AC0A0 with type 0x15, that lowered position, the computed angles, and flags 0; func_800BB4E8 calls it when slot D_800C4D78 has marker 0x5D."
+  ],
+  "status": "matched",
+  "updated": "2026-12-18"
+ },
  "asm/ovl/world/nonmatchings/we_object10/func_800BEC60": {
   "attempts": 1,
   "best_diff": 0,
@@ -69,13 +109,15 @@
   "updated": "2026-12-16"
  },
  "asm/ovl/world/nonmatchings/we_object10/func_800BF024": {
-  "attempts": 1,
-  "model": "deepseek-v4.1-flash",
+  "attempts": 3,
+  "best_diff": 272,
+  "model": "opus",
   "notes": [
-   "out of time before round 3"
+   "out of time before round 3",
+   "Looks up three vertices of the descriptor's triangle in the vertex array at `end`, using the descriptor's first three bytes as indices. It uses GTE outer products to test whether `point` lies inside that triangle in the X/Z plane, and returns 0 if it doesn't. Otherwise it works out the plane's height at the point (or uses v2's Y when the triangle is edge-on), subtracts the GTE translation Y when D_800D24A0 is non-NULL, writes the result to out->word and returns 1."
   ],
-  "status": "stuck",
-  "updated": "2026-12-16"
+  "status": "nonmatching",
+  "updated": "2026-12-18"
  },
  "asm/ovl/world/nonmatchings/we_object10/func_800BF20C": {
   "attempts": 1,
@@ -107,13 +149,16 @@
   "updated": "2026-12-17"
  },
  "asm/ovl/world/nonmatchings/we_object11/func_800BFBFC": {
-  "attempts": 1,
+  "attempts": 3,
+  "best_diff": 44,
   "model": "deepseek-v4.1-flash",
   "notes": [
-   "out of time before round 3"
+   "out of time before round 3",
+   "The per-vertex compare/flag sequence matches, but GCC's register allocation, scheduling of the three loads/stores, and loop branch layout still differ; I stopped after trying pointer and index forms with separate comparison temporaries. The C is in the guarded NON_MATCHING block and equiv.py reports 75/75 trials agree across 9 paths.",
+   "The loop compare/branch layout, register allocation, and scheduling of the three loads/stores still differ; the closest variant had 44 instructions differing. The complete C in the guarded NON_MATCHING block agrees with the original in 155/155 equilibration trials across 11 paths, covering 100% of the original instructions."
   ],
   "status": "stuck",
-  "updated": "2026-12-16"
+  "updated": "2026-12-18"
  },
  "asm/ovl/world/nonmatchings/we_object11/func_800BFFEC": {
   "attempts": 2,
@@ -134,6 +179,36 @@
   ],
   "status": "matched",
   "updated": "2026-12-16"
+ },
+ "asm/ovl/world/nonmatchings/we_object11/func_800C0CA4": {
+  "attempts": 2,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "If slot arg0 of the 64-entry pointer table D_800E1D58 is already taken, it returns NULL. Otherwise it puts the current pool pointer (arg2) in that slot as a record, clears the record's pointer at 0x44, and returns what func_800C02D8(arg1, 0x11, arg0, arg0) returns: the pool pointer after that call has used it. Its only caller is func_800C2C00."
+  ],
+  "status": "matched",
+  "updated": "2026-12-18"
+ },
+ "asm/ovl/world/nonmatchings/we_object11/func_800C0D00": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Claims slot arg0 of D_800DDB00 for the D_800E1D58[arg1] record, unless that slot is already taken. It sets the slot's state fields, copies the record's 64-byte entries (unk2C + 1 of them) just past the slot, and lays out a u16 array plus two buffers of primitives (G3, G4, FT3, FT4) whose colours, texture coordinates, CLUT and tpage come from the record's four tables. It returns the pool pointer just past what it used. It does the same job as the field overlay's model-slot setup in fe_object1b.c, except it doesn't call SetSemiTrans, and its zeroing loop writes only element 0 of unk80."
+  ],
+  "status": "matched",
+  "updated": "2026-12-18"
+ },
+ "asm/ovl/world/nonmatchings/we_object11/func_800C1718": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "If the lookup table slot indexed by the first argument is empty, it stores the third pointer there, writes the second argument into the object's first word, clears several fields, sets a halfword at 0x12 to 0x190 and three words at 0x20 through 0x28 to 0x1000, then returns the pointer advanced by 0x98; otherwise it returns NULL. The world object loader calls it with a slot index, a signed type byte, and the current pool pointer."
+  ],
+  "status": "matched",
+  "updated": "2026-12-18"
  },
  "asm/ovl/world/nonmatchings/we_object11/func_800C2C00": {
   "attempts": 2,
@@ -182,14 +257,15 @@
   "updated": "2026-11-29"
  },
  "asm/ovl/world/nonmatchings/we_object13/func_800C4480": {
-  "attempts": 2,
-  "best_diff": 5,
+  "attempts": 3,
+  "best_diff": 0,
   "model": "deepseek-v4.1-flash",
   "notes": [
-   "out of time before round 2"
+   "out of time before round 2",
+   "Initializes the CD streaming controller state from the start sequence, block count and buffer list, resets the CD callbacks, optionally sends a seek/stop control command, and starts the first read via func_800C42D8. Returns whether the stream started successfully."
   ],
-  "status": "stuck",
-  "updated": "2026-12-16"
+  "status": "matched",
+  "updated": "2026-12-18"
  },
  "asm/ovl/world/nonmatchings/we_object13/func_800C4558": {
   "attempts": 1,
@@ -209,6 +285,16 @@
    "It clears the control record passed in (D_800C9758) and refills it each frame from the pad buttons in D_800D2278 and the analog axes in D_800C96D8, with one button layout for the on-foot and chocobo values of D_800C4D38 and another for the car, Ragnarok and Balamb Garden values. When D_800D23D8[0] is 13 it instead steers toward the target cell in D_800C4DA0/D_800C4DA4 and the position in D_800C9700, wrapping around the world grid, and sets the speed and turn bytes from the distance and angle difference. A fresh press of pad bit 0x100 steps D_800C4D28 through its four map display modes and switches D_800D23D8[0] into or out of state 12."
   ],
   "status": "matched",
+  "updated": "2026-12-18"
+ },
+ "asm/ovl/world/nonmatchings/we_object2/func_8009E5C8": {
+  "attempts": 1,
+  "best_diff": 345,
+  "model": "opus",
+  "notes": [
+   "for a person: blocked in round 3: The NON_MATCHING C is in place and agrees with the asm in every trial, but equiv.py's default run stays weak (\"48/48 trials agree (152 skipped: the original faulted or hit the step limit), 48 paths, 50% of the original's instructions ran, 43% in 5 or more trials\"). The skips come from the original asm faulting on random pointers, and the uncovered branches need exact D_800C4D38 values, so changing the C can't make it pass. It needs this baseline line in config/portability/equiv.txt, which only the orchestrator or a person may add: `world func_8009E5C8 src/world/we_object2.c # 48 trials ran (152 skipped), 48 paths, 50% of the instructions ran, 43% in 5 or more trials; with D_800C4D38 vehicle codes and state flags forced, 5000/5000 agree, 98% ran, 98% in 5 or more trials, and only blocks no input can reach (8009F12C-130, 8009F4B0-4D0) stay uncovered`. The match attempt stopped at 345 of 1011 instructions differing: register choice, instruction order, s16 shifts, the 0x30/boat limit chain and a stack frame 0x20 bytes smaller than the target's."
+  ],
+  "status": "skipped",
   "updated": "2026-12-18"
  },
  "asm/ovl/world/nonmatchings/we_object3/func_800A50A0": {
@@ -477,13 +563,15 @@
   "updated": "2026-12-17"
  },
  "asm/ovl/world/nonmatchings/we_object7/func_800B674C": {
-  "attempts": 1,
+  "attempts": 2,
+  "best_diff": 10,
   "model": "deepseek-v4.1-flash",
   "notes": [
-   "out of time before round 3"
+   "out of time before round 3",
+   "10 instructions still differ: argument-copy order and mode-byte register assignment in the switch, addiu -1 vs addu t1, move v1,t1 vs li v1,-1, and the post-clamp second store on the normal path. equiv.py agrees 94/94 trials but reports weak evidence (61% of the original's instructions ran in 5 or more trials, floor 80%; 106 trials skipped because the original faulted or hit the step limit)."
   ],
   "status": "stuck",
-  "updated": "2026-12-17"
+  "updated": "2026-12-18"
  },
  "asm/ovl/world/nonmatchings/we_object7/func_800B7240": {
   "attempts": 1,
