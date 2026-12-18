@@ -181,7 +181,7 @@ typedef struct {
         struct D_800E1D58_Struct *ptr;
     } unk0;
     /* 0x04 */ LookupTargetUnk4 *unk4;
-    /* 0x08 */ SVECTOR *unk8;
+    /* 0x08 */ u32 *unk8;
     /* 0x0C */ s16 unkC;
     /* 0x0E */ u16 unkE;
     /* 0x10 */ SVECTOR unk10;
@@ -202,7 +202,7 @@ typedef struct {
     /* 0x64 */ u16 unk64;
     /* 0x66 */ u8 pad66[2];
     /* 0x68 */ u16 *unk68;
-    /* 0x6C */ SVECTOR *unk6C;
+    /* 0x6C */ u32 *unk6C;
     /* 0x70 */ u8 unk70;
     /* 0x71 */ u8 unk71;
     /* 0x72 */ u8 unk72;

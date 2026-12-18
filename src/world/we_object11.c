@@ -14,6 +14,8 @@
 #include "lzs.h"
 #include "field/fe_object1.h"
 
+#define FUNC_800C2B04_ARG1_D 13
+
 // The layout of the SDK's TIM_IMAGE, which libgpu.h doesn't declare.
 typedef struct {
     /** 0x00 */ u32 mode;
@@ -301,7 +303,31 @@ u8 *func_800C22B0(s32 arg0, u32 arg1) {
     return ret;
 }
 INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object11", func_800C239C);
-INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object11", func_800C2B04);
+void func_800C2B04(s32 arg0, s32 arg1, u32 arg2) {
+    LookupTarget *obj;
+    s32 i;
+    s32 j;
+    s32 sum;
+    s32 prodSum;
+
+    obj = D_800DDB00[arg0];
+    if (obj->unk0.word == -1 || arg1 != FUNC_800C2B04_ARG1_D) {
+        return;
+    }
+    // A second counter that steps by 2 is needed for the match, plain i * 2 indexing doesn't match.
+    j = 2;
+    prodSum = 0;
+    sum = 0;
+    for (i = 0; i < arg2; j += 2, i++) {
+        sum += obj->unk68[j - 2];
+        prodSum += obj->unk68[j - 2] * obj->unk68[j - 1];
+    }
+    // Each store re-reads D_800DDB00[arg0]; writing through obj doesn't match.
+    D_800DDB00[arg0]->unkC = D_800DDB00[arg0]->unk68[j - 2] << 4;
+    D_800DDB00[arg0]->unkE = D_800DDB00[arg0]->unk68[j - 1];
+    D_800DDB00[arg0]->unk8 = &D_800DDB00[arg0]->unk6C[prodSum + sum];
+    D_800DDB00[arg0]->unk50 = 0;
+}
 u8 *func_800C2C00(s8 *arg0, u8 *arg1, s32 *arg2, D_800D2130_Struct *arg3, D_800D2290_Struct *arg4, U64 *arg5, s32 arg6,
                   U64 *arg7) {
     s32 slot;
