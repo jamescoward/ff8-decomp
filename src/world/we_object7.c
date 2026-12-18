@@ -325,7 +325,65 @@ void func_800B56A0(void) {
     }
 }
 
-INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object7", func_800B5974);
+s32 func_800B5974(s32 arg0, s16 *arg1, s16 *arg2, s32 arg3) {
+    D_800C5C44_Struct *e;
+    s32 result;
+    s16 x;
+    s16 z;
+
+    if (arg0 >= D_800C5C44_FIRST_INDEX) {
+        e = &D_800C5C44[arg0 - D_800C5C44_FIRST_INDEX];
+    } else if (arg0 == 1) {
+        e = &D_800C5D44;
+    } else {
+        e = &D_800C5D4C;
+    }
+
+    // The fields are unsigned, but the original halves them as signed values (lhu, then sll and sra).
+    if (e->unk6 == 1) {
+        x = (s16)e->unk0 >> 1;
+        z = (s16)e->unk2 >> 1;
+        if (x < z) {
+            x = z;
+        }
+        x = x + arg3;
+        result = 1;
+    } else if (e->unk6 == 2) {
+        x = e->unk0;
+        z = (s16)e->unk2 >> 1;
+        if (x < z) {
+            x = z;
+        }
+        x = x + arg3;
+        result = 2;
+    } else if (e->unk6 == 3) {
+        x = (s16)e->unk0 >> 1;
+        z = (s16)e->unk2 >> 1;
+        if (x < z) {
+            x = z;
+        }
+        x = x + arg3;
+        result = 3;
+    } else if (e->unk6 == 4) {
+        x = (s16)e->unk0 >> 1;
+        z = (s16)e->unk2 >> 1;
+        if (x < z) {
+            x = z;
+        }
+        x = x + arg3;
+        result = 4;
+    } else {
+        return 0;
+    }
+
+    if (arg2 != NULL) {
+        *arg2 = e->unk4;
+    }
+    if (arg1 != NULL) {
+        *arg1 = x;
+    }
+    return result;
+}
 
 s32 func_800B5ADC(s32 arg0, SVECTOR *arg1, u16 *arg2, s32 arg3) {
     D_800C5C44_Struct *e;
