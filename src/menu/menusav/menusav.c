@@ -2343,32 +2343,19 @@ s32 func_801E5B70(SaveMenuCtx *a0, s32 a1, s32 a2) {
 }
 
 /**
- * @brief Look up save slot data and render with func_801F3824.
- *
- * Calls GetSaveBlockHeader with the 5th argument to get a save slot pointer,
- * loads the word at offset 0xC, then passes it as the 5th stack arg
- * to func_801F3824 along with adjusted copies of the original arguments.
- *
- * @param a0 First render parameter (passed through).
- * @param a1 Second render parameter (passed through).
- * @param a2 Third render parameter (0x100 added).
- * @param a3 Fourth render parameter (0x14 added).
- * @param stack_arg Save slot index for GetSaveBlockHeader.
+ * The first two arguments are pointers that func_801F3824 takes and returns, but with pointer
+ * types gcc gives arg0 and arg1 each other's saved registers, so the match needs integers here.
+ * Returning through arg1 is needed for the match as well.
  */
-/**
- * @brief Look up save slot data and render with func_801F3824.
- *
- * Calls GetSaveBlockHeader with the 5th argument to get a save slot pointer,
- * loads the word at offset 0xC, then passes it as the 5th stack arg
- * to func_801F3824 along with adjusted copies of the original arguments.
- *
- * @param a0 First render parameter (passed through).
- * @param a1 Second render parameter (passed through).
- * @param a2 Third render parameter (0x100 added).
- * @param a3 Fourth render parameter (0x14 added).
- * @param stack_arg Save slot index for GetSaveBlockHeader.
- */
-INCLUDE_ASM("asm/ovl/menusav/nonmatchings/menusav", func_801E5BCC); /* 0x6C */
+s32 func_801E5BCC(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
+    SaveBlockHeader *header;
+
+    arg2 += 256;
+    arg3 += 20;
+    header = GetSaveBlockHeader(arg4);
+    arg1 = (s32)func_801F3824((void *)arg0, (void *)arg1, arg2, arg3, header->gil);
+    return arg1;
+}
 
 INCLUDE_ASM("asm/ovl/menusav/nonmatchings/menusav", func_801E5C38); /* 0xCC */
 
