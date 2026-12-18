@@ -12,15 +12,6 @@
 #include "world/we_object1.h"
 #include "world/we_object9.h"
 
-// An eighth of a turn, in the 4096-per-turn angle units of the GTE.
-#define FUNC_800BE040_ANGLE_OFFSET 0x200
-// Midpoint of the 0 to 255 random value from func_8009CC3C.
-#define FUNC_8009CC3C_RANDOM_MID 128
-#define FUNC_800BDEF4_KIND_UNKA 0xA
-#define FUNC_800BDEF4_KIND_UNKB 0xB
-// Added to the spawn threshold when arg2 is zero and when it is not.
-#define FUNC_800BDEF4_BIAS_UNK80 0x80
-#define FUNC_800BDEF4_BIAS_UNKE0 0xE0
 
 
 
@@ -480,16 +471,16 @@ s32 func_800BDEF4(SlotEntry *input, s32 arg1, s32 arg2) {
     s32 spawn;
     s32 spread;
 
-    kind = FUNC_800BDEF4_KIND_UNKB;
+    kind = 0xB;
     if (arg1 == 0) {
-        kind = FUNC_800BDEF4_KIND_UNKA;
+        kind = 0xA;
     }
     delta = input->position.vy - D_800C97F4;
     delta = delta > 0 ? 0 : delta;
     if (arg2 != 0) {
-        delta += FUNC_800BDEF4_BIAS_UNKE0;
+        delta += 0xE0;
     } else {
-        delta += FUNC_800BDEF4_BIAS_UNK80;
+        delta += 0x80;
     }
     threshold = delta + D_800C4D4C * 2;
     spawn = func_8009CC3C() < threshold;
@@ -497,14 +488,14 @@ s32 func_800BDEF4(SlotEntry *input, s32 arg1, s32 arg2) {
         pos = input->position;
         pos.vy = D_800C97F4;
         angles = input->vec;
-        angles.vy += (func_8009CC3C() - FUNC_8009CC3C_RANDOM_MID) * 16;
+        angles.vy += (func_8009CC3C() - 128) * 16;
         func_800AC0A0(kind, &pos, &angles, SLOT_FLAG_JITTER_SCALE | SLOT_FLAG_JITTER_LIMIT);
         /**
          * The original builds a second, mirrored angle here but never spawns with it.
          * The value it subtracts is left in the return register, and the caller ignores it.
          */
         angles = input->vec;
-        spread = (func_8009CC3C() - FUNC_8009CC3C_RANDOM_MID) * 16;
+        spread = (func_8009CC3C() - 128) * 16;
         angles.vy -= spread;
         return spread;
     }
@@ -519,11 +510,11 @@ void func_800BE040(void) {
     pos = D_800DD6A8[0].unk18[1].pos;
     angles = D_800DD6A8[0].unk18[1].unk18.sv;
     r = func_8009CC3C();
-    angles.vy += FUNC_800BE040_ANGLE_OFFSET + (r - FUNC_8009CC3C_RANDOM_MID) * 4;
+    angles.vy += 0x200 + (r - 128) * 4;
     func_800AC0A0(0, &pos, &angles, 3);
     angles = D_800DD6A8[0].unk18[1].unk18.sv;
     r = func_8009CC3C();
-    angles.vy -= FUNC_800BE040_ANGLE_OFFSET + (r - FUNC_8009CC3C_RANDOM_MID) * 4;
+    angles.vy -= 0x200 + (r - 128) * 4;
     func_800AC0A0(0, &pos, &angles, 3);
 }
 
