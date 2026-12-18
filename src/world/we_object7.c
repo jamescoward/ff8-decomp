@@ -114,7 +114,29 @@ void func_800B3868(TrackObj *obj) {
 
 INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object7", func_800B3AB8);
 
-INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object7", func_800B3ED0);
+s32 func_800B3ED0(SVECTOR *arg0, SVECTOR *arg1) {
+    VECTOR b;
+    VECTOR a;
+    VECTOR mac;
+    s32 i;
+
+    a.vy = 0;
+    b.vy = 0;
+    for (i = 0; i < 4; i++) {
+        b.vx = arg0[(i + 1) % 4].vx - arg0[i].vx;
+        b.vz = arg0[(i + 1) % 4].vz - arg0[i].vz;
+        a.vx = arg1->vx - arg0[i].vx;
+        a.vz = arg1->vz - arg0[i].vz;
+        gte_ldopv1(&a);
+        gte_ldopv2(&b);
+        gte_op0();
+        gte_stlvnl(&mac);
+        if (mac.vy > 0) {
+            return 0;
+        }
+    }
+    return 1;
+}
 
 void func_800B3FD4(Slot *slot, u8 mode) {
     s32 i;
