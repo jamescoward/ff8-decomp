@@ -41,7 +41,7 @@ extern WorldObject   D_800C9888[];   /**< Pool the visible-cell list is built in
     one busy, and @c WorldObject.sectionIdx indexes it. */
 #define WORLD_SECTION_SLOTS 16
 extern u32           D_800D34A0[WORLD_SECTION_SLOTS];
-extern u32           D_800D34F0[];  /**< Streamed-record staging buffer. */
+extern u8           *D_800D34F0[];  /**< Streamed-record staging buffer. */
 extern WorldObject   D_800D33E0[16];
 extern WorldObject   D_800C9EF0[16];
 extern WorldObject  *D_800CA030;

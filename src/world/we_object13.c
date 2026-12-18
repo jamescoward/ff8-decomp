@@ -179,7 +179,26 @@ s32 func_800C4450(void) {
  * }
  * @endverbatim
  */
-INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object13", func_800C4480);
+s32 func_800C4480(s32 arg0, s32 arg1, u8 **arg2) {
+    if (CdSync(1, NULL) == 0)
+        return 0;
+
+    D_800E3E70.buffers = arg2;
+    D_800E3E70.blocksPerBuf = arg1;
+    D_800E3E70.bufIdx = 0;
+    D_800E3E70.expectedSeq = arg0;
+    D_800E3E70.remaining = 0;
+    D_800E3E70.field_14 = 0;
+    D_800E3E70.field_18 = VSync(-1);
+    D_800E3E70.blockIdx = 0;
+    D_800E3E70.status = 1;
+    CdSyncCallback(NULL);
+    CdReadyCallback(NULL);
+    if (CdStatus() & (CdlStatPlay | CdlStatSeek))
+        CdControlB(CdlPause, NULL, NULL);
+
+    return func_800C42D8(1) > 0;
+}
 
 /**
  * @brief Query streaming status; optionally block until the current buffer

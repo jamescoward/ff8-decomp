@@ -2645,7 +2645,7 @@ s32 func_800A47A4(void) {
     s32 buf[2];
     WorldObject *p;
     WorldObject *nx;
-    u32 *dst;
+    u8 **dst;
     s32 ret;
     s32 tick;
     s32 sel;
@@ -2706,8 +2706,8 @@ s32 func_800A47A4(void) {
                         code = D_800C4D60 >> 8;
                     }
                 }
-                D_800D34F0[0] = WORLD_STAGE_ADDR;
-                D_800D34F0[1] = 0;
+                D_800D34F0[0] = PSX_RAM(u8, WORLD_STAGE_ADDR);
+                D_800D34F0[1] = NULL;
                 while (func_800C4480(D_800C9E58 + code * WORLD_MSG_LEN, WORLD_MSG_LEN,
                                      D_800D34F0) == 0) {
                     ;
@@ -2759,8 +2759,8 @@ s32 func_800A47A4(void) {
                 } else {
                     code = D_800C4D60 >> 8;
                 }
-                D_800D34F0[0] = WORLD_STAGE_ADDR;
-                D_800D34F0[1] = 0;
+                D_800D34F0[0] = PSX_RAM(u8, WORLD_STAGE_ADDR);
+                D_800D34F0[1] = NULL;
                 while (func_800C4480(D_800C9E58 + code * WORLD_MSG_LEN, WORLD_MSG_LEN,
                                      D_800D34F0) == 0) {
                     ;
@@ -2782,12 +2782,11 @@ s32 func_800A47A4(void) {
             if (p != NULL) {
                 dst = D_800D34F0;
                 do {
-                    /* the staging list is words, so the section pointer is stored raw */
-                    *dst = (u32)&D_800C4D5C[p->sectionIdx];
+                    *dst = (u8 *)&D_800C4D5C[p->sectionIdx]; // the section is read in as raw bytes
                     p = p->next;
                     dst++;
                 } while (p != NULL);
-                *dst = 0;
+                *dst = NULL;
                 p = D_800D34E4;
                 if (which == 0) {
                     D_800D34E8 = D_800C97E0 + p->key * WORLD_OBJMSG_LEN;
@@ -2830,8 +2829,8 @@ s32 func_800A47A4(void) {
                     } else {
                         code = (u8)D_800C4D60;
                     }
-                    D_800D34F0[0] = WORLD_STAGE_ADDR;
-                    D_800D34F0[1] = 0;
+                    D_800D34F0[0] = PSX_RAM(u8, WORLD_STAGE_ADDR);
+                    D_800D34F0[1] = NULL;
                     while (func_800C4480(D_800C9E58 + code * WORLD_MSG_LEN, WORLD_MSG_LEN,
                                          D_800D34F0) == 0) {
                         ;
@@ -3036,7 +3035,7 @@ void func_800A581C(void) {
     }
 
     D_800C4D60 = 0xFFFF;
-    D_800D34F0[0] = 0;
+    D_800D34F0[0] = NULL;
 }
 
 /**
