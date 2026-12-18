@@ -190,14 +190,20 @@ typedef struct {
     /* 0x06 */ s16 unk6;
 } D_800C5C44_Struct;
 
-typedef struct {
-    /* 0x00 */ u16 unk0;
-    /* 0x02 */ u16 unk2;
+typedef union {
+    struct {
+        /* 0x00 */ u16 unk0;
+        /* 0x02 */ u16 unk2;
+    } half;
+    /* 0x00 */ u32 word;
 } D_800D2130_Struct;
 
-typedef struct {
-    /* 0x00 */ u16 unk0;
-    /* 0x02 */ u16 unk2;
+typedef union {
+    struct {
+        /* 0x00 */ u16 unk0;
+        /* 0x02 */ u16 unk2;
+    } half;
+    /* 0x00 */ u32 word;
 } D_800D2290_Struct;
 
 /* world globals (we_object7) */

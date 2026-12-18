@@ -70,7 +70,7 @@ typedef struct {
 /* File-private byte-array view of the game-state block (unsized to force
  * self-expanded global addressing for matching codegen). */
 
-extern s32             D_800C96CC;
+extern u8 *D_800C96CC;
 extern TemplateTable  *D_800C9FE8;
 extern ScatterEntry    D_800C5D70[];     /* scatter table, 32 entries */
 extern LookupBlob     *D_800C96F8;       /* pointer to lookup blob */
@@ -83,7 +83,6 @@ extern s32             D_800C971C;
 /* Per-scene angle bias applied to a placed sprite fan. */
 extern s32 func_800BC5E0(s32 ctx);
 extern void func_800BFFEC(void);
-extern void func_800C2C00(s32 a, s32 b, s32 c, s32 d, s32 e, U64 *f, s32 g, U64 *h);
 extern u8 *func_800BC8D8(u8 *buf, s32 magicId);
 extern u8 *func_800BC974(u8 *buf, s32 id);
 extern u8 *func_800BCE74(u8 *buf, s32 statId);
@@ -96,6 +95,7 @@ extern void func_800BD180(void);
 extern void func_800BC51C(VECTOR *src, VECTOR *dst);
 
 extern void func_800BC544(VECTOR *src, VECTOR *dst);
+extern void func_800BC570(D_800D2290_Struct *arg1, D_800D2130_Struct *arg2, s8 *arg3);
 
 extern void func_800BC44C(void);
 extern s32 func_800BC46C(u16 *out);

@@ -4,6 +4,7 @@
 #include "world.h"
 #include "world/we_object5.h"
 #include "world/we_object9.h"
+#include "world/we_object11.h"
 #include "world/we_object3.h"
 #include "world/we_object1.h"
 #include "world/we_object6.h"
@@ -400,7 +401,7 @@ void func_800BC544(VECTOR *src, VECTOR *dst) {
  * magic @c 0x80122000 command code. The same pointer is passed as @c arg6
  * and @c arg8, with @c 0 as @c arg7 — @c func_800C2C00 reads both slots.
  */
-void func_800BC570(s32 arg1, s32 arg2, s32 arg3) {
+void func_800BC570(D_800D2290_Struct *arg1, D_800D2130_Struct *arg2, s8 *arg3) {
     U64 buf;
     U64 tmp;
 
@@ -408,7 +409,7 @@ void func_800BC570(s32 arg1, s32 arg2, s32 arg3) {
     tmp.b = D_800C9710;
     buf = tmp;
 
-    func_800C2C00(arg3, D_800C96CC, 0x80122000, arg2, arg1, &buf, 0, &buf);
+    func_800C2C00(arg3, D_800C96CC, PSX_RAM(s32, 0x80122000), arg2, arg1, &buf, 0, &buf);
 }
 
 /**

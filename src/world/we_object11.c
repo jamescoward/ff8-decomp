@@ -9,6 +9,34 @@
 #include "ui/window.h"
 #include "world/we_object11.h"
 #include "world/we_object10.h"
+#include "cd.h"
+
+// The layout of the SDK's TIM_IMAGE, which libgpu.h doesn't declare.
+typedef struct {
+    /** 0x00 */ u32 mode;
+    /** 0x04 */ RECT *crect;
+    /** 0x08 */ u32 *caddr;
+    /** 0x0C */ RECT *prect;
+    /** 0x10 */ u32 *paddr;
+} func_800C2C00_tim;
+
+typedef struct {
+    /** 0x00 */ u8 pad0[0x38];
+    /** 0x38 */ union {
+        s32 offset;
+        u8 *ptr;
+    } unk38;
+} func_800C0CA4_arg1;
+
+// These three are private, but gcc warns about a static prototype while the body is still asm.
+u8 *func_800C0CA4(s32 arg0, func_800C0CA4_arg1 *arg1, u8 *arg2);
+u8 *func_800C0D00(s32 arg0, s32 arg1, u8 *arg2);
+u8 *func_800C1718(s32 arg0, s32 arg1, u8 *arg2);
+
+#define FUNC_800C2C00_ENTRY_TYPE_MASK 0xF0000000
+#define FUNC_800C2C00_ENTRY_TYPE_D 0xD0000000
+#define FUNC_800C2C00_ENTRY_VALUE_MASK 0x0FFFFFFF
+#define FUNC_800C2C00_CLUT_STP 0x8000
 
 INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object11", func_800BF80C);
 INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object11", func_800BFBFC);
@@ -40,7 +68,123 @@ INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object11", func_800C17E4);
 INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object11", func_800C22B0);
 INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object11", func_800C239C);
 INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object11", func_800C2B04);
-INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object11", func_800C2C00);
+u8 *func_800C2C00(s8 *arg0, u8 *arg1, s32 *arg2, D_800D2130_Struct *arg3, D_800D2290_Struct *arg4, U64 *arg5, s32 arg6,
+                  U64 *arg7) {
+    s32 slot;
+    func_800C2C00_tim tim;
+    func_800C0CA4_arg1 *obj;
+    RECT rect;
+    s32 i;
+    s32 j;
+    s32 k;
+    s32 size;
+    s8 *kind;
+    s32 *entry;
+    s32 *subEntry;
+    s32 *sub;
+    u16 *clut;
+    u32 pos;
+    u16 tpageIndex;
+    u16 clutIndex;
+    u8 *pool;
+
+    pool = arg1;
+    tpageIndex = 0;
+    clutIndex = 0;
+    for (i = 0; i < D_800E1B90_COUNT; i++) {
+        D_800E1B90[i] = D_800E1B90_NONE;
+    }
+    cdReadAsyncSync(arg5->a, arg5->b, arg2, NULL);
+    size = arg2[0];
+    sub = (s32 *)((u8 *)arg2 + size);
+    kind = arg0;
+    for (slot = 0; slot < D_800DD668; slot++, kind++) {
+        entry = (s32 *)((u8 *)arg2 + size);
+        entry -= 2;
+        for (i = 0; i < *kind; i++) {
+            while (*entry > 0) {
+                entry--;
+            }
+            entry -= 2;
+        }
+        if (D_800E1B90[*kind] != D_800E1B90_NONE) {
+            continue;
+        }
+        D_800E1B90[*kind] = slot;
+        if ((*entry & FUNC_800C2C00_ENTRY_TYPE_MASK) == FUNC_800C2C00_ENTRY_TYPE_D) {
+            cdReadAsyncSync(arg7[*entry & FUNC_800C2C00_ENTRY_VALUE_MASK].a, arg7[*entry & FUNC_800C2C00_ENTRY_VALUE_MASK].b, sub, NULL);
+            subEntry = (s32 *)((u8 *)sub + sub[0]);
+            subEntry -= 2;
+            for (j = 0; *subEntry > 0; subEntry--, j++) {
+                D_800DD980[*kind][j] = 0;
+                if (*subEntry > 0) { // The match needs this second test.
+                    OpenTIM((u32 *)((u8 *)sub + (*subEntry & FUNC_800C2C00_ENTRY_VALUE_MASK)));
+                    ReadTIM(&tim);
+                    pos = arg4[tpageIndex].word;
+                    D_800E1BD8[*kind][j] = LoadTPage(tim.paddr, tim.mode & 7, 0, pos & 0xFFFF, pos >> 16,
+                                                     tim.prect->w << (2 - (tim.mode & 3)), tim.prect->h);
+                    clut = (u16 *)tim.caddr;
+                    for (k = 0; k < tim.crect->w; k++, clut++) {
+                        if (*clut != 0) {
+                            *clut |= FUNC_800C2C00_CLUT_STP;
+                        }
+                    }
+                    D_800DD980[*kind][j] = LoadClut(tim.caddr, arg3[clutIndex].word & 0xFFFF, arg3[clutIndex].word >> 16);
+                    clutIndex++;
+                    D_800E1BD0[j] = ((arg4[tpageIndex].word & 0x3F) << (2 - (tim.mode & 3))) | ((arg4[tpageIndex].word >> 8) & 0xFF00);
+                    tpageIndex++;
+                    while (DrawSync(1) != 0) {
+                    }
+                }
+            }
+            subEntry--;
+            ((func_800C0CA4_arg1 *)((u8 *)sub + *subEntry))->unk38.ptr = (u8 *)arg2 + entry[-1];
+            pool = func_800C0CA4(*kind, (func_800C0CA4_arg1 *)((u8 *)sub + *subEntry), pool);
+        } else {
+            for (j = 0; *entry > 0; entry--, j++) {
+                D_800DD980[*kind][j] = 0;
+                if (*entry > 0) { // The match needs this second test.
+                    OpenTIM((u32 *)((u8 *)arg2 + (*entry & FUNC_800C2C00_ENTRY_VALUE_MASK)));
+                    ReadTIM(&tim);
+                    pos = arg4[tpageIndex].word;
+                    D_800E1BD8[*kind][j] = LoadTPage(tim.paddr, tim.mode & 7, 0, pos & 0xFFFF, pos >> 16,
+                                                     tim.prect->w << (2 - (tim.mode & 3)), tim.prect->h);
+                    clut = (u16 *)tim.caddr;
+                    for (k = 0; k < tim.crect->w; k++, clut++) {
+                        if (*clut != 0) {
+                            *clut |= FUNC_800C2C00_CLUT_STP;
+                        }
+                    }
+                    D_800DD980[*kind][j] = GetClut(arg3[clutIndex].word & 0xFFFF, arg3[clutIndex].word >> 16);
+                    rect.x = arg3[clutIndex].half.unk0;
+                    rect.y = arg3[clutIndex].half.unk2;
+                    clutIndex++;
+                    rect.h = tim.crect->h;
+                    rect.w = tim.crect->w;
+                    LoadImage(&rect, tim.caddr);
+                    D_800E1BD0[j] = ((arg4[tpageIndex].word & 0x3F) << (2 - (tim.mode & 3))) | ((arg4[tpageIndex].word >> 8) & 0xFF00);
+                    tpageIndex++;
+                    while (DrawSync(1) != 0) {
+                    }
+                }
+            }
+            entry--;
+            obj = (func_800C0CA4_arg1 *)((u8 *)arg2 + *entry);
+            // The match needs the address added as an integer, which relies on 32-bit pointers.
+            obj->unk38.offset = obj->unk38.offset + (s32)arg2 + *entry;
+            pool = func_800C0CA4(*kind, (func_800C0CA4_arg1 *)((u8 *)arg2 + *entry), pool);
+        }
+    }
+    kind = arg0;
+    for (i = 0; i < D_800DD668; i++, kind++) {
+        if (*kind < 0) {
+            pool = func_800C1718(i, *kind, pool);
+        } else {
+            pool = func_800C0D00(i, *kind, pool);
+        }
+    }
+    return pool;
+}
 INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object11", func_800C3278);
 INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object11", func_800C3674);
 INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object11", func_800C3714);

@@ -486,10 +486,10 @@ void func_800AEEB0(WorldFlags *arg0, D_800D2290_Struct *arg1, D_800D2130_Struct 
                 if (D_800C5968[signedKind][j] == -1) {
                     break;
                 }
-                arg1[outIndex].unk0 = D_800C5928[D_800C5968[signedKind][j]].unk0;
-                arg1[outIndex].unk2 = D_800C5928[D_800C5968[signedKind][j]].unk2;
-                arg2[outIndex].unk0 = D_800C5928[D_800C5968[signedKind][j]].unk4;
-                arg2[outIndex].unk2 = D_800C5928[D_800C5968[signedKind][j]].unk6;
+                arg1[outIndex].half.unk0 = D_800C5928[D_800C5968[signedKind][j]].unk0;
+                arg1[outIndex].half.unk2 = D_800C5928[D_800C5968[signedKind][j]].unk2;
+                arg2[outIndex].half.unk0 = D_800C5928[D_800C5968[signedKind][j]].unk4;
+                arg2[outIndex].half.unk2 = D_800C5928[D_800C5968[signedKind][j]].unk6;
                 outIndex++;
             }
         next:
