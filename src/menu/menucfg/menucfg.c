@@ -11,6 +11,7 @@
 #include "btl_anim_packet.h"
 #include "ui/text.h"
 #include "ui/icon.h"
+#include "ui/font.h"
 #include "input/button_remap.h"
 #include "memcard.h"
 
@@ -78,9 +79,10 @@ static void * func_801E6538(CfgContext *a0, void *a1, void *a2, s32 a3, s32 arg4
 static void * func_801E67A8(CfgContext *a0, void *a1, void *a2, s32 a3, s32 arg4);
 static void * func_801E6804(CfgContext *a0, void *a1, void *a2, s32 a3, s32 arg4);
 static void * func_801E68E4(CfgContext *a0, void *a1, void *a2, s32 a3, s32 arg4);
-// Only this file calls these two. Declared static, they would warn as used but never defined.
+// Only this file calls these. Declared static, they would warn as used but never defined.
 void func_801E59F8(CfgContext *arg0);
 void * func_801E698C(CfgContext *arg0, void *arg1, void *arg2, s32 arg3, s32 arg4);
+void * func_801E625C(void *, void *, s32, s32, s32, s32);
 static s32 func_801E6D34(CfgContext *arg0, void *ot, void *prim);
 
 /** @brief Config menu entry point — delegates to func_801F798C. */
@@ -335,7 +337,93 @@ static void * func_801E68E4(CfgContext *a0, void *a1, void *a2, s32 a3, s32 arg4
     return func_801E6804(a0, a1, v, a3, y);
 }
 
+#ifdef NON_MATCHING
+void * func_801E698C(CfgContext *arg0, void *arg1, void *arg2, s32 arg3, s32 arg4) {
+    D_801E6FD4Entry *entry;
+    MenuDisplayConfig *cfg;
+    u8 *config;
+    s32 clut;
+    s32 pairClut;
+    s32 y;
+    s32 iconY;
+    s32 target;
+    s32 value;
+
+    y = arg4 + 5;
+    iconY = arg4 + 8;
+    for (entry = D_801E6FD4; entry->unk0 != D_801E6FD4_END; entry++) {
+        clut = 7;
+        switch (entry->unk6) {
+        case 0:
+        case 1:
+        case 2:
+            if (entry->unk6 == 2 && arg0->flag_2D == 0) {
+                pairClut = 0;
+                clut = 0;
+            } else {
+                pairClut = 7;
+                if (g_gameState.config.flags & entry->unk8) {
+                    pairClut = 1;
+                }
+            }
+            // func_801F0FEC returns the display list pointer as u32, and giving it its pointer type breaks menumain's match
+            arg2 = (void *)func_801F0FEC(arg1, arg2, arg3 + 181, y, func_801E59A0(entry->unk2), pairClut);
+            if (pairClut != 0) {
+                pairClut = (pairClut == 1) ? 7 : 1;
+            }
+            arg2 = (void *)func_801F0FEC(arg1, arg2, arg3 + 259, y, func_801E59A0(entry->unk4), pairClut);
+            break;
+        case 4:
+            if (arg0->flag_2E == 0) {
+                clut = 0;
+            }
+        case 3:
+        case 5:
+            // The table's unk8 is a byte offset into the config block.
+            config = (u8 *)&g_gameState.config;
+            value = (u16)entry->unkA;
+            /** The config byte holds a level from 0 to 4. The slider position
+                runs from ONE at level 0 down to 0 at level 4, a quarter of ONE
+                per level, and each call moves it 170 closer. */
+            target = (4 - config[entry->unk8]) * (ONE / 4);
+            if (value < target) {
+                value += 170;
+                value = (value < 0) ? 0 : (value > target) ? target : value;
+            }
+            if (value > target) {
+                value -= 170;
+                value = (value < target) ? target : (value > ONE) ? ONE : value;
+            }
+            entry->unkA = value;
+            arg2 = func_801E625C(arg1, arg2, arg3 + 185, y, value, clut);
+            if (entry->unk6 != 5) {
+                arg2 = drawIconClut(arg1, arg2, 320, arg3 + 161, iconY, g_menuTint[MENU_TINT_NORMAL], (clut << 6) + 2);
+            } else {
+                arg2 = func_8002C56C(arg1, arg2, arg3 + 161, iconY, func_801E59A0(72), clut);
+            }
+            if (entry->unk6 != 5) {
+                arg2 = drawIconClut(arg1, arg2, 321, arg3 + 299, iconY, g_menuTint[MENU_TINT_NORMAL], (clut << 6) + 2);
+            } else {
+                arg2 = func_8002C56C(arg1, arg2, arg3 + 299, iconY, func_801E59A0(73), clut);
+            }
+            break;
+        }
+        iconY += 16;
+        arg2 = (void *)func_801F0FEC(arg1, arg2, arg3 + 24, y, func_801E59A0(entry->unk0), clut);
+        y += 16;
+    }
+    cfg = &g_menuDisplayCfg;
+    cfg->iconType = 0;
+    cfg->iconSubType = 0;
+    cfg->windowBackgroundRect.x = arg3;
+    cfg->windowBackgroundRect.w = 336;
+    cfg->windowBackgroundRect.h = 183;
+    cfg->windowBackgroundRect.y = arg4;
+    return DrawMenuWindow(arg1, arg2, ONE, g_menuTint[MENU_TINT_NORMAL]);
+}
+#else
 INCLUDE_ASM("asm/ovl/menucfg/nonmatchings/menucfg", func_801E698C);
+#endif
 
 static s32 func_801E6D34(CfgContext *arg0, void *ot, void *prim) {
     void *result;
