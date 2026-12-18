@@ -19,6 +19,15 @@ extern BattleCharData D_801E9548; // past the end of the overlay image, so a def
 
 #define MENU_UNK_35 0x35
 
+#define FUNC_801E5800_GRID_X 202
+#define FUNC_801E5800_GRID_Y 66
+#define FUNC_801E5800_GRID_COLUMNS 4
+#define FUNC_801E5800_GRID_COLUMN_WIDTH 38
+#define FUNC_801E5800_GRID_ROW_HEIGHT 55
+#define FUNC_801E5800_LIST_X 32
+#define FUNC_801E5800_LIST_Y 64
+#define FUNC_801E5800_LIST_ROW_HEIGHT 50
+
 typedef struct {
     /** 0x00 */ s32 unk0;
     /** 0x04 */ u8 pad04[0x0C];
@@ -30,7 +39,8 @@ typedef struct {
     /** 0x28 */ u16 unk28;
     /** 0x2A */ u16 unk2A;
     /** 0x2C */ u16 unk2C;
-    /** 0x2E */ u8 pad2E[4];
+    /** 0x2E */ u16 unk2E;
+    /** 0x30 */ u16 unk30;
     /** 0x32 */ u16 unk32;
     /** 0x34 */ u16 unk34;
     /** 0x36 */ u16 unk36;
@@ -60,7 +70,43 @@ s32 func_801E5A08(func_801E7584_arg0 *arg0, s32 arg1, s32 arg2);
 s32 func_801E5CE8(s32 arg0, s32 arg1);
 void func_801E5E0C(func_801E7584_arg0 *arg0);
 
-INCLUDE_ASM("asm/ovl/menupty/nonmatchings/menupty", func_801E5800);
+void func_801E5800(func_801E7584_arg0 *arg0, s32 arg1) {
+    s32 inGrid;
+    s32 index;
+    s32 x;
+    s32 y;
+
+    x = 6;
+    y = 12;
+    if (arg1 != 0) {
+        inGrid = arg0->unk41;
+        if (arg0->unk41 != 0) {
+            index = arg0->unk43;
+        } else {
+            index = arg0->unk42;
+        }
+        if (arg0->unk4F == 0) {
+            arg0->unk2E = inGrid;
+            arg0->unk30 = index;
+        }
+    } else {
+        x = 2;
+        y = 8;
+        inGrid = arg0->unk2E;
+        index = arg0->unk30;
+    }
+    if (inGrid != 0) {
+        x += FUNC_801E5800_GRID_X;
+        y += FUNC_801E5800_GRID_Y;
+        x += (index % FUNC_801E5800_GRID_COLUMNS) * FUNC_801E5800_GRID_COLUMN_WIDTH;
+        y += (index / FUNC_801E5800_GRID_COLUMNS) * FUNC_801E5800_GRID_ROW_HEIGHT;
+    } else {
+        x += FUNC_801E5800_LIST_X;
+        y += FUNC_801E5800_LIST_Y;
+        y += index * FUNC_801E5800_LIST_ROW_HEIGHT;
+    }
+    func_801F0A34(arg1, 0, x, y);
+}
 
 /**
  * @brief Render party member stat label at computed position.
