@@ -277,9 +277,79 @@ extern D_800C5C44_Struct D_800C5D44;
 extern D_800C5C44_Struct D_800C5D4C;
 extern s32 D_800C97A4;
 extern s16 D_800C987C;
+// D_800D23D8[0] values from the first of these to the last are tested as one range.
+#define D_800D23D8_RANGE_1_4_FIRST 1
+#define D_800D23D8_RANGE_1_4_LAST 4
 #define D_800D23D8_STATE_5 5
 #define D_800D23D8_STATE_6 6
+#define D_800D23D8_STATE_12 12
+#define D_800D23D8_STATE_13 13
 extern u8  D_800D23D8[];
+
+#define WORLD_PAD_FLAG_4 0x4
+#define WORLD_PAD_FLAG_8 0x8
+#define WORLD_PAD_FLAG_10 0x10
+#define WORLD_PAD_FLAG_80 0x80
+#define WORLD_PAD_FLAG_100 0x100
+#define WORLD_PAD_FLAG_1000 0x1000
+#define WORLD_PAD_XHIGH 0x2000
+#define WORLD_PAD_FLAG_4000 0x4000
+#define WORLD_PAD_XLOW 0x8000
+
+// Analog axes sampled per frame: X, Y and the second stick's pair, per gamepad.
+#define WORLD_PAD_AXES 8
+// D_800D2278 alternates between two banks so the previous frame stays readable.
+#define WORLD_PAD_BANKS 2
+
+// An analog axis reads 0 to 255 and rests at the middle value.
+#define WORLD_PAD_AXIS_CENTER 128
+// An axis further than this from the centre counts as moved.
+#define WORLD_PAD_AXIS_DEADZONE 46
+// Largest value written to a signed control byte of D_800C9758.
+#define WORLD_CONTROL_MAX 127
+// Used instead of WORLD_CONTROL_MAX when buttons from both WORLD_PAD_FLAG_1000/4000
+// and WORLD_PAD_XHIGH/XLOW are held.
+#define WORLD_CONTROL_DIAGONAL 90
+
+/**
+ * World cell grid: cells are 0x800 units square, 128 columns by 96 rows. The
+ * projection biases each axis by one and a half spans so the wrap modulo of a
+ * negative coordinate still lands inside the grid.
+ */
+#define WORLD_CELL_SIZE 0x800
+#define WORLD_CELL_MASK (WORLD_CELL_SIZE - 1)
+#define WORLD_GRID_COLS 128
+#define WORLD_GRID_ROWS 96
+#define WORLD_SPAN_X (WORLD_CELL_SIZE * WORLD_GRID_COLS)
+#define WORLD_SPAN_Z (WORLD_CELL_SIZE * WORLD_GRID_ROWS)
+
+// Map display mode held in D_800C4D28. The modes exclude each other, they are not flags.
+typedef enum {
+    MAP_DISPLAY_OFF = 0, // No map at all
+    MAP_DISPLAY_GLOBE = 1, // Globe in the bottom right corner
+    MAP_DISPLAY_TRANSPARENT = 2, // Transparent square map in bottom right corner
+    MAP_DISPLAY_FULL = 3 // Full screen map with hand pointer and locations etc.
+} MapDisplayMode;
+
+typedef struct {
+    /** 0x00 */ s16 unk0;
+    /** 0x02 */ s16 unk2;
+    /** 0x04 */ s16 unk4;
+    /** 0x06 */ u8 pad6[2];
+    /** 0x08 */ s8 unk8;
+    /** 0x09 */ s8 unk9;
+    /** 0x0A */ s8 unkA;
+    /** 0x0B */ s8 unkB;
+    /** 0x0C */ s8 unkC;
+    /** 0x0D */ s8 unkD;
+    /** 0x0E */ s8 unkE;
+    /** 0x0F */ u8 padF;
+} D_800C9758_Struct;
+
+extern s32 D_800C96D8[WORLD_PAD_AXES]; // Analog axes sampled this frame, pad 0's X first.
+extern VECTOR D_800C9700;
+extern s32 D_800C4DB8;
+extern s32 D_800D2468;
 extern s32 D_800DCB48;
 extern s16 D_800DCB4C;
 

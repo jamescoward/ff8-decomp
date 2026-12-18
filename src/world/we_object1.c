@@ -20,6 +20,11 @@
 #include "world/we_object7.h"
 //#include "world/we_object6.h" // Deliberately not included for matching reasons, original code likely forgot to include this
 
+// getScrollState stores a word through its bank-selector pointer, and func_80099C84 reads back only the low byte.
+typedef union {
+    s32 word;
+    u8 byte;
+} func_80099C84_bankSel;
 
 
 
@@ -100,7 +105,7 @@ void func_80099B48(Entity *entity, s32 *script) {
  * header @c D_800C97A8, and clears every slot's runtime state (@c field12).
  */
 void func_80099C84(void) {
-    u8  b18;
+    func_80099C84_bankSel b18;
     s32 w1C, w20, w24, w28;
     s32 result;
     s32 mode2;
@@ -115,10 +120,10 @@ void func_80099C84(void) {
     mode2 = (g_worldTransfer.mode == WORLD_ENTER_FROM_BATTLE);
     key = D_800D2442;
     if (key != g_fieldVars->audioChannel0State || mode2) {
-        result = getScrollState((s8)key, &b18, &w1C, &w20, &w24, &w28);
+        result = getScrollState((s8)key, &b18.word, &w1C, &w20, &w24, &w28);
         if (result != 0) {
             FastMemCpy((u8 *)w24, (u8 *)result, w28);
-            g_fieldVars->soundBankSelector = b18;
+            g_fieldVars->soundBankSelector = b18.byte;
             if (mode2 && w1C != 0) {
                 while (sndGetEngineState() > 0) {}
                 sndProcessAudio(w20, 1);
@@ -446,7 +451,7 @@ void func_8009A638(void) {
     for (i = 0; i < WORLD_SLOT_COUNT; i++) {
         D_800C5398[i] = WORLD_SLOT_NONE;
     }
-    func_8009FEDC(D_800C9758, 0);
+    func_8009FEDC(&D_800C9758, 0);
 }
 
 

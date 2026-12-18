@@ -74,8 +74,9 @@ extern void sndDisableReverb(u32 a);
 /* Defined in we_object2.c — shortest signed angular difference (0x1000 == 360°). */
 extern s32  getAngleDelta(s32 a, s32 b);
 
-extern void func_8009DB88(u8 *p);
-extern void func_8009E5C8(VECTOR *pos, u8 *p, SVECTOR *ang, void *x);
+extern void func_8009DB88(D_800C9758_Struct *arg0);
+extern void func_8009FEDC(D_800C9758_Struct *arg0, u8 arg1);
+extern void func_8009E5C8(VECTOR *pos, D_800C9758_Struct *p, SVECTOR *ang, void *x);
 
 extern void func_8009D8A8(s32 a0);
 extern void func_8009D840(s32 a0);

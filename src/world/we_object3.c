@@ -15,18 +15,6 @@
 #include "input/gamepad.h"
 #include "world/we_object13.h"
 
-/* ---- private to renderWorldMapFrame -------------------------------------
- * Direction bits of D_800D2278 (declared in we_object1.h); only this unit
- * tests them, so they stay here rather than in the shared header. Named to
- * match the field side (see FIELD_PAD_XLOW in field.h).
- */
-#define WORLD_PAD_XLOW   0x8000  /**< Stick/d-pad X-low (left). */
-#define WORLD_PAD_XHIGH  0x2000  /**< Stick/d-pad X-high (right). */
-
-/** Analog axes sampled per frame: X, Y and the second stick's pair, per gamepad. */
-#define WORLD_PAD_AXES   8
-/** @c D_800D2278 alternates between two banks so the previous frame stays readable. */
-#define WORLD_PAD_BANKS  2
 /** @c D_800D2278 slot holding the buttons that went down this frame. */
 #define WORLD_PAD_PRESSED 2
 /** Frames an unchanged input must persist before it auto-repeats. */
@@ -109,16 +97,6 @@ typedef struct {
 typedef struct {
     u16 sx, sy;
 } ScreenXY;              /* 0x04 */
-
-/** World cell grid: cells are 0x800 units square, 128 columns by 96 rows. The
-    projection biases each axis by one and a half spans so the wrap modulo of a
-    negative coordinate still lands inside the grid. */
-#define WORLD_CELL_SIZE  0x800
-#define WORLD_CELL_MASK  (WORLD_CELL_SIZE - 1)
-#define WORLD_GRID_COLS  128
-#define WORLD_GRID_ROWS  96
-#define WORLD_SPAN_X     (WORLD_CELL_SIZE * WORLD_GRID_COLS)
-#define WORLD_SPAN_Z     (WORLD_CELL_SIZE * WORLD_GRID_ROWS)
 
 /** Object tile grid: @c WorldObject::id is a linear tile index,
     @c row*WORLD_TILE_COLS+col. Coarser than the projection grid above and
@@ -227,9 +205,6 @@ extern GlyphHeader     *D_800C9740;   /**< Glyph used when worldObjectById finds
 extern s32              D_800C53A4;   /**< Active pool bank (0 or 1). */
 extern s32              D_800C53A8;   /**< Cleared when a record is placed, bumped by the
                                            fallback; the pass loop stops below 4. */
-extern s32              D_800C96D8[WORLD_PAD_AXES]; /**< Analog axes sampled this frame;
-                                           element 0 is pad 0's X, compared against 0x7F
-                                           +- 0x2D/0x2E to pick a bank. */
 extern s32              D_800D2240[WORLD_PAD_AXES]; /**< Previous frame's copy of
                                            @c D_800C96D8, tested the same way. */
 extern s32              D_800C9724;   /**< Frames elapsed this tick; drives the repeat timers. */

@@ -84,7 +84,7 @@ extern s32       D_800C4D7C;
 extern s32       D_800C4D90;
 extern s32       D_800C4D94;
 extern s32       D_800C9714;
-extern u8        D_800C9758[];        /* 15-byte light-matrix work buffer */
+extern D_800C9758_Struct D_800C9758;
 extern u32      *D_800C97A0;
 extern s32       D_800D212C;
 extern s16       D_800D2394;
@@ -108,12 +108,11 @@ extern u8        D_800980CC[]; /* "x:\USPC\WORLD" — dev-filesystem prefix (13 
 extern POLY_FT4  D_800C8648[2]; /* double-buffered worldmap quad primitive */
 
 extern void func_8009C528(s32 rc);
-extern void func_8009FEDC(u8 *work, u8 type);
 extern void func_800A5D10(void);
 extern s32 getFieldTextSpeed(void); /* defined u16 in 283B0.c; read full-width here */
 extern s32  sndProcessAudio(s32 a, s32 b);
 extern s32  sndGetStatus(void);
-extern s32  getScrollState(s8 key, u8 *p18, s32 *p1C, s32 *p20, s32 *p24, s32 *p28);
+extern s32  getScrollState(s8 key, s32 *p18, s32 *p1C, s32 *p20, s32 *p24, s32 *p28);
 extern void func_8009CDC4(s32 a, s8 b);
 extern void func_8009CE40(void);
 extern s32  func_8009D7D8(s32 a);

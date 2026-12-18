@@ -13,6 +13,12 @@
 #include "btl_anim.h"
 #include "snd_init.h"
 #include "world/we_object7.h"
+#include "world/we_object1.h"
+
+#define FUNC_8009DB88_DISTANCE_C00 0xC00
+#define FUNC_8009DB88_DISTANCE_800 0x800
+#define FUNC_8009DB88_ANGLE_100 0x100
+#define FUNC_8009DB88_ANGLE_20 0x20
 
 /**
  * @brief Walk a world-engine image script and blit each record to VRAM.
@@ -663,7 +669,218 @@ s32 pickAudioTransition(s32 mapId, s32 cmd) {
     return -1;
 }
 
-INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object2", func_8009DB88);
+void func_8009DB88(D_800C9758_Struct *arg0) {
+    D_800C9758_Struct prev;
+    VECTOR delta;
+    s32 speed;
+    s32 cell;
+    s32 dist;
+    s32 absZ;
+    s32 clamped;
+    s32 angle;
+    s32 diff;
+    u8 state;
+
+    prev = *arg0;
+    func_8009FEDC(arg0, 1);
+    arg0->unkA = 1;
+    if ((D_800C4D38 >= VEHICLE_ON_FOOT && D_800C4D38 <= VEHICLE_UNK09) || D_800C4D38 == VEHICLE_UNK80 || D_800C4D38 == VEHICLE_CHOCOBO) {
+        if (D_800D2278[D_800C4D04] & (WORLD_PAD_FLAG_1000 | WORLD_PAD_XHIGH | WORLD_PAD_FLAG_4000 | WORLD_PAD_XLOW)) {
+            speed = WORLD_CONTROL_MAX;
+            if ((D_800D2278[D_800C4D04] & (WORLD_PAD_FLAG_1000 | WORLD_PAD_FLAG_4000)) && (D_800D2278[D_800C4D04] & (WORLD_PAD_XHIGH | WORLD_PAD_XLOW))) {
+                speed = WORLD_CONTROL_DIAGONAL;
+            }
+            arg0->unk8 = 1;
+            if (D_800D2278[D_800C4D04] & WORLD_PAD_FLAG_1000) {
+                arg0->unk4 = speed;
+            }
+            if (D_800D2278[D_800C4D04] & WORLD_PAD_FLAG_4000) {
+                arg0->unk4 = -speed;
+            }
+            if (D_800D2278[D_800C4D04] & WORLD_PAD_XHIGH) {
+                arg0->unk0 = speed;
+            }
+            if (D_800D2278[D_800C4D04] & WORLD_PAD_XLOW) {
+                arg0->unk0 = -speed;
+            }
+            arg0->unkA = 0;
+        } else if (D_800C96D8[0] != -1) {
+            if (ABS(D_800C96D8[0] - WORLD_PAD_AXIS_CENTER) >= WORLD_PAD_AXIS_DEADZONE || ABS(D_800C96D8[1] - WORLD_PAD_AXIS_CENTER) >= WORLD_PAD_AXIS_DEADZONE) {
+                arg0->unk8 = 1;
+                arg0->unk0 = D_800C96D8[0] - WORLD_PAD_AXIS_CENTER;
+                arg0->unk4 = WORLD_CONTROL_MAX - D_800C96D8[1];
+                arg0->unkA = 0;
+            }
+        }
+        if (D_800D2278[D_800C4D04] & WORLD_PAD_FLAG_80) {
+            arg0->unkA = 1;
+        }
+        if ((D_800D2278[D_800C4D04] & (WORLD_PAD_FLAG_4 | WORLD_PAD_FLAG_8)) != (WORLD_PAD_FLAG_4 | WORLD_PAD_FLAG_8)) {
+            if (D_800D2278[D_800C4D04] & WORLD_PAD_FLAG_8) {
+                arg0->unkE = -WORLD_CONTROL_MAX;
+            }
+            if (D_800D2278[D_800C4D04] & WORLD_PAD_FLAG_4) {
+                arg0->unkE = WORLD_CONTROL_MAX;
+            }
+        }
+        if ((prev.unkA != 0 && (arg0->unk8 | arg0->unk9 | arg0->unkA | arg0->unkB | arg0->unkC | arg0->unkD | arg0->unkE) == 0) || prev.unkE != 0) {
+            arg0->unkA = 1;
+        }
+    } else if (D_800C4D38 == VEHICLE_RAGNAROK || (D_800C4D38 >= VEHICLE_CAR && D_800C4D38 <= VEHICLE_UNK28) || D_800C4D38 == VEHICLE_UNK84 || D_800C4D38 == VEHICLE_BALAMB_GARDEN) {
+        if (D_800D2278[D_800C4D04] & WORLD_PAD_FLAG_10) {
+            arg0->unkB = -WORLD_CONTROL_MAX;
+        } else if (D_800D2278[D_800C4D04] & WORLD_PAD_FLAG_80) {
+            arg0->unkB = WORLD_CONTROL_MAX;
+        } else if (D_800C96D8[3] != -1 && ABS(D_800C96D8[3] - WORLD_PAD_AXIS_CENTER) >= WORLD_PAD_AXIS_DEADZONE) {
+            arg0->unkB = WORLD_CONTROL_MAX - D_800C96D8[3];
+        }
+        if (D_800D2278[D_800C4D04] & (WORLD_PAD_FLAG_1000 | WORLD_PAD_XHIGH | WORLD_PAD_FLAG_4000 | WORLD_PAD_XLOW)) {
+            if (D_800D2278[D_800C4D04] & WORLD_PAD_XHIGH) {
+                arg0->unkD = -WORLD_CONTROL_MAX;
+            }
+            if (D_800D2278[D_800C4D04] & WORLD_PAD_XLOW) {
+                arg0->unkD = WORLD_CONTROL_MAX;
+            }
+            if (D_800D2278[D_800C4D04] & WORLD_PAD_FLAG_4000) {
+                arg0->unkC = -WORLD_CONTROL_MAX;
+            }
+            if (D_800D2278[D_800C4D04] & WORLD_PAD_FLAG_1000) {
+                arg0->unkC = WORLD_CONTROL_MAX;
+            }
+        } else if (D_800C96D8[0] != -1) {
+            if (ABS(D_800C96D8[0] - WORLD_PAD_AXIS_CENTER) >= WORLD_PAD_AXIS_DEADZONE || ABS(D_800C96D8[1] - WORLD_PAD_AXIS_CENTER) >= WORLD_PAD_AXIS_DEADZONE) {
+                arg0->unkD = WORLD_CONTROL_MAX - D_800C96D8[0];
+                arg0->unkC = WORLD_CONTROL_MAX - D_800C96D8[1];
+            }
+        }
+        if (D_800C4D3C == 1) {
+            if ((D_800D2278[D_800C4D04] & (WORLD_PAD_FLAG_4 | WORLD_PAD_FLAG_8)) != (WORLD_PAD_FLAG_4 | WORLD_PAD_FLAG_8)) {
+                if (D_800D2278[D_800C4D04] & WORLD_PAD_FLAG_8) {
+                    arg0->unkE = -WORLD_CONTROL_MAX;
+                }
+                if (D_800D2278[D_800C4D04] & WORLD_PAD_FLAG_4) {
+                    arg0->unkE = WORLD_CONTROL_MAX;
+                }
+            }
+        }
+        if ((prev.unkA != 0 && (arg0->unk8 | arg0->unk9 | arg0->unkA | arg0->unkB | arg0->unkC | arg0->unkD | arg0->unkE) == 0) || prev.unkE != 0) {
+            arg0->unkA = 1;
+        }
+    }
+    if (D_800D23D8[0] != 0) {
+        func_8009FEDC(arg0, 1);
+    }
+    if (D_800D23D8[0] == D_800D23D8_STATE_13) {
+        cell = func_800A5DC8(D_800C9868.vx, D_800C9868.vy);
+        D_800C4DC0 = 0;
+        if (D_800D2278[D_800C4D04] & (D_800D2278[D_800C4D04] ^ D_800D2278[(D_800C4D04 + 1) % WORLD_PAD_BANKS]) & WORLD_PAD_FLAG_10) {
+            D_800C4DC0 = 1;
+        }
+        delta.vx = D_800C4DA0 - cell % WORLD_GRID_COLS;
+        if (delta.vx > WORLD_GRID_COLS / 2) {
+            delta.vx -= WORLD_GRID_COLS;
+        }
+        if (delta.vx < -(WORLD_GRID_COLS / 2)) {
+            delta.vx += WORLD_GRID_COLS;
+        }
+        delta.vz = cell / WORLD_GRID_COLS - D_800C4DA4;
+        if (delta.vz > WORLD_GRID_ROWS / 2) {
+            delta.vz -= WORLD_GRID_ROWS;
+        }
+        if (delta.vz < -(WORLD_GRID_ROWS / 2)) {
+            delta.vz += WORLD_GRID_ROWS;
+        }
+        delta.vy = 0;
+        arg0->unkB = WORLD_CONTROL_MAX;
+        if (ABS(delta.vx) < 15 && ABS(delta.vz) < 15) {
+            delta.vx = D_800C9700.vx - D_800C9868.vx;
+            if (delta.vx > WORLD_SPAN_X / 2) {
+                delta.vx -= WORLD_SPAN_X;
+            }
+            if (delta.vx < -(WORLD_SPAN_X / 2)) {
+                delta.vx += WORLD_SPAN_X;
+            }
+            delta.vz = D_800C9700.vz - -D_800C9868.vy; // The match needs the double negative. A plain + compiles to different code.
+            if (delta.vz > WORLD_SPAN_Z / 2) {
+                delta.vz -= WORLD_SPAN_Z;
+            }
+            if (delta.vz < -(WORLD_SPAN_Z / 2)) {
+                delta.vz += WORLD_SPAN_Z;
+            }
+            dist = delta.vx;
+            absZ = delta.vz;
+            if (dist < 0) {
+                dist = -dist;
+            }
+            if (absZ < 0) {
+                absZ = -absZ;
+            }
+            dist += absZ;
+            dist >>= 5;
+            if (dist >= 0) {
+                clamped = WORLD_CONTROL_MAX;
+                if (dist <= WORLD_CONTROL_MAX) {
+                    clamped = dist;
+                }
+            } else {
+                clamped = 0;
+            }
+            arg0->unkB = clamped;
+            if (ABS(delta.vx) < FUNC_8009DB88_DISTANCE_C00 && ABS(delta.vz) < FUNC_8009DB88_DISTANCE_800) {
+                D_800C4DC0 = 1;
+                if (D_800C4DC4 != 0) {
+                    arg0->unkB = WORLD_CONTROL_MAX;
+                }
+            }
+        }
+        angle = ratan2(delta.vx, delta.vz);
+        D_800D2468 = angle;
+        diff = getAngleDelta(angle, D_800C977A);
+        if (ABS(diff) >= FUNC_8009DB88_ANGLE_100 && D_800C4DC4 == 0) {
+            arg0->unkB = 0;
+        }
+        if (D_800C4DC0 != 0) {
+            diff = 0;
+        }
+        if (ABS(diff) >= FUNC_8009DB88_ANGLE_20) {
+            diff = -(diff * 16);
+            if (diff < -WORLD_CONTROL_MAX) {
+                clamped = -WORLD_CONTROL_MAX;
+            } else if (diff <= WORLD_CONTROL_MAX) {
+                clamped = diff;
+            } else {
+                clamped = WORLD_CONTROL_MAX;
+            }
+            arg0->unkD = clamped;
+        }
+        diff = getAngleDelta(D_800C977A, D_800D239A);
+        if (diff > FUNC_8009DB88_ANGLE_100) {
+            arg0->unkE = -WORLD_CONTROL_MAX;
+        } else if (diff < -FUNC_8009DB88_ANGLE_100) {
+            arg0->unkE = WORLD_CONTROL_MAX;
+        }
+    }
+    if ((D_800D2278[D_800C4D04] & (D_800D2278[D_800C4D04] ^ D_800D2278[(D_800C4D04 + 1) % WORLD_PAD_BANKS]) & WORLD_PAD_FLAG_100) && D_800C4D88 == -1) {
+        state = D_800D23D8[0];
+        if (state == 0 || state == D_800D23D8_STATE_13 || (state >= D_800D23D8_RANGE_1_4_FIRST && state <= D_800D23D8_RANGE_1_4_LAST) || state == D_800D23D8_STATE_12) {
+            D_800C4D28 = (D_800C4D28 + 1) % (MAP_DISPLAY_FULL + 1);
+            if (D_800C4D28 == MAP_DISPLAY_FULL) {
+                if (D_800D23D8[0] == 0 && func_8009DA10() < 0) {
+                    D_800D23D8[0] = D_800D23D8_STATE_12;
+                    D_800C4DB8 = 0;
+                    func_8009B954(0, 0, 1);
+                } else {
+                    D_800C4D28 = MAP_DISPLAY_OFF;
+                }
+            }
+            if (D_800C4D28 == MAP_DISPLAY_OFF && D_800D23D8[0] == D_800D23D8_STATE_12) {
+                D_800D23D8[0] = 0;
+                func_8009D8A8(8);
+                func_8009D8A8(3);
+            }
+        }
+    }
+}
 
 INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object2", func_8009E5C8);
 
@@ -1040,19 +1257,18 @@ void func_8009FEBC(s32 unused, SVECTOR *vec) {
     func_800A017C(vec);
 }
 
-/** @brief Clear a 15-byte animation structure and set type byte at offset 0xA. */
-void func_8009FEDC(u8 *a0, u8 a1) {
-    a0[0xE] = 0;
-    a0[0xD] = 0;
-    a0[0xC] = 0;
-    a0[0xB] = 0;
-    a0[0xA] = 0;
-    a0[0x9] = 0;
-    a0[0x8] = 0;
-    *(u16 *)(a0 + 0x0) = 0;
-    *(u16 *)(a0 + 0x2) = 0;
-    *(u16 *)(a0 + 0x4) = 0;
-    a0[0xA] = a1;
+void func_8009FEDC(D_800C9758_Struct *arg0, u8 arg1) {
+    arg0->unkE = 0;
+    arg0->unkD = 0;
+    arg0->unkC = 0;
+    arg0->unkB = 0;
+    arg0->unkA = 0;
+    arg0->unk9 = 0;
+    arg0->unk8 = 0;
+    arg0->unk0 = 0;
+    arg0->unk2 = 0;
+    arg0->unk4 = 0;
+    arg0->unkA = arg1;
 }
 
 /**

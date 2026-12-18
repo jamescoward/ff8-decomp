@@ -48,15 +48,6 @@
 #define WORLD_STALL_CODE   0x90F
 #define WORLD_STALL_FRAMES 2
 
-/** Map display mode held in @c D_800C4D28. Mutually exclusive modes,
- *  not flags: the loop dispatches on the exact value. */
-typedef enum {
-    MAP_DISPLAY_OFF         = 0, // No map at all
-    MAP_DISPLAY_GLOBE       = 1, // Globe in the bottom right corner
-    MAP_DISPLAY_TRANSPARENT = 2, // Transparent square map in bottom right corner
-    MAP_DISPLAY_FULL        = 3  // Full screen map with hand pointer and locations etc.
-} MapDisplayMode;
-
 /* Edge-detected bits of the world pad word @c D_800D2278, tested as
    cur & (cur ^ prev) -- "went set this frame". Which physical buttons these
    are is not established, so each is named for what the loop does when it
@@ -259,12 +250,12 @@ s32 WorldMain(void)
 
         D_800C9E60 = D_800C9770[1];
         if (D_800C4FC4 == 0) {
-            func_8009DB88(D_800C9758);
+            func_8009DB88(&D_800C9758);
         } else {
-            func_8009FEDC(D_800C9758, 1);
+            func_8009FEDC(&D_800C9758, 1);
         }
         func_800BE8B0(D_800D23D8, &D_800C9868, D_800C9770);
-        func_8009E5C8(&D_800C9868, D_800C9758, D_800C9770, &D_800D2390);
+        func_8009E5C8(&D_800C9868, &D_800C9758, D_800C9770, &D_800D2390);
         func_8009FEBC(&D_800C9868, D_800C9770);
         func_800AC468(D_800C9770, &D_800D2390, &D_800C9828, 0);
         func_8009C070();
