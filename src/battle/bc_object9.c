@@ -2134,7 +2134,14 @@ void func_800B3574(void *dst, void *src, s32 size) {
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object9", func_800B3574);
 #endif
 
+#ifdef NON_MATCHING
+void func_800B3650(MATRIX *m) {
+    gte_SetRotMatrix(m);
+    gte_SetTransMatrix(m);
+}
+#else
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object9", func_800B3650);
+#endif
 
 /**
  * @brief Allocate aligned memory from the scratchpad buffer.
