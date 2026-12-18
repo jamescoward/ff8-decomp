@@ -865,7 +865,9 @@ struct EffectAttachment_unk00C {
 
 /** @brief A second skeleton hung off a battle slot. */
 struct EffectAttachment {
-    /* 0x00 */ u8 pad000[0x4];
+    /* 0x00 */ u8 unk000;
+    /* 0x01 */ u8 unk001;
+    /* 0x02 */ u8 pad002[2];
     /* 0x04 */ struct EffectMesh *mesh;
     /* 0x08 */ struct EffectMesh *unk008;
     /* 0x0C */ struct EffectAttachment_unk00C unk00C;

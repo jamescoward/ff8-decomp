@@ -39,7 +39,6 @@ typedef struct {
 extern D_800F1AB0_Type D_800F1AB0[];
 extern s32 D_800F1B70;
 extern s32 D_800F1B74;
-extern u8 D_800F1B7C[];
 extern s32 D_800F1B78;
 extern s32 D_800F1B80;
 extern s16 D_800F1AA0[];
@@ -1243,7 +1242,7 @@ s32 func_800C4968(s32 a0) {
 void func_800C49A8(s32 a0, u8 *a1) {
     u8 *result;
     sndCmdE2(a0);
-    sndUploadSampleBank(a0, *(u8 *)D_800F1B7C);
+    sndUploadSampleBank(a0, D_800F1B7C);
     result = func_800B2C58(func_800C4968);
     *(u8 **)(result + 0x14) = a1;
     *a1 = 0;

@@ -6,6 +6,7 @@
 #include "battle/bc_object10.h"
 #include "battle/bc_object11.h"
 #include "battle/bc_object12.h"
+#include "battle/bc_object13.h"
 #include "battle/bc_object14.h"
 #include "battle/bc_object9.h"
 #include "cpu.h"
@@ -13,6 +14,7 @@
 
 
 extern u8 D_800F16BA;
+extern u8 D_800F1687;
 
 extern u8 D_800F02EC;
 extern u16 D_800F02E8;
@@ -22,6 +24,11 @@ extern u8 D_800E3F18[];
 
 s32 func_800C42FC(void);
 func_800B2A84_List *func_801B0000(D_800F1698_Struct *arg0);
+func_800B2A84_List *func_80190000(D_800F1698_Struct *arg0);
+
+// The overlay loaded into bc_object10.h's load buffer starts with its entry point, so the
+// buffer's address is also called as a function.
+#define FUNC_801A0000_ENTRY ((func_800B2A84_List *(*)(D_800F1698_Struct *))&func_801A0000)
 
 #define BATTLE_SLOT_FLAG_UNK800 0x800
 #define BATTLE_SLOT_FLAG_UNK1000 0x1000
@@ -1065,8 +1072,7 @@ s32 func_800BDE28(func_800BECB0_arg0 *arg0) {
         func_800BD658();
         D_800F1698.unk1 |= D_800F1698_UNK1_FLAG_1;
         func_800B37B4(D_800F16AC);
-        // The same address is an overlay entry point and bc_object10.h's load buffer.
-        D_800EEC58 = ((func_800B2A84_List *(*)(D_800F1698_Struct *))&func_801A0000)(&D_800F1698);
+        D_800EEC58 = FUNC_801A0000_ENTRY(&D_800F1698);
         D_800F1678.unk2 = 0;
         arg0->unkD++;
         break;
@@ -1101,8 +1107,7 @@ s32 func_800BDF94(func_800BECB0_arg0 *arg0) {
         arg0->unkD++;
         // fall through to start loading straight away
     case 1:
-        // The same address is an overlay entry point and bc_object10.h's load buffer.
-        func_800BD5B0(D_800F16A4->unk6, (func_800B2A84_List *(*)(D_800F1698_Struct *))&func_801A0000);
+        func_800BD5B0(D_800F16A4->unk6, FUNC_801A0000_ENTRY);
         arg0->unkD++;
         break;
     case 2:
@@ -1115,8 +1120,7 @@ s32 func_800BDF94(func_800BECB0_arg0 *arg0) {
         func_800BD658();
         func_800B37B4(D_800F16AC);
         D_800F0290[0] = -1;
-        // The same address is an overlay entry point and bc_object10.h's load buffer.
-        D_800EEC58 = ((func_800B2A84_List *(*)(D_800F1698_Struct *))&func_801A0000)(&D_800F1698);
+        D_800EEC58 = FUNC_801A0000_ENTRY(&D_800F1698);
         D_800EEC5C |= BATTLE_STATE_UNK010;
         arg0->unkD++;
         break;
@@ -1134,7 +1138,106 @@ s32 func_800BDF94(func_800BECB0_arg0 *arg0) {
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object11", func_800BE104);
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object11", func_800BE89C);
+s32 func_800BE89C(func_800BECB0_arg0 *arg0) {
+    func_800B4E54_arg0 *ptr;
+    BattleEffectSlot *slot;
+    s32 i;
+
+    D_800F16BB = 0xFF;
+    ptr = arg0->unk10;
+    switch (arg0->unkD) {
+    case 0:
+        if (func_800C5A94(FUNC_800BECB0_UNK_1A, FUNC_800BECB0_UNK_40) != 0) {
+            return 0;
+        }
+        if (func_800C42FC() != 0) {
+            return 0;
+        }
+        arg0->unkD++;
+    case 1:
+        if (D_800F16A4->unk4 < 7 || D_800F16A4->unk4 > 10) {
+            func_800BD5FC();
+        }
+        D_800EF724 |= D_800EF724_FLAG_8000;
+        D_800EEC5C |= BATTLE_STATE_UNK010;
+        func_800BD658();
+        D_800F1687 = 0;
+        for (i = 0; i < 3; i++) {
+            if (D_800EF2D0[i].flags & BATTLE_SLOT_FLAG_UNK02) {
+                func_800C63D4(&D_800EF2D0[i], 11);
+                D_800F1687 |= 1 << i;
+            }
+        }
+        func_800C4900(24, 0, 128);
+        func_800C4900(25, 0, 128);
+        func_800BD5B0(D_800F16A4->unk6, FUNC_801A0000_ENTRY);
+        arg0->unkD++;
+        break;
+    case 2:
+        if (D_800F1B90 < 0) {
+            break;
+        }
+        for (i = 0; i < 3; i++) {
+            if (((D_800F1687 >> i) & 1) && !(D_800EF2D0[i].flags & BATTLE_SLOT_FLAG_UNK04)) {
+                return 0;
+            }
+        }
+        sndCmdF1();
+        if (D_800F1687 & 4) {
+            D_800EF2D0[2].unk060.unk001 = 0;
+            D_800EF2D0[2].flags &= ~BATTLE_SLOT_FLAG_UNK02;
+        }
+        func_800B3574(func_80190000, &func_801A0000, 0x58000);
+        D_800F1B7C = 1;
+        D_800EEC58 = func_80190000(&D_800F1698);
+        arg0->unkD++;
+        break;
+    case 3:
+        if (func_800BD464() != 0) {
+            return 0;
+        }
+        arg0->unkD++;
+    case 4:
+        if (D_800F1687 & 4) {
+            func_800BAAC8(D_800EF2D0[2].unk4, 2, NULL);
+        }
+        arg0->unkD++;
+    case 5:
+        if (func_800BAAA4() != 0) {
+            return 0;
+        }
+        if (D_800F1687 & 4) {
+            slot = &D_800EF2D0[2];
+            func_800BD77C(slot);
+            func_800BAAC8(slot->unk4 | FUNC_800BAAC8_ARG0_FLAG_1000, 2, NULL);
+        }
+        arg0->unkD++;
+    case 6:
+        if (func_800BAAA4() != 0) {
+            return 0;
+        }
+        if (D_800F1687 & 2) {
+            func_800BAAC8(D_800EF2D0[1].unk4 | FUNC_800BAAC8_ARG0_FLAG_1000, 1, NULL);
+        }
+        arg0->unkD++;
+    case 7:
+        if (func_800BAAA4() != 0) {
+            return 0;
+        }
+        for (i = 0; i < 3; i++) {
+            if ((D_800F1687 >> i) & 1) {
+                D_800EF2D0[i].flags |= BATTLE_SLOT_FLAG_UNK02;
+                func_800C2AB0(&D_800EF2D0[i], func_800B5604(&D_800EF2D0[i]) | FUNC_800C2AB0_ARG1_UNK1000);
+                func_800C63D4(&D_800EF2D0[i], 12);
+            }
+        }
+        func_800BD508();
+        D_800EEC5C &= ~BATTLE_STATE_UNK010;
+        ptr->unk1 = FUNC_800BECB0_UNK_FF;
+        return 2;
+    }
+    return 0;
+}
 
 s32 func_800BECB0(func_800BECB0_arg0 *arg0) {
     func_800B4E54_arg0 *ptr;
