@@ -20,6 +20,9 @@
 #include "gamestate.h"
 #include "snd_sfx.h"
 
+#define FUNC_800D261C_UNK_38 (0x38 << 24)
+#define FUNC_800D261C_UNK_80 0x80
+
 extern func_800B8798_arg0 D_80102C60;
 extern func_800B88A0_arg0 D_80102C70;
 extern func_800B8754_entry D_80102D20[];
@@ -1376,7 +1379,36 @@ TSPRT * func_800D2424(func_800D1E74_arg2 *a0, void *a1, TSPRT *a2) {
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object17", func_800D2464);
 
+#ifdef NON_MATCHING
+u32 func_800D261C(u32 *arg0, u32 arg1, u32 arg2) {
+    u32 color;
+    u32 r;
+    u32 g;
+    u32 b;
+
+    if (arg1 & BATTLE_STATUS_HASTE) {
+        color = arg0[1];
+    } else if (arg1 & BATTLE_STATUS_SLOW) {
+        color = arg0[2];
+    } else if (arg1 & BATTLE_STATUS_STOP) {
+        color = arg0[3];
+    } else {
+        color = arg0[0];
+    }
+    if (arg2 == FUNC_800D261C_UNK_80) {
+        return color;
+    }
+    r = arg2 * (color & 0xFF);
+    g = arg2 * ((color >> 8) & 0xFF);
+    b = arg2 * ((color >> 16) & 0xFF);
+    r >>= 7;
+    g >>= 7;
+    b >>= 7;
+    return FUNC_800D261C_UNK_38 | (b << 16) | (g << 8) | r;
+}
+#else
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object17", func_800D261C);
+#endif
 
 #ifdef NON_MATCHING
 TSPRT *func_800D26C4(func_800D26C4_arg0 *arg0, u32 *arg1, TSPRT *arg2) {
