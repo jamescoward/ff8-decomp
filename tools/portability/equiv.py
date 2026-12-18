@@ -30,6 +30,16 @@ register otherwise.
 In battle and the effect overlays, $gp starts at 0x1F800390, the scratchpad address battle
 threads point it at, so `$gp`-relative asm and `getScratchAddr(0xE4)` C reach the same memory.
 
+Globals compared with a constant. Before the trials, the original's code is scanned for globals it
+loads and then compares with a constant: `beq`/`bne` against 0, an `li` value or a `lui`+`addiu`
+value (a symbol's address, say), the bound of an `slti`, `sltiu`, `slt` or `sltu`, and the mask
+of an `andi` (a test of one pad button, say). When there are any, half as many trials again (100
+for the default 200) start with each such global set to one of the values compared against (for
+a bound, one below it, the bound itself or one above), or for a quarter of them left random. The
+random trials run as before, so these only add evidence; the floors below are the same. The scan
+is a straight pass that doesn't follow branches, and only sees a global loaded through its own
+address, not one reached through a pointer.
+
 Register allocation, scheduling and stack layout don't show. Stack memory reads as 0 until
 written, since the two versions lay out their frames differently. A local handed to an external
 call is the exception: from then on its unwritten bytes read as values derived from the seed,
@@ -45,9 +55,10 @@ weak functions accepted for now, each with its numbers: read their uncovered pat
 asm, and remove a line once its function passes.
 
 What it still can't see:
-  - a path behind a specific value: a switch case, a comparison with a constant such as 0x1000,
-    a flag combination. Random states rarely get there, and an external call returns 0, a
-    number below 16 or a random word, never a chosen constant,
+  - a path behind a specific value that isn't a global compared with a constant (see above): a
+    switch case, a field reached through a pointer, a value a callee returns, a flag combination.
+    Random states rarely get there, and an external call returns 0, a number below 16 or a random
+    word, never a chosen constant,
   - what a callee would have written through a pointer into memory outside the stack, and data
     tables, which read as random values,
   - what a local holds when a callee gets its address (the pointer compares as "stack"),
@@ -192,6 +203,19 @@ class Mem:
                     v |= (0 if b % 3 == 0 else (b >> 2) % 8 if b % 3 == 1 else b >> 2) << (8 * lane)
             self.cache[a] = v
         return v
+
+    def seed_global(self, a, size, value):
+        """Make a global that nobody has written yet start out holding value."""
+        a &= MASK
+        word = self.base_word(a & ~3)
+        if any(start <= a < start + len(data) for start, data in self.images):
+            return  # code and rodata read as the real image
+        for i in range(size):
+            lane = 8 * ((a + i) & 3)
+            if (a + i) & ~3 != a & ~3:
+                break
+            word = (word & ~(0xFF << lane)) | (((value >> (8 * i)) & 0xFF) << lane)
+        self.cache[a & ~3] = word
 
     def fetch(self, a):
         """Instructions come from the image even if the function stored over them."""
@@ -622,6 +646,97 @@ def conditional_branches(images, lo, hi):
     return n
 
 
+def compared_globals(images, lo, hi):
+    """{(address, size): values} for the globals the code in [lo, hi) loads and then compares with
+    a constant: `beq`/`bne` against 0, an `li` or a `lui`+`addiu` value (which can be a symbol's
+    address), the bound of an `slti`/`sltiu`/`slt`/`sltu` with one either side of it, and the
+    mask of an `andi`.
+    A straight scan that ignores where branches go: a value it gets wrong only costs a trial."""
+    def word(a):
+        for start, data in images:
+            if start <= a < start + len(data) - 3:
+                return struct.unpack_from("<I", data, a - start)[0]
+        return None
+
+    const = {0: 0}  # register -> the constant it holds
+    loaded = {}  # register -> (address, size) of the global it was loaded from
+    out = {}
+
+    def add(g, values):
+        size = g[1]
+        out.setdefault(g, set()).update(v & ((1 << (8 * size)) - 1) for v in values)
+
+    for a in range(lo, hi, 4):
+        ins = word(a)
+        if ins is None:
+            break
+        op, rs, rt, rd = ins >> 26, (ins >> 21) & 31, (ins >> 16) & 31, (ins >> 11) & 31
+        imm, simm = ins & 0xFFFF, sx16(ins & 0xFFFF)
+        dest, c, g = None, None, None
+        if op == 0:
+            fn = ins & 63
+            if fn == 0x09:  # jalr
+                for i in [1, 2, 3] + list(range(4, 16)) + [24, 25, 31]:
+                    const.pop(i, None)
+                    loaded.pop(i, None)
+                dest = rd
+            elif fn in (0x08, 0x0C, 0x0D, 0x11, 0x13, 0x18, 0x19, 0x1A, 0x1B):
+                pass
+            else:
+                dest = rd
+                if fn in (0x21, 0x25) and 0 in (rs, rt):  # move
+                    src = rt if rs == 0 else rs
+                    c, g = const.get(src), loaded.get(src)
+                elif fn in (0x2A, 0x2B):
+                    for x, y in ((rs, rt), (rt, rs)):
+                        if x in loaded and y in const:
+                            add(loaded[x], [const[y] - 1, const[y], const[y] + 1])
+        elif op in (4, 5):
+            for x, y in ((rs, rt), (rt, rs)):
+                if x in loaded and y in const:
+                    add(loaded[x], [const[y]])
+        elif op == 3:
+            for i in [1, 2, 3] + list(range(4, 16)) + [24, 25, 31]:
+                const.pop(i, None)
+                loaded.pop(i, None)
+        elif op in (8, 9):
+            dest = rt
+            if rs in const:
+                c = (const[rs] + simm) & MASK
+        elif op in (0x0A, 0x0B):
+            dest = rt
+            if rs in loaded:
+                add(loaded[rs], [simm - 1, simm, simm + 1])
+        elif op == 0x0C:
+            dest, g = rt, loaded.get(rs)  # masking a loaded byte keeps the value a compare sees
+            if g is not None:
+                add(g, [imm])  # a bit test: try the global with just those bits set
+        elif op == 0x0D:
+            dest = rt
+            if rs in const:
+                c = const[rs] | imm
+        elif op == 0x0E:
+            dest = rt
+        elif op == 0x0F:
+            dest, c = rt, imm << 16
+        elif op in (0x20, 0x21, 0x23, 0x24, 0x25):
+            dest = rt
+            if rs in const and rs != 0:
+                addr = (const[rs] + simm) & MASK
+                if 0x80000000 <= addr < 0x80200000:
+                    g = (addr, {0x20: 1, 0x24: 1, 0x21: 2, 0x25: 2, 0x23: 4}[op])
+        elif op in (0x22, 0x26, 0x12):
+            dest = rt if op != 0x12 or rs in (0, 2) else None
+        if dest:
+            const.pop(dest, None)
+            loaded.pop(dest, None)
+            if c is not None:
+                const[dest] = c
+            if g is not None:
+                loaded[dest] = g
+    return {g: sorted(v) for g, v in out.items()}
+
+
 def check(src, func, binary, trials, verbose, seed=0):
     """Returns (agree, total, message, weak): weak lists why agreeing trials are thin evidence."""
     binaries = common.binaries()
@@ -688,11 +803,23 @@ def check(src, func, binary, trials, verbose, seed=0):
     n_args = 4 if n_args is None else n_args
     gp = BATTLE_GP if "battle" in loaded else None
 
+    # A branch on a global against one exact value is rarely taken from random memory, so when the
+    # original has such branches, half as many trials again start with those globals set to the
+    # values compared against. The random trials stay as they are.
+    targets = compared_globals(images, oaddr, oaddr + osize)
+    todo = [(t, False) for t in range(seed, seed + trials)]
+    if targets:
+        todo += [(t, True) for t in range(seed + trials, seed + trials + trials // 2)]
     paths, bad, hits, skipped, first = set(), 0, {}, 0, []
-    for t in range(seed, seed + trials):
+    for t, seeded in todo:
         res = []
         for which in ("orig", "draft"):
             mem = Mem(t, (dimg if which == "draft" else []) + images)
+            if seeded:
+                for (addr, size), values in sorted(targets.items()):
+                    h = hashlib.blake2b(struct.pack("<II", t, addr), digest_size=4).digest()
+                    if h[0] % 4:  # a quarter of them keep their random value
+                        mem.seed_global(addr, size, values[int.from_bytes(h[1:], "little") % len(values)])
             args = [mem.base_word(0x7FF00000 + 4 * i) for i in range(4)]
             for i in range(n_args, 4):
                 args[i] = 0xA0000000 + i
@@ -745,11 +872,12 @@ def check(src, func, binary, trials, verbose, seed=0):
             bad += 1
             if len(first) < (5 if verbose else 1):
                 first.append("trial %d: args %s: %s" % (t, [hex(x) for x in args], "; ".join(diffs)))
-    ran = trials - skipped
+    ran = len(todo) - skipped
     size = max(1, osize // 4)
     solid = 100 * sum(1 for n in hits.values() if n >= SOLID_TRIALS) // size
-    msg = "%d/%d trials agree%s, %d paths, %d%% of the original's instructions ran, %d%% in %d or more trials" % (
+    msg = "%d/%d trials agree%s%s, %d paths, %d%% of the original's instructions ran, %d%% in %d or more trials" % (
         ran - bad, ran, " (%d skipped: the original faulted or hit the step limit)" % skipped if skipped else "",
+        " (%d started with %d compared globals set)" % (len(todo) - trials, len(targets)) if len(todo) > trials else "",
         len(paths), 100 * len(hits) // size, solid, SOLID_TRIALS)
     weak = []
     if ran < MIN_RAN:
