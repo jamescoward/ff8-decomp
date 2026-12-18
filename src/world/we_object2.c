@@ -686,9 +686,9 @@ void func_8009DB88(D_800C9758_Struct *arg0) {
     arg0->unkA = 1;
     if ((D_800C4D38 >= VEHICLE_ON_FOOT && D_800C4D38 <= VEHICLE_UNK09) || D_800C4D38 == VEHICLE_UNK80 || D_800C4D38 == VEHICLE_CHOCOBO) {
         if (D_800D2278[D_800C4D04] & (WORLD_PAD_FLAG_1000 | WORLD_PAD_XHIGH | WORLD_PAD_FLAG_4000 | WORLD_PAD_XLOW)) {
-            speed = WORLD_CONTROL_MAX;
+            speed = 127;
             if ((D_800D2278[D_800C4D04] & (WORLD_PAD_FLAG_1000 | WORLD_PAD_FLAG_4000)) && (D_800D2278[D_800C4D04] & (WORLD_PAD_XHIGH | WORLD_PAD_XLOW))) {
-                speed = WORLD_CONTROL_DIAGONAL;
+                speed = 90;
             }
             arg0->unk8 = 1;
             if (D_800D2278[D_800C4D04] & WORLD_PAD_FLAG_1000) {
@@ -705,10 +705,10 @@ void func_8009DB88(D_800C9758_Struct *arg0) {
             }
             arg0->unkA = 0;
         } else if (D_800C96D8[0] != -1) {
-            if (ABS(D_800C96D8[0] - WORLD_PAD_AXIS_CENTER) >= WORLD_PAD_AXIS_DEADZONE || ABS(D_800C96D8[1] - WORLD_PAD_AXIS_CENTER) >= WORLD_PAD_AXIS_DEADZONE) {
+            if (ABS(D_800C96D8[0] - 128) >= 46 || ABS(D_800C96D8[1] - 128) >= 46) {
                 arg0->unk8 = 1;
-                arg0->unk0 = D_800C96D8[0] - WORLD_PAD_AXIS_CENTER;
-                arg0->unk4 = WORLD_CONTROL_MAX - D_800C96D8[1];
+                arg0->unk0 = D_800C96D8[0] - 128;
+                arg0->unk4 = 127 - D_800C96D8[1];
                 arg0->unkA = 0;
             }
         }
@@ -717,10 +717,10 @@ void func_8009DB88(D_800C9758_Struct *arg0) {
         }
         if ((D_800D2278[D_800C4D04] & (WORLD_PAD_FLAG_4 | WORLD_PAD_FLAG_8)) != (WORLD_PAD_FLAG_4 | WORLD_PAD_FLAG_8)) {
             if (D_800D2278[D_800C4D04] & WORLD_PAD_FLAG_8) {
-                arg0->unkE = -WORLD_CONTROL_MAX;
+                arg0->unkE = -127;
             }
             if (D_800D2278[D_800C4D04] & WORLD_PAD_FLAG_4) {
-                arg0->unkE = WORLD_CONTROL_MAX;
+                arg0->unkE = 127;
             }
         }
         if ((prev.unkA != 0 && (arg0->unk8 | arg0->unk9 | arg0->unkA | arg0->unkB | arg0->unkC | arg0->unkD | arg0->unkE) == 0) || prev.unkE != 0) {
@@ -728,38 +728,38 @@ void func_8009DB88(D_800C9758_Struct *arg0) {
         }
     } else if (D_800C4D38 == VEHICLE_RAGNAROK || (D_800C4D38 >= VEHICLE_CAR && D_800C4D38 <= VEHICLE_UNK28) || D_800C4D38 == VEHICLE_UNK84 || D_800C4D38 == VEHICLE_BALAMB_GARDEN) {
         if (D_800D2278[D_800C4D04] & WORLD_PAD_FLAG_10) {
-            arg0->unkB = -WORLD_CONTROL_MAX;
+            arg0->unkB = -127;
         } else if (D_800D2278[D_800C4D04] & WORLD_PAD_FLAG_80) {
-            arg0->unkB = WORLD_CONTROL_MAX;
-        } else if (D_800C96D8[3] != -1 && ABS(D_800C96D8[3] - WORLD_PAD_AXIS_CENTER) >= WORLD_PAD_AXIS_DEADZONE) {
-            arg0->unkB = WORLD_CONTROL_MAX - D_800C96D8[3];
+            arg0->unkB = 127;
+        } else if (D_800C96D8[3] != -1 && ABS(D_800C96D8[3] - 128) >= 46) {
+            arg0->unkB = 127 - D_800C96D8[3];
         }
         if (D_800D2278[D_800C4D04] & (WORLD_PAD_FLAG_1000 | WORLD_PAD_XHIGH | WORLD_PAD_FLAG_4000 | WORLD_PAD_XLOW)) {
             if (D_800D2278[D_800C4D04] & WORLD_PAD_XHIGH) {
-                arg0->unkD = -WORLD_CONTROL_MAX;
+                arg0->unkD = -127;
             }
             if (D_800D2278[D_800C4D04] & WORLD_PAD_XLOW) {
-                arg0->unkD = WORLD_CONTROL_MAX;
+                arg0->unkD = 127;
             }
             if (D_800D2278[D_800C4D04] & WORLD_PAD_FLAG_4000) {
-                arg0->unkC = -WORLD_CONTROL_MAX;
+                arg0->unkC = -127;
             }
             if (D_800D2278[D_800C4D04] & WORLD_PAD_FLAG_1000) {
-                arg0->unkC = WORLD_CONTROL_MAX;
+                arg0->unkC = 127;
             }
         } else if (D_800C96D8[0] != -1) {
-            if (ABS(D_800C96D8[0] - WORLD_PAD_AXIS_CENTER) >= WORLD_PAD_AXIS_DEADZONE || ABS(D_800C96D8[1] - WORLD_PAD_AXIS_CENTER) >= WORLD_PAD_AXIS_DEADZONE) {
-                arg0->unkD = WORLD_CONTROL_MAX - D_800C96D8[0];
-                arg0->unkC = WORLD_CONTROL_MAX - D_800C96D8[1];
+            if (ABS(D_800C96D8[0] - 128) >= 46 || ABS(D_800C96D8[1] - 128) >= 46) {
+                arg0->unkD = 127 - D_800C96D8[0];
+                arg0->unkC = 127 - D_800C96D8[1];
             }
         }
         if (D_800C4D3C == 1) {
             if ((D_800D2278[D_800C4D04] & (WORLD_PAD_FLAG_4 | WORLD_PAD_FLAG_8)) != (WORLD_PAD_FLAG_4 | WORLD_PAD_FLAG_8)) {
                 if (D_800D2278[D_800C4D04] & WORLD_PAD_FLAG_8) {
-                    arg0->unkE = -WORLD_CONTROL_MAX;
+                    arg0->unkE = -127;
                 }
                 if (D_800D2278[D_800C4D04] & WORLD_PAD_FLAG_4) {
-                    arg0->unkE = WORLD_CONTROL_MAX;
+                    arg0->unkE = 127;
                 }
             }
         }
@@ -791,7 +791,7 @@ void func_8009DB88(D_800C9758_Struct *arg0) {
             delta.vz += WORLD_GRID_ROWS;
         }
         delta.vy = 0;
-        arg0->unkB = WORLD_CONTROL_MAX;
+        arg0->unkB = 127;
         if (ABS(delta.vx) < 15 && ABS(delta.vz) < 15) {
             delta.vx = D_800C9700.vx - D_800C9868.vx;
             if (delta.vx > WORLD_SPAN_X / 2) {
@@ -818,8 +818,8 @@ void func_8009DB88(D_800C9758_Struct *arg0) {
             dist += absZ;
             dist >>= 5;
             if (dist >= 0) {
-                clamped = WORLD_CONTROL_MAX;
-                if (dist <= WORLD_CONTROL_MAX) {
+                clamped = 127;
+                if (dist <= 127) {
                     clamped = dist;
                 }
             } else {
@@ -829,7 +829,7 @@ void func_8009DB88(D_800C9758_Struct *arg0) {
             if (ABS(delta.vx) < FUNC_8009DB88_DISTANCE_C00 && ABS(delta.vz) < FUNC_8009DB88_DISTANCE_800) {
                 D_800C4DC0 = 1;
                 if (D_800C4DC4 != 0) {
-                    arg0->unkB = WORLD_CONTROL_MAX;
+                    arg0->unkB = 127;
                 }
             }
         }
@@ -844,20 +844,20 @@ void func_8009DB88(D_800C9758_Struct *arg0) {
         }
         if (ABS(diff) >= FUNC_8009DB88_ANGLE_20) {
             diff = -(diff * 16);
-            if (diff < -WORLD_CONTROL_MAX) {
-                clamped = -WORLD_CONTROL_MAX;
-            } else if (diff <= WORLD_CONTROL_MAX) {
+            if (diff < -127) {
+                clamped = -127;
+            } else if (diff <= 127) {
                 clamped = diff;
             } else {
-                clamped = WORLD_CONTROL_MAX;
+                clamped = 127;
             }
             arg0->unkD = clamped;
         }
         diff = getAngleDelta(D_800C977A, D_800D239A);
         if (diff > FUNC_8009DB88_ANGLE_100) {
-            arg0->unkE = -WORLD_CONTROL_MAX;
+            arg0->unkE = -127;
         } else if (diff < -FUNC_8009DB88_ANGLE_100) {
-            arg0->unkE = WORLD_CONTROL_MAX;
+            arg0->unkE = 127;
         }
     }
     if ((D_800D2278[D_800C4D04] & (D_800D2278[D_800C4D04] ^ D_800D2278[(D_800C4D04 + 1) % WORLD_PAD_BANKS]) & WORLD_PAD_FLAG_100) && D_800C4D88 == -1) {

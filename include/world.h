@@ -301,16 +301,6 @@ extern u8  D_800D23D8[];
 // D_800D2278 alternates between two banks so the previous frame stays readable.
 #define WORLD_PAD_BANKS 2
 
-// An analog axis reads 0 to 255 and rests at the middle value.
-#define WORLD_PAD_AXIS_CENTER 128
-// An axis further than this from the centre counts as moved.
-#define WORLD_PAD_AXIS_DEADZONE 46
-// Largest value written to a signed control byte of D_800C9758.
-#define WORLD_CONTROL_MAX 127
-// Used instead of WORLD_CONTROL_MAX when buttons from both WORLD_PAD_FLAG_1000/4000
-// and WORLD_PAD_XHIGH/XLOW are held.
-#define WORLD_CONTROL_DIAGONAL 90
-
 /**
  * World cell grid: cells are 0x800 units square, 128 columns by 96 rows. The
  * projection biases each axis by one and a half spans so the wrap modulo of a
