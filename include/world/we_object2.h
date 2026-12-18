@@ -57,12 +57,15 @@ extern s32             D_800C9730;        /* GTE projection-plane distance (SetG
 extern s32             D_800D2448;        /* world-ready gate flag (func_8009F6EC bit 0x10). */
 extern TILE            D_800C8E68[64];
 extern TILE            D_800C9268[64];
+extern TILE D_800C9668[3];
+extern TILE D_800C9698[3];
 
 extern void func_80099EDC(s32 idx);
 extern s32 func_8009D16C(s32 arg0);
 extern s32 func_8009D1B8(s32 arg0);
 extern void func_8009D214(s32 arg0, s32 arg1, s16 arg2, func_8009D214_arg3 *arg3);
 extern void func_8009D630(void);
+extern void func_8009D688(s32 arg0, s32 arg1, HalfwordPair *arg2);
 extern s32  func_800BD380(s16 *outLow, s16 *outHigh);
 extern s32  func_800BD2A0(s16 *outLow, s16 *outHigh);
 extern s32  func_800BD460(s16 *outLow, s16 *outHigh);
