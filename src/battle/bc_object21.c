@@ -58,7 +58,7 @@ typedef struct {
     /** 0x0A */ u8 unkA;
     /** 0x0B */ u8 unkB;
     /** 0x0C */ u8 unkC;
-    /** 0x0D */ u8 unkD;
+    /** 0x0D */ s8 unkD;
     /** 0x0E */ u8 unkE[3];
 } D_80103568_Struct;
 
@@ -305,6 +305,13 @@ typedef struct {
     /** 0x34 */ RECT unk34;
     /** 0x3C */ RECT unk3C;
 } func_800DED4C_scratch;
+
+typedef struct {
+    /** 0x00 */ u8 pad00[0x1E];
+    /** 0x1E */ u16 unk1E;
+    /** 0x20 */ u8 pad20;
+    /** 0x21 */ u8 unk21;
+} func_800DF9A4_scratch;
 
 static void func_800DDF98(func_800DDF98_arg0 *arg0);
 static TILE *func_800DD80C(u32 *arg0, TILE *arg1, u16 *arg2);
@@ -1255,7 +1262,120 @@ s32 func_800DF924(void) {
     return result;
 }
 
+#ifdef NON_MATCHING
+void func_800DF9A4(void) {
+    func_800DF9A4_scratch *spad;
+    u8 buf[8];
+    s32 pressed;
+    s32 held;
+    s32 roll;
+    s32 count;
+
+    spad = (func_800DF9A4_scratch *)getScratchAddr(0xE4);
+    D_80103568.unkA++;
+    pressed = spad->unk21;
+    held = func_800CFF7C(0);
+    roll = func_800CFF2C(0);
+    if (!(spad->unk1E & BATTLE_SCRATCH_UNK1E_FLAG_UNK1)) {
+        roll = 0;
+        held = 0;
+    }
+    if (--D_80103568.unkD < 0) {
+        D_80103568.unkD = 0;
+    }
+    switch (D_80103568.unkB) {
+    case 0:
+        D_80103568.unkB = 1;
+    case 1:
+        D_80103568.unkB = 2;
+    case 2:
+        if (pressed == 0) {
+            break;
+        }
+        if (--D_80103568.unk6 <= 0) {
+            D_80103568.unkB = 3;
+        }
+        D_80103568.unkD = 4;
+        break;
+    case 3:
+        count = func_800DF924();
+        count += func_800DF924();
+        D_80103568.unk6 = count * 15;
+        D_80103568.unk9 = 1;
+        D_80103568.unkB = 4;
+        break;
+    case 4:
+        if (pressed != 0) {
+            D_80103568.unkD = 4;
+            D_80103568.unk4--;
+            D_80103568.unk6--;
+        }
+        if (D_80103568.unk4 <= 0) {
+            D_80103568.unk9 = 0;
+            // The original runs case 5 straight away, without storing the new state first.
+            goto finish;
+        }
+        if (D_80103568.unk8 == 0) {
+            break;
+        }
+        if (D_80103568.unkD == 0) {
+            break;
+        }
+        if (roll & 0x80) {
+            D_80103568.unkC = 1;
+        } else {
+            D_80103568.unkC = 0;
+        }
+        if (held & 0x80) {
+            if (D_80103568.unk0 == 0) {
+                D_80103568.unk0 = 75;
+            }
+            if (D_80103568.unk9 != 0) {
+                D_80103568.unk0++;
+                if (D_80103568.unk0 > 250) {
+                    D_80103568.unk0 = 250;
+                }
+                D_80103568.unk2 = D_80103568.unk0;
+            } else {
+                D_80103568.unk0 = 75;
+            }
+        }
+        if (D_80103568.unk6 > 0) {
+            break;
+        }
+        D_80103568.unk9 = D_80103568.unk9 == 0;
+        if (D_80103568.unk9 == 1) {
+            count = func_800DF924();
+            count += func_800DF924();
+            D_80103568.unk6 = count * 15;
+        } else {
+            D_80103568.unk6 = func_800DF924() * 15;
+        }
+        break;
+    case 5:
+    finish:
+        D_80103568.unk9 = 0;
+        D_80103568.unk8 = 0;
+        func_800A6310(D_80103568.unk0 != 0 ? D_80103568.unk0 : 100);
+        D_80103568.unkB = 6;
+        break;
+    case 6:
+        func_800D5C28(6, NULL, NULL, NULL);
+        break;
+    }
+    if (D_80103568.unk0 < D_80103568.unk2) {
+        D_80103568.unk2 -= 3;
+        if (D_80103568.unk2 < D_80103568.unk0) {
+            D_80103568.unk2 = D_80103568.unk0;
+        }
+    }
+    intToDecStringShort(D_80103568.unk2, buf, 0x60);
+    copyString(D_80103568.unkE, buf + 2);
+    replaceLeadingZeros(D_80103568.unkE, 2, 0x60, 7);
+}
+#else
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object21", func_800DF9A4);
+#endif
 
 #ifdef NON_MATCHING
 TSPRT *func_800DFCD0(u32 *arg0, TSPRT *arg1) {

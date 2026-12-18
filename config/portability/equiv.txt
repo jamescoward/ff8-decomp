@@ -25,3 +25,4 @@ battle func_800DBCBC src/battle/bc_object20.c # 200 trials ran, 5 paths, 86% of 
 battle func_800DC0CC src/battle/bc_object20.c # 197 trials ran (3 skipped), 9 paths, 66% of the instructions ran, 46% in 5 or more trials
 battle func_800DD28C src/battle/bc_object21.c # 200 trials ran, 62 paths, 80% of the instructions ran, 54% in 5 or more trials
 battle func_800C3104 src/battle/bc_object13.c # 30 trials ran (170 skipped: the original faults on most random states), 5 paths, 100% of the instructions ran, 87% in 5 or more trials
+battle func_800DF9A4 src/battle/bc_object21.c # 200 trials ran, 29 paths, 81% of the instructions ran, 47% in 5 or more trials; the switch on its state byte is rarely reached from random states, and with --trials 3000 all agree
