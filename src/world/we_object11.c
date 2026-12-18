@@ -74,7 +74,30 @@ u8 *func_800C0CA4(s32 arg0, func_800C0CA4_arg1 *arg1, u8 *arg2) {
     return func_800C02D8(arg1, 0x11, arg0, arg0);
 }
 INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object11", func_800C0D00);
-INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object11", func_800C1718);
+u8 *func_800C1718(s32 arg0, s32 arg1, u8 *arg2) {
+    LookupTarget *obj;
+
+    if (D_800DDB00[arg0] != NULL) {
+        return NULL;
+    }
+    obj = (LookupTarget *)arg2;
+    D_800DDB00[arg0] = obj;
+    obj->unk0 = arg1;
+    D_800DDB00[arg0]->unk60 = 0;
+    D_800DDB00[arg0]->unk10 = 0;
+    D_800DDB00[arg0]->unk12 = 400;
+    D_800DDB00[arg0]->unk14 = 0;
+    D_800DDB00[arg0]->unk18 = 0;
+    D_800DDB00[arg0]->unk1A = 0;
+    D_800DDB00[arg0]->unk1C = 0;
+    D_800DDB00[arg0]->unk20 = 0x1000;
+    D_800DDB00[arg0]->unk24 = 0x1000;
+    D_800DDB00[arg0]->unk28 = 0x1000;
+    D_800DDB00[arg0]->unk50 = 0;
+    D_800DDB00[arg0]->field52 = 0;
+    D_800DDB00[arg0]->unk60 = 0;
+    return arg2 + sizeof(LookupTarget);
+}
 INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object11", func_800C17E4);
 INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object11", func_800C22B0);
 INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object11", func_800C239C);

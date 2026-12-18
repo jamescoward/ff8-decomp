@@ -158,12 +158,27 @@ typedef struct {
 
 /**
  * @brief Lookup target reached via D_800DDB00[SlotEntry.lookupIdx].
- *
- * Only the @c field52 u16 is known so far.
  */
 typedef struct {
-    /* 0x00 */ u8 pad00[0x52];
+    /* 0x00 */ s32 unk0;
+    /* 0x04 */ u8 pad04[0xC];
+    /* 0x10 */ s16 unk10;
+    /* 0x12 */ s16 unk12;
+    /* 0x14 */ s16 unk14;
+    /* 0x16 */ u8 pad16[2];
+    /* 0x18 */ s16 unk18;
+    /* 0x1A */ s16 unk1A;
+    /* 0x1C */ s16 unk1C;
+    /* 0x1E */ u8 pad1E[2];
+    /* 0x20 */ s32 unk20;
+    /* 0x24 */ s32 unk24;
+    /* 0x28 */ s32 unk28;
+    /* 0x2C */ u8 pad2C[0x24];
+    /* 0x50 */ s16 unk50;
     /* 0x52 */ u16 field52;
+    /* 0x54 */ u8 pad54[0xC];
+    /* 0x60 */ u8 unk60;
+    /* 0x61 */ u8 pad61[0x37];
 } LookupTarget;
 
 /**
