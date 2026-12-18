@@ -162,6 +162,7 @@ extern func_800B2A84_List *D_800EF72C;
 extern s32 D_800EF734;
 extern s32 D_800EF7E8;
 extern u16 *D_800EF728;
+extern RECT D_800E3D5C;
 extern RECT D_800E3D68;
 extern u8 D_800E3D2C[];
 extern u8 D_800E3D3C[];
@@ -186,7 +187,7 @@ extern u8 D_800F1668[];
 extern u16 D_800F0854;
 extern u16 D_800F0856;
 extern u8 D_800F0858;
-extern u8 D_800F0868[];
+extern u16 D_800F0868[];
 extern func_800B9BF8_block D_80170000[];
 extern func_800B9BF8_data D_801E8000[];
 extern func_800B2A84_List D_800F0278;
@@ -399,6 +400,10 @@ typedef struct func_800B921C_table {
 #define FUNC_800B9518_CLUT_X_END 0x100
 #define FUNC_800B9518_CLUT_SIZE 512
 #define FUNC_800B9518_SLOT_COUNT 15
+// Each effect slot has two VRAM rows of 256 colours.
+#define FUNC_800B5748_ROW_COLORS 256
+#define FUNC_800B5748_SLOT_ROWS 2
+#define FUNC_800B5748_SLOT_COLORS (FUNC_800B5748_ROW_COLORS * FUNC_800B5748_SLOT_ROWS)
 // Only the first slots keep a copy of their CLUT in D_800F0868.
 #define FUNC_800B9518_COPIED_SLOTS 6
 // The first slots place their image in pairs, one above the other.
@@ -926,7 +931,58 @@ void func_800B56B8(BattleEffectSlot *a0) {
     }
 }
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object10", func_800B5748);
+void func_800B5748(BattleEffectSlot *arg0, s32 arg1) {
+    u16 *dst;
+    u16 *src;
+    u16 color;
+    s32 i;
+    s32 level;
+    s32 angle;
+    s32 green;
+    s32 red;
+    s32 blue;
+    RECT unused; // never used, but the match needs its stack space
+
+    // D_800FA5F0 stays an s32 because other battle code adds byte counts to it and subtracts it from an address.
+    // The buffer start is read from D_800FA5F0 again below, because keeping it in a local breaks the match.
+    dst = (u16 *)D_800FA5F0;
+    if (arg1 & BATTLE_SLOT_UNK8_FLAG_UNK10) {
+        src = D_800F0868 + (arg0 - D_800EF2D0) * FUNC_800B5748_SLOT_COLORS;
+        for (i = 0; i < FUNC_800B5748_SLOT_COLORS; i++) {
+            color = *src++;
+            red = color & 0x1F;
+            green = color >> 4;
+            blue = (color >> 10) & 0x1F;
+            level = (blue + red + (green & 0x3E)) / 5 + 5;
+            *dst++ = (level << 10) | ((level << 5) | 0x8000) | level;
+        }
+        D_800E3D5C.y = (arg0 - D_800EF2D0) * FUNC_800B5748_SLOT_ROWS + FUNC_800B9518_CLUT_Y;
+        ((u16 *)D_800FA5F0)[0] = 0;
+        ((u16 *)D_800FA5F0)[FUNC_800B5748_ROW_COLORS] = 0;
+        func_800BB024(&D_800E3D5C, (u16 *)D_800FA5F0);
+        D_800FA5F0 = (s32)dst;
+    } else if (arg1 & BATTLE_SLOT_UNK8_FLAG_UNK400) {
+        src = D_800F0868 + (arg0 - D_800EF2D0) * FUNC_800B5748_SLOT_COLORS;
+        for (i = 0; i < FUNC_800B5748_SLOT_COLORS; i++) {
+            color = *src++;
+            red = color & 0x1F;
+            green = color >> 4;
+            blue = (color >> 10) & 0x1F;
+            angle = ((blue + red + (green & 0x3E)) << 12) / 124;
+            green = (angle * 25) >> 12;
+            blue = (rsin(angle / 2) * 10) >> 12;
+            *dst++ = (blue << 10) | ((green << 5) | 0x8000);
+        }
+        D_800E3D5C.y = (arg0 - D_800EF2D0) * FUNC_800B5748_SLOT_ROWS + FUNC_800B9518_CLUT_Y;
+        ((u16 *)D_800FA5F0)[0] = 0;
+        ((u16 *)D_800FA5F0)[FUNC_800B5748_ROW_COLORS] = 0;
+        func_800BB024(&D_800E3D5C, (u16 *)D_800FA5F0);
+        D_800FA5F0 = (s32)dst;
+    } else {
+        D_800E3D5C.y = (arg0 - D_800EF2D0) * FUNC_800B5748_SLOT_ROWS + FUNC_800B9518_CLUT_Y;
+        func_800BB024(&D_800E3D5C, D_800F0868 + (arg0 - D_800EF2D0) * FUNC_800B5748_SLOT_COLORS);
+    }
+}
 
 static void func_800B59CC(BattleEffectSlot *arg0, s32 arg1) {
     s32 flags;
@@ -2608,7 +2664,7 @@ static u16 func_800B9518(func_800B9518_arg0 *arg0, func_800B921C_arg0 *arg1, u16
             table[section->rect.y - FUNC_800B9518_CLUT_Y] = slot;
             section->rect.y = slot + FUNC_800B9518_CLUT_Y;
             if (slot < FUNC_800B9518_COPIED_SLOTS) {
-                func_800B3574(D_800F0868 + slot * FUNC_800B9518_CLUT_SIZE, section->data, FUNC_800B9518_CLUT_SIZE);
+                func_800B3574(D_800F0868 + slot * (FUNC_800B9518_CLUT_SIZE / 2), section->data, FUNC_800B9518_CLUT_SIZE);
             }
             // One variable for both sections, because a second local changes the register allocation.
             section = (TimSection *)((u8 *)section + section->len);
