@@ -54,10 +54,21 @@ extern u16 D_80103168;
 #define FUNC_800DC0CC_SCRATCH_FLAG_1E_800 0x800
 #define FUNC_800DC0CC_SCRATCH_FLAG_2B_80 0x80
 #define FUNC_800DC0CC_FLAG_04_80 0x80
+#define FUNC_800DC0CC_FLAG_04_40 0x40
 #define FUNC_800DC0CC_FLAG_04_30 0x30
 #define FUNC_800DC0CC_FLAG_04_SHIFT 4
 #define FUNC_800DC0CC_FLAG_04_1 1
 #define FUNC_800DC0CC_FLAG_04_3 3
+
+#define D_80103060_FLAG_1 0x1
+#define D_80103060_FLAG_2 0x2
+#define D_80103060_FLAG_4 0x4
+
+#define FUNC_800DB280_SCRATCH_FLAG_4 0x4
+#define FUNC_800DB280_SCRATCH_FLAG_1000 0x1000
+#define FUNC_800DB280_SCRATCH_FLAG_2000 0x2000
+#define FUNC_800DB280_SCRATCH_FLAG_4000 0x4000
+#define FUNC_800DB280_SCRATCH_FLAG_8000 0x8000
 
 #define FUNC_800DA650_WIDTH_PADDING 18
 #define FUNC_800DA650_MIN_WIDTH 108
@@ -146,8 +157,8 @@ typedef struct {
     /** 0x1E */ u16 unk1E;
     /** 0x20 */ u8 unk20[2];
     /** 0x22 */ u8 unk22;
-    /** 0x23 */ u8 pad23;
-    /** 0x24 */ s8 unk24[28];
+    /** 0x23 */ s8 unk23;
+    /** 0x24 */ func_800DA778_node unk24[7];
 } func_800DC334_entry;
 
 typedef struct {
@@ -157,15 +168,6 @@ typedef struct {
     /** 0x20 */ u8 pad20[0xB];
     /** 0x2B */ u8 unk2B;
 } func_800DC0CC_scratch;
-
-typedef struct {
-    /** 0x00 */ func_800DA984_buf_entry unk00[7];
-    /** 0x1C */ u16 unk1C;
-    /** 0x1E */ u16 unk1E;
-    /** 0x20 */ u8 pad20[3];
-    /** 0x23 */ s8 unk23;
-    /** 0x24 */ func_800DA778_node unk24[7];
-} func_800DC0CC_buf;
 
 extern func_800DC334_entry D_80102F50[];
 extern func_800DC334_entry *D_80103058;
@@ -207,6 +209,23 @@ typedef struct {
 } func_800DA3F0_scratch;
 
 typedef struct {
+    /** 0x00 */ u8 pad00[0x10];
+    /** 0x10 */ u16 unk10;
+    /** 0x12 */ u16 unk12;
+    /** 0x14 */ u16 unk14;
+    /** 0x16 */ u8 pad16[0xA];
+    /** 0x20 */ union {
+        /** 0x00 */ s32 word;
+        /** 0x00 */ struct {
+            /** 0x00 */ u8 unk20;
+            /** 0x01 */ u8 unk21;
+        } byte;
+    } unk20;
+    /** 0x24 */ u8 pad24[9];
+    /** 0x2D */ s8 unk2D;
+} func_800DB280_scratch;
+
+typedef struct {
     /** 0x00 */ u8 pad00[0x14];
     /** 0x14 */ SVECTOR unk14;
     /** 0x1C */ u8 pad1C[0x9C - 0x1C];
@@ -216,6 +235,7 @@ void func_800DADB4(D_80103248_entry *arg0, u16 arg1);
 void func_800DC928(void);
 void func_800DC41C(s32 arg0, u32 arg1, u8 arg2, s32 arg3, s32 arg4, s32 arg5);
 static void func_800DB1BC(D_80103248_entry *arg0);
+static void func_800DBF9C(s32 arg0);
 static s32 func_800D9018(s32 arg0, s32 arg1);
 static s32 func_800D8F90(s32 arg0);
 
@@ -563,7 +583,7 @@ void func_800DAA30(u16 arg0) {
     VECTOR left;
     VECTOR right;
     func_800DA778_entry *keys;
-    func_800DC0CC_buf *buf;
+    func_800DC334_entry *buf;
     func_800DA778_node *nodes;
     s32 sumX;
     s32 sumY;
@@ -638,14 +658,14 @@ void func_800DAA30(u16 arg0) {
     if (!(kind & 1)) {
         keys = (func_800DA778_entry *)&screen[0].vz;
     }
-    buf = (func_800DC0CC_buf *)func_800DA60C();
+    buf = func_800DA60C();
     for (i = 0; i < 7; i++) {
         buf->unk24[i].unk00 = -1;
         buf->unk24[i].unk01 = -1;
         buf->unk24[i].unk02 = -1;
         buf->unk24[i].unk03 = -1;
     }
-    buf = (func_800DC0CC_buf *)func_800DA60C();
+    buf = func_800DA60C();
     nodes = buf->unk24;
     func_800DA778(nodes, keys, arg0 | 0x70000, 0x30000);
     func_800DA778(nodes, keys, arg0 | 0x780000, 0x70003);
@@ -659,7 +679,7 @@ void func_800DAA30(u16 arg0) {
             break;
         }
     }
-    buf = (func_800DC0CC_buf *)func_800DA60C();
+    buf = func_800DA60C();
     buf->unk23 = last;
 }
 #else
@@ -804,8 +824,8 @@ INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object20", func_800DADB4);
  *
  * @param a0 Pointer to entity data.
  */
-void func_800DB110(s32 a0) {
-    s32 val = *(u8 *)(a0 + 0x24);
+void func_800DB110(D_80103248_entry *a0) {
+    s32 val = a0->unk24;
     s32 bit = val & 0x80;
     func_800D32E8(bit == 0, val & 0x40);
 }
@@ -880,7 +900,390 @@ s32 func_800DB248(void) {
     return entry->unk0E;
 }
 
+#ifdef NON_MATCHING
+u16 func_800DB280(void) {
+    func_800DB280_scratch *spad;
+    D_80103248_entry *entry;
+    func_800DC334_entry *buf;
+    D_801030F0_entry *label;
+    u16 result;
+    u16 prev;
+    u16 mask;
+    u16 group;
+    u8 flags;
+    s32 proceed;
+    u16 spad10;
+    u16 spad12;
+    u16 spad14;
+    u16 key78;
+    u16 key7;
+    u16 keyPrev;
+    u16 keyNext;
+    u16 tmp;
+    u16 state;
+    s32 fade;
+    s32 side;
+    s32 word;
+    s32 start;
+    s32 i;
+    s32 bit;
+    s32 count;
+    s32 n;
+    s32 target;
+    u16 ret;
+    u16 flag8000;
+    u16 buf1E;
+    s32 toggle05;
+    s32 toggle06;
+
+    spad = (func_800DB280_scratch *)getScratchAddr(0xE4);
+    entry = &D_80103248[D_80103238[0]];
+    result = entry->unk0C;
+    entry->unk05 = entry->unk05 == 0;
+    entry->unk06 = entry->unk06 == 0;
+    flags = entry->unk04;
+    if (entry->unk0A != 0) {
+        mask = D_80103162;
+    } else {
+        mask = D_80103160;
+    }
+    entry->unk02 = mask;
+    func_800DADB4(entry, mask);
+
+    proceed = 1;
+    if (!(D_80103160 & 0x78)) {
+        switch ((flags & 0xC) >> 2) {
+        case 0:
+            if (flags & FUNC_800DC0CC_FLAG_04_40) {
+                result = 0;
+                break;
+            }
+            // fallthrough
+        case 1:
+            if (entry->unk0E != 7) {
+                entry->unk20 = result;
+                result = entry->unk22;
+                group = mask & 7;
+                entry->unk0E = 7;
+                if (!(result & group)) {
+                    result = func_800DAD34(result, group);
+                }
+            }
+            break;
+        }
+        if (!(entry->unk0E & D_80103160)) {
+            result = 0;
+            proceed = 0;
+        }
+    }
+    if (proceed && !(result & mask)) {
+        prev = result;
+        result = func_800DAD34(result, mask & entry->unk0E);
+        if (!(result & entry->unk0E)) {
+            result = prev;
+            proceed = 0;
+        }
+    }
+
+    if (proceed) {
+        if (spad->unk2D == 6 && D_80103238[0] == 0) {
+            spad10 = 0;
+            spad12 = 0;
+            spad14 = 0;
+        } else {
+            spad10 = spad->unk10;
+            spad12 = spad->unk12;
+            spad14 = spad->unk14;
+        }
+        state = entry->unk00;
+        while (1) {
+            switch (state) {
+            case 0:
+                if (entry->unk27 == 0) {
+                    entry->unk2A = 0x1000;
+                } else {
+                    entry->unk2A = 0;
+                }
+                if (entry->unk04 & FUNC_800DC0CC_FLAG_04_80) {
+                    entry->unk2A = 0;
+                }
+                entry->unk00 = 2;
+                break;
+            case 1:
+                if (entry->unk27 == 0 || (entry->unk04 & FUNC_800DC0CC_FLAG_04_80)) {
+                    entry->unk2A = 0x1000;
+                }
+                // fallthrough
+            case 2:
+                entry->unk25 = entry->unk27;
+                entry->unk26 = entry->unk27;
+                entry->unk00 = 3;
+                // fallthrough
+            case 3:
+                fade = entry->unk2A;
+                func_800D5DD8(2);
+                func_800D5DD8(5);
+                fade += 0x199;
+                entry->unk2A = fade;
+                if (fade >= 0x1000) {
+                    entry->unk00 = 4;
+                    state = 4;
+                    continue;
+                }
+                break;
+            case 4:
+                if ((spad10 & FUNC_800DB280_SCRATCH_FLAG_2000) && entry->unk28 != 0) {
+                    spad10 &= ~FUNC_800DB280_SCRATCH_FLAG_2000;
+                    spad12 &= ~FUNC_800DB280_SCRATCH_FLAG_2000;
+                    spad14 &= ~FUNC_800DB280_SCRATCH_FLAG_2000;
+                } else {
+                    entry->unk00 = 5;
+                }
+                // fallthrough
+            case 5:
+                key78 = FUNC_800DB280_SCRATCH_FLAG_8000;
+                key7 = FUNC_800DB280_SCRATCH_FLAG_2000;
+                keyPrev = FUNC_800DB280_SCRATCH_FLAG_1000;
+                keyNext = FUNC_800DB280_SCRATCH_FLAG_4000;
+                if (func_800DA718() != 0 && !(spad->unk20.word & 0xF0)) {
+                    word = spad->unk20.word;
+                    side = spad->unk20.byte.unk20 & 0xF;
+                    if (side != entry->unk27) {
+                        state = 6;
+                        continue;
+                    }
+                    if (spad14 & FUNC_800DB280_SCRATCH_FLAG_4) {
+                        if (word & 0xF) {
+                            spad->unk20.word = word & ~0xF;
+                        } else {
+                            spad->unk20.word = (word & ~0xF) | 1;
+                        }
+                        func_800D11D4(2);
+                        state = 6;
+                        continue;
+                    }
+                    if (side == 0) {
+                        if (D_80103060 & D_80103060_FLAG_4) {
+                            key78 = FUNC_800DB280_SCRATCH_FLAG_2000;
+                            key7 = FUNC_800DB280_SCRATCH_FLAG_8000;
+                        }
+                        if (D_80103060 & D_80103060_FLAG_1) {
+                            tmp = key78;
+                            key78 = FUNC_800DB280_SCRATCH_FLAG_1000;
+                            keyPrev = key7;
+                            keyNext = tmp;
+                            key7 = FUNC_800DB280_SCRATCH_FLAG_4000;
+                        }
+                        if (D_80103060 & D_80103060_FLAG_2) {
+                            tmp = key78;
+                            key78 = key7;
+                            key7 = tmp;
+                            tmp = keyPrev;
+                            keyPrev = keyNext;
+                            keyNext = tmp;
+                        }
+                    }
+                } else {
+                    if (spad14 & FUNC_800DB280_SCRATCH_FLAG_4) {
+                        func_800D11D4(5);
+                    }
+                    spad->unk20.word = (spad->unk20.word & ~0xF0) | 0x10;
+                    if (entry->unk27 == 0) {
+                        state = 6;
+                        continue;
+                    }
+                }
+
+                if (((flags & 0xC) >> 2) < 2) {
+                    if (spad12 & keyNext) {
+                        group = mask & entry->unk0E;
+                        prev = result;
+                        if (entry->unk27 != 0) {
+                            result = func_800DAD34(result << 1, group);
+                            if (!(result & group)) {
+                                result = 0;
+                            }
+                        } else {
+                            start = func_800DA744(result);
+                            buf = func_800DA61C();
+                            i = start;
+                            while (1) {
+                                i = buf->unk24[i].unk01;
+                                if (i < 0 || i >= 7) {
+                                    result = 0;
+                                    break;
+                                }
+                                bit = 1 << i;
+                                if ((group & bit) || i == start) {
+                                    result = bit;
+                                    break;
+                                }
+                            }
+                        }
+                        if (result != prev) {
+                            func_800D11D4(1);
+                        }
+                    } else if (spad12 & keyPrev) {
+                        group = mask & entry->unk0E;
+                        prev = result;
+                        if (entry->unk27 != 0) {
+                            result = func_800DAD78(result >> 1, group);
+                            if (!(result & group)) {
+                                result = 0;
+                            }
+                        } else {
+                            start = func_800DA744(result);
+                            buf = func_800DA61C();
+                            i = start;
+                            while (1) {
+                                i = buf->unk24[i].unk00;
+                                if (i < 0 || i >= 7) {
+                                    result = 0;
+                                    break;
+                                }
+                                bit = 1 << i;
+                                if ((group & bit) || i == start) {
+                                    result = bit;
+                                    break;
+                                }
+                            }
+                        }
+                        if (result != prev) {
+                            func_800D11D4(1);
+                        }
+                    }
+                }
+                if (((flags & 0xC) >> 2) == 1) {
+                    if (spad12 & key78) {
+                        if (entry->unk0E != 0x78) {
+                            entry->unk22 = result;
+                            result = entry->unk20;
+                            entry->unk0E = 0x78;
+                            group = mask & 0x78;
+                            if (!(result & group)) {
+                                result = func_800DAD34(result, group);
+                            }
+                            func_800D11D4(1);
+                        }
+                    } else if (spad12 & key7) {
+                        if (entry->unk0E != 7) {
+                            entry->unk20 = result;
+                            result = entry->unk22;
+                            entry->unk0E = 7;
+                            group = mask & 7;
+                            if (!(result & group)) {
+                                result = func_800DAD34(result, group);
+                            }
+                            func_800D11D4(1);
+                        }
+                    }
+                }
+                break;
+            case 6:
+                entry->unk25 = entry->unk27 == 0;
+                entry->unk00 = 7;
+                break;
+            case 7:
+                if (spad->unk20.byte.unk21 != 0) {
+                    func_800DBF9C(entry->unk27 == 0);
+                }
+                break;
+            }
+            break;
+        }
+    }
+
+    entry->unk0C = result;
+    ret = func_800DB140(flags, result, mask, entry->unk0E);
+    func_800DB110(entry);
+    flag8000 = D_800EF724 & D_800EF724_FLAG_8000;
+    buf1E = func_800DA61C()->unk1E;
+    func_800D0760(0, 0, 0, 2);
+    if (entry->unk27 != 0) {
+        toggle05 = entry->unk05;
+        toggle06 = 1;
+        if (flag8000) {
+            toggle05 = 0;
+        }
+    } else {
+        toggle05 = 1;
+        toggle06 = entry->unk06;
+    }
+
+    if ((entry->unk04 & FUNC_800DC0CC_FLAG_04_80) ||
+        !((entry->unk0A != 0 ? D_80103162 : D_80103160) & ret & 0x7F)) {
+        func_800D0760(0, 0, 0, -1);
+    } else {
+        if (ret & FUNC_800DB140_FLAG_8000) {
+            count = 0;
+            for (i = 0; i < 7; i++) {
+                if ((ret >> i) & 1) {
+                    count++;
+                }
+            }
+            if (count >= 2 && !flag8000) {
+                toggle05 = 1;
+            }
+            target = entry->unk07 % count;
+            n = 0;
+            for (i = 0, bit = 1; i < 7; i++, bit <<= 1) {
+                if (ret & bit) {
+                    if (n == target) {
+                        label = &D_801030F0[i];
+                        if (label->unk0D == 1 && (buf1E & bit)) {
+                            func_800D0760(label->unk04, label->unk06, toggle05, label->unk0C);
+                        } else {
+                            func_800D0760(0, 0, 0, label->unk0C);
+                        }
+                        func_800D0760(label->unk08, label->unk0A, toggle06, 0);
+                        func_800D0844(label->unk0C, 0);
+                        func_800D0844(0, 1);
+                        break;
+                    }
+                    n++;
+                }
+            }
+            entry->unk07++;
+            if (ret & 7) {
+                if (ret & 0x78) {
+                    D_80103338 = func_800B0054();
+                } else {
+                    D_80103338 = func_800B0034();
+                }
+            } else {
+                D_80103338 = func_800B0014();
+            }
+        } else {
+            for (i = 0, bit = 1; i < 7; i++, bit <<= 1) {
+                if (ret & bit) {
+                    label = &D_801030F0[i];
+                    if (label->unk0D == 1 && (buf1E & bit)) {
+                        func_800D0760(label->unk04, label->unk06, toggle05, label->unk0C);
+                    } else {
+                        func_800D0760(label->unk04, label->unk06, 0, label->unk0C);
+                    }
+                    func_800D0844(label->unk0C, 0);
+                    func_800D0760(label->unk08, label->unk0A, toggle06, 0);
+                    if (i < 3) {
+                        D_80103338 = getBattleCharName(i);
+                    } else {
+                        D_80103338 = D_80103010[i].unk00;
+                    }
+                    break;
+                }
+            }
+        }
+        if (entry->unk27 == 0) {
+            func_800D0760(entry->unk1C, entry->unk1E, D_80103238[0] != 0 ? 0 : toggle06, 0);
+        }
+        func_800D0844(0, 1);
+    }
+    func_800DB1BC(entry);
+    return ret;
+}
+#else
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object20", func_800DB280);
+#endif
 
 /**
  * @brief Store byte at offset 0x25 in current entity table entry.
@@ -1007,7 +1410,7 @@ s32 func_800DBF84(s32 a0, s32 a1) {
 }
 
 #ifdef NON_MATCHING
-void func_800DBF9C(s32 arg0) {
+static void func_800DBF9C(s32 arg0) {
     func_800DBF9C_scratch *spad;
     D_80103248_entry *entry;
 
@@ -1078,7 +1481,7 @@ void func_800DC080(void) {
 
 #ifdef NON_MATCHING
 TSPRT *func_800DC0CC(u32 *arg0, TSPRT *arg1) {
-    func_800DC0CC_buf *buf;
+    func_800DC334_entry *buf;
     func_800DC0CC_scratch *spad;
     D_80103248_entry *entry;
     IconTable *table;
@@ -1123,7 +1526,7 @@ TSPRT *func_800DC0CC(u32 *arg0, TSPRT *arg1) {
         return arg1;
     }
     mask &= ~entry->unk0C;
-    buf = (func_800DC0CC_buf *)func_800DA60C();
+    buf = func_800DA60C();
     mask &= buf->unk1E;
     for (i = buf->unk23; i >= 0; i = buf->unk24[i].unk02) {
         if (i >= 7) {
@@ -1165,7 +1568,7 @@ INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object20", func_800DC0CC);
 
 void func_800DC334(void) {
     func_800DC334_entry *entry;
-    s8 *p;
+    func_800DA778_node *node;
     s32 i;
     s32 j;
 
@@ -1173,12 +1576,12 @@ void func_800DC334(void) {
     for (i = 0; i < 4; i++, entry++) {
         entry->unk1C = 0x8000;
         entry->unk1E = 0;
-        p = entry->unk24;
-        for (j = 0; j < 7; j++, p += 4) {
-            p[0] = -1;
-            p[1] = -1;
-            p[2] = -1;
-            p[3] = -1;
+        node = entry->unk24;
+        for (j = 0; j < 7; j++, node++) {
+            node->unk00 = -1;
+            node->unk01 = -1;
+            node->unk02 = -1;
+            node->unk03 = -1;
         }
     }
     D_80103050 = 2;
