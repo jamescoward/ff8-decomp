@@ -20,6 +20,7 @@
 #include "input/vibration.h"
 #include "snd_sfx.h"
 #include "ui/text.h"
+#include "numstr.h"
 #include "btl_anim.h"
 #include "btl_anim_packet.h"
 #include "battle_results/number.h"
@@ -43,6 +44,7 @@ TSPRT *func_800DF4E4(u32 *arg0, TSPRT *arg1);
 void func_800DF718(void);
 void func_800DF9A4(void);
 TSPRT *func_800DFCD0(u32 *arg0, TSPRT *arg1);
+TSPRT *func_800DE410(u32 *arg0, TSPRT *arg1, s32 arg2, s32 arg3);
 TSPRT *func_800E0084(u32 *arg0, TSPRT *arg1, void *arg2, s32 arg3);
 
 typedef struct {
@@ -274,6 +276,15 @@ typedef struct {
     /** 0x44 */ s16 unk44;
     /** 0x46 */ s16 unk46;
 } func_800DFCD0_scratch;
+
+typedef struct {
+    /** 0x00 */ u32 unk0;
+    /** 0x04 */ u8 pad04[0x28];
+    /** 0x2C */ u8 unk2C;
+    /** 0x2D */ u8 pad2D[0x17];
+    /** 0x44 */ s16 unk44;
+    /** 0x46 */ s16 unk46;
+} func_800DE550_scratch;
 
 static void func_800DDF98(func_800DDF98_arg0 *arg0);
 static TILE *func_800DD80C(u32 *arg0, TILE *arg1, u16 *arg2);
@@ -731,7 +742,44 @@ INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object21", func_800DE0C0);
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object21", func_800DE410);
 
+#ifdef NON_MATCHING
+static TSPRT *func_800DE550(u32 *arg0, u32 *arg1, TSPRT *arg2, s32 arg3) {
+    func_800DE550_scratch *spad;
+    void *prim;
+    s32 firstValue;
+    s32 secondValue;
+    s32 remainder;
+    u8 buf[8];
+
+    spad = (func_800DE550_scratch *)getScratchAddr(0xE4);
+    spad->unk46 = 0;
+    spad->unk44 = 0x6F;
+    prim = func_800CEDF8(arg0, arg2, 0xFF, 0xAF);
+    firstValue = arg3 / 60;
+    remainder = arg3 % 60;
+    secondValue = remainder * 100 / 60;
+    if (firstValue < 3 && (spad->unk2C & 1) != 0) {
+        spad->unk0 = 0x64404040;
+    }
+    intToDecStringShort(firstValue, buf, 0x38);
+    spad->unk46 = 0;
+    spad->unk44 = buf[3];
+    prim = func_800DE410(arg0, prim, 0x103, 0xBA);
+    spad->unk44 = buf[4];
+    prim = func_800DE410(arg0, prim, 0x113, 0xBA);
+    intToDecStringShort(secondValue, buf, 0x38);
+    spad->unk44 = buf[3];
+    prim = func_800CEDF8(arg0, prim, 0x124, 0xC4);
+    spad->unk44 = buf[4];
+    prim = func_800CEDF8(arg0, prim, 0x12C, 0xC4);
+    spad->unk46 = 0;
+    prim = func_800CF4F4(arg1, prim, 0x24, 0x3C);
+    spad->unk0 = 0x64808080;
+    return prim;
+}
+#else
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object21", func_800DE550);
+#endif
 
 #ifdef NON_MATCHING
 TSPRT *func_800DE6FC(u32 *arg0, TSPRT *arg1) {
