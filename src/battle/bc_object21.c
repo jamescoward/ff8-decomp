@@ -16,6 +16,7 @@
 #include "psxsdk/libapi.h"
 #include "psxsdk/libetc.h"
 #include "input/gamepad.h"
+#include "input/button_remap.h"
 #include "input/vibration.h"
 #include "snd_sfx.h"
 #include "ui/text.h"
@@ -55,7 +56,10 @@ typedef struct {
     /** 0x0B */ u8 unkB;
     /** 0x0C */ u8 unkC;
     /** 0x0D */ u8 unkD;
+    /** 0x0E */ u8 unkE[3];
 } D_80103568_Struct;
+
+#define D_80103568_UNKA_FLAG_1 0x1
 
 extern D_80103568_Struct D_80103568;
 
@@ -218,12 +222,15 @@ typedef struct {
 #define DUEL_BUTTON_UNK_FFFF 0xFFFF
 
 typedef struct {
-    /** 0x00 */ u8 pad00[4];
+    /** 0x00 */ s16 unk0;
+    /** 0x02 */ u16 unk2;
     /** 0x04 */ u16 unk4[FUNC_800DE004_UNK4_COUNT];
     /** 0x14 */ u8 pad14[4];
     /** 0x18 */ u8 unk18;
     /** 0x19 */ u8 unk19;
     /** 0x1A */ u8 unk1A[FUNC_800DE004_UNK1A_COUNT];
+    /** 0x1D */ u8 pad1D[3];
+    /** 0x20 */ u8 unk20[3][5];
 } func_800DE004_arg0;
 
 typedef struct {
@@ -247,9 +254,31 @@ typedef struct {
     /** 0x3A */ s16 unk3A;
 } func_800E0214_scratch;
 
+typedef struct {
+    /** 0x00 */ u8 pad00[0x23];
+    /** 0x23 */ u8 unk23;
+    /** 0x24 */ u8 pad24[0x10];
+    /** 0x34 */ s16 unk34;
+    /** 0x36 */ s16 unk36;
+    /** 0x38 */ s16 unk38;
+    /** 0x3A */ s16 unk3A;
+    /** 0x3C */ u8 pad3C[8];
+    /** 0x44 */ s16 unk44;
+    /** 0x46 */ s16 unk46;
+} func_800DE6FC_scratch;
+
+typedef struct {
+    /** 0x00 */ u8 pad00[0x1E];
+    /** 0x1E */ u16 unk1E;
+    /** 0x20 */ u8 pad20[0x24];
+    /** 0x44 */ s16 unk44;
+    /** 0x46 */ s16 unk46;
+} func_800DFCD0_scratch;
+
 static void func_800DDF98(func_800DDF98_arg0 *arg0);
 static TILE *func_800DD80C(u32 *arg0, TILE *arg1, u16 *arg2);
 static s32 func_800DE004(func_800DE004_arg0 *arg0);
+static TSPRT *func_800DE550(u32 *arg0, u32 *arg1, TSPRT *arg2, s32 arg3);
 static void func_800E0458(void);
 // Kept external because the asm definition is not visible to the C compiler; a static declaration warns.
 TSPRT *func_800E0214(u32 *arg0, TSPRT *arg1);
@@ -704,7 +733,61 @@ INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object21", func_800DE410);
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object21", func_800DE550);
 
+#ifdef NON_MATCHING
+TSPRT *func_800DE6FC(u32 *arg0, TSPRT *arg1) {
+    func_800DE6FC_scratch *spad;
+    func_800DE004_arg0 *work;
+    u32 *ot;
+    u8 *name;
+    TSPRT *prim;
+    s32 colour;
+    s32 nameColour;
+    s32 i;
+    s32 j;
+    u8 c;
+    u8 b;
+
+    ot = &arg0[3];
+    work = (func_800DE004_arg0 *)D_80103340;
+    spad = (func_800DE6FC_scratch *)getScratchAddr(0xE4);
+    prim = func_800CF2D0(ot, arg1);
+    if (work->unk2 != 0) {
+        colour = 171;
+        for (i = 0; i < 3; i++) {
+            c = work->unk1A[i];
+            if (c & FUNC_800DE004_UNK1A_FLAG_80) {
+                continue;
+            }
+            name = getDuelName(c & 0x3F);
+            nameColour = 7;
+            if (c & FUNC_800DE004_UNK1A_FLAG_40) {
+                nameColour = 15;
+            }
+            prim = drawDecodedText((P_TAG *)ot, prim, 17, colour, name, nameColour);
+            spad->unk46 = 0;
+            for (j = 0; j < 5; j++) {
+                b = work->unk20[i][j];
+                spad->unk44 = b;
+                prim = func_800CEDF8(ot, prim, 131 + j * 24, colour);
+                if (work->unk20[i][j] != 7 && j > 0) {
+                    spad->unk44 = 55;
+                    prim = func_800CEDF8(ot, prim, 131 + j * 24 - 8, colour);
+                }
+            }
+            colour += 13;
+        }
+        spad->unk34 = 12;
+        spad->unk36 = 164;
+        spad->unk38 = 242;
+        spad->unk3A = 52;
+        spad->unk23 = 0;
+        prim = func_800CF1C0(ot, prim, work->unk2, 78);
+    }
+    return func_800DE550(ot, arg0, prim, work->unk0);
+}
+#else
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object21", func_800DE6FC);
+#endif
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object21", func_800DE8EC);
 
@@ -995,7 +1078,69 @@ s32 func_800DF924(void) {
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object21", func_800DF9A4);
 
+#ifdef NON_MATCHING
+TSPRT *func_800DFCD0(u32 *arg0, TSPRT *arg1) {
+    func_800DFCD0_scratch *spad;
+    void *prim;
+    s32 x;
+    s32 y;
+    s32 colour;
+    s32 i;
+    u8 c;
+
+    spad = (func_800DFCD0_scratch *)getScratchAddr(0xE4);
+    if ((spad->unk1E & BATTLE_SCRATCH_UNK1E_FLAG_UNK1) == 0) {
+        return arg1;
+    }
+    if (D_80103568.unk8 == 0) {
+        return arg1;
+    }
+    if (D_80103568.unk9 < 0) {
+        return arg1;
+    }
+    spad->unk46 = 0;
+    prim = arg1;
+    x = 248;
+    y = 180;
+    if (D_80103568.unk9 == 0) {
+        spad->unk44 = 186;
+        prim = func_800CEDF8(arg0, prim, x, y);
+        colour = 185;
+    } else {
+        if (D_80103568.unk6 < 6 && (D_80103568.unkA & D_80103568_UNKA_FLAG_1)) {
+            spad->unk44 = 186;
+            prim = func_800CEDF8(arg0, prim, x, y);
+        }
+        if (D_80103568.unkC != 0) {
+            colour = 184;
+        } else {
+            colour = 185;
+        }
+    }
+    if (D_80103568.unk4 >= 8 || (D_80103568.unkA & D_80103568_UNKA_FLAG_1)) {
+        spad->unk44 = colour;
+        prim = func_800CEDF8(arg0, prim, x, y);
+        spad->unk44 = reverseButtonRemap(7) + 128;
+        prim = func_800CEDF8(arg0, prim, x + 12, y + 9);
+    }
+    x += 24;
+    y += 8;
+    if (D_80103568.unk2 != 0) {
+        for (i = 0; i < 3; i++, x += 8) {
+            c = D_80103568.unkE[i];
+            if (c != 7) {
+                spad->unk44 = c;
+                prim = func_800CEDF8(arg0, prim, x, y);
+            }
+        }
+    }
+    prim = func_800CF2D0(arg0, prim);
+    prim = func_800CF4F4(arg0, prim, 30, 66);
+    return prim;
+}
+#else
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object21", func_800DFCD0);
+#endif
 
 void func_800DFEE0(s32 arg0, s32 arg1) {
     JunctionableGfEntry *gf;
