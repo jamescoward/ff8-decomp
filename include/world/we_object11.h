@@ -13,7 +13,12 @@ extern u16 D_800DD980[64][3];
 extern u8 D_800E1B90[D_800E1B90_COUNT];
 extern u16 D_800E1BD0[4];
 extern u16 D_800E1BD8[64][3];
-extern s32 D_800E1D58[64];
+typedef struct {
+    /** 0x00 */ u8 pad0[0x44];
+    /** 0x44 */ u8 *unk44;
+} D_800E1D58_Struct;
+
+extern D_800E1D58_Struct *D_800E1D58[64];
 extern MATRIX D_800C5DB8;
 extern MATRIX D_800C5DD8;
 
