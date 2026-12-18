@@ -18,7 +18,13 @@
 #include "menumain2b.h"
 #include "ability_list.h"
 
+typedef struct {
+    u8 pad00[0x2C];
+    /** 0x2C */ s16 unk2C;
+} func_801E5800_arg0;
+
 s32 func_801E6A8C(s32, s32, s32, s32, s32);
+static void func_801E5800(func_801E5800_arg0 *arg0, s32 arg1);
 static void func_801E592C(s32 a0);
 static void func_801E59E0(s32 arg0, s32 arg1, AbilityListEntry *arg2);
 static void *func_801E6884(void *, void *, s32, s32, s32, s32);
@@ -31,8 +37,29 @@ static void *func_801E69B0(void *arg0, void *arg1, s32 arg2, s32 arg3, u16 arg4)
 #define GF_ICON_ORIGIN_Y 14
 #define GF_ICON_GRID_ORIGIN_X 36
 #define GF_ICON_GRID_ORIGIN_Y 70
+#define GF_LIST_ROWS 11
+#define GF_LIST_ROW_SPACING 13
+#define GF_LIST_SLIDE_WIDTH 240
+#define GF_LIST_ORIGIN_X 159
+#define GF_LIST_ORIGIN_Y 66
 
-INCLUDE_ASM("asm/ovl/menugf/nonmatchings/menugf", func_801E5800);
+static void func_801E5800(func_801E5800_arg0 *arg0, s32 arg1) {
+    s32 lookup;
+    s32 tableIdx;
+    s32 xOffset;
+
+    lookup = arg0->unk2C;
+    if (lookup != 0) {
+        lookup = ONE - lookup;
+        tableIdx = lookup / 64;
+        lookup = D_801FA3C8[tableIdx];
+    } else {
+        lookup = ONE;
+    }
+    xOffset = lookup * GF_LIST_SLIDE_WIDTH / ONE;
+    arg1 = arg1 % GF_LIST_ROWS;
+    func_801F0994(0, xOffset + GF_LIST_ORIGIN_X, arg1 * GF_LIST_ROW_SPACING + GF_LIST_ORIGIN_Y);
+}
 
 /**
  * @brief Display a GF stat value from a lookup table.
