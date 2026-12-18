@@ -20,6 +20,7 @@
 #include "input/vibration.h"
 #include "snd_sfx.h"
 #include "ui/text.h"
+#include "ui/window.h"
 #include "numstr.h"
 #include "btl_anim.h"
 #include "btl_anim_packet.h"
@@ -285,6 +286,25 @@ typedef struct {
     /** 0x44 */ s16 unk44;
     /** 0x46 */ s16 unk46;
 } func_800DE550_scratch;
+
+typedef struct {
+    /** 0x00 */ u32 unk0;
+    /** 0x04 */ s16 unk4;
+    /** 0x06 */ s16 unk6;
+    /** 0x08 */ u32 unk8;
+    /** 0x0C */ u32 unkC;
+    /** 0x10 */ u8 pad10[0x13];
+    /** 0x23 */ u8 unk23;
+    /** 0x24 */ u8 pad24[4];
+    /** 0x28 */ u8 unk28;
+    /** 0x29 */ u8 unk29;
+    /** 0x2A */ u8 pad2A[5];
+    /** 0x2F */ u8 unk2F;
+    /** 0x30 */ u16 unk30;
+    /** 0x32 */ s16 unk32;
+    /** 0x34 */ RECT unk34;
+    /** 0x3C */ RECT unk3C;
+} func_800DED4C_scratch;
 
 static void func_800DDF98(func_800DDF98_arg0 *arg0);
 static TILE *func_800DD80C(u32 *arg0, TILE *arg1, u16 *arg2);
@@ -929,7 +949,118 @@ TSPRT *func_800DEC6C(u32 *arg0, TSPRT *arg1, s32 arg2, s32 arg3) {
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object21", func_800DEC6C);
 #endif
 
+#ifdef NON_MATCHING
+TSPRT *func_800DED4C(u32 *arg0, TSPRT *arg1, void *arg2, TSPRT *(*arg3)(u32 *, TSPRT *, void *, s32), TSPRT *(*arg4)()) {
+    func_800DED4C_scratch *spad;
+    TSPRT *prim;
+    DR_AREA *area;
+    RECT rect;
+    s32 sides;
+    s32 shift;
+    s32 alpha;
+    s32 x;
+    s32 left;
+    s32 right;
+    s32 frame;
+    s32 i;
+    s32 t;
+    TSPRT *(*drawFn)();
+
+    spad = (func_800DED4C_scratch *)getScratchAddr(0xE4);
+    drawFn = arg4;
+    prim = arg1;
+    shift = 0;
+    sides = 0;
+    t = spad->unk32;
+    alpha = spad->unk30;
+    x = spad->unk34.x;
+    if (alpha == 0) {
+        return prim;
+    }
+    if (alpha < 0x1000) {
+        prim = func_800CF2D0(arg0, prim);
+    }
+    if (t != 0) {
+        area = (DR_AREA *)prim;
+        setlen(area, 2);
+        area->code[0] = spad->unk8;
+        area->code[1] = spad->unkC;
+        addPrimFast(arg0, area);
+        prim = (TSPRT *)(area + 1);
+        shift = spad->unk34.w - 8;
+        if (t < 0) {
+            shift = shift * g_animCurveFadeIn[-t / 64] / 64;
+            sides = WINDOW_FRAME_LEFT;
+        } else {
+            shift = shift * (64 - g_animCurveFadeIn[t >> 6]) / 64;
+            sides = WINDOW_FRAME_RIGHT;
+        }
+        right = spad->unk34.x + shift;
+        left = right + 8;
+        if (x + 8 < right) {
+            if (t > 0) {
+                frame = spad->unk28;
+                spad->unk34.x = x - spad->unk34.w + shift + 8;
+            } else {
+                frame = spad->unk29;
+            }
+            frame *= 4;
+            for (i = 0; i < spad->unk2F; i++) {
+                prim = arg3(arg0, prim, arg2, frame);
+                frame++;
+            }
+            spad->unk34.x = x;
+            rect.x = spad->unk4 + x + 8;
+            rect.y = spad->unk6;
+            rect.w = right - x - 8;
+            rect.h = 0xD8;
+            area = (DR_AREA *)prim;
+            SetDrawArea(area, &rect);
+            addPrimFast(arg0, area);
+            prim = (TSPRT *)(area + 1);
+        }
+        right = x + spad->unk34.w - 8;
+        if (left < right) {
+            if (t > 0) {
+                frame = spad->unk29 * 4;
+            } else {
+                spad->unk34.x = x + shift;
+                frame = spad->unk28 * 4;
+            }
+            for (i = 0; i < spad->unk2F; i++) {
+                prim = arg3(arg0, prim, arg2, frame);
+                frame++;
+            }
+            spad->unk34.x = x;
+            rect.x = spad->unk4 + left;
+            rect.y = spad->unk6;
+            rect.w = right - left;
+            rect.h = 0xD8;
+            area = (DR_AREA *)prim;
+            SetDrawArea(area, &rect);
+            addPrimFast(arg0, area);
+            prim = (TSPRT *)(area + 1);
+        }
+    } else {
+        frame = spad->unk28 * 4;
+        for (i = 0; i < spad->unk2F; i++) {
+            prim = arg3(arg0, prim, arg2, frame);
+            frame++;
+        }
+    }
+    prim = drawFn(arg0, prim, arg2);
+    if (spad->unk32 != 0) {
+        spad->unk3C = spad->unk34;
+        spad->unk3C.w = 8;
+        spad->unk3C.x += shift;
+        prim = (TSPRT *)func_8002B3A0(arg0, (DR_AREA *)prim, &spad->unk3C, spad->unk0, sides);
+    }
+    spad->unk23 = 8;
+    return func_800CF1C0(arg0, prim, alpha, 0);
+}
+#else
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object21", func_800DED4C);
+#endif
 
 #ifdef NON_MATCHING
 void func_800DF16C(void) {
