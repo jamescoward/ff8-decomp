@@ -158,12 +158,62 @@ typedef struct {
 
 /**
  * @brief Lookup target reached via D_800DDB00[SlotEntry.lookupIdx].
- *
- * Only the @c field52 u16 is known so far.
  */
 typedef struct {
-    /* 0x00 */ u8 pad00[0x52];
+    /* 0x00 */ u8 pad0[4];
+    /* 0x04 */ s16 unk4;
+    /* 0x06 */ s16 unk6;
+    /* 0x08 */ s16 unk8;
+    /* 0x0A */ u8 padA[2];
+    /* 0x0C */ s16 unkC;
+    /* 0x0E */ s16 unkE;
+    /* 0x10 */ s16 unk10;
+    /* 0x12 */ u8 pad12[0x2E];
+} LookupTargetUnk4;
+
+struct D_800E1D58_Struct;
+
+typedef struct {
+    /* 0x00 */ union {
+        s32 word;
+        struct D_800E1D58_Struct *ptr;
+    } unk0;
+    /* 0x04 */ LookupTargetUnk4 *unk4;
+    /* 0x08 */ SVECTOR *unk8;
+    /* 0x0C */ s16 unkC;
+    /* 0x0E */ u16 unkE;
+    /* 0x10 */ s16 unk10;
+    /* 0x12 */ s16 unk12;
+    /* 0x14 */ s16 unk14;
+    /* 0x16 */ u8 pad16[2];
+    /* 0x18 */ s16 unk18;
+    /* 0x1A */ s16 unk1A;
+    /* 0x1C */ s16 unk1C;
+    /* 0x1E */ u8 pad1E[2];
+    /* 0x20 */ s32 unk20;
+    /* 0x24 */ s32 unk24;
+    /* 0x28 */ s32 unk28;
+    /* 0x2C */ u8 pad2C[0x24];
+    /* 0x50 */ s16 unk50;
     /* 0x52 */ u16 field52;
+    /* 0x54 */ POLY_G3 *unk54;
+    /* 0x58 */ POLY_G3 *unk58[2];
+    /* 0x60 */ u8 unk60;
+    /* 0x61 */ u8 unk61;
+    /* 0x62 */ s16 unk62;
+    /* 0x64 */ u16 unk64;
+    /* 0x66 */ u8 pad66[2];
+    /* 0x68 */ u16 *unk68;
+    /* 0x6C */ SVECTOR *unk6C;
+    /* 0x70 */ u8 unk70;
+    /* 0x71 */ u8 unk71;
+    /* 0x72 */ u8 unk72;
+    /* 0x73 */ u8 pad73[5];
+    /* 0x78 */ s32 unk78;
+    /* 0x7C */ u16 unk7C;
+    /* 0x7E */ u8 pad7E[2];
+    /* 0x80 */ u16 *unk80;
+    /* 0x84 */ u8 pad84[0x14];
 } LookupTarget;
 
 /**
@@ -570,10 +620,15 @@ typedef struct {
 typedef struct {
     /** 0x00 */ VECTOR pos;
     /** 0x10 */ SVECTOR screen;
-    /** 0x18 */ s16 unk18;
-    /** 0x1A */ s16 yaw;
-    /** 0x1C */ s16 pitch;
-    /** 0x1E */ u8 pad1E[0x02];
+    /** 0x18 */ union {
+        SVECTOR sv;
+        struct {
+            /** 0x18 */ s16 unk18;
+            /** 0x1A */ s16 yaw;
+            /** 0x1C */ s16 pitch;
+            /** 0x1E */ u8 pad1E[0x02];
+        } half;
+    } unk18;
     /** 0x20 */ s32 unk20;
     /** 0x24 */ s32 unk24;
     /** 0x28 */ u16 unk28;
