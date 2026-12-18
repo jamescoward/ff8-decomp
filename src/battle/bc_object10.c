@@ -1736,7 +1736,30 @@ void func_800B7D20(s32 on) {
     }
 }
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object10", func_800B7D58);
+void func_800B7D58(s16 *arg0, s16 *arg1, float *arg2, s32 arg3) {
+    float h[32];
+    float d[32];
+    float t;
+    s32 i;
+
+    arg2[0] = 0;
+    arg2[arg3 - 1] = 0;
+    for (i = 0; i < arg3 - 1; i++) {
+        h[i] = arg0[i + 1] - arg0[i];
+        d[i + 1] = (arg1[i + 1] - arg1[i]) / h[i];
+    }
+    arg2[1] = d[2] - d[1] - h[0] * arg2[0];
+    d[1] = (arg0[2] - arg0[0]) * 2;
+    for (i = 1; i < arg3 - 2; i++) {
+        t = h[i] / d[i];
+        arg2[i + 1] = d[i + 2] - d[i + 1] - arg2[i] * t;
+        d[i + 1] = (arg0[i + 2] - arg0[i]) * 2 - h[i] * t;
+    }
+    arg2[arg3 - 2] = arg2[arg3 - 2] - h[arg3 - 2] * arg2[arg3 - 1];
+    for (i = arg3 - 2; i > 0; i--) {
+        arg2[i] = (arg2[i] - h[i] * arg2[i + 1]) / d[i];
+    }
+}
 
 s32 func_800B7FD4(s16 arg0, s16 *arg1, s16 *arg2, float *arg3, s32 arg4) {
     s32 low;
