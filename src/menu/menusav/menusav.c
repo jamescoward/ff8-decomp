@@ -7,6 +7,7 @@
 #include "menu_tint.h"
 #include "menusav.h"
 #include "numstr.h"
+#include "battle_results/number.h"
 #include "memlayout.h"
 #include "gamestate.h"
 #include "overlay.h"
@@ -2366,7 +2367,21 @@ s32 func_801E5BCC(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
 
 INCLUDE_ASM("asm/ovl/menusav/nonmatchings/menusav", func_801E5C38); /* 0xCC */
 
-INCLUDE_ASM("asm/ovl/menusav/nonmatchings/menusav", func_801E5D04); /* 0xC0 */
+s32 func_801E5D04(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
+    SaveBlockHeader *header;
+    s32 x;
+    s32 y;
+
+    header = GetSaveBlockHeader(arg4);
+    x = arg2 + 0x88;
+    y = arg3 + 0x11;
+    getMenuString(0xB);
+    // The save menu keeps its ordering table and display list cursor in integers.
+    arg1 = func_801F0FEC((void *)arg0, (void *)arg1, x, y, func_801F6AFC(0x12), 7);
+    x = arg2 + 0xB0;
+    arg1 = drawNumberMenuTint(arg0, arg1, (y << 16) | (x & 0xFFFF), header->leaderLevel, 7);
+    return arg1;
+}
 
 s32 func_801E5DC4(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     SaveBlockHeader *header;
