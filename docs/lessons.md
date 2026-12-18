@@ -65,3 +65,22 @@ differently.
   English, a sweeper for green PRs, a digest every few days with a push notification, and
   notes in one place (`HANDOFF.md`) so a new session can pick up the work.
 - Put anything you'll want later in the repository or a shared doc, not only in a chat.
+
+## Aim for the next one: a mostly mechanical pipeline
+
+The goal after FF8: start a new repository with a disc image and the subscription plan, and
+have the pipeline estimate the job and then work through it until it is done or close to it.
+
+- Setup is the part to automate first: find the compiler and flags by trying each Psy-Q gcc on
+  a few small functions, write the splat config, find the overlays, and get `make verify` to
+  match. FF8 inherited this from upstream, so FF7 is the real test.
+- The estimate needs only what can be measured after the split: how many functions and how
+  big, how many are duplicates, expected matches per model per size band (FF8's run logs and
+  the Fable vs Opus comparison), cost per match, and the plan's limits. Replace the guesses
+  with the first day's real hit rates.
+- The loop is mostly generic already. Move what is specific to a game (lanes, paths,
+  fixtures) into one config file.
+- Build FF7 as the first run of the generic pipeline, not as a one-off. Log every time a person
+  had to step in; at the end that log is the list of what still isn't mechanical.
+- What stays manual: the native port, and a tail of handwritten assembly, stuck functions and
+  naming.
