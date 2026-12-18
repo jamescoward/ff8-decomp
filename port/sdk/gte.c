@@ -36,6 +36,7 @@
 #define OP_RTPT 0x4A280030u
 #define OP_GPF1 0x4B98003Du
 #define OP_GPL1 0x4BA8003Eu
+#define OP_NCCT 0x4B18043Fu
 
 /* Five words of a MATRIX's 3x3 into five control registers from `first` on. */
 static void load_matrix(u32 m, unsigned first) {
@@ -53,6 +54,7 @@ void port_gte_gpf1(void) { CMD(OP_GPF1); }
 void port_gte_gpl1(void) { CMD(OP_GPL1); }
 void port_gte_intpl(void) { CMD(OP_INTPL); }
 void port_gte_nclip(void) { CMD(OP_NCLIP); }
+void port_gte_ncct(void) { CMD(OP_NCCT); }
 void port_gte_op0(void) { CMD(OP_OP0); }
 void port_gte_op12(void) { CMD(OP_OP12); }
 void port_gte_rtps(void) { CMD(OP_RTPS); }
@@ -244,6 +246,8 @@ void port_gte_strgb3(u32 c0, u32 c1, u32 c2) {
     W(c2, 0) = D_R(22);
 }
 
+void port_gte_strgb3_gt3(u32 poly) { port_gte_strgb3(poly + 4, poly + 16, poly + 28); }
+
 void port_gte_stsv(u32 v) {
     H(v, 0) = (uint16_t)D_R(9);
     H(v, 2) = (uint16_t)D_R(10);
@@ -269,6 +273,8 @@ void port_gte_stsz3(u32 p1, u32 p2, u32 p3) {
     W(p2, 0) = D_R(18);
     W(p3, 0) = D_R(19);
 }
+
+void port_gte_stsz3c(u32 out) { port_gte_stsz3(out, out + 4, out + 8); }
 
 /* SZ3 shifted right by 2, as the macro's sra does (SZ3 is 16 bits, so the shift is the same). */
 void port_gte_stszotz(u32 out) { W(out, 0) = (u32)((int32_t)D_R(19) >> 2); }
