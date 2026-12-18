@@ -78,7 +78,9 @@ extern void func_8009DB88(D_800C9758_Struct *arg0);
 extern void func_8009FEDC(D_800C9758_Struct *arg0, u8 arg1);
 extern void func_8009E5C8(VECTOR *pos, D_800C9758_Struct *p, SVECTOR *ang, void *x);
 
+extern s32 func_8009D864(s32 idx);
 extern void func_8009D8A8(s32 a0);
+extern s32 func_8009D9C8(s32 idx);
 extern void func_8009D840(s32 a0);
 
 extern void func_8009CDFC(s32 a0, s8 val);

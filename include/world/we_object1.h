@@ -8,6 +8,11 @@
 #include "psxsdk/libgte.h"
 #include "main.h"
 
+typedef struct {
+    /** 0x00 */ u32 unk00;
+    /** 0x04 */ CmdDesc unk04[1];
+} D_800C97A0_Struct;
+
 /* Projection scratch: worldPosToCell writes @c proj and returns @c angle. The
    trailing @c pad keeps the buffer 0x20 bytes (gcc reserves the full slot).
 
@@ -85,7 +90,7 @@ extern s32       D_800C4D90;
 extern s32       D_800C4D94;
 extern s32       D_800C9714;
 extern D_800C9758_Struct D_800C9758;
-extern u32      *D_800C97A0;
+extern D_800C97A0_Struct *D_800C97A0;
 extern s32       D_800D212C;
 extern s16       D_800D2394;
 extern s32       D_800D2458;

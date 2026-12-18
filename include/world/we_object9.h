@@ -95,6 +95,7 @@ extern void func_800BD180(void);
 extern void func_800BC51C(VECTOR *src, VECTOR *dst);
 
 extern void func_800BC544(VECTOR *src, VECTOR *dst);
+extern s32 func_800BC688(s32 key, s32 start);
 extern void func_800BC570(D_800D2290_Struct *arg1, D_800D2130_Struct *arg2, s8 *arg3);
 
 extern void func_800BC44C(void);

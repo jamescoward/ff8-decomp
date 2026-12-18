@@ -103,6 +103,9 @@ typedef struct {
     u8 param;       /**< 0x0F: Command parameter byte. */
 } CmdDesc;
 
+/* Placeholder name for a CmdDesc.flag bit. */
+#define CMDDESC_FLAG_UNK8 0x8
+
 /* Placeholder names for CmdDesc.type values. */
 #define CMDDESC_TYPE_UNK5 5
 #define CMDDESC_TYPE_UNK8 8
@@ -145,7 +148,9 @@ typedef struct {
     /* 0x1C */ s16 unk1C;
     /* 0x1E */ s16 unk1E;
     /* 0x20 */ s16 unk20;
-    /* 0x22 */ u8 pad22[6];
+    /* 0x22 */ u8 pad22[2];
+    /* 0x24 */ s8 unk24;
+    /* 0x25 */ u8 pad25[3];
 } SlotEntry; /* 0x28 = 40 bytes */
 
 /* Placeholder name for a SlotEntry.marker value. */
@@ -282,6 +287,8 @@ extern s16 D_800C987C;
 #define D_800D23D8_RANGE_1_4_LAST 4
 #define D_800D23D8_STATE_5 5
 #define D_800D23D8_STATE_6 6
+#define D_800D23D8_STATE_8 8
+#define D_800D23D8_STATE_9 9
 #define D_800D23D8_STATE_12 12
 #define D_800D23D8_STATE_13 13
 extern u8  D_800D23D8[];
@@ -481,6 +488,9 @@ typedef struct {
     /* 0x66 */ u8  flags;             /**< Bit flags (bits 0x20, 0x40 used). */
     /* 0x67 */ u8  pad67[0x6A - 0x67];
     /* 0x6A */ u8  unk6A;
+    /* 0x6B */ u8  pad6B[0x6E - 0x6B];
+    /* 0x6E */ u8  unk6E;
+    /* 0x6F */ u8  unk6F;
 } WorldFlags;
 
 /**

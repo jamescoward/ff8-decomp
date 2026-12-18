@@ -859,7 +859,7 @@ void renderWorldMapFrame(void) {
             if (obj != NULL) {
                 sec = &D_800C4D5C[obj->sectionIdx];
                 /* index-first subscript and word scaling, as above. */
-                D_800C97A0 = ((u32 *) sec) + (node->slot.b.idx[sec->offsets] >> 2);
+                D_800C97A0 = (D_800C97A0_Struct *)(((u32 *) sec) + (node->slot.b.idx[sec->offsets] >> 2));
             }
         }
     }
