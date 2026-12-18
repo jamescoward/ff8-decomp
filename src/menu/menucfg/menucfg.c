@@ -75,10 +75,10 @@ static void * func_801E6538(CfgContext *a0, void *a1, void *a2, s32 a3, s32 arg4
 static void * func_801E67A8(CfgContext *a0, void *a1, void *a2, s32 a3, s32 arg4);
 static void * func_801E6804(CfgContext *a0, void *a1, void *a2, s32 a3, s32 arg4);
 static void * func_801E68E4(CfgContext *a0, void *a1, void *a2, s32 a3, s32 arg4);
-// Only this file calls these. Declared static, they would warn as used but never defined while their bodies are INCLUDE_ASM.
+// Only this file calls these two. Declared static, they would warn as used but never defined.
 void func_801E59F8(CfgContext *arg0);
 void * func_801E698C(CfgContext *arg0, void *arg1, void *arg2, s32 arg3, s32 arg4);
-s32 func_801E6D34(CfgContext *arg0, void *ot, void *prim);
+static s32 func_801E6D34(CfgContext *arg0, void *ot, void *prim);
 
 /** @brief Config menu entry point — delegates to func_801F798C. */
 void func_801E5800(s32 a0) {
@@ -276,7 +276,7 @@ static void * func_801E68E4(CfgContext *a0, void *a1, void *a2, s32 a3, s32 arg4
 
 INCLUDE_ASM("asm/ovl/menucfg/nonmatchings/menucfg", func_801E698C);
 
-s32 func_801E6D34(CfgContext *arg0, void *ot, void *prim) {
+static s32 func_801E6D34(CfgContext *arg0, void *ot, void *prim) {
     void *result;
     s32 pkt;
     s32 scaled;
