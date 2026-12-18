@@ -314,6 +314,14 @@ typedef struct {
 
 #define CARD_STATUS_UNK2 2
 
+#define FUNC_801E6204_LABEL_X_OFFSET 24
+#define FUNC_801E6204_LABEL_Y_OFFSET 21
+#define FUNC_801E6204_BOX_WIDTH 336
+#define FUNC_801E6204_BOX_HEIGHT 53
+#define FUNC_801E6204_RGB_HALF_MASK 0x7F7F7F
+#define FUNC_801E6204_RGB_QUARTER_MASK 0x3F3F3F
+#define FUNC_801E6204_DIM_COLOR(color) (((((color) >> 1) & FUNC_801E6204_RGB_HALF_MASK) + (((color) >> 2) & FUNC_801E6204_RGB_QUARTER_MASK)) | ((color) & COLOUR_WORD_CODE))
+
 #define FUNC_801E700C_BOX_PADDING 14 // added to a label's text width to get its box width
 #define FUNC_801E700C_SCREEN_WIDTH 384
 #define FUNC_801E700C_HALF_WIDTH (FUNC_801E700C_SCREEN_WIDTH / 2)
@@ -391,10 +399,18 @@ s32 func_801E6BE0(SaveMenuCtx *ctx, s32 arg1, s32 arg2);
 static s32 func_801E5A8C(SaveMenuCtx *, s32, s32);
 static s32 func_801E5464(s32, s32, s32, s32, u8 *);
 s32 func_801E5510(SaveMenuCtx *, s32, s32, s32, s32);
-s32 func_801E55C4(SaveMenuCtx *, s32, s32, s32, s32, s32);
-s32 func_801E5688(SaveMenuCtx *, s32, s32, u16, s32, s32);
+void *func_801E55C4(SaveMenuCtx *, void *, void *, s32, s32, s32);
+s32 func_801E5688(SaveMenuCtx *, s32, s32, s32, s32, s32);
 s32 func_801E579C(SaveMenuCtx *, s32, s32, s32, s32, s32);
 s32 func_801E6204(SaveMenuCtx *, s32, s32, s32, s32, s32);
+s32 func_801E5BCC(s32, s32, s32, s32, s32);
+s32 func_801E5C38(s32, s32, s32, s32, s32);
+s32 func_801E5D04(s32, s32, s32, s32, s32);
+s32 func_801E5DC4(s32, s32, s32, s32, s32);
+s32 func_801E5E30(s32, s32, s32, s32, s32);
+s32 func_801E5EE0(s32, s32, s32, s32, s32);
+s32 func_801E6060(s32, s32, s32, s32, s32);
+s32 func_801E613C(s32, s32, s32, s32, s32);
 s32 func_801E653C(SaveMenuCtx *, s32, s32);
 s32 func_801E6754(SaveMenuCtx *, s32, s32);
 s32 func_801E6918(s32, s32, u16);
@@ -439,7 +455,8 @@ s32 func_801E6B1C(s32, func_801E6B1C_prim *, s32);
 s32 func_801EAE98(s32);
 s32 func_801EB00C(s32, s32, s32, s32);
 s32 func_801EB054(s32, s32);
-void *func_801E9ADC(void *, void *, MenuDisplayConfig *, u32, MagazinePageEntry *);
+SpriteTable *func_801E9AD0(void);
+void *func_801E9ADC(void *, TSPRT *, MenuDisplayConfig *, u32, MagazinePageEntry *);
 void *func_801E9BC4(void *, void *, MenuDisplayConfig *, u32, MagazinePageEntry *);
 
 static SaveBlockHeader *GetSaveBlockHeader(s32 block) {
@@ -2147,20 +2164,61 @@ s32 func_801E5510(SaveMenuCtx *ctx, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     return (s32)DrawMenuWindow(ot, prim, ONE, g_menuTint[MENU_TINT_NORMAL]);
 }
 
-INCLUDE_ASM("asm/ovl/menusav/nonmatchings/menusav", func_801E55C4); /* 0xC4 */
+void *func_801E55C4(SaveMenuCtx *ctx, void *ot, void *prim, s32 arg3, s32 arg4, s32 arg5) {
+    MenuDisplayConfig *cfg = &g_menuDisplayCfg;
 
-INCLUDE_ASM("asm/ovl/menusav/nonmatchings/menusav", func_801E5688); /* 0x114 */
+    arg3 -= 4;
+    arg4 -= 8;
+    // func_801F0FEC returns the display list pointer as u32, and giving it its pointer type breaks menumain's match
+    prim = (void *)func_801F0FEC(ot, prim, arg3 + 7, arg4 + 6, GetSaveMenuLabel(arg5 + 2), 7);
+    cfg->iconType = 0;
+    cfg->iconSubType = 0;
+    cfg->windowBackgroundRect.x = arg3;
+    cfg->windowBackgroundRect.y = arg4;
+    cfg->windowBackgroundRect.w = ctx->slotLabelWidth;
+    cfg->windowBackgroundRect.h = 21;
+    return DrawMenuWindow(ot, prim, ONE, g_menuTint[MENU_TINT_NORMAL]);
+}
 
-s32 func_801E579C(SaveMenuCtx *ctx, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5) {
+s32 func_801E5688(SaveMenuCtx *ctx, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5) {
     MenuDisplayConfig *cfg;
     void *ot = (void *)arg1;
-    void *prim;
+    void *prim = (void *)arg2;
     s32 color;
     s32 x;
     s32 y;
     u8 *text;
 
-    prim = (void *)func_801E55C4(ctx, arg1, arg2, arg3, arg4, arg5 & 1);
+    prim = func_801E55C4(ctx, ot, prim, arg3, arg4, arg5 & 1);
+    color = DIALOG_COLOR_GRAY;
+    cfg = &g_menuDisplayCfg;
+    if (ctx->cardStatus[arg5] < CARD_STATUS_UNK2) {
+        color = DIALOG_COLOR_WHITE;
+    }
+    x = arg3 + 7;
+    y = arg4 + 16;
+    text = GetSaveMenuLabel(SAVE_TEXT_FINAL_FANTASY_SAVE);
+    // func_801F0FEC returns the display list pointer as u32, and giving it its pointer type breaks menumain's match
+    prim = (void *)func_801F0FEC(ot, prim, x, y, text, color);
+    cfg->iconType = 0;
+    cfg->iconSubType = 0;
+    cfg->windowBackgroundRect.x = arg3;
+    cfg->windowBackgroundRect.y = arg4;
+    cfg->windowBackgroundRect.w = ctx->cardColumnWidth;
+    cfg->windowBackgroundRect.h = 34;
+    return (s32)DrawMenuWindow(ot, prim, ONE, g_menuTint[MENU_TINT_NORMAL]);
+}
+
+s32 func_801E579C(SaveMenuCtx *ctx, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5) {
+    MenuDisplayConfig *cfg;
+    void *ot = (void *)arg1;
+    void *prim = (void *)arg2;
+    s32 color;
+    s32 x;
+    s32 y;
+    u8 *text;
+
+    prim = func_801E55C4(ctx, ot, prim, arg3, arg4, arg5 & 1);
     color = DIALOG_COLOR_GRAY;
     cfg = &g_menuDisplayCfg;
     if (ctx->cardStatus[arg5] < CARD_STATUS_UNK2) {
@@ -2358,7 +2416,80 @@ s32 func_801E61C0(s32 a0, s32 a1, s32 a2, s32 a3) {
     return func_8002B898(a0, a1, (s32)buf, g_menuTint[MENU_TINT_NORMAL]);
 }
 
-INCLUDE_ASM("asm/ovl/menusav/nonmatchings/menusav", func_801E6204); /* 0x338 */
+s32 func_801E6204(SaveMenuCtx *ctx, s32 ot, s32 prim, s32 x, s32 y, s32 block) {
+    // The save menu keeps its ordering table and display list cursor in integers.
+    u8 *text;
+    u32 color;
+    s32 textColor;
+    s32 drawText;
+    s32 textX;
+    s32 textY;
+    MenuDisplayConfig *cfg = &g_menuDisplayCfg;
+
+    color = g_menuTint[MENU_TINT_NORMAL];
+    textColor = DIALOG_COLOR_WHITE;
+    drawText = 1;
+    textX = x + FUNC_801E6204_LABEL_X_OFFSET;
+    textY = y + FUNC_801E6204_LABEL_Y_OFFSET;
+
+    switch (g_memoryCardBlockStatus[block]) {
+    case BLOCK_FF8_SAVE:
+        prim = func_801E5C38(ot, prim, x, y, block);
+        prim = func_801E5BCC(ot, prim, x, y, block);
+        prim = func_801E6060(ot, prim, x, y, block);
+        prim = func_801E5D04(ot, prim, x, y, block);
+        prim = func_801E5E30(ot, prim, x, y, block);
+        prim = func_801E5DC4(ot, prim, x, y, block);
+        prim = func_801E5EE0(ot, prim, x, y, block);
+        prim = func_801E61C0(ot, prim, x, y);
+        break;
+    case BLOCK_DAMAGED:
+        if (ctx->isLoading == 1) {
+            text = GetSaveMenuLabel(SAVE_TEXT_CANT_LOAD_DAMAGED);
+        } else {
+            text = GetSaveMenuLabel(SAVE_TEXT_DATA_DAMAGED);
+        }
+        prim = func_801F0FEC((void *)ot, (void *)prim, textX, textY, text, textColor);
+        break;
+    case BLOCK_CHOCOBO_WORLD:
+        text = GetSaveMenuLabel(SAVE_TEXT_CHOCOBO_WORLD);
+        prim = func_801F0FEC((void *)ot, (void *)prim, textX, textY, text, textColor);
+        color = FUNC_801E6204_DIM_COLOR(color);
+        break;
+    case BLOCK_CHOCOBO_WORLD_FAILED:
+        text = GetSaveMenuLabel(SAVE_TEXT_CHOCOBO_WORLD_BAD_DOWNLOAD);
+        prim = func_801F0FEC((void *)ot, (void *)prim, textX, textY, text, textColor);
+        color = FUNC_801E6204_DIM_COLOR(color);
+        break;
+    case BLOCK_OTHER_TITLE:
+        text = GetSaveMenuLabel(SAVE_TEXT_OTHER_TITLE);
+        prim = func_801F0FEC((void *)ot, (void *)prim, textX, textY, text, textColor);
+        color = FUNC_801E6204_DIM_COLOR(color);
+        break;
+    case BLOCK_UNUSED:
+        text = GetSaveMenuLabel(SAVE_TEXT_UNUSED_BLOCK);
+        prim = func_801F0FEC((void *)ot, (void *)prim, textX, textY, text, textColor);
+        if (ctx->isLoading == 1) {
+            color = FUNC_801E6204_DIM_COLOR(color);
+        }
+        break;
+    case BLOCK_NO_CARD:
+        drawText = 0;
+        color = FUNC_801E6204_DIM_COLOR(color);
+        break;
+    }
+
+    if (drawText != 0) {
+        prim = func_801E613C(ot, prim, x, y, block);
+    }
+    cfg->iconType = 0;
+    cfg->iconSubType = 0;
+    cfg->windowBackgroundRect.x = x;
+    cfg->windowBackgroundRect.y = y;
+    // The width and height go in with one word store, which the match needs.
+    *(s32 *)&cfg->windowBackgroundRect.w = FUNC_801E6204_BOX_HEIGHT << 16 | FUNC_801E6204_BOX_WIDTH;
+    return (s32)DrawMenuWindow((void *)ot, (void *)prim, ONE, color);
+}
 
 s32 func_801E653C(SaveMenuCtx *ctx, s32 ot, s32 prim) {
     MenuDisplayConfig *cfg = &g_menuDisplayCfg;
@@ -4066,19 +4197,58 @@ s32 func_801E9A30(s32 a0, s32 a1, u8 *a2) {
  * @param a0 Sprite index.
  * @return Base address + halfword offset from table entry.
  */
-s32 func_801E9AB4(s32 a0) {
-    s32 base = 0x801CE800;
-    return *(u16 *)(base + a0 * 2 + 2) + base;
+u8 *func_801E9AB4(s32 a0) {
+    Mngrp_string *table = PSX_RAM(Mngrp_string, 0x801CE800);
+    return (u8 *)table + table->offsets[a0]; // the offsets count from the start of the table
 }
 
 /** @brief Return base address of save sprite data (0x801CD000). */
-s32 func_801E9AD0(void) {
-    return 0x801CD000;
+SpriteTable *func_801E9AD0(void) {
+    return PSX_RAM(SpriteTable, MENU_IMAGE_ADDR);
 }
 
-INCLUDE_ASM("asm/ovl/menusav/nonmatchings/menusav", func_801E9ADC); /* 0xE8 */
+void *func_801E9ADC(void *arg0, TSPRT *arg1, MenuDisplayConfig *arg2, u32 arg3, MagazinePageEntry *arg4) {
+    MagazinePageOverlay *overlay;
+    s32 i;
+    s32 x;
+    s32 y;
 
-INCLUDE_ASM("asm/ovl/menusav/nonmatchings/menusav", func_801E9BC4); /* 0x110 */
+    overlay = arg4->pictureOverlays;
+    for (i = 0; i < MAGAZINE_PAGE_OVERLAY_COUNT; i++, overlay++) {
+        if (overlay->id != INVALID_ID) {
+            x = arg2->windowBackgroundRect.x + overlay->x;
+            y = arg2->windowBackgroundRect.y + overlay->y;
+            arg1 = DrawSpriteFromTable(arg0, arg1, func_801E9AD0(), overlay->id, x, y, arg3);
+        }
+    }
+    return arg1;
+}
+
+void *func_801E9BC4(void *ot, void *prim, MenuDisplayConfig *cfg, u32 color, MagazinePageEntry *magPage) {
+    MagazinePageOverlay *overlay;
+    s32 i;
+    s32 x;
+    s32 y;
+    u32 pkt; // getDisplayListHead and storeGpuPacket pass packet pointers as 32-bit integers
+
+    overlay = magPage->textOverlays;
+    for (i = 0; i < MAGAZINE_PAGE_OVERLAY_COUNT; i++, overlay++) {
+        if (overlay->id != INVALID_ID) {
+            x = cfg->windowBackgroundRect.x + overlay->x;
+            y = cfg->windowBackgroundRect.y + overlay->y;
+            if ((i & 1) == 0) {
+                pkt = getDisplayListHead();
+                storeGpuPacket((u32)prim);
+            }
+            drawMessageText(ot, x, y, func_801E9AB4(overlay->id));
+            if ((i & 1) == 0) {
+                prim = (void *)getDisplayListHead();
+                storeGpuPacket(pkt);
+            }
+        }
+    }
+    return prim;
+}
 
 void *func_801E9CD4(void *ot, void *prim, MenuDisplayConfig *cfg, u32 color, MagazinePageEntry *magPage) {
     prim = func_801E9BC4(ot, prim, cfg, color, magPage);
