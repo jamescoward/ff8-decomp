@@ -2399,7 +2399,39 @@ s32 func_801E5E30(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
 
 INCLUDE_ASM("asm/ovl/menusav/nonmatchings/menusav", func_801E5EE0); /* 0x180 */
 
-INCLUDE_ASM("asm/ovl/menusav/nonmatchings/menusav", func_801E6060); /* 0xDC */
+s32 func_801E6060(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
+    SaveBlockHeader *header;
+    u8 *name;
+    s32 x;
+    s32 y;
+    s32 id;
+    s32 i;
+
+    x = arg2 + 0x88;
+    y = arg3 + 4;
+    header = GetSaveBlockHeader(arg4);
+    id = PARTY_SLOT_EMPTY;
+    for (i = 0; i < PARTY_SLOT_COUNT; i++) {
+        if (header->partyCharacterIds[i] != PARTY_SLOT_EMPTY) {
+            id = header->partyCharacterIds[i];
+            break;
+        }
+    }
+    if (id != PARTY_SLOT_EMPTY) {
+        if (id == CHAR_SQUALL) {
+            name = header->squallName;
+        } else if (id == CHAR_RINOA) {
+            name = header->rinoaName;
+        } else {
+            name = getCharName(id);
+        }
+        // The first two arguments are pointers that func_801F0FEC takes and returns, but
+        // the save menu passes them around as integers. Returning through arg1 is needed
+        // for the match as well.
+        arg1 = func_801F0FEC((void *)arg0, (void *)arg1, x, y, name, 7);
+    }
+    return arg1;
+}
 
 static s32 func_801E613C(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     u8 buffer[16];
