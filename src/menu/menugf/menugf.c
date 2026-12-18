@@ -23,7 +23,13 @@ typedef struct {
     /** 0x2C */ s16 unk2C;
 } func_801E5800_arg0;
 
+typedef struct {
+    u8 pad00[0x30];
+    /** 0x30 */ u8 unk30;
+} func_801E6BB8_arg0;
+
 s32 func_801E6A8C(s32, s32, s32, s32, s32);
+static void *func_801E6BB8(func_801E6BB8_arg0 *a0, void *a1, void *a2, s32 a3, s32 arg4);
 static void func_801E5800(func_801E5800_arg0 *arg0, s32 arg1);
 static void func_801E592C(s32 a0);
 static void func_801E59E0(s32 arg0, s32 arg1, AbilityListEntry *arg2);
@@ -221,7 +227,31 @@ void *func_801E6B3C(u8 *a0, s32 a1, s32 a2, s32 a3, s32 arg4) {
     return func_801EFBB4(a1, a2, func_801E6A8C);
 }
 
-INCLUDE_ASM("asm/ovl/menugf/nonmatchings/menugf", func_801E6BB8);
+static const s16 D_801E7DCC[] = {-1, 0};
+
+static void *func_801E6BB8(func_801E6BB8_arg0 *a0, void *a1, void *a2, s32 a3, s32 arg4) {
+    MenuDisplayConfig *cfg = &g_menuDisplayCfg;
+    const s16 *stringIds;
+    void *prim;
+    s32 x;
+    s32 y;
+
+    x = a3 + 26;
+    y = arg4 + 6;
+    if (a0->unk30 != 0) {
+        stringIds = D_801E7DD0;
+    } else {
+        stringIds = D_801E7DCC;
+    }
+    prim = func_801F5A38(a1, a2, x, y, 8, stringIds, 1);
+    cfg->iconType = 0;
+    cfg->iconSubType = 0;
+    cfg->windowBackgroundRect.x = a3;
+    cfg->windowBackgroundRect.y = arg4;
+    cfg->windowBackgroundRect.w = 244;
+    cfg->windowBackgroundRect.h = 18;
+    return DrawMenuWindow(a1, prim, ONE, g_menuTint[MENU_TINT_NORMAL]);
+}
 
 /**
  * @brief Set up GF summary display with icon and border rendering.

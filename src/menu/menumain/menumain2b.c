@@ -1666,7 +1666,7 @@ s32 func_801F5938(s32 entityId) {
  * pixel width via getTextSize, and accumulates offsets into dst.
  * Returns the item count.
  */
-s32 func_801F5984(u16 *src, u16 *dst, s32 a2) {
+s32 func_801F5984(const u16 *src, u16 *dst, s32 a2) {
     s32 accum = 0;
     s32 count = 0;
     s16 val;
@@ -1688,7 +1688,7 @@ s32 func_801F5984(u16 *src, u16 *dst, s32 a2) {
 /* Number & String Rendering                                                */
 /* ======================================================================== */
 
-void *func_801F5A38(void *ot, void *prim, s32 x, s32 y, u32 stringType, s16 *stringIds, u32 availableStrings) {
+void *func_801F5A38(void *ot, void *prim, s32 x, s32 y, u32 stringType, const s16 *stringIds, u32 availableStrings) {
     s16 xOffsets[36];
     s32 i;
     s32 y2 = y;
