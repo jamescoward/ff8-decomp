@@ -1732,7 +1732,37 @@ void func_800B7D20(s32 on) {
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object10", func_800B7D58);
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object10", func_800B7FD4);
+s32 func_800B7FD4(s16 arg0, s16 *arg1, s16 *arg2, float *arg3, s32 arg4) {
+    s32 low;
+    s32 high;
+    s32 mid;
+    float dx;
+    float t;
+    float z0;
+    float z1;
+    float res;
+
+    low = 0;
+    high = arg4 - 1;
+    while (low < high) {
+        mid = (low + high) / 2;
+        if (arg1[mid] < arg0) {
+            low = mid + 1;
+        } else {
+            high = mid;
+        }
+    }
+    if (low > 0) {
+        low--;
+    }
+    dx = arg1[low + 1] - arg1[low];
+    t = arg0 - arg1[low];
+    z1 = arg3[low + 1];
+    z0 = arg3[low];
+    res = ((z1 - z0) * t / dx + z0 * 3.0f) * t;
+    res = (res + ((arg2[low + 1] - arg2[low]) / dx - (z0 + z0 + z1) * dx)) * t;
+    return res + arg2[low];
+}
 
 static void func_800B81B4(s16 *arg0, s16 *arg1, s16 *arg2, s16 *arg3, s32 arg4, float *arg5, float *arg6,
                           float *arg7) {
