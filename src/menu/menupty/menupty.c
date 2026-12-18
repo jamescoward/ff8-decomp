@@ -5,25 +5,35 @@
 #include "menupty.h"
 #include "gamestate.h"
 #include "menumain2b.h"
+#include "menumain3.h"
+#include "psxsdk/libetc.h"
 #include "party_stats.h"
 #include "overlay.h"
 #include "render.h"
+#include "snd_sfx.h"
 
 static const s16 D_801E9528[4];
 static const s16 D_801E9530[4];
 extern u8 D_801E9540;
+extern BattleCharData D_801E9548; // past the end of the overlay image, so a definition here would add it to the binary
 
 #define MENU_UNK_35 0x35
 
 typedef struct {
-    /** 0x00 */ u8 pad00[0x20];
+    /** 0x00 */ s32 unk0;
+    /** 0x04 */ u8 pad04[0x0C];
+    /** 0x10 */ u16 unk10;
+    /** 0x12 */ u8 pad12[0x0E];
     /** 0x20 */ u8 *unk20;
     /** 0x24 */ u16 unk24;
     /** 0x26 */ s16 unk26;
     /** 0x28 */ u16 unk28;
     /** 0x2A */ u16 unk2A;
     /** 0x2C */ u16 unk2C;
-    /** 0x2E */ u8 pad2E[0x0A];
+    /** 0x2E */ u8 pad2E[4];
+    /** 0x32 */ u16 unk32;
+    /** 0x34 */ u16 unk34;
+    /** 0x36 */ u16 unk36;
     /** 0x38 */ u16 unk38;
     /** 0x3A */ u16 unk3A;
     /** 0x3C */ u16 unk3C;
@@ -43,6 +53,12 @@ typedef struct {
 static void func_801E5B6C(s32 arg0, s32 arg1);
 static void func_801E5F94(func_801E7584_arg0 *arg0, s32 arg1, s32 arg2);
 static s32 func_801E7318(func_801E7584_arg0 *arg0, s32 arg1, s32 arg2);
+// Only this file calls these. Declared static, they would warn as used but never defined while their bodies are INCLUDE_ASM.
+void func_801E5800(func_801E7584_arg0 *arg0, s32 arg1);
+s32 func_801E59AC(func_801E7584_arg0 *arg0);
+s32 func_801E5A08(func_801E7584_arg0 *arg0, s32 arg1, s32 arg2);
+s32 func_801E5CE8(s32 arg0, s32 arg1);
+void func_801E5E0C(func_801E7584_arg0 *arg0);
 
 INCLUDE_ASM("asm/ovl/menupty/nonmatchings/menupty", func_801E5800);
 
@@ -56,10 +72,10 @@ INCLUDE_ASM("asm/ovl/menupty/nonmatchings/menupty", func_801E5800);
  * @param a0 Party context pointer.
  * @param a1 Render context pointer.
  */
-void func_801E58EC(u8 *a0, s32 a1) {
+void func_801E58EC(func_801E7584_arg0 *a0, s32 a1) {
     s16 buf[36];
     func_801F5984(D_801E9528, buf, 4);
-    func_801F0A34(a1, 0, buf[a0[0x40]] + 0x32, 0xD);
+    func_801F0A34(a1, 0, buf[a0->unk40] + 0x32, 0xD);
 }
 
 /** @brief Draw inner panel with section id 0x4 and clear flag. */
@@ -154,7 +170,316 @@ void func_801E5DE4(s32 a0, s32 a1) {
 
 INCLUDE_ASM("asm/ovl/menupty/nonmatchings/menupty", func_801E5E0C);
 
-INCLUDE_ASM("asm/ovl/menupty/nonmatchings/menupty", func_801E5F94);
+static void func_801E5F94(func_801E7584_arg0 *arg0, s32 arg1, s32 arg2) {
+    u16 inputRepeat;
+    u16 inputNew;
+    u16 *state;
+    s32 temp;
+    s32 slot;
+    s32 slot2;
+    s32 row;
+
+    inputRepeat = g_menuDisplayCfg.inputRepeat;
+    inputNew = g_menuDisplayCfg.inputNew;
+    if (D_801E9540 != 0 && func_801F1200() != 0 && arg0->unk10 != 18) {
+        arg0->unk10 = 18;
+    }
+    state = &arg0->unk10; // the match needs the state field reached through a pointer
+    switch (arg0->unk10) {
+    case 0:
+        arg0->unk4F = 0;
+        arg0->unk26 = 0;
+        *state = 1;
+        break;
+    case 1:
+        arg0->unk26 += 0x100;
+        if (arg0->unk26 >= 0x1000) {
+            *state = 2;
+        }
+        func_801E58EC(arg0, 0);
+        func_801E5800(arg0, 1);
+        break;
+    case 2:
+        if (arg0->unk41 != 0) {
+            slot = arg0->unk43 & 3;
+            row = arg0->unk43 >> 2;
+            if ((inputRepeat & PADLdown) && row <= 0) {
+                row++;
+                sendSpuCommand(1);
+            }
+            if ((inputRepeat & PADLup) && row > 0) {
+                row--;
+                sendSpuCommand(1);
+            }
+            if ((inputNew & PADLleft) && slot == 0) {
+                if (arg0->unk4F == 1 && arg0->unk50 != INVALID_ID &&
+                    ((arg0->unk2A >> arg0->unk50) & 1) && arg0->unk40 == 0) {
+                    sendSpuCommand(5);
+                } else {
+                    sendSpuCommand(1);
+                    arg0->unk41 = 0;
+                }
+            } else {
+                if ((inputRepeat & PADLleft) && slot > 0) {
+                    slot--;
+                    sendSpuCommand(1);
+                }
+                if ((inputRepeat & PADLright) && slot < 3) {
+                    slot++;
+                    sendSpuCommand(1);
+                }
+            }
+            arg0->unk43 = slot + row * 4;
+        } else {
+            slot2 = arg0->unk42;
+            if ((inputRepeat & PADLdown) && slot2 < 2) {
+                slot2++;
+                sendSpuCommand(1);
+            }
+            if ((inputRepeat & PADLup) && slot2 > 0) {
+                slot2--;
+                sendSpuCommand(1);
+            }
+            arg0->unk42 = slot2;
+            if (inputNew & PADLright) {
+                if (arg0->unk51 == 0) {
+                    sendSpuCommand(5);
+                } else if (arg0->unk4F == 1) {
+                    if (arg0->unk50 != INVALID_ID && ((arg0->unk2A >> arg0->unk50) & 1) &&
+                        arg0->unk40 == 0) {
+                        sendSpuCommand(5);
+                    } else {
+                        sendSpuCommand(1);
+                        arg0->unk41 = 1;
+                    }
+                } else {
+                    sendSpuCommand(1);
+                    arg0->unk41 = 1;
+                }
+            }
+        }
+        func_801E58EC(arg0, 0);
+        if (arg0->unk4F != 0) {
+            func_801E5800(arg0, 0);
+        }
+        func_801E5800(arg0, 1);
+        if (inputNew & PADRdown) {
+            temp = func_801E59AC(arg0);
+            if (arg0->unk40 == 1 && temp == INVALID_ID) {
+                sendSpuCommand(5);
+            } else if (arg0->unk40 == 1 && temp != INVALID_ID &&
+                       arg0->unk50 == temp && arg0->unk4F != 0) {
+                sendSpuCommand(5);
+            } else if (arg0->unk4F != 0) {
+                if (arg0->unk40 == 0) {
+                    if (func_801E5A08(arg0, arg0->unk50, temp) != 0) {
+                        sendSpuCommand(2);
+                        arg0->unk4F = 0;
+                    } else {
+                        sendSpuCommand(5);
+                    }
+                } else if (func_801E5CE8(arg0->unk50, temp) == INVALID_ID) {
+                    playSoundEffect(0x11);
+                    func_801E5DE4(arg0->unk50, temp);
+                    arg0->unk4F = 0;
+                } else {
+                    sendSpuCommand(2);
+                    *state = 15;
+                }
+            } else {
+                sendSpuCommand(2);
+                arg0->unk50 = temp;
+                arg0->unk4F = 1;
+                arg0->unk34 = arg0->unk42;
+                arg0->unk32 = arg0->unk43;
+                arg0->unk36 = arg0->unk41;
+            }
+        } else if (inputNew & PADRleft) {
+            if (func_801E59AC(arg0) != INVALID_ID) {
+                sendSpuCommand(2);
+                *state = 3;
+            } else {
+                sendSpuCommand(5);
+            }
+        } else if (inputNew & PADRup) {
+            if (arg0->unk4F == 0 && arg0->unk40 == 0) {
+                u16 mask = STATUS_KO;
+                s32 i;
+                for (i = 0; i < PARTY_SLOT_COUNT; i++) {
+                    u8 member = arg0->unk44[i];
+                    if (member == PARTY_SLOT_EMPTY) {
+                        goto refuse_party;
+                    }
+                    mask &= g_gameState.chars[member].statusFlags;
+                }
+                if (mask != 0) {
+                    goto refuse_party;
+                }
+            }
+            sendSpuCommand(3);
+            if (arg0->unk4F == 0) {
+                *state = 11;
+            } else {
+                arg0->unk4F = 0;
+                arg0->unk42 = arg0->unk34;
+                arg0->unk43 = arg0->unk32;
+                arg0->unk41 = arg0->unk36;
+            }
+        }
+        break;
+    case 3:
+        arg0->unk3C = 0;
+        *state = 3;
+        // fallthrough
+    case 4:
+        arg0->unk3A -= 0x200;
+        if (arg0->unk3A == 0) {
+            arg0->unk3A = 0;
+            func_801F537C(func_801E59AC(arg0), &D_801E9548);
+            *state = 5;
+        }
+        func_801F0948(arg0->unk26);
+        func_801E58EC(arg0, 0);
+        func_801F0948(arg0->unk3A);
+        if (arg0->unk4F != 0) {
+            func_801E5800(arg0, 0);
+        }
+        func_801E5800(arg0, 1);
+        break;
+    case 5:
+        arg0->unk3C += 0x200;
+        if (arg0->unk3C >= 0x1000) {
+            arg0->unk3C = 0x1000;
+            *state = 6;
+        }
+        func_801F0948(arg0->unk26);
+        func_801E58EC(arg0, 0);
+        break;
+    case 6:
+        *state = 7;
+        // fallthrough
+    case 7: {
+        s32 changed = 0;
+        if (inputNew & PADRup) {
+            sendSpuCommand(3);
+            changed = 1;
+        } else if (inputNew & (PADRdown | PADRleft)) {
+            sendSpuCommand(2);
+            changed = 1;
+        }
+        if (changed) {
+            *state = 8;
+        }
+        func_801F0948(arg0->unk26);
+        func_801E58EC(arg0, 0);
+        break;
+    }
+    case 8:
+        *state = 9;
+        // fallthrough
+    case 9:
+        arg0->unk3C -= 0x200;
+        if (arg0->unk3C == 0) {
+            arg0->unk3C = 0;
+            *state = 10;
+        }
+        func_801F0948(arg0->unk26);
+        func_801E58EC(arg0, 0);
+        break;
+    case 10:
+        arg0->unk3A += 0x200;
+        if (arg0->unk3A >= 0x1000) {
+            arg0->unk3A = 0x1000;
+            *state = 2;
+        }
+        func_801F0948(arg0->unk26);
+        func_801E58EC(arg0, 0);
+        func_801F0948(arg0->unk3A);
+        if (arg0->unk4F != 0) {
+            func_801E5800(arg0, 0);
+        }
+        func_801E5800(arg0, 1);
+        break;
+    case 11:
+        *state = 12;
+        func_801E58EC(arg0, 1);
+        break;
+    case 12:
+        arg0->unk40 = func_801F76E0(inputRepeat, arg0->unk38, arg0->unk40);
+        arg0->unk20 = func_801E5980(arg0->unk40 + 2);
+        func_801E58EC(arg0, 1);
+        if (inputNew & PADRdown) {
+            sendSpuCommand(2);
+            *state = 2;
+        } else if (inputNew & PADRup) {
+            sendSpuCommand(3);
+            *state = 17;
+        }
+        break;
+    case 13:
+        arg0->unk3E = 1;
+        *state = 14;
+        // fallthrough
+    case 14:
+        if (inputNew & (PADRup | PADRdown)) {
+            arg0->unk3E = 0;
+            func_801F7BEC(inputNew);
+            *state = 2;
+        }
+        break;
+    case 15:
+        arg0->unk3F = 1;
+        func_801F7148(func_801F6AFC(58), NULL, NULL, 88);
+        *state = 16;
+        // fallthrough
+    case 16:
+        arg0->unk3F = func_801F6768(inputRepeat, 2, arg0->unk3F);
+        if (inputNew & PADRdown) {
+            if (arg0->unk3F != 0) {
+                sendSpuCommand(2);
+            } else {
+                s32 id = func_801E59AC(arg0);
+                playSoundEffect(0x11);
+                func_801E5DE4(arg0->unk50, id);
+                arg0->unk4F = 0;
+            }
+            arg0->unk3F = INVALID_ID;
+            *state = 2;
+        } else {
+            func_801F6F88(arg0->unk3F);
+        }
+        break;
+    /**
+     * Only case 2 reaches this label. The original places this code after case 16,
+     * and a flag or branch inside case 2 moves it there and loses the match.
+     */
+    refuse_party:
+        sendSpuCommand(5);
+        *state = 13;
+        break;
+    case 17:
+        *state = 18;
+        // fallthrough
+    case 18:
+        arg0->unk26 -= 0x100;
+        if (arg0->unk26 <= 0) {
+            arg0->unk26 = 0;
+            if (arg0->unk38 == 3) {
+                func_801E5E0C(arg0);
+                recalcPartyStats();
+            }
+            func_801F18FC(&arg0->unk0);
+            func_801F0BB0();
+            *state = 2;
+        }
+        func_801E58EC(arg0, 1);
+        break;
+    }
+    if (func_801EFFB8() == MENU_PARTY_EXCHANGE || func_801EFFB8() == MENU_JUNCTION_TUTORIAL || D_801E9540 != 0) {
+        func_801F1DB0(arg0->unk26);
+    }
+    func_801F0948(arg0->unk26);
+}
 
 INCLUDE_ASM("asm/ovl/menupty/nonmatchings/menupty", func_801E6898);
 

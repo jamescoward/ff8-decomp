@@ -50,6 +50,8 @@ extern s32             D_800C9730;        /* GTE projection-plane distance (SetG
 extern s32             D_800D2448;        /* world-ready gate flag (func_8009F6EC bit 0x10). */
 
 extern void func_80099EDC(s32 idx);
+extern s32 func_8009D16C(s32 arg0);
+extern s32 func_8009D1B8(s32 arg0);
 extern void func_8009D630(void);
 extern s32  func_800BD380(s16 *outLow, s16 *outHigh);
 extern s32  func_800BD2A0(s16 *outLow, s16 *outHigh);
@@ -82,5 +84,6 @@ extern void func_8009D954(void);
 extern void func_8009FE80(SVECTOR *a0, MATRIX *a1);
 extern void loadImageScript(s32 *script);
 extern s32 pickAudioTransition(s32 mapId, s32 cmd);
+extern void func_8009F6EC(void);
 
 #endif /* WORLD_WE_OBJECT2_H */

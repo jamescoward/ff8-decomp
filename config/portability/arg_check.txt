@@ -18,6 +18,7 @@ CALL main func_80021B58 src/gf_curve.c # val isn't set on some switch paths, so 
 CALL main func_80021B58 src/party_stats.c # val isn't set on some switch paths, so the game returns a leftover register; giving it a value is still to be tried against the match
 CALL main func_80036C74 src/gamestate.c # first and second aren't set when no party member qualifies, so the game uses leftover $a0 and $a1; giving them a value changes the code (docs/port-requests.md R15)
 CALL menusav sndCmd21 src/menu/menusav/menusav.c # the call passes one argument of two, so addr is a leftover $a1; passing 0 changes the code (docs/port-requests.md R16)
+CALL world func_8009F6EC src/world/we_object7.c # the callee reads registers it never sets when D_800C4D3C > 1 (see its DECL entry); passing arguments here adds register setup the original call doesn't have
 DECL battle func_8009EF64 src/battle/bc_object2.c # result isn't set when the switch value is above 2, so the game uses a leftover $a3; giving it a value changes the code (docs/port-requests.md R15)
 DECL battle func_800A7D8C src/battle/bc_object4.c # var_a3 isn't set when arg2 is above 5, so the game uses the caller's $a3; giving it a value changes the code (docs/port-requests.md R15)
 DECL battle func_800BD658 src/battle/bc_object11.c # slotIndex isn't set when no party slot has the flag, so the game uses a leftover $a0; giving it a value changes the code (docs/port-requests.md R15)

@@ -73,6 +73,10 @@ extern s32       D_800C4D34;
 extern s16       D_800C4D48;
 extern s32       D_800C4D50;          /* external trigger flag */
 extern s32       D_800C4D54;
+extern s32       D_800C5258;
+extern s32       D_800C525C;
+extern s32       D_800C5260;
+extern s32       D_800C5264;
 extern CmdDesc  *D_800C4D68;
 extern s32       D_800C4D78;
 extern s32       D_800C4D7C;
@@ -82,6 +86,7 @@ extern s32       D_800C9714;
 extern u8        D_800C9758[];        /* 15-byte light-matrix work buffer */
 extern u32      *D_800C97A0;
 extern s32       D_800D212C;
+extern s16       D_800D2394;
 extern s32       D_800D2458;
 extern s32       D_800C4CA4[];   /* source config table */
 extern s32       D_800C4F2C[];   /* destination slot table A */
