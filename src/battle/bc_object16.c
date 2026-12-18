@@ -263,6 +263,10 @@ typedef struct {
 
 typedef struct {
     /** 0x00 */ u32 unk0;
+} func_800CF4D4_scratch;
+
+typedef struct {
+    /** 0x00 */ u32 unk0;
 } func_800CEE34_scratch;
 
 typedef struct {
@@ -1830,7 +1834,16 @@ static DR_TWIN *func_800CF418(u32 *arg0, DR_TWIN *arg1, s32 arg2, s32 arg3) {
     return arg1 + 1;
 }
 
+#ifdef NON_MATCHING
+void func_800CF4D4(s32 arg0) {
+    func_800CF4D4_scratch *spad;
+
+    spad = (func_800CF4D4_scratch *)getScratchAddr(0xE4);
+    spad->unk0 = 0x64000000 | (arg0 << 16) | (arg0 << 8) | arg0;
+}
+#else
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object16", func_800CF4D4);
+#endif
 
 #ifdef NON_MATCHING
 DR_MOVE *func_800CF4F4(u32 *arg0, DR_MOVE *arg1, s32 arg2, s32 arg3) {
