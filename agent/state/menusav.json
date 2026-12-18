@@ -61,23 +61,25 @@
   "updated": "2026-12-18"
  },
  "asm/ovl/menusav/nonmatchings/menusav/func_801E5C38": {
-  "attempts": 1,
-  "best_diff": 4,
+  "attempts": 2,
+  "best_diff": 15,
   "model": "deepseek-v4.1-flash",
   "notes": [
-   "The last four instructions differ: the compiler folds `arg2 += 0xE4` into `addiu a2,s0,228` and schedules `jal getMenuString` one slot earlier instead of emitting `move s2?`/`move s1,v0` followed by `addiu s0,s0,228` in the delay slot; I tried multiple statement orderings, local temporaries, pointer typing, and pre-header mutations, and every variant either moved the increment before `drawIcon` or folded it after `getMenuString`."
+   "The last four instructions differ: the compiler folds `arg2 += 0xE4` into `addiu a2,s0,228` and schedules `jal getMenuString` one slot earlier instead of emitting `move s2?`/`move s1,v0` followed by `addiu s0,s0,228` in the delay slot; I tried multiple statement orderings, local temporaries, pointer typing, and pre-header mutations, and every variant either moved the increment before `drawIcon` or folded it after `getMenuString`.",
+   "The source C is complete and passes both builds, but gcc assigns arg1/prev to s0 and arg2/x to s1 instead of the target's s1/s0, and folds/schedules the x increment differently; reordering statements, declarations, and temporaries did not resolve both. `equiv.py` also reports a false difference at the first call because the static `GetSaveBlockHeader` sits at the overlay start, so the original resolves that call target as `menusav_VRAM` while the draft resolves it as `__gnu_compiled_c`; the call arguments and all other behavior agree in the asm."
   ],
   "status": "stuck",
   "updated": "2026-12-18"
  },
  "asm/ovl/menusav/nonmatchings/menusav/func_801E5D04": {
-  "attempts": 1,
-  "best_diff": 14,
+  "attempts": 2,
+  "best_diff": 0,
   "model": "deepseek-v4.1-flash",
   "notes": [
-   "The 14 remaining differences are callee-saved register allocation (the target keeps arg0, header, and x in s3, s4, and s5, while the C gets a cyclic rotation) together with where the x offset and return-coordinate temporary are scheduled. Reordering the declarations, assignments, compound assignments, and local initializers did not change that allocation; the best C is left in permuter/func_801E5D04/base.c."
+   "The 14 remaining differences are callee-saved register allocation (the target keeps arg0, header, and x in s3, s4, and s5, while the C gets a cyclic rotation) together with where the x offset and return-coordinate temporary are scheduled. Reordering the declarations, assignments, compound assignments, and local initializers did not change that allocation; the best C is left in permuter/func_801E5D04/base.c.",
+   "Draws a save block's time label and leader level number. It reads the save block header's leader level, passes the adjusted coordinates and string/icon lookups to the menu text and number draw routines, and threads the ordering table and display list cursor through as integers."
   ],
-  "status": "stuck",
+  "status": "matched",
   "updated": "2026-12-18"
  },
  "asm/ovl/menusav/nonmatchings/menusav/func_801E5DC4": {
@@ -151,15 +153,16 @@
   "updated": "2026-12-17"
  },
  "asm/ovl/menusav/nonmatchings/menusav/func_801E6918": {
-  "attempts": 2,
+  "attempts": 3,
   "best_diff": 0,
   "model": "deepseek-v4.1-flash",
   "notes": [
    "None; all 90 instructions match. The dependency on the removed SDK helper was replaced with the existing setSprtWH macro so psxsdk/libgpu.h stays untouched; menusav, menumain and the main binary all verify.",
-   "none"
+   "none",
+   "None; all 90 instructions match."
   ],
   "status": "stuck",
-  "updated": "2026-12-17"
+  "updated": "2026-12-18"
  },
  "asm/ovl/menusav/nonmatchings/menusav/func_801E6A80": {
   "attempts": 3,

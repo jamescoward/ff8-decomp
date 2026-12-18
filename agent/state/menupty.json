@@ -20,13 +20,14 @@
   "updated": "2026-12-18"
  },
  "asm/ovl/menupty/nonmatchings/menupty/func_801E5A08": {
-  "attempts": 1,
-  "best_diff": 24,
+  "attempts": 2,
+  "best_diff": 39,
   "model": "deepseek-v4.1-flash",
   "notes": [
-   "The control flow, calls and memory accesses match, but gcc assigns the five live values to different registers than the target: the target has the copied slot in a3, the original slot in t0, the index in t1, the 0xFF constant in t2 and the copied saved slot in t3, while my source ends up with the original slot in a3, index in t0, constant in t1, saved copy in t2 and slot copy in t3. Adding or repositioning the copy locals, swapping their uses and changing declarations/types did not move the allocation or remove the remaining register-reload differences."
+   "The control flow, calls and memory accesses match, but gcc assigns the five live values to different registers than the target: the target has the copied slot in a3, the original slot in t0, the index in t1, the 0xFF constant in t2 and the copied saved slot in t3, while my source ends up with the original slot in a3, index in t0, constant in t1, saved copy in t2 and slot copy in t3. Adding or repositioning the copy locals, swapping their uses and changing declarations/types did not move the allocation or remove the remaining register-reload differences.",
+   "Returns 1 if the two slot arguments are equal; otherwise it handles the invalid slot value 0xFF by swapping the argument roles and the stored/current grid and index values. If the two grid values differ and the bitmask at offset 0x2A has either slot index set, it returns 0; otherwise it swaps the two slot bytes returned by func_801E59EC, rebuilds the bitmask at offset 0x2C from the first three bytes at offset 0x44 skipping 0xFF, and returns 1."
   ],
-  "status": "stuck",
+  "status": "nonmatching",
   "updated": "2026-12-18"
  },
  "asm/ovl/menupty/nonmatchings/menupty/func_801E5B6C": {
