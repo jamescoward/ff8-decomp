@@ -21,6 +21,11 @@ typedef struct {
     /** 0x0B */ u8 unkB;
 } D_800C96FC_Struct;
 
+typedef struct {
+    /** 0x00 */ s16 unk0;
+    /** 0x02 */ s16 unk2;
+} D_800DCB54_Struct;
+
 /* File-private world data. */
 extern u8 *D_800C96C8;
 extern D_800C96FC_Struct *D_800C96FC;
@@ -28,6 +33,12 @@ extern D_800DC9B8_Struct D_800DCAC8;
 extern s32 D_800DCAD8;
 extern VECTOR D_800DCAE8;
 extern s32 D_800DCAF8;
+extern s16 D_800DCB4E;
+extern s16 D_800DCB50;
+extern s16 D_800DCB52;
+extern D_800DCB54_Struct D_800DCB54;
+extern s16 D_800DCB58[5];
+extern s16 D_800DCB68[4];
 
 /* func_8009D8A8 is defined in we_object2; func_800A5DC8 is main-binary.
  * Caller-local prototypes. */

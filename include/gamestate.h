@@ -18,15 +18,25 @@ typedef enum {
 
 typedef enum {
     VEHICLE_ON_FOOT = 0x00, // 0x00 to 0x09 and 0x80
+    VEHICLE_UNK08 = 0x08,
+    VEHICLE_UNK09 = 0x09,
     VEHICLE_TRAIN = 0x10, // 0x10 to 0x16
     VEHICLE_CAR = 0x20, // 0x20 to 0x28 and 0x84
+    VEHICLE_UNK21 = 0x21,
+    VEHICLE_UNK22 = 0x22,
+    VEHICLE_UNK27 = 0x27,
     VEHICLE_UNK28 = 0x28,
     VEHICLE_BALAMB_GARDEN = 0x30,
     VEHICLE_CHOCOBO = 0x31,
     VEHICLE_RAGNAROK = 0x32,
     VEHICLE_BOAT = 0x40, // 0x40 to 0x42
+    VEHICLE_UNK42 = 0x42,
     VEHICLE_UNK80 = 0x80,
-    VEHICLE_UNK84 = 0x84
+    VEHICLE_UNK81 = 0x81,
+    VEHICLE_UNK82 = 0x82,
+    VEHICLE_UNK83 = 0x83,
+    VEHICLE_UNK84 = 0x84,
+    VEHICLE_UNK85 = 0x85
 } Vehicle;
 
 typedef struct {
@@ -354,7 +364,9 @@ typedef struct {
     /* 0x1E8 */ s32          fieldCDC;                     /**< Snapshotted by @c func_800BFBBC into @c FieldVars.field14. */
     /* 0x1EC */ u16          fieldCE0;                     /**< Snapshotted by @c func_800BFBBC into @c FieldVars.field18. */
     /* 0x1EE */ u16          fieldCE2;                     /**< Snapshotted by @c func_800BFBBC into @c FieldVars.field1A. */
-    /* 0x1F0 */ u8           pad1F0[0x20];                 /**< Battle vars / misc (continued). */
+    /* 0x1F0 */ u8           pad1F0[0x0C];                 /**< Battle vars / misc (continued). */
+    /* 0x1FC */ s32          fieldCF0;
+    /* 0x200 */ u8           pad200[0x10];
     /* 0x210 */ u32          array210[2];
     /* 0x218 */ u32          array[1];                      /* used in func_8009F52C */
     /* 0x21C */ u8           pad21C[0x10];                 /**< Battle vars / misc (continued). */  

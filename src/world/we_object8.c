@@ -12,8 +12,6 @@
 #define D_800C4D98_STATE_3 3
 #define D_800C4D98_STATE_4 4
 
-#define CMDDESC_TYPE_UNK8 8
-
 #define FUNC_800B99A4_RESULT_UNK 0x2C8
 
 // Squared distance under 200 units.

@@ -103,6 +103,21 @@ typedef struct {
     u8 param;       /**< 0x0F: Command parameter byte. */
 } CmdDesc;
 
+/* Placeholder name for a CmdDesc.flag bit. */
+#define CMDDESC_FLAG_UNK8 0x8
+
+/* Placeholder names for CmdDesc.type values. */
+#define CMDDESC_TYPE_UNK5 5
+#define CMDDESC_TYPE_UNK8 8
+#define CMDDESC_TYPE_UNK9 9
+#define CMDDESC_TYPE_UNKA 0xA
+#define CMDDESC_TYPE_UNKB 0xB
+#define CMDDESC_TYPE_UNK11 0x11
+#define CMDDESC_TYPE_UNK1B 0x1B
+#define CMDDESC_TYPE_UNK1C 0x1C
+#define CMDDESC_TYPE_UNK1E 0x1E
+#define CMDDESC_TYPE_UNK22 0x22
+
 /* Per-code visibility bits of CmdDesc.param, tested by the world placement
  * gates (func_800A45D8 / func_800A4670 / func_800A2D50) after packing the
  * descriptor as type | flag << 8 | param << 16. Meanings unknown beyond the
@@ -133,8 +148,13 @@ typedef struct {
     /* 0x1C */ s16 unk1C;
     /* 0x1E */ s16 unk1E;
     /* 0x20 */ s16 unk20;
-    /* 0x22 */ u8 pad22[6];
+    /* 0x22 */ u8 pad22[2];
+    /* 0x24 */ s8 unk24;
+    /* 0x25 */ u8 pad25[3];
 } SlotEntry; /* 0x28 = 40 bytes */
+
+/* Placeholder name for a SlotEntry.marker value. */
+#define SLOT_MARKER_UNK5D 0x5D
 
 /**
  * @brief Lookup target reached via D_800DDB00[SlotEntry.lookupIdx].
@@ -190,17 +210,24 @@ typedef struct {
     /* 0x06 */ s16 unk6;
 } D_800C5C44_Struct;
 
-typedef struct {
-    /* 0x00 */ u16 unk0;
-    /* 0x02 */ u16 unk2;
+typedef union {
+    struct {
+        /* 0x00 */ u16 unk0;
+        /* 0x02 */ u16 unk2;
+    } half;
+    /* 0x00 */ u32 word;
 } D_800D2130_Struct;
 
-typedef struct {
-    /* 0x00 */ u16 unk0;
-    /* 0x02 */ u16 unk2;
+typedef union {
+    struct {
+        /* 0x00 */ u16 unk0;
+        /* 0x02 */ u16 unk2;
+    } half;
+    /* 0x00 */ u32 word;
 } D_800D2290_Struct;
 
 /* world globals (we_object7) */
+#define D_800C4D2C_FLAG_4 0x4
 #define D_800C4D2C_FLAG_80000000 0x80000000
 extern s32 D_800C4D2C;
 extern s32 D_800C4D40;
@@ -218,6 +245,7 @@ extern s32 D_800C5924;
 extern s32 D_800C5B50;
 extern s32 D_800C5B54;
 extern s32 D_800C5B58;
+#define D_800C5BFC_STATE_4 4
 extern s32 D_800C5BFC;
 extern s32 D_800C5C04;
 extern VECTOR D_800C5C08;
@@ -228,7 +256,9 @@ extern s32 D_800C5C24;
 extern s32 D_800C5C28;
 extern s32 D_800C5C2C;
 extern s32 D_800C5C30;
+#define D_800C5C38_STATE_1 1
 extern s32 D_800C5C38;
+#define D_800C5C3C_STATE_1 1
 extern s32 D_800C5C3C;
 extern s32 D_800C5C40;
 extern s32 D_800C5D54;
@@ -252,8 +282,73 @@ extern D_800C5C44_Struct D_800C5D44;
 extern D_800C5C44_Struct D_800C5D4C;
 extern s32 D_800C97A4;
 extern s16 D_800C987C;
+// D_800D23D8[0] values from the first of these to the last are tested as one range.
+#define D_800D23D8_RANGE_1_4_FIRST 1
+#define D_800D23D8_RANGE_1_4_LAST 4
+#define D_800D23D8_STATE_5 5
+#define D_800D23D8_STATE_6 6
+#define D_800D23D8_STATE_8 8
+#define D_800D23D8_STATE_9 9
+#define D_800D23D8_STATE_12 12
+#define D_800D23D8_STATE_13 13
 extern u8  D_800D23D8[];
+
+#define WORLD_PAD_FLAG_4 0x4
+#define WORLD_PAD_FLAG_8 0x8
+#define WORLD_PAD_FLAG_10 0x10
+#define WORLD_PAD_FLAG_80 0x80
+#define WORLD_PAD_FLAG_100 0x100
+#define WORLD_PAD_FLAG_1000 0x1000
+#define WORLD_PAD_XHIGH 0x2000
+#define WORLD_PAD_FLAG_4000 0x4000
+#define WORLD_PAD_XLOW 0x8000
+
+// Analog axes sampled per frame: X, Y and the second stick's pair, per gamepad.
+#define WORLD_PAD_AXES 8
+// D_800D2278 alternates between two banks so the previous frame stays readable.
+#define WORLD_PAD_BANKS 2
+
+/**
+ * World cell grid: cells are 0x800 units square, 128 columns by 96 rows. The
+ * projection biases each axis by one and a half spans so the wrap modulo of a
+ * negative coordinate still lands inside the grid.
+ */
+#define WORLD_CELL_SIZE 0x800
+#define WORLD_CELL_MASK (WORLD_CELL_SIZE - 1)
+#define WORLD_GRID_COLS 128
+#define WORLD_GRID_ROWS 96
+#define WORLD_SPAN_X (WORLD_CELL_SIZE * WORLD_GRID_COLS)
+#define WORLD_SPAN_Z (WORLD_CELL_SIZE * WORLD_GRID_ROWS)
+
+// Map display mode held in D_800C4D28. The modes exclude each other, they are not flags.
+typedef enum {
+    MAP_DISPLAY_OFF = 0, // No map at all
+    MAP_DISPLAY_GLOBE = 1, // Globe in the bottom right corner
+    MAP_DISPLAY_TRANSPARENT = 2, // Transparent square map in bottom right corner
+    MAP_DISPLAY_FULL = 3 // Full screen map with hand pointer and locations etc.
+} MapDisplayMode;
+
+typedef struct {
+    /** 0x00 */ s16 unk0;
+    /** 0x02 */ s16 unk2;
+    /** 0x04 */ s16 unk4;
+    /** 0x06 */ u8 pad6[2];
+    /** 0x08 */ s8 unk8;
+    /** 0x09 */ s8 unk9;
+    /** 0x0A */ s8 unkA;
+    /** 0x0B */ s8 unkB;
+    /** 0x0C */ s8 unkC;
+    /** 0x0D */ s8 unkD;
+    /** 0x0E */ s8 unkE;
+    /** 0x0F */ u8 padF;
+} D_800C9758_Struct;
+
+extern s32 D_800C96D8[WORLD_PAD_AXES]; // Analog axes sampled this frame, pad 0's X first.
+extern VECTOR D_800C9700;
+extern s32 D_800C4DB8;
+extern s32 D_800D2468;
 extern s32 D_800DCB48;
+extern s16 D_800DCB4C;
 
 /**
  * @brief 8-byte world-transform block — four packed halfwords.
@@ -393,6 +488,9 @@ typedef struct {
     /* 0x66 */ u8  flags;             /**< Bit flags (bits 0x20, 0x40 used). */
     /* 0x67 */ u8  pad67[0x6A - 0x67];
     /* 0x6A */ u8  unk6A;
+    /* 0x6B */ u8  pad6B[0x6E - 0x6B];
+    /* 0x6E */ u8  unk6E;
+    /* 0x6F */ u8  unk6F;
 } WorldFlags;
 
 /**
@@ -558,6 +656,7 @@ typedef struct {
 extern ActorRecord D_800DD6A8[];
 extern TrackEntry D_800DD6F0[];
 extern u8 *D_800C9E74;
+extern u8 *D_800C9E84;
 extern KeyframeNode *D_800C5D58;
 extern KeyframeNode *D_800C9878;
 

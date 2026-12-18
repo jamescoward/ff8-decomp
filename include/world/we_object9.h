@@ -6,15 +6,6 @@
 #include "world.h"
 #include "psxsdk/libgte.h"
 
-/* Particle source: position + velocity (with 4-byte gap between). Stride 0x28.
-   func_800AC0A0 takes these two as VECTOR/SVECTOR; the spawner reads .vy of
-   each as the heading and .vz of the velocity as the height. */
-typedef struct {
-    VECTOR  pos;
-    u32     pad10;
-    SVECTOR vel;
-} ParticleSource;
-
 typedef struct {
     s32 a;
     s32 b;
@@ -70,7 +61,7 @@ typedef struct {
 /* File-private byte-array view of the game-state block (unsized to force
  * self-expanded global addressing for matching codegen). */
 
-extern s32             D_800C96CC;
+extern u8 *D_800C96CC;
 extern TemplateTable  *D_800C9FE8;
 extern ScatterEntry    D_800C5D70[];     /* scatter table, 32 entries */
 extern LookupBlob     *D_800C96F8;       /* pointer to lookup blob */
@@ -79,11 +70,16 @@ extern u8              D_800DD690[8];
 extern s32             D_800DD698;
 extern s32             D_800DD69C;
 extern s32             D_800C971C;
+extern u8 D_800C5D88[2];
+extern u8 D_800C5D8A[2];
+extern u8 D_800C5D8C[2];
+extern s32 D_800C5D90;
+extern s32 D_800C5D94;
+extern s32 D_800C5D98;
 
 /* Per-scene angle bias applied to a placed sprite fan. */
 extern s32 func_800BC5E0(s32 ctx);
 extern void func_800BFFEC(void);
-extern void func_800C2C00(s32 a, s32 b, s32 c, s32 d, s32 e, U64 *f, s32 g, U64 *h);
 extern u8 *func_800BC8D8(u8 *buf, s32 magicId);
 extern u8 *func_800BC974(u8 *buf, s32 id);
 extern u8 *func_800BCE74(u8 *buf, s32 statId);
@@ -91,11 +87,16 @@ extern s32 func_800B00D8(u32 a);
 
 extern void func_800BB150(Slot *slot);
 extern void func_800BB4E8(void);
+extern void func_800BBD74(SlotEntry *src, s32 visRange);
+extern void func_800BBF0C(SlotEntry *src);
+extern void func_800BC09C(SlotEntry *src);
 extern void func_800BD180(void);
 
 extern void func_800BC51C(VECTOR *src, VECTOR *dst);
 
 extern void func_800BC544(VECTOR *src, VECTOR *dst);
+extern s32 func_800BC688(s32 key, s32 start);
+extern void func_800BC570(D_800D2290_Struct *arg1, D_800D2130_Struct *arg2, s8 *arg3);
 
 extern void func_800BC44C(void);
 extern s32 func_800BC46C(u16 *out);

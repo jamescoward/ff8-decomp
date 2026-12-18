@@ -6,16 +6,52 @@
 #include "world/we_object7.h"
 #include "world/we_object5.h"
 #include "psxsdk/libc.h"
+#include "world/we_object1.h"
 
 #define SCRIPT_OP_FF01 0xFF01
+#define SCRIPT_OP_FF02 0xFF02
+#define SCRIPT_OP_FF03 0xFF03
 #define SCRIPT_OP_FF04 0xFF04
 #define SCRIPT_OP_FF05 0xFF05
+#define SCRIPT_OP_FF06 0xFF06
+#define SCRIPT_OP_FF07 0xFF07
+#define SCRIPT_OP_FF09 0xFF09
 #define SCRIPT_OP_FF0A 0xFF0A
 #define SCRIPT_OP_FF0B 0xFF0B
 #define SCRIPT_OP_FF0C 0xFF0C
 #define SCRIPT_OP_FF0D 0xFF0D
 #define SCRIPT_OP_FF0E 0xFF0E
+#define SCRIPT_OP_FF0F 0xFF0F
+#define SCRIPT_OP_FF10 0xFF10
+#define SCRIPT_OP_FF11 0xFF11
+#define SCRIPT_OP_FF12 0xFF12
 #define SCRIPT_OP_FF16 0xFF16
+#define SCRIPT_OP_FF17 0xFF17
+#define SCRIPT_OP_FF18 0xFF18
+#define SCRIPT_OP_FF19 0xFF19
+#define SCRIPT_OP_FF1A 0xFF1A
+#define SCRIPT_OP_FF1B 0xFF1B
+#define SCRIPT_OP_FF1C 0xFF1C
+#define SCRIPT_OP_FF1D 0xFF1D
+#define SCRIPT_OP_FF1E 0xFF1E
+#define SCRIPT_OP_FF20 0xFF20
+#define SCRIPT_OP_FF21 0xFF21
+#define SCRIPT_OP_FF22 0xFF22
+#define SCRIPT_OP_FF25 0xFF25
+#define SCRIPT_OP_FF27 0xFF27
+#define SCRIPT_OP_FF29 0xFF29
+#define SCRIPT_OP_FF2A 0xFF2A
+#define SCRIPT_OP_FF2C 0xFF2C
+#define SCRIPT_OP_FF2D 0xFF2D
+#define SCRIPT_OP_FF2F 0xFF2F
+#define SCRIPT_OP_FF30 0xFF30
+#define SCRIPT_OP_FF31 0xFF31
+#define SCRIPT_OP_FF32 0xFF32
+#define SCRIPT_OP_FF33 0xFF33
+#define SCRIPT_OP_FF34 0xFF34
+#define SCRIPT_OP_FF35 0xFF35
+#define SCRIPT_OP_FF38 0xFF38
+#define SCRIPT_OP_FF39 0xFF39
 
 #define FUNC_800AF004_STATE_0 0
 #define FUNC_800AF004_STATE_1 1
@@ -44,6 +80,19 @@
 #define FUNC_800AE31C_ACTOR_COUNT 2
 #define FUNC_800AE31C_MODE_NONE 0xFF
 
+#define FUNC_800AF28C_SLOT_DIST_SQ_MAX (3000 * 3000)
+#define FUNC_800AF28C_SLOT_ANGLE_MAX 0x200
+#define FUNC_800AF28C_AXIS_LIMIT 46
+#define FUNC_800AF28C_PARAM_SPECIAL_FFFF 0xFFFF
+#define FUNC_800AF28C_PARAM_UNK30 0x30
+#define FUNC_800AF28C_PARAM_UNK32 0x32
+#define FUNC_800AF28C_UNK81_COUNT 2
+#define FUNC_800AF28C_TRAIN_COUNT 7
+// The coordinate tests below look at groups of 4 by 4 world cells, 32 groups to a row.
+#define FUNC_800AF28C_GROUP_CELLS 4
+#define FUNC_800AF28C_GROUP_COLS 32
+#define FUNC_800AF28C_GROUP_SIZE (WORLD_CELL_SIZE * FUNC_800AF28C_GROUP_CELLS)
+
 typedef union {
     u8 byte;
     u32 word;
@@ -53,6 +102,20 @@ typedef struct {
     /** 0x000 */ func_800AE31C_word unk00[3];
     /** 0x00C */ u8 unk0C[0x800 - 0x0C];
 } func_800AE31C_block;
+
+/**
+ * Stack buffer of func_800AF28C. Opcode 0xFF1D writes a whole VECTOR at its
+ * start, over the SVECTOR and the first half of the VECTOR that the other
+ * opcodes use separately. Locals scoped to each opcode get slots of their own
+ * with this compiler, so only a union gives the overlap the match needs.
+ */
+typedef union {
+    struct {
+        /** 0x00 */ SVECTOR sv;
+        /** 0x08 */ VECTOR v;
+    } pair;
+    /** 0x00 */ VECTOR v;
+} func_800AF28C_buf;
 
 extern SlotEntry D_800C5B5C[];
 extern u8 D_800D243F;
@@ -486,10 +549,10 @@ void func_800AEEB0(WorldFlags *arg0, D_800D2290_Struct *arg1, D_800D2130_Struct 
                 if (D_800C5968[signedKind][j] == -1) {
                     break;
                 }
-                arg1[outIndex].unk0 = D_800C5928[D_800C5968[signedKind][j]].unk0;
-                arg1[outIndex].unk2 = D_800C5928[D_800C5968[signedKind][j]].unk2;
-                arg2[outIndex].unk0 = D_800C5928[D_800C5968[signedKind][j]].unk4;
-                arg2[outIndex].unk2 = D_800C5928[D_800C5968[signedKind][j]].unk6;
+                arg1[outIndex].half.unk0 = D_800C5928[D_800C5968[signedKind][j]].unk0;
+                arg1[outIndex].half.unk2 = D_800C5928[D_800C5968[signedKind][j]].unk2;
+                arg2[outIndex].half.unk0 = D_800C5928[D_800C5968[signedKind][j]].unk4;
+                arg2[outIndex].half.unk2 = D_800C5928[D_800C5968[signedKind][j]].unk6;
                 outIndex++;
             }
         next:
@@ -588,7 +651,367 @@ done:
     return result;
 }
 
-INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object6", func_800AF28C);
+s32 func_800AF28C(ScriptOp *p) {
+    s32 result;
+    s32 i;
+    SlotEntry *entry;
+    WorldFlags *flags;
+    VECTOR pos;
+    func_800AF28C_buf buf;
+    s32 lo;
+    s32 hi;
+    s16 angle;
+    s8 axis0;
+    s8 axis1;
+    s8 axis2;
+    s8 axis3;
+    s32 moved;
+
+    result = 1;
+    switch (p->op) {
+    case SCRIPT_OP_FF02:
+        flags = (WorldFlags *)D_800D23D8;
+        if ((flags->unk6E | (flags->unk6F << 8)) < p->param) {
+            result = -1;
+        }
+        break;
+    case SCRIPT_OP_FF03:
+        flags = (WorldFlags *)D_800D23D8;
+        if (!((flags->unk6E | (flags->unk6F << 8)) < p->param)) {
+            result = -1;
+        }
+        break;
+    case SCRIPT_OP_FF06:
+        if (D_800C4DAC != 0) {
+            if (p->param != D_800C4DA0 / FUNC_800AF28C_GROUP_CELLS + (D_800C4DA4 / FUNC_800AF28C_GROUP_CELLS) * FUNC_800AF28C_GROUP_COLS) {
+                result = -1;
+            }
+        } else if (p->param != func_800A5E40(D_800C9868.vx, D_800C9868.vy)) {
+            result = -1;
+        }
+        break;
+    case SCRIPT_OP_FF07:
+        if (p->param != ((D_800C9868.vx + WORLD_SPAN_X + WORLD_SPAN_X / 2) % WORLD_SPAN_X) / WORLD_CELL_SIZE +
+                          (((D_800C9868.vy + WORLD_SPAN_Z + WORLD_SPAN_Z / 2) % WORLD_SPAN_Z) / WORLD_CELL_SIZE) * WORLD_GRID_COLS) {
+            result = -1;
+        }
+        break;
+    case SCRIPT_OP_FF09:
+        if (D_800C4DA8 == 0) {
+            // The unsigned compares on D_800C4D38 below are needed for the match.
+            switch (p->param) {
+            case VEHICLE_UNK80:
+                if ((u32)D_800C4D38 > VEHICLE_UNK09 && D_800C4D38 != VEHICLE_UNK80) {
+                    result = -1;
+                }
+                break;
+            case VEHICLE_UNK81:
+                if (!((u32)D_800C4D38 < FUNC_800AF28C_UNK81_COUNT)) {
+                    result = -1;
+                }
+                break;
+            case VEHICLE_UNK82:
+                if (!((u32)(D_800C4D38 - VEHICLE_UNK08) <= VEHICLE_UNK09 - VEHICLE_UNK08)) {
+                    result = -1;
+                }
+                break;
+            case VEHICLE_UNK83:
+                if (!((u32)(D_800C4D38 - VEHICLE_TRAIN) < FUNC_800AF28C_TRAIN_COUNT)) {
+                    result = -1;
+                }
+                break;
+            case VEHICLE_UNK85:
+                if (!((u32)(D_800C4D38 - VEHICLE_UNK22) <= VEHICLE_UNK28 - VEHICLE_UNK22)) {
+                    result = -1;
+                }
+                break;
+            case VEHICLE_UNK21:
+                if (D_800C4D38 != VEHICLE_UNK21) {
+                    result = -1;
+                }
+                break;
+            case VEHICLE_UNK84:
+                if (!((u32)(D_800C4D38 - VEHICLE_CAR) <= VEHICLE_UNK28 - VEHICLE_CAR) && D_800C4D38 != VEHICLE_UNK84) {
+                    result = -1;
+                }
+                break;
+            case VEHICLE_BALAMB_GARDEN:
+                if (D_800C4D38 != VEHICLE_BALAMB_GARDEN) {
+                    result = -1;
+                }
+                break;
+            case VEHICLE_CHOCOBO:
+                if (D_800C4D38 != VEHICLE_CHOCOBO) {
+                    result = -1;
+                }
+                break;
+            case VEHICLE_RAGNAROK:
+                if (D_800C4D38 != VEHICLE_RAGNAROK) {
+                    result = -1;
+                }
+                break;
+            }
+        }
+        break;
+    case SCRIPT_OP_FF0F:
+        if (D_800C4DAC != 0) {
+            if (p->param <= ((D_800C4DA0 % FUNC_800AF28C_GROUP_CELLS) * WORLD_CELL_SIZE)) {
+                result = -1;
+            }
+        } else if (!(((D_800C9868.vx + WORLD_SPAN_X) & (FUNC_800AF28C_GROUP_SIZE - 1)) < p->param)) {
+            result = -1;
+        }
+        break;
+    case SCRIPT_OP_FF10:
+        if (D_800C4DAC != 0) {
+            if (p->param <= ((D_800C4DA4 % FUNC_800AF28C_GROUP_CELLS) * WORLD_CELL_SIZE)) {
+                result = -1;
+            }
+        } else if (!(((D_800C9868.vy + WORLD_SPAN_Z) & (FUNC_800AF28C_GROUP_SIZE - 1)) < p->param)) {
+            result = -1;
+        }
+        break;
+    case SCRIPT_OP_FF11:
+        if (D_800C4DAC != 0) {
+            if (!(p->param < ((D_800C4DA0 % FUNC_800AF28C_GROUP_CELLS) * WORLD_CELL_SIZE))) {
+                result = -1;
+            }
+        } else if (!(p->param < ((D_800C9868.vx + WORLD_SPAN_X) & (FUNC_800AF28C_GROUP_SIZE - 1)))) {
+            result = -1;
+        }
+        break;
+    case SCRIPT_OP_FF12:
+        if (D_800C4DAC != 0) {
+            if (!(p->param < ((D_800C4DA4 % FUNC_800AF28C_GROUP_CELLS) * WORLD_CELL_SIZE))) {
+                result = -1;
+            }
+        } else if (!(p->param < ((D_800C9868.vy + WORLD_SPAN_Z) & (FUNC_800AF28C_GROUP_SIZE - 1)))) {
+            result = -1;
+        }
+        break;
+    case SCRIPT_OP_FF17:
+        i = 0;
+        while (1) {
+            i = func_800BC688(p->param, i + 1);
+            if (i == -1) {
+                result = -1;
+                break;
+            }
+            if (i < 0) {
+                continue;
+            }
+            entry = &D_800DBFB8[i];
+            if (entry->unk13 != 1 || entry->unk24 != entry->unk13) {
+                continue;
+            }
+            func_800BC544(&D_800C9868, &pos);
+            buf.pair.sv.vx = entry->position.vx - pos.vx;
+            buf.pair.sv.vy = entry->position.vy - pos.vy;
+            buf.pair.sv.vz = entry->position.vz - pos.vz;
+            gte_ldsv(&buf.pair.sv);
+            gte_SQR(0);
+            gte_stlvnl(&pos);
+            if (pos.vx + pos.vz <= FUNC_800AF28C_SLOT_DIST_SQ_MAX) {
+                return result;
+            }
+        }
+        break;
+    case SCRIPT_OP_FF1A:
+        if (D_800C4D78 < 0) {
+            result = -1;
+        } else if (p->param != D_800DBFB8[D_800C4D78].marker) {
+            result = -1;
+        }
+        break;
+    case SCRIPT_OP_FF1B:
+        if (D_800C4D78 < 0 || p->param != D_800DBFB8[D_800C4D78].marker || D_800C5C18 == D_800C4D78 ||
+            D_800C5C1C == D_800C4D78 || D_800C5C20 == D_800C4D78 || D_800C5C24 == D_800C4D78 ||
+            D_800C5C28 == D_800C4D78 || D_800C5C2C == D_800C4D78 || D_800C5C30 == D_800C4D78) {
+            result = -1;
+        }
+        break;
+    case SCRIPT_OP_FF1C:
+        if (D_800C4D7C < 0 || p->param != D_800DBFB8[D_800C4D7C].marker) {
+            result = -1;
+            break;
+        }
+        func_800BC544(&D_800C9868, &buf.pair.v);
+        pos.vx = D_800DBFB8[D_800C4D7C].position.vx - buf.pair.v.vx;
+        pos.vy = D_800DBFB8[D_800C4D7C].position.vy - buf.pair.v.vy;
+        pos.vz = D_800DBFB8[D_800C4D7C].position.vz - buf.pair.v.vz;
+        angle = ratan2(-pos.vz, pos.vx);
+        angle = getAngleDelta(angle, D_800C977A);
+        if (!(angle <= FUNC_800AF28C_SLOT_ANGLE_MAX)) {
+            result = -1;
+        }
+        break;
+    case SCRIPT_OP_FF1D:
+        if (D_800C4D7C < 0 || p->param != D_800DBFB8[D_800C4D7C].marker || D_800C5C18 == D_800C4D7C ||
+            D_800C5C1C == D_800C4D7C || D_800C5C20 == D_800C4D7C || D_800C5C24 == D_800C4D7C ||
+            D_800C5C28 == D_800C4D7C || D_800C5C2C == D_800C4D7C || D_800C5C30 == D_800C4D7C) {
+            result = -1;
+            break;
+        }
+        func_800BC544(&D_800C9868, &buf.v);
+        pos.vx = D_800DBFB8[D_800C4D7C].position.vx - buf.v.vx;
+        pos.vy = D_800DBFB8[D_800C4D7C].position.vy - buf.v.vy;
+        pos.vz = D_800DBFB8[D_800C4D7C].position.vz - buf.v.vz;
+        angle = ratan2(-pos.vz, pos.vx);
+        angle = getAngleDelta(angle, D_800C977A);
+        if (!(angle <= FUNC_800AF28C_SLOT_ANGLE_MAX)) {
+            result = -1;
+        }
+        break;
+    case SCRIPT_OP_FF1E:
+        result = -1;
+        break;
+    case SCRIPT_OP_FF20:
+        if (D_800C4DB4 != 0) {
+            break;
+        }
+        if (p->param == FUNC_800AF28C_PARAM_SPECIAL_FFFF) {
+            axis0 = D_800C96D8[0] != -1 ? D_800C96D8[0] - 128 : 0;
+            axis1 = D_800C96D8[1] != -1 ? D_800C96D8[1] - 128 : 0;
+            axis2 = D_800C96D8[2] != -1 ? D_800C96D8[2] - 128 : 0;
+            axis3 = D_800C96D8[3] != -1 ? D_800C96D8[3] - 128 : 0;
+            moved = 0;
+            if (abs(axis0) >= FUNC_800AF28C_AXIS_LIMIT ||
+                abs(axis1) >= FUNC_800AF28C_AXIS_LIMIT ||
+                abs(axis2) >= FUNC_800AF28C_AXIS_LIMIT ||
+                abs(axis3) >= FUNC_800AF28C_AXIS_LIMIT) {
+                moved = 1;
+            }
+            if (D_800C4DBC != 0) {
+                result = -1;
+            } else if (!(D_800D2278[D_800C4D04] & (D_800D2278[D_800C4D04] ^ D_800D2278[(D_800C4D04 + 1) % 2]) & p->param) && !moved) {
+                result = -1;
+            }
+        } else if (D_800C4DBC != 0) {
+            result = -1;
+        } else if (!(D_800D2278[D_800C4D04] & (D_800D2278[D_800C4D04] ^ D_800D2278[(D_800C4D04 + 1) % 2]) & p->param)) {
+            result = -1;
+        }
+        break;
+    case SCRIPT_OP_FF18:
+        if (p->param == FUNC_800AF28C_PARAM_UNK32) {
+            if (D_800D23D8[0] != D_800D23D8_STATE_6) {
+                result = -1;
+            }
+        } else if (p->param == FUNC_800AF28C_PARAM_UNK30) {
+            if (D_800D23D8[0] != D_800D23D8_STATE_9) {
+                result = -1;
+            }
+        } else {
+            result = -1;
+        }
+        break;
+    case SCRIPT_OP_FF19:
+        if (p->param == FUNC_800AF28C_PARAM_UNK32) {
+            if (D_800D23D8[0] != D_800D23D8_STATE_5) {
+                result = -1;
+            }
+        } else if (p->param == FUNC_800AF28C_PARAM_UNK30) {
+            if (D_800D23D8[0] != D_800D23D8_STATE_8) {
+                result = -1;
+            }
+        } else {
+            result = -1;
+        }
+        break;
+    case SCRIPT_OP_FF21:
+        if (D_800C4DB0 == 0 && p->param != ((D_800D226C->unk6C.word & SLOT_FLAG_CMD_MIRROR) != 0)) {
+            result = -1;
+        }
+        break;
+    case SCRIPT_OP_FF22:
+        if (p->param != D_800C4D64 - D_800C97A0->unk04) {
+            result = -1;
+        }
+        break;
+    case SCRIPT_OP_FF25:
+        if (D_800D23D8[0] != p->param) {
+            result = -1;
+        }
+        break;
+    case SCRIPT_OP_FF27:
+        if ((s16)p->param >> 8 != ((D_800D226C->flags[(s8)p->param >= 32] >> ((s8)p->param & 0x1F)) & 1)) {
+            result = -1;
+        }
+        break;
+    case SCRIPT_OP_FF29:
+        D_800C97A4 = func_8009D864(p->param);
+        if (D_800C97A4 < 0) {
+            result = -1;
+        }
+        break;
+    case SCRIPT_OP_FF2A:
+        if (p->param != D_800C97A4) {
+            result = -1;
+        }
+        break;
+    case SCRIPT_OP_FF2C:
+        if ((s16)p->param >> 8 != func_8009D9C8((s8)p->param)) {
+            result = -1;
+        }
+        break;
+    case SCRIPT_OP_FF2D:
+        if (D_800D226C->bytes[(s8)p->param] != p->param >> 8) {
+            result = -1;
+        }
+        break;
+    case SCRIPT_OP_FF2F:
+        lo = func_8009CC3C();
+        hi = func_8009CC3C();
+        if (!((u16)(lo | (hi << 8)) < p->param)) {
+            result = -1;
+        }
+        break;
+    case SCRIPT_OP_FF30:
+        if (!(D_800D226C->bytes[(s8)p->param] < p->param >> 8)) {
+            result = -1;
+        }
+        break;
+    case SCRIPT_OP_FF31:
+        if (!(p->param >> 8 < D_800D226C->bytes[(s8)p->param])) {
+            result = -1;
+        }
+        break;
+    case SCRIPT_OP_FF32:
+        if (p->param == !(D_800C4D64->flag & CMDDESC_FLAG_UNK8)) {
+            result = -1;
+        }
+        break;
+    case SCRIPT_OP_FF33:
+        if ((u8)p->param != D_800C4D64->type) {
+            result = -1;
+        }
+        break;
+    case SCRIPT_OP_FF34:
+        if (p->param != g_battleConfig.battleSceneId) {
+            result = -1;
+        }
+        break;
+    case SCRIPT_OP_FF35:
+        if (p->param != (g_battleConfig.result == BATTLE_RESULT_WIN)) {
+            result = -1;
+        }
+        break;
+    case SCRIPT_OP_FF38:
+        if (p->param != (D_800C4D50 != 0)) {
+            result = -1;
+        }
+        break;
+    case SCRIPT_OP_FF39:
+        if (p->param != g_gameState.mainData.fieldCF0) {
+            result = -1;
+        }
+        break;
+    default:
+        result = 0;
+        break;
+    }
+    return result;
+}
 
 /**
  * @brief Inverse of @c func_800B00D8 — map a marker code back to raw kind.

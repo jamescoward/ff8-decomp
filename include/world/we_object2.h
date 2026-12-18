@@ -57,6 +57,10 @@ extern s32  func_800BD380(s16 *outLow, s16 *outHigh);
 extern s32  func_800BD2A0(s16 *outLow, s16 *outHigh);
 extern s32  func_800BD460(s16 *outLow, s16 *outHigh);
 extern s32  func_800A017C(SVECTOR *v);
+extern s32 func_8009FF0C(s32 mapId, s32 mode);
+extern s32 func_800A009C(s32 mapId, s32 mode);
+extern void func_8009FF70(s32 mapId, s32 mode, s16 *out);
+extern s32 func_800A0000(s32 mapId, s32 mode, s32 scroll);
 
 /* Shared world helper: copies @p pos's low-16-bit angle triple into @p out and
  * returns a 128x96 grid-cell index derived from its X/Z world coords. */
@@ -70,10 +74,13 @@ extern void sndDisableReverb(u32 a);
 /* Defined in we_object2.c — shortest signed angular difference (0x1000 == 360°). */
 extern s32  getAngleDelta(s32 a, s32 b);
 
-extern void func_8009DB88(u8 *p);
-extern void func_8009E5C8(VECTOR *pos, u8 *p, SVECTOR *ang, void *x);
+extern void func_8009DB88(D_800C9758_Struct *arg0);
+extern void func_8009FEDC(D_800C9758_Struct *arg0, u8 arg1);
+extern void func_8009E5C8(VECTOR *pos, D_800C9758_Struct *p, SVECTOR *ang, void *x);
 
+extern s32 func_8009D864(s32 idx);
 extern void func_8009D8A8(s32 a0);
+extern s32 func_8009D9C8(s32 idx);
 extern void func_8009D840(s32 a0);
 
 extern void func_8009CDFC(s32 a0, s8 val);
