@@ -201,6 +201,7 @@ typedef struct {
 } D_800D2290_Struct;
 
 /* world globals (we_object7) */
+#define D_800C4D2C_FLAG_80000000 0x80000000
 extern s32 D_800C4D2C;
 extern s32 D_800C4D40;
 extern s32 D_800C4D44;
@@ -390,7 +391,8 @@ typedef struct {
     /* 0x46 */ s16 regionMask;        /**< Bit @c i enables world region @c i. */
     /* 0x48 */ u8  pad48[0x66 - 0x48];
     /* 0x66 */ u8  flags;             /**< Bit flags (bits 0x20, 0x40 used). */
-    /* 0x67 */ u8  pad67;
+    /* 0x67 */ u8  pad67[0x6A - 0x67];
+    /* 0x6A */ u8  unk6A;
 } WorldFlags;
 
 /**

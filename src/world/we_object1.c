@@ -7,6 +7,7 @@
 #include "world/we_object1.h"
 #include "world/we_object2.h"
 #include "world/we_object3.h"
+#include "world/we_object4.h"
 #include "psxsdk/libapi.h"
 #include "psxsdk/libgpu.h"
 #include "psxsdk/libgte.h"
@@ -186,7 +187,167 @@ void func_80099EDC(s32 idx) {
     D_800C4FD8[idx].field12 = 1;
 }
 
-INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object1", func_80099F78);
+void func_80099F78(void) {
+    s32 i;
+    s32 val;
+    s32 tmp;
+    s32 idx;
+    s32 bestIdx;
+    u32 best;
+    s32 v;
+    SeqEntry *entry6;
+    SeqEntry *entry4;
+    ActorRecord *rec;
+
+    best = -1;
+    if ((D_800C4D38 >= VEHICLE_ON_FOOT && D_800C4D38 <= 9) ||
+        D_800C4D38 == VEHICLE_UNK80) {
+        if (D_800C4D54 == 1) {
+            if (D_800C4D58 >= 272) {
+                if (D_800C5258 == 0) {
+                    func_80099EDC(0);
+                }
+                D_800C5258 = 1;
+            } else {
+                D_800C5258 = 0;
+            }
+            if (D_800C4D58 >= 112) {
+                if (D_800C525C == 0) {
+                    func_80099EDC(1);
+                }
+                D_800C525C = 1;
+            } else {
+                D_800C525C = 0;
+            }
+        }
+    }
+    if (D_800C4D38 == VEHICLE_CHOCOBO && D_800C4D54 == 6) {
+        if (D_800C4D58 >= 272) {
+            D_800C5260 = 1;
+        } else {
+            D_800C5260 = 0;
+        }
+        if (D_800C4D58 >= 112) {
+            D_800C5264 = 1;
+        } else {
+            D_800C5264 = 0;
+        }
+    }
+    if ((D_800C4D38 >= VEHICLE_CAR && D_800C4D38 <= VEHICLE_UNK28) ||
+        D_800C4D38 == VEHICLE_UNK84) {
+        if (D_800C4D38 >= 39 && D_800C4D38 <= VEHICLE_UNK28) {
+            idx = 12;
+        } else {
+            idx = 5;
+        }
+        func_8009D16C(idx);
+        val = (D_800C4D4C >> 1) + 60;
+        if (val >= 128) {
+            val = 127;
+        }
+        if (val < 0) {
+            val = 0;
+        }
+        sndSeqPlayPan7bit(D_800C4FD8[idx].field10, D_800C4FD8[idx].field04, 1, val);
+    } else {
+        func_8009D1B8(5);
+        func_8009D1B8(12);
+    }
+    if (D_800C4D38 == VEHICLE_RAGNAROK) {
+        func_8009D16C(6);
+        val = (D_800C4D4C >> 2) + 80;
+        if (val >= 128) {
+            val = 127;
+        }
+        if (val < 0) {
+            val = 0;
+        }
+        // The match needs the pointer to keep the 120-byte offset as a separate addiu; indexing directly folds it into the loads.
+        entry6 = D_800C4FD8;
+        entry6 += 6;
+        sndSeqPlayPan7bit(entry6->field10, entry6->field04, 1, val);
+    } else {
+        func_8009D1B8(6);
+    }
+    if (D_800C4D38 == VEHICLE_BALAMB_GARDEN) {
+        func_8009D16C(8);
+        val = (D_800C4D4C >> 1) + 60;
+        if (val >= 128) {
+            val = 127;
+        }
+        if (val < 0) {
+            val = 0;
+        }
+        // The match needs the index local to keep the 160-byte slot offset as a separate addiu; indexing directly folds it into the loads.
+        idx = 8;
+        sndSeqPlayPan7bit(D_800C4FD8[idx].field10, D_800C4FD8[idx].field04, 1, val);
+        if (D_800C4D64->type >= 33 && D_800C4D64->type <= 34) {
+            func_8009D16C(9);
+            val = (D_800C9870.word >> 2) + 64;
+            if (val >= 128) {
+                val = 127;
+            }
+            if (val < 0) {
+                val = 0;
+            }
+            idx++;
+            sndSeqPlayPan7bit(D_800C4FD8[idx].field10, D_800C4FD8[idx].field04, 1, val);
+        } else {
+            func_8009D1B8(9);
+        }
+    } else {
+        func_8009D1B8(8);
+        func_8009D1B8(9);
+    }
+    if (D_800C4D38 >= VEHICLE_BOAT && D_800C4D38 <= 66) {
+        func_8009D16C(4);
+        v = D_800D2394;
+        tmp = (v >= 0 ? v : -v) >> 6;
+        tmp = CLAMP(tmp, 0, 127);
+        val = 127 - (tmp >> 1);
+        val = CLAMP(val, 90, 126);
+        if (val >= 128) {
+            val = 127;
+        }
+        if (val < 0) {
+            val = 0;
+        }
+        // The match needs the pointer to keep the 80-byte offset as a separate addiu; indexing directly folds it into the loads.
+        entry4 = D_800C4FD8;
+        entry4 += 4;
+        sndSeqPlayPan7bit(entry4->field10, entry4->field04, 1, val);
+    } else {
+        func_8009D1B8(4);
+    }
+
+    for (i = 0; i < 2; i++) {
+        rec = &D_800DD6A8[i];
+        if (D_800D23D8[i + 2] != 255 && rec->unk18->unk30 == 1) {
+            if (rec->unk20 < best) {
+                best = rec->unk20;
+                bestIdx = i;
+            }
+        }
+    }
+    if (best < 134217727) {
+        func_8009D16C(7);
+        val = SquareRoot0(134217727 - best) >> 7;
+        val -= (D_800DD6A8[bestIdx].unk10 - D_800DD6A8[bestIdx].unk14) >> 2;
+        if (val >= 128) {
+            val = 127;
+        }
+        if (val < 0) {
+            val = 0;
+        }
+        // The match needs the index local to keep the 140-byte slot offset as a separate addiu; indexing directly folds it into the loads.
+        idx = 7;
+        sndSeqPlayPan7bit(D_800C4FD8[idx].field10, D_800C4FD8[idx].field04, 20, val);
+    } else {
+        idx = 7;
+        sndSeqPlayPan7bit(D_800C4FD8[idx].field10, D_800C4FD8[idx].field04, 20, 0);
+    }
+}
+
 
 
 /**

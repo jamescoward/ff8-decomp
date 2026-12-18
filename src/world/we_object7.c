@@ -9,6 +9,7 @@
 #include "world/we_object9.h"
 #include "world/we_object1.h"
 #include "world/we_object5.h"
+#include "snd_init.h"
 #include "world/we_object10.h"
 
 /* ActorRecord now lives in world.h (shared across world TUs). */
@@ -244,7 +245,62 @@ INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object7", func_800B454C);
 
 INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object7", func_800B4AA0);
 
-INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object7", func_800B56A0);
+void func_800B56A0(void) {
+    func_800BD180();
+
+    if (((WorldFlags *)D_800D23D8)->opParam == 5) {
+        if (func_800B7C70() == 0) {
+            return;
+        }
+        D_800C4D38 = D_800DCAF8;
+        func_800A40C0();
+        D_800C4D3C = D_800D226C->unk6C.bytes.unk6C;
+        D_800C9868.vx = D_800DCAE8.vx;
+        D_800C9868.vy = -D_800DCAE8.vz;
+        D_800C9868.vz = D_800DCAE8.vy;
+        worldPosToCell(&D_800DCAE8, D_800C9770);
+        func_800B18B8(D_800D23D8, &D_800C9868, D_800C9770);
+    } else if (((WorldFlags *)D_800D23D8)->opParam == 6) {
+        func_800B76F8();
+    } else if (((WorldFlags *)D_800D23D8)->opParam == 7) {
+        if (func_800B816C() == 0) {
+            return;
+        }
+        D_800C4D38 = D_800DCAF8;
+        func_800A40C0();
+        D_800C9868.vx = D_800DCAE8.vx;
+        D_800C9868.vy = -D_800DCAE8.vz;
+        D_800C9868.vz = D_800DCAE8.vy;
+        worldPosToCell(&D_800DCAE8, D_800C9770);
+        func_800B18B8(D_800D23D8, &D_800C9868, D_800C9770);
+    } else if (((WorldFlags *)D_800D23D8)->opParam == 8) {
+        if (func_800B8230() == 0) {
+            return;
+        }
+        D_800C4D38 = D_800DCAF8;
+        if (D_800C4D38 == VEHICLE_RAGNAROK) {
+            D_800C4D2C = D_800C4D2C_FLAG_80000000;
+            D_800C9770[1] = D_800DBFB8[D_800C5C24].vec;
+            ((WorldFlags *)D_800D23D8)->opParam = 6;
+            D_800C4D88 = pickAudioTransition(VEHICLE_RAGNAROK, ((WorldFlags *)D_800D23D8)->unk6A);
+            if (D_800C4D88 >= 0) {
+                sndCmdC1(0, 30, 0);
+            }
+        } else if (D_800C4D38_IS_RANGE_20_OR_84(D_800C4D38)) {
+            D_800C4D44 = 32;
+            D_800C9770[1] = D_800DBFB8[D_800C5C28].vec;
+        }
+        D_800C4D3C = 0;
+        func_800A40C0();
+        D_800C9868.vx = D_800DCAE8.vx;
+        D_800C9868.vy = -D_800DCAE8.vz;
+        D_800C9868.vz = D_800DCAE8.vy;
+        worldPosToCell(&D_800DCAE8, D_800C9770);
+        func_800B18B8(D_800D23D8, &D_800C9868, D_800C9770);
+    } else {
+        func_8009F6EC();
+    }
+}
 
 INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object7", func_800B5974);
 
