@@ -61,13 +61,13 @@ typedef struct {
 } func_801E7584_arg0;
 
 static void func_801E5B6C(s32 arg0, s32 arg1);
+static s32 func_801E5CE8(s32 arg0, s32 arg1);
 static void func_801E5F94(func_801E7584_arg0 *arg0, s32 arg1, s32 arg2);
 static s32 func_801E7318(func_801E7584_arg0 *arg0, s32 arg1, s32 arg2);
 // Only this file calls these. Declared static, they would warn as used but never defined while their bodies are INCLUDE_ASM.
 void func_801E5800(func_801E7584_arg0 *arg0, s32 arg1);
 s32 func_801E59AC(func_801E7584_arg0 *arg0);
 s32 func_801E5A08(func_801E7584_arg0 *arg0, s32 arg1, s32 arg2);
-s32 func_801E5CE8(s32 arg0, s32 arg1);
 void func_801E5E0C(func_801E7584_arg0 *arg0);
 
 void func_801E5800(func_801E7584_arg0 *arg0, s32 arg1) {
@@ -211,7 +211,32 @@ static void func_801E5B6C(s32 arg0, s32 arg1) {
     }
 }
 
-INCLUDE_ASM("asm/ovl/menupty/nonmatchings/menupty", func_801E5CE8);
+static s32 func_801E5CE8(s32 arg0, s32 arg1) {
+    BattleCharData data;
+    u16 hp0;
+    u16 hp1;
+    s32 newHp0;
+    s32 newHp1;
+
+    hp0 = g_gameState.chars[arg0].currentHp;
+    hp1 = g_gameState.chars[arg1].currentHp;
+    func_801E5B6C(arg0, arg1);
+    func_801F537C(arg0, &data);
+    newHp0 = data.currentHp;
+    func_801F537C(arg1, &data);
+    newHp1 = data.currentHp;
+    func_801E5B6C(arg0, arg1);
+    g_gameState.chars[arg0].currentHp = hp0;
+    g_gameState.chars[arg1].currentHp = hp1;
+    func_801F5440();
+    if (newHp1 < hp1) {
+        return arg1;
+    }
+    if (newHp0 < hp0) {
+        return arg0;
+    }
+    return INVALID_ID;
+}
 
 /** @brief Calls func_801E5B6C then func_801F5440 in sequence. */
 void func_801E5DE4(s32 a0, s32 a1) {
