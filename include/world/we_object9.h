@@ -6,15 +6,6 @@
 #include "world.h"
 #include "psxsdk/libgte.h"
 
-/* Particle source: position + velocity (with 4-byte gap between). Stride 0x28.
-   func_800AC0A0 takes these two as VECTOR/SVECTOR; the spawner reads .vy of
-   each as the heading and .vz of the velocity as the height. */
-typedef struct {
-    VECTOR  pos;
-    u32     pad10;
-    SVECTOR vel;
-} ParticleSource;
-
 typedef struct {
     s32 a;
     s32 b;
@@ -79,6 +70,12 @@ extern u8              D_800DD690[8];
 extern s32             D_800DD698;
 extern s32             D_800DD69C;
 extern s32             D_800C971C;
+extern u8 D_800C5D88[2];
+extern u8 D_800C5D8A[2];
+extern u8 D_800C5D8C[2];
+extern s32 D_800C5D90;
+extern s32 D_800C5D94;
+extern s32 D_800C5D98;
 
 /* Per-scene angle bias applied to a placed sprite fan. */
 extern s32 func_800BC5E0(s32 ctx);
@@ -90,6 +87,9 @@ extern s32 func_800B00D8(u32 a);
 
 extern void func_800BB150(Slot *slot);
 extern void func_800BB4E8(void);
+extern void func_800BBD74(SlotEntry *src, s32 visRange);
+extern void func_800BBF0C(SlotEntry *src);
+extern void func_800BC09C(SlotEntry *src);
 extern void func_800BD180(void);
 
 extern void func_800BC51C(VECTOR *src, VECTOR *dst);

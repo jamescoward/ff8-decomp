@@ -338,15 +338,18 @@ s32 func_800BDAE4(s32 pos, s32 radius) {
  * pattern (target's @c bne / @c j / @c addiu sequence) instead of the
  * extra basic blocks an @c if-else if chain would emit.
  */
-void func_800BDB5C(u8 *input, s32 flag, s32 mode) {
+void func_800BDB5C(SlotEntry *input, s32 flag, s32 mode) {
     s32 marker;
     u8 buf[8];
+    u8 *vecBytes;
     s32 val;
 
     marker = (mode == 0) ? 0x10 : (mode == 1) ? 0x11 : 0x12;
 
     do {
-        memcpy(buf, input + 0x14, 8);
+        // Copying through a byte pointer makes gcc emit the original's unaligned word copy.
+        vecBytes = (u8 *)&input->vec;
+        memcpy(buf, vecBytes, 8);
         val = *(s16 *)(buf + 2);
         if (flag != 0) {
             val += 0x80;
@@ -356,7 +359,7 @@ void func_800BDB5C(u8 *input, s32 flag, s32 mode) {
         *(s16 *)(buf + 2) = val;
     } while (0);
 
-    func_800AC0A0(marker, (VECTOR *)input, (SVECTOR *)buf, 0);
+    func_800AC0A0(marker, &input->position, (SVECTOR *)buf, 0);
 }
 
 
@@ -372,7 +375,7 @@ void func_800BDB5C(u8 *input, s32 flag, s32 mode) {
  * @param target Input pointer forwarded to each AC0A0 emit (a0 of caller).
  * @param unitCount Outer multiplier — total iterations are @c unitCount*8.
  */
-void func_800BDBE0(u8 *target, s32 unitCount) {
+void func_800BDBE0(SlotEntry *target, s32 unitCount) {
     SVECTOR buf;
     s32 i;
     s32 totalIters;
@@ -385,7 +388,7 @@ void func_800BDBE0(u8 *target, s32 unitCount) {
         buf.vy += (r1 - 0x80) * 8;
         r2 = func_8009CC3C();
         buf.vz += (r2 - 0x80) * 4;
-        func_800AC0A0(2, (VECTOR *)target, &buf, 3);
+        func_800AC0A0(2, &target->position, &buf, 3);
     }
 }
 
@@ -437,7 +440,7 @@ void func_800BDC94(SlotEntry *input) {
  * Otherwise emits twice with the same snapshot + perturb pipeline. See
  * @c func_800BDC94 for the per-emit body details.
  */
-void func_800BDDC4(SlotEntry *input) {
+void func_800BDDC4(SlotEntry *input, s32 arg1) {
     SVECTOR buf;
     s32 r;
     s32 threshold = D_800C4D4C * 4;

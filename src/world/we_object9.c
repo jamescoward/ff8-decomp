@@ -4,15 +4,24 @@
 #include "world.h"
 #include "world/we_object5.h"
 #include "world/we_object9.h"
+#include "world/we_object10.h"
 #include "world/we_object11.h"
 #include "world/we_object3.h"
 #include "world/we_object1.h"
 #include "world/we_object6.h"
+#include "input/vibration.h"
 
 
 
 #define SPAWN_FLAG_LIFETIME_JITTER 1
 #define SPAWN_FLAG_SIZE_JITTER     2
+
+/**
+ * The type byte of a command descriptor packed as type | flag << 8 | param << 16.
+ * The match needs the mask written out at every test, because reading the type
+ * byte once into its own local compiles differently.
+ */
+#define CMD_TYPE(code) ((code) & 0xFF)
 
 INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object9", func_800BA870);
 
@@ -127,7 +136,132 @@ INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object9", func_800BAC84);
  */
 INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object9", func_800BB150);
 
-INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object9", func_800BB4E8);
+void func_800BB4E8(void) {
+    u32 code;
+    /**
+     * activeCode packs the same way as code, but the match needs it kept out of
+     * code's saved register. The match also needs the tests against types 8, 0x1B
+     * and 0x1C to read D_800C4D64->type directly instead of going through CMD_TYPE.
+     */
+    u32 activeCode;
+    s32 pos;
+    s32 hit;
+
+    if ((D_800C4D38 >= VEHICLE_ON_FOOT && D_800C4D38 <= VEHICLE_UNK09) || D_800C4D38 == VEHICLE_UNK80) {
+        code = D_800C4D64->type | (D_800C4D64->flag << 8) | (D_800C4D64->param << 16);
+        if (D_800C4D54 == D_800C4D54_STATE_1) {
+            pos = func_800BE158(D_800C5C18);
+            hit = func_800BDA78(pos, D_800C5D88);
+            if (hit >= 0 && (CMD_TYPE(code) == CMDDESC_TYPE_UNK9 || CMD_TYPE(code) == CMDDESC_TYPE_UNKB || CMD_TYPE(code) == CMDDESC_TYPE_UNK11)) {
+                func_800BDB5C(&D_800DBFB8[D_800C5C18], hit, 0);
+            }
+            if (func_800BDAE4(pos, 4) >= 0 &&
+                ((CMD_TYPE(code) >= CMDDESC_TYPE_UNK1E && CMD_TYPE(code) <= CMDDESC_TYPE_UNK22) ||
+                 (CMD_TYPE(code) >= CMDDESC_TYPE_UNKA && CMD_TYPE(code) <= CMDDESC_TYPE_UNKB))) {
+                func_800BDBE0(&D_800DBFB8[D_800C5C18], 1);
+            }
+        }
+        if (CMD_TYPE(code) <= CMDDESC_TYPE_UNK5) {
+            func_800BE1A8(&D_800DBFB8[D_800C5C18], CMD_TYPE(code), D_800C4D4C * 8);
+        }
+        if (D_800C4D78 >= 0 && D_800C4D78 < D_800C5B50 && D_800C4D78 != D_800C5D90) {
+            if (D_800DBFB8[D_800C4D78].marker == SLOT_MARKER_UNK5D) {
+                func_800BE3D0(&D_800DBFB8[D_800C5C18], &D_800DBFB8[D_800C4D78]);
+            }
+        }
+        D_800C5D90 = D_800C4D78;
+    }
+
+    if (D_800C4D38 == VEHICLE_CHOCOBO || D_800C5BFC == D_800C5BFC_STATE_4) {
+        code = D_800C4D68->type | (D_800C4D68->flag << 8) | (D_800C4D68->param << 16);
+        if (D_800C5C38 == D_800C5C38_STATE_1) {
+            pos = func_800BE158(D_800C5C1C);
+            hit = func_800BDA78(pos, D_800C5D8A);
+            if (hit >= 0 && (CMD_TYPE(code) == CMDDESC_TYPE_UNK9 || CMD_TYPE(code) == CMDDESC_TYPE_UNKB || CMD_TYPE(code) == CMDDESC_TYPE_UNK11)) {
+                func_800BDB5C(&D_800DBFB8[D_800C5C1C], hit, 1);
+            }
+            if (func_800BDAE4(pos, 4) >= 0 &&
+                ((CMD_TYPE(code) >= CMDDESC_TYPE_UNK1E && CMD_TYPE(code) <= CMDDESC_TYPE_UNK22) ||
+                 (CMD_TYPE(code) >= CMDDESC_TYPE_UNKA && CMD_TYPE(code) <= CMDDESC_TYPE_UNKB))) {
+                func_800BDBE0(&D_800DBFB8[D_800C5C1C], 2);
+            }
+        }
+        if (CMD_TYPE(code) <= CMDDESC_TYPE_UNK5) {
+            func_800BE1A8(&D_800DBFB8[D_800C5C1C], CMD_TYPE(code), D_800C4D4C * 8);
+        }
+        if (D_800C5C20 >= 0) {
+            code = D_800C4D6C->type | (D_800C4D6C->flag << 8) | (D_800C4D6C->param << 16);
+            if (D_800C5C3C == D_800C5C3C_STATE_1) {
+                pos = func_800BE158(D_800C5C20);
+                hit = func_800BDA78(pos, D_800C5D8C);
+                if (hit >= 0 && (CMD_TYPE(code) == CMDDESC_TYPE_UNK9 || CMD_TYPE(code) == CMDDESC_TYPE_UNKB || CMD_TYPE(code) == CMDDESC_TYPE_UNK11)) {
+                    func_800BDB5C(&D_800DBFB8[D_800C5C20], hit, 2);
+                }
+                if (func_800BDAE4(pos, 4) >= 0 &&
+                    ((CMD_TYPE(code) >= CMDDESC_TYPE_UNK1E && CMD_TYPE(code) <= CMDDESC_TYPE_UNK22) ||
+                     (CMD_TYPE(code) >= CMDDESC_TYPE_UNKA && CMD_TYPE(code) <= CMDDESC_TYPE_UNKB))) {
+                    func_800BDBE0(&D_800DBFB8[D_800C5C20], 1);
+                }
+            }
+            if (CMD_TYPE(code) <= CMDDESC_TYPE_UNK5) {
+                func_800BE1A8(&D_800DBFB8[D_800C5C20], CMD_TYPE(code), D_800C4D4C * 8);
+            }
+        }
+    }
+
+    if ((D_800C4D38 >= VEHICLE_CAR && D_800C4D38 <= VEHICLE_UNK28) || D_800C4D38 == VEHICLE_UNK84) {
+        activeCode = D_800C4D64->type | (D_800C4D64->flag << 8) | (D_800C4D64->param << 16);
+        if (D_800C4D64->type == CMDDESC_TYPE_UNK8) {
+            func_800BDC94(&D_800DBFB8[D_800C5C28]);
+        } else if ((CMD_TYPE(activeCode) >= CMDDESC_TYPE_UNK1E && CMD_TYPE(activeCode) <= CMDDESC_TYPE_UNK22) ||
+                   (CMD_TYPE(activeCode) >= CMDDESC_TYPE_UNKA && CMD_TYPE(activeCode) <= CMDDESC_TYPE_UNKB)) {
+            if (D_800C4D4C != 0) {
+                func_800BDBE0(&D_800DBFB8[D_800C5C28], 1);
+            }
+        } else if (D_800C4D64->type != CMDDESC_TYPE_UNK1B && D_800C4D64->type != CMDDESC_TYPE_UNK1C &&
+                   !(D_800C4D38 >= VEHICLE_UNK27 && D_800C4D38 <= VEHICLE_UNK28)) {
+            // The original passes 0 as a second argument that func_800BDDC4 never reads.
+            func_800BDDC4(&D_800DBFB8[D_800C5C28], 0);
+        }
+        if (D_800C5D94 == 0 && D_800C4D4C != 0) {
+            if (D_800C5D98 < 0 || isVibrationPlaying(D_800C5D98) == 0) {
+                D_800C5D98 = startVibration(D_800C9E84, 1, 0xFF);
+            }
+        }
+        D_800C5D94 = D_800C4D4C;
+    }
+
+    if (D_800C4D38 == VEHICLE_BALAMB_GARDEN) {
+        activeCode = D_800C4D64->type | (D_800C4D64->flag << 8) | (D_800C4D64->param << 16);
+        if (D_800C4D64->type == CMDDESC_TYPE_UNK8) {
+            func_800BBD74(&D_800DBFB8[D_800C5C2C], D_800C4D4C);
+        } else if ((CMD_TYPE(activeCode) >= CMDDESC_TYPE_UNK1E && CMD_TYPE(activeCode) <= CMDDESC_TYPE_UNK22) ||
+                   (CMD_TYPE(activeCode) >= CMDDESC_TYPE_UNKA && CMD_TYPE(activeCode) <= CMDDESC_TYPE_UNKB)) {
+            func_800BDEF4(&D_800DBFB8[D_800C5C2C], 0, 0);
+        }
+    }
+
+    if (D_800C4D38 == VEHICLE_RAGNAROK) {
+        activeCode = D_800C4D64->type | (D_800C4D64->flag << 8) | (D_800C4D64->param << 16);
+        if (D_800C4D64->type == CMDDESC_TYPE_UNK8) {
+            func_800BBD74(&D_800DBFB8[D_800C5C24], D_800C4D4C);
+        } else if ((CMD_TYPE(activeCode) >= CMDDESC_TYPE_UNK1E && CMD_TYPE(activeCode) <= CMDDESC_TYPE_UNK22) ||
+                   (CMD_TYPE(activeCode) >= CMDDESC_TYPE_UNKA && CMD_TYPE(activeCode) <= CMDDESC_TYPE_UNKB)) {
+            func_800BBF0C(&D_800DBFB8[D_800C5C24]);
+        } else if (CMD_TYPE(activeCode) == CMDDESC_TYPE_UNK9 || CMD_TYPE(activeCode) == CMDDESC_TYPE_UNK11) {
+            func_800BC09C(&D_800DBFB8[D_800C5C24]);
+        }
+        if (D_800D23D8[0] != D_800D23D8_STATE_5 && D_800D23D8[0] != D_800D23D8_STATE_6) {
+            func_800BE284(&D_800DBFB8[D_800C5C24]);
+        }
+    }
+
+    if (D_800C4D38 >= VEHICLE_BOAT && D_800C4D38 <= VEHICLE_UNK42) {
+        func_800BE040();
+    }
+    SetRotMatrix(&D_800C9838);
+    SetTransMatrix(&D_800C9838);
+}
 
 /**
  * @brief Spawn a mirrored particle pair (type 0x13) at ±0x320 angle offsets if visible.
@@ -141,7 +275,7 @@ INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object9", func_800BB4E8);
  * @param src Particle source (position descriptor + velocity template).
  * @param visRange Visibility threshold (higher = farther allowed).
  */
-void func_800BBD74(ParticleSource *src, s32 visRange) {
+void func_800BBD74(SlotEntry *src, s32 visRange) {
     SVECTOR localVel;
     VECTOR  localPos;
     s32      jitter;
@@ -150,15 +284,15 @@ void func_800BBD74(ParticleSource *src, s32 visRange) {
     u32      worldCam;
 
     worldCam = D_800C97F4;
-    localPos = src->pos;
-    dx       = ((u16) D_800C97F4) - (u16)src->pos.vy;
+    localPos = src->position;
+    dx       = ((u16) D_800C97F4) - (u16)src->position.vy;
     localPos.vy = worldCam;
     if ((func_8009CC3C() + (dx >> 2)) >= visRange) return;
     absdx = (dx >= 0) ? dx : -dx;
     if (absdx >= 0x258) return;
 
     /* Left-side spawn: +0x320 angle offset + RNG jitter on angle/height */
-    localVel = src->vel;
+    localVel = src->vec;
     localVel.vy += 0x320;
     jitter = (func_8009CC3C() - 0x80) * 8;
     localVel.vy += jitter;
@@ -168,7 +302,7 @@ void func_800BBD74(ParticleSource *src, s32 visRange) {
                   SPAWN_FLAG_SIZE_JITTER | SPAWN_FLAG_LIFETIME_JITTER);
 
     /* Right-side spawn: -0x320 angle offset + RNG jitter on angle/height */
-    localVel = src->vel;
+    localVel = src->vec;
     localVel.vy -= 0x320;
     jitter = (func_8009CC3C() - 0x80) * 8;
     localVel.vy += jitter;
@@ -178,7 +312,7 @@ void func_800BBD74(ParticleSource *src, s32 visRange) {
                   SPAWN_FLAG_SIZE_JITTER | SPAWN_FLAG_LIFETIME_JITTER);
 }
 
-void func_800BBF0C(ParticleSource *src) {
+void func_800BBF0C(SlotEntry *src) {
     SVECTOR localVel;
     VECTOR localPos;
     s32 jitter;
@@ -186,13 +320,13 @@ void func_800BBF0C(ParticleSource *src) {
     u32 worldCam;
 
     worldCam = D_800C97F4;
-    localPos = src->pos;
-    dx = D_800C97F4 - src->pos.vy;
+    localPos = src->position;
+    dx = D_800C97F4 - src->position.vy;
     localPos.vy = worldCam;
     if (D_800C4D4C <= (func_8009CC3C() + (dx >> 2))) return;
     if (abs(dx) >= 420) return;
 
-    localVel = src->vel;
+    localVel = src->vec;
     localVel.vy += 800;
     jitter = (func_8009CC3C() - 0x80) * 8;
     localVel.vy += jitter;
@@ -200,7 +334,7 @@ void func_800BBF0C(ParticleSource *src) {
     func_800AC0A0(0xF, &localPos, &localVel,
         SPAWN_FLAG_SIZE_JITTER | SPAWN_FLAG_LIFETIME_JITTER);
 
-    localVel = src->vel;
+    localVel = src->vec;
     localVel.vy -= 800;
     jitter = (func_8009CC3C() - 0x80) * 8;
     localVel.vy += jitter;
@@ -213,7 +347,7 @@ void func_800BBF0C(ParticleSource *src) {
  * @brief Spawn a mirrored particle pair (type 0x14) gated on a word-angle delta.
  *
  * Sibling of @c func_800BBD74 but with word-scale angle math instead of
- * halfword: computes @c (D_800C97F4 - src->pos.vy) >> 4 and
+ * halfword: computes @c (D_800C97F4 - src->position.vy) >> 4 and
  * rejects the spawn when @c (rnd + delta) >= @c (D_800C4D4C / 2). When
  * the visibility gate opens, emits two particles via @c func_800AC0A0
  * with symmetric ±0x320 angle offsets and RNG jitter on angle/height.
@@ -225,7 +359,7 @@ void func_800BBF0C(ParticleSource *src) {
  *
  * @param src Particle source (position descriptor + velocity template).
  */
-void func_800BC09C(ParticleSource *src) {
+void func_800BC09C(SlotEntry *src) {
     SVECTOR localVel;
     VECTOR  localPos;
     s32      jitter;
@@ -233,13 +367,13 @@ void func_800BC09C(ParticleSource *src) {
     u32      worldCam;
 
     worldCam = D_800C97F4;
-    localPos = src->pos;
+    localPos = src->position;
     threshold = D_800C4D4C >> 1;
     localPos.vy = worldCam;
-    if ((func_8009CC3C() + ((s32)(D_800C97F4 - src->pos.vy) >> 4)) >= threshold) return;
+    if ((func_8009CC3C() + ((s32)(D_800C97F4 - src->position.vy) >> 4)) >= threshold) return;
 
     /* Left-side spawn: +0x320 angle offset + RNG jitter on angle/height */
-    localVel = src->vel;
+    localVel = src->vec;
     localVel.vy += 0x320;
     jitter = (func_8009CC3C() - 0x80) * 8;
     localVel.vy += jitter;
@@ -248,7 +382,7 @@ void func_800BC09C(ParticleSource *src) {
     func_800AC0A0(0x14, &localPos, &localVel, 3);
 
     /* Right-side spawn: -0x320 angle offset + RNG jitter on angle/height */
-    localVel = src->vel;
+    localVel = src->vec;
     localVel.vy -= 0x320;
     jitter = (func_8009CC3C() - 0x80) * 8;
     localVel.vy += jitter;

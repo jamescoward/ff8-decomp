@@ -103,6 +103,18 @@ typedef struct {
     u8 param;       /**< 0x0F: Command parameter byte. */
 } CmdDesc;
 
+/* Placeholder names for CmdDesc.type values. */
+#define CMDDESC_TYPE_UNK5 5
+#define CMDDESC_TYPE_UNK8 8
+#define CMDDESC_TYPE_UNK9 9
+#define CMDDESC_TYPE_UNKA 0xA
+#define CMDDESC_TYPE_UNKB 0xB
+#define CMDDESC_TYPE_UNK11 0x11
+#define CMDDESC_TYPE_UNK1B 0x1B
+#define CMDDESC_TYPE_UNK1C 0x1C
+#define CMDDESC_TYPE_UNK1E 0x1E
+#define CMDDESC_TYPE_UNK22 0x22
+
 /* Per-code visibility bits of CmdDesc.param, tested by the world placement
  * gates (func_800A45D8 / func_800A4670 / func_800A2D50) after packing the
  * descriptor as type | flag << 8 | param << 16. Meanings unknown beyond the
@@ -135,6 +147,9 @@ typedef struct {
     /* 0x20 */ s16 unk20;
     /* 0x22 */ u8 pad22[6];
 } SlotEntry; /* 0x28 = 40 bytes */
+
+/* Placeholder name for a SlotEntry.marker value. */
+#define SLOT_MARKER_UNK5D 0x5D
 
 /**
  * @brief Lookup target reached via D_800DDB00[SlotEntry.lookupIdx].
@@ -225,6 +240,7 @@ extern s32 D_800C5924;
 extern s32 D_800C5B50;
 extern s32 D_800C5B54;
 extern s32 D_800C5B58;
+#define D_800C5BFC_STATE_4 4
 extern s32 D_800C5BFC;
 extern s32 D_800C5C04;
 extern VECTOR D_800C5C08;
@@ -235,7 +251,9 @@ extern s32 D_800C5C24;
 extern s32 D_800C5C28;
 extern s32 D_800C5C2C;
 extern s32 D_800C5C30;
+#define D_800C5C38_STATE_1 1
 extern s32 D_800C5C38;
+#define D_800C5C3C_STATE_1 1
 extern s32 D_800C5C3C;
 extern s32 D_800C5C40;
 extern s32 D_800C5D54;
@@ -259,6 +277,8 @@ extern D_800C5C44_Struct D_800C5D44;
 extern D_800C5C44_Struct D_800C5D4C;
 extern s32 D_800C97A4;
 extern s16 D_800C987C;
+#define D_800D23D8_STATE_5 5
+#define D_800D23D8_STATE_6 6
 extern u8  D_800D23D8[];
 extern s32 D_800DCB48;
 extern s16 D_800DCB4C;
@@ -566,6 +586,7 @@ typedef struct {
 extern ActorRecord D_800DD6A8[];
 extern TrackEntry D_800DD6F0[];
 extern u8 *D_800C9E74;
+extern u8 *D_800C9E84;
 extern KeyframeNode *D_800C5D58;
 extern KeyframeNode *D_800C9878;
 

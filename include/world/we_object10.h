@@ -53,5 +53,17 @@ extern s32 func_800BD6EC(u32 kind);
 extern s32 func_800BD998(u32 arg0);
 extern void func_800BE4D8(VECTOR *a, VECTOR *b, s32 t, VECTOR *out);
 extern void func_800BE578(SVECTOR *dir, SVECTOR *out);
+extern s32 func_800BDA78(s32 pos, u8 *flags);
+extern s32 func_800BDAE4(s32 pos, s32 radius);
+extern void func_800BDB5C(SlotEntry *input, s32 flag, s32 mode);
+extern void func_800BDBE0(SlotEntry *target, s32 unitCount);
+extern void func_800BDC94(SlotEntry *input);
+extern void func_800BDDC4(SlotEntry *input, s32 arg1);
+extern void func_800BDEF4(SlotEntry *input, s32 arg1, s32 arg2);
+extern void func_800BE040(void);
+extern s32 func_800BE158(s32 idx);
+extern void func_800BE1A8(SlotEntry *input, s32 marker, s32 threshold);
+extern void func_800BE284(SlotEntry *arg0);
+extern void func_800BE3D0(SlotEntry *arg0, SlotEntry *arg1);
 
 #endif /* WORLD_WE_OBJECT10_H */

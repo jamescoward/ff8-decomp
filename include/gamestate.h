@@ -18,13 +18,16 @@ typedef enum {
 
 typedef enum {
     VEHICLE_ON_FOOT = 0x00, // 0x00 to 0x09 and 0x80
+    VEHICLE_UNK09 = 0x09,
     VEHICLE_TRAIN = 0x10, // 0x10 to 0x16
     VEHICLE_CAR = 0x20, // 0x20 to 0x28 and 0x84
+    VEHICLE_UNK27 = 0x27,
     VEHICLE_UNK28 = 0x28,
     VEHICLE_BALAMB_GARDEN = 0x30,
     VEHICLE_CHOCOBO = 0x31,
     VEHICLE_RAGNAROK = 0x32,
     VEHICLE_BOAT = 0x40, // 0x40 to 0x42
+    VEHICLE_UNK42 = 0x42,
     VEHICLE_UNK80 = 0x80,
     VEHICLE_UNK84 = 0x84
 } Vehicle;
