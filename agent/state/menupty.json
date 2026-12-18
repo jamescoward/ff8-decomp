@@ -71,15 +71,24 @@
   "updated": "2026-12-17"
  },
  "asm/ovl/menupty/nonmatchings/menupty/func_801E7318": {
-  "attempts": 3,
-  "best_diff": 6,
+  "attempts": 4,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": 6,
+    "date": "2026-12-18",
+    "status": "stuck"
+   }
+  ],
   "model": "deepseek-v4.1-flash",
   "notes": [
    "out of time before round 2",
-   "The C covers the whole function and matches every call and store; only the instruction scheduling around offset 0x64 differs. The target moves the call result into s0 before loading arg0->unk3E and fills the branch delay slot with move a0,s1, while the compiled C loads arg0->unk3E first and sinks the s0 move into the branch delay slot; none of the source-order, type, prototype, or control-flow variants tried changed this."
+   "The C covers the whole function and matches every call and store; only the instruction scheduling around offset 0x64 differs. The target moves the call result into s0 before loading arg0->unk3E and fills the branch delay slot with move a0,s1, while the compiled C loads arg0->unk3E first and sinks the s0 move into the branch delay slot; none of the source-order, type, prototype, or control-flow variants tried changed this.",
+   "None; matched after adding an empty do/while(0) basic-block boundary between the second call and the unk3E condition so the call result store stays ahead of the condition load."
   ],
   "status": "stuck",
-  "updated": "2026-12-17"
+  "updated": "2026-12-18"
  },
  "asm/ovl/menupty/nonmatchings/menupty/func_801E7584": {
   "attempts": 2,

@@ -154,15 +154,24 @@
   "updated": "2026-12-17"
  },
  "asm/ovl/menusav/nonmatchings/menusav/func_801E6918": {
-  "attempts": 3,
+  "attempts": 4,
   "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": 0,
+    "date": "2026-12-18",
+    "status": "matched"
+   }
+  ],
   "model": "deepseek-v4.1-flash",
   "notes": [
    "None; all 90 instructions match. The dependency on the removed SDK helper was replaced with the existing setSprtWH macro so psxsdk/libgpu.h stays untouched; menusav, menumain and the main binary all verify.",
    "none",
-   "None; all 90 instructions match."
+   "None; all 90 instructions match.",
+   "Draws the save menu's progress indicator by appending a texture-window command and two textured sprites to the ordering table, with the first sprite's width scaled by the progress value and the second fixed at 162x8. It also sets the menu display config for the info icon and window background rectangle, then calls DrawMenuWindow and returns the updated display-list cursor; func_801E6BE0 calls it when the save menu should show progress."
   ],
-  "status": "stuck",
+  "status": "matched",
   "updated": "2026-12-18"
  },
  "asm/ovl/menusav/nonmatchings/menusav/func_801E6A80": {
