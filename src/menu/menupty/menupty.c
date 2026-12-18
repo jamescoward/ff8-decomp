@@ -19,6 +19,18 @@ extern BattleCharData D_801E9548; // past the end of the overlay image, so a def
 
 #define MENU_UNK_35 0x35
 
+#define FUNC_801E7584_ARG0_UNK38_2 2
+#define FUNC_801E7584_ARG0_UNK38_3 3
+
+#define FUNC_801E5800_GRID_X 202
+#define FUNC_801E5800_GRID_Y 66
+#define FUNC_801E5800_GRID_COLUMNS 4
+#define FUNC_801E5800_GRID_COLUMN_WIDTH 38
+#define FUNC_801E5800_GRID_ROW_HEIGHT 55
+#define FUNC_801E5800_LIST_X 32
+#define FUNC_801E5800_LIST_Y 64
+#define FUNC_801E5800_LIST_ROW_HEIGHT 50
+
 typedef struct {
     /** 0x00 */ s32 unk0;
     /** 0x04 */ u8 pad04[0x0C];
@@ -30,7 +42,8 @@ typedef struct {
     /** 0x28 */ u16 unk28;
     /** 0x2A */ u16 unk2A;
     /** 0x2C */ u16 unk2C;
-    /** 0x2E */ u8 pad2E[4];
+    /** 0x2E */ u16 unk2E;
+    /** 0x30 */ u16 unk30;
     /** 0x32 */ u16 unk32;
     /** 0x34 */ u16 unk34;
     /** 0x36 */ u16 unk36;
@@ -51,16 +64,52 @@ typedef struct {
 } func_801E7584_arg0;
 
 static void func_801E5B6C(s32 arg0, s32 arg1);
+static s32 func_801E5CE8(s32 arg0, s32 arg1);
 static void func_801E5F94(func_801E7584_arg0 *arg0, s32 arg1, s32 arg2);
 static s32 func_801E7318(func_801E7584_arg0 *arg0, s32 arg1, s32 arg2);
 // Only this file calls these. Declared static, they would warn as used but never defined while their bodies are INCLUDE_ASM.
 void func_801E5800(func_801E7584_arg0 *arg0, s32 arg1);
 s32 func_801E59AC(func_801E7584_arg0 *arg0);
 s32 func_801E5A08(func_801E7584_arg0 *arg0, s32 arg1, s32 arg2);
-s32 func_801E5CE8(s32 arg0, s32 arg1);
 void func_801E5E0C(func_801E7584_arg0 *arg0);
 
-INCLUDE_ASM("asm/ovl/menupty/nonmatchings/menupty", func_801E5800);
+void func_801E5800(func_801E7584_arg0 *arg0, s32 arg1) {
+    s32 inGrid;
+    s32 index;
+    s32 x;
+    s32 y;
+
+    x = 6;
+    y = 12;
+    if (arg1 != 0) {
+        inGrid = arg0->unk41;
+        if (arg0->unk41 != 0) {
+            index = arg0->unk43;
+        } else {
+            index = arg0->unk42;
+        }
+        if (arg0->unk4F == 0) {
+            arg0->unk2E = inGrid;
+            arg0->unk30 = index;
+        }
+    } else {
+        x = 2;
+        y = 8;
+        inGrid = arg0->unk2E;
+        index = arg0->unk30;
+    }
+    if (inGrid != 0) {
+        x += FUNC_801E5800_GRID_X;
+        y += FUNC_801E5800_GRID_Y;
+        x += (index % FUNC_801E5800_GRID_COLUMNS) * FUNC_801E5800_GRID_COLUMN_WIDTH;
+        y += (index / FUNC_801E5800_GRID_COLUMNS) * FUNC_801E5800_GRID_ROW_HEIGHT;
+    } else {
+        x += FUNC_801E5800_LIST_X;
+        y += FUNC_801E5800_LIST_Y;
+        y += index * FUNC_801E5800_LIST_ROW_HEIGHT;
+    }
+    func_801F0A34(arg1, 0, x, y);
+}
 
 /**
  * @brief Render party member stat label at computed position.
@@ -98,7 +147,12 @@ u8 *func_801E5980(s32 a0) {
  * @param a0 Party context pointer.
  * @return Attribute byte value.
  */
-INCLUDE_ASM("asm/ovl/menupty/nonmatchings/menupty", func_801E59AC);
+s32 func_801E59AC(func_801E7584_arg0 *arg0) {
+    if (arg0->unk41 != 0) {
+        return arg0->unk47[arg0->unk43];
+    }
+    return arg0->unk44[arg0->unk42];
+}
 
 /**
  * @brief Compute party display offset based on mode flag.
@@ -160,7 +214,32 @@ static void func_801E5B6C(s32 arg0, s32 arg1) {
     }
 }
 
-INCLUDE_ASM("asm/ovl/menupty/nonmatchings/menupty", func_801E5CE8);
+static s32 func_801E5CE8(s32 arg0, s32 arg1) {
+    BattleCharData data;
+    u16 hp0;
+    u16 hp1;
+    s32 newHp0;
+    s32 newHp1;
+
+    hp0 = g_gameState.chars[arg0].currentHp;
+    hp1 = g_gameState.chars[arg1].currentHp;
+    func_801E5B6C(arg0, arg1);
+    func_801F537C(arg0, &data);
+    newHp0 = data.currentHp;
+    func_801F537C(arg1, &data);
+    newHp1 = data.currentHp;
+    func_801E5B6C(arg0, arg1);
+    g_gameState.chars[arg0].currentHp = hp0;
+    g_gameState.chars[arg1].currentHp = hp1;
+    func_801F5440();
+    if (newHp1 < hp1) {
+        return arg1;
+    }
+    if (newHp0 < hp0) {
+        return arg0;
+    }
+    return INVALID_ID;
+}
 
 /** @brief Calls func_801E5B6C then func_801F5440 in sequence. */
 void func_801E5DE4(s32 a0, s32 a1) {
@@ -168,7 +247,49 @@ void func_801E5DE4(s32 a0, s32 a1) {
     func_801F5440();
 }
 
-INCLUDE_ASM("asm/ovl/menupty/nonmatchings/menupty", func_801E5E0C);
+void func_801E5E0C(func_801E7584_arg0 *arg0) {
+    u8 members[PARTY_SLOT_COUNT];
+    u32 mask;
+    s32 count;
+    s32 i;
+    s32 j;
+    s32 member;
+
+    mask = 0;
+    for (i = 0; i < PARTY_SLOT_COUNT; i++) {
+        member = arg0->unk44[i];
+        g_gameState.mainData.party.partyMembers[i] = member;
+        if (member != PARTY_SLOT_EMPTY) {
+            mask |= 1 << member;
+        }
+    }
+    for (i = 0; i < PARTY_SLOT_COUNT; i++) {
+        member = g_gameState.battleParty[i];
+        if (member != PARTY_SLOT_EMPTY && !((arg0->unk28 >> member) & 1)) {
+            g_gameState.battleParty[i] = PARTY_SLOT_EMPTY;
+        }
+    }
+    mask &= ~arg0->unk28;
+    count = 0;
+    for (i = 0; i < PARTY_SLOT_COUNT; i++) {
+        member = arg0->unk44[i];
+        if (member != PARTY_SLOT_EMPTY && (mask & (1 << member))) {
+            members[count++] = member;
+        }
+    }
+    for (i = 0, j = 0; i < PARTY_SLOT_COUNT; i++) {
+        if (g_gameState.battleParty[i] == PARTY_SLOT_EMPTY) {
+            if (j == count) {
+                break;
+            }
+            g_gameState.battleParty[i] = members[j++];
+        }
+    }
+    if (D_801E9540 == 0 && arg0->unk38 == FUNC_801E7584_ARG0_UNK38_3) {
+        SetModeBit0();
+    }
+    func_801F22A8();
+}
 
 static void func_801E5F94(func_801E7584_arg0 *arg0, s32 arg1, s32 arg2) {
     u16 inputRepeat;
@@ -464,7 +585,7 @@ static void func_801E5F94(func_801E7584_arg0 *arg0, s32 arg1, s32 arg2) {
         arg0->unk26 -= 0x100;
         if (arg0->unk26 <= 0) {
             arg0->unk26 = 0;
-            if (arg0->unk38 == 3) {
+            if (arg0->unk38 == FUNC_801E7584_ARG0_UNK38_3) {
                 func_801E5E0C(arg0);
                 recalcPartyStats();
             }
@@ -613,10 +734,10 @@ void func_801E7584(u8 *arg0) {
         s0->unk24 = func_80036EC0();
         if ((func_801EFFD4() & D_801FA27B_FLAG_UNK2) || D_801E9540 != 0 ||
             func_801EFFB8() == MENU_PARTY_EXCHANGE) {
-            s0->unk38 = 3;
+            s0->unk38 = FUNC_801E7584_ARG0_UNK38_3;
             s0->unk40 = 0;
         } else {
-            s0->unk38 = 2;
+            s0->unk38 = FUNC_801E7584_ARG0_UNK38_2;
             s0->unk40 = 1;
         }
         s0->unk28 = func_801E74DC(s0->unk24);

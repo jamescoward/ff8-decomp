@@ -9,7 +9,7 @@
 extern ST_D_801FAB98 D_801FAB98[];
 
 DR_AREA *func_801F2FAC(P_TAG *ot, DR_AREA *prim);
-void func_801F3270(void *ot, void *prim, s32 x, s32 y, u32 arg4);
+void *func_801F3270(void *ot, void *prim, s32 x, s32 y, u32 arg4);
 void *func_801F3824(void *ot, void *prim, s32 x, s32 y, u32 value);
 void *func_801F3994(u8 *text, s32 a1, s32 a2, s32 a3, s32 a4, s32 a5);
 void *func_801F3ABC(s32 value, void *ot, void *prim, s32 x, s32 y, u32 color);
@@ -37,6 +37,7 @@ s32 func_801F5F30(s32, s32, s32, s32, s32, s32);
 s32 func_801F5F60(s32, s32, s32, s32);
 void *func_801F605C(void* ot, void* prim, s32 x, s32 y, CharMenuInfo *info);
 s32 func_801F6234(s32, s32, s32, s32, s32);
+u8 *func_801F6324(s32);
 void *MenuDrawPortrait(s32, void *, void *, s32, s32, u32);
 void *func_801F64A4(void *ot, void *prim, s32 x, s32 y, CharacterData *chr, CharMenuInfo *info, s32 arg6);
 s32 func_801F65F0(s32, s32, s32, s32, s32, s32);

@@ -1,4 +1,34 @@
 {
+ "asm/ovl/menupty/nonmatchings/menupty/func_801E5800": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Computes a pair of coordinates from arg1 and the struct's stored row/slot fields, conditionally updating those stored fields from the selection bytes when arg1 is non-zero and the field at 0x4F is zero, then calls func_801F0A34 with arg1, zero, and the computed coordinates."
+  ],
+  "status": "matched",
+  "updated": "2026-12-18"
+ },
+ "asm/ovl/menupty/nonmatchings/menupty/func_801E59AC": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Returns a byte from one of two tables inside arg0 based on the flag at offset 0x41: if the flag is zero it uses the index at offset 0x42 into the array at 0x44, otherwise it uses the index at offset 0x43 into the array at 0x47."
+  ],
+  "status": "matched",
+  "updated": "2026-12-18"
+ },
+ "asm/ovl/menupty/nonmatchings/menupty/func_801E5A08": {
+  "attempts": 1,
+  "best_diff": 24,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "The control flow, calls and memory accesses match, but gcc assigns the five live values to different registers than the target: the target has the copied slot in a3, the original slot in t0, the index in t1, the 0xFF constant in t2 and the copied saved slot in t3, while my source ends up with the original slot in a3, index in t0, constant in t1, saved copy in t2 and slot copy in t3. Adding or repositioning the copy locals, swapping their uses and changing declarations/types did not move the allocation or remove the remaining register-reload differences."
+  ],
+  "status": "stuck",
+  "updated": "2026-12-18"
+ },
  "asm/ovl/menupty/nonmatchings/menupty/func_801E5B6C": {
   "attempts": 1,
   "best_diff": 0,
@@ -8,6 +38,26 @@
   ],
   "status": "matched",
   "updated": "2026-12-17"
+ },
+ "asm/ovl/menupty/nonmatchings/menupty/func_801E5CE8": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Temporarily swaps the magic, commands, abilities, GFs, and junctions of two characters, recalculates each character's stats to read the resulting HP, swaps them back and restores the original HP, recalculates all party stats, then returns whichever character's recomputed HP is lower than its original (checking the second argument before the first), or returns 0xFF if neither is lower."
+  ],
+  "status": "matched",
+  "updated": "2026-12-18"
+ },
+ "asm/ovl/menupty/nonmatchings/menupty/func_801E5E0C": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Copies the three party slot ids into g_gameState.mainData.party.partyMembers, filters g_gameState.battleParty against arg0->unk28, and fills empty battle party slots from the remaining party members. It then calls SetModeBit0 when D_801E9540 is clear and arg0->unk38 is 3, and finishes by calling func_801F22A8."
+  ],
+  "status": "matched",
+  "updated": "2026-12-18"
  },
  "asm/ovl/menupty/nonmatchings/menupty/func_801E5F94": {
   "attempts": 1,

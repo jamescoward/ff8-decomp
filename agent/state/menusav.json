@@ -50,6 +50,86 @@
   "status": "matched",
   "updated": "2026-12-17"
  },
+ "asm/ovl/menusav/nonmatchings/menusav/func_801E5BCC": {
+  "attempts": 2,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Gets the save block header for the slot index passed as the fifth argument. It then calls func_801F3824 with the ordering table and primitive cursor unchanged, x + 0x100, y + 0x14, and the header's u32 at 0xC (the `gil` field), and returns the new primitive cursor. func_801E6204 calls it for blocks with status BLOCK_FF8_SAVE."
+  ],
+  "status": "matched",
+  "updated": "2026-12-18"
+ },
+ "asm/ovl/menusav/nonmatchings/menusav/func_801E5C38": {
+  "attempts": 1,
+  "best_diff": 4,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "The last four instructions differ: the compiler folds `arg2 += 0xE4` into `addiu a2,s0,228` and schedules `jal getMenuString` one slot earlier instead of emitting `move s2?`/`move s1,v0` followed by `addiu s0,s0,228` in the delay slot; I tried multiple statement orderings, local temporaries, pointer typing, and pre-header mutations, and every variant either moved the increment before `drawIcon` or folded it after `getMenuString`."
+  ],
+  "status": "stuck",
+  "updated": "2026-12-18"
+ },
+ "asm/ovl/menusav/nonmatchings/menusav/func_801E5D04": {
+  "attempts": 1,
+  "best_diff": 14,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "The 14 remaining differences are callee-saved register allocation (the target keeps arg0, header, and x in s3, s4, and s5, while the C gets a cyclic rotation) together with where the x offset and return-coordinate temporary are scheduled. Reordering the declarations, assignments, compound assignments, and local initializers did not change that allocation; the best C is left in permuter/func_801E5D04/base.c."
+  ],
+  "status": "stuck",
+  "updated": "2026-12-18"
+ },
+ "asm/ovl/menusav/nonmatchings/menusav/func_801E5DC4": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Looks up the save block header for the slot index in the fifth argument, adds 256 to the third argument and 8 to the fourth, then draws the stored play time with func_801F3270 and returns the updated primitive cursor."
+  ],
+  "status": "matched",
+  "updated": "2026-12-18"
+ },
+ "asm/ovl/menusav/nonmatchings/menusav/func_801E5E30": {
+  "attempts": 2,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "It looks up the save block header for the given block and, for each of the 3 party character IDs stored in it that is not 0xFF, draws that character's portrait with DrawPortraitNormalTint. The portraits start at x+22, y+2 and are spaced 34 pixels apart, and the function returns the advanced primitive pointer. func_801E6204 calls it when drawing an FF8 save slot."
+  ],
+  "status": "matched",
+  "updated": "2026-12-18"
+ },
+ "asm/ovl/menusav/nonmatchings/menusav/func_801E5EE0": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Builds a save entry's text string from a string resource indexed by the save header's location id, replacing control bytes 3 followed by 0x30, 0x34 or 0x40 with the saved Squall, Rinoa or Angelo names, copies any other bytes through, decodes the message, and draws it at an offset from the given coordinates before returning the draw call's result."
+  ],
+  "status": "matched",
+  "updated": "2026-12-18"
+ },
+ "asm/ovl/menusav/nonmatchings/menusav/func_801E6060": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Looks up a save block's header, finds the first non-empty party character ID among its first three slots, and resolves the corresponding character name from the header or kernel. It then draws that name at the given coordinates through func_801F0FEC and returns the resulting display list pointer, or the input pointer when no character is found."
+  ],
+  "status": "matched",
+  "updated": "2026-12-18"
+ },
+ "asm/ovl/menusav/nonmatchings/menusav/func_801E613C": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Formats block + 1 as a decimal digit string into a stack buffer, builds packed coordinates from y and x + 3, and draws the resulting icon digits through func_801F0884 with the menu tint, returning the updated display list pointer."
+  ],
+  "status": "matched",
+  "updated": "2026-12-18"
+ },
  "asm/ovl/menusav/nonmatchings/menusav/func_801E6204": {
   "attempts": 1,
   "best_diff": 0,

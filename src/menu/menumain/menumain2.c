@@ -115,7 +115,7 @@ extern s16 D_801FAB78;
 extern u16 g_menumain_partyMemberMask;
 
 static void func_801F0274(s32, u32, s32, s32);
-static void func_801F07D8(void *ot, void *prim, s32 packedCoords, u8 *iconIds, s32 color, s32 clut);
+static void *func_801F07D8(void *ot, void *prim, s32 packedCoords, u8 *iconIds, s32 color, s32 clut);
 static void *func_801F0AC8(void *ot, void *prim);
 static u8 *func_801F08AC(u8 *, s32);
 static s32 func_801F0DC0(EngineState *engine, GamePad *gamePad, s32 arg2, s32 index);
@@ -129,7 +129,6 @@ static MenuTask *func_801F1850(MenuTickCallback, MenuDrawCallback);
 static void func_801F1924(void);
 static s32 func_801F1A40(s32);
 static void func_801F1E88(MainMenuCtx *s, s32 arg1, s32 arg2);
-static void func_801F22A8(void);
 
 #define gte_ldfcdir_uniform( x ) __asm__ volatile (       \
     "ctc2   %0, $21;"                                     \
@@ -346,7 +345,7 @@ void func_801F04E8(s32 arg0, u32 arg1, s32 arg2, s32 arg3) {
     GP_RESTORE_RET(savedGp, tempGp);
 }
 
-static void func_801F07D8(void *ot, void *prim, s32 packedCoords, u8 *iconIds, s32 color, s32 clut) {
+static void *func_801F07D8(void *ot, void *prim, s32 packedCoords, u8 *iconIds, s32 color, s32 clut) {
     s32 x;
     s32 y;
 
@@ -366,12 +365,15 @@ static void func_801F07D8(void *ot, void *prim, s32 packedCoords, u8 *iconIds, s
             prim = drawIconClut(ot, prim, iconId, x, y, color, clut);
         }
         x += 8;
-    }   
+    }
+    return prim;
 }
 
 /** @brief Render text string with default style (last param = 0). */
-void func_801F0884(s32 a0, s32 a1, s32 a2, s32 a3, s32 a4) {
-    func_801F07D8(a0, a1, a2, a3, a4, 0);
+u32 func_801F0884(void *ot, void *prim, s32 packedCoords, u8 *iconIds, s32 color) {
+    // Returning the display list pointer as u32 keeps func_801F4C60's saved registers from
+    // swapping, which the match needs.
+    return (u32)func_801F07D8(ot, prim, packedCoords, iconIds, color, 0);
 }
 
 /**
@@ -1563,7 +1565,7 @@ s32 menumain_getPartyMemberMask(void) {
  * Iterates 3 active party slots at g_gameState + 0xAF4, sets a bit
  * for each valid (non-0xFF) member ID. Stores result in g_menumain_partyMemberMask.
  */
-static void func_801F22A8(void) {
+void func_801F22A8(void) {
     s32 result = 0;
     s32 i;
     REGALLOC_BARRIER(result);
