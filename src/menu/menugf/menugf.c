@@ -18,6 +18,7 @@
 #include "menumain2b.h"
 
 s32 func_801E6A8C(s32, s32, s32, s32, s32);
+static void func_801E592C(s32 a0);
 static void *func_801E6884(void *, void *, s32, s32, s32, s32);
 static void *func_801E69B0(void *arg0, void *arg1, s32 arg2, s32 arg3, u16 arg4);
 
@@ -26,6 +27,8 @@ static void *func_801E69B0(void *arg0, void *arg1, s32 arg2, s32 arg3, u16 arg4)
 #define GF_ICON_ROW_SPACING 72
 #define GF_ICON_ORIGIN_X 12
 #define GF_ICON_ORIGIN_Y 14
+#define GF_ICON_GRID_ORIGIN_X 36
+#define GF_ICON_GRID_ORIGIN_Y 70
 
 INCLUDE_ASM("asm/ovl/menugf/nonmatchings/menugf", func_801E5800);
 
@@ -54,7 +57,20 @@ void func_801E58C8(u8 *a0, s32 a1) {
  *
  * @param a0 Linear index into the ability grid.
  */
-INCLUDE_ASM("asm/ovl/menugf/nonmatchings/menugf", func_801E592C);
+static void func_801E592C(s32 a0) {
+    s32 col;
+    s32 row;
+
+    // Computing each coordinate in separate steps is needed for the match. A single
+    // expression per argument schedules the multiplies differently.
+    col = a0 % GF_ICONS_PER_ROW;
+    row = a0 / GF_ICONS_PER_ROW;
+    col = col * GF_ICON_COLUMN_SPACING;
+    row = row * GF_ICON_ROW_SPACING;
+    col += GF_ICON_GRID_ORIGIN_X;
+    row += GF_ICON_GRID_ORIGIN_Y;
+    func_801F0994(0, col, row);
+}
 
 /**
  * @brief Configure GF ability display by looking up base and alternate addresses.
