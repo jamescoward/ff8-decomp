@@ -201,6 +201,42 @@ typedef struct {
 } func_800CB0DC_packet;
 
 typedef struct {
+    /** 0x00 */ u32 unk0;
+    /** 0x04 */ u16 unk4;
+    /** 0x06 */ u16 unk6;
+    /** 0x08 */ u16 unk8;
+    /** 0x0A */ u16 unkA;
+    /** 0x0C */ u32 unkC;
+    /** 0x10 */ u32 unk10;
+    /** 0x14 */ u32 unk14;
+    /** 0x18 */ u32 unk18;
+    /** 0x1C */ u32 unk1C;
+    /** 0x20 */ u32 unk20;
+} func_800CB820_rec;
+
+// The packet has the shape of a POLY_GT4, but its colour and code, its other colours and each
+// texture word are read and written as one word, which the SDK's separate bytes can't express.
+typedef struct {
+    /** 0x00 */ u32 tag;
+    /** 0x04 */ u32 unk4;
+    /** 0x08 */ u16 unk8;
+    /** 0x0A */ u16 unkA;
+    /** 0x0C */ func_800CA9F0_uv unkC;
+    /** 0x10 */ u32 unk10;
+    /** 0x14 */ u16 unk14;
+    /** 0x16 */ u16 unk16;
+    /** 0x18 */ func_800CA9F0_uv unk18;
+    /** 0x1C */ u32 unk1C;
+    /** 0x20 */ u16 unk20;
+    /** 0x22 */ u16 unk22;
+    /** 0x24 */ u32 unk24;
+    /** 0x28 */ u32 unk28;
+    /** 0x2C */ u16 unk2C;
+    /** 0x2E */ u16 unk2E;
+    /** 0x30 */ u32 unk30;
+} func_800CB820_packet;
+
+typedef struct {
     /** 0x00 */ u8 pad0[0x1E];
     /** 0x1E */ u16 unk1E;
 } func_800CED0C_scratch;
@@ -754,7 +790,113 @@ s32 func_800CB0DC(BattleEffectPrim *arg0, u32 *arg1, s32 arg2, s32 arg3) {
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object16", func_800CB464);
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object16", func_800CB820);
+s32 func_800CB820(BattleEffectPrim *arg0, u32 *arg1, s32 arg2, s32 arg3) {
+    func_800CB820_rec *rec;
+    func_800CB820_packet *p;
+    s32 count;
+    s32 i;
+    s32 clip;
+    u32 color;
+    u32 uv;
+    s32 *verts;
+    s32 *data;
+
+    data = arg0->unk20;
+    count = *data;
+    verts = arg0->unk04;
+    arg0->unk20 = data + 1;
+    rec = (func_800CB820_rec *)(data + 1);
+    // arg3 holds the packet's address as an integer, as the callers pass it.
+    p = (func_800CB820_packet *)arg3;
+    for (i = 0; i < count; i++, rec++) {
+        gte_ldv3(&verts[rec->unk4], &verts[rec->unk6], &verts[rec->unk8]);
+        gte_rtpt();
+        setlen(p, 12);
+        color = rec->unk0;
+        p->unk4 = color;
+        if (arg0->flags & BATTLE_EFFECT_PRIM_FLAG_UNK02) {
+            p->unk4 = color | FUNC_800CA078_FLAG_2000000;
+        }
+        if (arg0->flags & BATTLE_EFFECT_PRIM_FLAG_UNK08) {
+            p->unk4 &= ~FUNC_800CA078_FLAG_2000000;
+        }
+        p->unkC.word = rec->unkC + arg0->unk18;
+        p->unk18.word = rec->unk10 + arg0->unk18;
+        uv = rec->unk14 + (arg0->unk18 + (arg0->unk18 << 16));
+        p->unk24 = uv;
+        p->unk30 = uv >> 16;
+        gte_stflg(&arg0->unk30);
+        if (!(arg0->unk30 & (FUNC_800CA078_GTE_FLAG_20000 | FUNC_800CA078_GTE_FLAG_40000))) {
+            gte_nclip();
+            if (arg0->flags & BATTLE_EFFECT_PRIM_FLAG_UNK400) {
+                p->unk18.half[1] += arg0->unk10;
+            } else if (arg0->flags & BATTLE_EFFECT_PRIM_FLAG_UNK100) {
+                p->unk18.half[1] = arg0->unk10;
+            }
+            if (arg0->flags & BATTLE_EFFECT_PRIM_FLAG_UNK800) {
+                p->unkC.half[1] += arg0->cmd;
+            } else if (arg0->flags & BATTLE_EFFECT_PRIM_FLAG_UNK200) {
+                p->unkC.half[1] = arg0->cmd;
+            }
+            clip = 0;
+            gte_stopz(&arg0->unk24);
+            if (arg0->unk24 >= 0 || (arg0->flags & BATTLE_EFFECT_PRIM_FLAG_UNK20)) {
+                gte_stsxy3(&p->unk8, &p->unk14, &p->unk20);
+                gte_ldv0(&verts[rec->unkA]);
+                gte_rtps();
+                if (p->unk8 > FUNC_800CA078_SCREEN_WIDTH) {
+                    clip = FUNC_800CA078_FLAG_1;
+                }
+                if (p->unk14 > FUNC_800CA078_SCREEN_WIDTH) {
+                    clip |= FUNC_800CA078_FLAG_2;
+                }
+                if (p->unk20 > FUNC_800CA078_SCREEN_WIDTH) {
+                    clip |= FUNC_800CA078_FLAG_4;
+                }
+                if (p->unkA > FUNC_800CA078_SCREEN_HEIGHT) {
+                    clip |= FUNC_800CA078_FLAG_10;
+                }
+                if (p->unk16 > FUNC_800CA078_SCREEN_HEIGHT) {
+                    clip |= FUNC_800CA078_FLAG_20;
+                }
+                if (p->unk22 > FUNC_800CA078_SCREEN_HEIGHT) {
+                    clip |= FUNC_800CA078_FLAG_40;
+                }
+                gte_stsxy(&p->unk2C);
+                gte_avsz4();
+                if (p->unk2C > FUNC_800CA078_SCREEN_WIDTH) {
+                    clip |= FUNC_800CA078_FLAG_8;
+                }
+                if (p->unk2E > FUNC_800CA078_SCREEN_HEIGHT) {
+                    clip |= FUNC_800CA078_FLAG_80;
+                }
+                if ((clip & (FUNC_800CA078_FLAG_1 | FUNC_800CA078_FLAG_2 | FUNC_800CA078_FLAG_4 | FUNC_800CA078_FLAG_8)) !=
+                        (FUNC_800CA078_FLAG_1 | FUNC_800CA078_FLAG_2 | FUNC_800CA078_FLAG_4 | FUNC_800CA078_FLAG_8) &&
+                    (clip & (FUNC_800CA078_FLAG_10 | FUNC_800CA078_FLAG_20 | FUNC_800CA078_FLAG_40 | FUNC_800CA078_FLAG_80)) !=
+                        (FUNC_800CA078_FLAG_10 | FUNC_800CA078_FLAG_20 | FUNC_800CA078_FLAG_40 | FUNC_800CA078_FLAG_80)) {
+                    gte_stotz(&arg0->unk2C);
+                    if (arg0->flags & BATTLE_EFFECT_PRIM_FLAG_UNK80) {
+                        gte_ldrgb3(&rec->unk18, &rec->unk1C, &rec->unk20);
+                        gte_lddp(arg0->depth);
+                        gte_dpct();
+                        gte_strgb3(&p->unk10, &p->unk1C, &p->unk28);
+                        gte_ldrgb(&p->unk4);
+                        gte_dpcs();
+                        gte_strgb(&p->unk4);
+                    } else {
+                        p->unk10 = rec->unk18;
+                        p->unk1C = rec->unk1C;
+                        p->unk28 = rec->unk20;
+                    }
+                    addPrim(&arg1[arg0->unk2C >> arg2], p);
+                    p++;
+                }
+            }
+        }
+    }
+    arg0->unk20 = (s32 *)rec;
+    return (s32)p;
+}
 
 s32 func_800CBC68(BattleEffectPrim *arg0, u32 *arg1, s32 arg2, s32 arg3) {
     if (!(arg0->flags & BATTLE_EFFECT_PRIM_FLAG_UNK2000)) {
