@@ -254,6 +254,7 @@ extern s32 D_800C97A4;
 extern s16 D_800C987C;
 extern u8  D_800D23D8[];
 extern s32 D_800DCB48;
+extern s16 D_800DCB4C;
 
 /**
  * @brief 8-byte world-transform block — four packed halfwords.

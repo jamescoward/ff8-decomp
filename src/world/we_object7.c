@@ -6,6 +6,7 @@
 #include "world/we_object7.h"
 #include "world/we_object2.h"
 #include "world/we_object3.h"
+#include "world/we_object4.h"
 #include "world/we_object9.h"
 #include "world/we_object1.h"
 #include "world/we_object5.h"
@@ -834,7 +835,36 @@ s32 func_800B816C(void) {
     return result;
 }
 
-INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object7", func_800B8230);
+s32 func_800B8230(void) {
+    s32 count;
+    s32 result;
+
+    result = 0;
+    if (D_800C4D2C < 0) {
+        D_800C4D2C = 4;
+        D_800DCB48 = 0;
+        D_800C4D40 = 0;
+        D_800C4D44 = 16;
+        D_800C4D2C = 0;
+        D_800DCB4C = (D_800C97F4 - D_800C9870.word) / 30;
+    }
+    D_800DBFB8[D_800C5C2C].position.vy += D_800DCB4C;
+    count = D_800DCB48 + 1;
+    D_800DCB48 = count;
+    if (count >= 31) {
+        result = 1;
+        D_800D23D8[0] = 0;
+        D_800C5C04 = 0;
+        D_800C4D2C = 0;
+        D_800C4D58 = 0;
+    }
+    D_800C9868.vx = D_800DBFB8[D_800C5C2C].position.vx;
+    D_800C9868.vy = -D_800DBFB8[D_800C5C2C].position.vz;
+    D_800C9868.vz = D_800DBFB8[D_800C5C2C].position.vy;
+    worldPosToCell(&D_800DBFB8[D_800C5C2C].position, D_800C9770);
+    D_800C9770[1] = D_800DBFB8[D_800C5C2C].vec;
+    return result;
+}
 
 void func_800B83B4(WorldObjList *worldObjList) {
     s32 i;
