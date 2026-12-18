@@ -137,6 +137,35 @@ typedef struct {
 } func_800CADD4_packet;
 
 typedef struct {
+    /** 0x00 */ u32 unk0;
+    /** 0x04 */ u16 unk4;
+    /** 0x06 */ u16 unk6;
+    /** 0x08 */ u16 unk8;
+    /** 0x0A */ u16 unkA;
+    /** 0x0C */ u32 unkC;
+    /** 0x10 */ u32 unk10;
+    /** 0x14 */ u32 unk14;
+} func_800CB0DC_rec;
+
+// The packet has the shape of a POLY_G4, but its colour words are read and written whole,
+// which the SDK's separate colour bytes can't express.
+typedef struct {
+    /** 0x00 */ u32 tag;
+    /** 0x04 */ u32 unk4;
+    /** 0x08 */ s16 x0;
+    /** 0x0A */ s16 y0;
+    /** 0x0C */ u32 unkC;
+    /** 0x10 */ s16 x1;
+    /** 0x12 */ s16 y1;
+    /** 0x14 */ u32 unk14;
+    /** 0x18 */ s16 x2;
+    /** 0x1A */ s16 y2;
+    /** 0x1C */ u32 unk1C;
+    /** 0x20 */ s16 x3;
+    /** 0x22 */ s16 y3;
+} func_800CB0DC_packet;
+
+typedef struct {
     /** 0x00 */ u8 pad0[0x1E];
     /** 0x1E */ u16 unk1E;
 } func_800CED0C_scratch;
@@ -497,7 +526,97 @@ s32 func_800CADD4(BattleEffectPrim *arg0, u32 *arg1, s32 arg2, s32 arg3) {
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object16", func_800CADD4);
 #endif
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object16", func_800CB0DC);
+s32 func_800CB0DC(BattleEffectPrim *arg0, u32 *arg1, s32 arg2, s32 arg3) {
+    func_800CB0DC_rec *rec;
+    func_800CB0DC_packet *p;
+    s32 count;
+    s32 i;
+    s32 clip;
+    u32 color;
+    s32 *verts;
+    s32 *data;
+
+    data = arg0->unk20;
+    count = *data;
+    verts = arg0->unk04;
+    arg0->unk20 = data + 1;
+    rec = (func_800CB0DC_rec *)(data + 1);
+    // arg3 holds the packet's address as an integer, as the callers pass it.
+    p = (func_800CB0DC_packet *)arg3;
+    for (i = 0; i < count; i++, rec++) {
+        gte_ldv3(&verts[rec->unk4], &verts[rec->unk6], &verts[rec->unk8]);
+        gte_rtpt();
+        setlen(p, 8);
+        color = rec->unk0;
+        p->unk4 = color;
+        if (arg0->flags & BATTLE_EFFECT_PRIM_FLAG_UNK02) {
+            p->unk4 = color | FUNC_800CA078_FLAG_2000000;
+        }
+        if (arg0->flags & BATTLE_EFFECT_PRIM_FLAG_UNK08) {
+            p->unk4 &= ~FUNC_800CA078_FLAG_2000000;
+        }
+        gte_stflg(&arg0->unk30);
+        if (!(arg0->unk30 & (FUNC_800CA078_GTE_FLAG_20000 | FUNC_800CA078_GTE_FLAG_40000))) {
+            gte_nclip();
+            clip = 0;
+            gte_stopz(&arg0->unk24);
+            if (arg0->unk24 >= 0 || (arg0->flags & BATTLE_EFFECT_PRIM_FLAG_UNK20)) {
+                gte_stsxy3(&p->x0, &p->x1, &p->x2);
+                gte_ldv0(&verts[rec->unkA]);
+                gte_rtps();
+                if ((u16)p->x0 > FUNC_800CA078_SCREEN_WIDTH) {
+                    clip = FUNC_800CA078_FLAG_1;
+                }
+                if ((u16)p->x1 > FUNC_800CA078_SCREEN_WIDTH) {
+                    clip |= FUNC_800CA078_FLAG_2;
+                }
+                if ((u16)p->x2 > FUNC_800CA078_SCREEN_WIDTH) {
+                    clip |= FUNC_800CA078_FLAG_4;
+                }
+                if ((u16)p->y0 > FUNC_800CA078_SCREEN_HEIGHT) {
+                    clip |= FUNC_800CA078_FLAG_10;
+                }
+                if ((u16)p->y1 > FUNC_800CA078_SCREEN_HEIGHT) {
+                    clip |= FUNC_800CA078_FLAG_20;
+                }
+                if ((u16)p->y2 > FUNC_800CA078_SCREEN_HEIGHT) {
+                    clip |= FUNC_800CA078_FLAG_40;
+                }
+                gte_stsxy(&p->x3);
+                gte_avsz4();
+                if ((u16)p->x3 > FUNC_800CA078_SCREEN_WIDTH) {
+                    clip |= FUNC_800CA078_FLAG_8;
+                }
+                if ((u16)p->y3 > FUNC_800CA078_SCREEN_HEIGHT) {
+                    clip |= FUNC_800CA078_FLAG_80;
+                }
+                if ((clip & (FUNC_800CA078_FLAG_1 | FUNC_800CA078_FLAG_2 | FUNC_800CA078_FLAG_4 | FUNC_800CA078_FLAG_8)) !=
+                        (FUNC_800CA078_FLAG_1 | FUNC_800CA078_FLAG_2 | FUNC_800CA078_FLAG_4 | FUNC_800CA078_FLAG_8) &&
+                    (clip & (FUNC_800CA078_FLAG_10 | FUNC_800CA078_FLAG_20 | FUNC_800CA078_FLAG_40 | FUNC_800CA078_FLAG_80)) !=
+                        (FUNC_800CA078_FLAG_10 | FUNC_800CA078_FLAG_20 | FUNC_800CA078_FLAG_40 | FUNC_800CA078_FLAG_80)) {
+                    gte_stotz(&arg0->unk2C);
+                    if (arg0->flags & BATTLE_EFFECT_PRIM_FLAG_UNK80) {
+                        gte_ldrgb3(&rec->unkC, &rec->unk10, &rec->unk14);
+                        gte_lddp(arg0->depth);
+                        gte_dpct();
+                        gte_strgb3(&p->unkC, &p->unk14, &p->unk1C);
+                        gte_ldrgb(&p->unk4);
+                        gte_dpcs();
+                        gte_strgb(&p->unk4);
+                    } else {
+                        p->unkC = rec->unkC;
+                        p->unk14 = rec->unk10;
+                        p->unk1C = rec->unk14;
+                    }
+                    addPrim(&arg1[arg0->unk2C >> arg2], p);
+                    p++;
+                }
+            }
+        }
+    }
+    arg0->unk20 = (s32 *)rec;
+    return (s32)p;
+}
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object16", func_800CB464);
 
