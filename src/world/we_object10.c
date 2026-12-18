@@ -16,6 +16,7 @@
 
 
 
+
 static void func_800BEFEC(u8 *base);
 
 
@@ -461,9 +462,61 @@ void func_800BDDC4(SlotEntry *input, s32 arg1) {
     func_800AC0A0(3, &input->position, &buf, 3);
 }
 
-INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object10", func_800BDEF4);
+s32 func_800BDEF4(SlotEntry *input, s32 arg1, s32 arg2) {
+    VECTOR pos;
+    SVECTOR angles;
+    s32 kind;
+    s32 delta;
+    s32 threshold;
+    s32 spawn;
+    s32 spread;
 
-INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object10", func_800BE040);
+    kind = 0xB;
+    if (arg1 == 0) {
+        kind = 0xA;
+    }
+    delta = input->position.vy - D_800C97F4;
+    delta = delta > 0 ? 0 : delta;
+    if (arg2 != 0) {
+        delta += 0xE0;
+    } else {
+        delta += 0x80;
+    }
+    threshold = delta + D_800C4D4C * 2;
+    spawn = func_8009CC3C() < threshold;
+    if (spawn) {
+        pos = input->position;
+        pos.vy = D_800C97F4;
+        angles = input->vec;
+        angles.vy += (func_8009CC3C() - 128) * 16;
+        func_800AC0A0(kind, &pos, &angles, SLOT_FLAG_JITTER_SCALE | SLOT_FLAG_JITTER_LIMIT);
+        /**
+         * The original builds a second, mirrored angle here but never spawns with it.
+         * The value it subtracts is left in the return register, and the caller ignores it.
+         */
+        angles = input->vec;
+        spread = (func_8009CC3C() - 128) * 16;
+        angles.vy -= spread;
+        return spread;
+    }
+    return spawn;
+}
+
+void func_800BE040(void) {
+    VECTOR pos;
+    SVECTOR angles;
+    s32 r;
+
+    pos = D_800DD6A8[0].unk18[1].pos;
+    angles = D_800DD6A8[0].unk18[1].unk18.sv;
+    r = func_8009CC3C();
+    angles.vy += 0x200 + (r - 128) * 4;
+    func_800AC0A0(0, &pos, &angles, 3);
+    angles = D_800DD6A8[0].unk18[1].unk18.sv;
+    r = func_8009CC3C();
+    angles.vy -= 0x200 + (r - 128) * 4;
+    func_800AC0A0(0, &pos, &angles, 3);
+}
 
 
 /**
@@ -514,9 +567,51 @@ void func_800BE1A8(SlotEntry *input, s32 marker, s32 threshold) {
     func_800AC0A0(marker + 4, &pos, &vec, 3);
 }
 
-INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object10", func_800BE284);
+void func_800BE284(SlotEntry *arg0) {
+    MATRIX m;
+    SVECTOR angles;
+    VECTOR pos;
+    s32 i;
 
-INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object10", func_800BE3D0);
+    angles.vx = arg0->vec.vx;
+    angles.vy = arg0->vec.vy;
+    angles.vz = -arg0->vec.vz;
+    RotMatrix(&angles, &m);
+
+    for (i = 0; i < 2; i++) {
+        gte_SetRotMatrix(&m);
+        pos = arg0->position;
+        pos.vy -= 146;
+        gte_SetTransVector(&pos);
+        gte_ldv0(&D_800C5D9C[i]);
+        gte_mvmva(1, 0, 0, 0, 0);
+        gte_stlvnl(&pos);
+        if (D_800C4D4C != 0) {
+            func_800AC0A0(0xC, &pos, &angles, 2);
+        }
+        func_800AC0A0(0xD, &pos, &angles, 2);
+    }
+}
+
+void func_800BE3D0(SlotEntry *arg0, SlotEntry *arg1) {
+    VECTOR pos;
+    SVECTOR angles;
+    SVECTOR delta;
+    SVECTOR vec;
+
+    pos = arg0->position;
+    // Three halfwords and their padding are copied as one 8-byte vector.
+    vec = *(SVECTOR *)&arg1->unk1C;
+    vec.vy = arg0->unk1E;
+    delta.vx = vec.vx - arg0->unk1C;
+    delta.vy = vec.vy - arg0->unk1E;
+    delta.vz = vec.vz - arg0->unk20;
+    angles.vx = ratan2(-delta.vy, SquareRoot0(delta.vz * delta.vz + delta.vx * delta.vx));
+    angles.vy = ratan2(delta.vx, delta.vz);
+    angles.vz = 0;
+    pos.vy -= 200;
+    func_800AC0A0(21, &pos, &angles, 0);
+}
 
 /**
  * @brief Linearly interpolate between two 3D vectors.
@@ -1159,7 +1254,102 @@ static void func_800BEFEC(u8 *base) {
     } while (outer >= 0);
 }
 
+#ifdef NON_MATCHING
+s32 func_800BF024(CmdDesc *cand, SVECTOR *point, AngleSlot *out, CmdDesc *end) {
+    // The vertices follow the descriptor list, so end is read as an SVECTOR array.
+    SVECTOR *verts = (SVECTOR *)end;
+    SVECTOR *v0 = &verts[cand->unk_00[0]];
+    SVECTOR *v1 = &verts[cand->unk_00[1]];
+    SVECTOR *v2 = &verts[cand->unk_00[2]];
+    VECTOR a;
+    VECTOR b;
+    VECTOR mac;
+    s32 tr[3];
+    s32 dy;
+    u32 sum;
+    s32 res;
+
+    a.vx = point->vx - v2->vx;
+    a.vy = 0;
+    a.vz = point->vz - v2->vz;
+    b.vx = v0->vx - v2->vx;
+    b.vy = 0;
+    b.vz = v0->vz - v2->vz;
+    gte_ldopv1(&a);
+    gte_ldopv2(&b);
+    gte_op0();
+    gte_stlvnl(&mac);
+    if (mac.vy > 0) {
+        return 0;
+    }
+
+    a.vx = point->vx - v1->vx;
+    a.vy = 0;
+    a.vz = point->vz - v1->vz;
+    b.vx = v2->vx - v1->vx;
+    b.vy = 0;
+    b.vz = v2->vz - v1->vz;
+    gte_ldopv1(&a);
+    gte_ldopv2(&b);
+    gte_op0();
+    gte_stlvnl(&mac);
+    if (mac.vy > 0) {
+        return 0;
+    }
+
+    a.vx = point->vx - v0->vx;
+    a.vy = 0;
+    a.vz = point->vz - v0->vz;
+    b.vx = v1->vx - v0->vx;
+    b.vy = 0;
+    b.vz = v1->vz - v0->vz;
+    gte_ldopv1(&a);
+    gte_ldopv2(&b);
+    gte_op0();
+    gte_stlvnl(&mac);
+    if (mac.vy > 0) {
+        return 0;
+    }
+
+    a.vx = v2->vx - v0->vx;
+    a.vy = v2->vy - v0->vy;
+    a.vz = v2->vz - v0->vz;
+    b.vx = v1->vx - v0->vx;
+    b.vy = v1->vy - v0->vy;
+    b.vz = v1->vz - v0->vz;
+    gte_ldopv1(&a);
+    gte_ldopv2(&b);
+    gte_op0();
+    gte_stlvnl(&mac);
+
+    if (mac.vy == 0) {
+        // The asm reads this back from the GTE's 16-bit SZ3 register, so it is zero-extended.
+        res = (u16)v2->vy;
+    } else {
+        dy = mac.vy >> 8;
+        // Wrapping 32-bit multiplies, as the asm's mult.
+        sum = (u32)v0->vy * (u32)dy;
+        sum += (u32)(v0->vx - point->vx) * (u32)(mac.vx >> 8);
+        sum += (u32)(v0->vz - point->vz) * (u32)(mac.vz >> 8);
+        if (dy == 0) {
+            // The R3000 divider gives -1 or 1 on a zero divisor instead of trapping.
+            res = (s32)sum < 0 ? 1 : -1;
+        } else if (dy == -1) {
+            res = -sum;
+        } else {
+            res = (s32)sum / dy;
+        }
+    }
+    if (D_800D24A0 != NULL) {
+        gte_sttr(tr);
+        res -= tr[1];
+    }
+    out->word = res;
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object10", func_800BF024);
+#endif
 
 INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object10", func_800BF20C);
 

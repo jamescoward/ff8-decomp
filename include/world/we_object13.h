@@ -41,9 +41,9 @@ extern void func_80047C3C(u8 *msg);
 /* Advance the streaming pipeline one tick. Returns the controller's status:
    0 while idle, -1 on error, otherwise the pending block count. */
 extern s32 func_800C4558(s32 arg0, s32 *arg1);
-/* Stream one @p len -byte record from @p src through the staging buffer
-   @p buf. Returns 0 while the transfer is still in flight. */
-extern s32 func_800C4480(s32 src, s32 len, u32 *buf);
+/* Stream one @p arg1 -byte record from @p arg0 through the staging buffer
+   @p arg2. Returns 0 while the transfer is still in flight. */
+extern s32 func_800C4480(s32 arg0, s32 arg1, u8 **arg2);
 /* Reset the streaming controller; returns its status word. */
 extern s32 func_800C4450(void);
 

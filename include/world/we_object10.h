@@ -28,6 +28,7 @@ typedef struct {
 
 extern u8             D_800DCE78[];
 extern s32            D_800C5DAC;
+extern SVECTOR D_800C5D9C[];
 extern LookupTarget  *D_800DDB00[];
 extern u8            *D_800C9E34;
 
@@ -40,6 +41,7 @@ extern void func_8009C5FC(s32 *data);
 extern s32 func_800BD82C(WorldObjList *worldObjList, SlotEntry *slot, s32 marker, s32 flag, SVECTOR *rot, VECTOR *trans);
 
 extern void func_800BEC60(u8 *flags);
+extern s32 func_800BF024(CmdDesc *cand, SVECTOR *point, AngleSlot *out, CmdDesc *end);
 
 extern void func_800BF20C(CmdDesc *p, s32 kind, s32 arg);
 extern void func_800BF2E8(GlyphHeader *p, s32 *ot, WorldPrimBank *pools);
@@ -59,7 +61,7 @@ extern void func_800BDB5C(SlotEntry *input, s32 flag, s32 mode);
 extern void func_800BDBE0(SlotEntry *target, s32 unitCount);
 extern void func_800BDC94(SlotEntry *input);
 extern void func_800BDDC4(SlotEntry *input, s32 arg1);
-extern void func_800BDEF4(SlotEntry *input, s32 arg1, s32 arg2);
+extern s32 func_800BDEF4(SlotEntry *input, s32 arg1, s32 arg2);
 extern void func_800BE040(void);
 extern s32 func_800BE158(s32 idx);
 extern void func_800BE1A8(SlotEntry *input, s32 marker, s32 threshold);
