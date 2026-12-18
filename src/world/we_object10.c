@@ -691,15 +691,15 @@ void func_800BE578(SVECTOR *dir, SVECTOR *out) {
  * @param rec Pointer into the Record table.
  * @return Adjusted continuation value, or -2 if terminator was hit.
  */
-s32 func_800BE5F8(Record *rec) {
+s32 func_800BE5F8(KeyframeNode *rec) {
     s16 val;
-    while (rec->marker != -1 && rec->marker != -2) {
+    while (rec->time != -1 && rec->time != -2) {
         rec++;
     }
-    val = rec->marker;
+    val = rec->time;
     if (val == -2) {
         rec++;
-        return rec->marker - 1;
+        return rec->time - 1;
     }
     return -2;
 }

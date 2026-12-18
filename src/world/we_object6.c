@@ -1457,7 +1457,31 @@ s32 func_800B1BCC(WorldFlags *flags) {
 
 INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object6", func_800B1FD0);
 
-INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object6", func_800B20E4);
+void func_800B20E4(WorldFlags *flags, s32 arg1, s32 arg2, s32 arg3) {
+    s32 param;
+    s32 val;
+
+    flags->opParam = arg2;
+    val = VEHICLE_TRAIN;
+    if (arg3 == 2) {
+        val = VEHICLE_UNK15;
+    }
+    D_800C4D38 = val;
+    D_800C4D2C = 1;
+    func_800BC51C(&D_800DD6A8[arg1].unk18[2].pos, &D_800C9868);
+    if (arg3 == 1) {
+        func_800B7240(65);
+        D_800C987C = 0;
+    } else if (arg3 == 0) {
+        param = D_800DD6A8[arg1].flag1E != -1 ? 64 : 65;
+        func_800B7240(param);
+        D_800C987C = func_800BE5F8(D_800C9878);
+    } else if (arg3 == 2) {
+        param = D_800DD6A8[arg1].flag1E == -1 ? 67 : 66;
+        func_800B7240(param);
+        D_800C987C = func_800BE5F8(D_800C9878);
+    }
+}
 
 INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object6", func_800B21EC);
 
