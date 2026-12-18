@@ -226,7 +226,7 @@ static s32 func_800D8F90(s32 arg0) {
 
     entry = D_801032A0.unk00(arg0);
     result = 0;
-    for (i = 0; i < D_801032A0.unk24; i++, entry++) {
+    for (i = 0; i < D_801032A0.unk24.b.unk24; i++, entry++) {
         if (entry->id != 0 && entry->count != 0) {
             result = i;
         }
@@ -284,45 +284,45 @@ void func_800DA3F0(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, BattleComma
 
     obj = &D_801032A0;
     spad = (func_800DA3F0_scratch *)getScratchAddr(0xE4);
-    obj->unk22 = arg1;
-    obj->unk24 = arg3;
-    obj->unk25 = arg2;
-    obj->unk26 = 0;
+    obj->unk20.b.unk22 = arg1;
+    obj->unk24.b.unk24 = arg3;
+    obj->unk24.b.unk25 = arg2;
+    obj->unk24.b.unk26 = 0;
     obj->unk00 = arg5;
     if (arg3 >= 4) {
         arg3 = 4;
     }
-    obj->unk27 = arg4;
+    obj->unk24.b.unk27 = arg4;
     entry = &D_80103420[arg0];
     obj->unk15 = arg3;
     obj->unk1B = arg0;
-    obj->unk18 = 0;
+    obj->unk18.sv = 0;
     obj->unk1C[0] = entry->unk54[arg1];
-    obj->unk20 = func_800D8F90(arg0);
-    x = obj->unk20;
+    obj->unk20.b.unk20 = func_800D8F90(arg0);
+    x = obj->unk20.b.unk20;
     if (x == 0) {
         x = 1;
     }
-    obj->unk21 = (x + 4) / 4;
+    obj->unk20.b.unk21 = (x + 4) / 4;
     func_800D8F54();
-    x = obj->unk1C[obj->unk26];
+    x = obj->unk1C[obj->unk24.b.unk26];
     if (x == 0) {
         x = 1;
     }
     x = (x + 4) / 4;
-    y = obj->unk20;
+    y = obj->unk20.b.unk20;
     if (y == 0) {
         y = 1;
     }
     y = (y + 4) / 4;
     if (y < x) {
-        obj->unk1C[obj->unk26] = 0;
+        obj->unk1C[obj->unk24.b.unk26] = 0;
     }
     obj->unk14 = 0;
     spad->unk2B = -1;
-    obj->unk28 = 0;
-    obj->unk2A = 0;
-    x = obj->unk1C[obj->unk26];
+    obj->unk28.uv.unk28 = 0;
+    obj->unk28.uv.unk2A = 0;
+    x = obj->unk1C[obj->unk24.b.unk26];
     spad->unk2D = 2;
     x >>= 2;
     spad->unk28 = x;

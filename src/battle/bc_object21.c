@@ -1291,22 +1291,22 @@ TSPRT *func_800E0214(u32 *arg0, TSPRT *arg1) {
     s32 count;
 
     spad = (func_800E0214_scratch *)getScratchAddr(0xE4);
-    if (spad->unk21 != 0 && D_801032A0.unk18 < 0) {
-        D_801032A0.unk18 = 0;
+    if (spad->unk21 != 0 && D_801032A0.unk18.sv < 0) {
+        D_801032A0.unk18.sv = 0;
     }
-    if (D_801032A0.unk18 != 0) {
+    if (D_801032A0.unk18.sv != 0) {
         arg1 = func_800DBCBC(arg0, arg1);
         spad->unk34 = 26;
         spad->unk36 = 152;
-        spad->unk38 = D_801032A0.unk23;
+        spad->unk38 = D_801032A0.unk20.b.unk23;
         spad->unk3A = D_801032A0.unk2F;
-        count = D_801032A0.unk18;
+        count = D_801032A0.unk18.sv;
         if (count < 0) {
             count = -count;
         }
         spad->unk30 = count;
-        spad->unk32 = D_801032A0.unk28;
-        spad->unk2A = D_801032A0.unk21;
+        spad->unk32 = D_801032A0.unk28.uv.unk28;
+        spad->unk2A = D_801032A0.unk20.b.unk21;
         spad->unk2F = D_801032A0.unk15;
         if (D_801032A0.unk30 != 0) {
             arg1 = func_800DEC6C(arg0, arg1, D_80103308.unk28, D_80103308.unk26);
@@ -1375,19 +1375,19 @@ void func_800E0478(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, BattleComma
     if (arg0 == 0) {
         obj->unk04.fn = getTempLimitBreakName;
         obj->unk08 = getTempLimitBreakDesc;
-        obj->unk23 = func_800E0370(obj, arg1, arg4);
+        obj->unk20.b.unk23 = func_800E0370(obj, arg1, arg4);
     } else if (arg0 == 1) {
         obj->unk04.fn = getBlueMagicName;
         obj->unk08 = getBlueMagicDesc;
-        obj->unk23 = func_800E0370(obj, arg1, arg4);
+        obj->unk20.b.unk23 = func_800E0370(obj, arg1, arg4);
     } else if (arg0 == 2) {
         obj->unk04.fn = getRinoaLimitBreak1Name;
         obj->unk08 = func_800B0360;
-        obj->unk23 = func_800E0370(obj, arg1, arg4);
+        obj->unk20.b.unk23 = func_800E0370(obj, arg1, arg4);
     } else {
         obj->unk04.fn = getItemName;
         obj->unk08 = getItemDesc;
-        obj->unk23 = 152;
+        obj->unk20.b.unk23 = 152;
     }
     value = arg4;
     if (value >= 5) {

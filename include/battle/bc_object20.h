@@ -7,8 +7,19 @@
 #include "psxsdk/libgte.h"
 
 typedef struct {
-    /** 0x00 */ u8 unk0[8];
+    /** 0x00 */ u8 unk0[4];
+    /** 0x04 */ u8 unk4;
+    /** 0x05 */ u8 unk5;
+    /** 0x06 */ u8 unk6;
+    /** 0x07 */ u8 unk7;
 } D_801032A0_unkC;
+
+typedef struct {
+    /** 0x00 */ u8 unk0;
+    /** 0x01 */ u8 unk1;
+    /** 0x02 */ u8 unk2;
+    /** 0x03 */ u8 unk3;
+} func_800D85B4_arg2;
 
 typedef struct {
     /** 0x00 */ BattleCommandArgument *(*unk00)(s32);
@@ -27,21 +38,42 @@ typedef struct {
     /** 0x14 */ u8 unk14;
     /** 0x15 */ u8 unk15;
     /** 0x16 */ u8 unk16;
-    /** 0x17 */ u8 pad17;
-    /** 0x18 */ s16 unk18;
+    /** 0x17 */ u8 unk17;
+    /** 0x18 */ union {
+        /** 0x00 */ s16 sv;
+        /** 0x00 */ u8 b;
+    } unk18;
     /** 0x1A */ u8 unk1A;
     /** 0x1B */ s8 unk1B;
     /** 0x1C */ u8 unk1C[4];
-    /** 0x20 */ u8 unk20;
-    /** 0x21 */ u8 unk21;
-    /** 0x22 */ u8 unk22;
-    /** 0x23 */ u8 unk23;
-    /** 0x24 */ u8 unk24;
-    /** 0x25 */ u8 unk25;
-    /** 0x26 */ u8 unk26;
-    /** 0x27 */ u8 unk27;
-    /** 0x28 */ u16 unk28;
-    /** 0x2A */ u16 unk2A;
+    /** 0x20 */ union {
+        /** 0x00 */ struct {
+            /** 0x00 */ u8 unk20;
+            /** 0x01 */ u8 unk21;
+            /** 0x02 */ u8 unk22;
+            /** 0x03 */ u8 unk23;
+        } b;
+        /** 0x00 */ struct {
+            /** 0x00 */ s16 unk20;
+            /** 0x02 */ s16 unk22;
+        } sv;
+    } unk20;
+    /** 0x24 */ union {
+        /** 0x00 */ struct {
+            /** 0x00 */ u8 unk24;
+            /** 0x01 */ u8 unk25;
+            /** 0x02 */ u8 unk26;
+            /** 0x03 */ u8 unk27;
+        } b;
+        /** 0x00 */ func_800D85B4_arg2 *ptr;
+    } unk24;
+    /** 0x28 */ union {
+        /** 0x00 */ struct {
+            /** 0x00 */ u16 unk28;
+            /** 0x02 */ u16 unk2A;
+        } uv;
+        /** 0x00 */ func_800D85B4_arg2 *ptr;
+    } unk28;
     /** 0x2C */ s16 unk2C;
     /** 0x2E */ u8 unk2E;
     /** 0x2F */ u8 unk2F;
