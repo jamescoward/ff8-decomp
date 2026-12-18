@@ -15,6 +15,7 @@
 #include "numstr.h"
 #include "psxsdk/libetc.h"
 #include "render.h"
+#include "ui/icon.h"
 
 #define FUNC_801E6F54_UNK_4 4
 #define ROW_HEIGHT 13
@@ -3066,7 +3067,30 @@ INCLUDE_ASM("asm/ovl/menumgc/nonmatchings/menumgc", func_801EB80C);
 
 INCLUDE_ASM("asm/ovl/menumgc/nonmatchings/menumgc", func_801EBA68);
 
-INCLUDE_ASM("asm/ovl/menumgc/nonmatchings/menumgc", func_801EBBE4);
+void *func_801EBBE4(MagicMenuCtx *ctx, u32 *ot, void *prim, s32 x, s32 y) {
+    s32 xPos;
+    s32 yPos;
+    void *afterFirstRow;
+    void *afterSecondRow;
+    void *afterThirdRow;
+
+    xPos = x + 10;
+    ot += 4;
+    yPos = y + 7;
+    // func_801F0FEC returns the display list pointer as u32, and changing its return type breaks menumain's match
+    afterFirstRow = (void *)func_801F0FEC(ot, prim, xPos, yPos, func_801F08D4(1, 8, 5, 0), 7);
+    yPos = y + 20;
+    afterSecondRow = (void *)func_801F0FEC(ot, afterFirstRow, xPos, yPos, func_801F08D4(1, 8, 10, 0), 7);
+    yPos = y + 33;
+    afterThirdRow = (void *)func_801F0FEC(ot, afterSecondRow, xPos, yPos, func_801F08D4(1, 8, 6, 0), 7);
+    g_menuDisplayCfg.iconType = ICON_CHOICE;
+    g_menuDisplayCfg.iconSubType = 0;
+    g_menuDisplayCfg.windowBackgroundRect.x = x;
+    g_menuDisplayCfg.windowBackgroundRect.y = y;
+    g_menuDisplayCfg.windowBackgroundRect.w = ctx->unk5B;
+    g_menuDisplayCfg.windowBackgroundRect.h = 51;
+    return DrawMenuWindow(ot, afterThirdRow, 0x1000, g_menuTint[MENU_TINT_NORMAL]);
+}
 
 INCLUDE_ASM("asm/ovl/menumgc/nonmatchings/menumgc", func_801EBD40);
 
