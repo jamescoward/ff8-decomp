@@ -278,6 +278,7 @@ class Cpu:
         self.events = []
         self.path = []
         self.seen = set()
+        self.by_pointer = False  # whether the last jump was through a register
 
     def gte_cmd(self, word):
         self.gtelog.append((word, tuple(self.g)))
@@ -301,7 +302,9 @@ class Cpu:
 
     def external(self, target):
         name = self.names.get(target, f"0x{target:08X}")
-        n, _ = self.protos.get(name, (None, False))
+        # A call through a pointer goes by the pointer's type, not by whichever function the
+        # pointer happens to hold: a random one can name a function with other parameters.
+        n, _ = (None, False) if self.by_pointer else self.protos.get(name, (None, False))
         words = [self.r[4], self.r[5], self.r[6], self.r[7]]
         sp = self.r[29]
         # With no prototype to go by (a call through a pointer, mostly), all four argument
@@ -361,9 +364,12 @@ class Cpu:
                 elif fn == 0x04: v = (b << (a & 31)) & MASK
                 elif fn == 0x06: v = b >> (a & 31)
                 elif fn == 0x07: v = (s32(b) >> (a & 31)) & MASK
-                elif fn == 0x08: target = a
+                elif fn == 0x08:
+                    target = a
+                    self.by_pointer = True
                 elif fn == 0x09:
                     target = a
+                    self.by_pointer = True
                     r[rd] = (pc + 8) & MASK
                 elif fn == 0x0D:
                     self.events.append(f"break {(ins >> 6) & 0xFFFFF}")
@@ -418,6 +424,7 @@ class Cpu:
                 if op == 3:
                     r[31] = (pc + 8) & MASK
                 target = ((pc + 4) & 0xF0000000) | ((ins & 0x3FFFFFF) << 2)
+                self.by_pointer = False
             elif op in (4, 5, 6, 7):
                 a, b = r[rs], r[rt]
                 cond = {4: a == b, 5: a != b, 6: s32(a) <= 0, 7: s32(a) > 0}[op]
