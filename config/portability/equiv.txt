@@ -19,6 +19,7 @@ battle func_800D5840 src/battle/bc_object18.c # 200 trials ran, 16 paths, 99% of
 battle func_800D636C src/battle/bc_object18.c # 200 trials ran, 7 paths, 60% of the instructions ran, 40% in 5 or more trials; with --trials 20000 all agree, 89% ran, 87% in 5 or more trials
 battle func_800DA778 src/battle/bc_object20.c # 192 trials ran (8 skipped), 9 paths, 89% of the instructions ran, 25% in 5 or more trials
 battle func_800DB1BC src/battle/bc_object20.c # 136 trials ran (64 skipped), 5 paths, 100% of the instructions ran, 57% in 5 or more trials
+battle func_800DB280 src/battle/bc_object20.c # 200 trials ran, 53% of the instructions ran in 5 or more trials; with --trials 20000 all agree, 98% ran, 87% in 5 or more trials
 battle func_800DBCBC src/battle/bc_object20.c # 200 trials ran, 5 paths, 86% of the instructions ran, 29% in 5 or more trials
 battle func_800DC0CC src/battle/bc_object20.c # 197 trials ran (3 skipped), 9 paths, 66% of the instructions ran, 46% in 5 or more trials
 battle func_800DD28C src/battle/bc_object21.c # 200 trials ran, 62 paths, 80% of the instructions ran, 54% in 5 or more trials
