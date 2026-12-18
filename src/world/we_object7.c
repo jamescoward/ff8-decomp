@@ -792,7 +792,47 @@ INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object7", func_800B76F8);
 
 INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object7", func_800B7C70);
 
-INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object7", func_800B816C);
+s32 func_800B816C(void) {
+    s32 *timer;
+    s32 value;
+    s32 clamped;
+    s32 result;
+
+    result = 0;
+    if (D_800C4D2C < 0) {
+        D_800C4D2C = 4;
+        D_800DCB48 = 0;
+        D_800C4D40 = 0;
+        D_800C4D44 = 16;
+        D_800C5C04 = 4;
+        D_800C4D2C = 0;
+        D_800C4D58 = 0;
+    }
+
+    timer = &D_800C4D58;
+    value = *timer + 12;
+    *timer = value;
+    if (value >= 0) {
+        if (value < 800) {
+            clamped = value;
+        } else {
+            clamped = 799;
+        }
+    } else {
+        clamped = 0;
+    }
+    *timer = clamped;
+
+    D_800DCB48++;
+    if (D_800DCB48 >= 64) {
+        result = 1;
+        D_800C4D2C = 0;
+        D_800D23D8[0] = 0;
+        D_800C5C04 = 0;
+        D_800C4D58 = 0;
+    }
+    return result;
+}
 
 INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object7", func_800B8230);
 
