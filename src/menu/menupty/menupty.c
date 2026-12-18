@@ -98,7 +98,12 @@ u8 *func_801E5980(s32 a0) {
  * @param a0 Party context pointer.
  * @return Attribute byte value.
  */
-INCLUDE_ASM("asm/ovl/menupty/nonmatchings/menupty", func_801E59AC);
+s32 func_801E59AC(func_801E7584_arg0 *arg0) {
+    if (arg0->unk41 != 0) {
+        return arg0->unk47[arg0->unk43];
+    }
+    return arg0->unk44[arg0->unk42];
+}
 
 /**
  * @brief Compute party display offset based on mode flag.
