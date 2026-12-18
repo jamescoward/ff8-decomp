@@ -576,7 +576,31 @@ void func_800BE1A8(SlotEntry *input, s32 marker, s32 threshold) {
     func_800AC0A0(marker + 4, &pos, &vec, 3);
 }
 
-INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object10", func_800BE284);
+void func_800BE284(SlotEntry *arg0) {
+    MATRIX m;
+    SVECTOR angles;
+    VECTOR pos;
+    s32 i;
+
+    angles.vx = arg0->vec.vx;
+    angles.vy = arg0->vec.vy;
+    angles.vz = -arg0->vec.vz;
+    RotMatrix(&angles, &m);
+
+    for (i = 0; i < 2; i++) {
+        gte_SetRotMatrix(&m);
+        pos = arg0->position;
+        pos.vy -= 146;
+        gte_SetTransVector(&pos);
+        gte_ldv0(&D_800C5D9C[i]);
+        gte_mvmva(1, 0, 0, 0, 0);
+        gte_stlvnl(&pos);
+        if (D_800C4D4C != 0) {
+            func_800AC0A0(0xC, &pos, &angles, 2);
+        }
+        func_800AC0A0(0xD, &pos, &angles, 2);
+    }
+}
 
 void func_800BE3D0(SlotEntry *arg0, SlotEntry *arg1) {
     VECTOR pos;

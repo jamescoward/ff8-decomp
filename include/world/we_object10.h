@@ -28,6 +28,7 @@ typedef struct {
 
 extern u8             D_800DCE78[];
 extern s32            D_800C5DAC;
+extern SVECTOR D_800C5D9C[];
 extern LookupTarget  *D_800DDB00[];
 extern u8            *D_800C9E34;
 
