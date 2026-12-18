@@ -731,10 +731,15 @@ typedef struct {
 typedef struct {
     /* 0x00 */ s32 *dispatch;        /**< Pointer to dispatch list (handler addr at @c [0]). */
     /* 0x04 */ u8  pad04[0x4];       /**< Tail pointer (set to dispatch+8 in some flag paths). */
-    /* 0x08 */ u8  bgR;              /**< GTE background red (loaded into RBK after @c <<4). */
-    /* 0x09 */ u8  bgG;              /**< GTE background green (loaded into GBK). */
-    /* 0x0A */ u8  bgB;              /**< GTE background blue (loaded into BBK). */
-    /* 0x0B */ u8  pad0B;
+    /* 0x08 */ union {
+        /* 0x00 */ u32 word;
+        struct {
+            /* 0x00 */ u8 bgR;       /**< GTE background red (loaded into RBK after @c <<4). */
+            /* 0x01 */ u8 bgG;       /**< GTE background green (loaded into GBK). */
+            /* 0x02 */ u8 bgB;       /**< GTE background blue (loaded into BBK). */
+            /* 0x03 */ u8 pad0B;
+        } bytes;
+    } unk08;
     /* 0x0C */ s32 depth;            /**< Depth/sort key. */
     /* 0x10 */ u8  pad10[0x4];
     /* 0x14 */ s32 cmd;              /**< Packet command word (set to @c 0x3867 here). */
@@ -742,6 +747,13 @@ typedef struct {
     /* 0x1C */ s32 flags;            /**< Attribute/flag word (bits @c 0x1000 / @c 0x2000 read by @c func_800CBC68). */
     /* 0x20 */ u8  pad20[0x38];      /**< Working pointer + remaining unmapped fields. */
 } BattleEffectPrim; /* 0x58 */
+
+#define BATTLE_EFFECT_PRIM_FLAG_UNK01 0x01
+#define BATTLE_EFFECT_PRIM_FLAG_UNK02 0x02
+#define BATTLE_EFFECT_PRIM_FLAG_UNK10 0x10
+#define BATTLE_EFFECT_PRIM_FLAG_UNK20 0x20
+#define BATTLE_EFFECT_PRIM_FLAG_UNK40 0x40
+#define BATTLE_EFFECT_PRIM_FLAG_UNK80 0x80
 
 /* ---------------------------------------------------------------- *
  *  Battle data symbols (battle overlay region).

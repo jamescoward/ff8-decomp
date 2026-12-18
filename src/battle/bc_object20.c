@@ -3,6 +3,7 @@
 #include "battle/bc_object16.h"
 #include "battle/bc_object17.h"
 #include "battle/bc_object18.h"
+#include "battle/bc_object19.h"
 #include "battle/bc_object20.h"
 #include "battle.h"
 #include "gamestate.h"
@@ -196,6 +197,16 @@ typedef struct {
 } func_800DB1BC_scratch;
 
 typedef struct {
+    /** 0x00 */ u8 pad00[0x28];
+    /** 0x28 */ u8 unk28;
+    /** 0x29 */ u8 unk29;
+    /** 0x2A */ u8 pad2A;
+    /** 0x2B */ s8 unk2B;
+    /** 0x2C */ u8 pad2C;
+    /** 0x2D */ u8 unk2D;
+} func_800DA3F0_scratch;
+
+typedef struct {
     /** 0x00 */ u8 pad00[0x14];
     /** 0x14 */ SVECTOR unk14;
     /** 0x1C */ u8 pad1C[0x9C - 0x1C];
@@ -209,14 +220,14 @@ static s32 func_800D9018(s32 arg0, s32 arg1);
 static s32 func_800D8F90(s32 arg0);
 
 static s32 func_800D8F90(s32 arg0) {
-    D_801032A0_unk00_entry *entry;
+    BattleCommandArgument *entry;
     s32 result;
     s32 i;
 
     entry = D_801032A0.unk00(arg0);
     result = 0;
     for (i = 0; i < D_801032A0.unk24; i++, entry++) {
-        if (entry->unk00 != 0 && entry->unk01 != 0) {
+        if (entry->id != 0 && entry->count != 0) {
             result = i;
         }
     }
@@ -263,7 +274,67 @@ void func_800DA3C0(D_801032A0_unkC *arg0) {
     D_801032A0.unk0C = *arg0;
 }
 
+#ifdef NON_MATCHING
+void func_800DA3F0(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, BattleCommandArgument *(*arg5)(s32)) {
+    D_801032A0_Struct *obj;
+    func_800DA3F0_scratch *spad;
+    D_80103420_Struct *entry;
+    s32 x;
+    s32 y;
+
+    obj = &D_801032A0;
+    spad = (func_800DA3F0_scratch *)getScratchAddr(0xE4);
+    obj->unk22 = arg1;
+    obj->unk24 = arg3;
+    obj->unk25 = arg2;
+    obj->unk26 = 0;
+    obj->unk00 = arg5;
+    if (arg3 >= 4) {
+        arg3 = 4;
+    }
+    obj->unk27 = arg4;
+    entry = &D_80103420[arg0];
+    obj->unk15 = arg3;
+    obj->unk1B = arg0;
+    obj->unk18 = 0;
+    obj->unk1C[0] = entry->unk54[arg1];
+    obj->unk20 = func_800D8F90(arg0);
+    x = obj->unk20;
+    if (x == 0) {
+        x = 1;
+    }
+    obj->unk21 = (x + 4) / 4;
+    func_800D8F54();
+    x = obj->unk1C[obj->unk26];
+    if (x == 0) {
+        x = 1;
+    }
+    x = (x + 4) / 4;
+    y = obj->unk20;
+    if (y == 0) {
+        y = 1;
+    }
+    y = (y + 4) / 4;
+    if (y < x) {
+        obj->unk1C[obj->unk26] = 0;
+    }
+    obj->unk14 = 0;
+    spad->unk2B = -1;
+    obj->unk28 = 0;
+    obj->unk2A = 0;
+    x = obj->unk1C[obj->unk26];
+    spad->unk2D = 2;
+    x >>= 2;
+    spad->unk28 = x;
+    spad->unk29 = x;
+    obj->unk2C = 0x1A;
+    obj->unk2E = 0x98;
+    obj->unk30 = 0;
+    obj->unk08 = getSpellDesc;
+}
+#else
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object20", func_800DA3F0);
+#endif
 
 /**
  * @brief Read byte at offset 0x27 from current entity table entry.

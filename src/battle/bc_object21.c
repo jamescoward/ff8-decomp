@@ -6,6 +6,7 @@
 #include "battle/bc_object1.h"
 #include "battle/bc_object2.h"
 #include "battle/bc_object4.h"
+#include "battle/bc_object9.h"
 #include "battle/bc_object12.h"
 #include "battle/bc_object16.h"
 #include "battle/bc_object17.h"
@@ -35,12 +36,12 @@ extern s16 D_80103198[];
 extern u8 D_80103190[];
 extern u8 D_80103191[];
 void func_800DE0C0(void);
-void func_800DE6FC(s32 arg0, s32 arg1);
+TSPRT *func_800DE6FC(u32 *arg0, TSPRT *arg1);
 void func_800DE8EC(u8 *arg0, s32 arg1);
-void func_800DF4E4(s32 arg0, s32 arg1);
+TSPRT *func_800DF4E4(u32 *arg0, TSPRT *arg1);
 void func_800DF718(void);
 void func_800DF9A4(void);
-void func_800DFCD0(s32 arg0, s32 arg1);
+TSPRT *func_800DFCD0(u32 *arg0, TSPRT *arg1);
 TSPRT *func_800E0084(u32 *arg0, TSPRT *arg1, void *arg2, s32 arg3);
 
 typedef struct {
@@ -249,6 +250,9 @@ typedef struct {
 static void func_800DDF98(func_800DDF98_arg0 *arg0);
 static TILE *func_800DD80C(u32 *arg0, TILE *arg1, u16 *arg2);
 static s32 func_800DE004(func_800DE004_arg0 *arg0);
+static void func_800E0458(void);
+// Kept external because the asm definition is not visible to the C compiler; a static declaration warns.
+TSPRT *func_800E0214(u32 *arg0, TSPRT *arg1);
 
 /**
  * @brief Store a0 into indexed array and increment the index, inside a critical section.
@@ -1016,7 +1020,7 @@ void func_800DFEE0(s32 arg0, s32 arg1) {
 #ifdef NON_MATCHING
 TSPRT *func_800DFF80(u32 *arg0, TSPRT *arg1, void *arg2, s32 arg3) {
     func_800DFF80_scratch *spad;
-    func_800E0370_arg0 *obj;
+    D_801032A0_Struct *obj;
     BattleCommandArgument *entry;
     s32 x;
     s32 y;
@@ -1033,7 +1037,7 @@ TSPRT *func_800DFF80(u32 *arg0, TSPRT *arg1, void *arg2, s32 arg3) {
         color = 1;
     }
     if (!(entry->flags & BTL_CMD_ARG_EMPTY)) {
-        arg1 = func_800CEE34(arg0, arg1, x, y, obj->unk04(entry->id), color);
+        arg1 = func_800CEE34(arg0, arg1, x, y, obj->unk04.fn(entry->id), color);
     }
     return arg1;
 }
@@ -1044,7 +1048,7 @@ INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object21", func_800DFF80);
 #ifdef NON_MATCHING
 TSPRT *func_800E0084(u32 *arg0, TSPRT *arg1, void *arg2, s32 arg3) {
     func_800E0084_scratch *spad;
-    func_800E0370_arg0 *obj;
+    D_801032A0_Struct *obj;
     BattleCommandArgument *entry;
     s16 spadX;
     s16 spadY;
@@ -1064,7 +1068,7 @@ TSPRT *func_800E0084(u32 *arg0, TSPRT *arg1, void *arg2, s32 arg3) {
         color = 1;
     }
     if (!(entry->flags & BTL_CMD_ARG_EMPTY)) {
-        arg1 = func_800CEE34(arg0, arg1, x, y, obj->unk04(entry->id), color);
+        arg1 = func_800CEE34(arg0, arg1, x, y, obj->unk04.fn(entry->id), color);
         return drawNumber((P_TAG *)arg0, (SPRT *)arg1, (y << 16) | ((spadX + 0x8E) & 0xFFFF), entry->count, 0x64808080, color);
     }
     return arg1;
@@ -1139,7 +1143,7 @@ BattleCommandArgument* func_800E034C(s32 index) {
     return g_battleChars.chars[index].limitBreakArgs;
 }
 
-s32 func_800E0370(func_800E0370_arg0 *arg0, s32 arg1, s32 arg2) {
+s32 func_800E0370(D_801032A0_Struct *arg0, s32 arg1, s32 arg2) {
     BattleCommandArgument *limitBreakArgs;
     D_80103308_Struct *p;
     u32 maxWidth;
@@ -1152,7 +1156,7 @@ s32 func_800E0370(func_800E0370_arg0 *arg0, s32 arg1, s32 arg2) {
     p = &D_80103308;
     // Indexing limitBreakArgs[i] instead of walking the pointer doesn't match.
     for (i = 0; i < arg2; i++, limitBreakArgs++) {
-        width = getFirstLineWidth(arg0->unk04(limitBreakArgs->id));
+        width = getFirstLineWidth(arg0->unk04.fn(limitBreakArgs->id));
         if (maxWidth < width) {
             maxWidth = width;
         }
@@ -1164,8 +1168,41 @@ s32 func_800E0370(func_800E0370_arg0 *arg0, s32 arg1, s32 arg2) {
 }
 
 /** @brief Wrapper for func_800D90B4. */
-void func_800E0458(void) {
+static void func_800E0458(void) {
     func_800D90B4();
 }
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object21", func_800E0478);
+void func_800E0478(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, BattleCommandArgument *(*arg5)(s32)) {
+    D_801032A0_Struct *obj;
+    s32 value;
+
+    obj = &D_801032A0;
+    func_800DA3F0(arg1, arg3, arg2, arg4, 1, arg5);
+    obj->unk16 = arg0;
+    if (arg0 == 0) {
+        obj->unk04.fn = getTempLimitBreakName;
+        obj->unk08 = getTempLimitBreakDesc;
+        obj->unk23 = func_800E0370(obj, arg1, arg4);
+    } else if (arg0 == 1) {
+        obj->unk04.fn = getBlueMagicName;
+        obj->unk08 = getBlueMagicDesc;
+        obj->unk23 = func_800E0370(obj, arg1, arg4);
+    } else if (arg0 == 2) {
+        obj->unk04.fn = getRinoaLimitBreak1Name;
+        obj->unk08 = func_800B0360;
+        obj->unk23 = func_800E0370(obj, arg1, arg4);
+    } else {
+        obj->unk04.fn = getItemName;
+        obj->unk08 = getItemDesc;
+        obj->unk23 = 152;
+    }
+    value = arg4;
+    if (value >= 5) {
+        value = 4;
+    }
+    obj->unk2F = value * 13 + 12;
+    func_800D5C28(2, func_800E0458, func_800E0214, func_800DC0CC);
+    obj->unk2C = 26;
+    obj->unk2E = 152;
+    func_800E0458();
+}
