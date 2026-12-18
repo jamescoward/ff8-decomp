@@ -83,6 +83,7 @@ extern void func_800BFFEC(void);
 extern void func_800C0084(s32 arg0, SVECTOR *arg1, s32 arg2);
 extern void func_800C0154(s32 arg0, SVECTOR *arg1, s32 arg2);
 extern void func_800C0224(s32 arg0, VECTOR *arg1, s32 arg2);
+extern u8 *func_800C22B0(s32 arg0, u32 arg1);
 extern u8 *func_800C2C00(s8 *arg0, u8 *arg1, s32 *arg2, D_800D2130_Struct *arg3, D_800D2290_Struct *arg4, U64 *arg5, s32 arg6, U64 *arg7);
 extern void func_800C3DB0(void (*callback)(void));
 

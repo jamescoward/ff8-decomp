@@ -168,7 +168,9 @@ typedef struct {
     /* 0x0C */ s16 unkC;
     /* 0x0E */ s16 unkE;
     /* 0x10 */ s16 unk10;
-    /* 0x12 */ u8 pad12[0x2E];
+    /* 0x12 */ u8 pad12[0x16];
+    /* 0x28 */ u8 unk28;
+    /* 0x29 */ u8 pad29[0x17];
 } LookupTargetUnk4;
 
 struct D_800E1D58_Struct;
@@ -188,7 +190,8 @@ typedef struct {
     /* 0x1C */ s16 unk1C;
     /* 0x1E */ u8 pad1E[2];
     /* 0x20 */ VECTOR unk20;
-    /* 0x30 */ u8 pad30[0x20];
+    /* 0x30 */ u8 unk30;
+    /* 0x31 */ u8 pad31[0x1F];
     /* 0x50 */ s16 unk50;
     /* 0x52 */ u16 field52;
     /* 0x54 */ POLY_G3 *unk54;
