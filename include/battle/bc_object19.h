@@ -33,4 +33,6 @@ void func_800D8A78(void);
 /** @brief Set bit 13 of the scratchpad control halfword at @c 0x1F8003AE. */
 void func_800D8A94(void);
 
+void func_800D8F54(void);
+
 #endif /* BATTLE_BC_OBJECT19_H */

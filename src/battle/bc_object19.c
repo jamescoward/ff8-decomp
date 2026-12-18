@@ -75,7 +75,7 @@ TSPRT *func_800D6D80(u32 *arg0, TSPRT *arg1);
 static s32 func_800D706C(func_800D706C_arg0 *arg0);
 static void func_800D7110(func_800D7110_arg0 *arg0);
 static void func_800D72C8(void);
-static void func_800D87E8(u32 *arg0, TSPRT *arg1);
+static TSPRT *func_800D87E8(u32 *arg0, TSPRT *arg1);
 static TSPRT *func_800D8D7C(u32 *arg0, TSPRT *arg1);
 static void func_800D6FA8(s32 arg0);
 
@@ -224,8 +224,7 @@ void func_800D6AF4(s32 a0, s32 a1, s32 a2, BattleCommandArgument *(*a3)(s32)) {
     obj = &D_801032A0;
     func_800DA3F0(a0, a1, 3, a2, 1, a3);
     obj->unk23 = func_800D6AEC(a0);
-    // The callback table holds functions with different return types.
-    func_800D5C28(2, func_800D90B4, (void (*)())func_800D69BC, func_800DC0CC);
+    func_800D5C28(2, func_800D90B4, func_800D69BC, func_800DC0CC);
     spad = (func_800D6AF4_scratch *)getScratchAddr(0xE4);
     spad->unk34.half[0] = 26;
     spad->unk34.half[1] = 152;
@@ -239,7 +238,7 @@ void func_800D6AF4(s32 a0, s32 a1, s32 a2, BattleCommandArgument *(*a3)(s32)) {
 TSPRT *func_800D6BAC(u32 *arg0, TSPRT *arg1, void *arg2, s32 arg3) {
     func_800D6BAC_scratch *spad;
     D_801032A0_Struct *obj;
-    D_801032A0_unk00_entry *entry;
+    BattleCommandArgument *entry;
     s16 spadX;
     s32 x;
     s32 y;
@@ -253,15 +252,15 @@ TSPRT *func_800D6BAC(u32 *arg0, TSPRT *arg1, void *arg2, s32 arg3) {
     y = spad->unk36 + 7;
     entry = &obj->unk00(obj->unk1B)[arg3];
     y += arg3 % 4 * 13;
-    count = entry->unk01 - obj->unk34[arg3];
+    count = entry->count - obj->unk34[arg3];
     color = 7;
     if (count <= 0) {
         return arg1;
     }
-    if (entry->unk04 & D_801032A0_UNK00_ENTRY_UNK04_FLAG_2) {
+    if (entry->flags & BTL_CMD_ARG_UNAVAILABLE) {
         color = 0;
     }
-    arg1 = func_800CEE34(arg0, arg1, x, y, getItemName(entry->unk00), color);
+    arg1 = func_800CEE34(arg0, arg1, x, y, getItemName(entry->id), color);
     return drawNumber((P_TAG *)arg0, (SPRT *)arg1, (y << 16) | ((spadX + 0x8A) & 0xFFFF), count, 0x64808080, color);
 }
 #else
@@ -349,8 +348,7 @@ void func_800D6E98(s32 a0, s32 a1, s32 a2, BattleCommandArgument *(*a3)(s32)) {
     D_801032A0_Struct *base = &D_801032A0;
     func_800DA3F0(a0, a1, 4, a2, 1, a3);
     base->unk08 = getItemDesc;
-    // The callback table holds functions with different return types.
-    func_800D5C28(2, func_800D90B4, (void (*)())func_800D6D80, func_800DC0CC);
+    func_800D5C28(2, func_800D90B4, func_800D6D80, func_800DC0CC);
     func_800D90B4();
 }
 
@@ -360,8 +358,7 @@ void func_800D6F10(s32 a0, s32 a1, s32 a2, BattleCommandArgument *(*a3)(s32)) {
 
     func_800DA3F0(a0, a1, 0xD, a2, 2, a3);
     D_801032A0.unk08 = getItemDesc;
-    // The callback table holds functions with different return types.
-    func_800D5C28(2, func_800D90B4, (void (*)())func_800D6D80, func_800DC0CC);
+    func_800D5C28(2, func_800D90B4, func_800D6D80, func_800DC0CC);
     spad = (func_800D6F10_scratch *)getScratchAddr(0xE4);
     spad->unk34.half[0] = 0x1A;
     spad->unk34.half[1] = 0x98;
@@ -619,7 +616,7 @@ INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object19", func_800D8AB0);
 TSPRT *func_800D8B4C(u32 *arg0, TSPRT *arg1, void *arg2, s32 arg3) {
     func_800D8B4C_scratch *spad;
     D_801032A0_Struct *obj;
-    D_801032A0_unk00_entry *entry;
+    BattleCommandArgument *entry;
     u8 *name;
     s32 spadX;
     s32 x;
@@ -633,22 +630,22 @@ TSPRT *func_800D8B4C(u32 *arg0, TSPRT *arg1, void *arg2, s32 arg3) {
     y = spad->unk36 + 7;
     entry = &obj->unk00(obj->unk1B)[arg3];
     y += (arg3 % 4) * 13;
-    if (entry->unk04 & D_801032A0_UNK00_ENTRY_UNK04_FLAG_4) {
+    if (entry->flags & BTL_CMD_ARG_JUNCTIONED) {
         spad->unk46 = 0;
         spad->unk44 = 0xC0;
         arg1 = func_800CEDF8(arg0, arg1, spadX + 0x4D, y);
     }
-    if (entry->unk01 <= 0) {
+    if (entry->count <= 0) {
         return arg1;
     }
     color = 7;
-    if (entry->unk04 & D_801032A0_UNK00_ENTRY_UNK04_FLAG_2) {
+    if (entry->flags & BTL_CMD_ARG_UNAVAILABLE) {
         color = 0;
     }
-    name = getMagicNamePtr(entry->unk00);
+    name = getMagicNamePtr(entry->id);
     arg1 = func_800CEE34(arg0, arg1, x, y, name, color);
     if (color != 0) {
-        arg1 = drawNumberMenuTintDefault((s32)arg0, (s32)arg1, (y << 16) | ((spadX + 0x70) & 0xFFFF), entry->unk01);
+        arg1 = drawNumberMenuTintDefault((s32)arg0, (s32)arg1, (y << 16) | ((spadX + 0x70) & 0xFFFF), entry->count);
     }
     return arg1;
 }
@@ -732,8 +729,7 @@ void func_800D8EAC(s32 a0, s32 a1, s32 a2, s32 a3, BattleCommandArgument *(*a4)(
     func_800D8EAC_scratch *spad;
 
     func_800DA3F0(a0, a1, 2, a2, 1, a4);
-    // The callback table holds functions with different return types.
-    func_800D5C28(2, func_800D90B4, (void (*)())func_800D8D7C, func_800DC0CC);
+    func_800D5C28(2, func_800D90B4, func_800D8D7C, func_800DC0CC);
     spad = (func_800D8EAC_scratch *)getScratchAddr(0xE4);
     spad->unk34.half[0] = 0x1A;
     spad->unk34.half[1] = 0x98;
