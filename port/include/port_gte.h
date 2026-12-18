@@ -43,6 +43,7 @@ void port_gte_ldv3c(u32);
 void port_gte_MulMatrix0(u32, u32, u32);
 void port_gte_mvmva(u32, u32, u32, u32, u32);
 void port_gte_nclip(void);
+void port_gte_ncct(void);
 void port_gte_op0(void);
 void port_gte_op12(void);
 void port_gte_ReadRotMatrix(u32);
@@ -64,6 +65,7 @@ void port_gte_stopz(u32);
 void port_gte_stotz(u32);
 void port_gte_strgb(u32);
 void port_gte_strgb3(u32, u32, u32);
+void port_gte_strgb3_gt3(u32);
 void port_gte_stsv(u32);
 void port_gte_stsxy(u32);
 void port_gte_stsxy3(u32, u32, u32);
@@ -72,6 +74,7 @@ void port_gte_stsxy3_gt3(u32);
 void port_gte_stsxy3c(u32);
 void port_gte_stsz(u32);
 void port_gte_stsz3(u32, u32, u32);
+void port_gte_stsz3c(u32);
 void port_gte_stszotz(u32);
 void port_gte_sttr(u32);
 
@@ -133,6 +136,8 @@ void port_gte_sttr(u32);
 #define gte_mvmva(sf, mx, v, cv, lm) port_gte_mvmva((u32)(sf), (u32)(mx), (u32)(v), (u32)(cv), (u32)(lm))
 #undef gte_nclip
 #define gte_nclip() port_gte_nclip()
+#undef gte_ncct
+#define gte_ncct() port_gte_ncct()
 #undef gte_op0
 #define gte_op0() port_gte_op0()
 #undef gte_op12
@@ -175,6 +180,8 @@ void port_gte_sttr(u32);
 #define gte_strgb(r0) port_gte_strgb((u32)(r0))
 #undef gte_strgb3
 #define gte_strgb3(r0, r1, r2) port_gte_strgb3((u32)(r0), (u32)(r1), (u32)(r2))
+#undef gte_strgb3_gt3
+#define gte_strgb3_gt3(r0) port_gte_strgb3_gt3((u32)(r0))
 #undef gte_stsv
 #define gte_stsv(r0) port_gte_stsv((u32)(r0))
 #undef gte_stsxy
@@ -189,6 +196,8 @@ void port_gte_sttr(u32);
 #define gte_stsxy3c(r0) port_gte_stsxy3c((u32)(r0))
 #undef gte_stsz
 #define gte_stsz(r0) port_gte_stsz((u32)(r0))
+#undef gte_stsz3c
+#define gte_stsz3c(r0) port_gte_stsz3c((u32)(r0))
 #undef gte_stszotz
 #define gte_stszotz(r0) port_gte_stszotz((u32)(r0))
 #undef gte_sttr
