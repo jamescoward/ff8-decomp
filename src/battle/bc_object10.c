@@ -2860,7 +2860,84 @@ s32 func_800B9BF8(func_800BAAC8_entry *arg0) {
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object10", func_800B9BF8);
 #endif
 
+#ifdef NON_MATCHING
+s32 func_800B9F34(func_800BAAC8_entry *arg0) {
+    func_800B9BF8_slot *slot;
+    D_800F05F0_Entry *entry;
+    func_800B4BAC_buffer *buffer;
+    s32 *offset;
+    u8 *dst;
+    s32 i;
+
+    slot = (func_800B9BF8_slot *)&D_800EF2D0[arg0->unkF];
+    switch (arg0->unkD) {
+    case 0:
+        func_800C52D0(D_800E3E24[arg0->unkC][slot->unk81], &func_801A0000);
+        arg0->unkD++;
+        break;
+    case 1:
+        if (D_800F1B90 >= 0) {
+            func_800B9518(FUNC_801A0000_DATA(func_801A0000.unk04[8]), FUNC_801A0000_DATA(func_801A0000.unk04[1]),
+                          ~((D_800F05F0_UNK2_FLAG_1 | D_800F05F0_UNK2_FLAG_2) << (arg0->unkF * 2)) & 0xFFFF);
+            arg0->unkD++;
+        }
+        break;
+    case 2:
+        if (func_801A0000.unk04[8] != func_801A0000.unk04[7]) {
+            func_80014094(FUNC_801A0000_DATA(func_801A0000.unk04[7]), arg0->unkF, 0);
+        }
+        arg0->unkD++;
+        break;
+    case 3:
+        if (sndGetEngineState() != 0) {
+            break;
+        }
+        entry = func_800B91E4();
+        for (i = 0; i < D_800F05F0_COUNT; i++) {
+            if (D_800F05F0[i].unk1 == 1 && D_800F05F0[i].unk0 == arg0->unkC) {
+                entry = &D_800F05F0[i];
+                break;
+            }
+        }
+        entry->unk0 = arg0->unkC;
+        entry->unk1 = 1;
+        entry->unk2 = (D_800F05F0_UNK2_FLAG_1 | D_800F05F0_UNK2_FLAG_2) << (arg0->unkF * 2);
+        slot->unk64 = &entry->unkC.mesh;
+        slot->unk84 = entry;
+        offset = &func_801A0000.unk04[0];
+        buffer = &func_801A0000;
+        dst = D_80170000[arg0->unkF].unk0;
+        func_800B3574(dst, (u8 *)buffer + *offset, buffer->unk04[7] - *offset);
+        entry->unkC.ptr.unkC = dst;
+        dst += buffer->unk04[1] - *offset;
+        entry->unkC.ptr.unk10 = dst;
+        dst += buffer->unk04[2] - buffer->unk04[1];
+        entry->unkC.ptr.unk14 = dst;
+        func_800B9174(dst);
+        dst += buffer->unk04[3] - buffer->unk04[2];
+        entry->unk30 = dst;
+        if (buffer->unk04[4] == buffer->unk04[3]) {
+            entry->unk30 = NULL;
+        }
+        dst += buffer->unk04[4] - buffer->unk04[3];
+        entry->unk2C = dst;
+        dst += buffer->unk04[5] - buffer->unk04[4];
+        entry->unkC.ptr.unk18 = dst;
+        dst += buffer->unk04[6] - buffer->unk04[5];
+        entry->unk28 = dst;
+        func_800B3574(D_800F0860[arg0->unkF].unk20, (u8 *)buffer + buffer->unk04[9],
+                      buffer->unk04[10] - buffer->unk04[9]);
+        D_800F0860[arg0->unkF].unk0.unk008 = D_800F0860[arg0->unkF].unk20;
+        if (buffer->unk04[10] == buffer->unk04[9]) {
+            D_800F0860[arg0->unkF].unk0.unk008 = NULL;
+        }
+        return 2;
+    }
+    return 0;
+}
+#else
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object10", func_800B9F34);
+#endif
 
 #ifdef NON_MATCHING
 s32 func_800BA2D0(func_800BAAC8_entry *arg0) {
