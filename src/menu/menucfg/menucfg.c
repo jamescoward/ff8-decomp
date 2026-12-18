@@ -7,6 +7,9 @@
 #include "input/gamepad.h"
 #include "psxsdk/libgte.h"
 #include "gamestate.h"
+#include "btl_anim.h"
+#include "btl_anim_packet.h"
+#include "ui/text.h"
 
 /** One row of the config table @c D_801E7094: an option id and its state. */
 typedef struct {
@@ -24,7 +27,8 @@ typedef struct {
     option is offered: @c flag_2D is cleared when no battle animation is running,
     @c flag_2E when the analog-axis probe reports no pad. */
 typedef struct {
-    /** 0x00 */ u8 unk00[0x24];
+    /** 0x00 */ u8 unk00[0x20];
+    /** 0x20 */ u8 *unk20;
     /** 0x24 */ s16 unk24;
     /** 0x26 */ s16 unk26;
     /** 0x28 */ u8 unk28;
@@ -65,7 +69,7 @@ static void func_801E58EC(s32 a0, s32 a1);
 static void func_801E5918(s32 a0, s32 a1, s32 a2);
 static u8  *func_801E59A0(s32 a0);
 static u8  *func_801E59CC(s32 a0);
-static void * func_801E61A0(u8 *text, s32 data, s32 value, s32 x, s32 y);
+static void * func_801E61A0(u8 *text, void *data, void *value, s32 x, s32 y);
 static void * func_801E6438(CfgContext *a0, void *a1, void *a2, s32 a3, s32 arg4);
 static void * func_801E6538(CfgContext *a0, void *a1, void *a2, s32 a3, s32 arg4);
 static void * func_801E67A8(CfgContext *a0, void *a1, void *a2, s32 a3, s32 arg4);
@@ -73,6 +77,7 @@ static void * func_801E6804(CfgContext *a0, void *a1, void *a2, s32 a3, s32 arg4
 static void * func_801E68E4(CfgContext *a0, void *a1, void *a2, s32 a3, s32 arg4);
 // Only this file calls these. Declared static, they would warn as used but never defined while their bodies are INCLUDE_ASM.
 void func_801E59F8(CfgContext *arg0);
+void * func_801E698C(CfgContext *arg0, void *arg1, void *arg2, s32 arg3, s32 arg4);
 s32 func_801E6D34(CfgContext *arg0, void *ot, void *prim);
 
 /** @brief Config menu entry point — delegates to func_801F798C. */
@@ -200,7 +205,7 @@ INCLUDE_ASM("asm/ovl/menucfg/nonmatchings/menucfg", func_801E59F8);
  * @param x X position of the panel.
  * @param y Y position of the panel.
  */
-static void * func_801E61A0(u8 *text, s32 data, s32 value, s32 x, s32 y)
+static void * func_801E61A0(u8 *text, void *data, void *value, s32 x, s32 y)
 {
     MenuDisplayConfig *s = &g_menuDisplayCfg;
     s32 xoff = x + 10;
@@ -208,7 +213,8 @@ static void * func_801E61A0(u8 *text, s32 data, s32 value, s32 x, s32 y)
 
     if (text != NULL)
     {
-        value = func_801F0FEC(data, value, xoff, yoff, text, 7);
+        // func_801F0FEC returns the display list pointer as u32, and giving it its pointer type breaks menumain's match
+        value = (void *)func_801F0FEC(data, value, xoff, yoff, text, 7);
     }
 
     s->iconType = 0x55;
@@ -270,7 +276,29 @@ static void * func_801E68E4(CfgContext *a0, void *a1, void *a2, s32 a3, s32 arg4
 
 INCLUDE_ASM("asm/ovl/menucfg/nonmatchings/menucfg", func_801E698C);
 
-INCLUDE_ASM("asm/ovl/menucfg/nonmatchings/menucfg", func_801E6D34);
+s32 func_801E6D34(CfgContext *arg0, void *ot, void *prim) {
+    void *result;
+    s32 pkt;
+    s32 scaled;
+    s32 y; // the compiled code only matches the original when each y position goes through this variable
+
+    func_801F1AFC();
+    setMenuBrightness(arg0->unk24);
+    pkt = getDisplayListHead();
+    if (arg0->unk26 < ONE) {
+        scaled = D_801FA3C8[arg0->unk26 / 64];
+        scaled = scaled * 150 / ONE;
+        prim = func_801E68E4(arg0, ot, prim, scaled + 75, 0);
+    }
+    y = 31;
+    prim = func_801E698C(arg0, ot, prim, 24, y);
+    y = 6;
+    result = func_801E61A0(arg0->unk20, ot, prim, 24, y);
+    func_801F1B10();
+    storeGpuPacket(pkt);
+    // The menu task driver keeps the packet cursor in an s32.
+    return (s32)result;
+}
 
 void func_801E6E58(void) {
     CfgContext *ctx;
