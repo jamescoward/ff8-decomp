@@ -106,6 +106,7 @@ s32 func_801F21D0(s32);
 void func_801F21FC(s32 charId, s32 statusFlags);
 s32 func_801F2238(s32);
 s32 func_801F2240(s32);
+void func_801F22A8(void);
 s32 menumain_getPartyMemberMask(void);
 s32 func_801F22F4(void);
 u16 func_801F2370(void);

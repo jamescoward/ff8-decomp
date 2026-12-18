@@ -19,6 +19,9 @@ extern BattleCharData D_801E9548; // past the end of the overlay image, so a def
 
 #define MENU_UNK_35 0x35
 
+#define FUNC_801E7584_ARG0_UNK38_2 2
+#define FUNC_801E7584_ARG0_UNK38_3 3
+
 #define FUNC_801E5800_GRID_X 202
 #define FUNC_801E5800_GRID_Y 66
 #define FUNC_801E5800_GRID_COLUMNS 4
@@ -244,7 +247,49 @@ void func_801E5DE4(s32 a0, s32 a1) {
     func_801F5440();
 }
 
-INCLUDE_ASM("asm/ovl/menupty/nonmatchings/menupty", func_801E5E0C);
+void func_801E5E0C(func_801E7584_arg0 *arg0) {
+    u8 members[PARTY_SLOT_COUNT];
+    u32 mask;
+    s32 count;
+    s32 i;
+    s32 j;
+    s32 member;
+
+    mask = 0;
+    for (i = 0; i < PARTY_SLOT_COUNT; i++) {
+        member = arg0->unk44[i];
+        g_gameState.mainData.party.partyMembers[i] = member;
+        if (member != PARTY_SLOT_EMPTY) {
+            mask |= 1 << member;
+        }
+    }
+    for (i = 0; i < PARTY_SLOT_COUNT; i++) {
+        member = g_gameState.battleParty[i];
+        if (member != PARTY_SLOT_EMPTY && !((arg0->unk28 >> member) & 1)) {
+            g_gameState.battleParty[i] = PARTY_SLOT_EMPTY;
+        }
+    }
+    mask &= ~arg0->unk28;
+    count = 0;
+    for (i = 0; i < PARTY_SLOT_COUNT; i++) {
+        member = arg0->unk44[i];
+        if (member != PARTY_SLOT_EMPTY && (mask & (1 << member))) {
+            members[count++] = member;
+        }
+    }
+    for (i = 0, j = 0; i < PARTY_SLOT_COUNT; i++) {
+        if (g_gameState.battleParty[i] == PARTY_SLOT_EMPTY) {
+            if (j == count) {
+                break;
+            }
+            g_gameState.battleParty[i] = members[j++];
+        }
+    }
+    if (D_801E9540 == 0 && arg0->unk38 == FUNC_801E7584_ARG0_UNK38_3) {
+        SetModeBit0();
+    }
+    func_801F22A8();
+}
 
 static void func_801E5F94(func_801E7584_arg0 *arg0, s32 arg1, s32 arg2) {
     u16 inputRepeat;
@@ -540,7 +585,7 @@ static void func_801E5F94(func_801E7584_arg0 *arg0, s32 arg1, s32 arg2) {
         arg0->unk26 -= 0x100;
         if (arg0->unk26 <= 0) {
             arg0->unk26 = 0;
-            if (arg0->unk38 == 3) {
+            if (arg0->unk38 == FUNC_801E7584_ARG0_UNK38_3) {
                 func_801E5E0C(arg0);
                 recalcPartyStats();
             }
@@ -689,10 +734,10 @@ void func_801E7584(u8 *arg0) {
         s0->unk24 = func_80036EC0();
         if ((func_801EFFD4() & D_801FA27B_FLAG_UNK2) || D_801E9540 != 0 ||
             func_801EFFB8() == MENU_PARTY_EXCHANGE) {
-            s0->unk38 = 3;
+            s0->unk38 = FUNC_801E7584_ARG0_UNK38_3;
             s0->unk40 = 0;
         } else {
-            s0->unk38 = 2;
+            s0->unk38 = FUNC_801E7584_ARG0_UNK38_2;
             s0->unk40 = 1;
         }
         s0->unk28 = func_801E74DC(s0->unk24);

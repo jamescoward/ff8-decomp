@@ -129,7 +129,6 @@ static MenuTask *func_801F1850(MenuTickCallback, MenuDrawCallback);
 static void func_801F1924(void);
 static s32 func_801F1A40(s32);
 static void func_801F1E88(MainMenuCtx *s, s32 arg1, s32 arg2);
-static void func_801F22A8(void);
 
 #define gte_ldfcdir_uniform( x ) __asm__ volatile (       \
     "ctc2   %0, $21;"                                     \
@@ -1563,7 +1562,7 @@ s32 menumain_getPartyMemberMask(void) {
  * Iterates 3 active party slots at g_gameState + 0xAF4, sets a bit
  * for each valid (non-0xFF) member ID. Stores result in g_menumain_partyMemberMask.
  */
-static void func_801F22A8(void) {
+void func_801F22A8(void) {
     s32 result = 0;
     s32 i;
     REGALLOC_BARRIER(result);
