@@ -38,6 +38,7 @@ void func_801E6940(MagicMenuCtx *ctx, s32 a1, s32 row);
 s32 func_801E6DD0(s32 charIdx, s32 spellId, s32 targetMask);
 s32 func_801E6B8C(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 u8 *func_801E6F54(s32 arg0, s32 arg1, s32 arg2);
+static void *func_801EB0F4(MagicMenuCtx *ctx, void *ot, void *prim, s32 x, s32 y);
 
 /**
  * @brief Format a string with escape sequence substitution.
@@ -2982,7 +2983,18 @@ dispatch:
 
 INCLUDE_ASM("asm/ovl/menumgc/nonmatchings/menumgc", func_801EAF50);
 
-INCLUDE_ASM("asm/ovl/menumgc/nonmatchings/menumgc", func_801EB0F4);
+static void *func_801EB0F4(MagicMenuCtx *ctx, void *ot, void *prim, s32 x, s32 y) {
+    u8 mask = ctx->commandMask;
+
+    prim = func_801F5A38(ot, prim, x + 26, y + 6, 8, D_801EC814, mask);
+    g_menuDisplayCfg.iconType = 0;
+    g_menuDisplayCfg.iconSubType = 0;
+    g_menuDisplayCfg.windowBackgroundRect.x = x;
+    g_menuDisplayCfg.windowBackgroundRect.y = y;
+    g_menuDisplayCfg.windowBackgroundRect.w = 244;
+    g_menuDisplayCfg.windowBackgroundRect.h = 18;
+    return DrawMenuWindow(ot, prim, ONE, g_menuTint[MENU_TINT_NORMAL]);
+}
 
 /**
  * @brief Render a list item with name lookup and positioned text.
