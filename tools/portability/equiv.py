@@ -23,7 +23,9 @@ numbers, some pointer-like, some random), except the code and rodata of the bina
 binaries loaded under it, which read as the real image. External calls return values derived from
 the trial's seed, the call number, target and arguments, and clobber the caller-saved registers.
 GTE commands set their output registers to a hash of the whole GTE register file, so the same
-inputs give the same outputs in both versions; the GTE's maths isn't modelled.
+inputs give the same outputs in both versions; the GTE's maths isn't modelled. A command changes
+only the registers it writes on the hardware where GTE_WRITES lists it (NCCT), and every output
+register otherwise.
 
 In battle and the effect overlays, $gp starts at 0x1F800390, the scratchpad address battle
 threads point it at, so `$gp`-relative asm and `getScratchAddr(0xE4)` C reach the same memory.
@@ -241,6 +243,12 @@ def s32(v):
 
 
 GTE_OUT = set(range(7, 28)) - {6}
+# Commands whose outputs are modelled one by one, by funct: the rest set every register in GTE_OUT.
+# NCCT runs NCCS on V0-V2: IR1-IR3, the colour FIFO RGB0-RGB2 and MAC1-MAC3 change, and SXY, SZ,
+# OTZ, IR0 and MAC0 keep what they held.
+GTE_WRITES = {
+    0x3F: {9, 10, 11, 20, 21, 22, 25, 26, 27},
+}
 
 
 class Cpu:
@@ -274,17 +282,21 @@ class Cpu:
     def gte_cmd(self, word):
         self.gtelog.append((word, tuple(self.g)))
         h = hashlib.shake_256(struct.pack("<I64I", word, *self.g)).digest(128)
+        out = GTE_WRITES.get(word & 0x3F, GTE_OUT)
         for i, reg in enumerate(sorted(GTE_OUT)):
-            self.g[reg] = struct.unpack_from("<I", h, i * 4)[0]
+            if reg in out:
+                self.g[reg] = struct.unpack_from("<I", h, i * 4)[0]
         self.g[63] = struct.unpack_from("<I", h, 124)[0]
         # The hardware's register widths, so that depths land in an ordering table and code that tests them
         # takes both ways: OTZ and SZ0-SZ3 are u16, IR0-IR3 s16, LZCR 0-32; MAC0 is 0 one time in eight.
         for reg in (7, 16, 17, 18, 19):
-            self.g[reg] &= 0xFFFF
+            if reg in out:
+                self.g[reg] &= 0xFFFF
         for reg in (8, 9, 10, 11):
-            self.g[reg] = sx16(self.g[reg]) & MASK
+            if reg in out:
+                self.g[reg] = sx16(self.g[reg]) & MASK
         self.g[31] %= 33
-        if self.g[63] % 8 == 0:
+        if 24 in out and self.g[63] % 8 == 0:
             self.g[24] = 0
 
     def external(self, target):
