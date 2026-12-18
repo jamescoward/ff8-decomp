@@ -6,6 +6,7 @@
 #include "menumain3.h"
 #include "menu_tint.h"
 #include "menusav.h"
+#include "numstr.h"
 #include "memlayout.h"
 #include "gamestate.h"
 #include "overlay.h"
@@ -410,7 +411,7 @@ s32 func_801E5DC4(s32, s32, s32, s32, s32);
 s32 func_801E5E30(s32, s32, s32, s32, s32);
 s32 func_801E5EE0(s32, s32, s32, s32, s32);
 s32 func_801E6060(s32, s32, s32, s32, s32);
-s32 func_801E613C(s32, s32, s32, s32, s32);
+static s32 func_801E613C(s32, s32, s32, s32, s32);
 s32 func_801E653C(SaveMenuCtx *, s32, s32);
 s32 func_801E6754(SaveMenuCtx *, s32, s32);
 s32 func_801E6918(s32, s32, u16);
@@ -2380,7 +2381,18 @@ INCLUDE_ASM("asm/ovl/menusav/nonmatchings/menusav", func_801E5EE0); /* 0x180 */
 
 INCLUDE_ASM("asm/ovl/menusav/nonmatchings/menusav", func_801E6060); /* 0xDC */
 
-INCLUDE_ASM("asm/ovl/menusav/nonmatchings/menusav", func_801E613C); /* 0x84 */
+static s32 func_801E613C(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
+    u8 buffer[16];
+    s32 x;
+
+    x = arg2 + 3;
+    intToDecStringShort(arg4 + 1, &buffer[0], ICON_BIG_DIGIT_0);
+    // The first two arguments are pointers that func_801F0884 takes and returns, but with
+    // pointer types gcc gives arg0 and arg1 each other's saved registers, so the match needs
+    // integers here. Returning through arg1 is needed for the match as well.
+    arg1 = (s32)func_801F0884((void *)arg0, (void *)arg1, (arg3 << 16) | (x & 0xFFFF), &buffer[3], g_menuTint[MENU_TINT_NORMAL]);
+    return arg1;
+}
 
 /**
  * @brief Build a parameter struct on the stack and call func_8002B898.
