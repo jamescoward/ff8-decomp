@@ -38,6 +38,12 @@
 #define FUNC_801EB458_SPLIT_THRESHOLD 165 // a random byte at or above this splits the value randomly
 #define FUNC_801EB458_SCALE_BASE 128 // the value is scaled by 128 to 255 out of 256
 
+// Message control code whose argument byte selects a name to insert.
+#define MSG_CTRL_UNK_03 3
+#define MSG_CTRL_03_UNK_30 0x30
+#define MSG_CTRL_03_UNK_34 0x34
+#define MSG_CTRL_03_UNK_40 0x40
+
 extern u8 g_chocoboWorldChanged;
 extern u8 D_801EC300;
 extern u8 D_801EC301;
@@ -2397,7 +2403,66 @@ s32 func_801E5E30(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     return arg1;
 }
 
-INCLUDE_ASM("asm/ovl/menusav/nonmatchings/menusav", func_801E5EE0); /* 0x180 */
+s32 func_801E5EE0(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
+    SaveBlockHeader *header;
+    u8 buf[256];
+    u8 decoded[256];
+    u8 *squallName;
+    u8 *rinoaName;
+    u8 *angeloName;
+    u8 *src;
+    u8 *dst;
+    s32 c;
+    s32 x;
+    s32 y;
+    void *ot;
+    void *prim;
+
+    dst = buf;
+    header = GetSaveBlockHeader(arg4);
+    squallName = header->squallName;
+    rinoaName = header->rinoaName;
+    angeloName = header->angeloName;
+    x = arg2 + 136;
+    y = arg3 + 37;
+    src = func_801F6324(header->locationId);
+    while (1) {
+        c = *src++;
+        if (c == MSG_END) {
+            break;
+        }
+        if (c == MSG_CTRL_UNK_03) {
+            c = *src++;
+            switch (c) {
+            case MSG_CTRL_03_UNK_30:
+                copyString(dst, squallName);
+                dst += btlStrlen(squallName);
+                break;
+            case MSG_CTRL_03_UNK_34:
+                copyString(dst, rinoaName);
+                dst += btlStrlen(rinoaName);
+                break;
+            case MSG_CTRL_03_UNK_40:
+                copyString(dst, angeloName);
+                dst += btlStrlen(angeloName);
+                break;
+            default:
+                *dst++ = MSG_CTRL_UNK_03;
+                *dst++ = c;
+                break;
+            }
+        } else {
+            *dst++ = c;
+        }
+    }
+    *dst = 0;
+    decodeMessage(buf, decoded, -1);
+    // The save menu keeps its ordering table and display list cursor in integers.
+    ot = (void *)arg0;
+    prim = (void *)arg1;
+    arg1 = func_801F0FEC(ot, prim, x, y, decoded, DIALOG_COLOR_WHITE);
+    return arg1;
+}
 
 s32 func_801E6060(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     SaveBlockHeader *header;
