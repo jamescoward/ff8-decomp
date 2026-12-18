@@ -68,5 +68,7 @@ extern void func_800AC2B8(void);
 extern void func_800AB540(s32 screenX, s32 screenY, s32 mode);
 extern void func_800ABC98(void);
 extern void func_800ABD54(void);
+extern s32 func_800AC370(s32 idx, s32 divisor, s32 use_alt);
+extern s32 func_800AC3EC(s32 idx, s32 divisor, s32 use_alt);
 
 #endif /* WORLD_WE_OBJECT5_H */

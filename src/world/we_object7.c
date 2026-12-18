@@ -791,7 +791,87 @@ INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object7", func_800B7530);
 
 INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object7", func_800B76F8);
 
+#ifdef NON_MATCHING
+s32 func_800B7C70(void) {
+    s16 view[3];
+    s32 *timer;
+    s32 value;
+    s32 clamped;
+    s32 delta;
+    s32 result;
+    s32 i;
+    s32 mode;
+
+    mode = D_800D226C->unk6C.bytes.unk6C;
+    result = 0;
+    if (D_800C4D2C < 0) {
+        D_800C4D2C = 0x137;
+        D_800DCB48 = 0;
+        D_800DCB4C = (D_800C97F4 - D_800C9870.word) / 60;
+        D_800DCB50 = (func_8009FF0C(0x80, mode) - D_800C9730) / 60;
+        D_800DCB52 = (func_800A009C(0x80, mode) - D_800C4D30) / 60;
+        D_800DCB54.unk0 = getAngleDelta(func_800A0000(0x80, mode, D_800C97F4), D_800D2390.tail.vx) / 60;
+        func_8009FF70(0x80, mode, view);
+        D_800DCB54.unk2 = (view[2] - D_800D2390.head.vz) / 60;
+        for (i = 0; i < 5; i++) {
+            D_800DCB58[i] = func_800AC370(i, 60, 0);
+        }
+        for (i = 0; i < 4; i++) {
+            D_800DCB68[i] = func_800AC3EC(i, 60, 0);
+        }
+        D_800C4D40 = 0;
+        D_800C4D44 = 16;
+        D_800C4D2C ^= D_800C4D2C_FLAG_4;
+        delta = getAngleDelta(D_800DBFB8[D_800C5C24].vec.vy, D_800D239A);
+        if (delta > 0) {
+            D_800DCB4E = ABS(delta) / 60;
+        } else {
+            D_800DCB4E = -ABS(delta) / 60;
+        }
+        D_800C4D58 = 0;
+    }
+    D_800D2390.tail.vy += D_800DCB4E;
+    timer = &D_800C4D58;
+    value = *timer + 8;
+    *timer = value;
+    if (value >= 0) {
+        if (value < 320) {
+            clamped = value;
+        } else {
+            clamped = 319;
+        }
+    } else {
+        clamped = 0;
+    }
+    *timer = clamped;
+    D_800C9730 += D_800DCB50;
+    D_800D2390.tail.vx += D_800DCB54.unk0;
+    D_800D2390.head.vz += D_800DCB54.unk2;
+    D_800C4D30 += D_800DCB52;
+    D_800DBFB8[D_800C5C24].position.vy += D_800DCB4C;
+    for (i = 0; i < 5; i++) {
+        D_800C53B8[i] += D_800DCB58[i];
+    }
+    for (i = 0; i < 4; i++) {
+        D_800C53EC[i] += D_800DCB68[i];
+    }
+    D_800DCB48++;
+    if (D_800DCB48 >= 61) {
+        result = 1;
+        D_800C4D2C = 0;
+        D_800D23D8[0] = 0;
+        D_800C5C04 = 0;
+        D_800C4D58 = 0;
+    }
+    func_800B3FD4_1(&D_800C9868, &D_800DBFB8[D_800C5C24].position);
+    worldPosToCell(&D_800DBFB8[D_800C5C24].position, D_800C9770);
+    D_800C9770[1] = D_800DBFB8[D_800C5C24].vec;
+    SetGeomScreen(D_800C9730);
+    return result;
+}
+#else
 INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object7", func_800B7C70);
+#endif
 
 s32 func_800B816C(void) {
     s32 *timer;

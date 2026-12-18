@@ -201,6 +201,7 @@ typedef struct {
 } D_800D2290_Struct;
 
 /* world globals (we_object7) */
+#define D_800C4D2C_FLAG_4 0x4
 #define D_800C4D2C_FLAG_80000000 0x80000000
 extern s32 D_800C4D2C;
 extern s32 D_800C4D40;

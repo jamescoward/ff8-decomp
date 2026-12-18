@@ -973,12 +973,6 @@ void func_8009F6EC(void) {
 #undef MAP_COMMON_30
 #undef MAP_COMMON_3032
 
-/* Per-map view helpers, defined later in this file. */
-s32  func_8009FF0C(s32 mapId, s32 mode);
-s32  func_800A009C(s32 mapId, s32 mode);
-void func_8009FF70(s32 mapId, s32 mode, u16 *out);
-s32  func_800A0000(s32 mapId, s32 mode, s32 scroll);
-
 /**
  * @brief Set up the world-map camera projection and per-map view parameters.
  *
@@ -1005,7 +999,7 @@ void setupWorldMapView(VECTOR *pos, WorldView *proj, WorldView *view) {
 
     D_800C9730 = func_8009FF0C(D_800C4D38, D_800C4D3C);
     D_800C4D30 = func_800A009C(D_800C4D38, D_800C4D3C);
-    func_8009FF70(D_800C4D38, D_800C4D3C, (u16 *)view);
+    func_8009FF70(D_800C4D38, D_800C4D3C, (s16 *)view);
     view->scroll = func_800A0000(D_800C4D38, D_800C4D3C, proj->unk02);
     view->flag   = 0;
     proj->flag   = 0;
@@ -1109,7 +1103,7 @@ s32 func_8009FF0C(s32 mapId, s32 mode) {
  * @param mode   Unused at this call site (kept for ABI; sibling reads it).
  * @param out    Destination halfword triple — receives @c src[0..2].
  */
-void func_8009FF70(s32 mapId, s32 mode, u16 *out) {
+void func_8009FF70(s32 mapId, s32 mode, s16 *out) {
     u16 *src;
     int new_var;
 

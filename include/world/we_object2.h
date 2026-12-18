@@ -57,6 +57,10 @@ extern s32  func_800BD380(s16 *outLow, s16 *outHigh);
 extern s32  func_800BD2A0(s16 *outLow, s16 *outHigh);
 extern s32  func_800BD460(s16 *outLow, s16 *outHigh);
 extern s32  func_800A017C(SVECTOR *v);
+extern s32 func_8009FF0C(s32 mapId, s32 mode);
+extern s32 func_800A009C(s32 mapId, s32 mode);
+extern void func_8009FF70(s32 mapId, s32 mode, s16 *out);
+extern s32 func_800A0000(s32 mapId, s32 mode, s32 scroll);
 
 /* Shared world helper: copies @p pos's low-16-bit angle triple into @p out and
  * returns a 128x96 grid-cell index derived from its X/Z world coords. */
