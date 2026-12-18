@@ -865,7 +865,40 @@ void func_800B7240(s32 v) {
     }
 }
 
-INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object7", func_800B73A4);
+void func_800B73A4(ActorRecord *arg0) {
+    SVECTOR diff;
+    VECTOR sq;
+    VECTOR *pts;
+    TrackEntry *entry;
+    s32 idx;
+    s32 dist;
+    s32 i;
+    s8 mode;
+
+    pts = arg0->unk0C;
+    mode = arg0->flag1E;
+    entry = arg0->unk18;
+    // Walking a pointer instead of indexing arg0->unk18 is needed for the match.
+    for (i = 0; i < arg0->unk02; i++, entry++) {
+        if (mode == 1) {
+            idx = entry->unk28;
+        } else {
+            idx = (arg0->unk01 - 1) - entry->unk28;
+        }
+        diff.vx = pts[idx + mode].vx - pts[idx].vx;
+        diff.vy = pts[idx + mode].vy - pts[idx].vy;
+        diff.vz = pts[idx + mode].vz - pts[idx].vz;
+        gte_ldsv(&diff);
+        gte_SQR(0);
+        gte_stlvnl(&sq);
+        dist = SquareRoot0(sq.vx + sq.vy + sq.vz) - entry->unk20;
+        entry->unk24 = dist;
+        entry->unk20 = dist;
+        entry->unk28 = entry->unk2A = arg0->unk01 - entry->unk28 - 2;
+        arg0->unk1F = arg0->unk00 - arg0->unk1F;
+    }
+    arg0->flag1E = -arg0->flag1E;
+}
 
 INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object7", func_800B7530);
 
