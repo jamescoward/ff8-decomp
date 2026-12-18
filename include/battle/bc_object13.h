@@ -51,4 +51,6 @@ void func_800C3B6C(void);
 
 void func_800C3568(struct BattleEffectSlot *arg0, u8 arg1, SVECTOR *arg2, s32 arg3);
 
+extern u8 D_800F1B7C;
+
 #endif /* BATTLE_BC_OBJECT13_H */

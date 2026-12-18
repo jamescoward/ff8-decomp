@@ -22,6 +22,15 @@ s32 func_800CBEAC(ParticleEntry *arg0);
  */
 extern s32 func_800CBC68(BattleEffectPrim *prim, u32 *ot, s32 mode, s32 head);
 
+s32 func_800CA078(BattleEffectPrim *arg0, u32 *arg1, s32 arg2, s32 arg3);
+s32 func_800CA344(BattleEffectPrim *arg0, u32 *arg1, s32 arg2, s32 arg3);
+s32 func_800CA668(BattleEffectPrim *arg0, u32 *arg1, s32 arg2, s32 arg3);
+s32 func_800CA9F0(BattleEffectPrim *arg0, u32 *arg1, s32 arg2, s32 arg3);
+s32 func_800CADD4(BattleEffectPrim *arg0, u32 *arg1, s32 arg2, s32 arg3);
+s32 func_800CB0DC(BattleEffectPrim *arg0, u32 *arg1, s32 arg2, s32 arg3);
+s32 func_800CB464(BattleEffectPrim *arg0, u32 *arg1, s32 arg2, s32 arg3);
+s32 func_800CB820(BattleEffectPrim *arg0, u32 *arg1, s32 arg2, s32 arg3);
+
 /** @brief Per-frame step installed on the particle tasks. */
 extern void func_800CE158(s32 arg0);
 

@@ -37,6 +37,7 @@ typedef struct {
 } D_800F1698_Struct;
 
 #define D_800F1698_UNK1_FLAG_1 0x1
+#define D_800F1698_UNK1_FLAG_2 0x2
 
 typedef struct {
     /** 0x0 */ s16 unk0;

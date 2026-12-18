@@ -20,6 +20,8 @@
 #include "input/vibration.h"
 #include "snd_sfx.h"
 #include "ui/text.h"
+#include "ui/window.h"
+#include "numstr.h"
 #include "btl_anim.h"
 #include "btl_anim_packet.h"
 #include "battle_results/number.h"
@@ -43,6 +45,7 @@ TSPRT *func_800DF4E4(u32 *arg0, TSPRT *arg1);
 void func_800DF718(void);
 void func_800DF9A4(void);
 TSPRT *func_800DFCD0(u32 *arg0, TSPRT *arg1);
+TSPRT *func_800DE410(u32 *arg0, TSPRT *arg1, s32 arg2, s32 arg3);
 TSPRT *func_800E0084(u32 *arg0, TSPRT *arg1, void *arg2, s32 arg3);
 
 typedef struct {
@@ -55,7 +58,7 @@ typedef struct {
     /** 0x0A */ u8 unkA;
     /** 0x0B */ u8 unkB;
     /** 0x0C */ u8 unkC;
-    /** 0x0D */ u8 unkD;
+    /** 0x0D */ s8 unkD;
     /** 0x0E */ u8 unkE[3];
 } D_80103568_Struct;
 
@@ -274,6 +277,41 @@ typedef struct {
     /** 0x44 */ s16 unk44;
     /** 0x46 */ s16 unk46;
 } func_800DFCD0_scratch;
+
+typedef struct {
+    /** 0x00 */ u32 unk0;
+    /** 0x04 */ u8 pad04[0x28];
+    /** 0x2C */ u8 unk2C;
+    /** 0x2D */ u8 pad2D[0x17];
+    /** 0x44 */ s16 unk44;
+    /** 0x46 */ s16 unk46;
+} func_800DE550_scratch;
+
+typedef struct {
+    /** 0x00 */ u32 unk0;
+    /** 0x04 */ s16 unk4;
+    /** 0x06 */ s16 unk6;
+    /** 0x08 */ u32 unk8;
+    /** 0x0C */ u32 unkC;
+    /** 0x10 */ u8 pad10[0x13];
+    /** 0x23 */ u8 unk23;
+    /** 0x24 */ u8 pad24[4];
+    /** 0x28 */ u8 unk28;
+    /** 0x29 */ u8 unk29;
+    /** 0x2A */ u8 pad2A[5];
+    /** 0x2F */ u8 unk2F;
+    /** 0x30 */ u16 unk30;
+    /** 0x32 */ s16 unk32;
+    /** 0x34 */ RECT unk34;
+    /** 0x3C */ RECT unk3C;
+} func_800DED4C_scratch;
+
+typedef struct {
+    /** 0x00 */ u8 pad00[0x1E];
+    /** 0x1E */ u16 unk1E;
+    /** 0x20 */ u8 pad20;
+    /** 0x21 */ u8 unk21;
+} func_800DF9A4_scratch;
 
 static void func_800DDF98(func_800DDF98_arg0 *arg0);
 static TILE *func_800DD80C(u32 *arg0, TILE *arg1, u16 *arg2);
@@ -731,7 +769,44 @@ INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object21", func_800DE0C0);
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object21", func_800DE410);
 
+#ifdef NON_MATCHING
+static TSPRT *func_800DE550(u32 *arg0, u32 *arg1, TSPRT *arg2, s32 arg3) {
+    func_800DE550_scratch *spad;
+    void *prim;
+    s32 firstValue;
+    s32 secondValue;
+    s32 remainder;
+    u8 buf[8];
+
+    spad = (func_800DE550_scratch *)getScratchAddr(0xE4);
+    spad->unk46 = 0;
+    spad->unk44 = 0x6F;
+    prim = func_800CEDF8(arg0, arg2, 0xFF, 0xAF);
+    firstValue = arg3 / 60;
+    remainder = arg3 % 60;
+    secondValue = remainder * 100 / 60;
+    if (firstValue < 3 && (spad->unk2C & 1) != 0) {
+        spad->unk0 = 0x64404040;
+    }
+    intToDecStringShort(firstValue, buf, 0x38);
+    spad->unk46 = 0;
+    spad->unk44 = buf[3];
+    prim = func_800DE410(arg0, prim, 0x103, 0xBA);
+    spad->unk44 = buf[4];
+    prim = func_800DE410(arg0, prim, 0x113, 0xBA);
+    intToDecStringShort(secondValue, buf, 0x38);
+    spad->unk44 = buf[3];
+    prim = func_800CEDF8(arg0, prim, 0x124, 0xC4);
+    spad->unk44 = buf[4];
+    prim = func_800CEDF8(arg0, prim, 0x12C, 0xC4);
+    spad->unk46 = 0;
+    prim = func_800CF4F4(arg1, prim, 0x24, 0x3C);
+    spad->unk0 = 0x64808080;
+    return prim;
+}
+#else
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object21", func_800DE550);
+#endif
 
 #ifdef NON_MATCHING
 TSPRT *func_800DE6FC(u32 *arg0, TSPRT *arg1) {
@@ -881,7 +956,118 @@ TSPRT *func_800DEC6C(u32 *arg0, TSPRT *arg1, s32 arg2, s32 arg3) {
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object21", func_800DEC6C);
 #endif
 
+#ifdef NON_MATCHING
+TSPRT *func_800DED4C(u32 *arg0, TSPRT *arg1, void *arg2, TSPRT *(*arg3)(u32 *, TSPRT *, void *, s32), TSPRT *(*arg4)()) {
+    func_800DED4C_scratch *spad;
+    TSPRT *prim;
+    DR_AREA *area;
+    RECT rect;
+    s32 sides;
+    s32 shift;
+    s32 alpha;
+    s32 x;
+    s32 left;
+    s32 right;
+    s32 frame;
+    s32 i;
+    s32 t;
+    TSPRT *(*drawFn)();
+
+    spad = (func_800DED4C_scratch *)getScratchAddr(0xE4);
+    drawFn = arg4;
+    prim = arg1;
+    shift = 0;
+    sides = 0;
+    t = spad->unk32;
+    alpha = spad->unk30;
+    x = spad->unk34.x;
+    if (alpha == 0) {
+        return prim;
+    }
+    if (alpha < 0x1000) {
+        prim = func_800CF2D0(arg0, prim);
+    }
+    if (t != 0) {
+        area = (DR_AREA *)prim;
+        setlen(area, 2);
+        area->code[0] = spad->unk8;
+        area->code[1] = spad->unkC;
+        addPrimFast(arg0, area);
+        prim = (TSPRT *)(area + 1);
+        shift = spad->unk34.w - 8;
+        if (t < 0) {
+            shift = shift * g_animCurveFadeIn[-t / 64] / 64;
+            sides = WINDOW_FRAME_LEFT;
+        } else {
+            shift = shift * (64 - g_animCurveFadeIn[t >> 6]) / 64;
+            sides = WINDOW_FRAME_RIGHT;
+        }
+        right = spad->unk34.x + shift;
+        left = right + 8;
+        if (x + 8 < right) {
+            if (t > 0) {
+                frame = spad->unk28;
+                spad->unk34.x = x - spad->unk34.w + shift + 8;
+            } else {
+                frame = spad->unk29;
+            }
+            frame *= 4;
+            for (i = 0; i < spad->unk2F; i++) {
+                prim = arg3(arg0, prim, arg2, frame);
+                frame++;
+            }
+            spad->unk34.x = x;
+            rect.x = spad->unk4 + x + 8;
+            rect.y = spad->unk6;
+            rect.w = right - x - 8;
+            rect.h = 0xD8;
+            area = (DR_AREA *)prim;
+            SetDrawArea(area, &rect);
+            addPrimFast(arg0, area);
+            prim = (TSPRT *)(area + 1);
+        }
+        right = x + spad->unk34.w - 8;
+        if (left < right) {
+            if (t > 0) {
+                frame = spad->unk29 * 4;
+            } else {
+                spad->unk34.x = x + shift;
+                frame = spad->unk28 * 4;
+            }
+            for (i = 0; i < spad->unk2F; i++) {
+                prim = arg3(arg0, prim, arg2, frame);
+                frame++;
+            }
+            spad->unk34.x = x;
+            rect.x = spad->unk4 + left;
+            rect.y = spad->unk6;
+            rect.w = right - left;
+            rect.h = 0xD8;
+            area = (DR_AREA *)prim;
+            SetDrawArea(area, &rect);
+            addPrimFast(arg0, area);
+            prim = (TSPRT *)(area + 1);
+        }
+    } else {
+        frame = spad->unk28 * 4;
+        for (i = 0; i < spad->unk2F; i++) {
+            prim = arg3(arg0, prim, arg2, frame);
+            frame++;
+        }
+    }
+    prim = drawFn(arg0, prim, arg2);
+    if (spad->unk32 != 0) {
+        spad->unk3C = spad->unk34;
+        spad->unk3C.w = 8;
+        spad->unk3C.x += shift;
+        prim = (TSPRT *)func_8002B3A0(arg0, (DR_AREA *)prim, &spad->unk3C, spad->unk0, sides);
+    }
+    spad->unk23 = 8;
+    return func_800CF1C0(arg0, prim, alpha, 0);
+}
+#else
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object21", func_800DED4C);
+#endif
 
 #ifdef NON_MATCHING
 void func_800DF16C(void) {
@@ -1076,7 +1262,120 @@ s32 func_800DF924(void) {
     return result;
 }
 
+#ifdef NON_MATCHING
+void func_800DF9A4(void) {
+    func_800DF9A4_scratch *spad;
+    u8 buf[8];
+    s32 pressed;
+    s32 held;
+    s32 roll;
+    s32 count;
+
+    spad = (func_800DF9A4_scratch *)getScratchAddr(0xE4);
+    D_80103568.unkA++;
+    pressed = spad->unk21;
+    held = func_800CFF7C(0);
+    roll = func_800CFF2C(0);
+    if (!(spad->unk1E & BATTLE_SCRATCH_UNK1E_FLAG_UNK1)) {
+        roll = 0;
+        held = 0;
+    }
+    if (--D_80103568.unkD < 0) {
+        D_80103568.unkD = 0;
+    }
+    switch (D_80103568.unkB) {
+    case 0:
+        D_80103568.unkB = 1;
+    case 1:
+        D_80103568.unkB = 2;
+    case 2:
+        if (pressed == 0) {
+            break;
+        }
+        if (--D_80103568.unk6 <= 0) {
+            D_80103568.unkB = 3;
+        }
+        D_80103568.unkD = 4;
+        break;
+    case 3:
+        count = func_800DF924();
+        count += func_800DF924();
+        D_80103568.unk6 = count * 15;
+        D_80103568.unk9 = 1;
+        D_80103568.unkB = 4;
+        break;
+    case 4:
+        if (pressed != 0) {
+            D_80103568.unkD = 4;
+            D_80103568.unk4--;
+            D_80103568.unk6--;
+        }
+        if (D_80103568.unk4 <= 0) {
+            D_80103568.unk9 = 0;
+            // The original runs case 5 straight away, without storing the new state first.
+            goto finish;
+        }
+        if (D_80103568.unk8 == 0) {
+            break;
+        }
+        if (D_80103568.unkD == 0) {
+            break;
+        }
+        if (roll & 0x80) {
+            D_80103568.unkC = 1;
+        } else {
+            D_80103568.unkC = 0;
+        }
+        if (held & 0x80) {
+            if (D_80103568.unk0 == 0) {
+                D_80103568.unk0 = 75;
+            }
+            if (D_80103568.unk9 != 0) {
+                D_80103568.unk0++;
+                if (D_80103568.unk0 > 250) {
+                    D_80103568.unk0 = 250;
+                }
+                D_80103568.unk2 = D_80103568.unk0;
+            } else {
+                D_80103568.unk0 = 75;
+            }
+        }
+        if (D_80103568.unk6 > 0) {
+            break;
+        }
+        D_80103568.unk9 = D_80103568.unk9 == 0;
+        if (D_80103568.unk9 == 1) {
+            count = func_800DF924();
+            count += func_800DF924();
+            D_80103568.unk6 = count * 15;
+        } else {
+            D_80103568.unk6 = func_800DF924() * 15;
+        }
+        break;
+    case 5:
+    finish:
+        D_80103568.unk9 = 0;
+        D_80103568.unk8 = 0;
+        func_800A6310(D_80103568.unk0 != 0 ? D_80103568.unk0 : 100);
+        D_80103568.unkB = 6;
+        break;
+    case 6:
+        func_800D5C28(6, NULL, NULL, NULL);
+        break;
+    }
+    if (D_80103568.unk0 < D_80103568.unk2) {
+        D_80103568.unk2 -= 3;
+        if (D_80103568.unk2 < D_80103568.unk0) {
+            D_80103568.unk2 = D_80103568.unk0;
+        }
+    }
+    intToDecStringShort(D_80103568.unk2, buf, 0x60);
+    copyString(D_80103568.unkE, buf + 2);
+    replaceLeadingZeros(D_80103568.unkE, 2, 0x60, 7);
+}
+#else
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object21", func_800DF9A4);
+#endif
 
 #ifdef NON_MATCHING
 TSPRT *func_800DFCD0(u32 *arg0, TSPRT *arg1) {
@@ -1243,22 +1542,22 @@ TSPRT *func_800E0214(u32 *arg0, TSPRT *arg1) {
     s32 count;
 
     spad = (func_800E0214_scratch *)getScratchAddr(0xE4);
-    if (spad->unk21 != 0 && D_801032A0.unk18 < 0) {
-        D_801032A0.unk18 = 0;
+    if (spad->unk21 != 0 && D_801032A0.unk18.sv < 0) {
+        D_801032A0.unk18.sv = 0;
     }
-    if (D_801032A0.unk18 != 0) {
+    if (D_801032A0.unk18.sv != 0) {
         arg1 = func_800DBCBC(arg0, arg1);
         spad->unk34 = 26;
         spad->unk36 = 152;
-        spad->unk38 = D_801032A0.unk23;
+        spad->unk38 = D_801032A0.unk20.b.unk23;
         spad->unk3A = D_801032A0.unk2F;
-        count = D_801032A0.unk18;
+        count = D_801032A0.unk18.sv;
         if (count < 0) {
             count = -count;
         }
         spad->unk30 = count;
-        spad->unk32 = D_801032A0.unk28;
-        spad->unk2A = D_801032A0.unk21;
+        spad->unk32 = D_801032A0.unk28.uv.unk28;
+        spad->unk2A = D_801032A0.unk20.b.unk21;
         spad->unk2F = D_801032A0.unk15;
         if (D_801032A0.unk30 != 0) {
             arg1 = func_800DEC6C(arg0, arg1, D_80103308.unk28, D_80103308.unk26);
@@ -1327,19 +1626,19 @@ void func_800E0478(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, BattleComma
     if (arg0 == 0) {
         obj->unk04.fn = getTempLimitBreakName;
         obj->unk08 = getTempLimitBreakDesc;
-        obj->unk23 = func_800E0370(obj, arg1, arg4);
+        obj->unk20.b.unk23 = func_800E0370(obj, arg1, arg4);
     } else if (arg0 == 1) {
         obj->unk04.fn = getBlueMagicName;
         obj->unk08 = getBlueMagicDesc;
-        obj->unk23 = func_800E0370(obj, arg1, arg4);
+        obj->unk20.b.unk23 = func_800E0370(obj, arg1, arg4);
     } else if (arg0 == 2) {
         obj->unk04.fn = getRinoaLimitBreak1Name;
         obj->unk08 = func_800B0360;
-        obj->unk23 = func_800E0370(obj, arg1, arg4);
+        obj->unk20.b.unk23 = func_800E0370(obj, arg1, arg4);
     } else {
         obj->unk04.fn = getItemName;
         obj->unk08 = getItemDesc;
-        obj->unk23 = 152;
+        obj->unk20.b.unk23 = 152;
     }
     value = arg4;
     if (value >= 5) {

@@ -3,6 +3,7 @@
 #include "battle/bc_object16.h"
 #include "psxsdk/libetc.h"
 #include "psxsdk/libgte.h"
+#include "psxsdk/inline_c.h"
 #include "battle/bc_object8.h"
 #include "battle/bc_object9.h"
 #include "battle/bc_object14.h"
@@ -177,7 +178,57 @@ INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object16", func_800CB464);
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object16", func_800CB820);
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object16", func_800CBC68);
+s32 func_800CBC68(BattleEffectPrim *arg0, u32 *arg1, s32 arg2, s32 arg3) {
+    if (!(arg0->flags & BATTLE_EFFECT_PRIM_FLAG_UNK2000)) {
+        arg0->unk04 = arg0->dispatch + 2;
+    }
+    arg0->unk20 = (s32 *)((u8 *)arg0->dispatch + *arg0->dispatch);
+    if (!(arg0->flags & BATTLE_EFFECT_PRIM_FLAG_UNK1000)) {
+        arg0->unk18 = 0;
+    }
+    gte_ldfcb(arg0->unk08.bytes.bgR, arg0->unk08.bytes.bgG, arg0->unk08.bytes.bgB);
+    if (*arg0->unk20 != 0) {
+        arg3 = func_800CA078(arg0, arg1, arg2, arg3);
+    } else {
+        arg0->unk20++;
+    }
+    if (*arg0->unk20 != 0) {
+        arg3 = func_800CA344(arg0, arg1, arg2, arg3);
+    } else {
+        arg0->unk20++;
+    }
+    if (*arg0->unk20 != 0) {
+        arg3 = func_800CA668(arg0, arg1, arg2, arg3);
+    } else {
+        arg0->unk20++;
+    }
+    if (*arg0->unk20 != 0) {
+        arg3 = func_800CA9F0(arg0, arg1, arg2, arg3);
+    } else {
+        arg0->unk20++;
+    }
+    if (*arg0->unk20 != 0) {
+        arg3 = func_800CADD4(arg0, arg1, arg2, arg3);
+    } else {
+        arg0->unk20++;
+    }
+    if (*arg0->unk20 != 0) {
+        arg3 = func_800CB0DC(arg0, arg1, arg2, arg3);
+    } else {
+        arg0->unk20++;
+    }
+    if (*arg0->unk20 != 0) {
+        arg3 = func_800CB464(arg0, arg1, arg2, arg3);
+    } else {
+        arg0->unk20++;
+    }
+    if (*arg0->unk20 != 0) {
+        arg3 = func_800CB820(arg0, arg1, arg2, arg3);
+    } else {
+        arg0->unk20++;
+    }
+    return arg3;
+}
 
 s32 func_800CBEAC(ParticleEntry *arg0) {
     BattleSpritePrim *prim;

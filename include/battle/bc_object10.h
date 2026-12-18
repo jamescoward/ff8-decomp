@@ -187,6 +187,8 @@ void func_800BAD28(struct EffectMesh *arg0);
 
 s32 func_800BAAA4(void);
 
+#define FUNC_800BAAC8_ARG0_FLAG_1000 0x1000
+
 void func_800BAAC8(s32 arg0, s32 arg1, BattleEntity *arg2);
 
 s32 func_800B5604(BattleEffectSlot *arg0);
