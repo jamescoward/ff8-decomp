@@ -2,9 +2,11 @@
 #include "menu.h"
 #include "menumain.h"
 #include "menumain2.h"
+#include "menumain2b.h"
 #include "menumain3.h"
 #include "menucfg.h"
 #include "input/gamepad.h"
+#include "psxsdk/libetc.h"
 #include "psxsdk/libgte.h"
 #include "gamestate.h"
 #include "btl_anim.h"
@@ -14,6 +16,8 @@
 #include "ui/font.h"
 #include "input/button_remap.h"
 #include "memcard.h"
+#include "render.h"
+#include "snd_sfx.h"
 
 /** One row of the config table @c D_801E7094: an option id and its state. */
 typedef struct {
@@ -31,13 +35,16 @@ typedef struct {
     option is offered: @c flag_2D is cleared when no battle animation is running,
     @c flag_2E when the analog-axis probe reports no pad. */
 typedef struct {
-    /** 0x00 */ u8 unk00[0x20];
+    /** 0x00 */ s32 unk00;
+    /** 0x04 */ u8 unk04[0xC];
+    /** 0x10 */ u16 unk10;
+    /** 0x12 */ u8 unk12[0xE];
     /** 0x20 */ u8 *unk20;
     /** 0x24 */ s16 unk24;
     /** 0x26 */ s16 unk26;
-    /** 0x28 */ u8 unk28;
+    /** 0x28 */ s8 unk28;
     /** 0x29 */ s8 unk29;
-    /** 0x2A */ u8 unk2A;
+    /** 0x2A */ s8 unk2A;
     /** 0x2B */ u8 unk2B;
     /** 0x2C */ u8 unk2C;
     u8 flag_2D;
@@ -57,10 +64,15 @@ typedef struct {
     /** 0x06 */ u16 unk6;
     /** 0x08 */ u16 unk8;
     /** 0x0A */ s16 unkA;
-    /** 0x0C */ u32 unkC;
+    /** 0x0C */ void (*unkC)(void);
 } D_801E6FD4Entry;
 
 #define D_801E6FD4_END 0xFFFF
+
+#define CONFIG_BUTTON_COUNT 12
+
+// L2, R2, L1, R1, triangle, circle, cross and square, the buttons the remap screen assigns.
+#define REMAP_BUTTONS (PADL2 | PADR2 | PADL1 | PADR1 | PADRup | PADRright | PADRdown | PADRleft)
 
 extern D_801E6FD4Entry D_801E6FD4[];
 extern u16 D_801E70EC;
@@ -194,7 +206,240 @@ static u8 *func_801E59CC(s32 a0) {
     return func_801F08D4(1, 2, a0, 1);
 }
 
-INCLUDE_ASM("asm/ovl/menucfg/nonmatchings/menucfg", func_801E59F8);
+void func_801E59F8(CfgContext *arg0) {
+    u16 repeat;
+    u16 pressed;
+    s32 newButtons;
+    u16 state;
+    s32 masked;
+    s32 isSet;
+    s32 level;
+    s32 i;
+    s32 found;
+    s32 target;
+    s32 slot;
+    u8 *config;
+    u16 *statePtr; // writing arg0->unk10 directly doesn't match, the original keeps its address in a register
+
+    func_801E587C(arg0);
+    func_801F7A08();
+    statePtr = &arg0->unk10;
+    repeat = g_menuDisplayCfg.inputRepeat;
+    pressed = g_menuDisplayCfg.inputNew;
+    newButtons = GetNewlyPressedButtons(0, 0);
+    state = arg0->unk10;
+    // A while loop here lets gcc hoist the table addresses out of it, the original jumps back with a goto.
+again:
+    switch (state) {
+    case 0:
+        *statePtr = 1;
+        func_801E58EC(1, arg0->unk28);
+        break;
+    case 1:
+        arg0->unk24 += 0x100;
+        if (arg0->unk24 >= 0x1000) {
+            arg0->unk24 = 0x1000;
+            *statePtr = 2;
+        }
+        func_801E58EC(1, arg0->unk28);
+        break;
+    case 2:
+        *statePtr = 3;
+    case 3:
+        arg0->unk28 = func_801F6768(repeat, D_801E70EC, arg0->unk28);
+        func_801E58EC(1, arg0->unk28);
+        arg0->unk20 = func_801E59CC(D_801E6FD4[arg0->unk28].unk0);
+        switch (D_801E6FD4[arg0->unk28].unk6) {
+        case 2:
+            if (arg0->flag_2D == 0) {
+                arg0->unk20 = func_801E59A0(0x44);
+                if (repeat & (PADLleft | PADLright)) {
+                    sendSpuCommand(5);
+                    func_801F0948(arg0->unk24);
+                    return;
+                }
+            }
+            // Shares the on/off toggle with cases 0 and 1 without running case 1's check.
+            goto toggle;
+        case 1:
+            masked = g_gameState.config.flags & D_801E6FD4[arg0->unk28].unk8;
+            if ((pressed & (PADstart | PADRdown)) && masked) {
+                sendSpuCommand(2);
+                *statePtr = 4;
+                func_801F0948(arg0->unk24);
+                return;
+            }
+        case 0:
+        toggle:
+            isSet = g_gameState.config.flags & D_801E6FD4[arg0->unk28].unk8;
+            if ((repeat & PADLleft) && isSet) {
+                sendSpuCommand(2);
+                g_gameState.config.flags &= ~D_801E6FD4[arg0->unk28].unk8;
+                if (D_801E6FD4[arg0->unk28].unkC != NULL) {
+                    D_801E6FD4[arg0->unk28].unkC();
+                }
+            }
+            if ((repeat & PADLright) && !isSet) {
+                sendSpuCommand(2);
+                g_gameState.config.flags |= D_801E6FD4[arg0->unk28].unk8;
+                if (D_801E6FD4[arg0->unk28].unkC != NULL) {
+                    D_801E6FD4[arg0->unk28].unkC();
+                }
+            }
+            break;
+        case 4:
+            if (arg0->flag_2E == 0) {
+                arg0->unk20 = func_801E59A0(0x43);
+                if (repeat & (PADLleft | PADLright)) {
+                    sendSpuCommand(5);
+                }
+                break;
+            }
+        case 3:
+        case 5:
+            // The table's unk8 is a byte offset into the config block.
+            config = (u8 *)&g_gameState.config;
+            level = config[D_801E6FD4[arg0->unk28].unk8];
+            if ((repeat & PADLright) && level != 0) {
+                sendSpuCommand(1);
+                level--;
+            }
+            if ((repeat & PADLleft) && level < 4) {
+                sendSpuCommand(1);
+                level++;
+            }
+            config[D_801E6FD4[arg0->unk28].unk8] = level;
+            break;
+        }
+        if (pressed & PADRup) {
+            sendSpuCommand(3);
+            *statePtr = 12;
+        }
+        break;
+    case 4:
+        arg0->unk2A = 0;
+        *statePtr = 5;
+    case 5:
+        arg0->unk26 -= 0xCC;
+        if (arg0->unk26 <= 0) {
+            arg0->unk26 = 0;
+            *statePtr = 6;
+        }
+        func_801E58EC(0, arg0->unk28);
+        func_801E5918(1, arg0->unk2A, arg0->unk26);
+        break;
+    case 6:
+        func_801E58EC(0, arg0->unk28);
+        func_801E5918(1, arg0->unk2A, arg0->unk26);
+        *statePtr = 7;
+        break;
+    case 7:
+        arg0->unk2B = func_801E5820(arg0);
+        if (arg0->unk2A >= arg0->unk2B) {
+            arg0->unk2A = arg0->unk2B - 1;
+        }
+        arg0->unk2A = func_801F6768(repeat, arg0->unk2B, arg0->unk2A);
+        arg0->unk20 = func_801E59A0(D_801E7094[arg0->unk2A].unk04);
+        func_801E58EC(0, arg0->unk28);
+        func_801E5918(1, arg0->unk2A, arg0->unk26);
+        switch (D_801E7094[arg0->unk2A].state) {
+        case 0:
+            if (newButtons & REMAP_BUTTONS) {
+                arg0->unk2C = findNthSetBit(newButtons & REMAP_BUTTONS, 0);
+                state = 8;
+                goto again;
+            }
+            break;
+        case 1:
+            if (pressed & PADRdown) {
+                state = 9;
+                goto again;
+            }
+            break;
+        }
+        if (pressed & PADselect) {
+            sendSpuCommand(2);
+            for (i = 0; i < CONFIG_BUTTON_COUNT; i++) {
+                g_gameState.config.buttons[i] = i + 1;
+            }
+            g_gameState.config.flags &= ~CONFIG_ANALOG;
+            func_801F798C();
+        }
+        if (pressed & PADstart) {
+            sendSpuCommand(2);
+            state = 10;
+            goto again;
+        }
+        if (pressed & PADLleft) {
+            sendSpuCommand(1);
+            arg0->unk29--;
+            if (arg0->unk29 < 0) {
+                arg0->unk29 = 2;
+            }
+        }
+        if (pressed & PADLright) {
+            sendSpuCommand(1);
+            arg0->unk29++;
+            if (arg0->unk29 >= 3) {
+                arg0->unk29 = 0;
+            }
+        }
+        break;
+    case 8:
+        found = -1;
+        slot = arg0->unk2C;
+        target = D_801E7094[arg0->unk2A].id + 1;
+        for (i = 0; i < CONFIG_BUTTON_COUNT; i++) {
+            if (g_gameState.config.buttons[i] == target) {
+                found = i;
+                break;
+            }
+        }
+        if (found < 0) {
+            // The original skips the func_801F0948 call on this path.
+            sendSpuCommand(5);
+            return;
+        }
+        g_gameState.config.buttons[found] = g_gameState.config.buttons[slot];
+        g_gameState.config.buttons[slot] = target;
+        sendSpuCommand(2);
+        break;
+    case 9:
+        if (arg0->unk2A != 0) {
+            if (!(g_gameState.config.flags & CONFIG_ANALOG)) {
+                g_gameState.config.flags |= CONFIG_ANALOG;
+            } else {
+                g_gameState.config.flags &= ~CONFIG_ANALOG;
+            }
+        }
+        func_801F798C();
+        sendSpuCommand(2);
+        break;
+    case 10:
+        *statePtr = 11;
+    case 11:
+        arg0->unk26 += 0xCC;
+        if (arg0->unk26 >= 0x1000) {
+            arg0->unk26 = 0x1000;
+            *statePtr = 3;
+        }
+        func_801E58EC(0, arg0->unk28);
+        func_801E5918(1, arg0->unk2A, arg0->unk26);
+        break;
+    case 12:
+        *statePtr = 13;
+    case 13:
+        arg0->unk24 -= 0x100;
+        if (arg0->unk24 <= 0) {
+            arg0->unk24 = 0;
+            func_801F18FC(&arg0->unk00);
+            func_801F0BB0();
+        }
+        func_801E58EC(1, arg0->unk28);
+        break;
+    }
+    func_801F0948(arg0->unk24);
+}
 
 /**
  * @brief Render a bordered panel at the given position.
