@@ -157,7 +157,9 @@ required.
    `python3 tools/portability/equiv.py <file> --func <name> --bin <binary> -v`. equiv.py
    refuses to run on a `NON_MATCHING=1` build. If it reports a difference, read the addresses
    it names against the asm and fix the C. If it reports `weak`, its trials didn't reach
-   enough of the function: say so in `notes`, with the line it printed.
+   enough of the function: say so in `notes`, with the line it printed. equiv.py already starts
+   some trials with the globals the asm compares against a constant set to those values (see
+   its docstring), so don't edit equiv.py or run a copy of it that seeds values of its own.
 
 Report `result: nonmatching` and `complete_c: yes`, and say in `where_stuck` how far the
 match got.

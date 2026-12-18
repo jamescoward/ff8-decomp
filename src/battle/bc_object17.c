@@ -25,7 +25,13 @@ extern func_800B88A0_arg0 D_80102C70;
 extern func_800B8754_entry D_80102D20[];
 extern s32 D_80102E10;
 extern u8 D_80102E14;
-extern s32 D_80102E18;
+typedef struct D_80102E20_Struct {
+    /** 0x0 */ struct D_80102E20_Struct *unk0;
+    /** 0x4 */ s16 unk4;
+    /** 0x6 */ s16 unk6;
+} D_80102E20_Struct;
+
+extern D_80102E20_Struct *D_80102E18;
 typedef struct {
     /** 0x0 */ s32 unk0;
     /** 0x4 */ s16 unk4;
@@ -114,12 +120,6 @@ typedef struct {
     /** 0x20 */ u8 pad20[0xD];
     /** 0x2D */ s8 unk2D;
 } func_800D0EF8_scratch;
-
-typedef struct {
-    /** 0x0 */ s32 unk0;
-    /** 0x4 */ s16 unk4;
-    /** 0x6 */ s16 unk6;
-} D_80102E20_Struct;
 
 typedef struct {
     /** 0x0 */ u8 unk0;
@@ -611,7 +611,24 @@ void func_800D11D4(s32 a0) {
     ExitCriticalSection();
 }
 
+#ifdef NON_MATCHING
+s32 func_800D121C(s32 arg0) {
+    D_80102E20_Struct *list = D_80102E18;
+    D_80102E20_Struct *p;
+
+    for (p = list; p != NULL; p = p->unk0) {
+        if (p->unk4 == arg0) {
+            if (p->unk0 != NULL) {
+                return p->unk0->unk4;
+            }
+            break;
+        }
+    }
+    return list != NULL ? list->unk4 : -1;
+}
+#else
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object17", func_800D121C);
+#endif
 
 /**
  * @brief Remove an entry from the D_80102E18 linked list by key.
@@ -624,27 +641,27 @@ INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object17", func_800D121C);
  * @param a0 Key value to search for (compared as s16).
  */
 void func_800D128C(s32 a0) {
-    s32 *prev = &D_80102E18;
-    s32 *cur = (s32 *)D_80102E18;
-    s32 *next;
-    if (cur == 0) {
+    D_80102E20_Struct **prev = &D_80102E18;
+    D_80102E20_Struct *cur = D_80102E18;
+    D_80102E20_Struct *next;
+    if (cur == NULL) {
         return;
     }
 top:
-    if (cur == 0) {
+    if (cur == NULL) {
         return;
     }
-    if (*(s16 *)((u8 *)cur + 4) == a0) {
+    if (cur->unk4 == a0) {
         goto found;
     }
-    prev = cur;
-    cur = (s32 *)*prev;
+    prev = &cur->unk0;
+    cur = *prev;
     goto top;
 found:
-    next = (s32 *)*cur;
-    *(s16 *)((u8 *)cur + 6) = 0;
-    *cur = 0;
-    *prev = (s32)next;
+    next = cur->unk0;
+    cur->unk6 = 0;
+    cur->unk0 = NULL;
+    *prev = next;
 }
 
 /**
@@ -660,20 +677,20 @@ found:
  */
 void func_800D12E0(s32 a0) {
     D_80102E20_Struct *entry = &D_80102E20[a0];
-    s32 *prev = &D_80102E18;
-    s32 *next;
+    D_80102E20_Struct **prev = &D_80102E18;
+    D_80102E20_Struct *next;
     if (entry->unk6 != 0) {
         return;
     }
 top:
-    next = (s32 *)*prev;
-    if (next == 0) goto found;
-    prev = next;
+    next = *prev;
+    if (next == NULL) goto found;
+    prev = &next->unk0;
     goto top;
 found:
     entry->unk6 = 1;
-    entry->unk0 = 0;
-    *prev = (s32)entry;
+    entry->unk0 = NULL;
+    *prev = entry;
 }
 
 /**
@@ -833,9 +850,9 @@ void func_800D1654(void) {
     for (i = 0; i < 4; i++) {
         D_80102E20[i].unk4 = i;
         D_80102E20[i].unk6 = 0;
-        D_80102E20[i].unk0 = 0;
+        D_80102E20[i].unk0 = NULL;
     }
-    D_80102E18 = 0;
+    D_80102E18 = NULL;
     D_80102E14 = 0;
 }
 

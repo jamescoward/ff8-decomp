@@ -120,6 +120,32 @@
     : "r"(r0), "r"(r1), "r"(r2)                          \
     : "memory")
 
+/* NCCT -- NCCS over V0..V2: each normal through the light and colour matrices,
+ * times RGBC, pushed onto the colour FIFO (RGB0..RGB2). */
+#define gte_ncct() __asm__ volatile (                    \
+    "nop;"                                               \
+    "nop;"                                               \
+    ".word  0x4B18043F"                                  \
+    : : )
+
+/* Store the three colour FIFO slots straight into a POLY_GT3's three colours. */
+#define gte_strgb3_gt3(r0) __asm__ volatile (            \
+    "swc2   $20, 4( %0 );"                               \
+    "swc2   $21, 16( %0 );"                              \
+    "swc2   $22, 28( %0 )"                               \
+    :                                                    \
+    : "r"(r0)                                            \
+    : "memory")
+
+/* Store SZ1..SZ3 to three consecutive words. */
+#define gte_stsz3c(r0) __asm__ volatile (                \
+    "swc2   $17, 0( %0 );"                               \
+    "swc2   $18, 4( %0 );"                               \
+    "swc2   $19, 8( %0 )"                                \
+    :                                                    \
+    : "r"(r0)                                            \
+    : "memory")
+
 /* GPF -- IR1..IR3 = IR0 * IR1..IR3, shifted 12. Two nops cover the stall
  * between the mtc2 that loads IR and the op that reads it. */
 #define gte_gpf1() __asm__ volatile (                    \

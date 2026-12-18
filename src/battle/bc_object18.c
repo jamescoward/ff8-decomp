@@ -17,6 +17,7 @@
 #include "kernel.h"
 #include "psxsdk/libetc.h"
 #include "ui/text.h"
+#include "ui/window.h"
 
 typedef struct {
     /** 0x00 */ u8 unk0;
@@ -70,6 +71,12 @@ typedef struct {
     /** 0x44 */ s16 unk44;
     /** 0x46 */ s16 unk46;
 } func_800D3A00_scratch;
+
+typedef struct {
+    /** 0x00 */ u32 unk0;
+    /** 0x04 */ u8 pad4[0x38];
+    /** 0x3C */ RECT unk3C;
+} func_800D37D8_scratch;
 
 #define FUNC_800D33F8_FLAG_14_80 0x80
 #define FUNC_800D33F8_UNK1000 0x1000
@@ -338,18 +345,12 @@ typedef struct {
 
 #define FUNC_800D3344_BIT_COUNT 64
 
-typedef struct {
-    /** 0x00 */ u8 pad00[0xC];
-    /** 0x0C */ u32 unkC;
-    /** 0x10 */ u32 unk10;
-} func_800D3734_arg2;
-
 static s32 func_800D3344(D_80103420_Struct *arg0);
 static s32 func_800D4134(D_80103308_Struct *arg0, s32 arg1);
 
 static s32 func_800D4630(func_800D4630_arg0 *arg0, func_800D5580_arg2 *arg1, func_800D4630_arg2 *arg2);
 
-static TSPRT *func_800D3734(u32 *arg0, TSPRT *arg1, func_800D3734_arg2 *arg2, s32 arg3, s32 arg4, s32 arg5);
+static TSPRT *func_800D3734(u32 *arg0, TSPRT *arg1, D_80103420_Struct *arg2, s32 arg3, s32 arg4, s32 arg5);
 
 /**
  * @brief Initialize 3 entries in D_80103420 table and register task handlers.
@@ -575,7 +576,7 @@ u8 *func_800D3708(s32 a0) {
     return getMenuString(a0 + 0x39);
 }
 
-static TSPRT *func_800D3734(u32 *arg0, TSPRT *arg1, func_800D3734_arg2 *arg2, s32 arg3, s32 arg4, s32 arg5) {
+static TSPRT *func_800D3734(u32 *arg0, TSPRT *arg1, D_80103420_Struct *arg2, s32 arg3, s32 arg4, s32 arg5) {
     u32 word;
     s32 bit;
 
@@ -593,7 +594,62 @@ static TSPRT *func_800D3734(u32 *arg0, TSPRT *arg1, func_800D3734_arg2 *arg2, s3
     return arg1;
 }
 
+#ifdef NON_MATCHING
+TSPRT *func_800D37D8(u32 *arg0, TSPRT *arg1, D_80103240_Struct *arg2) {
+    func_800D37D8_scratch *spad;
+    D_80103420_Struct *entry;
+    TSPRT *prim;
+    s32 value;
+    s32 fade;
+    s32 base;
+    s32 offset;
+    s32 i;
+
+    spad = (func_800D37D8_scratch *)getScratchAddr(0xE4);
+    prim = func_800CF2D0(arg0, arg1);
+    base = 0xE0;
+    value = arg2->unk4;
+    if (value != 0) {
+        fade = g_animCurveFadeOut[value / 64] * 86 / 64;
+        base = fade + 0xE0;
+        if (fade >= 6) {
+            offset = 0;
+            for (i = 0; i < 3; i++) {
+                entry = &D_80103420[i];
+                if (entry->unk49 != 0) {
+                    prim = func_800D3734(arg0, prim, entry, 0xE0, offset + 0xAD, entry->unk53);
+                    offset += 0xD;
+                }
+            }
+            spad->unk3C.x = 0xDA;
+            spad->unk3C.y = 0xA4;
+            spad->unk3C.w = fade;
+            spad->unk3C.h = 0x34;
+            prim = (TSPRT *)func_800CEFA0(arg0, (DR_AREA *)prim, &spad->unk3C);
+        }
+        spad->unk3C.x = base - 6;
+        spad->unk3C.y = 0xA4;
+        spad->unk3C.w = 8;
+        spad->unk3C.h = 0x34;
+        prim = (TSPRT *)func_8002B3A0(arg0, (DR_AREA *)prim, &spad->unk3C, spad->unk0, WINDOW_FRAME_LEFT);
+    }
+    offset = 0;
+    for (i = 0; i < 3; i++) {
+        entry = &D_80103420[i];
+        if (entry->unk49 != 0) {
+            prim = func_800D3734(arg0, prim, entry, base, offset + 0xAD, entry->unk52);
+            offset += 0xD;
+        }
+    }
+    spad->unk3C.x = 0xDA;
+    spad->unk3C.y = 0xA4;
+    spad->unk3C.w = 0x58;
+    spad->unk3C.h = 0x34;
+    return (TSPRT *)func_800CEFA0(arg0, (DR_AREA *)prim, &spad->unk3C);
+}
+#else
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object18", func_800D37D8);
+#endif
 
 #ifdef NON_MATCHING
 TSPRT *func_800D3A00(u32 *arg0, TSPRT *arg1) {

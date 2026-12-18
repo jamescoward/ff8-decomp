@@ -70,6 +70,7 @@ extern u8 D_801FAB88[];
 
 DR_AREA *func_801F03E8(P_TAG *, DR_AREA *);
 void func_801F04E8(s32, u32, s32, s32);
+u32 func_801F0884(void *ot, void *prim, s32 packedCoords, u8 *iconIds, s32 color);
 u8 *func_801F08D4(s32, s32, s32, s32);
 void func_801F0948(s32);
 void func_801F0954(s32, s32, s32, s32);
@@ -106,6 +107,7 @@ s32 func_801F21D0(s32);
 void func_801F21FC(s32 charId, s32 statusFlags);
 s32 func_801F2238(s32);
 s32 func_801F2240(s32);
+void func_801F22A8(void);
 s32 menumain_getPartyMemberMask(void);
 s32 func_801F22F4(void);
 u16 func_801F2370(void);

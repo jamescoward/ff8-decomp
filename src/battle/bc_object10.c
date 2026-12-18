@@ -409,6 +409,12 @@ typedef struct func_800B921C_table {
 // The high bit of a texture v coordinate selects the lower 128 rows of the page.
 #define FUNC_800B9518_LOWER_HALF 0x80
 
+// The loaded file holds byte offsets from its own start.
+#define FUNC_801A0000_DATA(offset) ((void *)((u8 *)&func_801A0000 + (offset)))
+// The part's command stream starts two words into the copied data.
+#define FUNC_800BA640_HEADER_SIZE 8
+#define FUNC_800BA640_DONE 2
+
 static void func_800B921C(func_800B921C_arg0 *arg0, u8 *arg1);
 static u16 func_800B9518(func_800B9518_arg0 *arg0, func_800B921C_arg0 *arg1, u16 arg2);
 
@@ -1732,7 +1738,37 @@ void func_800B7D20(s32 on) {
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object10", func_800B7D58);
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object10", func_800B7FD4);
+s32 func_800B7FD4(s16 arg0, s16 *arg1, s16 *arg2, float *arg3, s32 arg4) {
+    s32 low;
+    s32 high;
+    s32 mid;
+    float dx;
+    float t;
+    float z0;
+    float z1;
+    float res;
+
+    low = 0;
+    high = arg4 - 1;
+    while (low < high) {
+        mid = (low + high) / 2;
+        if (arg1[mid] < arg0) {
+            low = mid + 1;
+        } else {
+            high = mid;
+        }
+    }
+    if (low > 0) {
+        low--;
+    }
+    dx = arg1[low + 1] - arg1[low];
+    t = arg0 - arg1[low];
+    z1 = arg3[low + 1];
+    z0 = arg3[low];
+    res = ((z1 - z0) * t / dx + z0 * 3.0f) * t;
+    res = (res + ((arg2[low + 1] - arg2[low]) / dx - (z0 + z0 + z1) * dx)) * t;
+    return res + arg2[low];
+}
 
 static void func_800B81B4(s16 *arg0, s16 *arg1, s16 *arg2, s16 *arg3, s32 arg4, float *arg5, float *arg6,
                           float *arg7) {
@@ -2825,7 +2861,55 @@ s32 func_800BA2D0(func_800BAAC8_entry *arg0) {
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object10", func_800BA2D0);
 #endif
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object10", func_800BA640);
+s32 func_800BA640(func_800BAAC8_entry *arg0) {
+    D_800F05F0_Entry *entry;
+    s32 *offset;
+    s32 *field;
+    u8 *dst;
+    s32 i;
+
+    switch (arg0->unkD) {
+    case 0:
+        func_800C52D0(D_800E3E50[arg0->unkC][D_800EF2D0[arg0->unkF].unk080], &func_801A0000);
+        arg0->unkD++;
+        break;
+    case 1:
+        if (D_800F1B90 >= 0) {
+            // field[-1] is unk04[3]. Reading it through a pointer local is odd, but the original code only comes out of that form.
+            field = &func_801A0000.unk04[4];
+            func_800B9518(FUNC_801A0000_DATA(*field), FUNC_801A0000_DATA(func_801A0000.unk04[0]),
+                          ~(1 << (arg0->unkF + FUNC_800B9518_PAIRED_SLOTS)) & 0xFFFF);
+            if (*field != func_801A0000.unk04[3]) {
+                func_80014094(FUNC_801A0000_DATA(field[-1]), arg0->unkF, 0);
+            }
+            arg0->unkD++;
+        }
+        break;
+    case 2:
+        if (sndGetEngineState() != 0) {
+            break;
+        }
+        for (i = 0; i < D_800F05F0_COUNT; i++) { // The original reads entry without setting it when no slot matches.
+            if (D_800F05F0[i].unk1 == 1 && D_800F05F0[i].unk0 == arg0->unkC) {
+                entry = &D_800F05F0[i];
+                break;
+            }
+        }
+        // Reading unk04[0] through a pointer local is odd, but the original code only comes out of that form.
+        offset = &func_801A0000.unk04[0];
+        dst = entry->unk8.ptr;
+        func_800B3574(dst, FUNC_801A0000_DATA(*offset), func_801A0000.unk04[3] - *offset);
+        // parts holds byte offsets from the start of the parts array, not pointers.
+        entry->unkC.mesh.parts[2] = dst + FUNC_800BA640_HEADER_SIZE - (u8 *)entry->unkC.mesh.parts;
+        entry->unk24 = arg0->unkF;
+        dst += func_801A0000.unk04[1] - *offset;
+        entry->unkC.ptr.unk18 = dst;
+        dst += func_801A0000.unk04[2] - func_801A0000.unk04[1];
+        entry->unk28 = dst;
+        return FUNC_800BA640_DONE;
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object10", func_800BA874);
 

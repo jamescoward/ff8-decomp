@@ -638,7 +638,7 @@ DR_AREA *func_801F2FAC(P_TAG *ot, DR_AREA *prim) {
     return func_801F03E8(ot, prim);
 }
 
-void func_801F3270(void *ot, void *prim, s32 x, s32 y, u32 arg4) {
+void *func_801F3270(void *ot, void *prim, s32 x, s32 y, u32 arg4) {
     u8 buffer[16];
     u8 *ptr;
     u32 seconds;
@@ -670,7 +670,7 @@ void func_801F3270(void *ot, void *prim, s32 x, s32 y, u32 arg4) {
     ptr = &buffer[0];
     intToDecStringShort(seconds, ptr, g_numberFormat.digits[0]);
     ptr = &buffer[3];
-    func_8002C56C(ot, prim, x, y, ptr, color);
+    return func_8002C56C(ot, prim, x, y, ptr, color);
 }
 
 /**

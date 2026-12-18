@@ -14,6 +14,7 @@
 #define FUNC_800C372C_UNK8_FLAG_MASK (BATTLE_SLOT_UNK8_FLAG_UNK01 | BATTLE_SLOT_UNK8_FLAG_UNK20 | BATTLE_SLOT_UNK8_FLAG_UNK1000 | BATTLE_SLOT_UNK8_FLAG_UNK40000)
 #define FUNC_800C4114_FLAG_40 0x40
 #define FUNC_800C4114_FLAG_80 0x80
+#define FUNC_800C3C0C_UNK14_FLAG_80 0x80
 #define FUNC_800C4228_WORK_UNKC_FLAG_1 0x1
 #define FUNC_800C3EFC_UNK_RET_2 2
 #define D_800F1AB0_COUNT 15
@@ -44,6 +45,16 @@ extern s32 D_800F1B80;
 extern s16 D_800F1AA0[];
 extern u8 D_800F1A2C;
 extern u16 D_800F02E8;
+
+typedef struct {
+    /** 0x00 */ u8 pad0[0xC];
+    /** 0x0C */ BattleEffectSlot *unkC;
+    /** 0x10 */ BattleEffectSlot *unk10;
+    /** 0x14 */ u8 unk14;
+    /** 0x15 */ u8 unk15;
+    /** 0x16 */ s16 unk16;
+    /** 0x18 */ s32 unk18;
+} func_800C3C0C_arg0;
 
 typedef struct {
     /** 0x00 */ u8 pad0[0xC];
@@ -92,7 +103,7 @@ s32 func_800C372C(s16 arg0);
 s32 func_8013EE04(void);
 void func_800C3998(s16, s32);
 s32 func_800C39F8(s32 arg0, u8 **arg1);
-void func_800C3C0C(s32 arg0);
+static s32 func_800C3C0C(func_800C3C0C_arg0 *arg0);
 s32 func_800C3EFC(func_800C3EFC_arg0 *arg0);
 s32 func_800C3104(func_800C3418_arg0 *arg0);
 s32 func_800C3418(func_800C3418_arg0 *arg0);
@@ -678,7 +689,39 @@ void func_800C3C00(void) {
     *(s32 *)D_800F1A90 = 0;
 }
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object13", func_800C3C0C);
+static s32 func_800C3C0C(func_800C3C0C_arg0 *arg0) {
+    SVECTOR *buf;
+    u8 id;
+
+    buf = func_800B3698(0x10);
+    if (arg0->unk14 == 0xFF) {
+        buf[0].vx = arg0->unk10->pos.vx;
+        buf[0].vy = arg0->unk10->pos.vy;
+        buf[0].vz = arg0->unk10->pos.vz;
+    } else {
+        func_800B3960(arg0->unkC, arg0->unk14 & 0x7F, arg0->unk16, &buf[0]);
+        if (arg0->unk15 != 0xFF) {
+            func_800B3960(arg0->unkC, arg0->unk15, arg0->unk16, &buf[1]);
+            buf[0].vx = (buf[0].vx + buf[1].vx) / 2;
+            buf[0].vy = (buf[0].vy + buf[1].vy) / 2;
+            buf[0].vz = (buf[0].vz + buf[1].vz) / 2;
+        }
+    }
+    id = 0xF1;
+    if (arg0->unk14 & FUNC_800C3C0C_UNK14_FLAG_80) {
+        id = 0xF2;
+    }
+    func_800B3960(arg0->unk10, id, 0x800, &buf[1]);
+    arg0->unk10->mtx.t[0] -= buf[1].vx - buf[0].vx;
+    arg0->unk10->mtx.t[1] -= buf[1].vy - buf[0].vy;
+    arg0->unk10->mtx.t[2] -= buf[1].vz - buf[0].vz;
+    func_800B36B8(0x10);
+    if (--arg0->unk18 == 0) {
+        arg0->unk10->unk02 &= ~BATTLE_SLOT_UNK02_FLAG_UNK20;
+        return 2;
+    }
+    return 0;
+}
 
 /**
  * @brief Allocate handler for func_800C3C0C and store five parameters.

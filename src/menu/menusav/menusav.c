@@ -6,6 +6,7 @@
 #include "menumain3.h"
 #include "menu_tint.h"
 #include "menusav.h"
+#include "numstr.h"
 #include "memlayout.h"
 #include "gamestate.h"
 #include "overlay.h"
@@ -36,6 +37,12 @@
 #define FUNC_801EB458_DIGITS 4
 #define FUNC_801EB458_SPLIT_THRESHOLD 165 // a random byte at or above this splits the value randomly
 #define FUNC_801EB458_SCALE_BASE 128 // the value is scaled by 128 to 255 out of 256
+
+// Message control code whose argument byte selects a name to insert.
+#define MSG_CTRL_UNK_03 3
+#define MSG_CTRL_03_UNK_30 0x30
+#define MSG_CTRL_03_UNK_34 0x34
+#define MSG_CTRL_03_UNK_40 0x40
 
 extern u8 g_chocoboWorldChanged;
 extern u8 D_801EC300;
@@ -410,7 +417,7 @@ s32 func_801E5DC4(s32, s32, s32, s32, s32);
 s32 func_801E5E30(s32, s32, s32, s32, s32);
 s32 func_801E5EE0(s32, s32, s32, s32, s32);
 s32 func_801E6060(s32, s32, s32, s32, s32);
-s32 func_801E613C(s32, s32, s32, s32, s32);
+static s32 func_801E613C(s32, s32, s32, s32, s32);
 s32 func_801E653C(SaveMenuCtx *, s32, s32);
 s32 func_801E6754(SaveMenuCtx *, s32, s32);
 s32 func_801E6918(s32, s32, u16);
@@ -2343,59 +2350,166 @@ s32 func_801E5B70(SaveMenuCtx *a0, s32 a1, s32 a2) {
 }
 
 /**
- * @brief Look up save slot data and render with func_801F3824.
- *
- * Calls GetSaveBlockHeader with the 5th argument to get a save slot pointer,
- * loads the word at offset 0xC, then passes it as the 5th stack arg
- * to func_801F3824 along with adjusted copies of the original arguments.
- *
- * @param a0 First render parameter (passed through).
- * @param a1 Second render parameter (passed through).
- * @param a2 Third render parameter (0x100 added).
- * @param a3 Fourth render parameter (0x14 added).
- * @param stack_arg Save slot index for GetSaveBlockHeader.
+ * The first two arguments are pointers that func_801F3824 takes and returns, but with pointer
+ * types gcc gives arg0 and arg1 each other's saved registers, so the match needs integers here.
+ * Returning through arg1 is needed for the match as well.
  */
-/**
- * @brief Look up save slot data and render with func_801F3824.
- *
- * Calls GetSaveBlockHeader with the 5th argument to get a save slot pointer,
- * loads the word at offset 0xC, then passes it as the 5th stack arg
- * to func_801F3824 along with adjusted copies of the original arguments.
- *
- * @param a0 First render parameter (passed through).
- * @param a1 Second render parameter (passed through).
- * @param a2 Third render parameter (0x100 added).
- * @param a3 Fourth render parameter (0x14 added).
- * @param stack_arg Save slot index for GetSaveBlockHeader.
- */
-INCLUDE_ASM("asm/ovl/menusav/nonmatchings/menusav", func_801E5BCC); /* 0x6C */
+s32 func_801E5BCC(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
+    SaveBlockHeader *header;
+
+    arg2 += 256;
+    arg3 += 20;
+    header = GetSaveBlockHeader(arg4);
+    arg1 = (s32)func_801F3824((void *)arg0, (void *)arg1, arg2, arg3, header->gil);
+    return arg1;
+}
 
 INCLUDE_ASM("asm/ovl/menusav/nonmatchings/menusav", func_801E5C38); /* 0xCC */
 
 INCLUDE_ASM("asm/ovl/menusav/nonmatchings/menusav", func_801E5D04); /* 0xC0 */
 
-/**
- * @brief Look up save slot data and render with func_801F3270.
- *
- * Calls GetSaveBlockHeader with the 5th argument to get a save slot pointer,
- * loads the word at offset 0x10, then passes it as the 5th stack arg
- * to func_801F3270 along with adjusted copies of the original arguments.
- *
- * @param a0 First render parameter (passed through).
- * @param a1 Second render parameter (passed through).
- * @param a2 Third render parameter (0x100 added).
- * @param a3 Fourth render parameter (0x8 added).
- * @param stack_arg Save slot index for GetSaveBlockHeader.
- */
-INCLUDE_ASM("asm/ovl/menusav/nonmatchings/menusav", func_801E5DC4); /* 0x6C */
+s32 func_801E5DC4(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
+    SaveBlockHeader *header;
 
-INCLUDE_ASM("asm/ovl/menusav/nonmatchings/menusav", func_801E5E30); /* 0xB0 */
+    arg2 += 256;
+    arg3 += 8;
+    header = GetSaveBlockHeader(arg4);
+    // The first two arguments are pointers that func_801F3270 takes and returns, but with
+    // pointer types gcc gives arg0 and arg1 each other's saved registers, so the match needs
+    // integers here. Returning through arg1 is needed for the match as well.
+    arg1 = (s32)func_801F3270((void *)arg0, (void *)arg1, arg2, arg3, header->playTimeSeconds);
+    return arg1;
+}
 
-INCLUDE_ASM("asm/ovl/menusav/nonmatchings/menusav", func_801E5EE0); /* 0x180 */
+s32 func_801E5E30(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
+    SaveBlockHeader *header;
+    s32 i;
+    s32 x;
+    s32 y;
+    u8 portrait;
 
-INCLUDE_ASM("asm/ovl/menusav/nonmatchings/menusav", func_801E6060); /* 0xDC */
+    x = arg2 + 22;
+    y = arg3 + 2;
+    header = GetSaveBlockHeader(arg4);
+    for (i = 0; i < PARTY_SLOT_COUNT; i++) {
+        portrait = header->partyCharacterIds[i];
+        if (portrait != PARTY_SLOT_EMPTY) {
+            // The first two arguments are pointers that DrawPortraitNormalTint takes and returns,
+            // but the save menu passes them around as integers.
+            arg1 = (s32)DrawPortraitNormalTint((void *)arg0, (void *)arg1, portrait, x, y);
+        }
+        x += 34;
+    }
+    return arg1;
+}
 
-INCLUDE_ASM("asm/ovl/menusav/nonmatchings/menusav", func_801E613C); /* 0x84 */
+s32 func_801E5EE0(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
+    SaveBlockHeader *header;
+    u8 buf[256];
+    u8 decoded[256];
+    u8 *squallName;
+    u8 *rinoaName;
+    u8 *angeloName;
+    u8 *src;
+    u8 *dst;
+    s32 c;
+    s32 x;
+    s32 y;
+    void *ot;
+    void *prim;
+
+    dst = buf;
+    header = GetSaveBlockHeader(arg4);
+    squallName = header->squallName;
+    rinoaName = header->rinoaName;
+    angeloName = header->angeloName;
+    x = arg2 + 136;
+    y = arg3 + 37;
+    src = func_801F6324(header->locationId);
+    while (1) {
+        c = *src++;
+        if (c == MSG_END) {
+            break;
+        }
+        if (c == MSG_CTRL_UNK_03) {
+            c = *src++;
+            switch (c) {
+            case MSG_CTRL_03_UNK_30:
+                copyString(dst, squallName);
+                dst += btlStrlen(squallName);
+                break;
+            case MSG_CTRL_03_UNK_34:
+                copyString(dst, rinoaName);
+                dst += btlStrlen(rinoaName);
+                break;
+            case MSG_CTRL_03_UNK_40:
+                copyString(dst, angeloName);
+                dst += btlStrlen(angeloName);
+                break;
+            default:
+                *dst++ = MSG_CTRL_UNK_03;
+                *dst++ = c;
+                break;
+            }
+        } else {
+            *dst++ = c;
+        }
+    }
+    *dst = 0;
+    decodeMessage(buf, decoded, -1);
+    // The save menu keeps its ordering table and display list cursor in integers.
+    ot = (void *)arg0;
+    prim = (void *)arg1;
+    arg1 = func_801F0FEC(ot, prim, x, y, decoded, DIALOG_COLOR_WHITE);
+    return arg1;
+}
+
+s32 func_801E6060(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
+    SaveBlockHeader *header;
+    u8 *name;
+    s32 x;
+    s32 y;
+    s32 id;
+    s32 i;
+
+    x = arg2 + 0x88;
+    y = arg3 + 4;
+    header = GetSaveBlockHeader(arg4);
+    id = PARTY_SLOT_EMPTY;
+    for (i = 0; i < PARTY_SLOT_COUNT; i++) {
+        if (header->partyCharacterIds[i] != PARTY_SLOT_EMPTY) {
+            id = header->partyCharacterIds[i];
+            break;
+        }
+    }
+    if (id != PARTY_SLOT_EMPTY) {
+        if (id == CHAR_SQUALL) {
+            name = header->squallName;
+        } else if (id == CHAR_RINOA) {
+            name = header->rinoaName;
+        } else {
+            name = getCharName(id);
+        }
+        // The first two arguments are pointers that func_801F0FEC takes and returns, but
+        // the save menu passes them around as integers. Returning through arg1 is needed
+        // for the match as well.
+        arg1 = func_801F0FEC((void *)arg0, (void *)arg1, x, y, name, 7);
+    }
+    return arg1;
+}
+
+static s32 func_801E613C(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
+    u8 buffer[16];
+    s32 x;
+
+    x = arg2 + 3;
+    intToDecStringShort(arg4 + 1, &buffer[0], ICON_BIG_DIGIT_0);
+    // The first two arguments are pointers that func_801F0884 takes and returns, but with
+    // pointer types gcc gives arg0 and arg1 each other's saved registers, so the match needs
+    // integers here. Returning through arg1 is needed for the match as well.
+    arg1 = (s32)func_801F0884((void *)arg0, (void *)arg1, (arg3 << 16) | (x & 0xFFFF), &buffer[3], g_menuTint[MENU_TINT_NORMAL]);
+    return arg1;
+}
 
 /**
  * @brief Build a parameter struct on the stack and call func_8002B898.
