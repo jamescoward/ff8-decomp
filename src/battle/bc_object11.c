@@ -9,11 +9,14 @@
 #include "battle/bc_object13.h"
 #include "battle/bc_object14.h"
 #include "battle/bc_object9.h"
+#include "battle/bc_object21.h"
 #include "cpu.h"
 #include "snd_init.h"
 
 
 extern u8 D_800F16BA;
+extern u8 D_800F16A0;
+extern u8 D_800F16A1;
 extern u8 D_800F1687;
 
 extern u8 D_800F02EC;
@@ -53,6 +56,16 @@ func_800B2A84_List *func_80190000(D_800F1698_Struct *arg0);
 #define FUNC_800BC060_GTE_FLAG_20000 0x20000
 #define FUNC_800BC060_GTE_FLAG_40000 0x40000
 #define FUNC_800BDE28_UNK_900 900
+#define FUNC_800BD804_UNK_2 2
+#define FUNC_800BD804_UNK_6 6
+#define FUNC_800BD804_UNK_B 0xB
+#define FUNC_800BD804_UNK_E 0xE
+#define FUNC_800BD804_UNK_10 0x10
+#define FUNC_800BD804_UNK_1B 0x1B
+#define FUNC_800BD804_UNK_FE 0xFE
+#define FUNC_800BD804_UNK_800 800
+#define FUNC_800BD804_UNK_FFFB 0xFFFB
+#define FUNC_800BD804_UNK_FFFE 0xFFFE
 
 typedef struct {
     /** 0x0 */ u8 *unk0;
@@ -158,6 +171,12 @@ typedef struct {
 
 extern func_800BAEE8_entry D_800F1468[FUNC_800BAEE8_ENTRY_COUNT];
 extern VECTOR D_800E3E84;
+
+typedef struct {
+    /** 0x00 */ u8 pad0[0xC];
+    /** 0x0C */ BattleEffectSlot *unkC;
+    /** 0x10 */ u16 unk10;
+} func_800BD804_task;
 extern SVECTOR D_800E3EA4[FUNC_800BC060_POINT_COUNT];
 extern MATRIX D_800E3EF4;
 
@@ -1055,7 +1074,147 @@ s32 func_800BD7A8(u8 *a0) {
     return 2;
 }
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object11", func_800BD804);
+s32 func_800BD804(func_800BECB0_arg0 *arg0) {
+    func_800B4E54_arg0 *ptr;
+    func_800BD804_task *task;
+    BattleEffectSlot *slot;
+    s32 result;
+
+    ptr = arg0->unk10;
+    switch (arg0->unkD) {
+    case 0:
+        D_800F16BA = func_800C4B78(D_800F16A4, D_800F16B0);
+        arg0->unkD++;
+    case 1:
+        if (D_800F16BA != 0) {
+            result = func_800C5A94(FUNC_800BECB0_UNK_1A, FUNC_800BECB0_UNK_40);
+        } else {
+            result = func_800BD434();
+        }
+        if (result != 0) {
+            return 0;
+        }
+        arg0->unkD++;
+    case 2:
+        D_800EEC5C |= BATTLE_STATE_UNK010;
+        func_800BD658();
+        if (D_800F16A4->unk0[1] == FUNC_800BD804_UNK_B) {
+            if (D_800F16A4->unk4 == FUNC_800BD804_UNK_FFFB) {
+                D_800F16A0 = 0;
+            }
+        } else if (D_800F16A4->unk0[1] == FUNC_800BD804_UNK_E) {
+            D_800F16A0 = 0;
+        }
+        D_800F16AC->unk8 &= ~FUNC_800BECB0_UNK8_FLAG_UNK800000;
+        func_800C2AB0(D_800F16AC, D_800F16A4->unk0[2]);
+        func_800C4D70(D_800F16A4, D_800F16BA);
+        func_800BD5B0(D_800F16A4->unk6, FUNC_801A0000_ENTRY);
+        arg0->unkD++;
+        break;
+    case 3:
+        if (D_800EEC60 != 0 && !(D_800EEC5C & BATTLE_STATE_UNK20000000)) {
+            return 0;
+        }
+        if (D_800F1B90 < 0) {
+            return 0;
+        }
+        if (D_800F02F4.b[0] != 0) {
+            return 0;
+        }
+        if (D_800F16AC->unk08C == NULL) {
+            D_800F16AC->unk074->unk2C |= EFFECT_STRUCT_FLAG_UNK10;
+        } else {
+            task = func_800B2C58(func_800BD7A8);
+            task->unk10 = EFFECT_STRUCT_FLAG_UNK10;
+            task->unkC = D_800F16AC;
+        }
+        arg0->unkD++;
+        break;
+    case 4:
+        if (D_800EEC60 != 0 && !(D_800EEC5C & BATTLE_STATE_UNK20000000)) {
+            return 0;
+        }
+        if (!(D_800F16AC->unk074->unk2C & EFFECT_STRUCT_FLAG_UNK20)) {
+            return 0;
+        }
+        arg0->unkD++;
+        if (D_800F16B2 != 0) {
+            D_800EF2D0[D_800F1A24].pos.vx = D_800EF2D0[D_800F16B9].unk14;
+            D_800EF2D0[D_800F1A24].pos.vz = D_800EF2D0[D_800F16B9].unk18;
+            D_800EF2D0[D_800F16B9].pos.vz = D_800EF2D0[D_800F16B9].unk18 + FUNC_800BD804_UNK_800;
+            func_800C2AB0(&D_800EF2D0[D_800F1A24], FUNC_800BD804_UNK_1B);
+            return 0;
+        }
+    case 5:
+        D_800F16AC->unk074->unk2C &= ~EFFECT_STRUCT_FLAG_UNK20;
+        if (D_800EEC5C & BATTLE_STATE_UNK20000000) {
+            D_800EEC5C &= ~BATTLE_STATE_UNK20000000;
+            if (D_800F0290[0] >= 0) {
+                D_800F02F4.hw |= D_800F02F4_FLAG_8000;
+            }
+        }
+        if (D_800F16A4->unk0[1] == FUNC_800BD804_UNK_2 || D_800F16A4->unk0[1] == FUNC_800BD804_UNK_6) {
+            if (D_800F16AC->unk4 >= FUNC_800BD804_UNK_10) {
+                D_800EEC5C |= BATTLE_STATE_UNK020;
+            }
+        }
+        D_800EEC58 = FUNC_801A0000_ENTRY(&D_800F1698);
+        if (D_800F16A4->unk0[1] == FUNC_800BD804_UNK_FE) {
+            func_800DFEE0(D_800ED148.unk12F7, D_800F16A4->unk4);
+        }
+        D_800F1678.unk0 = 0;
+        arg0->unkD++;
+        break;
+    case 6:
+        if (D_800F16A4->unk4 == FUNC_800BD804_UNK_FFFE) {
+            if (D_800EEC58 != NULL) {
+                return 0;
+            }
+            arg0->unkD++;
+            break;
+        }
+        if (D_800F16A4->unk0[1] == FUNC_800BD804_UNK_B || D_800F16A4->unk0[1] == FUNC_800BD804_UNK_E) {
+            if (D_800F16A1 != 1) {
+                return 0;
+            }
+            arg0->unkD++;
+            break;
+        }
+        if (func_800BD464() != 0) {
+            if (D_800EEC58 != NULL) {
+                return 0;
+            }
+            if (++D_800F1678.unk0 >= FUNC_800BDE28_UNK_900) {
+                sndCmdF1();
+            }
+            return 0;
+        }
+        func_800BD508();
+        if (!(D_800F1698.unk1 & D_800F1698_UNK1_FLAG_2)) {
+            D_800EEC5C &= ~BATTLE_STATE_UNK010;
+        }
+        if (D_800F16B2 != 0) {
+            D_800EF2D0[D_800F1A24].pos.vx = D_800EF2D0[D_800F1A24].unk14;
+            D_800EF2D0[D_800F1A24].pos.vz = D_800EF2D0[D_800F1A24].unk18;
+            D_800EF2D0[D_800F16B9].pos.vz = D_800EF2D0[D_800F16B9].unk18;
+            D_800EF2D0[D_800F1A24].unk074->unk2C |= EFFECT_STRUCT_FLAG_UNK200;
+        }
+        arg0->unkD++;
+        break;
+    case 7:
+        D_800EEC5C &= ~BATTLE_STATE_UNK020;
+        if (D_800F16AC->unk08C == NULL) {
+            D_800F16AC->unk074->unk2C |= EFFECT_STRUCT_FLAG_UNK200;
+        } else {
+            task = func_800B2C58(func_800BD7A8);
+            task->unk10 = EFFECT_STRUCT_FLAG_UNK200;
+            task->unkC = D_800F16AC;
+        }
+        ptr->unk1 = FUNC_800BECB0_UNK_FF;
+        return 2;
+    }
+    return 0;
+}
 
 s32 func_800BDE28(func_800BECB0_arg0 *arg0) {
     func_800B4E54_arg0 *ptr;
