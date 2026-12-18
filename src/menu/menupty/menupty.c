@@ -5,6 +5,7 @@
 #include "menupty.h"
 #include "gamestate.h"
 #include "menumain2b.h"
+#include "party_stats.h"
 #include "overlay.h"
 #include "render.h"
 
@@ -12,7 +13,36 @@ static const s16 D_801E9528[4];
 static const s16 D_801E9530[4];
 extern u8 D_801E9540;
 
+#define MENU_UNK_35 0x35
+
+typedef struct {
+    /** 0x00 */ u8 pad00[0x20];
+    /** 0x20 */ u8 *unk20;
+    /** 0x24 */ u16 unk24;
+    /** 0x26 */ s16 unk26;
+    /** 0x28 */ u16 unk28;
+    /** 0x2A */ u16 unk2A;
+    /** 0x2C */ u16 unk2C;
+    /** 0x2E */ u8 pad2E[0x0A];
+    /** 0x38 */ u16 unk38;
+    /** 0x3A */ u16 unk3A;
+    /** 0x3C */ u16 unk3C;
+    /** 0x3E */ u8 unk3E;
+    /** 0x3F */ u8 unk3F;
+    /** 0x40 */ u8 unk40;
+    /** 0x41 */ u8 unk41;
+    /** 0x42 */ u8 unk42;
+    /** 0x43 */ u8 unk43;
+    /** 0x44 */ u8 unk44[3];
+    /** 0x47 */ u8 unk47[8];
+    /** 0x4F */ u8 unk4F;
+    /** 0x50 */ u8 unk50;
+    /** 0x51 */ u8 unk51;
+} func_801E7584_arg0;
+
 static void func_801E5B6C(s32 arg0, s32 arg1);
+static void func_801E5F94(func_801E7584_arg0 *arg0, s32 arg1, s32 arg2);
+static s32 func_801E7318(func_801E7584_arg0 *arg0, s32 arg1, s32 arg2);
 
 INCLUDE_ASM("asm/ovl/menupty/nonmatchings/menupty", func_801E5800);
 
@@ -33,12 +63,12 @@ void func_801E58EC(u8 *a0, s32 a1) {
 }
 
 /** @brief Draw inner panel with section id 0x4 and clear flag. */
-s32 func_801E5954(s32 a0) {
+u8 *func_801E5954(s32 a0) {
     return func_801F08D4(1, 4, a0, 0);
 }
 
 /** @brief Draw inner panel with section id 0x4 and set flag. */
-s32 func_801E5980(s32 a0) {
+u8 *func_801E5980(s32 a0) {
     return func_801F08D4(1, 4, a0, 1);
 }
 
@@ -172,7 +202,7 @@ INCLUDE_ASM("asm/ovl/menupty/nonmatchings/menupty", func_801E71A0);
  * @param a2 Y position
  */
 s32 func_801E72BC(s32 a0, s32 a1, s32 a2) {
-    s32 result = func_801E5954(7);
+    u8 *result = func_801E5954(7);
 
     return func_801F4274(a1, a2, result, 0xC0, 0x6B, 0x1000);
 }
@@ -240,7 +270,77 @@ s32 func_801E7530(s32 arg0) {
     return result;
 }
 
-INCLUDE_ASM("asm/ovl/menupty/nonmatchings/menupty", func_801E7584);
+// arg0 is never read, but both callers pass it.
+void func_801E7584(u8 *arg0) {
+    func_801E7584_arg0 *s0;
+    s32 i;
+    s32 j;
+    s32 count;
+    s32 bit;
+    s32 bit2; // the match needs a separate temporary from bit here
+    s32 mask;
+
+    s0 = func_801F179C(func_801E5F94, func_801E7318);
+    recalcPartyStats();
+    func_801F0948(0);
+    func_801F1DBC(7);
+    if (s0 != NULL) {
+        s0->unk24 = func_80036EC0();
+        if ((func_801EFFD4() & D_801FA27B_FLAG_UNK2) || D_801E9540 != 0 ||
+            func_801EFFB8() == MENU_PARTY_EXCHANGE) {
+            s0->unk38 = 3;
+            s0->unk40 = 0;
+        } else {
+            s0->unk38 = 2;
+            s0->unk40 = 1;
+        }
+        s0->unk28 = func_801E74DC(s0->unk24);
+        s0->unk2A = func_801E7530(s0->unk24);
+        s0->unk2A |= s0->unk28;
+        s0->unk20 = func_801E5980(s0->unk40 + 2);
+        s0->unk3A = 4096;
+        s0->unk41 = 0;
+        s0->unk42 = 0;
+        s0->unk43 = 0;
+        s0->unk26 = 0;
+        s0->unk4F = 0;
+        s0->unk3C = 0;
+        s0->unk3F = INVALID_ID;
+        s0->unk3E = 0;
+        for (i = 0; i < CHARACTER_COUNT; i++) {
+            s0->unk47[i] = INVALID_ID;
+        }
+        for (i = 0; i < PARTY_SLOT_COUNT; i++) {
+            s0->unk44[i] = PARTY_SLOT_EMPTY;
+        }
+        mask = s0->unk24;
+        s0->unk2C = 0;
+        for (i = 0; i < PARTY_SLOT_COUNT; i++) {
+            s32 member = g_gameState.mainData.party.partyMembers[i];
+            s0->unk44[i] = member;
+            if (member != PARTY_SLOT_EMPTY) {
+                bit = 1 << member;
+                mask &= ~bit;
+                s0->unk2C |= bit;
+            }
+        }
+        count = 0;
+        for (j = 0; j < CHARACTER_COUNT; j++) {
+            bit2 = 1 << j;
+            if (mask & bit2) {
+                s0->unk47[count] = j;
+                count++;
+            }
+        }
+        s0->unk51 = count;
+        func_801E5F94(s0, count, mask);
+    }
+    if (func_801EFFB8() == MENU_PARTY_EXCHANGE || func_801EFFB8() == MENU_JUNCTION_TUTORIAL) {
+        func_801F5440();
+        func_801F1DB0(PSX_NULLABLE(s0)->unk26);
+        func_801F1DBC(MENU_UNK_35);
+    }
+}
 
 /**
  * @brief Initialize party menu and conditionally reset cursor.
@@ -270,9 +370,9 @@ void func_801E77AC(u8 *a0) {
  *
  * @param a0 Menu context pointer
  */
-void func_801E77F8(s32 a0) {
+void func_801E77F8(u8 *a0) {
 
-    func_801F1DBC(0x35);
+    func_801F1DBC(MENU_UNK_35);
     func_801E2ABC(a0);
     func_801F1210(0x801D1000, 0x801CD000);
     D_801E9540 = 1;
@@ -382,7 +482,7 @@ INCLUDE_ASM("asm/ovl/menupty/nonmatchings/menupty", func_801E8E00);
  * @param a2 Y position
  */
 s32 func_801E9074(s32 a0, s32 a1, s32 a2) {
-    s32 result = func_801E5954(8);
+    u8 *result = func_801E5954(8);
     return func_801F4274(a1, a2, result, 0xC0, 0x6B, 0x1000);
 }
 

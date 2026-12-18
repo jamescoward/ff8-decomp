@@ -5,6 +5,7 @@
 #include "battle/bc_object8.h"
 #include "battle/bc_object10.h"
 #include "battle/bc_object11.h"
+#include "battle/bc_object12.h"
 #include "battle/bc_object13.h"
 #include "battle/bc_object14.h"
 #include "battle/bc_object16.h"
@@ -146,6 +147,11 @@ typedef struct {
 
 #define FUNC_800C4B78_UNK_193 193U // unsigned so that the modulo is unsigned, which the match needs
 #define FUNC_800C4B78_UNK_256 256
+
+#define FUNC_800C5188_UNK_3 3
+#define FUNC_800C5188_SLOT_UNK_3 3
+#define FUNC_800C5188_UNK_2000 0x2000U // unsigned so that the compare is unsigned, which the match needs
+#define FUNC_800C5188_UNK_16 0x16
 
 #define FUNC_800C550C_MASK_BITS 12
 #define FUNC_800C550C_UNK_280 0x280
@@ -357,7 +363,39 @@ void func_800C4D70(D_800F16A4_Struct *arg0, u8 arg1) {
     }
 }
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object14", func_800C5188);
+void func_800C5188(u8 *arg0) {
+    BattleEffectSlot *slots; // indexing D_800EF2D0 directly does not match
+    BattleEffectSlot *slot;
+    func_800C5758_arg0 *unk84;
+    s32 value;
+
+    if (D_800F02EC == 0 || D_800F02EC == FUNC_800C5188_UNK_3) {
+        return;
+    }
+    if (D_800EF738[0].unk000 == FUNC_800C4A64_UNK_11) {
+        return;
+    }
+    if (D_800EF738[0].unk000 >= FUNC_800C4A64_RANGE_START &&
+        D_800EF738[0].unk000 < FUNC_800C4A64_RANGE_END) {
+        return;
+    }
+    if (D_800F16BB < FUNC_800C5188_SLOT_UNK_3) {
+        slots = D_800EF2D0;
+        slot = &slots[D_800F16BB];
+        if ((slot->flags & BATTLE_SLOT_FLAG_UNK02) &&
+            !(slot->unk8 & (BATTLE_SLOT_UNK8_FLAG_UNK02 | BATTLE_SLOT_UNK8_FLAG_UNK08 |
+                            BATTLE_SLOT_UNK8_FLAG_UNK10)) &&
+            func_80023D04() < FUNC_800C5188_UNK_2000) {
+            func_800C02D4(D_800F16BB, 1 << D_800F16BB);
+            value = func_80023D04() & 1;
+            // unk084 is a byte pointer in the shared slot struct, read here through this file's view
+            unk84 = (func_800C5758_arg0 *)slots[D_800F16BB].unk084;
+            func_800B789C(unk84->unk2C, value | FUNC_800C5188_UNK_16);
+            return;
+        }
+    }
+    func_800C3BE0(arg0);
+}
 
 /**
  * @brief Store a word value to D_800F1B90.
@@ -509,7 +547,42 @@ void func_800C550C(BattleEffectSlot *arg0, s32 arg1, s32 arg2) {
     func_800BB140(&vec, node->unk1 + offset, node->unk2 + half);
 }
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object14", func_800C561C);
+void func_800C561C(BattleEffectSlot *arg0, s32 arg1, s32 arg2) {
+    SVECTOR vec;
+    func_800C5758_arg0 *unk84;
+    func_800C550C_unk0 *node;
+    u16 mask;
+    s32 group;
+    s32 offset;
+    s32 half;
+    s32 i;
+
+    unk84 = (func_800C5758_arg0 *)arg0->unk084;
+    if (unk84->unk30 == NULL || unk84->unk30[arg1] == 0) {
+        return;
+    }
+    node = (func_800C550C_unk0 *)((u8 *)unk84->unk30 + unk84->unk30[arg1]);
+    mask = unk84->unk2;
+    group = node->unk0;
+    for (i = 0; i < FUNC_800C550C_MASK_BITS; i++) {
+        if ((mask >> i) & 1) {
+            if (--group == -1) {
+                group = i;
+                break;
+            }
+        }
+    }
+    offset = group / 2 * FUNC_800C550C_UNK_40 + FUNC_800C550C_UNK_280;
+    half = (group & 1) << 7;
+    vec.vx = node->unk1 + offset;
+    vec.vy = node->unk2 + half;
+    vec.vz = node->unk3;
+    vec.pad = node->unk4;
+    func_800BB140(&vec, vec.vx, vec.vy - arg2);
+    vec.pad = arg2;
+    vec.vy -= arg2;
+    func_800BB140(&vec, vec.vx, node->unk2 + half + node->unk4 - arg2);
+}
 
 void func_800C5758(BattleEffectSlot *arg0, s32 arg1) {
     func_800C5758_arg0 *unk84 = (func_800C5758_arg0 *)arg0->unk084;
@@ -675,7 +748,33 @@ void func_800C5BC8(BattleEffectSlot *arg0) {
     func_800B36B8(8);
 }
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object14", func_800C5D28);
+void func_800C5D28(BattleEffectSlot *arg0) {
+    func_800C5BC8_scratch *scratch = func_800B3698(8);
+    s32 frame;
+    s32 scale;
+
+    frame = arg0->unk6 += 1;
+    if (frame < 15) {
+        scale = frame * ONE / 15;
+        scratch->unk0.word = 0;
+        SetFarColor(arg0->unk028.cv.r, arg0->unk028.cv.g, arg0->unk028.cv.b);
+        DpqColor(&scratch->unk0.cv, scale, &arg0->unk028.cv);
+        arg0->unk028.cv.cd = 2;
+        SetFarColor(D_800E3E80.r, D_800E3E80.g, D_800E3E80.b);
+        DpqColor(&scratch->unk0.cv, scale, &arg0->unk02C.cv);
+        arg0->unk02C.cv.cd = 50;
+        arg0->unk7 = 0;
+    } else {
+        arg0->unk02C.cv = D_800E3E80;
+        arg0->unk02C.cv.cd = 50;
+        arg0->unk7 = 0;
+        arg0->unk5 = 0;
+    }
+    if (!(D_800EEC5C & BATTLE_STATE_UNK001)) {
+        arg0->unk6++;
+    }
+    func_800B36B8(8);
+}
 
 void func_800C5E68(BattleEffectSlot *arg0) {
     s32 frame = arg0->unk6;

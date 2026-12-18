@@ -29,27 +29,40 @@
   "status": "skipped",
   "updated": "2026-12-16"
  },
- "asm/ovl/menucrd/nonmatchings/menucrd/func_801E5F7C": {
-  "attempts": 2,
-  "best_diff": 0,
-  "model": "deepseek-v4.1-flash",
-  "notes": [
-   "none",
-   "byte match, rejected on types only: review wants ot/head as void * here but rejects the casts that then appear in DrawCardInfoPanel (s32 ot/head) and around func_801F0FEC (returns u32). Needs menucrd.c's panel drawers retyped together, best done by a person first."
-  ],
-  "status": "stuck",
-  "updated": "2026-12-16"
- },
- "asm/ovl/menucrd/nonmatchings/menucrd/func_801E634C": {
+ "asm/ovl/menucrd/nonmatchings/menucrd/func_801E5ABC": {
   "attempts": 1,
   "best_diff": 0,
   "model": "deepseek-v4.1-flash",
   "notes": [
+   "Runs the card menu state machine: waits on CD reads, fades the menu intensity in and out, handles card grid navigation in rows of 11 with page-change scroll animation, updates the selected card and row text, plays menu sounds, loads the two menu overlays, then unmounts the task and applies the brightness value."
+  ],
+  "status": "matched",
+  "updated": "2026-12-17"
+ },
+ "asm/ovl/menucrd/nonmatchings/menucrd/func_801E5F7C": {
+  "attempts": 3,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
    "none",
-   "byte match, rejected on types only: review wants ot/head as void * here but rejects the casts that then appear in DrawCardInfoPanel (s32 ot/head) and around func_801F0FEC (returns u32). Needs menucrd.c's panel drawers retyped together, best done by a person first."
+   "byte match, rejected on types only: review wants ot/head as void * here but rejects the casts that then appear in DrawCardInfoPanel (s32 ot/head) and around func_801F0FEC (returns u32). Needs menucrd.c's panel drawers retyped together, best done by a person first.",
+   "Menu row callback that looks up a row string from g_menuDisplayCfg.dataPtr indexed by the row argument. If the string is non-NULL, it reads the entry byte at g_menuDisplayCfg.unk1E[row], calls GetCardAttribute(entry, 1), formats that text into a 0x400-byte buffer with formatMessage, and draws it through func_801F0FEC at windowBackgroundRect.x + arg4 + 10, windowBackgroundRect.y + 7 with color 7, returning the updated packet cursor; otherwise it returns the passed-in cursor unchanged."
+  ],
+  "status": "matched",
+  "updated": "2026-12-17"
+ },
+ "asm/ovl/menucrd/nonmatchings/menucrd/func_801E634C": {
+  "attempts": 3,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "none",
+   "byte match, rejected on types only: review wants ot/head as void * here but rejects the casts that then appear in DrawCardInfoPanel (s32 ot/head) and around func_801F0FEC (returns u32). Needs menucrd.c's panel drawers retyped together, best done by a person first.",
+   "none",
+   "None; matches byte for byte. `func_801E60E8` stays a non-static prototype because a static prototype for an `INCLUDE_ASM` function adds a new compiler warning."
   ],
   "status": "stuck",
-  "updated": "2026-12-16"
+  "updated": "2026-12-17"
  },
  "asm/ovl/menucrd/nonmatchings/menucrd/func_801E66AC": {
   "attempts": 2,

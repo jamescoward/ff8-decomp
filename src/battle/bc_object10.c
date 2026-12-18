@@ -105,6 +105,16 @@ typedef struct {
     /** 0x4 */ u16 unk4;
 } func_800B5FD0_arg0;
 
+typedef struct {
+    /** 0x00 */ SVECTOR unk0;
+    /** 0x08 */ union {
+        /** 0x08 */ s32 word;
+        /** 0x08 */ func_800B5FD0_arg0 arg;
+    } unk8;
+    /** 0x10 */ s32 unk10;
+    /** 0x14 */ s32 unk14;
+} func_800B6100_scratch;
+
 #define FUNC_800B9078_DONE 2
 #define FUNC_800B8754_ENTRY_UNK1_LOW 0x0F
 #define FUNC_800B8754_ENTRY_UNK1_HIGH 0xF0
@@ -145,6 +155,8 @@ s32 func_800B4BAC(func_800B4E54_handler *arg0);
 #define FUNC_800B6334_UNK2_FLAG_8 0x8
 #define D_800EEC5C_FLAG_400 0x400
 #define D_800F02F4_FLAG_2000 0x2000
+#define FUNC_800B6100_FLAG_20000 0x20000
+#define FUNC_800B6100_FLAG_40000 0x40000
 
 extern func_800B2A84_List *D_800EF72C;
 extern s32 D_800EF734;
@@ -1090,7 +1102,26 @@ static void func_800B5FD0(func_800B5FD0_arg0 *arg0, s32 arg1, u32 arg2) {
     func_800D0D54(D_800FA5E8->unk0000, pos, text, arg2 | FUNC_800D0D54_ARG3_FLAG_4000000);
 }
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object10", func_800B6100);
+void func_800B6100(BattleEffectSlot *arg0) {
+    func_800B6100_scratch *scratch;
+    SVECTOR unused; // never used, but the compiled code only matches the original with it
+
+    scratch = func_800B3698(sizeof(func_800B6100_scratch));
+    func_800B3960(arg0, 0xF0, 0x1000, &scratch->unk0);
+    func_800B6A9C();
+    scratch->unk8.arg.unk4 = RotTransPers(&scratch->unk0, &scratch->unk8.word, &scratch->unk10, &scratch->unk14);
+    scratch->unk8.arg.unk2 -= 8;
+    if (!(scratch->unk10 & (FUNC_800B6100_FLAG_20000 | FUNC_800B6100_FLAG_40000))) {
+        if (arg0->unk8 & BATTLE_SLOT_UNK8_FLAG_UNK2000) {
+            func_800B5FD0(&scratch->unk8.arg, D_800ED148.entities[arg0 - D_800EF2D0].perBit[12], 0xFFFFFF);
+            scratch->unk8.arg.unk2 -= 8;
+        }
+        if (arg0->unk8 & BATTLE_SLOT_UNK8_FLAG_UNK80000) {
+            func_800B5FD0(&scratch->unk8.arg, D_800ED148.entities[arg0 - D_800EF2D0].perBit[10], 0xFF);
+        }
+    }
+    func_800B36B8(sizeof(func_800B6100_scratch));
+}
 
 static void func_800B6270(BattleEffectSlot *arg0) {
     u8 angle;

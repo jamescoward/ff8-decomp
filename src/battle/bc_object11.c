@@ -9,6 +9,7 @@
 #include "battle/bc_object14.h"
 #include "battle/bc_object9.h"
 #include "cpu.h"
+#include "snd_init.h"
 
 
 extern u8 D_800F16BA;
@@ -20,6 +21,7 @@ extern u8 D_800E3F14[];
 extern u8 D_800E3F18[];
 
 s32 func_800C42FC(void);
+func_800B2A84_List *func_801B0000(D_800F1698_Struct *arg0);
 
 #define BATTLE_SLOT_FLAG_UNK800 0x800
 #define BATTLE_SLOT_FLAG_UNK1000 0x1000
@@ -43,6 +45,7 @@ s32 func_800C42FC(void);
 #define FUNC_800BC060_POLY_G3_TAG 0x06000000
 #define FUNC_800BC060_GTE_FLAG_20000 0x20000
 #define FUNC_800BC060_GTE_FLAG_40000 0x40000
+#define FUNC_800BDE28_UNK_900 900
 
 typedef struct {
     /** 0x0 */ u8 *unk0;
@@ -938,7 +941,7 @@ void func_800BD594(void) {
  * @param a0 Entity base pointer.
  * @param a1 Sound/mode parameter.
  */
-void func_800BD5B0(s32 a0, void *(*a1)(s32)) {
+void func_800BD5B0(s32 a0, func_800B2A84_List *(*a1)(D_800F1698_Struct *)) {
     func_800B3534(a1);
     func_800C5304(a0 + 0x2FE, a1);
     FlushInstructionCache();
@@ -1047,9 +1050,87 @@ s32 func_800BD7A8(u8 *a0) {
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object11", func_800BD804);
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object11", func_800BDE28);
+s32 func_800BDE28(func_800BECB0_arg0 *arg0) {
+    func_800B4E54_arg0 *ptr;
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object11", func_800BDF94);
+    ptr = arg0->unk10;
+    switch (arg0->unkD) {
+    case 0:
+        if (func_800BD434() != 0) {
+            return 0;
+        }
+        arg0->unkD++;
+    case 1:
+        D_800EEC5C |= BATTLE_STATE_UNK010;
+        func_800BD658();
+        D_800F1698.unk1 |= D_800F1698_UNK1_FLAG_1;
+        func_800B37B4(D_800F16AC);
+        // The same address is an overlay entry point and bc_object10.h's load buffer.
+        D_800EEC58 = ((func_800B2A84_List *(*)(D_800F1698_Struct *))&func_801A0000)(&D_800F1698);
+        D_800F1678.unk2 = 0;
+        arg0->unkD++;
+        break;
+    case 2:
+        if (func_800BD464() == 0) {
+            func_800BD508();
+            D_800EEC5C &= ~BATTLE_STATE_UNK010;
+            ptr->unk1 = FUNC_800BECB0_UNK_FF;
+            return 2;
+        }
+        if (D_800EEC58 == NULL) {
+            s16 *counter = &D_800F1678.unk2; // the match needs the increment through a pointer
+
+            (*counter)++;
+            if (*counter >= FUNC_800BDE28_UNK_900) {
+                sndCmdF1();
+            }
+        }
+        break;
+    }
+    return 0;
+}
+
+s32 func_800BDF94(func_800BECB0_arg0 *arg0) {
+    func_800B4E54_arg0 *ptr = arg0->unk10;
+
+    switch (arg0->unkD) {
+    case 0:
+        if (func_800C5A94(FUNC_800BECB0_UNK_1A, FUNC_800BECB0_UNK_40) != 0) {
+            return 0;
+        }
+        arg0->unkD++;
+        // fall through to start loading straight away
+    case 1:
+        // The same address is an overlay entry point and bc_object10.h's load buffer.
+        func_800BD5B0(D_800F16A4->unk6, (func_800B2A84_List *(*)(D_800F1698_Struct *))&func_801A0000);
+        arg0->unkD++;
+        break;
+    case 2:
+        if (D_800F1B90 >= 0 && D_800EEC60 == 0) {
+            arg0->unkD++;
+        }
+        break;
+    case 3:
+        func_800BD5FC();
+        func_800BD658();
+        func_800B37B4(D_800F16AC);
+        D_800F0290[0] = -1;
+        // The same address is an overlay entry point and bc_object10.h's load buffer.
+        D_800EEC58 = ((func_800B2A84_List *(*)(D_800F1698_Struct *))&func_801A0000)(&D_800F1698);
+        D_800EEC5C |= BATTLE_STATE_UNK010;
+        arg0->unkD++;
+        break;
+    case 4:
+        if (func_800BD464() == 0) {
+            func_800BD508();
+            D_800EEC5C &= ~BATTLE_STATE_UNK010;
+            ptr->unk1 = FUNC_800BECB0_UNK_FF;
+            return 2;
+        }
+        break;
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object11", func_800BE104);
 
@@ -1111,7 +1192,40 @@ s32 func_800BECB0(func_800BECB0_arg0 *arg0) {
     return 0;
 }
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object11", func_800BEE78);
+s32 func_800BEE78(func_800BECB0_arg0 *arg0) {
+    func_800B4E54_arg0 *ptr;
+
+    ptr = arg0->unk10;
+    switch (arg0->unkD) {
+    case 0:
+        func_800BD5FC();
+        func_800BD5B0(D_800F16A4->unk6, func_801B0000);
+        arg0->unkD++;
+        break;
+    case 1:
+        if (D_800F1B90 >= 0) {
+            arg0->unkD = 2;
+        }
+        break;
+    case 2:
+        if (D_800EEC60 == 0 && D_800F02F4.b[0] == 0) {
+            func_800BD658();
+            D_800F0290[0] = -1;
+            D_800EEC58 = func_801B0000(&D_800F1698);
+            arg0->unkD++;
+        }
+        break;
+    case 3:
+        if (func_800BD464() == 0) {
+            func_800BD508();
+            D_800EEC5C &= ~BATTLE_STATE_UNK010;
+            ptr->unk1 = FUNC_800BECB0_UNK_FF;
+            return 2;
+        }
+        break;
+    }
+    return 0;
+}
 
 s32 func_800BEFD0(func_800BECB0_arg0 *arg0) {
     func_800B4E54_arg0 *ptr;

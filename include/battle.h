@@ -958,8 +958,10 @@ typedef struct BattleEffectSlot {
     /* 0x9A */ s16 unk09A;
 } BattleEffectSlot; /* 0x9C */
 
+#define D_800EF2D0_COUNT 7
+
 /** @brief Per-entity battle records the effect overlays pose their models from. */
-extern BattleEffectSlot D_800EF2D0[7];
+extern BattleEffectSlot D_800EF2D0[D_800EF2D0_COUNT];
 
 #define BATTLE_SLOT_FLAG_UNK01 0x1
 #define BATTLE_SLOT_FLAG_UNK02 0x2
