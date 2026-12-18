@@ -84,5 +84,6 @@ extern void func_8009D954(void);
 extern void func_8009FE80(SVECTOR *a0, MATRIX *a1);
 extern void loadImageScript(s32 *script);
 extern s32 pickAudioTransition(s32 mapId, s32 cmd);
+extern void func_8009F6EC(void);
 
 #endif /* WORLD_WE_OBJECT2_H */

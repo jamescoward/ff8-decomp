@@ -91,6 +91,7 @@ extern s32 func_800B00D8(u32 a);
 
 extern void func_800BB150(Slot *slot);
 extern void func_800BB4E8(void);
+extern void func_800BD180(void);
 
 extern void func_800BC51C(VECTOR *src, VECTOR *dst);
 
