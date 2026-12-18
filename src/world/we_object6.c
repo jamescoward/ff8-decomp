@@ -1690,7 +1690,47 @@ INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object6", func_800B28C8);
 
 INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object6", func_800B2B6C);
 
-INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object6", func_800B2D94);
+s32 func_800B2D94(SVECTOR *arg0, SlotEntry *arg1, SVECTOR *arg2) {
+    MATRIX m;
+    SVECTOR points[5];
+    SVECTOR rot;
+    SVECTOR angles;
+    s32 i;
+    s32 x;
+    s32 z;
+
+    memset(&angles, 0, sizeof(angles));
+    angles.vy = arg1->vec.vy;
+    rot = angles;
+    rot.vy += func_800BC5E0(arg1->marker);
+    RotMatrix(&rot, &m);
+    gte_SetRotMatrix(&m);
+    x = arg1->unk1C;
+    z = arg1->unk20;
+    gte_ldtr(x, 0, z);
+    points[0].vx = 0;
+    points[0].vy = 0;
+    points[0].vz = 0;
+    gte_ldv0(&points[0]);
+    gte_rt();
+    gte_stsv(&points[0]);
+    for (i = 0; i < 4; i++) {
+        gte_ldv0(&arg2[i]);
+        gte_rt();
+        gte_stsv(&points[i + 1]);
+    }
+    for (i = 0; i < 5; i++) {
+        if (func_800B3ED0(&points[1], &arg0[i]) != 0) {
+            return 1;
+        }
+    }
+    for (i = 0; i < 5; i++) {
+        if (func_800B3ED0(&arg0[1], &points[i]) != 0) {
+            return 1;
+        }
+    }
+    return 0;
+}
 
 s32 func_800B2F5C(SVECTOR *arg0, TrackEntry *arg1, SVECTOR *arg2) {
     MATRIX m;
