@@ -55,9 +55,8 @@ extern s32 func_800A629C(WorldObject *target);
 /* Resolve the object glyph header for a cell key (NULL if none). */
 extern u32 *func_800A5EC4(s16 id);
 
-/* Point-in-descriptor hit test: returns nonzero and writes a result word to
-   @p out when @p point falls inside the region of command descriptor @p cand. */
-extern s32 func_800BF024(CmdDesc *cand, SVECTOR *point, AngleSlot *out, CmdDesc *end);
+/** Glyph currently being dispatched, or NULL. */
+extern GlyphHeader *D_800D24A0;
 
 /* Project a world position to a grid-cell index; optionally emit its angle triple. */
 extern s32 worldPosToCell(VECTOR *pos, SVECTOR *out);

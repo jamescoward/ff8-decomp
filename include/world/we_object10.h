@@ -41,6 +41,7 @@ extern void func_8009C5FC(s32 *data);
 extern s32 func_800BD82C(WorldObjList *worldObjList, SlotEntry *slot, s32 marker, s32 flag, SVECTOR *rot, VECTOR *trans);
 
 extern void func_800BEC60(u8 *flags);
+extern s32 func_800BF024(CmdDesc *cand, SVECTOR *point, AngleSlot *out, CmdDesc *end);
 
 extern void func_800BF20C(CmdDesc *p, s32 kind, s32 arg);
 extern void func_800BF2E8(GlyphHeader *p, s32 *ot, WorldPrimBank *pools);

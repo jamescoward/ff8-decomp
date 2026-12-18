@@ -1254,7 +1254,102 @@ static void func_800BEFEC(u8 *base) {
     } while (outer >= 0);
 }
 
+#ifdef NON_MATCHING
+s32 func_800BF024(CmdDesc *cand, SVECTOR *point, AngleSlot *out, CmdDesc *end) {
+    // The vertices follow the descriptor list, so end is read as an SVECTOR array.
+    SVECTOR *verts = (SVECTOR *)end;
+    SVECTOR *v0 = &verts[cand->unk_00[0]];
+    SVECTOR *v1 = &verts[cand->unk_00[1]];
+    SVECTOR *v2 = &verts[cand->unk_00[2]];
+    VECTOR a;
+    VECTOR b;
+    VECTOR mac;
+    s32 tr[3];
+    s32 dy;
+    u32 sum;
+    s32 res;
+
+    a.vx = point->vx - v2->vx;
+    a.vy = 0;
+    a.vz = point->vz - v2->vz;
+    b.vx = v0->vx - v2->vx;
+    b.vy = 0;
+    b.vz = v0->vz - v2->vz;
+    gte_ldopv1(&a);
+    gte_ldopv2(&b);
+    gte_op0();
+    gte_stlvnl(&mac);
+    if (mac.vy > 0) {
+        return 0;
+    }
+
+    a.vx = point->vx - v1->vx;
+    a.vy = 0;
+    a.vz = point->vz - v1->vz;
+    b.vx = v2->vx - v1->vx;
+    b.vy = 0;
+    b.vz = v2->vz - v1->vz;
+    gte_ldopv1(&a);
+    gte_ldopv2(&b);
+    gte_op0();
+    gte_stlvnl(&mac);
+    if (mac.vy > 0) {
+        return 0;
+    }
+
+    a.vx = point->vx - v0->vx;
+    a.vy = 0;
+    a.vz = point->vz - v0->vz;
+    b.vx = v1->vx - v0->vx;
+    b.vy = 0;
+    b.vz = v1->vz - v0->vz;
+    gte_ldopv1(&a);
+    gte_ldopv2(&b);
+    gte_op0();
+    gte_stlvnl(&mac);
+    if (mac.vy > 0) {
+        return 0;
+    }
+
+    a.vx = v2->vx - v0->vx;
+    a.vy = v2->vy - v0->vy;
+    a.vz = v2->vz - v0->vz;
+    b.vx = v1->vx - v0->vx;
+    b.vy = v1->vy - v0->vy;
+    b.vz = v1->vz - v0->vz;
+    gte_ldopv1(&a);
+    gte_ldopv2(&b);
+    gte_op0();
+    gte_stlvnl(&mac);
+
+    if (mac.vy == 0) {
+        // The asm reads this back from the GTE's 16-bit SZ3 register, so it is zero-extended.
+        res = (u16)v2->vy;
+    } else {
+        dy = mac.vy >> 8;
+        // Wrapping 32-bit multiplies, as the asm's mult.
+        sum = (u32)v0->vy * (u32)dy;
+        sum += (u32)(v0->vx - point->vx) * (u32)(mac.vx >> 8);
+        sum += (u32)(v0->vz - point->vz) * (u32)(mac.vz >> 8);
+        if (dy == 0) {
+            // The R3000 divider gives -1 or 1 on a zero divisor instead of trapping.
+            res = (s32)sum < 0 ? 1 : -1;
+        } else if (dy == -1) {
+            res = -sum;
+        } else {
+            res = (s32)sum / dy;
+        }
+    }
+    if (D_800D24A0 != NULL) {
+        gte_sttr(tr);
+        res -= tr[1];
+    }
+    out->word = res;
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object10", func_800BF024);
+#endif
 
 INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object10", func_800BF20C);
 
