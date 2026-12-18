@@ -26,6 +26,7 @@
 #include "render.h"
 #include "ui/text.h"
 #include "ui/icon.h"
+#include "ui/font.h"
 #include "psxsdk/libgte.h"
 
 #ifdef ADD_OMITTED_INCLUDES
@@ -2365,7 +2366,23 @@ s32 func_801E5BCC(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     return arg1;
 }
 
-INCLUDE_ASM("asm/ovl/menusav/nonmatchings/menusav", func_801E5C38); /* 0xCC */
+s32 func_801E5C38(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
+    SaveBlockHeader *header;
+    u8 buf[16];
+    s32 x;
+    s32 y;
+    s32 prev;
+
+    header = GetSaveBlockHeader(arg4);
+    x = arg2 + 196;
+    y = arg3 + 19;
+    // The save menu keeps its ordering table and display list cursor in integers.
+    prev = (s32)drawIcon((void *)arg0, (void *)arg1, ICON_DISC, x, y, g_menuTint[MENU_TINT_NORMAL]);
+    x = arg2 + 228;
+    buf[0] = getMenuString(11)[2] + header->disc;
+    buf[1] = 0;
+    return (s32)func_8002C56C((void *)arg0, (void *)prev, x, y, buf, DIALOG_COLOR_WHITE);
+}
 
 s32 func_801E5D04(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     SaveBlockHeader *header;
