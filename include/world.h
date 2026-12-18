@@ -182,10 +182,7 @@ typedef struct {
     /* 0x08 */ SVECTOR *unk8;
     /* 0x0C */ s16 unkC;
     /* 0x0E */ u16 unkE;
-    /* 0x10 */ s16 unk10;
-    /* 0x12 */ s16 unk12;
-    /* 0x14 */ s16 unk14;
-    /* 0x16 */ u8 pad16[2];
+    /* 0x10 */ SVECTOR unk10;
     /* 0x18 */ s16 unk18;
     /* 0x1A */ s16 unk1A;
     /* 0x1C */ s16 unk1C;
@@ -213,6 +210,10 @@ typedef struct {
     /* 0x80 */ u16 *unk80;
     /* 0x84 */ u8 pad84[0x14];
 } LookupTarget;
+
+// Placeholder names for LookupTarget.unk60 bits.
+#define LOOKUP_TARGET_UNK60_FLAG_8 0x8
+#define LOOKUP_TARGET_UNK60_FLAG_10 0x10
 
 /**
  * @brief 12-byte keyed record used by D_800C9880's packed lookup buffer.

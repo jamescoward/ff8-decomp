@@ -2,6 +2,7 @@
 #include "psxsdk/libetc.h"
 #include "psxsdk/libgpu.h"
 #include "psxsdk/libgte.h"
+#include "psxsdk/libc.h"
 #include "gamestate.h"
 #include "input/gamepad.h"
 #include "input/vibration.h"
@@ -68,7 +69,20 @@ void func_800BFFEC(void) {
     SetColorMatrix(&D_800C5DB8);
     SetLightMatrix(&D_800C5DD8);
 }
-INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object11", func_800C0084);
+void func_800C0084(s32 arg0, SVECTOR *arg1, s32 arg2) {
+    switch (arg2) {
+    case 0:
+        memcpy(&D_800DDB00[arg0]->unk10, arg1, sizeof(SVECTOR));
+        D_800DDB00[arg0]->unk60 &= ~(LOOKUP_TARGET_UNK60_FLAG_8 | LOOKUP_TARGET_UNK60_FLAG_10);
+        break;
+    case 1:
+        D_800DDB00[arg0]->unk10.vx += arg1->vx;
+        D_800DDB00[arg0]->unk10.vy += arg1->vy;
+        D_800DDB00[arg0]->unk10.vz += arg1->vz;
+        D_800DDB00[arg0]->unk60 &= ~(LOOKUP_TARGET_UNK60_FLAG_8 | LOOKUP_TARGET_UNK60_FLAG_10);
+        break;
+    }
+}
 INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object11", func_800C0154);
 void func_800C0224(s32 arg0, VECTOR *arg1, s32 arg2) {
     LookupTarget *obj;
@@ -212,9 +226,9 @@ u8 *func_800C0D00(s32 arg0, s32 arg1, u8 *arg2) {
             ft4++;
         }
     }
-    D_800DDB00[arg0]->unk10 = 0;
-    D_800DDB00[arg0]->unk12 = 400;
-    D_800DDB00[arg0]->unk14 = 0;
+    D_800DDB00[arg0]->unk10.vx = 0;
+    D_800DDB00[arg0]->unk10.vy = 400;
+    D_800DDB00[arg0]->unk10.vz = 0;
     D_800DDB00[arg0]->unk18 = 0;
     D_800DDB00[arg0]->unk1A = 0;
     D_800DDB00[arg0]->unk1C = 0;
@@ -235,9 +249,9 @@ u8 *func_800C1718(s32 arg0, s32 arg1, u8 *arg2) {
     D_800DDB00[arg0] = obj;
     obj->unk0.word = arg1;
     D_800DDB00[arg0]->unk60 = 0;
-    D_800DDB00[arg0]->unk10 = 0;
-    D_800DDB00[arg0]->unk12 = 400;
-    D_800DDB00[arg0]->unk14 = 0;
+    D_800DDB00[arg0]->unk10.vx = 0;
+    D_800DDB00[arg0]->unk10.vy = 400;
+    D_800DDB00[arg0]->unk10.vz = 0;
     D_800DDB00[arg0]->unk18 = 0;
     D_800DDB00[arg0]->unk1A = 0;
     D_800DDB00[arg0]->unk1C = 0;
