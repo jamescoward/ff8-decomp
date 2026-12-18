@@ -157,21 +157,21 @@ s32 func_801E59AC(func_801E7584_arg0 *arg0) {
 /**
  * @brief Compute party display offset based on mode flag.
  *
- * Returns &arg0->unk44[arg2] if arg1 is zero, or &arg0->unk47[arg2] otherwise.
+ * Returns a0 + a2 + 0x44 if a1 is zero, or a0 + a2 + 0x47 otherwise.
  *
- * @param arg0 Party menu task.
- * @param arg1 Mode flag (0 = normal, non-zero = alternate).
- * @param arg2 Additional offset.
- * @return Pointer to the selected byte.
+ * @param a0 Base offset.
+ * @param a1 Mode flag (0 = normal, non-zero = alternate).
+ * @param a2 Additional offset.
+ * @return Computed display position.
  */
-u8 *func_801E59EC(func_801E7584_arg0 *arg0, s32 arg1, s32 arg2) {
+u8 *func_801E59EC(func_801E7584_arg0 *a0, s32 a1, s32 a2) {
     u8 *v0;
-    if (arg1 != 0) {
-        v0 = arg0->unk47;
+    if (a1 != 0) {
+        v0 = a0->unk47;
     } else {
-        v0 = arg0->unk44;
+        v0 = a0->unk44;
     }
-    return v0 + arg2;
+    return v0 + a2;
 }
 
 #ifdef NON_MATCHING
