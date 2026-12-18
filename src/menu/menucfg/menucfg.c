@@ -71,6 +71,9 @@ typedef struct {
 
 #define CONFIG_BUTTON_COUNT 12
 
+#define FUNC_801E6804_WINDOW_WIDTH 284
+#define FUNC_801E6804_WINDOW_HEIGHT 20
+
 // L2, R2, L1, R1, triangle, circle, cross and square, the buttons the remap screen assigns.
 #define REMAP_BUTTONS (PADL2 | PADR2 | PADL1 | PADR1 | PADRup | PADRright | PADRdown | PADRleft)
 
@@ -566,7 +569,30 @@ static void * func_801E67A8(CfgContext *a0, void *a1, void *a2, s32 a3, s32 arg4
     return DrawMenuWindow(a1, a2, ONE, g_menuTint[MENU_TINT_NORMAL]);
 }
 
-INCLUDE_ASM("asm/ovl/menucfg/nonmatchings/menucfg", func_801E6804);
+static void * func_801E6804(CfgContext *a0, void *a1, void *a2, s32 a3, s32 arg4) {
+    MenuDisplayConfig *cfg;
+    s32 width;
+    s32 x;
+    u8 *text;
+
+    text = func_801E59A0(0x40);
+    width = FUNC_801E6804_WINDOW_WIDTH;
+    // Each step of the centring goes through x on its own because the compiled code only matches the original that way
+    x = getTextSize(text);
+    x = x & 0xFFFF;
+    x = width - x;
+    x = x / 2;
+    // func_801F0FEC returns the display list pointer as u32, and giving it its pointer type breaks menumain's match
+    a2 = (void *)func_801F0FEC(a1, a2, a3 + x, arg4 + 5, text, 7);
+    cfg = &g_menuDisplayCfg;
+    cfg->iconType = 0;
+    cfg->iconSubType = 0;
+    cfg->windowBackgroundRect.x = a3;
+    cfg->windowBackgroundRect.y = arg4;
+    cfg->windowBackgroundRect.w = width;
+    cfg->windowBackgroundRect.h = FUNC_801E6804_WINDOW_HEIGHT;
+    return DrawMenuWindow(a1, a2, ONE, g_menuTint[MENU_TINT_NORMAL]);
+}
 
 static void * func_801E68E4(CfgContext *a0, void *a1, void *a2, s32 a3, s32 arg4) {
     s32 y; // the compiled code only matches the original when each y position goes through this variable
