@@ -2375,7 +2375,27 @@ s32 func_801E5DC4(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     return arg1;
 }
 
-INCLUDE_ASM("asm/ovl/menusav/nonmatchings/menusav", func_801E5E30); /* 0xB0 */
+s32 func_801E5E30(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
+    SaveBlockHeader *header;
+    s32 i;
+    s32 x;
+    s32 y;
+    u8 portrait;
+
+    x = arg2 + 22;
+    y = arg3 + 2;
+    header = GetSaveBlockHeader(arg4);
+    for (i = 0; i < PARTY_SLOT_COUNT; i++) {
+        portrait = header->partyCharacterIds[i];
+        if (portrait != PARTY_SLOT_EMPTY) {
+            // The first two arguments are pointers that DrawPortraitNormalTint takes and returns,
+            // but the save menu passes them around as integers.
+            arg1 = (s32)DrawPortraitNormalTint((void *)arg0, (void *)arg1, portrait, x, y);
+        }
+        x += 34;
+    }
+    return arg1;
+}
 
 INCLUDE_ASM("asm/ovl/menusav/nonmatchings/menusav", func_801E5EE0); /* 0x180 */
 
