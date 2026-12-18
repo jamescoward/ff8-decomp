@@ -388,3 +388,27 @@ The port needs a data name for the stage's load address that these two sites use
 build can tell the address from the code that runs there.
 
 Until then: `port/config/patches.txt` gives both sites `PSX_ADDR(0x8013E000)`.
+
+## R25. Handwritten functions on the port's path
+
+`pick.py` never offers a function that is handwritten assembly (`handwritten()` in
+`tools/agent/pick.py`), since no C will match it. That is right for matching, but a handwritten
+function the port reaches blocks the port like any other function with no C. R2 and R23 are
+the cases found so far.
+
+The port needs `pick.py` to offer a handwritten function once it is on the port's path (in a
+trace in `agent/traces/` or in the link's list), to the core lane's ladder, and only as a guarded
+NON_MATCHING block, never as a matching attempt. The C has to do what the assembly does, not
+copy how it does it:
+
+- GTE code goes through the macros in `include/psxsdk/libgte.h`, in the same order of GTE
+  operations, without the hand-made pipelining.
+- A register used outside the calling convention, or a value passed in a way C can't say, gets
+  a short comment, as in R22.
+- The C can't trap on overflow where the original uses `add`, `addi` or `sub`; one line says so.
+- `equiv.py` must agree, and `tools/emu/nonmatching.py` on the fixture that reaches the function
+  checks the result in the game.
+
+Handwritten functions off the port's path stay away from workers.
+
+Until then: a person or a one-off session writes them, as for R2.
