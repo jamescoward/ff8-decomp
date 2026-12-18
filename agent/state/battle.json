@@ -71,6 +71,16 @@
   "status": "matched",
   "updated": "2026-12-03"
  },
+ "asm/ovl/battle/nonmatchings/bc_object10/func_800B5748": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Called from func_800B59CC when a slot's flag bits 0x10 or 0x400 change, it rebuilds the slot's 256-colour CLUT (copied in D_800F0868, 0x400 bytes per slot) into the D_800FA5F0 buffer. With flag 0x10 it turns each colour into a grey (sum of channels / 5 + 5 in all three channels). With flag 0x400 it uses green = sum*25/124 and blue = rsin(sum*4096/248)*10>>12 (red stays 0). It then clears entries 0 and 0x100 of the buffer, uploads it through func_800BB024 to the RECT D_800E3D5C with y = 0xE0 + 2*slot index, and moves D_800FA5F0 past it. With neither flag it uploads the slot's original CLUT from D_800F0868 instead."
+  ],
+  "status": "matched",
+  "updated": "2026-12-18"
+ },
  "asm/ovl/battle/nonmatchings/bc_object10/func_800B59CC": {
   "attempts": 4,
   "best_diff": 0,
@@ -326,6 +336,16 @@
   ],
   "status": "matched",
   "updated": "2026-11-29"
+ },
+ "asm/ovl/battle/nonmatchings/bc_object10/func_800B7D58": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "From n points (s16 x values in arg0, s16 y values in arg1), it fills arg2 with second-derivative coefficients. It sets both ends to zero and then solves a tridiagonal system: a forward sweep, then back substitution in descending order, all in software float. func_800B81B4 calls it three times on the same x values with three different y arrays, and func_800B7FD4 then evaluates the resulting piecewise cubic."
+  ],
+  "status": "matched",
+  "updated": "2026-12-18"
  },
  "asm/ovl/battle/nonmatchings/bc_object10/func_800B7FD4": {
   "attempts": 1,
@@ -594,6 +614,17 @@
   ],
   "status": "nonmatching",
   "updated": "2026-12-11"
+ },
+ "asm/ovl/battle/nonmatchings/bc_object10/func_800B9F34": {
+  "attempts": 1,
+  "best_diff": 77,
+  "model": "opus",
+  "notes": [
+   "for a person: blocked in round 3: The guarded NON_MATCHING C is in src/battle/bc_object10.c; make verify-battle reports MATCH and equiv.py finds no difference in any trial (\"165/165 trials agree\"), but at 200 trials it rates the function weak (\"26% of the instructions ran in 5 or more trials\"). That share is measured on the original asm, whose case-3 path needs arg0->unkD == 3 and sndGetEngineState() == 0 and then often faults on random pointers, so no C change can raise it. At --trials 6000 it passes: 5083/5083 agree, 11 paths, 98% ran, 91% in 5 or more trials. Clearing it needs a person or the driver to add this line to config/portability/equiv.txt, like the existing lines for the siblings func_800B9BF8 and func_800BA2D0: `battle func_800B9F34 src/battle/bc_object10.c # 165 trials ran (35 skipped), 5 paths, 40% of the instructions ran, 26% in 5 or more trials`. The byte match itself is stuck at 77 differing instructions: the asm multiplies unkF by a lui/addiu of the symbol D_10000 instead of a constant 0x10000, and gcc turns the C index into a shift.",
+   "port_c. Opus's complete C went in as NON_MATCHING by the orchestrator after reading it against the asm on every path (the field[-1] pointer read the match attempt used became plain indexing). equiv.py agrees in every trial but is weak at 200 trials (case 3 is rarely reached), ok at 6000; its line is in config/portability/equiv.txt. commit 39c08c0d."
+  ],
+  "status": "nonmatching",
+  "updated": "2026-12-18"
  },
  "asm/ovl/battle/nonmatchings/bc_object10/func_800BA2D0": {
   "attempts": 2,
@@ -944,6 +975,16 @@
   "status": "matched",
   "updated": "2026-11-30"
  },
+ "asm/ovl/battle/nonmatchings/bc_object11/func_800BD804": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "The function is an eight-state step function driven by arg0->unkD, with the same shape as func_800BECB0 and func_800BDE28. It gets ready (func_800C4B78, then waits on func_800C5A94 or func_800BD434), sets up D_800F1698 and D_800F16AC, and calls func_800BD5B0 with the overlay entry at func_801A0000. It waits for loading and for bit 0x20 of D_800F16AC's entity unk2C, may copy positions between D_800EF2D0[D_800F1A24] and D_800EF2D0[D_800F16B9], calls the overlay entry and stores its result in D_800EEC58, and polls func_800BD464, calling sndCmdF1 after 900 frames. It finally sets flag 0x200 on the entity, directly or through a func_800BD7A8 task, writes 0xFF to arg0->unk10->unk1 and returns 2."
+  ],
+  "status": "matched",
+  "updated": "2026-12-18"
+ },
  "asm/ovl/battle/nonmatchings/bc_object11/func_800BDE28": {
   "attempts": 1,
   "best_diff": 0,
@@ -963,6 +1004,16 @@
   ],
   "status": "matched",
   "updated": "2026-12-17"
+ },
+ "asm/ovl/battle/nonmatchings/bc_object11/func_800BE89C": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "It is a step-by-step state machine driven by arg0->unkD, written in the same style as func_800BDE28 and func_800BECB0. It waits on func_800C5A94/func_800C42FC, records in D_800F1687 which of the first three D_800EF2D0 slots have flag 0x2, and loads data to 0x80190000 with func_800B3574 before calling it with &D_800F1698 and storing the result in D_800EEC58. It then calls func_800BAAC8 for slots 2 and 1 and waits on func_800BAAA4 each time, sets flag 0x2 again on the recorded slots, and finally clears BATTLE_STATE_UNK010 and sets ptr->unk1 = 0xFF before returning 2."
+  ],
+  "status": "matched",
+  "updated": "2026-12-18"
  },
  "asm/ovl/battle/nonmatchings/bc_object11/func_800BECB0": {
   "attempts": 1,
@@ -1364,6 +1415,17 @@
   ],
   "status": "matched",
   "updated": "2026-12-16"
+ },
+ "asm/ovl/battle/nonmatchings/bc_object13/func_800C3104": {
+  "attempts": 1,
+  "best_diff": 20,
+  "model": "opus",
+  "notes": [
+   "for a person: blocked in round 3: The match differs only in the tail that reduces unk14: the target reads each component with lh for the shift and lhu for the subtract, but every form tried (shift temporaries as s32 or s16, shift at the subtract, an SVECTOR pointer, explicit subtraction, separate shift statements) reads it once with lhu and sign-extends with sll/sra. The C is complete and src keeps it in the guarded NON_MATCHING form, but equiv.py at the default 200 trials stays weak (30 runnable trials, floor 50) because the original faults on 170 random states, which no change to the C can affect. At --trials 1000 it prints \"177/177 trials agree, 17 paths, 100% of the original's instructions ran, 100% in 5 or more trials\". Clearing it needs a person to add the function to config/portability/equiv.txt, or the driver to run it with more trials.",
+   "port_c. Opus's complete C (best diff 20, the lh/lhu reads in the unk14 tail) went in as NON_MATCHING by the orchestrator after reading it against the asm on every path; equiv.py agrees on every trial but is weak because the original faults on most random states, so its line is in config/portability/equiv.txt. commit d6d2ece6."
+  ],
+  "status": "nonmatching",
+  "updated": "2026-12-18"
  },
  "asm/ovl/battle/nonmatchings/bc_object13/func_800C3418": {
   "attempts": 0,
@@ -2036,6 +2098,25 @@
   "status": "matched",
   "updated": "2026-11-30"
  },
+ "asm/ovl/battle/nonmatchings/bc_object16/func_800CBC68": {
+  "attempts": 2,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": 0,
+    "date": "2026-12-18",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Nothing differs; the function matches. The C from the last round still matches, so I only moved the prototypes. The eight callees (func_800CA078 to func_800CB820) are only called from func_800CBC68, but I could not make them static: they are still INCLUDE_ASM, and static prototypes added eight \"declared `static' but never defined\" warnings (I tried it; the build still matched). The no-new-warnings rule forbids that, so the prototypes are now in include/battle/bc_object16.h without `static`, as bc_object12.h already does for its private INCLUDE_ASM helpers. They can become static in the .c once their bodies are matched. make verify-battle reports MATCH, and bc_object16.c has 0 warnings.",
+   "Initializes a BattleEffectPrim packet's tail pointer, dispatch cursor, and background color (via gte_ldfcb), then walks the packet's pointer table and calls up to eight handler functions in sequence, advancing the cursor or replacing the list head, and returns the resulting head."
+  ],
+  "status": "matched",
+  "updated": "2026-12-18"
+ },
  "asm/ovl/battle/nonmatchings/bc_object16/func_800CBEAC": {
   "attempts": 0,
   "model": "deepseek-v4.1-flash",
@@ -2074,6 +2155,16 @@
   ],
   "status": "matched",
   "updated": "2026-12-03"
+ },
+ "asm/ovl/battle/nonmatchings/bc_object16/func_800CE158": {
+  "attempts": 2,
+  "best_diff": 22,
+  "model": "fable",
+  "notes": [
+   "for a person: blocked in round 2: The original reads $s2 before setting it (`sll v0,s2,2; sh v0,0xE(s0)` at 0x800CE224), so a byte match needs C that reads an uninitialised local, which review rejected. The C is now in the guarded NON_MATCHING form and stores 0 there; that one store is the whole 22-instruction diff, and equiv.py can never agree on it, so a person has to accept the difference or allow the undefined read."
+  ],
+  "status": "skipped",
+  "updated": "2026-12-18"
  },
  "asm/ovl/battle/nonmatchings/bc_object16/func_800CE82C": {
   "attempts": 0,
@@ -3129,6 +3220,15 @@
   "status": "skipped",
   "updated": "2026-11-28"
  },
+ "asm/ovl/battle/nonmatchings/bc_object19/func_800D87E8": {
+  "attempts": 1,
+  "model": "opus",
+  "notes": [
+   "It draws the battle window after func_800DBCBC. When byte 0x1B of D_801032A0 is set, it draws a centred title string (picked by byte 0x1A: func_800B00A8, menu string 0x34, or func_800B00C8) and its frame. Then, for the halfword counts at 0x22 and 0x20, it clears a negative count when scratchpad byte 0x21 is set, otherwise uses the count's absolute value, copies position and size bytes (0x14-0x17 or 0x10-0x13) and a nibble of byte 0x18 into the scratchpad, and draws a list through func_800DED4C from the pointer at 0x28 (func_800D85B4 entries) or 0x24 (func_800D868C entries). It ends with func_800CF2D0."
+  ],
+  "status": "nonmatching",
+  "updated": "2026-12-18"
+ },
  "asm/ovl/battle/nonmatchings/bc_object19/func_800D8AB0": {
   "attempts": 1,
   "best_diff": 4,
@@ -3547,6 +3647,27 @@
   "status": "matched",
   "updated": "2026-12-04"
  },
+ "asm/ovl/battle/nonmatchings/bc_object21/func_800DE0C0": {
+  "attempts": 1,
+  "best_diff": 210,
+  "model": "opus",
+  "notes": [
+   "for a person: blocked in round 3: This is a $gp scratchpad function, so it can't match. The guarded NON_MATCHING C is in src/battle/bc_object21.c, and make verify-battle reported Match last round. I made no changes this round. equiv.py is weak at 200 trials only because the 13-case jump table runs on a random state byte, and the C can't change that. With --trials 10000 --seed 5000 it reports \"9992/10000 trials agree, 53 paths, 95% of the original's instructions ran, 90% in 5 or more trials\". The 5 differing trials it prints all come from the out-of-range candidates index, the false positive named in equiv.py's docstring. Accepting it needs a line in config/portability/equiv.txt, which I'm not allowed to change, so a person has to decide.",
+   "gp_scratch. Opus wrote complete NON_MATCHING C, but blocked itself because equiv.py is weak at 200 trials (13-case jump table on a random state byte); at --trials 10000 --seed 5000 it reported 9992/10000 agree, 95% ran, 90% in 5 or more trials, the 8 differing trials from the out-of-range candidates index. The driver reverted the C and permuter/func_800DE0C0/base.c doesn't hold it, so it needs redoing; the orchestrator can add its equiv.txt line after reading the C against the asm."
+  ],
+  "status": "stuck",
+  "updated": "2026-12-18"
+ },
+ "asm/ovl/battle/nonmatchings/bc_object21/func_800DE550": {
+  "attempts": 1,
+  "best_diff": 45,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Called from func_800DE6FC with an ordering table pointer, a second pointer, a primitive and a value, it initializes scratchpad fields and draws an icon, formats two derived numbers with intToDecStringShort (splitting the value by 60 and scaling the remainder by 100/60), draws their glyphs with func_800DE410 and func_800CEDF8, and finishes by calling func_800CF4F4 before setting a final scratchpad color word. It also sets an earlier scratchpad color word when the first derived value is below 3 and a scratchpad flag bit is set."
+  ],
+  "status": "nonmatching",
+  "updated": "2026-12-18"
+ },
  "asm/ovl/battle/nonmatchings/bc_object21/func_800DE6FC": {
   "attempts": 1,
   "best_diff": 102,
@@ -3595,6 +3716,15 @@
   "status": "nonmatching",
   "updated": "2026-12-05"
  },
+ "asm/ovl/battle/nonmatchings/bc_object21/func_800DED4C": {
+  "attempts": 1,
+  "model": "opus",
+  "notes": [
+   "When the u16 at scratch+0x30 is nonzero, it draws a window body: unless that value is 0x1000 or more it first calls func_800CF2D0, then calls arg3 once per count at scratch+0x2F with frame indices from scratch+0x28 or +0x29 (times 4). If the s16 at scratch+0x32 is nonzero, the rect at scratch+0x34 is split at an offset scaled by g_animCurveFadeIn, each part is clipped with a DR_AREA (from scratch+0x08/0x0C, or by SetDrawArea), and a frame side (1 or 2) is drawn through func_8002B3A0 at the moving edge; it then calls arg4 and ends with func_800CF1C0(ot, prim, scratch+0x30, 0) after storing 8 at scratch+0x23."
+  ],
+  "status": "nonmatching",
+  "updated": "2026-12-18"
+ },
  "asm/ovl/battle/nonmatchings/bc_object21/func_800DF16C": {
   "attempts": 1,
   "best_diff": 28,
@@ -3634,6 +3764,17 @@
   ],
   "status": "matched",
   "updated": "2026-12-03"
+ },
+ "asm/ovl/battle/nonmatchings/bc_object21/func_800DF9A4": {
+  "attempts": 1,
+  "best_diff": 232,
+  "model": "opus",
+  "notes": [
+   "for a person: blocked in round 3: gp_scratch, so no match was attempted; the guarded NON_MATCHING C is in src and the normal build matches. equiv.py is weak at the default 200 trials (47% of instructions ran in 5 or more trials) only because the switch on D_80103568.unkB has cases 0 to 6 and random states rarely hit them. With --trials 3000 it reports ok (84% ran, 82% in 5 or more trials), and I read the paths still run fewer than 5 times (0x800DFB3C-B44, 0x800DFB54-BA8, 0x800DFBD0-BF0, 0x800DFC78) against the C and they agree. Passing needs the line above added to config/portability/equiv.txt, which only the orchestrator or a person may edit.",
+   "gp_scratch. Opus's complete C went in as NON_MATCHING by the orchestrator after reading it against the asm on every path; func_800A6310's parameter became u16 since this caller passes a halfword. equiv.py agrees in every trial but is weak at 200 trials (the switch on the state byte is rarely reached), ok at 3000; its line is in config/portability/equiv.txt. commit 7bcc4746."
+  ],
+  "status": "nonmatching",
+  "updated": "2026-12-18"
  },
  "asm/ovl/battle/nonmatchings/bc_object21/func_800DFCD0": {
   "attempts": 2,
