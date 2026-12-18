@@ -10,6 +10,9 @@
 #include "btl_anim.h"
 #include "btl_anim_packet.h"
 #include "ui/text.h"
+#include "ui/icon.h"
+#include "input/button_remap.h"
+#include "memcard.h"
 
 /** One row of the config table @c D_801E7094: an option id and its state. */
 typedef struct {
@@ -32,7 +35,7 @@ typedef struct {
     /** 0x24 */ s16 unk24;
     /** 0x26 */ s16 unk26;
     /** 0x28 */ u8 unk28;
-    /** 0x29 */ u8 unk29;
+    /** 0x29 */ s8 unk29;
     /** 0x2A */ u8 unk2A;
     /** 0x2B */ u8 unk2B;
     /** 0x2C */ u8 unk2C;
@@ -231,7 +234,65 @@ INCLUDE_ASM("asm/ovl/menucfg/nonmatchings/menucfg", func_801E625C);
 
 INCLUDE_ASM("asm/ovl/menucfg/nonmatchings/menucfg", func_801E6438);
 
+#ifdef NON_MATCHING
+static void * func_801E6538(CfgContext *a0, void *a1, void *a2, s32 a3, s32 arg4) {
+    MenuDisplayConfig *cfg;
+    CfgEntry *entry;
+    s32 i;
+    u32 tint;
+    s32 x;
+    s32 y;
+    s32 clut;
+    s32 textId;
+
+    tint = g_menuTint[MENU_TINT_NORMAL];
+    for (i = 0, entry = D_801E7094; entry->id != CFG_ENTRY_END; i++, entry++) {
+        clut = 7;
+        x = a3 + 15;
+        y = arg4 + D_801E7094[i].unk03;
+        if (D_801E7094[i].state == 0) {
+            a2 = drawIcon(a1, a2, reverseButtonRemap(entry->id) + 0x80, x, y, tint);
+            x = a3 + 33;
+            textId = 0x47;
+        } else {
+            if (g_gameState.config.flags & CONFIG_ANALOG) {
+                textId = (entry->id == 9) ? 0x46 : 0x45;
+            } else {
+                textId = (entry->id == 9) ? 0x45 : 0x46;
+            }
+            if (GetAnalogStickAxis(PAD_AXIS_X2, 0, 0) < 0) {
+                clut = 0;
+            }
+        }
+        // func_801F0FEC returns the display list pointer as u32, and giving it its pointer type breaks menumain's match
+        a2 = (void *)func_801F0FEC(a1, a2, x, y, func_801E59A0(textId), clut);
+        x = a3 + 95;
+        if (GetGameVersion() == VERSION_GERMANY) {
+            x = a3 + 111;
+        }
+        if (GetGameVersion() == VERSION_FRANCE) {
+            x = a3 + 121;
+        }
+        if (GetGameVersion() == VERSION_ITALY) {
+            x = a3 + 123;
+        }
+        if (GetGameVersion() == VERSION_SPAIN) {
+            x = a3 + 121;
+        }
+        a2 = (void *)func_801F0FEC(a1, a2, x, y, func_801E59A0(i + a0->unk29 * 10 + 20), clut);
+    }
+    cfg = &g_menuDisplayCfg;
+    cfg->iconType = 0;
+    cfg->iconSubType = 0;
+    cfg->windowBackgroundRect.x = a3;
+    cfg->windowBackgroundRect.w = 0x11C;
+    cfg->windowBackgroundRect.h = 0x6F;
+    cfg->windowBackgroundRect.y = arg4;
+    return DrawMenuWindow(a1, a2, ONE, g_menuTint[MENU_TINT_NORMAL]);
+}
+#else
 INCLUDE_ASM("asm/ovl/menucfg/nonmatchings/menucfg", func_801E6538);
+#endif
 
 /**
  * @brief Configure display panel and invoke rendering callback.
