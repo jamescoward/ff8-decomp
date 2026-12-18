@@ -46,12 +46,6 @@ extern u32 *D_80102C5C;
 #define FUNC_800CC360_UNK_292 292
 #define FUNC_800CC360_UNK_14 14
 #define FUNC_800CC360_UNK_RET_2 2
-#define BATTLE_EFFECT_PRIM_FLAG_UNK01 0x01
-#define BATTLE_EFFECT_PRIM_FLAG_UNK02 0x02
-#define BATTLE_EFFECT_PRIM_FLAG_UNK10 0x10
-#define BATTLE_EFFECT_PRIM_FLAG_UNK20 0x20
-#define BATTLE_EFFECT_PRIM_FLAG_UNK40 0x40
-#define BATTLE_EFFECT_PRIM_FLAG_UNK80 0x80
 
 static s32 func_800CC360(ParticleEntry *p);
 static s32 func_800CD1C0(ParticleEntry *p);
@@ -250,9 +244,9 @@ static s32 func_800CC360(ParticleEntry *p) {
      * the comparisons read it signed, so the s16 casts are needed for the match.
      */
     if ((s16)p->frame >= 0) {
-        prim->bgB = 0;
-        prim->bgG = 0;
-        prim->bgR = 0;
+        prim->unk08.bytes.bgB = 0;
+        prim->unk08.bytes.bgG = 0;
+        prim->unk08.bytes.bgR = 0;
         prim->depth = (s16)p->frame * FUNC_800CC360_UNK_292;
         prim->flags |= BATTLE_EFFECT_PRIM_FLAG_UNK40 | BATTLE_EFFECT_PRIM_FLAG_UNK80;
     }
@@ -312,9 +306,9 @@ static s32 func_800CD1C0(ParticleEntry *p) {
      * the comparisons read it signed, so the s16 casts are needed for the match.
      */
     if ((s16)p->frame >= 0) {
-        prim->bgB = 0;
-        prim->bgG = 0;
-        prim->bgR = 0;
+        prim->unk08.bytes.bgB = 0;
+        prim->unk08.bytes.bgG = 0;
+        prim->unk08.bytes.bgR = 0;
         prim->depth = (s16)p->frame * FUNC_800CC360_UNK_292;
         prim->flags |= BATTLE_EFFECT_PRIM_FLAG_UNK40 | BATTLE_EFFECT_PRIM_FLAG_UNK80;
     }
@@ -373,9 +367,9 @@ s32 func_800CD35C(ParticleEntry *p) {
     prim->flags    = 0x230;
 
     if ((s16)p->frame >= 8) {
-        prim->bgB = 0;
-        prim->bgG = 0;
-        prim->bgR = 0;
+        prim->unk08.bytes.bgB = 0;
+        prim->unk08.bytes.bgG = 0;
+        prim->unk08.bytes.bgR = 0;
         prim->depth = ((s16)p->frame - 8) * 341;
         prim->flags |= 0xC0;
     }
@@ -437,9 +431,9 @@ static s32 func_800CDB94(ParticleEntry *p) {
      * the comparisons read it signed, so the s16 casts are needed for the match.
      */
     if ((s16)p->frame >= 0) {
-        prim->bgB = 0;
-        prim->bgG = 0;
-        prim->bgR = 0;
+        prim->unk08.bytes.bgB = 0;
+        prim->unk08.bytes.bgG = 0;
+        prim->unk08.bytes.bgR = 0;
         prim->depth = (s16)p->frame * FUNC_800CC360_UNK_292;
         prim->flags |= BATTLE_EFFECT_PRIM_FLAG_UNK40 | BATTLE_EFFECT_PRIM_FLAG_UNK80;
     }
@@ -511,9 +505,9 @@ s32 func_800CDF3C(ParticleEntry *p) {
     prim->flags    = 0x233;
 
     if ((s16)p->frame >= 4) {
-        prim->bgB = 0;
-        prim->bgG = 0;
-        prim->bgR = 0;
+        prim->unk08.bytes.bgB = 0;
+        prim->unk08.bytes.bgG = 0;
+        prim->unk08.bytes.bgR = 0;
         prim->depth = ((s16)p->frame - 4) * 409;
         prim->flags |= 0xC0;
     }
