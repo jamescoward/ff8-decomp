@@ -224,7 +224,7 @@ static s32 func_800D8F90(s32 arg0) {
     s32 result;
     s32 i;
 
-    entry = D_801032A0.unk00(arg0);
+    entry = D_801032A0.unk00.fn(arg0);
     result = 0;
     for (i = 0; i < D_801032A0.unk24.b.unk24; i++, entry++) {
         if (entry->id != 0 && entry->count != 0) {
@@ -288,7 +288,7 @@ void func_800DA3F0(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, BattleComma
     obj->unk24.b.unk24 = arg3;
     obj->unk24.b.unk25 = arg2;
     obj->unk24.b.unk26 = 0;
-    obj->unk00 = arg5;
+    obj->unk00.fn = arg5;
     if (arg3 >= 4) {
         arg3 = 4;
     }
@@ -330,7 +330,7 @@ void func_800DA3F0(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, BattleComma
     obj->unk2C = 0x1A;
     obj->unk2E = 0x98;
     obj->unk30 = 0;
-    obj->unk08 = getSpellDesc;
+    obj->unk08.fn = getSpellDesc;
 }
 #else
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object20", func_800DA3F0);

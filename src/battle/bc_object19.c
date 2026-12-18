@@ -272,7 +272,7 @@ TSPRT *func_800D6BAC(u32 *arg0, TSPRT *arg1, void *arg2, s32 arg3) {
     spadX = spad->unk34;
     x = spadX + 0xC;
     y = spad->unk36 + 7;
-    entry = &obj->unk00(obj->unk1B)[arg3];
+    entry = &obj->unk00.fn(obj->unk1B)[arg3];
     y += arg3 % 4 * 13;
     count = entry->count - obj->unk34[arg3];
     color = 7;
@@ -369,7 +369,7 @@ BattleCommandArgument *func_800D6E8C(s32 arg0) {
 void func_800D6E98(s32 a0, s32 a1, s32 a2, BattleCommandArgument *(*a3)(s32)) {
     D_801032A0_Struct *base = &D_801032A0;
     func_800DA3F0(a0, a1, 4, a2, 1, a3);
-    base->unk08 = getItemDesc;
+    base->unk08.fn = getItemDesc;
     func_800D5C28(2, func_800D90B4, func_800D6D80, func_800DC0CC);
     func_800D90B4();
 }
@@ -379,7 +379,7 @@ void func_800D6F10(s32 a0, s32 a1, s32 a2, BattleCommandArgument *(*a3)(s32)) {
     func_800D6F10_scratch *spad;
 
     func_800DA3F0(a0, a1, 0xD, a2, 2, a3);
-    D_801032A0.unk08 = getItemDesc;
+    D_801032A0.unk08.fn = getItemDesc;
     func_800D5C28(2, func_800D90B4, func_800D6D80, func_800DC0CC);
     spad = (func_800D6F10_scratch *)getScratchAddr(0xE4);
     spad->unk34.half[0] = 0x1A;
@@ -742,7 +742,7 @@ TSPRT *func_800D8B4C(u32 *arg0, TSPRT *arg1, void *arg2, s32 arg3) {
     spadX = spad->unk34;
     x = spadX + 0xC;
     y = spad->unk36 + 7;
-    entry = &obj->unk00(obj->unk1B)[arg3];
+    entry = &obj->unk00.fn(obj->unk1B)[arg3];
     y += (arg3 % 4) * 13;
     if (entry->flags & BTL_CMD_ARG_JUNCTIONED) {
         spad->unk46 = 0;
