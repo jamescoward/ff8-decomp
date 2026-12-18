@@ -666,9 +666,12 @@ def check(src, func, binary, trials, verbose, seed=0):
     # Sizes and other absolute symbols aren't code: a random pointer that equals one has no name.
     names = {v: k for k, v in syms.items() if v >= 0x80000000}
     # The file's other functions stand for the originals of the same name: calls to them are
-    # compared as calls, not run (the original calls its own copy).
+    # compared as calls, not run (the original calls its own copy). gcc's marker labels at the
+    # start of the text (`__gnu_compiled_c`, `gcc2_compiled.`) aren't functions, and no other
+    # label at the function's own address may stop it before its first instruction.
     dglobal = {l.split()[2]: int(l.split()[0], 16) for l in dglobal_lines
-               if l.split()[1] in "Tt" and "." not in l.split()[2]}
+               if l.split()[1] in "Tt" and "." not in l.split()[2] and not l.split()[2].startswith("__gnu_compiled")}
+    dglobal = {k: v for k, v in dglobal.items() if k == func or v != dsyms.get(func)}
     alias = {int(l.split()[0], 16): syms[l.split()[2]] for l in dglobal_lines if l.split()[2] in syms}
     stops = {v for k, v in dglobal.items() if k != func}
     for k, v in dglobal.items():
