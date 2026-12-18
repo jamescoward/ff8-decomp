@@ -9,6 +9,25 @@
   "status": "stuck",
   "updated": "2026-12-17"
  },
+ "asm/ovl/world/nonmatchings/we_object1/func_80099F78": {
+  "attempts": 2,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": 0,
+    "date": "2026-12-17",
+    "status": "matched"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "none",
+   "Updates world-map sound sequence state from the current vehicle/dispatch code, starting or stopping sequence entries for the on-foot, Chocobo, car, Balamb Garden, boat and Ragnarok cases and picking the lowest-value active actor record for the final sequence update. Issues sndSeqPlayPan7bit calls with pan values derived from D_800C4D4C, D_800C9870.word, D_800D2394 and the selected actor's fields."
+  ],
+  "status": "matched",
+  "updated": "2026-12-17"
+ },
  "asm/ovl/world/nonmatchings/we_object1/func_8009A954": {
   "attempts": 3,
   "best_diff": 8,
@@ -57,6 +76,15 @@
   ],
   "status": "skipped",
   "updated": "2026-12-16"
+ },
+ "asm/ovl/world/nonmatchings/we_object10/func_800BF2E8": {
+  "attempts": 1,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "out of time before round 3"
+  ],
+  "status": "stuck",
+  "updated": "2026-12-17"
  },
  "asm/ovl/world/nonmatchings/we_object11/func_800BF80C": {
   "attempts": 1,
@@ -153,6 +181,16 @@
   "status": "matched",
   "updated": "2026-12-16"
  },
+ "asm/ovl/world/nonmatchings/we_object3/func_800A50A0": {
+  "attempts": 1,
+  "best_diff": 219,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "for a person: blocked in round 2: The complete C agrees with the original on all executable trials, but equiv.py reports weak evidence because the fixed random trials reach only 77% of the original's instructions in 5 or more trials (floor 80%), and that coverage comes from the original asm and fixed trials, so no C change can raise it; the prescribed remedy is a baseline entry in config/portability/equiv.txt, which this worker is forbidden to edit. Matching was also reduced from 297 to 219 differing instructions by fixing the neighbor-distance condition, using s16 for matches, and inlining the node-id expression, but register allocation still differs widely."
+  ],
+  "status": "skipped",
+  "updated": "2026-12-17"
+ },
  "asm/ovl/world/nonmatchings/we_object6/func_800AE0C8": {
   "attempts": 1,
   "best_diff": 0,
@@ -180,6 +218,16 @@
    "Initializes up to two actor records from the world-state flags and the per-actor CD sector data, including their track-entry lists, then walks each actor's entries to set the target index and distance fields and calls func_800B7080 and func_800AEB58."
   ],
   "status": "matched",
+  "updated": "2026-12-17"
+ },
+ "asm/ovl/world/nonmatchings/we_object6/func_800AE518": {
+  "attempts": 1,
+  "best_diff": 119,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "The guarded C matches the control flow, calls and stores, but 119 instructions still differ, mostly register allocation and scheduling in the height/entry branch and the tail merge of the speed store. equiv.py with 400 trials reports ok (339/339 trials agree, 93% of instructions ran, 83% in 5 or more trials); the default 168-trial run reported weak at 79%."
+  ],
+  "status": "stuck",
   "updated": "2026-12-17"
  },
  "asm/ovl/world/nonmatchings/we_object6/func_800AEB58": {
@@ -276,7 +324,7 @@
   "updated": "2026-12-17"
  },
  "asm/ovl/world/nonmatchings/we_object7/func_800B56A0": {
-  "attempts": 3,
+  "attempts": 6,
   "best_diff": 0,
   "hint_rounds": [
    {
@@ -284,15 +332,29 @@
     "best_before": 0,
     "date": "2026-12-17",
     "status": "stuck"
+   },
+   {
+    "best_after": 0,
+    "best_before": 0,
+    "date": "2026-12-17",
+    "status": "stuck"
+   },
+   {
+    "best_after": 0,
+    "best_before": 0,
+    "date": "2026-12-18",
+    "status": "matched"
    }
   ],
   "model": "deepseek-v4.1-flash",
   "notes": [
    "out of time before round 2",
-   "None; matched. The four callees are declared in the .c rather than static because their bodies are still INCLUDE_ASM and a static prototype adds four warnings, which the warning check forbids."
+   "None; matched. The four callees are declared in the .c rather than static because their bodies are still INCLUDE_ASM and a static prototype adds four warnings, which the warning check forbids.",
+   "none; carried the existing byte-matching C from permuter/func_800B56A0/base.c, moved the four callee prototypes into include/world/we_object7.h, added the missing D_800DCAE8/D_800DCAF8 declarations there and the unk6A field to WorldFlags, then verified world.",
+   "Dispatches on the first byte of D_800D23D8 to update world-map vehicle state: it sets the current map/ID values, copies and rotates the camera position from D_800DCAE8 into D_800C9868, converts it with worldPosToCell, and calls func_800B18B8. The Ragannarok branch also sets a flag in D_800C4D2C, copies slot data, changes the dispatch byte to 6, picks an audio transition, and optionally calls sndCmdC1(0, 30, 0); other values call func_8009F6EC."
   ],
-  "status": "stuck",
-  "updated": "2026-12-17"
+  "status": "matched",
+  "updated": "2026-12-18"
  },
  "asm/ovl/world/nonmatchings/we_object7/func_800B5ADC": {
   "attempts": 1,
@@ -411,6 +473,16 @@
    "for a person: blocked in round 2: The complete equivalent C is in permuter/func_800BA870/base.c and uses gte_stsz3 (present in port/include/port_gte.h) to read SZ1..SZ3, but the PS1 SDK header include/psxsdk/libgte.h lacks gte_stsz3/gte_stsz3c. Defining it in the .c is inline asm (lint error) and adding it to include/psxsdk/ is forbidden, so the PS1 NON_MATCHING build and equiv.py cannot compile a rule-compliant C version; a person needs to add the missing Psy-Q macro to the SDK header."
   ],
   "status": "skipped",
+  "updated": "2026-12-17"
+ },
+ "asm/ovl/world/nonmatchings/we_object9/func_800BAC84": {
+  "attempts": 1,
+  "best_diff": 135,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Carried on the earlier base.c; 135 instructions still differ, mainly a 200-byte versus 184-byte stack frame, different callee-saved register allocation and inner-loop scheduling, so the C is in the guarded NON_MATCHING block. equiv.py reports 139/139 trials agree but marks the result weak because every trial took the same path through the branching function."
+  ],
+  "status": "stuck",
   "updated": "2026-12-17"
  },
  "asm/ovl/world/nonmatchings/we_object9/func_800BB150": {
