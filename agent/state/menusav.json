@@ -61,14 +61,15 @@
   "updated": "2026-12-18"
  },
  "asm/ovl/menusav/nonmatchings/menusav/func_801E5C38": {
-  "attempts": 2,
-  "best_diff": 15,
+  "attempts": 3,
+  "best_diff": 0,
   "model": "deepseek-v4.1-flash",
   "notes": [
    "The last four instructions differ: the compiler folds `arg2 += 0xE4` into `addiu a2,s0,228` and schedules `jal getMenuString` one slot earlier instead of emitting `move s2?`/`move s1,v0` followed by `addiu s0,s0,228` in the delay slot; I tried multiple statement orderings, local temporaries, pointer typing, and pre-header mutations, and every variant either moved the increment before `drawIcon` or folded it after `getMenuString`.",
-   "The source C is complete and passes both builds, but gcc assigns arg1/prev to s0 and arg2/x to s1 instead of the target's s1/s0, and folds/schedules the x increment differently; reordering statements, declarations, and temporaries did not resolve both. `equiv.py` also reports a false difference at the first call because the static `GetSaveBlockHeader` sits at the overlay start, so the original resolves that call target as `menusav_VRAM` while the draft resolves it as `__gnu_compiled_c`; the call arguments and all other behavior agree in the asm."
+   "The source C is complete and passes both builds, but gcc assigns arg1/prev to s0 and arg2/x to s1 instead of the target's s1/s0, and folds/schedules the x increment differently; reordering statements, declarations, and temporaries did not resolve both. `equiv.py` also reports a false difference at the first call because the static `GetSaveBlockHeader` sits at the overlay start, so the original resolves that call target as `menusav_VRAM` while the draft resolves it as `__gnu_compiled_c`; the call arguments and all other behavior agree in the asm.",
+   "Draws the icon for a FF8 save block and then renders the two-byte text buffer holding the disc byte added to the third byte of menu string 0xB. It is called from the save-menu block-status switch for BLOCK_FF8_SAVE to build the save block's display list."
   ],
-  "status": "stuck",
+  "status": "matched",
   "updated": "2026-12-18"
  },
  "asm/ovl/menusav/nonmatchings/menusav/func_801E5D04": {

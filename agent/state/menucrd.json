@@ -51,6 +51,16 @@
   "status": "matched",
   "updated": "2026-12-17"
  },
+ "asm/ovl/menucrd/nonmatchings/menucrd/func_801E60E8": {
+  "attempts": 1,
+  "best_diff": 18,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "The control flow, calls, values and instruction order are complete, but 18 instructions differ from register allocation: the target keeps y in $s2, x in $s3, nameX in $s0 and the returned head in $s1, while the compiler assigns y to $s1 and shifts the others. Splitting y's calculation got the instruction order right and lowered the diff from 23 to 18, but varied statement/declaration order, cfg pointers, intermediate temporaries, head/arg1 reuse, and branch structure never moved y off $s1."
+  ],
+  "status": "stuck",
+  "updated": "2026-12-18"
+ },
  "asm/ovl/menucrd/nonmatchings/menucrd/func_801E634C": {
   "attempts": 3,
   "best_diff": 0,

@@ -10,13 +10,14 @@
   "updated": "2026-12-17"
  },
  "asm/ovl/menutips/nonmatchings/menutips/func_801E6018": {
-  "attempts": 1,
-  "best_diff": 88,
-  "model": "deepseek-v4.1-flash",
+  "attempts": 2,
+  "best_diff": 125,
+  "model": "opus",
   "notes": [
-   "The portable C cannot match the original's two handwritten `addi $gp, $gp, \u00b10x80` scratchpad instructions, leaving 88 differing instructions; equiv.py reports 199/199 trials agreeing but flags weak evidence: `weak evidence: 53% of the instructions ran in 5 or more trials (the floor is 80%)`."
+   "The portable C cannot match the original's two handwritten `addi $gp, $gp, \u00b10x80` scratchpad instructions, leaving 88 differing instructions; equiv.py reports 199/199 trials agreeing but flags weak evidence: `weak evidence: 53% of the instructions ran in 5 or more trials (the floor is 80%)`.",
+   "for a person: blocked in round 3: It can't match because the asm is handwritten: it points $gp at the scratchpad and moves it with `addi $gp, $gp, \u00b10x80`. equiv.py gives `weak` at 200 trials (63% ran, 53% in 5+). At 20000 trials coverage passes (93% ran, 86% in 5+), and 19894/19898 trials agree. The 4 that differ are the original passing the caller's leftover $s4 to intToDecString when no substitution case matches, which is undefined and can't be written in C (the C uses 0). Clearing this needs a person to add a line to config/portability/equiv.txt, which I'm not allowed to edit."
   ],
-  "status": "stuck",
-  "updated": "2026-12-17"
+  "status": "skipped",
+  "updated": "2026-12-18"
  }
 }
