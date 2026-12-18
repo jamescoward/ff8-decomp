@@ -43,7 +43,11 @@ static void func_801E5918(s32 a0, s32 a1, s32 a2);
 static u8  *func_801E59A0(s32 a0);
 static u8  *func_801E59CC(s32 a0);
 static void * func_801E61A0(u8 *text, s32 data, s32 value, s32 x, s32 y);
-static s32  func_801E67A8(s32 a0, s32 a1, s32 a2, s32 a3, s32 arg4);
+static void * func_801E6438(CfgContext *a0, void *a1, void *a2, s32 a3, s32 arg4);
+static void * func_801E6538(CfgContext *a0, void *a1, void *a2, s32 a3, s32 arg4);
+static void * func_801E67A8(CfgContext *a0, void *a1, void *a2, s32 a3, s32 arg4);
+static void * func_801E6804(CfgContext *a0, void *a1, void *a2, s32 a3, s32 arg4);
+static void * func_801E68E4(CfgContext *a0, void *a1, void *a2, s32 a3, s32 arg4);
 
 /** @brief Config menu entry point — delegates to func_801F798C. */
 void func_801E5800(s32 a0) {
@@ -210,7 +214,7 @@ INCLUDE_ASM("asm/ovl/menucfg/nonmatchings/menucfg", func_801E6538);
  * @param a3 X position for the display panel.
  * @param arg4 Y position for the display panel.
  */
-static s32 func_801E67A8(s32 a0, s32 a1, s32 a2, s32 a3, s32 arg4) {
+static void * func_801E67A8(CfgContext *a0, void *a1, void *a2, s32 a3, s32 arg4) {
     s32 cfg = (s32)&g_menuDisplayCfg;
 
     *(u8 *)(cfg + 0x10) = 0;
@@ -224,7 +228,19 @@ static s32 func_801E67A8(s32 a0, s32 a1, s32 a2, s32 a3, s32 arg4) {
 
 INCLUDE_ASM("asm/ovl/menucfg/nonmatchings/menucfg", func_801E6804);
 
-INCLUDE_ASM("asm/ovl/menucfg/nonmatchings/menucfg", func_801E68E4);
+static void * func_801E68E4(CfgContext *a0, void *a1, void *a2, s32 a3, s32 arg4) {
+    s32 y; // the compiled code only matches the original when each y position goes through this variable
+    void *v;
+
+    y = arg4 + 27;
+    v = func_801E6438(a0, a1, a2, a3, y);
+    y = arg4 + 47;
+    v = func_801E6538(a0, a1, v, a3, y);
+    y = arg4 + 158;
+    v = func_801E67A8(a0, a1, v, a3, y);
+    y = arg4 + 195;
+    return func_801E6804(a0, a1, v, a3, y);
+}
 
 INCLUDE_ASM("asm/ovl/menucfg/nonmatchings/menucfg", func_801E698C);
 
