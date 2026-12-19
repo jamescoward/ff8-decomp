@@ -66,6 +66,8 @@ void func_800C6DEC(BattleEffectSlot *arg0, SVECTOR *arg1);
 
 s32 func_800C6EAC(VECTOR *arg0, VECTOR *arg1, VECTOR *arg2);
 
+void func_800C6F88(s32 arg0, MATRIX *arg1, VECTOR *arg2);
+
 s32 func_800C63D4(BattleEffectSlot *arg0, s32 arg1);
 
 s32 func_800C6480(BattleEffectSlot *arg0);
