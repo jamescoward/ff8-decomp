@@ -3002,7 +3002,31 @@ void func_801E700C(s32 arg0, SaveMenuCtx *ctx) {
     ctx->helpMsg = 0;
 }
 
-INCLUDE_ASM("asm/ovl/menusav/nonmatchings/menusav", func_801E7190); /* 0xD8 */
+void func_801E7190(s32 arg0) {
+    SaveMenuCtx *ctx;
+
+    // The menu task calls the tick callback with the task pointer and ignores its result.
+    ctx = func_801F179C((MenuTickCallback)func_801E3098, func_801E6BE0);
+    func_801F1DBC(8);
+    setCdBusyFlag();
+    PSX_NULLABLE(ctx)->showChocoboColumn = 0;
+    if (ctx != NULL) {
+        if (func_801EFFB8() != MENU_SAVE) {
+            if (getChocoboWorldPtr()->flags & CHOCOBO_FLAG_ENABLED) {
+                ctx->showChocoboColumn = 1;
+            }
+        }
+        func_801E700C(arg0, ctx);
+        ctx->isLoading = 0;
+        ctx->layout = 1;
+        func_801E3098(ctx);
+    }
+    if (func_801EFFB8() == MENU_SAVE) {
+        PSX_NULLABLE(ctx)->brightness = 0;
+        func_801F1DB0(0);
+    }
+    g_chocoboWorldChanged = 0;
+}
 
 void func_801E7268(s32 arg0) {
     SaveMenuCtx *ctx;
