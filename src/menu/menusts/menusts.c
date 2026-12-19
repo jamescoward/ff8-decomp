@@ -24,6 +24,7 @@
 #define FUNC_801E6B84_WINDOW_W 336
 #define FUNC_801E6B84_WINDOW_H 119
 #define FUNC_801E6B84_ICON_TYPE 80
+#define SELPHIE_LIMIT_COUNT 6
 
 typedef struct {
     u8 pad00[0x20];
@@ -51,6 +52,8 @@ static void func_801E61B0(func_801E6254_arg0 *arg0, s32 arg1, s32 arg2);
 static void func_801E6254(func_801E6254_arg0 *arg0);
 static void *func_801E68A4(void *arg0, void *arg1, s32 arg2, s32 arg3, u8 *arg4);
 static s32 func_801E811C(void *arg0, void *arg1, s32 arg2, s32 arg3);
+// Only this file uses this, but the pointer table in the rodata still in asm needs a global symbol to link.
+void *func_801E8598(s32 arg0, void *arg1, void *arg2, s32 arg3, s32 arg4, s32 arg5);
 // Only this file calls this. Declared static, it would warn as used but never defined.
 void *func_801E69E4(func_801E6254_arg0 *arg0, void *arg1, void *arg2, s32 arg3, s32 arg4, s32 arg5);
 static void *func_801E6B84(func_801E6254_arg0 *arg0, void *arg1, void *arg2, s32 arg3, s32 arg4, s32 arg5);
@@ -394,7 +397,39 @@ static s32 func_801E811C(void *arg0, void *arg1, s32 arg2, s32 arg3) {
 
 INCLUDE_ASM("asm/ovl/menusts/nonmatchings/menusts", func_801E81B8);
 
-INCLUDE_ASM("asm/ovl/menusts/nonmatchings/menusts", func_801E8598);
+void *func_801E8598(s32 arg0, void *arg1, void *arg2, s32 arg3, s32 arg4, s32 arg5) {
+    MenuDisplayConfig *cfg = &g_menuDisplayCfg;
+    s32 color = DIALOG_COLOR_WHITE;
+    u32 flags = g_gameState.mainData.limitBreaks.selphieLimits;
+    s32 drawn = 0;
+    s32 i;
+    s32 xPos;
+    s32 yPos;
+
+    arg3 += 24;
+    arg4 += 161;
+    if (func_801F79F8(SEALED_LIMIT_BREAK) != 0) {
+        color = DIALOG_COLOR_GRAY;
+    }
+    for (i = 0; i < SELPHIE_LIMIT_COUNT; i++) {
+        if (flags & (1 << i)) {
+            xPos = arg3 + 25;
+            yPos = arg4 + 8;
+            xPos += (drawn % 2) * 160;
+            yPos += (drawn / 2) * 13;
+            // func_801F0FEC returns the display list pointer as u32, and giving it its pointer type breaks menumain's match
+            arg2 = (void *)func_801F0FEC(arg1, arg2, xPos, yPos, func_801E5890(i), color);
+            drawn++;
+        }
+    }
+    cfg->iconType = ICON_SPECIAL;
+    cfg->windowBackgroundRect.w = 336;
+    cfg->iconSubType = 0;
+    cfg->windowBackgroundRect.x = arg3;
+    cfg->windowBackgroundRect.y = arg4;
+    cfg->windowBackgroundRect.h = 55;
+    return arg2;
+}
 
 INCLUDE_ASM("asm/ovl/menusts/nonmatchings/menusts", func_801E86F0);
 
