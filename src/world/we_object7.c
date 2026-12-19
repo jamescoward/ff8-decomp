@@ -20,6 +20,8 @@
 #define D_800C4D38_RANGE_10_COUNT 7
 #define D_800C4D38_RANGE_40_COUNT 3
 
+#define FUNC_800B3AB8_DIST_MAX 0x3FFFFF
+
 // Value of WorldFlags.actorMode
 #define WORLD_FLAGS_ACTOR_MODE_FF 0xFF
 
@@ -83,9 +85,116 @@ static inline s32 func_800B674C_1(ActorRecord *arg0) {
      (x) == VEHICLE_CHOCOBO || D_800C4D38_IS_RANGE_20_OR_84(x) || \
      (x) == VEHICLE_RAGNAROK || (x) == VEHICLE_BALAMB_GARDEN)
 
-INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object7", func_800B310C);
+s32 func_800B310C(SVECTOR *arg0, s16 arg1, SlotEntry *arg2, SVECTOR *arg3) {
+    SVECTOR diff;
+    VECTOR sq;
+    MATRIX mat;
+    SVECTOR out[4];
+    SVECTOR angles;
+    SVECTOR vec;
+    s32 rangeSq;
+    s32 i;
+    s32 x;
+    s32 z;
 
-INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object7", func_800B33D8);
+    rangeSq = arg1 * arg1;
+    memset(&vec, 0, 8);
+    vec.vy = arg2->vec.vy;
+    angles = vec;
+    angles.vy += func_800BC5E0(arg2->marker);
+    RotMatrix(&angles, &mat);
+    gte_SetRotMatrix(&mat);
+    x = arg2->unk1C;
+    z = arg2->unk20;
+    gte_ldtr(x, 0, z);
+    for (i = 0; i < 4; i++) {
+        gte_ldv0(&arg3[i]);
+        gte_mvmva(1, 0, 0, 0, 0);
+        gte_stsv(&out[i]);
+        // The match needs these reads as (out + i)->, not out[i].
+        diff.vx = (out + i)->vx - arg0->vx;
+        diff.vy = (out + i)->vy - arg0->vy;
+        diff.vz = (out + i)->vz - arg0->vz;
+        diff.vy = 0;
+        gte_ldsv(&diff);
+        gte_SQR(0);
+        gte_stlvnl(&sq);
+        if (!(rangeSq < sq.vx + sq.vz)) {
+            return 1;
+        }
+    }
+    vec.vx = arg2->unk1C - arg0->vx;
+    vec.vy = arg2->unk1E - arg0->vy;
+    vec.vz = arg2->unk20 - arg0->vz;
+    func_800BE578(&vec, &angles);
+    RotMatrix(&angles, &mat);
+    gte_SetRotMatrix(&mat);
+    x = arg0->vx;
+    z = arg0->vz;
+    gte_ldtr(x, 0, z);
+    vec.vx = 0;
+    vec.vy = 0;
+    vec.vz = arg1;
+    gte_ldv0(&vec);
+    gte_mvmva(1, 0, 0, 0, 0);
+    gte_stsv(&vec);
+    return func_800B3ED0(out, &vec) != 0;
+}
+
+s32 func_800B33D8(SVECTOR *arg0, s16 arg1, TrackEntry *arg2, SVECTOR *arg3) {
+    SVECTOR diff;
+    VECTOR sq;
+    MATRIX mat;
+    SVECTOR out[4];
+    SVECTOR angles;
+    SVECTOR vec;
+    s32 rangeSq;
+    s32 i;
+    s32 x;
+    s32 z;
+
+    rangeSq = arg1 * arg1;
+    memset(&vec, 0, 8);
+    vec.vy = arg2->unk18.half.yaw;
+    angles = vec;
+    RotMatrix(&angles, &mat);
+    gte_SetRotMatrix(&mat);
+    x = arg2->screen.vx;
+    z = arg2->screen.vz;
+    gte_ldtr(x, 0, z);
+    for (i = 0; i < 4; i++) {
+        gte_ldv0(&arg3[i]);
+        gte_mvmva(1, 0, 0, 0, 0);
+        gte_stsv(&out[i]);
+        // The match needs these reads as (out + i)->, not out[i].
+        diff.vx = (out + i)->vx - arg0->vx;
+        diff.vy = (out + i)->vy - arg0->vy;
+        diff.vz = (out + i)->vz - arg0->vz;
+        diff.vy = 0;
+        gte_ldsv(&diff);
+        gte_SQR(0);
+        gte_stlvnl(&sq);
+        if (!(rangeSq < sq.vx + sq.vz)) {
+            return 1;
+        }
+    }
+    vec.vx = arg2->screen.vx - arg0->vx;
+    vec.vy = arg2->screen.vy - arg0->vy;
+    vec.vz = arg2->screen.vz - arg0->vz;
+    func_800BE578(&vec, &angles);
+    RotMatrix(&angles, &mat);
+    gte_SetRotMatrix(&mat);
+    x = arg0->vx;
+    z = arg0->vz;
+    gte_ldtr(x, 0, z);
+    vec.vx = 0;
+    vec.vy = 0;
+    vec.vz = arg1;
+    gte_ldv0(&vec);
+    gte_mvmva(1, 0, 0, 0, 0);
+    gte_stsv(&vec);
+    return func_800B3ED0(out, &vec) != 0;
+}
 
 s32 func_800B368C(SVECTOR *arg0, SlotEntry *arg1, s16 arg2) {
     SVECTOR diff;
@@ -185,7 +294,94 @@ void func_800B3868(TrackObj *obj) {
     }
 }
 
+#ifdef NON_MATCHING
+s32 func_800B3AB8(ActorRecord *arg0, s32 arg1) {
+    SVECTOR points[WORLD_FAN_SPRITES - 1];
+    WorldSpriteRec rec;
+    SVECTOR pos[WORLD_FAN_SPRITES];
+    SVECTOR zero0;
+    SVECTOR zero1;
+    VECTOR cam;
+    SVECTOR ref;
+    SVECTOR ang;
+    SVECTOR diff;
+    SVECTOR delta;
+    VECTOR sq;
+    s16 unused;
+    s16 height;
+    TrackEntry *entry;
+    TrackEntry *target;
+    s32 size;
+    s32 angle;
+    s32 marker;
+    s32 i;
+    s16 y;
+
+    memset(&zero0, 0, sizeof(zero0));
+    memset(&zero1, 0, sizeof(zero1));
+    if (D_800D23D8[0] == 1 || D_800D23D8[0] == 2 || D_800D23D8[0] == D_800D23D8_STATE_13 || D_800C4D20 == 0 ||
+        (D_800C4D38 >= VEHICLE_TRAIN && D_800C4D38 < VEHICLE_TRAIN + D_800C4D38_RANGE_10_COUNT)) {
+        return 0;
+    }
+    cam.vx = D_800C9868.vx;
+    cam.vy = D_800C9868.vz;
+    cam.vz = -D_800C9868.vy;
+    memset(&ref, 0, sizeof(ref));
+    memset(&ang, 0, sizeof(ang));
+    if (D_800C4D38 == VEHICLE_RAGNAROK) {
+        size = 0x100;
+    } else if (D_800C4D38 == VEHICLE_BALAMB_GARDEN || D_800C4D38_IS_RANGE_20_OR_84(D_800C4D38)) {
+        size = 0x40;
+    } else {
+        size = 0x20;
+    }
+    func_800A4420(&rec, &ref, &ang, size);
+    func_800B5974(func_800B0010(D_800C4D38), NULL, &unused, arg1);
+    angle = func_800A5DC8(D_800C9868.vx, D_800C9868.vy);
+    for (i = 0; i < WORLD_FAN_SPRITES; i++) {
+        func_800AC9F4(&delta, angle, rec.sprite[i].cellId);
+        pos[i].vx = rec.sprite[i].cell.vx + delta.vx;
+        pos[i].vy = rec.sprite[i].cell.vy + delta.vy;
+        pos[i].vz = rec.sprite[i].cell.vz + delta.vz;
+    }
+    for (i = 0, entry = arg0->unk18; i < arg0->unk02; i++, entry++) {
+        if (entry->targetIdx == 0 || entry->unk30 == 0) {
+            continue;
+        }
+        if (i != 0 && i != 4) {
+            marker = D_800C5984[((WorldFlags *)D_800D23D8)->actorMode[arg0 - D_800DD6A8]].unk1;
+        } else {
+            marker = D_800C5984[((WorldFlags *)D_800D23D8)->actorMode[arg0 - D_800DD6A8]].unk0;
+        }
+        if (func_800B5ADC(marker, points, &height, arg1) == 0) {
+            continue;
+        }
+        target = &entry[entry->targetIdx];
+        y = target->screen.vy;
+        if (target->screen.vy > entry->screen.vy) {
+            y = entry->screen.vy;
+        }
+        if (rec.sprite[0].pos.vy < y - height - arg1) {
+            continue;
+        }
+        diff.vx = pos[0].vx - entry->screen.vx;
+        diff.vy = pos[0].vy - entry->screen.vy;
+        diff.vz = pos[0].vz - entry->screen.vz;
+        gte_ldsv(&diff);
+        gte_SQR(0);
+        gte_stlvnl(&sq);
+        if (sq.vx + sq.vz > FUNC_800B3AB8_DIST_MAX) {
+            continue;
+        }
+        if (func_800B2F5C(pos, entry, points) != 0) {
+            return D_800C5B50;
+        }
+    }
+    return 0;
+}
+#else
 INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object7", func_800B3AB8);
+#endif
 
 s32 func_800B3ED0(SVECTOR *arg0, SVECTOR *arg1) {
     VECTOR b;
@@ -458,7 +654,7 @@ s32 func_800B5974(s32 arg0, s16 *arg1, s16 *arg2, s32 arg3) {
     return result;
 }
 
-s32 func_800B5ADC(s32 arg0, SVECTOR *arg1, u16 *arg2, s32 arg3) {
+s32 func_800B5ADC(s32 arg0, SVECTOR *arg1, s16 *arg2, s32 arg3) {
     D_800C5C44_Struct *e;
     s32 result;
     s16 z;

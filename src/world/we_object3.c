@@ -229,12 +229,6 @@ static s32              func_800A2920(GlyphHeader *glyph, WorldSprite *st, s16 k
 static WorldSpriteRec  *func_800A26E8(GlyphHeader *p, WorldSpriteRec *rec, s32 v);
 /* mode is unsigned: the dispatch does unsigned range tests on it. */
 static s32              func_800A3C9C(WorldSpriteRec *rec, u32 mode);
-/* Not static, and not in we_object3.h either. func_800B3AB8 in we_object7
-   calls it -- that unit is still INCLUDE_ASM, so the caller shows up only in
-   asm/, and `static` fails the link. The prototype stays file-local because
-   its signature needs WorldSpriteRec, which is private to this unit; moving
-   it to the header is a parse error until that type is made public. */
-extern void             func_800A4420(WorldSpriteRec *rec, SVECTOR *ref, SVECTOR *ang, s32 size);
 /* Overlay entry point -- nothing in this tree calls it, so its caller is
    outside the decompiled sources. static anyway: gcc 2.8 has no unit-at-a-time
    pass, so it still emits the definition and the overlay matches. */

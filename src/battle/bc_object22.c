@@ -5,6 +5,8 @@
 #include "battle/bc_object20.h"
 #include "battle/bc_object21.h"
 #include "battle/bc_object22.h"
+#include "battle_results/number.h"
+#include "btl_anim.h"
 #include "game.h"
 #include "numstr.h"
 #include "psxsdk/libapi.h"
@@ -80,6 +82,11 @@ typedef struct {
     /** 0x0F */ u8 unk0F;
 } func_800E07F8_arg2;
 
+typedef struct {
+    /** 0x00 */ u8 pad00[0x34];
+    /** 0x34 */ RECT unk34;
+} func_800E07F8_scratch;
+
 static TSPRT *func_800E07F8(u32 *arg0, TSPRT *arg1, func_800E07F8_arg2 *arg2);
 static TSPRT *func_800E0A5C(u32 *arg0, TSPRT *arg1, void *arg2);
 static TSPRT *func_800E0AD8(u32 *arg0, TSPRT *arg1);
@@ -146,8 +153,44 @@ TSPRT *func_800E075C(u32 *arg0, TSPRT *arg1, void *arg2, s32 arg3) {
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object22", func_800E075C);
 #endif
 
+#ifdef NON_MATCHING
+static TSPRT *func_800E07F8(u32 *arg0, TSPRT *arg1, func_800E07F8_arg2 *arg2) {
+    func_800E07F8_scratch *spad;
+    RECT rect;
+    s32 x;
+    s32 y;
+    s32 offset;
+    s32 left;
 
+    spad = (func_800E07F8_scratch *)getScratchAddr(0xE4);
+    y = spad->unk34.y + 7;
+    x = spad->unk34.x + 10;
+    offset = spad->unk34.w * g_animCurveFadeOut[arg2->unk06 / 64] / 64;
+    if (arg2->unk06 != 0) {
+        arg1 = func_800CF2D0(arg0, arg1);
+        left = x + offset - spad->unk34.w;
+        arg1 = func_800CEE34(arg0, arg1, left, y, getMagicNamePtr(arg2->unk0E), 7);
+        left = x + offset - (spad->unk34.w - 0x4E);
+        arg1 = (TSPRT *)drawNumber((P_TAG *)arg0, (SPRT *)arg1, (y << 16) | (left & 0xFFFF), arg2->unk0F, 0x64808080, 7);
+        arg1 = func_800CEE34(arg0, arg1, left + 1, y, func_800E073C(arg2->unk00[0]), 7);
+    }
+    left = x + offset;
+    arg1 = func_800CEE34(arg0, arg1, left, y, getMagicNamePtr(arg2->unk0C), 7);
+    left += 0x4E;
+    arg1 = (TSPRT *)drawNumber((P_TAG *)arg0, (SPRT *)arg1, (y << 16) | (left & 0xFFFF), arg2->unk0D, 0x64808080, 7);
+    arg1 = func_800CEE34(arg0, arg1, left + 1, y, func_800E073C(arg2->unk00[0]), 7);
+    if (arg2->unk06 != 0) {
+        rect.x = spad->unk34.x + 8;
+        rect.y = spad->unk34.y;
+        rect.w = spad->unk34.w - 0x10;
+        rect.h = spad->unk34.h;
+        arg1 = (TSPRT *)func_800CEFA0(arg0, (DR_AREA *)arg1, &rect);
+    }
+    return arg1;
+}
+#else
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object22", func_800E07F8);
+#endif
 
 #ifdef NON_MATCHING
 static TSPRT *func_800E0A5C(u32 *arg0, TSPRT *arg1, void *arg2) {

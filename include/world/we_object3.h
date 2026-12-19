@@ -210,6 +210,7 @@ typedef struct {
 } WorldSpriteRec;        /* 0xDC */
 
 extern void func_800A40C0(void);
+extern void func_800A4420(WorldSpriteRec *rec, SVECTOR *ref, SVECTOR *ang, s32 size);
 extern s32 func_800A610C(WorldObject *head);
 
 #endif /* WORLD_WE_OBJECT3_H */
