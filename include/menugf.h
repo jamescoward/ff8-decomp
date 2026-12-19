@@ -28,7 +28,7 @@
 /* ======================================================================== */
 
 /** @brief GF stat lookup table (8 halfwords), read by @ref func_801E58C8. */
-extern u8 D_801E7DD0[];
+extern s16 D_801E7DD0[];
 
 /** @brief Selected-GF index used by the panel renderers. */
 extern u8 D_801E7E88;
