@@ -33,6 +33,12 @@ static inline void func_800B3FD4_1(VECTOR *out, VECTOR *in) {
     out->vz = in->vy;
 }
 
+static inline void func_800B893C_1(D_800DC9B8_Struct *out, VECTOR *in) {
+    out->unk0 = in->vx;
+    out->unk4 = in->vz;
+    out->unk8 = -in->vy;
+}
+
 static inline s32 func_800B83B4_1(s32 marker) {
     s32 j;
 
@@ -1942,26 +1948,23 @@ void func_800B881C(void) {
     D_800DCAC8 = rec;
 }
 
-#ifdef NON_MATCHING
 void func_800B893C(void) {
     D_800DC9B8_Struct rec;
     GlyphQuery query;
-    CmdDesc *desc;
+    s32 i;
 
     if (D_800C5BFC != 0) {
-        rec.unk0 = D_800DBFB8[D_800C5C1C].position.vx;
-        rec.unk4 = D_800DBFB8[D_800C5C1C].position.vy;
-        rec.unk8 = D_800DBFB8[D_800C5C1C].position.vz;
-        rec.unkC = D_800DBFB8[D_800C5C1C].vec.vy;
-        desc = D_800C4D68;
+        i = D_800C5C1C;
+        rec.unk0 = D_800DBFB8[i].position.vx;
+        rec.unk4 = D_800DBFB8[i].position.vy;
+        rec.unk8 = D_800DBFB8[i].position.vz;
+        rec.unkC = D_800DBFB8[i].vec.vy;
+        rec.unkE = D_800C4D68->type < 6;
     } else {
-        rec.unk0 = D_800C9868.vx;
-        rec.unk4 = D_800C9868.vz;
-        rec.unk8 = -D_800C9868.vy;
-        rec.unkC = D_800C977A;
-        desc = D_800C4D64;
+        func_800B893C_1(&rec, &D_800C9868);
+        rec.unkC = D_800C9770[1].vy;
+        rec.unkE = D_800C4D64->type < 6;
     }
-    rec.unkE = desc->type < 6;
 
     if (rec.unk0 != D_800DCAC8.unk0 || rec.unk8 != D_800DCAC8.unk8) {
         D_800DC9B8[D_800DCAB8] = rec;
@@ -1978,23 +1981,19 @@ void func_800B893C(void) {
             D_800DCAD8 = 1;
         }
         if (D_800C5C20 >= 0) {
-            D_800DBFB8[D_800C5C20].position.vx = D_800DC9B8[D_800DCAB9].unk0;
-            D_800DBFB8[D_800C5C20].position.vy = D_800DC9B8[D_800DCAB9].unk4;
-            D_800DBFB8[D_800C5C20].position.vz = D_800DC9B8[D_800DCAB9].unk8;
+            D_800DBFB8[D_800C5C20].position.vx = (D_800DC9B8 + D_800DCAB9)->unk0;
+            D_800DBFB8[D_800C5C20].position.vy = (D_800DC9B8 + D_800DCAB9)->unk4;
+            D_800DBFB8[D_800C5C20].position.vz = (D_800DC9B8 + D_800DCAB9)->unk8;
             if (D_800DBFB8[D_800C5C20].position.vy >= 0x41) {
                 D_800DBFB8[D_800C5C20].position.vy = 0x40;
             }
             query.pos = D_800DBFB8[D_800C5C20].position;
             query.buf.angle = worldPosToCell(&query.pos, &query.buf.proj);
-            desc = glyphAt(&query, NULL);
-            D_800C4D6C = desc;
+            D_800C4D6C = glyphAt(&query, NULL);
             D_800DBFB8[D_800C5C20].vec.vy = D_800DC9B8[D_800DCAB9].unkC;
         }
     }
     D_800DCAC8 = rec;
 }
-#else
-INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object7", func_800B893C);
-#endif
 
 
