@@ -7,9 +7,11 @@
 #include "psxsdk/inline_c.h"
 #include "battle/bc_object8.h"
 #include "battle/bc_object9.h"
+#include "battle/bc_object13.h"
 #include "battle/bc_object14.h"
 #include "battle/bc_object15.h"
 #include "battle/bc_object17.h"
+#include "effect.h"
 #include "btl_anim.h"
 #include "ui/dialog.h"
 #include "ui/icon.h"
@@ -69,6 +71,17 @@ static s32 func_800CCB54(ParticleEntry *arg0);
 static s32 func_800CD1C0(ParticleEntry *p);
 static s32 func_800CDB94(ParticleEntry *p);
 static DR_TWIN *func_800CF418(u32 *arg0, DR_TWIN *arg1, s32 arg2, s32 arg3);
+
+// A task from D_800FB408 is 0x24 bytes. This callback reads the word at 0x20 as a
+// battle slot pointer, while ParticleEntry reads the same bytes as sizeY and sizeYVel.
+typedef struct {
+    /** 0x00 */ u8 pad00[0xC];
+    /** 0x0C */ u16 frame;
+    /** 0x0E */ s16 delay;
+    /** 0x10 */ SVECTOR unk10;
+    /** 0x18 */ u8 pad18[8];
+    /** 0x20 */ BattleEffectSlot *unk20;
+} func_800CE918_arg0;
 
 typedef struct {
     /** 0x00 */ u32 unk0;
@@ -1715,7 +1728,36 @@ s32 func_800CE82C(ParticleEntry *arg0) {
     return (prim->nextOffset >> 14) & (BATTLE_SPRITE_NEXT_UNK8000 >> 14);
 }
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object16", func_800CE918);
+s32 func_800CE918(func_800CE918_arg0 *arg0) {
+    BattleEffectSlot *slot;
+    ParticleEntry *entry;
+    u16 newFrame;
+    s32 count;
+    s32 id;
+    s32 offset;
+
+    if (D_800EEC5C & BATTLE_STATE_UNK001) {
+        return 0;
+    }
+    slot = arg0->unk20;
+    if ((s16)arg0->frame == 0) {
+        func_800C6DEC(slot, &arg0->unk10);
+        func_800C4920(19, 0, &arg0->unk10);
+        func_800C4920(20, 0, &arg0->unk10);
+    }
+    if ((u16)(arg0->frame - 1) < 25) {
+        count = slot->unk060.mesh->skeleton->count;
+        entry = func_800B2A84(D_800FB408, func_800CE82C);
+        entry->frame = 0;
+        id = rand() % count;
+        offset = rand() % 4096;
+        func_800B3960(slot, id, offset, &entry->unk10.sv);
+        entry->unk18.s.sizeX = rand() % 1152 + 2560;
+    }
+    newFrame = arg0->frame + 1;
+    arg0->frame = newFrame;
+    return ((s16)newFrame > 26) << 1;
+}
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object16", func_800CEA7C);
 
