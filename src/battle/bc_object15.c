@@ -40,6 +40,15 @@ typedef s32 (*func_800C9628_handler)(struct BattleEffectSlot *arg0, s32 arg1, s3
 extern func_800C9628_handler D_800EC994[];
 
 typedef struct {
+    /** 0x00 */ s16 unk0;
+    /** 0x02 */ s16 unk2;
+    /** 0x04 */ s16 unk4;
+    /** 0x06 */ s16 unk6;
+} D_800EC93C_entry;
+
+extern D_800EC93C_entry D_800EC93C[];
+
+typedef struct {
     /** 0x00 */ u8 pad00[0xE];
     /** 0x0E */ s16 unkE;
     /** 0x10 */ union {
@@ -661,7 +670,39 @@ BattleSpriteAnim *func_800C94B8(s32 index) {
     return D_800EBF24[0];
 }
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object15", func_800C94EC); /* 0x13C */
+s32 func_800C94EC(BattleEffectSlot *arg0, s32 arg1, s32 arg2, BattleSpriteAnim *arg3) {
+    SVECTOR vec;
+    D_800EC93C_entry *entry;
+    MATRIX *m;
+    BattleSpritePrim *prim;
+    s16 angle;
+    s16 next;
+
+    func_800B3960(arg0, FUNC_800B3960_UNK_F0, FUNC_800B3960_ARG2_UNK1000, &vec);
+    entry = &D_800EC93C[arg1];
+    angle = (arg0->unk026 * 125) >> 8;
+    vec.pad = angle;
+    m = func_800C96E4(&vec, entry->unk6, -angle);
+    m->t[0] += entry->unk0;
+    m->t[1] += entry->unk2;
+    SetTransMatrix(m);
+    prim = func_800B3698(sizeof(BattleSpritePrim));
+    prim->anim = arg3;
+    prim->frame = arg2;
+    prim->flags = BATTLE_SPRITE_FLAG_UV_INSET;
+    // D_800FA5F0 stays an s32 because other battle code adds byte counts to it and subtracts it from an address.
+    D_800FA5F0 = (s32)func_800C9E10(prim, D_800FA5E8->ot, 2, (void *)D_800FA5F0);
+    func_800B36B8(sizeof(BattleSpritePrim));
+    if (D_800EEC5C & BATTLE_STATE_UNK001) {
+        return arg2;
+    }
+    // Reading the offset as signed tests its top bit the way the original code does.
+    next = (s16)prim->nextOffset;
+    if (next < 0) {
+        return 0;
+    }
+    return arg2 + 1;
+}
 
 s32 func_800C9628(struct BattleEffectSlot *arg0, s32 arg1, s32 arg2) {
     BattleSpriteAnim *anim;
