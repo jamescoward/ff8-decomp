@@ -323,10 +323,10 @@ void func_800AD698(SceneState *st, WorldObjList *worldObjList) {
         D_800C5C18 = func_800BD6EC(st->vehicle);
     } else {
         for (i = 0; worldObjList->unk2[i] != 255 && i < 2; i++) {
-            func_800BD82C(worldObjList, NULL, D_800C5984[worldObjList->unk2[0]].unk0, 0, NULL, NULL);
-            func_800BD82C(worldObjList, NULL, D_800C5984[worldObjList->unk2[0]].unk1, 0, NULL, NULL);
-            func_800BD82C(worldObjList, NULL, D_800C5984[worldObjList->unk2[0]].unk1, 0, NULL, NULL);
-            func_800BD82C(worldObjList, NULL, D_800C5984[worldObjList->unk2[0]].unk0, 0, NULL, NULL);
+            func_800BD82C(worldObjList, NULL, D_800C5984[worldObjList->unk2[0]].unk0[0], 0, NULL, NULL);
+            func_800BD82C(worldObjList, NULL, D_800C5984[worldObjList->unk2[0]].unk0[1], 0, NULL, NULL);
+            func_800BD82C(worldObjList, NULL, D_800C5984[worldObjList->unk2[0]].unk0[1], 0, NULL, NULL);
+            func_800BD82C(worldObjList, NULL, D_800C5984[worldObjList->unk2[0]].unk0[0], 0, NULL, NULL);
         }
     }
     for (i = 0; i < D_800C5B58; i++) {

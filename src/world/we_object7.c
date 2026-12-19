@@ -302,8 +302,9 @@ void func_800B3868(TrackObj *obj) {
     }
 }
 
-#ifdef NON_MATCHING
 s32 func_800B3AB8(ActorRecord *arg0, s32 arg1) {
+    s32 ret = 0;
+    WorldSpriteRec *recp;
     SVECTOR points[WORLD_FAN_SPRITES - 1];
     WorldSpriteRec rec;
     SVECTOR pos[WORLD_FAN_SPRITES];
@@ -318,15 +319,15 @@ s32 func_800B3AB8(ActorRecord *arg0, s32 arg1) {
     s16 unused;
     s16 height;
     TrackEntry *entry;
-    TrackEntry *target;
-    s32 size;
     s32 angle;
-    s32 marker;
     s32 i;
+    s32 second;
+    SVECTOR *cell;
     s16 y;
 
     memset(&zero0, 0, sizeof(zero0));
     memset(&zero1, 0, sizeof(zero1));
+    recp = &rec; // reading rec through this pointer keeps the original register allocation
     if (D_800D23D8[0] == 1 || D_800D23D8[0] == 2 || D_800D23D8[0] == D_800D23D8_STATE_13 || D_800C4D20 == 0 ||
         (D_800C4D38 >= VEHICLE_TRAIN && D_800C4D38 < VEHICLE_TRAIN + D_800C4D38_RANGE_10_COUNT)) {
         return 0;
@@ -336,40 +337,36 @@ s32 func_800B3AB8(ActorRecord *arg0, s32 arg1) {
     cam.vz = -D_800C9868.vy;
     memset(&ref, 0, sizeof(ref));
     memset(&ang, 0, sizeof(ang));
-    if (D_800C4D38 == VEHICLE_RAGNAROK) {
-        size = 0x100;
-    } else if (D_800C4D38 == VEHICLE_BALAMB_GARDEN || D_800C4D38_IS_RANGE_20_OR_84(D_800C4D38)) {
-        size = 0x40;
-    } else {
-        size = 0x20;
-    }
-    func_800A4420(&rec, &ref, &ang, size);
+    // The size has to be picked inside the call: with a local the argument setup moves after the branches.
+    func_800A4420(&rec, &ref, &ang,
+                  D_800C4D38 != VEHICLE_RAGNAROK
+                      ? (!(D_800C4D38 == VEHICLE_BALAMB_GARDEN || D_800C4D38_IS_RANGE_20_OR_84(D_800C4D38)) ? 32 : 64)
+                      : 256);
     func_800B5974(func_800B0010(D_800C4D38), NULL, &unused, arg1);
     angle = func_800A5DC8(D_800C9868.vx, D_800C9868.vy);
     for (i = 0; i < WORLD_FAN_SPRITES; i++) {
-        func_800AC9F4(&delta, angle, rec.sprite[i].cellId);
-        pos[i].vx = rec.sprite[i].cell.vx + delta.vx;
-        pos[i].vy = rec.sprite[i].cell.vy + delta.vy;
-        pos[i].vz = rec.sprite[i].cell.vz + delta.vz;
+        func_800AC9F4(&delta, angle, recp->sprite[i].cellId);
+        // The cell pointer and the (pos + i) form give the address arithmetic the match needs. pos[i] does not.
+        cell = &recp->sprite[i].cell;
+        (pos + i)->vx = cell->vx + delta.vx;
+        (pos + i)->vy = cell->vy + delta.vy;
+        (pos + i)->vz = cell->vz + delta.vz;
     }
-    for (i = 0, entry = arg0->unk18; i < arg0->unk02; i++, entry++) {
+    entry = arg0->unk18;
+    for (i = 0; i < arg0->unk02; i++, entry++) {
         if (entry->targetIdx == 0 || entry->unk30 == 0) {
             continue;
         }
-        if (i != 0 && i != 4) {
-            marker = D_800C5984[((WorldFlags *)D_800D23D8)->actorMode[arg0 - D_800DD6A8]].unk1;
-        } else {
-            marker = D_800C5984[((WorldFlags *)D_800D23D8)->actorMode[arg0 - D_800DD6A8]].unk0;
-        }
-        if (func_800B5ADC(marker, points, &height, arg1) == 0) {
+        second = i != 0 && i != 4;
+        if (func_800B5ADC(D_800C5984[((WorldFlags *)D_800D23D8)->actorMode[arg0 - D_800DD6A8]].unk0[second], points,
+                          &height, arg1) == 0) {
             continue;
         }
-        target = &entry[entry->targetIdx];
-        y = target->screen.vy;
-        if (target->screen.vy > entry->screen.vy) {
+        y = entry[entry->targetIdx].screen.vy;
+        if (entry[entry->targetIdx].screen.vy > entry->screen.vy) {
             y = entry->screen.vy;
         }
-        if (rec.sprite[0].pos.vy < y - height - arg1) {
+        if (recp->sprite[0].pos.vy < y - height - arg1) {
             continue;
         }
         diff.vx = pos[0].vx - entry->screen.vx;
@@ -382,14 +379,12 @@ s32 func_800B3AB8(ActorRecord *arg0, s32 arg1) {
             continue;
         }
         if (func_800B2F5C(pos, entry, points) != 0) {
-            return D_800C5B50;
+            ret = D_800C5B50;
+            break;
         }
     }
-    return 0;
+    return ret;
 }
-#else
-INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object7", func_800B3AB8);
-#endif
 
 s32 func_800B3ED0(SVECTOR *arg0, SVECTOR *arg1) {
     VECTOR b;

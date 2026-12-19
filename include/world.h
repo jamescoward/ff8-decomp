@@ -245,8 +245,7 @@ typedef struct {
 } KeyBuffer;
 
 typedef struct {
-    u8 unk0;
-    u8 unk1;
+    /** 0x00 */ u8 unk0[2];
 } ST_D_800C5984;
 
 typedef struct {
