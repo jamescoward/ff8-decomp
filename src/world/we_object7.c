@@ -458,7 +458,7 @@ s32 func_800B5974(s32 arg0, s16 *arg1, s16 *arg2, s32 arg3) {
     return result;
 }
 
-s32 func_800B5ADC(s32 arg0, SVECTOR *arg1, u16 *arg2, s32 arg3) {
+s32 func_800B5ADC(s32 arg0, SVECTOR *arg1, s16 *arg2, s32 arg3) {
     D_800C5C44_Struct *e;
     s32 result;
     s16 z;

@@ -107,6 +107,8 @@
 #define FUNC_800B2B6C_SIZE_DEFAULT 32
 #define FUNC_800B2B6C_SIZE_LARGE 64
 #define FUNC_800B2B6C_SIZE_RAGNAROK 256
+#define FUNC_800B28C8_SHAPE_4 4 // value 4 of the kind func_800B5974 and func_800B5ADC return
+#define FUNC_800B28C8_DIST_MAX 0x3FFFFF
 
 typedef union {
     u8 byte;
@@ -1689,7 +1691,73 @@ void func_800B20E4(WorldFlags *flags, s32 arg1, s32 arg2, s32 arg3) {
 
 INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object6", func_800B21EC);
 
-INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object6", func_800B28C8);
+s32 func_800B28C8(s32 arg0, SVECTOR *arg1, s16 arg2, s16 arg3, SlotEntry *arg4, s32 arg5, s32 arg6, s32 arg7) {
+    SVECTOR points[WORLD_FAN_SPRITES - 1];
+    SVECTOR delta;
+    VECTOR squares;
+    s16 extent;
+    s16 markerUnk4;
+    s32 shape;
+    s32 dist;
+
+    // Each single-pass loop makes the compiler weigh the variable set inside it higher, and the original's registers only come out with both.
+    if (arg6 != 0) {
+        do {
+            if (func_800B5974(arg4->marker, &extent, &markerUnk4, 0) == 0) {
+                return 0;
+            }
+            shape = FUNC_800B28C8_SHAPE_4;
+        } while (0);
+    } else {
+        do {
+            shape = func_800B5ADC(arg4->marker, points, &markerUnk4, arg5);
+            if (shape == 0) {
+                return 0;
+            }
+        } while (0);
+        if (shape == FUNC_800B28C8_SHAPE_4) {
+            func_800B5974(arg4->marker, &extent, &markerUnk4, 0);
+        }
+    }
+    if (arg6 == 0 && arg7 == 0) {
+        if (arg1->vy - arg3 > arg4->unk1E + arg5) {
+            return 0;
+        }
+        if (arg1->vy < arg4->unk1E - markerUnk4 - arg5) {
+            return 0;
+        }
+    }
+    delta.vx = arg1->vx - arg4->unk1C;
+    delta.vy = arg1->vy - arg4->unk1E;
+    delta.vz = arg1->vz - arg4->unk20;
+    gte_ldsv(&delta);
+    gte_SQR(0);
+    gte_stlvnl(&squares);
+    dist = squares.vx + squares.vz;
+    if (dist > FUNC_800B28C8_DIST_MAX) {
+        return 0;
+    }
+    if (shape == FUNC_800B28C8_SHAPE_4) {
+        if (arg0 == FUNC_800B28C8_SHAPE_4) {
+            delta.vz = arg2 + extent + arg5;
+            gte_ldsv(&delta);
+            gte_SQR(0);
+            gte_stlvnl(&squares);
+            if (dist < squares.vz) {
+                return 1;
+            }
+        } else if (func_800B368C(arg1, arg4, extent + arg5) != 0) {
+            return 1;
+        }
+    } else if (arg0 == FUNC_800B28C8_SHAPE_4) {
+        if (func_800B310C(arg1, arg2 + arg5, arg4, points) != 0) {
+            return 1;
+        }
+    } else if (func_800B2D94(arg1, arg4, points) != 0) {
+        return 1;
+    }
+    return 0;
+}
 
 s32 func_800B2B6C(SlotEntry *arg0, SlotEntry *arg1, s32 arg2) {
     SVECTOR points[WORLD_FAN_SPRITES];
