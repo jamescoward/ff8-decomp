@@ -3145,7 +3145,36 @@ void *func_801EB6A4(void *ot, void *prim, s32 arg2, s32 arg3, s32 arg4) {
 
 INCLUDE_ASM("asm/ovl/menumgc/nonmatchings/menumgc", func_801EB80C);
 
-INCLUDE_ASM("asm/ovl/menumgc/nonmatchings/menumgc", func_801EBA68);
+void *func_801EBA68(MagicMenuCtx *ctx, u32 *ot, void *prim, s32 x, s32 y) {
+    MenuDisplayConfig *cfg = &g_menuDisplayCfg;
+    s32 xPos;
+    s32 yPos;
+    s32 charIdx;
+    u8 *text;
+    s32 color;
+
+    color = DIALOG_COLOR_WHITE;
+    ot += 4;
+    xPos = x + 10;
+    charIdx = ctx->charIdx;
+    yPos = y + 7;
+    if (g_gameState.chars[charIdx].magic[ctx->slotCursor[charIdx]].magicId == 0) {
+        text = func_801F08D4(1, 8, 10, 0);
+    } else {
+        text = func_801F08D4(1, 8, 5, 0);
+    }
+    // func_801F0FEC returns the display list pointer as u32, and changing its return type breaks menumain's match
+    prim = (void *)func_801F0FEC(ot, prim, xPos, yPos, text, color);
+    yPos += 13;
+    prim = (void *)func_801F0FEC(ot, prim, xPos, yPos, func_801F08D4(1, 8, 6, 0), color);
+    cfg->iconType = ICON_CHOICE;
+    cfg->iconSubType = 0;
+    cfg->windowBackgroundRect.x = x;
+    cfg->windowBackgroundRect.y = y;
+    cfg->windowBackgroundRect.w = ctx->unk5B;
+    cfg->windowBackgroundRect.h = 38;
+    return DrawMenuWindow(ot, prim, ONE, g_menuTint[MENU_TINT_NORMAL]);
+}
 
 void *func_801EBBE4(MagicMenuCtx *ctx, u32 *ot, void *prim, s32 x, s32 y) {
     s32 xPos;
