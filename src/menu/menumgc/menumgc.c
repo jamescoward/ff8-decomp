@@ -1,5 +1,6 @@
 #include "snd_sfx.h"
 #include "btl_anim.h"
+#include "battle_results/number.h"
 #include "character.h"
 #include "common.h"
 #include "game.h"
@@ -15,6 +16,7 @@
 #include "numstr.h"
 #include "psxsdk/libetc.h"
 #include "render.h"
+#include "ui/icon.h"
 
 #define FUNC_801E6F54_UNK_4 4
 #define ROW_HEIGHT 13
@@ -38,6 +40,7 @@ void func_801E6940(MagicMenuCtx *ctx, s32 a1, s32 row);
 s32 func_801E6DD0(s32 charIdx, s32 spellId, s32 targetMask);
 s32 func_801E6B8C(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 u8 *func_801E6F54(s32 arg0, s32 arg1, s32 arg2);
+static void *func_801EB0F4(MagicMenuCtx *ctx, void *ot, void *prim, s32 x, s32 y);
 
 /**
  * @brief Format a string with escape sequence substitution.
@@ -2982,7 +2985,18 @@ dispatch:
 
 INCLUDE_ASM("asm/ovl/menumgc/nonmatchings/menumgc", func_801EAF50);
 
-INCLUDE_ASM("asm/ovl/menumgc/nonmatchings/menumgc", func_801EB0F4);
+static void *func_801EB0F4(MagicMenuCtx *ctx, void *ot, void *prim, s32 x, s32 y) {
+    u8 mask = ctx->commandMask;
+
+    prim = func_801F5A38(ot, prim, x + 26, y + 6, 8, D_801EC814, mask);
+    g_menuDisplayCfg.iconType = 0;
+    g_menuDisplayCfg.iconSubType = 0;
+    g_menuDisplayCfg.windowBackgroundRect.x = x;
+    g_menuDisplayCfg.windowBackgroundRect.y = y;
+    g_menuDisplayCfg.windowBackgroundRect.w = 244;
+    g_menuDisplayCfg.windowBackgroundRect.h = 18;
+    return DrawMenuWindow(ot, prim, ONE, g_menuTint[MENU_TINT_NORMAL]);
+}
 
 /**
  * @brief Render a list item with name lookup and positioned text.
@@ -3054,9 +3068,63 @@ INCLUDE_ASM("asm/ovl/menumgc/nonmatchings/menumgc", func_801EB80C);
 
 INCLUDE_ASM("asm/ovl/menumgc/nonmatchings/menumgc", func_801EBA68);
 
-INCLUDE_ASM("asm/ovl/menumgc/nonmatchings/menumgc", func_801EBBE4);
+void *func_801EBBE4(MagicMenuCtx *ctx, u32 *ot, void *prim, s32 x, s32 y) {
+    s32 xPos;
+    s32 yPos;
+    void *afterFirstRow;
+    void *afterSecondRow;
+    void *afterThirdRow;
 
-INCLUDE_ASM("asm/ovl/menumgc/nonmatchings/menumgc", func_801EBD40);
+    xPos = x + 10;
+    ot += 4;
+    yPos = y + 7;
+    // func_801F0FEC returns the display list pointer as u32, and changing its return type breaks menumain's match
+    afterFirstRow = (void *)func_801F0FEC(ot, prim, xPos, yPos, func_801F08D4(1, 8, 5, 0), 7);
+    yPos = y + 20;
+    afterSecondRow = (void *)func_801F0FEC(ot, afterFirstRow, xPos, yPos, func_801F08D4(1, 8, 10, 0), 7);
+    yPos = y + 33;
+    afterThirdRow = (void *)func_801F0FEC(ot, afterSecondRow, xPos, yPos, func_801F08D4(1, 8, 6, 0), 7);
+    g_menuDisplayCfg.iconType = ICON_CHOICE;
+    g_menuDisplayCfg.iconSubType = 0;
+    g_menuDisplayCfg.windowBackgroundRect.x = x;
+    g_menuDisplayCfg.windowBackgroundRect.y = y;
+    g_menuDisplayCfg.windowBackgroundRect.w = ctx->unk5B;
+    g_menuDisplayCfg.windowBackgroundRect.h = 51;
+    return DrawMenuWindow(ot, afterThirdRow, ONE, g_menuTint[MENU_TINT_NORMAL]);
+}
+
+void *func_801EBD40(MagicMenuCtx *ctx, u32 *ot, void *prim, s32 x, s32 y) {
+    s32 xPos;
+    s32 yPos;
+    void *afterSpell;
+    void *afterChar;
+    void *afterPartner;
+    void *afterPartnerQty;
+
+    ot += 4;
+    // func_801F0FEC returns the display list pointer as u32, and changing its return type breaks menumain's match
+    afterSpell = (void *)func_801F0FEC(ot, prim, x + 9, y + 9, getMagicNamePtr(ctx->exchangeSpellId), 7);
+    xPos = x + 16;
+    yPos = y + 28;
+    afterChar = (void *)func_801F0FEC(ot, afterSpell, xPos, yPos, getCharName(g_gameState.chars[ctx->charIdx].characterId), 7);
+    xPos = x + 127;
+    // drawNumberMenuTint in main takes the OT and display list as s32, as its callers in the other menu overlays do.
+    // Its position argument holds y in the high half and the right edge x in the low half.
+    // The result goes back into prim rather than a new local because the match needs it.
+    prim = (void *)drawNumberMenuTint((s32)ot, (s32)afterChar, (yPos << 16) | (xPos & 0xFFFF), ctx->charQty, 7);
+    xPos = x + 16;
+    yPos = y + 52;
+    afterPartner = (void *)func_801F0FEC(ot, prim, xPos, yPos, getCharName(g_gameState.chars[ctx->partnerCharIdx].characterId), 7);
+    xPos = x + 127;
+    afterPartnerQty = (void *)drawNumberMenuTint((s32)ot, (s32)afterPartner, (yPos << 16) | (xPos & 0xFFFF), ctx->partnerQty, 7);
+    g_menuDisplayCfg.iconType = ICON_CHOICE_2;
+    g_menuDisplayCfg.iconSubType = 0;
+    g_menuDisplayCfg.windowBackgroundRect.x = x;
+    g_menuDisplayCfg.windowBackgroundRect.y = y;
+    g_menuDisplayCfg.windowBackgroundRect.w = 136;
+    g_menuDisplayCfg.windowBackgroundRect.h = 72;
+    return DrawMenuWindow(ot, afterPartnerQty, ONE, g_menuTint[MENU_TINT_NORMAL]);
+}
 
 INCLUDE_ASM("asm/ovl/menumgc/nonmatchings/menumgc", func_801EBF08);
 

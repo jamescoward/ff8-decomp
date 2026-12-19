@@ -427,7 +427,6 @@ s32 func_801E6A80(s32, s32, s32, s32);
 void func_801E700C(s32 arg0, SaveMenuCtx *ctx);
 void func_801F7954(void);
 void func_801F7928(void);
-void func_801F7A08(void);
 static void func_801E73C0(void);
 static void func_801E73E8(void);
 static void func_801E7408(void);
