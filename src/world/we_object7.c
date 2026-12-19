@@ -87,7 +87,60 @@ static inline s32 func_800B674C_1(ActorRecord *arg0) {
 
 INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object7", func_800B310C);
 
-INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object7", func_800B33D8);
+s32 func_800B33D8(SVECTOR *arg0, s16 arg1, TrackEntry *arg2, SVECTOR *arg3) {
+    SVECTOR diff;
+    VECTOR sq;
+    MATRIX mat;
+    SVECTOR out[4];
+    SVECTOR angles;
+    SVECTOR vec;
+    s32 rangeSq;
+    s32 i;
+    s32 x;
+    s32 z;
+
+    rangeSq = arg1 * arg1;
+    memset(&vec, 0, 8);
+    vec.vy = arg2->unk18.half.yaw;
+    angles = vec;
+    RotMatrix(&angles, &mat);
+    gte_SetRotMatrix(&mat);
+    x = arg2->screen.vx;
+    z = arg2->screen.vz;
+    gte_ldtr(x, 0, z);
+    for (i = 0; i < 4; i++) {
+        gte_ldv0(&arg3[i]);
+        gte_mvmva(1, 0, 0, 0, 0);
+        gte_stsv(&out[i]);
+        // The match needs these reads as (out + i)->, not out[i].
+        diff.vx = (out + i)->vx - arg0->vx;
+        diff.vy = (out + i)->vy - arg0->vy;
+        diff.vz = (out + i)->vz - arg0->vz;
+        diff.vy = 0;
+        gte_ldsv(&diff);
+        gte_SQR(0);
+        gte_stlvnl(&sq);
+        if (!(rangeSq < sq.vx + sq.vz)) {
+            return 1;
+        }
+    }
+    vec.vx = arg2->screen.vx - arg0->vx;
+    vec.vy = arg2->screen.vy - arg0->vy;
+    vec.vz = arg2->screen.vz - arg0->vz;
+    func_800BE578(&vec, &angles);
+    RotMatrix(&angles, &mat);
+    gte_SetRotMatrix(&mat);
+    x = arg0->vx;
+    z = arg0->vz;
+    gte_ldtr(x, 0, z);
+    vec.vx = 0;
+    vec.vy = 0;
+    vec.vz = arg1;
+    gte_ldv0(&vec);
+    gte_mvmva(1, 0, 0, 0, 0);
+    gte_stsv(&vec);
+    return func_800B3ED0(out, &vec) != 0;
+}
 
 s32 func_800B368C(SVECTOR *arg0, SlotEntry *arg1, s16 arg2) {
     SVECTOR diff;

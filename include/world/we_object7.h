@@ -56,6 +56,7 @@ extern void func_800B438C(Slot *, u8);
 extern void func_800B3868(TrackObj *obj);
 extern s32 func_800B3AB8(ActorRecord *arg0, s32 arg1);
 extern s32 func_800B310C(SVECTOR *arg0, s16 arg1, SlotEntry *arg2, SVECTOR *arg3);
+extern s32 func_800B33D8(SVECTOR *arg0, s16 arg1, TrackEntry *arg2, SVECTOR *arg3);
 extern s32 func_800B368C(SVECTOR *arg0, SlotEntry *arg1, s16 arg2);
 extern s32 func_800B3ED0(SVECTOR *arg0, SVECTOR *arg1);
 extern s32 func_800B5974(s32 arg0, s16 *arg1, s16 *arg2, s32 arg3);
