@@ -1714,8 +1714,8 @@ s32 func_800CD98C(ParticleEntry *p) {
     BattleSpritePrim *prim;
     void *head;
     s32 angle;
-    u16 newCmd;
-    u16 newFrame;
+    s16 newCmd;
+    s16 newFrame;
 
     if (p->delay > 0) {
         if (D_800EEC5C & BATTLE_STATE_UNK001) {
@@ -1766,12 +1766,12 @@ s32 func_800CD98C(ParticleEntry *p) {
     p->unk10.s.posZ = p->unk10.s.posZ + p->unk18.s.sizeX;
     newCmd = p->unk10.s.cmdWord + 1;
     p->unk10.s.cmdWord = newCmd;
-    if (p->unk18.s.sizeXVel < (s16)newCmd) {
+    if (p->unk18.s.sizeXVel < newCmd) {
         p->unk10.s.cmdWord = 0;
     }
     newFrame = p->frame - 1;
     p->frame = newFrame;
-    if ((s16)newFrame < 1) {
+    if (newFrame < 1) {
         return FUNC_800CC360_UNK_RET_2;
     }
     return 0;
