@@ -4416,7 +4416,19 @@ loop_1:
     func_801F0948(arg0->unk2C * arg0->unk36 / 4096);
 }
 
-INCLUDE_ASM("asm/ovl/menusav/nonmatchings/menusav", func_801E9804); /* 0xC4 */
+void *func_801E9804(func_801E7BE8_arg0 *ctx, void *ot, void *prim) {
+    MenuDisplayConfig *cfg = &g_menuDisplayCfg;
+    u8 *text = func_801E74CC(ctx->unk3C + 0x2B);
+    s32 x = (114 - getFirstLineWidth(text)) / 2 + 24;
+
+    // func_801F0FEC returns the display list pointer as u32, and giving it its pointer type breaks menumain's match
+    prim = (void *)func_801F0FEC(ot, prim, x, 13, text, 7);
+    cfg->iconType = 0;
+    cfg->iconSubType = 0;
+    *(s32 *)&cfg->windowBackgroundRect.x = 6 << 16 | 24;
+    *(s32 *)&cfg->windowBackgroundRect.w = 22 << 16 | 114;
+    return DrawMenuWindow(ot, prim, ONE, g_menuTint[MENU_TINT_NORMAL]);
+}
 
 void *func_801E98C8(SaveMenuCtx *ctx, void *ot, void *prim) {
     MenuDisplayConfig *cfg = &g_menuDisplayCfg;
