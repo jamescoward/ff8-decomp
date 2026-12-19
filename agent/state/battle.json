@@ -4158,6 +4158,15 @@
   "status": "nonmatching",
   "updated": "2026-12-03"
  },
+ "asm/ovl/battle/nonmatchings/bc_object22/func_800E07F8": {
+  "attempts": 1,
+  "model": "fable",
+  "notes": [
+   "Builds the primitives for one row: a text string from getMagicNamePtr(arg2->unk0C), the number arg2->unk0D drawn 0x4E pixels to its right, and a string from func_800E073C(arg2->unk00[0]) after the number, placed at the scratchpad rectangle's x + 10 and y + 7. While arg2->unk06 is non-zero, the row is shifted right by the rectangle width scaled through g_animCurveFadeOut[unk06 / 64], a second row built from unk0E and unk0F is drawn one rectangle width to the left of it, and a draw area from func_800CEFA0 is set to the rectangle narrowed by 8 on each side. It returns the next free primitive pointer."
+  ],
+  "status": "nonmatching",
+  "updated": "2026-12-19"
+ },
  "asm/ovl/battle/nonmatchings/bc_object22/func_800E0A5C": {
   "attempts": 1,
   "best_diff": 20,
@@ -4177,6 +4186,16 @@
   ],
   "status": "nonmatching",
   "updated": "2026-12-16"
+ },
+ "asm/ovl/battle/nonmatchings/bc_object22/func_800E0BB0": {
+  "attempts": 1,
+  "best_diff": 102,
+  "model": "fable",
+  "notes": [
+   "for a person: blocked in round 3: gp_scratch function, so no match was attempted; the C is in the guarded NON_MATCHING block with the INCLUDE_ASM kept in the #else. equiv.py agrees on 300/300 trials but stays weak (30% of instructions in 5 or more trials, floor 80%) because the switch sits behind func_800D40EC's return value and the state byte at 0x0B of D_801032A0, and the pad bits come through $gp, none of which its global scan can seed. Passing needs a person to add a baseline line to config/portability/equiv.txt."
+  ],
+  "status": "skipped",
+  "updated": "2026-12-19"
  },
  "asm/ovl/battle/nonmatchings/bc_object22/func_800E116C": {
   "attempts": 3,

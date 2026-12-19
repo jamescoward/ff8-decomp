@@ -636,6 +636,16 @@
   "status": "skipped",
   "updated": "2026-12-18"
  },
+ "asm/ovl/world/nonmatchings/we_object6/func_800B28C8": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "fable",
+  "notes": [
+   "Tests whether a set of five points (arg1) touches a SlotEntry (arg4). It gets the entry's shape and extents from func_800B5ADC or func_800B5974, rejects on a height window (skipped when arg6 or arg7 is set) and on a squared horizontal distance above 0x3FFFFF computed with the GTE, then, depending on whether the entry's shape and arg0 are 4, either compares squared distances directly or calls func_800B368C, func_800B310C or func_800B2D94. It returns 1 on a hit and 0 otherwise."
+  ],
+  "status": "matched",
+  "updated": "2026-12-19"
+ },
  "asm/ovl/world/nonmatchings/we_object6/func_800B2B6C": {
   "attempts": 1,
   "best_diff": 0,
@@ -674,6 +684,16 @@
    "Tests five vertices against a slot's position on the XZ plane, returning 1 when any squared distance is at most arg2 squared. If all five are outside, it computes the angle from the first vertex, rotates a (0, 0, arg2) vector with GTE translation set to the slot's X/Z position, and returns whether func_800B3ED0 succeeds on the second vertex and the transformed vector."
   ],
   "status": "matched",
+  "updated": "2026-12-19"
+ },
+ "asm/ovl/world/nonmatchings/we_object7/func_800B3AB8": {
+  "attempts": 1,
+  "best_diff": 52,
+  "model": "fable",
+  "notes": [
+   "Returns 0 at once when D_800D23D8[0] is 1, 2 or 13, D_800C4D20 is 0, or D_800C4D38 is in 0x10..0x16. Otherwise it places a five-sprite record around the camera position with func_800A4420 (size 0x100, 0x40 or 0x20 depending on D_800C4D38), turns the five cells into points, and walks the actor's TrackEntry list; for each entry with a non-zero targetIdx and unk30 it fetches a marker's shape with func_800B5ADC, applies a height test and a squared X/Z distance test (limit 0x3FFFFF) against the first point, and returns D_800C5B50 if func_800B2F5C reports a hit, else 0."
+  ],
+  "status": "nonmatching",
   "updated": "2026-12-19"
  },
  "asm/ovl/world/nonmatchings/we_object7/func_800B3ED0": {
