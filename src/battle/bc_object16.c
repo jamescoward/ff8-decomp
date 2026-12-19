@@ -2761,7 +2761,7 @@ void func_800CF4D4(s32 arg0) {
     func_800CF4D4_scratch *spad;
 
     spad = (func_800CF4D4_scratch *)getScratchAddr(0xE4);
-    spad->unk0 = 0x64000000 | (arg0 << 16) | (arg0 << 8) | arg0;
+    spad->unk0 = (arg0 << 16) | (arg0 << 8) | arg0 | 0x64000000;
 }
 #else
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object16", func_800CF4D4);
