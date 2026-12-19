@@ -15,11 +15,16 @@ typedef struct {
     /** 0x04 */ s32 unk04[9];
 } func_800B4BAC_buffer;
 
+typedef struct func_800B9BF8_block {
+    /** 0x00 */ u8 unk0[0x10000];
+} func_800B9BF8_block;
+
 #define FUNC_800B4BAC_ENTRY_COUNT 6
 #define FUNC_800B4BAC_SLOT_COUNT 3
 
 extern func_800B4BAC_entry D_800E3D20[FUNC_800B4BAC_ENTRY_COUNT];
 extern func_800B4BAC_buffer func_801A0000;
+extern func_800B9BF8_block D_80170000[];
 extern s16 *D_800E3E24[];
 extern s16 *D_800E3E50[];
 
