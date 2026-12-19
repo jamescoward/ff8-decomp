@@ -92,8 +92,7 @@ static s32 func_800CBFA8(ParticleEntry *arg0);
 static s32 func_800CC360(ParticleEntry *p);
 static s32 func_800CC4FC(ParticleEntry *p);
 static s32 func_800CCB54(ParticleEntry *arg0);
-// Only this file calls it. Declared static, it would warn as used but never defined.
-s32 func_800CCCB8(ParticleEntry *p);
+static s32 func_800CCCB8(ParticleEntry *arg0);
 static s32 func_800CD1C0(ParticleEntry *p);
 static s32 func_800CDD30(ParticleEntry *p);
 static s32 func_800CDB94(ParticleEntry *p);
@@ -1575,7 +1574,103 @@ static s32 func_800CCB54(ParticleEntry *arg0) {
     return (frame > (30 - arg0->delay)) * FUNC_800CC360_UNK_RET_2;
 }
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object16", func_800CCCB8);
+static s32 func_800CCCB8(ParticleEntry *arg0) {
+    SVECTOR pos;
+    SVECTOR rot;
+    MATRIX m;
+    VECTOR dir;
+    BattleSpritePrim *prim;
+    s32 speed;
+    s16 frame;
+    void *head;
+
+    frame = arg0->frame;
+    if (frame < 22) {
+        pos.vx = 0;
+        pos.vy = 0;
+        pos.vz = -arg0->sizeYVel;
+        rot.vx = 0;
+        rot.vy = arg0->sizeY;
+        rot.vz = 0;
+        RotMatrix(&rot, &m);
+        ApplyMatrixSV(&m, &pos, &pos);
+        pos.vx += arg0->unk10.sv.vx;
+        pos.vy += arg0->unk10.sv.vy;
+        pos.vz += arg0->unk10.sv.vz;
+        arg0->unk18.sv = pos;
+        pos.vx = 0;
+        pos.vy = 0;
+        pos.vz = -arg0->sizeYVel;
+        rot.vx = 0;
+        rot.vy = arg0->sizeY + 120;
+        rot.vz = 0;
+        RotMatrix(&rot, &m);
+        ApplyMatrixSV(&m, &pos, &pos);
+        pos.vx += arg0->unk10.sv.vx;
+        pos.vy += arg0->unk10.sv.vy + arg0->unk10.sv.pad;
+        pos.vz += arg0->unk10.sv.vz;
+        if (!(D_800EEC5C & BATTLE_STATE_UNK001)) {
+            arg0->unk10.sv.vy += arg0->unk10.sv.pad;
+            if (arg0->unk10.sv.pad < 0) {
+                arg0->unk10.sv.pad++;
+            }
+            arg0->sizeY += 120;
+        }
+    } else {
+        if (!(D_800EEC5C & BATTLE_STATE_UNK001)) {
+            if (frame == 22) {
+                dir.vx = arg0->unk18.sv.vx - arg0->unk10.sv.vx;
+                dir.vy = -(rand() % 300 + 100);
+                dir.vz = arg0->unk18.sv.vz - arg0->unk10.sv.vz;
+                VectorNormal(&dir, &dir);
+                speed = rand() % 350 + 350;
+                arg0->unk10.sv.vx = (speed * dir.vx) >> 12;
+                arg0->unk10.sv.vy = (speed * dir.vy) >> 12;
+                arg0->unk10.sv.vz = (speed * dir.vz) >> 12;
+            }
+            arg0->unk18.sv.vx += arg0->unk10.sv.vx;
+            arg0->unk18.sv.vy += arg0->unk10.sv.vy;
+            arg0->unk18.sv.vz += arg0->unk10.sv.vz;
+        }
+        pos = arg0->unk18.sv;
+        pos.vx += arg0->unk10.sv.vx;
+        pos.vy += arg0->unk10.sv.vy;
+        pos.vz += arg0->unk10.sv.vz;
+        if (!(D_800EEC5C & BATTLE_STATE_UNK001)) {
+            arg0->unk10.sv.vx += arg0->unk10.sv.vx >> 3;
+            arg0->unk10.sv.vy += arg0->unk10.sv.vy >> 3;
+            arg0->unk10.sv.vz += arg0->unk10.sv.vz >> 3;
+        }
+    }
+    func_800C96E4(&pos, 1376, -172);
+    prim = func_800B3698(sizeof(BattleSpritePrim));
+    prim->anim = func_800C94B8(4);
+    prim->frame = 7 - arg0->delay % 7;
+    prim->flags = 0;
+    frame = arg0->frame;
+    if (frame < 8) {
+        prim->colour.r = prim->colour.g = prim->colour.b = frame * 16;
+        prim->flags |= BATTLE_SPRITE_FLAG_COLOUR;
+    } else if (frame >= 22) {
+        prim->colour.r = prim->colour.g = prim->colour.b = -128 - (frame - 22) * 16;
+        prim->flags |= BATTLE_SPRITE_FLAG_COLOUR;
+    }
+    // D_800FA5F0 stays an s32 because other battle code adds byte counts to it and subtracts it from an address.
+    head = func_800C9E10(prim, D_800FA5E8->ot, 2, (void *)D_800FA5F0);
+    D_800FA5F0 = (s32)head;
+    func_800B36B8(sizeof(BattleSpritePrim));
+    arg0->unk18.sv.pad = prim->frame - 1;
+    if (arg0->unk18.sv.pad < 0) {
+        arg0->unk18.sv.pad = 7;
+    }
+    if (D_800EEC5C & BATTLE_STATE_UNK001) {
+        return 0;
+    }
+    frame = arg0->frame + 1;
+    arg0->frame = frame;
+    arg0->delay++;
+    return (frame > 30) * FUNC_800CC360_UNK_RET_2;
+}
 
 static s32 func_800CD1C0(ParticleEntry *p) {
     SVECTOR rot;
