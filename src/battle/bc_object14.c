@@ -1251,7 +1251,36 @@ s32 func_800C6EAC(VECTOR *arg0, VECTOR *arg1, VECTOR *arg2) {
     return angle;
 }
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object14", func_800C6F88);
+void func_800C6F88(s32 arg0, MATRIX *arg1, VECTOR *arg2) {
+    s32 sin;
+    s32 cos;
+    s32 x;
+    s32 y;
+    s32 z;
+    s32 x2;
+    s32 y2;
+    s32 z2;
+    s32 d;
+
+    sin = rsin(arg0);
+    cos = rcos(arg0);
+    x = arg2->vx;
+    y = arg2->vy;
+    z = arg2->vz;
+    d = ONE - cos;
+    x2 = (x * x) >> 12;
+    y2 = (y * y) >> 12;
+    z2 = (z * z) >> 12;
+    arg1->m[0][0] = x2 + (((ONE - x2) * cos) >> 12);
+    arg1->m[0][1] = ((((x * y) >> 12) * d) >> 12) - ((z * sin) >> 12);
+    arg1->m[0][2] = ((((x * z) >> 12) * d) >> 12) + ((y * sin) >> 12);
+    arg1->m[1][0] = ((((x * y) >> 12) * d) >> 12) + ((z * sin) >> 12);
+    arg1->m[1][1] = y2 + (((ONE - y2) * cos) >> 12);
+    arg1->m[1][2] = ((((y * z) >> 12) * d) >> 12) - ((x * sin) >> 12);
+    arg1->m[2][0] = ((((x * z) >> 12) * d) >> 12) - ((y * sin) >> 12);
+    arg1->m[2][1] = ((((y * z) >> 12) * d) >> 12) + ((x * sin) >> 12);
+    arg1->m[2][2] = z2 + (((ONE - z2) * cos) >> 12);
+}
 
 void func_800C7134(s32 arg0, SVECTOR *arg1, VECTOR *arg2) {
     s32 count = arg0 - 1;
@@ -1272,4 +1301,34 @@ void func_800C7134(s32 arg0, SVECTOR *arg1, VECTOR *arg2) {
     }
 }
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object14", func_800C71D8);
+void func_800C71D8(s32 arg0, func_800C71D8_arg1 *arg1, SVECTOR *arg2, s32 arg3) {
+    s32 count = arg0 - 1;
+    s32 factor = arg3;
+    s32 u;
+    s32 i;
+
+    arg1->unkC0[0].vx = arg1->unk0[0].vx;
+    arg1->unkC0[0].vy = arg1->unk0[0].vy;
+    arg1->unkC0[0].vz = arg1->unk0[0].vz;
+    for (i = 1; i <= count; i++) {
+        arg1->unkC0[i].vx = arg1->unk0[i].vx * factor >> 12;
+        arg1->unkC0[i].vy = arg1->unk0[i].vy * factor >> 12;
+        arg1->unkC0[i].vz = arg1->unk0[i].vz * factor >> 12;
+        factor = factor * arg3 >> 12;
+    }
+    arg1->unk180.vx = arg1->unkC0[count].vx;
+    arg1->unk180.vy = arg1->unkC0[count].vy;
+    arg1->unk180.vz = arg1->unkC0[count].vz;
+    u = ONE - arg3;
+    factor = u;
+    // Counting down pairs each term with its power of ONE - arg3, so the order is part of the result.
+    for (i = count - 1; i >= 0; i--) {
+        arg1->unk180.vx += arg1->unkC0[i].vx * factor >> 12;
+        arg1->unk180.vy += arg1->unkC0[i].vy * factor >> 12;
+        arg1->unk180.vz += arg1->unkC0[i].vz * factor >> 12;
+        factor = factor * u >> 12;
+    }
+    arg2->vx = arg1->unk180.vx;
+    arg2->vy = arg1->unk180.vy;
+    arg2->vz = arg1->unk180.vz;
+}

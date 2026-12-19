@@ -80,6 +80,15 @@
   "status": "matched",
   "updated": "2026-12-18"
  },
+ "asm/ovl/menugf/nonmatchings/menugf/func_801E6E3C": {
+  "attempts": 1,
+  "model": "opus",
+  "notes": [
+   "It draws a header string from func_801F08D4(1, 8, 2, 0), then one row per character through func_801E6D20, each row 13 pixels below the last. Each row gets that character's compatibility value for GF `arg5` and a colour derived from its status flags. If the party is locked (PARTY_LOCK_LOCKED), it lists only party members whose character ID is 8 to 10, in ID order; otherwise it lists every one of the 8 main characters whose CHAR_FLAG_PRESENT bit is set."
+  ],
+  "status": "nonmatching",
+  "updated": "2026-12-19"
+ },
  "asm/ovl/menugf/nonmatchings/menugf/func_801E733C": {
   "attempts": 2,
   "best_diff": 0,
@@ -89,6 +98,26 @@
   ],
   "status": "skipped",
   "updated": "2026-12-18"
+ },
+ "asm/ovl/menugf/nonmatchings/menugf/func_801E7480": {
+  "attempts": 2,
+  "best_diff": 21,
+  "hint_rounds": [
+   {
+    "best_after": 21,
+    "best_before": 21,
+    "date": "2026-12-19",
+    "status": "skipped"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "for a person: blocked in round 2: The match is stuck at 21 instructions: x and y land in s0/s1 where the asm has them in s1/s0, and one lw t0,72(sp) in the loop is scheduled earlier. Swapping the declaration order, the assignment order, and using arg3/arg4 directly (that one went to 50) didn't fix it. The weak equiv rating can't be fixed in C because it measures the original's instructions under random states; --trials 2000 gives \"ok ... 2000/2000 trials agree, 39 paths, 99% of the original's instructions ran, 99% in 5 or more trials\". A person needs to accept it in config/portability/equiv.txt, or the match needs finishing.",
+   "best diff 21 (x/y register swap); C complete and equiv.py agrees at 3000 trials; weak at 200 trials, now baselined in config/portability/equiv.txt",
+   "for a person: blocked in round 2: The only remaining review finding asks for `func_801F0FEC` in `include/menumain2.h` to return a pointer type instead of `u32`. Changing its prototype and definition changes code in matched callers (including `func_801F3ABC` in menumain2b, `func_801F66B0`, `func_801E5D04` in menusav, and `func_801E3EC0` in menututo) and raises about 115 compiler warnings across ten menu overlays because callers keep the cursor/result in `s32`. Clearing those warnings and restoring the matches requires retyping callers in many other overlays, outside this function, so a person must decide between that refactor and keeping the `u32` prototype."
+  ],
+  "status": "skipped",
+  "updated": "2026-12-19"
  },
  "asm/ovl/menugf/nonmatchings/menugf/func_801E77B4": {
   "attempts": 2,
