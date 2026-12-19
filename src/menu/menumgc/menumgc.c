@@ -1,5 +1,6 @@
 #include "snd_sfx.h"
 #include "btl_anim.h"
+#include "battle_results/number.h"
 #include "character.h"
 #include "common.h"
 #include "game.h"
@@ -3092,7 +3093,38 @@ void *func_801EBBE4(MagicMenuCtx *ctx, u32 *ot, void *prim, s32 x, s32 y) {
     return DrawMenuWindow(ot, afterThirdRow, ONE, g_menuTint[MENU_TINT_NORMAL]);
 }
 
-INCLUDE_ASM("asm/ovl/menumgc/nonmatchings/menumgc", func_801EBD40);
+void *func_801EBD40(MagicMenuCtx *ctx, u32 *ot, void *prim, s32 x, s32 y) {
+    s32 xPos;
+    s32 yPos;
+    void *afterSpell;
+    void *afterChar;
+    void *afterPartner;
+    void *afterPartnerQty;
+
+    ot += 4;
+    // func_801F0FEC returns the display list pointer as u32, and changing its return type breaks menumain's match
+    afterSpell = (void *)func_801F0FEC(ot, prim, x + 9, y + 9, getMagicNamePtr(ctx->exchangeSpellId), 7);
+    xPos = x + 16;
+    yPos = y + 28;
+    afterChar = (void *)func_801F0FEC(ot, afterSpell, xPos, yPos, getCharName(g_gameState.chars[ctx->charIdx].characterId), 7);
+    xPos = x + 127;
+    // drawNumberMenuTint in main takes the OT and display list as s32, as its callers in the other menu overlays do.
+    // Its position argument holds y in the high half and the right edge x in the low half.
+    // The result goes back into prim rather than a new local because the match needs it.
+    prim = (void *)drawNumberMenuTint((s32)ot, (s32)afterChar, (yPos << 16) | (xPos & 0xFFFF), ctx->charQty, 7);
+    xPos = x + 16;
+    yPos = y + 52;
+    afterPartner = (void *)func_801F0FEC(ot, prim, xPos, yPos, getCharName(g_gameState.chars[ctx->partnerCharIdx].characterId), 7);
+    xPos = x + 127;
+    afterPartnerQty = (void *)drawNumberMenuTint((s32)ot, (s32)afterPartner, (yPos << 16) | (xPos & 0xFFFF), ctx->partnerQty, 7);
+    g_menuDisplayCfg.iconType = ICON_CHOICE_2;
+    g_menuDisplayCfg.iconSubType = 0;
+    g_menuDisplayCfg.windowBackgroundRect.x = x;
+    g_menuDisplayCfg.windowBackgroundRect.y = y;
+    g_menuDisplayCfg.windowBackgroundRect.w = 136;
+    g_menuDisplayCfg.windowBackgroundRect.h = 72;
+    return DrawMenuWindow(ot, afterPartnerQty, ONE, g_menuTint[MENU_TINT_NORMAL]);
+}
 
 INCLUDE_ASM("asm/ovl/menumgc/nonmatchings/menumgc", func_801EBF08);
 
