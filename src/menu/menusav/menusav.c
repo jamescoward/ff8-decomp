@@ -4418,7 +4418,19 @@ loop_1:
 
 INCLUDE_ASM("asm/ovl/menusav/nonmatchings/menusav", func_801E9804); /* 0xC4 */
 
-INCLUDE_ASM("asm/ovl/menusav/nonmatchings/menusav", func_801E98C8); /* 0xC0 */
+void *func_801E98C8(SaveMenuCtx *ctx, void *ot, void *prim) {
+    MenuDisplayConfig *cfg = &g_menuDisplayCfg;
+    u8 *text = GetSaveMenuLabel(SAVE_TEXT_CHOCOBO_WORLD);
+    s32 x = (130 - getFirstLineWidth(text)) / 2 + 138;
+
+    // func_801F0FEC returns the display list pointer as u32, and giving it its pointer type breaks menumain's match
+    prim = (void *)func_801F0FEC(ot, prim, x, 13, text, 7);
+    cfg->iconType = 0;
+    cfg->iconSubType = 0;
+    *(s32 *)&cfg->windowBackgroundRect.x = 6 << 16 | 138;
+    *(s32 *)&cfg->windowBackgroundRect.w = 22 << 16 | 130;
+    return DrawMenuWindow(ot, prim, ONE, g_menuTint[MENU_TINT_NORMAL]);
+}
 
 void *func_801E9988(SaveMenuCtx *ctx, void *ot, void *prim) {
     MenuDisplayConfig *cfg = &g_menuDisplayCfg;
