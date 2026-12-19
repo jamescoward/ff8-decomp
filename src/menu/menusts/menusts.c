@@ -23,11 +23,14 @@ typedef struct {
 } func_801E6254_arg0;
 
 static void *func_801E750C(void *arg0, void *arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5);
+// Only this file calls this. Declared static, it would warn as used but never defined.
+void func_801E5D28(func_801E6254_arg0 *arg0, s32 arg1, s32 arg2, s32 arg3);
+static void func_801E61B0(func_801E6254_arg0 *arg0, s32 arg1, s32 arg2);
 static void func_801E6254(func_801E6254_arg0 *arg0);
 static s32 func_801E811C(void *arg0, void *arg1, s32 arg2, s32 arg3);
 
 /** @brief Look up value from D_801FA3C8 table by dividing input by 64. */
-u16 func_801E5800(s32 a0) {
+s32 func_801E5800(s32 a0) {
     return D_801FA3C8[a0 / 64];
 }
 
@@ -97,7 +100,14 @@ INCLUDE_ASM("asm/ovl/menusts/nonmatchings/menusts", func_801E5928);
 
 INCLUDE_ASM("asm/ovl/menusts/nonmatchings/menusts", func_801E5D28);
 
-INCLUDE_ASM("asm/ovl/menusts/nonmatchings/menusts", func_801E61B0);
+static void func_801E61B0(func_801E6254_arg0 *arg0, s32 arg1, s32 arg2) {
+    s32 v;
+
+    v = func_801E5800(ONE - arg0->unk2E[3]) * 384 / ONE;
+    g_gameState.mainData.fieldD20 ^= FIELD_D20_FLAG_8000;
+    func_801E5D28(arg0, arg1, arg2, -v);
+    g_gameState.mainData.fieldD20 ^= FIELD_D20_FLAG_8000;
+}
 
 static void func_801E6254(func_801E6254_arg0 *arg0) {
     s32 i;
