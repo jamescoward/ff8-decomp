@@ -33,13 +33,11 @@ IMPLICIT addPrimitive src/battle/bc_object21.c # no header declares it yet
 IMPLICIT applyButtonRemapTranslation src/battle/bc_object17.c # including input/button_remap.h gives a compile error, new warnings or different code: the call and the declaration disagree
 IMPLICIT applyButtonRemapTranslation src/battle_results/update.c # including input/button_remap.h gives a compile error, new warnings or different code: the call and the declaration disagree
 IMPLICIT btlMemcpyForward src/menu/menujnc2/menujnc2.c # including btl_anim.h gives a compile error, new warnings or different code: the call and the declaration disagree
-IMPLICIT btlStrcat2 src/menu/menugf/menugf.c # including btl_anim.h gives a compile error, new warnings or different code: the call and the declaration disagree
 IMPLICIT btlStrcat2 src/menu/menujnc2/menujnc2.c # including btl_anim.h gives a compile error, new warnings or different code: the call and the declaration disagree
 IMPLICIT btlStrlen src/menu/menutips/menutips.c # including btl_anim.h gives a compile error, new warnings or different code: the call and the declaration disagree
 IMPLICIT cdReadSync src/battle/bc_object1.c # including cdrom.h gives a compile error, new warnings or different code: the call and the declaration disagree
 IMPLICIT cdReadSync src/ovl/field_init/field_init.c # including cdrom.h gives a compile error, new warnings or different code: the call and the declaration disagree
 IMPLICIT cdTick src/btl_anim.c # no header declares it yet
-IMPLICIT copyString src/menu/menugf/menugf.c # including btl_anim.h gives a compile error, new warnings or different code: the call and the declaration disagree
 IMPLICIT copyString src/menu/menutest/menutest.c # including btl_anim.h gives a compile error, new warnings or different code: the call and the declaration disagree
 IMPLICIT copyString src/menu/menutips/menutips.c # including btl_anim.h gives a compile error, new warnings or different code: the call and the declaration disagree
 IMPLICIT decodeMessage src/menu/menushop/menushop.c # including numstr.h gives a compile error, new warnings or different code: the call and the declaration disagree
@@ -232,7 +230,6 @@ IMPLICIT func_801E59B4 src/menu/menutest/menutest.c # no header declares it yet
 IMPLICIT func_801E6018 src/menu/menutips/menutips.c # no header declares it yet
 IMPLICIT func_801E8CE4 src/menu/menusts/menusts.c # no header declares it yet
 IMPLICIT func_801F0884 src/menu/menumain/menumain2b.c # no header declares it yet
-IMPLICIT func_801F1CE8 src/menu/menujnc2/menujnc2.c # no header declares it yet
 IMPLICIT func_801F4274 src/menu/menupty/menupty.c # no header declares it yet
 IMPLICIT func_801F4274 src/menu/menusav/menusav.c # no header declares it yet
 IMPLICIT func_801F5984 src/menu/menugf/menugf.c # no header declares it yet
