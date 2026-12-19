@@ -316,6 +316,7 @@ typedef struct {
 #define FUNC_801EAE98_RESULT_FLAG_UNK10 0x10
 #define FUNC_801E7BE8_UNK45_FLAG_1 (1 << 1)
 #define CHOCOBO_WORLD_FLAG_2 (1 << 2)
+#define CHOCOBO_LEVEL_MAX 100
 
 #define FUNC_801EB890_MUL 9U
 #define FUNC_801EB890_SHIFT 7
@@ -352,13 +353,16 @@ typedef struct {
     /** 0x56 */ u8 pad56[0x2A];
 } func_801E7BE8_sp40;
 
-typedef struct {
-    /** 0x00 */ u8 pad0[3];
-    /** 0x03 */ u8 unk3;
-    /** 0x04 */ char unk4[0xA];
-    /** 0x0E */ u8 unkE;
-    /** 0x0F */ u8 padF[0x19];
-    /** 0x28 */ s32 unk28;
+typedef union {
+    /** 0x00 */ ChocoboWorldData unk0;
+    struct {
+        /** 0x00 */ u8 pad0[3];
+        /** 0x03 */ u8 unk3;
+        /** 0x04 */ char unk4[0xA];
+        /** 0x0E */ u8 unkE;
+        /** 0x0F */ u8 padF[0x19];
+        /** 0x28 */ s32 unk28;
+    } unk;
 } func_801E7BE8_D_801D1000;
 
 typedef struct {
@@ -457,12 +461,13 @@ static void *func_801EA904(SaveMenuCtx *arg0, void *arg1, void *arg2, s32 arg3, 
 void *func_801EA4E0(SaveMenuCtx *, void *, void *, s32, s32);
 void *func_801EA640(SaveMenuCtx *, void *, void *, s32, s32);
 static s32 func_801EB334(s32 a0);
+static s32 func_801EB1DC(s32 arg0);
 static void func_801EB1AC(s32 arg0, u8 *arg1, s32 arg2);
 static s32 func_801EB270(u8 arg0, s32 arg1);
 s32 readCardCreate(s32, char *, void *, s32, s32);
 s32 func_801E760C(func_801E7BE8_arg0 *);
 s32 func_801E76C4(func_801E7BE8_arg0 *, func_801E7BE8_D_801D1000 *);
-void func_801E7830(func_801E7BE8_D_801D1000 *);
+void func_801E7830(ChocoboWorldData *);
 void func_801E7938(func_801E7BE8_arg0 *, s32, s32);
 s32 func_801E79CC(func_801E7BE8_arg0 *, func_801E7BE8_D_801D1000 *);
 void func_801E7B5C(func_801E7BE8_arg0 *);
@@ -3193,7 +3198,24 @@ INCLUDE_ASM("asm/ovl/menusav/nonmatchings/menusav", func_801E760C); /* 0xB8 */
 
 INCLUDE_ASM("asm/ovl/menusav/nonmatchings/menusav", func_801E76C4); /* 0x16C */
 
-INCLUDE_ASM("asm/ovl/menusav/nonmatchings/menusav", func_801E7830); /* 0xCC */
+void func_801E7830(ChocoboWorldData *arg0) {
+    ChocoboWorldData *chocobo = getChocoboWorldPtr();
+
+    mcZeroFrame((u8 *)arg0);
+    *arg0 = *chocobo;
+    arg0->itemClassACount = 0;
+    arg0->itemClassBCount = 0;
+    arg0->itemClassCCount = 0;
+    arg0->itemClassDCount = 0;
+    arg0->flags |= CHOCOBO_FLAG_IN_WORLD;
+    if (chocobo->level == CHOCOBO_LEVEL_MAX) {
+        arg0->level = 0;
+    } else {
+        arg0->level = func_801EB1DC(arg0->level);
+    }
+    arg0->unkE = 1;
+    arg0->idRelated &= ~CHOCOBO_ID_RELATED_FLAG_8000;
+}
 
 /**
  * @brief Initialize save data structure with checksum and set active flag.
@@ -3620,8 +3642,8 @@ loop_1:
                 break;
             }
             btlMemcpyForward((u8 *)GetSaveErrorHeader(), (u8 *)MENU_SUBOVERLAY_ADDR, temp_s0);
-            (PSX_RAM(func_801E7BE8_D_801D1000, 0x801D1000))->unk3 = 7;
-            copyString((PSX_RAM(func_801E7BE8_D_801D1000, 0x801D1000))->unk4, D_80056260);
+            (PSX_RAM(func_801E7BE8_D_801D1000, 0x801D1000))->unk.unk3 = 7;
+            copyString((PSX_RAM(func_801E7BE8_D_801D1000, 0x801D1000))->unk.unk4, D_80056260);
             func_801EB00C(1, arg0->unk3C << 4, 1, 0x36);
             temp_v0 = writeCardSector(arg0->unk3C << 4, D_8005624C, 0x801D1000, temp_s0, 0);
             var_s3 -= temp_v0;
@@ -3951,7 +3973,7 @@ loop_1:
         var_s0 = PSX_RAM(func_801E7BE8_D_801D1000, 0x801D1000);
         func_801EAE4C();
         if (func_801E79CC(arg0, var_s0) == 0) {
-            if (var_s0->unkE != 0) {
+            if (var_s0->unk.unkE != 0) {
                 sendSpuCommand(5);
                 arg0->unk24 = func_801E74CC(0x15);
                 arg0->unk16 = 0x27;
@@ -3968,7 +3990,7 @@ loop_1:
             break;
         }
         sendSpuCommand(2);
-        func_801E7830(var_s0);
+        func_801E7830(&var_s0->unk0);
         if (func_801E7A84(arg0, var_s0) != 0) {
             func_801EAE74();
             arg0->unk24 = func_801E74CC(0xC);
@@ -3995,7 +4017,7 @@ loop_1:
         arg0->unk56 = 1;
         if (func_801E79CC(arg0, var_s0) == 0) {
             temp_v0 = 0x16;
-            if (var_s0->unkE != 0) {
+            if (var_s0->unk.unkE != 0) {
                 temp_v0 = 0x17;
             }
             func_801F728C(func_801E74CC(temp_v0), 0x3E);
@@ -4015,9 +4037,9 @@ loop_1:
         s32 temp_s0;
 
         arg0->unk56 = 0;
-        func_801E7830(PSX_RAM(func_801E7BE8_D_801D1000, 0x801D1000));
+        func_801E7830(&PSX_RAM(func_801E7BE8_D_801D1000, 0x801D1000)->unk0);
         temp_s0 = func_801E7550();
-        (PSX_RAM(func_801E7BE8_D_801D1000, 0x801D1000))->unk28 = temp_s0;
+        (PSX_RAM(func_801E7BE8_D_801D1000, 0x801D1000))->unk.unk28 = temp_s0;
         if (func_801E7A84(arg0, PSX_RAM(func_801E7BE8_D_801D1000, 0x801D1000)) != 0) {
             func_801EAE74();
             arg0->unk24 = func_801E74CC(0xC);
@@ -4049,10 +4071,10 @@ loop_1:
             if (func_801E76C4(arg0, var_s1) == 0) {
                 arg0->unk24 = func_801E74CC(0x18);
             } else {
-                var_s1->unkE = 3;
+                var_s1->unk.unkE = 3;
                 if (func_801E7A84(arg0, var_s1) == 0) {
-                    var_s1->unk28 = func_801E7550();
-                    var_s1->unkE = 0;
+                    var_s1->unk.unk28 = func_801E7550();
+                    var_s1->unk.unkE = 0;
                     SetChocoboWorldChanged();
                     *temp_s6 = 0x2E;
                     break;
@@ -4866,13 +4888,13 @@ static void func_801EB1AC(s32 a0, u8 *a1, s32 a2) {
  * @return 12-bit accumulated value
  *
  */
-s32 func_801EB1DC(s32 a0) {
+static s32 func_801EB1DC(s32 arg0) {
     u8 buf[8];
     s32 result;
     s32 i;
     u8 *ptr;
 
-    func_801EB150(a0, buf, 0);
+    func_801EB150(arg0, buf, 0);
     ptr = buf;
     result = 0;
     i = 2;
