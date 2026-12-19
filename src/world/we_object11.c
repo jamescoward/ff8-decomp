@@ -235,9 +235,9 @@ u8 *func_800C0D00(s32 arg0, s32 arg1, u8 *arg2) {
     D_800DDB00[arg0]->unk64 = D_800E1D58[arg1]->unk52;
     D_800DDB00[arg0]->unk68 = D_800E1D58[arg1]->unk54;
     D_800DDB00[arg0]->unk8 = D_800E1D58[arg1]->unk58;
-    D_800DDB00[arg0]->unk4->unkC = 0;
-    D_800DDB00[arg0]->unk4->unkE = 0;
-    D_800DDB00[arg0]->unk4->unk10 = 0x400;
+    D_800DDB00[arg0]->unk4->unkC.vx = 0;
+    D_800DDB00[arg0]->unk4->unkC.vy = 0;
+    D_800DDB00[arg0]->unk4->unkC.vz = 0x400;
     D_800DDB00[arg0]->unk4->unk4 = 0;
     D_800DDB00[arg0]->unk4->unk6 = 0;
     D_800DDB00[arg0]->unk4->unk8 = 0;
@@ -381,7 +381,126 @@ u8 *func_800C22B0(s32 arg0, u32 arg1) {
     }
     return ret;
 }
-INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object11", func_800C239C);
+// arg3 is never read, but callers pass it, so the original took four arguments.
+void func_800C239C(s32 arg0, s32 arg1, void *arg2, s32 arg3) {
+    s32 i;
+    s32 j;
+    POLY_G3 *g3;
+    POLY_G4 *g4;
+    POLY_FT3 *ft3;
+    POLY_FT4 *ft4;
+    CVECTOR color;
+
+    if (D_800DDB00[arg0]->unk0.word == -1) {
+        return;
+    }
+    switch (arg1) {
+    // Cases 19 and 28 do the same thing, but merging them breaks the match.
+    case 19:
+        D_800DDB00[arg0]->unk60 |= LOOKUP_TARGET_UNK60_FLAG_2;
+        D_800DDB00[arg0]->unk4[D_800DDB00[arg0]->unk70 + 1].unkC = *(SVECTOR *)arg2;
+        break;
+    case 28:
+        D_800DDB00[arg0]->unk60 |= LOOKUP_TARGET_UNK60_FLAG_2;
+        D_800DDB00[arg0]->unk4[D_800DDB00[arg0]->unk70 + 1].unkC = *(SVECTOR *)arg2;
+        break;
+    case 20:
+    case 29:
+        D_800DDB00[arg0]->unk60 |= LOOKUP_TARGET_UNK60_FLAG_4;
+        D_800DDB00[arg0]->unk4[D_800DDB00[arg0]->unk71 + 1].unkC = *(SVECTOR *)arg2;
+        break;
+    case 25:
+        D_800DDB00[arg0]->unk60 |= LOOKUP_TARGET_UNK60_FLAG_2;
+        D_800DDB00[arg0]->unk4[D_800DDB00[arg0]->unk70 + 1].unkC.vx += ((SVECTOR *)arg2)->vx;
+        D_800DDB00[arg0]->unk4[D_800DDB00[arg0]->unk70 + 1].unkC.vy += ((SVECTOR *)arg2)->vy;
+        D_800DDB00[arg0]->unk4[D_800DDB00[arg0]->unk70 + 1].unkC.vz += ((SVECTOR *)arg2)->vz;
+        break;
+    case 26:
+        D_800DDB00[arg0]->unk60 |= LOOKUP_TARGET_UNK60_FLAG_4;
+        D_800DDB00[arg0]->unk4[D_800DDB00[arg0]->unk71 + 1].unkC.vx = ((SVECTOR *)arg2)->vx;
+        D_800DDB00[arg0]->unk4[D_800DDB00[arg0]->unk71 + 1].unkC.vy = ((SVECTOR *)arg2)->vy;
+        D_800DDB00[arg0]->unk4[D_800DDB00[arg0]->unk71 + 1].unkC.vz = ((SVECTOR *)arg2)->vz;
+        break;
+    case 21:
+        D_800DDB00[arg0]->unk60 &= ~LOOKUP_TARGET_UNK60_FLAG_2;
+        break;
+    case 22:
+        D_800DDB00[arg0]->unk60 &= ~LOOKUP_TARGET_UNK60_FLAG_4;
+        break;
+    case 15:
+        // The number arrives in the pointer argument, which relies on 32-bit pointers.
+        for (i = 0; i < 2; i++) {
+            g3 = D_800DDB00[arg0]->unk58[i];
+            for (j = 0; j < D_800DDB00[arg0]->unk0.ptr->unk30; j++) {
+                SetSemiTrans(g3, (s32)arg2);
+                g3++;
+            }
+            g4 = (POLY_G4 *)g3;
+            for (j = 0; j < D_800DDB00[arg0]->unk0.ptr->unk34; j++) {
+                SetSemiTrans(g4, (s32)arg2);
+                g4++;
+            }
+            ft3 = (POLY_FT3 *)g4;
+            for (j = 0; j < D_800DDB00[arg0]->unk0.ptr->unk38; j++) {
+                SetSemiTrans(ft3, (s32)arg2);
+                ft3++;
+            }
+            ft4 = (POLY_FT4 *)ft3;
+            for (j = 0; j < D_800DDB00[arg0]->unk0.ptr->unk3C; j++) {
+                SetSemiTrans(ft4, (s32)arg2);
+                ft4++;
+            }
+        }
+        break;
+    case 16:
+        color.r = ((CVECTOR *)arg2)->r;
+        color.g = ((CVECTOR *)arg2)->g;
+        color.b = ((CVECTOR *)arg2)->b;
+        for (i = 0; i < 2; i++) {
+            g3 = D_800DDB00[arg0]->unk58[i];
+            for (j = 0; j < D_800DDB00[arg0]->unk0.ptr->unk30; j++) {
+                g3->r0 = color.r;
+                g3->g0 = color.g;
+                g3->b0 = color.b;
+                g3->r1 = color.r;
+                g3->g1 = color.g;
+                g3->b1 = color.b;
+                g3->r2 = color.r;
+                g3->g2 = color.g;
+                g3->b2 = color.b;
+                g3++;
+            }
+            g4 = (POLY_G4 *)g3;
+            for (j = 0; j < D_800DDB00[arg0]->unk0.ptr->unk34; j++) {
+                g4->r0 = color.r;
+                g4->g0 = color.g;
+                g4->b0 = color.b;
+                g4->r1 = color.r;
+                g4->g1 = color.g;
+                g4->b1 = color.b;
+                g4->r2 = color.r;
+                g4->g2 = color.g;
+                g4->b2 = color.b;
+                g4++;
+            }
+            ft3 = (POLY_FT3 *)g4;
+            for (j = 0; j < D_800DDB00[arg0]->unk0.ptr->unk38; j++) {
+                ft3->r0 = color.r;
+                ft3->g0 = color.g;
+                ft3->b0 = color.b;
+                ft3++;
+            }
+            ft4 = (POLY_FT4 *)ft3;
+            for (j = 0; j < D_800DDB00[arg0]->unk0.ptr->unk3C; j++) {
+                ft4->r0 = color.r;
+                ft4->g0 = color.g;
+                ft4->b0 = color.b;
+                ft4++;
+            }
+        }
+        break;
+    }
+}
 // arg3 is never read, but callers pass it, so the original took four arguments.
 void func_800C2B04(s32 arg0, s32 arg1, u32 arg2, s32 arg3) {
     LookupTarget *obj;

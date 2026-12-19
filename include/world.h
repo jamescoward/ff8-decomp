@@ -167,10 +167,7 @@ typedef struct {
     /* 0x06 */ s16 unk6;
     /* 0x08 */ s16 unk8;
     /* 0x0A */ u8 padA[2];
-    /* 0x0C */ s16 unkC;
-    /* 0x0E */ s16 unkE;
-    /* 0x10 */ s16 unk10;
-    /* 0x12 */ u8 pad12[2];
+    /* 0x0C */ SVECTOR unkC;
     /* 0x14 */ MATRIX unk14;
     /* 0x34 */ u8 pad34[0xC];
 } LookupTargetUnk4;
@@ -217,6 +214,8 @@ typedef struct {
 } LookupTarget;
 
 // Placeholder names for LookupTarget.unk60 bits.
+#define LOOKUP_TARGET_UNK60_FLAG_2 0x2
+#define LOOKUP_TARGET_UNK60_FLAG_4 0x4
 #define LOOKUP_TARGET_UNK60_FLAG_8 0x8
 #define LOOKUP_TARGET_UNK60_FLAG_10 0x10
 
