@@ -1098,7 +1098,49 @@ void func_800B5C70(BattleEffectSlot *a0, s32 a1, s32 a2) {
     func_800B5C10(a0, val | result);
 }
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object10", func_800B5CB8);
+void func_800B5CB8(BattleEffectSlot *arg0) {
+    s32 angle;
+
+    if (arg0->unk8 & BATTLE_SLOT_UNK8_FLAG_UNK10) {
+        if (arg0->unk4 < 16) {
+            arg0->unk028.cv = D_800E3D10;
+        } else {
+            arg0->unk028.cv.r = 255;
+            arg0->unk028.cv.g = 255;
+            arg0->unk028.cv.b = 255;
+        }
+    } else if (arg0->unk8 & BATTLE_SLOT_UNK8_FLAG_UNK100000) {
+        arg0->unk028.cv.r = D_800E3D10.r;
+        arg0->unk028.cv.g = D_800E3D10.g;
+        arg0->unk028.cv.b = D_800E3D10.b;
+        arg0->unk028.cv.cd = 2;
+        arg0->unk7 = 0;
+    } else if (arg0->unk8 & (BATTLE_SLOT_UNK8_FLAG_UNK100 | BATTLE_SLOT_UNK8_FLAG_UNK400 | BATTLE_SLOT_UNK8_FLAG_UNK20000 | BATTLE_SLOT_UNK8_FLAG_UNK40000 | BATTLE_SLOT_UNK8_FLAG_UNK2000000)) {
+        if (arg0->unk8 & BATTLE_SLOT_UNK8_FLAG_UNK400) {
+            if (arg0->unk4 < 16) {
+                arg0->unk028.cv = D_800E3D10;
+                return;
+            }
+            angle = arg0->unk088[10]++;
+            SetFarColor(0, 64, 0);
+        } else if (arg0->unk8 & BATTLE_SLOT_UNK8_FLAG_UNK100) {
+            angle = arg0->unk088[18]++;
+            SetFarColor(192, 32, 32);
+        } else if (arg0->unk8 & BATTLE_SLOT_UNK8_FLAG_UNK20000) {
+            angle = arg0->unk088[17]++;
+            SetFarColor(255, 192, 0);
+        } else if (arg0->unk8 & BATTLE_SLOT_UNK8_FLAG_UNK40000) {
+            angle = arg0->unk088[18]++;
+            SetFarColor(32, 32, 32);
+        } else if (arg0->unk8 & BATTLE_SLOT_UNK8_FLAG_UNK2000000) { // The original tests this last flag too and leaves angle unset if it is clear.
+            angle = arg0->unk088[25]++;
+            SetFarColor(160, 96, 192);
+        }
+        angle = ((angle << 7) - 1024) & 0xF80;
+        DpqColor(&D_800E3D10, (rsin(angle) + 4096) / 4 + 2048, &arg0->unk028.cv);
+        arg0->unk028.cv.cd = 0;
+    }
+}
 
 static void func_800B5EC8(BattleEffectSlot *arg0) {
     s32 differs;

@@ -2999,7 +2999,7 @@ dispatch:
             grp = g_gameState.chars[ctx->charIdx].magic[ctx->unk50].magicId;
             col = D_801EEAC0[ctx->unk58];
             if (g_gameState.chars[ctx->charIdx].junctions[col] == grp) {
-                if (func_801F1CE8(ctx->charIdx, grp, ctx->charIdx) != 0) {
+                if (func_801F1CE8(ctx->charIdx, grp) != 0) {
                     func_801F78D8(ctx->charIdx, grp);
                     ctx->unk61 = 1;
                 }

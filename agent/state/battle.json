@@ -113,13 +113,23 @@
   "updated": "2026-12-04"
  },
  "asm/ovl/battle/nonmatchings/bc_object10/func_800B5CB8": {
-  "attempts": 1,
-  "model": "deepseek-v4.1-flash",
-  "notes": [
-   "out of time before round 3"
+  "attempts": 2,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-19",
+    "status": "matched"
+   }
   ],
-  "status": "stuck",
-  "updated": "2026-12-18"
+  "model": "fable",
+  "notes": [
+   "out of time before round 3",
+   "Sets the colour at offset 0x28 of a battle slot from the flags in its unk8 word. Flag 0x10 gives white, or a copy of D_800E3D10 when unk4 is below 16; flag 0x100000 copies the RGB of D_800E3D10, sets the code byte to 2 and clears unk7. For flags 0x400, 0x100, 0x20000, 0x40000 and 0x2000000 it post-increments a per-flag counter byte in the unk088 array, sets a far colour with SetFarColor, and blends D_800E3D10 towards it with DpqColor by a sine of that counter; flag 0x400 with unk4 below 16 just copies D_800E3D10 instead."
+  ],
+  "status": "matched",
+  "updated": "2026-12-19"
  },
  "asm/ovl/battle/nonmatchings/bc_object10/func_800B5EC8": {
   "attempts": 1,
@@ -657,13 +667,23 @@
   "updated": "2026-12-18"
  },
  "asm/ovl/battle/nonmatchings/bc_object10/func_800BA874": {
-  "attempts": 1,
-  "model": "deepseek-v4.1-flash",
-  "notes": [
-   "out of time before round 3"
+  "attempts": 2,
+  "best_diff": 7,
+  "hint_rounds": [
+   {
+    "best_after": 7,
+    "best_before": null,
+    "date": "2026-12-19",
+    "status": "skipped"
+   }
   ],
-  "status": "stuck",
-  "updated": "2026-12-18"
+  "model": "fable",
+  "notes": [
+   "out of time before round 3",
+   "for a person: blocked in round 3: The guarded NON_MATCHING C is correct but the default equiv.py run stays `weak` (\"295/295 trials agree (5 skipped: the original faulted or hit the step limit) (100 started with 2 compared globals set), 2 paths, 21% of the original's instructions ran, 21% in 5 or more trials\"), because the body sits behind `arg0->unkD == 1`, a field reached through a pointer, which random states almost never hit. With `--trials 20000` it reports ok: \"29765/29765 trials agree (235 skipped), 8 paths, 100% of the original's instructions ran, 100% in 5 or more trials\". Passing the default run needs a line for this function in config/portability/equiv.txt, which only a person may add. The only way to a match I found also needs a person's decision: declaring the asm's own `D_801A0008` as a second `extern s32 []` inside the func_801A0000 buffer and reading `D_801A0008[0]`, `[-1]` and `[1]` makes the whole second half match (7 lines left, one `lw` scheduled early before the func_800B3574 call), but that is a second symbol over a global that already has a struct type and a negative index a native build can't keep, so I did not put it in src/. Every form through func_801A0000 or an `s32 *` local fails: gcc either folds the reads to a base register (18 to 24 off) or reuses the `unk04[1]` read across the `unk1C[1]` store where the target reloads it (29 to 37 off)."
+  ],
+  "status": "skipped",
+  "updated": "2026-12-19"
  },
  "asm/ovl/battle/nonmatchings/bc_object10/func_800BAAC8": {
   "attempts": 1,

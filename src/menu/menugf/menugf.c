@@ -10,6 +10,7 @@
 #include "menugf.h"
 #include "psxsdk/libgte.h"
 #include "gf.h"
+#include "gf_curve.h"
 #include "render.h"
 #include "game.h"
 #include "ui/icon.h"
@@ -17,18 +18,18 @@
 #include "ui/font.h"
 #include "menumain2b.h"
 #include "ability_list.h"
+#include "ui/text.h"
+#include "btl_anim.h"
+#include "btl_anim_packet.h"
 
 typedef struct {
     u8 pad00[0x2C];
     /** 0x2C */ s16 unk2C;
 } func_801E5800_arg0;
 
-typedef struct {
-    u8 pad00[0x30];
-    /** 0x30 */ u8 unk30;
-} func_801E6BB8_arg0;
-
 s32 func_801E6A8C(s32, s32, s32, s32, s32);
+void *func_801E6E3C(func_801E6BB8_arg0 *, void *, void *, s32, s32, s32);
+void *func_801E7480(func_801E6BB8_arg0 *, void *, void *, s32, s32, s32);
 static void *func_801E6BB8(func_801E6BB8_arg0 *a0, void *a1, void *a2, s32 a3, s32 arg4);
 static void func_801E5800(func_801E5800_arg0 *arg0, s32 arg1);
 static void func_801E592C(s32 a0);
@@ -46,6 +47,7 @@ static void *func_801E69B0(void *arg0, void *arg1, s32 arg2, s32 arg3, u16 arg4)
 #define GF_LIST_ROWS 11
 #define GF_LIST_ROW_SPACING 13
 #define GF_LIST_SLIDE_WIDTH 240
+#define FUNC_801E7988_SLIDE_WIDTH 384
 #define GF_LIST_ORIGIN_X 159
 #define GF_LIST_ORIGIN_Y 66
 
@@ -210,20 +212,21 @@ s32 func_801E6A8C(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
  * @param a3 X position for display config.
  * @param arg4 Y position for display config.
  */
-void *func_801E6B3C(u8 *a0, s32 a1, s32 a2, s32 a3, s32 arg4) {
-    u8 *cfg = &g_menuDisplayCfg;
+void *func_801E6B3C(func_801E6BB8_arg0 *a0, void *a1, s32 a2, s32 a3, s32 arg4) {
+    MenuDisplayConfig *cfg = &g_menuDisplayCfg;
 
-    *(u8 *)(cfg + 0x10) = 0x55;
-    *(u8 *)(cfg + 0x11) = 0;
+    cfg->iconType = 0x55;
+    cfg->iconSubType = 0;
     g_menuDisplayCfg.windowBackgroundRect.x = a3;
-    *(s16 *)(cfg + 0x04) = 0x144;
-    *(s16 *)(cfg + 0x06) = 0x1A;
-    *(u8 *)(cfg + 0x13) = 1;
-    *(u8 *)(cfg + 0x16) = 0;
-    *(u8 *)(cfg + 0x17) = 1;
-    *(s16 *)(cfg + 0x02) = arg4;
-    *(s16 *)(cfg + 0x14) = *(u16 *)(a0 + 0x28);
-    *(s32 *)(cfg + 0x20) = (s32)(a0 + 0x20);
+    cfg->windowBackgroundRect.w = 0x144;
+    cfg->windowBackgroundRect.h = 0x1A;
+    cfg->columnCount = 1;
+    cfg->pageStart = 0;
+    cfg->pageEnd = 1;
+    cfg->windowBackgroundRect.y = arg4;
+    cfg->scrollOffset = a0->unk28;
+    // dataPtr is a pointer kept in an integer field.
+    cfg->dataPtr = (s32)&a0->unk20;
     return func_801EFBB4(a1, a2, func_801E6A8C);
 }
 
@@ -338,9 +341,105 @@ INCLUDE_ASM("asm/ovl/menugf/nonmatchings/menugf", func_801E733C);
 
 INCLUDE_ASM("asm/ovl/menugf/nonmatchings/menugf", func_801E7480);
 
-INCLUDE_ASM("asm/ovl/menugf/nonmatchings/menugf", func_801E77B4);
+void *func_801E77B4(func_801E6BB8_arg0 *arg0, void *arg1, void *arg2, s32 arg3, s32 arg4, s32 arg5) {
+    BattleGfEntry *gf;
+    s32 color;
+    s32 x;
+    s32 y;
+    s32 expToNext;
 
+    gf = &g_battleChars.gfs[arg5];
+    color = func_801F3FB4(func_801F2240(arg5));
+    x = arg3 + 40;
+    y = arg4 + 57;
+    arg2 = DrawPortrait(arg1, arg2, arg5 + 32, x, y, g_menuTint[MENU_TINT_NORMAL]);
+    x = arg3 + 79;
+    arg2 = func_801F3994(getMagicNamePtr(arg5 + 64), arg1, arg2, x, y, color);
+    y = arg4 + 75;
+    arg2 = func_801F3ABC(gf->level, arg1, arg2, x, y, color);
+    y = arg4 + 93;
+    arg2 = func_801F3CE0(gf->hp, gf->maxHp, arg1, arg2, x, y, color);
+    x = arg3 + 32;
+    y = arg4 + 124;
+    if (gf->level < 100) {
+        expToNext = evalAbilityCurve(arg5, gf->level) - gf->exp;
+    } else {
+        expToNext = 0;
+    }
+    arg2 = func_801F3DE4(gf->exp, expToNext, arg1, arg2, x, y, 7);
+    x = arg3 + 210;
+    y = arg4 + 59;
+    arg2 = func_801E6E3C(arg0, arg1, arg2, x, y, arg5);
+    x = arg3 + 32;
+    y = arg4 + 170;
+    return func_801E7480(arg0, arg1, arg2, x, y, arg5);
+}
+
+#ifdef NON_MATCHING
+void *func_801E7988(func_801E6BB8_arg0 *arg0, void *arg1, void *arg2) {
+    s32 head;
+    s32 lookup;
+    s32 slide;
+    s32 drawX;
+    s32 drawY;
+
+    head = getDisplayListHead();
+    lookup = arg0->unk2C;
+    if (arg0->unk57 != 0xFF) {
+        arg2 = func_801F6FE4(arg1, arg2, 1, ONE);
+    }
+    if (lookup != 0) {
+        lookup = ONE - lookup;
+        lookup = D_801FA3C8[lookup / 64];
+    } else {
+        lookup = ONE;
+    }
+    if (arg0->unk34 == 0) {
+        func_801F1AFC();
+        setMenuBrightness(arg0->unk2A);
+    }
+    arg2 = func_801E6BB8(arg0, arg1, arg2, 24, 10);
+    // The packet cursor is a pointer kept in an integer, as getDisplayListHead and storeGpuPacket have it.
+    head = (s32)func_801E6B3C(arg0, arg1, head, 30, 29);
+    if (arg0->unk34 != 0) {
+        func_801F1AFC();
+        setMenuBrightness(arg0->unk2A);
+    }
+    switch (arg0->unk30) {
+    case 0:
+        arg2 = func_801E6C84(arg1, arg2);
+        break;
+    case 2:
+        arg2 = func_801E733C(arg0, arg1, arg2, lookup * GF_LIST_SLIDE_WIDTH / ONE, 0);
+        // Falls through.
+    case 1:
+        slide = arg0->unk2E;
+        lookup = D_801FA3C8[ABS(slide) / 64];
+        if (slide < 0) {
+            lookup = -lookup;
+        }
+        drawX = 0;
+        drawY = 0;
+        if (lookup != 0) {
+            lookup = lookup * FUNC_801E7988_SLIDE_WIDTH / ONE;
+            if (slide > 0) {
+                drawX = lookup - FUNC_801E7988_SLIDE_WIDTH;
+            } else {
+                drawX = lookup + FUNC_801E7988_SLIDE_WIDTH;
+            }
+            arg2 = func_801E77B4(arg0, arg1, arg2, drawX, drawY, arg0->unk32);
+            drawX = lookup;
+        }
+        arg2 = func_801E77B4(arg0, arg1, arg2, drawX, drawY, arg0->unk31);
+        break;
+    }
+    func_801F1B10();
+    storeGpuPacket(head);
+    return arg2;
+}
+#else
 INCLUDE_ASM("asm/ovl/menugf/nonmatchings/menugf", func_801E7988);
+#endif
 
 /**
  * @brief Initialize GF menu overlay and register callbacks.

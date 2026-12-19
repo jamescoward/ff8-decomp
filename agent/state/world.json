@@ -555,16 +555,25 @@
   "updated": "2026-12-17"
  },
  "asm/ovl/world/nonmatchings/we_object6/func_800B04CC": {
-  "attempts": 3,
-  "best_diff": 341,
-  "model": "opus",
+  "attempts": 5,
+  "best_diff": 37,
+  "hint_rounds": [
+   {
+    "best_after": 37,
+    "best_before": 341,
+    "date": "2026-12-19",
+    "status": "stuck"
+   }
+  ],
+  "model": "fable",
   "notes": [
    "The earlier attempt's base.c still differs in 345 of 632 instructions, mostly register allocation, scheduling and a stack frame 32 bytes smaller (112 against 144). The structure, calls and stores line up. The last round had already put the C into src/ in the guarded NON_MATCHING form, so this round only ran the checks. `make build-world NON_MATCHING=1` compiles and links, and its only warnings are the older func_800BD82C ones at lines 307-336. `make verify-world` reports MATCH. equiv.py found no difference but reported weak evidence: \"weak src/world/we_object6.c func_800B04CC: 122/122 trials agree (78 skipped: the original faulted or hit the step limit), 87 paths, 87% of the original's instructions ran, 71% in 5 or more trials\" (the floor is 80%).",
    "The control flow, calls and stores line up with the asm; the remaining 344 of 632 instructions differ in register allocation, scheduling and the stack frame, which is 0x70 here against 0x90 in the target, so every stack offset moves. Making the slot's index and marker bytes s32 took the diff from 524 to 344; an extra 32-byte local didn't recreate the frame (348), so I stopped within the port_c budget. equiv.py found no difference but reported weak evidence: \"weak src/world/we_object6.c func_800B04CC: 208/208 trials agree (92 skipped: the original faulted or hit the step limit) (100 started with 12 compared globals set), 161 paths, 89% of the original's instructions ran, 77% in 5 or more trials\" (the floor is 80%).",
-   "Structure, calls and stores line up. Moving the hide path to its own label right after the first func_800B01A0 == 0 test, and typing SlotEntry offset 0x11 as s8 (the target uses lb), took the diff from 350 to 341. That beats the previous best of 344, with 611 instructions against the target's 632. What is left is loop-invariant hoisting: the target keeps &D_800DDB00 in s7 and reloads D_800D23D0 with lhu each time, and it recomputes i*40 for every slot. Ours hoists %hi(D_800D23D0), strength-reduces the slot pointer into a stack spill, and builds a frame of 0x78 against 0x90. The target also uses slti where we get sltiu for the CmdDesc type < 6 tests. `make build-world NON_MATCHING=1` compiles and links with only the older func_800BD82C warnings, and `make verify-world` reports MATCH. equiv.py found no difference but rated the evidence weak: \"weak src/world/we_object6.c func_800B04CC: 208/208 trials agree (92 skipped: the original faulted or hit the step limit) (100 started with 12 compared globals set), 161 paths, 89% of the original's instructions ran, 77% in 5 or more trials\" (the floor is 80%)."
+   "Structure, calls and stores line up. Moving the hide path to its own label right after the first func_800B01A0 == 0 test, and typing SlotEntry offset 0x11 as s8 (the target uses lb), took the diff from 350 to 341. That beats the previous best of 344, with 611 instructions against the target's 632. What is left is loop-invariant hoisting: the target keeps &D_800DDB00 in s7 and reloads D_800D23D0 with lhu each time, and it recomputes i*40 for every slot. Ours hoists %hi(D_800D23D0), strength-reduces the slot pointer into a stack spill, and builds a frame of 0x78 against 0x90. The target also uses slti where we get sltiu for the CmdDesc type < 6 tests. `make build-world NON_MATCHING=1` compiles and links with only the older func_800BD82C warnings, and `make verify-world` reports MATCH. equiv.py found no difference but rated the evidence weak: \"weak src/world/we_object6.c func_800B04CC: 208/208 trials agree (92 skipped: the original faulted or hit the step limit) (100 started with 12 compared globals set), 161 paths, 89% of the original's instructions ran, 77% in 5 or more trials\" (the floor is 80%).",
+   "out of time before round 2"
   ],
   "status": "stuck",
-  "updated": "2026-12-18"
+  "updated": "2026-12-19"
  },
  "asm/ovl/world/nonmatchings/we_object6/func_800B164C": {
   "attempts": 1,
@@ -698,14 +707,23 @@
   "updated": "2026-12-17"
  },
  "asm/ovl/world/nonmatchings/we_object7/func_800B4AA0": {
-  "attempts": 3,
-  "best_diff": 56,
+  "attempts": 4,
+  "best_diff": 86,
+  "hint_rounds": [
+   {
+    "best_after": 86,
+    "best_before": 56,
+    "date": "2026-12-19",
+    "status": "skipped"
+   }
+  ],
   "model": "fable",
   "notes": [
-   "In the VEHICLE_BALAMB_GARDEN branch the asm passes $s5 as the first argument of func_800A2D50 (800B5440), and this function only saves and restores $s5, never writes it. No defined value can produce that, and reusing `kind` would not help because `kind` lives in $s2 on its own path. The C that is byte-identical needs a never-set local, so the function is now in the guarded form passing a defined value."
+   "In the VEHICLE_BALAMB_GARDEN branch the asm passes $s5 as the first argument of func_800A2D50 (800B5440), and this function only saves and restores $s5, never writes it. No defined value can produce that, and reusing `kind` would not help because `kind` lives in $s2 on its own path. The C that is byte-identical needs a never-set local, so the function is now in the guarded form passing a defined value.",
+   "for a person: blocked in round 2: equiv.py cannot agree for any defined C: at 800B5440 the asm passes $s5, which it never sets, as the first argument of func_800A2D50, and equiv.py compares that argument because the callee has a prototype. A person has to decide whether to accept this one difference (equiv.py has no accepted-difference list, and I may not touch tools/ or config/) or which value the port should pass there."
   ],
-  "status": "stuck",
-  "updated": "2026-12-18"
+  "status": "skipped",
+  "updated": "2026-12-19"
  },
  "asm/ovl/world/nonmatchings/we_object7/func_800B56A0": {
   "attempts": 6,

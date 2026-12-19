@@ -17,7 +17,6 @@
 #include "ui/icon.h"
 #include "numstr.h"
 
-#define MAX(a, b) ((a) < (b) ? (b) : (a))
 
 /* --- Private functions --- */
 
