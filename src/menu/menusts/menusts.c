@@ -478,7 +478,7 @@ void *func_801E6C68(void *displayList, void *ot, s32 x, s32 y, s32 mode) {
         // Set before the test for the match.
         color = 7;
         if (func_801F5144(value) != 0) {
-            ot = drawIcon(displayList, ot, ICON_GREEN_STAR, entryX + 0x12, entryY, g_menuTint[MENU_TINT_NORMAL]);
+            ot = drawIcon(displayList, ot, ICON_GREEN_STAR, entryX + 18, entryY, g_menuTint[MENU_TINT_NORMAL]);
         }
         entryX += FUNC_801E6C68_VALUE_X;
         entryY += FUNC_801E6C68_VALUE_Y;
@@ -577,9 +577,9 @@ void *func_801E709C(void *displayList, void *ot, s32 x, s32 y, s32 mode) {
 
     if (drawn != 0) {
         if (GetGameVersion() == VERSION_SPAIN) {
-            cfgPtr->iconType = 254;
+            cfgPtr->iconType = ICON_TITLE_ELEMENTAL_ATTACK_ES;
         } else {
-            cfgPtr->iconType = 210;
+            cfgPtr->iconType = ICON_TITLE_ELEMENTAL_ATTACK;
         }
         cfgPtr->iconSubType = 0;
         cfgPtr->windowBackgroundRect.x = x;
