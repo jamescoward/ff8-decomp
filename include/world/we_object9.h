@@ -96,6 +96,7 @@ extern void func_800BB4E8(void);
 extern void func_800BBD74(SlotEntry *src, s32 visRange);
 extern void func_800BBF0C(SlotEntry *src);
 extern void func_800BC09C(SlotEntry *src);
+extern s32 func_800BC218(s32 arg0, VECTOR *arg1, SVECTOR *arg2);
 extern void func_800BD180(void);
 
 extern void func_800BC51C(VECTOR *src, VECTOR *dst);
