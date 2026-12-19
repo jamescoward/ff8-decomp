@@ -137,6 +137,16 @@
   "status": "matched",
   "updated": "2026-12-16"
  },
+ "asm/ovl/menumgc/nonmatchings/menumgc/func_801EAF50": {
+  "attempts": 1,
+  "best_diff": 7,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "The best draft (kept in permuter/func_801EAF50/base.c) has all control flow, calls and stores matching, but 7 diff lines remain from three independent instruction-order swaps: the cfg and option address loads are reversed, the count load is scheduled after the textX add rather than before it, and the final call sets up a2 before loading the tint address. Reordering statements, changing declaration order, loop forms, combined early returns and local temporaries either kept the same scheduling or made allocation worse."
+  ],
+  "status": "stuck",
+  "updated": "2026-12-18"
+ },
  "asm/ovl/menumgc/nonmatchings/menumgc/func_801EB0F4": {
   "attempts": 1,
   "best_diff": 0,
@@ -186,5 +196,25 @@
   ],
   "status": "matched",
   "updated": "2026-12-18"
+ },
+ "asm/ovl/menumgc/nonmatchings/menumgc/func_801EBD40": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Draws the quantity-editor panel: it renders the exchange spell name and the current character's name with drawNumberMenuTint for the current quantity, then renders the partner character's name and quantity, configures g_menuDisplayCfg for a 0x88 by 0x48 window at the given position, and returns DrawMenuWindow's result."
+  ],
+  "status": "matched",
+  "updated": "2026-12-19"
+ },
+ "asm/ovl/menumgc/nonmatchings/menumgc/func_801EC43C": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Matched; make verify-menumgc reports MATCH."
+  ],
+  "status": "stuck",
+  "updated": "2026-12-19"
  }
 }
