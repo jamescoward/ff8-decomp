@@ -490,22 +490,22 @@ u8* func_800AFFF4(void) {
 /**
  * @brief Call getMenuString with argument 0xC.
  */
-void func_800B0014(void) {
-    getMenuString(0xC);
+u8 *func_800B0014(void) {
+    return getMenuString(0xC);
 }
 
 /**
  * @brief Call getMenuString with argument 0xD.
  */
-void func_800B0034(void) {
-    getMenuString(0xD);
+u8 *func_800B0034(void) {
+    return getMenuString(0xD);
 }
 
 /**
  * @brief Call getMenuString with argument 0xE.
  */
-void func_800B0054(void) {
-    getMenuString(0xE);
+u8 *func_800B0054(void) {
+    return getMenuString(0xE);
 }
 
 /**

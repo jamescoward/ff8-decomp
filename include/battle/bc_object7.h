@@ -42,11 +42,11 @@ u8* func_800AFFB4(s32);
 
 u8* func_800AFFF4(void);
 
-void func_800B0014(void);
+u8 *func_800B0014(void);
 
-void func_800B0034(void);
+u8 *func_800B0034(void);
 
-void func_800B0054(void);
+u8 *func_800B0054(void);
 
 u8 *func_800B0074(s32);
 

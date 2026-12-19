@@ -1538,7 +1538,7 @@ TSPRT *func_800DFF80(u32 *arg0, TSPRT *arg1, void *arg2, s32 arg3) {
     y = spad->unk36 + 7;
     x = spad->unk34 + 0xA;
     y += arg3 % 4 * 13;
-    entry = &obj->unk00(obj->unk1B)[arg3];
+    entry = &obj->unk00.fn(obj->unk1B)[arg3];
     color = 7;
     if (entry->flags & BTL_CMD_ARG_UNAVAILABLE) {
         color = 1;
@@ -1567,7 +1567,7 @@ TSPRT *func_800E0084(u32 *arg0, TSPRT *arg1, void *arg2, s32 arg3) {
     obj = arg2;
     spadX = spad->unk34;
     spadY = spad->unk36;
-    entry = &obj->unk00(obj->unk1B)[arg3];
+    entry = &obj->unk00.fn(obj->unk1B)[arg3];
     x = spadX + 0xA;
     y = spadY + 7 + arg3 % 4 * 13;
     color = 7;
@@ -1688,19 +1688,19 @@ void func_800E0478(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, BattleComma
     obj->unk16 = arg0;
     if (arg0 == 0) {
         obj->unk04.fn = getTempLimitBreakName;
-        obj->unk08 = getTempLimitBreakDesc;
+        obj->unk08.fn = getTempLimitBreakDesc;
         obj->unk20.b.unk23 = func_800E0370(obj, arg1, arg4);
     } else if (arg0 == 1) {
         obj->unk04.fn = getBlueMagicName;
-        obj->unk08 = getBlueMagicDesc;
+        obj->unk08.fn = getBlueMagicDesc;
         obj->unk20.b.unk23 = func_800E0370(obj, arg1, arg4);
     } else if (arg0 == 2) {
         obj->unk04.fn = getRinoaLimitBreak1Name;
-        obj->unk08 = func_800B0360;
+        obj->unk08.fn = func_800B0360;
         obj->unk20.b.unk23 = func_800E0370(obj, arg1, arg4);
     } else {
         obj->unk04.fn = getItemName;
-        obj->unk08 = getItemDesc;
+        obj->unk08.fn = getItemDesc;
         obj->unk20.b.unk23 = 152;
     }
     value = arg4;

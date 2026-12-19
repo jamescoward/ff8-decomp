@@ -22,7 +22,10 @@ typedef struct {
 } func_800D85B4_arg2;
 
 typedef struct {
-    /** 0x00 */ BattleCommandArgument *(*unk00)(s32);
+    /** 0x00 */ union {
+        /** 0x00 */ BattleCommandArgument *(*fn)(s32);
+        /** 0x00 */ BattleCommandArgument *ptr;
+    } unk00;
     /** 0x04 */ union {
         /** 0x00 */ s16 half;
         /** 0x00 */ struct {
@@ -31,9 +34,21 @@ typedef struct {
             /** 0x02 */ u8 unk06;
             /** 0x03 */ u8 unk07;
         } byte;
+        /** 0x00 */ struct {
+            /** 0x00 */ s16 unk04;
+            /** 0x02 */ s16 unk06;
+        } sv;
         /** 0x00 */ u8 *(*fn)(s32);
     } unk04;
-    /** 0x08 */ u8 *(*unk08)(s32);
+    /** 0x08 */ union {
+        /** 0x00 */ u8 *(*fn)(s32);
+        /** 0x00 */ struct {
+            /** 0x00 */ u8 unk08;
+            /** 0x01 */ u8 unk09;
+            /** 0x02 */ u8 unk0A;
+            /** 0x03 */ u8 unk0B;
+        } bytes;
+    } unk08;
     /** 0x0C */ D_801032A0_unkC unk0C;
     /** 0x14 */ u8 unk14;
     /** 0x15 */ u8 unk15;

@@ -64,6 +64,8 @@ s32 func_800CFF7C(s32 a0);
 extern void func_800D0F74(void);
 extern void func_800D0814(s32 arg0, s32 arg1);
 
+void func_800D0844(s32 arg0, s32 arg1);
+
 void func_800D11D4(s32 a0);
 
 s32 func_800D1344(void);

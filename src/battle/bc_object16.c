@@ -258,8 +258,18 @@ typedef struct {
 } func_800CF1C0_scratch;
 
 typedef struct {
+    /** 0x00 */ u8 pad0[8];
+    /** 0x08 */ u32 unk8;
+    /** 0x0C */ u32 unkC;
+} func_800CF2D0_scratch;
+
+typedef struct {
     /** 0x00 */ s32 unk0;
 } func_800CF164_scratch;
+
+typedef struct {
+    /** 0x00 */ u32 unk0;
+} func_800CF4D4_scratch;
 
 typedef struct {
     /** 0x00 */ u32 unk0;
@@ -1713,7 +1723,22 @@ TSPRT *func_800CF1C0(u32 *arg0, TSPRT *arg1, s32 arg2, s32 arg3) {
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object16", func_800CF1C0);
 #endif
 
+#ifdef NON_MATCHING
+TSPRT *func_800CF2D0(u32 *arg0, TSPRT *arg1) {
+    func_800CF2D0_scratch *spad;
+    DR_AREA *area;
+
+    spad = (func_800CF2D0_scratch *)getScratchAddr(0xE4);
+    area = (DR_AREA *)arg1;
+    setlen(area, 2);
+    area->code[0] = spad->unk8;
+    area->code[1] = spad->unkC;
+    addPrimFast(arg0, area);
+    return (TSPRT *)(area + 1);
+}
+#else
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object16", func_800CF2D0);
+#endif
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object16", func_800CF300);
 
@@ -1830,7 +1855,16 @@ static DR_TWIN *func_800CF418(u32 *arg0, DR_TWIN *arg1, s32 arg2, s32 arg3) {
     return arg1 + 1;
 }
 
+#ifdef NON_MATCHING
+void func_800CF4D4(s32 arg0) {
+    func_800CF4D4_scratch *spad;
+
+    spad = (func_800CF4D4_scratch *)getScratchAddr(0xE4);
+    spad->unk0 = 0x64000000 | (arg0 << 16) | (arg0 << 8) | arg0;
+}
+#else
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object16", func_800CF4D4);
+#endif
 
 #ifdef NON_MATCHING
 DR_MOVE *func_800CF4F4(u32 *arg0, DR_MOVE *arg1, s32 arg2, s32 arg3) {
