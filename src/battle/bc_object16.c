@@ -1602,7 +1602,77 @@ s32 func_800CD35C(ParticleEntry *p) {
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object16", func_800CD594);
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object16", func_800CD98C);
+s32 func_800CD98C(ParticleEntry *p) {
+    MATRIX m;
+    VECTOR scale;
+    VECTOR fixed;
+    VECTOR dir;
+    VECTOR cross;
+    BattleSpritePrim *prim;
+    void *head;
+    s32 angle;
+    u16 newCmd;
+    u16 newFrame;
+
+    if (p->delay > 0) {
+        if (D_800EEC5C & BATTLE_STATE_UNK001) {
+            return 0;
+        }
+        p->delay = p->delay - 1;
+        return 0;
+    }
+
+    fixed.vx = 0;
+    fixed.vy = -ONE;
+    fixed.vz = 0;
+    dir.vx = p->unk18.sv.vx;
+    dir.vy = p->unk18.sv.vy;
+    dir.vz = p->unk18.sv.vz;
+    VectorNormal(&dir, &dir);
+    angle = func_800C6EAC(&fixed, &dir, &cross);
+    func_800C6F88(angle, &m, &cross);
+
+    m.t[0] = p->unk10.s.posX;
+    m.t[1] = p->unk10.s.posY;
+    m.t[2] = p->unk10.s.posZ;
+    scale.vx = p->sizeYVel;
+    scale.vy = p->sizeY;
+    scale.vz = ONE;
+    ScaleMatrix(&m, &scale);
+    CompMatrix(&D_800F02C8, &m, &m);
+    SetRotMatrix(&m);
+    SetTransMatrix(&m);
+
+    prim = func_800B3698(sizeof(BattleSpritePrim));
+    prim->anim = func_800C94B8(6);
+    prim->frame = p->unk10.s.cmdWord;
+    prim->clutRow[0] = 4;
+    prim->flags = BATTLE_SPRITE_FLAG_KEEP_CLUT0 | BATTLE_SPRITE_FLAG_NO_ROLL;
+    // D_800FA5F0 stays an s32 because other battle code adds byte counts to it and subtracts it from an address.
+    // Storing the new head straight into it without the local breaks the match.
+    head = func_800C9E10(prim, D_800FA5E8->ot, 2, (void *)D_800FA5F0);
+    D_800FA5F0 = (s32)head;
+    func_800B36B8(sizeof(BattleSpritePrim));
+
+    if (D_800EEC5C & BATTLE_STATE_UNK001) {
+        return 0;
+    }
+
+    p->unk10.s.posX = p->unk10.s.posX + p->unk18.s.angle;
+    p->unk10.s.posY = p->unk10.s.posY + p->unk18.s.angVel;
+    p->unk10.s.posZ = p->unk10.s.posZ + p->unk18.s.sizeX;
+    newCmd = p->unk10.s.cmdWord + 1;
+    p->unk10.s.cmdWord = newCmd;
+    if (p->unk18.s.sizeXVel < (s16)newCmd) {
+        p->unk10.s.cmdWord = 0;
+    }
+    newFrame = p->frame - 1;
+    p->frame = newFrame;
+    if ((s16)newFrame < 1) {
+        return FUNC_800CC360_UNK_RET_2;
+    }
+    return 0;
+}
 
 static s32 func_800CDB94(ParticleEntry *p) {
     SVECTOR rot;
