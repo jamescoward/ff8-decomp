@@ -65,6 +65,7 @@ extern u32 *D_80102C5C;
 
 static s32 func_800CBFA8(ParticleEntry *arg0);
 static s32 func_800CC360(ParticleEntry *p);
+static s32 func_800CCB54(ParticleEntry *arg0);
 static s32 func_800CD1C0(ParticleEntry *p);
 static s32 func_800CDB94(ParticleEntry *p);
 static DR_TWIN *func_800CF418(u32 *arg0, DR_TWIN *arg1, s32 arg2, s32 arg3);
@@ -1208,8 +1209,7 @@ s32 func_800CBEAC(ParticleEntry *arg0) {
     u16 frame;
     s32 ret;
 
-    // posX, posY and posZ are read as the vx, vy and vz of an SVECTOR; its pad would be cmdWord, which isn't read.
-    func_800C96E4((SVECTOR *)&arg0->posX, arg0->sizeX, -(arg0->sizeX >> 3));
+    func_800C96E4(&arg0->unk10.sv, arg0->unk18.s.sizeX, -(arg0->unk18.s.sizeX >> 3));
     prim = func_800B3698(sizeof(BattleSpritePrim));
     prim->anim = func_800C94B8(5);
     prim->frame = 9 - arg0->frame;
@@ -1226,11 +1226,11 @@ s32 func_800CBEAC(ParticleEntry *arg0) {
     frame = arg0->frame - 1;
     // 2 when the frame counter wrapped below zero. A plain test of the top bit doesn't match.
     ret = (frame >> 14) & 2;
-    arg0->posY += arg0->cmdWord;
+    arg0->unk10.s.posY += arg0->unk10.s.cmdWord;
     // cmdWord is unsigned but steps as a signed value.
-    arg0->cmdWord += (s16)arg0->cmdWord >> 4;
+    arg0->unk10.s.cmdWord += (s16)arg0->unk10.s.cmdWord >> 4;
     arg0->frame = frame;
-    arg0->sizeX -= 64;
+    arg0->unk18.s.sizeX -= 64;
     return ret;
 }
 
@@ -1255,14 +1255,14 @@ static s32 func_800CBFA8(ParticleEntry *arg0) {
     pos.vy = 0;
     pos.vz = -arg0->sizeY;
     rot.vx = 0;
-    rot.vy = arg0->angle;
+    rot.vy = arg0->unk18.s.angle;
     rot.vz = 0;
     RotMatrix(&rot, &m);
     ApplyMatrixSV(&m, &pos, &pos);
-    pos.vx += arg0->posX;
-    pos.vy += arg0->posY;
-    pos.vz += arg0->posZ;
-    func_800C96E4(&pos, arg0->sizeX, -(arg0->sizeX >> 3));
+    pos.vx += arg0->unk10.s.posX;
+    pos.vy += arg0->unk10.s.posY;
+    pos.vz += arg0->unk10.s.posZ;
+    func_800C96E4(&pos, arg0->unk18.s.sizeX, -(arg0->unk18.s.sizeX >> 3));
     prim = func_800B3698(sizeof(BattleSpritePrim));
     prim->anim = func_800C94B8(5);
     prim->frame = arg0->sizeYVel;
@@ -1281,21 +1281,20 @@ static s32 func_800CBFA8(ParticleEntry *arg0) {
             entry = func_800B2A84(D_800FB408, func_800CBEAC);
             if (entry != NULL) {
                 entry->frame = rand() % 3 + 4;
-                // posX, posY and posZ are written as the vx, vy and vz of an SVECTOR; its pad lands on cmdWord, which is set below.
-                *(SVECTOR *)&entry->posX = pos;
-                entry->posX += 30 - rand() % 60;
-                entry->posY += 30 - rand() % 60;
-                entry->posZ += 30 - rand() % 60;
+                entry->unk10.sv = pos;
+                entry->unk10.s.posX += 30 - rand() % 60;
+                entry->unk10.s.posY += 30 - rand() % 60;
+                entry->unk10.s.posZ += 30 - rand() % 60;
                 // cmdWord is unsigned but is shifted as a signed value.
-                entry->cmdWord = (s16)arg0->cmdWord >> 2;
-                entry->sizeX = rand() % 800 + 2112;
+                entry->unk10.s.cmdWord = (s16)arg0->unk10.s.cmdWord >> 2;
+                entry->unk18.s.sizeX = rand() % 800 + 2112;
             }
         }
     }
 
-    arg0->posY += arg0->cmdWord;
-    arg0->cmdWord += (s16)arg0->cmdWord >> 5;
-    arg0->angle += arg0->angVel;
+    arg0->unk10.s.posY += arg0->unk10.s.cmdWord;
+    arg0->unk10.s.cmdWord += (s16)arg0->unk10.s.cmdWord >> 5;
+    arg0->unk18.s.angle += arg0->unk18.s.angVel;
     arg0->sizeY += arg0->sizeY >> 6;
     // frame is unsigned but is compared as a signed value.
     if ((s16)arg0->frame >= 12) {
@@ -1322,12 +1321,12 @@ static s32 func_800CC360(ParticleEntry *p) {
     rot.vz = 0;
     RotMatrix(&rot, &m);
 
-    m.t[0] = p->posX;
-    m.t[1] = p->posY;
-    m.t[2] = p->posZ;
-    scale.vx = p->sizeX;
+    m.t[0] = p->unk10.s.posX;
+    m.t[1] = p->unk10.s.posY;
+    m.t[2] = p->unk10.s.posZ;
+    scale.vx = p->unk18.s.sizeX;
     scale.vy = ONE;
-    scale.vz = p->sizeX;
+    scale.vz = p->unk18.s.sizeX;
     ScaleMatrix(&m, &scale);
     CompMatrix(&D_800F02C8, &m, &m);
     SetRotMatrix(&m);
@@ -1356,8 +1355,8 @@ static s32 func_800CC360(ParticleEntry *p) {
         return 0;
     }
 
-    p->sizeX = p->sizeX + p->sizeXVel;
-    p->sizeXVel = p->sizeXVel - p->sizeXVel / 8;
+    p->unk18.s.sizeX = p->unk18.s.sizeX + p->unk18.s.sizeXVel;
+    p->unk18.s.sizeXVel = p->unk18.s.sizeXVel - p->unk18.s.sizeXVel / 8;
     p->frame++;
     if ((s16)p->frame > FUNC_800CC360_UNK_14) {
         return FUNC_800CC360_UNK_RET_2;
@@ -1369,7 +1368,37 @@ INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object16", func_800CC4FC);
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object16", func_800CC6F0);
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object16", func_800CCB54);
+static s32 func_800CCB54(ParticleEntry *arg0) {
+    ParticleEntry *src;
+    BattleSpritePrim *prim;
+    s16 frame;
+    s8 color;
+
+    src = &D_800FA5F8[arg0->sizeY];
+    if (src->unk18.s.sizeXVel < 0) {
+        return 0;
+    }
+    arg0->unk18.sv = arg0->unk10.sv;
+    arg0->unk10.sv = src->unk18.sv;
+    func_800C96E4(&arg0->unk10.sv, 1376, -172);
+    prim = func_800B3698(sizeof(BattleSpritePrim));
+    prim->anim = func_800C94B8(4);
+    prim->frame = arg0->unk10.s.cmdWord;
+    color = (3 - arg0->delay) * 24;
+    prim->flags = BATTLE_SPRITE_FLAG_COLOUR;
+    prim->colour.b = color;
+    prim->colour.g = color;
+    prim->colour.r = color;
+    // D_800FA5F0 stays an s32 because other battle code adds byte counts to it and subtracts it from an address.
+    D_800FA5F0 = (s32)func_800C9E10(prim, D_800FA5E8->ot, 2, (void *)D_800FA5F0);
+    func_800B36B8(sizeof(BattleSpritePrim));
+    if (D_800EEC5C & BATTLE_STATE_UNK001) {
+        return 0;
+    }
+    frame = arg0->frame + 1;
+    arg0->frame = frame;
+    return (frame > (30 - arg0->delay)) * FUNC_800CC360_UNK_RET_2;
+}
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object16", func_800CCCB8);
 
@@ -1384,12 +1413,12 @@ static s32 func_800CD1C0(ParticleEntry *p) {
     rot.vz = 0;
     RotMatrix(&rot, &m);
 
-    m.t[0] = p->posX;
-    m.t[1] = p->posY;
-    m.t[2] = p->posZ;
-    scale.vx = p->sizeX;
+    m.t[0] = p->unk10.s.posX;
+    m.t[1] = p->unk10.s.posY;
+    m.t[2] = p->unk10.s.posZ;
+    scale.vx = p->unk18.s.sizeX;
     scale.vy = ONE;
-    scale.vz = p->sizeX;
+    scale.vz = p->unk18.s.sizeX;
     ScaleMatrix(&m, &scale);
     CompMatrix(&D_800F02C8, &m, &m);
     SetRotMatrix(&m);
@@ -1418,8 +1447,8 @@ static s32 func_800CD1C0(ParticleEntry *p) {
         return 0;
     }
 
-    p->sizeX = p->sizeX + p->sizeXVel;
-    p->sizeXVel = p->sizeXVel - p->sizeXVel / 8;
+    p->unk18.s.sizeX = p->unk18.s.sizeX + p->unk18.s.sizeXVel;
+    p->unk18.s.sizeXVel = p->unk18.s.sizeXVel - p->unk18.s.sizeXVel / 8;
     p->frame++;
     if ((s16)p->frame > FUNC_800CC360_UNK_14) {
         return FUNC_800CC360_UNK_RET_2;
@@ -1444,16 +1473,16 @@ s32 func_800CD35C(ParticleEntry *p) {
     s32         newFrame;
 
     rot.vx = 0;
-    rot.vy = p->angle;
+    rot.vy = p->unk18.s.angle;
     rot.vz = 0;
     RotMatrix(&rot, &m);
 
-    m.t[0]   = p->posX;
-    m.t[1]   = p->posY;
-    m.t[2]   = p->posZ;
-    scale.vx = p->sizeX;
+    m.t[0]   = p->unk10.s.posX;
+    m.t[1]   = p->unk10.s.posY;
+    m.t[2]   = p->unk10.s.posZ;
+    scale.vx = p->unk18.s.sizeX;
     scale.vy = p->sizeY;
-    scale.vz = p->sizeX;
+    scale.vz = p->unk18.s.sizeX;
     ScaleMatrix(&m, &scale);
     CompMatrix(&D_800F02C8, &m, &m);
     SetRotMatrix(&m);
@@ -1479,9 +1508,9 @@ s32 func_800CD35C(ParticleEntry *p) {
         return 0;
     }
 
-    p->angle  += p->angVel;
-    p->angVel -= (s16)p->angVel >> 4;
-    p->sizeX  += p->sizeXVel;
+    p->unk18.s.angle  += p->unk18.s.angVel;
+    p->unk18.s.angVel -= (s16)p->unk18.s.angVel >> 4;
+    p->unk18.s.sizeX  += p->unk18.s.sizeXVel;
     if ((s16)p->frame < 5) {
         p->sizeY    += p->sizeYVel;
         p->sizeYVel -= (s16)p->sizeYVel >> 3;
@@ -1509,12 +1538,12 @@ static s32 func_800CDB94(ParticleEntry *p) {
     rot.vz = 0;
     RotMatrix(&rot, &m);
 
-    m.t[0] = p->posX;
-    m.t[1] = p->posY;
-    m.t[2] = p->posZ;
-    scale.vx = p->sizeX;
+    m.t[0] = p->unk10.s.posX;
+    m.t[1] = p->unk10.s.posY;
+    m.t[2] = p->unk10.s.posZ;
+    scale.vx = p->unk18.s.sizeX;
     scale.vy = ONE;
-    scale.vz = p->sizeX;
+    scale.vz = p->unk18.s.sizeX;
     ScaleMatrix(&m, &scale);
     CompMatrix(&D_800F02C8, &m, &m);
     SetRotMatrix(&m);
@@ -1543,8 +1572,8 @@ static s32 func_800CDB94(ParticleEntry *p) {
         return 0;
     }
 
-    p->sizeX = p->sizeX + p->sizeXVel;
-    p->sizeXVel = p->sizeXVel - p->sizeXVel / 8;
+    p->unk18.s.sizeX = p->unk18.s.sizeX + p->unk18.s.sizeXVel;
+    p->unk18.s.sizeXVel = p->unk18.s.sizeXVel - p->unk18.s.sizeXVel / 8;
     p->frame++;
     if ((s16)p->frame > FUNC_800CC360_UNK_14) {
         return FUNC_800CC360_UNK_RET_2;
@@ -1582,16 +1611,16 @@ s32 func_800CDF3C(ParticleEntry *p) {
     }
 
     rot.vx = 0;
-    rot.vy = p->angle;
+    rot.vy = p->unk18.s.angle;
     rot.vz = 0;
     RotMatrix(&rot, &m);
 
-    m.t[0]   = p->posX;
-    m.t[1]   = p->posY;
-    m.t[2]   = p->posZ;
-    scale.vx = p->sizeX;
+    m.t[0]   = p->unk10.s.posX;
+    m.t[1]   = p->unk10.s.posY;
+    m.t[2]   = p->unk10.s.posZ;
+    scale.vx = p->unk18.s.sizeX;
     scale.vy = p->sizeY;
-    scale.vz = p->sizeX;
+    scale.vz = p->unk18.s.sizeX;
     ScaleMatrix(&m, &scale);
     CompMatrix(&D_800F02C8, &m, &m);
     SetRotMatrix(&m);
@@ -1599,7 +1628,7 @@ s32 func_800CDF3C(ParticleEntry *p) {
 
     prim = (BattleEffectPrim *)func_800B3698(0x58);
     prim->dispatch = (s32 *)func_800C6B1C(3);
-    prim->cmd      = p->cmdWord;
+    prim->cmd      = p->unk10.s.cmdWord;
     prim->flags    = 0x233;
 
     if ((s16)p->frame >= 4) {
@@ -1614,7 +1643,7 @@ s32 func_800CDF3C(ParticleEntry *p) {
     func_800B36B8(0x58);
 
     if (!(D_800EEC5C & BATTLE_STATE_UNK001)) {
-        p->sizeX    = p->sizeX + p->sizeXVel;
+        p->unk18.s.sizeX    = p->unk18.s.sizeX + p->unk18.s.sizeXVel;
         p->sizeY    = p->sizeY + p->sizeYVel;
         p->sizeYVel = p->sizeYVel - p->sizeYVel / 3;
         {
@@ -1667,8 +1696,7 @@ s32 func_800CE82C(ParticleEntry *arg0) {
     BattleSpritePrim *prim;
     void *head;
 
-    // posX, posY and posZ are read as the vx, vy and vz of an SVECTOR; its pad would be cmdWord, which isn't read.
-    func_800C96E4((SVECTOR *)&arg0->posX, arg0->sizeX, -(arg0->sizeX >> 3));
+    func_800C96E4(&arg0->unk10.sv, arg0->unk18.s.sizeX, -(arg0->unk18.s.sizeX >> 3));
     prim = func_800B3698(sizeof(BattleSpritePrim));
     prim->anim = func_800C94B8(5);
     prim->frame = arg0->frame;

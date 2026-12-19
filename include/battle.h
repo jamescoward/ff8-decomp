@@ -707,14 +707,24 @@ typedef struct {
     /* 0x00 */ u8  pad00[0xC];
     /* 0x0C */ u16 frame;            /**< Frame counter, increments each tick. */
     /* 0x0E */ s16 delay;            /**< Wait counter; skip render until 0 (used by @c func_800CDF3C). */
-    /* 0x10 */ s16 posX;             /**< Translation X. */
-    /* 0x12 */ s16 posY;             /**< Translation Y. */
-    /* 0x14 */ s16 posZ;             /**< Translation Z. */
-    /* 0x16 */ u16 cmdWord;          /**< Per-particle prim cmd word (used by @c func_800CDF3C). */
-    /* 0x18 */ u16 angle;            /**< Y rotation angle. */
-    /* 0x1A */ u16 angVel;           /**< Angular velocity (decays by >>4 each tick). */
-    /* 0x1C */ s16 sizeX;            /**< Scale X (also reused as Z). */
-    /* 0x1E */ s16 sizeXVel;         /**< Scale X velocity. */
+    /* 0x10 */ union {
+        struct {
+            /* 0x00 */ s16 posX;     /**< Translation X. */
+            /* 0x02 */ s16 posY;     /**< Translation Y. */
+            /* 0x04 */ s16 posZ;     /**< Translation Z. */
+            /* 0x06 */ u16 cmdWord;  /**< Per-particle prim cmd word (used by @c func_800CDF3C). */
+        } s;
+        /* 0x00 */ SVECTOR sv;
+    } unk10;
+    /* 0x18 */ union {
+        struct {
+            /* 0x00 */ u16 angle;    /**< Y rotation angle. */
+            /* 0x02 */ u16 angVel;   /**< Angular velocity (decays by >>4 each tick). */
+            /* 0x04 */ s16 sizeX;    /**< Scale X (also reused as Z). */
+            /* 0x06 */ s16 sizeXVel; /**< Scale X velocity. */
+        } s;
+        /* 0x00 */ SVECTOR sv;
+    } unk18;
     /* 0x20 */ s16 sizeY;            /**< Scale Y. */
     /* 0x22 */ s16 sizeYVel;         /**< Scale Y velocity (decays by >>3 each tick). */
 } ParticleEntry;
@@ -1113,6 +1123,8 @@ extern BattleGfx *D_800FA5E8;
 
 /** @brief Head of the prim list a posed battle model links into. */
 extern s32 D_800FA5F0;
+
+extern ParticleEntry D_800FA5F8[];
 
 extern s32 D_800FA4FC; // holds an address as a word, like D_800FA5F0, which it is compared against
 
