@@ -423,7 +423,7 @@ static s32 func_801E613C(s32, s32, s32, s32, s32);
 s32 func_801E653C(SaveMenuCtx *, s32, s32);
 s32 func_801E6754(SaveMenuCtx *, s32, s32);
 s32 func_801E6918(s32, s32, s32);
-s32 func_801E6A80(s32, s32, u8, s32);
+s32 func_801E6A80(s32, s32, s32, s32);
 void func_801E700C(s32 arg0, SaveMenuCtx *ctx);
 void func_801F7954(void);
 void func_801F7928(void);
@@ -2798,7 +2798,18 @@ s32 func_801E6918(s32 ot, s32 prim, s32 progress) {
     return (s32)DrawMenuWindow((void *)ot, p + 1, ONE, g_menuTint[MENU_TINT_NORMAL]);
 }
 
-INCLUDE_ASM("asm/ovl/menusav/nonmatchings/menusav", func_801E6A80); /* 0x9C */
+s32 func_801E6A80(s32 ot, s32 prim, s32 arg2, s32 arg3) {
+    s32 progress;
+
+    arg3 *= 53;
+    progress = 4096;
+    if (arg2 < 8) {
+        progress = arg2 << 9;
+    }
+    // The result goes back into prim because the match needs it.
+    prim = (s32)func_801F4168((void *)ot, (void *)prim, GetSaveMenuLabel(SAVE_TEXT_DATA_SAVED), 192, arg3 + 68, progress, 87);
+    return prim;
+}
 
 s32 func_801E6B1C(s32 ot, func_801E6B1C_prim *prim, s32 brightness) {
     s32 shade;
