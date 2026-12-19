@@ -145,15 +145,17 @@ typedef struct {
     /* 0x12 */ s8 lookupIdx;        /**< Index into D_800DDB00 when >= 0. */
     /* 0x13 */ s8 unk13;
     /* 0x14 */ SVECTOR vec;         /**< First 8 bytes of the tail — vy/vz used by func_800BDxxx perturb-and-emit helpers. */
-    /* 0x1C */ s16 unk1C;
-    /* 0x1E */ s16 unk1E;
-    /* 0x20 */ s16 unk20;
-    /* 0x22 */ u8 pad22[2];
+    /* 0x1C */ SVECTOR unk1C;
     /* 0x24 */ s8 unk24;
     /* 0x25 */ u8 pad25[3];
 } SlotEntry; /* 0x28 = 40 bytes */
 
-/* Placeholder name for a SlotEntry.marker value. */
+/* Placeholder names for SlotEntry.marker values. */
+#define SLOT_MARKER_UNK2 0x2
+#define SLOT_MARKER_UNK3 0x3
+#define SLOT_MARKER_UNK40 0x40
+#define SLOT_MARKER_UNK4F 0x4F
+#define SLOT_MARKER_UNK50 0x50
 #define SLOT_MARKER_UNK5D 0x5D
 
 /**

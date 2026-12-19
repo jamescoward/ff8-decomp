@@ -1720,16 +1720,16 @@ s32 func_800B28C8(s32 arg0, SVECTOR *arg1, s16 arg2, s16 arg3, SlotEntry *arg4, 
         }
     }
     if (arg6 == 0 && arg7 == 0) {
-        if (arg1->vy - arg3 > arg4->unk1E + arg5) {
+        if (arg1->vy - arg3 > arg4->unk1C.vy + arg5) {
             return 0;
         }
-        if (arg1->vy < arg4->unk1E - markerUnk4 - arg5) {
+        if (arg1->vy < arg4->unk1C.vy - markerUnk4 - arg5) {
             return 0;
         }
     }
-    delta.vx = arg1->vx - arg4->unk1C;
-    delta.vy = arg1->vy - arg4->unk1E;
-    delta.vz = arg1->vz - arg4->unk20;
+    delta.vx = arg1->vx - arg4->unk1C.vx;
+    delta.vy = arg1->vy - arg4->unk1C.vy;
+    delta.vz = arg1->vz - arg4->unk1C.vz;
     gte_ldsv(&delta);
     gte_SQR(0);
     gte_stlvnl(&squares);
@@ -1830,8 +1830,8 @@ s32 func_800B2D94(SVECTOR *arg0, SlotEntry *arg1, SVECTOR *arg2) {
     rot.vy += func_800BC5E0(arg1->marker);
     RotMatrix(&rot, &m);
     gte_SetRotMatrix(&m);
-    x = arg1->unk1C;
-    z = arg1->unk20;
+    x = arg1->unk1C.vx;
+    z = arg1->unk1C.vz;
     gte_ldtr(x, 0, z);
     points[0].vx = 0;
     points[0].vy = 0;

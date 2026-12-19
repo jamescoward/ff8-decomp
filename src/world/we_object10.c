@@ -600,12 +600,11 @@ void func_800BE3D0(SlotEntry *arg0, SlotEntry *arg1) {
     SVECTOR vec;
 
     pos = arg0->position;
-    // Three halfwords and their padding are copied as one 8-byte vector.
-    vec = *(SVECTOR *)&arg1->unk1C;
-    vec.vy = arg0->unk1E;
-    delta.vx = vec.vx - arg0->unk1C;
-    delta.vy = vec.vy - arg0->unk1E;
-    delta.vz = vec.vz - arg0->unk20;
+    vec = arg1->unk1C;
+    vec.vy = arg0->unk1C.vy;
+    delta.vx = vec.vx - arg0->unk1C.vx;
+    delta.vy = vec.vy - arg0->unk1C.vy;
+    delta.vz = vec.vz - arg0->unk1C.vz;
     angles.vx = ratan2(-delta.vy, SquareRoot0(delta.vz * delta.vz + delta.vx * delta.vx));
     angles.vy = ratan2(delta.vx, delta.vz);
     angles.vz = 0;

@@ -62,6 +62,7 @@ extern s32 func_800B368C(SVECTOR *arg0, SlotEntry *arg1, s16 arg2);
 extern s32 func_800B3ED0(SVECTOR *arg0, SVECTOR *arg1);
 extern s32 func_800B5974(s32 arg0, s16 *arg1, s16 *arg2, s32 arg3);
 extern s32 func_800B5ADC(s32 arg0, SVECTOR *arg1, s16 *arg2, s32 arg3);
+extern void func_800B6968(s32 arg0, SlotEntry *arg1);
 extern void func_800B73A4(ActorRecord *arg0);
 extern void func_800B7530(ActorRecord *arg0);
 extern void func_800B7178(void);

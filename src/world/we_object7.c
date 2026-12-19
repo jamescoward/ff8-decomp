@@ -1,6 +1,7 @@
 #include "common.h"
 #include "game.h"
 #include "psxsdk/libgte.h"
+#include "psxsdk/inline_c.h"
 #include "world.h"
 #include "world/we_object6.h"
 #include "world/we_object7.h"
@@ -105,8 +106,8 @@ s32 func_800B310C(SVECTOR *arg0, s16 arg1, SlotEntry *arg2, SVECTOR *arg3) {
     angles.vy += func_800BC5E0(arg2->marker);
     RotMatrix(&angles, &mat);
     gte_SetRotMatrix(&mat);
-    x = arg2->unk1C;
-    z = arg2->unk20;
+    x = arg2->unk1C.vx;
+    z = arg2->unk1C.vz;
     gte_ldtr(x, 0, z);
     for (i = 0; i < 4; i++) {
         gte_ldv0(&arg3[i]);
@@ -124,9 +125,9 @@ s32 func_800B310C(SVECTOR *arg0, s16 arg1, SlotEntry *arg2, SVECTOR *arg3) {
             return 1;
         }
     }
-    vec.vx = arg2->unk1C - arg0->vx;
-    vec.vy = arg2->unk1E - arg0->vy;
-    vec.vz = arg2->unk20 - arg0->vz;
+    vec.vx = arg2->unk1C.vx - arg0->vx;
+    vec.vy = arg2->unk1C.vy - arg0->vy;
+    vec.vz = arg2->unk1C.vz - arg0->vz;
     func_800BE578(&vec, &angles);
     RotMatrix(&angles, &mat);
     gte_SetRotMatrix(&mat);
@@ -210,9 +211,9 @@ s32 func_800B368C(SVECTOR *arg0, SlotEntry *arg1, s16 arg2) {
 
     rangeSq = arg2 * arg2;
     for (i = 0; i < 5; i++) {
-        diff.vx = arg0[i].vx - arg1->unk1C;
-        diff.vy = arg0[i].vy - arg1->unk1E;
-        diff.vz = arg0[i].vz - arg1->unk20;
+        diff.vx = arg0[i].vx - arg1->unk1C.vx;
+        diff.vy = arg0[i].vy - arg1->unk1C.vy;
+        diff.vz = arg0[i].vz - arg1->unk1C.vz;
         diff.vy = 0;
         gte_ldsv(&diff);
         gte_SQR(0);
@@ -221,15 +222,15 @@ s32 func_800B368C(SVECTOR *arg0, SlotEntry *arg1, s16 arg2) {
             return 1;
         }
     }
-    vec.vx = arg0[0].vx - arg1->unk1C;
-    vec.vy = arg0[0].vy - arg1->unk1E;
-    vec.vz = arg0[0].vz - arg1->unk20;
+    vec.vx = arg0[0].vx - arg1->unk1C.vx;
+    vec.vy = arg0[0].vy - arg1->unk1C.vy;
+    vec.vz = arg0[0].vz - arg1->unk1C.vz;
     vec.vy = 0;
     func_800BE578(&vec, &angles);
     RotMatrix(&angles, &mat);
     gte_SetRotMatrix(&mat);
-    x = arg1->unk1C;
-    z = arg1->unk20;
+    x = arg1->unk1C.vx;
+    z = arg1->unk1C.vz;
     gte_ldtr(x, 0, z);
     vec.vx = 0;
     vec.vy = 0;
@@ -1239,7 +1240,131 @@ KeyframeNode *func_800B674C(KeyframeNode *arg0, s16 arg1, s16 *arg2, ActorRecord
     return arg0;
 }
 
-INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object7", func_800B6968);
+void func_800B6968(s32 arg0, SlotEntry *arg1) {
+    SVECTOR points[4];
+    SVECTOR view[6];
+    s32 sxy[6];
+    s32 sz[6];
+    MATRIX mat;
+    SVECTOR rot;
+    SVECTOR pos;
+    POLY_FT4 *prim;
+    s32 idx;
+    s16 uOffset;
+    s16 clutOffset;
+    s32 marker;
+    s32 kind;
+    s32 yaw;
+    s32 i;
+    s32 j;
+    s32 z;
+
+    uOffset = 0;
+    clutOffset = 0;
+    prim = D_800C9720->ft4.base;
+    idx = arg1 - D_800DBFB8;
+    if (prim < D_800C9720->ft4.end - 3) {
+        if (D_800C4D38_IS_RANGE_20_OR_84(arg0)) {
+            uOffset = 4;
+            clutOffset = 16;
+        }
+        if (func_800B5ADC(arg1->marker, points, NULL, 0) != 0) {
+            rot = arg1->vec;
+            pos = arg1->unk1C;
+            marker = arg1->marker;
+            kind = func_800B00D8(marker);
+            if ((kind >= 0 && kind < 10) || kind == VEHICLE_UNK80 || marker == SLOT_MARKER_UNK2 || marker == SLOT_MARKER_UNK3) {
+                yaw = -0x800;
+            } else if (D_800C4D38_IS_RANGE_20_OR_84(kind)) {
+                yaw = -0x400;
+            } else if (kind == VEHICLE_RAGNAROK) {
+                goto yaw800;
+            } else if (kind == VEHICLE_BALAMB_GARDEN || marker == SLOT_MARKER_UNK4F) {
+                yaw = 0x400;
+            } else {
+                yaw = 0;
+                if (marker == SLOT_MARKER_UNK50) {
+                yaw800:
+                    yaw = 0x800;
+                }
+            }
+            rot.vz = 0;
+            rot.vx = 0;
+            rot.vy += yaw;
+            RotMatrix(&rot, &mat);
+            if (arg1->marker == SLOT_MARKER_UNK40 && arg1->position.vy > 64) {
+                VECTOR scale = { 0xC00, 0xC00, 0xC00 };
+
+                ScaleMatrix(&mat, &scale);
+            }
+            gte_SetRotMatrix(&mat);
+            mat.t[0] = pos.vx;
+            if ((D_800C4D38 == VEHICLE_RAGNAROK && D_800C5C24 == idx) ||
+                (D_800C4D38 == VEHICLE_BALAMB_GARDEN && D_800C5C2C == idx) ||
+                (D_800C4D38 == VEHICLE_CHOCOBO && D_800C5C18 == idx) ||
+                (((D_800C4D38 >= 0 && D_800C4D38 < 10) || D_800C4D38 == VEHICLE_UNK80) && D_800C5C18 == idx) ||
+                (D_800C4D38_IS_RANGE_20_OR_84(D_800C4D38) && D_800C5C28 == idx)) {
+                mat.t[1] = D_800C97F4;
+            } else {
+                mat.t[1] = pos.vy;
+            }
+            mat.t[2] = pos.vz;
+            gte_SetTransMatrix(&mat);
+            for (i = 0; i < 4; i++) {
+                gte_ldv0(&points[i]);
+                gte_mvmva(1, 0, 0, 0, 0);
+                gte_stsv(&view[i]);
+            }
+            view[4].vx = (view[1].vx + view[0].vx) >> 1;
+            view[4].vy = (view[1].vy + view[0].vy) >> 1;
+            view[4].vz = (view[1].vz + view[0].vz) >> 1;
+            view[5].vx = (view[2].vx + view[3].vx) >> 1;
+            view[5].vy = (view[2].vy + view[3].vy) >> 1;
+            view[5].vz = (view[2].vz + view[3].vz) >> 1;
+            gte_SetRotMatrix(&D_800C9838);
+            gte_SetTransMatrix(&D_800C9838);
+            gte_ldv3c(&view[0]);
+            gte_rtpt();
+            gte_stsxy3c(&sxy[0]);
+            gte_stsz3c(&sz[0]);
+            gte_ldv3c(&view[3]);
+            gte_rtpt();
+            gte_stsxy3c(&sxy[3]);
+            gte_stsz3c(&sz[3]);
+            for (j = 0; j < 2; j++) {
+                setPolyFT4(prim);
+                setSemiTrans(prim, 1);
+                setRGB0(prim, 0x80, 0x80, 0x80);
+                prim->u0 = prim->u2 = (uOffset + 0x370) % 64 * 4;
+                prim->u1 = prim->u3 = (uOffset + 0x370) % 64 * 4 + 15;
+                prim->v0 = prim->v1 = j * 8 + 0x70;
+                prim->v2 = prim->v3 = j * 8 + 0x77;
+                prim->tpage = getTPage(0, 2, 0x340, 0);
+                prim->clut = getClut(clutOffset + 0x370, 0xE0);
+                if (j == 0) {
+                    *(u32 *)&prim->x0 = sxy[1];
+                    *(u32 *)&prim->x1 = sxy[2];
+                    *(u32 *)&prim->x2 = sxy[4];
+                    *(u32 *)&prim->x3 = sxy[5];
+                    z = (sz[1] < sz[2] ? (sz[1] < sz[4] ? sz[1] : sz[4]) : (sz[2] < sz[4] ? sz[2] : sz[4]));
+                } else {
+                    *(u32 *)&prim->x0 = sxy[4];
+                    *(u32 *)&prim->x1 = sxy[5];
+                    *(u32 *)&prim->x2 = sxy[0];
+                    *(u32 *)&prim->x3 = sxy[3];
+                    z = (sz[4] < sz[5] ? (sz[4] < sz[0] ? sz[4] : sz[0]) : (sz[5] < sz[0] ? sz[5] : sz[0]));
+                }
+                z >>= 2;
+                if (z < 0 || z >= 0x2000) {
+                    break;
+                }
+                addPrim(&D_800D244C->primList[z >> 1], prim);
+                prim++;
+            }
+        }
+        D_800C9720->ft4.base = prim;
+    }
+}
 
 /**
  * @brief Compute a layout offset for an actor based on a 1..4 step counter.
