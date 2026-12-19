@@ -16,12 +16,20 @@
 
 extern BattleSpriteAnim *D_800EBF24[];
 extern u8 D_800FB408[];
-extern u8 D_800FA5F8[];
 extern u8 D_800E6658[];
 extern void *D_800EC96C[];
 extern void *D_800EC980[];
 extern BattleSpriteAnim *D_800EC924[];
 extern MATRIX D_800EC99C;
+
+typedef struct {
+    /** 0x00 */ s32 unk0;
+    /** 0x04 */ s32 unk4;
+    /** 0x08 */ SVECTOR unk8;
+    /** 0x10 */ SVECTOR unk10;
+} D_800FAD00_Struct;
+
+extern D_800FAD00_Struct D_800FAD00;
 
 /* GTE FLAG bits 17 and 18: divide overflow, SZ3/OTZ saturated -- out of range. */
 #define BATTLE_SPRITE_GTE_OUT_OF_RANGE ((1 << 18) | (1 << 17))
@@ -38,6 +46,15 @@ void func_800C7354(struct EffectAttachment *arg0, MATRIX *arg1);
 typedef s32 (*func_800C9628_handler)(struct BattleEffectSlot *arg0, s32 arg1, s32 arg2, BattleSpriteAnim *arg3);
 
 extern func_800C9628_handler D_800EC994[];
+
+typedef struct {
+    /** 0x00 */ s16 unk0;
+    /** 0x02 */ s16 unk2;
+    /** 0x04 */ s16 unk4;
+    /** 0x06 */ s16 unk6;
+} D_800EC93C_entry;
+
+extern D_800EC93C_entry D_800EC93C[];
 
 typedef struct {
     /** 0x00 */ u8 pad00[0xE];
@@ -158,14 +175,16 @@ typedef struct {
     /** 0x0C */ s16 unkC;
     /** 0x0E */ s16 unkE;
     /** 0x10 */ SVECTOR unk10;
-    /** 0x18 */ u16 unk18;
-    /** 0x1A */ u16 unk1A;
+    /** 0x18 */ s16 unk18;
+    /** 0x1A */ s16 unk1A;
     /** 0x1C */ s16 unk1C;
     /** 0x1E */ u8 pad1E[2];
     /** 0x20 */ s16 unk20;
 } func_800C8528_arg0;
 
 static s32 func_800C8528(func_800C8528_arg0 *arg0);
+static s32 func_800C74E0(func_800C8528_arg0 *arg0);
+s32 func_800C778C(func_800C8528_arg0 *arg0); // static warns while its body is INCLUDE_ASM
 
 #define FUNC_800C8528_UNK_2 2
 #define FUNC_800C8528_UNK_4 4
@@ -229,7 +248,47 @@ u8 *func_800C749C(void) {
     return buf;
 }
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object15", func_800C74E0); /* 0x1EC */
+static s32 func_800C74E0(func_800C8528_arg0 *arg0) {
+    BattleSpritePrim *prim;
+    void *head;
+    u8 color;
+
+    if (arg0->unkE > 0) {
+        if (!(D_800EEC5C & BATTLE_STATE_UNK001)) {
+            arg0->unkE--;
+        }
+        return 0;
+    }
+    func_800C96E4(&arg0->unk10, arg0->unk20, -(arg0->unk20 >> 4));
+    prim = func_800B3698(sizeof(BattleSpritePrim));
+    prim->anim = func_800C94B8(6);
+    prim->frame = arg0->unkC / 5 + 7;
+    prim->clutRow[0] = 4;
+    prim->flags = BATTLE_SPRITE_FLAG_KEEP_CLUT0;
+    if (arg0->unkC >= 8) {
+        color = 128 - (arg0->unkC - 8) * 16;
+        prim->colour.b = color;
+        prim->colour.g = color;
+        prim->colour.r = color;
+        prim->flags |= BATTLE_SPRITE_FLAG_COLOUR;
+    }
+    // D_800FA5F0 stays an s32 because other battle code adds byte counts to it and subtracts it from an address.
+    head = func_800C9E10(prim, D_800FA5E8->ot, 2, (void *)D_800FA5F0);
+    D_800FA5F0 = (s32)head;
+    func_800B36B8(sizeof(BattleSpritePrim));
+    if (!(D_800EEC5C & BATTLE_STATE_UNK001)) {
+        arg0->unk10.vx += arg0->unk18;
+        arg0->unk18 -= arg0->unk18 >> 3;
+        arg0->unk10.vy += arg0->unk1A;
+        arg0->unk1A -= arg0->unk1A >> 3;
+        arg0->unk10.vz += arg0->unk1C;
+        arg0->unk1C -= arg0->unk1C >> 3;
+        arg0->unk20 -= 64;
+        arg0->unkC++;
+        return (arg0->unkC > 14) ? 2 : 0;
+    }
+    return 0;
+}
 
 static void func_800C76CC(BattleEffectSlot *arg0, MATRIX *arg1) {
     func_800BB1B4_arg1 *entry = func_800B3698(sizeof(func_800BB1B4_arg1));
@@ -251,7 +310,57 @@ static void func_800C76CC(BattleEffectSlot *arg0, MATRIX *arg1) {
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object15", func_800C778C); /* 0x998 */
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object15", func_800C8124); /* 0x404 */
+s32 func_800C8124(func_800C8528_arg0 *arg0) {
+    VECTOR dir;
+    func_800C8528_arg0 *entry;
+    func_800C8528_arg0 *spark;
+    s32 speed;
+    s32 i;
+    D_800FAD00_Struct *p;
+
+    if (D_800EEC5C & BATTLE_STATE_UNK001) {
+        return 0;
+    }
+    if (arg0->unkC == 0) {
+        p = &D_800FAD00;
+        p->unk0 = D_800F1A24;
+        p->unk4 = D_800F1A2C;
+        func_800C6DEC(&D_800EF2D0[p->unk0], &p->unk8);
+        func_800B3960(&D_800EF2D0[p->unk4], 21, 0, &p->unk10);
+        p->unk10.vy -= 50;
+        entry = func_800B2A84(D_800FB408, func_800C778C);
+        entry->unkC = 0;
+        entry->unkE = D_800EF2D0[p->unk4].flags & BATTLE_SLOT_FLAG_UNK200;
+        entry->unk18 = 0;
+        entry->unk1A = 3;
+        dir.vx = p->unk10.vx - p->unk8.vx;
+        dir.vy = p->unk10.vy - p->unk8.vy;
+        dir.vz = p->unk10.vz - p->unk8.vz;
+        VectorNormal(&dir, &dir);
+        for (i = 0; i < 8; i++) {
+            spark = func_800B2A84(D_800FB408, func_800C74E0);
+            spark->unkC = 0;
+            spark->unk10 = p->unk10;
+            speed = rand() % 40 + 35;
+            spark->unk18 = (speed * dir.vx >> 12) + rand() % 40;
+            spark->unk1A = (speed * dir.vy >> 12) + rand() % 40;
+            spark->unk1C = (speed * dir.vz >> 12) + rand() % 40;
+            spark->unk20 = rand() % 1024 + 2048;
+        }
+    }
+    if (arg0->unkC == 11) {
+        p = &D_800FAD00;
+        func_800C9424(&D_800EF2D0[p->unk0], 20);
+        func_800C48A8(&D_800EF2D0[p->unk4], 1, 0, &p->unk8);
+        if (func_800BD2EC() != 0) {
+            func_800C9424(&D_800EF2D0[p->unk0], 21);
+            func_800C48A8(&D_800EF2D0[p->unk4], 2, 0, &p->unk8);
+        }
+        func_800BD260();
+    }
+    arg0->unkC++;
+    return (arg0->unkC > 34) ? 2 : 0;
+}
 
 static s32 func_800C8528(func_800C8528_arg0 *arg0) {
     SVECTOR rot;
@@ -402,7 +511,30 @@ static s32 func_800C87C8(func_800C8528_arg0 *arg0) {
     return 0;
 }
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object15", func_800C8A78); /* 0x15C */
+s32 func_800C8A78(func_800C9180_entry *arg0) {
+    func_800C8D0C_tag tag;
+    BattleEffectSlot *slot;
+    func_800C8528_arg0 *entry;
+    s32 size;
+
+    if (D_800EEC5C & BATTLE_STATE_UNK001) {
+        return 0;
+    }
+    slot = arg0->unk18;
+    if (slot != NULL) {
+        tag = arg0->unk1C;
+        entry = func_800B2A84(D_800FB408, func_800C87C8);
+        entry->unkC = 0;
+        entry->unk10 = arg0->unk10;
+        entry->unk18 = slot->facing;
+        entry->unk1A = rand() % 4096;
+        // Taking the address of tag keeps the copy on the stack, which the match needs.
+        size = ((&tag)->bytes.unk2 << 8) & 0x7FFF;
+        entry->unk1C = size * (rand() % 768 + 1280) >> 12;
+        entry->unk20 = rand() % 896 + 1536;
+    }
+    return 2;
+}
 
 s32 func_800C8BD4(func_800C9180_entry *arg0) {
     func_800C8D0C_tag tag;
@@ -661,7 +793,39 @@ BattleSpriteAnim *func_800C94B8(s32 index) {
     return D_800EBF24[0];
 }
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object15", func_800C94EC); /* 0x13C */
+s32 func_800C94EC(BattleEffectSlot *arg0, s32 arg1, s32 arg2, BattleSpriteAnim *arg3) {
+    SVECTOR vec;
+    D_800EC93C_entry *entry;
+    MATRIX *m;
+    BattleSpritePrim *prim;
+    s16 angle;
+    s16 next;
+
+    func_800B3960(arg0, FUNC_800B3960_UNK_F0, FUNC_800B3960_ARG2_UNK1000, &vec);
+    entry = &D_800EC93C[arg1];
+    angle = (arg0->unk026 * 125) >> 8;
+    vec.pad = angle;
+    m = func_800C96E4(&vec, entry->unk6, -angle);
+    m->t[0] += entry->unk0;
+    m->t[1] += entry->unk2;
+    SetTransMatrix(m);
+    prim = func_800B3698(sizeof(BattleSpritePrim));
+    prim->anim = arg3;
+    prim->frame = arg2;
+    prim->flags = BATTLE_SPRITE_FLAG_UV_INSET;
+    // D_800FA5F0 stays an s32 because other battle code adds byte counts to it and subtracts it from an address.
+    D_800FA5F0 = (s32)func_800C9E10(prim, D_800FA5E8->ot, 2, (void *)D_800FA5F0);
+    func_800B36B8(sizeof(BattleSpritePrim));
+    if (D_800EEC5C & BATTLE_STATE_UNK001) {
+        return arg2;
+    }
+    // Reading the offset as signed tests its top bit the way the original code does.
+    next = (s16)prim->nextOffset;
+    if (next < 0) {
+        return 0;
+    }
+    return arg2 + 1;
+}
 
 s32 func_800C9628(struct BattleEffectSlot *arg0, s32 arg1, s32 arg2) {
     BattleSpriteAnim *anim;
