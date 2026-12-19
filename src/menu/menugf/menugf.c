@@ -16,8 +16,23 @@
 #include "ui/sprite.h"
 #include "ui/font.h"
 #include "menumain2b.h"
+#include "ability_list.h"
+
+typedef struct {
+    u8 pad00[0x2C];
+    /** 0x2C */ s16 unk2C;
+} func_801E5800_arg0;
+
+typedef struct {
+    u8 pad00[0x30];
+    /** 0x30 */ u8 unk30;
+} func_801E6BB8_arg0;
 
 s32 func_801E6A8C(s32, s32, s32, s32, s32);
+static void *func_801E6BB8(func_801E6BB8_arg0 *a0, void *a1, void *a2, s32 a3, s32 arg4);
+static void func_801E5800(func_801E5800_arg0 *arg0, s32 arg1);
+static void func_801E592C(s32 a0);
+static void func_801E59E0(s32 arg0, s32 arg1, AbilityListEntry *arg2);
 static void *func_801E6884(void *, void *, s32, s32, s32, s32);
 static void *func_801E69B0(void *arg0, void *arg1, s32 arg2, s32 arg3, u16 arg4);
 
@@ -26,8 +41,31 @@ static void *func_801E69B0(void *arg0, void *arg1, s32 arg2, s32 arg3, u16 arg4)
 #define GF_ICON_ROW_SPACING 72
 #define GF_ICON_ORIGIN_X 12
 #define GF_ICON_ORIGIN_Y 14
+#define GF_ICON_GRID_ORIGIN_X 36
+#define GF_ICON_GRID_ORIGIN_Y 70
+#define GF_LIST_ROWS 11
+#define GF_LIST_ROW_SPACING 13
+#define GF_LIST_SLIDE_WIDTH 240
+#define GF_LIST_ORIGIN_X 159
+#define GF_LIST_ORIGIN_Y 66
 
-INCLUDE_ASM("asm/ovl/menugf/nonmatchings/menugf", func_801E5800);
+static void func_801E5800(func_801E5800_arg0 *arg0, s32 arg1) {
+    s32 lookup;
+    s32 tableIdx;
+    s32 xOffset;
+
+    lookup = arg0->unk2C;
+    if (lookup != 0) {
+        lookup = ONE - lookup;
+        tableIdx = lookup / 64;
+        lookup = D_801FA3C8[tableIdx];
+    } else {
+        lookup = ONE;
+    }
+    xOffset = lookup * GF_LIST_SLIDE_WIDTH / ONE;
+    arg1 = arg1 % GF_LIST_ROWS;
+    func_801F0994(0, xOffset + GF_LIST_ORIGIN_X, arg1 * GF_LIST_ROW_SPACING + GF_LIST_ORIGIN_Y);
+}
 
 /**
  * @brief Display a GF stat value from a lookup table.
@@ -54,7 +92,20 @@ void func_801E58C8(u8 *a0, s32 a1) {
  *
  * @param a0 Linear index into the ability grid.
  */
-INCLUDE_ASM("asm/ovl/menugf/nonmatchings/menugf", func_801E592C);
+static void func_801E592C(s32 a0) {
+    s32 col;
+    s32 row;
+
+    // Computing each coordinate in separate steps is needed for the match. A single
+    // expression per argument schedules the multiplies differently.
+    col = a0 % GF_ICONS_PER_ROW;
+    row = a0 / GF_ICONS_PER_ROW;
+    col = col * GF_ICON_COLUMN_SPACING;
+    row = row * GF_ICON_ROW_SPACING;
+    col += GF_ICON_GRID_ORIGIN_X;
+    row += GF_ICON_GRID_ORIGIN_Y;
+    func_801F0994(0, col, row);
+}
 
 /**
  * @brief Configure GF ability display by looking up base and alternate addresses.
@@ -74,7 +125,24 @@ void func_801E5988(s32 a0, u8 *a1) {
     btlStrcat2(a1, val);
 }
 
-INCLUDE_ASM("asm/ovl/menugf/nonmatchings/menugf", func_801E59E0);
+static void func_801E59E0(s32 arg0, s32 arg1, AbilityListEntry *arg2) {
+    s32 found;
+    s32 i;
+    u8 learning;
+
+    learning = g_gameState.gfs[arg0].learning;
+    found = 0;
+    if (learning != 0) {
+        for (i = 0; i < arg1; i++) {
+            if (arg2[i].slotIndex == learning) {
+                found = 1;
+            }
+        }
+        if (found == 0) {
+            g_gameState.gfs[arg0].learning = 0;
+        }
+    }
+}
 
 INCLUDE_ASM("asm/ovl/menugf/nonmatchings/menugf", func_801E5A60);
 
@@ -159,7 +227,31 @@ void *func_801E6B3C(u8 *a0, s32 a1, s32 a2, s32 a3, s32 arg4) {
     return func_801EFBB4(a1, a2, func_801E6A8C);
 }
 
-INCLUDE_ASM("asm/ovl/menugf/nonmatchings/menugf", func_801E6BB8);
+static const s16 D_801E7DCC[] = {-1, 0};
+
+static void *func_801E6BB8(func_801E6BB8_arg0 *a0, void *a1, void *a2, s32 a3, s32 arg4) {
+    MenuDisplayConfig *cfg = &g_menuDisplayCfg;
+    const s16 *stringIds;
+    void *prim;
+    s32 x;
+    s32 y;
+
+    x = a3 + 26;
+    y = arg4 + 6;
+    if (a0->unk30 != 0) {
+        stringIds = D_801E7DD0;
+    } else {
+        stringIds = D_801E7DCC;
+    }
+    prim = func_801F5A38(a1, a2, x, y, 8, stringIds, 1);
+    cfg->iconType = 0;
+    cfg->iconSubType = 0;
+    cfg->windowBackgroundRect.x = a3;
+    cfg->windowBackgroundRect.y = arg4;
+    cfg->windowBackgroundRect.w = 244;
+    cfg->windowBackgroundRect.h = 18;
+    return DrawMenuWindow(a1, prim, ONE, g_menuTint[MENU_TINT_NORMAL]);
+}
 
 /**
  * @brief Set up GF summary display with icon and border rendering.

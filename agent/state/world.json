@@ -1,13 +1,14 @@
 {
  "asm/ovl/world/nonmatchings/we_object1/func_800997E8": {
-  "attempts": 1,
-  "best_diff": 105,
-  "model": "deepseek-v4.1-flash",
+  "attempts": 2,
+  "best_diff": 66,
+  "model": "opus",
   "notes": [
-   "Match reached 105 differing instructions out of 216; remaining differences are register allocation and instruction scheduling after restructuring the control flow. equiv.py agrees on all 108 executable trials but reports weak evidence: \"43% of the instructions ran in 5 or more trials (the floor is 80%)\"."
+   "Match reached 105 differing instructions out of 216; remaining differences are register allocation and instruction scheduling after restructuring the control flow. equiv.py agrees on all 108 executable trials but reports weak evidence: \"43% of the instructions ran in 5 or more trials (the floor is 80%)\".",
+   "for a person: blocked in round 2: Both fixes need a config change. equiv.py stays weak (\"162/162 trials agree (138 skipped: the original faulted or hit the step limit) ... 50% of the original's instructions ran, 44% in 5 or more trials\", floor 80%) because the uncovered paths sit behind table records whose bytes must equal the tile byte and the CmdDesc type, which random state doesn't reach and the C can't change; a person would need to add the function to config/portability/equiv.txt or allow a matching symbol. For the match (66 differing), the target loads the high halves of D_800C4FD0 and D_800C4FD0+2 separately, a pattern gcc produced only in a test build where the byte at +2 was its own symbol (D_800C4FD2, which needs a config/ symbol entry); trying a separate pointer for the inner loop, an array declaration and a different store order did not lower the count."
   ],
-  "status": "stuck",
-  "updated": "2026-12-17"
+  "status": "skipped",
+  "updated": "2026-12-18"
  },
  "asm/ovl/world/nonmatchings/we_object1/func_80099F78": {
   "attempts": 2,
@@ -29,24 +30,35 @@
   "updated": "2026-12-17"
  },
  "asm/ovl/world/nonmatchings/we_object1/func_8009A954": {
-  "attempts": 3,
-  "best_diff": 8,
-  "model": "fable",
+  "attempts": 4,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": 8,
+    "date": "2026-12-18",
+    "status": "matched"
+   }
+  ],
+  "model": "opus",
   "notes": [
    "The only mismatch is instruction scheduling in the D_800E8094/D_800C9FEC block: the target hoists that load and its address setup above the D_800C96FC/D_800C96C8 stores, while the C keeps it at its source position. Moving the statement, introducing temporaries, swapping operands and using pointer-typed declarations did not remove it; the guarded NON_MATCHING C is complete and equiv.py agrees 200/200 trials.",
-   "Only the scheduling of the D_800E8094 load differs: the target hoists it and its add two statements up (above the D_800C96F8/D_800C96FC stores), the C keeps it next to the D_800C9FEC store. A pointer or offset local at four positions and three ways of writing the last three assignments gave 8, 11 or 33; none went below 8."
+   "Only the scheduling of the D_800E8094 load differs: the target hoists it and its add two statements up (above the D_800C96F8/D_800C96FC stores), the C keeps it next to the D_800C9FEC store. A pointer or offset local at four positions and three ways of writing the last three assignments gave 8, 11 or 33; none went below 8.",
+   "It reads 48 word offsets from a block at 0x800E8000 and adds the block's base address to each, storing the 48 pointers in world globals (D_800C97D0, D_800C9ED8, ... D_800C9EE0). It then sets D_800C9E74, D_800C9E78 and D_800C96CC to D_800C9FEC plus 0, 0x800 and 0x1000 bytes."
   ],
-  "status": "stuck",
-  "updated": "2026-12-17"
+  "status": "matched",
+  "updated": "2026-12-18"
  },
  "asm/ovl/world/nonmatchings/we_object1/func_8009AEE4": {
-  "attempts": 1,
-  "model": "deepseek-v4.1-flash",
+  "attempts": 2,
+  "best_diff": 27,
+  "model": "opus",
   "notes": [
-   "out of time before round 3"
+   "out of time before round 3",
+   "for a person: blocked in round 3: Matching stopped at 27 instructions: two branches to the epilogue keep a nop in the delay slot, plus register choice around the sndCmd12/sndCmd10 handle store and the start of the D_800C4D84 == 1 path. The NON_MATCHING C is in src/. One equiv.py trial (148) still differs, and only because of where the tool loads the C. arg0 = 0x80053C00 wraps the table address to 0x80600F54, which in the C run falls inside the C's own code (loaded at 0x80600000): the C reads 0x3C02800C there, the original reads the seeded value 13. Both versions use the same instructions and read the same address. Clearing this needs a person to accept the false positive or change equiv.py, and tools/ and config/ are off limits to me."
   ],
-  "status": "stuck",
-  "updated": "2026-12-17"
+  "status": "skipped",
+  "updated": "2026-12-18"
  },
  "asm/ovl/world/nonmatchings/we_object1/func_8009B954": {
   "attempts": 1,
@@ -139,14 +151,15 @@
   "updated": "2026-12-17"
  },
  "asm/ovl/world/nonmatchings/we_object11/func_800BF80C": {
-  "attempts": 1,
+  "attempts": 2,
   "best_diff": 310,
-  "model": "deepseek-v4.1-flash",
+  "model": "opus",
   "notes": [
-   "The C matches the asm's behavior, but the handwritten assembly register allocation and scheduling differ from compiler output (310 instructions differ). equiv.py reports: 14/14 trials agree (186 skipped: the original faulted or hit the step limit), 13 paths, 93% of the original's instructions ran, 72% in 5 or more trials; weak evidence: only 14 trials ran (the floor is 50); 72% of the instructions ran in 5 or more trials (the floor is 80%)."
+   "The C matches the asm's behavior, but the handwritten assembly register allocation and scheduling differ from compiler output (310 instructions differ). equiv.py reports: 14/14 trials agree (186 skipped: the original faulted or hit the step limit), 13 paths, 93% of the original's instructions ran, 72% in 5 or more trials; weak evidence: only 14 trials ran (the floor is 50); 72% of the instructions ran in 5 or more trials (the floor is 80%).",
+   "for a person: blocked in round 3: The asm is handwritten (splat marks it \"Handwritten function\"; it uses mfc2/mtc2), so gcc can't produce it, and the C sits in the guarded NON_MATCHING form. equiv.py with 3000 trials passes (264/264 agree, 100% of instructions in 5 or more trials), but the default run stays weak (14 trials ran, 72% solid) because the original faults on most random states. Passing the driver's check needs a line in config/portability/equiv.txt, which only a person may add after reading the C against the asm."
   ],
-  "status": "stuck",
-  "updated": "2026-12-17"
+  "status": "skipped",
+  "updated": "2026-12-18"
  },
  "asm/ovl/world/nonmatchings/we_object11/func_800BFBFC": {
   "attempts": 3,
@@ -179,6 +192,16 @@
   ],
   "status": "matched",
   "updated": "2026-12-16"
+ },
+ "asm/ovl/world/nonmatchings/we_object11/func_800C02D8": {
+  "attempts": 1,
+  "best_diff": 232,
+  "model": "opus",
+  "notes": [
+   "for a person: blocked in round 2: equiv.py cannot pass without a person's change: for arg1 other than 0x11/0x12 the asm returns the caller's $s3 (undefined behaviour, the only caller passes 0x11 and the 0x11 path calls itself with 0x12), and random args never reach the 0x11/0x12 paths (equiv.py presets only globals), so it is weak even without the $v0 difference; this needs an entry in config/portability/equiv.txt or argument seeding in equiv.py, both outside what I may touch. A match is far off: 232 instructions differ, frame 0xD0 vs 0x70 (about 0x48 bytes of stack the asm never touches), plus register choice and the order of the D_800C5DB0 stores and the 0x12 loop's induction variables."
+  ],
+  "status": "skipped",
+  "updated": "2026-12-18"
  },
  "asm/ovl/world/nonmatchings/we_object11/func_800C0CA4": {
   "attempts": 2,
@@ -357,14 +380,15 @@
   "updated": "2026-12-17"
  },
  "asm/ovl/world/nonmatchings/we_object6/func_800AEB58": {
-  "attempts": 1,
-  "best_diff": 45,
-  "model": "deepseek-v4.1-flash",
+  "attempts": 2,
+  "best_diff": 0,
+  "model": "opus",
   "notes": [
-   "The C structure matches the asm, but register allocation differs (s3/s4/s5 hold the constant 1, coordinate pointer and unsigned mode in a rotated order) and the unsigned/signed loads of the mode byte appear in the opposite order, with the target also having one extra nop before the loop branch. Attempts to vary the load placement and declaration order did not change the allocation or reduce the diff."
+   "The C structure matches the asm, but register allocation differs (s3/s4/s5 hold the constant 1, coordinate pointer and unsigned mode in a rotated order) and the unsigned/signed loads of the mode byte appear in the opposite order, with the target also having one extra nop before the loop branch. Attempts to vary the load placement and declaration order did not change the allocation or reduce the diff.",
+   "Moves a track entry forward along a group's list of VECTOR points, forwards or backwards depending on the group's flag1E byte, by the distance in entry->unk20. Each segment length it passes (squared through the GTE, then SquareRoot0) is subtracted from that distance. When the entry reaches an index listed in the group's byte list at 0x04 or 0x08, it sets unk1C to 30, clears unk14, increments unk1F and returns 1. At the end of the track it increments unk1F and returns 2. Otherwise it interpolates entry->pos between the current point and the next one and returns 0 or 1."
   ],
-  "status": "stuck",
-  "updated": "2026-12-17"
+  "status": "matched",
+  "updated": "2026-12-18"
  },
  "asm/ovl/world/nonmatchings/we_object6/func_800AEEB0": {
   "attempts": 1,
@@ -440,14 +464,15 @@
   "updated": "2026-12-17"
  },
  "asm/ovl/world/nonmatchings/we_object6/func_800B1BCC": {
-  "attempts": 1,
+  "attempts": 2,
   "best_diff": 0,
-  "model": "deepseek-v4.1-flash",
+  "model": "opus",
   "notes": [
-   "none"
+   "none",
+   "Called from WorldMain with D_800D23D8 every frame. When D_800C4D38 is between 0x10 and 0x16 and the first byte is 3 or 4, it classifies actor record 0 or 1 with func_800BD640, may show message 4/5/6 through func_8009B550 or hand over to func_800B1FD0, and acts on the result of func_8009D864/func_8009D8A8. When D_800C4D38 is below 10 or 0x80 and the first byte is 0 or 0xE, it matches func_800BE958's value to an actor record and either shows message 7/8/9 (setting the first byte to 0xE) or, after func_8009D864 returns 0, checks for 3000 with func_800BD040, takes it with func_800BD058 and calls func_800B20E4, else shows message 9/10 and clears the first byte. When D_800C4D38 is 0x32 it returns 3 if func_800BE958 returns 3; otherwise it returns the selected result or -1."
   ],
-  "status": "stuck",
-  "updated": "2026-12-17"
+  "status": "matched",
+  "updated": "2026-12-18"
  },
  "asm/ovl/world/nonmatchings/we_object6/func_800B21EC": {
   "attempts": 1,
@@ -563,12 +588,22 @@
   "updated": "2026-12-17"
  },
  "asm/ovl/world/nonmatchings/we_object7/func_800B674C": {
-  "attempts": 2,
-  "best_diff": 10,
+  "attempts": 5,
+  "best_diff": 22,
+  "hint_rounds": [
+   {
+    "best_after": null,
+    "best_before": 22,
+    "date": "2026-12-18",
+    "status": "stuck"
+   }
+  ],
   "model": "deepseek-v4.1-flash",
   "notes": [
    "out of time before round 3",
-   "10 instructions still differ: argument-copy order and mode-byte register assignment in the switch, addiu -1 vs addu t1, move v1,t1 vs li v1,-1, and the post-clamp second store on the normal path. equiv.py agrees 94/94 trials but reports weak evidence (61% of the original's instructions ran in 5 or more trials, floor 80%; 106 trials skipped because the original faulted or hit the step limit)."
+   "10 instructions still differ: argument-copy order and mode-byte register assignment in the switch, addiu -1 vs addu t1, move v1,t1 vs li v1,-1, and the post-clamp second store on the normal path. equiv.py agrees 94/94 trials but reports weak evidence (61% of the original's instructions ran in 5 or more trials, floor 80%; 106 trials skipped because the original faulted or hit the step limit).",
+   "Control flow, calls, stores and the search loop all line up. Three things still differ: the `unk03 - 1` range test (`addu v0,v0,t1` against the target's `addiu v0,v0,-1`), the target copying `dir` from t1 to v1 at every join before the `bltz`/`beq 1` test, and the clamp tail (target `bnez; nop; j; li v1,0x1000`). The other differences are branch targets shifted by one instruction. I tried a switch on the mode byte, a switch on `dir`, `s16 dir`, `>= 1 && <= 2` against `(u8)(x - 1) < 2`, and ternary or branch-store forms of the clamp. equiv.py: \"weak src/world/we_object7.c func_800B674C: 94/94 trials agree (106 skipped: the original faulted or hit the step limit), 32 paths, 67% of the original's instructions ran, 61% in 5 or more trials (the floor is 80%)\".",
+   "out of time before round 3"
   ],
   "status": "stuck",
   "updated": "2026-12-18"
@@ -712,14 +747,25 @@
   "updated": "2026-12-17"
  },
  "asm/ovl/world/nonmatchings/we_object9/func_800BB150": {
-  "attempts": 1,
-  "best_diff": 25,
-  "model": "deepseek-v4.1-flash",
+  "attempts": 6,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": 0,
+    "date": "2026-12-18",
+    "status": "stuck"
+   }
+  ],
+  "model": "fable",
   "notes": [
-   "The C is complete and matches the target instruction-for-instruction except for 25 lines: a 16-byte larger stack frame and the target caching the address of D_800C4D38 in s0 where the C reloads it. Port_c allows the guarded NON_MATCHING form; equiv.py reports 200/200 trials agree."
+   "The C is complete and matches the target instruction-for-instruction except for 25 lines: a 16-byte larger stack frame and the target caching the address of D_800C4D38 in s0 where the C reloads it. Port_c allows the guarded NON_MATCHING form; equiv.py reports 200/200 trials agree.",
+   "for a person: blocked in round 2: The weak verdict cannot be fixed from the C. equiv.py's floor is on the share of the original's instructions its trials reach, and the uncovered part sits behind an inventory slot holding item 0xA2 with a count above 1 and then the bytes of a message template; neither is a global compared with a constant. The only ways on are a line for this function in config/portability/equiv.txt, which I may not touch, or a byte match. The byte match needs an s32 function that falls off its end (run 10 confirms MATCH), which the driver's -Wreturn-type check rejects. Every form that returns on all paths costs instructions: run 11, a shared result local, puts the result in a0 and adds moves.",
+   "Reopened by the orchestrator: the byte match falls off the end of the function on paths whose result its only caller ignores; a commented closing brace satisfies the driver's check.",
+   "Not stuck. The match needs `Slot.unk70` to be `u32` (the target compares with `sltu`) and an unused `u8 *strs[4]` local for the frame size (16 instructions differ without it), which carries a comment. The function falls off its end on the paths the hint named, and the closing brace has the requested comment."
   ],
   "status": "stuck",
-  "updated": "2026-12-17"
+  "updated": "2026-12-18"
  },
  "asm/ovl/world/nonmatchings/we_object9/func_800BB4E8": {
   "attempts": 1,

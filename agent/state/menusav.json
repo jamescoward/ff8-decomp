@@ -61,23 +61,26 @@
   "updated": "2026-12-18"
  },
  "asm/ovl/menusav/nonmatchings/menusav/func_801E5C38": {
-  "attempts": 1,
-  "best_diff": 4,
+  "attempts": 3,
+  "best_diff": 0,
   "model": "deepseek-v4.1-flash",
   "notes": [
-   "The last four instructions differ: the compiler folds `arg2 += 0xE4` into `addiu a2,s0,228` and schedules `jal getMenuString` one slot earlier instead of emitting `move s2?`/`move s1,v0` followed by `addiu s0,s0,228` in the delay slot; I tried multiple statement orderings, local temporaries, pointer typing, and pre-header mutations, and every variant either moved the increment before `drawIcon` or folded it after `getMenuString`."
+   "The last four instructions differ: the compiler folds `arg2 += 0xE4` into `addiu a2,s0,228` and schedules `jal getMenuString` one slot earlier instead of emitting `move s2?`/`move s1,v0` followed by `addiu s0,s0,228` in the delay slot; I tried multiple statement orderings, local temporaries, pointer typing, and pre-header mutations, and every variant either moved the increment before `drawIcon` or folded it after `getMenuString`.",
+   "The source C is complete and passes both builds, but gcc assigns arg1/prev to s0 and arg2/x to s1 instead of the target's s1/s0, and folds/schedules the x increment differently; reordering statements, declarations, and temporaries did not resolve both. `equiv.py` also reports a false difference at the first call because the static `GetSaveBlockHeader` sits at the overlay start, so the original resolves that call target as `menusav_VRAM` while the draft resolves it as `__gnu_compiled_c`; the call arguments and all other behavior agree in the asm.",
+   "Draws the icon for a FF8 save block and then renders the two-byte text buffer holding the disc byte added to the third byte of menu string 0xB. It is called from the save-menu block-status switch for BLOCK_FF8_SAVE to build the save block's display list."
   ],
-  "status": "stuck",
+  "status": "matched",
   "updated": "2026-12-18"
  },
  "asm/ovl/menusav/nonmatchings/menusav/func_801E5D04": {
-  "attempts": 1,
-  "best_diff": 14,
+  "attempts": 2,
+  "best_diff": 0,
   "model": "deepseek-v4.1-flash",
   "notes": [
-   "The 14 remaining differences are callee-saved register allocation (the target keeps arg0, header, and x in s3, s4, and s5, while the C gets a cyclic rotation) together with where the x offset and return-coordinate temporary are scheduled. Reordering the declarations, assignments, compound assignments, and local initializers did not change that allocation; the best C is left in permuter/func_801E5D04/base.c."
+   "The 14 remaining differences are callee-saved register allocation (the target keeps arg0, header, and x in s3, s4, and s5, while the C gets a cyclic rotation) together with where the x offset and return-coordinate temporary are scheduled. Reordering the declarations, assignments, compound assignments, and local initializers did not change that allocation; the best C is left in permuter/func_801E5D04/base.c.",
+   "Draws a save block's time label and leader level number. It reads the save block header's leader level, passes the adjusted coordinates and string/icon lookups to the menu text and number draw routines, and threads the ordering table and display list cursor through as integers."
   ],
-  "status": "stuck",
+  "status": "matched",
   "updated": "2026-12-18"
  },
  "asm/ovl/menusav/nonmatchings/menusav/func_801E5DC4": {
@@ -151,15 +154,25 @@
   "updated": "2026-12-17"
  },
  "asm/ovl/menusav/nonmatchings/menusav/func_801E6918": {
-  "attempts": 2,
+  "attempts": 4,
   "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": 0,
+    "date": "2026-12-18",
+    "status": "matched"
+   }
+  ],
   "model": "deepseek-v4.1-flash",
   "notes": [
    "None; all 90 instructions match. The dependency on the removed SDK helper was replaced with the existing setSprtWH macro so psxsdk/libgpu.h stays untouched; menusav, menumain and the main binary all verify.",
-   "none"
+   "none",
+   "None; all 90 instructions match.",
+   "Draws the save menu's progress indicator by appending a texture-window command and two textured sprites to the ordering table, with the first sprite's width scaled by the progress value and the second fixed at 162x8. It also sets the menu display config for the info icon and window background rectangle, then calls DrawMenuWindow and returns the updated display-list cursor; func_801E6BE0 calls it when the save menu should show progress."
   ],
-  "status": "stuck",
-  "updated": "2026-12-17"
+  "status": "matched",
+  "updated": "2026-12-18"
  },
  "asm/ovl/menusav/nonmatchings/menusav/func_801E6A80": {
   "attempts": 3,

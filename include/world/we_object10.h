@@ -35,7 +35,6 @@ extern u8            *D_800C9E34;
 extern void func_800BAC84(u8 *p);
 extern s32  func_800BA870(u8 *p);
 extern s32 func_800BEF6C(void);
-extern s32 func_800AEB58(TrackEntry *entry, ActorRecord *group);
 extern void func_800BE69C(ActorRecord *group);
 extern void func_8009C5FC(s32 *data);
 extern s32 func_800BD82C(WorldObjList *worldObjList, SlotEntry *slot, s32 marker, s32 flag, SVECTOR *rot, VECTOR *trans);
@@ -67,5 +66,6 @@ extern s32 func_800BE158(s32 idx);
 extern void func_800BE1A8(SlotEntry *input, s32 marker, s32 threshold);
 extern void func_800BE284(SlotEntry *arg0);
 extern void func_800BE3D0(SlotEntry *arg0, SlotEntry *arg1);
+extern s32 func_800BE958(void);
 
 #endif /* WORLD_WE_OBJECT10_H */

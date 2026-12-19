@@ -13,6 +13,13 @@ typedef struct {
     /** 0x04 */ CmdDesc unk04[1];
 } D_800C97A0_Struct;
 
+typedef struct {
+    /** 0x00 */ s32 unk0;
+    /** 0x04 */ s32 unk4;
+    /** 0x08 */ s16 unk8;
+    /** 0x0A */ s16 unkA;
+} D_800CA034_Struct;
+
 /* Projection scratch: worldPosToCell writes @c proj and returns @c angle. The
    trailing @c pad keeps the buffer 0x20 bytes (gcc reserves the full slot).
 
@@ -62,9 +69,9 @@ extern u8        D_800C4FD7;
 extern s32       D_800C4FBC;       /* current sequence handle (set from getScrollState out) */
 extern s32       D_800C4FC0;       /* current sequence id */
 extern s32      *D_800C97A8;       /* sample-bank header (offset table + data) */
-extern s32       D_800C97AC;       /* first sample-bank data pointer */
-extern s32       D_800C9EDC;       /* default sample-bank handle */
-extern s32       D_800C9EE0;       /* alt sample-bank handle (scene cmd 0x40..0x42) */
+extern s32       D_800C97AC;       /* first sample-bank data pointer, kept s32 because func_80099C84 copies it into the s32 bankHandle of a sound slot */
+extern SndBankDesc *D_800C9EDC; /* default sample-bank handle */
+extern SndBankDesc *D_800C9EE0; /* alt sample-bank handle (scene cmd 0x40..0x42) */
 extern u8        D_800D2442;       /* audio scatter key (vs FieldVars.audioChannel0State) */
 extern FieldVars *g_fieldVars;     /* field-engine variables (in gamestate.h) */
 extern POLY_F4   D_800C89A8[];    /* dim-overlay quad buffer (sentinel ctx)  */
@@ -111,6 +118,30 @@ extern SVECTOR   D_800C9778[];     /* base angles passed to the fan-placement pr
 extern RECT      D_800C8698;
 extern u8        D_800980CC[]; /* "x:\USPC\WORLD" — dev-filesystem prefix (13 chars + NUL) */
 extern POLY_FT4  D_800C8648[2]; /* double-buffered worldmap quad primitive */
+
+extern u8 *D_800C9734;
+extern u8 *D_800C973C;
+extern u8 *D_800C9768;
+extern u8 *D_800C97B0;
+extern u8 *D_800C97B4;
+extern u8 *D_800C97B8;
+extern u8 *D_800C97BC;
+extern u8 *D_800C97C0;
+extern u8 *D_800C97C4;
+extern u8 *D_800C97C8;
+extern u8 *D_800C97CC;
+extern u8 *D_800C97D0;
+extern u8 *D_800C9E78;
+extern u8 *D_800C9E7C;
+extern u8 *D_800C9ED8;
+extern u16 (*D_800C9EE4)[8];
+extern u8 (*D_800C9FEC)[0x800]; // three back-to-back blocks of 0x800 bytes
+extern D_800CA034_Struct *D_800CA034;
+extern u16 (*D_800D2124)[8];
+extern s32 *D_800D2230;
+extern u8 *D_800D2234;
+extern s32 *D_800D2268;
+extern s32 *D_800D245C;
 
 extern void func_8009C528(s32 rc);
 extern void func_800A5D10(void);

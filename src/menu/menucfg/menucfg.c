@@ -6,6 +6,10 @@
 #include "menucfg.h"
 #include "input/gamepad.h"
 #include "psxsdk/libgte.h"
+#include "gamestate.h"
+#include "btl_anim.h"
+#include "btl_anim_packet.h"
+#include "ui/text.h"
 
 /** One row of the config table @c D_801E7094: an option id and its state. */
 typedef struct {
@@ -23,7 +27,15 @@ typedef struct {
     option is offered: @c flag_2D is cleared when no battle animation is running,
     @c flag_2E when the analog-axis probe reports no pad. */
 typedef struct {
-    u8 unk00[0x2D];
+    /** 0x00 */ u8 unk00[0x20];
+    /** 0x20 */ u8 *unk20;
+    /** 0x24 */ s16 unk24;
+    /** 0x26 */ s16 unk26;
+    /** 0x28 */ u8 unk28;
+    /** 0x29 */ u8 unk29;
+    /** 0x2A */ u8 unk2A;
+    /** 0x2B */ u8 unk2B;
+    /** 0x2C */ u8 unk2C;
     u8 flag_2D;
     u8 flag_2E;
 } CfgContext;
@@ -34,6 +46,21 @@ typedef struct {
 /** The config option table, CFG_ENTRY_END-terminated. */
 extern CfgEntry D_801E7094[];
 
+typedef struct {
+    /** 0x00 */ u16 unk0;
+    /** 0x02 */ u16 unk2;
+    /** 0x04 */ u16 unk4;
+    /** 0x06 */ u16 unk6;
+    /** 0x08 */ u16 unk8;
+    /** 0x0A */ s16 unkA;
+    /** 0x0C */ u32 unkC;
+} D_801E6FD4Entry;
+
+#define D_801E6FD4_END 0xFFFF
+
+extern D_801E6FD4Entry D_801E6FD4[];
+extern u16 D_801E70EC;
+
 /* All file-local; the overlay is a single translation unit and only
    func_801E5800 is reached from outside it. */
 static s32  func_801E5820(CfgContext *arg0);
@@ -42,8 +69,16 @@ static void func_801E58EC(s32 a0, s32 a1);
 static void func_801E5918(s32 a0, s32 a1, s32 a2);
 static u8  *func_801E59A0(s32 a0);
 static u8  *func_801E59CC(s32 a0);
-static void * func_801E61A0(u8 *text, s32 data, s32 value, s32 x, s32 y);
-static s32  func_801E67A8(s32 a0, s32 a1, s32 a2, s32 a3, s32 arg4);
+static void * func_801E61A0(u8 *text, void *data, void *value, s32 x, s32 y);
+static void * func_801E6438(CfgContext *a0, void *a1, void *a2, s32 a3, s32 arg4);
+static void * func_801E6538(CfgContext *a0, void *a1, void *a2, s32 a3, s32 arg4);
+static void * func_801E67A8(CfgContext *a0, void *a1, void *a2, s32 a3, s32 arg4);
+static void * func_801E6804(CfgContext *a0, void *a1, void *a2, s32 a3, s32 arg4);
+static void * func_801E68E4(CfgContext *a0, void *a1, void *a2, s32 a3, s32 arg4);
+// Only this file calls these two. Declared static, they would warn as used but never defined.
+void func_801E59F8(CfgContext *arg0);
+void * func_801E698C(CfgContext *arg0, void *arg1, void *arg2, s32 arg3, s32 arg4);
+static s32 func_801E6D34(CfgContext *arg0, void *ot, void *prim);
 
 /** @brief Config menu entry point — delegates to func_801F798C. */
 void func_801E5800(s32 a0) {
@@ -170,7 +205,7 @@ INCLUDE_ASM("asm/ovl/menucfg/nonmatchings/menucfg", func_801E59F8);
  * @param x X position of the panel.
  * @param y Y position of the panel.
  */
-static void * func_801E61A0(u8 *text, s32 data, s32 value, s32 x, s32 y)
+static void * func_801E61A0(u8 *text, void *data, void *value, s32 x, s32 y)
 {
     MenuDisplayConfig *s = &g_menuDisplayCfg;
     s32 xoff = x + 10;
@@ -178,7 +213,8 @@ static void * func_801E61A0(u8 *text, s32 data, s32 value, s32 x, s32 y)
 
     if (text != NULL)
     {
-        value = func_801F0FEC(data, value, xoff, yoff, text, 7);
+        // func_801F0FEC returns the display list pointer as u32, and giving it its pointer type breaks menumain's match
+        value = (void *)func_801F0FEC(data, value, xoff, yoff, text, 7);
     }
 
     s->iconType = 0x55;
@@ -210,7 +246,7 @@ INCLUDE_ASM("asm/ovl/menucfg/nonmatchings/menucfg", func_801E6538);
  * @param a3 X position for the display panel.
  * @param arg4 Y position for the display panel.
  */
-static s32 func_801E67A8(s32 a0, s32 a1, s32 a2, s32 a3, s32 arg4) {
+static void * func_801E67A8(CfgContext *a0, void *a1, void *a2, s32 a3, s32 arg4) {
     s32 cfg = (s32)&g_menuDisplayCfg;
 
     *(u8 *)(cfg + 0x10) = 0;
@@ -224,10 +260,76 @@ static s32 func_801E67A8(s32 a0, s32 a1, s32 a2, s32 a3, s32 arg4) {
 
 INCLUDE_ASM("asm/ovl/menucfg/nonmatchings/menucfg", func_801E6804);
 
-INCLUDE_ASM("asm/ovl/menucfg/nonmatchings/menucfg", func_801E68E4);
+static void * func_801E68E4(CfgContext *a0, void *a1, void *a2, s32 a3, s32 arg4) {
+    s32 y; // the compiled code only matches the original when each y position goes through this variable
+    void *v;
+
+    y = arg4 + 27;
+    v = func_801E6438(a0, a1, a2, a3, y);
+    y = arg4 + 47;
+    v = func_801E6538(a0, a1, v, a3, y);
+    y = arg4 + 158;
+    v = func_801E67A8(a0, a1, v, a3, y);
+    y = arg4 + 195;
+    return func_801E6804(a0, a1, v, a3, y);
+}
 
 INCLUDE_ASM("asm/ovl/menucfg/nonmatchings/menucfg", func_801E698C);
 
-INCLUDE_ASM("asm/ovl/menucfg/nonmatchings/menucfg", func_801E6D34);
+static s32 func_801E6D34(CfgContext *arg0, void *ot, void *prim) {
+    void *result;
+    s32 pkt;
+    s32 scaled;
+    s32 y; // the compiled code only matches the original when each y position goes through this variable
 
-INCLUDE_ASM("asm/ovl/menucfg/nonmatchings/menucfg", func_801E6E58);
+    func_801F1AFC();
+    setMenuBrightness(arg0->unk24);
+    pkt = getDisplayListHead();
+    if (arg0->unk26 < ONE) {
+        scaled = D_801FA3C8[arg0->unk26 / 64];
+        scaled = scaled * 150 / ONE;
+        prim = func_801E68E4(arg0, ot, prim, scaled + 75, 0);
+    }
+    y = 31;
+    prim = func_801E698C(arg0, ot, prim, 24, y);
+    y = 6;
+    result = func_801E61A0(arg0->unk20, ot, prim, 24, y);
+    func_801F1B10();
+    storeGpuPacket(pkt);
+    // The menu task driver keeps the packet cursor in an s32.
+    return (s32)result;
+}
+
+void func_801E6E58(void) {
+    CfgContext *ctx;
+    D_801E6FD4Entry *entry;
+    s32 value;
+    u8 *config;
+
+    ctx = func_801F179C(func_801E59F8, func_801E6D34);
+    D_801E70EC = 0;
+    // The table's unk8 is a byte offset into the config block.
+    config = (u8 *)&g_gameState.config;
+    func_801F0948(0);
+    while (1) {
+        entry = &D_801E6FD4[D_801E70EC];
+        if (entry->unk0 == D_801E6FD4_END) {
+            break;
+        }
+        value = entry->unk6;
+        if (value < 6) {
+            if (value >= 3) {
+                entry->unkA = (4 - config[entry->unk8]) << 10;
+            }
+        }
+        D_801E70EC++;
+    }
+    if (ctx != NULL) {
+        func_801E587C(ctx);
+        ctx->unk24 = 0;
+        ctx->unk26 = 0x1000;
+        ctx->unk29 = 0;
+        ctx->unk2B = func_801E5820(ctx);
+        func_801E59F8(ctx);
+    }
+}

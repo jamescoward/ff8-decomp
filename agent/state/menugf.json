@@ -1,13 +1,44 @@
 {
- "asm/ovl/menugf/nonmatchings/menugf/func_801E5A60": {
+ "asm/ovl/menugf/nonmatchings/menugf/func_801E5800": {
   "attempts": 1,
-  "best_diff": 249,
+  "best_diff": 0,
   "model": "deepseek-v4.1-flash",
   "notes": [
-   "The C is complete and equivalent in behaviour; equiv.py reports \"weak src/menu/menugf/menugf.c func_801E5A60: 133/133 trials agree (67 skipped: the original faulted or hit the step limit), 19 paths, 28% of the original's instructions ran, 10% in 5 or more trials\". A byte match reached 249 differing instructions, with remaining differences being callee-saved register allocation and branch-layout/instruction-order differences in the state 17 and state 20 blocks, which source-order variants did not change."
+   "Reads a signed halfword at offset 0x2C of the menu context and uses it to index the D_801FA3C8 falloff table (or defaults to 0x1000 when zero), scales the resulting value by 240/4096, and offsets it by 0x9F. It also takes a list index modulo 11, scales that by 13 and offsets it by 0x42, then passes both coordinates to func_801F0994 along with a zero first argument."
   ],
-  "status": "stuck",
-  "updated": "2026-12-17"
+  "status": "matched",
+  "updated": "2026-12-18"
+ },
+ "asm/ovl/menugf/nonmatchings/menugf/func_801E592C": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Computes the grid position of an index in an 8-column layout, scaling the column remainder by 40 and the row quotient by 72, adding 0x24 and 0x46 offsets, then calls func_801F0994 with 0 and those coordinates to draw a GF ability icon."
+  ],
+  "status": "matched",
+  "updated": "2026-12-18"
+ },
+ "asm/ovl/menugf/nonmatchings/menugf/func_801E59E0": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Reads the currently learning ability byte for the GF at index arg0 from save data, then scans arg1 entries of an AbilityListEntry array; if the learning byte is nonzero and no entry's slotIndex matches it, clears that learning byte to zero."
+  ],
+  "status": "matched",
+  "updated": "2026-12-18"
+ },
+ "asm/ovl/menugf/nonmatchings/menugf/func_801E5A60": {
+  "attempts": 2,
+  "best_diff": 56,
+  "model": "opus",
+  "notes": [
+   "The C is complete and equivalent in behaviour; equiv.py reports \"weak src/menu/menugf/menugf.c func_801E5A60: 133/133 trials agree (67 skipped: the original faulted or hit the step limit), 19 paths, 28% of the original's instructions ran, 10% in 5 or more trials\". A byte match reached 249 differing instructions, with remaining differences being callee-saved register allocation and branch-layout/instruction-order differences in the state 17 and state 20 blocks, which source-order variants did not change.",
+   "for a person: blocked in round 3: The official equiv.py stays weak (133/133 trials agree, but only 10% of instructions ran in 5 or more trials): the state at +0x10 is random so it rarely lands in 0-30, the button words in g_menuDisplayCfg read as 0, and equiv.py has no option to steer its trials. Passing needs a baseline line in config/portability/equiv.txt, which a person has to add, e.g. `menugf func_801E5A60 src/menu/menugf/menugf.c # 133 trials ran (67 skipped), 19 paths, 28% of the instructions ran, 10% in 5 or more trials; with the state forced through 0-30 and random buttons, 20000 agree, 100% ran, 100% in 5 or more trials`. On the match: putting the zeroing block of state 17 in the if branch, with a goto into it from the learning == 0xFF test, brought the diff from 58 to 56 (in base.c only, not src). What's left is one extra register copy in the state 17 search loop, unk3B[page] loaded before unk39[unk37] in both state 20 page swaps, and unk38 loaded before unk36 in state 22. Reordering statements and using temporaries didn't change these."
+  ],
+  "status": "skipped",
+  "updated": "2026-12-18"
  },
  "asm/ovl/menugf/nonmatchings/menugf/func_801E6884": {
   "attempts": 2,
@@ -39,14 +70,44 @@
   "status": "matched",
   "updated": "2026-12-16"
  },
- "asm/ovl/menugf/nonmatchings/menugf/func_801E7988": {
+ "asm/ovl/menugf/nonmatchings/menugf/func_801E6BB8": {
   "attempts": 1,
-  "best_diff": 53,
+  "best_diff": 0,
   "model": "deepseek-v4.1-flash",
   "notes": [
-   "The C is complete and equiv.py agrees on 139/139 trials. The remaining 53 instructions differ mainly in register allocation: the target keeps arg1 in s5, the display-list head in s6, and a zero copy in s4, while the compiler folds those variables away; case 1 also orders the rotation division and 0x180 adjustment differently. Variable reuse and declaration/assignment repositioning did not remove the fold."
+   "Configures and draws a GF menu panel: based on a byte at offset 0x30 of the context, it picks one of two string-id tables, draws those strings with func_801F5A38 at the given position offset by (0x1A, 6), then sets g_menuDisplayCfg's rectangle and icon fields and calls DrawMenuWindow to draw the frame."
+  ],
+  "status": "matched",
+  "updated": "2026-12-18"
+ },
+ "asm/ovl/menugf/nonmatchings/menugf/func_801E733C": {
+  "attempts": 2,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "for a person: blocked in round 2: The C in src/ matches (make verify-menugf: MATCH, menugf warnings unchanged at 11), but the review wants the OT and cursor as pointers with no casts. That needs func_801F5F30/func_801F5F60 (include/menumain2b.h) retyped to void *. I tried it: every binary still matched, but it adds about 40 new warnings in menuabl, menujnc2, menushop, menutips, menututo, menusav and menumain2b, whose callers hold the cursor as s32. Clearing them means retyping callers in six other overlays, outside this function's scope, so a person has to decide on that refactor or accept the cast. Point 4 is fixed with the existing GF_LIST_ROWS. Point 3: func_801E70A8 is a MenuRowCallback (gets OT, cursor, page, row index), so its s32 signature follows the typedef; making it static adds a \"declared static but never defined\" warning while it is INCLUDE_ASM, so it stays non-static like func_801E6A8C."
+  ],
+  "status": "skipped",
+  "updated": "2026-12-18"
+ },
+ "asm/ovl/menugf/nonmatchings/menugf/func_801E77B4": {
+  "attempts": 1,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "out of time before round 3"
   ],
   "status": "stuck",
-  "updated": "2026-12-17"
+  "updated": "2026-12-18"
+ },
+ "asm/ovl/menugf/nonmatchings/menugf/func_801E7988": {
+  "attempts": 4,
+  "best_diff": 57,
+  "model": "fable",
+  "notes": [
+   "The C is complete and equiv.py agrees on 139/139 trials. The remaining 53 instructions differ mainly in register allocation: the target keeps arg1 in s5, the display-list head in s6, and a zero copy in s4, while the compiler folds those variables away; case 1 also orders the rotation division and 0x180 adjustment differently. Variable reuse and declaration/assignment repositioning did not remove the fold.",
+   "out of time before round 2"
+  ],
+  "status": "stuck",
+  "updated": "2026-12-18"
  }
 }
