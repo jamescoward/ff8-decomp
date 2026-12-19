@@ -24,6 +24,7 @@ typedef struct {
 
 static void *func_801E750C(void *arg0, void *arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5);
 static void func_801E6254(func_801E6254_arg0 *arg0);
+static s32 func_801E811C(void *arg0, void *arg1, s32 arg2, s32 arg3);
 
 /** @brief Look up value from D_801FA3C8 table by dividing input by 64. */
 u16 func_801E5800(s32 a0) {
@@ -48,11 +49,11 @@ u8 func_801E582C(s32 index) {
  * @param index Status entry index.
  * @return Computed address.
  */
-s32 func_801E5848(s32 index) {
+u8 *func_801E5848(s32 index) {
     MenustsStatusEntry *entry = D_801E9964;
     u8 *coordBase = D_801E99AC;
     entry += index;
-    return (s32)coordBase + entry->xOff;
+    return coordBase + entry->xOff;
 }
 
 /**
@@ -299,7 +300,25 @@ INCLUDE_ASM("asm/ovl/menusts/nonmatchings/menusts", func_801E7B20);
 
 INCLUDE_ASM("asm/ovl/menusts/nonmatchings/menusts", func_801E7D04);
 
-INCLUDE_ASM("asm/ovl/menusts/nonmatchings/menusts", func_801E811C);
+static s32 func_801E811C(void *arg0, void *arg1, s32 arg2, s32 arg3) {
+    MenuDisplayConfig *cfg = &g_menuDisplayCfg;
+    s32 result;
+    s32 textX;
+    s32 textY;
+
+    arg2 += 24;
+    arg3 += 187;
+    textX = arg2 + 26;
+    textY = arg3 + 9;
+    result = func_801F0FEC(arg0, arg1, textX, textY, func_801E5848(8), DIALOG_COLOR_WHITE);
+    cfg->iconType = ICON_SPECIAL;
+    cfg->iconSubType = 0;
+    cfg->windowBackgroundRect.x = arg2;
+    cfg->windowBackgroundRect.w = 158;
+    cfg->windowBackgroundRect.y = arg3;
+    cfg->windowBackgroundRect.h = 28;
+    return result;
+}
 
 INCLUDE_ASM("asm/ovl/menusts/nonmatchings/menusts", func_801E81B8);
 
