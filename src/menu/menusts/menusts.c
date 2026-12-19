@@ -7,6 +7,8 @@
 #include "menumain3.h"
 #include "menusts.h"
 #include "numstr.h"
+#include "party_stats.h"
+#include "render.h"
 #include "gamestate.h"
 #include "kernel.h"
 #include "ui/icon.h"
@@ -24,15 +26,27 @@
 #define FUNC_801E6B84_ICON_TYPE 80
 
 typedef struct {
-    u8 pad00[0x2E];
+    u8 pad00[0x20];
+    /** 0x20 */ MenuParentCtx *unk20;
+    /** 0x24 */ s32 unk24;
+    /** 0x28 */ u8 pad28[2];
+    /** 0x2A */ s16 unk2A;
+    /** 0x2C */ s16 unk2C;
     /** 0x2E */ u16 unk2E[4];
-    u8 pad36[3];
+    /** 0x36 */ u8 unk36;
+    /** 0x37 */ u8 pad37[2];
     /** 0x39 */ u8 unk39;
+    /** 0x3A */ u8 unk3A;
+    /** 0x3B */ s8 unk3B;
+    /** 0x3C */ u8 unk3C;
+    /** 0x3D */ u8 pad3D[4];
+    /** 0x41 */ u8 unk41[8];
 } func_801E6254_arg0;
 
 static void *func_801E750C(void *arg0, void *arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5);
 // Only this file calls this. Declared static, it would warn as used but never defined.
 void func_801E5D28(func_801E6254_arg0 *arg0, s32 arg1, s32 arg2, s32 arg3);
+s32 func_801E62A8(func_801E6254_arg0 *arg0);
 static void func_801E61B0(func_801E6254_arg0 *arg0, s32 arg1, s32 arg2);
 static void func_801E6254(func_801E6254_arg0 *arg0);
 static void *func_801E68A4(void *arg0, void *arg1, s32 arg2, s32 arg3, u8 *arg4);
@@ -528,6 +542,36 @@ void func_801E9178(void) {
     D_801EA28C = minAmmo;
 }
 
-INCLUDE_ASM("asm/ovl/menusts/nonmatchings/menusts", func_801E923C);
+void func_801E923C(MenuParentCtx *arg0) {
+    func_801E6254_arg0 *task;
+    s32 i;
+
+    task = func_801F179C((MenuTickCallback)func_801E62A8, (MenuDrawCallback)func_801E9118);
+    func_801E9178();
+    D_801EA28D = 0;
+    func_801F1D2C(NULL, D_801E9528, D_801E9648);
+    func_801F1D2C(NULL, D_801E9534, D_801E9964);
+    func_801F1D2C(NULL, D_801E9540, D_801E99AC);
+    func_801F0948(0x1000);
+    recalcPartyStats();
+    if (task != NULL) {
+        task->unk20 = arg0;
+        task->unk36 = arg0->charIdx;
+        task->unk24 = 0;
+        task->unk2C = 0;
+        task->unk2A = 0;
+        for (i = 0; i < 4; i++) {
+            task->unk2E[i] = 0;
+        }
+        for (i = 0; i < 8; i++) {
+            task->unk41[i] = 0;
+        }
+        task->unk41[4] = getBitRank(g_gameState.mainData.limitBreaks.angeloCompleted | g_gameState.mainData.limitBreaks.angeloKnown, g_gameState.mainData.party.trickLearning);
+        task->unk3A = g_gameState.mainData.party.trickLearning;
+        task->unk3B = -1;
+        task->unk3C = 0;
+        func_801E62A8(task);
+    }
+}
 
 INCLUDE_ASM("asm/ovl/menusts/nonmatchings/menusts", func_801E936C);

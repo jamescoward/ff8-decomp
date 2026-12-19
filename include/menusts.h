@@ -43,7 +43,11 @@ typedef struct {
 /* Data owned by this unit                                                  */
 /* ======================================================================== */
 
+extern char D_801E9528[];
+extern char D_801E9534[];
+extern char D_801E9540[];
 extern s32 D_801E961C[];
+extern u8 D_801E9648[];
 extern MenustsTableEntry D_801E9604[];
 extern StatusEntry D_801E95CC[];
 extern BattleCharData D_801E9EE4;
@@ -51,5 +55,6 @@ extern MenustsStatusEntry D_801E9964[]; /**< Status table (8-byte entries). */
 extern u8 D_801E99AC[];                 /**< Coordinate/string base data. */
 extern u8 D_801EA284[];
 extern u8 D_801EA28C;
+extern u8 D_801EA28D;
 
 #endif /* MENUSTS_H */
