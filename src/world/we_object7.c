@@ -55,7 +55,48 @@ INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object7", func_800B310C);
 
 INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object7", func_800B33D8);
 
-INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object7", func_800B368C);
+s32 func_800B368C(SVECTOR *arg0, SlotEntry *arg1, s16 arg2) {
+    SVECTOR diff;
+    VECTOR sq;
+    SVECTOR angles;
+    SVECTOR vec;
+    MATRIX mat;
+    s32 rangeSq;
+    s32 i;
+    s32 x;
+    s32 z;
+
+    rangeSq = arg2 * arg2;
+    for (i = 0; i < 5; i++) {
+        diff.vx = arg0[i].vx - arg1->unk1C;
+        diff.vy = arg0[i].vy - arg1->unk1E;
+        diff.vz = arg0[i].vz - arg1->unk20;
+        diff.vy = 0;
+        gte_ldsv(&diff);
+        gte_SQR(0);
+        gte_stlvnl(&sq);
+        if (!(rangeSq < sq.vx + sq.vz)) {
+            return 1;
+        }
+    }
+    vec.vx = arg0[0].vx - arg1->unk1C;
+    vec.vy = arg0[0].vy - arg1->unk1E;
+    vec.vz = arg0[0].vz - arg1->unk20;
+    vec.vy = 0;
+    func_800BE578(&vec, &angles);
+    RotMatrix(&angles, &mat);
+    gte_SetRotMatrix(&mat);
+    x = arg1->unk1C;
+    z = arg1->unk20;
+    gte_ldtr(x, 0, z);
+    vec.vx = 0;
+    vec.vy = 0;
+    vec.vz = arg2;
+    gte_ldv0(&vec);
+    gte_mvmva(1, 0, 0, 0, 0);
+    gte_stsv(&vec);
+    return func_800B3ED0(&arg0[1], &vec) != 0;
+}
 
 /**
  * @brief Update screen-space projection and chained-target pitch/yaw for
