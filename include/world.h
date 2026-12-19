@@ -694,6 +694,10 @@ typedef struct {
     /* 0x1C */ s32 unk1C;
 } KeyframeNode;                      /* 0x20 bytes */
 
+// Sentinel values of KeyframeNode.time
+#define KEYFRAME_NODE_TIME_NEG1 (-1)
+#define KEYFRAME_NODE_TIME_NEG2 (-2)
+
 // Values of KeyframeNode.unk2
 #define KEYFRAME_NODE_UNK2_0 0
 #define KEYFRAME_NODE_UNK2_4 4
