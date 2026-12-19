@@ -168,9 +168,9 @@ typedef struct {
     /* 0x0C */ s16 unkC;
     /* 0x0E */ s16 unkE;
     /* 0x10 */ s16 unk10;
-    /* 0x12 */ u8 pad12[0x16];
-    /* 0x28 */ u8 unk28;
-    /* 0x29 */ u8 pad29[0x17];
+    /* 0x12 */ u8 pad12[2];
+    /* 0x14 */ MATRIX unk14;
+    /* 0x34 */ u8 pad34[0xC];
 } LookupTargetUnk4;
 
 struct D_800E1D58_Struct;

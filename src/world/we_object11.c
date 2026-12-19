@@ -55,6 +55,9 @@ u8 *func_800C0CA4(s32 arg0, func_800C0CA4_arg1 *arg1, u8 *arg2);
 u8 *func_800C0D00(s32 arg0, s32 arg1, u8 *arg2);
 u8 *func_800C1718(s32 arg0, s32 arg1, u8 *arg2);
 void func_800C3278(s32 *arg0, MATRIX *arg1);
+void func_800C3674(SVECTOR *arg0, s32 *arg1, u16 *arg2, s32 arg3);
+void func_800C3714(POLY_FT3 *arg0, D_800E1D58_Struct_unkC *arg1, s32 *arg2, s32 arg3);
+void func_800C3918(POLY_FT4 *arg0, D_800E1D58_Struct_unk10 *arg1, s32 *arg2, s32 arg3);
 
 #define FUNC_800C2C00_ENTRY_TYPE_MASK 0xF0000000
 #define FUNC_800C2C00_ENTRY_TYPE_D 0xD0000000
@@ -111,7 +114,29 @@ void func_800BFCC0(s32 *arg0, MATRIX *arg1) {
     }
     func_800C3278(arg0 + 1, arg1);
 }
-INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object11", func_800BFD10);
+void func_800BFD10(s32 *arg0, MATRIX *arg1, LookupTarget **arg2, s32 arg3) {
+    s32 i;
+    s32 j;
+    s32 offset;
+    u16 ft3Index;
+    u16 ft4Index;
+
+    ft3Index = 0;
+    ft4Index = 0;
+    for (i = 0; i < (*arg2)->unk0.ptr->unk24; i++) {
+        offset = 0;
+        for (j = (*arg2)->unk0.ptr->unk1C[i].unk0; j < (*arg2)->unk0.ptr->unk1C[i].unk0 + (*arg2)->unk0.ptr->unk1C[i].unk2; j++) {
+            SetRotMatrix(&(*arg2)->unk4[(*arg2)->unk0.ptr->unk20[j].unk4].unk14);
+            SetTransMatrix(&(*arg2)->unk4[(*arg2)->unk0.ptr->unk20[j].unk4].unk14);
+            func_800C3674(&(*arg2)->unk0.ptr->unk18[(*arg2)->unk0.ptr->unk20[j].unk0], &D_800DDB80[offset], &D_800E1E58[offset], (*arg2)->unk0.ptr->unk20[j].unk2);
+            offset += (*arg2)->unk0.ptr->unk20[j].unk2;
+        }
+        func_800C3714((POLY_FT3 *)((POLY_G4 *)((*arg2)->unk54 + (*arg2)->unk0.ptr->unk30) + (*arg2)->unk0.ptr->unk34) + ft3Index, &(*arg2)->unk0.ptr->unkC[ft3Index], arg0 + 1, (*arg2)->unk0.ptr->unk1C[i].unk12);
+        ft3Index += (*arg2)->unk0.ptr->unk1C[i].unk12;
+        func_800C3918((POLY_FT4 *)((POLY_FT3 *)((POLY_G4 *)((*arg2)->unk54 + (*arg2)->unk0.ptr->unk30) + (*arg2)->unk0.ptr->unk34) + (*arg2)->unk0.ptr->unk38) + ft4Index, &(*arg2)->unk0.ptr->unk10[ft4Index], arg0 + 1, (*arg2)->unk0.ptr->unk1C[i].unk16);
+        ft4Index += (*arg2)->unk0.ptr->unk1C[i].unk16;
+    }
+}
 void func_800BFFEC(void) {
     s32 i;
 
@@ -350,7 +375,7 @@ u8 *func_800C22B0(s32 arg0, u32 arg1) {
         break;
     case 0x1E:
         obj = D_800DDB00[arg0];
-        ret = &obj->unk4[obj->unk71 + 1].unk28;
+        ret = (u8 *)obj->unk4[obj->unk71 + 1].unk14.t;
         break;
     case 0x1F:
         ret = &D_800DDB00[arg0]->unk30;
