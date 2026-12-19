@@ -45,6 +45,7 @@
 #define MSG_CTRL_03_UNK_30 0x30
 #define MSG_CTRL_03_UNK_34 0x34
 #define MSG_CTRL_03_UNK_40 0x40
+#define FUNC_801EA904_ICON 82
 
 extern u8 g_chocoboWorldChanged;
 extern u8 D_801EC300;
@@ -451,6 +452,10 @@ static D_801EBD5C_Entry *func_801E7B40(s32 a0);
 static void func_801E7BE8(func_801E7BE8_arg0 *arg0);
 static void func_801EB890(void);
 static void func_801EB6B4(void);
+static void *func_801EA904(SaveMenuCtx *arg0, void *arg1, void *arg2, s32 arg3, s32 arg4);
+// Only this file calls these. Declared static, they would warn as used but never defined while their bodies are INCLUDE_ASM.
+void *func_801EA4E0(SaveMenuCtx *, void *, void *, s32, s32);
+void *func_801EA640(SaveMenuCtx *, void *, void *, s32, s32);
 static s32 func_801EB334(s32 a0);
 static void func_801EB1AC(s32 arg0, u8 *arg1, s32 arg2);
 static s32 func_801EB270(u8 arg0, s32 arg1);
@@ -4568,7 +4573,17 @@ INCLUDE_ASM("asm/ovl/menusav/nonmatchings/menusav", func_801EA4E0); /* 0x160 */
 
 INCLUDE_ASM("asm/ovl/menusav/nonmatchings/menusav", func_801EA640); /* 0x2C4 */
 
-INCLUDE_ASM("asm/ovl/menusav/nonmatchings/menusav", func_801EA904); /* 0xA8 */
+static void *func_801EA904(SaveMenuCtx *arg0, void *arg1, void *arg2, s32 arg3, s32 arg4) {
+    arg2 = func_801EA640(arg0, arg1, arg2, arg3, arg4);
+    arg2 = func_801EA4E0(arg0, arg1, arg2, arg3, arg4);
+    g_menuDisplayCfg.iconType = FUNC_801EA904_ICON;
+    g_menuDisplayCfg.iconSubType = 0;
+    g_menuDisplayCfg.windowBackgroundRect.x = arg3;
+    g_menuDisplayCfg.windowBackgroundRect.y = arg4;
+    // Width and height are written as one 32-bit store; separate s16 stores don't match.
+    *(s32 *)&g_menuDisplayCfg.windowBackgroundRect.w = 78 << 16 | 236;
+    return DrawMenuWindow(arg1, arg2, ONE, g_menuTint[MENU_TINT_NORMAL]);
+}
 
 INCLUDE_ASM("asm/ovl/menusav/nonmatchings/menusav", func_801EA9AC); /* 0x37C */
 
