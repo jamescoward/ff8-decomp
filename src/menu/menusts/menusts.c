@@ -21,6 +21,7 @@
 #include "psxsdk/libetc.h"
 
 #define D_801E9604_END 0xFF
+#define D_801E95A8_END 0xFF
 #define SHOT_COUNT 8
 #define FUNC_801E68A4_WINDOW_W 324
 #define FUNC_801E68A4_WINDOW_H 26
@@ -439,7 +440,53 @@ INCLUDE_ASM("asm/ovl/menusts/nonmatchings/menusts", func_801E6C68);
 
 INCLUDE_ASM("asm/ovl/menusts/nonmatchings/menusts", func_801E6EA0);
 
-INCLUDE_ASM("asm/ovl/menusts/nonmatchings/menusts", func_801E709C);
+void *func_801E709C(void *displayList, void *ot, s32 x, s32 y, s32 mode) {
+    u8 strBuf[16];
+    StatusEntry *entry = D_801E95A8;
+    s32 i = 0;
+    s32 digitBase = g_numberFormat.digits[0];
+    s32 drawn;
+    MenuDisplayConfig *cfgPtr;
+    u8 *bgBuf;
+
+    cfgPtr = &g_menuDisplayCfg;
+    bgBuf = func_801F6AFC(20);
+    drawn = i; // copying i (still 0) instead of writing 0 is needed for the match
+
+    // An indexed for loop over D_801E95A8 doesn't match, in any form tried.
+    while (1) {
+        if (entry->statusId == D_801E95A8_END) {
+            break;
+        }
+        if ((D_801E9EE4.atkElements >> i) & 1) {
+            ot = drawIcon(displayList, ot, entry->statusId, x + 10, y + 14, g_menuTint[MENU_TINT_NORMAL]);
+            intToDecStringShort(D_801E9EE4.atkElementPercent, strBuf, digitBase);
+            replaceLeadingZeros(&strBuf[2], 2, digitBase, *getMenuString(11));
+            ot = func_8002C56C(displayList, ot, x + 90, y + 18, &strBuf[2], 7);
+            ot = func_8002C56C(displayList, ot, x + 114, y + 19, bgBuf, 7);
+            drawn = 1;
+            break;
+        }
+        i++;
+        entry++;
+    }
+
+    if (drawn != 0) {
+        if (GetGameVersion() == VERSION_SPAIN) {
+            cfgPtr->iconType = 254;
+        } else {
+            cfgPtr->iconType = 210;
+        }
+        cfgPtr->iconSubType = 0;
+        cfgPtr->windowBackgroundRect.x = x;
+        cfgPtr->windowBackgroundRect.y = y;
+        cfgPtr->windowBackgroundRect.w = 130;
+        cfgPtr->windowBackgroundRect.h = 40;
+        ot = DrawMenuWindow(displayList, ot, mode, g_menuTint[MENU_TINT_NORMAL]);
+    }
+
+    return ot;
+}
 
 /** @brief Build status bitfield from character data flags. */
 s32 func_801E7278(BattleCharData *cd) {

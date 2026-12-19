@@ -49,6 +49,7 @@ extern char D_801E9540[];
 extern s32 D_801E961C[];
 extern u8 D_801E9648[];
 extern MenustsTableEntry D_801E9604[];
+extern StatusEntry D_801E95A8[];
 extern StatusEntry D_801E95CC[];
 extern BattleCharData D_801E9EE4;
 extern BattleCharData D_801EA0B4;
