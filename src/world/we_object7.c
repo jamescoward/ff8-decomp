@@ -900,7 +900,46 @@ void func_800B73A4(ActorRecord *arg0) {
     arg0->flag1E = -arg0->flag1E;
 }
 
-INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object7", func_800B7530);
+void func_800B7530(ActorRecord *arg0) {
+    TrackEntry *entry;
+    s32 bestUnk20;
+    TrackEntry *best;
+    s32 bestUnk28;
+    s32 winningUnk28;
+    s32 i;
+    s32 zero; // the store needs the zero in a register for the match
+
+    // All four loops walk a pointer instead of indexing arg0->unk18, because no indexed form matches.
+    bestUnk20 = 0;
+    bestUnk28 = 0;
+    best = arg0->unk18;
+    for (i = 0, entry = arg0->unk18; i < arg0->unk02; i++, entry++) {
+        if (bestUnk28 < entry->unk28) {
+            bestUnk28 = entry->unk28;
+            bestUnk20 = entry->unk20;
+            best = entry;
+        } else if (bestUnk28 == entry->unk28 && bestUnk20 < entry->unk20) {
+            bestUnk20 = entry->unk20;
+            best = entry;
+        }
+    }
+
+    winningUnk28 = best->unk28;
+    for (i = 0, zero = 0, entry = arg0->unk18; i < arg0->unk02; i++, entry++) {
+        entry->unk28 = winningUnk28;
+        entry->unk20 = zero;
+    }
+
+    for (i = 0, entry = arg0->unk18; i < arg0->unk02; i++, entry++) {
+        entry->unk20 += func_800B7080(arg0 - D_800DD6A8, i);
+        func_800AEB58(entry, arg0);
+    }
+
+    for (i = 0, entry = arg0->unk18; i < arg0->unk02; i++, entry++) {
+        entry->unk2A = entry->unk28;
+        entry->unk24 = entry->unk20;
+    }
+}
 
 #ifdef NON_MATCHING
 void func_800B76F8(void) {
