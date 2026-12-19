@@ -1987,6 +1987,16 @@
   "status": "matched",
   "updated": "2026-12-05"
  },
+ "asm/ovl/battle/nonmatchings/bc_object14/func_800C6F88": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Builds the 3x3 rotation matrix part of a MATRIX for the given angle around the given VECTOR axis, using rsin/rcos and fixed point scaling by 1/4096."
+  ],
+  "status": "matched",
+  "updated": "2026-12-19"
+ },
  "asm/ovl/battle/nonmatchings/bc_object14/func_800C7134": {
   "attempts": 1,
   "best_diff": 0,
@@ -1996,6 +2006,16 @@
   ],
   "status": "matched",
   "updated": "2026-12-03"
+ },
+ "asm/ovl/battle/nonmatchings/bc_object14/func_800C71D8": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Evaluates a fixed-point weighted curve from count input vectors, first scaling each by successive powers of the 12-bit factor and then accumulating the results with successive powers of its complement into an SVECTOR output. Callers pass a fixed-point interpolation factor and a buffer of weighted control points."
+  ],
+  "status": "matched",
+  "updated": "2026-12-19"
  },
  "asm/ovl/battle/nonmatchings/bc_object15/func_800C7354": {
   "attempts": 0,
@@ -2051,6 +2071,16 @@
   "model": "fable",
   "notes": [
    "A per-frame callback for an entry that func_800C8A78 registers. While the entry's counter at 0x0C is zero or less it draws a BattleEffectPrim (dispatch list 5, flags 0xF3) through func_800CBC68, and on every call it draws frame \"counter\" of sprite animation 31 through func_800C9E10 at the entry's position offset along its scale vector. Unless D_800EEC5C bit 0 is set it then increments the counter and returns 2 once it passes 3, otherwise 0."
+  ],
+  "status": "matched",
+  "updated": "2026-12-19"
+ },
+ "asm/ovl/battle/nonmatchings/bc_object15/func_800C8A78": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "If the battle state flag is set it returns 0. Otherwise, when the slot pointer at arg0 offset 0x18 is non-NULL, it allocates a callback entry from D_800FB408 using func_800C87C8, clears its 0xC field, copies the SVECTOR at arg0 offset 0x10, stores the slot's 0x0E field, and fills fields 0x1A, 0x1C, and 0x20 with values derived from three rand() calls and bytes of arg0 offset 0x1C, then returns 2."
   ],
   "status": "matched",
   "updated": "2026-12-19"
@@ -2156,6 +2186,16 @@
   ],
   "status": "matched",
   "updated": "2026-12-03"
+ },
+ "asm/ovl/battle/nonmatchings/bc_object15/func_800C94EC": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Computes an offset and angle from the battle effect slot and the selected entry of the D_800EC93C table, sets up the GTE matrix, emits one sprite animation frame through func_800C9E10, and returns either the frame argument or a frame/status result depending on the battle state and the prim's next-offset field."
+  ],
+  "status": "matched",
+  "updated": "2026-12-19"
  },
  "asm/ovl/battle/nonmatchings/bc_object15/func_800C9628": {
   "attempts": 1,
@@ -2370,6 +2410,16 @@
   "status": "matched",
   "updated": "2026-12-03"
  },
+ "asm/ovl/battle/nonmatchings/bc_object16/func_800CCB54": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Looks up the ParticleEntry indexed by arg0->sizeY in D_800FA5F8 and, if its sizeXVel is non-negative, copies the 8-byte vectors between arg0's position and angle/size fields, builds a sprite primitive with animation 4 and a colour derived from arg0->delay, and links it into the battle ordering table. Unless battle state bit 0x1 is set, it increments arg0->frame and returns 2 when the frame exceeds 30 minus delay, otherwise 0."
+  ],
+  "status": "matched",
+  "updated": "2026-12-19"
+ },
  "asm/ovl/battle/nonmatchings/bc_object16/func_800CD1C0": {
   "attempts": 1,
   "best_diff": 0,
@@ -2408,6 +2458,26 @@
   ],
   "status": "matched",
   "updated": "2026-12-05"
+ },
+ "asm/ovl/battle/nonmatchings/bc_object16/func_800CE918": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Checks the battle state flag and returns early when set; on frame 0 it computes a battle slot midpoint via func_800C6DEC into its SVECTOR and calls func_800C4920 with 19 and 20. For frames 1 through 25 it allocates a particle task with func_800CE82C, sets its frame to 0, fills its position from func_800B3960 using random values derived from the slot mesh skeleton's joint count, sets its X size randomly to 2560-3711, then increments the frame and returns 2 once the new frame exceeds 26."
+  ],
+  "status": "matched",
+  "updated": "2026-12-19"
+ },
+ "asm/ovl/battle/nonmatchings/bc_object16/func_800CEA7C": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "When the battle state is not frozen, this per-frame task resets its target motion on frame 0, spawns a battle sprite particle with a randomly chosen id, offset and doubled scale during frames 1 through 25, then increments its frame counter and returns 2 once the new frame count exceeds 26."
+  ],
+  "status": "matched",
+  "updated": "2026-12-19"
  },
  "asm/ovl/battle/nonmatchings/bc_object16/func_800CED0C": {
   "attempts": 1,
