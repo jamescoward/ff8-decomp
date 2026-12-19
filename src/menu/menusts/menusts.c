@@ -16,6 +16,8 @@
 
 #define D_801E9604_END 0xFF
 #define SHOT_COUNT 8
+#define FUNC_801E68A4_WINDOW_W 324
+#define FUNC_801E68A4_WINDOW_H 26
 #define FUNC_801E6B84_ROW_COUNT 16
 #define FUNC_801E6B84_WINDOW_W 336
 #define FUNC_801E6B84_WINDOW_H 119
@@ -33,6 +35,7 @@ static void *func_801E750C(void *arg0, void *arg1, s32 arg2, s32 arg3, s32 arg4,
 void func_801E5D28(func_801E6254_arg0 *arg0, s32 arg1, s32 arg2, s32 arg3);
 static void func_801E61B0(func_801E6254_arg0 *arg0, s32 arg1, s32 arg2);
 static void func_801E6254(func_801E6254_arg0 *arg0);
+static void *func_801E68A4(void *arg0, void *arg1, s32 arg2, s32 arg3, u8 *arg4);
 static s32 func_801E811C(void *arg0, void *arg1, s32 arg2, s32 arg3);
 // Only this file calls this. Declared static, it would warn as used but never defined.
 void *func_801E69E4(func_801E6254_arg0 *arg0, void *arg1, void *arg2, s32 arg3, s32 arg4, s32 arg5);
@@ -142,7 +145,28 @@ static void func_801E6254(func_801E6254_arg0 *arg0) {
 
 INCLUDE_ASM("asm/ovl/menusts/nonmatchings/menusts", func_801E62A8);
 
-INCLUDE_ASM("asm/ovl/menusts/nonmatchings/menusts", func_801E68A4);
+static void *func_801E68A4(void *arg0, void *arg1, s32 arg2, s32 arg3, u8 *arg4) {
+    MenuDisplayConfig *cfg = &g_menuDisplayCfg;
+    u8 buf[128];
+    void *result = arg1;
+    s32 x;
+    s32 y;
+
+    if (arg4 != NULL) {
+        x = arg2 + 10;
+        y = arg3 + 9;
+        decodeMessage(arg4, buf, -1);
+        // func_801F0FEC returns the display list pointer as u32, and giving it its pointer type breaks menumain's match
+        result = (void *)func_801F0FEC(arg0, result, x, y, buf, 7);
+    }
+    cfg->iconType = ICON_HELP;
+    cfg->iconSubType = 0;
+    cfg->windowBackgroundRect.x = arg2;
+    cfg->windowBackgroundRect.w = FUNC_801E68A4_WINDOW_W;
+    cfg->windowBackgroundRect.y = arg3;
+    cfg->windowBackgroundRect.h = FUNC_801E68A4_WINDOW_H;
+    return DrawMenuWindow(arg0, result, ONE, g_menuTint[MENU_TINT_NORMAL]);
+}
 
 /**
  * @brief Configure and draw a status menu panel border.
