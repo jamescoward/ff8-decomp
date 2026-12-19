@@ -1067,13 +1067,16 @@
   "updated": "2026-12-17"
  },
  "asm/ovl/battle/nonmatchings/bc_object12/func_800BF308": {
-  "attempts": 1,
-  "model": "deepseek-v4.1-flash",
+  "attempts": 4,
+  "best_diff": 0,
+  "model": "opus",
   "notes": [
-   "out of time before round 3"
+   "out of time before round 3",
+   "none",
+   "Not stuck. The earlier base.c only failed to compile because D_800F16A0 and D_800F16A1 were declared as externs inside bc_object11.c; moving them into bc_object11.h made it match."
   ],
   "status": "stuck",
-  "updated": "2026-12-17"
+  "updated": "2026-12-18"
  },
  "asm/ovl/battle/nonmatchings/bc_object12/func_800BF444": {
   "attempts": 4,
@@ -2384,12 +2387,15 @@
   "updated": "2026-11-30"
  },
  "asm/ovl/battle/nonmatchings/bc_object16/func_800CF2D0": {
-  "attempts": 0,
+  "attempts": 1,
+  "best_diff": 10,
+  "model": "deepseek-v4.1-flash",
   "notes": [
-   "Reads or writes the scratchpad through $gp. Battle threads point $gp at 0x1F800390 (see func_800D05D0), so these are register-relative scratchpad accesses that plain C can't produce without inline asm or register pinning."
+   "Reads or writes the scratchpad through $gp. Battle threads point $gp at 0x1F800390 (see func_800D05D0), so these are register-relative scratchpad accesses that plain C can't produce without inline asm or register pinning.",
+   "Initializes a 12-byte DR_AREA packet with the two scratchpad words at offsets 0x8 and 0xC, links it into the ordering table at arg0, and returns the pointer just after that packet."
   ],
-  "status": "skipped",
-  "updated": "2026-11-28"
+  "status": "nonmatching",
+  "updated": "2026-12-18"
  },
  "asm/ovl/battle/nonmatchings/bc_object16/func_800CF300": {
   "attempts": 0,
@@ -2431,12 +2437,15 @@
   "updated": "2026-12-04"
  },
  "asm/ovl/battle/nonmatchings/bc_object16/func_800CF4D4": {
-  "attempts": 0,
+  "attempts": 1,
+  "best_diff": 16,
+  "model": "deepseek-v4.1-flash",
   "notes": [
-   "Reads or writes the scratchpad through $gp. Battle threads point $gp at 0x1F800390 (see func_800D05D0), so these are register-relative scratchpad accesses that plain C can't produce without inline asm or register pinning."
+   "Reads or writes the scratchpad through $gp. Battle threads point $gp at 0x1F800390 (see func_800D05D0), so these are register-relative scratchpad accesses that plain C can't produce without inline asm or register pinning.",
+   "Builds a 32-bit value combining 0x64000000 with arg0 in the lower three byte positions and stores it at the start of the scratchpad through getScratchAddr(0xE4); callers pass 0x1000."
   ],
-  "status": "skipped",
-  "updated": "2026-11-28"
+  "status": "nonmatching",
+  "updated": "2026-12-18"
  },
  "asm/ovl/battle/nonmatchings/bc_object16/func_800CF4F4": {
   "attempts": 1,
@@ -2760,14 +2769,15 @@
   "updated": "2026-12-17"
  },
  "asm/ovl/battle/nonmatchings/bc_object17/func_800D261C": {
-  "attempts": 1,
-  "best_diff": 8,
+  "attempts": 2,
+  "best_diff": 13,
   "model": "deepseek-v4.1-flash",
   "notes": [
-   "The first 0x7C of the function is byte-identical and the tail's operation tree is right; the last 9 instructions only differ in register choice. The target keeps green in v0, the 0x38000000 constant in v1 and blue<<16 in a0, while every C form I tried puts the constant in a0 (loaded/allocated first)"
+   "The first 0x7C of the function is byte-identical and the tail's operation tree is right; the last 9 instructions only differ in register choice. The target keeps green in v0, the 0x38000000 constant in v1 and blue<<16 in a0, while every C form I tried puts the constant in a0 (loaded/allocated first)",
+   "Selects one of four 32-bit values from arg0 using bits 0x2, 0x4 and 0x8 of arg1, returning it unchanged when arg2 is 0x80; otherwise it multiplies the low three bytes by arg2, shifts each right by 7, and packs them into a word with 0x38 in the top byte."
   ],
-  "status": "stuck",
-  "updated": "2026-12-03"
+  "status": "nonmatching",
+  "updated": "2026-12-18"
  },
  "asm/ovl/battle/nonmatchings/bc_object17/func_800D26C4": {
   "attempts": 1,
@@ -3315,6 +3325,16 @@
   "status": "nonmatching",
   "updated": "2026-12-05"
  },
+ "asm/ovl/battle/nonmatchings/bc_object19/func_800D72C8": {
+  "attempts": 1,
+  "best_diff": 696,
+  "model": "opus",
+  "notes": [
+   "for a person: blocked in round 3: gp_scratch function, so the C is in the guarded NON_MATCHING form and the normal build matches. equiv.py agrees in every trial but stays weak (\"300/300 trials agree (100 started with 7 compared globals set), 13 paths, 17% of the original's instructions ran, 15% in 5 or more trials\"; 200000 trials: 143 paths, 49%/46%, all agree) because the 44-case switch on D_801032A0+0x00 is only seeded at its bound (43/44/45). Clearing it needs a person to add the function to config/portability/equiv.txt with these numbers (or extend equiv.py to seed jump-table switch values), both outside what I may change."
+  ],
+  "status": "skipped",
+  "updated": "2026-12-18"
+ },
  "asm/ovl/battle/nonmatchings/bc_object19/func_800D85B4": {
   "attempts": 0,
   "model": "deepseek-v4.1-flash",
@@ -3335,12 +3355,15 @@
   "updated": "2026-12-17"
  },
  "asm/ovl/battle/nonmatchings/bc_object19/func_800D87B8": {
-  "attempts": 0,
+  "attempts": 1,
+  "best_diff": 6,
+  "model": "deepseek-v4.1-flash",
   "notes": [
-   "Reads or writes the scratchpad through $gp. Battle threads point $gp at 0x1F800390 (see func_800D05D0), so these are register-relative scratchpad accesses that plain C can't produce without inline asm or register pinning."
+   "Reads or writes the scratchpad through $gp. Battle threads point $gp at 0x1F800390 (see func_800D05D0), so these are register-relative scratchpad accesses that plain C can't produce without inline asm or register pinning.",
+   "It zeroes scratchpad halfword 0x46 and sets halfword 0x44 to 0x4F, then calls func_800CEDF8 with the pointer arguments it received and the two scratchpad halfwords at offsets 0x34 and 0x36 as coordinates, returning that call's result."
   ],
-  "status": "skipped",
-  "updated": "2026-11-28"
+  "status": "nonmatching",
+  "updated": "2026-12-18"
  },
  "asm/ovl/battle/nonmatchings/bc_object19/func_800D87E8": {
   "attempts": 1,
@@ -3438,6 +3461,15 @@
   ],
   "status": "matched",
   "updated": "2026-12-03"
+ },
+ "asm/ovl/battle/nonmatchings/bc_object20/func_800D90B4": {
+  "attempts": 1,
+  "model": "opus",
+  "notes": [
+   "for a person: blocked in round 3: The C is complete in the guarded NON_MATCHING form. make verify-battle matches, NON_MATCHING=1 builds, and equiv.py agrees on every trial, but it reports weak evidence: \"weak src/battle/bc_object20.c func_800D90B4: 300/300 trials agree (100 started with 11 compared globals set), 18 paths, 40% of the original's instructions ran, 19% in 5 or more trials\". Coverage is counted over the original's instructions, and the 27-case jump table on D_801032A0.unk14 and the paths that depend on callee returns are out of reach of random states, so no change to the C can lift it. Passing needs a person to add a baseline line to config/portability/equiv.txt (four other bc_object20 functions are already there), and I may not touch config/. Longer runs (--trials 3000, seeds 1 and 2) agreed in 4499 of 4500 trials with 66% of the instructions run. The one difference is func_800D3E58's third argument (original 0x43503219, C 0x3219). It is func_800DB280's return value, and that function ends with `andi $v0,$s4,0xFFFF`, so it always returns a zero-extended u16. The difference comes only from equiv.py's random 32-bit return value, so it is a false positive."
+  ],
+  "status": "skipped",
+  "updated": "2026-12-18"
  },
  "asm/ovl/battle/nonmatchings/bc_object20/func_800DA3C0": {
   "attempts": 1,
@@ -3561,6 +3593,25 @@
   ],
   "status": "nonmatching",
   "updated": "2026-12-10"
+ },
+ "asm/ovl/battle/nonmatchings/bc_object20/func_800DB280": {
+  "attempts": 2,
+  "hint_rounds": [
+   {
+    "best_after": null,
+    "best_before": null,
+    "date": "2026-12-18",
+    "status": "nonmatching"
+   }
+  ],
+  "model": "opus",
+  "notes": [
+   "for a person: blocked in round 2: equiv.py finds no difference, but at its default 200 trials it reports `weak` (53% of instructions ran in 5 or more trials, the floor is 80%). Changing the C can't fix that, because the score counts the original's instructions, and random states rarely reach its state-machine and input paths (behind values read through pointers and scratchpad halfwords). About half the trials are also skipped because the original faults on a random pointer. With more trials it passes: `--trials 2000 --seed 1000` gave 1987/1987 agree, 87% of instructions ran and 74% in 5 or more trials (still weak); `--trials 20000 --seed 50000` gave `ok`, 20062/20062 agree, 2267 paths, 98% ran and 87% in 5 or more trials. A person has to decide whether to add this function to config/portability/equiv.txt with its 200-trial numbers, and I can't touch config/. `make verify-battle` reports MATCH, and last round `make build-battle NON_MATCHING=1` compiled and linked.",
+   "equiv.txt now accepts its weak evidence (20000 trials all agree), so it can go in as a NON_MATCHING block",
+   "It handles one frame of the current D_80103248 entry, picked by D_80103238[0]. It chooses the valid target mask from D_80103160/D_80103162 and runs a state machine in entry->unk00: a fade-in counter in unk2A, then reading the scratchpad bit fields at 0x10/0x12/0x14 to move the selection between bits, either by bit shifts or by walking the neighbour records of func_800DA61C, and to switch between the 0x07 and 0x78 groups. It then passes the result to func_800DB140, draws the chosen entries' labels with func_800D0760/func_800D0844, and sets D_80103338 to a name string for the selection."
+  ],
+  "status": "nonmatching",
+  "updated": "2026-12-18"
  },
  "asm/ovl/battle/nonmatchings/bc_object20/func_800DBCBC": {
   "attempts": 1,
@@ -3811,13 +3862,15 @@
   "updated": "2026-12-18"
  },
  "asm/ovl/battle/nonmatchings/bc_object21/func_800DE8EC": {
-  "attempts": 1,
+  "attempts": 2,
+  "best_diff": 13,
   "model": "deepseek-v4.1-flash",
   "notes": [
-   "out of time before round 3"
+   "out of time before round 3",
+   "The remaining 13 instructions differ mostly in register allocation: the target strength-reduces the outer row access to a second pointer increment while the compiler emits an offset from the base pointer, and it schedules the mask and zero-initialization moves one slot differently. The C has the same control flow, calls, stores and return behavior; equiv.py reports 139/139 trials agree with 124 paths."
   ],
   "status": "stuck",
-  "updated": "2026-12-17"
+  "updated": "2026-12-19"
  },
  "asm/ovl/battle/nonmatchings/bc_object21/func_800DEAA4": {
   "attempts": 1,
@@ -4018,14 +4071,15 @@
   "updated": "2026-12-16"
  },
  "asm/ovl/battle/nonmatchings/bc_object22/func_800E116C": {
-  "attempts": 2,
-  "best_diff": 18,
+  "attempts": 3,
+  "best_diff": 25,
   "model": "deepseek-v4.1-flash",
   "notes": [
-   "out of time before round 2"
+   "out of time before round 2",
+   "Sets up two selection tables and the command state at D_801032A0 from the selected character's data, clears fields in that state, then calls a display routine and registers two callbacks before invoking the first callback."
   ],
-  "status": "stuck",
-  "updated": "2026-12-04"
+  "status": "nonmatching",
+  "updated": "2026-12-18"
  },
  "asm/ovl/battle/nonmatchings/bc_object22/func_800E1218": {
   "attempts": 1,
@@ -4317,14 +4371,15 @@
   "updated": "2026-12-16"
  },
  "asm/ovl/battle/nonmatchings/bc_object9/func_800B3650": {
-  "attempts": 2,
+  "attempts": 3,
   "best_diff": 16,
   "model": "deepseek-v4.1-flash",
   "notes": [
-   "The target loads all eight matrix words into $t0..$t7 first and only then issues the eight ctc2, while the SDK macros gte_SetRotMatrix/gte_SetTransMatrix in include/psxsdk/libgte.h load and store in a fixed 5-load/5-ctc2/3-load/3-ctc2 order using $12..$14, so exactly the 18 instruction body differs "
+   "The target loads all eight matrix words into $t0..$t7 first and only then issues the eight ctc2, while the SDK macros gte_SetRotMatrix/gte_SetTransMatrix in include/psxsdk/libgte.h load and store in a fixed 5-load/5-ctc2/3-load/3-ctc2 order using $12..$14, so exactly the 18 instruction body differs ",
+   "Copies the eight 32-bit words of a MATRIX into the GTE's rotation-matrix and translation-vector control registers. Callers use it to install a model or slot pose matrix before projecting geometry through the GTE."
   ],
-  "status": "stuck",
-  "updated": "2026-12-03"
+  "status": "nonmatching",
+  "updated": "2026-12-18"
  },
  "asm/ovl/battle/nonmatchings/bc_object9/func_800B36E8": {
   "attempts": 1,
