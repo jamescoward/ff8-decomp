@@ -1,6 +1,7 @@
 #include "common.h"
 #include "battle.h"
 #include "battle/bc_object16.h"
+#include "psxsdk/libc.h"
 #include "psxsdk/libetc.h"
 #include "psxsdk/libgte.h"
 #include "psxsdk/inline_c.h"
@@ -62,6 +63,7 @@ extern u32 *D_80102C5C;
 #define FUNC_800CA078_SCREEN_WIDTH 320
 #define FUNC_800CA078_SCREEN_HEIGHT 216
 
+static s32 func_800CBFA8(ParticleEntry *arg0);
 static s32 func_800CC360(ParticleEntry *p);
 static s32 func_800CD1C0(ParticleEntry *p);
 static s32 func_800CDB94(ParticleEntry *p);
@@ -1232,7 +1234,82 @@ s32 func_800CBEAC(ParticleEntry *arg0) {
     return ret;
 }
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object16", func_800CBFA8);
+static s32 func_800CBFA8(ParticleEntry *arg0) {
+    SVECTOR pos;
+    SVECTOR rot;
+    MATRIX m;
+    BattleSpritePrim *prim;
+    ParticleEntry *entry;
+    void *head;
+    s32 i;
+
+    if (arg0->delay > 0) {
+        if (D_800EEC5C & BATTLE_STATE_UNK001) {
+            return 0;
+        }
+        arg0->delay--;
+        return 0;
+    }
+
+    pos.vx = 0;
+    pos.vy = 0;
+    pos.vz = -arg0->sizeY;
+    rot.vx = 0;
+    rot.vy = arg0->angle;
+    rot.vz = 0;
+    RotMatrix(&rot, &m);
+    ApplyMatrixSV(&m, &pos, &pos);
+    pos.vx += arg0->posX;
+    pos.vy += arg0->posY;
+    pos.vz += arg0->posZ;
+    func_800C96E4(&pos, arg0->sizeX, -(arg0->sizeX >> 3));
+    prim = func_800B3698(sizeof(BattleSpritePrim));
+    prim->anim = func_800C94B8(5);
+    prim->frame = arg0->sizeYVel;
+    prim->flags = 0;
+    // D_800FA5F0 stays an s32 because other battle code adds byte counts to it and subtracts it from an address.
+    head = func_800C9E10(prim, D_800FA5E8->ot, 2, (void *)D_800FA5F0);
+    D_800FA5F0 = (s32)head;
+    func_800B36B8(sizeof(BattleSpritePrim));
+
+    if (D_800EEC5C & BATTLE_STATE_UNK001) {
+        return 0;
+    }
+
+    if (arg0->frame > 0 && arg0->frame < 13) {
+        for (i = 0; i < 3; i++) {
+            entry = func_800B2A84(D_800FB408, func_800CBEAC);
+            if (entry != NULL) {
+                entry->frame = rand() % 3 + 4;
+                // posX, posY and posZ are written as the vx, vy and vz of an SVECTOR; its pad lands on cmdWord, which is set below.
+                *(SVECTOR *)&entry->posX = pos;
+                entry->posX += 30 - rand() % 60;
+                entry->posY += 30 - rand() % 60;
+                entry->posZ += 30 - rand() % 60;
+                // cmdWord is unsigned but is shifted as a signed value.
+                entry->cmdWord = (s16)arg0->cmdWord >> 2;
+                entry->sizeX = rand() % 800 + 2112;
+            }
+        }
+    }
+
+    arg0->posY += arg0->cmdWord;
+    arg0->cmdWord += (s16)arg0->cmdWord >> 5;
+    arg0->angle += arg0->angVel;
+    arg0->sizeY += arg0->sizeY >> 6;
+    // frame is unsigned but is compared as a signed value.
+    if ((s16)arg0->frame >= 12) {
+        arg0->sizeYVel++;
+    }
+    if (arg0->sizeYVel >= 10) {
+        arg0->sizeYVel = 0;
+    }
+    arg0->frame++;
+    if ((s16)arg0->frame > 18) {
+        return 2;
+    }
+    return 0;
+}
 
 static s32 func_800CC360(ParticleEntry *p) {
     SVECTOR rot;
