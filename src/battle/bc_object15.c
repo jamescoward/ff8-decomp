@@ -161,6 +161,8 @@ typedef struct {
     /** 0x18 */ u16 unk18;
     /** 0x1A */ u16 unk1A;
     /** 0x1C */ s16 unk1C;
+    /** 0x1E */ u8 pad1E[2];
+    /** 0x20 */ s16 unk20;
 } func_800C8528_arg0;
 
 static s32 func_800C8528(func_800C8528_arg0 *arg0);
@@ -168,6 +170,8 @@ static s32 func_800C8528(func_800C8528_arg0 *arg0);
 #define FUNC_800C8528_UNK_2 2
 #define FUNC_800C8528_UNK_4 4
 #define FUNC_800C8528_UNK_8 8
+
+#define FUNC_800C87C8_UNK_4 4
 
 #define FUNC_800C8E54_FLAG_8000 0x8000
 #define FUNC_800C8D0C_UNK2_FLAG_80 0x80
@@ -323,7 +327,80 @@ s32 func_800C86B4(func_800C9180_entry *arg0) {
     return 2;
 }
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object15", func_800C87C8); /* 0x2B0 */
+static s32 func_800C87C8(func_800C8528_arg0 *arg0) {
+    SVECTOR rot;
+    MATRIX m;
+    VECTOR scale;
+    BattleEffectPrim *prim;
+    BattleSpritePrim *sprite;
+    s16 scaleValue;
+    s32 size;
+    u32 *color;
+
+    scaleValue = arg0->unk1C;
+    scale.vy = scaleValue;
+    scale.vx = scaleValue;
+    scale.vz = arg0->unk20;
+    if (arg0->unkC <= 0) {
+        rot.vx = 0;
+        rot.vy = arg0->unk18;
+        rot.vz = arg0->unk1A;
+        RotMatrix(&rot, &m);
+        m.t[0] = arg0->unk10.vx;
+        m.t[1] = arg0->unk10.vy;
+        m.t[2] = arg0->unk10.vz;
+        ScaleMatrix(&m, &scale);
+        scale.vx = 0;
+        scale.vy = 0;
+        scale.vz = -ONE;
+        ApplyMatrixLV(&m, &scale, &scale);
+        CompMatrix(&D_800F02C8, &m, &m);
+        SetRotMatrix(&m);
+        SetTransMatrix(&m);
+
+        prim = func_800B3698(sizeof(BattleEffectPrim));
+        prim->dispatch = func_800C6B1C(5);
+        // Writing the word through a pointer is needed for the match.
+        color = &prim->unk08.word;
+        *color = 0;
+        prim->depth = arg0->unkC * 0x555;
+        prim->flags = BATTLE_EFFECT_PRIM_FLAG_UNK01 | BATTLE_EFFECT_PRIM_FLAG_UNK02 | BATTLE_EFFECT_PRIM_FLAG_UNK10 | BATTLE_EFFECT_PRIM_FLAG_UNK20 | BATTLE_EFFECT_PRIM_FLAG_UNK40 | BATTLE_EFFECT_PRIM_FLAG_UNK80;
+        D_800FA5F0 = func_800CBC68(prim, D_800FA5E8->ot, 2, D_800FA5F0);
+        func_800B36B8(sizeof(BattleEffectPrim));
+    }
+    rot.vx = 0x400;
+    rot.vy = 0;
+    rot.vz = arg0->unk1A;
+    RotMatrix(&rot, &m);
+    m.t[0] = arg0->unk10.vx + (scale.vx * 200 >> 12);
+    m.t[1] = 0;
+    m.t[2] = arg0->unk10.vz + (scale.vz * 200 >> 12);
+    scaleValue = arg0->unk1C;
+    size = scaleValue + (scaleValue >> 1);
+    scale.vz = size;
+    scale.vy = size;
+    scale.vx = size;
+    ScaleMatrix(&m, &scale);
+    CompMatrix(&D_800F02C8, &m, &m);
+    SetRotMatrix(&m);
+    SetTransMatrix(&m);
+
+    sprite = func_800B3698(sizeof(BattleSpritePrim));
+    sprite->anim = func_800C94B8(31);
+    sprite->frame = arg0->unkC;
+    sprite->flags = BATTLE_SPRITE_FLAG_UV_INSET;
+    // D_800FA5F0 stays an s32 because other battle code adds byte counts to it and subtracts it from an address.
+    D_800FA5F0 = (s32)func_800C9E10(sprite, D_800FA5E8->ot, 2, (void *)D_800FA5F0);
+    func_800B36B8(sizeof(BattleSpritePrim));
+    if (D_800EEC5C & BATTLE_STATE_UNK001) {
+        return 0;
+    }
+    arg0->unkC++;
+    if (arg0->unkC >= FUNC_800C87C8_UNK_4) {
+        return 2;
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object15", func_800C8A78); /* 0x15C */
 
