@@ -2026,6 +2026,16 @@
   "status": "matched",
   "updated": "2026-12-05"
  },
+ "asm/ovl/battle/nonmatchings/bc_object15/func_800C74E0": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Draws one animated battle sprite frame, optionally tinting its colour from the frame counter, then if the battle is not paused advances the frame and the effect's position and velocity fields. Returns 0 while the initial delay counts down or the battle is paused, 2 once the frame counter passes 14, and 0 otherwise."
+  ],
+  "status": "matched",
+  "updated": "2026-12-19"
+ },
  "asm/ovl/battle/nonmatchings/bc_object15/func_800C76CC": {
   "attempts": 2,
   "best_diff": 0,
@@ -2035,6 +2045,16 @@
   ],
   "status": "matched",
   "updated": "2026-12-04"
+ },
+ "asm/ovl/battle/nonmatchings/bc_object15/func_800C8124": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "When battle state bit BATTLE_STATE_UNK001 is clear, on frame 0 the function saves the slot indices from D_800F1A24 and D_800F1A2C into D_800FAD00, and gets one position from each slot through func_800C6DEC and func_800B3960 (raising the second position by 50). It then spawns one func_800C778C task, plus 8 func_800C74E0 particles that start at the second position and get a random speed along the normalized direction between the two positions. On frame 11 it calls func_800C9424 and func_800C48A8 with 20/1, and with 21/2 as well if func_800BD2EC returns nonzero, then calls func_800BD260. It returns 2 once its frame counter passes 34, and 0 otherwise."
+  ],
+  "status": "matched",
+  "updated": "2026-12-19"
  },
  "asm/ovl/battle/nonmatchings/bc_object15/func_800C8528": {
   "attempts": 2,
@@ -2410,6 +2430,16 @@
   "status": "matched",
   "updated": "2026-12-03"
  },
+ "asm/ovl/battle/nonmatchings/bc_object16/func_800CC4FC": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Draws a particle as a 0x58-byte primitive packet using GTE matrix transforms, optionally clearing the background colour and setting depth on later frames, links it into the battle ordering table, and then advances its frame, vertical scale, and scale velocity unless the battle is held. A positive delay counts down without drawing, and the function returns 2 once the new frame counter exceeds 15, otherwise 0."
+  ],
+  "status": "matched",
+  "updated": "2026-12-19"
+ },
  "asm/ovl/battle/nonmatchings/bc_object16/func_800CCB54": {
   "attempts": 1,
   "best_diff": 0,
@@ -2430,6 +2460,26 @@
   "status": "matched",
   "updated": "2026-12-03"
  },
+ "asm/ovl/battle/nonmatchings/bc_object16/func_800CD594": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "When the battle state's BATTLE_STATE_UNK001 bit is clear, this per-frame task copies the slot's position on frame 0 and calls func_800C4920 with 7 and 8. Up to frame 20 it spawns a func_800CD35C particle every fourth frame, scaled from slot->unk026 and spinning in alternating directions. On frame 1 it also spawns one func_800CD1C0 particle and 5 func_800CCCB8 entries spaced 819 apart in angle, each followed by 3 func_800CCB54 entries that store its index in D_800FA5F8. It returns 2 once its frame counter passes 30."
+  ],
+  "status": "matched",
+  "updated": "2026-12-19"
+ },
+ "asm/ovl/battle/nonmatchings/bc_object16/func_800CD98C": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Counts down a particle's delay while battle state bit 1 is clear and returns 0, otherwise builds a rotation matrix from p->unk18 and a fixed vector, emits a BattleSpritePrim using animation 6 and flags 0x210 through func_800C9E10, then advances the particle position and command word, decays its frame counter, and returns 2 when the frame counter passes below 1."
+  ],
+  "status": "matched",
+  "updated": "2026-12-19"
+ },
  "asm/ovl/battle/nonmatchings/bc_object16/func_800CDB94": {
   "attempts": 1,
   "best_diff": 0,
@@ -2439,6 +2489,16 @@
   ],
   "status": "matched",
   "updated": "2026-12-03"
+ },
+ "asm/ovl/battle/nonmatchings/bc_object16/func_800CDD30": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Builds and submits an effect primitive using the particle's rotation angle, position, and size, then advances its angle, angular velocity, frame counter, and scale velocities. Returns 2 once the incremented frame counter exceeds 26, otherwise 0, and skips the update while the battle state bit is set."
+  ],
+  "status": "matched",
+  "updated": "2026-12-19"
  },
  "asm/ovl/battle/nonmatchings/bc_object16/func_800CE158": {
   "attempts": 2,
@@ -4119,6 +4179,15 @@
   "status": "nonmatching",
   "updated": "2026-12-01"
  },
+ "asm/ovl/battle/nonmatchings/bc_object21/func_800DF310": {
+  "attempts": 1,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Draws a small two-part HUD element using scratchpad RECTs, setting its position from D_80103198 and its width/height depending on the screen mode, then draws a coloured rectangle and two window-frame pieces with func_800CEDF8 and func_8002B3A0 before returning the updated primitive via func_800CF1C0."
+  ],
+  "status": "nonmatching",
+  "updated": "2026-12-19"
+ },
  "asm/ovl/battle/nonmatchings/bc_object21/func_800DF6AC": {
   "attempts": 1,
   "best_diff": 0,
@@ -4309,6 +4378,16 @@
   ],
   "status": "matched",
   "updated": "2026-12-03"
+ },
+ "asm/ovl/battle/nonmatchings/bc_object22/func_800E1270": {
+  "attempts": 1,
+  "best_diff": 128,
+  "model": "opus",
+  "notes": [
+   "for a person: blocked in round 2: The C is complete and agrees with the asm in every trial: 300/300 at the default count, and 4500/4500 with --trials 3000 on seeds 1, 2 and 3, which reached 100% of the instructions (98% in 5 or more trials) and gave ok. At the default count it stays weak (50% in 5+ trials) because the 12-case jump table switches on D_80103340+0xA read through $s0, which equiv.py's compared-globals scan can't seed, and no change to the C can affect coverage of the original's instructions. A person needs to add it to config/portability/equiv.txt or have it checked with more trials. The diff of 128 is the $gp-relative accesses, which the C reaches through getScratchAddr(0xE4)."
+  ],
+  "status": "skipped",
+  "updated": "2026-12-19"
  },
  "asm/ovl/battle/nonmatchings/bc_object22/func_800E1480": {
   "attempts": 0,
