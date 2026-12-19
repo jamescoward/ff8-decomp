@@ -5209,7 +5209,30 @@ static void func_801EB6B4(void) {
     }
 }
 
-INCLUDE_ASM("asm/ovl/menusav/nonmatchings/menusav", func_801EB768); /* 0xE8 */
+void func_801EB768(void) {
+    ChocoboWorldData *chocobo = getChocoboWorldPtr();
+    s32 unk10 = chocobo->unk10;
+    s32 unk12 = chocobo->unk12;
+    s32 targetX = unk10 >> 10;
+    s32 targetY = unk12 >> 10;
+    s32 i;
+
+    for (i = 0; i < 8; i++) {
+        if (targetX == chocobo->unk18[i * 2] && targetY == chocobo->unk18[i * 2 + 1]) {
+            u32 value;
+            s32 high;
+
+            do {
+                value = func_801EB578(unk10, unk12);
+                high = value >> 8;
+                value &= 0xFF;
+            } while (func_801EB5F0(value, high, i, &chocobo->unk18[0]) == 0);
+
+            chocobo->unk18[i * 2] = value;
+            chocobo->unk18[i * 2 + 1] = high;
+        }
+    }
+}
 
 /**
  * @brief Update save data byte at offset 3 based on bytes at offsets 1 and 6.
