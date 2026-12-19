@@ -3277,7 +3277,22 @@ static D_801EBD5C_Entry *func_801E7B40(s32 a0) {
  *
  * @param a0 Save context pointer.
  */
-INCLUDE_ASM("asm/ovl/menusav/nonmatchings/menusav", func_801E7B5C); /* 0x8C */
+void func_801E7B5C(func_801E7BE8_arg0 *a0) {
+    if (pollCdReadStatus() == 0) {
+        switch (a0->unk44) {
+        case 0:
+            a0->unk44 = 1;
+            break;
+        case 1:
+            loadSubOverlay(3, MENU_SUBOVERLAY_ADDR + 0x800);
+            a0->unk44 = 2;
+            break;
+        case 2:
+            a0->unk44 = 3;
+            break;
+        }
+    }
+}
 
 static void func_801E7BE8(func_801E7BE8_arg0 *arg0) {
     u16 temp_fp;
