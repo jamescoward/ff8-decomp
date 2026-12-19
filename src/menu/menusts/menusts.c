@@ -15,7 +15,15 @@
 
 #define D_801E9604_END 0xFF
 
+typedef struct {
+    u8 pad00[0x2E];
+    /** 0x2E */ u16 unk2E[4];
+    u8 pad36[3];
+    /** 0x39 */ u8 unk39;
+} func_801E6254_arg0;
+
 static void *func_801E750C(void *arg0, void *arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5);
+static void func_801E6254(func_801E6254_arg0 *arg0);
 
 /** @brief Look up value from D_801FA3C8 table by dividing input by 64. */
 u16 func_801E5800(s32 a0) {
@@ -90,7 +98,27 @@ INCLUDE_ASM("asm/ovl/menusts/nonmatchings/menusts", func_801E5D28);
 
 INCLUDE_ASM("asm/ovl/menusts/nonmatchings/menusts", func_801E61B0);
 
-INCLUDE_ASM("asm/ovl/menusts/nonmatchings/menusts", func_801E6254);
+static void func_801E6254(func_801E6254_arg0 *arg0) {
+    s32 i;
+    s32 v;
+    s32 clamped;
+
+    for (i = 0; i < 4; i++) {
+        // Reading unk2E[i] before the test, even when it gets thrown away, is needed for the match.
+        v = arg0->unk2E[i];
+        v = (arg0->unk39 == i) ? v + 170 : 0;
+        if (v >= 0) {
+            if (v <= 0x1000) {
+                clamped = v;
+            } else {
+                clamped = 0x1000;
+            }
+        } else {
+            clamped = 0;
+        }
+        arg0->unk2E[i] = clamped;
+    }
+}
 
 INCLUDE_ASM("asm/ovl/menusts/nonmatchings/menusts", func_801E62A8);
 
