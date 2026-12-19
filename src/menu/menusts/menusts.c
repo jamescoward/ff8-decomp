@@ -29,6 +29,11 @@
 #define FUNC_801E6B84_ROW_COUNT 16
 #define FUNC_801E6B84_WINDOW_W 336
 #define FUNC_801E6B84_WINDOW_H 119
+#define FUNC_801E6C68_WINDOW_W 194
+#define FUNC_801E6C68_WINDOW_H 61
+#define FUNC_801E6C68_VALUE_X 54
+#define FUNC_801E6C68_VALUE_Y 4
+#define FUNC_801E6C68_PERCENT_X 24
 #define FUNC_801E6EA0_WINDOW_W 194
 #define FUNC_801E6EA0_WINDOW_H 100
 #define FUNC_801E6EA0_VALUE_X 54
@@ -442,7 +447,58 @@ static void *func_801E6B84(func_801E6254_arg0 *arg0, void *arg1, void *arg2, s32
     return DrawMenuWindow(arg1, arg2, arg5, g_menuTint[MENU_TINT_NORMAL]);
 }
 
-INCLUDE_ASM("asm/ovl/menusts/nonmatchings/menusts", func_801E6C68);
+void *func_801E6C68(void *displayList, void *ot, s32 x, s32 y, s32 mode) {
+    u8 strBuf[16];
+    StatusEntry *entry = D_801E95A8;
+    s32 i = 0;
+    s32 digitBase = g_numberFormat.digits[0];
+    s32 entryX;
+    s32 entryY;
+    s32 value;
+    s32 color;
+    MenuDisplayConfig *cfgPtr;
+    u8 *bgBuf;
+    u8 *strBuf2;
+
+    cfgPtr = &g_menuDisplayCfg;
+    bgBuf = func_801F6AFC(20);
+
+    // Testing the terminator in the while condition doesn't match.
+    while (1) {
+        if (entry->statusId == D_801E95A8_END) {
+            break;
+        }
+        entryX = x + entry->unk2;
+        entryY = y + entry->unk3;
+        ot = drawIcon(displayList, ot, entry->statusId, entryX, entryY, g_menuTint[MENU_TINT_NORMAL]);
+        value = D_801E9EE4.elemResistances[i];
+        intToDecStringShort(func_801F510C(value), strBuf, digitBase);
+        strBuf2 = &strBuf[2];
+        replaceLeadingZeros(strBuf2, 2, digitBase, *getMenuString(11));
+        // Set before the test for the match.
+        color = 7;
+        if (func_801F5144(value) != 0) {
+            ot = drawIcon(displayList, ot, ICON_GREEN_STAR, entryX + 0x12, entryY, g_menuTint[MENU_TINT_NORMAL]);
+        }
+        entryX += FUNC_801E6C68_VALUE_X;
+        entryY += FUNC_801E6C68_VALUE_Y;
+        ot = func_8002C56C(displayList, func_8002C56C(displayList, ot, entryX, entryY, strBuf2, color), entryX + FUNC_801E6C68_PERCENT_X, entryY + 1, bgBuf, color);
+        i++;
+        entry++;
+    }
+
+    if (GetGameVersion() == VERSION_SPAIN) {
+        cfgPtr->iconType = ICON_TITLE_ELEMENTAL_DEFENSE_ES;
+    } else {
+        cfgPtr->iconType = ICON_TITLE_ELEMENTAL_DEFENSE;
+    }
+    cfgPtr->iconSubType = 0;
+    cfgPtr->windowBackgroundRect.x = x;
+    cfgPtr->windowBackgroundRect.y = y;
+    cfgPtr->windowBackgroundRect.w = FUNC_801E6C68_WINDOW_W;
+    cfgPtr->windowBackgroundRect.h = FUNC_801E6C68_WINDOW_H;
+    return DrawMenuWindow(displayList, ot, mode, g_menuTint[MENU_TINT_NORMAL]);
+}
 
 void *func_801E6EA0(void *displayList, void *ot, s32 x, s32 y, s32 mode) {
     u8 strBuf[16];
