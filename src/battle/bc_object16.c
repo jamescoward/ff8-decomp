@@ -75,6 +75,7 @@ static s32 func_800CC360(ParticleEntry *p);
 static s32 func_800CC4FC(ParticleEntry *p);
 static s32 func_800CCB54(ParticleEntry *arg0);
 static s32 func_800CD1C0(ParticleEntry *p);
+static s32 func_800CDD30(ParticleEntry *p);
 static s32 func_800CDB94(ParticleEntry *p);
 static DR_TWIN *func_800CF418(u32 *arg0, DR_TWIN *arg1, s32 arg2, s32 arg3);
 
@@ -1728,7 +1729,63 @@ static s32 func_800CDB94(ParticleEntry *p) {
     return 0;
 }
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object16", func_800CDD30);
+static s32 func_800CDD30(ParticleEntry *p) {
+    SVECTOR rot;
+    MATRIX m;
+    VECTOR scale;
+    BattleEffectPrim *prim;
+    u16 newFrame;
+
+    rot.vx = 0;
+    rot.vy = p->unk18.s.angle;
+    rot.vz = 0;
+    RotMatrix(&rot, &m);
+
+    m.t[0] = p->unk10.s.posX;
+    m.t[1] = p->unk10.s.posY;
+    m.t[2] = p->unk10.s.posZ;
+    scale.vx = p->unk18.s.sizeX;
+    scale.vy = p->sizeY;
+    scale.vz = p->unk18.s.sizeX;
+    ScaleMatrix(&m, &scale);
+    CompMatrix(&D_800F02C8, &m, &m);
+    SetRotMatrix(&m);
+    SetTransMatrix(&m);
+
+    prim = func_800B3698(sizeof(BattleEffectPrim));
+    prim->dispatch = func_800C6B1C(2);
+    prim->cmd = 0x3AE7;
+    prim->flags = BATTLE_EFFECT_PRIM_FLAG_UNK10 | BATTLE_EFFECT_PRIM_FLAG_UNK20 | BATTLE_EFFECT_PRIM_FLAG_UNK200;
+
+    if ((s16)p->frame >= 10) {
+        prim->unk08.bytes.bgB = 0;
+        prim->unk08.bytes.bgG = 0;
+        prim->unk08.bytes.bgR = 0;
+        prim->depth = ((s16)p->frame - 10) * 256;
+        prim->flags |= BATTLE_EFFECT_PRIM_FLAG_UNK40 | BATTLE_EFFECT_PRIM_FLAG_UNK80;
+    }
+
+    D_800FA5F0 = func_800CBC68(prim, D_800FA5E8->ot, 2, D_800FA5F0);
+    func_800B36B8(sizeof(BattleEffectPrim));
+
+    if (D_800EEC5C & BATTLE_STATE_UNK001) {
+        return 0;
+    }
+
+    p->unk18.s.angle = p->unk18.s.angle + p->unk18.s.angVel;
+    p->unk18.s.angVel = p->unk18.s.angVel - 5;
+    if ((s16)p->unk18.s.angVel <= 0) {
+        p->unk18.s.angVel = 1;
+    }
+
+    p->unk18.s.sizeX = p->unk18.s.sizeX + p->unk18.s.sizeXVel;
+    p->sizeY = p->sizeY + p->sizeYVel;
+    p->sizeYVel = p->sizeYVel - ((s16)p->sizeYVel >> 6);
+    p->unk18.s.sizeXVel = p->unk18.s.sizeXVel - p->unk18.s.sizeXVel / 5;
+    newFrame = p->frame + 1;
+    p->frame = newFrame;
+    return ((s16)newFrame > 26) * 2;
+}
 
 /**
  * @brief As @ref func_800CD35C, for a particle that waits before it appears.
