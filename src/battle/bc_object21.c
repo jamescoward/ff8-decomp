@@ -933,7 +933,6 @@ TSPRT *func_800DE6FC(u32 *arg0, TSPRT *arg1) {
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object21", func_800DE6FC);
 #endif
 
-#ifdef NON_MATCHING
 static inline s32 func_800DE8EC_unk(s32 arg0, s32 arg1) {
     s32 i;
 
@@ -948,6 +947,7 @@ static inline s32 func_800DE8EC_unk(s32 arg0, s32 arg1) {
     return 0;
 }
 
+#ifdef NON_MATCHING
 void func_800DE8EC(func_800DE004_arg0 *arg0, s32 arg1) {
     DuelEntry *duels;
     DuelEntry *duel;
