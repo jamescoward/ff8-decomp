@@ -798,7 +798,9 @@ typedef struct {
 #define SLOT_FLAG_JITTER_SCALE 2  /**< RNG-jitter Slot30::scale by [-0x80, +0x7F]. */
 #define SLOT_FLAG_UNUSED4      4  /**< Never set by any caller; meaning unknown. */
 
-extern Slot30     D_800D9CB0[64];
+#define D_800D9CB0_COUNT 64
+
+extern Slot30     D_800D9CB0[D_800D9CB0_COUNT];
 extern MATRIX     D_800DA8B0;          /**< GTE lighting color matrix (sits at &D_800D9CB0[64]). */
 extern MATRIX     D_800C5428;          /**< Source color matrix copied into D_800DA8B0. */
 extern CVECTOR    D_800C53F8;          /**< Background (ambient) color source. */
