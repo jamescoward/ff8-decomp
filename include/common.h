@@ -62,6 +62,7 @@ typedef union {
 #define CLAMP(val, lo, hi) ((val) < (lo) ? (lo) : (val) > (hi) ? (hi) : (val))
 
 #define min(a, b) ((a) > (b) ? (b) : (a))
+#define MAX(a, b) ((a) < (b) ? (b) : (a))
 
 /* Absolute value. Uppercase so it does not shadow libc/builtin abs() (some
  * TUs need that form). Uses `<=` rather than `<` on the sign test so the

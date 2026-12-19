@@ -15,6 +15,7 @@
 #include "menumgc.h"
 #include "numstr.h"
 #include "psxsdk/libetc.h"
+#include "psxsdk/libgte.h"
 #include "render.h"
 #include "ui/icon.h"
 #include "ui/text.h"
@@ -42,6 +43,7 @@ s32 func_801E6DD0(s32 charIdx, s32 spellId, s32 targetMask);
 s32 func_801E6B8C(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 u8 *func_801E6F54(s32 arg0, s32 arg1, s32 arg2);
 static void *func_801EB0F4(MagicMenuCtx *ctx, void *ot, void *prim, s32 x, s32 y);
+s32 func_801EBF08(MagicMenuCtx *ctx, void *ot, void *prim); // gcc warns about a static prototype while the function is still INCLUDE_ASM
 
 /**
  * @brief Format a string with escape sequence substitution.
@@ -3162,4 +3164,49 @@ void *func_801EBD40(MagicMenuCtx *ctx, u32 *ot, void *prim, s32 x, s32 y) {
 
 INCLUDE_ASM("asm/ovl/menumgc/nonmatchings/menumgc", func_801EBF08);
 
-INCLUDE_ASM("asm/ovl/menumgc/nonmatchings/menumgc", func_801EC43C);
+void func_801EC43C(MenuParentCtx *arg0) {
+    MagicMenuCtx *ctx;
+    s32 i;
+    s32 count;
+    s32 width;
+    s16 *option;
+
+    ctx = func_801F179C(magicMenuUpdate, func_801EBF08);
+    func_801F1D2C(NULL, "magsort.bin", D_801EC830);
+    func_801F1CAC();
+    if (ctx != NULL) {
+        ctx->unk20 = arg0;
+        ctx->charIdx = arg0->charIdx;
+        ctx->itemPtr = NULL;
+        ctx->itemPtr2 = NULL;
+        ctx->drawMode = 0;
+        ctx->targetMask = func_80036EC0();
+        ctx->targetCount = popcount(ctx->targetMask);
+        ctx->commandIdx = 0;
+        ctx->fadeScale = 0;
+        ctx->targetWindowSlide = ONE;
+        ctx->rearrangeSlide = ONE;
+        ctx->slideOffset = 0;
+        func_801F537C(ctx->charIdx, &D_801EC9F0);
+        func_801E66C0(ctx);
+        for (i = 0; i < CHARACTER_COUNT; i++) {
+            ctx->slotCursor[i] = 0;
+        }
+        ctx->unk5B = MAX(getFirstLineWidth(func_801F08D4(1, 8, 5, 0)), getFirstLineWidth(func_801F08D4(1, 8, 6, 0)));
+        width = MAX(ctx->unk5B, getFirstLineWidth(func_801F08D4(1, 8, 10, 0)));
+        count = 0;
+        option = D_801EC820;
+        ctx->unk5B = width + 20;
+        ctx->discardPromptOpen = 0;
+        // Indexing D_801EC820 with count in a for loop doesn't match.
+        while (1) {
+            if (*option++ < 0) {
+                break;
+            }
+            count++;
+        }
+        ctx->sortOptionCount = count;
+        func_801F0948(ONE);
+        magicMenuUpdate(ctx);
+    }
+}
