@@ -3203,7 +3203,23 @@ void func_801E78FC(void) {
     s0[0] |= 2;
 }
 
-INCLUDE_ASM("asm/ovl/menusav/nonmatchings/menusav", func_801E7938); /* 0x94 */
+void func_801E7938(func_801E7BE8_arg0 *arg0, s32 arg1, s32 arg2) {
+    s32 x = 39;
+    s32 y = (arg2 % 4) * 15 + 65;
+    s32 scaled = D_801FA3C8[arg0->unk32 / 64] * 384;
+    s32 offset = scaled >> 12;
+
+    /**
+     * A plain "/ 4096" puts the rounding add in the branch delay slot, but the original
+     * shifts first and rounds a negative value afterwards. Setting x before subtracting
+     * is also needed for the match.
+     */
+    if (scaled < 0) {
+        offset = (scaled + 4095) >> 12;
+    }
+    x -= offset;
+    func_801F0A34(arg1, 0, x, y);
+}
 
 INCLUDE_ASM("asm/ovl/menusav/nonmatchings/menusav", func_801E79CC); /* 0xB8 */
 
