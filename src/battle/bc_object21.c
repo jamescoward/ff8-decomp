@@ -325,6 +325,17 @@ typedef struct {
     /** 0x21 */ u8 unk21;
 } func_800DF9A4_scratch;
 
+typedef struct {
+    /** 0x00 */ u32 unk0;
+    /** 0x04 */ u8 pad04[0x1F];
+    /** 0x23 */ u8 unk23;
+    /** 0x24 */ u8 pad24[0x10];
+    /** 0x34 */ RECT unk34;
+    /** 0x3C */ RECT unk3C;
+    /** 0x44 */ s16 unk44;
+    /** 0x46 */ s16 unk46;
+} func_800DF310_scratch;
+
 static void func_800DDF98(func_800DDF98_arg0 *arg0);
 static TILE *func_800DD80C(u32 *arg0, TILE *arg1, u16 *arg2);
 static s32 func_800DE004(func_800DE004_arg0 *arg0);
@@ -1273,7 +1284,61 @@ INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object21", func_800DF16C);
 
 
 
+#ifdef NON_MATCHING
+TSPRT *func_800DF310(u32 *arg0, TSPRT *arg1) {
+    func_800DF310_scratch *spad;
+    TSPRT *prim;
+    s32 x;
+    s32 y;
+    s32 color;
+
+    color = 0;
+    if (D_80103191[0] == 2) {
+        color = 75;
+    }
+    if ((D_80103190[0] >> 4) & 1) {
+        color = 0;
+    }
+    spad = (func_800DF310_scratch *)getScratchAddr(0xE4);
+    spad->unk34.x = D_80103198[0];
+    spad->unk34.y = D_80103198[1];
+    spad->unk34.w = D_80103198[2];
+    spad->unk34.h = D_80103198[3];
+    x = spad->unk34.x;
+    y = spad->unk34.y;
+    if (GetActuatorCountForGamePad(0) != 0) {
+        spad->unk46 = 0;
+    } else {
+        spad->unk46 = 320;
+    }
+    x += 6;
+    y += 3;
+    if (D_80103191[0] == 2) {
+        y += 3;
+        spad->unk34.y -= 2;
+        spad->unk34.h += 6;
+    }
+    spad->unk44 = 0xA0;
+    prim = func_800CEDF8(arg0, arg1, x, y);
+    if (IsVibrationEnabled(0) != 0) {
+        spad->unk44 = 0xA1;
+    } else {
+        spad->unk44 = 0xA2;
+    }
+    prim = func_800CEDF8(arg0, prim, spad->unk34.x + 101, y);
+    spad->unk3C = spad->unk34;
+    spad->unk3C.w = 8;
+    spad->unk3C.x = spad->unk34.x + 88;
+    prim = (TSPRT *)func_8002B3A0(arg0, (DR_AREA *)prim, &spad->unk3C, spad->unk0, 2);
+    spad->unk3C.w = 8;
+    spad->unk3C.x = spad->unk34.x + 95;
+    prim = (TSPRT *)func_8002B3A0(arg0, (DR_AREA *)prim, &spad->unk3C, spad->unk0, 1);
+    spad->unk23 = 8;
+    return func_800CF1C0(arg0, prim, 0x1000, color);
+}
+#else
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object21", func_800DF310);
+#endif
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object21", func_800DF4E4);
 
