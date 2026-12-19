@@ -59,6 +59,11 @@ typedef struct {
 #define CARD_MENU_FADE_MAX 4096
 #define CARD_PAGE_SCROLL_STEP 409
 #define CARD_PAGE_SCROLL_START 3687
+#define FUNC_801E60E8_Y_STEP 13
+#define FUNC_801E60E8_Y_OFFSET 8
+#define FUNC_801E60E8_ICON_X_OFFSET 7
+#define FUNC_801E60E8_TEXT_X_OFFSET 21
+#define FUNC_801E60E8_NUMBER_X_OFFSET 154
 
 extern DVECTOR g_cardRankOffsets[];
 extern s16 D_801E7D64;
@@ -435,7 +440,32 @@ void *func_801E6058(CardMenuState *state, void *a1, void *a2, s32 a3, s32 stackA
     return func_801EFBB4(a1, a2, func_801E5F7C);
 }
 
+#ifdef NON_MATCHING
+// The OT and packet cursor are pointers passed as s32, the type every MenuRowCallback shares.
+s32 func_801E60E8(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
+    s32 card = arg2 * CARDS_PER_PAGE + arg3;
+    s32 count = GetCardCount(card);
+    s32 color;
+    s32 x;
+    s32 y;
+
+    if (count < 0) {
+        return arg1;
+    }
+    y = g_menuDisplayCfg.windowBackgroundRect.y + arg3 * FUNC_801E60E8_Y_STEP + FUNC_801E60E8_Y_OFFSET;
+    x = g_menuDisplayCfg.windowBackgroundRect.x + arg4;
+    arg1 = (s32)drawIcon((void *)arg0, (void *)arg1, ICON_CARD, x + FUNC_801E60E8_ICON_X_OFFSET, y, g_menuTint[MENU_TINT_NORMAL]);
+    if (count != 0) {
+        color = DIALOG_COLOR_WHITE;
+    } else {
+        color = DIALOG_COLOR_GRAY;
+    }
+    arg1 = func_801F0FEC((void *)arg0, (void *)arg1, x + FUNC_801E60E8_TEXT_X_OFFSET, y, func_80023A54(card), color);
+    return drawNumberMenuTint(arg0, arg1, (y << 16) | ((x + FUNC_801E60E8_NUMBER_X_OFFSET) & 0xFFFF), count, color);
+}
+#else
 INCLUDE_ASM("asm/ovl/menucrd/nonmatchings/menucrd", func_801E60E8);
+#endif
 
 /**
  * @brief Draw the card backside (sprite 11 of the card table) at a screen position.
