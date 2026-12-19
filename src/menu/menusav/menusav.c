@@ -37,6 +37,7 @@
 
 #define BCD_DIGIT_MAX 9
 #define FUNC_801EB458_DIGITS 4
+#define FUNC_801EA37C_BLANKABLE_DIGITS 4 // every digit but the last may be blanked
 #define FUNC_801EB458_SPLIT_THRESHOLD 165 // a random byte at or above this splits the value randomly
 #define FUNC_801EB458_SCALE_BASE 128 // the value is scaled by 128 to 255 out of 256
 
@@ -4582,7 +4583,22 @@ INCLUDE_ASM("asm/ovl/menusav/nonmatchings/menusav", func_801EA180); /* 0xF8 */
 
 INCLUDE_ASM("asm/ovl/menusav/nonmatchings/menusav", func_801EA278); /* 0x104 */
 
-INCLUDE_ASM("asm/ovl/menusav/nonmatchings/menusav", func_801EA37C); /* 0xC8 */
+u32 func_801EA37C(void *arg0, u32 arg1, s32 arg2, s32 arg3, u32 arg4, u32 arg5) {
+    u8 buf[16];
+    u8 *p;
+
+    intToDecStringShort(arg5, buf, g_numberFormat.digits[0]);
+    replaceLeadingZeros(buf, FUNC_801EA37C_BLANKABLE_DIGITS, g_numberFormat.digits[0], g_numberFormat.unk12);
+    p = buf;
+    if (buf[0] == g_numberFormat.unk12) {
+        while (*p == buf[0]) {
+            p++;
+        }
+    }
+    // func_801F0FEC returns the display list pointer as u32, and the match needs the result written back into arg1.
+    arg1 = func_801F0FEC(arg0, (void *)arg1, arg2, arg3, p, arg4);
+    return arg1;
+}
 
 u32 func_801EA444(void *arg0, void *arg1, s32 arg2, s32 arg3, u32 arg4, s32 arg5, s32 arg6) {
     u8 buf[9];
