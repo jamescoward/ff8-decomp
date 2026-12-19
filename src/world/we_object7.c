@@ -20,6 +20,8 @@
 #define D_800C4D38_RANGE_10_COUNT 7
 #define D_800C4D38_RANGE_40_COUNT 3
 
+#define FUNC_800B3AB8_DIST_MAX 0x3FFFFF
+
 // Value of WorldFlags.actorMode
 #define WORLD_FLAGS_ACTOR_MODE_FF 0xFF
 
@@ -185,7 +187,94 @@ void func_800B3868(TrackObj *obj) {
     }
 }
 
+#ifdef NON_MATCHING
+s32 func_800B3AB8(ActorRecord *arg0, s32 arg1) {
+    SVECTOR points[WORLD_FAN_SPRITES - 1];
+    WorldSpriteRec rec;
+    SVECTOR pos[WORLD_FAN_SPRITES];
+    SVECTOR zero0;
+    SVECTOR zero1;
+    VECTOR cam;
+    SVECTOR ref;
+    SVECTOR ang;
+    SVECTOR diff;
+    SVECTOR delta;
+    VECTOR sq;
+    s16 unused;
+    s16 height;
+    TrackEntry *entry;
+    TrackEntry *target;
+    s32 size;
+    s32 angle;
+    s32 marker;
+    s32 i;
+    s16 y;
+
+    memset(&zero0, 0, sizeof(zero0));
+    memset(&zero1, 0, sizeof(zero1));
+    if (D_800D23D8[0] == 1 || D_800D23D8[0] == 2 || D_800D23D8[0] == D_800D23D8_STATE_13 || D_800C4D20 == 0 ||
+        (D_800C4D38 >= VEHICLE_TRAIN && D_800C4D38 < VEHICLE_TRAIN + D_800C4D38_RANGE_10_COUNT)) {
+        return 0;
+    }
+    cam.vx = D_800C9868.vx;
+    cam.vy = D_800C9868.vz;
+    cam.vz = -D_800C9868.vy;
+    memset(&ref, 0, sizeof(ref));
+    memset(&ang, 0, sizeof(ang));
+    if (D_800C4D38 == VEHICLE_RAGNAROK) {
+        size = 0x100;
+    } else if (D_800C4D38 == VEHICLE_BALAMB_GARDEN || D_800C4D38_IS_RANGE_20_OR_84(D_800C4D38)) {
+        size = 0x40;
+    } else {
+        size = 0x20;
+    }
+    func_800A4420(&rec, &ref, &ang, size);
+    func_800B5974(func_800B0010(D_800C4D38), NULL, &unused, arg1);
+    angle = func_800A5DC8(D_800C9868.vx, D_800C9868.vy);
+    for (i = 0; i < WORLD_FAN_SPRITES; i++) {
+        func_800AC9F4(&delta, angle, rec.sprite[i].cellId);
+        pos[i].vx = rec.sprite[i].cell.vx + delta.vx;
+        pos[i].vy = rec.sprite[i].cell.vy + delta.vy;
+        pos[i].vz = rec.sprite[i].cell.vz + delta.vz;
+    }
+    for (i = 0, entry = arg0->unk18; i < arg0->unk02; i++, entry++) {
+        if (entry->targetIdx == 0 || entry->unk30 == 0) {
+            continue;
+        }
+        if (i != 0 && i != 4) {
+            marker = D_800C5984[((WorldFlags *)D_800D23D8)->actorMode[arg0 - D_800DD6A8]].unk1;
+        } else {
+            marker = D_800C5984[((WorldFlags *)D_800D23D8)->actorMode[arg0 - D_800DD6A8]].unk0;
+        }
+        if (func_800B5ADC(marker, points, &height, arg1) == 0) {
+            continue;
+        }
+        target = &entry[entry->targetIdx];
+        y = target->screen.vy;
+        if (target->screen.vy > entry->screen.vy) {
+            y = entry->screen.vy;
+        }
+        if (rec.sprite[0].pos.vy < y - height - arg1) {
+            continue;
+        }
+        diff.vx = pos[0].vx - entry->screen.vx;
+        diff.vy = pos[0].vy - entry->screen.vy;
+        diff.vz = pos[0].vz - entry->screen.vz;
+        gte_ldsv(&diff);
+        gte_SQR(0);
+        gte_stlvnl(&sq);
+        if (sq.vx + sq.vz > FUNC_800B3AB8_DIST_MAX) {
+            continue;
+        }
+        if (func_800B2F5C(pos, entry, points) != 0) {
+            return D_800C5B50;
+        }
+    }
+    return 0;
+}
+#else
 INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object7", func_800B3AB8);
+#endif
 
 s32 func_800B3ED0(SVECTOR *arg0, SVECTOR *arg1) {
     VECTOR b;
