@@ -56,6 +56,13 @@ extern u32 *D_80102C5C;
 #define FUNC_800CC4FC_UNK_409 409
 #define FUNC_800CC4FC_UNK_15 15
 
+#define FUNC_800CC6F0_UNK_5 5
+#define FUNC_800CC6F0_UNK_6 6
+#define FUNC_800CC6F0_UNK_30 30
+#define FUNC_800CC6F0_UNK_9011 9011
+#define FUNC_800CC6F0_UNK_10012 10012
+#define FUNC_800CC6F0_UNK_900 900
+
 #define FUNC_800CD594_UNK_100 100
 #define FUNC_800CD594_UNK_20 20
 #define FUNC_800CD594_UNK_30 30
@@ -1457,7 +1464,84 @@ static s32 func_800CC4FC(ParticleEntry *p) {
     return 0;
 }
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object16", func_800CC6F0);
+s32 func_800CC6F0(func_800CE918_arg0 *arg0) {
+    BattleEffectSlot *slot;
+    ParticleEntry *entry;
+    s32 scale;
+    s32 i;
+    s16 newFrame;
+
+    if (D_800EEC5C & BATTLE_STATE_UNK001) {
+        return 0;
+    }
+    slot = arg0->unk20;
+    if (arg0->frame == 0) {
+        func_800C6DEC(slot, &arg0->unk10);
+        func_800C4920(5, 0, &arg0->unk10);
+        func_800C4920(6, 0, &arg0->unk10);
+        if (arg0->frame == 0) {
+            // Putting the factor in scale before the multiply makes gcc use mult instead of shifts,
+            // which the match needs.
+            scale = FUNC_800CC6F0_UNK_9011;
+            scale = slot->unk026 * scale >> 12;
+            if (scale > 0x7FFF) {
+                scale = 0x7FFF;
+            }
+            for (i = 0; i < FUNC_800CC6F0_UNK_5; i++) {
+                entry = func_800B2A84(D_800FB408, func_800CC4FC);
+                entry->frame = 0;
+                entry->delay = i * 3;
+                entry->unk10.sv = arg0->unk10;
+                entry->unk10.s.posY = slot->unk024;
+                entry->unk18.s.angle = rand() % 2048;
+                entry->unk18.s.sizeX = scale + scale / 5 * i;
+                entry->sizeY = 0;
+                entry->sizeYVel = scale / (i * 2 + 8) - i * 8;
+            }
+            if (arg0->frame == 0) {
+                // As above, the factor goes in scale first so that gcc uses mult.
+                scale = FUNC_800CC6F0_UNK_9011;
+                scale = slot->unk026 * scale >> 12;
+                if (scale > 0x7FFF) {
+                    scale = 0x7FFF;
+                }
+                entry = func_800B2A84(D_800FB408, func_800CC360);
+                entry->frame = 0;
+                entry->unk10.sv = arg0->unk10;
+                entry->unk10.s.posY = slot->unk024;
+                entry->unk18.s.sizeX = scale * 2;
+                entry->unk18.s.sizeXVel = entry->unk18.s.sizeX / 4;
+                if (arg0->frame == 0) {
+                    // As above, the factor goes in scale first so that gcc uses mult.
+                    scale = FUNC_800CC6F0_UNK_10012;
+                    scale = slot->unk026 * scale >> 12;
+                    if (scale > 0x7FFF) {
+                        scale = 0x7FFF;
+                    }
+                    scale = scale * FUNC_800CC6F0_UNK_900 >> 12;
+                    for (i = 0; i < FUNC_800CC6F0_UNK_6; i++) {
+                        entry = func_800B2A84(D_800FB408, func_800CBFA8);
+                        entry->frame = 0;
+                        entry->delay = i + rand() % 6;
+                        entry->unk10.sv = arg0->unk10;
+                        entry->unk10.s.posY = slot->unk024;
+                        // The s16 casts on this line and the next keep gcc from regrouping the sums, which the match needs.
+                        entry->unk10.s.posY = (s16)(entry->unk10.s.posY - 400) - rand() % 150;
+                        entry->unk10.sv.pad = -(i * 4 + (s16)(rand() % 40 + 40));
+                        entry->unk18.s.angle = i * (rand() % 400 + 400);
+                        entry->unk18.s.angVel = rand() % 200 + 80;
+                        entry->unk18.s.sizeX = ONE;
+                        entry->sizeY = scale;
+                        entry->sizeYVel = 0;
+                    }
+                }
+            }
+        }
+    }
+    newFrame = arg0->frame + 1;
+    arg0->frame = newFrame;
+    return (newFrame > FUNC_800CC6F0_UNK_30) * 2;
+}
 
 static s32 func_800CCB54(ParticleEntry *arg0) {
     ParticleEntry *src;
