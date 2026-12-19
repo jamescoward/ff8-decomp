@@ -1,4 +1,14 @@
 {
+ "asm/ovl/menucfg/nonmatchings/menucfg/func_801E59F8": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "This is the per-frame update for the config screen. Cases 0\u20131 and 12\u201313 step the fade field unk24 by 0x100. Case 3 moves the cursor over the D_801E6FD4 table and, depending on each entry's type, sets or clears a bit in g_gameState.config.flags (calling the entry's callback if it has one) or moves a 0\u20134 byte value in the config block up or down; button 0x10 starts the exit. Cases 4\u201311 slide a sub-panel in and out through unk26 and handle the D_801E7094 list: swapping entries in config.buttons[] for a newly pressed button, resetting buttons[] to 1..12, flipping flag 0x80, and cycling unk29 through 0\u20132. Each step plays a sound with sendSpuCommand and the frame ends with func_801F0948(unk24)."
+  ],
+  "status": "matched",
+  "updated": "2026-12-18"
+ },
  "asm/ovl/menucfg/nonmatchings/menucfg/func_801E625C": {
   "attempts": 1,
   "best_diff": 0,
@@ -10,23 +20,34 @@
   "updated": "2026-12-18"
  },
  "asm/ovl/menucfg/nonmatchings/menucfg/func_801E6438": {
-  "attempts": 1,
-  "best_diff": 18,
+  "attempts": 2,
+  "best_diff": 0,
   "model": "deepseek-v4.1-flash",
   "notes": [
-   "The C is complete and matches the control flow, calls, stores, and constants, but GCC 2.7.2 allocates registers differently: the target keeps seven callee-saved values in a different s0-s3 order and emits the two argument moves before the width arithmetic, while every source shape tried either produced six callee-saved registers (62 instructions) or the correct 64 instructions with late argument moves and rotated registers. Tried y early, local width/w/x temporaries, one-step versus two-step x assignment, parameter types, declaration permutations, and local argument aliases."
+   "The C is complete and matches the control flow, calls, stores, and constants, but GCC 2.7.2 allocates registers differently: the target keeps seven callee-saved values in a different s0-s3 order and emits the two argument moves before the width arithmetic, while every source shape tried either produced six callee-saved registers (62 instructions) or the correct 64 instructions with late argument moves and rotated registers. Tried y early, local width/w/x temporaries, one-step versus two-step x assignment, parameter types, declaration permutations, and local argument aliases.",
+   "Gets the text selected by the config screen's current list position, measures its first line width, draws it centered in a 284-wide pane at the given x and y, sets the shared display config's window rectangle to 284 by 20 at that position with the icon fields cleared, and returns the result of DrawMenuWindow after appending the display list entries."
   ],
-  "status": "stuck",
+  "status": "matched",
+  "updated": "2026-12-18"
+ },
+ "asm/ovl/menucfg/nonmatchings/menucfg/func_801E6538": {
+  "attempts": 1,
+  "model": "opus",
+  "notes": [
+   "Walks the D_801E7094 table up to the 0xFF terminator. For each entry whose state is 0, it draws an icon (reverseButtonRemap(id)+0x80) and then text 0x47. For other entries it draws text 0x45 or 0x46, picked by id==9 and gameState config flag 0x80, and draws it with clut 0 when GetAnalogStickAxis returns a negative value. Every row then gets a second text (index + ctx->unk29*10 + 20) at an x offset that depends on GetGameVersion. At the end it sets up g_menuDisplayCfg for a 0x11C x 0x6F window at (a3, arg4) and calls DrawMenuWindow."
+  ],
+  "status": "nonmatching",
   "updated": "2026-12-18"
  },
  "asm/ovl/menucfg/nonmatchings/menucfg/func_801E6804": {
-  "attempts": 1,
-  "best_diff": 37,
+  "attempts": 2,
+  "best_diff": 0,
   "model": "deepseek-v4.1-flash",
   "notes": [
-   "All operations and instruction semantics match once the shift is written as `/ 2`, but register allocation differs: the target keeps six callee-saved values (`s0`-`s5`), while this C lets the width value reuse `a2`'s register and uses only five, changing the prologue/epilogue and register assignments throughout; source ordering, locals, parameter types, and old-style declarations did not alter it."
+   "All operations and instruction semantics match once the shift is written as `/ 2`, but register allocation differs: the target keeps six callee-saved values (`s0`-`s5`), while this C lets the width value reuse `a2`'s register and uses only five, changing the prologue/epilogue and register assignments throughout; source ordering, locals, parameter types, and old-style declarations did not alter it.",
+   "Gets text string 0x40, measures it with getTextSize, and draws it with func_801F0FEC centered in a 0x11C-wide panel at (a3, arg4 + 5). It then sets g_menuDisplayCfg's window rect to 0x11C x 0x14 at (a3, arg4), clears the icon type and subtype, and returns DrawMenuWindow's result."
   ],
-  "status": "stuck",
+  "status": "matched",
   "updated": "2026-12-18"
  },
  "asm/ovl/menucfg/nonmatchings/menucfg/func_801E68E4": {
@@ -37,6 +58,15 @@
    "Calls four panel-rendering helpers in sequence with the same context pointer, buffer pointers, and x coordinate, adding 0x1B, 0x2F, 0x9E, and 0xC3 to the y coordinate for each panel, and returns the last call's result. It is invoked from the config menu screen path when a display-state value is below 0x1000."
   ],
   "status": "matched",
+  "updated": "2026-12-18"
+ },
+ "asm/ovl/menucfg/nonmatchings/menucfg/func_801E698C": {
+  "attempts": 1,
+  "model": "opus",
+  "notes": [
+   "Draws each row of the config option table D_801E6FD4. Types 0\u20132 draw a pair of option labels, coloured by a config flag bit or greyed when flag_2D is clear. Types 3\u20135 draw a slider that moves its stored position (unkA) towards a target set by a 0\u20134 config byte, with either icons 320/321 or text strings 72/73 at its ends. Each row also gets its label text. Then it sets g_menuDisplayCfg's window rect at (arg3, arg4), 336x183, and calls DrawMenuWindow."
+  ],
+  "status": "nonmatching",
   "updated": "2026-12-18"
  },
  "asm/ovl/menucfg/nonmatchings/menucfg/func_801E6D34": {
