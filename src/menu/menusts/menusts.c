@@ -4,6 +4,7 @@
 #include "menu.h"
 #include "menumain.h"
 #include "menumain2.h"
+#include "menumain2b.h"
 #include "menumain3.h"
 #include "menusts.h"
 #include "numstr.h"
@@ -15,6 +16,7 @@
 #include "ui/font.h"
 #include "game.h"
 #include "ui/text.h"
+#include "battle_results/number.h"
 
 #define D_801E9604_END 0xFF
 #define SHOT_COUNT 8
@@ -48,7 +50,7 @@ static void *func_801E750C(void *arg0, void *arg1, s32 arg2, s32 arg3, s32 arg4,
 void func_801E5D28(func_801E6254_arg0 *arg0, s32 arg1, s32 arg2, s32 arg3);
 s32 func_801E62A8(func_801E6254_arg0 *arg0);
 // Only this file calls this. Declared static, it would warn as used but never defined.
-s32 func_801E8CE4(u8 *arg0, s32 arg1, s32 arg2);
+s32 func_801E8CE4(u8 *arg0, void *arg1, void *arg2);
 // Lives in the overlay loaded at 0x801E2800 under this one, which isn't in this overlay's symbol
 // chain, so no header this file includes declares it.
 void func_801E2ABC(MenuParentCtx *arg0);
@@ -61,6 +63,22 @@ void *func_801E8598(s32 arg0, void *arg1, void *arg2, s32 arg3, s32 arg4, s32 ar
 // Only this file calls this. Declared static, it would warn as used but never defined.
 void *func_801E69E4(func_801E6254_arg0 *arg0, void *arg1, void *arg2, s32 arg3, s32 arg4, s32 arg5);
 static void *func_801E6B84(func_801E6254_arg0 *arg0, void *arg1, void *arg2, s32 arg3, s32 arg4, s32 arg5);
+static void *func_801E8A08(void *arg0, void *arg1, s32 arg2, s32 arg3, u8 *arg4);
+
+typedef struct {
+    /** 0x00 */ u16 unk0;
+    /** 0x02 */ u16 unk2;
+    /** 0x04 */ u16 unk4;
+    /** 0x06 */ u16 unk6;
+    /** 0x08 */ u16 unk8;
+} D_801E954CEntry;
+
+#define D_801E954C_ENTRY_UNK2_FLAG_1 0x1
+#define D_801E954C_ENTRY_UNK2_FLAG_10 0x10
+#define D_801E954C_ENTRY_UNK2_FLAG_20 0x20
+#define D_801E954C_END 0xFFFF
+
+extern D_801E954CEntry D_801E954C[];
 
 /** @brief Look up value from D_801FA3C8 table by dividing input by 64. */
 s32 func_801E5800(s32 a0) {
@@ -556,7 +574,39 @@ void * func_801E8990(s32 a0, s32 a1, s32 a2, s32 a3, s32 arg5, s32 arg6, s32 arg
     return DrawMenuWindow(a2, result, arg7, g_menuTint[MENU_TINT_NORMAL]);
 }
 
-INCLUDE_ASM("asm/ovl/menusts/nonmatchings/menusts", func_801E8A08);
+static void *func_801E8A08(void *arg0, void *arg1, s32 arg2, s32 arg3, u8 *arg4) {
+    D_801E954CEntry *entry = D_801E954C;
+    s32 textColor = DIALOG_COLOR_WHITE;
+    s32 x;
+    s32 y;
+    s32 value;
+    s32 pos;
+
+    // The while (1) form is needed for the match.
+    while (1) {
+        if (entry->unk4 == D_801E954C_END) {
+            break;
+        }
+        x = arg2 + entry->unk6;
+        y = arg3 + entry->unk8;
+        arg1 = drawIconClut(arg0, arg1, entry->unk0, x, y, g_menuTint[MENU_TINT_NORMAL], textColor == DIALOG_COLOR_UNK0 ? 0x1C0 : 0x80);
+        x += 56;
+        value = arg4[entry->unk4];
+        pos = (y << 16) | (x & 0xFFFF);
+        if (entry->unk2 & D_801E954C_ENTRY_UNK2_FLAG_10) {
+            value = func_801F7BAC(value);
+        }
+        if (entry->unk2 & D_801E954C_ENTRY_UNK2_FLAG_20) {
+            value = func_801F7BE4(value);
+        }
+        arg1 = drawNumber(arg0, arg1, pos, value, g_menuTint[MENU_TINT_NORMAL], textColor);
+        if (entry->unk2 & D_801E954C_ENTRY_UNK2_FLAG_1) {
+            arg1 = func_8002C56C(arg0, arg1, x, y + 2, func_801F6AFC(20), textColor);
+        }
+        entry++;
+    }
+    return arg1;
+}
 
 void *func_801E8BAC(void *arg0, void *arg1, s32 arg2, s32 arg3, CharMenuInfo *arg4) {
     MenuDisplayConfig *cfg = &g_menuDisplayCfg;
@@ -603,7 +653,7 @@ INCLUDE_ASM("asm/ovl/menusts/nonmatchings/menusts", func_801E8CE4);
  * @param a1 First render parameter.
  * @param a2 Second render parameter (may be replaced by func_801F6FE4 result).
  */
-s32 func_801E9118(u8 *a0, s32 a1, s32 a2) {
+s32 func_801E9118(u8 *a0, void *a1, void *a2) {
     s8 val = *(s8 *)(a0 + 0x3B);
     if (val >= 0) {
         a2 = func_801F6FE4(a1, a2, 1, 0x1000);
