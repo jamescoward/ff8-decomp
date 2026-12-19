@@ -175,7 +175,7 @@
   "updated": "2026-12-18"
  },
  "asm/ovl/menusav/nonmatchings/menusav/func_801E6A80": {
-  "attempts": 3,
+  "attempts": 4,
   "best_diff": 0,
   "hint_rounds": [
    {
@@ -183,15 +183,22 @@
     "best_before": 0,
     "date": "2026-12-17",
     "status": "stuck"
+   },
+   {
+    "best_after": 0,
+    "best_before": 0,
+    "date": "2026-12-19",
+    "status": "matched"
    }
   ],
-  "model": "deepseek-v4.1-flash",
+  "model": "fable",
   "notes": [
    "None; the function still matches byte for byte, and the new decl_check finding was fixed by giving func_801F728C's definition the u8 * argument type its declaration and callee use.",
-   "None; the function matches byte for byte. The third prototype parameter had to be s32 rather than u8 because a u8 parameter emits an extra andi and unsigned comparison; the caller at line 2370 still needs no casts."
+   "None; the function matches byte for byte. The third prototype parameter had to be s32 rather than u8 because a u8 parameter emits an extra andi and unsigned comparison; the caller at line 2370 still needs no casts.",
+   "Draws the save menu's \"data saved\" label (SAVE_TEXT_DATA_SAVED) through func_801F4168 at x 192 and y 68 + 53 * the fourth argument, with icon type 87, and returns the new display list cursor. The third argument sets the progress value passed on: argument * 512 while it is below 8, otherwise 4096; its only caller passes ctx->savedPopupTimer and the selected block modulo 3."
   ],
-  "status": "stuck",
-  "updated": "2026-12-17"
+  "status": "matched",
+  "updated": "2026-12-19"
  },
  "asm/ovl/menusav/nonmatchings/menusav/func_801E7268": {
   "attempts": 0,

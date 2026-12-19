@@ -1067,16 +1067,25 @@
   "updated": "2026-12-17"
  },
  "asm/ovl/battle/nonmatchings/bc_object12/func_800BF308": {
-  "attempts": 4,
+  "attempts": 5,
   "best_diff": 0,
-  "model": "opus",
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": 0,
+    "date": "2026-12-19",
+    "status": "skipped"
+   }
+  ],
+  "model": "fable",
   "notes": [
    "out of time before round 3",
    "none",
-   "Not stuck. The earlier base.c only failed to compile because D_800F16A0 and D_800F16A1 were declared as externs inside bc_object11.c; moving them into bc_object11.h made it match."
+   "Not stuck. The earlier base.c only failed to compile because D_800F16A0 and D_800F16A1 were declared as externs inside bc_object11.c; moving them into bc_object11.h made it match.",
+   "for a person: blocked in round 1: The C matches byte for byte (`make verify-battle` reports MATCH), but `python3 tools/portability/run.py --bin battle` reports one new finding that no C change can clear: \"CALL battle src/battle/bc_object12.c:255: func_800BD658() gets 0 args, reads 1\". func_800BD658 is the matched `void (void)` function with the known leftover-$a0 read (docs/port-requests.md R15), already baselined for its callers in bc_object11.c; a person has to decide on adding the line `CALL battle func_800BD658 src/battle/bc_object12.c` to config/portability/arg_check.txt, which I may not touch."
   ],
-  "status": "stuck",
-  "updated": "2026-12-18"
+  "status": "skipped",
+  "updated": "2026-12-19"
  },
  "asm/ovl/battle/nonmatchings/bc_object12/func_800BF444": {
   "attempts": 4,
