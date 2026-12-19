@@ -485,7 +485,37 @@ void * func_801E8990(s32 a0, s32 a1, s32 a2, s32 a3, s32 arg5, s32 arg6, s32 arg
 
 INCLUDE_ASM("asm/ovl/menusts/nonmatchings/menusts", func_801E8A08);
 
-INCLUDE_ASM("asm/ovl/menusts/nonmatchings/menusts", func_801E8BAC);
+void *func_801E8BAC(void *arg0, void *arg1, s32 arg2, s32 arg3, CharMenuInfo *arg4) {
+    MenuDisplayConfig *cfg = &g_menuDisplayCfg;
+    s32 color = g_menuTint[MENU_TINT_NORMAL];
+    s32 i;
+    s32 yOff;
+    s32 white = DIALOG_COLOR_WHITE;
+
+    arg2 += 200;
+    arg3 += 152;
+    for (i = 0, yOff = 7; i < CHAR_ABILITY_SLOT_COUNT; i++) {
+        u8 abilityId = arg4->abilities[i].id;
+
+        if (abilityId != 0) {
+            s32 curY = arg3 + yOff;
+            u8 *name;
+
+            arg1 = drawIcon(arg0, arg1, arg4->abilities[i].category, arg2 + 10, curY - 2, color);
+            name = getAbilityName(abilityId);
+            // func_801F0FEC returns the display list pointer as u32, and giving it a pointer return type breaks menumain's match
+            arg1 = (void *)func_801F0FEC(arg0, arg1, arg2 + 24, curY, name, white);
+        }
+        yOff += 13;
+    }
+    cfg->iconType = 94;
+    cfg->windowBackgroundRect.w = 154;
+    cfg->iconSubType = 0;
+    cfg->windowBackgroundRect.x = arg2;
+    cfg->windowBackgroundRect.y = arg3;
+    cfg->windowBackgroundRect.h = 64;
+    return DrawMenuWindow(arg0, arg1, 0x1000, color);
+}
 
 INCLUDE_ASM("asm/ovl/menusts/nonmatchings/menusts", func_801E8CE4);
 
