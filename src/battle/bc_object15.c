@@ -411,7 +411,30 @@ static s32 func_800C87C8(func_800C8528_arg0 *arg0) {
     return 0;
 }
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object15", func_800C8A78); /* 0x15C */
+s32 func_800C8A78(func_800C9180_entry *arg0) {
+    func_800C8D0C_tag tag;
+    BattleEffectSlot *slot;
+    func_800C8528_arg0 *entry;
+    s32 size;
+
+    if (D_800EEC5C & BATTLE_STATE_UNK001) {
+        return 0;
+    }
+    slot = arg0->unk18;
+    if (slot != NULL) {
+        tag = arg0->unk1C;
+        entry = func_800B2A84(D_800FB408, func_800C87C8);
+        entry->unkC = 0;
+        entry->unk10 = arg0->unk10;
+        entry->unk18 = slot->facing;
+        entry->unk1A = rand() % 4096;
+        // Taking the address of tag keeps the copy on the stack, which the match needs.
+        size = ((&tag)->bytes.unk2 << 8) & 0x7FFF;
+        entry->unk1C = size * (rand() % 768 + 1280) >> 12;
+        entry->unk20 = rand() % 896 + 1536;
+    }
+    return 2;
+}
 
 s32 func_800C8BD4(func_800C9180_entry *arg0) {
     func_800C8D0C_tag tag;
