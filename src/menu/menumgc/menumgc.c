@@ -17,6 +17,7 @@
 #include "psxsdk/libetc.h"
 #include "render.h"
 #include "ui/icon.h"
+#include "ui/text.h"
 
 #define FUNC_801E6F54_UNK_4 4
 #define ROW_HEIGHT 13
@@ -3062,7 +3063,40 @@ INCLUDE_ASM("asm/ovl/menumgc/nonmatchings/menumgc", func_801EB2D4);
 
 INCLUDE_ASM("asm/ovl/menumgc/nonmatchings/menumgc", func_801EB454);
 
-INCLUDE_ASM("asm/ovl/menumgc/nonmatchings/menumgc", func_801EB6A4);
+void *func_801EB6A4(void *ot, void *prim, s32 arg2, s32 arg3, s32 arg4) {
+    s32 magicId;
+    s32 quantity;
+    s32 x;
+    s32 y;
+    s32 textX;
+    s32 textY;
+    s32 color;
+    s32 charIdx;
+
+    charIdx = g_menuDisplayCfg.unk1E[0];
+    // The match needs the slot index and the spell read from it to share one variable.
+    magicId = arg2 * 4 + arg3;
+    quantity = g_gameState.chars[charIdx].magic[magicId].quantity;
+    magicId = g_gameState.chars[charIdx].magic[magicId].magicId;
+    x = g_menuDisplayCfg.windowBackgroundRect.x + arg4;
+    y = g_menuDisplayCfg.windowBackgroundRect.y + arg3 * ROW_HEIGHT;
+    if (quantity != 0 && magicId != 0) {
+        if (func_801F1CE8(charIdx, magicId) != 0) {
+            textY = y + 7;
+            prim = drawIcon(ot, prim, ICON_JUNCTION_MARK, x + 97, textY, g_menuTint[MENU_TINT_NORMAL]);
+        }
+        textX = x + 12;
+        // The match needs textY set again here: setting it once before the branch, or passing y + 7 to drawIcon, compiles differently.
+        textY = y + 7;
+        color = DIALOG_COLOR_WHITE;
+        // func_801F0FEC returns the display list pointer as u32, and changing its return type breaks menumain's match
+        prim = (void *)func_801F0FEC(ot, prim, textX, textY, getMagicNamePtr(magicId), color);
+        textX = x + 142;
+        // drawNumberMenuTint in main takes and returns the OT and display list as s32, as its callers in the other menu overlays pass them.
+        prim = (void *)drawNumberMenuTint((s32)ot, (s32)prim, (textY << 16) | (textX & 0xFFFF), quantity, color);
+    }
+    return prim;
+}
 
 INCLUDE_ASM("asm/ovl/menumgc/nonmatchings/menumgc", func_801EB80C);
 
