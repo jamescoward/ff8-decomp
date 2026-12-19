@@ -119,10 +119,10 @@ static void func_801E6254(func_801E6254_arg0 *arg0) {
         v = arg0->unk2E[i];
         v = (arg0->unk39 == i) ? v + 170 : 0;
         if (v >= 0) {
-            if (v <= 0x1000) {
+            if (v <= ONE) {
                 clamped = v;
             } else {
-                clamped = 0x1000;
+                clamped = ONE;
             }
         } else {
             clamped = 0;
