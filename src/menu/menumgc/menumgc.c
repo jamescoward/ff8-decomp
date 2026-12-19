@@ -2986,7 +2986,50 @@ dispatch:
     return;
 }
 
-INCLUDE_ASM("asm/ovl/menumgc/nonmatchings/menumgc", func_801EAF50);
+static void *func_801EAF50(MagicMenuCtx *ctx, void *ot, void *prim, s32 x) {
+    MenuDisplayConfig *cfg;
+    s16 *option;
+    s32 count;
+    s32 slide;
+    s32 y;
+    s32 textX;
+    s32 textY;
+    u32 color = DIALOG_COLOR_WHITE; // held in a local for the match
+
+    if (ctx->sortOptionList == NULL) {
+        return prim;
+    }
+    if (ctx->sortPopupSlide == 0) {
+        return prim;
+    }
+    slide = ONE - ctx->sortPopupSlide;
+    slide = D_801FA3C8[slide / 64];
+    slide = slide * 160 / ONE;
+    x -= slide;
+    cfg = &g_menuDisplayCfg;
+    option = D_801EC820;
+    count = ctx->sortOptionCount;
+    textX = x + 12;
+    y = 202 - count * ROW_HEIGHT;
+    textY = y + 6;
+    while (1) {
+        if (*option < 0) {
+            break;
+        }
+        // func_801F0FEC returns the display list pointer as u32, and changing its return type breaks menumain's match
+        prim = (void *)func_801F0FEC(ot, prim, textX, textY, func_801F08D4(1, 8, *option, 0), color);
+        textY += ROW_HEIGHT;
+        option++;
+    }
+    cfg->iconType = 0;
+    cfg->iconSubType = 0;
+    cfg->windowBackgroundRect.x = x;
+    cfg->windowBackgroundRect.y = y;
+    cfg->windowBackgroundRect.w = 166;
+    cfg->windowBackgroundRect.h = count * ROW_HEIGHT + 12;
+    prim = DrawMenuWindow(ot, prim, ONE, g_menuTint[MENU_TINT_NORMAL]);
+    return prim;
+}
 
 static void *func_801EB0F4(MagicMenuCtx *ctx, void *ot, void *prim, s32 x, s32 y) {
     u8 mask = ctx->commandMask;
