@@ -4416,7 +4416,20 @@ INCLUDE_ASM("asm/ovl/menusav/nonmatchings/menusav", func_801E9804); /* 0xC4 */
 
 INCLUDE_ASM("asm/ovl/menusav/nonmatchings/menusav", func_801E98C8); /* 0xC0 */
 
-INCLUDE_ASM("asm/ovl/menusav/nonmatchings/menusav", func_801E9988); /* 0xA8 */
+void *func_801E9988(SaveMenuCtx *ctx, void *ot, void *prim) {
+    MenuDisplayConfig *cfg = &g_menuDisplayCfg;
+
+    if (ctx->helpMsg != NULL) {
+        // func_801F0FEC returns the display list pointer as u32, and giving it its pointer type breaks menumain's match
+        prim = (void *)func_801F0FEC(ot, prim, 40, 38, ctx->helpMsg, DIALOG_COLOR_WHITE);
+    }
+    cfg->iconType = ICON_HELP;
+    cfg->iconSubType = 0;
+    // The rectangle X/Y and width/height pairs go in with one word store each, which the match needs.
+    *(s32 *)&cfg->windowBackgroundRect.x = 29 << 16 | 30;
+    *(s32 *)&cfg->windowBackgroundRect.w = 26 << 16 | 324;
+    return DrawMenuWindow(ot, prim, ONE, g_menuTint[MENU_TINT_NORMAL]);
+}
 
 /**
  * @brief Render a centered text string in the save menu.
