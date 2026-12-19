@@ -77,6 +77,12 @@ them in the running game first.
 
 Until then: the port gives `preInitStub` the same empty body, in `port/sdk/psyq.c`.
 
+Answered for `g_cardScaleVec` (commit e072a8a0): its entry in `config/symbols.tripletriad.txt` no
+longer says `type:func`, and its size is the VECTOR's 0x10 bytes, so splat puts all four words
+under the label. It already sat in tripletriad's rodata (`be_dispatch_mid`). The port now places it
+in `psx_ram` (`PROVIDE(g_cardScaleVec = psx_ram + 0x98154)` in `psx_syms.ld`). `preInitStub` is left
+for a person to decide.
+
 ## R5. Placeholder names that are another binary's function
 
 `gen_link.py` resolves these by the address in the name (`build/port/<target>/gen/report.txt`,
