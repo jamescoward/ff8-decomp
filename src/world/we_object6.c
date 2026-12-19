@@ -6,7 +6,9 @@
 #include "world/we_object7.h"
 #include "world/we_object5.h"
 #include "psxsdk/libc.h"
+#include "psxsdk/inline_c.h"
 #include "world/we_object1.h"
+#include "world/we_object4.h"
 
 #define SCRIPT_OP_FF01 0xFF01
 #define SCRIPT_OP_FF02 0xFF02
@@ -102,6 +104,9 @@
 #define FUNC_800AF28C_GROUP_CELLS 4
 #define FUNC_800AF28C_GROUP_COLS 32
 #define FUNC_800AF28C_GROUP_SIZE (WORLD_CELL_SIZE * FUNC_800AF28C_GROUP_CELLS)
+#define FUNC_800B2B6C_SIZE_DEFAULT 32
+#define FUNC_800B2B6C_SIZE_LARGE 64
+#define FUNC_800B2B6C_SIZE_RAGNAROK 256
 
 typedef union {
     u8 byte;
@@ -485,8 +490,8 @@ void func_800AE31C(WorldFlags *flags) {
         header = (func_800AE31C_word *)(D_800C9E74 + i * sizeof(func_800AE31C_block));
         actor->unk01 = header->byte;
         actor->unk00 = header++->word >> 8;
-        actor->unk04 = header++->word;
-        actor->unk08 = header++->word;
+        actor->unk04.word = header++->word;
+        actor->unk08.word = header++->word;
         actor->unk0C = (VECTOR *)header; // the data that follows the header, taken from the walked pointer because the match needs it
         actor->unk18 = entry;
         if (flags->opParam == 1) {
@@ -529,7 +534,182 @@ void func_800AE31C(WorldFlags *flags) {
     }
 }
 
+#ifdef NON_MATCHING
+s32 func_800AE518(u8 *flags) {
+    s16 height;
+    s32 ret;
+    ActorRecord *actor;
+    TrackEntry *entry;
+    u8 *list;
+    s32 i;
+    s32 j;
+    s32 k;
+    s32 dist;
+    s32 best;
+    s32 level;
+    u32 speed;
+    u32 sq;
+    u32 remain;
+    u32 denom;
+    TrackEntry *last;
+    s32 found;
+    s32 clamped;
+    s32 result;
+    s32 side;
+
+    ret = 0;
+    for (i = 0, actor = D_800DD6A8; flags[i + 2] != FUNC_800AE31C_MODE_NONE; i++, actor++) {
+        if (i >= FUNC_800AE31C_ACTOR_COUNT) {
+            break;
+        }
+        if (actor->unk1C > 0) {
+            actor->unk1C--;
+        }
+        if (actor->unk1C != 0) {
+            continue;
+        }
+        if (actor->unk14 == 0) {
+            actor->unk14 = 16;
+        }
+        actor->unk14 += 4;
+        if (actor->unk14 >= 9 && !(D_800D23D8[0] >= D_800D23D8_RANGE_1_4_FIRST && D_800D23D8[0] <= D_800D23D8_RANGE_1_4_LAST) && actor->unk20 < 0x800000) {
+            func_800B5974(func_800B0010(D_800C4D38), &height, NULL, 0);
+            sq = height * height;
+            denom = 0x800000 - sq;
+            remain = 0;
+            if (sq < actor->unk20) {
+                remain = actor->unk20 - sq;
+            }
+            speed = actor->unk10 * remain / denom * 8;
+            if (actor->unk10 < speed) {
+                speed = actor->unk10;
+            }
+            if (actor->unk14 >= 32) {
+                if (speed >= actor->unk14) {
+                    speed = actor->unk14;
+                }
+            } else {
+                speed = 32;
+            }
+            actor->unk14 = speed;
+        } else {
+            side = actor->flag1E;
+            last = actor->unk18;
+            if (side == 1) {
+                list = actor->unk08.bytes;
+            } else {
+                last = &last[actor->unk02 - 1];
+                list = actor->unk04.bytes;
+            }
+            if (side == 1) {
+                level = last->unk28;
+            } else {
+                level = actor->unk01 - 1 - last->unk28;
+            }
+            best = 0x7FFFFFFF;
+            for (k = 0; k < actor->unk00; k++, list++) {
+                if (side == 1) {
+                    dist = *list - level;
+                } else {
+                    dist = level - *list;
+                }
+                if (dist > 0 && dist < best) {
+                    best = dist;
+                }
+            }
+            if (side == 1) {
+                dist = actor->unk01 - level;
+            } else {
+                dist = level - actor->unk01;
+            }
+            if (dist > 0 && dist < best) {
+                best = dist;
+            }
+            if (best < 4) {
+                clamped = actor->unk10 - (3 - best) * 20;
+                if (clamped < 10) {
+                    clamped = 10;
+                }
+                if (clamped < actor->unk14) {
+                    actor->unk14 = clamped;
+                }
+            }
+        }
+        for (j = 0, entry = actor->unk18; j < actor->unk02; j++, entry++) {
+            clamped = 0;
+            if (actor->unk14 >= 0) {
+                clamped = actor->unk10;
+                if (clamped >= actor->unk14) {
+                    clamped = actor->unk14;
+                }
+            }
+            actor->unk14 = clamped;
+            entry->unk2A = entry->unk28;
+            entry->unk24 = entry->unk20;
+            entry->unk20 += actor->unk14 * D_800D2264 >> 1;
+        }
+    }
+
+    for (i = 0, actor = D_800DD6A8; flags[i + 2] != FUNC_800AE31C_MODE_NONE; i++, actor++) {
+        if (i >= FUNC_800AE31C_ACTOR_COUNT) {
+            break;
+        }
+        found = 0;
+        if (actor->unk1C == 0) {
+            actor->unk03 = 0;
+        }
+        for (j = 0, entry = actor->unk18; j < actor->unk02; j++, entry++) {
+            result = func_800AEB58(entry, actor);
+            if (result == 2) {
+                actor->unk03 = 2;
+                found = 1;
+            } else if (result == 1) {
+                actor->unk03 = 1;
+                found = 1;
+            }
+        }
+        func_800B3868((TrackObj *)actor); // func_800B3868 reads the same record through its own type
+        if (func_800B3AB8(actor, 0) != 0 && actor->unk1C == 0) {
+            func_800BE69C(actor);
+            actor->unk1C = 15;
+            actor->unk14 = 0;
+            if (!(D_800D243F & D_800D243F_FLAG_40) && func_800BE720(actor) == 0) {
+                func_800B73A4(actor);
+            }
+        }
+        if (actor->unk03 == 1 && found && actor->unk1C > 0 && flags[actor - D_800DD6A8 + 2] == 1) {
+            func_800B7530(actor);
+        }
+        func_800B3868((TrackObj *)actor);
+        if (actor->unk1C == 0 && actor->unk03 == 2) {
+            actor->flag1E = -actor->flag1E;
+            ret |= 1 << i;
+            if (D_800D243F & D_800D243F_FLAG_40) {
+                actor->unk1C = -1;
+            } else {
+                actor->unk1C = 30;
+            }
+            actor->unk14 = 0;
+            actor->unk1F = 0;
+            for (j = 0, entry = actor->unk18; j < actor->unk02; j++, entry++) {
+                entry->unk28 = 0;
+                if (flags[0] == 1) {
+                    entry->unk20 = func_800B7080(i, j);
+                    if (entry->targetIdx != 0) {
+                        entry->targetIdx = -entry->targetIdx;
+                    }
+                } else {
+                    entry->unk20 = func_800B7080(i, j);
+                }
+                func_800AEB58(entry, actor);
+            }
+        }
+    }
+    return ret;
+}
+#else
 INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object6", func_800AE518);
+#endif
 
 s32 func_800AEB58(TrackEntry *entry, ActorRecord *group) {
     SVECTOR diff;
@@ -573,10 +753,9 @@ s32 func_800AEB58(TrackEntry *entry, ActorRecord *group) {
         if (group->unk1C == 0) {
             k = entry - group->unk18;
             if (mode != 1 ? group->unk02 - 1 == k : k == 0) {
-                // The words at 0x04 and 0x08 are read here as a run of bytes.
-                list = (u8 *)&group->unk04;
+                list = group->unk04.bytes;
                 if (mode == 1) {
-                    list = (u8 *)&group->unk08;
+                    list = group->unk08.bytes;
                 }
                 if (group->flag1E == 1) {
                     idx = entry->unk28;
@@ -1455,16 +1634,198 @@ s32 func_800B1BCC(WorldFlags *flags) {
     return result;
 }
 
-INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object6", func_800B1FD0);
+void func_800B1FD0(WorldFlags *flags, s32 arg1) {
+    VECTOR unused; // never used, but the compiled code only matches the original with it
+    s32 i;
+    s32 marker;
+    SVECTOR *rot;
 
-INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object6", func_800B20E4);
+    for (i = 0; i < D_800C5B50; i++) {
+        marker = func_800B00D8(D_800DBFB8[i].marker);
+        if ((marker >= 0 && marker < 10) || marker == VEHICLE_UNK80) {
+            D_800C5C18 = i;
+            break;
+        }
+    }
+    flags->opParam = 0;
+    D_800C4D38 = marker;
+    D_800C4D2C = D_800C4D2C_FLAG_80000000;
+    D_800C9868.vx = D_800CA034[arg1].unk0;
+    D_800C9868.vy = D_800CA034[arg1].unk4;
+    D_800C9868.vz = D_800CA034[arg1].unk8;
+    rot = &D_800C9770[1];
+    rot->vx = 0;
+    rot->vy = 0;
+    rot->vz = 0;
+    func_800B18B8(&flags->opParam, &D_800C9868, D_800C9770);
+    D_800C9878 = NULL;
+}
+
+void func_800B20E4(WorldFlags *flags, s32 arg1, s32 arg2, s32 arg3) {
+    s32 param;
+    s32 val;
+
+    flags->opParam = arg2;
+    val = VEHICLE_TRAIN;
+    if (arg3 == 2) {
+        val = VEHICLE_UNK15;
+    }
+    D_800C4D38 = val;
+    D_800C4D2C = 1;
+    func_800BC51C(&D_800DD6A8[arg1].unk18[2].pos, &D_800C9868);
+    if (arg3 == 1) {
+        func_800B7240(65);
+        D_800C987C = 0;
+    } else if (arg3 == 0) {
+        param = D_800DD6A8[arg1].flag1E != -1 ? 64 : 65;
+        func_800B7240(param);
+        D_800C987C = func_800BE5F8(D_800C9878);
+    } else if (arg3 == 2) {
+        param = D_800DD6A8[arg1].flag1E == -1 ? 67 : 66;
+        func_800B7240(param);
+        D_800C987C = func_800BE5F8(D_800C9878);
+    }
+}
 
 INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object6", func_800B21EC);
 
 INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object6", func_800B28C8);
 
-INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object6", func_800B2B6C);
+s32 func_800B2B6C(SlotEntry *arg0, SlotEntry *arg1, s32 arg2) {
+    SVECTOR points[WORLD_FAN_SPRITES];
+    WorldSpriteRec rec;
+    WorldSprite *e;
+    SVECTOR delta;
+    s16 extent;
+    s16 markerUnk4;
+    s16 angle;
+    s32 size;
+    s32 vehicleSize;
+    s32 result;
+    s32 i;
 
-INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object6", func_800B2D94);
+    if (D_800C4D38 != VEHICLE_RAGNAROK) {
+        if (D_800C4D38 == VEHICLE_BALAMB_GARDEN || (D_800C4D38 >= VEHICLE_CAR && D_800C4D38 <= VEHICLE_UNK28) || D_800C4D38 == VEHICLE_UNK84) {
+            vehicleSize = FUNC_800B2B6C_SIZE_LARGE;
+        } else {
+            vehicleSize = FUNC_800B2B6C_SIZE_DEFAULT;
+        }
+    } else {
+        vehicleSize = FUNC_800B2B6C_SIZE_RAGNAROK;
+    }
+    // The original copies the size into a second register as the loop starts, and only a second local matches that.
+    for (i = 0, e = rec.sprite, size = vehicleSize; i < WORLD_FAN_SPRITES; i++, e++) {
+        e->pos = arg0->position;
+        if (i != 0) {
+            if (i == 1) {
+                e->pos.vx -= size;
+            } else if (i == 2) {
+                e->pos.vz += size;
+            } else if (i == 3) {
+                e->pos.vx += size;
+            } else {
+                e->pos.vz -= size;
+            }
+        }
+        e->cellId = worldPosToCell(&e->pos, &e->cell);
+    }
 
-INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object6", func_800B2F5C);
+    angle = func_800A5DC8(D_800C9868.vx, D_800C9868.vy);
+    e = rec.sprite;
+    for (i = 0; i < WORLD_FAN_SPRITES; i++, e++) {
+        func_800AC9F4(&delta, angle, e->cellId);
+        // points[i].vx adds the index and the base in the other order, and only this form matches.
+        (&points[i])->vx = e->cell.vx + delta.vx;
+        (&points[i])->vy = e->cell.vy + delta.vy;
+        (&points[i])->vz = e->cell.vz + delta.vz;
+    }
+
+    result = func_800B5974(arg0->marker, &extent, &markerUnk4, arg2);
+    if (arg1->unk13 == 1 && func_800B28C8(result, points, extent, markerUnk4, arg1, arg2, 0, 0) != 0) {
+        return 0;
+    }
+    return -1;
+}
+
+s32 func_800B2D94(SVECTOR *arg0, SlotEntry *arg1, SVECTOR *arg2) {
+    MATRIX m;
+    SVECTOR points[5];
+    SVECTOR rot;
+    SVECTOR angles;
+    s32 i;
+    s32 x;
+    s32 z;
+
+    memset(&angles, 0, sizeof(angles));
+    angles.vy = arg1->vec.vy;
+    rot = angles;
+    rot.vy += func_800BC5E0(arg1->marker);
+    RotMatrix(&rot, &m);
+    gte_SetRotMatrix(&m);
+    x = arg1->unk1C;
+    z = arg1->unk20;
+    gte_ldtr(x, 0, z);
+    points[0].vx = 0;
+    points[0].vy = 0;
+    points[0].vz = 0;
+    gte_ldv0(&points[0]);
+    gte_rt();
+    gte_stsv(&points[0]);
+    for (i = 0; i < 4; i++) {
+        gte_ldv0(&arg2[i]);
+        gte_rt();
+        gte_stsv(&points[i + 1]);
+    }
+    for (i = 0; i < 5; i++) {
+        if (func_800B3ED0(&points[1], &arg0[i]) != 0) {
+            return 1;
+        }
+    }
+    for (i = 0; i < 5; i++) {
+        if (func_800B3ED0(&arg0[1], &points[i]) != 0) {
+            return 1;
+        }
+    }
+    return 0;
+}
+
+s32 func_800B2F5C(SVECTOR *arg0, TrackEntry *arg1, SVECTOR *arg2) {
+    MATRIX m;
+    SVECTOR points[5];
+    SVECTOR rot;
+    SVECTOR angles;
+    s32 i;
+    s32 x;
+    s32 z;
+
+    memset(&angles, 0, sizeof(angles));
+    angles.vy = arg1->unk18.half.yaw;
+    rot = angles;
+    RotMatrix(&rot, &m);
+    gte_SetRotMatrix(&m);
+    x = arg1->screen.vx;
+    z = arg1->screen.vz;
+    gte_ldtr(x, 0, z);
+    points[0].vx = 0;
+    points[0].vy = 0;
+    points[0].vz = 0;
+    gte_ldv0(&points[0]);
+    gte_rt();
+    gte_stsv(&points[0]);
+    for (i = 0; i < 4; i++) {
+        gte_ldv0(&arg2[i]);
+        gte_rt();
+        gte_stsv(&points[i + 1]);
+    }
+    for (i = 0; i < 5; i++) {
+        if (func_800B3ED0(&points[1], &arg0[i]) != 0) {
+            return 1;
+        }
+    }
+    for (i = 0; i < 5; i++) {
+        if (func_800B3ED0(&arg0[1], &points[i]) != 0) {
+            return 1;
+        }
+    }
+    return 0;
+}

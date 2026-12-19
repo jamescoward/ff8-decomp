@@ -55,7 +55,48 @@ INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object7", func_800B310C);
 
 INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object7", func_800B33D8);
 
-INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object7", func_800B368C);
+s32 func_800B368C(SVECTOR *arg0, SlotEntry *arg1, s16 arg2) {
+    SVECTOR diff;
+    VECTOR sq;
+    SVECTOR angles;
+    SVECTOR vec;
+    MATRIX mat;
+    s32 rangeSq;
+    s32 i;
+    s32 x;
+    s32 z;
+
+    rangeSq = arg2 * arg2;
+    for (i = 0; i < 5; i++) {
+        diff.vx = arg0[i].vx - arg1->unk1C;
+        diff.vy = arg0[i].vy - arg1->unk1E;
+        diff.vz = arg0[i].vz - arg1->unk20;
+        diff.vy = 0;
+        gte_ldsv(&diff);
+        gte_SQR(0);
+        gte_stlvnl(&sq);
+        if (!(rangeSq < sq.vx + sq.vz)) {
+            return 1;
+        }
+    }
+    vec.vx = arg0[0].vx - arg1->unk1C;
+    vec.vy = arg0[0].vy - arg1->unk1E;
+    vec.vz = arg0[0].vz - arg1->unk20;
+    vec.vy = 0;
+    func_800BE578(&vec, &angles);
+    RotMatrix(&angles, &mat);
+    gte_SetRotMatrix(&mat);
+    x = arg1->unk1C;
+    z = arg1->unk20;
+    gte_ldtr(x, 0, z);
+    vec.vx = 0;
+    vec.vy = 0;
+    vec.vz = arg2;
+    gte_ldv0(&vec);
+    gte_mvmva(1, 0, 0, 0, 0);
+    gte_stsv(&vec);
+    return func_800B3ED0(&arg0[1], &vec) != 0;
+}
 
 /**
  * @brief Update screen-space projection and chained-target pitch/yaw for
@@ -114,7 +155,29 @@ void func_800B3868(TrackObj *obj) {
 
 INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object7", func_800B3AB8);
 
-INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object7", func_800B3ED0);
+s32 func_800B3ED0(SVECTOR *arg0, SVECTOR *arg1) {
+    VECTOR b;
+    VECTOR a;
+    VECTOR mac;
+    s32 i;
+
+    a.vy = 0;
+    b.vy = 0;
+    for (i = 0; i < 4; i++) {
+        b.vx = arg0[(i + 1) % 4].vx - arg0[i].vx;
+        b.vz = arg0[(i + 1) % 4].vz - arg0[i].vz;
+        a.vx = arg1->vx - arg0[i].vx;
+        a.vz = arg1->vz - arg0[i].vz;
+        gte_ldopv1(&a);
+        gte_ldopv2(&b);
+        gte_op0();
+        gte_stlvnl(&mac);
+        if (mac.vy > 0) {
+            return 0;
+        }
+    }
+    return 1;
+}
 
 void func_800B3FD4(Slot *slot, u8 mode) {
     s32 i;
@@ -303,7 +366,65 @@ void func_800B56A0(void) {
     }
 }
 
-INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object7", func_800B5974);
+s32 func_800B5974(s32 arg0, s16 *arg1, s16 *arg2, s32 arg3) {
+    D_800C5C44_Struct *e;
+    s32 result;
+    s16 x;
+    s16 z;
+
+    if (arg0 >= D_800C5C44_FIRST_INDEX) {
+        e = &D_800C5C44[arg0 - D_800C5C44_FIRST_INDEX];
+    } else if (arg0 == 1) {
+        e = &D_800C5D44;
+    } else {
+        e = &D_800C5D4C;
+    }
+
+    // The fields are unsigned, but the original halves them as signed values (lhu, then sll and sra).
+    if (e->unk6 == 1) {
+        x = (s16)e->unk0 >> 1;
+        z = (s16)e->unk2 >> 1;
+        if (x < z) {
+            x = z;
+        }
+        x = x + arg3;
+        result = 1;
+    } else if (e->unk6 == 2) {
+        x = e->unk0;
+        z = (s16)e->unk2 >> 1;
+        if (x < z) {
+            x = z;
+        }
+        x = x + arg3;
+        result = 2;
+    } else if (e->unk6 == 3) {
+        x = (s16)e->unk0 >> 1;
+        z = (s16)e->unk2 >> 1;
+        if (x < z) {
+            x = z;
+        }
+        x = x + arg3;
+        result = 3;
+    } else if (e->unk6 == 4) {
+        x = (s16)e->unk0 >> 1;
+        z = (s16)e->unk2 >> 1;
+        if (x < z) {
+            x = z;
+        }
+        x = x + arg3;
+        result = 4;
+    } else {
+        return 0;
+    }
+
+    if (arg2 != NULL) {
+        *arg2 = e->unk4;
+    }
+    if (arg1 != NULL) {
+        *arg1 = x;
+    }
+    return result;
+}
 
 s32 func_800B5ADC(s32 arg0, SVECTOR *arg1, u16 *arg2, s32 arg3) {
     D_800C5C44_Struct *e;
@@ -785,9 +906,81 @@ void func_800B7240(s32 v) {
     }
 }
 
-INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object7", func_800B73A4);
+void func_800B73A4(ActorRecord *arg0) {
+    SVECTOR diff;
+    VECTOR sq;
+    VECTOR *pts;
+    TrackEntry *entry;
+    s32 idx;
+    s32 dist;
+    s32 i;
+    s8 mode;
 
-INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object7", func_800B7530);
+    pts = arg0->unk0C;
+    mode = arg0->flag1E;
+    entry = arg0->unk18;
+    // Walking a pointer instead of indexing arg0->unk18 is needed for the match.
+    for (i = 0; i < arg0->unk02; i++, entry++) {
+        if (mode == 1) {
+            idx = entry->unk28;
+        } else {
+            idx = (arg0->unk01 - 1) - entry->unk28;
+        }
+        diff.vx = pts[idx + mode].vx - pts[idx].vx;
+        diff.vy = pts[idx + mode].vy - pts[idx].vy;
+        diff.vz = pts[idx + mode].vz - pts[idx].vz;
+        gte_ldsv(&diff);
+        gte_SQR(0);
+        gte_stlvnl(&sq);
+        dist = SquareRoot0(sq.vx + sq.vy + sq.vz) - entry->unk20;
+        entry->unk24 = dist;
+        entry->unk20 = dist;
+        entry->unk28 = entry->unk2A = arg0->unk01 - entry->unk28 - 2;
+        arg0->unk1F = arg0->unk00 - arg0->unk1F;
+    }
+    arg0->flag1E = -arg0->flag1E;
+}
+
+void func_800B7530(ActorRecord *arg0) {
+    TrackEntry *entry;
+    s32 bestUnk20;
+    TrackEntry *best;
+    s32 bestUnk28;
+    s32 winningUnk28;
+    s32 i;
+    s32 zero; // the store needs the zero in a register for the match
+
+    // All four loops walk a pointer instead of indexing arg0->unk18, because no indexed form matches.
+    bestUnk20 = 0;
+    bestUnk28 = 0;
+    best = arg0->unk18;
+    for (i = 0, entry = arg0->unk18; i < arg0->unk02; i++, entry++) {
+        if (bestUnk28 < entry->unk28) {
+            bestUnk28 = entry->unk28;
+            bestUnk20 = entry->unk20;
+            best = entry;
+        } else if (bestUnk28 == entry->unk28 && bestUnk20 < entry->unk20) {
+            bestUnk20 = entry->unk20;
+            best = entry;
+        }
+    }
+
+    winningUnk28 = best->unk28;
+    for (i = 0, zero = 0, entry = arg0->unk18; i < arg0->unk02; i++, entry++) {
+        entry->unk28 = winningUnk28;
+        entry->unk20 = zero;
+    }
+
+    for (i = 0, entry = arg0->unk18; i < arg0->unk02; i++, entry++) {
+        entry->unk20 += func_800B7080(arg0 - D_800DD6A8, i);
+        func_800AEB58(entry, arg0);
+    }
+
+    for (i = 0, entry = arg0->unk18; i < arg0->unk02; i++, entry++) {
+        entry->unk2A = entry->unk28;
+        entry->unk24 = entry->unk20;
+    }
+}
 
 #ifdef NON_MATCHING
 void func_800B76F8(void) {

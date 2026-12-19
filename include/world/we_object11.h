@@ -7,6 +7,7 @@
 #include "world/we_object3.h"
 #include "world/we_object9.h"
 
+extern LookupTarget *D_800DD8F8[];
 extern u16 D_800DD980[64][3];
 #define D_800E1B90_COUNT 64
 #define D_800E1B90_NONE 0xFF
@@ -68,7 +69,7 @@ typedef struct D_800E1D58_Struct {
     /** 0x48 */ u8 pad48[0xA];
     /** 0x52 */ u16 unk52;
     /** 0x54 */ u16 *unk54;
-    /** 0x58 */ SVECTOR *unk58;
+    /** 0x58 */ u32 *unk58;
 } D_800E1D58_Struct;
 
 extern D_800E1D58_Struct *D_800E1D58[64];
@@ -77,7 +78,13 @@ extern MATRIX D_800C5DD8;
 
 extern void func_800BF80C(GlyphHeader *p, s32 *ot, WorldPrimBank *pools);
 extern void func_800BFBFC(s32 kind);
+extern void func_800BFCC0(s32 *arg0, MATRIX *arg1);
 extern void func_800BFFEC(void);
+extern void func_800C0084(s32 arg0, SVECTOR *arg1, s32 arg2);
+extern void func_800C0154(s32 arg0, SVECTOR *arg1, s32 arg2);
+extern void func_800C0224(s32 arg0, VECTOR *arg1, s32 arg2);
+extern u8 *func_800C22B0(s32 arg0, u32 arg1);
+extern void func_800C2B04(s32 arg0, s32 arg1, u32 arg2);
 extern u8 *func_800C2C00(s8 *arg0, u8 *arg1, s32 *arg2, D_800D2130_Struct *arg3, D_800D2290_Struct *arg4, U64 *arg5, s32 arg6, U64 *arg7);
 extern void func_800C3DB0(void (*callback)(void));
 

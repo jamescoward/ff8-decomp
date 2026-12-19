@@ -691,15 +691,15 @@ void func_800BE578(SVECTOR *dir, SVECTOR *out) {
  * @param rec Pointer into the Record table.
  * @return Adjusted continuation value, or -2 if terminator was hit.
  */
-s32 func_800BE5F8(Record *rec) {
+s32 func_800BE5F8(KeyframeNode *rec) {
     s16 val;
-    while (rec->marker != -1 && rec->marker != -2) {
+    while (rec->time != -1 && rec->time != -2) {
         rec++;
     }
-    val = rec->marker;
+    val = rec->time;
     if (val == -2) {
         rec++;
-        return rec->marker - 1;
+        return rec->time - 1;
     }
     return -2;
 }
@@ -759,7 +759,37 @@ void func_800BE69C(ActorRecord *group) {
     }
 }
 
-INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object10", func_800BE720);
+s32 func_800BE720(ActorRecord *arg0) {
+    TrackEntry *entry = arg0->unk18;
+    s32 i;
+    s32 j;
+    s32 target;
+    u8 *list;
+
+    // Walking entry instead of indexing unk18 is what the match needs.
+    for (i = 0; i < arg0->unk02; i++, entry++) {
+        if (entry->unk20 == 0 && entry->unk28 == 0) {
+            return 1;
+        }
+        // Testing flag1E twice, once for the list and once for the target, is what the match needs.
+        if (arg0->flag1E == 1) {
+            list = arg0->unk08.bytes;
+        } else {
+            list = arg0->unk04.bytes;
+        }
+        if (arg0->flag1E == 1) {
+            target = entry->unk28;
+        } else {
+            target = arg0->unk01 - 1 - entry->unk28;
+        }
+        for (j = 0; j < arg0->unk00; j++) {
+            if (list[j] == target && entry->unk20 == 0) {
+                return 1;
+            }
+        }
+    }
+    return 0;
+}
 
 
 

@@ -14,6 +14,7 @@
 #include "snd_init.h"
 #include "world/we_object7.h"
 #include "world/we_object1.h"
+#include "world/we_object5.h"
 
 #define FUNC_8009DB88_DISTANCE_C00 0xC00
 #define FUNC_8009DB88_DISTANCE_800 0x800
@@ -268,7 +269,21 @@ s32 func_8009D1B8(s32 idx) {
     return 1;
 }
 
-INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object2", func_8009D214);
+void func_8009D214(s32 arg0, s32 arg1, s16 arg2, func_8009D214_arg3 *arg3) {
+    TILE *tile;
+    s32 i;
+
+    tile = (D_800D244C == &D_800CA040) ? D_800C9268 : D_800C8E68;
+    // Walking the pointers matches the original, indexing tile and arg3 does not.
+    for (i = 0; i < arg2; i++, tile++, arg3++) {
+        setTile(tile);
+        tile->x0 = arg0 + arg3->unk0;
+        tile->y0 = arg1 + arg3->unk2;
+        setWH(tile, 2, 2);
+        setRGB0(tile, 200, 200, 0);
+        addPrimFast(&D_800D244C->primList[2], tile);
+    }
+}
 
 /**
  * @brief Collect the descriptor pairs of all currently-active key entries.
@@ -409,7 +424,25 @@ void func_8009D630(void) {
     }
 }
 
-INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object2", func_8009D688);
+void func_8009D688(s32 arg0, s32 arg1, HalfwordPair *arg2) {
+    TILE *tile;
+    s32 i;
+    s32 shade;
+
+    tile = (D_800D244C == &D_800CA040) ? D_800C9698 : D_800C9668;
+    shade = (0x80 - D_800D23D0 * 8) & 0xF8;
+    for (i = 0; i < 3; i++) {
+        if (arg2[i].a >= 0) {
+            setTile(tile);
+            tile->x0 = arg0 + arg2[i].a;
+            tile->y0 = arg1 + arg2[i].b;
+            setWH(tile, 2, 2);
+            setRGB0(tile, shade, 0, 0);
+            addPrimFast(&D_800D244C->primList[2], tile);
+            tile++;
+        }
+    }
+}
 
 /**
  * @brief 4-byte slot (two halfwords). Default value is two @c -1s.
