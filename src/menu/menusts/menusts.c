@@ -1,4 +1,5 @@
 #include "common.h"
+#include "snd_sfx.h"
 #include "memcard.h"
 #include "battle.h"
 #include "menu.h"
@@ -17,6 +18,7 @@
 #include "game.h"
 #include "ui/text.h"
 #include "battle_results/number.h"
+#include "psxsdk/libetc.h"
 
 #define D_801E9604_END 0xFF
 #define SHOT_COUNT 8
@@ -28,24 +30,30 @@
 #define SELPHIE_LIMIT_COUNT 6
 
 typedef struct {
-    u8 pad00[0x20];
+    /** 0x00 */ s32 unk00;
+    /** 0x04 */ u8 pad04[0xC];
+    /** 0x10 */ u16 unk10;
+    /** 0x12 */ u8 pad12[0xE];
     /** 0x20 */ MenuParentCtx *unk20;
     /** 0x24 */ s32 unk24;
     /** 0x28 */ u8 pad28[2];
-    /** 0x2A */ s16 unk2A;
+    /** 0x2A */ u16 unk2A;
     /** 0x2C */ s16 unk2C;
     /** 0x2E */ u16 unk2E[4];
     /** 0x36 */ u8 unk36;
-    /** 0x37 */ u8 pad37[2];
+    /** 0x37 */ u8 unk37;
+    /** 0x38 */ u8 pad38;
     /** 0x39 */ u8 unk39;
-    /** 0x3A */ u8 unk3A;
+    /** 0x3A */ s8 unk3A;
     /** 0x3B */ s8 unk3B;
-    /** 0x3C */ u8 unk3C;
+    /** 0x3C */ s8 unk3C;
     /** 0x3D */ u8 pad3D[4];
     /** 0x41 */ u8 unk41[8];
 } func_801E6254_arg0;
 
 static void *func_801E750C(void *arg0, void *arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5);
+// Only this file calls this. Declared static, it would warn as used but never defined.
+void func_801E5928(s32 arg0);
 // Only this file calls this. Declared static, it would warn as used but never defined.
 void func_801E5D28(func_801E6254_arg0 *arg0, s32 arg1, s32 arg2, s32 arg3);
 s32 func_801E62A8(func_801E6254_arg0 *arg0);
@@ -182,7 +190,184 @@ static void func_801E6254(func_801E6254_arg0 *arg0) {
     }
 }
 
-INCLUDE_ASM("asm/ovl/menusts/nonmatchings/menusts", func_801E62A8);
+s32 func_801E62A8(func_801E6254_arg0 *arg0) {
+    u16 inputRepeat;
+    u16 inputNew;
+    u16 *state;
+    u16 step;
+
+    inputRepeat = g_menuDisplayCfg.inputRepeat;
+    inputNew = g_menuDisplayCfg.inputNew;
+    if (D_801EA28D != 0 && func_801F1200() != 0 && arg0->unk10 != 0xB) {
+        arg0->unk10 = 0xB;
+    }
+    state = &arg0->unk10;
+    step = arg0->unk10;
+// A while (1) loop here moves loads out of the switch and breaks the match.
+next:
+    switch (step) {
+    case 0:
+        func_801F537C(arg0->unk36, &D_801E9EE4);
+        *state = 1;
+        break;
+    case 1:
+        arg0->unk2A += 0x100;
+        if (arg0->unk2A >= 0x1000) {
+            arg0->unk2A = 0x1000;
+            *state = 2;
+        }
+        break;
+    case 2:
+        *state = 3;
+        break;
+    case 3:
+        func_801E6254(arg0);
+        if (inputNew & PADRup) {
+            if (arg0->unk39 == 3 && arg0->unk36 == 4) {
+                if (((g_gameState.mainData.limitBreaks.angeloCompleted >> arg0->unk3A) & 1) && arg0->unk3C != 0) {
+                    sendSpuCommand(3);
+                    step = 8;
+                    goto next;
+                }
+                g_gameState.mainData.party.trickLearning = arg0->unk3A;
+            }
+            sendSpuCommand(3);
+            if (arg0->unk39 != 0) {
+                arg0->unk39 = 0;
+            } else {
+                *state = 0xA;
+            }
+        }
+        if ((inputRepeat & PADRdown) && arg0->unk2C == 0 && arg0->unk39 != 3) {
+            sendSpuCommand(2);
+            arg0->unk39++;
+            if (arg0->unk39 == 3) {
+                func_801E5928(arg0->unk36);
+            }
+            if (arg0->unk39 >= 4) {
+                arg0->unk39 = 0;
+            }
+        }
+        if ((inputNew & PADRleft) && arg0->unk2C == 0 && arg0->unk39 != 3) {
+            sendSpuCommand(2);
+            func_801E5928(arg0->unk36);
+            arg0->unk39 = 3;
+        }
+        if (arg0->unk39 == 3 && arg0->unk3B < 0) {
+            func_801E61B0(arg0, inputRepeat, inputNew);
+        }
+        if (arg0->unk39 == 0) {
+            if ((inputNew & PADL1) && arg0->unk20->unk23 >= 2) {
+                *state = 4;
+            }
+            if ((inputNew & PADR1) && arg0->unk20->unk23 >= 2) {
+                *state = 6;
+            }
+        }
+        break;
+    case 4:
+        sendSpuCommand(1);
+        arg0->unk37 = arg0->unk36;
+        arg0->unk36 = func_801F565C(arg0->unk36, arg0->unk20->param);
+        D_801EA0B4 = D_801E9EE4;
+        func_801F537C(arg0->unk36, &D_801E9EE4);
+        arg0->unk2C = -0xF80;
+        *state = 5;
+        break;
+    case 5:
+        arg0->unk2C += 0x80;
+        if (arg0->unk2C >= 0) {
+            arg0->unk2C = 0;
+            *state = 3;
+        }
+        if (inputNew & PADL1) {
+            *state = 4;
+        }
+        if (inputNew & PADR1) {
+            *state = 6;
+        }
+        break;
+    case 6:
+        sendSpuCommand(1);
+        arg0->unk37 = arg0->unk36;
+        arg0->unk36 = func_801F56E4(arg0->unk36, arg0->unk20->param);
+        D_801EA0B4 = D_801E9EE4;
+        func_801F537C(arg0->unk36, &D_801E9EE4);
+        arg0->unk2C = 0xF80;
+        *state = 7;
+        break;
+    case 7:
+        arg0->unk2C -= 0x80;
+        if (arg0->unk2C <= 0) {
+            arg0->unk2C = 0;
+            *state = 3;
+        }
+        if (inputNew & PADL1) {
+            *state = 4;
+        }
+        if (inputNew & PADR1) {
+            *state = 6;
+        }
+        break;
+    case 8:
+        func_801F728C(func_801E58D0(0x10), 0x68);
+        arg0->unk3B = 1;
+        *state = 9;
+        break;
+    case 9:
+        arg0->unk3B = func_801F6768(inputRepeat, 2, arg0->unk3B);
+        if (inputNew & PADRdown) {
+            sendSpuCommand(2);
+            if (arg0->unk3B != 0) {
+                arg0->unk3B = -1;
+            } else {
+                arg0->unk3B = -1;
+                g_gameState.mainData.party.trickLearning = arg0->unk3A;
+                arg0->unk39 = 0;
+                arg0->unk3C = 0;
+            }
+            *state = 3;
+        }
+        if (inputNew & PADRup) {
+            sendSpuCommand(3);
+            arg0->unk3B = -1;
+            *state = 3;
+        }
+        if (arg0->unk3B >= 0) {
+            func_801F6F88(arg0->unk3B);
+        }
+        break;
+    case 10:
+        *state = 0xB;
+        break;
+    case 11:
+        arg0->unk2A -= 0x100;
+        if (arg0->unk2A == 0) {
+            arg0->unk2A = 0;
+            func_801F18FC(&arg0->unk00);
+            func_801F0BB0();
+            *state = 2;
+        }
+        break;
+    }
+    // One shared body for the three cases doesn't match.
+    switch (arg0->unk39) {
+    case 0:
+        arg0->unk24 = 0;
+        break;
+    case 1:
+        arg0->unk24 = 0;
+        break;
+    case 2:
+        arg0->unk24 = 0;
+        break;
+    }
+    if (D_801EA28D != 0) {
+        func_801F0948(arg0->unk2A);
+        func_801F1DB0(arg0->unk2A);
+    }
+    return 1;
+}
 
 static void *func_801E68A4(void *arg0, void *arg1, s32 arg2, s32 arg3, u8 *arg4) {
     MenuDisplayConfig *cfg = &g_menuDisplayCfg;

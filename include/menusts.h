@@ -51,6 +51,7 @@ extern u8 D_801E9648[];
 extern MenustsTableEntry D_801E9604[];
 extern StatusEntry D_801E95CC[];
 extern BattleCharData D_801E9EE4;
+extern BattleCharData D_801EA0B4;
 extern MenustsStatusEntry D_801E9964[]; /**< Status table (8-byte entries). */
 extern u8 D_801E99AC[];                 /**< Coordinate/string base data. */
 extern u8 D_801EA284[];
