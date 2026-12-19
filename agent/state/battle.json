@@ -2048,6 +2048,26 @@
   "status": "matched",
   "updated": "2026-12-04"
  },
+ "asm/ovl/battle/nonmatchings/bc_object15/func_800C778C": {
+  "attempts": 2,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": 0,
+    "date": "2026-12-19",
+    "status": "matched"
+   }
+  ],
+  "model": "opus",
+  "notes": [
+   "for a person: blocked in round 2: The function matches (make verify-battle reported MATCH last round), but arg_check reports a new false positive, \"src/battle/bc_object15.c:390: func_800C7134() gets 3 args, reads 4\", which can't be fixed in C. The asm shows $a3 is func_800C7134's local coef, set to 1 on the i == 0 pass before its only read (mult $a3,$v0 at 0x800C7168), and the call already passes all three declared parameters. A person needs to add this line to config/portability/arg_check.txt next to the existing DECL entry: `CALL battle func_800C7134 src/battle/bc_object15.c # false positive: coef lives in $a3 and the first loop pass sets it before any read`.",
+   "Its C matched; only an arg_check false positive at the func_800C7134 call blocked it. The run baselined that line (commit 274cf0da) and runs the function again.",
+   "The function runs once per frame for a battle effect entry that `func_800C8124` registers through `func_800B2A84`. On the first frame it builds a 64-point curve from five control points spaced by the distance between two positions in `D_800FAD00`. Each frame it moves and orients the effect slot along that curve, and draws a fading ribbon of up to six pairs of Gouraud-shaded quads behind the current point. It returns 2 once the frame counter passes 30."
+  ],
+  "status": "matched",
+  "updated": "2026-12-19"
+ },
  "asm/ovl/battle/nonmatchings/bc_object15/func_800C8124": {
   "attempts": 1,
   "best_diff": 0,
@@ -2462,6 +2482,16 @@
   "status": "matched",
   "updated": "2026-12-19"
  },
+ "asm/ovl/battle/nonmatchings/bc_object16/func_800CCCB8": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "A per-tick particle callback (passed to func_800B2A84 by func_800CD594). Before frame 22 it rotates an offset by sizeY (and by sizeY+120) around the particle's position to place it, and steps posY by cmdWord and sizeY by 120. At frame 22 it sets posX/posY/posZ to a normalised, randomly scaled velocity pointing away from the stored point with a random upward part. From then on it moves that point by the velocity and grows the velocity by 1/8 each tick. Each tick it draws a 0xB4-byte sprite prim with animation 4 and frame 7 - delay%7, fading in over frames 0-7 and out from frame 22. It returns 2 once the frame counter passes 30. The frame/delay counters and the movement only advance when D_800EEC5C bit 0 is clear."
+  ],
+  "status": "matched",
+  "updated": "2026-12-19"
+ },
  "asm/ovl/battle/nonmatchings/bc_object16/func_800CD1C0": {
   "attempts": 1,
   "best_diff": 0,
@@ -2562,20 +2592,26 @@
   "updated": "2026-11-28"
  },
  "asm/ovl/battle/nonmatchings/bc_object16/func_800CED9C": {
-  "attempts": 0,
+  "attempts": 1,
+  "best_diff": 2,
+  "model": "deepseek-v4.1-flash",
   "notes": [
-   "Reads or writes the scratchpad through $gp. Battle threads point $gp at 0x1F800390 (see func_800D05D0), so these are register-relative scratchpad accesses that plain C can't produce without inline asm or register pinning."
+   "Reads or writes the scratchpad through $gp. Battle threads point $gp at 0x1F800390 (see func_800D05D0), so these are register-relative scratchpad accesses that plain C can't produce without inline asm or register pinning.",
+   "Clears the byte at scratchpad offset 0x22, which is 0x1F8003B2 when $gp points at 0x1F800390."
   ],
-  "status": "skipped",
-  "updated": "2026-11-28"
+  "status": "nonmatching",
+  "updated": "2026-12-19"
  },
  "asm/ovl/battle/nonmatchings/bc_object16/func_800CEDD4": {
-  "attempts": 0,
+  "attempts": 1,
+  "best_diff": 4,
+  "model": "deepseek-v4.1-flash",
   "notes": [
-   "Reads or writes the scratchpad through $gp. Battle threads point $gp at 0x1F800390 (see func_800D05D0), so these are register-relative scratchpad accesses that plain C can't produce without inline asm or register pinning."
+   "Reads or writes the scratchpad through $gp. Battle threads point $gp at 0x1F800390 (see func_800D05D0), so these are register-relative scratchpad accesses that plain C can't produce without inline asm or register pinning.",
+   "Toggles bit 1 and clears bit 2 of the 16-bit scratchpad field at offset 0x1E, then clears the scratchpad byte at offset 0x22."
   ],
-  "status": "skipped",
-  "updated": "2026-11-28"
+  "status": "nonmatching",
+  "updated": "2026-12-19"
  },
  "asm/ovl/battle/nonmatchings/bc_object16/func_800CEDF8": {
   "attempts": 1,
@@ -2638,15 +2674,16 @@
   "updated": "2026-11-30"
  },
  "asm/ovl/battle/nonmatchings/bc_object16/func_800CF2D0": {
-  "attempts": 1,
+  "attempts": 3,
   "best_diff": 10,
-  "model": "deepseek-v4.1-flash",
+  "model": "opus",
   "notes": [
    "Reads or writes the scratchpad through $gp. Battle threads point $gp at 0x1F800390 (see func_800D05D0), so these are register-relative scratchpad accesses that plain C can't produce without inline asm or register pinning.",
-   "Initializes a 12-byte DR_AREA packet with the two scratchpad words at offsets 0x8 and 0xC, links it into the ordering table at arg0, and returns the pointer just after that packet."
+   "Initializes a 12-byte DR_AREA packet with the two scratchpad words at offsets 0x8 and 0xC, links it into the ordering table at arg0, and returns the pointer just after that packet.",
+   "for a person: blocked in round 3: The gp_scratch C (DR_AREA view of a1, setlen 2, two words copied from the func_800CF2D0_scratch view at getScratchAddr(0xE4), addPrim, return area + 1) is in src. make verify-battle matches and the NON_MATCHING=1 build links. equiv.py reports DIFF (9/125 trials agree) because the SDK addPrim rewrites the whole OT tag word, including its len byte, and faults on unaligned pointers, while the asm's lwl/swl stores only 3 bytes. The earlier addPrimFast (inline asm in common.h) passes equiv 125/125 but the review rejected it, so a person must decide between accepting addPrim's equiv difference and allowing addPrimFast."
   ],
-  "status": "nonmatching",
-  "updated": "2026-12-18"
+  "status": "skipped",
+  "updated": "2026-12-19"
  },
  "asm/ovl/battle/nonmatchings/bc_object16/func_800CF300": {
   "attempts": 0,
@@ -2688,15 +2725,16 @@
   "updated": "2026-12-04"
  },
  "asm/ovl/battle/nonmatchings/bc_object16/func_800CF4D4": {
-  "attempts": 1,
+  "attempts": 2,
   "best_diff": 16,
   "model": "deepseek-v4.1-flash",
   "notes": [
    "Reads or writes the scratchpad through $gp. Battle threads point $gp at 0x1F800390 (see func_800D05D0), so these are register-relative scratchpad accesses that plain C can't produce without inline asm or register pinning.",
-   "Builds a 32-bit value combining 0x64000000 with arg0 in the lower three byte positions and stores it at the start of the scratchpad through getScratchAddr(0xE4); callers pass 0x1000."
+   "Builds a 32-bit value combining 0x64000000 with arg0 in the lower three byte positions and stores it at the start of the scratchpad through getScratchAddr(0xE4); callers pass 0x1000.",
+   "Builds a 32-bit value with 0x64000000 in the top byte and arg0 repeated in the lower three bytes, then stores it at the start of the battle scratchpad."
   ],
   "status": "nonmatching",
-  "updated": "2026-12-18"
+  "updated": "2026-12-19"
  },
  "asm/ovl/battle/nonmatchings/bc_object16/func_800CF4F4": {
   "attempts": 1,
@@ -2735,6 +2773,15 @@
   ],
   "status": "nonmatching",
   "updated": "2026-12-17"
+ },
+ "asm/ovl/battle/nonmatchings/bc_object17/func_800CFFC4": {
+  "attempts": 1,
+  "model": "opus",
+  "notes": [
+   "Runs once per battle frame to handle the pad. It handles the select and start buttons, which pause and unpause the battle through func_800CEDD4 and SetPlayTimePaused once the D_800FB41C frame counter reaches 17. It counts frames while the select+start+L1+L2+R1+R2 combo is held and, from the second frame, resets the battle state. It reads the pad words into the scratchpad at 0x10\u20130x1A and checks whether L2+R2 are held together. It turns the analog stick angle into D-pad bits with a repeat timer kept in scratch 0x24\u20130x27. Last, it handles the pending action bits 0x100, 0x200, 0x8 and 0x400 of scratch 0x1E."
+  ],
+  "status": "nonmatching",
+  "updated": "2026-12-19"
  },
  "asm/ovl/battle/nonmatchings/bc_object17/func_800D05D0": {
   "attempts": 0,
@@ -2802,12 +2849,15 @@
   "updated": "2026-12-10"
  },
  "asm/ovl/battle/nonmatchings/bc_object17/func_800D0B0C": {
-  "attempts": 0,
+  "attempts": 1,
+  "best_diff": 6,
+  "model": "deepseek-v4.1-flash",
   "notes": [
-   "Reads or writes the scratchpad through $gp. Battle threads point $gp at 0x1F800390 (see func_800D05D0), so these are register-relative scratchpad accesses that plain C can't produce without inline asm or register pinning."
+   "Reads or writes the scratchpad through $gp. Battle threads point $gp at 0x1F800390 (see func_800D05D0), so these are register-relative scratchpad accesses that plain C can't produce without inline asm or register pinning.",
+   "Sets two bytes in the battle scratchpad view: the byte at offset 0x22 to 0 and the byte at offset 0x2D to -1, then returns. Its caller invokes it during battle setup after clearing the display list."
   ],
-  "status": "skipped",
-  "updated": "2026-11-28"
+  "status": "nonmatching",
+  "updated": "2026-12-19"
  },
  "asm/ovl/battle/nonmatchings/bc_object17/func_800D0C3C": {
   "attempts": 1,
@@ -3606,15 +3656,17 @@
   "updated": "2026-12-17"
  },
  "asm/ovl/battle/nonmatchings/bc_object19/func_800D87B8": {
-  "attempts": 1,
+  "attempts": 4,
   "best_diff": 6,
-  "model": "deepseek-v4.1-flash",
+  "model": "fable",
   "notes": [
    "Reads or writes the scratchpad through $gp. Battle threads point $gp at 0x1F800390 (see func_800D05D0), so these are register-relative scratchpad accesses that plain C can't produce without inline asm or register pinning.",
-   "It zeroes scratchpad halfword 0x46 and sets halfword 0x44 to 0x4F, then calls func_800CEDF8 with the pointer arguments it received and the two scratchpad halfwords at offsets 0x34 and 0x36 as coordinates, returning that call's result."
+   "It zeroes scratchpad halfword 0x46 and sets halfword 0x44 to 0x4F, then calls func_800CEDF8 with the pointer arguments it received and the two scratchpad halfwords at offsets 0x34 and 0x36 as coordinates, returning that call's result.",
+   "The guarded NON_MATCHING block the review asks for is already committed in HEAD (6800b07f, \"Agent work core 2026-12-18 (#167)\") at src/battle/bc_object19.c:585, so the working-tree diff is empty and I changed nothing. The only differences are the expected ones: the four $gp-relative accesses (lh 0x34, lh 0x36, sh 0x46, sh 0x44) go through a register loaded with lui/ori, which plain C can't avoid here.",
+   "Its guarded NON_MATCHING block was already on main (from pull request #167); this run's batch picked it again and found nothing to change, so the status goes back to nonmatching."
   ],
   "status": "nonmatching",
-  "updated": "2026-12-18"
+  "updated": "2026-12-19"
  },
  "asm/ovl/battle/nonmatchings/bc_object19/func_800D87E8": {
   "attempts": 1,
