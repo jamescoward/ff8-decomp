@@ -166,14 +166,15 @@ typedef struct {
     /** 0x0C */ s16 unkC;
     /** 0x0E */ s16 unkE;
     /** 0x10 */ SVECTOR unk10;
-    /** 0x18 */ u16 unk18;
-    /** 0x1A */ u16 unk1A;
+    /** 0x18 */ s16 unk18;
+    /** 0x1A */ s16 unk1A;
     /** 0x1C */ s16 unk1C;
     /** 0x1E */ u8 pad1E[2];
     /** 0x20 */ s16 unk20;
 } func_800C8528_arg0;
 
 static s32 func_800C8528(func_800C8528_arg0 *arg0);
+static s32 func_800C74E0(func_800C8528_arg0 *arg0);
 
 #define FUNC_800C8528_UNK_2 2
 #define FUNC_800C8528_UNK_4 4
@@ -237,7 +238,47 @@ u8 *func_800C749C(void) {
     return buf;
 }
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object15", func_800C74E0); /* 0x1EC */
+static s32 func_800C74E0(func_800C8528_arg0 *arg0) {
+    BattleSpritePrim *prim;
+    void *head;
+    u8 color;
+
+    if (arg0->unkE > 0) {
+        if (!(D_800EEC5C & BATTLE_STATE_UNK001)) {
+            arg0->unkE--;
+        }
+        return 0;
+    }
+    func_800C96E4(&arg0->unk10, arg0->unk20, -(arg0->unk20 >> 4));
+    prim = func_800B3698(sizeof(BattleSpritePrim));
+    prim->anim = func_800C94B8(6);
+    prim->frame = arg0->unkC / 5 + 7;
+    prim->clutRow[0] = 4;
+    prim->flags = BATTLE_SPRITE_FLAG_KEEP_CLUT0;
+    if (arg0->unkC >= 8) {
+        color = 128 - (arg0->unkC - 8) * 16;
+        prim->colour.b = color;
+        prim->colour.g = color;
+        prim->colour.r = color;
+        prim->flags |= BATTLE_SPRITE_FLAG_COLOUR;
+    }
+    // D_800FA5F0 stays an s32 because other battle code adds byte counts to it and subtracts it from an address.
+    head = func_800C9E10(prim, D_800FA5E8->ot, 2, (void *)D_800FA5F0);
+    D_800FA5F0 = (s32)head;
+    func_800B36B8(sizeof(BattleSpritePrim));
+    if (!(D_800EEC5C & BATTLE_STATE_UNK001)) {
+        arg0->unk10.vx += arg0->unk18;
+        arg0->unk18 -= arg0->unk18 >> 3;
+        arg0->unk10.vy += arg0->unk1A;
+        arg0->unk1A -= arg0->unk1A >> 3;
+        arg0->unk10.vz += arg0->unk1C;
+        arg0->unk1C -= arg0->unk1C >> 3;
+        arg0->unk20 -= 64;
+        arg0->unkC++;
+        return (arg0->unkC > 14) ? 2 : 0;
+    }
+    return 0;
+}
 
 static void func_800C76CC(BattleEffectSlot *arg0, MATRIX *arg1) {
     func_800BB1B4_arg1 *entry = func_800B3698(sizeof(func_800BB1B4_arg1));
