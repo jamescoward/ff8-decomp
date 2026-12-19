@@ -97,7 +97,11 @@ typedef struct {
  * to by D_800C4D64, D_800C4D68, D_800C4D6C (three slots).
  */
 typedef struct {
-    u8 unk_00[0xD];
+    /** 0x00 */ u8 unk_00[6];
+    /** 0x06 */ u16 unk6;
+    /** 0x08 */ u16 unk8;
+    /** 0x0A */ u16 unkA;
+    /** 0x0C */ u8 unkC;
     u8 type;        /**< 0x0D: Command type byte. */
     u8 flag;        /**< 0x0E: Command flag byte. */
     u8 param;       /**< 0x0F: Command parameter byte. */
@@ -105,6 +109,13 @@ typedef struct {
 
 /* Placeholder name for a CmdDesc.flag bit. */
 #define CMDDESC_FLAG_UNK8 0x8
+#define CMDDESC_FLAG_UNK10 0x10
+#define CMDDESC_FLAG_UNK20 0x20
+#define CMDDESC_FLAG_UNK40 0x40
+
+/* Placeholder names for CmdDesc.unkC bits. */
+#define CMDDESC_UNKC_FLAG_UNK10 0x10
+#define CMDDESC_UNKC_FLAG_UNK20 0x20
 
 /* Placeholder names for CmdDesc.type values. */
 #define CMDDESC_TYPE_UNK5 5

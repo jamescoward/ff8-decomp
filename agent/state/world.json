@@ -491,14 +491,32 @@
   "updated": "2026-12-19"
  },
  "asm/ovl/world/nonmatchings/we_object6/func_800ACDC4": {
-  "attempts": 1,
-  "best_diff": 352,
+  "attempts": 3,
+  "best_diff": 228,
+  "hint_rounds": [
+   {
+    "best_after": 228,
+    "best_before": 352,
+    "date": "2026-12-19",
+    "status": "skipped"
+   },
+   {
+    "best_after": 228,
+    "best_before": 228,
+    "date": "2026-12-19",
+    "status": "nonmatching"
+   }
+  ],
   "model": "opus",
   "notes": [
-   "for a person: blocked in round 1: The asm uses `ncct` and stores SZ1\u2013SZ3 with one base register (`gte_stsz3c`), but `include/psxsdk/inline_c.h` has no `gte_ncct`, `gte_stsz3c` or `gte_strgb3_gt3` (no SDK macro even reads SZ1/SZ2), and `port/include/port_gte.h` has no `ncct` either. Neither a match nor the guarded NON_MATCHING form, which equiv.py checks against the asm's exact GTE command sequence, can be written until someone adds those macros to the SDK header and the port. That is a change I'm not allowed to make. The full C is in `permuter/func_800ACDC4/base.c` with the three macros defined locally; it is 352 instructions off (560 against 561), mostly register allocation and a frame 8 bytes too big. It was not built in the tree and equiv.py was not run. Before it goes into `src/` it also needs four things:"
+   "for a person: blocked in round 1: The asm uses `ncct` and stores SZ1\u2013SZ3 with one base register (`gte_stsz3c`), but `include/psxsdk/inline_c.h` has no `gte_ncct`, `gte_stsz3c` or `gte_strgb3_gt3` (no SDK macro even reads SZ1/SZ2), and `port/include/port_gte.h` has no `ncct` either. Neither a match nor the guarded NON_MATCHING form, which equiv.py checks against the asm's exact GTE command sequence, can be written until someone adds those macros to the SDK header and the port. That is a change I'm not allowed to make. The full C is in `permuter/func_800ACDC4/base.c` with the three macros defined locally; it is 352 instructions off (560 against 561), mostly register allocation and a frame 8 bytes too big. It was not built in the tree and equiv.py was not run. Before it goes into `src/` it also needs four things:",
+   "reopened: the GTE macros it was blocked on (gte_stsz3, gte_stsz3c, gte_ncct, gte_strgb3_gt3) are now in include/psxsdk/inline_c.h",
+   "for a person: blocked in round 2: The match stopped at 228 instructions (register allocation, and an 8-byte frame difference from a temporary at sp+0x90 that is never read back). The C is in the tree in the guarded NON_MATCHING form, and only the `weak` rating stops it. A person needs to read the uncovered paths and add the line `world func_800ACDC4 src/world/we_object6.c # 138 trials ran (162 skipped), 45 paths, 45% of the instructions ran, 45% in 5 or more trials; with --trials 5000 all agree, 50% ran, 46% in 5 or more trials` to config/portability/equiv.txt, which I can't touch. The trials can't get further because the made-up GTE screen coordinates almost always put all three x values above 320, so the triangle is culled. I read the unreached asm (0x800AD0FC to 0x800AD620) against the C by hand and found no difference.",
+   "reopened: the weak equiv.py rating was the only blocker; the uncovered paths were read against the C and the function was added to config/portability/equiv.txt",
+   "Draws a list of textured triangles (the GlyphHeader entries) into the POLY_GT3 pool. For each one it moves the vertices by the current translation, lowers each vertex's y according to its depth, projects the triangle, and skips it if it is off screen, facing away or too far. Otherwise it lights the triangle with the normals, using a shade taken from the entry's flag bits, and fills in the texture coordinates with one of three clut/tpage encodings. It sets D_800D2448 when a near triangle crosses the screen centre both across and down, then adds the triangle to the ordering table and sets semi-transparency from flag bit 0x10. When the pool overflows it calls func_8009C528(100)."
   ],
-  "status": "skipped",
-  "updated": "2026-12-18"
+  "status": "nonmatching",
+  "updated": "2026-12-19"
  },
  "asm/ovl/world/nonmatchings/we_object6/func_800AE0C8": {
   "attempts": 1,
@@ -1115,14 +1133,24 @@
   "updated": "2026-12-18"
  },
  "asm/ovl/world/nonmatchings/we_object9/func_800BA870": {
-  "attempts": 1,
+  "attempts": 3,
   "best_diff": 153,
-  "model": "deepseek-v4.1-flash",
-  "notes": [
-   "for a person: blocked in round 2: The complete equivalent C is in permuter/func_800BA870/base.c and uses gte_stsz3 (present in port/include/port_gte.h) to read SZ1..SZ3, but the PS1 SDK header include/psxsdk/libgte.h lacks gte_stsz3/gte_stsz3c. Defining it in the .c is inline asm (lint error) and adding it to include/psxsdk/ is forbidden, so the PS1 NON_MATCHING build and equiv.py cannot compile a rule-compliant C version; a person needs to add the missing Psy-Q macro to the SDK header."
+  "hint_rounds": [
+   {
+    "best_after": 153,
+    "best_before": 153,
+    "date": "2026-12-19",
+    "status": "nonmatching"
+   }
   ],
-  "status": "skipped",
-  "updated": "2026-12-17"
+  "model": "fable",
+  "notes": [
+   "for a person: blocked in round 2: The complete equivalent C is in permuter/func_800BA870/base.c and uses gte_stsz3 (present in port/include/port_gte.h) to read SZ1..SZ3, but the PS1 SDK header include/psxsdk/libgte.h lacks gte_stsz3/gte_stsz3c. Defining it in the .c is inline asm (lint error) and adding it to include/psxsdk/ is forbidden, so the PS1 NON_MATCHING build and equiv.py cannot compile a rule-compliant C version; a person needs to add the missing Psy-Q macro to the SDK header.",
+   "reopened: the GTE macros it was blocked on (gte_stsz3, gte_stsz3c, gte_ncct, gte_strgb3_gt3) are now in include/psxsdk/inline_c.h",
+   "Walks eight 0x4C-byte records at D_800DCE78, adds 0x400 to each record's five counters, clamps them to 0..0x6000 (returning 1 if any hit the limit) and uses each counter to interpolate a point between two neighbouring vectors of the record's seven. It projects the five points, and if the nearest depth is under 0x2000 it queues four semi-transparent gouraud lines joining them plus a draw-tpage primitive into the scene's ordering table."
+  ],
+  "status": "nonmatching",
+  "updated": "2026-12-19"
  },
  "asm/ovl/world/nonmatchings/we_object9/func_800BAC84": {
   "attempts": 2,

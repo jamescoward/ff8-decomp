@@ -10,6 +10,8 @@
 #include "world/we_object1.h"
 #include "world/we_object4.h"
 #include "world/we_object11.h"
+#include "world/we_object2.h"
+#include "world/we_object0.h"
 
 #define SCRIPT_OP_FF01 0xFF01
 #define SCRIPT_OP_FF02 0xFF02
@@ -114,6 +116,23 @@
 #define FUNC_800B2B6C_SIZE_RAGNAROK 256
 #define FUNC_800B28C8_SHAPE_4 4 // value 4 of the kind func_800B5974 and func_800B5ADC return
 #define FUNC_800B28C8_DIST_MAX 0x3FFFFF
+
+/**
+ * POLY_GT3 as func_800ACDC4 fills it: the texture coordinates and the clut
+ * or tpage beside them are written as one word per vertex.
+ */
+typedef struct {
+    /** 0x00 */ u32 tag;
+    /** 0x04 */ u8 r0, g0, b0, code;
+    /** 0x08 */ s16 x0, y0;
+    /** 0x0C */ u32 unkC;
+    /** 0x10 */ u8 r1, g1, b1, pad1;
+    /** 0x14 */ s16 x1, y1;
+    /** 0x18 */ u32 unk18;
+    /** 0x1C */ u8 r2, g2, b2, pad2;
+    /** 0x20 */ s16 x2, y2;
+    /** 0x24 */ u32 unk24;
+} func_800ACDC4_prim;
 
 typedef union {
     u8 byte;
@@ -260,7 +279,176 @@ void func_800ACD38(MATRIX *outMat) {
     func_800ACC68(outMat, &buf, D_800C97F8, &D_800D2390.head);
 }
 
+#ifdef NON_MATCHING
+void func_800ACDC4(GlyphHeader *p, BattleSceneCtx *ctx, WorldPrimBank *pools) {
+    CVECTOR col = {0x80, 0x80, 0x80, 0x34};
+    VECTOR tr;
+    u8 slots[4];
+    ImageCoord tpages[4];
+    ImageCoord cluts[4];
+    SVECTOR verts[3];
+    u32 sz3[3];
+    s32 side[3];
+    s32 sz;
+    s32 opz;
+    func_800ACDC4_prim *prim;
+    SVECTOR *pos;
+    SVECTOR *nrm;
+    u8 *idx;
+    CmdDesc *entry;
+    s32 i;
+    s32 j;
+    s32 dy;
+    s32 otz;
+    u8 flags;
+    u8 tex;
+    u8 slot;
+    u8 shade;
+    s32 lvl;
+    u32 mask;
+
+    entry = p->entries;
+    prim = (func_800ACDC4_prim *)pools->gt3.base;
+    pos = (SVECTOR *)&entry[p->count];
+    nrm = &pos[p->id];
+    for (i = 0; i < 4; i++) {
+        slots[i] = D_800C5398[i];
+        tpages[i] = D_800C5378[i];
+        cluts[i] = D_800C5388[i];
+    }
+    gte_sttr(&tr);
+    gte_ldtr(0, 0, 0);
+    gte_ldrgb(&col);
+
+    for (i = 0; i < p->count; i++, entry++) {
+        idx = entry->unk_00;
+        for (j = 0; j < 3; j++, idx++) {
+            verts[j].vx = pos[*idx].vx + tr.vx;
+            verts[j].vy = pos[*idx].vy + tr.vy;
+            verts[j].vz = pos[*idx].vz + tr.vz;
+            gte_ldv0(&verts[j]);
+            gte_rtps();
+            if (j != 0 && sz >= 0) {
+                dy = (verts[j - 1].vy - tr.vy) * (0x1000 - sz);
+                sz >>= 6;
+                verts[j - 1].vy = (dy >> 12) + tr.vy + sz * sz;
+            }
+            gte_stsz(&sz);
+            sz = (sz >> 2) - D_800C4D30;
+        }
+        if (sz >= 0) {
+            dy = (verts[j - 1].vy - tr.vy) * (0x1000 - sz);
+            sz >>= 6;
+            verts[j - 1].vy = (dy >> 12) + tr.vy + sz * sz;
+        }
+        gte_ldv3c(verts);
+        gte_rtpt();
+        tex = entry->unkC;
+        gte_nclip();
+        gte_stsxy3_gt3(prim);
+        if ((u16)prim->x0 > 320 && (u16)prim->x1 > 320 && (u16)prim->x2 > 320) {
+            continue;
+        }
+        if ((u16)prim->y0 > 240 && (u16)prim->y1 > 240 && (u16)prim->y2 > 240) {
+            continue;
+        }
+        gte_stopz(&opz);
+        if (opz <= 0) {
+            continue;
+        }
+        flags = entry->flag;
+        gte_stsz3c(sz3);
+        if (sz3[1] < sz3[0]) {
+            otz = (sz3[2] < sz3[0]) ? sz3[0] >> 2 : sz3[2] >> 2;
+        } else {
+            otz = (sz3[2] < sz3[1]) ? sz3[1] >> 2 : sz3[2] >> 2;
+        }
+        if ((u32)otz >= 0x2000) {
+            continue;
+        }
+        gte_ldv3(&nrm[entry->unk_00[3]], &nrm[entry->unk_00[4]], &nrm[entry->unk_00[5]]);
+        switch (flags & 3) {
+        case 1:
+            shade = 100;
+            break;
+        case 2:
+            shade = 90;
+            break;
+        case 3:
+            shade = 80;
+            break;
+        default:
+            shade = 0x80;
+            break;
+        }
+        col.b = shade;
+        col.g = shade;
+        col.r = shade;
+        gte_ldrgb(&col);
+        gte_ncct();
+        if (flags & CMDDESC_FLAG_UNK20) {
+            prim->unkC = (D_800D2270[tex].unk2 << 16) | entry->unk6;
+            prim->unk18 = (D_800D2270[tex].unk0 << 16) | entry->unk8;
+            prim->unk24 = entry->unkA;
+        } else if (flags & CMDDESC_FLAG_UNK40) {
+            prim->unkC = ((tex | 0x3FC0) << 16) | entry->unk6;
+            prim->unk18 = entry->unk8 | 0x1C0000;
+            prim->unk24 = entry->unkA;
+        } else {
+            slot = 0;
+            if (slots[0] != tex >> 5) {
+                slot = -1;
+                if (slots[2] == tex >> 5) {
+                    slot = 2;
+                }
+            }
+            if (slot != 0xFF && D_800C4D38 != 0x32 && otz <= D_800C53EC[3] * 2) {
+                lvl = (otz >= D_800C53EC[0] * 2) + (otz >= D_800C53EC[1] * 2) +
+                      (otz >= D_800C53EC[2] * 2);
+                if (tex & CMDDESC_UNKC_FLAG_UNK10) {
+                    slot++;
+                }
+                prim->unkC = getClut(cluts[slot].x + lvl * 64, cluts[slot].y + (tex & 0xF)) << 16 |
+                             entry->unk6;
+                prim->unk18 = getTPage(1, 0, tpages[slot].x, tpages[slot].y) << 16 | entry->unk8;
+                prim->unk24 = entry->unkA;
+            } else {
+                mask = ((tex & CMDDESC_UNKC_FLAG_UNK10) << 3) | ((tex & CMDDESC_UNKC_FLAG_UNK20) << 10);
+                prim->unkC = ((((tex >> 4) + 0xE0) << 6 | (tex & 0xF)) << 16) | ((entry->unk6 & 0xFEFE) >> 1) | mask;
+                prim->unk18 = (((tex >> 6) | 0x10) << 16) | ((entry->unk8 & 0xFEFE) >> 1) | mask;
+                prim->unk24 = mask | ((entry->unkA & 0xFEFE) >> 1);
+            }
+        }
+        if (D_800D2448 == 0 && otz < D_800C9FD4) {
+            side[0] = prim->x0 > 160;
+            side[1] = prim->x1 > 160;
+            side[2] = prim->x2 > 160;
+            if (side[0] != side[1] || side[0] != side[2]) {
+                side[0] = prim->y0 > 180;
+                side[1] = prim->y1 > 180;
+                side[2] = prim->y2 > 180;
+                if (side[0] != side[1] || side[0] != side[2]) {
+                    D_800D2448 = 1;
+                }
+            }
+        }
+        addPrim(&ctx->primList[otz >> 1], prim);
+        gte_strgb3_gt3(prim);
+        setSemiTrans(prim, flags & CMDDESC_FLAG_UNK10);
+        prim++;
+        pools->gt3.base = (POLY_GT3 *)prim;
+        if (prim >= (func_800ACDC4_prim *)pools->gt3.end) {
+            break;
+        }
+    }
+    gte_SetTransVector(&tr);
+    if (pools->gt3.base > pools->gt3.end) {
+        func_8009C528(100);
+    }
+}
+#else
 INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object6", func_800ACDC4);
+#endif
 
 void func_800AD688(void) {
 }
