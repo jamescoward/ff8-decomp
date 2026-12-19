@@ -847,7 +847,7 @@ typedef struct {
             u8 pad6F;
         } bytes;
     } unk6C;         /**< Flags word; see SLOT_FLAG_CMD_MIRROR. */
-    /* 0x70 */ u8 pad70[0x4];
+    /* 0x70 */ u32 unk70;
     /* 0x74 */ u32 flags[2];      /**< 64-bit flag set (low/high). */
     /* 0x7C */ u8 bytes[2];       /**< Action bytes selectable by 0xFF2E. */
     /* 0x7E */ u8 pad7E[2];

@@ -8,6 +8,7 @@
 #include "world/we_object11.h"
 #include "world/we_object3.h"
 #include "world/we_object1.h"
+#include "world/we_object2.h"
 #include "world/we_object6.h"
 #include "input/vibration.h"
 
@@ -23,118 +24,117 @@
  */
 #define CMD_TYPE(code) ((code) & 0xFF)
 
+#define TEMPLATE_CODE_0A 0x0A
+#define TEMPLATE_CODE_FF 0xFF
+#define TEMPLATE_CODE_20 0x20
+
 INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object9", func_800BA870);
 
 INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object9", func_800BAC84);
 
-/*
- * func_800BB150: message dispatch with counter + template expansion.
- *
- * Behavior:
- *  1. Decrement @c D_800C5D84 timer (conditional on @c D_800C4D4C), or call
- *     @c func_8009D8A8(1) when the timer hit zero.
- *  2. Gate on @c D_800C4D38 being in [0x22, 0x28] or == 0x20.
- *  3. Early-return if @c D_800D23D8 flag is set.
- *  4. If @c entity->field70 > 0x1FFFF: scan inventory for an item with id
- *     @c 0xA2 and non-zero count; decrement that count, then either expand
- *     a message template and emit it (@c func_8009B358) or emit a
- *     placeholder.
- *  5. Otherwise: call @c func_800BED90 and apply @c func_800BD7A4 scaling.
- *
- * The reference C below — written as a 1998 author would have — matches
- * at ~77% (base score ~4860, after permuter exploration ~2300). Remaining
- * gaps are gcc basic-block ordering and stack-frame allocation choices
- * that don't yield to clean source-level refactoring. Kept as INCLUDE_ASM
- * until a non-hacky approach is found.
- *
- *   void func_800BB150(Entity *entity) {
- *       s32 cmd, i;
- *       ItemSlot *items;
- *
- *       // Decrement message-display timer; reinit when it expires.
- *       if (D_800C5D84 > 0) {
- *           if (D_800C4D4C != 0) D_800C5D84--;
- *       } else {
- *           func_8009D8A8(1);
- *       }
- *
- *       // Only run for valid command types.
- *       cmd = D_800C4D38;
- *       if ((u32)(cmd - 0x22) >= 7 && cmd != 0x20) return;
- *       if (D_800D23D8 != 0) return;
- *
- *       if (entity->field70 > 0x1FFFF) {
- *           func_800B00D8(D_800DBFB8[D_800C5C18].marker);
- *
- *           // Find first inventory slot holding item 0xA2.
- *           items = g_gameState.mainData.itemSlots;
- *           D_800DBFA4 = -1;
- *           D_800DBFA8 = 0;
- *           for (i = 0; i < ITEM_SLOT_COUNT; i++) {
- *               if (items[i].id == 0xA2 && (s8)items[i].count > 0) {
- *                   D_800DBFA4 = i;
- *                   items[i].count--;
- *                   D_800DBFA8 = items[i].count;
- *                   break;
- *               }
- *           }
- *
- *           if (D_800DBFA8 > 0) {
- *               u8 *itemName = D_800DCC78;
- *               u8 *qtyStr   = D_800DCCF8;
- *               u8 *msgBuf   = D_800DCB78;
- *               TemplateTable *tpl;
- *               u8 *src;
- *               s32 j;
- *
- *               // Build the two substitution strings.
- *               itemName[0] = 0;
- *               func_800BCE74(itemName, 0xA2);
- *               qtyStr[0] = 0;
- *               func_800BC974(qtyStr, D_800DBFA8);
- *               msgBuf[0] = 0;
- *
- *               // Walk the template, expanding 0x0A-prefixed substitutions.
- *               tpl = D_800C9FE8;
- *               src = (u8 *)tpl + ((s32 *)tpl)[0];
- *               j = 0;
- *               while (src[j] != 0x0A || src[j + 1] != 0xFF) {
- *                   if (src[j] == 0x0A) {
- *                       j++;
- *                       if (src[j] >= 0x20) {
- *                           s32 code = src[j] - 0x20;
- *                           if (code == 0 && itemName[0] != 0)
- *                               strcat(msgBuf, itemName);
- *                           else if (code == 1 && qtyStr[0] != 0)
- *                               strcat(msgBuf, qtyStr);
- *                       }
- *                   } else {
- *                       // Append a glyph from the global character table.
- *                       u8 c = src[j];
- *                       StringTable *chtable = D_800C97D4;
- *                       u8 *charStr = (u8 *)chtable + chtable->first[c];
- *                       s32 len = 0, k;
- *                       if (msgBuf[0] != 0) {
- *                           do { len++; } while (msgBuf[len] != 0);
- *                       }
- *                       for (k = 0; (msgBuf[len] = charStr[k]) != 0; k++, len++);
- *                   }
- *                   j++;
- *               }
- *
- *               func_8009B358(1, -2, msgBuf);
- *           } else {
- *               func_8009B358(1, 0x2B, NULL);
- *           }
- *
- *           entity->field70 = 0;
- *           D_800C5D84 = 30;
- *       } else if (func_800BED90(0, 0) != 0) {
- *           entity->field70 += func_800BD7A4(D_800C4D38, D_800C4D4C);
- *       }
- *   }
- */
-INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object9", func_800BB150);
+static inline u8 *func_800BB150_inline(u8 *arg0, s32 arg1, u8 *arg2, u8 *arg3, u8 *arg4, u8 *arg5) {
+    TemplateTable *tpl;
+    u8 *src;
+    s32 pos = 0;
+
+    arg0[0] = 0;
+    tpl = D_800C9FE8;
+    src = (u8 *)tpl + tpl->offsets[arg1];
+    while (src[pos] != TEMPLATE_CODE_0A || src[pos + 1] != TEMPLATE_CODE_FF) {
+        if (src[pos] == TEMPLATE_CODE_0A) {
+            pos++;
+            if (src[pos] >= TEMPLATE_CODE_20) {
+                s32 code = src[pos] - TEMPLATE_CODE_20;
+
+                if (code == 0) {
+                    if (arg2 != NULL) {
+                        strcat(arg0, arg2);
+                    }
+                } else if (code == 1) {
+                    if (arg3 != NULL) {
+                        strcat(arg0, arg3);
+                    }
+                } else if (code == 2) {
+                    if (arg4 != NULL) {
+                        strcat(arg0, arg4);
+                    }
+                } else if (code == 3) {
+                    if (arg5 != NULL) {
+                        strcat(arg0, arg5);
+                    }
+                }
+            }
+        } else {
+            u8 c = src[pos];
+            StringTable *chtable = D_800C97D4;
+            s32 *offsets = chtable->first;
+            u8 *s = (u8 *)chtable + offsets[c];
+            s32 len = 0;
+            s32 j;
+
+            if (arg0[0] != 0) {
+                do {
+                    len++;
+                } while (arg0[len] != 0);
+            }
+            for (j = 0; (arg0[len] = s[j]) != 0; j++) {
+                len++;
+            }
+        }
+        pos++;
+    }
+    return arg0;
+}
+
+s32 func_800BB150(Slot *slot) {
+    // The compiled code only matches with this unused array in the stack frame.
+    u8 *strs[4];
+    s32 i;
+    s32 id;
+    s32 count;
+
+    if (D_800C5D84 > 0) {
+        if (D_800C4D4C != 0) {
+            D_800C5D84--;
+        }
+    } else {
+        func_8009D8A8(1);
+    }
+    if (!((u32)(D_800C4D38 - 0x22) < 7 || D_800C4D38 == 0x20) || D_800D23D8[0] != 0) {
+        return 0;
+    }
+    if (slot->unk70 > 0x1FFFF) {
+        GameState *gs = &g_gameState;
+
+        func_800B00D8(D_800DBFB8[D_800C5C18].marker);
+        D_800DBFA4 = -1;
+        D_800DBFA8 = 0;
+        for (i = 0; i < ITEM_SLOT_COUNT; i++) {
+            id = gs->mainData.itemSlots[i].id;
+            count = gs->mainData.itemSlots[i].count;
+            if (id == ITEM_ID_A2 && count > 0) {
+                D_800DBFA4 = i;
+                gs->mainData.itemSlots[i].count--;
+                D_800DBFA8 = gs->mainData.itemSlots[D_800DBFA4].count;
+                break;
+            }
+        }
+        if (D_800DBFA8 > 0) {
+            D_800DCC78[0] = 0;
+            func_800BCE74(D_800DCC78, ITEM_ID_A2);
+            D_800DCCF8[0] = 0;
+            func_800BC974(D_800DCCF8, D_800DBFA8);
+            func_800BB150_inline(D_800DCB78, 0, D_800DCC78, D_800DCCF8, NULL, NULL);
+            func_8009B358(1, -2, D_800DCB78);
+        } else {
+            func_8009B358(1, 0x2B, NULL);
+        }
+        slot->unk70 = 0;
+        D_800C5D84 = 30;
+    } else if (func_800BED90(NULL, NULL) != 0) {
+        slot->unk70 += func_800BD7A4(D_800C4D38, D_800C4D4C);
+    }
+} // The original returns no value on these paths.
 
 void func_800BB4E8(void) {
     u32 code;
