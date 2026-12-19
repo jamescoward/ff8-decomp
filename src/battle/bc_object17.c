@@ -85,6 +85,13 @@ typedef struct {
     /** 0x2E */ u8 unk2E;
 } func_800D09F0_scratch;
 
+typedef struct {
+    /** 0x00 */ u8 pad0[0x22];
+    /** 0x22 */ u8 unk22;
+    /** 0x23 */ u8 pad23[0xA];
+    /** 0x2D */ s8 unk2D;
+} func_800D0B0C_scratch;
+
 #define FUNC_800D0EF8_FLAG_1E_10 0x10
 
 
@@ -711,7 +718,17 @@ void func_800D09F0(s32 arg0, DISPENV *arg1, DRAWENV *arg2, DRAWENV *arg3) {
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object17", func_800D09F0);
 #endif
 
+#ifdef NON_MATCHING
+void func_800D0B0C(void) {
+    func_800D0B0C_scratch *spad;
+
+    spad = (func_800D0B0C_scratch *)getScratchAddr(0xE4);
+    spad->unk22 = 0;
+    spad->unk2D = -1;
+}
+#else
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object17", func_800D0B0C);
+#endif
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object17", func_800D0B24);
 
