@@ -22,7 +22,8 @@
 /** @brief Status display table entry (used by func_801E72D8). */
 typedef struct {
     u16 statusId;     /**< Status text ID (terminator: 0xFF). */
-    u16 padOrType;    /**< Type/position byte. */
+    u8 unk2;
+    u8 unk3;
 } StatusEntry;
 
 /** @brief Status table entry (8-byte stride) used by func_801E582C/48/6C. */

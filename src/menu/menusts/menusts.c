@@ -22,12 +22,18 @@
 
 #define D_801E9604_END 0xFF
 #define D_801E95A8_END 0xFF
+#define D_801E95CC_END 0xFF
 #define SHOT_COUNT 8
 #define FUNC_801E68A4_WINDOW_W 324
 #define FUNC_801E68A4_WINDOW_H 26
 #define FUNC_801E6B84_ROW_COUNT 16
 #define FUNC_801E6B84_WINDOW_W 336
 #define FUNC_801E6B84_WINDOW_H 119
+#define FUNC_801E6EA0_WINDOW_W 194
+#define FUNC_801E6EA0_WINDOW_H 100
+#define FUNC_801E6EA0_VALUE_X 54
+#define FUNC_801E6EA0_VALUE_Y 4
+#define FUNC_801E6EA0_PERCENT_X 24
 #define SELPHIE_LIMIT_COUNT 6
 
 typedef struct {
@@ -438,7 +444,49 @@ static void *func_801E6B84(func_801E6254_arg0 *arg0, void *arg1, void *arg2, s32
 
 INCLUDE_ASM("asm/ovl/menusts/nonmatchings/menusts", func_801E6C68);
 
-INCLUDE_ASM("asm/ovl/menusts/nonmatchings/menusts", func_801E6EA0);
+void *func_801E6EA0(void *displayList, void *ot, s32 x, s32 y, s32 mode) {
+    u8 strBuf[16];
+    StatusEntry *entry = D_801E95CC;
+    s32 i = 0;
+    s32 digitBase = g_numberFormat.digits[0];
+    s32 entryX;
+    s32 entryY;
+    MenuDisplayConfig *cfgPtr;
+    u8 *bgBuf;
+
+    cfgPtr = &g_menuDisplayCfg;
+    bgBuf = func_801F6AFC(20);
+
+    // Testing the terminator in the while condition doesn't match.
+    while (1) {
+        if (entry->statusId == D_801E95CC_END) {
+            break;
+        }
+        entryX = x + entry->unk2;
+        entryY = y + entry->unk3;
+        ot = drawIcon(displayList, ot, entry->statusId, entryX, entryY, g_menuTint[MENU_TINT_NORMAL]);
+        entryX += FUNC_801E6EA0_VALUE_X;
+        entryY += FUNC_801E6EA0_VALUE_Y;
+        intToDecStringShort(func_801F5104(D_801E9EE4.statusResistances[i]), strBuf, digitBase);
+        replaceLeadingZeros(&strBuf[2], 2, digitBase, *getMenuString(11));
+        ot = func_8002C56C(displayList, ot, entryX, entryY, &strBuf[2], 7);
+        ot = func_8002C56C(displayList, ot, entryX + FUNC_801E6EA0_PERCENT_X, entryY + 1, bgBuf, 7);
+        i++;
+        entry++;
+    }
+
+    if (GetGameVersion() == VERSION_SPAIN) {
+        cfgPtr->iconType = ICON_TITLE_STATUS_DEFENSE_ES;
+    } else {
+        cfgPtr->iconType = ICON_TITLE_STATUS_DEFENSE;
+    }
+    cfgPtr->iconSubType = 0;
+    cfgPtr->windowBackgroundRect.x = x;
+    cfgPtr->windowBackgroundRect.y = y;
+    cfgPtr->windowBackgroundRect.w = FUNC_801E6EA0_WINDOW_W;
+    cfgPtr->windowBackgroundRect.h = FUNC_801E6EA0_WINDOW_H;
+    return DrawMenuWindow(displayList, ot, mode, g_menuTint[MENU_TINT_NORMAL]);
+}
 
 void *func_801E709C(void *displayList, void *ot, s32 x, s32 y, s32 mode) {
     u8 strBuf[16];
