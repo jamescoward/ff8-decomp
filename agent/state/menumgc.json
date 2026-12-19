@@ -138,14 +138,23 @@
   "updated": "2026-12-16"
  },
  "asm/ovl/menumgc/nonmatchings/menumgc/func_801EAF50": {
-  "attempts": 1,
-  "best_diff": 7,
-  "model": "deepseek-v4.1-flash",
-  "notes": [
-   "The best draft (kept in permuter/func_801EAF50/base.c) has all control flow, calls and stores matching, but 7 diff lines remain from three independent instruction-order swaps: the cfg and option address loads are reversed, the count load is scheduled after the textX add rather than before it, and the final call sets up a2 before loading the tint address. Reordering statements, changing declaration order, loop forms, combined early returns and local temporaries either kept the same scheduling or made allocation worse."
+  "attempts": 2,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": 7,
+    "date": "2026-12-19",
+    "status": "matched"
+   }
   ],
-  "status": "stuck",
-  "updated": "2026-12-18"
+  "model": "fable",
+  "notes": [
+   "The best draft (kept in permuter/func_801EAF50/base.c) has all control flow, calls and stores matching, but 7 diff lines remain from three independent instruction-order swaps: the cfg and option address loads are reversed, the count load is scheduled after the textX add rather than before it, and the final call sets up a2 before loading the tint address. Reordering statements, changing declaration order, loop forms, combined early returns and local temporaries either kept the same scheduling or made allocation worse.",
+   "When the Sort popup is open (its option list pointer is set and its slide value is nonzero), it slides the popup in from the given x using the D_801FA3C8 falloff table, draws one text line per entry of the -1-terminated D_801EC820 list at 13-pixel spacing, then sets g_menuDisplayCfg's window rectangle (width 166, height 13 per line plus 12) and draws the window. It returns the advanced primitive pointer, or the one passed in when the popup is closed; its only caller is func_801EBF08 in the same file."
+  ],
+  "status": "matched",
+  "updated": "2026-12-19"
  },
  "asm/ovl/menumgc/nonmatchings/menumgc/func_801EB0F4": {
   "attempts": 1,
@@ -158,14 +167,23 @@
   "updated": "2026-12-18"
  },
  "asm/ovl/menumgc/nonmatchings/menumgc/func_801EB2D4": {
-  "attempts": 1,
-  "best_diff": 30,
-  "model": "deepseek-v4.1-flash",
-  "notes": [
-   "The C compiles to 96 instructions like the target, but 30 differ, almost all register-allocation differences: magicId lands in s3 instead of s4 and the tint variable in s4 instead of s3, with the early address computation scheduled slightly differently. I tried varying source order, temporaries, declaration order, ternaries, and reusing the x-offset temporary; that reduced the diff from 62 to 30 but did not eliminate the s3/s4 swap."
+  "attempts": 2,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": 30,
+    "date": "2026-12-19",
+    "status": "matched"
+   }
   ],
-  "status": "stuck",
-  "updated": "2026-12-18"
+  "model": "fable",
+  "notes": [
+   "The C compiles to 96 instructions like the target, but 30 differ, almost all register-allocation differences: magicId lands in s3 instead of s4 and the tint variable in s4 instead of s3, with the early address computation scheduled slightly differently. I tried varying source order, temporaries, declaration order, ternaries, and reusing the x-offset temporary; that reduced the diff from 62 to 30 but did not eliminate the s3/s4 swap.",
+   "A list-row draw routine whose address func_801EBF08 loads. For the current character's magic slot (arg2 * 4 + arg3), when both the quantity and the spell id are nonzero, it draws the junction-mark icon if func_801F1CE8 returns nonzero for that character and spell, then the spell's name and its quantity. Name and number use colour 7 when func_801E599C returns nonzero for the spell and colour 1 otherwise, and it returns the updated display list pointer."
+  ],
+  "status": "matched",
+  "updated": "2026-12-19"
  },
  "asm/ovl/menumgc/nonmatchings/menumgc/func_801EB6A4": {
   "attempts": 3,
@@ -187,14 +205,23 @@
   "updated": "2026-12-19"
  },
  "asm/ovl/menumgc/nonmatchings/menumgc/func_801EBA68": {
-  "attempts": 1,
-  "best_diff": 21,
-  "model": "deepseek-v4.1-flash",
-  "notes": [
-   "The C matches the control flow, calls, stores and total instruction count (95), but gcc assigns the four variables held across the calls to different callee-saved registers (target cfg=s3, xPos=s4, ctx=s5, 7=s6 vs s3=xPos, s4=7, s5=cfg, s6=ctx). I tried the ternary, duplicated branch calls, explicit 7 local, direct global accesses, declaration-order, statement-order and declaration-initializer variants; all produced the same or a worse register mapping."
+  "attempts": 2,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": 21,
+    "date": "2026-12-19",
+    "status": "matched"
+   }
   ],
-  "status": "stuck",
-  "updated": "2026-12-18"
+  "model": "fable",
+  "notes": [
+   "The C matches the control flow, calls, stores and total instruction count (95), but gcc assigns the four variables held across the calls to different callee-saved registers (target cfg=s3, xPos=s4, ctx=s5, 7=s6 vs s3=xPos, s4=7, s5=cfg, s6=ctx). I tried the ternary, duplicated branch calls, explicit 7 local, direct global accesses, declaration-order, statement-order and declaration-initializer variants; all produced the same or a worse register mapping.",
+   "Draws a two-line prompt panel in the magic menu. The first line is text 10 of group (1, 8) when the spell in the current character's selected magic slot is empty and text 5 otherwise, the second line is text 6, 13 pixels lower; it then sets g_menuDisplayCfg's window rectangle to the given x and y, width ctx->unk5B and height 38, draws the window and returns the advanced primitive pointer. Its only caller is func_801EBF08 in the same file."
+  ],
+  "status": "matched",
+  "updated": "2026-12-19"
  },
  "asm/ovl/menumgc/nonmatchings/menumgc/func_801EBBE4": {
   "attempts": 1,

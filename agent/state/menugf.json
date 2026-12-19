@@ -91,13 +91,23 @@
   "updated": "2026-12-18"
  },
  "asm/ovl/menugf/nonmatchings/menugf/func_801E77B4": {
-  "attempts": 1,
-  "model": "deepseek-v4.1-flash",
-  "notes": [
-   "out of time before round 3"
+  "attempts": 2,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-19",
+    "status": "matched"
+   }
   ],
-  "status": "stuck",
-  "updated": "2026-12-18"
+  "model": "fable",
+  "notes": [
+   "out of time before round 3",
+   "Draws one GF's detail panel for the GF index in the sixth argument: its portrait, name, level, HP and max HP, and its experience with the amount still needed for the next level (0 at level 100), then calls func_801E6E3C and func_801E7480 for two further sections. It returns the primitive pointer from the last call."
+  ],
+  "status": "matched",
+  "updated": "2026-12-19"
  },
  "asm/ovl/menugf/nonmatchings/menugf/func_801E7988": {
   "attempts": 5,
