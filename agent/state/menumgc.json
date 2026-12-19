@@ -168,14 +168,23 @@
   "updated": "2026-12-18"
  },
  "asm/ovl/menumgc/nonmatchings/menumgc/func_801EB6A4": {
-  "attempts": 2,
+  "attempts": 3,
   "best_diff": 0,
-  "model": "opus",
-  "notes": [
-   "Nothing is stuck; make verify-menumgc matches and menumgc.c is back to its baseline of 5 warnings. The shared prototypes of func_801F0FEC (returns u32) and drawNumberMenuTint (takes and returns s32) disagree with the void * callback signature. Changing them to pointers broke the matches of menumain, menucfg, menuitem and menusav, and changing drawNumberMenuTint alone still raised warnings in seven other files. So the C converts at those two calls, with a comment, which breaks the \"no cast to silence a warning\" rule. Retyping both prototypes and all their callers across the menu overlays is a separate change for a person to decide."
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": 0,
+    "date": "2026-12-19",
+    "status": "matched"
+   }
   ],
-  "status": "stuck",
-  "updated": "2026-12-18"
+  "model": "fable",
+  "notes": [
+   "Nothing is stuck; make verify-menumgc matches and menumgc.c is back to its baseline of 5 warnings. The shared prototypes of func_801F0FEC (returns u32) and drawNumberMenuTint (takes and returns s32) disagree with the void * callback signature. Changing them to pointers broke the matches of menumain, menucfg, menuitem and menusav, and changing drawNumberMenuTint alone still raised warnings in seven other files. So the C converts at those two calls, with a comment, which breaks the \"no cast to silence a warning\" rule. Retyping both prototypes and all their callers across the menu overlays is a separate change for a person to decide.",
+   "Draws one row of a character's magic list in the magic menu. It takes the spell and its quantity from the slot at arg2 * 4 + arg3 of the character in g_menuDisplayCfg.unk1E[0]; if both are non-zero it draws a junction mark icon when func_801F1CE8 returns non-zero for that character and spell, then the spell's name and its quantity, and returns the updated packet pointer."
+  ],
+  "status": "matched",
+  "updated": "2026-12-19"
  },
  "asm/ovl/menumgc/nonmatchings/menumgc/func_801EBA68": {
   "attempts": 1,
@@ -208,13 +217,22 @@
   "updated": "2026-12-19"
  },
  "asm/ovl/menumgc/nonmatchings/menumgc/func_801EC43C": {
-  "attempts": 1,
+  "attempts": 2,
   "best_diff": 0,
-  "model": "deepseek-v4.1-flash",
-  "notes": [
-   "Matched; make verify-menumgc reports MATCH."
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": 0,
+    "date": "2026-12-19",
+    "status": "matched"
+   }
   ],
-  "status": "stuck",
+  "model": "fable",
+  "notes": [
+   "Matched; make verify-menumgc reports MATCH.",
+   "Opens the magic menu. It registers magicMenuUpdate and func_801EBF08 as the menu task's update and draw callbacks, calls the empty stub func_801F1D2C with \"magsort.bin\" and D_801EC830, then fills the new context: the parent context pointer and its character index, the target mask from func_80036EC0 and its bit count, cleared cursors and slide values, a text width at unk5B taken as the widest of three strings plus 20, and the number of entries in the -1 terminated list D_801EC820. It ends by calling func_801F0948 with fixed-point 1.0 and running magicMenuUpdate once."
+  ],
+  "status": "matched",
   "updated": "2026-12-19"
  }
 }
