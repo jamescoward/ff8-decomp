@@ -817,24 +817,36 @@ void func_800D11D4(s32 a0) {
     ExitCriticalSection();
 }
 
-#ifdef NON_MATCHING
 s32 func_800D121C(s32 arg0) {
     D_80102E20_Struct *list = D_80102E18;
-    D_80102E20_Struct *p;
+    D_80102E20_Struct *p = list;
 
-    for (p = list; p != NULL; p = p->unk0) {
-        if (p->unk4 == arg0) {
-            if (p->unk0 != NULL) {
-                return p->unk0->unk4;
+    while (1) {
+        if (p == NULL) {
+            // arg0 holds the result because a separate local doesn't match.
+            arg0 = -1;
+            if (list != NULL) {
+                arg0 = list->unk4;
             }
             break;
         }
+        if (p->unk4 == arg0) {
+            p = p->unk0;
+            if (p == NULL) {
+                // Same fallback as above; sharing one copy doesn't match.
+                arg0 = -1;
+                if (list != NULL) {
+                    arg0 = list->unk4;
+                }
+                return arg0;
+            }
+            arg0 = p->unk4;
+            break;
+        }
+        p = p->unk0;
     }
-    return list != NULL ? list->unk4 : -1;
+    return arg0;
 }
-#else
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object17", func_800D121C);
-#endif
 
 /**
  * @brief Remove an entry from the D_80102E18 linked list by key.
