@@ -9,6 +9,7 @@
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 #include <ucontext.h>
 
 #include <psyz/gte.h>
@@ -143,6 +144,17 @@ MATRIX *MulMatrix0(MATRIX *m0, MATRIX *m1, MATRIX *m2) {
         }
     }
     return m2;
+}
+
+/* m1 = m0 * m1, a column at a time like MulMatrix0. The asm stores the last column's IR3 as a
+ * whole word, so the pad after m[2][2] gets its sign extension. */
+MATRIX *MulMatrix2(MATRIX *m0, MATRIX *m1) {
+    short pad;
+
+    MulMatrix0(m0, m1, m1);
+    pad = (short)(D_R(11) >> 16);
+    memcpy((char *)m1->m + sizeof(m1->m), &pad, sizeof(pad));
+    return m1;
 }
 
 /* The same rotation as RotMatrix, which the asm computes with the GTE's GPF; PSY-Z's RotMatrix

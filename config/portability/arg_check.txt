@@ -4,6 +4,7 @@
 CALL battle func_8009EF64 src/battle/bc_object3.c # result isn't set when the switch value is above 2, so the game uses a leftover $a3; giving it a value changes the code (docs/port-requests.md R15)
 CALL battle func_800A7D8C src/battle/bc_object4.c # var_a3 isn't set when arg2 is above 5, so the game uses the caller's $a3; giving it a value changes the code (docs/port-requests.md R15)
 CALL battle func_800BD658 src/battle/bc_object11.c # slotIndex isn't set when no party slot has the flag, so the game uses a leftover $a0; giving it a value changes the code (docs/port-requests.md R15)
+CALL battle func_800BD658 src/battle/bc_object12.c # slotIndex isn't set when no party slot has the flag, so the game uses a leftover $a0; giving it a value changes the code (docs/port-requests.md R15)
 CALL battle func_800D674C src/battle/bc_object18.c # func_800D4294's default case calls it without setting $a3, so the game passes the caller's leftover $a3; giving it a value changes the code (docs/port-requests.md R15)
 CALL debug PrintBuildInfo src/debug/debug.c # reads $a1-$a3 only through PrintDebugText's unused format arguments
 CALL debug PrintDebugText src/debug/debug.c # sprintf gets three number arguments whatever the format; this call's format uses none of them

@@ -146,6 +146,15 @@
     : "r"(r0)                                            \
     : "memory")
 
+/* Store SZ1..SZ3 to three separate words. */
+#define gte_stsz3(r0, r1, r2) __asm__ volatile (          \
+    "swc2   $17, 0( %0 );"                               \
+    "swc2   $18, 0( %1 );"                               \
+    "swc2   $19, 0( %2 )"                                \
+    :                                                    \
+    : "r"(r0), "r"(r1), "r"(r2)                          \
+    : "memory")
+
 /* GPF -- IR1..IR3 = IR0 * IR1..IR3, shifted 12. Two nops cover the stall
  * between the mtc2 that loads IR and the op that reads it. */
 #define gte_gpf1() __asm__ volatile (                    \
@@ -183,5 +192,22 @@
     "mtc2 %2, $14;"                                       \
     "mtc2 %1, $13"                                        \
     : : "r"(r0), "r"(r1), "r"(r2))
+
+/* Load three screen Z values into SZ1..SZ3, for AVSZ3. */
+#define gte_ldsz3(r0, r1, r2) __asm__ volatile (          \
+    "mtc2   %0, $17;"                                    \
+    "mtc2   %1, $18;"                                    \
+    "mtc2   %2, $19"                                     \
+    :                                                    \
+    : "r"(r0), "r"(r1), "r"(r2))
+
+/* Load four screen Z values into SZ0..SZ3, for AVSZ4. */
+#define gte_ldsz4(r0, r1, r2, r3) __asm__ volatile (      \
+    "mtc2   %0, $16;"                                    \
+    "mtc2   %1, $17;"                                    \
+    "mtc2   %2, $18;"                                    \
+    "mtc2   %3, $19"                                     \
+    :                                                    \
+    : "r"(r0), "r"(r1), "r"(r2), "r"(r3))
 
 #endif /* INLINE_C_H */
