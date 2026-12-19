@@ -137,12 +137,6 @@ typedef struct {
     /** 0x07 */ u8 unk7;
 } func_800C5758_unk0;
 
-typedef struct func_800C71D8_arg1 {
-    /** 0x000 */ VECTOR unk0[12];
-    /** 0x0C0 */ VECTOR unkC0[12];
-    /** 0x180 */ VECTOR unk180;
-} func_800C71D8_arg1;
-
 #define FUNC_800C4A64_SCENE_UNK_1003 1003
 #define FUNC_800C4A64_SCENE_UNK_63 63
 #define FUNC_800C4A64_UNK_11 11
@@ -1327,6 +1321,7 @@ void func_800C71D8(s32 arg0, func_800C71D8_arg1 *arg1, SVECTOR *arg2, s32 arg3) 
     arg1->unk180.vz = arg1->unkC0[count].vz;
     u = ONE - arg3;
     factor = u;
+    // Counting down pairs each term with its power of ONE - arg3, so the order is part of the result.
     for (i = count - 1; i >= 0; i--) {
         arg1->unk180.vx += arg1->unkC0[i].vx * factor >> 12;
         arg1->unk180.vy += arg1->unkC0[i].vy * factor >> 12;

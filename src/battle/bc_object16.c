@@ -72,11 +72,13 @@ static s32 func_800CD1C0(ParticleEntry *p);
 static s32 func_800CDB94(ParticleEntry *p);
 static DR_TWIN *func_800CF418(u32 *arg0, DR_TWIN *arg1, s32 arg2, s32 arg3);
 
-// A task from D_800FB408 is 0x24 bytes. This callback reads the word at 0x20 as a
-// battle slot pointer, while ParticleEntry reads the same bytes as sizeY and sizeYVel.
+/**
+ * A task from D_800FB408 is 0x24 bytes. This callback reads the word at 0x20 as a
+ * battle slot pointer, while ParticleEntry reads the same bytes as sizeY and sizeYVel.
+ */
 typedef struct {
     /** 0x00 */ u8 pad00[0xC];
-    /** 0x0C */ u16 frame;
+    /** 0x0C */ s16 frame;
     /** 0x0E */ s16 delay;
     /** 0x10 */ SVECTOR unk10;
     /** 0x18 */ u8 pad18[8];
@@ -1731,7 +1733,7 @@ s32 func_800CE82C(ParticleEntry *arg0) {
 s32 func_800CE918(func_800CE918_arg0 *arg0) {
     BattleEffectSlot *slot;
     ParticleEntry *entry;
-    u16 newFrame;
+    s16 newFrame;
     s32 count;
     s32 id;
     s32 offset;
@@ -1740,7 +1742,7 @@ s32 func_800CE918(func_800CE918_arg0 *arg0) {
         return 0;
     }
     slot = arg0->unk20;
-    if ((s16)arg0->frame == 0) {
+    if (arg0->frame == 0) {
         func_800C6DEC(slot, &arg0->unk10);
         func_800C4920(19, 0, &arg0->unk10);
         func_800C4920(20, 0, &arg0->unk10);
@@ -1756,13 +1758,13 @@ s32 func_800CE918(func_800CE918_arg0 *arg0) {
     }
     newFrame = arg0->frame + 1;
     arg0->frame = newFrame;
-    return ((s16)newFrame > 26) << 1;
+    return (newFrame > 26) << 1;
 }
 
 s32 func_800CEA7C(func_800CE918_arg0 *arg0) {
     BattleEffectSlot *slot;
     ParticleEntry *entry;
-    u16 newFrame;
+    s16 newFrame;
     s32 count;
     s32 id;
     s32 offset;
@@ -1771,7 +1773,7 @@ s32 func_800CEA7C(func_800CE918_arg0 *arg0) {
         return 0;
     }
     slot = arg0->unk20;
-    if ((s16)arg0->frame == 0) {
+    if (arg0->frame == 0) {
         func_800C6DEC(slot, &arg0->unk10);
         func_800C4920(19, 0, &arg0->unk10);
         func_800C4920(20, 0, &arg0->unk10);
@@ -1787,7 +1789,7 @@ s32 func_800CEA7C(func_800CE918_arg0 *arg0) {
     }
     newFrame = arg0->frame + 1;
     arg0->frame = newFrame;
-    return ((s16)newFrame > 26) << 1;
+    return (newFrame > 26) << 1;
 }
 
 /**

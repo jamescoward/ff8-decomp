@@ -78,8 +78,12 @@ void func_800C6B38(s32 arg0, s32 arg1, s32 arg2);
 
 void func_800C7134(s32 arg0, SVECTOR *arg1, VECTOR *arg2);
 
-struct func_800C71D8_arg1;
+typedef struct {
+    /** 0x000 */ VECTOR unk0[12];
+    /** 0x0C0 */ VECTOR unkC0[12];
+    /** 0x180 */ VECTOR unk180;
+} func_800C71D8_arg1;
 
-void func_800C71D8(s32 arg0, struct func_800C71D8_arg1 *arg1, SVECTOR *arg2, s32 arg3);
+void func_800C71D8(s32 arg0, func_800C71D8_arg1 *arg1, SVECTOR *arg2, s32 arg3);
 
 #endif /* BATTLE_BC_OBJECT14_H */
