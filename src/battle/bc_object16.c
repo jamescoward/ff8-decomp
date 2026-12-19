@@ -345,6 +345,13 @@ typedef struct {
 } func_800CED9C_scratch;
 
 typedef struct {
+    /** 0x00 */ u8 pad0[0x1E];
+    /** 0x1E */ u16 unk1E;
+    /** 0x20 */ u8 pad20[2];
+    /** 0x22 */ u8 unk22;
+} func_800CEDD4_scratch;
+
+typedef struct {
     /** 0x00 */ u8 pad0[4];
     /** 0x04 */ s32 unk4;
 } func_800CEFA0_scratch;
@@ -2434,7 +2441,17 @@ s32 func_800CEDBC(void) {
     return (*(u16 *)0x1F8003AE >> 2) & 1;
 }
 
+#ifdef NON_MATCHING
+void func_800CEDD4(void) {
+    func_800CEDD4_scratch *spad;
+
+    spad = (func_800CEDD4_scratch *)getScratchAddr(0xE4);
+    spad->unk1E = (spad->unk1E ^ BATTLE_SCRATCH_UNK1E_FLAG_UNK2) & ~BATTLE_SCRATCH_UNK1E_FLAG_UNK4;
+    spad->unk22 = 0;
+}
+#else
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object16", func_800CEDD4);
+#endif
 
 #ifdef NON_MATCHING
 TSPRT *func_800CEDF8(void *arg0, TSPRT *arg1, s32 arg2, s32 arg3) {
