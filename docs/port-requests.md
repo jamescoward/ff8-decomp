@@ -256,6 +256,10 @@ both copy four (`RenderSlotVec4`). The fourth is the padding after the local on 
 lands in each model's `unk1E` and the copies made from it. It was 0 on the PS1 in the run
 compared; the port copies whatever its own stack holds.
 
+`func_800BD658` takes no arguments, so its callers can't pass the missing value either. The
+baseline lists it once for each file that calls it: `bc_object11.c` and `bc_object12.c`
+(`func_800BF168` and `func_800BF308`).
+
 The checker only sees such a local when it sits in an argument register, so there may be more.
 The port needs each one to start from a known value. A macro that initialises a local in the
 port and is empty for the PS1 would let the C say so; compiling the port's copies once with

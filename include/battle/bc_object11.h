@@ -94,6 +94,12 @@ extern u8 D_800F16B9;
 extern u8 D_800F16BB;
 extern u8 D_800F16BC[];
 extern D_800F1698_Struct D_800F1698;
+extern u8 D_800F16A0;
+extern u8 D_800F16A1;
+
+// The overlay loaded into bc_object10.h's load buffer starts with its entry point, so the
+// buffer's address is also called as a function.
+#define FUNC_801A0000_ENTRY ((func_800B2A84_List *(*)(D_800F1698_Struct *))&func_801A0000)
 extern D_800F1678_Struct D_800F1678;
 
 void func_800BB024(RECT *arg0, u16 *arg1);
@@ -144,6 +150,8 @@ s32 func_800BD2EC(void);
 s32 func_800BD2D4(void);
 
 s32 func_800BD304(void);
+
+void func_800BD5FC(void);
 
 void func_800BD658(void);
 

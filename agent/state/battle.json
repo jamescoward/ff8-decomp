@@ -1094,7 +1094,7 @@
   "updated": "2026-12-17"
  },
  "asm/ovl/battle/nonmatchings/bc_object12/func_800BF168": {
-  "attempts": 2,
+  "attempts": 3,
   "best_diff": 0,
   "hint_rounds": [
    {
@@ -1104,16 +1104,17 @@
     "status": "skipped"
    }
   ],
-  "model": "fable",
+  "model": "opus",
   "notes": [
    "The C is complete and behaves identically, but 12 instructions still differ: gcc puts the pointer at `arg0->unk10` in `s2` and the address of `D_800F16A4` in `s3`, while the target has them swapped, and the call to `func_800BD464` reloads the argument into `a0` instead of reusing the value set at the start of case 1.",
-   "for a person: blocked in round 2: The function matches (`make verify-battle` reports MATCH), but the new arg_check finding cannot be fixed in its C and needs a line under config/, which I may not touch. func_800BD658 takes no arguments; its local `slotIndex` is unset when no party slot has the flag, so its code reads a leftover $a0 (docs/port-requests.md R15, already baselined for the callers in bc_object11.c). The baseline is keyed per file, so the first call from bc_object12.c is new. The target asm calls it with a plain `jal func_800BD658` straight after `jal func_800BD5FC`, setting no $a0, so the caller has nothing to pass, and the baseline already records that giving `slotIndex` a value changes func_800BD658's code. Needed line in config/portability/arg_check.txt: `CALL battle func_800BD658 src/battle/bc_object12.c # slotIndex isn't set when no party slot has the flag, so the game uses a leftover $a0; giving it a value changes the code (docs/port-requests.md R15)`"
+   "for a person: blocked in round 2: The function matches (`make verify-battle` reports MATCH), but the new arg_check finding cannot be fixed in its C and needs a line under config/, which I may not touch. func_800BD658 takes no arguments; its local `slotIndex` is unset when no party slot has the flag, so its code reads a leftover $a0 (docs/port-requests.md R15, already baselined for the callers in bc_object11.c). The baseline is keyed per file, so the first call from bc_object12.c is new. The target asm calls it with a plain `jal func_800BD658` straight after `jal func_800BD5FC`, setting no $a0, so the caller has nothing to pass, and the baseline already records that giving `slotIndex` a value changes func_800BD658's code. Needed line in config/portability/arg_check.txt: `CALL battle func_800BD658 src/battle/bc_object12.c # slotIndex isn't set when no party slot has the flag, so the game uses a leftover $a0; giving it a value changes the code (docs/port-requests.md R15)`",
+   "Matched; the owner accepted the arg_check baseline line for its call to func_800BD658 (docs/port-requests.md R15)."
   ],
-  "status": "skipped",
+  "status": "matched",
   "updated": "2026-12-19"
  },
  "asm/ovl/battle/nonmatchings/bc_object12/func_800BF308": {
-  "attempts": 5,
+  "attempts": 6,
   "best_diff": 0,
   "hint_rounds": [
    {
@@ -1123,14 +1124,15 @@
     "status": "skipped"
    }
   ],
-  "model": "fable",
+  "model": "opus",
   "notes": [
    "out of time before round 3",
    "none",
    "Not stuck. The earlier base.c only failed to compile because D_800F16A0 and D_800F16A1 were declared as externs inside bc_object11.c; moving them into bc_object11.h made it match.",
-   "for a person: blocked in round 1: The C matches byte for byte (`make verify-battle` reports MATCH), but `python3 tools/portability/run.py --bin battle` reports one new finding that no C change can clear: \"CALL battle src/battle/bc_object12.c:255: func_800BD658() gets 0 args, reads 1\". func_800BD658 is the matched `void (void)` function with the known leftover-$a0 read (docs/port-requests.md R15), already baselined for its callers in bc_object11.c; a person has to decide on adding the line `CALL battle func_800BD658 src/battle/bc_object12.c` to config/portability/arg_check.txt, which I may not touch."
+   "for a person: blocked in round 1: The C matches byte for byte (`make verify-battle` reports MATCH), but `python3 tools/portability/run.py --bin battle` reports one new finding that no C change can clear: \"CALL battle src/battle/bc_object12.c:255: func_800BD658() gets 0 args, reads 1\". func_800BD658 is the matched `void (void)` function with the known leftover-$a0 read (docs/port-requests.md R15), already baselined for its callers in bc_object11.c; a person has to decide on adding the line `CALL battle func_800BD658 src/battle/bc_object12.c` to config/portability/arg_check.txt, which I may not touch.",
+   "Matched; the owner accepted the arg_check baseline line for its call to func_800BD658 (docs/port-requests.md R15)."
   ],
-  "status": "skipped",
+  "status": "matched",
   "updated": "2026-12-19"
  },
  "asm/ovl/battle/nonmatchings/bc_object12/func_800BF444": {
@@ -3979,7 +3981,7 @@
   "updated": "2026-11-30"
  },
  "asm/ovl/battle/nonmatchings/bc_object20/func_800DCC08": {
-  "attempts": 4,
+  "attempts": 5,
   "best_diff": 307,
   "hint_rounds": [
    {
@@ -3989,14 +3991,15 @@
     "status": "skipped"
    }
   ],
-  "model": "fable",
+  "model": "opus",
   "notes": [
    "The C covers the whole function and its real differences from the asm are fixed (the third func_800DC928, signed /4096 rotation, tpage word 0xE1000620, addPrimFast, full-word VZ), but it cannot reproduce the handwritten 0x130-byte frame from a 0xA8-byte C frame. equiv.py's remaining diffs are the to",
    "out of time before round 2",
-   "for a person: blocked in round 1: A match is out of reach with the SDK headers as they are, and the guarded NON_MATCHING block has one real difference I can't remove within the rules. The asm loads the three colours with `mtc2` into GTE RGB0-2 only; the only SDK macro that loads them, `gte_ldrgb3`, also writes RGBC ($6), so RGBC ends up different and the DPCT results stored in each POLY_G3's `pad1`/`pad2` bytes differ. Fixing it needs a colour load that leaves RGBC alone, added to `include/psxsdk/` (which I may not touch) or allowed as inline asm; a person has to decide that, or accept the RGBC difference. I did not attempt a byte match beyond one `diff.sh` compile check: the asm also uses register-form GTE access (`mtc2`/`mfc2`/`cfc2`) that no macro in `include/psxsdk/` produces."
+   "for a person: blocked in round 1: A match is out of reach with the SDK headers as they are, and the guarded NON_MATCHING block has one real difference I can't remove within the rules. The asm loads the three colours with `mtc2` into GTE RGB0-2 only; the only SDK macro that loads them, `gte_ldrgb3`, also writes RGBC ($6), so RGBC ends up different and the DPCT results stored in each POLY_G3's `pad1`/`pad2` bytes differ. Fixing it needs a colour load that leaves RGBC alone, added to `include/psxsdk/` (which I may not touch) or allowed as inline asm; a person has to decide that, or accept the RGBC difference. I did not attempt a byte match beyond one `diff.sh` compile check: the asm also uses register-form GTE access (`mtc2`/`mfc2`/`cfc2`) that no macro in `include/psxsdk/` produces.",
+   "for a person: still blocked. The asm loads RGB0-2 with mtc2 and reads registers with mfc2/cfc2. The Psy-Q headers have no register-form macros for these (sotn-decomp's copy of the Psy-Q GTE macros marks gte_SetRGBfifo, gte_SetIR123 and the like as not in the SDK), so none were added and a match is out of reach. The only SDK colour load, gte_ldrgb3, also writes RGBC, which changes every GTE output equiv.py compares, so a NON_MATCHING block can't pass equiv.py either. A person has to decide whether to allow a non-SDK register macro or accept the RGBC difference."
   ],
   "status": "skipped",
-  "updated": "2026-12-16"
+  "updated": "2026-12-19"
  },
  "asm/ovl/battle/nonmatchings/bc_object21/func_800DD28C": {
   "attempts": 2,
