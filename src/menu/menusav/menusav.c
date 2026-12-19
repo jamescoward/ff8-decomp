@@ -452,6 +452,7 @@ static void func_801E7BE8(func_801E7BE8_arg0 *arg0);
 static void func_801EB890(void);
 static void func_801EB6B4(void);
 static s32 func_801EB334(s32 a0);
+static s32 func_801EB270(u8 arg0, s32 arg1);
 s32 readCardCreate(s32, char *, void *, s32, s32);
 s32 func_801E760C(func_801E7BE8_arg0 *);
 s32 func_801E76C4(func_801E7BE8_arg0 *, func_801E7BE8_D_801D1000 *);
@@ -4801,7 +4802,16 @@ INCLUDE_ASM("asm/ovl/menusav/nonmatchings/menusav", func_801EB224); /* 0x4C */
  * @param a1 Offset to subtract
  * @return Encoded result masked to byte
  */
-INCLUDE_ASM("asm/ovl/menusav/nonmatchings/menusav", func_801EB270); /* 0x48 */
+static s32 func_801EB270(u8 arg0, s32 arg1) {
+    s32 var_a0;
+
+    var_a0 = (arg0 >> 4) * 10 + (arg0 & 0xF);
+    var_a0 -= arg1;
+    if (var_a0 < 0) {
+        var_a0 = 0;
+    }
+    return func_801EB1DC(var_a0) & 0xFF;
+}
 
 /**
  * @brief Convert BCD-encoded byte to decimal, or return 100 if zero.
