@@ -618,33 +618,36 @@
   "updated": "2026-12-19"
  },
  "asm/ovl/world/nonmatchings/we_object6/func_800B0EAC": {
-  "attempts": 1,
+  "attempts": 2,
   "best_diff": 0,
-  "model": "fable",
+  "model": "opus",
   "notes": [
-   "for a person: blocked in round 1: The C in permuter/func_800B0EAC/base.c matches byte for byte: I put it in src/world/we_object6.c, `make verify-world` reported MATCH, and I then restored src/ (diff.sh still shows 6 lines, all `%lo(D_1F8000xx)` display artifacts of target.o). It can't go in as it stands because it needs two things the SDK headers lack and I may not touch: the Psy-Q macro `gte_stsz3(r0, r1, r2)` (swc2 $17/$18/$19 to three separate addresses; only `gte_stsz3c` exists, and no existing macro produces these stores) and a prototype for `MulMatrix2` (`MATRIX *MulMatrix2(MATRIX *m0, MATRIX *m1);`, declared nowhere in include/). base.c defines both locally, which would be inline asm in game code and an SDK declaration outside its owner's header. A person needs to add both to include/psxsdk/libgte.h; after that the function drops in unchanged."
+   "for a person: blocked in round 1: The C in permuter/func_800B0EAC/base.c matches byte for byte: I put it in src/world/we_object6.c, `make verify-world` reported MATCH, and I then restored src/ (diff.sh still shows 6 lines, all `%lo(D_1F8000xx)` display artifacts of target.o). It can't go in as it stands because it needs two things the SDK headers lack and I may not touch: the Psy-Q macro `gte_stsz3(r0, r1, r2)` (swc2 $17/$18/$19 to three separate addresses; only `gte_stsz3c` exists, and no existing macro produces these stores) and a prototype for `MulMatrix2` (`MATRIX *MulMatrix2(MATRIX *m0, MATRIX *m1);`, declared nowhere in include/). base.c defines both locally, which would be inline asm in game code and an SDK declaration outside its owner's header. A person needs to add both to include/psxsdk/libgte.h; after that the function drops in unchanged.",
+   "Matched once the Psy-Q GTE macros gte_ldsz3, gte_ldsz4 and gte_stsz3 and the MulMatrix2 prototype were added to include/psxsdk/."
   ],
-  "status": "skipped",
+  "status": "matched",
   "updated": "2026-12-19"
  },
  "asm/ovl/world/nonmatchings/we_object6/func_800B1174": {
-  "attempts": 1,
+  "attempts": 2,
   "best_diff": 0,
-  "model": "fable",
+  "model": "opus",
   "notes": [
-   "for a person: blocked in round 1: permuter/func_800B1174/base.c reports MATCH, but only with a local `#define gte_ldsz3(r0, r1, r2)` (mtc2 %0,$17; mtc2 %1,$18; mtc2 %2,$19) at the top of base.c. That is a real Psy-Q macro missing from include/psxsdk/ (libgte.h and inline_c.h have gte_ldsxy3, gte_avsz3 and gte_stotz but no gte_ldsz3; port/include/port_gte.h already overrides it for the port). A person has to add it to include/psxsdk/inline_c.h, or decide a local definition in we_object6.c is acceptable; after that base.c moves in as is (private structs and flag defines to the top of the file, a prototype at the top since the only caller, func_800B0EAC, is in the same file and earlier)."
+   "for a person: blocked in round 1: permuter/func_800B1174/base.c reports MATCH, but only with a local `#define gte_ldsz3(r0, r1, r2)` (mtc2 %0,$17; mtc2 %1,$18; mtc2 %2,$19) at the top of base.c. That is a real Psy-Q macro missing from include/psxsdk/ (libgte.h and inline_c.h have gte_ldsxy3, gte_avsz3 and gte_stotz but no gte_ldsz3; port/include/port_gte.h already overrides it for the port). A person has to add it to include/psxsdk/inline_c.h, or decide a local definition in we_object6.c is acceptable; after that base.c moves in as is (private structs and flag defines to the top of the file, a prototype at the top since the only caller, func_800B0EAC, is in the same file and earlier).",
+   "Matched once the Psy-Q GTE macros gte_ldsz3, gte_ldsz4 and gte_stsz3 and the MulMatrix2 prototype were added to include/psxsdk/."
   ],
-  "status": "skipped",
+  "status": "matched",
   "updated": "2026-12-19"
  },
  "asm/ovl/world/nonmatchings/we_object6/func_800B13B8": {
-  "attempts": 1,
+  "attempts": 2,
   "best_diff": 0,
-  "model": "fable",
+  "model": "opus",
   "notes": [
-   "for a person: blocked in round 1: permuter/func_800B13B8/base.c reports MATCH, but only with a local `#define gte_ldsz4(r0, r1, r2, r3)` (mtc2 %0,$16; mtc2 %1,$17; mtc2 %2,$18; mtc2 %3,$19) at the top of base.c. That is a real Psy-Q macro missing from include/psxsdk/ (same situation as the sibling func_800B1174, blocked on gte_ldsz3), so a person has to add it to include/psxsdk/inline_c.h or accept a local definition in we_object6.c; after that base.c moves in as is. It also uses gte_stsxy3_ft3 on a POLY_FT4 (offsets 8/16/24 are the same; the SDK header has no gte_stsxy3_ft4), and src/ is untouched."
+   "for a person: blocked in round 1: permuter/func_800B13B8/base.c reports MATCH, but only with a local `#define gte_ldsz4(r0, r1, r2, r3)` (mtc2 %0,$16; mtc2 %1,$17; mtc2 %2,$18; mtc2 %3,$19) at the top of base.c. That is a real Psy-Q macro missing from include/psxsdk/ (same situation as the sibling func_800B1174, blocked on gte_ldsz3), so a person has to add it to include/psxsdk/inline_c.h or accept a local definition in we_object6.c; after that base.c moves in as is. It also uses gte_stsxy3_ft3 on a POLY_FT4 (offsets 8/16/24 are the same; the SDK header has no gte_stsxy3_ft4), and src/ is untouched.",
+   "Matched once the Psy-Q GTE macros gte_ldsz3, gte_ldsz4 and gte_stsz3 and the MulMatrix2 prototype were added to include/psxsdk/."
   ],
-  "status": "skipped",
+  "status": "matched",
   "updated": "2026-12-19"
  },
  "asm/ovl/world/nonmatchings/we_object6/func_800B164C": {
