@@ -340,6 +340,11 @@ typedef struct {
 } func_800CED0C_scratch;
 
 typedef struct {
+    /** 0x00 */ u8 pad0[0x22];
+    /** 0x22 */ u8 unk22;
+} func_800CED9C_scratch;
+
+typedef struct {
     /** 0x00 */ u8 pad0[4];
     /** 0x04 */ s32 unk4;
 } func_800CEFA0_scratch;
@@ -2400,7 +2405,16 @@ void func_800CED84(void) {
     *(volatile u8 *)D_800FB444 = 0;
 }
 
+#ifdef NON_MATCHING
+void func_800CED9C(void) {
+    func_800CED9C_scratch *spad;
+
+    spad = (func_800CED9C_scratch *)getScratchAddr(0xE4);
+    spad->unk22 = 0;
+}
+#else
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object16", func_800CED9C);
+#endif
 
 /**
  * @brief Read bit 1 from scratchpad control register at 0x1F8003AE.
