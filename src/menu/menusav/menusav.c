@@ -4790,7 +4790,16 @@ s32 func_801EB1DC(s32 a0) {
  * @param a1 Offset to add
  * @return Encoded result masked to byte
  */
-INCLUDE_ASM("asm/ovl/menusav/nonmatchings/menusav", func_801EB224); /* 0x4C */
+s32 func_801EB224(u8 arg0, s32 arg1) {
+    s32 var_a0;
+
+    var_a0 = (arg0 >> 4) * 10 + (arg0 & 0xF);
+    var_a0 += arg1;
+    if (var_a0 >= 100) {
+        var_a0 = 99;
+    }
+    return func_801EB1DC(var_a0) & 0xFF;
+}
 
 /**
  * @brief Convert BCD value, subtract offset, clamp to 0, and encode.
