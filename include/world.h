@@ -168,7 +168,9 @@ typedef struct {
     /* 0x0C */ s16 unkC;
     /* 0x0E */ s16 unkE;
     /* 0x10 */ s16 unk10;
-    /* 0x12 */ u8 pad12[0x2E];
+    /* 0x12 */ u8 pad12[0x16];
+    /* 0x28 */ u8 unk28;
+    /* 0x29 */ u8 pad29[0x17];
 } LookupTargetUnk4;
 
 struct D_800E1D58_Struct;
@@ -179,21 +181,17 @@ typedef struct {
         struct D_800E1D58_Struct *ptr;
     } unk0;
     /* 0x04 */ LookupTargetUnk4 *unk4;
-    /* 0x08 */ SVECTOR *unk8;
+    /* 0x08 */ u32 *unk8;
     /* 0x0C */ s16 unkC;
     /* 0x0E */ u16 unkE;
-    /* 0x10 */ s16 unk10;
-    /* 0x12 */ s16 unk12;
-    /* 0x14 */ s16 unk14;
-    /* 0x16 */ u8 pad16[2];
+    /* 0x10 */ SVECTOR unk10;
     /* 0x18 */ s16 unk18;
     /* 0x1A */ s16 unk1A;
     /* 0x1C */ s16 unk1C;
     /* 0x1E */ u8 pad1E[2];
-    /* 0x20 */ s32 unk20;
-    /* 0x24 */ s32 unk24;
-    /* 0x28 */ s32 unk28;
-    /* 0x2C */ u8 pad2C[0x24];
+    /* 0x20 */ VECTOR unk20;
+    /* 0x30 */ u8 unk30;
+    /* 0x31 */ u8 pad31[0x1F];
     /* 0x50 */ s16 unk50;
     /* 0x52 */ u16 field52;
     /* 0x54 */ POLY_G3 *unk54;
@@ -204,7 +202,7 @@ typedef struct {
     /* 0x64 */ u16 unk64;
     /* 0x66 */ u8 pad66[2];
     /* 0x68 */ u16 *unk68;
-    /* 0x6C */ SVECTOR *unk6C;
+    /* 0x6C */ u32 *unk6C;
     /* 0x70 */ u8 unk70;
     /* 0x71 */ u8 unk71;
     /* 0x72 */ u8 unk72;
@@ -215,6 +213,10 @@ typedef struct {
     /* 0x80 */ u16 *unk80;
     /* 0x84 */ u8 pad84[0x14];
 } LookupTarget;
+
+// Placeholder names for LookupTarget.unk60 bits.
+#define LOOKUP_TARGET_UNK60_FLAG_8 0x8
+#define LOOKUP_TARGET_UNK60_FLAG_10 0x10
 
 /**
  * @brief 12-byte keyed record used by D_800C9880's packed lookup buffer.
@@ -653,8 +655,14 @@ typedef struct {
     /* 0x01 */ u8 unk01;
     /* 0x02 */ s8 unk02;            /**< Signed counter / clamp value. */
     /* 0x03 */ u8 unk03;            /**< Byte counter (range-checked against 1..2). */
-    /* 0x04 */ u32 unk04;
-    /* 0x08 */ u32 unk08;
+    /* 0x04 */ union {
+        u32 word;
+        u8 bytes[4];
+    } unk04;
+    /* 0x08 */ union {
+        u32 word;
+        u8 bytes[4];
+    } unk08;
     /* 0x0C */ VECTOR *unk0C;
     /* 0x10 */ s32 unk10;
     /* 0x14 */ s32 unk14;

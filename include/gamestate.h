@@ -21,6 +21,7 @@ typedef enum {
     VEHICLE_UNK08 = 0x08,
     VEHICLE_UNK09 = 0x09,
     VEHICLE_TRAIN = 0x10, // 0x10 to 0x16
+    VEHICLE_UNK15 = 0x15,
     VEHICLE_CAR = 0x20, // 0x20 to 0x28 and 0x84
     VEHICLE_UNK21 = 0x21,
     VEHICLE_UNK22 = 0x22,

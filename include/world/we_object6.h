@@ -38,6 +38,10 @@ extern void func_800ACDC4(GlyphHeader *p, BattleSceneCtx *ctx, WorldPrimBank *po
 extern ScriptOp *func_800AF004(u8 *arg0, s32 arg1);
 
 extern s32 func_800B21EC(WorldSpriteRec *rec, s32 mode, s32 c, s32 d);
+extern s32 func_800B28C8(s32 arg0, SVECTOR *arg1, s16 arg2, s16 arg3, SlotEntry *arg4, s32 arg5, s32 arg6, s32 arg7);
+extern s32 func_800B2B6C(SlotEntry *arg0, SlotEntry *arg1, s32 arg2);
+extern s32 func_800B2D94(SVECTOR *arg0, SlotEntry *arg1, SVECTOR *arg2);
+extern s32 func_800B2F5C(SVECTOR *arg0, TrackEntry *arg1, SVECTOR *arg2);
 
 extern void func_800AE0C8(WorldObjList *worldObjList, SlotEntry *slot, Slot *ctx, SceneState *st);
 

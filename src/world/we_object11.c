@@ -2,6 +2,7 @@
 #include "psxsdk/libetc.h"
 #include "psxsdk/libgpu.h"
 #include "psxsdk/libgte.h"
+#include "psxsdk/libc.h"
 #include "gamestate.h"
 #include "input/gamepad.h"
 #include "input/vibration.h"
@@ -12,6 +13,8 @@
 #include "cd.h"
 #include "lzs.h"
 #include "field/fe_object1.h"
+
+#define FUNC_800C2B04_ARG1_D 13
 
 // The layout of the SDK's TIM_IMAGE, which libgpu.h doesn't declare.
 typedef struct {
@@ -30,11 +33,12 @@ typedef struct {
     } unk38;
 } func_800C0CA4_arg1;
 
-// These four are private, but gcc warns about a static prototype while the body is still asm.
+// These are private, but gcc warns about a static prototype while the body is still asm.
 u8 *func_800C02D8(func_800C0CA4_arg1 *arg0, s32 arg1, s32 arg2, s32 arg3);
 u8 *func_800C0CA4(s32 arg0, func_800C0CA4_arg1 *arg1, u8 *arg2);
 u8 *func_800C0D00(s32 arg0, s32 arg1, u8 *arg2);
 u8 *func_800C1718(s32 arg0, s32 arg1, u8 *arg2);
+void func_800C3278(s32 *arg0, MATRIX *arg1);
 
 #define FUNC_800C2C00_ENTRY_TYPE_MASK 0xF0000000
 #define FUNC_800C2C00_ENTRY_TYPE_D 0xD0000000
@@ -43,7 +47,14 @@ u8 *func_800C1718(s32 arg0, s32 arg1, u8 *arg2);
 
 INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object11", func_800BF80C);
 INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object11", func_800BFBFC);
-INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object11", func_800BFCC0);
+void func_800BFCC0(s32 *arg0, MATRIX *arg1) {
+    s32 i;
+
+    for (i = 0; i < 32; i++) {
+        D_800DD8F8[i] = D_800DDB00[i];
+    }
+    func_800C3278(arg0 + 1, arg1);
+}
 INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object11", func_800BFD10);
 void func_800BFFEC(void) {
     s32 i;
@@ -60,9 +71,49 @@ void func_800BFFEC(void) {
     SetColorMatrix(&D_800C5DB8);
     SetLightMatrix(&D_800C5DD8);
 }
-INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object11", func_800C0084);
-INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object11", func_800C0154);
-INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object11", func_800C0224);
+void func_800C0084(s32 arg0, SVECTOR *arg1, s32 arg2) {
+    switch (arg2) {
+    case 0:
+        memcpy(&D_800DDB00[arg0]->unk10, arg1, sizeof(SVECTOR));
+        D_800DDB00[arg0]->unk60 &= ~(LOOKUP_TARGET_UNK60_FLAG_8 | LOOKUP_TARGET_UNK60_FLAG_10);
+        break;
+    case 1:
+        D_800DDB00[arg0]->unk10.vx += arg1->vx;
+        D_800DDB00[arg0]->unk10.vy += arg1->vy;
+        D_800DDB00[arg0]->unk10.vz += arg1->vz;
+        D_800DDB00[arg0]->unk60 &= ~(LOOKUP_TARGET_UNK60_FLAG_8 | LOOKUP_TARGET_UNK60_FLAG_10);
+        break;
+    }
+}
+void func_800C0154(s32 arg0, SVECTOR *arg1, s32 arg2) {
+    switch (arg2) {
+    case 0:
+        memcpy(&D_800DDB00[arg0]->unk18, arg1, sizeof(SVECTOR));
+        D_800DDB00[arg0]->unk60 &= ~(LOOKUP_TARGET_UNK60_FLAG_8 | LOOKUP_TARGET_UNK60_FLAG_10);
+        break;
+    case 1:
+        D_800DDB00[arg0]->unk18 += arg1->vx;
+        D_800DDB00[arg0]->unk1A += arg1->vy;
+        D_800DDB00[arg0]->unk1C += arg1->vz;
+        D_800DDB00[arg0]->unk60 &= ~(LOOKUP_TARGET_UNK60_FLAG_8 | LOOKUP_TARGET_UNK60_FLAG_10);
+        break;
+    }
+}
+void func_800C0224(s32 arg0, VECTOR *arg1, s32 arg2) {
+    LookupTarget *obj;
+
+    switch (arg2) {
+    case 0:
+        obj = D_800DDB00[arg0];
+        obj->unk20 = *arg1;
+        break;
+    case 1:
+        D_800DDB00[arg0]->unk20.vx += arg1->vx;
+        D_800DDB00[arg0]->unk20.vy += arg1->vy;
+        D_800DDB00[arg0]->unk20.vz += arg1->vz;
+        break;
+    }
+}
 INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object11", func_800C02D8);
 u8 *func_800C0CA4(s32 arg0, func_800C0CA4_arg1 *arg1, u8 *arg2) {
     D_800E1D58_Struct *obj;
@@ -190,15 +241,15 @@ u8 *func_800C0D00(s32 arg0, s32 arg1, u8 *arg2) {
             ft4++;
         }
     }
-    D_800DDB00[arg0]->unk10 = 0;
-    D_800DDB00[arg0]->unk12 = 400;
-    D_800DDB00[arg0]->unk14 = 0;
+    D_800DDB00[arg0]->unk10.vx = 0;
+    D_800DDB00[arg0]->unk10.vy = 400;
+    D_800DDB00[arg0]->unk10.vz = 0;
     D_800DDB00[arg0]->unk18 = 0;
     D_800DDB00[arg0]->unk1A = 0;
     D_800DDB00[arg0]->unk1C = 0;
-    D_800DDB00[arg0]->unk20 = 0x1000;
-    D_800DDB00[arg0]->unk24 = 0x1000;
-    D_800DDB00[arg0]->unk28 = 0x1000;
+    D_800DDB00[arg0]->unk20.vx = 0x1000;
+    D_800DDB00[arg0]->unk20.vy = 0x1000;
+    D_800DDB00[arg0]->unk20.vz = 0x1000;
     D_800DDB00[arg0]->unk50 = 0;
     D_800DDB00[arg0]->field52 = 0;
     return (u8 *)ft4;
@@ -213,24 +264,70 @@ u8 *func_800C1718(s32 arg0, s32 arg1, u8 *arg2) {
     D_800DDB00[arg0] = obj;
     obj->unk0.word = arg1;
     D_800DDB00[arg0]->unk60 = 0;
-    D_800DDB00[arg0]->unk10 = 0;
-    D_800DDB00[arg0]->unk12 = 400;
-    D_800DDB00[arg0]->unk14 = 0;
+    D_800DDB00[arg0]->unk10.vx = 0;
+    D_800DDB00[arg0]->unk10.vy = 400;
+    D_800DDB00[arg0]->unk10.vz = 0;
     D_800DDB00[arg0]->unk18 = 0;
     D_800DDB00[arg0]->unk1A = 0;
     D_800DDB00[arg0]->unk1C = 0;
-    D_800DDB00[arg0]->unk20 = 0x1000;
-    D_800DDB00[arg0]->unk24 = 0x1000;
-    D_800DDB00[arg0]->unk28 = 0x1000;
+    D_800DDB00[arg0]->unk20.vx = 0x1000;
+    D_800DDB00[arg0]->unk20.vy = 0x1000;
+    D_800DDB00[arg0]->unk20.vz = 0x1000;
     D_800DDB00[arg0]->unk50 = 0;
     D_800DDB00[arg0]->field52 = 0;
     D_800DDB00[arg0]->unk60 = 0;
     return arg2 + sizeof(LookupTarget);
 }
 INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object11", func_800C17E4);
-INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object11", func_800C22B0);
+u8 *func_800C22B0(s32 arg0, u32 arg1) {
+    LookupTarget *obj;
+    u8 *ret;
+
+    switch (arg1) {
+    case 0x1C:
+        obj = D_800DDB00[arg0];
+        ret = (u8 *)&obj->unk4[obj->unk70 + 1].unkC;
+        break;
+    case 0x1D:
+        obj = D_800DDB00[arg0];
+        ret = (u8 *)&obj->unk4[obj->unk71 + 1].unkC;
+        break;
+    case 0x1E:
+        obj = D_800DDB00[arg0];
+        ret = &obj->unk4[obj->unk71 + 1].unk28;
+        break;
+    case 0x1F:
+        ret = &D_800DDB00[arg0]->unk30;
+        break;
+    }
+    return ret;
+}
 INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object11", func_800C239C);
-INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object11", func_800C2B04);
+void func_800C2B04(s32 arg0, s32 arg1, u32 arg2) {
+    LookupTarget *obj;
+    s32 i;
+    s32 j;
+    s32 sum;
+    s32 prodSum;
+
+    obj = D_800DDB00[arg0];
+    if (obj->unk0.word == -1 || arg1 != FUNC_800C2B04_ARG1_D) {
+        return;
+    }
+    // A second counter that steps by 2 is needed for the match, plain i * 2 indexing doesn't match.
+    j = 2;
+    prodSum = 0;
+    sum = 0;
+    for (i = 0; i < arg2; j += 2, i++) {
+        sum += obj->unk68[j - 2];
+        prodSum += obj->unk68[j - 2] * obj->unk68[j - 1];
+    }
+    // Each store re-reads D_800DDB00[arg0]; writing through obj doesn't match.
+    D_800DDB00[arg0]->unkC = D_800DDB00[arg0]->unk68[j - 2] << 4;
+    D_800DDB00[arg0]->unkE = D_800DDB00[arg0]->unk68[j - 1];
+    D_800DDB00[arg0]->unk8 = &D_800DDB00[arg0]->unk6C[prodSum + sum];
+    D_800DDB00[arg0]->unk50 = 0;
+}
 u8 *func_800C2C00(s8 *arg0, u8 *arg1, s32 *arg2, D_800D2130_Struct *arg3, D_800D2290_Struct *arg4, U64 *arg5, s32 arg6,
                   U64 *arg7) {
     s32 slot;
