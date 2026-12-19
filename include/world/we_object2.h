@@ -31,6 +31,8 @@ typedef struct {
     /* 0x0E */ s16 unk0E;
 } WorldView;               /* 0x10 */
 
+/** Each of these four holds a pointer, but lookupScrollBounds hands them out through
+ * s32 out parameters and func_8009D7D8 compares them with an s32 argument. */
 extern s32             D_800C9E68;
 extern s32             D_800C9E70;
 extern s32             D_800C97EC;

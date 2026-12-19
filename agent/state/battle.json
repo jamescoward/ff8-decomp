@@ -1005,6 +1005,17 @@
   "status": "matched",
   "updated": "2026-12-17"
  },
+ "asm/ovl/battle/nonmatchings/bc_object11/func_800BE104": {
+  "attempts": 1,
+  "best_diff": 63,
+  "model": "opus",
+  "notes": [
+   "for a person: blocked in round 3: The NON_MATCHING C builds (make build-battle NON_MATCHING=1 links, make verify-battle matches) and equiv.py agrees on every trial (162/162, and 1694/1694 with --trials 2000). It is still \"weak\" (23% of instructions in 5 or more trials, 63% at 2000 trials) because the function is a switch on arg0->unkD, a field reached through a pointer that equiv.py doesn't seed, so cases 3 to 9 are rarely reached. No change to the C can fix this. A person has to accept it in config/portability/equiv.txt or extend equiv.py, and I may touch neither. The match attempt stopped at 63 differing instructions: cases 3 and 4 compute the 0x10000 block offset with mult by the address of the link-time symbol D_10000, which C under the portability rules can't produce, and case 6 keeps &D_800F1681 in a register.",
+   "Complete NON_MATCHING C agrees in every equiv.py trial but the evidence is weak; a later run can read it against the asm, add its equiv.txt line and give it a hint round, as this run did for func_800CA078"
+  ],
+  "status": "stuck",
+  "updated": "2026-12-18"
+ },
  "asm/ovl/battle/nonmatchings/bc_object11/func_800BE89C": {
   "attempts": 1,
   "best_diff": 0,
@@ -2097,6 +2108,117 @@
   ],
   "status": "matched",
   "updated": "2026-11-30"
+ },
+ "asm/ovl/battle/nonmatchings/bc_object16/func_800CA078": {
+  "attempts": 2,
+  "best_diff": 16,
+  "hint_rounds": [
+   {
+    "best_after": 16,
+    "best_before": 16,
+    "date": "2026-12-18",
+    "status": "nonmatching"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "for a person: blocked in round 2: The C is complete and in the guarded NON_MATCHING form. The match stopped at 16 instructions that differ only in register choice: the vertex base, face pointer, counter and 0xFFFFFF mask end up in different t-registers. The default equiv.py run reports weak (37 trials ran, 11% of instructions in 5 or more trials) because the face count and record pointer come through arg0->unk20, so random states hit the step limit or fault. With --trials 5000 it passes (1193/1193 agree, 175 paths, 95% ran, 80% in 5 or more trials). Clearing the check needs the line above added to config/portability/equiv.txt, which workers may not touch.",
+   "equiv.txt now accepts its weak evidence; retried in a hint round",
+   "Walks a count-prefixed list of face records, transforms each face's three vertex indices through the GTE, clips it against the screen bounds, builds a POLY_F3-like packet with optional colour flag and depth cue, and links surviving packets into the ordering table while advancing and returning the packet pointer."
+  ],
+  "status": "nonmatching",
+  "updated": "2026-12-18"
+ },
+ "asm/ovl/battle/nonmatchings/bc_object16/func_800CA344": {
+  "attempts": 2,
+  "hint_rounds": [
+   {
+    "best_after": null,
+    "best_before": null,
+    "date": "2026-12-18",
+    "status": "nonmatching"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "for a person: blocked in round 3: The asm is marked \"Handwritten function\" by splat (cfc2 with hand-placed nops, $s1 used as scratch), so it can't match; the C is in the guarded NON_MATCHING form. equiv.py finds no difference, but its default 200-trial run reports weak (\"37/37 trials agree (163 skipped: the original faulted or hit the step limit) ... 9% in 5 or more trials\") because the original reads its loop count and vertex pointers from random memory, which no C change can affect. With --trials 2000 it reports \"ok ... 435/435 trials agree (1565 skipped), 84 paths, 82% ran, 82% in 5 or more trials\". A person needs to add \"battle func_800CA344\" to config/portability/equiv.txt with the default-run numbers, which I'm not allowed to touch.",
+   "equiv.txt now accepts its weak evidence; retried in a hint round",
+   "Reads a count from arg0->unk20, then for each 12-byte record (a colour/code word and four u16 vertex indices into arg0->unk04) projects four vertices through the GTE into a POLY_F4 at arg3. It sets or clears the semi-transparent bit from flags 0x1 and 0x4, skips a quad on an overflow flag, on a negative NCLIP result unless flag 0x10 is set, or when all four points lie off-screen on one side (x>320 or y>216); otherwise it stores the average Z, optionally fades the colour toward the far colour using arg0->depth when flag 0x40 is set, links the packet into ot[unk2C >> arg2], and returns the next packet address with unk20 advanced past the records."
+  ],
+  "status": "nonmatching",
+  "updated": "2026-12-18"
+ },
+ "asm/ovl/battle/nonmatchings/bc_object16/func_800CA668": {
+  "attempts": 1,
+  "best_diff": 23,
+  "model": "opus",
+  "notes": [
+   "for a person: blocked in round 3: Matching is stuck at 23 instructions: gcc bases the record pointer at rec+0xA instead of rec+8, which shifts the load offsets and renumbers t5\u2013t8. The NON_MATCHING C is complete and make verify-battle matches. equiv.py at its 200-trial default reports weak (\"37/37 trials agree (163 skipped ...), 5 paths, 82% ... ran, 10% in 5 or more trials\") because the original faults or hits the step limit on random data reached through arg0->unk20; with --trials 2000 it passes (\"434/434 trials agree (1566 skipped ...), 84 paths, 84% ... ran, 84% in 5 or more trials\"). Only an entry in config/portability/equiv.txt can clear this, like the ones for func_800CA078, func_800CA344 and func_800CADD4; the line to add is given above.",
+   "Complete NON_MATCHING C agrees in every equiv.py trial but the evidence is weak; a later run can read it against the asm, add its equiv.txt line and give it a hint round, as this run did for func_800CA078"
+  ],
+  "status": "stuck",
+  "updated": "2026-12-18"
+ },
+ "asm/ovl/battle/nonmatchings/bc_object16/func_800CA9F0": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Runs once from func_800CBC68's dispatch chain and walks a counted list of 0x18-byte records. Each record has a colour word, four vertex indices and three texture words. For each record the function sends three vertices through rtpt and fills a 0x28-byte packet laid out like a POLY_FT4: it sets length 9 and the colour word, sets or clears bit 0x2000000 (from flags 1 and 4), and adds BattleEffectPrim's unk18 to the texture words. Flags 0x400 and 0x100 add or set the packet's half at 0x16 from unk10, and flags 0x800 and 0x200 do the same for the half at 0x0E from the low half of the field at 0x14. It then drops the packet on a GTE error flag, on a back face (unless flag 0x10), or when all four screen points lie past x 320 or y 216. Otherwise it optionally depth-cues the colour (flag 0x40) and adds the packet to the ordering table at `arg1[otz >> arg2]`. It returns the next free packet address and leaves the list pointer after the last record."
+  ],
+  "status": "matched",
+  "updated": "2026-12-18"
+ },
+ "asm/ovl/battle/nonmatchings/bc_object16/func_800CADD4": {
+  "attempts": 2,
+  "best_diff": 11,
+  "hint_rounds": [
+   {
+    "best_after": 11,
+    "best_before": 11,
+    "date": "2026-12-18",
+    "status": "nonmatching"
+   }
+  ],
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "for a person: blocked in round 2: The match stops at 11 instructions: three loop values (the counter, the vertex base arg0->unk04 and the 0xFFFFFF addPrim mask) land in t6/t7/t8 in a different order than the original. Changing declaration and assignment order, a do-while loop and indexed records didn't fix it. The guarded NON_MATCHING C is in src/ and `make verify-battle` matches. equiv.py stays weak because random GTE output almost never reaches the packet-writing part: with --trials 3000, \"673/673 trials agree (2327 skipped: the original faulted or hit the step limit), 109 paths, 74% of the original's instructions ran, 74% in 5 or more trials\". I checked that part (0x800CAFE4 to 0x800CB0A8) against the asm by hand and it does the same stores and calls. Passing the check needs a person to accept the function in config/portability/equiv.txt, which I'm not allowed to change.",
+   "equiv.txt now accepts its weak evidence; retried in a hint round",
+   "Reads a count and per-triangle vertex indices and colours from a data block, transforms each triangle with the GTE, applies clipping and depth-cueing flags, and writes packets to the primitive list; it advances the data pointer and returns the updated packet pointer."
+  ],
+  "status": "nonmatching",
+  "updated": "2026-12-18"
+ },
+ "asm/ovl/battle/nonmatchings/bc_object16/func_800CB0DC": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "For each face record (count read from arg0->unk20, records of 0x18 bytes: a colour word, four vertex indices into arg0->unk04, and three more colour words) it transforms the four vertices with the GTE and writes a 0x24-byte, 8-word packet with four screen points and four colour words. It skips a face when the GTE flags show an error (0x60000), when it faces backwards (unless flag 0x20 is set), or when all four points are off one screen edge (320x216). If flag 0x80 is set it runs the colours through depth cueing with arg0->depth, then links the packet into ordering table arg1 at (average Z >> arg2), and returns the next free packet address. It is called from func_800CBC68."
+  ],
+  "status": "matched",
+  "updated": "2026-12-18"
+ },
+ "asm/ovl/battle/nonmatchings/bc_object16/func_800CB464": {
+  "attempts": 1,
+  "best_diff": 11,
+  "model": "opus",
+  "notes": [
+   "for a person: blocked in round 3: The guarded NON_MATCHING C is in src/battle/bc_object16.c and agrees in every equiv.py trial, but equiv.py reports it weak (37 trials ran, 8% of instructions in 5 or more; with --trials 5000 it reaches 79%, below the 80% floor) because the original faults on random record pointers read through arg0->unk20. Only a person can accept it, with a line in config/portability/equiv.txt like the ones its siblings func_800CA078 and func_800CA344 have. The match itself stays 11 instructions off on register choice only (loop counter, vertex base and addPrim mask get t6/t8/t7 instead of t7/t6/t8); 9 variants of declaration order, load order, loop form and record indexing didn't change that.",
+   "Complete NON_MATCHING C agrees in every equiv.py trial but the evidence is weak; a later run can read it against the asm, add its equiv.txt line and give it a hint round, as this run did for func_800CA078"
+  ],
+  "status": "stuck",
+  "updated": "2026-12-18"
+ },
+ "asm/ovl/battle/nonmatchings/bc_object16/func_800CB820": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "It walks the next block in the BattleEffectPrim's command stream (a count, then 0x24-byte records). For each record it transforms four vertices from arg0->unk04 through the GTE and fills a 0x34-byte POLY_GT4-shaped packet: colour words, texture words offset by arg0->unk18, the tpage/clut adjusted by unk10/cmd depending on flags, optional depth cueing (flag 0x80). It skips faces that fail the GTE flag, back-face or screen-bounds checks, links each kept packet into the ordering table arg1 at (unk2C >> arg2), and returns the next free packet address. func_800CBC68 calls it as the eighth and last primitive handler."
+  ],
+  "status": "matched",
+  "updated": "2026-12-18"
  },
  "asm/ovl/battle/nonmatchings/bc_object16/func_800CBC68": {
   "attempts": 2,
@@ -3656,6 +3778,16 @@
    "gp_scratch. Opus wrote complete NON_MATCHING C, but blocked itself because equiv.py is weak at 200 trials (13-case jump table on a random state byte); at --trials 10000 --seed 5000 it reported 9992/10000 agree, 95% ran, 90% in 5 or more trials, the 8 differing trials from the out-of-range candidates index. The driver reverted the C and permuter/func_800DE0C0/base.c doesn't hold it, so it needs redoing; the orchestrator can add its equiv.txt line after reading the C against the asm."
   ],
   "status": "stuck",
+  "updated": "2026-12-18"
+ },
+ "asm/ovl/battle/nonmatchings/bc_object21/func_800DE410": {
+  "attempts": 1,
+  "best_diff": 100,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Reads an icon descriptor and colour from the scratchpad, walks that icon's cell descriptors in g_iconTable, and emits a POLY_FT4 for each cell using the cell's UV/CLUT, width/height and signed offsets plus the supplied base position. Links every primitive into the ordering table with addPrimFast and returns the pointer past the last primitive written."
+  ],
+  "status": "nonmatching",
   "updated": "2026-12-18"
  },
  "asm/ovl/battle/nonmatchings/bc_object21/func_800DE550": {

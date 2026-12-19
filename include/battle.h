@@ -741,20 +741,31 @@ typedef struct {
         } bytes;
     } unk08;
     /* 0x0C */ s32 depth;            /**< Depth/sort key. */
-    /* 0x10 */ u8  pad10[0x4];
+    /* 0x10 */ u16 unk10;
+    /* 0x12 */ u8  pad12[0x2];
     /* 0x14 */ s32 cmd;              /**< Packet command word (set to @c 0x3867 here). */
     /* 0x18 */ s32 unk18;
     /* 0x1C */ s32 flags;            /**< Attribute/flag word (bits @c 0x1000 / @c 0x2000 read by @c func_800CBC68). */
     /* 0x20 */ s32 *unk20;
-    /* 0x24 */ u8  pad24[0x34];
+    /* 0x24 */ s32 unk24;
+    /* 0x28 */ u8 pad28[0x4];
+    /* 0x2C */ s32 unk2C;
+    /* 0x30 */ s32 unk30;
+    /* 0x34 */ u8 pad34[0x24];
 } BattleEffectPrim; /* 0x58 */
 
 #define BATTLE_EFFECT_PRIM_FLAG_UNK01 0x01
 #define BATTLE_EFFECT_PRIM_FLAG_UNK02 0x02
+#define BATTLE_EFFECT_PRIM_FLAG_UNK04 0x04
+#define BATTLE_EFFECT_PRIM_FLAG_UNK08 0x08
 #define BATTLE_EFFECT_PRIM_FLAG_UNK10 0x10
 #define BATTLE_EFFECT_PRIM_FLAG_UNK20 0x20
 #define BATTLE_EFFECT_PRIM_FLAG_UNK40 0x40
 #define BATTLE_EFFECT_PRIM_FLAG_UNK80 0x80
+#define BATTLE_EFFECT_PRIM_FLAG_UNK100 0x100
+#define BATTLE_EFFECT_PRIM_FLAG_UNK200 0x200
+#define BATTLE_EFFECT_PRIM_FLAG_UNK400 0x400
+#define BATTLE_EFFECT_PRIM_FLAG_UNK800 0x800
 #define BATTLE_EFFECT_PRIM_FLAG_UNK1000 0x1000
 #define BATTLE_EFFECT_PRIM_FLAG_UNK2000 0x2000
 

@@ -19,6 +19,7 @@
 #include "input/button_remap.h"
 #include "input/vibration.h"
 #include "snd_sfx.h"
+#include "ui/icon.h"
 #include "ui/text.h"
 #include "ui/window.h"
 #include "numstr.h"
@@ -45,7 +46,7 @@ TSPRT *func_800DF4E4(u32 *arg0, TSPRT *arg1);
 void func_800DF718(void);
 void func_800DF9A4(void);
 TSPRT *func_800DFCD0(u32 *arg0, TSPRT *arg1);
-TSPRT *func_800DE410(u32 *arg0, TSPRT *arg1, s32 arg2, s32 arg3);
+POLY_FT4 *func_800DE410(u32 *arg0, POLY_FT4 *arg1, s32 arg2, s32 arg3);
 TSPRT *func_800E0084(u32 *arg0, TSPRT *arg1, void *arg2, s32 arg3);
 
 typedef struct {
@@ -286,6 +287,12 @@ typedef struct {
     /** 0x44 */ s16 unk44;
     /** 0x46 */ s16 unk46;
 } func_800DE550_scratch;
+
+typedef struct {
+    /** 0x00 */ u32 unk0;
+    /** 0x04 */ u8 pad04[0x40];
+    /** 0x44 */ u16 unk44;
+} func_800DE410_scratch;
 
 typedef struct {
     /** 0x00 */ u32 unk0;
@@ -767,7 +774,63 @@ static s32 func_800DE004(func_800DE004_arg0 *arg0) {
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object21", func_800DE0C0);
 
+#ifdef NON_MATCHING
+POLY_FT4 *func_800DE410(u32 *arg0, POLY_FT4 *arg1, s32 arg2, s32 arg3) {
+    func_800DE410_scratch *spad;
+    IconTable *table;
+    IconCell *cell;
+    POLY_FT4 *p;
+    u32 descriptor;
+    u32 texInfo;
+    u32 metrics;
+    u32 colour;
+    u32 val;
+    s32 count;
+    s32 i;
+    s32 u;
+    s32 v;
+    s32 w;
+    s32 h;
+    s32 x;
+    s32 y;
+
+    spad = (func_800DE410_scratch *)getScratchAddr(0xE4);
+    table = &g_iconTable;
+    colour = spad->unk0 & 0xFFFFFF;
+    descriptor = table->descriptors[spad->unk44];
+    count = descriptor >> 16;
+    cell = (IconCell *)((u8 *)table + (descriptor & 0xFFFF));
+    p = arg1;
+    for (i = 0; i < count; i++) {
+        texInfo = cell->texInfo;
+        val = (texInfo & ICON_UVCLUT_MASK) + (getClut(ICON_CLUT_X, ICON_CLUT_Y) << 16);
+        u = val & 0xFF;
+        v = (val >> 8) & 0xFF;
+        setPolyFT4(p);
+        setIconRGBC(p, colour | 0x2C000000);
+        setIconUVClut(p, val);
+        setTPage(p, 0, 0, ICON_TPAGE_X, ICON_TPAGE_Y);
+        metrics = cell->metrics;
+        w = metrics & 0xFF;
+        h = (metrics >> 16) & 0xFF;
+        x = arg2 + (s8)(metrics >> 8);
+        y = arg3 + (s8)(metrics >> 24);
+        setXY4(p, x, y, x + w * 2 - 1, y, x, y + h * 2, x + w * 2 - 1, y + h * 2);
+        p->u1 = u + w;
+        p->v1 = v;
+        p->u2 = u;
+        p->v2 = v + h;
+        p->u3 = u + w;
+        p->v3 = v + h;
+        addPrimFast(arg0, p);
+        cell++;
+        p++;
+    }
+    return p;
+}
+#else
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object21", func_800DE410);
+#endif
 
 #ifdef NON_MATCHING
 static TSPRT *func_800DE550(u32 *arg0, u32 *arg1, TSPRT *arg2, s32 arg3) {

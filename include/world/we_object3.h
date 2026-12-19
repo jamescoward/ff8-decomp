@@ -30,6 +30,7 @@ typedef struct {
 /* func_800A6188 loads a TIM with two fixed-size, back-to-back image blocks
  * (the canonical Tim struct from tim.h, reached via world.h -> battle.h). */
 
+extern GlyphHeader  *D_800C9740; // glyph used when worldObjectById finds no object
 extern FeaEntry40C0  D_800D24A8[12];
 extern WorldObject   D_800D3320[16];
 extern WorldObject  *D_800D3318;
