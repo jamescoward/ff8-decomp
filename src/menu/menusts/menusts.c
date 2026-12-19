@@ -23,7 +23,6 @@
 #define FUNC_801E6B84_ROW_COUNT 16
 #define FUNC_801E6B84_WINDOW_W 336
 #define FUNC_801E6B84_WINDOW_H 119
-#define FUNC_801E6B84_ICON_TYPE 80
 #define SELPHIE_LIMIT_COUNT 6
 
 typedef struct {
@@ -179,7 +178,7 @@ static void *func_801E68A4(void *arg0, void *arg1, s32 arg2, s32 arg3, u8 *arg4)
         y = arg3 + 9;
         decodeMessage(arg4, buf, -1);
         // func_801F0FEC returns the display list pointer as u32, and giving it its pointer type breaks menumain's match
-        result = (void *)func_801F0FEC(arg0, result, x, y, buf, 7);
+        result = (void *)func_801F0FEC(arg0, result, x, y, buf, DIALOG_COLOR_WHITE);
     }
     cfg->iconType = ICON_HELP;
     cfg->iconSubType = 0;
@@ -224,7 +223,7 @@ static void *func_801E6B84(func_801E6254_arg0 *arg0, void *arg1, void *arg2, s32
     for (i = 0; i < FUNC_801E6B84_ROW_COUNT; i++) {
         arg2 = func_801E69E4(arg0, arg1, arg2, x, arg4 + 9, i);
     }
-    cfg->iconType = FUNC_801E6B84_ICON_TYPE;
+    cfg->iconType = ICON_GF;
     cfg->windowBackgroundRect.w = FUNC_801E6B84_WINDOW_W;
     cfg->iconSubType = 0;
     cfg->windowBackgroundRect.x = arg3;
@@ -548,13 +547,13 @@ void *func_801E8BAC(void *arg0, void *arg1, s32 arg2, s32 arg3, CharMenuInfo *ar
         }
         yOff += 13;
     }
-    cfg->iconType = 94;
+    cfg->iconType = ICON_ABILITY;
     cfg->windowBackgroundRect.w = 154;
     cfg->iconSubType = 0;
     cfg->windowBackgroundRect.x = arg2;
     cfg->windowBackgroundRect.y = arg3;
     cfg->windowBackgroundRect.h = 64;
-    return DrawMenuWindow(arg0, arg1, 0x1000, color);
+    return DrawMenuWindow(arg0, arg1, ONE, color);
 }
 
 INCLUDE_ASM("asm/ovl/menusts/nonmatchings/menusts", func_801E8CE4);
