@@ -1253,7 +1253,6 @@ void func_800D1940(s32 arg0, D_80103420_Struct *arg1, s32 arg2, s32 arg3) {
     replaceLeadingZeros(entry->unkC, 3, ICON_THIN_DIGIT_0, ICON_THIN_SLASH);
 }
 
-#ifdef NON_MATCHING
 void func_800D1A20(void) {
     D_80103420_Struct *entry;
     BattleCharData *chr;
@@ -1261,14 +1260,15 @@ void func_800D1A20(void) {
     u8 merged;
     s32 cast;
     s32 atb;
-    s32 stepValue;
     s32 value;
     s32 target;
     s32 prev;
     s32 width;
     s32 i;
-    s32 prev2;
     s32 j;
+    s32 step;
+    s32 prev2;
+    func_800D1940_view *view;
 
     entry = D_80103420;
     for (i = 0; i < 3; i++, entry++) {
@@ -1317,33 +1317,34 @@ void func_800D1A20(void) {
         }
         entry->unk14[0].unkA = chr->currentHp;
         entry->unk14[1].unkA = chr->summoningCurrentHp;
-        for (j = 0; j < 2; j++) {
+        view = entry->unk14;
+        for (j = 0; j < 2; j++, view++) {
             if (!(entry->unk3D & FUNC_800D1A20_FLAG_1) && j == 1) {
                 break;
             }
-            value = entry->unk14[j].unk4;
-            target = entry->unk14[j].unkA;
+            target = view->unkA;
             target <<= 12;
-            stepValue = entry->unk14[j].unk0;
+            value = view->unk4;
+            step = view->unk0;
             if (value < target) {
-                value += stepValue;
-                if (target < value) {
+                value += step;
+                if (value > target) {
                     value = target;
                 }
-                func_800D18C4(value, entry->unk14[j].unk10);
+                func_800D18C4(value, view->unk10);
                 func_800D5DD8(7);
-            } else if (target < value) {
-                value -= stepValue;
+            } else if (value > target) {
+                value -= step;
                 if (value < target) {
                     value = target;
                 }
                 if (value < 0) {
                     value = 0;
                 }
-                func_800D18C4(value, entry->unk14[j].unk10);
+                func_800D18C4(value, view->unk10);
                 func_800D5DD8(7);
             }
-            entry->unk14[j].unk4 = value;
+            view->unk4 = value;
         }
         // The casts keep the division signed, as in the original.
         atb = (s32)chr->currentAtb * 48 / (s32)chr->maxAtb;
@@ -1353,15 +1354,12 @@ void func_800D1A20(void) {
             func_800D5DD8(7);
         }
         entry->unk40 = atb;
-        if ((entry->unk3E & FUNC_800D1A20_FLAG_1) && entry->unk3C >= 1 && entry->unk3C < 64) {
+        if ((entry->unk3E & FUNC_800D1A20_FLAG_1) && entry->unk3C - 1 < 63U) {
             func_800D5DD8(7);
         }
     }
     func_800D1700();
 }
-#else
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object17", func_800D1A20);
-#endif
 
 #ifdef NON_MATCHING
 static TSPRT *func_800D1DAC(u32 *arg0, TSPRT *arg1, D_80103420_Struct *arg2, s32 arg3, s32 arg4) {
