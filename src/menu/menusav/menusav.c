@@ -45,7 +45,6 @@
 #define MSG_CTRL_03_UNK_30 0x30
 #define MSG_CTRL_03_UNK_34 0x34
 #define MSG_CTRL_03_UNK_40 0x40
-#define FUNC_801EA904_ICON 82
 
 extern u8 g_chocoboWorldChanged;
 extern u8 D_801EC300;
@@ -4576,7 +4575,7 @@ INCLUDE_ASM("asm/ovl/menusav/nonmatchings/menusav", func_801EA640); /* 0x2C4 */
 static void *func_801EA904(SaveMenuCtx *arg0, void *arg1, void *arg2, s32 arg3, s32 arg4) {
     arg2 = func_801EA640(arg0, arg1, arg2, arg3, arg4);
     arg2 = func_801EA4E0(arg0, arg1, arg2, arg3, arg4);
-    g_menuDisplayCfg.iconType = FUNC_801EA904_ICON;
+    g_menuDisplayCfg.iconType = ICON_STATUS;
     g_menuDisplayCfg.iconSubType = 0;
     g_menuDisplayCfg.windowBackgroundRect.x = arg3;
     g_menuDisplayCfg.windowBackgroundRect.y = arg4;
