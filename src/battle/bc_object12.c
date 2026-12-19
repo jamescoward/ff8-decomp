@@ -14,6 +14,10 @@
 #include "battle/bc_object10.h"
 #include "battle/bc_object9.h"
 
+#define FUNC_800BF168_KIND_COUNT 6
+#define FUNC_800BF168_KIND_FFFC 0xFFFC
+#define FUNC_800BF168_KIND_FFFA 0xFFFA
+#define FUNC_800BF308_UNK1_ED 0xED
 #define FUNC_800BF92C_ARG1_UNK3 3
 #define FUNC_800C0BB8_LIST_END 0xFF
 #define FUNC_800C0FD4_FLAG_UNK1 0x1
@@ -240,9 +244,88 @@ s32 func_800BF0E8(u8 *a0) {
     }
 }
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object12", func_800BF168);
+s32 func_800BF168(func_800BECB0_arg0 *arg0) {
+    func_800B4E54_arg0 *ptr = arg0->unk10;
+    u32 kind = D_800F16A4->unk4;
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object12", func_800BF308);
+    switch (arg0->unkD) {
+    case 0:
+        func_800BD5FC();
+        func_800BD658();
+        if (kind < FUNC_800BF168_KIND_COUNT) {
+            D_800F16A0 = kind + 2;
+        } else if (kind == FUNC_800BF168_KIND_FFFC || kind == FUNC_800BF168_KIND_FFFA) {
+            D_800F1698.unk8 = 8;
+            if (kind == FUNC_800BF168_KIND_FFFC) {
+                D_800F1698.unkA = 0;
+            } else {
+                D_800F1698.unkA = (u8)D_800F16A4->unk6 + 0xFB;
+            }
+        }
+        D_800F1698.unk9 = 0;
+        FUNC_801A0000_ENTRY(&D_800F1698);
+        D_800EEC5C |= BATTLE_STATE_UNK010;
+        arg0->unkD++;
+        break;
+    case 1:
+        if (D_800F16A4->unk4 != FUNC_800BF168_KIND_FFFC && D_800F16A4->unk4 != FUNC_800BF168_KIND_FFFA) {
+            if (D_800F16A1 != 1) {
+                return 0;
+            }
+            if (D_800F02F4.b[0] != 0) {
+                break;
+            }
+        } else {
+            if (func_800BD464() != 0) {
+                return 0;
+            }
+            func_800BD508();
+            if (kind == FUNC_800BF168_KIND_FFFC) {
+                D_800EEC5C &= ~BATTLE_STATE_UNK010;
+            }
+        }
+        ptr->unk1 = 0xFF;
+        return 2;
+    }
+    return 0;
+}
+
+s32 func_800BF308(func_800BECB0_arg0 *arg0) {
+    func_800B4E54_arg0 *ptr = arg0->unk10;
+    D_800F16A4_Struct *rec = D_800F16A4;
+
+    switch (arg0->unkD) {
+    case 0:
+        func_800BD658();
+        if (D_800F16A4->unk0[1] == FUNC_800BF308_UNK1_ED) {
+            D_800F16A0 = 2;
+        } else {
+            D_800F16A0 = 1;
+        }
+        FUNC_801A0000_ENTRY(&D_800F1698);
+        D_800EEC5C |= BATTLE_STATE_UNK010;
+        arg0->unkD++;
+        break;
+    case 1:
+        if (rec->unk0[1] == FUNC_800BF308_UNK1_ED) {
+            if (D_800F16A1 != 1) {
+                return 0;
+            }
+            if (D_800F02F4.b[0] != 0) {
+                break;
+            }
+        } else {
+            if (func_800BD464() != 0) {
+                break;
+            }
+            func_800BD508();
+            D_800EEC5C &= ~BATTLE_STATE_UNK010;
+        }
+        ptr->unk1 = 0xFF;
+        return 2;
+    }
+    return 0;
+}
 
 #ifdef NON_MATCHING
 void func_800BF444(D_800F16A4_Struct *arg0) {

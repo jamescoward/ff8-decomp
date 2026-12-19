@@ -216,7 +216,7 @@ seen working yet. The picture, sound and speed are tasks D2 and D3.
 copy of the SDK does (its asm under `asm/nonmatchings/psxsdk/`):
 
 - libgte: `ApplyMatrixSV`, `ApplyTransposeMatrixLV`, `LoadAverageCol`, `LoadAverageShort12`,
-  `MulMatrix0` and `ScaleMatrixL`, through PSY-Z's GTE registers as the asm does.
+  `MulMatrix0`, `MulMatrix2` and `ScaleMatrixL`, through PSY-Z's GTE registers as the asm does.
   `RotMatrix_gte` is PSY-Z's `RotMatrix`, which may round differently (task C8 will show).
 - libgpu: `SetDrawStp`, and the four unnamed function forms of `SetPolyFT3`, `SetPolyG3`,
   `SetPolyFT4` and `SetPolyG4` (`func_8004D664` to `func_8004D6C4`). PSY-Z draws an ordering

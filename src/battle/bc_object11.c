@@ -16,8 +16,6 @@
 
 
 extern u8 D_800F16BA;
-extern u8 D_800F16A0;
-extern u8 D_800F16A1;
 extern u8 D_800F1687;
 extern s16 D_800F167E;
 extern u8 D_800F1681;
@@ -33,10 +31,6 @@ extern u8 D_800E3F18[];
 s32 func_800C42FC(void);
 func_800B2A84_List *func_801B0000(D_800F1698_Struct *arg0);
 func_800B2A84_List *func_80190000(D_800F1698_Struct *arg0);
-
-// The overlay loaded into bc_object10.h's load buffer starts with its entry point, so the
-// buffer's address is also called as a function.
-#define FUNC_801A0000_ENTRY ((func_800B2A84_List *(*)(D_800F1698_Struct *))&func_801A0000)
 
 #define BATTLE_SLOT_FLAG_UNK800 0x800
 #define BATTLE_SLOT_FLAG_UNK1000 0x1000
