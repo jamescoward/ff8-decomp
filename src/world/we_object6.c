@@ -136,7 +136,7 @@ typedef union {
 
 extern SlotEntry D_800C5B5C[];
 #define D_800D243F_FLAG_40 0x40
-extern u8 D_800D243F;
+extern u8 D_800D243F[]; // func_800AE518's match needs an array here, not a single u8.
 
 void func_800ACC68(MATRIX *outMat, SVECTOR *angles, SVECTOR *rotBuf, SVECTOR *offset) {
     MATRIX m;
@@ -271,7 +271,7 @@ void func_800AD698(SceneState *st, WorldObjList *worldObjList) {
             }
             worldObjList->unk2[0] = (u8)st->param.entrance.entranceIndex - 64 >= 2U;
             worldObjList->unk4[1] = st->param.entrance.entranceIndex & 1 ? -1 : 1;
-            worldObjList->unk2[1] = D_800D243F & 1 ? -1 : worldObjList->unk2[0] == 0;
+            worldObjList->unk2[1] = D_800D243F[0] & 1 ? -1 : worldObjList->unk2[0] == 0;
             worldObjList->unk4[0] = st->param.entrance.facingDirection;
         } else if (
             st->mode == 0 && (
@@ -301,7 +301,7 @@ void func_800AD698(SceneState *st, WorldObjList *worldObjList) {
         } else {
             worldObjList->header[0] = 0;
             worldObjList->header[1] = st->vehicle;
-            if (!(D_800D243F & 1)) {
+            if (!(D_800D243F[0] & 1)) {
                 worldObjList->unk2[0] = 0;
                 worldObjList->unk2[1] = 1;
             }
@@ -309,7 +309,7 @@ void func_800AD698(SceneState *st, WorldObjList *worldObjList) {
     } else {
         worldObjList->header[0] = 0;
         worldObjList->header[1] = st->vehicle;
-        if (!(D_800D243F & 1)) {
+        if (!(D_800D243F[0] & 1)) {
             worldObjList->unk2[0] = 0;
             worldObjList->unk2[1] = 1;
         }
@@ -536,31 +536,31 @@ void func_800AE31C(WorldFlags *flags) {
     }
 }
 
-#ifdef NON_MATCHING
-s32 func_800AE518(u8 *flags) {
+s32 func_800AE518(WorldFlags *flags) {
     s16 height;
     s32 ret;
     ActorRecord *actor;
     TrackEntry *entry;
-    u8 *list;
     s32 i;
     s32 j;
-    s32 k;
-    s32 dist;
-    s32 best;
-    s32 level;
-    u32 speed;
     u32 sq;
     u32 remain;
     u32 denom;
+    u32 speed;
+    u8 *list;
+    s32 k;
+    s32 best;
+    s32 dist;
+    s32 level;
     TrackEntry *last;
     s32 found;
     s32 clamped;
     s32 result;
     s32 side;
+    s32 idx; // counts like j, but reusing j for the last loop breaks the match
 
     ret = 0;
-    for (i = 0, actor = D_800DD6A8; flags[i + 2] != FUNC_800AE31C_MODE_NONE; i++, actor++) {
+    for (i = 0, actor = D_800DD6A8; flags->actorMode[i] != FUNC_800AE31C_MODE_NONE; i++, actor++) {
         if (i >= FUNC_800AE31C_ACTOR_COUNT) {
             break;
         }
@@ -578,22 +578,18 @@ s32 func_800AE518(u8 *flags) {
             func_800B5974(func_800B0010(D_800C4D38), &height, NULL, 0);
             sq = height * height;
             denom = 0x800000 - sq;
-            remain = 0;
             if (sq < actor->unk20) {
                 remain = actor->unk20 - sq;
+            } else {
+                remain = 0;
             }
-            speed = actor->unk10 * remain / denom * 8;
+            // Two statements instead of one, because the match needs them.
+            speed = actor->unk10 * remain / denom;
+            speed *= 8;
             if (actor->unk10 < speed) {
                 speed = actor->unk10;
             }
-            if (actor->unk14 >= 32) {
-                if (speed >= actor->unk14) {
-                    speed = actor->unk14;
-                }
-            } else {
-                speed = 32;
-            }
-            actor->unk14 = speed;
+            actor->unk14 = CLAMP(actor->unk14, 32, speed);
         } else {
             side = actor->flag1E;
             last = actor->unk18;
@@ -609,11 +605,11 @@ s32 func_800AE518(u8 *flags) {
                 level = actor->unk01 - 1 - last->unk28;
             }
             best = 0x7FFFFFFF;
-            for (k = 0; k < actor->unk00; k++, list++) {
+            for (k = 0; k < actor->unk00; k++) {
                 if (side == 1) {
-                    dist = *list - level;
+                    dist = list[k] - level;
                 } else {
-                    dist = level - *list;
+                    dist = level - list[k];
                 }
                 if (dist > 0 && dist < best) {
                     best = dist;
@@ -640,10 +636,7 @@ s32 func_800AE518(u8 *flags) {
         for (j = 0, entry = actor->unk18; j < actor->unk02; j++, entry++) {
             clamped = 0;
             if (actor->unk14 >= 0) {
-                clamped = actor->unk10;
-                if (clamped >= actor->unk14) {
-                    clamped = actor->unk14;
-                }
+                clamped = min(actor->unk14, actor->unk10);
             }
             actor->unk14 = clamped;
             entry->unk2A = entry->unk28;
@@ -652,7 +645,7 @@ s32 func_800AE518(u8 *flags) {
         }
     }
 
-    for (i = 0, actor = D_800DD6A8; flags[i + 2] != FUNC_800AE31C_MODE_NONE; i++, actor++) {
+    for (i = 0, actor = D_800DD6A8; flags->actorMode[i] != FUNC_800AE31C_MODE_NONE; i++, actor++) {
         if (i >= FUNC_800AE31C_ACTOR_COUNT) {
             break;
         }
@@ -675,33 +668,33 @@ s32 func_800AE518(u8 *flags) {
             func_800BE69C(actor);
             actor->unk1C = 15;
             actor->unk14 = 0;
-            if (!(D_800D243F & D_800D243F_FLAG_40) && func_800BE720(actor) == 0) {
+            if (!(D_800D243F[0] & D_800D243F_FLAG_40) && func_800BE720(actor) == 0) {
                 func_800B73A4(actor);
             }
         }
-        if (actor->unk03 == 1 && found && actor->unk1C > 0 && flags[actor - D_800DD6A8 + 2] == 1) {
+        if (actor->unk03 == 1 && found && actor->unk1C > 0 && flags->actorMode[actor - D_800DD6A8] == 1) {
             func_800B7530(actor);
         }
         func_800B3868((TrackObj *)actor);
         if (actor->unk1C == 0 && actor->unk03 == 2) {
             actor->flag1E = -actor->flag1E;
             ret |= 1 << i;
-            if (D_800D243F & D_800D243F_FLAG_40) {
+            if (D_800D243F[0] & D_800D243F_FLAG_40) {
                 actor->unk1C = -1;
             } else {
                 actor->unk1C = 30;
             }
             actor->unk14 = 0;
             actor->unk1F = 0;
-            for (j = 0, entry = actor->unk18; j < actor->unk02; j++, entry++) {
+            for (idx = 0, entry = actor->unk18; idx < actor->unk02; idx++, entry++) {
                 entry->unk28 = 0;
-                if (flags[0] == 1) {
-                    entry->unk20 = func_800B7080(i, j);
+                if (flags->opParam == 1) {
+                    entry->unk20 = func_800B7080(i, idx);
                     if (entry->targetIdx != 0) {
                         entry->targetIdx = -entry->targetIdx;
                     }
                 } else {
-                    entry->unk20 = func_800B7080(i, j);
+                    entry->unk20 = func_800B7080(i, idx);
                 }
                 func_800AEB58(entry, actor);
             }
@@ -709,9 +702,6 @@ s32 func_800AE518(u8 *flags) {
     }
     return ret;
 }
-#else
-INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object6", func_800AE518);
-#endif
 
 s32 func_800AEB58(TrackEntry *entry, ActorRecord *group) {
     SVECTOR diff;
@@ -1545,7 +1535,7 @@ s32 func_800B1BCC(WorldFlags *flags) {
         // func_800BD640's match needs the byte-aligned SlotTarget view of an ActorRecord.
         ret = func_800BD640(flags->actorMode[i], (SlotTarget *)&D_800DD6A8[i]);
         if (ret >= 0) {
-            if ((D_800D243F & D_800D243F_FLAG_40) && ret == 1) {
+            if ((D_800D243F[0] & D_800D243F_FLAG_40) && ret == 1) {
                 func_800B1FD0(flags, 1);
             } else {
                 if (D_800DD6A8[i].unk1C > 0 && (D_800DD6A8[i].unk03 == 1 || D_800DD6A8[i].unk03 == 2)) {

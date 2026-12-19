@@ -255,7 +255,7 @@ s32 WorldMain(void)
         func_8009FE80(&D_800C5400, &D_800C5408);
         func_800A8270(&D_800D2450);
 
-        trigger = func_800AE518(D_800D23D8);
+        trigger = func_800AE518((WorldFlags *)D_800D23D8); // WorldMain's match needs D_800D23D8 as u8[].
         if (trigger != 0) {
             code = -1;
             if (D_800D23D8[0] == 1 || D_800D23D8[0] == 2) {
