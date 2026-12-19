@@ -792,7 +792,7 @@ void *func_801F38F8(s32 a0, s32 a1, s32 a2) {
 }
 
 /** @brief Render text with explicit parameters (arg-reorder wrapper for func_801F0FEC). */
-void *func_801F3994(u8 *text, s32 a1, s32 a2, s32 a3, s32 a4, s32 a5) {
+void *func_801F3994(u8 *text, void *a1, void *a2, s32 a3, s32 a4, s32 a5) {
     return func_801F0FEC(a1, a2, a3, a4, text, a5);
 }
 

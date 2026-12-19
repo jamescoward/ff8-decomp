@@ -10,6 +10,7 @@
 #include "menugf.h"
 #include "psxsdk/libgte.h"
 #include "gf.h"
+#include "gf_curve.h"
 #include "render.h"
 #include "game.h"
 #include "ui/icon.h"
@@ -27,6 +28,8 @@ typedef struct {
 } func_801E5800_arg0;
 
 s32 func_801E6A8C(s32, s32, s32, s32, s32);
+void *func_801E6E3C(func_801E6BB8_arg0 *, void *, void *, s32, s32, s32);
+void *func_801E7480(func_801E6BB8_arg0 *, void *, void *, s32, s32, s32);
 static void *func_801E6BB8(func_801E6BB8_arg0 *a0, void *a1, void *a2, s32 a3, s32 arg4);
 static void func_801E5800(func_801E5800_arg0 *arg0, s32 arg1);
 static void func_801E592C(s32 a0);
@@ -338,7 +341,39 @@ INCLUDE_ASM("asm/ovl/menugf/nonmatchings/menugf", func_801E733C);
 
 INCLUDE_ASM("asm/ovl/menugf/nonmatchings/menugf", func_801E7480);
 
-INCLUDE_ASM("asm/ovl/menugf/nonmatchings/menugf", func_801E77B4);
+void *func_801E77B4(func_801E6BB8_arg0 *arg0, void *arg1, void *arg2, s32 arg3, s32 arg4, s32 arg5) {
+    BattleGfEntry *gf;
+    s32 color;
+    s32 x;
+    s32 y;
+    s32 expToNext;
+
+    gf = &g_battleChars.gfs[arg5];
+    color = func_801F3FB4(func_801F2240(arg5));
+    x = arg3 + 40;
+    y = arg4 + 57;
+    arg2 = DrawPortrait(arg1, arg2, arg5 + 32, x, y, g_menuTint[MENU_TINT_NORMAL]);
+    x = arg3 + 79;
+    arg2 = func_801F3994(getMagicNamePtr(arg5 + 64), arg1, arg2, x, y, color);
+    y = arg4 + 75;
+    arg2 = func_801F3ABC(gf->level, arg1, arg2, x, y, color);
+    y = arg4 + 93;
+    arg2 = func_801F3CE0(gf->hp, gf->maxHp, arg1, arg2, x, y, color);
+    x = arg3 + 32;
+    y = arg4 + 124;
+    if (gf->level < 100) {
+        expToNext = evalAbilityCurve(arg5, gf->level) - gf->exp;
+    } else {
+        expToNext = 0;
+    }
+    arg2 = func_801F3DE4(gf->exp, expToNext, arg1, arg2, x, y, 7);
+    x = arg3 + 210;
+    y = arg4 + 59;
+    arg2 = func_801E6E3C(arg0, arg1, arg2, x, y, arg5);
+    x = arg3 + 32;
+    y = arg4 + 170;
+    return func_801E7480(arg0, arg1, arg2, x, y, arg5);
+}
 
 #ifdef NON_MATCHING
 void *func_801E7988(func_801E6BB8_arg0 *arg0, void *arg1, void *arg2) {
