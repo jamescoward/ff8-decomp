@@ -218,6 +218,46 @@
   "status": "matched",
   "updated": "2026-12-10"
  },
+ "asm/ovl/menusav/nonmatchings/menusav/func_801E760C": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "none"
+  ],
+  "status": "stuck",
+  "updated": "2026-12-19"
+ },
+ "asm/ovl/menusav/nonmatchings/menusav/func_801E7938": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Computes a horizontal offset from the signed halfword at offset 0x32 of arg0 and the D_801FA3C8 table, and a vertical offset from arg2 modulo 4, then calls func_801F0A34 with arg1, zero, and those two positions to draw a menu cursor. Callers pass the save-menu context, a mode of 0 or 1, and the selected-item index from offset 0x46."
+  ],
+  "status": "matched",
+  "updated": "2026-12-19"
+ },
+ "asm/ovl/menusav/nonmatchings/menusav/func_801E7B5C": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "When the card read status is idle, advances the save context's unk44 byte through states 0 to 3, loading sub-overlay 3 at 0x801D1800 during the transition from 1 to 2."
+  ],
+  "status": "matched",
+  "updated": "2026-12-19"
+ },
+ "asm/ovl/menusav/nonmatchings/menusav/func_801E9988": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Configures the shared menu display panel with icon type 0x55, no icon subtype, and a fixed rectangle (30, 29, 324, 26). If the save-menu context has a helpMsg pointer, it first draws that text at (40, 38) through func_801F0FEC, then calls DrawMenuWindow with the given ordering table, primitive cursor, mode 0x1000 and menu tint, returning its result."
+  ],
+  "status": "matched",
+  "updated": "2026-12-19"
+ },
  "asm/ovl/menusav/nonmatchings/menusav/func_801E9ADC": {
   "attempts": 1,
   "best_diff": 0,
@@ -248,6 +288,26 @@
   "status": "matched",
   "updated": "2026-12-17"
  },
+ "asm/ovl/menusav/nonmatchings/menusav/func_801EA444": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Formats arg5 as an 8-digit hexadecimal string using the digit base from g_numberFormat, appends a zero byte, and passes the string pointer offset back by arg6 so only the last arg6 digits are shown, along with arg0 through arg4, to func_801F0FEC for rendering, returning its result."
+  ],
+  "status": "matched",
+  "updated": "2026-12-19"
+ },
+ "asm/ovl/menusav/nonmatchings/menusav/func_801EA904": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Calls func_801EA640 and func_801EA4E0 to draw the Chocobo World panel contents, then configures the shared menu display panel with icon type 82 and the passed x/y coordinates plus a 236 by 78 rectangle, and returns the result of DrawMenuWindow."
+  ],
+  "status": "matched",
+  "updated": "2026-12-19"
+ },
  "asm/ovl/menusav/nonmatchings/menusav/func_801EB0F4": {
   "attempts": 1,
   "best_diff": 0,
@@ -257,6 +317,26 @@
   ],
   "status": "matched",
   "updated": "2026-12-17"
+ },
+ "asm/ovl/menusav/nonmatchings/menusav/func_801EB224": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Converts the byte argument from packed BCD to a number, adds the second argument, clamps the total to 99, and returns the low byte of the value produced by func_801EB1DC."
+  ],
+  "status": "matched",
+  "updated": "2026-12-19"
+ },
+ "asm/ovl/menusav/nonmatchings/menusav/func_801EB270": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Converts a BCD-encoded byte to binary, subtracts arg1, clamps negative results to zero, then encodes the value through func_801EB1DC and returns the low byte."
+  ],
+  "status": "matched",
+  "updated": "2026-12-19"
  },
  "asm/ovl/menusav/nonmatchings/menusav/func_801EB2B8": {
   "attempts": 1,
@@ -287,6 +367,16 @@
   ],
   "status": "matched",
   "updated": "2026-12-17"
+ },
+ "asm/ovl/menusav/nonmatchings/menusav/func_801EB630": {
+  "attempts": 1,
+  "best_diff": 4,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "for a person: blocked in round 2: The only byte-exact match shifts arg0 by arg1 * 2 and accesses unk18 through a raw byte offset, which the review explicitly forbids; the allowed 2D-pair and plain field-index forms leave 4 to 7 instructions different (the shifted base is computed before the loop in the target, but after the loop or with the offset folded into the pointer in every allowed form). Left the function as INCLUDE_ASM as instructed; base.c holds the complete allowed C draft."
+  ],
+  "status": "skipped",
+  "updated": "2026-12-19"
  },
  "asm/ovl/menusav/nonmatchings/menusav/func_801EB6B4": {
   "attempts": 1,
