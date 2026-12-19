@@ -138,6 +138,68 @@ extern SlotEntry D_800C5B5C[];
 #define D_800D243F_FLAG_40 0x40
 extern u8 D_800D243F;
 
+#define FUNC_800B0EAC_MODEL_YXZ 0x10 // this model is rotated in Y, X, Z order, the others in X, Y, Z
+#define FUNC_800B0EAC_SCREEN_W 320
+#define FUNC_800B0EAC_SCREEN_H 240
+#define FUNC_800B0EAC_SCRATCH_VERTS 0x80 // at most this many projected vertices fit in the scratchpad
+#define FUNC_800B0EAC_VERT_X_ON_SCREEN 0x1
+#define FUNC_800B0EAC_VERT_Y_ON_SCREEN 0x100
+#define FUNC_800B0EAC_FACE_SEMI_TRANS 0x1
+#define FUNC_800B0EAC_OTZ_LIMIT 0x2000
+
+typedef struct {
+    /** 0x00 */ u16 unk0;
+    /** 0x02 */ u16 unk2;
+} func_800B0EAC_xy;
+
+typedef union {
+    /** 0x00 */ s32 word;
+    /** 0x00 */ func_800B0EAC_xy half;
+} func_800B0EAC_sxy;
+
+typedef struct {
+    /** 0x00 */ func_800B0EAC_sxy unk0;
+    /** 0x04 */ u16 unk4;
+    /** 0x06 */ u16 unk6;
+} func_800B0EAC_vert;
+
+typedef struct {
+    /** 0x00 */ u8 unk0;
+    /** 0x01 */ u8 unk1;
+    /** 0x02 */ u8 unk2;
+    /** 0x03 */ u8 unk3;
+    /** 0x04 */ u16 unk4;
+    /** 0x06 */ u16 unk6;
+    /** 0x08 */ u16 unk8;
+    /** 0x0A */ u16 unkA;
+} func_800B0EAC_tri;
+
+typedef struct {
+    /** 0x00 */ u8 unk0;
+    /** 0x01 */ u8 unk1;
+    /** 0x02 */ u8 unk2;
+    /** 0x03 */ u8 unk3;
+    /** 0x04 */ u16 unk4;
+    /** 0x06 */ u16 unk6;
+    /** 0x08 */ u16 unk8;
+    /** 0x0A */ u16 unkA;
+    /** 0x0C */ u16 unkC;
+    /** 0x0E */ u8 unkE;
+    /** 0x0F */ u8 unkF;
+} func_800B0EAC_quad;
+
+/** The model's triangles follow its header, then its quads, then its vertices. */
+typedef struct {
+    /** 0x00 */ s16 unk0;
+    /** 0x02 */ s16 unk2;
+    /** 0x04 */ u16 unk4;
+    /** 0x06 */ u16 unk6;
+    /** 0x08 */ func_800B0EAC_tri unk8[1];
+} func_800B0EAC_model;
+
+static POLY_FT3 *func_800B1174(func_800B0EAC_model *model, func_800B0EAC_vert *verts, POLY_FT3 *prim, POLY_FT3 *end);
+static POLY_FT4 *func_800B13B8(func_800B0EAC_model *model, func_800B0EAC_vert *verts, POLY_FT4 *prim, POLY_FT4 *end);
+
 void func_800ACC68(MATRIX *outMat, SVECTOR *angles, SVECTOR *rotBuf, SVECTOR *offset) {
     MATRIX m;
     VECTOR t;
@@ -1433,11 +1495,172 @@ s32 func_800B01A0(s16 arg0, s16 arg1, VECTOR *arg2, SVECTOR *arg3, s8 *arg4, s16
 
 INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object6", func_800B04CC);
 
-INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object6", func_800B0EAC);
+void func_800B0EAC(s8 modelIndex, MATRIX *arg1, SVECTOR *arg2, SVECTOR *arg3, WorldPrimBank *arg4) {
+    MATRIX mat;
+    SVECTOR offset;
+    func_800B0EAC_vert stackVerts[0x100];
+    func_800B0EAC_model *model;
+    SVECTOR *src;
+    func_800B0EAC_vert *dst;
+    func_800B0EAC_vert *verts;
+    s32 i;
+    s32 flag;
 
-INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object6", func_800B1174);
+    model = (func_800B0EAC_model *)(D_800C973C + ((s32 *)D_800C973C)[modelIndex]);
+    src = (SVECTOR *)&((func_800B0EAC_quad *)&model->unk8[model->unk0])[model->unk2];
+    ApplyMatrixSV(arg1, arg2, &offset);
+    if (modelIndex == FUNC_800B0EAC_MODEL_YXZ) {
+        RotMatrixYXZ(arg3, &mat);
+    } else {
+        RotMatrix(arg3, &mat);
+    }
+    MulMatrix2(arg1, &mat);
+    mat.t[0] = arg1->t[0] + offset.vx;
+    mat.t[1] = arg1->t[1] + offset.vy;
+    mat.t[2] = arg1->t[2] + offset.vz;
+    SetRotMatrix(&mat);
+    SetTransMatrix(&mat);
+    if (model->unk6 > FUNC_800B0EAC_SCRATCH_VERTS) {
+        dst = verts = stackVerts;
+    } else {
+        dst = verts = (func_800B0EAC_vert *)getScratchAddr(0);
+    }
+    for (i = 0; i < model->unk6; i += 3, src += 3, dst += 3) {
+        gte_ldv3c(src);
+        gte_rtpt();
+        if (i != 0) {
+            flag = dst[-3].unk0.half.unk0 < FUNC_800B0EAC_SCREEN_W;
+            if (dst[-3].unk0.half.unk2 < FUNC_800B0EAC_SCREEN_H) {
+                flag |= FUNC_800B0EAC_VERT_Y_ON_SCREEN;
+            }
+            dst[-3].unk6 = flag;
+            flag = dst[-2].unk0.half.unk0 < FUNC_800B0EAC_SCREEN_W;
+            if (dst[-2].unk0.half.unk2 < FUNC_800B0EAC_SCREEN_H) {
+                flag |= FUNC_800B0EAC_VERT_Y_ON_SCREEN;
+            }
+            dst[-2].unk6 = flag;
+            flag = dst[-1].unk0.half.unk0 < FUNC_800B0EAC_SCREEN_W;
+            if (dst[-1].unk0.half.unk2 < FUNC_800B0EAC_SCREEN_H) {
+                flag |= FUNC_800B0EAC_VERT_Y_ON_SCREEN;
+            }
+            dst[-1].unk6 = flag;
+        }
+        gte_stsxy3(&dst[0].unk0, &dst[1].unk0, &dst[2].unk0);
+        gte_stsz3(&dst[0].unk4, &dst[1].unk4, &dst[2].unk4);
+    }
+    flag = dst[-3].unk0.half.unk0 < FUNC_800B0EAC_SCREEN_W;
+    if (dst[-3].unk0.half.unk2 < FUNC_800B0EAC_SCREEN_H) {
+        flag |= FUNC_800B0EAC_VERT_Y_ON_SCREEN;
+    }
+    dst[-3].unk6 = flag;
+    flag = dst[-2].unk0.half.unk0 < FUNC_800B0EAC_SCREEN_W;
+    if (dst[-2].unk0.half.unk2 < FUNC_800B0EAC_SCREEN_H) {
+        flag |= FUNC_800B0EAC_VERT_Y_ON_SCREEN;
+    }
+    dst[-2].unk6 = flag;
+    flag = dst[-1].unk0.half.unk0 < FUNC_800B0EAC_SCREEN_W;
+    if (dst[-1].unk0.half.unk2 < FUNC_800B0EAC_SCREEN_H) {
+        flag |= FUNC_800B0EAC_VERT_Y_ON_SCREEN;
+    }
+    dst[-1].unk6 = flag;
+    arg4->ft3.base = func_800B1174(model, verts, arg4->ft3.base, arg4->ft3.end);
+    arg4->ft4.base = func_800B13B8(model, verts, arg4->ft4.base, arg4->ft4.end);
+    SetRotMatrix(arg1);
+    SetTransMatrix(arg1);
+}
 
-INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object6", func_800B13B8);
+static POLY_FT3 *func_800B1174(func_800B0EAC_model *model, func_800B0EAC_vert *verts, POLY_FT3 *prim, POLY_FT3 *end) {
+    s32 opz;
+    s32 otz;
+    s32 i;
+    func_800B0EAC_tri *tri;
+    func_800B0EAC_vert *a;
+    func_800B0EAC_vert *b;
+    func_800B0EAC_vert *c;
+
+    tri = model->unk8;
+    for (i = 0; i < model->unk0; i++, tri++) {
+        if (!(prim < end - 1)) {
+            break;
+        }
+        a = &verts[tri->unk0];
+        b = &verts[tri->unk1];
+        c = &verts[tri->unk2];
+        gte_ldsxy3(a->unk0.word, b->unk0.word, c->unk0.word);
+        gte_nclip();
+        if ((s16)(a->unk6 | b->unk6 | c->unk6) != (FUNC_800B0EAC_VERT_Y_ON_SCREEN | FUNC_800B0EAC_VERT_X_ON_SCREEN)) {
+            continue;
+        }
+        prim->r0 = D_800DB0DC.r;
+        prim->g0 = D_800DB0DC.g;
+        prim->b0 = D_800DB0DC.b;
+        setSemiTrans(prim, tri->unk3 & FUNC_800B0EAC_FACE_SEMI_TRANS);
+        gte_stopz(&opz);
+        if (opz <= 0) {
+            continue;
+        }
+        gte_ldsz3(a->unk4, b->unk4, c->unk4);
+        gte_avsz3();
+        gte_stotz(&otz);
+        if ((u32)otz >= FUNC_800B0EAC_OTZ_LIMIT) {
+            continue;
+        }
+        gte_stsxy3_ft3(prim);
+        *(u32 *)&prim->u0 = (tri->unkA << 16) | tri->unk4;
+        *(u32 *)&prim->u1 = (model->unk4 << 16) | tri->unk6;
+        *(u32 *)&prim->u2 = tri->unk8;
+        addPrim(&D_800D244C->primList[otz >> 1], prim);
+        prim++;
+    }
+    return prim;
+}
+
+static POLY_FT4 *func_800B13B8(func_800B0EAC_model *model, func_800B0EAC_vert *verts, POLY_FT4 *prim, POLY_FT4 *end) {
+    func_800B0EAC_quad *quad;
+    func_800B0EAC_vert *v0;
+    func_800B0EAC_vert *v1;
+    func_800B0EAC_vert *v2;
+    func_800B0EAC_vert *v3;
+    s32 opz;
+    s32 otz;
+    s32 i;
+
+    quad = (func_800B0EAC_quad *)&model->unk8[model->unk0];
+    for (i = 0; i < model->unk2; i++, quad++) {
+        if (prim >= end - 1) {
+            break;
+        }
+        v0 = &verts[quad->unk0];
+        v1 = &verts[quad->unk1];
+        v2 = &verts[quad->unk2];
+        v3 = &verts[quad->unk3];
+        gte_ldsxy3(v0->unk0.word, v1->unk0.word, v2->unk0.word);
+        gte_nclip();
+        if ((s16)(v0->unk6 | v1->unk6 | v2->unk6 | v3->unk6) == (FUNC_800B0EAC_VERT_Y_ON_SCREEN | FUNC_800B0EAC_VERT_X_ON_SCREEN)) {
+            prim->r0 = D_800DB0DC.r;
+            prim->g0 = D_800DB0DC.g;
+            prim->b0 = D_800DB0DC.b;
+            setSemiTrans(prim, quad->unkE & FUNC_800B0EAC_FACE_SEMI_TRANS);
+            gte_stopz(&opz);
+            if (opz > 0) {
+                gte_ldsz4(v0->unk4, v1->unk4, v2->unk4, v3->unk4);
+                gte_avsz4();
+                gte_stsxy3_ft3(prim);
+                gte_stotz(&otz);
+                if ((u32)otz < FUNC_800B0EAC_OTZ_LIMIT) {
+                    *(s32 *)&prim->x3 = v3->unk0.word;
+                    *(u32 *)&prim->u0 = (quad->unkC << 16) | quad->unk4;
+                    *(u32 *)&prim->u1 = (model->unk4 << 16) | quad->unk6;
+                    *(u32 *)&prim->u2 = quad->unk8;
+                    *(u32 *)&prim->u3 = quad->unkA;
+                    addPrim(&D_800D244C->primList[otz >> 1], prim);
+                    prim++;
+                }
+            }
+        }
+    }
+    return prim;
+}
 
 void func_800B164C(SceneState *arg0, Slot *arg1, u8 *arg2, VECTOR *arg3) {
     D_800C4D38 = arg0->vehicle;
