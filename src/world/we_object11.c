@@ -15,8 +15,6 @@
 #include "lzs.h"
 #include "field/fe_object1.h"
 
-#define FUNC_800C2B04_ARG1_D 13
-
 // The layout of the SDK's TIM_IMAGE, which libgpu.h doesn't declare.
 typedef struct {
     /** 0x00 */ u32 mode;
@@ -384,7 +382,8 @@ u8 *func_800C22B0(s32 arg0, u32 arg1) {
     return ret;
 }
 INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object11", func_800C239C);
-void func_800C2B04(s32 arg0, s32 arg1, u32 arg2) {
+// arg3 is never read, but callers pass it, so the original took four arguments.
+void func_800C2B04(s32 arg0, s32 arg1, u32 arg2, s32 arg3) {
     LookupTarget *obj;
     s32 i;
     s32 j;

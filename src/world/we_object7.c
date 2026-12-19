@@ -12,6 +12,7 @@
 #include "world/we_object5.h"
 #include "snd_init.h"
 #include "world/we_object10.h"
+#include "world/we_object11.h"
 
 /* ActorRecord now lives in world.h (shared across world TUs). */
 
@@ -533,7 +534,199 @@ void func_800B438C(Slot *arg0, u8 arg1) {
     D_800C4D28 = arg0->unk6C.bytes.unk6E;
 }
 
-INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object7", func_800B454C);
+s32 func_800B454C(s32 arg0, s32 arg1) {
+    s32 moving;
+    u32 marker;
+    s32 vehicle;
+    s32 onChocobo;
+    s32 frame;
+    s32 len;
+    s32 state;
+    LookupTarget *target;
+
+    marker = func_800B00D8(arg0);
+    moving = 0;
+    if (D_800CA038.vx != 0 || D_800CA038.vy != 0 || D_800CA038.vz != 0) {
+        moving = 1;
+    }
+    vehicle = D_800C4D38;
+    target = D_800DDB00[arg1];
+    onChocobo = vehicle == VEHICLE_CHOCOBO;
+    frame = target->field52;
+    len = target->unkC;
+    state = 0;
+    if (marker < 10 || marker == FUNC_800B00D8_RET_128) {
+        if (!onChocobo) {
+            if (moving) {
+                state = D_800C4D54_STATE_1;
+            } else if (D_800C4D54 != D_800C4D54_STATE_1) {
+                if (D_800C5C04 >= 0) {
+                    state = D_800C5C04;
+                } else if (D_800C4D54 == 0 && !(func_8009CC3C() & 0xFE)) {
+                    state = D_800C4D54_STATE_128;
+                } else {
+                    state = D_800C4D54;
+                }
+            }
+            if (state == D_800C4D54_STATE_128 && D_800C4D54 == 0) {
+                if (marker < 2) {
+                    state = D_800C4D54_STATE_2;
+                } else if (marker == 2) {
+                    state = D_800C4D54_STATE_3;
+                } else if (marker == 6) {
+                    state = D_800C4D54_STATE_4;
+                    if (func_8009CC3C() >= 201) {
+                        state = D_800C4D54_STATE_2;
+                    }
+                }
+            }
+            if (D_800C4D54 != 0 || state != 0) {
+                frame += 16;
+                if (state != D_800C4D54) {
+                    frame = 0;
+                }
+            }
+            if (frame >= len) {
+                if (state == D_800C4D54_STATE_1) {
+                    frame %= len;
+                } else if (marker < 2) {
+                    if (D_800C4D54 != D_800C4D54_STATE_3) {
+                        if (!(func_8009CC3C() & 0xFC)) {
+                            state = D_800C4D54_STATE_3;
+                            frame = 0;
+                        } else {
+                            frame = len - 1;
+                        }
+                    } else {
+                        state = 0;
+                        frame = 0;
+                    }
+                } else if (marker == 2) {
+                    if (state != marker || func_8009CC3C() < 65) {
+                        state = state == D_800C4D54_STATE_3
+                                    ? D_800C4D54_STATE_2
+                                    : (state == D_800C4D54_STATE_2 ? D_800C4D54_STATE_4 : 0);
+                    }
+                    frame = 0;
+                } else if (marker == 6) {
+                    if (state == D_800C4D54_STATE_3 || state == D_800C4D54_STATE_4) {
+                        state = 0;
+                        frame = 0;
+                    } else if (!(func_8009CC3C() & 0xFC)) {
+                        state = D_800C4D54_STATE_3;
+                        frame = 0;
+                    } else {
+                        frame = len - 1;
+                    }
+                }
+            }
+        } else {
+            state = D_800C5C04;
+            if (state < 0) {
+                state = D_800C4D54_STATE_6;
+                if (!moving) {
+                    state = D_800C4D54_STATE_5; // overwritten below, but the match needs this store
+                    if (D_800C4D54 == D_800C4D54_STATE_5 && !(func_8009CC3C() & 0xFC)) {
+                        state = D_800C4D54_STATE_7;
+                    } else {
+                        state = D_800C4D54;
+                    }
+                    if (state == D_800C4D54_STATE_6) {
+                        state = D_800C4D54_STATE_5;
+                    }
+                }
+            }
+            if (D_800D23D8[0] == D_800D23D8_STATE_7) {
+                frame = D_800C4D58;
+            } else {
+                frame += 16;
+                if (state != D_800C4D54) {
+                    frame = 0;
+                } else if (frame >= len) {
+                    if (state == D_800C4D54_STATE_7) {
+                        state = D_800C4D54_STATE_5;
+                        frame = 0;
+                    } else if (state == D_800C4D54_STATE_4) {
+                        state = 0;
+                        frame = 0;
+                    } else {
+                        frame %= len;
+                    }
+                }
+            }
+        }
+        D_800C4D58 = frame;
+    } else if (arg0 == 2) {
+        if (D_800D23D8[0] == D_800D23D8_STATE_7) {
+            if (D_800C4D54 == D_800C4D54_STATE_4) {
+                state = D_800C5C38_STATE_3;
+                if (D_800C4D58 < len) {
+                    frame = D_800C4D58;
+                } else {
+                    state = D_800C5C38_STATE_1;
+                    frame += 16;
+                    frame %= len;
+                }
+            }
+            if (D_800C5C38 != state) {
+                frame = 0;
+            }
+        } else if (D_800C5BFC != 0) {
+            state = D_800C5C38_STATE_1;
+            frame += 16;
+            frame %= len;
+            if (D_800C5C38 != state) {
+                frame = 0;
+            }
+        } else {
+            if (D_800C4D54 == D_800C4D54_STATE_4) {
+                state = D_800C5C38_STATE_3;
+            } else if (D_800C4D54 != D_800C4D54_STATE_5) {
+                if (D_800C4D54 == D_800C4D54_STATE_6) {
+                    state = D_800C5C38_STATE_1;
+                } else if (D_800C4D54 == D_800C4D54_STATE_7) {
+                    state = D_800C5C38_STATE_2;
+                }
+            }
+            frame = D_800C4D58;
+        }
+    } else if (arg0 == 3) {
+        state = D_800C5C3C_STATE_1;
+        if (D_800DCAD8 == 0) {
+            if (D_800C5C3C == 0 && !(func_8009CC3C() & 0xFE)) {
+                state = D_800C5C3C_STATE_2;
+            } else {
+                state = D_800C5C3C;
+            }
+            if (state == D_800C5C3C_STATE_1) {
+                state = 0;
+            }
+        }
+        frame += 48;
+        if (state != D_800C5C3C) {
+            frame = 0;
+        } else if (frame >= len) {
+            if (state == D_800C5C3C_STATE_2) {
+                state = 0;
+                frame = 0;
+            } else {
+                frame %= len;
+            }
+        }
+    } else if (arg0 == 1) {
+        if (D_800D23D8[0] == D_800D23D8_STATE_5 || D_800D23D8[0] == D_800D23D8_STATE_6) {
+            frame = D_800C4D58;
+        } else {
+            frame = 0;
+            if (vehicle != VEHICLE_RAGNAROK) {
+                frame = len - 1;
+            }
+        }
+    }
+    D_800DDB00[arg1]->field52 = frame;
+    func_800C2B04(arg1, FUNC_800C2B04_ARG1_D, state, 0);
+    return state;
+}
 
 INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object7", func_800B4AA0);
 

@@ -182,7 +182,7 @@ typedef struct {
     } unk0;
     /* 0x04 */ LookupTargetUnk4 *unk4;
     /* 0x08 */ u32 *unk8;
-    /* 0x0C */ s16 unkC;
+    /* 0x0C */ u16 unkC;
     /* 0x0E */ u16 unkE;
     /* 0x10 */ SVECTOR unk10;
     /* 0x18 */ s16 unk18;
@@ -309,8 +309,11 @@ extern s32 D_800C5C28;
 extern s32 D_800C5C2C;
 extern s32 D_800C5C30;
 #define D_800C5C38_STATE_1 1
+#define D_800C5C38_STATE_2 2
+#define D_800C5C38_STATE_3 3
 extern s32 D_800C5C38;
 #define D_800C5C3C_STATE_1 1
+#define D_800C5C3C_STATE_2 2
 extern s32 D_800C5C3C;
 extern s32 D_800C5C40;
 extern s32 D_800C5D54;
@@ -339,6 +342,7 @@ extern s16 D_800C987C;
 #define D_800D23D8_RANGE_1_4_LAST 4
 #define D_800D23D8_STATE_5 5
 #define D_800D23D8_STATE_6 6
+#define D_800D23D8_STATE_7 7
 #define D_800D23D8_STATE_8 8
 #define D_800D23D8_STATE_9 9
 #define D_800D23D8_STATE_12 12
