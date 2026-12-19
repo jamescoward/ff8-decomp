@@ -8,12 +8,14 @@
 #include "menusts.h"
 #include "numstr.h"
 #include "gamestate.h"
+#include "kernel.h"
 #include "ui/icon.h"
 #include "ui/font.h"
 #include "game.h"
 #include "ui/text.h"
 
 #define D_801E9604_END 0xFF
+#define SHOT_COUNT 8
 
 typedef struct {
     u8 pad00[0x2E];
@@ -446,7 +448,39 @@ void func_801E9118(u8 *a0, s32 a1, s32 a2) {
     func_801E8CE4(a0, a1, a2);
 }
 
-INCLUDE_ASM("asm/ovl/menusts/nonmatchings/menusts", func_801E9178);
+void func_801E9178(void) {
+    u8 *item;
+    s32 i;
+    s32 minAmmo = 255;
+    s32 maxAmmo = 0;
+    ShotEntry *shot = g_kernel.shot;
+
+    for (i = 0; i < SHOT_COUNT; i++) {
+        D_801EA284[i] = 0;
+    }
+    // Counting down is needed for the match; no ascending form compiles to the same code.
+    for (i = SHOT_COUNT - 1; i >= 0; i--, shot++) {
+        s32 ammoItem = shot->ammoItem;
+        if (ammoItem < minAmmo) {
+            minAmmo = ammoItem;
+        }
+        if (maxAmmo < ammoItem) {
+            maxAmmo = ammoItem;
+        }
+    }
+    // A byte pointer is needed for the match. The original steps it once between the id and the
+    // count, and indexing itemSlots[i] steps two bytes at once.
+    item = &g_gameState.mainData.itemSlots[0].id;
+    for (i = 0; i < ITEM_SLOT_COUNT; i++) {
+        s32 id = *item++;
+        s32 count = *item++;
+        if (count != 0 && id >= minAmmo && maxAmmo >= id) {
+            id -= minAmmo;
+            D_801EA284[id] = count;
+        }
+    }
+    D_801EA28C = minAmmo;
+}
 
 INCLUDE_ASM("asm/ovl/menusts/nonmatchings/menusts", func_801E923C);
 
