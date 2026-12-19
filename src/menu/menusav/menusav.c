@@ -452,6 +452,7 @@ static void func_801E7BE8(func_801E7BE8_arg0 *arg0);
 static void func_801EB890(void);
 static void func_801EB6B4(void);
 static s32 func_801EB334(s32 a0);
+static void func_801EB1AC(s32 arg0, u8 *arg1, s32 arg2);
 static s32 func_801EB270(u8 arg0, s32 arg1);
 s32 readCardCreate(s32, char *, void *, s32, s32);
 s32 func_801E760C(func_801E7BE8_arg0 *);
@@ -4542,7 +4543,13 @@ INCLUDE_ASM("asm/ovl/menusav/nonmatchings/menusav", func_801EA278); /* 0x104 */
 
 INCLUDE_ASM("asm/ovl/menusav/nonmatchings/menusav", func_801EA37C); /* 0xC8 */
 
-INCLUDE_ASM("asm/ovl/menusav/nonmatchings/menusav", func_801EA444); /* 0x9C */
+u32 func_801EA444(void *arg0, void *arg1, s32 arg2, s32 arg3, u32 arg4, s32 arg5, s32 arg6) {
+    u8 buf[9];
+
+    func_801EB1AC(arg5, buf, g_numberFormat.digits[0]);
+    buf[8] = 0;
+    return func_801F0FEC(arg0, arg1, arg2, arg3, &buf[8 - arg6], arg4);
+}
 
 INCLUDE_ASM("asm/ovl/menusav/nonmatchings/menusav", func_801EA4E0); /* 0x160 */
 
@@ -4769,7 +4776,7 @@ void func_801EB150(u32 value, u8 *out, s32 offset) {
  * @param a1 Output buffer pointer (writes 9 bytes: 8 chars + null).
  * @param a2 Character offset added to each nibble value.
  */
-void func_801EB1AC(s32 a0, u8 *a1, s32 a2) {
+static void func_801EB1AC(s32 a0, u8 *a1, s32 a2) {
     s32 i;
     a1 += 8;
     *a1 = 0;
