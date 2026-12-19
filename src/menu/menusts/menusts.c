@@ -435,7 +435,41 @@ void *func_801E8598(s32 arg0, void *arg1, void *arg2, s32 arg3, s32 arg4, s32 ar
     return arg2;
 }
 
-INCLUDE_ASM("asm/ovl/menusts/nonmatchings/menusts", func_801E86F0);
+void *func_801E86F0(s32 arg0, void *arg1, void *arg2, s32 arg3, s32 arg4, s32 arg5) {
+    MenuDisplayConfig *cfg;
+    s32 color;
+    u32 flags;
+    s32 drawn;
+    s32 i;
+    s32 xPos;
+    s32 yPos;
+
+    drawn = 0;
+    color = DIALOG_COLOR_WHITE;
+    flags = g_gameState.mainData.limitBreaks.quistisLimits;
+    arg3 += 24;
+    arg4 += 96;
+    cfg = &g_menuDisplayCfg;
+    if (func_801F79F8(SEALED_LIMIT_BREAK) != 0) {
+        color = DIALOG_COLOR_GRAY;
+    }
+    for (i = 0; i < 16; i++) {
+        if (flags & (1 << i)) {
+            xPos = arg3 + 26 + (drawn % 2) * 180;
+            yPos = arg4 + 9 + (drawn / 2) * 13;
+            // func_801F0FEC returns the display list pointer as u32, and giving it its pointer type breaks menumain's match
+            arg2 = (void *)func_801F0FEC(arg1, arg2, xPos, yPos, getBlueMagicName(i), color);
+            drawn++;
+        }
+    }
+    cfg->iconType = ICON_SPECIAL;
+    cfg->windowBackgroundRect.w = 336;
+    cfg->iconSubType = 0;
+    cfg->windowBackgroundRect.x = arg3;
+    cfg->windowBackgroundRect.y = arg4;
+    cfg->windowBackgroundRect.h = 119;
+    return arg2;
+}
 
 /**
  * @brief Status menu render wrapper with stat type 6.

@@ -57,4 +57,6 @@ extern u8 D_801EA284[];
 extern u8 D_801EA28C;
 extern u8 D_801EA28D;
 
+void *func_801E86F0(s32 arg0, void *arg1, void *arg2, s32 arg3, s32 arg4, s32 arg5);
+
 #endif /* MENUSTS_H */
