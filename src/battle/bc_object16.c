@@ -56,6 +56,17 @@ extern u32 *D_80102C5C;
 #define FUNC_800CC4FC_UNK_409 409
 #define FUNC_800CC4FC_UNK_15 15
 
+#define FUNC_800CD594_UNK_100 100
+#define FUNC_800CD594_UNK_20 20
+#define FUNC_800CD594_UNK_30 30
+#define FUNC_800CD594_UNK_5 5
+#define FUNC_800CD594_UNK_7572 7572
+#define FUNC_800CD594_UNK_9011 9011
+#define FUNC_800CD594_UNK_1325 1325
+#define FUNC_800CD594_UNK_500 500
+#define FUNC_800CD594_UNK_38 38
+#define FUNC_800CD594_UNK_819 819
+
 #define FUNC_800CA078_FLAG_1 0x1
 #define FUNC_800CA078_FLAG_2 0x2
 #define FUNC_800CA078_FLAG_4 0x4
@@ -74,13 +85,15 @@ static s32 func_800CBFA8(ParticleEntry *arg0);
 static s32 func_800CC360(ParticleEntry *p);
 static s32 func_800CC4FC(ParticleEntry *p);
 static s32 func_800CCB54(ParticleEntry *arg0);
+// Only this file calls it. Declared static, it would warn as used but never defined.
+s32 func_800CCCB8(ParticleEntry *p);
 static s32 func_800CD1C0(ParticleEntry *p);
 static s32 func_800CDD30(ParticleEntry *p);
 static s32 func_800CDB94(ParticleEntry *p);
 static DR_TWIN *func_800CF418(u32 *arg0, DR_TWIN *arg1, s32 arg2, s32 arg3);
 
 /**
- * A task from D_800FB408 is 0x24 bytes. This callback reads the word at 0x20 as a
+ * A task from D_800FB408 is 0x24 bytes. These callbacks read the word at 0x20 as a
  * battle slot pointer, while ParticleEntry reads the same bytes as sizeY and sizeYVel.
  */
 typedef struct {
@@ -1601,7 +1614,96 @@ s32 func_800CD35C(ParticleEntry *p) {
     return ((s16)newFrame > 20) * 2;
 }
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object16", func_800CD594);
+s32 func_800CD594(func_800CE918_arg0 *arg0) {
+    BattleEffectSlot *slot;
+    ParticleEntry *entry;
+    ParticleEntry *ring;
+    s32 scale;
+    s32 angle;
+    s32 i;
+    s32 j;
+    s32 k;
+    s16 newFrame;
+
+    if (D_800EEC5C & BATTLE_STATE_UNK001) {
+        return 0;
+    }
+    slot = arg0->unk20;
+    if (arg0->frame == 0) {
+        func_800C6DEC(slot, &arg0->unk10);
+        func_800C4920(7, 0, &arg0->unk10);
+        func_800C4920(8, 0, &arg0->unk10);
+    }
+    if (arg0->frame >= 1 && arg0->frame <= FUNC_800CD594_UNK_20 && (arg0->frame & 3) == 1) {
+        // Putting the factor in scale before the multiply makes gcc use mult instead of shifts,
+        // which the match needs.
+        scale = FUNC_800CD594_UNK_7572;
+        scale = slot->unk026 * scale >> 12;
+        if (scale > 0x7FFF) {
+            scale = 0x7FFF;
+        }
+        entry = func_800B2A84(D_800FB408, func_800CD35C);
+        entry->frame = 0;
+        entry->unk10.sv = arg0->unk10;
+        entry->unk10.s.posY = slot->unk024;
+        entry->unk18.s.angle = rand() % 2048;
+        entry->unk18.s.angVel = rand() % 10 + 80;
+        if (arg0->delay & 1) {
+            entry->unk18.s.angVel = -entry->unk18.s.angVel;
+        }
+        entry->unk18.s.sizeX = scale;
+        entry->sizeY = 0;
+        entry->sizeYVel = scale / 2;
+        entry->unk18.s.sizeXVel = scale / 5;
+        arg0->delay++;
+    }
+    if (arg0->frame == 1) {
+        // As above, the factor goes in scale first so that gcc uses mult.
+        scale = FUNC_800CD594_UNK_9011;
+        scale = slot->unk026 * scale >> 12;
+        if (scale > 0x7FFF) {
+            scale = 0x7FFF;
+        }
+        entry = func_800B2A84(D_800FB408, func_800CD1C0);
+        entry->frame = 0;
+        entry->unk10.sv = arg0->unk10;
+        entry->unk10.s.posY = slot->unk024;
+        entry->unk18.s.sizeX = scale * 2;
+        entry->unk18.s.sizeXVel = entry->unk18.s.sizeX / 4;
+    }
+    if (arg0->frame == 1) {
+        scale = slot->unk026 * FUNC_800CD594_UNK_1325 >> 11;
+        angle = rand() % 2048;
+        for (i = 0; i < FUNC_800CD594_UNK_5; i++) {
+            ring = func_800B2A84(D_800FB408, func_800CCCB8);
+            ring->frame = 0;
+            ring->delay = rand() % 6;
+            ring->unk10.sv = arg0->unk10;
+            ring->unk10.s.posY = slot->unk024 - FUNC_800CD594_UNK_500;
+            // The match needs the s16 SVECTOR field here. The u16 cmdWord at the same offset
+            // stops gcc sharing the -1 constant below.
+            ring->unk10.sv.pad = -FUNC_800CD594_UNK_38;
+            ring->sizeY = angle + i * FUNC_800CD594_UNK_819;
+            ring->sizeYVel = scale;
+            for (j = 0; j < 3; j++) {
+                for (k = 0; k < FUNC_800CD594_UNK_100; k++) {
+                    if (ring == &D_800FA5F8[k]) {
+                        break;
+                    }
+                }
+                ring = func_800B2A84(D_800FB408, func_800CCB54);
+                ring->delay = j;
+                ring->unk10.sv.pad = -1;
+                ring->unk18.s.sizeXVel = -1;
+                ring->frame = 0;
+                ring->sizeY = k;
+            }
+        }
+    }
+    newFrame = arg0->frame + 1;
+    arg0->frame = newFrame;
+    return (newFrame > FUNC_800CD594_UNK_30) * 2;
+}
 
 s32 func_800CD98C(ParticleEntry *p) {
     MATRIX m;
