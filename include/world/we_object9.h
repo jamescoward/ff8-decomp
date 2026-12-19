@@ -89,6 +89,7 @@ extern void func_800BFFEC(void);
 extern u8 *func_800BC8D8(u8 *buf, s32 magicId);
 extern u8 *func_800BC974(u8 *buf, s32 id);
 extern u8 *func_800BCE74(u8 *buf, s32 statId);
+#define FUNC_800B00D8_RET_128 0x80
 extern s32 func_800B00D8(u32 a);
 
 extern s32 func_800BB150(Slot *slot);
@@ -96,6 +97,7 @@ extern void func_800BB4E8(void);
 extern void func_800BBD74(SlotEntry *src, s32 visRange);
 extern void func_800BBF0C(SlotEntry *src);
 extern void func_800BC09C(SlotEntry *src);
+extern s32 func_800BC218(s32 arg0, VECTOR *arg1, SVECTOR *arg2);
 extern void func_800BD180(void);
 
 extern void func_800BC51C(VECTOR *src, VECTOR *dst);

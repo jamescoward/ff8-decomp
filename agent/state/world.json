@@ -203,6 +203,16 @@
   "status": "matched",
   "updated": "2026-12-18"
  },
+ "asm/ovl/world/nonmatchings/we_object11/func_800BFD10": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "For every group in the model data that (*arg2)->unk0 points to (unk24 groups of 0x20-byte records), the function walks the group's 8-byte vertex-batch records. For each batch it loads the rotation and translation from the matrix in the referenced (*arg2)->unk4 entry, then calls func_800C3674 to transform the batch's SVECTORs into D_800DDB80/D_800E1E58. After the batches it calls func_800C3714 on the group's POLY_FT3 primitives and func_800C3918 on its POLY_FT4 primitives in the unk54 primitive buffer, with arg0 + 1 passed along. func_800C3278 is its only caller and runs it once per entry of D_800DD8F8."
+  ],
+  "status": "matched",
+  "updated": "2026-12-19"
+ },
  "asm/ovl/world/nonmatchings/we_object11/func_800BFFEC": {
   "attempts": 2,
   "best_diff": 0,
@@ -293,6 +303,16 @@
   "status": "matched",
   "updated": "2026-12-18"
  },
+ "asm/ovl/world/nonmatchings/we_object11/func_800C17E4": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "for a person: blocked in round 3: The original asm reads $s2 before anything sets it (addu $s2,$s2,$v1 at 0x800C1984) and returns lw $v0,0x10($sp) from a stack slot nothing writes, so the matching C has to read two uninitialized variables (count and the return value), and starting either one at a defined value adds an instruction. A person has to decide whether to accept matching C with these uninitialized reads, use a NON_MATCHING form that starts count at 0 and returns a defined value (which won't do exactly what the asm does), or leave the function as INCLUDE_ASM. The function has no callers anywhere."
+  ],
+  "status": "skipped",
+  "updated": "2026-12-19"
+ },
  "asm/ovl/world/nonmatchings/we_object11/func_800C22B0": {
   "attempts": 1,
   "best_diff": 0,
@@ -302,6 +322,16 @@
   ],
   "status": "matched",
   "updated": "2026-12-18"
+ },
+ "asm/ovl/world/nonmatchings/we_object11/func_800C239C": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "The function checks that D_800DDB00[arg0] is in use (unk0 != -1), then switches on arg1. 15 calls SetSemiTrans on every G3/G4/FT3/FT4 primitive in both unk58 buffers, using arg2 as a number. 16 copies a CVECTOR's colour into those primitives. 19/28 and 20/29 set unk60 bit 2 or 4 and copy an SVECTOR into unk4[unk70+1] or unk4[unk71+1] at offset 0xC. 25 adds an SVECTOR to that field, 26 sets it, and 21/22 clear unk60 bit 2 or 4. The only caller is func_800B04CC in we_object6, which passes 16 and &D_800DB0DC."
+  ],
+  "status": "matched",
+  "updated": "2026-12-19"
  },
  "asm/ovl/world/nonmatchings/we_object11/func_800C2B04": {
   "attempts": 1,
@@ -450,6 +480,16 @@
   "status": "skipped",
   "updated": "2026-12-17"
  },
+ "asm/ovl/world/nonmatchings/we_object5/func_800AB8C0": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Copies the rotation in D_800C9770[1] and passes D_800C9868 to func_800BC544 to get a position. When arg0 is below 10 or equal to 0x80 it spawns a kind-0x10 particle in the D_800D9CB0 pool, and when arg0 is 0x31 a kind-0x11 one. Before spawning, rot.vy goes up by 0x80 if arg1 is non-zero and down by 0x80 otherwise. The first free slot gets the kind, the position, the rotation, scale 0x1000, the kind's limit, and a velocity from running the kind's offset through the rotation matrix. In every case it then loads D_800C9838 back as the rotation and translation matrix."
+  ],
+  "status": "matched",
+  "updated": "2026-12-19"
+ },
  "asm/ovl/world/nonmatchings/we_object6/func_800ACDC4": {
   "attempts": 1,
   "best_diff": 352,
@@ -490,15 +530,16 @@
   "updated": "2026-12-17"
  },
  "asm/ovl/world/nonmatchings/we_object6/func_800AE518": {
-  "attempts": 2,
-  "best_diff": 74,
-  "model": "opus",
+  "attempts": 4,
+  "best_diff": 0,
+  "model": "fable",
   "notes": [
    "The guarded C matches the control flow, calls and stores, but 119 instructions still differ, mostly register allocation and scheduling in the height/entry branch and the tail merge of the speed store. equiv.py with 400 trials reports ok (339/339 trials agree, 93% of instructions ran, 83% in 5 or more trials); the default 168-trial run reported weak at 79%.",
-   "The function makes two passes over the two ActorRecords in D_800DD6A8, one per actor-mode byte of `flags` that isn't 0xFF. The first pass counts down unk1C. When it reaches 0, the pass ramps up and caps the speed in unk14, using either a height from func_800B5974 against unk20 or the distance to the nearest entry in the byte lists at unk04/unk08. It then clamps the speed to 0..unk10 and advances each TrackEntry's unk20 by speed*D_800D2264/2, keeping the old values in unk24/unk2A. The second pass runs func_800AEB58 on each entry to set unk03, then calls func_800B3868, func_800B3AB8, func_800BE69C, func_800BE720, func_800B73A4 and func_800B7530. When unk03 is 2 it flips flag1E, resets the entries through func_800B7080 and sets bit i in the return value."
+   "The function makes two passes over the two ActorRecords in D_800DD6A8, one per actor-mode byte of `flags` that isn't 0xFF. The first pass counts down unk1C. When it reaches 0, the pass ramps up and caps the speed in unk14, using either a height from func_800B5974 against unk20 or the distance to the nearest entry in the byte lists at unk04/unk08. It then clamps the speed to 0..unk10 and advances each TrackEntry's unk20 by speed*D_800D2264/2, keeping the old values in unk24/unk2A. The second pass runs func_800AEB58 on each entry to set unk03, then calls func_800B3868, func_800B3AB8, func_800BE69C, func_800BE720, func_800B73A4 and func_800B7530. When unk03 is 2 it flips flag1E, resets the entries through func_800B7080 and sets bit i in the return value.",
+   "The function makes two passes over the two ActorRecords in D_800DD6A8, one per actorMode byte of the argument that isn't 0xFF. The first pass counts down unk1C and, once it is 0, ramps and caps the speed in unk14 (from a height returned by func_800B5974 against unk20, or from the distance to the nearest entry of the byte lists at unk04/unk08), clamps it to 0..unk10 and advances each TrackEntry's unk20 by speed*D_800D2264/2. The second pass runs func_800AEB58 on each entry, calls func_800B3868, func_800B3AB8, func_800BE69C, func_800BE720, func_800B73A4 and func_800B7530, and when unk03 is 2 flips flag1E, resets the entries through func_800B7080 and sets bit i in the return value."
   ],
-  "status": "nonmatching",
-  "updated": "2026-12-18"
+  "status": "matched",
+  "updated": "2026-12-19"
  },
  "asm/ovl/world/nonmatchings/we_object6/func_800AEB58": {
   "attempts": 2,
@@ -565,14 +606,15 @@
     "status": "stuck"
    }
   ],
-  "model": "fable",
+  "model": "opus",
   "notes": [
    "The earlier attempt's base.c still differs in 345 of 632 instructions, mostly register allocation, scheduling and a stack frame 32 bytes smaller (112 against 144). The structure, calls and stores line up. The last round had already put the C into src/ in the guarded NON_MATCHING form, so this round only ran the checks. `make build-world NON_MATCHING=1` compiles and links, and its only warnings are the older func_800BD82C ones at lines 307-336. `make verify-world` reports MATCH. equiv.py found no difference but reported weak evidence: \"weak src/world/we_object6.c func_800B04CC: 122/122 trials agree (78 skipped: the original faulted or hit the step limit), 87 paths, 87% of the original's instructions ran, 71% in 5 or more trials\" (the floor is 80%).",
    "The control flow, calls and stores line up with the asm; the remaining 344 of 632 instructions differ in register allocation, scheduling and the stack frame, which is 0x70 here against 0x90 in the target, so every stack offset moves. Making the slot's index and marker bytes s32 took the diff from 524 to 344; an extra 32-byte local didn't recreate the frame (348), so I stopped within the port_c budget. equiv.py found no difference but reported weak evidence: \"weak src/world/we_object6.c func_800B04CC: 208/208 trials agree (92 skipped: the original faulted or hit the step limit) (100 started with 12 compared globals set), 161 paths, 89% of the original's instructions ran, 77% in 5 or more trials\" (the floor is 80%).",
    "Structure, calls and stores line up. Moving the hide path to its own label right after the first func_800B01A0 == 0 test, and typing SlotEntry offset 0x11 as s8 (the target uses lb), took the diff from 350 to 341. That beats the previous best of 344, with 611 instructions against the target's 632. What is left is loop-invariant hoisting: the target keeps &D_800DDB00 in s7 and reloads D_800D23D0 with lhu each time, and it recomputes i*40 for every slot. Ours hoists %hi(D_800D23D0), strength-reduces the slot pointer into a stack spill, and builds a frame of 0x78 against 0x90. The target also uses slti where we get sltiu for the CmdDesc type < 6 tests. `make build-world NON_MATCHING=1` compiles and links with only the older func_800BD82C warnings, and `make verify-world` reports MATCH. equiv.py found no difference but rated the evidence weak: \"weak src/world/we_object6.c func_800B04CC: 208/208 trials agree (92 skipped: the original faulted or hit the step limit) (100 started with 12 compared globals set), 161 paths, 89% of the original's instructions ran, 77% in 5 or more trials\" (the floor is 80%).",
-   "out of time before round 2"
+   "out of time before round 2",
+   "port_c NON_MATCHING block (commit d4afcfc), built by the orchestrator from the Fable burst's saved attempt (agent/attempts/world_func_800B04CC.c). The C compiles to the original's 632 instructions; only the stack frame is 32 bytes smaller (0x70 against 0x90), so 37 sp offsets differ. An unused MATRIX local only moves the spill slots, because the original's extra 32 bytes sit above its spills. equiv.py agrees on all 208 trials but is weak (77% in 5 or more trials); baselined in config/portability/equiv.txt (commit 5fc6fa9) since the instructions are the same on every path."
   ],
-  "status": "stuck",
+  "status": "nonmatching",
   "updated": "2026-12-19"
  },
  "asm/ovl/world/nonmatchings/we_object6/func_800B0EAC": {
@@ -740,13 +782,14 @@
   "updated": "2026-12-19"
  },
  "asm/ovl/world/nonmatchings/we_object7/func_800B3AB8": {
-  "attempts": 1,
-  "best_diff": 52,
+  "attempts": 3,
+  "best_diff": 0,
   "model": "fable",
   "notes": [
-   "Returns 0 at once when D_800D23D8[0] is 1, 2 or 13, D_800C4D20 is 0, or D_800C4D38 is in 0x10..0x16. Otherwise it places a five-sprite record around the camera position with func_800A4420 (size 0x100, 0x40 or 0x20 depending on D_800C4D38), turns the five cells into points, and walks the actor's TrackEntry list; for each entry with a non-zero targetIdx and unk30 it fetches a marker's shape with func_800B5ADC, applies a height test and a squared X/Z distance test (limit 0x3FFFFF) against the first point, and returns D_800C5B50 if func_800B2F5C reports a hit, else 0."
+   "Returns 0 at once when D_800D23D8[0] is 1, 2 or 13, D_800C4D20 is 0, or D_800C4D38 is in 0x10..0x16. Otherwise it places a five-sprite record around the camera position with func_800A4420 (size 0x100, 0x40 or 0x20 depending on D_800C4D38), turns the five cells into points, and walks the actor's TrackEntry list; for each entry with a non-zero targetIdx and unk30 it fetches a marker's shape with func_800B5ADC, applies a height test and a squared X/Z distance test (limit 0x3FFFFF) against the first point, and returns D_800C5B50 if func_800B2F5C reports a hit, else 0.",
+   "Returns 0 at once when D_800D23D8[0] is 1, 2 or 13, D_800C4D20 is 0, or D_800C4D38 is in 0x10..0x16. Otherwise it builds a five-sprite record with func_800A4420 (size 0x100, 0x40 or 0x20 depending on D_800C4D38), turns the five cells into points, and walks the actor's TrackEntry list; for each entry with non-zero targetIdx and unk30 it fetches a marker's shape with func_800B5ADC, applies a height test and a squared X/Z distance test (limit 0x3FFFFF) against the first point, and returns D_800C5B50 if func_800B2F5C reports a hit, else 0."
   ],
-  "status": "nonmatching",
+  "status": "matched",
   "updated": "2026-12-19"
  },
  "asm/ovl/world/nonmatchings/we_object7/func_800B3ED0": {
@@ -778,6 +821,16 @@
   ],
   "status": "matched",
   "updated": "2026-12-17"
+ },
+ "asm/ovl/world/nonmatchings/we_object7/func_800B454C": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "The function takes two s32 arguments, passes them through several state checks and returns an s32 result. On one path it calls func_800C2B04 with FUNC_800C2B04_ARG1_D and a fourth argument of 0; that callee looks up LookupTarget records."
+  ],
+  "status": "matched",
+  "updated": "2026-12-19"
  },
  "asm/ovl/world/nonmatchings/we_object7/func_800B4AA0": {
   "attempts": 4,
@@ -909,6 +962,16 @@
   "status": "matched",
   "updated": "2026-12-19"
  },
+ "asm/ovl/world/nonmatchings/we_object7/func_800B6968": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "When the frame's POLY_FT4 pool (`D_800C9720->ft4`) has room for three more, it fetches four corner points for a `D_800DBFB8` slot entry (`func_800B5ADC`). It turns them by the entry's angle plus a yaw offset picked from the entry's marker and kind, scaling by 0xC00 for marker 0x40 when position.vy > 64. It moves them to the entry's 0x1C vector, swapping in the Y from `D_800C97F4` when this entry is the one the current `D_800C4D38` mode tracks. It then adds two midpoints, projects all six through `D_800C9838`, and emits up to two semi-transparent textured quads (tpage 0x4D, clut row 0xE0) into the `D_800D244C` ordering table at the minimum-depth index. It stops early if the depth is out of range. It is called from func_800B04CC in we_object6."
+  ],
+  "status": "matched",
+  "updated": "2026-12-19"
+ },
  "asm/ovl/world/nonmatchings/we_object7/func_800B7240": {
   "attempts": 1,
   "best_diff": 0,
@@ -940,22 +1003,25 @@
   "updated": "2026-12-19"
  },
  "asm/ovl/world/nonmatchings/we_object7/func_800B76F8": {
-  "attempts": 1,
+  "attempts": 2,
+  "best_diff": 60,
   "model": "opus",
   "notes": [
-   "On its first call (D_800C4D2C negative) it sets up a 60-frame transition. It works out per-frame steps toward camera and position targets, using func_8009FF0C, func_800A009C, func_800A0000 and func_8009FF70 with 50 and D_800C4D3C, and the per-index values from func_800AC370 and func_800AC3EC. It then sets D_800C4D58 to 319 and a turn step for tail.vy. Each frame it applies those steps: for the first 41 frames it lowers D_800C4D58 by 8 (clamped to 0..319) and turns, and after that it moves the camera values. At frame 61 it snaps to the final values, clears the state, then updates the world cell and position copies and calls SetGeomScreen."
+   "On its first call (D_800C4D2C negative) it sets up a 60-frame transition. It works out per-frame steps toward camera and position targets, using func_8009FF0C, func_800A009C, func_800A0000 and func_8009FF70 with 50 and D_800C4D3C, and the per-index values from func_800AC370 and func_800AC3EC. It then sets D_800C4D58 to 319 and a turn step for tail.vy. Each frame it applies those steps: for the first 41 frames it lowers D_800C4D58 by 8 (clamped to 0..319) and turns, and after that it moves the camera values. At frame 61 it snaps to the final values, clears the state, then updates the world cell and position copies and calls SetGeomScreen.",
+   "for a person: blocked in round 1: With the clamp rewritten in the timer-pointer form of func_800B816C, the only remaining difference is D_800DCB54. The target accesses 0x800DCB54 and 0x800DCB56 as two independent s16 scalars, each with its own lui, while the struct, sized-array and unsized-array forms all make gcc keep the base address in a saved register, which shifts allocation through the whole function. A test-only build with two separate s16 scalars (asm labels in permuter/func_800B76F8, not legal C for src/) matches every instruction except the jal relocation display shown for every build. A real match needs a person to add D_800DCB56 (size 2) to config/symbols.world.txt and run make split, then split D_800DCB54_Struct into two s16 externs in include/world/we_object7.h; func_800B7C70 probably needs the same change."
   ],
-  "status": "nonmatching",
-  "updated": "2026-12-18"
+  "status": "skipped",
+  "updated": "2026-12-19"
  },
  "asm/ovl/world/nonmatchings/we_object7/func_800B7C70": {
-  "attempts": 1,
+  "attempts": 2,
   "model": "opus",
   "notes": [
-   "The first time it runs (when D_800C4D2C is negative), it sets a bitmask in D_800C4D2C and works out per-frame steps over 60 frames. These steps move the current camera and view values (D_800C9870, D_800C9730, D_800C4D30, D_800D2390 angles, and the tables from func_800AC370 and func_800AC3EC) towards targets taken from the func_8009FF0C, func_800A009C, func_800A0000 and func_8009FF70 helpers. After that it applies the steps frame by frame until they finish."
+   "The first time it runs (when D_800C4D2C is negative), it sets a bitmask in D_800C4D2C and works out per-frame steps over 60 frames. These steps move the current camera and view values (D_800C9870, D_800C9730, D_800C4D30, D_800D2390 angles, and the tables from func_800AC370 and func_800AC3EC) towards targets taken from the func_8009FF0C, func_800A009C, func_800A0000 and func_8009FF70 helpers. After that it applies the steps frame by frame until they finish.",
+   "for a person: blocked in round 1: The match needs D_800DCB54_Struct split into two separate s16 globals at 0x800DCB54 and 0x800DCB56; the struct or an s16[2] array makes gcc keep the address in a register, which swaps s1/s2 for the whole function. With two globals the bytes match, but D_800DCB56 has no symbol, so config/symbols.world.txt needs a new D_800DCB56 entry (size 2), D_800DCB54 needs its size cut to 2, and make split must run. func_800B76F8 shows the same access pattern and may match after the same change (not tested)."
   ],
-  "status": "nonmatching",
-  "updated": "2026-12-18"
+  "status": "skipped",
+  "updated": "2026-12-19"
  },
  "asm/ovl/world/nonmatchings/we_object7/func_800B816C": {
   "attempts": 1,
@@ -1008,14 +1074,15 @@
   "updated": "2026-12-16"
  },
  "asm/ovl/world/nonmatchings/we_object7/func_800B893C": {
-  "attempts": 1,
-  "best_diff": 43,
-  "model": "deepseek-v4.1-flash",
+  "attempts": 3,
+  "best_diff": 0,
+  "model": "fable",
   "notes": [
-   "Builds a 16-byte record from either the D_800DBFB8 entry indexed by D_800C5C1C or the camera globals, appends it to the D_800DC9B8 ring when its position differs from D_800DCAC8, and updates D_800DCAD8 and D_800DCAB9 under dispatch-dependent conditions. When D_800C5C20 is nonnegative it copies the current D_800DC9B8 record into D_800DBFB8[D_800C5C20], clamps the position Y component to 0x40, projects it with worldPosToCell and glyphAt while publishing the descriptor to D_800C4D6C, and stores the record's unkC into the slot's vec.vy before copying the record to D_800DCAC8."
+   "Builds a 16-byte record from either the D_800DBFB8 entry indexed by D_800C5C1C or the camera globals, appends it to the D_800DC9B8 ring when its position differs from D_800DCAC8, and updates D_800DCAD8 and D_800DCAB9 under dispatch-dependent conditions. When D_800C5C20 is nonnegative it copies the current D_800DC9B8 record into D_800DBFB8[D_800C5C20], clamps the position Y component to 0x40, projects it with worldPosToCell and glyphAt while publishing the descriptor to D_800C4D6C, and stores the record's unkC into the slot's vec.vy before copying the record to D_800DCAC8.",
+   "Builds a 16-byte record from either the D_800DBFB8 entry indexed by D_800C5C1C (when D_800C5BFC is nonzero) or D_800C9868 and the vy of D_800C9770[1], sets its unkE to whether the current descriptor's type is below 6, and appends it to the 16-entry D_800DC9B8 ring when unk0 or unk8 differs from D_800DCAC8. When D_800C5C20 is nonnegative it may advance D_800DCAB9 and set D_800DCAD8, copies the ring record at D_800DCAB9 into D_800DBFB8[D_800C5C20] with position.vy clamped to 0x40, stores the glyphAt result for that position in D_800C4D6C, copies the record's unkC into the entry's vec.vy, and finally copies the record to D_800DCAC8."
   ],
-  "status": "nonmatching",
-  "updated": "2026-12-17"
+  "status": "matched",
+  "updated": "2026-12-19"
  },
  "asm/ovl/world/nonmatchings/we_object8/func_800B8C70": {
   "attempts": 1,
@@ -1105,5 +1172,15 @@
   ],
   "status": "matched",
   "updated": "2026-12-18"
+ },
+ "asm/ovl/world/nonmatchings/we_object9/func_800BC218": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Builds a rotation matrix from the given angles, transforms a table-derived offset through the GTE using the given translation, projects the result with worldPosToCell, and resolves a glyph descriptor. Rejects when the vertical delta from the input translation to the projected output is at least 200 or the glyph's packed key fails the visibility gate, otherwise returns the clamped half-angle from ratan2."
+  ],
+  "status": "matched",
+  "updated": "2026-12-19"
  }
 }
