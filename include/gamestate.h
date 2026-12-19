@@ -383,6 +383,7 @@ typedef struct {
 } SaveMainData; /* 0x244 = 580 bytes */
 
 #define FIELD_D20_FLAG_1 0x01
+#define FIELD_D20_FLAG_8000 0x8000
 
 typedef struct {
     /* 0x00 */ u16 gameMode;

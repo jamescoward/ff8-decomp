@@ -1,4 +1,53 @@
 {
+ "asm/ovl/menusts/nonmatchings/menusts/func_801E61B0": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Reads an angle value from arg0 offset 0x34, looks up a table value for ONE minus that angle through func_801E5800, scales it by 384/ONE, then toggles bit 0x8000 of g_gameState.mainData.fieldD20 around a call to func_801E5D28 with the negated scaled value."
+  ],
+  "status": "matched",
+  "updated": "2026-12-19"
+ },
+ "asm/ovl/menusts/nonmatchings/menusts/func_801E6254": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Loops over four u16 values at offsets 0x2E through 0x35 of its argument, adding 0xAA to the entry indexed by the byte at offset 0x39 and zeroing the others, then clamps each value to the range 0 to 0x1000 and stores it back. It is called by func_801E62A8 during status menu input handling."
+  ],
+  "status": "matched",
+  "updated": "2026-12-19"
+ },
+ "asm/ovl/menusts/nonmatchings/menusts/func_801E68A4": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Configures the menu display panel with icon 0x55 and a 324x26 rectangle at the given position, optionally decodes a message string into a local buffer and renders it, then draws the window and returns the updated draw cursor."
+  ],
+  "status": "matched",
+  "updated": "2026-12-19"
+ },
+ "asm/ovl/menusts/nonmatchings/menusts/func_801E69E4": {
+  "attempts": 1,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "out of time before round 3"
+  ],
+  "status": "stuck",
+  "updated": "2026-12-19"
+ },
+ "asm/ovl/menusts/nonmatchings/menusts/func_801E6B84": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Calls func_801E69E4 16 times in a loop, passing arg0, arg1, the running arg2 result, x offset arg3+26, y offset arg4+9, and the loop index, then sets g_menuDisplayCfg icon type, subtype, and background rectangle fields and returns DrawMenuWindow's result."
+  ],
+  "status": "matched",
+  "updated": "2026-12-19"
+ },
  "asm/ovl/menusts/nonmatchings/menusts/func_801E750C": {
   "attempts": 1,
   "best_diff": 0,
@@ -9,6 +58,56 @@
   "status": "matched",
   "updated": "2026-12-17"
  },
+ "asm/ovl/menusts/nonmatchings/menusts/func_801E811C": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Draws a status text entry by calling func_801F0FEC with the given display-list/ordering-table pointers, an adjusted X/Y position, the text pointer returned by func_801E5848(8), and color index 7. It then configures g_menuDisplayCfg with icon type 0x4E, no icon subtype, and a 0x9E by 0x1C window at the adjusted position."
+  ],
+  "status": "matched",
+  "updated": "2026-12-19"
+ },
+ "asm/ovl/menusts/nonmatchings/menusts/func_801E8598": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Reads the six-bit value at g_gameState.mainData.limitBreaks.selphieLimits and, for each set bit, draws a named entry through func_801F0FEC at staggered two-column positions, using gray or white text depending on func_801F79F8(SEALED_LIMIT_BREAK). Configures g_menuDisplayCfg with icon type 78, width 336, height 55, and origin arg3+24/arg4+161, then returns the updated display list pointer."
+  ],
+  "status": "matched",
+  "updated": "2026-12-19"
+ },
+ "asm/ovl/menusts/nonmatchings/menusts/func_801E86F0": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Renders the blue magic limit break panel by walking the 16 bits of the learned blue magic mask, drawing each set entry with getBlueMagicName, and configuring g_menuDisplayCfg before returning the updated display list pointer. It switches the text color to gray when the limit break is sealed."
+  ],
+  "status": "matched",
+  "updated": "2026-12-19"
+ },
+ "asm/ovl/menusts/nonmatchings/menusts/func_801E8A08": {
+  "attempts": 2,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Walks the 10-byte table at D_801E954C until an entry's halfword at offset 4 is 0xFFFF. For each entry it draws the icon from offset 0 at (arg2 + offset 6, arg3 + offset 8), then 56 pixels to the right the number arg4[offset 4]. That number goes through func_801F7BAC if bit 0x10 of offset 2 is set and through func_801F7BE4 if bit 0x20 is set. If bit 0x1 is set, it also draws the string from func_801F6AFC(20) there, 2 pixels lower. It returns the updated primitive pointer."
+  ],
+  "status": "matched",
+  "updated": "2026-12-19"
+ },
+ "asm/ovl/menusts/nonmatchings/menusts/func_801E8BAC": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Draws a character's ability list into a status menu panel: for each of four ability entries, if present, it draws the ability icon and name, then configures the panel rectangle and icon and calls DrawMenuWindow, returning the updated display list pointer."
+  ],
+  "status": "matched",
+  "updated": "2026-12-19"
+ },
  "asm/ovl/menusts/nonmatchings/menusts/func_801E8CE4": {
   "attempts": 1,
   "best_diff": 186,
@@ -18,5 +117,35 @@
   ],
   "status": "skipped",
   "updated": "2026-12-17"
+ },
+ "asm/ovl/menusts/nonmatchings/menusts/func_801E9178": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Finds the minimum and maximum ammo item index across the eight shot entries, clears an eight-byte table, then walks the 198 inventory item slots and stores each nonzero item count into that table at the item's index offset by the minimum, finally saving the minimum."
+  ],
+  "status": "matched",
+  "updated": "2026-12-19"
+ },
+ "asm/ovl/menusts/nonmatchings/menusts/func_801E923C": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Registers the status menu update and draw callbacks, reloads the item and pet experience tables, sets menu brightness and recalculates party stats, then initializes the task state from the parent context and Angelo trick flags before calling the status menu update handler."
+  ],
+  "status": "matched",
+  "updated": "2026-12-19"
+ },
+ "asm/ovl/menusts/nonmatchings/menusts/func_801E936C": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Initializes the status menu by setting menu mode 5, allocating the menu task callbacks, reloading display tables and party stats, then populating the task state from the parent context and game state before enabling the menu and redrawing."
+  ],
+  "status": "matched",
+  "updated": "2026-12-19"
  }
 }
