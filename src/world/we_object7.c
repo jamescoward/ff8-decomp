@@ -1279,6 +1279,7 @@ void func_800B6968(s32 arg0, SlotEntry *arg1) {
             } else if (D_800C4D38_IS_RANGE_20_OR_84(kind)) {
                 yaw = -0x400;
             } else if (kind == VEHICLE_RAGNAROK) {
+                // A jump into the shared store below, because the match needs one store of 0x800.
                 goto yaw800;
             } else if (kind == VEHICLE_BALAMB_GARDEN || marker == SLOT_MARKER_UNK4F) {
                 yaw = 0x400;
