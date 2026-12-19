@@ -137,6 +137,12 @@ typedef struct {
     /** 0x07 */ u8 unk7;
 } func_800C5758_unk0;
 
+typedef struct func_800C71D8_arg1 {
+    /** 0x000 */ VECTOR unk0[12];
+    /** 0x0C0 */ VECTOR unkC0[12];
+    /** 0x180 */ VECTOR unk180;
+} func_800C71D8_arg1;
+
 #define FUNC_800C4A64_SCENE_UNK_1003 1003
 #define FUNC_800C4A64_SCENE_UNK_63 63
 #define FUNC_800C4A64_UNK_11 11
@@ -1272,4 +1278,33 @@ void func_800C7134(s32 arg0, SVECTOR *arg1, VECTOR *arg2) {
     }
 }
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object14", func_800C71D8);
+void func_800C71D8(s32 arg0, func_800C71D8_arg1 *arg1, SVECTOR *arg2, s32 arg3) {
+    s32 count = arg0 - 1;
+    s32 factor = arg3;
+    s32 u;
+    s32 i;
+
+    arg1->unkC0[0].vx = arg1->unk0[0].vx;
+    arg1->unkC0[0].vy = arg1->unk0[0].vy;
+    arg1->unkC0[0].vz = arg1->unk0[0].vz;
+    for (i = 1; i <= count; i++) {
+        arg1->unkC0[i].vx = arg1->unk0[i].vx * factor >> 12;
+        arg1->unkC0[i].vy = arg1->unk0[i].vy * factor >> 12;
+        arg1->unkC0[i].vz = arg1->unk0[i].vz * factor >> 12;
+        factor = factor * arg3 >> 12;
+    }
+    arg1->unk180.vx = arg1->unkC0[count].vx;
+    arg1->unk180.vy = arg1->unkC0[count].vy;
+    arg1->unk180.vz = arg1->unkC0[count].vz;
+    u = ONE - arg3;
+    factor = u;
+    for (i = count - 1; i >= 0; i--) {
+        arg1->unk180.vx += arg1->unkC0[i].vx * factor >> 12;
+        arg1->unk180.vy += arg1->unkC0[i].vy * factor >> 12;
+        arg1->unk180.vz += arg1->unkC0[i].vz * factor >> 12;
+        factor = factor * u >> 12;
+    }
+    arg2->vx = arg1->unk180.vx;
+    arg2->vy = arg1->unk180.vy;
+    arg2->vz = arg1->unk180.vz;
+}
