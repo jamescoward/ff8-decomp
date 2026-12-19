@@ -5,6 +5,7 @@
 #include "game.h"
 #include "world.h"
 #include "psxsdk/libgte.h"
+#include "psxsdk/libgpu.h"
 
 typedef struct {
     s32 a;
@@ -22,6 +23,16 @@ typedef struct {
 } TemplateTable;
 
 typedef struct { s32 x, y, z; } Vec3;
+
+#define FUNC_800BA870_RECORD_COUNT 8
+#define FUNC_800BA870_UNK0_COUNT 7
+#define FUNC_800BA870_UNK38_COUNT 5
+#define FUNC_800BA870_LINE_COUNT 4
+
+typedef struct {
+    /** 0x00 */ SVECTOR unk0[FUNC_800BA870_UNK0_COUNT];
+    /** 0x38 */ s32 unk38[FUNC_800BA870_UNK38_COUNT];
+} func_800BA870_arg0; // size 0x4C
 
 /** Lookup table entry: matches an (id, param) pair. */
 typedef struct {
@@ -82,6 +93,9 @@ extern s32 D_800DBFA8;
 extern u8 D_800DCB78[];
 extern u8 D_800DCC78[];
 extern u8 D_800DCCF8[];
+extern func_800BA870_arg0 D_800DCE78[FUNC_800BA870_RECORD_COUNT];
+extern LINE_G2 D_800DD0D8[2 * FUNC_800BA870_RECORD_COUNT][FUNC_800BA870_LINE_COUNT];
+extern DR_TPAGE D_800DD5D8[2 * FUNC_800BA870_RECORD_COUNT];
 
 /* Per-scene angle bias applied to a placed sprite fan. */
 extern s32 func_800BC5E0(s32 ctx);
@@ -92,6 +106,8 @@ extern u8 *func_800BCE74(u8 *buf, s32 statId);
 #define FUNC_800B00D8_RET_128 0x80
 extern s32 func_800B00D8(u32 a);
 
+extern s32 func_800BA870(func_800BA870_arg0 *arg0);
+extern void func_800BAC84(func_800BA870_arg0 *p);
 extern s32 func_800BB150(Slot *slot);
 extern void func_800BB4E8(void);
 extern void func_800BBD74(SlotEntry *src, s32 visRange);
