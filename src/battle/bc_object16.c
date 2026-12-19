@@ -26,7 +26,6 @@ void func_800A5454(void);
 extern u8 D_800FB428[];
 extern u8 D_800FB434[];
 extern u8 D_800FB438[];
-extern DRAWENV *D_800FB43C;
 extern u8 D_800FB444[];
 extern u8 D_800FB448[];
 extern u8 D_800F1B80[];

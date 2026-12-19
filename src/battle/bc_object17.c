@@ -7,7 +7,10 @@
 #include "input/vibration.h"
 #include "psxsdk/libapi.h"
 #include "psxsdk/libetc.h"
+#include "psxsdk/libgte.h"
 #include "battle.h"
+#include "battle/bc_object1.h"
+#include "battle/bc_object6.h"
 #include "battle/bc_object10.h"
 #include "battle/bc_object17.h"
 #include "battle/bc_object16.h"
@@ -54,6 +57,12 @@ extern u32 D_800EC9BC[4];
 extern u32 D_800EC9CC[4];
 extern u32 D_800EC9DC[4];
 extern u32 D_800EC9EC[4];
+extern s32 D_800FB418;
+extern s32 D_800FB41C;
+extern u8 D_800FB42D;
+extern u16 D_800FB42E;
+extern u8 D_80082FB0;
+extern u8 D_80082FB1;
 s32 func_800D134C(void);
 void intToDecStringShort(s32, u8 *, s32);
 void replaceLeadingZeros(u8 *, s32, s32, s32);
@@ -77,8 +86,6 @@ typedef struct {
 } func_800D09F0_scratch;
 
 #define FUNC_800D0EF8_FLAG_1E_10 0x10
-
-#define FUNC_800D09F0_FLAG_1E_80 0x80
 
 
 #define FUNC_800D13CC_UNK2_11 0x11
@@ -299,6 +306,24 @@ typedef struct {
     /** 0x34 */ RECT unk34;
 } func_800D2A48_scratch;
 
+typedef struct {
+    /** 0x00 */ u8 pad0[0x10];
+    /** 0x10 */ u16 unk10;
+    /** 0x12 */ u16 unk12;
+    /** 0x14 */ u16 unk14;
+    /** 0x16 */ u16 unk16;
+    /** 0x18 */ u16 unk18;
+    /** 0x1A */ u16 unk1A;
+    /** 0x1C */ u8 pad1C[2];
+    /** 0x1E */ u16 unk1E;
+    /** 0x20 */ u8 pad20;
+    /** 0x21 */ u8 unk21;
+    /** 0x22 */ u8 pad22[2];
+    /** 0x24 */ u16 unk24;
+    /** 0x26 */ u8 unk26;
+    /** 0x27 */ s8 unk27;
+} func_800CFFC4_scratch;
+
 static void func_800D30B8(D_80103420_Struct *arg0, s32 arg1);
 
 extern D_80102E20_Struct D_80102E20[];
@@ -340,7 +365,168 @@ int func_800CFFA4(s32 a0, s32 a1) {
     return GetAnalogStickAxis(a0, a1, 0);
 }
 
+#ifdef NON_MATCHING
+void func_800CFFC4(void) {
+    func_800CFFC4_scratch *spad;
+    u16 newPressed;
+    s32 x;
+    s32 y;
+    s32 angle;
+    s32 oldSector;
+    s32 newSector;
+    u16 dirBit;
+    u8 state;
+
+    spad = (func_800CFFC4_scratch *)getScratchAddr(0xE4);
+    newPressed = spad->unk14;
+    if (D_800FB42D < 2) {
+        D_800FB418 = 0;
+        if (spad->unk10 & PADselect) {
+            if (spad->unk21 != 0) {
+                func_800D60A0(1);
+            }
+        } else if (func_800D6090() != 0 && spad->unk21 != 0) {
+            func_800D60A0(0);
+        }
+        if (func_8009A2F4() == 0) {
+            D_800FB41C = 0;
+        } else {
+            D_800FB41C++;
+            if (D_800FB41C >= 18) {
+                D_800FB41C = 17;
+            }
+        }
+        if (newPressed & PADstart) {
+            if (spad->unk1E & BATTLE_SCRATCH_UNK1E_FLAG_UNK2) {
+                if (func_8009A2E0() != 0 && D_800FB41C >= 17) {
+                    // The original passes 7 here, which func_800CEC94 ignores.
+                    func_800CEC94();
+                    if (D_800FB42C == 0) {
+                        spad->unk1E |= BATTLE_SCRATCH_UNK1E_FLAG_UNK80;
+                    }
+                    func_800CEDD4();
+                    SetPlayTimePaused(0);
+                    D_800FB41C = 0;
+                }
+            } else if (func_8009A2F4() != 0 && D_800FB41C >= 17) {
+                func_800CEDD4();
+                SetPlayTimePaused(1);
+                D_800FB41C = 0;
+            }
+        }
+    }
+    if (D_800FB43C != NULL) {
+        func_800CF630();
+    }
+    RecordGamePadInput();
+    spad->unk10 = func_800CFF2C(0);
+    spad->unk12 = func_800CFF54(0);
+    spad->unk14 = func_800CFF7C(0);
+    spad->unk18 = spad->unk10;
+    spad->unk16 = spad->unk12;
+    spad->unk1A = spad->unk14;
+    if (GetPressedButtons(0, 0) == (PADselect | PADstart | PADL1 | PADL2 | PADR1 | PADR2)) {
+        D_800FB42D++;
+        if (D_800FB42D >= 2) {
+            spad->unk1E &= ~(BATTLE_SCRATCH_UNK1E_FLAG_UNK2 | BATTLE_SCRATCH_UNK1E_FLAG_UNK4);
+            // The original passes 7 here, which func_800CEC94 ignores.
+            func_800CEC94();
+            SetPlayTimePaused(0);
+            func_800AEE64();
+            D_800FB42D = 2;
+        }
+    } else {
+        D_800FB42D = 0;
+    }
+    if (func_8009A2E0() == 0) {
+        if ((spad->unk10 & (PADL2 | PADR2)) == (PADL2 | PADR2)) {
+            func_800CED5C();
+        } else {
+            func_800CED84();
+        }
+    }
+    if (spad->unk10 & (PADLup | PADLright | PADLdown | PADLleft)) {
+        spad->unk26 = 0;
+    } else {
+        x = func_800CFFA4(0, 2);
+        if (x < 0) {
+            spad->unk26 = 0;
+            spad->unk27 = 0;
+        } else {
+            y = func_800CFFA4(0, 3);
+            x -= 0x80;
+            y -= 0x80;
+            if (x * x + y * y > D_800FB42E) {
+                if (x == 0) {
+                    if (y > 0) {
+                        angle = 0x400;
+                    } else {
+                        angle = 0xC00;
+                    }
+                } else if (y == 0) {
+                    angle = (x <= 0) << 11;
+                } else {
+                    angle = ratan2(x, y);
+                }
+                angle &= 0xFFF;
+                oldSector = ((spad->unk24 + 0x200) & 0xFFF) / 0x400;
+                newSector = ((angle + 0x200) & 0xFFF) / 0x400;
+                if (spad->unk26 == 0) {
+                    spad->unk26 = BATTLE_SCRATCH_UNK26_FLAG_UNK1 | BATTLE_SCRATCH_UNK26_FLAG_UNK2 | BATTLE_SCRATCH_UNK26_FLAG_UNK4;
+                    spad->unk24 = angle;
+                    spad->unk27 = D_80082FB0;
+                } else {
+                    spad->unk27--;
+                    if (spad->unk27 < 0) {
+                        spad->unk26 = BATTLE_SCRATCH_UNK26_FLAG_UNK1 | BATTLE_SCRATCH_UNK26_FLAG_UNK2;
+                        spad->unk27 = D_80082FB1;
+                    } else {
+                        spad->unk26 = BATTLE_SCRATCH_UNK26_FLAG_UNK1;
+                    }
+                    if ((oldSector & 1) != (newSector & 1)) {
+                        spad->unk26 = BATTLE_SCRATCH_UNK26_FLAG_UNK8;
+                    }
+                }
+            } else {
+                spad->unk26 = 0;
+            }
+        }
+    }
+    state = spad->unk26;
+    if (state & ~BATTLE_SCRATCH_UNK26_FLAG_UNK8) {
+        dirBit = (1 << ((~(spad->unk24 + 0x600) & 0xFFF) / 0x400 + 12)) & (PADLup | PADLright | PADLdown | PADLleft);
+        if (state & BATTLE_SCRATCH_UNK26_FLAG_UNK4) {
+            spad->unk14 |= dirBit;
+        }
+        if (state & BATTLE_SCRATCH_UNK26_FLAG_UNK2) {
+            spad->unk12 |= dirBit;
+        }
+        spad->unk10 |= dirBit;
+    }
+    if (spad->unk1E & BATTLE_SCRATCH_UNK1E_FLAG_UNK100) {
+        func_800D5DD8(7);
+        func_800D15B4(0, FUNC_800D13CC_UNK2_40, 0x80, 0);
+        spad->unk1E &= ~BATTLE_SCRATCH_UNK1E_FLAG_UNK100;
+    }
+    if (spad->unk1E & BATTLE_SCRATCH_UNK1E_FLAG_UNK200) {
+        func_800D5DD8(7);
+        func_800D15B4(0, FUNC_800D13CC_UNK2_41, 0x80, 0);
+        spad->unk1E &= ~BATTLE_SCRATCH_UNK1E_FLAG_UNK200;
+    }
+    func_800CF38C();
+    if (spad->unk1E & BATTLE_SCRATCH_UNK1E_FLAG_UNK8) {
+        func_800D15B4(0, FUNC_800D13CC_UNK2_50, 0x80, 0);
+        spad->unk1E &= ~BATTLE_SCRATCH_UNK1E_FLAG_UNK8;
+    }
+    if (spad->unk1E & BATTLE_SCRATCH_UNK1E_FLAG_UNK400) {
+        func_800D3164();
+        func_800D5DD8(7);
+        spad->unk1E &= ~BATTLE_SCRATCH_UNK1E_FLAG_UNK400;
+    }
+}
+#else
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object17", func_800CFFC4);
+#endif
 
 /**
  * @brief Set bit 10 of scratchpad control register inside a critical section.
@@ -507,9 +693,9 @@ void func_800D09F0(s32 arg0, DISPENV *arg1, DRAWENV *arg2, DRAWENV *arg3) {
         spad->unk2E = 0;
     }
     func_800DDEE0();
-    if (spad->unk1E & FUNC_800D09F0_FLAG_1E_80) {
+    if (spad->unk1E & BATTLE_SCRATCH_UNK1E_FLAG_UNK80) {
         startVibration(g_unpauseVibrationPattern, 1, 1);
-        spad->unk1E &= ~FUNC_800D09F0_FLAG_1E_80;
+        spad->unk1E &= ~BATTLE_SCRATCH_UNK1E_FLAG_UNK80;
     }
     if (D_800FB42C == 0) {
         stepVibrations();
