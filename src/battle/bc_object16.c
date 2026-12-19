@@ -51,6 +51,11 @@ extern u32 *D_80102C5C;
 #define FUNC_800CC360_UNK_14 14
 #define FUNC_800CC360_UNK_RET_2 2
 
+#define FUNC_800CC4FC_UNK_CMD_3867 0x3867
+#define FUNC_800CC4FC_UNK_5 5
+#define FUNC_800CC4FC_UNK_409 409
+#define FUNC_800CC4FC_UNK_15 15
+
 #define FUNC_800CA078_FLAG_1 0x1
 #define FUNC_800CA078_FLAG_2 0x2
 #define FUNC_800CA078_FLAG_4 0x4
@@ -67,6 +72,7 @@ extern u32 *D_80102C5C;
 
 static s32 func_800CBFA8(ParticleEntry *arg0);
 static s32 func_800CC360(ParticleEntry *p);
+static s32 func_800CC4FC(ParticleEntry *p);
 static s32 func_800CCB54(ParticleEntry *arg0);
 static s32 func_800CD1C0(ParticleEntry *p);
 static s32 func_800CDB94(ParticleEntry *p);
@@ -1379,7 +1385,63 @@ static s32 func_800CC360(ParticleEntry *p) {
     return 0;
 }
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object16", func_800CC4FC);
+static s32 func_800CC4FC(ParticleEntry *p) {
+    SVECTOR rot;
+    MATRIX m;
+    VECTOR scale;
+    BattleEffectPrim *prim;
+    s16 newFrame;
+
+    if (p->delay > 0) {
+        if (D_800EEC5C & BATTLE_STATE_UNK001) {
+            return 0;
+        }
+        p->delay = p->delay - 1;
+        return 0;
+    }
+
+    rot.vx = 0;
+    rot.vy = p->unk18.s.angle;
+    rot.vz = 0;
+    RotMatrix(&rot, &m);
+
+    m.t[0] = p->unk10.s.posX;
+    m.t[1] = p->unk10.s.posY;
+    m.t[2] = p->unk10.s.posZ;
+    scale.vx = p->unk18.s.sizeX;
+    scale.vy = p->sizeY;
+    scale.vz = p->unk18.s.sizeX;
+    ScaleMatrix(&m, &scale);
+    CompMatrix(&D_800F02C8, &m, &m);
+    SetRotMatrix(&m);
+    SetTransMatrix(&m);
+
+    prim = func_800B3698(sizeof(BattleEffectPrim));
+    prim->dispatch = func_800C6B1C(1);
+    prim->cmd = FUNC_800CC4FC_UNK_CMD_3867;
+    prim->flags = BATTLE_EFFECT_PRIM_FLAG_UNK10 | BATTLE_EFFECT_PRIM_FLAG_UNK20 | BATTLE_EFFECT_PRIM_FLAG_UNK200;
+
+    // frame is unsigned but is read as a signed value here, so the casts are needed for the match.
+    if ((s16)p->frame >= FUNC_800CC4FC_UNK_5) {
+        prim->unk08.bytes.bgB = 0;
+        prim->unk08.bytes.bgG = 0;
+        prim->unk08.bytes.bgR = 0;
+        prim->depth = ((s16)p->frame - FUNC_800CC4FC_UNK_5) * FUNC_800CC4FC_UNK_409;
+        prim->flags |= BATTLE_EFFECT_PRIM_FLAG_UNK40 | BATTLE_EFFECT_PRIM_FLAG_UNK80;
+    }
+
+    D_800FA5F0 = func_800CBC68(prim, D_800FA5E8->ot, 2, D_800FA5F0);
+    func_800B36B8(sizeof(BattleEffectPrim));
+
+    if (!(D_800EEC5C & BATTLE_STATE_UNK001)) {
+        newFrame = p->frame + 1;
+        p->sizeY = p->sizeY + p->sizeYVel;
+        p->sizeYVel = p->sizeYVel + (p->sizeYVel >> 5);
+        p->frame = newFrame;
+        return newFrame > FUNC_800CC4FC_UNK_15 ? FUNC_800CC360_UNK_RET_2 : 0;
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object16", func_800CC6F0);
 
