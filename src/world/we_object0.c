@@ -86,7 +86,6 @@ extern s32     D_800C97D8;
 extern s32     D_800C9828[];
 extern SVECTOR D_800C9E60;   /**< Scratch copy of the camera's second angle triple. */
 extern s8      D_800C9FF0[];
-extern u8     *D_800D2270;
 extern u8      D_800D23DC;   /**< Same byte as @c D_800D23D8[4]. */
 extern SVECTOR D_800D2450;
 
@@ -157,7 +156,7 @@ s32 WorldMain(void)
         func_800A581C();
         loadImageScript((s32 *)D_800C9FEC[0]); // the first block holds an image script made of words
         loadImageScript(D_800D2268);
-        D_800D2270 = D_800C9E7C;
+        D_800D2270 = (D_800D2270_Struct *)D_800C9E7C;
         func_80099B48(D_800D23D8, D_800D245C);
         func_800A7CD0(D_800D2230);
         func_800BE7FC(D_800D23D8, D_800C9768);
