@@ -65,7 +65,7 @@ static void func_801F5490(MainMenuCtx *ctx);
 static s32 func_801F5B54(s32, s32, s32, s32, s32, u16 *, s32);
 static s32 func_801F5C84(s32, s32, s32, s32, s32, u16 *, u32);
 static s32 func_801F5D5C(s32, DR_AREA *, s32, s32, s32, u16 *, s32, s32);
-static s32 func_801F5E0C(s32, s32, s32, s32, s32, s32, s32);
+static void *func_801F5E0C(void *, void *, s32, s32, s32, s32, s32);
 static s32 func_801F6358(s32, s32, s32, s32, s32);
 static void *func_801F6B54(void *ot, void *prim, s32 x, s32 y, s32 charId);
 
@@ -1852,7 +1852,7 @@ static s32 func_801F5D5C(s32 ctx, DR_AREA *prim, s32 x, s32 y, s32 textCat, u16 
  * @param flag  Nonzero to draw the tens digit.
  * @return Display-list cursor after the glyphs.
  */
-static s32 func_801F5E0C(s32 ctx, s32 dl, s32 x, s32 y, s32 color, s32 val, s32 flag) {
+static void *func_801F5E0C(void *ctx, void *dl, s32 x, s32 y, s32 color, s32 val, s32 flag) {
     u8 buf[16];
 
     intToDecStringShort(val + 1, buf, ICON_SMALL_DIGIT_0);
@@ -1868,8 +1868,8 @@ static s32 func_801F5E0C(s32 ctx, s32 dl, s32 x, s32 y, s32 color, s32 val, s32 
 }
 
 /** @brief Render number right-aligned (last param = 1). */
-s32 func_801F5EFC(s32 a0, s32 a1, s32 a2, s32 a3, s32 a4, s32 a5) {
-    func_801F5E0C(a0, a1, a2, a3, a4, a5, 1);
+void *func_801F5EFC(void *a0, void *a1, s32 a2, s32 a3, s32 a4, s32 a5) {
+    return func_801F5E0C(a0, a1, a2, a3, a4, a5, 1);
 }
 
 /** @brief Render number left-aligned (last param = 0). */

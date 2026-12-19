@@ -71,6 +71,7 @@ extern s16 getGameStateS16(void);
 void func_801E582C(CardMenuState *state);
 void func_801E5ABC(CardMenuState *state);
 s32 func_801E5F7C(s32, s32, s32, s32, s32);
+s32 func_801E60E8(s32, s32, s32, s32, s32); // static would make gcc warn, because the function's body comes from INCLUDE_ASM
 void *DrawCardPicture(CardMenuState *state, void *ot, void *head, s32 x, s32 y);
 s32 func_801E67E4(s32, s32, s32, s32, s32);
 s32 func_801E69AC(CardMenuState *state, void *a1, void *a2);
@@ -462,7 +463,25 @@ void *DrawCardPicture(CardMenuState *state, void *ot, void *head, s32 x, s32 y) 
     return head;
 }
 
-INCLUDE_ASM("asm/ovl/menucrd/nonmatchings/menucrd", func_801E634C);
+void *func_801E634C(CardMenuState *state, void *ot, void *head, s32 x, s32 y) {
+    head = drawIcon(ot, head, ICON_NUM, x + 127, y, g_menuTint[MENU_TINT_NORMAL]);
+    g_menuDisplayCfg.iconType = ICON_CARDS;
+    g_menuDisplayCfg.iconSubType = 0;
+    g_menuDisplayCfg.windowBackgroundRect.x = x;
+    g_menuDisplayCfg.windowBackgroundRect.w = 161;
+    g_menuDisplayCfg.windowBackgroundRect.h = 159;
+    g_menuDisplayCfg.windowBackgroundRect.y = y;
+    g_menuDisplayCfg.columnCount = 11;
+    g_menuDisplayCfg.pageStart = state->unk2A;
+    g_menuDisplayCfg.pageEnd = state->unk2B;
+    g_menuDisplayCfg.scrollOffset = state->scroll;
+    g_menuDisplayCfg.dataPtr = (s32)state; // dataPtr is an s32 shared by every menu, some of which store a bit mask in it
+    // The original reads unk2A a second time as a signed byte here, and the match needs that load.
+    head = func_801F5EFC(ot, head, x + 40, y, g_menuTint[MENU_TINT_NORMAL], (s8)state->unk2A);
+    // func_801F5F60 takes and returns the OT and packet cursor as s32, as do most of its callers.
+    head = (void *)func_801F5F60((s32)ot, (s32)head, g_menuTint[MENU_TINT_NORMAL], 3);
+    return func_801EFBB4(ot, head, func_801E60E8);
+}
 
 static void *DrawCardInfoPanel(CardMenuState *state, void *ot, void *head, s32 x, s32 y) {
     s32 value;
