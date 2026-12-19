@@ -104,6 +104,9 @@
 #define FUNC_800AF28C_GROUP_CELLS 4
 #define FUNC_800AF28C_GROUP_COLS 32
 #define FUNC_800AF28C_GROUP_SIZE (WORLD_CELL_SIZE * FUNC_800AF28C_GROUP_CELLS)
+#define FUNC_800B2B6C_SIZE_DEFAULT 32
+#define FUNC_800B2B6C_SIZE_LARGE 64
+#define FUNC_800B2B6C_SIZE_RAGNAROK 256
 
 typedef union {
     u8 byte;
@@ -1688,7 +1691,61 @@ INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object6", func_800B21EC);
 
 INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object6", func_800B28C8);
 
-INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object6", func_800B2B6C);
+s32 func_800B2B6C(SlotEntry *arg0, SlotEntry *arg1, s32 arg2) {
+    SVECTOR points[WORLD_FAN_SPRITES];
+    WorldSpriteRec rec;
+    WorldSprite *e;
+    SVECTOR delta;
+    s16 extent;
+    s16 markerUnk4;
+    s16 angle;
+    s32 size;
+    s32 vehicleSize;
+    s32 result;
+    s32 i;
+
+    if (D_800C4D38 != VEHICLE_RAGNAROK) {
+        if (D_800C4D38 == VEHICLE_BALAMB_GARDEN || (D_800C4D38 >= VEHICLE_CAR && D_800C4D38 <= VEHICLE_UNK28) || D_800C4D38 == VEHICLE_UNK84) {
+            vehicleSize = FUNC_800B2B6C_SIZE_LARGE;
+        } else {
+            vehicleSize = FUNC_800B2B6C_SIZE_DEFAULT;
+        }
+    } else {
+        vehicleSize = FUNC_800B2B6C_SIZE_RAGNAROK;
+    }
+    // The original copies the size into a second register as the loop starts, and only a second local matches that.
+    for (i = 0, e = rec.sprite, size = vehicleSize; i < WORLD_FAN_SPRITES; i++, e++) {
+        e->pos = arg0->position;
+        if (i != 0) {
+            if (i == 1) {
+                e->pos.vx -= size;
+            } else if (i == 2) {
+                e->pos.vz += size;
+            } else if (i == 3) {
+                e->pos.vx += size;
+            } else {
+                e->pos.vz -= size;
+            }
+        }
+        e->cellId = worldPosToCell(&e->pos, &e->cell);
+    }
+
+    angle = func_800A5DC8(D_800C9868.vx, D_800C9868.vy);
+    e = rec.sprite;
+    for (i = 0; i < WORLD_FAN_SPRITES; i++, e++) {
+        func_800AC9F4(&delta, angle, e->cellId);
+        // points[i].vx adds the index and the base in the other order, and only this form matches.
+        (&points[i])->vx = e->cell.vx + delta.vx;
+        (&points[i])->vy = e->cell.vy + delta.vy;
+        (&points[i])->vz = e->cell.vz + delta.vz;
+    }
+
+    result = func_800B5974(arg0->marker, &extent, &markerUnk4, arg2);
+    if (arg1->unk13 == 1 && func_800B28C8(result, points, extent, markerUnk4, arg1, arg2, 0, 0) != 0) {
+        return 0;
+    }
+    return -1;
+}
 
 s32 func_800B2D94(SVECTOR *arg0, SlotEntry *arg1, SVECTOR *arg2) {
     MATRIX m;
