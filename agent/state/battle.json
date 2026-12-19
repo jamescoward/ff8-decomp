@@ -2440,6 +2440,16 @@
   "status": "matched",
   "updated": "2026-12-19"
  },
+ "asm/ovl/battle/nonmatchings/bc_object16/func_800CC6F0": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Runs once per frame on a task from D_800FB408 whose word at 0x20 points to a battle slot. On its first frame it calls func_800C6DEC and func_800C4920(5/6) with the task's position, then adds 5 func_800CC4FC tasks, 1 func_800CC360 task and 6 func_800CBFA8 tasks, all at the task's position. Their sizes come from the slot's unk026 field (\u00d79011>>12 or \u00d710012>>12, capped at 0x7FFF); start delays, angles and offsets are staggered and partly random. It does nothing while battle state bit 1 is set, and returns 2 once its frame counter passes 30."
+  ],
+  "status": "matched",
+  "updated": "2026-12-19"
+ },
  "asm/ovl/battle/nonmatchings/bc_object16/func_800CCB54": {
   "attempts": 1,
   "best_diff": 0,
@@ -4018,6 +4028,16 @@
   ],
   "status": "matched",
   "updated": "2026-12-03"
+ },
+ "asm/ovl/battle/nonmatchings/bc_object21/func_800DD86C": {
+  "attempts": 1,
+  "best_diff": 153,
+  "model": "opus",
+  "notes": [
+   "When the byte at work offset 0x54 is zero it returns the primitive pointer unchanged. Otherwise it draws a horizontal bar at y 181-205 into OT entry 3: sprites through func_800CEDF8, an optional tinted tile whose colour comes from a table indexed by the byte at 0x56, a marker whose x comes from g_animCurveFadeOut, and two semi-transparent gouraud quads per entry of the s16 array at 0x02 (skipped when the s16 at 0x22 is set or x is outside -127..319), then a draw area, a frame whose colour changes when D_80103181 is set and the value at 0x4E plus 5 is at least 12, a black fill, and finishes with func_800CF1C0. func_800DDD70 passes it as a function pointer."
+  ],
+  "status": "nonmatching",
+  "updated": "2026-12-19"
  },
  "asm/ovl/battle/nonmatchings/bc_object21/func_800DDCC8": {
   "attempts": 1,
