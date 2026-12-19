@@ -80,6 +80,8 @@ typedef struct {
 extern D_801E6FD4Entry D_801E6FD4[];
 extern u16 D_801E70EC;
 
+#define FUNC_801E625C_BAR_WIDTH 96
+
 /* All file-local; the overlay is a single translation unit and only
    func_801E5800 is reached from outside it. */
 static s32  func_801E5820(CfgContext *arg0);
@@ -89,6 +91,7 @@ static void func_801E5918(s32 a0, s32 a1, s32 a2);
 static u8  *func_801E59A0(s32 a0);
 static u8  *func_801E59CC(s32 a0);
 static void * func_801E61A0(u8 *text, void *data, void *value, s32 x, s32 y);
+static void *func_801E625C(P_TAG *arg0, ModeSprt *arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5);
 static void * func_801E6438(CfgContext *a0, void *a1, void *a2, s32 a3, s32 arg4);
 static void * func_801E6538(CfgContext *a0, void *a1, void *a2, s32 a3, s32 arg4);
 static void * func_801E67A8(CfgContext *a0, void *a1, void *a2, s32 a3, s32 arg4);
@@ -97,7 +100,6 @@ static void * func_801E68E4(CfgContext *a0, void *a1, void *a2, s32 a3, s32 arg4
 // Only this file calls these. Declared static, they would warn as used but never defined.
 void func_801E59F8(CfgContext *arg0);
 void * func_801E698C(CfgContext *arg0, void *arg1, void *arg2, s32 arg3, s32 arg4);
-void * func_801E625C(void *, void *, s32, s32, s32, s32);
 static s32 func_801E6D34(CfgContext *arg0, void *ot, void *prim);
 
 /** @brief Config menu entry point — delegates to func_801F798C. */
@@ -480,7 +482,59 @@ static void * func_801E61A0(u8 *text, void *data, void *value, s32 x, s32 y)
     return DrawMenuWindow(data, value, ONE, g_menuTint[MENU_TINT_NORMAL]);
 }
 
-INCLUDE_ASM("asm/ovl/menucfg/nonmatchings/menucfg", func_801E625C);
+// arg1 itself has to walk the packets: a local cursor costs the match.
+static void *func_801E625C(P_TAG *arg0, ModeSprt *arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5) {
+    DR_TWIN *tw;
+    u32 color;
+    u32 half;
+    s32 clutRow;
+    s32 w;
+
+    color = g_menuTint[MENU_TINT_NORMAL];
+    clutRow = 8;
+    if (arg5 == 0) {
+        clutRow = 2;
+        half = color >> 1;
+        half &= 0x7F7F7F;
+        color = half | (color & COLOUR_WORD_CODE);
+    }
+    w = arg4 * FUNC_801E625C_BAR_WIDTH / ONE;
+    if (w == 0) {
+        w = 1;
+    }
+    arg1 = drawIcon(arg0, arg1, ICON_BAR_FRAME, arg2, arg3, color);
+    tw = (DR_TWIN *)arg1;
+    setlen(tw, 2);
+    tw->code[0] = TEXWINDOW_OFF;
+    tw->code[1] = 0;
+    addPrimFast(arg0, tw);
+    arg1 = (ModeSprt *)(tw + 1);
+
+    setSprtRGBC(arg1, color);
+    setlen(arg1, 7);
+    arg1->drawMode = _get_mode(1, 0, getTPage(0, 0, ICON_TPAGE_X, ICON_TPAGE_Y));
+    arg1->texWindow[0] = TEXWINDOW(31, 31, 0, 2);
+    arg1->texWindow[1] = 0;
+    arg1->code = SPRT_CODE >> SPRT_CODE_SHIFT;
+    setXY0(arg1, arg2 + 8, arg3 + 3);
+    setWH(arg1, w, 8);
+    // u0, v0 and clut in one store. The row is added to the CLUT word: with getClut's OR the match is lost.
+    *(u32 *)&arg1->u0 = (getClut(ICON_CLUT_X, ICON_CLUT_Y) + (clutRow << 6)) << 16;
+    addPrimFast(arg0, arg1);
+    arg1 = (ModeSprt *)(tw + 1) + 1;
+
+    setSprtRGBC(arg1, color);
+    setlen(arg1, 7);
+    arg1->drawMode = _get_mode(1, 0, getTPage(0, 0, ICON_TPAGE_X, ICON_TPAGE_Y));
+    arg1->texWindow[0] = TEXWINDOW(31, 30, 23, 30);
+    arg1->texWindow[1] = 0;
+    arg1->code = SPRT_CODE >> SPRT_CODE_SHIFT;
+    setXY0(arg1, arg2 + 8, arg3);
+    setWH(arg1, FUNC_801E625C_BAR_WIDTH, 16);
+    *(u32 *)&arg1->u0 = getClut(ICON_CLUT_X, ICON_CLUT_Y + 2) << 16; // u0, v0 and clut in one store
+    addPrimFast(arg0, arg1);
+    return (ModeSprt *)(tw + 1) + 2;
+}
 
 static void * func_801E6438(CfgContext *a0, void *a1, void *a2, s32 a3, s32 arg4) {
     MenuDisplayConfig *cfg;

@@ -240,6 +240,7 @@ typedef struct {
 
 
 #define ITEM_SLOT_COUNT 198
+#define ITEM_ID_A2 0xA2
 #define BATTLE_ITEM_COUNT 0x20
 #define BATTLE_ITEM_ID_LIMIT (BATTLE_ITEM_COUNT + 1)
 

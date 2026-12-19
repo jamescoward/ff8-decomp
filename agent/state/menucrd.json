@@ -1,6 +1,6 @@
 {
  "asm/ovl/menucrd/nonmatchings/menucrd/DrawCardPicture": {
-  "attempts": 4,
+  "attempts": 5,
   "best_diff": 0,
   "hint_rounds": [
    {
@@ -8,16 +8,23 @@
     "best_before": 0,
     "date": "2026-12-16",
     "status": "stuck"
+   },
+   {
+    "best_after": 0,
+    "best_before": 0,
+    "date": "2026-12-19",
+    "status": "matched"
    }
   ],
-  "model": "deepseek-v4.1-flash",
+  "model": "fable",
   "notes": [
    "None; it matches. A single DrawSpriteFromTable call changes register allocation and breaks the match, so the two calls are required.",
    "None; the function matches. Reusing head for the result, rather than a separate local, was needed to keep the target's trailing moves.",
-   "byte match, rejected on types only: review wants ot/head as void * here but rejects the casts that then appear in DrawCardInfoPanel (s32 ot/head) and around func_801F0FEC (returns u32). Needs menucrd.c's panel drawers retyped together, best done by a person first."
+   "byte match, rejected on types only: review wants ot/head as void * here but rejects the casts that then appear in DrawCardInfoPanel (s32 ot/head) and around func_801F0FEC (returns u32). Needs menucrd.c's panel drawers retyped together, best done by a person first.",
+   "It divides the state's card number by 11 to get a page and a position on that page. If the page plus 0x30 equals D_801E7D64 and the state's byte at 0x42 is zero, it draws that position's sprite from g_currentPageCardTable at (x, y) with the normal menu tint; otherwise it draws sprite 11 from the same table. It returns the new packet cursor, and DrawCardInfoPanel is its only caller."
   ],
-  "status": "stuck",
-  "updated": "2026-12-16"
+  "status": "matched",
+  "updated": "2026-12-19"
  },
  "asm/ovl/menucrd/nonmatchings/menucrd/GetCardAttribute": {
   "attempts": 1,
@@ -52,27 +59,45 @@
   "updated": "2026-12-17"
  },
  "asm/ovl/menucrd/nonmatchings/menucrd/func_801E60E8": {
-  "attempts": 1,
-  "best_diff": 18,
-  "model": "deepseek-v4.1-flash",
-  "notes": [
-   "The control flow, calls, values and instruction order are complete, but 18 instructions differ from register allocation: the target keeps y in $s2, x in $s3, nameX in $s0 and the returned head in $s1, while the compiler assigns y to $s1 and shifts the others. Splitting y's calculation got the instruction order right and lowered the diff from 23 to 18, but varied statement/declaration order, cfg pointers, intermediate temporaries, head/arg1 reuse, and branch structure never moved y off $s1."
+  "attempts": 2,
+  "best_diff": 7,
+  "hint_rounds": [
+   {
+    "best_after": 7,
+    "best_before": 18,
+    "date": "2026-12-19",
+    "status": "nonmatching"
+   }
   ],
-  "status": "stuck",
-  "updated": "2026-12-18"
+  "model": "fable",
+  "notes": [
+   "The control flow, calls, values and instruction order are complete, but 18 instructions differ from register allocation: the target keeps y in $s2, x in $s3, nameX in $s0 and the returned head in $s1, while the compiler assigns y to $s1 and shifts the others. Splitting y's calculation got the instruction order right and lowered the diff from 23 to 18, but varied statement/declaration order, cfg pointers, intermediate temporaries, head/arg1 reuse, and branch structure never moved y off $s1.",
+   "A row callback that func_801E634C registers through func_801EFBB4. It takes the card index page * 11 + column, returns the packet cursor unchanged when GetCardCount is negative, and otherwise draws the card icon, the card's name from func_80023A54 and the count on one row 13 pixels apart, with color 1 when the count is zero and 7 when it is not."
+  ],
+  "status": "nonmatching",
+  "updated": "2026-12-19"
  },
  "asm/ovl/menucrd/nonmatchings/menucrd/func_801E634C": {
-  "attempts": 3,
+  "attempts": 4,
   "best_diff": 0,
-  "model": "deepseek-v4.1-flash",
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": 0,
+    "date": "2026-12-19",
+    "status": "matched"
+   }
+  ],
+  "model": "fable",
   "notes": [
    "none",
    "byte match, rejected on types only: review wants ot/head as void * here but rejects the casts that then appear in DrawCardInfoPanel (s32 ot/head) and around func_801F0FEC (returns u32). Needs menucrd.c's panel drawers retyped together, best done by a person first.",
    "none",
-   "None; matches byte for byte. `func_801E60E8` stays a non-static prototype because a static prototype for an `INCLUDE_ASM` function adds a new compiler warning."
+   "None; matches byte for byte. `func_801E60E8` stays a non-static prototype because a static prototype for an `INCLUDE_ASM` function adds a new compiler warning.",
+   "Draws icon 0x4D at x+127, fills g_menuDisplayCfg for an 11-row list panel (icon 0x59, 161x159 at x,y, page start/end and scroll taken from the card menu state, dataPtr pointing at the state), draws the output of func_801F5EFC at x+40 and func_801F5F60 with argument 3, then runs func_801EFBB4 with func_801E60E8 as the row callback and returns the packet cursor. It is called once, from func_801E69AC, as the last panel at (30, 30)."
   ],
-  "status": "stuck",
-  "updated": "2026-12-17"
+  "status": "matched",
+  "updated": "2026-12-19"
  },
  "asm/ovl/menucrd/nonmatchings/menucrd/func_801E66AC": {
   "attempts": 2,

@@ -173,16 +173,25 @@
   "updated": "2026-12-18"
  },
  "asm/ovl/world/nonmatchings/we_object11/func_800BFBFC": {
-  "attempts": 3,
+  "attempts": 4,
   "best_diff": 44,
-  "model": "deepseek-v4.1-flash",
+  "hint_rounds": [
+   {
+    "best_after": 44,
+    "best_before": 44,
+    "date": "2026-12-19",
+    "status": "nonmatching"
+   }
+  ],
+  "model": "fable",
   "notes": [
    "out of time before round 3",
    "The per-vertex compare/flag sequence matches, but GCC's register allocation, scheduling of the three loads/stores, and loop branch layout still differ; I stopped after trying pointer and index forms with separate comparison temporaries. The C is in the guarded NON_MATCHING block and equiv.py reports 75/75 trials agree across 9 paths.",
-   "The loop compare/branch layout, register allocation, and scheduling of the three loads/stores still differ; the closest variant had 44 instructions differing. The complete C in the guarded NON_MATCHING block agrees with the original in 155/155 equilibration trials across 11 paths, covering 100% of the original instructions."
+   "The loop compare/branch layout, register allocation, and scheduling of the three loads/stores still differ; the closest variant had 44 instructions differing. The complete C in the guarded NON_MATCHING block agrees with the original in 155/155 equilibration trials across 11 paths, covering 100% of the original instructions.",
+   "Walks an array of 8-byte vertex records at the start of the scratchpad three at a time, transforms each triple with the GTE (rtpt), and stores the screen XY and depth back into each record. On the following pass it writes a halfword flag at offset 6 of each of the previous three records, with bit 0x1 set when the screen X is below 320 and bit 0x100 set when the screen Y is below 240; the argument is the count that ends the loop."
   ],
-  "status": "stuck",
-  "updated": "2026-12-18"
+  "status": "nonmatching",
+  "updated": "2026-12-19"
  },
  "asm/ovl/world/nonmatchings/we_object11/func_800BFCC0": {
   "attempts": 1,
@@ -782,25 +791,32 @@
   "updated": "2026-12-17"
  },
  "asm/ovl/world/nonmatchings/we_object7/func_800B674C": {
-  "attempts": 5,
-  "best_diff": 22,
+  "attempts": 6,
+  "best_diff": 0,
   "hint_rounds": [
    {
     "best_after": null,
     "best_before": 22,
     "date": "2026-12-18",
     "status": "stuck"
+   },
+   {
+    "best_after": 0,
+    "best_before": 22,
+    "date": "2026-12-19",
+    "status": "matched"
    }
   ],
-  "model": "deepseek-v4.1-flash",
+  "model": "fable",
   "notes": [
    "out of time before round 3",
    "10 instructions still differ: argument-copy order and mode-byte register assignment in the switch, addiu -1 vs addu t1, move v1,t1 vs li v1,-1, and the post-clamp second store on the normal path. equiv.py agrees 94/94 trials but reports weak evidence (61% of the original's instructions ran in 5 or more trials, floor 80%; 106 trials skipped because the original faulted or hit the step limit).",
    "Control flow, calls, stores and the search loop all line up. Three things still differ: the `unk03 - 1` range test (`addu v0,v0,t1` against the target's `addiu v0,v0,-1`), the target copying `dir` from t1 to v1 at every join before the `bltz`/`beq 1` test, and the clamp tail (target `bnez; nop; j; li v1,0x1000`). The other differences are branch targets shifted by one instruction. I tried a switch on the mode byte, a switch on `dir`, `s16 dir`, `>= 1 && <= 2` against `(u8)(x - 1) < 2`, and ternary or branch-store forms of the clamp. equiv.py: \"weak src/world/we_object7.c func_800B674C: 94/94 trials agree (106 skipped: the original faulted or hit the step limit), 32 paths, 67% of the original's instructions ran, 61% in 5 or more trials (the floor is 80%)\".",
-   "out of time before round 3"
+   "out of time before round 3",
+   "Looks up the actor's mode byte in `D_800D23D8` (by the actor's index in `D_800DD6A8`) and, with the actor's `unk03`, `flag1E` and `unk1F`, picks one of two walks over a `KeyframeNode` list. One walk skips to the first node whose time is -1 or -2, writes 0x1000 to the optional output and, on a -2 node, stores the next node's time minus 1 in `D_800C987C`. The other walk stops at the first node whose time is at or past `arg1` (or at the -1 terminator) and writes the interpolation factor between the previous and current node times, clamped to 0..0x1000, to the optional output. It returns the node it stopped on."
   ],
-  "status": "stuck",
-  "updated": "2026-12-18"
+  "status": "matched",
+  "updated": "2026-12-19"
  },
  "asm/ovl/world/nonmatchings/we_object7/func_800B7240": {
   "attempts": 1,
@@ -962,7 +978,7 @@
   "updated": "2026-12-18"
  },
  "asm/ovl/world/nonmatchings/we_object9/func_800BB150": {
-  "attempts": 6,
+  "attempts": 7,
   "best_diff": 0,
   "hint_rounds": [
    {
@@ -970,6 +986,12 @@
     "best_before": 0,
     "date": "2026-12-18",
     "status": "stuck"
+   },
+   {
+    "best_after": 0,
+    "best_before": 0,
+    "date": "2026-12-19",
+    "status": "matched"
    }
   ],
   "model": "fable",
@@ -977,10 +999,11 @@
    "The C is complete and matches the target instruction-for-instruction except for 25 lines: a 16-byte larger stack frame and the target caching the address of D_800C4D38 in s0 where the C reloads it. Port_c allows the guarded NON_MATCHING form; equiv.py reports 200/200 trials agree.",
    "for a person: blocked in round 2: The weak verdict cannot be fixed from the C. equiv.py's floor is on the share of the original's instructions its trials reach, and the uncovered part sits behind an inventory slot holding item 0xA2 with a count above 1 and then the bytes of a message template; neither is a global compared with a constant. The only ways on are a line for this function in config/portability/equiv.txt, which I may not touch, or a byte match. The byte match needs an s32 function that falls off its end (run 10 confirms MATCH), which the driver's -Wreturn-type check rejects. Every form that returns on all paths costs instructions: run 11, a shared result local, puts the result in a0 and adds moves.",
    "Reopened by the orchestrator: the byte match falls off the end of the function on paths whose result its only caller ignores; a commented closing brace satisfies the driver's check.",
-   "Not stuck. The match needs `Slot.unk70` to be `u32` (the target compares with `sltu`) and an unused `u8 *strs[4]` local for the frame size (16 instructions differ without it), which carries a comment. The function falls off its end on the paths the hint named, and the closing brace has the requested comment."
+   "Not stuck. The match needs `Slot.unk70` to be `u32` (the target compares with `sltu`) and an unused `u8 *strs[4]` local for the frame size (16 instructions differ without it), which carries a comment. The function falls off its end on the paths the hint named, and the closing brace has the requested comment.",
+   "Called once per frame from WorldMain with D_800D226C. It counts D_800C5D84 down while D_800C4D4C is non-zero (or calls func_8009D8A8(1) once it is no longer positive), and returns 0 unless D_800C4D38 is 0x20 or 0x22..0x28 and D_800D23D8[0] is 0. Otherwise, when the slot's word at 0x70 exceeds 0x1FFFF it takes one of item 0xA2 from the first inventory slot holding it, shows a message through func_8009B358 (a template filled with the item's name and the remaining count, or message 0x2B when none remain), clears that word and sets D_800C5D84 to 30; below that threshold, if func_800BED90 finds the item, it adds func_800BD7A4's result to the word."
   ],
-  "status": "stuck",
-  "updated": "2026-12-18"
+  "status": "matched",
+  "updated": "2026-12-19"
  },
  "asm/ovl/world/nonmatchings/we_object9/func_800BB4E8": {
   "attempts": 1,

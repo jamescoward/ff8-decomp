@@ -20,6 +20,9 @@
 #define D_800C4D38_RANGE_10_COUNT 7
 #define D_800C4D38_RANGE_40_COUNT 3
 
+// Value of WorldFlags.actorMode
+#define WORLD_FLAGS_ACTOR_MODE_FF 0xFF
+
 static inline void func_800B3FD4_1(VECTOR *out, VECTOR *in) {
     out->vx = in->vx;
     out->vy = -in->vz;
@@ -35,6 +38,35 @@ static inline s32 func_800B83B4_1(s32 marker) {
         }
     }
     return -1;
+}
+
+static inline s32 func_800B674C_1(ActorRecord *arg0) {
+    s32 dir;
+    s32 mode;
+
+    dir = -1;
+    mode = ((WorldFlags *)D_800D23D8)->actorMode[arg0 - D_800DD6A8]; // WorldMain's match needs D_800D23D8 as u8[].
+    if (mode == WORLD_FLAGS_ACTOR_MODE_FF) {
+        return dir;
+    }
+    if (mode == 0) {
+        if (arg0->unk03 == 1 || arg0->unk03 == 2) {
+            if (arg0->unk1F == 1) {
+                dir = 0;
+            } else if (arg0->flag1E == -1) {
+                if (arg0->unk1F == 0) {
+                    dir = 1;
+                }
+            }
+        }
+    } else if (mode == 1) {
+        if (arg0->unk03 == 1 || arg0->unk03 == 2) {
+            if (arg0->unk1F == 1) {
+                dir = 2;
+            }
+        }
+    }
+    return dir;
 }
 
 #define D_800C4D38_IS_RANGE_20_OR_84(x) \
@@ -777,15 +809,46 @@ void func_800B63C0(VECTOR *arg0, KeyframeNode *arg1, ActorRecord *arg2) {
  * @param out    Optional output for the 0..0x1000 interpolation factor.
  * @param actor  Actor record (used to look up the mode byte).
  * @return The list pointer advanced past the matched/inserted-at node.
- *
- * @note 93.30% match in permuter scratch at @c permuter/func_800B674C/base.c.
- * Key trick (found by permuter): declare @c clamped as @c u32 (not @c s16)
- * for the final interpolation factor — produces the right register
- * allocation for the post-clamp store sequence. Remaining gap is gcc 2.8.0
- * register-allocation differences in the dir dispatch and search loop
- * (@c addiu @c -1 vs @c addu @c t1, and v0/v1 swap in the loop body).
  */
-INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object7", func_800B674C);
+KeyframeNode *func_800B674C(KeyframeNode *arg0, s16 arg1, s16 *arg2, ActorRecord *arg3) {
+    s32 dir;
+    s16 prev;
+    s16 factor;
+
+    dir = func_800B674C_1(arg3);
+    if (dir >= 0 && dir != 1) {
+        while (arg0->time != KEYFRAME_NODE_TIME_NEG1 && arg0->time != KEYFRAME_NODE_TIME_NEG2) {
+            arg0++;
+        }
+        if (arg2 != NULL) {
+            *arg2 = ONE;
+        }
+        if (arg0->time == KEYFRAME_NODE_TIME_NEG2) {
+            D_800C987C = arg0[1].time - 1;
+        }
+    } else {
+        prev = 0;
+        while (arg0->time != KEYFRAME_NODE_TIME_NEG1) {
+            // The match needs the subtraction: comparing the two values directly compiles to slt.
+            if (arg0->time != KEYFRAME_NODE_TIME_NEG2 && arg1 - arg0->time <= 0) {
+                break;
+            }
+            prev = arg0->time;
+            arg0++;
+        }
+        if (arg2 != NULL) {
+            if (arg0->time == KEYFRAME_NODE_TIME_NEG1) {
+                *arg2 = ONE;
+            } else {
+                factor = ((arg1 - prev) << 12) / (arg0->time - prev);
+                *arg2 = factor; // the original stores the unclamped value first
+                factor = (factor < 0) ? 0 : ((factor > ONE) ? ONE : factor);
+                *arg2 = factor;
+            }
+        }
+    }
+    return arg0;
+}
 
 INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object7", func_800B6968);
 

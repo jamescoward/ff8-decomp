@@ -1,0 +1,749 @@
+#include "common.h"
+#include "menu.h"
+#include "menumain.h"
+#include "menumain2.h"
+#include "menupty.h"
+#include "gamestate.h"
+#include "menumain2b.h"
+#include "menumain3.h"
+#include "psxsdk/libetc.h"
+#include "party_stats.h"
+#include "overlay.h"
+#include "render.h"
+#include "snd_sfx.h"
+
+static const s16 D_801E9528[4];
+static const s16 D_801E9530[4];
+extern u8 D_801E9540;
+extern BattleCharData D_801E9548; // past the end of the overlay image, so a definition here would add it to the binary
+
+#define MENU_UNK_35 0x35
+
+#define FUNC_801E7584_ARG0_UNK38_2 2
+#define FUNC_801E7584_ARG0_UNK38_3 3
+
+#define FUNC_801E5800_GRID_X 202
+#define FUNC_801E5800_GRID_Y 66
+#define FUNC_801E5800_GRID_COLUMNS 4
+#define FUNC_801E5800_GRID_COLUMN_WIDTH 38
+#define FUNC_801E5800_GRID_ROW_HEIGHT 55
+#define FUNC_801E5800_LIST_X 32
+#define FUNC_801E5800_LIST_Y 64
+#define FUNC_801E5800_LIST_ROW_HEIGHT 50
+
+typedef struct {
+    /** 0x00 */ s32 unk0;
+    /** 0x04 */ u8 pad04[0x0C];
+    /** 0x10 */ u16 unk10;
+    /** 0x12 */ u8 pad12[0x0E];
+    /** 0x20 */ u8 *unk20;
+    /** 0x24 */ u16 unk24;
+    /** 0x26 */ s16 unk26;
+    /** 0x28 */ u16 unk28;
+    /** 0x2A */ u16 unk2A;
+    /** 0x2C */ u16 unk2C;
+    /** 0x2E */ u16 unk2E;
+    /** 0x30 */ u16 unk30;
+    /** 0x32 */ u16 unk32;
+    /** 0x34 */ u16 unk34;
+    /** 0x36 */ u16 unk36;
+    /** 0x38 */ u16 unk38;
+    /** 0x3A */ u16 unk3A;
+    /** 0x3C */ u16 unk3C;
+    /** 0x3E */ u8 unk3E;
+    /** 0x3F */ u8 unk3F;
+    /** 0x40 */ u8 unk40;
+    /** 0x41 */ u8 unk41;
+    /** 0x42 */ u8 unk42;
+    /** 0x43 */ u8 unk43;
+    /** 0x44 */ u8 unk44[3];
+    /** 0x47 */ u8 unk47[8];
+    /** 0x4F */ u8 unk4F;
+    /** 0x50 */ u8 unk50;
+    /** 0x51 */ u8 unk51;
+} func_801E7584_arg0;
+
+static void func_801E5B6C(s32 arg0, s32 arg1);
+static s32 func_801E5CE8(s32 arg0, s32 arg1);
+static void func_801E5F94(func_801E7584_arg0 *arg0, s32 arg1, s32 arg2);
+static s32 func_801E7318(func_801E7584_arg0 *arg0, s32 arg1, s32 arg2);
+// Only this file calls these. Declared static, they would warn as used but never defined while their bodies are INCLUDE_ASM.
+void func_801E5800(func_801E7584_arg0 *arg0, s32 arg1);
+s32 func_801E59AC(func_801E7584_arg0 *arg0);
+s32 func_801E5A08(func_801E7584_arg0 *arg0, s32 arg1, s32 arg2);
+void func_801E5E0C(func_801E7584_arg0 *arg0);
+
+void func_801E5800(func_801E7584_arg0 *arg0, s32 arg1) {
+    s32 inGrid;
+    s32 index;
+    s32 x;
+    s32 y;
+
+    x = 6;
+    y = 12;
+    if (arg1 != 0) {
+        inGrid = arg0->unk41;
+        if (arg0->unk41 != 0) {
+            index = arg0->unk43;
+        } else {
+            index = arg0->unk42;
+        }
+        if (arg0->unk4F == 0) {
+            arg0->unk2E = inGrid;
+            arg0->unk30 = index;
+        }
+    } else {
+        x = 2;
+        y = 8;
+        inGrid = arg0->unk2E;
+        index = arg0->unk30;
+    }
+    if (inGrid != 0) {
+        x += FUNC_801E5800_GRID_X;
+        y += FUNC_801E5800_GRID_Y;
+        x += (index % FUNC_801E5800_GRID_COLUMNS) * FUNC_801E5800_GRID_COLUMN_WIDTH;
+        y += (index / FUNC_801E5800_GRID_COLUMNS) * FUNC_801E5800_GRID_ROW_HEIGHT;
+    } else {
+        x += FUNC_801E5800_LIST_X;
+        y += FUNC_801E5800_LIST_Y;
+        y += index * FUNC_801E5800_LIST_ROW_HEIGHT;
+    }
+    func_801F0A34(arg1, 0, x, y);
+}
+
+/**
+ * @brief Render party member stat label at computed position.
+ *
+ * Decompresses coordinate table from D_801E9528, looks up a position
+ * by the byte at a0+0x40, adds 0x32, and renders at that x-coordinate
+ * with y=0xD.
+ *
+ * @param a0 Party context pointer.
+ * @param a1 Render context pointer.
+ */
+void func_801E58EC(func_801E7584_arg0 *a0, s32 a1) {
+    s16 buf[36];
+    func_801F5984(D_801E9528, buf, 4);
+    func_801F0A34(a1, 0, buf[a0->unk40] + 0x32, 0xD);
+}
+
+/** @brief Draw inner panel with section id 0x4 and clear flag. */
+u8 *func_801E5954(s32 a0) {
+    return func_801F08D4(1, 4, a0, 0);
+}
+
+/** @brief Draw inner panel with section id 0x4 and set flag. */
+u8 *func_801E5980(s32 a0) {
+    return func_801F08D4(1, 4, a0, 1);
+}
+
+/**
+ * @brief Look up a party member attribute byte from a conditional table.
+ *
+ * If byte at a0+0x41 is non-zero, uses the index at a0+0x43 to read
+ * from offset 0x47. Otherwise uses the index at a0+0x42 to read
+ * from offset 0x44.
+ *
+ * @param a0 Party context pointer.
+ * @return Attribute byte value.
+ */
+s32 func_801E59AC(func_801E7584_arg0 *arg0) {
+    if (arg0->unk41 != 0) {
+        return arg0->unk47[arg0->unk43];
+    }
+    return arg0->unk44[arg0->unk42];
+}
+
+/**
+ * @brief Compute party display offset based on mode flag.
+ *
+ * Returns a0 + a2 + 0x44 if a1 is zero, or a0 + a2 + 0x47 otherwise.
+ *
+ * @param a0 Base offset.
+ * @param a1 Mode flag (0 = normal, non-zero = alternate).
+ * @param a2 Additional offset.
+ * @return Computed display position.
+ */
+u8 *func_801E59EC(func_801E7584_arg0 *a0, s32 a1, s32 a2) {
+    u8 *v0;
+    if (a1 != 0) {
+        v0 = a0->unk47;
+    } else {
+        v0 = a0->unk44;
+    }
+    return v0 + a2;
+}
+
+#ifdef NON_MATCHING
+s32 func_801E5A08(func_801E7584_arg0 *arg0, s32 arg1, s32 arg2) {
+    s32 inGrid;
+    s32 index;
+    s32 savedGrid;
+    s32 savedIndex;
+    s32 bit1;
+    s32 bit2;
+    s32 tmp;
+    s32 i;
+    u8 *p1;
+    u8 *p2;
+
+    if (arg1 == arg2) {
+        return 1;
+    }
+    inGrid = arg0->unk41;
+    if (inGrid != 0) {
+        index = arg0->unk43;
+    } else {
+        index = arg0->unk42;
+    }
+    savedGrid = arg0->unk2E;
+    savedIndex = arg0->unk30;
+    if (arg1 == 0xFF) {
+        tmp = arg1;
+        arg1 = arg2;
+        arg2 = tmp;
+        tmp = inGrid;
+        inGrid = savedGrid;
+        savedGrid = tmp;
+        tmp = index;
+        index = savedIndex;
+        savedIndex = tmp;
+    }
+    bit1 = 0;
+    if (arg1 != 0xFF) {
+        bit1 = (arg0->unk2A >> arg1) & 1;
+    }
+    bit2 = 0;
+    if (arg2 != 0xFF) {
+        if ((arg0->unk2A >> arg2) & 1) {
+            bit2 = 1;
+        }
+    }
+    if (inGrid != savedGrid && (bit1 | bit2) != 0) {
+        return 0;
+    }
+    p1 = func_801E59EC(arg0, inGrid, index);
+    p2 = func_801E59EC(arg0, savedGrid, savedIndex);
+    tmp = *p1;
+    *p1 = *p2;
+    *p2 = tmp;
+    arg0->unk2C = 0;
+    for (i = 0; i < 3; i++) {
+        if (arg0->unk44[i] != 0xFF) {
+            arg0->unk2C |= 1 << arg0->unk44[i];
+        }
+    }
+    return 1;
+}
+#else
+
+#endif
+
+static void func_801E5B6C(s32 arg0, s32 arg1) {
+    CharacterData *a;
+    CharacterData *b;
+    CharacterData tmp;
+    u16 tmpGf;
+    s32 i;
+
+    a = &g_gameState.chars[arg0];
+    b = &g_gameState.chars[arg1];
+
+    for (i = 0; i < MAGIC_SLOT_COUNT; i++) {
+        tmp.magic[i].magicId = b->magic[i].magicId;
+        tmp.magic[i].quantity = b->magic[i].quantity;
+        b->magic[i].magicId = a->magic[i].magicId;
+        b->magic[i].quantity = a->magic[i].quantity;
+        a->magic[i].magicId = tmp.magic[i].magicId;
+        a->magic[i].quantity = tmp.magic[i].quantity;
+    }
+    for (i = 0; i < CHAR_COMMAND_SLOT_COUNT; i++) {
+        tmp.commands[i] = b->commands[i];
+        b->commands[i] = a->commands[i];
+        a->commands[i] = tmp.commands[i];
+    }
+    for (i = 0; i < CHAR_ABILITY_SLOT_COUNT; i++) {
+        tmp.abilities[i] = b->abilities[i];
+        b->abilities[i] = a->abilities[i];
+        a->abilities[i] = tmp.abilities[i];
+    }
+    tmpGf = b->junctedGfs;
+    b->junctedGfs = a->junctedGfs;
+    a->junctedGfs = tmpGf;
+    for (i = 0; i < JUNCTION_SLOT_SIZE; i++) {
+        tmp.junctions[i] = b->junctions[i];
+        b->junctions[i] = a->junctions[i];
+        a->junctions[i] = tmp.junctions[i];
+    }
+}
+
+static s32 func_801E5CE8(s32 arg0, s32 arg1) {
+    BattleCharData data;
+    u16 hp0;
+    u16 hp1;
+    s32 newHp0;
+    s32 newHp1;
+
+    hp0 = g_gameState.chars[arg0].currentHp;
+    hp1 = g_gameState.chars[arg1].currentHp;
+    func_801E5B6C(arg0, arg1);
+    func_801F537C(arg0, &data);
+    newHp0 = data.currentHp;
+    func_801F537C(arg1, &data);
+    newHp1 = data.currentHp;
+    func_801E5B6C(arg0, arg1);
+    g_gameState.chars[arg0].currentHp = hp0;
+    g_gameState.chars[arg1].currentHp = hp1;
+    func_801F5440();
+    if (newHp1 < hp1) {
+        return arg1;
+    }
+    if (newHp0 < hp0) {
+        return arg0;
+    }
+    return INVALID_ID;
+}
+
+/** @brief Calls func_801E5B6C then func_801F5440 in sequence. */
+void func_801E5DE4(s32 a0, s32 a1) {
+    func_801E5B6C(a0, a1);
+    func_801F5440();
+}
+
+void func_801E5E0C(func_801E7584_arg0 *arg0) {
+    u8 members[PARTY_SLOT_COUNT];
+    u32 mask;
+    s32 count;
+    s32 i;
+    s32 j;
+    s32 member;
+
+    mask = 0;
+    for (i = 0; i < PARTY_SLOT_COUNT; i++) {
+        member = arg0->unk44[i];
+        g_gameState.mainData.party.partyMembers[i] = member;
+        if (member != PARTY_SLOT_EMPTY) {
+            mask |= 1 << member;
+        }
+    }
+    for (i = 0; i < PARTY_SLOT_COUNT; i++) {
+        member = g_gameState.battleParty[i];
+        if (member != PARTY_SLOT_EMPTY && !((arg0->unk28 >> member) & 1)) {
+            g_gameState.battleParty[i] = PARTY_SLOT_EMPTY;
+        }
+    }
+    mask &= ~arg0->unk28;
+    count = 0;
+    for (i = 0; i < PARTY_SLOT_COUNT; i++) {
+        member = arg0->unk44[i];
+        if (member != PARTY_SLOT_EMPTY && (mask & (1 << member))) {
+            members[count++] = member;
+        }
+    }
+    for (i = 0, j = 0; i < PARTY_SLOT_COUNT; i++) {
+        if (g_gameState.battleParty[i] == PARTY_SLOT_EMPTY) {
+            if (j == count) {
+                break;
+            }
+            g_gameState.battleParty[i] = members[j++];
+        }
+    }
+    if (D_801E9540 == 0 && arg0->unk38 == FUNC_801E7584_ARG0_UNK38_3) {
+        SetModeBit0();
+    }
+    func_801F22A8();
+}
+
+static void func_801E5F94(func_801E7584_arg0 *arg0, s32 arg1, s32 arg2) {
+    u16 inputRepeat;
+    u16 inputNew;
+    u16 *state;
+    s32 temp;
+    s32 slot;
+    s32 slot2;
+    s32 row;
+
+    inputRepeat = g_menuDisplayCfg.inputRepeat;
+    inputNew = g_menuDisplayCfg.inputNew;
+    if (D_801E9540 != 0 && func_801F1200() != 0 && arg0->unk10 != 18) {
+        arg0->unk10 = 18;
+    }
+    state = &arg0->unk10; // the match needs the state field reached through a pointer
+    switch (arg0->unk10) {
+    case 0:
+        arg0->unk4F = 0;
+        arg0->unk26 = 0;
+        *state = 1;
+        break;
+    case 1:
+        arg0->unk26 += 0x100;
+        if (arg0->unk26 >= 0x1000) {
+            *state = 2;
+        }
+        func_801E58EC(arg0, 0);
+        func_801E5800(arg0, 1);
+        break;
+    case 2:
+        if (arg0->unk41 != 0) {
+            slot = arg0->unk43 & 3;
+            row = arg0->unk43 >> 2;
+            if ((inputRepeat & PADLdown) && row <= 0) {
+                row++;
+                sendSpuCommand(1);
+            }
+            if ((inputRepeat & PADLup) && row > 0) {
+                row--;
+                sendSpuCommand(1);
+            }
+            if ((inputNew & PADLleft) && slot == 0) {
+                if (arg0->unk4F == 1 && arg0->unk50 != INVALID_ID &&
+                    ((arg0->unk2A >> arg0->unk50) & 1) && arg0->unk40 == 0) {
+                    sendSpuCommand(5);
+                } else {
+                    sendSpuCommand(1);
+                    arg0->unk41 = 0;
+                }
+            } else {
+                if ((inputRepeat & PADLleft) && slot > 0) {
+                    slot--;
+                    sendSpuCommand(1);
+                }
+                if ((inputRepeat & PADLright) && slot < 3) {
+                    slot++;
+                    sendSpuCommand(1);
+                }
+            }
+            arg0->unk43 = slot + row * 4;
+        } else {
+            slot2 = arg0->unk42;
+            if ((inputRepeat & PADLdown) && slot2 < 2) {
+                slot2++;
+                sendSpuCommand(1);
+            }
+            if ((inputRepeat & PADLup) && slot2 > 0) {
+                slot2--;
+                sendSpuCommand(1);
+            }
+            arg0->unk42 = slot2;
+            if (inputNew & PADLright) {
+                if (arg0->unk51 == 0) {
+                    sendSpuCommand(5);
+                } else if (arg0->unk4F == 1) {
+                    if (arg0->unk50 != INVALID_ID && ((arg0->unk2A >> arg0->unk50) & 1) &&
+                        arg0->unk40 == 0) {
+                        sendSpuCommand(5);
+                    } else {
+                        sendSpuCommand(1);
+                        arg0->unk41 = 1;
+                    }
+                } else {
+                    sendSpuCommand(1);
+                    arg0->unk41 = 1;
+                }
+            }
+        }
+        func_801E58EC(arg0, 0);
+        if (arg0->unk4F != 0) {
+            func_801E5800(arg0, 0);
+        }
+        func_801E5800(arg0, 1);
+        if (inputNew & PADRdown) {
+            temp = func_801E59AC(arg0);
+            if (arg0->unk40 == 1 && temp == INVALID_ID) {
+                sendSpuCommand(5);
+            } else if (arg0->unk40 == 1 && temp != INVALID_ID &&
+                       arg0->unk50 == temp && arg0->unk4F != 0) {
+                sendSpuCommand(5);
+            } else if (arg0->unk4F != 0) {
+                if (arg0->unk40 == 0) {
+                    if (func_801E5A08(arg0, arg0->unk50, temp) != 0) {
+                        sendSpuCommand(2);
+                        arg0->unk4F = 0;
+                    } else {
+                        sendSpuCommand(5);
+                    }
+                } else if (func_801E5CE8(arg0->unk50, temp) == INVALID_ID) {
+                    playSoundEffect(0x11);
+                    func_801E5DE4(arg0->unk50, temp);
+                    arg0->unk4F = 0;
+                } else {
+                    sendSpuCommand(2);
+                    *state = 15;
+                }
+            } else {
+                sendSpuCommand(2);
+                arg0->unk50 = temp;
+                arg0->unk4F = 1;
+                arg0->unk34 = arg0->unk42;
+                arg0->unk32 = arg0->unk43;
+                arg0->unk36 = arg0->unk41;
+            }
+        } else if (inputNew & PADRleft) {
+            if (func_801E59AC(arg0) != INVALID_ID) {
+                sendSpuCommand(2);
+                *state = 3;
+            } else {
+                sendSpuCommand(5);
+            }
+        } else if (inputNew & PADRup) {
+            if (arg0->unk4F == 0 && arg0->unk40 == 0) {
+                u16 mask = STATUS_KO;
+                s32 i;
+                for (i = 0; i < PARTY_SLOT_COUNT; i++) {
+                    u8 member = arg0->unk44[i];
+                    if (member == PARTY_SLOT_EMPTY) {
+                        goto refuse_party;
+                    }
+                    mask &= g_gameState.chars[member].statusFlags;
+                }
+                if (mask != 0) {
+                    goto refuse_party;
+                }
+            }
+            sendSpuCommand(3);
+            if (arg0->unk4F == 0) {
+                *state = 11;
+            } else {
+                arg0->unk4F = 0;
+                arg0->unk42 = arg0->unk34;
+                arg0->unk43 = arg0->unk32;
+                arg0->unk41 = arg0->unk36;
+            }
+        }
+        break;
+    case 3:
+        arg0->unk3C = 0;
+        *state = 3;
+        // fallthrough
+    case 4:
+        arg0->unk3A -= 0x200;
+        if (arg0->unk3A == 0) {
+            arg0->unk3A = 0;
+            func_801F537C(func_801E59AC(arg0), &D_801E9548);
+            *state = 5;
+        }
+        func_801F0948(arg0->unk26);
+        func_801E58EC(arg0, 0);
+        func_801F0948(arg0->unk3A);
+        if (arg0->unk4F != 0) {
+            func_801E5800(arg0, 0);
+        }
+        func_801E5800(arg0, 1);
+        break;
+    case 5:
+        arg0->unk3C += 0x200;
+        if (arg0->unk3C >= 0x1000) {
+            arg0->unk3C = 0x1000;
+            *state = 6;
+        }
+        func_801F0948(arg0->unk26);
+        func_801E58EC(arg0, 0);
+        break;
+    case 6:
+        *state = 7;
+        // fallthrough
+    case 7: {
+        s32 changed = 0;
+        if (inputNew & PADRup) {
+            sendSpuCommand(3);
+            changed = 1;
+        } else if (inputNew & (PADRdown | PADRleft)) {
+            sendSpuCommand(2);
+            changed = 1;
+        }
+        if (changed) {
+            *state = 8;
+        }
+        func_801F0948(arg0->unk26);
+        func_801E58EC(arg0, 0);
+        break;
+    }
+    case 8:
+        *state = 9;
+        // fallthrough
+    case 9:
+        arg0->unk3C -= 0x200;
+        if (arg0->unk3C == 0) {
+            arg0->unk3C = 0;
+            *state = 10;
+        }
+        func_801F0948(arg0->unk26);
+        func_801E58EC(arg0, 0);
+        break;
+    case 10:
+        arg0->unk3A += 0x200;
+        if (arg0->unk3A >= 0x1000) {
+            arg0->unk3A = 0x1000;
+            *state = 2;
+        }
+        func_801F0948(arg0->unk26);
+        func_801E58EC(arg0, 0);
+        func_801F0948(arg0->unk3A);
+        if (arg0->unk4F != 0) {
+            func_801E5800(arg0, 0);
+        }
+        func_801E5800(arg0, 1);
+        break;
+    case 11:
+        *state = 12;
+        func_801E58EC(arg0, 1);
+        break;
+    case 12:
+        arg0->unk40 = func_801F76E0(inputRepeat, arg0->unk38, arg0->unk40);
+        arg0->unk20 = func_801E5980(arg0->unk40 + 2);
+        func_801E58EC(arg0, 1);
+        if (inputNew & PADRdown) {
+            sendSpuCommand(2);
+            *state = 2;
+        } else if (inputNew & PADRup) {
+            sendSpuCommand(3);
+            *state = 17;
+        }
+        break;
+    case 13:
+        arg0->unk3E = 1;
+        *state = 14;
+        // fallthrough
+    case 14:
+        if (inputNew & (PADRup | PADRdown)) {
+            arg0->unk3E = 0;
+            func_801F7BEC(inputNew);
+            *state = 2;
+        }
+        break;
+    case 15:
+        arg0->unk3F = 1;
+        func_801F7148(func_801F6AFC(58), NULL, NULL, 88);
+        *state = 16;
+        // fallthrough
+    case 16:
+        arg0->unk3F = func_801F6768(inputRepeat, 2, arg0->unk3F);
+        if (inputNew & PADRdown) {
+            if (arg0->unk3F != 0) {
+                sendSpuCommand(2);
+            } else {
+                s32 id = func_801E59AC(arg0);
+                playSoundEffect(0x11);
+                func_801E5DE4(arg0->unk50, id);
+                arg0->unk4F = 0;
+            }
+            arg0->unk3F = INVALID_ID;
+            *state = 2;
+        } else {
+            func_801F6F88(arg0->unk3F);
+        }
+        break;
+    /**
+     * Only case 2 reaches this label. The original places this code after case 16,
+     * and a flag or branch inside case 2 moves it there and loses the match.
+     */
+    refuse_party:
+        sendSpuCommand(5);
+        *state = 13;
+        break;
+    case 17:
+        *state = 18;
+        // fallthrough
+    case 18:
+        arg0->unk26 -= 0x100;
+        if (arg0->unk26 <= 0) {
+            arg0->unk26 = 0;
+            if (arg0->unk38 == FUNC_801E7584_ARG0_UNK38_3) {
+                func_801E5E0C(arg0);
+                recalcPartyStats();
+            }
+            func_801F18FC(&arg0->unk0);
+            func_801F0BB0();
+            *state = 2;
+        }
+        func_801E58EC(arg0, 1);
+        break;
+    }
+    if (func_801EFFB8() == MENU_PARTY_EXCHANGE || func_801EFFB8() == MENU_JUNCTION_TUTORIAL || D_801E9540 != 0) {
+        func_801F1DB0(arg0->unk26);
+    }
+    func_801F0948(arg0->unk26);
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+/**
+ * @brief Render a text label with color and position using drawNumberMenuTint.
+ *
+ * Calls func_801F6AFC(0x12) for font, func_801F0FEC to render text,
+ * then drawNumberMenuTint to combine color/position.
+ *
+ * @param a0 Color/attribute value.
+ * @param a1 Render context pointer.
+ * @param a2 X position base.
+ * @param a3 Y position base.
+ * @param stackArg0 Width parameter.
+ * @param stackArg1 Height parameter.
+ */
+
+
+
+
+
+
+
+
+
+
+/**
+ * @brief Render party member display with position and graphics lookup.
+ *
+ * Calls func_801E5954(7) to get a graphics source, then calls func_801F4274
+ * with position parameters, the graphics result, and fixed size constants.
+ *
+ * @param a0 Unused
+ * @param a1 X position
+ * @param a2 Y position
+ */
+s32 func_801E72BC(s32 a0, s32 a1, s32 a2) {
+    u8 *result = func_801E5954(7);
+
+    return func_801F4274(a1, a2, result, 0xC0, 0x6B, 0x1000);
+}
+
+static s32 func_801E7318(func_801E7584_arg0 *arg0, s32 arg1, s32 arg2) {
+    s32 temp;
+
+    func_801F1AFC();
+    setMenuBrightness(arg0->unk26);
+    arg2 = func_801E6898(arg0, arg1, arg2, 0, 0);
+    arg2 = func_801E6948(arg0, arg1, arg2, 0, 0);
+    do {
+        if (arg0->unk3E != 0) {
+            arg2 = func_801E72BC(arg0, arg1, arg2);
+        }
+    } while (0);
+    if (arg0->unk3F != 0xFF) {
+        arg2 = func_801F6FE4(arg1, arg2, 1, 0x1000);
+    }
+    if (arg0->unk3A != 0) {
+        setMenuBrightness((arg0->unk26 * arg0->unk3A) / 4096);
+        arg2 = func_801E6AA0(arg0, arg1, arg2, 0, 0);
+        arg2 = func_801E6C68(arg0, arg1, arg2, 0, 0);
+        arg2 = func_801E6DDC(arg0, arg1, arg2, 0, 0);
+    }
+    if (arg0->unk3C != 0) {
+        temp = func_801E59AC(arg0);
+        if (temp != 0xFF) {
+            setMenuBrightness((arg0->unk3C * arg0->unk26) / 4096);
+            arg2 = func_801E71A0(arg1, arg2, 0, 0, temp);
+        }
+    }
+    func_801F1B10();
+    return arg2;
+}

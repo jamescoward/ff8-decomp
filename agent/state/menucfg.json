@@ -10,14 +10,23 @@
   "updated": "2026-12-18"
  },
  "asm/ovl/menucfg/nonmatchings/menucfg/func_801E625C": {
-  "attempts": 1,
+  "attempts": 2,
   "best_diff": 0,
-  "model": "deepseek-v4.1-flash",
-  "notes": [
-   "none"
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": 0,
+    "date": "2026-12-19",
+    "status": "matched"
+   }
   ],
-  "status": "stuck",
-  "updated": "2026-12-18"
+  "model": "fable",
+  "notes": [
+   "none",
+   "Draws a horizontal bar at (arg2, arg3): icon 0x44 (`ICON_BAR_FRAME`) through `drawIcon`, a packet that turns the texture window off, a fill sprite 8 high and `arg4 * 96 / 4096` wide (at least 1) at (x + 8, y + 3), and a 96x16 track sprite at (x + 8, y); it returns the packet cursor after the three packets. When arg5 is 0 the menu tint is halved per channel and the fill uses CLUT row 2 instead of row 8. Its only caller is `func_801E698C` in the same file."
+  ],
+  "status": "matched",
+  "updated": "2026-12-19"
  },
  "asm/ovl/menucfg/nonmatchings/menucfg/func_801E6438": {
   "attempts": 2,

@@ -70,12 +70,18 @@ extern u8              D_800DD690[8];
 extern s32             D_800DD698;
 extern s32             D_800DD69C;
 extern s32             D_800C971C;
+extern s32 D_800C5D84;
 extern u8 D_800C5D88[2];
 extern u8 D_800C5D8A[2];
 extern u8 D_800C5D8C[2];
 extern s32 D_800C5D90;
 extern s32 D_800C5D94;
 extern s32 D_800C5D98;
+extern s32 D_800DBFA4;
+extern s32 D_800DBFA8;
+extern u8 D_800DCB78[];
+extern u8 D_800DCC78[];
+extern u8 D_800DCCF8[];
 
 /* Per-scene angle bias applied to a placed sprite fan. */
 extern s32 func_800BC5E0(s32 ctx);
@@ -85,7 +91,7 @@ extern u8 *func_800BC974(u8 *buf, s32 id);
 extern u8 *func_800BCE74(u8 *buf, s32 statId);
 extern s32 func_800B00D8(u32 a);
 
-extern void func_800BB150(Slot *slot);
+extern s32 func_800BB150(Slot *slot);
 extern void func_800BB4E8(void);
 extern void func_800BBD74(SlotEntry *src, s32 visRange);
 extern void func_800BBF0C(SlotEntry *src);

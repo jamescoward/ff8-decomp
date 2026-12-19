@@ -118,7 +118,7 @@ static s32 func_801E6EB0(s32, s32, s32, s32, s32);
 static s32 func_801E6F60(ShopMenuState*, s32, s32, s32, s32);
 static s32 func_801E6FD8(s32, s32, s32, s32, s32);
 static s32 func_801E722C(ShopMenuState*, s32, s32, s32, s32);
-static s32 func_801E7374(ShopMenuState*, s32, s32, s32, s32);
+static void *func_801E7374(ShopMenuState*, void *, void *, s32, s32);
 static s32 func_801E7508(ShopMenuState*, s32, s32, s32, s32);
 static s32 func_801E7628(ShopMenuState*, s32, s32, s32, s32);
 static void func_801E791C(u8*, s32, s32, s32, s32);
@@ -1321,7 +1321,7 @@ static s32 func_801E722C(ShopMenuState *s, s32 arg1, s32 arg2, s32 arg3, s32 arg
  * @param arg4 Y position for the display configuration.
  * @return The updated value of the second callback parameter.
  */
-static s32 func_801E7374(ShopMenuState *s, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
+static void *func_801E7374(ShopMenuState *s, void *arg1, void *arg2, s32 arg3, s32 arg4) {
     g_menuDisplayCfg.iconType = ICON_ITEM;
     g_menuDisplayCfg.iconSubType = 0;
     g_menuDisplayCfg.windowBackgroundRect.x = arg3;

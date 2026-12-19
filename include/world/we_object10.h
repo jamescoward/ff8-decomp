@@ -48,6 +48,8 @@ extern void func_800BF20C(CmdDesc *p, s32 kind, s32 arg);
 extern void func_800BF2E8(GlyphHeader *p, s32 *ot, WorldPrimBank *pools);
 
 extern s32 func_800BD754(s32 target);
+extern s32 func_800BD7A4(s32 arg0, s32 arg1);
+extern s32 func_800BED90(s32 *arg0, s32 *arg1);
 extern void func_800BE9F8(s32 arg);
 extern s32 func_800BEB84(s32 idx);
 extern void func_800BEECC(void);

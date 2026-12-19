@@ -694,6 +694,10 @@ typedef struct {
     /* 0x1C */ s32 unk1C;
 } KeyframeNode;                      /* 0x20 bytes */
 
+// Sentinel values of KeyframeNode.time
+#define KEYFRAME_NODE_TIME_NEG1 (-1)
+#define KEYFRAME_NODE_TIME_NEG2 (-2)
+
 // Values of KeyframeNode.unk2
 #define KEYFRAME_NODE_UNK2_0 0
 #define KEYFRAME_NODE_UNK2_4 4
@@ -847,7 +851,7 @@ typedef struct {
             u8 pad6F;
         } bytes;
     } unk6C;         /**< Flags word; see SLOT_FLAG_CMD_MIRROR. */
-    /* 0x70 */ u8 pad70[0x4];
+    /* 0x70 */ u32 unk70;
     /* 0x74 */ u32 flags[2];      /**< 64-bit flag set (low/high). */
     /* 0x7C */ u8 bytes[2];       /**< Action bytes selectable by 0xFF2E. */
     /* 0x7E */ u8 pad7E[2];

@@ -1,0 +1,197 @@
+diff --git a/include/gamestate.h b/include/gamestate.h
+index 3b601f3..f0e19e6 100644
+--- a/include/gamestate.h
++++ b/include/gamestate.h
+@@ -383,6 +383,7 @@ typedef struct {
+ } SaveMainData; /* 0x244 = 580 bytes */
+ 
+ #define FIELD_D20_FLAG_1 0x01
++#define FIELD_D20_FLAG_2 0x02
+ 
+ typedef struct {
+     /* 0x00 */ u16 gameMode;
+diff --git a/src/battle/bc_object21.c b/src/battle/bc_object21.c
+index 19b81fa..3f19228 100644
+--- a/src/battle/bc_object21.c
++++ b/src/battle/bc_object21.c
+@@ -229,14 +229,23 @@ typedef struct {
+     /** 0x00 */ s16 unk0;
+     /** 0x02 */ u16 unk2;
+     /** 0x04 */ u16 unk4[FUNC_800DE004_UNK4_COUNT];
+-    /** 0x14 */ u8 pad14[4];
++    /** 0x14 */ s16 unk14;
++    /** 0x16 */ u8 pad16[2];
+     /** 0x18 */ u8 unk18;
+     /** 0x19 */ u8 unk19;
+     /** 0x1A */ u8 unk1A[FUNC_800DE004_UNK1A_COUNT];
+-    /** 0x1D */ u8 pad1D[3];
++    /** 0x1D */ u8 unk1D[FUNC_800DE004_UNK1A_COUNT];
+     /** 0x20 */ u8 unk20[3][5];
++    /** 0x2F */ u8 unk2F;
+ } func_800DE004_arg0;
+ 
++typedef struct {
++    /** 0x00 */ u8 pad00[0x1E];
++    /** 0x1E */ u16 unk1E;
++    /** 0x20 */ u8 pad20;
++    /** 0x21 */ u8 unk21;
++} func_800DE0C0_scratch;
++
+ typedef struct {
+     /** 0x00 */ u8 pad00[0x34];
+     /** 0x34 */ s16 unk34;
+@@ -772,7 +781,154 @@ static s32 func_800DE004(func_800DE004_arg0 *arg0) {
+     return result;
+ }
+ 
++#ifdef NON_MATCHING
++void func_800DE0C0(void) {
++    func_800DE004_arg0 *work;
++    func_800DE0C0_scratch *spad;
++    u8 candidates[8];
++    s32 result;
++    s32 count;
++    s32 i;
++    s32 flagged;
++    u8 state;
++    u8 sequence;
++
++    spad = (func_800DE0C0_scratch *)getScratchAddr(0xE4);
++    work = (func_800DE004_arg0 *)D_80103340;
++    result = -1;
++    if (spad->unk21 != 0) {
++        work->unk2F = 4;
++    } else if (work->unk2F != 0) {
++        work->unk2F--;
++    }
++    state = work->unk19;
++    while (1) {
++        switch (state) {
++        case 0:
++            if (spad->unk21 != 0) {
++                work->unk19 = 1;
++            }
++            return;
++        case 1:
++            work->unk2 = 0x400;
++            work->unk19 = 2;
++            return;
++        case 2:
++            work->unk2 += 0x400;
++            if (work->unk2 >= 0x1000) {
++                work->unk2 = 0x1000;
++                work->unk19 = 3;
++            }
++            return;
++        case 3:
++            work->unk14 = 0x78;
++            work->unk19 = 4;
++            // fallthrough
++        case 4:
++            if (work->unk2F != 0) {
++                work->unk0--;
++                if (work->unk0 <= 0) {
++                    state = 7;
++                    continue;
++                }
++                work->unk14--;
++            }
++            if (work->unk14 == 0x1E) {
++                if (g_gameState.mainData.fieldD20 & FIELD_D20_FLAG_2) {
++                    state = 5;
++                    continue;
++                }
++                func_800DDF98((func_800DDF98_arg0 *)work);
++                result = func_800DE004(work);
++            } else {
++                result = -1;
++                if (!(g_gameState.mainData.fieldD20 & FIELD_D20_FLAG_2)) {
++                    func_800DDF98((func_800DDF98_arg0 *)work);
++                    result = func_800DE004(work);
++                }
++            }
++            if (result < 0) {
++                return;
++            }
++            state = 6;
++            continue;
++        case 5:
++            count = 0;
++            for (i = 0; i < FUNC_800DE004_UNK1A_COUNT; i++) {
++                if (!(work->unk1A[i] & FUNC_800DE004_UNK1A_FLAG_80)) {
++                    candidates[count] = i;
++                    count++;
++                }
++            }
++            result = 0;
++            if (count != 0) {
++                result = func_800CEBF8() / (0x8000 / count);
++                result = candidates[result];
++            }
++            sendSpuCommand(4);
++            flagged = work->unk1A[result] & FUNC_800DE004_UNK1A_FLAG_40;
++            sequence = work->unk1D[result];
++            func_800A6574(sequence);
++            if (flagged != 0) {
++                state = 10;
++            } else {
++                state = 8;
++            }
++            continue;
++        case 6:
++            sendSpuCommand(4);
++            if (result == 0xFF) {
++                sequence = 0xFF;
++                flagged = 1;
++            } else {
++                flagged = work->unk1A[result] & FUNC_800DE004_UNK1A_FLAG_40;
++                sequence = work->unk1D[result];
++            }
++            func_800A6574(sequence);
++            if (flagged != 0) {
++                state = 10;
++            } else {
++                state = 8;
++            }
++            continue;
++        case 7:
++            sendSpuCommand(5);
++            func_800A6574(0xFF);
++            state = 10;
++            continue;
++        case 8:
++            work->unk2 = 0;
++            work->unk19 = 9;
++            return;
++        case 10:
++            work->unk19 = 0xB;
++            func_800D5DD8(7);
++            func_800D5D84(6);
++            return;
++        case 11:
++            work->unk2 = 0;
++            if (spad->unk21 != 0) {
++                work->unk14 = 0x18;
++                work->unk19 = 0xC;
++            }
++            return;
++        case 12:
++            work->unk14--;
++            if (work->unk14 < 0 && spad->unk21 != 0) {
++                spad->unk1E &= ~FUNC_800DEAA4_FLAG_1E_800;
++                func_800D5C28(6, NULL, NULL, NULL);
++                func_800DD274(0);
++                func_800DD280(0);
++            }
++            return;
++        default:
++            return;
++        }
++    }
++}
++#else
+ INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object21", func_800DE0C0);
++#endif
+ 
+ #ifdef NON_MATCHING
+ POLY_FT4 *func_800DE410(u32 *arg0, POLY_FT4 *arg1, s32 arg2, s32 arg3) {

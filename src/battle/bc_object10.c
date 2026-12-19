@@ -16,10 +16,6 @@
 #include "battle/bc_object16.h"
 #include "battle/bc_object17.h"
 
-typedef struct func_800B9BF8_block {
-    /** 0x00 */ u8 unk0[0x10000];
-} func_800B9BF8_block;
-
 /**
  * The match needs the word and byte loads of this field, so the bit numbers in the
  * FUNC_800B7C48_ENTRY_UNK0_* defines count from bit 0 of the whole word.
@@ -188,7 +184,6 @@ extern u16 D_800F0854;
 extern u16 D_800F0856;
 extern u8 D_800F0858;
 extern u16 D_800F0868[];
-extern func_800B9BF8_block D_80170000[];
 extern func_800B9BF8_data D_801E8000[];
 extern func_800B2A84_List D_800F0278;
 extern u8 D_800EF7F8[];
