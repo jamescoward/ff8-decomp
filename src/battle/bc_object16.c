@@ -1759,7 +1759,36 @@ s32 func_800CE918(func_800CE918_arg0 *arg0) {
     return ((s16)newFrame > 26) << 1;
 }
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object16", func_800CEA7C);
+s32 func_800CEA7C(func_800CE918_arg0 *arg0) {
+    BattleEffectSlot *slot;
+    ParticleEntry *entry;
+    u16 newFrame;
+    s32 count;
+    s32 id;
+    s32 offset;
+
+    if (D_800EEC5C & BATTLE_STATE_UNK001) {
+        return 0;
+    }
+    slot = arg0->unk20;
+    if ((s16)arg0->frame == 0) {
+        func_800C6DEC(slot, &arg0->unk10);
+        func_800C4920(19, 0, &arg0->unk10);
+        func_800C4920(20, 0, &arg0->unk10);
+    }
+    if ((u16)(arg0->frame - 1) < 25) {
+        count = slot->unk060.mesh->skeleton->count;
+        entry = func_800B2A84(D_800FB408, func_800CE82C);
+        entry->frame = 0;
+        id = rand() % count;
+        offset = rand() % 4096;
+        func_800B3960(slot, id, offset, &entry->unk10.sv);
+        entry->unk18.s.sizeX = (rand() % 1152 + 2560) * 2;
+    }
+    newFrame = arg0->frame + 1;
+    arg0->frame = newFrame;
+    return ((s16)newFrame > 26) << 1;
+}
 
 /**
  * @brief Empty routine — present in the original build and still called by the
