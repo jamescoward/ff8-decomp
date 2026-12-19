@@ -41,7 +41,6 @@ extern u8 D_80103190[];
 extern u8 D_80103191[];
 void func_800DE0C0(void);
 TSPRT *func_800DE6FC(u32 *arg0, TSPRT *arg1);
-void func_800DE8EC(u8 *arg0, s32 arg1);
 TSPRT *func_800DF4E4(u32 *arg0, TSPRT *arg1);
 void func_800DF718(void);
 void func_800DF9A4(void);
@@ -219,6 +218,8 @@ typedef struct {
 #define FUNC_800DE004_UNK1A_FLAG_80 0x80
 #define FUNC_800DE004_UNK4_COUNT 8
 #define FUNC_800DE004_BUTTON_COUNT 5
+#define FUNC_800DE004_UNK20_UNK7 7
+#define FUNC_800DE004_UNK20_UNK80 0x80
 #define DUEL_BUTTON_FLAG_100 0x100
 #define DUEL_BUTTON_FLAG_200 0x200
 #define DUEL_BUTTON_FLAG_400 0x400
@@ -229,12 +230,16 @@ typedef struct {
     /** 0x00 */ s16 unk0;
     /** 0x02 */ u16 unk2;
     /** 0x04 */ u16 unk4[FUNC_800DE004_UNK4_COUNT];
-    /** 0x14 */ u8 pad14[4];
+    /** 0x14 */ u8 pad14[2];
+    /** 0x16 */ u8 unk16;
+    /** 0x17 */ u8 pad17;
     /** 0x18 */ u8 unk18;
     /** 0x19 */ u8 unk19;
     /** 0x1A */ u8 unk1A[FUNC_800DE004_UNK1A_COUNT];
-    /** 0x1D */ u8 pad1D[3];
-    /** 0x20 */ u8 unk20[3][5];
+    /** 0x1D */ u8 unk1D[FUNC_800DE004_UNK1A_COUNT];
+    /** 0x20 */ u8 unk20[FUNC_800DE004_UNK1A_COUNT][FUNC_800DE004_BUTTON_COUNT];
+    /** 0x2F */ u8 pad2F;
+    /** 0x30 */ u8 unk30;
 } func_800DE004_arg0;
 
 typedef struct {
@@ -323,6 +328,7 @@ typedef struct {
 static void func_800DDF98(func_800DDF98_arg0 *arg0);
 static TILE *func_800DD80C(u32 *arg0, TILE *arg1, u16 *arg2);
 static s32 func_800DE004(func_800DE004_arg0 *arg0);
+void func_800DE8EC(func_800DE004_arg0 *arg0, s32 arg1);
 static TSPRT *func_800DE550(u32 *arg0, u32 *arg1, TSPRT *arg2, s32 arg3);
 static void func_800E0458(void);
 // Kept external because the asm definition is not visible to the C compiler; a static declaration warns.
@@ -927,7 +933,77 @@ TSPRT *func_800DE6FC(u32 *arg0, TSPRT *arg1) {
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object21", func_800DE6FC);
 #endif
 
+#ifdef NON_MATCHING
+static inline s32 func_800DE8EC_unk(s32 arg0, s32 arg1) {
+    s32 i;
+
+    for (i = 0; i < 32; i++) {
+        if (arg0 & (1 << i)) {
+            if (arg1 == 0) {
+                return i;
+            }
+            arg1--;
+        }
+    }
+    return 0;
+}
+
+void func_800DE8EC(func_800DE004_arg0 *arg0, s32 arg1) {
+    DuelEntry *duels;
+    DuelEntry *duel;
+    DuelSequence *sequences;
+    u8 *nextSequence;
+    u16 *buttons;
+    s32 learned;
+    s32 next;
+    s32 id;
+    s32 flag;
+    s32 button;
+    s32 icon;
+    s32 value;
+    s32 i;
+    s32 j;
+
+    learned = g_gameState.mainData.limitBreaks.zellLimits;
+    duels = g_kernel.duel;
+    sequences = g_kernel.duelParams;
+    nextSequence = sequences[arg1].nextSequence;
+    for (i = 0; i < FUNC_800DE004_UNK1A_COUNT; i++) {
+        next = *nextSequence++;
+        id = sequences[next].startMove;
+        arg0->unk1D[i] = next;
+        duel = &duels[id];
+        buttons = duel->buttons;
+        flag = *buttons & DUEL_BUTTON_FLAG_100;
+        for (j = 0; j < FUNC_800DE004_BUTTON_COUNT; j++) {
+            button = *buttons++;
+            if (button != DUEL_BUTTON_UNK_FFFF) {
+                icon = func_800DE8EC_unk(button & 0xF0FF, 0) - FUNC_800DE004_UNK20_UNK80;
+            } else {
+                icon = FUNC_800DE004_UNK20_UNK7;
+            }
+            arg0->unk20[i][j] = icon;
+        }
+        value = id;
+        if (flag) {
+            value |= FUNC_800DE004_UNK1A_FLAG_40;
+        }
+        if (!((learned >> id) & 1)) {
+            value |= FUNC_800DE004_UNK1A_FLAG_80;
+        }
+        arg0->unk1A[i] = value;
+    }
+    arg0->unk18 = 0;
+    for (i = 0; i < FUNC_800DE004_UNK4_COUNT; i++) {
+        arg0->unk4[i] = 0;
+    }
+    arg0->unk19 = 0;
+    arg0->unk16 = arg1;
+    arg0->unk30 = 1;
+}
+#else
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object21", func_800DE8EC);
+#endif
 
 /**
  * @brief Process entity data inside a critical section.
@@ -937,7 +1013,7 @@ INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object21", func_800DE8EC);
  * @param a0 Entity parameter passed to func_800DE8EC.
  */
 void func_800DEA58(s32 a0) {
-    u8 *base = D_80103340;
+    func_800DE004_arg0 *base = (func_800DE004_arg0 *)D_80103340;
     EnterCriticalSection();
     func_800DE8EC(base, a0);
     ExitCriticalSection();
@@ -947,7 +1023,7 @@ void func_800DEAA4(s32 arg0, s32 arg1) {
     func_800DEAA4_work *work = (func_800DEAA4_work *)D_80103340;
     func_800DEAA4_scratch *spad;
 
-    func_800DE8EC(D_80103340, arg0);
+    func_800DE8EC((func_800DE004_arg0 *)D_80103340, arg0);
     work->unk0 = arg1 * 4;
     spad = (func_800DEAA4_scratch *)getScratchAddr(0xE4);
     spad->unk1E |= FUNC_800DEAA4_FLAG_1E_800;
