@@ -16,6 +16,10 @@
 
 #define D_801E9604_END 0xFF
 #define SHOT_COUNT 8
+#define FUNC_801E6B84_ROW_COUNT 16
+#define FUNC_801E6B84_WINDOW_W 336
+#define FUNC_801E6B84_WINDOW_H 119
+#define FUNC_801E6B84_ICON_TYPE 80
 
 typedef struct {
     u8 pad00[0x2E];
@@ -30,6 +34,9 @@ void func_801E5D28(func_801E6254_arg0 *arg0, s32 arg1, s32 arg2, s32 arg3);
 static void func_801E61B0(func_801E6254_arg0 *arg0, s32 arg1, s32 arg2);
 static void func_801E6254(func_801E6254_arg0 *arg0);
 static s32 func_801E811C(void *arg0, void *arg1, s32 arg2, s32 arg3);
+// Only this file calls this. Declared static, it would warn as used but never defined.
+void *func_801E69E4(func_801E6254_arg0 *arg0, void *arg1, void *arg2, s32 arg3, s32 arg4, s32 arg5);
+static void *func_801E6B84(func_801E6254_arg0 *arg0, void *arg1, void *arg2, s32 arg3, s32 arg4, s32 arg5);
 
 /** @brief Look up value from D_801FA3C8 table by dividing input by 64. */
 s32 func_801E5800(s32 a0) {
@@ -163,7 +170,22 @@ void * func_801E6994(s32 a0, s32 a1, s16 a2, s16 a3) {
 
 INCLUDE_ASM("asm/ovl/menusts/nonmatchings/menusts", func_801E69E4);
 
-INCLUDE_ASM("asm/ovl/menusts/nonmatchings/menusts", func_801E6B84);
+static void *func_801E6B84(func_801E6254_arg0 *arg0, void *arg1, void *arg2, s32 arg3, s32 arg4, s32 arg5) {
+    MenuDisplayConfig *cfg = &g_menuDisplayCfg;
+    s32 x = arg3 + 26;
+    s32 i;
+
+    for (i = 0; i < FUNC_801E6B84_ROW_COUNT; i++) {
+        arg2 = func_801E69E4(arg0, arg1, arg2, x, arg4 + 9, i);
+    }
+    cfg->iconType = FUNC_801E6B84_ICON_TYPE;
+    cfg->windowBackgroundRect.w = FUNC_801E6B84_WINDOW_W;
+    cfg->iconSubType = 0;
+    cfg->windowBackgroundRect.x = arg3;
+    cfg->windowBackgroundRect.y = arg4;
+    cfg->windowBackgroundRect.h = FUNC_801E6B84_WINDOW_H;
+    return DrawMenuWindow(arg1, arg2, arg5, g_menuTint[MENU_TINT_NORMAL]);
+}
 
 INCLUDE_ASM("asm/ovl/menusts/nonmatchings/menusts", func_801E6C68);
 
