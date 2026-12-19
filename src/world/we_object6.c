@@ -9,6 +9,7 @@
 #include "psxsdk/inline_c.h"
 #include "world/we_object1.h"
 #include "world/we_object4.h"
+#include "world/we_object11.h"
 
 #define SCRIPT_OP_FF01 0xFF01
 #define SCRIPT_OP_FF02 0xFF02
@@ -82,6 +83,10 @@
 #define FUNC_800AE31C_ACTOR_COUNT 2
 #define FUNC_800AE31C_MODE_NONE 0xFF
 
+#define FUNC_800B04CC_TYPE_LIMIT 6
+#define FUNC_800B04CC_UNK11_4_VX 0x312
+#define FUNC_800B04CC_SCR_Y_OFFSET 0x92
+
 #define FUNC_800AF28C_SLOT_DIST_SQ_MAX (3000 * 3000)
 #define FUNC_800AF28C_SLOT_ANGLE_MAX 0x200
 #define FUNC_800AF28C_AXIS_LIMIT 46
@@ -135,6 +140,7 @@ typedef union {
 } func_800AF28C_buf;
 
 extern SlotEntry D_800C5B5C[];
+void func_800B0EAC(s8 arg0, MATRIX *arg1, SVECTOR *arg2, SVECTOR *arg3, WorldPrimBank *arg4);
 #define D_800D243F_FLAG_40 0x40
 extern u8 D_800D243F[]; // func_800AE518's match needs an array here, not a single u8.
 
@@ -1421,7 +1427,214 @@ s32 func_800B01A0(s16 arg0, s16 arg1, VECTOR *arg2, SVECTOR *arg3, s8 *arg4, s16
     return status;
 }
 
+#ifdef NON_MATCHING
+void func_800B04CC(SVECTOR *ang, MATRIX *m, u8 *flags, u8 *v) {
+    SVECTOR rot;
+    SVECTOR scr;
+    VECTOR pos;
+    s16 viewY;
+    s16 viewX;
+    s32 i;
+    s32 j;
+    s32 k;
+    s32 idx;
+    s32 code;
+    s32 marker;
+    s32 mode;
+    s32 type;
+    SlotEntry *slot;
+    SlotEntry *slot2;
+    TrackEntry *track;
+    ActorRecord *actor;
+
+    viewX = func_800A5DC8(D_800D23C0.x, D_800D23C0.y);
+    SetRotMatrix(m);
+    SetTransMatrix(m);
+    viewY = func_800A5DC8(D_800C9868.vx, D_800C9868.vy);
+
+    for (i = 0; i < D_800C5B50; i++) {
+        slot = &D_800DBFB8[i];
+        idx = slot->lookupIdx;
+        code = func_800B00D8(slot->marker);
+        marker = slot->marker;
+        slot->unk13 = -1;
+        slot->unk24 = -1;
+        if ((code >= VEHICLE_ON_FOOT && code <= VEHICLE_UNK09) || code == VEHICLE_UNK80) {
+            if (((D_800C4D38 >= VEHICLE_ON_FOOT && D_800C4D38 <= VEHICLE_UNK09) || D_800C4D38 == VEHICLE_UNK80) && D_800C4DC8 != 0) {
+                D_800DDB00[idx]->unk60 = 1;
+                continue;
+            }
+            if (!(D_800C4D38 >= VEHICLE_ON_FOOT && D_800C4D38 <= VEHICLE_UNK09) && D_800C4D38 != VEHICLE_UNK80 && D_800C4D38 != VEHICLE_CHOCOBO) {
+                D_800DDB00[idx]->unk60 = 1;
+                continue;
+            }
+        }
+        if (code == VEHICLE_CHOCOBO && D_800C4D38 != code && D_800C5BFC == 0) {
+            D_800DDB00[idx]->unk60 = 1;
+            continue;
+        }
+        if (marker == SLOT_MARKER_UNK2) {
+            type = D_800C4D68->type;
+            if (type < FUNC_800B04CC_TYPE_LIMIT) {
+                D_800DDB00[idx]->unk60 = 1;
+                continue;
+            }
+            if (D_800D23D8[0] == D_800D23D8_STATE_7 && (D_800C5BFC == 0 || D_800C5BFC == D_800C5BFC_STATE_5)) {
+                D_800DDB00[idx]->unk60 = 1;
+                continue;
+            }
+        }
+        if (marker == SLOT_MARKER_UNK3) {
+            mode = D_800C5BFC;
+            if (mode == D_800C5BFC_STATE_4 && D_800DCABA == -1) {
+                D_800DDB00[idx]->unk60 = 1;
+                continue;
+            }
+            if (mode == D_800C5BFC_STATE_5) {
+                D_800DDB00[idx]->unk60 = 1;
+                continue;
+            }
+            if (D_800DC9B8[D_800DCAB9].unkE != 0) {
+                D_800DDB00[idx]->unk60 = 1;
+                continue;
+            }
+        }
+        if (flags[0] == 1 && i == D_800C5C18) {
+            continue;
+        }
+        if (slot->unk11 == SLOT_ENTRY_UNK11_1) {
+            slot->vec.vz = D_800D23D0 << 4;
+        } else if (marker == SLOT_MARKER_UNK5D) {
+            slot->vec.vy = D_800D23D0 << 3;
+        } else if (marker == SLOT_MARKER_UNK60) {
+            slot->vec.vy = -D_800D23D0 << 1;
+        } else if (slot->unk11 == SLOT_ENTRY_UNK11_2) {
+            slot->vec.vy = D_800D23D0 << 3;
+        } else if (slot->unk11 == SLOT_ENTRY_UNK11_3) {
+            slot->vec.vy += D_800D23D0 << 3;
+        } else if (slot->unk11 == SLOT_ENTRY_UNK11_4) {
+            slot->vec.vx = FUNC_800B04CC_UNK11_4_VX;
+            slot->vec.vz = D_800D23D0 << 3;
+        }
+        rot = slot->vec;
+        rot.vy += func_800BC5E0(marker);
+        if (D_800C5C28 == i) {
+            rot.vz = func_800BC218(marker, &slot->position, &rot);
+            if ((D_800C4D38 >= VEHICLE_CAR && D_800C4D38 <= VEHICLE_UNK28) || D_800C4D38 == VEHICLE_UNK84) {
+                rot.vz += func_800BDA08();
+            }
+        }
+        if (idx >= 0) {
+            slot->unk24 = func_800B01A0(viewY, viewX, &slot->position, &slot->unk1C, &slot->unk13, NULL);
+            if (slot->unk24 == 0) {
+                D_800DDB00[idx]->unk60 = 1;
+                continue;
+            }
+            D_800DDB00[idx]->unk60 = 0;
+            if ((code >= VEHICLE_ON_FOOT && code <= VEHICLE_UNK09) || code == VEHICLE_UNK80) {
+                type = D_800C4D64->type;
+                if (type < FUNC_800B04CC_TYPE_LIMIT) {
+                    D_800DDB00[idx]->unk60 = 1;
+                    continue;
+                }
+            }
+            if ((code >= VEHICLE_ON_FOOT && code <= VEHICLE_UNK09) || code == VEHICLE_UNK80) {
+                D_800C4D54 = func_800B454C(marker, idx);
+            } else if (marker == SLOT_MARKER_UNK2) {
+                D_800C5C38 = func_800B454C(SLOT_MARKER_UNK2, idx);
+            } else if (marker == SLOT_MARKER_UNK3) {
+                D_800C5C3C = func_800B454C(SLOT_MARKER_UNK3, idx);
+            } else if (marker == SLOT_MARKER_UNK1) {
+                D_800C5C40 = func_800B454C(SLOT_MARKER_UNK1, idx);
+            }
+            if (code == VEHICLE_RAGNAROK) {
+                scr = slot->unk1C;
+                scr.vy -= FUNC_800B04CC_SCR_Y_OFFSET;
+                func_800C0084(idx, &scr, 0);
+            } else {
+                func_800C0084(idx, &slot->unk1C, 0);
+            }
+            func_800C0154(idx, &rot, 0);
+            func_800C239C(idx, 0x10, &D_800DB0DC, 0);
+            if (!((code >= VEHICLE_ON_FOOT && code <= VEHICLE_UNK09) || code == VEHICLE_UNK80 || (code >= VEHICLE_CAR && code <= VEHICLE_UNK28) || code == VEHICLE_UNK84 || marker == SLOT_MARKER_UNK1)) {
+                if (code != VEHICLE_CHOCOBO || D_800C5BFC != 4) {
+                    if (marker != SLOT_MARKER_UNK3 && marker != SLOT_MARKER_UNK40) {
+                        continue;
+                    }
+                }
+            }
+            func_800B6968(code, slot);
+        } else {
+            slot->unk24 = func_800B01A0(viewY, viewX, &slot->position, &slot->unk1C, &slot->unk13, NULL);
+            if (slot->unk24 == 0) {
+                continue;
+            }
+            if (marker == SLOT_MARKER_UNK41 && slot->position.vy > 0x40) {
+                continue;
+            }
+            if (marker == SLOT_MARKER_UNK5E) {
+                if (D_800C4D98 == 0 || D_800C4D98 == 4 || D_800C4D98 == 1) {
+                    continue;
+                }
+            }
+            func_800B0EAC(marker - SLOT_MARKER_UNK40, m, &slot->unk1C, &rot, D_800C9720);
+            if (!((code >= VEHICLE_ON_FOOT && code <= VEHICLE_UNK09) || code == VEHICLE_UNK80 || (code >= VEHICLE_CAR && code <= VEHICLE_UNK28) || code == VEHICLE_UNK84 || marker == SLOT_MARKER_UNK1)) {
+                if (marker != SLOT_MARKER_UNK3 && marker != SLOT_MARKER_UNK40) {
+                    continue;
+                }
+            }
+            func_800B6968(code, slot);
+        }
+    }
+
+    for (i = 0; i < D_800C5B58; i++) {
+        slot2 = &D_800C5B5C[i];
+        slot2->unk13 = -1;
+        slot2->unk24 = -1;
+        slot2->unk24 = func_800B01A0(viewY, viewX, &slot2->position, &slot2->unk1C, &slot2->unk13, NULL);
+        if (slot2->unk24 != 0) {
+            if (slot2->unk11 == SLOT_ENTRY_UNK11_1) {
+                slot2->vec.vz = D_800D23D0 << 4;
+            } else if (slot2->unk11 == SLOT_ENTRY_UNK11_2) {
+                slot2->vec.vy = D_800D23D0 << 3;
+            }
+            func_800B0EAC(slot2->marker - SLOT_MARKER_UNK40, m, &slot2->unk1C, &slot2->vec, D_800C9720);
+        }
+    }
+
+    for (j = 0, actor = D_800DD6A8; flags[j + 2] != FUNC_800AE31C_MODE_NONE && j < FUNC_800AE31C_ACTOR_COUNT; j++, actor++) {
+        track = actor->unk18;
+        for (i = 0; i < actor->unk02; i++, track++) {
+            if (track->targetIdx != 0 && track->status == 1) {
+                if (flags[0] == 1) {
+                    func_800B0EAC(func_800B0010(D_800C4D38) - SLOT_MARKER_UNK40, m, &track->screen, &track->unk18.sv, D_800C9720);
+                } else {
+                    k = 0;
+                    if (i != 0) {
+                        k = i != 4;
+                    }
+                    func_800B0EAC(D_800C5984[flags[j + 2]].unk0[k] - SLOT_MARKER_UNK40, m, &track->screen, &track->unk18.sv, D_800C9720);
+                }
+            }
+        }
+    }
+
+    func_800BFCC0(D_800D244C->primList, m);
+    pos.vx = D_800C9868.vx;
+    pos.vy = D_800C97F4;
+    pos.vz = -D_800C9868.vy;
+    func_800B01A0(viewY, viewX, &pos, &scr, NULL, NULL);
+    SetRotMatrix(m);
+    SetTransMatrix(m);
+    gte_ldv0(&scr);
+    gte_rtps();
+    gte_stsxy(&D_800DD6A0);
+    gte_stsz(&D_800C9FD4);
+    D_800C9FD4 = (D_800C9FD4 >> 2) - 0x80;
+}
+#else
 INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object6", func_800B04CC);
+#endif
 
 INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object6", func_800B0EAC);
 

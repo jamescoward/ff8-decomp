@@ -7,6 +7,8 @@
 #include "world/we_object10.h"
 
 extern s32 D_800C5C34;
+extern DVECTOR D_800DD6A0;
+extern s32 D_800C9FD4;
 
 extern void func_800ACC68(MATRIX *outMat, SVECTOR *angles, SVECTOR *rotBuf,
                           SVECTOR *offset);

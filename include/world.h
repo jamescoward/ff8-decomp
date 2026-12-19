@@ -141,7 +141,7 @@ typedef struct {
 typedef struct {
     /* 0x00 */ VECTOR position;     /**< Slot world position (vx/vy/vz; vy compared to world camera angle). */
     /* 0x10 */ s8 marker;           /**< Scan terminator / type byte. */
-    /* 0x11 */ u8 pad11;
+    /* 0x11 */ s8 unk11;
     /* 0x12 */ s8 lookupIdx;        /**< Index into D_800DDB00 when >= 0. */
     /* 0x13 */ s8 unk13;
     /* 0x14 */ SVECTOR vec;         /**< First 8 bytes of the tail — vy/vz used by func_800BDxxx perturb-and-emit helpers. */
@@ -151,12 +151,22 @@ typedef struct {
 } SlotEntry; /* 0x28 = 40 bytes */
 
 /* Placeholder names for SlotEntry.marker values. */
+#define SLOT_MARKER_UNK1 0x1
 #define SLOT_MARKER_UNK2 0x2
 #define SLOT_MARKER_UNK3 0x3
 #define SLOT_MARKER_UNK40 0x40
+#define SLOT_MARKER_UNK41 0x41
 #define SLOT_MARKER_UNK4F 0x4F
 #define SLOT_MARKER_UNK50 0x50
 #define SLOT_MARKER_UNK5D 0x5D
+#define SLOT_MARKER_UNK5E 0x5E
+#define SLOT_MARKER_UNK60 0x60
+
+/* Placeholder names for SlotEntry.unk11 values. */
+#define SLOT_ENTRY_UNK11_1 1
+#define SLOT_ENTRY_UNK11_2 2
+#define SLOT_ENTRY_UNK11_3 3
+#define SLOT_ENTRY_UNK11_4 4
 
 /**
  * @brief Lookup target reached via D_800DDB00[SlotEntry.lookupIdx].
@@ -298,6 +308,7 @@ extern s32 D_800C5B50;
 extern s32 D_800C5B54;
 extern s32 D_800C5B58;
 #define D_800C5BFC_STATE_4 4
+#define D_800C5BFC_STATE_5 5
 extern s32 D_800C5BFC;
 extern s32 D_800C5C04;
 extern VECTOR D_800C5C08;

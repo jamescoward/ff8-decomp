@@ -56,6 +56,7 @@ extern void func_800BEECC(void);
 extern s32 func_800BEED4(void);
 extern s32 func_800BD6EC(u32 kind);
 extern s32 func_800BD998(u32 arg0);
+extern s32 func_800BDA08(void);
 extern void func_800BE4D8(VECTOR *a, VECTOR *b, s32 t, VECTOR *out);
 extern void func_800BE578(SVECTOR *dir, SVECTOR *out);
 extern s32 func_800BDA78(s32 pos, u8 *flags);
