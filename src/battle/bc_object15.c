@@ -22,6 +22,15 @@ extern void *D_800EC980[];
 extern BattleSpriteAnim *D_800EC924[];
 extern MATRIX D_800EC99C;
 
+typedef struct {
+    /** 0x00 */ s32 unk0;
+    /** 0x04 */ s32 unk4;
+    /** 0x08 */ SVECTOR unk8;
+    /** 0x10 */ SVECTOR unk10;
+} D_800FAD00_Struct;
+
+extern D_800FAD00_Struct D_800FAD00;
+
 /* GTE FLAG bits 17 and 18: divide overflow, SZ3/OTZ saturated -- out of range. */
 #define BATTLE_SPRITE_GTE_OUT_OF_RANGE ((1 << 18) | (1 << 17))
 /* GP0(E1h) draw mode: dither on, texture page blend mode 1 (additive). */
@@ -175,6 +184,7 @@ typedef struct {
 
 static s32 func_800C8528(func_800C8528_arg0 *arg0);
 static s32 func_800C74E0(func_800C8528_arg0 *arg0);
+s32 func_800C778C(func_800C8528_arg0 *arg0); // static warns while its body is INCLUDE_ASM
 
 #define FUNC_800C8528_UNK_2 2
 #define FUNC_800C8528_UNK_4 4
@@ -300,7 +310,57 @@ static void func_800C76CC(BattleEffectSlot *arg0, MATRIX *arg1) {
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object15", func_800C778C); /* 0x998 */
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object15", func_800C8124); /* 0x404 */
+s32 func_800C8124(func_800C8528_arg0 *arg0) {
+    VECTOR dir;
+    func_800C8528_arg0 *entry;
+    func_800C8528_arg0 *spark;
+    s32 speed;
+    s32 i;
+    D_800FAD00_Struct *p;
+
+    if (D_800EEC5C & BATTLE_STATE_UNK001) {
+        return 0;
+    }
+    if (arg0->unkC == 0) {
+        p = &D_800FAD00;
+        p->unk0 = D_800F1A24;
+        p->unk4 = D_800F1A2C;
+        func_800C6DEC(&D_800EF2D0[p->unk0], &p->unk8);
+        func_800B3960(&D_800EF2D0[p->unk4], 21, 0, &p->unk10);
+        p->unk10.vy -= 50;
+        entry = func_800B2A84(D_800FB408, func_800C778C);
+        entry->unkC = 0;
+        entry->unkE = D_800EF2D0[p->unk4].flags & BATTLE_SLOT_FLAG_UNK200;
+        entry->unk18 = 0;
+        entry->unk1A = 3;
+        dir.vx = p->unk10.vx - p->unk8.vx;
+        dir.vy = p->unk10.vy - p->unk8.vy;
+        dir.vz = p->unk10.vz - p->unk8.vz;
+        VectorNormal(&dir, &dir);
+        for (i = 0; i < 8; i++) {
+            spark = func_800B2A84(D_800FB408, func_800C74E0);
+            spark->unkC = 0;
+            spark->unk10 = p->unk10;
+            speed = rand() % 40 + 35;
+            spark->unk18 = (speed * dir.vx >> 12) + rand() % 40;
+            spark->unk1A = (speed * dir.vy >> 12) + rand() % 40;
+            spark->unk1C = (speed * dir.vz >> 12) + rand() % 40;
+            spark->unk20 = rand() % 1024 + 2048;
+        }
+    }
+    if (arg0->unkC == 11) {
+        p = &D_800FAD00;
+        func_800C9424(&D_800EF2D0[p->unk0], 20);
+        func_800C48A8(&D_800EF2D0[p->unk4], 1, 0, &p->unk8);
+        if (func_800BD2EC() != 0) {
+            func_800C9424(&D_800EF2D0[p->unk0], 21);
+            func_800C48A8(&D_800EF2D0[p->unk4], 2, 0, &p->unk8);
+        }
+        func_800BD260();
+    }
+    arg0->unkC++;
+    return (arg0->unkC > 34) ? 2 : 0;
+}
 
 static s32 func_800C8528(func_800C8528_arg0 *arg0) {
     SVECTOR rot;
