@@ -59,14 +59,23 @@
   "updated": "2026-12-17"
  },
  "asm/ovl/menucrd/nonmatchings/menucrd/func_801E60E8": {
-  "attempts": 1,
-  "best_diff": 18,
-  "model": "deepseek-v4.1-flash",
-  "notes": [
-   "The control flow, calls, values and instruction order are complete, but 18 instructions differ from register allocation: the target keeps y in $s2, x in $s3, nameX in $s0 and the returned head in $s1, while the compiler assigns y to $s1 and shifts the others. Splitting y's calculation got the instruction order right and lowered the diff from 23 to 18, but varied statement/declaration order, cfg pointers, intermediate temporaries, head/arg1 reuse, and branch structure never moved y off $s1."
+  "attempts": 2,
+  "best_diff": 7,
+  "hint_rounds": [
+   {
+    "best_after": 7,
+    "best_before": 18,
+    "date": "2026-12-19",
+    "status": "nonmatching"
+   }
   ],
-  "status": "stuck",
-  "updated": "2026-12-18"
+  "model": "fable",
+  "notes": [
+   "The control flow, calls, values and instruction order are complete, but 18 instructions differ from register allocation: the target keeps y in $s2, x in $s3, nameX in $s0 and the returned head in $s1, while the compiler assigns y to $s1 and shifts the others. Splitting y's calculation got the instruction order right and lowered the diff from 23 to 18, but varied statement/declaration order, cfg pointers, intermediate temporaries, head/arg1 reuse, and branch structure never moved y off $s1.",
+   "A row callback that func_801E634C registers through func_801EFBB4. It takes the card index page * 11 + column, returns the packet cursor unchanged when GetCardCount is negative, and otherwise draws the card icon, the card's name from func_80023A54 and the count on one row 13 pixels apart, with color 1 when the count is zero and 7 when it is not."
+  ],
+  "status": "nonmatching",
+  "updated": "2026-12-19"
  },
  "asm/ovl/menucrd/nonmatchings/menucrd/func_801E634C": {
   "attempts": 4,
