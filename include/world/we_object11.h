@@ -77,7 +77,7 @@ extern MATRIX D_800C5DB8;
 extern MATRIX D_800C5DD8;
 
 extern void func_800BF80C(GlyphHeader *p, s32 *ot, WorldPrimBank *pools);
-extern void func_800BFBFC(s32 kind);
+extern void func_800BFBFC(s32 arg0);
 extern void func_800BFCC0(s32 *arg0, MATRIX *arg1);
 extern void func_800BFFEC(void);
 extern void func_800C0084(s32 arg0, SVECTOR *arg1, s32 arg2);

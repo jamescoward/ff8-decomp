@@ -2,6 +2,7 @@
 #include "psxsdk/libetc.h"
 #include "psxsdk/libgpu.h"
 #include "psxsdk/libgte.h"
+#include "psxsdk/inline_c.h"
 #include "psxsdk/libc.h"
 #include "gamestate.h"
 #include "input/gamepad.h"
@@ -33,6 +34,21 @@ typedef struct {
     } unk38;
 } func_800C0CA4_arg1;
 
+typedef union {
+    SVECTOR sv;
+    struct {
+        /** 0x00 */ u32 unk0;
+        /** 0x04 */ s32 unk4;
+    } word;
+    struct {
+        /** 0x00 */ u8 pad0[6];
+        /** 0x06 */ u16 unk6;
+    } half;
+} func_800BFBFC_scratch;
+
+#define FUNC_800BFBFC_SCRATCH_UNK6_FLAG_1 0x1
+#define FUNC_800BFBFC_SCRATCH_UNK6_FLAG_100 0x100
+
 // These are private, but gcc warns about a static prototype while the body is still asm.
 u8 *func_800C02D8(func_800C0CA4_arg1 *arg0, s32 arg1, s32 arg2, s32 arg3);
 u8 *func_800C0CA4(s32 arg0, func_800C0CA4_arg1 *arg1, u8 *arg2);
@@ -46,7 +62,47 @@ void func_800C3278(s32 *arg0, MATRIX *arg1);
 #define FUNC_800C2C00_CLUT_STP 0x8000
 
 INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object11", func_800BF80C);
+#ifdef NON_MATCHING
+void func_800BFBFC(s32 arg0) {
+    func_800BFBFC_scratch *p;
+    s32 sz[3];
+    s32 i;
+    s32 j;
+    s32 remaining;
+    u32 sxy;
+    u16 flags;
+
+    p = (func_800BFBFC_scratch *)getScratchAddr(0);
+    i = 0;
+    do {
+        gte_ldv3c(p);
+        gte_rtpt();
+        if (i != 0) {
+            for (j = -3; j < 0; j++) {
+                sxy = p[j].word.unk0;
+                flags = 0;
+                if ((sxy & 0xFFFF) < 320) {
+                    flags |= FUNC_800BFBFC_SCRATCH_UNK6_FLAG_1;
+                }
+                if ((sxy >> 16) < 240) {
+                    flags |= FUNC_800BFBFC_SCRATCH_UNK6_FLAG_100;
+                }
+                p[j].half.unk6 = flags;
+            }
+        }
+        gte_stsxy3(&p[0].word.unk0, &p[1].word.unk0, &p[2].word.unk0);
+        gte_stsz3c(sz);
+        p[0].word.unk4 = sz[0];
+        p[1].word.unk4 = sz[1];
+        p[2].word.unk4 = sz[2];
+        p += 3;
+        remaining = arg0 - i;
+        i += 3;
+    } while (remaining > 0);
+}
+#else
 INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object11", func_800BFBFC);
+#endif
 void func_800BFCC0(s32 *arg0, MATRIX *arg1) {
     s32 i;
 
