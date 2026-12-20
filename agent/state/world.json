@@ -471,14 +471,31 @@
   "updated": "2026-12-18"
  },
  "asm/ovl/world/nonmatchings/we_object3/func_800A50A0": {
-  "attempts": 1,
-  "best_diff": 219,
-  "model": "deepseek-v4.1-flash",
-  "notes": [
-   "for a person: blocked in round 2: The complete C agrees with the original on all executable trials, but equiv.py reports weak evidence because the fixed random trials reach only 77% of the original's instructions in 5 or more trials (floor 80%), and that coverage comes from the original asm and fixed trials, so no C change can raise it; the prescribed remedy is a baseline entry in config/portability/equiv.txt, which this worker is forbidden to edit. Matching was also reduced from 297 to 219 differing instructions by fixing the neighbor-distance condition, using s16 for matches, and inlining the node-id expression, but register allocation still differs widely."
+  "attempts": 3,
+  "best_diff": 70,
+  "hint_rounds": [
+   {
+    "best_after": 70,
+    "best_before": 219,
+    "date": "2026-12-20",
+    "status": "stuck"
+   },
+   {
+    "best_after": 70,
+    "best_before": 70,
+    "date": "2026-12-20",
+    "status": "nonmatching"
+   }
   ],
-  "status": "skipped",
-  "updated": "2026-12-17"
+  "model": "opus",
+  "notes": [
+   "for a person: blocked in round 2: The complete C agrees with the original on all executable trials, but equiv.py reports weak evidence because the fixed random trials reach only 77% of the original's instructions in 5 or more trials (floor 80%), and that coverage comes from the original asm and fixed trials, so no C change can raise it; the prescribed remedy is a baseline entry in config/portability/equiv.txt, which this worker is forbidden to edit. Matching was also reduced from 297 to 219 differing instructions by fixing the neighbor-distance condition, using s16 for matches, and inlining the node-id expression, but register allocation still differs widely.",
+   "Reopened: a run orchestrator reads the paths equiv.py doesn't reach and decides on the equiv.txt line.",
+   "The best version was 70 instructions off, with the same control flow, calls and stores; the rest is register allocation (t6/t7 swapped, sort-loop registers) and the move-to-front step, which the C rejoins behind `if (prev != node)` so it makes the asm's two stores to D_800D34E0. equiv.py printed: \"weak src/world/we_object3.c func_800A50A0: 103/103 trials agree (197 skipped: the original faulted or hit the step limit) (100 started with 1 compared globals set), 10 paths, 79% of the original's instructions ran, 77% in 5 or more trials\" / \"weak evidence: 77% of the instructions ran in 5 or more trials (the floor is 80%)\". Never reached: 800A531C-800A5320 (run grows down, pos == lo-1), 800A5334-800A5338 (run grows up, pos == hi+1), 800A53E0-800A5430 (shifting entries down to remove one from a group), 800A54D0-800A5550 (bubble sort inner loop, group of more than one), 800A55DC-800A5620 (list search past the head, then unlink). Reached fewer than 5 times: 800A53C8-800A53DC (start of the removal path), 800A5434-800A5440 (group count drops by one).",
+   "It copies each node of the D_800D34E0 list (id, key, row) into a local table. For each of the two coordinates (key, then row), it groups each entry with the entries whose value is less than 4 away from its own, and looks for a group of up to four entries whose values form one unbroken run, dropping entries outside the run as it goes. It sorts the chosen group by that coordinate, moves its nodes to the front of the list in that order, writes the coordinate index through arg0 and returns the group size."
+  ],
+  "status": "nonmatching",
+  "updated": "2026-12-20"
  },
  "asm/ovl/world/nonmatchings/we_object5/func_800AB8C0": {
   "attempts": 1,
@@ -720,14 +737,32 @@
   "updated": "2026-12-18"
  },
  "asm/ovl/world/nonmatchings/we_object6/func_800B21EC": {
-  "attempts": 1,
-  "best_diff": 196,
+  "attempts": 3,
+  "best_diff": 179,
+  "hint_rounds": [
+   {
+    "best_after": 179,
+    "best_before": 196,
+    "date": "2026-12-20",
+    "status": "stuck"
+   },
+   {
+    "best_after": 179,
+    "best_before": 179,
+    "date": "2026-12-20",
+    "status": "stuck"
+   }
+  ],
   "model": "opus",
   "notes": [
-   "for a person: blocked in round 2: The guarded NON_MATCHING C from the previous round is unchanged and stays at 196 differing instructions (register allocation, and gcc turning the D_800D23D8[i + 2] and pts.unk20[i] lookups into pointers). The default equiv.py run stops at 77-78% of the instructions run in 5 or more trials because random states never reach the mode / D_800C4D38 constant branches. With those two values forced to the compared constants (a scratch copy of equiv.py, 3000 trials), all 2347 trials that ran agree, covering 100% of the instructions, 99% of them in 5 or more trials. Clearing \"weak\" needs a person to add a config/portability/equiv.txt line, which I'm not allowed to touch."
+   "for a person: blocked in round 2: The guarded NON_MATCHING C from the previous round is unchanged and stays at 196 differing instructions (register allocation, and gcc turning the D_800D23D8[i + 2] and pts.unk20[i] lookups into pointers). The default equiv.py run stops at 77-78% of the instructions run in 5 or more trials because random states never reach the mode / D_800C4D38 constant branches. With those two values forced to the compared constants (a scratch copy of equiv.py, 3000 trials), all 2347 trials that ran agree, covering 100% of the instructions, 99% of them in 5 or more trials. Clearing \"weak\" needs a person to add a config/portability/equiv.txt line, which I'm not allowed to touch.",
+   "Reopened: a run orchestrator reads the paths equiv.py doesn't reach and decides on the equiv.txt line.",
+   "Control flow, calls and stores line up with the asm; the 179 differing instructions are register allocation (the target keeps -1 in s5 for the whole function and 0x32 in t2 with a stack spill, gcc uses s8 and a frame 8 bytes smaller) and stack slots. equiv.py printed: \"weak src/world/we_object6.c func_800B21EC: 234/234 trials agree (66 skipped: the original faulted or hit the step limit) (100 started with 12 compared globals set), 65 paths, 85% of the original's instructions ran, 78% in 5 or more trials\" / \"weak evidence: 78% of the instructions ran in 5 or more trials (the floor is 80%)\". Never reached: 800B237C-800B23B8 (arg1 == 0x32 exclusion list), 800B23D0-800B240C (arg1 in 0x20..0x28 or 0x84), 800B2418-800B2460 (arg1 == 0x30), 800B24BC, 800B2564-800B2578 (near = 1 when D_800C4D38 is 0x20..0x28 or 0x84 and arg1 is 0x30 or 0x32), 800B258C-800B25A4 (marker 0x5D/0x60 test when D_800C4D38 == 0x31). Reached in only 1-4 trials: 800B24A8-800B24B8, 800B24D0-800B24DC, 800B24E8-800B2508, 800B2524-800B254C (exclusion checks for D_800C4D38 == 0x20..0x28/0x84, 0x32, 0x30), 800B262C-800B2630 (early return when D_800C4D38 == 0x30). The arg1 branches compare an argument, not a global, against a constant, so the seeded trials never set it. These ranges are from the earlier round's measurement, not re-measured this round (C and equiv.py output unchanged). That count included the skipped trials, so the 1-4 figures are upper bounds.",
+   "Control flow, calls and stores line up with the asm. The 179 differing instructions are register allocation and stack slots: the target keeps -1 in s5 and 0x32 in t2 with a stack spill, while gcc uses s8 and a frame 8 bytes smaller. This round only fixed the two warnings, which come from wrong types already in HEAD and not from this function: func_800BE8B0's output parameter is now SVECTOR *, and func_800B7080's pairs local is now ST_D_800C5984 *. Both files now give 0 warnings and world still matches. equiv.py: \"weak ... 234/234 trials agree (66 skipped: the original faulted or hit the step limit) (100 started with 12 compared globals set), 65 paths, 85% of the original's instructions ran, 78% in 5 or more trials\", accepted in config/portability/equiv.txt.",
+   "port_c NON_MATCHING block built by the orchestrator from the hint round's base.c, with the round-1 review's three fixes (index form for the fan points, FUNC_800B28C8_DIST_MAX, FUNC_800B28C8_SHAPE_1). equiv.py: 234/234 agree, weak on coverage, accepted in equiv.txt after reading the vehicle-exclusion paths. commit e8ebd21"
   ],
-  "status": "skipped",
-  "updated": "2026-12-18"
+  "status": "nonmatching",
+  "updated": "2026-12-20"
  },
  "asm/ovl/world/nonmatchings/we_object6/func_800B28C8": {
   "attempts": 1,
@@ -1153,15 +1188,25 @@
   "updated": "2026-12-19"
  },
  "asm/ovl/world/nonmatchings/we_object9/func_800BAC84": {
-  "attempts": 2,
-  "best_diff": 126,
+  "attempts": 3,
+  "best_diff": 155,
+  "hint_rounds": [
+   {
+    "best_after": 155,
+    "best_before": 126,
+    "date": "2026-12-20",
+    "status": "nonmatching"
+   }
+  ],
   "model": "opus",
   "notes": [
    "Carried on the earlier base.c; 135 instructions still differ, mainly a 200-byte versus 184-byte stack frame, different callee-saved register allocation and inner-loop scheduling, so the C is in the guarded NON_MATCHING block. equiv.py reports 139/139 trials agree but marks the result weak because every trial took the same path through the branching function.",
-   "for a person: blocked in round 3: equiv.py marks the function weak only because every trial took the same path. It has only one path: the only conditional branches (800BB108, 800BB11C) are fixed-count loop branches (5 samples, 8 records), so no input can reach another. A person needs to add a baseline line for it in config/portability/equiv.txt. The match is stuck at 126 differing instructions (register allocation, and a 200-byte stack frame where the original's is 184)."
+   "for a person: blocked in round 3: equiv.py marks the function weak only because every trial took the same path. It has only one path: the only conditional branches (800BB108, 800BB11C) are fixed-count loop branches (5 samples, 8 records), so no input can reach another. A person needs to add a baseline line for it in config/portability/equiv.txt. The match is stuck at 126 differing instructions (register allocation, and a 200-byte stack frame where the original's is 184).",
+   "Reopened: its only blocker was the equiv.txt line for a single-path function, which this run added.",
+   "For each of the 8 0x4C-byte records at arg0, it sets unk0[6] to the unk1C vector of D_800DBFB8[D_800C5C18] (vy lowered by 200), jittered by func_8009CC3C()>>3 on each axis. It then uses the GTE to rotate two vectors by a random angle about Y (i*512 plus random) and translate them by that point, which gives unk0[0] (vy raised by 200) and a second point (vy lowered by 0x200). unk0[1..5] are filled by interpolating between unk0[0], that second point and the start point in quarter steps."
   ],
-  "status": "skipped",
-  "updated": "2026-12-18"
+  "status": "nonmatching",
+  "updated": "2026-12-20"
  },
  "asm/ovl/world/nonmatchings/we_object9/func_800BB150": {
   "attempts": 7,
