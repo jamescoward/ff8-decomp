@@ -27,7 +27,7 @@ s32 func_801A1674(s32 arg0);
 
 void func_801A1938(s32 arg0, s32 arg1, s32 arg2);
 
-CdReadStatus func_801A0214(void);
+static void func_801A0214(void);
 
 extern u8 D_801CDE44;
 
@@ -49,7 +49,9 @@ INCLUDE_ASM("asm/ovl/effect_246/nonmatchings/effect_246", func_801A0120);
 
 INCLUDE_ASM("asm/ovl/effect_246/nonmatchings/effect_246", func_801A0184);
 
-INCLUDE_ASM("asm/ovl/effect_246/nonmatchings/effect_246", func_801A0214);
+static void func_801A0214(void) {
+    func_800B36B8(384);
+}
 
 INCLUDE_ASM("asm/ovl/effect_246/nonmatchings/effect_246", func_801A0234);
 
@@ -85,8 +87,8 @@ INCLUDE_ASM("asm/ovl/effect_246/nonmatchings/effect_246", func_801A0B44);
 
 INCLUDE_ASM("asm/ovl/effect_246/nonmatchings/effect_246", func_801A0BAC);
 
-s32 func_801A0E50(void) {
-    return func_801A0214();
+void func_801A0E50(void) {
+    func_801A0214();
 }
 
 INCLUDE_ASM("asm/ovl/effect_246/nonmatchings/effect_246", func_801A0E70);
