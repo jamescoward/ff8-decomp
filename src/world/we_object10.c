@@ -1,6 +1,7 @@
 #include "common.h"
 #include "battle.h"
 #include "psxsdk/libc.h"
+#include "psxsdk/inline_c.h"
 #include "gamestate.h"
 #include "world.h"
 #include "world/script_op.h"
@@ -1272,76 +1273,79 @@ s32 func_800BF024(WorldBlockPolygon *cand, SVECTOR *point, AngleSlot *out, World
     SVECTOR *v0 = &verts[cand->vertices[0]];
     SVECTOR *v1 = &verts[cand->vertices[1]];
     SVECTOR *v2 = &verts[cand->vertices[2]];
-    VECTOR a;
-    VECTOR b;
-    VECTOR mac;
-    s32 tr[3];
+    /**
+     * The original keeps nothing on the stack. One caller runs with its stack in the
+     * scratchpad and its probe point just below it, so every GTE operand and result
+     * goes through this one VECTOR to keep the frame too small to reach the point.
+     */
+    VECTOR work;
     s32 dy;
     u32 sum;
     s32 res;
 
-    a.vx = point->vx - v2->vx;
-    a.vy = 0;
-    a.vz = point->vz - v2->vz;
-    b.vx = v0->vx - v2->vx;
-    b.vy = 0;
-    b.vz = v0->vz - v2->vz;
-    gte_ldopv1(&a);
-    gte_ldopv2(&b);
+    work.vx = point->vx - v2->vx;
+    work.vy = 0;
+    work.vz = point->vz - v2->vz;
+    gte_ldopv1(&work);
+    work.vx = v0->vx - v2->vx;
+    work.vz = v0->vz - v2->vz;
+    gte_ldopv2(&work);
     gte_op0();
-    gte_stlvnl(&mac);
-    if (mac.vy > 0) {
+    gte_stlvnl(&work);
+    if (work.vy > 0) {
         return 0;
     }
 
-    a.vx = point->vx - v1->vx;
-    a.vy = 0;
-    a.vz = point->vz - v1->vz;
-    b.vx = v2->vx - v1->vx;
-    b.vy = 0;
-    b.vz = v2->vz - v1->vz;
-    gte_ldopv1(&a);
-    gte_ldopv2(&b);
+    work.vx = point->vx - v1->vx;
+    work.vy = 0;
+    work.vz = point->vz - v1->vz;
+    gte_ldopv1(&work);
+    work.vx = v2->vx - v1->vx;
+    work.vz = v2->vz - v1->vz;
+    gte_ldopv2(&work);
     gte_op0();
-    gte_stlvnl(&mac);
-    if (mac.vy > 0) {
+    gte_stlvnl(&work);
+    if (work.vy > 0) {
         return 0;
     }
 
-    a.vx = point->vx - v0->vx;
-    a.vy = 0;
-    a.vz = point->vz - v0->vz;
-    b.vx = v1->vx - v0->vx;
-    b.vy = 0;
-    b.vz = v1->vz - v0->vz;
-    gte_ldopv1(&a);
-    gte_ldopv2(&b);
+    work.vx = point->vx - v0->vx;
+    work.vy = 0;
+    work.vz = point->vz - v0->vz;
+    gte_ldopv1(&work);
+    work.vx = v1->vx - v0->vx;
+    work.vz = v1->vz - v0->vz;
+    gte_ldopv2(&work);
     gte_op0();
-    gte_stlvnl(&mac);
-    if (mac.vy > 0) {
+    gte_stlvnl(&work);
+    if (work.vy > 0) {
         return 0;
     }
 
-    a.vx = v2->vx - v0->vx;
-    a.vy = v2->vy - v0->vy;
-    a.vz = v2->vz - v0->vz;
-    b.vx = v1->vx - v0->vx;
-    b.vy = v1->vy - v0->vy;
-    b.vz = v1->vz - v0->vz;
-    gte_ldopv1(&a);
-    gte_ldopv2(&b);
+    work.vx = v2->vx - v0->vx;
+    work.vy = v2->vy - v0->vy;
+    work.vz = v2->vz - v0->vz;
+    gte_ldopv1(&work);
+    work.vx = v1->vx - v0->vx;
+    work.vy = v1->vy - v0->vy;
+    work.vz = v1->vz - v0->vz;
+    gte_ldopv2(&work);
     gte_op0();
-    gte_stlvnl(&mac);
+    gte_stlvnl(&work);
 
-    if (mac.vy == 0) {
-        // The asm reads this back from the GTE's 16-bit SZ3 register, so it is zero-extended.
-        res = (u16)v2->vy;
+    if (work.vy == 0) {
+        // The asm averages the three heights on the GTE and reads the last one back from
+        // SZ3, a 16-bit unsigned register, so the result is zero-extended.
+        gte_ldsz3(v0->vy, v1->vy, v2->vy);
+        gte_avsz3();
+        gte_stsz(&work.vx);
+        res = work.vx;
     } else {
-        dy = mac.vy >> 8;
+        dy = work.vy >> 8;
         // Wrapping 32-bit multiplies, as the asm's mult.
         sum = (u32)v0->vy * (u32)dy;
-        sum += (u32)(v0->vx - point->vx) * (u32)(mac.vx >> 8);
-        sum += (u32)(v0->vz - point->vz) * (u32)(mac.vz >> 8);
+        sum += (u32)(v0->vx - point->vx) * (u32)(work.vx >> 8);
+        sum += (u32)(v0->vz - point->vz) * (u32)(work.vz >> 8);
         if (dy == 0) {
             // The R3000 divider gives -1 or 1 on a zero divisor instead of trapping.
             res = (s32)sum < 0 ? 1 : -1;
@@ -1352,8 +1356,8 @@ s32 func_800BF024(WorldBlockPolygon *cand, SVECTOR *point, AngleSlot *out, World
         }
     }
     if (D_800D24A0 != NULL) {
-        gte_sttr(tr);
-        res -= tr[1];
+        gte_sttr(&work);
+        res -= work.vy;
     }
     out->word = res;
     return 1;
