@@ -82,14 +82,27 @@ def mark_of(binary, func):
     return " ".join(line.split()[:2])
 
 
-def emulator_fixture(name, spec, disc):
+def build_replacements():
+    """Build every NON_MATCHING function once, for all the fixtures to swap in."""
+    work = os.path.join(OUT, "replacements")
+    log = os.path.join(OUT, "replacements.log")
+    with open(log, "wb") as f:
+        status = subprocess.run([sys.executable, os.path.join(ROOT, "tools", "emu", "nonmatching.py"), "--together",
+                                 "--build-only", "--card", "-", "--out", work], cwd=ROOT, stdout=f,
+                                stderr=subprocess.STDOUT).returncode
+    if status:
+        raise RuntimeError("tools/emu/nonmatching.py couldn't build the replacements: " + log_tail(log, 1))
+    return os.path.join(work, "build", "replace.txt")
+
+
+def emulator_fixture(name, spec, disc, listing):
     """Play one fixture with the original code and with all the NON_MATCHING C at once."""
     work = os.path.join(OUT, name)
     os.makedirs(work, exist_ok=True)
     result = os.path.join(work, "together.json")
     card = os.path.join(work, "card.mcd")
     cmd = [sys.executable, os.path.join(ROOT, "tools", "emu", "nonmatching.py"), "--together",
-           "--card", card, "--out", os.path.join(work, "emu"), "--json", result]
+           "--card", card, "--out", os.path.join(work, "emu"), "--json", result, "--listing", listing]
     if "schedule" in spec:
         cmd.insert(2, os.path.join(ROOT, spec["schedule"]))
         cmd += ["--names", "main"]
@@ -110,7 +123,7 @@ def screens_check(together):
     if not shots:
         return "error", {"why": "the runs took no screenshots"}
     differ = [s for s in shots if s.get("missing") or s.get("pixels")]
-    detail = {"screenshots": len(shots), "differ": differ}
+    detail = {"screenshots": len(shots), "differ": differ, "ran": together["called"]}
     return ("differs" if differ else "same"), detail
 
 
@@ -126,7 +139,7 @@ def ram_check(together, ignore):
         counted = [r for r in d["largest"] if r["at"].split("+")[0] not in ignore]
         if d["bytes"] and (counted or len(d["largest"]) < d["ranges"]):
             differ.append(d)
-    return ("differs" if differ else "same"), {"dumps": len(dumps), "differ": differ}
+    return ("differs" if differ else "same"), {"dumps": len(dumps), "differ": differ, "ran": together["called"]}
 
 
 # Port check
@@ -156,8 +169,14 @@ def nonmatching_build():
     with open(log, "wb") as f:
         status = subprocess.run(["make", "-j%d" % os.cpu_count(), "build", "NON_MATCHING=1"], cwd=ROOT,
                                 stdout=f, stderr=subprocess.STDOUT).returncode
+    errors = [l for l in open(log, errors="replace").read().splitlines() if "error" in l.lower()][:10]
+    # Put the matching build back, which everything else here reads as the original.
+    with open(log, "ab") as f:
+        restored = subprocess.run(["make", "-j%d" % os.cpu_count(), "verify"], cwd=ROOT, stdout=f,
+                                  stderr=subprocess.STDOUT).returncode
+    if restored:
+        print("make verify failed after the NON_MATCHING build: build/ isn't the original any more", flush=True)
     if status:
-        errors = [l for l in open(log, errors="replace").read().splitlines() if "error" in l.lower()][:10]
         return "differs", {"why": "make build NON_MATCHING=1 failed", "errors": errors}
     return "same", {"why": "compiles and links"}
 
@@ -211,6 +230,11 @@ def markdown(report):
     for name, c in report["checks"].items():
         lines.append("| %s | %s | %s | %s |" % (name, STATUS_MARK[c["status"]], "yes" if c["required"] else "no",
                                                one_line(c)))
+    covered = [(n[4:-8], c["detail"]["ran"]) for n, c in report["checks"].items()
+               if n.startswith("emu-") and n.endswith("-screens") and "ran" in c["detail"]]
+    if covered:
+        lines += ["", "The swapped functions each emulator fixture ran, which are all its emu checks cover:", ""]
+        lines += ["- %s: %s" % (n, ", ".join("`%s`" % f for f in ran) if ran else "none") for n, ran in covered]
     left_out = report["nonmatching"]["left_out"]
     if left_out:
         lines += ["", "Not swapped in the emulator, so not covered by the emu checks:", ""]
@@ -230,16 +254,17 @@ def one_line(c):
     d = c["detail"]
     if "why" in d:
         return d["why"].replace("|", "/")
+    ran = "; %d swapped functions ran" % len(d["ran"]) if "ran" in d else ""
     if "screenshots" in d:
         if not d["differ"]:
-            return "%d screenshots identical" % d["screenshots"]
-        return "%d of %d differ: %s" % (len(d["differ"]), d["screenshots"], ", ".join(
+            return "%d screenshots identical%s" % (d["screenshots"], ran)
+        return "%d of %d differ: %s%s" % (len(d["differ"]), d["screenshots"], ", ".join(
             "frame %d %s" % (s["frame"], "missing in %s run" % s["missing"] if s.get("missing")
-                             else "%d px in %s" % (s["pixels"], s["box"])) for s in d["differ"]))
+                             else "%d px in %s" % (s["pixels"], s["box"])) for s in d["differ"]), ran)
     if "dumps" in d:
         if not d["differ"]:
-            return "%d dumps identical" % d["dumps"]
-        return "; ".join("frame %d %s" % (r["frame"], "missing in %s run" % r["missing"] if r.get("missing") else
+            return "%d dumps identical%s" % (d["dumps"], ran)
+        return ran[2:] + ": " + "; ".join("frame %d %s" % (r["frame"], "missing in %s run" % r["missing"] if r.get("missing") else
                                           "%d bytes in %d ranges, largest at %s" % (
                                               r["bytes"], r["ranges"], ", ".join(x["at"] for x in r["largest"][:3])))
                          for r in d["differ"])
@@ -272,10 +297,21 @@ def main():
         print("%s: %s %s" % (check, STATUS_MARK[status], one_line({"detail": detail})), flush=True)
 
     swapped, left_out = 0, {}
+    emu_wanted = [name for name in config["fixtures"] if wanted("emu-%s-screens" % name) or wanted("emu-%s-ram" % name)]
+    listing, listing_error = None, None
+    if emu_wanted:
+        try:
+            listing = build_replacements()
+        except RuntimeError as e:
+            listing_error = str(e)
     with concurrent.futures.ThreadPoolExecutor(max_workers=args.jobs) as pool:
-        emu = {name: pool.submit(emulator_fixture, name, spec, disc)
-               for name, spec in config["fixtures"].items()
-               if wanted("emu-%s-screens" % name) or wanted("emu-%s-ram" % name)}
+        emu = {}
+        for name in emu_wanted:
+            if listing_error:
+                record("emu-%s-screens" % name, "error", {"why": listing_error})
+                record("emu-%s-ram" % name, "error", {"why": listing_error})
+            else:
+                emu[name] = pool.submit(emulator_fixture, name, config["fixtures"][name], disc, listing)
         port = {}
         for name, spec in config["fixtures"].items():
             if "fixture" in spec and wanted("port-%s-ram" % name):
@@ -298,7 +334,7 @@ def main():
                 record("port-%s-ram" % name, *future.result())
             except Exception as e:  # noqa: BLE001
                 record("port-%s-ram" % name, "error", {"why": str(e).splitlines()[0]})
-    # Last: it leaves NON_MATCHING objects in build/, which the checks above read.
+    # Last, since the checks above read build/ as the original.
     if wanted("nonmatching-build"):
         record("nonmatching-build", *nonmatching_build())
 

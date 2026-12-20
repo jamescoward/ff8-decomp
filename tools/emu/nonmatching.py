@@ -19,14 +19,15 @@ and --json writes that down. Nothing in it comes from the game but counts, addre
 symbol names.
 
 Instead of a SCHEDULE, --scenario, --mark and --frames start the game the way a port scenario
-fixture does and capture at the mode's own frames (run.py).
+fixture does and capture at the mode's own frames (run.py). --build-only only builds the
+replacements and prints the listing, which --listing then reuses for each schedule or fixture.
 
 Usage:
     python3 tools/emu/nonmatching.py SCHEDULE --card emu/card.mcd [FUNC ...]
                                      [--binary NAME] [--out emu/nonmatching]
     python3 tools/emu/nonmatching.py --together [SCHEDULE | --scenario POKES --mark MARK
                                      --frames F,...] --card emu/card.mcd [--names BINARY ...]
-                                     [--json FILE] [FUNC ...]
+                                     [--json FILE] [--build-only | --listing LIST] [FUNC ...]
 
 Without FUNC it checks every function in src/ with a NON_MATCHING definition.
 Needs a verified build (the original symbols come from the built ELF) and tools/emu/setup.sh.
@@ -340,7 +341,9 @@ def symbol_table(names):
     for name in ["main"] + [n for n in names if n != "main"]:
         if name in elfs:
             for sym, addr in global_symbols(os.path.join(ROOT, elfs[name][1])).items():
-                syms[addr] = sym
+                # Section and segment markers name no variable.
+                if "." not in sym and not sym.endswith(("_END", "_START", "_VRAM", "_ROM")):
+                    syms[addr] = sym
     return sorted(syms.items())
 
 
@@ -355,6 +358,8 @@ def name_of(table, addr):
     if lo == 0:
         return "0x%08X" % addr
     base, sym = table[lo - 1]
+    if addr - base >= 0x40000:
+        return "0x%08X" % addr
     return sym if base == addr else "%s+0x%X" % (sym, addr - base)
 
 
@@ -376,9 +381,19 @@ def together(args, todo):
     shutil.rmtree(out, ignore_errors=True)
     os.makedirs(out)
     scenario = (args.scenario, args.mark, args.frames) if args.scenario else None
-    listing, patched, left_out = build_together(todo, args.binary, os.path.join(out, "build"))
+    if args.listing and not args.build_only:
+        listing = os.path.abspath(args.listing)
+        patched = [int(l.split()[1], 16) for l in open(listing) if l.startswith("FUNC ")]
+        left_out = json.load(open(listing + ".left_out.json"))
+    else:
+        listing, patched, left_out = build_together(todo, args.binary, os.path.join(out, "build"))
+        with open(listing + ".left_out.json", "w") as f:
+            json.dump(left_out, f)
     for name, why in sorted(left_out.items()):
         print("left out %s: %s" % (name, why))
+    if args.build_only:
+        print("%d functions to swap: %s" % (len(patched), listing))
+        return 0
     empty = os.path.join(out, "empty.txt")
     open(empty, "w").close()
     plain, swapped = os.path.join(out, "original"), os.path.join(out, "together")
@@ -433,6 +448,8 @@ def main():
     p.add_argument("--frames")
     p.add_argument("--names", nargs="*", default=[])
     p.add_argument("--json")
+    p.add_argument("--build-only", action="store_true")
+    p.add_argument("--listing")
     args = p.parse_args()
     if args.scenario:
         if not (args.together and args.mark and args.frames):
@@ -440,7 +457,7 @@ def main():
         if args.schedule:
             args.funcs.insert(0, args.schedule)
             args.schedule = None
-    elif not args.schedule:
+    elif not args.schedule and not args.build_only:
         sys.exit("give a SCHEDULE or --scenario")
 
     if args.funcs:
@@ -449,6 +466,9 @@ def main():
         todo = nonmatching_functions()
     if not todo:
         sys.exit("no NON_MATCHING functions in src/")
+    if args.build_only or args.listing:
+        if not args.together:
+            sys.exit("--build-only and --listing go with --together")
     if args.together:
         return together(args, todo)
     out = os.path.abspath(args.out)
