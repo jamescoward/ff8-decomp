@@ -220,5 +220,15 @@
   ],
   "status": "matched",
   "updated": "2026-12-16"
+ },
+ "asm/ovl/effect_244/nonmatchings/effect_244/func_801AD464": {
+  "attempts": 1,
+  "best_diff": 93,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "The prologue, register allocation, and the final seven-slot copy loop still differ: the compiler strength-reduces/reorders the destination pointers instead of emitting the target's fixed base registers with a shared index. I fixed the second clearing loop to reload D_801CCF6C and keep its pointer in a local, and tried alternative locals, casts, and struct field types, but the target's overall scheduling and register assignment were not reproduced."
+  ],
+  "status": "stuck",
+  "updated": "2026-12-20"
  }
 }
