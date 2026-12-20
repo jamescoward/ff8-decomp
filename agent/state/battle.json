@@ -3903,15 +3903,16 @@
   "updated": "2026-12-16"
  },
  "asm/ovl/battle/nonmatchings/bc_object20/func_800DADB4": {
-  "attempts": 2,
-  "best_diff": 188,
-  "model": "deepseek-v4.1-flash",
+  "attempts": 4,
+  "best_diff": 0,
+  "model": "fable",
   "notes": [
    "The remaining diff is register allocation: the target keeps arg0 in t0 with stack spills and keeps the masked selection bits in s8, while every C variant put arg0 in s8 and spilled the bits. I tried explicit bit variables, local pointer copies, array-indexed and pointer-walking loops, and different ",
-   "Fills the seven 0x10-byte display entries from two selection bitmasks, taking each entry's position from a buffer for the active bits and looking up names for the first three, and parks inactive entries at -128. When either row count changed it calls func_800D5DD8(7), and when the first count grew it calls func_800DA650. It stores both counts, raises each to at least three for layout, derives the two window tops and heights from them (13 pixels a row, bottom at 203), and adds the matching top to the vertical position of entries 0 to 2 and 3 to 6."
+   "Fills the seven 0x10-byte display entries from two selection bitmasks, taking each entry's position from a buffer for the active bits and looking up names for the first three, and parks inactive entries at -128. When either row count changed it calls func_800D5DD8(7), and when the first count grew it calls func_800DA650. It stores both counts, raises each to at least three for layout, derives the two window tops and heights from them (13 pixels a row, bottom at 203), and adds the matching top to the vertical position of entries 0 to 2 and 3 to 6.",
+   "Fills the seven 0x10-byte display entries from two selection bitmasks, taking each entry's position from a buffer for the active bits and looking up names for the first three, and parks inactive entries at -128. When either row count changed it calls func_800D5DD8(7), and when the first count grew it calls func_800DA650; it stores both counts, raises each to at least three, derives the two window tops and heights from them (13 pixels a row, bottom at 203), and adds the matching top to the vertical position of entries 0 to 2 and 3 to 6."
   ],
-  "status": "nonmatching",
-  "updated": "2026-12-10"
+  "status": "matched",
+  "updated": "2026-12-20"
  },
  "asm/ovl/battle/nonmatchings/bc_object20/func_800DB140": {
   "attempts": 1,
