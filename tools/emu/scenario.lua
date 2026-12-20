@@ -17,6 +17,8 @@
 -- calls (port_scenario_frame).
 -- EMU_RAM_AT is "FRAME:FILE,FRAME:FILE,...": when the function is entered for the FRAMEth time,
 -- counted from 1, write main RAM (2 MiB) to FILE. The emulator quits after the last one.
+-- EMU_SHOTS, when set, names a directory: each of those frames is also written there as
+-- fFRAME.raw, a screenshot in the form drive.lua writes (tools/emu/run.py turns it into a PNG).
 local ffi = require('ffi')
 local mem = ffi.cast('uint8_t*', PCSX.getMemPtr())
 
@@ -52,6 +54,8 @@ end
 
 local markAddr, markSig = (os.getenv('EMU_MARK') or ''):match('^(%x+)%s+(%x+)')
 markAddr = tonumber(markAddr, 16)
+
+local shots = os.getenv('EMU_SHOTS')
 
 local dumps = {}
 for frame, path in (os.getenv('EMU_RAM_AT') or ''):gmatch('(%d+):([^,]+)') do
@@ -120,6 +124,14 @@ if markAddr then
       f:write(ffi.string(mem, 0x200000))
       f:close()
       print(string.format('SCENARIO frame %d at vsync %d written to %s', frames, vsyncs, d.path))
+      if shots then
+        local s = PCSX.GPU.takeScreenShot()
+        local name = string.format('f%05d', frames)
+        local sf = io.open(shots .. '/' .. name .. '.raw', 'wb')
+        sf:write(tostring(s.data))
+        sf:close()
+        print(string.format('SHOT %s %d %d', name, s.width, s.height))
+      end
       nextDump = nextDump + 1
       if nextDump > #dumps then PCSX.quit(0) end
     end
