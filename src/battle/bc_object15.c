@@ -27,6 +27,8 @@ typedef struct {
     /** 0x04 */ s32 unk4;
     /** 0x08 */ SVECTOR unk8;
     /** 0x10 */ SVECTOR unk10;
+    /** 0x18 */ SVECTOR unk18[5];
+    /** 0x40 */ SVECTOR unk40[64];
 } D_800FAD00_Struct;
 
 extern D_800FAD00_Struct D_800FAD00;
@@ -184,7 +186,7 @@ typedef struct {
 
 static s32 func_800C8528(func_800C8528_arg0 *arg0);
 static s32 func_800C74E0(func_800C8528_arg0 *arg0);
-s32 func_800C778C(func_800C8528_arg0 *arg0); // static warns while its body is INCLUDE_ASM
+static s32 func_800C778C(func_800C8528_arg0 *arg0);
 
 #define FUNC_800C8528_UNK_2 2
 #define FUNC_800C8528_UNK_4 4
@@ -195,6 +197,29 @@ s32 func_800C778C(func_800C8528_arg0 *arg0); // static warns while its body is I
 #define FUNC_800C8E54_FLAG_8000 0x8000
 #define FUNC_800C8D0C_UNK2_FLAG_80 0x80
 #define FUNC_800C8D0C_UNK3_FLAG_80 0x80
+
+typedef struct {
+    /** 0x00 */ s32 unk0;
+    /** 0x04 */ s32 unk4;
+    /** 0x08 */ s32 unk8;
+    /** 0x0C */ u8 padC[0xC];
+    /** 0x18 */ s32 unk18;
+    /** 0x1C */ u8 pad1C[4];
+    /** 0x20 */ u32 unk20;
+    /** 0x24 */ u32 unk24;
+    /** 0x28 */ u32 unk28;
+    /** 0x2C */ u32 unk2C;
+    /** 0x30 */ u32 unk30[3];
+    /** 0x3C */ u32 unk3C[3];
+    /** 0x48 */ SVECTOR unk48[3];
+    /** 0x60 */ SVECTOR unk60[3];
+    /** 0x78 */ VECTOR unk78;
+    /** 0x88 */ VECTOR unk88;
+    /** 0x98 */ VECTOR unk98;
+    /** 0xA8 */ VECTOR unkA8;
+    /** 0xB8 */ MATRIX unkB8;
+    /** 0xD8 */ MATRIX unkD8;
+} func_800C778C_work;
 
 void func_800C7354(struct EffectAttachment *arg0, MATRIX *arg1) {
     EffectSkeleton *skeleton;
@@ -308,7 +333,179 @@ static void func_800C76CC(BattleEffectSlot *arg0, MATRIX *arg1) {
     func_800B36B8(sizeof(func_800BB1B4_arg1));
 }
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object15", func_800C778C); /* 0x998 */
+static s32 func_800C778C(func_800C8528_arg0 *arg0) {
+    func_800C778C_work *w;
+    D_800FAD00_Struct *p;
+    func_800C71D8_arg1 *curve;
+    POLY_G4 *pa;
+    s32 i;
+    s32 j;
+    s32 n;
+    POLY_G4 *pb;
+
+    w = func_800B3698(sizeof(func_800C778C_work));
+    p = &D_800FAD00;
+    if (arg0->unkC < 4) {
+        j = -(arg0->unkC << 7);
+    } else if (arg0->unkC >= 15) {
+        if (arg0->unkC == 15) {
+            func_800B3960(&D_800EF2D0[p->unk4], 21, 0, &p->unk10);
+            p->unk10.vy -= 80;
+        }
+        j = (arg0->unkC - 15) * 85 - 0x200;
+        if (j > 0) {
+            j = 0;
+        }
+    } else {
+        j = -0x200;
+    }
+    w->unk78.vx = 0;
+    w->unk78.vy = 0;
+    w->unk78.vz = -ONE;
+    w->unk88.vx = p->unk8.vx - p->unk10.vx;
+    w->unk88.vy = p->unk8.vy - p->unk10.vy;
+    w->unk88.vz = p->unk8.vz - p->unk10.vz;
+    i = SquareRoot0(VectorNormal(&w->unk88, &w->unk88));
+    func_800C6F88(func_800C6EAC(&w->unk78, &w->unk88, &w->unk98), &w->unkB8, &w->unk98);
+    w->unkB8.t[0] = p->unk10.vx;
+    w->unkB8.t[1] = p->unk10.vy;
+    w->unkB8.t[2] = p->unk10.vz;
+    func_800C6F88(j, &w->unkD8, &w->unk88);
+    MulMatrix2(&w->unkD8, &w->unkB8);
+    CompMatrix(&D_800F02C8, &w->unkB8, &w->unkD8);
+
+    if (arg0->unkC == 0) {
+        n = i / 3;
+        p->unk18[0].vx = p->unk18[0].vy = p->unk18[0].vz = p->unk18[4].vx = p->unk18[4].vy = p->unk18[4].vz = 0;
+        p->unk18[1].vx = -n;
+        p->unk18[1].vy = 0;
+        p->unk18[1].vz = -i;
+        p->unk18[2].vx = 0;
+        p->unk18[2].vy = 0;
+        p->unk18[2].vz = -(i + n);
+        p->unk18[3].vx = n;
+        p->unk18[3].vy = 0;
+        p->unk18[3].vz = -i;
+        curve = func_800B3698(sizeof(func_800C71D8_arg1));
+        func_800C7134(5, p->unk18, curve->unk0);
+        for (i = 0; i < 64; i++) {
+            func_800C71D8(5, curve, &p->unk40[i], (i << 12) / 63);
+        }
+        func_800B36B8(sizeof(func_800C71D8_arg1));
+    }
+
+    i = arg0->unk18;
+    n = i + arg0->unk1A;
+    if (n >= 64) {
+        n = i + 1;
+    }
+    if (n < 64) {
+        D_800EF2D0[p->unk4].flags |= BATTLE_SLOT_FLAG_UNK200;
+        w->unk78.vx = 0;
+        w->unk78.vy = 0;
+        w->unk78.vz = -ONE;
+        w->unk88.vx = p->unk40[n].vx - p->unk40[i].vx;
+        w->unk88.vy = 0;
+        w->unk88.vz = p->unk40[n].vz - p->unk40[i].vz;
+        VectorNormal(&w->unk88, &w->unk88);
+        func_800C6F88(func_800C6EAC(&w->unk78, &w->unk88, &w->unk98), &w->unkB8, &w->unk98);
+        w->unkB8.t[0] = p->unk40[i].vx;
+        w->unkB8.t[1] = 0;
+        w->unkB8.t[2] = p->unk40[i].vz;
+        CompMatrix(&w->unkD8, &w->unkB8, &w->unkB8);
+        func_800C76CC(&D_800EF2D0[p->unk4], &w->unkB8);
+    } else {
+        D_800EF2D0[p->unk4].flags &= ~BATTLE_SLOT_FLAG_UNK200;
+        D_800EF2D0[p->unk4].flags |= arg0->unkE;
+    }
+
+    // D_800FA5F0 stays an s32 because other battle code adds byte counts to it and subtracts it from an address.
+    pa = (POLY_G4 *)D_800FA5F0;
+    w->unk4 = n;
+    w->unk0 = i;
+    w->unk28 = 0x3A309090;
+    w->unk2C = 0x3A286060;
+    w->unk78.vx = 0;
+    w->unk78.vy = 0;
+    w->unk78.vz = -ONE;
+    w->unkA8.vx = -ONE;
+    w->unkA8.vy = 0;
+    w->unkA8.vz = 0;
+    w->unk8 = 100;
+    pb = pa + 1;
+    n = i - 5;
+    if (n < 0) {
+        n = 0;
+    }
+    // Counts down because each step reuses the previous step's points and the colours fade from the head of the trail.
+    for (j = i; j >= n; j--) {
+        w->unk48[0] = w->unk60[0];
+        w->unk30[0] = w->unk3C[0];
+        w->unk48[1] = w->unk60[1];
+        w->unk30[1] = w->unk3C[1];
+        w->unk48[2] = w->unk60[2];
+        w->unk30[2] = w->unk3C[2];
+        w->unk20 = w->unk28;
+        w->unk24 = w->unk2C;
+        w->unk28 -= 0x71414;
+        w->unk2C -= 0x61010;
+        if (j < 64) {
+            w->unk88.vy = 0;
+            if (j - 1 >= 0) {
+                w->unk88.vx = p->unk40[j].vx - p->unk40[j - 1].vx;
+                w->unk88.vz = p->unk40[j].vz - p->unk40[j - 1].vz;
+            } else {
+                w->unk88.vx = p->unk40[j + 1].vx - p->unk40[j].vx;
+                w->unk88.vz = p->unk40[j + 1].vz - p->unk40[j].vz;
+            }
+            VectorNormal(&w->unk88, &w->unk88);
+            w->unk0 = func_800C6EAC(&w->unk78, &w->unk88, &w->unk98);
+            func_800C6F88(w->unk0, &w->unkB8, &w->unk98);
+            ApplyMatrixLV(&w->unkB8, &w->unkA8, &w->unk98);
+            w->unk60[0] = p->unk40[j];
+            w->unk60[1].vx = w->unk60[0].vx + (w->unk8 * w->unk98.vx >> 12);
+            w->unk60[1].vy = 0;
+            w->unk60[1].vz = w->unk60[0].vz + (w->unk8 * w->unk98.vz >> 12);
+            w->unk60[2].vx = w->unk60[0].vx + (-w->unk8 * w->unk98.vx >> 12);
+            w->unk60[2].vy = 0;
+            w->unk60[2].vz = w->unk60[0].vz + (-w->unk8 * w->unk98.vz >> 12);
+            SetRotMatrix(&w->unkD8);
+            SetTransMatrix(&w->unkD8);
+            gte_ldv3(&w->unk60[0], &w->unk60[1], &w->unk60[2]);
+            gte_rtpt();
+            gte_stsxy3(&w->unk3C[0], &w->unk3C[1], &w->unk3C[2]);
+            gte_avsz3();
+            gte_stotz(&w->unk18);
+            if (j != i && j != 63) {
+                pa->tag = 8 << 24;
+                pb->tag = 8 << 24;
+                // The colour words carry the primitive code, and the GTE packs each x and y into one word.
+                *(u32 *)&pa->r0 = *(u32 *)&pb->r1 = w->unk2C;
+                *(u32 *)&pa->r1 = *(u32 *)&pb->r0 = w->unk28;
+                *(u32 *)&pa->r2 = *(u32 *)&pb->r3 = w->unk24;
+                *(u32 *)&pa->r3 = *(u32 *)&pb->r2 = w->unk20;
+                *(u32 *)&pa->x0 = *(u32 *)&pb->x1 = w->unk3C[0];
+                *(u32 *)&pa->x2 = *(u32 *)&pb->x3 = w->unk30[0];
+                *(u32 *)&pa->x1 = w->unk3C[1];
+                *(u32 *)&pa->x3 = w->unk30[1];
+                *(u32 *)&pb->x0 = w->unk3C[2];
+                *(u32 *)&pb->x2 = w->unk30[2];
+                addPrim(&D_800FA5E8->ot[w->unk18 >> 2], pa);
+                addPrim(&D_800FA5E8->ot[w->unk18 >> 2], pb);
+                pa += 2;
+                pb += 2;
+            }
+        }
+    }
+    D_800FA5F0 = (s32)pb;
+    func_800B36B8(sizeof(func_800C778C_work));
+    if (D_800EEC5C & BATTLE_STATE_UNK001) {
+        return 0;
+    }
+    arg0->unk18 = w->unk4;
+    arg0->unkC++;
+    return (arg0->unkC > 30) ? 2 : 0;
+}
 
 s32 func_800C8124(func_800C8528_arg0 *arg0) {
     VECTOR dir;

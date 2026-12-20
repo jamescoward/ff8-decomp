@@ -217,7 +217,6 @@ IMPLICIT func_800D0530 src/battle/bc_object3.c # no header declares it yet
 IMPLICIT func_800D0530 src/battle/bc_object9.c # no header declares it yet
 IMPLICIT func_800D0B24 src/battle/bc_object7.c # no header declares it yet
 IMPLICIT func_800D0FB0 src/battle/bc_object1.c # no header declares it yet
-IMPLICIT func_800D2DD4 src/battle/bc_object17.c # no header declares it yet
 IMPLICIT func_800D3090 src/battle/bc_object9.c # no header declares it yet
 IMPLICIT func_800DCC08 src/battle/bc_object9.c # no header declares it yet
 IMPLICIT func_800E0478 src/battle/bc_object22.c # no header declares it yet
