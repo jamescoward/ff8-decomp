@@ -1,0 +1,19 @@
+{
+ "asm/ovl/effect_024/nonmatchings/effect_024_9B14/func_801A9DE8": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Calls effectDrawScriptRun on the entity viewed as an EffectDrawScript; when it returns nonzero, sets EFFECT_FLAG_STOP in entity->flags and increments entity->pc."
+  ],
+  "status": "matched",
+  "updated": "2026-12-20"
+ },
+ "asm/ovl/effect_024/nonmatchings/effect_024_9B14/func_801A9FF4": {
+  "notes": [
+   "for a person: it copies the table D_801AA578 to the stack like a local array initialiser, and the table lies in the `bin` effect_024_A578 of config/ff8.yaml: the C would put it in its file's .rodata, so the yaml has to give it there first"
+  ],
+  "status": "skipped",
+  "updated": "2026-12-20"
+ }
+}

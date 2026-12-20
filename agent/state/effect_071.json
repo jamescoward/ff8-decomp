@@ -1,0 +1,58 @@
+{
+ "asm/ovl/effect_071/nonmatchings/effect_071_8028/effectEmitterSetup": {
+  "notes": [
+   "for a person: its jump table jtbl_801AAE94 is outside its own .rodata; config/ff8.yaml has to give the table to the function's file first"
+  ],
+  "status": "skipped",
+  "updated": "2026-12-20"
+ },
+ "asm/ovl/effect_071/nonmatchings/effect_071_9500/func_801A95BC": {
+  "notes": [
+   "for a person: it copies the table D_801AAEC0 to the stack like a local array initialiser, and the table lies in the `bin` effect_071 of config/ff8.yaml: the C would put it in its file's .rodata, so the yaml has to give it there first"
+  ],
+  "status": "skipped",
+  "updated": "2026-12-20"
+ },
+ "asm/ovl/effect_071/nonmatchings/effect_071_9500/func_801A96D8": {
+  "notes": [
+   "for a person: it copies the table D_801AAECC to the stack like a local array initialiser, and the table lies in the `bin` effect_071 of config/ff8.yaml: the C would put it in its file's .rodata, so the yaml has to give it there first"
+  ],
+  "status": "skipped",
+  "updated": "2026-12-20"
+ },
+ "asm/ovl/effect_071/nonmatchings/effect_071_9500/func_801A9824": {
+  "notes": [
+   "for a person: it copies the table D_801AAED8 to the stack like a local array initialiser, and the table lies in the `bin` effect_071 of config/ff8.yaml: the C would put it in its file's .rodata, so the yaml has to give it there first"
+  ],
+  "status": "skipped",
+  "updated": "2026-12-20"
+ },
+ "asm/ovl/effect_071/nonmatchings/effect_071_9AE0/func_801A9C54": {
+  "notes": [
+   "for a person: it copies the table D_801AAEE4 to the stack like a local array initialiser, and the table lies in the `bin` effect_071 of config/ff8.yaml: the C would put it in its file's .rodata, so the yaml has to give it there first"
+  ],
+  "status": "skipped",
+  "updated": "2026-12-20"
+ },
+ "asm/ovl/effect_071/nonmatchings/effect_071_9AE0/func_801AA0A0": {
+  "notes": [
+   "for a person: it copies the table D_801AAEF0 to the stack like a local array initialiser, and the table lies in the `bin` effect_071 of config/ff8.yaml: the C would put it in its file's .rodata, so the yaml has to give it there first"
+  ],
+  "status": "skipped",
+  "updated": "2026-12-20"
+ },
+ "asm/ovl/effect_071/nonmatchings/effect_071_9AE0/func_801AA770": {
+  "notes": [
+   "for a person: it copies the table D_801AAF08 to the stack like a local array initialiser, and the table lies in the `bin` effect_071 of config/ff8.yaml: the C would put it in its file's .rodata, so the yaml has to give it there first"
+  ],
+  "status": "skipped",
+  "updated": "2026-12-20"
+ },
+ "asm/ovl/effect_071/nonmatchings/effect_071_9AE0/func_801AA954": {
+  "notes": [
+   "for a person: it copies the table D_801AAF18 to the stack like a local array initialiser, and the table lies in the `bin` effect_071 of config/ff8.yaml: the C would put it in its file's .rodata, so the yaml has to give it there first"
+  ],
+  "status": "skipped",
+  "updated": "2026-12-20"
+ }
+}

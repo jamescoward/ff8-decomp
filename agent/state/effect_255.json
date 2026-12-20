@@ -1,0 +1,44 @@
+{
+ "asm/ovl/effect_255/nonmatchings/effect_255/func_801A1674": {
+  "notes": [
+   "for a person: hand-written assembly: splat marks it handwritten and it uses the trapping `addi`, which gcc never emits; it needs a hasm subsegment in config/ff8.yaml or a decision on a NON_MATCHING block"
+  ],
+  "status": "skipped",
+  "updated": "2026-12-20"
+ },
+ "asm/ovl/effect_255/nonmatchings/effect_255/func_801A5B60": {
+  "notes": [
+   "for a person: hand-written assembly: splat marks it handwritten and it uses the trapping `sub`, which gcc never emits; it needs a hasm subsegment in config/ff8.yaml or a decision on a NON_MATCHING block"
+  ],
+  "status": "skipped",
+  "updated": "2026-12-20"
+ },
+ "asm/ovl/effect_255/nonmatchings/effect_255/func_801A6840": {
+  "notes": [
+   "for a person: hand-written assembly: splat marks it handwritten and it uses the trapping `add`, which gcc never emits; it needs a hasm subsegment in config/ff8.yaml or a decision on a NON_MATCHING block"
+  ],
+  "status": "skipped",
+  "updated": "2026-12-20"
+ },
+ "asm/ovl/effect_255/nonmatchings/effect_255/func_801A94EC": {
+  "notes": [
+   "for a person: its jump table jtbl_801AFC24 is outside its own .rodata; config/ff8.yaml has to give the table to the function's file first"
+  ],
+  "status": "skipped",
+  "updated": "2026-12-20"
+ },
+ "asm/ovl/effect_255/nonmatchings/effect_255/func_801AA0B4": {
+  "notes": [
+   "for a person: hand-written assembly: splat marks it handwritten and it uses the trapping `add`, which gcc never emits; it needs a hasm subsegment in config/ff8.yaml or a decision on a NON_MATCHING block"
+  ],
+  "status": "skipped",
+  "updated": "2026-12-20"
+ },
+ "asm/ovl/effect_255/nonmatchings/effect_255/func_801AA1C4": {
+  "notes": [
+   "for a person: its jump table jtbl_801AFC44 is outside its own .rodata; config/ff8.yaml has to give the table to the function's file first"
+  ],
+  "status": "skipped",
+  "updated": "2026-12-20"
+ }
+}

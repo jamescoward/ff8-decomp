@@ -21,6 +21,13 @@
   "status": "matched",
   "updated": "2026-12-16"
  },
+ "asm/ovl/effect_029/nonmatchings/effect_029_7FF0/func_801A82B8": {
+  "notes": [
+   "for a person: it copies the table D_801A8794 to the stack like a local array initialiser, and the table lies in the `bin` effect_029_8794 of config/ff8.yaml: the C would put it in its file's .rodata, so the yaml has to give it there first"
+  ],
+  "status": "skipped",
+  "updated": "2026-12-20"
+ },
  "asm/ovl/effect_029/nonmatchings/effect_029_7FF0/func_801A842C": {
   "attempts": 1,
   "best_diff": 0,

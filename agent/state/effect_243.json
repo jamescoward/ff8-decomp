@@ -69,6 +69,16 @@
   "status": "matched",
   "updated": "2026-12-16"
  },
+ "asm/ovl/effect_243/nonmatchings/effect_243/func_801A10EC": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "It scans the byte array D_801CD008 until it finds the 0xFF terminator or an entry whose low 7 bits match arg0, then shifts all following entries down by one slot through the terminator, removing the matching entry. It is called from the effect script handlers with D_801CCF60->unk42."
+  ],
+  "status": "matched",
+  "updated": "2026-12-20"
+ },
  "asm/ovl/effect_243/nonmatchings/effect_243/func_801A114C": {
   "attempts": 1,
   "best_diff": 0,
@@ -88,6 +98,13 @@
   ],
   "status": "matched",
   "updated": "2026-12-16"
+ },
+ "asm/ovl/effect_243/nonmatchings/effect_243/func_801A1674": {
+  "notes": [
+   "for a person: hand-written assembly: splat marks it handwritten and it uses the trapping `addi`, which gcc never emits; it needs a hasm subsegment in config/ff8.yaml or a decision on a NON_MATCHING block"
+  ],
+  "status": "skipped",
+  "updated": "2026-12-20"
  },
  "asm/ovl/effect_243/nonmatchings/effect_243/func_801A16CC": {
   "attempts": 2,
@@ -158,6 +175,20 @@
   ],
   "status": "matched",
   "updated": "2026-12-15"
+ },
+ "asm/ovl/effect_243/nonmatchings/effect_243/func_801A45AC": {
+  "notes": [
+   "for a person: hand-written assembly: splat marks it handwritten and it uses the trapping `sub`, which gcc never emits; it needs a hasm subsegment in config/ff8.yaml or a decision on a NON_MATCHING block"
+  ],
+  "status": "skipped",
+  "updated": "2026-12-20"
+ },
+ "asm/ovl/effect_243/nonmatchings/effect_243/func_801A4EA8": {
+  "notes": [
+   "for a person: hand-written assembly: splat marks it handwritten and it uses the trapping `add`, which gcc never emits; it needs a hasm subsegment in config/ff8.yaml or a decision on a NON_MATCHING block"
+  ],
+  "status": "skipped",
+  "updated": "2026-12-20"
  },
  "asm/ovl/effect_243/nonmatchings/effect_243/func_801A6490": {
   "attempts": 1,
@@ -319,6 +350,13 @@
   "status": "matched",
   "updated": "2026-12-16"
  },
+ "asm/ovl/effect_243/nonmatchings/effect_243/func_801A7B94": {
+  "notes": [
+   "for a person: its jump table jtbl_801AE1A0 is outside its own .rodata; config/ff8.yaml has to give the table to the function's file first"
+  ],
+  "status": "skipped",
+  "updated": "2026-12-20"
+ },
  "asm/ovl/effect_243/nonmatchings/effect_243/func_801A80AC": {
   "attempts": 1,
   "best_diff": 0,
@@ -359,6 +397,20 @@
   "status": "matched",
   "updated": "2026-12-15"
  },
+ "asm/ovl/effect_243/nonmatchings/effect_243/func_801A875C": {
+  "notes": [
+   "for a person: hand-written assembly: splat marks it handwritten and it uses the trapping `add`, which gcc never emits; it needs a hasm subsegment in config/ff8.yaml or a decision on a NON_MATCHING block"
+  ],
+  "status": "skipped",
+  "updated": "2026-12-20"
+ },
+ "asm/ovl/effect_243/nonmatchings/effect_243/func_801A886C": {
+  "notes": [
+   "for a person: its jump table jtbl_801AE1C0 is outside its own .rodata; config/ff8.yaml has to give the table to the function's file first"
+  ],
+  "status": "skipped",
+  "updated": "2026-12-20"
+ },
  "asm/ovl/effect_243/nonmatchings/effect_243/func_801AA8CC": {
   "attempts": 1,
   "best_diff": 0,
@@ -378,6 +430,16 @@
   ],
   "status": "matched",
   "updated": "2026-12-16"
+ },
+ "asm/ovl/effect_243/nonmatchings/effect_243/func_801AADFC": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Calls func_801A17B8 with the second s16 of the D_801CCF7C script stream, sets D_801CCF78->unk1E to 1, and advances D_801CCF7C by two s16 entries."
+  ],
+  "status": "matched",
+  "updated": "2026-12-20"
  },
  "asm/ovl/effect_243/nonmatchings/effect_243/func_801AAE50": {
   "attempts": 1,
@@ -519,6 +581,16 @@
   "status": "matched",
   "updated": "2026-12-16"
  },
+ "asm/ovl/effect_243/nonmatchings/effect_243/func_801ACE48": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Clears a field in the D_801CCF78 struct, masks another field with 0x02FFFFFF, looks up a value using the halfword at D_801CCF7C[1], stores the result, sets the state through func_801A1188(1), and advances D_801CCF7C by two entries."
+  ],
+  "status": "matched",
+  "updated": "2026-12-20"
+ },
  "asm/ovl/effect_243/nonmatchings/effect_243/func_801ACEC4": {
   "attempts": 1,
   "best_diff": 0,
@@ -539,6 +611,16 @@
   "status": "matched",
   "updated": "2026-12-16"
  },
+ "asm/ovl/effect_243/nonmatchings/effect_243/func_801AD094": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Reads D_801CCF7C[1], stores it at offset 0xB8 of D_801CCF78, calls func_801A1188 with 2, sets offset 0x1C of D_801CCF78 to 2 and offset 0xCC to 0x40000000, then advances D_801CCF7C by two entries."
+  ],
+  "status": "matched",
+  "updated": "2026-12-20"
+ },
  "asm/ovl/effect_243/nonmatchings/effect_243/func_801AD0FC": {
   "attempts": 1,
   "best_diff": 0,
@@ -558,6 +640,17 @@
   ],
   "status": "stuck",
   "updated": "2026-12-15"
+ },
+ "asm/ovl/effect_243/nonmatchings/effect_243/func_801AD464": {
+  "attempts": 3,
+  "best_diff": 0,
+  "model": "fable",
+  "notes": [
+   "out of time before round 3",
+   "Matched; `make verify-effect_243` reports MATCH with no compiler warnings in effect_243.c, and lint reports 0 errors (its one warning, \"3 new gotos\", is not from this change: the diff adds no goto). Review items 3 to 8 are fixed, but four things the review asked to remove are still needed for the match, each tried in the plain form first and each with a comment in the code. (1) The first loop keeps `*(s32 *)((u8 *)word + i)` with `i` counting bytes: `words[i]` with a word count (three variants) makes gcc walk two pointers plus a counter, and `u8 *` locals from `.bytes` leave 44 instructions different. (2) The `word = &field; *word = value;` stores stay for `unk8`, `unk74`, `unk40.word` and `unk14.word`: as plain field stores gcc moves the next global pointer load ahead of them, and reordering the statements produced identical output. (3) The `D_801CCF78` loop keeps an `s32 *` stepped by `sizeof(D_801CCF78_Struct) / sizeof(s32)`: `D_801CCF78[i].unk0 = 0` lets gcc hoist the `D_801CCF6C` load out of the loop, and a struct pointer plus `word = &script->unk0` adds a move. (4) The slot vectors are read through a view `func_801AD464_slot` at the top of the .c instead of a union in `BattleEffectSlot`: a union there would rename `pos`, `unkC`, `facing`, `unk10` and `unk094` to `unk09A` for every user in a shared header. Also: a typed `D_801CC9FC_Struct *` local leaves 66 instructions different, so `D_801CC9FC` is now `s32 *` and the function reads `word[7]`, with `D_801CC9FC_Struct` removed; `func_801A0FB4` and `func_801AD8C4` stay non-static in the .c prototype block because both are still INCLUDE_ASM and a `static` prototype adds a \"declared static but never defined\" warning each."
+  ],
+  "status": "stuck",
+  "updated": "2026-12-20"
  },
  "asm/ovl/effect_243/nonmatchings/effect_243/func_801AD690": {
   "attempts": 1,

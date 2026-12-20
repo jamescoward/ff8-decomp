@@ -10,6 +10,10 @@
 #include "effect/lib/drawscript.h"
 #include "effect/lib/tables.h"
 
+#define EFFECT_TINT_MAX 0x400
+
+#define EFFECT_TINT_STEP 0x100
+
 static s32 func_801A94E0(EffectEntity *entity);
 
 static s32 func_801A9394(EffectEntity *entity);
@@ -36,7 +40,21 @@ static void func_801A91BC(EffectEntity *entity) {
     entity->pc++;
 }
 
-INCLUDE_ASM("asm/ovl/effect_054/nonmatchings/effect_054_91BC", func_801A9208);
+void func_801A9208(EffectEntity *entity) {
+    BattleTint *tint = D_800EF738;
+    s32 i;
+
+    entity->pos.vx += EFFECT_TINT_STEP;
+    if (entity->pos.vx >= EFFECT_TINT_MAX) {
+        entity->pos.vx = EFFECT_TINT_MAX;
+        entity->flags |= EFFECT_FLAG_STOP;
+        entity->pc++;
+    }
+    for (i = 0; i < 4; i++) {
+        tint->level = entity->pos.vx;
+        tint++;
+    }
+}
 
 void func_801A9270(EffectEntity *entity) {
 }
@@ -56,9 +74,26 @@ static s32 func_801A9278(EffectEntity *entity) {
     return 0;
 }
 
-INCLUDE_ASM("asm/ovl/effect_054/nonmatchings/effect_054_91BC", func_801A9318);
+void func_801A9318(EffectEntity *entity) {
+    entity->pos.vx = EFFECT_TINT_MAX;
+    entity->pc++;
+}
 
-INCLUDE_ASM("asm/ovl/effect_054/nonmatchings/effect_054_91BC", func_801A9330);
+void func_801A9330(EffectEntity *entity) {
+    BattleTint *tint = D_800EF738;
+    s32 i;
+
+    entity->pos.vx -= EFFECT_TINT_STEP;
+    if (entity->pos.vx <= 0) {
+        entity->pos.vx = 0;
+        entity->flags |= EFFECT_FLAG_STOP;
+        entity->pc++;
+    }
+    for (i = 0; i < 4; i++) {
+        tint->level = entity->pos.vx;
+        tint++;
+    }
+}
 
 void func_801A938C(EffectEntity *entity) {
 }

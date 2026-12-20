@@ -20,7 +20,15 @@ INCLUDE_ASM("asm/ovl/effect_082/nonmatchings/effect_082_1EBC", func_801A1FEC);
 
 INCLUDE_ASM("asm/ovl/effect_082/nonmatchings/effect_082_1EBC", func_801A20EC);
 
-INCLUDE_ASM("asm/ovl/effect_082/nonmatchings/effect_082_1EBC", func_801A2218);
+void func_801A2218(EffectEntity *entity) {
+    if (D_801D6DE4 == 0) {
+        entity->unk038.vx--;
+        if (entity->unk038.vx <= 0) {
+            entity->unk038.vx = 0;
+            entity->pc++;
+        }
+    }
+}
 
 INCLUDE_ASM("asm/ovl/effect_082/nonmatchings/effect_082_1EBC", func_801A2260);
 

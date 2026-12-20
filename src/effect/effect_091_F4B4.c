@@ -9,6 +9,8 @@
 #include "effect/lib/drawscript.h"
 #include "effect/lib/entity.h"
 
+#define EFFECT_TINT_STEP 0x100
+
 void func_801AFA4C(EffectEntity *entity);
 
 void func_801AFA04(EffectEntity *entity);
@@ -186,7 +188,21 @@ static void func_801B1864(EffectEntity *entity) {
 
 INCLUDE_ASM("asm/ovl/effect_091/nonmatchings/effect_091_F4B4", func_801B18C0);
 
-INCLUDE_ASM("asm/ovl/effect_091/nonmatchings/effect_091_F4B4", func_801B18EC);
+static void func_801B18EC(EffectEntity *entity) {
+    BattleTint *tint = D_800EF738;
+    s32 i;
+
+    entity->pos.vx -= EFFECT_TINT_STEP;
+    if (entity->pos.vx <= 0) {
+        entity->pos.vx = 0;
+        entity->flags |= EFFECT_FLAG_STOP;
+        entity->pc++;
+    }
+    for (i = 0; i < 4; i++) {
+        tint->level = entity->pos.vx;
+        tint++;
+    }
+}
 
 void func_801B1948(void) {
 }

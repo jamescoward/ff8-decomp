@@ -11,6 +11,16 @@
 #include "psxsdk/libetc.h"
 #include "battle/bc_object10.h"
 
+s32 func_801A175C(s16 arg0);
+
+void func_801A11E8(u8 arg0);
+
+void func_801A1818(s16 arg0);
+
+#define D_801C74BC_FLAG_80 0x80
+
+#define D_801C74BC_VALUE_FF 0xFF
+
 void func_801B3520(void);
 
 void func_801B31EC(void);
@@ -116,7 +126,38 @@ INCLUDE_ASM("asm/ovl/effect_077/nonmatchings/effect_077", func_801A1014);
 
 INCLUDE_ASM("asm/ovl/effect_077/nonmatchings/effect_077", func_801A1090);
 
-INCLUDE_ASM("asm/ovl/effect_077/nonmatchings/effect_077", func_801A114C);
+void func_801A114C(s32 arg0) {
+    s32 i;
+    s32 j;
+    u8 val;
+    u8 next;
+    u8 *list;
+
+    i = 0;
+    list = D_801C74BC;
+
+search:
+    val = list[i];
+    if (val == D_801C74BC_VALUE_FF) {
+        return;
+    }
+    if ((val & ~D_801C74BC_FLAG_80) == arg0) {
+        j = i + 1;
+        goto shift;
+    }
+    i++;
+    goto search;
+shift:
+    next = list[j];
+    if (next == D_801C74BC_VALUE_FF) {
+        list[i] = next;
+        return;
+    }
+    list[i] = next;
+    i = j;
+    j++;
+    goto shift;
+}
 
 void func_801A11AC(s32 arg0) {
     s32 i;
@@ -1143,7 +1184,11 @@ INCLUDE_ASM("asm/ovl/effect_077/nonmatchings/effect_077", func_801B0F64);
 void func_801B106C(void) {
 }
 
-INCLUDE_ASM("asm/ovl/effect_077/nonmatchings/effect_077", func_801B1074);
+void func_801B1074(void) {
+    func_801A1818(D_801C7430[1]);
+    D_801C742C->unk1E = 1;
+    D_801C7430 += 2;
+}
 
 void func_801B10C8(void) {
     func_801B1074();
@@ -1353,7 +1398,13 @@ INCLUDE_ASM("asm/ovl/effect_077/nonmatchings/effect_077", func_801B30B0);
 void func_801B31E4(void) {
 }
 
-INCLUDE_ASM("asm/ovl/effect_077/nonmatchings/effect_077", func_801B31EC);
+void func_801B31EC(void) {
+    D_801C742C->unkBC = NULL;
+    D_801C742C->unkCC &= 0x2FFFFFF;
+    D_801C742C->unkD8 = func_801A175C(D_801C7430[1]);
+    func_801A11E8(1);
+    D_801C7430 += 2;
+}
 
 void func_801B3268(void) {
     func_801B31EC();
@@ -1379,7 +1430,16 @@ INCLUDE_ASM("asm/ovl/effect_077/nonmatchings/effect_077", func_801B3428);
 void func_801B3518(void) {
 }
 
-INCLUDE_ASM("asm/ovl/effect_077/nonmatchings/effect_077", func_801B3520);
+void func_801B3520(void) {
+    D_801C742C_Struct *temp;
+
+    D_801C742C->unkB8 = D_801C7430[1];
+    func_801A11E8(2);
+    temp = D_801C742C;
+    temp->unk1C = 2;
+    temp->unkCC = 0x40000000;
+    D_801C7430 += 2;
+}
 
 void func_801B3588(void) {
     func_801B3520();

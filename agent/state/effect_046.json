@@ -8,5 +8,43 @@
   ],
   "status": "matched",
   "updated": "2026-12-15"
+ },
+ "asm/ovl/effect_046/nonmatchings/effect_046_7444/func_801A7490": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Advances the entity's vertical position field by 0x100, clamps it at 0x400 and marks the entity stopped while incrementing its pc, then copies the position value into the level field of four consecutive BattleTint entries."
+  ],
+  "status": "matched",
+  "updated": "2026-12-20"
+ },
+ "asm/ovl/effect_046/nonmatchings/effect_046_78EC/func_801A7CE0": {
+  "notes": [
+   "for a person: it copies the table D_801A8D50 to the stack like a local array initialiser, and the table lies in the `bin` effect_046_8D50 of config/ff8.yaml: the C would put it in its file's .rodata, so the yaml has to give it there first"
+  ],
+  "status": "skipped",
+  "updated": "2026-12-20"
+ },
+ "asm/ovl/effect_046/nonmatchings/effect_046_78EC/func_801A802C": {
+  "notes": [
+   "for a person: it copies the table D_801A8D5C to the stack like a local array initialiser, and the table lies in the `bin` effect_046_8D50 of config/ff8.yaml: the C would put it in its file's .rodata, so the yaml has to give it there first"
+  ],
+  "status": "skipped",
+  "updated": "2026-12-20"
+ },
+ "asm/ovl/effect_046/nonmatchings/effect_046_78EC/func_801A83D4": {
+  "notes": [
+   "for a person: it copies the table D_801A8D6C to the stack like a local array initialiser, and the table lies in the `bin` effect_046_8D50 of config/ff8.yaml: the C would put it in its file's .rodata, so the yaml has to give it there first"
+  ],
+  "status": "skipped",
+  "updated": "2026-12-20"
+ },
+ "asm/ovl/effect_046/nonmatchings/effect_046_78EC/func_801A8758": {
+  "notes": [
+   "for a person: it copies the table D_801A8D80 to the stack like a local array initialiser, and the table lies in the `bin` effect_046_8D50 of config/ff8.yaml: the C would put it in its file's .rodata, so the yaml has to give it there first"
+  ],
+  "status": "skipped",
+  "updated": "2026-12-20"
  }
 }

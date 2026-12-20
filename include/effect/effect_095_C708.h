@@ -13,4 +13,6 @@ typedef struct {
 
 extern D_801C38AC_Struct *D_801C38AC;
 
+extern s32 D_801C3720;
+
 #endif /* EFFECT_EFFECT_095_C708_H */
