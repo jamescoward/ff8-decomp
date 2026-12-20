@@ -2,6 +2,12 @@
 # file, then # and the numbers of the default run. See tools/portability/equiv.py, "Evidence".
 # Their C needs reading against the asm on the paths the trials don't reach. Remove a line once
 # its function passes; don't add one for new code without that reading.
+#
+# A line can also give options after the file, before the #. image-data=FIRST..END and
+# aligned=SYM make a trial's start state realistic and excuse nothing. gte-ignore=N leaves GTE
+# data registers out of the comparison; it is for one-off exceptions only, each with its full
+# reason here and a request in docs/port-requests.md. See "Per-function options" in
+# tools/portability/equiv.py. A line with options stays while its function does.
 battle func_800B3574 src/battle/bc_object9.c # 115 trials ran (85 skipped), 28 paths, 56% of the instructions ran, 56% in 5 or more trials
 battle func_800B4BAC src/battle/bc_object10.c # 200 trials ran, 5 paths, 48% of the instructions ran, 34% in 5 or more trials
 battle func_800B724C src/battle/bc_object10.c # 72 trials ran (128 skipped), 18 paths, 59% of the instructions ran, 53% in 5 or more trials
@@ -34,3 +40,4 @@ battle func_800CA668 src/battle/bc_object16.c # 37 trials ran (163 skipped: the 
 battle func_800BE104 src/battle/bc_object11.c # 162 trials ran (138 skipped), 10 paths, 72% of the instructions ran, 23% in 5 or more trials; with --trials 20000 all 17088 that ran agree, 66 paths, 99% ran, 93% in 5 or more trials
 world func_800B04CC src/world/we_object6.c # 208 trials ran (92 skipped), 161 paths, 89% of the instructions ran, 77% in 5 or more trials; the C compiles to the original's 632 instructions with only the stack frame 32 bytes smaller
 world func_800ACDC4 src/world/we_object6.c # 138 trials ran (162 skipped), 45 paths, 45% of the instructions ran, 45% in 5 or more trials; trials rarely get past the x cull, and the paths after it (0x800AD0FC to 0x800AD620) were read against the C
+battle func_800DCC08 src/battle/bc_object20.c image-data=D_800ECA00..D_800ECA8C aligned=D_800FA5E8 gte-ignore=6 # GTE data register 6 (RGBC) is left out. The original loads the three colours into RGB0-2 with mtc2 and leaves RGBC alone, but the only Psy-Q macro that loads them, gte_ldrgb3, also loads RGBC, and Psy-Q has no macro to keep or store RGBC. In memory only the POLY_G3 pad1 and pad2 bytes differ, which take the code byte DPCT copies from RGBC and which the GPU ignores. RGBC itself is left holding the third colour after the function, so a later GTE colour or lighting command that reads RGBC without loading it again would see a different value (docs/port-requests.md R26).
