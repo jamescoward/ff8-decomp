@@ -77,7 +77,22 @@ static s32 func_801A9234(EffectEntity *entity) {
 
 INCLUDE_ASM("asm/ovl/effect_053/nonmatchings/effect_053_8D4C", func_801A92D4);
 
-INCLUDE_ASM("asm/ovl/effect_053/nonmatchings/effect_053_8D4C", func_801A92EC);
+void func_801A92EC(EffectEntity *entity) {
+    // The match needs a pointer walk here: indexing D_800EF738 builds its address too late.
+    BattleTint *tint = D_800EF738;
+    s32 i;
+
+    entity->pos.vx -= 0x100;
+    if (entity->pos.vx <= 0) {
+        entity->pos.vx = 0;
+        entity->flags |= EFFECT_FLAG_STOP;
+        entity->pc++;
+    }
+    for (i = 0; i < 4; i++) {
+        tint->level = entity->pos.vx;
+        tint++;
+    }
+}
 
 void func_801A9348(EffectEntity *entity) {
 }
