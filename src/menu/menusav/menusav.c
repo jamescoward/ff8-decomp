@@ -36,6 +36,10 @@
 #endif
 
 #define BCD_DIGIT_MAX 9
+#define FUNC_801EA180_COLUMN_COUNT 11
+#define FUNC_801EA180_UNK_12 12
+#define FUNC_801EA180_BOX_WIDTH 166
+#define FUNC_801EA180_BOX_HEIGHT 160
 #define FUNC_801EB458_DIGITS 4
 #define FUNC_801EA37C_BLANKABLE_DIGITS 4 // every digit but the last may be blanked
 #define FUNC_801EB458_SPLIT_THRESHOLD 165 // a random byte at or above this splits the value randomly
@@ -162,7 +166,8 @@ typedef struct {
     /** 0x34 */ u16 chocoboColumnWidth; // on memory card select screen, box width for Chocobo world container
     /** 0x36 */ u16 chocoboColumnX; // on memory card select screen, x position of the chocobo world column
     /** 0x38 */ u16 slotLabelWidth; // on the memory card select screen, box for the Slot 1/Slot 2 text
-    /** 0x3A */ u8 pad3A[2];
+    /** 0x3A */ u8 unk3A;
+    /** 0x3B */ u8 unk3B;
     /** 0x3C */ s16 timer;
     /** 0x3E */ u16 progress;
     /** 0x40 */ u16 progressLimit;
@@ -457,9 +462,11 @@ static void func_801E7BE8(func_801E7BE8_arg0 *arg0);
 static void func_801EB890(void);
 static void func_801EB6B4(void);
 static void *func_801EA904(SaveMenuCtx *arg0, void *arg1, void *arg2, s32 arg3, s32 arg4);
+static void *func_801EA180(SaveMenuCtx *arg0, void *arg1, void *arg2, s32 arg3, s32 arg4);
 // Only this file calls these. Declared static, they would warn as used but never defined while their bodies are INCLUDE_ASM.
 void *func_801EA4E0(SaveMenuCtx *, void *, void *, s32, s32);
 void *func_801EA640(SaveMenuCtx *, void *, void *, s32, s32);
+s32 func_801EA034(s32, s32, s32, s32, s32);
 static s32 func_801EB334(s32 a0);
 static s32 func_801EB1DC(s32 arg0);
 static void func_801EB1AC(s32 arg0, u8 *arg1, s32 arg2);
@@ -4625,7 +4632,32 @@ INCLUDE_ASM("asm/ovl/menusav/nonmatchings/menusav", func_801E9F10); /* 0x124 */
 
 INCLUDE_ASM("asm/ovl/menusav/nonmatchings/menusav", func_801EA034); /* 0x14C */
 
-INCLUDE_ASM("asm/ovl/menusav/nonmatchings/menusav", func_801EA180); /* 0xF8 */
+static void *func_801EA180(SaveMenuCtx *arg0, void *arg1, void *arg2, s32 arg3, s32 arg4) {
+    MenuDisplayConfig *cfg = &g_menuDisplayCfg;
+    void *prim;
+
+    cfg->iconType = ICON_ITEM;
+    cfg->iconSubType = 0;
+    cfg->windowBackgroundRect.x = arg3;
+    cfg->windowBackgroundRect.y = arg4;
+    // Width and height are written as one 32-bit store; separate s16 stores don't match.
+    *(s32 *)&cfg->windowBackgroundRect.w = FUNC_801EA180_BOX_HEIGHT << 16 | FUNC_801EA180_BOX_WIDTH;
+    cfg->columnCount = FUNC_801EA180_COLUMN_COUNT;
+    cfg->pageStart = arg0->unk3A;
+    cfg->pageEnd = arg0->unk3B;
+    cfg->scrollOffset = arg0->slotLabelWidth;
+    // dataPtr is an s32 shared with menus that store a bit mask in it, so a pointer is held as an integer.
+    // The original builds the address with lui/ori, which a symbol does not match.
+    cfg->dataPtr = (s32)PSX_RAM(u8, 0x801D3100);
+    cfg->unk1E[0] = arg0->layout;
+
+    prim = func_801F5EFC(arg1, arg2, arg3 + 28, arg4, g_menuTint[MENU_TINT_NORMAL], arg0->unk3A);
+    if (arg0->layout >= FUNC_801EA180_UNK_12) {
+        // func_801F5F60 takes and returns the OT and packet cursor as s32, as do most of its callers.
+        prim = (void *)func_801F5F60((s32)arg1, (s32)prim, g_menuTint[MENU_TINT_NORMAL], 2);
+    }
+    return func_801EFBB4(arg1, prim, func_801EA034);
+}
 
 INCLUDE_ASM("asm/ovl/menusav/nonmatchings/menusav", func_801EA278); /* 0x104 */
 
