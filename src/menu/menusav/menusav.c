@@ -4476,7 +4476,7 @@ void *func_801E9804(func_801E7BE8_arg0 *ctx, void *ot, void *prim) {
     s32 x = (114 - getFirstLineWidth(text)) / 2 + 24;
 
     // func_801F0FEC returns the display list pointer as u32, and giving it its pointer type breaks menumain's match
-    prim = (void *)func_801F0FEC(ot, prim, x, 13, text, 7);
+    prim = (void *)func_801F0FEC(ot, prim, x, 13, text, DIALOG_COLOR_WHITE);
     cfg->iconType = 0;
     cfg->iconSubType = 0;
     *(s32 *)&cfg->windowBackgroundRect.x = 6 << 16 | 24;
@@ -4490,7 +4490,7 @@ void *func_801E98C8(SaveMenuCtx *ctx, void *ot, void *prim) {
     s32 x = (130 - getFirstLineWidth(text)) / 2 + 138;
 
     // func_801F0FEC returns the display list pointer as u32, and giving it its pointer type breaks menumain's match
-    prim = (void *)func_801F0FEC(ot, prim, x, 13, text, 7);
+    prim = (void *)func_801F0FEC(ot, prim, x, 13, text, DIALOG_COLOR_WHITE);
     cfg->iconType = 0;
     cfg->iconSubType = 0;
     *(s32 *)&cfg->windowBackgroundRect.x = 6 << 16 | 138;
