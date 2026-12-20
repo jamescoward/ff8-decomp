@@ -1,4 +1,5 @@
 #include "common.h"
+#include "battle_results/number.h"
 #include "menu.h"
 #include "menumain.h"
 #include "menumain2.h"
@@ -687,20 +688,13 @@ INCLUDE_ASM("asm/ovl/menupty/nonmatchings/menupty", func_801E6B6C);
 
 INCLUDE_ASM("asm/ovl/menupty/nonmatchings/menupty", func_801E6C68);
 
-/**
- * @brief Render a text label with color and position using drawNumberMenuTint.
- *
- * Calls func_801F6AFC(0x12) for font, func_801F0FEC to render text,
- * then drawNumberMenuTint to combine color/position.
- *
- * @param a0 Color/attribute value.
- * @param a1 Render context pointer.
- * @param a2 X position base.
- * @param a3 Y position base.
- * @param stackArg0 Width parameter.
- * @param stackArg1 Height parameter.
- */
-INCLUDE_ASM("asm/ovl/menupty/nonmatchings/menupty", func_801E6D34);
+void *func_801E6D34(s32 value, void *ot, SPRT *prim, s32 x, s32 y, u32 color) {
+    u8 *str = func_801F6AFC(0x12);
+
+    prim = func_801F0FEC(ot, prim, x, y, str, color);
+    x += 0x33;
+    return drawNumberMenuTint(ot, prim, (y << 16) | (x & 0xFFFF), value, color);
+}
 
 INCLUDE_ASM("asm/ovl/menupty/nonmatchings/menupty", func_801E6DDC);
 
