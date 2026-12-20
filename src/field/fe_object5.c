@@ -508,7 +508,7 @@ s32 opHandler_MOVIEREADY(ScriptContext *context) {
     if ((context->activeMask >> context->scriptSlot) & 1) {
         g_fieldContext.userControlOff = 1;
         func_800A59D0();
-        LoadCompressedDataFromDisc(g_movieTable[0], g_movieTable[1], 0x801E8000, 0);
+        LoadCompressedDataFromDisc(g_movieTable[0], g_movieTable[1], PSX_RAM(u8, 0x801E8000), 0);
         g_fieldMovieFlags = FIELD_MOVIE_LOADING;
     }
 
@@ -639,7 +639,7 @@ s32 opHandler_SPUREADY(ScriptContext *context) {
 
     if ((context->activeMask >> context->scriptSlot) & 1) {
         func_800A59D0();
-        LoadCompressedDataFromDisc(g_movieTable[0], g_movieTable[1], 0x801E8000, 0);
+        LoadCompressedDataFromDisc(g_movieTable[0], g_movieTable[1], PSX_RAM(u8, 0x801E8000), 0);
         g_fieldMovieFlags = FIELD_MOVIE_LOADING;
     }
     if (UpdateCdRead() != CD_READ_IDLE) {
