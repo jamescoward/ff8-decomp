@@ -811,7 +811,7 @@ void *func_801E81C8(void *arg0, void *arg1, s32 arg2, s32 arg3, s32 arg4, u16 ar
         }
     }
 
-    cfg->iconType = 0x49;
+    cfg->iconType = ICON_NAME;
     cfg->iconSubType = 0;
     cfg->windowBackgroundRect.x = arg2;
     cfg->windowBackgroundRect.y = arg3;
