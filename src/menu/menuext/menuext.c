@@ -54,6 +54,7 @@ extern u8 D_801E8D00[];
 extern u8 D_801E8D80[];
 extern u8 D_801E9600[];
 void *func_801E7D88(void *, void *, s32, s32, s32);
+void *func_801E8058(void *, void *, s32, s32, s32);
 
 static s32 func_801E5880(s32 arg0);
 static u8 *func_801E595C(u8 *arg0);
@@ -759,7 +760,27 @@ void *func_801E7EB4(ExtMenuCtx *ctx, void *renderCtx, void *cursorY, s32 x, s32 
 
 INCLUDE_ASM("asm/ovl/menuext/nonmatchings/menuext", func_801E8058);
 
-INCLUDE_ASM("asm/ovl/menuext/nonmatchings/menuext", func_801E81C8);
+void *func_801E81C8(void *arg0, void *arg1, s32 arg2, s32 arg3, s32 arg4, u16 arg5) {
+    MenuDisplayConfig *cfg = &g_menuDisplayCfg;
+    s32 rowX = arg2 + 8;
+    s32 y = arg3 + 10;
+    s32 i;
+
+    for (i = 0; i < 8; i++) {
+        if (arg5 & (1 << i)) {
+            arg1 = func_801E8058(arg0, arg1, rowX, y, i);
+            y += 13;
+        }
+    }
+
+    cfg->iconType = 0x49;
+    cfg->iconSubType = 0;
+    cfg->windowBackgroundRect.x = arg2;
+    cfg->windowBackgroundRect.y = arg3;
+    cfg->windowBackgroundRect.w = 168;
+    cfg->windowBackgroundRect.h = 120;
+    return DrawMenuWindow(arg0, arg1, arg4, g_menuTint[MENU_TINT_NORMAL]);
+}
 
 INCLUDE_ASM("asm/ovl/menuext/nonmatchings/menuext", func_801E82B4);
 
