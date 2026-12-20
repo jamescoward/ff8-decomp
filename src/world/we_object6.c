@@ -114,8 +114,10 @@
 #define FUNC_800B2B6C_SIZE_DEFAULT 32
 #define FUNC_800B2B6C_SIZE_LARGE 64
 #define FUNC_800B2B6C_SIZE_RAGNAROK 256
+#define FUNC_800B28C8_SHAPE_1 1 // value 1 of the kind func_800B5974 and func_800B5ADC return
 #define FUNC_800B28C8_SHAPE_4 4 // value 4 of the kind func_800B5974 and func_800B5ADC return
 #define FUNC_800B28C8_DIST_MAX 0x3FFFFF
+#define FUNC_800B21EC_SHAPE_POINTS 4
 
 /**
  * POLY_GT3 as func_800ACDC4 fills it: the texture coordinates and the clut
@@ -2303,7 +2305,151 @@ void func_800B20E4(WorldFlags *flags, s32 arg1, s32 arg2, s32 arg3) {
     }
 }
 
+#ifdef NON_MATCHING
+s32 func_800B21EC(WorldSpriteRec *arg0, s32 arg1, s32 arg2, s32 arg3) {
+    SVECTOR pts[FUNC_800B21EC_SHAPE_POINTS + WORLD_FAN_SPRITES]; // the shape func_800B5ADC fills, then the five fan points
+    SVECTOR *cell;
+    SVECTOR diff;
+    SVECTOR delta;
+    VECTOR sq;
+    SlotEntry *slot;
+    ActorRecord *actor;
+    TrackEntry *entry;
+    s16 extent;
+    s16 markerUnk4;
+    s16 height;
+    s16 angle;
+    s16 y;
+    s32 kind;
+    s32 found;
+    s32 near;
+    s32 second;
+    s32 ret;
+    s32 i;
+    s32 j;
+
+    found = -1;
+    if (D_800C4D20 == 0) {
+        return found;
+    }
+    angle = func_800A5DC8(D_800C9868.vx, D_800C9868.vy);
+    for (i = 0; i < WORLD_FAN_SPRITES; i++) {
+        func_800AC9F4(&delta, angle, arg0->sprite[i].cellId);
+        cell = &arg0->sprite[i].cell;
+        pts[FUNC_800B21EC_SHAPE_POINTS + i].vx = cell->vx + delta.vx;
+        pts[FUNC_800B21EC_SHAPE_POINTS + i].vy = cell->vy + delta.vy;
+        pts[FUNC_800B21EC_SHAPE_POINTS + i].vz = cell->vz + delta.vz;
+    }
+    func_800B5974(func_800B0010(arg1), &extent, &markerUnk4, arg2);
+    kind = FUNC_800B28C8_SHAPE_1;
+    if (arg3 != 0) {
+        kind = FUNC_800B28C8_SHAPE_4;
+    }
+
+    for (i = 0; i < D_800C5B50; i++) {
+        slot = &D_800DBFB8[i];
+        near = 0;
+        if ((arg1 >= VEHICLE_ON_FOOT && arg1 < VEHICLE_ON_FOOT + FUNC_800B1BCC_ON_FOOT_COUNT) || arg1 == VEHICLE_UNK80 || arg1 == VEHICLE_CHOCOBO) {
+            if (D_800C5C18 == i || D_800C5C1C == i || D_800C5C20 == i) {
+                continue;
+            }
+        } else if (arg1 == VEHICLE_RAGNAROK) {
+            if (D_800C5C18 == i || D_800C5C24 == i || D_800C5C1C == i || D_800C5C20 == i) {
+                continue;
+            }
+        } else if ((arg1 >= VEHICLE_CAR && arg1 <= VEHICLE_UNK28) || arg1 == VEHICLE_UNK84) {
+            if (D_800C5C18 == i || D_800C5C28 == i || D_800C5C1C == i || D_800C5C20 == i) {
+                continue;
+            }
+        } else if (arg1 == VEHICLE_BALAMB_GARDEN) {
+            if (D_800C5C18 == i || D_800C5C1C == i || D_800C5C20 == i || D_800C5C2C == i || D_800C5C30 == i) {
+                continue;
+            }
+        }
+        if (slot->marker == SLOT_MARKER_UNK5E) {
+            continue;
+        }
+        if (((D_800C4D38 >= VEHICLE_CAR && D_800C4D38 <= VEHICLE_UNK28) || D_800C4D38 == VEHICLE_UNK84) &&
+            D_800C5C28 == i) {
+            continue;
+        }
+        if (D_800C4D38 == VEHICLE_RAGNAROK && D_800C5C24 == i) {
+            continue;
+        }
+        if (D_800C4D38 == VEHICLE_BALAMB_GARDEN && (D_800C5C2C == i || D_800C5C30 == i)) {
+            continue;
+        }
+        if (arg3 == 0) {
+            if (D_800C4D38 == VEHICLE_BALAMB_GARDEN && (D_800C5C28 == i || D_800C5C24 == i)) {
+                continue;
+            }
+            if (((D_800C4D38 >= VEHICLE_CAR && D_800C4D38 <= VEHICLE_UNK28) || D_800C4D38 == VEHICLE_UNK84) &&
+                (arg1 == VEHICLE_BALAMB_GARDEN || arg1 == VEHICLE_RAGNAROK)) {
+                near = 1;
+            }
+            if (D_800C4D38 == VEHICLE_CHOCOBO &&
+                (slot->marker == SLOT_MARKER_UNK5D || slot->marker == SLOT_MARKER_UNK60)) {
+                near = 1;
+            }
+        }
+        if (slot->unk13 == 1 && func_800B28C8(kind, &pts[FUNC_800B21EC_SHAPE_POINTS], extent, markerUnk4, slot, arg2, arg3, near) != 0) {
+            return i;
+        }
+    }
+
+    if (arg1 >= VEHICLE_TRAIN && arg1 < VEHICLE_TRAIN + FUNC_800AF28C_TRAIN_COUNT) {
+        return found;
+    }
+    if (D_800C4D38 == VEHICLE_BALAMB_GARDEN) {
+        return found;
+    }
+    if (arg3 == 0) {
+        kind = FUNC_800B28C8_SHAPE_1;
+    }
+    for (i = 0, actor = D_800DD6A8; D_800D23D8[i + 2] != FUNC_800AE31C_MODE_NONE; i++, actor++) {
+        if (i >= FUNC_800AE31C_ACTOR_COUNT) {
+            return found;
+        }
+        entry = actor->unk18;
+        for (j = 0; j < actor->unk02; j++, entry++) {
+            if (entry->targetIdx == 0 || entry->unk30 == 0) {
+                continue;
+            }
+            second = j != 0 && j != 4;
+            if (func_800B5ADC(D_800C5984[D_800D23D8[i + 2]].unk0[second], pts, &height, 0) == 0) {
+                continue;
+            }
+            y = entry[entry->targetIdx].screen.vy;
+            if (entry[entry->targetIdx].screen.vy > entry->screen.vy) {
+                y = entry->screen.vy;
+            }
+            if (arg0->sprite[0].pos.vy < y - height - arg2) {
+                continue;
+            }
+            diff.vx = pts[FUNC_800B21EC_SHAPE_POINTS].vx - entry->screen.vx;
+            diff.vy = pts[FUNC_800B21EC_SHAPE_POINTS].vy - entry->screen.vy;
+            diff.vz = pts[FUNC_800B21EC_SHAPE_POINTS].vz - entry->screen.vz;
+            gte_ldsv(&diff);
+            gte_SQR(0);
+            gte_stlvnl(&sq);
+            if (sq.vx + sq.vz > FUNC_800B28C8_DIST_MAX) {
+                continue;
+            }
+            if (arg3 != 0 && kind == FUNC_800B28C8_SHAPE_4) {
+                ret = func_800B33D8(&pts[FUNC_800B21EC_SHAPE_POINTS], extent, entry, pts);
+            } else {
+                ret = func_800B2F5C(&pts[FUNC_800B21EC_SHAPE_POINTS], entry, pts);
+            }
+            if (ret != 0) {
+                return D_800C5B50;
+            }
+        }
+    }
+    return found;
+}
+#else
 INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object6", func_800B21EC);
+#endif
 
 s32 func_800B28C8(s32 arg0, SVECTOR *arg1, s16 arg2, s16 arg3, SlotEntry *arg4, s32 arg5, s32 arg6, s32 arg7) {
     SVECTOR points[WORLD_FAN_SPRITES - 1];
