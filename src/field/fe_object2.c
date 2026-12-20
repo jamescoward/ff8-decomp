@@ -20,7 +20,7 @@ u8 *func_800ACB10(void) {
 
     for (i = 0; i < 3; i++) {
         SoundBufDesc *d = &D_800D61A8[i];
-        if ((u32)d->src + d->size > 0x80180000) {
+        if (d->src + d->size > PSX_RAM(u8, 0x80180000)) {
             d->tag = -1;
         } else {
             if (d->tag != -1) {

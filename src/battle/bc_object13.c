@@ -398,7 +398,6 @@ void func_800C3014(func_800C3418_arg0 *arg0, MATRIX *arg1, func_800BB1B4_arg1 *a
     func_800BC420(&arg0->unkC->unk060);
 }
 
-#ifdef NON_MATCHING
 s32 func_800C3104(func_800C3418_arg0 *arg0) {
     func_800C3418_buf *buf = func_800B3698(sizeof(func_800C3418_buf));
     EffectSkeleton *skeleton = arg0->unkC->unk060.mesh->skeleton;
@@ -435,9 +434,9 @@ s32 func_800C3104(func_800C3418_arg0 *arg0) {
             m->t[0] += arg0->unk14.vx;
             m->t[1] += arg0->unk14.vy;
             m->t[2] += arg0->unk14.vz;
-            arg0->unk14.vx -= arg0->unk14.vx >> 3;
-            arg0->unk14.vy -= arg0->unk14.vy >> 3;
-            arg0->unk14.vz -= arg0->unk14.vz >> 3;
+            arg0->unk14.vx -= (arg0->unk14.vx * 512) >> 12;
+            arg0->unk14.vy -= (arg0->unk14.vy * 512) >> 12;
+            arg0->unk14.vz -= (arg0->unk14.vz * 512) >> 12;
             arg0->unk14.vy += 100;
         }
         break;
@@ -447,9 +446,6 @@ s32 func_800C3104(func_800C3418_arg0 *arg0) {
     arg0->unk13 = count;
     return (count >= 15) << 1;
 }
-#else
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object13", func_800C3104);
-#endif
 
 s32 func_800C3418(func_800C3418_arg0 *arg0) {
     func_800C3418_buf *buf = func_800B3698(sizeof(func_800C3418_buf));

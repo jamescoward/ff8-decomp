@@ -5,6 +5,10 @@ Looks only at lines the change adds (git diff against BASE, default origin/main,
 git doesn't track yet) under src/, include/ and config/. Errors fail the run; warnings go to
 the reviewer, who decides.
 
+When the change merges in a commit of upstream's main (UPSTREAM_URL), a line that is identical
+in upstream's copy of the same file is upstream's, not ours: such an added line is skipped, and
+so is a removed line that upstream's file also lacks.
+
 Usage:
     python3 tools/agent/lint.py [--base REF]
     python3 tools/agent/lint.py --all [-v]
@@ -24,6 +28,7 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 sys.path.insert(0, os.path.join(ROOT, "tools", "portability"))
 
 PATHS = ("src", "include", "config", "tools")
+UPSTREAM_URL = "https://github.com/roengstrom/ff8-decomp"
 PRIMITIVES = "u8|s8|u16|s16|u32|s32|char|short|int|long|void"
 
 # An address inside PSX_RAM(type, addr) is allowed: it marks a site where a symbol would
@@ -140,6 +145,51 @@ def changes(base):
         if text is not None:
             out[path] = (set(range(1, len(text.splitlines()) + 1)), [])
     return out
+
+
+def upstream_merged(base, notes):
+    """The commits of upstream's main that merges between base and HEAD bring in: the newest
+    such commit, or more than one when they don't follow each other. GitHub's own merge of the
+    pull request into base doesn't count, and neither does a parent base already has."""
+    head = git("rev-parse", "HEAD").stdout.strip()
+    base_sha = git("rev-parse", base).stdout.strip()
+    new = set(git("rev-list", "HEAD", "^" + base).stdout.split())
+
+    def merged(*exclude):
+        found = []
+        for line in git("rev-list", "--merges", "--parents", "HEAD", "^" + base,
+                        *exclude).stdout.splitlines():
+            commit, first, *others = line.split()
+            if not (commit == head and first == base_sha):
+                found += [c for c in others if c in new]
+        return found
+
+    if not merged():
+        return []
+    fetch = git("fetch", "-q", "--no-tags", UPSTREAM_URL, "main")
+    if fetch.returncode:
+        reason = (fetch.stderr.strip().splitlines() or ["git fetch failed"])[-1]
+        notes.append("could not fetch %s, so every line was linted, upstream's included (%s)"
+                     % (UPSTREAM_URL, reason))
+        return []
+    upstream = git("rev-parse", "FETCH_HEAD").stdout.strip()
+    theirs = [c for c in set(merged("^" + upstream))
+              if git("merge-base", "--is-ancestor", c, upstream).returncode == 0]
+    if len(theirs) > 1:
+        theirs = git("merge-base", "--independent", *theirs).stdout.split()
+    return sorted(theirs)
+
+
+def drop_upstream(changed, commits):
+    """Leave out of `changed` the lines that are the same in upstream's copy of each file."""
+    for path, (added, removed) in changed.items():
+        copies = [git_show(commit, path) for commit in commits]
+        if all(c is None for c in copies):
+            continue
+        theirs = set(line for c in copies if c is not None for line in c.splitlines())
+        lines = (read(path) or "").splitlines()
+        added -= {n for n in added if n <= len(lines) and lines[n - 1] in theirs}
+        removed[:] = [line for line in removed if line in theirs]
 
 
 TOKEN_RE = re.compile(r"//[^\n]*|/\*.*?\*/|\"(?:\\.|[^\"\\\n])*\"|'(?:\\.|[^'\\\n])*'", re.S)
@@ -760,6 +810,11 @@ def main():
         changed = {path: (None, []) for path in git("ls-files", "src", "include").stdout.split()}
     else:
         changed = changes(args.base)
+        upstream = upstream_merged(args.base, notes)
+        if upstream:
+            drop_upstream(changed, upstream)
+            notes.append("lines identical in upstream's %s were skipped"
+                         % ", ".join(c[:10] for c in upstream))
 
     hasm = hasm_sources()
     c_files = []
