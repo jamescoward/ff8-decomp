@@ -105,7 +105,11 @@ Accept a `NON_MATCHING` block only if all of these hold:
   path), the agreement says little: accept the block only after reading every path the trials
   didn't take against the asm, and add its line to `config/portability/equiv.txt` with the
   numbers equiv.py printed as the reason. Only the result of `tools/portability/equiv.py`
-  itself counts, not one from an edited copy of it.
+  itself counts, not one from an edited copy of it. A line in `equiv.txt` can also carry
+  options (`image-data=`, `aligned=`, `gte-ignore=`; see "Per-function options" in its
+  docstring). The first two only make the start state realistic. `gte-ignore=` leaves a GTE
+  register out of the comparison and needs a person's decision and a port request; never add
+  it to get a block through review.
 
 A `port_c` function (on the native port's path, and large or stuck before; see
 `agent/worker.md`) needs only the worker's short matching attempt, not the full budget or a
