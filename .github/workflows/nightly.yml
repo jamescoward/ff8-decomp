@@ -1,0 +1,127 @@
+name: Nightly
+
+# The whole game with every NON_MATCHING function in it at once, and the native port, against the
+# original (tools/nightly.py, config/nightly.yaml, docs/port-plan.md "The nightly integration
+# check"). Report only for now: the job passes, and the summary says what differs.
+#
+# Same rules as build.yml: the disc comes from R2 with this repository's secrets, which a fork
+# never gets, and the disc, anything extracted from it and anything built from it is never
+# cached or uploaded. The one upload is nightly.json, which holds counts, frames, addresses and
+# symbol names, nothing from the game.
+
+on:
+  schedule:
+    - cron: '41 17 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  integration:
+    name: Integration (disc)
+    if: github.repository == 'jamescoward/ff8-decomp'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          # The suspects list needs the history back to the last clean run.
+          fetch-depth: 0
+
+      - name: Install system dependencies
+        run: |
+          sudo dpkg --add-architecture i386
+          sudo apt-get update
+          sudo apt-get install -y binutils-mipsel-linux-gnu cpp cmake g++ p7zip-full gcc-multilib g++-multilib \
+            mesa-vulkan-drivers:i386 libvulkan1:i386
+
+      - name: Check out PSY-Z
+        run: |
+          git submodule update --init --checkout port/psyz
+          git -C port/psyz submodule update --init external/SDL
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Create venv and install Python dependencies
+        run: |
+          python3 -m venv .venv
+          .venv/bin/pip install -r requirements.txt
+
+      - name: Make toolchain binaries executable
+        run: chmod +x tools/gcc-2.7.2-cdk/cc1 tools/gcc-2.8.0-psx/cc1 tools/objdiff/objdiff
+
+      - name: Fetch the disc
+        env:
+          R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+          R2_BUCKET: ${{ secrets.R2_BUCKET }}
+          FF8_DISC_PREFIX: ${{ secrets.FF8_DISC_PREFIX }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+        run: bash tools/fetch_disc.sh
+
+      - name: Extract
+        run: |
+          make mkpsxiso
+          make extract
+
+      # No NON_MATCHING function is in an effect overlay, so the default EFFECTS list is enough.
+      # Add EFFECTS=all here once one is.
+      - name: Build and verify every binary
+        run: make full
+
+      # psxrel.bin is derived from the disc: it stays in build/ and is never uploaded.
+      - name: Build the port's host program
+        run: |
+          make -f port/Makefile -j$(nproc) port-host PYTHON=.venv/bin/python3
+          .venv/bin/python3 port/tools/gen_relocs.py build/port/host/gen/linkinfo.json build/port/psxrel.bin build/port/relocs.txt
+
+      - name: Set up the emulator
+        run: bash tools/emu/setup.sh
+
+      # The last finished nightly run on this branch, else on the default branch, for the
+      # suspects list. Its artifact is nightly.json alone.
+      - name: Fetch the previous run's results
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p build/nightly/previous
+          for branch in "${{ github.ref_name }}" "${{ github.event.repository.default_branch }}"; do
+            id=$(gh run list --repo "${{ github.repository }}" --workflow nightly.yml --branch "$branch" \
+                   --status success --limit 1 --json databaseId --jq '.[0].databaseId // empty')
+            if [ -n "$id" ] && gh run download "$id" --repo "${{ github.repository }}" -n nightly-results \
+                   -D build/nightly/previous; then
+              echo "previous run: $id on $branch"
+              break
+            fi
+          done
+          ls build/nightly/previous
+
+      - name: Run the integration checks
+        run: |
+          disc=$(ls rom/*.cue | head -n 1)
+          .venv/bin/python3 tools/nightly.py --disc "$disc" --previous build/nightly/previous/nightly.json \
+            --json build/nightly/nightly.json --summary "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload the results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: nightly-results
+          path: build/nightly/nightly.json
+          if-no-files-found: warn
+          retention-days: 90
+
+      - name: Game data is still untracked
+        if: always()
+        run: bash tools/check_no_game_data.sh
