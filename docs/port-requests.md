@@ -454,3 +454,40 @@ The symptom to look for: objects in battle that are lit or coloured wrongly afte
 function runs, in the port and not on the PS1. If that happens, there are two ways out: a
 register macro outside the SDK that loads RGB0 to RGB2 with `mtc2` as the original does, or
 checking that every GTE colour or lighting command that runs after it loads RGBC first.
+
+## R27. The nightly battle check counts loading frames
+
+The nightly check (`tools/nightly.py`, `config/nightly.yaml`) plays the battle fixture with the
+original code and with all the NON_MATCHING C swapped in, and compares the two at the 2000th and
+3000th call of `func_800B26B8`, the battle's frame function. While the battle loads, that
+function runs many times a vblank, so how many frames go by before the stage shows depends on how
+many cycles each frame takes. Two NON_MATCHING functions take a different number of cycles from
+the asm while computing the same thing, and each moves the end of loading by one frame:
+
+- `func_800C675C` (`src/battle/bc_object14.c`). The asm multiplies the buffer index by 0x1C000
+  or 0x24000 with `mult`, and gcc turns the same multiply in the C into shifts. Everything else
+  is the same instruction for instruction. With it swapped, the stage shows one frame later.
+  The asm moved to another address runs exactly like the original.
+- `func_800DCC08` (`src/battle/bc_object20.c`). With it swapped, the stage shows one frame
+  earlier.
+
+With all 46 NON_MATCHING functions the battle runs swapped together, the stage shows one frame
+earlier, so frames 2000 and 3000 are one frame apart from the original's and the whole screen
+differs. Compared one frame apart (swapped 1999 and 2999 against original 2000 and 3000),
+both screenshots are identical. Counting frames with `func_800BAEE8` instead, which the frame
+function calls only once the stage shows, its frames 25 and 1025 land on the same vblanks
+(2355 and 6356) as the frame function's 2000 and 3000, and both screenshots are identical with
+all 46 swapped. R26's RGBC difference doesn't show in this fixture.
+
+RAM still differs at those frames, by 28 KB and 69 KB. Almost all of it is the double buffering:
+`D_800E3F78` flips on every frame, loading frames included, so one extra frame swaps which half of
+`D_80106000` (two 0x1C000-byte display-list buffers) and which of the ordering tables
+`D_800F1BE8` and `D_800F606C` is in use. The same bytes are there, in the other half. A few
+hundred bytes in `g_animCurveFadeIn`, `D_80063388` and `D_801E8000` differ too.
+
+Until this is answered: `emu-battle-screens` and `emu-battle-ram` report a difference whenever a
+NON_MATCHING function in the battle's per-frame path takes a different number of cycles, and so
+can't find a real one. Two ways out, both for the owner of the nightly check to choose: count the
+battle's frames from when the stage shows (`mark: func_800BAEE8`, `frames: [25, 1025]`), and
+for the RAM check either compare the two halves of each double buffer crosswise or list
+`D_80106000`, `D_800F1BE8` and `D_800F606C` under `ignore`.
