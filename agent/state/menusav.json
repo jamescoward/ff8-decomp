@@ -229,14 +229,23 @@
   "updated": "2026-12-10"
  },
  "asm/ovl/menusav/nonmatchings/menusav/func_801E760C": {
-  "attempts": 1,
+  "attempts": 2,
   "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": 0,
+    "date": "2026-12-20",
+    "status": "matched"
+   }
+  ],
   "model": "deepseek-v4.1-flash",
   "notes": [
-   "none"
+   "none",
+   "Reads the byte at offset 0x3C of the save menu context, shifts it left by 4, passes it through func_801EAE98 and func_801E7524, and returns that result. When the result is 0, it updates the byte at offset 0x45 from the Chocobo world flag bits; when the result is neither 0 nor -1, it writes bit 3 to offset 0x45."
   ],
-  "status": "stuck",
-  "updated": "2026-12-19"
+  "status": "matched",
+  "updated": "2026-12-20"
  },
  "asm/ovl/menusav/nonmatchings/menusav/func_801E7830": {
   "attempts": 1,
