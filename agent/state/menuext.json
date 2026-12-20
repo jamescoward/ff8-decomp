@@ -1,4 +1,14 @@
 {
+ "asm/ovl/menuext/nonmatchings/menuext/func_801E5C08": {
+  "attempts": 1,
+  "best_diff": 4,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "The instruction stream matches except for the delay-slot placement of `move a0,s1` (target has it in the `bnez` delay slot, the best C puts it in the `bgez` delay slot) plus the jump-table relocation label difference in diff.sh. Moving the sign test into the return expression moved `move a0,s1` to the right slot but inverted the zero-check branch layout."
+  ],
+  "status": "stuck",
+  "updated": "2026-12-20"
+ },
  "asm/ovl/menuext/nonmatchings/menuext/func_801E5CF8": {
   "attempts": 0,
   "notes": [
@@ -6,6 +16,46 @@
   ],
   "status": "matched",
   "updated": "2026-11-29"
+ },
+ "asm/ovl/menuext/nonmatchings/menuext/func_801E5E88": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Reads a type byte at offset 0x45 of the menu context and dispatches: for values 0, 1, 3 or 4 it calls func_801E5CF8 with argument 1 and the byte at offset 0x49; for value 2 it calls func_801E5D60 with the same arguments. Other values do nothing."
+  ],
+  "status": "matched",
+  "updated": "2026-12-20"
+ },
+ "asm/ovl/menuext/nonmatchings/menuext/func_801E7858": {
+  "attempts": 1,
+  "best_diff": 21,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "The function body and call sequence align instruction-for-instruction in control flow and arithmetic, but GCC 2.7.2 assigns the x/global-address value to s1 and the arg3/y value to s0, while the target has them swapped (s0 for x, s1 for arg3/y). Splitting x and y through temporaries fixed expression reassociation and shortened the diff to 21 instructions, but the remaining differences are all register swaps between those two values; I could not force the allocator to reverse them within the diff budget."
+  ],
+  "status": "stuck",
+  "updated": "2026-12-20"
+ },
+ "asm/ovl/menuext/nonmatchings/menuext/func_801E79C8": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Configures g_menuDisplayCfg for an extension menu panel using fields from the context, optionally draws page number and scroll arrows through func_801F5EFC and func_801F5F60 when the page count is at least 2, then invokes func_801EFBB4 with one of two row callbacks depending on the context type."
+  ],
+  "status": "matched",
+  "updated": "2026-12-20"
+ },
+ "asm/ovl/menuext/nonmatchings/menuext/func_801E7C9C": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Looks up the ability name from arg4, measures it with getFirstLineWidth, draws its text centered at x arg2 + (244 - width) / 2 and y arg3 + 6 via func_801F0FEC in white, and configures a 244x22 g_menuDisplayCfg window at (arg2, arg3) with the info icon. It then draws the window with DrawMenuWindow using ONE and the normal menu tint, returning the updated packet cursor."
+  ],
+  "status": "matched",
+  "updated": "2026-12-20"
  },
  "asm/ovl/menuext/nonmatchings/menuext/func_801E7D88": {
   "attempts": 1,
@@ -16,5 +66,15 @@
   ],
   "status": "matched",
   "updated": "2026-12-17"
+ },
+ "asm/ovl/menuext/nonmatchings/menuext/func_801E81C8": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Loops over the 8 low bits of the last argument and, for each set bit, calls func_801E8058 with the render context, current cursor, x+8, a y that advances by 13, and the bit index, updating the cursor with its return value. It then configures g_menuDisplayCfg's rectangle from the x/y arguments (168x120), sets iconType to 0x49 and iconSubType to 0, and returns DrawMenuWindow with the updated cursor, the mode argument and the normal menu tint."
+  ],
+  "status": "matched",
+  "updated": "2026-12-20"
  }
 }
