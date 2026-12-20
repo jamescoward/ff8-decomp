@@ -105,12 +105,12 @@ static void *func_801E6C68(func_801E7584_arg0 *arg0, void *arg1, void *arg2, s32
 static void *func_801E8A10(func_801E8BF4_arg0 *arg0, void *arg1, void *arg2, s32 arg3, s32 arg4, s32 arg5);
 static void *func_801E6B6C(func_801E7584_arg0 *arg0, void *arg1, void *arg2, s32 arg3, s32 arg4, s32 arg5);
 static TSPRT *func_801E708C(P_TAG *arg0, TSPRT *arg1, s32 arg2, s32 arg3, u16 arg4);
+static void *func_801E6F54(P_TAG *arg0, TSPRT *arg1, s32 arg2, s32 arg3, CharMenuInfo *arg4);
 // Only this file calls these. Declared static, they would warn as used but never defined while their bodies are INCLUDE_ASM.
 void func_801E5800(func_801E7584_arg0 *arg0, s32 arg1);
 s32 func_801E59AC(func_801E7584_arg0 *arg0);
 s32 func_801E5A08(func_801E7584_arg0 *arg0, s32 arg1, s32 arg2);
 void func_801E5E0C(func_801E7584_arg0 *arg0);
-void *func_801E6F54(P_TAG *arg0, TSPRT *arg1, s32 arg2, s32 arg3, CharMenuInfo *arg4);
 
 void func_801E5800(func_801E7584_arg0 *arg0, s32 arg1) {
     s32 inGrid;
@@ -818,7 +818,36 @@ void *func_801E6D34(s32 value, void *ot, SPRT *prim, s32 x, s32 y, u32 color) {
 
 INCLUDE_ASM("asm/ovl/menupty/nonmatchings/menupty", func_801E6DDC);
 
-INCLUDE_ASM("asm/ovl/menupty/nonmatchings/menupty", func_801E6F54);
+static void *func_801E6F54(P_TAG *arg0, TSPRT *arg1, s32 arg2, s32 arg3, CharMenuInfo *arg4) {
+    MenuDisplayConfig *cfg = &g_menuDisplayCfg;
+    s32 color = g_menuTint[MENU_TINT_NORMAL];
+    s32 i;
+    s32 yOff;
+    s32 white = DIALOG_COLOR_WHITE;
+
+    arg2 += 200;
+    arg3 += 152;
+    for (i = 0, yOff = 7; i < CHAR_ABILITY_SLOT_COUNT; i++) {
+        u8 abilityId = arg4->abilities[i].id;
+
+        if (abilityId != 0) {
+            s32 curY = arg3 + yOff;
+            u8 *name;
+
+            arg1 = drawIcon(arg0, arg1, arg4->abilities[i].category, arg2 + 10, curY - 2, color);
+            name = getAbilityName(abilityId);
+            arg1 = func_801F0FEC(arg0, arg1, arg2 + 24, curY, name, white);
+        }
+        yOff += 13;
+    }
+    cfg->iconType = ICON_ABILITY;
+    cfg->windowBackgroundRect.w = 154;
+    cfg->iconSubType = 0;
+    cfg->windowBackgroundRect.x = arg2;
+    cfg->windowBackgroundRect.y = arg3;
+    cfg->windowBackgroundRect.h = 64;
+    return DrawMenuWindow(arg0, arg1, 0x1000, color);
+}
 
 static TSPRT *func_801E708C(P_TAG *arg0, TSPRT *arg1, s32 arg2, s32 arg3, u16 arg4) {
     s32 i;
