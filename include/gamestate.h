@@ -329,6 +329,8 @@ typedef enum {
     BOKO_ATTACK_CHOCOBOCLE = 3
 } BokoAttack;
 
+#define CHOCOBO_ID_RELATED_FLAG_8000 0x8000
+
 /* ======================================================================== */
 /* Full Game State Layout                                                   */
 /* ======================================================================== */
