@@ -85,6 +85,13 @@ extern s32       D_800C4D34;
 extern s16       D_800C4D48;
 extern s32       D_800C4D50;          /* external trigger flag */
 #define D_800C4D54_STATE_1 1
+#define D_800C4D54_STATE_2 2
+#define D_800C4D54_STATE_3 3
+#define D_800C4D54_STATE_4 4
+#define D_800C4D54_STATE_5 5
+#define D_800C4D54_STATE_6 6
+#define D_800C4D54_STATE_7 7
+#define D_800C4D54_STATE_128 0x80
 extern s32       D_800C4D54;
 extern s32       D_800C5258;
 extern s32       D_800C525C;

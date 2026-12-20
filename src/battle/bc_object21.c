@@ -170,7 +170,49 @@ typedef struct {
     /** 0x56 */ u8 unk56;
     /** 0x57 */ u8 unk57;
     /** 0x58 */ s16 unk58;
+    /** 0x5A */ u8 pad5A[2];
+    /** 0x5C */ u32 unk5C[32];
 } func_800DD28C_work;
+
+typedef struct {
+    /** 0x00 */ u8 pad00[0x23];
+    /** 0x23 */ u8 unk23;
+    /** 0x24 */ u8 pad24[0x10];
+    /** 0x34 */ s16 unk34;
+    /** 0x36 */ s16 unk36;
+    /** 0x38 */ s16 unk38;
+    /** 0x3A */ s16 unk3A;
+    /** 0x3C */ u8 pad3C[8];
+    /** 0x44 */ s16 unk44;
+    /** 0x46 */ s16 unk46;
+} func_800DD86C_scratch;
+
+typedef struct {
+    /** 0x00 */ u32 tag;
+    /** 0x04 */ u32 drawMode;
+    /** 0x08 */ union {
+        u32 word;
+        struct {
+            u8 pad[3];
+            /** 0x0B */ u8 unkB;
+        } byte;
+    } unk8;
+    /** 0x0C */ s16 x0, y0;
+    /** 0x10 */ s16 w, h;
+} func_800DD86C_tile;
+
+typedef struct {
+    /** 0x00 */ u32 tag;
+    /** 0x04 */ u32 drawMode;
+    /** 0x08 */ u32 unk8;
+    /** 0x0C */ s16 x0, y0;
+    /** 0x10 */ u32 unk10;
+    /** 0x14 */ s16 x1, y1;
+    /** 0x18 */ u32 unk18;
+    /** 0x1C */ s16 x2, y2;
+    /** 0x20 */ u32 unk20;
+    /** 0x24 */ s16 x3, y3;
+} func_800DD86C_poly;
 
 typedef struct {
     /** 0x00 */ u8 pad00[0x1E];
@@ -324,6 +366,17 @@ typedef struct {
     /** 0x20 */ u8 pad20;
     /** 0x21 */ u8 unk21;
 } func_800DF9A4_scratch;
+
+typedef struct {
+    /** 0x00 */ u32 unk0;
+    /** 0x04 */ u8 pad04[0x1F];
+    /** 0x23 */ u8 unk23;
+    /** 0x24 */ u8 pad24[0x10];
+    /** 0x34 */ RECT unk34;
+    /** 0x3C */ RECT unk3C;
+    /** 0x44 */ s16 unk44;
+    /** 0x46 */ s16 unk46;
+} func_800DF310_scratch;
 
 static void func_800DDF98(func_800DDF98_arg0 *arg0);
 static TILE *func_800DD80C(u32 *arg0, TILE *arg1, u16 *arg2);
@@ -629,7 +682,144 @@ static TILE *func_800DD80C(u32 *arg0, TILE *arg1, u16 *arg2) {
     return arg1 + 1;
 }
 
+#ifdef NON_MATCHING
+TSPRT *func_800DD86C(u32 *arg0, TSPRT *arg1) {
+    func_800DD28C_work *work;
+    func_800DD86C_scratch *spad;
+    func_800DD86C_tile *tile;
+    func_800DD86C_poly *poly;
+    DR_TPAGE *tpage;
+    u32 *ot;
+    RECT rect;
+    u32 frameColour;
+    u32 colourA;
+    u32 colour;
+    s32 x;
+    s32 y;
+    s32 d;
+    s32 i;
+
+    frameColour = 0x60909090;
+    work = (func_800DD28C_work *)D_80103340;
+    spad = (func_800DD86C_scratch *)getScratchAddr(0xE4);
+    if (work->unk54 == 0) {
+        return arg1;
+    }
+    ot = &arg0[3];
+    spad->unk46 = 0;
+    if (D_80103180[1] != 0 && work->unk4E + 5 >= 12) {
+        frameColour = 0x6000EBD9;
+        spad->unk44 = 165;
+        arg1 = func_800CEDF8(ot, arg1, 160, 182);
+        spad->unk46 = 256;
+    }
+    colour = 0;
+    if (work->unk56 != 0) {
+        colour = work->unk5C[work->unk56];
+    }
+    spad->unk44 = 37;
+    arg1 = func_800CEDF8(ot, arg1, 44, 181);
+    arg1 = func_800CEDF8(ot, arg1, 88, 181);
+    if (colour != 0) {
+        tile = (func_800DD86C_tile *)arg1;
+        setlen(tile, 4);
+        tile->unk8.byte.unkB = 0x60;
+        tile->drawMode = _get_mode(1, 1, 0x20);
+        tile->unk8.word = colour;
+        tile->x0 = 45;
+        tile->y0 = 181;
+        tile->w = 43;
+        tile->h = 24;
+        addPrimFast(ot, tile);
+        arg1 = (TSPRT *)(tile + 1);
+    }
+    arg1 = func_800CF2D0(ot, arg1);
+    spad->unk46 = 0;
+    y = 182;
+    if (work->unk58 < 0x1000 && work->unk57 != 0) {
+        if (work->unk57 == work->unk42) {
+            spad->unk44 = 164;
+        } else {
+            spad->unk44 = work->unk57 + 166;
+        }
+        x = g_animCurveFadeOut[work->unk58 / 64] * 152 / 64 + 160;
+        arg1 = func_800CEDF8(ot, arg1, x, y);
+    }
+    tpage = (DR_TPAGE *)arg1;
+    setDrawTPage(tpage, 1, 0, 0);
+    addPrimFast(ot, tpage);
+    poly = (func_800DD86C_poly *)(tpage + 1);
+    for (i = 0; i < work->unk42; i++) {
+        d = work->unk2[i] - (work->unk48 + work->unk4A - 16);
+        x = d * 4 + 88;
+        if (d >= 8) {
+            colour = 0x38BF3C4E;
+            colourA = 0x3A3F141A;
+        } else {
+            colour = 0x3800B0A2;
+            colourA = 0x3A003A36;
+        }
+        if (x < -127 || x > 319 || work->unk22[i] != 0) {
+            continue;
+        }
+        setlen(poly, 9);
+        poly->drawMode = _get_mode(1, 1, 0x20);
+        poly->unk8 = colourA;
+        poly->unk18 = colourA;
+        poly->unk10 = 0;
+        poly->unk20 = 0;
+        poly->x0 = x;
+        poly->x2 = x;
+        poly->x1 = x + 4;
+        poly->x3 = x + 4;
+        poly->y0 = y;
+        poly->y1 = y;
+        poly->y2 = y + 22;
+        poly->y3 = y + 22;
+        addPrimFast(ot, poly);
+        poly++;
+        setlen(poly, 9);
+        poly->drawMode = _get_mode(1, 1, 0x20);
+        poly->unk8 = colour;
+        poly->unk18 = colour;
+        poly->unk10 = 0;
+        poly->unk20 = 0;
+        poly->x0 = x;
+        poly->x2 = x;
+        poly->x1 = x + 64;
+        poly->x3 = x + 64;
+        poly->y0 = y;
+        poly->y1 = y;
+        poly->y2 = y + 22;
+        poly->y3 = y + 22;
+        addPrimFast(ot, poly);
+        poly++;
+    }
+    rect.x = 16;
+    rect.y = 181;
+    rect.w = 288;
+    rect.h = 24;
+    arg1 = (TSPRT *)func_800CEFA0(ot, (DR_AREA *)poly, &rect);
+    rect.x = 13;
+    rect.y = 179;
+    rect.w = 305;
+    rect.h = 205;
+    arg1 = (TSPRT *)func_800DD700(ot, (TILE *)arg1, (u16 *)&rect, frameColour);
+    rect.x = 15;
+    rect.y = 181;
+    rect.w = 290;
+    rect.h = 24;
+    arg1 = (TSPRT *)func_800DD80C(ot, (TILE *)arg1, (u16 *)&rect);
+    spad->unk34 = 8;
+    spad->unk36 = 171;
+    spad->unk38 = 304;
+    spad->unk3A = 41;
+    spad->unk23 = 0;
+    return func_800CF1C0(ot, arg1, 0x1000, 78);
+}
+#else
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object21", func_800DD86C);
+#endif
 
 void func_800DDCC8(u8 *arg0) {
     func_800DDCC8_work *work = (func_800DDCC8_work *)D_80103340;
@@ -1273,7 +1463,61 @@ INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object21", func_800DF16C);
 
 
 
+#ifdef NON_MATCHING
+TSPRT *func_800DF310(u32 *arg0, TSPRT *arg1) {
+    func_800DF310_scratch *spad;
+    TSPRT *prim;
+    s32 x;
+    s32 y;
+    s32 color;
+
+    color = 0;
+    if (D_80103191[0] == 2) {
+        color = 75;
+    }
+    if ((D_80103190[0] >> 4) & 1) {
+        color = 0;
+    }
+    spad = (func_800DF310_scratch *)getScratchAddr(0xE4);
+    spad->unk34.x = D_80103198[0];
+    spad->unk34.y = D_80103198[1];
+    spad->unk34.w = D_80103198[2];
+    spad->unk34.h = D_80103198[3];
+    x = spad->unk34.x;
+    y = spad->unk34.y;
+    if (GetActuatorCountForGamePad(0) != 0) {
+        spad->unk46 = 0;
+    } else {
+        spad->unk46 = 320;
+    }
+    x += 6;
+    y += 3;
+    if (D_80103191[0] == 2) {
+        y += 3;
+        spad->unk34.y -= 2;
+        spad->unk34.h += 6;
+    }
+    spad->unk44 = 0xA0;
+    prim = func_800CEDF8(arg0, arg1, x, y);
+    if (IsVibrationEnabled(0) != 0) {
+        spad->unk44 = 0xA1;
+    } else {
+        spad->unk44 = 0xA2;
+    }
+    prim = func_800CEDF8(arg0, prim, spad->unk34.x + 101, y);
+    spad->unk3C = spad->unk34;
+    spad->unk3C.w = 8;
+    spad->unk3C.x = spad->unk34.x + 88;
+    prim = (TSPRT *)func_8002B3A0(arg0, (DR_AREA *)prim, &spad->unk3C, spad->unk0, 2);
+    spad->unk3C.w = 8;
+    spad->unk3C.x = spad->unk34.x + 95;
+    prim = (TSPRT *)func_8002B3A0(arg0, (DR_AREA *)prim, &spad->unk3C, spad->unk0, 1);
+    spad->unk23 = 8;
+    return func_800CF1C0(arg0, prim, 0x1000, color);
+}
+#else
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object21", func_800DF310);
+#endif
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object21", func_800DF4E4);
 
