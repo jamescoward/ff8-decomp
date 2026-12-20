@@ -112,7 +112,22 @@ static void func_801A8888(EffectEntity *arg0);
 static void func_801A8A50(EffectEntity *arg0);
 static void func_801A8CEC(EffectEntity *arg0);
 
-INCLUDE_ASM("asm/ovl/effect_022/nonmatchings/effect_022", func_801A568C);
+void func_801A568C(EffectEntity *arg0, s16 arg1) {
+    s16 count;
+    BattleSpritePrim *prim;
+
+    if (arg0->flags & EFFECT_FLAG_DONE) {
+        return;
+    }
+    func_800C96E4(&arg0->pos, arg1, arg0->unk054);
+    prim = func_800B3698(sizeof(BattleSpritePrim));
+    prim->anim = arg0->unk04C;
+    count = arg0->unk050;
+    prim->flags = 0;
+    prim->frame = count;
+    g_effectPrimCursor = func_800C9E10(prim, D_800FA5E8->ot, 2, g_effectPrimCursor);
+    func_800B36B8(sizeof(BattleSpritePrim));
+}
 
 INCLUDE_ASM("asm/ovl/effect_022/nonmatchings/effect_022", func_801A5724);
 
