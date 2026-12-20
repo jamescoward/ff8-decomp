@@ -19,6 +19,16 @@
   "status": "matched",
   "updated": "2026-12-19"
  },
+ "asm/ovl/menusts/nonmatchings/menusts/func_801E62A8": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "A per-frame state machine for the status screen task, stored in the u16 at offset 0x10. It fades in and out through unk2A, cycles the page in unk39 with input, and on L1/R1 switches character with func_801F565C/func_801F56E4. When switching, it copies D_801E9EE4 to D_801EA0B4, recomputes the character's stats and slides unk2C. On page 3 for character 4, it runs a yes/no prompt (func_801F728C/func_801F6768) that can write unk3A into g_gameState.mainData.party.trickLearning. It always returns 1."
+  ],
+  "status": "matched",
+  "updated": "2026-12-19"
+ },
  "asm/ovl/menusts/nonmatchings/menusts/func_801E68A4": {
   "attempts": 1,
   "best_diff": 0,
@@ -48,6 +58,36 @@
   "status": "matched",
   "updated": "2026-12-19"
  },
+ "asm/ovl/menusts/nonmatchings/menusts/func_801E6C68": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Draws a menu panel listing elemental resistance entries from D_801E95A8, formatting each value with func_801F510C and intToDecStringShort, drawing ICON_GREEN_STAR when func_801F5144 reports a value of at least 0x385, and chaining two text draws per row. Configures g_menuDisplayCfg with a 194 by 61 window and the version-specific elemental defense title icon, then calls DrawMenuWindow."
+  ],
+  "status": "matched",
+  "updated": "2026-12-19"
+ },
+ "asm/ovl/menusts/nonmatchings/menusts/func_801E6EA0": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Walks the 4-byte status entry table at D_801E95CC until the 0xFF terminator, drawing each entry's icon and a formatted resistance value from D_801E9EE4.statusResistances, then configures the menu panel icon and rectangle and returns the result of DrawMenuWindow."
+  ],
+  "status": "matched",
+  "updated": "2026-12-19"
+ },
+ "asm/ovl/menusts/nonmatchings/menusts/func_801E709C": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Scans the D_801E95A8 table for the first entry whose index bit is set in D_801E9EE4.atkElements. For that entry it draws the status icon and the atkElementPercent value followed by a background glyph, then configures g_menuDisplayCfg with a version-dependent icon type and calls DrawMenuWindow. Returns the updated ordering-table pointer."
+  ],
+  "status": "matched",
+  "updated": "2026-12-19"
+ },
  "asm/ovl/menusts/nonmatchings/menusts/func_801E750C": {
   "attempts": 1,
   "best_diff": 0,
@@ -57,6 +97,15 @@
   ],
   "status": "matched",
   "updated": "2026-12-17"
+ },
+ "asm/ovl/menusts/nonmatchings/menusts/func_801E7B20": {
+  "attempts": 1,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "out of time before round 3"
+  ],
+  "status": "stuck",
+  "updated": "2026-12-19"
  },
  "asm/ovl/menusts/nonmatchings/menusts/func_801E811C": {
   "attempts": 1,

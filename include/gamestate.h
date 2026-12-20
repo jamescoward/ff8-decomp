@@ -302,7 +302,8 @@ typedef struct {
     /* 0x07 */ u8 move;               /**< Move type (1-6). */
     /* 0x08 */ u32 saveCount;         /**< Chocobo World save count. */
     /* 0x0C */ u16 idRelated;         /**< Unknown ID field. */
-    /* 0x0E */ u8 pad0E[2];
+    /* 0x0E */ u8 unkE;
+    /* 0x0F */ u8 padF;
     /* 0x10 */ u16 unk10;
     /* 0x12 */ u16 unk12;
     /* 0x14 */ u8 itemClassACount;    /**< Class A items found. */
@@ -324,6 +325,8 @@ typedef struct {
 #define CHOCOBO_FLAG_IN_WORLD 0x2
 #define CHOCOBO_FLAG_MINIMOG_FOUND 0x4
 #define CHOCOBO_FLAG_DEMON_KING_DEFEATED 0x8
+
+#define CHOCOBO_ID_RELATED_FLAG_8000 0x8000
 
 /* ======================================================================== */
 /* Full Game State Layout                                                   */
