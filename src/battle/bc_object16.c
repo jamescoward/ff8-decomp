@@ -465,7 +465,6 @@ typedef struct {
     /** 0x0B */ u8 unkB;
 } func_800CF630_packet;
 
-#ifdef NON_MATCHING
 s32 func_800CA078(BattleEffectPrim *arg0, u32 *arg1, s32 arg2, s32 arg3) {
     s32 *verts;
     func_800CA078_face *face;
@@ -480,7 +479,13 @@ s32 func_800CA078(BattleEffectPrim *arg0, u32 *arg1, s32 arg2, s32 arg3) {
     // arg3 holds the packet's address as an integer, as the callers pass it.
     packet = (func_800CA078_packet *)arg3;
     for (i = 0; i < count; i++, face++) {
-        gte_ldv3(&verts[face->unk4], &verts[face->unk6], &verts[face->unk8]);
+        /**
+         * The match needs the load inside its own do-while block. gcc counts the uses of verts
+         * there as if they were in a deeper loop, so verts gets its register before face.
+         */
+        do {
+            gte_ldv3(&verts[face->unk4], &verts[face->unk6], &verts[face->unk8]);
+        } while (0);
         gte_rtpt();
         setlen(packet, 4);
         packet->unk4 = face->unk0;
@@ -539,9 +544,6 @@ s32 func_800CA078(BattleEffectPrim *arg0, u32 *arg1, s32 arg2, s32 arg3) {
     arg0->unk20 = (s32 *)face;
     return (s32)packet;
 }
-#else
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object16", func_800CA078);
-#endif
 
 #ifdef NON_MATCHING
 s32 func_800CA344(BattleEffectPrim *arg0, u32 *arg1, s32 arg2, s32 arg3) {
