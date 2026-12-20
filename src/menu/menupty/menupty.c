@@ -31,6 +31,11 @@ extern BattleCharData D_801E9548; // past the end of the overlay image, so a def
 #define FUNC_801E5800_LIST_Y 64
 #define FUNC_801E5800_LIST_ROW_HEIGHT 50
 
+#define FUNC_801E8BF4_COLUMNS 4
+#define FUNC_801E8BF4_COLUMN_WIDTH 38
+#define FUNC_801E8BF4_ROW_HEIGHT 55
+#define FUNC_801E8BF4_MARGIN 10
+
 typedef struct {
     /** 0x00 */ s32 unk0;
     /** 0x04 */ u8 pad04[0x0C];
@@ -62,6 +67,11 @@ typedef struct {
     /** 0x50 */ u8 unk50;
     /** 0x51 */ u8 unk51;
 } func_801E7584_arg0;
+
+typedef struct {
+    /** 0x00 */ u8 pad00[0x3B];
+    /** 0x3B */ u8 unk3B[8];
+} func_801E8BF4_arg0;
 
 static void func_801E5B6C(s32 arg0, s32 arg1);
 static s32 func_801E5CE8(s32 arg0, s32 arg1);
@@ -972,7 +982,23 @@ INCLUDE_ASM("asm/ovl/menupty/nonmatchings/menupty", func_801E8A10);
 
 INCLUDE_ASM("asm/ovl/menupty/nonmatchings/menupty", func_801E8AEC);
 
-INCLUDE_ASM("asm/ovl/menupty/nonmatchings/menupty", func_801E8BF4);
+void *func_801E8BF4(func_801E8BF4_arg0 *arg0, void *arg1, void *arg2, s32 arg3, s32 arg4, s32 arg5) {
+    u8 idx;
+    s32 x;
+    s32 y;
+    s32 xoff;
+    s32 yoff;
+
+    idx = arg0->unk3B[arg5];
+    if (idx == INVALID_ID) {
+        return arg2;
+    }
+    xoff = (arg5 % FUNC_801E8BF4_COLUMNS) * FUNC_801E8BF4_COLUMN_WIDTH + FUNC_801E8BF4_MARGIN;
+    x = arg3 + xoff;
+    yoff = (arg5 / FUNC_801E8BF4_COLUMNS) * FUNC_801E8BF4_ROW_HEIGHT + FUNC_801E8BF4_MARGIN;
+    y = arg4 + yoff;
+    return MenuDrawPortrait(idx, arg1, arg2, x, y, g_menuTint[MENU_TINT_NORMAL]);
+}
 
 INCLUDE_ASM("asm/ovl/menupty/nonmatchings/menupty", func_801E8C8C);
 
