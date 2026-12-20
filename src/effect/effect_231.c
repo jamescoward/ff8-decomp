@@ -9,6 +9,16 @@
 #include "psxsdk/libetc.h"
 #include "battle/bc_object10.h"
 
+s32 func_801A16FC(s16 arg0);
+
+void func_801A1188(u8 arg0);
+
+void func_801A17B8(s16 arg0);
+
+#define D_801D7880_FLAG_80 0x80
+
+#define D_801D7880_VALUE_FF 0xFF
+
 void func_801AE2C0(void);
 
 void func_801AE074(void);
@@ -115,7 +125,38 @@ INCLUDE_ASM("asm/ovl/effect_231/nonmatchings/effect_231", func_801A0FB4);
 
 INCLUDE_ASM("asm/ovl/effect_231/nonmatchings/effect_231", func_801A1030);
 
-INCLUDE_ASM("asm/ovl/effect_231/nonmatchings/effect_231", func_801A10EC);
+void func_801A10EC(s32 arg0) {
+    s32 i;
+    s32 j;
+    u8 val;
+    u8 next;
+    u8 *list;
+
+    i = 0;
+    list = D_801D7880;
+
+search:
+    val = list[i];
+    if (val == D_801D7880_VALUE_FF) {
+        return;
+    }
+    if ((val & ~D_801D7880_FLAG_80) == arg0) {
+        j = i + 1;
+        goto shift;
+    }
+    i++;
+    goto search;
+shift:
+    next = list[j];
+    if (next == D_801D7880_VALUE_FF) {
+        list[i] = next;
+        return;
+    }
+    list[i] = next;
+    i = j;
+    j++;
+    goto shift;
+}
 
 void func_801A114C(s32 arg0) {
     s32 i;
@@ -1117,7 +1158,11 @@ INCLUDE_ASM("asm/ovl/effect_231/nonmatchings/effect_231", func_801ABF18);
 void func_801AC020(void) {
 }
 
-INCLUDE_ASM("asm/ovl/effect_231/nonmatchings/effect_231", func_801AC028);
+void func_801AC028(void) {
+    func_801A17B8(D_801D77F4[1]);
+    D_801D77F0->unk1E = 1;
+    D_801D77F4 += 2;
+}
 
 void func_801AC07C(void) {
     func_801AC028();
@@ -1328,7 +1373,13 @@ void func_801AE064(void) {
 void func_801AE06C(void) {
 }
 
-INCLUDE_ASM("asm/ovl/effect_231/nonmatchings/effect_231", func_801AE074);
+void func_801AE074(void) {
+    D_801D77F0->unkBC = NULL;
+    D_801D77F0->unkCC &= 0x2FFFFFF;
+    D_801D77F0->unkD8 = func_801A16FC(D_801D77F4[1]);
+    func_801A1188(1);
+    D_801D77F4 += 2;
+}
 
 void func_801AE0F0(void) {
     func_801AE074();
@@ -1355,7 +1406,16 @@ void func_801AE2B0(void) {
 void func_801AE2B8(void) {
 }
 
-INCLUDE_ASM("asm/ovl/effect_231/nonmatchings/effect_231", func_801AE2C0);
+void func_801AE2C0(void) {
+    D_801D77F0_Struct *temp;
+
+    D_801D77F0->unkB8 = D_801D77F4[1];
+    func_801A1188(2);
+    temp = D_801D77F0;
+    temp->unk1C = 2;
+    temp->unkCC = 0x40000000;
+    D_801D77F4 += 2;
+}
 
 void func_801AE328(void) {
     func_801AE2C0();

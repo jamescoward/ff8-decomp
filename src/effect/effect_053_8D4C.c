@@ -8,6 +8,10 @@
 #include "effect/lib/tables.h"
 #include "effect/lib/entity.h"
 
+#define EFFECT_TINT_STEP 0x100
+
+#define EFFECT_TINT_MAX 0x400
+
 void func_801A9494(EffectEntity *entity);
 
 static void func_801A944C(EffectEntity *entity);
@@ -55,7 +59,21 @@ static void func_801A9178(EffectEntity *entity) {
     entity->pc++;
 }
 
-INCLUDE_ASM("asm/ovl/effect_053/nonmatchings/effect_053_8D4C", func_801A91C4);
+void func_801A91C4(EffectEntity *entity) {
+    BattleTint *tint = D_800EF738;
+    s32 i;
+
+    entity->pos.vx += EFFECT_TINT_STEP;
+    if (entity->pos.vx >= EFFECT_TINT_MAX) {
+        entity->pos.vx = EFFECT_TINT_MAX;
+        entity->flags |= EFFECT_FLAG_STOP;
+        entity->pc++;
+    }
+    for (i = 0; i < 4; i++) {
+        tint->level = entity->pos.vx;
+        tint++;
+    }
+}
 
 void func_801A922C(EffectEntity *entity) {
 }
