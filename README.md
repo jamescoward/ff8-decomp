@@ -2,7 +2,8 @@
 
 ## About
 
-This is a work-in-progress decompilation project of Final Fantasy VIII (PS1, USA `SLUS_008.92`).
+This is a fork and a work-in-progress decompilation and native port experiment for Final Fantasy
+VIII (PS1, USA `SLUS_008.92`).
 
 ## This fork
 
@@ -10,6 +11,8 @@ This fork is an experiment in doing the decompilation and a native port with AI 
 most of the work. An unattended loop matches functions, writes the `NON_MATCHING` C and works
 on the port, and other agents review each change before it is merged. A person sets the rules,
 checks the results and makes the decisions, but has not read every line of the code.
+Unreviewed agent output from this fork is not submitted upstream as pull requests or counted
+as upstream progress. Anything offered upstream will be reviewed by a person first.
 
 This fork works towards a native port of the game, starting with the New Nintendo 3DS. It
 keeps the matching build: every binary still has to rebuild byte for byte. On top of that, a
