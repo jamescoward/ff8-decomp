@@ -537,11 +537,12 @@ s32 func_800B4A74(func_800B4E54_handler *arg0) {
     return 0;
 }
 
-#ifdef NON_MATCHING
 s32 func_800B4BAC(func_800B4E54_handler *arg0) {
-    BattleEffectSlot *slot;
-    func_800B4BAC_buffer *buffer;
     EffectMesh *mesh;
+    // The compiled code only matches when each offset is read through one of these pointers.
+    s32 *offset0;
+    s32 *offset1;
+    s32 *part;
     s32 unk8;
     s32 i;
     s32 j;
@@ -558,38 +559,37 @@ s32 func_800B4BAC(func_800B4E54_handler *arg0) {
         }
         break;
     case 2:
-        buffer = &func_801A0000;
-        func_800B3270((func_800B3270_arg0 *)((u8 *)buffer + buffer->unk04[0]), &arg0->unkE);
+        offset0 = &func_801A0000.unk04[0];
+        func_800B3270(FUNC_801A0000_DATA(*offset0), &arg0->unkE);
         arg0->unkD++;
         break;
     case 3:
         if (arg0->unkE != 0) {
             func_800B32E0(0, FUNC_800B4BAC_B32E0_ARG1_UNK7F);
-            buffer = &func_801A0000;
-            mesh = (EffectMesh *)((u8 *)buffer + buffer->unk04[8]);
+            part = &func_801A0000.unk04[8];
+            mesh = FUNC_801A0000_DATA(*part);
             for (i = 0; i < FUNC_800B4BAC_SLOT_COUNT; i++) {
-                slot = &D_800EF2D0[i];
-                if (slot->flags & BATTLE_SLOT_FLAG_UNK02) {
-                    unk8 = slot->unk8;
+                if (D_800EF2D0[i].flags & BATTLE_SLOT_FLAG_UNK02) {
+                    unk8 = D_800EF2D0[i].unk8;
                     if (!(unk8 & (BATTLE_SLOT_UNK8_FLAG_UNK02 | BATTLE_SLOT_UNK8_FLAG_UNK08 |
                                   BATTLE_SLOT_UNK8_FLAG_UNK10))) {
-                        func_800B5C10(slot, unk8 & BATTLE_SLOT_UNK8_FLAG_UNK400);
+                        func_800B5C10(&D_800EF2D0[i], unk8 & BATTLE_SLOT_UNK8_FLAG_UNK400);
                         for (j = 0; j < FUNC_800B4BAC_ENTRY_COUNT; j++) {
-                            if (slot->unk4 == D_800E3D20[j].unk0) {
-                                mesh = func_800B3B54(slot, mesh,
-                                                     (func_800B3B54_arg2 *)((u8 *)buffer +
-                                                                           buffer->unk04[D_800E3D20[j].unk1]));
-                                func_800C2AB0(slot, FUNC_800B4BAC_C2AB0_ARG1_UNK1);
+                            if (D_800EF2D0[i].unk4 == D_800E3D20[j].unk0) {
+                                part = &func_801A0000.unk04[D_800E3D20[j].unk1];
+                                mesh = func_800B3B54(&D_800EF2D0[i], mesh, FUNC_801A0000_DATA(*part));
+                                func_800C2AB0(&D_800EF2D0[i], FUNC_800B4BAC_C2AB0_ARG1_UNK1);
                                 break;
                             }
                         }
                         if (j == FUNC_800B4BAC_ENTRY_COUNT) {
-                            func_800C2AB0(slot, FUNC_800B4BAC_C2AB0_ARG1_UNK12);
+                            func_800C2AB0(&D_800EF2D0[i], FUNC_800B4BAC_C2AB0_ARG1_UNK12);
                         }
                     }
                 }
             }
-            func_800C5188((u8 *)buffer + buffer->unk04[1]);
+            offset1 = &func_801A0000.unk04[1];
+            func_800C5188(FUNC_801A0000_DATA(*offset1));
             arg0->unk10->unk1 = FUNC_800B4BAC_UNK10_UNK1_FF;
             return 2;
         }
@@ -597,9 +597,6 @@ s32 func_800B4BAC(func_800B4E54_handler *arg0) {
     }
     return 0;
 }
-#else
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object10", func_800B4BAC);
-#endif
 
 /**
  * @brief Set or clear a bit in an entity's flags word and update state.

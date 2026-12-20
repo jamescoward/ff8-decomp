@@ -1,0 +1,64 @@
+{
+ "asm/ovl/effect_246/nonmatchings/effect_246/func_801A0214": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Calls func_800B36B8 with 0x180 and leaves its return value in place for callers that use it, such as func_801A0E50."
+  ],
+  "status": "matched",
+  "updated": "2026-12-20"
+ },
+ "asm/ovl/effect_246/nonmatchings/effect_246/func_801A1674": {
+  "notes": [
+   "for a person: hand-written assembly: splat marks it handwritten and it uses the trapping `addi`, which gcc never emits; it needs a hasm subsegment in config/ff8.yaml or a decision on a NON_MATCHING block"
+  ],
+  "status": "skipped",
+  "updated": "2026-12-20"
+ },
+ "asm/ovl/effect_246/nonmatchings/effect_246/func_801A1938": {
+  "attempts": 1,
+  "best_diff": 12,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "12 instructions still differ: the target masks both parts of arg1 early and keeps the low byte in t2 across the rect setup, while the C computes them later and reuses a2/a1; the rect base setup and store ordering also differ. Tried local temporaries, a local p pointer, statement and expression reordering, and parameter type variants."
+  ],
+  "status": "stuck",
+  "updated": "2026-12-20"
+ },
+ "asm/ovl/effect_246/nonmatchings/effect_246/func_801A45AC": {
+  "notes": [
+   "for a person: hand-written assembly: splat marks it handwritten and it uses the trapping `sub`, which gcc never emits; it needs a hasm subsegment in config/ff8.yaml or a decision on a NON_MATCHING block"
+  ],
+  "status": "skipped",
+  "updated": "2026-12-20"
+ },
+ "asm/ovl/effect_246/nonmatchings/effect_246/func_801A4EA8": {
+  "notes": [
+   "for a person: hand-written assembly: splat marks it handwritten and it uses the trapping `add`, which gcc never emits; it needs a hasm subsegment in config/ff8.yaml or a decision on a NON_MATCHING block"
+  ],
+  "status": "skipped",
+  "updated": "2026-12-20"
+ },
+ "asm/ovl/effect_246/nonmatchings/effect_246/func_801A7B94": {
+  "notes": [
+   "for a person: its jump table jtbl_801AE1A0 is outside its own .rodata; config/ff8.yaml has to give the table to the function's file first"
+  ],
+  "status": "skipped",
+  "updated": "2026-12-20"
+ },
+ "asm/ovl/effect_246/nonmatchings/effect_246/func_801A875C": {
+  "notes": [
+   "for a person: hand-written assembly: splat marks it handwritten and it uses the trapping `add`, which gcc never emits; it needs a hasm subsegment in config/ff8.yaml or a decision on a NON_MATCHING block"
+  ],
+  "status": "skipped",
+  "updated": "2026-12-20"
+ },
+ "asm/ovl/effect_246/nonmatchings/effect_246/func_801A886C": {
+  "notes": [
+   "for a person: its jump table jtbl_801AE1C0 is outside its own .rodata; config/ff8.yaml has to give the table to the function's file first"
+  ],
+  "status": "skipped",
+  "updated": "2026-12-20"
+ }
+}

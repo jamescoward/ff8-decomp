@@ -8,6 +8,8 @@
 #include "effect/lib/bankclear.h"
 #include "effect/lib/drawscript.h"
 
+#define EFFECT_TINT_STEP 0x100
+
 INCLUDE_ASM("asm/ovl/effect_096/nonmatchings/effect_096_ADB4", func_8019ADB4);
 
 INCLUDE_ASM("asm/ovl/effect_096/nonmatchings/effect_096_ADB4", func_8019AE44);
@@ -239,7 +241,21 @@ INCLUDE_ASM("asm/ovl/effect_096/nonmatchings/effect_096_ADB4", func_8019F010);
 
 INCLUDE_ASM("asm/ovl/effect_096/nonmatchings/effect_096_ADB4", func_8019F0B0);
 
-INCLUDE_ASM("asm/ovl/effect_096/nonmatchings/effect_096_ADB4", func_8019F0EC);
+static void func_8019F0EC(EffectEntity *entity) {
+    BattleTint *tint = D_800EF738;
+    s32 i;
+
+    entity->pos.vx -= EFFECT_TINT_STEP;
+    if (entity->pos.vx <= 0) {
+        entity->pos.vx = 0;
+        entity->flags |= EFFECT_FLAG_STOP;
+        entity->pc++;
+    }
+    for (i = 0; i < 4; i++) {
+        tint->level = entity->pos.vx;
+        tint++;
+    }
+}
 
 void func_8019F148(void) {
 }

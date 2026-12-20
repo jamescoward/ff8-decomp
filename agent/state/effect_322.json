@@ -6,5 +6,12 @@
   ],
   "status": "skipped",
   "updated": "2026-12-16"
+ },
+ "asm/ovl/effect_322/nonmatchings/effect_322_341C/func_801A3860": {
+  "notes": [
+   "for a person: hand-written assembly: splat marks it handwritten and it uses the trapping `sub`, which gcc never emits; it needs a hasm subsegment in config/ff8.yaml or a decision on a NON_MATCHING block"
+  ],
+  "status": "skipped",
+  "updated": "2026-12-20"
  }
 }

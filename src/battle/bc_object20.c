@@ -54,11 +54,11 @@ extern u16 D_80103168;
 #define FUNC_800DC0CC_SCRATCH_FLAG_1E_800 0x800
 #define FUNC_800DC0CC_FLAG_04_80 0x80
 #define FUNC_800DC0CC_FLAG_04_40 0x40
-#define FUNC_800DC0CC_FLAG_04_30 0x30
-#define FUNC_800DC0CC_FLAG_04_SHIFT 4
-#define FUNC_800DC0CC_FLAG_04_0 0
-#define FUNC_800DC0CC_FLAG_04_1 1
-#define FUNC_800DC0CC_FLAG_04_2 2
+#define FUNC_800DC0CC_FIELD_04_MASK 0x30
+#define FUNC_800DC0CC_FIELD_04_SHIFT 4
+#define FUNC_800DC0CC_FIELD_04_VALUE_0 0
+#define FUNC_800DC0CC_FIELD_04_VALUE_1 1
+#define FUNC_800DC0CC_FIELD_04_VALUE_2 2
 
 #define D_80103060_FLAG_1 0x1
 #define D_80103060_FLAG_2 0x2
@@ -1595,12 +1595,12 @@ static inline TSPRT *func_800DC0CC_inline(u32 *arg0, TSPRT *arg1) {
     if (entry->unk04 & FUNC_800DC0CC_FLAG_04_80) {
         return arg1;
     }
-    switch ((entry->unk04 & FUNC_800DC0CC_FLAG_04_30) >> FUNC_800DC0CC_FLAG_04_SHIFT) {
-    case FUNC_800DC0CC_FLAG_04_0:
+    switch ((entry->unk04 & FUNC_800DC0CC_FIELD_04_MASK) >> FUNC_800DC0CC_FIELD_04_SHIFT) {
+    case FUNC_800DC0CC_FIELD_04_VALUE_0:
         return arg1;
-    case FUNC_800DC0CC_FLAG_04_1:
+    case FUNC_800DC0CC_FIELD_04_VALUE_1:
         break;
-    case FUNC_800DC0CC_FLAG_04_2:
+    case FUNC_800DC0CC_FIELD_04_VALUE_2:
         return arg1;
     }
     mask = bits & ~entry->unk0C;

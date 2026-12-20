@@ -1,4 +1,14 @@
 {
+ "asm/ovl/effect_022/nonmatchings/effect_022/func_801A568C": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Builds and emits one battle sprite primitive for an effect entity unless its done flag is set, using the entity's position, scale, angle, animation, and frame, then links the primitive into the global effect list."
+  ],
+  "status": "matched",
+  "updated": "2026-12-20"
+ },
  "asm/ovl/effect_022/nonmatchings/effect_022/func_801A5820": {
   "attempts": 1,
   "best_diff": 0,

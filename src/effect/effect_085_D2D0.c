@@ -10,6 +10,8 @@
 #include "effect/lib/rot.h"
 #include "effect/lib/entity.h"
 
+#define EFFECT_TINT_STEP 0x100
+
 void func_801B1D54(EffectEntity *entity);
 
 void func_801B1C38(EffectEntity *entity);
@@ -327,7 +329,21 @@ INCLUDE_ASM("asm/ovl/effect_085/nonmatchings/effect_085_D2D0", func_801B115C);
 
 INCLUDE_ASM("asm/ovl/effect_085/nonmatchings/effect_085_D2D0", func_801B11E4);
 
-INCLUDE_ASM("asm/ovl/effect_085/nonmatchings/effect_085_D2D0", func_801B1230);
+static void func_801B1230(EffectEntity *entity) {
+    BattleTint *tint = D_800EF738;
+    s32 i;
+
+    entity->pos.vx -= EFFECT_TINT_STEP;
+    if (entity->pos.vx <= 0) {
+        entity->pos.vx = 0;
+        entity->flags |= EFFECT_FLAG_STOP;
+        entity->pc++;
+    }
+    for (i = 0; i < 4; i++) {
+        tint->level = entity->pos.vx;
+        tint++;
+    }
+}
 
 void func_801B128C(void) {
 }

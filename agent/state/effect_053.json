@@ -1,0 +1,29 @@
+{
+ "asm/ovl/effect_053/nonmatchings/effect_053_8D4C/func_801A92D4": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Sets the entity's horizontal position field to 0x400 and advances its program counter by one."
+  ],
+  "status": "matched",
+  "updated": "2026-12-20"
+ },
+ "asm/ovl/effect_053/nonmatchings/effect_053_8D4C/func_801A92EC": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Decrements the entity's pos.vx by 0x100; if it reaches zero or below, clamps it to zero, sets the stop flag and advances the script counter. It then copies pos.vx into the level field of four consecutive BattleTint entries."
+  ],
+  "status": "matched",
+  "updated": "2026-12-20"
+ },
+ "asm/ovl/effect_053/nonmatchings/effect_053_8D4C/func_801A9658": {
+  "notes": [
+   "for a person: it copies the table D_801A9BDC to the stack like a local array initialiser, and the table lies in the `bin` effect_053_9BDC of config/ff8.yaml: the C would put it in its file's .rodata, so the yaml has to give it there first"
+  ],
+  "status": "skipped",
+  "updated": "2026-12-20"
+ }
+}

@@ -6,5 +6,12 @@
   ],
   "status": "skipped",
   "updated": "2026-12-16"
+ },
+ "asm/ovl/effect_274/nonmatchings/effect_274_32B4/func_801A7D20": {
+  "notes": [
+   "for a person: its jump table jtbl_801A8828 is outside its own .rodata; config/ff8.yaml has to give the table to the function's file first"
+  ],
+  "status": "skipped",
+  "updated": "2026-12-20"
  }
 }

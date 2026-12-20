@@ -42,10 +42,13 @@ typedef struct {
     /** 0x9C */ s16 unk9C;
     /** 0x9E */ u8 pad9E[0x18];
     /** 0xB6 */ s16 unkB6;
-    /** 0xB8 */ u8 padB8[4];
+    /** 0xB8 */ s32 unkB8;
     /** 0xBC */ s16 *unkBC;
     /** 0xC0 */ u8 padC0[0xA];
     /** 0xCA */ s16 unkCA;
+    /** 0xCC */ s32 unkCC;
+    /** 0xD0 */ u8 padD0[0x8];
+    /** 0xD8 */ s32 unkD8;
 } D_801C7AB8_Struct;
 
 extern D_801C7AB8_Struct *D_801C7AB8;

@@ -8,5 +8,12 @@
   ],
   "status": "matched",
   "updated": "2026-12-15"
+ },
+ "asm/ovl/effect_078/nonmatchings/effect_078_9718/func_801AA040": {
+  "notes": [
+   "for a person: it copies the table D_801AA5C4 to the stack like a local array initialiser, and the table lies in the `bin` effect_078_A5C4 of config/ff8.yaml: the C would put it in its file's .rodata, so the yaml has to give it there first"
+  ],
+  "status": "skipped",
+  "updated": "2026-12-20"
  }
 }
