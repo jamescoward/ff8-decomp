@@ -1,4 +1,5 @@
 #include "common.h"
+#include "ui/display.h"
 #include "game.h"
 #include "gamestate.h"
 #include "menu.h"
@@ -10,7 +11,6 @@
 #include "ui/icon.h"
 #include "ui/sprite.h"
 #include "ui/text.h"
-#include "btl_anim.h"
 
 /** @brief Entity naming menu options. */
 enum {
@@ -85,12 +85,12 @@ static void func_801E9EA8(EntityNamingMenuState *, s32);
 static void func_801E9F94(EntityNamingMenuState *);
 static void *MenuDrawPortraitNormalTint(void *, void *, s32, s32, s32);
 static void *func_801EA538(EntityNamingMenuState *, void *, DR_TPAGE *, s32, s32);
-static void *func_801EA714(void *, void *, s32, s32);
+static void *func_801EA714(void *, P_TAG *, s32, s32);
 static void *func_801EA7E0(EntityNamingMenuState *, void *, void *, s32, s32);
 static void *func_801EA8F0(void *, DR_TPAGE *, s32, s32, u16, s32);
 static void *func_801EAA04(EntityNamingMenuState *, void *, void *, s32, s32);
 static void *func_801EAB00(EntityNamingMenuState *, void *, void *, s32, s32);
-static void *func_801EAB8C(void *, void *, s32, s32);
+static void *func_801EAB8C(void *, P_TAG *, s32, s32);
 static void *func_801EAC54(EntityNamingMenuState *, void *, void *);
 static void func_801EAD64(void);
 
@@ -433,7 +433,7 @@ static void func_801E9F94(EntityNamingMenuState *s) {
                 break;
             case ENTITY_NAMING_OPTION_DEFAULT:
                 sendSpuCommand(2);
-                copyString(s->namePtr, func_801E9E7C(s->namingCfg->defaultNameIdx));
+                CopyString(s->namePtr, func_801E9E7C(s->namingCfg->defaultNameIdx));
                 break;
             }
         }
@@ -569,7 +569,7 @@ static void *func_801EA538(EntityNamingMenuState *s, void *ot, DR_TPAGE *prim, s
  * @param y Y coordinate of the panel.
  * @return Updated next free address in the primitive buffer.
  */
-static void *func_801EA714(void *ot, void *prim, s32 x, s32 y) {
+static void *func_801EA714(void *ot, P_TAG *prim, s32 x, s32 y) {
     s32 strX = x + 8;
     s32 strY = y + 8;
     prim = func_801F0FEC(ot, prim, strX, strY, func_801E9E7C(STRING_NAME_THE_CHARACTER), DIALOG_COLOR_WHITE);
@@ -753,7 +753,7 @@ static void *func_801EAB00(EntityNamingMenuState *s, void *ot, void *prim, s32 x
  * @param y Y coordinate of the panel.
  * @return Updated next free address in the primitive buffer.
  */
-static void *func_801EAB8C(void *ot, void *prim, s32 x, s32 y) {
+static void *func_801EAB8C(void *ot, P_TAG *prim, s32 x, s32 y) {
     s32 strX = x + 7;
     s32 strY = y + 6;
     prim = func_801F0FEC(ot, prim, strX, strY, func_801E9E7C(STRING_NAME_INPUT), DIALOG_COLOR_WHITE);
@@ -818,7 +818,7 @@ static void func_801EAD64(void) {
     func_801F0948(0);
     index = func_801F000C() & 0x7F;
     if (index - 3 < 16) {
-        setFieldFlag(index + 70);
+        SetTutorialUnlockFlag(index + 70);
     }
     if (s != NULL) {
         gs = &g_gameState;
@@ -826,7 +826,7 @@ static void func_801EAD64(void) {
         s->namePtr = (u8 *)gs + s->namingCfg->assignedNameOffset;
         defaultName = func_801E9E7C(s->namingCfg->defaultNameIdx);
         if (!(func_801F000C() & 0x80)) {
-            copyString(s->namePtr, defaultName);
+            CopyString(s->namePtr, defaultName);
         }
         s->charGridIndex = 0;
         s->cursorPanelIndex = 0;

@@ -1,20 +1,21 @@
 #include "common.h"
+#include "memlayout.h"
 #include "psxsdk/libgpu.h"
 #include "psxsdk/libetc.h"
 #include "psxsdk/libc.h"
 #include "world.h"
 #include "world/we_object1.h"
+#include "world/we_object2.h"
 #include "world/we_object3.h"
 #include "world/we_object4.h"
 #include "world/we_object5.h"
 #include "world/we_object6.h"
-#include "world/we_object7.h"
 #include "world/we_object10.h"
 #include "world/we_object11.h"
 #include "world/we_object9.h"
-#include "input/gamepad.h"
+#include "peripherals/gamepad.h"
+#include "world/we_object7.h"
 #include "world/we_object13.h"
-
 /** @c D_800D2278 slot holding the buttons that went down this frame. */
 #define WORLD_PAD_PRESSED 2
 /** Frames an unchanged input must persist before it auto-repeats. */
@@ -29,7 +30,7 @@
     @c lbu) and the @c >>8 / @c >>9 reads below — each is a view of the pair
     that the @c u16 type cannot express on its own. */
 #define WORLD_CODE_NONE     0xFFFF  /**< Both bytes 0xFF: nothing armed. */
-/** Bit 0 of @c D_800D241E selects the alternate (biased) code table. */
+/** Bit 0 of @c D_800D23D8.regionMask selects the alternate (biased) code table. */
 #define WORLD_FLAG_ALTCODE  0x1
 /** Added to a code when the alternate table is selected. */
 #define WORLD_CODE_ALT_BIAS 0xC
@@ -39,16 +40,12 @@
 #define WORLD_OBJMSG_LEN    18
 /** Frames to wait before retrying a stalled or failed stream read. */
 #define WORLD_STREAM_RETRY  0x78
-/** @c WorldFlags::opParam value that keeps an armed code on map 0x32. */
+/** @c WorldObjList::header[0] value that keeps an armed code on map 0x32. */
 #define WORLD_OPPARAM_KEEP  5
 /** World-map cell grid; a cell index is @c row * WORLD_GRID_W + column, and both
     axes wrap (the map is a torus). */
 #define WORLD_GRID_W        0x80
 #define WORLD_GRID_H        0x60
-/** Fixed RAM staging buffer for streamed records. It has no symbol in the map,
-    so the address is spelled out; the @c Tim cast at the upload call is a real
-    reinterpretation of that buffer, not a type fix. */
-#define WORLD_STAGE_ADDR    0x801E8000
 /** GTE-scratchpad slot where the caller stages the projected probe point for
     the descriptor hit tests (scratchpad RAM has no symbol in the map). It is an
     SVECTOR: func_800A26E8 stages it in halfwords, and it reaches func_800BF024
@@ -56,15 +53,10 @@
 #define WORLD_PROBE_POINT   ((SVECTOR *)0x1F8002D0)
 /** Descriptor-list bound handed to the hit test while the active header's
     entries are staged in scratchpad by func_800BF20C. */
-#define WORLD_STAGED_ENTRIES ((CmdDesc *)0x1F800000)
+#define WORLD_STAGED_ENTRIES ((WorldBlockPolygon *)0x1F800000)
 
-/** Countdown to the next stream retry; @c D_800C53AC caches the last tick. */
-extern s32 D_800C53AC;
-extern s32 D_800C53B0;
 /** Staged per-object message address (the buffer itself is in the header). */
 extern s32 D_800D34E8;
-/** World-engine mode flags; bit 0 picks the alternate code table. */
-extern u16 D_800D241E;
 
 /** @brief Probe vector: three unsigned halfword components plus padding.
  *
@@ -111,7 +103,7 @@ typedef struct {
  */
 
 /** Regions the zone lookup tests, enabled individually by the bits of
-    @c WorldFlags::regionMask. Seven both because that is the loop bound and
+    @c WorldObjList::regionMask. Seven both because that is the loop bound and
     because @c D_800C59BC starts 0x1C bytes on, with no symbol between. */
 #define WORLD_REGIONS 7
 
@@ -130,6 +122,14 @@ typedef struct {
     u16 key;             /* 0x02 — written to WorldObject::key */
     u16 row;             /* 0x04 — written to WorldObject::slot.row */
 } WorldZone;             /* 0x06 */
+
+/** 
+ * Caches part of WorldObject information.
+ */
+typedef struct {
+    /* 0x00 */ s16 id;
+    /* 0x02 */ s16 xy[2];
+} WorldObjectCache; /* 6 bytes */
 
 extern WorldRegion      D_800C59A0[WORLD_REGIONS];
 extern WorldZone        D_800C59BC[];
@@ -179,7 +179,7 @@ extern WorldZone        D_800C59BC[];
 #define WORLD_PRIM_FT4_TOP   (PSX_RAM(POLY_FT4, 0x801B8000))
 #define WORLD_PRIM_GT3_BASE  (PSX_RAM(POLY_GT3, 0x801B8000))
 #define WORLD_PRIM_GT3_MID   (PSX_RAM(POLY_GT3, 0x801D0000))
-#define WORLD_PRIM_GT3_TOP   ((POLY_GT3 *)WORLD_STAGE_ADDR)
+#define WORLD_PRIM_GT3_TOP   (PSX_RAM(POLY_GT3, WORLD_STAGE_ADDR))
 
 
 /** Records in one pool bank. */
@@ -212,21 +212,16 @@ extern s32              D_800D2474;   /**< Repeat step counter. */
 
 // TODO: Drop this and include the prototype from the owner.
 extern s32 applyButtonRemapTranslation(s32 arg);
-extern s16              D_800C9772;   /**< Receives the low half of the camera-follow
-                                           reference D_800C9870. */
 
-/* The matched caller passes (&D_800C9868, &D_800C9838); the function itself
-   takes no parameters (it reads D_800D23C0), so keep the unprototyped form
-   for the call-site ABI. */
-static void             func_800A1F10();
+static void             func_800A1F10(void *a0, void *a1);
 static WorldObject     *worldObjectById(s16 id, WorldObject *head);
 static void             buildViewportCellList(WorldPos *cam, WorldObject *out, MATRIX *m);
 static void            func_800A6030(WorldObject **pp);
 static WorldObject    *func_800A60B4(s32 key, WorldObject *head);
 static void            func_800A6188(Tim *tim, u8 tableIdx);
 static void            drainPendingObjects(void);
-static s32              func_800A2920(GlyphHeader *glyph, WorldSprite *st, s16 key, CmdDesc *end);
-static WorldSpriteRec  *func_800A26E8(GlyphHeader *p, WorldSpriteRec *rec, s32 v);
+static s32              func_800A2920(WorldBlock *glyph, WorldSprite *st, s16 key, WorldBlockPolygon *end);
+static WorldSpriteRec  *func_800A26E8(WorldBlock *p, WorldSpriteRec *rec, s32 v);
 /* mode is unsigned: the dispatch does unsigned range tests on it. */
 static s32              func_800A3C9C(WorldSpriteRec *rec, u32 mode);
 /* Overlay entry point -- nothing in this tree calls it, so its caller is
@@ -237,8 +232,7 @@ extern u8               D_800C53F4[3];  /* Three colour bytes handed to ClearIma
                                            only this function reads them. */
 extern s32              D_800C9738;     /* Previous frame's D_800D23D0 timestamp. */
 static s32              func_800A5B48(void);
-/* Writes exactly one word through its out-parameter. */
-extern s32              func_800A50A0(s32 *runs);
+static s32 func_800A50A0(s32 *axisPtr);
 static void             func_800A568C(void);
 /* func_800A5B48 is the only reference in the tree: when non-zero it skips the
    func_800A50A0 scan, admits a single node and zeroes the out-word. What sets
@@ -250,25 +244,6 @@ static void             placeWorldSpriteFan(WorldSprite *out, VECTOR *v, SVECTOR
                                             s32 arg3, s32 arg4, VECTOR *origin);
 static s32              func_800A6254(WorldObject *head);
 static void             func_800A62E0(s16 val, u16 *coarse, u16 *fine);
-
-typedef struct {
-    /** 0x00 */ s16 unk0;
-    /** 0x02 */ s16 unk2[2];
-} func_800A50A0_rec;
-
-/**
- * The original reads and writes past the inner array bounds: a group can hold
- * more than four entries, and when no group qualifies the result is read with
- * axis 2. Keeping the arrays in one struct keeps that memory in the same order.
- */
-typedef struct {
-    /** 0x000 */ s32 group[2][16][4];
-    /** 0x200 */ s32 groupLen[2][16];
-    /** 0x280 */ func_800A50A0_rec rec[16];
-} func_800A50A0_frame;
-
-#define FUNC_800A50A0_NEAR 4
-#define FUNC_800A50A0_MAX_RUN 4
 
 
 /**
@@ -300,7 +275,7 @@ typedef struct {
 void func_800A01DC(s32 skipPresent) {
     func_800A0388();
     D_800C4DBC = 0;
-    D_800D2264 = (D_800C4D38 != 0x32 || D_800D23D8[0] == 0xC) ? 2 : 3;
+    D_800D2264 = (D_800C4D38 != 0x32 || D_800D23D8.header[0] == 0xC) ? 2 : 3;
     DrawSync(0);
     VSync(D_800D2264);
     D_800C9738 = D_800D23D0;
@@ -319,7 +294,7 @@ void func_800A01DC(s32 skipPresent) {
     PutDispEnv(&D_800D244C->disp);
 
     if (skipPresent == 0) {
-        if (D_800D23D8[0] == 0xC) {
+        if (D_800D23D8.header[0] == 0xC) {
             ClearImage(&D_800D244C->drawEnv.clip, 0, 0, 0);
         } else {
             ClearImage(&D_800D244C->drawEnv.clip, D_800C53F4[0], D_800C53F4[1], D_800C53F4[2]);
@@ -455,7 +430,7 @@ void renderWorldMapFrame(void) {
        variable's live range is what the allocation needs: a separate variable
        moves five instructions, and borrowing sec instead moves two. */
     WorldSpriteRec *found;
-    WorldSection *sec;
+    WorldSegment *sec;
     WorldSpriteRec **slot;
     WorldSpriteRec **slotEnd;
     WorldSpriteRec *slotRec;
@@ -464,13 +439,13 @@ void renderWorldMapFrame(void) {
     WorldObject *prev;
     WorldObject *link;
     WorldObject *obj;
-    WorldSection *section;
-    GlyphHeader *hdr;
+    WorldSegment *section;
+    WorldBlock *hdr;
     /* One past the last glyph entry -- the sibling glyphAt uses the same
        expression as a loop end. The two walks need separate variables:
        sharing one moves 271 instructions. */
-    CmdDesc *entryEnd;
-    CmdDesc *entryEnd2;
+    WorldBlockPolygon *entryEnd;
+    WorldBlockPolygon *entryEnd2;
     s32 size;
     s32 v;
     u32 vyu;
@@ -484,7 +459,7 @@ void renderWorldMapFrame(void) {
     s16 key;
     s16 h;
     u16 keep;
-    CmdDesc *cmdp;
+    WorldBlockPolygon *cmdp;
     mode = D_800C4D38;
     emptyHead = NULL;
     emptyTail = NULL;
@@ -579,12 +554,12 @@ void renderWorldMapFrame(void) {
             /* offsets[] holds a byte offset from the section base, so the u32 * turns
                the >> 2 into a word index; idx[offsets] == offsets[idx], and the
                index-first form matches the addu operand order (as in func_800A5EC4). */
-            hdr = (GlyphHeader *) (((u32 *) section) + (node->slot.b.idx[section->offsets] >> 2));
-            entryEnd = &hdr->entries[hdr->count];
+            hdr = (WorldBlock *) (((u32 *) section) + (node->slot.b.idx[section->offsets] >> 2));
+            entryEnd = &hdr->polygons[hdr->polyCount];
             setWorldMapTransVector(coord, node->id);
-            if (hdr->id < 0x5B) {
+            if (hdr->vertCount < 0x5B) {
                 D_800D24A0 = hdr;
-                func_800BF20C(entryEnd, hdr->id, D_800C4D30);
+                func_800BF20C(entryEnd, hdr->vertCount, D_800C4D30);
             } else {
                 D_800D24A0 = NULL;
             }
@@ -636,9 +611,9 @@ void renderWorldMapFrame(void) {
             if (D_800D24A0 != NULL) {
                 gte_sttr(tr);
                 gte_ldtr(0, 0, 0);
-                func_800BFBFC(hdr->id);
-                if (((mode == 0x32) && (D_800D23D8[0] != 5)) && (D_800D23D8[0] != 6)) {
-                    D_800C972C += hdr->count;
+                func_800BFBFC(hdr->vertCount);
+                if (((mode == 0x32) && (D_800D23D8.header[0] != 5)) && (D_800D23D8.header[0] != 6)) {
+                    D_800C972C += hdr->polyCount;
                     func_800BF80C(hdr, D_800D244C->primList, D_800C9720);
                 } else {
                     func_800BF2E8(hdr, D_800D244C->primList, D_800C9720);
@@ -654,9 +629,9 @@ void renderWorldMapFrame(void) {
         s32 a = D_800D2278[D_800C4D04];
         s32 b = D_800D2278[(D_800C4D04 + 1) % 2];
         s32 chg = a & (a ^ b);
-        if (chg & WORLD_PAD_XLOW) {
+        if (chg & PADLleft) {
             D_800C53A4 = 0;
-        } else if (chg & WORLD_PAD_XHIGH) {
+        } else if (chg & PADLright) {
             D_800C53A4 = 1;
         } else if ((D_800C96D8[0] != (-1)) && (D_800D2240[0] != (-1))) {
             s32 d = D_800D2240[0] - 0x7F;
@@ -669,9 +644,9 @@ void renderWorldMapFrame(void) {
         }
     } else {
         s32 a = D_800D2278[D_800C4D04];
-        if (a & WORLD_PAD_XLOW) {
+        if (a & PADLleft) {
             D_800C53A4 = 0;
-        } else if (a & WORLD_PAD_XHIGH) {
+        } else if (a & PADLright) {
             D_800C53A4 = 1;
         } else if (D_800C96D8[0] != (-1)) {
             s32 c = D_800C96D8[0] - 0x7F;
@@ -708,8 +683,8 @@ void renderWorldMapFrame(void) {
                     gte_SetRotMatrix(&D_800C9838);
                     gte_SetTransMatrix(&D_800C9838);
                     /* (u32)(x - 1) >= 2 is the two-sided test for x outside 1..2. */
-                    if (((v >= 0) && (((u32) (D_800D23D8[0] - 1)) >= 2)) &&
-                        (D_800D23D8[0] != 0xD)) {
+                    if (((v >= 0) && (((u32) (D_800D23D8.header[0] - 1)) >= 2)) &&
+                        (D_800D23D8.header[0] != 0xD)) {
                         D_800C4D7C = v;
                         D_800C9770[0].vy = D_800C9868.vz;
                         if (D_800C4D38 == 0x32) {
@@ -719,7 +694,7 @@ void renderWorldMapFrame(void) {
                     }
                     v = func_800B21EC(rec, mode, 0xC8, 0);
                     D_800C4D7C = v;
-                    if ((mode == 0x30) && (D_800D23D8[0] != 8)) {
+                    if ((mode == 0x30) && (D_800D23D8.header[0] != 8)) {
                         /* The (u16)/(s16) casts below pick the load width and signedness the
                            heading comparison needs; each one changes the emitted code. */
                         s16 cur = D_800C9868.vz;
@@ -727,7 +702,7 @@ void renderWorldMapFrame(void) {
                         s32 back = ((u16) rec->sprite[0].angle) - 0x80;
                         u16 lo = rec->sprite[0].angle - 0x100;
                         keep = rec->sprite[0].pos.vy;
-                        if (((u32) (rec->sprite[0].cmd->type - 0x21)) < 2) {
+                        if (((u32) (rec->sprite[0].cmd->groundType - 0x21)) < 2) {
                             lo = want + 0x148;
                             if (((s16) (want + 0xC8)) > ((s16) cur)) {
                                 cur += 0xE;
@@ -750,8 +725,8 @@ void renderWorldMapFrame(void) {
                         }
 
                         v = func_800B21EC(rec, mode, 0, 0);
-                        if (((v >= 0) && (((u32) (D_800D23D8[0] - 1)) >= 2)) &&
-                            (D_800D23D8[0] != 0xD)) {
+                        if (((v >= 0) && (((u32) (D_800D23D8.header[0] - 1)) >= 2)) &&
+                            (D_800D23D8.header[0] != 0xD)) {
                             h = keep;
                             for (v = 0; v < 5; v++) {
                                 rec->sprite[v].cell.vy = h;
@@ -762,7 +737,7 @@ void renderWorldMapFrame(void) {
                     }
                     if (D_800C4DC8 == 0) {
                         cmdp = rec->sprite[0].cmd;
-                        if ((D_800D23D8[0] == 0) || (D_800D23D8[0] == 0xD)) {
+                        if ((D_800D23D8.header[0] == 0) || (D_800D23D8.header[0] == 0xD)) {
                             t = (D_800C9868.vz = h);
                             D_800C9770[0].vy = t;
                             D_800C9770[0].vx +=
@@ -774,10 +749,10 @@ void renderWorldMapFrame(void) {
                         }
                         D_800C4D74 = D_800C4D64;
                         if (D_800C4D64 != NULL) {
-                            /* Branchless mirror of CmdDesc flag 0x08 into the slot's 0x100 bit. */
+                            /* Branchless mirror of WorldBlockPolygon textureFlags 0x08 into the slot's 0x100 bit. */
                             D_800D226C->unk6C.word =
                                 (D_800D226C->unk6C.word & (~SLOT_FLAG_CMD_MIRROR)) |
-                                ((D_800C4D64->flag << 5) & SLOT_FLAG_CMD_MIRROR);
+                                ((D_800C4D64->textureFlags << 5) & SLOT_FLAG_CMD_MIRROR);
                         }
                         cmdp = rec->sprite[0].cmd;
                         D_800C4D64 = cmdp;
@@ -807,9 +782,9 @@ void renderWorldMapFrame(void) {
         D_800C4D78 = z;
         gte_SetRotMatrix(&D_800C9838);
         gte_SetTransMatrix(&D_800C9838);
-        if (((z >= 0) && (((u32) (D_800D23D8[0] - 1)) >= 2)) && (D_800D23D8[0] != 0xD)) {
+        if (((z >= 0) && (((u32) (D_800D23D8.header[0] - 1)) >= 2)) && (D_800D23D8.header[0] != 0xD)) {
             D_800C4D7C = z;
-            D_800C9772 = D_800C9870.half;
+            D_800C9770[0].vy = D_800C9870.half;
             if (D_800C4D38 == 0x32) {
                 D_800C4D40 = 0;
             }
@@ -827,19 +802,19 @@ void renderWorldMapFrame(void) {
             section = &D_800C4D5C[obj->sectionIdx];
             found = (WorldSpriteRec *) section;   /* borrowed as scratch */
             /* index-first subscript and word scaling, as above. */
-            hdr = (GlyphHeader *) (((u32 *) found) + (node->slot.b.idx[section->offsets] >> 2));
+            hdr = (WorldBlock *) (((u32 *) found) + (node->slot.b.idx[section->offsets] >> 2));
         } else {
             hdr = D_800C9740;
         }
         setWorldMapTransVector(coord, node->id);
-        entryEnd2 = &hdr->entries[hdr->count];
-        if (hdr->id < 0x5B) {
+        entryEnd2 = &hdr->polygons[hdr->polyCount];
+        if (hdr->vertCount < 0x5B) {
             D_800D24A0 = hdr;
-            func_800BF20C(entryEnd2, hdr->id, D_800C4D30);
+            func_800BF20C(entryEnd2, hdr->vertCount, D_800C4D30);
             gte_sttr(tr);
             gte_ldtr(0, 0, 0);
-            func_800BFBFC(hdr->id);
-            if (((mode == 0x32) && (D_800D23D8[0] != 5)) && (D_800D23D8[0] != 6)) {
+            func_800BFBFC(hdr->vertCount);
+            if (((mode == 0x32) && (D_800D23D8.header[0] != 5)) && (D_800D23D8.header[0] != 6)) {
                 func_800BF80C(hdr, D_800D244C->primList, D_800C9720);
             } else {
                 func_800BF2E8(hdr, D_800D244C->primList, D_800C9720);
@@ -870,7 +845,7 @@ void renderWorldMapFrame(void) {
             if (obj != NULL) {
                 sec = &D_800C4D5C[obj->sectionIdx];
                 /* index-first subscript and word scaling, as above. */
-                D_800C97A0 = (D_800C97A0_Struct *)(((u32 *) sec) + (node->slot.b.idx[sec->offsets] >> 2));
+                D_800C97A0 = ((u32 *) sec) + (node->slot.b.idx[sec->offsets] >> 2);
             }
         }
     }
@@ -1115,7 +1090,7 @@ static void func_800A1678(s32 col, s32 mode) {
  * ((row %% 4) * 4 + col %% 4). The list is then null-terminated and published
  * as the active world-object list head @c D_800D2284.
  */
-static void func_800A1F10(void)
+static void func_800A1F10(void *a0, void *a1)
 {
     WorldObject *rec;
     s32 x;
@@ -1371,12 +1346,12 @@ void setupWorldRenderParams(void) {
  *         caller keys on @c sprite[0], which is offset 0, so the matched
  *         sprite doubles as a record handle -- hence the cast on the way out.
  */
-static WorldSpriteRec *func_800A26E8(GlyphHeader *p, WorldSpriteRec *rec, s32 v) {
+static WorldSpriteRec *func_800A26E8(WorldBlock *p, WorldSpriteRec *rec, s32 v) {
     s32 tr[3];
     WorldSprite *found;
     WorldSprite *sp;
     SVECTOR *probe;
-    CmdDesc *end;
+    WorldBlockPolygon *end;
     s16 angle;
     s16 key;
     s32 empty;
@@ -1393,7 +1368,7 @@ static WorldSpriteRec *func_800A26E8(GlyphHeader *p, WorldSpriteRec *rec, s32 v)
             if (sp->cellId == key) {
                 angle = D_800C9868.vz;
                 sp->angle = angle;
-                if (D_800C4D64->type < 6) {
+                if (D_800C4D64->groundType < 6) {
                     sp->angle = angle - 0x140;
                 }
                 probe = WORLD_PROBE_POINT;
@@ -1409,7 +1384,7 @@ static WorldSpriteRec *func_800A26E8(GlyphHeader *p, WorldSpriteRec *rec, s32 v)
                     probe->vy += tr[1];
                     probe->vz += tr[2];
                 } else {
-                    end = &p->entries[p->count];
+                    end = &p->polygons[p->polyCount];
                 }
                 if (func_800A2920(p, sp, key, end)) {
                     sp->flag = WORLD_SPRITE_FREE;
@@ -1463,14 +1438,14 @@ static WorldSpriteRec *func_800A26E8(GlyphHeader *p, WorldSpriteRec *rec, s32 v)
  * @param end   Descriptor-table end bound, passed through to the hit test.
  * @return 1 when a descriptor was picked and passed the visibility gate, else 0.
  */
-static s32 func_800A2920(GlyphHeader *glyph, WorldSprite *st, s16 key, CmdDesc *end) {
+static s32 func_800A2920(WorldBlock *glyph, WorldSprite *st, s16 key, WorldBlockPolygon *end) {
     FeaEntry40C0 *e;
     int ok;
     s32 code;
-    CmdDesc *g;
+    WorldBlockPolygon *g;
     FeaEntry40C0 *slot;
     s32 found;
-    CmdDesc *best;
+    WorldBlockPolygon *best;
     s32 bestAngle;
     s32 bestMetric;
     s32 mode;
@@ -1506,7 +1481,7 @@ static s32 func_800A2920(GlyphHeader *glyph, WorldSprite *st, s16 key, CmdDesc *
             continue;
         }
         if (mode == 0x30) {
-            if (!(e->val->type >= 0x1E && e->val->type < 0x23)) {
+            if (!(e->val->groundType >= 0x1E && e->val->groundType < 0x23)) {
                 if (D_800C9870.word > 0) {
                     continue;
                 }
@@ -1516,7 +1491,7 @@ static s32 func_800A2920(GlyphHeader *glyph, WorldSprite *st, s16 key, CmdDesc *
             found = -1;
         }
         if (mode == 0x30 || mode == 0x32) {
-            code = e->val->type | e->val->flag << 8 | e->val->param << 16;
+            code = e->val->groundType | e->val->textureFlags << 8 | e->val->walkabilityFlags << 16;
             if (res1.word < bestAngle) {
                 packed = code;
                 bestAngle = res1.word;
@@ -1526,7 +1501,7 @@ static s32 func_800A2920(GlyphHeader *glyph, WorldSprite *st, s16 key, CmdDesc *
                 }
             }
         } else {
-            packed = e->val->type | e->val->flag << 8 | e->val->param << 16;
+            packed = e->val->groundType | e->val->textureFlags << 8 | e->val->walkabilityFlags << 16;
             bestAngle = res1.word;
             if (func_800A45D8(packed, (s16)mode)) {
                 found = 1;
@@ -1538,19 +1513,19 @@ static s32 func_800A2920(GlyphHeader *glyph, WorldSprite *st, s16 key, CmdDesc *
 
     bestMetric = 0x7FFFFFFF;
     if (found == 0) {
-        g = glyph->entries;
-        for (; g < &glyph->entries[glyph->count]; g++) {
+        g = glyph->polygons;
+        for (; g < &glyph->polygons[glyph->polyCount]; g++) {
             if (!func_800BF024(g, point, &res2, end)) {
                 continue;
             }
             if (mode == 0x32
-                || (mode == 0x30 && ((g->type >= 0x1E && g->type < 0x23) || D_800C9868.vz <= 0))
-                || g->type < 6
-                || D_800C4D64->type < 6
+                || (mode == 0x30 && ((g->groundType >= 0x1E && g->groundType < 0x23) || D_800C9868.vz <= 0))
+                || g->groundType < 6
+                || D_800C4D64->groundType < 6
                 || (mode != 0x30 && mode != 0x32
                     && (res2.word - prevAngle > 0 ? res2.word - prevAngle < 0xC8
                                                   : prevAngle - res2.word < 0xC8))) {
-                code = g->type | g->flag << 8 | g->param << 16;
+                code = g->groundType| g->textureFlags << 8 | g->walkabilityFlags << 16;
                 if (mode != 0x30 && mode != 0x32) {
                     metric = res2.word - prevAngle;
                     if (metric <= 0) {
@@ -1611,7 +1586,7 @@ static s32 func_800A2920(GlyphHeader *glyph, WorldSprite *st, s16 key, CmdDesc *
  * hit on sprite 0 records the full angle word for the caller.
  *
  * The second phase re-places the fan from the camera-relative position
- * (@c func_800BC544) spun by the scene angle bias (@c func_800B0010 /
+ * (@c func_800BC544) spun by the scene angle bias (@c ConvertVehicleIdToModelId /
  * @c func_800BC5E0 / @c func_800B5ADC spread points), then asks
  * @c func_800B21EC to accept the record: negative means placed — the probe
  * writes sprite 0's position (Y = the recorded angle word) to @p hitPos and
@@ -1673,19 +1648,19 @@ s32 func_800A2D50(s32 code, s32 angZ, SVECTOR *angles, VECTOR *hitPos, s32 arg4,
     ang.vz = angZ;
     memset(&yang, 0, 8);
 
-    packed = D_800C4D64->type | (D_800C4D64->flag << 8) | (D_800C4D64->param << 16);
+    packed = D_800C4D64->groundType | (D_800C4D64->textureFlags << 8) | (D_800C4D64->walkabilityFlags << 16);
     mode = D_800C4D38;
     if (D_800C4D20 == 0) {
         packed |= 0xFFFFFF00;
     }
     if (((u16)(mode - 0x20) < 9) || ((s16)mode == 0x84)) {
-        ok = (packed >> 16) & CMDPAR_MODE_20_28;
+        ok = (packed >> 16) & POLYGON_WALKABILITY_UNK_04;
     } else if ((s16)mode == 0x30) {
-        ok = (packed >> 16) & CMDPAR_MODE_30;
+        ok = (packed >> 16) & POLYGON_WALKABILITY_UNK_02;
     } else if ((s16)mode == 0x31) {
-        ok = (packed >> 16) & CMDPAR_MODE_31;
+        ok = (packed >> 16) & POLYGON_WALKABILITY_UNK_01;
     } else if ((s16)mode == 0x32) {
-        ok = (packed >> 8) & CMDFLAG_MODE_32;
+        ok = (packed >> 8) & POLYGON_TEXTURE_UNK_80;
     } else {
         ok = 1;
     }
@@ -1752,20 +1727,20 @@ s32 func_800A2D50(s32 code, s32 angZ, SVECTOR *angles, VECTOR *hitPos, s32 arg4,
         kind = code;
         for (p = rec.sprite; p < &rec.sprite[WORLD_FAN_SPRITES]; p++) {
             /* the sprite's pos + cell pair coincides with the GlyphQuery layout */
-            CmdDesc *g = glyphAt((GlyphQuery *)p, &slot);
+            WorldBlockPolygon *g = glyphAt((GlyphQuery *)p, &slot);
             if (g != NULL) {
-                packed = g->type | (g->flag << 8) | (g->param << 16);
+                packed = g->groundType | (g->textureFlags << 8) | (g->walkabilityFlags << 16);
                 op = code;
                 if (D_800C4D20 == 0) {
                     ok = 1;
                 } else if ((op < 0xA) || (kind == 0x80)) {
-                    ok = (packed >> 16) & CMDPAR_VIS_00_09;
+                    ok = (packed >> 16) & POLYGON_WALKABILITY_ON_FOOT;
                 } else if (((u16)(code - 0x20) < 9) || (kind == 0x84)) {
-                    ok = (packed >> 16) & CMDPAR_VIS_20_28;
+                    ok = (packed >> 16) & POLYGON_WALKABILITY_CAR;
                 } else if (kind == 0x30) {
-                    ok = (packed >> 16) & CMDPAR_VIS_30;
+                    ok = (packed >> 16) & POLYGON_WALKABILITY_BALAMB_GARDEN;
                 } else if (kind == 0x31) {
-                    ok = (packed >> 16) & CMDPAR_VIS_31;
+                    ok = (packed >> 16) & POLYGON_WALKABILITY_CHOCOBO;
                 } else {
                     ok = 1;
                 }
@@ -1777,13 +1752,13 @@ s32 func_800A2D50(s32 code, s32 angZ, SVECTOR *angles, VECTOR *hitPos, s32 arg4,
                     packed |= 0xFFFFFF00;
                 }
                 if (((u16)(gmode - 0x20) < 9) || ((s16)gmode == 0x84)) {
-                    ok = (packed >> 16) & CMDPAR_MODE_20_28;
+                    ok = (packed >> 16) & POLYGON_WALKABILITY_UNK_04;
                 } else if ((s16)gmode == 0x30) {
-                    ok = (packed >> 16) & CMDPAR_MODE_30;
+                    ok = (packed >> 16) & POLYGON_WALKABILITY_UNK_02;
                 } else if ((s16)gmode == 0x31) {
-                    ok = (packed >> 16) & CMDPAR_MODE_31;
+                    ok = (packed >> 16) & POLYGON_WALKABILITY_UNK_01;
                 } else if ((s16)gmode == 0x32) {
-                    ok = (packed >> 8) & CMDFLAG_MODE_32;
+                    ok = (packed >> 8) & POLYGON_TEXTURE_UNK_80;
                 } else {
                     ok = 1;
                 }
@@ -1811,7 +1786,7 @@ s32 func_800A2D50(s32 code, s32 angZ, SVECTOR *angles, VECTOR *hitPos, s32 arg4,
 
         func_800BC544((VECTOR *)&D_800C9868, &camPos);
         camPos.vy = saved;
-        ctx = func_800B0010(code);
+        ctx = ConvertVehicleIdToModelId(code);
         angBase = angles->vy;
         RotMatrix(&yang, &m2);
         gte_SetRotMatrix(&m2);
@@ -1925,7 +1900,7 @@ s32 func_800A358C(s32 kind, SlotEntry *slot, SVECTOR *angles, s32 flag) {
 
     memset(&ang, 0, sizeof(ang));
     memset(&yang, 0, sizeof(yang));
-    ctx = func_800B0010(kind);
+    ctx = ConvertVehicleIdToModelId(kind);
     angBase = angles->vy;
     base = rec.sprite;
     pang = &ang;
@@ -1976,33 +1951,33 @@ s32 func_800A358C(s32 kind, SlotEntry *slot, SVECTOR *angles, s32 flag) {
 }
 
 /**
- * @brief Resolve the command descriptor (glyph) for the projected world query @p v.
+ * @brief Resolve the polygon for the projected world query @p v.
  *
- * Fetches the object glyph header for the query's cell key (@c v->buf.angle)
+ * Fetches the block header for the query's cell key (@c v->buf.angle)
  * via @c func_800A5EC4, then searches two tables for the descriptor whose
  * region contains the projected point @c v->buf.proj (tested by
  * @c func_800BF024): first the @c D_800D24A8 cell cache, then the header's own
- * @c entries[]. On a hit the test's result word is copied to @p out (when
- * non-NULL) and the matching @c CmdDesc is returned; otherwise NULL.
+ * @c polygons[]. On a hit the test's result word is copied to @p out (when
+ * non-NULL) and the matching @c WorldBlockPolygon is returned; otherwise NULL.
  *
  * @param v   Projected world query (position + projection + cell key).
  * @param out Optional slot to receive the hit's result word.
- * @return The matching command descriptor, or NULL.
+ * @return The matching polygon descriptor, or NULL.
  */
-CmdDesc *glyphAt(GlyphQuery *v, AngleSlot *out) {
-    GlyphHeader *hdr;
+WorldBlockPolygon *glyphAt(GlyphQuery *v, AngleSlot *out) {
+    WorldBlock *hdr;
     FeaEntry40C0 *e = &D_800D24A8[0];
-    CmdDesc *g;
+    WorldBlockPolygon *g;
     AngleSlot res1, res2;
 
-    hdr = (GlyphHeader *)func_800A5EC4(v->buf.angle);
+    hdr = func_800A5EC4(v->buf.angle);
     if (hdr == NULL) {
         return NULL;
     }
 
     for (; e < &D_800D24A8[12]; e++) {
         if (e->val != 0 && v->buf.angle == e->hval) {
-            if (func_800BF024(e->val, &v->buf.proj, &res1, &hdr->entries[hdr->count])) {
+            if (func_800BF024(e->val, &v->buf.proj, &res1, &hdr->polygons[hdr->polyCount])) {
                 if (out != NULL) {
                     *out = res1;
                 }
@@ -2011,8 +1986,8 @@ CmdDesc *glyphAt(GlyphQuery *v, AngleSlot *out) {
         }
     }
 
-    for (g = &hdr->entries[0]; g < &hdr->entries[hdr->count]; g++) {
-        if (func_800BF024(g, &v->buf.proj, &res2, &hdr->entries[hdr->count])) {
+    for (g = &hdr->polygons[0]; g < &hdr->polygons[hdr->polyCount]; g++) {
+        if (func_800BF024(g, &v->buf.proj, &res2, &hdr->polygons[hdr->polyCount])) {
             if (out != NULL) {
                 *out = res2;
             }
@@ -2030,7 +2005,7 @@ CmdDesc *glyphAt(GlyphQuery *v, AngleSlot *out) {
  * of the primary rotation, and @c pos is the anchor the five sprites are spread
  * around. The spread itself is built exactly as @c placeWorldSpriteFan does —
  * @c func_800B5ADC supplies four offsets for the current map's scene and
- * @c func_800BC5E0 a per-scene angle bias applied on top of @c D_800C977A, the
+ * @c func_800BC5E0 a per-scene angle bias applied on top of @c D_800C9770[1].vy, the
  * camera-follow heading. Every sprite is re-projected with @c worldPosToCell and
  * marked placed. A final pass overwrites all five heights with @p h, which is
  * what settles the fan onto the terrain.
@@ -2069,8 +2044,8 @@ static void func_800A39BC(WorldSprite *out, s16 h) {
     ang.vy = out->unk28;
     rot = ang;
     pos = out->pos;
-    ctx = func_800B0010(D_800C4D38);
-    angBase = D_800C977A;
+    ctx = ConvertVehicleIdToModelId(D_800C4D38);
+    angBase = D_800C9770[1].vy;
     ctx = (s16)ctx;
     pv = &v;
     RotMatrix(&rot, &m);
@@ -2127,7 +2102,7 @@ static void func_800A39BC(WorldSprite *out, s16 h) {
  *
  *  - the plain modes (below 0xA, 0x20..0x28, 0x80, 0x84) return the sprite's
  *    own angle, plus 0x140 when the command type is below 6;
- *  - mode 0x32, while @c D_800D23D8[0] is 0 or 0xD, clamps the camera scratch
+ *  - mode 0x32, while @c D_800D23D8.header[0] is 0 or 0xD, clamps the camera scratch
  *    vector's @c vy to at least -0xE00 and to at most 0xC8 below the sprite's
  *    angle, writes it back and returns it;
  *  - mode 0x30 clamps the camera-follow reference into a window around the
@@ -2159,13 +2134,13 @@ static s32 func_800A3C9C(WorldSpriteRec *rec, u32 mode) {
     if (mode < 0xA || mode == 0x80 || mode - 0x20 < 9 || mode == 0x84) {
         s16 angle;
 
-        type = rec->sprite[0].cmd->type;
+        type = rec->sprite[0].cmd->groundType;
         angle = rec->sprite[0].angle;
         yaw = angle;
         if (type < 6) {
             yaw = angle + 0x140;
         }
-    } else if (mode == 0x32 && (D_800D23D8[0] == 0 || D_800D23D8[0] == 0xD)) {
+    } else if (mode == 0x32 && (D_800D23D8.header[0] == 0 || D_800D23D8.header[0] == 0xD)) {
         SVECTOR *cam;
         s16 v;
 
@@ -2180,7 +2155,7 @@ static s32 func_800A3C9C(WorldSpriteRec *rec, u32 mode) {
             }
         }
         cam->vy = v;
-        /* Read back through the array, not the D_800C9772 alias: naming the alias
+        /* Read back through the array, not the D_800C9770[0].vy alias: naming the alias
            hides the store from cse, which then hoists this load above it. */
         yaw = D_800C9770[0].vy;
     } else if (mode == 0x30) {
@@ -2192,7 +2167,7 @@ static s32 func_800A3C9C(WorldSpriteRec *rec, u32 mode) {
 
         camYaw = D_800C9870.half;
         angle = rec->sprite[0].angle;
-        type = rec->sprite[0].cmd->type;
+        type = rec->sprite[0].cmd->groundType;
         hi = angle - 0x80;
         lo = angle - 0x100;
         if (type < 6) {
@@ -2209,7 +2184,7 @@ static s32 func_800A3C9C(WorldSpriteRec *rec, u32 mode) {
         /* Clamp into a temp and assign back, so camYaw carries the result too. */
         camYaw = clamped;
 
-        type = rec->sprite[0].cmd->type;
+        type = rec->sprite[0].cmd->groundType;
         if (type >= 6 && rec->sprite[0].angle < camYaw) {
             camYaw = rec->sprite[0].angle;
         }
@@ -2220,7 +2195,7 @@ static s32 func_800A3C9C(WorldSpriteRec *rec, u32 mode) {
         s16 lo;
         s16 hi;
 
-        spinType = rec->sprite[0].cmd->type;
+        spinType = rec->sprite[0].cmd->groundType;
         camYaw = D_800C9870.half;
         /* The second arm range-tests 0x1E..0x22 in one sltiu. spinType itself stays
            signed: typing it u32 would make the < 6 test below sltiu as well. */
@@ -2271,15 +2246,15 @@ static s32 func_800A3C9C(WorldSpriteRec *rec, u32 mode) {
  * @param tr  GTE translation vector for the projection.
  * @param ang Yaw of the probe direction.
  * @param z   Distance to probe along the rotated Z axis.
- * @return 1 when @c D_800C4D20 is clear, otherwise the descriptor's
- *         @c CMDPAR_MODE_31 bit.
+ * @return 1 when @c D_800C4D20 is clear, otherwise the polygon's
+ *         @c POLYGON_WALKABILITY_UNK_01 bit.
  */
 s32 func_800A3EE4(VECTOR *tr, s16 ang, s16 z) {
     SVECTOR rot;
     SVECTOR v;
     MATRIX m;
     GlyphQuery q;
-    CmdDesc *g;
+    WorldBlockPolygon *g;
     /* Unsigned: the result is extracted with a logical shift, and a signed
        code makes it arithmetic (99.50%). */
     u32 code;
@@ -2315,12 +2290,12 @@ s32 func_800A3EE4(VECTOR *tr, s16 ang, s16 z) {
     q.buf.angle = col + row * WORLD_GRID_COLS;
 
     g = glyphAt(&q, NULL);
-    code = g->type | g->flag << 8 | g->param << 16;
+    code = g->groundType | g->textureFlags << 8 | g->walkabilityFlags << 16;
     if (D_800C4D20 == 0) {
         /* Sets every bit above the type byte, so the tested bit reads back 1. */
         code |= ~0xFF;
     }
-    return (code >> 16) & CMDPAR_MODE_31;
+    return (code >> 16) & POLYGON_WALKABILITY_UNK_01;
 }
 
 
@@ -2535,10 +2510,10 @@ void func_800A4420(WorldSpriteRec *rec, SVECTOR *ref, SVECTOR *ang, s32 size) {
 s32 func_800A45D8(u32 a, s32 b) {
     u16 op = (u16)b;
     if (D_800C4D20 == 0) return 1;
-    if (op < 0xA || (s16)b == 0x80) return (a >> 16) & CMDPAR_VIS_00_09;
-    if ((u16)(b - 0x20) < 9 || (s16)b == 0x84) return (a >> 16) & CMDPAR_VIS_20_28;
-    if ((s16)b == 0x30) return (a >> 16) & CMDPAR_VIS_30;
-    if ((s16)b == 0x31) return (a >> 16) & CMDPAR_VIS_31;
+    if (op < 0xA || (s16)b == 0x80) return (a >> 16) & POLYGON_WALKABILITY_ON_FOOT;
+    if ((u16)(b - 0x20) < 9 || (s16)b == 0x84) return (a >> 16) & POLYGON_WALKABILITY_CAR;
+    if ((s16)b == 0x30) return (a >> 16) & POLYGON_WALKABILITY_BALAMB_GARDEN;
+    if ((s16)b == 0x31) return (a >> 16) & POLYGON_WALKABILITY_CHOCOBO;
     return 1;
 }
 
@@ -2565,10 +2540,10 @@ s32 func_800A4670(u32 a, s32 b) {
     if (D_800C4D20 == 0) {
         a |= 0xFFFFFF00;
     }
-    if ((u16)(b - 0x20) < 9 || (s16)b == 0x84) return (a >> 16) & CMDPAR_MODE_20_28;
-    if ((s16)b == 0x30) return (a >> 16) & CMDPAR_MODE_30;
-    if ((s16)b == 0x31) return (a >> 16) & CMDPAR_MODE_31;
-    if ((s16)b == 0x32) return (a >> 8) & CMDFLAG_MODE_32;
+    if ((u16)(b - 0x20) < 9 || (s16)b == 0x84) return (a >> 16) & POLYGON_WALKABILITY_UNK_04;
+    if ((s16)b == 0x30) return (a >> 16) & POLYGON_WALKABILITY_UNK_02;
+    if ((s16)b == 0x31) return (a >> 16) & POLYGON_WALKABILITY_UNK_01;
+    if ((s16)b == 0x32) return (a >> 8) & POLYGON_TEXTURE_UNK_80;
     return 1;
 }
 
@@ -2703,14 +2678,14 @@ s32 func_800A47A4(void) {
             if (D_800D34E4 == NULL) {
                 code16 = D_800C4D60;
                 if ((code16 & 0xFF) != WORLD_SLOT_NONE) {
-                    if ((D_800D241E & WORLD_FLAG_ALTCODE) &&
+                    if ((D_800D23D8.regionMask & WORLD_FLAG_ALTCODE) &&
                         (((code16 & 0xFFFF) == 0x504) || ((code16 & 0xFFFF) == 0x706))) {
                         code = (u8)D_800C4D60 + WORLD_CODE_ALT_BIAS;
                     } else {
                         code = (u8)D_800C4D60;
                     }
                 } else {
-                    if ((D_800D241E & WORLD_FLAG_ALTCODE) &&
+                    if ((D_800D23D8.regionMask & WORLD_FLAG_ALTCODE) &&
                         (((code16 & 0xFFFF) == 0x5FF) || ((code16 & 0xFFFF) == 0x7FF))) {
                         code = ((code16 & 0xFFFF) >> 8) + WORLD_CODE_ALT_BIAS;
                     } else {
@@ -2763,8 +2738,8 @@ s32 func_800A47A4(void) {
             if (selIdx == WORLD_SLOT_NONE) {
                 D_800C4D60 = WORLD_CODE_NONE;
             } else if ((u8)D_800C4D60 != WORLD_SLOT_NONE) {
-                func_800A6188((Tim *)WORLD_STAGE_ADDR, selIdx);
-                if ((D_800D241E & WORLD_FLAG_ALTCODE) &&
+                func_800A6188(PSX_RAM(Tim, WORLD_STAGE_ADDR), selIdx);
+                if ((D_800D23D8.regionMask & WORLD_FLAG_ALTCODE) &&
                     ((D_800C4D60 == 0x504) || (D_800C4D60 == 0x706))) {
                     code = (D_800C4D60 >> 8) + WORLD_CODE_ALT_BIAS;
                 } else {
@@ -2780,7 +2755,7 @@ s32 func_800A47A4(void) {
                 D_800C53B0 = WORLD_STREAM_RETRY;
                 D_800C4D60 |= WORLD_SLOT_NONE;
             } else {
-                func_800A6188((Tim *)WORLD_STAGE_ADDR, sel + 1);
+                func_800A6188(PSX_RAM(Tim, WORLD_STAGE_ADDR), sel + 1);
                 /* Chained so both slots take one loaded copy of the code; a
                    temp on its own line swaps the value and address registers. */
                 D_800C5398[selIdx + 1] = pair = D_800C4D60 >> 9;
@@ -2821,7 +2796,7 @@ s32 func_800A47A4(void) {
                 D_800C4D60 = WORLD_CODE_NONE;
             }
             if (D_800C4D38 == 0x32) {
-                if (((WorldFlags *)D_800D23D8)->opParam != WORLD_OPPARAM_KEEP) {
+                if (D_800D23D8.header[0] != WORLD_OPPARAM_KEEP) {
                     D_800C4D60 = WORLD_CODE_NONE;
                 }
             }
@@ -2834,7 +2809,7 @@ s32 func_800A47A4(void) {
                     }
                 }
                 if ((D_800C5398[0] == WORLD_SLOT_NONE) || (D_800C5398[2] == WORLD_SLOT_NONE)) {
-                    if ((D_800D241E & WORLD_FLAG_ALTCODE) &&
+                    if ((D_800D23D8.regionMask & WORLD_FLAG_ALTCODE) &&
                         ((D_800C4D60 == 0x504) || (D_800C4D60 == 0x706))) {
                         code = (u8)D_800C4D60 + WORLD_CODE_ALT_BIAS;
                     } else {
@@ -2928,128 +2903,125 @@ static void buildViewportCellList(WorldPos *cam, WorldObject *out, MATRIX *m) {
     out[-1].next = 0;
 }
 
-#ifdef NON_MATCHING
-s32 func_800A50A0(s32 *arg0) {
-    func_800A50A0_frame f;
+static s32 func_800A50A0(s32 *axisPtr) {
+    s32 adj[2][16][4];
+    s32 cnt[2][16];
+    WorldObjectCache cache[16];
+    WorldObject *node1;
     s16 count;
-    WorldObject *node;
-    WorldObject *prev;
-    WorldObject *head;
     s32 axis;
     s32 i;
     s32 j;
     s32 k;
     s32 m;
-    s32 last;
-    s32 newLast;
-    s32 tmp;
-    s16 pos;
-    s16 lo;
-    s16 hi;
-    s32 diff;
-    s32 center;
-    u8 run;
 
-    i = 0;
-    for (node = D_800D34E0; node != NULL; node = node->next) {
-        f.rec[i].unk0 = node->id;
-        f.rec[i].unk2[0] = node->key;
-        f.rec[i].unk2[1] = node->slot.row;
-        i++;
+    node1 = D_800D34E0;
+    for (i = 0; node1 != NULL; i++) {
+        do {
+            cache[i].id = node1->id;
+        } while (0);
+        cache[i].xy[0] = node1->key;
+        cache[i].xy[1] = node1->slot.row;
+        node1 = node1->next;
     }
-    count = i;
 
+    count = i;
     for (axis = 0; axis < 2; axis++) {
         for (i = 0; i < count; i++) {
-            f.groupLen[axis][i] = 0;
-            f.group[axis][i][f.groupLen[axis][i]] = i;
-            f.groupLen[axis][i] = 1;
-            center = f.rec[i].unk2[axis];
+            s32 c;
+            cnt[axis][i] = 0;
+            adj[axis][i][cnt[axis][i]++] = i;
+            c = cache[i].xy[axis];
             for (j = 0; j < count; j++) {
-                if (i != j) {
-                    diff = f.rec[j].unk2[axis] - center;
-                    if (diff > 0 ? diff < FUNC_800A50A0_NEAR : center - f.rec[j].unk2[axis] < FUNC_800A50A0_NEAR) {
-                        f.group[axis][i][f.groupLen[axis][i]++] = j;
-                    }
-                }
-            }
-        }
-    }
-
-    for (i = FUNC_800A50A0_MAX_RUN; i > 0; i--) {
-        for (axis = 0; axis < 2; axis++) {
-            for (j = 0; j < count; j++) {
-                if (f.groupLen[axis][j] != i) {
+                if (i == j) {
                     continue;
                 }
-                run = 1;
-                lo = hi = f.rec[f.group[axis][j][0]].unk2[axis];
-                for (k = 0; k < f.groupLen[axis][j]; k++) {
-                    pos = f.rec[f.group[axis][j][k]].unk2[axis];
-                    if (pos == lo - 1) {
-                        lo = pos;
-                        run++;
-                    } else if (pos == hi + 1) {
-                        hi = pos;
-                        run++;
-                    }
-                }
-                if (run == f.groupLen[axis][j]) {
-                    goto found;
-                }
-                for (k = 0; k < f.groupLen[axis][j]; k++) {
-                    pos = f.rec[f.group[axis][j][k]].unk2[axis];
-                    if (pos < lo || hi < pos) {
-                        for (m = k; m < f.groupLen[axis][j] - 1; m++) {
-                            f.group[axis][j][m] = f.group[axis][j][m + 1];
-                        }
-                        f.groupLen[axis][j]--;
-                    }
+                if (ABS_DIFF(cache[j].xy[axis], c) < 4) {
+                    adj[axis][i][cnt[axis][i]++] = j;
                 }
             }
         }
     }
 
-found:
-    if (f.groupLen[axis][j] != 0) {
-        for (last = f.groupLen[axis][j] - 1; last >= 0; last = newLast) {
-            newLast = -1;
-            for (i = 1; i <= last; i++) {
-                if (f.rec[f.group[axis][j][i]].unk2[axis] < f.rec[f.group[axis][j][i - 1]].unk2[axis]) {
-                    newLast = i - 1;
-                    tmp = f.group[axis][j][i - 1];
-                    f.group[axis][j][i - 1] = f.group[axis][j][i];
-                    f.group[axis][j][i] = tmp;
+    for (i = 4; i > 0; i--) {
+        for (axis = 0; axis < 2; axis++) {
+            for (j = 0; j < count; j++) {
+                u8 matched;
+                s16 lo;
+                s16 hi;
+
+                if (i != cnt[axis][j]) {
+                    continue; 
                 }
-            }
-        }
-        for (i = 0; i < f.groupLen[axis][j]; i++) {
-            node = D_800D34E0;
-            prev = node;
-            if (f.rec[f.group[axis][j][i]].unk0 == node->id) {
-                D_800D34E0 = node->next;
-            } else {
-                node = node->next;
-                while (f.rec[f.group[axis][j][i]].unk0 != node->id) {
-                    prev = node;
-                    node = node->next;
+                
+                lo = cache[adj[axis][j][0]].xy[axis];
+                hi = cache[adj[axis][j][0]].xy[axis];
+                matched = 1;
+                for (k = 0; k < cnt[axis][j]; k++) {
+                    if (cache[adj[axis][j][k]].xy[axis] == (lo - 1)) {
+                        lo = cache[adj[axis][j][k]].xy[axis];
+                        matched++;
+                    } else if (cache[adj[axis][j][k]].xy[axis] == (hi + 1)) {
+                        hi = cache[adj[axis][j][k]].xy[axis];
+                        matched++;
+                    }
                 }
-                prev->next = node->next;
-            }
-            head = D_800D34E0;
-            D_800D34E0 = node;
-            // A node that was already at the head keeps its next pointer.
-            if (prev != node) {
-                node->next = head;
+
+                if (matched == cnt[axis][j]) {
+                    goto found;
+                }
+
+                for (k = 0; k < cnt[axis][j]; k++) {
+                    if (cache[adj[axis][j][k]].xy[axis] >= lo
+                            && hi >= cache[adj[axis][j][k]].xy[axis]) {
+                        continue;
+                    }
+
+                    for (m = k; m < cnt[axis][j] - 1; m++) {
+                        adj[axis][j][m] = adj[axis][j][1 + m];
+                    }
+                    cnt[axis][j]--;
+                }
             }
         }
     }
-    *arg0 = axis;
-    return f.groupLen[axis][j];
+
+    found:
+    if (cnt[axis][j] != 0) {
+        for (k = cnt[axis][j] - 1; k >= 0; k = m) {
+            m = -1;
+            for (i = 1; i <= k; i++) {
+                s32 tmp;
+
+                if (cache[adj[axis][j][i - 1]].xy[axis] <= cache[adj[axis][j][i]].xy[axis]) {
+                    continue;
+                }
+
+                tmp = adj[axis][j][i - 1];
+                adj[axis][j][i - 1] = adj[axis][j][i];
+                adj[axis][j][i] = tmp;
+                m = i - 1;
+            }
+        }
+
+        for (i = 0; i < cnt[axis][j]; i++) {
+            WorldObject **nodePtr;
+            WorldObject *node2;
+            for (nodePtr = &D_800D34E0; ; nodePtr = &(*nodePtr)->next) {
+                if (cache[adj[axis][j][i]].id == (*nodePtr)->id) {
+                    node2 = *nodePtr;
+                    *nodePtr = node2->next;
+                    node2->next = D_800D34E0;
+                    D_800D34E0 = node2;
+                    break;
+                }
+            }
+        }
+    }
+
+    *axisPtr = axis;
+    return cnt[axis][j];
 }
-#else
-INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object3", func_800A50A0);
-#endif
 
 /**
  * @brief Give each pending world object its render key and grid row, taking
@@ -3063,7 +3035,7 @@ INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object3", func_800A50A0);
  * grid row.
  *
  * The @c WORLD_REGIONS entries at @c D_800C59A0 are then tested in order,
- * skipping any whose bit is clear in @c WorldFlags::regionMask. A region
+ * skipping any whose bit is clear in @c WorldObjList::regionMask. A region
  * matches when the node's column and row both fall between its two packed
  * corners. On the first match the node's id is looked up in the
  * @c D_800C59BC zone table and that entry's key/row replace the defaults.
@@ -3083,7 +3055,7 @@ static void func_800A568C(void) {
        empty-list test rather than with @c node, because that is where the
        original computes them. */
     {
-        WorldFlags *flags = (WorldFlags *)D_800D23D8;
+        WorldObjList *flags = &D_800D23D8;
         WorldRegion *regions = &D_800C59A0[0];
 
         do {
@@ -3510,7 +3482,7 @@ s32 func_800A5E40(s32 x, s32 y) {
  *
  * @c func_800A62E0 splits @p id into a coarse key and a fine index. The coarse
  * key is matched against the @c id of each WorldObject in the @c D_800CA030
- * list; the matching node's @c sectionIdx selects a WorldSection in the
+ * list; the matching node's @c sectionIdx selects a WorldSegment in the
  * @c D_800C4D5C region table, and the section's @c offsets[fine] (low 2 flag
  * bits stripped by the @c >>2 word index) gives the target's location within
  * that section.
@@ -3518,14 +3490,14 @@ s32 func_800A5E40(s32 x, s32 y) {
  * @param id World id to resolve.
  * @return Pointer into the matched section, or NULL if no node matches.
  */
-u32 *func_800A5EC4(s16 id) {
+WorldBlock *func_800A5EC4(s16 id) {
     s16 objId;
     u16 coarse;
     u16 fine;
     WorldObject *node;
     WorldObject *found;
     s32 idx;
-    u32 *result;
+    WorldBlock *result;
 
     result = NULL;
     func_800A62E0(id, &coarse, &fine);
@@ -3539,10 +3511,10 @@ u32 *func_800A5EC4(s16 id) {
     found = NULL;
 done:
     if (found != NULL) {
-        WorldSection *section = &D_800C4D5C[found->sectionIdx];
+        WorldSegment *section = &D_800C4D5C[found->sectionIdx];
         idx = (s16)fine;
         /* idx[offsets] == offsets[idx]; index-first form matches the addu operand order */
-        result = (u32 *)section + (idx[section->offsets] >> 2);
+        result = (WorldBlock *)((u32 *)section + (idx[section->offsets] >> 2));
     }
     return result;
 }
@@ -3646,10 +3618,10 @@ static void func_800A6030(WorldObject **pp) {
  */
 static WorldObject *func_800A60B4(s32 key, WorldObject *head) {
     if (head) {
-        WorldSection *base = D_800C4D5C;
+        WorldSegment *base = D_800C4D5C;
         key &= 0xFF;
         do {
-            WorldSection *section = &base[head->sectionIdx];
+            WorldSegment *section = &base[head->sectionIdx];
             if (key == section->key) return head;
             head = head->next;
         } while (head != 0);
@@ -3678,7 +3650,7 @@ s32 func_800A610C(WorldObject *head) {
     if (head) {
         u8 firstSect = D_800C5398[0];
         do {
-            WorldSection *section = &D_800C4D5C[head->sectionIdx];
+            WorldSegment *section = &D_800C4D5C[head->sectionIdx];
             u8 key = section->key;
             if (key != WORLD_SLOT_NONE && firstSect != key && D_800C5398[2] != key) {
                 return key;

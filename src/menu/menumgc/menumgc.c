@@ -1,5 +1,5 @@
 #include "snd_sfx.h"
-#include "btl_anim.h"
+#include "ui/display.h"
 #include "battle_results/number.h"
 #include "character.h"
 #include "common.h"
@@ -43,17 +43,17 @@ s32 func_801E6DD0(s32 charIdx, s32 spellId, s32 targetMask);
 s32 func_801E6B8C(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 u8 *func_801E6F54(s32 arg0, s32 arg1, s32 arg2);
 static void *func_801EB0F4(MagicMenuCtx *ctx, void *ot, void *prim, s32 x, s32 y);
-s32 func_801EBF08(MagicMenuCtx *ctx, void *ot, void *prim); // gcc warns about a static prototype while the function is still INCLUDE_ASM
+void *func_801EBF08(MagicMenuCtx *ctx, void *ot, void *prim); // gcc warns about a static prototype while the function is still INCLUDE_ASM
 
 /**
  * @brief Format a string with escape sequence substitution.
  *
  * Copies bytes from @p src to @p dst, expanding two escape sequences:
  * - `0x0A 0x26`: substitutes a numeric value derived from @p spellId via
- *   getMagicNamePtr, converted to a string by copyString.
+ *   getMagicNamePtr, converted to a string by CopyString.
  * - `0x0A 0x27`: substitutes the name of the character identified by
  *   g_gameState.chars[@p charIdx].characterId, looked up via getCharName
- *   and converted to a string by copyString.
+ *   and converted to a string by CopyString.
  * Unrecognized escape sequences are silently skipped.
  * The output string is null-terminated.
  *
@@ -85,13 +85,13 @@ escape:
 esc26:
             {
                 u8 *val = getMagicNamePtr(spellId);
-                copyString(local_buf, val);
+                CopyString(local_buf, val);
                 goto copy_check;
             }
 esc27:
             {
                 u8 *val = getCharName(g_gameState.chars[charIdx].characterId);
-                copyString(local_buf, val);
+                CopyString(local_buf, val);
             }
 copy_check:
             while (*p)
@@ -735,7 +735,7 @@ void func_801E6940(MagicMenuCtx *arg0, s32 arg1, s32 arg2) {
     y = 208 - arg0->sortOptionCount * ROW_HEIGHT;
     y += arg2 * ROW_HEIGHT;
     slide = ONE - slide;
-    slide = D_801FA3C8[slide / 64];
+    slide = g_menuEasingTable[slide / 64];
     slide = slide * 160 / ONE;
     func_801F0A34(arg1, 0, 42 - slide, y);
 }
@@ -3003,7 +3003,7 @@ static void *func_801EAF50(MagicMenuCtx *ctx, void *ot, void *prim, s32 x) {
         return prim;
     }
     slide = ONE - ctx->sortPopupSlide;
-    slide = D_801FA3C8[slide / 64];
+    slide = g_menuEasingTable[slide / 64];
     slide = slide * 160 / ONE;
     x -= slide;
     cfg = &g_menuDisplayCfg;
@@ -3058,9 +3058,9 @@ static void *func_801EB0F4(MagicMenuCtx *ctx, void *ot, void *prim, s32 x, s32 y
  * @param xExtra    X offset from func_801EFBB4 (5th stack arg).
  * @return Updated packet cursor from func_801F0FEC, or @p arg1 if the item is null.
  */
-s32 func_801EB1A0(s32 ctx, s32 arg1, s32 index, s32 a3_unused, s32 xExtra) {
+void *func_801EB1A0(void *ctx, void *arg1, s32 index, s32 a3_unused, s32 xExtra) {
     u8 buf[0x80];
-    s32 result = arg1;
+    void *result = arg1;
     u8 *itemText = ((u8 **)g_menuDisplayCfg.dataPtr)[index];
 
     if (itemText != NULL) {
@@ -3087,7 +3087,7 @@ s32 func_801EB1A0(s32 ctx, s32 arg1, s32 index, s32 a3_unused, s32 xExtra) {
  * @param a3 Y position for menu display.
  * @param arg4 Y2 position for menu display.
  */
-void * func_801EB250(u8 *a0, s32 a1, s32 a2, s32 a3, s32 arg4) {
+void *func_801EB250(u8 *a0, void *a1, void *a2, s32 a3, s32 arg4) {
     u8 *cfg = (u8 *)&g_menuDisplayCfg;
 
     *(u8 *)(cfg + 0x10) = 0x55;
@@ -3137,8 +3137,7 @@ void *func_801EB2D4(void *ot, void *prim, s32 arg2, s32 arg3, s32 arg4) {
         // func_801F0FEC returns the display list pointer as u32, and changing its return type breaks menumain's match
         prim = (void *)func_801F0FEC(ot, prim, textX, textY, getMagicNamePtr(magicId), color);
         textX = x + 142;
-        // drawNumberMenuTint in main takes and returns the OT and display list as s32, as its callers in the other menu overlays pass them.
-        prim = (void *)drawNumberMenuTint((s32)ot, (s32)prim, (textY << 16) | (textX & 0xFFFF), quantity, color);
+        prim = drawNumberMenuTint(ot, prim, (textY << 16) | (textX & 0xFFFF), quantity, color);
     }
     return prim;
 }
@@ -3174,8 +3173,7 @@ void *func_801EB6A4(void *ot, void *prim, s32 arg2, s32 arg3, s32 arg4) {
         // func_801F0FEC returns the display list pointer as u32, and changing its return type breaks menumain's match
         prim = (void *)func_801F0FEC(ot, prim, textX, textY, getMagicNamePtr(magicId), color);
         textX = x + 142;
-        // drawNumberMenuTint in main takes and returns the OT and display list as s32, as its callers in the other menu overlays pass them.
-        prim = (void *)drawNumberMenuTint((s32)ot, (s32)prim, (textY << 16) | (textX & 0xFFFF), quantity, color);
+        prim = drawNumberMenuTint(ot, prim, (textY << 16) | (textX & 0xFFFF), quantity, color);
     }
     return prim;
 }
@@ -3253,15 +3251,14 @@ void *func_801EBD40(MagicMenuCtx *ctx, u32 *ot, void *prim, s32 x, s32 y) {
     yPos = y + 28;
     afterChar = (void *)func_801F0FEC(ot, afterSpell, xPos, yPos, getCharName(g_gameState.chars[ctx->charIdx].characterId), 7);
     xPos = x + 127;
-    // drawNumberMenuTint in main takes the OT and display list as s32, as its callers in the other menu overlays do.
-    // Its position argument holds y in the high half and the right edge x in the low half.
-    // The result goes back into prim rather than a new local because the match needs it.
-    prim = (void *)drawNumberMenuTint((s32)ot, (s32)afterChar, (yPos << 16) | (xPos & 0xFFFF), ctx->charQty, 7);
+    // drawNumberMenuTint's position argument holds y in the high half and the right edge x in the low half.
+    // The result goes back into prim rather than a new local, and through s32, because the match needs both.
+    prim = (void *)(s32)drawNumberMenuTint(ot, afterChar, (yPos << 16) | (xPos & 0xFFFF), ctx->charQty, 7);
     xPos = x + 16;
     yPos = y + 52;
     afterPartner = (void *)func_801F0FEC(ot, prim, xPos, yPos, getCharName(g_gameState.chars[ctx->partnerCharIdx].characterId), 7);
     xPos = x + 127;
-    afterPartnerQty = (void *)drawNumberMenuTint((s32)ot, (s32)afterPartner, (yPos << 16) | (xPos & 0xFFFF), ctx->partnerQty, 7);
+    afterPartnerQty = drawNumberMenuTint(ot, afterPartner, (yPos << 16) | (xPos & 0xFFFF), ctx->partnerQty, 7);
     g_menuDisplayCfg.iconType = ICON_CHOICE_2;
     g_menuDisplayCfg.iconSubType = 0;
     g_menuDisplayCfg.windowBackgroundRect.x = x;

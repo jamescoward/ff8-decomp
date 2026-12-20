@@ -2,30 +2,36 @@
 #define WORLD_WE_OBJECT6_H
 
 #include "world.h"
+#include "world/script_op.h"
 #include "world/we_object3.h"
 #include "world/we_object2.h"
 #include "world/we_object10.h"
 
+typedef struct {
+    u16 unk0;
+    u16 unk1;
+} ST_FUNC_800AEEB0;
+
 extern s32 D_800C5C34;
-extern DVECTOR D_800DD6A0;
+extern u8 D_800DCAB9;
+extern s8 D_800DCABA;
 extern s32 D_800C9FD4;
 
 extern void func_800ACC68(MATRIX *outMat, SVECTOR *angles, SVECTOR *rotBuf,
                           SVECTOR *offset);
 
 extern void func_800AD698(SceneState *st, WorldObjList *worldObjList);
-extern void func_800AE31C(WorldFlags *flags);
-extern s32  func_800AE518(WorldFlags *flags);
+extern void func_800AE31C(WorldObjList *worldObjList);
+extern s32 func_800AE518(WorldObjList *worldObjList);
 extern s32 func_800AEB58(TrackEntry *entry, ActorRecord *group);
-extern void func_800AEEB0(WorldFlags *flags, D_800D2290_Struct *a, D_800D2130_Struct *b, s8 *c);
-extern void func_800B04CC(SVECTOR *ang, MATRIX *m, u8 *flags, u8 *v);
-extern void func_800B164C(SceneState *arg0, Slot *arg1, u8 *arg2, VECTOR *arg3);
-extern void func_800B18B8(u8 *arg0, VECTOR *arg1, SVECTOR *arg2);
-extern s32  func_800B1BCC(WorldFlags *flags);
-extern void func_800B1FD0(WorldFlags *flags, s32 arg1);
-extern void func_800B20E4(WorldFlags *flags, s32 arg1, s32 arg2, s32 arg3);
+extern void func_800AEEB0(WorldObjList *arg0, ST_FUNC_800AEEB0 *arg1, ST_FUNC_800AEEB0 *arg2, s8 *arg3);
+extern void func_800B04CC(SVECTOR *unused1, MATRIX *m, WorldObjList *worldObjList, s32 unused2);
+extern void func_800B164C(SceneState *st, Slot *slot, WorldObjList *objList, VECTOR *pos);
+extern void func_800B18B8(WorldObjList *objList, VECTOR *pos, SVECTOR *ang);
+extern s32 func_800B1BCC(WorldObjList *objList);
 
-extern s32 func_800B0010(u32 kind);
+extern s32 ConvertVehicleIdToModelId(u32 vehicleId);
+extern s32 ConvertModelIdToVehicleId(u32 modelId);
 
 extern void func_800ACD38(MATRIX *outMat);
 
@@ -35,18 +41,14 @@ extern void func_800ACD38(MATRIX *outMat);
 extern s32 func_800B01A0(s16 viewY, s16 viewX, VECTOR *pos, SVECTOR *screenOut,
                          s8 *byteOut, s16 *halfOut);
 
-extern void func_800ACDC4(GlyphHeader *p, BattleSceneCtx *ctx, WorldPrimBank *pools);
+extern void func_800ACDC4(WorldBlock *block, BattleSceneCtx *ctx, WorldPrimBank *primBank);
 
 extern ScriptOp *func_800AF004(u8 *arg0, s32 arg1);
 
-extern s32 func_800B21EC(WorldSpriteRec *rec, s32 mode, s32 c, s32 d);
-extern s32 func_800B28C8(s32 arg0, SVECTOR *arg1, s16 arg2, s16 arg3, SlotEntry *arg4, s32 arg5, s32 arg6, s32 arg7);
+extern s32 func_800B21EC(WorldSpriteRec *rec, u32 mode, s32 c, s32 d);
 extern s32 func_800B2B6C(SlotEntry *arg0, SlotEntry *arg1, s32 arg2);
-extern s32 func_800B2D94(SVECTOR *arg0, SlotEntry *arg1, SVECTOR *arg2);
 extern s32 func_800B2F5C(SVECTOR *arg0, TrackEntry *arg1, SVECTOR *arg2);
-
 extern void func_800AE0C8(WorldObjList *worldObjList, SlotEntry *slot, Slot *ctx, SceneState *st);
-
 extern void func_800AD688(void);
 extern void func_800AD690(void);
 

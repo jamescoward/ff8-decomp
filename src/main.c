@@ -9,8 +9,9 @@
 #include "field.h"
 #include "gamestate.h"
 #include "battle.h"
-#include "input/gamepad.h"
-#include "btl_anim.h"
+#include "peripherals/gamepad.h"
+#include "peripherals/memcard.h"
+#include "ui/display.h"
 #include "world/we_object0.h"
 #include "game.h"
 #include "cdrom.h"
@@ -43,13 +44,11 @@ typedef enum {
 } FadeMode;
 
 #define PACKET_BUFFER_SIZE 0x6000
-#define CHOCOBO_WORLD_MUSIC_SIZE 0x200
 
 extern u8 g_vsyncSkip;
 extern volatile s32 g_countdownTicker;
 extern u8 g_soundEffectData[];
 extern u8 g_packetBuffer[PACKET_BUFFER_SIZE];
-extern u8 g_chocoboWorldMusic[CHOCOBO_WORLD_MUSIC_SIZE];
 
 /** @brief Global field ids of the maps a new game and a game over go to. */
 #define FIELD_ID_START0 74 /**< start0, the first map of a new game. */
@@ -86,7 +85,7 @@ static void LoadWm2FieldTable(void);
 static void InitSoundEngine(void);
 static void LoadBootOverlay(void);
 static void LoadSystemFont(void);
-static void InitGamePadsAndMemoryCards(void);
+static void InitEngine(void);
 static void InitSystemData(void);
 static void LoadDiscTableOfContents(void);
 static void PrepareFadePass(s32 step);
@@ -133,8 +132,7 @@ static void VsyncHandler(void) {
         return;
     }
 
-    // This function is called 59.8 times per second (on NTSC).
-    // Make use of that fact to tick the in-game clock.
+    // Tick the in-game clock every 59.8 vsyncs, which is a second on NTSC.
     g_secondTicker += CLOCK_TICKS_PER_VSYNC;
     if (g_secondTicker >> CLOCK_ONE_SECOND_BIT) {
         g_gameState.mainData.playTimeSeconds++;
@@ -270,10 +268,10 @@ static void LoadSystemFont(void) {
     while (DrawSync(1));
 }
 
-static void InitGamePadsAndMemoryCards(void) {
+static void InitEngine(void) {
     LoadBootOverlay();
     func_80098390();
-    initBattleDisplay();
+    InitGamePadsAndMemoryCards();
 }
 
 static void InitSystemData(void) {
@@ -285,7 +283,7 @@ static void InitSystemData(void) {
     LoadDataFromDisc(g_systemFileDescs[1].sector, g_systemFileDescs[1].size, SCRATCH_PTR, NULL);
     while (UpdateCdRead() != CD_READ_IDLE);
 
-    loadBattleTimImage(SCRATCH_ADDR);
+    UploadIconsToVram(SCRATCH_PTR);
 
     // sfx_003.akao - chocobo world song played in the save menu
     LoadDataFromDisc(g_systemFileDescs[3].sector, g_systemFileDescs[3].size, NAME_DICTIONARY_PTR, NULL);
@@ -389,7 +387,7 @@ void ff8main(void) {
     InitSoundEngine();
     LoadBootOverlay();
     BootMain();
-    InitGamePadsAndMemoryCards();
+    InitEngine();
     LoadWm2FieldTable();
     while (1) {
         LoadIntroOverlay();
@@ -563,7 +561,7 @@ void ff8main(void) {
         } while (g_fieldContext.mode != FIELD_MODE_TITLE);
         sndStopAll();
         SetPlayTimePaused(0);
-        WaitForGamePadDetection();
+        StopGamePadVibration();
         ResetGraph(3);
     }
 }

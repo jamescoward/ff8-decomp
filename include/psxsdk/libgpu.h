@@ -159,6 +159,20 @@ typedef struct {
 #define get_ofs(x, y) (0xe5000000 | (((y) & 0x7ff) << 11) | ((x) & 0x7ff))
 #define get_cs(x, y) (0xe3000000 | (((y) & 0x3ff) << 10) | ((x) & 0x3ff))
 #define get_ce(x, y) (0xe4000000 | (((y) & 0x3ff) << 10) | ((x) & 0x3ff))
+#define _get_tw(tw) \
+    (tw ? ((0xe2000000) | ((((tw)->y & 0xff) >> 3) << 15) | \
+     ((((tw)->x & 0xff) >> 3) << 10) | (((~((tw)->h - 1) & 0xff) >> 3) << 5) | \
+     (((~((tw)->w - 1) & 0xff) >> 3))) : 0)
+
+#define setTexWindow(p, tw) \
+    setlen(p, 2), \
+    ((u32 *)(p))[1] = _get_tw(tw), \
+    ((u32 *)(p))[2] = 0
+
+#define setDrawMode(p, dfe, dtd, tpage, tw) \
+    setlen(p, 2), \
+    ((u32 *)p)[1] = _get_mode(dfe, dtd, tpage), \
+    ((u32 *)p)[2] = _get_tw((RECT *)tw)
 
 /* Store a tpage / clut into a primitive's tpage / clut field. */
 #define setTPage(p, tp, abr, x, y) \

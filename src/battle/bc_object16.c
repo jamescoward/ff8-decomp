@@ -12,7 +12,7 @@
 #include "battle/bc_object15.h"
 #include "battle/bc_object17.h"
 #include "effect.h"
-#include "btl_anim.h"
+#include "ui/display.h"
 #include "ui/dialog.h"
 #include "ui/icon.h"
 #include "ui/text.h"

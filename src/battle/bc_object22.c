@@ -6,7 +6,7 @@
 #include "battle/bc_object21.h"
 #include "battle/bc_object22.h"
 #include "battle_results/number.h"
-#include "btl_anim.h"
+#include "ui/display.h"
 #include "game.h"
 #include "numstr.h"
 #include "psxsdk/libapi.h"

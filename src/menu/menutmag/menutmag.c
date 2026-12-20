@@ -1,6 +1,6 @@
 #include "common.h"
-#include "btl_anim.h"
-#include "btl_anim_packet.h"
+#include "ui/display.h"
+#include "memlayout.h"
 #include "menu.h"
 #include "menu_tint.h"
 #include "menumain2.h"
@@ -31,7 +31,7 @@ extern MagazinePageEntry D_801E63F8[];
 static void func_801E5800(func_801E5800_arg0 *task);
 static void *func_801E5AF0(void *ot, PaperMatPrim *prim, MenuDisplayConfig *cfg, u32 color, MagazinePageEntry *magPage);
 static u8 *func_801E5C0C(s32 textId);
-static SpriteTable *func_801E5C28(void);
+static SpriteTable *GetMenuImageBufferTable(void);
 static void *func_801E5C34(void *ot, void *prim, MenuDisplayConfig *cfg, u32 color, MagazinePageEntry *magPage);
 static void *func_801E5D1C(void *ot, void *prim, MenuDisplayConfig *cfg, u32 color, MagazinePageEntry *magPage);
 static void *func_801E5E2C(void *ot, void *head, MenuDisplayConfig *cfg, u32 color, MagazinePageEntry *magPage);
@@ -58,7 +58,7 @@ static void func_801E5800(func_801E5800_arg0 *task) {
     case 3:
         if (pollCdReadStatus() == 0) {
             task->unk28 = task->unk2C;
-            loadTimImage((u8 *)MENU_SUBOVERLAY_ADDR);
+            loadTimImage(PSX_RAM(u8, MENU_SUBOVERLAY_ADDR));
             *statePtr = 4;
         }
         break;
@@ -74,7 +74,7 @@ static void func_801E5800(func_801E5800_arg0 *task) {
     case 6:
         if (pollCdReadStatus() == 0) {
             task->unk28 = task->unk2C;
-            loadTimImage((u8 *)MENU_SUBOVERLAY_ADDR);
+            loadTimImage(PSX_RAM(u8, MENU_SUBOVERLAY_ADDR));
             *statePtr = 7;
         }
         break;
@@ -197,8 +197,9 @@ static u8 *func_801E5C0C(s32 textId) {
     return D_801E764C + table->offsets[textId];
 }
 
-static SpriteTable *func_801E5C28(void) {
-    return (SpriteTable *)MENU_IMAGE_ADDR;
+/** @brief Return a SpriteTable pointer to whatever sprite table is currently loaded to the menu image buffer */
+static SpriteTable *GetMenuImageBufferTable(void) {
+    return PSX_RAM(SpriteTable, MENU_IMAGE_ADDR);
 }
 
 static void *func_801E5C34(void *ot, void *prim, MenuDisplayConfig *cfg, u32 color, MagazinePageEntry *magPage) {
@@ -210,7 +211,7 @@ static void *func_801E5C34(void *ot, void *prim, MenuDisplayConfig *cfg, u32 col
         if (picOverlay->id != INVALID_ID) {
             s32 x = cfg->windowBackgroundRect.x + picOverlay->x;
             s32 y = cfg->windowBackgroundRect.y + picOverlay->y;
-            prim = DrawSpriteFromTable(ot, prim, func_801E5C28(), picOverlay->id, x, y, color);
+            prim = DrawSpriteFromTable(ot, prim, GetMenuImageBufferTable(), picOverlay->id, x, y, color);
         }
     }
     return prim;
@@ -218,7 +219,7 @@ static void *func_801E5C34(void *ot, void *prim, MenuDisplayConfig *cfg, u32 col
 
 static void *func_801E5D1C(void *ot, void *prim, MenuDisplayConfig *cfg, u32 color, MagazinePageEntry *magPage) {
     s32 i;
-    u32 pkt;
+    void *pkt;
     MagazinePageOverlay *textOverlay;
 
     textOverlay = magPage->textOverlays;
@@ -228,11 +229,11 @@ static void *func_801E5D1C(void *ot, void *prim, MenuDisplayConfig *cfg, u32 col
             s32 y = cfg->windowBackgroundRect.y + textOverlay->y;
             if (i & 1) {
                 pkt = getDisplayListHead();
-                storeGpuPacket((u32)prim);
+                storeGpuPacket(prim);
             }
             drawMessageText(ot, x, y, func_801E5C0C(textOverlay->id));
             if (i & 1) {
-                prim = (void *)getDisplayListHead();
+                prim = getDisplayListHead();
                 storeGpuPacket(pkt);
             }
         }
@@ -256,7 +257,7 @@ static void *func_801E5E2C(void *ot, void *head, MenuDisplayConfig *cfg, u32 col
 
     clut = getClut(512, 219);
     winXRaw = (magPage->paperBgParamA + 896) * 4;
-    drawModeCmd = _get_mode(1, 0, getTPage(1, 0, magPage->paperBgParamA + 896, 0));
+    drawModeCmd = getDrawTPage(1, 0, getTPage(1, 0, magPage->paperBgParamA + 896, 0));
     winXSignAdjust = winXRaw;
     sliceXOffset = magPage->paperBgParamB;
     if (winXSignAdjust < 0) {
@@ -271,9 +272,7 @@ static void *func_801E5E2C(void *ot, void *head, MenuDisplayConfig *cfg, u32 col
     remainingWidth = magPage->windowWidth;
 
     twin = head;
-    setlen(twin, 2);
-    twin->code[0] = TEXWINDOW_OFF;
-    twin->code[1] = 0;
+    setTexWindowOff(twin);
     addPrimFast(ot, twin);
     head = twin + 1;
     prim = head;
@@ -327,7 +326,7 @@ static void *func_801E606C(void *ot, void *prim, MagazinePageEntry *magPage) {
     x = (336 - width) / 2;
     x += 24;
     y = 200;
-    prim = (void *)func_801F0FEC(ot, prim, x, y, navigationHint, DIALOG_COLOR_WHITE);
+    prim = func_801F0FEC(ot, prim, x, y, navigationHint, DIALOG_COLOR_WHITE);
     g_menuDisplayCfg.windowBackgroundRect.x = 24;
     g_menuDisplayCfg.windowBackgroundRect.y = 196;
     g_menuDisplayCfg.windowBackgroundRect.w = 336;

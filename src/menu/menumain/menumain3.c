@@ -1,7 +1,8 @@
 #include "common.h"
+#include "ui/display.h"
 #include "gamestate.h"
 #include "kernel.h"
-#include "input/gamepad.h"
+#include "peripherals/gamepad.h"
 #include "menu.h"
 #include "menumain2.h"
 #include "menumain3.h"
@@ -9,7 +10,6 @@
 #include "psxsdk/libetc.h"
 #include "snd_init.h"
 #include "snd_sfx.h"
-#include "btl_anim.h"
 
 extern u8 D_80056290[];
 extern u8 D_80083756;
@@ -258,6 +258,6 @@ s32 func_801F7C20(s32 a0) {
 void func_801F7C98(s32 a0, u8 *a1) {
     u8 buf[16];
     intToDecStringShort(a0, buf, 0x30);
-    copyString(a1, D_80056290);
-    btlStrcat2(a1, &buf[3]);
+    CopyString(a1, D_80056290);
+    AppendString(a1, &buf[3]);
 }

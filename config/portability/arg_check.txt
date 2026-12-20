@@ -32,6 +32,9 @@ DECL field opHandler_ACTORMODE src/field/fe_object5.c # a2_val isn't set in case
 DECL main calcHitStat src/gf_curve.c # reads $a1 only through func_80021B58's unset val (see func_80021B58)
 DECL main func_80021B58 src/gf_curve.c # val isn't set on some switch paths, so the game returns a leftover register; giving it a value is still to be tried against the match
 DECL main func_80036C74 src/gamestate.c # first and second aren't set when no party member qualifies, so the game uses leftover $a0 and $a1; giving them a value changes the code (docs/port-requests.md R15)
-DECL menusav func_801E7BE8 src/menu/menusav/menusav.c # reads $a1 only through its one-argument sndCmd21 call (see sndCmd21)
+DECL menusav UpdateChocoboWorldMenu src/menu/menusav/menusav.c # reads $a1 only through its one-argument sndCmd21 call (see sndCmd21)
+CALL menusav UpdateChocoboWorldMenu src/menu/menusav/menusav.c # reads $a1 only through its one-argument sndCmd21 call (see sndCmd21)
 DECL tripletriad runTriadSetupSequence src/tripletriad/be_object3.c # not looked at yet: the C declares 1, the asm reads up to arg 3
 DECL world func_8009F6EC src/world/we_object2.c # target isn't set when D_800C4D3C > 1, so the game uses a leftover register; giving it a value is still to be tried against the match
+
+DECL menuext func_801E61B4 src/menu/menuext/menuext.c # came in with upstream's decompilation of menuext, not looked into yet

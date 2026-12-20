@@ -1,24 +1,32 @@
 #include "common.h"
 #include "cd.h"
 #include "sound.h"
+#include "snd_init.h"
 #include "field.h"
+#include "memlayout.h"
 #include "world.h"
 #include "gamestate.h"
+#include "world/we_object0.h"
 #include "world/we_object1.h"
 #include "world/we_object2.h"
 #include "world/we_object3.h"
 #include "world/we_object4.h"
+#include "world/we_object7.h"
+
+//#include "world/we_object6.h" // Deliberately not included for matching reasons, original code likely forgot to include this
+
+#include "world/we_object10.h"
+#include "world/we_object13.h"
 #include "psxsdk/libapi.h"
 #include "psxsdk/libgpu.h"
 #include "psxsdk/libgte.h"
 #include "psxsdk/libetc.h"
 #include "psxsdk/libc.h"
 #include "ui/dialog.h"
+#include "ui/icon.h"
 #include "ui/text.h"
-#include "btl_anim.h"
+#include "ui/display.h"
 #include "world/we_object9.h"
-#include "world/we_object7.h"
-//#include "world/we_object6.h" // Deliberately not included for matching reasons, original code likely forgot to include this
 
 // getScrollState stores a word through its bank-selector pointer, and func_80099C84 reads back only the low byte.
 typedef union {
@@ -26,9 +34,122 @@ typedef union {
     u8 byte;
 } func_80099C84_bankSel;
 
+typedef struct {
+    s8 unk0;
+    s8 unk1;
+    s16 unk2;
+} ENTRY_D_800C97D0;
 
-INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object1", func_800997E8);
+typedef struct {
+    s32 count;
+    ENTRY_D_800C97D0 entries[1];
+} ST_D_800C97D0;
 
+typedef struct {
+    s32 field0;
+    s32 field4;
+    s32 field8;
+    u32 fieldC;
+} ST_D_800C4F4C;
+
+extern s32 D_800C4D0C;
+extern s32 D_800C4D8C;
+extern ST_D_800C4F4C D_800C4F4C[];   /* destination slot table B (0x10-byte stride records) */
+extern u8 D_800C4FC8[];
+extern s16 D_800C4FD0;
+extern u8 D_800C4FD2;
+extern s32 D_800C5268;
+extern s8 D_800C52EC;
+extern u8 D_800C533C;
+extern u8 D_800C8CB8[];
+extern u8 D_800C8CE8;
+extern u8 D_800C8CF8[];
+extern u8 D_800C8D18[];
+extern DVECTOR D_800C8D58[];
+extern DVECTOR D_800C8E58[];
+extern ST_D_800C97D0 *D_800C97D0;
+extern u8 D_800C9884;
+extern u16 (*D_800C9EE4)[8];
+extern u16 (*D_800D2124)[8];
+extern u8 D_800D2260;
+
+static void func_8009BFA0(DVECTOR *coords, s16 count);
+static u8 func_8009C870(void);
+
+s32 func_800997E8(u16 *arg0) {
+    ENTRY_D_800C97D0 *entries;
+    ENTRY_D_800C97D0 *end;
+    u32 type;
+    s8 *ptr;
+    s32 val1;
+    s8 val2;
+    s32 result;
+    s32 i;
+    s32 j;
+    
+    entries = D_800C97D0->entries;
+    end = (void *)D_800C97D0 + D_800C97D0->count;
+    ptr = D_800C9ED8;
+    result = 0;
+    if (g_battleChars.abilityFlags & 8) {
+        val1 = 2;
+    } else {
+        s32 tmp = g_battleChars.abilityFlags & 4;
+        val1 = 0 < tmp;
+    }
+    if (val1 == 2) {
+        return result;
+    }
+    if (D_800C4D38 >= 10U && D_800C4D38 != 128) {
+        return result;
+    }
+    if (D_800C4D50 == 0) {
+        return result;
+    }
+    val2 = ptr[(s16)func_800A5E40(D_800C9868.vx, D_800C9868.vy)];
+    type = D_800C4D64->groundType;
+    if (type - 27 < 2U) {
+        return result;
+    }
+    for (i = 0; &entries[i] < end; i++) {
+        if (entries[i].unk0 != val2 || entries[i].unk1 != (s8)type) {
+            continue;
+        }
+        D_800C4FD0 += 16 >> val1 * 2;
+        if (D_800C4FD0 < 257) {
+            continue;
+        }
+        D_800C4FD0 = 0;
+        D_800C4FD2 += D_800C4D50 >> 3;
+        if ((D_800D23D8.unk68 & 0x1F) == 4 && entries[i].unk2 >= 81) {
+            D_800C4D0C = D_800D2260 = (&D_800C97CC[entries[i].unk2])[-81];
+        } else {
+            D_800C4D0C = D_800D2260 = D_800C9734[entries[i].unk2];
+        }
+        D_800C9884 = func_8009CC3C();
+        if (D_800C9884 >= D_800C4FD2 + D_800D2260) {
+            continue;
+        }
+        for (j = 0; j < 2; j++) {
+            s32 k;
+            u8 limit = func_8009C870();
+            for (k = 0; D_800C4FC8[k] < limit; k++) {
+                limit -= D_800C4FC8[k];
+            }
+            if ((D_800D23D8.unk68 & 0x1F) == 4 && entries[i].unk2 >= 80) {
+                *arg0 = D_800D2124[entries[i].unk2 - 80][k];
+            } else {
+                *arg0 = D_800C9EE4[entries[i].unk2][k];
+            }
+            if (D_800C8CEA != *arg0) {
+                break;
+            }
+        }
+        result = 1;
+        D_800C4FD2 = 0;
+    }
+    return result;
+}
 
 /**
  * @brief Walk an entity's world-engine script, blitting each entry's image(s),
@@ -41,7 +162,7 @@ INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object1", func_800997E8);
  * (via @c LoadImage), and — when bit 3 of @c desc.flag is set —
  * @c rect2 / @c data2 are blitted too.
  *
- * Afterwards, unconditionally: if the low 5 bits of @c D_800D2440 are neither 3
+ * Afterwards, unconditionally: if the low 5 bits of @c D_800D23D8.unk68 are neither 3
  * nor 4, the fixed VRAM rectangle @c {0x360,0x100,0x10,0x40} is refreshed via
  * @c ClearImage.
  *
@@ -74,7 +195,7 @@ void func_80099B48(Entity *entity, s32 *script) {
             off = script[i];
         }
     }
-    mode = D_800D2440 & 0x1F;
+    mode = D_800D23D8.unk68 & 0x1F;
     if (mode != 3 && mode != 4) {
         RECT rect;
         rect.x = 0x360;
@@ -89,9 +210,9 @@ void func_80099B48(Entity *entity, s32 *script) {
  * @brief (Re)initialise the world-map sound sequence and reload the sample banks.
  *
  * Decides whether to reload the current sequence: it skips the reload (just issuing
- * @c sndCmdC1(0,0x1E,0x7F)) only when the scatter key @c D_800D2442 already matches
+ * @c sndCmdC1(0,0x1E,0x7F)) only when the scatter key @c D_800D23D8.unk6A already matches
  * @c g_fieldVars->audioChannel0State AND the scene is not mode 2. Otherwise it parses
- * the sequence for @c (s8)D_800D2442 via @c getScrollState (which fills bank selector,
+ * the sequence for @c (s8)D_800D23D8.unk6A via @c getScrollState (which fills bank selector,
  * a "ready" flag, and three handles), wires it up with @c FastMemCpy, records the
  * bank selector, and then either — for an active mode-2 scene — drains the audio
  * engine and pushes the new sequence (@c sndProcessAudio + @c func_8009CDC4), or stops
@@ -117,7 +238,7 @@ void func_80099C84(void) {
     D_800C4FBC = 0;
     D_800C4FC0 = 0;
     mode2 = (g_worldTransfer.mode == WORLD_ENTER_FROM_BATTLE);
-    key = D_800D2442;
+    key = D_800D23D8.unk6A;
     if (key != g_fieldVars->audioChannel0State || mode2) {
         result = getScrollState((s8)key, &b18.word, &w1C, &w20, &w24, &w28);
         if (result != 0) {
@@ -192,40 +313,34 @@ void func_80099EDC(s32 idx) {
 }
 
 void func_80099F78(void) {
-    s32 i;
-    s32 val;
-    s32 tmp;
-    s32 idx;
-    s32 bestIdx;
     u32 best;
-    s32 v;
-    SeqEntry *entry6;
-    SeqEntry *entry4;
-    ActorRecord *rec;
+    s32 bestIdx;
+    s32 i;
+    s32 slot;
+    s32 pan;
 
     best = -1;
-    if ((D_800C4D38 >= VEHICLE_ON_FOOT && D_800C4D38 <= 9) ||
-        D_800C4D38 == VEHICLE_UNK80) {
-        if (D_800C4D54 == 1) {
-            if (D_800C4D58 >= 272) {
-                if (D_800C5258 == 0) {
-                    func_80099EDC(0);
-                }
-                D_800C5258 = 1;
-            } else {
-                D_800C5258 = 0;
+
+    if ((D_800C4D38 < 10U || D_800C4D38 == 128) && D_800C4D54 == 1) {
+        if (D_800C4D58 >= 272) {
+            if (D_800C5258 == 0) {
+                func_80099EDC(0);
             }
-            if (D_800C4D58 >= 112) {
-                if (D_800C525C == 0) {
-                    func_80099EDC(1);
-                }
-                D_800C525C = 1;
-            } else {
-                D_800C525C = 0;
+            D_800C5258 = 1;
+        } else {
+            D_800C5258 = 0;
+        }
+        if (D_800C4D58 >= 112) {
+            if (D_800C525C == 0) {
+                func_80099EDC(1);
             }
+            D_800C525C = 1;
+        } else {
+            D_800C525C = 0;
         }
     }
-    if (D_800C4D38 == VEHICLE_CHOCOBO && D_800C4D54 == 6) {
+
+    if (D_800C4D38 == 49 && D_800C4D54 == 6) {
         if (D_800C4D58 >= 272) {
             D_800C5260 = 1;
         } else {
@@ -237,65 +352,64 @@ void func_80099F78(void) {
             D_800C5264 = 0;
         }
     }
-    if ((D_800C4D38 >= VEHICLE_CAR && D_800C4D38 <= VEHICLE_UNK28) ||
-        D_800C4D38 == VEHICLE_UNK84) {
-        if (D_800C4D38 >= 39 && D_800C4D38 <= VEHICLE_UNK28) {
-            idx = 12;
+
+    if (D_800C4D38 - 32 < 9U || D_800C4D38 == 132) {
+        if (D_800C4D38 - 39 < 2U) {
+            slot = 12;
         } else {
-            idx = 5;
+            slot = 5;
         }
-        func_8009D16C(idx);
-        val = (D_800C4D4C >> 1) + 60;
-        if (val >= 128) {
-            val = 127;
+        func_8009D16C(slot);
+        pan = (D_800C4D4C >> 1) + 60;
+        if (pan > 127) {
+            pan = 127;
         }
-        if (val < 0) {
-            val = 0;
+        if (pan < 0) {
+            pan = 0;
         }
-        sndSeqPlayPan7bit(D_800C4FD8[idx].field10, D_800C4FD8[idx].field04, 1, val);
+        sndSeqPlayPan7bit(D_800C4FD8[slot].field10, D_800C4FD8[slot].field04, 1, pan);
     } else {
         func_8009D1B8(5);
         func_8009D1B8(12);
     }
-    if (D_800C4D38 == VEHICLE_RAGNAROK) {
-        func_8009D16C(6);
-        val = (D_800C4D4C >> 2) + 80;
-        if (val >= 128) {
-            val = 127;
+
+    if (D_800C4D38 == 50) {
+        slot = 6;
+        func_8009D16C(slot);
+        pan = (D_800C4D4C >> 2) + 80;
+        if (pan > 127) {
+            pan = 127;
         }
-        if (val < 0) {
-            val = 0;
+        if (pan < 0) {
+            pan = 0;
         }
-        // The match needs the pointer to keep the 120-byte offset as a separate addiu; indexing directly folds it into the loads.
-        entry6 = D_800C4FD8;
-        entry6 += 6;
-        sndSeqPlayPan7bit(entry6->field10, entry6->field04, 1, val);
+        sndSeqPlayPan7bit(D_800C4FD8[slot].field10, D_800C4FD8[slot].field04, 1, pan);
     } else {
         func_8009D1B8(6);
     }
-    if (D_800C4D38 == VEHICLE_BALAMB_GARDEN) {
-        func_8009D16C(8);
-        val = (D_800C4D4C >> 1) + 60;
-        if (val >= 128) {
-            val = 127;
+
+    if (D_800C4D38 == 48) {
+        slot = 8;
+        func_8009D16C(slot);
+        pan = (D_800C4D4C >> 1) + 60;
+        if (pan > 127) {
+            pan = 127;
         }
-        if (val < 0) {
-            val = 0;
+        if (pan < 0) {
+            pan = 0;
         }
-        // The match needs the index local to keep the 160-byte slot offset as a separate addiu; indexing directly folds it into the loads.
-        idx = 8;
-        sndSeqPlayPan7bit(D_800C4FD8[idx].field10, D_800C4FD8[idx].field04, 1, val);
-        if (D_800C4D64->type >= 33 && D_800C4D64->type <= 34) {
-            func_8009D16C(9);
-            val = (D_800C9870.word >> 2) + 64;
-            if (val >= 128) {
-                val = 127;
+        sndSeqPlayPan7bit(D_800C4FD8[slot].field10, D_800C4FD8[slot].field04, 1, pan);
+        if (D_800C4D64->groundType - 33 < 2U) {
+            slot = 9;
+            func_8009D16C(slot);
+            pan = (D_800C9870.word >> 2) + 64;
+            if (pan > 127) {
+                pan = 127;
             }
-            if (val < 0) {
-                val = 0;
+            if (pan < 0) {
+                pan = 0;
             }
-            idx++;
-            sndSeqPlayPan7bit(D_800C4FD8[idx].field10, D_800C4FD8[idx].field04, 1, val);
+            sndSeqPlayPan7bit(D_800C4FD8[slot].field10, D_800C4FD8[slot].field04, 1, pan);
         } else {
             func_8009D1B8(9);
         }
@@ -303,56 +417,51 @@ void func_80099F78(void) {
         func_8009D1B8(8);
         func_8009D1B8(9);
     }
-    if (D_800C4D38 >= VEHICLE_BOAT && D_800C4D38 <= 66) {
+
+    if (D_800C4D38 - 64 < 3U) {
+        s32 r;
+        s32 v;
         func_8009D16C(4);
-        v = D_800D2394;
-        tmp = (v >= 0 ? v : -v) >> 6;
-        tmp = CLAMP(tmp, 0, 127);
-        val = 127 - (tmp >> 1);
-        val = CLAMP(val, 90, 126);
-        if (val >= 128) {
-            val = 127;
+        v = abs(D_800D2390.head.vz) >> 6;
+        r = CLAMP(v, 0, 127);
+        pan = 127 - (r >> 1);
+        pan = CLAMP(pan, 90, 126);
+        if (pan > 127) {
+            pan = 127;
         }
-        if (val < 0) {
-            val = 0;
+        if (pan < 0) {
+            pan = 0;
         }
-        // The match needs the pointer to keep the 80-byte offset as a separate addiu; indexing directly folds it into the loads.
-        entry4 = D_800C4FD8;
-        entry4 += 4;
-        sndSeqPlayPan7bit(entry4->field10, entry4->field04, 1, val);
+        slot = 4;
+        sndSeqPlayPan7bit(D_800C4FD8[slot].field10, D_800C4FD8[slot].field04, 1, pan);
     } else {
         func_8009D1B8(4);
     }
 
     for (i = 0; i < 2; i++) {
-        rec = &D_800DD6A8[i];
-        if (D_800D23D8[i + 2] != 255 && rec->unk18->unk30 == 1) {
-            if (rec->unk20 < best) {
-                best = rec->unk20;
-                bestIdx = i;
-            }
+        if (D_800D23D8.unk2[i] != 0xFF && D_800DD6A8[i].entries->unk30 == 1
+                && D_800DD6A8[i].field20 < best) {
+            best = D_800DD6A8[i].field20;
+            bestIdx = i;
         }
     }
-    if (best < 134217727) {
-        func_8009D16C(7);
-        val = SquareRoot0(134217727 - best) >> 7;
-        val -= (D_800DD6A8[bestIdx].unk10 - D_800DD6A8[bestIdx].unk14) >> 2;
-        if (val >= 128) {
-            val = 127;
+
+    slot = 7;
+    if (best <= 0x7FFFFFE) {
+        func_8009D16C(slot);
+        pan = SquareRoot0(0x7FFFFFF - best) >> 7;
+        pan -= (D_800DD6A8[bestIdx].field10 - D_800DD6A8[bestIdx].field14) >> 2;
+        if (pan > 127) {
+            pan = 127;
         }
-        if (val < 0) {
-            val = 0;
+        if (pan < 0) {
+            pan = 0;
         }
-        // The match needs the index local to keep the 140-byte slot offset as a separate addiu; indexing directly folds it into the loads.
-        idx = 7;
-        sndSeqPlayPan7bit(D_800C4FD8[idx].field10, D_800C4FD8[idx].field04, 20, val);
+        sndSeqPlayPan7bit(D_800C4FD8[slot].field10, D_800C4FD8[slot].field04, 20, pan);
     } else {
-        idx = 7;
-        sndSeqPlayPan7bit(D_800C4FD8[idx].field10, D_800C4FD8[idx].field04, 20, 0);
+        sndSeqPlayPan7bit(D_800C4FD8[slot].field10, D_800C4FD8[slot].field04, 20, 0);
     }
 }
-
-
 
 /**
  * @brief Build a screen-covering dim overlay: @p count semi-transparent dark
@@ -421,7 +530,7 @@ void func_8009A638(void) {
     D_800C4D50 = 0;
     D_800C4D54 = 0;
     D_800C4D58 = 0;
-    D_800C4D5C = PSX_RAM(WorldSection, 0x80122000);
+    D_800C4D5C = PSX_RAM(WorldSegment, 0x80122000);
     D_800C4D60 = 0xFFFF;
     D_800C4D64 = NULL;
     D_800C4D74 = NULL;
@@ -442,7 +551,7 @@ void func_8009A638(void) {
     D_800C4D90 = -1;
     D_800C4D94 = -1;
     D_800D212C = 0;
-    D_800C97A0 = NULL;
+    D_800C97A0 = 0;
     D_800C4DA8 = 0;
     D_800C4DAC = 0;
     D_800C4DB0 = 0;
@@ -450,7 +559,7 @@ void func_8009A638(void) {
     for (i = 0; i < WORLD_SLOT_COUNT; i++) {
         D_800C5398[i] = WORLD_SLOT_NONE;
     }
-    func_8009FEDC(&D_800C9758, 0);
+    func_8009FEDC(D_800C9758, 0);
 }
 
 
@@ -479,81 +588,77 @@ void func_8009A7C0(void) {
     D_800C4F2C[3] = D_800C97DC = *p; p += 1;
     D_800C9718 = *p; p += 1;
     D_800C9710 = *p; p += 1;
-    D_800C4F4C[2] = D_800C9FC8 = *p; p += 1;
-    D_800C4F4C[3] = D_800C9FB0 = *p; p += 1;
-    D_800C4F4C[6] = D_800C9FCC = *p; p += 1;
-    D_800C4F4C[7] = D_800C9FB4 = *p; p += 1;
-    D_800C4F4C[10] = D_800C9FD0 = *p; p += 1;
-    D_800C4F4C[11] = D_800C9FB8 = *p; p += 1;
-    D_800C4F4C[14] = D_800C9FD8 = *p; p += 1;
-    D_800C4F4C[15] = D_800C9FBC = *p; p += 1;
-    D_800C4F4C[18] = D_800C9FDC = *p; p += 1;
-    D_800C4F4C[19] = D_800C9FC0 = *p; p += 1;
-    D_800C4F4C[22] = D_800C9FE4 = *p;
-    D_800C4F4C[23] = D_800C9FC4 = p[1];
+    D_800C4F4C[0].field8 = D_800C9FC8 = *p; p += 1;
+    D_800C4F4C[0].fieldC = D_800C9FB0 = *p; p += 1;
+    D_800C4F4C[1].field8 = D_800C9FCC = *p; p += 1;
+    D_800C4F4C[1].fieldC = D_800C9FB4 = *p; p += 1;
+    D_800C4F4C[2].field8 = D_800C9FD0 = *p; p += 1;
+    D_800C4F4C[2].fieldC = D_800C9FB8 = *p; p += 1;
+    D_800C4F4C[3].field8 = D_800C9FD8 = *p; p += 1;
+    D_800C4F4C[3].fieldC = D_800C9FBC = *p; p += 1;
+    D_800C4F4C[4].field8 = D_800C9FDC = *p; p += 1;
+    D_800C4F4C[4].fieldC = D_800C9FC0 = *p; p += 1;
+    D_800C4F4C[5].field8 = D_800C9FE4 = *p;
+    D_800C4F4C[5].fieldC = D_800C9FC4 = p[1];
 }
 
 void func_8009A954(void) {
-    /**
-     * The loaded file starts with a table of byte offsets from its own start. A linker
-     * symbol for it, or a local pointer, would change how the address is loaded, so the
-     * address is written out at each use.
-     */
-    D_800C97D0 = PSX_RAM(s32, 0x800E8000)[0] + PSX_RAM(u8, 0x800E8000);
-    D_800C9ED8 = PSX_RAM(s32, 0x800E8000)[1] + PSX_RAM(u8, 0x800E8000);
-    D_800C9734 = PSX_RAM(s32, 0x800E8000)[2] + PSX_RAM(u8, 0x800E8000);
-    D_800C9EE4 = (u16 (*)[8])(PSX_RAM(s32, 0x800E8000)[3] + PSX_RAM(u8, 0x800E8000));
-    D_800C97CC = PSX_RAM(s32, 0x800E8000)[4] + PSX_RAM(u8, 0x800E8000);
-    D_800D2124 = (u16 (*)[8])(PSX_RAM(s32, 0x800E8000)[5] + PSX_RAM(u8, 0x800E8000));
-    D_800C9E7C = PSX_RAM(s32, 0x800E8000)[6] + PSX_RAM(u8, 0x800E8000);
-    D_800C96D0 = PSX_RAM(s32, 0x800E8000)[7] + PSX_RAM(u8, 0x800E8000);
-    D_800D2120 = (D_800D2120_Struct *)(PSX_RAM(s32, 0x800E8000)[8] + PSX_RAM(u8, 0x800E8000));
-    D_800D2288 = PSX_RAM(s32, 0x800E8000)[9] + PSX_RAM(u8, 0x800E8000);
-    D_800D2128 = (TransformEntry *)(PSX_RAM(s32, 0x800E8000)[10] + PSX_RAM(u8, 0x800E8000));
-    D_800C9E34 = PSX_RAM(s32, 0x800E8000)[11] + PSX_RAM(u8, 0x800E8000);
-    D_800CA034 = (D_800CA034_Struct *)(PSX_RAM(s32, 0x800E8000)[12] + PSX_RAM(u8, 0x800E8000));
-    D_800C97D4 = (StringTable *)(PSX_RAM(s32, 0x800E8000)[13] + PSX_RAM(u8, 0x800E8000));
-    D_800D2234 = PSX_RAM(s32, 0x800E8000)[14] + PSX_RAM(u8, 0x800E8000);
-    D_800C973C = PSX_RAM(s32, 0x800E8000)[15] + PSX_RAM(u8, 0x800E8000);
-    D_800C9744 = (s32 *)(PSX_RAM(s32, 0x800E8000)[16] + PSX_RAM(u8, 0x800E8000));
-    D_800C976C = PSX_RAM(s32, 0x800E8000)[17] + PSX_RAM(u8, 0x800E8000);
-    D_800D228C = PSX_RAM(s32, 0x800E8000)[18] + PSX_RAM(u8, 0x800E8000);
-    D_800C97A8 = (s32 *)(PSX_RAM(s32, 0x800E8000)[19] + PSX_RAM(u8, 0x800E8000));
-    D_800C97AC = (s32)(PSX_RAM(s32, 0x800E8000)[20] + PSX_RAM(u8, 0x800E8000));
-    D_800C97B0 = PSX_RAM(s32, 0x800E8000)[21] + PSX_RAM(u8, 0x800E8000);
-    D_800C97B4 = PSX_RAM(s32, 0x800E8000)[22] + PSX_RAM(u8, 0x800E8000);
-    D_800C97B8 = PSX_RAM(s32, 0x800E8000)[23] + PSX_RAM(u8, 0x800E8000);
-    D_800C97BC = PSX_RAM(s32, 0x800E8000)[24] + PSX_RAM(u8, 0x800E8000);
-    D_800C97C0 = PSX_RAM(s32, 0x800E8000)[25] + PSX_RAM(u8, 0x800E8000);
-    D_800C97C4 = PSX_RAM(s32, 0x800E8000)[26] + PSX_RAM(u8, 0x800E8000);
-    D_800C97C8 = PSX_RAM(s32, 0x800E8000)[27] + PSX_RAM(u8, 0x800E8000);
-    D_800C9740 = (GlyphHeader *)(PSX_RAM(s32, 0x800E8000)[28] + PSX_RAM(u8, 0x800E8000));
-    D_800C9E84 = PSX_RAM(s32, 0x800E8000)[29] + PSX_RAM(u8, 0x800E8000);
-    D_800C9880 = (KeyBuffer *)(PSX_RAM(s32, 0x800E8000)[30] + PSX_RAM(u8, 0x800E8000));
-    D_800C9728 = (u32 *)(PSX_RAM(s32, 0x800E8000)[31] + PSX_RAM(u8, 0x800E8000));
-    D_800C9EE8 = (s32 *)(PSX_RAM(s32, 0x800E8000)[32] + PSX_RAM(u8, 0x800E8000));
-    D_800C9FE8 = (TemplateTable *)(PSX_RAM(s32, 0x800E8000)[33] + PSX_RAM(u8, 0x800E8000));
-    D_800C96F8 = (LookupBlob *)(PSX_RAM(s32, 0x800E8000)[34] + PSX_RAM(u8, 0x800E8000));
-    D_800C96FC = (D_800C96FC_Struct *)(PSX_RAM(s32, 0x800E8000)[35] + PSX_RAM(u8, 0x800E8000));
-    D_800C96C8 = PSX_RAM(s32, 0x800E8000)[36] + PSX_RAM(u8, 0x800E8000);
-    D_800C9FEC = (u8 (*)[0x800])(PSX_RAM(s32, 0x800E8000)[37] + PSX_RAM(u8, 0x800E8000));
-    D_800D2268 = (s32 *)(PSX_RAM(s32, 0x800E8000)[38] + PSX_RAM(u8, 0x800E8000));
-    D_800D245C = (s32 *)(PSX_RAM(s32, 0x800E8000)[39] + PSX_RAM(u8, 0x800E8000));
-    D_800D2230 = (s32 *)(PSX_RAM(s32, 0x800E8000)[40] + PSX_RAM(u8, 0x800E8000));
-    D_800C9768 = PSX_RAM(s32, 0x800E8000)[41] + PSX_RAM(u8, 0x800E8000);
-    D_800C9E68 = (s32)(PSX_RAM(s32, 0x800E8000)[42] + PSX_RAM(u8, 0x800E8000));
-    D_800C97EC = (s32)(PSX_RAM(s32, 0x800E8000)[43] + PSX_RAM(u8, 0x800E8000));
-    D_800C9E70 = (s32)(PSX_RAM(s32, 0x800E8000)[44] + PSX_RAM(u8, 0x800E8000));
-    D_800C97F0 = (s32)(PSX_RAM(s32, 0x800E8000)[45] + PSX_RAM(u8, 0x800E8000));
-    D_800C9EDC = (SndBankDesc *)(PSX_RAM(s32, 0x800E8000)[46] + PSX_RAM(u8, 0x800E8000));
-    D_800C9EE0 = (SndBankDesc *)(PSX_RAM(s32, 0x800E8000)[47] + PSX_RAM(u8, 0x800E8000));
-    D_800C9E74 = D_800C9FEC[0];
-    D_800C9E78 = D_800C9FEC[1];
-    D_800C96CC = D_800C9FEC[2];
+    u8 *base = PSX_RAM(u8, WORLD_BLOB_ADDR);
+    u8 *p94;
+
+    D_800C97D0 = (ST_D_800C97D0 *)(base + PSX_RAM(s32, WORLD_BLOB_ADDR)[0]);
+    D_800C9ED8 = base + PSX_RAM(s32, WORLD_BLOB_ADDR)[1];
+    D_800C9734 = base + PSX_RAM(s32, WORLD_BLOB_ADDR)[2];
+    D_800C9EE4 = (u16 (*)[8])(base + PSX_RAM(s32, WORLD_BLOB_ADDR)[3]);
+    D_800C97CC = base + PSX_RAM(s32, WORLD_BLOB_ADDR)[4];
+    D_800D2124 = (u16 (*)[8])(base + PSX_RAM(s32, WORLD_BLOB_ADDR)[5]);
+    D_800C9E7C = base + PSX_RAM(s32, WORLD_BLOB_ADDR)[6];
+    D_800C96D0 = base + PSX_RAM(s32, WORLD_BLOB_ADDR)[7];
+    D_800D2120 = (ST_D_800D2120 *)(base + PSX_RAM(s32, WORLD_BLOB_ADDR)[8]);
+    D_800D2288 = base + PSX_RAM(s32, WORLD_BLOB_ADDR)[9];
+    D_800D2128 = (TransformEntry *)(base + PSX_RAM(s32, WORLD_BLOB_ADDR)[10]);
+    D_800C9E34 = base + PSX_RAM(s32, WORLD_BLOB_ADDR)[11];
+    D_800CA034 = (ST_D_800CA034 *)(base + PSX_RAM(s32, WORLD_BLOB_ADDR)[12]);
+    D_800C97D4 = (StringTable *)(base + PSX_RAM(s32, WORLD_BLOB_ADDR)[13]);
+    D_800D2234 = base + PSX_RAM(s32, WORLD_BLOB_ADDR)[14];
+    D_800C973C = (s32 *)(base + PSX_RAM(s32, WORLD_BLOB_ADDR)[15]);
+    D_800C9744 = (s32 *)(base + PSX_RAM(s32, WORLD_BLOB_ADDR)[16]);
+    D_800C976C = base + PSX_RAM(s32, WORLD_BLOB_ADDR)[17];
+    D_800D228C = base + PSX_RAM(s32, WORLD_BLOB_ADDR)[18];
+    D_800C97A8 = (s32 *)(base + PSX_RAM(s32, WORLD_BLOB_ADDR)[19]);
+    D_800C97AC = (s32)(base + PSX_RAM(s32, WORLD_BLOB_ADDR)[20]);
+    D_800C97B0 = base + PSX_RAM(s32, WORLD_BLOB_ADDR)[21];
+    D_800C97B4 = base + PSX_RAM(s32, WORLD_BLOB_ADDR)[22];
+    D_800C97B8 = base + PSX_RAM(s32, WORLD_BLOB_ADDR)[23];
+    D_800C97BC = base + PSX_RAM(s32, WORLD_BLOB_ADDR)[24];
+    D_800C97C0 = base + PSX_RAM(s32, WORLD_BLOB_ADDR)[25];
+    D_800C97C4 = base + PSX_RAM(s32, WORLD_BLOB_ADDR)[26];
+    D_800C97C8 = base + PSX_RAM(s32, WORLD_BLOB_ADDR)[27];
+    D_800C9740 = (WorldBlock *)(base + PSX_RAM(s32, WORLD_BLOB_ADDR)[28]);
+    D_800C9E84 = base + PSX_RAM(s32, WORLD_BLOB_ADDR)[29];
+    D_800C9880 = (KeyBuffer *)(base + PSX_RAM(s32, WORLD_BLOB_ADDR)[30]);
+    D_800C9728 = (u32 *)(base + PSX_RAM(s32, WORLD_BLOB_ADDR)[31]);
+    D_800C9EE8 = (s32 *)(base + PSX_RAM(s32, WORLD_BLOB_ADDR)[32]);
+    D_800C9FE8 = (TemplateTable *)(base + PSX_RAM(s32, WORLD_BLOB_ADDR)[33]);
+    D_800C96F8 = (LookupBlob *)(base + PSX_RAM(s32, WORLD_BLOB_ADDR)[34]);
+    p94 = base + PSX_RAM(s32, WORLD_BLOB_ADDR)[37];
+    D_800C96FC = (D_800C96FC_Struct *)(base + PSX_RAM(s32, WORLD_BLOB_ADDR)[35]);
+    D_800C96C8 = base + PSX_RAM(s32, WORLD_BLOB_ADDR)[36];
+    D_800C9FEC = (s32 *)p94;
+    D_800D2268 = (s32 *)(base + PSX_RAM(s32, WORLD_BLOB_ADDR)[38]);
+    D_800D245C = (s32 *)(base + PSX_RAM(s32, WORLD_BLOB_ADDR)[39]);
+    D_800D2230 = (s32 *)(base + PSX_RAM(s32, WORLD_BLOB_ADDR)[40]);
+    D_800C9768 = base + PSX_RAM(s32, WORLD_BLOB_ADDR)[41];
+    D_800C9E68 = (s32)(base + PSX_RAM(s32, WORLD_BLOB_ADDR)[42]);
+    D_800C97EC = (s32)(base + PSX_RAM(s32, WORLD_BLOB_ADDR)[43]);
+    D_800C9E70 = (s32)(base + PSX_RAM(s32, WORLD_BLOB_ADDR)[44]);
+    D_800C97F0 = (s32)(base + PSX_RAM(s32, WORLD_BLOB_ADDR)[45]);
+    D_800C9EDC = (SndBankDesc *)(base + PSX_RAM(s32, WORLD_BLOB_ADDR)[46]);
+    D_800C9EE0 = (SndBankDesc *)(base + PSX_RAM(s32, WORLD_BLOB_ADDR)[47]);
+    D_800C9E74 = p94;
+    D_800C9E78 = p94 + 0x800;
+    D_800C96CC = p94 + 0x1000;
 }
-
-
-
 
 /**
  * @brief Install the world-map display/draw environment and (optionally) re-init the screen.
@@ -597,7 +702,103 @@ void func_8009AD3C(void) {
     }
 }
 
-INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object1", func_8009AEE4);
+s32 func_8009AEE4(s32 mode) {
+    s32 buf1[2];
+    s16 buf2[4];
+    D_800C53AC = func_800C4558(1, buf1);
+    if (D_800C53AC != 0) {
+        D_800C53B0--;
+        if (D_800C53B0 > 0 && D_800C53AC != -1) {
+            return;
+        }
+        func_800C4450();
+        while (func_800C4480(D_800C4F4C[mode].field8 + (D_800C4D8C * 44), 44, D_800D34F0) == 0);
+        func_800C4558(1, buf1);
+        D_800C53B0 = 0x78;
+        return;
+    }
+
+    if (D_800C4D84 == 2) {
+        if (D_800C4D8C == 0) {
+            u8 *blob = PSX_RAM(u8, WORLD_STAGE_ADDR);
+            u8 *src;
+            s32 start;
+            s32 end;
+            s32 bankSel;
+            s32 channelState;
+            sndCmd11(0);
+            sndResetState();
+            bankSel = g_fieldVars->soundBankSelector == 0;
+            if (bankSel == 0) {
+                src = D_8005F388;
+            } else {
+                src = D_80063388;
+            }
+            start = ((s32 *)blob)[0];
+            end = ((s32 *)blob)[1];
+            FastMemCpy(src, blob + start, end - start);
+            D_800C4FBC = (s32) src;
+            g_fieldVars->soundBankSelector = bankSel;
+            if (mode == 0) {
+                channelState = 41;
+            } else if (mode == 1) {
+                channelState = 24;
+            } else if (mode == 2) {
+                channelState = 81;
+            } else if (mode == 3) {
+                channelState = 35;
+            } else if (mode == 4) {
+                channelState = 59;
+            } else if (mode == 5) {
+                channelState = 89;
+            }
+            g_fieldVars->audioChannel0State = channelState;
+            sndStreamBank(blob + end, 0x16000 - end, 1);
+        } else {
+            sndStreamBank(PSX_RAM(u8, WORLD_STAGE_ADDR), 0x16000, 1);
+        }
+        D_800C4D8C++;
+        if ((D_800C4D8C * 11) << 13 > D_800C4F4C[mode].fieldC) {
+            if (D_800C4D38 == 50 && D_800C5268 < 0) {
+                func_8009FF70(50, D_800C4D3C, buf2);
+                if (D_800D2390.head.vz == buf2[2]) {
+                    D_800C5268 = 0;
+                }
+            }
+            if (D_800C5268 >= 0) {
+                D_800C5268++;
+            }
+            if (D_800D23D8.header[0] >= 5) {
+                return;
+            }
+            if (D_800C4D38 == 50 && D_800C5268 < 3) {
+                return;
+            }
+            D_800C4D84 = 0;
+            if (D_800C4D88 == 5) {
+                g_fieldVars->soundHandle0 = sndCmd12(D_800C4FBC, 13);
+                sndCmdC1(0, 60, 127);
+            } else {
+                g_fieldVars->soundHandle0 = sndCmd10(D_800C4FBC);
+                sndCmdC1(0, 60, 127);
+            }
+            D_800C4D88 = -1;
+            D_800C5268 = -1;
+        } else {
+            D_800D34F0[0] = PSX_RAM(u8, WORLD_STAGE_ADDR);
+            D_800D34F0[1] = 0;
+            while (func_800C4480(D_800C4F4C[mode].field8 + (D_800C4D8C * 44), 44, D_800D34F0) == 0);
+            func_800C4558(1, buf1);
+        }
+    } else if (D_800C4D84 == 1) {
+        D_800C4D8C = 0;
+        D_800D34F0[0] = PSX_RAM(u8, WORLD_STAGE_ADDR);
+        D_800C4D84 = 2;
+        D_800D34F0[1] = 0;
+        while (func_800C4480(D_800C4F4C[mode].field8 + (D_800C4D8C * 44), 44, D_800D34F0) == 0);        
+        func_800C4558(1, buf1);
+    }
+}
 
 /**
  * @brief Set up a positioned world-map dialog, skipping if already current.
@@ -735,7 +936,7 @@ void func_8009B550(s32 slotIdx, s32 strIdx, u8 *text, s32 arg3, s32 arg4, s32 ar
 /**
  * @brief One-shot: close the high dialog slots when a trigger fires.
  *
- * Gated by two early-outs — the global disable byte @c D_800D23D8[0] and the
+ * Gated by two early-outs — the global disable byte @c D_800D23D8.header[0] and the
  * one-shot latch @c D_800C4DBC (so the body runs at most once until the latch
  * is cleared elsewhere).
  *
@@ -755,7 +956,7 @@ void func_8009B748(void) {
     u32 prev;
     s32 i;
 
-    if (D_800D23D8[0] != 0) {
+    if (D_800D23D8.header[0] != 0) {
         return;
     }
     if (D_800C4DBC != 0) {
@@ -765,7 +966,7 @@ void func_8009B748(void) {
     idx = D_800C4D04;
     cur = buf[idx];
     prev = buf[(idx + 1) % 2];
-    if (((cur & (cur ^ prev) & 0x40) != 0) || (D_800C4D50 != 0)) {
+    if (((cur & (cur ^ prev) & PADRdown) != 0) || (D_800C4D50 != 0)) {
         for (i = 9; i < 13; i++) {
             s32 field00 = D_800C526C[i].field00;
             s32 field02 = D_800C526C[i].field02;
@@ -827,7 +1028,181 @@ void func_8009B840(void) {
     }
 }
 
-INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object1", func_8009B954);
+void func_8009B954(s32 x, s32 y, s32 isInitializing) {
+    void *prim;
+    u8 key;
+
+    prim = D_800C8CB8;
+    if (D_800D244C == &D_800CA040) {
+        prim += sizeof(TSPRT);
+    }
+
+    if (isInitializing) {
+        s32 cell = func_800A5DC8(D_800C9868.vx, D_800C9868.vy);
+        D_800C8CE8 = collectActiveKeyEntries(D_800C8D58);
+        func_8009D760(D_800C8E58);
+        D_800C4DA0 = cell % 128;
+        D_800C4DA4 = cell / 128;
+        return;
+    }
+
+    if (D_800C4DB8 < 2) {
+        s16 stepX = 0;
+        s16 stepY = 0;
+        s8 ax;
+        s8 ay;
+        if (D_800C96D8[0] != -1) {
+            ax = D_800C96D8[0] - 128;
+        } else {
+            ax = 0;
+        }
+        if (D_800C96D8[1] != -1) {
+            ay = D_800C96D8[1] - 128;
+        } else {
+            ay = 0;
+        }
+
+        if (D_800D2278[D_800C4D04] & PADLleft) {
+            stepX = -2;
+        } else if (ax < -45) {
+            stepX = -1;
+        }
+        if (ax < -90) {
+            stepX--;
+        }
+        if (D_800D2278[D_800C4D04] & PADLright) {
+            stepX = 2;
+        } else if (ax >= 46) {
+            stepX = 1;
+        }
+        if (ax >= 91) {
+            stepX++;
+        }
+
+        if (D_800D2278[D_800C4D04] & PADLup) {
+            stepY = -2;
+        } else if (ay < -45) {
+            stepY = -1;
+        }
+        if (ay < -90) {
+            stepY--;
+        }
+        if (D_800D2278[D_800C4D04] & PADLdown) {
+            stepY = 2;
+        } else if (ay >= 46) {
+            stepY = 1;
+        }
+        if (ay >= 91) {
+            stepY++;
+        }
+
+        if (stepX == 0 && stepY == 0) {
+            func_8009BFA0(D_800C8D58, D_800C8CE8);
+        } else {
+            s32 nx = D_800C4DA0 + stepX;
+            s32 ny;
+            D_800C4DA0 = nx;
+            if (nx < 0) {
+                nx += 128;
+            }
+            D_800C4DA0 = nx;
+            if (nx >= 128) {
+                nx -= 128;
+            }
+            D_800C4DA0 = nx;
+            ny = D_800C4DA4 + stepY;
+            D_800C4DA4 = ny;
+            if (ny < 0) {
+                ny += 96;
+            }
+            D_800C4DA4 = ny;
+            if (ny >= 96) {
+                ny -= 96;
+            }
+            D_800C4DA4 = ny;
+        }
+        drawIcon(&D_800D244C->primList[1], prim, ICON_CHOICE_CURSOR,
+                D_800C4DA0 * 2 + x - 24,
+                D_800C4DA4 * 2 + y - 2, 0x74808080);
+    }
+
+    func_8009D688(x, y, D_800C8E58);
+    func_8009D214(x, y, D_800C8CE8, D_800C8D58);
+
+    if (func_800BEDF0(&key) != 0 && func_8009DA54(key) != NULL) {
+        u32 state;
+        u8 *rec = (u8 *)D_800C9728 + D_800C9728[key];
+        if (D_800C52EC == -1 || key != D_800C533C) {
+            if (rec[0] != 0 && func_8009DA54(key) != NULL) {
+                strcpy(D_800C8CF8, rec);
+                func_8009B358(8, -2, D_800C8CF8);
+                D_800C4DB8 = 1;
+            }
+        }
+        state = D_800C4DB8;
+        if (state == 1
+                && (D_800D2278[D_800C4D04] & (D_800D2278[D_800C4D04] ^ D_800D2278[(D_800C4D04 + 1) % 2]) & PADRdown)
+                && D_800C4D38 == 50) {
+            D_800C4DB8 = 2;
+            strcpy(D_800C8D18, rec);
+            func_800BC744(D_800C8D18, 46);
+            func_8009B550(3, -2, D_800C8D18, 1, 2, state, 2);
+        } else if (D_800C4DB8 == 2) {
+            s32 mode;
+            s32 idx = 3;
+            if (D_800C526C[idx].field00 == -1) {
+                mode = -1;
+            } else {
+                mode = getDialogChoice(D_800C526C[idx].field02);
+            }
+            if (mode == 0) {
+                s32 voice00;
+                s32 voice02;
+                s32 amb00;
+                s32 amb02;
+                Entry12 *e = func_8009DA54(key);
+                D_800D23D8.header[0] = 13;
+                D_800C4D28 = 1;
+                voice00 = D_800C526C[3].field00;
+                voice02 = D_800C526C[3].field02;
+                if (voice00 != -1) {
+                    D_800C526C[3].field00 = -1;
+                    closeDialogAnimated(voice02);
+                }
+                amb00 = D_800C526C[8].field00;
+                amb02 = D_800C526C[8].field02;
+                if (amb00 != -1) {
+                    D_800C526C[8].field00 = -1;
+                    closeDialogAnimated(amb02);
+                }
+                D_800C9700.vx = e->field04;
+                D_800C9700.vz = e->field08;
+                D_800C9700.vy = 0;
+            } else if (mode == 1) {
+                s32 stop00;
+                s32 stop02;
+                stop00 = D_800C526C[3].field00;
+                stop02 = D_800C526C[3].field02;
+                if (stop00 != -1) {
+                    D_800C526C[3].field00 = -1;
+                    closeDialogAnimated(stop02);
+                }
+                D_800C4DB8 = 1;
+            }
+        }
+    } else {
+        s32 idle00;
+        s32 idle02;
+        D_800C4DB8 = 0;
+        idle00 = D_800C526C[8].field00;
+        idle02 = D_800C526C[8].field02;
+        if (idle00 != -1) {
+            D_800C526C[8].field00 = -1;
+            closeDialogAnimated(idle02);
+        }
+    }
+    D_800C533C = key;
+}
 
 /* Cached world-map scroll position, stored at HALF resolution (x, y). */
 
@@ -843,7 +1218,7 @@ INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object1", func_8009B954);
  * @param coords Candidate 2D positions.
  * @param count  Number of candidates.
  */
-void func_8009BFA0(DVECTOR *coords, s16 count) {
+static void func_8009BFA0(DVECTOR *coords, s16 count) {
     DVECTOR *v = coords;
     s32 i;
 
@@ -874,8 +1249,8 @@ void func_8009BFA0(DVECTOR *coords, s16 count) {
  * Transforms the constant view offset @c D_800980DC by a rotation matrix into a
  * local vector. The matrix is normally the global @c D_800C9838, but a per-frame
  * matrix from @c func_800ACD38 is used instead when a special mode is active:
- * @c D_800C4D38 == 0x32, @c D_800C4D3C == 0, @c D_800D23D8[0] == 0, and the angle
- * from @c getAngleDelta(D_800C977A, D_800D239A) is within @c ±0x241.
+ * @c D_800C4D38 == 0x32, @c D_800C4D3C == 0, @c D_800D23D8.header[0] == 0, and the angle
+ * from @c getAngleDelta(D_800C9770[1].vy, D_800D2390.tail.vy) is within @c ±0x241.
  *
  * The transformed offset's X and Z are added to the base position @c D_800C9868
  * to form @c D_800D23C0 (Z cleared), then the rotation and translation matrices
@@ -889,12 +1264,12 @@ void func_8009C070(void) {
     s32 v;
 
     localA = D_800980DC;
-    angle = getAngleDelta(D_800C977A, D_800D239A);
+    angle = getAngleDelta(D_800C9770[1].vy, D_800D2390.tail.vy);
     /* Special mode when the three flags hold and the angle's absolute value (in
        @c v) is within ±0x241 of zero — build a per-frame matrix; else use the
        global one. @c v is assigned in the condition so the lazy @c abs() compares
        a plain variable (a narrow operand would split the compare in two). */
-    if (D_800C4D38 == 0x32 && D_800C4D3C == 0 && D_800D23D8[0] == 0 &&
+    if (D_800C4D38 == 0x32 && D_800C4D3C == 0 && D_800D23D8.header[0] == 0 &&
         (v = angle, ABS(v) < 0x241)) {
         func_800ACD38(&localMtx);
         ApplyMatrixLV(&localMtx, &localA, &localB);
@@ -926,17 +1301,17 @@ void func_8009C070(void) {
 void func_8009C1A4(void) {
     VECTOR local;
     ProjBuf buf;
-    CmdDesc *desc;
+    WorldBlockPolygon *poly;
 
     func_800BC544((VECTOR *)&D_800C9868, &local);
     D_800C9748 = local;
     buf.angle = worldPosToCell(&local, &buf.proj);
-    desc = glyphAt((GlyphQuery *)&local, &D_800C97F4);
-    D_800C4D64 = desc;
-    D_800C4D74 = desc;
+    poly = glyphAt((GlyphQuery *)&local, &D_800C97F4);
+    D_800C4D64 = poly;
+    D_800C4D74 = poly;
     if (D_800C4D38 == 0x31) {
-        D_800C4D6C = desc;
-        D_800C4D68 = desc;
+        D_800C4D6C = poly;
+        D_800C4D68 = poly;
     }
     D_800C4D48 = 0;
     D_800C9E38.vx = 0;
@@ -957,7 +1332,7 @@ void func_8009C1A4(void) {
  * toggles display bit @c 0x20 of @c D_800780D8[0x108] / @c D_800D23D8[0x66]
  * (cleared when both pass, set otherwise). Then @c func_8009D630 tears down prior
  * state; if a command descriptor @c D_800C4D64 is active, its flag bit is mirrored
- * into @c D_800D226C->unk6C.word (bit @c 0x100). Finally it stamps the scene state
+ * into @c D_800D226C->unk6C (bit @c 0x100). Finally it stamps the scene state
  * @c g_worldTransfer (mode 1, dispatch code, markers), calls @c func_800B3FD4, clears
  * the slot's action byte, closes every @c D_800C526C slot's dialog at once, pushes 2 display frames,
  * and submits the scene color tag.
@@ -969,20 +1344,20 @@ void func_8009C294(s32 cmd) {
 
     if ((D_800C4D38 == 0x32 || D_800C4D38 == 0x30) &&
         ((cmd & 0xFFFF) == 0x2C || (cmd & 0xFFFF) == 0x41 || (cmd & 0xFFFF) == 0x11)) {
-        if (func_800A2D50(0, (s16)func_800BEC1C(D_800C4D38), D_800C9778, 0, 0, 0) &&
-            func_800A2D50(D_800C4D38, 0, D_800C9778, 0, 0, 0)) {
+        if (func_800A2D50(0, (s16)func_800BEC1C(D_800C4D38), &D_800C9770[1], 0, 0, 0) &&
+            func_800A2D50(D_800C4D38, 0, &D_800C9770[1], 0, 0, 0)) {
             u8 *D_800780D8 = (u8*)&g_gameState.fieldVars;
             D_800780D8[0x108] &= ~0x20;
-            D_800D23D8[0x66] &= ~0x20;
+            D_800D23D8.unk66 &= ~0x20;
         } else {
             u8 *D_800780D8 = (u8*)&g_gameState.fieldVars;
             D_800780D8[0x108] |= 0x20;
-            D_800D23D8[0x66] |= 0x20;
+            D_800D23D8.unk66 |= 0x20;
         }
     }
     func_8009D630();
     if (D_800C4D64 != 0) {
-        D_800D226C->unk6C.word = (D_800D226C->unk6C.word & ~0x100) | ((D_800C4D64->flag << 5) & 0x100);
+        D_800D226C->unk6C.word = (D_800D226C->unk6C.word & ~0x100) | ((D_800C4D64->textureFlags << 5) & 0x100);
     }
     g_worldTransfer.mode = WORLD_EXIT_TO_FIELD;
     g_worldTransfer.param.entrance.entranceIndex = cmd;
@@ -1204,14 +1579,14 @@ void func_8009C780(s32 idx, s32 arg, s32 pan) {
 void func_8009C7DC(void) {
     u8 *D_800780D8 = (u8*)&g_gameState.fieldVars;
     D_800780D8[0x108] |= 0x20;
-    D_800D23D8[0x66] |= 0x20;
+    D_800D23D8.unk66 |= 0x20;
 }
 
 /** Clears bit 0x20 on two related flag bytes. */
 void func_8009C808(void) {
     u8 *D_800780D8 = (u8*)&g_gameState.fieldVars;
     D_800780D8[0x108] &= ~0x20;
-    D_800D23D8[0x66] &= ~0x20;
+    D_800D23D8.unk66 &= ~0x20;
 }
 
 /**
@@ -1229,14 +1604,12 @@ void func_8009C834(void) {
 }
 
 /** Advances index and returns difference from table lookup. */
-u8 func_8009C870(void) {
-    u8 idx;
+static u8 func_8009C870(void) {
     D_800C4FD6++;
-    idx = D_800C4FD6;
-    if (idx == 0) {
+    if (D_800C4FD6 == 0) {
         D_800C4FD5 += 0xD;
     }
-    return (D_800C4DCC[D_800C4FD6] - D_800C4FD5) & 0xFF;
+    return D_800C4DCC[D_800C4FD6] - D_800C4FD5;
 }
 
 /** Sets two related byte values. */

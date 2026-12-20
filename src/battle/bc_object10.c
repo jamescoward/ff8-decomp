@@ -1496,11 +1496,12 @@ static void func_800B6C98(s16 *arg0, u8 arg1, u8 arg2, s32 arg3, SVECTOR *arg4) 
  * @param a0 Compressed value with bit 12 as format flag.
  * @return Decoded signed 16-bit value.
  */
-s16 func_800B6D88(s32 a0) {
-    if (a0 & 0x1000) {
-        return D_800F0290[a0 & 0xFFF];
+s16 func_800B6D88(u32 arg0) {
+    if (arg0 & 0x1000) {
+        return D_800F0290[arg0 % 4096];
     }
-    return (s16)a0;
+    
+    return arg0;
 }
 
 static s16 *func_800B6DBC(s16 *arg0, func_800B7C48_entry *arg1) {
@@ -2506,21 +2507,19 @@ static s32 func_800B9078(func_800B9078_arg0 *arg0) {
  * @note The colour stores are volatile: without it the three bytes are merged
  *       into one halfword and a byte.
  */
-void func_800B9114(s32 a0) {
-    BattleTint *tint;
-    s32 i = 0;
-    tint = D_800EF738;
-    for (; i < 4; i++) {
-        *(volatile u8 *)&tint->r = 0;
-        *(volatile u8 *)&tint->g = 0;
-        *(volatile u8 *)&tint->b = 0;
-        tint++;
+void func_800B9114(s32 arg0) {
+    u16 *result;
+    s32 i;
+    
+    for (i = 0; i < 4; i++) {
+        D_800EF738[i].r = 0;
+        D_800EF738[i].g = 0;
+        D_800EF738[i].b = 0;
     }
-    {
-        u8 *result = func_800B2C58(func_800B9078);
-        *(u16 *)(result + 0xC) = 0;
-        *(u16 *)(result + 0xE) = a0;
-    }
+    
+    result = func_800B2C58(func_800B9078);
+    result[6] = 0;
+    result[7] = arg0;
 }
 
 /**

@@ -1,4 +1,3 @@
 # void_returns findings that aren't fixed yet, one per line: the finding, then # and why.
 # See tools/portability/void_returns.py and tools/portability/run.py. Remove a line once its
 # finding is fixed; don't add lines for new code.
-world func_8009D864 src/world/we_object2.c # $v0 is getDialogChoice's result or the -1 just loaded; no single return expresses that without changing the code

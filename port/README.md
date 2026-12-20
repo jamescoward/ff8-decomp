@@ -231,18 +231,17 @@ copy of the SDK does (its asm under `asm/nonmatchings/psxsdk/`):
 - libapi and the BIOS: `EnterCriticalSection` and `ExitCriticalSection` (PSY-Z's `PS1_` names),
   `GetSr` (interrupts enabled, outside a handler), `SetMem`, `puts` (`func_80047C3C`), and the
   threads `OpenTh`, `ChangeTh` and `CloseTh` as host contexts with their own host stacks.
-- libcard: `func_8004D8C4`, `func_8004D930` and `func_8004D968`, which look like libcard's
-  `InitCARD`, `StartCARD` and `StopCARD`, on PSY-Z's `InitCARD2`, `StartCARD2` and `StopCARD2`.
+- libcard: `func_8004D8C4` and `func_8004D930`, which look like libcard's `InitCARD` and
+  `StartCARD`, and `StopCARD`, on PSY-Z's `InitCARD2`, `StartCARD2` and `StopCARD2`.
   The kernel patches `InitCARD` applies have no host counterpart.
-- libmcx, the PocketStation library, which the decompilation names after libsnd
-  (`src/psxsdk/libsnd.c`) and with placeholders: `func_8004DF84` and `cdTick` start and stop its
-  vblank driver, which has nothing to do on the host. `func_80050848` registers the command the
-  title menu sends to each port, and `sfxUpdate` (`McxSync`) finishes it at once with
+- libmcx, the PocketStation library (`src/psxsdk/libmcx.c`): `McxStartCom` and `McxStopCom`
+  start and stop its vblank driver, which has nothing to do on the host. `McxCardType` registers
+  the command the title menu sends to each port, and `McxSync` finishes it at once with
   `McxErrInvalid`, which is what a plain memory card answers: the host has no PocketStation, and
-  PSY-Z's memory cards are always there. `sfxInit` returns 0 for a command number outside 1 to
+  PSY-Z's memory cards are always there. `McxExecFlag` returns 0 for a command number outside 1 to
   15, as the original does.
 - Not done yet, so they stop the program like a function with no C: `_card_format`, the rest of
-  `sfxInit`, `func_800502C8` and `func_800503F8`.
+  `McxExecFlag`, `McxShowTrans` and `McxHideTrans`.
 
 `preInitStub` from `src/psxsdk/crt0.c` is there too (docs/port-requests.md R4). PSY-Z got
 `CdReadBreak` and `Psyz_ArenaSetAllocRange` for the port, and its `CdRead` reads through the

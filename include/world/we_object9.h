@@ -58,17 +58,6 @@ typedef struct {
     s32      entry_base_off;  /* 0x28: offset from blob base to first pool entry */
 } LookupBlob;
 
-/**
- * @brief 32-byte record with two signed sentinel bytes near its tail.
- */
-typedef struct {
-    u8  pad00[3];
-    u8  byte3;          /**< 0x03: zone byte, must be 1 or 2 for a match. */
-    u8  pad04[0x1A];
-    s8  sb1E;           /**< 0x1E: signed sentinel byte (-1 = open slot). */
-    s8  sb1F;           /**< 0x1F: signed marker byte (0, 1, ...). */
-} SlotTarget;
-
 /* File-private byte-array view of the game-state block (unsized to force
  * self-expanded global addressing for matching codegen). */
 
@@ -97,14 +86,17 @@ extern func_800BA870_arg0 D_800DCE78[FUNC_800BA870_RECORD_COUNT];
 extern LINE_G2 D_800DD0D8[2 * FUNC_800BA870_RECORD_COUNT][FUNC_800BA870_LINE_COUNT];
 extern DR_TPAGE D_800DD5D8[2 * FUNC_800BA870_RECORD_COUNT];
 
+extern s32 func_800BC218(s32, VECTOR *, SVECTOR *);
+
 /* Per-scene angle bias applied to a placed sprite fan. */
 extern s32 func_800BC5E0(s32 ctx);
+extern u8 *func_800BC744(u8 *dst, s32 idx);
+extern s32 func_800BD040(s32 unused);
 extern void func_800BFFEC(void);
 extern u8 *func_800BC8D8(u8 *buf, s32 magicId);
 extern u8 *func_800BC974(u8 *buf, s32 id);
 extern u8 *func_800BCE74(u8 *buf, s32 statId);
 #define FUNC_800B00D8_RET_128 0x80
-extern s32 func_800B00D8(u32 a);
 
 extern s32 func_800BA870(func_800BA870_arg0 *arg0);
 extern void func_800BAC84(func_800BA870_arg0 *p);
@@ -119,13 +111,13 @@ extern void func_800BD180(void);
 extern void func_800BC51C(VECTOR *src, VECTOR *dst);
 
 extern void func_800BC544(VECTOR *src, VECTOR *dst);
+extern s32 func_800BD640(u8 kind, ActorRecord *t);
 extern s32 func_800BC688(s32 key, s32 start);
 extern void func_800BC570(D_800D2290_Struct *arg1, D_800D2130_Struct *arg2, s8 *arg3);
-
 extern void func_800BC44C(void);
 extern s32 func_800BC46C(u16 *out);
 extern s32 func_800BD040(s32 arg0);
 extern s32 func_800BD058(s32 amount);
-extern s32 func_800BD640(u8 kind, SlotTarget *t);
+extern s32 func_800BD09C(SlotEntry *slot, s32 arg1, WorldBlockPolygon *poly, s32 worldAngle);
 
 #endif /* WORLD_WE_OBJECT9_H */

@@ -224,8 +224,8 @@ rasterizer would (the rasterizer isn't wired to a backend yet). The intro loops 
 pressed, so the trace presses one (`--pad`, port/README.md). The game then loads `menumain` and
 `menusav` and draws the title menu (logo, NEW GAME and Continue, the hand pointer). Without
 `--continue-missing` it runs there for the trace's 60 seconds without calling a function that has no
-C, so `agent/traces/host_boot.txt` lists none. Three of the title menu's functions are NON_MATCHING
-(`func_801E2E9C`, `func_801E700C`, `func_801E6BE0`); the memory card and PocketStation calls the
+C, so `agent/traces/host_boot.txt` lists none. The title menu's own functions are all matched C, from
+upstream's menusav decompilation; the memory card and PocketStation calls the
 boot makes are in `port/sdk/psyq.c` (R3, R11). The write watch (`--watch-kernel`) sees no write
 into the kernel area from the game's start to the title menu.
 

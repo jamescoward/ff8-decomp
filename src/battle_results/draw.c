@@ -10,9 +10,9 @@
 #include "ui/window.h"
 #include "ui/font.h"
 #include "ui/text.h"
-#include "btl_anim.h"
+#include "ui/display.h"
 #include "game.h"
-#include "input/button_remap.h"
+#include "peripherals/button_remap.h"
 #include "menu_tint.h"
 #include "ui/icon.h"
 #include "numstr.h"
@@ -815,10 +815,10 @@ static DR_AREA *drawGfLevelUpWindow(P_TAG *ot, TSPRT *prim, s32 y, s32 t, s32 co
 
     sep[0] = getMenuString(0xB)[0];
     sep[1] = 0;
-    copyString(text, getMenuString(0x79));
-    btlStrcat2(text, getMagicNamePtr(gf + 0x40));
-    btlStrcat2(text, sep);
-    btlStrcat2(text, getMenuString(0x30));
+    CopyString(text, getMenuString(0x79));
+    AppendString(text, getMagicNamePtr(gf + 0x40));
+    AppendString(text, sep);
+    AppendString(text, getMenuString(0x30));
     w = getFirstLineWidth(text);
     x = (0x170 - w) / 2;
     prim = drawDecodedText(ot, prim, x + 8, y + 7, text, 7);
@@ -873,8 +873,8 @@ static DR_AREA *drawGfLearnedWindow(P_TAG *ot, TSPRT *prim, s32 y, s32 t, s32 co
 
     label = getMenuString(0x7F);
     name = getAbilityName(ability);
-    copyString(nameBuf, name);
-    btlStrcat2(nameBuf, getMenuString(0x7E));
+    CopyString(nameBuf, name);
+    AppendString(nameBuf, getMenuString(0x7E));
     name = nameBuf;
     labelW = getFirstLineWidth(label);
     if (ability < 20) {
@@ -892,8 +892,8 @@ static DR_AREA *drawGfLearnedWindow(P_TAG *ot, TSPRT *prim, s32 y, s32 t, s32 co
     } else {
         icon = ICON_ABILITY_JUNCTION + 6;
     }
-    copyString(text, getMenuString(0x79));
-    btlStrcat2(text, getMagicNamePtr(gf + 0x40));
+    CopyString(text, getMenuString(0x79));
+    AppendString(text, getMagicNamePtr(gf + 0x40));
     textW = getFirstLineWidth(text);
     nameW = getFirstLineWidth(name);
     nameW += 0x10;

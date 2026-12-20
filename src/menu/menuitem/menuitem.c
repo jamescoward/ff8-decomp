@@ -2,14 +2,14 @@
 #include "ability_list.h"
 #include "battle.h"
 #include "battle_results/number.h"
-#include "btl_anim.h"
-#include "btl_anim_packet.h"
+#include "ui/display.h"
 #include "card.h"
 #include "common.h"
 #include "game.h"
 #include "gamestate.h"
 #include "gf.h"
 #include "kernel.h"
+#include "memlayout.h"
 #include "menu.h"
 #include "menumain.h"
 #include "menumain2.h"
@@ -1625,7 +1625,7 @@ static void func_801E4608(s32 cursorRenderMode, ItemMenuState *s) {
 
     listIndex = s->battlePrimaryListIndex;
 
-    xOffset = D_801FA3C8[(4096 - s->battlePrimaryListSlideProgress) / 64];
+    xOffset = g_menuEasingTable[(4096 - s->battlePrimaryListSlideProgress) / 64];
     xOffset = (xOffset * 192) / 4096;
 
     // Dead code added to match with the original game binary.
@@ -1729,7 +1729,7 @@ static void func_801E4848(s32 cursorRenderMode, ItemMenuState *s) {
     abilityListSlideProgress = s->abilityListSlideProgress;
     abilityListIndex = s->abilityListIndex;
 
-    xOffset = D_801FA3C8[abilityListSlideProgress / 64];
+    xOffset = g_menuEasingTable[abilityListSlideProgress / 64];
     xOffset = (xOffset * 190) / 4096;
 
     yOffset = abilityListIndex % 11;
@@ -1944,7 +1944,7 @@ static void func_801E4C74(u8* src, u8* dst, s32 abilityId) {
             *buffer = 0;
             
             if (ch == 0x25) {
-                copyString(bufferPtr, getAbilityName(abilityId));
+                CopyString(bufferPtr, getAbilityName(abilityId));
             }
             
             while (*bufferPtr != 0) {
@@ -2176,7 +2176,7 @@ restart:
                     }
                     return;
                 case ITEM_TYPE_CHOCOBO_TAG:
-                    if (getChocoboWorldPtr()->flags & CHOCOBO_FLAG_ENABLED) {
+                    if (GetChocoboWorldData()->flags & CHOCOBO_WORLD_BOKO_ACQUIRED) {
                         sendSpuCommand(2);
                         func_801F728C(func_801F08D4(1, 9, 7, 0), 100);
                         func_801F0000(147);
@@ -3214,10 +3214,10 @@ restart:
         abilityId = D_801ECB60[s->abilityListIndex].slotIndex;
         func_801E4D40(msg, buffer1, s->gfId, abilityId, D_801ECC10, D_801ECB60);
         msg = func_801F08D4(1, 9, 14, 0);
-        copyString(D_801ECC20, msg);
-        btlStrcat2(D_801ECC20, buffer1);
+        CopyString(D_801ECC20, msg);
+        AppendString(D_801ECC20, buffer1);
         msg = func_801F08D4(1, 9, 17, 0);
-        btlStrcat2(D_801ECC20, msg);
+        AppendString(D_801ECC20, msg);
         width = measureMessage(D_801ECC20);
         func_801F728C(D_801ECC20, 100 - ((width >> 0x10) - 26) / 2);
         s->confirmationOption = 1;
@@ -4074,7 +4074,7 @@ static void *func_801E8684(ItemMenuState *s, void *ot, void *prim) {
     s32 y;
 
     index = (4096 - s->battlePrimaryListSlideProgress) / 64;
-    xOffset = D_801FA3C8[index];
+    xOffset = g_menuEasingTable[index];
     xOffset = xOffset * 192 / 4096;
 
     g_menuDisplayCfg.pageStart = s->battlePrimaryListPageStart;
@@ -4184,7 +4184,7 @@ static void *func_801E88AC(ItemMenuState *s, void *ot, void *prim, s32 x, s32 y)
 
 /** @brief Get the string for the given ID. */
 static u8 *func_801E89A4(s32 textId) {
-    Mngrp_string *table = (Mngrp_string *)MENU_SUBOVERLAY_ADDR;
+    Mngrp_string *table = PSX_RAM(Mngrp_string, MENU_SUBOVERLAY_ADDR);
     return (u8 *)table + table->offsets[textId];
 }
 
@@ -4341,7 +4341,7 @@ static void *func_801E8C88(void *ot, PaperMatPrim *prim, MenuDisplayConfig *cfg,
 
 /** @brief Return a SpriteTable pointer to whatever sprite table is currently loaded to the menu image buffer */
 static SpriteTable *GetMenuImageBufferTable(void) {
-    return (SpriteTable *)MENU_IMAGE_ADDR;
+    return PSX_RAM(SpriteTable, MENU_IMAGE_ADDR);
 }
 
 /**
@@ -4439,7 +4439,7 @@ static void *func_801E8FA8(void *ot, void *head, MenuDisplayConfig *cfg, u32 col
 
     clut = getClut(512, 219);
     winXRaw = (magPage->paperBgParamA + 896) * 4;
-    drawModeCmd = _get_mode(1, 0, getTPage(1, 0, magPage->paperBgParamA + 896, 0));
+    drawModeCmd = getDrawTPage(1, 0, getTPage(1, 0, magPage->paperBgParamA + 896, 0));
     winXSignAdjust = winXRaw; 
     sliceXOffset = magPage->paperBgParamB;
     if (winXSignAdjust < 0) {
@@ -4454,9 +4454,7 @@ static void *func_801E8FA8(void *ot, void *head, MenuDisplayConfig *cfg, u32 col
     remainingWidth = magPage->windowWidth;
 
     twin = head;
-    setlen(twin, 2);
-    twin->code[0] = TEXWINDOW_OFF;
-    twin->code[1] = 0;
+    setTexWindowOff(twin);
     addPrimFast(ot, twin);
     head = twin + 1;
     prim = head;
@@ -4686,7 +4684,7 @@ static void *func_801E95C4(ItemMenuState *s, void *ot, void *prim) {
         y = 0;
         scrollOffset = s->scrollOffset;
         if (scrollOffset != 0) {
-            aux = D_801FA3C8[(scrollOffset < 0 ? -scrollOffset : scrollOffset) / 64];
+            aux = g_menuEasingTable[(scrollOffset < 0 ? -scrollOffset : scrollOffset) / 64];
             aux = scrollOffset < 0 ? -aux : aux;
             aux = aux * 384 / 4096;
             if (scrollOffset > 0) {
@@ -4741,14 +4739,14 @@ static void *func_801E95C4(ItemMenuState *s, void *ot, void *prim) {
 
             x = 26;
             y = 56;
-            brightness = D_801FA3C8[s->abilityListSlideProgress / 64];
+            brightness = g_menuEasingTable[s->abilityListSlideProgress / 64];
             x -= brightness * 190 / 4096;
             if (brightness < 4096) {
                 prim = func_801E88AC(s, ot, prim, x, y);
             }
 
             if (s->unk5A < 4096) {
-                x = 192 + D_801FA3C8[s->unk5A / 64] * 190 / 4096;
+                x = 192 + g_menuEasingTable[s->unk5A / 64] * 190 / 4096;
                 func_801F0FD0(192, 358);
                 prim = func_801E7F4C(s, ot, prim, x, y);
                 func_801F0FD0(0, 0);
@@ -4836,9 +4834,9 @@ static void func_801E9B98(void) {
     ItemMenuState *s;
 
     s = func_801F179C(func_801E4EA4, func_801E95C4);
-    func_801F1D2C(0, D_801EB17C, D_801EB330);
-    func_801F1D2C(0, D_801EB188, D_801EB4BC);
-    func_801F1D2C(0, D_801EB194, D_801EC710);
+    func_801F1D2C(NULL, D_801EB17C, D_801EB330);
+    func_801F1D2C(NULL, D_801EB188, D_801EB4BC);
+    func_801F1D2C(NULL, D_801EB194, D_801EC710);
     D_801ECE24 = 0;
     D_801ECE28 = 0;
     D_801ECE2C = 0;

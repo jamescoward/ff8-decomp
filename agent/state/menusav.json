@@ -1,5 +1,5 @@
 {
- "asm/ovl/menusav/nonmatchings/menusav/func_801E5464": {
+ "asm/ovl/menusav/nonmatchings/menusav/DrawSaveMenuHelpWindow": {
   "attempts": 2,
   "best_diff": 0,
   "model": "fable",
@@ -9,7 +9,7 @@
   "status": "matched",
   "updated": "2026-12-17"
  },
- "asm/ovl/menusav/nonmatchings/menusav/func_801E5510": {
+ "asm/ovl/menusav/nonmatchings/menusav/DrawSaveMenuInfoWindow": {
   "attempts": 1,
   "best_diff": 0,
   "model": "deepseek-v4.1-flash",
@@ -19,7 +19,7 @@
   "status": "matched",
   "updated": "2026-12-17"
  },
- "asm/ovl/menusav/nonmatchings/menusav/func_801E55C4": {
+ "asm/ovl/menusav/nonmatchings/menusav/DrawSaveMenuSlotLabelWindow": {
   "attempts": 1,
   "best_diff": 0,
   "model": "deepseek-v4.1-flash",
@@ -29,18 +29,18 @@
   "status": "matched",
   "updated": "2026-12-17"
  },
- "asm/ovl/menusav/nonmatchings/menusav/func_801E5688": {
+ "asm/ovl/menusav/nonmatchings/menusav/DrawSaveMenuMemoryCardWindow": {
   "attempts": 4,
   "best_diff": 0,
   "model": "fable",
   "notes": [
    "Nothing; the earlier attempt's base.c already matched. Keeping the old `u16` type for the fourth parameter broke the build's match, so the existing prototype was changed to `s32` (the asm uses the full register, and the callers pass a `u16` field either way).",
-   "Draws one memory card column box on the save menu: it calls func_801E55C4 for the header with arg5 & 1, draws the \"Final Fantasy save\" label at x+7, y+16 in white when the card status for slot arg5 is below 2 and gray otherwise, then sets the window rectangle to the card column width and height 34 and returns the result of DrawMenuWindow. func_801E6BE0 calls it twice, for slots 0 and 1."
+   "Draws one memory card column box on the save menu: it calls DrawSaveMenuSlotLabelWindow for the header with arg5 & 1, draws the \"Final Fantasy save\" label at x+7, y+16 in white when the card status for slot arg5 is below 2 and gray otherwise, then sets the window rectangle to the card column width and height 34 and returns the result of DrawMenuWindow. DrawSaveMenu calls it twice, for slots 0 and 1."
   ],
   "status": "matched",
   "updated": "2026-12-17"
  },
- "asm/ovl/menusav/nonmatchings/menusav/func_801E579C": {
+ "asm/ovl/menusav/nonmatchings/menusav/DrawSaveMenuChocoboWorldWindow": {
   "attempts": 1,
   "best_diff": 0,
   "model": "deepseek-v4.1-flash",
@@ -50,17 +50,17 @@
   "status": "matched",
   "updated": "2026-12-17"
  },
- "asm/ovl/menusav/nonmatchings/menusav/func_801E5BCC": {
+ "asm/ovl/menusav/nonmatchings/menusav/SaveFileDrawGilAmount": {
   "attempts": 2,
   "best_diff": 0,
   "model": "opus",
   "notes": [
-   "Gets the save block header for the slot index passed as the fifth argument. It then calls func_801F3824 with the ordering table and primitive cursor unchanged, x + 0x100, y + 0x14, and the header's u32 at 0xC (the `gil` field), and returns the new primitive cursor. func_801E6204 calls it for blocks with status BLOCK_FF8_SAVE."
+   "Gets the save block header for the slot index passed as the fifth argument. It then calls func_801F3824 with the ordering table and primitive cursor unchanged, x + 0x100, y + 0x14, and the header's u32 at 0xC (the `gil` field), and returns the new primitive cursor. SaveFileDrawBlock calls it for blocks with status BLOCK_FF8_SAVE."
   ],
   "status": "matched",
   "updated": "2026-12-18"
  },
- "asm/ovl/menusav/nonmatchings/menusav/func_801E5C38": {
+ "asm/ovl/menusav/nonmatchings/menusav/SaveFileDrawDisc": {
   "attempts": 3,
   "best_diff": 0,
   "model": "deepseek-v4.1-flash",
@@ -72,18 +72,18 @@
   "status": "matched",
   "updated": "2026-12-18"
  },
- "asm/ovl/menusav/nonmatchings/menusav/func_801E5D04": {
+ "asm/ovl/menusav/nonmatchings/menusav/SaveFileDrawLevel": {
   "attempts": 2,
   "best_diff": 0,
   "model": "deepseek-v4.1-flash",
   "notes": [
-   "The 14 remaining differences are callee-saved register allocation (the target keeps arg0, header, and x in s3, s4, and s5, while the C gets a cyclic rotation) together with where the x offset and return-coordinate temporary are scheduled. Reordering the declarations, assignments, compound assignments, and local initializers did not change that allocation; the best C is left in permuter/func_801E5D04/base.c.",
+   "The 14 remaining differences are callee-saved register allocation (the target keeps arg0, header, and x in s3, s4, and s5, while the C gets a cyclic rotation) together with where the x offset and return-coordinate temporary are scheduled. Reordering the declarations, assignments, compound assignments, and local initializers did not change that allocation; the best C is left in permuter/SaveFileDrawLevel/base.c.",
    "Draws a save block's time label and leader level number. It reads the save block header's leader level, passes the adjusted coordinates and string/icon lookups to the menu text and number draw routines, and threads the ordering table and display list cursor through as integers."
   ],
   "status": "matched",
   "updated": "2026-12-18"
  },
- "asm/ovl/menusav/nonmatchings/menusav/func_801E5DC4": {
+ "asm/ovl/menusav/nonmatchings/menusav/SaveFileDrawPlaytime": {
   "attempts": 1,
   "best_diff": 0,
   "model": "deepseek-v4.1-flash",
@@ -93,17 +93,17 @@
   "status": "matched",
   "updated": "2026-12-18"
  },
- "asm/ovl/menusav/nonmatchings/menusav/func_801E5E30": {
+ "asm/ovl/menusav/nonmatchings/menusav/SaveFileDrawPartyPortraits": {
   "attempts": 2,
   "best_diff": 0,
   "model": "opus",
   "notes": [
-   "It looks up the save block header for the given block and, for each of the 3 party character IDs stored in it that is not 0xFF, draws that character's portrait with DrawPortraitNormalTint. The portraits start at x+22, y+2 and are spaced 34 pixels apart, and the function returns the advanced primitive pointer. func_801E6204 calls it when drawing an FF8 save slot."
+   "It looks up the save block header for the given block and, for each of the 3 party character IDs stored in it that is not 0xFF, draws that character's portrait with DrawPortraitNormalTint. The portraits start at x+22, y+2 and are spaced 34 pixels apart, and the function returns the advanced primitive pointer. SaveFileDrawBlock calls it when drawing an FF8 save slot."
   ],
   "status": "matched",
   "updated": "2026-12-18"
  },
- "asm/ovl/menusav/nonmatchings/menusav/func_801E5EE0": {
+ "asm/ovl/menusav/nonmatchings/menusav/SaveFileDrawLocationName": {
   "attempts": 1,
   "best_diff": 0,
   "model": "deepseek-v4.1-flash",
@@ -113,7 +113,7 @@
   "status": "matched",
   "updated": "2026-12-18"
  },
- "asm/ovl/menusav/nonmatchings/menusav/func_801E6060": {
+ "asm/ovl/menusav/nonmatchings/menusav/SaveFileDrawPartyLeaderName": {
   "attempts": 1,
   "best_diff": 0,
   "model": "deepseek-v4.1-flash",
@@ -123,7 +123,7 @@
   "status": "matched",
   "updated": "2026-12-18"
  },
- "asm/ovl/menusav/nonmatchings/menusav/func_801E613C": {
+ "asm/ovl/menusav/nonmatchings/menusav/SaveFileDrawBlockNumber": {
   "attempts": 1,
   "best_diff": 0,
   "model": "deepseek-v4.1-flash",
@@ -133,17 +133,17 @@
   "status": "matched",
   "updated": "2026-12-18"
  },
- "asm/ovl/menusav/nonmatchings/menusav/func_801E6204": {
+ "asm/ovl/menusav/nonmatchings/menusav/SaveFileDrawBlock": {
   "attempts": 1,
   "best_diff": 0,
   "model": "deepseek-v4.1-flash",
   "notes": [
-   "Draws one memory card save-slot row at the given x/y and block index: it picks a label from the card block status, renders the slot details through the helper chain for a valid FF8 save, applies a dimmed menu tint for the status cases that need it, optionally renders the slot number, sets up the window rectangle, and calls DrawMenuWindow to return the updated display-list pointer. It is called by func_801E653C for each visible row on the save-block page."
+   "Draws one memory card save-slot row at the given x/y and block index: it picks a label from the card block status, renders the slot details through the helper chain for a valid FF8 save, applies a dimmed menu tint for the status cases that need it, optionally renders the slot number, sets up the window rectangle, and calls DrawMenuWindow to return the updated display-list pointer. It is called by SaveFileDrawList for each visible row on the save-block page."
   ],
   "status": "matched",
   "updated": "2026-12-17"
  },
- "asm/ovl/menusav/nonmatchings/menusav/func_801E653C": {
+ "asm/ovl/menusav/nonmatchings/menusav/SaveFileDrawList": {
   "attempts": 1,
   "best_diff": 0,
   "model": "deepseek-v4.1-flash",
@@ -153,7 +153,7 @@
   "status": "matched",
   "updated": "2026-12-17"
  },
- "asm/ovl/menusav/nonmatchings/menusav/func_801E6918": {
+ "asm/ovl/menusav/nonmatchings/menusav/DrawSaveMenuProgressBar": {
   "attempts": 4,
   "best_diff": 0,
   "hint_rounds": [
@@ -169,12 +169,12 @@
    "None; all 90 instructions match. The dependency on the removed SDK helper was replaced with the existing setSprtWH macro so psxsdk/libgpu.h stays untouched; menusav, menumain and the main binary all verify.",
    "none",
    "None; all 90 instructions match.",
-   "Draws the save menu's progress indicator by appending a texture-window command and two textured sprites to the ordering table, with the first sprite's width scaled by the progress value and the second fixed at 162x8. It also sets the menu display config for the info icon and window background rectangle, then calls DrawMenuWindow and returns the updated display-list cursor; func_801E6BE0 calls it when the save menu should show progress."
+   "Draws the save menu's progress indicator by appending a texture-window command and two textured sprites to the ordering table, with the first sprite's width scaled by the progress value and the second fixed at 162x8. It also sets the menu display config for the info icon and window background rectangle, then calls DrawMenuWindow and returns the updated display-list cursor; DrawSaveMenu calls it when the save menu should show progress."
   ],
   "status": "matched",
   "updated": "2026-12-18"
  },
- "asm/ovl/menusav/nonmatchings/menusav/func_801E6A80": {
+ "asm/ovl/menusav/nonmatchings/menusav/DrawSaveMenuDataSavedMessage": {
   "attempts": 4,
   "best_diff": 0,
   "hint_rounds": [
@@ -200,17 +200,7 @@
   "status": "matched",
   "updated": "2026-12-19"
  },
- "asm/ovl/menusav/nonmatchings/menusav/func_801E7190": {
-  "attempts": 1,
-  "best_diff": 0,
-  "model": "deepseek-v4.1-flash",
-  "notes": [
-   "Acquires the menu task context via func_801F179C, submits the save/title tick callback and draw callback, marks the CD busy flag, and initializes the save menu context. When the context is non-NULL it clears the Chocobo column flag, sets that flag if the current menu is not the save menu and the Chocobo World enabled bit is set, runs the save menu layout setup and callback, sets the loading and layout fields, then clears brightness and calls func_801F1DB0 when the current menu is the save menu; finally it clears the Chocobo World changed flag."
-  ],
-  "status": "matched",
-  "updated": "2026-12-19"
- },
- "asm/ovl/menusav/nonmatchings/menusav/func_801E7268": {
+ "asm/ovl/menusav/nonmatchings/menusav/OpenTitleMenu": {
   "attempts": 0,
   "best_diff": 0,
   "hint_rounds": [
@@ -228,7 +218,247 @@
   "status": "matched",
   "updated": "2026-12-10"
  },
- "asm/ovl/menusav/nonmatchings/menusav/func_801E760C": {
+ "asm/ovl/menusav/nonmatchings/menusav/DrawChocoboWorldHowToPlayPictures": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Draws up to four magazine picture overlay sprites from a magazine page entry, offset by the display configuration's window rectangle and skipping entries whose id is 0xFF. Returns the updated primitive/display-list pointer."
+  ],
+  "status": "matched",
+  "updated": "2026-12-17"
+ },
+ "asm/ovl/menusav/nonmatchings/menusav/DrawChocoboWorldHowToPlayText": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Iterates the four text overlays of a magazine page, and for each overlay with a valid id computes its position from the menu window background rectangle plus the overlay offsets, resolves the overlay id through GetChocoboWorldHowToPlayText, and draws the message with drawMessageText. On even loop indices it commits the current primitive pointer and restores the previously captured display-list head with getDisplayListHead and storeGpuPacket, returning the resulting pointer."
+  ],
+  "status": "matched",
+  "updated": "2026-12-17"
+ },
+ "asm/ovl/menusav/nonmatchings/menusav/DrawChocoboWorldHowToPlayPageWindow": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Calls DrawChocoboWorldHowToPlayText and DrawChocoboWorldHowToPlayPictures to render text and picture overlays for a magazine page, clears the display config icon fields, copies the config rectangle into g_menuDisplayCfg, and finishes with DrawMenuWindow."
+  ],
+  "status": "matched",
+  "updated": "2026-12-17"
+ },
+ "asm/ovl/menusav/nonmatchings/menusav/WriteTenDecimalDigits": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Converts an unsigned value into a decimal digit string by repeatedly subtracting decreasing powers of ten from the value, adding a fixed character offset to each digit, writing the digits to an output buffer, and null-terminating the result."
+  ],
+  "status": "matched",
+  "updated": "2026-12-17"
+ },
+ "asm/ovl/menusav/nonmatchings/menusav/ConvertBcdLevelToBinary": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Returns 100 when the input is zero; otherwise converts the input as a packed BCD byte by taking the upper nibble times 10 plus the lower nibble."
+  ],
+  "status": "matched",
+  "updated": "2026-12-17"
+ },
+ "asm/ovl/menusav/nonmatchings/menusav/CalculateBokoIdRank": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Calls WriteEightHexDigits to fill a 16-byte buffer, reads bytes 5, 6 and 7, and computes a value from them weighted by 100, 10 and 1. It returns a code from 0 to 6 based on whether that value or the digit pattern matches special cases, and its caller passes the 16-bit color value from CalculateBokoIdFromSerialNumber and stores the result in byte 6 of the save data."
+  ],
+  "status": "matched",
+  "updated": "2026-12-17"
+ },
+ "asm/ovl/menusav/nonmatchings/menusav/RollBokoWeaponDamageDigits": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Converts the low byte of arg0 from packed BCD to a binary value, then calls GetRandom8BitNumber to choose between two randomized digit-packing paths and returns a nonzero packed 4-digit value."
+  ],
+  "status": "matched",
+  "updated": "2026-12-17"
+ },
+ "asm/ovl/menusav/nonmatchings/menusav/RandomizeChocoboWorldEventCells": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Gets the Chocobo World data pointer and fills eight two-byte entries at offset 0x18. For each entry it repeatedly calls GetRandomChocoboWorldMapCell with the values at offsets 0x10 and 0x12 and retries while IsChocoboWorldMapCellFree reports a match against the entries already written."
+  ],
+  "status": "matched",
+  "updated": "2026-12-17"
+ },
+ "asm/ovl/menusav/nonmatchings/menusav/StartNewChocoboWorldMap": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Updates the Chocobo World save data by setting the max HP byte from the level and rank, computing two 16-bit values from GetRandom8BitNumber results, clearing the halfword at offset 0x32, and refreshing the checksum via RefreshChocoboWorldMap."
+  ],
+  "status": "matched",
+  "updated": "2026-12-17"
+ },
+ "asm/ovl/menusav/nonmatchings/menusav/AddToBcdByte": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Converts the byte argument from packed BCD to a number, adds the second argument, clamps the total to 99, and returns the low byte of the value produced by ConvertBinaryToBcd."
+  ],
+  "status": "matched",
+  "updated": "2026-12-19"
+ },
+ "asm/ovl/menusav/nonmatchings/menusav/DrawChocoboWorldBcdDigits": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Formats arg5 as an 8-digit hexadecimal string using the digit base from g_numberFormat, appends a zero byte, and passes the string pointer offset back by arg6 so only the last arg6 digits are shown, along with arg0 through arg4, to func_801F0FEC for rendering, returning its result."
+  ],
+  "status": "matched",
+  "updated": "2026-12-19"
+ },
+ "asm/ovl/menusav/nonmatchings/menusav/DrawChocoboWorldBokoLevel": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Formats a numeric value into a short decimal string using the global number format, replaces leading zeros with the configured blank byte, skips any leading blanks, and renders the remaining string through func_801F0FEC, returning the updated display-list pointer."
+  ],
+  "status": "matched",
+  "updated": "2026-12-19"
+ },
+ "asm/ovl/menusav/nonmatchings/menusav/DrawChocoboWorldHelpBox": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Configures the shared menu display panel with icon type 0x55, no icon subtype, and a fixed rectangle (30, 29, 324, 26). If the save-menu context has a helpMsg pointer, it first draws that text at (40, 38) through func_801F0FEC, then calls DrawMenuWindow with the given ordering table, primitive cursor, mode 0x1000 and menu tint, returning its result."
+  ],
+  "status": "matched",
+  "updated": "2026-12-19"
+ },
+ "asm/ovl/menusav/nonmatchings/menusav/DrawChocoboWorldMenuCursor": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Computes a horizontal offset from the signed halfword at offset 0x32 of arg0 and the g_menuEasingTable table, and a vertical offset from arg2 modulo 4, then calls func_801F0A34 with arg1, zero, and those two positions to draw a menu cursor. Callers pass the save-menu context, a mode of 0 or 1, and the selected-item index from offset 0x46."
+  ],
+  "status": "matched",
+  "updated": "2026-12-19"
+ },
+ "asm/ovl/menusav/nonmatchings/menusav/DrawChocoboWorldReceivedItemsBox": {
+  "attempts": 2,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "It fills g_menuDisplayCfg with icon type ICON_ITEM, the given x/y, a 166 by 160 window, 11 columns, the page range from ctx bytes 0x3A and 0x3B, scrollOffset from ctx 0x38, a data pointer of 0x801D3100 and ctx->layout. It then calls func_801F5EFC at x+28. When ctx->layout is 12 or more it also calls func_801F5F60 with count 2. Last, it hands the packet cursor to func_801EFBB4 with DrawChocoboWorldReceivedItemRow as the per-column callback. Its only caller is DrawChocoboWorldMenu."
+  ],
+  "status": "matched",
+  "updated": "2026-12-20"
+ },
+ "asm/ovl/menusav/nonmatchings/menusav/DrawChocoboWorldSelectedMemoryCardBox": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Looks up a save menu label from the context byte offset by 0x2B, measures its line width to center it horizontally, draws that text via func_801F0FEC, sets the shared menu display config's icon and window rectangle fields, and returns the result of DrawMenuWindow."
+  ],
+  "status": "matched",
+  "updated": "2026-12-19"
+ },
+ "asm/ovl/menusav/nonmatchings/menusav/DrawChocoboWorldStatusBox": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Calls DrawChocoboWorldBokoStatus and DrawChocoboWorldMiniMogStatus to draw the Chocobo World panel contents, then configures the shared menu display panel with icon type 82 and the passed x/y coordinates plus a 236 by 78 rectangle, and returns the result of DrawMenuWindow."
+  ],
+  "status": "matched",
+  "updated": "2026-12-19"
+ },
+ "asm/ovl/menusav/nonmatchings/menusav/DrawChocoboWorldTitleBox": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Draws the save menu's Chocobo World label centered horizontally in a fixed 130-pixel-wide panel and configures the menu display window rectangle before calling DrawMenuWindow."
+  ],
+  "status": "matched",
+  "updated": "2026-12-19"
+ },
+ "asm/ovl/menusav/nonmatchings/menusav/MoveChocoboWorldEventCellToRandomLocation": {
+  "attempts": 1,
+  "best_diff": 4,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "for a person: blocked in round 2: The only byte-exact match shifts arg0 by arg1 * 2 and accesses unk18 through a raw byte offset, which the review explicitly forbids; the allowed 2D-pair and plain field-index forms leave 4 to 7 instructions different (the shifted base is computed before the loop in the target, but after the loop or with the offset folded into the pointer in every allowed form). Left the function as INCLUDE_ASM as instructed; base.c holds the complete allowed C draft."
+  ],
+  "status": "skipped",
+  "updated": "2026-12-19"
+ },
+ "asm/ovl/menusav/nonmatchings/menusav/OpenSaveMenu": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Acquires the menu task context via func_801F179C, submits the save/title tick callback and draw callback, marks the CD busy flag, and initializes the save menu context. When the context is non-NULL it clears the Chocobo column flag, sets that flag if the current menu is not the save menu and the Chocobo World enabled bit is set, runs the save menu layout setup and callback, sets the loading and layout fields, then clears brightness and calls func_801F1DB0 when the current menu is the save menu; finally it clears the Chocobo World changed flag."
+  ],
+  "status": "matched",
+  "updated": "2026-12-19"
+ },
+ "asm/ovl/menusav/nonmatchings/menusav/PrepareBokoForChocoboWorld": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Zeroes a 0x80-byte menu buffer, copies the Chocobo World save data into its start, clears the four item-class counts, sets the in-world flag, updates the Chocobo level through ConvertBinaryToBcd unless it is already 100, sets byte 0x0E to 1, and clears bit 0x8000 of the ID field."
+  ],
+  "status": "matched",
+  "updated": "2026-12-19"
+ },
+ "asm/ovl/menusav/nonmatchings/menusav/ReadChocoboWorldSaveData": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "for a person: blocked in round 3: The C matches (0 instructions differ) and items 2 and 3 are fixed, but review item 1 cannot be completed within the worker rules: func_8004EF68 is the Psy-Q libmcx function McxGetMem in src/psxsdk/libsnd.c, which has no owning header, and the SDK (including include/psxsdk/) may not be touched. A person needs to add its SDK declaration (for example include/psxsdk/libmcx.h or libsnd.h as s32 func_8004EF68(s32, u8 *, s32, s32)) and move the temporary prototype from menusav.c there."
+  ],
+  "status": "skipped",
+  "updated": "2026-12-19"
+ },
+ "asm/ovl/menusav/nonmatchings/menusav/RelocateChocoboWorldEventCellUnderBoko": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Calls GetChocoboWorldData to get the Chocobo World save data, reads its unk10 and unk12 words shifted right by 10, and scans eight byte pairs at unk18; for each pair matching those shifted values, repeatedly generates a new pair with GetRandomChocoboWorldMapCell until IsChocoboWorldMapCellFree reports it is not already present in the earlier portion of unk18, then stores the new pair."
+  ],
+  "status": "matched",
+  "updated": "2026-12-19"
+ },
+ "asm/ovl/menusav/nonmatchings/menusav/SubtractFromBcdByte": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Converts a BCD-encoded byte to binary, subtracts arg1, clamps negative results to zero, then encodes the value through ConvertBinaryToBcd and returns the low byte."
+  ],
+  "status": "matched",
+  "updated": "2026-12-19"
+ },
+ "asm/ovl/menusav/nonmatchings/menusav/UpdateChocoboWorldMenuEntries": {
   "attempts": 2,
   "best_diff": 0,
   "hint_rounds": [
@@ -242,42 +472,12 @@
   "model": "deepseek-v4.1-flash",
   "notes": [
    "none",
-   "Reads the byte at offset 0x3C of the save menu context, shifts it left by 4, passes it through func_801EAE98 and func_801E7524, and returns that result. When the result is 0, it updates the byte at offset 0x45 from the Chocobo world flag bits; when the result is neither 0 nor -1, it writes bit 3 to offset 0x45."
+   "Reads the byte at offset 0x3C of the save menu context, shifts it left by 4, passes it through PollPocketStationCheck and GetPocketStationCardStatus, and returns that result. When the result is 0, it updates the byte at offset 0x45 from the Chocobo world flag bits; when the result is neither 0 nor -1, it writes bit 3 to offset 0x45."
   ],
   "status": "matched",
   "updated": "2026-12-20"
  },
- "asm/ovl/menusav/nonmatchings/menusav/func_801E7830": {
-  "attempts": 1,
-  "best_diff": 0,
-  "model": "deepseek-v4.1-flash",
-  "notes": [
-   "Zeroes a 0x80-byte menu buffer, copies the Chocobo World save data into its start, clears the four item-class counts, sets the in-world flag, updates the Chocobo level through func_801EB1DC unless it is already 100, sets byte 0x0E to 1, and clears bit 0x8000 of the ID field."
-  ],
-  "status": "matched",
-  "updated": "2026-12-19"
- },
- "asm/ovl/menusav/nonmatchings/menusav/func_801E7938": {
-  "attempts": 1,
-  "best_diff": 0,
-  "model": "deepseek-v4.1-flash",
-  "notes": [
-   "Computes a horizontal offset from the signed halfword at offset 0x32 of arg0 and the D_801FA3C8 table, and a vertical offset from arg2 modulo 4, then calls func_801F0A34 with arg1, zero, and those two positions to draw a menu cursor. Callers pass the save-menu context, a mode of 0 or 1, and the selected-item index from offset 0x46."
-  ],
-  "status": "matched",
-  "updated": "2026-12-19"
- },
- "asm/ovl/menusav/nonmatchings/menusav/func_801E79CC": {
-  "attempts": 1,
-  "best_diff": 0,
-  "model": "deepseek-v4.1-flash",
-  "notes": [
-   "for a person: blocked in round 3: The C matches (0 instructions differ) and items 2 and 3 are fixed, but review item 1 cannot be completed within the worker rules: func_8004EF68 is the Psy-Q libmcx function McxGetMem in src/psxsdk/libsnd.c, which has no owning header, and the SDK (including include/psxsdk/) may not be touched. A person needs to add its SDK declaration (for example include/psxsdk/libmcx.h or libsnd.h as s32 func_8004EF68(s32, u8 *, s32, s32)) and move the temporary prototype from menusav.c there."
-  ],
-  "status": "skipped",
-  "updated": "2026-12-19"
- },
- "asm/ovl/menusav/nonmatchings/menusav/func_801E7B5C": {
+ "asm/ovl/menusav/nonmatchings/menusav/UpdateChocoboWorldProgramLoad": {
   "attempts": 1,
   "best_diff": 0,
   "model": "deepseek-v4.1-flash",
@@ -286,205 +486,5 @@
   ],
   "status": "matched",
   "updated": "2026-12-19"
- },
- "asm/ovl/menusav/nonmatchings/menusav/func_801E9804": {
-  "attempts": 1,
-  "best_diff": 0,
-  "model": "deepseek-v4.1-flash",
-  "notes": [
-   "Looks up a save menu label from the context byte offset by 0x2B, measures its line width to center it horizontally, draws that text via func_801F0FEC, sets the shared menu display config's icon and window rectangle fields, and returns the result of DrawMenuWindow."
-  ],
-  "status": "matched",
-  "updated": "2026-12-19"
- },
- "asm/ovl/menusav/nonmatchings/menusav/func_801E98C8": {
-  "attempts": 1,
-  "best_diff": 0,
-  "model": "deepseek-v4.1-flash",
-  "notes": [
-   "Draws the save menu's Chocobo World label centered horizontally in a fixed 130-pixel-wide panel and configures the menu display window rectangle before calling DrawMenuWindow."
-  ],
-  "status": "matched",
-  "updated": "2026-12-19"
- },
- "asm/ovl/menusav/nonmatchings/menusav/func_801E9988": {
-  "attempts": 1,
-  "best_diff": 0,
-  "model": "deepseek-v4.1-flash",
-  "notes": [
-   "Configures the shared menu display panel with icon type 0x55, no icon subtype, and a fixed rectangle (30, 29, 324, 26). If the save-menu context has a helpMsg pointer, it first draws that text at (40, 38) through func_801F0FEC, then calls DrawMenuWindow with the given ordering table, primitive cursor, mode 0x1000 and menu tint, returning its result."
-  ],
-  "status": "matched",
-  "updated": "2026-12-19"
- },
- "asm/ovl/menusav/nonmatchings/menusav/func_801E9ADC": {
-  "attempts": 1,
-  "best_diff": 0,
-  "model": "deepseek-v4.1-flash",
-  "notes": [
-   "Draws up to four magazine picture overlay sprites from a magazine page entry, offset by the display configuration's window rectangle and skipping entries whose id is 0xFF. Returns the updated primitive/display-list pointer."
-  ],
-  "status": "matched",
-  "updated": "2026-12-17"
- },
- "asm/ovl/menusav/nonmatchings/menusav/func_801E9BC4": {
-  "attempts": 1,
-  "best_diff": 0,
-  "model": "deepseek-v4.1-flash",
-  "notes": [
-   "Iterates the four text overlays of a magazine page, and for each overlay with a valid id computes its position from the menu window background rectangle plus the overlay offsets, resolves the overlay id through func_801E9AB4, and draws the message with drawMessageText. On even loop indices it commits the current primitive pointer and restores the previously captured display-list head with getDisplayListHead and storeGpuPacket, returning the resulting pointer."
-  ],
-  "status": "matched",
-  "updated": "2026-12-17"
- },
- "asm/ovl/menusav/nonmatchings/menusav/func_801E9CD4": {
-  "attempts": 1,
-  "best_diff": 0,
-  "model": "deepseek-v4.1-flash",
-  "notes": [
-   "Calls func_801E9BC4 and func_801E9ADC to render text and picture overlays for a magazine page, clears the display config icon fields, copies the config rectangle into g_menuDisplayCfg, and finishes with DrawMenuWindow."
-  ],
-  "status": "matched",
-  "updated": "2026-12-17"
- },
- "asm/ovl/menusav/nonmatchings/menusav/func_801EA180": {
-  "attempts": 2,
-  "best_diff": 0,
-  "model": "opus",
-  "notes": [
-   "It fills g_menuDisplayCfg with icon type ICON_ITEM, the given x/y, a 166 by 160 window, 11 columns, the page range from ctx bytes 0x3A and 0x3B, scrollOffset from ctx 0x38, a data pointer of 0x801D3100 and ctx->layout. It then calls func_801F5EFC at x+28. When ctx->layout is 12 or more it also calls func_801F5F60 with count 2. Last, it hands the packet cursor to func_801EFBB4 with func_801EA034 as the per-column callback. Its only caller is func_801EA9AC."
-  ],
-  "status": "matched",
-  "updated": "2026-12-20"
- },
- "asm/ovl/menusav/nonmatchings/menusav/func_801EA37C": {
-  "attempts": 1,
-  "best_diff": 0,
-  "model": "deepseek-v4.1-flash",
-  "notes": [
-   "Formats a numeric value into a short decimal string using the global number format, replaces leading zeros with the configured blank byte, skips any leading blanks, and renders the remaining string through func_801F0FEC, returning the updated display-list pointer."
-  ],
-  "status": "matched",
-  "updated": "2026-12-19"
- },
- "asm/ovl/menusav/nonmatchings/menusav/func_801EA444": {
-  "attempts": 1,
-  "best_diff": 0,
-  "model": "deepseek-v4.1-flash",
-  "notes": [
-   "Formats arg5 as an 8-digit hexadecimal string using the digit base from g_numberFormat, appends a zero byte, and passes the string pointer offset back by arg6 so only the last arg6 digits are shown, along with arg0 through arg4, to func_801F0FEC for rendering, returning its result."
-  ],
-  "status": "matched",
-  "updated": "2026-12-19"
- },
- "asm/ovl/menusav/nonmatchings/menusav/func_801EA904": {
-  "attempts": 1,
-  "best_diff": 0,
-  "model": "deepseek-v4.1-flash",
-  "notes": [
-   "Calls func_801EA640 and func_801EA4E0 to draw the Chocobo World panel contents, then configures the shared menu display panel with icon type 82 and the passed x/y coordinates plus a 236 by 78 rectangle, and returns the result of DrawMenuWindow."
-  ],
-  "status": "matched",
-  "updated": "2026-12-19"
- },
- "asm/ovl/menusav/nonmatchings/menusav/func_801EB0F4": {
-  "attempts": 1,
-  "best_diff": 0,
-  "model": "deepseek-v4.1-flash",
-  "notes": [
-   "Converts an unsigned value into a decimal digit string by repeatedly subtracting decreasing powers of ten from the value, adding a fixed character offset to each digit, writing the digits to an output buffer, and null-terminating the result."
-  ],
-  "status": "matched",
-  "updated": "2026-12-17"
- },
- "asm/ovl/menusav/nonmatchings/menusav/func_801EB224": {
-  "attempts": 1,
-  "best_diff": 0,
-  "model": "deepseek-v4.1-flash",
-  "notes": [
-   "Converts the byte argument from packed BCD to a number, adds the second argument, clamps the total to 99, and returns the low byte of the value produced by func_801EB1DC."
-  ],
-  "status": "matched",
-  "updated": "2026-12-19"
- },
- "asm/ovl/menusav/nonmatchings/menusav/func_801EB270": {
-  "attempts": 1,
-  "best_diff": 0,
-  "model": "deepseek-v4.1-flash",
-  "notes": [
-   "Converts a BCD-encoded byte to binary, subtracts arg1, clamps negative results to zero, then encodes the value through func_801EB1DC and returns the low byte."
-  ],
-  "status": "matched",
-  "updated": "2026-12-19"
- },
- "asm/ovl/menusav/nonmatchings/menusav/func_801EB2B8": {
-  "attempts": 1,
-  "best_diff": 0,
-  "model": "deepseek-v4.1-flash",
-  "notes": [
-   "Returns 100 when the input is zero; otherwise converts the input as a packed BCD byte by taking the upper nibble times 10 plus the lower nibble."
-  ],
-  "status": "matched",
-  "updated": "2026-12-17"
- },
- "asm/ovl/menusav/nonmatchings/menusav/func_801EB334": {
-  "attempts": 1,
-  "best_diff": 0,
-  "model": "deepseek-v4.1-flash",
-  "notes": [
-   "Calls func_801EB1AC to fill a 16-byte buffer, reads bytes 5, 6 and 7, and computes a value from them weighted by 100, 10 and 1. It returns a code from 0 to 6 based on whether that value or the digit pattern matches special cases, and its caller passes the 16-bit color value from func_801EB2E4 and stores the result in byte 6 of the save data."
-  ],
-  "status": "matched",
-  "updated": "2026-12-17"
- },
- "asm/ovl/menusav/nonmatchings/menusav/func_801EB458": {
-  "attempts": 1,
-  "best_diff": 0,
-  "model": "deepseek-v4.1-flash",
-  "notes": [
-   "Converts the low byte of arg0 from packed BCD to a binary value, then calls func_801EB0B8 to choose between two randomized digit-packing paths and returns a nonzero packed 4-digit value."
-  ],
-  "status": "matched",
-  "updated": "2026-12-17"
- },
- "asm/ovl/menusav/nonmatchings/menusav/func_801EB630": {
-  "attempts": 1,
-  "best_diff": 4,
-  "model": "deepseek-v4.1-flash",
-  "notes": [
-   "for a person: blocked in round 2: The only byte-exact match shifts arg0 by arg1 * 2 and accesses unk18 through a raw byte offset, which the review explicitly forbids; the allowed 2D-pair and plain field-index forms leave 4 to 7 instructions different (the shifted base is computed before the loop in the target, but after the loop or with the offset folded into the pointer in every allowed form). Left the function as INCLUDE_ASM as instructed; base.c holds the complete allowed C draft."
-  ],
-  "status": "skipped",
-  "updated": "2026-12-19"
- },
- "asm/ovl/menusav/nonmatchings/menusav/func_801EB6B4": {
-  "attempts": 1,
-  "best_diff": 0,
-  "model": "deepseek-v4.1-flash",
-  "notes": [
-   "Gets the Chocobo World data pointer and fills eight two-byte entries at offset 0x18. For each entry it repeatedly calls func_801EB578 with the values at offsets 0x10 and 0x12 and retries while func_801EB5F0 reports a match against the entries already written."
-  ],
-  "status": "matched",
-  "updated": "2026-12-17"
- },
- "asm/ovl/menusav/nonmatchings/menusav/func_801EB768": {
-  "attempts": 1,
-  "best_diff": 0,
-  "model": "deepseek-v4.1-flash",
-  "notes": [
-   "Calls getChocoboWorldPtr to get the Chocobo World save data, reads its unk10 and unk12 words shifted right by 10, and scans eight byte pairs at unk18; for each pair matching those shifted values, repeatedly generates a new pair with func_801EB578 until func_801EB5F0 reports it is not already present in the earlier portion of unk18, then stores the new pair."
-  ],
-  "status": "matched",
-  "updated": "2026-12-19"
- },
- "asm/ovl/menusav/nonmatchings/menusav/func_801EB890": {
-  "attempts": 1,
-  "best_diff": 0,
-  "model": "deepseek-v4.1-flash",
-  "notes": [
-   "Updates the Chocobo World save data by setting the max HP byte from the level and rank, computing two 16-bit values from func_801EB0B8 results, clearing the halfword at offset 0x32, and refreshing the checksum via func_801EB850."
-  ],
-  "status": "matched",
-  "updated": "2026-12-17"
  }
 }

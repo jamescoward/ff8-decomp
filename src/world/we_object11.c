@@ -5,8 +5,8 @@
 #include "psxsdk/inline_c.h"
 #include "psxsdk/libc.h"
 #include "gamestate.h"
-#include "input/gamepad.h"
-#include "input/vibration.h"
+#include "peripherals/gamepad.h"
+#include "peripherals/vibration.h"
 #include "ui/icon.h"
 #include "ui/window.h"
 #include "world/we_object11.h"
@@ -460,7 +460,7 @@ u8 *func_800C0D00(s32 arg0, s32 arg1, u8 *arg2) {
     if (misalign != 0) {
         primCursor = (u16 *)((u8 *)primCursor + (4 - misalign));
     }
-    D_800DDB00[arg0]->unkC = D_800DDB00[arg0]->unk68[0] << 4;
+    D_800DDB00[arg0]->unk0C = D_800DDB00[arg0]->unk68[0] << 4;
     D_800DDB00[arg0]->unkE = D_800DDB00[arg0]->unk68[1];
     D_800DDB00[arg0]->unk6C = D_800DDB00[arg0]->unk8;
     ft4 = (POLY_FT4 *)primCursor;
@@ -730,7 +730,7 @@ void func_800C2B04(s32 arg0, s32 arg1, u32 arg2, s32 arg3) {
         prodSum += obj->unk68[j - 2] * obj->unk68[j - 1];
     }
     // Each store re-reads D_800DDB00[arg0]; writing through obj doesn't match.
-    D_800DDB00[arg0]->unkC = D_800DDB00[arg0]->unk68[j - 2] << 4;
+    D_800DDB00[arg0]->unk0C = D_800DDB00[arg0]->unk68[j - 2] << 4;
     D_800DDB00[arg0]->unkE = D_800DDB00[arg0]->unk68[j - 1];
     D_800DDB00[arg0]->unk8 = &D_800DDB00[arg0]->unk6C[prodSum + sum];
     D_800DDB00[arg0]->unk50 = 0;
