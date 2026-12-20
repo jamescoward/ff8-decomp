@@ -75,7 +75,10 @@ static s32 func_801A9234(EffectEntity *entity) {
     return 0;
 }
 
-INCLUDE_ASM("asm/ovl/effect_053/nonmatchings/effect_053_8D4C", func_801A92D4);
+void func_801A92D4(EffectEntity *entity) {
+    entity->pos.vx = 0x400;
+    entity->pc++;
+}
 
 void func_801A92EC(EffectEntity *entity) {
     // The match needs a pointer walk here: indexing D_800EF738 builds its address too late.
