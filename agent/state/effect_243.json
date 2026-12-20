@@ -642,10 +642,12 @@
   "updated": "2026-12-15"
  },
  "asm/ovl/effect_243/nonmatchings/effect_243/func_801AD464": {
-  "attempts": 1,
-  "model": "deepseek-v4.1-flash",
+  "attempts": 3,
+  "best_diff": 0,
+  "model": "fable",
   "notes": [
-   "out of time before round 3"
+   "out of time before round 3",
+   "Matched; `make verify-effect_243` reports MATCH with no compiler warnings in effect_243.c, and lint reports 0 errors (its one warning, \"3 new gotos\", is not from this change: the diff adds no goto). Review items 3 to 8 are fixed, but four things the review asked to remove are still needed for the match, each tried in the plain form first and each with a comment in the code. (1) The first loop keeps `*(s32 *)((u8 *)word + i)` with `i` counting bytes: `words[i]` with a word count (three variants) makes gcc walk two pointers plus a counter, and `u8 *` locals from `.bytes` leave 44 instructions different. (2) The `word = &field; *word = value;` stores stay for `unk8`, `unk74`, `unk40.word` and `unk14.word`: as plain field stores gcc moves the next global pointer load ahead of them, and reordering the statements produced identical output. (3) The `D_801CCF78` loop keeps an `s32 *` stepped by `sizeof(D_801CCF78_Struct) / sizeof(s32)`: `D_801CCF78[i].unk0 = 0` lets gcc hoist the `D_801CCF6C` load out of the loop, and a struct pointer plus `word = &script->unk0` adds a move. (4) The slot vectors are read through a view `func_801AD464_slot` at the top of the .c instead of a union in `BattleEffectSlot`: a union there would rename `pos`, `unkC`, `facing`, `unk10` and `unk094` to `unk09A` for every user in a shared header. Also: a typed `D_801CC9FC_Struct *` local leaves 66 instructions different, so `D_801CC9FC` is now `s32 *` and the function reads `word[7]`, with `D_801CC9FC_Struct` removed; `func_801A0FB4` and `func_801AD8C4` stay non-static in the .c prototype block because both are still INCLUDE_ASM and a `static` prototype adds a \"declared static but never defined\" warning each."
   ],
   "status": "stuck",
   "updated": "2026-12-20"
