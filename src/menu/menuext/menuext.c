@@ -2,6 +2,7 @@
 #include "ability_list.h"
 #include "battle.h"
 #include "ui/display.h"
+#include "ui/icon.h"
 #include "battle_results/number.h"
 #include "menu.h"
 #include "menumain.h"
@@ -623,7 +624,27 @@ INCLUDE_ASM("asm/ovl/menuext/nonmatchings/menuext", func_801E79C8);
 
 INCLUDE_ASM("asm/ovl/menuext/nonmatchings/menuext", func_801E7B00);
 
-INCLUDE_ASM("asm/ovl/menuext/nonmatchings/menuext", func_801E7C9C);
+void *func_801E7C9C(void *arg0, u8 *arg1, s32 arg2, s32 arg3, s32 arg4) {
+    MenuDisplayConfig *cfg;
+    u8 *name;
+    s32 x;
+    s32 y;
+
+    y = arg3 + 6;
+    name = getAbilityName(arg4);
+    x = (244 - getFirstLineWidth(name)) / 2;
+    x += arg2;
+    arg1 = func_801F0FEC(arg0, arg1, x, y, name, DIALOG_COLOR_WHITE);
+    cfg = &g_menuDisplayCfg;
+    cfg->iconType = ICON_INFO;
+    cfg->iconSubType = 0;
+    cfg->windowBackgroundRect.x = arg2;
+    cfg->windowBackgroundRect.y = arg3;
+    cfg->windowBackgroundRect.w = 244;
+    cfg->windowBackgroundRect.h = 22;
+    arg1 = DrawMenuWindow(arg0, arg1, ONE, g_menuTint[MENU_TINT_NORMAL]);
+    return arg1;
+}
 
 // The OT and the packet cursor arrive as s32 because every MenuRowCallback shares that type, so they are pointers stored in integers.
 void *func_801E7D88(void *arg0, void *arg1, s32 arg2, s32 arg3, s32 arg4) {
