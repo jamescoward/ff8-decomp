@@ -1,0 +1,12 @@
+{
+ "asm/ovl/effect_021/nonmatchings/effect_021/func_801A037C": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Sets the 3x3 rotation matrix fields to identity (diagonal 0x1000, off-diagonal 0) and zeroes the three translation words."
+  ],
+  "status": "matched",
+  "updated": "2026-12-20"
+ }
+}
