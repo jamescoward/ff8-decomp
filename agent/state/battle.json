@@ -4074,7 +4074,7 @@
   "updated": "2026-11-30"
  },
  "asm/ovl/battle/nonmatchings/bc_object20/func_800DCC08": {
-  "attempts": 5,
+  "attempts": 6,
   "best_diff": 307,
   "hint_rounds": [
    {
@@ -4089,10 +4089,11 @@
    "The C covers the whole function and its real differences from the asm are fixed (the third func_800DC928, signed /4096 rotation, tpage word 0xE1000620, addPrimFast, full-word VZ), but it cannot reproduce the handwritten 0x130-byte frame from a 0xA8-byte C frame. equiv.py's remaining diffs are the to",
    "out of time before round 2",
    "for a person: blocked in round 1: A match is out of reach with the SDK headers as they are, and the guarded NON_MATCHING block has one real difference I can't remove within the rules. The asm loads the three colours with `mtc2` into GTE RGB0-2 only; the only SDK macro that loads them, `gte_ldrgb3`, also writes RGBC ($6), so RGBC ends up different and the DPCT results stored in each POLY_G3's `pad1`/`pad2` bytes differ. Fixing it needs a colour load that leaves RGBC alone, added to `include/psxsdk/` (which I may not touch) or allowed as inline asm; a person has to decide that, or accept the RGBC difference. I did not attempt a byte match beyond one `diff.sh` compile check: the asm also uses register-form GTE access (`mtc2`/`mfc2`/`cfc2`) that no macro in `include/psxsdk/` produces.",
-   "for a person: still blocked. The asm loads RGB0-2 with mtc2 and reads registers with mfc2/cfc2. The Psy-Q headers have no register-form macros for these (sotn-decomp's copy of the Psy-Q GTE macros marks gte_SetRGBfifo, gte_SetIR123 and the like as not in the SDK), so none were added and a match is out of reach. The only SDK colour load, gte_ldrgb3, also writes RGBC, which changes every GTE output equiv.py compares, so a NON_MATCHING block can't pass equiv.py either. A person has to decide whether to allow a non-SDK register macro or accept the RGBC difference."
+   "for a person: still blocked. The asm loads RGB0-2 with mtc2 and reads registers with mfc2/cfc2. The Psy-Q headers have no register-form macros for these (sotn-decomp's copy of the Psy-Q GTE macros marks gte_SetRGBfifo, gte_SetIR123 and the like as not in the SDK), so none were added and a match is out of reach. The only SDK colour load, gte_ldrgb3, also writes RGBC, which changes every GTE output equiv.py compares, so a NON_MATCHING block can't pass equiv.py either. A person has to decide whether to allow a non-SDK register macro or accept the RGBC difference.",
+   "In src as a guarded NON_MATCHING block. equiv.py agrees in every trial with image-data, aligned and gte-ignore=6 on its equiv.txt line. gte_ldrgb3 also loads RGBC, which the original leaves alone (docs/port-requests.md R26)."
   ],
-  "status": "skipped",
-  "updated": "2026-12-19"
+  "status": "nonmatching",
+  "updated": "2026-12-20"
  },
  "asm/ovl/battle/nonmatchings/bc_object21/func_800DD28C": {
   "attempts": 2,

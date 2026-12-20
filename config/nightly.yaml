@@ -1,0 +1,62 @@
+# The nightly integration check (.github/workflows/nightly.yml, tools/nightly.py).
+#
+# Every check reports only while its `required` is false: the job passes whatever it finds, and
+# the summary and nightly.json say what differs. Turn a check's `required` on once it comes out
+# clean, and from then on the nightly job fails as soon as that check finds a difference again,
+# or can't run. What a clean result means for each kind of check:
+#
+#   emu-FIXTURE-screens  The emulator plays the fixture twice, once with the original code and
+#                        once with every NON_MATCHING function swapped for its C at the same
+#                        time. Required means every screenshot must be identical in both runs.
+#   emu-FIXTURE-ram      The same two runs, comparing main RAM at the same frames. Required
+#                        means no word may differ apart from the symbols listed under `ignore`
+#                        (code that isn't byte for byte the original takes different time, so
+#                        clocks and counters can differ even when the behaviour is the same).
+#   port-FIXTURE-ram     port/tools/ram_compare.py: the native port's RAM against the
+#                        emulator's at the fixture's frame. Required means every difference must
+#                        be explained in port/config/ram_diff.txt or the fixture's own
+#                        .ram_diff.txt, and the comparison must run at all (today only the field
+#                        runs its frames in the port).
+#   nonmatching-build    make build NON_MATCHING=1 compiles and links. Required means a
+#                        NON_MATCHING block that doesn't build fails the night.
+#
+# `ignore` takes symbol names, for RAM checks only: a difference that starts in one of them
+# doesn't count.
+
+# The frames each fixture captures at. A field, world or battle frame is a call of the function
+# the mode makes once a frame, counted from where the fixture starts; a boot frame is a vblank
+# from power-on (tools/emu/schedules/boot.txt sets those).
+fixtures:
+  boot:
+    schedule: tools/emu/schedules/boot.txt
+  field:
+    fixture: port/scenarios/field.txt
+    binary: field
+    mark: func_80099180
+    frames: [100, 300]
+  world:
+    fixture: port/scenarios/world.txt
+    binary: world
+    mark: func_800A01DC
+    frames: [100, 300]
+  battle:
+    fixture: port/scenarios/battle.txt
+    binary: battle
+    mark: func_800B26B8
+    # The battle's frame runs many times a vblank while it loads, then once every 4 vblanks from
+    # about frame 2000, when the stage shows. By frame 3000 the party is fighting.
+    frames: [2000, 3000]
+
+checks:
+  emu-boot-screens: {required: false}
+  emu-boot-ram: {required: false, ignore: []}
+  emu-field-screens: {required: false}
+  emu-field-ram: {required: false, ignore: []}
+  emu-world-screens: {required: false}
+  emu-world-ram: {required: false, ignore: []}
+  emu-battle-screens: {required: false}
+  emu-battle-ram: {required: false, ignore: []}
+  port-field-ram: {required: false}
+  port-world-ram: {required: false}
+  port-battle-ram: {required: false}
+  nonmatching-build: {required: false}

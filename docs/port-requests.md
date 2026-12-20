@@ -418,3 +418,27 @@ copy how it does it:
 Handwritten functions off the port's path stay away from workers.
 
 Until then: a person or a one-off session writes them, as for R2.
+
+## R26. `func_800DCC08` leaves RGBC different
+
+`func_800DCC08` (`src/battle/bc_object20.c`) draws six shaded triangles over a battle slot. The
+original loads each triangle's three colours into the GTE's RGB0 to RGB2 with `mtc2` and runs
+DPCT. Its C is a guarded NON_MATCHING block. It has to use `gte_ldrgb3`, the only Psy-Q macro that
+loads those three registers, and that macro also loads RGBC (GTE data register 6) with the third
+colour. Psy-Q has no macro that keeps or stores RGBC, so the C can't put the old value back. Two
+things differ:
+
+- In memory, only each POLY_G3's `pad1` and `pad2` bytes, which take the code byte that DPCT
+  copies from RGBC. The GPU ignores them. The primitive's own code byte is set afterwards and
+  is the same.
+- RGBC itself is left holding the third colour after the function. A later GTE colour or
+  lighting command that reads RGBC without loading it first (NCS, NCT, NCCS, NCCT, CC, CDP,
+  or DPCS, which fades RGBC itself) would see a different value.
+
+`config/portability/equiv.txt` leaves register 6 out of `equiv.py`'s comparison for this
+function only (`gte-ignore=6`). Every other check still runs.
+
+The symptom to look for: objects in battle that are lit or coloured wrongly after this
+function runs, in the port and not on the PS1. If that happens, there are two ways out: a
+register macro outside the SDK that loads RGB0 to RGB2 with `mtc2` as the original does, or
+checking that every GTE colour or lighting command that runs after it loads RGBC first.

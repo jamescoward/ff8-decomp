@@ -11,9 +11,23 @@ since that proves nothing. RAM dumps are compared too, but only reported: code t
 byte for byte the original takes a different number of cycles, and a few timing counters
 always end up different even when the behaviour is the same.
 
+With --together, the second run has every function swapped at once, each linked at its own
+address from 0x80200000 up, to see how the NON_MATCHING C behaves as a whole. A function that
+can't be relinked (it uses its file's own data, say) is left out and listed. The check then
+reports each screenshot and RAM dump that differs, with how many pixels or words and where,
+and --json writes that down. Nothing in it comes from the game but counts, addresses and
+symbol names.
+
+Instead of a SCHEDULE, --scenario, --mark and --frames start the game the way a port scenario
+fixture does and capture at the mode's own frames (run.py). --build-only only builds the
+replacements and prints the listing, which --listing then reuses for each schedule or fixture.
+
 Usage:
     python3 tools/emu/nonmatching.py SCHEDULE --card emu/card.mcd [FUNC ...]
                                      [--binary NAME] [--out emu/nonmatching]
+    python3 tools/emu/nonmatching.py --together [SCHEDULE | --scenario POKES --mark MARK
+                                     --frames F,...] --card emu/card.mcd [--names BINARY ...]
+                                     [--json FILE] [--build-only | --listing LIST] [FUNC ...]
 
 Without FUNC it checks every function in src/ with a NON_MATCHING definition.
 Needs a verified build (the original symbols come from the built ELF) and tools/emu/setup.sh.
@@ -25,12 +39,18 @@ import os
 import re
 import shutil
 import subprocess
+import json
+import struct
 import sys
+import zlib
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 HERE = os.path.dirname(os.path.abspath(__file__))
 SIG_BYTES = 12
 LOAD_ADDR = 0x80700000
+# With --together the replacements go one after another from here, up to the end of 8 MB.
+TOGETHER_ADDR = 0x80200000
+REPLACE_END = 0x80800000
 NM = "mipsel-linux-gnu-nm"
 LD = "mipsel-linux-gnu-ld"
 OBJCOPY = "mipsel-linux-gnu-objcopy"
@@ -47,7 +67,7 @@ PLACE_LD = """SECTIONS {
     .bss : { *(.sbss*) *(.bss*) *(COMMON) }
     /DISCARD/ : { *(.reginfo) *(.MIPS.abiflags) *(.pdr) *(.comment) *(.mdebug*) *(.gnu.attributes) }
 }
-""" % LOAD_ADDR
+"""
 
 
 def run(cmd, **kw):
@@ -110,12 +130,12 @@ def compile_nonmatching(src, binary, work):
     return os.path.join(work, obj)
 
 
-def global_symbols(path):
-    """name -> address of the global symbols nm lists for path."""
+def global_symbols(path, local=False):
+    """name -> address of the global symbols nm lists for path, with local ones too if asked."""
     syms = {}
     for line in run([NM, path]).splitlines():
         parts = line.split()
-        if len(parts) == 3 and parts[1] in "ABDGRSTVW":
+        if len(parts) == 3 and (parts[1] in "ABDGRSTVW" or local and parts[1] in "bdgrst"):
             syms[parts[2]] = int(parts[0], 16)
     return syms
 
@@ -154,15 +174,24 @@ def code_at(elf, addr, size):
     sys.exit("no code at %08X in %s" % (addr, elf))
 
 
-def build_replacement(name, src, binary, work):
+class CantReplace(Exception):
+    pass
+
+
+def link_replacement(name, src, binary, work, load):
+    """Compile name's NON_MATCHING C and link it at load against the original binary's symbols.
+    Returns (blob, FUNC line, end address)."""
     os.makedirs(work, exist_ok=True)
     obj = compile_nonmatching(src, binary, work)
     if name not in global_symbols(obj):
-        sys.exit("%s has no global %s with NON_MATCHING=1" % (src, name))
+        if name not in global_symbols(obj, local=True):
+            raise CantReplace("%s has no %s with NON_MATCHING=1" % (src, name))
+        # A static function: make it global, so the linker can place it and find it.
+        run([OBJCOPY, "--globalize-symbol=" + name, obj])
     refs = local_data_refs(obj, name)
     if refs:
-        sys.exit("%s uses its file's own data (%s), which a relinked copy can't share"
-                 % (name, ", ".join(sorted(set(refs)))))
+        raise CantReplace("%s uses its file's own data (%s), which a relinked copy can't share"
+                          % (name, ", ".join(sorted(set(refs)))))
 
     # Everything else the object defines is weak, so the original binary's addresses win and
     # the replacement calls and reads the real code and data.
@@ -175,13 +204,15 @@ def build_replacement(name, src, binary, work):
     original_elf = binaries()[binary][1]
     original = global_symbols(os.path.join(ROOT, original_elf))
     if name not in original:
-        sys.exit("%s is not in the %s ELF" % (name, binary))
+        original[name] = global_symbols(os.path.join(ROOT, original_elf), local=True).get(name)
+        if original[name] is None:
+            raise CantReplace("%s is not in the %s ELF" % (name, binary))
     syms_ld = os.path.join(work, "symbols.ld")
     with open(syms_ld, "w") as f:
         f.writelines("%s = 0x%08X;\n" % (s, a) for s, a in sorted(original.items()) if s != name)
     place_ld = os.path.join(work, "place.ld")
     with open(place_ld, "w") as f:
-        f.write(PLACE_LD)
+        f.write(PLACE_LD % load)
     elf = os.path.join(work, "replacement.elf")
     run([LD, "--no-check-sections", "-T", syms_ld, "-T", place_ld, relinkable, "-o", elf])
     blob = os.path.join(work, "replacement.bin")
@@ -189,18 +220,54 @@ def build_replacement(name, src, binary, work):
 
     addr = original[name]
     sig = code_at(original_elf, addr, SIG_BYTES).hex()
+    func = "FUNC %08X %s %08X %s\n" % (addr, sig, global_symbols(elf)[name], name)
+    return blob, func, load + os.path.getsize(blob)
+
+
+def build_replacement(name, src, binary, work):
+    try:
+        blob, func, _ = link_replacement(name, src, binary, work, LOAD_ADDR)
+    except CantReplace as e:
+        sys.exit(str(e))
     listing = os.path.join(work, "replace.txt")
     with open(listing, "w") as f:
         f.write("BLOB %s %08X\n" % (blob, LOAD_ADDR))
-        f.write("FUNC %08X %s %08X %s\n" % (addr, sig, global_symbols(elf)[name], name))
+        f.write(func)
     return listing
 
 
-def play(schedule, card, out, replace):
+def build_together(todo, binary, work):
+    """One listing that swaps every function in todo at once. Returns (listing, patched
+    addresses, {name: why it was left out})."""
+    load, lines, patched, left_out = TOGETHER_ADDR, [], [], {}
+    for name, src in todo:
+        try:
+            blob, func, end = link_replacement(name, src, binary_of(src, binary),
+                                               os.path.join(work, name), load)
+        except (CantReplace, subprocess.CalledProcessError, SystemExit) as e:
+            left_out[name] = str(e).strip().splitlines()[-1] if str(e).strip() else "doesn't build"
+            continue
+        if end > REPLACE_END:
+            left_out[name] = "no room left above 0x%08X" % TOGETHER_ADDR
+            continue
+        lines += ["BLOB %s %08X\n" % (blob, load), func]
+        patched.append(int(func.split()[1], 16))
+        load = (end + 15) & ~15
+    listing = os.path.join(work, "replace.txt")
+    with open(listing, "w") as f:
+        f.writelines(lines)
+    return listing, patched, left_out
+
+
+def play(schedule, card, out, replace, scenario=None):
     shutil.rmtree(out, ignore_errors=True)
     os.makedirs(out)
-    subprocess.run([sys.executable, os.path.join(HERE, "run.py"), schedule, "--card", card,
-                    "--out", out, "--replace", replace], cwd=ROOT, check=True)
+    cmd = [sys.executable, os.path.join(HERE, "run.py"), "--card", card, "--out", out, "--replace", replace]
+    if scenario:
+        cmd += ["--scenario", scenario[0], "--mark", scenario[1], "--frames", scenario[2]]
+    else:
+        cmd.insert(2, schedule)
+    subprocess.run(cmd, cwd=ROOT, check=True)
     return open(os.path.join(out, "run.log"), errors="replace").read()
 
 
@@ -209,29 +276,189 @@ def outputs(out):
     return sorted(os.path.relpath(n, out) for n in names)
 
 
-def ram_differences(plain, replaced, patched):
-    """The words that differ between two RAM dumps. The two words patched at the function's
-    entry don't count, nor do saved return addresses into the replacement code."""
+def differing_words(plain, replaced, patched):
+    """The addresses of the words that differ between two RAM dumps. The two words patched at
+    each replaced function's entry don't count, nor do saved return addresses into the
+    replacement code."""
     a, b = open(plain, "rb").read(), open(replaced, "rb").read()
-    entry = patched & 0x7FFFFF
-    count = 0
+    entries = set()
+    for addr in patched:
+        entries.update((addr & 0x7FFFFF, (addr & 0x7FFFFF) + 4))
+    words = []
     for i in range(0, min(len(a), len(b)), 4):
-        if a[i:i + 4] == b[i:i + 4] or i in (entry, entry + 4):
+        if a[i:i + 4] == b[i:i + 4] or i in entries:
             continue
-        if LOAD_ADDR <= int.from_bytes(b[i:i + 4], "little") < LOAD_ADDR + 0x100000:
+        if TOGETHER_ADDR <= int.from_bytes(b[i:i + 4], "little") < REPLACE_END:
             continue
-        count += 1
-    return count
+        words.append(0x80000000 + i)
+    return words
+
+
+def ram_differences(plain, replaced, patched):
+    return len(differing_words(plain, replaced, [patched]))
+
+
+def read_png(path):
+    """(width, height, rows of RGB bytes) of a PNG as run.py writes them: 8-bit RGB, no filter."""
+    data = open(path, "rb").read()
+    pos, idat, width, height = 8, b"", 0, 0
+    while pos < len(data):
+        length, tag = struct.unpack(">I4s", data[pos:pos + 8])
+        body = data[pos + 8:pos + 8 + length]
+        if tag == b"IHDR":
+            width, height = struct.unpack(">II", body[:8])
+        elif tag == b"IDAT":
+            idat += body
+        pos += 12 + length
+    raw = zlib.decompress(idat)
+    stride = width * 3 + 1
+    return width, height, [raw[y * stride + 1:(y + 1) * stride] for y in range(height)]
+
+
+def pixel_differences(a, b):
+    """How many pixels differ between two screenshots, and the box around them."""
+    wa, ha, ra = read_png(a)
+    wb, hb, rb = read_png(b)
+    if (wa, ha) != (wb, hb):
+        return {"pixels": wa * ha, "of": wa * ha, "box": None, "size": "%dx%d against %dx%d" % (wa, ha, wb, hb)}
+    count, box = 0, None
+    for y in range(ha):
+        if ra[y] == rb[y]:
+            continue
+        for x in range(wa):
+            if ra[y][x * 3:x * 3 + 3] != rb[y][x * 3:x * 3 + 3]:
+                count += 1
+                box = [x, y, x, y] if box is None else [min(box[0], x), min(box[1], y),
+                                                       max(box[2], x), max(box[3], y)]
+    return {"pixels": count, "of": wa * ha, "box": box}
+
+
+def symbol_table(names):
+    """Sorted (address, name) of the global symbols of main and the binaries named, to say
+    where a RAM difference is. An overlay's own symbols win over main's."""
+    elfs = binaries()
+    syms = {}
+    for name in ["main"] + [n for n in names if n != "main"]:
+        if name in elfs:
+            for sym, addr in global_symbols(os.path.join(ROOT, elfs[name][1])).items():
+                # Section and segment markers name no variable.
+                if "." not in sym and not sym.endswith(("_END", "_START", "_VRAM", "_ROM")):
+                    syms[addr] = sym
+    return sorted(syms.items())
+
+
+def name_of(table, addr):
+    lo, hi = 0, len(table)
+    while lo < hi:
+        mid = (lo + hi) // 2
+        if table[mid][0] <= addr:
+            lo = mid + 1
+        else:
+            hi = mid
+    if lo == 0:
+        return "0x%08X" % addr
+    base, sym = table[lo - 1]
+    if addr - base >= 0x40000:
+        return "0x%08X" % addr
+    return sym if base == addr else "%s+0x%X" % (sym, addr - base)
+
+
+def ranges_of(words, table, limit=20):
+    """Runs of differing words, those less than 16 bytes apart joined, biggest first."""
+    runs = []
+    for w in words:
+        if runs and w - runs[-1][1] <= 16:
+            runs[-1][1] = w + 4
+        else:
+            runs.append([w, w + 4])
+    runs.sort(key=lambda r: r[0] - r[1])
+    return len(runs), [{"start": "0x%08X" % s, "end": "0x%08X" % e, "bytes": e - s, "at": name_of(table, s)}
+                       for s, e in runs[:limit]]
+
+
+def together(args, todo):
+    out = os.path.abspath(args.out)
+    shutil.rmtree(out, ignore_errors=True)
+    os.makedirs(out)
+    scenario = (args.scenario, args.mark, args.frames) if args.scenario else None
+    if args.listing and not args.build_only:
+        listing = os.path.abspath(args.listing)
+        patched = [int(l.split()[1], 16) for l in open(listing) if l.startswith("FUNC ")]
+        left_out = json.load(open(listing + ".left_out.json"))
+    else:
+        listing, patched, left_out = build_together(todo, args.binary, os.path.join(out, "build"))
+        with open(listing + ".left_out.json", "w") as f:
+            json.dump(left_out, f)
+    for name, why in sorted(left_out.items()):
+        print("left out %s: %s" % (name, why))
+    if args.build_only:
+        print("%d functions to swap: %s" % (len(patched), listing))
+        return 0
+    empty = os.path.join(out, "empty.txt")
+    open(empty, "w").close()
+    plain, swapped = os.path.join(out, "original"), os.path.join(out, "together")
+    what = args.schedule or args.scenario
+    print("playing %s with the original code" % what, flush=True)
+    play(args.schedule, args.card, plain, empty, scenario)
+    print("playing %s with %d functions swapped" % (what, len(patched)), flush=True)
+    log = play(args.schedule, args.card, swapped, listing, scenario)
+    calls = dict((m.group(1), int(m.group(2))) for m in re.finditer(r"RAN (\w+) count=(\d+)", log))
+    table = symbol_table(args.names)
+
+    result = {"swapped": len(patched), "left_out": left_out,
+              "called": sorted(n for n, c in calls.items() if c),
+              "shots": [], "ram": []}
+    expected, got = outputs(plain), outputs(swapped)
+    for n in sorted(set(expected) | set(got)):
+        a, b = os.path.join(plain, n), os.path.join(swapped, n)
+        frame = re.search(r"(\d+)", os.path.basename(n)).group(1).lstrip("0") or "0"
+        if n not in expected or n not in got:
+            entry = {"frame": int(frame), "missing": "original" if n not in expected else "together"}
+        elif n.startswith("ram_"):
+            words = differing_words(a, b, patched)
+            count, ranges = ranges_of(words, table)
+            entry = {"frame": int(frame), "bytes": 4 * len(words), "ranges": count, "largest": ranges}
+        else:
+            entry = dict(frame=int(frame), **pixel_differences(a, b))
+        (result["ram"] if n.startswith("ram_") else result["shots"]).append(entry)
+        if "missing" in entry:
+            print("%s: only in the %s run" % (n, "together" if entry["missing"] == "original" else "original"))
+        elif "bytes" in entry:
+            print("%s: %d bytes differ in %d ranges" % (n, entry["bytes"], entry["ranges"]))
+        else:
+            print("%s: %d of %d pixels differ" % (n, entry["pixels"], entry["of"]))
+    print("%d functions swapped, %d of them called, %d left out"
+          % (len(patched), len(result["called"]), len(left_out)))
+    if args.json:
+        with open(args.json, "w") as f:
+            json.dump(result, f, indent=1)
+    return 0
 
 
 def main():
     p = argparse.ArgumentParser()
-    p.add_argument("schedule")
+    p.add_argument("schedule", nargs="?")
     p.add_argument("--card", required=True)
     p.add_argument("funcs", nargs="*")
     p.add_argument("--binary")
     p.add_argument("--out", default=os.path.join(ROOT, "emu", "nonmatching"))
+    p.add_argument("--together", action="store_true")
+    p.add_argument("--scenario")
+    p.add_argument("--mark")
+    p.add_argument("--frames")
+    p.add_argument("--names", nargs="*", default=[])
+    p.add_argument("--json")
+    p.add_argument("--build-only", action="store_true")
+    p.add_argument("--listing")
     args = p.parse_args()
+    if args.scenario:
+        if not (args.together and args.mark and args.frames):
+            sys.exit("--scenario needs --together, --mark and --frames")
+        if args.schedule:
+            args.funcs.insert(0, args.schedule)
+            args.schedule = None
+    elif not args.schedule and not args.build_only:
+        sys.exit("give a SCHEDULE or --scenario")
 
     if args.funcs:
         todo = [(name, source_of(name)) for name in args.funcs]
@@ -239,6 +466,11 @@ def main():
         todo = nonmatching_functions()
     if not todo:
         sys.exit("no NON_MATCHING functions in src/")
+    if args.build_only or args.listing:
+        if not args.together:
+            sys.exit("--build-only and --listing go with --together")
+    if args.together:
+        return together(args, todo)
     out = os.path.abspath(args.out)
     os.makedirs(out, exist_ok=True)
 

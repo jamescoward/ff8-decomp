@@ -36,7 +36,12 @@
 #endif
 
 #define BCD_DIGIT_MAX 9
+#define FUNC_801EA180_COLUMN_COUNT 11
+#define FUNC_801EA180_UNK_12 12
+#define FUNC_801EA180_BOX_WIDTH 166
+#define FUNC_801EA180_BOX_HEIGHT 160
 #define FUNC_801EB458_DIGITS 4
+#define FUNC_801EA37C_BLANKABLE_DIGITS 4 // every digit but the last may be blanked
 #define FUNC_801EB458_SPLIT_THRESHOLD 165 // a random byte at or above this splits the value randomly
 #define FUNC_801EB458_SCALE_BASE 128 // the value is scaled by 128 to 255 out of 256
 
@@ -161,7 +166,8 @@ typedef struct {
     /** 0x34 */ u16 chocoboColumnWidth; // on memory card select screen, box width for Chocobo world container
     /** 0x36 */ u16 chocoboColumnX; // on memory card select screen, x position of the chocobo world column
     /** 0x38 */ u16 slotLabelWidth; // on the memory card select screen, box for the Slot 1/Slot 2 text
-    /** 0x3A */ u8 pad3A[2];
+    /** 0x3A */ u8 unk3A;
+    /** 0x3B */ u8 unk3B;
     /** 0x3C */ s16 timer;
     /** 0x3E */ u16 progress;
     /** 0x40 */ u16 progressLimit;
@@ -313,8 +319,12 @@ typedef struct {
 } func_801E7BE8_arg0;
 
 #define FUNC_801EAE98_RESULT_FLAG_UNK10 0x10
+#define FUNC_801E7BE8_UNK45_FLAG_0 (1 << 0)
 #define FUNC_801E7BE8_UNK45_FLAG_1 (1 << 1)
+#define FUNC_801E7BE8_UNK45_FLAG_2 (1 << 2)
+#define FUNC_801E7BE8_UNK45_FLAG_3 (1 << 3)
 #define CHOCOBO_WORLD_FLAG_2 (1 << 2)
+#define CHOCOBO_LEVEL_MAX 100
 
 #define FUNC_801EB890_MUL 9U
 #define FUNC_801EB890_SHIFT 7
@@ -351,13 +361,16 @@ typedef struct {
     /** 0x56 */ u8 pad56[0x2A];
 } func_801E7BE8_sp40;
 
-typedef struct {
-    /** 0x00 */ u8 pad0[3];
-    /** 0x03 */ u8 unk3;
-    /** 0x04 */ char unk4[0xA];
-    /** 0x0E */ u8 unkE;
-    /** 0x0F */ u8 padF[0x19];
-    /** 0x28 */ s32 unk28;
+typedef union {
+    /** 0x00 */ ChocoboWorldData unk0;
+    struct {
+        /** 0x00 */ u8 pad0[3];
+        /** 0x03 */ u8 unk3;
+        /** 0x04 */ char unk4[0xA];
+        /** 0x0E */ u8 unkE;
+        /** 0x0F */ u8 padF[0x19];
+        /** 0x28 */ s32 unk28;
+    } unk;
 } func_801E7BE8_D_801D1000;
 
 typedef struct {
@@ -451,11 +464,20 @@ static D_801EBD5C_Entry *func_801E7B40(s32 a0);
 static void func_801E7BE8(func_801E7BE8_arg0 *arg0);
 static void func_801EB890(void);
 static void func_801EB6B4(void);
+static void *func_801EA904(SaveMenuCtx *arg0, void *arg1, void *arg2, s32 arg3, s32 arg4);
+static void *func_801EA180(SaveMenuCtx *arg0, void *arg1, void *arg2, s32 arg3, s32 arg4);
+// Only this file calls these. Declared static, they would warn as used but never defined while their bodies are INCLUDE_ASM.
+void *func_801EA4E0(SaveMenuCtx *, void *, void *, s32, s32);
+void *func_801EA640(SaveMenuCtx *, void *, void *, s32, s32);
+s32 func_801EA034(s32, s32, s32, s32, s32);
 static s32 func_801EB334(s32 a0);
+static s32 func_801EB1DC(s32 arg0);
+static void func_801EB1AC(s32 arg0, u8 *arg1, s32 arg2);
+static s32 func_801EB270(u8 arg0, s32 arg1);
 s32 readCardCreate(s32, char *, void *, s32, s32);
 s32 func_801E760C(func_801E7BE8_arg0 *);
 s32 func_801E76C4(func_801E7BE8_arg0 *, func_801E7BE8_D_801D1000 *);
-void func_801E7830(func_801E7BE8_D_801D1000 *);
+void func_801E7830(ChocoboWorldData *);
 void func_801E7938(func_801E7BE8_arg0 *, s32, s32);
 s32 func_801E79CC(func_801E7BE8_arg0 *, func_801E7BE8_D_801D1000 *);
 void func_801E7B5C(func_801E7BE8_arg0 *);
@@ -2990,7 +3012,31 @@ void func_801E700C(s32 arg0, SaveMenuCtx *ctx) {
     ctx->helpMsg = 0;
 }
 
-INCLUDE_ASM("asm/ovl/menusav/nonmatchings/menusav", func_801E7190); /* 0xD8 */
+void func_801E7190(s32 arg0) {
+    SaveMenuCtx *ctx;
+
+    // The menu task calls the tick callback with the task pointer and ignores its result.
+    ctx = func_801F179C((MenuTickCallback)func_801E3098, func_801E6BE0);
+    func_801F1DBC(8);
+    setCdBusyFlag();
+    PSX_NULLABLE(ctx)->showChocoboColumn = 0;
+    if (ctx != NULL) {
+        if (func_801EFFB8() != MENU_SAVE) {
+            if (getChocoboWorldPtr()->flags & CHOCOBO_FLAG_ENABLED) {
+                ctx->showChocoboColumn = 1;
+            }
+        }
+        func_801E700C(arg0, ctx);
+        ctx->isLoading = 0;
+        ctx->layout = 1;
+        func_801E3098(ctx);
+    }
+    if (func_801EFFB8() == MENU_SAVE) {
+        PSX_NULLABLE(ctx)->brightness = 0;
+        func_801F1DB0(0);
+    }
+    g_chocoboWorldChanged = 0;
+}
 
 void func_801E7268(s32 arg0) {
     SaveMenuCtx *ctx;
@@ -3182,11 +3228,55 @@ void func_801E7598(void) {
  * @param a0 Save menu context pointer.
  * @return Processed input result.
  */
-INCLUDE_ASM("asm/ovl/menusav/nonmatchings/menusav", func_801E760C); /* 0xB8 */
+s32 func_801E760C(func_801E7BE8_arg0 *arg0) {
+    s32 state;
+    ChocoboWorldData *chocobo;
+
+    chocobo = getChocoboWorldPtr();
+    state = func_801EAE98(arg0->unk3C << 4);
+    state = func_801E7524(state);
+    if (state != 0) {
+        if (state > 0) {
+            arg0->unk45 = FUNC_801E7BE8_UNK45_FLAG_3;
+        } else {
+            if (state != -1) {
+                arg0->unk45 = FUNC_801E7BE8_UNK45_FLAG_3;
+            }
+        }
+        return state;
+    }
+    if (chocobo->flags & CHOCOBO_FLAG_ENABLED) {
+        if (chocobo->flags & CHOCOBO_FLAG_IN_WORLD) {
+            arg0->unk45 |= FUNC_801E7BE8_UNK45_FLAG_1 | FUNC_801E7BE8_UNK45_FLAG_2;
+            arg0->unk45 &= ~FUNC_801E7BE8_UNK45_FLAG_0;
+        } else {
+            arg0->unk45 |= FUNC_801E7BE8_UNK45_FLAG_0 | FUNC_801E7BE8_UNK45_FLAG_2;
+            arg0->unk45 &= ~FUNC_801E7BE8_UNK45_FLAG_1;
+        }
+    }
+    return state;
+}
 
 INCLUDE_ASM("asm/ovl/menusav/nonmatchings/menusav", func_801E76C4); /* 0x16C */
 
-INCLUDE_ASM("asm/ovl/menusav/nonmatchings/menusav", func_801E7830); /* 0xCC */
+void func_801E7830(ChocoboWorldData *arg0) {
+    ChocoboWorldData *chocobo = getChocoboWorldPtr();
+
+    mcZeroFrame((u8 *)arg0);
+    *arg0 = *chocobo;
+    arg0->itemClassACount = 0;
+    arg0->itemClassBCount = 0;
+    arg0->itemClassCCount = 0;
+    arg0->itemClassDCount = 0;
+    arg0->flags |= CHOCOBO_FLAG_IN_WORLD;
+    if (chocobo->level == CHOCOBO_LEVEL_MAX) {
+        arg0->level = 0;
+    } else {
+        arg0->level = func_801EB1DC(arg0->level);
+    }
+    arg0->unkE = 1;
+    arg0->idRelated &= ~CHOCOBO_ID_RELATED_FLAG_8000;
+}
 
 /**
  * @brief Initialize save data structure with checksum and set active flag.
@@ -3202,7 +3292,23 @@ void func_801E78FC(void) {
     s0[0] |= 2;
 }
 
-INCLUDE_ASM("asm/ovl/menusav/nonmatchings/menusav", func_801E7938); /* 0x94 */
+void func_801E7938(func_801E7BE8_arg0 *arg0, s32 arg1, s32 arg2) {
+    s32 x = 39;
+    s32 y = (arg2 % 4) * 15 + 65;
+    s32 scaled = D_801FA3C8[arg0->unk32 / 64] * 384;
+    s32 offset = scaled >> 12;
+
+    /**
+     * A plain "/ 4096" puts the rounding add in the branch delay slot, but the original
+     * shifts first and rounds a negative value afterwards. Setting x before subtracting
+     * is also needed for the match.
+     */
+    if (scaled < 0) {
+        offset = (scaled + 4095) >> 12;
+    }
+    x -= offset;
+    func_801F0A34(arg1, 0, x, y);
+}
 
 INCLUDE_ASM("asm/ovl/menusav/nonmatchings/menusav", func_801E79CC); /* 0xB8 */
 
@@ -3276,7 +3382,22 @@ static D_801EBD5C_Entry *func_801E7B40(s32 a0) {
  *
  * @param a0 Save context pointer.
  */
-INCLUDE_ASM("asm/ovl/menusav/nonmatchings/menusav", func_801E7B5C); /* 0x8C */
+void func_801E7B5C(func_801E7BE8_arg0 *a0) {
+    if (pollCdReadStatus() == 0) {
+        switch (a0->unk44) {
+        case 0:
+            a0->unk44 = 1;
+            break;
+        case 1:
+            loadSubOverlay(3, MENU_SUBOVERLAY_ADDR + 0x800);
+            a0->unk44 = 2;
+            break;
+        case 2:
+            a0->unk44 = 3;
+            break;
+        }
+    }
+}
 
 static void func_801E7BE8(func_801E7BE8_arg0 *arg0) {
     u16 temp_fp;
@@ -3582,8 +3703,8 @@ loop_1:
                 break;
             }
             btlMemcpyForward((u8 *)GetSaveErrorHeader(), (u8 *)MENU_SUBOVERLAY_ADDR, temp_s0);
-            (PSX_RAM(func_801E7BE8_D_801D1000, 0x801D1000))->unk3 = 7;
-            copyString((PSX_RAM(func_801E7BE8_D_801D1000, 0x801D1000))->unk4, D_80056260);
+            (PSX_RAM(func_801E7BE8_D_801D1000, 0x801D1000))->unk.unk3 = 7;
+            copyString((PSX_RAM(func_801E7BE8_D_801D1000, 0x801D1000))->unk.unk4, D_80056260);
             func_801EB00C(1, arg0->unk3C << 4, 1, 0x36);
             temp_v0 = writeCardSector(arg0->unk3C << 4, D_8005624C, 0x801D1000, temp_s0, 0);
             var_s3 -= temp_v0;
@@ -3913,7 +4034,7 @@ loop_1:
         var_s0 = PSX_RAM(func_801E7BE8_D_801D1000, 0x801D1000);
         func_801EAE4C();
         if (func_801E79CC(arg0, var_s0) == 0) {
-            if (var_s0->unkE != 0) {
+            if (var_s0->unk.unkE != 0) {
                 sendSpuCommand(5);
                 arg0->unk24 = func_801E74CC(0x15);
                 arg0->unk16 = 0x27;
@@ -3930,7 +4051,7 @@ loop_1:
             break;
         }
         sendSpuCommand(2);
-        func_801E7830(var_s0);
+        func_801E7830(&var_s0->unk0);
         if (func_801E7A84(arg0, var_s0) != 0) {
             func_801EAE74();
             arg0->unk24 = func_801E74CC(0xC);
@@ -3957,7 +4078,7 @@ loop_1:
         arg0->unk56 = 1;
         if (func_801E79CC(arg0, var_s0) == 0) {
             temp_v0 = 0x16;
-            if (var_s0->unkE != 0) {
+            if (var_s0->unk.unkE != 0) {
                 temp_v0 = 0x17;
             }
             func_801F728C(func_801E74CC(temp_v0), 0x3E);
@@ -3977,9 +4098,9 @@ loop_1:
         s32 temp_s0;
 
         arg0->unk56 = 0;
-        func_801E7830(PSX_RAM(func_801E7BE8_D_801D1000, 0x801D1000));
+        func_801E7830(&PSX_RAM(func_801E7BE8_D_801D1000, 0x801D1000)->unk0);
         temp_s0 = func_801E7550();
-        (PSX_RAM(func_801E7BE8_D_801D1000, 0x801D1000))->unk28 = temp_s0;
+        (PSX_RAM(func_801E7BE8_D_801D1000, 0x801D1000))->unk.unk28 = temp_s0;
         if (func_801E7A84(arg0, PSX_RAM(func_801E7BE8_D_801D1000, 0x801D1000)) != 0) {
             func_801EAE74();
             arg0->unk24 = func_801E74CC(0xC);
@@ -4011,10 +4132,10 @@ loop_1:
             if (func_801E76C4(arg0, var_s1) == 0) {
                 arg0->unk24 = func_801E74CC(0x18);
             } else {
-                var_s1->unkE = 3;
+                var_s1->unk.unkE = 3;
                 if (func_801E7A84(arg0, var_s1) == 0) {
-                    var_s1->unk28 = func_801E7550();
-                    var_s1->unkE = 0;
+                    var_s1->unk.unk28 = func_801E7550();
+                    var_s1->unk.unkE = 0;
                     SetChocoboWorldChanged();
                     *temp_s6 = 0x2E;
                     break;
@@ -4379,11 +4500,48 @@ loop_1:
     func_801F0948(arg0->unk2C * arg0->unk36 / 4096);
 }
 
-INCLUDE_ASM("asm/ovl/menusav/nonmatchings/menusav", func_801E9804); /* 0xC4 */
+void *func_801E9804(func_801E7BE8_arg0 *ctx, void *ot, void *prim) {
+    MenuDisplayConfig *cfg = &g_menuDisplayCfg;
+    u8 *text = func_801E74CC(ctx->unk3C + 0x2B);
+    s32 x = (114 - getFirstLineWidth(text)) / 2 + 24;
 
-INCLUDE_ASM("asm/ovl/menusav/nonmatchings/menusav", func_801E98C8); /* 0xC0 */
+    // func_801F0FEC returns the display list pointer as u32, and giving it its pointer type breaks menumain's match
+    prim = (void *)func_801F0FEC(ot, prim, x, 13, text, DIALOG_COLOR_WHITE);
+    cfg->iconType = 0;
+    cfg->iconSubType = 0;
+    *(s32 *)&cfg->windowBackgroundRect.x = 6 << 16 | 24;
+    *(s32 *)&cfg->windowBackgroundRect.w = 22 << 16 | 114;
+    return DrawMenuWindow(ot, prim, ONE, g_menuTint[MENU_TINT_NORMAL]);
+}
 
-INCLUDE_ASM("asm/ovl/menusav/nonmatchings/menusav", func_801E9988); /* 0xA8 */
+void *func_801E98C8(SaveMenuCtx *ctx, void *ot, void *prim) {
+    MenuDisplayConfig *cfg = &g_menuDisplayCfg;
+    u8 *text = GetSaveMenuLabel(SAVE_TEXT_CHOCOBO_WORLD);
+    s32 x = (130 - getFirstLineWidth(text)) / 2 + 138;
+
+    // func_801F0FEC returns the display list pointer as u32, and giving it its pointer type breaks menumain's match
+    prim = (void *)func_801F0FEC(ot, prim, x, 13, text, DIALOG_COLOR_WHITE);
+    cfg->iconType = 0;
+    cfg->iconSubType = 0;
+    *(s32 *)&cfg->windowBackgroundRect.x = 6 << 16 | 138;
+    *(s32 *)&cfg->windowBackgroundRect.w = 22 << 16 | 130;
+    return DrawMenuWindow(ot, prim, ONE, g_menuTint[MENU_TINT_NORMAL]);
+}
+
+void *func_801E9988(SaveMenuCtx *ctx, void *ot, void *prim) {
+    MenuDisplayConfig *cfg = &g_menuDisplayCfg;
+
+    if (ctx->helpMsg != NULL) {
+        // func_801F0FEC returns the display list pointer as u32, and giving it its pointer type breaks menumain's match
+        prim = (void *)func_801F0FEC(ot, prim, 40, 38, ctx->helpMsg, DIALOG_COLOR_WHITE);
+    }
+    cfg->iconType = ICON_HELP;
+    cfg->iconSubType = 0;
+    // The rectangle X/Y and width/height pairs go in with one word store each, which the match needs.
+    *(s32 *)&cfg->windowBackgroundRect.x = 29 << 16 | 30;
+    *(s32 *)&cfg->windowBackgroundRect.w = 26 << 16 | 324;
+    return DrawMenuWindow(ot, prim, ONE, g_menuTint[MENU_TINT_NORMAL]);
+}
 
 /**
  * @brief Render a centered text string in the save menu.
@@ -4504,19 +4662,75 @@ INCLUDE_ASM("asm/ovl/menusav/nonmatchings/menusav", func_801E9F10); /* 0x124 */
 
 INCLUDE_ASM("asm/ovl/menusav/nonmatchings/menusav", func_801EA034); /* 0x14C */
 
-INCLUDE_ASM("asm/ovl/menusav/nonmatchings/menusav", func_801EA180); /* 0xF8 */
+static void *func_801EA180(SaveMenuCtx *arg0, void *arg1, void *arg2, s32 arg3, s32 arg4) {
+    MenuDisplayConfig *cfg = &g_menuDisplayCfg;
+    void *prim;
+
+    cfg->iconType = ICON_ITEM;
+    cfg->iconSubType = 0;
+    cfg->windowBackgroundRect.x = arg3;
+    cfg->windowBackgroundRect.y = arg4;
+    // Width and height are written as one 32-bit store; separate s16 stores don't match.
+    *(s32 *)&cfg->windowBackgroundRect.w = FUNC_801EA180_BOX_HEIGHT << 16 | FUNC_801EA180_BOX_WIDTH;
+    cfg->columnCount = FUNC_801EA180_COLUMN_COUNT;
+    cfg->pageStart = arg0->unk3A;
+    cfg->pageEnd = arg0->unk3B;
+    cfg->scrollOffset = arg0->slotLabelWidth;
+    // dataPtr is an s32 shared with menus that store a bit mask in it, so a pointer is held as an integer.
+    // The original builds the address with lui/ori, which a symbol does not match.
+    cfg->dataPtr = (s32)PSX_RAM(u8, 0x801D3100);
+    cfg->unk1E[0] = arg0->layout;
+
+    prim = func_801F5EFC(arg1, arg2, arg3 + 28, arg4, g_menuTint[MENU_TINT_NORMAL], arg0->unk3A);
+    if (arg0->layout >= FUNC_801EA180_UNK_12) {
+        // func_801F5F60 takes and returns the OT and packet cursor as s32, as do most of its callers.
+        prim = (void *)func_801F5F60((s32)arg1, (s32)prim, g_menuTint[MENU_TINT_NORMAL], 2);
+    }
+    return func_801EFBB4(arg1, prim, func_801EA034);
+}
 
 INCLUDE_ASM("asm/ovl/menusav/nonmatchings/menusav", func_801EA278); /* 0x104 */
 
-INCLUDE_ASM("asm/ovl/menusav/nonmatchings/menusav", func_801EA37C); /* 0xC8 */
+u32 func_801EA37C(void *arg0, u32 arg1, s32 arg2, s32 arg3, u32 arg4, u32 arg5) {
+    u8 buf[16];
+    u8 *p;
 
-INCLUDE_ASM("asm/ovl/menusav/nonmatchings/menusav", func_801EA444); /* 0x9C */
+    intToDecStringShort(arg5, buf, g_numberFormat.digits[0]);
+    replaceLeadingZeros(buf, FUNC_801EA37C_BLANKABLE_DIGITS, g_numberFormat.digits[0], g_numberFormat.unk12);
+    p = buf;
+    if (buf[0] == g_numberFormat.unk12) {
+        while (*p == buf[0]) {
+            p++;
+        }
+    }
+    // func_801F0FEC returns the display list pointer as u32, and the match needs the result written back into arg1.
+    arg1 = func_801F0FEC(arg0, (void *)arg1, arg2, arg3, p, arg4);
+    return arg1;
+}
+
+u32 func_801EA444(void *arg0, void *arg1, s32 arg2, s32 arg3, u32 arg4, s32 arg5, s32 arg6) {
+    u8 buf[9];
+
+    func_801EB1AC(arg5, buf, g_numberFormat.digits[0]);
+    buf[8] = 0;
+    return func_801F0FEC(arg0, arg1, arg2, arg3, &buf[8 - arg6], arg4);
+}
 
 INCLUDE_ASM("asm/ovl/menusav/nonmatchings/menusav", func_801EA4E0); /* 0x160 */
 
 INCLUDE_ASM("asm/ovl/menusav/nonmatchings/menusav", func_801EA640); /* 0x2C4 */
 
-INCLUDE_ASM("asm/ovl/menusav/nonmatchings/menusav", func_801EA904); /* 0xA8 */
+static void *func_801EA904(SaveMenuCtx *arg0, void *arg1, void *arg2, s32 arg3, s32 arg4) {
+    arg2 = func_801EA640(arg0, arg1, arg2, arg3, arg4);
+    arg2 = func_801EA4E0(arg0, arg1, arg2, arg3, arg4);
+    g_menuDisplayCfg.iconType = ICON_STATUS;
+    g_menuDisplayCfg.iconSubType = 0;
+    g_menuDisplayCfg.windowBackgroundRect.x = arg3;
+    g_menuDisplayCfg.windowBackgroundRect.y = arg4;
+    // Width and height are written as one 32-bit store; separate s16 stores don't match.
+    *(s32 *)&g_menuDisplayCfg.windowBackgroundRect.w = 78 << 16 | 236;
+    return DrawMenuWindow(arg1, arg2, ONE, g_menuTint[MENU_TINT_NORMAL]);
+}
 
 INCLUDE_ASM("asm/ovl/menusav/nonmatchings/menusav", func_801EA9AC); /* 0x37C */
 
@@ -4737,7 +4951,7 @@ void func_801EB150(u32 value, u8 *out, s32 offset) {
  * @param a1 Output buffer pointer (writes 9 bytes: 8 chars + null).
  * @param a2 Character offset added to each nibble value.
  */
-void func_801EB1AC(s32 a0, u8 *a1, s32 a2) {
+static void func_801EB1AC(s32 a0, u8 *a1, s32 a2) {
     s32 i;
     a1 += 8;
     *a1 = 0;
@@ -4760,13 +4974,13 @@ void func_801EB1AC(s32 a0, u8 *a1, s32 a2) {
  * @return 12-bit accumulated value
  *
  */
-s32 func_801EB1DC(s32 a0) {
+static s32 func_801EB1DC(s32 arg0) {
     u8 buf[8];
     s32 result;
     s32 i;
     u8 *ptr;
 
-    func_801EB150(a0, buf, 0);
+    func_801EB150(arg0, buf, 0);
     ptr = buf;
     result = 0;
     i = 2;
@@ -4789,7 +5003,16 @@ s32 func_801EB1DC(s32 a0) {
  * @param a1 Offset to add
  * @return Encoded result masked to byte
  */
-INCLUDE_ASM("asm/ovl/menusav/nonmatchings/menusav", func_801EB224); /* 0x4C */
+s32 func_801EB224(u8 arg0, s32 arg1) {
+    s32 var_a0;
+
+    var_a0 = (arg0 >> 4) * 10 + (arg0 & 0xF);
+    var_a0 += arg1;
+    if (var_a0 >= 100) {
+        var_a0 = 99;
+    }
+    return func_801EB1DC(var_a0) & 0xFF;
+}
 
 /**
  * @brief Convert BCD value, subtract offset, clamp to 0, and encode.
@@ -4801,7 +5024,16 @@ INCLUDE_ASM("asm/ovl/menusav/nonmatchings/menusav", func_801EB224); /* 0x4C */
  * @param a1 Offset to subtract
  * @return Encoded result masked to byte
  */
-INCLUDE_ASM("asm/ovl/menusav/nonmatchings/menusav", func_801EB270); /* 0x48 */
+static s32 func_801EB270(u8 arg0, s32 arg1) {
+    s32 var_a0;
+
+    var_a0 = (arg0 >> 4) * 10 + (arg0 & 0xF);
+    var_a0 -= arg1;
+    if (var_a0 < 0) {
+        var_a0 = 0;
+    }
+    return func_801EB1DC(var_a0) & 0xFF;
+}
 
 /**
  * @brief Convert BCD-encoded byte to decimal, or return 100 if zero.
@@ -5039,7 +5271,30 @@ static void func_801EB6B4(void) {
     }
 }
 
-INCLUDE_ASM("asm/ovl/menusav/nonmatchings/menusav", func_801EB768); /* 0xE8 */
+void func_801EB768(void) {
+    ChocoboWorldData *chocobo = getChocoboWorldPtr();
+    s32 unk10 = chocobo->unk10;
+    s32 unk12 = chocobo->unk12;
+    s32 targetX = unk10 >> 10;
+    s32 targetY = unk12 >> 10;
+    s32 i;
+
+    for (i = 0; i < 8; i++) {
+        if (targetX == chocobo->unk18[i * 2] && targetY == chocobo->unk18[i * 2 + 1]) {
+            u32 value;
+            s32 high;
+
+            do {
+                value = func_801EB578(unk10, unk12);
+                high = value >> 8;
+                value &= 0xFF;
+            } while (func_801EB5F0(value, high, i, &chocobo->unk18[0]) == 0);
+
+            chocobo->unk18[i * 2] = value;
+            chocobo->unk18[i * 2 + 1] = high;
+        }
+    }
+}
 
 /**
  * @brief Update save data byte at offset 3 based on bytes at offsets 1 and 6.
