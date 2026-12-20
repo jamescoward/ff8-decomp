@@ -4,7 +4,7 @@
   "best_diff": 0,
   "model": "deepseek-v4.1-flash",
   "notes": [
-   "Reads a signed halfword at offset 0x2C of the menu context and uses it to index the D_801FA3C8 falloff table (or defaults to 0x1000 when zero), scales the resulting value by 240/4096, and offsets it by 0x9F. It also takes a list index modulo 11, scales that by 13 and offsets it by 0x42, then passes both coordinates to func_801F0994 along with a zero first argument."
+   "Reads a signed halfword at offset 0x2C of the menu context and uses it to index the g_menuEasingTable falloff table (or defaults to 0x1000 when zero), scales the resulting value by 240/4096, and offsets it by 0x9F. It also takes a list index modulo 11, scales that by 13 and offsets it by 0x42, then passes both coordinates to func_801F0994 along with a zero first argument."
   ],
   "status": "matched",
   "updated": "2026-12-18"
@@ -153,7 +153,7 @@
   "notes": [
    "The C is complete and equiv.py agrees on 139/139 trials. The remaining 53 instructions differ mainly in register allocation: the target keeps arg1 in s5, the display-list head in s6, and a zero copy in s4, while the compiler folds those variables away; case 1 also orders the rotation division and 0x180 adjustment differently. Variable reuse and declaration/assignment repositioning did not remove the fold.",
    "out of time before round 2",
-   "Draws the GF menu screen: it optionally applies a fade from unk57, sets the menu brightness from unk2A, draws the title window and the list window, then, depending on unk30, draws either the panel body or one or two sliding panels whose X offsets come from the D_801FA3C8 table and unk2C/unk2E. It ends by calling func_801F1B10 and storing the GPU packet, and returns the updated primitive pointer."
+   "Draws the GF menu screen: it optionally applies a fade from unk57, sets the menu brightness from unk2A, draws the title window and the list window, then, depending on unk30, draws either the panel body or one or two sliding panels whose X offsets come from the g_menuEasingTable table and unk2C/unk2E. It ends by calling func_801F1B10 and storing the GPU packet, and returns the updated primitive pointer."
   ],
   "status": "nonmatching",
   "updated": "2026-12-19"

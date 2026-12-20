@@ -1,7 +1,6 @@
 #include "common.h"
 #include "world.h"
 #include "world/we_object5.h"
-#include "world/we_object7.h"
 #include "world/we_object6.h"
 #include "world/we_object3.h"
 #include "battle.h"
@@ -11,14 +10,10 @@
 #include "world/we_object1.h"
 #include "world/we_object9.h"
 
-#define PARTICLE_KIND_10 0x10
-#define PARTICLE_KIND_11 0x11
-
-#define FUNC_800AB8C0_ARG0_31 0x31
-#define FUNC_800AB8C0_ARG0_80 0x80
-
 static inline void func_800AB8C0_1(s32 kind, VECTOR *pos, SVECTOR *rot, u16 flags);
+#include "world/we_object7.h"
 
+static void func_800AB8C0(u32 arg0, u32 arg1);
 
 /**
  * @brief Spawn a pair of POLY_FT4 quads into one of two world-scene icon
@@ -30,8 +25,8 @@ static inline void func_800AB8C0_1(s32 kind, VECTOR *pos, SVECTOR *rot, u16 flag
  * used; otherwise @c D_800D8810. The function then iterates 1-2 times
  * (mode == 0 → one iteration of kind 1; mode != 0 → kind 0 then kind 1):
  *
- *  -# Build an SVECTOR rotation with @c vz = D_800C977A+0x400 (kind 0)
- *     or @c D_800D239A-0x600 (kind 1), call @c RotMatrix, push to GTE.
+ *  -# Build an SVECTOR rotation with @c vz = D_800C9770[1].vy+0x400 (kind 0)
+ *     or @c D_800D2390.tail.vy-0x600 (kind 1), call @c RotMatrix, push to GTE.
  *  -# Project 4 corner offsets through the matrix via @c gte_mvmva and
  *     add @p screenX / @p screenY to get screen-space XYs.
  *  -# Seed the slot's @c P_TAG (len=9, code=0x2C/0x2E), RGB=(0x80x3),
@@ -69,9 +64,9 @@ void func_800AB540(s32 screenX, s32 screenY, s32 mode) {
         rot.vx = 0;
         rot.vy = 0;
         if (i == 0) {
-            rot.vz = D_800C977A;
+            rot.vz = D_800C9770[1].vy;
         } else {
-            rot.vz = D_800D239A;
+            rot.vz = D_800D2390.tail.vy;
         }
         {
             s32 v = rot.vz;
@@ -190,20 +185,133 @@ static inline void func_800AB8C0_1(s32 kind, VECTOR *pos, SVECTOR *rot, u16 flag
     }
 }
 
-void func_800AB8C0(u32 arg0, s32 arg1) {
-    SVECTOR rot;
+static void func_800AB8C0(u32 arg0, u32 arg1) {
+    SVECTOR camRot;
     VECTOR pos;
+    VECTOR vel;
+    SVECTOR camRotCopy;
+    MATRIX matrix;
+    Slot30 *slot;
+    VECTOR *pVel;
+    SVECTOR *pCamRot;
+    KindParams *kindParamsBase;
+    KindParams *kindParams;
+    s32 unused;
+    Slot30 *slotEnd;
+    u8 *ptr;
+    MATRIX *pMatrix;
 
-    rot = D_800C9770[1];
+    camRot = D_800C9770[1];
     func_800BC544(&D_800C9868, &pos);
-    // Each branch has its own copy of the spawn code because the match needs two inlined copies.
-    if (arg0 < 10 || arg0 == FUNC_800AB8C0_ARG0_80) {
-        rot.vy += (arg1 != 0) ? 0x80 : -0x80;
-        func_800AB8C0_1(PARTICLE_KIND_10, &pos, &rot, 0);
-    } else if (arg0 == FUNC_800AB8C0_ARG0_31) {
-        rot.vy += (arg1 != 0) ? 0x80 : -0x80;
-        func_800AB8C0_1(PARTICLE_KIND_11, &pos, &rot, 0);
+
+    if (arg0 < 10 || arg0 == 128) {
+        camRot.vy += arg1 ? 128 : -128;
+        slot = D_800D9CB0;
+        pVel = &vel;
+        pCamRot = &camRot;
+        kindParamsBase = D_800C5480;
+        kindParams = &kindParamsBase[16];
+        unused = 0;
+        if (slot < &D_800D9CB0[64]) {
+            slotEnd = &D_800D9CB0[64];
+            ptr = &slot->limit;
+            while (1) {
+                if (ptr[1] >= ptr[0]) {
+                    break;
+                }
+                slot++;
+                ptr += sizeof(Slot30);
+                if (slot >= slotEnd) {
+                    break;
+                }
+            }
+            if ((MATRIX *)slot < &D_800DA8B0) {
+                slot->kind = 16;
+                slot->count = 0;
+                slot->limit = kindParams->limit;
+                slot->scale = ONE;
+                do {
+                    slot->pos.vx = pos.vx;
+                    slot->pos.vy = pos.vy;
+                    slot->pos.vz = pos.vz;
+                } while (0);
+                camRotCopy = *pCamRot;
+                slot->rot = camRotCopy;
+                pMatrix = &matrix;
+                pMatrix = RotMatrix(&camRotCopy, pMatrix);
+                pMatrix = &matrix;
+
+                if (unused) unused++; // match hack
+
+                gte_SetRotMatrix(pMatrix);
+                matrix.t[2] = 0;
+                matrix.t[1] = 0;
+                matrix.t[0] = 0;
+                gte_SetTransMatrix(pMatrix);
+                gte_ldv0(&kindParams->offset);
+                gte_mvmva(1, 0, 0, 0, 0);
+                goto setVelocity;
+            }
+        }
+    } else if (arg0 == 49) {
+        camRot.vy += arg1 ? 128 : -128;
+        slot = D_800D9CB0;
+        pVel = &vel;
+        pCamRot = &camRot;
+        kindParamsBase = D_800C5480;
+        kindParams = &kindParamsBase[17];
+        unused = 0;
+        if (slot < &D_800D9CB0[64]) {
+            slotEnd = &D_800D9CB0[64];
+            ptr = &slot->limit;
+            while (1) {
+                if (ptr[1] >= ptr[0]) {
+                    break;
+                }
+                slot++;
+                ptr += sizeof(Slot30);
+                if (slot >= slotEnd) {
+                    break;
+                }
+            }
+
+            if (unused) unused++; // match hack
+
+            if ((MATRIX *)slot < &D_800DA8B0) {
+                slot->kind = 17;
+                slot->count = 0;
+                slot->limit = kindParams->limit;
+                slot->scale = ONE;
+                do {
+                    slot->pos.vx = pos.vx;
+                    slot->pos.vy = pos.vy;
+                    slot->pos.vz = pos.vz;
+                } while (0);
+                camRotCopy = *pCamRot;
+                slot->rot = camRotCopy;
+                pMatrix = &matrix;
+                pMatrix = RotMatrix(&camRotCopy, pMatrix);
+                pMatrix = &matrix;
+                gte_SetRotMatrix(pMatrix);
+                matrix.t[2] = 0;
+                matrix.t[1] = 0;
+                matrix.t[0] = 0;
+                gte_SetTransMatrix(pMatrix);
+
+                pVel++; pVel--; // match hack
+
+                gte_ldv0(&kindParams->offset);
+                gte_mvmva(1, 0, 0, 0, 0);
+
+                setVelocity:
+                gte_stlvnl(pVel);
+                slot->vel.vx = vel.vx;
+                slot->vel.vy = vel.vy;
+                slot->vel.vz = vel.vz;
+            }
+        }
     }
+
     SetRotMatrix(&D_800C9838);
     SetTransMatrix(&D_800C9838);
 }
@@ -634,10 +742,10 @@ void func_800AC468(void *unused_a0, WorldViewXform *oa, WorldViewXform *mh, s32 
     s32      tileX_scaled, tileY_scaled, tileZ_scaled;
     s32      delta;
 
-    if (mode == 0 && D_800C9878 != NULL) {
+    if (mode == 0 && D_800C9878 != 0) {
         func_800B5C60(D_800C9878, D_800C987C, &mh->matrix, &oa->angles,
                       D_800C97F8, &D_800D2390.head,
-                      ((WorldFlags *)D_800D23D8)->opParam == 4 ? &D_800DD6A8[1]
+                      D_800D23D8.header[0] == 4 ? &D_800DD6A8[1]
                                                               : &D_800DD6A8[0]);
         D_800C987C++;
         func_800BC51C(&D_800DD658, &D_800C9858);

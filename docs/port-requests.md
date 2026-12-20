@@ -49,23 +49,22 @@ Each probably sits inside another function's asm, or in a block splat didn't spl
 | Name | Called from | Notes |
 |---|---|---|
 | `func_800211B4` | field (`fe_object6.c`, `fe_object7.c`) | main's code range |
-| `func_8004D8C4`, `func_8004DF84` | field_init (`field_init.c`) | main's code range |
+| `func_8004D8C4`, `McxStartCom` | field_init (`field_init.c`) | main's code range |
 | `func_800981BC` | tripletriad (`be_object1.c`) | tripletriad's range: in the `be_data` asm block? |
 | `func_8013E000`, `func_8013EE04` | battle (`bc_object10.c`, `bc_object13.c`) | in main's file past the mode slot (R7) |
 
 The port needs each split out as a function with an `INCLUDE_ASM` (and then R1), or the caller
 pointed at the real function.
 
-Answered for `func_8004D8C4` and `func_8004DF84`: each sat after a BIOS call stub, in the asm of
+Answered for `func_8004D8C4` and `McxStartCom`: each sat after a BIOS call stub, in the asm of
 `_new_card` and of `_card_status` (a stub's `jr $t2` isn't a return, so splat ran the next function
-into it). Both are now in `config/symbols.main.txt` and have an `INCLUDE_ASM` in
-`src/psxsdk/libcard.c`. They are SDK code, so the port defines them in `port/sdk/psyq.c`.
+into it). Both are now in `config/symbols.main.txt` and have an `INCLUDE_ASM`, in
+`src/psxsdk/libcard.c` and `src/psxsdk/libmcx.c`. They are SDK code, so the port defines them in
+`port/sdk/psyq.c`.
 `func_8004D8C4` looks like libcard's `InitCARD`: it calls `ChangeClearPAD(0)`, clears its argument
 when `ReadInitPadFlag()` is 0, then calls `InitCARD2` and the three kernel patches, as `InitCARD` does.
-`func_8004DF84` looks like libmcx's `McxStartCom` (R11): it puts a vblank handler that drives the
-serial port at the end of the kernel's priority 2 interrupt chain, and `cdTick`, which takes the
-same handler out, would be `McxStopCom`. Neither name is in the symbols yet: someone should confirm
-them in the running game first.
+`McxStartCom` (R11) puts a vblank handler that drives the serial port at the end of the kernel's
+priority 2 interrupt chain, and `McxStopCom` takes the same handler out.
 
 ## R4. Symbol types
 
@@ -85,7 +84,7 @@ Until then: the port gives `preInitStub` the same empty body, in `port/sdk/psyq.
 | Binary | Name used | Resolves to |
 |---|---|---|
 | field | `D_800D60A0` | battle's `func_800D60A0` |
-| menushop | `D_801EB150`, `D_801EB2E4` | menusav's `func_801EB150`, `func_801EB2E4` |
+| menushop | `D_801EB150`, `D_801EB2E4` | menusav's `WriteThreeDecimalDigits`, `CalculateBokoIdFromSerialNumber` |
 
 A `D_` name for code works, but it hides that the binary calls into another one. Declaring them
 as the functions they are, in the owner's header, would make the port's guess unnecessary.
@@ -133,9 +132,8 @@ the game's loader has finished a read (`cdread.c`). None of these needs to chang
   under a name the prelude can redefine would do.
 - **An asm statement in a function body**: `transitionRandom` in `btl_transition.c`, and the
   pinned `addu` in `menuabl.c`. These need a NON_MATCHING alternative or a macro.
-- **C newer compilers reject**: the shadowed K&R parameter `chanId` in `getCardInfo`
-  (`btl_anim.c`), the untyped `register idx;` in `getBattleEntitySubField` (`ui/window.c`), and
-  the call to `func_8009B3D0` before any prototype (`bc_object1.c`).
+- **C newer compilers reject**: the untyped `register idx;` in `getBattleEntitySubField`
+  (`ui/window.c`), and the call to `func_8009B3D0` before any prototype (`bc_object1.c`).
 - **The asm label on `ff8main`** (`main.c`): the port calls `ff8main` itself.
 - **A kernel area address**: `initIntroOverlay` (`intro.c`) sets the CD mode from the byte at
   `0x80`, `CdControlB(0xE, (u8 *)0x80, 0)`, which is 0 on the PS1. A macro for a kernel area
@@ -178,15 +176,9 @@ Until then: those words keep their PS1 values, and calling one would crash.
 
 ## R11. The PocketStation library under libsnd's names
 
-`src/psxsdk/libsnd.c` (from `0x8004DFF4`) doesn't look like libsnd: it drives the memory card
-ports' serial interface from a vblank handler (`D_8005EB98`, on `0x1F801040`), and the save menu
-calls it to tell a PocketStation from a memory card. It matches libmcx, Psy-Q's PocketStation
-library: `sfxUpdate(mode, cmd, result)` has the signature and return values of `McxSync`, `cdTick`
-would be `McxStopCom`, and `func_8004DF84` (R3) `McxStartCom`. FF8 uses a PocketStation for
-Chocobo World, which fits. Renaming the file and the functions needs the names confirmed first.
-
-Until then: `port/sdk/psyq.c` defines the ones the title menu calls under their current names
-(`port/README.md`).
+Answered upstream: what was `src/psxsdk/libsnd.c` is libmcx, Psy-Q's PocketStation library, and is
+now `src/psxsdk/libmcx.c`, with `McxStartCom` (R3), `McxStopCom`, `McxSync`, `McxExecFlag` and the
+others named. `port/sdk/psyq.c` defines the ones the title menu calls (`port/README.md`).
 
 ## R12. Disc files that hold main RAM addresses
 
@@ -293,7 +285,7 @@ Until then: the port's callers read an undefined value. The port needs the funct
 
 ## R18. Narrow types seen as `int`
 
-- `applyButtonRemapTranslation` takes and returns `u16` (`include/input/button_remap.h`).
+- `applyButtonRemapTranslation` takes and returns `u16` (`include/peripherals/button_remap.h`).
   `src/field/fe_object1.c`, `src/tripletriad/be_object4.c` and `src/world/we_object3.c` declare it
   locally as `s32 (s32)`, because the real prototype makes the caller mask the argument and the
   result, which changes the output (`config/portability/narrow_args.txt`).

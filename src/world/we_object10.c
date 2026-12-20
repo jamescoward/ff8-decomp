@@ -3,14 +3,16 @@
 #include "psxsdk/libc.h"
 #include "gamestate.h"
 #include "world.h"
+#include "world/script_op.h"
 #include "world/we_object5.h"
 #include "world/we_object6.h"
 #include "world/we_object10.h"
 #include "world/we_object3.h"
 #include "ui/dialog.h"
-#include "btl_anim.h"
+#include "ui/display.h"
 #include "world/we_object1.h"
 #include "world/we_object9.h"
+
 
 
 
@@ -22,20 +24,20 @@ static void func_800BEFEC(func_800BA870_arg0 *base);
 
 /**
  * @brief Search @c D_800DBFB8 for the slot whose @c marker matches the
- *        value returned by @c func_800B0010.
+ *        value returned by @c ConvertVehicleIdToModelId.
  *
- * Classifies @p kind via @c func_800B0010 to get a marker byte, then scans
+ * Classifies @p kind via @c ConvertVehicleIdToModelId to get a marker byte, then scans
  * first @c D_800C5B50 entries of @c D_800DBFB8 for the first slot whose
  * @c marker matches. Returns the slot index or @c -1 if not found.
  *
  * Twin of @c func_800BD754 — same scan loop, but the search key comes
- * from classifying @p kind through @c func_800B0010.
+ * from classifying @p kind through @c ConvertVehicleIdToModelId.
  *
  * @param kind Scene/map kind to classify.
  * @return Matching slot index, or @c -1 on no match.
  */
 s32 func_800BD6EC(u32 kind) {
-    s32 target = func_800B0010(kind);
+    s32 target = ConvertVehicleIdToModelId(kind);
     s32 i = 0;
     s32 count = D_800C5B50;
     if (count > 0) {
@@ -90,7 +92,7 @@ s32 func_800BD754(s32 target) {
  * @return Scaled @p amount.
  */
 s32 func_800BD7A4(s32 unused, s32 amount) {
-    u8 type = D_800C4D64->type;
+    u8 type = D_800C4D64->groundType;
     if (type == 0x1C) {
         amount >>= 1;
     } else if (type == 0x1B || type == 8) {
@@ -239,7 +241,7 @@ s32 func_800BDA08(void) {
     s32 v;
     s32 *p;
 
-    if (D_800C4D64->type != D_800C4D74->type) {
+    if (D_800C4D64->groundType != D_800C4D74->groundType) {
         D_800C5DAC = 0x40;
     }
 
@@ -462,44 +464,34 @@ void func_800BDDC4(SlotEntry *input, s32 arg1) {
     func_800AC0A0(3, &input->position, &buf, 3);
 }
 
-s32 func_800BDEF4(SlotEntry *input, s32 arg1, s32 arg2) {
+s32 func_800BDEF4(SlotEntry *arg0, s32 arg1, s32 arg2) {
     VECTOR pos;
-    SVECTOR angles;
-    s32 kind;
-    s32 delta;
+    SVECTOR vec;
+    s32 marker;
+    s32 dy;
     s32 threshold;
-    s32 spawn;
-    s32 spread;
 
-    kind = 0xB;
+    marker = 11;
     if (arg1 == 0) {
-        kind = 0xA;
+        marker = 10;
     }
-    delta = input->position.vy - D_800C97F4;
-    delta = delta > 0 ? 0 : delta;
+    dy = arg0->position.vy - D_800C97F4;
+    dy = (dy > 0) ? 0 : dy;
     if (arg2 != 0) {
-        delta += 0xE0;
+        dy += 224;
     } else {
-        delta += 0x80;
+        dy += 128;
     }
-    threshold = delta + D_800C4D4C * 2;
-    spawn = func_8009CC3C() < threshold;
-    if (spawn) {
-        pos = input->position;
+    threshold = dy + D_800C4D4C * 2;
+    if (func_8009CC3C() < threshold) {
+        pos = arg0->position;
         pos.vy = D_800C97F4;
-        angles = input->vec;
-        angles.vy += (func_8009CC3C() - 128) * 16;
-        func_800AC0A0(kind, &pos, &angles, SLOT_FLAG_JITTER_SCALE | SLOT_FLAG_JITTER_LIMIT);
-        /**
-         * The original builds a second, mirrored angle here but never spawns with it.
-         * The value it subtracts is left in the return register, and the caller ignores it.
-         */
-        angles = input->vec;
-        spread = (func_8009CC3C() - 128) * 16;
-        angles.vy -= spread;
-        return spread;
+        vec = arg0->vec;
+        vec.vy += (func_8009CC3C() - 128) * 16;
+        func_800AC0A0(marker, &pos, &vec, 3);
+        vec = arg0->vec;
+        vec.vy -= (func_8009CC3C() - 128) * 16;
     }
-    return spawn;
 }
 
 void func_800BE040(void) {
@@ -507,12 +499,12 @@ void func_800BE040(void) {
     SVECTOR angles;
     s32 r;
 
-    pos = D_800DD6A8[0].unk18[1].pos;
-    angles = D_800DD6A8[0].unk18[1].unk18.sv;
+    pos = D_800DD6A8[0].entries[1].pos;
+    angles = D_800DD6A8[0].entries[1].unk18;
     r = func_8009CC3C();
     angles.vy += 0x200 + (r - 128) * 4;
     func_800AC0A0(0, &pos, &angles, 3);
-    angles = D_800DD6A8[0].unk18[1].unk18.sv;
+    angles = D_800DD6A8[0].entries[1].unk18;
     r = func_8009CC3C();
     angles.vy -= 0x200 + (r - 128) * 4;
     func_800AC0A0(0, &pos, &angles, 3);
@@ -568,18 +560,17 @@ void func_800BE1A8(SlotEntry *input, s32 marker, s32 threshold) {
 }
 
 void func_800BE284(SlotEntry *arg0) {
-    MATRIX m;
-    SVECTOR angles;
+    MATRIX mat;
+    SVECTOR rot;
     VECTOR pos;
     s32 i;
 
-    angles.vx = arg0->vec.vx;
-    angles.vy = arg0->vec.vy;
-    angles.vz = -arg0->vec.vz;
-    RotMatrix(&angles, &m);
-
+    rot.vx = arg0->vec.vx;
+    rot.vy = arg0->vec.vy;
+    rot.vz = -arg0->vec.vz;
+    RotMatrix(&rot, &mat);
     for (i = 0; i < 2; i++) {
-        gte_SetRotMatrix(&m);
+        gte_SetRotMatrix(&mat);
         pos = arg0->position;
         pos.vy -= 146;
         gte_SetTransVector(&pos);
@@ -587,29 +578,29 @@ void func_800BE284(SlotEntry *arg0) {
         gte_mvmva(1, 0, 0, 0, 0);
         gte_stlvnl(&pos);
         if (D_800C4D4C != 0) {
-            func_800AC0A0(0xC, &pos, &angles, 2);
+            func_800AC0A0(12, &pos, &rot, SLOT_FLAG_JITTER_SCALE);
         }
-        func_800AC0A0(0xD, &pos, &angles, 2);
+        func_800AC0A0(13, &pos, &rot, SLOT_FLAG_JITTER_SCALE);
     }
 }
 
 void func_800BE3D0(SlotEntry *arg0, SlotEntry *arg1) {
     VECTOR pos;
-    SVECTOR angles;
+    SVECTOR rot;
     SVECTOR delta;
-    SVECTOR vec;
+    SVECTOR temp;
 
     pos = arg0->position;
-    vec = arg1->unk1C;
-    vec.vy = arg0->unk1C.vy;
-    delta.vx = vec.vx - arg0->unk1C.vx;
-    delta.vy = vec.vy - arg0->unk1C.vy;
-    delta.vz = vec.vz - arg0->unk1C.vz;
-    angles.vx = ratan2(-delta.vy, SquareRoot0(delta.vz * delta.vz + delta.vx * delta.vx));
-    angles.vy = ratan2(delta.vx, delta.vz);
-    angles.vz = 0;
+    temp = arg1->unk1C;
+    temp.vy = arg0->unk1C.vy;
+    delta.vx = temp.vx - arg0->unk1C.vx;
+    delta.vy = temp.vy - arg0->unk1C.vy;
+    delta.vz = temp.vz - arg0->unk1C.vz;
+    rot.vx = ratan2(-delta.vy, SquareRoot0(delta.vz * delta.vz + delta.vx * delta.vx));
+    rot.vy = ratan2(delta.vx, delta.vz);
+    rot.vz = 0;
     pos.vy -= 200;
-    func_800AC0A0(21, &pos, &angles, 0);
+    func_800AC0A0(21, &pos, &rot, 0);
 }
 
 /**
@@ -745,44 +736,40 @@ s32 func_800BE63C(s32 reset) {
  * @param group Transform-entry group container.
  */
 void func_800BE69C(ActorRecord *group) {
-    TrackEntry *entry = group->unk18;
+    TrackEntry *entry = group->entries;
     s32 i = 0;
-    if (group->unk02 > 0) {
+    if (group->count > 0) {
         do {
             i++;
-            entry->unk28 = entry->unk2A;
-            entry->unk20 = entry->unk24;
+            entry->prevHalf = entry->currHalf;
+            entry->prevWord = entry->currWord;
             func_800AEB58(entry, group);
             entry++;
-        } while (i < group->unk02);
+        } while (i < group->count);
     }
 }
 
 s32 func_800BE720(ActorRecord *arg0) {
-    TrackEntry *entry = arg0->unk18;
+    TrackEntry *entry = arg0->entries;
     s32 i;
     s32 j;
-    s32 target;
-    u8 *list;
+    u8 *ids;
+    s32 key;
+    s32 next;
 
-    // Walking entry instead of indexing unk18 is what the match needs.
-    for (i = 0; i < arg0->unk02; i++, entry++) {
-        if (entry->unk20 == 0 && entry->unk28 == 0) {
+    for (i = 0; i < arg0->count; i++, entry++) {
+        if (entry->prevWord == 0 && entry->prevHalf == 0) {
             return 1;
         }
-        // Testing flag1E twice, once for the list and once for the target, is what the match needs.
+        ids = (arg0->flag1E == 1) ? arg0->unk08 : arg0->unk04;
         if (arg0->flag1E == 1) {
-            list = arg0->unk08.bytes;
+            key = entry->prevHalf;
         } else {
-            list = arg0->unk04.bytes;
-        }
-        if (arg0->flag1E == 1) {
-            target = entry->unk28;
-        } else {
-            target = arg0->unk01 - 1 - entry->unk28;
+            next = entry->prevHalf + 1;
+            key = arg0->unk01 - next;
         }
         for (j = 0; j < arg0->unk00; j++) {
-            if (list[j] == target && entry->unk20 == 0) {
+            if (ids[j] == key && entry->prevWord == 0) {
                 return 1;
             }
         }
@@ -838,9 +825,9 @@ next:
  *        and @c worldPosToCell.
  *
  * Reads a byte from @p byteIn and uses it to choose a rotation source:
- *  - @c 1: @c &D_800DD6C0->vecA
- *  - @c 2 or @c 3: @c &D_800DD6C0->vecB
- *  - @c 4: @c &D_800DD6E4->vecB
+ *  - @c 1: @c &D_800DD6A8[0].entries[1]
+ *  - @c 2 or @c 3: @c &D_800DD6A8[0].entries[2]
+ *  - @c 4: @c &D_800DD6A8[1].entries[2]
  *  - anything else: skip the rotation copy
  *
  * The selected source is fed through @c func_800BC51C(src, transform)
@@ -852,11 +839,11 @@ void func_800BE8B0(u8 *byteIn, VECTOR *transform, u8 *output) {
     u8 byte = *byteIn;
     VECTOR buf;
     if (byte == 1) {
-        func_800BC51C(&D_800DD6C0->vecA, transform);
+        func_800BC51C(&D_800DD6A8[0].entries[1], transform);
     } else if (byte == 2 || byte == 3) {
-        func_800BC51C(&D_800DD6C0->vecB, transform);
+        func_800BC51C(&D_800DD6A8[0].entries[2], transform);
     } else if (byte == 4) {
-        func_800BC51C(&D_800DD6E4->vecB, transform);
+        func_800BC51C(&D_800DD6A8[1].entries[2], transform);
     }
     func_800BC544(transform, &buf);
     worldPosToCell(&buf, output);
@@ -884,17 +871,17 @@ s32 func_800BE958(void) {
     s32 result = -1;
     ScriptOp *p;
 
-    if (D_800C4D64->flag & 0x8) {
+    if (D_800C4D64->textureFlags & POLYGON_TEXTURE_UNK_08) {
         p = func_800AF004(D_800C9E34, 0);
         if (p != 0) {
             while (1) {
                 u16 op = p->op;
-                if (op == 0xFF05) break;
-                if (op == 0xFF0E) {
+                if (op == SCRIPT_OP_CODE_END) break;
+                if (op == SCRIPT_OP_CODE_GOTO) {
                     p = (ScriptOp *)(D_800C9E34 + p->param);
                     continue;
                 }
-                if (op == 0xFF15) {
+                if (op == SCRIPT_OP_CODE_SET_RETURN_VALUE) {
                     result = p->param;
                 }
                 p++;
@@ -1022,7 +1009,7 @@ s32 func_800BEAF4(s32 val) {
  */
 s32 func_800BEB84(s32 idx) {
     s32 result = -1;
-    u8 marker = D_800D23D8[idx + 2];
+    u8 marker = D_800D23D8.unk2[idx];
 
     if (marker == 0) {
         if (D_800DD6A8[idx].flag1E == 1) {
@@ -1059,7 +1046,7 @@ s32 func_800BEC1C(s32 kind) {
     return 0;
 }
 
-void func_800BEC60(u8 *arg0) {
+void func_800BEC60(WorldObjList *arg0) {
     SVECTOR diff;
     VECTOR sq;
     u32 best;
@@ -1070,11 +1057,10 @@ void func_800BEC60(u8 *arg0) {
     TrackEntry *entry;
 
     rec = D_800DD6A8;
-    // Written as (arg0 + i)[2] because arg0[i + 2] swaps the operands of the address add.
-    for (i = 0; (arg0 + i)[2] != 0xFF && i < 2; i++, rec++) {
+    for (i = 0; arg0->unk2[i] != 0xFF && i < 2; i++, rec++) {
         best = -1;
-        entry = rec->unk18;
-        for (j = 0; j < rec->unk02; j++, entry++) {
+        entry = rec->entries;
+        for (j = 0; j < rec->count; j++, entry++) {
             if (entry->unk30 == 1) {
                 diff.vx = D_800C9770[0].vx - entry->screen.vx;
                 diff.vy = D_800C9770[0].vy - entry->screen.vy;
@@ -1088,7 +1074,7 @@ void func_800BEC60(u8 *arg0) {
                 }
             }
         }
-        rec->unk20 = best;
+        rec->field20 = best;
     }
 }
 
@@ -1156,8 +1142,8 @@ s32 func_800BEDF0(u8 *output) {
     if (p != 0) {
         while (1) {
             u16 op = p->op;
-            if (op == 0xFF05) break;
-            if (op == 0xFF0E) {
+            if (op == SCRIPT_OP_CODE_END) break;
+            if (op == SCRIPT_OP_CODE_GOTO) {
                 p = (ScriptOp *)(D_800C96D0 + p->param);
                 continue;
             }
@@ -1183,11 +1169,11 @@ void func_800BEECC(void) {
  *        result in the @c D_800C4DC4 ready flag.
  *
  * Always sets @c D_800C4DC4 to 1 on entry (optimistic ready). Then early-outs
- * unless @c D_800D23D8[0] is mode 0xD and @c D_800C4DC0 is non-zero (scene
+ * unless @c D_800D23D8.header[0] is mode 0xD and @c D_800C4DC0 is non-zero (scene
  * has a valid context). Looks up the current slot via @c D_800C5C24 into
  * @c D_800DBFB8 and calls @c func_800A358C(0x32, &slot, slot.data14, 0). On
  * success (@c ret @>= @c 0) @c D_800C4DC4 stays 1; on failure it's reset to
- * 0 and the mode byte at @c D_800D23D8[0] is cleared.
+ * 0 and the mode byte at @c D_800D23D8.header[0] is cleared.
  *
  * @note The declared @c s32 return type is a matching artifact, not a
  *       meaningful API: the original C declared a return type but used
@@ -1208,13 +1194,13 @@ s32 func_800BEED4(void) {
     s32 ret;
 
     D_800C4DC4 = 1;
-    if (D_800D23D8[0] != 0xD) return;
+    if (D_800D23D8.header[0] != 0xD) return;
     if (D_800C4DC0 == 0) return;
 
     ret = func_800A358C(0x32, &D_800DBFB8[D_800C5C24], &D_800DBFB8[D_800C5C24].vec, 0);
     D_800C4DC4 = (ret >= 0);
     if (!D_800C4DC4) {
-        D_800D23D8[0] = 0;
+        D_800D23D8.header[0] = 0;
     }
 }
 
@@ -1280,12 +1266,12 @@ static void func_800BEFEC(func_800BA870_arg0 *base) {
 }
 
 #ifdef NON_MATCHING
-s32 func_800BF024(CmdDesc *cand, SVECTOR *point, AngleSlot *out, CmdDesc *end) {
+s32 func_800BF024(WorldBlockPolygon *cand, SVECTOR *point, AngleSlot *out, WorldBlockPolygon *end) {
     // The vertices follow the descriptor list, so end is read as an SVECTOR array.
     SVECTOR *verts = (SVECTOR *)end;
-    SVECTOR *v0 = &verts[cand->unk_00[0]];
-    SVECTOR *v1 = &verts[cand->unk_00[1]];
-    SVECTOR *v2 = &verts[cand->unk_00[2]];
+    SVECTOR *v0 = &verts[cand->vertices[0]];
+    SVECTOR *v1 = &verts[cand->vertices[1]];
+    SVECTOR *v2 = &verts[cand->vertices[2]];
     VECTOR a;
     VECTOR b;
     VECTOR mac;

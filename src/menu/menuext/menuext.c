@@ -1,4 +1,7 @@
 #include "common.h"
+#include "ability_list.h"
+#include "battle.h"
+#include "ui/display.h"
 #include "battle_results/number.h"
 #include "menu.h"
 #include "menumain.h"
@@ -10,13 +13,63 @@
 #include "gamestate.h"
 #include "item.h"
 #include "psxsdk/libgte.h"
-#include "numstr.h"
 #include "ui/text.h"
+
+typedef struct {
+    /** 0x00 */ u16 unk00;
+    /** 0x02 */ u16 unk02;
+    /** 0x04 */ u8 unk04;
+    /** 0x05 */ u8 unk05;
+    /** 0x06 */ u8 unk06;
+    /** 0x07 */ u8 unk07;
+} func_801E59A0_arg1;
+
+typedef struct {
+    /** 0x00 */ u8 pad00[36];
+    /** 0x24 */ func_801E59A0_arg1 *unk24;
+    /** 0x28 */ u8 pad28[8];
+    /** 0x30 */ u8 *unk30;
+    /** 0x34 */ u8 *unk34;
+    /** 0x38 */ u8 pad38[13];
+    /** 0x45 */ u8 unk45;
+    /** 0x46 */ u8 pad46[2];
+    /** 0x48 */ u8 charIdx; // Character index into g_gameState.chars.
+    /** 0x49 */ u8 unk49;
+    /** 0x4A */ u8 pad4A;
+    /** 0x4B */ u8 magicId; // Magic id (input to getMagicNamePtr).
+    /** 0x4C */ u8 pad4C;
+    /** 0x4D */ u8 unk4D;
+    /** 0x4E */ u8 unk4E;
+    /** 0x4F */ u8 pad4F;
+    /** 0x50 */ u8 unk50;
+    /** 0x51 */ u8 pad51[2];
+    /** 0x53 */ u8 state; // Render state (0xFF = inactive).
+} ExtMenuCtx;
+#include "numstr.h"
 
 extern u8 D_801E8C10[];
 extern u8 D_801E8C20[];
+extern u8 D_801E8D00[];
+extern u8 D_801E8D80[];
 extern u8 D_801E9600[];
-s32 func_801E7D88(s32, s32, s32, s32, s32);
+void *func_801E7D88(void *, void *, s32, s32, s32);
+
+static s32 func_801E5880(s32 arg0);
+static u8 *func_801E595C(u8 *arg0);
+static u8 *func_801E59A0(s32 arg0, func_801E59A0_arg1 *arg1);
+static u8 *func_801E5A1C(s32 arg0, func_801E59A0_arg1 *arg1);
+static u8 *func_801E5A88(void);
+static void func_801E5A94(s32 arg0, func_801E59A0_arg1 *arg1, u8 *arg2);
+static u8 *func_801E5AF8(s32 arg0, func_801E59A0_arg1 *arg1);
+static s32 func_801E5B88(s32 arg0, func_801E59A0_arg1 *arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5);
+static void func_801E5CF8(s32 arg0, s32 arg1);
+static void func_801E5E20(ExtMenuCtx *arg0);
+static s32 func_801E60C4(s32 card);
+static void func_801E6114(ItemSlot *arg0, s32 arg1, s32 arg2);
+static s32 func_801E61B4(ExtMenuCtx *arg0);
+static s32 func_801E6338(s32 arg0, s32 arg1);
+static s32 func_801E63F4(s32 arg0, func_801E59A0_arg1 *arg1, u8 *arg2);
+static s32 func_801E6458(ExtMenuCtx *arg0, s32 arg1, s32 arg2);
 
 static void func_801E5CF8(s32 cursorRenderMode, s32 index);
 
@@ -58,74 +111,142 @@ u8 *func_801E5854(s32 a0) {
     return func_801F08D4(1, 2, a0, 0);
 }
 
-INCLUDE_ASM("asm/ovl/menuext/nonmatchings/menuext", func_801E5880);
+static s32 func_801E5880(s32 arg0) {
+    AbilityListEntry entries[22];
+    s32 maxLevel = 0;
+    s32 i;
 
-/**
- * @brief Return GF/summon data address if enabled, else return 0.
- * @param a0 Enable flag (non-zero to load D_801E8D80)
- * @return Address of D_801E8D80 after calling copyString, or 0
- */
-INCLUDE_ASM("asm/ovl/menuext/nonmatchings/menuext", func_801E595C);
+    for (i = 0; i < GF_COUNT; i++) {
+        if (g_gameState.gfs[i].exists & GF_EXISTS) {
+            s32 remaining = func_800369CC(i, entries, 0);
+            AbilityListEntry *entry;
 
-INCLUDE_ASM("asm/ovl/menuext/nonmatchings/menuext", func_801E59A0);
-
-INCLUDE_ASM("asm/ovl/menuext/nonmatchings/menuext", func_801E5A1C);
-
-/**
- * @brief Return pointer to extended menu data area.
- *
- * @return Address of D_801E9600.
- */
-s32 func_801E5A88(void) {
-    return (s32)D_801E9600;
+            for (entry = entries; remaining > 0; remaining--, entry++) {
+                if (entry->slotIndex == arg0 && maxLevel < g_battleChars.gfs[i].level) {
+                    maxLevel = g_battleChars.gfs[i].level;
+                }
+            }
+        }
+    }
+    return maxLevel;
 }
 
-/**
- * @brief Copy extension string data from table to output buffer.
- *
- * Gets the base address from func_801E5A88, adds the offset from *a1,
- * then copies bytes until a sentinel value of 2 is found.
- * Terminates the output by calling copyString.
- *
- * @param a0 Unused
- * @param a1 Pointer to u16 offset into the string table
- * @param a2 Output buffer pointer
- */
-INCLUDE_ASM("asm/ovl/menuext/nonmatchings/menuext", func_801E5A94);
+static u8 *func_801E595C(u8 *arg0) {
+    if (arg0 != NULL) {
+        CopyString(D_801E8D80, arg0);
+        return D_801E8D80;
+    }
+    return NULL;
+}
 
-/**
- * @brief Filter string data from extension table, removing sentinel bytes.
- *
- * Calls func_801E5A88 to get the base address, adds the u16 offset from *a1,
- * skips past leading sentinel bytes (value 2), then copies non-sentinel,
- * non-zero bytes into D_801E8D00. Returns pointer to D_801E8D00.
- *
- * @param a0 Unused
- * @param a1 Pointer to u16 offset into string table
- * @return Pointer to filtered string in D_801E8D00
- */
-INCLUDE_ASM("asm/ovl/menuext/nonmatchings/menuext", func_801E5AF8);
+static u8 *func_801E59A0(s32 arg0, func_801E59A0_arg1 *arg1) {
+    s32 id = arg1->unk05;
 
-INCLUDE_ASM("asm/ovl/menuext/nonmatchings/menuext", func_801E5B88);
+    switch (arg0) {
+    case 2:
+        return getMagicNamePtr(id);
+    case 0:
+    case 1:
+    case 3:
+        return getItemName(id);
+    case 4:
+        return func_80023A54(id);
+    default:
+        return NULL;
+    }
+}
+
+static u8 *func_801E5A1C(s32 arg0, func_801E59A0_arg1 *arg1) {
+    s32 id = arg1->unk07;
+
+    switch (arg0) {
+    case 0:
+    case 2:
+        return getMagicNamePtr(id);
+    case 1:
+    case 3:
+        return getItemName(id);
+    case 4:
+        return getItemName(id);
+    default:
+        return NULL;
+    }
+}
+
+static u8 *func_801E5A88(void) {
+    return D_801E9600;
+}
+
+static void func_801E5A94(s32 arg0, func_801E59A0_arg1 *arg1, u8 *arg2) {
+    u8 *text = func_801E5A88();
+
+    text += arg1->unk00;
+    while (1) {
+        s32 ch = *text++;
+
+        if (ch == MSG_NEWLINE) {
+            break;
+        }
+        *arg2++ = ch;
+    }
+    CopyString(arg2, text);
+}
+
+static u8 *func_801E5AF8(s32 arg0, func_801E59A0_arg1 *arg1) {
+    u8 *buffer = D_801E8D00;
+    u8 *dst = buffer;
+    u8 *text = func_801E5A88();
+
+    text += arg1->unk00;
+    do {
+    } while (*text++ != MSG_NEWLINE);
+
+    while (1) {
+        s32 ch = *text++;
+
+        if (ch == MSG_END) {
+            break;
+        }
+        if (ch != MSG_NEWLINE) {
+            *dst++ = ch;
+        }
+    }
+    *dst = MSG_END;
+    return buffer;
+}
+
+static s32 func_801E5B88(s32 arg0, func_801E59A0_arg1 *arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5) {
+    func_801E59A0_arg1 *entry = arg1;
+    s32 id = arg3;
+    s32 result = 0;
+    s32 i;
+
+    if (arg0 == 4) {
+        id--;
+    }
+    for (i = 0; i < arg2; i++, entry++) {
+        if (entry->unk05 != id) {
+            continue;
+        }
+        if (arg5 < entry->unk04) {
+            result = 0;
+        } else if (arg4 < entry->unk06) {
+            result = -(i + 1);
+        } else {
+            result = i + 1;
+        }
+        break;
+    }
+    return result;
+}
 
 INCLUDE_ASM("asm/ovl/menuext/nonmatchings/menuext", func_801E5C08);
 
-/**
- * @brief Render extension entry at Y position computed from row modulo 11.
- * @param a0 Render context pointer.
- * @param a1 Row index (modulo 11, multiplied by 13, offset by 0x41 for Y).
- */
-static void func_801E5CF8(s32 cursorRenderMode, s32 index) {
-    s32 x;
-    s32 y;
+static void func_801E5CF8(s32 arg0, s32 arg1) {
+    s32 row = arg1 % 11;
 
-    y = index % 11;
-    y *= 13;
-    y += 65;
-
-    x = 39;
-
-    func_801F0A34(cursorRenderMode, 0, x, y);
+    row *= 13;
+    func_801F0A34(arg0, 0, 39, row + 65);
 }
 
 /**
@@ -155,7 +276,19 @@ void func_801E5DD0(s32 a0, s32 a1) {
     func_801F0A34(a0, 0, 0xD4, (a1 % 4) * 13 + 0x43);
 }
 
-INCLUDE_ASM("asm/ovl/menuext/nonmatchings/menuext", func_801E5E20);
+static void func_801E5E20(ExtMenuCtx *arg0) {
+    switch (arg0->unk45) {
+    case 0:
+    case 1:
+    case 3:
+    case 4:
+        func_801E5CF8(0, arg0->unk49);
+        break;
+    case 2:
+        func_801E5D60(0, arg0->unk49);
+        break;
+    }
+}
 
 INCLUDE_ASM("asm/ovl/menuext/nonmatchings/menuext", func_801E5E88);
 
@@ -291,10 +424,7 @@ void func_801E6060(u8 *a0) {
     }
 }
 
-/**
- * @brief Wrapper that calls GetCardCount.
- */
-int func_801E60C4(s32 card) {
+static s32 func_801E60C4(s32 card) {
     return GetCardCount(card);
 }
 
@@ -304,18 +434,25 @@ void func_801E60E4(s32 a0, s32 a1) {
     func_800370AC(a0);
 }
 
-/**
- * @brief Decrease compatibility value for a matching entry in table.
- *
- * Searches a byte-pair table (id, value) for an entry matching a1.
- * Subtracts a2 from the value, clamping to 0. If value reaches 0,
- * clears the id byte as well. Stops after the first match.
- *
- * @param a0 Pointer to byte-pair table (id byte followed by value byte)
- * @param a1 Target id to match
- * @param a2 Amount to subtract from value
- */
-INCLUDE_ASM("asm/ovl/menuext/nonmatchings/menuext", func_801E6114);
+static void func_801E6114(ItemSlot *arg0, s32 arg1, s32 arg2) {
+    s32 i;
+
+    for (i = 0; i < ITEM_SLOT_COUNT; i++, arg0++) {
+        s32 count = arg0->count;
+
+        if (arg1 == arg0->id) {
+            count -= arg2;
+            if (count < 0) {
+                count = 0;
+            }
+            if (count == 0) {
+                arg0->id = 0;
+            }
+            arg0->count = count;
+            break;
+        }
+    }
+}
 
 /**
  * @brief Advance through extension entries up to a1 times.
@@ -335,37 +472,111 @@ void func_801E6168(s32 a0, s32 a1) {
     }
 }
 
-INCLUDE_ASM("asm/ovl/menuext/nonmatchings/menuext", func_801E61B4);
+static s32 func_801E61B4(ExtMenuCtx *arg0) {
+    func_801E59A0_arg1 *entry = &arg0->unk24[arg0->unk4D];
+    s32 outputCount = entry->unk02;
+    s32 inputId = entry->unk05;
+    s32 outputId = entry->unk07;
+    s32 inputCount = entry->unk06;
+    s32 character = arg0->charIdx;
+    s32 input;
+    s32 output;
+    s32 count;
 
-INCLUDE_ASM("asm/ovl/menuext/nonmatchings/menuext", func_801E6338);
+    switch (arg0->unk45) {
+    case 0:
+        input = func_801E5FA8(inputId, arg0->unk30);
+        output = func_801E5F48(character, outputId);
+        break;
+    // Keep cases 1 and 3 separate to match the original jump table.
+    case 1:
+        input = func_801E5FA8(inputId, arg0->unk30);
+        output = func_801E5FA8(outputId, arg0->unk30);
+        break;
+    case 2:
+        input = func_801E5F48(character, inputId);
+        output = func_801E5F48(character, outputId);
+        break;
+    case 3:
+        input = func_801E5FA8(inputId, arg0->unk30);
+        output = func_801E5FA8(outputId, arg0->unk30);
+        break;
+    case 4:
+        input = func_801E60C4(inputId);
+        output = func_801E5FA8(outputId, arg0->unk34);
+        break;
+    }
+    arg0->unk4E = input;
+    arg0->unk50 = output;
+    if (output == 100) {
+        return 0;
+    }
+    output = 100 - output;
+    if (outputCount == 0) {
+        outputCount = 1;
+    }
+    input /= inputCount;
+    output = (output + outputCount - 1) / outputCount;
+    count = input;
+    if (count >= output) {
+        count = output;
+    }
+    return count;
+}
 
-/**
- * @brief Evaluate an extension entry's compatibility level.
- *
- * If the entry index is 0, returns 2 immediately. Otherwise, takes the absolute
- * value of the index, looks up a byte from the table at a1, calls func_801E5FA8,
- * and returns: 1 if result >= 100, 2 if entry index was negative, 0 otherwise.
- *
- * @param a0 Entry index (0 = no entry, negative = reverse lookup)
- * @param a1 Table base pointer
- * @param a2 Parameter passed to func_801E5FA8
- * @return 2 if no entry or negative index with low compat, 1 if high compat, 0 otherwise
- */
-INCLUDE_ASM("asm/ovl/menuext/nonmatchings/menuext", func_801E63F4);
+static s32 func_801E6338(s32 arg0, s32 arg1) {
+    CharacterData *characters = g_gameState.chars;
+    s32 full = 0;
+    s32 i;
+    s32 j;
 
-/**
- * @brief Look up entry by absolute index, store type byte, and dispatch.
- *
- * Takes an index (negated if negative), decrements by 1, looks up an 8-byte
- * entry from the table at a0+0x24, stores the type byte (offset 7) to a0+0x4B,
- * then calls func_801E6338 with that type and the a2 parameter.
- *
- * @param a0 Menu context pointer
- * @param a1 Entry index (absolute value used, decremented by 1)
- * @param a2 Parameter passed through to func_801E6338
- * @return 3 if func_801E6338 returns 0, otherwise 0
- */
-INCLUDE_ASM("asm/ovl/menuext/nonmatchings/menuext", func_801E6458);
+    for (i = 0; i < CHARACTER_COUNT; i++) {
+        u32 bit = 1;
+
+        if (arg1 & (bit << i)) {
+            u32 slots = 0;
+
+            D_801E8C10[i] = 0;
+            for (j = 0; j < MAGIC_SLOT_COUNT; j++) {
+                s32 id = characters[i].magic[j].magicId;
+                s32 count = characters[i].magic[j].quantity;
+
+                if (id != MAGIC_NONE && count != 0) {
+                    slots |= bit << j;
+                }
+                if (arg0 == id && count != 0) {
+                    slots = 0;
+                    D_801E8C10[i] = characters[i].magic[j].quantity;
+                }
+            }
+            if (slots == 0xFFFFFFFF) {
+                D_801E8C10[i] = 0xFF;
+                full |= bit << i;
+            }
+        }
+    }
+    return full != arg1;
+}
+
+static s32 func_801E63F4(s32 arg0, func_801E59A0_arg1 *arg1, u8 *arg2) {
+    if (arg0 == 0) {
+        return 2;
+    }
+    if (func_801E5FA8(arg1[ABS(arg0) - 1].unk07, arg2) < 100) {
+        return arg0 > 0 ? 0 : 2;
+    }
+    return 1;
+}
+
+static s32 func_801E6458(ExtMenuCtx *arg0, s32 arg1, s32 arg2) {
+    s32 index = ABS(arg1) - 1;
+
+    arg0->magicId = arg0->unk24[index].unk07;
+    if (func_801E6338(arg0->magicId, arg2) == 0) {
+        return 3;
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/ovl/menuext/nonmatchings/menuext", func_801E64B4);
 
@@ -402,13 +613,13 @@ INCLUDE_ASM("asm/ovl/menuext/nonmatchings/menuext", func_801E7B00);
 INCLUDE_ASM("asm/ovl/menuext/nonmatchings/menuext", func_801E7C9C);
 
 // The OT and the packet cursor arrive as s32 because every MenuRowCallback shares that type, so they are pointers stored in integers.
-s32 func_801E7D88(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
+void *func_801E7D88(void *arg0, void *arg1, s32 arg2, s32 arg3, s32 arg4) {
     MenuDisplayConfig *cfg = &g_menuDisplayCfg;
     // dataPtr holds a different kind of value for each panel. For this one it is the address of a table of encoded strings.
     u8 **table = (u8 **)cfg->dataPtr;
     u8 buf[DIALOG_MSG_BUF_SIZE];
     u8 *entry = table[arg2];
-    s32 result = arg1;
+    void *result = arg1;
     s32 x, y;
 
     if (entry != NULL) {
@@ -418,7 +629,7 @@ s32 func_801E7D88(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
         x = cfg->windowBackgroundRect.x + deltaX;
         y = cfg->windowBackgroundRect.y + 9;
         decodeMessage(entry, buf, -1);
-        result = func_801F0FEC((void *)arg0, (void *)result, x, y, buf, DIALOG_COLOR_WHITE);
+        result = func_801F0FEC(arg0, result, x, y, buf, DIALOG_COLOR_WHITE);
     }
     return result;
 }
@@ -436,7 +647,7 @@ s32 func_801E7D88(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
  * @param a3 X position for the display configuration
  * @param arg5 Y position for the display configuration
  */
-void *func_801E7E38(u8 *a0, s32 a1, s32 a2, s32 a3, s32 arg5) {
+void *func_801E7E38(u8 *a0, void *a1, void *a2, s32 a3, s32 arg5) {
     s32 cfg = (s32)&g_menuDisplayCfg;
     *(u8 *)(cfg + 0x10) = 0x55;
     *(u8 *)(cfg + 0x11) = 0;
@@ -454,17 +665,6 @@ void *func_801E7E38(u8 *a0, s32 a1, s32 a2, s32 a3, s32 arg5) {
     }
 }
 
-/** @brief Extension menu context — character/magic IDs plus state byte. */
-typedef struct {
-    /* 0x00 */ u8 pad00[0x48];
-    /* 0x48 */ u8 charIdx;        /**< Character index into g_gameState.chars. */
-    /* 0x49 */ u8 pad49[2];
-    /* 0x4B */ u8 magicId;        /**< Magic id (input to getMagicNamePtr). */
-    /* 0x4C */ u8 pad4C[7];
-    /* 0x53 */ u8 state;          /**< Render state (0xFF = inactive). */
-} ExtMenuCtx;
-
-
 /**
  * @brief Render a character/magic equipment row + selection highlight.
  *
@@ -481,7 +681,7 @@ typedef struct {
  * @param y          Panel Y position (5th arg, on stack).
  * @return           Final OT cursor position from DrawMenuWindow.
  */
-s32 func_801E7EB4(ExtMenuCtx *ctx, s32 renderCtx, s32 cursorY, s32 x, s32 y) {
+void *func_801E7EB4(ExtMenuCtx *ctx, void *renderCtx, void *cursorY, s32 x, s32 y) {
     MenuDisplayConfig *cfg = &g_menuDisplayCfg;
 
     if (ctx->state < 0xFF) {

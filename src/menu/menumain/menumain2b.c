@@ -1,6 +1,5 @@
 #include "ability_list.h"
-#include "btl_anim.h"
-#include "btl_anim_packet.h"
+#include "ui/display.h"
 #include "card.h"
 #include "common.h"
 #include "game.h"
@@ -15,8 +14,10 @@
 #include "numstr.h"
 #include "overlay.h"
 #include "party_stats.h"
+#include "psxsdk/inline_c.h"
 #include "psxsdk/libetc.h"
 #include "psxsdk/libgpu.h"
+#include "psxsdk/libgte.h"
 #include "render.h"
 #include "snd_sfx.h"
 #include "ui/font.h"
@@ -59,8 +60,8 @@ static void *func_801F4454(MainMenuCtx *ctx, void *ot, void *prim, s32 x, s32 y,
 static void *func_801F4744(MainMenuCtx *s, void *ot, void *prim);
 static void *func_801F49A4(MainMenuCtx *s, void *ot, void *prim);
 static void *func_801F4A98(MainMenuCtx *s, void *ot, void *prim);
-static void *func_801F4C60(void *ot, void *prim, u32 value, s32 x, s32 y);
-static void *func_801F4CE8(void *ot, void *prim, u32 value, s32 x, s32 y);
+static void *func_801F4C60(void *ot, TSPRT *prim, u32 value, s32 x, s32 y);
+static void *func_801F4CE8(void *ot, TSPRT *prim, u32 value, s32 x, s32 y);
 static void func_801F5490(MainMenuCtx *ctx);
 static s32 func_801F5B54(s32, s32, s32, s32, s32, u16 *, s32);
 static s32 func_801F5C84(s32, s32, s32, s32, s32, u16 *, u32);
@@ -69,18 +70,16 @@ static void *func_801F5E0C(void *, void *, s32, s32, s32, s32, s32);
 static s32 func_801F6358(s32, s32, s32, s32, s32);
 static void *func_801F6B54(void *ot, void *prim, s32 x, s32 y, s32 charId);
 
-#define gte_dpcs_get_rgb(result, rgb, value)  \
-    __asm__ volatile(                         \
-        "mtc2   %1, $6\n"                     \
-        "mtc2   %2, $8\n"                     \
-        "nop\n"                               \
-        "nop\n"                               \
-        "c2     0x780010\n"                   \
-        "mfc2   %0, $22\n"                    \
-        : "=r"(result)                        \
-        : "r"(rgb), "r"(value)                \
-        : "memory"                            \
-    )
+/* Load a value into the GTE's RGBC data register. */
+#define gte_ldrgbc(value) __asm__ volatile (             \
+    "mtc2   %0, $6"                                      \
+    :                                                    \
+    : "r"(value) )
+
+/* Get the value from the GTE's RGB2 data register. */
+#define gte_getrgb2(out) __asm__ volatile (              \
+    "mfc2   %0, $22"                                     \
+    : "=r"(out) )
 
 static void func_801F2458(MainMenuCtx *s) {
     u16 inputRaw;
@@ -597,7 +596,7 @@ DR_AREA *func_801F2FAC(P_TAG *ot, DR_AREA *prim) {
 
     y1 = D_801FAB31;
     y2 = (ONE - D_801FAB2A) * 14;
-    y -= (y1 * y2) / 4096;
+    y -= (y1 * y2) / ONE;
 
     entry = D_801FAB2C;
     if (entry != NULL) {
@@ -787,7 +786,7 @@ void *func_801F38F8(s32 a0, s32 a1, s32 a2) {
     g_menuDisplayCfg.iconSubType = 0;
     g_menuDisplayCfg.windowBackgroundRect.x = 24;
     g_menuDisplayCfg.windowBackgroundRect.y = 7;
-    *(s32 *)&g_menuDisplayCfg.windowBackgroundRect.w = 25 << 16 | 244; // width 244, height 25
+    setRectWidthHeight(&g_menuDisplayCfg.windowBackgroundRect, 244, 25);
     return DrawMenuWindow(a1, ret2, ONE, g_menuTint[MENU_TINT_NORMAL]);
 }
 
@@ -829,7 +828,7 @@ static void *func_801F39D0(s32 val, s32 ctx, s32 dl, s32 y, s32 a4, s32 a5) {
     return func_8002C56C(ctx, cursor, y, a4, buf + 2, a5);
 }
 
-void *func_801F3ABC(s32 value, void *ot, void *prim, s32 x, s32 y, u32 color) {
+void *func_801F3ABC(s32 value, void *ot, SPRT *prim, s32 x, s32 y, u32 color) {
     u8 *str = func_801F6AFC(18);
     prim = func_801F0FEC(ot, prim, x, y, str, color);
     x += 62;
@@ -934,7 +933,6 @@ static void *func_801F3FE8(MainMenuCtx *s, void *ot, void *prim, s32 arg3) {
     s32 y2 = y + 34;
     s32 width = 232;
     s32 height = 26;
-    s32 *packedWH = &cfg->windowBackgroundRect.w;
     if (charId != 255) {
         CharMenuInfo *charMenuInfo = &g_charMenuInfo[charId];
         CharacterData *charData = &g_gameState.chars[charId];
@@ -951,8 +949,7 @@ static void *func_801F3FE8(MainMenuCtx *s, void *ot, void *prim, s32 arg3) {
     cfg->windowBackgroundRect.x = 32;
     cfg->windowBackgroundRect.y = y2;
 
-    // Stores width and height together in a single 32-bit value.
-    *packedWH = height << 16 | width;
+    setRectWidthHeight(&cfg->windowBackgroundRect, width, height);
 
     return DrawMenuWindow(ot, prim, ONE, g_menuTint[MENU_TINT_NORMAL]);
 }
@@ -981,8 +978,8 @@ void *func_801F4168(void *ot, void *prim, u8 *text, s32 x, s32 y, s32 progress, 
 }
 
 /** @brief Draw ability/status list line (default mode, last param = 0). */
-void * func_801F4274(s32 a0, s32 a1, s32 a2, s32 a3, s32 a4, s32 a5) {
-    return func_801F4168(a0, a1, a2, a3, a4, a5, 0);
+void *func_801F4274(void *ot, void *prim, u8 *text, s32 x, s32 y, s32 progress) {
+    return func_801F4168(ot, prim, text, x, y, progress, 0);
 }
 
 static void *func_801F42A4(MainMenuCtx *ctx, void *ot, void *prim, s32 partySlot) {
@@ -1089,10 +1086,16 @@ static void *func_801F4744(MainMenuCtx *s, void *ot, void *prim) {
     cfg = &g_menuDisplayCfg;
     value = s->brightness;
     value = ONE - value;
-    gte_dpcs_get_rgb(result, 0x400000EC, value);
+    gte_ldrgbc(0x400000EC);
+    gte_lddp(value);
+    gte_dpcs();
+    gte_getrgb2(result);
     NOP();
     D_801FABBC = result;
-    gte_dpcs_get_rgb(result, 0x40000000, value);
+    gte_ldrgbc(0x40000000);
+    gte_lddp(value);
+    gte_dpcs();
+    gte_getrgb2(result);
     NOP();
     D_801FABC0 = result;
     x = 32;
@@ -1230,7 +1233,7 @@ static void *func_801F4A98(MainMenuCtx *s, void *ot, void *prim) {
     return prim;
 }
 
-static void *func_801F4C60(void *ot, void *prim, u32 value, s32 x, s32 y) {
+static void *func_801F4C60(void *ot, TSPRT *prim, u32 value, s32 x, s32 y) {
     u8 buffer[16];
     u32 clut = 0x64808080;
     intToDecStringShort(value, &buffer[0], 56);
@@ -1238,7 +1241,7 @@ static void *func_801F4C60(void *ot, void *prim, u32 value, s32 x, s32 y) {
     return prim;
 }
 
-static void *func_801F4CE8(void *ot, void *prim, u32 value, s32 x, s32 y) {
+static void *func_801F4CE8(void *ot, TSPRT *prim, u32 value, s32 x, s32 y) {
     u8 buffer[16];
     u32 clut = 0x64808080;
     intToDecStringShort(value, &buffer[0], 56);
@@ -1258,9 +1261,7 @@ void *func_801F4D70(void *ot, void *prim, s32 x, s32 y, u32 width, u32 clut) {
     prim = drawIcon(ot, prim, ICON_TINY_LEFT_CAP, x, y, color);
     prim = drawIcon(ot, prim, ICON_TINY_RIGHT_CAP, x + width + 8, y, color);
     tw = prim;
-    setlen(tw, 2);
-    tw->code[0] = TEXWINDOW_OFF;
-    tw->code[1] = 0;
+    setTexWindowOff(tw);
     addPrimFast(ot, tw);
     p = (void *)tw + sizeof(DR_TWIN);
     setlen(p, 7);
@@ -1306,7 +1307,11 @@ void *func_801F4EA8(void *ot, LINE_F2 *prim, s32 x, s32 y, s32 arg4) {
     value = CLAMP(value, 0, ONE);
     x2 = x + 8;
     y2 = y + 2;
-    gte_dpcs_get_rgb(rgbc, 0x402C2CFF, value);
+    gte_ldrgbc(0x402C2CFF);
+    value++; value--; // match hack
+    gte_lddp(value);
+    gte_dpcs();
+    gte_getrgb2(rgbc);
     if (arg4 != 0) {
         s32 x3;
         s32 y3;
@@ -1873,8 +1878,8 @@ void *func_801F5EFC(void *a0, void *a1, s32 a2, s32 a3, s32 a4, s32 a5) {
 }
 
 /** @brief Render number left-aligned (last param = 0). */
-s32 func_801F5F30(s32 a0, s32 a1, s32 a2, s32 a3, s32 a4, s32 a5) {
-    func_801F5E0C(a0, a1, a2, a3, a4, a5, 0);
+void *func_801F5F30(void *a0, void *a1, s32 a2, s32 a3, s32 a4, s32 a5) {
+    return func_801F5E0C(a0, a1, a2, a3, a4, a5, 0);
 }
 
 /**
@@ -1894,7 +1899,7 @@ s32 func_801F5F30(s32 a0, s32 a1, s32 a2, s32 a3, s32 a4, s32 a5) {
  * @param arrows Bit 0: draw left arrow. Bit 1: draw right arrow.
  * @return Display-list cursor after the drawn arrows.
  */
-s32 func_801F5F60(s32 ctx, s32 dl, s32 color, s32 arrows) {
+void *func_801F5F60(void *ctx, void *dl, s32 color, s32 arrows) {
     MenuDisplayConfig *cfg = &g_menuDisplayCfg;
     s32 blink = 0x140;
     s32 bottom;
@@ -1904,11 +1909,11 @@ s32 func_801F5F60(s32 ctx, s32 dl, s32 color, s32 arrows) {
     }
     if (arrows & 1) {
         bottom = cfg->windowBackgroundRect.y + cfg->windowBackgroundRect.h - 10;
-        dl = (s32)drawIconClut((void *)ctx, (TSPRT *)dl, ICON_ARROW_LEFT, g_menuDisplayCfg.windowBackgroundRect.x + 2, bottom, color, blink);
+        dl = drawIconClut(ctx, dl, ICON_ARROW_LEFT, g_menuDisplayCfg.windowBackgroundRect.x + 2, bottom, color, blink);
     }
     if (arrows & 2) {
         bottom = cfg->windowBackgroundRect.y + cfg->windowBackgroundRect.h - 10;
-        dl = (s32)drawIconClut((void *)ctx, (TSPRT *)dl, ICON_ARROW_RIGHT, g_menuDisplayCfg.windowBackgroundRect.x + cfg->windowBackgroundRect.w - 9, bottom, color, blink);
+        dl = drawIconClut(ctx, dl, ICON_ARROW_RIGHT, g_menuDisplayCfg.windowBackgroundRect.x + cfg->windowBackgroundRect.w - 9, bottom, color, blink);
     }
     return dl;
 }
@@ -1970,7 +1975,7 @@ void *func_801F605C(void* ot, void* prim, s32 x, s32 y, CharMenuInfo *info) {
  * @param mask Persistent status bits.
  * @return Display-list cursor after the drawn glyphs.
  */
-s32 func_801F6234(s32 ctx, s32 dl, s32 x, s32 y, s32 mask) {
+void *func_801F6234(void *ctx, void *dl, s32 x, s32 y, s32 mask) {
     s32 drawn = 0;
     s32 i;
 
@@ -2067,12 +2072,12 @@ void *func_801F64A4(void *ot, void *prim, s32 x, s32 y, CharacterData *chr, Char
  * Chains: func_801F64A4 (header/portrait), func_801F3DE4 (stats block),
  * func_801F6234 (HP/status bar), func_801F605C (ability/junction summary).
  */
-s32 func_801F65F0(s32 a0, s32 a1, s32 a2, s32 a3, s32 a4, s32 a5) {
-    s32 ret;
+void *func_801F65F0(void *a0, void *a1, s32 a2, s32 a3, CharacterData *a4, CharMenuInfo *a5) {
+    void *ret;
 
     ret = func_801F64A4(a0, a1, a2, a3, a4, a5, 1);
-    ret = func_801F3DE4(*(s32 *)a5, *(s32 *)(a5 + 4), a0, ret, a2 + 0x20, a3 + 0x7C, 7);
-    ret = func_801F6234(a0, ret, a2 + 0xD0, a3 + 0x39, *(u16 *)(a5 + 0xE));
+    ret = func_801F3DE4(a5->currentExp, a5->expToNextLevel, a0, ret, a2 + 0x20, a3 + 0x7C, 7);
+    ret = func_801F6234(a0, ret, a2 + 0xD0, a3 + 0x39, a5->statusFlags);
     return func_801F605C(a0, ret, a2 + 0x10E, a3 + 0x38, a5);
 }
 
@@ -2217,7 +2222,7 @@ void func_801F6934(void) {
     ctx = func_801F179C(func_801F2458, func_801F4A98);
     func_801F1D2C(&D_800562A4, &D_801F7DF4, D_801F8BB8);
     func_801F1D2C(NULL, &D_801F7E00, D_801F889C);
-    func_801F1D2C(NULL, &D_801F7E0C, D_801F87B8);
+    func_801F1D2C(NULL, &D_801F7E0C, &D_801F87B8);
     func_801F1CAC();
     if (ctx != NULL) {
         D_801FAB28 = 0x1000;

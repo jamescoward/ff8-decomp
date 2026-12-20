@@ -100,7 +100,7 @@ extern u16 D_800E1E58[];
 extern MATRIX D_800C5DB8;
 extern MATRIX D_800C5DD8;
 
-extern void func_800BF80C(GlyphHeader *p, s32 *ot, WorldPrimBank *pools);
+extern void func_800BF80C(WorldBlock *p, s32 *ot, WorldPrimBank *pools);
 extern void func_800BFBFC(s32 arg0);
 extern void func_800BFCC0(s32 *arg0, MATRIX *arg1);
 extern void func_800BFFEC(void);

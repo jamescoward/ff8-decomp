@@ -5,12 +5,11 @@
 #include "ui/text.h"
 #include "ui/window.h"
 #include "ui/font.h"
-#include "btl_anim.h"
+#include "ui/display.h"
 #include "ui/icon.h"
 #include "numstr.h"
 #include "menu_tint.h"
 #include "psxsdk/libetc.h"
-#include "btl_anim_packet.h"
 #include "snd_sfx.h"
 
 /** @brief r, g and b of a colour word shifted right once, without the bits
@@ -351,7 +350,7 @@ s32 getOpenDialogScale(s32 idx) {
  * built one operation per statement because the original computes the
  * whole chain in the result's own register, which a single expression
  * does not. @c head is handed to @c p and taken back after the loop,
- * the way btl_anim.c threads its packet cursor.
+ * the way display.c threads its packet cursor.
  *
  * @param ot Ordering-table slot the sprites are linked into.
  * @param entry Dialog the marker belongs to.
@@ -360,7 +359,7 @@ static void drawNextPageMarker(P_TAG *ot, Dialog *entry) {
     IconTable *table;
     IconCell *cell;
     TSPRT *p;
-    s32 head;
+    void *head;
     u32 flags;
     u32 word;
     s32 tpage;
@@ -382,7 +381,7 @@ static void drawNextPageMarker(P_TAG *ot, Dialog *entry) {
     table = &g_iconTable;
     head = getDisplayListHead();
     cell = (IconCell *)table; /* seeding the cursor from its own copy keeps the offset add in the delay slot */
-    p = (TSPRT *)head;
+    p = head;
     word = table->descriptors[ICON_NEXT_PAGE_MARKER];
     n = word >> 16;
     word &= 0xFFFF;
@@ -421,7 +420,7 @@ static void drawNextPageMarker(P_TAG *ot, Dialog *entry) {
 
         addPrimFast(ot, p);
     }
-    head = (s32)p;
+    head = p;
     storeGpuPacket(head);
 }
 
@@ -464,7 +463,7 @@ static void drawDialogContents(s32 index, P_TAG *ot) {
             ent = getBattleEntity(val);
             line = entry->choiceCursor;
             y = line * DIALOG_LINE_HEIGHT + DIALOG_CURSOR_Y;
-            area = (DR_AREA *)getDisplayListHead();
+            area = getDisplayListHead();
             if (table != NULL) { /* the original tests the fixed table address */
                 colour = brightness / 32;
                 colour = SPRT_CODE | (colour << 16) | (colour << 8) | colour;
@@ -472,17 +471,17 @@ static void drawDialogContents(s32 index, P_TAG *ot) {
             }
             SetDrawArea(area, &ent->clipBound.rect);
             addPrimFast(ot, area);
-            storeGpuPacket((u32)(area + 1));
+            storeGpuPacket(area + 1);
         }
     }
     drawNextPageMarker(ot, entry);
     drawDialogText(ot, entry);
-    tpage = (DR_TPAGE *)getDisplayListHead();
+    tpage = getDisplayListHead();
     setlen(tpage, 1);
-    val = _get_mode(1, 0, 0);
+    val = getDrawTPage(1, 0, 0);
     tpage->code[0] = val;
     addPrimFast(ot, tpage);
-    storeGpuPacket((u32)(tpage + 1));
+    storeGpuPacket(tpage + 1);
 }
 
 
@@ -1126,11 +1125,11 @@ static void *renderDialogEntity(void *ot, BattleDisplayEntity *entity, void *pkt
     s32 y;
 
     index = entity->subFields[0];
-    storeGpuPacket((u32)pkt); /* storeGpuPacket takes the cursor as an address value */
+    storeGpuPacket(pkt);
     if (entity->clipClamp.rect.w >= TEXT_GLYPH_SIZE && entity->clipClamp.rect.h >= TEXT_GLYPH_SIZE) {
         drawDialog(ot, index);
     }
-    p = (DR_AREA *)getDisplayListHead();
+    p = getDisplayListHead();
     index = entity->subFields[0];
     entry = &g_dialogs.entries[index];
     winRect = &entry->rect;

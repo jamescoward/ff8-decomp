@@ -16,9 +16,7 @@ include/psxsdk/libetc.h | ((u32 *)(0x1F800000 + (offset) * 4)) | ((u32 *)PSX_HW(
 # which calls ff8main.
 src/main.c | void ff8main(void) __asm__("main"); | void ff8main(void); | 1
 
-# A K&R parameter shadowed by a local, and an untyped register declaration shadowing a
-# parameter: older gcc accepted both.
-src/btl_anim.c | s32 port;\n    CardDataBlock *card;\n    s32 chanId; | s32 port;\n    CardDataBlock *card; | 1
+# An untyped register declaration shadowing a parameter: older gcc accepted it.
 src/ui/window.c | static u8 getBattleEntitySubField(s32 idx, s32 offset) {\n    register idx; | static u8 getBattleEntitySubField(s32 idx, s32 offset) { | 1
 
 # Assembly in the original. Its C: the stored value is rand() times a halfword, shifted.
@@ -48,7 +46,9 @@ src/field/fe_object1.c | #define SCRATCH_STACK_LEAVE()  | #define SCRATCH_STACK_
 # The PS1 definition is kept under another name.
 src/field/fe_object1.c | #define gte_nclip(out, sxy0, sxy1, sxy2) \\ | #define gte_nclip(out, sxy0, sxy1, sxy2) ((out) = port_gte_nclip_xy((u32)(sxy0), (u32)(sxy1), (u32)(sxy2)))\n#define gte_nclip_psx(out, sxy0, sxy1, sxy2) \\ | 1
 src/menu/menumain/menumain2.c | #define gte_ldfcdir_uniform( x ) __asm__ volatile ( | #define gte_ldfcdir_uniform( x ) port_gte_ldfcdir((u32)(x), (u32)(x), (u32)(x))\n#define gte_ldfcdir_uniform_psx( x ) __asm__ volatile ( | 1
-src/menu/menumain/menumain2b.c | #define gte_dpcs_get_rgb(result, rgb, value)  \\ | #define gte_dpcs_get_rgb(result, rgb, value) ((result) = port_gte_dpcs_rgb((u32)(rgb), (u32)(value)))\n#define gte_dpcs_get_rgb_psx(result, rgb, value)  \\ | 1
+src/menu/menumain/menumain2b.c | #define gte_ldrgbc(value) __asm__ volatile ( | #define gte_ldrgbc(value) port_gte_ldrgbc((u32)(value))\n#define gte_ldrgbc_psx(value) __asm__ volatile ( | 1
+src/menu/menumain/menumain2b.c | #define gte_getrgb2(out) __asm__ volatile ( | #define gte_getrgb2(out) ((out) = port_gte_getrgb2())\n#define gte_getrgb2_psx(out) __asm__ volatile ( | 1
+src/world/we_object6.c | #define gte_ldtr_gt3( r0 ) __asm__ volatile ( | #define gte_ldtr_gt3( r0 ) port_gte_ldtr(((u32 *)(r0))[0], ((u32 *)(r0))[1], ((u32 *)(r0))[2])\n#define gte_ldtr_gt3_psx( r0 ) __asm__ volatile ( | 1
 
 # An addu pinned to a register for the match.
 src/menu/menuabl/menuabl.c | asm("addu %0, %1, %2"\n                : "=r"(newSlot)\n                : "r"(page * 11), "r"(newSel)); | newSlot = page * 11 + newSel; | 1

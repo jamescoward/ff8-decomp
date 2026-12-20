@@ -8,8 +8,7 @@
 #include "battle.h"
 #include "gamestate.h"
 #include "battle/bc_object7.h"
-#include "btl_anim.h"
-#include "btl_anim_packet.h"
+#include "ui/display.h"
 #include "game.h"
 #include "psxsdk/libapi.h"
 #include "psxsdk/libetc.h"
@@ -1767,7 +1766,7 @@ void func_800DC664(void) {
                     str = g_gameState.mainData.party.grieverName;
                 }
             }
-            copyString(D_80103010[i].unk00, str);
+            CopyString(D_80103010[i].unk00, str);
         } else {
             D_80103010[i].unk00[0] = 0;
         }

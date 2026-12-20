@@ -7,14 +7,14 @@
 #include "menumain2b.h"
 #include "menucrd.h"
 #include "numstr.h"
+#include "memlayout.h"
 #include "overlay.h"
 #include "psxsdk/libetc.h"
 #include "psxsdk/libgte.h"
 #include "ui/icon.h"
 #include "ui/sprite.h"
 #include "ui/text.h"
-#include "btl_anim.h"
-#include "btl_anim_packet.h"
+#include "ui/display.h"
 #include "battle_results/number.h"
 #include "battle_results/update.h"
 #include "snd_sfx.h"
@@ -75,11 +75,11 @@ extern s16 getGameStateS16(void);
 
 void func_801E582C(CardMenuState *state);
 void func_801E5ABC(CardMenuState *state);
-s32 func_801E5F7C(s32, s32, s32, s32, s32);
-s32 func_801E60E8(s32, s32, s32, s32, s32); // static would make gcc warn, because the function's body comes from INCLUDE_ASM
+void *func_801E5F7C(void *, void *, s32, s32, s32);
+void *func_801E60E8(void *, void *, s32, s32, s32); // static would make gcc warn, because the function's body comes from INCLUDE_ASM
 void *DrawCardPicture(CardMenuState *state, void *ot, void *head, s32 x, s32 y);
-s32 func_801E67E4(s32, s32, s32, s32, s32);
-s32 func_801E69AC(CardMenuState *state, void *a1, void *a2);
+void *func_801E67E4(void *, void *, s32, s32, s32);
+void *func_801E69AC(CardMenuState *state, void *a1, void *a2);
 s32 GetCardAttribute(s32 card, s32 field);
 static void *DrawCardBacksideSprite(CardMenuState *, void *, void *, s32, s32);
 static void *DrawCardInfoPanel(CardMenuState *, void *, void *, s32, s32);
@@ -392,11 +392,11 @@ void func_801E5F4C(CardMenuState *state) {
 }
 
 // The OT and packet cursor are pointers passed as s32, the type every MenuRowCallback shares.
-s32 func_801E5F7C(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
+void *func_801E5F7C(void *arg0, void *arg1, s32 arg2, s32 arg3, s32 arg4) {
     MenuDisplayConfig *cfg = &g_menuDisplayCfg;
     u8 **table = (u8 **)cfg->dataPtr; // dataPtr is an s32 shared by every menu, here it holds a table of text pointers
     u8 *text = table[arg2];
-    s32 result = arg1;
+    void *result = arg1;
 
     if (text != NULL) {
         u8 buf[1024];
@@ -409,7 +409,7 @@ s32 func_801E5F7C(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
         y = cfg->windowBackgroundRect.y + 7;
         value = GetCardAttribute(cfg->unk1E[arg2], 1);
         formatMessage(text, buf, 0, 0, 0, value, 0);
-        result = func_801F0FEC((void *)arg0, (void *)result, x, y, buf, 7);
+        result = func_801F0FEC(arg0, result, x, y, buf, 7);
     }
     return result;
 }
@@ -441,8 +441,7 @@ void *func_801E6058(CardMenuState *state, void *a1, void *a2, s32 a3, s32 stackA
 }
 
 #ifdef NON_MATCHING
-// The OT and packet cursor are pointers passed as s32, the type every MenuRowCallback shares.
-s32 func_801E60E8(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
+void *func_801E60E8(void *arg0, void *arg1, s32 arg2, s32 arg3, s32 arg4) {
     s32 card = arg2 * CARDS_PER_PAGE + arg3;
     s32 count = GetCardCount(card);
     s32 color;
@@ -454,13 +453,13 @@ s32 func_801E60E8(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     }
     y = g_menuDisplayCfg.windowBackgroundRect.y + arg3 * FUNC_801E60E8_Y_STEP + FUNC_801E60E8_Y_OFFSET;
     x = g_menuDisplayCfg.windowBackgroundRect.x + arg4;
-    arg1 = (s32)drawIcon((void *)arg0, (void *)arg1, ICON_CARD, x + FUNC_801E60E8_ICON_X_OFFSET, y, g_menuTint[MENU_TINT_NORMAL]);
+    arg1 = drawIcon(arg0, arg1, ICON_CARD, x + FUNC_801E60E8_ICON_X_OFFSET, y, g_menuTint[MENU_TINT_NORMAL]);
     if (count != 0) {
         color = DIALOG_COLOR_WHITE;
     } else {
         color = DIALOG_COLOR_GRAY;
     }
-    arg1 = func_801F0FEC((void *)arg0, (void *)arg1, x + FUNC_801E60E8_TEXT_X_OFFSET, y, func_80023A54(card), color);
+    arg1 = func_801F0FEC(arg0, arg1, x + FUNC_801E60E8_TEXT_X_OFFSET, y, func_80023A54(card), color);
     return drawNumberMenuTint(arg0, arg1, (y << 16) | ((x + FUNC_801E60E8_NUMBER_X_OFFSET) & 0xFFFF), count, color);
 }
 #else
@@ -508,8 +507,7 @@ void *func_801E634C(CardMenuState *state, void *ot, void *head, s32 x, s32 y) {
     g_menuDisplayCfg.dataPtr = (s32)state; // dataPtr is an s32 shared by every menu, some of which store a bit mask in it
     // The original reads unk2A a second time as a signed byte here, and the match needs that load.
     head = func_801F5EFC(ot, head, x + 40, y, g_menuTint[MENU_TINT_NORMAL], (s8)state->unk2A);
-    // func_801F5F60 takes and returns the OT and packet cursor as s32, as do most of its callers.
-    head = (void *)func_801F5F60((s32)ot, (s32)head, g_menuTint[MENU_TINT_NORMAL], 3);
+    head = func_801F5F60(ot, head, g_menuTint[MENU_TINT_NORMAL], 3);
     return func_801EFBB4(ot, head, func_801E60E8);
 }
 
@@ -581,11 +579,9 @@ static void *func_801E66AC(CardMenuState *state, void *ot, void *head, s32 x, s3
             break;
         }
         posX = x + 7;
-        // func_801F0FEC returns the display list pointer as u32, and giving it its pointer type breaks menumain's match
-        head = (void *)func_801F0FEC(ot, head, posX, posY, func_801E5800(entry->unk0), color);
+        head = func_801F0FEC(ot, head, posX, posY, func_801E5800(entry->unk0), color);
         posX = x + 152;
-        // drawNumberMenuTint takes and returns the OT and the packet cursor as s32
-        head = (void *)drawNumberMenuTint((s32)ot, (s32)head, (posY << 16) | (posX & 0xFFFF), state->unk32[entry->unk2], color);
+        head = drawNumberMenuTint(ot, head, (posY << 16) | (posX & 0xFFFF), state->unk32[entry->unk2], color);
         posY += 14;
         entry++;
     }
@@ -599,8 +595,7 @@ static void *func_801E66AC(CardMenuState *state, void *ot, void *head, s32 x, s3
     return DrawMenuWindow(ot, head, ONE, g_menuTint[MENU_TINT_NORMAL]);
 }
 
-// The OT and the packet cursor stay s32 because func_801EFBB4 calls this through MenuRowCallback, which every row renderer shares.
-s32 func_801E67E4(s32 a0, s32 a1, s32 a2, s32 a3, s32 a4) {
+void *func_801E67E4(void *a0, void *a1, s32 a2, s32 a3, s32 a4) {
     MenuDisplayConfig *cfg = &g_menuDisplayCfg;
     s32 card = cfg->unk1E[a2];
     s32 color = DIALOG_COLOR_WHITE;
@@ -629,10 +624,10 @@ s32 func_801E67E4(s32 a0, s32 a1, s32 a2, s32 a3, s32 a4) {
         decodeMessage(func_801E5800(textId), levelText, -1);
         // The x offsets go through levelX and nameX because adding them inline puts the additions in a different order than the original.
         levelX = a4 + 11;
-        a1 = func_801F0FEC((void *)a0, (void *)a1, cfg->windowBackgroundRect.x + levelX, cfg->windowBackgroundRect.y + 6, levelText, color);
+        a1 = func_801F0FEC(a0, a1, cfg->windowBackgroundRect.x + levelX, cfg->windowBackgroundRect.y + 6, levelText, color);
         width = getFirstLineWidth(text);
         nameX = a4 + 326;
-        a1 = func_801F0FEC((void *)a0, (void *)a1, cfg->windowBackgroundRect.x + nameX - width, cfg->windowBackgroundRect.y + 6, text, color);
+        a1 = func_801F0FEC(a0, a1, cfg->windowBackgroundRect.x + nameX - width, cfg->windowBackgroundRect.y + 6, text, color);
     }
     return a1;
 }
@@ -676,9 +671,9 @@ void *func_801E6920(CardMenuState *state, void *a1, void *a2, s32 a3, s32 stackA
  * @param a2 Y base position
  * @return Final render chain result
  */
-s32 func_801E69AC(CardMenuState *state, void *a1, void *a2) {
+void *func_801E69AC(CardMenuState *state, void *a1, void *a2) {
     void *result;
-    s32 saved;
+    void *saved;
     s32 v1;
 
     saved = getDisplayListHead();
@@ -695,8 +690,7 @@ s32 func_801E69AC(CardMenuState *state, void *a1, void *a2) {
     result = func_801E634C(state, a1, result, 0x1E, 0x1E);
     func_801F1B10();
     storeGpuPacket(saved);
-    // MenuDrawCallback, the type every menu's draw callback shares, returns the packet cursor as s32.
-    return (s32)result;
+    return result;
 }
 
 /**

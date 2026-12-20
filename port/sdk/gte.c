@@ -286,10 +286,11 @@ int32_t port_gte_nclip_xy(u32 sxy0, u32 sxy1, u32 sxy2) {
     return (int32_t)D_R(24);
 }
 
-/* src/menu/menumain/menumain2b.c's gte_dpcs_get_rgb: DPCS of rgb by ir0, and RGB2. */
-u32 port_gte_dpcs_rgb(u32 rgb, u32 ir0) {
+/* src/menu/menumain/menumain2b.c's gte_ldrgbc and gte_getrgb2: RGBC from a value, and RGB2. */
+void port_gte_ldrgbc(u32 rgb) {
     D_W(6, rgb);
-    D_W(8, ir0);
-    port_gte_dpcs();
+}
+
+u32 port_gte_getrgb2(void) {
     return D_R(22);
 }

@@ -1,0 +1,1119 @@
+#include "common.h"
+#include "psxsdk/libpad.h"
+#include "psxsdk/libetc.h"
+#include "psxsdk/libgpu.h"
+#include "psxsdk/libmcx.h"
+#include "psxsdk/libapi.h"
+#include "psxsdk/kernel.h"
+#include "psxsdk/sys/file.h"
+#include "battle.h"
+#include "peripherals/memcard.h"
+#include "memcard_utils.h"
+#include "field_init.h"
+#include "ui/icon.h"
+#include "peripherals/gamepad.h"
+
+typedef enum {
+    MEMORY_CARD_POLL_NO_PENDING_REQUEST = 0,
+    MEMORY_CARD_POLL_REQUEST_PENDING = 1
+} MemoryCardPollState;
+
+static void ShutdownPeripherals(void);
+static void StoreIconGrays(u16 *clut);
+static void SetPocketStationExecFlag(int port, int block, int exec);
+static int SyncPocketStation(int mode, long *cmds, long *result);
+static void CopyString2(u8 *dst, u8 *src);
+static void AppendString2(u8 *dst, u8 *src);
+static void CopyBytes2(u8 *src, u8 *dst, s32 numBytes);
+static void WaitVSync(s32 mode);
+static void WaitForMemoryCardPort(s32 chan);
+static s32 TestMemoryCardEvent(s32 event);
+static MemoryCardEvent PollMemoryCardSoftwareEvents(void);
+static MemoryCardEvent WaitMemoryCardSoftwareEvent(void);
+static MemoryCardEvent PollMemoryCardHardwareEvents(void);
+static MemoryCardEvent WaitMemoryCardHardwareEvent(void);
+static s32 IsMemoryCardChanged(s32 chan);
+static void SetMemoryCardChanged(s32 chan, u8 val);
+static MemoryCardStatus GetMemoryCardStatus(s32 chan);
+static MemoryCardStatus TestMemoryCardFormat(s32 chan);
+static MemoryCardStatus PrepareNewMemoryCard(s32 chan);
+static MemoryCardStatus CheckAndPrepareMemoryCard(s32 chan);
+static s32 FormatMemoryCard(s32 chan);
+static s32 FormatMemoryCardIfUnformatted(s32 chan);
+static void BuildMemoryCardPath(s32 chan, char *filename, char *outBuf);
+static s32 GetLastMemoryCardResult(void);
+static s32 OpenMemoryCardFile(s32 chan, char *filename, s32 openMode);
+static s32 OpenMemoryCardFileWrapper(s32 chan, char *filename, s32 openMode);
+static void CloseMemoryCardFile(s32 fd);
+static struct DIRENTRY *FindFirstMemoryCardFile(s32 chan, char *filename, struct DIRENTRY *dirEntry);
+static s32 GetMemoryCardUsedBytes(s32 chan);
+static s32 MemoryCardFileExists(s32 chan, char *filename);
+static s32 WriteMemoryCardFileAtOffset(s32 fd, void *buf, s32 size, s32 offset);
+static s32 ReadMemoryCardFileAtOffset(s32 fd, void *buf, s32 len, s32 offset);
+static s32 WriteMemoryCardFileBytes(s32 fd, u8 *src, s32 size, s32 offset);
+static s32 ReadMemoryCardFileBytes(s32 fd, u8 *dst, s32 size, s32 offset);
+static s32 StartMemoryCardFileWriteAtOffset(s32 fd, void *buf, s32 len, s32 offset);
+static s32 StartMemoryCardFileWrite(s32 chan, char *filename, void *data, s32 size, s32 offset);
+static s32 StartMemoryCardFileReadAtOffset(s32 fd, void *buf, s32 len, s32 offset);
+static s32 DeleteMemoryCardFile(s32 chan, char *filename);
+static s32 WriteMemoryCardFrames(s32 chan, u8 *buf, s32 startSector, s32 endSector);
+static void ShutdownPocketStation(void);
+static void ShutdownMemoryCards(void);
+static void ShutdownGamePads(void);
+
+extern s8 g_lastMemoryCardResult;
+extern u8 g_paletteIndices[];
+
+void InitGamePadsAndMemoryCards(void) {
+    func_800982D8();
+    func_800980D0();
+    InitGamePadSystem();
+    g_engine.nameDictionary = 0;
+    g_engine.menuRandomSeed = 0x4611;
+    g_engine.silenceSoundCallback = NULL;
+    g_engine.restoreSoundCallback = NULL;
+}
+
+static void ShutdownPeripherals(void) {
+    ShutdownGamePads();
+    ShutdownPocketStation();
+    ShutdownMemoryCards();
+}
+
+/**
+ * @brief Look at icon.tim and store three shades of grey from its .tim palette.
+ */
+static void StoreIconGrays(u16 *clut) {
+    s32 i;
+
+    for (i = 0; i < 3; i++) {
+        u16 color = clut[g_paletteIndices[i]];
+        s32 r = color & 0x1F;
+        s32 g = color >> 2;
+        s32 b = color >> 7;
+        r <<= 3;
+        g &= 0xF8;
+        b &= 0xF8;
+
+        if (r) {
+            r |= 7;
+        }
+        if (g) {
+            g |= 7;
+        }
+        if (b) {
+            b |= 7;
+        }
+
+        g &= 0xFF;
+        b &= 0xFF;
+        g_engine.palette[i] = (r | (g << 8) | (b << 16)) | 0x40000000;
+    }
+}
+
+void UploadIconsToVram(Tim *iconTim) {
+    RECT rect;
+    u32 savedArea[16 * 8 / 2];
+
+    TimSection *clut = &iconTim->clut;
+    TimSection *pixels = nextTimSection(clut);
+    rect = pixels->rect;
+    rect.x = ICON_TPAGE_X;
+    rect.y = ICON_TPAGE_Y;
+    LoadImage(&rect, pixels->data);
+    DrawSync(0);
+
+    setRECT(&rect, 272, 232, 16, 8);
+    StoreImage(&rect, savedArea);
+    DrawSync(0);
+
+    rect = clut->rect;
+    rect.x = ICON_CLUT_X;
+    rect.y = ICON_CLUT_Y;
+    StoreIconGrays((u16 *)clut->data); // the CLUT's 16-bit colours
+    LoadImage(&rect, clut->data);
+    DrawSync(0);
+
+    setRECT(&rect, 272, 232, 16, 8);
+    LoadImage(&rect, savedArea);
+    DrawSync(0);
+}
+
+static void SetPocketStationExecFlag(int port, int block, int exec) {
+    McxExecFlag(port, block, exec);
+}
+
+static int SyncPocketStation(int mode, long *cmds, long *result) {
+    return McxSync(mode, cmds, result);
+}
+
+static void ShutdownPocketStation(void) {
+    McxStopCom();
+}
+
+static void CopyString2(u8 *dst, u8 *src) {
+    while ((*dst++ = *src++) != 0);
+}
+
+static void AppendString2(u8 *dst, u8 *src) {
+    while (*dst++);
+    CopyString2(dst - 1, src);
+}
+
+static void CopyBytes2(u8 *src, u8 *dst, s32 numBytes) {
+    while (numBytes > 0) {
+        *dst++ = *src++;
+        numBytes--;
+    }
+}
+
+/**
+ * @brief Wait for vertical sync (VSync wrapper).
+ * @param mode Passed to VSync:
+ *        0 waits for the next vertical blank.
+ *        1 waits for nothing and returns the time since the last VSync(1) or VSync(n), in horizontal blanks.
+ *        n > 1 waits until n vertical blanks have passed since the last VSync(1) or VSync(n).
+ *        A negative value waits for nothing and returns the number of vertical blanks since boot.
+ */
+static void WaitVSync(s32 mode) {
+    VSync(mode);
+}
+
+/**
+ * @brief Set the memory card operation flag.
+ * @param val Value to store in g_lastMemoryCardResult.
+ */
+void SetLastMemoryCardResult(s8 val) {
+    g_lastMemoryCardResult = val;
+}
+
+/**
+ * @brief Encode a memory card port and slot into a single byte.
+ * @param port Memory card port number (reduced mod 2: 0 or 1).
+ * @param slot Memory card slot number (reduced mod 4: 0-3).
+ * @return Packed value: (port << 4) | slot.
+ */
+s32 PackMemoryCardChannel(s32 port, s32 slot) {
+    slot %= 4;
+    port %= 2;
+    return (port << 4) | slot;
+}
+
+/**
+ * @brief Extract the memory card port number from a packed card identifier.
+ * @param chan Packed card identifier (port in bit 4).
+ * @return Port number (0 or 1).
+ */
+s32 GetMemoryCardChannelPort(s32 chan) {
+    return (chan >> 4) % 2;
+}
+
+/**
+ * @brief Extract the memory card slot number from a packed card identifier.
+ * @param chan Packed card identifier (slot in lower 2 bits).
+ * @return Slot number (0-3).
+ */
+s32 GetMemoryCardChannelSlot(s32 chan) {
+    return chan % 4;
+}
+
+/**
+ * @brief Wait for a memory card operation to complete on the specified port.
+ * @param chan Packed card identifier; port is extracted via GetMemoryCardChannelPort.
+ */
+static void WaitForMemoryCardPort(s32 chan) {
+    _card_wait(GetMemoryCardChannelPort(chan));
+}
+
+/**
+ * @brief Test a BIOS event (wrapper for PsyQ TestEvent).
+ * @param event Event descriptor to test.
+ * @return Nonzero if the event has been delivered.
+ */
+static s32 TestMemoryCardEvent(s32 event) {
+    return TestEvent(event);
+}
+
+static MemoryCardEvent PollMemoryCardSoftwareEvents(void) {
+    if (TestMemoryCardEvent(g_cardData.softwareEventFinished)) {
+        return MEMORY_CARD_EVENT_FINISHED;
+    }
+    if (TestMemoryCardEvent(g_cardData.softwareEventError)) {
+        return MEMORY_CARD_EVENT_ERROR;
+    }
+    if (TestMemoryCardEvent(g_cardData.softwareEventTimeout)) {
+        return MEMORY_CARD_EVENT_TIMEOUT;
+    }
+    if (TestMemoryCardEvent(g_cardData.softwareEventNewCard)) {
+        return MEMORY_CARD_EVENT_NEW_CARD;
+    }
+
+    return MEMORY_CARD_EVENT_NONE;
+}
+
+/**
+ * @brief Polls the memory card synchronously, times out after 180 tries.
+ *
+ * @return 0 if the operation finished, 1 on an error, 2 on a timeout or when no event fires
+ *         in time, 3 if a new card was inserted.
+ */
+static MemoryCardEvent WaitMemoryCardSoftwareEvent(void) {
+    s32 i;
+    MemoryCardEvent result;
+    for (i = 0; i < 180; i++) {
+        result = PollMemoryCardSoftwareEvents();
+        if (result != MEMORY_CARD_EVENT_NONE) {
+            return result;
+        }
+        WaitVSync(0);
+    }
+    return MEMORY_CARD_EVENT_TIMEOUT;
+}
+
+MemoryCardEvent PollMemoryCardSoftwareEventsWrapper(void) {
+    return PollMemoryCardSoftwareEvents();
+}
+
+static MemoryCardEvent PollMemoryCardHardwareEvents(void) {
+    if (TestEvent(g_cardData.hardwareEventFinished)) {
+        return MEMORY_CARD_EVENT_FINISHED;
+    }
+    if (TestEvent(g_cardData.hardwareEventError)) {
+        return MEMORY_CARD_EVENT_ERROR;
+    }
+    if (TestEvent(g_cardData.hardwareEventTimeout)) {
+        return MEMORY_CARD_EVENT_TIMEOUT;
+    }
+    if (TestEvent(g_cardData.hardwareEventNewCard)) {
+        return MEMORY_CARD_EVENT_NEW_CARD;
+    }
+
+    return MEMORY_CARD_EVENT_NONE;
+}
+
+static MemoryCardEvent WaitMemoryCardHardwareEvent(void) {
+    s32 i;
+    MemoryCardEvent result;
+    for (i = 0; i < 0x4000; i++) {
+        result = PollMemoryCardHardwareEvents();
+        if (result != MEMORY_CARD_EVENT_NONE) {
+            return result;
+        }
+    }
+    return MEMORY_CARD_EVENT_TIMEOUT;
+}
+
+static s32 IsMemoryCardChanged(s32 chan) {
+    CardDataBlock *blk = &g_cardData;
+    s32 port = GetMemoryCardChannelPort(chan);
+    s32 slot = GetMemoryCardChannelSlot(chan);
+    return blk->memoryCardChanged[port][slot];
+}
+
+static void SetMemoryCardChanged(s32 chan, u8 val) {
+    CardDataBlock *blk = &g_cardData;
+    s32 port = GetMemoryCardChannelPort(chan);
+    s32 slot = GetMemoryCardChannelSlot(chan);
+    blk->memoryCardChanged[port][slot] = val;
+}
+
+void SetMemoryCardUnformatted(s32 chan, u8 val) {
+    CardDataBlock *blk = &g_cardData;
+    s32 port = GetMemoryCardChannelPort(chan);
+    s32 slot = GetMemoryCardChannelSlot(chan);
+    blk->memoryCardUnformatted[port][slot] = val;
+}
+
+void MarkMemoryCardChanged(s32 chan) {
+    SetMemoryCardChanged(chan, 1);
+}
+
+s32 IsMemoryCardChangedWrapper(s32 chan) {
+    return IsMemoryCardChanged(chan);
+}
+
+static MemoryCardStatus GetMemoryCardStatus(s32 chan) {
+    s32 port;
+    CardDataBlock *card;
+    s32 chanId;
+    s32 slot;
+    s32 retries;
+
+    card = &g_cardData;
+    port = GetMemoryCardChannelPort(chanId);
+    slot = GetMemoryCardChannelSlot(chanId);
+
+    card->memoryCardRetryCounter[port][slot] = 2;
+    for (retries = 0; retries < 180; retries++) {
+        WaitForMemoryCardPort(chan);
+        if (!_card_info(chan)) {
+            continue;
+        }
+        switch (WaitMemoryCardSoftwareEvent()) {
+        case MEMORY_CARD_EVENT_FINISHED:
+            return IsMemoryCardChanged(chan) ? MEMORY_CARD_STATUS_CHANGED : MEMORY_CARD_STATUS_UNCHANGED;
+        case MEMORY_CARD_EVENT_ERROR:
+            MarkMemoryCardChanged(chan);
+            return MEMORY_CARD_STATUS_ERROR;
+        case MEMORY_CARD_EVENT_NEW_CARD:
+            MarkMemoryCardChanged(chan);
+            SetMemoryCardUnformatted(chan, 0);
+            return MEMORY_CARD_STATUS_CHANGED;
+        default:
+            MarkMemoryCardChanged(chan);
+            return MEMORY_CARD_STATUS_NO_CARD;
+        }
+    }
+    MarkMemoryCardChanged(chan);
+    return MEMORY_CARD_STATUS_ERROR;
+}
+
+void WaitForMemoryCardsIdle(void) {
+    s32 j;
+    s32 i;
+    for (i = 0; i < 2; i++) {
+        for (j = 0; j < 4; j++) {
+            WaitForMemoryCardPort(PackMemoryCardChannel(i, j));
+        }
+    }
+    PollMemoryCardSoftwareEventsWrapper();
+}
+
+void ResetMemoryCardStatusPoll(void) {
+    s32 i, j;
+
+    g_cardData.memoryCardPollState = MEMORY_CARD_POLL_NO_PENDING_REQUEST;
+    for (i = 0; i < 2; i++) {
+        for (j = 0; j < 4; j++) {
+            g_cardData.memoryCardRetryCounter[i][j] = 2;
+        }
+    }
+    WaitForMemoryCardsIdle();
+}
+
+MemoryCardStatus PollMemoryCardStatus(s32 chan) {
+    CardDataBlock *card = &g_cardData;
+    s32 port;
+    MemoryCardPollState state;
+    MemoryCardEvent event;
+    u8 *retryCounter;
+
+    port = GetMemoryCardChannelPort(chan);
+    retryCounter = &card->memoryCardRetryCounter[port][GetMemoryCardChannelSlot(chan)];
+    state = card->memoryCardPollState;
+
+    switch (state) {
+    case MEMORY_CARD_POLL_NO_PENDING_REQUEST:
+        if (_card_info(chan)) {
+            card->memoryCardPollState = MEMORY_CARD_POLL_REQUEST_PENDING;
+            card->memoryCardPollFramesLeft = 180;
+        }
+        break;
+    case MEMORY_CARD_POLL_REQUEST_PENDING:
+        event = PollMemoryCardSoftwareEventsWrapper();
+        switch (event) {
+        case MEMORY_CARD_EVENT_FINISHED:
+            card->memoryCardPollState = MEMORY_CARD_POLL_NO_PENDING_REQUEST;
+            *retryCounter = 2;
+            return IsMemoryCardChanged(chan) ? MEMORY_CARD_STATUS_CHANGED : MEMORY_CARD_STATUS_UNCHANGED;
+        case MEMORY_CARD_EVENT_NEW_CARD:
+            card->memoryCardPollState = MEMORY_CARD_POLL_NO_PENDING_REQUEST;
+            *retryCounter = 2;
+            MarkMemoryCardChanged(chan);
+            SetMemoryCardUnformatted(chan, 0);
+            return MEMORY_CARD_STATUS_CHANGED;
+        case MEMORY_CARD_EVENT_ERROR:
+            card->memoryCardPollState = MEMORY_CARD_POLL_NO_PENDING_REQUEST;
+            MarkMemoryCardChanged(chan);
+            return MEMORY_CARD_STATUS_ERROR;
+        case MEMORY_CARD_EVENT_NONE:
+            card->memoryCardPollFramesLeft--;
+            (*retryCounter)--;
+            if (card->memoryCardPollFramesLeft != 0) {
+                return MEMORY_CARD_STATUS_NOT_READY;
+            }
+            card->memoryCardPollFramesLeft = 1;
+            card->memoryCardPollState = MEMORY_CARD_POLL_NO_PENDING_REQUEST;
+            MarkMemoryCardChanged(chan);
+            return MEMORY_CARD_STATUS_NO_CARD;
+        default:
+            card->memoryCardPollState = MEMORY_CARD_POLL_NO_PENDING_REQUEST;
+            (*retryCounter)--;
+            if ((s8)*retryCounter <= 0) {
+                *retryCounter = 1;
+                MarkMemoryCardChanged(chan);
+                return MEMORY_CARD_STATUS_NO_CARD;
+            }
+            MarkMemoryCardChanged(chan);
+            return MEMORY_CARD_STATUS_ERROR;
+        }
+    default:
+        MarkMemoryCardChanged(chan);
+        break;
+    }
+    return MEMORY_CARD_STATUS_NOT_READY;
+}
+
+static MemoryCardStatus TestMemoryCardFormat(s32 chan) {
+    s32 counter;
+
+    for (counter = 0; counter < 180; counter++) {
+        WaitForMemoryCardPort(chan);
+        if (_card_load(chan)) {
+            MemoryCardEvent result = WaitMemoryCardSoftwareEvent();
+            switch (result) {
+            case MEMORY_CARD_EVENT_FINISHED:
+                SetMemoryCardUnformatted(chan, 0);
+                SetMemoryCardChanged(chan, 0);
+                return MEMORY_CARD_STATUS_UNCHANGED;
+            case MEMORY_CARD_EVENT_NEW_CARD:
+                SetMemoryCardUnformatted(chan, 1);
+                MarkMemoryCardChanged(chan);
+                return MEMORY_CARD_STATUS_UNFORMATTED;
+            case MEMORY_CARD_EVENT_TIMEOUT:
+                MarkMemoryCardChanged(chan);
+                return MEMORY_CARD_STATUS_NO_CARD;
+            default:
+                MarkMemoryCardChanged(chan);
+                return MEMORY_CARD_STATUS_ERROR;
+            }
+        }
+    }
+    return MEMORY_CARD_STATUS_ERROR;
+}
+
+static MemoryCardStatus PrepareNewMemoryCard(s32 chan) {
+    s32 counter;
+    s32 one;
+
+    one = 1;
+    for (counter = 0; counter < 180; counter++) {
+        if (_card_clear(chan)) {
+            switch (WaitMemoryCardHardwareEvent()) {
+            case MEMORY_CARD_EVENT_FINISHED:
+                return TestMemoryCardFormat(chan);
+            case MEMORY_CARD_EVENT_ERROR:
+                return MEMORY_CARD_STATUS_ERROR;
+            default:
+                return MEMORY_CARD_STATUS_NO_CARD;
+            }
+        }
+    }
+    MarkMemoryCardChanged(chan);
+    return MEMORY_CARD_STATUS_ERROR;
+}
+
+static MemoryCardStatus CheckAndPrepareMemoryCard(s32 chan) {
+    MemoryCardStatus result;
+
+    result = GetMemoryCardStatus(chan);
+    if (result == MEMORY_CARD_STATUS_UNCHANGED) {
+        if (IsMemoryCardChanged(chan)) {
+            result = MEMORY_CARD_STATUS_CHANGED;
+        }
+    }
+    SetLastMemoryCardResult((s8)result);
+    if (result == MEMORY_CARD_STATUS_CHANGED) {
+        SetLastMemoryCardResult(MEMORY_CARD_STATUS_NOT_READY);
+        result = PrepareNewMemoryCard(chan);
+        if (result != MEMORY_CARD_STATUS_UNCHANGED) {
+            MarkMemoryCardChanged(chan);
+        }
+    }
+    return result;
+}
+
+MemoryCardStatus CheckMemoryCardWithRetries(s32 chan) {
+    s32 retryCount;
+    s32 loopLimit;
+    s32 twoConst;
+    MemoryCardStatus result;
+
+    WaitForMemoryCardsIdle();
+    retryCount = 0;
+    loopLimit = 4;
+    twoConst = 2;
+    while (loopLimit > 0) {
+        result = CheckAndPrepareMemoryCard(chan);
+        if ((u32)(result - 2) >= 3) {
+            break;
+        }
+        if (result == twoConst) {
+            retryCount++;
+            loopLimit = 4;
+            if (retryCount >= 3) {
+                break;
+            }
+        }
+        VSync(0);
+        loopLimit--;
+    }
+    SetLastMemoryCardResult((s8)result);
+    return result;
+}
+
+static s32 FormatMemoryCard(s32 chan) {
+    s32 result;
+
+    result = CheckMemoryCardWithRetries(chan);
+    if (result != MEMORY_CARD_STATUS_UNCHANGED && result != MEMORY_CARD_STATUS_UNFORMATTED) {
+        return 0;
+    }
+    SetLastMemoryCardResult(MEMORY_CARD_STATUS_FORMATTING_IN_PROGRESS);
+    WaitForMemoryCardsIdle();
+    WaitForMemoryCardPort(chan);
+    WaitMemoryCardHardwareEvent();
+    VSync(4);
+    result = _card_format(chan);
+    if (!result) {
+        SetMemoryCardUnformatted(chan, 1);
+    }
+    MarkMemoryCardChanged(chan);
+    if (result) {
+        if (CheckMemoryCardWithRetries(chan) == MEMORY_CARD_STATUS_UNCHANGED) {
+            return 1;
+        }
+    }
+    return 0;
+}
+
+static s32 FormatMemoryCardIfUnformatted(s32 chan) {
+    s32 result;
+
+    result = CheckMemoryCardWithRetries(chan);
+    if (result == MEMORY_CARD_STATUS_UNCHANGED) {
+        return 1;
+    }
+    if (result != MEMORY_CARD_STATUS_UNFORMATTED) {
+        return 0;
+    }
+    SetLastMemoryCardResult(MEMORY_CARD_STATUS_FORMATTING_IN_PROGRESS);
+    WaitForMemoryCardsIdle();
+    WaitForMemoryCardPort(chan);
+    WaitMemoryCardHardwareEvent();
+    VSync(4);
+    result = _card_format(chan);
+    if (!result) {
+        SetMemoryCardUnformatted(chan, 1);
+    }
+    MarkMemoryCardChanged(chan);
+    if (result) {
+        if (CheckMemoryCardWithRetries(chan) == MEMORY_CARD_STATUS_UNCHANGED) {
+            return 1;
+        }
+    }
+    return 0;
+}
+
+/**
+ * @brief Build the BIOS path of a file on a memory card: "bu<port><slot>:<filename>".
+ * @param chan Packed card identifier; its port and slot become the two digits.
+ * @param filename Name of the file on the card.
+ * @param outBuf Receives the path.
+ */
+static void BuildMemoryCardPath(s32 chan, char *filename, char *outBuf) {
+    u8 templateBuf[8];
+    s32 port;
+    s32 slot;
+
+    CopyString2(templateBuf, "bu00:");
+    port = GetMemoryCardChannelPort(chan);
+    slot = GetMemoryCardChannelSlot(chan);
+    port += '0';
+    templateBuf[2] = port;
+    templateBuf[3] = slot + '0';
+    CopyString2(outBuf, templateBuf);
+    AppendString2(outBuf, filename);
+}
+
+static s32 GetLastMemoryCardResult(void) {
+    return g_lastMemoryCardResult;
+}
+
+/**
+ * @brief Open a file on a memory card.
+ * @param chan Packed card identifier.
+ * @param filename Name of the file on the card.
+ * @param openMode Flags for open(), such as O_RDONLY.
+ * @return The file descriptor from open(), or -1 if the file was not opened:
+ *         either the card had changed and did not pass the check, or open() failed.
+ */
+static s32 OpenMemoryCardFile(s32 chan, char *filename, s32 openMode) {
+    char pathBuf[32];
+
+    WaitForMemoryCardsIdle();
+    BuildMemoryCardPath(chan, filename, pathBuf);
+
+    if (IsMemoryCardChangedWrapper(chan)) {
+        if (CheckMemoryCardWithRetries(chan) != MEMORY_CARD_STATUS_UNCHANGED) {
+            return -1;
+        }
+    }
+
+    return open(pathBuf, openMode);
+}
+
+static s32 OpenMemoryCardFileWrapper(s32 chan, char *filename, s32 openMode) {
+    return OpenMemoryCardFile(chan, filename, openMode);
+}
+
+static void CloseMemoryCardFile(s32 fd) {
+    if (fd != -1) {
+        close(fd);
+    }
+}
+
+void CloseMemoryCardFileWrapper(s32 fd) {
+    CloseMemoryCardFile(fd);
+}
+
+/**
+ * @brief Find the first file on a memory card whose name matches a pattern.
+ * @param chan Packed card identifier.
+ * @param filename File name to look for. It may hold the wildcards "?" and "*".
+ * @param dirEntry Receives the name and size of the file that was found.
+ * @return @p dirEntry if a file was found, or NULL if none matched or the card did not pass the check.
+ */
+static struct DIRENTRY *FindFirstMemoryCardFile(s32 chan, char *filename, struct DIRENTRY *dirEntry) {
+    char pathBuf[32];
+
+    WaitForMemoryCardsIdle();
+    if (CheckMemoryCardWithRetries(chan) != MEMORY_CARD_STATUS_UNCHANGED) {
+        return NULL;
+    }
+    BuildMemoryCardPath(chan, filename, pathBuf);
+    return firstfile(pathBuf, dirEntry);
+}
+
+/**
+ * @brief Find the first matching file on a memory card, trying up to five times, one frame apart.
+ * @param chan Packed card identifier.
+ * @param filename File name to look for. It may hold the wildcards "?" and "*".
+ * @param dirEntry Receives the name and size of the file that was found.
+ * @return @p dirEntry if a file was found, or NULL if every try failed.
+ */
+struct DIRENTRY *FindFirstMemoryCardFileWithRetries(s32 chan, char *filename, struct DIRENTRY *dirEntry) {
+    s32 retries = 4;
+    struct DIRENTRY *result;
+
+    // Counting retries down is needed for the match.
+    while (retries >= 0) {
+        result = FindFirstMemoryCardFile(chan, filename, dirEntry);
+        if (result != NULL) {
+            break;
+        }
+        VSync(0);
+        retries--;
+    }
+    return result;
+}
+
+/**
+ * @brief Find the next file that matches the pattern of the last first-file search.
+ * @param dirEntry Receives the name and size of the file that was found.
+ * @return @p dirEntry if another file was found, or NULL if there are no more.
+ */
+struct DIRENTRY *FindNextMemoryCardFile(struct DIRENTRY *dirEntry) {
+    return nextfile(dirEntry);
+}
+
+static s32 GetMemoryCardUsedBytes(s32 chan) {
+    struct DIRENTRY dirEntry;
+    s32 total = 0;
+    struct DIRENTRY *found;
+
+    found = FindFirstMemoryCardFileWithRetries(chan, "*", &dirEntry);
+    while (found != NULL) {
+        total += ((dirEntry.size + MEMORY_CARD_BLOCK_SIZE - 1) / MEMORY_CARD_BLOCK_SIZE) * MEMORY_CARD_BLOCK_SIZE;
+        found = FindNextMemoryCardFile(&dirEntry);
+    }
+    return total;
+}
+
+static s32 MemoryCardFileExists(s32 chan, char *filename) {
+    struct DIRENTRY dirEntry;
+    return FindFirstMemoryCardFileWithRetries(chan, filename, &dirEntry) != NULL;
+}
+
+MemoryCardFileCreationResult CreateMemoryCardFile(s32 chan, char *filename, s32 size) {
+    s32 fd;
+    s32 free;
+
+    WaitForMemoryCardsIdle();
+    if (MemoryCardFileExists(chan, filename)) {
+        return MEMORY_CARD_FILE_ALREADY_EXISTS;
+    }
+    size = ((size + MEMORY_CARD_BLOCK_SIZE - 1) / MEMORY_CARD_BLOCK_SIZE) * MEMORY_CARD_BLOCK_SIZE;
+    free = GetMemoryCardUsedBytes(chan);
+    free = MEMORY_CARD_TOTAL_CAPACITY - free;
+    if (free < size) {
+        return MEMORY_CARD_FILE_CREATION_FAILED;
+    }
+    size /= MEMORY_CARD_BLOCK_SIZE;
+    fd = OpenMemoryCardFile(chan, filename, (size << 16) | O_CREAT);
+    if (fd == -1) {
+        MarkMemoryCardChanged(chan);
+        return MEMORY_CARD_FILE_CREATION_FAILED;
+    }
+    CloseMemoryCardFile(fd);
+    fd = OpenMemoryCardFile(chan, filename, O_RDONLY);
+    if (fd == -1) {
+        MarkMemoryCardChanged(chan);
+        return MEMORY_CARD_FILE_CREATION_FAILED;
+    }
+    CloseMemoryCardFile(fd);
+    return MEMORY_CARD_FILE_CREATED;
+}
+
+static s32 WriteMemoryCardFileAtOffset(s32 fd, void *buf, s32 size, s32 offset) {
+    if (lseek(fd, offset, SEEK_SET) == -1) {
+        return -1;
+    }
+    return write(fd, buf, size);
+}
+
+static s32 ReadMemoryCardFileAtOffset(s32 fd, void *buf, s32 len, s32 offset) {
+    if (lseek(fd, offset, SEEK_SET) == -1) {
+        return -1;
+    }
+    return read(fd, buf, len);
+}
+
+/**
+ * @brief Write bytes to an open memory card file at any byte offset.
+ *
+ * The card is written in whole 128-byte frames, so a partial frame at the start or the end
+ * is read, patched and written back.
+ * @param fd File descriptor from OpenMemoryCardFile.
+ * @param src Bytes to write.
+ * @param size Number of bytes to write.
+ * @param offset Byte offset in the file to write at.
+ * @return @p size on success, or -1 if a read or write failed.
+ */
+static s32 WriteMemoryCardFileBytes(s32 fd, u8 *src, s32 size, s32 offset) {
+    s32 origSizeCopy;
+    u8 *srcCopy;
+    u8 tmpBuf[MEMORY_CARD_FRAME_SIZE];
+    s32 headMisalign;
+    s16 neg1Short;
+    u8 *bufAlias;
+    s32 copyLen;
+    s32 fullBlockSize;
+    s32 headOffset;
+    s32 alignedOffset;
+    s32 result;
+    s32 origSize;
+    u8 *tmpDst;
+
+    if (size == 0) {
+        return 0;
+    }
+    origSize = size;
+    headMisalign = offset & (MEMORY_CARD_FRAME_SIZE - 1);
+    if (headMisalign != 0) {
+        alignedOffset = (offset / MEMORY_CARD_FRAME_SIZE) * MEMORY_CARD_FRAME_SIZE;
+        result = ReadMemoryCardFileAtOffset(fd, tmpBuf, MEMORY_CARD_FRAME_SIZE, alignedOffset);
+        if (result != MEMORY_CARD_FRAME_SIZE) {
+            return -1;
+        }
+        copyLen = MEMORY_CARD_FRAME_SIZE - headMisalign;
+        srcCopy = src;
+        origSizeCopy = origSize;
+        headOffset = alignedOffset;
+        tmpDst = tmpBuf + headMisalign;
+        copyLen = (copyLen >= 0) ? ((origSizeCopy < copyLen) ? origSize : copyLen) : 0;
+        CopyBytes2(srcCopy, tmpDst, copyLen);
+        result = WriteMemoryCardFileAtOffset(fd, tmpBuf, MEMORY_CARD_FRAME_SIZE, headOffset);
+        if (result != MEMORY_CARD_FRAME_SIZE) {
+            return -1;
+        }
+        size -= copyLen;
+        offset += copyLen;
+        src += copyLen;
+        if (size == 0) {
+            return origSize;
+        }
+    }
+
+    headMisalign = size & (MEMORY_CARD_FRAME_SIZE - 1);
+    fullBlockSize = size - headMisalign;
+    result = WriteMemoryCardFileAtOffset(fd, src, fullBlockSize, offset);
+    if (result == -1) {
+        return -1;
+    }
+    if (result != fullBlockSize) {
+        return -1;
+    }
+    neg1Short = -1;
+    size -= result;
+    offset += result;
+    src += result;
+
+    if (headMisalign == 0) {
+        return origSize;
+    }
+    result = ReadMemoryCardFileAtOffset(fd, tmpBuf, MEMORY_CARD_FRAME_SIZE, offset);
+    if (result == -1) {
+        return -1;
+    }
+    if (result != MEMORY_CARD_FRAME_SIZE) {
+        return -1;
+    }
+    bufAlias = tmpBuf;
+    CopyBytes2(src, tmpBuf, size);
+    result = WriteMemoryCardFileAtOffset(fd, bufAlias, MEMORY_CARD_FRAME_SIZE, offset);
+    if (result == -1) {
+        return -1;
+    } else if (result != MEMORY_CARD_FRAME_SIZE) {
+        return neg1Short;
+    }
+    return origSize;
+}
+
+/**
+ * @brief Read bytes from an open memory card file at any byte offset.
+ *
+ * The card is read in whole 128-byte frames, so a partial frame at the start or the end
+ * is read into a buffer and only the wanted bytes are copied out.
+ * @param fd File descriptor from OpenMemoryCardFile.
+ * @param dst Receives the bytes.
+ * @param size Number of bytes to read.
+ * @param offset Byte offset in the file to read from.
+ * @return @p size on success, or -1 if a read failed.
+ */
+static s32 ReadMemoryCardFileBytes(s32 fd, u8 *dst, s32 size, s32 offset) {
+    s32 origSizeCopy;
+    u8 *dstCopy;
+    u8 tmpBuf[MEMORY_CARD_FRAME_SIZE];
+    s32 headMisalign;
+    s16 neg1Short;
+    s32 copyLen;
+    s32 fullBlockSize;
+    s32 alignedOffset;
+    s32 result;
+    s32 origSize;
+    u8 *tmpSrc;
+
+    if (size == 0) {
+        return 0;
+    }
+    origSize = size;
+    headMisalign = offset & (MEMORY_CARD_FRAME_SIZE - 1);
+    if (headMisalign != 0) {
+        alignedOffset = (offset / MEMORY_CARD_FRAME_SIZE) * MEMORY_CARD_FRAME_SIZE;
+        result = ReadMemoryCardFileAtOffset(fd, tmpBuf, MEMORY_CARD_FRAME_SIZE, alignedOffset);
+        if (result != MEMORY_CARD_FRAME_SIZE) {
+            return -1;
+        }
+        copyLen = MEMORY_CARD_FRAME_SIZE - headMisalign;
+        tmpSrc = tmpBuf + headMisalign;
+        dstCopy = dst;
+        origSizeCopy = origSize;
+        copyLen = (copyLen >= 0) ? ((origSizeCopy < copyLen) ? origSize : copyLen) : 0;
+        CopyBytes2(tmpSrc, dstCopy, copyLen);
+        size -= copyLen;
+        offset += copyLen;
+        dst += copyLen;
+        if (size == 0) {
+            return origSize;
+        }
+    }
+
+    headMisalign = size & (MEMORY_CARD_FRAME_SIZE - 1);
+    fullBlockSize = size - headMisalign;
+    result = ReadMemoryCardFileAtOffset(fd, dst, fullBlockSize, offset);
+    neg1Short = -1;
+    if (result == neg1Short) {
+        return -1;
+    }
+    if (result != fullBlockSize) {
+        return -1;
+    }
+    size -= result;
+    offset += result;
+    dst += result;
+
+    if (headMisalign == 0) {
+        return origSize;
+    }
+    result = ReadMemoryCardFileAtOffset(fd, tmpBuf, MEMORY_CARD_FRAME_SIZE, offset);
+    if (result == neg1Short) {
+        return -1;
+    }
+    if (result == MEMORY_CARD_FRAME_SIZE) {
+        CopyBytes2(tmpBuf, dst, size);
+        return origSize;
+    }
+    return -1;
+}
+
+s32 WriteMemoryCardFile(s32 chan, char *filename, void *data, s32 size, s32 offset) {
+    s32 fd;
+    s32 neg1;
+    s32 result;
+
+    fd = OpenMemoryCardFile(chan, filename, O_RDWR);
+    neg1 = -1;
+    if (fd == neg1) {
+        MarkMemoryCardChanged(chan);
+        return neg1;
+    }
+    result = WriteMemoryCardFileBytes(fd, data, size, offset);
+    CloseMemoryCardFile(fd);
+    if (result == neg1) {
+        MarkMemoryCardChanged(chan);
+    }
+    return result;
+}
+
+static s32 StartMemoryCardFileWriteAtOffset(s32 fd, void *buf, s32 len, s32 offset) {
+    s32 result;
+    if (lseek(fd, offset, SEEK_SET) < 0) {
+        return -1;
+    }
+    result = write(fd, buf, len);
+    if (result != 0) {
+        return -1;
+    }
+    return fd;
+}
+
+static s32 StartMemoryCardFileWrite(s32 chan, char *filename, void *data, s32 size, s32 offset) {
+    s32 fd;
+    s32 result;
+
+    fd = OpenMemoryCardFile(chan, filename, O_NOWAIT | O_RDWR);
+    if (fd == -1) {
+        MarkMemoryCardChanged(chan);
+        return -1;
+    }
+    result = StartMemoryCardFileWriteAtOffset(fd, data, size, offset);
+    if (result >= 0) {
+        return fd;
+    }
+    MarkMemoryCardChanged(chan);
+    return -1;
+}
+
+static s32 StartMemoryCardFileReadAtOffset(s32 fd, void *buf, s32 len, s32 offset) {
+    s32 result;
+    if (lseek(fd, offset, SEEK_SET) < 0) {
+        return -1;
+    }
+    result = read(fd, buf, len);
+    if (result != 0) {
+        return -1;
+    }
+    return fd;
+}
+
+s32 StartMemoryCardFileRead(s32 chan, char *filename, void *data, s32 size, s32 offset) {
+    s32 fd;
+    s32 result;
+
+    fd = OpenMemoryCardFile(chan, filename, O_NOWAIT | O_RDONLY);
+    if (fd < 0) {
+        MarkMemoryCardChanged(chan);
+        return -1;
+    }
+    result = StartMemoryCardFileReadAtOffset(fd, data, size, offset);
+    if (result >= 0) {
+        return fd;
+    }
+    MarkMemoryCardChanged(chan);
+    CloseMemoryCardFile(fd);
+    return fd;
+}
+
+s32 ReadMemoryCardFile(s32 chan, char *filename, void *data, s32 size, s32 offset) {
+    s32 fd;
+    s32 neg1;
+    s32 result;
+
+    fd = OpenMemoryCardFile(chan, filename, O_RDONLY);
+    neg1 = -1;
+    if (fd == neg1) {
+        MarkMemoryCardChanged(chan);
+        return neg1;
+    }
+    result = ReadMemoryCardFileBytes(fd, data, size, offset);
+    CloseMemoryCardFile(fd);
+    if (result == neg1) {
+        MarkMemoryCardChanged(chan);
+    }
+    return result;
+}
+
+static s32 DeleteMemoryCardFile(s32 chan, char *filename) {
+    char path[32];
+    WaitForMemoryCardsIdle();
+    if (!MemoryCardFileExists(chan, filename)) {
+        return -1;
+    }
+    BuildMemoryCardPath(chan, filename, path);
+    if (erase(path)) {
+        return 1;
+    }
+    MarkMemoryCardChanged(chan);
+    return -1;
+}
+
+s32 WriteMemoryCardFrame(s32 chan, u8 *buf, s32 sector) {
+    s32 retries;
+
+    // guessing this is a bug, will always loop until _card_write returns != 0
+    for (retries = 180; retries > 0; retries++) {
+        WaitForMemoryCardPort(chan);
+        if (_card_write(chan, sector, buf)) {
+            return WaitMemoryCardHardwareEvent() == MEMORY_CARD_EVENT_FINISHED;
+        }
+    }
+    return 0;
+}
+
+static s32 WriteMemoryCardFrames(s32 chan, u8 *buf, s32 startSector, s32 endSector) {
+    s32 limit;
+    s32 clampedLimit;
+    s32 count;
+
+    WaitForMemoryCardsIdle();
+    limit = endSector + startSector;
+    if (limit >= 0) {
+        clampedLimit = 0x400;
+        if (limit < 0x401) {
+            clampedLimit = limit;
+        }
+    } else {
+        clampedLimit = 0;
+    }
+    limit = clampedLimit;
+    count = 0;
+    while (endSector < limit) {
+        if (!WriteMemoryCardFrame(chan, buf, endSector)) {
+            return count;
+        }
+        count++;
+        endSector++;
+        buf += MEMORY_CARD_FRAME_SIZE;
+    }
+    return count;
+}
+
+static void ShutdownMemoryCards(void) {
+    EnterCriticalSection();
+    CloseEvent(g_cardData.softwareEventFinished);
+    CloseEvent(g_cardData.softwareEventError);
+    CloseEvent(g_cardData.softwareEventTimeout);
+    CloseEvent(g_cardData.softwareEventNewCard);
+    CloseEvent(g_cardData.hardwareEventFinished);
+    CloseEvent(g_cardData.hardwareEventError);
+    CloseEvent(g_cardData.hardwareEventTimeout);
+    CloseEvent(g_cardData.hardwareEventNewCard);
+    ExitCriticalSection();
+    StopCARD();
+}
+
+static void ShutdownGamePads(void) {
+    StopGamePadVibration();
+    PadStopCom();
+}

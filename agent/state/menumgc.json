@@ -151,7 +151,7 @@
   "model": "fable",
   "notes": [
    "The best draft (kept in permuter/func_801EAF50/base.c) has all control flow, calls and stores matching, but 7 diff lines remain from three independent instruction-order swaps: the cfg and option address loads are reversed, the count load is scheduled after the textX add rather than before it, and the final call sets up a2 before loading the tint address. Reordering statements, changing declaration order, loop forms, combined early returns and local temporaries either kept the same scheduling or made allocation worse.",
-   "When the Sort popup is open (its option list pointer is set and its slide value is nonzero), it slides the popup in from the given x using the D_801FA3C8 falloff table, draws one text line per entry of the -1-terminated D_801EC820 list at 13-pixel spacing, then sets g_menuDisplayCfg's window rectangle (width 166, height 13 per line plus 12) and draws the window. It returns the advanced primitive pointer, or the one passed in when the popup is closed; its only caller is func_801EBF08 in the same file."
+   "When the Sort popup is open (its option list pointer is set and its slide value is nonzero), it slides the popup in from the given x using the g_menuEasingTable falloff table, draws one text line per entry of the -1-terminated D_801EC820 list at 13-pixel spacing, then sets g_menuDisplayCfg's window rectangle (width 166, height 13 per line plus 12) and draws the window. It returns the advanced primitive pointer, or the one passed in when the popup is closed; its only caller is func_801EBF08 in the same file."
   ],
   "status": "matched",
   "updated": "2026-12-19"

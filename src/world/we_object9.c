@@ -2,15 +2,16 @@
 #include "psxsdk/libc.h"
 #include "gamestate.h"
 #include "world.h"
+#include "world/script_op.h"
 #include "world/we_object5.h"
 #include "world/we_object9.h"
-#include "world/we_object10.h"
-#include "world/we_object11.h"
 #include "world/we_object3.h"
 #include "world/we_object1.h"
-#include "world/we_object2.h"
 #include "world/we_object6.h"
-#include "input/vibration.h"
+#include "world/we_object10.h"
+#include "world/we_object11.h"
+#include "world/we_object2.h"
+#include "peripherals/vibration.h"
 #include "psxsdk/inline_c.h"
 
 
@@ -206,13 +207,13 @@ s32 func_800BB150(Slot *slot) {
     } else {
         func_8009D8A8(1);
     }
-    if (!((u32)(D_800C4D38 - 0x22) < 7 || D_800C4D38 == 0x20) || D_800D23D8[0] != 0) {
+    if (!((u32)(D_800C4D38 - 0x22) < 7 || D_800C4D38 == 0x20) || D_800D23D8.header[0] != 0) {
         return 0;
     }
     if (slot->unk70 > 0x1FFFF) {
         GameState *gs = &g_gameState;
 
-        func_800B00D8(D_800DBFB8[D_800C5C18].marker);
+        ConvertModelIdToVehicleId(D_800DBFB8[D_800C5C18].marker);
         D_800DBFA4 = -1;
         D_800DBFA8 = 0;
         for (i = 0; i < ITEM_SLOT_COUNT; i++) {
@@ -254,20 +255,20 @@ void func_800BB4E8(void) {
     s32 hit;
 
     if ((D_800C4D38 >= VEHICLE_ON_FOOT && D_800C4D38 <= VEHICLE_UNK09) || D_800C4D38 == VEHICLE_UNK80) {
-        code = D_800C4D64->type | (D_800C4D64->flag << 8) | (D_800C4D64->param << 16);
+        code = D_800C4D64->groundType | (D_800C4D64->textureFlags << 8) | (D_800C4D64->walkabilityFlags << 16);
         if (D_800C4D54 == D_800C4D54_STATE_1) {
             pos = func_800BE158(D_800C5C18);
             hit = func_800BDA78(pos, D_800C5D88);
-            if (hit >= 0 && (CMD_TYPE(code) == CMDDESC_TYPE_UNK9 || CMD_TYPE(code) == CMDDESC_TYPE_UNKB || CMD_TYPE(code) == CMDDESC_TYPE_UNK11)) {
+            if (hit >= 0 && (CMD_TYPE(code) == POLYGON_GROUND_TYPE_UNK_09 || CMD_TYPE(code) == POLYGON_GROUND_TYPE_UNK_0B || CMD_TYPE(code) == POLYGON_GROUND_TYPE_UNK_11)) {
                 func_800BDB5C(&D_800DBFB8[D_800C5C18], hit, 0);
             }
             if (func_800BDAE4(pos, 4) >= 0 &&
-                ((CMD_TYPE(code) >= CMDDESC_TYPE_UNK1E && CMD_TYPE(code) <= CMDDESC_TYPE_UNK22) ||
-                 (CMD_TYPE(code) >= CMDDESC_TYPE_UNKA && CMD_TYPE(code) <= CMDDESC_TYPE_UNKB))) {
+                ((CMD_TYPE(code) >= POLYGON_GROUND_TYPE_UNK_1E && CMD_TYPE(code) <= POLYGON_GROUND_TYPE_UNK_22) ||
+                 (CMD_TYPE(code) >= POLYGON_GROUND_TYPE_UNK_0A && CMD_TYPE(code) <= POLYGON_GROUND_TYPE_UNK_0B))) {
                 func_800BDBE0(&D_800DBFB8[D_800C5C18], 1);
             }
         }
-        if (CMD_TYPE(code) <= CMDDESC_TYPE_UNK5) {
+        if (CMD_TYPE(code) <= POLYGON_GROUND_TYPE_UNK_05) {
             func_800BE1A8(&D_800DBFB8[D_800C5C18], CMD_TYPE(code), D_800C4D4C * 8);
         }
         if (D_800C4D78 >= 0 && D_800C4D78 < D_800C5B50 && D_800C4D78 != D_800C5D90) {
@@ -279,52 +280,52 @@ void func_800BB4E8(void) {
     }
 
     if (D_800C4D38 == VEHICLE_CHOCOBO || D_800C5BFC == D_800C5BFC_STATE_4) {
-        code = D_800C4D68->type | (D_800C4D68->flag << 8) | (D_800C4D68->param << 16);
+        code = D_800C4D68->groundType | (D_800C4D68->textureFlags << 8) | (D_800C4D68->walkabilityFlags << 16);
         if (D_800C5C38 == D_800C5C38_STATE_1) {
             pos = func_800BE158(D_800C5C1C);
             hit = func_800BDA78(pos, D_800C5D8A);
-            if (hit >= 0 && (CMD_TYPE(code) == CMDDESC_TYPE_UNK9 || CMD_TYPE(code) == CMDDESC_TYPE_UNKB || CMD_TYPE(code) == CMDDESC_TYPE_UNK11)) {
+            if (hit >= 0 && (CMD_TYPE(code) == POLYGON_GROUND_TYPE_UNK_09 || CMD_TYPE(code) == POLYGON_GROUND_TYPE_UNK_0B || CMD_TYPE(code) == POLYGON_GROUND_TYPE_UNK_11)) {
                 func_800BDB5C(&D_800DBFB8[D_800C5C1C], hit, 1);
             }
             if (func_800BDAE4(pos, 4) >= 0 &&
-                ((CMD_TYPE(code) >= CMDDESC_TYPE_UNK1E && CMD_TYPE(code) <= CMDDESC_TYPE_UNK22) ||
-                 (CMD_TYPE(code) >= CMDDESC_TYPE_UNKA && CMD_TYPE(code) <= CMDDESC_TYPE_UNKB))) {
+                ((CMD_TYPE(code) >= POLYGON_GROUND_TYPE_UNK_1E && CMD_TYPE(code) <= POLYGON_GROUND_TYPE_UNK_22) ||
+                 (CMD_TYPE(code) >= POLYGON_GROUND_TYPE_UNK_0A && CMD_TYPE(code) <= POLYGON_GROUND_TYPE_UNK_0B))) {
                 func_800BDBE0(&D_800DBFB8[D_800C5C1C], 2);
             }
         }
-        if (CMD_TYPE(code) <= CMDDESC_TYPE_UNK5) {
+        if (CMD_TYPE(code) <= POLYGON_GROUND_TYPE_UNK_05) {
             func_800BE1A8(&D_800DBFB8[D_800C5C1C], CMD_TYPE(code), D_800C4D4C * 8);
         }
         if (D_800C5C20 >= 0) {
-            code = D_800C4D6C->type | (D_800C4D6C->flag << 8) | (D_800C4D6C->param << 16);
+            code = D_800C4D6C->groundType | (D_800C4D6C->textureFlags << 8) | (D_800C4D6C->walkabilityFlags << 16);
             if (D_800C5C3C == D_800C5C3C_STATE_1) {
                 pos = func_800BE158(D_800C5C20);
                 hit = func_800BDA78(pos, D_800C5D8C);
-                if (hit >= 0 && (CMD_TYPE(code) == CMDDESC_TYPE_UNK9 || CMD_TYPE(code) == CMDDESC_TYPE_UNKB || CMD_TYPE(code) == CMDDESC_TYPE_UNK11)) {
+                if (hit >= 0 && (CMD_TYPE(code) == POLYGON_GROUND_TYPE_UNK_09 || CMD_TYPE(code) == POLYGON_GROUND_TYPE_UNK_0B || CMD_TYPE(code) == POLYGON_GROUND_TYPE_UNK_11)) {
                     func_800BDB5C(&D_800DBFB8[D_800C5C20], hit, 2);
                 }
                 if (func_800BDAE4(pos, 4) >= 0 &&
-                    ((CMD_TYPE(code) >= CMDDESC_TYPE_UNK1E && CMD_TYPE(code) <= CMDDESC_TYPE_UNK22) ||
-                     (CMD_TYPE(code) >= CMDDESC_TYPE_UNKA && CMD_TYPE(code) <= CMDDESC_TYPE_UNKB))) {
+                    ((CMD_TYPE(code) >= POLYGON_GROUND_TYPE_UNK_1E && CMD_TYPE(code) <= POLYGON_GROUND_TYPE_UNK_22) ||
+                     (CMD_TYPE(code) >= POLYGON_GROUND_TYPE_UNK_0A && CMD_TYPE(code) <= POLYGON_GROUND_TYPE_UNK_0B))) {
                     func_800BDBE0(&D_800DBFB8[D_800C5C20], 1);
                 }
             }
-            if (CMD_TYPE(code) <= CMDDESC_TYPE_UNK5) {
+            if (CMD_TYPE(code) <= POLYGON_GROUND_TYPE_UNK_05) {
                 func_800BE1A8(&D_800DBFB8[D_800C5C20], CMD_TYPE(code), D_800C4D4C * 8);
             }
         }
     }
 
     if ((D_800C4D38 >= VEHICLE_CAR && D_800C4D38 <= VEHICLE_UNK28) || D_800C4D38 == VEHICLE_UNK84) {
-        activeCode = D_800C4D64->type | (D_800C4D64->flag << 8) | (D_800C4D64->param << 16);
-        if (D_800C4D64->type == CMDDESC_TYPE_UNK8) {
+        activeCode = D_800C4D64->groundType | (D_800C4D64->textureFlags << 8) | (D_800C4D64->walkabilityFlags << 16);
+        if (D_800C4D64->groundType == POLYGON_GROUND_TYPE_UNK_08) {
             func_800BDC94(&D_800DBFB8[D_800C5C28]);
-        } else if ((CMD_TYPE(activeCode) >= CMDDESC_TYPE_UNK1E && CMD_TYPE(activeCode) <= CMDDESC_TYPE_UNK22) ||
-                   (CMD_TYPE(activeCode) >= CMDDESC_TYPE_UNKA && CMD_TYPE(activeCode) <= CMDDESC_TYPE_UNKB)) {
+        } else if ((CMD_TYPE(activeCode) >= POLYGON_GROUND_TYPE_UNK_1E && CMD_TYPE(activeCode) <= POLYGON_GROUND_TYPE_UNK_22) ||
+                   (CMD_TYPE(activeCode) >= POLYGON_GROUND_TYPE_UNK_0A && CMD_TYPE(activeCode) <= POLYGON_GROUND_TYPE_UNK_0B)) {
             if (D_800C4D4C != 0) {
                 func_800BDBE0(&D_800DBFB8[D_800C5C28], 1);
             }
-        } else if (D_800C4D64->type != CMDDESC_TYPE_UNK1B && D_800C4D64->type != CMDDESC_TYPE_UNK1C &&
+        } else if (D_800C4D64->groundType != POLYGON_GROUND_TYPE_UNK_1B && D_800C4D64->groundType != POLYGON_GROUND_TYPE_UNK_1C &&
                    !(D_800C4D38 >= VEHICLE_UNK27 && D_800C4D38 <= VEHICLE_UNK28)) {
             // The original passes 0 as a second argument that func_800BDDC4 never reads.
             func_800BDDC4(&D_800DBFB8[D_800C5C28], 0);
@@ -338,26 +339,26 @@ void func_800BB4E8(void) {
     }
 
     if (D_800C4D38 == VEHICLE_BALAMB_GARDEN) {
-        activeCode = D_800C4D64->type | (D_800C4D64->flag << 8) | (D_800C4D64->param << 16);
-        if (D_800C4D64->type == CMDDESC_TYPE_UNK8) {
+        activeCode = D_800C4D64->groundType | (D_800C4D64->textureFlags << 8) | (D_800C4D64->walkabilityFlags << 16);
+        if (D_800C4D64->groundType == POLYGON_GROUND_TYPE_UNK_08) {
             func_800BBD74(&D_800DBFB8[D_800C5C2C], D_800C4D4C);
-        } else if ((CMD_TYPE(activeCode) >= CMDDESC_TYPE_UNK1E && CMD_TYPE(activeCode) <= CMDDESC_TYPE_UNK22) ||
-                   (CMD_TYPE(activeCode) >= CMDDESC_TYPE_UNKA && CMD_TYPE(activeCode) <= CMDDESC_TYPE_UNKB)) {
+        } else if ((CMD_TYPE(activeCode) >= POLYGON_GROUND_TYPE_UNK_1E && CMD_TYPE(activeCode) <= POLYGON_GROUND_TYPE_UNK_22) ||
+                   (CMD_TYPE(activeCode) >= POLYGON_GROUND_TYPE_UNK_0A && CMD_TYPE(activeCode) <= POLYGON_GROUND_TYPE_UNK_0B)) {
             func_800BDEF4(&D_800DBFB8[D_800C5C2C], 0, 0);
         }
     }
 
     if (D_800C4D38 == VEHICLE_RAGNAROK) {
-        activeCode = D_800C4D64->type | (D_800C4D64->flag << 8) | (D_800C4D64->param << 16);
-        if (D_800C4D64->type == CMDDESC_TYPE_UNK8) {
+        activeCode = D_800C4D64->groundType | (D_800C4D64->textureFlags << 8) | (D_800C4D64->walkabilityFlags << 16);
+        if (D_800C4D64->groundType == POLYGON_GROUND_TYPE_UNK_08) {
             func_800BBD74(&D_800DBFB8[D_800C5C24], D_800C4D4C);
-        } else if ((CMD_TYPE(activeCode) >= CMDDESC_TYPE_UNK1E && CMD_TYPE(activeCode) <= CMDDESC_TYPE_UNK22) ||
-                   (CMD_TYPE(activeCode) >= CMDDESC_TYPE_UNKA && CMD_TYPE(activeCode) <= CMDDESC_TYPE_UNKB)) {
+        } else if ((CMD_TYPE(activeCode) >= POLYGON_GROUND_TYPE_UNK_1E && CMD_TYPE(activeCode) <= POLYGON_GROUND_TYPE_UNK_22) ||
+                   (CMD_TYPE(activeCode) >= POLYGON_GROUND_TYPE_UNK_0A && CMD_TYPE(activeCode) <= POLYGON_GROUND_TYPE_UNK_0B)) {
             func_800BBF0C(&D_800DBFB8[D_800C5C24]);
-        } else if (CMD_TYPE(activeCode) == CMDDESC_TYPE_UNK9 || CMD_TYPE(activeCode) == CMDDESC_TYPE_UNK11) {
+        } else if (CMD_TYPE(activeCode) == POLYGON_GROUND_TYPE_UNK_09 || CMD_TYPE(activeCode) == POLYGON_GROUND_TYPE_UNK_11) {
             func_800BC09C(&D_800DBFB8[D_800C5C24]);
         }
-        if (D_800D23D8[0] != D_800D23D8_STATE_5 && D_800D23D8[0] != D_800D23D8_STATE_6) {
+        if (D_800D23D8.header[0] != D_800D23D8_STATE_5 && D_800D23D8.header[0] != D_800D23D8_STATE_6) {
             func_800BE284(&D_800DBFB8[D_800C5C24]);
         }
     }
@@ -504,7 +505,7 @@ s32 func_800BC218(s32 arg0, VECTOR *arg1, SVECTOR *arg2) {
     GlyphQuery query;
     MATRIX rotation;
     AngleSlot screen;
-    CmdDesc *glyph;
+    WorldBlockPolygon *glyph;
     s32 dy;
     s32 angle;
     s32 clamped;
@@ -534,7 +535,7 @@ s32 func_800BC218(s32 arg0, VECTOR *arg1, SVECTOR *arg2) {
     if ((dy < 0 ? -dy : dy) >= FUNC_800BC218_DY_LIMIT) {
         result = 0;
     } else {
-        key = glyph->type | (glyph->flag << 8) | (glyph->param << 16);
+        key = glyph->groundType | (glyph->textureFlags << 8) | (glyph->walkabilityFlags << 16);
         if (func_800A45D8(key, FUNC_800BC218_GATE_ARG) != 0) {
             angle = ratan2(-dy, localOff.vx);
             clamped = angle >> 1;
@@ -587,13 +588,13 @@ s32 func_800BC46C(u16 *out) {
     ScriptOp *stream;
     s32 found = 0;
 
-    if ((D_800C4D64->flag & 0x8) == 0) return 0;
+    if ((D_800C4D64->textureFlags & POLYGON_TEXTURE_UNK_08) == 0) return 0;
 
     stream = func_800AF004(D_800C96D0, 0);
     if (stream != 0) {
         while (1) {
-            if (stream->op == 0xFF05) break;
-            if (stream->op == 0xFF0E) {
+            if (stream->op == SCRIPT_OP_CODE_END) break;
+            if (stream->op == SCRIPT_OP_CODE_GOTO) {
                 stream = (ScriptOp *)(D_800C96D0 + stream->param);
             } else {
                 found = 1;
@@ -641,9 +642,9 @@ void func_800BC570(D_800D2290_Struct *arg1, D_800D2130_Struct *arg2, s8 *arg3) {
 }
 
 /**
- * @brief Map an @p arg0 slot kind (via @c func_800B00D8) into a hover/offset value.
+ * @brief Map an @p arg0 slot kind (via @c ConvertModelIdToVehicleId) into a hover/offset value.
  *
- * Runs the arg through @c func_800B00D8 to get an inner code, then returns
+ * Runs the arg through @c ConvertModelIdToVehicleId to get an inner code, then returns
  * one of: @c -0x800, @c -0x400, @c 0x400, @c 0x800, or @c 0 based on
  * combined @p arg0 / inner-code membership:
  *   - inner code < 10 → @c -0x800 (too low)
@@ -658,7 +659,7 @@ void func_800BC570(D_800D2290_Struct *arg1, D_800D2130_Struct *arg2, s8 *arg3) {
  *       lookup that shifts display based on slot type.
  */
 s32 func_800BC5E0(s32 arg0) {
-    s32 v = func_800B00D8(arg0);
+    s32 v = ConvertModelIdToVehicleId(arg0);
 
     if ((u32)v < 0xA) return -0x800;
     if (v == 0x80 || arg0 == 2 || arg0 == 3) return -0x800;
@@ -1165,7 +1166,7 @@ void func_800BCF30(s32 angle, Vec3 *out) {
 /**
  * @brief Look up an (id, param) pair in a scattered multi-subtable index.
  *
- * Uses the 5-bit scatter key at @c D_800D2440 to select up to 4 sub-ranges
+ * Uses the 5-bit scatter key at @c D_800D23D8.unk68 to select up to 4 sub-ranges
  * from @c D_800C5D70. For each non-negative sub-range index, searches the
  * corresponding entry pool for a matching (id, param) pair.
  *
@@ -1175,7 +1176,7 @@ void func_800BCF30(s32 angle, Vec3 *out) {
  *         or -1 if no matching entry was found in any scanned sub-range.
  */
 s32 func_800BCF84(s32 id, s32 param) {
-    s8 *scatter = D_800C5D70[D_800D2440 & 0x1F].ranges;
+    s8 *scatter = D_800C5D70[D_800D23D8.unk68 & 0x1F].ranges;
     LookupBlob *blob = D_800C96F8;
     u8 *pool_base;
     u8 *entry_base = (u8 *)blob + blob->entry_base_off;
@@ -1202,7 +1203,7 @@ s32 func_800BCF84(s32 id, s32 param) {
 
 
 /** Checks if a counter has reached threshold 0xBB8. */
-s32 func_800BD040(s32 arg0) {
+s32 func_800BD040(s32 unused) {
     return g_gameState.mainData.party.gil >= 0xBB8;
 }
 
@@ -1228,12 +1229,12 @@ s32 func_800BD058(s32 amount) {
 
 
 /**
- * @brief Test if a candidate slot fits the current command and insert it.
+ * @brief Test if a candidate slot fits the current polygon and insert it.
  *
  * Rejects the slot early when its @c angle is more than 0xC8 away from the
  * world camera @p worldAngle. Then requires both cmd-tag checks (against
  * @p arg1 and @c D_800C4D38) to pass via @c func_800A4670. On all checks
- * passing, dispatches @c func_800B00D8 on the slot's marker and forwards
+ * passing, dispatches @c ConvertModelIdToVehicleId on the slot's marker and forwards
  * the result to @c func_800A358C for insertion. Returns 1 when insertion
  * reports "not already present" (negative), 0 otherwise.
  *
@@ -1243,11 +1244,11 @@ s32 func_800BD058(s32 amount) {
  *
  * @param slot Candidate slot entry (read-only in this function).
  * @param arg1 First tag selector passed to the cmd check.
- * @param cmd Command descriptor (type/flag/param packed into 24-bit key).
+ * @param poly World block polygon.
  * @param worldAngle Current world camera angle for proximity test.
  * @return 1 if the slot was newly inserted, 0 otherwise or on rejection.
  */
-s32 func_800BD09C(SlotEntry *slot, s32 arg1, CmdDesc *cmd, s32 worldAngle) {
+s32 func_800BD09C(SlotEntry *slot, s32 arg1, WorldBlockPolygon *poly, s32 worldAngle) {
     s32 delta = slot->position.vy - worldAngle;
     s32 insertResult;
     s32 trigger;
@@ -1259,13 +1260,13 @@ s32 func_800BD09C(SlotEntry *slot, s32 arg1, CmdDesc *cmd, s32 worldAngle) {
     }
 
     trigger = 1;
-    if (func_800A4670(cmd->type | (cmd->flag << 8) | (cmd->param << 16), arg1) == 0) {
+    if (func_800A4670(poly->groundType | (poly->textureFlags << 8) | (poly->walkabilityFlags << 16), arg1) == 0) {
         return 0;
     }
-    if (func_800A4670(cmd->type | (cmd->flag << 8) | (cmd->param << 16), D_800C4D38) == 0) {
+    if (func_800A4670(poly->groundType | (poly->textureFlags << 8) | (poly->walkabilityFlags << 16), D_800C4D38) == 0) {
         if (trigger) return 0;
     }
-    insertResult = func_800A358C(func_800B00D8(slot->marker), slot, &slot->vec, trigger);
+    insertResult = func_800A358C(ConvertModelIdToVehicleId(slot->marker), slot, &slot->vec, trigger);
     if (insertResult < 0) return trigger;
     return 0;
 }
@@ -1479,32 +1480,33 @@ void func_800BD540(Entity *e) {
 
 
 /**
- * @brief Classify a @c SlotTarget against an expected @p kind.
+ * @brief Classify a @c ActorRecord against an expected @p kind.
  *
  * Returns a small result code:
  *   - -1: @p kind is 0xFF, mismatch, or out-of-zone.
- *   - For @p kind == 0: 0 when @c sb1F == 1; 1 when @c sb1E == -1 && @c sb1F == 0.
- *   - For @p kind == 1: 2 when @c sb1F == 1.
+ *   - For @p kind == 0: 0 when @c unk1F == 1; 1 when @c flag1E == -1 && @c unk1F == 0.
+ *   - For @p kind == 1: 2 when @c unk1F == 1.
  *   - Any other @p kind: -1.
  *
  * The @c byte3 "zone" byte must be 1 or 2 for any non-default return.
  */
-s32 func_800BD640(u8 kind, SlotTarget *t) {
+s32 func_800BD640(u8 kind, ActorRecord *t) {
     s32 result = -1;
 
     if (kind == 0xFF) {
         return -1;
     }
     if (kind == 0) {
-        if ((u32)(t->byte3 - 1) < 2) {
-            if (t->sb1F == 1) {
+        if ((t->unk03 - 1) < 2U) {
+            s32 tmp = t->unk1F;
+            if (tmp == 1) {
                 result = 0;
-            } else if (t->sb1E == -1 && t->sb1F == 0) {
+            } else if (t->flag1E == -1 && tmp == 0) {
                 result = 1;
             }
         }
     } else if (kind == 1) {
-        if ((u32)(t->byte3 - 1) < 2 && t->sb1F == 1) {
+        if ((t->unk03 - 1) < 2U && t->unk1F == 1) {
             result = 2;
         }
     }

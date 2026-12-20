@@ -1,5 +1,6 @@
 #include "common.h"
-#include "memcard.h"
+#include "memcard_utils.h"
+#include "memlayout.h"
 #include "battle.h"
 #include "menu.h"
 #include "menumain.h"
@@ -50,14 +51,14 @@ static void *func_801E750C(void *arg0, void *arg1, s32 arg2, s32 arg3, s32 arg4,
 void func_801E5D28(func_801E6254_arg0 *arg0, s32 arg1, s32 arg2, s32 arg3);
 s32 func_801E62A8(func_801E6254_arg0 *arg0);
 // Only this file calls this. Declared static, it would warn as used but never defined.
-s32 func_801E8CE4(u8 *arg0, void *arg1, void *arg2);
+void *func_801E8CE4(u8 *arg0, void *arg1, void *arg2);
 // Lives in the overlay loaded at 0x801E2800 under this one, which isn't in this overlay's symbol
 // chain, so no header this file includes declares it.
 void func_801E2ABC(MenuParentCtx *arg0);
 static void func_801E61B0(func_801E6254_arg0 *arg0, s32 arg1, s32 arg2);
 static void func_801E6254(func_801E6254_arg0 *arg0);
 static void *func_801E68A4(void *arg0, void *arg1, s32 arg2, s32 arg3, u8 *arg4);
-static s32 func_801E811C(void *arg0, void *arg1, s32 arg2, s32 arg3);
+static void *func_801E811C(void *arg0, void *arg1, s32 arg2, s32 arg3);
 // Only this file uses this, but the pointer table in the rodata still in asm needs a global symbol to link.
 void *func_801E8598(s32 arg0, void *arg1, void *arg2, s32 arg3, s32 arg4, s32 arg5);
 // Only this file calls this. Declared static, it would warn as used but never defined.
@@ -80,9 +81,9 @@ typedef struct {
 
 extern D_801E954CEntry D_801E954C[];
 
-/** @brief Look up value from D_801FA3C8 table by dividing input by 64. */
+/** @brief Look up value from g_menuEasingTable table by dividing input by 64. */
 s32 func_801E5800(s32 a0) {
-    return D_801FA3C8[a0 / 64];
+    return g_menuEasingTable[a0 / 64];
 }
 
 /**
@@ -397,9 +398,9 @@ INCLUDE_ASM("asm/ovl/menusts/nonmatchings/menusts", func_801E7B20);
 
 INCLUDE_ASM("asm/ovl/menusts/nonmatchings/menusts", func_801E7D04);
 
-static s32 func_801E811C(void *arg0, void *arg1, s32 arg2, s32 arg3) {
+static void *func_801E811C(void *arg0, void *arg1, s32 arg2, s32 arg3) {
     MenuDisplayConfig *cfg = &g_menuDisplayCfg;
-    s32 result;
+    void *result;
     s32 textX;
     s32 textY;
 
@@ -653,7 +654,7 @@ INCLUDE_ASM("asm/ovl/menusts/nonmatchings/menusts", func_801E8CE4);
  * @param a1 First render parameter.
  * @param a2 Second render parameter (may be replaced by func_801F6FE4 result).
  */
-s32 func_801E9118(u8 *a0, void *a1, void *a2) {
+void *func_801E9118(u8 *a0, void *a1, void *a2) {
     s8 val = *(s8 *)(a0 + 0x3B);
     if (val >= 0) {
         a2 = func_801F6FE4(a1, a2, 1, 0x1000);

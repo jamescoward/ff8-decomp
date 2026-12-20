@@ -15,16 +15,15 @@
 #include "battle/bc_object21.h"
 #include "psxsdk/libapi.h"
 #include "psxsdk/libetc.h"
-#include "input/gamepad.h"
-#include "input/button_remap.h"
-#include "input/vibration.h"
+#include "peripherals/gamepad.h"
+#include "peripherals/button_remap.h"
+#include "peripherals/vibration.h"
 #include "snd_sfx.h"
 #include "ui/icon.h"
 #include "ui/text.h"
 #include "ui/window.h"
 #include "numstr.h"
-#include "btl_anim.h"
-#include "btl_anim_packet.h"
+#include "ui/display.h"
 #include "battle_results/number.h"
 
 extern u8 D_80103180[];
@@ -1583,7 +1582,7 @@ void func_800DF794(void) {
  * @param a0 Second animation parameter.
  * @param a1 First animation parameter.
  */
-int func_800DF7C8(s32 a0, s32 a1) {
+void *func_800DF7C8(s32 a0, void *a1) {
     storeGpuPacket(a1);
     addPrimitive(a0);
     return getDisplayListHead();
@@ -1753,7 +1752,7 @@ void func_800DF9A4(void) {
         }
     }
     intToDecStringShort(D_80103568.unk2, buf, 0x60);
-    copyString(D_80103568.unkE, buf + 2);
+    CopyString(D_80103568.unkE, buf + 2);
     replaceLeadingZeros(D_80103568.unkE, 2, 0x60, 7);
 }
 #else

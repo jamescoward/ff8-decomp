@@ -66,7 +66,7 @@ typedef struct {
 static void func_801E5B6C(s32 arg0, s32 arg1);
 static s32 func_801E5CE8(s32 arg0, s32 arg1);
 static void func_801E5F94(func_801E7584_arg0 *arg0, s32 arg1, s32 arg2);
-static s32 func_801E7318(func_801E7584_arg0 *arg0, s32 arg1, s32 arg2);
+static void *func_801E7318(func_801E7584_arg0 *arg0, void *arg1, void *arg2);
 // Only this file calls these. Declared static, they would warn as used but never defined while their bodies are INCLUDE_ASM.
 void func_801E5800(func_801E7584_arg0 *arg0, s32 arg1);
 s32 func_801E59AC(func_801E7584_arg0 *arg0);
@@ -710,7 +710,7 @@ INCLUDE_ASM("asm/ovl/menupty/nonmatchings/menupty", func_801E71A0);
  * @param a1 X position
  * @param a2 Y position
  */
-s32 func_801E72BC(s32 a0, s32 a1, s32 a2) {
+void *func_801E72BC(s32 a0, void *a1, void *a2) {
     u8 *result = func_801E5954(7);
 
     return func_801F4274(a1, a2, result, 0xC0, 0x6B, 0x1000);
@@ -990,7 +990,7 @@ INCLUDE_ASM("asm/ovl/menupty/nonmatchings/menupty", func_801E8E00);
  * @param a1 X position
  * @param a2 Y position
  */
-s32 func_801E9074(s32 a0, s32 a1, s32 a2) {
+void *func_801E9074(s32 a0, void *a1, void *a2) {
     u8 *result = func_801E5954(8);
     return func_801F4274(a1, a2, result, 0xC0, 0x6B, 0x1000);
 }

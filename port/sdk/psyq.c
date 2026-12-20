@@ -332,11 +332,11 @@ long CloseTh(unsigned long thread) {
 
 void InitCARD2(long val);
 void StartCARD2(void);
-void StopCARD2(void);
+long StopCARD2(void);
 long ReadInitPadFlag(void);
 
-/* libcard's InitCARD, StartCARD and StopCARD, which FF8's copy of the SDK has under placeholder
- * names. The kernel patches InitCARD and StopCARD apply have no host counterpart. */
+/* libcard's InitCARD and StartCARD, which FF8's copy of the SDK has under placeholder names, and
+ * StopCARD. The kernel patches InitCARD and StopCARD apply have no host counterpart. */
 void func_8004D8C4(long val) {
     ChangeClearPAD(0);
     PS1_EnterCriticalSection();
@@ -354,28 +354,27 @@ void func_8004D930(void) {
     PS1_ExitCriticalSection();
 }
 
-void func_8004D968(void) { StopCARD2(); }
+long StopCARD(void) { return StopCARD2(); }
 
 long _card_format(long chan) { return NOT_YET("_card_format"); }
 
-/* The PocketStation library (libmcx), which FF8's copy of the SDK has under placeholder names, and
- * src/psxsdk/libsnd.c under libsnd's: func_8004DF84 starts its vblank driver (McxStartCom),
- * cdTick stops it (McxStopCom), and sfxUpdate is McxSync. The host has no PocketStation, so the
- * driver has nothing to start or stop. The rest isn't done yet. */
-void func_8004DF84(void) {}
-void cdTick(void) {}
+/* The PocketStation library (libmcx, src/psxsdk/libmcx.c): McxStartCom starts its vblank driver
+ * and McxStopCom stops it. The host has no PocketStation, so the driver has nothing to start or
+ * stop. The rest isn't done yet. */
+void McxStartCom(void) {}
+void McxStopCom(void) {}
 /* Registers a PocketStation command, unless the second argument isn't one (1 to 15): then it only
- * keeps the argument and returns 0, which is all the save menu asks of it (sfxInit(0, 0, 0)). */
-long sfxInit(long port, long cmd, long arg) {
+ * keeps the argument and returns 0, which is all the save menu asks of it (McxExecFlag(0, 0, 0)). */
+long McxExecFlag(long port, long cmd, long arg) {
     if ((unsigned long)(cmd - 1) >= 15) {
         return 0;
     }
-    return NOT_YET("sfxInit");
+    return NOT_YET("McxExecFlag");
 }
 
 /* The host has no PocketStation, but its memory cards are always there (PSY-Z keeps them as
  * directories): a PocketStation command sent to a plain card fails to communicate (McxErrInvalid),
- * which is how the save menu tells a memory card from a PocketStation. func_80050848 registers the
+ * which is how the save menu tells a memory card from a PocketStation. McxCardType registers the
  * command the title menu sends to each port; McxSync then finishes it at once. */
 #define MCX_SYNC_NONE (-1)
 #define MCX_SYNC_FIN 1
@@ -383,13 +382,13 @@ long sfxInit(long port, long cmd, long arg) {
 
 static int mcx_pending;
 
-long func_80050848(long port) {
+long McxCardType(long port) {
     (void)port;
     mcx_pending = 1;
     return 1;
 }
 
-long sfxUpdate(long mode, long *cmds, long *result) {
+long McxSync(long mode, long *cmds, long *result) {
     (void)mode;
     (void)cmds;
     if (!mcx_pending) {
@@ -399,5 +398,5 @@ long sfxUpdate(long mode, long *cmds, long *result) {
     *result = MCX_ERR_INVALID;
     return MCX_SYNC_FIN;
 }
-long func_800502C8(long a0, long a1, long a2) { return NOT_YET("func_800502C8"); }
-long func_800503F8(long a0) { return NOT_YET("func_800503F8"); }
+long McxShowTrans(long a0, long a1, long a2) { return NOT_YET("McxShowTrans"); }
+long McxHideTrans(long a0) { return NOT_YET("McxHideTrans"); }
