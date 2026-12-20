@@ -379,6 +379,15 @@ typedef struct {
     /** 0x18 */ u8 pad18[0x2C];
 } D_801EBD5C_Entry;
 
+// The window size is written as one word across the two s16 fields.
+typedef union {
+    /** 0x00 */ s32 word;
+    /** 0x00 */ struct {
+        /** 0x00 */ s16 w;
+        /** 0x02 */ s16 h;
+    } sv;
+} func_801E9F10_wh;
+
 extern u8 D_80085148[];
 extern u32 g_highestSaveSequence;
 extern u8 g_memoryCardBlockStatus[];
@@ -470,6 +479,7 @@ static void *func_801EA180(SaveMenuCtx *arg0, void *arg1, void *arg2, s32 arg3, 
 void *func_801EA4E0(SaveMenuCtx *, void *, void *, s32, s32);
 void *func_801EA640(SaveMenuCtx *, void *, void *, s32, s32);
 s32 func_801EA034(s32, s32, s32, s32, s32);
+static void *func_801E9F10(void *arg0, void *arg1, s32 arg2, s32 arg3, u32 arg4);
 static s32 func_801EB334(s32 a0);
 static s32 func_801EB1DC(s32 arg0);
 static void func_801EB1AC(s32 arg0, u8 *arg1, s32 arg2);
@@ -4658,7 +4668,34 @@ void *func_801E9D84(void *a0, void *a1, s32 a2, s32 a3, MagazinePageEntry *src) 
 
 INCLUDE_ASM("asm/ovl/menusav/nonmatchings/menusav", func_801E9DE8); /* 0x128 */
 
-INCLUDE_ASM("asm/ovl/menusav/nonmatchings/menusav", func_801E9F10); /* 0x124 */
+static void *func_801E9F10(void *arg0, void *arg1, s32 arg2, s32 arg3, u32 arg4) {
+    MenuDisplayConfig *cfg;
+    s32 i;
+    s32 color;
+    s32 x;
+    s32 y;
+
+    cfg = &g_menuDisplayCfg;
+    x = arg2 + 13;
+    y = arg3 + 9;
+    for (i = 0; i < 4; i++) {
+        if ((arg4 & (1 << i)) != 0) {
+            color = DIALOG_COLOR_WHITE;
+        } else {
+            color = DIALOG_COLOR_GRAY;
+        }
+        // func_801F0FEC returns the display list pointer as u32, and giving it its pointer return type breaks the match of func_801F3ABC in menumain
+        arg1 = (void *)func_801F0FEC(arg0, arg1, x, y, func_801E74CC(D_801EBD4C[i]), color);
+        y += 15;
+    }
+    cfg->iconType = 0;
+    cfg->iconSubType = 0;
+    cfg->windowBackgroundRect.x = arg2;
+    cfg->windowBackgroundRect.y = arg3;
+    ((func_801E9F10_wh *)&cfg->windowBackgroundRect.w)->word = 78 << 16 | 96;
+    // Assigning DrawMenuWindow's result back to arg1 keeps the display list pointer in $s1; returning it directly moves it to $s4 and shifts the other saved registers.
+    return arg1 = DrawMenuWindow(arg0, arg1, ONE, g_menuTint[MENU_TINT_NORMAL]);
+}
 
 INCLUDE_ASM("asm/ovl/menusav/nonmatchings/menusav", func_801EA034); /* 0x14C */
 
