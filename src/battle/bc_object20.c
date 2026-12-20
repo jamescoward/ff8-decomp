@@ -756,8 +756,10 @@ void func_800DADB4(D_80103248_entry *arg0, u16 arg1) {
     p = D_801030F0;
     num1 = 0;
     e = D_80103420;
-    // Walking e and p is needed for the match. Indexing both arrays with i
-    // gives different code.
+    /**
+     * Walking e and p is needed for the match. Indexing both arrays with i
+     * gives different code.
+     */
     for (i = 0; i < 3; i++, e++, p++) {
         p->unk0D = 0;
         state = e->unk49;
@@ -779,8 +781,10 @@ void func_800DADB4(D_80103248_entry *arg0, u16 arg1) {
             num1++;
         }
     }
-    // Adding 3 in a second statement is needed for the match, here and before
-    // the last loop. &D_801030F0[3] folds the offset into the address.
+    /**
+     * Adding 3 in a second statement is needed for the match, here and before
+     * the last loop. &D_801030F0[3] folds the offset into the address.
+     */
     p = D_801030F0;
     p += 3;
     num2 = 0;
@@ -795,8 +799,10 @@ void func_800DADB4(D_80103248_entry *arg0, u16 arg1) {
                 p->unk06 = buf->unk00[i].half.unk02 - 3;
             }
             p->unk08 = 25;
-            // Reading D_80103238 here, before the unk0A store, is needed for
-            // the match.
+            /**
+             * Reading D_80103238 here, before the unk0A store, is needed for
+             * the match.
+             */
             flag = D_80103238;
             p->unk0A = num2 * 13 + 9;
             p->unk00 = D_80103010[i].unk00;
@@ -821,8 +827,10 @@ void func_800DADB4(D_80103248_entry *arg0, u16 arg1) {
     if (num1 < 3) {
         num1 = 3;
     }
-    // Keeping each product in h is needed for the match. Writing num2 * 13
-    // and num1 * 13 out in each store gives different code.
+    /**
+     * Keeping each product in h is needed for the match. Writing num2 * 13
+     * and num1 * 13 out in each store gives different code.
+     */
     h = num2 * 13;
     arg0->unk14 = 203 - h;
     arg0->unk12 = h + 13;
