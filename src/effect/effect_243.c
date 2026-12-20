@@ -13,7 +13,7 @@
 
 extern u8 D_801CDE44;
 
-#define D_801CD008_END 0xFF
+#define D_801CD008_VALUE_FF 0xFF
 #define D_801CD008_FLAG_80 0x80
 
 static void func_801A00DC(void);
@@ -140,7 +140,7 @@ void func_801A10EC(s32 arg0) {
      */
 search:
     val = list[i];
-    if (val == D_801CD008_END) {
+    if (val == D_801CD008_VALUE_FF) {
         return;
     }
     if ((val & ~D_801CD008_FLAG_80) == arg0) {
@@ -151,7 +151,7 @@ search:
     goto search;
 shift:
     next = list[j];
-    if (next == D_801CD008_END) {
+    if (next == D_801CD008_VALUE_FF) {
         list[i] = next;
         return;
     }
