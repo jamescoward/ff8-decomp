@@ -2,4 +2,3 @@
 # (port/tools/host_trace.py; the program still running after 120 seconds). Only the first is certain: the
 # rest ran after earlier ones returned 0.
 # binary function calls
-battle func_800DCC08 1
