@@ -20,15 +20,16 @@
   "updated": "2026-12-17"
  },
  "asm/ovl/battle/nonmatchings/bc_object10/func_800B4BAC": {
-  "attempts": 2,
-  "best_diff": 80,
+  "attempts": 3,
+  "best_diff": 31,
   "model": "deepseek-v4.1-flash",
   "notes": [
    "Best C (permuter/func_800B4BAC/base.c, 47 of 143 instructions differ) has the right control flow, the same call sequence and the same tail merging; the remaining differences are register allocation plus one loop-strength choice. In the target the outer slot loop keeps &D_800EF2D0 in s6 and recompute",
-   "Runs a four-state setup sequence that starts a disc load, builds meshes for the active battle effect slots from the loaded file, and marks the handler's target done."
+   "Runs a four-state setup sequence that starts a disc load, builds meshes for the active battle effect slots from the loaded file, and marks the handler's target done.",
+   "In the case 3 preheader and inner loop the target keeps the base and unk04[0] pointers derived from `&func_801A0000.unk04[8]` in s5/s7 and rematerializes `D_800E3D20` each inner iteration, while the best C keeps `D_800E3D20` in a callee register and rematerializes the base; the remaining textual reloc differences (`D_801A0004`, `D_801A0008`) also link to the same addresses. Control flow, calls, stores, prologue and epilogue all match."
   ],
   "status": "nonmatching",
-  "updated": "2026-12-11"
+  "updated": "2026-12-20"
  },
  "asm/ovl/battle/nonmatchings/bc_object10/func_800B4E54": {
   "attempts": 3,
@@ -624,15 +625,16 @@
   "updated": "2026-12-11"
  },
  "asm/ovl/battle/nonmatchings/bc_object10/func_800B9BF8": {
-  "attempts": 2,
-  "best_diff": 36,
-  "model": "deepseek-v4.1-flash",
+  "attempts": 3,
+  "best_diff": 0,
+  "model": "opus",
   "notes": [
    "nothing left; the last differences were gcc's scheduling of the `arg0->unkC` load around the two entry stores (fixed by writing the store to offset 0x00 before the one to offset 0x01) and the shared `return 0` reached by both increment paths (fixed by moving `arg0->unkD++` into cases 0 and 1 and usi",
-   "Advances one battle effect setup stage for an entity, either starting an effect, uploading its texture data, or allocating an effect entry and laying out its buffers."
+   "Advances one battle effect setup stage for an entity, either starting an effect, uploading its texture data, or allocating an effect entry and laying out its buffers.",
+   "for a person: blocked in round 1: The C in permuter/func_800B9BF8/base.c gives a byte match (make verify-battle printed MATCH! with it in src; diff.sh's last 7 lines differ only in relocation names, func_801A0000+0x18/+0x4 against splat's D_801A0018/D_801A0004, which link to the same bytes). The original multiplies arg0->unkF by the address of a symbol at 0x10000 (lui/addiu %lo(D_10000) then mult). A plain 0x10000, sizeof or a local holding it becomes a single lui or a shift, so the match needs `extern u8 D_10000[]` and `arg0->unkF * (s32)D_10000`. D_10000 is only in splat's generated undefined_syms_auto.battle.txt, not in any config/symbols file, and the pointer-to-integer cast exists only for the match. A person has to decide whether to add the symbol under config/ and allow that cast. func_800B9F34 and bc_object11's func_800BE104 multiply the same way."
   ],
   "status": "nonmatching",
-  "updated": "2026-12-11"
+  "updated": "2026-12-20"
  },
  "asm/ovl/battle/nonmatchings/bc_object10/func_800B9F34": {
   "attempts": 1,
@@ -646,15 +648,16 @@
   "updated": "2026-12-18"
  },
  "asm/ovl/battle/nonmatchings/bc_object10/func_800BA2D0": {
-  "attempts": 2,
-  "best_diff": 38,
-  "model": "deepseek-v4.1-flash",
+  "attempts": 3,
+  "best_diff": 0,
+  "model": "opus",
   "notes": [
    "out of time before round 3",
-   "Advances a three-stage battle effect handler that selects a sound resource, tweaks TIM data in the shared D_801A0000 block, then copies image sections into the effect buffers and returns 2 when the setup finishes."
+   "Advances a three-stage battle effect handler that selects a sound resource, tweaks TIM data in the shared D_801A0000 block, then copies image sections into the effect buffers and returns 2 when the setup finishes.",
+   "A three-step handler driven by arg0->unkD. Step 0 loads a resource chosen through D_800E3E50 by arg0->unkC and the slot's unk080 into the 0x801A0000 block. Step 1, once D_800F1B90 is non-negative, calls func_800B9518 on two sections of that block and func_80014094 when a sound section is present. Step 2, once sndGetEngineState() returns 0, takes D_800F05F0 entries (type 2 and type 1) for arg0->unkC, copies the block's sections into the entry and D_800F0860 buffers, sets the mesh and section pointers, and returns 2."
   ],
-  "status": "nonmatching",
-  "updated": "2026-12-11"
+  "status": "matched",
+  "updated": "2026-12-20"
  },
  "asm/ovl/battle/nonmatchings/bc_object10/func_800BA640": {
   "attempts": 3,
@@ -903,15 +906,16 @@
   "updated": "2026-12-03"
  },
  "asm/ovl/battle/nonmatchings/bc_object11/func_800BCA3C": {
-  "attempts": 2,
-  "best_diff": 39,
-  "model": "deepseek-v4.1-flash",
+  "attempts": 3,
+  "best_diff": 0,
+  "model": "opus",
   "notes": [
    "The best attempt left 27 instructions different: the bit-8 test from `func_800BC818` shares one `andi` instead of the original's two, and the final flag OR selects the shifted value as its destination register. The two delta paths are genuinely separate bodies in the asm, so they remain duplicated.",
-   "Steps an effect model's animation stream for one or two frames, accumulating skeleton and joint rotation deltas from the bit stream, then re-poses the mesh."
+   "Steps an effect model's animation stream for one or two frames, accumulating skeleton and joint rotation deltas from the bit stream, then re-poses the mesh.",
+   "Reads one or two frames from a bit stream in the attachment's mesh data. Each frame adds deltas to the skeleton's halfwords at 0x8/0xA/0xC and to each joint's halfwords at 0x4/0x6/0x8, halving them when flag 0x100 is set and the frame counter at 0x6 is not 0. One stream bit goes into skeleton bit 8 and decides whether each joint's 0xA/0xC/0xE are also set. Afterwards it may save the stream position, flips bits 10-11 of the state word, and calls func_800BC420 on the attachment."
   ],
-  "status": "nonmatching",
-  "updated": "2026-12-05"
+  "status": "matched",
+  "updated": "2026-12-20"
  },
  "asm/ovl/battle/nonmatchings/bc_object11/func_800BCF6C": {
   "attempts": 3,
@@ -1498,15 +1502,16 @@
   "updated": "2026-12-16"
  },
  "asm/ovl/battle/nonmatchings/bc_object13/func_800C3104": {
-  "attempts": 1,
-  "best_diff": 20,
+  "attempts": 2,
+  "best_diff": 0,
   "model": "opus",
   "notes": [
    "for a person: blocked in round 3: The match differs only in the tail that reduces unk14: the target reads each component with lh for the shift and lhu for the subtract, but every form tried (shift temporaries as s32 or s16, shift at the subtract, an SVECTOR pointer, explicit subtraction, separate shift statements) reads it once with lhu and sign-extends with sll/sra. The C is complete and src keeps it in the guarded NON_MATCHING form, but equiv.py at the default 200 trials stays weak (30 runnable trials, floor 50) because the original faults on 170 random states, which no change to the C can affect. At --trials 1000 it prints \"177/177 trials agree, 17 paths, 100% of the original's instructions ran, 100% in 5 or more trials\". Clearing it needs a person to add the function to config/portability/equiv.txt, or the driver to run it with more trials.",
-   "port_c. Opus's complete C (best diff 20, the lh/lhu reads in the unk14 tail) went in as NON_MATCHING by the orchestrator after reading it against the asm on every path; equiv.py agrees on every trial but is weak because the original faults on most random states, so its line is in config/portability/equiv.txt. commit d6d2ece6."
+   "port_c. Opus's complete C (best diff 20, the lh/lhu reads in the unk14 tail) went in as NON_MATCHING by the orchestrator after reading it against the asm on every path; equiv.py agrees on every trial but is weak because the original faults on most random states, so its line is in config/portability/equiv.txt. commit d6d2ece6.",
+   "On its first call it clears bit unk10 of the slot's unk07C, resets the counter unk13 and saves joint unk11's matrix into D_800F1A70. On every call it writes that matrix back to the joint, rebuilds the child joints' matrices with RotMatrixYXZ and CompMatrix, and calls func_800C3014 with (unk13 << 12) / 15. Unless bit 1 of D_800EEC5C is set, it also rotates D_800F1A70 by unk20 around X, adds unk14 to its translation, cuts each component of unk14 by an eighth and adds 100 to unk14.vy. It returns 2 once unk13 reaches 15, otherwise 0."
   ],
-  "status": "nonmatching",
-  "updated": "2026-12-18"
+  "status": "matched",
+  "updated": "2026-12-20"
  },
  "asm/ovl/battle/nonmatchings/bc_object13/func_800C3418": {
   "attempts": 0,
@@ -1940,15 +1945,24 @@
   "updated": "2026-11-28"
  },
  "asm/ovl/battle/nonmatchings/bc_object14/func_800C675C": {
-  "attempts": 2,
-  "best_diff": 0,
+  "attempts": 3,
+  "best_diff": 14,
+  "hint_rounds": [
+   {
+    "best_after": 14,
+    "best_before": 0,
+    "date": "2026-12-20",
+    "status": "skipped"
+   }
+  ],
   "model": "deepseek-v4.1-flash",
   "notes": [
    "diff.sh still shows two differences because the target names the last ordering-table tag `D_800F606C`, while the struct form emits `D_800F1BE8 + 0x4484`; both resolve to the same address and `make verify-battle` reports Match. Named literal prim-buffer sizes fold to shifts and lose the target's `mul",
-   "Draws and flips the double-buffered battle frame, updating draw/display environments, ordering tables and the primitive buffer pointers."
+   "Draws and flips the double-buffered battle frame, updating draw/display environments, ordering tables and the primitive buffer pointers.",
+   "for a person: blocked in round 1: The tail's buffer sizes must encode as `lui v1,2; addiu v1,v1,0x4000` and `lui v1,2; addiu v1,v1,-0x4000`, but gcc 2.7.2 emits `ori` for numeric constants; the target's `addiu` relocations come from the splat auto-defined link-time symbols `D_24000`/`D_1C000` (or raw pointer-step arithmetic), both rejected by review. Without a person allowing those symbols or adding a config-defined size symbol, 14 instructions differ (the two DrawOTag relocation-name lines plus the size and address-register differences)."
   ],
   "status": "nonmatching",
-  "updated": "2026-12-05"
+  "updated": "2026-12-20"
  },
  "asm/ovl/battle/nonmatchings/bc_object14/func_800C6AA4": {
   "attempts": 1,
@@ -2270,8 +2284,8 @@
   "updated": "2026-11-30"
  },
  "asm/ovl/battle/nonmatchings/bc_object16/func_800CA078": {
-  "attempts": 2,
-  "best_diff": 16,
+  "attempts": 3,
+  "best_diff": 0,
   "hint_rounds": [
    {
     "best_after": 16,
@@ -2280,14 +2294,15 @@
     "status": "nonmatching"
    }
   ],
-  "model": "deepseek-v4.1-flash",
+  "model": "opus",
   "notes": [
    "for a person: blocked in round 2: The C is complete and in the guarded NON_MATCHING form. The match stopped at 16 instructions that differ only in register choice: the vertex base, face pointer, counter and 0xFFFFFF mask end up in different t-registers. The default equiv.py run reports weak (37 trials ran, 11% of instructions in 5 or more trials) because the face count and record pointer come through arg0->unk20, so random states hit the step limit or fault. With --trials 5000 it passes (1193/1193 agree, 175 paths, 95% ran, 80% in 5 or more trials). Clearing the check needs the line above added to config/portability/equiv.txt, which workers may not touch.",
    "equiv.txt now accepts its weak evidence; retried in a hint round",
-   "Walks a count-prefixed list of face records, transforms each face's three vertex indices through the GTE, clips it against the screen bounds, builds a POLY_F3-like packet with optional colour flag and depth cue, and links surviving packets into the ordering table while advancing and returning the packet pointer."
+   "Walks a count-prefixed list of face records, transforms each face's three vertex indices through the GTE, clips it against the screen bounds, builds a POLY_F3-like packet with optional colour flag and depth cue, and links surviving packets into the ordering table while advancing and returning the packet pointer.",
+   "Reads a face count from arg0->unk20 and walks the 12-byte face records after it, loading each face's three vertices from arg0->unk04 into the GTE and transforming them. Each face gets a 4-word packet holding the face's colour word (bit 0x2000000 set by flag 0x01, cleared by flag 0x04). A face is dropped on a GTE flag error, when it faces away (unless flag 0x10 is set), or when all three vertices are past 320 in x or past 216 in y. Surviving packets get an optional depth cue (flag 0x40) and are linked into the ordering table at arg1[otz >> arg2]. The function stores the advanced face pointer back to arg0->unk20 and returns the advanced packet pointer."
   ],
-  "status": "nonmatching",
-  "updated": "2026-12-18"
+  "status": "matched",
+  "updated": "2026-12-20"
  },
  "asm/ovl/battle/nonmatchings/bc_object16/func_800CA344": {
   "attempts": 2,
@@ -2347,8 +2362,8 @@
   "updated": "2026-12-18"
  },
  "asm/ovl/battle/nonmatchings/bc_object16/func_800CADD4": {
-  "attempts": 2,
-  "best_diff": 11,
+  "attempts": 3,
+  "best_diff": 0,
   "hint_rounds": [
    {
     "best_after": 11,
@@ -2357,14 +2372,15 @@
     "status": "nonmatching"
    }
   ],
-  "model": "deepseek-v4.1-flash",
+  "model": "opus",
   "notes": [
    "for a person: blocked in round 2: The match stops at 11 instructions: three loop values (the counter, the vertex base arg0->unk04 and the 0xFFFFFF addPrim mask) land in t6/t7/t8 in a different order than the original. Changing declaration and assignment order, a do-while loop and indexed records didn't fix it. The guarded NON_MATCHING C is in src/ and `make verify-battle` matches. equiv.py stays weak because random GTE output almost never reaches the packet-writing part: with --trials 3000, \"673/673 trials agree (2327 skipped: the original faulted or hit the step limit), 109 paths, 74% of the original's instructions ran, 74% in 5 or more trials\". I checked that part (0x800CAFE4 to 0x800CB0A8) against the asm by hand and it does the same stores and calls. Passing the check needs a person to accept the function in config/portability/equiv.txt, which I'm not allowed to change.",
    "equiv.txt now accepts its weak evidence; retried in a hint round",
-   "Reads a count and per-triangle vertex indices and colours from a data block, transforms each triangle with the GTE, applies clipping and depth-cueing flags, and writes packets to the primitive list; it advances the data pointer and returns the updated packet pointer."
+   "Reads a count and per-triangle vertex indices and colours from a data block, transforms each triangle with the GTE, applies clipping and depth-cueing flags, and writes packets to the primitive list; it advances the data pointer and returns the updated packet pointer.",
+   "For each record in a counted data block, it loads three vertices (indexed from arg0->unk04) into the GTE, transforms them and writes a POLY_G3-shaped packet with the record's colour word and the flag-controlled 0x02000000 bit. It skips triangles that fail the GTE flag check, face away (unless flag 0x20 is set) or lie fully off screen on one axis. It depth-cues the two record colours when flag 0x80 is set and otherwise copies them, links each packet into the OT slot at (otz >> arg2), then stores the advanced data pointer in arg0->unk20 and returns the next packet address."
   ],
-  "status": "nonmatching",
-  "updated": "2026-12-18"
+  "status": "matched",
+  "updated": "2026-12-20"
  },
  "asm/ovl/battle/nonmatchings/bc_object16/func_800CB0DC": {
   "attempts": 1,
@@ -2848,15 +2864,16 @@
   "updated": "2026-11-29"
  },
  "asm/ovl/battle/nonmatchings/bc_object17/func_800D09F0": {
-  "attempts": 2,
-  "best_diff": 23,
-  "model": "deepseek-v4.1-flash",
+  "attempts": 5,
+  "best_diff": 22,
+  "model": "fable",
   "notes": [
    "A byte-identical version exists (permuter/func_800D09F0/base_match_trick.c), but it only reaches 0 because it reads the same control halfword through three different scratchpad view bases (getScratchAddr(0xE4), (0xE8), (0xEB)); without that, gcc 2.7.2 keeps the 0x1F800390 view base in a callee-saved",
-   "Sets up the draw and display environments for a battle frame, copies the open dialog rectangle and a scratchpad flag when the dialog is at normal scale, runs vibration handling, then submits the draw environment and swaps the display list."
+   "Sets up the draw and display environments for a battle frame, copies the open dialog rectangle and a scratchpad flag when the dialog is at normal scale, runs vibration handling, then submits the draw environment and swaps the display list.",
+   "The target reads, re-reads and writes the halfword at scratchpad 0x1F8003AE each through its own absolute address (lui/lhu, lui at/sh), but gcc 2.7.2's cse merges every temporary holding the same constant address into one callee-saved register (s0 = 0x1F800390, then 30(s0)), and combine only folds a constant address back in when its temporary has a single use. The only way I found to keep the three accesses apart is three different constant bases for the same halfword, the trick already rejected; a direct constant address, a volatile field or pointer, a bitfield, `x = x & ~f`, re-assigning the pointer before each use and a do/while(0) wrapper all still share the register. base.c ends at 23 (the 22 was the starting C) because it adds `arg0 = arg0 ? arg0 : 1;`, which a standalone compile shows gives the target's opening (move v0,a0 / bnez a0 / li v0,1 / move a0,v0); the remaining differences are the s0 base, the extra saved register and the larger frame."
   ],
   "status": "nonmatching",
-  "updated": "2026-12-10"
+  "updated": "2026-12-20"
  },
  "asm/ovl/battle/nonmatchings/bc_object17/func_800D0B0C": {
   "attempts": 1,
@@ -3886,15 +3903,16 @@
   "updated": "2026-12-16"
  },
  "asm/ovl/battle/nonmatchings/bc_object20/func_800DADB4": {
-  "attempts": 2,
-  "best_diff": 188,
-  "model": "deepseek-v4.1-flash",
+  "attempts": 4,
+  "best_diff": 0,
+  "model": "fable",
   "notes": [
    "The remaining diff is register allocation: the target keeps arg0 in t0 with stack spills and keeps the masked selection bits in s8, while every C variant put arg0 in s8 and spilled the bits. I tried explicit bit variables, local pointer copies, array-indexed and pointer-walking loops, and different ",
-   "Fills the seven 0x10-byte display entries from two selection bitmasks, taking each entry's position from a buffer for the active bits and looking up names for the first three, and parks inactive entries at -128. When either row count changed it calls func_800D5DD8(7), and when the first count grew it calls func_800DA650. It stores both counts, raises each to at least three for layout, derives the two window tops and heights from them (13 pixels a row, bottom at 203), and adds the matching top to the vertical position of entries 0 to 2 and 3 to 6."
+   "Fills the seven 0x10-byte display entries from two selection bitmasks, taking each entry's position from a buffer for the active bits and looking up names for the first three, and parks inactive entries at -128. When either row count changed it calls func_800D5DD8(7), and when the first count grew it calls func_800DA650. It stores both counts, raises each to at least three for layout, derives the two window tops and heights from them (13 pixels a row, bottom at 203), and adds the matching top to the vertical position of entries 0 to 2 and 3 to 6.",
+   "Fills the seven 0x10-byte display entries from two selection bitmasks, taking each entry's position from a buffer for the active bits and looking up names for the first three, and parks inactive entries at -128. When either row count changed it calls func_800D5DD8(7), and when the first count grew it calls func_800DA650; it stores both counts, raises each to at least three, derives the two window tops and heights from them (13 pixels a row, bottom at 203), and adds the matching top to the vertical position of entries 0 to 2 and 3 to 6."
   ],
-  "status": "nonmatching",
-  "updated": "2026-12-10"
+  "status": "matched",
+  "updated": "2026-12-20"
  },
  "asm/ovl/battle/nonmatchings/bc_object20/func_800DB140": {
   "attempts": 1,
@@ -3969,16 +3987,17 @@
   "updated": "2026-12-19"
  },
  "asm/ovl/battle/nonmatchings/bc_object20/func_800DC0CC": {
-  "attempts": 2,
-  "best_diff": 70,
-  "model": "deepseek-v4.1-flash",
+  "attempts": 3,
+  "best_diff": 0,
+  "model": "opus",
   "notes": [
    "The drawing loop, switch and mask are structurally right, but gcc puts the scratchpad pointer in a3/s2 and the mask in t8 where the target has the scratchpad pointer dying after the flag reads (rematerialised for the colour into s3) and the mask in t5, which also shifts the loop's constant registers",
    "The reviewed `if` test replaces the target's `switch` compare chain and the single `while (idx >= 0 && idx < 7)` replaces its separate bottom `bltz`/top `slti` loop-entry sequence, so those instructions cannot align. The remaining differences are register allocation for the scratchpad colour, mask, ",
-   "port_c NON_MATCHING block; equiv.py 198/198 agree. Draws the target icon sprite over each battle entity selected by a mask, using the icon table."
+   "port_c NON_MATCHING block; equiv.py 198/198 agree. Draws the target icon sprite over each battle entity selected by a mask, using the icon table.",
+   "When scratchpad flags 0x1E (bits 0x1/0x800), D_800EF724 bit 0x8000 and the sign of scratchpad byte 0x2B allow it, it picks the D_80103248 entry chosen by D_80103238[0]. It masks that entry's field 0x02 with fields 0x0E and 0x0C and with field 0x1E of the record func_800DA60C returns. For each linked slot below 7 whose bit is set, it adds icon-table descriptor 16's TSPRT cells at that slot's position, in the scratchpad colour, to the ordering table, and returns the next free primitive."
   ],
-  "status": "nonmatching",
-  "updated": "2026-12-10"
+  "status": "matched",
+  "updated": "2026-12-20"
  },
  "asm/ovl/battle/nonmatchings/bc_object20/func_800DC334": {
   "attempts": 1,

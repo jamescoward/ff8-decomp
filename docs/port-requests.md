@@ -106,6 +106,8 @@ is really a number, a line in `port/config/addr_plain.txt` (port side).
 
 Until then: portify.py wraps them, and the build works.
 
+Answered in part (commit d75da16): the field's `0x801E8000` movie buffer (`fe_object5.c`, both calls) and the `0x80180000` bound in `fe_object2.c` are now `PSX_RAM(u8, ...)`. `bc_object1.c`'s `0x801C0000` ORs the offset into the address, and `battle_results/display.c` returns its address as a `u32`, so both need a type change first and are left as they are.
+
 ## R7. Main's file past the mode slot
 
 main's file loads up to `0x801A0800`, over the mode overlay slot (`0x80098000`). At run time that
