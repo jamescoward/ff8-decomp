@@ -14,6 +14,13 @@ This is a work-in-progress decompilation project of Final Fantasy VIII (PS1, USA
 
 ## This fork
 
+This fork is an experiment in doing the decompilation and a native port with AI agents doing
+most of the work. An unattended loop matches functions, writes the `NON_MATCHING` C and works
+on the port, and other agents review each change before it is merged. A person sets the rules,
+checks the results and makes the decisions, but has not read every line of the code. The
+upstream project, [roengstrom/ff8-decomp](https://github.com/roengstrom/ff8-decomp), is written
+by people, and this fork's agent-driven work is not part of it.
+
 This fork works towards a native port of the game, starting with the New Nintendo 3DS. It
 keeps the matching build: every binary still has to rebuild byte for byte. On top of that, a
 function that won't match can get complete C behind a `NON_MATCHING` guard, so the port has
@@ -91,6 +98,10 @@ The following distributions have been tested:
 
 ## References
 This project stands on the shoulders of giants. A lot of work has already been put into figuring out the inner workings of FF8 which I have liberally used when starting with this project. A shoutout to the decomp community as well, this project wouldn't be possible without all the work that has been put in and the tools that have developed.
+
+This fork is built on [ff8-decomp](https://github.com/roengstrom/ff8-decomp) by roengstrom and
+its contributors. Everything up to the fork, and everything brought in from upstream since, is
+their work.
 
 - [deling](https://github.com/myst6re/deling)
 - [hyne](https://github.com/myst6re/hyne)
