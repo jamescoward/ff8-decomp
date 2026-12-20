@@ -289,6 +289,45 @@ port (R22); the field's DrawSync callback is code the split keeps as data (R21);
 functions copy a halfword of stack padding into each model (R15). The world map and the battle
 can't be compared until they run their frames.
 
+### The nightly integration check
+
+Matched functions compile to the original bytes, so they can't break the game. What can is the
+NON_MATCHING C and the port layer. `tools/portability/equiv.py` checks each NON_MATCHING function
+on its own, and nothing checked them all together, so `.github/workflows/nightly.yml` does it
+once a night (17:41 UTC), and on demand from the Actions tab (Run workflow). It runs
+`tools/nightly.py`, which:
+
+- plays four fixtures in the emulator twice, once with the original code and once with every
+  NON_MATCHING function swapped for its C at the same time (`tools/emu/nonmatching.py
+  --together`), and compares the screenshots and main RAM at fixed frames. The boot fixture is a
+  schedule from power-on (`tools/emu/schedules/boot.txt`, frames are vblanks); the field, world
+  and battle fixtures are the port's (`port/scenarios/`), started in the emulator the way
+  `port/tools/ram_compare.py` does it, with frames counted by the function each mode calls once
+  a frame;
+- runs `port/tools/ram_compare.py` on the field, world and battle fixtures;
+- builds the game with `make build NON_MATCHING=1`.
+
+The run's page shows a summary with one row per check: clean, DIFFERS, ERROR or not run, and
+what differed (frames, how many pixels and where on the screen, how many bytes of RAM and the
+symbols the largest differences start in). Under a check that differs it lists the suspects: the
+NON_MATCHING blocks added or changed since the last night that check was clean, with the commit
+that last touched each file. When a check has never been clean, the list covers the time since
+the previous nightly run. The same results are in the `nightly-results` artifact,
+`nightly.json`, which holds counts, frames, addresses and symbol and function names, nothing
+from the game. The next night reads it to know when each check was last clean.
+
+A few things to expect when reading it. RAM in the emulator checks always differs a little,
+because code that isn't the original byte for byte takes a different time, and the game keeps
+clocks and counters. A function that uses its own file's data can't be swapped in on its own
+copy, so it is listed as left out and isn't covered by the emulator checks. The world and
+battle port comparisons say "not run" until those modes run their frames in the port.
+
+Every check reports only for now: the job passes whatever it finds. Each check has a
+`required` switch in `config/nightly.yaml`, off for all of them, and the file says what turning
+each one on means. Once a check comes out clean, turn it on, and from then on the job fails the
+night that check finds a difference again. For a RAM check in the emulator, list the symbols that
+only hold clocks under `ignore` first.
+
 ## Phase D: the 3DS backend (GPL, `port/`)
 
 The plan in `docs/sdk-replacement.md` section 5 stands: PSY-Z supplies the Psy-Q API, with a
