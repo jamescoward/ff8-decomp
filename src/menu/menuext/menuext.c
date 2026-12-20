@@ -31,7 +31,12 @@ typedef struct {
     /** 0x28 */ u8 pad28[8];
     /** 0x30 */ u8 *unk30;
     /** 0x34 */ u8 *unk34;
-    /** 0x38 */ u8 pad38[13];
+    /** 0x38 */ u8 pad38[2];
+    /** 0x3A */ u16 unk3A;
+    /** 0x3C */ u8 pad3C[6];
+    /** 0x42 */ u8 unk42;
+    /** 0x43 */ u8 unk43;
+    /** 0x44 */ u8 pad44;
     /** 0x45 */ u8 unk45;
     /** 0x46 */ u8 pad46[2];
     /** 0x48 */ u8 charIdx; // Character index into g_gameState.chars.
@@ -43,7 +48,8 @@ typedef struct {
     /** 0x4E */ u8 unk4E;
     /** 0x4F */ u8 pad4F;
     /** 0x50 */ u8 unk50;
-    /** 0x51 */ u8 pad51[2];
+    /** 0x51 */ u8 pad51;
+    /** 0x52 */ u8 unk52;
     /** 0x53 */ u8 state; // Render state (0xFF = inactive).
 } ExtMenuCtx;
 #include "numstr.h"
@@ -53,6 +59,8 @@ extern u8 D_801E8C20[];
 extern u8 D_801E8D00[];
 extern u8 D_801E8D80[];
 extern u8 D_801E9600[];
+void *func_801E76D4(void *, void *, s32, s32, s32);
+void *func_801E7858(void *, void *, s32, s32, s32);
 void *func_801E7D88(void *, void *, s32, s32, s32);
 void *func_801E8058(void *, void *, s32, s32, s32);
 
@@ -621,7 +629,37 @@ INCLUDE_ASM("asm/ovl/menuext/nonmatchings/menuext", func_801E76D4);
 
 INCLUDE_ASM("asm/ovl/menuext/nonmatchings/menuext", func_801E7858);
 
-INCLUDE_ASM("asm/ovl/menuext/nonmatchings/menuext", func_801E79C8);
+void *func_801E79C8(ExtMenuCtx *ctx, void *ot, void *prim, s32 x, s32 y) {
+    MenuDisplayConfig *cfg = &g_menuDisplayCfg;
+    s32 rowOffset;
+
+    if (ctx->unk45 != 4) {
+        cfg->iconType = ICON_ITEM;
+        rowOffset = 28;
+    } else {
+        cfg->iconType = ICON_CARDS;
+        rowOffset = 40;
+    }
+    cfg->windowBackgroundRect.w = 166;
+    cfg->windowBackgroundRect.h = 160;
+    cfg->iconSubType = 0;
+    cfg->windowBackgroundRect.x = x;
+    cfg->windowBackgroundRect.y = y;
+    cfg->columnCount = 11;
+    cfg->pageStart = ctx->unk42;
+    cfg->pageEnd = ctx->unk43;
+    cfg->scrollOffset = ctx->unk3A;
+    cfg->dataPtr = (s32)ctx; // dataPtr is s32 and stores a pointer here.
+    if (ctx->unk52 >= 2) {
+        prim = func_801F5F60(ot, func_801F5EFC(ot, prim, x + rowOffset, y, g_menuTint[MENU_TINT_NORMAL], ctx->unk42), g_menuTint[MENU_TINT_NORMAL], 3);
+    }
+    if (ctx->unk45 == 4) {
+        prim = func_801EFBB4(ot, prim, func_801E7858);
+    } else {
+        prim = func_801EFBB4(ot, prim, func_801E76D4);
+    }
+    return prim;
+}
 
 INCLUDE_ASM("asm/ovl/menuext/nonmatchings/menuext", func_801E7B00);
 
