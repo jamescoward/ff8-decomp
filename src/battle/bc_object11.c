@@ -45,8 +45,6 @@ func_800B2A84_List *func_80190000(D_800F1698_Struct *arg0);
 #define FUNC_800BECB0_UNK_FF 0xFF
 #define FUNC_800BC420_UNK_100 0x100
 #define FUNC_800BC420_COUNT 80
-#define FUNC_800BCA3C_SKELETON_FLAG_100 0x100
-#define FUNC_800BCA3C_VALUE_FLAG_1 0x1
 #define FUNC_800BC060_POINT_COUNT 10
 #define FUNC_800BC060_PRIM_COUNT 8
 #define FUNC_800BC060_ANGLE 512
@@ -135,6 +133,10 @@ typedef struct {
     /** 0x00 */ union {
         /** 0x00 */ u16 hw;
         /** 0x00 */ u8 b;
+        struct {
+            /** 0x00 */ u16 unk0_0 : 8;
+            /** 0x01 */ s16 unk0_8 : 1;
+        } bits;
     } unk0;
     /** 0x02 */ u8 pad02[6];
     /** 0x08 */ u16 unk8;
@@ -143,6 +145,12 @@ typedef struct {
     /** 0x0E */ u8 pad0E[2];
     /** 0x10 */ func_800BCA3C_joint unk10[1];
 } func_800BCA3C_skeleton;
+
+// EffectAttachment_unk00C is word aligned, so gcc writes a bitfield in it with word stores, and the original writes this one with halfword stores.
+typedef struct {
+    /** 0x00 */ u16 unk0_0 : 10;
+    /** 0x01 */ u16 unk0_10 : 2;
+} func_800BCA3C_arg1;
 
 typedef struct {
     /** 0x00 */ SVECTOR unk00;
@@ -616,7 +624,6 @@ s16 func_800BC9C8(func_800BC88C_arg0 *arg0) {
     return func_800BC818(arg0, 16) + 0x400;
 }
 
-#ifdef NON_MATCHING
 s32 func_800BCA3C(struct EffectAttachment *arg0, struct EffectAttachment_unk00C *arg1) {
     func_800BCA3C_skeleton *skeleton;
     func_800BCA3C_joint *joints;
@@ -626,7 +633,7 @@ s32 func_800BCA3C(struct EffectAttachment *arg0, struct EffectAttachment_unk00C 
     u8 *start;
     s32 i;
     s32 j;
-    s32 value;
+    func_800BCA3C_arg1 *state;
 
     if (arg1->unk6 >= arg1->unk7) {
         return 1;
@@ -639,14 +646,12 @@ s32 func_800BCA3C(struct EffectAttachment *arg0, struct EffectAttachment_unk00C 
     stream->unk0 = start + arg1->unk0.half.unk2;
     stream->unk4 = arg1->unk4;
     joints = skeleton->unk10;
-    for (i = 0; i < ((arg1->unk0.hw & EFFECTATTACHMENT_UNK00C_UNK0_FLAG_200) >> 9) + 1; i++) {
+    for (i = 0; i < ((arg1->unk0.hw >> 9) & 1) + 1; i++) {
         if (!(arg1->unk0.hw & EFFECTATTACHMENT_UNK00C_UNK0_FLAG_100) || arg1->unk6 == 0) {
             skeleton->unk8 += func_800BC88C(stream);
             skeleton->unkA += func_800BC88C(stream);
             skeleton->unkC += func_800BC88C(stream);
-            value = func_800BC818(stream, 1);
-            skeleton->unk0.hw = (skeleton->unk0.hw & ~FUNC_800BCA3C_SKELETON_FLAG_100) | ((value & FUNC_800BCA3C_VALUE_FLAG_1) << 8);
-            if (!(value & FUNC_800BCA3C_VALUE_FLAG_1)) {
+            if (!((skeleton->unk0.bits.unk0_8 = func_800BC818(stream, 1)) & 1)) {
                 for (j = 0; j < skeleton->unk0.b; j++) {
                     joints[j].unk4 += func_800BC908(stream);
                     joints[j].unk6 += func_800BC908(stream);
@@ -666,9 +671,7 @@ s32 func_800BCA3C(struct EffectAttachment *arg0, struct EffectAttachment_unk00C 
             skeleton->unk8 += func_800BC88C(stream) / 2;
             skeleton->unkA += func_800BC88C(stream) / 2;
             skeleton->unkC += func_800BC88C(stream) / 2;
-            value = func_800BC818(stream, 1);
-            skeleton->unk0.hw = (skeleton->unk0.hw & ~FUNC_800BCA3C_SKELETON_FLAG_100) | ((value & FUNC_800BCA3C_VALUE_FLAG_1) << 8);
-            if (!(value & FUNC_800BCA3C_VALUE_FLAG_1)) {
+            if (!((skeleton->unk0.bits.unk0_8 = func_800BC818(stream, 1)) & 1)) {
                 for (j = 0; j < skeleton->unk0.b; j++) {
                     joints[j].unk4 += func_800BC908(stream) / 2;
                     joints[j].unk6 += func_800BC908(stream) / 2;
@@ -695,15 +698,12 @@ s32 func_800BCA3C(struct EffectAttachment *arg0, struct EffectAttachment_unk00C 
         arg1->unk0.half.unk2 = stream->unk0 - start;
         arg1->unk4 = stream->unk4;
     }
-    arg1->unk0.hw = (arg1->unk0.hw & ~(EFFECTATTACHMENT_UNK00C_UNK0_FLAG_400 | EFFECTATTACHMENT_UNK00C_UNK0_FLAG_800)) |
-        (((((arg1->unk0.hw >> 10) & 3) + 1) & 1) << 10);
+    state = (func_800BCA3C_arg1 *)arg1;
+    state->unk0_10 = (state->unk0_10 + 1) & 1;
     func_800BC420(arg0);
     func_800B36B8(8);
     return 0;
 }
-#else
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object11", func_800BCA3C);
-#endif
 
 void func_800BCF6C(struct EffectAttachment *arg0, struct EffectAttachment_unk00C *arg1, s16 arg2) {
     func_800BCF6C_skeleton *skeleton;
