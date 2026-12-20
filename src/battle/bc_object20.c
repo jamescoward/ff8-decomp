@@ -520,7 +520,6 @@ s32 func_800DA744(s32 val) {
     goto top;
 }
 
-#ifdef NON_MATCHING
 s32 func_800DA778(func_800DA778_node *arg0, func_800DA778_entry *arg1, u32 arg2, u32 arg3) {
     u32 i;
     s32 first;
@@ -531,13 +530,18 @@ s32 func_800DA778(func_800DA778_node *arg0, func_800DA778_entry *arg1, u32 arg2,
     u16 mask;
     u32 flag;
     s32 key;
+    s32 head;
+    s32 tail;
 
-    end = (arg3 >> 16) & 0xFF;
-    flag = arg3 >> 31;
     mask = arg2 & 0xFFFF;
+    arg2 >>= 16;
+    end = arg3 >> 16;
+    flag = arg3 >> 31;
+    arg3 &= 0xFF;
+    end &= 0xFF;
     first = -1;
-    if ((mask & (arg2 >> 16)) != 0) {
-        for (i = arg3 & 0xFF; i < end; i++) {
+    if ((mask & arg2) != 0) {
+        for (i = arg3; i < end; i++) {
             if ((mask >> i) & 1) {
                 first = i;
                 break;
@@ -586,25 +590,31 @@ s32 func_800DA778(func_800DA778_node *arg0, func_800DA778_entry *arg1, u32 arg2,
             }
         }
     }
-    if (flag == 0) {
-        if (first >= 0) {
-            node = first;
-            while ((next = arg0[node].unk00) >= 0) {
-                node = next;
+    if (flag != 0) {
+        return first;
+    }
+    head = first;
+    if (head >= 0) {
+        tail = first;
+        while (1) {
+            next = arg0[head].unk00;
+            if (next < 0) {
+                break;
             }
-            child = first;
-            while ((next = arg0[child].unk01) >= 0) {
-                child = next;
-            }
-            arg0[node].unk00 = child;
-            arg0[child].unk01 = node;
+            head = next;
         }
+        while (1) {
+            next = arg0[tail].unk01;
+            if (next < 0) {
+                break;
+            }
+            tail = next;
+        }
+        arg0[head].unk00 = tail;
+        arg0[tail].unk01 = head;
     }
     return first;
 }
-#else
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object20", func_800DA778);
-#endif
 
 void func_800DA984(func_800DA984_buf_entry *arg0, s32 *arg1, u16 arg2, u16 arg3) {
     func_800DC334_entry *buf;
