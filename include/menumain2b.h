@@ -43,7 +43,7 @@ u8 *func_801F6324(s32);
 void *MenuDrawPortrait(s32, void *, void *, s32, s32, u32);
 void *func_801F64A4(void *ot, void *prim, s32 x, s32 y, CharacterData *chr, CharMenuInfo *info, s32 arg6);
 void *func_801F65F0(void *, void *, s32, s32, CharacterData *, CharMenuInfo *);
-void *func_801F66B0(s32, s32, s32, s32, s32);
+void *func_801F66B0(P_TAG *, P_TAG *, s32, s32, s32);
 s32 func_801F6768(u16, s32, s32);
 void func_801F6888(void);
 u8 *func_801F6AA4(s32);                      /**< Look up a string in menu text category 3. */

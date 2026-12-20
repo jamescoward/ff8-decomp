@@ -20,6 +20,7 @@ static const s16 D_801E9528[4];
 static const s16 D_801E9530[4];
 extern u8 D_801E9540;
 extern BattleCharData D_801E9548; // past the end of the overlay image, so a definition here would add it to the binary
+extern u8 D_801E9702;
 
 #define MENU_UNK_35 0x35
 
@@ -109,6 +110,7 @@ void func_801E5800(func_801E7584_arg0 *arg0, s32 arg1);
 s32 func_801E59AC(func_801E7584_arg0 *arg0);
 s32 func_801E5A08(func_801E7584_arg0 *arg0, s32 arg1, s32 arg2);
 void func_801E5E0C(func_801E7584_arg0 *arg0);
+void *func_801E6F54(P_TAG *arg0, TSPRT *arg1, s32 arg2, s32 arg3, CharMenuInfo *arg4);
 
 void func_801E5800(func_801E7584_arg0 *arg0, s32 arg1) {
     s32 inGrid;
@@ -843,7 +845,20 @@ static TSPRT *func_801E708C(P_TAG *arg0, TSPRT *arg1, s32 arg2, s32 arg3, u16 ar
     return arg1;
 }
 
-INCLUDE_ASM("asm/ovl/menupty/nonmatchings/menupty", func_801E71A0);
+void *func_801E71A0(P_TAG *arg0, TSPRT *arg1, s32 arg2, s32 arg3, s32 arg4) {
+    CharacterData *chr;
+    CharMenuInfo *info;
+    void *prim;
+
+    chr = &g_gameState.chars[arg4];
+    info = &g_charMenuInfo[arg4];
+    prim = func_801F64A4(arg0, arg1, arg2, arg3, chr, info, 1);
+    prim = func_801F6234(arg0, prim, arg2 + 0xD0, arg3 + 0x39, info->statusFlags);
+    prim = func_801F605C(arg0, prim, arg2 + 0x10E, arg3 + 0x38, info);
+    prim = func_801F66B0(arg0, prim, arg2, arg3, D_801E9702);
+    prim = func_801E6F54(arg0, prim, arg2, arg3, info);
+    return func_801E708C(arg0, prim, arg2, arg3, chr->junctedGfs);
+}
 
 /**
  * @brief Render party member display with position and graphics lookup.
