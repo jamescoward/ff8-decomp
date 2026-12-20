@@ -333,7 +333,59 @@ void *func_801E6D20(void *a0, void *a1, s32 a2, s32 a3, s32 arg4, volatile unsig
     return func_801F4EA8(a0, result, new_var2 + 0x6C, new_var4 + new_var3, arg7);
 }
 
+#ifdef NON_MATCHING
+void *func_801E6E3C(func_801E6BB8_arg0 *arg0, void *arg1, void *arg2, s32 arg3, s32 arg4, s32 arg5) {
+    u16 compat[PARTY_SLOT_COUNT];
+    u8 colors[PARTY_SLOT_COUNT];
+    u8 chars[PARTY_SLOT_COUNT];
+    s32 mask;
+    u8 *str;
+    s32 i;
+    s32 id;
+    s32 charId;
+    s32 color;
+    s32 x;
+    s32 y;
+
+    str = func_801F08D4(1, 8, 2, 0);
+    x = arg3;
+    y = arg4;
+    arg2 = func_801F0FEC(arg1, arg2, x, y, str, DIALOG_COLOR_WHITE);
+    y += 14;
+    if (g_gameState.mainData.partyLockFlag & PARTY_LOCK_LOCKED) {
+        mask = 0;
+        for (i = 0; i < PARTY_SLOT_COUNT; i++) {
+            id = g_gameState.mainData.party.partyMembers[i];
+            if (id != PARTY_SLOT_EMPTY) {
+                color = func_801F3FB4(g_gameState.chars[id].statusFlags);
+                charId = g_gameState.chars[id].characterId;
+                mask |= 1 << charId;
+                compat[charId - CHAR_LAGUNA] = g_gameState.chars[id].gfCompatibility[arg5];
+                colors[charId - CHAR_LAGUNA] = color;
+                chars[charId - CHAR_LAGUNA] = id;
+            }
+        }
+        for (i = CHAR_LAGUNA; i <= CHAR_WARD; i++) {
+            if (((mask & 0xFFFF) >> i) & 1) {
+                arg2 = func_801E6D20(arg1, arg2, x, y, chars[i - CHAR_LAGUNA], i, arg0->unk31, compat[i - CHAR_LAGUNA],
+                                     colors[i - CHAR_LAGUNA]);
+                y += 13;
+            }
+        }
+        return arg2;
+    }
+    for (id = 0; id < CHARACTER_COUNT; id++) {
+        if (g_gameState.chars[id].exists & CHAR_FLAG_PRESENT) {
+            arg2 = func_801E6D20(arg1, arg2, x, y, id, id, arg0->unk31, g_gameState.chars[id].gfCompatibility[arg5],
+                                 func_801F3FB4(g_gameState.chars[id].statusFlags));
+            y += 13;
+        }
+    }
+    return arg2;
+}
+#else
 INCLUDE_ASM("asm/ovl/menugf/nonmatchings/menugf", func_801E6E3C);
+#endif
 
 INCLUDE_ASM("asm/ovl/menugf/nonmatchings/menugf", func_801E70A8);
 

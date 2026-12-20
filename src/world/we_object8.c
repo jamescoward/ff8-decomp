@@ -67,9 +67,9 @@ s32 func_800B99A4(u16 *arg0) {
     // The unsigned compare is needed for the match.
     if (((u32) D_800C4D38 < 10 || D_800C4D38 == VEHICLE_UNK80) && slot->unk13 == 1) {
         if (D_800C4D98 != D_800C4D98_STATE_0 && D_800C4D98 != D_800C4D98_STATE_4) {
-            delta.vx = D_800C9770[0].vx - slot->unk1C;
-            delta.vy = D_800C9770[0].vy - slot->unk1E;
-            delta.vz = D_800C9770[0].vz - slot->unk20;
+            delta.vx = D_800C9770[0].vx - slot->unk1C.vx;
+            delta.vy = D_800C9770[0].vy - slot->unk1C.vy;
+            delta.vz = D_800C9770[0].vz - slot->unk1C.vz;
             gte_ldsv(&delta);
             gte_SQR(0);
             gte_stlvnl(&sq);

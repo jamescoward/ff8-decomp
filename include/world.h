@@ -97,7 +97,11 @@ typedef struct {
  * to by D_800C4D64, D_800C4D68, D_800C4D6C (three slots).
  */
 typedef struct {
-    u8 unk_00[0xD];
+    /** 0x00 */ u8 unk_00[6];
+    /** 0x06 */ u16 unk6;
+    /** 0x08 */ u16 unk8;
+    /** 0x0A */ u16 unkA;
+    /** 0x0C */ u8 unkC;
     u8 type;        /**< 0x0D: Command type byte. */
     u8 flag;        /**< 0x0E: Command flag byte. */
     u8 param;       /**< 0x0F: Command parameter byte. */
@@ -105,6 +109,13 @@ typedef struct {
 
 /* Placeholder name for a CmdDesc.flag bit. */
 #define CMDDESC_FLAG_UNK8 0x8
+#define CMDDESC_FLAG_UNK10 0x10
+#define CMDDESC_FLAG_UNK20 0x20
+#define CMDDESC_FLAG_UNK40 0x40
+
+/* Placeholder names for CmdDesc.unkC bits. */
+#define CMDDESC_UNKC_FLAG_UNK10 0x10
+#define CMDDESC_UNKC_FLAG_UNK20 0x20
 
 /* Placeholder names for CmdDesc.type values. */
 #define CMDDESC_TYPE_UNK5 5
@@ -141,20 +152,32 @@ typedef struct {
 typedef struct {
     /* 0x00 */ VECTOR position;     /**< Slot world position (vx/vy/vz; vy compared to world camera angle). */
     /* 0x10 */ s8 marker;           /**< Scan terminator / type byte. */
-    /* 0x11 */ u8 pad11;
+    /* 0x11 */ s8 unk11;
     /* 0x12 */ s8 lookupIdx;        /**< Index into D_800DDB00 when >= 0. */
     /* 0x13 */ s8 unk13;
     /* 0x14 */ SVECTOR vec;         /**< First 8 bytes of the tail — vy/vz used by func_800BDxxx perturb-and-emit helpers. */
-    /* 0x1C */ s16 unk1C;
-    /* 0x1E */ s16 unk1E;
-    /* 0x20 */ s16 unk20;
-    /* 0x22 */ u8 pad22[2];
+    /* 0x1C */ SVECTOR unk1C;
     /* 0x24 */ s8 unk24;
     /* 0x25 */ u8 pad25[3];
 } SlotEntry; /* 0x28 = 40 bytes */
 
-/* Placeholder name for a SlotEntry.marker value. */
+/* Placeholder names for SlotEntry.marker values. */
+#define SLOT_MARKER_UNK1 0x1
+#define SLOT_MARKER_UNK2 0x2
+#define SLOT_MARKER_UNK3 0x3
+#define SLOT_MARKER_UNK40 0x40
+#define SLOT_MARKER_UNK41 0x41
+#define SLOT_MARKER_UNK4F 0x4F
+#define SLOT_MARKER_UNK50 0x50
 #define SLOT_MARKER_UNK5D 0x5D
+#define SLOT_MARKER_UNK5E 0x5E
+#define SLOT_MARKER_UNK60 0x60
+
+/* Placeholder names for SlotEntry.unk11 values. */
+#define SLOT_ENTRY_UNK11_1 1
+#define SLOT_ENTRY_UNK11_2 2
+#define SLOT_ENTRY_UNK11_3 3
+#define SLOT_ENTRY_UNK11_4 4
 
 /**
  * @brief Lookup target reached via D_800DDB00[SlotEntry.lookupIdx].
@@ -165,12 +188,9 @@ typedef struct {
     /* 0x06 */ s16 unk6;
     /* 0x08 */ s16 unk8;
     /* 0x0A */ u8 padA[2];
-    /* 0x0C */ s16 unkC;
-    /* 0x0E */ s16 unkE;
-    /* 0x10 */ s16 unk10;
-    /* 0x12 */ u8 pad12[0x16];
-    /* 0x28 */ u8 unk28;
-    /* 0x29 */ u8 pad29[0x17];
+    /* 0x0C */ SVECTOR unkC;
+    /* 0x14 */ MATRIX unk14;
+    /* 0x34 */ u8 pad34[0xC];
 } LookupTargetUnk4;
 
 struct D_800E1D58_Struct;
@@ -182,7 +202,7 @@ typedef struct {
     } unk0;
     /* 0x04 */ LookupTargetUnk4 *unk4;
     /* 0x08 */ u32 *unk8;
-    /* 0x0C */ s16 unkC;
+    /* 0x0C */ u16 unkC;
     /* 0x0E */ u16 unkE;
     /* 0x10 */ SVECTOR unk10;
     /* 0x18 */ s16 unk18;
@@ -215,6 +235,8 @@ typedef struct {
 } LookupTarget;
 
 // Placeholder names for LookupTarget.unk60 bits.
+#define LOOKUP_TARGET_UNK60_FLAG_2 0x2
+#define LOOKUP_TARGET_UNK60_FLAG_4 0x4
 #define LOOKUP_TARGET_UNK60_FLAG_8 0x8
 #define LOOKUP_TARGET_UNK60_FLAG_10 0x10
 
@@ -244,8 +266,7 @@ typedef struct {
 } KeyBuffer;
 
 typedef struct {
-    u8 unk0;
-    u8 unk1;
+    /** 0x00 */ u8 unk0[2];
 } ST_D_800C5984;
 
 typedef struct {
@@ -298,6 +319,7 @@ extern s32 D_800C5B50;
 extern s32 D_800C5B54;
 extern s32 D_800C5B58;
 #define D_800C5BFC_STATE_4 4
+#define D_800C5BFC_STATE_5 5
 extern s32 D_800C5BFC;
 extern s32 D_800C5C04;
 extern VECTOR D_800C5C08;
@@ -309,8 +331,11 @@ extern s32 D_800C5C28;
 extern s32 D_800C5C2C;
 extern s32 D_800C5C30;
 #define D_800C5C38_STATE_1 1
+#define D_800C5C38_STATE_2 2
+#define D_800C5C38_STATE_3 3
 extern s32 D_800C5C38;
 #define D_800C5C3C_STATE_1 1
+#define D_800C5C3C_STATE_2 2
 extern s32 D_800C5C3C;
 extern s32 D_800C5C40;
 extern s32 D_800C5D54;
@@ -339,6 +364,7 @@ extern s16 D_800C987C;
 #define D_800D23D8_RANGE_1_4_LAST 4
 #define D_800D23D8_STATE_5 5
 #define D_800D23D8_STATE_6 6
+#define D_800D23D8_STATE_7 7
 #define D_800D23D8_STATE_8 8
 #define D_800D23D8_STATE_9 9
 #define D_800D23D8_STATE_12 12
@@ -798,7 +824,9 @@ typedef struct {
 #define SLOT_FLAG_JITTER_SCALE 2  /**< RNG-jitter Slot30::scale by [-0x80, +0x7F]. */
 #define SLOT_FLAG_UNUSED4      4  /**< Never set by any caller; meaning unknown. */
 
-extern Slot30     D_800D9CB0[64];
+#define D_800D9CB0_COUNT 64
+
+extern Slot30     D_800D9CB0[D_800D9CB0_COUNT];
 extern MATRIX     D_800DA8B0;          /**< GTE lighting color matrix (sits at &D_800D9CB0[64]). */
 extern MATRIX     D_800C5428;          /**< Source color matrix copied into D_800DA8B0. */
 extern CVECTOR    D_800C53F8;          /**< Background (ambient) color source. */

@@ -7,13 +7,15 @@
 #include "world/we_object10.h"
 
 extern s32 D_800C5C34;
+extern DVECTOR D_800DD6A0;
+extern s32 D_800C9FD4;
 
 extern void func_800ACC68(MATRIX *outMat, SVECTOR *angles, SVECTOR *rotBuf,
                           SVECTOR *offset);
 
 extern void func_800AD698(SceneState *st, WorldObjList *worldObjList);
 extern void func_800AE31C(WorldFlags *flags);
-extern s32  func_800AE518(u8 *flags);
+extern s32  func_800AE518(WorldFlags *flags);
 extern s32 func_800AEB58(TrackEntry *entry, ActorRecord *group);
 extern void func_800AEEB0(WorldFlags *flags, D_800D2290_Struct *a, D_800D2130_Struct *b, s8 *c);
 extern void func_800B04CC(SVECTOR *ang, MATRIX *m, u8 *flags, u8 *v);

@@ -11,6 +11,13 @@
 #include "world/we_object1.h"
 #include "world/we_object9.h"
 
+#define PARTICLE_KIND_10 0x10
+#define PARTICLE_KIND_11 0x11
+
+#define FUNC_800AB8C0_ARG0_31 0x31
+#define FUNC_800AB8C0_ARG0_80 0x80
+
+static inline void func_800AB8C0_1(s32 kind, VECTOR *pos, SVECTOR *rot, u16 flags);
 
 
 /**
@@ -138,32 +145,68 @@ void func_800AB540(s32 screenX, s32 screenY, s32 mode) {
     }
 }
 
-/**
- * @brief Spawn one of the 64 in-world icon slots (kind 0x10 / 0x11).
- *
- * Copies the per-call SVECTOR rotation from @c D_800C9770[1] into
- * a local buffer, gets a world position via @ref func_800BC544, then —
- * based on @p kind — selects a per-kind parameter block at
- * @c D_800C5480 + 0x280 (kind < 10 || == 0x80) or @c +0x2A8 (== 0x31)
- * and searches the 64-entry pool at @c D_800D9CB0 for the first slot
- * whose @c count is below its @c limit. The found slot is seeded with
- * its kind tag (0x10 / 0x11), the per-kind frame cap, life=0x1000, the
- * world position, the (yaw-adjusted) rotation, and a projected screen
- * XYZ obtained by running the per-kind SVECTOR offset through @c RotMatrix
- * + the GTE @c mvmva. Always restores @c &D_800C9838 to the rot/trans
- * matrices on exit.
- *
- * @param kind Discriminator: 0..9 / 0x80 spawn kind 0x10, 0x31 spawns
- *             kind 0x11, anything else is a no-op for the spawn path.
- * @param dir  Yaw flip — non-zero adds +0x80 to @c rot.vy, zero adds -0x80.
- * @param a2   Passed through to @ref func_800BC544 (camera distance / mode).
- *
- * @see https://decomp.me/scratch/KwpzK — plateau at 85.49%, blocked on
- *      gcc-2.7.2 picking s1 for the slot pointer where the original picked
- *      s0 (reusing kind's register). Reordering declarations to free s0
- *      first breaks the prologue stack layout.
- */
-INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object5", func_800AB8C0);
+static inline void func_800AB8C0_1(s32 kind, VECTOR *pos, SVECTOR *rot, u16 flags) {
+    Slot30 *slot;
+    KindParams *kp;
+    VECTOR projected;
+    SVECTOR vec_copy;
+    MATRIX m;
+
+    kp = &D_800C5480[kind];
+    for (slot = D_800D9CB0; slot < &D_800D9CB0[D_800D9CB0_COUNT]; slot++) {
+        if (slot->count >= slot->limit) {
+            break;
+        }
+    }
+    if (slot < &D_800D9CB0[D_800D9CB0_COUNT]) {
+        slot->kind = kind;
+        slot->count = 0;
+        slot->limit = kp->limit;
+        slot->scale = PARTICLE_SCALE_ONE;
+        slot->pos.vx = pos->vx;
+        slot->pos.vy = pos->vy;
+        slot->pos.vz = pos->vz;
+        vec_copy = *rot;
+        if (flags & SLOT_FLAG_JITTER_SCALE) {
+            slot->scale += func_8009CC3C() - 0x80;
+        }
+        if (flags & SLOT_FLAG_JITTER_LIMIT) {
+            slot->limit += (func_8009CC3C() & 7) - 4;
+        }
+        slot->rot = vec_copy;
+        RotMatrix(&vec_copy, &m);
+        gte_SetRotMatrix(&m);
+        // Zeroed from the last element to the first because the match needs this order.
+        m.t[2] = 0;
+        m.t[1] = 0;
+        m.t[0] = 0;
+        gte_SetTransMatrix(&m);
+        gte_ldv0(&kp->offset);
+        gte_mvmva(1, 0, 0, 0, 0);
+        gte_stlvnl(&projected);
+        slot->vel.vx = projected.vx;
+        slot->vel.vy = projected.vy;
+        slot->vel.vz = projected.vz;
+    }
+}
+
+void func_800AB8C0(u32 arg0, s32 arg1) {
+    SVECTOR rot;
+    VECTOR pos;
+
+    rot = D_800C9770[1];
+    func_800BC544(&D_800C9868, &pos);
+    // Each branch has its own copy of the spawn code because the match needs two inlined copies.
+    if (arg0 < 10 || arg0 == FUNC_800AB8C0_ARG0_80) {
+        rot.vy += (arg1 != 0) ? 0x80 : -0x80;
+        func_800AB8C0_1(PARTICLE_KIND_10, &pos, &rot, 0);
+    } else if (arg0 == FUNC_800AB8C0_ARG0_31) {
+        rot.vy += (arg1 != 0) ? 0x80 : -0x80;
+        func_800AB8C0_1(PARTICLE_KIND_11, &pos, &rot, 0);
+    }
+    SetRotMatrix(&D_800C9838);
+    SetTransMatrix(&D_800C9838);
+}
 
 
 

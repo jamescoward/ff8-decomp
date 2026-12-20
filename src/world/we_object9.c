@@ -11,6 +11,7 @@
 #include "world/we_object2.h"
 #include "world/we_object6.h"
 #include "input/vibration.h"
+#include "psxsdk/inline_c.h"
 
 
 
@@ -28,7 +29,112 @@
 #define TEMPLATE_CODE_FF 0xFF
 #define TEMPLATE_CODE_20 0x20
 
+#define FUNC_800BC218_KIND_BASE 0x40
+#define FUNC_800BC218_GATE_ARG 0x84
+#define FUNC_800BC218_DY_LIMIT 200
+#define FUNC_800BC218_ANGLE_LIMIT 0x80
+
+#define FUNC_800BA870_UNK38_STEP 0x400
+#define FUNC_800BA870_UNK38_LIMIT 0x6000
+#define FUNC_800BA870_DEPTH_LIMIT 0x2000
+
+/**
+ * The second projection in func_800BA870 loads three vectors starting at unk0[3], so its
+ * third vector is the first bytes of unk28. One struct keeps the two arrays adjacent.
+ */
+typedef struct {
+    /** 0x00 */ SVECTOR unk0[FUNC_800BA870_UNK38_COUNT];
+    /** 0x28 */ s32 unk28[6];
+} func_800BA870_stack;
+
+#ifdef NON_MATCHING
+s32 func_800BA870(func_800BA870_arg0 *arg0) {
+    func_800BA870_stack st;
+    s32 sz[4];
+    VECTOR far;
+    s32 ret;
+    s32 i;
+    s32 j;
+    s32 t;
+    s32 idx;
+    s32 z;
+    SVECTOR *cur;
+    SVECTOR *next;
+    LINE_G2 *line;
+    DR_TPAGE *tpage;
+
+    ret = 0;
+    SetRotMatrix(&D_800C9838);
+    SetTransMatrix(&D_800C9838);
+    for (i = 0; i < FUNC_800BA870_RECORD_COUNT; i++) {
+        line = D_800DD0D8[(D_800D244C != &D_800CA040) ? i : i + FUNC_800BA870_RECORD_COUNT];
+        for (j = 0; j < FUNC_800BA870_UNK38_COUNT; j++) {
+            arg0[i].unk38[j] += FUNC_800BA870_UNK38_STEP;
+        }
+        for (j = 0; j < FUNC_800BA870_UNK38_COUNT; j++) {
+            t = arg0[i].unk38[j];
+            if (t < 0) {
+                t = 0;
+            }
+            if (t > FUNC_800BA870_UNK38_LIMIT) {
+                t = FUNC_800BA870_UNK38_LIMIT;
+                ret = 1;
+            }
+            idx = t / ONE;
+            cur = &arg0[i].unk0[idx];
+            if (idx < FUNC_800BA870_UNK0_COUNT - 1) {
+                next = &arg0[i].unk0[idx + 1];
+            } else {
+                next = cur;
+            }
+            far.vx = next->vx;
+            far.vy = next->vy;
+            far.vz = next->vz;
+            gte_ldfc(&far);
+            gte_lddp(t & (ONE - 1));
+            gte_ldsv(cur);
+            gte_intpl();
+            gte_stsv(&st.unk0[j]);
+        }
+        // Two passes of three vertices each: the second one runs past unk0, see the struct.
+        for (j = 0; j < 2; j++) {
+            gte_ldv3c(&st.unk0[j * 3]);
+            gte_rtpt();
+            gte_stsxy3c(&st.unk28[j * 3]);
+        }
+        gte_stsz3c(sz);
+        if (sz[0] < sz[1]) {
+            z = (sz[0] < sz[2]) ? sz[0] : sz[2];
+        } else {
+            z = (sz[1] < sz[2]) ? sz[1] : sz[2];
+        }
+        z >>= 2;
+        if ((u32)z < FUNC_800BA870_DEPTH_LIMIT) {
+            for (j = 0; j < FUNC_800BA870_LINE_COUNT; j++) {
+                line[j].r0 = (FUNC_800BA870_LINE_COUNT - j) << 5;
+                line[j].b0 = (FUNC_800BA870_LINE_COUNT - j) << 5;
+                line[j].r1 = (FUNC_800BA870_LINE_COUNT - 1 - j) << 5;
+                line[j].b1 = (FUNC_800BA870_LINE_COUNT - 1 - j) << 5;
+                // libgpu.h has no setLineG2
+                setlen(&line[j], 4);
+                setcode(&line[j], 0x50);
+                setSemiTrans(&line[j], 1);
+                line[j].g0 = 0;
+                line[j].g1 = 0;
+                *(s32 *)&line[j].x0 = st.unk28[j];
+                *(s32 *)&line[j].x1 = st.unk28[j + 1];
+                addPrim(&D_800D244C->primList[z >> 1], &line[j]);
+            }
+            tpage = &D_800DD5D8[(D_800D244C == &D_800CA040) ? i + FUNC_800BA870_RECORD_COUNT : i];
+            setDrawTPage(tpage, 0, 1, 0x20);
+            addPrim(&D_800D244C->primList[z >> 1], tpage);
+        }
+    }
+    return ret;
+}
+#else
 INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object9", func_800BA870);
+#endif
 
 INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object9", func_800BAC84);
 
@@ -392,77 +498,65 @@ void func_800BC09C(SlotEntry *src) {
 }
 
 
-/*
- * func_800BC218: project a world-space glyph into screen-space and return a
- * clamped half-angle gating visibility. GTE-heavy — sets rotation/translation
- * matrices, applies RotTrans (mvmva sf=1, mx=rot, v=V0, cv=tr), then projects
- * through a secondary world-to-screen matrix at @c D_800C9838.
- *
- * Currently @c INCLUDE_ASM: reaches ~90% near-match under gcc-2.7.2-cdk, but
- * the last 10% needs non-1998 hacks (@c volatile on a dead-store local,
- * @c register @c asm for @c gte_ldtr reg-alloc, @c u8 @c _pad42[14] for
- * stack layout, @c (s32) casts to block symbol+constant folding).
- *
- * Reference C (clean 1998-style, requires the inline GTE macros in
- * @c include/psxsdk/libgte.h):
- *
- *     typedef struct { u8 pad[0xD]; u8 keyLo, keyMid, keyHi; } GlyphHeader;
- *
- *     extern u16    D_800C5C44[];   // per-kind 8-byte entries
- *     extern MATRIX D_800C9838;     // secondary world-to-screen matrix
- *     extern void   RotMatrix(SVECTOR *angles, MATRIX *out);  // = RotMatrix
- *     extern s32    ratan2(s32 y, s32 x);                     // = ratan2
- *     extern void  *memset(void *dst, s32 val, s32 n);        // = memset
- *     extern s32    project(VECTOR *src, VECTOR *out);        // = worldPosToCell
- *     extern GlyphHeader *glyphAt(VECTOR *v, DVECTOR *out);
- *     extern s32    lookupKey(u32 key);                       // = func_800A45D8
- *
- *     s32 func_800BC218(s32 kind, VECTOR *trans, SVECTOR *angles) {
- *         SVECTOR offset;
- *         SVECTOR localOff;
- *         VECTOR  rotated;
- *         VECTOR  projected;
- *         MATRIX  rotation;
- *         DVECTOR screen;
- *         GlyphHeader *glyph;
- *         s16 projY;
- *         s32 dy, angle, clamped;
- *         u32 key;
- *
- *         memset(&offset, 0, sizeof(offset));
- *         offset.vx = (s16)D_800C5C44[(kind - 0x40) * 4] >> 1;
- *         localOff  = offset;
- *
- *         RotMatrix(angles, &rotation);
- *         gte_SetRotMatrix(&rotation);
- *         gte_SetTransVector(trans);
- *         gte_ldv0(&localOff);
- *         gte_mvmva(1, 0, 0, 0, 0);
- *         gte_stlvnl(&rotated);
- *
- *         projY = (s16)project(&rotated, &projected);
- *         gte_ldtr(0, 0, 0);
- *         glyph = glyphAt(&rotated, &screen);
- *
- *         gte_SetRotMatrix(&D_800C9838);
- *         gte_SetTransMatrix(&D_800C9838);
- *
- *         dy = (s16)trans->vy - screen.vx;
- *         if (dy < 0 ? -dy : dy) >= 0xC8) return 0;
- *
- *         key = (u32)glyph->keyLo
- *             | ((u32)glyph->keyMid << 8)
- *             | ((u32)glyph->keyHi  << 16);
- *         if (lookupKey(key) == 0) return 0;
- *
- *         angle   = ratan2(-dy, offset.vx);
- *         clamped = angle >> 1;
- *         if      (clamped < -0x80) clamped = -0x80;
- *         else if (clamped >  0x80) clamped =  0x80;
- *         return (s16)clamped;
- *     }
- */
-INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object9", func_800BC218);
+s32 func_800BC218(s32 arg0, VECTOR *arg1, SVECTOR *arg2) {
+    SVECTOR localOff;
+    SVECTOR offset;
+    GlyphQuery query;
+    MATRIX rotation;
+    AngleSlot screen;
+    CmdDesc *glyph;
+    s32 dy;
+    s32 angle;
+    s32 clamped;
+    s16 result;
+    u32 key;
+
+    memset(&offset, 0, sizeof(offset));
+    offset.vx = (s16)D_800C5C44[arg0 - FUNC_800BC218_KIND_BASE].unk0 >> 1;
+    localOff = offset;
+
+    RotMatrix(arg2, &rotation);
+    gte_SetRotMatrix(&rotation);
+    gte_SetTransVector(arg1);
+    gte_ldv0(&localOff);
+    gte_mvmva(1, 0, 0, 0, 0);
+    gte_stlvnl(&query.pos);
+
+    query.buf.angle = worldPosToCell(&query.pos, &query.buf.proj);
+    gte_ldtr(0, 0, 0);
+    glyph = glyphAt(&query, &screen);
+
+    gte_SetRotMatrix(&D_800C9838);
+    gte_SetTransMatrix(&D_800C9838);
+
+    // An s16 local here compiles differently, so the s32 local takes a cast.
+    dy = (s16)(arg1->vy - screen.half);
+    if ((dy < 0 ? -dy : dy) >= FUNC_800BC218_DY_LIMIT) {
+        result = 0;
+    } else {
+        key = glyph->type | (glyph->flag << 8) | (glyph->param << 16);
+        if (func_800A45D8(key, FUNC_800BC218_GATE_ARG) != 0) {
+            angle = ratan2(-dy, localOff.vx);
+            clamped = angle >> 1;
+            /**
+             * The tests read clamped as an s16 but the value kept is the full
+             * word. Neither an s16 local nor the plain if/else-if clamp
+             * matches the original.
+             */
+            if ((s16)clamped >= -FUNC_800BC218_ANGLE_LIMIT) {
+                if ((s16)clamped > FUNC_800BC218_ANGLE_LIMIT) {
+                    clamped = FUNC_800BC218_ANGLE_LIMIT;
+                }
+            } else {
+                clamped = -FUNC_800BC218_ANGLE_LIMIT;
+            }
+            result = clamped;
+        } else {
+            result = 0;
+        }
+    }
+    return result;
+}
 
 
 /**

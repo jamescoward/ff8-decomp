@@ -26,14 +26,11 @@ typedef struct {
     /** 0x6B */ u8 unk6B[2];
 } WorldObjList; /* 0x6D bytes */
 
-extern u8             D_800DCE78[];
 extern s32            D_800C5DAC;
 extern SVECTOR D_800C5D9C[];
 extern LookupTarget  *D_800DDB00[];
 extern u8            *D_800C9E34;
 
-extern void func_800BAC84(u8 *p);
-extern s32  func_800BA870(u8 *p);
 extern s32 func_800BEF6C(void);
 extern void func_800BE69C(ActorRecord *group);
 extern s32 func_800BE720(ActorRecord *arg0);
@@ -56,6 +53,7 @@ extern void func_800BEECC(void);
 extern s32 func_800BEED4(void);
 extern s32 func_800BD6EC(u32 kind);
 extern s32 func_800BD998(u32 arg0);
+extern s32 func_800BDA08(void);
 extern void func_800BE4D8(VECTOR *a, VECTOR *b, s32 t, VECTOR *out);
 extern void func_800BE578(SVECTOR *dir, SVECTOR *out);
 extern s32 func_800BDA78(s32 pos, u8 *flags);

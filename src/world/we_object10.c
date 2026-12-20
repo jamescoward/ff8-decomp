@@ -17,7 +17,7 @@
 
 
 
-static void func_800BEFEC(u8 *base);
+static void func_800BEFEC(func_800BA870_arg0 *base);
 
 
 /**
@@ -136,7 +136,7 @@ s32 func_800BD82C(WorldObjList *worldObjList, SlotEntry *slot, s32 marker, s32 f
         }
         slot->marker = marker;
         if (flag >= 0) {
-            slot->pad11 = flag;
+            slot->unk11 = flag;
         }
     }
 
@@ -600,12 +600,11 @@ void func_800BE3D0(SlotEntry *arg0, SlotEntry *arg1) {
     SVECTOR vec;
 
     pos = arg0->position;
-    // Three halfwords and their padding are copied as one 8-byte vector.
-    vec = *(SVECTOR *)&arg1->unk1C;
-    vec.vy = arg0->unk1E;
-    delta.vx = vec.vx - arg0->unk1C;
-    delta.vy = vec.vy - arg0->unk1E;
-    delta.vz = vec.vz - arg0->unk20;
+    vec = arg1->unk1C;
+    vec.vy = arg0->unk1C.vy;
+    delta.vx = vec.vx - arg0->unk1C.vx;
+    delta.vy = vec.vy - arg0->unk1C.vy;
+    delta.vz = vec.vz - arg0->unk1C.vz;
     angles.vx = ratan2(-delta.vy, SquareRoot0(delta.vz * delta.vz + delta.vx * delta.vx));
     angles.vy = ratan2(delta.vx, delta.vz);
     angles.vz = 0;
@@ -1261,27 +1260,23 @@ s32 func_800BEFC4(void) {
  * @c 0, @c -0x400, @c -0x800, @c -0xC00, @c -0x1000.
  *
  * @param base First record; the reset path passes @c D_800DCE78.
- * @note The record is still reached by raw offset rather than a struct, so the
- *       0x4C stride and the 0x38..0x48 field range are not yet named.
  */
-static void func_800BEFEC(u8 *base) {
-    s32 outer = 7;
-    s32 inner;
+static void func_800BEFEC(func_800BA870_arg0 *base) {
+    s32 i;
+    s32 j;
     s32 val;
-    s32 *ptr;
-    do {
-        inner = 4;
+
+    // The match needs the outer loop to count down.
+    for (i = FUNC_800BA870_RECORD_COUNT - 1; i >= 0; i--) {
+        // The values rise from the last entry to the first, so this loop counts down too.
+        j = FUNC_800BA870_UNK38_COUNT - 1;
         val = -0x1000;
-        ptr = (s32 *)(base + 0x10);
-        do {
-            *(s32 *)((u8 *)ptr + 0x38) = val;
+        for (; j >= 0; j--) {
+            base->unk38[j] = val;
             val += 0x400;
-            inner--;
-            ptr = (s32 *)((u8 *)ptr - 4);
-        } while (inner >= 0);
-        outer--;
-        base += 0x4C;
-    } while (outer >= 0);
+        }
+        base++;
+    }
 }
 
 #ifdef NON_MATCHING
