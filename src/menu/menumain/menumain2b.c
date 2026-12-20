@@ -2099,7 +2099,7 @@ void *func_801F65F0(void *a0, void *a1, s32 a2, s32 a3, CharacterData *a4, CharM
  * @param y       Panel base Y.
  * @param weaponId Weapon to display.
  */
-void * func_801F66B0(s32 ctx, s32 dl, s32 x, s32 y, s32 weaponId) {
+void * func_801F66B0(P_TAG *ctx, P_TAG *dl, s32 x, s32 y, s32 weaponId) {
     u8 *name;
 
     x += 0xC8;
