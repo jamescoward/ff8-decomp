@@ -984,7 +984,24 @@ void func_801E7854(s32 a0, s32 a1) {
     func_801F0A34(ctx, 0, 0x36, v0 * 50 + 0x4C);
 }
 
-INCLUDE_ASM("asm/ovl/menupty/nonmatchings/menupty", func_801E78BC);
+void func_801E78BC(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
+    s32 x;
+    s32 y;
+
+    if (arg1 == 0) {
+        x = (arg3 % 4) * 38 + 0xD0;
+        y = (arg3 / 4) * 55 + 0x4E;
+    } else {
+        x = 0x8E;
+        arg2 = getBitRank(func_801F0028(), arg2);
+        y = arg2 * 50 + 0x4C;
+    }
+    if (arg0 & 2) {
+        x -= 4;
+        y -= 4;
+    }
+    func_801F0A34(arg0 & 1, 0, x, y);
+}
 
 /**
  * @brief Render party member stat label at computed position.
