@@ -24,6 +24,7 @@
 #define D_801E9604_END 0xFF
 #define D_801E95A8_END 0xFF
 #define D_801E95CC_END 0xFF
+#define D_801EA2B4_NONE 0xFF
 #define SHOT_COUNT 8
 #define FUNC_801E68A4_WINDOW_W 324
 #define FUNC_801E68A4_WINDOW_H 26
@@ -48,7 +49,7 @@ typedef struct {
     /** 0x10 */ u16 unk10;
     /** 0x12 */ u8 pad12[0xE];
     /** 0x20 */ MenuParentCtx *unk20;
-    /** 0x24 */ s32 unk24;
+    /** 0x24 */ u8 *unk24;
     /** 0x28 */ u8 pad28[2];
     /** 0x2A */ u16 unk2A;
     /** 0x2C */ s16 unk2C;
@@ -67,8 +68,7 @@ typedef struct {
 static void *func_801E750C(void *arg0, void *arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5);
 // Only this file calls this. Declared static, it would warn as used but never defined.
 void func_801E5928(s32 arg0);
-// Only this file calls this. Declared static, it would warn as used but never defined.
-void func_801E5D28(func_801E6254_arg0 *arg0, s32 arg1, s32 arg2, s32 arg3);
+static void func_801E5D28(func_801E6254_arg0 *arg0, s32 arg1, s32 arg2, s32 arg3);
 s32 func_801E62A8(func_801E6254_arg0 *arg0);
 // Only this file calls this. Declared static, it would warn as used but never defined.
 void *func_801E8CE4(u8 *arg0, void *arg1, void *arg2);
@@ -100,6 +100,26 @@ typedef struct {
 #define D_801E954C_END 0xFFFF
 
 extern D_801E954CEntry D_801E954C[];
+
+typedef struct {
+    /** 0x00 */ u8 *unk0[2];
+    /** 0x08 */ u8 unk8;
+    /** 0x09 */ u8 unk9;
+    /** 0x0A */ u8 padA[2];
+    /** 0x0C */ u8 unkC;
+    /** 0x0D */ u8 unkD;
+    /** 0x0E */ u16 unkE;
+    /** 0x10 */ u16 unk10;
+    /** 0x12 */ u16 unk12;
+    /** 0x14 */ u16 unk14;
+    /** 0x16 */ u16 unk16;
+    /** 0x18 */ s16 unk18;
+    /** 0x1A */ s16 unk1A;
+    /** 0x1C */ u8 *(*unk1C)(s32);
+} D_801EA294Struct;
+
+extern D_801EA294Struct D_801EA294;
+extern u8 D_801EA2B4[];
 
 /** @brief Look up value from g_menuEasingTable table by dividing input by 64. */
 s32 func_801E5800(s32 a0) {
@@ -170,7 +190,159 @@ u8 *func_801E58FC(s32 a0) {
 
 INCLUDE_ASM("asm/ovl/menusts/nonmatchings/menusts", func_801E5928);
 
-INCLUDE_ASM("asm/ovl/menusts/nonmatchings/menusts", func_801E5D28);
+static void func_801E5D28(func_801E6254_arg0 *arg0, s32 arg1, s32 arg2, s32 arg3) {
+    s32 charId;
+    s32 pos;
+    s32 col;
+    s32 row;
+    s32 count;
+    s32 prev;
+    s32 flag;
+    s32 next;
+    s32 canMove;
+    s32 isToggle;
+    s32 adjust;
+    s32 mask;
+    s32 x;
+    s32 y;
+    s32 id;
+    u8 *(*getDesc)(s32);
+    D_801EA294Struct *cfg;
+
+    charId = g_gameState.chars[arg0->unk36].characterId;
+    cfg = &D_801EA294;
+    if (cfg->unkD == 0) {
+        return;
+    }
+    canMove = 0;
+    isToggle = 0;
+    adjust = 0;
+    mask = 0;
+    pos = arg0->unk41[charId];
+    switch (cfg->unkC) {
+    case 0:
+        adjust = 1;
+    case 3:
+        col = pos % 2;
+        row = pos / 2;
+        canMove = 1;
+        count = (cfg->unkD + 1) / 2;
+        break;
+    case 1:
+        mask = FIELD_D20_FLAG_2;
+        adjust = 1;
+    case 2:
+        col = 0;
+        row = pos;
+        count = cfg->unkD;
+        break;
+    }
+    if (arg1 & PADLup) {
+        prev = row;
+        row--;
+        if (row < 0) {
+            row = count - 1;
+        }
+        if (prev != row) {
+            sendSpuCommand(1);
+        }
+    } else if (arg1 & PADLdown) {
+        next = row;
+        row++;
+        if (row >= count) {
+            row = 0;
+        }
+        if (next != row) {
+            sendSpuCommand(1);
+        }
+    }
+    if (row < 2 && cfg->unkC == 0) {
+        canMove = 1;
+        if (row != 0) {
+            mask = FIELD_D20_FLAG_8000;
+            // The temporary is needed for the match.
+            flag = g_gameState.mainData.fieldD20 & FIELD_D20_FLAG_1;
+            canMove = !flag;
+        } else {
+            mask = FIELD_D20_FLAG_1;
+        }
+        isToggle = 1;
+    }
+    if (row == 0 && cfg->unkC == 1) {
+        isToggle = 1;
+        canMove = 1;
+    }
+    if (arg1 & PADLleft) {
+        if (canMove == 1) {
+            if (isToggle) {
+                if (!(g_gameState.mainData.fieldD20 & mask)) {
+                    sendSpuCommand(1);
+                    g_gameState.mainData.fieldD20 |= mask;
+                }
+            } else if (col != 0) {
+                sendSpuCommand(1);
+                col = 0;
+            }
+        }
+    } else if (arg1 & PADLright) {
+        if (canMove == 1) {
+            if (isToggle) {
+                if (g_gameState.mainData.fieldD20 & mask) {
+                    sendSpuCommand(1);
+                    g_gameState.mainData.fieldD20 &= ~mask;
+                }
+            } else if (col == 0) {
+                sendSpuCommand(1);
+                col = 1;
+            }
+        }
+    }
+    if (isToggle) {
+        x = cfg->unkE;
+        y = cfg->unk10 + row * cfg->unk9;
+        col = 0;
+        arg0->unk24 = cfg->unk0[row];
+    } else {
+        x = cfg->unk14 + col * cfg->unk18;
+        y = cfg->unk16 + row * cfg->unk1A;
+        if (adjust) {
+            y -= cfg->unk1A * cfg->unk12;
+        }
+    }
+    adjust = 0;
+    switch (cfg->unkC) {
+    case 0:
+        adjust = -4;
+    case 3:
+        pos = col + row * 2;
+        break;
+    case 1:
+        adjust = -1;
+    case 2:
+        pos = row;
+        break;
+    }
+    arg0->unk41[charId] = pos;
+    if (!isToggle) {
+        getDesc = cfg->unk1C;
+        if (pos + adjust >= 0) {
+            id = D_801EA2B4[pos + adjust];
+        } else {
+            id = row;
+        }
+        if (id != D_801EA2B4_NONE) {
+            arg0->unk24 = getDesc(id);
+        } else {
+            arg0->unk24 = NULL;
+        }
+    }
+    func_801F0994(0, x + arg3, y);
+    if (arg0->unk36 == 4 && (arg2 & PADRdown)) {
+        sendSpuCommand(2);
+        arg0->unk3A = findNthSetBit(g_gameState.mainData.limitBreaks.angeloCompleted | g_gameState.mainData.limitBreaks.angeloKnown, row);
+        arg0->unk3C = 1;
+    }
+}
 
 static void func_801E61B0(func_801E6254_arg0 *arg0, s32 arg1, s32 arg2) {
     s32 v;
@@ -366,13 +538,13 @@ next:
     // One shared body for the three cases doesn't match.
     switch (arg0->unk39) {
     case 0:
-        arg0->unk24 = 0;
+        arg0->unk24 = NULL;
         break;
     case 1:
-        arg0->unk24 = 0;
+        arg0->unk24 = NULL;
         break;
     case 2:
-        arg0->unk24 = 0;
+        arg0->unk24 = NULL;
         break;
     }
     if (D_801EA28D != 0) {
@@ -1048,7 +1220,7 @@ void func_801E923C(MenuParentCtx *arg0) {
     if (task != NULL) {
         task->unk20 = arg0;
         task->unk36 = arg0->charIdx;
-        task->unk24 = 0;
+        task->unk24 = NULL;
         task->unk2C = 0;
         task->unk2A = 0;
         for (i = 0; i < 4; i++) {
@@ -1082,7 +1254,7 @@ void func_801E936C(MenuParentCtx *arg0) {
         func_801E2ABC(arg0);
         task->unk20 = arg0;
         task->unk36 = arg0->charIdx;
-        task->unk24 = 0;
+        task->unk24 = NULL;
         task->unk2C = 0;
         task->unk2A = 0;
         for (i = 0; i < 4; i++) {
