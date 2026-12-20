@@ -3088,15 +3088,17 @@
   "updated": "2026-12-17"
  },
  "asm/ovl/battle/nonmatchings/bc_object17/func_800D261C": {
-  "attempts": 2,
+  "attempts": 3,
   "best_diff": 13,
   "model": "deepseek-v4.1-flash",
   "notes": [
    "The first 0x7C of the function is byte-identical and the tail's operation tree is right; the last 9 instructions only differ in register choice. The target keeps green in v0, the 0x38000000 constant in v1 and blue<<16 in a0, while every C form I tried puts the constant in a0 (loaded/allocated first)",
-   "Selects one of four 32-bit values from arg0 using bits 0x2, 0x4 and 0x8 of arg1, returning it unchanged when arg2 is 0x80; otherwise it multiplies the low three bytes by arg2, shifts each right by 7, and packs them into a word with 0x38 in the top byte."
+   "Selects one of four 32-bit values from arg0 using bits 0x2, 0x4 and 0x8 of arg1, returning it unchanged when arg2 is 0x80; otherwise it multiplies the low three bytes by arg2, shifts each right by 7, and packs them into a word with 0x38 in the top byte.",
+   "out of time before round 3",
+   "This run's by-key attempt (flash, two rounds in 40 minutes) found no match; its guarded NON_MATCHING block from an earlier run is unchanged in src, so the status stays nonmatching."
   ],
   "status": "nonmatching",
-  "updated": "2026-12-18"
+  "updated": "2026-12-20"
  },
  "asm/ovl/battle/nonmatchings/bc_object17/func_800D26C4": {
   "attempts": 1,
