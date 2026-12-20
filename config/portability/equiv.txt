@@ -3,19 +3,18 @@
 # Their C needs reading against the asm on the paths the trials don't reach. Remove a line once
 # its function passes; don't add one for new code without that reading.
 #
-# A line can also give options after the file, before the #. image-data=FIRST..END and
-# aligned=SYM make a trial's start state realistic and excuse nothing. gte-ignore=N leaves GTE
-# data registers out of the comparison; it is for one-off exceptions only, each with its full
-# reason here and a request in docs/port-requests.md. See "Per-function options" in
-# tools/portability/equiv.py. A line with options stays while its function does.
-battle func_800B3574 src/battle/bc_object9.c # 115 trials ran (85 skipped), 28 paths, 56% of the instructions ran, 56% in 5 or more trials
+# A line with option words after the file sets options for its function and accepts nothing; a
+# function that needs both has two lines. argN=V,... or argN=LO..HI adds argument values,
+# gte-ignore=N leaves a GTE data register out of the comparison, and undefined-return=REG skips
+# $v0 where the original returns the caller's REG unchanged. Only a person adds an option word,
+# and its reason says how it was checked (agent/review.md). Constant tables, aligned pointers and
+# call-site arguments need no option: equiv.py finds them. See tools/portability/equiv.py.
 battle func_800B4BAC src/battle/bc_object10.c # 200 trials ran, 5 paths, 48% of the instructions ran, 34% in 5 or more trials
 battle func_800B724C src/battle/bc_object10.c # 72 trials ran (128 skipped), 18 paths, 59% of the instructions ran, 53% in 5 or more trials
 battle func_800B97D8 src/battle/bc_object10.c # 195 trials ran (5 skipped), 13 paths, 34% of the instructions ran, 23% in 5 or more trials
 battle func_800B9BF8 src/battle/bc_object10.c # 165 trials ran (35 skipped), 3 paths, 36% of the instructions ran, 28% in 5 or more trials
 battle func_800BA2D0 src/battle/bc_object10.c # 169 trials ran (31 skipped), 3 paths, 39% of the instructions ran, 27% in 5 or more trials
 battle func_800BCA3C src/battle/bc_object11.c # 156 trials ran (44 skipped), 2 paths, 39% of the instructions ran, 9% in 5 or more trials
-battle func_800BCF6C src/battle/bc_object11.c # 28 trials ran (172 skipped), 13 paths, 100% of the instructions ran, 100% in 5 or more trials
 battle func_800C112C src/battle/bc_object12.c # 167 trials ran (33 skipped), 4 paths, 30% of the instructions ran, 19% in 5 or more trials
 battle func_800C15EC src/battle/bc_object12.c # 166 trials ran (34 skipped), 4 paths, 26% of the instructions ran, 19% in 5 or more trials
 battle func_800C2CBC src/battle/bc_object13.c # 199 trials ran, 51% of the instructions ran, 27% in 5 or more trials; with --trials 20000 all agree, 97% ran, 97% in 5 or more trials, and every instruction matches the original
@@ -24,7 +23,6 @@ battle func_800D13CC src/battle/bc_object17.c # 121 trials ran (79 skipped), 7 p
 battle func_800D5840 src/battle/bc_object18.c # 200 trials ran, 16 paths, 99% of the instructions ran, 71% in 5 or more trials
 battle func_800D636C src/battle/bc_object18.c # 200 trials ran, 7 paths, 60% of the instructions ran, 40% in 5 or more trials; with --trials 20000 all agree, 89% ran, 87% in 5 or more trials
 battle func_800DA778 src/battle/bc_object20.c # 192 trials ran (8 skipped), 9 paths, 89% of the instructions ran, 25% in 5 or more trials
-battle func_800DB1BC src/battle/bc_object20.c # 136 trials ran (64 skipped), 5 paths, 100% of the instructions ran, 57% in 5 or more trials
 battle func_800DB280 src/battle/bc_object20.c # 200 trials ran (100 skipped), 110 paths, 65% of the instructions ran, 53% in 5 or more trials; with --trials 20000 all agree, 98% ran, 87% in 5 or more trials
 battle func_800DBCBC src/battle/bc_object20.c # 200 trials ran, 5 paths, 86% of the instructions ran, 29% in 5 or more trials
 battle func_800DC0CC src/battle/bc_object20.c # 197 trials ran (3 skipped), 9 paths, 66% of the instructions ran, 46% in 5 or more trials
@@ -43,4 +41,6 @@ world func_800ACDC4 src/world/we_object6.c # 138 trials ran (162 skipped), 45 pa
 world func_800BAC84 src/world/we_object9.c # 139/139 trials agree and every trial took the one path: the only branches (0x800BB108, 0x800BB11C) are the fixed 5-sample and 8-record loop counters
 world func_800B21EC src/world/we_object6.c # 234 trials ran (66 skipped), 65 paths, 85% of the instructions ran, 78% in 5 or more trials; the arg1 and D_800C4D38 vehicle-exclusion paths (0x800B237C to 0x800B25A4, 0x800B262C) were read against the C
 world func_800A50A0 src/world/we_object3.c # 103 trials ran (197 skipped), 10 paths, 79% of the instructions ran, 77% in 5 or more trials; the run-growth, group-trimming, bubble-sort and list-unlink paths (0x800A531C to 0x800A5440, 0x800A54D0 to 0x800A5620) were read against the C
-battle func_800DCC08 src/battle/bc_object20.c image-data=D_800ECA00..D_800ECA8C aligned=D_800FA5E8 gte-ignore=6 # GTE data register 6 (RGBC) is left out. The original loads the three colours into RGB0-2 with mtc2 and leaves RGBC alone, but the only Psy-Q macro that loads them, gte_ldrgb3, also loads RGBC, and Psy-Q has no macro to keep or store RGBC. In memory only the POLY_G3 pad1 and pad2 bytes differ, which take the code byte DPCT copies from RGBC and which the GPU ignores. RGBC itself is left holding the third colour after the function, so a later GTE colour or lighting command that reads RGBC without loading it again would see a different value (docs/port-requests.md R26).
+battle func_800DCC08 src/battle/bc_object20.c gte-ignore=6 # GTE data register 6 (RGBC) is left out. The original loads the three colours into RGB0-2 with mtc2 and leaves RGBC alone, but the only Psy-Q macro that loads them, gte_ldrgb3, also loads RGBC, and Psy-Q has no macro to keep or store RGBC. How it was checked: equiv.py confirms the original never writes RGBC and runs no command that reads it (it runs only RTPS and DPCT). In memory only the POLY_G3 pad1 and pad2 bytes differ, which take the code byte DPCT copies from RGBC and which the GPU ignores; the primitive's code byte is set afterwards. RGBC itself is left holding the third colour, so a later GTE colour or lighting command that reads RGBC without loading it again would see a different value. A scan of battle's asm found no other code that reads RGBC without loading it first (docs/port-requests.md R26).
+world func_800C02D8 src/world/we_object11.c # 146 trials ran (54 skipped), 6 paths, 50% of the instructions ran, 39% in 5 or more trials. The triangle and quad records need one of two exact type words in random model data, so no trial reaches them, and the loops over random counts hit the step limit; that C was read against the asm.
+world func_800C02D8 src/world/we_object11.c arg3=0..63 undefined-return=s3 # For arg1 other than 0x11 and 0x12 the original returns the caller's $s3, which it never sets on that path. How it was checked: a search of every split binary's asm finds two calls, both jal and none through a .word pointer table: func_800C0CA4 passes 0x11, and the 0x11 path calls the function again with 0x12. So no caller reaches the leftover return (docs/port-requests.md R14). arg3 indexes D_800E1D58, which has 64 entries, and the call site copies it into arg2, which equiv.py finds on its own.

@@ -24,13 +24,70 @@ typedef struct {
     /** 0x10 */ u32 *paddr;
 } func_800C2C00_tim;
 
+/** A world model as stored on the disc. unk20 to unk34 are offsets from the model's start. */
 typedef struct {
-    /** 0x00 */ u8 pad0[0x38];
+    /** 0x00 */ s32 unk0;
+    /** 0x04 */ s32 unk4;
+    /** 0x08 */ s32 unk8;
+    /** 0x0C */ s32 unkC;
+    /** 0x10 */ s32 unk10;
+    /** 0x14 */ s32 unk14;
+    /** 0x18 */ u16 unk18;
+    /** 0x1A */ u16 unk1A;
+    /** 0x1C */ u16 unk1C;
+    /** 0x1E */ u16 unk1E;
+    /** 0x20 */ s32 unk20;
+    /** 0x24 */ s32 unk24;
+    /** 0x28 */ s32 unk28;
+    /** 0x2C */ s32 unk2C;
+    /** 0x30 */ s32 unk30;
+    /** 0x34 */ s32 unk34;
     /** 0x38 */ union {
         s32 offset;
         u8 *ptr;
+        u16 *halves;
     } unk38;
+    /** 0x3C */ u32 unk3C;
 } func_800C0CA4_arg1;
+
+#define FUNC_800C02D8_MODE_MODEL 0x11
+#define FUNC_800C02D8_MODE_WEIGHTS 0x12
+#define FUNC_800C02D8_RECORD_TRI 0x25010607
+#define FUNC_800C02D8_RECORD_QUAD 0x2D010709
+#define FUNC_800C02D8_UNK44_WORDS 0x80
+#define FUNC_800C02D8_GREY 0x80
+
+/** One of the model's 64-byte polygon records. */
+typedef struct {
+    /** 0x00 */ u32 unk0;
+    /** 0x04 */ u8 pad4[4];
+    /** 0x08 */ s16 unk8;
+    /** 0x0A */ u8 padA[2];
+    /** 0x0C */ u16 unkC;
+    /** 0x0E */ u16 unkE;
+    /** 0x10 */ u16 unk10;
+    /** 0x12 */ u16 unk12;
+    /** 0x14 */ u8 pad14[9];
+    /** 0x1D */ u8 unk1D;
+    /** 0x1E */ u8 pad1E[0xE];
+    /** 0x2C */ u16 unk2C;
+    /** 0x2E */ u16 unk2E;
+    /** 0x30 */ u16 unk30;
+    /** 0x32 */ u16 unk32;
+    /** 0x34 */ u8 pad34[2];
+    /** 0x36 */ s16 unk36;
+    /** 0x38 */ u8 pad38[8];
+} func_800C02D8_record;
+
+/** A word of D_800E1D58_Struct.unk58, which the weights pass fills a halfword or a byte at a time. */
+typedef union {
+    /** 0x00 */ u32 word;
+    struct {
+        /** 0x00 */ u16 lo;
+        /** 0x02 */ u16 hi;
+    } half;
+    /** 0x00 */ u8 byte[4];
+} func_800C02D8_weight;
 
 typedef union {
     SVECTOR sv;
@@ -48,7 +105,7 @@ typedef union {
 #define FUNC_800BFBFC_SCRATCH_UNK6_FLAG_100 0x100
 
 // These are private, but gcc warns about a static prototype while the body is still asm.
-u8 *func_800C02D8(func_800C0CA4_arg1 *arg0, s32 arg1, s32 arg2, s32 arg3);
+u8 *func_800C02D8(void *arg0, s32 arg1, s32 arg2, s32 arg3);
 u8 *func_800C0CA4(s32 arg0, func_800C0CA4_arg1 *arg1, u8 *arg2);
 u8 *func_800C0D00(s32 arg0, s32 arg1, u8 *arg2);
 u8 *func_800C1718(s32 arg0, s32 arg1, u8 *arg2);
@@ -193,7 +250,158 @@ void func_800C0224(s32 arg0, VECTOR *arg1, s32 arg2) {
         break;
     }
 }
+#ifdef NON_MATCHING
+u8 *func_800C02D8(void *arg0, s32 arg1, s32 arg2, s32 arg3) {
+    func_800C0CA4_arg1 *header;
+    func_800C02D8_record rec;
+    func_800C02D8_record *recs;
+    u16 *src;
+    u32 *end;
+    u32 packed;
+    u16 value;
+    u16 second;
+    s32 sum;
+    s32 weighted;
+    s32 words;
+    s32 halves;
+    s32 count;
+    s32 points;
+    s32 records;
+    s32 slot;
+    u16 triCount;
+    u16 quadCount;
+    s32 i;
+    s32 j;
+    s32 k;
+
+    if (arg1 == FUNC_800C02D8_MODE_WEIGHTS) {
+        src = arg0;
+        words = 0;
+        halves = 0;
+        for (i = 0; i < D_800E1D58[arg3]->unk52; i++) {
+            count = *src++;
+            points = *src++;
+            D_800E1D58[arg3]->unk54[halves++] = count;
+            D_800E1D58[arg3]->unk54[halves++] = points + 1;
+            for (j = 0; j < count; j++) {
+                ((func_800C02D8_weight *)D_800E1D58[arg3]->unk58)[words].half.lo = *src++;
+                second = *src++;
+                ((func_800C02D8_weight *)D_800E1D58[arg3]->unk58)[words].half.hi = -*src++;
+                ((func_800C02D8_weight *)D_800E1D58[arg3]->unk58)[words + 1].half.lo = second;
+                words += 2;
+                for (k = 0; k < points; k++) {
+                    value = *src++;
+                    ((func_800C02D8_weight *)D_800E1D58[arg3]->unk58)[words].byte[3] = (value >> 10) & 0x3;
+                    ((func_800C02D8_weight *)D_800E1D58[arg3]->unk58)[words].byte[0] = value >> 2;
+                    value = *src++;
+                    ((func_800C02D8_weight *)D_800E1D58[arg3]->unk58)[words].byte[3] |= (value >> 8) & 0xC;
+                    ((func_800C02D8_weight *)D_800E1D58[arg3]->unk58)[words].byte[1] = value >> 2;
+                    value = *src++;
+                    ((func_800C02D8_weight *)D_800E1D58[arg3]->unk58)[words].byte[3] |= (value >> 6) & 0x30;
+                    ((func_800C02D8_weight *)D_800E1D58[arg3]->unk58)[words].byte[2] = value >> 2;
+                    words++;
+                }
+            }
+        }
+        return (u8 *)&D_800E1D58[arg3]->unk58[words];
+    }
+    if (arg1 != FUNC_800C02D8_MODE_MODEL) {
+        /**
+         * The original returns whatever the caller left in $s3, which it never sets on this path
+         * (docs/port-requests.md R14). Its only caller, func_800C0CA4, passes
+         * FUNC_800C02D8_MODE_MODEL, which calls it again only with FUNC_800C02D8_MODE_WEIGHTS.
+         */
+        return NULL;
+    }
+    header = arg0;
+    D_800E1D58[arg3]->unk24 = header->unk10;
+    D_800E1D58[arg3]->unk28 = header->unk14;
+    D_800E1D58[arg3]->unk2C = header->unk0;
+    D_800E1D58[arg3]->unk30 = header->unk18;
+    D_800E1D58[arg3]->unk34 = header->unk1A;
+    D_800E1D58[arg3]->unk38 = header->unk1C;
+    D_800E1D58[arg3]->unk3C = header->unk1E;
+    D_800C5DB0 = header->unk4;
+    D_800C5DB4 = header->unk8;
+    records = header->unkC;
+    D_800E1D58[arg3]->unk0 = (LookupTargetUnk4 *)(D_800E1D58[arg3] + 1);
+    D_800E1D58[arg3]->unk4 = (D_800E1D58_Struct_unk4 *)&D_800E1D58[arg3]->unk0[header->unk0 + 1];
+    D_800E1D58[arg3]->unk8 = (D_800E1D58_Struct_unk8 *)&D_800E1D58[arg3]->unk4[D_800E1D58[arg3]->unk30];
+    D_800E1D58[arg3]->unkC = (D_800E1D58_Struct_unkC *)&D_800E1D58[arg3]->unk8[D_800E1D58[arg3]->unk34];
+    D_800E1D58[arg3]->unk10 = (D_800E1D58_Struct_unk10 *)&D_800E1D58[arg3]->unkC[D_800E1D58[arg3]->unk38];
+    D_800E1D58[arg3]->unk14 = (SVECTOR *)&D_800E1D58[arg3]->unk10[D_800E1D58[arg3]->unk3C];
+    D_800E1D58[arg3]->unk18 = &D_800E1D58[arg3]->unk14[header->unk8];
+    D_800E1D58[arg3]->unk1C = (D_800E1D58_Struct_unk1C *)&D_800E1D58[arg3]->unk18[header->unk4];
+    D_800E1D58[arg3]->unk20 = (D_800E1D58_Struct_unk20 *)&D_800E1D58[arg3]->unk1C[header->unk10];
+    FastMemCpy((u8 *)&D_800E1D58[arg3]->unk0[1], (u8 *)header + header->unk20, D_800E1D58[arg3]->unk2C * sizeof(LookupTargetUnk4));
+    FastMemCpy((u8 *)D_800E1D58[arg3]->unk18, (u8 *)header + header->unk24, D_800C5DB0 * sizeof(SVECTOR));
+    FastMemCpy((u8 *)D_800E1D58[arg3]->unk14, (u8 *)header + header->unk28, header->unk8);
+    FastMemCpy((u8 *)D_800E1D58[arg3]->unk1C, (u8 *)header + header->unk30, D_800E1D58[arg3]->unk24 * sizeof(D_800E1D58_Struct_unk1C));
+    FastMemCpy((u8 *)D_800E1D58[arg3]->unk20, (u8 *)header + header->unk34, D_800E1D58[arg3]->unk28 * sizeof(D_800E1D58_Struct_unk20));
+    packed = header->unk3C;
+    D_800E1D58[arg3]->unk5C = packed;
+    D_800E1D58[arg3]->unk5D = packed >> 8;
+    D_800E1D58[arg3]->unk5E = packed >> 16;
+    src = header->unk38.halves;
+    D_800E1D58[arg3]->unk52 = *src;
+    D_800E1D58[arg3]->unk54 = (u16 *)&D_800E1D58[arg3]->unk20[header->unk14];
+    D_800E1D58[arg3]->unk58 = (u32 *)&D_800E1D58[arg3]->unk54[D_800E1D58[arg3]->unk52 * 2];
+    func_800C02D8(src + 1, FUNC_800C02D8_MODE_WEIGHTS, 0, arg3);
+    sum = 0;
+    weighted = 0;
+    for (i = 0; i < D_800E1D58[arg3]->unk52; i++) {
+        sum += D_800E1D58[arg3]->unk54[i * 2];
+        weighted += D_800E1D58[arg3]->unk54[i * 2] * D_800E1D58[arg3]->unk54[i * 2 + 1];
+    }
+    end = &D_800E1D58[arg3]->unk58[weighted + sum];
+    D_800E1D58[arg3]->unk44 = (u8 *)end;
+    end += FUNC_800C02D8_UNK44_WORDS;
+    triCount = 0;
+    quadCount = 0;
+    recs = (func_800C02D8_record *)((u8 *)header + header->unk2C);
+    for (i = 0; i < records; i++) {
+        rec = recs[i];
+        if (rec.unk0 == FUNC_800C02D8_RECORD_TRI) {
+            slot = triCount;
+            D_800E1D58[arg3]->unkC[slot].unk0 = rec.unkC;
+            D_800E1D58[arg3]->unkC[slot].unk2 = rec.unkE;
+            D_800E1D58[arg3]->unkC[slot].unk4 = rec.unk10;
+            D_800E1D58[arg3]->unkC[slot].unk6 = rec.unk2C + D_800E1BD0[rec.unk36];
+            D_800E1D58[arg3]->unkC[slot].unk8 = rec.unk2E + D_800E1BD0[rec.unk36];
+            D_800E1D58[arg3]->unkC[slot].unkA = rec.unk30 + D_800E1BD0[rec.unk36];
+            D_800E1D58[arg3]->unkC[slot].unkC = D_800DD980[arg2][rec.unk36];
+            D_800E1D58[arg3]->unkC[slot].unkE = D_800E1BD8[arg2][rec.unk36];
+            D_800E1D58[arg3]->unkC[slot].unk10.r = FUNC_800C02D8_GREY;
+            D_800E1D58[arg3]->unkC[slot].unk10.g = FUNC_800C02D8_GREY;
+            D_800E1D58[arg3]->unkC[slot].unk10.b = FUNC_800C02D8_GREY;
+            D_800E1D58[arg3]->unkC[slot].unk10.cd = rec.unk1D;
+            triCount++;
+            D_800E1D58[arg3]->unkC[slot].unk14 = rec.unk8;
+        } else if (rec.unk0 == FUNC_800C02D8_RECORD_QUAD) {
+            slot = quadCount;
+            D_800E1D58[arg3]->unk10[slot].unk0 = rec.unkC;
+            D_800E1D58[arg3]->unk10[slot].unk2 = rec.unkE;
+            D_800E1D58[arg3]->unk10[slot].unk4 = rec.unk10;
+            D_800E1D58[arg3]->unk10[slot].unk6 = rec.unk12;
+            D_800E1D58[arg3]->unk10[slot].unk8 = rec.unk2C + D_800E1BD0[rec.unk36];
+            D_800E1D58[arg3]->unk10[slot].unkA = rec.unk2E + D_800E1BD0[rec.unk36];
+            D_800E1D58[arg3]->unk10[slot].unkC = rec.unk30 + D_800E1BD0[rec.unk36];
+            D_800E1D58[arg3]->unk10[slot].unkE = rec.unk32 + D_800E1BD0[rec.unk36];
+            D_800E1D58[arg3]->unk10[slot].unk10 = D_800DD980[arg2][rec.unk36];
+            D_800E1D58[arg3]->unk10[slot].unk12 = D_800E1BD8[arg2][rec.unk36];
+            D_800E1D58[arg3]->unk10[slot].unk14.r = FUNC_800C02D8_GREY;
+            D_800E1D58[arg3]->unk10[slot].unk14.g = FUNC_800C02D8_GREY;
+            D_800E1D58[arg3]->unk10[slot].unk14.b = FUNC_800C02D8_GREY;
+            D_800E1D58[arg3]->unk10[slot].unk14.cd = rec.unk1D;
+            quadCount++;
+            D_800E1D58[arg3]->unk10[slot].unk18 = rec.unk8;
+        }
+    }
+    return (u8 *)end;
+}
+#else
 INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object11", func_800C02D8);
+#endif
 u8 *func_800C0CA4(s32 arg0, func_800C0CA4_arg1 *arg1, u8 *arg2) {
     D_800E1D58_Struct *obj;
 

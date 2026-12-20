@@ -213,7 +213,7 @@ Until then: the port is built with `-fno-aggressive-loop-optimizations` (`port/M
 flexible array member (`entries[]`) would make the flag unnecessary if the PS1 compiler takes it;
 otherwise a `VAR_ARRAY` macro that is `1` for the PS1 and empty for the port would do.
 
-## R14. Battle functions that use a value the original never set
+## R14. Functions that use a value the original never set
 
 These match, so the original does the same, and a native build of the C is free to do something
 else. Each site has a comment saying so:
@@ -225,9 +225,17 @@ else. Each site has a comment saying so:
 | `func_800C8E54` | `src/battle/bc_object15.c` | `slot` and `vec`, stored in the new entry when `unkE` is not 1 to 4 |
 | `func_800B8564` | `src/battle/bc_object10.c` | returns the address of `unk8` in a NULL entry when the list is full (after `SystemError`) |
 | `func_800D15B4` | `src/battle/bc_object17.c` | returns the address of `unk8` in a NULL entry when the list is full |
+| `func_800C02D8` | `src/world/we_object11.c` | the return value, the caller's `$s3`, when the mode argument is neither 0x11 nor 0x12 |
 
 The last two are marked `PSX_NULLABLE`. On the PS1 the first three read whatever the register or
 stack slot held.
+
+`func_800C02D8` is a world function and a guarded NON_MATCHING block, unlike the rest. Its only
+caller, `func_800C0CA4`, passes 0x11, and the 0x11 pass calls it again only with 0x12, so the
+game never takes the unset path. Its C returns NULL there, as its comment says, and
+`config/portability/equiv.txt` acknowledges the leftover return (`undefined-return=s3`). If the
+value ever turns out to matter, task C8's RAM comparison is the place to see it, as it was for
+R22.
 
 Until then: the port builds them as they are. It should give the first three a defined value (0
 and NULL) under its own guard if a trace ever shows the unset path taken, and treat the small
@@ -429,12 +437,18 @@ things differ:
 - In memory, only each POLY_G3's `pad1` and `pad2` bytes, which take the code byte that DPCT
   copies from RGBC. The GPU ignores them. The primitive's own code byte is set afterwards and
   is the same.
-- RGBC itself is left holding the third colour after the function. A later GTE colour or
-  lighting command that reads RGBC without loading it first (NCS, NCT, NCCS, NCCT, CC, CDP,
-  or DPCS, which fades RGBC itself) would see a different value.
+- RGBC itself is left holding the third colour after the function. A later GTE command that
+  reads RGBC as a value without loading it first (NCCS, NCCT, NCDS, NCDT, CC, CDP, DPCS or
+  DCPL) would see a different value.
 
 `config/portability/equiv.txt` leaves register 6 out of `equiv.py`'s comparison for this
-function only (`gte-ignore=6`). Every other check still runs.
+function only (`gte-ignore=6`). Every other check still runs, and `equiv.py` refuses the option
+if the original itself writes RGBC or runs one of those commands.
+
+A decision review scanned for code that could see the difference. In battle, only
+`func_800DCC08` runs a command that reads RGBC without loading register 6 first. The SDK's
+`Intpl`, `NormalColor` and `NormalColor3` do too, but nothing calls them. The effect overlays
+that aren't split yet and the stage overlays weren't scanned.
 
 The symptom to look for: objects in battle that are lit or coloured wrongly after this
 function runs, in the port and not on the PS1. If that happens, there are two ways out: a

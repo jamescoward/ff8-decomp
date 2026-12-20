@@ -264,14 +264,15 @@
   "updated": "2026-12-18"
  },
  "asm/ovl/world/nonmatchings/we_object11/func_800C02D8": {
-  "attempts": 1,
+  "attempts": 2,
   "best_diff": 232,
   "model": "opus",
   "notes": [
-   "for a person: blocked in round 2: equiv.py cannot pass without a person's change: for arg1 other than 0x11/0x12 the asm returns the caller's $s3 (undefined behaviour, the only caller passes 0x11 and the 0x11 path calls itself with 0x12), and random args never reach the 0x11/0x12 paths (equiv.py presets only globals), so it is weak even without the $v0 difference; this needs an entry in config/portability/equiv.txt or argument seeding in equiv.py, both outside what I may touch. A match is far off: 232 instructions differ, frame 0xD0 vs 0x70 (about 0x48 bytes of stack the asm never touches), plus register choice and the order of the D_800C5DB0 stores and the 0x12 loop's induction variables."
+   "for a person: blocked in round 2: equiv.py cannot pass without a person's change: for arg1 other than 0x11/0x12 the asm returns the caller's $s3 (undefined behaviour, the only caller passes 0x11 and the 0x11 path calls itself with 0x12), and random args never reach the 0x11/0x12 paths (equiv.py presets only globals), so it is weak even without the $v0 difference; this needs an entry in config/portability/equiv.txt or argument seeding in equiv.py, both outside what I may touch. A match is far off: 232 instructions differ, frame 0xD0 vs 0x70 (about 0x48 bytes of stack the asm never touches), plus register choice and the order of the D_800C5DB0 stores and the 0x12 loop's induction variables.",
+   "In src as a guarded NON_MATCHING block. equiv.py agrees in every trial (weak: the triangle and quad records need exact type words random data never has) with call-site argument seeding, arg3=0..63 and undefined-return=s3 on its equiv.txt line. tools/emu/nonmatching.py on balamb_gate_battle: same screenshots, 1 call."
   ],
-  "status": "skipped",
-  "updated": "2026-12-18"
+  "status": "nonmatching",
+  "updated": "2026-12-20"
  },
  "asm/ovl/world/nonmatchings/we_object11/func_800C0CA4": {
   "attempts": 2,
