@@ -3,6 +3,7 @@
  * @brief Triple
  */
 #include "common.h"
+#include "effect.h"
 #include "effect/effect_021.h"
 
 INCLUDE_ASM("asm/ovl/effect_021/nonmatchings/effect_021", func_801A0000);
@@ -26,7 +27,23 @@ void func_801A037C(MATRIX *m) {
     m->t[2] = 0;
 }
 
-INCLUDE_ASM("asm/ovl/effect_021/nonmatchings/effect_021", func_801A03B4);
+void func_801A03B4(MATRIX *m, s32 angle) {
+    EffectRotScratch *rot = func_800B3698(sizeof(EffectRotScratch));
+
+    rot->sin = rsin(angle);
+    rot->cos = rsin((angle + 0x400) & 0xFFF);
+    rot->m.m[0][0] = ONE;
+    rot->m.m[0][1] = 0;
+    rot->m.m[0][2] = 0;
+    rot->m.m[1][0] = 0;
+    rot->m.m[1][1] = rot->cos;
+    rot->m.m[1][2] = -rot->sin;
+    rot->m.m[2][0] = 0;
+    rot->m.m[2][1] = rot->sin;
+    rot->m.m[2][2] = rot->cos;
+    gte_MulMatrix0(m, &rot->m, m);
+    func_800B36B8(sizeof(EffectRotScratch));
+}
 
 INCLUDE_ASM("asm/ovl/effect_021/nonmatchings/effect_021", func_801A0544);
 
