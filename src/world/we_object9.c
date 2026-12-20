@@ -39,7 +39,7 @@
 #define FUNC_800BA870_DEPTH_LIMIT 0x2000
 
 #define FUNC_800BAC84_Y_OFFSET 200
-#define FUNC_800BAC84_TIP_Y_OFFSET 0x200
+#define FUNC_800BAC84_TIP_Y_OFFSET 512
 
 /**
  * The second projection in func_800BA870 loads three vectors starting at unk0[3], so its
