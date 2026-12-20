@@ -98,13 +98,18 @@ typedef struct {
     /** 0x24 */ u16 unk24;
     /** 0x26 */ s16 unk26;
     /** 0x28 */ u8 pad28[2];
-    /** 0x2A */ u16 unk2A;
-    /** 0x2C */ u16 unk2C;
+    /** 0x2A */ s16 unk2A;
+    /** 0x2C */ s16 unk2C;
     /** 0x2E */ u8 unk2E;
     /** 0x2F */ u8 unk2F;
     /** 0x30 */ u8 unk30;
     /** 0x31 */ u8 unk31;
-    /** 0x32 */ u8 pad32[6];
+    /** 0x32 */ u8 unk32;
+    /** 0x33 */ u8 unk33;
+    /** 0x34 */ u8 unk34;
+    /** 0x35 */ u8 unk35;
+    /** 0x36 */ u8 unk36;
+    /** 0x37 */ u8 unk37;
     /** 0x38 */ u8 unk38[3];
     /** 0x3B */ u8 unk3B[8];
     /** 0x43 */ u8 unk43;
@@ -117,8 +122,8 @@ static void func_801E5F94(func_801E7584_arg0 *arg0, s32 arg1, s32 arg2);
 static void *func_801E7318(func_801E7584_arg0 *arg0, void *arg1, void *arg2);
 static void *func_801E6898(func_801E7584_arg0 *arg0, void *arg1, void *arg2, s32 arg3, s32 arg4);
 static void *func_801E6948(func_801E7584_arg0 *arg0, void *arg1, void *arg2, s32 arg3, s32 arg4);
-static void *func_801E88B4(func_801E7584_arg0 *arg0, void *arg1, void *arg2, s32 arg3, s32 arg4);
-static void *func_801E8964(func_801E7584_arg0 *arg0, void *arg1, void *arg2, s32 arg3, s32 arg4);
+static void *func_801E88B4(func_801E8BF4_arg0 *arg0, void *arg1, void *arg2, s32 arg3, s32 arg4);
+static void *func_801E8964(func_801E8BF4_arg0 *arg0, void *arg1, void *arg2, s32 arg3, s32 arg4);
 static void *func_801E69F4(func_801E7584_arg0 *arg0, void *arg1, void *arg2, s32 arg3, s32 arg4, s32 arg5);
 static void *func_801E6C68(func_801E7584_arg0 *arg0, void *arg1, void *arg2, s32 arg3, s32 arg4);
 static void *func_801E8A10(func_801E8BF4_arg0 *arg0, void *arg1, void *arg2, s32 arg3, s32 arg4, s32 arg5);
@@ -131,6 +136,7 @@ s32 func_801E59AC(func_801E7584_arg0 *arg0);
 s32 func_801E5A08(func_801E7584_arg0 *arg0, s32 arg1, s32 arg2);
 void func_801E5E0C(func_801E7584_arg0 *arg0);
 void func_801E7B9C(func_801E8BF4_arg0 *arg0);
+void *func_801E8E00(func_801E8BF4_arg0 *arg0, void *arg1, void *arg2, s32 arg3, s32 arg4);
 void *func_801E90D0(func_801E8BF4_arg0 *arg0, void *arg1, void *arg2);
 
 void func_801E5800(func_801E7584_arg0 *arg0, s32 arg1) {
@@ -1157,11 +1163,11 @@ void func_801E7990(s32 a0, u8 *a1) {
  * @param a3 Secondary attribute index.
  * @return Attribute byte value.
  */
-s32 func_801E79F8(u8 *a0, s32 a1, s32 a2, s32 a3) {
+s32 func_801E79F8(func_801E8BF4_arg0 *a0, s32 a1, s32 a2, s32 a3) {
     if (a1 == 0) {
-        return *(u8 *)((s32)a0 + a3 + 0x3B);
+        return a0->unk3B[a3];
     }
-    return *(u8 *)((s32)a0 + a2 + 0x38);
+    return a0->unk38[a2];
 }
 
 /**
@@ -1172,13 +1178,13 @@ s32 func_801E79F8(u8 *a0, s32 a1, s32 a2, s32 a3) {
  *
  * @param a0 Party context pointer.
  */
-s32 func_801E7A1C(u8 *a0) {
+s32 func_801E7A1C(func_801E8BF4_arg0 *a0) {
     s32 ret;
 
-    if (a0[0x43] == 3) {
-        ret = func_801E79F8(a0, a0[0x33], a0[0x37], a0[0x36]);
+    if (a0->unk43 == 3) {
+        ret = func_801E79F8(a0, a0->unk33, a0->unk37, a0->unk36);
     } else {
-        ret = func_801E79F8(a0, a0[0x32], a0[0x35], a0[0x34]);
+        ret = func_801E79F8(a0, a0->unk32, a0->unk35, a0->unk34);
     }
     return ret;
 }
@@ -1197,12 +1203,12 @@ static ST_D_801FAB98 D_801E9538[] = {
     {0, 0},
 };
 
-static void *func_801E88B4(func_801E7584_arg0 *arg0, void *arg1, void *arg2, s32 arg3, s32 arg4) {
+static void *func_801E88B4(func_801E8BF4_arg0 *arg0, void *arg1, void *arg2, s32 arg3, s32 arg4) {
     MenuDisplayConfig *cfg = &g_menuDisplayCfg;
     u8 member;
     void *prim;
 
-    member = arg0->unk44[0];
+    member = arg0->unk44;
     arg3 += 24;
     arg4 += 10;
     prim = func_801F5A38(arg1, arg2, arg3 + 26, arg4 + 6, 4, D_801E9530, member);
@@ -1215,7 +1221,7 @@ static void *func_801E88B4(func_801E7584_arg0 *arg0, void *arg1, void *arg2, s32
     return DrawMenuWindow(arg1, prim, 0x1000, g_menuTint[MENU_TINT_NORMAL]);
 }
 
-static void *func_801E8964(func_801E7584_arg0 *arg0, void *arg1, void *arg2, s32 arg3, s32 arg4) {
+static void *func_801E8964(func_801E8BF4_arg0 *arg0, void *arg1, void *arg2, s32 arg3, s32 arg4) {
     MenuDisplayConfig *cfg = &g_menuDisplayCfg;
 
     arg2 = func_801F0FEC(arg1, arg2, arg3 + 40, arg4 + 38, arg0->unk20, 7);
@@ -1331,12 +1337,41 @@ INCLUDE_ASM("asm/ovl/menupty/nonmatchings/menupty", func_801E8E00);
  * @param a1 X position
  * @param a2 Y position
  */
-void *func_801E9074(s32 a0, void *a1, void *a2) {
+void *func_801E9074(func_801E8BF4_arg0 *a0, void *a1, void *a2) {
     u8 *result = func_801E5954(8);
     return func_801F4274(a1, a2, result, 0xC0, 0x6B, 0x1000);
 }
 
-INCLUDE_ASM("asm/ovl/menupty/nonmatchings/menupty", func_801E90D0);
+void *func_801E90D0(func_801E8BF4_arg0 *arg0, void *arg1, void *arg2) {
+    s32 member;
+
+    func_801F1AFC();
+    setMenuBrightness(arg0->unk26);
+    if (arg0->unk30 != 0) {
+        arg2 = func_801E9074(arg0, arg1, arg2);
+    }
+    if (arg0->unk2F != 0xFF) {
+        arg2 = func_801F6FE4(arg1, arg2, 1, 0x1000);
+    }
+    arg2 = func_801E8964(arg0, arg1, func_801E88B4(arg0, arg1, arg2, 0, 0), 0, 0);
+    setMenuBrightness(arg0->unk26 * arg0->unk2A / 4096);
+    if (arg0->unk2A != 0) {
+        arg2 = func_801E8E00(arg0, arg1, func_801E8C8C(arg0, arg1, func_801E8AEC(arg0, arg1, arg2, 0, 0), 0, 0), 0, 0);
+    }
+    if (arg0->unk2C != 0) {
+        if (arg0->unk43 == 2) {
+            member = arg0->unk38[arg0->unk31];
+        } else {
+            member = func_801E7A1C(arg0);
+        }
+        if (member != 0xFF) {
+            setMenuBrightness(arg0->unk2C * arg0->unk26 / 4096);
+            arg2 = func_801E71A0(arg1, arg2, 0, 0, member);
+        }
+    }
+    func_801F1B10();
+    return arg2;
+}
 
 /**
  * @brief Build a bitmask of party-eligible characters.
