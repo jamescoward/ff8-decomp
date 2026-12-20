@@ -996,7 +996,13 @@ void *func_801E8BF4(func_801E8BF4_arg0 *arg0, void *arg1, void *arg2, s32 arg3, 
 
 INCLUDE_ASM("asm/ovl/menupty/nonmatchings/menupty", func_801E8C8C);
 
-INCLUDE_ASM("asm/ovl/menupty/nonmatchings/menupty", func_801E8D58);
+void *func_801E8D58(s32 arg0, void *arg1, SPRT *arg2, s32 arg3, s32 arg4, u32 arg5) {
+    u8 *str = func_801F6AFC(18);
+
+    arg2 = func_801F0FEC(arg1, arg2, arg3, arg4, str, arg5);
+    arg3 += 51;
+    return drawNumberMenuTint(arg1, arg2, (arg4 << 16) | (arg3 & 0xFFFF), arg0, arg5);
+}
 
 INCLUDE_ASM("asm/ovl/menupty/nonmatchings/menupty", func_801E8E00);
 
