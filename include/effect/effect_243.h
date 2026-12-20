@@ -107,10 +107,11 @@ typedef struct {
     /** 0x9C */ s16 unk9C;
     /** 0x9E */ u8 pad9E[0x18];
     /** 0xB6 */ s16 unkB6;
-    /** 0xB8 */ u8 padB8[4];
+    /** 0xB8 */ s32 unkB8;
     /** 0xBC */ s16 *unkBC;
     /** 0xC0 */ u8 padC0[0xA];
     /** 0xCA */ s16 unkCA;
+    /** 0xCC */ s32 unkCC;
 } D_801CCF78_Struct;
 
 #define D_801CCF78_STRUCT_UNKCA_FLAG_8000 0x8000
@@ -132,6 +133,7 @@ extern RECT D_801CDBC8[D_801CDBC8_COUNT];
 extern u8 D_801CDE44;
 
 void func_801A10EC(s32 arg0);
+void func_801A1188(u8 arg0);
 void func_801A3410(void);
 
 #endif
