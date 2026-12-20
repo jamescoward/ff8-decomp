@@ -52,13 +52,13 @@ extern u16 D_80103168;
 
 #define FUNC_800DC0CC_SCRATCH_FLAG_1E_1 0x1
 #define FUNC_800DC0CC_SCRATCH_FLAG_1E_800 0x800
-#define FUNC_800DC0CC_SCRATCH_FLAG_2B_80 0x80
 #define FUNC_800DC0CC_FLAG_04_80 0x80
 #define FUNC_800DC0CC_FLAG_04_40 0x40
 #define FUNC_800DC0CC_FLAG_04_30 0x30
 #define FUNC_800DC0CC_FLAG_04_SHIFT 4
+#define FUNC_800DC0CC_FLAG_04_0 0
 #define FUNC_800DC0CC_FLAG_04_1 1
-#define FUNC_800DC0CC_FLAG_04_3 3
+#define FUNC_800DC0CC_FLAG_04_2 2
 
 #define D_80103060_FLAG_1 0x1
 #define D_80103060_FLAG_2 0x2
@@ -166,7 +166,7 @@ typedef struct {
     /** 0x04 */ u8 pad04[0x1A];
     /** 0x1E */ u16 unk1E;
     /** 0x20 */ u8 pad20[0xB];
-    /** 0x2B */ u8 unk2B;
+    /** 0x2B */ s8 unk2B;
 } func_800DC0CC_scratch;
 
 extern func_800DC334_entry D_80102F50[];
@@ -1479,92 +1479,122 @@ void func_800DC080(void) {
     } while (i < 7);
 }
 
-#ifdef NON_MATCHING
-TSPRT *func_800DC0CC(u32 *arg0, TSPRT *arg1) {
+/**
+ * The body of func_800DC0CC below, kept as a separate inline function because
+ * the match needs it. Inlined, it loads the scratchpad base again for the
+ * colour. Written inside func_800DC0CC, gcc reuses the pointer it already has.
+ */
+static inline TSPRT *func_800DC0CC_inline(u32 *arg0, TSPRT *arg1) {
+    u16 bits;
     func_800DC334_entry *buf;
-    func_800DC0CC_scratch *spad;
     D_80103248_entry *entry;
     IconTable *table;
-    IconCell *cellBase;
     IconCell *cell;
     TSPRT *p;
     TSPRT *head;
-    u32 descriptor;
-    u32 texInfo;
-    u32 metrics;
-    u32 color;
-    u32 mask;
-    u32 val;
-    u32 unk04;
+    u32 word;
     s32 tpage;
+    u32 val;
+    u32 color;
+    u16 mask;
     s32 n;
     s32 x;
     s32 y;
     s32 i;
-    s32 j;
 
-    spad = (func_800DC0CC_scratch *)getScratchAddr(0xE4);
-    if (spad->unk1E & (FUNC_800DC0CC_SCRATCH_FLAG_1E_1 | FUNC_800DC0CC_SCRATCH_FLAG_1E_800)) {
-        return arg1;
-    }
-    if (D_800EF724 & D_800EF724_FLAG_8000) {
-        return arg1;
-    }
-    if (spad->unk2B & FUNC_800DC0CC_SCRATCH_FLAG_2B_80) {
-        return arg1;
-    }
     entry = &D_80103248[D_80103238[0]];
-    color = spad->unk00;
-    mask = entry->unk02 & entry->unk0E;
+    color = ((func_800DC0CC_scratch *)getScratchAddr(0xE4))->unk00;
+    // reading unk02 into bits before masking it, instead of one expression,
+    // is needed for the match
+    bits = entry->unk02;
+    bits &= entry->unk0E;
     table = &g_iconTable;
     head = arg1;
     if (entry->unk04 & FUNC_800DC0CC_FLAG_04_80) {
         return arg1;
     }
-    unk04 = (entry->unk04 & FUNC_800DC0CC_FLAG_04_30) >> FUNC_800DC0CC_FLAG_04_SHIFT;
-    if (unk04 != FUNC_800DC0CC_FLAG_04_1 && unk04 != FUNC_800DC0CC_FLAG_04_3) {
+    switch ((entry->unk04 & FUNC_800DC0CC_FLAG_04_30) >> FUNC_800DC0CC_FLAG_04_SHIFT) {
+    case FUNC_800DC0CC_FLAG_04_0:
+        return arg1;
+    case FUNC_800DC0CC_FLAG_04_1:
+        break;
+    case FUNC_800DC0CC_FLAG_04_2:
         return arg1;
     }
-    mask &= ~entry->unk0C;
+    mask = bits & ~entry->unk0C;
     buf = func_800DA60C();
-    mask &= buf->unk1E;
+    bits = buf->unk1E & mask;
     for (i = buf->unk23; i >= 0; i = buf->unk24[i].unk02) {
         if (i >= 7) {
             break;
         }
-        if (!((mask >> i) & 1)) {
-            continue;
-        }
-        x = buf->unk00[i].half.unk00;
-        y = buf->unk00[i].half.unk02;
-        descriptor = table->descriptors[ICON_TARGET_RED];
-        n = descriptor >> 16;
-        // the descriptor's low half is a byte offset from the table base
-        cellBase = (IconCell *)((u8 *)table + (descriptor & 0xFFFF));
-        for (j = 0; j < n; j++) {
-            cell = &cellBase[j];
-            p = &head[j];
-            texInfo = cell->texInfo;
-            val = (texInfo & ICON_UVCLUT_MASK) + (getClut(ICON_CLUT_X, ICON_CLUT_Y) << 16);
-            setIconUVClut(p, val);
-            tpage = getTPage(0, (texInfo >> ICON_ABR_SHIFT) & ICON_ABR_MASK, 0, 0);
-            tpage |= getTPage(0, 0, ICON_TPAGE_X, ICON_TPAGE_Y);
-            setTSprt(p, 1, 0, tpage);
-            setIconRGBC(p, (((texInfo >> ICON_ABE_SHIFT) & SPRT_CODE_ABE) << SPRT_CODE_SHIFT) | color);
-            metrics = cell->metrics;
-            setIconWH(p, metrics & ICON_WH_MASK);
-            setXY0(p, x + (s8)(metrics >> 8), y + (s8)(metrics >> 24));
-            addPrimFast(arg0, p);
-        }
-        if (n > 0) {
-            head = &head[n];
+        p = head;
+        if ((bits >> i) & 1) {
+            /**
+             * From here on this is the same code as drawIcon in src/ui/icon.c,
+             * statement for statement. The match needs that exact form: cell
+             * copied from table before the offset is added, the countdown loop
+             * walking pointers, and word and val reused step by step. Folding
+             * any of these into the plain expressions they stand for, or
+             * counting up with an index, changes the generated code.
+             */
+            cell = (IconCell *)table;
+            x = buf->unk00[i].half.unk00;
+            y = buf->unk00[i].half.unk02;
+            word = table->descriptors[ICON_TARGET_RED];
+            n = word >> 16;
+            word &= 0xFFFF;
+            // the descriptor's low half is a byte offset from the table base
+            cell = (IconCell *)((u8 *)cell + word);
+            for (; n > 0; p++, cell++, n--) {
+                word = cell->texInfo;
+                val = word & ICON_UVCLUT_MASK;
+                val += getClut(ICON_CLUT_X, ICON_CLUT_Y) << 16;
+                setIconUVClut(p, val);
+
+                val = (word >> ICON_ABR_SHIFT) & ICON_ABR_MASK;
+                // getTPage packs the blend rate into bits 5 and 6, so the u8
+                // cast drops nothing, but the match needs it
+                val = (u8)getTPage(0, val, 0, 0);
+                tpage = val;
+                tpage |= getTPage(0, 0, ICON_TPAGE_X, ICON_TPAGE_Y);
+
+                val = word >> ICON_ABE_SHIFT;
+                val &= SPRT_CODE_ABE;
+                val <<= SPRT_CODE_SHIFT;
+                val |= color;
+                setTSprt(p, 1, 0, tpage);
+                setIconRGBC(p, val);
+
+                word = cell->metrics;
+                val = word & ICON_WH_MASK;
+                setIconWH(p, val);
+                val = (s8)(word >> 24); // signed Y offset, byte 3
+                word <<= 16;
+                word = (s8)(word >> 24); // signed X offset, byte 1
+                setXY0(p, x + word, y + val);
+                addPrimFast(arg0, p);
+            }
+            head = p;
         }
     }
     return head;
 }
-#else
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object20", func_800DC0CC);
-#endif
+
+TSPRT *func_800DC0CC(u32 *arg0, TSPRT *arg1) {
+    func_800DC0CC_scratch *spad;
+
+    spad = (func_800DC0CC_scratch *)getScratchAddr(0xE4);
+    if (!(spad->unk1E & (FUNC_800DC0CC_SCRATCH_FLAG_1E_1 | FUNC_800DC0CC_SCRATCH_FLAG_1E_800))) {
+        if (D_800EF724 & D_800EF724_FLAG_8000) {
+            return arg1;
+        }
+        if (spad->unk2B >= 0) {
+            arg1 = func_800DC0CC_inline(arg0, arg1);
+        }
+    }
+    return arg1;
+}
 
 void func_800DC334(void) {
     func_800DC334_entry *entry;
