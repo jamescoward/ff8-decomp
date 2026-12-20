@@ -13,6 +13,9 @@ on:
   schedule:
     - cron: '41 17 * * *'
   workflow_dispatch:
+  push:
+    branches:
+      - claude/nightly-integration
 
 permissions:
   contents: read
