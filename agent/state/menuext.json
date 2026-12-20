@@ -27,6 +27,16 @@
   "status": "matched",
   "updated": "2026-12-20"
  },
+ "asm/ovl/menuext/nonmatchings/menuext/func_801E76D4": {
+  "attempts": 2,
+  "best_diff": 3,
+  "model": "opus",
+  "notes": [
+   "Only the x coordinate is wrong (asm offsets 0xb0-0xb8). The target loads arg4 into v0, adds 13 and then adds windowBackgroundRect.x. gcc reassociates `rect.x + (arg4 + 13)` into `(rect.x + 13) + arg4`, so one instruction moves. Putting arg4 + 13 in a temporary or another local stops the reassociation, but then arg3 and the g_menuDisplayCfg %hi pointer swap s0/s1 (22 diffs) or the loads come out in another order (9-35 diffs). Changing the declaration order, the statement order, `+=` forms and writing into arg4 didn't help. Packing the final call's coordinate through a local, `x1 = x2 + 0x91`, fixed the scheduling at the end of the function."
+  ],
+  "status": "stuck",
+  "updated": "2026-12-20"
+ },
  "asm/ovl/menuext/nonmatchings/menuext/func_801E7858": {
   "attempts": 1,
   "best_diff": 21,
@@ -45,6 +55,16 @@
    "Configures g_menuDisplayCfg for an extension menu panel using fields from the context, optionally draws page number and scroll arrows through func_801F5EFC and func_801F5F60 when the page count is at least 2, then invokes func_801EFBB4 with one of two row callbacks depending on the context type."
   ],
   "status": "matched",
+  "updated": "2026-12-20"
+ },
+ "asm/ovl/menuext/nonmatchings/menuext/func_801E7B00": {
+  "attempts": 1,
+  "best_diff": 12,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "The C is 12 instructions off: the global allocator assigns arg1 to s1 and textX to s2, while the target has textX in s1 and arg1 in s2. Tried statement reorderings, temporaries, block scoping, declaration order, type changes and redundant assignments; none changed the allocator priority ordering without disturbing other registers or instruction scheduling."
+  ],
+  "status": "stuck",
   "updated": "2026-12-20"
  },
  "asm/ovl/menuext/nonmatchings/menuext/func_801E7C9C": {
@@ -66,6 +86,16 @@
   ],
   "status": "matched",
   "updated": "2026-12-17"
+ },
+ "asm/ovl/menuext/nonmatchings/menuext/func_801E8058": {
+  "attempts": 1,
+  "best_diff": 6,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "All register assignments and body instructions match, but the three-instruction address calculation for `&g_gameState.chars[arg4]` (`lui/lw/addiu`) is scheduled before the prologue saves/copies of s0 and s1 instead of after them. Tried declaration and initialization orders, separate assignments, expression forms, added temporaries, type changes, and register qualifiers; these either kept the group early or swapped the s0/s4 assignments."
+  ],
+  "status": "stuck",
+  "updated": "2026-12-20"
  },
  "asm/ovl/menuext/nonmatchings/menuext/func_801E81C8": {
   "attempts": 1,
