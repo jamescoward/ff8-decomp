@@ -43,6 +43,7 @@ s32 func_801E6DD0(s32 charIdx, s32 spellId, s32 targetMask);
 s32 func_801E6B8C(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 u8 *func_801E6F54(s32 arg0, s32 arg1, s32 arg2);
 static void *func_801EB0F4(MagicMenuCtx *ctx, void *ot, void *prim, s32 x, s32 y);
+static void *func_801EB454(MagicMenuCtx *ctx, void *ot, void *prim, s32 x, s32 y, MenuRowCallback arg5);
 void *func_801EBF08(MagicMenuCtx *ctx, void *ot, void *prim); // gcc warns about a static prototype while the function is still INCLUDE_ASM
 
 /**
@@ -3142,7 +3143,55 @@ void *func_801EB2D4(void *ot, void *prim, s32 arg2, s32 arg3, s32 arg4) {
     return prim;
 }
 
-INCLUDE_ASM("asm/ovl/menumgc/nonmatchings/menumgc", func_801EB454);
+static void *func_801EB454(MagicMenuCtx *ctx, void *ot, void *prim, s32 x, s32 y, MenuRowCallback arg5) {
+    MenuDisplayConfig *cfg = &g_menuDisplayCfg;
+    s16 slide;
+    s32 offset;
+    s32 xPos;
+    s32 yPos;
+    CharacterData *chr;
+    CharMenuInfo *info;
+
+    slide = ctx->slideOffset;
+    offset = slide;
+    offset = g_menuEasingTable[(offset < 0 ? -offset : offset) / 64];
+    if (slide < 0) {
+        offset = -offset;
+    }
+    xPos = x;
+    yPos = y;
+    if (offset != 0) {
+        info = &g_charMenuInfo[ctx->prevCharIdx];
+        chr = &g_gameState.chars[ctx->prevCharIdx];
+        offset = offset * 384 / ONE;
+        xPos += offset;
+        if (slide > 0) {
+            xPos -= 384;
+        } else {
+            xPos += 384;
+        }
+        // The match needs cfg set again here.
+        cfg = &g_menuDisplayCfg;
+        cfg->pageStart = ctx->upperPage;
+        cfg->pageEnd = ctx->upperPrevPage;
+        cfg->scrollOffset = ctx->upperPageSlide;
+        cfg->dataPtr = 0;
+        cfg->unk1E[0] = ctx->prevCharIdx;
+        prim = func_801F739C(ot, prim, xPos + 200, yPos + 56, ctx->prevCharIdx, arg5);
+        prim = func_801F64A4(ot, prim, xPos, yPos, chr, info, 1);
+        xPos = x + offset;
+        yPos = y;
+    }
+    info = &g_charMenuInfo[ctx->charIdx];
+    chr = &g_gameState.chars[ctx->charIdx];
+    cfg->pageStart = ctx->upperPage;
+    cfg->pageEnd = ctx->upperPrevPage;
+    cfg->scrollOffset = ctx->upperPageSlide;
+    cfg->dataPtr = 0;
+    cfg->unk1E[0] = ctx->charIdx;
+    prim = func_801F739C(ot, prim, xPos + 200, yPos + 56, ctx->charIdx, arg5);
+    return func_801F64A4(ot, prim, xPos, yPos, chr, info, 1);
+}
 
 void *func_801EB6A4(void *ot, void *prim, s32 arg2, s32 arg3, s32 arg4) {
     s32 magicId;
