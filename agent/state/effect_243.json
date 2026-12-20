@@ -69,6 +69,16 @@
   "status": "matched",
   "updated": "2026-12-16"
  },
+ "asm/ovl/effect_243/nonmatchings/effect_243/func_801A10EC": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "It scans the byte array D_801CD008 until it finds the 0xFF terminator or an entry whose low 7 bits match arg0, then shifts all following entries down by one slot through the terminator, removing the matching entry. It is called from the effect script handlers with D_801CCF60->unk42."
+  ],
+  "status": "matched",
+  "updated": "2026-12-20"
+ },
  "asm/ovl/effect_243/nonmatchings/effect_243/func_801A114C": {
   "attempts": 1,
   "best_diff": 0,
@@ -421,6 +431,16 @@
   "status": "matched",
   "updated": "2026-12-16"
  },
+ "asm/ovl/effect_243/nonmatchings/effect_243/func_801AADFC": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Calls func_801A17B8 with the second s16 of the D_801CCF7C script stream, sets D_801CCF78->unk1E to 1, and advances D_801CCF7C by two s16 entries."
+  ],
+  "status": "matched",
+  "updated": "2026-12-20"
+ },
  "asm/ovl/effect_243/nonmatchings/effect_243/func_801AAE50": {
   "attempts": 1,
   "best_diff": 0,
@@ -561,6 +581,16 @@
   "status": "matched",
   "updated": "2026-12-16"
  },
+ "asm/ovl/effect_243/nonmatchings/effect_243/func_801ACE48": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Clears a field in the D_801CCF78 struct, masks another field with 0x02FFFFFF, looks up a value using the halfword at D_801CCF7C[1], stores the result, sets the state through func_801A1188(1), and advances D_801CCF7C by two entries."
+  ],
+  "status": "matched",
+  "updated": "2026-12-20"
+ },
  "asm/ovl/effect_243/nonmatchings/effect_243/func_801ACEC4": {
   "attempts": 1,
   "best_diff": 0,
@@ -581,6 +611,16 @@
   "status": "matched",
   "updated": "2026-12-16"
  },
+ "asm/ovl/effect_243/nonmatchings/effect_243/func_801AD094": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Reads D_801CCF7C[1], stores it at offset 0xB8 of D_801CCF78, calls func_801A1188 with 2, sets offset 0x1C of D_801CCF78 to 2 and offset 0xCC to 0x40000000, then advances D_801CCF7C by two entries."
+  ],
+  "status": "matched",
+  "updated": "2026-12-20"
+ },
  "asm/ovl/effect_243/nonmatchings/effect_243/func_801AD0FC": {
   "attempts": 1,
   "best_diff": 0,
@@ -600,6 +640,15 @@
   ],
   "status": "stuck",
   "updated": "2026-12-15"
+ },
+ "asm/ovl/effect_243/nonmatchings/effect_243/func_801AD464": {
+  "attempts": 1,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "out of time before round 3"
+  ],
+  "status": "stuck",
+  "updated": "2026-12-20"
  },
  "asm/ovl/effect_243/nonmatchings/effect_243/func_801AD690": {
   "attempts": 1,
