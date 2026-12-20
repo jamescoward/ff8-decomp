@@ -316,7 +316,11 @@ the previous nightly run. The same results are in the `nightly-results` artifact
 `nightly.json`, which holds counts, frames, addresses and symbol and function names, nothing
 from the game. The next night reads it to know when each check was last clean.
 
-A few things to expect when reading it. RAM in the emulator checks always differs a little,
+Below the table it lists, for each emulator fixture, the swapped functions that ran in it. A
+clean result says nothing about a function that didn't run. Of the NON_MATCHING functions in
+December 2026, the boot and the field fixtures run none, the world fixture 3 and the battle 45.
+
+A few things to expect when reading it. RAM in the emulator checks often differs a little,
 because code that isn't the original byte for byte takes a different time, and the game keeps
 clocks and counters. A function that uses its own file's data can't be swapped in on its own
 copy, so it is listed as left out and isn't covered by the emulator checks. The world and

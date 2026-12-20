@@ -244,7 +244,7 @@ def markdown(report):
             continue
         lines += ["", "**%s**: %s. %s" % (name, STATUS_MARK[c["status"]], c["suspects_note"])]
         if c.get("baseline"):
-            lines += [""] + (["- `%s` in %s (%s, %s)" % (s["function"], s["file"], s["change"], s["commit"] or "no commit")
+            lines += [""] + (["- `%s` in %s, %s; the file last changed in %s" % (s["function"], s["file"], s["change"], s["commit"] or "no commit")
                               for s in c["suspects"]] or ["- none: no NON_MATCHING block changed in that time"])
     lines += ["", "How to read this: docs/port-plan.md, \"The nightly integration check\"."]
     return "\n".join(lines) + "\n"
@@ -369,6 +369,11 @@ def main():
                 if entry["suspects"] is None:
                     entry["suspects_note"] += " (that commit isn't in this clone)"
                     entry["suspects"] = []
+                elif "ran" in detail:
+                    # A function that didn't run in the fixture can't have made the difference.
+                    entry["suspects"] = [x for x in entry["suspects"] if x["function"] in detail["ran"]]
+                    entry["suspects_note"] = entry["suspects_note"].replace(
+                        "NON_MATCHING blocks", "NON_MATCHING blocks that ran in this fixture and were", 1)
             else:
                 entry["suspects_note"] = "This is the first nightly run, so there is nothing to compare with."
                 entry["suspects"] = []
