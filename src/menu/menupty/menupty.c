@@ -72,7 +72,8 @@ typedef struct {
 } func_801E7584_arg0;
 
 typedef struct {
-    /** 0x00 */ u8 pad00[0x3B];
+    /** 0x00 */ u8 pad00[0x38];
+    /** 0x38 */ u8 unk38[3];
     /** 0x3B */ u8 unk3B[8];
 } func_801E8BF4_arg0;
 
@@ -86,6 +87,7 @@ static void *func_801E88B4(func_801E7584_arg0 *arg0, void *arg1, void *arg2, s32
 static void *func_801E8964(func_801E7584_arg0 *arg0, void *arg1, void *arg2, s32 arg3, s32 arg4);
 static void *func_801E69F4(func_801E7584_arg0 *arg0, void *arg1, void *arg2, s32 arg3, s32 arg4, s32 arg5);
 static void *func_801E6C68(func_801E7584_arg0 *arg0, void *arg1, void *arg2, s32 arg3, s32 arg4);
+static void *func_801E8A10(func_801E8BF4_arg0 *arg0, void *arg1, void *arg2, s32 arg3, s32 arg4, s32 arg5);
 // Only this file calls these. Declared static, they would warn as used but never defined while their bodies are INCLUDE_ASM.
 void func_801E5800(func_801E7584_arg0 *arg0, s32 arg1);
 s32 func_801E59AC(func_801E7584_arg0 *arg0);
@@ -1094,7 +1096,26 @@ static void *func_801E8964(func_801E7584_arg0 *arg0, void *arg1, void *arg2, s32
     return DrawMenuWindow(arg1, arg2, 0x1000, g_menuTint[MENU_TINT_NORMAL]);
 }
 
-INCLUDE_ASM("asm/ovl/menupty/nonmatchings/menupty", func_801E8A10);
+static void *func_801E8A10(func_801E8BF4_arg0 *arg0, void *arg1, void *arg2, s32 arg3, s32 arg4, s32 arg5) {
+    u8 portrait;
+    void *prim;
+    s32 x;
+    s32 y;
+
+    x = arg3 + 0x18;
+    y = arg4 + 8;
+    prim = MenuDrawPortrait(arg5 + 8, arg1, arg2, x, y, g_menuTint[MENU_TINT_NORMAL]);
+    portrait = arg0->unk38[arg5];
+    if (portrait != INVALID_ID) {
+        x = arg3 + 0x48;
+        y = arg4 + 0x15;
+        prim = drawIcon(arg1, prim, 0x43, x, y, g_menuTint[MENU_TINT_NORMAL]);
+        x = arg3 + 0x70;
+        y = arg4 + 8;
+        prim = MenuDrawPortrait(portrait, arg1, prim, x, y, g_menuTint[MENU_TINT_NORMAL]);
+    }
+    return prim;
+}
 
 INCLUDE_ASM("asm/ovl/menupty/nonmatchings/menupty", func_801E8AEC);
 
