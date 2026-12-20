@@ -196,5 +196,27 @@
   ],
   "status": "matched",
   "updated": "2026-12-19"
+ },
+ "asm/ovl/menusts/nonmatchings/menusts/func_801E5928": {
+  "attempts": 1,
+  "best_diff": 29,
+  "model": "opus",
+  "notes": [
+   "for a person: blocked in round 2: The match got to 29 differing instructions (register swaps in the bit-collect loop, scheduling of the last stores). equiv.py: 290/300 trials agree, 53 paths, 100% of the original's instructions ran, 89% in 5 or more trials. Every failing trial is \"2 memory bytes differ at 801EA2B1: orig 88, C 0\". Those are decimal values: bytes 1 and 2 of the pointer stored at D_801EA294+0x1C, 0x801E586C/0x801E58B0 in the original against 0x8060006C/0x806000B0, the same two same-file functions in equiv's copy of the C linked at 0x80600000; the low bytes agree. equiv.py translates same-file function addresses only in call arguments (`alias`, line 341), not in stored memory, so the check can't pass until a person extends that to stores or accepts this difference. I may not change tools/ or config/.",
+   "for a person: NON_MATCHING C reaches 290/300 equiv.py agreement; every failing trial differs only in the stored addresses of two same-file functions (func_801E586C/func_801E58B0 written into D_801EA294.unk1C), because equiv.py maps same-file function addresses only in call arguments, not in stored memory. equiv.py needs to translate them in stores too."
+  ],
+  "status": "skipped",
+  "updated": "2026-12-20"
+ },
+ "asm/ovl/menusts/nonmatchings/menusts/func_801E5D28": {
+  "attempts": 1,
+  "best_diff": 12,
+  "model": "opus",
+  "notes": [
+   "for a person: blocked in round 2: The match stopped at 12 differing instructions, and the C is in the guarded NON_MATCHING form with equiv.py agreeing on every trial. The only problem left is equiv.py's coverage of the original asm at its default 200 trials (66% of instructions in 5 or more trials, the floor is 80%), which no change under src/ can affect. With --trials 2000 it reports ok (80% and 83% on two seeds, every trial agreeing), so clearing it needs a person to add a config/portability/equiv.txt baseline entry or the driver to run more trials.",
+   "NON_MATCHING C agrees in every equiv.py trial, but the default 200 trials cover only 66% of the instructions in 5 or more trials; with --trials 2000 it reports ok (80%/83%). Next step: rebuild the block from the worker's C, read the paths the default trials miss against the asm, and add a config/portability/equiv.txt line with those numbers."
+  ],
+  "status": "stuck",
+  "updated": "2026-12-20"
  }
 }

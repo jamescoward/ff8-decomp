@@ -71,8 +71,8 @@
   "updated": "2026-12-17"
  },
  "asm/ovl/menupty/nonmatchings/menupty/func_801E7318": {
-  "attempts": 6,
-  "best_diff": 0,
+  "attempts": 8,
+  "best_diff": 6,
   "hint_rounds": [
    {
     "best_after": 0,
@@ -85,17 +85,24 @@
     "best_before": 0,
     "date": "2026-12-19",
     "status": "stuck"
+   },
+   {
+    "best_after": 6,
+    "best_before": 0,
+    "date": "2026-12-20",
+    "status": "stuck"
    }
   ],
-  "model": "fable",
+  "model": "deepseek-v4.1-flash",
   "notes": [
    "out of time before round 2",
    "The C covers the whole function and matches every call and store; only the instruction scheduling around offset 0x64 differs. The target moves the call result into s0 before loading arg0->unk3E and fills the branch delay slot with move a0,s1, while the compiled C loads arg0->unk3E first and sinks the s0 move into the branch delay slot; none of the source-order, type, prototype, or control-flow variants tried changed this.",
    "None; matched after adding an empty do/while(0) basic-block boundary between the second call and the unk3E condition so the call result store stays ahead of the condition load.",
-   "Matched, but only with a non-empty `do { if (arg0->unk3E != 0) {...} } while (0);` around the unk3E test; it is not the empty do/while, but it is the same loop-note effect, so the orchestrator should decide whether it is acceptable. No natural form matched: a second result local either leaves the 6-instruction difference or fixes the order and adds a `move v1,s0`, and the same block around the two unconditional calls moves a `sw zero,16(sp)` in the first call. The file now has 2 compiler warnings where it had 1 (the old \"declared static but never defined\" is gone): line 723, func_801E72BC returns the unprototyped func_801F4274 as a pointer, and line 830, func_801F179C takes a `MenuDrawCallback` typed as returning s32 while this callback returns the packet pointer. I found no way to remove either without a cast or a change outside this file."
+   "Matched, but only with a non-empty `do { if (arg0->unk3E != 0) {...} } while (0);` around the unk3E test; it is not the empty do/while, but it is the same loop-note effect, so the orchestrator should decide whether it is acceptable. No natural form matched: a second result local either leaves the 6-instruction difference or fixes the order and adds a `move v1,s0`, and the same block around the two unconditional calls moves a `sw zero,16(sp)` in the first call. The file now has 2 compiler warnings where it had 1 (the old \"declared static but never defined\" is gone): line 723, func_801E72BC returns the unprototyped func_801F4274 as a pointer, and line 830, func_801F179C takes a `MenuDrawCallback` typed as returning s32 while this callback returns the packet pointer. I found no way to remove either without a cast or a change outside this file.",
+   "out of time before round 2"
   ],
   "status": "stuck",
-  "updated": "2026-12-19"
+  "updated": "2026-12-20"
  },
  "asm/ovl/menupty/nonmatchings/menupty/func_801E7584": {
   "attempts": 2,
