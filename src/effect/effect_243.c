@@ -13,6 +13,9 @@
 
 extern u8 D_801CDE44;
 
+#define D_801CD008_END 0xFF
+#define D_801CD008_FLAG_80 0x80
+
 static void func_801A00DC(void);
 static void func_801A00F0(void);
 static void func_801A0214(void);
@@ -121,7 +124,41 @@ INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A0FB4);
 
 INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A1030);
 
-INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A10EC);
+void func_801A10EC(s32 arg0) {
+    s32 i;
+    s32 j;
+    u8 val;
+    u8 next;
+    u8 *list;
+
+    i = 0;
+    list = D_801CD008;
+    /**
+     * Written with goto because gcc moves the end marker constant out of a for or while loop,
+     * and the original loads it again on every pass. Fewer gotos change the block order.
+     */
+search:
+    val = list[i];
+    if (val == D_801CD008_END) {
+        return;
+    }
+    if ((val & ~D_801CD008_FLAG_80) == arg0) {
+        j = i + 1;
+        goto shift;
+    }
+    i++;
+    goto search;
+shift:
+    next = list[j];
+    if (next == D_801CD008_END) {
+        list[i] = next;
+        return;
+    }
+    list[i] = next;
+    i = j;
+    j++;
+    goto shift;
+}
 
 void func_801A114C(s32 arg0) {
     s32 i;
