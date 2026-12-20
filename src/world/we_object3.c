@@ -251,6 +251,25 @@ static void             placeWorldSpriteFan(WorldSprite *out, VECTOR *v, SVECTOR
 static s32              func_800A6254(WorldObject *head);
 static void             func_800A62E0(s16 val, u16 *coarse, u16 *fine);
 
+typedef struct {
+    /** 0x00 */ s16 unk0;
+    /** 0x02 */ s16 unk2[2];
+} func_800A50A0_rec;
+
+/**
+ * The original reads and writes past the inner array bounds: a group can hold
+ * more than four entries, and when no group qualifies the result is read with
+ * axis 2. Keeping the arrays in one struct keeps that memory in the same order.
+ */
+typedef struct {
+    /** 0x000 */ s32 group[2][16][4];
+    /** 0x200 */ s32 groupLen[2][16];
+    /** 0x280 */ func_800A50A0_rec rec[16];
+} func_800A50A0_frame;
+
+#define FUNC_800A50A0_NEAR 4
+#define FUNC_800A50A0_MAX_RUN 4
+
 
 /**
  * @brief Per-frame world setup: advance the frame clock, run the renderers, and
@@ -2909,7 +2928,128 @@ static void buildViewportCellList(WorldPos *cam, WorldObject *out, MATRIX *m) {
     out[-1].next = 0;
 }
 
+#ifdef NON_MATCHING
+s32 func_800A50A0(s32 *arg0) {
+    func_800A50A0_frame f;
+    s16 count;
+    WorldObject *node;
+    WorldObject *prev;
+    WorldObject *head;
+    s32 axis;
+    s32 i;
+    s32 j;
+    s32 k;
+    s32 m;
+    s32 last;
+    s32 newLast;
+    s32 tmp;
+    s16 pos;
+    s16 lo;
+    s16 hi;
+    s32 diff;
+    s32 center;
+    u8 run;
+
+    i = 0;
+    for (node = D_800D34E0; node != NULL; node = node->next) {
+        f.rec[i].unk0 = node->id;
+        f.rec[i].unk2[0] = node->key;
+        f.rec[i].unk2[1] = node->slot.row;
+        i++;
+    }
+    count = i;
+
+    for (axis = 0; axis < 2; axis++) {
+        for (i = 0; i < count; i++) {
+            f.groupLen[axis][i] = 0;
+            f.group[axis][i][f.groupLen[axis][i]] = i;
+            f.groupLen[axis][i] = 1;
+            center = f.rec[i].unk2[axis];
+            for (j = 0; j < count; j++) {
+                if (i != j) {
+                    diff = f.rec[j].unk2[axis] - center;
+                    if (diff > 0 ? diff < FUNC_800A50A0_NEAR : center - f.rec[j].unk2[axis] < FUNC_800A50A0_NEAR) {
+                        f.group[axis][i][f.groupLen[axis][i]++] = j;
+                    }
+                }
+            }
+        }
+    }
+
+    for (i = FUNC_800A50A0_MAX_RUN; i > 0; i--) {
+        for (axis = 0; axis < 2; axis++) {
+            for (j = 0; j < count; j++) {
+                if (f.groupLen[axis][j] != i) {
+                    continue;
+                }
+                run = 1;
+                lo = hi = f.rec[f.group[axis][j][0]].unk2[axis];
+                for (k = 0; k < f.groupLen[axis][j]; k++) {
+                    pos = f.rec[f.group[axis][j][k]].unk2[axis];
+                    if (pos == lo - 1) {
+                        lo = pos;
+                        run++;
+                    } else if (pos == hi + 1) {
+                        hi = pos;
+                        run++;
+                    }
+                }
+                if (run == f.groupLen[axis][j]) {
+                    goto found;
+                }
+                for (k = 0; k < f.groupLen[axis][j]; k++) {
+                    pos = f.rec[f.group[axis][j][k]].unk2[axis];
+                    if (pos < lo || hi < pos) {
+                        for (m = k; m < f.groupLen[axis][j] - 1; m++) {
+                            f.group[axis][j][m] = f.group[axis][j][m + 1];
+                        }
+                        f.groupLen[axis][j]--;
+                    }
+                }
+            }
+        }
+    }
+
+found:
+    if (f.groupLen[axis][j] != 0) {
+        for (last = f.groupLen[axis][j] - 1; last >= 0; last = newLast) {
+            newLast = -1;
+            for (i = 1; i <= last; i++) {
+                if (f.rec[f.group[axis][j][i]].unk2[axis] < f.rec[f.group[axis][j][i - 1]].unk2[axis]) {
+                    newLast = i - 1;
+                    tmp = f.group[axis][j][i - 1];
+                    f.group[axis][j][i - 1] = f.group[axis][j][i];
+                    f.group[axis][j][i] = tmp;
+                }
+            }
+        }
+        for (i = 0; i < f.groupLen[axis][j]; i++) {
+            node = D_800D34E0;
+            prev = node;
+            if (f.rec[f.group[axis][j][i]].unk0 == node->id) {
+                D_800D34E0 = node->next;
+            } else {
+                node = node->next;
+                while (f.rec[f.group[axis][j][i]].unk0 != node->id) {
+                    prev = node;
+                    node = node->next;
+                }
+                prev->next = node->next;
+            }
+            head = D_800D34E0;
+            D_800D34E0 = node;
+            // A node that was already at the head keeps its next pointer.
+            if (prev != node) {
+                node->next = head;
+            }
+        }
+    }
+    *arg0 = axis;
+    return f.groupLen[axis][j];
+}
+#else
 INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object3", func_800A50A0);
+#endif
 
 /**
  * @brief Give each pending world object its render key and grid row, taking
