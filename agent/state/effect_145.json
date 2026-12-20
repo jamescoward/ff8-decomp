@@ -1,0 +1,16 @@
+{
+ "asm/ovl/effect_145/nonmatchings/effect_145/func_801A0138": {
+  "notes": [
+   "for a person: hand-written assembly: splat marks it handwritten and it uses the trapping `sub`, which gcc never emits; it needs a hasm subsegment in config/ff8.yaml or a decision on a NON_MATCHING block"
+  ],
+  "status": "skipped",
+  "updated": "2026-12-20"
+ },
+ "asm/ovl/effect_145/nonmatchings/effect_145/func_801A119C": {
+  "notes": [
+   "for a person: hand-written assembly: splat marks it handwritten and it uses the trapping `addi`, which gcc never emits; it needs a hasm subsegment in config/ff8.yaml or a decision on a NON_MATCHING block"
+  ],
+  "status": "skipped",
+  "updated": "2026-12-20"
+ }
+}

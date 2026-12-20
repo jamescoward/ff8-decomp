@@ -1,0 +1,9 @@
+{
+ "asm/ovl/effect_066/nonmatchings/effect_066/func_801A43EC": {
+  "notes": [
+   "for a person: its jump table jtbl_801AC8B4 is outside its own .rodata; config/ff8.yaml has to give the table to the function's file first"
+  ],
+  "status": "skipped",
+  "updated": "2026-12-20"
+ }
+}

@@ -38,5 +38,26 @@
   ],
   "status": "stuck",
   "updated": "2026-12-15"
+ },
+ "asm/ovl/effect_061/nonmatchings/effect_061_E1A4/func_801AE81C": {
+  "notes": [
+   "for a person: it copies the table D_801AF1B0 to the stack like a local array initialiser, and the table lies in the `bin` effect_061_F1B0 of config/ff8.yaml: the C would put it in its file's .rodata, so the yaml has to give it there first"
+  ],
+  "status": "skipped",
+  "updated": "2026-12-20"
+ },
+ "asm/ovl/effect_061/nonmatchings/effect_061_E1A4/func_801AEA08": {
+  "notes": [
+   "for a person: it copies the table D_801AF1C4 to the stack like a local array initialiser, and the table lies in the `bin` effect_061_F1B0 of config/ff8.yaml: the C would put it in its file's .rodata, so the yaml has to give it there first"
+  ],
+  "status": "skipped",
+  "updated": "2026-12-20"
+ },
+ "asm/ovl/effect_061/nonmatchings/effect_061_E1A4/func_801AEC8C": {
+  "notes": [
+   "for a person: it copies the table D_801AF1DC to the stack like a local array initialiser, and the table lies in the `bin` effect_061_F1B0 of config/ff8.yaml: the C would put it in its file's .rodata, so the yaml has to give it there first"
+  ],
+  "status": "skipped",
+  "updated": "2026-12-20"
  }
 }

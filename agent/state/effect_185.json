@@ -1,0 +1,16 @@
+{
+ "asm/ovl/effect_185/nonmatchings/effect_185/func_80193764": {
+  "notes": [
+   "for a person: hand-written assembly: splat marks it handwritten and it uses the trapping `addi`, which gcc never emits; it needs a hasm subsegment in config/ff8.yaml or a decision on a NON_MATCHING block"
+  ],
+  "status": "skipped",
+  "updated": "2026-12-20"
+ },
+ "asm/ovl/effect_185/nonmatchings/effect_185/func_80193DF0": {
+  "notes": [
+   "for a person: its jump table jtbl_8019DAD8 is outside its own .rodata; config/ff8.yaml has to give the table to the function's file first"
+  ],
+  "status": "skipped",
+  "updated": "2026-12-20"
+ }
+}
