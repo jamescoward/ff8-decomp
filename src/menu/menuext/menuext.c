@@ -64,6 +64,7 @@ static u8 *func_801E5AF8(s32 arg0, func_801E59A0_arg1 *arg1);
 static s32 func_801E5B88(s32 arg0, func_801E59A0_arg1 *arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5);
 static void func_801E5CF8(s32 arg0, s32 arg1);
 static void func_801E5E20(ExtMenuCtx *arg0);
+static void func_801E5E88(ExtMenuCtx *arg0);
 static s32 func_801E60C4(s32 card);
 static void func_801E6114(ItemSlot *arg0, s32 arg1, s32 arg2);
 static s32 func_801E61B4(ExtMenuCtx *arg0);
@@ -290,7 +291,19 @@ static void func_801E5E20(ExtMenuCtx *arg0) {
     }
 }
 
-INCLUDE_ASM("asm/ovl/menuext/nonmatchings/menuext", func_801E5E88);
+static void func_801E5E88(ExtMenuCtx *arg0) {
+    switch (arg0->unk45) {
+    case 0:
+    case 1:
+    case 3:
+    case 4:
+        func_801E5CF8(1, arg0->unk49);
+        break;
+    case 2:
+        func_801E5D60(1, arg0->unk49);
+        break;
+    }
+}
 
 /**
  * @brief Dispatches render call based on type byte at offset 0x45
