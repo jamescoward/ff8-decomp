@@ -78,7 +78,14 @@ both versions somewhere the game never goes. They excuse no difference:
     otherwise read as random, so that indices read from them stay in range.
   - `aligned=SYM[,SYM...]`: each of these globals, while nothing has written it, holds a random
     word with its low two bits clear. For pointer globals the game always keeps aligned, so that
-    an lwl/swl pair through them doesn't merge in an uninitialised register's bytes.
+    an lwl/swl pair through them doesn't merge in an uninitialised register's bytes, and a load
+    through them doesn't fault where the game's never would. `FIRST..END` instead of a symbol
+    does the same for every word of an array of pointers, and `argN` (N from 0 to 3) for a
+    pointer argument, in every trial.
+  - `argN=V[,V...]` (N from 0 to 3): the values the function's callers really pass in argument N,
+    for a mode or kind argument whose paths random values never reach. About half the trials
+    start with one of these values in that argument; the rest keep random arguments, so the
+    paths no caller takes are still compared.
 
 Documented exceptions. These leave something out of the comparison, and are only for one-off
 cases that the line's comment explains in full, with a port request in docs/port-requests.md for
@@ -88,6 +95,13 @@ what differs on the hardware:
     end), and the model's GTE commands don't read them either, since in the model every output
     depends on every register. Every other check still runs and still fails on a difference: the
     calls, the memory written, $v0, and every other GTE register.
+  - `undefined-return=REG`: on some path the original returns a register it never sets, so $v0
+    is whatever the caller left in REG (`s3`, say). equiv.py notices this on its own: when the
+    original's $v0 at the return is the value a register held at entry (other than the argument
+    registers), it reports the trial as a difference, naming the register. With this option and
+    the same register named, it doesn't compare $v0 in those trials, and still compares
+    everything else in them (calls, memory, GTE registers); the summary counts them. The line's
+    comment says in plain words which paths these are and why the value can't reach anything.
 
 Known false positive: an index that random memory makes far out of range into a local array
 reads different locals in each version. Check a reported difference's addresses before calling
@@ -287,6 +301,15 @@ def sx16(v):
     return (v & 0xFFFF) - 0x10000 if v & 0x8000 else v & 0xFFFF
 
 
+REG_NAMES = ["zero", "at", "v0", "v1", "a0", "a1", "a2", "a3", "t0", "t1", "t2", "t3", "t4", "t5", "t6",
+             "t7", "s0", "s1", "s2", "s3", "s4", "s5", "s6", "s7", "t8", "t9", "k0", "k1", "gp", "sp",
+             "fp", "ra"]
+# Registers whose value at entry the caller left there: a return of one of these values on a
+# path that never wrote it hands the caller's leftover back. The argument registers hold real
+# arguments and $gp, $sp and $ra hold addresses, so returning those values can mean what it says.
+LEFTOVER_REGS = [i for i in range(1, 32) if i not in (4, 5, 6, 7, 28, 29, 31)]
+
+
 def s32(v):
     return v - 0x100000000 if v & 0x80000000 else v
 
@@ -317,6 +340,7 @@ class Cpu:
         self.r[29] = STACK_TOP
         self.r[31] = RA_SENTINEL
         self.r[30] = 0x5E5E0030
+        self.entry = {self.r[i]: REG_NAMES[i] for i in LEFTOVER_REGS}
         self.rhi = self.rlo = 0
         self.g = [0] * 64
         for i in range(64):
@@ -849,12 +873,19 @@ def check(src, func, binary, trials, verbose, seed=0, opts=None):
                 break
         else:
             return 0, 0, "image-data=%s..%s: not in %s's image" % (first, end, binary), []
-    aligned = set()
+    aligned, aligned_args = set(), set()
     for name in opts.get("aligned", ()):
-        if name not in syms:
-            return 0, 0, "aligned=%s: no such symbol" % name, []
-        aligned.add(syms[name])
+        if re.fullmatch(r"arg[0-3]", name):
+            aligned_args.add(int(name[3]))
+            continue
+        first, dots, end = name.partition("..")
+        if first not in syms or (dots and (end not in syms or syms[end] <= syms[first])):
+            return 0, 0, "aligned=%s: no such symbol or range" % name, []
+        aligned.update(range(syms[first], syms[end] if dots else syms[first] + 4, 4))
     images = extra + images
+    seeded_args = opts.get("args", {})
+    acknowledged = opts.get("undefined-return")
+    undefined = 0
     targets = compared_globals(images, oaddr, oaddr + osize)
     todo = [(t, False) for t in range(seed, seed + trials)]
     if targets:
@@ -872,6 +903,13 @@ def check(src, func, binary, trials, verbose, seed=0, opts=None):
             args = [mem.base_word(0x7FF00000 + 4 * i) for i in range(4)]
             for i in range(n_args, 4):
                 args[i] = 0xA0000000 + i
+            for i in aligned_args:
+                args[i] &= ~3 & MASK
+            if seeded_args:
+                h = hashlib.blake2b(struct.pack("<II", t, 0xA4C5), digest_size=8).digest()
+                if h[0] % 2:  # about half the trials start with the values callers pass
+                    for i, values in sorted(seeded_args.items()):
+                        args[i] = values[h[1 + i] % len(values)] & MASK
             lo, hi = (oaddr, oaddr + osize) if which == "orig" else (dlo, dhi)
             cpu = Cpu(mem, lo, hi, protos, names, t, args, stops if which == "draft" else (), gp, gte_ignore)
             if which == "draft":
@@ -911,7 +949,13 @@ def check(src, func, binary, trials, verbose, seed=0, opts=None):
             ks = sorted(k for k in set(wo) | set(wd) if wo.get(k) != wd.get(k))
             diffs.append("%d memory bytes differ, first at %08X: orig %s, C %s" % (
                 len(ks), ks[0], wo.get(ks[0]), wd.get(ks[0])))
-        if not is_void and co.r[2] != cd.r[2]:
+        leftover_reg = co.entry.get(co.r[2]) if not is_void else None
+        if leftover_reg is not None and leftover_reg == acknowledged:
+            undefined += 1  # the caller's leftover, as the equiv.txt line acknowledges: not compared
+        elif leftover_reg is not None:
+            diffs.append("v0: the original returns the caller's $%s, which it never set in this trial%s" % (
+                leftover_reg, "" if acknowledged is None else " (equiv.txt acknowledges $%s)" % acknowledged))
+        elif not is_void and co.r[2] != cd.r[2]:
             diffs.append("v0: orig %08X, C %08X" % (co.r[2], cd.r[2]))
         if co.gte_seen() != cd.gte_seen():
             diffs.append("the GTE registers end up different")
@@ -924,8 +968,10 @@ def check(src, func, binary, trials, verbose, seed=0, opts=None):
     ran = len(todo) - skipped
     size = max(1, osize // 4)
     solid = 100 * sum(1 for n in hits.values() if n >= SOLID_TRIALS) // size
-    msg = "%d/%d trials agree%s%s, %d paths, %d%% of the original's instructions ran, %d%% in %d or more trials" % (
+    msg = "%d/%d trials agree%s%s%s, %d paths, %d%% of the original's instructions ran, %d%% in %d or more trials" % (
         ran - bad, ran, " (%d skipped: the original faulted or hit the step limit)" % skipped if skipped else "",
+        " ($v0 not compared in %d: the original returned the caller's $%s, as equiv.txt acknowledges)" % (
+            undefined, acknowledged) if undefined else "",
         " (%d started with %d compared globals set)" % (len(todo) - trials, len(targets)) if len(todo) > trials else "",
         len(paths), 100 * len(hits) // size, solid, SOLID_TRIALS)
     weak = []
@@ -958,6 +1004,15 @@ def parse_baseline_key(line):
             opts.setdefault(name, []).append((first, end))
         elif name == "aligned":
             opts[name] = value.split(",")
+        elif re.fullmatch(r"arg[0-3]", name):
+            try:
+                opts.setdefault("args", {})[int(name[3])] = [int(v, 0) for v in value.split(",")]
+            except ValueError:
+                sys.exit("equiv.txt: %s takes numbers: %s" % (name, line))
+        elif name == "undefined-return":
+            if value not in [REG_NAMES[i] for i in LEFTOVER_REGS]:
+                sys.exit("equiv.txt: undefined-return takes a register name such as s3: %s" % line)
+            opts[name] = value
         else:
             sys.exit("equiv.txt: unknown option %s: %s" % (name, line))
     return " ".join(words), opts
@@ -967,8 +1022,10 @@ def main(argv=None):
     ap = argparse.ArgumentParser(
         description="Check that NON_MATCHING C behaves like the asm it stands for.",
         epilog="A function's line in config/portability/equiv.txt can carry options: image-data=FIRST..END "
-               "and aligned=SYM,... make the start state realistic; gte-ignore=N,... leaves GTE data "
-               "registers out of the comparison, for documented one-off exceptions only. See "
+               "and aligned=SYM,... make the start state realistic, and argN=V,... starts about half the "
+               "trials with the values callers pass; gte-ignore=N,... leaves GTE data registers out of the "
+               "comparison and undefined-return=REG accepts a return of the caller's leftover REG, both for "
+               "documented one-off exceptions only. See "
                "\"Per-function options\" in this file's docstring.")
     ap.add_argument("src", nargs="?", help="default: every NON_MATCHING function under src/")
     ap.add_argument("--func", help="the function to check in SRC")

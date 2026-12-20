@@ -3,9 +3,10 @@
 # Their C needs reading against the asm on the paths the trials don't reach. Remove a line once
 # its function passes; don't add one for new code without that reading.
 #
-# A line can also give options after the file, before the #. image-data=FIRST..END and
-# aligned=SYM make a trial's start state realistic and excuse nothing. gte-ignore=N leaves GTE
-# data registers out of the comparison; it is for one-off exceptions only, each with its full
+# A line can also give options after the file, before the #. image-data=FIRST..END,
+# aligned=SYM and argN=V,... make a trial's start state realistic and excuse nothing.
+# gte-ignore=N leaves GTE data registers out of the comparison, and undefined-return=REG accepts
+# a return of the caller's leftover REG; both are for one-off exceptions only, each with its full
 # reason here and a request in docs/port-requests.md. See "Per-function options" in
 # tools/portability/equiv.py. A line with options stays while its function does.
 battle func_800B3574 src/battle/bc_object9.c # 115 trials ran (85 skipped), 28 paths, 56% of the instructions ran, 56% in 5 or more trials
@@ -41,3 +42,4 @@ battle func_800BE104 src/battle/bc_object11.c # 162 trials ran (138 skipped), 10
 world func_800B04CC src/world/we_object6.c # 208 trials ran (92 skipped), 161 paths, 89% of the instructions ran, 77% in 5 or more trials; the C compiles to the original's 632 instructions with only the stack frame 32 bytes smaller
 world func_800ACDC4 src/world/we_object6.c # 138 trials ran (162 skipped), 45 paths, 45% of the instructions ran, 45% in 5 or more trials; trials rarely get past the x cull, and the paths after it (0x800AD0FC to 0x800AD620) were read against the C
 battle func_800DCC08 src/battle/bc_object20.c image-data=D_800ECA00..D_800ECA8C aligned=D_800FA5E8 gte-ignore=6 # GTE data register 6 (RGBC) is left out. The original loads the three colours into RGB0-2 with mtc2 and leaves RGBC alone, but the only Psy-Q macro that loads them, gte_ldrgb3, also loads RGBC, and Psy-Q has no macro to keep or store RGBC. In memory only the POLY_G3 pad1 and pad2 bytes differ, which take the code byte DPCT copies from RGBC and which the GPU ignores. RGBC itself is left holding the third colour after the function, so a later GTE colour or lighting command that reads RGBC without loading it again would see a different value (docs/port-requests.md R26).
+world func_800C02D8 src/world/we_object11.c arg1=0x11,0x12 arg2=0,1,7,63 arg3=0,1,7,63 aligned=arg0,D_800E1D58..D_800E1E58 undefined-return=s3 # For arg1 other than 0x11 and 0x12 the original returns the caller's $s3, which it never sets on that path. Its only caller, func_800C0CA4, passes 0x11, and the 0x11 path calls it again only with 0x12, so that value never reaches anything (see the asm, and docs/port-requests.md R27). Weak: 136 trials ran (64 skipped), 5 paths, 53% of the instructions ran, 39% in 5 or more trials. The triangle and quad records need one of two exact type words in random model data, so no trial reaches them; that C was read against the asm.

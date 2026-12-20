@@ -440,3 +440,16 @@ The symptom to look for: objects in battle that are lit or coloured wrongly afte
 function runs, in the port and not on the PS1. If that happens, there are two ways out: a
 register macro outside the SDK that loads RGB0 to RGB2 with `mtc2` as the original does, or
 checking that every GTE colour or lighting command that runs after it loads RGBC first.
+
+## R27. `func_800C02D8` returns a leftover register for an unused mode
+
+`func_800C02D8` (`src/world/we_object11.c`) sets up a world model from its file. Its second
+argument picks the pass: 0x11 lays out and copies the model, and 0x12 fills its weight tables.
+For any other value the original returns whatever the caller left in `$s3`, which it never
+sets on that path. Its only caller, `func_800C0CA4`, passes 0x11, and the 0x11 pass calls it
+again only with 0x12, so the game never takes that path. The C is a guarded NON_MATCHING block
+that returns NULL there, as its comment says, and `config/portability/equiv.txt` acknowledges
+the leftover return for this function only (`undefined-return=s3`).
+
+Like R15 and R22, this is a value the original never set. If it ever turns out to matter, task
+C8's RAM comparison is the place to see it, as it was for R22.
