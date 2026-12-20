@@ -1,5 +1,6 @@
 #include "common.h"
 #include "battle_results/number.h"
+#include "game.h"
 #include "menu.h"
 #include "menumain.h"
 #include "menumain2.h"
@@ -33,6 +34,19 @@ extern BattleCharData D_801E9548; // past the end of the overlay image, so a def
 #define FUNC_801E5800_LIST_X 32
 #define FUNC_801E5800_LIST_Y 64
 #define FUNC_801E5800_LIST_ROW_HEIGHT 50
+
+#define FUNC_801E708C_SLOTS 16
+#define FUNC_801E708C_X 30
+#define FUNC_801E708C_Y 120
+#define FUNC_801E708C_COLUMNS 2
+#define FUNC_801E708C_COLUMN_WIDTH 85
+#define FUNC_801E708C_ROW_HEIGHT 11
+#define FUNC_801E708C_ROW_MARGIN 6
+#define FUNC_801E708C_MAGIC_BASE 64
+#define FUNC_801E708C_COLOUR_1 1
+#define FUNC_801E708C_COLOUR_7 7
+
+#define FUNC_801F2240_FLAG_1 0x1
 
 #define FUNC_801E8BF4_COLUMNS 4
 #define FUNC_801E8BF4_COLUMN_WIDTH 38
@@ -89,6 +103,7 @@ static void *func_801E69F4(func_801E7584_arg0 *arg0, void *arg1, void *arg2, s32
 static void *func_801E6C68(func_801E7584_arg0 *arg0, void *arg1, void *arg2, s32 arg3, s32 arg4);
 static void *func_801E8A10(func_801E8BF4_arg0 *arg0, void *arg1, void *arg2, s32 arg3, s32 arg4, s32 arg5);
 static void *func_801E6B6C(func_801E7584_arg0 *arg0, void *arg1, void *arg2, s32 arg3, s32 arg4, s32 arg5);
+static TSPRT *func_801E708C(P_TAG *arg0, TSPRT *arg1, s32 arg2, s32 arg3, u16 arg4);
 // Only this file calls these. Declared static, they would warn as used but never defined while their bodies are INCLUDE_ASM.
 void func_801E5800(func_801E7584_arg0 *arg0, s32 arg1);
 s32 func_801E59AC(func_801E7584_arg0 *arg0);
@@ -803,7 +818,30 @@ INCLUDE_ASM("asm/ovl/menupty/nonmatchings/menupty", func_801E6DDC);
 
 INCLUDE_ASM("asm/ovl/menupty/nonmatchings/menupty", func_801E6F54);
 
-INCLUDE_ASM("asm/ovl/menupty/nonmatchings/menupty", func_801E708C);
+static TSPRT *func_801E708C(P_TAG *arg0, TSPRT *arg1, s32 arg2, s32 arg3, u16 arg4) {
+    s32 i;
+    s32 x;
+    s32 y;
+    s32 colour;
+    s32 left;
+    s32 top;
+    s32 rowOffset;
+
+    // left, top and rowOffset are kept apart because the compiler otherwise folds the
+    // row margin into FUNC_801E708C_Y and the match is lost.
+    left = arg2 + FUNC_801E708C_X;
+    top = arg3 + FUNC_801E708C_Y;
+    for (i = 0; i < FUNC_801E708C_SLOTS; i++) {
+        if ((arg4 >> i) & 1) {
+            x = left + (i % FUNC_801E708C_COLUMNS) * FUNC_801E708C_COLUMN_WIDTH;
+            rowOffset = (i / FUNC_801E708C_COLUMNS) * FUNC_801E708C_ROW_HEIGHT + FUNC_801E708C_ROW_MARGIN;
+            y = top + rowOffset;
+            colour = (func_801F2240(i) & FUNC_801F2240_FLAG_1) ? FUNC_801E708C_COLOUR_1 : FUNC_801E708C_COLOUR_7;
+            arg1 = drawDecodedText(arg0, arg1, x, y, getMagicNamePtr(i + FUNC_801E708C_MAGIC_BASE), colour);
+        }
+    }
+    return arg1;
+}
 
 INCLUDE_ASM("asm/ovl/menupty/nonmatchings/menupty", func_801E71A0);
 
