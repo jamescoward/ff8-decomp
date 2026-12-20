@@ -5,11 +5,14 @@
 #include "ui/icon.h"
 #include "battle_results/number.h"
 #include "menu.h"
+#include "menuabl.h"
 #include "menumain.h"
 #include "menumain2.h"
 #include "menumain2b.h"
+#include "menumain3.h"
 #include "character.h"
 #include "game.h"
+#include "overlay.h"
 #include "menuext.h"
 #include "gamestate.h"
 #include "item.h"
@@ -26,17 +29,21 @@ typedef struct {
 } func_801E59A0_arg1;
 
 typedef struct {
-    /** 0x00 */ u8 pad00[36];
+    /** 0x00 */ u8 pad00[0x20];
+    /** 0x20 */ SoundMenuState *unk20;
     /** 0x24 */ func_801E59A0_arg1 *unk24;
-    /** 0x28 */ u8 pad28[8];
+    /** 0x28 */ u8 *unk28;
+    /** 0x2C */ u8 pad2C[4];
     /** 0x30 */ u8 *unk30;
     /** 0x34 */ u8 *unk34;
-    /** 0x38 */ u8 pad38[2];
+    /** 0x38 */ s16 unk38;
     /** 0x3A */ u16 unk3A;
-    /** 0x3C */ u8 pad3C[6];
+    /** 0x3C */ u8 pad3C[2];
+    /** 0x3E */ s16 unk3E;
+    /** 0x40 */ u8 pad40[2];
     /** 0x42 */ u8 unk42;
     /** 0x43 */ u8 unk43;
-    /** 0x44 */ u8 pad44;
+    /** 0x44 */ u8 unk44;
     /** 0x45 */ u8 unk45;
     /** 0x46 */ u8 unk46;
     /** 0x47 */ u8 unk47;
@@ -49,7 +56,7 @@ typedef struct {
     /** 0x4E */ u8 unk4E;
     /** 0x4F */ u8 pad4F;
     /** 0x50 */ u8 unk50;
-    /** 0x51 */ u8 pad51;
+    /** 0x51 */ u8 unk51;
     /** 0x52 */ u8 unk52;
     /** 0x53 */ u8 state; // Render state (0xFF = inactive).
 } ExtMenuCtx;
@@ -59,11 +66,14 @@ extern u8 D_801E8C10[];
 extern u8 D_801E8C20[];
 extern u8 D_801E8D00[];
 extern u8 D_801E8D80[];
+extern func_801E59A0_arg1 D_801E8E00[];
 extern u8 D_801E9600[];
+void func_801E6748(ExtMenuCtx *arg0);
 void *func_801E76D4(void *, void *, s32, s32, s32);
 void *func_801E7858(void *, void *, s32, s32, s32);
 void *func_801E7D88(void *, void *, s32, s32, s32);
 void *func_801E8058(void *, void *, s32, s32, s32);
+void *func_801E8598(ExtMenuCtx *arg0, void *arg1, void *arg2, s32 arg3, s32 arg4, s32 arg5);
 
 static s32 func_801E5880(s32 arg0);
 static u8 *func_801E595C(u8 *arg0);
@@ -104,7 +114,7 @@ top:
 /**
  * @brief Clear D_801E8C20 array (0x6E entries of 2 bytes each) to zero.
  */
-void func_801E5828(s32 a0) {
+void func_801E5828(ExtMenuCtx *a0) {
     s32 i;
     u8 *ptr;
 
@@ -436,15 +446,15 @@ s32 func_801E5FE8(void) {
  *
  * @param a0 Extension menu context pointer.
  */
-void func_801E6060(u8 *a0) {
+void func_801E6060(ExtMenuCtx *a0) {
     s32 val;
     s32 pages;
     func_801E5828(a0);
     val = func_801E5FE8();
     pages = (val + 10) / 11;
-    a0[0x52] = pages;
+    a0->unk52 = pages;
     if ((u8)pages == 0) {
-        a0[0x52] = 1;
+        a0->unk52 = 1;
     }
 }
 
@@ -848,4 +858,63 @@ INCLUDE_ASM("asm/ovl/menuext/nonmatchings/menuext", func_801E82B4);
 
 INCLUDE_ASM("asm/ovl/menuext/nonmatchings/menuext", func_801E8598);
 
-INCLUDE_ASM("asm/ovl/menuext/nonmatchings/menuext", func_801E8840);
+void func_801E8840(SoundMenuState *arg0) {
+    ExtMenuCtx *ctx = func_801F179C(func_801E6748, func_801E8598);
+    AbilityEntry *entry;
+    func_801E59A0_arg1 *base; // only needed for the compiled code to match the original
+    u8 index;
+
+    func_801F0948(0);
+    if (ctx != NULL) {
+        func_801F1CAC();
+        ctx->unk20 = arg0;
+        ctx->unk44 = arg0->field_3D;
+        ctx->unk51 = 0;
+        ctx->unk38 = 0;
+        ctx->unk28 = NULL;
+        entry = func_801E2920(ctx->unk44);
+        ctx->unk45 = entry->typeField;
+        ctx->unk46 = entry->extraField - entry->bonusField + 1;
+        index = entry->bonusField;
+        ctx->unk47 = func_801E5880(ctx->unk44);
+        ctx->unk30 = &g_gameState.mainData.itemSlots[0].id;
+        ctx->unk34 = &g_gameState.mainData.itemSlots[0].id;
+        // loadSubOverlay takes the destination address as an integer, as its other callers pass literal addresses.
+        switch (ctx->unk45) {
+        case 0:
+            ctx->unk52 = 0x12;
+            loadSubOverlay(0xBC, (s32)D_801E8E00);
+            loadSubOverlay(0xC4, (s32)D_801E9600);
+            break;
+        case 1:
+            ctx->unk52 = 0x12;
+            loadSubOverlay(0xBD, (s32)D_801E8E00);
+            loadSubOverlay(0xC5, (s32)D_801E9600);
+            break;
+        case 3:
+            ctx->unk52 = 0x12;
+            loadSubOverlay(0xBF, (s32)D_801E8E00);
+            loadSubOverlay(0xC7, (s32)D_801E9600);
+            break;
+        case 2:
+            ctx->unk52 = 0x12;
+            loadSubOverlay(0xBE, (s32)D_801E8E00);
+            loadSubOverlay(0xC6, (s32)D_801E9600);
+            break;
+        case 4:
+            func_801E6060(ctx);
+            loadSubOverlay(0xC0, (s32)D_801E8E00);
+            loadSubOverlay(0xC8, (s32)D_801E9600);
+            ctx->unk30 = D_801E8C20;
+            break;
+        }
+        base = D_801E8E00;
+        ctx->unk24 = &base[index];
+        ctx->unk3E = 0x1000;
+        func_801E6748(ctx);
+    }
+    func_801F7B60();
+}
+
+// The switch table ends the file's rodata; this word pads it to the original size.
+static const u32 D_801E8C0C = 0;
