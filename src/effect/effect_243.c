@@ -18,6 +18,7 @@ static void func_801A00F0(void);
 static void func_801A0214(void);
 static void func_801A0F3C(void);
 void func_801A1938(u16 *arg0, s32 arg1, s32 arg2);
+void func_801A17B8(s16 arg0);
 static void func_801A19C4(u16 *arg0, s32 arg1);
 static s32 func_801A1604(s32 arg0);
 static s32 func_801A1B8C(s32 arg0);
@@ -1134,7 +1135,11 @@ INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801AACEC);
 void func_801AADF4(void) {
 }
 
-INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801AADFC);
+void func_801AADFC(void) {
+    func_801A17B8(D_801CCF7C[1]);
+    D_801CCF78->unk1E = 1;
+    D_801CCF7C += 2;
+}
 
 void func_801AAE50(void) {
     func_801AADFC();
