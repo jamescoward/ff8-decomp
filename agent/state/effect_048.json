@@ -1,4 +1,14 @@
 {
+ "asm/ovl/effect_048/nonmatchings/effect_048_4738/effectParticleAgeHold": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Ages a particle's hold on its current pose step according to the step's mode. It increments the hold counter at 0x1D0, resets it and sets the advance flag at 0x1D2 when the configured hold duration expires, and in mode 2 handles the repeat count at 0x1D5 and restore value at 0x1D3 before the final duration check."
+  ],
+  "status": "matched",
+  "updated": "2026-12-20"
+ },
  "asm/ovl/effect_048/nonmatchings/effect_048_96B8/func_801AA1C8": {
   "notes": [
    "for a person: it copies the table D_801AA7B0 to the stack like a local array initialiser, and the table lies in the `bin` effect_048_A7B0 of config/ff8.yaml: the C would put it in its file's .rodata, so the yaml has to give it there first"
