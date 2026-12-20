@@ -85,11 +85,13 @@ static void *func_801E6948(func_801E7584_arg0 *arg0, void *arg1, void *arg2, s32
 static void *func_801E88B4(func_801E7584_arg0 *arg0, void *arg1, void *arg2, s32 arg3, s32 arg4);
 static void *func_801E8964(func_801E7584_arg0 *arg0, void *arg1, void *arg2, s32 arg3, s32 arg4);
 static void *func_801E69F4(func_801E7584_arg0 *arg0, void *arg1, void *arg2, s32 arg3, s32 arg4, s32 arg5);
+static void *func_801E6C68(func_801E7584_arg0 *arg0, void *arg1, void *arg2, s32 arg3, s32 arg4);
 // Only this file calls these. Declared static, they would warn as used but never defined while their bodies are INCLUDE_ASM.
 void func_801E5800(func_801E7584_arg0 *arg0, s32 arg1);
 s32 func_801E59AC(func_801E7584_arg0 *arg0);
 s32 func_801E5A08(func_801E7584_arg0 *arg0, s32 arg1, s32 arg2);
 void func_801E5E0C(func_801E7584_arg0 *arg0);
+void *func_801E6B6C(func_801E7584_arg0 *arg0, void *arg1, void *arg2, s32 arg3, s32 arg4, s32 arg5);
 
 void func_801E5800(func_801E7584_arg0 *arg0, s32 arg1) {
     s32 inGrid;
@@ -746,7 +748,23 @@ static void *func_801E6AA0(func_801E7584_arg0 *arg0, void *arg1, void *arg2, s32
 
 INCLUDE_ASM("asm/ovl/menupty/nonmatchings/menupty", func_801E6B6C);
 
-INCLUDE_ASM("asm/ovl/menupty/nonmatchings/menupty", func_801E6C68);
+static void *func_801E6C68(func_801E7584_arg0 *arg0, void *arg1, void *arg2, s32 arg3, s32 arg4) {
+    MenuDisplayConfig *cfg = &g_menuDisplayCfg;
+    s32 i;
+
+    arg3 += 192;
+    arg4 += 56;
+    for (i = 0; i < 8; i++) {
+        arg2 = func_801E6B6C(arg0, arg1, arg2, arg3, arg4, i);
+    }
+    cfg->iconType = 0;
+    cfg->iconSubType = 0;
+    cfg->windowBackgroundRect.x = arg3;
+    cfg->windowBackgroundRect.y = arg4;
+    cfg->windowBackgroundRect.w = 170;
+    cfg->windowBackgroundRect.h = 120;
+    return DrawMenuWindow(arg1, arg2, 0x1000, g_menuTint[MENU_TINT_NORMAL]);
+}
 
 void *func_801E6D34(s32 value, void *ot, SPRT *prim, s32 x, s32 y, u32 color) {
     u8 *str = func_801F6AFC(0x12);
