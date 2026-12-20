@@ -2,8 +2,9 @@
 
 ## About
 
-This is a fork and a work-in-progress decompilation and native port experiment for Final Fantasy
-VIII (PS1, USA `SLUS_008.92`).
+This is a detached fork of [ff8-decomp](https://github.com/roengstrom/ff8-decomp), and a
+work-in-progress decompilation and native port experiment for Final Fantasy VIII (PS1, USA
+`SLUS_008.92`).
 
 ## This fork
 
