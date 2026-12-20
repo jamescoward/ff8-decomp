@@ -1140,7 +1140,31 @@ static void *func_801E8A10(func_801E8BF4_arg0 *arg0, void *arg1, void *arg2, s32
     return prim;
 }
 
-INCLUDE_ASM("asm/ovl/menupty/nonmatchings/menupty", func_801E8AEC);
+void *func_801E8AEC(func_801E8BF4_arg0 *arg0, void *arg1, void *arg2, s32 arg3, s32 arg4) {
+    MenuDisplayConfig *cfg = &g_menuDisplayCfg;
+    s32 i;
+    s32 x;
+    s32 y;
+
+    arg3 += 24;
+    arg4 += 56;
+    x = arg3;
+    y = arg4;
+    for (i = 0; i < 3; i++) {
+        if ((func_801F0028() >> i) & 1) {
+            arg2 = func_801E8A10(arg0, arg1, arg2, x, y, i);
+            y += 50;
+        }
+    }
+    cfg->iconType = 0;
+    cfg->iconSubType = 0;
+    cfg->windowBackgroundRect.x = arg3;
+    cfg->windowBackgroundRect.y = arg4;
+    cfg->windowBackgroundRect.w = 168;
+    cfg->windowBackgroundRect.h = 160;
+    arg2 = DrawMenuWindow(arg1, arg2, 0x1000, g_menuTint[MENU_TINT_NORMAL]);
+    return arg2;
+}
 
 void *func_801E8BF4(func_801E8BF4_arg0 *arg0, void *arg1, void *arg2, s32 arg3, s32 arg4, s32 arg5) {
     u8 idx;
