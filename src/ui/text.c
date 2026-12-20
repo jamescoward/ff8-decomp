@@ -4,8 +4,7 @@
 #include "ui/text.h"
 #include "numstr.h"
 #include "ui/font.h"
-#include "btl_anim.h"
-#include "btl_anim_packet.h"
+#include "ui/display.h"
 #include "ui/icon.h"
 #include "menu_tint.h"
 
@@ -298,7 +297,7 @@ static s32 measureText(u8 *s, s32 flag) {
 s32 measureMessage(u8 *str) {
     u8 *tempGp;
     u8 *savedGp;
-    s32 head;
+    void *head;
     u8 *buf;
     u8 *ret;
     s32 height;
@@ -576,7 +575,7 @@ u8 *drawMessageText(P_TAG *ot, s32 x, s32 y, u8 *str) {
     savedGp = tempGp;
     colour = DIALOG_COLOR_WHITE;
     GP_ALLOC(buf, DIALOG_MSG_BUF_SIZE);
-    p = (TSPRT *)getDisplayListHead();
+    p = getDisplayListHead();
     getAddrNewFast(ot, head);
 
     /* str is tested here and at the top of the loop, as in drawDialogText. */
@@ -642,7 +641,7 @@ u8 *drawMessageText(P_TAG *ot, s32 x, s32 y, u8 *str) {
     }
 end:
     setAddrFast(ot, head);
-    storeGpuPacket((u32)p);
+    storeGpuPacket(p);
     GP_FREE(DIALOG_MSG_BUF_SIZE);
     GP_RESTORE_RET(savedGp, ret);
     return ret;
@@ -682,7 +681,7 @@ void drawDialogText(P_TAG *ot, Dialog *entry) {
     first = entry->firstChoice;
     str = entry->dataPtr;
     last = entry->lastChoice;
-    p = (TSPRT *)getDisplayListHead();
+    p = getDisplayListHead();
     line = 0;
     getAddrNewFast(ot, head);
     /* The scroll offset is read signed (lh) here; updateDialog counts it unsigned. */
@@ -784,6 +783,6 @@ void drawDialogText(P_TAG *ot, Dialog *entry) {
     }
 end:
     setAddrFast(ot, head);
-    storeGpuPacket((u32)p);
+    storeGpuPacket(p);
     GP_FREE(DIALOG_MSG_BUF_SIZE);
 }

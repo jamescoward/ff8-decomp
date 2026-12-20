@@ -138,6 +138,7 @@ typedef struct func_800B9BF8_data {
 extern func_800B9BF8_data *D_800F0860;
 
 void func_800B650C(void);
+void func_800B9114(s32 arg0);
 void func_800B67D4(void);
 void func_800BAEDC(void);
 void func_800BAE28(s32 arg0);

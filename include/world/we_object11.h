@@ -30,18 +30,23 @@ typedef struct {
 } D_800E1D58_Struct_unk8;
 
 typedef struct {
-    /** 0x00 */ u8 pad0[6];
+    /** 0x00 */ u16 unk0;
+    /** 0x02 */ u16 unk2;
+    /** 0x04 */ u16 unk4;
     /** 0x06 */ u16 unk6;
     /** 0x08 */ u16 unk8;
     /** 0x0A */ u16 unkA;
     /** 0x0C */ u16 unkC;
     /** 0x0E */ u16 unkE;
     /** 0x10 */ CVECTOR unk10;
-    /** 0x14 */ u8 pad14[4];
+    /** 0x14 */ s32 unk14;
 } D_800E1D58_Struct_unkC;
 
 typedef struct {
-    /** 0x00 */ u8 pad0[8];
+    /** 0x00 */ u16 unk0;
+    /** 0x02 */ u16 unk2;
+    /** 0x04 */ u16 unk4;
+    /** 0x06 */ u16 unk6;
     /** 0x08 */ u16 unk8;
     /** 0x0A */ u16 unkA;
     /** 0x0C */ u16 unkC;
@@ -49,7 +54,7 @@ typedef struct {
     /** 0x10 */ u16 unk10;
     /** 0x12 */ u16 unk12;
     /** 0x14 */ CVECTOR unk14;
-    /** 0x18 */ u8 pad18[4];
+    /** 0x18 */ s32 unk18;
 } D_800E1D58_Struct_unk10;
 
 typedef struct {
@@ -75,12 +80,12 @@ typedef struct D_800E1D58_Struct {
     /** 0x08 */ D_800E1D58_Struct_unk8 *unk8;
     /** 0x0C */ D_800E1D58_Struct_unkC *unkC;
     /** 0x10 */ D_800E1D58_Struct_unk10 *unk10;
-    /** 0x14 */ u8 pad14[4];
+    /** 0x14 */ SVECTOR *unk14;
     /** 0x18 */ SVECTOR *unk18;
     /** 0x1C */ D_800E1D58_Struct_unk1C *unk1C;
     /** 0x20 */ D_800E1D58_Struct_unk20 *unk20;
     /** 0x24 */ s32 unk24;
-    /** 0x28 */ u8 pad28[4];
+    /** 0x28 */ s32 unk28;
     /** 0x2C */ s32 unk2C;
     /** 0x30 */ s32 unk30;
     /** 0x34 */ s32 unk34;
@@ -92,15 +97,21 @@ typedef struct D_800E1D58_Struct {
     /** 0x52 */ u16 unk52;
     /** 0x54 */ u16 *unk54;
     /** 0x58 */ u32 *unk58;
+    /** 0x5C */ u8 unk5C;
+    /** 0x5D */ u8 unk5D;
+    /** 0x5E */ u8 unk5E;
+    /** 0x5F */ u8 pad5F;
 } D_800E1D58_Struct;
 
 extern D_800E1D58_Struct *D_800E1D58[64];
 extern s32 D_800DDB80[];
 extern u16 D_800E1E58[];
+extern s32 D_800C5DB0;
+extern s32 D_800C5DB4;
 extern MATRIX D_800C5DB8;
 extern MATRIX D_800C5DD8;
 
-extern void func_800BF80C(GlyphHeader *p, s32 *ot, WorldPrimBank *pools);
+extern void func_800BF80C(WorldBlock *p, s32 *ot, WorldPrimBank *pools);
 extern void func_800BFBFC(s32 arg0);
 extern void func_800BFCC0(s32 *arg0, MATRIX *arg1);
 extern void func_800BFFEC(void);

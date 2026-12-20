@@ -759,7 +759,7 @@ TSPRT *func_800D8B4C(u32 *arg0, TSPRT *arg1, void *arg2, s32 arg3) {
     name = getMagicNamePtr(entry->id);
     arg1 = func_800CEE34(arg0, arg1, x, y, name, color);
     if (color != 0) {
-        arg1 = drawNumberMenuTintDefault((s32)arg0, (s32)arg1, (y << 16) | ((spadX + 0x70) & 0xFFFF), entry->count);
+        arg1 = drawNumberMenuTintDefault(arg0, arg1, (y << 16) | ((spadX + 0x70) & 0xFFFF), entry->count);
     }
     return arg1;
 }

@@ -6,7 +6,7 @@
 #include "psxsdk/r3000.h"
 #include "battle.h"
 #include "field_init.h"
-#include "input/gamepad.h"
+#include "peripherals/gamepad.h"
 
 enum {
     CONTROLLER_PORT_1 = 0x00,
@@ -244,7 +244,7 @@ static void UpdateGamePads(EngineState *engine) {
     UpdateGamePad(engine, &engine->gamePads[1], CONTROLLER_PORT_2);
 }
 
-void WaitForGamePadDetection(void) {
+void StopGamePadVibration(void) {
     EngineState *engine = &g_engine;
     GamePad *gamePad;
     s32 stableReads0;

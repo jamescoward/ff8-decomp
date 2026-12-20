@@ -2,7 +2,7 @@
 #include "psxsdk/libgpu.h"
 #include "psxsdk/libc.h"
 #include "battle.h"
-#include "btl_anim.h"
+#include "ui/display.h"
 #include "ui/window.h"
 #include "ui/font.h"
 #include "ui/dialog.h"
@@ -328,7 +328,7 @@ static u8 *nextMessagePage(u8 *str) {
  *
  * Reads the string table pointer from g_nameDictionary. If null or index out of
  * range, returns dst unchanged. Otherwise copies the indexed string to dst
- * via copyString and returns dst + length.
+ * via CopyString and returns dst + length.
  *
  * @param index Index into the string table.
  * @param dst Destination buffer for the copied string.
@@ -344,7 +344,7 @@ u8 *func_8002F610(s32 index, u8 *dst) {
         return dst;
     }
     src = (u8 *)table + table[index + 1];
-    copyString(dst, src);
+    CopyString(dst, src);
     return dst + btlStrlen(src);
 }
 
@@ -357,7 +357,7 @@ u8 *func_8002F610(s32 index, u8 *dst) {
  * @return @p dst advanced by the length of @p str.
  */
 static inline u8 *appendString(u8 *dst, u8 *str) {
-    copyString(dst, str);
+    CopyString(dst, str);
     return dst + btlStrlen(str);
 }
 

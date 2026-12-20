@@ -21,3 +21,6 @@
 	url = https://github.com/jamescoward/psyz
 	branch = ff8
 	update = none
+[submodule "tools/aspsx-c"]
+	path = tools/aspsx-c
+	url = https://github.com/sozud/aspsx-c.git

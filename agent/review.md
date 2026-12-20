@@ -106,6 +106,16 @@ Accept a `NON_MATCHING` block only if all of these hold:
   didn't take against the asm, and add its line to `config/portability/equiv.txt` with the
   numbers equiv.py printed as the reason. Only the result of `tools/portability/equiv.py`
   itself counts, not one from an edited copy of it.
+- Agents may add only plain weak-evidence lines to `config/portability/equiv.txt`. A line with
+  an option word (`argN=`, `gte-ignore=`, `undefined-return=`; see "Per-function options" in
+  equiv.py's docstring) is a person's decision, made with a port request, and the driver
+  rejects a change that adds one. Never add one to get a block through review.
+- Every new or changed line in `equiv.txt` needs a reason that says how it was checked, and
+  review rejects one whose reason doesn't. For `argN=` or `undefined-return=`: how every caller
+  was found, including calls through pointer tables (`.word` entries in data), not only `jal`.
+  For `gte-ignore=`: why the register left out can't affect anything the game reads. For a
+  plain line: the numbers equiv.py printed, and that the paths the trials didn't reach were
+  read against the asm.
 
 A `port_c` function (on the native port's path, and large or stuck before; see
 `agent/worker.md`) needs only the worker's short matching attempt, not the full budget or a

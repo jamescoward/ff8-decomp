@@ -1,5 +1,5 @@
-#ifndef INPUT_GAMEPAD_H
-#define INPUT_GAMEPAD_H
+#ifndef PERIPHERALS_GAMEPAD_H
+#define PERIPHERALS_GAMEPAD_H
 
 #include "common.h"
 #include "psxsdk/libgpu.h"
@@ -46,7 +46,7 @@ typedef enum {
 
 s32 GetAnalogStickAxis(s32 idx, s32 axis, s32 offset);
 s32 StickToDPadButton(s32 idx, s32 x, s32 y);
-void WaitForGamePadDetection(void);
+void StopGamePadVibration(void);
 s32 IsVibrationEnabled(s32 idx);
 void SetStickDeadZone(s32 idx, s32 deadZoneLevel);
 void SetSwapAnalogSticks(s32 idx, s32 enabled);
@@ -65,4 +65,4 @@ void InitGamePadSystem(void);
 void SetMouseBounds(RECT *rect);
 void SetMousePosition(s32 idx, s16 x, s16 y);
 
-#endif /* INPUT_GAMEPAD_H */
+#endif /* PERIPHERALS_GAMEPAD_H */

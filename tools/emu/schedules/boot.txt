@@ -1,0 +1,8 @@
+# From power-on through the logos and the opening, with no buttons pressed. Frames count vsyncs.
+600 shot
+1200 shot
+1800 shot
+1800 dump f01800
+2400 shot
+2400 dump f02400
+2410 quit

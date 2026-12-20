@@ -201,7 +201,7 @@ typedef struct func_800B42B4_slot {
 
 void* func_800B02AC(u8* arg0) {
     D_800E3CF0 %= 16;
-    func_800B01E8(&D_800EE4C0.something[D_800E3CF0], arg0);
+    CopyString3(&D_800EE4C0.something[D_800E3CF0], arg0);
     return &D_800EE4C0.something[D_800E3CF0++]; // fix return value
 }
 
@@ -213,7 +213,7 @@ void* func_800B02AC(u8* arg0) {
  */
 u8 *func_800B0328(u8 *src) {
     u8 *dst = D_800EE490;
-    func_800B01E8(dst, src);
+    CopyString3(dst, src);
     return dst;
 }
 
@@ -228,7 +228,7 @@ u8* func_800B0360(s32 a0) {
 
 void* func_800B0398(u8* arg0) {
     D_800E3CF1 %= 16;
-    func_800B01E8(&D_800ECC48[D_800E3CF1].unk0, arg0);
+    CopyString3(&D_800ECC48[D_800E3CF1].unk0, arg0);
     return &D_800ECC48[D_800E3CF1++];
 }
 

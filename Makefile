@@ -128,6 +128,30 @@ O0_SRCS := src/btl_transition.c
 # -Iinclude     : search include/ for .inc files
 ASFLAGS := -march=r3000 -mabi=32 -EL -no-pad-sections -O0 -Iinclude
 
+### aspsx-c (opt-in) ###
+# USE_ASPSX=1 to use aspsx-c instead of maspsx
+USE_ASPSX ?= 0
+ASPSX_DIR := tools/aspsx-c
+ASPSX ?= $(ASPSX_DIR)/build/aspsx
+
+aspsx_version = $(if $(filter $(1),$(PSYQ43_SRCS)),2.77,$(if $(filter $(1),$(O0_SRCS)),2.56,2.67))
+
+gp_size = $(if $(filter $(1),$(G4_SRCS)),-G4,$(if $(filter $(1),$(NO_G0_SRCS)),-G8,-G0))
+
+ifeq ($(USE_ASPSX),1)
+ASPSX_TOOL := $(ASPSX)
+# ignore exit 2 for warnings
+assemble = { $(ASPSX) --as=$(call aspsx_version,$(1)) --gas -q $(call gp_size,$(1)) \
+		$(if $(call expand_div,$(2),$(1)),,-0) $(3) -o$(3:.s=.gas.s) || test $$? -eq 2; } && \
+	$(AS) $(ASFLAGS) $(AS_DEPFLAGS) -o $(4) $(3:.s=.gas.s)
+else
+assemble = cat $(3) | $(MASPSX) --aspsx-version=$(call aspsx_version,$(1)) $(call expand_div,$(2),$(1)) \
+	--run-assembler $(ASFLAGS) $(AS_DEPFLAGS) -o $(4)
+endif
+
+$(ASPSX_DIR)/build/aspsx: $(wildcard $(ASPSX_DIR)/src/*.c $(ASPSX_DIR)/src/*.h)
+	$(MAKE) -C $(ASPSX_DIR)
+
 ### Linker flags ###
 # -T : use these scripts/symbol files to resolve addresses
 # --no-check-sections : don't error on overlapping sections
@@ -186,14 +210,14 @@ $(patsubst %.s,$(BUILD_DIR)/%.o,$(HASM_SRCS)): $(BUILD_DIR)/%.o: %.s
 # Compile C: cpp → cc1 → maspsx → GAS → .o
 # PsyQ 4.1 uses gcc-2.7.2-cdk (cygnus-2.7.2-970404 SN32.3.7)
 # PsyQ 4.3 uses gcc-2.8.0-psx (gcc 2.8.0)
-$(BUILD_DIR)/%.o: %.c $$(call nonmatching_changed,$$*.c,$$@)
+$(BUILD_DIR)/%.o: %.c $$(call nonmatching_changed,$$*.c,$$@) | $(ASPSX_TOOL)
 	@mkdir -p $(dir $@)
 	$(CPP) -E -lang-c -nostdinc -Iinclude $(NON_MATCHING_FLAGS) $(CPP_DEPFLAGS) $< -o $(BUILD_DIR)/$(*F).i && \
 	$(if $(filter $<,$(PSYQ43_SRCS)), \
 		$(PSYQ43_CC1) -quiet $(if $(filter $<,$(G4_SRCS)),-O2 -G4,$(if $(filter $<,$(NO_G0_SRCS)),-O2,$(CC_FLAGS))) $(BUILD_DIR)/$(*F).i -o $(BUILD_DIR)/$(*F).s && \
-		cat $(BUILD_DIR)/$(*F).s | $(MASPSX) $(PSYQ43_MASPSXFLAGS) $(call expand_div,$(TARGET),$<) --run-assembler $(ASFLAGS) $(AS_DEPFLAGS) -o $@, \
+		$(call assemble,$<,$(TARGET),$(BUILD_DIR)/$(*F).s,$@), \
 		$(PSYQ41_CC1) -quiet $(if $(filter $<,$(O0_SRCS)),-O0 -G0,$(if $(filter $<,$(G4_SRCS)),-O2 -G4,$(if $(filter $<,$(NO_G0_SRCS)),-O2,$(CC_FLAGS)))) $(BUILD_DIR)/$(*F).i -o $(BUILD_DIR)/$(*F).s && \
-		cat $(BUILD_DIR)/$(*F).s | $(MASPSX) $(if $(filter $<,$(O0_SRCS)),$(PSYQ40_MASPSXFLAGS),$(PSYQ41_MASPSXFLAGS)) $(call expand_div,$(TARGET),$<) --run-assembler $(ASFLAGS) $(AS_DEPFLAGS) -o $@) && \
+		$(call assemble,$<,$(TARGET),$(BUILD_DIR)/$(*F).s,$@)) && \
 	$(write_dep) && $(write_flags)
 
 # Assemble splat's output: .s -> .o. This comes after the C rule, so a .s next to a .c never
@@ -244,9 +268,32 @@ verify: $(BUILT_EXE) $(foreach ovl,$(OVERLAYS),build-$(ovl))
 
 MKPSXISO_DIR := tools/mkpsxiso
 
+### download mkpsxiso bin (opt-in) ###
+# DOWNLOAD_MKPSXISO_BIN=1 to download mkpsxiso bin instead of build from source
+DOWNLOAD_MKPSXISO_BIN ?= 0
+MKPSXISO_BIN_VERSION ?= 2.30
+MKPSXISO_BIN_ZIP ?= mkpsxiso-$(MKPSXISO_BIN_VERSION)-Linux.zip
+MKPSXISO_BIN_URL ?= https://github.com/Lameguy64/mkpsxiso/releases/download/v$(MKPSXISO_BIN_VERSION)/$(MKPSXISO_BIN_ZIP)
+
+ifeq ($(DOWNLOAD_MKPSXISO_BIN),1)
+mkpsxiso:
+	cd $(MKPSXISO_DIR) && \
+	( \
+		[ -f build/Release/mkpsxiso ] || \
+		( { \
+			mkdir -p build/Release \
+			cd build/Release && \
+			echo Downloading mkpsxiso && \
+			wget -q $(MKPSXISO_BIN_URL) -P build/Release && \
+			unzip -jq build/Release/$(MKPSXISO_BIN_ZIP) -d build/Release && \
+			rm -Rf build/Release/$(MKPSXISO_BIN_ZIP); \
+		} ) \
+	)
+else
 # Build mkpsxiso/dumpsxiso (configures on first run)
 mkpsxiso:
-	cd $(MKPSXISO_DIR) && { [ -f build/CMakeCache.txt ] || cmake --preset release; } && cmake --build --preset release
+	cd $(MKPSXISO_DIR) && ( [ -f build/Release/mkpsxiso ] || ( { [ -f build/CMakeCache.txt ] || cmake --preset release; } && cmake --build --preset release ) )
+endif
 
 extract:
 	$(PYTHON) tools/extract/extractdisc.py
@@ -315,14 +362,14 @@ $$(patsubst %.s,$$($(1)_DIR)/%.o,$$(HASM_SRCS)): $$($(1)_DIR)/%.o: %.s
 	@mkdir -p $$(dir $$@)
 	$$(AS) $$(ASFLAGS) -o $$@ $$<
 
-$$($(1)_DIR)/%.o: %.c $$$$(call nonmatching_changed,$$$$*.c,$$$$@)
+$$($(1)_DIR)/%.o: %.c $$$$(call nonmatching_changed,$$$$*.c,$$$$@) | $$(ASPSX_TOOL)
 	@mkdir -p $$(dir $$@)
 	$$(CPP) -E -lang-c -nostdinc -Iinclude $$(NON_MATCHING_FLAGS) $$(CPP_DEPFLAGS) $$(if $$(wildcard include/effect/params/$(1)),-Iinclude/effect/params/$(1)) $$< -o $$($(1)_DIR)/$$(*F).i && \
 	$$(if $$(filter $$<,$$(PSYQ43_SRCS)), \
 		$$(PSYQ43_CC1) -quiet $$(CC_FLAGS) $$($(1)_DIR)/$$(*F).i -o $$($(1)_DIR)/$$(*F).s && \
-		cat $$($(1)_DIR)/$$(*F).s | $$(MASPSX) $$(PSYQ43_MASPSXFLAGS) $$(call expand_div,$(1),$$<) --run-assembler $$(ASFLAGS) $$(AS_DEPFLAGS) -o $$@, \
+		$$(call assemble,$$<,$(1),$$($(1)_DIR)/$$(*F).s,$$@), \
 		$$(PSYQ41_CC1) -quiet $$(CC_FLAGS) $$($(1)_DIR)/$$(*F).i -o $$($(1)_DIR)/$$(*F).s && \
-		cat $$($(1)_DIR)/$$(*F).s | $$(MASPSX) $$(PSYQ41_MASPSXFLAGS) $$(call expand_div,$(1),$$<) --run-assembler $$(ASFLAGS) $$(AS_DEPFLAGS) -o $$@) && \
+		$$(call assemble,$$<,$(1),$$($(1)_DIR)/$$(*F).s,$$@)) && \
 	$$(write_dep) && $$(write_flags)
 
 $$($(1)_DIR)/%.o: %.s

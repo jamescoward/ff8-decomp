@@ -1496,11 +1496,12 @@ static void func_800B6C98(s16 *arg0, u8 arg1, u8 arg2, s32 arg3, SVECTOR *arg4) 
  * @param a0 Compressed value with bit 12 as format flag.
  * @return Decoded signed 16-bit value.
  */
-s16 func_800B6D88(s32 a0) {
-    if (a0 & 0x1000) {
-        return D_800F0290[a0 & 0xFFF];
+s16 func_800B6D88(u32 arg0) {
+    if (arg0 & 0x1000) {
+        return D_800F0290[arg0 % 4096];
     }
-    return (s16)a0;
+    
+    return arg0;
 }
 
 static s16 *func_800B6DBC(s16 *arg0, func_800B7C48_entry *arg1) {
@@ -1618,116 +1619,109 @@ s32 func_800B717C(s32 arg0, func_800B717C_arg1 arg1) {
     return result;
 }
 
-#ifdef NON_MATCHING
 s32 func_800B724C(func_800B789C_node *arg0) {
-    func_800B7C48_entry *entry;
-    func_800B724C_vec *out;
+    func_800B7C48_entry *e;
+    func_800B724C_vec *work;
+    s32 ratio;
+    s32 time;
+    s32 n;
     s32 i;
-    s32 j;
-    s16 lower;
-    s32 t;
-    s32 frame;
 
-    entry = arg0->unkC;
-    while (entry->unkC >= entry->unkE) {
-        entry->unk10 = func_800B6DBC(entry->unk10, entry);
-        if (entry->unk10 == NULL) {
-            D_800F02F4.hw &= ~(1 << entry->unk0.fields.unk0);
-            entry->unk0.fields.unk0 = -1;
+    e = arg0->unkC;
+    while (e->unkC >= e->unkE) {
+        e->unk10 = func_800B6DBC(e->unk10, e);
+        if (e->unk10 == NULL) {
+            D_800F02F4.hw &= ~(1 << e->unk0.fields.unk0);
+            e->unk0.fields.unk0 = -1;
             return 2;
         }
     }
-    out = func_800B3698(sizeof(func_800B724C_vec));
-    switch (entry->unk0.fields.unk1) {
+    work = func_800B3698(sizeof(func_800B724C_vec));
+    switch (e->unk0.fields.unk1) {
     case 1:
-        if (!entry->unk0.fields.unk2.unk0 || entry->unkC == 0) {
-            func_800B6AF4(entry->unk64, entry->unkA4, entry->unkE4, entry->unk124[0],
-                          entry->unk14.half, entry->unk14.half + 1, entry->unk14.half + 2);
-            func_800B6AF4(entry->unk144, entry->unk184, entry->unk1C4, entry->unk204[0],
-                          entry->unk1C.half, entry->unk1C.half + 1, entry->unk1C.half + 2);
+        if (!e->unk0.fields.unk2.unk0 || e->unkC == 0) {
+            func_800B6AF4(e->unk64, e->unkA4, e->unkE4, e->unk124[0], e->unk14.half,
+                          &e->unk14.half[1], &e->unk14.half[2]);
+            func_800B6AF4(e->unk144, e->unk184, e->unk1C4, e->unk204[0], e->unk1C.half,
+                          &e->unk1C.half[1], &e->unk1C.half[2]);
         }
         break;
     case 2:
-        if (entry->unkC < entry->unk24[1]) {
-            t = func_800B717C((entry->unkC << 12) / entry->unk24[1], entry->unk0.fields.unk2);
-            out->unk0.vec.unk0 = entry->unk64[0] + ((entry->unk64[1] - entry->unk64[0]) * t >> 12);
-            out->unk0.vec.unk2 = entry->unkA4[0] + ((entry->unkA4[1] - entry->unkA4[0]) * t >> 12);
-            out->unk0.vec.unk4 = entry->unkE4[0] + ((entry->unkE4[1] - entry->unkE4[0]) * t >> 12);
-            if (entry->unk124[0] != entry->unk124[1]) {
-                func_800B6C98(out->unk0.half, entry->unk124[0], entry->unk124[1], t, &entry->unk14.sv);
+        if (e->unkC < e->unk24[1]) {
+            ratio = func_800B717C((e->unkC << 12) / e->unk24[1], e->unk0.fields.unk2);
+            work->unk0.sv.vx = e->unk64[0] + ((e->unk64[1] - e->unk64[0]) * ratio >> 12);
+            work->unk0.sv.vy = e->unkA4[0] + ((e->unkA4[1] - e->unkA4[0]) * ratio >> 12);
+            work->unk0.sv.vz = e->unkE4[0] + ((e->unkE4[1] - e->unkE4[0]) * ratio >> 12);
+            if (e->unk124[0] != e->unk124[1]) {
+                func_800B6C98(work->unk0.half, e->unk124[0], e->unk124[1], ratio, &e->unk14.sv);
             } else {
-                func_800B6AF4(out->unk0.half, out->unk0.half + 1, out->unk0.half + 2, entry->unk124[0],
-                              entry->unk14.half, entry->unk14.half + 1, entry->unk14.half + 2);
+                func_800B6AF4(work->unk0.half, &work->unk0.half[1], &work->unk0.half[2], e->unk124[0],
+                              e->unk14.half, &e->unk14.half[1], &e->unk14.half[2]);
             }
-            out->unk0.vec.unk0 = entry->unk144[0] + ((entry->unk144[1] - entry->unk144[0]) * t >> 12);
-            out->unk0.vec.unk2 = entry->unk184[0] + ((entry->unk184[1] - entry->unk184[0]) * t >> 12);
-            out->unk0.vec.unk4 = entry->unk1C4[0] + ((entry->unk1C4[1] - entry->unk1C4[0]) * t >> 12);
-            if (entry->unk204[0] != entry->unk204[1]) {
-                func_800B6C98(out->unk0.half, entry->unk204[0], entry->unk204[1], t, &entry->unk1C.sv);
+            work->unk0.sv.vx = e->unk144[0] + ((e->unk144[1] - e->unk144[0]) * ratio >> 12);
+            work->unk0.sv.vy = e->unk184[0] + ((e->unk184[1] - e->unk184[0]) * ratio >> 12);
+            work->unk0.sv.vz = e->unk1C4[0] + ((e->unk1C4[1] - e->unk1C4[0]) * ratio >> 12);
+            if (e->unk204[0] != e->unk204[1]) {
+                func_800B6C98(work->unk0.half, e->unk204[0], e->unk204[1], ratio, &e->unk1C.sv);
             } else {
-                func_800B6AF4(out->unk0.half, out->unk0.half + 1, out->unk0.half + 2, entry->unk204[0],
-                              entry->unk1C.half, entry->unk1C.half + 1, entry->unk1C.half + 2);
+                func_800B6AF4(work->unk0.half, &work->unk0.half[1], &work->unk0.half[2], e->unk204[0],
+                              e->unk1C.half, &e->unk1C.half[1], &e->unk1C.half[2]);
             }
         } else {
-            out->unk0.vec.unk0 = entry->unk64[1];
-            out->unk0.vec.unk2 = entry->unkA4[1];
-            out->unk0.vec.unk4 = entry->unkE4[1];
-            func_800B6AF4(out->unk0.half, out->unk0.half + 1, out->unk0.half + 2, entry->unk124[1],
-                          entry->unk14.half, entry->unk14.half + 1, entry->unk14.half + 2);
-            out->unk0.vec.unk0 = entry->unk144[1];
-            out->unk0.vec.unk2 = entry->unk184[1];
-            out->unk0.vec.unk4 = entry->unk1C4[1];
-            func_800B6AF4(out->unk0.half, out->unk0.half + 1, out->unk0.half + 2, entry->unk204[1],
-                          entry->unk1C.half, entry->unk1C.half + 1, entry->unk1C.half + 2);
+            work->unk0.sv.vx = e->unk64[1];
+            work->unk0.sv.vy = e->unkA4[1];
+            work->unk0.sv.vz = e->unkE4[1];
+            func_800B6AF4(work->unk0.half, &work->unk0.half[1], &work->unk0.half[2], e->unk124[1],
+                          e->unk14.half, &e->unk14.half[1], &e->unk14.half[2]);
+            work->unk0.sv.vx = e->unk144[1];
+            work->unk0.sv.vy = e->unk184[1];
+            work->unk0.sv.vz = e->unk1C4[1];
+            func_800B6AF4(work->unk0.half, &work->unk0.half[1], &work->unk0.half[2], e->unk204[1],
+                          e->unk1C.half, &e->unk1C.half[1], &e->unk1C.half[2]);
         }
         break;
     default:
-        t = func_800B717C((entry->unkC << 12) / entry->unkE, entry->unk0.fields.unk2);
-        frame = entry->unkE * t >> 12;
-        i = entry->unk0.fields.unk1 - 1;
-        if (frame < entry->unk24[i]) {
-            func_800B8248(frame, entry->unk24, entry->unk64, entry->unkA4, entry->unkE4,
-                          entry->unk0.fields.unk1, entry->unk224, entry->unk2A4, entry->unk324, &out->unk0.vec);
-            func_800B8248(frame, entry->unk24, entry->unk144, entry->unk184, entry->unk1C4,
-                          entry->unk0.fields.unk1, entry->unk3A4, entry->unk424, entry->unk4A4, &out->unk8.vec);
-            j = 0;
-            while (frame >= entry->unk24[j]) {
-                j++;
+        ratio = func_800B717C((e->unkC << 12) / e->unkE, e->unk0.fields.unk2);
+        time = (e->unkE * ratio) >> 12;
+        n = e->unk0.fields.unk1 - 1;
+        if (time < e->unk24[n]) {
+            func_800B8248(time, e->unk24, e->unk64, e->unkA4, e->unkE4, e->unk0.fields.unk1, e->unk224,
+                          e->unk2A4, e->unk324, &work->unk0.vec);
+            func_800B8248(time, e->unk24, e->unk144, e->unk184, e->unk1C4, e->unk0.fields.unk1, e->unk3A4,
+                          e->unk424, e->unk4A4, &work->unk8.vec);
+            for (i = 0; time >= e->unk24[i]; i++) {
             }
-            lower = entry->unk24[j - 1];
-            t = ((frame - lower) << 12) / (entry->unk24[j] - lower);
-            if (entry->unk124[j] != entry->unk124[j - 1]) {
-                func_800B6C98(out->unk0.half, entry->unk124[j - 1], entry->unk124[j], t, &entry->unk14.sv);
+            ratio = time - e->unk24[i - 1];
+            ratio = (ratio << 12) / (e->unk24[i] - e->unk24[i - 1]);
+            if (e->unk124[i] != e->unk124[i - 1]) {
+                func_800B6C98(work->unk0.half, e->unk124[i - 1], e->unk124[i], ratio, &e->unk14.sv);
             } else {
-                func_800B6AF4(out->unk0.half, out->unk0.half + 1, out->unk0.half + 2, entry->unk124[j],
-                              entry->unk14.half, entry->unk14.half + 1, entry->unk14.half + 2);
+                func_800B6AF4(work->unk0.half, &work->unk0.half[1], &work->unk0.half[2], e->unk124[i],
+                              e->unk14.half, &e->unk14.half[1], &e->unk14.half[2]);
             }
-            if (entry->unk204[j] != entry->unk204[j - 1]) {
-                func_800B6C98(out->unk8.half, entry->unk204[j - 1], entry->unk204[j], t, &entry->unk1C.sv);
+            if (e->unk204[i] != e->unk204[i - 1]) {
+                func_800B6C98(work->unk8.half, e->unk204[i - 1], e->unk204[i], ratio, &e->unk1C.sv);
             } else {
-                func_800B6AF4(out->unk8.half, out->unk8.half + 1, out->unk8.half + 2, entry->unk204[j],
-                              entry->unk1C.half, entry->unk1C.half + 1, entry->unk1C.half + 2);
+                func_800B6AF4(work->unk8.half, &work->unk8.half[1], &work->unk8.half[2], e->unk204[i],
+                              e->unk1C.half, &e->unk1C.half[1], &e->unk1C.half[2]);
             }
         } else {
-            func_800B6AF4(&entry->unk64[i], &entry->unkA4[i], &entry->unkE4[i], entry->unk124[i],
-                          entry->unk14.half, entry->unk14.half + 1, entry->unk14.half + 2);
-            func_800B6AF4(&entry->unk144[i], &entry->unk184[i], &entry->unk1C4[i], entry->unk204[i],
-                          entry->unk1C.half, entry->unk1C.half + 1, entry->unk1C.half + 2);
+            func_800B6AF4(&e->unk64[n], &e->unkA4[n], &e->unkE4[n], e->unk124[n],
+                          e->unk14.half, &e->unk14.half[1], &e->unk14.half[2]);
+            func_800B6AF4(&e->unk144[n], &e->unk184[n], &e->unk1C4[n], e->unk204[n],
+                          e->unk1C.half, &e->unk1C.half[1], &e->unk1C.half[2]);
         }
         break;
     }
     if (!(D_800EEC5C & (BATTLE_STATE_UNK100 | BATTLE_STATE_UNK001))) {
-        entry->unkC += 16;
+        e->unkC += 16;
     }
-    t = (entry->unkC << 12) / entry->unkE;
-    D_800FA500 = entry->unk4 + ((entry->unk6 - entry->unk4) * t >> 12);
-    D_800F02A0 = entry->unk8 + ((entry->unkA - entry->unk8) * t >> 12);
+    ratio = (e->unkC << 12) / e->unkE;
+    D_800FA500 = e->unk4 + ((e->unk6 - e->unk4) * ratio >> 12);
+    D_800F02A0 = e->unk8 + ((e->unkA - e->unk8) * ratio >> 12);
     func_800B36B8(sizeof(func_800B724C_vec));
     return 0;
 }
-#else
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object10", func_800B724C);
-#endif
 
 void func_800B789C(u16 *arg0, s32 arg1) {
     func_800B789C_node *task;
@@ -2513,21 +2507,19 @@ static s32 func_800B9078(func_800B9078_arg0 *arg0) {
  * @note The colour stores are volatile: without it the three bytes are merged
  *       into one halfword and a byte.
  */
-void func_800B9114(s32 a0) {
-    BattleTint *tint;
-    s32 i = 0;
-    tint = D_800EF738;
-    for (; i < 4; i++) {
-        *(volatile u8 *)&tint->r = 0;
-        *(volatile u8 *)&tint->g = 0;
-        *(volatile u8 *)&tint->b = 0;
-        tint++;
+void func_800B9114(s32 arg0) {
+    u16 *result;
+    s32 i;
+    
+    for (i = 0; i < 4; i++) {
+        D_800EF738[i].r = 0;
+        D_800EF738[i].g = 0;
+        D_800EF738[i].b = 0;
     }
-    {
-        u8 *result = func_800B2C58(func_800B9078);
-        *(u16 *)(result + 0xC) = 0;
-        *(u16 *)(result + 0xE) = a0;
-    }
+    
+    result = func_800B2C58(func_800B9078);
+    result[6] = 0;
+    result[7] = arg0;
 }
 
 /**

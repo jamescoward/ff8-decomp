@@ -1,10 +1,10 @@
 #include "common.h"
 #include "menu.h"
-#include "memcard.h"
+#include "memcard_utils.h"
 #include "psxsdk/libetc.h"
 #include "psxsdk/libgpu.h"
 #include "battle.h"
-#include "input/gamepad.h"
+#include "peripherals/gamepad.h"
 #include "menumain2.h"
 #include "ui/seed_rank.h"
 #include "cd.h"
@@ -43,7 +43,7 @@ extern s32 D_80085140;
 extern s32 D_80085144;
 extern OvlCmdEntry g_ovlCmdQueue[];
 extern u32 load_table[];
-extern u32 D_80053D08[][2];
+extern u32 g_mngrpFileTable[][2];
 extern RECT D_80053CF0;
 extern RECT D_80053CF8;
 extern RECT D_80053D00;
@@ -66,7 +66,7 @@ void func_80035D30(s32 cmd, s32 overlay_id, s32 lba_offset, s32 load_addr) {
         s32 bit;
         s32 adjusted;
 
-        entry = D_80053D08;
+        entry = g_mngrpFileTable;
         entry += lba_offset;
         offset = (*entry)[0];
         lba = g_menuFileDescs[overlay_id * 2];
@@ -231,7 +231,7 @@ void enqueueOverlayCmd(s32 cmd, s32 overlay_id, s32 param, s32 load_addr, s32 ca
  * @param a1 Destination load address.
  */
 void loadSubOverlay(s32 a0, s32 a1) {
-    enqueueOverlayCmd(0, 0x11, a0, a1, 0, 0);
+    enqueueOverlayCmd(0, DISC_FILE_MNGRP, a0, a1, 0, 0);
 }
 
 
@@ -288,7 +288,7 @@ void LoadDiscFile(s32 a0, s32 a1) {
  * @param a1 Destination load address (also used as callback2).
  */
 void loadOverlayWithTimCallback(s32 a0, s32 a1) {
-    enqueueOverlayCmd(0, 0x11, a0, a1, (s32)loadTimImage, a1);
+    enqueueOverlayCmd(0, DISC_FILE_MNGRP, a0, a1, (s32)loadTimImage, a1);
 }
 
 
@@ -375,7 +375,7 @@ void func_8003631C(s32 a0) {
 
 /** @brief Load overlay 0 (default/main module) with no callbacks. */
 void loadDefaultOverlay(void) {
-    loadOverlay(0, 0, 0);
+    loadOverlay(DISC_FILE_MENUMAIN, 0, 0);
 }
 
 

@@ -101,8 +101,9 @@ def sdk_functions():
     """The function names include/psxsdk/ declares."""
     out = set(LIBC)
     d = os.path.join(ROOT, "include", "psxsdk")
-    for f in os.listdir(d):
-        text = re.sub(r"/\*.*?\*/|//[^\n]*", "", open(os.path.join(d, f), errors="replace").read(), flags=re.S)
+    paths = [os.path.join(r, f) for r, _, fs in os.walk(d) for f in fs]
+    for path in paths:
+        text = re.sub(r"/\*.*?\*/|//[^\n]*", "", open(path, errors="replace").read(), flags=re.S)
         for line in text.split(";"):
             line = line.strip()
             if line.startswith(("#", "typedef")) or "{" in line:

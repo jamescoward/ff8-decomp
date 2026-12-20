@@ -19,8 +19,7 @@
 #include "menumain2b.h"
 #include "ability_list.h"
 #include "ui/text.h"
-#include "btl_anim.h"
-#include "btl_anim_packet.h"
+#include "ui/display.h"
 
 typedef struct {
     u8 pad00[0x2C];
@@ -60,7 +59,7 @@ static void func_801E5800(func_801E5800_arg0 *arg0, s32 arg1) {
     if (lookup != 0) {
         lookup = ONE - lookup;
         tableIdx = lookup / 64;
-        lookup = D_801FA3C8[tableIdx];
+        lookup = g_menuEasingTable[tableIdx];
     } else {
         lookup = ONE;
     }
@@ -113,18 +112,17 @@ static void func_801E592C(s32 a0) {
  * @brief Configure GF ability display by looking up base and alternate addresses.
  *
  * Calls getMenuString(0x79) for a base lookup, passes the result with @p a1
- * to copyString. Then calls getMagicNamePtr on @p a0+0x40 for an alternate
- * lookup, passing that result with @p a1 to btlStrcat2.
+ * to CopyString. Then calls getMagicNamePtr on @p a0+0x40 for an alternate
+ * lookup, passing that result with @p a1 to AppendString.
  *
- * @param a0 Pointer to GF ability data (offset +0x40 used for alternate lookup).
  * @param a1 Destination or context pointer for ability storage.
  */
 void func_801E5988(s32 a0, u8 *a1) {
     u8 *val;
     val = getMenuString(0x79);
-    copyString(a1, val);
+    CopyString(a1, val);
     val = getMagicNamePtr(a0 + 0x40);
-    btlStrcat2(a1, val);
+    AppendString(a1, val);
 }
 
 static void func_801E59E0(s32 arg0, s32 arg1, AbilityListEntry *arg2) {
@@ -442,7 +440,7 @@ void *func_801E7988(func_801E6BB8_arg0 *arg0, void *arg1, void *arg2) {
     }
     if (lookup != 0) {
         lookup = ONE - lookup;
-        lookup = D_801FA3C8[lookup / 64];
+        lookup = g_menuEasingTable[lookup / 64];
     } else {
         lookup = ONE;
     }
@@ -466,7 +464,7 @@ void *func_801E7988(func_801E6BB8_arg0 *arg0, void *arg1, void *arg2) {
         // Falls through.
     case 1:
         slide = arg0->unk2E;
-        lookup = D_801FA3C8[ABS(slide) / 64];
+        lookup = g_menuEasingTable[ABS(slide) / 64];
         if (slide < 0) {
             lookup = -lookup;
         }

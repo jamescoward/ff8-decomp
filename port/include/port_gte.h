@@ -212,6 +212,7 @@ void port_gte_sttr(u32);
 /* GTE macros that src/ files define for themselves (port/config/patches.txt) */
 s32 port_gte_nclip_xy(u32 sxy0, u32 sxy1, u32 sxy2); /* NCLIP of three screen points: MAC0 */
 void port_gte_ldfcdir(u32 r, u32 g, u32 b); /* the far colour registers, unscaled */
-u32 port_gte_dpcs_rgb(u32 rgb, u32 ir0); /* DPCS of rgb towards the far colour by ir0: RGB2 */
+void port_gte_ldrgbc(u32 rgb); /* RGBC from a value */
+u32 port_gte_getrgb2(void); /* RGB2 */
 
 #endif

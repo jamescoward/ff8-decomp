@@ -5,6 +5,13 @@ its screenshots into PNGs plus a contact sheet.
 Usage:
     python3 tools/emu/run.py SCHEDULE --card emu/card.mcd [--trace emu/trace.txt]
                              [--replace LIST] [--out emu/out] [--sheet]
+    python3 tools/emu/run.py --scenario POKES --mark "ADDR SIG" --frames 100,300
+                             --card emu/card.mcd [--replace LIST] [--out emu/out]
+
+With --scenario it starts a new game the way a port scenario fixture does instead of playing a
+schedule (scenario.lua): POKES is what the host program wrote with --scenario-pokes, and MARK
+the function the mode calls once a frame with the first bytes of its code (sigs.py). At each
+of the frames it writes main RAM to OUT/ram_fFRAME.bin and a screenshot.
 
 With --trace the run uses the interpreter and logs the listed functions (trace.lua).
 With --replace it runs with the functions in LIST swapped for other code (replace.lua).
@@ -51,7 +58,7 @@ def rgb_rows(data, width, height, out_w=None, out_h=None):
 
 def convert_shots(out, log, sheet):
     sizes = dict((m.group(1), (int(m.group(2)), int(m.group(3))))
-                 for m in re.finditer(r"SHOT (s\d+) (\d+) (\d+)", log))
+                 for m in re.finditer(r"SHOT ([sf]\d+) (\d+) (\d+)", log))
     thumbs = []
     for raw in sorted(glob.glob(os.path.join(out, "shots", "*.raw"))):
         name = os.path.basename(raw)[:-4]
@@ -75,7 +82,10 @@ def convert_shots(out, log, sheet):
 
 def main():
     p = argparse.ArgumentParser()
-    p.add_argument("schedule")
+    p.add_argument("schedule", nargs="?")
+    p.add_argument("--scenario")
+    p.add_argument("--mark")
+    p.add_argument("--frames")
     p.add_argument("--card", required=True)
     p.add_argument("--trace")
     p.add_argument("--replace")
@@ -84,6 +94,8 @@ def main():
     p.add_argument("--timeout", type=int, default=1800)
     args = p.parse_args()
 
+    if bool(args.schedule) == bool(args.scenario) or bool(args.scenario) != bool(args.mark and args.frames):
+        sys.exit("give a SCHEDULE, or --scenario with --mark and --frames")
     cue = sorted(glob.glob(os.path.join(ROOT, "rom", "*.cue")))
     if not cue or not os.path.exists(EMU):
         sys.exit("needs rom/*.cue and emu/ (run tools/emu/setup.sh)")
@@ -91,10 +103,10 @@ def main():
     shutil.rmtree(os.path.join(out, "shots"), ignore_errors=True)
     os.makedirs(os.path.join(out, "shots"))
 
-    env = dict(os.environ, EMU_SCHED=os.path.abspath(args.schedule), EMU_OUT=out)
+    env = dict(os.environ, EMU_OUT=out)
     cmd = [EMU, "-no-ui", "-safe", "-testmode", "-noupdate", "-softgpu",
            "-memcard1=" + os.path.abspath(args.card), "-iso", cue[0], "-run"]
-    if args.trace or args.replace:
+    if args.trace or args.replace or args.scenario:
         cmd += ["-interpreter", "-debugger"]
     else:
         cmd += ["-dynarec"]
@@ -104,7 +116,15 @@ def main():
     if args.trace:
         env["EMU_TRACE"] = os.path.abspath(args.trace)
         cmd += ["-dofile", os.path.join(HERE, "trace.lua")]
-    cmd += ["-dofile", os.path.join(HERE, "drive.lua")]
+    if args.scenario:
+        env.update(EMU_SCENARIO=os.path.abspath(args.scenario), EMU_MARK=args.mark,
+                   EMU_SHOTS=os.path.join(out, "shots"),
+                   EMU_RAM_AT=",".join("%d:%s" % (int(f), os.path.join(out, "ram_f%05d.bin" % int(f)))
+                                       for f in args.frames.split(",")))
+        cmd += ["-dofile", os.path.join(HERE, "scenario.lua")]
+    else:
+        env["EMU_SCHED"] = os.path.abspath(args.schedule)
+        cmd += ["-dofile", os.path.join(HERE, "drive.lua")]
 
     with open(os.path.join(out, "run.log"), "w") as log:
         subprocess.run(cmd, env=env, stdout=log, stderr=subprocess.STDOUT, timeout=args.timeout, cwd=out)

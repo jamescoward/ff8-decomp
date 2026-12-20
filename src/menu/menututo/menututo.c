@@ -1,6 +1,6 @@
 #include "common.h"
 #include "battle_results/number.h"
-#include "btl_anim.h"
+#include "ui/display.h"
 #include "gamestate.h"
 #include "overlay.h"
 #include "menu.h"
@@ -27,16 +27,16 @@ static void func_801E2D3C(void);
 static void func_801E2EF0(void);
 static void func_801E30C4(TutoState *ctx);
 static void func_801E3140(TutoState *ctx);
-static s32 func_801E3EC0(s32 renderCtx, s32 cursorY, s32 x, s32 y);
-static u32 func_801E3F8C(TutoState *state, s32 renderCtx, s32 cursorY, s32 x, s32 y);
-static u32 func_801E4080(void *state, s32 renderCtx, s32 cursorY, s32 x, s32 y);
-static s32 func_801E4214(s32 renderCtx, s32 cursorY, s32 index, s32 startY, s32 x);
-static u32 func_801E431C(TutoState *state, s32 renderCtx, s32 cursorY, s16 x, s16 y);
-static s32 func_801E43D4(TutoState *state, s32 renderCtx, s32 cursorY);
-static s32 func_801E4598(TutoState *state, s32 renderCtx, s32 cursorY);
+static void *func_801E3EC0(void *renderCtx, P_TAG *cursorY, s32 x, s32 y);
+static void *func_801E3F8C(TutoState *state, void *renderCtx, void *cursorY, s32 x, s32 y);
+static void *func_801E4080(void *state, void *renderCtx, void *cursorY, s32 x, s32 y);
+static void *func_801E4214(void *renderCtx, void *cursorY, s32 index, s32 startY, s32 x);
+static void *func_801E431C(TutoState *state, void *renderCtx, void *cursorY, s16 x, s16 y);
+static void *func_801E43D4(TutoState *state, void *renderCtx, void *cursorY);
+static void *func_801E4598(TutoState *state, void *renderCtx, void *cursorY);
 static void func_801E48C0(TutoState *self);
 static TSPRT *func_801E4BD0(u32 *ot, TSPRT *prim, s32 fade);
-static s32 func_801E4CB0(TutoState *state, s32 renderCtx, s32 cursorY);
+static void *func_801E4CB0(TutoState *state, void *renderCtx, void *cursorY);
 
 /**
  * @brief Read tutorial column index 1.
@@ -131,7 +131,7 @@ static void func_801E296C(s32 a0, TutoState *data) {
     u8 cursorPos = data->cursorPos;
 
     xOffset = 0x1000 - xOffset;
-    xOffset = D_801FA3C8[xOffset / 64];
+    xOffset = g_menuEasingTable[xOffset / 64];
     xOffset = xOffset * 190 / 4096;
     func_801F0A34(a0, 0, xOffset + 0xA8, cursorPos * 15 + 0x3E);
 }
@@ -148,7 +148,7 @@ static void func_801E29F8(s32 a0, TutoState *data) {
     s32 tableValue = scrollPos;
     s16 xOffset;
 
-    tableValue = D_801FA3C8[tableValue / 64];
+    tableValue = g_menuEasingTable[tableValue / 64];
     xOffset = tableValue * 190 / 4096;
     func_801F0A34(a0, 0, xOffset + 0xA8, y);
 }
@@ -175,7 +175,7 @@ void func_801E2ABC(TutoState *output) {
         g_gameState.gfs[i] = *gfSrc;
         gfSrc++;
         g_gameState.gfs[i].hp = 9999;
-        copyString(g_gameState.gfs[i].name, save->gfs[i].name);
+        CopyString(g_gameState.gfs[i].name, save->gfs[i].name);
     }
 
     g_gameState.mainData.party.partyMembers[0] = 0;
@@ -278,7 +278,7 @@ static void func_801E30C4(TutoState *ctx) {
     s32 count;
 
     for (i = 0, count = 0; i < 9; i++) {
-        if (testFieldFlag(D_801E4E3C[i].fieldFlagId) != 0) {
+        if (TestTutorialUnlockFlag(D_801E4E3C[i].fieldFlagId) != 0) {
             ctx->availSlots[count] = i;
             count++;
         }
@@ -824,7 +824,7 @@ top:
  * @param y Panel Y position.
  * @return Updated OT cursor position.
  */
-static s32 func_801E3EC0(s32 renderCtx, s32 cursorY, s32 x, s32 y) {
+static void *func_801E3EC0(void *renderCtx, P_TAG *cursorY, s32 x, s32 y) {
     MenuDisplayConfig *cfg = &g_menuDisplayCfg;
     u8 *textAddr;
     s32 xOff = x + 0x20;
@@ -852,7 +852,7 @@ static s32 func_801E3EC0(s32 renderCtx, s32 cursorY, s32 x, s32 y) {
  * @param y Panel Y position.
  * @return Updated OT cursor position.
  */
-static u32 func_801E3F8C(TutoState *state, s32 renderCtx, s32 cursorY, s32 x, s32 y) {
+static void *func_801E3F8C(TutoState *state, void *renderCtx, void *cursorY, s32 x, s32 y) {
     MenuDisplayConfig *cfg = &g_menuDisplayCfg;
     s32 xOff = x + 0xA;
     s32 yOff = y + 9;
@@ -884,7 +884,7 @@ static u32 func_801E3F8C(TutoState *state, s32 renderCtx, s32 cursorY, s32 x, s3
  * @param y Panel Y coordinate.
  * @return Updated OT cursor position.
  */
-static u32 func_801E4080(void *state, s32 renderCtx, s32 cursorY, s32 x, s32 y) {
+static void *func_801E4080(void *state, void *renderCtx, void *cursorY, s32 x, s32 y) {
     MenuDisplayConfig *cfg = &g_menuDisplayCfg;
     TutoEntry *table = D_801E4E18;
     s32 xOff = x + 0xA;
@@ -937,7 +937,7 @@ static u32 func_801E4080(void *state, s32 renderCtx, s32 cursorY, s32 x, s32 y) 
  * @param x Base X coordinate.
  * @return Updated OT cursor position (unchanged if entry out of range).
  */
-static s32 func_801E4214(s32 renderCtx, s32 cursorY, s32 index, s32 startY, s32 x) {
+static void *func_801E4214(void *renderCtx, void *cursorY, s32 index, s32 startY, s32 x) {
     s32 panelX;
     u16 xCoord;
     s32 yPos;
@@ -972,7 +972,7 @@ static s32 func_801E4214(s32 renderCtx, s32 cursorY, s32 index, s32 startY, s32 
  * @param y Panel Y position.
  * @return Updated OT cursor position.
  */
-static u32 func_801E431C(TutoState *state, s32 renderCtx, s32 cursorY, s16 x, s16 y) {
+static void *func_801E431C(TutoState *state, void *renderCtx, void *cursorY, s16 x, s16 y) {
     MenuDisplayConfig *cfg = &g_menuDisplayCfg;
 
     cfg->iconType = 0;
@@ -1000,7 +1000,7 @@ static u32 func_801E431C(TutoState *state, s32 renderCtx, s32 cursorY, s16 x, s1
  * @param cursorY Current OT cursor position.
  * @return Updated OT cursor position.
  */
-static s32 func_801E43D4(TutoState *state, s32 renderCtx, s32 cursorY) {
+static void *func_801E43D4(TutoState *state, void *renderCtx, void *cursorY) {
     MenuDisplayConfig *cfg;
     TutoSectionEntry *sectionTable;
     s32 scaleVal;
@@ -1015,7 +1015,7 @@ static s32 func_801E43D4(TutoState *state, s32 renderCtx, s32 cursorY) {
     if (progress != 0) {
         scaleVal = 0x1000 - progress;
         index = scaleVal / 64;
-        scaleVal = D_801FA3C8[index];
+        scaleVal = g_menuEasingTable[index];
         scaled = (scaleVal * 190) / 4096;
         yPos = 62;
         cfg = &g_menuDisplayCfg;
@@ -1055,12 +1055,12 @@ static s32 func_801E43D4(TutoState *state, s32 renderCtx, s32 cursorY) {
  * @param cursorY Current OT cursor position.
  * @return Updated OT cursor position (unchanged if not in state 0x14).
  */
-static s32 func_801E4598(TutoState *state, s32 renderCtx, s32 cursorY) {
+static void *func_801E4598(TutoState *state, void *renderCtx, void *cursorY) {
     s32 tableVal;
     s32 index;
     s32 scaled;
     s32 yArg;
-    s32 cursorTmp;
+    void *cursorTmp;
     s16 scrollPos;
 
     if (func_801F0D84() != 0x14) {
@@ -1078,7 +1078,7 @@ static s32 func_801E4598(TutoState *state, s32 renderCtx, s32 cursorY) {
     if (scrollPos < 0x1000) {
         tableVal = scrollPos;
         index = tableVal / 64;
-        tableVal = D_801FA3C8[index];
+        tableVal = g_menuEasingTable[index];
         yArg = 0x39;
         scaled = (tableVal * 190) / 4096;
         cursorY = func_801E431C(state, renderCtx, cursorY, scaled + 0x9E, yArg);
@@ -1102,7 +1102,7 @@ void func_801E46DC(void) {
     ctx->fadeProgress = 0;
     ctx->cursorPos = 0;
 
-    setFieldFlag(0x3E);
+    SetTutorialUnlockFlag(0x3E);
     func_801E30C4(ctx);
     func_801F0948(0);
 
@@ -1344,11 +1344,11 @@ static TSPRT *func_801E4BD0(u32 *ot, TSPRT *prim, s32 fade) {
  * @param cursorY Current OT cursor position.
  * @return Updated OT cursor position (unchanged if fadeAlpha is 0).
  */
-static s32 func_801E4CB0(TutoState *state, s32 renderCtx, s32 cursorY) {
+static void *func_801E4CB0(TutoState *state, void *renderCtx, void *cursorY) {
     s16 alpha = state->fadeAlpha;
 
     if (alpha != 0) {
-        cursorY = (s32)func_801E4BD0((u32 *)renderCtx, (TSPRT *)cursorY, alpha);
+        cursorY = func_801E4BD0(renderCtx, cursorY, alpha);
     }
     return cursorY;
 }

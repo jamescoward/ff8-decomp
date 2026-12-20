@@ -8,7 +8,7 @@
 #include "battle.h"
 #include "gamestate.h"
 #include "battle/bc_object7.h"
-#include "btl_anim.h"
+#include "ui/display.h"
 #include "game.h"
 #include "psxsdk/libapi.h"
 #include "psxsdk/libetc.h"
@@ -230,6 +230,55 @@ typedef struct {
     /** 0x14 */ SVECTOR unk14;
     /** 0x1C */ u8 pad1C[0x9C - 0x1C];
 } func_800DC9E4_slot;
+
+#define FUNC_800DCC08_POINT_COUNT 5
+#define FUNC_800DCC08_FACE_COUNT 6
+#define FUNC_800DCC08_FLASH_STEPS 0x7 // the brightness cycles through 8 steps
+#define FUNC_800DCC08_SPIN_STEP 0x70
+#define FUNC_800DCC08_GTE_FLAG_MASK 0x66000
+#define FUNC_800DCC08_TPAGE 0x20
+
+typedef struct {
+    /** 0x00 */ s16 unk0;
+    /** 0x02 */ s16 unk2;
+    /** 0x04 */ s16 unk4;
+    /** 0x06 */ s16 unk6;
+} func_800DCC08_offset;
+
+typedef struct {
+    /** 0x00 */ u8 unk0;
+    /** 0x01 */ u8 unk1;
+    /** 0x02 */ u8 unk2;
+    /** 0x03 */ u8 unk3;
+} func_800DCC08_face;
+
+typedef struct {
+    /** 0x00 */ s32 sxy;
+    /** 0x04 */ s32 flag;
+} func_800DCC08_screen;
+
+/** Each point is first a position in the world, then where the GTE projected it. */
+typedef union {
+    /** 0x00 */ SVECTOR world;
+    /** 0x00 */ func_800DCC08_screen screen;
+} func_800DCC08_point;
+
+/** The GTE's V0 with VZ loaded as a whole word, as the original does. */
+typedef struct {
+    /** 0x00 */ s16 vx;
+    /** 0x02 */ s16 vy;
+    /** 0x04 */ s32 vz;
+} func_800DCC08_centre;
+
+extern func_800DCC08_offset D_800ECA00[FUNC_800DCC08_POINT_COUNT];
+extern u32 D_800ECA28[];
+extern s8 D_800ECA64[];
+extern u32 *D_800ECA68[];
+extern func_800DCC08_face D_800ECA74[FUNC_800DCC08_FACE_COUNT];
+extern s16 D_80103170;
+extern u16 D_80103172;
+extern u16 D_80103174;
+extern u32 *D_80103178;
 
 void func_800DADB4(D_80103248_entry *arg0, u16 arg1);
 void func_800DC928(void);
@@ -1717,7 +1766,7 @@ void func_800DC664(void) {
                     str = g_gameState.mainData.party.grieverName;
                 }
             }
-            copyString(D_80103010[i].unk00, str);
+            CopyString(D_80103010[i].unk00, str);
         } else {
             D_80103010[i].unk00[0] = 0;
         }
@@ -1915,7 +1964,122 @@ u16 func_800DCAA0(func_800DA984_buf_entry *arg0, s32 *arg1, u16 arg2) {
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object20", func_800DCAA0);
 #endif
 
+#ifdef NON_MATCHING
+void func_800DCC08(void) {
+    BattleGfx *gfx;
+    u32 head;
+    s32 slot;
+    s32 dp;
+    func_800DCC08_point points[FUNC_800DCC08_POINT_COUNT];
+    SVECTOR origin;
+    func_800DCC08_point *p;
+    func_800DCC08_offset *offset;
+    func_800DCC08_face *face;
+    func_800DCC08_centre centre;
+    s32 sumX;
+    s32 sumY;
+    s32 sumZ;
+    s32 sn;
+    s32 cs;
+    s32 otz;
+    u32 *ot;
+    u32 *colours;
+    POLY_G3 *prim;
+    DR_TPAGE *tpage;
+    s32 i;
+
+    gfx = D_800FA5E8;
+    head = getDisplayListHead();
+    slot = func_800D4110();
+    if (slot < 0) {
+        D_80103172 = 0;
+        D_80103174 = 0;
+        D_80103178 = D_800ECA28;
+    } else if (!(D_800EF724 & D_800EF724_FLAG_8000)) {
+        dp = 0x1000 - ((D_80103172 & FUNC_800DCC08_FLASH_STEPS) << 10);
+        if (dp < 0) {
+            dp = -dp;
+        }
+        dp = dp / 2 + 0x400;
+        if (func_800DC948(slot)) {
+            D_80103172++;
+            if (!(D_80103172 & 1)) {
+                D_80103174++;
+                if (D_800ECA64[D_80103174] < 0) {
+                    D_80103174 = 0;
+                }
+                D_80103178 = D_800ECA68[D_800ECA64[D_80103174]];
+            }
+            func_800DC928();
+            func_800DC9A0(slot, &origin, 0);
+            D_80103170 += FUNC_800DCC08_SPIN_STEP;
+            func_800DC928();
+            sumX = 0;
+            sumY = 0;
+            sumZ = 0;
+            for (i = 0; i < FUNC_800DCC08_POINT_COUNT; i++) {
+                offset = &D_800ECA00[i];
+                sn = rsin(D_80103170);
+                cs = rcos(D_80103170);
+                p = &points[i];
+                p->world.vx = origin.vx + (sn * offset->unk0 - offset->unk4 * cs) / 4096;
+                p->world.vy = origin.vy + offset->unk2;
+                p->world.vz = origin.vz + (offset->unk0 * cs + sn * offset->unk4) / 4096;
+                sumX += p->world.vx;
+                sumY += p->world.vy;
+                sumZ += p->world.vz;
+            }
+            centre.vx = sumX / FUNC_800DCC08_POINT_COUNT;
+            centre.vy = sumY / FUNC_800DCC08_POINT_COUNT;
+            centre.vz = sumZ / FUNC_800DCC08_POINT_COUNT;
+            gte_ldv0(&centre);
+            gte_rtps();
+            gte_stszotz(&otz);
+            ot = &gfx->ot[otz / 4 - 2];
+            func_800DC928();
+            for (i = 0; i < FUNC_800DCC08_POINT_COUNT; i++) {
+                p = &points[i];
+                gte_ldv0(&p->world);
+                gte_rtps();
+                gte_stsxy(&p->screen.sxy);
+                gte_stflg(&p->screen.flag);
+            }
+            colours = D_80103178;
+            prim = (POLY_G3 *)head;
+            for (i = 0; i < FUNC_800DCC08_FACE_COUNT; i++) {
+                face = &D_800ECA74[i];
+                if (points[face->unk0].screen.flag & points[face->unk1].screen.flag & points[face->unk2].screen.flag & FUNC_800DCC08_GTE_FLAG_MASK) {
+                    continue;
+                }
+                if (NormalClip(points[face->unk0].screen.sxy, points[face->unk1].screen.sxy, points[face->unk2].screen.sxy) <= 0) {
+                    continue;
+                }
+                setPolyG3(prim);
+                *(s32 *)&prim->x0 = points[face->unk0].screen.sxy;
+                *(s32 *)&prim->x1 = points[face->unk1].screen.sxy;
+                *(s32 *)&prim->x2 = points[face->unk2].screen.sxy;
+                gte_lddp(dp);
+                // Also loads RGBC, which the original leaves alone (docs/port-requests.md R26).
+                gte_ldrgb3(&colours[face->unk0], &colours[face->unk1], &colours[face->unk2]);
+                gte_dpct();
+                gte_strgb3(&prim->r0, &prim->r1, &prim->r2);
+                // The store of the first colour also overwrites the code byte.
+                setPolyG3(prim);
+                setSemiTrans(prim, 1);
+                addPrimFast(ot, prim);
+                prim++;
+            }
+            tpage = (DR_TPAGE *)prim;
+            setDrawTPage(tpage, 1, 1, FUNC_800DCC08_TPAGE);
+            addPrimFast(ot, tpage);
+            head = (u32)(tpage + 1);
+        }
+    }
+    storeGpuPacket(head);
+}
+#else
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object20", func_800DCC08);
+#endif
 
 void func_800DD1A8(void) {
 }

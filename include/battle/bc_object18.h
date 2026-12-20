@@ -72,6 +72,7 @@ void func_800D5D08(s32 arg0, s32 arg1);
 void func_800D5D84(s32 a0);
 void func_800D5DD8(s32 arg0);
 void func_800D5E48(void);
+s32 func_800D6090(void);
 void func_800D60A0(s32 arg0);
 s32 func_800D4110(void);
 TSPRT *func_800D69BC(u32 *arg0, TSPRT *arg1);

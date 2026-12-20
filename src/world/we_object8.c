@@ -57,7 +57,7 @@ s32 func_800B99A4(u16 *arg0) {
     VECTOR sq;
     AngleSlot out;
     SlotEntry *slot;
-    CmdDesc *desc;
+    WorldBlockPolygon *desc;
     u32 dist;
 
     if (D_800C5C34 < 0) {
@@ -90,7 +90,7 @@ s32 func_800B99A4(u16 *arg0) {
         gte_ldtr(0, 0, 0);
         desc = glyphAt(&query, &out);
         if (desc != NULL && D_800C4D64 != desc) {
-            if (desc->type == CMDDESC_TYPE_UNK8) {
+            if (desc->groundType == POLYGON_GROUND_TYPE_UNK_08) {
                 slot->position = D_800DBF48;
                 slot->vec.vx = 0;
                 slot->vec.vy = 0;

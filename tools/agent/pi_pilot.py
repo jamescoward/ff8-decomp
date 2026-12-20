@@ -686,8 +686,27 @@ def effects_line_ok():
         name in new for name in old)
 
 
+EQUIV_TXT = "config/portability/equiv.txt"
+
+
+def equiv_option_problems(base="HEAD"):
+    """Lines the change adds to equiv.txt with an option word: only a person adds those
+    (agent/review.md)."""
+    diff = run(["git", "diff", "-U0", base, "--", EQUIV_TXT], capture_output=True).stdout
+    problems = []
+    for line in diff.splitlines():
+        if not line.startswith("+") or line.startswith("+++"):
+            continue
+        key = line[1:].partition(" # ")[0]
+        if not key.lstrip().startswith("#") and any("=" in w for w in key.split()):
+            problems.append("adds an equiv.txt option, which only a person may add: " + line[1:].strip()[:120])
+    return problems
+
+
 def scope_problem(path):
     """Why a worker may not change this path, or None when it may."""
+    if path == EQUIV_TXT and equiv_option_problems():
+        return equiv_option_problems()[0]
     if path == "Makefile":
         return None if effects_line_ok() else (
             "the Makefile may only gain effect_NNN names on its EFFECTS line")
@@ -1495,7 +1514,15 @@ def main():
                    help="with --batch, start no new function after this long")
     p.add_argument("--record", action="store_true", help="write the result to agent/state/")
     p.add_argument("--dry-run", action="store_true", help="print the prompt and stop")
+    p.add_argument("--check-equiv-options", nargs="?", const="origin/main", metavar="BASE",
+                   help="list the equiv.txt lines added since BASE (default origin/main) that carry an "
+                        "option word, which only a person may add, and exit 1 if there are any")
     args = p.parse_args()
+    if args.check_equiv_options:
+        problems = equiv_option_problems(args.check_equiv_options)
+        for problem in problems:
+            print(problem)
+        sys.exit(1 if problems else 0)
 
     if args.no_review and (args.commit or args.batch):
         sys.exit("pi_pilot: --no-review can't be used with --commit or --batch; a change is "

@@ -2,16 +2,18 @@
 #include "memlayout.h"
 #include "cd.h"
 #include "battle.h"
+#include "peripherals/memcard.h"
 #include "main.h"
 #include "gf.h"
 #include "gamestate.h"
 #include "field_init.h"
 #include "field_init_font.h"
-#include "input/gamepad.h"
+#include "peripherals/gamepad.h"
 #include "psxsdk/libapi.h"
+#include "psxsdk/libmcx.h"
 #include "imgtoc.h"
 #include "cpu.h"
-#include "btl_anim.h"
+#include "ui/display.h"
 
 /** @brief Kernel event control block entity (stride 0xC0). */
 typedef struct {
@@ -28,8 +30,6 @@ typedef struct {
 
 /* --- Externs (sorted by address) --- */
 
-extern BattleConfig g_battleConfig;
-extern CardDataBlock g_cardData;
 extern u8 D_8008369C[];
 
 /* --- Forward declarations --- */
@@ -89,47 +89,44 @@ void func_800980B0(void) {
 void func_800980D0(void) {
     s32 i, j;
 
-    setCardFlag(-1);
+    SetLastMemoryCardResult(MEMORY_CARD_STATUS_NOT_READY);
     func_8004D8C4(0);
     func_8004D930();
     _bu_init();
     _card_auto(0);
     EnterCriticalSection();
 
-    g_cardData.events[0] = OpenEvent(0xF4000001, 4, 0x2000, 0);
-    g_cardData.events[1] = OpenEvent(0xF4000001, 0x8000, 0x2000, 0);
-    g_cardData.events[2] = OpenEvent(0xF4000001, 0x100, 0x2000, 0);
-    g_cardData.events[3] = OpenEvent(0xF4000001, 0x2000, 0x2000, 0);
-    g_cardData.events[4] = OpenEvent(0xF0000011, 4, 0x2000, 0);
-    g_cardData.events[5] = OpenEvent(0xF0000011, 0x8000, 0x2000, 0);
-    g_cardData.events[6] = OpenEvent(0xF0000011, 0x100, 0x2000, 0);
-    g_cardData.events[7] = OpenEvent(0xF0000011, 0x2000, 0x2000, 0);
+    g_cardData.softwareEventFinished = OpenEvent(0xF4000001, 4, 0x2000, 0);
+    g_cardData.softwareEventError = OpenEvent(0xF4000001, 0x8000, 0x2000, 0);
+    g_cardData.softwareEventTimeout = OpenEvent(0xF4000001, 0x100, 0x2000, 0);
+    g_cardData.softwareEventNewCard = OpenEvent(0xF4000001, 0x2000, 0x2000, 0);
+    g_cardData.hardwareEventFinished = OpenEvent(0xF0000011, 4, 0x2000, 0);
+    g_cardData.hardwareEventError = OpenEvent(0xF0000011, 0x8000, 0x2000, 0);
+    g_cardData.hardwareEventTimeout = OpenEvent(0xF0000011, 0x100, 0x2000, 0);
+    g_cardData.hardwareEventNewCard = OpenEvent(0xF0000011, 0x2000, 0x2000, 0);
 
-    EnableEvent(g_cardData.events[0]);
-    EnableEvent(g_cardData.events[1]);
-    EnableEvent(g_cardData.events[2]);
-    EnableEvent(g_cardData.events[3]);
-    EnableEvent(g_cardData.events[4]);
-    EnableEvent(g_cardData.events[5]);
-    EnableEvent(g_cardData.events[6]);
-    EnableEvent(g_cardData.events[7]);
+    EnableEvent(g_cardData.softwareEventFinished);
+    EnableEvent(g_cardData.softwareEventError);
+    EnableEvent(g_cardData.softwareEventTimeout);
+    EnableEvent(g_cardData.softwareEventNewCard);
+    EnableEvent(g_cardData.hardwareEventFinished);
+    EnableEvent(g_cardData.hardwareEventError);
+    EnableEvent(g_cardData.hardwareEventTimeout);
+    EnableEvent(g_cardData.hardwareEventNewCard);
 
     ExitCriticalSection();
 
     for (j = 0; j < 4; j++) {
         for (i = 0; i < 2; i++) {
-            s32 id = packCardId(i, j);
-            markCardBusy(id);
-            setCardStatusSecondary(id, 0);
+            s32 chan = PackMemoryCardChannel(i, j);
+            MarkMemoryCardChanged(chan);
+            SetMemoryCardUnformatted(chan, 0);
         }
     }
 }
 
-/**
- * @brief Wrapper that calls func_8004DF84 (memory card initialization).
- */
 void func_800982B8(void) {
-    func_8004DF84();
+    McxStartCom();
 }
 
 /**

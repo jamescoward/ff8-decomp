@@ -67,6 +67,46 @@ What it still can't see:
   - a wrong return type: `$v0` isn't compared for a function the C declares void.
 tools/emu/nonmatching.py, which runs the game, finds other things.
 
+Realistic start states, found automatically. Random memory can send both versions somewhere the
+game never goes, so a trial starts closer to what the game has. None of this excuses a
+difference; it only changes where trials start:
+  - Constant tables. A table the original indexes (it takes the address with lui and addiu)
+    that lies in a binary's initialised data, that it doesn't also compare with a constant, and
+    that no store instruction in any split binary's asm writes (a `sb`/`sh`/`sw`/`swl`/`swr`/
+    `swc2` to `%lo(that symbol)`), reads as the real image, like code and rodata. Its extent runs
+    to the next symbol. A store through a pointer register isn't seen, so a table written only
+    that way would still read as the image.
+  - Aligned pointers. A global the draft declares as a pointer, or an array of pointers, holds
+    a random word with its low two bits clear until something writes it, and so does a pointer
+    argument, in every trial. Pointers to 8- or 16-bit types are left alone, since the game can
+    point those anywhere.
+  - Call-site arguments. The asm of every split binary is searched for `jal` to the function.
+    Where a call site sets an argument register to a constant, or copies one argument register
+    into another, about half the trials start with one call site's values; the rest keep random
+    arguments, so paths no caller takes are still compared. A call through a pointer table
+    (`.word`) has no constants to find.
+
+Per-function options. config/portability/equiv.txt holds two kinds of line, one meaning each.
+A plain line (binary, function and file, then `#` and the reason) accepts weak evidence that a
+person has read; it says nothing else. A line whose key carries option words sets options and
+accepts nothing: a function that needs both has two lines. Only a person adds an option word,
+and its reason has to say how it was checked (agent/review.md). The options:
+  - `argN=V[,V...]` or `argN=LO..HI` (N from 0 to 3): more values for argument N in the trials
+    that start from a call site, for an argument no call site sets to a constant (an index, say).
+  - `gte-ignore=N[,N...]`: GTE data registers the C can't handle the way the original does with
+    the SDK's macros. They are left out of everything compared (at each call and at the end),
+    and the model's GTE commands don't read them either, since in the model every output depends
+    on every register. equiv.py refuses the option unless the original never writes register N
+    and never runs a command that reads it as a value; it knows those commands for register 6
+    (RGBC) only, so other registers are refused. Every other check still runs: the calls, the
+    memory written, $v0, and every other GTE register.
+  - `undefined-return=REG`: on some path the original returns one of $s0 to $s7 without ever
+    setting it, so $v0 is whatever the caller left there. Each of those registers starts every
+    trial holding a value of its own, and a trial where the original's $v0 is one of them,
+    unchanged, is reported as a difference that names the register. With this option naming the
+    same register, $v0 isn't compared in those trials only; everything else in them still is,
+    and $v0 is compared in every other trial. The summary counts the trials it skipped.
+
 Known false positive: an index that random memory makes far out of range into a local array
 reads different locals in each version. Check a reported difference's addresses before calling
 the C wrong.
@@ -74,6 +114,7 @@ the C wrong.
 Adapted from ff9-decomp's tools/equiv.py (CC0).
 """
 import argparse
+import bisect
 import hashlib
 import os
 import re
@@ -165,9 +206,10 @@ def leftover(v, i):
 
 
 class Mem:
-    def __init__(self, seed, images, sparse=False):
+    def __init__(self, seed, images, sparse=False, aligned=()):
         self.seed = seed
         self.sparse = sparse
+        self.aligned = aligned  # globals whose random word has its low two bits clear
         self.images = images  # list of (start, bytes)
         self.w = {}
         self.cache = {}
@@ -201,6 +243,8 @@ class Mem:
                 for lane in range(4):
                     b = (h >> (8 + 10 * lane)) & 0x3FF
                     v |= (0 if b % 3 == 0 else (b >> 2) % 8 if b % 3 == 1 else b >> 2) << (8 * lane)
+            if a in self.aligned:
+                v &= ~3 & MASK
             self.cache[a] = v
         return v
 
@@ -262,6 +306,21 @@ def sx16(v):
     return (v & 0xFFFF) - 0x10000 if v & 0x8000 else v & 0xFFFF
 
 
+REG_NAMES = ["zero", "at", "v0", "v1", "a0", "a1", "a2", "a3", "t0", "t1", "t2", "t3", "t4", "t5", "t6",
+             "t7", "s0", "s1", "s2", "s3", "s4", "s5", "s6", "s7", "t8", "t9", "k0", "k1", "gp", "sp",
+             "fp", "ra"]
+# The saved registers: each starts a trial holding a value of its own, so a return of one of
+# them, unchanged, is a return of what the caller left there.
+LEFTOVER_REGS = list(range(16, 24))
+# GTE commands, by funct, that read each data register as a value (see gte-ignore): RGBC is read
+# by NCCS, NCCT, NCDS, NCDT, CC, CDP, DPCS and DCPL.
+GTE_READERS = {6: {0x1B, 0x3F, 0x13, 0x16, 0x1C, 0x14, 0x10, 0x29}}
+STORE_RE = re.compile(r"^\s*/\*[^*]*\*/\s*(?:sb|sh|sw|swl|swr|swc2)\s+[^,]+,\s*%lo\((\w+)(?:\s*\+\s*(0x[0-9A-Fa-f]+|\d+))?\)",
+                      re.M)
+INS_RE = re.compile(r"^\s*/\*[^*]*\*/\s*(\w+)\s*(.*?)\s*(?:/\*.*)?$")
+_STORED = None
+
+
 def s32(v):
     return v - 0x100000000 if v & 0x80000000 else v
 
@@ -276,8 +335,9 @@ GTE_WRITES = {
 
 
 class Cpu:
-    def __init__(self, mem, lo, hi, protos, addr_names, seed, args, stops=(), gp=None):
+    def __init__(self, mem, lo, hi, protos, addr_names, seed, args, stops=(), gp=None, gte_ignore=()):
         self.m = mem
+        self.gte_ignore = gte_ignore  # GTE registers left out (see "Documented exceptions")
         self.lo, self.hi = lo, hi  # code range executed in place (everything else is an external call)
         self.stops = stops  # entry points inside that range that still count as external calls
         self.protos, self.names = protos, addr_names
@@ -291,6 +351,7 @@ class Cpu:
         self.r[29] = STACK_TOP
         self.r[31] = RA_SENTINEL
         self.r[30] = 0x5E5E0030
+        self.entry = {self.r[i]: REG_NAMES[i] for i in LEFTOVER_REGS}
         self.rhi = self.rlo = 0
         self.g = [0] * 64
         for i in range(64):
@@ -306,7 +367,7 @@ class Cpu:
 
     def gte_cmd(self, word):
         self.gtelog.append((word, tuple(self.g)))
-        h = hashlib.shake_256(struct.pack("<I64I", word, *self.g)).digest(128)
+        h = hashlib.shake_256(struct.pack("<I64I", word, *self.gte_seen())).digest(128)
         out = GTE_WRITES.get(word & 0x3F, GTE_OUT)
         for i, reg in enumerate(sorted(GTE_OUT)):
             if reg in out:
@@ -323,6 +384,10 @@ class Cpu:
         self.g[31] %= 33
         if 24 in out and self.g[63] % 8 == 0:
             self.g[24] = 0
+
+    def gte_seen(self):
+        """The GTE registers as compared: the ignored ones read as 0."""
+        return [0 if i in self.gte_ignore else v for i, v in enumerate(self.g)]
 
     def external(self, target):
         name = self.names.get(target, f"0x{target:08X}")
@@ -342,7 +407,7 @@ class Cpu:
         if n is None:
             shown = [LEFTOVER if i and leftover(a, i) else s for i, (a, s) in enumerate(zip(args, shown))]
         self.calls.append((name, tuple(shown)))
-        self.at_call.append((self.m.digest, hash(tuple(self.g))))
+        self.at_call.append((self.m.digest, hash(tuple(self.gte_seen()))))
         self.m.given += [(a, len(self.calls)) for a in args if sp <= a < STACK_TOP]
         # From what is compared, so that a pointer into the frame gives both versions the same
         # result, and from the trial, so that a path behind a callee's result is taken in some.
@@ -624,6 +689,188 @@ def code_images(elf):
     return out
 
 
+def gte_ignore_problem(images, oaddr, osize, reg):
+    """Why the original's own code rules out leaving GTE data register reg out, or None."""
+    if reg not in GTE_READERS:
+        return "equiv.py only knows which commands read GTE data register %s" % (
+            " and ".join(str(r) for r in sorted(GTE_READERS)))
+    for a in range(oaddr, oaddr + osize, 4):
+        ins = next((struct.unpack_from("<I", d, a - v)[0] for v, d in images if v <= a < v + len(d) - 3), None)
+        if ins is None:
+            break
+        op, rs, rt, rd = ins >> 26, (ins >> 21) & 31, (ins >> 16) & 31, (ins >> 11) & 31
+        if op == 0x12 and rs == 4 and rd == reg:
+            return "the original writes it with mtc2 at %08X" % a
+        if op == 0x32 and rt == reg:
+            return "the original loads it with lwc2 at %08X" % a
+        if op == 0x12 and ins & (1 << 25) and ins & 0x3F in GTE_READERS[reg]:
+            return "the original runs a command that reads it at %08X" % a
+    return None
+
+
+def symbol_addresses():
+    """name -> address for every name in config/symbols.*.txt, and D_/func_ names by their address."""
+    out = {}
+    for fn in sorted(os.listdir(os.path.join(ROOT, "config"))):
+        if fn.startswith("symbols.") and fn.endswith(".txt"):
+            for line in open(os.path.join(ROOT, "config", fn)):
+                m = re.match(r"\s*(\w+)\s*=\s*(0x[0-9A-Fa-f]+)", line)
+                if m:
+                    out.setdefault(m.group(1), int(m.group(2), 16))
+    return out
+
+
+def stored_addresses():
+    """Every address a store in the split asm reaches through %lo(symbol [+ offset]), with the
+    store's width, as a sorted list of (start, end)."""
+    global _STORED
+    if _STORED is None:
+        names = symbol_addresses()
+        out = set()
+        p = subprocess.run(["grep", "-rhE", r"^\s*/\*[^*]*\*/\s*(sb|sh|sw|swl|swr|swc2)\s.*%lo\(", "asm"],
+                           capture_output=True, text=True, cwd=ROOT)
+        width = {"sb": 1, "sh": 2, "sw": 4, "swl": 4, "swr": 4, "swc2": 4}
+        for m in STORE_RE.finditer(p.stdout):
+            name, off = m.group(1), m.group(2)
+            addr = names.get(name)
+            if addr is None:
+                h = re.match(r"(?:D|func|jtbl)_([0-9A-Fa-f]{8})$", name)
+                if not h:
+                    continue
+                addr = int(h.group(1), 16)
+            addr += int(off, 0) if off else 0
+            mnem = m.group(0).split("*/")[1].split()[0]
+            out.add((addr, addr + width[mnem]))
+        _STORED = sorted(out)
+    return _STORED
+
+
+def written(start, end):
+    for a, b in stored_addresses():
+        if a < end and start < b:
+            return True
+    return False
+
+
+def table_addresses(images, lo, hi):
+    """The absolute addresses the code in [lo, hi) takes with lui and addiu/ori, the way it
+    reaches a table it indexes, in a straight scan like compared_globals. A global it only loads
+    directly is left out: that is usually state, which can change through a pointer."""
+    hi16, out = {}, set()
+    for a in range(lo, hi, 4):
+        ins = next((struct.unpack_from("<I", d, a - v)[0] for v, d in images if v <= a < v + len(d) - 3), None)
+        if ins is None:
+            break
+        op, rs, rt = ins >> 26, (ins >> 21) & 31, (ins >> 16) & 31
+        simm = sx16(ins & 0xFFFF)
+        if op == 0x0F:
+            hi16[rt] = (ins & 0xFFFF) << 16
+            continue
+        if rs in hi16 and op in (0x09, 0x0D):
+            out.add((hi16[rs] + (simm if op != 0x0D else ins & 0xFFFF)) & MASK)
+        if op in (0x09, 0x0D, 0x20, 0x21, 0x23, 0x24, 0x25, 0x22, 0x26, 0x0F) and rt in hi16:
+            del hi16[rt]
+    return out
+
+
+def constant_tables(binary, loaded, images, oaddr, osize, syms):
+    """Image segments for the initialised tables the original indexes and no store writes. A
+    global it also compares with a constant is state, not a table, and stays random."""
+    compared = {a for a, _ in compared_globals(images, oaddr, oaddr + osize)}
+    starts = sorted(set(v for v in syms.values() if v >= 0x80000000))
+    loads = []
+    for b in loaded:
+        loads += [(v, d) for v, d, _ in elf_loads(os.path.join(ROOT, common.binaries()[b]["elf"]))]
+    out = []
+    for a in sorted(table_addresses(images, oaddr, oaddr + osize)):
+        if any(v <= a < v + len(d) for v, d in images):
+            continue  # code or rodata: the image already
+        k = bisect.bisect_right(starts, a) - 1
+        if k < 0 or k + 1 >= len(starts):
+            continue
+        start, end = starts[k], min(starts[k + 1], starts[k] + 0x1000)
+        seg = next(((v, d) for v, d in loads if v <= start and end <= v + len(d)), None)
+        if seg is None or written(start, end) or any(start <= c < end for c in compared):
+            continue  # bss, or a table something writes
+        v, d = seg
+        out.append((start, d[start - v:end - v] + bytes(3)))
+    return out
+
+
+SMALL_TYPES = {"u8", "s8", "char", "u16", "s16", "short", "U8", "U16", "signed", "unsigned"}
+
+
+def pointer_globals(text, syms, func):
+    """The addresses of the words that hold the pointers the draft declares as globals, and the
+    indices of func's pointer parameters. Pointers to 8- and 16-bit types are left out."""
+    flat = re.sub(r"\{[^{}]*\}", ";", text)
+    words = set()
+    for m in re.finditer(r"\bextern\s+((?:\w+\s+)*?)(\w+)\s*\*+\s*(\w+)\s*(?:\[\s*(\d+)\s*\])?\s*;", flat):
+        pointee, name, count = m.group(2), m.group(3), m.group(4)
+        if pointee in SMALL_TYPES or name not in syms:
+            continue
+        words.update(syms[name] + 4 * i for i in range(int(count) if count else 1))
+    args = set()
+    m = re.search(r"\b%s\s*\(([^()]*)\)\s*\{" % re.escape(func), text)
+    if m and m.group(1).strip() not in ("", "void"):
+        for i, p in enumerate(m.group(1).split(",")[:4]):
+            pm = re.match(r"\s*(?:const\s+)?(?:\w+\s+)*?(\w+)\s*\*", p)
+            if pm and pm.group(1) not in SMALL_TYPES:
+                args.add(i)
+    return words, args
+
+
+_SITES = {}
+
+
+def call_sites(func, binary):
+    """[({arg: constant}, [(arg, copied from arg)])] for each `jal func` in the split asm."""
+    if func in _SITES:
+        return _SITES[func]
+    p = subprocess.run(["grep", "-rlE", r"\bjal\s+%s\b" % re.escape(func), "asm"],
+                       capture_output=True, text=True, cwd=ROOT)
+    sites = []
+    for path in p.stdout.split():
+        ins = []
+        for line in open(os.path.join(ROOT, path)):
+            if re.match(r"\s*\.L|glabel|\s*\w+:", line):
+                ins.append(("label", []))
+                continue
+            m = INS_RE.match(line)
+            if m:
+                ins.append((m.group(1), [o.strip() for o in m.group(2).split(",")] if m.group(2) else []))
+        for k, (mnem, ops) in enumerate(ins):
+            if mnem != "jal" or ops != [func]:
+                continue
+            block = ins[:k + 2]  # the delay slot runs before the call
+            del block[k]
+            first = 0
+            for n in range(k - 1, -1, -1):
+                m2 = block[n][0]
+                if m2 == "label" or m2 in ("j", "jal", "jr", "jalr") or m2.startswith("b"):
+                    first = n + 2 if m2 != "label" else n + 1
+                    break
+            last = {}
+            for n in range(first, len(block)):
+                m2, ops2 = block[n]
+                if ops2 and re.fullmatch(r"\$a[0-3]", ops2[0]) and not m2.startswith(("s", "b")):
+                    last[int(ops2[0][2])] = (n, m2, ops2)
+            consts, copies = {}, []
+            for reg, (n, m2, ops2) in last.items():
+                if m2 in ("addiu", "ori") and len(ops2) == 3 and ops2[1] == "$zero":
+                    consts[reg] = int(ops2[2], 0)
+                elif m2 in ("addu", "or") and len(ops2) == 3 and "$zero" in ops2[1:]:
+                    other = ops2[2] if ops2[1] == "$zero" else ops2[1]
+                    if other == "$zero":
+                        consts[reg] = 0
+                    elif re.fullmatch(r"\$a[0-3]", other) and last.get(int(other[2]), (-1,))[0] < n:
+                        copies.append((reg, int(other[2])))
+            if consts or copies:
+                sites.append((consts, copies))
+    _SITES[func] = sites
+    return sites
+
+
 def built_nonmatching(loaded):
     """The objects of these binaries that the last build compiled with NON_MATCHING=1."""
     out = []
@@ -737,8 +984,11 @@ def compared_globals(images, lo, hi):
     return {g: sorted(v) for g, v in out.items()}
 
 
-def check(src, func, binary, trials, verbose, seed=0):
-    """Returns (agree, total, message, weak): weak lists why agreeing trials are thin evidence."""
+def check(src, func, binary, trials, verbose, seed=0, opts=None):
+    """Returns (agree, total, message, weak): weak lists why agreeing trials are thin evidence.
+    opts: the function's options from equiv.txt (see parse_baseline_key)."""
+    opts = opts or {}
+    gte_ignore = opts.get("gte-ignore", frozenset())
     binaries = common.binaries()
     loaded = binaries[binary]["under"] + [binary]
     stale = built_nonmatching(loaded)
@@ -761,6 +1011,11 @@ def check(src, func, binary, trials, verbose, seed=0):
     # nm sizes can stop short of a function's switch cases; run up to the next function instead
     osize = max(osize, min((v for v, _ in index.values() if v > oaddr), default=oaddr + osize) - oaddr)
 
+    for reg in sorted(gte_ignore):
+        problem = gte_ignore_problem(images, oaddr, osize, reg)
+        if problem:
+            return 0, 0, "gte-ignore=%d refused: %s" % (reg, problem), []
+
     with tempfile.TemporaryDirectory() as tmp:
         obj, ipath = compile_c(src, binary, tmp)
         undef = [l.split()[-1] for l in run(["mipsel-linux-gnu-nm", "-u", obj]).splitlines()]
@@ -780,6 +1035,7 @@ def check(src, func, binary, trials, verbose, seed=0):
         dsyms = nm(elf)
         dglobal_lines = [l for l in run(["mipsel-linux-gnu-nm", elf]).splitlines() if len(l.split()) == 3]
         protos = prototypes(ipath)
+        ipath_text = open(ipath).read()
         dimg = [(v, d + bytes(ms - len(d))) for v, d, ms in elf_loads(elf)]
     if func not in dsyms:
         return 0, 0, "%s is not defined with -DNON_MATCHING" % func, []
@@ -806,6 +1062,13 @@ def check(src, func, binary, trials, verbose, seed=0):
     # A branch on a global against one exact value is rarely taken from random memory, so when the
     # original has such branches, half as many trials again start with those globals set to the
     # values compared against. The random trials stay as they are.
+    extra = constant_tables(binary, loaded, images, oaddr, osize, syms)
+    aligned, aligned_args = pointer_globals(ipath_text, syms, func)
+    images = extra + images
+    seeded_args = opts.get("args", {})
+    sites = call_sites(func, binary)
+    acknowledged = opts.get("undefined-return")
+    undefined = 0
     targets = compared_globals(images, oaddr, oaddr + osize)
     todo = [(t, False) for t in range(seed, seed + trials)]
     if targets:
@@ -814,7 +1077,7 @@ def check(src, func, binary, trials, verbose, seed=0):
     for t, seeded in todo:
         res = []
         for which in ("orig", "draft"):
-            mem = Mem(t, (dimg if which == "draft" else []) + images)
+            mem = Mem(t, (dimg if which == "draft" else []) + images, aligned=aligned)
             if seeded:
                 for (addr, size), values in sorted(targets.items()):
                     h = hashlib.blake2b(struct.pack("<II", t, addr), digest_size=4).digest()
@@ -823,8 +1086,21 @@ def check(src, func, binary, trials, verbose, seed=0):
             args = [mem.base_word(0x7FF00000 + 4 * i) for i in range(4)]
             for i in range(n_args, 4):
                 args[i] = 0xA0000000 + i
+            for i in aligned_args:
+                args[i] &= ~3 & MASK
+            if sites or seeded_args:
+                h = hashlib.blake2b(struct.pack("<II", t, 0xA4C5), digest_size=8).digest()
+                if h[0] % 2:  # about half the trials start from a call site
+                    for i, values in sorted(seeded_args.items()):
+                        args[i] = values[h[1 + i] % len(values)] & MASK
+                    if sites:
+                        consts, copies = sites[h[6] % len(sites)]
+                        for i, v in consts.items():
+                            args[i] = v & MASK
+                        for i, j in copies:
+                            args[i] = args[j]
             lo, hi = (oaddr, oaddr + osize) if which == "orig" else (dlo, dhi)
-            cpu = Cpu(mem, lo, hi, protos, names, t, args, stops if which == "draft" else (), gp)
+            cpu = Cpu(mem, lo, hi, protos, names, t, args, stops if which == "draft" else (), gp, gte_ignore)
             if which == "draft":
                 cpu.alias = alias
             try:
@@ -862,9 +1138,15 @@ def check(src, func, binary, trials, verbose, seed=0):
             ks = sorted(k for k in set(wo) | set(wd) if wo.get(k) != wd.get(k))
             diffs.append("%d memory bytes differ, first at %08X: orig %s, C %s" % (
                 len(ks), ks[0], wo.get(ks[0]), wd.get(ks[0])))
-        if not is_void and co.r[2] != cd.r[2]:
+        leftover_reg = co.entry.get(co.r[2]) if not is_void else None
+        if leftover_reg is not None and leftover_reg == acknowledged:
+            undefined += 1  # the caller's leftover, as the equiv.txt line acknowledges: not compared
+        elif leftover_reg is not None:
+            diffs.append("v0: the original returns the caller's $%s, which it never set in this trial%s" % (
+                leftover_reg, "" if acknowledged is None else " (equiv.txt acknowledges $%s)" % acknowledged))
+        elif not is_void and co.r[2] != cd.r[2]:
             diffs.append("v0: orig %08X, C %08X" % (co.r[2], cd.r[2]))
-        if co.g != cd.g:
+        if co.gte_seen() != cd.gte_seen():
             diffs.append("the GTE registers end up different")
         if co.events != cd.events:
             diffs.append("events: orig %s, C %s" % (co.events, cd.events))
@@ -875,8 +1157,10 @@ def check(src, func, binary, trials, verbose, seed=0):
     ran = len(todo) - skipped
     size = max(1, osize // 4)
     solid = 100 * sum(1 for n in hits.values() if n >= SOLID_TRIALS) // size
-    msg = "%d/%d trials agree%s%s, %d paths, %d%% of the original's instructions ran, %d%% in %d or more trials" % (
+    msg = "%d/%d trials agree%s%s%s, %d paths, %d%% of the original's instructions ran, %d%% in %d or more trials" % (
         ran - bad, ran, " (%d skipped: the original faulted or hit the step limit)" % skipped if skipped else "",
+        " ($v0 not compared in %d: the original returned the caller's $%s, as equiv.txt acknowledges)" % (
+            undefined, acknowledged) if undefined else "",
         " (%d started with %d compared globals set)" % (len(todo) - trials, len(targets)) if len(todo) > trials else "",
         len(paths), 100 * len(hits) // size, solid, SOLID_TRIALS)
     weak = []
@@ -890,8 +1174,44 @@ def check(src, func, binary, trials, verbose, seed=0):
     return ran - bad, ran, "\n    ".join([msg] + first), weak
 
 
+def parse_baseline_key(line):
+    """An equiv.txt key (binary, function, file) and its options (see "Per-function options")."""
+    words, opts = [], {}
+    for w in line.split():
+        name, eq, value = w.partition("=")
+        if not eq:
+            words.append(w)
+        elif name == "gte-ignore":
+            regs = value.split(",")
+            if not all(r.isdigit() and int(r) <= 31 for r in regs):
+                sys.exit("equiv.txt: gte-ignore takes GTE data register numbers 0 to 31: %s" % line)
+            opts[name] = frozenset(int(r) for r in regs)
+        elif re.fullmatch(r"arg[0-3]", name):
+            try:
+                lo, dots, hi = value.partition("..")
+                values = list(range(int(lo, 0), int(hi, 0) + 1)) if dots else [int(v, 0) for v in value.split(",")]
+            except ValueError:
+                sys.exit("equiv.txt: %s takes numbers or LO..HI: %s" % (name, line))
+            opts.setdefault("args", {})[int(name[3])] = values
+        elif name == "undefined-return":
+            if value not in [REG_NAMES[i] for i in LEFTOVER_REGS]:
+                sys.exit("equiv.txt: undefined-return takes a register name such as s3: %s" % line)
+            opts[name] = value
+        else:
+            sys.exit("equiv.txt: unknown option %s: %s" % (name, line))
+    return " ".join(words), opts
+
+
 def main(argv=None):
-    ap = argparse.ArgumentParser()
+    ap = argparse.ArgumentParser(
+        description="Check that NON_MATCHING C behaves like the asm it stands for.",
+        epilog="Constant tables, aligned pointers and call-site arguments are modelled automatically. "
+               "A line in config/portability/equiv.txt either accepts weak evidence (no option words) or "
+               "sets options, never both: argN=V,... or argN=LO..HI adds argument values to the call-site "
+               "trials; gte-ignore=N leaves a GTE data register out of the comparison; undefined-return=REG "
+               "skips $v0 in the trials where the original returns the caller's REG unchanged. Only a person "
+               "adds an option, with a reason that says how it was checked. See "
+               "\"Per-function options\" in this file's docstring.")
     ap.add_argument("src", nargs="?", help="default: every NON_MATCHING function under src/")
     ap.add_argument("--func", help="the function to check in SRC")
     ap.add_argument("--bin", help="the binary SRC belongs to (default: the first built one that has it)")
@@ -906,7 +1226,17 @@ def main(argv=None):
     else:
         todo = nonmatching_functions()
     built = common.built_binaries()
-    baseline = common.load_baseline("equiv")
+    baseline, options = {}, {}
+    for line, reason in common.load_baseline("equiv").items():
+        key, opts = parse_baseline_key(line)
+        if opts:
+            for name, value in opts.items():  # one function's options may sit on several lines
+                if isinstance(value, dict):
+                    options.setdefault(key, {}).setdefault(name, {}).update(value)
+                else:
+                    options.setdefault(key, {})[name] = value
+        else:
+            baseline[key] = reason  # a plain line accepts weak evidence, and nothing else
     failed, thin, seen = 0, 0, set()
     for src, func in todo:
         binary = a.bin or next((b for b in built if src in common.binaries()[b]["sources"]), None)
@@ -914,11 +1244,17 @@ def main(argv=None):
             print("%s %s: no built binary has this file" % (src, func))
             failed += 1
             continue
+        key = "%s %s %s" % (common.group(binary), func, src)
+        opts = options.get(key, {})
         try:
-            agree, total, msg, weak = check(src, func, binary, a.trials, a.v, a.seed)
+            agree, total, msg, weak = check(src, func, binary, a.trials, a.v, a.seed, opts)
         except RuntimeError as e:
             agree, total, msg, weak = 0, 0, str(e), []
-        key = "%s %s %s" % (common.group(binary), func, src)
+        if opts:
+            if "gte-ignore" in opts:
+                msg += "\n    GTE data registers %s left out, as %s documents" % (
+                    ",".join(str(r) for r in sorted(opts["gte-ignore"])),
+                    os.path.relpath(common.baseline_path("equiv"), ROOT))
         if not total:
             status = "ERR"
         elif agree != total:

@@ -5,14 +5,6 @@
 #include "menu_tint.h"
 #include "psxsdk/libgpu.h"
 
-/** @brief Load address of the menu sub-overlays and their page data. */
-#define MENU_SUBOVERLAY_ADDR 0x801D1000
-
-/** @brief Load address of the menus' image data (TIM files). */
-#define MENU_IMAGE_ADDR 0x801CD000
-
-#define MENU_UNK_801D5000_ADDR 0x801D5000
-
 #define INVALID_ID 0xFF /**< Invalid or absent ID. */
 
 /**
@@ -73,7 +65,7 @@ typedef enum {
 #define BATTLE_SCENE_ID_SHIFT 16
 
 typedef void (*MenuTickCallback)();
-typedef s32 (*MenuDrawCallback)();
+typedef void *(*MenuDrawCallback)();
 
 /**
  * @brief Display/rendering configuration for menu panels.
@@ -102,13 +94,16 @@ typedef struct {
     /* 0x20 */ s32 dataPtr;       /**< Pointer to item data array */
 } MenuDisplayConfig; /* 0x24 bytes */
 
+#define setRectXY(rect, posX, posY) (*(s32 *)&(rect)->x = (posY) << 16 | (posX))
+#define setRectWidthHeight(rect, width, height) (*(s32 *)&(rect)->w = (height) << 16 | (width))
+
 /**
  * @brief Per-column renderer that func_801EFBB4 calls for a panel.
  *
  * Called as (ot, packet cursor, MenuDisplayConfig.pageEnd or pageStart,
  * column index, x offset); returns the advanced packet cursor.
  */
-typedef s32 (*MenuRowCallback)(s32, s32, s32, s32, s32);
+typedef void *(*MenuRowCallback)(void *, void *, s32, s32, s32);
 
 /** @brief Shared menu display state (lives in menumain BSS at 0x801FAB00). */
 extern MenuDisplayConfig g_menuDisplayCfg;
@@ -396,14 +391,14 @@ typedef struct {
 } PaperMatSlicePrim; /* 0x20 bytes */
 
 #define setPaperMatPrim(p, dfe, dtd, tp) \
-    setlen(p, 4), (p)->tpage.code[0] = _get_mode(dfe, dtd, tp), (p)->code = 0x62
+    setlen(p, 4), (p)->tpage.code[0] = getDrawTPage(dfe, dtd, tp), (p)->code = 0x62
 #define setPaperMatSlicePrim(p, mode, tw) \
     setlen(p, 7), (p)->twin.code[0] = (mode), (p)->twin.code[1] = (tw), (p)->sprt.tag = 0
 
 extern u8 D_801F7F98[];
 extern FlagEntry D_801F87B8[];
 extern MItemEntry D_801F889C[];
-extern u16 D_801FA3C8[];  /**< 65-entry falloff table, built by menumain func_801EFF64. */
+extern u16 g_menuEasingTable[];
 extern u8 D_801FABC7;
 
 #endif /* MENU_H */

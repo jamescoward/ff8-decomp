@@ -26,47 +26,27 @@ IMPLICIT SetRCnt src/snd_dma.c # no header declares it yet
 IMPLICIT StartRCnt src/snd_dma.c # no header declares it yet
 IMPLICIT StopRCnt src/snd_dma.c # no header declares it yet
 IMPLICIT UnDeliverEvent src/snd_dma.c # no header declares it yet
-IMPLICIT VSync src/btl_anim.c # including psxsdk/libetc.h gives a compile error, new warnings or different code: the call and the declaration disagree
-IMPLICIT _card_format src/btl_anim.c # no header declares it yet
-IMPLICIT _card_write src/btl_anim.c # no header declares it yet
 IMPLICIT addPrimitive src/battle/bc_object21.c # no header declares it yet
 IMPLICIT applyButtonRemapTranslation src/battle/bc_object17.c # including input/button_remap.h gives a compile error, new warnings or different code: the call and the declaration disagree
 IMPLICIT applyButtonRemapTranslation src/battle_results/update.c # including input/button_remap.h gives a compile error, new warnings or different code: the call and the declaration disagree
-IMPLICIT btlMemcpyForward src/menu/menujnc2/menujnc2.c # including btl_anim.h gives a compile error, new warnings or different code: the call and the declaration disagree
-IMPLICIT btlStrcat2 src/menu/menujnc2/menujnc2.c # including btl_anim.h gives a compile error, new warnings or different code: the call and the declaration disagree
-IMPLICIT btlStrlen src/menu/menutips/menutips.c # including btl_anim.h gives a compile error, new warnings or different code: the call and the declaration disagree
 IMPLICIT cdReadSync src/battle/bc_object1.c # including cdrom.h gives a compile error, new warnings or different code: the call and the declaration disagree
 IMPLICIT cdReadSync src/ovl/field_init/field_init.c # including cdrom.h gives a compile error, new warnings or different code: the call and the declaration disagree
-IMPLICIT cdTick src/btl_anim.c # no header declares it yet
-IMPLICIT copyString src/menu/menutest/menutest.c # including btl_anim.h gives a compile error, new warnings or different code: the call and the declaration disagree
-IMPLICIT copyString src/menu/menutips/menutips.c # including btl_anim.h gives a compile error, new warnings or different code: the call and the declaration disagree
 IMPLICIT decodeMessage src/menu/menushop/menushop.c # including numstr.h gives a compile error, new warnings or different code: the call and the declaration disagree
 IMPLICIT decodeMessage src/menu/menushop/menushop2.c # including numstr.h gives a compile error, new warnings or different code: the call and the declaration disagree
 IMPLICIT drawMessageText src/menu/menutest/menutest.c # including ui/text.h gives a compile error, new warnings or different code: the call and the declaration disagree
 IMPLICIT drawMessageText src/menu/menutips/menutips.c # including ui/text.h gives a compile error, new warnings or different code: the call and the declaration disagree
 IMPLICIT drawNumberMenuTint src/menu/menumain/menumain2b.c # including battle_results/number.h gives a compile error, new warnings or different code: the call and the declaration disagree
 IMPLICIT encodeCardFilename src/field/fe_object1.c # no header declares it yet
-IMPLICIT erase src/btl_anim.c # no header declares it yet
 IMPLICIT findBattlePartySlot src/field/fe_object4.c # no header declares it yet
 IMPLICIT findCharacterSlot src/field/fe_object4.c # no header declares it yet
 IMPLICIT findCharacterSlot src/field/fe_object5.c # no header declares it yet
 IMPLICIT findPartySlot src/field/fe_object4.c # no header declares it yet
-IMPLICIT firstfile src/btl_anim.c # no header declares it yet
-IMPLICIT func_8002B898 src/menu/menusav/menusav.c # including ui/window.h gives a compile error, new warnings or different code: the call and the declaration disagree
-IMPLICIT func_8002C56C src/menu/menushop/menushop2.c # including ui/font.h gives a compile error, new warnings or different code: the call and the declaration disagree
 IMPLICIT func_80037240 src/field/fe_object6.c # no header declares it yet
 IMPLICIT func_800381BC src/field/fe_object4.c # no header declares it yet
 IMPLICIT func_80039728 src/283B0.c # no header declares it yet
 IMPLICIT func_8004D8C4 src/ovl/field_init/field_init.c # no header declares it yet
 IMPLICIT func_8004D930 src/ovl/field_init/field_init.c # no header declares it yet
-IMPLICIT func_8004D968 src/btl_anim.c # no header declares it yet
-IMPLICIT func_8004DF84 src/ovl/field_init/field_init.c # no header declares it yet
 IMPLICIT func_8004EC64 src/menu/menusav/menusav.c # no header declares it yet
-IMPLICIT func_8004F200 src/menu/menusav/menusav.c # no header declares it yet
-IMPLICIT func_80050848 src/menu/menusav/menusav.c # no header declares it yet
-IMPLICIT func_800502C8 src/menu/menusav/menusav.c # no header declares it yet
-IMPLICIT func_800503F8 src/menu/menusav/menusav.c # no header declares it yet
-IMPLICIT func_800509C0 src/menu/menusav/menusav.c # no header declares it yet
 IMPLICIT func_800981BC src/tripletriad/be_object1.c # no header declares it yet
 IMPLICIT func_80099B48 src/world/we_object0.c # no header declares it yet
 IMPLICIT func_8009A514 src/battle/bc_object4.c # including battle/bc_object1.h gives a compile error, new warnings or different code: the call and the declaration disagree
@@ -183,7 +163,7 @@ IMPLICIT func_800AF068 src/battle/bc_object3.c # including battle/bc_object6.h g
 IMPLICIT func_800AF4BC src/battle/bc_object9.c # including battle/bc_object7.h gives a compile error, new warnings or different code: the call and the declaration disagree
 IMPLICIT func_800B0074 src/battle/bc_object9.c # including battle/bc_object7.h gives a compile error, new warnings or different code: the call and the declaration disagree
 IMPLICIT func_800B00E8 src/battle/bc_object9.c # including battle/bc_object8.h gives a compile error, new warnings or different code: the call and the declaration disagree
-IMPLICIT func_800B01E8 src/battle/bc_object9.c # including battle/bc_object8.h gives a compile error, new warnings or different code: the call and the declaration disagree
+IMPLICIT CopyString3 src/battle/bc_object9.c # including battle/bc_object8.h gives a compile error, new warnings or different code: the call and the declaration disagree
 IMPLICIT func_800B0248 src/battle/bc_object6.c # including battle/bc_object8.h gives a compile error, new warnings or different code: the call and the declaration disagree
 IMPLICIT func_800B0248 src/battle/bc_object9.c # including battle/bc_object8.h gives a compile error, new warnings or different code: the call and the declaration disagree
 IMPLICIT func_800B02AC src/battle/bc_object6.c # including battle/bc_object9.h gives a compile error, new warnings or different code: the call and the declaration disagree
@@ -208,7 +188,6 @@ IMPLICIT func_800BD540 src/world/we_object6.c # no header declares it yet
 IMPLICIT func_800BD918 src/world/we_object6.c # no header declares it yet
 IMPLICIT func_800BE7FC src/world/we_object0.c # no header declares it yet
 IMPLICIT func_800BE8B0 src/world/we_object0.c # no header declares it yet
-IMPLICIT func_800C00D8 src/effect/effect_002.c # no header declares it yet
 IMPLICIT func_800C0384 src/field/fe_object7.c # including field/fe_object12.h gives a compile error, new warnings or different code: the call and the declaration disagree
 IMPLICIT func_800C03A0 src/field/fe_object7.c # including field/fe_object12.h gives a compile error, new warnings or different code: the call and the declaration disagree
 IMPLICIT func_800C03F4 src/field/fe_object7.c # including field/fe_object12.h gives a compile error, new warnings or different code: the call and the declaration disagree
@@ -217,10 +196,7 @@ IMPLICIT func_800D0530 src/battle/bc_object3.c # no header declares it yet
 IMPLICIT func_800D0530 src/battle/bc_object9.c # no header declares it yet
 IMPLICIT func_800D0B24 src/battle/bc_object7.c # no header declares it yet
 IMPLICIT func_800D0FB0 src/battle/bc_object1.c # no header declares it yet
-IMPLICIT func_800D2DD4 src/battle/bc_object17.c # no header declares it yet
 IMPLICIT func_800D3090 src/battle/bc_object9.c # no header declares it yet
-IMPLICIT func_800DCC08 src/battle/bc_object9.c # no header declares it yet
-IMPLICIT func_800E0478 src/battle/bc_object22.c # no header declares it yet
 IMPLICIT func_800E1880 src/battle/bc_object3.c # no header declares it yet
 IMPLICIT func_801E28D4 src/menu/menutest/menutest.c # no header declares it yet
 IMPLICIT func_801E2ABC src/menu/menugf/menugf.c # no header declares it yet
@@ -228,23 +204,12 @@ IMPLICIT func_801E2ABC src/menu/menujnc2/menujnc2.c # no header declares it yet
 IMPLICIT func_801E2ABC src/menu/menupty/menupty.c # no header declares it yet
 IMPLICIT func_801E59B4 src/menu/menutest/menutest.c # no header declares it yet
 IMPLICIT func_801E6018 src/menu/menutips/menutips.c # no header declares it yet
-IMPLICIT func_801E8CE4 src/menu/menusts/menusts.c # no header declares it yet
-IMPLICIT func_801F0884 src/menu/menumain/menumain2b.c # no header declares it yet
-IMPLICIT func_801F4274 src/menu/menupty/menupty.c # no header declares it yet
-IMPLICIT func_801F4274 src/menu/menusav/menusav.c # no header declares it yet
 IMPLICIT func_801F5984 src/menu/menugf/menugf.c # no header declares it yet
 IMPLICIT func_801F5984 src/menu/menuitem/menuitem.c # no header declares it yet
 IMPLICIT func_801F5984 src/menu/menujnc2/menujnc2.c # no header declares it yet
 IMPLICIT func_801F5984 src/menu/menumgc/menumgc.c # no header declares it yet
 IMPLICIT func_801F5984 src/menu/menupty/menupty.c # no header declares it yet
-IMPLICIT func_801F5EFC src/menu/menuitem/menuitem.c # no header declares it yet
 IMPLICIT func_801F6418 src/menu/menuitem/menuitem.c # no header declares it yet
-IMPLICIT func_801F6AFC src/menu/menusts/menusts.c # including menumain2b.h gives a compile error, new warnings or different code: the call and the declaration disagree
-IMPLICIT func_801F6FE4 src/menu/menusts/menusts.c # including menumain2b.h gives a compile error, new warnings or different code: the call and the declaration disagree
-IMPLICIT func_801F728C src/menu/menuitem/menuitem.c # no header declares it yet
-IMPLICIT func_801F728C src/menu/menushop/menushop2.c # no header declares it yet
-IMPLICIT getDisplayListHead src/menu/menujnc2/menujnc2.c # including btl_anim.h gives a compile error, new warnings or different code: the call and the declaration disagree
-IMPLICIT getDisplayListHead src/menu/menutips/menutips.c # including btl_anim.h gives a compile error, new warnings or different code: the call and the declaration disagree
 IMPLICIT getMenuString src/battle/bc_object1.c # including game.h gives a compile error, new warnings or different code: the call and the declaration disagree
 IMPLICIT getMenuString src/menu/menutest/menutest.c # including game.h gives a compile error, new warnings or different code: the call and the declaration disagree
 IMPLICIT getRenderFlag src/menu/menumain/menumain2.c # no header declares it yet
@@ -252,7 +217,6 @@ IMPLICIT getRenderFlag src/overlay.c # no header declares it yet
 IMPLICIT hideGauge src/field/fe_object9.c # including ui/gauge.h gives a compile error, new warnings or different code: the call and the declaration disagree
 IMPLICIT intToDecStringShort src/menu/menushop/menushop2.c # including numstr.h gives a compile error, new warnings or different code: the call and the declaration disagree
 IMPLICIT intToDecStringShort src/menu/menutest/menutest.c # including numstr.h gives a compile error, new warnings or different code: the call and the declaration disagree
-IMPLICIT loadBattleTimImage src/main.c # no header declares it yet
 IMPLICIT loadSubOverlay src/menu/menutips/menutips.c # including overlay.h gives a compile error, new warnings or different code: the call and the declaration disagree
 IMPLICIT lookupFieldTable src/field/fe_object7.c # no header declares it yet
 IMPLICIT measureMessage src/menu/menutest/menutest.c # including ui/text.h gives a compile error, new warnings or different code: the call and the declaration disagree
@@ -261,8 +225,6 @@ IMPLICIT memcopy src/battle/bc_object1.c # no header declares it yet
 IMPLICIT memcopy src/field/fe_object12.c # no header declares it yet
 IMPLICIT memcopy src/ovl/field_init/field_init.c # no header declares it yet
 IMPLICIT modifyItemQuantity src/menu/menusav/menusav.c # including item.h gives a compile error, new warnings or different code: the call and the declaration disagree
-IMPLICIT nextfile src/btl_anim.c # no header declares it yet
-IMPLICIT read src/btl_anim.c # no header declares it yet
 IMPLICIT replaceLeadingZeros src/menu/menushop/menushop2.c # including numstr.h gives a compile error, new warnings or different code: the call and the declaration disagree
 IMPLICIT replaceLeadingZeros src/menu/menutest/menutest.c # including numstr.h gives a compile error, new warnings or different code: the call and the declaration disagree
 IMPLICIT resolveKernelPtr src/battle/bc_object2.c # no header declares it yet
@@ -274,10 +236,6 @@ IMPLICIT setMenuBrightness src/menu/menutips/menutips.c # including ui/text.h gi
 IMPLICIT setNodeDoneFlag src/tripletriad/be_object1b.c # including tripletriad/be_object3.h gives a compile error, new warnings or different code: the call and the declaration disagree
 IMPLICIT setupWorldMapView src/world/we_object0.c # no header declares it yet
 IMPLICIT setupWorldRender src/world/we_object0.c # no header declares it yet
-IMPLICIT sfxInit src/btl_anim.c # no header declares it yet
-IMPLICIT sfxInit src/menu/menusav/menusav.c # no header declares it yet
-IMPLICIT sfxUpdate src/btl_anim.c # no header declares it yet
-IMPLICIT sfxUpdate src/menu/menusav/menusav.c # no header declares it yet
 IMPLICIT showGauge src/field/fe_object9.c # including ui/gauge.h gives a compile error, new warnings or different code: the call and the declaration disagree
 IMPLICIT showGaugeFull src/field/fe_object9.c # including ui/gauge.h gives a compile error, new warnings or different code: the call and the declaration disagree
 IMPLICIT sndCmd10 src/283B0.c # including snd_init.h gives a compile error, new warnings or different code: the call and the declaration disagree
@@ -291,7 +249,7 @@ IMPLICIT sndCmd14 src/field/fe_object5.c # including snd_init.h gives a compile 
 IMPLICIT sndCmd19 src/field/fe_object5.c # including snd_init.h gives a compile error, new warnings or different code: the call and the declaration disagree
 IMPLICIT sndCmd1A src/field/fe_object5.c # including snd_init.h gives a compile error, new warnings or different code: the call and the declaration disagree
 IMPLICIT sndCmd21 src/menu/menusav/menusav.c # including snd_init.h gives a compile error, new warnings or different code: the call and the declaration disagree
-IMPLICIT sndCmd21 src/world/we_object1.c # including snd_init.h gives a compile error, new warnings or different code: the call and the declaration disagree
+IMPLICIT sndPlayBankSfx src/menu/menusav/menusav.c # including snd_init.h gives a compile error: its two-argument sndCmd21 does not fit the one-argument call the match needs
 IMPLICIT sndCmd40 src/283B0.c # including snd_init.h gives a compile error, new warnings or different code: the call and the declaration disagree
 IMPLICIT sndCmd40 src/field/fe_object7.c # including snd_init.h gives a compile error, new warnings or different code: the call and the declaration disagree
 IMPLICIT sndCmd45 src/283B0.c # including snd_init.h gives a compile error, new warnings or different code: the call and the declaration disagree
@@ -300,7 +258,6 @@ IMPLICIT sndCmdC0 src/field/fe_object5.c # including snd_init.h gives a compile 
 IMPLICIT sndCmdC0 src/field/fe_object7.c # including snd_init.h gives a compile error, new warnings or different code: the call and the declaration disagree
 IMPLICIT sndCmdC1 src/283B0.c # including snd_init.h gives a compile error, new warnings or different code: the call and the declaration disagree
 IMPLICIT sndCmdC1 src/field/fe_object5.c # including snd_init.h gives a compile error, new warnings or different code: the call and the declaration disagree
-IMPLICIT sndCmdC1 src/world/we_object1.c # including snd_init.h gives a compile error, new warnings or different code: the call and the declaration disagree
 IMPLICIT sndCmdC2 src/field/fe_object5.c # including snd_init.h gives a compile error, new warnings or different code: the call and the declaration disagree
 IMPLICIT sndCmdE0 src/battle/bc_object13.c # including snd_init.h gives a compile error, new warnings or different code: the call and the declaration disagree
 IMPLICIT sndCmdE2 src/battle/bc_object13.c # including snd_init.h gives a compile error, new warnings or different code: the call and the declaration disagree
@@ -313,7 +270,6 @@ IMPLICIT sndGatherKeyOnMask src/battle/bc_object13.c # including snd_init.h give
 IMPLICIT sndGetEngineState src/283B0.c # including snd_init.h gives a compile error, new warnings or different code: the call and the declaration disagree
 IMPLICIT sndGetEngineState src/battle/bc_object13.c # including snd_init.h gives a compile error, new warnings or different code: the call and the declaration disagree
 IMPLICIT sndGetEngineState src/field/fe_object5.c # including snd_init.h gives a compile error, new warnings or different code: the call and the declaration disagree
-IMPLICIT sndGetEngineState src/world/we_object1.c # including snd_init.h gives a compile error, new warnings or different code: the call and the declaration disagree
 IMPLICIT sndGetMaxVolume src/field/fe_object5.c # including snd_init.h gives a compile error, new warnings or different code: the call and the declaration disagree
 IMPLICIT sndGetSeqPosition src/field/fe_object5.c # including snd_init.h gives a compile error, new warnings or different code: the call and the declaration disagree
 IMPLICIT sndGetStatus src/283B0.c # declared in several headers (include/snd_init.h, include/world/we_object1.h); which one owns it needs deciding
@@ -323,12 +279,10 @@ IMPLICIT sndKeyOn src/cdread.c # including snd_init.h gives a compile error, new
 IMPLICIT sndKeyOn src/cdrom.c # including snd_init.h gives a compile error, new warnings or different code: the call and the declaration disagree
 IMPLICIT sndPlayBankSfx src/283B0.c # including snd_init.h gives a compile error, new warnings or different code: the call and the declaration disagree
 IMPLICIT sndPlayBankSfx src/battle/bc_object13.c # including snd_init.h gives a compile error, new warnings or different code: the call and the declaration disagree
-IMPLICIT sndPlayBankSfx src/world/we_object1.c # including snd_init.h gives a compile error, new warnings or different code: the call and the declaration disagree
 IMPLICIT sndPlaySfx src/283B0.c # including snd_init.h gives a compile error, new warnings or different code: the call and the declaration disagree
 IMPLICIT sndPlaySfx src/battle/bc_object13.c # including snd_init.h gives a compile error, new warnings or different code: the call and the declaration disagree
 IMPLICIT sndPlaySfx src/field/fe_object5.c # including snd_init.h gives a compile error, new warnings or different code: the call and the declaration disagree
 IMPLICIT sndPlaySfx src/field/fe_object7.c # including snd_init.h gives a compile error, new warnings or different code: the call and the declaration disagree
-IMPLICIT sndPlaySfx src/world/we_object1.c # including snd_init.h gives a compile error, new warnings or different code: the call and the declaration disagree
 IMPLICIT sndProcessAudio src/283B0.c # declared in several headers (include/snd_init.h, include/world/we_object1.h); which one owns it needs deciding
 IMPLICIT sndSeqPlayPan7bit src/menu/menusav/menusav.c # declared in several headers (include/snd_init.h, include/world/we_object1.h); which one owns it needs deciding
 IMPLICIT sndSeqSetTempo src/field/fe_object5.c # including snd_init.h gives a compile error, new warnings or different code: the call and the declaration disagree
@@ -342,16 +296,6 @@ IMPLICIT sndStopPlayback src/283B0.c # including snd_init.h gives a compile erro
 IMPLICIT sndStopPlayback src/field/fe_object7.c # including snd_init.h gives a compile error, new warnings or different code: the call and the declaration disagree
 IMPLICIT sndUploadSampleBank src/battle/bc_object13.c # including snd_init.h gives a compile error, new warnings or different code: the call and the declaration disagree
 IMPLICIT sndUploadSamples src/field/fe_object5.c # including snd_init.h gives a compile error, new warnings or different code: the call and the declaration disagree
-IMPLICIT sndUploadSamples src/world/we_object1.c # including snd_init.h gives a compile error, new warnings or different code: the call and the declaration disagree
 IMPLICIT spawnGradientFade src/tripletriad/be_object1b.c # including tripletriad/be_object3.h gives a compile error, new warnings or different code: the call and the declaration disagree
 IMPLICIT startFadeToWhite src/tripletriad/be_object1b.c # including tripletriad/be_object3.h gives a compile error, new warnings or different code: the call and the declaration disagree
-IMPLICIT storeGpuPacket src/tripletriad/be_object4.c # including btl_anim_packet.h gives a compile error, new warnings or different code: the call and the declaration disagree
 IMPLICIT sumItemQuantities src/field/fe_object7.c # no header declares it yet
-IMPLICIT write src/btl_anim.c # no header declares it yet
-IMPLICIT writeCardBlock src/memcard.c # no header declares it yet
-PARAM openFirstFileRetry src/menu/menusav/menusav.c src/btl_anim.c 3 # the memory card wrappers in btl_anim.c pass pointers as s32; retyping them changes a dozen callers and callees at once
-PARAM readCardCreate src/menu/menusav/menusav.c src/btl_anim.c 2 # the memory card wrappers in btl_anim.c pass pointers as s32; retyping them changes a dozen callers and callees at once
-PARAM readCardCreate src/menu/menusav/menusav.c src/btl_anim.c 3 # the memory card wrappers in btl_anim.c pass pointers as s32; retyping them changes a dozen callers and callees at once
-PARAM readCardFileSync src/menu/menusav/menusav.c src/btl_anim.c 2 # the memory card wrappers in btl_anim.c pass pointers as s32; retyping them changes a dozen callers and callees at once
-PARAM readCardFileSync src/menu/menusav/menusav.c src/btl_anim.c 3 # the memory card wrappers in btl_anim.c pass pointers as s32; retyping them changes a dozen callers and callees at once
-PARAM writeCardSector src/menu/menusav/menusav.c src/btl_anim.c 2 # the memory card wrappers in btl_anim.c pass pointers as s32; retyping them changes a dozen callers and callees at once

@@ -5,7 +5,7 @@
 #include "common.h"
 #include "effect/effect_079_C6E4.h"
 #include "effect.h"
-#include "memcard.h"
+#include "memcard_utils.h"
 #include "effect/lib/bankclear.h"
 #include "effect/lib/drawscript.h"
 #include "effect/lib/entity.h"

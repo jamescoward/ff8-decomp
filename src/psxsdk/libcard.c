@@ -18,7 +18,7 @@ INCLUDE_ASM("asm/nonmatchings/psxsdk/libcard", func_8004D8C4);
 
 INCLUDE_ASM("asm/nonmatchings/psxsdk/libcard", func_8004D930);
 
-INCLUDE_ASM("asm/nonmatchings/psxsdk/libcard", func_8004D968);
+INCLUDE_ASM("asm/nonmatchings/psxsdk/libcard", StopCARD);
 
 INCLUDE_ASM("asm/nonmatchings/psxsdk/libcard", InitCARD2);
 
@@ -51,5 +51,3 @@ INCLUDE_ASM("asm/nonmatchings/psxsdk/libcard", FORMAT_OBJ_320);
 INCLUDE_ASM("asm/nonmatchings/psxsdk/libcard", _card_read);
 
 INCLUDE_ASM("asm/nonmatchings/psxsdk/libcard", _card_status);
-
-INCLUDE_ASM("asm/nonmatchings/psxsdk/libcard", func_8004DF84);

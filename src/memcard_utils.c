@@ -1,6 +1,6 @@
 #include "common.h"
-#include "memcard.h"
-#include "btl_anim.h"
+#include "memcard_utils.h"
+#include "peripherals/memcard.h"
 
 extern u8 g_gameVersion;
 
@@ -68,9 +68,10 @@ static u32 mcXorChecksum(u8 *frame) {
 
 /**
  * @brief Zero 128 bytes of memory (memory card frame header size).
- * @param ptr Pointer to the buffer to clear.
+ * @param buf Pointer to the buffer to clear.
  */
-void mcZeroFrame(u8 *ptr) {
+void mcZeroFrame(void *buf) {
+    u8 *ptr = buf;
     s32 count = 128;
     do {
         *ptr++ = 0;
@@ -147,27 +148,27 @@ s32 func_800379AC(s32 arg0)
 {
     u8 buffer[0x80];
     s32 i;
-    if (pollCardReady(arg0) != 2)
+    if (CheckMemoryCardWithRetries(arg0) != MEMORY_CARD_STATUS_UNFORMATTED)
         return 0;
     mcFillFF(buffer);
-    if (!writeCardBlock(arg0, buffer, 0))
+    if (!WriteMemoryCardFrame(arg0, buffer, 0))
         return 0;
     mcInitDirUsed(buffer);
     for (i = 0; i < 0xF; i++)
-        if (!writeCardBlock(arg0, buffer, i + 1))
+        if (!WriteMemoryCardFrame(arg0, buffer, i + 1))
             return 0;
     mcInitDirFree(buffer);
     for (i = 0; i < 0x14; i++)
-        if (!writeCardBlock(arg0, buffer, i + 0x10))
+        if (!WriteMemoryCardFrame(arg0, buffer, i + 0x10))
             return 0;
     mcFillFF(buffer);
     for (i = 0; i < 0x1C; i++)
-        if (!writeCardBlock(arg0, buffer, i + 0x24))
+        if (!WriteMemoryCardFrame(arg0, buffer, i + 0x24))
             return 0;
     mcInitHeader(buffer);
-    if (!writeCardBlock(arg0, buffer, 0))
+    if (!WriteMemoryCardFrame(arg0, buffer, 0))
         return 0;
-    markCardBusy(arg0);
+    MarkMemoryCardChanged(arg0);
     return 1;
 }
 

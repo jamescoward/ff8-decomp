@@ -49,23 +49,22 @@ Each probably sits inside another function's asm, or in a block splat didn't spl
 | Name | Called from | Notes |
 |---|---|---|
 | `func_800211B4` | field (`fe_object6.c`, `fe_object7.c`) | main's code range |
-| `func_8004D8C4`, `func_8004DF84` | field_init (`field_init.c`) | main's code range |
+| `func_8004D8C4`, `McxStartCom` | field_init (`field_init.c`) | main's code range |
 | `func_800981BC` | tripletriad (`be_object1.c`) | tripletriad's range: in the `be_data` asm block? |
 | `func_8013E000`, `func_8013EE04` | battle (`bc_object10.c`, `bc_object13.c`) | in main's file past the mode slot (R7) |
 
 The port needs each split out as a function with an `INCLUDE_ASM` (and then R1), or the caller
 pointed at the real function.
 
-Answered for `func_8004D8C4` and `func_8004DF84`: each sat after a BIOS call stub, in the asm of
+Answered for `func_8004D8C4` and `McxStartCom`: each sat after a BIOS call stub, in the asm of
 `_new_card` and of `_card_status` (a stub's `jr $t2` isn't a return, so splat ran the next function
-into it). Both are now in `config/symbols.main.txt` and have an `INCLUDE_ASM` in
-`src/psxsdk/libcard.c`. They are SDK code, so the port defines them in `port/sdk/psyq.c`.
+into it). Both are now in `config/symbols.main.txt` and have an `INCLUDE_ASM`, in
+`src/psxsdk/libcard.c` and `src/psxsdk/libmcx.c`. They are SDK code, so the port defines them in
+`port/sdk/psyq.c`.
 `func_8004D8C4` looks like libcard's `InitCARD`: it calls `ChangeClearPAD(0)`, clears its argument
 when `ReadInitPadFlag()` is 0, then calls `InitCARD2` and the three kernel patches, as `InitCARD` does.
-`func_8004DF84` looks like libmcx's `McxStartCom` (R11): it puts a vblank handler that drives the
-serial port at the end of the kernel's priority 2 interrupt chain, and `cdTick`, which takes the
-same handler out, would be `McxStopCom`. Neither name is in the symbols yet: someone should confirm
-them in the running game first.
+`McxStartCom` (R11) puts a vblank handler that drives the serial port at the end of the kernel's
+priority 2 interrupt chain, and `McxStopCom` takes the same handler out.
 
 ## R4. Symbol types
 
@@ -85,7 +84,7 @@ Until then: the port gives `preInitStub` the same empty body, in `port/sdk/psyq.
 | Binary | Name used | Resolves to |
 |---|---|---|
 | field | `D_800D60A0` | battle's `func_800D60A0` |
-| menushop | `D_801EB150`, `D_801EB2E4` | menusav's `func_801EB150`, `func_801EB2E4` |
+| menushop | `D_801EB150`, `D_801EB2E4` | menusav's `WriteThreeDecimalDigits`, `CalculateBokoIdFromSerialNumber` |
 
 A `D_` name for code works, but it hides that the binary calls into another one. Declaring them
 as the functions they are, in the owner's header, would make the port's guess unnecessary.
@@ -133,9 +132,8 @@ the game's loader has finished a read (`cdread.c`). None of these needs to chang
   under a name the prelude can redefine would do.
 - **An asm statement in a function body**: `transitionRandom` in `btl_transition.c`, and the
   pinned `addu` in `menuabl.c`. These need a NON_MATCHING alternative or a macro.
-- **C newer compilers reject**: the shadowed K&R parameter `chanId` in `getCardInfo`
-  (`btl_anim.c`), the untyped `register idx;` in `getBattleEntitySubField` (`ui/window.c`), and
-  the call to `func_8009B3D0` before any prototype (`bc_object1.c`).
+- **C newer compilers reject**: the untyped `register idx;` in `getBattleEntitySubField`
+  (`ui/window.c`), and the call to `func_8009B3D0` before any prototype (`bc_object1.c`).
 - **The asm label on `ff8main`** (`main.c`): the port calls `ff8main` itself.
 - **A kernel area address**: `initIntroOverlay` (`intro.c`) sets the CD mode from the byte at
   `0x80`, `CdControlB(0xE, (u8 *)0x80, 0)`, which is 0 on the PS1. A macro for a kernel area
@@ -178,15 +176,9 @@ Until then: those words keep their PS1 values, and calling one would crash.
 
 ## R11. The PocketStation library under libsnd's names
 
-`src/psxsdk/libsnd.c` (from `0x8004DFF4`) doesn't look like libsnd: it drives the memory card
-ports' serial interface from a vblank handler (`D_8005EB98`, on `0x1F801040`), and the save menu
-calls it to tell a PocketStation from a memory card. It matches libmcx, Psy-Q's PocketStation
-library: `sfxUpdate(mode, cmd, result)` has the signature and return values of `McxSync`, `cdTick`
-would be `McxStopCom`, and `func_8004DF84` (R3) `McxStartCom`. FF8 uses a PocketStation for
-Chocobo World, which fits. Renaming the file and the functions needs the names confirmed first.
-
-Until then: `port/sdk/psyq.c` defines the ones the title menu calls under their current names
-(`port/README.md`).
+Answered upstream: what was `src/psxsdk/libsnd.c` is libmcx, Psy-Q's PocketStation library, and is
+now `src/psxsdk/libmcx.c`, with `McxStartCom` (R3), `McxStopCom`, `McxSync`, `McxExecFlag` and the
+others named. `port/sdk/psyq.c` defines the ones the title menu calls (`port/README.md`).
 
 ## R12. Disc files that hold main RAM addresses
 
@@ -213,7 +205,7 @@ Until then: the port is built with `-fno-aggressive-loop-optimizations` (`port/M
 flexible array member (`entries[]`) would make the flag unnecessary if the PS1 compiler takes it;
 otherwise a `VAR_ARRAY` macro that is `1` for the PS1 and empty for the port would do.
 
-## R14. Battle functions that use a value the original never set
+## R14. Functions that use a value the original never set
 
 These match, so the original does the same, and a native build of the C is free to do something
 else. Each site has a comment saying so:
@@ -225,9 +217,17 @@ else. Each site has a comment saying so:
 | `func_800C8E54` | `src/battle/bc_object15.c` | `slot` and `vec`, stored in the new entry when `unkE` is not 1 to 4 |
 | `func_800B8564` | `src/battle/bc_object10.c` | returns the address of `unk8` in a NULL entry when the list is full (after `SystemError`) |
 | `func_800D15B4` | `src/battle/bc_object17.c` | returns the address of `unk8` in a NULL entry when the list is full |
+| `func_800C02D8` | `src/world/we_object11.c` | the return value, the caller's `$s3`, when the mode argument is neither 0x11 nor 0x12 |
 
 The last two are marked `PSX_NULLABLE`. On the PS1 the first three read whatever the register or
 stack slot held.
+
+`func_800C02D8` is a world function and a guarded NON_MATCHING block, unlike the rest. Its only
+caller, `func_800C0CA4`, passes 0x11, and the 0x11 pass calls it again only with 0x12, so the
+game never takes the unset path. Its C returns NULL there, as its comment says, and
+`config/portability/equiv.txt` acknowledges the leftover return (`undefined-return=s3`). If the
+value ever turns out to matter, task C8's RAM comparison is the place to see it, as it was for
+R22.
 
 Until then: the port builds them as they are. It should give the first three a defined value (0
 and NULL) under its own guard if a trace ever shows the unset path taken, and treat the small
@@ -293,7 +293,7 @@ Until then: the port's callers read an undefined value. The port needs the funct
 
 ## R18. Narrow types seen as `int`
 
-- `applyButtonRemapTranslation` takes and returns `u16` (`include/input/button_remap.h`).
+- `applyButtonRemapTranslation` takes and returns `u16` (`include/peripherals/button_remap.h`).
   `src/field/fe_object1.c`, `src/tripletriad/be_object4.c` and `src/world/we_object3.c` declare it
   locally as `s32 (s32)`, because the real prototype makes the caller mask the argument and the
   result, which changes the output (`config/portability/narrow_args.txt`).
@@ -416,3 +416,70 @@ copy how it does it:
 Handwritten functions off the port's path stay away from workers.
 
 Until then: a person or a one-off session writes them, as for R2.
+
+## R26. `func_800DCC08` leaves RGBC different
+
+`func_800DCC08` (`src/battle/bc_object20.c`) draws six shaded triangles over a battle slot. The
+original loads each triangle's three colours into the GTE's RGB0 to RGB2 with `mtc2` and runs
+DPCT. Its C is a guarded NON_MATCHING block. It has to use `gte_ldrgb3`, the only Psy-Q macro that
+loads those three registers, and that macro also loads RGBC (GTE data register 6) with the third
+colour. Psy-Q has no macro that keeps or stores RGBC, so the C can't put the old value back. Two
+things differ:
+
+- In memory, only each POLY_G3's `pad1` and `pad2` bytes, which take the code byte that DPCT
+  copies from RGBC. The GPU ignores them. The primitive's own code byte is set afterwards and
+  is the same.
+- RGBC itself is left holding the third colour after the function. A later GTE command that
+  reads RGBC as a value without loading it first (NCCS, NCCT, NCDS, NCDT, CC, CDP, DPCS or
+  DCPL) would see a different value.
+
+`config/portability/equiv.txt` leaves register 6 out of `equiv.py`'s comparison for this
+function only (`gte-ignore=6`). Every other check still runs, and `equiv.py` refuses the option
+if the original itself writes RGBC or runs one of those commands.
+
+A decision review scanned for code that could see the difference. In battle, only
+`func_800DCC08` runs a command that reads RGBC without loading register 6 first. The SDK's
+`Intpl`, `NormalColor` and `NormalColor3` do too, but nothing calls them. The effect overlays
+that aren't split yet and the stage overlays weren't scanned.
+
+The symptom to look for: objects in battle that are lit or coloured wrongly after this
+function runs, in the port and not on the PS1. If that happens, there are two ways out: a
+register macro outside the SDK that loads RGB0 to RGB2 with `mtc2` as the original does, or
+checking that every GTE colour or lighting command that runs after it loads RGBC first.
+
+## R27. The nightly battle check counts loading frames
+
+The nightly check (`tools/nightly.py`, `config/nightly.yaml`) plays the battle fixture with the
+original code and with all the NON_MATCHING C swapped in, and compares the two at the 2000th and
+3000th call of `func_800B26B8`, the battle's frame function. While the battle loads, that
+function runs many times a vblank, so how many frames go by before the stage shows depends on how
+many cycles each frame takes. Two NON_MATCHING functions take a different number of cycles from
+the asm while computing the same thing, and each moves the end of loading by one frame:
+
+- `func_800C675C` (`src/battle/bc_object14.c`). The asm multiplies the buffer index by 0x1C000
+  or 0x24000 with `mult`, and gcc turns the same multiply in the C into shifts. Everything else
+  is the same instruction for instruction. With it swapped, the stage shows one frame later.
+  The asm moved to another address runs exactly like the original.
+- `func_800DCC08` (`src/battle/bc_object20.c`). With it swapped, the stage shows one frame
+  earlier.
+
+With all 46 NON_MATCHING functions the battle runs swapped together, the stage shows one frame
+earlier, so frames 2000 and 3000 are one frame apart from the original's and the whole screen
+differs. Compared one frame apart (swapped 1999 and 2999 against original 2000 and 3000),
+both screenshots are identical. Counting frames with `func_800BAEE8` instead, which the frame
+function calls only once the stage shows, its frames 25 and 1025 land on the same vblanks
+(2355 and 6356) as the frame function's 2000 and 3000, and both screenshots are identical with
+all 46 swapped. R26's RGBC difference doesn't show in this fixture.
+
+RAM still differs at those frames, by 28 KB and 69 KB. Almost all of it is the double buffering:
+`D_800E3F78` flips on every frame, loading frames included, so one extra frame swaps which half of
+`D_80106000` (two 0x1C000-byte display-list buffers) and which of the ordering tables
+`D_800F1BE8` and `D_800F606C` is in use. The same bytes are there, in the other half. A few
+hundred bytes in `g_animCurveFadeIn`, `D_80063388` and `D_801E8000` differ too.
+
+Until this is answered: `emu-battle-screens` and `emu-battle-ram` report a difference whenever a
+NON_MATCHING function in the battle's per-frame path takes a different number of cycles, and so
+can't find a real one. Two ways out, both for the owner of the nightly check to choose: count the
+battle's frames from when the stage shows (`mark: func_800BAEE8`, `frames: [25, 1025]`), and
+for the RAM check either compare the two halves of each double buffer crosswise or list
+`D_80106000`, `D_800F1BE8` and `D_800F606C` under `ignore`.

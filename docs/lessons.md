@@ -16,6 +16,9 @@ differently.
 - Get a host build of the port and one fixture running early. Once the port can report which
   function it stopped at, the picker can work on what the port needs first instead of what is
   easiest.
+- Model realistic start states in the equivalence checker from the start. Here most false
+  failures came from states the game never has: constant tables read as random bytes, pointers
+  that weren't aligned, and mode arguments no caller passes.
 
 ## The loop
 
