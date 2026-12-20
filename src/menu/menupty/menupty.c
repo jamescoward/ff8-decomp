@@ -726,7 +726,23 @@ static void *func_801E69F4(func_801E7584_arg0 *arg0, void *arg1, void *arg2, s32
     return func_801F64A4(arg1, arg2, arg3 - 0x20, y + arg5 * 0x32, &g_gameState.chars[member], &g_charMenuInfo[member], 0);
 }
 
-INCLUDE_ASM("asm/ovl/menupty/nonmatchings/menupty", func_801E6AA0);
+static void *func_801E6AA0(func_801E7584_arg0 *arg0, void *arg1, void *arg2, s32 arg3, s32 arg4) {
+    MenuDisplayConfig *cfg = &g_menuDisplayCfg;
+    s32 i;
+
+    arg3 += 24;
+    arg4 += 56;
+    for (i = 0; i < 3; i++) {
+        arg2 = func_801E69F4(arg0, arg1, arg2, arg3, arg4, i);
+    }
+    cfg->iconType = 0;
+    cfg->iconSubType = 0;
+    cfg->windowBackgroundRect.x = arg3;
+    cfg->windowBackgroundRect.y = arg4;
+    cfg->windowBackgroundRect.w = 168;
+    cfg->windowBackgroundRect.h = 160;
+    return DrawMenuWindow(arg1, arg2, 0x1000, g_menuTint[MENU_TINT_NORMAL]);
+}
 
 INCLUDE_ASM("asm/ovl/menupty/nonmatchings/menupty", func_801E6B6C);
 
