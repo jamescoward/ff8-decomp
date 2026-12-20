@@ -344,6 +344,15 @@ typedef struct {
 #define FUNC_801E700C_BOX_PADDING 14 // added to a label's text width to get its box width
 #define FUNC_801E700C_SCREEN_WIDTH 384
 #define FUNC_801E700C_HALF_WIDTH (FUNC_801E700C_SCREEN_WIDTH / 2)
+#define FUNC_801E9DE8_SCREEN_WIDTH 384
+#define FUNC_801E9DE8_TEXT_ID 3
+#define FUNC_801E9DE8_LINE_HEIGHT 13
+#define FUNC_801E9DE8_HEIGHT_ROUNDING 4
+#define FUNC_801E9DE8_HEIGHT_SHIFT 4
+#define FUNC_801E9DE8_TEXT_Y_OFFSET 9
+#define FUNC_801E9DE8_BOX_MARGIN 10 // gap between the box's left edge and the text
+#define FUNC_801E9DE8_BOX_PADDING_W 20
+#define FUNC_801E9DE8_BOX_PADDING_H 18
 
 #define MEMORY_CARD_BLOCK_COUNT 15
 #define BLOCK_ROWS_PER_PAGE 3
@@ -479,6 +488,7 @@ static void *func_801EA180(SaveMenuCtx *arg0, void *arg1, void *arg2, s32 arg3, 
 void *func_801EA4E0(SaveMenuCtx *, void *, void *, s32, s32);
 void *func_801EA640(SaveMenuCtx *, void *, void *, s32, s32);
 s32 func_801EA034(s32, s32, s32, s32, s32);
+static void *func_801E9DE8(void *arg0, void *arg1, s32 arg2, s32 arg3, u32 arg4);
 static void *func_801E9F10(void *arg0, void *arg1, s32 arg2, s32 arg3, u32 arg4);
 static s32 func_801EB334(s32 a0);
 static s32 func_801EB1DC(s32 arg0);
@@ -4666,7 +4676,36 @@ void *func_801E9D84(void *a0, void *a1, s32 a2, s32 a3, MagazinePageEntry *src) 
     return func_801E9CD4(a0, a1, &g_menuDisplayCfg, g_menuTint[MENU_TINT_NORMAL], src);
 }
 
-INCLUDE_ASM("asm/ovl/menusav/nonmatchings/menusav", func_801E9DE8); /* 0x128 */
+static void *func_801E9DE8(void *arg0, void *arg1, s32 arg2, s32 arg3, u32 arg4) {
+    MenuDisplayConfig *cfg;
+    u32 x;
+    u32 width;
+    u8 *text;
+    u32 size;
+
+    if (arg4 == 0) {
+        return arg1;
+    }
+    arg1 = func_801EF8D8(arg0, arg1);
+    text = func_801E74CC(FUNC_801E9DE8_TEXT_ID);
+    size = measureMessage(text);
+    width = size & 0xFFFF;
+    // The text height reuses size because a separate local for it breaks the match.
+    size >>= 16;
+    size = ((size + FUNC_801E9DE8_HEIGHT_ROUNDING) >> FUNC_801E9DE8_HEIGHT_SHIFT) * FUNC_801E9DE8_LINE_HEIGHT;
+    x = (FUNC_801E9DE8_SCREEN_WIDTH - width) / 2;
+    // func_801F0FEC returns the display list pointer as u32, and giving it a pointer return type breaks the match of func_801F3ABC in menumain.
+    arg1 = (void *)func_801F0FEC(arg0, arg1, x, arg3 + FUNC_801E9DE8_TEXT_Y_OFFSET, text, DIALOG_COLOR_WHITE);
+    x -= FUNC_801E9DE8_BOX_MARGIN;
+    cfg = &g_menuDisplayCfg;
+    cfg->iconType = 0;
+    cfg->iconSubType = 0;
+    cfg->windowBackgroundRect.x = x;
+    cfg->windowBackgroundRect.y = arg3;
+    cfg->windowBackgroundRect.w = width + FUNC_801E9DE8_BOX_PADDING_W;
+    cfg->windowBackgroundRect.h = size + FUNC_801E9DE8_BOX_PADDING_H;
+    return DrawMenuWindow(arg0, arg1, arg4, g_menuTint[MENU_TINT_NORMAL]);
+}
 
 static void *func_801E9F10(void *arg0, void *arg1, s32 arg2, s32 arg3, u32 arg4) {
     MenuDisplayConfig *cfg;
