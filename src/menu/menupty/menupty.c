@@ -86,10 +86,29 @@ typedef struct {
     /** 0x51 */ u8 unk51;
 } func_801E7584_arg0;
 
+#define FUNC_801E8BF4_ARG0_UNK24_1 0x1
+
+#define FUNC_801F0028_FLAG_2 0x2
+#define FUNC_801F0028_FLAG_4 0x4
+
+// func_801E7584_arg0 reads 0x2E..0x3A as halfwords while this view reads them as single bytes.
 typedef struct {
-    /** 0x00 */ u8 pad00[0x38];
+    /** 0x00 */ u8 pad00[0x20];
+    /** 0x20 */ u8 *unk20;
+    /** 0x24 */ u16 unk24;
+    /** 0x26 */ s16 unk26;
+    /** 0x28 */ u8 pad28[2];
+    /** 0x2A */ u16 unk2A;
+    /** 0x2C */ u16 unk2C;
+    /** 0x2E */ u8 unk2E;
+    /** 0x2F */ u8 unk2F;
+    /** 0x30 */ u8 unk30;
+    /** 0x31 */ u8 unk31;
+    /** 0x32 */ u8 pad32[6];
     /** 0x38 */ u8 unk38[3];
     /** 0x3B */ u8 unk3B[8];
+    /** 0x43 */ u8 unk43;
+    /** 0x44 */ u8 unk44;
 } func_801E8BF4_arg0;
 
 static void func_801E5B6C(s32 arg0, s32 arg1);
@@ -111,6 +130,8 @@ void func_801E5800(func_801E7584_arg0 *arg0, s32 arg1);
 s32 func_801E59AC(func_801E7584_arg0 *arg0);
 s32 func_801E5A08(func_801E7584_arg0 *arg0, s32 arg1, s32 arg2);
 void func_801E5E0C(func_801E7584_arg0 *arg0);
+void func_801E7B9C(func_801E8BF4_arg0 *arg0);
+void *func_801E90D0(func_801E8BF4_arg0 *arg0, void *arg1, void *arg2);
 
 void func_801E5800(func_801E7584_arg0 *arg0, s32 arg1) {
     s32 inGrid;
@@ -1169,6 +1190,12 @@ INCLUDE_ASM("asm/ovl/menupty/nonmatchings/menupty", func_801E7B9C);
 /* Party slot coordinate tables */
 static const s16 D_801E9528[4] = {2, 3, -1, 0};
 static const s16 D_801E9530[4] = {1, 3, -1, 0};
+static ST_D_801FAB98 D_801E9538[] = {
+    {10, 13},
+    {INVALID_ID, 0},
+    {0, 0},
+    {0, 0},
+};
 
 static void *func_801E88B4(func_801E7584_arg0 *arg0, void *arg1, void *arg2, s32 arg3, s32 arg4) {
     MenuDisplayConfig *cfg = &g_menuDisplayCfg;
@@ -1332,4 +1359,47 @@ u16 func_801E92B8(void) {
     return mask;
 }
 
-INCLUDE_ASM("asm/ovl/menupty/nonmatchings/menupty", func_801E92FC);
+void func_801E92FC(void) {
+    func_801E8BF4_arg0 *work;
+    s32 i;
+    s32 mask;
+    u8 *ptr;
+
+    work = func_801F179C(func_801E7B9C, func_801E90D0);
+    func_801F0948(0);
+    resetCardSlots(1);
+    g_gameState.mainData.partyLockFlag &= ~PARTY_LOCK_LOCKED;
+    if (work != NULL) {
+        work->unk2E = 0;
+        work->unk44 = 3;
+        work->unk26 = 0;
+        work->unk20 = func_801E5980(D_801E9530[work->unk2E]);
+        work->unk30 = 0;
+        g_gameState.chars[0].characterId = 0;
+        work->unk24 = func_801E92B8();
+        mask = func_801F0028();
+        work->unk2F = INVALID_ID;
+        work->unk2A = 0x1000;
+        work->unk2C = 0;
+        work->unk31 = findNthSetBit(mask & (FUNC_801F0028_FLAG_2 | FUNC_801F0028_FLAG_4), 0);
+        work->unk38[0] = 0;
+        work->unk38[1] = INVALID_ID;
+        work->unk38[2] = INVALID_ID;
+        work->unk24 &= ~FUNC_801E8BF4_ARG0_UNK24_1;
+        for (i = 0; i < 8; i++) {
+            work->unk3B[i] = INVALID_ID;
+        }
+        ptr = work->unk3B;
+        for (i = 0; i < 8; i++) {
+            if ((work->unk24 >> i) & 1) {
+                *ptr++ = i;
+            }
+        }
+        func_801E7B9C(work);
+    }
+    if (func_801EFFB8() == MENU_PARTY_JUNCTION) {
+        func_801F5440();
+        func_801F1D34(D_801E9538);
+        func_801F1DB0(PSX_NULLABLE(work)->unk26);
+    }
+}
