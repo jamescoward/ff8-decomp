@@ -38,7 +38,8 @@ typedef struct {
     /** 0x43 */ u8 unk43;
     /** 0x44 */ u8 pad44;
     /** 0x45 */ u8 unk45;
-    /** 0x46 */ u8 pad46[2];
+    /** 0x46 */ u8 unk46;
+    /** 0x47 */ u8 unk47;
     /** 0x48 */ u8 charIdx; // Character index into g_gameState.chars.
     /** 0x49 */ u8 unk49;
     /** 0x4A */ u8 pad4A;
@@ -627,7 +628,30 @@ L3:
 
 INCLUDE_ASM("asm/ovl/menuext/nonmatchings/menuext", func_801E76D4);
 
+#ifdef NON_MATCHING
+void *func_801E7858(void *arg0, void *arg1, s32 arg2, s32 arg3, s32 arg4) {
+    MenuDisplayConfig *cfg = &g_menuDisplayCfg;
+    ExtMenuCtx *ctx = (ExtMenuCtx *)cfg->dataPtr; // dataPtr is s32 and stores a pointer here.
+    u8 *entry = &ctx->unk30[(arg2 * 11 + arg3) * 2];
+    s32 id = entry[0];
+    s32 quantity = entry[1];
+    s32 dir;
+    s32 x;
+    s32 y;
+
+    if (id == 0 || quantity == 0) {
+        return arg1;
+    }
+    dir = func_801E76A8(func_801E5B88(ctx->unk45, ctx->unk24, ctx->unk46, id, quantity, ctx->unk47));
+    x = cfg->windowBackgroundRect.x + arg4 + 13;
+    y = cfg->windowBackgroundRect.y + arg3 * 13 + 9;
+    arg1 = drawIcon(arg0, arg1, 0xD7, x, y, g_menuTint[MENU_TINT_NORMAL]);
+    arg1 = func_801F0FEC(arg0, arg1, x + 13, y, func_80023A54(id - 1), dir);
+    return drawNumberMenuTint(arg0, arg1, (y << 16) | ((x + 145) & 0xFFFF), quantity, dir);
+}
+#else
 INCLUDE_ASM("asm/ovl/menuext/nonmatchings/menuext", func_801E7858);
+#endif
 
 void *func_801E79C8(ExtMenuCtx *ctx, void *ot, void *prim, s32 x, s32 y) {
     MenuDisplayConfig *cfg = &g_menuDisplayCfg;
