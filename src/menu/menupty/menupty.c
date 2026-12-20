@@ -88,12 +88,12 @@ static void *func_801E8964(func_801E7584_arg0 *arg0, void *arg1, void *arg2, s32
 static void *func_801E69F4(func_801E7584_arg0 *arg0, void *arg1, void *arg2, s32 arg3, s32 arg4, s32 arg5);
 static void *func_801E6C68(func_801E7584_arg0 *arg0, void *arg1, void *arg2, s32 arg3, s32 arg4);
 static void *func_801E8A10(func_801E8BF4_arg0 *arg0, void *arg1, void *arg2, s32 arg3, s32 arg4, s32 arg5);
+static void *func_801E6B6C(func_801E7584_arg0 *arg0, void *arg1, void *arg2, s32 arg3, s32 arg4, s32 arg5);
 // Only this file calls these. Declared static, they would warn as used but never defined while their bodies are INCLUDE_ASM.
 void func_801E5800(func_801E7584_arg0 *arg0, s32 arg1);
 s32 func_801E59AC(func_801E7584_arg0 *arg0);
 s32 func_801E5A08(func_801E7584_arg0 *arg0, s32 arg1, s32 arg2);
 void func_801E5E0C(func_801E7584_arg0 *arg0);
-void *func_801E6B6C(func_801E7584_arg0 *arg0, void *arg1, void *arg2, s32 arg3, s32 arg4, s32 arg5);
 
 void func_801E5800(func_801E7584_arg0 *arg0, s32 arg1) {
     s32 inGrid;
@@ -748,7 +748,30 @@ static void *func_801E6AA0(func_801E7584_arg0 *arg0, void *arg1, void *arg2, s32
     return DrawMenuWindow(arg1, arg2, 0x1000, g_menuTint[MENU_TINT_NORMAL]);
 }
 
-INCLUDE_ASM("asm/ovl/menupty/nonmatchings/menupty", func_801E6B6C);
+static void *func_801E6B6C(func_801E7584_arg0 *arg0, void *arg1, void *arg2, s32 arg3, s32 arg4, s32 arg5) {
+    u32 color;
+    s32 member;
+    s32 x;
+    s32 y;
+    s32 xoff; // computing the offsets on their own lines is needed for the match
+    s32 yoff;
+
+    color = g_menuTint[MENU_TINT_NORMAL];
+    member = arg0->unk47[arg5];
+    if (member == INVALID_ID) {
+        return arg2;
+    }
+    if (((arg0->unk2A >> member) & 1) && arg0->unk40 == 0) {
+        color >>= 1;
+        color &= 0x7F7F7F;
+        color |= g_menuTint[MENU_TINT_NORMAL] & 0xFF000000;
+    }
+    xoff = (arg5 % FUNC_801E8BF4_COLUMNS) * FUNC_801E8BF4_COLUMN_WIDTH + FUNC_801E8BF4_MARGIN;
+    x = arg3 + xoff;
+    yoff = (arg5 / FUNC_801E8BF4_COLUMNS) * FUNC_801E8BF4_ROW_HEIGHT + FUNC_801E8BF4_MARGIN;
+    y = arg4 + yoff;
+    return MenuDrawPortrait(g_gameState.chars[member].characterId, arg1, arg2, x, y, color);
+}
 
 static void *func_801E6C68(func_801E7584_arg0 *arg0, void *arg1, void *arg2, s32 arg3, s32 arg4) {
     MenuDisplayConfig *cfg = &g_menuDisplayCfg;
