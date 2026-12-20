@@ -132,7 +132,8 @@ extern func_800B7C48_vec D_800F02C0;
 typedef struct func_800B9BF8_data {
     /** 0x00 */ EffectMesh unk0;
     /** 0x10 */ EffectMesh unk10;
-    /** 0x20 */ u8 unk20[0x3000];
+    /** 0x20 */ u8 unk20[0x2000];
+    /** 0x2020 */ u8 unk2020[0x1000];
 } func_800B9BF8_data;
 
 extern func_800B9BF8_data *D_800F0860;
