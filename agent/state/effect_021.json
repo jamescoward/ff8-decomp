@@ -8,5 +8,15 @@
   ],
   "status": "matched",
   "updated": "2026-12-20"
+ },
+ "asm/ovl/effect_021/nonmatchings/effect_021/func_801A03B4": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Builds an X-axis rotation matrix from the given angle using sine and cosine scratch space, multiplies the supplied matrix by it in place through the GTE, and releases the scratch allocation."
+  ],
+  "status": "matched",
+  "updated": "2026-12-20"
  }
 }
