@@ -291,14 +291,14 @@ the object; the names are those in PSY-Z's `decomp/symbols.470.txt` and in the s
 
 | Entry here | Psy-Q libmcx |
 |---|---|
-| `func_8004DF84` (inside the `_card_status` asm of the libcard segment) | `McxStartCom` |
-| `cdTick` | `McxStopCom` |
+| `McxStartCom` | `McxStartCom` |
+| `McxStopCom` | `McxStopCom` |
 | `func_8004E034`, `func_8004E088`, `func_8004E0C8`, `func_8004E108`, `func_8004E2B0` | `MCXINIT` statics `text_B0`, `text_104`, `text_144`, `text_184`, `text_32C` |
 | `func_8004E3F4` | `_mcxInitSioMode` |
 | `func_8004E4C8` | `_mcxSetRC2wait` |
 | `func_8004E4E8` | `_mcxChkRC2wait` |
 | `func_8004E588` | `_mcxSioRW` |
-| `sfxUpdate` | `McxSync` |
+| `McxSync` | `McxSync` |
 | `func_8004E874` | `_mcxChkRsrv` |
 | `func_8004E8C4` | `_mcxStepSio` |
 | `func_8004EAE0` | `McxGetApl` |
@@ -307,9 +307,9 @@ the object; the names are those in PSY-Z's `decomp/symbols.470.txt` and in the s
 | `func_8004ED38`, `func_8004EDEC` | statics `text_4D4`, `text_588` |
 | `func_8004EE14` | `McxGetTime` |
 | `func_8004EEB4`, `func_8004EED4` | statics `text_650`, `text_670` |
-| `func_8004EF68` | `McxGetMem` |
+| `McxGetMem` | `McxGetMem` |
 | `func_8004F07C`, `func_8004F11C` | `_mcxTxGetMem`, `_mcxRxGetMem` |
-| `func_8004F200` | `McxSetMem` |
+| `McxSetMem` | `McxSetMem` |
 | `func_8004F314`, `func_8004F3D8` | `_mcxTxSetMem`, `_mcxRxSetMem` |
 | `func_8004F4A0` | `McxReadDev` |
 | `func_8004F560`, `func_8004F638` | `_mcxTxReadDev`, `_mcxRxReadDev` |
@@ -319,21 +319,21 @@ the object; the names are those in PSY-Z's `decomp/symbols.470.txt` and in the s
 | `func_8004FD18` | `McxGetUIFS` |
 | `func_8004FDD8` | `McxSetUIFS` |
 | `func_8004FEAC`, `func_80050018` | statics `text_1658`, `text_17C4` |
-| `func_800502C8` | `McxShowTrans` |
+| `McxShowTrans` | `McxShowTrans` |
 | `func_80050378` | `_mcxTxSetTrans` |
-| `func_800503F8` | `McxHideTrans` |
+| `McxHideTrans` | `McxHideTrans` |
 | `func_8005049C` | `McxCurrCtrl` |
 | `func_80050558` | static `text_1D04` |
 | `func_800505D8` | `McxFlashAcs` |
 | `func_8005067C` | static `text_1E28` |
 | `func_800506B8` | `McxGetSerial` |
 | `func_80050774` | `McxSetLED` |
-| `func_80050848` | `McxCardType` |
+| `McxCardType` | `McxCardType` |
 | `func_80050874` | `McxGetMcxInfo` |
 | `func_8005091C`, `func_80050940` | statics `text_20C8`, `text_20EC` |
-| `func_800509C0` | `McxAllInfo` |
+| `McxAllInfo` | `McxAllInfo` |
 | `func_80050A60`, `func_80050A84` | statics `text_220C`, `text_2230` |
-| `sfxInit` | `McxExecFlag` |
+| `McxExecFlag` | `McxExecFlag` |
 | `func_80050C8C`, `func_80050E34` | statics `text_2438`, `text_25E0` |
 | `func_80051168` | `McxGetInfo` |
 | `func_80051210`, `func_80051234` | statics `text_29BC`, `text_29E0` |
