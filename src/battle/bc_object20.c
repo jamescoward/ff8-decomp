@@ -22,7 +22,7 @@ extern s32 D_80103050;
 extern s32 D_80103054;
 extern u16 D_80103060;
 extern s16 D_80103062;
-extern u8 D_80103238[];
+extern u8 D_80103238;
 extern u8 D_80103070[];
 extern u16 D_80103160;
 extern u16 D_80103162;
@@ -365,7 +365,7 @@ INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object20", func_800DA3F0);
  * @return Byte value at the computed address.
  */
 s32 func_800DA574(void) {
-    u8 idx = *(u8 *)D_80103238;
+    u8 idx = D_80103238;
     D_80103248_entry *entry = &D_80103248[idx];
     return entry->unk27;
 }
@@ -732,59 +732,79 @@ u32 func_800DAD78(u32 a0, u32 a1) {
     }
 }
 
-#ifdef NON_MATCHING
 void func_800DADB4(D_80103248_entry *arg0, u16 arg1) {
+    u16 sel;
+    u16 mask;
     func_800DC334_entry *buf;
+    D_801030F0_entry *p;
     s32 i;
     s32 num1;
     s32 num2;
-    s32 next;
-    u16 mask;
+    D_80103420_Struct *e;
+    s32 h;
+    u8 state;
+    u8 flag;
+    s32 bits;
+    s32 bits2;
 
     buf = func_800DA61C();
     mask = buf->unk1C;
+    sel = arg1;
+    // Masking in two steps is needed for the match.
+    bits = sel & 0x7F;
+    bits &= 7;
+    p = D_801030F0;
     num1 = 0;
-    next = 9;
-    for (i = 0; i < 3; i++) {
-        D_801030F0[i].unk0D = 0;
-        if (D_80103420[i].unk49 == 1) {
+    e = D_80103420;
+    // Walking e and p is needed for the match. Indexing both arrays with i
+    // gives different code.
+    for (i = 0; i < 3; i++, e++, p++) {
+        p->unk0D = 0;
+        state = e->unk49;
+        if (state == 1) {
             if ((mask >> i) & 1) {
-                D_801030F0[i].unk0D = D_80103420[i].unk49;
-                D_801030F0[i].unk04 = buf->unk00[i].half.unk00;
-                D_801030F0[i].unk06 = buf->unk00[i].half.unk02 - 3;
+                p->unk0D = state;
+                p->unk04 = buf->unk00[i].half.unk00;
+                p->unk06 = buf->unk00[i].half.unk02 - 3;
             }
-            D_801030F0[i].unk0A = next;
-            D_801030F0[i].unk08 = arg0->unk18 + 7;
-            D_801030F0[i].unk00 = getBattleCharName(i);
-            D_801030F0[i].unk0C = 2;
-            if ((arg1 >> i) & 1) {
-                D_801030F0[i].unk0E = D_80103420[i].unk49;
+            p->unk08 = arg0->unk18 + 7;
+            p->unk0A = num1 * 13 + 9;
+            p->unk00 = getBattleCharName(i);
+            p->unk0C = 2;
+            if ((bits >> i) & 1) {
+                p->unk0E = state;
             } else {
-                D_801030F0[i].unk0E = 0;
+                p->unk0E = 0;
             }
-            next += 13;
             num1++;
         }
     }
+    // Adding 3 in a second statement is needed for the match, here and before
+    // the last loop. &D_801030F0[3] folds the offset into the address.
+    p = D_801030F0;
+    p += 3;
     num2 = 0;
-    next = 9;
-    for (i = 3; i < 7; i++) {
-        D_801030F0[i].unk0D = 0;
-        if ((arg1 >> i) & 1) {
+    // The copy of sel and the mask on it below are both needed for the match.
+    bits2 = sel;
+    for (i = 3; i < 7; i++, p++) {
+        p->unk0D = 0;
+        if (((bits2 & 0x78) >> i) & 1) {
             if ((mask >> i) & 1) {
-                D_801030F0[i].unk0D = 1;
-                D_801030F0[i].unk04 = buf->unk00[i].half.unk00;
-                D_801030F0[i].unk06 = buf->unk00[i].half.unk02 - 3;
+                p->unk0D = 1;
+                p->unk04 = buf->unk00[i].half.unk00;
+                p->unk06 = buf->unk00[i].half.unk02 - 3;
             }
-            D_801030F0[i].unk08 = 25;
-            D_801030F0[i].unk0A = next;
-            D_801030F0[i].unk00 = D_80103010[i].unk00;
-            D_801030F0[i].unk0C = D_80103238[0] != 0 ? 6 : 3;
-            next += 13;
+            p->unk08 = 25;
+            // Reading D_80103238 here, before the unk0A store, is needed for
+            // the match.
+            flag = D_80103238;
+            p->unk0A = num2 * 13 + 9;
+            p->unk00 = D_80103010[i].unk00;
+            p->unk0C = flag != 0 ? 6 : 3;
             num2++;
         } else {
-            D_801030F0[i].unk08 = -128;
-            D_801030F0[i].unk0A = -128;
+            p->unk08 = -128;
+            p->unk0A = -128;
         }
     }
     if (arg0->unk08 != num2 || arg0->unk09 != num1) {
@@ -801,20 +821,25 @@ void func_800DADB4(D_80103248_entry *arg0, u16 arg1) {
     if (num1 < 3) {
         num1 = 3;
     }
-    arg0->unk14 = 203 - num2 * 13;
-    arg0->unk12 = num2 * 13 + 13;
-    arg0->unk1A = 203 - num1 * 13;
-    arg0->unk16 = num1 * 13 + 13;
-    for (i = 0; i < 3; i++) {
-        D_801030F0[i].unk0A += arg0->unk1A;
+    // Keeping each product in h is needed for the match. Writing num2 * 13
+    // and num1 * 13 out in each store gives different code.
+    h = num2 * 13;
+    arg0->unk14 = 203 - h;
+    arg0->unk12 = h + 13;
+    h = num1 * 13;
+    arg0->unk1A = 203 - h;
+    arg0->unk16 = h + 13;
+    // Walking p is needed for the match in these two loops too.
+    p = D_801030F0;
+    for (i = 0; i < 3; i++, p++) {
+        p->unk0A += arg0->unk1A;
     }
-    for (i = 3; i < 7; i++) {
-        D_801030F0[i].unk0A += arg0->unk14;
+    p = D_801030F0;
+    p += 3;
+    for (i = 3; i < 7; i++, p++) {
+        p->unk0A += arg0->unk14;
     }
 }
-#else
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object20", func_800DADB4);
-#endif
 
 /**
  * @brief Extract bits from entity byte and call func_800D32E8.
@@ -895,7 +920,7 @@ INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object20", func_800DB1BC);
  * @return Halfword value at the computed address.
  */
 s32 func_800DB248(void) {
-    u8 idx = *(u8 *)D_80103238;
+    u8 idx = D_80103238;
     D_80103248_entry *entry = &D_80103248[idx];
     return entry->unk0E;
 }
@@ -937,7 +962,7 @@ u16 func_800DB280(void) {
     s32 toggle06;
 
     spad = (func_800DB280_scratch *)getScratchAddr(0xE4);
-    entry = &D_80103248[D_80103238[0]];
+    entry = &D_80103248[D_80103238];
     result = entry->unk0C;
     entry->unk05 = entry->unk05 == 0;
     entry->unk06 = entry->unk06 == 0;
@@ -986,7 +1011,7 @@ u16 func_800DB280(void) {
     }
 
     if (proceed) {
-        if (spad->unk2D == 6 && D_80103238[0] == 0) {
+        if (spad->unk2D == 6 && D_80103238 == 0) {
             spad10 = 0;
             spad12 = 0;
             spad14 = 0;
@@ -1274,7 +1299,7 @@ u16 func_800DB280(void) {
             }
         }
         if (entry->unk27 == 0) {
-            func_800D0760(entry->unk1C, entry->unk1E, D_80103238[0] != 0 ? 0 : toggle06, 0);
+            func_800D0760(entry->unk1C, entry->unk1E, D_80103238 != 0 ? 0 : toggle06, 0);
         }
         func_800D0844(0, 1);
     }
@@ -1294,7 +1319,7 @@ INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object20", func_800DB280);
  * @param a0 Byte value to store.
  */
 void func_800DBC88(s32 a0) {
-    u8 idx = *(u8 *)D_80103238;
+    u8 idx = D_80103238;
     D_80103248_entry *entry = &D_80103248[idx];
     entry->unk25 = a0;
 }
@@ -1310,7 +1335,7 @@ TSPRT *func_800DBCBC(u32 *arg0, TSPRT *arg1) {
     s32 y;
     s32 i;
 
-    entry = &D_80103248[D_80103238[0]];
+    entry = &D_80103248[D_80103238];
     spad = (func_800DBCBC_scratch *)getScratchAddr(0xE4);
     ot = &arg0[1];
     if (spad->unk21 != 0) {
@@ -1416,7 +1441,7 @@ static void func_800DBF9C(s32 arg0) {
 
     spad = (func_800DBF9C_scratch *)getScratchAddr(0xE4);
     spad->unk2B = (arg0 != 0);
-    entry = &D_80103248[D_80103238[0]];
+    entry = &D_80103248[D_80103238];
     if (arg0 == 1) {
         func_800DA650(entry);
     }
@@ -1502,7 +1527,7 @@ static inline TSPRT *func_800DC0CC_inline(u32 *arg0, TSPRT *arg1) {
     s32 y;
     s32 i;
 
-    entry = &D_80103248[D_80103238[0]];
+    entry = &D_80103248[D_80103238];
     color = ((func_800DC0CC_scratch *)getScratchAddr(0xE4))->unk00;
     // reading unk02 into bits before masking it, instead of one expression,
     // is needed for the match
@@ -1628,7 +1653,7 @@ void func_800DC334(void) {
  * func_800DC334.
  */
 void func_800DC3D0(void) {
-    u8 idx = *(u8 *)D_80103238;
+    u8 idx = D_80103238;
     D_80103248_entry *entry = &D_80103248[idx];
     entry->unk22 = 0;
     entry->unk20 = 0;
@@ -1653,7 +1678,7 @@ void func_800DC41C(s32 arg0, u32 arg1, u8 arg2, s32 arg3, s32 arg4, s32 arg5) {
         flags = spad->unk20 & ~0xF0;
     }
     spad->unk20 = flags;
-    entry = &D_80103248[D_80103238[0]];
+    entry = &D_80103248[D_80103238];
     entry->unk05 = 1;
     entry->unk06 = 1;
     entry->unk1C = arg4;
@@ -1776,7 +1801,7 @@ void func_800DC75C(s32 a0, u8 a1, u8 a2, s32 a3, s32 a4, s32 a5) {
 void func_800DC798(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6, s32 arg7) {
     D_80103248_entry *entry;
 
-    entry = &D_80103248[D_80103238[0]];
+    entry = &D_80103248[D_80103238];
     func_800DC41C(arg0, arg1 & 0xFF, arg2 & 0xFF, arg3, arg4, arg5);
     entry->unk0C = arg6;
     entry->unk0E = arg7;
@@ -1786,7 +1811,7 @@ void func_800DC798(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s
 void func_800DC820(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6, s32 arg7) {
     D_80103248_entry *entry;
 
-    entry = &D_80103248[D_80103238[0]];
+    entry = &D_80103248[D_80103238];
     func_800DC41C(arg0, arg1 & 0xFF, arg2 & 0xFF, arg3, arg4, arg5);
     entry->unk2A = 0x1000;
     entry->unk0C = arg6;
@@ -1811,7 +1836,7 @@ void func_800DC820(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s
  * @param arg6 Sixth parameter (stack, passed through).
  */
 void func_800DC8B8(s32 a0, s32 a1, s32 a2, s32 a3, s32 arg5, s32 arg6) {
-    u8 idx = *(u8 *)D_80103238;
+    u8 idx = D_80103238;
     D_80103248_entry *entry = &D_80103248[idx];
     func_800DC41C(a0, a1 & 0xFF, a2 & 0xFF, a3, arg5, arg6);
     entry->unk28 = 1;
