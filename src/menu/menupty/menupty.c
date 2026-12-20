@@ -1006,6 +1006,16 @@ INCLUDE_ASM("asm/ovl/menupty/nonmatchings/menupty", func_801E90D0);
  *
  * @return Bitmask where bit N is set if character N is party-eligible.
  */
-INCLUDE_ASM("asm/ovl/menupty/nonmatchings/menupty", func_801E92B8);
+u16 func_801E92B8(void) {
+    u16 mask = 0;
+    s32 i;
+
+    for (i = 0; i < CHARACTER_COUNT; i++) {
+        if (g_gameState.chars[i].exists & CHAR_FLAG_UNK08) {
+            mask |= 1 << i;
+        }
+    }
+    return mask;
+}
 
 INCLUDE_ASM("asm/ovl/menupty/nonmatchings/menupty", func_801E92FC);
