@@ -2,6 +2,7 @@
 #include "ability_list.h"
 #include "battle.h"
 #include "ui/display.h"
+#include "ui/icon.h"
 #include "battle_results/number.h"
 #include "menu.h"
 #include "menumain.h"
@@ -30,7 +31,12 @@ typedef struct {
     /** 0x28 */ u8 pad28[8];
     /** 0x30 */ u8 *unk30;
     /** 0x34 */ u8 *unk34;
-    /** 0x38 */ u8 pad38[13];
+    /** 0x38 */ u8 pad38[2];
+    /** 0x3A */ u16 unk3A;
+    /** 0x3C */ u8 pad3C[6];
+    /** 0x42 */ u8 unk42;
+    /** 0x43 */ u8 unk43;
+    /** 0x44 */ u8 pad44;
     /** 0x45 */ u8 unk45;
     /** 0x46 */ u8 pad46[2];
     /** 0x48 */ u8 charIdx; // Character index into g_gameState.chars.
@@ -42,7 +48,8 @@ typedef struct {
     /** 0x4E */ u8 unk4E;
     /** 0x4F */ u8 pad4F;
     /** 0x50 */ u8 unk50;
-    /** 0x51 */ u8 pad51[2];
+    /** 0x51 */ u8 pad51;
+    /** 0x52 */ u8 unk52;
     /** 0x53 */ u8 state; // Render state (0xFF = inactive).
 } ExtMenuCtx;
 #include "numstr.h"
@@ -52,7 +59,10 @@ extern u8 D_801E8C20[];
 extern u8 D_801E8D00[];
 extern u8 D_801E8D80[];
 extern u8 D_801E9600[];
+void *func_801E76D4(void *, void *, s32, s32, s32);
+void *func_801E7858(void *, void *, s32, s32, s32);
 void *func_801E7D88(void *, void *, s32, s32, s32);
+void *func_801E8058(void *, void *, s32, s32, s32);
 
 static s32 func_801E5880(s32 arg0);
 static u8 *func_801E595C(u8 *arg0);
@@ -64,6 +74,7 @@ static u8 *func_801E5AF8(s32 arg0, func_801E59A0_arg1 *arg1);
 static s32 func_801E5B88(s32 arg0, func_801E59A0_arg1 *arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5);
 static void func_801E5CF8(s32 arg0, s32 arg1);
 static void func_801E5E20(ExtMenuCtx *arg0);
+static void func_801E5E88(ExtMenuCtx *arg0);
 static s32 func_801E60C4(s32 card);
 static void func_801E6114(ItemSlot *arg0, s32 arg1, s32 arg2);
 static s32 func_801E61B4(ExtMenuCtx *arg0);
@@ -290,7 +301,19 @@ static void func_801E5E20(ExtMenuCtx *arg0) {
     }
 }
 
-INCLUDE_ASM("asm/ovl/menuext/nonmatchings/menuext", func_801E5E88);
+static void func_801E5E88(ExtMenuCtx *arg0) {
+    switch (arg0->unk45) {
+    case 0:
+    case 1:
+    case 3:
+    case 4:
+        func_801E5CF8(1, arg0->unk49);
+        break;
+    case 2:
+        func_801E5D60(1, arg0->unk49);
+        break;
+    }
+}
 
 /**
  * @brief Dispatches render call based on type byte at offset 0x45
@@ -606,11 +629,61 @@ INCLUDE_ASM("asm/ovl/menuext/nonmatchings/menuext", func_801E76D4);
 
 INCLUDE_ASM("asm/ovl/menuext/nonmatchings/menuext", func_801E7858);
 
-INCLUDE_ASM("asm/ovl/menuext/nonmatchings/menuext", func_801E79C8);
+void *func_801E79C8(ExtMenuCtx *ctx, void *ot, void *prim, s32 x, s32 y) {
+    MenuDisplayConfig *cfg = &g_menuDisplayCfg;
+    s32 rowOffset;
+
+    if (ctx->unk45 != 4) {
+        cfg->iconType = ICON_ITEM;
+        rowOffset = 28;
+    } else {
+        cfg->iconType = ICON_CARDS;
+        rowOffset = 40;
+    }
+    cfg->windowBackgroundRect.w = 166;
+    cfg->windowBackgroundRect.h = 160;
+    cfg->iconSubType = 0;
+    cfg->windowBackgroundRect.x = x;
+    cfg->windowBackgroundRect.y = y;
+    cfg->columnCount = 11;
+    cfg->pageStart = ctx->unk42;
+    cfg->pageEnd = ctx->unk43;
+    cfg->scrollOffset = ctx->unk3A;
+    cfg->dataPtr = (s32)ctx; // dataPtr is s32 and stores a pointer here.
+    if (ctx->unk52 >= 2) {
+        prim = func_801F5F60(ot, func_801F5EFC(ot, prim, x + rowOffset, y, g_menuTint[MENU_TINT_NORMAL], ctx->unk42), g_menuTint[MENU_TINT_NORMAL], 3);
+    }
+    if (ctx->unk45 == 4) {
+        prim = func_801EFBB4(ot, prim, func_801E7858);
+    } else {
+        prim = func_801EFBB4(ot, prim, func_801E76D4);
+    }
+    return prim;
+}
 
 INCLUDE_ASM("asm/ovl/menuext/nonmatchings/menuext", func_801E7B00);
 
-INCLUDE_ASM("asm/ovl/menuext/nonmatchings/menuext", func_801E7C9C);
+void *func_801E7C9C(void *arg0, u8 *arg1, s32 arg2, s32 arg3, s32 arg4) {
+    MenuDisplayConfig *cfg;
+    u8 *name;
+    s32 x;
+    s32 y;
+
+    y = arg3 + 6;
+    name = getAbilityName(arg4);
+    x = (244 - getFirstLineWidth(name)) / 2;
+    x += arg2;
+    arg1 = func_801F0FEC(arg0, arg1, x, y, name, DIALOG_COLOR_WHITE);
+    cfg = &g_menuDisplayCfg;
+    cfg->iconType = ICON_INFO;
+    cfg->iconSubType = 0;
+    cfg->windowBackgroundRect.x = arg2;
+    cfg->windowBackgroundRect.y = arg3;
+    cfg->windowBackgroundRect.w = 244;
+    cfg->windowBackgroundRect.h = 22;
+    arg1 = DrawMenuWindow(arg0, arg1, ONE, g_menuTint[MENU_TINT_NORMAL]);
+    return arg1;
+}
 
 // The OT and the packet cursor arrive as s32 because every MenuRowCallback shares that type, so they are pointers stored in integers.
 void *func_801E7D88(void *arg0, void *arg1, s32 arg2, s32 arg3, s32 arg4) {
@@ -725,7 +798,27 @@ void *func_801E7EB4(ExtMenuCtx *ctx, void *renderCtx, void *cursorY, s32 x, s32 
 
 INCLUDE_ASM("asm/ovl/menuext/nonmatchings/menuext", func_801E8058);
 
-INCLUDE_ASM("asm/ovl/menuext/nonmatchings/menuext", func_801E81C8);
+void *func_801E81C8(void *arg0, void *arg1, s32 arg2, s32 arg3, s32 arg4, u16 arg5) {
+    MenuDisplayConfig *cfg = &g_menuDisplayCfg;
+    s32 rowX = arg2 + 8;
+    s32 y = arg3 + 10;
+    s32 i;
+
+    for (i = 0; i < 8; i++) {
+        if (arg5 & (1 << i)) {
+            arg1 = func_801E8058(arg0, arg1, rowX, y, i);
+            y += 13;
+        }
+    }
+
+    cfg->iconType = ICON_NAME;
+    cfg->iconSubType = 0;
+    cfg->windowBackgroundRect.x = arg2;
+    cfg->windowBackgroundRect.y = arg3;
+    cfg->windowBackgroundRect.w = 168;
+    cfg->windowBackgroundRect.h = 120;
+    return DrawMenuWindow(arg0, arg1, arg4, g_menuTint[MENU_TINT_NORMAL]);
+}
 
 INCLUDE_ASM("asm/ovl/menuext/nonmatchings/menuext", func_801E82B4);
 
