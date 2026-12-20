@@ -319,7 +319,10 @@ typedef struct {
 } func_801E7BE8_arg0;
 
 #define FUNC_801EAE98_RESULT_FLAG_UNK10 0x10
+#define FUNC_801E7BE8_UNK45_FLAG_0 (1 << 0)
 #define FUNC_801E7BE8_UNK45_FLAG_1 (1 << 1)
+#define FUNC_801E7BE8_UNK45_FLAG_2 (1 << 2)
+#define FUNC_801E7BE8_UNK45_FLAG_3 (1 << 3)
 #define CHOCOBO_WORLD_FLAG_2 (1 << 2)
 #define CHOCOBO_LEVEL_MAX 100
 
@@ -3225,7 +3228,34 @@ void func_801E7598(void) {
  * @param a0 Save menu context pointer.
  * @return Processed input result.
  */
-INCLUDE_ASM("asm/ovl/menusav/nonmatchings/menusav", func_801E760C); /* 0xB8 */
+s32 func_801E760C(func_801E7BE8_arg0 *arg0) {
+    s32 state;
+    ChocoboWorldData *chocobo;
+
+    chocobo = getChocoboWorldPtr();
+    state = func_801EAE98(arg0->unk3C << 4);
+    state = func_801E7524(state);
+    if (state != 0) {
+        if (state > 0) {
+            arg0->unk45 = FUNC_801E7BE8_UNK45_FLAG_3;
+        } else {
+            if (state != -1) {
+                arg0->unk45 = FUNC_801E7BE8_UNK45_FLAG_3;
+            }
+        }
+        return state;
+    }
+    if (chocobo->flags & CHOCOBO_FLAG_ENABLED) {
+        if (chocobo->flags & CHOCOBO_FLAG_IN_WORLD) {
+            arg0->unk45 |= FUNC_801E7BE8_UNK45_FLAG_1 | FUNC_801E7BE8_UNK45_FLAG_2;
+            arg0->unk45 &= ~FUNC_801E7BE8_UNK45_FLAG_0;
+        } else {
+            arg0->unk45 |= FUNC_801E7BE8_UNK45_FLAG_0 | FUNC_801E7BE8_UNK45_FLAG_2;
+            arg0->unk45 &= ~FUNC_801E7BE8_UNK45_FLAG_1;
+        }
+    }
+    return state;
+}
 
 INCLUDE_ASM("asm/ovl/menusav/nonmatchings/menusav", func_801E76C4); /* 0x16C */
 
