@@ -44,6 +44,13 @@ void func_800CF4D4(s32 arg0);
 
 void func_800CF630(void);
 
+extern DRAWENV *D_800FB43C;
+
+void func_800CEC94(void);
+void func_800CED5C(void);
+void func_800CED84(void);
+void func_800CEDD4(void);
+
 // libgpu functions that include/psxsdk/libgpu.h doesn't declare yet.
 void func_8004D3E4(DR_MODE *arg0);
 void func_8004D440(DR_TWIN *arg0);

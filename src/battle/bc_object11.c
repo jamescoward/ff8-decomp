@@ -705,7 +705,6 @@ s32 func_800BCA3C(struct EffectAttachment *arg0, struct EffectAttachment_unk00C 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object11", func_800BCA3C);
 #endif
 
-#ifdef NON_MATCHING
 void func_800BCF6C(struct EffectAttachment *arg0, struct EffectAttachment_unk00C *arg1, s16 arg2) {
     func_800BCF6C_skeleton *skeleton;
     func_800BCF6C_joint *joints;
@@ -728,17 +727,14 @@ void func_800BCF6C(struct EffectAttachment *arg0, struct EffectAttachment_unk00C
     skeleton->unk8 = 0;
     skeleton->unkA = 0;
     skeleton->unkC = 0;
-    joints = skeleton->unk14;
     for (i = 0; i < skeleton->unk0; i++) {
+        joints = skeleton->unk14;
         joints[i].unk4 = 0;
         joints[i].unk2 = 0;
         joints[i].unk0 = 0;
     }
     func_800BCA3C(arg0, arg1);
 }
-#else
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object11", func_800BCF6C);
-#endif
 
 /**
  * @brief Look up a byte from a nested pointer table.

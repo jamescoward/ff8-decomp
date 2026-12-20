@@ -203,7 +203,7 @@ typedef struct {
     /* 0x00 */ u8 pad00[0x20];         /**< Unknown. */
     /* 0x20 */ u16 param;              /**< Menu parameter (copied to JunctionMenuCtx.parentParam). */
     /* 0x22 */ u8 charIdx;             /**< Character index to junction. */
-    /* 0x23 */ u8 pad23;               /**< Unknown. */
+    /* 0x23 */ u8 unk23;               /**< Unknown. */
 } MenuParentCtx; /* 0x24 bytes (minimum) */
 
 /** @brief Junction menu slot type IDs (passed to rendering dispatch). */

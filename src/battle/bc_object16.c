@@ -26,7 +26,6 @@ void func_800A5454(void);
 extern u8 D_800FB428[];
 extern u8 D_800FB434[];
 extern u8 D_800FB438[];
-extern DRAWENV *D_800FB43C;
 extern u8 D_800FB444[];
 extern u8 D_800FB448[];
 extern u8 D_800F1B80[];
@@ -92,8 +91,7 @@ static s32 func_800CBFA8(ParticleEntry *arg0);
 static s32 func_800CC360(ParticleEntry *p);
 static s32 func_800CC4FC(ParticleEntry *p);
 static s32 func_800CCB54(ParticleEntry *arg0);
-// Only this file calls it. Declared static, it would warn as used but never defined.
-s32 func_800CCCB8(ParticleEntry *p);
+static s32 func_800CCCB8(ParticleEntry *arg0);
 static s32 func_800CD1C0(ParticleEntry *p);
 static s32 func_800CDD30(ParticleEntry *p);
 static s32 func_800CDB94(ParticleEntry *p);
@@ -340,6 +338,18 @@ typedef struct {
     /** 0x00 */ u8 pad0[0x1E];
     /** 0x1E */ u16 unk1E;
 } func_800CED0C_scratch;
+
+typedef struct {
+    /** 0x00 */ u8 pad0[0x22];
+    /** 0x22 */ u8 unk22;
+} func_800CED9C_scratch;
+
+typedef struct {
+    /** 0x00 */ u8 pad0[0x1E];
+    /** 0x1E */ u16 unk1E;
+    /** 0x20 */ u8 pad20[2];
+    /** 0x22 */ u8 unk22;
+} func_800CEDD4_scratch;
 
 typedef struct {
     /** 0x00 */ u8 pad0[4];
@@ -1575,7 +1585,103 @@ static s32 func_800CCB54(ParticleEntry *arg0) {
     return (frame > (30 - arg0->delay)) * FUNC_800CC360_UNK_RET_2;
 }
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object16", func_800CCCB8);
+static s32 func_800CCCB8(ParticleEntry *arg0) {
+    SVECTOR pos;
+    SVECTOR rot;
+    MATRIX m;
+    VECTOR dir;
+    BattleSpritePrim *prim;
+    s32 speed;
+    s16 frame;
+    void *head;
+
+    frame = arg0->frame;
+    if (frame < 22) {
+        pos.vx = 0;
+        pos.vy = 0;
+        pos.vz = -arg0->sizeYVel;
+        rot.vx = 0;
+        rot.vy = arg0->sizeY;
+        rot.vz = 0;
+        RotMatrix(&rot, &m);
+        ApplyMatrixSV(&m, &pos, &pos);
+        pos.vx += arg0->unk10.sv.vx;
+        pos.vy += arg0->unk10.sv.vy;
+        pos.vz += arg0->unk10.sv.vz;
+        arg0->unk18.sv = pos;
+        pos.vx = 0;
+        pos.vy = 0;
+        pos.vz = -arg0->sizeYVel;
+        rot.vx = 0;
+        rot.vy = arg0->sizeY + 120;
+        rot.vz = 0;
+        RotMatrix(&rot, &m);
+        ApplyMatrixSV(&m, &pos, &pos);
+        pos.vx += arg0->unk10.sv.vx;
+        pos.vy += arg0->unk10.sv.vy + arg0->unk10.sv.pad;
+        pos.vz += arg0->unk10.sv.vz;
+        if (!(D_800EEC5C & BATTLE_STATE_UNK001)) {
+            arg0->unk10.sv.vy += arg0->unk10.sv.pad;
+            if (arg0->unk10.sv.pad < 0) {
+                arg0->unk10.sv.pad++;
+            }
+            arg0->sizeY += 120;
+        }
+    } else {
+        if (!(D_800EEC5C & BATTLE_STATE_UNK001)) {
+            if (frame == 22) {
+                dir.vx = arg0->unk18.sv.vx - arg0->unk10.sv.vx;
+                dir.vy = -(rand() % 300 + 100);
+                dir.vz = arg0->unk18.sv.vz - arg0->unk10.sv.vz;
+                VectorNormal(&dir, &dir);
+                speed = rand() % 350 + 350;
+                arg0->unk10.sv.vx = (speed * dir.vx) >> 12;
+                arg0->unk10.sv.vy = (speed * dir.vy) >> 12;
+                arg0->unk10.sv.vz = (speed * dir.vz) >> 12;
+            }
+            arg0->unk18.sv.vx += arg0->unk10.sv.vx;
+            arg0->unk18.sv.vy += arg0->unk10.sv.vy;
+            arg0->unk18.sv.vz += arg0->unk10.sv.vz;
+        }
+        pos = arg0->unk18.sv;
+        pos.vx += arg0->unk10.sv.vx;
+        pos.vy += arg0->unk10.sv.vy;
+        pos.vz += arg0->unk10.sv.vz;
+        if (!(D_800EEC5C & BATTLE_STATE_UNK001)) {
+            arg0->unk10.sv.vx += arg0->unk10.sv.vx >> 3;
+            arg0->unk10.sv.vy += arg0->unk10.sv.vy >> 3;
+            arg0->unk10.sv.vz += arg0->unk10.sv.vz >> 3;
+        }
+    }
+    func_800C96E4(&pos, 1376, -172);
+    prim = func_800B3698(sizeof(BattleSpritePrim));
+    prim->anim = func_800C94B8(4);
+    prim->frame = 7 - arg0->delay % 7;
+    prim->flags = 0;
+    frame = arg0->frame;
+    if (frame < 8) {
+        prim->colour.r = prim->colour.g = prim->colour.b = frame * 16;
+        prim->flags |= BATTLE_SPRITE_FLAG_COLOUR;
+    } else if (frame >= 22) {
+        prim->colour.r = prim->colour.g = prim->colour.b = -128 - (frame - 22) * 16;
+        prim->flags |= BATTLE_SPRITE_FLAG_COLOUR;
+    }
+    // D_800FA5F0 stays an s32 because other battle code adds byte counts to it and subtracts it from an address.
+    head = func_800C9E10(prim, D_800FA5E8->ot, 2, (void *)D_800FA5F0);
+    D_800FA5F0 = (s32)head;
+    func_800B36B8(sizeof(BattleSpritePrim));
+    arg0->unk18.sv.pad = prim->frame - 1;
+    if (arg0->unk18.sv.pad < 0) {
+        arg0->unk18.sv.pad = 7;
+    }
+    if (D_800EEC5C & BATTLE_STATE_UNK001) {
+        return 0;
+    }
+    frame = arg0->frame + 1;
+    arg0->frame = frame;
+    arg0->delay++;
+    return (frame > 30) * FUNC_800CC360_UNK_RET_2;
+}
 
 static s32 func_800CD1C0(ParticleEntry *p) {
     SVECTOR rot;
@@ -2306,7 +2412,16 @@ void func_800CED84(void) {
     *(volatile u8 *)D_800FB444 = 0;
 }
 
+#ifdef NON_MATCHING
+void func_800CED9C(void) {
+    func_800CED9C_scratch *spad;
+
+    spad = (func_800CED9C_scratch *)getScratchAddr(0xE4);
+    spad->unk22 = 0;
+}
+#else
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object16", func_800CED9C);
+#endif
 
 /**
  * @brief Read bit 1 from scratchpad control register at 0x1F8003AE.
@@ -2326,7 +2441,17 @@ s32 func_800CEDBC(void) {
     return (*(u16 *)0x1F8003AE >> 2) & 1;
 }
 
+#ifdef NON_MATCHING
+void func_800CEDD4(void) {
+    func_800CEDD4_scratch *spad;
+
+    spad = (func_800CEDD4_scratch *)getScratchAddr(0xE4);
+    spad->unk1E = (spad->unk1E ^ BATTLE_SCRATCH_UNK1E_FLAG_UNK2) & ~BATTLE_SCRATCH_UNK1E_FLAG_UNK4;
+    spad->unk22 = 0;
+}
+#else
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object16", func_800CEDD4);
+#endif
 
 #ifdef NON_MATCHING
 TSPRT *func_800CEDF8(void *arg0, TSPRT *arg1, s32 arg2, s32 arg3) {
@@ -2653,7 +2778,7 @@ void func_800CF4D4(s32 arg0) {
     func_800CF4D4_scratch *spad;
 
     spad = (func_800CF4D4_scratch *)getScratchAddr(0xE4);
-    spad->unk0 = 0x64000000 | (arg0 << 16) | (arg0 << 8) | arg0;
+    spad->unk0 = (arg0 << 16) | (arg0 << 8) | arg0 | 0x64000000;
 }
 #else
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object16", func_800CF4D4);
