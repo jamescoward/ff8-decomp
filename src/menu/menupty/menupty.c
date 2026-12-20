@@ -80,6 +80,7 @@ static void func_801E5B6C(s32 arg0, s32 arg1);
 static s32 func_801E5CE8(s32 arg0, s32 arg1);
 static void func_801E5F94(func_801E7584_arg0 *arg0, s32 arg1, s32 arg2);
 static void *func_801E7318(func_801E7584_arg0 *arg0, void *arg1, void *arg2);
+static void *func_801E6898(func_801E7584_arg0 *arg0, void *arg1, void *arg2, s32 arg3, s32 arg4);
 static void *func_801E6948(func_801E7584_arg0 *arg0, void *arg1, void *arg2, s32 arg3, s32 arg4);
 static void *func_801E8964(func_801E7584_arg0 *arg0, void *arg1, void *arg2, s32 arg3, s32 arg4);
 static void *func_801E69F4(func_801E7584_arg0 *arg0, void *arg1, void *arg2, s32 arg3, s32 arg4, s32 arg5);
@@ -681,7 +682,23 @@ static void func_801E5F94(func_801E7584_arg0 *arg0, s32 arg1, s32 arg2) {
     func_801F0948(arg0->unk26);
 }
 
-INCLUDE_ASM("asm/ovl/menupty/nonmatchings/menupty", func_801E6898);
+static void *func_801E6898(func_801E7584_arg0 *arg0, void *arg1, void *arg2, s32 arg3, s32 arg4) {
+    MenuDisplayConfig *cfg = &g_menuDisplayCfg;
+    u16 unk38;
+    void *prim;
+
+    unk38 = arg0->unk38;
+    arg3 += 24;
+    arg4 += 10;
+    prim = func_801F5A38(arg1, arg2, arg3 + 26, arg4 + 6, 4, D_801E9528, unk38);
+    cfg->iconType = 0;
+    cfg->iconSubType = 0;
+    cfg->windowBackgroundRect.x = arg3;
+    cfg->windowBackgroundRect.y = arg4;
+    cfg->windowBackgroundRect.w = 244;
+    cfg->windowBackgroundRect.h = 18;
+    return DrawMenuWindow(arg1, prim, ONE, g_menuTint[MENU_TINT_NORMAL]);
+}
 
 static void *func_801E6948(func_801E7584_arg0 *arg0, void *arg1, void *arg2, s32 arg3, s32 arg4) {
     MenuDisplayConfig *cfg = &g_menuDisplayCfg;
