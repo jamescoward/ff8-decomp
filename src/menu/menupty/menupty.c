@@ -81,6 +81,7 @@ static s32 func_801E5CE8(s32 arg0, s32 arg1);
 static void func_801E5F94(func_801E7584_arg0 *arg0, s32 arg1, s32 arg2);
 static void *func_801E7318(func_801E7584_arg0 *arg0, void *arg1, void *arg2);
 static void *func_801E6948(func_801E7584_arg0 *arg0, void *arg1, void *arg2, s32 arg3, s32 arg4);
+static void *func_801E69F4(func_801E7584_arg0 *arg0, void *arg1, void *arg2, s32 arg3, s32 arg4, s32 arg5);
 // Only this file calls these. Declared static, they would warn as used but never defined while their bodies are INCLUDE_ASM.
 void func_801E5800(func_801E7584_arg0 *arg0, s32 arg1);
 s32 func_801E59AC(func_801E7584_arg0 *arg0);
@@ -694,7 +695,17 @@ static void *func_801E6948(func_801E7584_arg0 *arg0, void *arg1, void *arg2, s32
     return DrawMenuWindow(arg1, arg2, 0x1000, g_menuTint[MENU_TINT_NORMAL]);
 }
 
-INCLUDE_ASM("asm/ovl/menupty/nonmatchings/menupty", func_801E69F4);
+static void *func_801E69F4(func_801E7584_arg0 *arg0, void *arg1, void *arg2, s32 arg3, s32 arg4, s32 arg5) {
+    u8 member;
+    s32 y;
+
+    member = arg0->unk44[arg5];
+    if (member == PARTY_SLOT_EMPTY) {
+        return arg2;
+    }
+    y = arg4 - 0x31;
+    return func_801F64A4(arg1, arg2, arg3 - 0x20, y + arg5 * 0x32, &g_gameState.chars[member], &g_charMenuInfo[member], 0);
+}
 
 INCLUDE_ASM("asm/ovl/menupty/nonmatchings/menupty", func_801E6AA0);
 
