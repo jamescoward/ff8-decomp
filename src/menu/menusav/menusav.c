@@ -4689,7 +4689,33 @@ static void *func_801EA180(SaveMenuCtx *arg0, void *arg1, void *arg2, s32 arg3, 
     return func_801EFBB4(arg1, prim, func_801EA034);
 }
 
-INCLUDE_ASM("asm/ovl/menusav/nonmatchings/menusav", func_801EA278); /* 0x104 */
+u32 func_801EA278(void *arg0, void *arg1, s32 arg2, s32 arg3, u32 arg4, u32 arg5, u32 arg6) {
+    u8 buf[9];
+    u8 text[32];
+    u8 *p;
+    void *prim;
+
+    func_801EB1AC(arg5, buf, g_numberFormat.digits[0]);
+    // The copy has to sit here for the parameter to get the register the match needs.
+    prim = arg1;
+    buf[8] = 0;
+    if (arg5 >= 0x10) {
+        p = &buf[6];
+    } else {
+        p = &buf[7];
+    }
+    copyString(text, p);
+    btlStrcat2(text, func_801F6AFC(0x10));
+    func_801EB1AC(arg6, buf, g_numberFormat.digits[0]);
+    buf[8] = 0;
+    if (arg6 >= 0x10) {
+        p = &buf[6];
+    } else {
+        p = &buf[7];
+    }
+    btlStrcat2(text, p);
+    return func_801F0FEC(arg0, prim, arg2, arg3, text, arg4);
+}
 
 u32 func_801EA37C(void *arg0, u32 arg1, s32 arg2, s32 arg3, u32 arg4, u32 arg5) {
     u8 buf[16];
