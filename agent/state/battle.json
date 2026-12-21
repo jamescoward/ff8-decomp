@@ -615,15 +615,26 @@
   "updated": "2026-11-30"
  },
  "asm/ovl/battle/nonmatchings/bc_object10/func_800B97D8": {
-  "attempts": 3,
-  "best_diff": 197,
+  "attempts": 6,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": null,
+    "best_before": 0,
+    "date": "2026-12-20",
+    "status": "stuck"
+   }
+  ],
   "model": "deepseek-v4.1-flash",
   "notes": [
-   "out of time before round 2",
-   "Advances a battle effect handler state machine that finds a free effect entry, sets up a sound bank, and splits the loaded buffer into sub-buffer pointers."
+   "Advances a battle effect handler state machine that finds a free effect entry, sets up a sound bank, and splits the loaded buffer into sub-buffer pointers.",
+   "Not stuck. `make verify-battle` reports MATCH; diff.sh still lists 20 lines, but they are only symbol spellings (`D_801A0004` against `func_801A0000`+4) and unlinked `jal` targets. This round only removed the assignment from the `func_80014190` argument list: a plain statement before the call lost the `andi` and moved the store (63 lines), and a `u8` local for the index plus a local for the bank pointer brought it back to the same bytes.",
+   "This run's by-key attempt (Opus, then Fable) reached a byte match, but review rejected it for a function-named view aliasing func_801A0000.unk04, a slot view where BattleEffectSlot needs placeholder fields unk60 and unk84, and temporaries that only move bytes. Its C is in permuter/func_800B97D8/base.c. The guarded NON_MATCHING block in src is unchanged, so the status stays nonmatching.",
+   "out of time before round 3",
+   "A flash hint round built from the review findings ran out of time without a new version; the guarded NON_MATCHING block in src is unchanged, so the status stays nonmatching."
   ],
   "status": "nonmatching",
-  "updated": "2026-12-11"
+  "updated": "2026-12-20"
  },
  "asm/ovl/battle/nonmatchings/bc_object10/func_800B9BF8": {
   "attempts": 3,
@@ -2163,16 +2174,17 @@
   "updated": "2026-12-17"
  },
  "asm/ovl/battle/nonmatchings/bc_object15/func_800C8D0C": {
-  "attempts": 3,
-  "best_diff": 37,
-  "model": "deepseek-v4.1-flash",
+  "attempts": 4,
+  "best_diff": 0,
+  "model": "opus",
   "notes": [
    "out of time before round 3",
    "out of time before round 3",
-   "The function builds one animated battle sprite draw packet from a shared effect entry, submits it for drawing, advances the entry's frame counter, and returns a flag when the frame counter wraps."
+   "The function builds one animated battle sprite draw packet from a shared effect entry, submits it for drawing, advances the entry's frame counter, and returns a flag when the frame counter wraps.",
+   "It sets up the entry's position with func_800C96E4, using a size and angle taken from the entry's packed tag word, then fills a BattleSpritePrim taken from the scratch stack. The prim gets the entry's sprite anim and frame, an angle from the tag, a horizontal flip and an optional CLUT row from the tag's top bits, and is sent to func_800C9E10 for drawing. Unless bit 1 of D_800EEC5C is set, it then increments the entry's frame counter and returns 2 when the drawn frame's next offset has its top bit set, and 0 otherwise."
   ],
-  "status": "nonmatching",
-  "updated": "2026-12-10"
+  "status": "matched",
+  "updated": "2026-12-20"
  },
  "asm/ovl/battle/nonmatchings/bc_object15/func_800C8E54": {
   "attempts": 1,
@@ -3106,14 +3118,15 @@
   "updated": "2026-12-17"
  },
  "asm/ovl/battle/nonmatchings/bc_object17/func_800D261C": {
-  "attempts": 3,
-  "best_diff": 13,
-  "model": "deepseek-v4.1-flash",
+  "attempts": 5,
+  "best_diff": 9,
+  "model": "fable",
   "notes": [
-   "The first 0x7C of the function is byte-identical and the tail's operation tree is right; the last 9 instructions only differ in register choice. The target keeps green in v0, the 0x38000000 constant in v1 and blue<<16 in a0, while every C form I tried puts the constant in a0 (loaded/allocated first)",
    "Selects one of four 32-bit values from arg0 using bits 0x2, 0x4 and 0x8 of arg1, returning it unchanged when arg2 is 0x80; otherwise it multiplies the low three bytes by arg2, shifts each right by 7, and packs them into a word with 0x38 in the top byte.",
    "out of time before round 3",
-   "This run's by-key attempt (flash, two rounds in 40 minutes) found no match; its guarded NON_MATCHING block from an earlier run is unchanged in src, so the status stays nonmatching."
+   "This run's by-key attempt (flash, two rounds in 40 minutes) found no match; its guarded NON_MATCHING block from an earlier run is unchanged in src, so the status stays nonmatching.",
+   "No form this round got below 9, so I stopped. Everything up to 0x5C matches; the tail differs only in register choice and order. The target builds blue<<16 directly in a0 (the colour's register), puts green<<8 in a fresh v0, loads `lui 0x3800` late into v1, and ORs both into a0 in place. Every single-expression form has gcc reassociate the constant onto the blue term and hoist the `lui` into a0 (9-14). Splitting the tail into `color = b<<16; color |= ...; color |= r` either swaps colour and red between a0 and a1 (19-26) or, with red's shift inline, keeps a0 but moves red's multiply to the end (17). A separate result variable goes to v0 and loses the shared return (12-49).",
+   "This run's by-key attempt (Opus, then Fable) got to 9 instructions in the colour-packing tail, all register choice; the guarded NON_MATCHING block in src is unchanged, so the status stays nonmatching."
   ],
   "status": "nonmatching",
   "updated": "2026-12-20"
@@ -3862,16 +3875,17 @@
   "updated": "2026-12-15"
  },
  "asm/ovl/battle/nonmatchings/bc_object20/func_800DA778": {
-  "attempts": 3,
-  "best_diff": 70,
-  "model": "deepseek-v4.1-flash",
+  "attempts": 4,
+  "best_diff": 0,
+  "model": "opus",
   "notes": [
    "The code sequence matches the target instruction for instruction, but gcc allocates `end` to t6, `first` to t4 and `&arg1[i]` to t5 instead of the target's t4/t5/t6, and schedules `first = -1` at function entry rather than in the branch delay slot. Reordering declarations, moving `end`/`i` into the ",
    "the control flow and instruction sequence now line up with the target (131 target vs 133 base instructions), but gcc still assigns `i`, `end`, `node` and `&arg1[first]` to different registers than the original (base t1/t7/t4/a3 vs target a3/t4/t3/t9). Tried while/for/do-while forms, m2c-style goto, ",
-   "Builds a binary tree over a bitmask-selected range of indexed entries, joins the extreme leaves, and returns the first selected index or -1."
+   "Builds a binary tree over a bitmask-selected range of indexed entries, joins the extreme leaves, and returns the first selected index or -1.",
+   "For each index from the low byte of arg3 up to (but not including) bits 16-23 of arg3, whose bit is set in both halves of arg2, it links the arg0 entry into a two-way-linked tree. The tree is ordered by the halfword at offset 0 of the matching 8-byte arg1 entry, and the first selected index is the root. Unless bit 31 of arg3 is set, it then follows the unk00 and unk01 links from the root to the two end entries and links those ends to each other. It returns the root index, or -1 if no index was selected; func_800DAA30 calls it three times."
   ],
-  "status": "nonmatching",
-  "updated": "2026-12-10"
+  "status": "matched",
+  "updated": "2026-12-20"
  },
  "asm/ovl/battle/nonmatchings/bc_object20/func_800DA984": {
   "attempts": 1,
@@ -3976,16 +3990,17 @@
   "updated": "2026-11-29"
  },
  "asm/ovl/battle/nonmatchings/bc_object20/func_800DC030": {
-  "attempts": 3,
-  "best_diff": 12,
-  "model": "deepseek-v4.1-flash",
+  "attempts": 4,
+  "best_diff": 0,
+  "model": "opus",
   "notes": [
    "Calls func_800DBF84 on the low byte of arg0 and the low half of arg2, then func_800DAD34 on the low half of arg1 and that result, returning the low 16 bits. Target keeps arg0 and arg1 in s0/s1 across the first call although nothing reads arg0 afterwards; no natural C found that does that.",
    "The target saves arg0 in $s0 and arg1 in $s1 before the calls, though arg0 is never read after the first call; natural C only saves arg1, leaving 12 instructions different. Tested u8/u16 parameter and local types, and reverted the rejected dead-branch form to the guarded NON_MATCHING block.",
-   "This run's by-key attempt (flash, three rounds) found no match; its guarded NON_MATCHING block from an earlier run is unchanged in src, so the status stays nonmatching."
+   "This run's by-key attempt (flash, three rounds) found no match; its guarded NON_MATCHING block from an earlier run is unchanged in src, so the status stays nonmatching.",
+   "Calls func_800DBF84 with the low byte of arg0 and the low 16 bits of arg2, then calls func_800DAD34 with the low 16 bits of arg1 and the low 16 bits of that result, and returns the low 16 bits of the second result. func_800DC41C in bc_object20 and func_800E1880 in bc_object22 call it."
   ],
-  "status": "nonmatching",
-  "updated": "2026-12-19"
+  "status": "matched",
+  "updated": "2026-12-20"
  },
  "asm/ovl/battle/nonmatchings/bc_object20/func_800DC0CC": {
   "attempts": 3,
@@ -4477,15 +4492,17 @@
   "updated": "2026-12-19"
  },
  "asm/ovl/battle/nonmatchings/bc_object22/func_800E116C": {
-  "attempts": 3,
-  "best_diff": 25,
-  "model": "deepseek-v4.1-flash",
+  "attempts": 5,
+  "best_diff": 0,
+  "model": "fable",
   "notes": [
    "out of time before round 2",
-   "Sets up two selection tables and the command state at D_801032A0 from the selected character's data, clears fields in that state, then calls a display routine and registers two callbacks before invoking the first callback."
+   "Sets up two selection tables and the command state at D_801032A0 from the selected character's data, clears fields in that state, then calls a display routine and registers two callbacks before invoking the first callback.",
+   "Not stuck. Restoring static on func_800E0AD8 and func_800E0BB0 still matches but adds two \"declared static but never defined\" warnings while their bodies are INCLUDE_ASM, so they stay non-static with a comment on the prototypes; nothing outside bc_object22 references them. entry = &D_80103420[arg0] was tried and mismatches, so the two-step form stays with a reworded comment.",
+   "Fable's byte match, rejected by review only for a status comment above the func_800E0AD8 and func_800E0BB0 prototypes; the orchestrator applied it without that comment and with both functions non-static (the NON_MATCHING definition of func_800E0AD8 too). commit 7e5c135"
   ],
-  "status": "nonmatching",
-  "updated": "2026-12-18"
+  "status": "matched",
+  "updated": "2026-12-20"
  },
  "asm/ovl/battle/nonmatchings/bc_object22/func_800E1218": {
   "attempts": 1,

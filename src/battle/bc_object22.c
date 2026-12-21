@@ -89,8 +89,8 @@ typedef struct {
 
 static TSPRT *func_800E07F8(u32 *arg0, TSPRT *arg1, func_800E07F8_arg2 *arg2);
 static TSPRT *func_800E0A5C(u32 *arg0, TSPRT *arg1, void *arg2);
-static TSPRT *func_800E0AD8(u32 *arg0, TSPRT *arg1);
-static void func_800E0BB0(void);
+TSPRT *func_800E0AD8(u32 *arg0, TSPRT *arg1);
+void func_800E0BB0(void);
 
 /**
  * @brief Call func_800E0478 with mode 0 and forwarded args.
@@ -213,7 +213,7 @@ INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object22", func_800E0A5C);
 #endif
 
 #ifdef NON_MATCHING
-static TSPRT *func_800E0AD8(u32 *arg0, TSPRT *arg1) {
+TSPRT *func_800E0AD8(u32 *arg0, TSPRT *arg1) {
     func_800E0AD8_scratch *spad;
     TSPRT *prim;
     s32 count;
@@ -248,21 +248,22 @@ INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object22", func_800E0AD8);
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object22", func_800E0BB0);
 
-#ifdef NON_MATCHING
 void func_800E116C(s32 arg0, s32 arg1) {
+    D_80103420_Struct *entry;
+
+    // Indexing D_80103420[arg0] directly orders the address computation differently from the original.
+    entry = D_80103420;
+    entry += arg0;
     D_801032A0.unk0C.unk4 = arg1;
     D_801032A0.unk00.ptr = g_battleChars.chars[arg0].limitBreakArgs;
     D_801032A0.unk08.bytes.unk09 = arg0;
     D_801032A0.unk08.bytes.unk0B = 0;
     D_801032A0.unk04.sv.unk06 = 0;
-    D_801032A0.unk08.bytes.unk08 = D_80103420[arg0].unk54[4];
+    D_801032A0.unk08.bytes.unk08 = entry->unk54[4];
     func_800D0760(0, 0, 0, -1);
     func_800D5C28(2, func_800E0BB0, func_800E0AD8, NULL);
     func_800E0BB0();
 }
-#else
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object22", func_800E116C);
-#endif
 
 void func_800E1218(s32 arg0, s32 arg1) {
     func_800E1218_scratch *spad;

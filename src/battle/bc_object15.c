@@ -772,22 +772,24 @@ s32 func_800C8BD4(func_800C9180_entry *arg0) {
     return (next < 0) ? 2 : 0;
 }
 
-#ifdef NON_MATCHING
 s32 func_800C8D0C(func_800C9180_entry *arg0) {
     func_800C8D0C_tag tag;
     BattleSpritePrim *prim;
     void *head;
     s32 angle;
-    s32 scale;
+    s32 size;
+    s16 scale;
     s32 next;
 
     tag = arg0->unk1C;
-    scale = tag.bytes.unk2 & 0x7F;
+    // Taking the address keeps tag on the stack, which the match needs.
+    size = ((&tag)->bytes.unk2 & 0x7F) << 8;
+    scale = size;
     angle = arg0->unk10.pad;
     if (angle == 0) {
-        angle = scale << 4;
+        angle = size >> 4;
     }
-    func_800C96E4(&arg0->unk10, scale << 8, -angle);
+    func_800C96E4(&arg0->unk10, scale, -angle);
     prim = func_800B3698(sizeof(BattleSpritePrim));
     prim->anim = arg0->unk20;
     prim->frame = arg0->unkC;
@@ -802,17 +804,15 @@ s32 func_800C8D0C(func_800C9180_entry *arg0) {
     // D_800FA5F0 stays an s32 because other battle code adds byte counts to it and subtracts it from an address.
     head = func_800C9E10(prim, D_800FA5E8->ot, 2, (void *)D_800FA5F0);
     D_800FA5F0 = (s32)head;
-    next = prim->nextOffset;
+    // Reading the offset as signed tests its top bit the way the original code does.
+    next = (s16)prim->nextOffset;
     func_800B36B8(sizeof(BattleSpritePrim));
     if (D_800EEC5C & BATTLE_STATE_UNK001) {
         return 0;
     }
     arg0->unkC++;
-    return (next & BATTLE_SPRITE_NEXT_UNK8000) ? 2 : 0;
+    return (next < 0) ? 2 : 0;
 }
-#else
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object15", func_800C8D0C); /* 0x148 */
-#endif
 
 s32 func_800C8E54(func_800C8E54_arg0 *arg0) {
     BattleEffectSlot *slot;
