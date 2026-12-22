@@ -149,20 +149,22 @@
   "best_diff": 47,
   "model": "deepseek-v4.1-flash",
   "notes": [
-   "for a person: blocked in round 1: The target is handwritten GTE assembly, not compiler output: it uses raw COP2 register transfers and a `multu`/`srl` sequence that gcc 2.8.0 never emits for ordinary C arithmetic, so the closest C still differs in 47 instructions. Matching requires either a hand-written `.s`/`hasm` entry in config or inline assembly for non-GTE arithmetic, both forbidden by the rules; complete behaviorally-equivalent C using only SDK GTE macros is saved in `permuter/func_800BF20C/base.c`."
+   "for a person: blocked in round 1: The target is handwritten GTE assembly, not compiler output: it uses raw COP2 register transfers and a `multu`/`srl` sequence that gcc 2.8.0 never emits for ordinary C arithmetic, so the closest C still differs in 47 instructions. Matching requires either a hand-written `.s`/`hasm` entry in config or inline assembly for non-GTE arithmetic, both forbidden by the rules; complete behaviorally-equivalent C using only SDK GTE macros is saved in `permuter/func_800BF20C/base.c`.",
+   "Reopened by the orchestrator: the port's world fixture reaches it, so it gets guarded NON_MATCHING C (docs/port-requests.md R23, R25)."
   ],
-  "status": "skipped",
-  "updated": "2026-12-16"
+  "status": "stuck",
+  "updated": "2026-12-22"
  },
  "asm/ovl/world/nonmatchings/we_object10/func_800BF2E8": {
   "attempts": 2,
   "model": "opus",
   "notes": [
    "out of time before round 3",
-   "for a person: blocked in round 2: The C is unchanged from last round and agrees in every trial that ran. Re-running equiv.py now (default 200 trials) gives: \"weak src/world/we_object10.c func_800BF2E8: 25/25 trials agree (275 skipped: the original faulted or hit the step limit) (100 started with 1 compared globals set), 22 paths, 99% of the original's instructions ran, 83% in 5 or more trials / weak evidence: only 25 trials ran (the floor is 50)\". With --trials 800 it reports ok: 96/96 agree, 87 paths, 100% of instructions ran, 96% in 5 or more trials. The trials are skipped because the original asm faults on random pointers before the C is ever compared, so no change to the C can get past the 50-trial floor. The only way through is a line in config/portability/equiv.txt, and I'm not allowed to touch config/. A person needs to decide whether to add: `world func_800BF2E8 src/world/we_object10.c # 25 trials ran (275 skipped: the original faults on most random states), 22 paths, 99% of the instructions ran, 83% in 5 or more trials; with --trials 800 all 96 that ran agree, 100% ran, 96% in 5 or more trials`"
+   "for a person: blocked in round 2: The C is unchanged from last round and agrees in every trial that ran. Re-running equiv.py now (default 200 trials) gives: \"weak src/world/we_object10.c func_800BF2E8: 25/25 trials agree (275 skipped: the original faulted or hit the step limit) (100 started with 1 compared globals set), 22 paths, 99% of the original's instructions ran, 83% in 5 or more trials / weak evidence: only 25 trials ran (the floor is 50)\". With --trials 800 it reports ok: 96/96 agree, 87 paths, 100% of instructions ran, 96% in 5 or more trials. The trials are skipped because the original asm faults on random pointers before the C is ever compared, so no change to the C can get past the 50-trial floor. The only way through is a line in config/portability/equiv.txt, and I'm not allowed to touch config/. A person needs to decide whether to add: `world func_800BF2E8 src/world/we_object10.c # 25 trials ran (275 skipped: the original faults on most random states), 22 paths, 99% of the instructions ran, 83% in 5 or more trials; with --trials 800 all 96 that ran agree, 100% ran, 96% in 5 or more trials`",
+   "Reopened by the orchestrator: the port's world fixture reaches it, so it gets guarded NON_MATCHING C (docs/port-requests.md R23, R25)."
   ],
-  "status": "skipped",
-  "updated": "2026-12-18"
+  "status": "stuck",
+  "updated": "2026-12-22"
  },
  "asm/ovl/world/nonmatchings/we_object11/func_800BF80C": {
   "attempts": 2,
@@ -360,11 +362,13 @@
   "updated": "2026-12-18"
  },
  "asm/ovl/world/nonmatchings/we_object11/func_800C3278": {
+  "attempts": 0,
   "notes": [
-   "for a person: hand-written assembly: splat marks it handwritten and it uses the trapping `add`, which gcc never emits; it needs a hasm subsegment in config/ff8.yaml or a decision on a NON_MATCHING block"
+   "for a person: hand-written assembly: splat marks it handwritten and it uses the trapping `add`, which gcc never emits; it needs a hasm subsegment in config/ff8.yaml or a decision on a NON_MATCHING block",
+   "Reopened by the orchestrator: the port's world fixture reaches it, so it gets guarded NON_MATCHING C (docs/port-requests.md R23, R25)."
   ],
-  "status": "skipped",
-  "updated": "2026-12-16"
+  "status": "stuck",
+  "updated": "2026-12-22"
  },
  "asm/ovl/world/nonmatchings/we_object11/func_800C3674": {
   "notes": [
@@ -392,20 +396,22 @@
   "best_diff": 133,
   "model": "deepseek-v4.1-flash",
   "notes": [
-   "for a person: blocked in round 1: The target is hand-written assembly, byte-for-byte identical to the hasm function func_800AD570 in src/field/14BD4.s apart from table and call targets; it reuses caller-saved $a1 across the func_800C3CE4 call and has explicit nop delay slots, which gcc cannot emit from C. Matching needs a config/ff8.yaml change to treat this function as hasm or a decision to accept a NON_MATCHING block for a non-port function."
+   "for a person: blocked in round 1: The target is hand-written assembly, byte-for-byte identical to the hasm function func_800AD570 in src/field/14BD4.s apart from table and call targets; it reuses caller-saved $a1 across the func_800C3CE4 call and has explicit nop delay slots, which gcc cannot emit from C. Matching needs a config/ff8.yaml change to treat this function as hasm or a decision to accept a NON_MATCHING block for a non-port function.",
+   "Reopened by the orchestrator: the port's world fixture reaches it, so it gets guarded NON_MATCHING C (docs/port-requests.md R23, R25)."
   ],
-  "status": "skipped",
-  "updated": "2026-12-18"
+  "status": "stuck",
+  "updated": "2026-12-22"
  },
  "asm/ovl/world/nonmatchings/we_object11/func_800C3CE4": {
   "attempts": 1,
   "best_diff": 49,
   "model": "deepseek-v4.1-flash",
   "notes": [
-   "for a person: blocked in round 1: The target is byte-identical to the hand-written GTE function func_800AD6E0 in src/field/14BD4.s (same instructions, registers, and scheduling). The SDK macros available under the rules hardcode different GPRs ($t4-$t6) and emit two nops for every mvmva, while the target uses $t0-$t8 and has no nops, so matching requires inline asm/register pinning or a config/hasm decision that only a person can make."
+   "for a person: blocked in round 1: The target is byte-identical to the hand-written GTE function func_800AD6E0 in src/field/14BD4.s (same instructions, registers, and scheduling). The SDK macros available under the rules hardcode different GPRs ($t4-$t6) and emit two nops for every mvmva, while the target uses $t0-$t8 and has no nops, so matching requires inline asm/register pinning or a config/hasm decision that only a person can make.",
+   "Reopened by the orchestrator: the port's world fixture reaches it, so it gets guarded NON_MATCHING C (docs/port-requests.md R23, R25)."
   ],
-  "status": "skipped",
-  "updated": "2026-12-18"
+  "status": "stuck",
+  "updated": "2026-12-22"
  },
  "asm/ovl/world/nonmatchings/we_object11/func_800C3DB0": {
   "attempts": 0,
@@ -1146,14 +1152,20 @@
   "updated": "2026-12-19"
  },
  "asm/ovl/world/nonmatchings/we_object8/func_800B8C70": {
-  "attempts": 2,
-  "best_diff": 324,
+  "attempts": 3,
+  "best_diff": 22,
   "hint_rounds": [
    {
     "best_after": null,
     "best_before": 324,
     "date": "2026-12-22",
     "status": "skipped"
+   },
+   {
+    "best_after": 22,
+    "best_before": 324,
+    "date": "2026-12-22",
+    "status": "nonmatching"
    }
   ],
   "model": "opus",
@@ -1161,9 +1173,10 @@
    "for a person: blocked in round 2: Stock equiv.py can't test this function: as the first function in its file it shares its address with gcc's __gnu_compiled_c label, which equiv.py's list of file functions (equiv.py:659, which only leaves out names with a \".\") counts, so the C run stops at its first instruction as a call (0/200). Fixing that is a change under tools/, which needs a person. A scratchpad copy that ignores only that label reports \"199/200 trials agree, 11 paths, 67% of the original's instructions ran, 6% in 5 or more trials\". The one differing trial is a random func_800B97A0 return used as an out-of-range index into the 3-entry mid[] stack array, and the real function returns 0..2. The match itself got to 324 instructions different: control flow, calls and stores line up, and what's left is stack-slot reuse between the state blocks and the s4..s8 register shuffle that follows.",
    "Reopened by the orchestrator: equiv.py now leaves out the __gnu_compiled_c label, which was what blocked it, and the port's world fixture stops here.",
    "for a person: blocked in round 3: equiv.py rates its evidence weak, and that needs a line in config/portability/equiv.txt,",
-   "Reopened: the C differs from the original only in the frame size; equiv.txt now accepts equiv.py's weak evidence."
+   "Reopened: the C differs from the original only in the frame size; equiv.txt now accepts equiv.py's weak evidence.",
+   "Runs a state machine on D_800C5BFC, called from we_object0.c. State 1 sets up the first record from D_800C9868; state 2 steps across world polygons, up to 16 steps per call, recording up to 64 positions and turning when a step is refused; state 3 waits for D_800C4D58 to reach 400; state 4 moves the D_800DBFB8 entry at D_800C5C1C along the recorded positions and sets its height from the ground; state 5 goes back to 0 once D_800C4D38 is no longer VEHICLE_CHOCOBO."
   ],
-  "status": "stuck",
+  "status": "nonmatching",
   "updated": "2026-12-22"
  },
  "asm/ovl/world/nonmatchings/we_object8/func_800B99A4": {
