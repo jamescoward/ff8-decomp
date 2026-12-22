@@ -32,9 +32,10 @@
   "best_diff": 0,
   "model": "opus",
   "notes": [
-   "for a person: blocked in round 2: The function matches, but arg_check fails on \"CALL menuext func_801E61B4 src/menu/menuext/menuext.c\", and only a config/ change can clear it. The already matched func_801E61B4 reads a leftover $a1 when unk45 is above 4, and both call sites set only $a0, so any C fix changes the bytes. A person needs to add the baseline line given above to config/portability/arg_check.txt; the other four portability checks have no new findings."
+   "for a person: blocked in round 2: The function matches, but arg_check fails on \"CALL menuext func_801E61B4 src/menu/menuext/menuext.c\", and only a config/ change can clear it. The already matched func_801E61B4 reads a leftover $a1 when unk45 is above 4, and both call sites set only $a0, so any C fix changes the bytes. A person needs to add the baseline line given above to config/portability/arg_check.txt; the other four portability checks have no new findings.",
+   "Unblocked: the arg_check finding for func_801E61B4 is now in the baseline; the C matches."
   ],
-  "status": "skipped",
+  "status": "stuck",
   "updated": "2026-12-22"
  },
  "asm/ovl/menuext/nonmatchings/menuext/func_801E76D4": {

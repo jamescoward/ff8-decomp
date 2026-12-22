@@ -245,18 +245,20 @@
   "best_diff": 0,
   "model": "deepseek-v4.1-flash",
   "notes": [
-   "for a person: blocked in round 2: The function matches, but arg_check reports the 0-argument call to func_80036C74 as passing too few arguments because that function's uninitialized locals occupy $a0/$a1 (R15); the correct 0-argument call is already baselined for main, and adding the matching CALL menupty entry to config/portability/arg_check.txt is a config change workers are forbidden to make, while passing arguments changes the generated code."
+   "for a person: blocked in round 2: The function matches, but arg_check reports the 0-argument call to func_80036C74 as passing too few arguments because that function's uninitialized locals occupy $a0/$a1 (R15); the correct 0-argument call is already baselined for main, and adding the matching CALL menupty entry to config/portability/arg_check.txt is a config change workers are forbidden to make, while passing arguments changes the generated code.",
+   "Unblocked: the arg_check finding for func_80036C74 is now in the baseline."
   ],
-  "status": "skipped",
-  "updated": "2026-12-20"
+  "status": "stuck",
+  "updated": "2026-12-22"
  },
  "asm/ovl/menupty/nonmatchings/menupty/func_801E7B9C": {
   "attempts": 1,
   "model": "opus",
   "notes": [
-   "for a person: blocked in round 2: The guarded NON_MATCHING block is complete, but equiv.py still exits 1 as weak, and only a config/ change can clear that. It needs a plain weak-evidence line in config/portability/equiv.txt, which the orchestrator may add (proposed text in notes). Separately, a real match needs a person to split menupty.c in config/ff8.yaml, somewhere after func_801E5F94 and at or before func_801E7B9C: the two jump tables sit at 4 mod 8 and 0 mod 8, which one object can't produce."
+   "for a person: blocked in round 2: The guarded NON_MATCHING block is complete, but equiv.py still exits 1 as weak, and only a config/ change can clear that. It needs a plain weak-evidence line in config/portability/equiv.txt, which the orchestrator may add (proposed text in notes). Separately, a real match needs a person to split menupty.c in config/ff8.yaml, somewhere after func_801E5F94 and at or before func_801E7B9C: the two jump tables sit at 4 mod 8 and 0 mod 8, which one object can't produce.",
+   "Unblocked: its weak equiv.py evidence is now in the baseline; a real match still needs a config split for the jump table."
   ],
-  "status": "skipped",
+  "status": "stuck",
   "updated": "2026-12-22"
  },
  "asm/ovl/menupty/nonmatchings/menupty/func_801E88B4": {
