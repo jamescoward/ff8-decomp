@@ -16,13 +16,13 @@ s32 func_800AB914(s32, s32);
 
 s16 func_800AB998(u8*);
 
-//func_800AB9B4
+void func_800AB9B4(s32 arg0, u8 *arg1, u8 *arg2, u8 *arg3);
 
 s32 func_800ACED4(s32);
 
 s32 func_800ACF2C(s32);
 
-//func_800ACF84
+void func_800ACF84(s32 arg0, s32 arg1);
 
 void func_800AD4A4(s32);
 

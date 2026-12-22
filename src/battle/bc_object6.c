@@ -15,6 +15,10 @@
 #include "battle/bc_object16.h"
 
 void func_800A2F54(void); // cant include bc_object3.h
+// Including bc_object9.h for these breaks func_800ADC48's match.
+void func_800B0754(s32, s32, s32, u16);
+void func_800B1C3C(s32, s32, u16);
+void func_800B1C68(s32);
 
 
 /**
@@ -225,7 +229,109 @@ s32 func_800ACF2C(s32 arg0) {
     return 1;
 }
 
+#ifdef NON_MATCHING
+void func_800ACF84(s32 arg0, s32 arg1) {
+    Unk4Struct *section;
+    s32 *offsets;
+    u8 *base;
+    u8 *data;
+    u8 *table;
+
+    D_800ED148.unk1309 = arg1;
+    if (!(D_800ED148.entities[arg0].controlFlags & 1)) {
+        return;
+    }
+    if (arg0 >= 3) {
+        section = *D_800ED148.entities[arg0].monsterAiSection;
+        data = GET_OFFSET(u8, section, section->unkC);
+        offsets = GET_OFFSET(s32, section, section->unk4);
+        table = GET_OFFSET(u8, section, section->unk8);
+        base = (u8 *)offsets;
+    }
+    switch (arg1) {
+    case 0:
+        func_8009AE08(5);
+        func_800AB9B4(arg0, base + offsets[0], data, table);
+        func_8009AE08(7);
+        break;
+    case 1:
+        func_8009AE08(5);
+        D_800ED148.entities[arg0].unk8A++;
+        func_800AB9B4(arg0, base + offsets[1], data, table);
+        func_8009AE08(8);
+        break;
+    case 2:
+        if (D_800ED148.entities[arg0].status & 1) {
+            break;
+        }
+        func_8009AE08(5);
+        if (arg0 < 3) {
+            if (D_800ED148.entities[arg0].unk88 >= 3 && (g_battleChars.chars[arg0].characterAbilities & CHAR_ABILITY_COUNTER) &&
+                func_800ACED4(arg0) != 0 && D_800ED148.entities[arg0].unk89 == 0) {
+                func_800B0754(arg0, 1, 0, func_800A9904(arg0));
+            }
+            if (D_800ED148.entities[arg0].unk88 >= 3 && D_800ED148.entities[arg0].comFileId == 4 &&
+                D_800ED148.entities[arg0].unk8E == 0 && func_800ACED4(arg0) != 0) {
+                func_800B1C68(arg0);
+            }
+            if ((g_battleChars.chars[arg0].characterAbilities & CHAR_ABILITY_AUTO_POTION) && D_800ED148.entities[arg0].unk88 != arg0 &&
+                func_800ACED4(arg0) != 0 && D_800ED148.entities[arg0].unk8E == 0) {
+                func_800A960C(arg0);
+            }
+        } else if (func_800ACF2C(arg0) != 0) {
+            func_800AB9B4(arg0, base + offsets[2], data, table);
+        }
+        func_8009AE08(7);
+        break;
+    case 3:
+        func_8009AE08(5);
+        if (arg0 < 3) {
+            func_800B1C3C(arg0, 0xD, func_800A97FC(arg0) | 0x4000);
+            D_800ED148.unk12F9 = 0;
+        } else {
+            func_800AB9B4(arg0, base + offsets[3], data, table);
+        }
+        func_8009AE08(7);
+        break;
+    case 4:
+        func_800AB9B4(arg0, base + offsets[4], data, table);
+        break;
+    case 5:
+        if (D_800ED148.entities[arg0].status & 1) {
+            break;
+        }
+        func_8009AE08(5);
+        func_800B0754(arg0, 0xF6, 0x2B, func_800A97FC(arg0));
+        func_8009AE08(7);
+        break;
+    case 6:
+        if (D_800ED148.entities[arg0].status & 1) {
+            break;
+        }
+        func_8009AE08(5);
+        func_800B0754(arg0, 0, 4, func_800A97FC(arg0));
+        func_8009AE08(7);
+        break;
+    case 7:
+        func_8009AE08(5);
+        if (D_800ED148.unk1314 == 1) {
+            func_800B0754(arg0, 0xF5, D_800ED148.unk1314, func_800A972C(1));
+            func_800B0754(arg0, 0, 8, func_800AA4E0() | 0x4000);
+        } else {
+            func_800B0754(arg0, 0xF5, D_800ED148.unk1314, func_800A972C(D_800ED148.unk1314));
+        }
+        func_8009AE08(7);
+        break;
+    case 8:
+        func_8009AE08(5);
+        func_800B0754(arg0, 0xF0, D_800ED148.unk1314, D_800ED148.unk12E6);
+        func_8009AE08(7);
+        break;
+    }
+}
+#else
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object6", func_800ACF84);
+#endif
 
 /**
  * @brief Set bit 6 of entity flags at 0x8C, call func_800AE6C0, then set
