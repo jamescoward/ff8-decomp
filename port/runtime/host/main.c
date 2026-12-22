@@ -5,6 +5,7 @@
  *   ff8 --disc IMAGE [--psxrel FILE] [--overlay NAME]... [--no-game] [--ram-dump FILE]
  *       [--continue-missing] [--scenario FILE] [--frames N] [--pad VBLANK:BUTTONS]...
  *       [--frame VBLANK:FILE]... [--scenario-pokes FILE] [--ram-at FRAME:FILE]... [--watch-kernel]
+ *       [--wav FILE]
  *
  * --disc       disc 1 of the user's game: a .cue, a raw .bin or an .iso
  * --psxrel     the relocation tables (default build/port/psxrel.bin, where port/README.md makes it)
@@ -27,6 +28,7 @@
  *              of what the host's input gives: libetc's PAD* bits, pressed = 1 (0x0800 Start,
  *              0x0040 Cross, 0 none), until the next --pad. For runs with nobody at the controls
  * --frame      write the frame shown at that vblank to FILE, a binary PPM
+ * --wav        write the sound to FILE, 44.1 kHz stereo, from the sound driver's start on
  * --watch-kernel
  *              log each instruction that writes into psx_ram's kernel area, 0x80000000 to 0x80007FFF,
  *              and the function it is in (port/runtime/host/watch.c). Nothing should: debugging only
@@ -230,7 +232,7 @@ static void usage(void) {
     fputs("usage: ff8 --disc IMAGE [--psxrel FILE] [--overlay NAME]... [--no-game] [--ram-dump FILE]\n"
           "           [--continue-missing] [--scenario FILE] [--frames N] [--pad VBLANK:BUTTONS]...\n"
           "           [--frame VBLANK:FILE]... [--scenario-pokes FILE] [--ram-at FRAME:FILE]...\n"
-          "           [--watch-kernel]\n",
+          "           [--watch-kernel] [--wav FILE]\n",
           stderr);
     exit(2);
 }
@@ -254,6 +256,8 @@ int main(int argc, char **argv) {
             watch_kernel = 1;
         } else if (port_strcmp(argv[i], "--continue-missing") == 0) {
             port_missing_continue = 1;
+        } else if (port_strcmp(argv[i], "--wav") == 0 && i + 1 < argc) {
+            port_wav_open(argv[++i]);
         } else if (port_strcmp(argv[i], "--scenario") == 0 && i + 1 < argc) {
             scenario = argv[++i];
         } else if (port_strcmp(argv[i], "--scenario-pokes") == 0 && i + 1 < argc) {
@@ -323,6 +327,7 @@ int main(int argc, char **argv) {
     if (npad_steps || nframes || last_vblank || scenario) {
         Psyz_SetVSyncCb(on_vsync);
     }
+    port_spu_start(1);
     if (watch_kernel) {
         port_watch_kernel_area();
     }
