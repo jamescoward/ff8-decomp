@@ -1331,7 +1331,19 @@ void func_801AAF80(void) {
 
 INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801AAFC0);
 
-INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801AB020);
+void func_801AB020(void) {
+    s32 mask = D_801CCF60->unk4A >> 9;
+    s32 value = D_801CCF78->unkDE;
+    s16 *dest;
+
+    // The match needs the result in a local, as in func_801AAF80.
+    value |= mask;
+    D_801CCF78->unkDE = value;
+    // The match needs a pointer to the field; a direct store is moved after the D_801CCF7C update.
+    dest = &D_801CCF78->unkC0;
+    *dest = D_801CCF7C[1];
+    D_801CCF7C += 2;
+}
 
 void func_801AB064(void) {
     D_801CCF78->unkCA |= D_801CCF78_STRUCT_UNKCA_FLAG_8000;
