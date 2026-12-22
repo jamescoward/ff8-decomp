@@ -763,7 +763,11 @@ void func_801A5234(void) {
 void func_801A523C(void) {
 }
 
-INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A5244);
+void func_801A5244(void) {
+    MATRIX *matrices = D_801CDAC8; // indexing the array directly swaps two registers and breaks the match
+
+    SetRotMatrix(&matrices[D_801CCF78->unkDE & D_801CCF78_STRUCT_UNKDE_MASK_3]);
+}
 
 INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A5280);
 
