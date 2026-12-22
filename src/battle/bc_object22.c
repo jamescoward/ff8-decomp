@@ -1,4 +1,6 @@
 #include "common.h"
+#include "battle.h"
+#include "battle/bc_object4.h"
 #include "battle/bc_object16.h"
 #include "battle/bc_object17.h"
 #include "battle/bc_object18.h"
@@ -11,11 +13,18 @@
 #include "numstr.h"
 #include "psxsdk/libapi.h"
 #include "psxsdk/libetc.h"
+#include "snd_sfx.h"
 
 extern u8 D_8010334C[];
 extern u8 D_80103340[];
 
 #define FUNC_800E0A5C_UNK_44 0x4E
+
+#define FUNC_800E0BB0_FLAG_12_1000 0x1000
+#define FUNC_800E0BB0_FLAG_12_4000 0x4000
+#define FUNC_800E0BB0_FLAG_14_10 0x10
+#define FUNC_800E0BB0_FLAG_14_20 0x20
+#define FUNC_800E0BB0_FLAG_14_40 0x40
 
 typedef struct {
     /** 0x00 */ u8 pad0[0x2D];
@@ -86,6 +95,18 @@ typedef struct {
     /** 0x00 */ u8 pad00[0x34];
     /** 0x34 */ RECT unk34;
 } func_800E07F8_scratch;
+
+typedef struct {
+    /** 0x00 */ u8 pad00[0x12];
+    /** 0x12 */ u16 unk12;
+    /** 0x14 */ u16 unk14;
+    /** 0x16 */ u8 pad16[0xB];
+    /** 0x21 */ u8 unk21;
+    /** 0x22 */ u8 pad22[9];
+    /** 0x2B */ s8 unk2B;
+    /** 0x2C */ u8 pad2C;
+    /** 0x2D */ s8 unk2D;
+} func_800E0BB0_scratch;
 
 static TSPRT *func_800E07F8(u32 *arg0, TSPRT *arg1, func_800E07F8_arg2 *arg2);
 static TSPRT *func_800E0A5C(u32 *arg0, TSPRT *arg1, void *arg2);
@@ -246,7 +267,198 @@ TSPRT *func_800E0AD8(u32 *arg0, TSPRT *arg1) {
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object22", func_800E0AD8);
 #endif
 
+#ifdef NON_MATCHING
+void func_800E0BB0(void) {
+    func_800E0BB0_scratch *spad;
+    D_801032A0_Struct *obj;
+    D_80103420_Struct *entry;
+    s32 unk12;
+    s32 unk14;
+    s32 current;
+    u8 state;
+
+    spad = (func_800E0BB0_scratch *)getScratchAddr(0xE4);
+    obj = &D_801032A0;
+    entry = &D_80103420[obj->unk08.bytes.unk09];
+    if (func_800DD238() != 0) {
+        return;
+    }
+    if (spad->unk2D == 2) {
+        unk12 = spad->unk12;
+        unk14 = spad->unk14;
+    } else {
+        unk12 = 0;
+        unk14 = 0;
+    }
+    current = func_800D40EC();
+    if (current != obj->unk08.bytes.unk09 || current < 0) {
+        obj->unk04.sv.unk04 = 0;
+        entry->unk54[4] = obj->unk08.bytes.unk08;
+        spad->unk2D = 4;
+        func_800D5D08(4, 2);
+        func_800D5D08(2, 2);
+        func_800D5DD8(7);
+        func_800D0760(0, 0, 0, -1);
+        D_80103338 = NULL;
+        spad->unk2B = -1;
+        func_800D5D84(4);
+        func_800D5D84(2);
+        func_800D5C28(2, NULL, NULL, NULL);
+        func_800D3D10();
+        return;
+    }
+    state = obj->unk08.bytes.unk0B;
+    while (1) {
+        switch (state) {
+        case 0:
+            func_800D5D08(2, 3);
+            func_800D5D08(4, 2);
+            func_800D5DD8(7);
+            func_800A9084(&obj->unk0C.unk0[0], &obj->unk0C.unk0[1]);
+            obj->unk04.sv.unk04 = 0;
+            obj->unk08.bytes.unk0B = 1;
+            // fallthrough
+        case 1:
+            obj->unk04.sv.unk04 += 0x199;
+            if (obj->unk04.sv.unk04 < 0x1000) {
+                return;
+            }
+            obj->unk04.sv.unk04 = 0x1000;
+            func_800D5D08(2, 2);
+            func_800D5DD8(2);
+            state = 2;
+            obj->unk08.bytes.unk0B = state;
+            continue;
+        case 2:
+            if (unk12 & FUNC_800E0BB0_FLAG_12_4000) {
+                sendSpuCommand(1);
+                obj->unk08.bytes.unk08++;
+                if (obj->unk08.bytes.unk08 >= 2) {
+                    obj->unk08.bytes.unk08 = 0;
+                }
+            }
+            if (unk12 & FUNC_800E0BB0_FLAG_12_1000) {
+                sendSpuCommand(1);
+                obj->unk08.bytes.unk08--;
+                if (obj->unk08.bytes.unk08 < 0) {
+                    obj->unk08.bytes.unk08 = 1;
+                }
+            }
+            D_80103338 = func_800E071C(obj->unk00.ptr[obj->unk08.bytes.unk08 + 1].id);
+            func_800D0760(0x34, obj->unk08.bytes.unk08 * 13 + 0xBB, 1, 0);
+            func_800D0760(0, 0, 0, 2);
+            if (unk14 & FUNC_800E0BB0_FLAG_14_40) {
+                sendSpuCommand(2);
+                if (obj->unk08.bytes.unk08 == 0) {
+                    state = 6;
+                } else {
+                    state = 8;
+                }
+                continue;
+            }
+            if (unk14 & FUNC_800E0BB0_FLAG_14_10) {
+                func_800D11D4(3);
+                state = 4;
+                continue;
+            }
+            if (!(unk14 & FUNC_800E0BB0_FLAG_14_20)) {
+                return;
+            }
+            if (func_800D1344() == 0) {
+                return;
+            }
+            func_800D11D4(7);
+            obj->unk04.sv.unk04 = -obj->unk04.sv.unk04;
+            entry->unk54[4] = obj->unk08.bytes.unk08;
+            func_800D5D84(4);
+            func_800D5D84(3);
+            func_800DBC88(-1);
+            obj->unk08.bytes.unk0B = 3;
+            return;
+        case 3:
+            if (spad->unk21 == 0) {
+                return;
+            }
+            func_800D5DD8(7);
+            obj->unk08.bytes.unk09 = 0xFE;
+            func_800D5C28(2, NULL, NULL, NULL);
+            func_800D3EE8();
+            return;
+        case 4:
+            func_800D0760(0, 0, 0, -1);
+            func_800D5D84(2);
+            func_800D5DD8(7);
+            obj->unk08.bytes.unk0B = 5;
+            return;
+        case 5:
+            func_800D0760(0, 0, 0, -1);
+            func_800D5DD8(7);
+            spad->unk2B = -1;
+            func_800D3D10();
+            entry->unk54[4] = obj->unk08.bytes.unk08;
+            if (spad->unk21 == 0) {
+                return;
+            }
+            func_800D3F78();
+            obj->unk08.bytes.unk09 = 0xFE;
+            spad->unk2B = -1;
+            return;
+        case 6:
+            func_800D5D08(2, 3);
+            obj->unk0C.unk0[2] = obj->unk0C.unk0[0];
+            obj->unk0C.unk0[3] = obj->unk0C.unk0[1];
+            func_800A9084(&obj->unk0C.unk0[0], &obj->unk0C.unk0[1]);
+            obj->unk04.sv.unk06 = 0xF00;
+            obj->unk08.bytes.unk0B = 7;
+            return;
+        case 7:
+            obj->unk04.sv.unk06 -= 0x100;
+            if (obj->unk04.sv.unk06 > 0) {
+                return;
+            }
+            func_800D5D08(2, 2);
+            func_800D5DD8(2);
+            obj->unk04.sv.unk06 = 0;
+            obj->unk08.bytes.unk0B = 2;
+            return;
+        case 8:
+            // The original sets no fifth argument here, so the callee stores whatever its stack
+            // slot held.
+            func_800D3E58(obj->unk0C.unk4, 0, 0, 0, 0);
+            func_800D3E18(obj->unk08.bytes.unk09);
+            D_80103338 = NULL;
+            func_800D0760(0, 0, 0, -1);
+            func_800D5D08(2, 3);
+            func_800D5D08(4, 3);
+            func_800D5D84(4);
+            func_800D5D84(2);
+            func_800DBC88(0);
+            func_800D32E8(0, 0);
+            obj->unk08.bytes.unk0B = 9;
+            return;
+        case 9:
+            func_800D15B4(obj->unk08.bytes.unk09, 0x12, 0x80, 0);
+            func_800D5DD8(7);
+            func_800D0760(0, 0, 0, -1);
+            func_800D32E8(0, 0);
+            obj->unk08.bytes.unk0B = 10;
+            return;
+        case 10:
+            func_800D32E8(0, 0);
+            if (spad->unk21 != 0) {
+                spad->unk2B = -1;
+            }
+            func_800D0760(0, 0, 0, -1);
+            func_800D5DD8(7);
+            return;
+        default:
+            return;
+        }
+    }
+}
+#else
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object22", func_800E0BB0);
+#endif
 
 void func_800E116C(s32 arg0, s32 arg1) {
     D_80103420_Struct *entry;

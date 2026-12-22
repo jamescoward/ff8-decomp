@@ -43,7 +43,7 @@ typedef struct {
     /** 0x08 */ union {
         /** 0x00 */ u8 *(*fn)(s32);
         /** 0x00 */ struct {
-            /** 0x00 */ u8 unk08;
+            /** 0x00 */ s8 unk08;
             /** 0x01 */ u8 unk09;
             /** 0x02 */ u8 unk0A;
             /** 0x03 */ u8 unk0B;
