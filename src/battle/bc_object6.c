@@ -15,6 +15,7 @@
 #include "battle/bc_object16.h"
 
 void func_800A2F54(void); // cant include bc_object3.h
+void* func_800B0398(u8*); // bc_object9.h breaks func_800ADC48's match
 
 
 /**
@@ -268,7 +269,7 @@ void func_800AD50C(s32 arg0) {
  * @param a0 Entity index (stride 0xD0).
  * @param a1 Sub-index for u16 table lookup.
  */
-s32 func_800AD564(s32 arg0, s32 arg1) {
+u8 *func_800AD564(s32 arg0, s32 arg1) {
     Unk4Struct* temp_v1;
 
     temp_v1 = *D_800ED148.entities[arg0].monsterAiSection;

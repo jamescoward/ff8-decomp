@@ -28,7 +28,7 @@ void func_800AD4A4(s32);
 
 void func_800AD50C(s32);
 
-s32 func_800AD564(s32, s32);
+u8 *func_800AD564(s32, s32);
 
 void func_800AD5D4(s32, u8*);
 

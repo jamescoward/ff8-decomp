@@ -6,6 +6,8 @@
 
 struct BattleEffectSlot;
 
+void func_800C744C(struct BattleEffectSlot *a0, s32 idx);
+
 u8 *func_800C749C(void);
 
 /**

@@ -746,10 +746,10 @@ void func_800BCF6C(struct EffectAttachment *arg0, struct EffectAttachment_unk00C
  * @param a1 Table index.
  * @return Byte value from the resolved address.
  */
-s32 func_800BD040(s32 a0, s32 a1) {
-    s32 base = *(s32 *)(*(s32 *)(a0 + 0x64) + 8);
-    s32 offset = *(s32 *)(base + a1 * 4 + 4);
-    return *(u8 *)(base + offset);
+s32 func_800BD040(BattleEffectSlot *a0, s32 a1) {
+    u8 *base = a0->unk060.mesh->unk008;
+    s32 offset = ((u32 *)base)[a1 + 1];
+    return base[offset];
 }
 
 /**

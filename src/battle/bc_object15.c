@@ -16,7 +16,7 @@
 
 extern BattleSpriteAnim *D_800EBF24[];
 extern u8 D_800FB408[];
-extern u8 D_800E6658[];
+extern void *D_800E6658[];
 extern void *D_800EC96C[];
 extern void *D_800EC980[];
 extern BattleSpriteAnim *D_800EC924[];
@@ -75,6 +75,14 @@ typedef struct {
     /** 0x1C */ s32 unk1C;
     /** 0x20 */ s8 *unk20;
 } func_800C8E54_arg0;
+
+typedef struct {
+    /** 0x00 */ u8 pad00[0xC];
+    /** 0x0C */ u16 unkC;
+    /** 0x0E */ u16 unkE;
+    /** 0x10 */ u8 pad10[0x20 - 0x10];
+    /** 0x20 */ BattleEffectSlot *unk20;
+} func_800C744C_entry;
 
 typedef struct {
     /** 0x00 */ u8 pad00[0xC];
@@ -253,11 +261,11 @@ void func_800C7354(struct EffectAttachment *arg0, MATRIX *arg1) {
  * @param a0 Source entity pointer (stored at result offset 0x20).
  * @param idx Index into D_800E6658 callback table.
  */
-void func_800C744C(s32 a0, s32 idx) {
-    u8 *entry = func_800B2A84(D_800FB408, *(void **)(D_800E6658 + idx * 4));
-    *(u16 *)(entry + 0xC) = 0;
-    *(u16 *)(entry + 0xE) = 0;
-    *(s32 *)(entry + 0x20) = a0;
+void func_800C744C(BattleEffectSlot *a0, s32 idx) {
+    func_800C744C_entry *entry = func_800B2A84(D_800FB408, D_800E6658[idx]);
+    entry->unkC = 0;
+    entry->unkE = 0;
+    entry->unk20 = a0;
 }
 
 /**

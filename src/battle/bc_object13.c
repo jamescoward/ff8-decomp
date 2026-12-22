@@ -65,18 +65,9 @@ typedef struct {
 } func_800C3EFC_arg0;
 
 typedef struct {
-    /** 0x00 */ u8 pad0[0x14];
-    /** 0x14 */ s16 unk14;
-    /** 0x16 */ u8 pad16[0x18 - 0x16];
-    /** 0x18 */ s16 unk18;
-    /** 0x1A */ u8 pad1A[0x1C - 0x1A];
-    /** 0x1C */ SVECTOR unk1C;
-} func_800C3FE8_unkC;
-
-typedef struct {
     /** 0x00 */ u8 pad0[0xC];
-    /** 0x0C */ func_800C3FE8_unkC *unkC;
-    /** 0x10 */ func_800C3FE8_unkC *unk10;
+    /** 0x0C */ BattleEffectSlot *unkC;
+    /** 0x10 */ BattleEffectSlot *unk10;
     /** 0x14 */ s16 unk14;
     /** 0x16 */ s16 unk16;
 } func_800C3FE8_arg0;
@@ -89,7 +80,10 @@ typedef struct {
     /** 0x12 */ u8 unk12;
     /** 0x13 */ u8 unk13;
     /** 0x14 */ SVECTOR unk14;
-    /** 0x1C */ CVECTOR unk1C;
+    /** 0x1C */ union {
+        /** 0x00 */ CVECTOR cv;
+        /** 0x00 */ s32 word;
+    } unk1C;
     /** 0x20 */ s16 unk20;
 } func_800C3418_arg0;
 
@@ -381,7 +375,7 @@ INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object13", func_800C2CBC);
 void func_800C3014(func_800C3418_arg0 *arg0, MATRIX *arg1, func_800BB1B4_arg1 *arg2, s32 arg3) {
     func_800BD1B4(&arg0->unkC->unk060, arg1);
     SetFarColor(0, 0, 0);
-    DpqColor(&arg0->unk1C, arg3, &arg2->unk1C.cv);
+    DpqColor(&arg0->unk1C.cv, arg3, &arg2->unk1C.cv);
     arg2->unk1C.byte.unk1F = 2;
     arg2->unk18 = 320;
     // unk28 to unk2B are cleared with one word store; the cast is needed for the match.
@@ -479,12 +473,12 @@ s32 func_800C3418(func_800C3418_arg0 *arg0) {
  * @param a0 Value stored at handler offset 0xC.
  * @param a1 Byte stored at handler offset 0x10.
  */
-void func_800C3518(s32 a0, s32 a1) {
-    u8 *result = func_800B2C58(func_800C3418);
-    *(s32 *)(result + 0xC) = a0;
-    result[0x10] = a1;
-    result[0x12] = 0;
-    *(s32 *)(result + 0x1C) = 0xFF;
+void func_800C3518(BattleEffectSlot *a0, s32 a1) {
+    func_800C3418_arg0 *result = func_800B2C58(func_800C3418);
+    result->unkC = a0;
+    result->unk10 = a1;
+    result->unk12 = 0;
+    result->unk1C.word = 0xFF;
 }
 
 void func_800C3568(BattleEffectSlot *arg0, u8 arg1, SVECTOR *arg2, s32 arg3) {
@@ -515,7 +509,7 @@ void func_800C3568(BattleEffectSlot *arg0, u8 arg1, SVECTOR *arg2, s32 arg3) {
         task->unk11 = lowest;
         task->unk12 = 0;
         task->unk14 = *arg2;
-        task->unk1C = D_800E3D10;
+        task->unk1C.cv = D_800E3D10;
         task->unk20 = arg3;
     }
 }
@@ -783,16 +777,16 @@ static s32 func_800C3C0C(func_800C3C0C_arg0 *arg0) {
  * @param a3 Halfword stored at handler offset 0x16.
  * @param a4 Word stored at handler offset 0x18.
  */
-void func_800C3DD4(s32 a0, s32 a1, s32 a2, s32 a3, s32 a4) {
-    u8 *result = func_800B2C58(func_800C3C0C);
-    if (result != 0) {
-        *(s32 *)(result + 0xC) = a0;
-        *(s32 *)(result + 0x10) = a1;
-        *(u8 *)(result + 0x14) = a2;
-        *(u8 *)(result + 0x15) = 0xFF;
-        *(u16 *)(result + 0x16) = a3;
-        *(s32 *)(result + 0x18) = a4;
-        *(u16 *)(a1 + 2) |= 0x20;
+void func_800C3DD4(BattleEffectSlot *a0, BattleEffectSlot *a1, s32 a2, s32 a3, s32 a4) {
+    func_800C3C0C_arg0 *result = func_800B2C58(func_800C3C0C);
+    if (result != NULL) {
+        result->unkC = a0;
+        result->unk10 = a1;
+        result->unk14 = a2;
+        result->unk15 = 0xFF;
+        result->unk16 = a3;
+        result->unk18 = a4;
+        a1->unk02 |= BATTLE_SLOT_UNK02_FLAG_UNK20;
     }
 }
 
@@ -809,16 +803,16 @@ void func_800C3DD4(s32 a0, s32 a1, s32 a2, s32 a3, s32 a4) {
  * @param a4 Halfword stored at handler offset 0x16.
  * @param a5 Word stored at handler offset 0x18.
  */
-void func_800C3E64(s32 a0, s32 a1, s32 a2, s32 a3, s32 a4, s32 a5) {
-    u8 *result = func_800B2C58(func_800C3C0C);
-    if (result != 0) {
-        *(s32 *)(result + 0xC) = a0;
-        *(s32 *)(result + 0x10) = a1;
-        *(u8 *)(result + 0x14) = a2;
-        *(u8 *)(result + 0x15) = a3;
-        *(u16 *)(result + 0x16) = a4;
-        *(s32 *)(result + 0x18) = a5;
-        *(u16 *)(a1 + 2) |= 0x20;
+void func_800C3E64(BattleEffectSlot *a0, BattleEffectSlot *a1, s32 a2, s32 a3, s32 a4, s32 a5) {
+    func_800C3C0C_arg0 *result = func_800B2C58(func_800C3C0C);
+    if (result != NULL) {
+        result->unkC = a0;
+        result->unk10 = a1;
+        result->unk14 = a2;
+        result->unk15 = a3;
+        result->unk16 = a4;
+        result->unk18 = a5;
+        a1->unk02 |= BATTLE_SLOT_UNK02_FLAG_UNK20;
     }
 }
 
@@ -869,13 +863,14 @@ static s32 func_800C3FE8(func_800C3FE8_arg0 *arg0) {
     count = arg0->unk16 + 1;
     frac = (count << 12) / arg0->unk14;
     arg0->unk16 = count;
-    arg0->unkC->unk1C.vx = arg0->unkC->unk14 + (((arg0->unk10->unk1C.vx - arg0->unkC->unk14) * frac) >> 12);
-    arg0->unkC->unk1C.vz = arg0->unkC->unk18 + (((arg0->unk10->unk1C.vz - arg0->unkC->unk18) * frac) >> 12);
+    // The original loads both halfwords as signed; the fields are unsigned for their other users.
+    arg0->unkC->pos.vx = arg0->unkC->unk14 + (((arg0->unk10->pos.vx - (s16)arg0->unkC->unk14) * frac) >> 12);
+    arg0->unkC->pos.vz = arg0->unkC->unk18 + (((arg0->unk10->pos.vz - (s16)arg0->unkC->unk18) * frac) >> 12);
     if (arg0->unk16 < arg0->unk14) {
         return 0;
     }
-    arg0->unkC->unk14 = arg0->unkC->unk1C.vx;
-    arg0->unkC->unk18 = arg0->unkC->unk1C.vz;
+    arg0->unkC->unk14 = arg0->unkC->pos.vx;
+    arg0->unkC->unk18 = arg0->unkC->pos.vz;
     return 2;
 }
 
@@ -890,13 +885,13 @@ static s32 func_800C3FE8(func_800C3FE8_arg0 *arg0) {
  * @param a1 Second word value.
  * @param a2 Halfword value.
  */
-void func_800C40B4(s32 a0, s32 a1, s32 a2) {
-    u8 *result = func_800B2C58(func_800C3FE8);
-    if (result != 0) {
-        *(s32 *)(result + 0xC) = a0;
-        *(s32 *)(result + 0x10) = a1;
-        *(u16 *)(result + 0x14) = a2;
-        *(u16 *)(result + 0x16) = 0;
+void func_800C40B4(BattleEffectSlot *a0, BattleEffectSlot *a1, s32 a2) {
+    func_800C3FE8_arg0 *result = func_800B2C58(func_800C3FE8);
+    if (result != NULL) {
+        result->unkC = a0;
+        result->unk10 = a1;
+        result->unk14 = a2;
+        result->unk16 = 0;
     }
 }
 
