@@ -61,6 +61,9 @@ extern u32 *D_80102C5C;
 #define FUNC_800CC6F0_UNK_9011 9011
 #define FUNC_800CC6F0_UNK_10012 10012
 #define FUNC_800CC6F0_UNK_900 900
+#define FUNC_800CE158_UNK_4 4
+#define FUNC_800CE158_UNK_20 20
+#define FUNC_800CE158_UNK_30 30
 
 #define FUNC_800CD594_UNK_100 100
 #define FUNC_800CD594_UNK_20 20
@@ -106,9 +109,13 @@ typedef struct {
     /** 0x0C */ s16 frame;
     /** 0x0E */ s16 delay;
     /** 0x10 */ SVECTOR unk10;
-    /** 0x18 */ u8 pad18[8];
+    /** 0x18 */ u8 pad18[4];
+    /** 0x1C */ u16 unk1C;
+    /** 0x1E */ u8 pad1E[2];
     /** 0x20 */ BattleEffectSlot *unk20;
 } func_800CE918_arg0;
+
+static s32 func_800CE158(func_800CE918_arg0 *arg0);
 
 typedef struct {
     /** 0x00 */ u32 unk0;
@@ -2152,7 +2159,116 @@ s32 func_800CDF3C(ParticleEntry *p) {
     return 0;
 }
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object16", func_800CE158);
+static s32 func_800CE158(func_800CE918_arg0 *arg0) {
+    VECTOR dir;
+    BattleEffectSlot *slot;
+    ParticleEntry *entry;
+    s32 scale;
+    s32 value;
+    s32 i;
+    s16 newFrame;
+
+    if (D_800EEC5C & BATTLE_STATE_UNK001) {
+        return 0;
+    }
+    slot = arg0->unk20;
+    if (arg0->frame == 0) {
+        func_800C6DEC(slot, &arg0->unk10);
+        func_800C4920(22, 0, &arg0->unk10);
+        func_800C4920(23, 0, &arg0->unk10);
+    }
+    if (arg0->frame == 1) {
+        // Putting the factor in scale before the multiply makes gcc use mult instead of shifts,
+        // which the match needs.
+        scale = FUNC_800CC6F0_UNK_9011;
+        scale = slot->unk026 * scale >> 12;
+        if (scale > 0x7FFF) {
+            scale = 0x7FFF;
+        }
+        entry = func_800B2A84(D_800FB408, func_800CDD30);
+        entry->frame = 0;
+        // No instruction sets the register of i before this, so giving i a value loses the match.
+        // func_800CDD30 never reads delay.
+        entry->delay = i * 4; // The original reads i here without setting it.
+        entry->unk10.sv = arg0->unk10;
+        entry->unk10.s.posY = slot->unk024;
+        entry->unk18.s.angle = rand() % 2048;
+        entry->unk18.s.angVel = rand() % 20 + 120;
+        entry->unk18.s.sizeX = 0;
+        entry->unk18.s.sizeXVel = scale;
+        entry->sizeY = 0;
+        entry->sizeYVel = scale / 9;
+    }
+    if (arg0->frame == 1) {
+        // As above, the factor goes in scale first so that gcc uses mult.
+        scale = FUNC_800CC6F0_UNK_9011;
+        scale = slot->unk026 * scale >> 12;
+        if (scale > 0x7FFF) {
+            scale = 0x7FFF;
+        }
+        for (i = 0; i < FUNC_800CE158_UNK_4; i++) {
+            entry = func_800B2A84(D_800FB408, func_800CDF3C);
+            entry->frame = 0;
+            entry->delay = i * 4;
+            entry->unk10.sv = arg0->unk10;
+            entry->unk10.s.posY = slot->unk024;
+            entry->unk10.s.cmdWord = arg0->unk1C;
+            entry->unk18.s.angle = i * 300 + rand() % 300;
+            entry->unk18.s.sizeX = 0;
+            entry->unk18.s.sizeXVel = scale / 6;
+            entry->sizeY = 0;
+            entry->sizeYVel = scale / 2;
+            entry->sizeYVel += rand() % (entry->sizeYVel / 3);
+        }
+    }
+    if (arg0->frame == 1) {
+        // As above, the factor goes in scale first so that gcc uses mult.
+        scale = FUNC_800CC6F0_UNK_9011;
+        scale = slot->unk026 * scale >> 12;
+        if (scale > 0x7FFF) {
+            scale = 0x7FFF;
+        }
+        entry = func_800B2A84(D_800FB408, func_800CDB94);
+        entry->frame = 0;
+        entry->unk10.sv = arg0->unk10;
+        entry->unk10.s.posY = slot->unk024;
+        entry->unk18.s.sizeX = scale * 2;
+        entry->unk18.s.sizeXVel = entry->unk18.s.sizeX / 4;
+    }
+    if (arg0->frame >= 0 && arg0->frame < 3) {
+        for (i = 0; i < FUNC_800CE158_UNK_20; i++) {
+            entry = func_800B2A84(D_800FB408, func_800CD98C);
+            entry->delay = i;
+            dir.vx = rand() % 4096 - 2048;
+            dir.vy = rand() % 4096 - 2048;
+            dir.vz = rand() % 4096 - 2048;
+            VectorNormal(&dir, &dir);
+            value = rand() % 1000 + 1500;
+            entry->unk10.s.posX = dir.vx * value >> 12;
+            entry->unk10.s.posY = dir.vy * value >> 12;
+            entry->unk10.s.posZ = dir.vz * value >> 12;
+            // value held a speed above and holds a frame count from here on. Two locals lose the match.
+            value = rand() % 5 + 6;
+            entry->unk18.sv.vx = -entry->unk10.s.posX / value / 2;
+            entry->unk18.sv.vy = -entry->unk10.s.posY / value / 2;
+            entry->unk18.sv.vz = -entry->unk10.s.posZ / value / 2;
+            entry->unk10.s.posX += arg0->unk10.vx;
+            entry->unk10.s.posY += slot->unk024 - 800;
+            entry->unk10.s.posZ += arg0->unk10.vz;
+            entry->frame = value;
+            entry->unk10.s.cmdWord = 5;
+            entry->unk18.s.sizeXVel = value;
+            entry->sizeY = rand() % 4096 + 6400;
+            entry->sizeYVel = entry->sizeY / 10;
+        }
+    }
+    newFrame = arg0->frame + 1;
+    arg0->frame = newFrame;
+    if (newFrame > FUNC_800CE158_UNK_30) {
+        return 2;
+    }
+    return 0;
+}
 
 /**
  * @brief Register a particle effect with callback func_800CE158.
