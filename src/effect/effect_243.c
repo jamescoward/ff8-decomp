@@ -1070,9 +1070,11 @@ void func_801A7190(void) {
 }
 
 void func_801A71A8(void) {
+    // The compiled code only matches the original with both values read first.
+    s32 index = D_801CCF7C[1];
     s32 value = D_801CCF7C[2];
 
-    ((D_801CCF6C_Struct *)((u8 *)D_801CCF6C + D_801CCF7C[1]))->unk14 = value;
+    D_801CCF6C->unk14[index] = value;
     D_801CCF7C += 3;
 }
 
@@ -1088,7 +1090,16 @@ void func_801A71DC(void) {
     }
 }
 
-INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A723C);
+void func_801A723C(void) {
+    s32 index = D_801CCF7C[1]; // the compiled code only matches the original with the index read first
+
+    if (--D_801CCF6C->unk14[index] != 0) {
+        // The offset is in bytes.
+        D_801CCF7C = (s16 *)((u8 *)D_801CCF7C + D_801CCF7C[2]);
+    } else {
+        D_801CCF7C += 3;
+    }
+}
 
 void func_801A729C(void) {
     D_801CCF78->unk12 = D_801CCF7C[1];
