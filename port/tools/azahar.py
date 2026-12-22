@@ -132,12 +132,16 @@ def make_sd_card(args, user):
         f.write(bytes(0xC000))
     if args.scenario:
         shutil.copy(args.scenario, os.path.join(folder, "scenario.txt"))
+    if args.replay:
+        shutil.copy(args.replay, os.path.join(folder, "frame.gpu"))
     with open(os.path.join(folder, "run.txt"), "w") as f:
         f.writelines("--pad %s\n" % step for step in args.pad)
         f.writelines("--frame %d:%s.ppm\n" % frame for frame in args.frame)
         f.write("--frames %d\n" % args.frames)
         if args.wav:
             f.write("--wav sound.wav\n")
+        if args.replay:
+            f.write("--replay frame.gpu\n")
         if args.continue_missing:
             f.write("--continue-missing\n")
     return folder
@@ -239,6 +243,7 @@ def main():
     ap.add_argument("--disc", required=True)
     ap.add_argument("--build", action="store_true")
     ap.add_argument("--scenario")
+    ap.add_argument("--replay", help="draw a frame captured by gpu_capture.py instead of running the game")
     ap.add_argument("--frames", type=int, default=0)
     ap.add_argument("--frame", type=frame_arg, action="append", default=[])
     ap.add_argument("--pad", action="append", default=[])

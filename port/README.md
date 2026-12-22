@@ -302,6 +302,20 @@ bits a channel, and `build/port/render/field-299.png` shows the host's frame, th
 difference side by side. The 3DS program runs through `azahar.py`, whose output goes to
 `build/port/render/field/3ds/`.
 
+### Drawing frames of the PS1 game
+
+The port can't reach the world map or a battle yet, but its renderers can draw them. `port/tools/gpu_capture.py`
+runs a fixture in the PS1 emulator (`bash tools/emu/setup.sh`) and writes what the game sends the GPU in one
+frame, with the VRAM before it. Both programs draw such a file at every vblank with `--replay`:
+
+```
+python3 port/tools/gpu_capture.py --disc "rom/<disc 1>.cue" --frame 60 port/scenarios/world.txt
+python3 port/tools/render_compare.py --disc "rom/<disc 1>.cue" --replay build/port/render/captures/world-60.gpu --at 5
+```
+
+The second command also compares the two pictures with the emulator's. PCSX-Redux doesn't dither flat
+textured polygons, which the PS1 and PSY-Z do, so a battle differs from it by one step in half its pixels.
+
 ### SDK functions PSY-Z doesn't have
 
 `port/sdk/psyq.c` defines these for the host program until PSY-Z has them. Most do what FF8's own

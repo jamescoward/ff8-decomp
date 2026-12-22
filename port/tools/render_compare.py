@@ -7,7 +7,7 @@
 """Compare the 3DS program's frames in Azahar with the host program's at the same vblanks
 (docs/port-plan.md tasks D2 and D5). The host's renderer is the reference.
 
-    render_compare.py --disc DISC [--scenario FIXTURE] [--pad VBLANK:BUTTONS]... --at VBLANK...
+    render_compare.py --disc DISC [--scenario FIXTURE | --replay FRAME.gpu] [--pad VBLANK:BUTTONS]... --at VBLANK...
                       [--name NAME] [--out build/port/render] [--threshold 1.0] [--seconds 300]
                       [--skip-host] [--skip-3ds] [--continue-missing]
 
@@ -22,6 +22,9 @@ differs by more than one step, and the largest difference. OUT/NAME-VBLANK.png s
 frame, the 3DS's and their difference, eight times as bright, side by side. Exits 1 when a frame is
 missing or of another size, or when more than --threshold percent of its pixels differ by more than
 one step. --skip-host and --skip-3ds use the last run's frames.
+
+--replay draws a frame captured from the PS1 game (gpu_capture.py) instead of running the port, and also
+compares both pictures with the PS1 emulator's.
 
 Everything in --out comes from the game: keep it in build/.
 """
@@ -77,6 +80,7 @@ def commands(args, out):
     """The two programs' runs: (who, command, seconds)."""
     options = [word for pad in args.pad for word in ("--pad", pad)]
     options += ["--scenario", args.scenario] if args.scenario else []
+    options += ["--replay", args.replay] if args.replay else []
     options += ["--continue-missing"] if args.continue_missing else []
     host, ctr = [args.host, "--software"] + options, [sys.executable, os.path.join(ROOT, "port", "tools", "azahar.py")] + options
     for at in args.at:
@@ -91,6 +95,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--disc", required=True)
     ap.add_argument("--scenario")
+    ap.add_argument("--replay")
     ap.add_argument("--pad", action="append", default=[])
     ap.add_argument("--at", type=int, nargs="+", required=True)
     ap.add_argument("--out", default=os.path.join(ROOT, "build/port/render"))
@@ -104,8 +109,10 @@ def main():
     args = ap.parse_args()
     args.at.sort()
     args.scenario = args.scenario and os.path.abspath(args.scenario)
+    args.replay = args.replay and os.path.abspath(args.replay)
     args.out, args.disc = os.path.abspath(args.out), os.path.abspath(args.disc)
-    name = args.name or (os.path.splitext(os.path.basename(args.scenario))[0] if args.scenario else "boot")
+    name = args.name or (os.path.splitext(os.path.basename(args.scenario or args.replay))[0]
+                         if args.scenario or args.replay else "boot")
     out = os.path.join(args.out, name)
     for who in ("host", "3ds"):
         os.makedirs(os.path.join(out, who), exist_ok=True)
@@ -142,6 +149,11 @@ def main():
         print("%s %d: %.2f%% differ, %.2f%% by more than one step, at most %d  %s" %
               (name, at, differ, far, most, os.path.relpath(png)))
         failed = failed or far > args.threshold
+        ps1 = frame(os.path.splitext(args.replay)[0] + ".ppm") if args.replay else None
+        for who, image in (("host", host), ("3DS", ctr)):
+            if ps1 and ps1[:2] == image[:2]:
+                print("  the PS1 emulator's picture and the %s's: %.2f%% differ, %.2f%% by more than one step, at most %d" %
+                      ((who,) + compare(ps1, image)[:3]))
     return 1 if failed else 0
 
 

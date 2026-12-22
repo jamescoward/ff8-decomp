@@ -157,6 +157,14 @@ int port_script_active(void);
  * read (Psyz_SetVSyncCb). */
 void port_script_vsync(void);
 
+/* --- captured frames (replay.c) ------------------------------------------------------------------- */
+
+/* --replay: the captured frame to draw. The name is kept, not copied. */
+void port_replay_open(const char *path);
+int port_replay_active(void);
+/* Draw it at every vblank, in place of the game. Doesn't return. */
+void port_replay_run(void);
+
 /* --- calls to functions the program doesn't have (stubs.s, port/tools/gen_stubs.py) ------------- */
 
 /* Set by the platform: 1 to log a missing function once and return 0 from it, instead of
