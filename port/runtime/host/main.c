@@ -45,6 +45,7 @@
 #include <psyz/spu.h>
 #include <psyz/system.h>
 
+#include "../../spu/psx_spu.h"
 #include "../runtime.h"
 
 #ifndef MAP_FIXED_NOREPLACE
@@ -89,6 +90,11 @@ static void give_psyz_the_disc(const char *path) {
     if (dot && (port_strcmp(dot, ".cue") == 0 || port_strcmp(dot, ".CUE") == 0) && Psyz_CdSetDiskPath(path) != 0) {
         port_log("PSY-Z can't read %s: no CD audio\n", path);
     }
+}
+
+/* The SPU's output: nothing plays it on the host, which has no display either. */
+void port_spu_output(const int16_t *samples, unsigned int frames) {
+    port_wav_write(samples, frames);
 }
 
 void ff8main(void); /* the game's main (src/main.c), renamed by port/tools/ff8link.py */

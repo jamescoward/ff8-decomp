@@ -71,6 +71,7 @@ void ctr_audio_mixed(uint64_t ticks) {
 
 /* On the audio thread. */
 void port_spu_output(const int16_t *samples, unsigned int frames) {
+    port_wav_write(samples, frames);
     while (pcm && frames) {
         ndspWaveBuf *b = &buffers[current];
         unsigned int n = BUFFER_FRAMES - filled;

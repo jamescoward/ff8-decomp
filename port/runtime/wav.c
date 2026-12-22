@@ -1,10 +1,9 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-/* --wav: the sound the game makes, as the emulated SPU mixes it, written to a WAV file. */
+/* The sound the game makes, as the emulated SPU mixes it, written to a WAV file (the host's --wav). */
 #include <stdio.h>
 #include <stdlib.h>
 
-#include "../../spu/psx_spu.h"
-#include "../runtime.h"
+#include "runtime.h"
 
 #define RATE 44100u
 
@@ -38,7 +37,7 @@ void port_wav_open(const char *path) {
     atexit(finish);
 }
 
-void port_spu_output(const int16_t *samples, unsigned int frames) {
+void port_wav_write(const int16_t *samples, unsigned int frames) {
     if (!wav) {
         return;
     }
