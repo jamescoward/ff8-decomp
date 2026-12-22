@@ -81,3 +81,8 @@ src/field/fe_object1.c |     while (1) {\n        func_80099180();\n |     while
 # The glyph table has 24 pairs, and its last one is past the end of the C array, in a `bin`
 # subsegment of two bytes that ends the file (docs/port-requests.md R20). The PS1 reads on into it.
 src/ovl/field_init/field_init_font.c | 0x4A, 0x49, 0x20, 0x57,\n}; | 0x4A, 0x49, 0x20, 0x57, 0x5F, 0x65,\n}; | 1
+
+# Waits for a fade or the battle results, which the vblank interrupt's handler ends. PSY-Z raises
+# the interrupt from VSync only, so they call it.
+src/main.c | while (g_renderMode != RENDER_IDLE); | while (g_renderMode != RENDER_IDLE) {\n                        VSync(0);\n                    } | 1
+src/main.c | do {\n            } while (g_renderMode == RENDER_BATTLE_RESULTS); | do {\n                VSync(0);\n            } while (g_renderMode == RENDER_BATTLE_RESULTS); | 1
