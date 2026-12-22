@@ -145,25 +145,43 @@
   "updated": "2026-12-18"
  },
  "asm/ovl/world/nonmatchings/we_object10/func_800BF20C": {
-  "attempts": 1,
+  "attempts": 2,
   "best_diff": 47,
-  "model": "deepseek-v4.1-flash",
+  "hint_rounds": [
+   {
+    "best_after": null,
+    "best_before": 47,
+    "date": "2026-12-22",
+    "status": "nonmatching"
+   }
+  ],
+  "model": "opus",
   "notes": [
    "for a person: blocked in round 1: The target is handwritten GTE assembly, not compiler output: it uses raw COP2 register transfers and a `multu`/`srl` sequence that gcc 2.8.0 never emits for ordinary C arithmetic, so the closest C still differs in 47 instructions. Matching requires either a hand-written `.s`/`hasm` entry in config or inline assembly for non-GTE arithmetic, both forbidden by the rules; complete behaviorally-equivalent C using only SDK GTE macros is saved in `permuter/func_800BF20C/base.c`.",
-   "Reopened by the orchestrator: the port's world fixture reaches it, so it gets guarded NON_MATCHING C (docs/port-requests.md R23, R25)."
+   "Reopened by the orchestrator: the port's world fixture reaches it, so it gets guarded NON_MATCHING C (docs/port-requests.md R23, R25).",
+   "Reads the vertices that follow a world block's polygon list, adds the GTE translation to each, stores the sums as 8-byte records from the start of the scratchpad and projects each one with rtps. When a vertex's screen depth divided by 4 is at least arg2, its stored vy is scaled about the translation and offset by a squared depth term. It handles arg1 + 1 vertices, the last one without the vy fix, and restores the translation at the end. renderWorldMapFrame calls it for blocks with fewer than 91 vertices."
   ],
-  "status": "stuck",
+  "status": "nonmatching",
   "updated": "2026-12-22"
  },
  "asm/ovl/world/nonmatchings/we_object10/func_800BF2E8": {
-  "attempts": 2,
+  "attempts": 3,
+  "hint_rounds": [
+   {
+    "best_after": null,
+    "best_before": null,
+    "date": "2026-12-22",
+    "status": "nonmatching"
+   }
+  ],
   "model": "opus",
   "notes": [
    "out of time before round 3",
    "for a person: blocked in round 2: The C is unchanged from last round and agrees in every trial that ran. Re-running equiv.py now (default 200 trials) gives: \"weak src/world/we_object10.c func_800BF2E8: 25/25 trials agree (275 skipped: the original faulted or hit the step limit) (100 started with 1 compared globals set), 22 paths, 99% of the original's instructions ran, 83% in 5 or more trials / weak evidence: only 25 trials ran (the floor is 50)\". With --trials 800 it reports ok: 96/96 agree, 87 paths, 100% of instructions ran, 96% in 5 or more trials. The trials are skipped because the original asm faults on random pointers before the C is ever compared, so no change to the C can get past the 50-trial floor. The only way through is a line in config/portability/equiv.txt, and I'm not allowed to touch config/. A person needs to decide whether to add: `world func_800BF2E8 src/world/we_object10.c # 25 trials ran (275 skipped: the original faults on most random states), 22 paths, 99% of the instructions ran, 83% in 5 or more trials; with --trials 800 all 96 that ran agree, 100% ran, 96% in 5 or more trials`",
-   "Reopened by the orchestrator: the port's world fixture reaches it, so it gets guarded NON_MATCHING C (docs/port-requests.md R23, R25)."
+   "Reopened by the orchestrator: the port's world fixture reaches it, so it gets guarded NON_MATCHING C (docs/port-requests.md R23, R25).",
+   "For each polygon of a world block, it takes the three screen positions, depths and flags that func_800BFBFC left in the scratchpad. It skips the polygon if the flags, winding or depth rule it out; otherwise it lights it with NCCT, picks the CLUT, texture page and UVs from the polygon's texture flags and depth, and links a POLY_GT3 into the ordering table. It also sets D_800D2448 when a near triangle straddles both x 160 and y 180, and saves the advanced primitive pointer at the end. renderWorldMapFrame is the only caller found in the world binary."
   ],
-  "status": "stuck",
+  "status": "nonmatching",
   "updated": "2026-12-22"
  },
  "asm/ovl/world/nonmatchings/we_object11/func_800BF80C": {
@@ -362,12 +380,22 @@
   "updated": "2026-12-18"
  },
  "asm/ovl/world/nonmatchings/we_object11/func_800C3278": {
-  "attempts": 0,
+  "attempts": 1,
+  "hint_rounds": [
+   {
+    "best_after": null,
+    "best_before": null,
+    "date": "2026-12-22",
+    "status": "skipped"
+   }
+  ],
+  "model": "opus",
   "notes": [
    "for a person: hand-written assembly: splat marks it handwritten and it uses the trapping `add`, which gcc never emits; it needs a hasm subsegment in config/ff8.yaml or a decision on a NON_MATCHING block",
-   "Reopened by the orchestrator: the port's world fixture reaches it, so it gets guarded NON_MATCHING C (docs/port-requests.md R23, R25)."
+   "Reopened by the orchestrator: the port's world fixture reaches it, so it gets guarded NON_MATCHING C (docs/port-requests.md R23, R25).",
+   "for a person: blocked in round 2: equiv.py -v still prints \"0/0 trials agree (300 skipped: the original faulted or hit the step limit) ... 0 paths, 0% of the original's instructions ran\" and ends in ERR. The original counts its second loop in $t9 across func_800C3B74 and func_800C3CE4, which never touch $t9, but equiv.py overwrites it at every call (tools/portability/equiv.py:420), so that loop can't end normally. Random state is a second obstacle: all 32 pointers in D_800DD8F8 are random, and so are the loop counts behind them. An equiv.txt line can't accept this, since those cover \"weak\" and not ERR. A person has to either make equiv.py keep $t9 across these two calls and start from a usable D_800DD8F8, or accept the emulator result below."
   ],
-  "status": "stuck",
+  "status": "skipped",
   "updated": "2026-12-22"
  },
  "asm/ovl/world/nonmatchings/we_object11/func_800C3674": {
@@ -397,9 +425,10 @@
   "model": "deepseek-v4.1-flash",
   "notes": [
    "for a person: blocked in round 1: The target is hand-written assembly, byte-for-byte identical to the hasm function func_800AD570 in src/field/14BD4.s apart from table and call targets; it reuses caller-saved $a1 across the func_800C3CE4 call and has explicit nop delay slots, which gcc cannot emit from C. Matching needs a config/ff8.yaml change to treat this function as hasm or a decision to accept a NON_MATCHING block for a non-port function.",
-   "Reopened by the orchestrator: the port's world fixture reaches it, so it gets guarded NON_MATCHING C (docs/port-requests.md R23, R25)."
+   "Reopened by the orchestrator: the port's world fixture reaches it, so it gets guarded NON_MATCHING C (docs/port-requests.md R23, R25).",
+   "for a person: hand-written twin of the field's func_800AD570/func_800AD6E0, whose C is in src/field/14BD4.c. Only func_800C3278 calls it on the port's path, so it needs its NON_MATCHING block when that function's block goes in (R23, R25)."
   ],
-  "status": "stuck",
+  "status": "skipped",
   "updated": "2026-12-22"
  },
  "asm/ovl/world/nonmatchings/we_object11/func_800C3CE4": {
@@ -408,9 +437,10 @@
   "model": "deepseek-v4.1-flash",
   "notes": [
    "for a person: blocked in round 1: The target is byte-identical to the hand-written GTE function func_800AD6E0 in src/field/14BD4.s (same instructions, registers, and scheduling). The SDK macros available under the rules hardcode different GPRs ($t4-$t6) and emit two nops for every mvmva, while the target uses $t0-$t8 and has no nops, so matching requires inline asm/register pinning or a config/hasm decision that only a person can make.",
-   "Reopened by the orchestrator: the port's world fixture reaches it, so it gets guarded NON_MATCHING C (docs/port-requests.md R23, R25)."
+   "Reopened by the orchestrator: the port's world fixture reaches it, so it gets guarded NON_MATCHING C (docs/port-requests.md R23, R25).",
+   "for a person: hand-written twin of the field's func_800AD570/func_800AD6E0, whose C is in src/field/14BD4.c. Only func_800C3278 calls it on the port's path, so it needs its NON_MATCHING block when that function's block goes in (R23, R25)."
   ],
-  "status": "stuck",
+  "status": "skipped",
   "updated": "2026-12-22"
  },
  "asm/ovl/world/nonmatchings/we_object11/func_800C3DB0": {
