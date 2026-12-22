@@ -866,7 +866,52 @@ void func_800DDCC8(u8 *arg0) {
     work->unk58 = 0x1000;
 }
 
+#ifdef NON_MATCHING
+void func_800DDD70(s32 arg0) {
+    func_800DD28C_work *work;
+    func_800DD28C_scratch *spad;
+    u8 *savedGp;
+    u8 *usedGp;
+    s32 grey;
+    s32 i;
+
+    work = (func_800DD28C_work *)D_80103340;
+    work->unk48 = 0;
+    work->unk4A = 0;
+    D_80103188 = 0;
+    if (g_gameState.mainData.fieldD20 & (FIELD_D20_FLAG_1 | FIELD_D20_FLAG_8000)) {
+        arg0 = 0;
+    }
+    func_800DD274(arg0);
+    work->unk0 = 0;
+    func_800DD280(1);
+    EnterCriticalSection();
+    spad = (func_800DD28C_scratch *)getScratchAddr(0xE4);
+    GP_SAVE_SET(savedGp, spad);
+    if (arg0 != 0) {
+        for (i = 0; i < 32; i++) {
+            grey = i * 7;
+            work->unk5C[i] = grey | (grey << 16 | (grey << 8 | 0x62 << 24)); // code 0x62 in the top byte
+        }
+        work->unk52 = spad->unk2D;
+        work->unk53 = spad->unk2B;
+        work->unk54 = 0;
+        spad->unk2D = 6;
+        spad->unk2B = -2;
+        spad->unk1E |= FUNC_800DD28C_FLAG_1E_800 | FUNC_800DD28C_FLAG_1E_1000;
+        func_800D5C28(6, func_800DD28C, func_800DD86C, NULL);
+        func_800D5D08(6, 3);
+    } else {
+        spad->unk1E &= ~(FUNC_800DD28C_FLAG_1E_800 | FUNC_800DD28C_FLAG_1E_1000);
+        func_800D5C28(6, func_800DD28C, NULL, NULL);
+    }
+    ExitCriticalSection();
+    func_800DD28C();
+    GP_RESTORE_RET(savedGp, usedGp);
+}
+#else
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object21", func_800DDD70);
+#endif
 
 void func_800DDEE0(void) {
     s32 n;

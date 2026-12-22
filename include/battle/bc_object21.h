@@ -9,6 +9,7 @@
 extern s32 func_800DD238(void);
 extern void func_800DD274(s32 a0);
 extern void func_800DD280(s32 a0);
+void func_800DDD70(s32 arg0);
 extern void func_800DD28C(void);
 extern void func_800DDEE0(void);
 extern void func_800DDF6C(void);
