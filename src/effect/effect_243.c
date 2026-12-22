@@ -3,6 +3,7 @@
  * @brief BGH251F2 1st Turret Exploding
  */
 #include "common.h"
+#include "psxsdk/libapi.h"
 #include "psxsdk/libetc.h"
 #include "psxsdk/libgte.h"
 #include "battle.h"
@@ -133,7 +134,12 @@ void func_801A0F60(void) {
 void func_801A0F68(void) {
 }
 
-INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A0F70);
+void func_801A0F70(s32 arg0) {
+    SystemError(0x6F, arg0);
+    while (1) {
+        D_801CCF5C->unk10++;
+    }
+}
 
 INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A0FB4);
 

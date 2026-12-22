@@ -125,7 +125,9 @@ typedef struct {
 #define D_801CCF78_STRUCT_UNKDE_MASK_3 0x3
 
 typedef struct {
-    /** 0x00 */ u8 pad0[0x24];
+    /** 0x00 */ u8 pad0[0x10];
+    /** 0x10 */ s32 unk10;
+    /** 0x14 */ u8 pad14[0x10];
     /** 0x24 */ s16 unk24;
     /** 0x26 */ u8 pad26[0x1E];
     /** 0x44 */ D_801CCF5C_Struct_Unk44 *unk44;
