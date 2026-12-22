@@ -1365,7 +1365,11 @@ void func_801AAE50(void) {
     D_801CCF78->unk1C = 0x16;
 }
 
-INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801AAE7C);
+void func_801AAE7C(void) {
+    func_801AADFC();
+    D_801CCF78->unk1E = 2;
+    D_801CCF78->unkB8[0].word = *D_801CCF7C++;
+}
 
 void func_801AAEC4(void) {
     func_801AADFC();
