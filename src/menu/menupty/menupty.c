@@ -137,6 +137,7 @@ void func_801E5800(func_801E7584_arg0 *arg0, s32 arg1);
 s32 func_801E59AC(func_801E7584_arg0 *arg0);
 s32 func_801E5A08(func_801E7584_arg0 *arg0, s32 arg1, s32 arg2);
 void func_801E5E0C(func_801E7584_arg0 *arg0);
+void *func_801E6DDC(func_801E7584_arg0 *arg0, void *arg1, void *arg2, s32 arg3, s32 arg4);
 void func_801E7B9C(func_801E8BF4_arg0 *arg0);
 void *func_801E90D0(func_801E8BF4_arg0 *arg0, void *arg1, void *arg2);
 
@@ -927,13 +928,42 @@ void *func_801E71A0(P_TAG *arg0, TSPRT *arg1, s32 arg2, s32 arg3, s32 arg4) {
  * @param a1 X position
  * @param a2 Y position
  */
-void *func_801E72BC(s32 a0, void *a1, void *a2) {
+void *func_801E72BC(func_801E7584_arg0 *a0, void *a1, void *a2) {
     u8 *result = func_801E5954(7);
 
     return func_801F4274(a1, a2, result, 0xC0, 0x6B, 0x1000);
 }
 
-INCLUDE_ASM("asm/ovl/menupty/nonmatchings/menupty", func_801E7318);
+static void *func_801E7318(func_801E7584_arg0 *arg0, void *arg1, void *arg2) {
+    s32 x = 0; // the match is lost when literal zeros are passed instead of x and y
+    s32 y = 0;
+    s32 member;
+
+    func_801F1AFC();
+    setMenuBrightness(arg0->unk26);
+    arg2 = func_801E6948(arg0, arg1, func_801E6898(arg0, arg1, arg2, x, y), x, y);
+    if (arg0->unk3E != 0) {
+        arg2 = func_801E72BC(arg0, arg1, arg2);
+    }
+    if (arg0->unk3F != INVALID_ID) {
+        arg2 = func_801F6FE4(arg1, arg2, 1, ONE);
+    }
+    if (arg0->unk3A != 0) {
+        setMenuBrightness(arg0->unk26 * arg0->unk3A / ONE);
+        arg2 = func_801E6AA0(arg0, arg1, arg2, x, y);
+        arg2 = func_801E6C68(arg0, arg1, arg2, x, y);
+        arg2 = func_801E6DDC(arg0, arg1, arg2, x, y);
+    }
+    if (arg0->unk3C != 0) {
+        member = func_801E59AC(arg0);
+        if (member != INVALID_ID) {
+            setMenuBrightness(arg0->unk3C * arg0->unk26 / ONE);
+            arg2 = func_801E71A0(arg1, arg2, x, y, member);
+        }
+    }
+    func_801F1B10();
+    return arg2;
+}
 
 /**
  * @brief Build bitmask of characters with specific status flag.
