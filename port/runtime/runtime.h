@@ -41,7 +41,7 @@ extern const uint32_t psx_linkinfo_id;
 /* The scratchpad address the game keeps in $gp (port_common.h's GP_ macros). */
 extern uint32_t port_gp;
 
-#define PSX_SLOT_COUNT 6
+#define PSX_SLOT_COUNT 7
 extern uint16_t psx_ovl_resident[PSX_SLOT_COUNT];
 
 /* --- messages ------------------------------------------------------------------------------------ */

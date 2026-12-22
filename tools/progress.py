@@ -47,7 +47,7 @@ def effect_sources(name):
 EFFECT_OVERLAYS = effect_overlays()
 CODE_OVERLAYS = [
     "field_init", "intro", "field",
-    "tripletriad", "debug", "battle", "world",
+    "tripletriad", "debug", "battle", "stage_006", "world",
 ] + EFFECT_OVERLAYS
 
 OVERLAY_EXT = {name: "ovl" for name in MENU_OVERLAYS}
@@ -59,6 +59,7 @@ OVERLAY_SRC_GLOBS = {
     "intro":       ["src/intro.c", "src/intro_assets.c", "src/intro_state.c"],
     "field":       ["src/field/*.c"],
     "battle":      ["src/battle/*.c"],
+    "stage_006":   ["src/stage/stage_006.c"],
     "debug":       ["src/debug/*.c"],
     "tripletriad": ["src/tripletriad/*.c"],
     "world":       ["src/world/*.c"],
