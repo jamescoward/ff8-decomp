@@ -15,6 +15,7 @@
 #include "battle/bc_object15.h"
 #include "battle/bc_object16.h"
 #include "battle/bc_object17.h"
+#include "stage/stage_006.h"
 
 /**
  * The match needs the word and byte loads of this field, so the bit numbers in the
@@ -155,7 +156,6 @@ s32 func_800B4BAC(func_800B4E54_handler *arg0);
 #define FUNC_800B6100_FLAG_40000 0x40000
 
 extern func_800B2A84_List *D_800EF72C;
-extern s32 D_800EF734;
 extern s32 D_800EF7E8;
 extern u16 *D_800EF728;
 extern RECT D_800E3D5C;

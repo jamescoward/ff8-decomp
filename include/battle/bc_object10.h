@@ -109,6 +109,9 @@ typedef union {
 
 extern u8 *D_800F085C;
 extern s16 D_800F0290[];
+extern s32 D_800EF734;
+#define D_800EF734_FLAG_1 0x1
+#define D_800EF734_FLAG_4 0x4
 extern u8 D_800F1A24;
 extern u8 D_800F1A2D;
 extern u8 D_800F1A2C;
@@ -200,5 +203,9 @@ void func_800BAAC8(s32 arg0, s32 arg1, BattleEntity *arg2);
 
 s32 func_800B5604(BattleEffectSlot *arg0);
 void func_800B64E0(void);
+
+void func_800B9174(u8 *a0);
+
+void func_800B91B4(s32 size);
 
 #endif /* BATTLE_BC_OBJECT10_H */

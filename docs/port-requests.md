@@ -521,7 +521,7 @@ addresses masked out, the 163 stages have 15 versions of it, and two versions co
 
 The port needs the stages split as overlays, with C for their code, stage 6 first.
 
-Answered in part: stage 6 is split as `stage_006`, with an `INCLUDE_ASM` for each of its six
-functions. The port loads it into a slot of its own. The other 162 stages aren't split.
+Answered in part: stage 6 is split as `stage_006`, and its six functions have C (two of them
+NON_MATCHING). The port loads it into a slot of its own. The other 162 stages aren't split.
 
 Until then: the battle's RAM can't be compared.

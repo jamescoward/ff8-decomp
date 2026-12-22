@@ -713,7 +713,7 @@ void func_800C3B6C(void) {
  *
  * @param base Base pointer.
  */
-static void func_800C3BBC(u8 *base) {
+void func_800C3BBC(u8 *base) {
     *(u8 **)D_800F1A90 = base + *(u16 *)(base + 2);
     D_800F1A94 = (u16 *)(base + *(u16 *)(base + 4));
 }
