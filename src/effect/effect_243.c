@@ -1258,7 +1258,23 @@ INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A8314);
 
 INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A83B0);
 
-INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A8428);
+void func_801A8428(void) {
+    // The script holds a byte offset into the struct, and the value there is a byte or a halfword.
+    u8 *dest = (u8 *)D_801CCF78;
+    s32 value;
+
+    dest += D_801CCF7C[1];
+    // The match needs the value in a local and the D_801CCF7C update in both branches.
+    if (D_801CCF60->unk4A >> 9 == 1) {
+        value = D_801CCF7C[2];
+        *(s16 *)dest = value;
+        D_801CCF7C += 3;
+    } else {
+        value = D_801CCF7C[2];
+        *dest = value;
+        D_801CCF7C += 3;
+    }
+}
 
 void func_801A8488(void) {
     D_801CCF7C += 2;
