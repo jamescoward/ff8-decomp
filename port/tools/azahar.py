@@ -47,7 +47,7 @@ WINDOW = (400, 480)
 
 # A setting needs its \default=false line, or Azahar ignores it.
 SETTINGS = {
-    "Miscellaneous": {"log_filter": "*:Info Debug.Emulated:Debug"},
+    "Miscellaneous": {"log_filter": "*:Info Debug.Emulated:Debug", "check_for_update_on_start": "false"},
     "Debugging": {"instant_debug_log": "true"},
     "System": {"is_new_3ds": "true"},
     "UI": {"fullscreen": "true", "confirmClose": "false", "pauseWhenInBackground": "false"},
@@ -170,12 +170,14 @@ def play(args, user, folder):
     log_path = os.path.join(user, "log", "azahar_log.txt")
     display, name, screen = start_display(args.out)
     env = dict(os.environ, DISPLAY=name, QT_QPA_PLATFORM="xcb", LC_ALL="C.UTF-8")
+    # Azahar only gets the whole screen, with the 3DS's two at 1:1, when a window manager gives it.
+    manager = subprocess.Popen(["openbox"], env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     azahar = None
     happened = "still running after %d seconds" % args.seconds
     try:
         with open(os.path.join(args.out, "azahar.out"), "wb") as out:
             # Azahar uses the "user" directory of the folder it starts in, when there is one.
-            azahar = subprocess.Popen([args.azahar, args.program], cwd=args.out, env=env, stdout=out,
+            azahar = subprocess.Popen([args.azahar, "-f", args.program], cwd=args.out, env=env, stdout=out,
                                       stderr=subprocess.STDOUT, start_new_session=True)
         end = time.monotonic() + args.seconds
         log = None
@@ -210,8 +212,9 @@ def play(args, user, folder):
     finally:
         if azahar:
             stop(azahar)
-        display.terminate()
-        display.wait()
+        for process in (manager, display):
+            process.terminate()
+            process.wait()
         for path, copy in ((log_path, "azahar.log"), (os.path.join(folder, "ff8.log"), "game.log")):
             if os.path.exists(path):
                 shutil.copy(path, os.path.join(args.out, copy))
@@ -255,6 +258,8 @@ def main():
     if args.build:
         subprocess.run(["make", "-f", "port/Makefile", "-j%d" % os.cpu_count(), "port-3ds"], cwd=ROOT, check=True)
 
+    # A run ended from outside (timeout) stops the emulator and the display too.
+    signal.signal(signal.SIGTERM, lambda *_: sys.exit(1))
     os.makedirs(args.out, exist_ok=True)
     for name in os.listdir(args.out):
         if name.endswith((".ppm", ".png", ".log")):
