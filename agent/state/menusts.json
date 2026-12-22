@@ -121,6 +121,16 @@
   "status": "matched",
   "updated": "2026-12-17"
  },
+ "asm/ovl/menusts/nonmatchings/menusts/func_801E7690": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Draws one character's Renzokuken panel on the status screen: the names of the finishers their equipped weapon allows, in two columns and grey when func_801F79F8(SEALED_LIMIT_BREAK) is non-zero, then two header rows of menu text whose option colours depend on fieldD20 bits 0x1 and 0x8000. It draws seven func_8002B898 rectangles around them, sets the window rect and icon in g_menuDisplayCfg, and returns the display list pointer. It is entry 0 of the function table D_801E961C, which func_801E8990 calls through."
+  ],
+  "status": "matched",
+  "updated": "2026-12-22"
+ },
  "asm/ovl/menusts/nonmatchings/menusts/func_801E7B20": {
   "attempts": 1,
   "model": "deepseek-v4.1-flash",
@@ -129,6 +139,16 @@
   ],
   "status": "stuck",
   "updated": "2026-12-19"
+ },
+ "asm/ovl/menusts/nonmatchings/menusts/func_801E7D04": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Draws the Duel panel of the status screen: for each of the 10 Duel entries set in zellLimits it draws the name and up to five button icons, with a dot between inputs and two icons side by side when bit 0x800 is set. It then draws the panel's frames and three header texts (menu text category 7, entries 9 to 11), the last two coloured white and grey in opposite ways depending on fieldD20 bit 0x2, sets up g_menuDisplayCfg for the window and returns the advanced primitive pointer. It is reached through the function table D_801E961C."
+  ],
+  "status": "matched",
+  "updated": "2026-12-22"
  },
  "asm/ovl/menusts/nonmatchings/menusts/func_801E811C": {
   "attempts": 1,

@@ -27,6 +27,15 @@
   "status": "matched",
   "updated": "2026-12-20"
  },
+ "asm/ovl/menuext/nonmatchings/menuext/func_801E64B4": {
+  "attempts": 1,
+  "model": "opus",
+  "notes": [
+   "Carries out the exchange for the entry selected by unk4D, repeated unk4F times. Depending on unk45 (0 to 4), it adds the output item or magic, removes the input items, magic or cards, and refreshes the character's data in the cases that change magic. It then checks the entry list again with what is left of the input and returns 1 if another exchange is still possible, otherwise 0. func_801E6748 calls it in state 42 and uses the result to choose the next state."
+  ],
+  "status": "matched",
+  "updated": "2026-12-22"
+ },
  "asm/ovl/menuext/nonmatchings/menuext/func_801E6748": {
   "attempts": 2,
   "best_diff": 0,
@@ -138,6 +147,16 @@
   ],
   "status": "matched",
   "updated": "2026-12-20"
+ },
+ "asm/ovl/menuext/nonmatchings/menuext/func_801E82B4": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Draws a menu window for the currently selected entry (unk4D) of the unk24 table. It has a text line centred at the top, sized to fit the text (at least 206 wide, and centred on a 384 wide screen when the text is 190 or wider), then three label and number rows: the input's name with unk4E minus unk4F times the entry's unk06, menu text 9 with unk4F, and the output's name with unk50 plus unk4F times the entry's unk02, limited to 0 to 100. func_801E8598 calls it when unk51 is not zero, and it returns the advanced packet pointer."
+  ],
+  "status": "matched",
+  "updated": "2026-12-22"
  },
  "asm/ovl/menuext/nonmatchings/menuext/func_801E8598": {
   "attempts": 1,
