@@ -522,3 +522,29 @@ addresses masked out, the 163 stages have 15 versions of it, and two versions co
 The port needs the stages split as overlays, with C for their code, stage 6 first.
 
 Until then: the battle's RAM can't be compared.
+
+## R30. Functions that end without returning their value
+
+Some matched C functions are declared to return a value and end without a `return`. On the PS1
+the caller still gets whatever the last call left in `$v0`, so the C matches. Another compiler
+leaves nothing useful there: the field's menu crashed on its first frame because
+`func_801F6358` (`src/menu/menumain/menumain2b.c`) lost the display list pointer that its last
+call returns. That one is fixed and still matches. `gcc -Wreturn-type` finds 37 more in the main,
+field, world, battle and menu sources (the effect overlays weren't looked at):
+
+- `src/battle/`: `func_8009B270`, `func_8009B390` (`bc_object1`), `func_8009BB98` (`bc_object2`),
+  `func_800A7080`, `func_800A774C`, `func_800A8B7C`, `func_800A9370` (`bc_object4`),
+  `func_800AA71C`, `func_800AA768`, `func_800AA840`, `func_800AA88C`, `func_800AA980`,
+  `func_800AA9C8`, `func_800AAA10` (`bc_object5`), `func_800AE6F8` (`bc_object6`),
+  `func_800B00E8` (`bc_object8`), `func_800B0F9C`, `func_800B1050` (`bc_object9`),
+  `func_800BB084`, `func_800BD434`, `func_800BEFD0` (`bc_object11`), `func_800BF0E8`,
+  `func_800C07B4` (`bc_object12`), `func_800C372C` (`bc_object13`).
+- `src/world/`: `func_8009AEE4`, `func_8009B358` (`we_object1`), `func_800AC0A0` (`we_object5`),
+  `func_800BB150` (`we_object9`), `func_800BD998`, `func_800BDEF4`, `func_800BE7FC`,
+  `func_800BEED4` (`we_object10`).
+- `src/field/`: `func_800A9434` (`fe_object1b`).
+- `src/menu/`: `func_801F0994` (`menumain2`), `func_801E688C` (`menutips`).
+- `src/ui/`: `setDialogBrightness`, `getDialogChoice` (`dialog`).
+
+Each needs `return` in front of the call or value it leaves in `$v0`, or a `void` return type if no
+caller reads one. Which callers read one hasn't been checked.
