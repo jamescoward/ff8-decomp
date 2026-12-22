@@ -13,6 +13,7 @@
 #include "overlay.h"
 #include "render.h"
 #include "snd_sfx.h"
+#include "ui/display.h"
 #include "ui/icon.h"
 #include "ui/text.h"
 
@@ -130,13 +131,13 @@ static void *func_801E8A10(func_801E8BF4_arg0 *arg0, void *arg1, void *arg2, s32
 static void *func_801E6B6C(func_801E7584_arg0 *arg0, void *arg1, void *arg2, s32 arg3, s32 arg4, s32 arg5);
 static TSPRT *func_801E708C(P_TAG *arg0, TSPRT *arg1, s32 arg2, s32 arg3, u16 arg4);
 static void *func_801E6F54(P_TAG *arg0, TSPRT *arg1, s32 arg2, s32 arg3, CharMenuInfo *arg4);
+static void *func_801E8E00(func_801E8BF4_arg0 *arg0, void *arg1, void *arg2, s32 arg3, s32 arg4);
 // Only this file calls these. Declared static, they would warn as used but never defined while their bodies are INCLUDE_ASM.
 void func_801E5800(func_801E7584_arg0 *arg0, s32 arg1);
 s32 func_801E59AC(func_801E7584_arg0 *arg0);
 s32 func_801E5A08(func_801E7584_arg0 *arg0, s32 arg1, s32 arg2);
 void func_801E5E0C(func_801E7584_arg0 *arg0);
 void func_801E7B9C(func_801E8BF4_arg0 *arg0);
-void *func_801E8E00(func_801E8BF4_arg0 *arg0, void *arg1, void *arg2, s32 arg3, s32 arg4);
 void *func_801E90D0(func_801E8BF4_arg0 *arg0, void *arg1, void *arg2);
 
 void func_801E5800(func_801E7584_arg0 *arg0, s32 arg1) {
@@ -1325,7 +1326,63 @@ void *func_801E8D58(s32 arg0, void *arg1, SPRT *arg2, s32 arg3, s32 arg4, u32 ar
     return drawNumberMenuTint(arg1, arg2, (arg4 << 16) | (arg3 & 0xFFFF), arg0, arg5);
 }
 
-INCLUDE_ASM("asm/ovl/menupty/nonmatchings/menupty", func_801E8E00);
+static void *func_801E8E00(func_801E8BF4_arg0 *arg0, void *arg1, void *arg2, s32 arg3, s32 arg4) {
+    MenuDisplayConfig *cfg;
+    u8 text[256];
+    CharMenuInfo *info;
+    s32 x;
+    s32 y;
+    s32 member;
+    s32 otherMember;
+    s32 color;
+
+    if (arg0->unk32 == 0) {
+        member = arg0->unk3B[arg0->unk34];
+    } else {
+        member = arg0->unk38[getBitRank(func_801F0028(), arg0->unk35)];
+    }
+    if (arg0->unk43 == 3) {
+        member = func_801E79F8(arg0, arg0->unk33, arg0->unk37, arg0->unk36);
+    }
+    cfg = &g_menuDisplayCfg;
+    arg3 += 192;
+    arg4 += 176;
+    if (arg0->unk43 == 1 || arg0->unk43 == 3) {
+        if (member != INVALID_ID) {
+            info = &g_charMenuInfo[member];
+            x = arg3 + 8;
+            y = arg4 + 8;
+            color = func_801F3FB4(info->statusFlags);
+            arg2 = func_801F3994(getCharName(member), arg1, arg2, x, y, color);
+            x += 106;
+            arg2 = func_801E8D58(info->currentLevel, arg1, arg2, x, y, color);
+            x = arg3 + 8;
+            y = arg4 + 24;
+            arg2 = func_801F3CE0(info->currentHp, info->maxHp, arg1, arg2, x, y, color);
+        }
+    }
+    if (arg0->unk43 == 2) {
+        x = arg3 + 8;
+        y = arg4 + 8;
+        color = DIALOG_COLOR_WHITE;
+        CopyString(text, getCharName(arg0->unk31 + 8));
+        otherMember = arg0->unk38[arg0->unk31];
+        if (otherMember != INVALID_ID) {
+            AppendString(text, func_801F6AFC(50));
+            AppendString(text, getCharName(otherMember));
+            AppendString(text, func_801F6AFC(51));
+        }
+        arg2 = func_801F0FEC(arg1, arg2, x, y, text, color);
+    }
+    cfg->iconType = 0;
+    cfg->iconSubType = 0;
+    cfg->windowBackgroundRect.x = arg3;
+    cfg->windowBackgroundRect.y = arg4;
+    cfg->windowBackgroundRect.w = 170;
+    cfg->windowBackgroundRect.h = 40;
+    arg2 = DrawMenuWindow(arg1, arg2, 0x1000, g_menuTint[MENU_TINT_NORMAL]);
+    return arg2;
+}
 
 /**
  * @brief Render party member display with position and graphics lookup.
