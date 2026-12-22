@@ -864,7 +864,45 @@ void func_800D0C3C(void) {
     func_800CEC58(g_gameState.mainData.playTimeSeconds & 0x7FFF);
 }
 
+#ifdef NON_MATCHING
+void func_800D0D54(u32 *arg0, s32 arg1, u8 *arg2, u32 arg3) {
+    TSPRT *prim;
+    IconCell *cell;
+    u32 word;
+    u32 flags;
+    u32 color;
+    s32 icon;
+    s32 i;
+    s32 x;
+    s32 y;
+
+    prim = getDisplayListHead();
+    y = arg1 >> 16;
+    x = (s16)arg1;
+    flags = arg3 >> SPRT_CODE_SHIFT;
+    color = SPRT_CODE | (arg3 & 0xFFFFFF) | ((flags >> 1) & SPRT_CODE_ABE) << SPRT_CODE_SHIFT;
+    while ((icon = *arg2++) != 0) {
+        if (icon < g_iconTable.iconCount) {
+            word = g_iconTable.descriptors[icon];
+            cell = (IconCell *)((u8 *)&g_iconTable + (word & 0xFFFF));
+            for (i = 0; i < word >> 16; i++) {
+                setTSprt(prim, 1, 0, getTPage(0, flags, ICON_TPAGE_X, ICON_TPAGE_Y));
+                setIconRGBC(prim, color);
+                setIconUVClut(prim, (cell->texInfo & ICON_UVCLUT_MASK) + (getClut(ICON_CLUT_X, ICON_CLUT_Y) << 16));
+                setIconWH(prim, cell->metrics & ICON_WH_MASK);
+                setXY0(prim, x + (s8)(cell->metrics >> 8), y + (s8)(cell->metrics >> 24));
+                addPrimFast(arg0, prim);
+                prim++;
+                cell++;
+            }
+        }
+        x += 8;
+    }
+    storeGpuPacket(prim);
+}
+#else
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object17", func_800D0D54);
+#endif
 
 s32 func_800D0EF8(void) {
     func_800D0EF8_scratch *spad;

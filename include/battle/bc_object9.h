@@ -216,6 +216,8 @@ s32 func_800B1930(s32 arg0);
 
 void func_800B1ACC(void);
 
+void func_800B16C0(s32 arg0);
+
 s32 func_800B1D4C(s32 arg0, s32 arg1);
 
 void func_800B2024(void);

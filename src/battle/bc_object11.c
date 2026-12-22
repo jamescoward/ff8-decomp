@@ -1338,7 +1338,7 @@ s32 func_800BD434(void) {
     if (func_800BD374() != 0) {
         return 1;
     }
-    func_800BD3A0();
+    return func_800BD3A0();
 }
 
 s32 func_800BD464(void) {

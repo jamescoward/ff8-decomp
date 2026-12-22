@@ -166,7 +166,7 @@ s32 func_800C0410(s32 itemId) {
  * then calls memzero16 with g_gameState.chars[6].magic and mode 4.
  */
 void func_800C0448(void) {
-    memcopy(g_gameState.chars[6].magic, g_gameState.chars[5].magic, 0x40);
+    memcopy((u8 *)g_gameState.chars[6].magic, (u8 *)g_gameState.chars[5].magic, 0x40);
     memzero16(g_gameState.chars[6].magic, 4);
 }
 

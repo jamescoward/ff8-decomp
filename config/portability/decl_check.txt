@@ -144,7 +144,6 @@ IMPLICIT func_800A9FDC src/battle/bc_object5.c # including battle/bc_object4.h g
 IMPLICIT func_800AC468 src/world/we_object0.c # no header declares it yet
 IMPLICIT func_800ACD38 src/world/we_object1.c # including world/we_object6.h gives a compile error, new warnings or different code: the call and the declaration disagree
 IMPLICIT func_800ACF84 src/battle/bc_object3.c # no header declares it yet
-IMPLICIT func_800ACF84 src/battle/bc_object6.c # no header declares it yet
 IMPLICIT func_800AD960 src/battle/bc_object9.c # including battle/bc_object6.h gives a compile error, new warnings or different code: the call and the declaration disagree
 IMPLICIT func_800ADC04 src/field/fe_object6.c # including field/fe_object4.h gives a compile error, new warnings or different code: the call and the declaration disagree
 IMPLICIT func_800ADE24 src/world/we_object6.c # no header declares it yet
@@ -168,7 +167,6 @@ IMPLICIT func_800B0248 src/battle/bc_object6.c # including battle/bc_object8.h g
 IMPLICIT func_800B0248 src/battle/bc_object9.c # including battle/bc_object8.h gives a compile error, new warnings or different code: the call and the declaration disagree
 IMPLICIT func_800B02AC src/battle/bc_object6.c # including battle/bc_object9.h gives a compile error, new warnings or different code: the call and the declaration disagree
 IMPLICIT func_800B0398 src/battle/bc_object5.c # including battle/bc_object9.h gives a compile error, new warnings or different code: the call and the declaration disagree
-IMPLICIT func_800B0398 src/battle/bc_object6.c # including battle/bc_object9.h gives a compile error, new warnings or different code: the call and the declaration disagree
 IMPLICIT func_800B06DC src/battle/bc_object4.c # including battle/bc_object9.h gives a compile error, new warnings or different code: the call and the declaration disagree
 IMPLICIT func_800B0754 src/battle/bc_object4.c # including battle/bc_object9.h gives a compile error, new warnings or different code: the call and the declaration disagree
 IMPLICIT func_800B0CC4 src/battle/bc_object6.c # including battle/bc_object9.h gives a compile error, new warnings or different code: the call and the declaration disagree
@@ -221,7 +219,6 @@ IMPLICIT lookupFieldTable src/field/fe_object7.c # no header declares it yet
 IMPLICIT measureMessage src/menu/menutest/menutest.c # including ui/text.h gives a compile error, new warnings or different code: the call and the declaration disagree
 IMPLICIT measureMessage src/menu/menutips/menutips.c # including ui/text.h gives a compile error, new warnings or different code: the call and the declaration disagree
 IMPLICIT memcopy src/battle/bc_object1.c # no header declares it yet
-IMPLICIT memcopy src/field/fe_object12.c # no header declares it yet
 IMPLICIT memcopy src/ovl/field_init/field_init.c # no header declares it yet
 IMPLICIT modifyItemQuantity src/menu/menusav/menusav.c # including item.h gives a compile error, new warnings or different code: the call and the declaration disagree
 IMPLICIT replaceLeadingZeros src/menu/menushop/menushop2.c # including numstr.h gives a compile error, new warnings or different code: the call and the declaration disagree

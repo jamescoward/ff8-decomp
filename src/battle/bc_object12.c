@@ -1408,8 +1408,7 @@ s32 func_800C197C(s32 arg0, u8 **arg1) {
         *arg1 += 1;
         break;
     case 0x91:
-        value = func_800AD564(D_800F1A54 - D_800EF2D0, (*arg1)[0]);
-        func_800B2E04((u8 *)value, (*arg1)[1], 3, 0);
+        func_800B2E04(func_800AD564(D_800F1A54 - D_800EF2D0, (*arg1)[0]), (*arg1)[1], 3, 0);
         *arg1 += 2;
         break;
     case 0x92:
