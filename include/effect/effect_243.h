@@ -17,15 +17,6 @@ typedef struct {
 } D_801CCF5C_Struct_Unk44;
 
 typedef struct {
-    /** 0x00 */ u8 pad0[0x24];
-    /** 0x24 */ s16 unk24;
-    /** 0x26 */ u8 pad26[0x1E];
-    /** 0x44 */ D_801CCF5C_Struct_Unk44 *unk44;
-    /** 0x48 */ u8 pad48[0xA8];
-    /** 0xF0 */ s32 unkF0;
-} D_801CCF5C_Struct;
-
-typedef struct {
     /** 0x00 */ u8 pad0[0x3E];
     /** 0x3E */ s16 unk3E;
     /** 0x40 */ u8 pad40[0x2];
@@ -130,6 +121,17 @@ typedef struct {
 
 #define D_801CCF78_STRUCT_UNKCA_FLAG_8000 0x8000
 #define D_801CCF78_STRUCT_UNKDE_MASK_3 0x3
+
+typedef struct {
+    /** 0x00 */ u8 pad0[0x24];
+    /** 0x24 */ s16 unk24;
+    /** 0x26 */ u8 pad26[0x1E];
+    /** 0x44 */ D_801CCF5C_Struct_Unk44 *unk44;
+    /** 0x48 */ u8 pad48[0xA8];
+    /** 0xF0 */ s32 unkF0;
+    /** 0xF4 */ u8 padF4[0x8];
+    /** 0xFC */ D_801CCF78_Struct *unkFC;
+} D_801CCF5C_Struct;
 
 #define D_801AE294_COUNT 8
 #define D_801CD008_COUNT 128
