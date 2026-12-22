@@ -55,6 +55,7 @@ void func_801ACE48(void);
 void func_801AD094(void);
 void func_801AD464(void);
 static void func_801AD8A4(void);
+void func_801ADBF4(void);
 
 INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A0000);
 
@@ -1945,7 +1946,13 @@ void func_801ADBC8(void) {
 
 INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801ADBF4);
 
-INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801ADCF0);
+void func_801ADCF0(void) {
+    if (func_801A11DC(D_801CCF7C[1]) == D_801CCF64->unk90) {
+        func_801ADBF4();
+    } else {
+        D_801CCF60->unk3E = 0x80;
+    }
+}
 
 void func_801ADD54(void) {
 }
