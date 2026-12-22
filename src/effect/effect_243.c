@@ -1412,7 +1412,7 @@ void func_801AB020(void) {
     value |= mask;
     D_801CCF78->unkDE = value;
     // The match needs a pointer to the field; a direct store is moved after the D_801CCF7C update.
-    dest = &D_801CCF78->unkB8[2].half;
+    dest = &D_801CCF78->unkB8[2].half[0];
     *dest = D_801CCF7C[1];
     D_801CCF7C += 2;
 }
@@ -1615,7 +1615,15 @@ void func_801ACEC4(void) {
     D_801CCF78->unk1C = 2;
 }
 
-INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801ACEF0);
+void func_801ACEF0(void) {
+    s16 *dest;
+
+    func_801ACE48();
+    D_801CCF78->unk1C = 9;
+    // The match needs a pointer to the field; a direct store is moved after the D_801CCF7C update.
+    dest = &D_801CCF78->unkB8[2].half[1];
+    *dest = *D_801CCF7C++;
+}
 
 INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801ACF38);
 

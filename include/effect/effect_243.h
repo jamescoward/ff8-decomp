@@ -75,7 +75,7 @@ typedef struct {
 
 typedef union {
     s32 word;
-    s16 half;
+    s16 half[2];
     s16 *ptr;
 } D_801CCF78_Struct_UnkB8;
 
