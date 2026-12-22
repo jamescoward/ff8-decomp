@@ -824,7 +824,37 @@ void func_800D0B0C(void) {
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object17", func_800D0B0C);
 #endif
 
+#ifdef NON_MATCHING
+void func_800D0B24(void) {
+    u8 *savedGp;
+    s32 i;
+
+    SetPlayTimePaused(0);
+    GP_SAVE_SET(savedGp, getScratchAddr(0xE4));
+    EnterCriticalSection();
+    resetAllDialogs();
+    stopVibration(-1);
+    closeThreadSafe(D_800FB44C);
+    setCountdownVisible(0);
+    ExitCriticalSection();
+    SetAutoRepeatButtonMask(0, 0, 0xFFF);
+    SetAutoRepeatButtonMask(0, 1, 0x5000);
+    SetAutoRepeatButtonMask(0, 2, 0xA000);
+    SetAutoRepeatButtonMask(0, 3, 0x900);
+    SetVibrationIntensity(0, 0, 0);
+    for (i = 0; i < 8; i++) {
+        func_800DF804(i, 0, 0);
+    }
+    if (((func_800D0C3C_scratch *)getScratchAddr(0xE4))->unk20 & 0xF) {
+        g_gameState.config.flags |= CONFIG_UNK_10;
+    } else {
+        g_gameState.config.flags &= ~CONFIG_UNK_10;
+    }
+    StopGamePadVibration();
+}
+#else
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object17", func_800D0B24);
+#endif
 
 void func_800D0C3C(void) {
     func_800D0C3C_block *block;
