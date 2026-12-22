@@ -25,4 +25,11 @@ int ctr_is_new3ds(void);
  * program to close. */
 void ctr_wait_for_start(void);
 
+/* Open the sound output, before the SPU starts (audio.c). */
+void ctr_audio_start(void);
+/* The audio thread has mixed one of the sound driver's ticks in that many system ticks. */
+void ctr_audio_mixed(uint64_t ticks);
+/* Stop the audio thread (spu_client.c). */
+void ctr_spu_stop(void);
+
 #endif

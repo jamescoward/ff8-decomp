@@ -20,6 +20,11 @@ void psx_spu_set_rendering(int enabled);
 /* Root counter clock is master/8: one output sample per 96 ticks. */
 void psx_spu_advance(unsigned ticks);
 
+/* SPU RAM, 512 KiB, and transfers to and from it: in, out, or with neither, cleared. They wrap at its end. */
+enum { PSX_SPU_RAM_SIZE = 0x80000 };
+extern unsigned char *psx_spu_ram;
+void psx_spu_ram_copy(unsigned at, uint8_t *out, const uint8_t *in, unsigned size);
+
 /* The program's: takes what psx_spu_advance made, interleaved stereo at 44.1 kHz. */
 void port_spu_output(const int16_t *samples, unsigned frames);
 

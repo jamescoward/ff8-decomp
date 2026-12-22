@@ -89,11 +89,15 @@ $(PORT_OUT)/src/%.h: src/%.h $(PORT_CONFIG)
 	@$(PYTHON) port/tools/portify.py $< $@ --report $@.addr
 $(PORT_OUT)/src/%.c: src/%.c $(PORT_CONFIG)
 	@$(PYTHON) port/tools/portify.py $< $@ --report $@.addr
+# What every object depends on, as one file: there are hundreds of headers and hundreds of binaries,
+# and make takes minutes to read a rule for each binary that lists every header.
+$(PORT_OUT)/headers.stamp: $(PORT_HDRS) $(wildcard port/include/*.h)
+	@touch $@
 
 # $(1) target, $(2) binary
 define bin_rules
 $(1)_OBJS_$(2) := $$(addprefix $(PORT_OUT)/$(1)/obj/$(2)/,$$(addsuffix .o,$$(PORT_SRCS_$(2))))
-$(PORT_OUT)/$(1)/obj/$(2)/%.o: $(PORT_OUT)/%.c $(PORT_HDRS) $(wildcard port/include/*.h) port/Makefile port/config/overrides.txt
+$(PORT_OUT)/$(1)/obj/$(2)/%.o: $(PORT_OUT)/%.c $(PORT_OUT)/headers.stamp port/Makefile port/config/overrides.txt
 	@mkdir -p $$(dir $$@)
 	@$$($(1)_CC) $$($(1)_ARCH) $(DECOMP_CFLAGS) $$(addprefix -I$(PORT_OUT)/,$$(PORT_INCS_$(2))) \
 		-c $$< -o $$@.tmp && { $$($(1)_NM) --defined-only -P $$@.tmp | cut -d' ' -f1 | grep -Fx -f port/config/overrides.txt > $$@.weak || true; } \
@@ -129,7 +133,10 @@ $(PORT_OUT)/$(1)/gen/tramp.o: $(PORT_OUT)/$(1)/gen/stamp $(SDK_LIBC)
 	@$$($(1)_CC) $$($(1)_ARCH) -c $(PORT_OUT)/$(1)/gen/tramp_$$($(1)_TRAMP).s -o $$@.tmp
 	@$$($(1)_OBJCOPY) --redefine-syms=$(SDK_LIBC) $$@.tmp $$@ && rm $$@.tmp
 $(1)_NSOBJS := $$(patsubst $(PORT_OUT)/$(1)/bin/%,$(PORT_OUT)/$(1)/ns/%,$$($(1)_BINOBJS))
-$(PORT_OUT)/$(1)/program.txt: $$($(1)_NSOBJS) $(PORT_OUT)/$(1)/gen/tramp.o $$($(1)_RT_OBJS) $$($(1)_SDK_LIBS) \
+# Naming the gl/ objects here keeps make from treating them as intermediate files, whose own
+# prerequisites it goes through again for every ns/ object.
+$(1)_GLOBJS := $$(patsubst $(PORT_OUT)/$(1)/bin/%,$(PORT_OUT)/$(1)/gl/%,$$($(1)_BINOBJS))
+$(PORT_OUT)/$(1)/program.txt: $$($(1)_NSOBJS) $$($(1)_GLOBJS) $(PORT_OUT)/$(1)/gen/tramp.o $$($(1)_RT_OBJS) $$($(1)_SDK_LIBS) \
 		port/tools/program_report.py
 	@$$($(1)_CC) $$($(1)_ARCH) -nostdlib -o $(PORT_OUT)/$(1)/program.elf $$($(1)_NSOBJS) $(PORT_OUT)/$(1)/gen/tramp.o \
 		$$($(1)_RT_OBJS) $$($(1)_SDK_LIBS) \
@@ -236,7 +243,7 @@ $(PORT_OUT)/3ds/rt/sdk/%.o: port/sdk/%.c $(wildcard port/sdk/*.h port/runtime/*.
 	@$(3ds_CC) $(3ds_ARCH) $(3ds_RT_CFLAGS) $(RT_CFLAGS) $(PSYZ_CFLAGS) -c $< -o $@
 $(PORT_OUT)/3ds/rt/spu/%.o: port/spu/%.c $(wildcard port/spu/*.h) port/Makefile
 	@mkdir -p $(dir $@)
-	@$(3ds_CC) $(3ds_ARCH) $(RT_CFLAGS) -c $< -o $@
+	@$(3ds_CC) $(3ds_ARCH) $(RT_CFLAGS) -DPORT_SPU_WORKER -c $< -o $@
 $(PORT_OUT)/3ds/rt/sdk/layout_game.o: port/sdk/layout_game.c port/sdk/layout.h $(PORT_HDRS) $(wildcard port/include/*.h) port/Makefile
 	@mkdir -p $(dir $@)
 	@$(3ds_CC) $(3ds_ARCH) $(DECOMP_CFLAGS) -c $< -o $@
