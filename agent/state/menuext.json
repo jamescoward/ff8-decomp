@@ -28,14 +28,23 @@
   "updated": "2026-12-20"
  },
  "asm/ovl/menuext/nonmatchings/menuext/func_801E6748": {
-  "attempts": 1,
+  "attempts": 2,
   "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": 0,
+    "date": "2026-12-22",
+    "status": "matched"
+   }
+  ],
   "model": "opus",
   "notes": [
    "for a person: blocked in round 2: The function matches, but arg_check fails on \"CALL menuext func_801E61B4 src/menu/menuext/menuext.c\", and only a config/ change can clear it. The already matched func_801E61B4 reads a leftover $a1 when unk45 is above 4, and both call sites set only $a0, so any C fix changes the bytes. A person needs to add the baseline line given above to config/portability/arg_check.txt; the other four portability checks have no new findings.",
-   "Unblocked: the arg_check finding for func_801E61B4 is now in the baseline; the C matches."
+   "Unblocked: the arg_check finding for func_801E61B4 is now in the baseline; the C matches.",
+   "Per-frame state machine for the menuext screen. It reads the menu pad input and the state number at offset 0x10 of the context, then handles the opening and closing transitions, list cursor and page changes, picking a character or magic slot, message dialogs, and choosing an amount before calling func_801E64B4. It ends every call by passing the value at offset 0x38 to func_801F0948, and func_801E8840 is its only caller."
   ],
-  "status": "stuck",
+  "status": "matched",
   "updated": "2026-12-22"
  },
  "asm/ovl/menuext/nonmatchings/menuext/func_801E76D4": {
