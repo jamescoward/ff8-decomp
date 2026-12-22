@@ -1,6 +1,7 @@
 #include "snd_sfx.h"
 #include "ui/display.h"
 #include "battle_results/number.h"
+#include "battle_results/update.h"
 #include "character.h"
 #include "common.h"
 #include "game.h"
@@ -43,9 +44,10 @@ s32 func_801E6DD0(s32 charIdx, s32 spellId, s32 targetMask);
 s32 func_801E6B8C(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 u8 *func_801E6F54(s32 arg0, s32 arg1, s32 arg2);
 static void *func_801EB0F4(MagicMenuCtx *ctx, void *ot, void *prim, s32 x, s32 y);
+static void *func_801EB250(MagicMenuCtx *a0, void *a1, void *a2, s32 a3, s32 arg4, u8 **arg5);
 static void *func_801EB454(MagicMenuCtx *ctx, void *ot, void *prim, s32 x, s32 y, MenuRowCallback arg5);
 static void *func_801EB80C(MagicMenuCtx *ctx, void *ot, void *prim, s32 x, s32 y);
-void *func_801EBF08(MagicMenuCtx *ctx, void *ot, void *prim); // gcc warns about a static prototype while the function is still INCLUDE_ASM
+static void *func_801EBF08(MagicMenuCtx *ctx, u32 *ot, void *prim);
 
 /**
  * @brief Format a string with escape sequence substitution.
@@ -2988,7 +2990,7 @@ dispatch:
     return;
 }
 
-static void *func_801EAF50(MagicMenuCtx *ctx, void *ot, void *prim, s32 x) {
+static void *func_801EAF50(MagicMenuCtx *ctx, void *ot, void *prim, s32 x, s32 arg4) {
     MenuDisplayConfig *cfg;
     s16 *option;
     s32 count;
@@ -3089,20 +3091,20 @@ void *func_801EB1A0(void *ctx, void *arg1, s32 index, s32 a3_unused, s32 xExtra)
  * @param a3 Y position for menu display.
  * @param arg4 Y2 position for menu display.
  */
-void *func_801EB250(u8 *a0, void *a1, void *a2, s32 a3, s32 arg4) {
-    u8 *cfg = (u8 *)&g_menuDisplayCfg;
+static void *func_801EB250(MagicMenuCtx *a0, void *a1, void *a2, s32 a3, s32 arg4, u8 **arg5) {
+    MenuDisplayConfig *cfg = &g_menuDisplayCfg;
 
-    *(u8 *)(cfg + 0x10) = 0x55;
-    *(u8 *)(cfg + 0x11) = 0;
-    *(s16 *)(cfg + 0x00) = a3;
-    *(s16 *)(cfg + 0x04) = 0x144;
-    *(s16 *)(cfg + 0x06) = 0x1A;
-    *(u8 *)(cfg + 0x13) = 1;
-    *(u8 *)(cfg + 0x16) = 0;
-    *(u8 *)(cfg + 0x17) = 1;
-    *(s16 *)(cfg + 0x02) = arg4;
-    *(s16 *)(cfg + 0x14) = *(u16 *)(a0 + 0x34) + *(u16 *)(a0 + 0x44);
-    *(s32 *)(cfg + 0x20) = (s32)(a0 + 0x24);
+    cfg->iconType = ICON_HELP;
+    cfg->iconSubType = 0;
+    cfg->windowBackgroundRect.x = a3;
+    cfg->windowBackgroundRect.w = 324;
+    cfg->windowBackgroundRect.h = 26;
+    cfg->columnCount = 1;
+    cfg->pageStart = 0;
+    cfg->pageEnd = 1;
+    cfg->windowBackgroundRect.y = arg4;
+    cfg->scrollOffset = a0->upperPageSlide + a0->lowerPageSlide;
+    cfg->dataPtr = (s32)&a0->itemPtr; // dataPtr is s32 and stores a pointer here.
     return func_801EFBB4(a1, a2, func_801EB1A0);
 }
 
@@ -3367,7 +3369,120 @@ void *func_801EBD40(MagicMenuCtx *ctx, u32 *ot, void *prim, s32 x, s32 y) {
     return DrawMenuWindow(ot, afterPartnerQty, ONE, g_menuTint[MENU_TINT_NORMAL]);
 }
 
-INCLUDE_ASM("asm/ovl/menumgc/nonmatchings/menumgc", func_801EBF08);
+static void *func_801EBF08(MagicMenuCtx *ctx, u32 *ot, void *prim) {
+    MenuDisplayConfig *cfg;
+    u8 text[512];
+    void *packet;
+    s32 slide;
+    s32 x; // always 0, but the match needs x and y as variables
+    s32 y;
+    s32 windowX;
+    s32 panelY;
+    s32 member;
+
+    packet = getDisplayListHead();
+    // The match needs the raw slide and its eased value to share one variable, here and in listSlide.
+    slide = ctx->targetWindowSlide;
+    slide = g_menuEasingTable[slide / 64];
+    cfg = &g_menuDisplayCfg;
+    func_801F1AFC();
+    setMenuBrightness(ctx->fadeScale);
+    x = 0;
+    // The match needs panelY set before each call instead of passed as an expression.
+    panelY = 10;
+    packet = func_801EB0F4(ctx, ot, packet, 24, panelY);
+    panelY = 57;
+    prim = func_801EAF50(ctx, ot, prim, 30, panelY);
+    panelY = 29;
+    packet = func_801EB250(ctx, ot, packet, 30, panelY, &ctx->itemPtr);
+    y = 0;
+    if (ctx->discardPromptOpen != 0) {
+        prim = func_801F6FE4(ot + 4, prim, 1, ONE);
+    }
+    switch (ctx->drawMode) {
+    case 0:
+        prim = func_801EB454(ctx, ot, prim, x, y + 4, func_801EB6A4);
+        break;
+    case 3:
+        prim = func_801EB454(ctx, ot, prim, x, y + 4, func_801EB6A4);
+        break;
+    case 4:
+        if (ctx->drawFlags & MAGIC_DRAW_MESSAGE) {
+            formatMessage(func_801F08D4(1, 8, 9, 0), text, 0, 0, 0, 0, D_801ED014);
+            prim = func_801F4168(ot + 4, prim, text, 192, 112, ONE, 0);
+        }
+        if (ctx->drawFlags & MAGIC_DRAW_YES_NO) {
+            prim = func_801F6FE4(ot + 4, prim, 1, ONE);
+        }
+        if (ctx->drawFlags & MAGIC_DRAW_QTY_EDITOR) {
+            panelY = y + 109;
+            prim = func_801EBD40(ctx, ot, prim, x + 72, panelY);
+        }
+        if (ctx->drawFlags & MAGIC_DRAW_TWO_CHOICE) {
+            s32 promptX = ctx->unk5B / 2 - 192; // subtracted from x in a second step for the match
+
+            panelY = y + 113;
+            promptX = x - promptX;
+            prim = func_801EBA68(ctx, ot, prim, promptX, panelY);
+        }
+        if (ctx->drawFlags & MAGIC_DRAW_THREE_CHOICE) {
+            s32 promptX = ctx->unk5B / 2 - 192; // subtracted from x in a second step for the match
+
+            panelY = y + 106;
+            promptX = x - promptX;
+            prim = func_801EBBE4(ctx, ot, prim, promptX, panelY);
+        }
+        prim = func_801EB454(ctx, ot, prim, x, y + 4, func_801EB6A4);
+        prim = func_801EB80C(ctx, ot, prim, x, y);
+        if (ctx->drawFlags & MAGIC_DRAW_LR_ARROWS) {
+            if (popcount(func_80036EC0()) >= 3) {
+                cfg->windowBackgroundRect.x = 20;
+                cfg->windowBackgroundRect.w = 344;
+                cfg->windowBackgroundRect.y = 0;
+                cfg->windowBackgroundRect.h = 188;
+                prim = func_801F5F60(ot, prim, g_menuTint[MENU_TINT_NORMAL], 3);
+            }
+        }
+        break;
+    case 5: {
+        s32 listX;
+        s32 listSlide = ctx->rearrangeSlide;
+
+        listSlide = g_menuEasingTable[listSlide / 64];
+        if (listSlide < ONE) {
+            listX = listSlide * 160 / ONE + 200;
+            cfg->pageStart = ctx->lowerPage;
+            cfg->pageEnd = ctx->lowerPrevPage;
+            cfg->scrollOffset = ctx->lowerPageSlide;
+            cfg->unk1E[0] = ctx->partnerCharIdx;
+            cfg->dataPtr = 0;
+            prim = func_801F739C(ot, prim, listX, 134, ctx->charIdx, func_801EB6A4);
+        }
+        prim = func_801EB454(ctx, ot, prim, x, y + 4, func_801EB6A4);
+        break;
+    }
+    case 2:
+        windowX = x + 30;
+        panelY = y + 56;
+        if (slide < ONE) {
+            slide *= 160;
+            windowX -= slide / ONE;
+            prim = func_801F6C9C(ot, prim, windowX, panelY, ONE, ctx->targetMask);
+            member = findNthSetBit(ctx->targetMask, ctx->targetCursor);
+            windowX = x + 30;
+            panelY = y + 176;
+            windowX -= slide / ONE;
+            prim = func_801F6D88(ot, prim, windowX, panelY, member);
+        }
+        /* fallthrough */
+    case 1:
+        prim = func_801EB454(ctx, ot, prim, x, y + 4, func_801EB2D4);
+        break;
+    }
+    func_801F1B10();
+    storeGpuPacket(packet);
+    return prim;
+}
 
 void func_801EC43C(MenuParentCtx *arg0) {
     MagicMenuCtx *ctx;
