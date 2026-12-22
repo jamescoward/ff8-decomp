@@ -11,6 +11,7 @@
 #include "battle/bc_object13.h"
 #include "effect/effect_243.h"
 #include "cd.h"
+#include "snd_init.h"
 
 extern u8 D_801CDE44;
 
@@ -85,7 +86,14 @@ void func_801A09DC(void) {
     D_801CCF7C++;
 }
 
-INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A0A20);
+void func_801A0A20(void) {
+    s32 value = D_801CCF60->unk4A;
+
+    // The match needs the local assigned twice; otherwise gcc makes the shift unsigned.
+    value >>= 9;
+    sndCmd21(0, value & 0xF);
+    D_801CCF7C++;
+}
 
 void func_801A0A64(void) {
 }
