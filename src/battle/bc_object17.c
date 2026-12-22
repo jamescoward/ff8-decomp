@@ -114,6 +114,9 @@ typedef struct {
 #define FUNC_800D26C4_FLAG_3E_1 0x1
 #define FUNC_800D26C4_UNK_30 48
 
+#define FUNC_800D0D54_RGB_MASK 0xFFFFFF
+#define FUNC_800D0D54_UNK_8 8
+
 #define FUNC_800D2464_FLAG_1000000 0x1000000
 #define FUNC_800D2464_FLAG_2000000 0x2000000
 #define FUNC_800D2464_RGB_HALF_MASK 0x7F7F7F
@@ -802,7 +805,49 @@ void func_800D0C3C(void) {
     func_800CEC58(g_gameState.mainData.playTimeSeconds & 0x7FFF);
 }
 
+#ifdef NON_MATCHING
+void func_800D0D54(u32 *arg0, s32 arg1, u8 *arg2, u32 arg3) {
+    TSPRT *prim;
+    IconCell *cell;
+    u32 descriptor;
+    u32 color;
+    u32 code;
+    s32 icon;
+    s32 count;
+    s32 x;
+    s32 y;
+    s32 i;
+
+    prim = getDisplayListHead();
+    x = (s16)arg1; // arg1 holds two signed halves, x below and y above
+    y = arg1 >> 16;
+    code = arg3 >> 24;
+    color = (arg3 & FUNC_800D0D54_RGB_MASK) | SPRT_CODE;
+    while ((icon = *arg2++) != 0) {
+        if (icon < g_iconTable.iconCount) {
+            descriptor = g_iconTable.descriptors[icon];
+            count = descriptor >> 16;
+            // the descriptor's low half is a byte offset from the table base
+            cell = (IconCell *)((u8 *)&g_iconTable + (descriptor & 0xFFFF));
+            for (i = 0; i < count; i++) {
+                setIconUVClut(prim, (cell->texInfo & ICON_UVCLUT_MASK) + (getClut(ICON_CLUT_X, ICON_CLUT_Y) << 16));
+                setTSprt(prim, 1, 0, getTPage(0, code, ICON_TPAGE_X, ICON_TPAGE_Y));
+                setIconRGBC(prim, (((code >> 1) & SPRT_CODE_ABE) << SPRT_CODE_SHIFT) | color);
+                setIconWH(prim, cell->metrics & ICON_WH_MASK);
+                // the metrics word holds the signed x offset in byte 1 and the signed y offset in byte 3
+                setXY0(prim, x + (s8)(cell->metrics >> 8), y + (s8)(cell->metrics >> 24));
+                addPrimFast(arg0, prim);
+                cell++;
+                prim++;
+            }
+        }
+        x += FUNC_800D0D54_UNK_8;
+    }
+    storeGpuPacket(prim);
+}
+#else
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object17", func_800D0D54);
+#endif
 
 s32 func_800D0EF8(void) {
     func_800D0EF8_scratch *spad;
