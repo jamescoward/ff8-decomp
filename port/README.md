@@ -261,8 +261,8 @@ Azahar in `emu/azahar/`. The disc has to be extracted and split (`make setup`), 
 
 `--build` runs `make port-3ds` first. The harness makes `psxrel.bin` when the link changed, puts the
 program's data folder on an SD card of its own (the disc is a link, not a copy) and writes the
-options as `run.txt`. `--frame VBLANK[:NAME]`, `--pad`, `--frames` and `--continue-missing` mean the
-same as on the host, and vblanks count from the scenario's start. Everything lands in
+options as `run.txt`. `--frame VBLANK[:NAME]`, `--pad`, `--frames`, `--wav` and `--continue-missing`
+mean the same as on the host, and vblanks count from the scenario's start. Everything lands in
 `build/port/azahar/` (`--out` for another folder, which also lets several runs go at once):
 
 - `NAME.ppm` and `NAME.png`: the PS1 frame at that vblank, which the program itself reads back from

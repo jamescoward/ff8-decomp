@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-/* The sound the game makes, as the emulated SPU mixes it, written to a WAV file (the host's --wav). */
+/* The sound the game makes, as the emulated SPU mixes it, written to a WAV file (--wav, script.c). */
 #include <stdio.h>
 #include <stdlib.h>
 

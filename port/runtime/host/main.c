@@ -23,9 +23,9 @@
  *              with --scenario, write what the fixture changed in psx_ram to FILE, for the emulator
  * --ram-at     with --scenario, write psx_ram to FILE at the start of that frame of the scenario's
  *              mode (the game's frames, not vblanks), and end the program after the last one
- * --pad, --frame, --frames
- *              hold buttons, write frames and end the program at set vblanks (port/runtime/script.c)
- * --wav        write the sound to FILE, 44.1 kHz stereo, from the sound driver's start on
+ * --pad, --frame, --frames, --wav
+ *              hold buttons, write frames and end the program at set vblanks, and write the sound to
+ *              a WAV file (port/runtime/script.c)
  * --watch-kernel
  *              log each instruction that writes into psx_ram's kernel area, 0x80000000 to 0x80007FFF,
  *              and the function it is in (port/runtime/host/watch.c). Nothing should: debugging only
@@ -145,8 +145,6 @@ int main(int argc, char **argv) {
             no_game = 1;
         } else if (port_strcmp(argv[i], "--watch-kernel") == 0) {
             watch_kernel = 1;
-        } else if (port_strcmp(argv[i], "--wav") == 0 && i + 1 < argc) {
-            port_wav_open(argv[++i]);
         } else if (port_strcmp(argv[i], "--scenario") == 0 && i + 1 < argc) {
             scenario = argv[++i];
         } else if (port_strcmp(argv[i], "--scenario-pokes") == 0 && i + 1 < argc) {
