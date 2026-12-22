@@ -20,6 +20,6 @@ void fli_func_800982D8(void) {}
 void bat_func_800B3534(void *dst) {
     unsigned char *end = psx_ram + 0x1F8000;
     if ((unsigned char *)dst < end) {
-        memset(dst, 0, (size_t)(end - (unsigned char *)dst));
+        port_zero(dst, (size_t)(end - (unsigned char *)dst));
     }
 }
