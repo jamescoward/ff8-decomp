@@ -101,14 +101,15 @@
   "updated": "2026-12-22"
  },
  "asm/ovl/menugf/nonmatchings/menugf/func_801E733C": {
-  "attempts": 2,
+  "attempts": 3,
   "best_diff": 0,
   "model": "opus",
   "notes": [
    "for a person: blocked in round 2: The C in src/ matches (make verify-menugf: MATCH, menugf warnings unchanged at 11), but the review wants the OT and cursor as pointers with no casts. That needs func_801F5F30/func_801F5F60 (include/menumain2b.h) retyped to void *. I tried it: every binary still matched, but it adds about 40 new warnings in menuabl, menujnc2, menushop, menutips, menututo, menusav and menumain2b, whose callers hold the cursor as s32. Clearing them means retyping callers in six other overlays, outside this function's scope, so a person has to decide on that refactor or accept the cast. Point 4 is fixed with the existing GF_LIST_ROWS. Point 3: func_801E70A8 is a MenuRowCallback (gets OT, cursor, page, row index), so its s32 signature follows the typedef; making it static adds a \"declared static but never defined\" warning while it is INCLUDE_ASM, so it stays non-static like func_801E6A8C.",
-   "Worth another try: func_801F5F60 now takes and returns void *, which was most of what review asked for, and func_801E70A8 and func_801E7988 around it are in C. Lesson from func_801E7988, func_801EBF08 and func_801E7318: the original passes positions through x and y locals that start at 0, sometimes with x + 72 where x is 0; literals lose the registers."
+   "Worth another try: func_801F5F60 now takes and returns void *, which was most of what review asked for, and func_801E70A8 and func_801E7988 around it are in C. Lesson from func_801E7988, func_801EBF08 and func_801E7318: the original passes positions through x and y locals that start at 0, sometimes with x + 72 where x is 0; literals lose the registers.",
+   "Fills g_menuDisplayCfg for the 11-row ability list panel (icon ICON_ABILITY, 216 x 160, offset 144 and 56 from the position it is given), copies the page and scroll values from the menu context, and stores the learning value of the GF at index unk31 in unk1E[0]. When D_801E7E84 is over 11 it also calls func_801F5F30 and func_801F5F60, passing func_801F5F60 the value 2 when unk36 is 0 and 1 otherwise. It then calls func_801EFBB4 with func_801E70A8 as the row callback and returns the advanced packet cursor. Its only caller is func_801E7988, in the case where unk30 is 2."
   ],
-  "status": "stuck",
+  "status": "matched",
   "updated": "2026-12-22"
  },
  "asm/ovl/menugf/nonmatchings/menugf/func_801E7480": {
