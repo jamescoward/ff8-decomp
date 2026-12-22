@@ -22,7 +22,6 @@ extern s32 D_80103050;
 extern s32 D_80103054;
 extern u16 D_80103060;
 extern s16 D_80103062;
-extern u8 D_80103238;
 extern u8 D_80103070[];
 extern u16 D_80103160;
 extern u16 D_80103162;
@@ -94,40 +93,6 @@ typedef struct {
 } D_801030F0_entry;
 
 extern D_801030F0_entry D_801030F0[];
-
-typedef struct {
-    /** 0x00 */ s16 unk00;
-    /** 0x02 */ s16 unk02;
-    /** 0x04 */ u8 unk04;
-    /** 0x05 */ u8 unk05;
-    /** 0x06 */ u8 unk06;
-    /** 0x07 */ u8 unk07;
-    /** 0x08 */ u8 unk08;
-    /** 0x09 */ u8 unk09;
-    /** 0x0A */ u8 unk0A;
-    /** 0x0B */ u8 unk0B;
-    /** 0x0C */ s16 unk0C;
-    /** 0x0E */ u16 unk0E;
-    /** 0x10 */ s16 unk10;
-    /** 0x12 */ s16 unk12;
-    /** 0x14 */ s16 unk14;
-    /** 0x16 */ s16 unk16;
-    /** 0x18 */ s16 unk18;
-    /** 0x1A */ s16 unk1A;
-    /** 0x1C */ s16 unk1C;
-    /** 0x1E */ s16 unk1E;
-    /** 0x20 */ u16 unk20;
-    /** 0x22 */ u16 unk22;
-    /** 0x24 */ u8 unk24;
-    /** 0x25 */ u8 unk25;
-    /** 0x26 */ u8 unk26;
-    /** 0x27 */ u8 unk27;
-    /** 0x28 */ u8 unk28;
-    /** 0x29 */ u8 pad29;
-    /** 0x2A */ s16 unk2A;
-} D_80103248_entry;
-
-extern D_80103248_entry D_80103248[];
 
 typedef struct {
     /** 0x00 */ u8 pad00[0x2B];

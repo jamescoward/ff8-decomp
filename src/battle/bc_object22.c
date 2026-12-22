@@ -108,6 +108,45 @@ typedef struct {
     /** 0x2D */ s8 unk2D;
 } func_800E0BB0_scratch;
 
+#define FUNC_800E1270_FLAG_8 0x8
+#define FUNC_800E1270_FLAG_10 0x10
+#define FUNC_800E1270_FLAG_1E_800 0x800
+#define FUNC_800E1270_FLAG_1E_1000 0x1000
+
+// bc_object21.c uses the same memory with other layouts, such as func_800DD28C_work.
+typedef struct {
+    /** 0x00 */ s16 unk00;
+    /** 0x02 */ s16 unk02;
+    /** 0x04 */ u8 pad04[6];
+    /** 0x0A */ u8 unk0A;
+    /** 0x0B */ u8 unk0B;
+    /** 0x0C */ u8 unk0C;
+    /** 0x0D */ u8 pad0D;
+    /** 0x0E */ u8 unk0E;
+    /** 0x0F */ u8 unk0F;
+    /** 0x10 */ u8 unk10;
+    /** 0x11 */ u8 unk11;
+    /** 0x12 */ u8 unk12;
+    /** 0x13 */ u8 unk13;
+    /** 0x14 */ u8 unk14;
+} func_800E1270_work;
+
+typedef struct {
+    /** 0x00 */ u8 pad00[0x1E];
+    /** 0x1E */ u16 unk1E;
+    /** 0x20 */ union {
+        /** 0x00 */ u32 word;
+        /** 0x00 */ struct {
+            /** 0x00 */ u8 unk20;
+            /** 0x01 */ u8 unk21;
+        } byte;
+    } unk20;
+    /** 0x24 */ u8 pad24[7];
+    /** 0x2B */ u8 unk2B;
+    /** 0x2C */ u8 pad2C;
+    /** 0x2D */ u8 unk2D;
+} func_800E1270_scratch;
+
 static TSPRT *func_800E07F8(u32 *arg0, TSPRT *arg1, func_800E07F8_arg2 *arg2);
 static TSPRT *func_800E0A5C(u32 *arg0, TSPRT *arg1, void *arg2);
 TSPRT *func_800E0AD8(u32 *arg0, TSPRT *arg1);
@@ -487,7 +526,145 @@ void func_800E1218(s32 arg0, s32 arg1) {
     func_800E116C(arg0, arg1);
 }
 
+#ifdef NON_MATCHING
+void func_800E1270(void) {
+    func_800E1270_work *work;
+    func_800E1270_scratch *spad;
+    D_80103248_entry *entry;
+    s32 buttons;
+    u16 result;
+    u8 state;
+
+    spad = (func_800E1270_scratch *)getScratchAddr(0xE4);
+    buttons = func_800CFF7C(0);
+    work = (func_800E1270_work *)D_80103340;
+
+    if (spad->unk20.byte.unk21 != 0) {
+        work->unk12 = 4;
+    } else if (work->unk12 != 0) {
+        work->unk12--;
+    }
+    if (work->unk12 != 0) {
+        work->unk02--;
+        if (work->unk02 == 0) {
+            if (work->unk0A < 8) {
+                work->unk0A = 8;
+            }
+            work->unk02 = -1;
+        }
+    }
+    if (work->unk0B != 0 && work->unk02 > 0) {
+        if (work->unk0A < 8) {
+            work->unk0A = 8;
+        }
+        work->unk02 = -1;
+        work->unk0B = 0;
+    }
+
+    state = work->unk0A;
+    while (1) {
+        switch (state) {
+        case 0:
+            work->unk0A = 1;
+            break;
+        case 1:
+            if (spad->unk20.byte.unk21 == 0) {
+                break;
+            }
+            state = 2;
+            continue;
+        case 2:
+            D_80103238 = 1;
+            func_800DC75C(spad->unk20.byte.unk20 & 0xF, work->unk0F, work->unk10, work->unk11, 0, 0);
+            work->unk14 = spad->unk2D;
+            spad->unk2D = 6;
+            work->unk0A = 3;
+            break;
+        case 3:
+            func_800DB280();
+            work->unk0A = 4;
+            break;
+        case 4:
+            work->unk0A = 5;
+            break;
+        case 5:
+            result = func_800DB280();
+            if (buttons & FUNC_800E1270_FLAG_8) {
+                sendSpuCommand(2);
+                func_800A64E4(0, result);
+                D_800EEBD0--;
+                work->unk0C = 0;
+                if (D_800EEBD0 == 0) {
+                    work->unk0A = 8;
+                } else {
+                    work->unk0A = 6;
+                }
+            } else if (buttons & FUNC_800E1270_FLAG_10) {
+                sendSpuCommand(3);
+                work->unk0B = 1;
+            }
+            break;
+        case 6:
+            work->unk0A = 7;
+            // fallthrough
+        case 7:
+            func_800DB280();
+            if (work->unk0C == 1) {
+                work->unk0A = 5;
+                state = work->unk0A;
+                continue;
+            }
+            if (buttons & FUNC_800E1270_FLAG_10) {
+                sendSpuCommand(3);
+                work->unk0B = 1;
+            }
+            break;
+        case 8:
+            spad->unk2B = -1;
+            func_800D0760(0, 0, 0, -1);
+            func_800D5DD8(7);
+            func_800D5D84(6);
+            work->unk0A = 9;
+            break;
+        case 9:
+            if (spad->unk20.byte.unk21 == 0) {
+                break;
+            }
+            func_800D5DD8(7);
+            work->unk0A = 10;
+            state = work->unk0A;
+            continue;
+        case 10:
+            func_800A64E4(1, 0);
+            work->unk13 = 0;
+            work->unk0A = 11;
+            // fallthrough
+        case 11:
+            work->unk13++;
+            if (work->unk13 < 25 || spad->unk20.byte.unk21 == 0) {
+                break;
+            }
+            work->unk13 = 48;
+            func_800D5DD8(7);
+            D_80103238 = 0;
+            spad->unk2B = work->unk0E;
+            spad->unk1E &= ~(FUNC_800E1270_FLAG_1E_800 | FUNC_800E1270_FLAG_1E_1000);
+            spad->unk2D = work->unk14;
+            entry = &D_80103248[D_80103238];
+            if (!(spad->unk20.word & 0xF) && !(spad->unk20.word & 0xF0)) {
+                entry->unk2A = 0;
+            }
+            func_800DD274(0);
+            func_800DD280(0);
+            func_800D5C28(6, NULL, NULL, NULL);
+            break;
+        }
+        break;
+    }
+}
+#else
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object22", func_800E1270);
+#endif
 
 #ifdef NON_MATCHING
 void func_800E1640(u32 *arg0, u32 *arg1, TSPRT *arg2, s32 arg3) {
