@@ -88,7 +88,9 @@ typedef struct {
     /** 0x1C */ u8 unk1C;
     /** 0x1D */ u8 pad1D;
     /** 0x1E */ u8 unk1E;
-    /** 0x1F */ u8 pad1F[0x25];
+    /** 0x1F */ u8 pad1F;
+    /** 0x20 */ u8 unk20[4];
+    /** 0x24 */ u8 pad24[0x20];
     /** 0x44 */ u8 unk44[4];
     /** 0x48 */ s16 unk48;
     /** 0x4A */ u8 pad4A[8];
