@@ -72,6 +72,8 @@ typedef struct {
     /** 0x1C */ s16 unk1C;
     /** 0x1E */ u8 pad1E[0x25];
     /** 0x43 */ u8 unk43;
+    /** 0x44 */ u8 pad44[0x88];
+    /** 0xCC */ u8 unkCC[D_800EF2D0_COUNT];
 } D_801CCF6C_Struct;
 
 typedef struct {
