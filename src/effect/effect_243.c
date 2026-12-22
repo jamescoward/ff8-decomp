@@ -4,6 +4,7 @@
  */
 #include "common.h"
 #include "psxsdk/libapi.h"
+#include "psxsdk/libc.h"
 #include "psxsdk/libetc.h"
 #include "psxsdk/libgte.h"
 #include "battle.h"
@@ -22,6 +23,7 @@
 static void func_801A008C(EffectAnimSet *arg0);
 static void func_801A00DC(void);
 static void func_801A00F0(void);
+static void func_801A0120(void);
 void func_801A0184(void);
 static void func_801A0214(void);
 void func_801A0234(void);
@@ -71,7 +73,16 @@ static void func_801A00F0(void) {
     ResetGraph(0);
 }
 
-INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A0120);
+static void func_801A0120(void) {
+    if (D_801CCF64->unk0 & D_801CCF64_STRUCT_UNK0_FLAG_8000) {
+        ResetCallback();
+        PadInit(0);
+        ResetGraph(0);
+        InitGeom();
+        srand(1);
+    }
+    func_801A0234();
+}
 
 INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A0184);
 
