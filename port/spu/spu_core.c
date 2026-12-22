@@ -7,7 +7,7 @@
  * CD input and IRQ delivery remain unfinished. */
 #ifdef PORT_SPU_WORKER
 /* 3DS: this copy of the SPU runs on the audio core with a register file of its own, driven by the game-facing one
- * (port/3ds/spu_client.c, which takes the psx_spu_* names) */
+ * (port/runtime/3ds/spu_client.c, which takes the psx_spu_* names) */
 #define psx_spu_set_rendering spuw_set_rendering
 #define psx_spu_reset spuw_reset
 #define psx_spu_read spuw_read
@@ -22,7 +22,6 @@
 #include <string.h>
 
 extern unsigned short psx_spu_regs[0x200];
-extern unsigned char *psx_spu_ram;
 static PsxSpuVoice voices[PSX_SPU_VOICES];
 static PsxSpuVolume main_volume[2];
 static PsxSpuNoise noise;

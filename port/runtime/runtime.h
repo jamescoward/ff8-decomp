@@ -132,13 +132,17 @@ int port_scenario_ram_at(unsigned int frame, const char *path);
 
 /* --- the SPU (port/sdk/spu.c) --------------------------------------------------------------------- */
 
-/* Reset the emulated SPU and have it follow the sound driver's timer. Before the game starts. With
- * rendering 0 it takes the game's writes but no voice plays. */
-void port_spu_start(int rendering);
+/* Reset the emulated SPU and have it follow the sound driver's timer. Before the game starts. */
+void port_spu_start(void);
 /* Where the game reads and writes the SPU register at that offset from 0x1F801C00. */
 void *port_spu_reg(unsigned int offset);
-/* Host only (port/runtime/host/wav.c): write the sound to a WAV file from now on (--wav). */
+
+/* --- the sound in a WAV file (wav.c) -------------------------------------------------------------- */
+
+/* Write what port_wav_write is given to a new file from now on. */
 void port_wav_open(const char *path);
+/* 44.1 kHz stereo, into the file if there is one. */
+void port_wav_write(const int16_t *samples, unsigned int frames);
 
 /* --- scripted runs (script.c) --------------------------------------------------------------------- */
 
