@@ -12,7 +12,7 @@ typedef struct {
 
 typedef struct {
     /** 0x00 */ u8 pad0[4];
-    /** 0x04 */ s32 unk04[9];
+    /** 0x04 */ s32 unk04[11];
 } func_800B4BAC_buffer;
 
 typedef struct func_800B9BF8_block {
