@@ -15,8 +15,6 @@
 #include "cd.h"
 #include "snd_init.h"
 
-extern u8 D_801CDE44;
-
 #define D_801CD008_VALUE_FF 0xFF
 #define D_801CD008_FLAG_80 0x80
 #define FUNC_801A18F0_COUNT 12
@@ -1239,7 +1237,13 @@ void func_801A80B8(void) {
 
 INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A80E8);
 
-INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A8158);
+void func_801A8158(void) {
+    if (D_801CDE44 == 0 && D_801CDE45 != 0) {
+        D_801CCF7C++;
+    } else {
+        D_801CCF60->unk3E = D_801CCF78->unkC8;
+    }
+}
 
 INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A81B8);
 
