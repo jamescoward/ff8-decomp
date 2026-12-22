@@ -201,6 +201,8 @@ The intro's music (`--frames 1800 --wav FILE`, no buttons pressed) matches PCSX-
 at its first sound, the levels are within 0.3 dB, every band of the spectrum up to 20 kHz within
 0.4 dB, and the waveforms correlate at 0.76 to 0.98 over each two seconds. What the 3DS program
 gives NDSP in Azahar matches as closely.
+PCSX-Redux's reverb rings longer than the port's (about 23 dB a second against 30, with the settings the
+game starts with). The port's decays exactly as PSY-Z's SPU does, whose tests hold a console's output.
 
 ### The 3DS program
 
