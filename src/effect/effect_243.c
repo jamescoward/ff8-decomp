@@ -1814,7 +1814,14 @@ INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801ADCF0);
 void func_801ADD54(void) {
 }
 
-INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801ADD5C);
+void func_801ADD5C(void) {
+    if (D_801CCF64->unk0 & D_801CCF64_STRUCT_UNK0_FLAG_8000) {
+        D_801CCF7C += 2;
+    } else {
+        // The offset is in bytes.
+        D_801CCF7C = (s16 *)((u8 *)D_801CCF7C + D_801CCF7C[1]);
+    }
+}
 
 INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801ADDB4);
 
