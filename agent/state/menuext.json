@@ -48,8 +48,8 @@
   "updated": "2026-12-22"
  },
  "asm/ovl/menuext/nonmatchings/menuext/func_801E76D4": {
-  "attempts": 3,
-  "best_diff": 3,
+  "attempts": 4,
+  "best_diff": 0,
   "hint_rounds": [
    {
     "best_after": null,
@@ -58,13 +58,14 @@
     "status": "stuck"
    }
   ],
-  "model": "deepseek-v4.1-flash",
+  "model": "opus",
   "notes": [
    "Only the x coordinate is wrong (asm offsets 0xb0-0xb8). The target loads arg4 into v0, adds 13 and then adds windowBackgroundRect.x. gcc reassociates `rect.x + (arg4 + 13)` into `(rect.x + 13) + arg4`, so one instruction moves. Putting arg4 + 13 in a temporary or another local stops the reassociation, but then arg3 and the g_menuDisplayCfg %hi pointer swap s0/s1 (22 diffs) or the loads come out in another order (9-35 diffs). Changing the declaration order, the statement order, `+=` forms and writing into arg4 didn't help. Packing the final call's coordinate through a local, `x1 = x2 + 0x91`, fixed the scheduling at the end of the function.",
-   "out of time before round 3"
+   "out of time before round 3",
+   "Row callback that func_801E79C8 passes to func_801EFBB4 when ctx->unk45 is not 4. It reads a two-byte entry (id and quantity) at page * 11 + row from the table at ctx->unk30 and returns arg1 unchanged if either byte is 0. Otherwise it draws an icon chosen by func_801F6B28(id), the item name and the quantity, with the text and number colour taken from the sign of func_801E5B88's result."
   ],
-  "status": "stuck",
-  "updated": "2026-12-20"
+  "status": "matched",
+  "updated": "2026-12-22"
  },
  "asm/ovl/menuext/nonmatchings/menuext/func_801E7858": {
   "attempts": 2,
