@@ -986,7 +986,18 @@ void func_801A69A0(void) {
     D_801CCF7C += 2;
 }
 
-INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A69F4);
+void func_801A69F4(void) {
+    D_801CCF5C_Struct_Unk44 *unk44 = D_801CCF5C->unk44;
+    s32 value;
+
+    unk44->unk3C = D_801CCF60->unk4A >> 8;
+    // The match needs the cast and the local assigned twice; otherwise gcc makes the shift unsigned.
+    value = (u16)D_801CCF7C[1];
+    unk44->unk3D = value;
+    value >>= 8;
+    unk44->unk3E = value;
+    D_801CCF7C += 2;
+}
 
 INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A6A48);
 

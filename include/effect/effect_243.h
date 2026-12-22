@@ -22,6 +22,10 @@ typedef struct {
     /** 0x38 */ u8 unk38;
     /** 0x39 */ u8 unk39;
     /** 0x3A */ u8 unk3A;
+    /** 0x3B */ u8 pad3B[1];
+    /** 0x3C */ u8 unk3C;
+    /** 0x3D */ u8 unk3D;
+    /** 0x3E */ u8 unk3E;
 } D_801CCF5C_Struct_Unk44;
 
 typedef struct {
