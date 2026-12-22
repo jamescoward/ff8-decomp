@@ -54,6 +54,7 @@ void func_801AADFC(void);
 void func_801ACE48(void);
 void func_801AD094(void);
 void func_801AD464(void);
+static void func_801AD8A4(void);
 
 INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A0000);
 
@@ -1909,11 +1910,23 @@ void func_801AD690(void) {
 
 INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801AD6BC);
 
-INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801AD7CC);
+void func_801AD7CC(void) {
+    s32 count = D_801CCF6C->unk1A;
+
+    if (count > 0) {
+        D_801CCF6C->unk1A = count - 1;
+        return;
+    }
+    func_801AD8A4();
+    if (D_801CCF64->unk70 != 0) {
+        D_801CCF64->unk74 = 0;
+        D_801CCF64->unk70 = 0;
+    }
+}
 
 INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801AD830);
 
-void func_801AD8A4(void) {
+static void func_801AD8A4(void) {
     s32 *unk8 = &D_801CCF74->unk8; // a D_801CCF74_Struct pointer local here doesn't match, only a pointer to this field does
 
     *unk8 = 0;
