@@ -211,7 +211,7 @@ s32 func_801E6A8C(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
  * @param a3 X position for display config.
  * @param arg4 Y position for display config.
  */
-void *func_801E6B3C(func_801E6BB8_arg0 *a0, void *a1, s32 a2, s32 a3, s32 arg4) {
+void *func_801E6B3C(func_801E6BB8_arg0 *a0, void *a1, void *a2, s32 a3, s32 arg4) {
     MenuDisplayConfig *cfg = &g_menuDisplayCfg;
 
     cfg->iconType = 0x55;
@@ -483,15 +483,16 @@ void *func_801E77B4(func_801E6BB8_arg0 *arg0, void *arg1, void *arg2, s32 arg3, 
     return func_801E7480(arg0, arg1, arg2, x, y, arg5);
 }
 
-#ifdef NON_MATCHING
 void *func_801E7988(func_801E6BB8_arg0 *arg0, void *arg1, void *arg2) {
-    s32 head;
+    void *packet;
     s32 lookup;
     s32 slide;
+    s32 x;
+    s32 y;
     s32 drawX;
     s32 drawY;
 
-    head = getDisplayListHead();
+    packet = getDisplayListHead();
     lookup = arg0->unk2C;
     if (arg0->unk57 != 0xFF) {
         arg2 = func_801F6FE4(arg1, arg2, 1, ONE);
@@ -502,13 +503,16 @@ void *func_801E7988(func_801E6BB8_arg0 *arg0, void *arg1, void *arg2) {
     } else {
         lookup = ONE;
     }
+    x = 24;
+    y = 10;
     if (arg0->unk34 == 0) {
         func_801F1AFC();
         setMenuBrightness(arg0->unk2A);
     }
-    arg2 = func_801E6BB8(arg0, arg1, arg2, 24, 10);
-    // The packet cursor is a pointer kept in an integer, as getDisplayListHead and storeGpuPacket have it.
-    head = (s32)func_801E6B3C(arg0, arg1, head, 30, 29);
+    arg2 = func_801E6BB8(arg0, arg1, arg2, x, y);
+    x = 30;
+    y = 29;
+    packet = func_801E6B3C(arg0, arg1, packet, x, y);
     if (arg0->unk34 != 0) {
         func_801F1AFC();
         setMenuBrightness(arg0->unk2A);
@@ -518,36 +522,37 @@ void *func_801E7988(func_801E6BB8_arg0 *arg0, void *arg1, void *arg2) {
         arg2 = func_801E6C84(arg1, arg2);
         break;
     case 2:
-        arg2 = func_801E733C(arg0, arg1, arg2, lookup * GF_LIST_SLIDE_WIDTH / ONE, 0);
+        x = lookup * GF_LIST_SLIDE_WIDTH / ONE;
+        y = 0;
+        arg2 = func_801E733C(arg0, arg1, arg2, x, y);
         // Falls through.
     case 1:
         slide = arg0->unk2E;
+        x = y = 0;
         lookup = g_menuEasingTable[ABS(slide) / 64];
         if (slide < 0) {
             lookup = -lookup;
         }
-        drawX = 0;
-        drawY = 0;
+        drawY = drawX = 0;
         if (lookup != 0) {
             lookup = lookup * FUNC_801E7988_SLIDE_WIDTH / ONE;
+            drawX = lookup;
             if (slide > 0) {
-                drawX = lookup - FUNC_801E7988_SLIDE_WIDTH;
+                drawX -= FUNC_801E7988_SLIDE_WIDTH;
             } else {
-                drawX = lookup + FUNC_801E7988_SLIDE_WIDTH;
+                drawX += FUNC_801E7988_SLIDE_WIDTH;
             }
             arg2 = func_801E77B4(arg0, arg1, arg2, drawX, drawY, arg0->unk32);
-            drawX = lookup;
+            drawX = x + lookup;
+            drawY = y;
         }
         arg2 = func_801E77B4(arg0, arg1, arg2, drawX, drawY, arg0->unk31);
         break;
     }
     func_801F1B10();
-    storeGpuPacket(head);
+    storeGpuPacket(packet);
     return arg2;
 }
-#else
-INCLUDE_ASM("asm/ovl/menugf/nonmatchings/menugf", func_801E7988);
-#endif
 
 /**
  * @brief Initialize GF menu overlay and register callbacks.
