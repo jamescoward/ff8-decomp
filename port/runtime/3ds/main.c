@@ -31,7 +31,6 @@
 #include <psyz/system.h>
 #include <psyz/video.h>
 
-#include "../../spu/psx_spu.h"
 #include "../runtime.h"
 #include "ctr.h"
 
@@ -166,10 +165,6 @@ static void on_vsync(void) {
     }
 }
 
-/* No sound yet: the SPU is only started for its registers (docs/port-plan.md D3). */
-void port_spu_output(const int16_t *samples, unsigned int frames) {
-}
-
 void ff8main(void); /* the game's main (src/main.c), renamed by port/tools/ff8link.py */
 
 void plat_exit(int code) {
@@ -226,10 +221,11 @@ int main(int argc, char **argv) {
     psx_load_main();
     give_psyz_the_reverb_presets();
     Psyz_SetVSyncCb(on_vsync);
-    port_spu_start(0);
     /* One pixel of the PS1's picture for each of the screen's: 320 wide in fields and battles and 384
      * in the menus, whose text the 4:3 shape would squeeze into 320. */
     Psyz_VideoSetAspectMode(PSYZ_ASPECT_SQUARE);
+    ctr_audio_start();
+    port_spu_start();
     port_log("ff8main: entering the game\n");
     ff8main();
     port_fatal("the game's main returned");

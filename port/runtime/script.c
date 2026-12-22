@@ -9,6 +9,7 @@
  *                          0x0040 Cross, 0 none), until the next --pad
  *   --frame VBLANK:FILE    write the frame shown at that vblank to FILE, a binary PPM
  *   --frames N             end the program, with status 0, at that vblank
+ *   --wav FILE             write the sound to FILE from the sound driver's start on (wav.c)
  *   --continue-missing     log a call to a function with no C and return 0 from it
  *
  * Vblanks count from the game's start, or from the scenario's when there is one.
@@ -143,6 +144,10 @@ int port_script_option(const char *name, const char *value) {
     }
     if (port_strcmp(name, "--frame") == 0) {
         return parse_frame(value) == 0 ? 2 : -1;
+    }
+    if (port_strcmp(name, "--wav") == 0) {
+        port_wav_open(value);
+        return 2;
     }
     if (port_strcmp(name, "--frames") == 0) {
         last_vblank = (unsigned int)strtoul(value, NULL, 0);
