@@ -358,6 +358,9 @@ Choose per subsystem between PSY-Z's code and ff9-3ds's, and write down why in e
 3. **Sound**: FF8's driver writes SPU registers directly, so the SPU must be emulated at
    register level. Run it on the second core, fed by a ring of register writes
    (`ff9-3ds:port/3ds/spu_client.c`, `ff9-3ds:port/psx/spu_*.c`).
+
+   So far: the host program plays the game's music and sound effects through ff9-3ds's SPU and
+   writes them to a WAV (`--wav`), as close to PCSX-Redux's as `port/README.md` ("Sound") says.
 4. **Movies**: MDEC decoding on a worker thread (`ff9-3ds:port/game/movie.c`). Note that
    `ff9-3ds:port/psx/mdec_decode.c` is GPL-2.0-or-later code from Mednafen.
 5. **Testing**: the Azahar harness (`ff9-3ds:tools/azahar.sh`), frame comparison between the
