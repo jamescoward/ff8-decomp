@@ -42,33 +42,12 @@
 #define FUNC_801E6EA0_VALUE_X 54
 #define FUNC_801E6EA0_VALUE_Y 4
 #define FUNC_801E6EA0_PERCENT_X 24
+#define FUNC_801E7690_FINISHER_COUNT 4
 #define FUNC_801E7D04_ROW_COUNT 10
 #define FUNC_801E7D04_BUTTON_COUNT 5
 #define FUNC_801E81B8_LINE_COLOR 0x402C2CFF // LINE_F2 code and colour in one word
 #define FUNC_801E81B8_ROW_COUNT 8
 #define SELPHIE_LIMIT_COUNT 6
-
-typedef struct {
-    /** 0x00 */ s32 unk00;
-    /** 0x04 */ u8 pad04[0xC];
-    /** 0x10 */ u16 unk10;
-    /** 0x12 */ u8 pad12[0xE];
-    /** 0x20 */ MenuParentCtx *unk20;
-    /** 0x24 */ u8 *unk24;
-    /** 0x28 */ u8 pad28[2];
-    /** 0x2A */ u16 unk2A;
-    /** 0x2C */ s16 unk2C;
-    /** 0x2E */ u16 unk2E[4];
-    /** 0x36 */ u8 unk36;
-    /** 0x37 */ u8 unk37;
-    /** 0x38 */ u8 pad38;
-    /** 0x39 */ u8 unk39;
-    /** 0x3A */ s8 unk3A;
-    /** 0x3B */ s8 unk3B;
-    /** 0x3C */ s8 unk3C;
-    /** 0x3D */ u8 pad3D[4];
-    /** 0x41 */ u8 unk41[8];
-} func_801E6254_arg0;
 
 static void *func_801E750C(void *arg0, void *arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5);
 // Only this file calls this. Declared static, it would warn as used but never defined.
@@ -906,7 +885,112 @@ s32 func_801E7644(s32 a0, s32 a1, u8 *a2) {
     return a0 + (a1 - rendered) / 2;
 }
 
-INCLUDE_ASM("asm/ovl/menusts/nonmatchings/menusts", func_801E7690);
+void *func_801E7690(func_801E6254_arg0 *arg0, void *arg1, void *arg2, s32 arg3, s32 arg4, s32 arg5) {
+    RECT rect;
+    MenuDisplayConfig *cfg = &g_menuDisplayCfg;
+    s32 color = DIALOG_COLOR_WHITE;
+    s32 finishers;
+    s32 tint;
+    s32 x;
+    s32 y;
+    s32 i;
+    s32 n;
+    s32 offsetX;
+    s32 offsetY;
+    u8 *text;
+
+    arg3 += 24;
+    arg4 += 121;
+    // n holds the weapon id first and i the seal check: separate variables get other registers and break the match.
+    n = g_gameState.chars[arg0->unk36].weaponId;
+    tint = g_menuTint[MENU_TINT_NORMAL];
+    finishers = g_kernel.weapons[n].renzokukenFinishers;
+    n = 0;
+    i = func_801F79F8(SEALED_LIMIT_BREAK);
+    if (i != 0) {
+        color = DIALOG_COLOR_GRAY;
+    }
+    for (i = 0; i < FUNC_801E7690_FINISHER_COUNT; i++) {
+        if ((finishers >> i) & 1) {
+            offsetX = (n % 2) * 160 + 24;
+            offsetY = (n / 2) * 16 + 43;
+            x = arg3 + offsetX;
+            y = arg4 + offsetY;
+            arg2 = func_801F0FEC(arg1, arg2, x, y, getRenzokukenFinisherName(i), color);
+            n++;
+        }
+    }
+    color = DIALOG_COLOR_WHITE;
+    arg2 = drawIcon(arg1, arg2, ICON_SPECIAL, arg3, arg4 + 34, tint);
+    x = arg3 + 24;
+    y = arg4 + 4;
+    arg2 = func_801F0FEC(arg1, arg2, x, y, func_801E58D0(8), color);
+    text = func_801E58D0(10);
+    x = func_801E7644(arg3 + 192, 72, text);
+    color = DIALOG_COLOR_GRAY;
+    if (g_gameState.mainData.fieldD20 & FIELD_D20_FLAG_1) {
+        color = DIALOG_COLOR_WHITE;
+    }
+    arg2 = func_801F0FEC(arg1, arg2, x, y, text, color);
+    x = func_801E7644(arg3 + 264, 72, text);
+    color = color == DIALOG_COLOR_WHITE ? DIALOG_COLOR_GRAY : DIALOG_COLOR_WHITE;
+    arg2 = func_801F0FEC(arg1, arg2, x, y, func_801E58D0(11), color);
+    color = DIALOG_COLOR_WHITE;
+    if (g_gameState.mainData.fieldD20 & FIELD_D20_FLAG_1) {
+        color = DIALOG_COLOR_UNK0;
+    }
+    x = arg3 + 24;
+    y = arg4 + 21;
+    arg2 = func_801F0FEC(arg1, arg2, x, y, func_801E58D0(15), color);
+    text = func_801E58D0(10);
+    x = func_801E7644(arg3 + 192, 72, text);
+    if (color != DIALOG_COLOR_UNK0) {
+        color = DIALOG_COLOR_GRAY;
+        if (!(g_gameState.mainData.fieldD20 & FIELD_D20_FLAG_8000)) {
+            color = DIALOG_COLOR_WHITE;
+        }
+    }
+    arg2 = func_801F0FEC(arg1, arg2, x, y, text, color);
+    x = func_801E7644(arg3 + 264, 72, text);
+    if (color != DIALOG_COLOR_UNK0) {
+        color = color == DIALOG_COLOR_WHITE ? DIALOG_COLOR_GRAY : DIALOG_COLOR_WHITE;
+    }
+    arg2 = func_801F0FEC(arg1, arg2, x, y, func_801E58D0(11), color);
+    rect.x = arg3;
+    rect.y = arg4;
+    rect.w = 192;
+    rect.h = 18;
+    arg2 = func_8002B898(arg1, arg2, &rect, tint);
+    rect.x = arg3 + 192;
+    rect.w = 72;
+    arg2 = func_8002B898(arg1, arg2, &rect, tint);
+    rect.x = arg3 + 264;
+    rect.w = 72;
+    arg2 = func_8002B898(arg1, arg2, &rect, tint);
+    rect.x = arg3;
+    rect.y = arg4 + 17;
+    rect.w = 192;
+    rect.h = 18;
+    arg2 = func_8002B898(arg1, arg2, &rect, tint);
+    rect.x = arg3 + 192;
+    rect.w = 72;
+    arg2 = func_8002B898(arg1, arg2, &rect, tint);
+    rect.x = arg3 + 264;
+    rect.w = 72;
+    arg2 = func_8002B898(arg1, arg2, &rect, tint);
+    rect.x = arg3;
+    rect.y = arg4 + 34;
+    rect.w = 336;
+    rect.h = 78;
+    arg2 = func_8002B898(arg1, arg2, &rect, tint);
+    cfg->iconType = ICON_NONE;
+    cfg->iconSubType = 0;
+    cfg->windowBackgroundRect.x = arg3;
+    cfg->windowBackgroundRect.y = arg4;
+    cfg->windowBackgroundRect.w = 336;
+    cfg->windowBackgroundRect.h = 95;
+    return arg2;
+}
 
 INCLUDE_ASM("asm/ovl/menusts/nonmatchings/menusts", func_801E7B20);
 
