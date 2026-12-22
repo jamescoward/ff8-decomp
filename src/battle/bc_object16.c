@@ -2242,7 +2242,7 @@ static s32 func_800CE158(func_800CE918_arg0 *arg0) {
             entry->unk10.s.posX = dir.vx * value >> 12;
             entry->unk10.s.posY = dir.vy * value >> 12;
             entry->unk10.s.posZ = dir.vz * value >> 12;
-            // value held a speed above and holds a frame count from here on. Two locals lose the match.
+            // value held a distance above and holds a frame count from here on. Two locals lose the match.
             value = rand() % 5 + 6;
             entry->unk18.sv.vx = -entry->unk10.s.posX / value / 2;
             entry->unk18.sv.vy = -entry->unk10.s.posY / value / 2;
