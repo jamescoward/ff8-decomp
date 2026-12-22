@@ -536,11 +536,38 @@ NON_MATCHING). The port loads it into a slot of its own. The other 162 stages ar
 
 Until then: only a battle that uses stage 6 runs.
 
-## R30. A division by zero the PS1 allows
+## R30. Functions that end without returning their value
+
+Some matched C functions are declared to return a value and end without a `return`. On the PS1
+the caller still gets whatever the last call left in `$v0`, so the C matches. Another compiler
+leaves nothing useful there: the field's menu crashed on its first frame because
+`func_801F6358` (`src/menu/menumain/menumain2b.c`) lost the display list pointer that its last
+call returns. That one is fixed and still matches. `gcc -Wreturn-type` finds 37 more in the main,
+field, world, battle and menu sources (the effect overlays weren't looked at):
+
+- `src/battle/`: `func_8009B270`, `func_8009B390` (`bc_object1`), `func_8009BB98` (`bc_object2`),
+  `func_800A7080`, `func_800A774C`, `func_800A8B7C`, `func_800A9370` (`bc_object4`),
+  `func_800AA71C`, `func_800AA768`, `func_800AA840`, `func_800AA88C`, `func_800AA980`,
+  `func_800AA9C8`, `func_800AAA10` (`bc_object5`), `func_800AE6F8` (`bc_object6`),
+  `func_800B00E8` (`bc_object8`), `func_800B0F9C`, `func_800B1050` (`bc_object9`),
+  `func_800BB084`, `func_800BD434`, `func_800BEFD0` (`bc_object11`), `func_800BF0E8`,
+  `func_800C07B4` (`bc_object12`), `func_800C372C` (`bc_object13`).
+- `src/world/`: `func_8009AEE4`, `func_8009B358` (`we_object1`), `func_800AC0A0` (`we_object5`),
+  `func_800BB150` (`we_object9`), `func_800BD998`, `func_800BDEF4`, `func_800BE7FC`,
+  `func_800BEED4` (`we_object10`).
+- `src/field/`: `func_800A9434` (`fe_object1b`).
+- `src/menu/`: `func_801F0994` (`menumain2`), `func_801E688C` (`menutips`).
+- `src/ui/`: `setDialogBrightness`, `getDialogChoice` (`dialog`).
+
+Each needs `return` in front of the call or value it leaves in `$v0`, or a `void` return type if no
+caller reads one. Which callers read one hasn't been checked.
+
+## R31. A division by zero the PS1 allows
 
 `func_800D1A20` (`src/battle/bc_object17.c`) works out the width of each ATB gauge as
-`currentAtb * 48 / maxAtb`, and `maxAtb` is still 0 in the battle's first frames. The PS1's `div` doesn't trap: it leaves -1, or 1 when the number divided
-is negative. A native division stops the program on x86 and gives 0 on ARM.
+`currentAtb * 48 / maxAtb`, and `maxAtb` is still 0 in the battle's first frames. The PS1's `div`
+doesn't trap: it leaves -1, or 1 when the number divided is negative. A native division stops the
+program on x86 and gives 0 on ARM.
 
 The port needs a macro for a division whose divisor can be zero, as `PSX_NULLABLE` is for pointers.
 On the PS1 it would be the plain division.
@@ -548,7 +575,7 @@ On the PS1 it would be the plain division.
 Until then: `port/config/patches.txt` puts `PORT_DIV` there (`port/include/port_mem.h`), which gives
 what the PS1 gives. Other divisions may need it; the program stops with a signal at one that does.
 
-## R31. Loops that wait for an interrupt
+## R32. Loops that wait for an interrupt
 
 These loops do nothing until the vblank handler changes the variable they test:
 
@@ -567,7 +594,7 @@ The port needs a macro in such a loop's body that is empty for the PS1 and waits
 Until then: `port/config/patches.txt` puts `VSync(0)` in each. A new loop like these shows as a
 program that hangs.
 
-## R32. `VectorNormal`'s return value
+## R33. `VectorNormal`'s return value
 
 `include/psxsdk/libgte.h` declares `VectorNormal` as returning `s32`, and `src/battle/bc_object15.c`
 uses it: the original leaves the squared length of the vector in `$v0`. PSY-Z's returns nothing, so

@@ -21,11 +21,6 @@ D_80075028+0x0-0x2C # the voices playing a sound effect and the sound effects' t
 D_80077368+0x0-0xC # the voices with an effect on, which follow the notes above
 0x80077290-0x80077294 # D_80077288[2], flags the sound driver sets as notes and levels change, for what it has to write to the SPU
 
-# The port's SPU. PSY-Z on the host has no voices, so a voice's level always reads 0 and the driver
-# takes each voice as free again at once. The port plays the music with voices 0 to 7, the PS1 with
-# 0 to 14. With the emulated SPU of port/spu added, the port uses 0 to 14 too.
-D_800772F8+0x20-0x3C # which music voices 8 to 14 play
-
 # Padding (docs/port-requests.md R15).
 0x8013F412-0x8013F414 # MATRIX's two bytes after m, which CompMatrix fills on the PS1: it stores the last element with swc2, which writes 32 bits. PSY-Z writes 16
 0x8013F4AE-0x8013F4B0 # the same
