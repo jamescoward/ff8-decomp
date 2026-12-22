@@ -67,7 +67,7 @@ static s32 func_801F5B54(s32, s32, s32, s32, s32, u16 *, s32);
 static s32 func_801F5C84(s32, s32, s32, s32, s32, u16 *, u32);
 static s32 func_801F5D5C(s32, DR_AREA *, s32, s32, s32, u16 *, s32, s32);
 static void *func_801F5E0C(void *, void *, s32, s32, s32, s32, s32);
-static s32 func_801F6358(s32, s32, s32, s32, s32);
+static void *func_801F6358(void *ot, void *prim, s32 x, s32 y, s32 a4);
 static void *func_801F6B54(void *ot, void *prim, s32 x, s32 y, s32 charId);
 
 /* Load a value into the GTE's RGBC data register. */
@@ -1142,16 +1142,15 @@ s32 func_801F486C(u8 *a0, s32 a1, void *result) {
  * Renders the Gil label string, sets up g_menuDisplayCfg rendering params,
  * and draws the panel decoration via DrawMenuWindow.
  */
-void *func_801F4918(s32 a0, s32 a1, s32 a2) {
-    s32 ret;
-    ret = func_801F6358(a1, a2, 0x22, 0xC6, g_gameState.locationId);
+void *func_801F4918(MainMenuCtx *a0, void *ot, void *prim) {
+    prim = func_801F6358(ot, prim, 0x22, 0xC6, g_gameState.locationId);
     g_menuDisplayCfg.iconType = 0;
     g_menuDisplayCfg.iconSubType = 0;
     g_menuDisplayCfg.windowBackgroundRect.x = 24;
     g_menuDisplayCfg.windowBackgroundRect.y = 190;
     g_menuDisplayCfg.windowBackgroundRect.w = 244;
     g_menuDisplayCfg.windowBackgroundRect.h = 26;
-    return DrawMenuWindow(a1, ret, ONE, g_menuTint[MENU_TINT_NORMAL]);
+    return DrawMenuWindow(ot, prim, ONE, g_menuTint[MENU_TINT_NORMAL]);
 }
 
 /* ======================================================================== */
@@ -2010,11 +2009,11 @@ u8 *func_801F6324(s32 a0) {
 }
 
 /** @brief Decode and render an indexed string resource to screen. */
-static s32 func_801F6358(s32 a0, s32 a1, s32 a2, s32 a3, s32 a4) {
+static void *func_801F6358(void *ot, void *prim, s32 x, s32 y, s32 a4) {
     u8 buf[256];
     u8 *ptr = func_801F6324(a4);
     decodeMessage(ptr, buf, -1);
-    func_801F0FEC(a0, a1, a2, a3, buf, 7);
+    return func_801F0FEC(ot, prim, x, y, buf, 7);
 }
 
 void *MenuDrawPortrait(s32 idx, void *ot, void *head, s32 x, s32 y, u32 color) {
