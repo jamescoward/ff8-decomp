@@ -98,6 +98,7 @@ typedef struct {
 } D_801032A0_Struct;
 
 extern D_801032A0_Struct D_801032A0;
+extern u16 D_80103160;
 
 typedef struct {
     /** 0x00 */ s16 unk00;
@@ -152,7 +153,11 @@ void func_800D90B4(void);
 
 void func_800DA3C0(D_801032A0_unkC *arg0);
 
+s32 func_800DA574(void);
+
 s32 func_800DA62C(s32 arg0);
+
+s32 func_800DA744(s32 val);
 
 /** @brief Initialize battle object 19 with its render and update callbacks. */
 void func_800DA3F0(s32, s32, s32, s32, s32, BattleCommandArgument *(*)(s32));

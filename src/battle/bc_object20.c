@@ -23,7 +23,6 @@ extern s32 D_80103054;
 extern u16 D_80103060;
 extern s16 D_80103062;
 extern u8 D_80103070[];
-extern u16 D_80103160;
 extern u16 D_80103162;
 extern u16 D_80103168;
 
