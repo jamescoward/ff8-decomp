@@ -33,6 +33,8 @@ s32 func_800CB820(BattleEffectPrim *arg0, u32 *arg1, s32 arg2, s32 arg3);
 
 extern DR_AREA *func_800CEFA0(u32 *arg0, DR_AREA *arg1, RECT *arg2);
 
+s32 func_800CF3E0(void);
+
 void func_800CF3F0(DISPENV *a0);
 
 void func_800CF40C(DRAWENV *a0);
@@ -41,6 +43,7 @@ void func_800CF4D4(s32 arg0);
 
 void func_800CF630(void);
 
+extern s32 D_800FB434;
 extern DRAWENV *D_800FB43C;
 
 void func_800CEC94(void);
@@ -85,6 +88,6 @@ void func_800CF38C(void);
 s32 func_800CED3C(void);
 s32 func_800CED4C(void);
 s32 func_800CEDA4(void);
-s32 func_800CF3FC(void);
+DISPENV *func_800CF3FC(void);
 
 #endif /* BATTLE_BC_OBJECT16_H */
