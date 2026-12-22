@@ -185,6 +185,15 @@
   "status": "matched",
   "updated": "2026-12-19"
  },
+ "asm/ovl/menumgc/nonmatchings/menumgc/func_801EB454": {
+  "attempts": 1,
+  "best_diff": 0,
+  "notes": [
+   "Draws a character's magic list and status panel for the current character and, while the character slide is running, the previous character's too, shifted by the eased slide offset; the row callback is an argument. Adopted from agent-run-menu-20261220-1933."
+  ],
+  "status": "matched",
+  "updated": "2026-12-22"
+ },
  "asm/ovl/menumgc/nonmatchings/menumgc/func_801EB6A4": {
   "attempts": 3,
   "best_diff": 0,
@@ -203,6 +212,15 @@
   ],
   "status": "matched",
   "updated": "2026-12-19"
+ },
+ "asm/ovl/menumgc/nonmatchings/menumgc/func_801EB80C": {
+  "attempts": 1,
+  "best_diff": 0,
+  "notes": [
+   "Same as func_801EB454 for the lower panel: draws the partner character's magic list and status panel 91 lines further down, with its own slide offset and page fields and func_801EB6A4 as the row callback. Adopted from agent-run-menu-20261220-1933."
+  ],
+  "status": "matched",
+  "updated": "2026-12-22"
  },
  "asm/ovl/menumgc/nonmatchings/menumgc/func_801EBA68": {
   "attempts": 2,
