@@ -21,9 +21,12 @@ extern u8 D_801CDE44;
 #define D_801CD008_FLAG_80 0x80
 #define FUNC_801A18F0_COUNT 12
 
+static void func_801A008C(EffectAnimSet *arg0);
 static void func_801A00DC(void);
 static void func_801A00F0(void);
+void func_801A0184(void);
 static void func_801A0214(void);
+void func_801A0234(void);
 static void func_801A0F3C(void);
 void func_801A1938(u16 *arg0, s32 arg1, s32 arg2);
 void func_801A17B8(s16 arg0);
@@ -49,7 +52,14 @@ void func_801AD464(void);
 
 INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A0000);
 
-INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A008C);
+static void func_801A008C(EffectAnimSet *arg0) {
+    func_801A0184();
+    D_801CCF64->unkC0 = arg0;
+    D_801CCF64->unkBC = 0;
+    func_801A00DC();
+    func_801A0234();
+    func_801A0214();
+}
 
 static void func_801A00DC(void) {
     D_801CCF64->unk0 = 0x5C00;

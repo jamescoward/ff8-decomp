@@ -4,6 +4,7 @@
 #include "common.h"
 #include "psxsdk/libgte.h"
 #include "psxsdk/libgpu.h"
+#include "effect.h"
 
 typedef struct {
     /** 0x00 */ s16 unk0;
@@ -46,7 +47,10 @@ typedef struct {
     /** 0xA2 */ u8 unkA2;
     /** 0xA3 */ u8 padA3[0x9];
     /** 0xAC */ u8 *unkAC;
-    /** 0xB0 */ u8 padB0[0x22];
+    /** 0xB0 */ u8 padB0[0xC];
+    /** 0xBC */ s32 unkBC;
+    /** 0xC0 */ EffectAnimSet *unkC0;
+    /** 0xC4 */ u8 padC4[0xE];
     /** 0xD2 */ u8 unkD2;
 } D_801CCF64_Struct;
 
