@@ -37,6 +37,7 @@ typedef struct {
     /** 0x4A */ u16 unk4A;
 } D_801CCF60_Struct;
 
+#define D_801CCF64_STRUCT_UNK0_FLAG_2000 0x2000
 #define D_801CCF64_STRUCT_UNK0_FLAG_8000 0x8000
 #define D_801CCF64_STRUCT_UNK61_FLAG_1 0x1
 
