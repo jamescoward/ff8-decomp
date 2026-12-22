@@ -1,86 +1,102 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 /*
- * The worker thread (runtime.h) on the 3DS: on core 2, which only a New 3DS has and gives the
- * application whole. PSY-Z's sound thread is there too, above it: a sound buffer is short work with
- * a deadline, and the worker's jobs can wait for it. An old 3DS has no worker.
+ * The worker threads (runtime.h) on the 3DS.
+ *
+ * The movies' is on core 2, which only a New 3DS has and gives the application whole. PSY-Z's sound
+ * thread is there too, above it: a sound buffer is short work with a deadline, and a picture can wait
+ * for it. An old 3DS doesn't have this worker.
+ *
+ * The disc's is on the game's core, above the game: it runs only to ask for a read and when one comes
+ * back.
  *
  * Adapted from ff9-3ds port/3ds/async.c (https://github.com/maurizi/ff9-3ds, commit c38de6b),
- * GPL-3.0-or-later: its movie worker, without the old 3DS's share of core 1.
+ * GPL-3.0-or-later: its movie worker and I/O thread, without the old 3DS's share of core 1.
  */
 #include <3ds.h>
 #include <stdlib.h>
 
+#include "../runtime.h"
 #include "ctr.h"
 
-/* runtime.h's, whose other declarations need no libctru. */
-int plat_async(void (*fn)(void *), void *arg);
-void plat_async_wait(void);
-void port_log(const char *fmt, ...) __attribute__((format(printf, 1, 2)));
+static struct Worker {
+    int tried;
+    Thread thread;
+    LightEvent go, done;
+    void (*volatile fn)(void *);
+    void *volatile arg;
+    volatile int busy, quit;
+} workers[PORT_WORKER_COUNT];
 
-static Thread worker;
-static LightEvent go, done;
-static void (*volatile job_fn)(void *);
-static void *volatile job_arg;
-static volatile int busy, quit;
-
-static void worker_main(void *unused) {
+static void worker_main(void *arg) {
+    struct Worker *w = arg;
     while (1) {
-        LightEvent_Wait(&go);
-        if (quit) {
+        LightEvent_Wait(&w->go);
+        if (w->quit) {
             break;
         }
-        job_fn(job_arg);
+        w->fn(w->arg);
         __sync_synchronize();
-        busy = 0;
-        LightEvent_Signal(&done);
+        w->busy = 0;
+        LightEvent_Signal(&w->done);
     }
 }
 
 /* The program can't end while a thread of its own still runs. */
-static void stop_worker(void) {
-    plat_async_wait();
-    quit = 1;
-    LightEvent_Signal(&go);
-    threadJoin(worker, U64_MAX);
-    threadFree(worker);
-    worker = NULL;
+static void stop_workers(void) {
+    int i;
+    for (i = 0; i < PORT_WORKER_COUNT; i++) {
+        struct Worker *w = &workers[i];
+        if (w->thread) {
+            plat_async_wait(i);
+            w->quit = 1;
+            LightEvent_Signal(&w->go);
+            threadJoin(w->thread, U64_MAX);
+            threadFree(w->thread);
+            w->thread = NULL;
+        }
+    }
 }
 
-static void start_worker(void) {
+static void start_worker(PortWorker worker) {
+    static int stops;
+    struct Worker *w = &workers[worker];
     s32 priority = 0x30;
-    LightEvent_Init(&go, RESET_ONESHOT);
-    LightEvent_Init(&done, RESET_ONESHOT);
+    LightEvent_Init(&w->go, RESET_ONESHOT);
+    LightEvent_Init(&w->done, RESET_ONESHOT);
     svcGetThreadPriority(&priority, CUR_THREAD_HANDLE);
-    if (ctr_is_new3ds()) {
-        worker = threadCreate(worker_main, NULL, 32 * 1024, priority, 2, false);
+    if (worker == PORT_WORKER_DISC) {
+        w->thread = threadCreate(worker_main, w, 8 * 1024, priority - 1, 0, false);
+    } else if (ctr_is_new3ds()) {
+        w->thread = threadCreate(worker_main, w, 32 * 1024, priority, 2, false);
     }
-    port_log("async: %s\n", worker ? "worker on core 2" : "no worker");
-    if (worker) {
-        atexit(stop_worker);
+    port_log("async: %s worker %s\n", worker == PORT_WORKER_DISC ? "disc" : "movie", w->thread ? "started" : "not started");
+    if (w->thread && !stops++) {
+        atexit(stop_workers);
     }
 }
 
-void plat_async_wait(void) {
-    while (busy) {
-        LightEvent_Wait(&done);
+void plat_async_wait(PortWorker worker) {
+    struct Worker *w = &workers[worker];
+    while (w->busy) {
+        LightEvent_Wait(&w->done);
     }
     __sync_synchronize();
 }
 
-int plat_async(void (*fn)(void *), void *arg) {
-    static int tried;
-    if (!tried) {
-        tried = 1;
-        start_worker();
+int plat_async(PortWorker worker, void (*fn)(void *), void *arg) {
+    struct Worker *w = &workers[worker];
+    if (!w->tried) {
+        w->tried = 1;
+        start_worker(worker);
     }
-    if (!worker) {
+    if (!w->thread) {
         return 0;
     }
-    plat_async_wait();
-    job_fn = fn;
-    job_arg = arg;
-    busy = 1;
+    plat_async_wait(worker);
+    w->fn = fn;
+    w->arg = arg;
+    w->busy = 1;
     __sync_synchronize();
-    LightEvent_Signal(&go);
+    LightEvent_Signal(&w->go);
     return 1;
 }

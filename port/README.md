@@ -258,7 +258,10 @@ with the sound, and shows the MDEC's strips. `port/sdk/press.c` is the libpress 
 
 `port/scenarios/opening.txt` starts in a new game's first field, which plays the opening movie. In
 Azahar it runs at the PS1's 15 frames a second. A frame takes the worker some 19 ms and the game's core
-some 39, most of that uploading the strips and drawing, out of the 66 it has.
+some 18, most of that uploading the strips and drawing, out of the 66 it has.
+
+The disc is read in blocks of 32 sectors, and once the game reads on, the next one ahead of it on another
+thread (`port/runtime/disc.c`): one at a time, a movie's sectors cost the game's core 22 ms a frame.
 
 ### SDK functions PSY-Z doesn't have
 
