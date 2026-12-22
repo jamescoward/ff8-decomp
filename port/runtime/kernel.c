@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 /*
- * Game functions that reach into the BIOS's kernel tables, which the host doesn't have: PSY-Z is
- * the kernel there (docs/port-design.md section 8). Each one is listed in port/config/overrides.txt,
+ * Game functions that reach into what the host doesn't have: the BIOS's kernel tables, since PSY-Z
+ * is the kernel there (docs/port-design.md section 8), and the PS1's stack. Each one is listed in port/config/overrides.txt,
  * so this definition replaces the decompilation's, under the name the link gives it
  * (port/tools/ff8link.py).
  */
@@ -13,3 +13,13 @@
  * PSY-Z contexts (port/sdk/psyq.c, OpenTh) that keep no status register, and PSY-Z's interrupts
  * reach them anyway, so there is nothing to do. */
 void fli_func_800982D8(void) {}
+
+/* battle's func_800B3534 (src/battle/bc_object9.c) clears memory from dst up to the stack pointer, 16
+ * bytes at a time. The battle calls it on 0x801A0000 before it loads an effect there. The port's stack
+ * is the host's, so this one clears up to the memory the PS1's stack has. */
+void bat_func_800B3534(void *dst) {
+    unsigned char *end = psx_ram + 0x1F8000;
+    if ((unsigned char *)dst < end) {
+        memset(dst, 0, (size_t)(end - (unsigned char *)dst));
+    }
+}

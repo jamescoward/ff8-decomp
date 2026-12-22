@@ -3,3 +3,4 @@
 # object that defines one is changed: a weak reference elsewhere would not be renamed by the link.
 # The port's definitions are in port/runtime/kernel.c.
 func_800982D8
+func_800B3534

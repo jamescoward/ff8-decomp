@@ -282,6 +282,8 @@ arguments are leftover registers. Passing a value changes the output:
 - `sndCmd21(D_801EC2F8)` in `src/menu/menusav/menusav.c` passes one of two.
 - `PrintDebugText` in `src/debug/debug.c` and `src/debug/debug_menu.c` is called with the text
   only; it hands three more arguments to `sprintf`, which these formats don't use.
+- `func_800AB9B4` (`src/battle/bc_object6.c`) calls `func_800AA034` with four of its five. The fifth
+  is never used, and the guarded C passes 0.
 
 Until then: the port's callers pass whatever is on their stack or in their registers. A patch in
 `port/config/patches.txt` that passes 0 would make them defined.
@@ -432,6 +434,11 @@ Handwritten functions off the port's path stay away from workers.
 
 Until then: a person or a one-off session writes them, as for R2.
 
+`func_800B3534` (`src/battle/bc_object9.c`) can't be written in C at all: it clears memory from its
+argument up to the stack pointer. The battle calls it on `0x801A0000` before it loads an effect
+there. The port replaces it (`port/config/overrides.txt`, `port/runtime/kernel.c`) and clears up to
+where the PS1's stack starts.
+
 ## R26. `func_800DCC08` leaves RGBC different
 
 `func_800DCC08` (`src/battle/bc_object20.c`) draws six shaded triangles over a battle slot. The
@@ -575,3 +582,31 @@ in the port the result was whatever the register held, and `D_800F02F0` came out
 to return it too.
 
 Until then: the port calls its own `port_VectorNormal` (`port/sdk/psyq.c`).
+
+## R33. Functions that end without a `return`
+
+A function that isn't `void` can match with no `return` on some path: on the PS1 the caller then
+gets what is left in `$v0`. In a native build it gets anything. `gcc -Wreturn-type` on the port's
+copies of the sources lists 34 such functions outside the effects.
+
+One was a mistake in the C, and stopped every action in the battle: `func_800BD434`
+(`src/battle/bc_object11.c`) called `func_800BD3A0` where it should return its result. It matches
+with the `return`.
+
+In these the caller uses the value, and on the PS1 it is always the same:
+
+| Function | Path | Value |
+|---|---|---|
+| `func_8009B390` (`src/battle/bc_object1.c`) | no free entry | 0 |
+| `func_800AE6F8` (`src/battle/bc_object6.c`) | no party member has the flag | 0 |
+| `func_800A7080` (`src/battle/bc_object4.c`) | an argument above 255 | 0 |
+| `func_800A774C` (`src/battle/bc_object4.c`) | an argument of 0 | 1, from its one caller |
+| `func_800BD998` (`src/world/we_object10.c`) | any other map id | 0x31 |
+
+The rest are cases no caller asks for (a `switch` with no `default`), or return values nobody uses.
+
+The port needs these five to return the value in C. Where that breaks the match, a macro that is
+empty for the PS1 can hold the `return`.
+
+Until then: `port/config/patches.txt` adds it. The check should run on new C too: a missing
+`return` compiles without a warning, since the build has no `-Wall`.
