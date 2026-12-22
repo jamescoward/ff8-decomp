@@ -9,6 +9,7 @@
 #include "battle.h"
 #include "battle/bc_object9.h"
 #include "battle/bc_object10.h"
+#include "battle/bc_object11.h"
 #include "battle/bc_object13.h"
 #include "effect/effect_243.h"
 #include "cd.h"
@@ -18,6 +19,7 @@ extern u8 D_801CDE44;
 
 #define D_801CD008_VALUE_FF 0xFF
 #define D_801CD008_FLAG_80 0x80
+#define FUNC_801A18F0_COUNT 12
 
 static void func_801A00DC(void);
 static void func_801A00F0(void);
@@ -31,6 +33,7 @@ static s32 func_801A1604(s32 arg0);
 static void func_801A1638(void);
 static s32 func_801A1B8C(s32 arg0);
 RECT *func_801A18C4(void);
+static s32 func_801A18F0(RECT *arg0, u16 *arg1);
 void func_801A114C(s32 arg0);
 s32 func_801A1674(s32 arg0);
 static s32 *func_801A16FC(s32 arg0);
@@ -333,7 +336,14 @@ RECT *func_801A18C4(void) {
     return rect;
 }
 
-INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A18F0);
+static s32 func_801A18F0(RECT *arg0, u16 *arg1) {
+    if (D_801CCF64->unkD2 < FUNC_801A18F0_COUNT) {
+        D_801CCF64->unkD2++;
+        func_800BB024(arg0, arg1);
+        return 0;
+    }
+    return 1;
+}
 
 INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A1938);
 
