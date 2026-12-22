@@ -29,6 +29,7 @@
 #include <psyz/input.h>
 #include <psyz/spu.h>
 #include <psyz/system.h>
+#include <psyz/video.h>
 
 #include "../../spu/psx_spu.h"
 #include "../runtime.h"
@@ -226,6 +227,9 @@ int main(int argc, char **argv) {
     give_psyz_the_reverb_presets();
     Psyz_SetVSyncCb(on_vsync);
     port_spu_start(0);
+    /* One pixel of the PS1's picture for each of the screen's: 320 wide in fields and battles and 384
+     * in the menus, whose text the 4:3 shape would squeeze into 320. */
+    Psyz_VideoSetAspectMode(PSYZ_ASPECT_SQUARE);
     port_log("ff8main: entering the game\n");
     ff8main();
     port_fatal("the game's main returned");
