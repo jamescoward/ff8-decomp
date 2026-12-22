@@ -200,7 +200,7 @@ int main(int argc, char **argv) {
     if (port_script_active()) {
         Psyz_SetVSyncCb(port_script_vsync);
     }
-    port_spu_start(1);
+    port_spu_start();
     if (watch_kernel) {
         port_watch_kernel_area();
     }

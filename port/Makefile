@@ -236,7 +236,7 @@ $(PORT_OUT)/3ds/rt/sdk/%.o: port/sdk/%.c $(wildcard port/sdk/*.h port/runtime/*.
 	@$(3ds_CC) $(3ds_ARCH) $(3ds_RT_CFLAGS) $(RT_CFLAGS) $(PSYZ_CFLAGS) -c $< -o $@
 $(PORT_OUT)/3ds/rt/spu/%.o: port/spu/%.c $(wildcard port/spu/*.h) port/Makefile
 	@mkdir -p $(dir $@)
-	@$(3ds_CC) $(3ds_ARCH) $(RT_CFLAGS) -c $< -o $@
+	@$(3ds_CC) $(3ds_ARCH) $(RT_CFLAGS) -DPORT_SPU_WORKER -c $< -o $@
 $(PORT_OUT)/3ds/rt/sdk/layout_game.o: port/sdk/layout_game.c port/sdk/layout.h $(PORT_HDRS) $(wildcard port/include/*.h) port/Makefile
 	@mkdir -p $(dir $@)
 	@$(3ds_CC) $(3ds_ARCH) $(DECOMP_CFLAGS) -c $< -o $@

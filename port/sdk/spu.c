@@ -118,7 +118,7 @@ void Psyz_SpuReset(int hot) {
     unsigned int i;
     Psyz_OsLock(lock);
     if (!hot) {
-        port_zero(spu_ram, sizeof spu_ram);
+        psx_spu_ram_copy(0, NULL, NULL, sizeof spu_ram);
     }
     psx_spu_reset();
     for (i = 0; i < SPU_REGS; i++) {
@@ -129,33 +129,16 @@ void Psyz_SpuReset(int hot) {
     Psyz_OsUnlock(lock);
 }
 
-static void ram_copy(unsigned int at, unsigned char *out, const unsigned char *in, unsigned int size) {
-    while (size) {
-        unsigned int n;
-        at &= PSYZ_SPU_RAM_SIZE - 1;
-        n = size < PSYZ_SPU_RAM_SIZE - at ? size : PSYZ_SPU_RAM_SIZE - at;
-        if (in) {
-            port_copy(spu_ram + at, in, n);
-            in += n;
-        } else {
-            port_copy(out, spu_ram + at, n);
-            out += n;
-        }
-        at += n;
-        size -= n;
-    }
-}
-
 void Psyz_SpuMemRead(unsigned int offset, void *dst, unsigned int size) {
     Psyz_OsLock(lock);
-    ram_copy(offset, dst, NULL, size);
+    psx_spu_ram_copy(offset, dst, NULL, size);
     Psyz_OsUnlock(lock);
 }
 
 void Psyz_SpuMemWrite(unsigned int offset, const void *src, unsigned int size) {
     Psyz_OsLock(lock);
     send_all();
-    ram_copy(offset, NULL, src, size);
+    psx_spu_ram_copy(offset, NULL, src, size);
     Psyz_OsUnlock(lock);
 }
 
@@ -248,11 +231,11 @@ static long open_last_event(long (*handler)(void)) {
     return last;
 }
 
-void port_spu_start(int rendering) {
+void port_spu_start(void) {
     long event;
     lock = Psyz_OsLockCreate();
+    psx_spu_set_rendering(1);
     Psyz_SpuReset(0);
-    psx_spu_set_rendering(rendering);
     event = open_last_event(on_driver_tick);
     if (!lock || event == -1) {
         port_fatal("can't start the SPU");
