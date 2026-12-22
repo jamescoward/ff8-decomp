@@ -531,8 +531,7 @@ binaries:
     bss_size: 0x31EF8
     subsegments:
     # 0x0-0x1BC is one contiguous rodata block (be_dispatch_mid is the
-    # g_cardScaleVec constant, not code); text starts at be_dispatch_post,
-    # which is a real function — be_object1.c calls it as func_800981BC.
+    # g_cardScaleVec constant).
     - [0x0, .rodata, be_object1]
     - [0xDC, .rodata, be_object1b]
     - [0x104, .rodata, be_object2]
@@ -540,8 +539,7 @@ binaries:
     - [0x164, .rodata, be_object3]
     - [0x178, .rodata, be_object3b]
     - [0x1A4, .rodata, be_object4]
-    - [0x1BC, asm, be_dispatch_post]
-    - [0x22C, c, be_object1]
+    - [0x1BC, c, be_object1]
     - [0x1C78, c, be_object1b]
     - [0x28CC, c, be_object2]
     - [0x6248, c, be_object3]
