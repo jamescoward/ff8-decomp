@@ -121,7 +121,9 @@ typedef struct {
     /** 0x98 */ s16 unk98;
     /** 0x9A */ s16 unk9A;
     /** 0x9C */ s16 unk9C;
-    /** 0x9E */ u8 pad9E[0x18];
+    /** 0x9E */ u8 pad9E[0x2];
+    /** 0xA0 */ s16 *unkA0;
+    /** 0xA4 */ u8 padA4[0x12];
     /** 0xB6 */ s16 unkB6;
     /** 0xB8 */ D_801CCF78_Struct_UnkB8 unkB8[4];
     /** 0xC8 */ u8 padC8[0x2];
