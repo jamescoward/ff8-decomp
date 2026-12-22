@@ -27,6 +27,10 @@ void func_801AADFC(void);
 
 void func_801AD464(void);
 
+void func_801A0FB4(s32 arg0);
+
+void func_801AD8C4(void);
+
 s32 func_801ABE88(s32 arg0);
 
 void func_801A114C(s32 arg0);
@@ -233,7 +237,7 @@ RECT *func_801A18C4(void) {
     D_801CCF6C_Struct *p = D_801CCF6C;
     RECT *rect = D_801CDBC8;
 
-    rect += p->unk43++ & 0xF;
+    rect += p->unk40.bytes[3]++ & 0xF;
     return rect;
 }
 
@@ -872,9 +876,10 @@ void func_801A7190(void) {
 }
 
 void func_801A71A8(void) {
+    s32 index = D_801CCF7C[1];
     s32 value = D_801CCF7C[2];
 
-    ((D_801CCF6C_Struct *)((u8 *)D_801CCF6C + D_801CCF7C[1]))->unk14 = value;
+    D_801CCF6C->unk14.bytes[index] = value;
     D_801CCF7C += 3;
 }
 
@@ -1453,7 +1458,83 @@ INCLUDE_ASM("asm/ovl/effect_246/nonmatchings/effect_246", func_801AD3E4);
 
 INCLUDE_ASM("asm/ovl/effect_246/nonmatchings/effect_246", func_801AD44C);
 
-INCLUDE_ASM("asm/ovl/effect_246/nonmatchings/effect_246", func_801AD464);
+void func_801AD464(void) {
+    s32 i;
+    // The match needs value, word and dst to be reused for the unrelated steps below.
+    s32 value;
+    s32 *word;
+    s32 *dst;
+    s32 (*unkD8)[2];
+    s32 (*unk120)[2];
+    BattleEffectSlot *slot;
+
+    word = &D_801CCF74->unk8;
+    *word = 0x80000000;
+    D_801CCF64->unk74 = D_801CCF64->unk70;
+    word = D_801CC9F8[1];
+    value = word[7];
+    D_801CCF78 = D_801CCF64->unk90 = (D_801CCF78_Struct *)((u8 *)word + value);
+    dst = (s32 *)D_801CD008;
+    word = (s32 *)D_801CCF88;
+    value = -1;
+    // Both byte lists are filled a word at a time. The match needs i to count bytes.
+    for (i = 0; i < D_801CD008_COUNT; i += sizeof(s32)) {
+        *(s32 *)((u8 *)word + i) = *(s32 *)((u8 *)dst + i) = value;
+    }
+    D_801CCF88[0] = 0;
+    D_801CCF6C->unk18 = 1;
+    // unk40 and unk14 are cleared through word because a direct store doesn't match.
+    word = &D_801CCF6C->unk40.word;
+    *word = 0;
+    D_801CCF6C->unk0 = -0x8000;
+    D_801CCF6C->unk2 = 0;
+    D_801CCF6C->unk1A = 0;
+    D_801CCF74->unkC = 0x04000080;
+    D_801CCF6C->unk38 = 8;
+    word = &D_801CCF6C->unk14.word;
+    *word = 0;
+    D_801CCF6C->unk3A = 0;
+    D_801CDE44 = 0;
+    D_801CDE45 = 0xFF;
+    D_801CCF60->unk45 = 0;
+    D_801CCF64->unkA2 = 0;
+    D_801CCF6C->unk168[2] = 0;
+    D_801CCF6C->unk168[1] = 0;
+    D_801CCF6C->unk168[0] = 0;
+    // Indexing word here makes the compiler clear the array backwards.
+    word = (s32 *)D_801CD908;
+    for (i = 0; i < D_801CD908_COUNT / 2; i++) {
+        *word++ = 0;
+    }
+    // Indexing D_801CCF78 or walking it with a struct pointer doesn't match.
+    word = &D_801CCF78->unk0;
+    for (i = 0; i < D_801CCF6C->unk38; i++) {
+        *word = 0;
+        word += sizeof(D_801CCF78_Struct) / sizeof(s32);
+    }
+    func_801A0FB4(0);
+    D_801CCF78->unk12 = 0;
+    func_801AD8C4();
+    // The match needs word for unk84 here, so its rows are indexed by hand.
+    word = D_801CCF6C->unk84[0];
+    unkD8 = D_801CCF6C->unkD8;
+    unk120 = D_801CCF6C->unk120;
+    for (i = 0; i < D_800EF2D0_COUNT; i++) {
+        slot = &D_800EF2D0[i];
+        D_801CCF6C->unk60[i] = slot;
+        // Each pair of halfwords is copied as one word.
+        dst = &word[i * 2];
+        dst[0] = *(s32 *)&slot->pos.vx;
+        dst[1] = *(s32 *)&slot->pos.vz;
+        dst = unk120[i];
+        dst[0] = *(s32 *)&slot->unk094;
+        dst[1] = *(s32 *)&slot->unk098;
+        dst = unkD8[i];
+        dst[0] = *(s32 *)&slot->unkC;
+        dst[1] = *(s32 *)&slot->unk10;
+    }
+    D_801CCF78->unk0 = D_801CCF64->unk94;
+}
 
 void func_801AD690(void) {
     D_801CCF74->unk0 = 1;
