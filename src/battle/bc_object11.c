@@ -1,4 +1,5 @@
 #include "common.h"
+#include "psxsdk/inline_c.h"
 #include "battle.h"
 #include "effect.h"
 #include "character.h"
@@ -194,6 +195,81 @@ typedef struct {
 extern SVECTOR D_800E3EA4[FUNC_800BC060_POINT_COUNT];
 extern MATRIX D_800E3EF4;
 
+// The two GTE flags of a point that reject its polygon.
+#define FUNC_800BB3F8_POINT_FLAG_UNK20000 0x20000
+#define FUNC_800BB3F8_POINT_FLAG_UNK40000 0x40000
+#define FUNC_800BB3F8_POINT_FLAGS (FUNC_800BB3F8_POINT_FLAG_UNK20000 | FUNC_800BB3F8_POINT_FLAG_UNK40000)
+#define FUNC_800BB3F8_CODE_FT3 0x24000000
+#define FUNC_800BB3F8_CODE_SEMI 0x02000000
+#define FUNC_800BB3F8_CODE_QUAD 0x08000000
+#define FUNC_800BB3F8_SEMI_CLUT 0x3BC00000
+#define FUNC_800BB3F8_SEMI_TPAGE 0x200000
+
+typedef union {
+    u32 word;
+    s16 x;
+} func_800BB3F8_corner;
+
+// The polygons of a mesh, by kind: textured triangles and quads, then the same with a colour each.
+typedef struct {
+    /** 0x00 */ u16 index[3]; // the top four bits of the first move the polygon in the ordering table
+    /** 0x06 */ u16 uv2;
+    /** 0x08 */ u32 uv0;
+    /** 0x0C */ u32 uv1;
+} func_800BB3F8_tri;
+
+typedef struct {
+    /** 0x00 */ u16 index[4];
+    /** 0x08 */ u32 uv0;
+    /** 0x0C */ u32 uv1;
+    /** 0x10 */ u16 uv2;
+    /** 0x12 */ u16 uv3;
+} func_800BB3F8_quad;
+
+typedef struct {
+    /** 0x00 */ u16 index[3];
+    /** 0x06 */ u16 uv2;
+    /** 0x08 */ u32 uv0;
+    /** 0x0C */ u32 uv1;
+    /** 0x10 */ u32 color;
+} func_800BB3F8_colorTri;
+
+typedef struct {
+    /** 0x00 */ u16 index[4];
+    /** 0x08 */ u32 uv0;
+    /** 0x0C */ u32 uv1;
+    /** 0x10 */ u16 uv2;
+    /** 0x12 */ u16 uv3;
+    /** 0x14 */ u32 color;
+} func_800BB3F8_colorQuad;
+
+typedef struct {
+    /** 0x0 */ u32 xy;
+    /** 0x4 */ union {
+        u32 word;
+        u16 half;
+    } uv;
+} func_800BB3F8_vertex;
+
+// A POLY_FT4 written a word at a time. A POLY_FT3 is the same without the last corner.
+typedef struct {
+    /** 0x00 */ u32 tag;
+    /** 0x04 */ u32 color;
+    /** 0x08 */ func_800BB3F8_vertex corner[4];
+} func_800BB3F8_packet;
+
+// Two POLY_FT3 in one packet: the semi-transparent one, then the plain one over it.
+typedef struct {
+    /** 0x00 */ u32 tag;
+    /** 0x04 */ u32 color0;
+    /** 0x08 */ func_800BB3F8_vertex corner0[3];
+    /** 0x20 */ u32 color1;
+    /** 0x24 */ func_800BB3F8_vertex corner1[3];
+} func_800BB3F8_doubleTri;
+
+// The original writes this address out, and nothing else names it.
+#define FUNC_800BB3F8_DRAWN (*PSX_RAM(s32, 0x800FA5EC))
+
 void func_800BAEE8(void) {
     s32 i;
     func_800BAEE8_entry *p = D_800F1468;
@@ -262,9 +338,15 @@ void func_800BB0DC(RECT *arg0, u16 *arg1) {
     }
 }
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object11", func_800BB140);
+void func_800BB140(SVECTOR *arg0, s16 arg1, s16 arg2) {
+    func_800BAEE8_entry *p = &D_800F1468[D_800F1668++];
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object11", func_800BB180);
+    if (D_800F1668 < FUNC_800BAEE8_ENTRY_COUNT) {
+        p->unk0 = 3;
+        p->unk4 = *(RECT *)arg0;
+        p->unkC.word = (arg2 << 16) | arg1;
+    }
+}
 
 s32 func_800BB1B4(struct EffectMesh *arg0, func_800BB1B4_arg1 *arg1, u32 *arg2, s32 arg3, s32 arg4) {
     u32 *offsets;
@@ -304,13 +386,348 @@ s32 func_800BB1B4(struct EffectMesh *arg0, func_800BB1B4_arg1 *arg1, u32 *arg2, 
     return result;
 }
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object11", func_800BB368);
+#ifdef NON_MATCHING
+// Handwritten in the original, with an add that traps on overflow.
+void func_800BB368(s16 **arg0, func_800BB368_out **arg1) {
+    SVECTOR vertex;
+    s16 *stream;
+    func_800BB368_out *out;
+    s32 count;
+    s32 z;
+    s32 flag;
+    s32 i;
 
+    stream = *arg0;
+    out = *arg1;
+    count = *stream++;
+    if (count == 0) {
+        return; // the original leaves the stream on the count here
+    }
+    vertex.vx = stream[0];
+    vertex.vy = stream[1];
+    vertex.vz = stream[2];
+    vertex.pad = 0;
+    for (i = 0; i < count; i++) {
+        gte_ldv0(&vertex);
+        gte_rtps();
+        // The next vertex is read before this point is stored, and after the last one too.
+        stream += 3;
+        vertex.vx = stream[0];
+        vertex.vy = stream[1];
+        vertex.vz = stream[2];
+        gte_stsxy(&out->unk0);
+        gte_stsz(&z);
+        gte_stflg(&flag);
+        out->unk4 = (z & 0xFFFF) | (flag & ~0xFFFF);
+        out++;
+    }
+    *arg0 = stream;
+    *arg1 = out;
+}
+#else
+INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object11", func_800BB368);
+#endif
+
+#ifdef NON_MATCHING
+// The original is handwritten. It takes its arguments in the registers its caller keeps them in, and
+// skips the caller's polygon by jumping through $at, where this returns 1. It also compares the
+// y halves, but masks them to 0 first, so only x counts.
+static s32 func_800BBBF8(void *prim, void *end, s16 minX, s16 maxX, func_800BB3F8_corner *corners) {
+    if (prim >= end) {
+        return 1;
+    }
+    if (corners[0].x < minX && corners[1].x < minX && corners[2].x < minX) {
+        return 1;
+    }
+    return corners[0].x > maxX && corners[1].x > maxX && corners[2].x > maxX;
+}
+
+// The same for the four corners of a quad.
+static s32 func_800BBD00(void *prim, void *end, s16 minX, s16 maxX, func_800BB3F8_corner *corners) {
+    if (prim >= end) {
+        return 1;
+    }
+    if (corners[0].x < minX && corners[1].x < minX && corners[2].x < minX && corners[3].x < minX) {
+        return 1;
+    }
+    return corners[0].x > maxX && corners[1].x > maxX && corners[2].x > maxX && corners[3].x > maxX;
+}
+
+// Handwritten in the original, with adds that trap on overflow.
+s32 func_800BB3F8(func_800BB1B4_arg1 *arg0, u32 *arg1, s32 arg2, s32 arg3) {
+    func_800BB368_out *points;
+    func_800BB368_out *point0;
+    func_800BB368_out *point1;
+    func_800BB368_out *point2;
+    func_800BB368_out *point3;
+    func_800BB3F8_corner corners[4];
+    func_800BB3F8_tri *tri;
+    func_800BB3F8_quad *quad;
+    func_800BB3F8_colorTri *colorTri;
+    func_800BB3F8_colorQuad *colorQuad;
+    func_800BB3F8_doubleTri *doubleTri;
+    func_800BB3F8_packet *packet;
+    func_800BB3F8_packet *second;
+    u8 *prim;
+    u8 *end;
+    u32 *ot;
+    u32 color;
+    u32 semiColor;
+    u32 code;
+    u32 next;
+    s32 fade;
+    s32 value;
+    s32 depth;
+    s32 shift;
+    s32 drawn;
+    s32 count;
+    s16 minX;
+    s16 maxX;
+    s32 i;
+
+    // The addresses are words here, as func_800BB1B4 passes them.
+    prim = (u8 *)arg3;
+    end = (u8 *)arg0->unk10 - 160;
+    points = arg0->unk04;
+    minX = arg0->unk14;
+    maxX = arg0->unk14 + arg0->unk18;
+    shift = arg2 - 2;
+    color = arg0->unk1C.word | FUNC_800BB3F8_CODE_FT3;
+    semiColor = (*(u32 *)&arg0->unk28 & 0xFFFFFF) | FUNC_800BB3F8_CODE_FT3 | FUNC_800BB3F8_CODE_SEMI;
+    drawn = FUNC_800BB3F8_DRAWN;
+
+    tri = (func_800BB3F8_tri *)arg0->unk00;
+    count = arg0->unk08;
+    for (i = 0; i < count; i++, tri++) {
+        point0 = &points[tri->index[0] & 0xFFF];
+        point1 = &points[tri->index[1]];
+        point2 = &points[tri->index[2]];
+        if ((point0->unk4 | point1->unk4 | point2->unk4) & FUNC_800BB3F8_POINT_FLAGS) {
+            continue;
+        }
+        corners[0].word = point0->unk4 & 0xFFFF;
+        corners[1].word = point1->unk4 & 0xFFFF;
+        corners[2].word = point2->unk4 & 0xFFFF;
+        gte_ldsz3(corners[0].word, corners[1].word, corners[2].word);
+        gte_avsz3();
+        gte_stotz(&depth);
+        ot = &arg1[(depth >> shift) + (tri->index[0] >> 12) - 8];
+        corners[0].word = point0->unk0;
+        corners[1].word = point1->unk0;
+        corners[2].word = point2->unk0;
+        gte_ldsxy3(corners[0].word, corners[1].word, corners[2].word);
+        gte_nclip();
+        gte_stopz(&value);
+        if (value <= 0 || func_800BBBF8(prim, end, minX, maxX, corners)) {
+            continue;
+        }
+        if ((color & FUNC_800BB3F8_CODE_SEMI) && (semiColor & 0xFFFF) && !(tri->uv1 >> 25)) {
+            doubleTri = (func_800BB3F8_doubleTri *)prim;
+            doubleTri->color0 = semiColor;
+            doubleTri->corner0[0].xy = corners[0].word;
+            doubleTri->corner0[1].xy = corners[1].word;
+            doubleTri->corner0[2].xy = corners[2].word;
+            doubleTri->corner0[0].uv.word = (tri->uv0 & 0xFFFF) | FUNC_800BB3F8_SEMI_CLUT;
+            doubleTri->corner0[1].uv.word = tri->uv1 + FUNC_800BB3F8_SEMI_TPAGE;
+            doubleTri->corner0[2].uv.half = tri->uv2;
+            doubleTri->color1 = color;
+            doubleTri->corner1[0].xy = corners[0].word;
+            doubleTri->corner1[1].xy = corners[1].word;
+            doubleTri->corner1[2].xy = corners[2].word;
+            doubleTri->corner1[0].uv.word = tri->uv0;
+            doubleTri->corner1[1].uv.word = tri->uv1;
+            doubleTri->corner1[2].uv.half = tri->uv2;
+            doubleTri->tag = (*ot & 0xFFFFFF) | 14 << 24;
+            *ot = (u32)prim & 0xFFFFFF;
+            prim += sizeof(func_800BB3F8_doubleTri);
+            // The original's jump past the plain triangle has that path's first store in its delay
+            // slot, so it also leaves this word in the space after the packet.
+            ((func_800BB3F8_packet *)prim)->corner[0].xy = *ot;
+        } else {
+            packet = (func_800BB3F8_packet *)prim;
+            code = color;
+            if (tri->uv1 >> 25) {
+                code |= FUNC_800BB3F8_CODE_SEMI;
+            }
+            packet->color = code;
+            packet->corner[0].xy = corners[0].word;
+            packet->corner[1].xy = corners[1].word;
+            packet->corner[2].xy = corners[2].word;
+            packet->corner[0].uv.word = tri->uv0;
+            packet->corner[1].uv.word = tri->uv1;
+            packet->corner[2].uv.half = tri->uv2;
+            packet->tag = (*ot & 0xFFFFFF) | 7 << 24;
+            *ot = (u32)prim & 0xFFFFFF;
+            prim += sizeof(POLY_FT3);
+        }
+        drawn++;
+    }
+
+    color += FUNC_800BB3F8_CODE_QUAD;
+    semiColor += FUNC_800BB3F8_CODE_QUAD;
+    quad = (func_800BB3F8_quad *)tri;
+    count = arg0->unk0A;
+    for (i = 0; i < count; i++, quad++) {
+        point0 = &points[quad->index[0] & 0xFFF];
+        point1 = &points[quad->index[1]];
+        point2 = &points[quad->index[2]];
+        point3 = &points[quad->index[3]];
+        if ((point0->unk4 | point1->unk4 | point2->unk4 | point3->unk4) & FUNC_800BB3F8_POINT_FLAGS) {
+            continue;
+        }
+        depth = ((point0->unk4 & 0xFFFF) + (point1->unk4 & 0xFFFF) + (point2->unk4 & 0xFFFF) + (point3->unk4 & 0xFFFF)) >> 4;
+        ot = &arg1[(depth >> shift) + (quad->index[0] >> 12) - 8];
+        corners[0].word = point0->unk0;
+        corners[1].word = point1->unk0;
+        corners[2].word = point2->unk0;
+        corners[3].word = point3->unk0;
+        gte_ldsxy3(corners[0].word, corners[1].word, corners[2].word);
+        gte_nclip();
+        gte_stopz(&value);
+        if (value < 0 || func_800BBD00(prim, end, minX, maxX, corners)) {
+            continue;
+        }
+        packet = (func_800BB3F8_packet *)prim;
+        prim += sizeof(func_800BB3F8_packet);
+        next = *ot;
+        *ot = (u32)packet & 0xFFFFFF;
+        if ((color & FUNC_800BB3F8_CODE_SEMI) && (semiColor & 0xFFFF) && !(quad->uv1 >> 25)) {
+            packet->color = semiColor;
+            packet->corner[0].xy = corners[0].word;
+            packet->corner[1].xy = corners[1].word;
+            packet->corner[2].xy = corners[2].word;
+            packet->corner[3].xy = corners[3].word;
+            packet->corner[0].uv.word = (quad->uv0 & 0xFFFF) | FUNC_800BB3F8_SEMI_CLUT;
+            packet->corner[1].uv.word = quad->uv1 + FUNC_800BB3F8_SEMI_TPAGE;
+            packet->corner[2].uv.half = quad->uv2;
+            packet->corner[3].uv.half = quad->uv3;
+            second = (func_800BB3F8_packet *)prim;
+            prim += sizeof(func_800BB3F8_packet);
+            packet->tag = ((u32)second & 0xFFFFFF) | 9 << 24;
+            ((func_800BB3F8_packet *)prim)->corner[0].xy = next; // as after two triangles
+            packet = second;
+            code = color;
+        } else {
+            code = color;
+            if (quad->uv1 >> 25) {
+                code |= FUNC_800BB3F8_CODE_SEMI;
+            }
+        }
+        packet->tag = (next & 0xFFFFFF) | 9 << 24;
+        packet->color = code;
+        packet->corner[0].xy = corners[0].word;
+        packet->corner[1].xy = corners[1].word;
+        packet->corner[2].xy = corners[2].word;
+        packet->corner[3].xy = corners[3].word;
+        packet->corner[0].uv.word = quad->uv0;
+        packet->corner[1].uv.word = quad->uv1;
+        packet->corner[2].uv.half = quad->uv2;
+        packet->corner[3].uv.half = quad->uv3;
+        drawn += 2;
+    }
+
+    fade = arg0->unk24;
+    colorTri = (func_800BB3F8_colorTri *)quad;
+    count = arg0->unk0C;
+    for (i = 0; i < count; i++, colorTri++) {
+        point0 = &points[colorTri->index[0]];
+        point1 = &points[colorTri->index[1]];
+        point2 = &points[colorTri->index[2]];
+        if ((point0->unk4 | point1->unk4 | point2->unk4) & FUNC_800BB3F8_POINT_FLAGS) {
+            continue;
+        }
+        corners[0].word = point0->unk4 & 0xFFFF;
+        corners[1].word = point1->unk4 & 0xFFFF;
+        corners[2].word = point2->unk4 & 0xFFFF;
+        gte_ldsz3(corners[0].word, corners[1].word, corners[2].word);
+        gte_avsz3();
+        gte_stotz(&depth);
+        ot = &arg1[(u32)depth >> shift];
+        corners[0].word = point0->unk0;
+        corners[1].word = point1->unk0;
+        corners[2].word = point2->unk0;
+        gte_ldsxy3(corners[0].word, corners[1].word, corners[2].word);
+        gte_nclip();
+        gte_stopz(&value);
+        if (value <= 0 || func_800BBBF8(prim, end, minX, maxX, corners)) {
+            continue;
+        }
+        packet = (func_800BB3F8_packet *)prim;
+        packet->color = colorTri->color;
+        if (fade != 0) {
+            gte_ldrgb(&colorTri->color);
+            gte_lddp(fade);
+            gte_dpcs();
+            gte_strgb(&packet->color);
+        }
+        packet->corner[0].xy = corners[0].word;
+        packet->corner[1].xy = corners[1].word;
+        packet->corner[2].xy = corners[2].word;
+        packet->corner[0].uv.word = colorTri->uv0;
+        packet->corner[1].uv.word = colorTri->uv1;
+        packet->corner[2].uv.half = colorTri->uv2;
+        packet->tag = (*ot & 0xFFFFFF) | 7 << 24;
+        *ot = (u32)prim & 0xFFFFFF;
+        prim += sizeof(POLY_FT3);
+        drawn += 2;
+    }
+
+    // The original adds the quads' code bit to the fade too, as to the colours above, so the test
+    // below is always true.
+    fade += FUNC_800BB3F8_CODE_QUAD;
+    colorQuad = (func_800BB3F8_colorQuad *)colorTri;
+    count = arg0->unk0E;
+    for (i = 0; i < count; i++, colorQuad++) {
+        point0 = &points[colorQuad->index[0]];
+        point1 = &points[colorQuad->index[1]];
+        point2 = &points[colorQuad->index[2]];
+        point3 = &points[colorQuad->index[3]];
+        if ((point0->unk4 | point1->unk4 | point2->unk4 | point3->unk4) & FUNC_800BB3F8_POINT_FLAGS) {
+            continue;
+        }
+        depth = ((point0->unk4 & 0xFFFF) + (point1->unk4 & 0xFFFF) + (point2->unk4 & 0xFFFF) + (point3->unk4 & 0xFFFF)) >> 4;
+        ot = &arg1[depth >> shift];
+        corners[0].word = point0->unk0;
+        corners[1].word = point1->unk0;
+        corners[2].word = point2->unk0;
+        corners[3].word = point3->unk0;
+        gte_ldsxy3(corners[0].word, corners[1].word, corners[2].word);
+        gte_nclip();
+        gte_stopz(&value);
+        if (value < 0 || func_800BBD00(prim, end, minX, maxX, corners)) {
+            continue;
+        }
+        packet = (func_800BB3F8_packet *)prim;
+        packet->color = colorQuad->color;
+        if (fade != 0) {
+            gte_ldrgb(&colorQuad->color);
+            gte_lddp(fade);
+            gte_dpcs();
+            gte_strgb(&packet->color);
+        }
+        packet->corner[0].xy = corners[0].word;
+        packet->corner[1].xy = corners[1].word;
+        packet->corner[2].xy = corners[2].word;
+        packet->corner[3].xy = corners[3].word;
+        packet->corner[0].uv.word = colorQuad->uv0;
+        packet->corner[1].uv.word = colorQuad->uv1;
+        packet->corner[2].uv.half = colorQuad->uv2;
+        packet->corner[3].uv.half = colorQuad->uv3;
+        packet->tag = (*ot & 0xFFFFFF) | 9 << 24;
+        *ot = (u32)prim & 0xFFFFFF;
+        prim += sizeof(func_800BB3F8_packet);
+        drawn++;
+    }
+    FUNC_800BB3F8_DRAWN = drawn;
+    return (s32)prim;
+}
+#else
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object11", func_800BB3F8);
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object11", func_800BBBF8);
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object11", func_800BBD00);
+#endif
 
 void func_800BBE48(BattleEffectSlot *arg0) {
     func_800BBE48_scratch *b = func_800B3698(sizeof(func_800BBE48_scratch));
