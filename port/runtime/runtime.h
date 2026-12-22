@@ -41,7 +41,7 @@ extern const uint32_t psx_linkinfo_id;
 /* The scratchpad address the game keeps in $gp (port_common.h's GP_ macros). */
 extern uint32_t port_gp;
 
-#define PSX_SLOT_COUNT 6
+#define PSX_SLOT_COUNT 7
 extern uint16_t psx_ovl_resident[PSX_SLOT_COUNT];
 
 /* --- messages ------------------------------------------------------------------------------------ */
@@ -129,6 +129,33 @@ void port_scenario_write_pokes(const char *path);
  * (port_scenario_frame, port_mem.h). The program ends after the last one. Frames must rise;
  * returns -1 when they don't or there are too many. */
 int port_scenario_ram_at(unsigned int frame, const char *path);
+
+/* --- the SPU (port/sdk/spu.c) --------------------------------------------------------------------- */
+
+/* Reset the emulated SPU and have it follow the sound driver's timer. Before the game starts. */
+void port_spu_start(void);
+/* Where the game reads and writes the SPU register at that offset from 0x1F801C00. */
+void *port_spu_reg(unsigned int offset);
+
+/* --- the sound in a WAV file (wav.c) -------------------------------------------------------------- */
+
+/* Write what port_wav_write is given to a new file from now on. */
+void port_wav_open(const char *path);
+/* 44.1 kHz stereo, into the file if there is one. */
+void port_wav_write(const int16_t *samples, unsigned int frames);
+
+/* --- scripted runs (script.c) --------------------------------------------------------------------- */
+
+/* Take one of the script's options, with the word after it when there is one (kept, not copied).
+ * Returns how many words it used, 0 when it isn't one of them, or -1 when its value is wrong. */
+int port_script_option(const char *name, const char *value);
+/* Read a file with one option on each line. Stops the program when it can't. */
+void port_script_load(const char *path);
+/* Whether there is anything to do at a vblank: an option above, or a fixture. */
+int port_script_active(void);
+/* What to do at each vblank: the platform calls it after the frame is shown and before the pads are
+ * read (Psyz_SetVSyncCb). */
+void port_script_vsync(void);
 
 /* --- calls to functions the program doesn't have (stubs.s, port/tools/gen_stubs.py) ------------- */
 
