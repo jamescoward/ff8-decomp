@@ -981,11 +981,11 @@ static void func_800A1678(s32 col, s32 mode) {
     gte_SetRotMatrix(&D_800C9838);
     gte_SetTransVector(D_800C9838.t);
 
-    d = COL_DELTA_FROM(D_800D2284, col);
+    d = COL_DELTA_FROM(PSX_NULLABLE(D_800D2284), col);
     d = WRAP_COL(d, tz) << CELL_UNITS_SHIFT;
     f.delta.vx = d;
     f.delta.vy = 0;
-    w = D_800D2284->id;
+    w = PSX_NULLABLE(D_800D2284)->id;
     d = w / WORLD_GRID_W - col / WORLD_GRID_W;
     nz = 0 - WRAP_ROW(d, tz);
     f.delta.vz = nz << CELL_UNITS_SHIFT;
@@ -1013,11 +1013,11 @@ static void func_800A1678(s32 col, s32 mode) {
                 gte_ldv3c(f.probe);
                 gte_rtpt();
                 if (batch != 0) {
-                    d = COL_DELTA_FROM(node->next, col);
+                    d = COL_DELTA_FROM(PSX_NULLABLE(node->next), col);
                     d = WRAP_COL(d, tz) << CELL_UNITS_SHIFT;
                     f.delta.vx = d;
                     f.delta.vy = 0;
-                    w = node->next->id;
+                    w = PSX_NULLABLE(node->next)->id;
                     d = w / WORLD_GRID_W - col / WORLD_GRID_W;
                     nz = 0 - WRAP_ROW(d, tz);
                     f.delta.vz = nz << CELL_UNITS_SHIFT;
