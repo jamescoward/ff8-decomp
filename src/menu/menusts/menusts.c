@@ -18,6 +18,7 @@
 #include "ui/font.h"
 #include "game.h"
 #include "ui/text.h"
+#include "ui/window.h"
 #include "battle_results/number.h"
 #include "psxsdk/libetc.h"
 
@@ -41,6 +42,8 @@
 #define FUNC_801E6EA0_VALUE_X 54
 #define FUNC_801E6EA0_VALUE_Y 4
 #define FUNC_801E6EA0_PERCENT_X 24
+#define FUNC_801E7D04_ROW_COUNT 10
+#define FUNC_801E7D04_BUTTON_COUNT 5
 #define FUNC_801E81B8_LINE_COLOR 0x402C2CFF // LINE_F2 code and colour in one word
 #define FUNC_801E81B8_ROW_COUNT 8
 #define SELPHIE_LIMIT_COUNT 6
@@ -907,7 +910,100 @@ INCLUDE_ASM("asm/ovl/menusts/nonmatchings/menusts", func_801E7690);
 
 INCLUDE_ASM("asm/ovl/menusts/nonmatchings/menusts", func_801E7B20);
 
-INCLUDE_ASM("asm/ovl/menusts/nonmatchings/menusts", func_801E7D04);
+void *func_801E7D04(s32 arg0, void *arg1, void *arg2, s32 arg3, s32 arg4, s32 arg5) {
+    RECT rect;
+    MenuDisplayConfig *cfg = &g_menuDisplayCfg;
+    s32 color = DIALOG_COLOR_WHITE;
+    s32 tint = g_menuTint[MENU_TINT_NORMAL];
+    s32 known = g_gameState.mainData.limitBreaks.zellLimits;
+    s32 rowY;
+    s32 x;
+    s32 y;
+    s32 i;
+    s32 j;
+    s32 first;
+    s32 second;
+    s32 button;
+    s32 bits;
+    s32 mask;
+    u16 *buttons;
+    u8 *text;
+
+    arg3 += 24;
+    arg4 += 56;
+    if (func_801F79F8(SEALED_LIMIT_BREAK) != 0) {
+        color = DIALOG_COLOR_GRAY;
+    }
+    for (i = 0, rowY = 26; i < FUNC_801E7D04_ROW_COUNT; i++) {
+        // Testing 1 << i without the variable compiles to a shift of the flags and doesn't match.
+        mask = 1 << i;
+        if (known & mask) {
+            x = arg3 + 25;
+            y = arg4 + rowY;
+            arg2 = func_801F0FEC(arg1, arg2, x, y, getDuelName(i), color);
+            buttons = g_kernel.duel[i].buttons;
+            x = arg3 + 148;
+            for (j = 0; j < FUNC_801E7D04_BUTTON_COUNT; j++) {
+                button = *buttons++;
+                if (button == DUEL_BUTTON_UNK_FFFF) {
+                    break;
+                }
+                if (button & DUEL_BUTTON_FLAG_800) {
+                    bits = button & 0xF0FF;
+                    first = findNthSetBit(bits, 0);
+                    second = findNthSetBit(bits, 1);
+                    arg2 = drawIcon(arg1, arg2, first + ICON_BUTTON_L2, x - 8, y, tint);
+                    arg2 = drawIcon(arg1, arg2, second + ICON_BUTTON_L2, x + 8, y, tint);
+                } else {
+                    arg2 = drawIcon(arg1, arg2, findNthSetBit(button & 0xF0FF, 0) + ICON_BUTTON_L2, x, y, tint);
+                }
+                if (j > 0) {
+                    arg2 = drawIcon(arg1, arg2, ICON_DOT, x - 16, y, tint);
+                }
+                x += 40;
+            }
+            rowY += 13;
+        }
+    }
+    color = DIALOG_COLOR_WHITE;
+    arg2 = drawIcon(arg1, arg2, ICON_SPECIAL, arg3, arg4 + 17, tint);
+    rect.x = arg3;
+    rect.y = arg4;
+    rect.w = 192;
+    rect.h = 18;
+    arg2 = func_8002B898(arg1, arg2, &rect, tint);
+    rect.x = arg3 + 192;
+    rect.w = 70;
+    arg2 = func_8002B898(arg1, arg2, &rect, tint);
+    rect.x = arg3 + 262;
+    rect.w = 74;
+    arg2 = func_8002B898(arg1, arg2, &rect, tint);
+    rect.x = arg3;
+    rect.y = arg4 + 17;
+    rect.w = 336;
+    rect.h = 143;
+    arg2 = func_8002B898(arg1, arg2, &rect, tint);
+    x = arg3 + 24;
+    y = arg4 + 4;
+    arg2 = func_801F0FEC(arg1, arg2, x, y, func_801E58D0(9), color);
+    text = func_801E58D0(10);
+    x = func_801E7644(arg3 + 192, 70, text);
+    color = DIALOG_COLOR_GRAY;
+    if (g_gameState.mainData.fieldD20 & FIELD_D20_FLAG_2) {
+        color = DIALOG_COLOR_WHITE;
+    }
+    arg2 = func_801F0FEC(arg1, arg2, x, y, text, color);
+    color = color == DIALOG_COLOR_WHITE ? DIALOG_COLOR_GRAY : DIALOG_COLOR_WHITE;
+    x = func_801E7644(arg3 + 262, 74, text);
+    arg2 = func_801F0FEC(arg1, arg2, x, y, func_801E58D0(11), color);
+    cfg->iconType = ICON_NONE;
+    cfg->iconSubType = 0;
+    cfg->windowBackgroundRect.x = arg3;
+    cfg->windowBackgroundRect.y = arg4;
+    cfg->windowBackgroundRect.w = 336;
+    cfg->windowBackgroundRect.h = 160;
+    return arg2;
+}
 
 static void *func_801E811C(void *arg0, void *arg1, s32 arg2, s32 arg3) {
     MenuDisplayConfig *cfg = &g_menuDisplayCfg;
