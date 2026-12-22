@@ -116,6 +116,7 @@ Adapted from ff9-decomp's tools/equiv.py (CC0).
 import argparse
 import bisect
 import hashlib
+import multiprocessing
 import os
 import re
 import struct
@@ -127,7 +128,6 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 import cc_check  # noqa: E402
 import common  # noqa: E402
-import multiprocessing
 
 ROOT = common.ROOT
 DRAFT_BASE = 0x80600000  # outside RAM, but in the same 256 MB jal region
