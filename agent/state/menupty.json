@@ -252,13 +252,22 @@
   "updated": "2026-12-22"
  },
  "asm/ovl/menupty/nonmatchings/menupty/func_801E7B9C": {
-  "attempts": 1,
+  "attempts": 2,
+  "hint_rounds": [
+   {
+    "best_after": null,
+    "best_before": null,
+    "date": "2026-12-22",
+    "status": "nonmatching"
+   }
+  ],
   "model": "opus",
   "notes": [
    "for a person: blocked in round 2: The guarded NON_MATCHING block is complete, but equiv.py still exits 1 as weak, and only a config/ change can clear that. It needs a plain weak-evidence line in config/portability/equiv.txt, which the orchestrator may add (proposed text in notes). Separately, a real match needs a person to split menupty.c in config/ff8.yaml, somewhere after func_801E5F94 and at or before func_801E7B9C: the two jump tables sit at 4 mod 8 and 0 mod 8, which one object can't produce.",
-   "Unblocked: its weak equiv.py evidence is now in the baseline; a real match still needs a config split for the jump table."
+   "Unblocked: its weak equiv.py evidence is now in the baseline; a real match still needs a config split for the jump table.",
+   "Per-frame input and state handler for the party menu screen, switching on the halfword at 0x10 of its work struct (states 0 to 23). It moves the cursors, swaps party members between slots, shows a confirmation prompt for some swaps, refuses to leave with an empty active slot or when every active member is knocked out, opens and closes a view of the selected member, and applies the party and recalculates stats on exit."
   ],
-  "status": "stuck",
+  "status": "nonmatching",
   "updated": "2026-12-22"
  },
  "asm/ovl/menupty/nonmatchings/menupty/func_801E88B4": {
