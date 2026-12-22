@@ -60,7 +60,9 @@ The share of its instructions counts the ones that can be reached.
 
 A handwritten callee that can jump back into the middle of its caller through $at instead of
 returning isn't a call a C compiler could make, so it isn't compared as one: both versions run
-their own copy, the C's being a function of the same name that returns what to do.
+their own copy, the C's being a function of the same name that returns what to do. On its own such a
+callee has nothing to agree on, so it is listed as `part` of the functions that call it, and checked
+only by them. A callee like this that no checked function calls is still compared, and differs.
 
 What it still can't see:
   - a path behind a specific value that isn't a global compared with a constant (see above): a
@@ -145,6 +147,7 @@ BATTLE_GP = 0x1F800390
 MAX_STEPS = 400000
 MASK = 0xFFFFFFFF
 LEFTOVER = "leftover"
+PART = -1  # check()'s trial counts for a function that is only checked as part of its callers
 # What a clean result has to rest on (see "Evidence" in the docstring).
 MIN_RAN = 50
 ENDLESS_CALLS = 100
@@ -920,6 +923,18 @@ def at_callees(images, lo, hi, starts):
     return sorted(out)
 
 
+def inline_callers(src, func, oaddr, images, index, starts):
+    """The NON_MATCHING functions of the same file whose check runs func as part of them."""
+    out = []
+    for path, name in nonmatching_functions():
+        if path == src and name != func and name in index:
+            lo = index[name][0]
+            hi = next((s for s in starts if s > lo), lo + index[name][1])
+            if any(start == oaddr for start, _ in at_callees(images, lo, hi, starts)):
+                out.append(name)
+    return out
+
+
 def reachable(images, lo, hi):
     """The addresses of the function's instructions that can run, and whether it can return: whether
     a jump through a register (`jr`) or out of the function is one of them."""
@@ -1081,6 +1096,10 @@ def check(src, func, binary, trials, verbose, seed=0, opts=None):
     oaddr, osize = index[func]
     # nm sizes can stop short of a function's switch cases; run up to the next function instead
     osize = max(osize, min((v for v, _ in index.values() if v > oaddr), default=oaddr + osize) - oaddr)
+
+    callers = inline_callers(src, func, oaddr, images, index, sorted(set(syms.values())))
+    if callers:
+        return PART, PART, "returns through $at, so it is checked as part of %s" % ", ".join(callers), []
 
     for reg in sorted(gte_ignore):
         problem = gte_ignore_problem(images, oaddr, osize, reg)
@@ -1345,7 +1364,9 @@ def main(argv=None):
                 msg += "\n    GTE data registers %s left out, as %s documents" % (
                     ",".join(str(r) for r in sorted(opts["gte-ignore"])),
                     os.path.relpath(common.baseline_path("equiv"), ROOT))
-        if not total:
+        if total == PART:
+            status = "part"
+        elif not total:
             status = "ERR"
         elif agree != total:
             status = "DIFF"
