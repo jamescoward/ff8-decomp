@@ -39,3 +39,4 @@ DECL world func_8009F6EC src/world/we_object2.c # target isn't set when D_800C4D
 
 DECL menuext func_801E61B4 src/menu/menuext/menuext.c # came in with upstream's decompilation of menuext, not looked into yet
 CALL menuext func_801E61B4 src/menu/menuext/menuext.c # output isn't set when unk45 is above 4, so the game uses a leftover $a1; giving it a value changes the code (docs/port-requests.md R15)
+CALL menupty func_80036C74 src/menu/menupty/menupty.c # reads $a0 and $a1 only through its unset first and second (see func_80036C74), and it takes no arguments, so passing any changes the code (docs/port-requests.md R15)
