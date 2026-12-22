@@ -1226,7 +1226,38 @@ s32 func_801E7A1C(func_801E8BF4_arg0 *a0) {
     return ret;
 }
 
-INCLUDE_ASM("asm/ovl/menupty/nonmatchings/menupty", func_801E7A6C);
+void func_801E7A6C(func_801E8BF4_arg0 *arg0) {
+    // The compiled code only matches with the chars pointer and with battleParty walked in both loops.
+    CharacterData *chars = g_gameState.chars;
+    u8 *battleParty = g_gameState.battleParty;
+    s32 i;
+    s32 count;
+    s32 member;
+    u8 temp;
+
+    chars[0].characterId = 0;
+    g_gameState.mainData.partyLockFlag |= PARTY_LOCK_LOCKED;
+    for (i = 0; i < PARTY_SLOT_COUNT; i++) {
+        *battleParty++ = PARTY_SLOT_EMPTY;
+        g_gameState.mainData.party.partyMembers[i] = PARTY_SLOT_EMPTY;
+    }
+    battleParty = g_gameState.battleParty;
+    count = 0;
+    for (i = 0; i < PARTY_SLOT_COUNT; i++) {
+        if ((func_801F0028() >> i) & 1) {
+            member = arg0->unk38[i];
+            if (member != INVALID_ID) {
+                chars[member].characterId = i + CHAR_LAGUNA;
+                g_gameState.mainData.party.partyMembers[count++] = member;
+                *battleParty++ = i + CHAR_LAGUNA;
+            }
+        }
+    }
+    temp = g_gameState.mainData.party.partyMembers[1];
+    g_gameState.mainData.party.partyMembers[1] = g_gameState.mainData.party.partyMembers[0];
+    g_gameState.mainData.party.partyMembers[0] = temp;
+    func_80036C74();
+}
 
 #ifdef NON_MATCHING
 void func_801E7B9C(func_801E8BF4_arg0 *arg0) {
