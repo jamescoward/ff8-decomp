@@ -724,6 +724,10 @@ s32 func_800BB3F8(func_800BB1B4_arg1 *arg0, u32 *arg1, s32 arg2, s32 arg3) {
 #else
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object11", func_800BB3F8);
 
+/**
+ * func_800BB3F8 keeps its saved registers just below its own stack pointer when it calls
+ * func_800BBBF8 and func_800BBD00, so C for those two must not use any stack.
+ */
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object11", func_800BBBF8);
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object11", func_800BBD00);
