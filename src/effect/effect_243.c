@@ -1272,7 +1272,15 @@ void func_801AAF54(void) {
     D_801CCF78->unk1C = 6;
 }
 
-INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801AAF80);
+void func_801AAF80(void) {
+    s32 mask = D_801CCF60->unk4A >> 9;
+    s32 value = D_801CCF78->unkDE;
+
+    // The match needs the result in a local; &= on the field gives other registers.
+    value &= ~mask;
+    D_801CCF78->unkDE = value;
+    D_801CCF7C++;
+}
 
 INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801AAFC0);
 
