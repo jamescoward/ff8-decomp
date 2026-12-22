@@ -140,6 +140,19 @@ void *port_spu_reg(unsigned int offset);
 /* Host only (port/runtime/host/wav.c): write the sound to a WAV file from now on (--wav). */
 void port_wav_open(const char *path);
 
+/* --- scripted runs (script.c) --------------------------------------------------------------------- */
+
+/* Take one of the script's options, with the word after it when there is one (kept, not copied).
+ * Returns how many words it used, 0 when it isn't one of them, or -1 when its value is wrong. */
+int port_script_option(const char *name, const char *value);
+/* Read a file with one option on each line. Stops the program when it can't. */
+void port_script_load(const char *path);
+/* Whether there is anything to do at a vblank: an option above, or a fixture. */
+int port_script_active(void);
+/* What to do at each vblank: the platform calls it after the frame is shown and before the pads are
+ * read (Psyz_SetVSyncCb). */
+void port_script_vsync(void);
+
 /* --- calls to functions the program doesn't have (stubs.s, port/tools/gen_stubs.py) ------------- */
 
 /* Set by the platform: 1 to log a missing function once and return 0 from it, instead of

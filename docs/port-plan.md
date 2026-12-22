@@ -286,8 +286,13 @@ on both sides, a connected pad): the field font's glyph table is two bytes short
 port read its last pair from elsewhere (patched in the port, R20 in `docs/port-requests.md`);
 a script word with no argument hands its handler a register's leftover on the PS1 and 0 in the
 port (R22); the field's DrawSync callback is code the split keeps as data (R21); and two
-functions copy a halfword of stack padding into each model (R15). The world map and the battle
-can't be compared until they run their frames.
+functions copy a halfword of stack padding into each model (R15).
+
+The world map is compared at the start of its frame 1, which covers its whole setup, and matches
+with every difference explained. That run found the world map's strip primitives outside
+`psx_ram`, where no ordering table could reach them (R28). Later frames wait for C for
+`func_800B8C70`. The battle's frames are counted from when its stage shows, and the port doesn't
+get there yet: it stops at the stage overlay's own code (R29).
 
 ### The nightly integration check
 
@@ -323,8 +328,9 @@ December 2026, the boot and the field fixtures run none, the world fixture 3 and
 A few things to expect when reading it. RAM in the emulator checks often differs a little,
 because code that isn't the original byte for byte takes a different time, and the game keeps
 clocks and counters. A function that uses its own file's data can't be swapped in on its own
-copy, so it is listed as left out and isn't covered by the emulator checks. The world and
-battle port comparisons say "not run" until those modes run their frames in the port.
+copy, so it is listed as left out and isn't covered by the emulator checks. The battle's port
+comparison says ERROR until the port reaches the frame it compares at (R29 in
+`docs/port-requests.md`).
 
 Every check reports only for now: the job passes whatever it finds. Each check has a
 `required` switch in `config/nightly.yaml`, off for all of them, and the file says what turning
@@ -360,6 +366,10 @@ Choose per subsystem between PSY-Z's code and ff9-3ds's, and write down why in e
 5. **Testing**: the Azahar harness (`ff9-3ds:tools/azahar.sh`), frame comparison between the
    host's software renderer and the 3DS (`ff9-3ds:tools/render_diff.py`), and later the
    hardware harness (`ff9-3ds:docs/hardware-harness.md`).
+
+   Built: `port/tools/azahar.py` runs a fixture in Azahar with no display and saves the frames the
+   program shows (`port/README.md`, "Running it in the emulator"). The field fixture runs its 300
+   vblanks there. The frame comparison and the hardware harness are still to do.
 
 Stereoscopic 3D, the dual-screen UI and touch come after the game runs at full speed. ff9-3ds's
 `docs/ui-design.md` and its GTE depth capture (`docs/design.md` section 4.3) are the reference

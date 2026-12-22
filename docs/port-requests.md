@@ -256,7 +256,10 @@ Task C8's RAM comparison found one more kind: `func_800A1CFC` (`src/field/fe_obj
 passes `func_800A736C` and `func_800A7224` its locals `v38` and `v30`, three halfwords each, and
 both copy four (`RenderSlotVec4`). The fourth is the padding after the local on the stack, which
 lands in each model's `unk1E` and the copies made from it. It was 0 on the PS1 in the run
-compared; the port copies whatever its own stack holds.
+compared; the port copies whatever its own stack holds. The world map does it twice:
+`func_8009C1A4` (`src/world/we_object1.c`) copies a `VECTOR` whose `pad` nothing set into
+`D_800C9748`, and `func_800B881C` (`src/world/we_object7.c`) copies a struct whose last byte
+nothing set into `D_800DC9B8` and `D_800DCAC8`.
 
 `func_800BD658` takes no arguments, so its callers can't pass the missing value either. The
 baseline lists it once for each file that calls it: `bc_object11.c` and `bc_object12.c`
@@ -485,3 +488,37 @@ can't find a real one. Two ways out, both for the owner of the nightly check to 
 battle's frames from when the stage shows (`mark: func_800BAEE8`, `frames: [25, 1025]`), and
 for the RAM check either compare the two halves of each double buffer crosswise or list
 `D_80106000`, `D_800F1BE8` and `D_800F606C` under `ignore`.
+
+## R28. Primitives in arrays the C defines
+
+`src/world/we_object4.c` defines the world map's strip primitives as `static` arrays (`D_800D3510`
+to `D_800D42D0`). The port puts what the C defines in its own data (R9), but primitives are linked
+by 24-bit offsets into `psx_ram`, so no link could reach these: the links between them, and from
+the ordering table to them, pointed at unrelated memory. Task C8's comparison of the world map
+showed the PS1 building 1,600 bytes of primitives that the port's `psx_ram` didn't have.
+`gen_link.py`'s report doesn't list them, since it only knows the global objects.
+
+The port needs any array of primitives, ordering tables or draw environments to be declared
+`extern` and named in the symbols file, or a macro in place of `static` that the port can
+redefine.
+
+Until then: `port/config/patches.txt` turns each `static` into `extern`. `port/config/psx_data.txt`
+can't move a static, since the compiler reaches it through its section.
+
+## R29. The battle stages' own code
+
+Each battle stage (`battle/stage/a0stg000.x` to `a0stg162.x`) is an overlay that loads at
+`0x8013E000`, with code at its start and its model and textures after that. The battle calls it
+at `func_8013E000` (R3, R24): with 0 and 1 while it loads, 2 to get the stage's object, and 3
+from `bc_object12.c`. No stage is in `config/ff8.yaml`, so none has C, and the port stops there:
+`port/scenarios/battle.txt`, which uses stage 6, says `the game called func_8013E000, which has
+no C yet`. With `--continue-missing` the battle runs on without a stage and never shows a frame.
+`agent/traces/host_battle.txt` doesn't show it, because `host_trace.py` leaves out a name that is
+in no binary, so the trace has looked finished.
+
+The code is small and mostly the same: 1,420 bytes in stage 6, in a handful of functions. With the
+addresses masked out, the 163 stages have 15 versions of it, and two versions cover 139 of them.
+
+The port needs the stages split as overlays, with C for their code, stage 6 first.
+
+Until then: the battle's RAM can't be compared.

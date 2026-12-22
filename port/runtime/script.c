@@ -1,0 +1,189 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+/*
+ * Scripted runs, for runs with nobody at the controls: what pad 1 holds from a vblank on, which
+ * frames to write, and when to stop. The host program takes them as options and the 3DS program
+ * from run.txt in its data folder (port/tools/azahar.py writes it), and both mean the same:
+ *
+ *   --pad VBLANK:BUTTONS   from that vblank on, hold BUTTONS on pad 1 instead of what the
+ *                          platform's input gives: libetc's PAD* bits, pressed = 1 (0x0800 Start,
+ *                          0x0040 Cross, 0 none), until the next --pad
+ *   --frame VBLANK:FILE    write the frame shown at that vblank to FILE, a binary PPM
+ *   --frames N             end the program, with status 0, at that vblank
+ *   --continue-missing     log a call to a function with no C and return 0 from it
+ *
+ * Vblanks count from the game's start, or from the scenario's when there is one.
+ */
+#include <stdio.h>
+#include <stdlib.h>
+
+#include <psyz/input.h>
+#include <psyz/video.h>
+
+#include "runtime.h"
+
+#define MAX_PAD_STEPS 64
+static struct {
+    unsigned int vblank, buttons;
+} pad_steps[MAX_PAD_STEPS];
+static int npad_steps, pad_step;
+static unsigned int vblanks, last_vblank;
+
+/* The frames to write, in vblank order. */
+#define MAX_FRAMES 64
+static struct {
+    unsigned int vblank;
+    const char *path;
+} frames[MAX_FRAMES];
+static int nframes, frame_step;
+
+static void write_frame(const char *path) {
+    int w, h;
+    unsigned char *rgb = Psyz_VideoAllocCapturedFrame(&w, &h);
+    FILE *f;
+    if (!rgb) {
+        port_log("frame: PSY-Z gave no frame for %s\n", path);
+        return;
+    }
+    f = fopen(path, "wb");
+    if (!f || fprintf(f, "P6\n%d %d\n255\n", w, h) < 0 || fwrite(rgb, 3, (size_t)w * h, f) != (size_t)w * h ||
+        fclose(f) != 0) {
+        port_fatal("can't write %s", path);
+    }
+    free(rgb);
+    port_log("frame: vblank %u (%dx%d) written to %s\n", vblanks, w, h, path);
+}
+
+/* The frames libpad leaves in the game's buffers: a digital pad in port 1 with these buttons held,
+ * and nothing in port 2 (0xFF, then what the buffer held, which is zeros). */
+static void hold_pad(unsigned int pressed) {
+    char frame[PSYZ_PAD_BUF_LEN] = {0};
+    frame[1] = 0x41;
+    frame[2] = (char)~(pressed >> 8);
+    frame[3] = (char)~(pressed & 0xFF);
+    Psyz_PadsSet(0, frame, sizeof frame);
+    frame[0] = (char)0xFF;
+    frame[1] = frame[2] = frame[3] = 0;
+    Psyz_PadsSet(1, frame, sizeof frame);
+}
+
+/* A run from a fixture has a digital pad with nothing pressed until --pad says otherwise, so it
+ * doesn't depend on what is plugged in. */
+static void script_pad(void) {
+    while (pad_step < npad_steps && pad_steps[pad_step].vblank <= vblanks) {
+        pad_step++;
+    }
+    if (pad_step != 0) {
+        hold_pad(pad_steps[pad_step - 1].buttons);
+    } else if (port_scenario.kind != PORT_SCENARIO_NONE) {
+        hold_pad(0);
+    }
+}
+
+int port_script_active(void) {
+    return npad_steps || nframes || last_vblank || port_scenario.kind != PORT_SCENARIO_NONE;
+}
+
+void port_script_vsync(void) {
+    if (port_scenario_waiting()) {
+        hold_pad(port_scenario_title_pad());
+        return;
+    }
+    vblanks++;
+    while (frame_step < nframes && frames[frame_step].vblank <= vblanks) {
+        write_frame(frames[frame_step++].path);
+    }
+    if (last_vblank && vblanks >= last_vblank) {
+        port_log("frames: stopping at vblank %u\n", vblanks);
+        plat_exit(0);
+    }
+    script_pad();
+}
+
+static int parse_frame(const char *arg) {
+    char *end;
+    unsigned long vblank = strtoul(arg, &end, 0);
+    if (end == arg || *end != ':' || !end[1] || nframes == MAX_FRAMES ||
+        (nframes && vblank < frames[nframes - 1].vblank)) {
+        return -1;
+    }
+    frames[nframes].vblank = (unsigned int)vblank;
+    frames[nframes].path = end + 1;
+    nframes++;
+    return 0;
+}
+
+static int parse_pad(const char *arg) {
+    char *end;
+    unsigned long vblank = strtoul(arg, &end, 0), buttons;
+    if (end == arg || *end != ':' || npad_steps == MAX_PAD_STEPS) {
+        return -1;
+    }
+    arg = end + 1;
+    buttons = strtoul(arg, &end, 0);
+    if (end == arg || *end || buttons > 0xFFFF ||
+        (npad_steps && vblank < pad_steps[npad_steps - 1].vblank)) {
+        return -1;
+    }
+    pad_steps[npad_steps].vblank = (unsigned int)vblank;
+    pad_steps[npad_steps].buttons = (unsigned int)buttons;
+    npad_steps++;
+    return 0;
+}
+
+int port_script_option(const char *name, const char *value) {
+    if (port_strcmp(name, "--continue-missing") == 0) {
+        port_missing_continue = 1;
+        return 1;
+    }
+    if (!value) {
+        return 0;
+    }
+    if (port_strcmp(name, "--pad") == 0) {
+        return parse_pad(value) == 0 ? 2 : -1;
+    }
+    if (port_strcmp(name, "--frame") == 0) {
+        return parse_frame(value) == 0 ? 2 : -1;
+    }
+    if (port_strcmp(name, "--frames") == 0) {
+        last_vblank = (unsigned int)strtoul(value, NULL, 0);
+        return last_vblank ? 2 : -1;
+    }
+    return 0;
+}
+
+void port_script_load(const char *path) {
+    /* Kept: a --frame's file name points into it. */
+    static char text[8192];
+    char *line, *next;
+    size_t size;
+    FILE *f = fopen(path, "r");
+    if (!f) {
+        port_fatal("can't open the script %s", path);
+    }
+    size = fread(text, 1, sizeof text, f);
+    fclose(f);
+    if (size == sizeof text) {
+        port_fatal("%s is longer than %u bytes", path, (unsigned int)sizeof text - 1);
+    }
+    for (line = text; *line; line = next) {
+        char *end = port_strchr(line, '\n'), *value;
+        next = end ? end + 1 : line + port_strlen(line);
+        if (end) {
+            if (end > line && end[-1] == '\r') {
+                end--;
+            }
+            *end = 0;
+        }
+        if (!line[0] || line[0] == '#') {
+            continue;
+        }
+        value = port_strchr(line, ' ');
+        if (value) {
+            *value++ = 0;
+        }
+        if (port_script_option(line, value) != (value ? 2 : 1)) {
+            port_fatal("%s: can't use %s %s", path, line, value ? value : "");
+        }
+    }
+    port_log("script: %s\n", path);
+}
