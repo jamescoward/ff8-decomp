@@ -117,11 +117,13 @@ typedef struct {
 typedef struct {
     /** 0x00 */ s16 unk00;
     /** 0x02 */ s16 unk02;
-    /** 0x04 */ u8 pad04[6];
+    /** 0x04 */ u8 pad04[2];
+    /** 0x06 */ s16 unk06;
+    /** 0x08 */ u8 pad08[2];
     /** 0x0A */ u8 unk0A;
     /** 0x0B */ u8 unk0B;
     /** 0x0C */ u8 unk0C;
-    /** 0x0D */ u8 pad0D;
+    /** 0x0D */ u8 unk0D;
     /** 0x0E */ u8 unk0E;
     /** 0x0F */ u8 unk0F;
     /** 0x10 */ u8 unk10;
@@ -746,4 +748,42 @@ void func_800E1850(void) {
     ExitCriticalSection();
 }
 
+#ifdef NON_MATCHING
+void func_800E1880(s32 arg0, s32 arg1) {
+    func_800E1270_work *work;
+    func_800E1270_scratch *spad;
+    u8 *savedGp;
+    u8 *usedGp;
+
+    EnterCriticalSection();
+    work = (func_800E1270_work *)D_80103340;
+    work->unk00 = arg1 * 4;
+    work->unk02 = arg1 * 4;
+    work->unk0A = 0;
+    work->unk0B = 0;
+    work->unk0C = 1;
+    work->unk0D = arg0;
+    work->unk06 = func_800DC030(0x40, 1, D_80103160 & 0xF8);
+    spad = (func_800E1270_scratch *)getScratchAddr(0xE4);
+    work->unk0E = spad->unk2B;
+    spad->unk2B = -1;
+    work->unk0F = 0x40;
+    if ((arg0 & 0xFFFF) == 0) {
+        work->unk0F = 0x50;
+    }
+    work->unk10 = 0x80;
+    work->unk11 = 0;
+    work->unk12 = 4;
+    spad->unk1E |= BATTLE_SCRATCH_UNK1E_FLAG_UNK800 | BATTLE_SCRATCH_UNK1E_FLAG_UNK1000;
+    func_800DD274(1);
+    func_800DD280(1);
+    func_800D5C28(6, func_800E1270, func_800E17F4, func_800DC0CC);
+    func_800D5D08(6, 3);
+    GP_SAVE_SET(savedGp, spad);
+    func_800E1270();
+    GP_RESTORE_RET(savedGp, usedGp);
+    ExitCriticalSection();
+}
+#else
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object22", func_800E1880);
+#endif

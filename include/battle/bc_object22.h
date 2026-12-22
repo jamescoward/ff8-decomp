@@ -12,4 +12,6 @@ extern void func_800E116C(s32 arg0, s32 arg1);
 extern void func_800E1218(s32 arg0, s32 arg1);
 extern void func_800E1850(void);
 
+void func_800E1880(s32 arg0, s32 arg1);
+
 #endif /* BC_OBJECT22_H */
