@@ -139,8 +139,8 @@ uint32_t port_missing_call(const char *name) {
  * takes them over (docs/port-plan.md D3). */
 static uint16_t spu_regs[0x200];
 
-/* DMA channel 1 (MDEC out) control, which src/movie/movie.c polls: always idle, since the port's
- * decoder is synchronous (docs/port-design.md section 4). */
+/* DMA channel 1 (MDEC out) control, which src/movie/movie.c polls: always idle, since a
+ * strip is there when DecDCTout returns (port/sdk/press.c, docs/port-design.md section 4). */
 static uint32_t mdec_out_chcr;
 
 unsigned int port_hw_addr(unsigned int addr) {

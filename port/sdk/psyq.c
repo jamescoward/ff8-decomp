@@ -238,14 +238,6 @@ void SpuGetVoiceEnvelope(int voiceNum, short *envx) {
     *envx = (short)((volatile uint16_t *)_spu_RXX)[voiceNum * 8 + 6];
 }
 
-/* --- libpress ----------------------------------------------------------------------------------- */
-
-/* PSY-Z's DecDCTvlc decodes with its own table, so DecDCTvlcBuild has nothing to build and
- * DecDCTvlc2 ignores the game's. */
-void DecDCTvlcBuild(u_short *table) {}
-int DecDCTvlc2(u_long *bs, u_long *buf, DECDCTTAB table) { return DecDCTvlc(bs, buf); }
-int DecDCTvlcSize2(int size) { return DecDCTvlcSize(size); }
-
 /* --- libetc's controller library (libpad) ------------------------------------------------------- */
 
 /* The direct buffers are 34 bytes each, and PSY-Z fills them at every VSync as the BIOS does. */
