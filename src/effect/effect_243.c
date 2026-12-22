@@ -697,13 +697,13 @@ void func_801A4320(void) {
     D_801CCF5C->unk48 = 0;
     D_801CCF5C->unk44 = NULL;
     D_801CCF5C->unk40 = 0;
-    D_801CCF5C->unk4C = D_801CCF78->unkBC;
+    D_801CCF5C->unk4C = D_801CCF78->unkB8[1].ptr;
     func_801A299C();
     func_801A45AC(NULL);
 }
 
 void func_801A4368(void) {
-    D_801CCF5C->unk4C = D_801CCF78->unkBC;
+    D_801CCF5C->unk4C = D_801CCF78->unkB8[1].ptr;
     D_801CCF5C->unk48 = 0;
     D_801CCF5C->unk44 = NULL;
     D_801CCF5C->unk40 = 0;
@@ -1110,7 +1110,14 @@ void func_801A7B8C(void) {
 
 INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A7B94);
 
-INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A7DF8);
+void func_801A7DF8(void) {
+    // The match needs a pointer to the field, stepped separately; indexing drops the D_801CCF7C reload.
+    s16 **dest = &D_801CCF78->unkB8[0].ptr;
+
+    dest += D_801CCF7C[1];
+    *dest = D_801CCF7C + 3;
+    D_801CCF7C += D_801CCF7C[2] + 3;
+}
 
 INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A7E40);
 
@@ -1378,7 +1385,7 @@ void func_801AB020(void) {
     value |= mask;
     D_801CCF78->unkDE = value;
     // The match needs a pointer to the field; a direct store is moved after the D_801CCF7C update.
-    dest = &D_801CCF78->unkC0;
+    dest = &D_801CCF78->unkB8[2].half;
     *dest = D_801CCF7C[1];
     D_801CCF7C += 2;
 }
@@ -1560,7 +1567,7 @@ void func_801ACE40(void) {
 }
 
 void func_801ACE48(void) {
-    D_801CCF78->unkBC = NULL;
+    D_801CCF78->unkB8[1].ptr = NULL;
     D_801CCF78->unkCC &= 0x2FFFFFF;
     D_801CCF78->unkD8 = func_801A16FC(D_801CCF7C[1]);
     func_801A1188(1);
@@ -1579,7 +1586,7 @@ INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801ACF38);
 INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801ACFD0);
 
 void func_801AD058(void) {
-    D_801CCF78->unkBC = D_801CCF7C + 1;
+    D_801CCF78->unkB8[1].ptr = D_801CCF7C + 1;
     D_801CCF7C += 4;
 }
 
@@ -1595,7 +1602,7 @@ void func_801AD08C(void) {
 void func_801AD094(void) {
     D_801CCF78_Struct *temp;
 
-    D_801CCF78->unkB8 = D_801CCF7C[1];
+    D_801CCF78->unkB8[0].word = D_801CCF7C[1];
     func_801A1188(2);
     temp = D_801CCF78;
     temp->unk1C = 2;
@@ -1685,7 +1692,7 @@ INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801ADE7C);
 INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801ADEF0);
 
 void func_801ADF40(void) {
-    D_801CCF5C->unkF0 = D_801CCF78->unkC4;
+    D_801CCF5C->unkF0 = D_801CCF78->unkB8[3].word;
     func_801A1638();
     D_801CCF7C++;
 }
