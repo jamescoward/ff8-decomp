@@ -81,6 +81,13 @@ void ctr_log_init(const char *path) {
     }
 }
 
+void ctr_log_close(void) {
+    if (log_file) {
+        fclose(log_file);
+        log_file = NULL;
+    }
+}
+
 /* --- memory --------------------------------------------------------------------------------------- */
 
 extern char *fake_heap_start;

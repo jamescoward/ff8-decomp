@@ -103,6 +103,34 @@ def make_psxrel(program):
     return psxrel
 
 
+def run_script(args, folder=""):
+    """The run's options as the program reads them from run.txt, with its frames written to folder."""
+    lines = ["--pad " + step for step in args.pad]
+    lines += ["--frame %d:%s%s.ppm" % (vblank, folder, name) for vblank, name in args.frame]
+    lines += ["--frames %d" % args.frames] + ["--continue-missing"] * args.continue_missing
+    return "".join(line + "\n" for line in lines)
+
+
+def report_frames(args, folder):
+    """Copy the frames the program wrote from folder to --out, make a PNG of each and describe it.
+    Returns whether they are all there."""
+    whole = True
+    for vblank, name in args.frame:
+        written = os.path.join(folder, name + ".ppm")
+        ppm = read_ppm(written) if os.path.exists(written) else None
+        if not ppm:
+            print("vblank %d: no frame" % vblank)
+            whole = False
+            continue
+        if os.path.abspath(folder) != args.out:
+            shutil.copy(written, args.out)
+        png = os.path.join(args.out, name + ".png")
+        write_png(png, *ppm)
+        colours = len(set(ppm[2][i:i + 3] for i in range(0, len(ppm[2]), 3)))
+        print("vblank %d: %s (%dx%d, %d colours)" % (vblank, os.path.relpath(png), ppm[0], ppm[1], colours))
+    return whole
+
+
 def link(path, folder, name=None):
     os.symlink(os.path.abspath(path), os.path.join(folder, name or os.path.basename(path)))
 
@@ -129,11 +157,7 @@ def make_sd_card(args, user):
     if args.scenario:
         shutil.copy(args.scenario, os.path.join(folder, "scenario.txt"))
     with open(os.path.join(folder, "run.txt"), "w") as f:
-        f.writelines("--pad %s\n" % step for step in args.pad)
-        f.writelines("--frame %d:%s.ppm\n" % frame for frame in args.frame)
-        f.write("--frames %d\n" % args.frames)
-        if args.continue_missing:
-            f.write("--continue-missing\n")
+        f.write(run_script(args))
     return folder
 
 
@@ -229,23 +253,18 @@ def frame_arg(value):
     return int(m.group(1)), m.group(2) or m.group(1)
 
 
-def main():
-    ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    ap.add_argument("--disc", required=True)
+def add_run_options(ap):
+    """The options that say what to run, which hwrun.py has too."""
     ap.add_argument("--build", action="store_true")
     ap.add_argument("--scenario")
     ap.add_argument("--frames", type=int, default=0)
     ap.add_argument("--frame", type=frame_arg, action="append", default=[])
     ap.add_argument("--pad", action="append", default=[])
     ap.add_argument("--continue-missing", action="store_true")
-    ap.add_argument("--data", action="append", default=[])
-    ap.add_argument("--seconds", type=int, default=300)
-    ap.add_argument("--out", default=os.path.join(ROOT, "build", "port", "azahar"))
     ap.add_argument("--program", default=os.path.join(ROOT, "build", "port", "3ds", "ff8.3dsx"))
-    ap.add_argument("--renderer", choices=sorted(RENDERERS), default="vulkan")
-    ap.add_argument("--azahar", default=AZAHAR)
-    ap.add_argument("--verbose", action="store_true", help="print the program's log as it runs")
-    args = ap.parse_args()
+
+
+def check_run_options(ap, args):
     args.frame.sort()
     if not args.frames and args.frame:
         args.frames = args.frame[-1][0] + 10  # so that the window shows the last one before the end
@@ -253,37 +272,44 @@ def main():
         ap.error("nothing to run for: give --frame or --frames")
     if args.frame and args.frame[-1][0] > args.frames:
         ap.error("--frame %d comes after --frames %d" % (args.frame[-1][0], args.frames))
-    if not os.path.exists(args.azahar):
-        sys.exit("no emulator: bash port/tools/setup_3ds.sh")
-    args.disc, args.program, args.out = (os.path.abspath(p) for p in (args.disc, args.program, args.out))
+
+
+def prepare_out(args):
+    """Build if asked to, and empty --out of the run before's files."""
+    args.program, args.out = os.path.abspath(args.program), os.path.abspath(args.out)
     if args.build:
         subprocess.run(["make", "-f", "port/Makefile", "-j%d" % os.cpu_count(), "port-3ds"], cwd=ROOT, check=True)
-
-    # A run ended from outside (timeout) stops the emulator and the display too.
-    signal.signal(signal.SIGTERM, lambda *_: sys.exit(1))
     os.makedirs(args.out, exist_ok=True)
     for name in os.listdir(args.out):
         if name.endswith((".ppm", ".png", ".log")):
             os.remove(os.path.join(args.out, name))
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    add_run_options(ap)
+    ap.add_argument("--disc", required=True)
+    ap.add_argument("--data", action="append", default=[])
+    ap.add_argument("--seconds", type=int, default=300)
+    ap.add_argument("--out", default=os.path.join(ROOT, "build", "port", "azahar"))
+    ap.add_argument("--renderer", choices=sorted(RENDERERS), default="vulkan")
+    ap.add_argument("--azahar", default=AZAHAR)
+    ap.add_argument("--verbose", action="store_true", help="print the program's log as it runs")
+    args = ap.parse_args()
+    check_run_options(ap, args)
+    if not os.path.exists(args.azahar):
+        sys.exit("no emulator: bash port/tools/setup_3ds.sh")
+    args.disc = os.path.abspath(args.disc)
+    prepare_out(args)
+    # A run ended from outside (timeout) stops the emulator and the display too.
+    signal.signal(signal.SIGTERM, lambda *_: sys.exit(1))
     user = os.path.join(args.out, "user")
     folder = make_sd_card(args, user)
     started = time.monotonic()
     happened = play(args, user, folder)
-    failed = happened is not None
     print("%s after %.0f seconds" % (happened or "ran %d vblanks" % args.frames, time.monotonic() - started))
-    for vblank, name in args.frame:
-        written = os.path.join(folder, name + ".ppm")
-        ppm = read_ppm(written) if os.path.exists(written) else None
-        if not ppm:
-            print("vblank %d: no frame" % vblank)
-            failed = True
-            continue
-        shutil.copy(written, args.out)
-        png = os.path.join(args.out, name + ".png")
-        write_png(png, *ppm)
-        colours = len(set(ppm[2][i:i + 3] for i in range(0, len(ppm[2]), 3)))
-        print("vblank %d: %s (%dx%d, %d colours)" % (vblank, os.path.relpath(png), ppm[0], ppm[1], colours))
-    return 1 if failed else 0
+    whole = report_frames(args, folder)
+    return 0 if whole and happened is None else 1
 
 
 if __name__ == "__main__":

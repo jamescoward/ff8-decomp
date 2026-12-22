@@ -13,6 +13,8 @@
 /* Copy everything written to stderr into the debug log (Azahar's, or gdb's) and into `path` in the
  * data folder, as well as the bottom screen; and log a CPU exception before the system handles it. */
 void ctr_log_init(const char *path);
+/* Close the log's file; the rest goes on. */
+void ctr_log_close(void);
 
 /* Whether [base, base + size) is the start of the application heap that PSY-Z kept for its arena,
  * mapped and outside malloc's reach (psyz/src/3ds/3ds_os.c). */
@@ -24,5 +26,13 @@ int ctr_is_new3ds(void);
 /* After a fatal stop: keep the log on the bottom screen until START is pressed or the system asks the
  * program to close. */
 void ctr_wait_for_start(void);
+
+/* The hardware harness (agent.c). With a file at `config`, wait for the PC it names to send a run;
+ * returns 1 once agent/scenario.txt and agent/run.txt are there, those that were sent, and 0 without
+ * the file. */
+int ctr_agent_start(const char *config);
+/* The run is over: send its results to the PC and have the program started again when it ends. Returns
+ * 0 when there is no agent. */
+int ctr_agent_finish(int status);
 
 #endif

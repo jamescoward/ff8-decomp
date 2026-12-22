@@ -15,6 +15,8 @@
  *   ff8.log        what the program logs, written at each start; the bottom screen shows it too
  *   scenario.txt   optional: a fixture to start in (port/runtime/scenario.c, port/scenarios/)
  *   run.txt        optional: a scripted run, one option on each line (port/runtime/script.c)
+ *   agent.txt      optional: take the fixture and the script from a PC instead (agent.c,
+ *                  port/tools/hwrun.py)
  *
  * psx_ram is placed at 0x08000000 by the link (--defsym, port/Makefile), the start of the application
  * heap. PSY-Z's start-up keeps the heap's first 2 MiB for its arena before malloc sees them, so that
@@ -169,7 +171,7 @@ void ff8main(void); /* the game's main (src/main.c), renamed by port/tools/ff8li
 void plat_exit(int code) {
     fflush(stdout);
     fflush(stderr);
-    if (code != 0) {
+    if (!ctr_agent_finish(code) && code != 0) {
         ctr_wait_for_start();
     }
     exit(code);
@@ -185,6 +187,12 @@ static int file_exists(const char *path) {
 
 int main(int argc, char **argv) {
     const char *disc;
+    const char *scenario = "scenario.txt", *script = "run.txt";
+    /* Before the log is begun: the one there may be a run's that crashed, which the PC wants. */
+    if (ctr_agent_start("agent.txt")) {
+        scenario = "agent/scenario.txt";
+        script = "agent/run.txt";
+    }
     ctr_log_init("ff8.log");
     port_log("ff8 on the %s 3DS\n", ctr_is_new3ds() ? "New" : "old");
 
@@ -204,11 +212,11 @@ int main(int argc, char **argv) {
     port_gp = (uint32_t)(uintptr_t)psx_scratchpad + 0x390;
     port_log("psx_ram at %p, scratchpad at %p\n", (void *)psx_ram, (void *)psx_scratchpad);
 
-    if (file_exists("scenario.txt")) {
-        port_scenario_load("scenario.txt");
+    if (file_exists(scenario)) {
+        port_scenario_load(scenario);
     }
-    if (file_exists("run.txt")) {
-        port_script_load("run.txt");
+    if (file_exists(script)) {
+        port_script_load(script);
     }
     psx_relocs_load("psxrel.bin");
     disc = argc > 1 ? argv[1] : find_disc();
