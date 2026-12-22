@@ -8,6 +8,7 @@
 #include "battle.h"
 #include "battle/bc_object9.h"
 #include "battle/bc_object10.h"
+#include "battle/bc_object13.h"
 #include "effect/effect_243.h"
 #include "cd.h"
 
@@ -79,7 +80,10 @@ INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A08D8);
 
 INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A098C);
 
-INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A09DC);
+void func_801A09DC(void) {
+    func_800C4A00(0x80, 1, D_801CCF60->unk4A >> 9);
+    D_801CCF7C++;
+}
 
 INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A0A20);
 

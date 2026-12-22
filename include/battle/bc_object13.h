@@ -38,6 +38,8 @@ void func_800C4900(s32 a0, s32 a1, s32 a2);
 
 void func_800C4920(s32 a0, s32 a1, SVECTOR *a2);
 
+void func_800C4A00(s32 a0, s32 a1, s32 a2);
+
 void func_800C48A8(struct BattleEffectSlot *arg0, s32 arg1, s32 arg2, SVECTOR *arg3);
 
 /** @brief Reset @p slot when its entity's flags call for it. */
