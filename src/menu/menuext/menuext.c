@@ -60,9 +60,9 @@ typedef struct {
     /** 0x4B */ u8 magicId; // Magic id (input to getMagicNamePtr).
     /** 0x4C */ u8 unk4C;
     /** 0x4D */ u8 unk4D;
-    /** 0x4E */ u8 unk4E;
+    /** 0x4E */ s8 unk4E;
     /** 0x4F */ s8 unk4F;
-    /** 0x50 */ u8 unk50;
+    /** 0x50 */ s8 unk50;
     /** 0x51 */ u8 unk51;
     /** 0x52 */ u8 unk52;
     /** 0x53 */ u8 state; // Render state (0xFF = inactive).
@@ -80,7 +80,6 @@ void *func_801E7858(void *, void *, s32, s32, s32);
 void *func_801E7B00(void *, void *, s32, s32, s32);
 void *func_801E7D88(void *, void *, s32, s32, s32);
 void *func_801E8058(void *, void *, s32, s32, s32);
-void *func_801E82B4(ExtMenuCtx *, void *, void *, s32, s32);
 
 static s32 func_801E5880(s32 arg0);
 static u8 *func_801E595C(u8 *arg0);
@@ -102,6 +101,7 @@ static s32 func_801E6458(ExtMenuCtx *arg0, s32 arg1, s32 arg2);
 static s32 func_801E64B4(ExtMenuCtx *arg0);
 static void func_801E6748(ExtMenuCtx *arg0);
 static void *func_801E76D4(void *arg0, void *arg1, s32 arg2, s32 arg3, s32 arg4);
+static void *func_801E82B4(ExtMenuCtx *arg0, u32 *arg1, void *arg2, s32 arg3, s32 arg4);
 static void *func_801E8598(ExtMenuCtx *arg0, void *arg1, void *arg2);
 
 static void func_801E5CF8(s32 cursorRenderMode, s32 index);
@@ -1560,7 +1560,64 @@ void *func_801E81C8(void *arg0, void *arg1, s32 arg2, s32 arg3, s32 arg4, u16 ar
     return DrawMenuWindow(arg0, arg1, arg4, g_menuTint[MENU_TINT_NORMAL]);
 }
 
-INCLUDE_ASM("asm/ovl/menuext/nonmatchings/menuext", func_801E82B4);
+static void *func_801E82B4(ExtMenuCtx *arg0, u32 *arg1, void *arg2, s32 arg3, s32 arg4) {
+    MenuDisplayConfig *cfg = &g_menuDisplayCfg;
+    u8 text[256];
+    s32 textX;
+    s32 textY;
+    s32 textWidth;
+    s32 inputCount;
+    s32 width;
+    s32 right;
+    s32 color;
+    s32 outputCount;
+
+    arg1 += 4;
+    func_801E5A94(arg0->unk45, &arg0->unk24[arg0->unk4D], text);
+    textWidth = getTextSize(text) & 0xFFFF;
+    color = DIALOG_COLOR_WHITE;
+    if (textWidth >= 190) {
+        width = textWidth + 16;
+        arg3 = (384 - width) / 2;
+        textX = arg3 + 8;
+    } else {
+        width = 206;
+        textX = arg3 + (width - textWidth) / 2;
+    }
+    arg2 = func_801F0FEC(arg1, arg2, textX, arg4 + 8, text, color);
+
+    right = width - 8;
+    outputCount = arg0->unk50 + arg0->unk4F * arg0->unk24[arg0->unk4D].unk02;
+    inputCount = arg0->unk4E - arg0->unk4F * arg0->unk24[arg0->unk4D].unk06;
+    outputCount = CLAMP(outputCount, 0, 100);
+
+    textX = arg3 + 11;
+    textY = arg4 + 50;
+    arg2 = func_801F0FEC(arg1, arg2, textX, textY, func_801E59A0(arg0->unk45, &arg0->unk24[arg0->unk4D]), color);
+    textX = arg3 + right;
+    arg2 = drawNumberMenuTint(arg1, arg2, (textY << 16) | (textX & 0xFFFF), inputCount, color);
+
+    textX = arg3 + 11;
+    textY = arg4 + 64;
+    arg2 = func_801F0FEC(arg1, arg2, textX, textY, func_801E5854(9), color);
+    textX = arg3 + right;
+    arg2 = drawNumberMenuTint(arg1, arg2, (textY << 16) | (textX & 0xFFFF), arg0->unk4F, color);
+
+    textX = arg3 + 11;
+    textY = arg4 + 78;
+    arg2 = func_801F0FEC(arg1, arg2, textX, textY, func_801E5A1C(arg0->unk45, &arg0->unk24[arg0->unk4D]), color);
+    textX = arg3 + right;
+    arg2 = drawNumberMenuTint(arg1, arg2, (textY << 16) | (textX & 0xFFFF), outputCount, color);
+
+    cfg->iconType = ICON_NONE;
+    cfg->iconSubType = 0;
+    cfg->windowBackgroundRect.x = arg3;
+    cfg->windowBackgroundRect.y = arg4;
+    cfg->windowBackgroundRect.w = width;
+    cfg->windowBackgroundRect.h = 96;
+    arg2 = DrawMenuWindow(arg1, arg2, ONE, g_menuTint[MENU_TINT_NORMAL]);
+    return arg2;
+}
 
 static void *func_801E8598(ExtMenuCtx *arg0, void *arg1, void *arg2) {
     MenuDisplayConfig *cfg;
