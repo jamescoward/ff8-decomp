@@ -135,10 +135,12 @@ and PSY-Z's SDL: `git -C port/psyz submodule update --init external/SDL`. Everyt
   link to the end of an ordering table as equal to their PS1 values, and fails on any byte that
   differs outside the ranges listed, each with its reason, in `port/config/ram_diff.txt` (any
   scenario: what the port doesn't keep in `psx_ram`, and clocks) and
-  `port/scenarios/field.ram_diff.txt` (this one). CI's disc job runs it. `field.txt` matches at
-  frame 300, with every difference explained. Only the field has a frame to count so far: the
-  world map and the battle need a `port_scenario_frame()` call and an entry in `ram_compare.py`
-  once they run. What the comparison found is in `docs/port-requests.md` (R15, R20 to R22).
+  `port/scenarios/NAME.ram_diff.txt` (this one). CI's disc job runs it on the field, and the nightly
+  check on all three. `field.txt` matches at frame 300 and `world.txt` at frame 1, the end of the
+  world map's setup, with every difference explained. `MARKS` in `ram_compare.py` has each mode's
+  frame. `world.txt` can't go further until `func_800B8C70` has C. `battle.txt` counts frames from
+  when its stage shows, and doesn't get there: it stops at the stage's own code, which isn't split
+  yet (R29). What the comparison found is in `docs/port-requests.md` (R15, R20 to R22, R28, R29).
 - The host program's SDK is PSY-Z (`port/psyz`, task C5), built by its own CMake project into
   `build/port/host/psyz/` for 32-bit Linux, with the 24-bit primitive tag relative to `psx_ram`
   (`PSYZ_ARENA_TAG`). The program calls `Psyz_ArenaInit(psx_ram, 0x200000)` first and lets PSY-Z
@@ -202,13 +204,49 @@ the one whose name has "disc 1" in it, or the first argument, `3dslink ff8.3dsx 
 build/port/3ds/gen/linkinfo.json build/port/3ds/psxrel.bin build/port/3ds/relocs.txt`. The host's
 `psxrel.bin` is refused, since the two links differ. PSY-Z keeps the memory cards there (`bu00/`,
 `bu10/`), and the program writes `ff8.log` at each start. A fixture copied there as `scenario.txt`
-starts the program in it, as `--scenario` does on the host. The buttons are the PS1 pad's by position
+starts the program in it, as `--scenario` does on the host, and a `run.txt` with `--pad`, `--frame`,
+`--frames` and `--continue-missing`, one on each line, does what they do there
+(`port/runtime/script.c`). The buttons are the PS1 pad's by position
 (B Cross, A Circle, Y Square, X Triangle; ZL and ZR are L2 and R2).
 
 In Azahar 2127.1 the program boots to the title menu as the host does (`field_init`, `intro`,
 then `menumain` and `menusav` once a button is pressed), on PSY-Z's citro3d renderer, and the
 d-pad moves the hand. Azahar's HOME button needs the console's HOME Menu, so pausing hasn't been
 seen working yet. The picture, sound and speed are tasks D2 and D3.
+
+### Running it in the emulator
+
+`port/tools/azahar.py` (task D5) runs the 3DS program in Azahar on a machine with no display and
+saves the frames it shows:
+
+```
+bash port/tools/setup_3ds.sh
+python3 port/tools/azahar.py --build --disc "rom/<disc 1>.cue" --scenario port/scenarios/field.txt \
+    --frame 100 --frame 300:field
+```
+
+`setup_3ds.sh` installs what it needs on Debian or Ubuntu, a cloud session included: Xvfb and Mesa's
+software drivers, devkitPro in `/opt/devkitpro` when it isn't there (out of the `devkitpro/devkitarm`
+image, without Docker, as devkitPro's own server isn't reachable from everywhere), and a pinned
+Azahar in `emu/azahar/`. The disc has to be extracted and split (`make setup`), for `psxrel.bin`.
+
+`--build` runs `make port-3ds` first. The harness makes `psxrel.bin` when the link changed, puts the
+program's data folder on an SD card of its own (the disc is a link, not a copy) and writes the
+options as `run.txt`. `--frame VBLANK[:NAME]`, `--pad`, `--frames` and `--continue-missing` mean the
+same as on the host, and vblanks count from the scenario's start. Everything lands in
+`build/port/azahar/` (`--out` for another folder, which also lets several runs go at once):
+
+- `NAME.ppm` and `NAME.png`: the PS1 frame at that vblank, which the program itself reads back from
+  the GPU. It is the same picture `--frame` writes on the host, so the two can be compared.
+- `NAME.window.png`: the emulator's window a moment later, both screens at 1:1. It shows what the
+  player sees: the frame as scaled for the top screen, and the log and the renderer's numbers.
+- `game.log` and `azahar.log`: the program's log and the emulator's.
+
+It ends with status 0 when every frame was written, and with 1 when the program stopped on an error
+or was still running after `--seconds` (default 300). The field above takes some 75 seconds on four
+cores with no GPU, 45 of them in the intro. The program sees the emulated console's clock, however
+slowly the emulator goes. Azahar doesn't model the GPU's speed or the CPU's caches, though, so frame
+rates in the log are not the console's.
 
 ### SDK functions PSY-Z doesn't have
 
@@ -290,6 +328,9 @@ code from Mednafen). When you copy or adapt a file from another project:
   `tools/psxlink.py` and `tools/check_nodata.py` (commit `41c3c74`), CC0.
 - `port/runtime/3ds/ctr.c`: its exception handler adapted from ff9-3ds `port/3ds/platform.c`
   (commit `41c3c74`), GPL-3.0-or-later.
+- `port/tools/azahar.py`: written new, but the way it runs Azahar (a display of its own, a portable
+  user directory, stopping only its own process) follows ff9-3ds `tools/azahar.sh` (commit
+  `c38de6b`), CC0.
 - `port/tools/ram_diff.py`: adapted from ff9-3ds `tools/ram_diff.py` (commit `41c3c74`), CC0.
 - `port/runtime/load.c` and `port/runtime/host/main.c`: partly adapted from ff9-3ds
   `port/psx/psxrel.c`, `port/psx/mem.c` and `port/pc/platform.c` (commit `41c3c74`),
