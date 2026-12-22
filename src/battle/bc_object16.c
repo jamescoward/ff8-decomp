@@ -2775,7 +2775,23 @@ TSPRT *func_800CF2D0(u32 *arg0, TSPRT *arg1) {
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object16", func_800CF2D0);
 #endif
 
+#ifdef NON_MATCHING
+TSPRT *func_800CF300(u32 *arg0, TSPRT *arg1) {
+    func_800CF2D0_scratch *spad;
+    DR_AREA *area;
+
+    spad = (func_800CF2D0_scratch *)getScratchAddr(0xE4);
+    area = (DR_AREA *)arg1;
+    setlen(area, 2);
+    area->code[0] = spad->unk8;
+    // y starts at bit 10 of the word, so this moves the bottom edge up by 45 lines
+    area->code[1] = spad->unkC - (45 << 10);
+    addPrimFast(arg0, area);
+    return (TSPRT *)(area + 1);
+}
+#else
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object16", func_800CF300);
+#endif
 
 #ifdef NON_MATCHING
 void func_800CF33C(void) {
