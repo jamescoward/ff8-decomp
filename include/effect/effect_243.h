@@ -178,6 +178,7 @@ typedef struct {
 #define D_801CCF78_STRUCT_UNKDE_MASK_3 0x3
 
 typedef union {
+    s32 word;
     s32 *wordPtr;
     D_801CCF78_Struct *structPtr;
 } D_801CCF5C_Struct_UnkFC;
