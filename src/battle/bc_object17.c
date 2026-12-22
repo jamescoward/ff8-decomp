@@ -1744,15 +1744,6 @@ TSPRT * func_800D2424(func_800D1E74_arg2 *a0, void *a1, TSPRT *a2) {
 }
 
 #ifdef NON_MATCHING
-static inline void func_800D2464_setPoly(func_800D2464_prim *prim, s32 tpage, u32 color0, u32 color1) {
-    setDrawTPage((DR_TPAGE *)prim, 1, 1, tpage);
-    setlen(prim, FUNC_800D2464_PRIM_LEN);
-    *(u32 *)&prim->unk4.r0 = color0;
-    *(u32 *)&prim->unk4.r1 = color1;
-    *(u32 *)&prim->unk4.r2 = color0;
-    *(u32 *)&prim->unk4.r3 = color1;
-}
-
 TSPRT *func_800D2464(u32 *arg0, TSPRT *arg1, u32 arg2, u32 arg3) {
     func_800D26C4_scratch *spad;
     func_800D2464_prim *prim;
@@ -1761,7 +1752,7 @@ TSPRT *func_800D2464(u32 *arg0, TSPRT *arg1, u32 arg2, u32 arg3) {
     s32 y0;
     s32 y1;
     s32 width;
-    u32 color;
+    s32 tpage;
 
     spad = (func_800D26C4_scratch *)getScratchAddr(0xE4);
     prim = (func_800D2464_prim *)arg1;
@@ -1770,10 +1761,19 @@ TSPRT *func_800D2464(u32 *arg0, TSPRT *arg1, u32 arg2, u32 arg3) {
     y0 = spad->unk36;
     y1 = spad->unk3A;
     width = x1 - x0;
-    if (width != 0 && width < FUNC_800D26C4_UNK_30) {
+    if (width == 0 || width > FUNC_800D26C4_UNK_30) {
+        return arg1;
+    }
+    tpage = 0x20;
+    if (width != FUNC_800D26C4_UNK_30) {
         if (arg2 & FUNC_800D2464_ARG2_FLAG_1000000) {
-            color = (arg2 >> 1) & 0x7F7F7F;
-            func_800D2464_setPoly(prim, 0x20, 0, color);
+            // A strip of up to 4 pixels at the bar's right end, from black to half of arg2's colour.
+            setDrawTPage((DR_TPAGE *)prim, 1, 1, tpage);
+            setlen(prim, FUNC_800D2464_PRIM_LEN);
+            *(u32 *)&prim->unk4.r0 = 0;
+            *(u32 *)&prim->unk4.r1 = (arg2 >> 1) & 0x7F7F7F;
+            *(u32 *)&prim->unk4.r2 = 0;
+            *(u32 *)&prim->unk4.r3 = (arg2 >> 1) & 0x7F7F7F;
             setcode(&prim->unk4, 0x3A);
             if (width >= 5) {
                 width = 4;
@@ -1784,22 +1784,23 @@ TSPRT *func_800D2464(u32 *arg0, TSPRT *arg1, u32 arg2, u32 arg3) {
         }
         arg2 &= ~FUNC_800D2464_ARG2_FLAG_1000000;
         arg3 &= ~FUNC_800D2464_ARG2_FLAG_1000000;
-        func_800D2464_setPoly(prim, 0, arg2, arg3);
-        setXY4(&prim->unk4, x0, y0, x1, y0, x0, y1, x1, y1);
-        addPrimFast(arg0, prim);
-        prim++;
-    } else if (width == FUNC_800D26C4_UNK_30) {
-        if (arg2 & FUNC_800D2464_ARG2_FLAG_2000000) {
-            arg2 = (arg2 >> 1) & 0x7F7F7F;
-            arg3 = (arg3 >> 1) & 0x7F7F7F;
-        }
-        func_800D2464_setPoly(prim, 0x20, arg2, arg3);
-        setcode(&prim->unk4, 0x3A);
-        setXY4(&prim->unk4, x0, y0, x1, y0, x0, y1, x1, y1);
-        addPrimFast(arg0, prim);
-        prim++;
+        tpage = 0;
+    } else if (arg2 & FUNC_800D2464_ARG2_FLAG_2000000) {
+        arg2 = (arg2 >> 1) & 0x7F7F7F;
+        arg3 = (arg3 >> 1) & 0x7F7F7F;
     }
-    return (TSPRT *)prim;
+    setDrawTPage((DR_TPAGE *)prim, 1, 1, tpage);
+    setlen(prim, FUNC_800D2464_PRIM_LEN);
+    *(u32 *)&prim->unk4.r0 = arg2;
+    *(u32 *)&prim->unk4.r1 = arg3;
+    *(u32 *)&prim->unk4.r2 = arg2;
+    *(u32 *)&prim->unk4.r3 = arg3;
+    if (tpage != 0) {
+        setcode(&prim->unk4, 0x3A);
+    }
+    setXY4(&prim->unk4, x0, y0, x1, y0, x0, y1, x1, y1);
+    addPrimFast(arg0, prim);
+    return (TSPRT *)(prim + 1);
 }
 #else
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object17", func_800D2464);
