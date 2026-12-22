@@ -22,6 +22,7 @@
 #define MENUGF_H
 
 #include "common.h"
+#include "ability_list.h"
 
 typedef struct {
     u8 pad00[0x20];
@@ -46,6 +47,10 @@ typedef struct {
 
 /** @brief GF stat lookup table (8 halfwords), read by @ref func_801E58C8. */
 extern s16 D_801E7DD0[];
+
+extern AbilityListEntry D_801E7DD4[];
+
+extern s32 D_801E7E84;
 
 /** @brief Selected-GF index used by the panel renderers. */
 extern u8 D_801E7E88;

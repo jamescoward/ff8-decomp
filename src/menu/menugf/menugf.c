@@ -28,6 +28,7 @@ typedef struct {
 
 s32 func_801E6A8C(s32, s32, s32, s32, s32);
 void *func_801E6E3C(func_801E6BB8_arg0 *, void *, void *, s32, s32, s32);
+void *func_801E70A8(void *, void *, s32, s32, s32);
 void *func_801E7480(func_801E6BB8_arg0 *, void *, void *, s32, s32, s32);
 static void *func_801E6BB8(func_801E6BB8_arg0 *a0, void *a1, void *a2, s32 a3, s32 arg4);
 static void func_801E5800(func_801E5800_arg0 *arg0, s32 arg1);
@@ -385,7 +386,64 @@ void *func_801E6E3C(func_801E6BB8_arg0 *arg0, void *arg1, void *arg2, s32 arg3, 
 INCLUDE_ASM("asm/ovl/menugf/nonmatchings/menugf", func_801E6E3C);
 #endif
 
-INCLUDE_ASM("asm/ovl/menugf/nonmatchings/menugf", func_801E70A8);
+void *func_801E70A8(void *arg0, void *arg1, s32 arg2, s32 arg3, s32 arg4) {
+    u8 buf[16];
+    u8 text[16];
+    u8 separator[2];
+    MenuDisplayConfig *cfg;
+    AbilityListEntry *entry;
+    u8 *name;
+    s32 digitBase;
+    s32 index;
+    s32 rowX;
+    s32 rowY;
+    s32 x;
+    s32 y;
+    s32 color;
+
+    separator[0] = getMenuString(0xB)[0x12];
+    separator[1] = 0;
+    digitBase = getMenuString(0xB)[1];
+    getMenuString(0xB); // the result is never used, but the original makes this call
+    cfg = &g_menuDisplayCfg;
+    index = arg2 * GF_LIST_ROWS + arg3;
+    entry = &D_801E7DD4[index];
+    if (index < D_801E7E84) {
+        rowX = g_menuDisplayCfg.windowBackgroundRect.x + arg4;
+        rowY = cfg->windowBackgroundRect.y + arg3 * GF_LIST_ROW_SPACING;
+        if (entry->slotIndex == cfg->unk1E[0]) {
+            x = rowX + 7;
+            y = rowY + 9;
+            arg1 = drawIcon(arg0, arg1, ICON_BIG_ARROW_RIGHT, x, y, g_menuTint[MENU_TINT_NORMAL]);
+        }
+        y = rowY + 10;
+        arg1 = drawIcon(arg0, arg1, entry->category + ICON_ABILITY_JUNCTION, rowX + 19, y - 2, g_menuTint[MENU_TINT_NORMAL]);
+        x = rowX + 34;
+        color = DIALOG_COLOR_WHITE;
+        name = getAbilityName(entry->slotIndex);
+        if (entry->type == 1) {
+            color = DIALOG_COLOR_GRAY;
+        }
+        arg1 = func_801F0FEC(arg0, arg1, x, y, name, color);
+        if (entry->type == 1) {
+            intToDecStringShort(entry->gsValue, buf, digitBase);
+            replaceLeadingZeros(buf, 4, digitBase, getMenuString(0xB)[0]);
+            CopyString(text, &buf[2]);
+            AppendString(text, separator);
+            intToDecStringShort(entry->gfDataValue, buf, digitBase);
+            replaceLeadingZeros(buf, 4, digitBase, getMenuString(0xB)[0]);
+            AppendString(text, &buf[2]);
+            x = rowX + 152;
+            y = rowY + 14;
+            arg1 = func_8002C56C(arg0, arg1, x, y, text, color);
+        } else {
+            x = rowX + 148;
+            y = rowY + 12;
+            arg1 = drawIcon(arg0, arg1, ICON_COMPLETE, x, y, g_menuTint[MENU_TINT_NORMAL]);
+        }
+    }
+    return arg1;
+}
 
 INCLUDE_ASM("asm/ovl/menugf/nonmatchings/menugf", func_801E733C);
 
