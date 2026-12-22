@@ -135,18 +135,13 @@ uint32_t port_missing_call(const char *name) {
 
 /* --- hardware registers (port_mem.h's PSX_HW) ---------------------------------------------------- */
 
-/* The SPU's registers, 0x1F801C00-0x1F801FFF: a plain register file until the emulated SPU
- * takes them over (docs/port-plan.md D3). */
-static uint16_t spu_regs[0x200];
-
 /* DMA channel 1 (MDEC out) control, which src/movie/movie.c polls: always idle, since the port's
  * decoder is synchronous (docs/port-design.md section 4). */
 static uint32_t mdec_out_chcr;
 
 unsigned int port_hw_addr(unsigned int addr) {
     if (addr >= 0x1F801C00u && addr < 0x1F802000u) {
-        /* the low bits, not addr - 0x1F801C00: see PSX_HW (port_mem.h) */
-        return (unsigned int)(uintptr_t)spu_regs + (addr & 0x3FFu);
+        return (unsigned int)(uintptr_t)port_spu_reg(addr & 0x3FFu);
     }
     if (addr == 0x1F801098u) {
         mdec_out_chcr = 0;
