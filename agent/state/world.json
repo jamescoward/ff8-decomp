@@ -1182,7 +1182,7 @@
   "updated": "2026-12-19"
  },
  "asm/ovl/world/nonmatchings/we_object8/func_800B8C70": {
-  "attempts": 3,
+  "attempts": 5,
   "best_diff": 22,
   "hint_rounds": [
    {
@@ -1196,15 +1196,21 @@
     "best_before": 324,
     "date": "2026-12-22",
     "status": "nonmatching"
+   },
+   {
+    "best_after": 22,
+    "best_before": 22,
+    "date": "2026-12-22",
+    "status": "stuck"
    }
   ],
-  "model": "opus",
+  "model": "fable",
   "notes": [
-   "for a person: blocked in round 2: Stock equiv.py can't test this function: as the first function in its file it shares its address with gcc's __gnu_compiled_c label, which equiv.py's list of file functions (equiv.py:659, which only leaves out names with a \".\") counts, so the C run stops at its first instruction as a call (0/200). Fixing that is a change under tools/, which needs a person. A scratchpad copy that ignores only that label reports \"199/200 trials agree, 11 paths, 67% of the original's instructions ran, 6% in 5 or more trials\". The one differing trial is a random func_800B97A0 return used as an out-of-range index into the 3-entry mid[] stack array, and the real function returns 0..2. The match itself got to 324 instructions different: control flow, calls and stores line up, and what's left is stack-slot reuse between the state blocks and the s4..s8 register shuffle that follows.",
-   "Reopened by the orchestrator: equiv.py now leaves out the __gnu_compiled_c label, which was what blocked it, and the port's world fixture stops here.",
    "for a person: blocked in round 3: equiv.py rates its evidence weak, and that needs a line in config/portability/equiv.txt,",
    "Reopened: the C differs from the original only in the frame size; equiv.txt now accepts equiv.py's weak evidence.",
-   "Runs a state machine on D_800C5BFC, called from we_object0.c. State 1 sets up the first record from D_800C9868; state 2 steps across world polygons, up to 16 steps per call, recording up to 64 positions and turning when a step is refused; state 3 waits for D_800C4D58 to reach 400; state 4 moves the D_800DBFB8 entry at D_800C5C1C along the recorded positions and sets its height from the ground; state 5 goes back to 0 once D_800C4D38 is no longer VEHICLE_CHOCOBO."
+   "Runs a state machine on D_800C5BFC, called from we_object0.c. State 1 sets up the first record from D_800C9868; state 2 steps across world polygons, up to 16 steps per call, recording up to 64 positions and turning when a step is refused; state 3 waits for D_800C4D58 to reach 400; state 4 moves the D_800DBFB8 entry at D_800C5C1C along the recorded positions and sets its height from the ground; state 5 goes back to 0 once D_800C4D38 is no longer VEHICLE_CHOCOBO.",
+   "The C still compiles to the same 716 instructions in the same order, but the frame is 240 bytes instead of 264, so the 22 sp-relative instructions differ; no natural form produced the missing 24 bytes at sp+0xC8..0xDF, which the target never reads or writes. Tried this round: an empty inline helper taking the addresses of five unused locals after the glyphAt call (frame stays 240, so only the rejected dead `out = &x` stores grow it), and state 4's `height` as a real AngleSlot copied into an s32 local at three places (716 instructions each, but 3 to 6 more differ: the sp+0xC4 load moves before the branch, or a0/v1 swap), so the `(AngleSlot *)` cast on an s32 is still the only form with the right loads. A larger struct or union covering height plus 20 bytes was not run: it should land in the freed state 2 space at sp+0x78 rather than at sp+0xC4, but that is reasoning, not a test.",
+   "In src as a guarded NON_MATCHING block. Real-match attempt on 2026-12-22 (Opus, then Fable): the C has the original's 716 instructions, but its frame is 240 bytes instead of 264 (22 sp-relative instructions). The only byte matches found add dead code after state 4's glyphAt call (an if that is never true, or a pointer set to the addresses of five unused s32 locals), which review rejected. The original had address-taken locals there whose code the compiler removed."
   ],
   "status": "nonmatching",
   "updated": "2026-12-22"
@@ -1234,10 +1240,11 @@
   "notes": [
    "for a person: blocked in round 2: equiv.py agrees on every trial but stays weak (default run: \"200/200 trials agree, 15 paths, 31% of the original's instructions ran, 14% in 5 or more trials\"; with --trials 3000: \"3000/3000 trials agree, 30 paths, 45% of the original's instructions ran, 33% in 5 or more trials\"), because random states rarely pass the pad, D_800C4D7C, D_800C4DBC and D_800D23D8 checks. Only a full match or a person adding the function to config/portability/equiv.txt can clear that, and config/ is off limits to me. For the match: storing D_800D23D8[0] = 10 after D_800DBF74 += 0x80 fixed the s1/s2 swap at the top, and an if/else into a u8 local fixed most of the state-4 clamp. In base.c the only real difference left is that the original keeps the full address of D_800DBF81 in a2 for its single store (`addiu a2,a0,%lo`), where my C reuses the s5 register of a later load. Every other differing line is a branch offset shifted by that one instruction.",
    "Reopened by the orchestrator: its only blocker was equiv.py's weak rating, which a plain weak-evidence line in equiv.txt can settle once the untaken paths are read, and it is on the port's link list.",
-   "for a person: blocked in round 3: The C in src/world/we_object8.c matches (make verify: every binary Match, including world.ovl, field.ovl and SLUS_008.92), but review point 3 can't be met without losing the match. The original sets v0 = 0 on one early exit (`j .L800BA848` with `addu v0,zero,zero` in the delay slot) and reaches the same epilogue without setting v0 on every other path. A void function can't produce that instruction, and a defined return on every path adds instructions before the shared epilogue, so the match needs `s32` with `return 0` on that one path and the other paths falling off the end. That trips the modern compiler's -Wreturn-type check. The only caller (we_object0.c:309) ignores the result, so in C the fall-off is undefined only if a caller used the value, which none does. A person has to choose: keep the matched s32 form and allow the warning, or use a void NON_MATCHING block that drops the one instruction."
+   "for a person: blocked in round 3: The C in src/world/we_object8.c matches (make verify: every binary Match, including world.ovl, field.ovl and SLUS_008.92), but review point 3 can't be met without losing the match. The original sets v0 = 0 on one early exit (`j .L800BA848` with `addu v0,zero,zero` in the delay slot) and reaches the same epilogue without setting v0 on every other path. A void function can't produce that instruction, and a defined return on every path adds instructions before the shared epilogue, so the match needs `s32` with `return 0` on that one path and the other paths falling off the end. That trips the modern compiler's -Wreturn-type check. The only caller (we_object0.c:309) ignores the result, so in C the fall-off is undefined only if a caller used the value, which none does. A person has to choose: keep the matched s32 form and allow the warning, or use a void NON_MATCHING block that drops the one instruction.",
+   "Reopened: the port's world fixture reaches it, so it gets a void NON_MATCHING block; the return-type decision for the match stays open."
   ],
-  "status": "skipped",
-  "updated": "2026-12-20"
+  "status": "stuck",
+  "updated": "2026-12-22"
  },
  "asm/ovl/world/nonmatchings/we_object9/func_800BA870": {
   "attempts": 3,
