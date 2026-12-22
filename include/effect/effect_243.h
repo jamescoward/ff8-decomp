@@ -19,6 +19,9 @@ typedef struct {
     /** 0x34 */ s16 unk34;
     /** 0x36 */ u8 pad36[1];
     /** 0x37 */ u8 unk37;
+    /** 0x38 */ u8 unk38;
+    /** 0x39 */ u8 unk39;
+    /** 0x3A */ u8 unk3A;
 } D_801CCF5C_Struct_Unk44;
 
 typedef struct {
