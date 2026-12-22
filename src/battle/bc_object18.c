@@ -811,20 +811,20 @@ s32 func_800D3D3C(void) {
     return D_80102E70;
 }
 
-#ifdef NON_MATCHING
 void func_800D3D4C(s32 arg0, s32 arg1) {
     D_80102E40_Entry *entry;
+    s32 index;
+    s32 targets;
     s32 i;
 
     entry = func_800D3C50();
-    for (i = 0; i < D_80102E70; i++) {
-        func_800A5F24(arg1 != 0 ? i : 0, arg0, entry[i].unk0, entry[i].unk1, entry[i].unk2 & ~D_80102E40_ENTRY_UNK2_FLAG_80);
+    for (i = 0; i < D_80102E70; i++, entry++) {
+        index = arg1 != 0 ? i : 0;
+        targets = entry->unk2 & ~D_80102E40_ENTRY_UNK2_FLAG_80;
+        func_800A5F24(index, arg0, entry->unk0, entry->unk1, targets);
     }
     func_800D3D10();
 }
-#else
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object18", func_800D3D4C);
-#endif
 
 /**
  * @brief Call func_800D3D4C with a1 = 1.
