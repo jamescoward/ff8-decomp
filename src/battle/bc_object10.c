@@ -332,9 +332,14 @@ typedef struct func_800B9BF8_slot {
 } func_800B9BF8_slot;
 
 #define D_800F05F0_COUNT 11
+#define D_800F05F0_UNK0_VALUE_8E 0x8E
+#define D_800F05F0_UNK1_VALUE_3 3
 
 extern D_800F05F0_Entry D_800F05F0[D_800F05F0_COUNT];
 extern D_800F05F0_Entry *D_800F05E0;
+extern D_800F05F0_Entry *D_800F05E4;
+extern D_800F05F0_Entry *D_800F05E8;
+extern u8 D_800E3E7C[];
 
 // Each effect slot owns two bits of D_800F05F0_Entry.unk2, starting at bit slot * 2.
 #define D_800F05F0_UNK2_FLAG_1 0x1
@@ -407,6 +412,7 @@ typedef struct func_800B921C_table {
 // The part's command stream starts two words into the copied data.
 #define FUNC_800BA640_HEADER_SIZE 8
 #define FUNC_800BA640_DONE 2
+#define FUNC_800BA874_DONE 2
 
 static void func_800B921C(func_800B921C_arg0 *arg0, u8 *arg1);
 static u16 func_800B9518(func_800B9518_arg0 *arg0, func_800B921C_arg0 *arg1, u16 arg2);
@@ -436,28 +442,22 @@ typedef struct func_800B6764_handler {
 s32 func_800B6584(func_800B6764_handler *arg0);
 s32 func_800B66E0(func_800B6764_handler *arg0);
 
+typedef struct func_800B97D8_arg2 {
+    /** 0x00 */ u8 **unk0;
+    /** 0x04 */ u8 **unk4;
+} func_800B97D8_arg2;
+
 typedef struct func_800BAAC8_entry {
     /** 0x00 */ u8 pad0[0xC];
     /** 0x0C */ u8 unkC;
     /** 0x0D */ u8 unkD;
     /** 0x0E */ u8 unkE;
     /** 0x0F */ u8 unkF;
-    /** 0x10 */ BattleEntity *unk10;
+    /** 0x10 */ union {
+        /** 0x10 */ BattleEntity *entity;
+        /** 0x10 */ func_800B97D8_arg2 *ptrs;
+    } unk10;
 } func_800BAAC8_entry;
-
-typedef struct func_800B97D8_arg2 {
-    /** 0x00 */ u8 **unk0;
-    /** 0x04 */ u8 **unk4;
-} func_800B97D8_arg2;
-
-typedef struct func_800B97D8_arg0 {
-    /** 0x00 */ u8 pad0[0xC];
-    /** 0x0C */ u8 unkC;
-    /** 0x0D */ u8 unkD;
-    /** 0x0E */ u8 unkE;
-    /** 0x0F */ u8 unkF;
-    /** 0x10 */ func_800B97D8_arg2 *unk10;
-} func_800B97D8_arg0;
 
 s32 func_800B9BF8(func_800BAAC8_entry *arg0);
 s32 func_800B9F34(func_800BAAC8_entry *arg0);
@@ -2688,7 +2688,7 @@ static D_800F05F0_Entry *func_800B96EC(D_800F05F0_Entry *arg0, struct EffectAtta
 
     entry = func_800B91E4();
     *entry = *arg0;
-    entry->unk1 = 3;
+    entry->unk1 = D_800F05F0_UNK1_VALUE_3;
     func_800B3574(D_800F082C, arg0->unkC.ptr.unkC, arg0->unk4);
     entry->unkC.ptr.unkC = D_800F082C;
     D_800F082C = (u8 *)(((u32)D_800F082C + arg0->unk4 + 3) & ~3); // The pointer goes through an integer to mask it; pointers are 32 bits wide.
@@ -2698,8 +2698,7 @@ static D_800F05F0_Entry *func_800B96EC(D_800F05F0_Entry *arg0, struct EffectAtta
     return entry;
 }
 
-s32 func_800B97D8(func_800BAAC8_entry *arg0_) {
-    func_800B97D8_arg0 *arg0 = (func_800B97D8_arg0 *)arg0_;
+s32 func_800B97D8(func_800BAAC8_entry *arg0) {
     D_800F05F0_Entry *entry;
     // The compiled code only matches when these offsets are read through a pointer.
     s32 *offset0;
@@ -2712,12 +2711,12 @@ s32 func_800B97D8(func_800BAAC8_entry *arg0_) {
     switch (arg0->unkD) {
     case 0:
         for (i = 0; i < D_800F05F0_COUNT; i++) {
-            if (D_800F05F0[i].unk1 == 3 && D_800F05F0[i].unk0 == arg0->unkC) {
+            if (D_800F05F0[i].unk1 == D_800F05F0_UNK1_VALUE_3 && D_800F05F0[i].unk0 == arg0->unkC) {
                 entry = func_800B96EC(&D_800F05F0[i], &D_800EF2D0[arg0->unkF].unk060);
                 D_800F05E0 = entry;
                 D_800EF2D0[arg0->unkF].unk084 = (u8 *)entry; // unk084 is a byte pointer in the shared slot struct
-                arg0->unk10->unk0 = &entry->unk1C[0];
-                arg0->unk10->unk4 = &entry->unk1C[1];
+                arg0->unk10.ptrs->unk0 = &entry->unk1C[0];
+                arg0->unk10.ptrs->unk4 = &entry->unk1C[1];
                 return 2;
             }
         }
@@ -2730,7 +2729,7 @@ s32 func_800B97D8(func_800BAAC8_entry *arg0_) {
         }
         D_800F05E0 = func_800B91E4();
         offset10 = &func_801A0000.unk04[10];
-        D_800F05E0->unk1 = 3;
+        D_800F05E0->unk1 = D_800F05F0_UNK1_VALUE_3;
         D_800F05E0->unk0 = arg0->unkC;
         D_800F05E0->unk2 =
             func_800B9518(FUNC_801A0000_DATA(*offset10), FUNC_801A0000_DATA(func_801A0000.unk04[1]), D_800F0856);
@@ -2785,8 +2784,8 @@ s32 func_800B97D8(func_800BAAC8_entry *arg0_) {
         D_800F082C = dst;
         D_800EF2D0[arg0->unkF].unk084 = (u8 *)D_800F05E0; // unk084 is a byte pointer in the shared slot struct
         D_800EF2D0[arg0->unkF].unk060.mesh = &D_800F05E0->unkC.mesh;
-        arg0->unk10->unk0 = &D_800F05E0->unk1C[0];
-        arg0->unk10->unk4 = &D_800F05E0->unk1C[1];
+        arg0->unk10.ptrs->unk0 = &D_800F05E0->unk1C[0];
+        arg0->unk10.ptrs->unk4 = &D_800F05E0->unk1C[1];
         return 2;
     }
     return 0;
@@ -3063,7 +3062,60 @@ s32 func_800BA640(func_800BAAC8_entry *arg0) {
     return 0;
 }
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object10", func_800BA874);
+s32 func_800BA874(func_800BAAC8_entry *arg0) {
+    s32 *offset0;
+    s32 *offset1;
+    u8 *dst;
+    s32 i;
+    s32 j;
+
+    switch (arg0->unkD) {
+    case 0:
+        func_800C52D0(arg0->unkC + 0x96, &func_801A0000);
+        arg0->unkD++;
+        break;
+    case 1:
+        if (D_800F1B90 < 0) {
+            break;
+        }
+        D_800F05E4 = func_800B91E4();
+        D_800F05E4->unk1 = D_800F05F0_UNK1_VALUE_3;
+        D_800F05E4->unk0 = arg0->unkC;
+        D_800F05E4->unk2 = 0;
+        D_800F05E4->unk24 = 0xFF;
+        offset0 = &func_801A0000.unk04[0];
+        j = 0; // indexing by a variable, instead of [0], is needed for the match here and below
+        func_800B3574(D_800F082C, FUNC_801A0000_DATA(offset0[j]), func_801A0000.unk04[2] - offset0[j]);
+        D_800F05E4->unk4 = 0;
+        D_800F05E4->unk8.word = 0;
+        for (i = 0; i < D_800F05F0_COUNT; i++) {
+            if (D_800F05F0[i].unk1 == D_800F05F0_UNK1_VALUE_3 && D_800F05F0[i].unk0 == D_800F05F0_UNK0_VALUE_8E) {
+                D_800F05E8 = &D_800F05F0[i];
+            }
+        }
+        dst = D_800F082C;
+        D_800F05E4->unkC.ptr.unkC = D_800F05E8->unkC.ptr.unkC;
+        D_800F05E4->unkC.ptr.unk10 = D_800E3E7C;
+        D_800F05E4->unkC.ptr.unk14 = D_800F05E8->unkC.ptr.unk14;
+        D_800F05E4->unk30 = NULL;
+        D_800F05E4->unkC.ptr.unk18 = D_800F05E8->unkC.ptr.unk18;
+        D_800F05E4->unk2C = D_800F05E8->unk2C;
+        D_800F05E4->unk1C[0] = dst;
+        // offset1[j - 1] is unk04[0]. Pointing at unk04[0] instead changes the compiled code.
+        offset1 = &func_801A0000.unk04[1];
+        j = 0;
+        dst += offset1[j] - offset1[j - 1];
+        D_800F05E4->unk1C[1] = dst;
+        dst += offset1[j + 1] - offset1[j];
+        D_800F082C = dst;
+        D_800EF2D0[arg0->unkF].unk084 = (u8 *)D_800F05E4; // unk084 is a byte pointer in the shared slot struct
+        D_800EF2D0[arg0->unkF].unk060.mesh = &D_800F05E4->unkC.mesh;
+        arg0->unk10.ptrs->unk0 = &D_800F05E4->unk1C[0];
+        arg0->unk10.ptrs->unk4 = &D_800F05E4->unk1C[1];
+        return FUNC_800BA874_DONE;
+    }
+    return 0;
+}
 
 /**
  * @brief Call func_800B2B68 with D_800F0830.
@@ -3105,7 +3157,7 @@ void func_800BAAC8(s32 arg0, s32 arg1, BattleEntity *arg2) {
     entry->unkF = arg1;
     entry->unkE = 0;
     entry->unkD = 0;
-    entry->unk10 = arg2;
+    entry->unk10.entity = arg2;
 }
 
 void func_800BABC0(u8 *arg0, u32 arg1) {
@@ -3114,7 +3166,7 @@ void func_800BABC0(u8 *arg0, u32 arg1) {
 
     func_800B3574(arg0, arg0 + arg1, D_800F082C - arg0 - arg1);
     for (i = 0; i < D_800F05F0_COUNT; i++) {
-        if (D_800F05F0[i].unk1 == 3) {
+        if (D_800F05F0[i].unk1 == D_800F05F0_UNK1_VALUE_3) {
             if (arg0 < D_800F05F0[i].unkC.ptr.unkC) {
                 D_800F05F0[i].unkC.ptr.unkC -= arg1;
             }
