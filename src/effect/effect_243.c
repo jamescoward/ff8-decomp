@@ -1345,7 +1345,16 @@ INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A8AF4);
 
 INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A8B7C);
 
-INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A8BE8);
+void func_801A8BE8(void) {
+    s32 mask = D_801CCF7C[1];
+
+    if (D_801CCF60->unk4A & D_801CCF60_STRUCT_UNK4A_FLAG_8000) {
+        mask = ~mask;
+        D_801CCF78->unk4C &= mask;
+    }
+    D_801CCF7C += 2;
+    D_801CCF78->unk4C |= mask;
+}
 
 void func_801A8C48(void) {
 }
