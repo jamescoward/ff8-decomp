@@ -286,8 +286,13 @@ on both sides, a connected pad): the field font's glyph table is two bytes short
 port read its last pair from elsewhere (patched in the port, R20 in `docs/port-requests.md`);
 a script word with no argument hands its handler a register's leftover on the PS1 and 0 in the
 port (R22); the field's DrawSync callback is code the split keeps as data (R21); and two
-functions copy a halfword of stack padding into each model (R15). The world map and the battle
-can't be compared until they run their frames.
+functions copy a halfword of stack padding into each model (R15).
+
+The world map is compared at the start of its frame 1, which covers its whole setup, and matches
+with every difference explained. That run found the world map's strip primitives outside
+`psx_ram`, where no ordering table could reach them (R28). Later frames wait for C for
+`func_800B8C70`. The battle's frames are counted from when its stage shows, and the port doesn't
+get there yet: it stops at the stage overlay's own code (R29).
 
 ### The nightly integration check
 
@@ -323,8 +328,9 @@ December 2026, the boot and the field fixtures run none, the world fixture 3 and
 A few things to expect when reading it. RAM in the emulator checks often differs a little,
 because code that isn't the original byte for byte takes a different time, and the game keeps
 clocks and counters. A function that uses its own file's data can't be swapped in on its own
-copy, so it is listed as left out and isn't covered by the emulator checks. The world and
-battle port comparisons say "not run" until those modes run their frames in the port.
+copy, so it is listed as left out and isn't covered by the emulator checks. The battle's port
+comparison says ERROR until the port reaches the frame it compares at (R29 in
+`docs/port-requests.md`).
 
 Every check reports only for now: the job passes whatever it finds. Each check has a
 `required` switch in `config/nightly.yaml`, off for all of them, and the file says what turning
@@ -352,6 +358,9 @@ Choose per subsystem between PSY-Z's code and ff9-3ds's, and write down why in e
 3. **Sound**: FF8's driver writes SPU registers directly, so the SPU must be emulated at
    register level. Run it on the second core, fed by a ring of register writes
    (`ff9-3ds:port/3ds/spu_client.c`, `ff9-3ds:port/psx/spu_*.c`).
+
+   So far: the host program plays the game's music and sound effects through ff9-3ds's SPU and
+   writes them to a WAV (`--wav`), as close to PCSX-Redux's as `port/README.md` ("Sound") says.
 4. **Movies**: MDEC decoding on a worker thread (`ff9-3ds:port/game/movie.c`). Note that
    `ff9-3ds:port/psx/mdec_decode.c` is GPL-2.0-or-later code from Mednafen.
 
