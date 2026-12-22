@@ -248,6 +248,21 @@ cores with no GPU, 45 of them in the intro. The program sees the emulated consol
 slowly the emulator goes. Azahar doesn't model the GPU's speed or the CPU's caches, though, so frame
 rates in the log are not the console's.
 
+### Comparing its frames with the host's
+
+`port/tools/render_compare.py` (tasks D2 and D5) runs both programs from the same options and compares
+their frames at the same vblanks, with the host's renderer as the reference:
+
+```
+python3 port/tools/render_compare.py --disc "rom/<disc 1>.cue" --scenario port/scenarios/field.txt --at 60 150 299
+python3 port/tools/render_compare.py --disc "rom/<disc 1>.cue" --pad 300:0x08F0 --pad 330:0 --at 1000
+```
+
+The second one compares the title menu. For each frame it prints how many pixels differ, in the PS1's 5
+bits a channel, and `build/port/render/field-299.png` shows the host's frame, the 3DS's and their
+difference side by side. The 3DS program runs through `azahar.py`, whose output goes to
+`build/port/render/field/3ds/`.
+
 ### SDK functions PSY-Z doesn't have
 
 `port/sdk/psyq.c` defines these for the host program until PSY-Z has them. Most do what FF8's own
@@ -328,6 +343,7 @@ code from Mednafen). When you copy or adapt a file from another project:
   `tools/psxlink.py` and `tools/check_nodata.py` (commit `41c3c74`), CC0.
 - `port/runtime/3ds/ctr.c`: its exception handler adapted from ff9-3ds `port/3ds/platform.c`
   (commit `41c3c74`), GPL-3.0-or-later.
+- `port/tools/render_compare.py`: adapted from ff9-3ds `tools/render_diff.py` (commit `c38de6b`), CC0.
 - `port/tools/azahar.py`: written new, but the way it runs Azahar (a display of its own, a portable
   user directory, stopping only its own process) follows ff9-3ds `tools/azahar.sh` (commit
   `c38de6b`), CC0.
