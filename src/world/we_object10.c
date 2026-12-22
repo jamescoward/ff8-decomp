@@ -1366,7 +1366,47 @@ s32 func_800BF024(WorldBlockPolygon *cand, SVECTOR *point, AngleSlot *out, World
 INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object10", func_800BF024);
 #endif
 
+#ifdef NON_MATCHING
+void func_800BF20C(WorldBlockPolygon *arg0, s32 arg1, s32 arg2) {
+    // The vertices follow the polygon list, so arg0 is read as an SVECTOR array.
+    SVECTOR *verts = (SVECTOR *)arg0;
+    SVECTOR *staged = (SVECTOR *)getScratchAddr(0);
+    VECTOR trans;
+    s32 sz;
+    s32 depth;
+    s32 height;
+    s32 vz;
+    s32 i;
+
+    gte_sttr(&trans);
+    gte_ldtr(0, 0, 0);
+
+    // Each pass adjusts the vertex before it, so the loop runs once past the last vertex.
+    for (i = 0; i <= arg1; i++) {
+        staged[i].vx = verts[i].vx + trans.vx;
+        staged[i].vy = verts[i].vy + trans.vy;
+        // The original stores this sum as a whole word, so its high half lands in pad.
+        vz = verts[i].vz + trans.vz;
+        staged[i].vz = vz;
+        staged[i].pad = vz >> 16;
+        gte_ldv0(&staged[i]);
+        gte_rtps();
+        if (i != 0) {
+            depth = (sz >> 2) - arg2;
+            if (depth >= 0) {
+                height = ((staged[i - 1].vy - trans.vy) * (ONE - depth)) >> 12;
+                depth >>= 6;
+                staged[i - 1].vy = height + trans.vy + depth * depth;
+            }
+        }
+        gte_stsz(&sz);
+    }
+
+    gte_SetTransVector(&trans);
+}
+#else
 INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object10", func_800BF20C);
+#endif
 
 INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object10", func_800BF2E8);
 
