@@ -97,6 +97,8 @@ void func_800D0B24(void);
 
 s32 func_800D0EF8(void);
 
+void func_800D0FB0(void);
+
 s32 func_800D121C(s32 a0);
 
 void func_800D13CC(void);
