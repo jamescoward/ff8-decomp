@@ -117,6 +117,8 @@ typedef struct {
     /** 0xD8 */ s32 *unkD8;
     /** 0xDC */ u8 padDC[0x2];
     /** 0xDE */ u8 unkDE;
+    /** 0xDF */ u8 padDF[0x2];
+    /** 0xE1 */ s8 unkE1;
 } D_801CCF78_Struct;
 
 #define D_801CCF78_STRUCT_UNKCA_FLAG_8000 0x8000
