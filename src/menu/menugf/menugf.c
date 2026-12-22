@@ -36,6 +36,7 @@ static void func_801E592C(s32 a0);
 static void func_801E59E0(s32 arg0, s32 arg1, AbilityListEntry *arg2);
 static void *func_801E6884(void *, void *, s32, s32, s32, s32);
 static void *func_801E69B0(void *arg0, void *arg1, s32 arg2, s32 arg3, u16 arg4);
+static void *func_801E733C(func_801E6BB8_arg0 *arg0, void *arg1, void *arg2, s32 arg3, s32 arg4);
 
 #define GF_ICONS_PER_ROW 8
 #define GF_ICON_COLUMN_SPACING 40
@@ -445,7 +446,35 @@ void *func_801E70A8(void *arg0, void *arg1, s32 arg2, s32 arg3, s32 arg4) {
     return arg1;
 }
 
-INCLUDE_ASM("asm/ovl/menugf/nonmatchings/menugf", func_801E733C);
+static void *func_801E733C(func_801E6BB8_arg0 *arg0, void *arg1, void *arg2, s32 arg3, s32 arg4) {
+    MenuDisplayConfig *cfg = &g_menuDisplayCfg;
+    s32 arrows;
+    s32 x;
+    s32 y;
+
+    cfg->iconType = ICON_ABILITY;
+    cfg->iconSubType = 0;
+    cfg->windowBackgroundRect.x = arg3 + 144;
+    cfg->windowBackgroundRect.y = arg4 + 56;
+    cfg->windowBackgroundRect.w = 216;
+    cfg->windowBackgroundRect.h = 160;
+    cfg->columnCount = GF_LIST_ROWS;
+    cfg->pageStart = arg0->unk36;
+    cfg->pageEnd = arg0->unk37;
+    cfg->scrollOffset = arg0->unk28;
+    cfg->unk1E[0] = g_gameState.gfs[arg0->unk31].learning;
+    if (D_801E7E84 > GF_LIST_ROWS) {
+        x = cfg->windowBackgroundRect.x + 40;
+        y = cfg->windowBackgroundRect.y;
+        arg2 = func_801F5F30(arg1, arg2, x, y, g_menuTint[MENU_TINT_NORMAL], arg0->unk36);
+        arrows = 1;
+        if (arg0->unk36 == 0) {
+            arrows = 2;
+        }
+        arg2 = func_801F5F60(arg1, arg2, g_menuTint[MENU_TINT_NORMAL], arrows);
+    }
+    return func_801EFBB4(arg1, arg2, func_801E70A8);
+}
 
 INCLUDE_ASM("asm/ovl/menugf/nonmatchings/menugf", func_801E7480);
 

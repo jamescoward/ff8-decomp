@@ -37,7 +37,10 @@ typedef struct {
     /** 0x32 */ u8 unk32;
     u8 pad33;
     /** 0x34 */ u8 unk34;
-    u8 pad35[0x22];
+    u8 pad35;
+    /** 0x36 */ u8 unk36;
+    /** 0x37 */ u8 unk37;
+    u8 pad38[0x1F];
     /** 0x57 */ u8 unk57;
 } func_801E6BB8_arg0;
 
@@ -87,7 +90,6 @@ void func_801E7CF4(u8 *a0);
 /* Bodies still in assembly; used both as callbacks (cast to s32) and called
  * directly, so their argument lists are declared K&R-style until known. */
 extern void func_801E5A60();
-void *func_801E733C(func_801E6BB8_arg0 *, void *, void *, s32, s32);
 void *func_801E77B4(func_801E6BB8_arg0 *, void *, void *, s32, s32, s32);
 void *func_801E7988(func_801E6BB8_arg0 *arg0, void *arg1, void *arg2);
 
