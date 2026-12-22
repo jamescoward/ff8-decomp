@@ -1123,10 +1123,12 @@ INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object21", func_800DE6FC);
 #endif
 
 static inline s32 func_800DE8EC_unk(s32 arg0, s32 arg1) {
+    s32 mask;
     s32 i;
 
     for (i = 0; i < 32; i++) {
-        if (arg0 & (1 << i)) {
+        mask = 1 << i;
+        if (arg0 & mask) {
             if (arg1 == 0) {
                 return i;
             }
@@ -1136,19 +1138,16 @@ static inline s32 func_800DE8EC_unk(s32 arg0, s32 arg1) {
     return 0;
 }
 
-#ifdef NON_MATCHING
 void func_800DE8EC(func_800DE004_arg0 *arg0, s32 arg1) {
     DuelEntry *duels;
-    DuelEntry *duel;
     DuelSequence *sequences;
     u8 *nextSequence;
     u16 *buttons;
     s32 learned;
     s32 next;
     s32 id;
-    s32 flag;
+    u16 flag;
     s32 button;
-    s32 icon;
     s32 value;
     s32 i;
     s32 j;
@@ -1161,17 +1160,15 @@ void func_800DE8EC(func_800DE004_arg0 *arg0, s32 arg1) {
         next = *nextSequence++;
         id = sequences[next].startMove;
         arg0->unk1D[i] = next;
-        duel = &duels[id];
-        buttons = duel->buttons;
+        buttons = duels[id].buttons;
         flag = *buttons & DUEL_BUTTON_FLAG_100;
         for (j = 0; j < FUNC_800DE004_BUTTON_COUNT; j++) {
             button = *buttons++;
             if (button != DUEL_BUTTON_UNK_FFFF) {
-                icon = func_800DE8EC_unk(button & 0xF0FF, 0) - FUNC_800DE004_UNK20_UNK80;
+                arg0->unk20[i][j] = func_800DE8EC_unk(button & 0xF0FF, 0) - FUNC_800DE004_UNK20_UNK80;
             } else {
-                icon = FUNC_800DE004_UNK20_UNK7;
+                arg0->unk20[i][j] = FUNC_800DE004_UNK20_UNK7;
             }
-            arg0->unk20[i][j] = icon;
         }
         value = id;
         if (flag) {
@@ -1190,9 +1187,6 @@ void func_800DE8EC(func_800DE004_arg0 *arg0, s32 arg1) {
     arg0->unk16 = arg1;
     arg0->unk30 = 1;
 }
-#else
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object21", func_800DE8EC);
-#endif
 
 /**
  * @brief Process entity data inside a critical section.
