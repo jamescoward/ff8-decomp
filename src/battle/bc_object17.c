@@ -16,6 +16,10 @@
 #include "battle/bc_object16.h"
 #include "battle/bc_object18.h"
 #include "battle/bc_object20.h"
+#include "ui/countdown.h"
+#include "battle/bc_object9.h"
+#include "thread.h"
+#include "battle_results/display.h"
 #include "battle/bc_object21.h"
 #include "ui/display.h"
 #include "character.h"
@@ -61,6 +65,9 @@ extern s32 D_800FB418;
 extern s32 D_800FB41C;
 extern u8 D_800FB42D;
 extern u16 D_800FB42E;
+extern s32 D_800FB430;
+extern s32 D_800FB440;
+extern s32 D_800FB44C;
 extern u8 D_80082FB0;
 extern u8 D_80082FB1;
 s32 func_800D134C(void);
@@ -70,6 +77,10 @@ static void func_800D1388(void);
 static TSPRT *func_800D1DAC(u32 *arg0, TSPRT *arg1, D_80103420_Struct *arg2, s32 arg3, s32 arg4);
 static TSPRT *func_800D2A48(D_80103420_Struct *arg0, u32 *arg1, TSPRT *arg2, s32 arg3);
 static s32 func_800D17D8(void);
+static void func_800D05D0(void);
+void func_800CFFC4(void);
+void func_800D1654(void);
+void func_800D29E8(void);
 static void func_800D16DC(void);
 static void func_800D2DD4(RECT *arg0, s32 arg1);
 
@@ -91,6 +102,19 @@ typedef struct {
     /** 0x23 */ u8 pad23[0xA];
     /** 0x2D */ s8 unk2D;
 } func_800D0B0C_scratch;
+
+typedef struct {
+    /** 0x00 */ u8 pad0[4];
+    /** 0x04 */ s16 unk4;
+    /** 0x06 */ s16 unk6;
+    /** 0x08 */ u8 pad8[0x16];
+    /** 0x1E */ u16 unk1E;
+    /** 0x20 */ u8 pad20;
+    /** 0x21 */ u8 unk21;
+    /** 0x22 */ u8 unk22;
+    /** 0x23 */ u8 pad23[9];
+    /** 0x2C */ u8 unk2C;
+} func_800D0608_scratch;
 
 #define FUNC_800D0EF8_FLAG_1E_10 0x10
 
@@ -122,9 +146,6 @@ typedef struct {
 
 #define FUNC_800D2044_FLAG_C_1 0x1
 
-#define FUNC_800D0760_FLAG_1 0x1
-#define FUNC_800D0760_FLAG_2 0x2
-#define FUNC_800D0760_FLAG_4 0x4
 
 typedef struct {
     /** 0x00 */ u8 pad0[0x1E];
@@ -252,6 +273,10 @@ typedef struct {
             /** 0x2 */ u8 unk12;
             /** 0x3 */ u8 unk13;
         } bytes;
+        struct {
+            /** 0x0 */ u32 unk0_0 : 4;
+            /** 0x0 */ u32 unk0_4 : 28;
+        } bits;
     } unk10;
 } func_800D0C3C_block;
 
@@ -576,11 +601,51 @@ void func_800D056C(s32 a0) {
     ExitCriticalSection();
 }
 
+#ifdef NON_MATCHING
+// Entry point of the thread func_800D0FB0 opens.
+static void func_800D05D0(void) {
+    while (1) {
+        func_800CFFC4();
+        switchThread(0);
+    }
+}
+#else
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object17", func_800D05D0);
+#endif
 
+#ifdef NON_MATCHING
+void func_800D0608(void) {
+    func_800D0608_scratch *spad;
+    u32 count;
+
+    spad = (func_800D0608_scratch *)getScratchAddr(0xE4);
+    D_800FB430++;
+    spad->unk21 = 0;
+    if (func_800CF3FC() != NULL) {
+        count = D_800FB430;
+        if (count - func_800CF3E0() >= D_800FB440) {
+            spad->unk22 = 0;
+            if (D_800FB43C != NULL) {
+                spad->unk4 = D_800FB43C->ofs[0];
+                spad->unk6 = D_800FB43C->ofs[1];
+            }
+            D_800FB434 = count;
+            PutDispEnv(func_800CF3FC());
+            spad->unk21 = 1;
+            spad->unk2C++;
+            func_800CF3F0(NULL);
+            if (D_800FB43C != NULL) {
+                func_800DA5DC();
+                func_800D29E8();
+                func_800CF4D4((u8)D_800F05D8);
+            }
+        }
+    }
+    switchThread(D_800FB44C);
+}
+#else
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object17", func_800D0608);
-
-extern u8 D_800FB440[];
+#endif
 
 /**
  * @brief Store pointer, run two init functions, then poll until complete.
@@ -589,11 +654,11 @@ extern u8 D_800FB440[];
  * with a2, then polls func_800CF3FC in a loop until it returns 0.
  */
 void func_800D0714(s32 a0, DISPENV *a1, DRAWENV *a2) {
-    *(s32 *)D_800FB440 = a0;
+    D_800FB440 = a0;
     func_800CF3F0(a1);
     func_800CF40C(a2);
     do {
-    } while (func_800CF3FC() != 0);
+    } while (func_800CF3FC() != NULL);
 }
 
 void func_800D0760(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
@@ -648,9 +713,23 @@ void func_800D0814(s32 arg0, s32 arg1) {
 }
 
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object17", func_800D0844);
+void func_800D0844(s32 arg0, s32 arg1) {
+    if (arg0 < 0) {
+        func_800D0C3C_block *block0 = &((func_800D0C3C_scratch *)getScratchAddr(0xE4))->unk48[0];
+        func_800D0C3C_block *block1 = &((func_800D0C3C_scratch *)getScratchAddr(0xE4))->unk48[1];
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object17", func_800D0868);
+        block0->unk10.bits.unk0_0 = arg1;
+        block1->unk10.bits.unk0_0 = arg1;
+    } else if ((arg0 & 3) >= 2) {
+        func_800D0C3C_block *block = &((func_800D0C3C_scratch *)getScratchAddr(0xE4))->unk48[0];
+
+        block->unk10.bits.unk0_0 = arg1;
+    } else {
+        func_800D0C3C_block *block = &((func_800D0C3C_scratch *)getScratchAddr(0xE4))->unk48[1];
+
+        block->unk10.bits.unk0_0 = arg1;
+    }
+}
 
 /**
  * @brief Wrapper for setFocusedDialog.
@@ -666,7 +745,14 @@ void func_800D08E4(s32 arg0) {
     renderDisplay(arg0);
 }
 
+#ifdef NON_MATCHING
+void func_800D0904(P_TAG *arg0) {
+    storeGpuPacket(drawBattleCountdown(arg0, func_800DF7C8((s32)arg0, getDisplayListHead())));
+    storeGpuPacket(func_800D6294(arg0, getDisplayListHead()));
+}
+#else
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object17", func_800D0904);
+#endif
 
 
 void func_800D0970(P_TAG *arg0, DRAWENV *arg1, s32 arg2) {
@@ -800,7 +886,63 @@ void func_800D0F74(void) {
     ExitCriticalSection();
 }
 
+#ifdef NON_MATCHING
+void func_800D0FB0(void) {
+    func_800D0608_scratch *spad;
+
+    SetPlayTimePaused(0);
+    swapDisplayList();
+    RequestActuatorSetup(0);
+    D_800FB42D = 0;
+    D_800FB41C = 0;
+    D_800FB43C = NULL;
+    spad = (func_800D0608_scratch *)getScratchAddr(0xE4);
+    D_800FB42E = GetStickDeadZoneSquared(0);
+    spad->unk22 = 0;
+    spad->unk4 = 0;
+    spad->unk6 = 0;
+    func_800D0C3C();
+    D_800FB430 = 0;
+    D_800FB434 = 0;
+    stopVibration(-1);
+    D_800FB440 = 1;
+    func_800CF3F0(NULL);
+    func_800D0760(128, 128, 0, 0);
+    func_800D0760(128, 128, 0, FUNC_800D0760_FLAG_2);
+    func_800D0844(-1, 1);
+    spad->unk1E &= ~BATTLE_SCRATCH_UNK1E_FLAG_UNK2;
+    D_80102C58 = &D_800FB458[0xF00];
+    D_80102C5C = D_800FB458;
+    ClearOTag(D_80102C58, 11);
+    func_800D0B0C();
+    D_80103238 = 0;
+    func_800DC62C();
+    func_800DDF6C();
+    func_800D6310();
+    func_800D1654();
+    func_800D5B3C();
+    func_800D325C();
+    func_800CED84();
+    func_800DC3D0();
+    func_800DD1A8();
+    func_800D3BB8();
+    func_800DF794();
+    SetAutoRepeatButtonMask(0, 0, 0x5000);
+    SetAutoRepeatButtonMask(0, 1, 0xA000);
+    SetAutoRepeatButtonMask(0, 2, 0xF0);
+    SetAutoRepeatButtonMask(0, 3, 0xF);
+    D_800FB44C = openThreadSafe(func_800D05D0, getThreadStackTop());
+    D_80102C58 = D_800FB458;
+    D_80102C5C = &D_800FB458[0xF00];
+    spad->unk1E &= ~BATTLE_SCRATCH_UNK1E_FLAG_UNK8;
+    func_800CF4D4(128);
+    setTextBrightness(ONE);
+    D_800FB418 = 0;
+    D_800FB42C = 0;
+}
+#else
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object17", func_800D0FB0);
+#endif
 
 /**
  * @brief Check a condition and optionally call the handler, inside a critical section.
