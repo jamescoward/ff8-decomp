@@ -1468,7 +1468,16 @@ INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801AB4E0);
 
 INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801AB5BC);
 
-INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801AB650);
+void func_801AB650(void) {
+    s32 value = D_801CCF7C[1];
+    s32 high;
+
+    D_801CCF7C += 2;
+    // The match needs both parts split into locals; a single expression makes gcc load the value too late.
+    high = (value & 0x1F0) << 2;
+    value &= 0xF;
+    D_801CCF78->unk9A = D_801CCF6C->unk1C + value + high;
+}
 
 INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801AB698);
 
