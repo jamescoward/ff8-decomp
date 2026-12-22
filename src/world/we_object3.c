@@ -1868,7 +1868,6 @@ s32 func_800A2D50(s32 code, s32 angZ, SVECTOR *angles, VECTOR *hitPos, s32 arg4,
  * again, which is what the rest of the world renderer expects.
  *
  * @param kind   Dispatch code; selects the scene for the spread and the bias.
- * @param slot   Slot whose @c position anchors the fan.
  * @param angles Slot heading; only @c vy is read, as an unsigned angle.
  * @param flag   Passed through to @c func_800B21EC.
  * @return @c func_800B21EC's result — negative when the fan was rejected.
@@ -1881,7 +1880,7 @@ s32 func_800A2D50(s32 code, s32 angZ, SVECTOR *angles, VECTOR *hitPos, s32 arg4,
  *       registers live across these three calls. Both idioms are the ones
  *       @c func_800A2D50 uses for the same fan-building sequence.
  */
-s32 func_800A358C(s32 kind, SlotEntry *slot, SVECTOR *angles, s32 flag) {
+s32 func_800A358C(s32 kind, VECTOR *arg1, SVECTOR *angles, s32 flag) {
     WorldSpriteRec rec;
     SVECTOR ang;
     SVECTOR yang;
@@ -1926,9 +1925,9 @@ s32 func_800A358C(s32 kind, SlotEntry *slot, SVECTOR *angles, s32 flag) {
     gte_SetRotMatrix(&m);
     gte_SetTransVector(&xf);
 
-    e->pos.vx = slot->position.vx + xf.vx;
-    e->pos.vy = slot->position.vy + xf.vy;
-    e->pos.vz = slot->position.vz + xf.vz;
+    e->pos.vx = arg1->vx + xf.vx;
+    e->pos.vy = arg1->vy + xf.vy;
+    e->pos.vz = arg1->vz + xf.vz;
     e->cellId = worldPosToCell(&e->pos, &e->cell);
     e->flag = WORLD_SPRITE_PLACED;
     e++;
@@ -1937,9 +1936,9 @@ s32 func_800A358C(s32 kind, SlotEntry *slot, SVECTOR *angles, s32 flag) {
         gte_ldv0(&pts[i - 1]);
         gte_mvmva(1, 0, 0, 0, 0);
         gte_stlvnl(&xf);
-        e->pos.vx = slot->position.vx + xf.vx;
-        e->pos.vy = slot->position.vy + xf.vy;
-        e->pos.vz = slot->position.vz + xf.vz;
+        e->pos.vx = arg1->vx + xf.vx;
+        e->pos.vy = arg1->vy + xf.vy;
+        e->pos.vz = arg1->vz + xf.vz;
         e->cellId = worldPosToCell(&e->pos, &e->cell);
         e->flag = WORLD_SPRITE_PLACED;
     }
