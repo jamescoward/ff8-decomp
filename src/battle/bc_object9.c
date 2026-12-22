@@ -88,6 +88,21 @@ typedef struct {
 #define FUNC_800B24C8_BUFFER ((func_800B24C8_buffer *)&func_801A0000)
 #define FUNC_800B24C8_C5304_ARG0_UNKA5 0xA5
 
+/**
+ * The load buffer at func_801A0000 while func_800B304C uses it: laid out as in func_800B24C8_buffer,
+ * but the file loaded at 0x900 is the font itself.
+ */
+typedef struct {
+    /** 0x000 */ union {
+        /** 0x000 */ NameStrip strips[PARTY_SLOT_COUNT];
+        /** 0x000 */ u16 half[1];
+    } unk0;
+    /** 0x900 */ NameFont unk900;
+} func_800B304C_buffer;
+
+#define FUNC_800B304C_BUFFER ((func_800B304C_buffer *)&func_801A0000)
+#define FUNC_800B304C_C5304_ARG0_UNKA4 0xA4
+
 typedef struct {
     /** 0x00 */ u8 unk0[0xC];
     /** 0x0C */ u8 unkC;
@@ -157,6 +172,7 @@ static func_800B2A84_List *func_800B4248(void);
 static void func_800B3738(void);
 
 static s32 func_800B2F3C(func_800B2F3C_arg0 *arg0);
+static s32 func_800B304C(func_800B2F3C_arg0 *arg0);
 static s32 func_800B24C8(func_800B27AC_arg0 *arg0);
 
 struct func_800B42B4_arg1 {
@@ -1443,6 +1459,7 @@ void func_800B243C(s32 arg0) {
 
 extern u8 *D_800EEED8;
 extern u8 D_800E3C2C[];
+extern RECT D_800E3D04;
 extern u8 D_800E3D0C;
 extern SVECTOR D_800E3D14;
 // this is the vz of D_800E3D14; the match needs the separate symbol
@@ -1909,8 +1926,25 @@ void func_800B2FF8(s32 a0, u8 *a1) {
     }
 }
 
-void func_800B304C(s32 arg0);
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object9", func_800B304C);
+static s32 func_800B304C(func_800B2F3C_arg0 *arg0) {
+    switch (arg0->unkC) {
+    case 0:
+        func_800C5304(FUNC_800B304C_C5304_ARG0_UNKA4, &FUNC_800B304C_BUFFER->unk900);
+        arg0->unkC++;
+        break;
+    case 1:
+        if (D_800F1B90 >= 0) {
+            func_80037308(&FUNC_800B304C_BUFFER->unk900, FUNC_800B304C_BUFFER->unk0.strips);
+            func_800BB024(&D_800E3D04, FUNC_800B304C_BUFFER->unk0.half);
+            arg0->unkC++;
+        }
+        break;
+    case 2:
+        *arg0->unk14 = 0xFF;
+        return 2;
+    }
+    return 0;
+}
 
 /**
  * @brief Allocate a handler for func_800B304C, initialize fields, and clear target byte.
