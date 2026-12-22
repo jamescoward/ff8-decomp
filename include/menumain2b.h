@@ -63,7 +63,9 @@ s32 func_801F738C(s32);
 s32 func_801F7394(s32);
 void *func_801F739C(void *a0, void *a1, s32 a2, s32 a3, s32 a4, MenuRowCallback a5);
 s32 func_801F7454(s32 charId, s32 magicId, s32 amount);
+s32 func_801F75A4(s32, s32, s32);
 void func_801F75EC(s32 charId, s32 magicId, s32 amount);
+void func_801F76A8(s32, s32, s32);
 s32 func_801F76E0(s32, s32, s32);
 
 void func_801F5190(s32 charId);

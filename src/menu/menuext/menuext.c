@@ -41,8 +41,8 @@ typedef struct {
     /** 0x24 */ func_801E59A0_arg1 *unk24;
     /** 0x28 */ u8 *unk28;
     /** 0x2C */ u8 *unk2C;
-    /** 0x30 */ u8 *unk30;
-    /** 0x34 */ u8 *unk34;
+    /** 0x30 */ ItemSlot *unk30;
+    /** 0x34 */ ItemSlot *unk34;
     /** 0x38 */ s16 unk38;
     /** 0x3A */ s16 unk3A;
     /** 0x3C */ s16 unk3C;
@@ -70,13 +70,12 @@ typedef struct {
 #include "numstr.h"
 
 extern u8 D_801E8C10[];
-extern u8 D_801E8C20[];
+extern ItemSlot D_801E8C20[];
 extern u8 D_801E8D00[];
 extern u8 D_801E8D80[];
 extern func_801E59A0_arg1 D_801E8E00[];
 extern u8 D_801E9600[];
 u8 *func_801E5C08(ExtMenuCtx *, s32, s32, s32);
-s32 func_801E64B4(ExtMenuCtx *);
 void *func_801E7858(void *, void *, s32, s32, s32);
 void *func_801E7B00(void *, void *, s32, s32, s32);
 void *func_801E7D88(void *, void *, s32, s32, s32);
@@ -98,8 +97,9 @@ static s32 func_801E60C4(s32 card);
 static void func_801E6114(ItemSlot *arg0, s32 arg1, s32 arg2);
 static s32 func_801E61B4(ExtMenuCtx *arg0);
 static s32 func_801E6338(s32 arg0, s32 arg1);
-static s32 func_801E63F4(s32 arg0, func_801E59A0_arg1 *arg1, u8 *arg2);
+static s32 func_801E63F4(s32 arg0, func_801E59A0_arg1 *arg1, ItemSlot *arg2);
 static s32 func_801E6458(ExtMenuCtx *arg0, s32 arg1, s32 arg2);
+static s32 func_801E64B4(ExtMenuCtx *arg0);
 static void func_801E6748(ExtMenuCtx *arg0);
 static void *func_801E76D4(void *arg0, void *arg1, s32 arg2, s32 arg3, s32 arg4);
 static void *func_801E8598(ExtMenuCtx *arg0, void *arg1, void *arg2);
@@ -130,7 +130,7 @@ void func_801E5828(ExtMenuCtx *a0) {
     u8 *ptr;
 
     i = 0;
-    ptr = D_801E8C20;
+    ptr = &D_801E8C20[0].id;
 
     for (; i < 0x6E; i++) {
         ptr[0] = 0;
@@ -397,15 +397,16 @@ s32 func_801E5F48(s32 a0, s32 a1) {
  * @param a1 Pointer to byte-pair table
  * @return Value byte after matched id, or 0 if not found
  */
-s32 func_801E5FA8(s32 a0, u8 *a1) {
+s32 func_801E5FA8(s32 a0, ItemSlot *a1) {
+    u8 *slot = &a1->id;
     s32 i = 0;
 top:
     {
-        s32 id = a1[0];
-        a1++;
+        s32 id = slot[0];
+        slot++;
         if (a0 != id) goto skip;
         {
-            s32 val = a1[0];
+            s32 val = slot[0];
             if (val != 0) {
                 return val;
             }
@@ -413,7 +414,7 @@ top:
     }
 skip:
     i++;
-    a1++;
+    slot++;
     if (i < 0xC6) goto top;
     return 0;
 }
@@ -429,7 +430,7 @@ skip:
  * @return Number of valid entries found.
  */
 s32 func_801E5FE8(void) {
-    u8 *ptr = D_801E8C20;
+    u8 *ptr = &D_801E8C20[0].id;
     s32 count = 0;
     s32 i = count;
 
@@ -603,7 +604,7 @@ static s32 func_801E6338(s32 arg0, s32 arg1) {
     return full != arg1;
 }
 
-static s32 func_801E63F4(s32 arg0, func_801E59A0_arg1 *arg1, u8 *arg2) {
+static s32 func_801E63F4(s32 arg0, func_801E59A0_arg1 *arg1, ItemSlot *arg2) {
     if (arg0 == 0) {
         return 2;
     }
@@ -623,7 +624,68 @@ static s32 func_801E6458(ExtMenuCtx *arg0, s32 arg1, s32 arg2) {
     return 0;
 }
 
-INCLUDE_ASM("asm/ovl/menuext/nonmatchings/menuext", func_801E64B4);
+static s32 func_801E64B4(ExtMenuCtx *arg0) {
+    func_801E59A0_arg1 *entry = &arg0->unk24[arg0->unk4D];
+    s32 inputCount = arg0->unk4F * entry->unk06;
+    s32 outputCount = arg0->unk4F * entry->unk02;
+    s32 inputId = entry->unk05;
+    s32 outputId = entry->unk07;
+    s32 row;
+    s32 page;
+    s32 result;
+
+    switch (arg0->unk45) {
+    case 0:
+        func_801F75A4(arg0->charIdx, outputId, outputCount);
+        func_801E6114(arg0->unk30, inputId, inputCount);
+        func_801E6338(outputId, func_80036EC0());
+        inputCount = func_801E5FA8(inputId, arg0->unk30);
+        func_801F5400(arg0->charIdx);
+        func_801F1B4C(arg0->charIdx);
+        break;
+    // Keep cases 1 and 3 separate to match the original jump table.
+    case 1:
+        func_801E60E4(outputId, outputCount);
+        func_801E6114(arg0->unk30, inputId, inputCount);
+        inputCount = func_801E5FA8(inputId, arg0->unk30);
+        break;
+    case 2:
+        func_801F75A4(arg0->charIdx, outputId, outputCount);
+        func_801F76A8(arg0->charIdx, inputId, inputCount);
+        inputCount = func_801E5F48(arg0->charIdx, inputId);
+        func_801E6338(outputId, func_80036EC0());
+        func_801F5400(arg0->charIdx);
+        func_801F1B4C(arg0->charIdx);
+        break;
+    case 3:
+        func_801E60E4(outputId, outputCount);
+        func_801E6114(arg0->unk30, inputId, inputCount);
+        inputCount = func_801E5FA8(inputId, arg0->unk30);
+        break;
+    case 4:
+        func_801E6168(inputId, inputCount);
+        func_801E60E4(outputId, outputCount);
+        func_801E6060(arg0);
+        // The match needs both results cut to a byte here.
+        page = (u8)(arg0->unk49 / 11);
+        row = (u8)(arg0->unk49 % 11);
+        if (page >= arg0->unk52) {
+            page = arg0->unk52 - 1;
+        }
+        arg0->unk49 = page * 11 + row;
+        arg0->unk42 = page;
+        arg0->unk28 = func_801E5C08(arg0, arg0->unk45, arg0->charIdx, arg0->unk49);
+        inputCount = func_801E60C4(inputId);
+        break;
+    }
+    result = func_801E5B88(arg0->unk45, arg0->unk24, arg0->unk46, inputId, inputCount, arg0->unk47);
+    if (result > 0) {
+        result = 1;
+    } else {
+        result = 0;
+    }
+    return result;
+}
 
 static void func_801E6748(ExtMenuCtx *arg0) {
     u16 *statePtr; // the match needs this pointer; writing arg0->unk10 directly changes the code
@@ -738,7 +800,7 @@ restart:
         arg0->unk49 = page * 11 + func_801F6768(inputRepeat, 11, row);
         arg0->unk28 = func_801E5C08(arg0, arg0->unk45, arg0->charIdx, arg0->unk49);
         if (inputNew & PADRdown) {
-            u8 *entry = &arg0->unk30[arg0->unk49 * 2];
+            u8 *entry = &arg0->unk30[arg0->unk49].id;
             s32 id = *entry++; // the match needs the pointer to step; entry[0] and entry[1] change the code
             s32 quantity = *entry;
             s32 result = func_801E5B88(arg0->unk45, arg0->unk24, arg0->unk46, id, quantity, arg0->unk47);
@@ -756,7 +818,7 @@ restart:
             case 1:
             case 3:
             case 4:
-                check = func_801E63F4(result, arg0->unk24, &g_gameState.mainData.itemSlots[0].id);
+                check = func_801E63F4(result, arg0->unk24, g_gameState.mainData.itemSlots);
                 break;
             }
             switch (check) {
@@ -1256,7 +1318,7 @@ L3:
 static void *func_801E76D4(void *arg0, void *arg1, s32 arg2, s32 arg3, s32 arg4) {
     MenuDisplayConfig *cfg = &g_menuDisplayCfg;
     ExtMenuCtx *ctx = (ExtMenuCtx *)cfg->dataPtr; // dataPtr is s32 and stores a pointer here.
-    u8 *entry = &ctx->unk30[(arg2 * 11 + arg3) * 2];
+    u8 *entry = &ctx->unk30[arg2 * 11 + arg3].id;
     s32 id = entry[0];
     s32 quantity = entry[1];
     s32 dir;
@@ -1287,7 +1349,7 @@ static void *func_801E76D4(void *arg0, void *arg1, s32 arg2, s32 arg3, s32 arg4)
 void *func_801E7858(void *arg0, void *arg1, s32 arg2, s32 arg3, s32 arg4) {
     MenuDisplayConfig *cfg = &g_menuDisplayCfg;
     ExtMenuCtx *ctx = (ExtMenuCtx *)cfg->dataPtr; // dataPtr is s32 and stores a pointer here.
-    u8 *entry = &ctx->unk30[(arg2 * 11 + arg3) * 2];
+    u8 *entry = &ctx->unk30[arg2 * 11 + arg3].id;
     s32 id = entry[0];
     s32 quantity = entry[1];
     s32 dir;
@@ -1573,8 +1635,8 @@ void func_801E8840(SoundMenuState *arg0) {
         ctx->unk46 = entry->extraField - entry->bonusField + 1;
         index = entry->bonusField;
         ctx->unk47 = func_801E5880(ctx->unk44);
-        ctx->unk30 = &g_gameState.mainData.itemSlots[0].id;
-        ctx->unk34 = &g_gameState.mainData.itemSlots[0].id;
+        ctx->unk30 = g_gameState.mainData.itemSlots;
+        ctx->unk34 = g_gameState.mainData.itemSlots;
         // loadSubOverlay takes the destination address as an integer, as its other callers pass literal addresses.
         switch (ctx->unk45) {
         case 0:
