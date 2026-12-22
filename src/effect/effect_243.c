@@ -40,6 +40,7 @@ static s32 func_801A18F0(RECT *arg0, u16 *arg1);
 void func_801A114C(s32 arg0);
 s32 func_801A1674(s32 arg0);
 static s32 *func_801A16FC(s32 arg0);
+D_801CCF78_Struct_UnkD0 *func_801A1768(s32 arg0);
 void func_801A299C(void);
 void func_801A2A48(void);
 void func_801A45AC(s16 *arg0);
@@ -343,7 +344,17 @@ void func_801A1758(void) {
 void func_801A1760(void) {
 }
 
-INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A1768);
+D_801CCF78_Struct_UnkD0 *func_801A1768(s32 arg0) {
+    u8 *ptr; // The match needs one pointer for all three steps, which is why it is cast.
+    s32 *table;
+
+    ptr = &D_801CCF64->unkAC[arg0];
+    ptr = (u8 *)D_801CC9F8[*ptr];
+    table = (s32 *)(ptr + ((D_801CC9F8_Struct *)ptr)->unkC);
+    D_801CCF5C->unkFC.wordPtr = table;
+    ptr = (u8 *)&table[arg0 + 1];
+    return GET_OFFSET(D_801CCF78_Struct_UnkD0, table, *(s32 *)ptr);
+}
 
 INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A17B8);
 
@@ -1337,7 +1348,7 @@ INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801AA8F0);
 
 void func_801AAB00(void) {
     func_801AA8F0();
-    D_801CCF5C->unkFC->unk12 = *D_801CCF7C++;
+    D_801CCF5C->unkFC.structPtr->unk12 = *D_801CCF7C++;
 }
 
 INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801AAB40);
@@ -1347,7 +1358,7 @@ void func_801AABF0(void) {
     D_801CCF78_Struct *previous;
 
     func_801AA8F0();
-    current = D_801CCF5C->unkFC;
+    current = D_801CCF5C->unkFC.structPtr;
     previous = current - 1;
     current->unk14 = previous->unk12;
     current->unk16 = previous->unk14;
