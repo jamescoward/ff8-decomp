@@ -327,9 +327,7 @@ s32 func_800BF308(func_800BECB0_arg0 *arg0) {
     return 0;
 }
 
-#ifdef NON_MATCHING
 void func_800BF444(D_800F16A4_Struct *arg0) {
-    SubEntry *entry;
     s32 i;
     s32 j;
     u8 count;
@@ -345,12 +343,11 @@ void func_800BF444(D_800F16A4_Struct *arg0) {
     count = arg0->unk11;
     for (i = 0; i < count + 1; i++, arg0++) {
         for (j = 0; j < arg0->unk10; j++) {
-            entry = &arg0->unk8[j];
-            D_800F16B0 |= 1 << entry->half[0].unk0;
-            if (entry->half[0].unk3 & FUNC_800BF888_FLAG_UNK08) {
-                shift = entry->half[0].unk3 >> 6;
-                D_800F16B9 = shift;
+            D_800F16B0 |= 1 << arg0->unk8[j].half[0].unk0;
+            if (arg0->unk8[j].half[0].unk3 & FUNC_800BF888_FLAG_UNK08) {
+                shift = arg0->unk8[j].half[0].unk3 >> 6;
                 D_800F16B2 |= 1 << shift;
+                D_800F16B9 = shift;
             }
             if ((arg0->unk8[j].half[0].unk2 & SUB_ENTRY_HALF_UNK2_MASK_UNK30) == SUB_ENTRY_HALF_UNK2_VALUE_UNK30) {
                 D_800F16B8 |= D_800F16B8_FLAG_UNK2;
@@ -363,9 +360,6 @@ void func_800BF444(D_800F16A4_Struct *arg0) {
     }
     D_800F16BB = D_800F16A4->unk0[0];
 }
-#else
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object12", func_800BF444);
-#endif
 
 s32 func_800BF5C4(func_800B4E54_arg0 *arg0) {
     func_800BECB0_arg0 *handler;
