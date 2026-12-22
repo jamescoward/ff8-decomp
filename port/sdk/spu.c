@@ -7,10 +7,9 @@
  *
  * The game's sound driver stores to the registers through plain pointers (port_hw_addr gives it
  * places in game_regs), so nothing here runs at a store. Each register is looked at again when the
- * game next asks for its address, before any libspu call that touches the SPU, and at the start of
- * each tick of the driver's timer, and what was stored then goes on to the SPU. The SPU advances a
- * tick at a time too, so what the driver does in one tick is heard from its end on, one tick (4.2 ms)
- * later than on the PS1.
+ * game next asks for its address, before any libspu call that touches the SPU, and at the end of each
+ * tick of the driver's timer, and what was stored then goes on to the SPU. The SPU then makes the
+ * tick's worth of sound, so everything the driver does in a tick takes effect at its start.
  */
 #include <kernel.h>
 #include <libapi.h>
@@ -231,13 +230,30 @@ static long on_driver_tick(void) {
     return 0;
 }
 
+/* The event goes in the kernel's last slot: the game keeps the ids its own events get, and the SPU advances
+ * after the driver has run, whose event is in an earlier slot. */
+static long open_last_event(long (*handler)(void)) {
+    long events[64], last;
+    int n = 0;
+    while (n < 64 && (events[n] = OpenEvent(RCntCNT2, EvSpINT, EvMdINTR, handler)) != -1) {
+        n++;
+    }
+    if (n == 0) {
+        return -1;
+    }
+    last = events[--n];
+    while (n > 0) {
+        CloseEvent(events[--n]);
+    }
+    return last;
+}
+
 void port_spu_start(int rendering) {
     long event;
     lock = Psyz_OsLockCreate();
     Psyz_SpuReset(0);
     psx_spu_set_rendering(rendering);
-    /* before the driver opens its own event on the same timer, so this one runs first */
-    event = OpenEvent(RCntCNT2, EvSpINT, EvMdINTR, on_driver_tick);
+    event = open_last_event(on_driver_tick);
     if (!lock || event == -1) {
         port_fatal("can't start the SPU");
     }

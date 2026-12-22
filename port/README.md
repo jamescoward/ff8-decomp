@@ -183,7 +183,7 @@ a tick (240 ticks a second), so the sound follows the driver's time and not the 
 isn't mixed in yet, and the SPU interrupt isn't delivered yet.
 
 The intro's music (`--frames 1800 --wav FILE`, no buttons pressed) matches PCSX-Redux's: aligned
-at its first sound, the levels are within 0.2 dB, every band of the spectrum up to 20 kHz within
+at its first sound, the levels are within 0.3 dB, every band of the spectrum up to 20 kHz within
 0.4 dB, and the waveforms correlate at 0.76 to 0.98 over each two seconds.
 
 ### The 3DS program
