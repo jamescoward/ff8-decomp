@@ -77,7 +77,30 @@ src/main.c | IntroMain(INTRO_SCREEN_INSERT_DISC);\n            ReloadDiscTables(
 # The top of the field's frame loop, where the runtime counts the game's frames to dump psx_ram at
 # one (--ram-at, docs/port-plan.md task C8). The emulator stops at the same call.
 src/field/fe_object1.c |     while (1) {\n        func_80099180();\n |     while (1) {\n        port_scenario_frame();\n        func_80099180();\n | 1
+# The same for the world map's frame loop, and for the battle where its frame function sends the
+# frame's images to VRAM, which it does once a frame from when the stage shows. While the battle
+# loads, that function runs as often as the CPU allows, so its calls can't be counted.
+src/world/we_object0.c |     while (1) {\n        func_800A01DC(firstPass);\n |     while (1) {\n        port_scenario_frame();\n        func_800A01DC(firstPass);\n | 1
+src/battle/bc_object11.c | void func_800BAEE8(void) {\n    s32 i;\n    func_800BAEE8_entry *p = D_800F1468;\n | void func_800BAEE8(void) {\n    s32 i;\n    func_800BAEE8_entry *p = D_800F1468;\n\n    port_scenario_frame();\n | 1
 
 # The glyph table has 24 pairs, and its last one is past the end of the C array, in a `bin`
 # subsegment of two bytes that ends the file (docs/port-requests.md R20). The PS1 reads on into it.
 src/ovl/field_init/field_init_font.c | 0x4A, 0x49, 0x20, 0x57,\n}; | 0x4A, 0x49, 0x20, 0x57, 0x5F, 0x65,\n}; | 1
+
+# The world map's strip primitives, which the C defines as statics. Primitives are linked by 24-bit
+# offsets into psx_ram, so they have to be at their PS1 address there: declared extern, they are
+# placed like any other data symbol. psx_data.txt can't move them, since the compiler reaches a static
+# through its section and not by its name.
+src/world/we_object4.c | static OTSubSlot   D_800D3510 | extern OTSubSlot   D_800D3510 | 1
+src/world/we_object4.c | static OTSubSlot   D_800D3690 | extern OTSubSlot   D_800D3690 | 1
+src/world/we_object4.c | static POLY_F4     D_800D3810 | extern POLY_F4     D_800D3810 | 1
+src/world/we_object4.c | static POLY_F4     D_800D38A0 | extern POLY_F4     D_800D38A0 | 1
+src/world/we_object4.c | static DRAWENV     D_800D3930 | extern DRAWENV     D_800D3930 | 1
+src/world/we_object4.c | static DRAWENV     D_800D3990 | extern DRAWENV     D_800D3990 | 1
+src/world/we_object4.c | static DR_ENV      D_800D3A50 | extern DR_ENV      D_800D3A50 | 1
+src/world/we_object4.c | static DR_ENV      D_800D3B50 | extern DR_ENV      D_800D3B50 | 1
+src/world/we_object4.c | static DR_ENV      D_800D3C50 | extern DR_ENV      D_800D3C50 | 1
+src/world/we_object4.c | static DR_ENV      D_800D3D50 | extern DR_ENV      D_800D3D50 | 1
+src/world/we_object4.c | static OTSubSlot   D_800D3E50 | extern OTSubSlot   D_800D3E50 | 1
+src/world/we_object4.c | static OTSubSlot   D_800D4090 | extern OTSubSlot   D_800D4090 | 1
+src/world/we_object4.c | static DR_LOAD     D_800D42D0 | extern DR_LOAD     D_800D42D0 | 1

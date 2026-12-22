@@ -135,10 +135,12 @@ and PSY-Z's SDL: `git -C port/psyz submodule update --init external/SDL`. Everyt
   link to the end of an ordering table as equal to their PS1 values, and fails on any byte that
   differs outside the ranges listed, each with its reason, in `port/config/ram_diff.txt` (any
   scenario: what the port doesn't keep in `psx_ram`, and clocks) and
-  `port/scenarios/field.ram_diff.txt` (this one). CI's disc job runs it. `field.txt` matches at
-  frame 300, with every difference explained. Only the field has a frame to count so far: the
-  world map and the battle need a `port_scenario_frame()` call and an entry in `ram_compare.py`
-  once they run. What the comparison found is in `docs/port-requests.md` (R15, R20 to R22).
+  `port/scenarios/NAME.ram_diff.txt` (this one). CI's disc job runs it on the field, and the nightly
+  check on all three. `field.txt` matches at frame 300 and `world.txt` at frame 1, the end of the
+  world map's setup, with every difference explained. `MARKS` in `ram_compare.py` has each mode's
+  frame. `world.txt` can't go further until `func_800B8C70` has C. `battle.txt` counts frames from
+  when its stage shows, and doesn't get there: it stops at the stage's own code, which isn't split
+  yet (R29). What the comparison found is in `docs/port-requests.md` (R15, R20 to R22, R28, R29).
 - The host program's SDK is PSY-Z (`port/psyz`, task C5), built by its own CMake project into
   `build/port/host/psyz/` for 32-bit Linux, with the 24-bit primitive tag relative to `psx_ram`
   (`PSYZ_ARENA_TAG`). The program calls `Psyz_ArenaInit(psx_ram, 0x200000)` first and lets PSY-Z
