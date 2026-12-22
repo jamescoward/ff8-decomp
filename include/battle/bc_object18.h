@@ -7,21 +7,10 @@
 #include "ui/sprite.h"
 
 typedef struct {
-    /** 0x00 */ u8 unk0;
-    /** 0x01 */ u8 pad1[2];
-    /** 0x03 */ u8 unk3;
-} func_800D5580_arg2;
-
-typedef struct {
-    /** 0x0 */ u8 unk0;
-    /** 0x1 */ u8 pad1[3];
-} func_800D568C_entry;
-
-typedef struct {
-    /** 0x00 */ u8 pad00[4];
+    /** 0x00 */ u32 unk00;
     /** 0x04 */ BattleCommand *unk04;
     /** 0x08 */ BattleCommand *unk08;
-    /** 0x0C */ func_800D568C_entry *unk0C;
+    /** 0x0C */ BattleCommand *unk0C;
     /** 0x10 */ s16 unk10;
     /** 0x12 */ u8 unk12;
     /** 0x13 */ u8 unk13;
@@ -39,11 +28,13 @@ typedef struct {
     /** 0x20 */ u8 unk20;
     /** 0x21 */ u8 unk21;
     /** 0x22 */ u8 unk22;
+    /** 0x23 */ u8 unk23;
     /** 0x24 */ s16 unk24;
     /** 0x26 */ s16 unk26;
     /** 0x28 */ s16 unk28;
     /** 0x2A */ u8 unk2A;
     /** 0x2B */ u8 unk2B;
+    /** 0x2C */ u8 unk2C;
 } D_80103308_Struct;
 
 #define D_80103308_UNK1A_UNK40 0x40

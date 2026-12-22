@@ -15,6 +15,8 @@
 #include "ui/display.h"
 #include "game.h"
 #include "kernel.h"
+#include "snd_sfx.h"
+#include "status.h"
 #include "psxsdk/libetc.h"
 #include "ui/text.h"
 #include "ui/window.h"
@@ -109,10 +111,6 @@ extern D_80102F30_Struct D_80102F30;
 #define FUNC_800D5580_FLAG_3_20 0x20
 
 #define FUNC_800D5840_FLAG_3_4 0x04
-
-#define FUNC_800D4630_FLAG_3_2 0x02
-#define FUNC_800D4630_FLAG_3_8 0x08
-#define FUNC_800D4630_FLAG_3_10 0x10
 
 #define FUNC_800D5E48_FLAG_1E_1 0x1
 #define FUNC_800D5E48_FLAG_1E_800 0x800
@@ -290,27 +288,32 @@ typedef struct {
 } func_800D5D08_entry;
 
 typedef struct {
-    /** 0x00 */ u8 pad00[0x14];
-    /** 0x14 */ s8 unk14;
-    /** 0x15 */ u8 pad15[6];
-    /** 0x1B */ u8 unk1B;
-    /** 0x1C */ u8 unk1C;
-    /** 0x1D */ u8 pad1D[3];
-    /** 0x20 */ u8 unk20;
-} func_800D4630_arg0;
-
-typedef struct {
-    /** 0x00 */ u8 pad00[0x5A];
-    /** 0x5A */ u8 unk5A;
-    /** 0x5B */ u8 unk5B;
-} func_800D4630_arg2;
-
-typedef struct {
     /** 0x00 */ u8 pad00[0x23];
     /** 0x23 */ u8 unk23;
     /** 0x24 */ u8 pad24[0x10];
     /** 0x34 */ RECT unk34;
 } func_800D5840_scratch;
+
+typedef struct {
+    /** 0x00 */ u8 pad00[0x10];
+    /** 0x10 */ u16 unk10;
+    /** 0x12 */ u16 unk12;
+    /** 0x14 */ u16 unk14;
+    /** 0x16 */ u8 pad16[0xA];
+    /** 0x20 */ union {
+        /** 0x00 */ u32 word;
+        /** 0x00 */ struct {
+            /** 0x00 */ u8 unk20;
+            /** 0x01 */ u8 unk21;
+        } byte;
+    } unk20;
+    /** 0x24 */ u8 pad24[7];
+    /** 0x2B */ s8 unk2B;
+    /** 0x2C */ u8 pad2C;
+    /** 0x2D */ s8 unk2D;
+    /** 0x2E */ u8 pad2E[6];
+    /** 0x34 */ RECT unk34;
+} func_800D475C_scratch;
 
 typedef struct {
     /** 0x00 */ u8 pad00[0x12];
@@ -348,7 +351,7 @@ typedef struct {
 static s32 func_800D3344(D_80103420_Struct *arg0);
 static s32 func_800D4134(D_80103308_Struct *arg0, s32 arg1);
 
-static s32 func_800D4630(func_800D4630_arg0 *arg0, func_800D5580_arg2 *arg1, func_800D4630_arg2 *arg2);
+static s32 func_800D4630(D_80103308_Struct *arg0, BattleCommand *arg1, D_80103420_Struct *arg2);
 
 static TSPRT *func_800D3734(u32 *arg0, TSPRT *arg1, D_80103420_Struct *arg2, s32 arg3, s32 arg4, s32 arg5);
 
@@ -1145,19 +1148,19 @@ s32 func_800D4294(D_80103308_Struct *arg0, BattleCommand *arg1) {
     return result;
 }
 
-static s32 func_800D4630(func_800D4630_arg0 *arg0, func_800D5580_arg2 *arg1, func_800D4630_arg2 *arg2) {
+static s32 func_800D4630(D_80103308_Struct *arg0, BattleCommand *arg1, D_80103420_Struct *arg2) {
     s32 result;
     s32 count;
 
     result = 0;
-    if (!(arg1->unk3 & FUNC_800D4630_FLAG_3_2)) {
-        if (arg1->unk3 & FUNC_800D4630_FLAG_3_8) {
+    if (!(arg1->flags & BTL_CMD_UNAVAILABLE)) {
+        if (arg1->flags & BTL_CMD_SINGLE_OR_DOUBLE) {
             count = func_800A8AFC(arg0->unk14);
             if (count != arg0->unk1B) {
-                arg2->unk5B = 0;
+                arg2->unk54[7] = 0;
             }
-            if (arg2->unk5B >= count) {
-                arg2->unk5B = count - 1;
+            if (arg2->unk54[7] >= count) {
+                arg2->unk54[7] = count - 1;
             }
             arg0->unk1B = count;
             arg0->unk1C = 7;
@@ -1166,13 +1169,13 @@ static s32 func_800D4630(func_800D4630_arg0 *arg0, func_800D5580_arg2 *arg1, fun
                 result = 1;
             }
         }
-        if (arg1->unk3 & FUNC_800D4630_FLAG_3_10) {
+        if (arg1->flags & BTL_CMD_MULTICAST) {
             count = func_800A8B7C(arg0->unk14);
             if (count != arg0->unk1B) {
-                arg2->unk5A = 0;
+                arg2->unk54[6] = 0;
             }
-            if (arg2->unk5A >= count) {
-                arg2->unk5A = count - 1;
+            if (arg2->unk54[6] >= count) {
+                arg2->unk54[6] = count - 1;
             }
             arg0->unk1B = count;
             arg0->unk1C = 6;
@@ -1185,7 +1188,479 @@ static s32 func_800D4630(func_800D4630_arg0 *arg0, func_800D5580_arg2 *arg1, fun
     return result;
 }
 
+#ifdef NON_MATCHING
+void func_800D475C(void) {
+    func_800D475C_scratch *spad;
+    D_80103308_Struct *p;
+    D_80103420_Struct *entry;
+    BattleCharData *chr;
+    BattleCommand *commands;
+    BattleCommand *command;
+    u16 buttons10;
+    u16 buttons12;
+    u16 buttons14;
+    u8 state;
+    s32 closing;
+    s32 timer;
+    s32 next;
+    s32 row;
+    s32 width;
+    s32 maxWidth;
+    s32 fade;
+    s32 i;
+    u32 status;
+
+    p = &D_80103308;
+    spad = (func_800D475C_scratch *)getScratchAddr(0xE4);
+    if (func_800DD238() != 0) {
+        return;
+    }
+    if (spad->unk2D == 4) {
+        buttons10 = spad->unk10;
+        buttons12 = spad->unk12;
+        buttons14 = spad->unk14;
+    } else {
+        buttons10 = 0;
+        buttons12 = 0;
+        buttons14 = 0;
+    }
+    if (buttons10 & (PADLleft | PADLright)) {
+        buttons12 &= ~(PADLup | PADLdown);
+        buttons14 &= ~(PADLup | PADLdown);
+    }
+    if (func_800D135C(p->unk14) == 0) {
+        func_800D0760(0, 0, 0, -1);
+        D_80103338 = NULL;
+        p->unk14 = func_800D121C(p->unk14);
+        p->unk15 = -1;
+        p->unk10 = 0;
+        p->unk2B = 0;
+        p->unk24 = 0;
+        p->unk1A = 0;
+        p->unk18 = 0;
+        return;
+    }
+    entry = &D_80103420[p->unk14];
+    chr = &g_battleChars.chars[p->unk14];
+    if (entry->unk49 == 0) {
+        func_800D0760(0, 0, 0, -1);
+        D_80103338 = NULL;
+        p->unk1A = 0;
+        p->unk14 = func_800D121C(p->unk14);
+        p->unk15 = -1;
+        p->unk10 = 0;
+        p->unk2B = 0;
+        p->unk24 = 0;
+        p->unk18 = 0;
+        return;
+    }
+    if (p->unk15 != p->unk14) {
+        func_800D0760(0, 0, 0, -1);
+        p->unk2B = 0;
+        p->unk10 = 0x199;
+        p->unk24 = 0;
+        p->unk18 = 0;
+        p->unk1A = 0;
+        p->unk13 = entry->unk54[0];
+    }
+    p->unk15 = p->unk14;
+    if (p->unk10 == 0) {
+        return;
+    }
+    state = p->unk2B;
+    while (1) {
+        switch (state) {
+        case 0:
+            D_80103338 = NULL;
+            func_800D3D10();
+            func_800D4264(entry);
+            p->unk24 = 0;
+            p->unk18 = 0;
+            p->unk1A = 0;
+            p->unk10 = 0x199;
+            p->unk13 = entry->unk54[0];
+            p->unk04 = &g_battleChars.chars[p->unk14].abilityCommands[0];
+            p->unk08 = &g_battleChars.chars[p->unk14].limitBreakCommand;
+            width = func_800D4134(p, p->unk14);
+            p->unk21 = width;
+            p->unk22 = width - 16;
+            spad->unk2B = -1;
+            spad->unk20.word &= ~0xF0;
+            p->unk2B = 1;
+            // fallthrough
+        case 1:
+            p->unk17 = 0;
+            D_80103338 = NULL;
+            p->unk2B = 2;
+            // fallthrough
+        case 2:
+            p->unk17++;
+            if (p->unk17 >= 6) {
+                func_800D5D08(4, 3);
+                func_800D5D08(3, 3);
+                func_800D5DD8(7);
+                spad->unk2B = -1;
+                if (p->unk10 == 0x199) {
+                    if (p->unk04[0].flags & BTL_CMD_LIMIT_READY) {
+                        p->unk2C = 16;
+                        func_800D11D4(21);
+                    } else {
+                        p->unk2C = 0;
+                        func_800D11D4(4);
+                    }
+                }
+                state = 3;
+                continue;
+            }
+            if (p->unk2C != 0) {
+                p->unk2C--;
+            } else if ((buttons14 & PADRright) && func_800D1344() != 0) {
+                func_800D11D4(7);
+                state = 19;
+                continue;
+            }
+            break;
+        case 3:
+            p->unk2B = 4;
+            // fallthrough
+        case 4:
+            timer = p->unk10 + 0x199;
+            if (timer >= 0x1000) {
+                timer = 0x1000;
+                func_800D5D08(4, 2);
+                func_800D5D08(3, 2);
+                p->unk2B = 5;
+            }
+            if (p->unk2C != 0) {
+                p->unk2C--;
+            } else if ((buttons14 & PADRright) && func_800D1344() != 0) {
+                func_800D11D4(7);
+                state = 19;
+                continue;
+            }
+            p->unk10 = timer;
+            break;
+        case 5:
+            func_800D3D10();
+            func_800D5D08(4, 2);
+            func_800D5D08(3, 2);
+            func_800D5DD8(4);
+            p->unk2B = 6;
+            // fallthrough
+        case 6:
+            p->unk2B = 7;
+            // fallthrough
+        case 7:
+            spad->unk2D = 4;
+            row = p->unk13;
+            commands = p->unk04;
+            command = &commands[row];
+            p->unk23 = 1;
+            if (buttons12 & PADRdown) {
+                entry->unk54[0] = row;
+                p->unk18 = 0;
+                if (func_800D4630(p, command, entry) != 0) {
+                    sendSpuCommand(2);
+                    state = 8;
+                    continue;
+                }
+                switch (func_800D4294(p, command)) {
+                case 0:
+                    state = 15;
+                    continue;
+                case 1:
+                    p->unk23 = 1;
+                    state = 21;
+                    continue;
+                case 2:
+                    p->unk23 = 1;
+                    state = 12;
+                    continue;
+                }
+            }
+            if (p->unk2C != 0) {
+                p->unk2C--;
+            } else if ((buttons14 & PADRright) && func_800D1344() != 0) {
+                func_800D11D4(7);
+                state = 19;
+                continue;
+            }
+            if (buttons12 & PADLup) {
+                for (i = row - 1; i >= 0; i--) {
+                    if (commands[i].commandId != 0) {
+                        break;
+                    }
+                }
+                if (i < 0) {
+                    for (i = 3; i > row; i--) {
+                        if (commands[i].commandId != 0) {
+                            break;
+                        }
+                    }
+                    if (i < row) {
+                        i = row;
+                    }
+                }
+                row = i;
+                p->unk13 = row;
+                func_800D11D4(1);
+            }
+            if (buttons12 & PADLdown) {
+                for (i = row + 1; i < 4; i++) {
+                    if (commands[i].commandId != 0) {
+                        break;
+                    }
+                }
+                if (i >= 4) {
+                    for (i = 0; i < row; i++) {
+                        if (commands[i].commandId != 0) {
+                            break;
+                        }
+                    }
+                }
+                row = i;
+                p->unk13 = row;
+                func_800D11D4(1);
+            }
+            // From here on command is still the row from before the cursor moved.
+            if ((buttons10 & (PADLup | PADLright | PADLdown)) == PADLright && (command->flags & BTL_CMD_LIMIT_READY)) {
+                fade = p->unk1A + 8;
+                if (fade > D_80103308_UNK1A_UNK40) {
+                    fade = D_80103308_UNK1A_UNK40;
+                } else {
+                    func_800D5DD8(4);
+                }
+            } else {
+                fade = p->unk1A - 8;
+                if (fade < 0) {
+                    fade = 0;
+                } else {
+                    func_800D5DD8(4);
+                }
+            }
+            p->unk1A = fade;
+            if (spad->unk2D == 4) {
+                func_800D0760(29, p->unk13 * 13 + 161, 1, 0);
+                func_800D0760(0, 0, 0, 2);
+            }
+            if (p->unk1A != 0 && (command->flags & BTL_CMD_LIMIT_READY)) {
+                D_80103338 = getBattleCommandDesc(p->unk08->commandId);
+            } else {
+                D_80103338 = getBattleCommandDesc(command->commandId);
+            }
+            break;
+        case 8:
+            D_80103338 = NULL;
+            maxWidth = 0;
+            commands = g_battleChars.chars[p->unk14].multicastChoices;
+            p->unk0C = commands;
+            for (i = 0; i < p->unk1B; i++) {
+                width = getFirstLineWidth(getBattleCommandName(commands[i].commandId));
+                if (maxWidth < width) {
+                    maxWidth = width;
+                }
+            }
+            maxWidth += 18;
+            p->unk1E = maxWidth;
+            p->unk1D = 122 - maxWidth;
+            p->unk1F = p->unk1B * 13 + 13;
+            func_800D0844(-1, 1);
+            func_800D0760(0, 0, 0, -1);
+            func_800D5D08(4, 3);
+            func_800D5D08(3, 3);
+            p->unk00 = chr->battleStatus & (BATTLE_STATUS_DOUBLE | BATTLE_STATUS_TRIPLE);
+            p->unk2B = 9;
+            // fallthrough
+        case 9:
+            p->unk18 += 0x199;
+            if (p->unk18 >= 0x1000) {
+                p->unk18 = 0x1000;
+                func_800D5D08(4, 2);
+                func_800D5D08(3, 2);
+                p->unk2B = 10;
+            }
+            status = chr->battleStatus & (BATTLE_STATUS_DOUBLE | BATTLE_STATUS_TRIPLE);
+            if (buttons14 & PADRup) {
+                func_800D11D4(3);
+                state = 23;
+            } else if (p->unk1C == 6 && (status != p->unk00 || (chr->persistentStatus & STATUS_SILENCE))) {
+                state = 5;
+            } else {
+                break;
+            }
+            p->unk23 = 1;
+            p->unk18 = -p->unk18;
+            continue;
+        case 10:
+            if (entry->unk54[p->unk1C] >= p->unk1B) {
+                entry->unk54[p->unk1C] = p->unk1B - 1;
+            }
+            p->unk2B = 11;
+            break;
+        case 11:
+            status = chr->battleStatus & (BATTLE_STATUS_DOUBLE | BATTLE_STATUS_TRIPLE);
+            row = entry->unk54[p->unk1C];
+            closing = 0;
+            if (p->unk1C == 6 && ((chr->persistentStatus & STATUS_SILENCE) || func_800A8B7C(p->unk14) != p->unk1B || p->unk1B == 0)) {
+                closing = 1;
+            } else {
+                if (buttons12 & PADLup) {
+                    func_800D11D4(1);
+                    row--;
+                    if (row < 0) {
+                        row = p->unk1B - 1;
+                    }
+                }
+                if (buttons12 & PADLdown) {
+                    func_800D11D4(1);
+                    row++;
+                    if (row >= p->unk1B) {
+                        row = 0;
+                    }
+                }
+                entry->unk54[p->unk1C] = row;
+                command = &p->unk0C[row];
+                D_80103338 = getBattleCommandDesc(command->commandId);
+                if (buttons12 & PADRdown) {
+                    func_800D11D4(2);
+                    if (func_800D4294(p, command) != 0) {
+                        p->unk23 = 8;
+                        state = 21;
+                    } else {
+                        state = 17;
+                    }
+                    continue;
+                }
+                if (p->unk1C == 6 && status != p->unk00) {
+                    closing = 1;
+                } else if (buttons14 & PADRup) {
+                    func_800D11D4(3);
+                    closing = 1;
+                }
+            }
+            if (closing) {
+                func_800D0760(0, 0, 0, -1);
+                p->unk23 = 1;
+                p->unk18 = -p->unk18;
+                state = 23;
+                continue;
+            }
+            if ((buttons14 & PADRright) && func_800D1344() != 0) {
+                func_800D11D4(7);
+                state = 19;
+                continue;
+            }
+            func_800D0760(p->unk1D + 7, 225 - p->unk1F + row * 13, 1, 0);
+            break;
+        case 12:
+            func_800D3E18(p->unk14);
+            func_800D5D08(2, 2);
+            func_800D5D08(4, 2);
+            func_800D5D08(3, 2);
+            func_800D5D84(4);
+            func_800D5D84(3);
+            func_800D5D84(2);
+            func_800DBC88(0);
+            func_800D32E8(0, 0);
+            func_800D5DD8(7);
+            p->unk2B = 13;
+            break;
+        case 13:
+            func_800D15B4(p->unk14, 0x12, 0x80, 0);
+            func_800D5DD8(7);
+            func_800D0760(0, 0, 0, -1);
+            p->unk2B = 14;
+            break;
+        case 14:
+            if (spad->unk20.byte.unk21 != 0) {
+                spad->unk2B = -1;
+            }
+            func_800D0760(0, 0, 0, -1);
+            break;
+        case 15:
+            p->unk24 = 180;
+            func_800D0760(0, 0, 0, -1);
+            p->unk2B = 16;
+            break;
+        case 16:
+            p->unk24--;
+            if (buttons14 & (PADLup | PADLright | PADLdown | PADLleft | PADRup | PADRdown)) {
+                p->unk24 = 0;
+                func_800D5DD8(7);
+                p->unk2C = 0;
+                p->unk2B = 7;
+            }
+            if (p->unk24 < 2) {
+                p->unk24 = 0;
+                func_800D5DD8(7);
+                p->unk2C = 0;
+                p->unk2B = 7;
+            }
+            break;
+        case 17:
+            p->unk24 = 180;
+            func_800D0760(0, 0, 0, -1);
+            p->unk2B = 18;
+            break;
+        case 18:
+            p->unk24--;
+            if (buttons14 & (PADLup | PADLright | PADLdown | PADLleft | PADRup | PADRdown)) {
+                p->unk24 = 0;
+                func_800D5DD8(7);
+                p->unk2B = 11;
+            }
+            if (p->unk24 < 2) {
+                p->unk24 = 0;
+                func_800D5DD8(7);
+                p->unk2B = 11;
+            }
+            break;
+        case 19:
+            next = func_800D121C(p->unk14);
+            if (next >= 0 && next != p->unk14) {
+                p->unk14 = next;
+                state = 20;
+                continue;
+            }
+            p->unk15 = -3;
+            break;
+        case 20:
+            entry->unk54[0] = p->unk13;
+            func_800D4264(entry);
+            p->unk13 = entry->unk54[0];
+            func_800D0760(0, 0, 0, -1);
+            func_800D5DD8(7);
+            p->unk10 = 0x199;
+            p->unk15 = -1;
+            D_80103338 = NULL;
+            break;
+        case 21:
+            p->unk2B = 22;
+            break;
+        case 23:
+            func_800D4630(p, &p->unk04[p->unk13], entry);
+            D_80103338 = NULL;
+            p->unk13 = entry->unk54[0];
+            p->unk2B = 24;
+            // fallthrough
+        case 24:
+            state = p->unk23;
+            spad->unk2B = -1;
+            p->unk23 = 1;
+            continue;
+        }
+        break;
+    }
+    spad->unk34.x = 22;
+    spad->unk34.y = 152;
+    spad->unk34.w = p->unk21;
+    spad->unk34.h = 64;
+    func_800D5C60(&spad->unk34);
+    p->unk12++;
+}
+#else
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object18", func_800D475C);
+#endif
 
 #ifdef NON_MATCHING
 TSPRT *func_800D5580(void *arg0, TSPRT *arg1, BattleCommand *arg2, u8 *arg3) {
@@ -1255,7 +1730,7 @@ TSPRT *func_800D568C(u32 *arg0, TSPRT *arg1, D_80103308_Struct *arg2) {
     y = arg2->unk1D + 10;
     for (i = 0; i < arg2->unk1B; i++) {
         arg1 = func_800CEE34(arg0, arg1, y, x + 7 + i * 13,
-            getBattleCommandName(arg2->unk0C[i].unk0), 7);
+            getBattleCommandName(arg2->unk0C[i].commandId), 7);
     }
     spad->unk23 = 8;
     spad->unk34 = arg2->unk1D;
