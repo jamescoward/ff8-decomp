@@ -1023,7 +1023,19 @@ INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A7DF8);
 
 INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A7E40);
 
-INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A7EA8);
+void func_801A7EA8(void) {
+    D_801CCF78_Struct *temp = D_801CCF78;
+    s16 val96;
+    s16 val98;
+
+    D_801CCF7C++;
+    D_800F02C0.unk0 = temp->unk94;
+    // The match needs both values read before either is stored.
+    val96 = temp->unk96;
+    val98 = temp->unk98;
+    D_800F02C0.unk2 = val96;
+    D_800F02C0.unk4 = val98;
+}
 
 INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A7EE4);
 
