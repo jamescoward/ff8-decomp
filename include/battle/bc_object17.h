@@ -48,6 +48,9 @@ typedef struct {
 
 extern D_80103420_Struct D_80103420[];
 
+// Bits of the halfword at 0x1C of the battle scratchpad view (getScratchAddr(0xE4)).
+#define BATTLE_SCRATCH_UNK1C_FLAG_UNK4 0x4
+
 // Bits of the halfword at 0x1E of the battle scratchpad view (getScratchAddr(0xE4)).
 #define BATTLE_SCRATCH_UNK1E_FLAG_UNK1 0x1
 #define BATTLE_SCRATCH_UNK1E_FLAG_UNK2 0x2

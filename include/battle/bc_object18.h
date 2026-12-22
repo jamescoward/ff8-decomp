@@ -44,10 +44,16 @@ extern D_80103308_Struct D_80103308;
 
 TSPRT *func_800D365C(u32 *arg0, TSPRT *arg1);
 
+s32 func_800D3C5C(s32 index);
+u16 func_800D3C98(s32 index);
+u16 func_800D3CD4(s32 index);
 void func_800D3D10(void);
+void func_800D3D1C(void);
+s32 func_800D3D3C(void);
 void func_800D3E18(s32 a0);
 void func_800D3E58(s32 a0, s32 a1, s32 a2, s32 a3, s32 a4);
 void func_800D3EE8(void);
+void func_800D3F70(void);
 void func_800D3F78(void);
 void func_800D4038(s32 arg0);
 s32 func_800D40EC(void);

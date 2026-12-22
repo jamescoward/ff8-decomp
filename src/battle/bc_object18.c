@@ -344,8 +344,6 @@ typedef struct {
 #define FUNC_800D636C_FLAG_14_10 0x10
 #define FUNC_800D636C_FLAG_14_20 0x20
 
-#define FUNC_800D3F78_FLAG_1C_4 0x04
-
 #define FUNC_800D3344_BIT_COUNT 64
 
 static s32 func_800D3344(D_80103420_Struct *arg0);
@@ -905,7 +903,7 @@ void func_800D3F78(void) {
     spad = (func_800D3F78_scratch *)getScratchAddr(0xE4);
     D_80103308.unk2B = 0x17;
     D_80103308.unk24 = 0;
-    spad->unk1C &= ~FUNC_800D3F78_FLAG_1C_4;
+    spad->unk1C &= ~BATTLE_SCRATCH_UNK1C_FLAG_UNK4;
     D_80103338 = NULL;
     spad->unk2D = 4;
     D_80103338 = NULL;
@@ -2312,7 +2310,7 @@ void func_800D636C(void) {
     if (step != view->unk04 || step < 0) {
         spad->unk2D = 4;
         spad->unk2B = -1;
-        spad->unk1C &= ~FUNC_800D3F78_FLAG_1C_4;
+        spad->unk1C &= ~BATTLE_SCRATCH_UNK1C_FLAG_UNK4;
         func_800D5C28(2, NULL, NULL, NULL);
         return;
     }

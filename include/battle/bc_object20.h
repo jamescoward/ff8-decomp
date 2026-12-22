@@ -166,6 +166,8 @@ TSPRT *func_800DC0CC(u32 *arg0, TSPRT *arg1);
 
 TSPRT *func_800DBCBC(u32 *arg0, TSPRT *arg1);
 
+s32 func_800DA574(void);
+
 void func_800DA5AC(void);
 
 void func_800DA5DC(void);
@@ -186,7 +188,7 @@ s32 func_800DB140(u32 arg0, s32 arg1, s32 arg2, s32 arg3);
 
 s32 func_800DB248(void);
 
-u16 func_800DB280(void);
+s32 func_800DB280(void);
 
 void func_800DBC88(s32 a0);
 
