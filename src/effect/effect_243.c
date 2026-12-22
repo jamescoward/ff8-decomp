@@ -1566,7 +1566,16 @@ void func_801AAF80(void) {
     D_801CCF7C++;
 }
 
-INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801AAFC0);
+void func_801AAFC0(void) {
+    s32 value = D_801CCF60->unk4A >> 9;
+
+    if (value & D_801CCF78_STRUCT_UNKDE_MASK_3) {
+        D_801CCF78->unkDE = value;
+    } else {
+        D_801CCF78->unkDE |= value;
+    }
+    D_801CCF7C++;
+}
 
 void func_801AB020(void) {
     s32 mask = D_801CCF60->unk4A >> 9;
