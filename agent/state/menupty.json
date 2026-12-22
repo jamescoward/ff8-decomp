@@ -241,14 +241,23 @@
   "updated": "2026-12-20"
  },
  "asm/ovl/menupty/nonmatchings/menupty/func_801E7A6C": {
-  "attempts": 1,
+  "attempts": 2,
   "best_diff": 0,
-  "model": "deepseek-v4.1-flash",
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": 0,
+    "date": "2026-12-22",
+    "status": "matched"
+   }
+  ],
+  "model": "opus",
   "notes": [
    "for a person: blocked in round 2: The function matches, but arg_check reports the 0-argument call to func_80036C74 as passing too few arguments because that function's uninitialized locals occupy $a0/$a1 (R15); the correct 0-argument call is already baselined for main, and adding the matching CALL menupty entry to config/portability/arg_check.txt is a config change workers are forbidden to make, while passing arguments changes the generated code.",
-   "Unblocked: the arg_check finding for func_80036C74 is now in the baseline."
+   "Unblocked: the arg_check finding for func_80036C74 is now in the baseline.",
+   "Sets the first character's characterId to 0, sets the PARTY_LOCK_LOCKED bit, and empties the three partyMembers and battleParty slots. For each of the three bits set in func_801F0028()'s result whose byte in arg0->unk38 isn't 0xFF, it stores the bit index + 8 as that character's characterId and in the next battleParty slot, and the byte itself in the next partyMembers slot; it then swaps partyMembers 0 and 1 and calls func_80036C74(). Its caller func_801E7B9C runs it once arg0->unk26 has counted down to 0, just before recalcPartyStats()."
   ],
-  "status": "stuck",
+  "status": "matched",
   "updated": "2026-12-22"
  },
  "asm/ovl/menupty/nonmatchings/menupty/func_801E7B9C": {
