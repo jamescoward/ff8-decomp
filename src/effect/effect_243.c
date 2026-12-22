@@ -8,6 +8,7 @@
 #include "psxsdk/libetc.h"
 #include "psxsdk/libgte.h"
 #include "battle.h"
+#include "battle/bc_object1.h"
 #include "battle/bc_object9.h"
 #include "battle/bc_object10.h"
 #include "battle/bc_object11.h"
@@ -136,7 +137,16 @@ void func_801A0A64(void) {
 void func_801A0A6C(void) {
 }
 
-INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A0A74);
+void func_801A0A74(void) {
+    s32 value = D_801CCF7C[1];
+
+    if (D_801CCF60->unk4A & D_801CCF60_STRUCT_UNK4A_FLAG_8000) {
+        sndCmdC1(0, value, 0);
+    } else {
+        func_8009B0F8(value);
+    }
+    D_801CCF7C += 2;
+}
 
 INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A0AD8);
 
