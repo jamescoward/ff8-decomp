@@ -238,9 +238,10 @@ does what they do there (`port/runtime/script.c`). The buttons are the PS1 pad's
 
 In Azahar 2127.1 the program boots to the title menu as the host does (`field_init`, `intro`,
 then `menumain` and `menusav` once a button is pressed), on PSY-Z's citro3d renderer, and the
-d-pad moves the hand. The intro's music plays, with the SPU on core 2 (about 0.5 to 0.75 ms of each
-4.2 ms tick by Azahar's clock; not measured on a console yet). Azahar's HOME button needs the
-console's HOME Menu, so pausing hasn't been seen working yet. The picture and the speed are task D2.
+d-pad moves the hand. The intro's music plays, with the SPU on core 2. How much of that core it takes
+hasn't been measured on a console yet, and Azahar's clock doesn't tell (it counts up to 1 ms of each
+4.2 ms tick with no voice playing). Azahar's HOME button needs the console's HOME Menu, so pausing
+hasn't been seen working yet. The picture and the speed are task D2.
 
 ### Running it in the emulator
 

@@ -94,7 +94,9 @@ void port_spu_output(const int16_t *samples, unsigned int frames) {
             if (!queued) {
                 underruns++;
             }
-            DSP_FlushDataCache(b->data_pcm16, BUFFER_FRAMES * 4);
+            /* the kernel's flush: DSP_FlushDataCache asks the DSP service, which ff9-3ds saw take 2.3 ms on a
+             * console */
+            svcFlushProcessDataCache(CUR_PROCESS_HANDLE, (u32)b->data_pcm16, BUFFER_FRAMES * 4);
             ndspChnWaveBufAdd(0, b);
             /* up to half a percent slower or faster, which isn't heard */
             ndspChnSetRate(0, RATE * (1.0f + 0.005f * (float)(queued + 1 - BUFFERS / 2) / (BUFFERS / 2)));
