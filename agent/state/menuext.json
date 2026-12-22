@@ -82,10 +82,11 @@
   "model": "deepseek-v4.1-flash",
   "notes": [
    "The function body and call sequence align instruction-for-instruction in control flow and arithmetic, but GCC 2.7.2 assigns the x/global-address value to s1 and the arg3/y value to s0, while the target has them swapped (s0 for x, s1 for arg3/y). Splitting x and y through temporaries fixed expression reassociation and shortened the diff to 21 instructions, but the remaining differences are all register swaps between those two values; I could not force the allocator to reverse them within the diff budget.",
-   "Uses the passed column/index to read an id and quantity from the context's table and returns the packet cursor unchanged when either is zero. Otherwise it derives a direction from the context state, computes the item's screen position from the window rectangle and offsets, and draws the icon, an item icon/name pair, and the quantity number in order."
+   "Uses the passed column/index to read an id and quantity from the context's table and returns the packet cursor unchanged when either is zero. Otherwise it derives a direction from the context state, computes the item's screen position from the window rectangle and offsets, and draws the icon, an item icon/name pair, and the quantity number in order.",
+   "The twin func_801E76D4 matched in this file: offsets in their own variables (offsetX, offsetY), and the packed number position built in one variable that first holds x + 145. The same shape should fix the s0/s1 swap here. Draws one row of the list: icon, name and quantity."
   ],
   "status": "nonmatching",
-  "updated": "2026-12-20"
+  "updated": "2026-12-22"
  },
  "asm/ovl/menuext/nonmatchings/menuext/func_801E79C8": {
   "attempts": 1,
@@ -102,10 +103,11 @@
   "best_diff": 12,
   "model": "deepseek-v4.1-flash",
   "notes": [
-   "The C is 12 instructions off: the global allocator assigns arg1 to s1 and textX to s2, while the target has textX in s1 and arg1 in s2. Tried statement reorderings, temporaries, block scoping, declaration order, type changes and redundant assignments; none changed the allocator priority ordering without disturbing other registers or instruction scheduling."
+   "The C is 12 instructions off: the global allocator assigns arg1 to s1 and textX to s2, while the target has textX in s1 and arg1 in s2. Tried statement reorderings, temporaries, block scoping, declaration order, type changes and redundant assignments; none changed the allocator priority ordering without disturbing other registers or instruction scheduling.",
+   "The twin func_801E76D4 matched in this file with offsets in their own variables and one variable reused for the x half and then the whole packed position; the arg1/textX swap here may have the same cause."
   ],
   "status": "stuck",
-  "updated": "2026-12-20"
+  "updated": "2026-12-22"
  },
  "asm/ovl/menuext/nonmatchings/menuext/func_801E7C9C": {
   "attempts": 1,
@@ -133,10 +135,11 @@
   "model": "opus",
   "notes": [
    "All register assignments and body instructions match, but the three-instruction address calculation for `&g_gameState.chars[arg4]` (`lui/lw/addiu`) is scheduled before the prologue saves/copies of s0 and s1 instead of after them. Tried declaration and initialization orders, separate assignments, expression forms, added temporaries, type changes, and register qualifiers; these either kept the group early or swapped the s0/s4 assignments.",
-   "for a person: blocked in round 2: The match is still 5 instructions off: the two argument copies `move s0,s6` and `move s1,a3` come out in the wrong order; adding x and y locals, moving the declarations and changing which name each call uses made it 10 to 45. equiv.py's only disagreement (trial 193) is a tool artifact: both versions pass 0x801F179C (arg2 + 0x74) to func_8002C56C, but equiv.py's `alias` table (equiv.py:1053) includes the absolute symbol func_801F179C = 0x801F179C, which the C's link needs because func_801E8840's INCLUDE_ASM calls it. So the C's argument shows as a number while the original's shows as \"stack\", and the hashed stub return differs. Fixing it needs a change in tools/ (alias only for symbols defined in the C's own image, or the stack check first) or a baseline entry under config/portability/, which is for a person to decide."
+   "for a person: blocked in round 2: The match is still 5 instructions off: the two argument copies `move s0,s6` and `move s1,a3` come out in the wrong order; adding x and y locals, moving the declarations and changing which name each call uses made it 10 to 45. equiv.py's only disagreement (trial 193) is a tool artifact: both versions pass 0x801F179C (arg2 + 0x74) to func_8002C56C, but equiv.py's `alias` table (equiv.py:1053) includes the absolute symbol func_801F179C = 0x801F179C, which the C's link needs because func_801E8840's INCLUDE_ASM calls it. So the C's argument shows as a number while the original's shows as \"stack\", and the hashed stub return differs. Fixing it needs a change in tools/ (alias only for symbols defined in the C's own image, or the stack check first) or a baseline entry under config/portability/, which is for a person to decide.",
+   "Worth another try: func_801E8840 is C now, so the equiv.py alias problem may be gone. Lesson from func_801E7988, func_801EBF08 and func_801E7318: the original passes positions through x and y locals that start at 0, sometimes with x + 72 where x is 0; literals lose the registers."
   ],
-  "status": "skipped",
-  "updated": "2026-12-20"
+  "status": "stuck",
+  "updated": "2026-12-22"
  },
  "asm/ovl/menuext/nonmatchings/menuext/func_801E81C8": {
   "attempts": 1,
