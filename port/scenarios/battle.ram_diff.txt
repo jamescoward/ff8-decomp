@@ -19,6 +19,7 @@ D_80073CB0+0x4-0x6@0x8x24 # each voice's level, which the driver reads from the 
 D_80073CB0+0xC0-0x140 # the music's own counters (SoundMusicConfig at D_80073D70), as for its tracks
 D_80075028+0x0-0x2C # the voices playing a sound effect and the sound effects' tick counter
 D_80077368+0x0-0xC # the voices with an effect on, which follow the notes above
+0x80077290-0x80077294 # D_80077288[2], flags the sound driver sets as notes and levels change, for what it has to write to the SPU
 
 # The port's SPU. PSY-Z on the host has no voices, so a voice's level always reads 0 and the driver
 # takes each voice as free again at once. The port plays the music with voices 0 to 7, the PS1 with
