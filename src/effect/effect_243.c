@@ -648,7 +648,12 @@ void func_801A40A4(void) {
 void func_801A40AC(void) {
 }
 
-INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A40B4);
+void func_801A40B4(void) {
+    D_801CCF78->unk18 = 0;
+    D_801CCF78->unk48 = 0;
+    func_801A1188(4);
+    D_801CCF7C++;
+}
 
 INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A40F8);
 
