@@ -1146,14 +1146,25 @@
   "updated": "2026-12-19"
  },
  "asm/ovl/world/nonmatchings/we_object8/func_800B8C70": {
-  "attempts": 1,
+  "attempts": 2,
   "best_diff": 324,
+  "hint_rounds": [
+   {
+    "best_after": null,
+    "best_before": 324,
+    "date": "2026-12-22",
+    "status": "skipped"
+   }
+  ],
   "model": "opus",
   "notes": [
-   "for a person: blocked in round 2: Stock equiv.py can't test this function: as the first function in its file it shares its address with gcc's __gnu_compiled_c label, which equiv.py's list of file functions (equiv.py:659, which only leaves out names with a \".\") counts, so the C run stops at its first instruction as a call (0/200). Fixing that is a change under tools/, which needs a person. A scratchpad copy that ignores only that label reports \"199/200 trials agree, 11 paths, 67% of the original's instructions ran, 6% in 5 or more trials\". The one differing trial is a random func_800B97A0 return used as an out-of-range index into the 3-entry mid[] stack array, and the real function returns 0..2. The match itself got to 324 instructions different: control flow, calls and stores line up, and what's left is stack-slot reuse between the state blocks and the s4..s8 register shuffle that follows."
+   "for a person: blocked in round 2: Stock equiv.py can't test this function: as the first function in its file it shares its address with gcc's __gnu_compiled_c label, which equiv.py's list of file functions (equiv.py:659, which only leaves out names with a \".\") counts, so the C run stops at its first instruction as a call (0/200). Fixing that is a change under tools/, which needs a person. A scratchpad copy that ignores only that label reports \"199/200 trials agree, 11 paths, 67% of the original's instructions ran, 6% in 5 or more trials\". The one differing trial is a random func_800B97A0 return used as an out-of-range index into the 3-entry mid[] stack array, and the real function returns 0..2. The match itself got to 324 instructions different: control flow, calls and stores line up, and what's left is stack-slot reuse between the state blocks and the s4..s8 register shuffle that follows.",
+   "Reopened by the orchestrator: equiv.py now leaves out the __gnu_compiled_c label, which was what blocked it, and the port's world fixture stops here.",
+   "for a person: blocked in round 3: equiv.py rates its evidence weak, and that needs a line in config/portability/equiv.txt,",
+   "Reopened: the C differs from the original only in the frame size; equiv.txt now accepts equiv.py's weak evidence."
   ],
-  "status": "skipped",
-  "updated": "2026-12-18"
+  "status": "stuck",
+  "updated": "2026-12-22"
  },
  "asm/ovl/world/nonmatchings/we_object8/func_800B99A4": {
   "attempts": 1,
