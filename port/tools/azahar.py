@@ -5,15 +5,15 @@
 
     azahar.py --disc DISC [--build] [--scenario FIXTURE] [--frames N] [--frame VBLANK[:NAME]]...
               [--pad VBLANK:BUTTONS]... [--continue-missing] [--seconds N] [--out DIR]
-              [--data FILE]... [--program build/port/3ds/ff8.3dsx] [--renderer vulkan] [--verbose]
+              [--wav FILE] [--data FILE]... [--program build/port/3ds/ff8.3dsx] [--renderer vulkan] [--verbose]
 
 Needs the 3DS build's tools and the emulator: bash port/tools/setup_3ds.sh.
 
 --build runs make port-3ds first, and psxrel.bin is made again whenever the program's link
 changed (make extract and make split first). The program and its data folder go on an SD card
 under --out (default build/port/azahar): the disc as a link, psxrel.bin, the fixture, and a
-run.txt with --frames, --frame, --pad and --continue-missing, which mean what they do for the
-host program (port/runtime/script.c). --data puts another file in the data folder.
+run.txt with --frames, --frame, --pad, --wav and --continue-missing, which mean what they do for the
+host program (port/runtime/script.c); --wav's file goes to FILE. --data puts another file in the data folder.
 
 For each --frame, --out gets NAME.ppm, the PS1 frame the program read back from the GPU (what the
 host's --frame writes, so the two can be compared), NAME.png, the same, and NAME.window.png, the
@@ -126,12 +126,18 @@ def make_sd_card(args, user):
     link(make_psxrel(args.program), folder, "psxrel.bin")
     for path in args.data:
         shutil.copy(path, folder)
+    # libctru's NDSP wants the DSP's firmware there, and Azahar has a DSP of its own: it never looks inside.
+    os.makedirs(os.path.join(user, "sdmc", "3ds"))
+    with open(os.path.join(user, "sdmc", "3ds", "dspfirm.cdc"), "wb") as f:
+        f.write(bytes(0xC000))
     if args.scenario:
         shutil.copy(args.scenario, os.path.join(folder, "scenario.txt"))
     with open(os.path.join(folder, "run.txt"), "w") as f:
         f.writelines("--pad %s\n" % step for step in args.pad)
         f.writelines("--frame %d:%s.ppm\n" % frame for frame in args.frame)
         f.write("--frames %d\n" % args.frames)
+        if args.wav:
+            f.write("--wav sound.wav\n")
         if args.continue_missing:
             f.write("--continue-missing\n")
     return folder
@@ -236,6 +242,7 @@ def main():
     ap.add_argument("--frames", type=int, default=0)
     ap.add_argument("--frame", type=frame_arg, action="append", default=[])
     ap.add_argument("--pad", action="append", default=[])
+    ap.add_argument("--wav", help="where to put the sound the program made")
     ap.add_argument("--continue-missing", action="store_true")
     ap.add_argument("--data", action="append", default=[])
     ap.add_argument("--seconds", type=int, default=300)
@@ -270,6 +277,8 @@ def main():
     happened = play(args, user, folder)
     failed = happened is not None
     print("%s after %.0f seconds" % (happened or "ran %d vblanks" % args.frames, time.monotonic() - started))
+    if args.wav:
+        shutil.copy(os.path.join(folder, "sound.wav"), args.wav)
     for vblank, name in args.frame:
         written = os.path.join(folder, name + ".ppm")
         ppm = read_ppm(written) if os.path.exists(written) else None
