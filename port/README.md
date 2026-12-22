@@ -65,7 +65,7 @@ and PSY-Z's SDL: `git -C port/psyz submodule update --init external/SDL`. Everyt
 
   ```
   build/port/host/ff8 --disc "rom/<disc 1>.cue" [--overlay menumain] [--no-game] [--continue-missing]
-                      [--scenario FILE] [--frames N] [--pad VBLANK:BUTTONS]... [--frame VBLANK:FILE]...
+                      [--software] [--scenario FILE] [--frames N] [--pad VBLANK:BUTTONS]... [--frame VBLANK:FILE]...
                       [--scenario-pokes FILE] [--ram-at FRAME:FILE]... [--watch-kernel] [--wav FILE]
   ```
 
@@ -249,7 +249,7 @@ then `menumain` and `menusav` once a button is pressed), on PSY-Z's citro3d rend
 d-pad moves the hand. The intro's music plays, with the SPU on core 2. How much of that core it takes
 hasn't been measured on a console yet, and Azahar's clock doesn't tell (it counts up to 1 ms of each
 4.2 ms tick with no voice playing). Azahar's HOME button needs the console's HOME Menu, so pausing
-hasn't been seen working yet. The picture and the speed are task D2.
+hasn't been seen working yet.
 
 ### Running it in the emulator
 
@@ -288,7 +288,9 @@ rates in the log are not the console's.
 ### Comparing its frames with the host's
 
 `port/tools/render_compare.py` (tasks D2 and D5) runs both programs from the same options and compares
-their frames at the same vblanks, with the host's renderer as the reference:
+their frames at the same vblanks. The reference is the host's `--software` option, PSY-Z's software
+renderer: it blends and dithers 15-bit pixels as the PS1 does, where the host's usual renderer works
+at 8 bits a channel and ignores the mask bit.
 
 ```
 python3 port/tools/render_compare.py --disc "rom/<disc 1>.cue" --scenario port/scenarios/field.txt --at 60 150 299

@@ -26,6 +26,8 @@
  * --pad, --frame, --frames, --wav
  *              hold buttons, write frames and end the program at set vblanks, and write the sound to
  *              a WAV file (port/runtime/script.c)
+ * --software   draw with PSY-Z's software renderer, which blends and dithers 15-bit pixels as the PS1
+ *              does: the reference for the 3DS's renderer (port/tools/render_compare.py)
  * --watch-kernel
  *              log each instruction that writes into psx_ram's kernel area, 0x80000000 to 0x80007FFF,
  *              and the function it is in (port/runtime/host/watch.c). Nothing should: debugging only
@@ -44,6 +46,7 @@
 #include <psyz/cd.h>
 #include <psyz/spu.h>
 #include <psyz/system.h>
+#include <psyz/video.h>
 
 #include "../../spu/psx_spu.h"
 #include "../runtime.h"
@@ -143,6 +146,8 @@ int main(int argc, char **argv) {
             ram_dump = argv[++i];
         } else if (port_strcmp(argv[i], "--no-game") == 0) {
             no_game = 1;
+        } else if (port_strcmp(argv[i], "--software") == 0) {
+            Psyz_VideoSetSoftwareRenderer(1);
         } else if (port_strcmp(argv[i], "--watch-kernel") == 0) {
             watch_kernel = 1;
         } else if (port_strcmp(argv[i], "--scenario") == 0 && i + 1 < argc) {
