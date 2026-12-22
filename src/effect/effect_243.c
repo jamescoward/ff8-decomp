@@ -1326,7 +1326,16 @@ void func_801AAB00(void) {
 
 INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801AAB40);
 
-INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801AABF0);
+void func_801AABF0(void) {
+    D_801CCF78_Struct *current;
+    D_801CCF78_Struct *previous;
+
+    func_801AA8F0();
+    current = D_801CCF5C->unkFC;
+    previous = current - 1;
+    current->unk14 = previous->unk12;
+    current->unk16 = previous->unk14;
+}
 
 void func_801AAC38(void) {
 }
