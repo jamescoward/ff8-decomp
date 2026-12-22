@@ -71,9 +71,10 @@ extern u8 D_801E9600[];
 void func_801E6748(ExtMenuCtx *arg0);
 void *func_801E76D4(void *, void *, s32, s32, s32);
 void *func_801E7858(void *, void *, s32, s32, s32);
+void *func_801E7B00(void *, void *, s32, s32, s32);
 void *func_801E7D88(void *, void *, s32, s32, s32);
 void *func_801E8058(void *, void *, s32, s32, s32);
-void *func_801E8598(ExtMenuCtx *arg0, void *arg1, void *arg2, s32 arg3, s32 arg4, s32 arg5);
+void *func_801E82B4(ExtMenuCtx *, void *, void *, s32, s32);
 
 static s32 func_801E5880(s32 arg0);
 static u8 *func_801E595C(u8 *arg0);
@@ -92,6 +93,7 @@ static s32 func_801E61B4(ExtMenuCtx *arg0);
 static s32 func_801E6338(s32 arg0, s32 arg1);
 static s32 func_801E63F4(s32 arg0, func_801E59A0_arg1 *arg1, u8 *arg2);
 static s32 func_801E6458(ExtMenuCtx *arg0, s32 arg1, s32 arg2);
+static void *func_801E8598(ExtMenuCtx *arg0, void *arg1, void *arg2);
 
 static void func_801E5CF8(s32 cursorRenderMode, s32 index);
 
@@ -754,22 +756,21 @@ void *func_801E7D88(void *arg0, void *arg1, s32 arg2, s32 arg3, s32 arg4) {
  * @param a3 X position for the display configuration
  * @param arg5 Y position for the display configuration
  */
-void *func_801E7E38(u8 *a0, void *a1, void *a2, s32 a3, s32 arg5) {
-    s32 cfg = (s32)&g_menuDisplayCfg;
-    *(u8 *)(cfg + 0x10) = 0x55;
-    *(u8 *)(cfg + 0x11) = 0;
-    *(s16 *)&g_menuDisplayCfg = a3;
-    *(s16 *)(cfg + 0x04) = 0x144;
-    *(s16 *)(cfg + 0x06) = 0x1A;
-    *(u8 *)(cfg + 0x13) = 1;
-    *(u8 *)(cfg + 0x16) = 0;
-    *(u8 *)(cfg + 0x17) = 1;
-    *(s16 *)(cfg + 0x02) = arg5;
-    *(s16 *)(cfg + 0x14) = *(u16 *)(a0 + 0x3A);
-    *(s32 *)(cfg + 0x20) = (s32)(a0 + 0x28);
-    {
-        return func_801EFBB4(a1, a2, func_801E7D88);
-    }
+void *func_801E7E38(ExtMenuCtx *a0, void *a1, void *a2, s32 a3, s32 arg5) {
+    MenuDisplayConfig *cfg = &g_menuDisplayCfg;
+
+    cfg->iconType = ICON_HELP;
+    cfg->iconSubType = 0;
+    cfg->windowBackgroundRect.x = a3;
+    cfg->windowBackgroundRect.w = 324;
+    cfg->windowBackgroundRect.h = 26;
+    cfg->columnCount = 1;
+    cfg->pageStart = 0;
+    cfg->pageEnd = 1;
+    cfg->windowBackgroundRect.y = arg5;
+    cfg->scrollOffset = a0->unk3A;
+    cfg->dataPtr = (s32)&a0->unk28; // dataPtr is s32 and stores a pointer here.
+    return func_801EFBB4(a1, a2, func_801E7D88);
 }
 
 /**
@@ -856,7 +857,59 @@ void *func_801E81C8(void *arg0, void *arg1, s32 arg2, s32 arg3, s32 arg4, u16 ar
 
 INCLUDE_ASM("asm/ovl/menuext/nonmatchings/menuext", func_801E82B4);
 
-INCLUDE_ASM("asm/ovl/menuext/nonmatchings/menuext", func_801E8598);
+static void *func_801E8598(ExtMenuCtx *arg0, void *arg1, void *arg2) {
+    MenuDisplayConfig *cfg;
+    void *packet;
+    s32 slide;
+    s32 x;
+    s32 y; // set early, and not passed as plain numbers, because the compiled code only matches the original that way
+
+    if (arg0->unk38 != 0) {
+        packet = getDisplayListHead();
+        slide = g_menuEasingTable[arg0->unk3E / 64];
+        cfg = &g_menuDisplayCfg;
+        func_801F1AFC();
+        setMenuBrightness(arg0->unk38);
+        y = 29;
+        packet = func_801E7C9C(arg1, packet, 24, 6, arg0->unk44);
+        packet = func_801E7E38(arg0, arg1, packet, 30, y);
+        y = 60;
+        if (arg0->unk51 != 0) {
+            arg2 = func_801E82B4(arg0, arg1, arg2, 88, y);
+        }
+        switch (arg0->unk45) {
+        case 0:
+            y = 176;
+            arg2 = func_801E81C8(arg1, arg2, 192, 56, ONE, func_80036EC0());
+            arg2 = func_801E7EB4(arg0, arg1, arg2, 192, y);
+            y = 56;
+            func_801F0FD0(26, 192);
+            arg2 = func_801E79C8(arg0, arg1, arg2, 26, y);
+            func_801F0FD0(0, 0);
+            break;
+        case 2:
+            if (slide < ONE) {
+                x = slide * 200 / ONE + 200;
+                cfg->pageStart = arg0->unk42;
+                cfg->pageEnd = arg0->unk43;
+                cfg->scrollOffset = arg0->unk3A;
+                cfg->dataPtr = (s32)arg0; // dataPtr is s32 and stores a pointer here.
+                arg2 = func_801F739C(arg1, arg2, x, 60, arg0->charIdx, func_801E7B00);
+            }
+            arg2 = func_801F6C9C(arg1, arg2, 30, 56, ONE, func_80036EC0());
+            break;
+        case 1:
+        case 3:
+        case 4:
+            y = 56;
+            arg2 = func_801E79C8(arg0, arg1, arg2, 26, y);
+            break;
+        }
+        func_801F1B10();
+        storeGpuPacket(packet);
+    }
+    return arg2;
+}
 
 void func_801E8840(SoundMenuState *arg0) {
     ExtMenuCtx *ctx = func_801F179C(func_801E6748, func_801E8598);

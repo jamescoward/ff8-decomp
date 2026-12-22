@@ -2310,7 +2310,7 @@ static void *func_801F6B54(void *ot, void *prim, s32 x, s32 y, s32 charId) {
  * @param a4   Passed to DrawMenuWindow (intensity/param).
  * @param mask Bitmask of rows to draw, bit index = entry index.
  */
-void *func_801F6C9C(s32 ctx, s32 dl, s32 x, s32 y, s32 a4, u16 mask) {
+void *func_801F6C9C(void *ctx, void *dl, s32 x, s32 y, s32 a4, u16 mask) {
     MenuDisplayConfig *cfg = &g_menuDisplayCfg;
     s32 tx = x + 8;
     s32 ty = y + 0xA;
