@@ -14,19 +14,16 @@
  *              checks it against the disc's binaries
  * --continue-missing
  *              log a call to a function with no C and return 0 from it, instead of stopping: for
- *              finding what a path still needs, never for comparing behaviour
+ *              finding what a path still needs, never for comparing behaviour (script.c)
  * --scenario   start in the field, world map or battle a fixture describes (port/runtime/scenario.c,
  *              port/scenarios/). The program presses its own way through the intro and the title
  *              menu, and vblanks then count from the scenario's start instead of the game's
- * --frames     end the program, with status 0, at that vblank
  * --scenario-pokes
  *              with --scenario, write what the fixture changed in psx_ram to FILE, for the emulator
  * --ram-at     with --scenario, write psx_ram to FILE at the start of that frame of the scenario's
  *              mode (the game's frames, not vblanks), and end the program after the last one
- * --pad        from that vblank on (counted from the game's start), hold BUTTONS on pad 1 instead
- *              of what the host's input gives: libetc's PAD* bits, pressed = 1 (0x0800 Start,
- *              0x0040 Cross, 0 none), until the next --pad. For runs with nobody at the controls
- * --frame      write the frame shown at that vblank to FILE, a binary PPM
+ * --pad, --frame, --frames
+ *              hold buttons, write frames and end the program at set vblanks (port/runtime/script.c)
  * --watch-kernel
  *              log each instruction that writes into psx_ram's kernel area, 0x80000000 to 0x80007FFF,
  *              and the function it is in (port/runtime/host/watch.c). Nothing should: debugging only
@@ -43,10 +40,8 @@
 
 #include <psyz/arena.h>
 #include <psyz/cd.h>
-#include <psyz/input.h>
 #include <psyz/spu.h>
 #include <psyz/system.h>
-#include <psyz/video.h>
 
 #include "../runtime.h"
 
@@ -92,116 +87,6 @@ static void give_psyz_the_disc(const char *path) {
     if (dot && (port_strcmp(dot, ".cue") == 0 || port_strcmp(dot, ".CUE") == 0) && Psyz_CdSetDiskPath(path) != 0) {
         port_log("PSY-Z can't read %s: no CD audio\n", path);
     }
-}
-
-/* --pad: pad 1's buttons from a vblank on. PSY-Z calls the VSync callback before it reads the pads,
- * so the frame set here is the one the game reads for that vblank. */
-#define MAX_PAD_STEPS 64
-static struct {
-    unsigned int vblank, buttons;
-} pad_steps[MAX_PAD_STEPS];
-static int npad_steps, pad_step;
-static unsigned int vblanks, last_vblank;
-
-/* --frame: the frames to write, in vblank order. */
-#define MAX_FRAMES 64
-static struct {
-    unsigned int vblank;
-    const char *path;
-} frames[MAX_FRAMES];
-static int nframes, frame_step;
-
-static void write_frame(const char *path) {
-    int w, h;
-    unsigned char *rgb = Psyz_VideoAllocCapturedFrame(&w, &h);
-    FILE *f;
-    if (!rgb) {
-        port_log("frame: PSY-Z gave no frame for %s\n", path);
-        return;
-    }
-    f = fopen(path, "wb");
-    if (!f || fprintf(f, "P6\n%d %d\n255\n", w, h) < 0 || fwrite(rgb, 3, (size_t)w * h, f) != (size_t)w * h ||
-        fclose(f) != 0) {
-        port_fatal("can't write %s", path);
-    }
-    free(rgb);
-    port_log("frame: vblank %u (%dx%d) written to %s\n", vblanks, w, h, path);
-}
-
-/* The frames libpad leaves in the game's buffers: a digital pad in port 1 with these buttons held,
- * and nothing in port 2 (0xFF, then what the buffer held, which is zeros). */
-static void hold_pad(unsigned int pressed) {
-    char frame[PSYZ_PAD_BUF_LEN] = {0};
-    frame[1] = 0x41;
-    frame[2] = (char)~(pressed >> 8);
-    frame[3] = (char)~(pressed & 0xFF);
-    Psyz_PadsSet(0, frame, sizeof frame);
-    frame[0] = (char)0xFF;
-    frame[1] = frame[2] = frame[3] = 0;
-    Psyz_PadsSet(1, frame, sizeof frame);
-}
-
-/* A run from a fixture has a digital pad with nothing pressed until --pad says otherwise, so it
- * doesn't depend on what is plugged into the host. */
-static int scenario_run;
-
-static void script_pad(void) {
-    while (pad_step < npad_steps && pad_steps[pad_step].vblank <= vblanks) {
-        pad_step++;
-    }
-    if (pad_step != 0) {
-        hold_pad(pad_steps[pad_step - 1].buttons);
-    } else if (scenario_run) {
-        hold_pad(0);
-    }
-}
-
-/* After the frame is shown, before the pads are read. */
-static void on_vsync(void) {
-    if (port_scenario_waiting()) {
-        hold_pad(port_scenario_title_pad());
-        return;
-    }
-    vblanks++;
-    while (frame_step < nframes && frames[frame_step].vblank <= vblanks) {
-        write_frame(frames[frame_step++].path);
-    }
-    if (last_vblank && vblanks >= last_vblank) {
-        port_log("frames: stopping at vblank %u\n", vblanks);
-        plat_exit(0);
-    }
-    script_pad();
-}
-
-static int parse_frame(const char *arg) {
-    char *end;
-    unsigned long vblank = strtoul(arg, &end, 0);
-    if (end == arg || *end != ':' || !end[1] || nframes == MAX_FRAMES ||
-        (nframes && vblank < frames[nframes - 1].vblank)) {
-        return -1;
-    }
-    frames[nframes].vblank = (unsigned int)vblank;
-    frames[nframes].path = end + 1;
-    nframes++;
-    return 0;
-}
-
-static int parse_pad(const char *arg) {
-    char *end;
-    unsigned long vblank = strtoul(arg, &end, 0), buttons;
-    if (end == arg || *end != ':' || npad_steps == MAX_PAD_STEPS) {
-        return -1;
-    }
-    arg = end + 1;
-    buttons = strtoul(arg, &end, 0);
-    if (end == arg || *end || buttons > 0xFFFF ||
-        (npad_steps && vblank < pad_steps[npad_steps - 1].vblank)) {
-        return -1;
-    }
-    pad_steps[npad_steps].vblank = (unsigned int)vblank;
-    pad_steps[npad_steps].buttons = (unsigned int)buttons;
-    npad_steps++;
-    return 0;
 }
 
 void ff8main(void); /* the game's main (src/main.c), renamed by port/tools/ff8link.py */
@@ -252,8 +137,6 @@ int main(int argc, char **argv) {
             no_game = 1;
         } else if (port_strcmp(argv[i], "--watch-kernel") == 0) {
             watch_kernel = 1;
-        } else if (port_strcmp(argv[i], "--continue-missing") == 0) {
-            port_missing_continue = 1;
         } else if (port_strcmp(argv[i], "--scenario") == 0 && i + 1 < argc) {
             scenario = argv[++i];
         } else if (port_strcmp(argv[i], "--scenario-pokes") == 0 && i + 1 < argc) {
@@ -264,21 +147,12 @@ int main(int argc, char **argv) {
             if (*end != ':' || !end[1] || port_scenario_ram_at((unsigned int)frame, end + 1) != 0) {
                 usage();
             }
-        } else if (port_strcmp(argv[i], "--frames") == 0 && i + 1 < argc) {
-            last_vblank = (unsigned int)strtoul(argv[++i], NULL, 0);
-            if (!last_vblank) {
-                usage();
-            }
-        } else if (port_strcmp(argv[i], "--pad") == 0 && i + 1 < argc) {
-            if (parse_pad(argv[++i]) != 0) {
-                usage();
-            }
-        } else if (port_strcmp(argv[i], "--frame") == 0 && i + 1 < argc) {
-            if (parse_frame(argv[++i]) != 0) {
-                usage();
-            }
         } else {
-            usage();
+            int used = port_script_option(argv[i], i + 1 < argc ? argv[i + 1] : NULL);
+            if (used <= 0) {
+                usage();
+            }
+            i += used - 1;
         }
     }
     if (!disc || (ram_dump && !no_game)) {
@@ -291,7 +165,6 @@ int main(int argc, char **argv) {
     setenv("SDL_NO_SIGNAL_HANDLERS", "1", 0);
     if (scenario) {
         port_scenario_load(scenario);
-        scenario_run = 1;
     }
     map_psx_memory();
     /* PSY-Z's arena is psx_ram, and the buffers PSY-Z allocates for itself go in the kernel area,
@@ -320,8 +193,8 @@ int main(int argc, char **argv) {
         port_log("stopping before the game (--no-game)\n");
         return 0;
     }
-    if (npad_steps || nframes || last_vblank || scenario) {
-        Psyz_SetVSyncCb(on_vsync);
+    if (port_script_active()) {
+        Psyz_SetVSyncCb(port_script_vsync);
     }
     if (watch_kernel) {
         port_watch_kernel_area();

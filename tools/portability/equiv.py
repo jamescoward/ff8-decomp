@@ -124,6 +124,7 @@ Adapted from ff9-decomp's tools/equiv.py (CC0).
 import argparse
 import bisect
 import hashlib
+import multiprocessing
 import os
 import re
 import struct
@@ -1282,6 +1283,13 @@ def parse_baseline_key(line):
     return " ".join(words), opts
 
 
+def check_job(args):
+    try:
+        return check(*args)
+    except RuntimeError as e:
+        return 0, 0, str(e), []
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(
         description="Check that NON_MATCHING C behaves like the asm it stands for.",
@@ -1297,6 +1305,7 @@ def main(argv=None):
     ap.add_argument("--bin", help="the binary SRC belongs to (default: the first built one that has it)")
     ap.add_argument("--trials", type=int, default=200)
     ap.add_argument("--seed", type=int, default=0, help="the first trial's seed (trial N uses seed + N)")
+    ap.add_argument("-j", type=int, default=os.cpu_count(), help="how many functions to check at once")
     ap.add_argument("-v", action="store_true", help="show up to five differing trials")
     a = ap.parse_args(argv)
     if a.src:
@@ -1318,6 +1327,7 @@ def main(argv=None):
         else:
             baseline[key] = reason  # a plain line accepts weak evidence, and nothing else
     failed, thin, seen = 0, 0, set()
+    jobs = []
     for src, func in todo:
         binary = a.bin or next((b for b in built if src in common.binaries()[b]["sources"]), None)
         if binary is None:
@@ -1325,11 +1335,11 @@ def main(argv=None):
             failed += 1
             continue
         key = "%s %s %s" % (common.group(binary), func, src)
-        opts = options.get(key, {})
-        try:
-            agree, total, msg, weak = check(src, func, binary, a.trials, a.v, a.seed, opts)
-        except RuntimeError as e:
-            agree, total, msg, weak = 0, 0, str(e), []
+        jobs.append((key, options.get(key, {}), (src, func, binary, a.trials, a.v, a.seed, options.get(key, {}))))
+    # The functions don't depend on each other: one process each, printed in their order.
+    pool = multiprocessing.Pool(min(a.j, len(jobs))) if a.j > 1 and len(jobs) > 1 else None
+    results = (pool.imap if pool else map)(check_job, [args for _, _, args in jobs])
+    for (key, opts, (src, func, *_)), (agree, total, msg, weak) in zip(jobs, results):
         if opts:
             if "gte-ignore" in opts:
                 msg += "\n    GTE data registers %s left out, as %s documents" % (
