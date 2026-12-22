@@ -97,7 +97,13 @@ INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A0868);
 
 INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A08D8);
 
-INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A098C);
+void func_801A098C(void) {
+    if (D_801CCF64->unkA3 == 0) {
+        D_801CCF60->unk3E = D_801CCF78->unkC8;
+    } else {
+        D_801CCF7C++;
+    }
+}
 
 void func_801A09DC(void) {
     func_800C4A00(0x80, 1, D_801CCF60->unk4A >> 9);

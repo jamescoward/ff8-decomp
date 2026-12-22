@@ -45,7 +45,8 @@ typedef struct {
     /** 0x9C */ D_801CCF64_Struct_Unk9C *unk9C;
     /** 0xA0 */ u8 padA0[0x2];
     /** 0xA2 */ u8 unkA2;
-    /** 0xA3 */ u8 padA3[0x9];
+    /** 0xA3 */ u8 unkA3;
+    /** 0xA4 */ u8 padA4[0x8];
     /** 0xAC */ u8 *unkAC;
     /** 0xB0 */ u8 padB0[0xC];
     /** 0xBC */ s32 unkBC;
@@ -132,7 +133,7 @@ typedef struct {
     /** 0xA4 */ u8 padA4[0x12];
     /** 0xB6 */ s16 unkB6;
     /** 0xB8 */ D_801CCF78_Struct_UnkB8 unkB8[4];
-    /** 0xC8 */ u8 padC8[0x2];
+    /** 0xC8 */ s16 unkC8;
     /** 0xCA */ s16 unkCA;
     /** 0xCC */ s32 unkCC;
     /** 0xD0 */ u8 padD0[0x8];
