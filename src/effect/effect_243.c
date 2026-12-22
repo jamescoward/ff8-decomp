@@ -117,7 +117,18 @@ static void func_801A0E50(void) {
 
 INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A0E70);
 
-INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A0EF4);
+void func_801A0EF4(void) {
+    s32 *ptr = D_801AE294;
+    s32 i;
+
+    // The match needs the pointer walk; indexing the array makes gcc load D_801CCF5C only once.
+    for (i = 0; i < D_801AE294_COUNT; i++, ptr++) {
+        if (*ptr == D_801CCF5C->unkF0) {
+            *ptr = 0;
+            break;
+        }
+    }
+}
 
 static void func_801A0F3C(void) {
     s32 *ptr = D_801AE294;
