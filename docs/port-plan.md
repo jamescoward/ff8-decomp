@@ -293,11 +293,10 @@ with every difference explained. That run found the world map's strip primitives
 `psx_ram`, where no ordering table could reach them (R28). Later frames wait for C for
 `func_800B8C70`. The battle is compared at the first frame that shows its stage, and matches with every
 difference explained. Getting there found what the port did differently: busy loops that waited for
-a vblank handler that never ran (R31), a division by zero (R30), a return value PSY-Z's
-`VectorNormal` doesn't give (R32), the effects' load addresses taken from function names (R24), and
+a vblank handler that never ran (R32), a division by zero (R31), a return value PSY-Z's
+`VectorNormal` doesn't give (R33), the effects' load addresses taken from function names (R24), and
 a data name of battle's that the link took for the movie overlay's first function
-(`port/tools/gen_link.py`). It also showed that the host's sound driver uses 8 voices for the battle
-music where the PS1 uses 15, since PSY-Z has no voices to report a level.
+(`port/tools/gen_link.py`).
 
 ### The nightly integration check
 
@@ -363,6 +362,10 @@ Choose per subsystem between PSY-Z's code and ff9-3ds's, and write down why in e
 3. **Sound**: FF8's driver writes SPU registers directly, so the SPU must be emulated at
    register level. Run it on the second core, fed by a ring of register writes
    (`ff9-3ds:port/3ds/spu_client.c`, `ff9-3ds:port/psx/spu_*.c`).
+
+   So far: the game's music and sound effects play through ff9-3ds's SPU, on the 3DS on the second
+   core, and the host program writes them to a WAV (`--wav`). They are as close to PCSX-Redux's as
+   `port/README.md` ("Sound") says. The time the SPU takes hasn't been measured on a console.
 4. **Movies**: MDEC decoding on a worker thread (`ff9-3ds:port/game/movie.c`). Note that
    `ff9-3ds:port/psx/mdec_decode.c` is GPL-2.0-or-later code from Mednafen.
 5. **Testing**: the Azahar harness (`ff9-3ds:tools/azahar.sh`), frame comparison between the
