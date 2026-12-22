@@ -1273,7 +1273,20 @@ void func_801A8A4C(void) {
     }
 }
 
-INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A8AA0);
+void func_801A8AA0(void) {
+    // The match needs both variables reused for an address and then a number, so both are integers.
+    intrptr_t value = D_801CCF7C[1];
+    intrptr_t limit = (intrptr_t)&D_801CCF78->unk8C;
+
+    value += limit; // the script holds a byte offset from unk8C
+    value = *(s16 *)value;
+    limit = D_801CCF7C[2];
+    if (value >= limit) {
+        D_801CCF60->unk3E = D_801CCF78->unkC8;
+    } else {
+        D_801CCF7C += 3;
+    }
+}
 
 INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A8AF4);
 
