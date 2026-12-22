@@ -6,10 +6,10 @@
  * functions here. The emulated SPU (port/spu/, built with PORT_SPU_WORKER so that its own names start
  * with spuw_) runs on a thread on core 2, which also hands what it mixes to NDSP (audio.c). Everything
  * that changes the SPU goes to it through a ring, in the game's order: register writes, the driver's
- * ticks, SPU RAM transfers. After each tick the audio thread publishes what the game can read back (the
- * envelope levels, the voices' loop addresses and the ended voices), so what the driver reads is up to a tick older than
- * on the PS1. A voice it has just keyed on reads as on until a readback includes the key-on: the driver
- * takes a voice whose envelope reads 0 for free.
+ * ticks, SPU RAM transfers. After each tick the audio thread publishes what the game can read back: the
+ * envelope levels, the voices' loop addresses and the ended voices. So what the driver reads is up to a
+ * tick older than on the PS1. A voice it has just keyed on reads as on until a readback includes the
+ * key-on: the driver takes a voice whose envelope reads 0 for free.
  *
  * Adapted from ff9-3ds port/3ds/spu_client.c and port/include/spu7.h (https://github.com/maurizi/ff9-3ds,
  * commit c38de6b), GPL-3.0-or-later.
