@@ -103,6 +103,8 @@ typedef struct {
     /** 0x07 */ u8 pad7;
 } D_801CCF78_Struct_UnkD0;
 
+#define D_801CCF78_STRUCT_UNK68_COUNT 9
+
 typedef struct {
     /** 0x00 */ u8 pad0[0xC];
     /** 0x0C */ s16 unkC[3];
@@ -129,7 +131,7 @@ typedef struct {
     /** 0x5C */ D_801CCF78_Struct_Unk5C unk5C;
     /** 0x60 */ D_801CCF78_Struct_Unk5C unk60;
     /** 0x64 */ D_801CCF78_Struct_Unk5C unk64;
-    /** 0x68 */ u8 pad68[0x24];
+    /** 0x68 */ s32 unk68[D_801CCF78_STRUCT_UNK68_COUNT];
     /** 0x8C */ s16 unk8C;
     /** 0x8E */ s16 unk8E;
     /** 0x90 */ s16 unk90;

@@ -45,6 +45,7 @@ void func_801A299C(void);
 void func_801A2A48(void);
 void func_801A45AC(s16 *arg0);
 s32 func_801ABE88(s32 arg0);
+void func_801AA698(void);
 void func_801AA8F0(void);
 void func_801AADFC(void);
 void func_801ACE48(void);
@@ -1264,7 +1265,17 @@ INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A92A8);
 
 INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A9328);
 
-INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A93C8);
+void func_801A93C8(void) {
+    s32 *ptr = D_801CCF78->unk68;
+    s32 i;
+
+    // The match needs the pointer walk; indexing the array makes gcc clear it backwards.
+    for (i = 0; i < D_801CCF78_STRUCT_UNK68_COUNT; i++) {
+        *ptr++ = 0;
+    }
+    func_801AA698();
+    D_801CCF7C++;
+}
 
 INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A9418);
 
