@@ -26,6 +26,7 @@ static void func_801A0F3C(void);
 void func_801A1938(u16 *arg0, s32 arg1, s32 arg2);
 void func_801A17B8(s16 arg0);
 static void func_801A19C4(u16 *arg0, s32 arg1);
+static void func_801A15C0(MATRIX *arg0, MATRIX *arg1);
 static s32 func_801A1604(s32 arg0);
 static void func_801A1638(void);
 static s32 func_801A1B8C(s32 arg0);
@@ -234,7 +235,30 @@ INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A13B4);
 
 INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A1440);
 
-INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A15C0);
+static void func_801A15C0(MATRIX *arg0, MATRIX *arg1) {
+    // The match needs the copy done two words at a time; assigning the struct moves four at a time.
+    s32 *dst = (s32 *)arg0;
+    s32 *src = (s32 *)arg1;
+    s32 first;
+    s32 second;
+
+    first = src[0];
+    second = src[1];
+    dst[0] = first;
+    dst[1] = second;
+    first = src[2];
+    second = src[3];
+    dst[2] = first;
+    dst[3] = second;
+    first = src[4];
+    second = src[5];
+    dst[4] = first;
+    dst[5] = second;
+    first = src[6];
+    second = src[7];
+    dst[6] = first;
+    dst[7] = second;
+}
 
 static s32 func_801A1604(s32 arg0) {
     s32 ret;
