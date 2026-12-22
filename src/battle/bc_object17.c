@@ -18,6 +18,7 @@
 #include "battle/bc_object20.h"
 #include "battle/bc_object21.h"
 #include "ui/display.h"
+#include "ui/countdown.h"
 #include "thread.h"
 #include "character.h"
 #include "game.h"
@@ -746,7 +747,17 @@ void func_800D08E4(s32 arg0) {
     renderDisplay(arg0);
 }
 
+#ifdef NON_MATCHING
+void func_800D0904(P_TAG *arg0) {
+    u8 *savedGp;
+
+    storeGpuPacket(drawBattleCountdown(arg0, func_800DF7C8(arg0, getDisplayListHead())));
+    GP_SAVE_SET(savedGp, getScratchAddr(0xE4));
+    storeGpuPacket(func_800D6294((u32 *)arg0, getDisplayListHead()));
+}
+#else
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object17", func_800D0904);
+#endif
 
 
 void func_800D0970(P_TAG *arg0, DRAWENV *arg1, s32 arg2) {
