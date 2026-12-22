@@ -143,7 +143,7 @@ extern RECT D_801CDBC8[D_801CDBC8_COUNT];
 extern u8 D_801CDE44;
 
 void func_801A10EC(s32 arg0);
-void func_801A1188(u8 arg0);
+void func_801A1188(s32 arg0);
 void func_801A3410(void);
 
 #endif

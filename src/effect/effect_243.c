@@ -182,7 +182,29 @@ loop:
     goto loop;
 }
 
-INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A1188);
+void func_801A1188(s32 arg0) {
+    s32 i;
+    u8 val;
+    u8 newVal;
+    u8 *list;
+
+    D_801CCF78->unk1C = arg0;
+    newVal = D_801CCF60->unk42;
+    i = 0;
+    list = D_801CD008;
+    // A while (1) loop lets gcc load 0xFF once before the loop, which the original doesn't do.
+loop:
+    val = list[i];
+    if (val == D_801CD008_VALUE_FF) {
+        list[i] = newVal;
+        return;
+    }
+    if ((val & ~D_801CD008_FLAG_80) == newVal) {
+        return;
+    }
+    i++;
+    goto loop;
+}
 
 INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A11DC);
 
