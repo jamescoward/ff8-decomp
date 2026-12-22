@@ -140,6 +140,16 @@
   "status": "matched",
   "updated": "2026-12-19"
  },
+ "asm/ovl/menusts/nonmatchings/menusts/func_801E81B8": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Draws a status screen panel headed by portrait 15 and Angelo's name, then one row for each of the 8 Angelo tricks that is known or completed: its name, an arrow on the row equal to arg0->unk3A, and a gauge filled from the trick's angeloPoints. If bit 0x80 of the character's persistentStatus is set it calls func_801E811C instead; otherwise it sets the window icon and rectangle in g_menuDisplayCfg and returns the advanced packet pointer. It is reached through entry 4 of the pointer table D_801E961C."
+  ],
+  "status": "matched",
+  "updated": "2026-12-22"
+ },
  "asm/ovl/menusts/nonmatchings/menusts/func_801E8598": {
   "attempts": 1,
   "best_diff": 0,

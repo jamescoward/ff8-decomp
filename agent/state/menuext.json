@@ -27,6 +27,16 @@
   "status": "matched",
   "updated": "2026-12-20"
  },
+ "asm/ovl/menuext/nonmatchings/menuext/func_801E6748": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "for a person: blocked in round 2: The function matches, but arg_check fails on \"CALL menuext func_801E61B4 src/menu/menuext/menuext.c\", and only a config/ change can clear it. The already matched func_801E61B4 reads a leftover $a1 when unk45 is above 4, and both call sites set only $a0, so any C fix changes the bytes. A person needs to add the baseline line given above to config/portability/arg_check.txt; the other four portability checks have no new findings."
+  ],
+  "status": "skipped",
+  "updated": "2026-12-22"
+ },
  "asm/ovl/menuext/nonmatchings/menuext/func_801E76D4": {
   "attempts": 3,
   "best_diff": 3,
@@ -117,6 +127,15 @@
   ],
   "status": "matched",
   "updated": "2026-12-20"
+ },
+ "asm/ovl/menuext/nonmatchings/menuext/func_801E8598": {
+  "attempts": 1,
+  "model": "opus",
+  "notes": [
+   "Draw callback that func_801E8840 registers with func_801F179C for the menuext screen. When the context's unk38 is nonzero it sets the menu brightness from it, draws the ability name window and the message row, draws the func_801E82B4 panel if unk51 is set, then picks the remaining panels from unk45 (0: character list, character/magic panel and item list; 2: a panel whose x position follows the easing table, plus the character list; 1, 3 and 4: the item or card list). It returns the advanced packet cursor."
+  ],
+  "status": "matched",
+  "updated": "2026-12-22"
  },
  "asm/ovl/menuext/nonmatchings/menuext/func_801E8840": {
   "attempts": 1,

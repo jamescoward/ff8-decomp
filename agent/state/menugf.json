@@ -89,6 +89,16 @@
   "status": "nonmatching",
   "updated": "2026-12-19"
  },
+ "asm/ovl/menugf/nonmatchings/menugf/func_801E70A8": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Row callback that func_801E733C passes to func_801EFBB4; it draws one row of the 11-row ability list built in D_801E7DD4, and draws nothing when the row index is at or past the count in D_801E7E84. It draws an arrow when the entry's ability equals g_menuDisplayCfg.unk1E[0], then the category icon and the ability name; type 1 entries are grey and show two numbers (gsValue, then gfDataValue) with a separator, and other entries are white with the \"complete\" icon."
+  ],
+  "status": "matched",
+  "updated": "2026-12-22"
+ },
  "asm/ovl/menugf/nonmatchings/menugf/func_801E733C": {
   "attempts": 2,
   "best_diff": 0,

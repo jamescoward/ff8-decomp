@@ -244,6 +244,15 @@
   "status": "skipped",
   "updated": "2026-12-20"
  },
+ "asm/ovl/menupty/nonmatchings/menupty/func_801E7B9C": {
+  "attempts": 1,
+  "model": "opus",
+  "notes": [
+   "for a person: blocked in round 2: The guarded NON_MATCHING block is complete, but equiv.py still exits 1 as weak, and only a config/ change can clear that. It needs a plain weak-evidence line in config/portability/equiv.txt, which the orchestrator may add (proposed text in notes). Separately, a real match needs a person to split menupty.c in config/ff8.yaml, somewhere after func_801E5F94 and at or before func_801E7B9C: the two jump tables sit at 4 mod 8 and 0 mod 8, which one object can't produce."
+  ],
+  "status": "skipped",
+  "updated": "2026-12-22"
+ },
  "asm/ovl/menupty/nonmatchings/menupty/func_801E88B4": {
   "attempts": 1,
   "best_diff": 0,
@@ -313,6 +322,16 @@
   ],
   "status": "matched",
   "updated": "2026-12-20"
+ },
+ "asm/ovl/menupty/nonmatchings/menupty/func_801E8E00": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Draws one 170x40 menu window at (arg3 + 192, arg4 + 176) and returns the advanced primitive pointer. When unk43 is 1 or 3 it shows a character's name, level and current/max HP, in a colour taken from their status flags. When unk43 is 2 it shows the name for id unk31 + 8, followed by the character stored in unk38[unk31] between two menu strings if that slot isn't empty. Its only caller is func_801E90D0, which calls it when unk2A is non-zero."
+  ],
+  "status": "matched",
+  "updated": "2026-12-22"
  },
  "asm/ovl/menupty/nonmatchings/menupty/func_801E90D0": {
   "attempts": 1,
