@@ -130,7 +130,7 @@ typedef struct {
     /** 0x1D */ u8 pad1D;
     /** 0x1E */ u8 unk1E;
     /** 0x1F */ u8 pad1F;
-    /** 0x20 */ u8 unk20[4];
+    /** 0x20 */ s8 unk20[4];
     /** 0x24 */ s16 *unk24[4][2];
     /** 0x44 */ s8 unk44[4];
     /** 0x48 */ s16 unk48;

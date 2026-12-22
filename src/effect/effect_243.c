@@ -1076,7 +1076,17 @@ void func_801A71A8(void) {
     D_801CCF7C += 3;
 }
 
-INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A71DC);
+void func_801A71DC(void) {
+    s32 value = --D_801CCF78->unk20[D_801CCF60->unk4A >> 14];
+
+    if (value != 0) {
+        // The offset is in bytes.
+        value = D_801CCF7C[1];
+        D_801CCF7C = (s16 *)((u8 *)D_801CCF7C + value);
+    } else {
+        D_801CCF7C += 2;
+    }
+}
 
 INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A723C);
 
