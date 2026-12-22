@@ -28,7 +28,7 @@ static s32 func_801A1B8C(s32 arg0);
 RECT *func_801A18C4(void);
 void func_801A114C(s32 arg0);
 s32 func_801A1674(s32 arg0);
-s32 func_801A16FC(s16 arg0);
+static s32 *func_801A16FC(s32 arg0);
 s32 func_801ABE88(s32 arg0);
 void func_801AADFC(void);
 void func_801ACE48(void);
@@ -212,7 +212,16 @@ INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A1674);
 
 INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A16CC);
 
-INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A16FC);
+static s32 *func_801A16FC(s32 arg0) {
+    u8 *ptr; // The match needs one pointer for all three steps, which is why it is cast.
+    s32 *table;
+
+    ptr = &D_801CCF64->unkAC[arg0];
+    ptr = (u8 *)D_801CC9F8[*ptr];
+    table = (s32 *)(ptr + ((D_801CC9F8_Struct *)ptr)->unkC);
+    ptr = (u8 *)&table[arg0 + 1];
+    return GET_OFFSET(s32, table, *(s32 *)ptr);
+}
 
 void func_801A1748(void) {
 }

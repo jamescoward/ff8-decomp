@@ -52,7 +52,14 @@ typedef struct {
     /** 0x9C */ D_801CCF64_Struct_Unk9C *unk9C;
     /** 0xA0 */ u8 padA0[0x2];
     /** 0xA2 */ u8 unkA2;
+    /** 0xA3 */ u8 padA3[0x9];
+    /** 0xAC */ u8 *unkAC;
 } D_801CCF64_Struct;
+
+typedef struct {
+    /** 0x00 */ u8 pad0[0xC];
+    /** 0x0C */ s32 unkC;
+} D_801CC9F8_Struct;
 
 typedef struct {
     /** 0x00 */ u8 pad0[0x14];
@@ -113,7 +120,7 @@ typedef struct {
     /** 0xCA */ s16 unkCA;
     /** 0xCC */ s32 unkCC;
     /** 0xD0 */ u8 padD0[0x8];
-    /** 0xD8 */ s32 unkD8;
+    /** 0xD8 */ s32 *unkD8;
 } D_801CCF78_Struct;
 
 #define D_801CCF78_STRUCT_UNKCA_FLAG_8000 0x8000
@@ -123,6 +130,7 @@ typedef struct {
 #define D_801CDBC8_COUNT 16
 
 extern s32 D_801AE294[D_801AE294_COUNT];
+extern D_801CC9F8_Struct *D_801CC9F8[];
 extern D_801CCF5C_Struct *D_801CCF5C;
 extern D_801CCF60_Struct *D_801CCF60;
 extern D_801CCF64_Struct *D_801CCF64;
