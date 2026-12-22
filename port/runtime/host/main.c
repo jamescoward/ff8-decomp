@@ -44,10 +44,9 @@
 #include <psyz/cd.h>
 #include <psyz/spu.h>
 #include <psyz/system.h>
-
-#include "../../spu/psx_spu.h"
 #include <psyz/video.h>
 
+#include "../../spu/psx_spu.h"
 #include "../runtime.h"
 
 #ifndef MAP_FIXED_NOREPLACE
