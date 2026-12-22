@@ -13,6 +13,7 @@
 #include <ucontext.h>
 
 #include <psyz/gte.h>
+#include <psyz/spu.h>
 #include <kernel.h>
 #include <libapi.h>
 #include <libgpu.h>
@@ -233,9 +234,8 @@ void SpuSetReverbModeDepth(short depthL, short depthR) {
 }
 
 /* A voice's current envelope level: its register 0xC (ADSR volume), read as the asm reads it. */
-extern union SpuUnion *_spu_RXX;
 void SpuGetVoiceEnvelope(int voiceNum, short *envx) {
-    *envx = (short)((volatile uint16_t *)_spu_RXX)[voiceNum * 8 + 6];
+    *envx = (short)Psyz_SpuRead((unsigned int)voiceNum * 16 + 12);
 }
 
 /* --- libetc's controller library (libpad) ------------------------------------------------------- */

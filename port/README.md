@@ -66,7 +66,7 @@ and PSY-Z's SDL: `git -C port/psyz submodule update --init external/SDL`. Everyt
   ```
   build/port/host/ff8 --disc "rom/<disc 1>.cue" [--overlay menumain] [--no-game] [--continue-missing]
                       [--scenario FILE] [--frames N] [--pad VBLANK:BUTTONS]... [--frame VBLANK:FILE]...
-                      [--scenario-pokes FILE] [--ram-at FRAME:FILE]... [--watch-kernel]
+                      [--scenario-pokes FILE] [--ram-at FRAME:FILE]... [--watch-kernel] [--wav FILE]
   ```
 
   The disc may be a `.cue`, a raw `.bin` or an `.iso`. PSY-Z's libcd reads it through the
@@ -90,6 +90,7 @@ and PSY-Z's SDL: `git -C port/psyz submodule update --init external/SDL`. Everyt
   the next `--pad`), for runs with nobody at the controls: the boot's intro loops until a button
   is pressed. `--pad 1000:0x1000 --pad 1010:0 --pad 1100:0x0040 --pad 1110:0` then presses Up and
   Cross on the title menu, which starts a new game (agent/orchestrator.md step 2). `--frame VBLANK:FILE` writes the frame shown at that vblank as a binary PPM.
+  `--wav FILE` writes the sound to a WAV file, from the sound driver's start on.
   `--watch-kernel` makes the kernel area of `psx_ram` (`0x80000000` to `0x80007FFF`) read-only
   once the game starts, and logs each instruction that writes there, with the function it is in,
   before letting the write through (`port/runtime/host/watch.c`). Nothing should write there
@@ -135,10 +136,12 @@ and PSY-Z's SDL: `git -C port/psyz submodule update --init external/SDL`. Everyt
   link to the end of an ordering table as equal to their PS1 values, and fails on any byte that
   differs outside the ranges listed, each with its reason, in `port/config/ram_diff.txt` (any
   scenario: what the port doesn't keep in `psx_ram`, and clocks) and
-  `port/scenarios/field.ram_diff.txt` (this one). CI's disc job runs it. `field.txt` matches at
-  frame 300, with every difference explained. Only the field has a frame to count so far: the
-  world map and the battle need a `port_scenario_frame()` call and an entry in `ram_compare.py`
-  once they run. What the comparison found is in `docs/port-requests.md` (R15, R20 to R22).
+  `port/scenarios/NAME.ram_diff.txt` (this one). CI's disc job runs it on the field, and the nightly
+  check on all three. `field.txt` matches at frame 300 and `world.txt` at frame 1, the end of the
+  world map's setup, with every difference explained. `MARKS` in `ram_compare.py` has each mode's
+  frame. `world.txt` can't go further until `func_800B8C70` has C. `battle.txt` counts frames from
+  when its stage shows, and doesn't get there: it stops at the stage's own code, which isn't split
+  yet (R29). What the comparison found is in `docs/port-requests.md` (R15, R20 to R22, R28, R29).
 - The host program's SDK is PSY-Z (`port/psyz`, task C5), built by its own CMake project into
   `build/port/host/psyz/` for 32-bit Linux, with the 24-bit primitive tag relative to `psx_ram`
   (`PSYZ_ARENA_TAG`). The program calls `Psyz_ArenaInit(psx_ram, 0x200000)` first and lets PSY-Z
@@ -168,6 +171,23 @@ and PSY-Z's SDL: `git -C port/psyz submodule update --init external/SDL`. Everyt
 - `port/tools/check_nodata.py [--linkinfo LINKINFO] FILE...` fails if a built file holds any of
   the disc binaries' data, other than what the C itself defines (with `--linkinfo`, the data
   objects in `gen_link.py`'s "defined in C" list). CI runs it on the host program.
+
+### Sound
+
+The game's sound driver writes the SPU's registers itself, so the port emulates the SPU at register
+level (task D3), with ff9-3ds's SPU in `port/spu/`: 24 voices with noise, pitch modulation and volume
+sweeps, envelopes and the reverb. PSY-Z has a register-level SPU too, but it lacks those three and the
+SPU interrupt, which the game's streamed music and movies need, and ff9-3ds's was written for the
+3DS's second core. `port/sdk/spu.c` stands in front of it and defines PSY-Z's `Psyz_Spu*` functions, so
+libspu and the game's own writes both reach it and PSY-Z's SPU isn't linked. The game's stores go to
+plain memory (`port_hw_addr`), and what they changed goes on to the SPU when the game next asks for
+that register, calls libspu, or at the next tick of the driver's timer. The SPU makes 183.75 samples
+a tick (240 ticks a second), so the sound follows the driver's time and not the host's. CD audio
+isn't mixed in yet, and the SPU interrupt isn't delivered yet.
+
+The intro's music (`--frames 1800 --wav FILE`, no buttons pressed) matches PCSX-Redux's: aligned
+at its first sound, the levels are within 0.3 dB, every band of the spectrum up to 20 kHz within
+0.4 dB, and the waveforms correlate at 0.76 to 0.98 over each two seconds.
 
 ### The 3DS program
 
@@ -273,7 +293,8 @@ copy of the SDK does (its asm under `asm/nonmatchings/psxsdk/`):
   table at once, so `BreakDraw` finds nothing to break, `IsIdleGPU` is always idle and
   `ContinueDraw` draws what it is given.
 - libspu: `SpuGetReverbModeType`, `SpuSetReverbModeType` and `SpuSetReverbModeDepth` through
-  PSY-Z's `SpuSetReverbModeParam`; `SpuGetVoiceEnvelope` reads the voice's register.
+  PSY-Z's `SpuSetReverbModeParam`; `SpuGetVoiceEnvelope` reads the voice's register from the
+  emulated SPU.
 - libpad: `PadInitDirect` on PSY-Z's `InitPAD` buffers; `PadStopCom`, `PadChkVsync`,
   `PadEnableCom`, `PadInfoAct` (no actuators) and `PadSetMainMode` do nothing.
 - libapi and the BIOS: `EnterCriticalSection` and `ExitCriticalSection` (PSY-Z's `PS1_` names),
@@ -346,6 +367,8 @@ code from Mednafen). When you copy or adapt a file from another project:
   `port/include/movie_vlc.h` (commit `c38de6b`), GPL-3.0-or-later.
 - `port/sdk/press.c` and `port/runtime/3ds/async.c`: partly adapted from ff9-3ds `port/game/movie.c`
   and `port/3ds/async.c` (commit `c38de6b`), GPL-3.0-or-later.
+- `port/spu/`: from ff9-3ds `port/psx/spu_*.c`, `port/psx/spu_*.h` and `port/include/psx_spu*.h`
+  (commit `c38de6b`), GPL-3.0-or-later. Each file says what was changed.
 - `port/tools/azahar.py`: written new, but the way it runs Azahar (a display of its own, a portable
   user directory, stopping only its own process) follows ff9-3ds `tools/azahar.sh` (commit
   `c38de6b`), CC0.

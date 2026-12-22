@@ -144,10 +144,12 @@ endef
 
 # The host's runtime and program: build/port/host/ff8 (port/README.md). A function the program
 # still has no C for is a stub that stops it with the function's name (port/tools/gen_stubs.py).
+SPU_SRCS := $(wildcard port/spu/*.c)
 host_RT_SRCS := $(wildcard port/runtime/*.c port/runtime/host/*.c)
 host_SDK_SRCS := $(filter-out port/sdk/layout_game.c,$(wildcard port/sdk/*.c))
 host_RT_OBJS := $(patsubst port/runtime/%.c,$(PORT_OUT)/host/rt/%.o,$(host_RT_SRCS)) \
                 $(patsubst port/sdk/%.c,$(PORT_OUT)/host/rt/sdk/%.o,$(host_SDK_SRCS)) \
+                $(patsubst port/spu/%.c,$(PORT_OUT)/host/rt/spu/%.o,$(SPU_SRCS)) \
                 $(PORT_OUT)/host/rt/sdk/layout_game.o
 host_PROGRAM := $(PORT_OUT)/host/ff8
 host_PSYZ := $(PORT_OUT)/host/psyz
@@ -177,6 +179,7 @@ $(PORT_OUT)/addresses.txt: $(PORT_HDRS) $(foreach b,$(PORT_BINS),$(addprefix $(P
 3ds_RT_SRCS := $(wildcard port/runtime/*.c port/runtime/3ds/*.c)
 3ds_RT_OBJS := $(patsubst port/runtime/%.c,$(PORT_OUT)/3ds/rt/%.o,$(3ds_RT_SRCS)) \
                $(patsubst port/sdk/%.c,$(PORT_OUT)/3ds/rt/sdk/%.o,$(host_SDK_SRCS)) \
+               $(patsubst port/spu/%.c,$(PORT_OUT)/3ds/rt/spu/%.o,$(SPU_SRCS)) \
                $(PORT_OUT)/3ds/rt/sdk/layout_game.o
 3ds_PROGRAM := $(PORT_OUT)/3ds/ff8.3dsx
 3ds_PSYZ := $(PORT_OUT)/3ds/psyz
@@ -199,6 +202,10 @@ $(PORT_OUT)/host/rt/%.o: port/runtime/%.c $(wildcard port/runtime/*.h) port/incl
 $(PORT_OUT)/host/rt/sdk/%.o: port/sdk/%.c $(wildcard port/sdk/*.h port/runtime/*.h) port/Makefile $(host_PSYZ)/stamp
 	@mkdir -p $(dir $@)
 	@$(host_CC) $(host_ARCH) $(RT_CFLAGS) $(PSYZ_CFLAGS) -c $< -o $@
+# The emulated SPU (task D3).
+$(PORT_OUT)/host/rt/spu/%.o: port/spu/%.c $(wildcard port/spu/*.h) port/Makefile
+	@mkdir -p $(dir $@)
+	@$(host_CC) $(host_ARCH) $(RT_CFLAGS) -c $< -o $@
 # The game's side of the layout check (port/sdk/layout.h), compiled as the decompilation is.
 $(PORT_OUT)/host/rt/sdk/layout_game.o: port/sdk/layout_game.c port/sdk/layout.h $(PORT_HDRS) $(wildcard port/include/*.h) port/Makefile
 	@mkdir -p $(dir $@)
@@ -227,6 +234,9 @@ $(PORT_OUT)/3ds/rt/%.o: port/runtime/%.c $(wildcard port/runtime/*.h port/runtim
 $(PORT_OUT)/3ds/rt/sdk/%.o: port/sdk/%.c $(wildcard port/sdk/*.h port/runtime/*.h port/runtime/3ds/include/*.h) port/Makefile $(3ds_PSYZ)/stamp
 	@mkdir -p $(dir $@)
 	@$(3ds_CC) $(3ds_ARCH) $(3ds_RT_CFLAGS) $(RT_CFLAGS) $(PSYZ_CFLAGS) -c $< -o $@
+$(PORT_OUT)/3ds/rt/spu/%.o: port/spu/%.c $(wildcard port/spu/*.h) port/Makefile
+	@mkdir -p $(dir $@)
+	@$(3ds_CC) $(3ds_ARCH) $(RT_CFLAGS) -c $< -o $@
 $(PORT_OUT)/3ds/rt/sdk/layout_game.o: port/sdk/layout_game.c port/sdk/layout.h $(PORT_HDRS) $(wildcard port/include/*.h) port/Makefile
 	@mkdir -p $(dir $@)
 	@$(3ds_CC) $(3ds_ARCH) $(DECOMP_CFLAGS) -c $< -o $@
