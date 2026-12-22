@@ -46,6 +46,8 @@
 #include <psyz/system.h>
 
 #include "../../spu/psx_spu.h"
+#include <psyz/video.h>
+
 #include "../runtime.h"
 
 #ifndef MAP_FIXED_NOREPLACE
@@ -171,6 +173,11 @@ int main(int argc, char **argv) {
      * and SIGTERM into a quit event, which the game never reads: let them stop the program. */
     setenv("SDL_VIDEODRIVER", "offscreen", 0);
     setenv("SDL_NO_SIGNAL_HANDLERS", "1", 0);
+    /* No screen makes a present wait for a blank there, and PSY-Z would take the display's 60 Hz for one
+     * that does: VSync(n) then waits half a blank too little. Its own timer waits for all of them. */
+    if (port_strcmp(getenv("SDL_VIDEODRIVER"), "offscreen") == 0) {
+        Psyz_VideoSetVsyncMode(PSYZ_VSYNC_OFF);
+    }
     if (scenario) {
         port_scenario_load(scenario);
     }
