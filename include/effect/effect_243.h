@@ -118,7 +118,7 @@ typedef struct {
 #define D_801CCF78_STRUCT_UNK68_COUNT 9
 
 typedef struct {
-    /** 0x00 */ u8 pad0[0xC];
+    /** 0x00 */ s32 unk0[3];
     /** 0x0C */ s16 unkC[3];
     /** 0x12 */ s16 unk12;
     /** 0x14 */ s16 unk14;
