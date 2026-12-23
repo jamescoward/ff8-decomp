@@ -308,6 +308,11 @@ arguments are leftover registers. Passing a value changes the output:
 - `func_800AB9B4` (`src/battle/bc_object6.c`) calls `func_800AA034` with four of its five. The fifth
   is never used, and the guarded C passes 0.
 
+Answered in the port for one kind: about 40 effects call `effectDrawScriptStart` through a cast that
+passes nothing (`((void (*)())func)()`), as `lib/particlestep.c` and `lib/spawn.c` do with a function
+each, because the caller's own arguments are still in the registers. `port/tools/portify.py` makes those
+calls pass the parameters of the function they are in.
+
 Until then: the port's callers pass whatever is on their stack or in their registers. A patch in
 `port/config/patches.txt` that passes 0 would make them defined.
 
