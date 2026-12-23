@@ -2563,6 +2563,16 @@
   "status": "matched",
   "updated": "2026-12-16"
  },
+ "asm/ovl/effect_243/nonmatchings/effect_243/func_801AD6BC": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "While D_801CCF64->unkD0 is below unkD1, it increments unkD0, calls func_801AD464 (which reinitialises much of the overlay's state), restores D_801CCF7C and D_801CCF78, moves D_801CCF7C by the byte offset in its second halfword, and clears unk44 and unk3E of D_801CCF60. Otherwise it fills all 128 bytes of D_801CCF88 with 0xFF, clears D_801CCF74->unk8, D_801CCF7C and the first three words of D_801CCF78, sets D_801CCF60->unk3E to -1, and sets D_801CCF6C->unk18 to 0 and unk1A to 4. No C or split asm in the overlay calls it; its address appears once in the overlay's raw data."
+  ],
+  "status": "matched",
+  "updated": "2026-12-23"
+ },
  "asm/ovl/effect_243/nonmatchings/effect_243/func_801AD7CC": {
   "attempts": 1,
   "best_diff": 0,
