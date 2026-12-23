@@ -1842,6 +1842,16 @@
   "status": "matched",
   "updated": "2026-12-22"
  },
+ "asm/ovl/effect_243/nonmatchings/effect_243/func_801AA0D0": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "It multiplies the next script halfword (D_801CCF7C[1]) by a size, shifts the product left by 8, and stores it in each of the six D_801CCF78->unk50 words whose bit is set in D_801CCF60->unk4A, testing from bit 0x8000 down. The size is the slot's unk026; when flag 0x200 is set it is raised, if smaller, to the larger distance from the Y value func_801A21F8 leaves in D_801CCF5C->unkF0 to the slot's unk036 and unk03C. It then calls the D_801AE2F0 entry selected by the first byte of D_801CCF78->unk18, calls func_801A3410, and advances the script by two halfwords. I found no direct caller or pointer to it in the effect_243 asm."
+  ],
+  "status": "matched",
+  "updated": "2026-12-23"
+ },
  "asm/ovl/effect_243/nonmatchings/effect_243/func_801AA220": {
   "attempts": 1,
   "best_diff": 0,
