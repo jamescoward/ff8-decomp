@@ -275,6 +275,9 @@ output:
 | `func_800A7D8C` (`src/battle/bc_object4.c`) | `var_a3` | `arg2` above 5 |
 | `func_800BD658` (`src/battle/bc_object11.c`) | `slotIndex` | no party slot has the flag |
 | `func_80036C74` (`src/gamestate.c`) | `first`, `second` | no party member qualifies |
+| `func_801E5928` (`src/menu/menusts/menusts.c`) | `unkE`, `unk10`, `unk12`, `unk9` | every character but Squall, Zell and, for the first two, Rinoa while bit 0x80 of her `statusFlags` is clear |
+| `func_801E5928` (`src/menu/menusts/menusts.c`) | `unk18` | Rinoa |
+| `func_801E5928` (`src/menu/menusts/menusts.c`) | everything it stores but the ID, the count and the two texts | a `characterId` above 10, which no character has |
 | `func_80021B58` (`src/gf_curve.c`) | `val` | character id outside 8 to 10 while the party is locked |
 | `opHandler_ACTORMODE` (`src/field/fe_object5.c`) | `a2_val` | modes 2 and 3 |
 | `func_8009F6EC` (`src/world/we_object2.c`) | `target` | `D_800C4D3C` above 1 |
@@ -287,6 +290,10 @@ compared; the port copies whatever its own stack holds. The world map does it tw
 `func_8009C1A4` (`src/world/we_object1.c`) copies a `VECTOR` whose `pad` nothing set into
 `D_800C9748`, and `func_800B881C` (`src/world/we_object7.c`) copies a struct whose last byte
 nothing set into `D_800DC9B8` and `D_800DCAC8`.
+
+None of the values `func_801E5928` leaves unset reaches the screen or the save. Only `func_801E5D28` reads
+them: `unkE`, `unk10`, `unk12` and `unk9` for types 0 and 1 alone (Squall and Zell, whose cases set all
+four), and `unk18` times a column that is always 0 for Rinoa's type 2.
 
 `func_800BD658` takes no arguments, so its callers can't pass the missing value either. The
 baseline lists it once for each file that calls it: `bc_object11.c` and `bc_object12.c`
