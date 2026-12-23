@@ -339,12 +339,12 @@ void func_800BB0DC(RECT *arg0, u16 *arg1) {
     }
 }
 
-void func_800BB140(SVECTOR *arg0, s16 arg1, s16 arg2) {
+void func_800BB140(RECT *arg0, s16 arg1, s16 arg2) {
     func_800BAEE8_entry *p = &D_800F1468[D_800F1668++];
 
     if (D_800F1668 < FUNC_800BAEE8_ENTRY_COUNT) {
         p->unk0 = 3;
-        p->unk4 = *(RECT *)arg0;
+        p->unk4 = *arg0;
         p->unkC.word = (arg2 << 16) | arg1;
     }
 }

@@ -36,7 +36,7 @@ type named D_801CCF78_Struct becomes D_801A75A0_Struct), so each global keeps
 its own type. When a header of the target overlay already declares the global,
 the target file includes that header, and the types an earlier copy brought
 for it are brought up to date: each takes the source's current form, renamed,
-when the fields it names are all among the source's. Otherwise the declaration goes where
+when the source has all the fields it names. Otherwise the declaration goes where
 the source has it: in the header of the target file, or at the top of the
 target file when the source declares it in its .c. A header the tool writes
 includes what its declarations need (common.h, the SDK's or the effect
@@ -53,7 +53,8 @@ functions through data the asm doesn't name isn't tried. A handler the target
 overlay defines as an empty function with another signature (void f(void)
 where the table wants f(EffectEntity *)) takes the source's: an empty function
 compiles the same whatever its parameters are, and its prototypes in its file
-and header change with it. A prototype brought for a
+and header change with it. A prototype the target already has for the copied
+function itself takes the types of the copied definition. A prototype brought for a
 function the target already has C for is that definition's, static included.
 
 A copy that another file of the overlay calls or takes the address of (its
@@ -589,11 +590,18 @@ def named_fields(typedef):
     return out
 
 
+def field_places(fields):
+    """The fields' offsets and names without their types, which the source may have corrected."""
+    return {(re.match(r"(/\*\*.*?\*/)?", f).group(0),
+             re.search(r"(\w+)\s*(?:\[[^\]]*\]\s*)*;$", f).group(1) if f.endswith(";") else f)
+            for f in fields}
+
+
 def sync_types(old, texts, effect, dst_path, rename, declared):
     """Replacements for the struct types of a global the target already declares,
     where an earlier copy brought an older form of the source's type: each type the
     source's declaration of old needs, renamed, takes the place of the target's when
-    the target's named fields are all among the source's. Types the target doesn't
+    the source has all of the target's named fields, whatever their types. Types the target doesn't
     have yet go in front of the first one replaced."""
     for _, text in texts:
         m = re.search(r"^extern\b[^;(]*\b%s\b[^;(]*;" % re.escape(old), strip_comments(text), re.M)
@@ -633,7 +641,7 @@ def sync_types(old, texts, effect, dst_path, rename, declared):
             continue
         have = text[span[0]:span[1]]
         mine, theirs = named_fields(have), named_fields(new_text)
-        if mine == theirs or not mine <= theirs:
+        if mine == theirs or not field_places(mine) <= field_places(theirs):
             continue
         out.append({"path": path, "name": new_name, "replace": have,
                     "text": "\n\n".join(missing + [new_text]), "includes": []})
@@ -816,7 +824,29 @@ def plan_copy(src, dst, empty=False):
         if not has_prototype(proto["path"], dst_name):
             decls.append(proto)
     return {"path": path, "name": dst_name, "body": body, "protos": protos, "decls": decls,
-            "retypes": retypes, "includes": chosen, "all_includes": includes}, None
+            "retypes": retypes, "resigns": stale_prototypes(dst_name, body, path, dst["binary"]),
+            "includes": chosen, "all_includes": includes}, None
+
+
+def own_prototype_re(name):
+    return re.compile(r"^(static\s+)?([A-Za-z_][^\n;{(]*\b%s\s*\([^;{]*\))\s*;" % re.escape(name), re.M)
+
+
+def signature_of(body):
+    """A definition's return type, name and parameters, without static."""
+    return re.sub(r"^static\s+", "", body.split("{", 1)[0].strip())
+
+
+def stale_prototypes(name, body, path, effect):
+    """The target's files whose prototype of the copy differs from its definition: an earlier
+    copy called the function before its source had C, so its types were a guess."""
+    out = []
+    for p in [path] + overlay_headers(effect):
+        with open(p, errors="replace") as f:
+            found = own_prototype_re(name).search(f.read())
+        if found and found.group(2) != signature_of(body):
+            out.append(p)
+    return out
 
 
 def retype_empty(callee, names, src_path, dst_path, effect):
@@ -1098,7 +1128,7 @@ def add_decl(d, user):
 
 def copy_paths(c):
     """Every file applying a copy may write."""
-    out = {c["path"]}
+    out = {c["path"]} | set(c.get("resigns", []))
     for _, path, _ in c.get("protos", []):
         out.add(path)
         if path.endswith(".h"):
@@ -1129,6 +1159,13 @@ def apply_copy(c, all_includes=False):
         text = "\n".join(lines)
     with open(c["path"], "w") as f:
         f.write(text)
+    for path in c.get("resigns", []):
+        with open(path) as f:
+            text = f.read()
+        text = own_prototype_re(c["name"]).sub(
+            lambda m: (m.group(1) or "") + signature_of(c["body"]) + ";", text)
+        with open(path, "w") as f:
+            f.write(text)
     for home, old, new in c.get("retypes", []):
         retype(home, old, new)
     for _, path, line in c.get("protos", []):
@@ -1243,6 +1280,28 @@ def row_of(effect, dst, src, status, reason=None, text=None):
     return row
 
 
+def one_at_a_time(effect, copies, paths, baseline):
+    """Apply the copies one by one and return those that match, and, with a baseline, add no
+    warning to it."""
+    def good():
+        if baseline is None:
+            return build(effect, paths)[0]
+        return verify(effect, paths, baseline)
+
+    kept = []
+    for c in copies:
+        one = snapshot(copy_paths(c))
+        for all_includes in (False, True):
+            if all_includes and c["all_includes"] == c["includes"]:
+                break
+            apply_copy(c, all_includes)
+            if good():
+                kept.append(c)
+                break
+            restore(one)
+    return kept
+
+
 def build_overlay(job):
     """Plan an overlay's copies, write them and keep those that build and match with no new
     warning. Returns (result rows of the copies not kept, the overlay's kept copies and what
@@ -1268,7 +1327,7 @@ def build_overlay(job):
         c["hash"] = hashlib.sha1("\n".join(
             [c["body"]] + c["all_includes"] + [p[2] for p in c["protos"]]
             + [d["text"] or d["path"] for d in c["decls"]]
-            + [r[2] for r in c["retypes"]]).encode()).hexdigest()
+            + [r[2] for r in c["retypes"]] + c["resigns"]).encode()).hexdigest()
         old = before.get(key_of(dst), {})
         if old.get("status") == "failed" and old.get("hash") == c["hash"] and not retry:
             report(dst, src, "failed", FAILED_BEFORE, c["hash"])
@@ -1287,22 +1346,14 @@ def build_overlay(job):
     if verify(effect, paths, baseline):
         kept = copies
     else:
-        # Try them one at a time and keep the ones that match.
+        # Try them one at a time and keep the ones that match. A corrected type that one copy
+        # brings can warn until another copy corrects its user, so warnings are first
+        # counted over all of the kept copies.
         restore(snap)
-        kept = []
-        for c in copies:
-            one = snapshot(copy_paths(c))
-            apply_copy(c)
-            if verify(effect, paths, baseline):
-                kept.append(c)
-                continue
-            restore(one)
-            if c["all_includes"] != c["includes"]:
-                apply_copy(c, all_includes=True)
-                if verify(effect, paths, baseline):
-                    kept.append(c)
-                    continue
-                restore(one)
+        kept = one_at_a_time(effect, copies, paths, None)
+        if kept and not verify(effect, paths, baseline):
+            restore(snap)
+            kept = one_at_a_time(effect, copies, paths, baseline)
     for c in copies:
         if c not in kept:
             report(c["dst"], c["src"], "failed", "doesn't build or match as a copy", c["hash"])
