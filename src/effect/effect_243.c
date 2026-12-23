@@ -24,6 +24,7 @@
 #define FUNC_801A18F0_COUNT 12
 #define FUNC_801A5280_SIZE 20
 #define FUNC_801A6578_COUNT 4
+#define FUNC_801A6BD8_COUNT 3
 #define FUNC_801A6D28_SIZE 16
 #define FUNC_801A7E40_FLAG_8000 0x8000
 #define FUNC_801A7E40_MASK_7FFF 0x7FFF
@@ -1647,7 +1648,20 @@ void func_801A6BB0(void) {
     D_801CCF7C++;
 }
 
-INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A6BD8);
+void func_801A6BD8(void) {
+    s16 *src = &func_801A11DC(D_801CCF7C[1])->unk94.vx;
+    s32 *dst = D_801CCF5C->unk44->unk10.words.unk4.words;
+    s16 flags = D_801CCF60->unk4A << 1;
+    s32 i;
+
+    // The match needs flags shifted in the loop header; at the end of the body it lands before the pointer steps.
+    for (i = 0; i < FUNC_801A6BD8_COUNT; i++, flags <<= 1) {
+        if (flags < 0 && src[i] != 0) {
+            dst[i] += func_801A1674(src[i]) << 8;
+        }
+    }
+    D_801CCF7C += 2;
+}
 
 void func_801A6CA8(void) {
     s32 value = D_801CCF60->unk4A >> 8;
