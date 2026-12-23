@@ -14,6 +14,10 @@
 #include "ui/icon.h"
 #include "snd_sfx.h"
 #include "ui/dialog.h"
+#include "ui/font.h"
+#include "ui/text.h"
+#include "numstr.h"
+#include "game.h"
 
 /**
  * @brief Test menu task state, allocated by func_801F179C.
@@ -36,6 +40,9 @@ typedef struct {
     /* 0x2E */ u8 unk2E;
     /* 0x2F */ u8 choice;        /**< Choice under the cursor: 0 = Yes, 1 = No. */
 } TestMenuState;
+
+#define FUNC_801E59B4_CMD_A 0x0A
+#define FUNC_801E59B4_CMD_B 0x0B
 
 /** @brief Number of SeeD test levels. */
 #define TEST_LEVEL_COUNT 30
@@ -82,8 +89,8 @@ typedef struct {
 
 extern s16 g_testChoiceCount;
 extern u8 g_testAnswer;
-extern s32 D_801E7ACC[2];
-extern u8 D_801E7ADC;
+extern s32 D_801E7ACC[3];
+extern u8 D_801E7ADC[];
 extern u8 g_testQuestionText[];
 extern u8 g_testHeaderText[];
 extern TestChoiceMark g_testChoiceMarks[];
@@ -139,12 +146,12 @@ void func_801E58B8(void) {
 
     v0 = func_801F7A54();
     if (v0 == 0x1F) {
-        CopyString(&D_801E7ADC, func_801F6AFC(0x39));
+        CopyString(D_801E7ADC, func_801F6AFC(0x39));
         return;
     }
     v0 = func_801F7A54();
-    intToDecStringShort(v0, (s32)p, 1);
-    replaceLeadingZeros((s32)p, 4, 1, 0x10);
+    intToDecStringShort(v0, p, 1);
+    replaceLeadingZeros(p, 4, 1, 0x10);
     if (*p == 0x10) {
         s32 c = 0x10;
         do {
@@ -155,30 +162,136 @@ void func_801E58B8(void) {
         u8 *q = p;
         if (*p != 0) {
             do {
-                v0 = getMenuString(0xB);
-                v0 = *(u8 *)(v0 + 1) + 0xFF;
-                *q += v0;
+                *q += (u8)(getMenuString(0xB)[1] - 1);
                 q++;
             } while (*q != 0);
         }
     }
-    CopyString(&D_801E7ADC, p);
+    CopyString(D_801E7ADC, p);
 }
 
 /**
- * Text/string parser that processes encoded character data into display buffers.
- * Redirects GP to PS1 scratchpad (0x1F800300) for fast temporary storage,
- * then iterates over encoded input, handling control codes (0x00=end, 0x01=end,
- * 0x02=reset, 0x07=end, 0x0A=special decode, 0x0B=new line), character decoding
- * via intToDecStringShort/replaceLeadingZeros, and glyph width accumulation via getNibbleValue.
- * @param a0 Pointer to encoded input string
- * @param a1 Output text buffer
- * @param a2 Output glyph position buffer (8 bytes per entry)
- * @return Number of lines processed (via $fp counter)
- * @note Handwritten assembly. Uses `addi $gp` (opcode 0x08, traps on overflow)
- *       for GP scratchpad redirection — the C compiler only emits `addiu`.
+ * Decodes the text in arg0 into arg1, filling in the numbers and the name it asks
+ * for. Where the text has a choice marker, its position goes into arg2. Returns the
+ * number of markers. The decoded message is held on the scratchpad.
  */
-INCLUDE_ASM("asm/ovl/menutest/nonmatchings/menutest", func_801E59B4);
+static s32 func_801E59B4(u8 *arg0, u8 *arg1, TestChoiceMark *arg2) {
+    u8 num[64];
+    u8 *buf;
+    u8 *savedGp;
+    u8 *tempGp;
+    u8 *ret; // never read, but the original fetches $gp here
+    u8 *pos;
+    u8 *str;
+    u8 *digit;
+    s32 ch;
+    s32 count;
+    s32 x;
+    s32 y;
+
+    count = 0;
+    x = 0;
+    y = 0;
+    GP_SAVE_SCRATCH(tempGp);
+    savedGp = tempGp;
+    GP_ALLOC(buf, DIALOG_MSG_BUF_SIZE);
+    if (arg0 != NULL) {
+        while (1) {
+            if (arg0 == NULL) {
+                goto end;
+            }
+            decodeMessage(arg0, buf, -1);
+            arg0 = nextMessageLine(arg0);
+            pos = buf;
+            while (1) {
+                ch = *pos++;
+                if (ch == MSG_NEW_PAGE || ch == MSG_NEW_PAGE_MARKED || ch == MSG_END) {
+                    goto end;
+                }
+                if (ch == FUNC_801E59B4_CMD_A) {
+                    ch = *pos++;
+                    str = num;
+                    switch (ch) {
+                    case 0x21:
+                        intToDecStringShort(D_801E7ACC[2], str, 1);
+                        break;
+                    case 0x22:
+                        intToDecStringShort(D_801E7ACC[1], str, 1);
+                        break;
+                    case 0x26:
+                        str = D_801E7ADC;
+                        goto copy; // no form without the jump matches
+                    case 0x20:
+                        intToDecStringShort(D_801E7ACC[0], str, 1);
+                        break;
+                    }
+                    replaceLeadingZeros(str, 4, 1, 0x10);
+                    while (*str == 0x10) {
+                        str++;
+                    }
+                    for (digit = str; *digit != 0; digit++) {
+                        *digit += (u8)(getMenuString(11)[1] - 1);
+                    }
+                copy:
+                    while (*str != 0) {
+                        *arg1++ = *str++;
+                    }
+                    continue;
+                }
+                if (ch == FUNC_801E59B4_CMD_B) {
+                    s32 choice = *pos++;
+
+                    count++;
+                    arg2->x = x;
+                    arg2->y = y;
+                    arg2->choice = choice - 0x20;
+                    arg2++;
+                    continue;
+                }
+                *arg1++ = ch;
+                if (ch >= 0x19) {
+                    if (ch >= 0x20) {
+                        ch -= 0x20;
+                    } else if (ch < 0x1C) {
+                        ch *= 0xE0;
+                        *arg1++ = *pos;
+                        ch += *pos++;
+                        ch -= 0x1520;
+                    } else {
+                        ch *= 0xE0;
+                        *arg1++ = *pos;
+                        ch += *pos++;
+                        ch -= 0x18A0;
+                        ch |= TEXT_GLYPH_PAGE2;
+                    }
+                    x += getNibbleValue(ch);
+                    continue;
+                }
+                if (ch == MSG_NEWLINE) {
+                    x = 0;
+                    y += DIALOG_LINE_HEIGHT;
+                    break;
+                }
+                if (ch >= 0x10) {
+                    continue;
+                }
+                *arg1++ = *pos;
+                if (ch == MSG_CMD_ICON) {
+                    ch = *pos++;
+                    x += getIconWidth(func_8002C734(ch));
+                    x++;
+                    continue;
+                }
+                pos++;
+            }
+        }
+    }
+end:
+    *arg1 = 0;
+    GP_FREE(DIALOG_MSG_BUF_SIZE);
+    GP_RESTORE_RET(savedGp, ret);
+    return count;
+}
 
 /**
  * @brief Lay out question @p index of a level's @p table: its answer goes to
