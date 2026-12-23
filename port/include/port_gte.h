@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 /*
- * The GTE macros of include/psxsdk/libgte.h and inline_c.h, as calls. On the PS1 each macro is
+ * The GTE macros of include/psxsdk/libgte.h and inline_c.h, and the game's own
+ * include/effect/gte_func_801A0774.h, as calls. On the PS1 each macro is
  * inline COP2 code. Here each one calls port_gte_<name>, which passes its arguments on as
  * 32-bit words (pointers fit: both targets are 32-bit). The port's GTE implements them.
  */
@@ -9,6 +10,7 @@
 
 #include "psxsdk/libgte.h"
 #include "psxsdk/inline_c.h"
+#include "effect/gte_func_801A0774.h"
 
 #undef gte_mvmva_core
 
@@ -214,6 +216,11 @@ void port_gte_sttr(u32);
 #define gte_ldsz4(r0, r1, r2, r3) port_gte_ldsz4((u32)(r0), (u32)(r1), (u32)(r2), (u32)(r3))
 #undef gte_stsz3
 #define gte_stsz3(r0, r1, r2) port_gte_stsz3((u32)(r0), (u32)(r1), (u32)(r2))
+
+/* include/effect/gte_func_801A0774.h */
+void port_gte_func_801A0774(u32);
+#undef gte_func_801A0774
+#define gte_func_801A0774(r0) port_gte_func_801A0774((u32)(r0))
 
 /* GTE macros that src/ files define for themselves (port/config/patches.txt) */
 s32 port_gte_nclip_xy(u32 sxy0, u32 sxy1, u32 sxy2); /* NCLIP of three screen points: MAC0 */

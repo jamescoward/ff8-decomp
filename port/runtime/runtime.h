@@ -150,6 +150,8 @@ void port_scenario_load(const char *path);
 /* Pad 1's buttons for the next vblank while port_scenario_waiting() (port_mem.h): libetc's PAD*
  * bits, pressed = 1. They take the game through the intro and the title menu's NEW GAME. */
 unsigned int port_scenario_title_pad(void);
+/* Pad 1's buttons in this frame of the fixture (pad=). */
+unsigned int port_scenario_pad(void);
 /* Write what the fixture sets in psx_ram to path when the game applies it, for the emulator
  * (tools/emu/scenario.lua). */
 void port_scenario_write_pokes(const char *path);
@@ -168,6 +170,8 @@ void port_scenario_movie_picture(const void *data);
 
 /* Reset the emulated SPU and have it follow the sound driver's timer. Before the game starts. */
 void port_spu_start(void);
+/* The GPU commands PSY-Z should ignore, before the game starts (port/sdk/psyq.c). */
+void port_gpu_start(void);
 /* Where the game reads and writes the SPU register at that offset from 0x1F801C00. */
 void *port_spu_reg(unsigned int offset);
 
