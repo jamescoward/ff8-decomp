@@ -1,0 +1,8 @@
+# The path to Balamb Garden, with a new game's story state. Up leads into the next room, by the gate.
+kind=field
+field=161
+x=0
+y=5000
+triangle=4
+party1=1
+party2=5

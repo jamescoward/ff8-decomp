@@ -1,5 +1,0 @@
-# Balamb Garden's library, with a new game's story state.
-kind=field
-field=145
-party1=1
-party2=5
