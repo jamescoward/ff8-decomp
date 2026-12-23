@@ -318,8 +318,8 @@ the run log and pass `--no-survey` to `pick.py next`.
      again with `--key`, and list the line in the pull request. Otherwise record the
      function as `stuck` with the finding in the note.
    - `config/portability/equiv.txt`: you may add only plain weak-evidence lines, never an
-     option word (`argN=`, `gte-ignore=`, `undefined-return=`). Those are a person's decision;
-     list the function in the pull request instead. Each line's reason says how it was checked
+     option word (`argN=`, `gte-ignore=`, `undefined-return=`, `undefined-arg=`). Those are a
+     person's decision; list the function in the pull request instead. Each line's reason says how it was checked
      (`agent/review.md`). Before the pull request, `python3 tools/agent/pi_pilot.py
      --check-equiv-options` must report nothing.
    - Entries this run fixed. Run `python3 tools/portability/run.py` over the whole tree (it
