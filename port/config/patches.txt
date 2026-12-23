@@ -150,6 +150,9 @@ src/battle/bc_object12.c | if (D_800F16A1 != 1) { | if (D_800F16A1 != 1 || PORT_
 # A summon's damage waits for the end of the time in which the player can boost it, so that ends first,
 # as it does by itself: in state 5.
 src/battle/bc_object21.c | void func_800DFEE0(s32 arg0, s32 arg1) {\n | int port_boost_open(void) {\n    if (D_80103568.unkB < 5) {\n        D_80103568.unkB = 5;\n    }\n    return D_80103568.unkB == 5;\n}\n\nvoid func_800DFEE0(s32 arg0, s32 arg1) {\n | 1
+# Three of those effects show a boss change its form. Their last step makes the next monster, which waits
+# hidden in the battle, take part in it: without that no target is left, and the battle can't end.
+src/battle/bc_object5.c | void func_800AB1AC(s32 arg0) {\n | int port_next_form(void) {\n    int i;\n    for (i = 3; port_effect_brings_in && i < 7; i++) {\n        if ((D_800ED148.entities[i].controlFlags & 0x41) == 0x41) {\n            func_800AB11C(i);\n        }\n    }\n    port_effect_brings_in = 0;\n    return 0;\n}\n\nvoid func_800AB1AC(s32 arg0) {\n | 1
 src/battle/bc_object9.c | if (func_800B2B68(D_800EEC58) == 0) { | if (port_effect_run((int (*)(void *))func_800B2B68, D_800EEC58) == 0) { | 1
 
 # These end without a return on a path the game takes, and their caller uses the value. On the PS1

@@ -276,7 +276,20 @@ static uint64_t hits_ours;      /* a bit for each that port_effect_hits did */
 int port_effect_cut; /* the effect ended before its end */
 static int doing_hits;
 
+/* The effects that call func_800AB11C at their end: NORG comes out of his pod, and Sphinxaur and the fake
+ * president change into their next form. */
+static const char *const next_forms[] = {"bin/battle/mag/mag020.ovl", "bin/battle/mag/mag303.ovl",
+                                         "bin/battle/mag/mag315.ovl"};
+int port_effect_brings_in;
+
 static void cut_effect(void) {
+    unsigned int i, s;
+    for (i = 0; i < sizeof next_forms / sizeof next_forms[0]; i++) {
+        for (s = 0; s < PSX_SLOT_COUNT; s++) {
+            const PsxOverlay *o = psx_overlay_by_id(psx_ovl_resident[s]);
+            port_effect_brings_in |= o && port_strcmp(o->path, next_forms[i]) == 0;
+        }
+    }
     in_effect = 0;
     port_effect_cut = 1;
     *effect_over = 1;

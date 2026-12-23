@@ -71,10 +71,14 @@ extern int port_effect_cut;
 int port_effect_hits(const void *action, void (*hit)(void *));
 /* End the time for boosting a summon. Returns 1 until the battle has worked out the damage (bc_object21.c). */
 int port_boost_open(void);
+/* Bring in the monster that waits hidden for an effect that shows a boss change its form, when the effect
+ * ended too early to do it (port_effect_brings_in). Returns 0 (bc_object5.c). */
+extern int port_effect_brings_in;
+int port_next_form(void);
 /* Whether the battle still has something to wait for: 0 after an effect that did it all. */
 #define PORT_EFFECT_HITS()                                                 \
     (port_effect_cut && ((D_800F16A4->unk0[1] == 0xFE && port_boost_open()) || \
-                         port_effect_hits(D_800F16A4, (void (*)(void *))func_800BFE1C)))
+                         port_effect_hits(D_800F16A4, (void (*)(void *))func_800BFE1C) || port_next_form()))
 
 /* A frame of the scenario's mode is about to start: called at the top of the mode's frame loop
  * (port/config/patches.txt), so the runtime can count the game's frames, which the PS1 and the port
