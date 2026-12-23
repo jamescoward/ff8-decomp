@@ -6,6 +6,16 @@
   "status": "skipped",
   "updated": "2026-12-20"
  },
+ "asm/ovl/effect_245/nonmatchings/effect_245/func_801A16CC": {
+  "attempts": 1,
+  "best_diff": 8,
+  "model": "opus",
+  "notes": [
+   "for a person: blocked in round 1: The target keeps arg0 in the caller-saved register $a3 across `jal rand` and leaves the delay slot as a nop, while gcc 2.7.2 saves arg0 in $s0, fills the delay slot and puts the product in $v1. I only re-ran the earlier attempt's base.c, unchanged (both runs gave the same 8 differences), and tried no new C forms, because the effect_243 and effect_244 copies are already recorded as stuck at the same 8 instructions for the same reason. The function directly before it, func_801A1674, uses the same $a3 pattern, and splat marks it \"Handwritten function\" because of its `addi`. Only inline asm or register pinning could match this, and neither is allowed. A person needs to choose between a hasm subsegment in config/ff8.yaml and a guarded NON_MATCHING block, ideally once for all 58 copies. From reading the asm, base.c does the same thing, but I did not run equiv.py on it."
+  ],
+  "status": "skipped",
+  "updated": "2026-12-23"
+ },
  "asm/ovl/effect_245/nonmatchings/effect_245/func_801A3410": {
   "attempts": 1,
   "best_diff": 0,
