@@ -167,6 +167,8 @@ typedef struct {
     /** 0x10 */ s32 unk10;
 } func_8019AFE0_arg0; /* 0x14 */
 
+extern SVECTOR D_8019B3D4[];
+
 extern s32 D_801AF01C[];
 
 extern BattleSpriteAnim D_801B0B64;
@@ -235,6 +237,8 @@ static void func_801969AC(void);
 static D_801B3648_Entry *func_801969F0(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 
 static void func_80196A6C(D_801B3648_Entry *arg0, D_801B3648_Entry *arg1, DVECTOR *arg2, DVECTOR *arg3);
+
+static void func_80196C80(D_801B3648_Entry *arg0, s32 arg1);
 
 s32 func_80196ED4(func_80196ED4_arg0 *arg0);
 
@@ -853,7 +857,63 @@ static void func_80196A6C(D_801B3648_Entry *arg0, D_801B3648_Entry *arg1, DVECTO
     arg0->unk4.vy -= y;
 }
 
-INCLUDE_ASM("asm/ovl/effect_116/nonmatchings/effect_116_30F0", func_80196C80);
+static void func_80196C80(D_801B3648_Entry *arg0, s32 arg1) {
+    DVECTOR dir;
+    D_801B3648_Entry *entry;
+    D_801B3648_Entry *next;
+    POLY_GT4 *prim;
+    u32 *ot;
+    s32 color;
+    s32 i;
+
+    entry = arg0;
+    do {
+        gte_ldv0(&D_8019B3D4[entry->unk0]);
+        gte_rtps();
+        gte_stsxy(&entry->unk4);
+        gte_stszotz(&entry->unk8); // stores a whole word, so padA is written too
+        entry = entry->unk18;
+    } while (entry != NULL);
+
+    entry = arg0;
+    func_80196A6C(entry, entry->unk18, NULL, &dir);
+    entry = entry->unk18;
+    // the match needs both loops to count down and to end on i != -1
+    for (i = arg1 - 3; i != -1; i--) {
+        func_80196A6C(entry, entry->unk18, &dir, &dir);
+        entry = entry->unk18;
+    }
+    func_80196A6C(entry, NULL, &dir, NULL);
+
+    entry = arg0;
+    for (i = arg1 - 2; i != -1; i--) {
+        next = entry->unk18;
+        if (entry->unk8 > 0 && next->unk8 > 0) {
+            prim = D_801B17FC;
+            D_801B17FC = prim + 1;
+            // x and y are copied as one word, and u, v and the CLUT or texture page are stored as one
+            *(s32 *)&prim->x0 = *(s32 *)&entry->unk4;
+            *(s32 *)&prim->x1 = *(s32 *)&entry->unkC;
+            *(u32 *)&prim->u0 = (getClut(320, 250) << 16) | (192 << 8) | 8;
+            *(u32 *)&prim->u1 = (getTPage(1, 1, 384, 256) << 16) | (192 << 8) | 56;
+            // the match needs these two signed, u16 loads the constants with another instruction
+            *(s16 *)&prim->u2 = (192 << 8) | 8;
+            *(s16 *)&prim->u3 = (192 << 8) | 56;
+            *(s32 *)&prim->x2 = *(s32 *)&next->unk4;
+            *(s32 *)&prim->x3 = *(s32 *)&next->unkC;
+            color = entry->unk14 >> 4;
+            // r, g, b and code in one store
+            *(u32 *)&prim->r0 = *(u32 *)&prim->r1 = (color << 16) | (color << 8) | color;
+            color = next->unk14 >> 4;
+            *(u32 *)&prim->r2 = *(u32 *)&prim->r3 = (color << 16) | (color << 8) | color;
+            setPolyGT4(prim);
+            setSemiTrans(prim, 1);
+            ot = &D_800FA5E8->ot[(entry->unk8 + next->unk8) >> 3];
+            addPrim(ot, prim);
+        }
+        entry = next;
+    }
+}
 
 INCLUDE_ASM("asm/ovl/effect_116/nonmatchings/effect_116_30F0", func_80196ED4);
 
