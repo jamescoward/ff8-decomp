@@ -70,4 +70,8 @@ typedef struct {
 
 EffectTri *func_801A4F14(func_801A4F14_arg0 *arg0, u32 *arg1, s32 arg2, EffectTri *arg3);
 
+void func_801A5DC8(EffectEntity *entity);
+
+void func_801A5298(EffectEntity *entity);
+
 #endif /* EFFECT_EFFECT_091_1F10_H */

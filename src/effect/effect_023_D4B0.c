@@ -7,6 +7,18 @@
 #include "effect.h"
 #include "effect/lib/entity.h"
 
+void func_801AE940(EffectEntity *entity);
+
+void func_801AE798(EffectEntity *entity);
+
+void func_801ADDBC(EffectEntity *entity);
+
+void func_801ADD3C(EffectEntity *entity);
+
+void func_801ADBA8(EffectEntity *entity);
+
+void func_801ADA98(EffectEntity *entity);
+
 void func_801AEFE0(EffectEntity *entity);
 
 void func_801AEFB8(EffectEntity *entity);
@@ -73,10 +85,24 @@ INCLUDE_ASM("asm/ovl/effect_023/nonmatchings/effect_023_D4B0", func_801ADBA8);
 
 INCLUDE_ASM("asm/ovl/effect_023/nonmatchings/effect_023_D4B0", func_801ADD3C);
 
-void func_801ADDBC(void) {
+void func_801ADDBC(EffectEntity *entity) {
 }
 
-INCLUDE_ASM("asm/ovl/effect_023/nonmatchings/effect_023_D4B0", func_801ADDC4);
+static s32 func_801ADDC4(EffectEntity *entity) {
+    EffectHandler handlers[4] = { func_801ADA98, func_801ADBA8, func_801ADD3C,
+                                  func_801ADDBC };
+
+    handlers[entity->pc](entity);
+    entity->unk024++;
+    if (entity->flags & EFFECT_FLAG_STOP) {
+        if (entity->wait != 0) {
+            return 0;
+        }
+        effectReleaseWait(entity);
+        return 2;
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/ovl/effect_023/nonmatchings/effect_023_D4B0", func_801ADE70);
 
@@ -141,10 +167,23 @@ INCLUDE_ASM("asm/ovl/effect_023/nonmatchings/effect_023_D4B0", func_801AE5E8);
 
 INCLUDE_ASM("asm/ovl/effect_023/nonmatchings/effect_023_D4B0", func_801AE798);
 
-void func_801AE940(void) {
+void func_801AE940(EffectEntity *entity) {
 }
 
-INCLUDE_ASM("asm/ovl/effect_023/nonmatchings/effect_023_D4B0", func_801AE948);
+static s32 func_801AE948(EffectEntity *entity) {
+    EffectHandler handlers[2] = { func_801AE798, func_801AE940 };
+
+    handlers[entity->pc](entity);
+    entity->unk024++;
+    if (entity->flags & EFFECT_FLAG_STOP) {
+        if (entity->wait != 0) {
+            return 0;
+        }
+        effectReleaseWait(entity);
+        return 2;
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/ovl/effect_023/nonmatchings/effect_023_D4B0", func_801AE9E0);
 
