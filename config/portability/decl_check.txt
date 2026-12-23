@@ -61,9 +61,7 @@ IMPLICIT func_8009B15C src/battle/bc_object4.c # including battle/bc_object1.h g
 IMPLICIT func_8009B208 src/battle/bc_object4.c # including battle/bc_object1.h gives a compile error, new warnings or different code: the call and the declaration disagree
 IMPLICIT func_8009B2A4 src/battle/bc_object3.c # including battle/bc_object1.h gives a compile error, new warnings or different code: the call and the declaration disagree
 IMPLICIT func_8009B320 src/battle/bc_object3.c # including battle/bc_object1.h gives a compile error, new warnings or different code: the call and the declaration disagree
-IMPLICIT func_8009B3D0 src/battle/bc_object1.c # no header declares it yet
-IMPLICIT func_8009B3D0 src/battle/bc_object3.c # no header declares it yet
-IMPLICIT func_8009B3D0 src/battle/bc_object5.c # no header declares it yet
+IMPLICIT func_8009B3D0 src/battle/bc_object3.c # including battle/bc_object1.h gives a compile error, new warnings or different code: the call and the declaration disagree
 IMPLICIT func_8009B5C4 src/battle/bc_object14.c # including battle/bc_object1.h gives a compile error, new warnings or different code: the call and the declaration disagree
 IMPLICIT func_8009B74C src/battle/bc_object4.c # declared in several headers (include/battle/bc_object1.h, include/field/fe_object1.h); which one owns it needs deciding
 IMPLICIT func_8009B79C src/battle/bc_object3.c # including battle/bc_object1.h gives a compile error, new warnings or different code: the call and the declaration disagree

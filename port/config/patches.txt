@@ -28,10 +28,6 @@ src/btl_transition.c | __asm__ volatile ("lui $3, 0xE100; ori $2, $0, 7; ori $3,
 src/battle/bc_object10.c | func_800C5304(entry->unk8, func_8013E000); | func_800C5304(entry->unk8, (void *)PSX_ADDR(0x8013E000)); | 1
 src/battle/bc_object10.c | D_800F082C = (u8 *)func_8013E000; | D_800F082C = (u8 *)PSX_ADDR(0x8013E000); | 1
 
-# Called before its definition with no prototype in scope, so a modern compiler takes the
-# implicit int declaration and then rejects the s16 definition.
-src/battle/bc_object1.c | #include "battle/bc_object1.h"\n | #include "battle/bc_object1.h"\ns16 func_8009B3D0(void *arg0);\n | 1
-
 # The world map moves the stack to the scratchpad around its heaviest calls. The port's stack
 # is native, so these do nothing.
 src/world/we_object0.c | #define SP_SAVE_SCRATCH(slot)                                                  \\\n    asm volatile("addu  $t0, %0, $zero\\n\\t"                                    \\\n                 "sw    $sp, 0($t0)\\n\\t"                                       \\\n                 "addiu $t0, $t0, -4\\n\\t"                                      \\\n                 "addu  $sp, $t0, $zero" : : "r"(slot) : "$8") | #define SP_SAVE_SCRATCH(slot) ((void)(slot)) | 1
