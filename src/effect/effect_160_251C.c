@@ -83,6 +83,8 @@ typedef struct {
     /** 0x20 */ s16 unk20;
 } func_801A251C_arg0;
 
+static s32 func_801A251C(func_801A251C_arg0 *arg0);
+
 typedef struct {
     /** 0x00 */ struct EffectAttachment unk00;
     /** 0x14 */ u8 pad14[0x24 - 0x14];
@@ -176,7 +178,62 @@ static s32 func_801A251C(func_801A251C_arg0 *arg0) {
     return (arg0->unkC >= D_801A0378_COUNT) * 2;
 }
 
-INCLUDE_ASM("asm/ovl/effect_160/nonmatchings/effect_160_251C", func_801A28B0);
+static s32 func_801A28B0(func_801A251C_arg0 *arg0) {
+    SVECTOR center;
+    SVECTOR pos;
+    VECTOR dir;
+    func_801A251C_arg0 *task;
+    s32 i;
+    s32 joint;
+    s32 dist;
+
+    if (D_800EEC5C & (BATTLE_STATE_UNK001 | BATTLE_STATE_UNK200)) {
+        return 0;
+    }
+    if (arg0->unkC >= 4 && arg0->unkC <= 8) {
+        func_800C6DEC(&D_800EF2D0[arg0->unk1A], &center);
+
+        center.vy ^= center.pad;
+        center.pad ^= center.vy;
+        center.vy ^= center.pad;
+        for (i = 0; i < 6; i++) {
+            task = func_800B2A84(D_800FB408, func_801A251C);
+            task->unkC = 0;
+            task->unkE = rand() % 6 + i;
+            joint = D_800EF2D0[arg0->unk1A].unk060.mesh->skeleton->count;
+            if (joint != 0) {
+                joint = rand() % joint;
+            }
+            func_800B3960(&D_800EF2D0[arg0->unk1A], joint, 0, &pos);
+            pos.vx += rand() % 175 - 87;
+            pos.vy += rand() % 175 - 87;
+            pos.vz += rand() % 175 - 87;
+            if (pos.vy >= -599) {
+                pos.vy -= 600;
+            }
+            dir.vx = pos.vx - center.vx;
+            dir.vy = pos.vy - center.vy;
+            dir.vz = pos.vz - center.vz;
+            VectorNormal(&dir, &dir);
+            dir.vx *= 4;
+            dir.vz *= 4;
+            VectorNormal(&dir, &dir);
+            dist = rand() % 600 + 350;
+            task->unk10.vx = pos.vx + (dist * dir.vx >> 12);
+            task->unk10.vy = pos.vy + (dist * dir.vy >> 12);
+            task->unk10.vz = pos.vz + (dist * dir.vz >> 12);
+            task->unk18 = joint;
+            task->unk1A = arg0->unk1A;
+            task->unk1C = rand() % D_801A0368_COUNT;
+            task->unk20 = rand() % 1664 + 128;
+        }
+    }
+    if (arg0->unkC == 1) {
+        func_800C744C(&D_800EF2D0[arg0->unk1A], 3);
+    }
+    arg0->unkC++;
+    return (arg0->unkC >= 30) * 2;
+}
 
 INCLUDE_ASM("asm/ovl/effect_160/nonmatchings/effect_160_251C", func_801A2D44);
 
