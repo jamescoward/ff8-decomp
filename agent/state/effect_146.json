@@ -9,6 +9,24 @@
   "status": "matched",
   "updated": "2026-12-23"
  },
+ "asm/ovl/effect_146/nonmatchings/effect_146/func_801A1144": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-23",
+    "status": "matched"
+   }
+  ],
+  "model": "opus",
+  "notes": [
+   "Takes the data block at unk0, sets unk1C to 8 bytes into it and unk20 to the position given by the byte offset in its first word, and loads the GTE far colour from the three bytes at unk4 to unk6. It then skips two words and calls func_801A0878 if the next word is nonzero, skips three more and calls func_801A0CC0 on the same test, and returns the resulting primitive buffer pointer. Its only caller is func_801A3060."
+  ],
+  "status": "matched",
+  "updated": "2026-12-23"
+ },
  "asm/ovl/effect_146/nonmatchings/effect_146/func_801A122C": {
   "attempts": 1,
   "best_diff": 0,
