@@ -3262,7 +3262,28 @@ void func_801AD1A0(void) {
     D_801CCF7C += 2;
 }
 
-INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801AD268);
+void func_801AD268(void) {
+    s32 red;
+    s32 green;
+    s32 blue;
+
+    D_801CCF78->unkB8[0].word = D_801CCF7C[1];
+    red = D_801CCF7C[2];
+    green = D_801CCF7C[3] << 8;
+    blue = D_801CCF7C[4] << 16;
+    D_801CCF78->unkB8[1].word = red | green | blue;
+    red = D_801CCF7C[5];
+    green = D_801CCF7C[6] << 8;
+    blue = D_801CCF7C[7] << 16;
+    D_801CCF78->unkB8[2].word = red | green | blue;
+    D_801CCF78->unkCC = (D_801CCF78->unkCC & D_801CCF78_STRUCT_UNKCC_FLAG_2000000) |
+                        D_801CCF78_STRUCT_UNKCC_FLAG_8000000 | D_801CCF78_STRUCT_UNKCC_FLAG_10000000 |
+                        D_801CCF78_STRUCT_UNKCC_FLAG_20000000;
+    D_801CCF78->unk1C = 26;
+    D_801CCF78->unk18.bytes[0] = 0;
+    func_801A114C(D_801CCF60->unk42);
+    D_801CCF7C += 8;
+}
 
 void func_801AD334(void) {
 }
