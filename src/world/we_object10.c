@@ -193,7 +193,7 @@ void func_800BD918(u8 *dst) {
 }
 
 /**
- * @brief Per-map constant lookup with implicit fall-through return.
+ * Per-map constant lookup.
  *
  * Dispatches on @p mapId:
  *  - @p mapId @c < @c 0xA or @c == @c 0x80:                   @c 0x10.
@@ -203,12 +203,6 @@ void func_800BD918(u8 *dst) {
  *  - @p mapId @c == @c 0x30:                                  @c 0x20.
  *  - @p mapId @c == @c 0x31:                                  @c 0x78.
  *  - otherwise:                                               @c 0x31.
- *
- * The @c 0x31 "default" is intentionally implicit — there is no
- * trailing @c return statement, and the compiler leaves @c 0x31 in
- * @c v0 from the final @c (mapId @c == @c 0x31) comparison's
- * @c bne-delay-slot @c addiu. Adding @c return @c 0x31; explicitly
- * generates a separate @c addiu and breaks the match.
  *
  * @param mapId Unsigned to make the @c mapId @c - @c 0x20 @c < @c 9 and
  *              @c mapId @c - @c 0x40 @c < @c 3 range tests compile as
@@ -224,7 +218,8 @@ s32 func_800BD998(u32 mapId) {
     if (mapId == 0x84) return 0x20;
     if (mapId - 0x40 < 3) return 0x78;
     if (mapId == 0x30) return 0x20;
-    if (mapId == 0x31) return 0x78;
+    // One expression, because a separate return for each value changes the code.
+    return mapId == 0x31 ? 0x78 : 0x31;
 }
 
 
