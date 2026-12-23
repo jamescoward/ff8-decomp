@@ -5,6 +5,8 @@ symbols file doesn't list, by its func_XXXXXXXX name.
 
 Usage:
     python3 tools/emu/sigs.py BINARY [--only NAME ...] > emu/trace.txt
+
+BINARY is a name from config/ff8.yaml, or main for the executable.
 """
 import argparse
 import os
@@ -16,14 +18,17 @@ SIG_BYTES = 12
 
 
 def segment(binary):
+    # The main executable has its disc name in the config, and a header before its code.
+    if binary == "main":
+        binary = "SLUS_008.92"
     text = open(os.path.join(ROOT, "config", "ff8.yaml")).read()
     m = re.search(r"^- name: %s\n(.*?)(?=^- name: |\Z)" % re.escape(binary), text, re.M | re.S)
     if not m:
         sys.exit("no binary %s in config/ff8.yaml" % binary)
     block = m.group(1)
     target = re.search(r"target_path: (\S+)", block).group(1)
-    start = int(re.search(r"start: (0x[0-9A-Fa-f]+)", block).group(1), 16)
-    vram = int(re.search(r"vram: (0x[0-9A-Fa-f]+)", block).group(1), 16)
+    start, vram = (int(x, 16) for x in re.search(
+        r"start: (0x[0-9A-Fa-f]+)\n\s+vram: (0x[0-9A-Fa-f]+)", block).groups())
     return target, start, vram
 
 

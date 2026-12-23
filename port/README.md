@@ -118,12 +118,11 @@ and PSY-Z's SDL: `git -C port/psyz submodule update --init external/SDL`. Everyt
   `python3 port/tools/scenario_check.py --disc DISC [--allow-missing] FIXTURE...` runs fixtures
   for 300 frames each and fails unless each one starts, runs them and ends on a frame that isn't
   one colour; with `--allow-missing` a fixture may also stop at a function with no C yet, which it
-  names. CI's disc job runs it. Today `field.txt` runs, and `world.txt` and `battle.txt` stop
-  at a function with no C (`func_800B8C70` in the world map's first frame, and `func_800ACF84` in
-  the battle, once its monsters have loaded). A fixture has a new game's party and story state, which not every
-  field can start from, and most field numbers have no room on disc 1: those crash while loading, as
-  on the PS1. Phase E of `docs/port-plan.md` lists the fields that are on the disc and the ten of them
-  that don't start this way.
+  names. CI's disc job runs it on `field.txt`, `world.txt` and `battle.txt`. `pad=` in a fixture
+  holds buttons from a frame on, on both sides of the comparison below. A fixture has a new game's
+  party and story state, which not every field can start from, and most field numbers have no room on
+  disc 1: those crash while loading, as on the PS1. Phase E of `docs/port-plan.md` lists the fields
+  that are on the disc and the ten of them that don't start this way.
 - `python3 port/tools/soak.py --disc DISC.cue --party 1,5` plays every field of the disc for 2000
   vblanks with random buttons and three characters in the party, and lists what stopped the program, with
   the stack where it crashed. It takes about an hour on four cores. `--kind battle` and `--kind world` do
@@ -146,14 +145,17 @@ and PSY-Z's SDL: `git -C port/psyz submodule update --init external/SDL`. Everyt
   scenario: what the port doesn't keep in `psx_ram`, and clocks) and
   `port/scenarios/NAME.ram_diff.txt` (this one). CI's disc job and the nightly
   check run it on all three. Every difference is explained in each: `field.txt` at frame 300,
-  `world.txt` at frame 1, the end of the world map's setup, and `battle.txt` at frame 80, with
-  the stage and the monsters loaded and drawn. `MARKS` in `ram_compare.py` has each mode's frame, and `SEEDS` the functions
-  that take a random sequence's start from the vblank count, which get the fixture's seed on both
-  sides. `world.txt` can't go further until `func_800B8C70` has C. The battle reads its files over
-  many frames on the PS1, and the port has them at once, so `buffer=` and `reads=` in the fixture hold
-  each read until the frame the PS1 had it. `battle.txt` can't go past frame 83 until `func_800ACF84`
-  has C: with a draft of it, the two match the same way through frame 850. What
-  the comparison found is in `docs/port-requests.md` (R15, R20 to R22, R24, R28 to R33).
+  `world.txt` at frame 200, with the blocks around the player loaded and the player's model drawn,
+  and `battle.txt` at frame 80, with the stage and the monsters loaded and drawn. `MARKS` in
+  `ram_compare.py` has each mode's frame, and `SEEDS` the functions that take a random sequence's
+  start from the vblank count, which get the fixture's seed on both sides. The battle reads its
+  files over many frames on the PS1, and the port has them at once, so `buffer=` and `reads=` in the
+  fixture hold each read until the frame the PS1 had it. The two also match through a whole fight,
+  which `pad=` can play, but for clocks and one frame of phase. What the comparison found is in
+  `docs/port-requests.md` (R15, R20 to R22, R24, R28 to R33). A fixture can also open the menu or
+  end a battle with `pad=`: `OTHER_MARKS` has the function each of those calls once a frame. In the
+  menu, `--frame` past the point where it opens compares any of its screens. They are not in CI,
+  because which of the two display buffers is in use there changes from run to run.
 - The host program's SDK is PSY-Z (`port/psyz`, task C5), built by its own CMake project into
   `build/port/host/psyz/` for 32-bit Linux, with the 24-bit primitive tag relative to `psx_ram`
   (`PSYZ_ARENA_TAG`). The program calls `Psyz_ArenaInit(psx_ram, 0x200000)` first and lets PSY-Z
