@@ -2933,7 +2933,7 @@
  },
  "asm/ovl/battle/nonmatchings/bc_object17/func_800D0D54": {
   "attempts": 4,
-  "best_diff": 66,
+  "best_diff": 7,
   "hint_rounds": [
    {
     "best_after": 66,
@@ -2944,10 +2944,7 @@
   ],
   "model": "fable",
   "notes": [
-   "The C matches the control flow, calls, loads and stores, but gcc 2.7.2 assigns different registers than the original. The original keeps the `0x07CFFFFF` and `0x38100000` loop-invariant constants in s0/s3 and computes the icon draw-mode word (`0xE100041E | (code & 3) << 5`) inside the cell loop, whi",
-   "out of time before round 2",
-   "for a person: blocked in round 2: The equiv.py gate cannot be passed from the C side: the default run reports `weak` because its 200 random states rarely enter the cell loop (61% of the original's instructions ran), and that coverage depends only on the original and the seed. Passing needs either a byte match or a line for this function in config/portability/equiv.txt, and config/ is off limits to me, so a person has to decide. The match itself is stuck at 66: the two constants 0x07CFFFFF and 0x38100000 should sit in s0/s3 with x in t4, but gcc ties x or y to arg1's s0.",
-   "Written in the style of drawIconClut (src/ui/icon.c) it has the original's 105 instructions, with 67 different, most of them only in their registers. Still open: 0xE100041E combines into one constant inside the loop, the constant 5 is loaded before the loop, flags >> 1 is computed inside the loop but flags & 3 before it, and the table's address is loaded before the loop."
+   "2026-12-23: now 7 of 105 instructions differ, and only in which registers x, y and one constant get. The original is a string loop that calls an inlined icon drawer, the same code as drawIconClut in src/ui/icon.c with its table passed in, and clut set to 0 in a local before the call. Three things decided the inner loop. (1) The UV word is stored without setIconUVClut: that macro's do { } while (0) leaves loop markers in the code, and gcc 2.7.2 moves nothing across them when it schedules. (2) gcc moves constants out of a loop in order until a budget runs out (cc1 -dL prints it), so val has to be built in steps, as in drawIconClut, for E100041E and 00FF00FF to stay inside. (3) color is copied into a local after cell. What is left: the original has y = arg1 >> 16 in t8, x in t4 made in two steps, and 07CFFFFF in s0, where the C puts y in s0. A test that kept arg1 in use just after x and y were made gave the original's registers, so the original used arg1 once more, or in more than one basic block, in a way that left no instruction. About 15,000 ways to write that part did not find it: every order and place of the two lines, unions, bit fields, s16 locals, masks, inline helpers, a second inlined level, and other loop forms."
   ],
   "status": "skipped",
   "updated": "2026-12-23"
