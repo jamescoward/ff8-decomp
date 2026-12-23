@@ -106,6 +106,11 @@ typedef struct {
 typedef struct {
     /** 0x00 */ func_801A5870_arg0 unk0;
     /** 0xB8 */ MATRIX unkB8;
+} func_801A5AD8_scratch; /* 0xD8 */
+
+typedef struct {
+    /** 0x00 */ func_801A5870_arg0 unk0;
+    /** 0xB8 */ MATRIX unkB8;
     /** 0xD8 */ VECTOR unkD8;
 } func_801A6204_scratch; /* 0xE8 */
 
@@ -131,6 +136,8 @@ static void func_801A28A4(EffectEntity *entity);
 void *func_801A520C(func_801A5870_arg0 *arg0, u32 *arg1, s32 arg2, void *arg3);
 
 static void *func_801A5870(func_801A5870_arg0 *arg0, u32 *arg1, s32 arg2, void *arg3);
+
+void func_801A5AD8(EffectEntity *entity);
 
 void func_801A5F7C(EffectEntity *entity, s16 arg1);
 
@@ -832,7 +839,33 @@ static void *func_801A5870(func_801A5870_arg0 *arg0, u32 *arg1, s32 arg2, void *
     return func_801A520C(arg0, arg1, arg2, arg3);
 }
 
-INCLUDE_ASM("asm/ovl/effect_016/nonmatchings/effect_016_1EBC", func_801A5AD8);
+void func_801A5AD8(EffectEntity *entity) {
+    func_801A5AD8_scratch *work;
+    MATRIX *mtx;
+
+    if (entity->flags & EFFECT_FLAG_DONE) {
+        return;
+    }
+    work = func_800B3698(sizeof(func_801A5AD8_scratch));
+    mtx = &work->unkB8;
+    TransposeMatrix(&D_800F02C8, mtx);
+    work->unkB8.t[0] = entity->pos.vx;
+    work->unkB8.t[1] = entity->pos.vy;
+    work->unkB8.t[2] = entity->pos.vz;
+    gte_MulMatrix0(&D_800F02C8, mtx, mtx);
+    gte_SetTransMatrix(&D_800F02C8);
+    gte_ldlv0(work->unkB8.t);
+    gte_rt();
+    gte_stlvnl(work->unkB8.t);
+    gte_SetRotMatrix(mtx);
+    gte_SetTransMatrix(mtx);
+    work->unk0.unk0.anim = entity->unk04C;
+    work->unk0.unk0.frame = entity->unk050;
+    work->unk0.unk0.flags = 0;
+    work->unk0.unkB4 = entity->unk056;
+    g_effectPrimCursor = func_801A5870(&work->unk0, D_800FA5E8->ot, 2, g_effectPrimCursor);
+    func_800B36B8(sizeof(func_801A5AD8_scratch));
+}
 
 INCLUDE_ASM("asm/ovl/effect_016/nonmatchings/effect_016_1EBC", func_801A5D24);
 
