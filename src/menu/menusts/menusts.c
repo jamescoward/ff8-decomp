@@ -1017,7 +1017,57 @@ void *func_801E7690(func_801E6254_arg0 *arg0, void *arg1, void *arg2, s32 arg3, 
     return arg2;
 }
 
-INCLUDE_ASM("asm/ovl/menusts/nonmatchings/menusts", func_801E7B20);
+void *func_801E7B20(func_801E6254_arg0 *arg0, void *arg1, void *arg2, s32 arg3, s32 arg4, s32 arg5) {
+    MenuDisplayConfig *cfg;
+    s32 limits;
+    s32 color;
+    s32 x;
+    s32 y;
+    s32 i;
+    s32 mask;
+    s32 rowY;
+    s32 icon;
+
+    color = DIALOG_COLOR_WHITE;
+    limits = g_gameState.mainData.limitBreaks.irvineLimits;
+    arg3 += 24;
+    arg4 += 96;
+    if (func_801F79F8(SEALED_LIMIT_BREAK) != 0) {
+        color = DIALOG_COLOR_GRAY;
+    }
+    for (i = 0, rowY = 0; i < SHOT_COUNT; i++) {
+        // Setting cfg before the loop doesn't match.
+        cfg = &g_menuDisplayCfg;
+        // Testing 1 << i without the variable doesn't match.
+        mask = 1 << i;
+        if (limits & mask) {
+            x = arg3 + 25;
+            // Adding rowY in the same expression doesn't match.
+            y = arg4 + 8;
+            y += rowY;
+            arg2 = func_801F0FEC(arg1, arg2, x, y, getShotName(i), color);
+            x = arg3 + 172;
+            // icon holds the table index first: a separate variable doesn't match.
+            icon = D_801E9648[(i + D_801EA28C) * 4];
+            icon = D_801F7F98[icon];
+            arg2 = drawIcon(arg1, arg2, icon + 223, x, y - 2, g_menuTint[MENU_TINT_NORMAL]);
+            x += 14;
+            rowY += 13;
+            arg2 = func_801F0FEC(arg1, arg2, x, y, getItemName(i + D_801EA28C), color);
+            x = arg3 + 321;
+            // x also holds the packed position: a separate variable doesn't match.
+            x = (y << 16) | (x & 0xFFFF);
+            arg2 = drawNumberMenuTint(arg1, arg2, x, D_801EA284[i], color);
+        }
+    }
+    cfg->iconType = ICON_SPECIAL;
+    cfg->iconSubType = 0;
+    cfg->windowBackgroundRect.x = arg3;
+    cfg->windowBackgroundRect.y = arg4;
+    cfg->windowBackgroundRect.w = 336;
+    cfg->windowBackgroundRect.h = 120;
+    return arg2;
+}
 
 void *func_801E7D04(s32 arg0, void *arg1, void *arg2, s32 arg3, s32 arg4, s32 arg5) {
     RECT rect;
