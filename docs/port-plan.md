@@ -73,6 +73,9 @@ results are reported in the PR, real differences are fixed, and `agent/review.md
 a clean `equiv.py` run for every new NON_MATCHING function. Keep `nonmatching.py`: the two
 checks find different things.
 
+`equiv.py` doesn't object when the C's stack frame is deeper than the original's. The owner decided
+on 23 December 2026 to leave it that way, since an audit of every such function (#198) found no bug.
+
 ### A3. Marking PS1-only behaviour in the C (Ask)
 
 FF9 wraps code that only works on the PS1 in macros that are the identity in the PS1 build and
@@ -346,8 +349,9 @@ comparison says ERROR until the port reaches the frame it compares at (R29 in
 Every check reports only for now: the job passes whatever it finds. Each check has a
 `required` switch in `config/nightly.yaml`, off for all of them, and the file says what turning
 each one on means. Once a check comes out clean, turn it on, and from then on the job fails the
-night that check finds a difference again. For a RAM check in the emulator, list the symbols that
-only hold clocks under `ignore` first.
+night that check finds a difference again. The RAM checks stay report-only until they have been
+clean for a week (the owner's decision, 23 December 2026). For a RAM check in the emulator, list
+the symbols that only hold clocks under `ignore` first.
 
 ## Phase D: the 3DS backend (GPL, `port/`)
 
