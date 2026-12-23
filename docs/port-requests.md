@@ -372,8 +372,10 @@ names. The port has no C for it, so the callback it registers points at MIPS cod
 
 The port needs it split as a function, with C.
 
-Until then: PSY-Z draws an ordering table at once and never calls a DrawSync callback, so the
-word stays 0, which `port/scenarios/field.ram_diff.txt` lists. Nothing reads it.
+Answered: it is the first function of `src/field/fe_object1.c`, `func_800982F0`, and has C.
+
+PSY-Z draws an ordering table at once and never calls a DrawSync callback, so the
+word stays 0 in the port, which `port/scenarios/field.ram_diff.txt` lists. Nothing reads it.
 
 ## R22. A script word with no argument
 
