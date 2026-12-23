@@ -59,8 +59,37 @@ typedef struct {
 
 typedef struct {
     /** 0x00 */ s32 unk0;
-    /** 0x04 */ u8 unk4[0x1C];
+    /** 0x04 */ s16 unk4;
+    /** 0x06 */ s16 unk6;
+    /** 0x08 */ s16 unk8;
+    /** 0x0A */ s16 unkA;
+    /** 0x0C */ s16 unkC;
+    /** 0x0E */ s16 unkE;
+    /** 0x10 */ s16 unk10;
+    /** 0x12 */ s16 unk12;
+    /** 0x14 */ s16 unk14;
+    /** 0x16 */ s16 unk16;
+    /** 0x18 */ SVECTOR unk18;
 } D_801A970C_Struct;
+
+typedef struct {
+    /** 0x00 */ SVECTOR unk0;
+    /** 0x08 */ MATRIX unk8;
+    /** 0x28 */ MATRIX unk28;
+    /** 0x48 */ VECTOR unk48;
+    /** 0x58 */ VECTOR unk58;
+    /** 0x68 */ VECTOR unk68;
+} func_801A2F04_scratch;
+
+typedef struct {
+    /** 0x00 */ SVECTOR unk0;
+    /** 0x08 */ MATRIX unk8;
+    /** 0x28 */ MATRIX unk28;
+    /** 0x48 */ MATRIX unk48;
+    /** 0x68 */ VECTOR unk68;
+    /** 0x78 */ VECTOR unk78;
+    /** 0x88 */ VECTOR unk88;
+} func_801A38CC_scratch;
 
 #define D_801A970C_COUNT 100
 #define D_801AA38C_COUNT 200
@@ -100,8 +129,12 @@ typedef struct {
 } func_801A2A18_sprite;
 
 extern s32 D_801A5C90[];
+extern s32 D_801A6B30[];
 extern s32 D_801A6D38[];
+extern s32 D_801A7328[];
+extern s32 D_801A7400[];
 extern s32 D_801A7CF0[];
+extern VECTOR D_801A8788;
 extern EffectAnimSet *D_801A885C;
 extern s32 D_801A8860;
 extern s32 D_801A8864;
@@ -536,11 +569,294 @@ void func_801A2EA8(s32 arg0, s16 arg1) {
     task->unkE = arg1;
 }
 
-INCLUDE_ASM("asm/ovl/effect_076/nonmatchings/effect_076", func_801A2F04);
+static s32 func_801A2F04(D_801A969C_Node *arg0) {
+    func_801A2F04_scratch *work;
+    BattleEffectPrim *prim;
+    D_801A970C_Struct *entry;
+    D_801A970C_Struct *entries = D_801A970C;
+    s32 i;
+    s32 live;
+    s32 head;
+    s16 size;
+    s32 j;
+    s32 count;
+    s32 speed;
 
-INCLUDE_ASM("asm/ovl/effect_076/nonmatchings/effect_076", func_801A34A8);
+    work = func_800B3698(sizeof(func_801A2F04_scratch));
+    if (!(D_800EEC5C & (BATTLE_STATE_UNK001 | BATTLE_STATE_UNK200)) && arg0->unkC < 51) {
+        count = arg0->unkC / 20 + 1;
+        for (j = 0; j < count; j++) {
+            for (i = 0; i < D_801A970C_COUNT; i++) {
+                if (entries[i].unk0 == 0) {
+                    break;
+                }
+            }
+            if (i >= D_801A970C_COUNT) {
+                break;
+            }
+            entries[i].unk0 = 1;
+            entries[i].unk4 = 0;
+            entries[i].unk6 = rand() % 1664 + 512;
+            work->unk48.vx = rand() % 4096 - 2048;
+            work->unk48.vy = -(rand() % 1536 + 2560);
+            work->unk48.vz = rand() % 4096 - 2048;
+            VectorNormal(&work->unk48, &work->unk48);
+            speed = rand() % 1000 + 2500;
+            entries[i].unk8 = speed * work->unk48.vx >> 12;
+            entries[i].unkA = speed * work->unk48.vy >> 12;
+            entries[i].unkC = speed * work->unk48.vz >> 12;
+            speed = rand() % 200 + 20;
+            entries[i].unk10 = speed * work->unk48.vx >> 12;
+            entries[i].unk12 = speed * work->unk48.vy >> 12;
+            entries[i].unk14 = speed * work->unk48.vz >> 12;
+            entries[i].unk18.vx = work->unk48.vx;
+            entries[i].unk18.vy = work->unk48.vy;
+            entries[i].unk18.vz = work->unk48.vz;
+        }
+    }
+    prim = func_800B3698(sizeof(BattleEffectPrim));
+    live = 0;
+    prim->dispatch = D_801A7328;
+    prim->unk08.word = 0;
+    work->unk0.vx = 0;
+    work->unk0.vy = 0;
+    work->unk0.vz = 0;
+    RotMatrixYXZ(&work->unk0, &work->unk8);
+    work->unk8.t[0] = D_801A96FC.vx;
+    work->unk8.t[1] = 4000;
+    work->unk8.t[2] = D_801A96FC.vz;
+    CompMatrix(&D_800F02C8, &work->unk8, &work->unk8);
+    work->unk68.vz = 0;
+    for (i = 0; i < D_801A970C_COUNT; i++) {
+        entry = &entries[i];
+        if (entry->unk0 & 1) {
+            work->unk48.vx = entry->unk18.vx;
+            work->unk48.vy = entry->unk18.vy;
+            work->unk48.vz = entry->unk18.vz;
+            func_800C6F88(func_800C6EAC(&D_801A8788, &work->unk48, &work->unk58), &work->unk28, &work->unk58);
+            work->unk28.t[0] = entry->unk8;
+            work->unk28.t[1] = entry->unkA;
+            work->unk28.t[2] = entry->unkC;
+            size = entry->unk6;
+            work->unk68.vy = size;
+            work->unk68.vx = size >> 1;
+            ScaleMatrix(&work->unk28, &work->unk68);
+            CompMatrix(&work->unk8, &work->unk28, &work->unk28);
+            SetRotMatrix(&work->unk28);
+            SetTransMatrix(&work->unk28);
+            prim->flags = BATTLE_EFFECT_PRIM_FLAG_UNK01 | BATTLE_EFFECT_PRIM_FLAG_UNK02 | BATTLE_EFFECT_PRIM_FLAG_UNK10 | BATTLE_EFFECT_PRIM_FLAG_UNK20;
+            if (entry->unk4 >= 16) {
+                prim->depth = (entry->unk4 - 16) << 9;
+                prim->flags |= BATTLE_EFFECT_PRIM_FLAG_UNK40 | BATTLE_EFFECT_PRIM_FLAG_UNK80;
+            }
+            head = D_800FA5F0;
+            D_800FA5F0 = func_800CBC68(prim, D_800FA5E8->ot, 2, head);
+            if (!(D_800EEC5C & (BATTLE_STATE_UNK001 | BATTLE_STATE_UNK200))) {
+                if (entry->unk4 >= 24) {
+                    entry->unk0 = 0;
+                } else {
+                    live++;
+                    entry->unk4++;
+                    entry->unk8 += entry->unk10;
+                    entry->unkA += entry->unk12;
+                    entry->unkC += entry->unk14;
+                    entry->unk10 += entry->unk10 >> 3;
+                    entry->unk12 += entry->unk12 >> 3;
+                    entry->unk14 += entry->unk14 >> 3;
+                }
+            }
+        }
+    }
+    func_800B36B8(sizeof(BattleEffectPrim));
+    func_800B36B8(sizeof(func_801A2F04_scratch));
+    if (!(D_800EEC5C & (BATTLE_STATE_UNK001 | BATTLE_STATE_UNK200))) {
+        arg0->unkC++;
+        return (live == 0) * 2;
+    }
+    return 0;
+}
 
-INCLUDE_ASM("asm/ovl/effect_076/nonmatchings/effect_076", func_801A38CC);
+static s32 func_801A34A8(D_801A969C_Node *arg0) {
+    func_801A2F04_scratch *work;
+    BattleEffectPrim *prim;
+    D_801A970C_Struct *entries = D_801A970C;
+    s32 i;
+    s32 live;
+    s32 head;
+
+    work = func_800B3698(sizeof(func_801A2F04_scratch));
+    if (!(D_800EEC5C & (BATTLE_STATE_UNK001 | BATTLE_STATE_UNK200)) && arg0->unkC < 51 && arg0->unkC % 4 == 0) {
+        for (i = 0; i < D_801A970C_COUNT; i++) {
+            if (entries[i].unk0 == 0) {
+                break;
+            }
+        }
+        if (i < D_801A970C_COUNT) {
+            entries[i].unk0 = 2;
+            entries[i].unk4 = 0;
+            entries[i].unk6 = rand() % 4096 + 1024;
+            entries[i].unk14 = 0;
+            entries[i].unk16 = rand() % 4 + 2;
+            if (entries[i].unk16 & 1) {
+                entries[i].unk16 = -entries[i].unk16;
+            }
+            work->unk0.vx = rand() % 4096 - 2048;
+            work->unk0.vy = -(rand() % 1536 + 2560);
+            work->unk0.vz = rand() % 4096 - 2048;
+            VectorNormalSS(&work->unk0, &entries[i].unk18);
+        }
+    }
+    prim = func_800B3698(sizeof(BattleEffectPrim));
+    live = 0;
+    prim->dispatch = D_801A7400;
+    prim->unk08.word = 0;
+    work->unk0.vx = 0;
+    work->unk0.vy = 0;
+    work->unk0.vz = 0;
+    RotMatrixYXZ(&work->unk0, &work->unk8);
+    work->unk8.t[0] = D_801A96FC.vx;
+    work->unk8.t[1] = 4000;
+    work->unk8.t[2] = D_801A96FC.vz;
+    CompMatrix(&D_800F02C8, &work->unk8, &work->unk8);
+    work->unk68.vy = 0x6000;
+    for (i = 0; i < D_801A970C_COUNT; i++) {
+        if (entries[i].unk0 & 2) {
+            work->unk48.vx = entries[i].unk18.vx;
+            work->unk48.vy = entries[i].unk18.vy;
+            work->unk48.vz = entries[i].unk18.vz;
+            func_800C6F88(func_800C6EAC(&D_801A8788, &work->unk48, &work->unk58) + entries[i].unk14, &work->unk28, &work->unk58);
+            work->unk28.t[0] = work->unk28.t[1] = work->unk28.t[2] = 0;
+            work->unk68.vx = work->unk68.vz = entries[i].unk6;
+            ScaleMatrix(&work->unk28, &work->unk68);
+            CompMatrix(&work->unk8, &work->unk28, &work->unk28);
+            SetRotMatrix(&work->unk28);
+            SetTransMatrix(&work->unk28);
+            prim->flags = BATTLE_EFFECT_PRIM_FLAG_UNK01 | BATTLE_EFFECT_PRIM_FLAG_UNK02 | BATTLE_EFFECT_PRIM_FLAG_UNK10 | BATTLE_EFFECT_PRIM_FLAG_UNK20;
+            if (entries[i].unk4 < 8) {
+                prim->depth = ONE - (entries[i].unk4 << 9);
+                prim->flags |= BATTLE_EFFECT_PRIM_FLAG_UNK40 | BATTLE_EFFECT_PRIM_FLAG_UNK80;
+            } else if (entries[i].unk4 >= 16) {
+                prim->depth = (entries[i].unk4 - 16) << 9;
+                prim->flags |= BATTLE_EFFECT_PRIM_FLAG_UNK40 | BATTLE_EFFECT_PRIM_FLAG_UNK80;
+            }
+            head = D_800FA5F0;
+            D_800FA5F0 = func_800CBC68(prim, D_800FA5E8->ot, 2, head);
+            if (!(D_800EEC5C & (BATTLE_STATE_UNK001 | BATTLE_STATE_UNK200))) {
+                if (entries[i].unk4 >= 24) {
+                    entries[i].unk0 = 0;
+                } else {
+                    live++;
+                    entries[i].unk4++;
+                    entries[i].unk14 += entries[i].unk16;
+                }
+            }
+        }
+    }
+    func_800B36B8(sizeof(BattleEffectPrim));
+    func_800B36B8(sizeof(func_801A2F04_scratch));
+    if (!(D_800EEC5C & (BATTLE_STATE_UNK001 | BATTLE_STATE_UNK200))) {
+        arg0->unkC++;
+        return (live == 0) * 2;
+    }
+    return 0;
+}
+
+static s32 func_801A38CC(D_801A969C_Node *arg0) {
+    func_801A38CC_scratch *work;
+    BattleEffectPrim *prim;
+    D_801A970C_Struct *entry;
+    D_801A970C_Struct *entries = D_801AA38C;
+    s32 i;
+    s32 live;
+    s32 head;
+    s32 speed;
+
+    work = func_800B3698(sizeof(func_801A38CC_scratch));
+    if (!(D_800EEC5C & (BATTLE_STATE_UNK001 | BATTLE_STATE_UNK200)) && arg0->unkC < 91 && arg0->unkC % 3 == 0) {
+        for (i = 0; i < D_801AA38C_COUNT; i++) {
+            if (entries[i].unk0 == 0) {
+                break;
+            }
+        }
+        if (i < D_801AA38C_COUNT) {
+            entries[i].unk0 = 1;
+            entries[i].unk4 = 0;
+            work->unk68.vx = rand() % 4608 - 2304;
+            work->unk68.vy = -(rand() % 1536 + 2560);
+            work->unk68.vz = rand() % 4608 - 2304;
+            VectorNormal(&work->unk68, &work->unk68);
+            speed = rand() % 500 + 2500;
+            entries[i].unk8 = speed * work->unk68.vx >> 12;
+            entries[i].unkA = speed * work->unk68.vy >> 12;
+            entries[i].unkC = speed * work->unk68.vz >> 12;
+            entries[i].unk10 = rand() % 4096 + 1536;
+            entries[i].unk14 = (entries[i].unk10 & 1) << 11;
+            entries[i].unk12 = entries[i].unk16 = (rand() % 2048 + 4096) / 6;
+            entries[i].unk18.vx = work->unk68.vx;
+            entries[i].unk18.vy = work->unk68.vy;
+            entries[i].unk18.vz = work->unk68.vz;
+        }
+    }
+    prim = func_800B3698(sizeof(BattleEffectPrim));
+    live = 0;
+    prim->dispatch = D_801A6B30;
+    prim->unk08.word = 0;
+    work->unk0.vx = 0;
+    work->unk0.vy = 0;
+    work->unk0.vz = 0;
+    RotMatrixYXZ(&work->unk0, &work->unk8);
+    work->unk8.t[0] = D_801A96FC.vx;
+    work->unk8.t[1] = 3000;
+    work->unk8.t[2] = D_801A96FC.vz;
+    CompMatrix(&D_800F02C8, &work->unk8, &work->unk8);
+    work->unk0.vx = work->unk0.vz = 0;
+    work->unk88.vz = 0;
+    for (i = 0; i < D_801AA38C_COUNT; i++) {
+        entry = &entries[i];
+        if (entry->unk0 & 1) {
+            work->unk0.vy = entry->unk14;
+            RotMatrixYXZ(&work->unk0, &work->unk28);
+            work->unk68.vx = entry->unk18.vx;
+            work->unk68.vy = entry->unk18.vy;
+            work->unk68.vz = entry->unk18.vz;
+            func_800C6F88(func_800C6EAC(&D_801A8788, &work->unk68, &work->unk78), &work->unk48, &work->unk78);
+            MulMatrix2(&work->unk48, &work->unk28);
+            work->unk28.t[0] = entry->unk8;
+            work->unk28.t[1] = entry->unkA;
+            work->unk28.t[2] = entry->unkC;
+            work->unk88.vx = entry->unk10;
+            work->unk88.vy = entry->unk12;
+            ScaleMatrix(&work->unk28, &work->unk88);
+            CompMatrix(&work->unk8, &work->unk28, &work->unk28);
+            SetRotMatrix(&work->unk28);
+            SetTransMatrix(&work->unk28);
+            prim->flags = BATTLE_EFFECT_PRIM_FLAG_UNK01 | BATTLE_EFFECT_PRIM_FLAG_UNK02 | BATTLE_EFFECT_PRIM_FLAG_UNK10 | BATTLE_EFFECT_PRIM_FLAG_UNK20;
+            if (entry->unk4 >= 12) {
+                prim->depth = (entry->unk4 - 12) << 9;
+                prim->flags |= BATTLE_EFFECT_PRIM_FLAG_UNK40 | BATTLE_EFFECT_PRIM_FLAG_UNK80;
+            }
+            head = D_801A96B0;
+            D_801A96B0 = func_800CBC68(prim, D_800FA5E8->ot, 2, head);
+            if (!(D_800EEC5C & (BATTLE_STATE_UNK001 | BATTLE_STATE_UNK200))) {
+                if (entry->unk4 >= 20) {
+                    entry->unk0 = 0;
+                } else {
+                    entry->unk4++;
+                    entry->unk12 += entry->unk16;
+                    entry->unk16 -= entry->unk16 / 8;
+                    live++;
+                }
+            }
+        }
+    }
+    func_800B36B8(sizeof(BattleEffectPrim));
+    func_800B36B8(sizeof(func_801A38CC_scratch));
+    if (!(D_800EEC5C & (BATTLE_STATE_UNK001 | BATTLE_STATE_UNK200))) {
+        arg0->unkC++;
+        return (live == 0) * 2;
+    }
+    return 0;
+}
 
 static s32 func_801A3E1C(D_801A969C_Node *arg0) {
     SVECTOR pos;
