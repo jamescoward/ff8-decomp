@@ -180,6 +180,14 @@ next` and the driver stop instead of offering an effect overlay function, becaus
 of a function would then go to a worker of its own. If the survey itself fails, write that in
 the run log and pass `--no-survey` to `pick.py next`.
 
+In the `effects` lane, the overlays the port's battles need most come first, among those your
+instructions let you work on: finish one, every function of it, before the next.
+`agent/effects-order.md` has the order. While that file isn't on `main`, use this one, by effect
+number: 003 121 102 122 123 109 145 105 108 106 111 107 032 024 179 113 118 119 033 146 180 029
+125, then 081 082 083 022 104 014 223. The port is waiting for these, so a function in them that
+won't match after a real attempt may go in as guarded NON_MATCHING C, as for `port_c`. After them,
+take the functions with the most identical copies first.
+
 ## 3. Work through functions
 
 1. `python3 tools/agent/pick.py next --lane <lane>` shows what comes next. If it says
