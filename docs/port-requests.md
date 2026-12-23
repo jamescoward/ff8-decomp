@@ -154,6 +154,10 @@ the game's loader has finished a read (`cdread.c`). None of these needs to chang
   `0x80`, `CdControlB(0xE, (u8 *)0x80, 0)`, which is 0 on the PS1. A macro for a kernel area
   address, as `PSX_RAM` is for main RAM, would do.
 
+Answered for `getBattleEntitySubField`, which has an ordinary local now, and for the kernel area address,
+which is `PSX_RAM(u8, 0x80)`: in the port that is the same offset into `psx_ram`. The pinned `addu` in
+`menuabl.c` was tried in plain C, which only comes out with another register.
+
 ## R9. Data defined in C
 
 13 objects matched C defines with an initial value (`g_fieldOpcodeTable` in field, and 12
@@ -334,8 +338,7 @@ Until then: the port's callers pass whatever is on their stack or in their regis
 slot. No C form that returns -1 was found that keeps the match
 (`config/portability/void_returns.txt`).
 
-Until then: the port's callers read an undefined value. The port needs the function to return
-`getDialogChoice`'s result, or -1 for an inactive slot.
+Answered (commit c365fa9): it returns `s32`, `getDialogChoice`'s result or -1, and still matches.
 
 ## R18. Narrow types seen as `int`
 
