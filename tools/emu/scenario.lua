@@ -17,6 +17,9 @@
 -- calls (port_scenario_frame).
 -- EMU_RAM_AT is "FRAME:FILE,FRAME:FILE,...": when the function is entered for the FRAMEth time,
 -- counted from 1, write main RAM (2 MiB) to FILE. The emulator quits after the last one.
+-- EMU_SEED_AT, when set, is "ADDRESS SIGNATURE,...": functions that start a random sequence of the
+-- overlay's own from their first argument, a vblank count. They get the seed instead, as in the
+-- port (port_scenario_seed).
 -- EMU_SHOTS, when set, names a directory: each of those frames is also written there as
 -- fFRAME.raw, a screenshot in the form drive.lua writes (tools/emu/run.py turns it into a PNG).
 local ffi = require('ffi')
@@ -113,6 +116,15 @@ scenarioStart = PCSX.addBreakpoint(MODE_LOOP, 'Exec', 4, 'scenario start', funct
   end
   return true
 end)
+
+scenarioSeeds = {}
+for addr, sig in (os.getenv('EMU_SEED_AT') or ''):gmatch('(%x+)%s+(%x+)') do
+  local at = tonumber(addr, 16)
+  scenarioSeeds[#scenarioSeeds + 1] = PCSX.addBreakpoint(at, 'Exec', 4, 'scenario seed', function()
+    if state == 2 and seed and matches(at, sig) then PCSX.getRegisters().GPR.n.a0 = seed end
+    return true
+  end)
+end
 
 if markAddr then
   scenarioMark = PCSX.addBreakpoint(markAddr, 'Exec', 4, 'scenario frame', function()

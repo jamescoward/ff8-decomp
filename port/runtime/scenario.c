@@ -15,7 +15,13 @@
  *   entrance=       world: the place the player comes out of, an index into wm2field.tbl
  *   vehicle=        world: what the player is on or in
  *   battle=ID       battle: the encounter, met on the world map
- *   seed=N          what the game's rand starts from (the BIOS's srand)
+ *   buffer=         battle: which of its two display buffers (0 or 1) is in use when the stage shows
+ *   reads=F,F,...   battle: the frames, counted as --ram-at counts them, in which the first reads the
+ *                   battle starts after frame 1 count as done. A PS1 takes longer over each than the port
+ *   movie=N         the movie to play in place of the opening one, which field 74 starts with: 0 to 30
+ *                   on disc 1. The log then says when each of its pictures is decoded
+ *   seed=N          what the game's rand starts from (the BIOS's srand), and the random sequences
+ *                   the battle and the world map start from the vblank count
  *
  * Numbers are decimal or 0x hex. A key left out keeps the game's own value. Blank lines and
  * lines starting with # are skipped.
@@ -27,9 +33,14 @@
 PortScenario port_scenario = {
     PORT_SCENARIO_NONE,  PORT_SCENARIO_UNSET, PORT_SCENARIO_UNSET, PORT_SCENARIO_UNSET, PORT_SCENARIO_UNSET,
     PORT_SCENARIO_UNSET, PORT_SCENARIO_UNSET, PORT_SCENARIO_UNSET, PORT_SCENARIO_UNSET, PORT_SCENARIO_UNSET,
+    PORT_SCENARIO_UNSET, PORT_SCENARIO_UNSET,
 };
 
+#define MAX_READS 16
+
 static int started;
+static unsigned int reads[MAX_READS], nreads, read_step; /* reads=, and the next one */
+static int *held_read, held_value;                       /* a read that ended before its frame */
 static unsigned int title_vblanks;
 
 static const char *const kind_names[] = {"none", "field", "world", "battle"};
@@ -42,7 +53,8 @@ static const struct {
     {"y", &port_scenario.y},               {"triangle", &port_scenario.triangle},
     {"facing", &port_scenario.facing},     {"entrance", &port_scenario.entrance},
     {"vehicle", &port_scenario.vehicle},   {"battle", &port_scenario.battle},
-    {"seed", &port_scenario.seed},
+    {"seed", &port_scenario.seed},         {"buffer", &port_scenario.buffer},
+    {"movie", &port_scenario.movie},
 };
 
 /* A whole decimal or 0x number, with an optional minus sign. Returns 0 when s isn't one. */
@@ -104,6 +116,22 @@ void port_scenario_load(const char *path) {
                 port_fatal("%s:%u: kind is field, world or battle", path, lineno);
             }
             port_scenario.kind = (int)i;
+            continue;
+        }
+        if (port_strcmp(line, "reads") == 0) {
+            while (value) {
+                int frame;
+                char *comma = port_strchr(value, ',');
+                if (comma) {
+                    *comma++ = 0;
+                }
+                if (nreads == MAX_READS || !parse_number(value, &frame) || frame <= 1 ||
+                    (nreads && (unsigned int)frame <= reads[nreads - 1])) {
+                    port_fatal("%s:%u: reads is up to %d rising frame numbers", path, lineno, MAX_READS);
+                }
+                reads[nreads++] = (unsigned int)frame;
+                value = comma;
+            }
             continue;
         }
         for (i = 0; i < sizeof keys / sizeof keys[0] && port_strcmp(line, keys[i].key) != 0; i++) {
@@ -194,9 +222,71 @@ void port_scenario_started(void) {
     }
 }
 
+/* The field overlay's table of movies (g_movieTable): the first sector and the size of movie.ovl, then
+ * of each movie of the disc. */
+#define MOVIE_TABLE 0x800C2D14
+#define MOVIE_TABLE_ENTRIES 32
+#define OPENING_MOVIE 30
+
+void port_scenario_field_landed(void) {
+    uint32_t(*movies)[2] = (uint32_t(*)[2])(psx_ram + (MOVIE_TABLE & (PSX_RAM_SIZE - 1))) + 1;
+    int movie = port_scenario.movie;
+    if (movie == PORT_SCENARIO_UNSET) {
+        return;
+    }
+    if (movie < 0 || movie >= MOVIE_TABLE_ENTRIES - 1 || movies[movie][1] == 0) {
+        port_fatal("the disc has no movie %d", movie);
+    }
+    port_log("scenario: movie %d, %u bytes from sector %u\n", movie, (unsigned int)movies[movie][1],
+             (unsigned int)movies[movie][0]);
+    movies[OPENING_MOVIE][0] = movies[movie][0];
+    movies[OPENING_MOVIE][1] = movies[movie][1];
+}
+
+void port_scenario_movie_picture(const void *data) {
+    if (port_scenario.movie != PORT_SCENARIO_UNSET) {
+        const unsigned char *bytes = data;
+        uint32_t hash = 0x811C9DC5; /* FNV-1a */
+        int i;
+        for (i = 0; i < PORT_SCENARIO_PICTURE_BYTES; i++) {
+            hash = (hash ^ bytes[i]) * 0x01000193;
+        }
+        port_log("movie: picture %08X at sample %u\n", (unsigned int)hash, port_wav_position());
+    }
+}
+
+int port_scenario_seed(int value) {
+    return started && port_scenario.seed != PORT_SCENARIO_UNSET ? port_scenario.seed : value;
+}
+
+int port_scenario_buffer(int buffer) {
+    return !started || port_scenario.buffer == PORT_SCENARIO_UNSET || port_scenario.buffer == buffer;
+}
+
+void port_scenario_read_done(int *done, int value) {
+    if (!started || game_frames == 0 || read_step == nreads) {
+        *done = value;
+    } else if (game_frames >= reads[read_step]) {
+        *done = value;
+        read_step++;
+    } else {
+        held_read = done;
+        held_value = value;
+    }
+}
+
 void port_scenario_frame(void) {
     FILE *f;
-    if (!started || ram_dump_step == nram_dumps || ++game_frames != ram_dumps[ram_dump_step].frame) {
+    if (!started) {
+        return;
+    }
+    game_frames++;
+    if (held_read && game_frames >= reads[read_step]) {
+        *held_read = held_value;
+        held_read = NULL;
+        read_step++;
+    }
+    if (ram_dump_step == nram_dumps || game_frames != ram_dumps[ram_dump_step].frame) {
         return;
     }
     f = fopen(ram_dumps[ram_dump_step].path, "wb");

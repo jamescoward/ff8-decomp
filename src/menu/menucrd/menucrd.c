@@ -76,11 +76,11 @@ extern s16 getGameStateS16(void);
 void func_801E582C(CardMenuState *state);
 void func_801E5ABC(CardMenuState *state);
 void *func_801E5F7C(void *, void *, s32, s32, s32);
-void *func_801E60E8(void *, void *, s32, s32, s32); // static would make gcc warn, because the function's body comes from INCLUDE_ASM
 void *DrawCardPicture(CardMenuState *state, void *ot, void *head, s32 x, s32 y);
 void *func_801E67E4(void *, void *, s32, s32, s32);
 void *func_801E69AC(CardMenuState *state, void *a1, void *a2);
 s32 GetCardAttribute(s32 card, s32 field);
+static void *func_801E60E8(void *, void *, s32, s32, s32);
 static void *DrawCardBacksideSprite(CardMenuState *, void *, void *, s32, s32);
 static void *DrawCardInfoPanel(CardMenuState *, void *, void *, s32, s32);
 static void *func_801E66AC(CardMenuState *, void *, void *, s32, s32);
@@ -440,31 +440,31 @@ void *func_801E6058(CardMenuState *state, void *a1, void *a2, s32 a3, s32 stackA
     return func_801EFBB4(a1, a2, func_801E5F7C);
 }
 
-#ifdef NON_MATCHING
-void *func_801E60E8(void *arg0, void *arg1, s32 arg2, s32 arg3, s32 arg4) {
+static void *func_801E60E8(void *arg0, void *arg1, s32 arg2, s32 arg3, s32 arg4) {
     s32 card = arg2 * CARDS_PER_PAGE + arg3;
     s32 count = GetCardCount(card);
     s32 color;
+    s32 rowX;
     s32 x;
     s32 y;
+    s32 rowY;
 
     if (count < 0) {
         return arg1;
     }
-    y = g_menuDisplayCfg.windowBackgroundRect.y + arg3 * FUNC_801E60E8_Y_STEP + FUNC_801E60E8_Y_OFFSET;
-    x = g_menuDisplayCfg.windowBackgroundRect.x + arg4;
-    arg1 = drawIcon(arg0, arg1, ICON_CARD, x + FUNC_801E60E8_ICON_X_OFFSET, y, g_menuTint[MENU_TINT_NORMAL]);
-    if (count != 0) {
-        color = DIALOG_COLOR_WHITE;
-    } else {
-        color = DIALOG_COLOR_GRAY;
-    }
-    arg1 = func_801F0FEC(arg0, arg1, x + FUNC_801E60E8_TEXT_X_OFFSET, y, func_80023A54(card), color);
-    return drawNumberMenuTint(arg0, arg1, (y << 16) | ((x + FUNC_801E60E8_NUMBER_X_OFFSET) & 0xFFFF), count, color);
+    // Adding to rowY in two steps and setting x before each draw are needed for the match.
+    rowX = g_menuDisplayCfg.windowBackgroundRect.x + arg4;
+    rowY = g_menuDisplayCfg.windowBackgroundRect.y;
+    rowY += arg3 * FUNC_801E60E8_Y_STEP;
+    y = rowY + FUNC_801E60E8_Y_OFFSET;
+    x = rowX + FUNC_801E60E8_ICON_X_OFFSET;
+    arg1 = drawIcon(arg0, arg1, ICON_CARD, x, y, g_menuTint[MENU_TINT_NORMAL]);
+    x = rowX + FUNC_801E60E8_TEXT_X_OFFSET;
+    color = (count != 0) ? DIALOG_COLOR_WHITE : DIALOG_COLOR_GRAY;
+    arg1 = func_801F0FEC(arg0, arg1, x, y, func_80023A54(card), color);
+    x = rowX + FUNC_801E60E8_NUMBER_X_OFFSET;
+    return drawNumberMenuTint(arg0, arg1, (y << 16) | (x & 0xFFFF), count, color);
 }
-#else
-INCLUDE_ASM("asm/ovl/menucrd/nonmatchings/menucrd", func_801E60E8);
-#endif
 
 /**
  * @brief Draw the card backside (sprite 11 of the card table) at a screen position.

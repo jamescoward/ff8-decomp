@@ -103,7 +103,7 @@ extern s32 func_800A2D50(s32 code, s32 angZ, SVECTOR *angles, VECTOR *hitPos, s3
 
 /* Place a five-sprite fan around a slot and emit it; returns func_800B21EC's
    result (negative when the fan was rejected). */
-extern s32 func_800A358C(s32 kind, SlotEntry *slot, SVECTOR *angles, s32 flag);
+extern s32 func_800A358C(s32 kind, VECTOR *arg1, SVECTOR *angles, s32 flag);
 
 /* Visibility gate: picks a CMDPAR_VIS_* bit of packed code @p a by dispatch
    code @p b (only b's low 16 bits are examined; D_800C4D20 == 0 force-passes). */

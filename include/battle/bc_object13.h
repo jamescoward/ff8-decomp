@@ -17,6 +17,8 @@ void func_800C3C00(void);
  */
 
 /** @brief Publish the two tables inside @p base for the sequencer to read. */
+void func_800C3BBC(u8 *base);
+
 void func_800C3BE0(u8 *base);
 
 /** @brief Queue the AKAO sequence at @p sequence for playback. */
@@ -56,5 +58,15 @@ void func_800C3B6C(void);
 void func_800C3568(struct BattleEffectSlot *arg0, u8 arg1, SVECTOR *arg2, s32 arg3);
 
 extern u8 D_800F1B7C;
+
+void func_800C3518(struct BattleEffectSlot *a0, s32 a1);
+
+void func_800C3DD4(struct BattleEffectSlot *a0, struct BattleEffectSlot *a1, s32 a2, s32 a3, s32 a4);
+
+void func_800C3E64(struct BattleEffectSlot *a0, struct BattleEffectSlot *a1, s32 a2, s32 a3, s32 a4, s32 a5);
+
+void func_800C3F88(s32 a0, s32 a1, s32 a2);
+
+void func_800C40B4(struct BattleEffectSlot *a0, struct BattleEffectSlot *a1, s32 a2);
 
 #endif /* BATTLE_BC_OBJECT13_H */

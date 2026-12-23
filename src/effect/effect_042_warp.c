@@ -11,6 +11,24 @@
 #include "effect/lib/entity.h"
 #include "effect/effect_042_warp.h"
 
+void func_801AC53C(EffectEntity *entity);
+
+static void func_801AC520(EffectEntity *entity);
+
+static void func_801AC4C0(EffectEntity *entity);
+
+void func_801AB0CC(EffectEntity *entity);
+
+static void func_801AB0B0(EffectEntity *entity);
+
+void func_801AAE10(EffectEntity *entity);
+
+void func_801AAAF0(EffectEntity *entity);
+
+static void func_801AAAD4(EffectEntity *entity);
+
+void func_801AA908(EffectEntity *entity);
+
 s32 func_801AC384(EffectEntity *entity);
 
 /** @brief A posed vertex and the projected coordinates reused by its faces. */
@@ -296,10 +314,23 @@ static void func_801AAAD4(EffectEntity *entity) {
     entity->pc++;
 }
 
-void func_801AAAF0(void) {
+void func_801AAAF0(EffectEntity *entity) {
 }
 
-INCLUDE_ASM("asm/ovl/effect_042/nonmatchings/effect_042_warp", func_801AAAF8);
+static s32 func_801AAAF8(EffectEntity *entity) {
+    EffectHandler handlers[3] = { func_801AA908, func_801AAAD4, func_801AAAF0 };
+
+    handlers[entity->pc](entity);
+    entity->unk024++;
+    if (entity->flags & EFFECT_FLAG_STOP) {
+        if (entity->wait != 0) {
+            return 0;
+        }
+        effectReleaseWait(entity);
+        return 2;
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/ovl/effect_042/nonmatchings/effect_042_warp", func_801AAB98);
 
@@ -315,10 +346,23 @@ static void func_801AB0B0(EffectEntity *entity) {
     entity->pc++;
 }
 
-void func_801AB0CC(void) {
+void func_801AB0CC(EffectEntity *entity) {
 }
 
-INCLUDE_ASM("asm/ovl/effect_042/nonmatchings/effect_042_warp", func_801AB0D4);
+static s32 func_801AB0D4(EffectEntity *entity) {
+    EffectHandler handlers[3] = { func_801AAE10, func_801AB0B0, func_801AB0CC };
+
+    handlers[entity->pc](entity);
+    entity->unk024++;
+    if (entity->flags & EFFECT_FLAG_STOP) {
+        if (entity->wait != 0) {
+            return 0;
+        }
+        effectReleaseWait(entity);
+        return 2;
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/ovl/effect_042/nonmatchings/effect_042_warp", func_801AB174);
 
@@ -369,7 +413,20 @@ static void func_801AC520(EffectEntity *entity) {
     entity->pc++;
 }
 
-void func_801AC53C(void) {
+void func_801AC53C(EffectEntity *entity) {
 }
 
-INCLUDE_ASM("asm/ovl/effect_042/nonmatchings/effect_042_warp", func_801AC544);
+s32 func_801AC544(EffectEntity *entity) {
+    EffectHandler handlers[3] = { func_801AC4C0, func_801AC520, func_801AC53C };
+
+    handlers[entity->pc](entity);
+    entity->unk024++;
+    if (entity->flags & EFFECT_FLAG_STOP) {
+        if (entity->wait != 0) {
+            return 0;
+        }
+        effectReleaseWait(entity);
+        return 2;
+    }
+    return 0;
+}

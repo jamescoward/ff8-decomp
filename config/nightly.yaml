@@ -15,8 +15,8 @@
 #   port-FIXTURE-ram     port/tools/ram_compare.py: the native port's RAM against the
 #                        emulator's at the fixture's frame. Required means every difference must
 #                        be explained in port/config/ram_diff.txt or the fixture's own
-#                        .ram_diff.txt, and the comparison must run at all (today only the field
-#                        runs its frames in the port).
+#                        .ram_diff.txt, and the comparison must run at all (the battle doesn't
+#                        reach the frame it compares at yet).
 #   nonmatching-build    make build NON_MATCHING=1 compiles and links. Required means a
 #                        NON_MATCHING block that doesn't build fails the night.
 #

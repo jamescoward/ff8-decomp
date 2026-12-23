@@ -65,8 +65,8 @@ and PSY-Z's SDL: `git -C port/psyz submodule update --init external/SDL`. Everyt
 
   ```
   build/port/host/ff8 --disc "rom/<disc 1>.cue" [--overlay menumain] [--no-game] [--continue-missing]
-                      [--scenario FILE] [--frames N] [--pad VBLANK:BUTTONS]... [--frame VBLANK:FILE]...
-                      [--scenario-pokes FILE] [--ram-at FRAME:FILE]... [--watch-kernel]
+                      [--software] [--scenario FILE] [--frames N] [--pad VBLANK:BUTTONS]... [--frame VBLANK:FILE]...
+                      [--scenario-pokes FILE] [--ram-at FRAME:FILE]... [--watch-kernel] [--wav FILE]
   ```
 
   The disc may be a `.cue`, a raw `.bin` or an `.iso`. PSY-Z's libcd reads it through the
@@ -90,6 +90,7 @@ and PSY-Z's SDL: `git -C port/psyz submodule update --init external/SDL`. Everyt
   the next `--pad`), for runs with nobody at the controls: the boot's intro loops until a button
   is pressed. `--pad 1000:0x1000 --pad 1010:0 --pad 1100:0x0040 --pad 1110:0` then presses Up and
   Cross on the title menu, which starts a new game (agent/orchestrator.md step 2). `--frame VBLANK:FILE` writes the frame shown at that vblank as a binary PPM.
+  `--wav FILE` writes the sound to a WAV file, from the sound driver's start on.
   `--watch-kernel` makes the kernel area of `psx_ram` (`0x80000000` to `0x80007FFF`) read-only
   once the game starts, and logs each instruction that writes there, with the function it is in,
   before letting the write through (`port/runtime/host/watch.c`). Nothing should write there
@@ -112,13 +113,14 @@ and PSY-Z's SDL: `git -C port/psyz submodule update --init external/SDL`. Everyt
   stands, the way out of a field onto the world map, or an encounter met on the world map. From
   there on pad 1 is a digital pad with nothing pressed until `--pad` says otherwise, and `--pad`,
   `--frame` and `--frames` count vblanks from the scenario's start. `seed=` in a fixture is what
-  the game's `rand` starts from. `--frames N` ends the program with status 0 at vblank N.
+  the game's `rand` starts from, and the random sequences the battle and the world map start from
+  the vblank count. `--frames N` ends the program with status 0 at vblank N.
   `python3 port/tools/scenario_check.py --disc DISC [--allow-missing] FIXTURE...` runs fixtures
   for 300 frames each and fails unless each one starts, runs them and ends on a frame that isn't
   one colour; with `--allow-missing` a fixture may also stop at a function with no C yet, which it
-  names. CI's disc job runs it. Today `field.txt` runs, and `world.txt` and `battle.txt` load
-  their overlay and stop at the first function with no C (`func_8009A954` in world,
-  `func_800DCC08` in battle). A fixture has a new game's party and story state, which not every
+  names. CI's disc job runs it. Today `field.txt` runs, and `world.txt` and `battle.txt` stop
+  at a function with no C (`func_800B8C70` in the world map's first frame, and `func_800ACF84` in
+  the battle, once its monsters have loaded). A fixture has a new game's party and story state, which not every
   field can start from: field 131 never finishes loading, and fields 100, 103 and 105 unpack a
   model past the end of main RAM. Task C8's emulator runs will show whether the PS1 does the same.
 - `python3 port/tools/ram_compare.py --disc DISC.cue port/scenarios/field.txt` compares the
@@ -135,16 +137,23 @@ and PSY-Z's SDL: `git -C port/psyz submodule update --init external/SDL`. Everyt
   link to the end of an ordering table as equal to their PS1 values, and fails on any byte that
   differs outside the ranges listed, each with its reason, in `port/config/ram_diff.txt` (any
   scenario: what the port doesn't keep in `psx_ram`, and clocks) and
-  `port/scenarios/field.ram_diff.txt` (this one). CI's disc job runs it. `field.txt` matches at
-  frame 300, with every difference explained. Only the field has a frame to count so far: the
-  world map and the battle need a `port_scenario_frame()` call and an entry in `ram_compare.py`
-  once they run. What the comparison found is in `docs/port-requests.md` (R15, R20 to R22).
+  `port/scenarios/NAME.ram_diff.txt` (this one). CI's disc job and the nightly
+  check run it on all three. Every difference is explained in each: `field.txt` at frame 300,
+  `world.txt` at frame 1, the end of the world map's setup, and `battle.txt` at frame 80, with
+  the stage and the monsters loaded and drawn. `MARKS` in `ram_compare.py` has each mode's frame, and `SEEDS` the functions
+  that take a random sequence's start from the vblank count, which get the fixture's seed on both
+  sides. `world.txt` can't go further until `func_800B8C70` has C. The battle reads its files over
+  many frames on the PS1, and the port has them at once, so `buffer=` and `reads=` in the fixture hold
+  each read until the frame the PS1 had it. `battle.txt` can't go past frame 83 until `func_800ACF84`
+  has C: with a draft of it, the two match the same way through frame 850. What
+  the comparison found is in `docs/port-requests.md` (R15, R20 to R22, R24, R28 to R33).
 - The host program's SDK is PSY-Z (`port/psyz`, task C5), built by its own CMake project into
   `build/port/host/psyz/` for 32-bit Linux, with the 24-bit primitive tag relative to `psx_ram`
   (`PSYZ_ARENA_TAG`). The program calls `Psyz_ArenaInit(psx_ram, 0x200000)` first and lets PSY-Z
   allocate its own buffers only in `[0x80008000, 0x80010000)` (docs/port-design.md section 8).
   PSY-Z's platform layer is SDL3's, built static with no X11 or Wayland: the program is headless
-  and SDL uses its offscreen driver. Its renderer is SDL_GPU, which needs a Vulkan driver even
+  and SDL uses its offscreen driver, with PSY-Z's own frame limiter for the vblank, since that driver
+  has no display to wait for. Its renderer is SDL_GPU, which needs a Vulkan driver even
   then: a machine with no GPU uses Mesa's software one, lavapipe, 32-bit for this program
   (`mesa-vulkan-drivers:i386`, which `tools/agent/setup-cloud.sh` installs). That keeps PSY-Z's own platform code, which task C6 needs
   for its software renderer, instead of a second, null platform to maintain. The program must
@@ -161,12 +170,50 @@ and PSY-Z's SDL: `git -C port/psyz submodule update --init external/SDL`. Everyt
     `write`, `lseek` and `close` (the BIOS's flags and memory card paths), and the BIOS's
     15-bit `rand`.
   - `psyq.c`: what PSY-Z lacks (below).
+  - `press.c`: libpress, for the movies, in place of PSY-Z's (below).
   - `layout.h`: the PS1 sizes and offsets of the structs the game passes to the SDK, checked
     at compile time against both the decompilation's `include/psxsdk/` (`layout_game.c`) and
     PSY-Z's headers (`layout_psyz.c`).
 - `port/tools/check_nodata.py [--linkinfo LINKINFO] FILE...` fails if a built file holds any of
   the disc binaries' data, other than what the C itself defines (with `--linkinfo`, the data
   objects in `gen_link.py`'s "defined in C" list). CI runs it on the host program.
+
+### Sound
+
+The game's sound driver writes the SPU's registers itself, so the port emulates the SPU at register
+level (task D3), with ff9-3ds's SPU in `port/spu/`: 24 voices with noise, pitch modulation and volume
+sweeps, envelopes and the reverb. PSY-Z has a register-level SPU too, but it lacks those three and the
+SPU interrupt, which the game's streamed music and movies need, and ff9-3ds's was written for the
+3DS's second core. `port/sdk/spu.c` stands in front of it and defines PSY-Z's `Psyz_Spu*` functions, so
+libspu and the game's own writes both reach it and PSY-Z's SPU isn't linked. The game's stores go to
+plain memory (`port_hw_addr`), and what they changed goes on to the SPU when the game next asks for
+that register, calls libspu, or at the end of a tick of the driver's timer. The SPU makes 183.75 samples
+a tick (240 ticks a second), so the sound follows the driver's time and not the host's. The
+game plays no CD audio (it never sends the drive a play command), so none is mixed in.
+
+Music and voices too long for SPU RAM, and the movies' sound, are streams: two voices loop over a buffer
+of two halves, the SPU interrupts as they enter one, and the game's callback refills the other. The
+interrupt runs on PSY-Z's interrupt thread, once the tick that raised it is mixed. The opening movie's
+first 20 seconds on the host are the disc's own samples, decoded separately, from end to end
+(correlation 0.97 to 1 at one offset).
+
+On the 3DS the SPU runs on the New 3DS's second application core (`port/runtime/3ds/spu_client.c`, from
+ff9-3ds): the register writes, the ticks and the SPU RAM transfers go to it through a ring, and the
+envelope levels come back a tick late. `audio.c` queues what it mixes on one NDSP channel, about 46 ms of
+it, and changes the channel's rate by up to half a percent to keep that length. It takes the place of
+PSY-Z's own 3DS output, which mixes whole buffers under a lock the game's writes would wait for, and
+places a write to the nearest 11.6 ms.
+
+The intro's music (`--frames 1800 --wav FILE`, no buttons pressed) matches PCSX-Redux's: aligned
+at its first sound, the levels are within 0.3 dB, every band of the spectrum up to 20 kHz within
+0.4 dB, and the waveforms correlate at 0.76 to 0.98 over each two seconds. What the 3DS program
+gives NDSP in Azahar matches as closely.
+PCSX-Redux's reverb rings longer than the port's (about 23 dB a second against 30, with the settings the
+game starts with). The port's decays exactly as PSY-Z's SPU does, whose tests hold a console's output.
+
+`python3 port/tools/audio_compare.py --disc DISC.cue`
+records both and compares them, in under a minute (it needs numpy and `bash tools/emu/setup.sh`), and
+CI's disc job runs it; with `--port` and `--emu` it compares two recordings made some other way.
 
 ### The 3DS program
 
@@ -201,14 +248,140 @@ the one whose name has "disc 1" in it, or the first argument, `3dslink ff8.3dsx 
 `psxrel.bin` made for the 3DS's link: `python3 port/tools/gen_relocs.py
 build/port/3ds/gen/linkinfo.json build/port/3ds/psxrel.bin build/port/3ds/relocs.txt`. The host's
 `psxrel.bin` is refused, since the two links differ. PSY-Z keeps the memory cards there (`bu00/`,
-`bu10/`), and the program writes `ff8.log` at each start. A fixture copied there as `scenario.txt`
-starts the program in it, as `--scenario` does on the host. The buttons are the PS1 pad's by position
+`bu10/`), and the program writes `ff8.log` at each start. Sound needs the DSP's firmware in
+`sdmc:/3ds/dspfirm.cdc`, which the DSP1 homebrew dumps from the console; without it the game runs silent.
+A fixture copied there as `scenario.txt` starts the program in it, as `--scenario` does on the host,
+and a `run.txt` with `--pad`, `--frame`, `--frames`, `--wav` and `--continue-missing`, one on each line,
+does what they do there (`port/runtime/script.c`). The buttons are the PS1 pad's by position
 (B Cross, A Circle, Y Square, X Triangle; ZL and ZR are L2 and R2).
 
 In Azahar 2127.1 the program boots to the title menu as the host does (`field_init`, `intro`,
 then `menumain` and `menusav` once a button is pressed), on PSY-Z's citro3d renderer, and the
-d-pad moves the hand. Azahar's HOME button needs the console's HOME Menu, so pausing hasn't been
-seen working yet. The picture, sound and speed are tasks D2 and D3.
+d-pad moves the hand. The intro's music plays, with the SPU on core 2. How much of that core it takes
+hasn't been measured on a console yet, and Azahar's clock doesn't tell (it counts up to 1 ms of each
+4.2 ms tick with no voice playing). Azahar's HOME button needs the console's HOME Menu, so HOME and
+sleep themselves have not been tried. What the program does for them has: a test build told PSY-Z's
+clock and NDSP to pause, held the game's thread for 5 seconds and told them to go on, three times in
+the opening movie, and its sound went on each time where it had stopped.
+
+### Running it in the emulator
+
+`port/tools/azahar.py` (task D5) runs the 3DS program in Azahar on a machine with no display and
+saves the frames it shows:
+
+```
+bash port/tools/setup_3ds.sh
+python3 port/tools/azahar.py --build --disc "rom/<disc 1>.cue" --scenario port/scenarios/field.txt \
+    --frame 100 --frame 300:field
+```
+
+`setup_3ds.sh` installs what it needs on Debian or Ubuntu, a cloud session included: Xvfb and Mesa's
+software drivers, devkitPro in `/opt/devkitpro` when it isn't there (out of the `devkitpro/devkitarm`
+image, without Docker, as devkitPro's own server isn't reachable from everywhere), and a pinned
+Azahar in `emu/azahar/`. The disc has to be extracted and split (`make setup`), for `psxrel.bin`.
+
+`--build` runs `make port-3ds` first. The harness makes `psxrel.bin` when the link changed, puts the
+program's data folder on an SD card of its own (the disc is a link, not a copy) and writes the
+options as `run.txt`. `--frame VBLANK[:NAME]`, `--pad`, `--frames`, `--wav` and `--continue-missing`
+mean the same as on the host, and vblanks count from the scenario's start. Everything lands in
+`build/port/azahar/` (`--out` for another folder, which also lets several runs go at once):
+
+- `NAME.ppm` and `NAME.png`: the PS1 frame at that vblank, which the program itself reads back from
+  the GPU. It is the same picture `--frame` writes on the host, so the two can be compared.
+- `NAME.window.png`: the emulator's window a moment later, both screens at 1:1. It shows what the
+  player sees: the frame as scaled for the top screen, and the log and the renderer's numbers.
+- `game.log` and `azahar.log`: the program's log and the emulator's.
+
+It ends with status 0 when every frame was written, and with 1 when the program stopped on an error
+or was still running after `--seconds` (default 300). The field above takes some 75 seconds on four
+cores with no GPU, 45 of them in the intro. The program sees the emulated console's clock, however
+slowly the emulator goes. Azahar doesn't model the GPU's speed or the CPU's caches, though, so frame
+rates in the log are not the console's.
+
+### Running it on a console
+
+`port/tools/hwrun.py` does on a real 3DS what `azahar.py` does in the emulator (task D5), for what the
+emulator doesn't show: the GPU's speed, the caches, the sound hardware. The console and the PC have to be
+on the same network, and the PC's port 5008 (`--port`) reachable from the console:
+
+1. Put `ff8.3dsx`, the disc and `psxrel.bin` in the console's data folder (above), and beside them an
+   `agent.txt` with the PC's address, such as `192.168.1.24` (or `192.168.1.24:PORT`).
+2. On the PC: `python3 port/tools/hwrun.py --scenario port/scenarios/field.txt --frame 300`.
+3. Start the program from the Homebrew Launcher. It connects, takes the run, and sends back `game.log` and
+   the frames, which land in `build/port/hw/`.
+
+Under Luma3DS the program then starts itself again and waits for the next `hwrun.py`, so the console needs
+no more touching. `--update` sends a new build first (with `--build`, makes it too), `--quit` ends it, and
+so does START while it waits. After a crash the console has to be started again by hand; the crashed run's
+log then arrives before the next run, in `build/port/hw/earlier/`. Without `agent.txt` none of this runs,
+and the network is off during a run.
+
+Tried in Azahar only, with both ends on one machine: runs, a fatal stop, a crashed run's log and an update
+work. Starting itself again needs Luma3DS's loader, which Azahar doesn't have, so that part and everything
+else about real hardware is untested. The emulator's `azahar.py` stops at the last frame, before the agent
+has sent anything: leave `agent.txt` out of its data folder.
+
+### Movies
+
+The game's own player runs unchanged (`src/movie/movie.c`): it reads the disc, keeps the picture in step
+with the sound, and shows the MDEC's strips. `port/sdk/press.c` is the libpress under it (task D4).
+`DecDCTvlc2` copies the frame's compressed data and hands it to a worker thread (`plat_async`:
+`runtime/3ds/async.c`, on core 2 below the sound, and `runtime/host/async.c`), which expands the codes
+(`movie_vlc.c`) and decodes the whole picture (`mdec_decode.c`) while the game shows the frame before.
+`DecDCTout` then copies the strips. The worker never writes into the game's memory.
+
+`port/scenarios/opening.txt` starts in a new game's first field, which plays the opening movie. In
+Azahar it runs at the PS1's 15 frames a second. A frame takes the worker some 19 ms and the game's core
+some 18, most of that uploading the strips and drawing, out of the 66 it has.
+
+The disc is read in blocks of 32 sectors, and once the game reads on, the next one ahead of it on another
+thread (`port/runtime/disc.c`): one at a time, a movie's sectors cost the game's core 22 ms a frame.
+
+`movie=N` in a fixture plays another of the disc's movies in place of the opening one, and
+`port/tools/movie_check.py` does that for all 31 of disc 1 and compares each with the disc:
+
+```
+python3 port/tools/movie_check.py --disc "rom/<disc 1>.cue" --jobs 4
+python3 port/tools/movie_check.py --disc "rom/<disc 1>.cue" --3ds --jobs 3 0 24 30
+```
+
+It decodes the sound from the disc's sectors and looks for each second of it in the program's recording,
+and the program logs which picture it decodes at which sample. On the host and in Azahar every movie plays
+to its end, with the sound where the disc has it and the pictures within 1.2 frames of theirs. The game keeps
+them that close: it shows a frame for three blanks, or drops one, when the picture falls behind.
+
+### Comparing its frames with the host's
+
+`port/tools/render_compare.py` (tasks D2 and D5) runs both programs from the same options and compares
+their frames at the same vblanks. The reference is the host's `--software` option, PSY-Z's software
+renderer: it blends and dithers 15-bit pixels as the PS1 does, where the host's usual renderer works
+at 8 bits a channel and ignores the mask bit.
+
+```
+python3 port/tools/render_compare.py --disc "rom/<disc 1>.cue" --scenario port/scenarios/field.txt --at 60 150 299
+python3 port/tools/render_compare.py --disc "rom/<disc 1>.cue" --pad 300:0x08F0 --pad 330:0 --at 1000
+```
+
+The second one compares the title menu. For each frame it prints how many pixels differ, in the PS1's 5
+bits a channel, and `build/port/render/field-299.png` shows the host's frame, the 3DS's and their
+difference side by side. The 3DS program runs through `azahar.py`, whose output goes to
+`build/port/render/field/3ds/`.
+
+### Drawing frames of the PS1 game
+
+The renderers can draw a scene that the port can't reach yet, and be compared with the PS1's picture of
+it. `port/tools/gpu_capture.py` runs a fixture in the PS1 emulator (`bash tools/emu/setup.sh`) and
+writes what the game sends the GPU in one frame, with the VRAM before it. Both programs draw such a
+file at every vblank with `--replay`:
+
+```
+python3 port/tools/gpu_capture.py --disc "rom/<disc 1>.cue" --frame 60 port/scenarios/world.txt
+python3 port/tools/render_compare.py --disc "rom/<disc 1>.cue" --replay build/port/render/captures/world-60.gpu --at 5
+```
+
+`--transition` walks until a battle starts, and captures the transition to it. The second command also
+compares the two pictures with the emulator's. PCSX-Redux doesn't dither flat textured polygons, which
+the PS1 and PSY-Z do, so a battle differs from it by one step in half its pixels.
 
 ### SDK functions PSY-Z doesn't have
 
@@ -218,14 +391,18 @@ copy of the SDK does (its asm under `asm/nonmatchings/psxsdk/`):
 - libgte: `ApplyMatrixSV`, `ApplyTransposeMatrixLV`, `LoadAverageCol`, `LoadAverageShort12`,
   `MulMatrix0`, `MulMatrix2` and `ScaleMatrixL`, through PSY-Z's GTE registers as the asm does.
   `RotMatrix_gte` is PSY-Z's `RotMatrix`, which may round differently (task C8 will show).
+- libgte: `VectorNormal` as `port_VectorNormal`, which returns the squared length as FF8's does
+  (R33), and `CompMatrix` and `ScaleMatrix` as `port_CompMatrix` and `port_ScaleMatrix`, which also
+  write the two bytes after the matrix's last element, as the PS1's 32-bit store does.
 - libgpu: `SetDrawStp`, and the four unnamed function forms of `SetPolyFT3`, `SetPolyG3`,
   `SetPolyFT4` and `SetPolyG4` (`func_8004D664` to `func_8004D6C4`). PSY-Z draws an ordering
   table at once, so `BreakDraw` finds nothing to break, `IsIdleGPU` is always idle and
-  `ContinueDraw` draws what it is given.
+  `ContinueDraw` draws what it is given. `func_8004D3E4`, `func_8004D440`, `func_8004D474` and
+  `func_8004D4BC`, which save the GPU's draw mode, texture window, drawing area and offset between
+  those two, save the last `DRAWENV`'s.
 - libspu: `SpuGetReverbModeType`, `SpuSetReverbModeType` and `SpuSetReverbModeDepth` through
-  PSY-Z's `SpuSetReverbModeParam`; `SpuGetVoiceEnvelope` reads the voice's register.
-- libpress: `DecDCTvlc2`, `DecDCTvlcBuild` and `DecDCTvlcSize2`, on PSY-Z's `DecDCTvlc`, which
-  has its own table.
+  PSY-Z's `SpuSetReverbModeParam`; `SpuGetVoiceEnvelope` reads the voice's register from the
+  emulated SPU.
 - libpad: `PadInitDirect` on PSY-Z's `InitPAD` buffers; `PadStopCom`, `PadChkVsync`,
   `PadEnableCom`, `PadInfoAct` (no actuators) and `PadSetMainMode` do nothing.
 - libapi and the BIOS: `EnterCriticalSection` and `ExitCriticalSection` (PSY-Z's `PS1_` names),
@@ -290,6 +467,26 @@ code from Mednafen). When you copy or adapt a file from another project:
   `tools/psxlink.py` and `tools/check_nodata.py` (commit `41c3c74`), CC0.
 - `port/runtime/3ds/ctr.c`: its exception handler adapted from ff9-3ds `port/3ds/platform.c`
   (commit `41c3c74`), GPL-3.0-or-later.
+- `port/sdk/mdec_decode.c` and `mdec_decode.h`: from ff9-3ds `port/psx/mdec_decode.c` and
+  `port/include/mdec_decode.h` (commit `c38de6b`), GPL-2.0-or-later. Their dequantization, clamps and
+  colour conversion are adapted from Mednafen's PSX module (`src/psx/mdec.cpp`, Copyright (C)
+  2011-2016 Mednafen Team).
+- `port/sdk/movie_vlc.c` and `movie_vlc.h`: from ff9-3ds `port/psx/movie_vlc.c` and
+  `port/include/movie_vlc.h` (commit `c38de6b`), GPL-3.0-or-later.
+- `port/sdk/press.c` and `port/runtime/3ds/async.c`: partly adapted from ff9-3ds `port/game/movie.c`
+  and `port/3ds/async.c` (commit `c38de6b`), GPL-3.0-or-later.
+- `port/runtime/3ds/agent.c`: its way of starting the program again through Luma3DS's loader is
+  adapted from ff9-3ds `port/3ds/agent.c` (commit `c38de6b`), GPL-3.0-or-later. The rest, and
+  `port/tools/hwrun.py`, is new and follows the design of that agent and ff9-3ds's `tools/hwrun.py`.
+- `port/tools/render_compare.py`: adapted from ff9-3ds `tools/render_diff.py` (commit `c38de6b`), CC0.
+- `port/runtime/3ds/spu_client.c` and `port/runtime/3ds/audio.c`: adapted from ff9-3ds
+  `port/3ds/spu_client.c`, `port/include/spu7.h` and `port/3ds/audio.c` (commit `c38de6b`),
+  GPL-3.0-or-later.
+- `port/spu/`: from ff9-3ds `port/psx/spu_*.c`, `port/psx/spu_*.h` and `port/include/psx_spu*.h`
+  (commit `c38de6b`), GPL-3.0-or-later. Each file says what was changed.
+- `port/tools/azahar.py`: written new, but the way it runs Azahar (a display of its own, a portable
+  user directory, stopping only its own process) follows ff9-3ds `tools/azahar.sh` (commit
+  `c38de6b`), CC0.
 - `port/tools/ram_diff.py`: adapted from ff9-3ds `tools/ram_diff.py` (commit `41c3c74`), CC0.
 - `port/runtime/load.c` and `port/runtime/host/main.c`: partly adapted from ff9-3ds
   `port/psx/psxrel.c`, `port/psx/mem.c` and `port/pc/platform.c` (commit `41c3c74`),

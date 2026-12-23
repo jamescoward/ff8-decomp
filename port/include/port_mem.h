@@ -42,9 +42,27 @@ void port_file_ptrs(void *p, unsigned int count);
  * NEW GAME for it (port/config/patches.txt). */
 int port_scenario_waiting(void);
 
+/* The effect overlay loaded at 0x801A0000, for the battle, which uses the function's own name for the
+ * memory it loads into (port/config/patches.txt). */
+void *port_func_801A0000(void *) __asm__("func_801A0000");
+
 /* A frame of the scenario's mode is about to start: called at the top of the mode's frame loop
  * (port/config/patches.txt), so the runtime can count the game's frames, which the PS1 and the port
  * reach after different numbers of vblanks (docs/port-plan.md task C8). */
 void port_scenario_frame(void);
+
+/* What a random sequence of the game's own starts from: the fixture's seed= in a scenario that has
+ * one, else value, the game's (port/config/patches.txt). */
+int port_scenario_seed(int value);
+
+/* Whether the battle's stage may show while the battle uses this one of its two display buffers.
+ * It swaps them in every frame it spends loading, and the PS1 and the port spend different
+ * numbers: a fixture's buffer= has the port wait a frame longer when it is on the other one, so
+ * that both show the stage from the same buffer (port/config/patches.txt). */
+int port_scenario_buffer(int buffer);
+
+/* A read of the battle's has ended: sets *done, which the battle waits on, to value. A fixture's reads=
+ * holds it until the frame in which a PS1 has the file (port/config/patches.txt). */
+void port_scenario_read_done(int *done, int value);
 
 #endif

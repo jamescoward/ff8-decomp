@@ -143,6 +143,8 @@ s32 func_800BD06C(struct BattleEffectSlot *slot);
 
 void func_800BD0B4(struct BattleEffectSlot *slot, s16 arg1);
 
+void func_800BD230(void);
+
 void func_800BD260(void);
 
 s32 func_800BD2EC(void);
@@ -182,5 +184,13 @@ s32 func_800BCA3C(struct EffectAttachment *anim, struct EffectAttachment_unk00C 
 
 /** @brief Pose @p arg0 at @p arg2. */
 void func_800BCF6C(struct EffectAttachment *arg0, struct EffectAttachment_unk00C *arg1, s16 arg2);
+
+s32 func_800BD040(struct BattleEffectSlot *a0, s32 a1);
+
+void func_800BD2AC(void);
+
+s32 func_800BD31C(void);
+
+s32 func_800BD334(void);
 
 #endif /* BATTLE_BC_OBJECT11_H */

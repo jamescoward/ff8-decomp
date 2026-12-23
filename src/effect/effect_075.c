@@ -2117,7 +2117,54 @@ void func_801AB21C(void) {
 
 INCLUDE_ASM("asm/ovl/effect_075/nonmatchings/effect_075", func_801AB224);
 
-INCLUDE_ASM("asm/ovl/effect_075/nonmatchings/effect_075", func_801AB334);
+static void func_801AB334(void) {
+    s32 value = D_801D752C->unk4A; // the match needs one local for the flags and, below, for the script offset
+    s32 mask = D_801D7530[1];
+
+    // The match needs the gotos: with these endings written out in the cases, gcc places them elsewhere.
+    switch (D_801D7514->unk4A >> 12) {
+    case 5:
+        if (value & mask) {
+            break;
+        }
+        goto set_unk3E;
+    case 4:
+        if (value & mask) {
+            goto set_unk3E;
+        }
+        break;
+    case 3:
+        if (value & mask) {
+            goto skip;
+        }
+        goto jump;
+    case 2:
+        if (value & mask) {
+            goto jump;
+        }
+        goto skip;
+    case 1:
+        mask = ~mask;
+        value &= mask;
+        D_801D752C->unk4A = value;
+        break;
+    default:
+        value |= mask;
+        D_801D752C->unk4A = value;
+        break;
+    jump:
+        value = D_801D7530[2];
+        D_801D7530 = (s16 *)((u8 *)D_801D7530 + value);
+        return;
+    skip:
+        D_801D7530 += 3;
+        return;
+    set_unk3E:
+        D_801D7514->unk3E = D_801D752C->unkC8;
+        return;
+    }
+    D_801D7530 += 2;
+}
 
 void func_801AB450(void) {
     D_801D752C_Struct *target = func_801A11DC(D_801D7530[1]);

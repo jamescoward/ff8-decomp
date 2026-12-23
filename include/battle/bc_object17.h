@@ -48,6 +48,9 @@ typedef struct {
 
 extern D_80103420_Struct D_80103420[];
 
+// Bits of the halfword at 0x1C of the battle scratchpad view (getScratchAddr(0xE4)).
+#define BATTLE_SCRATCH_UNK1C_FLAG_UNK4 0x4
+
 // Bits of the halfword at 0x1E of the battle scratchpad view (getScratchAddr(0xE4)).
 #define BATTLE_SCRATCH_UNK1E_FLAG_UNK1 0x1
 #define BATTLE_SCRATCH_UNK1E_FLAG_UNK2 0x2
@@ -74,6 +77,8 @@ s32 func_800CFF2C(s32 a0);
 
 s32 func_800CFF7C(s32 a0);
 
+void func_800D0608(void); /* overlay VSync handler (RENDER_BATTLE) */
+
 extern void func_800D0F74(void);
 extern void func_800D0814(s32 arg0, s32 arg1);
 
@@ -83,11 +88,17 @@ void func_800D11D4(s32 a0);
 
 s32 func_800D1344(void);
 
+#define FUNC_800D0760_FLAG_1 0x1
+#define FUNC_800D0760_FLAG_2 0x2
+#define FUNC_800D0760_FLAG_4 0x4
+
 void func_800D0760(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 
 #define FUNC_800D0D54_ARG3_FLAG_4000000 0x4000000
 
 void func_800D0D54(u32 *arg0, s32 arg1, u8 *arg2, u32 arg3);
+
+void func_800D0B24(void);
 
 s32 func_800D0EF8(void);
 
@@ -95,7 +106,11 @@ s32 func_800D121C(s32 a0);
 
 void func_800D13CC(void);
 
+s32 func_800D135C(s32 a0);
+
 void func_800D08E4(s32 arg0);
+
+void func_800D0FB0(void);
 
 void func_800D0904(P_TAG *arg0);
 

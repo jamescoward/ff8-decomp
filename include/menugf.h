@@ -22,21 +22,33 @@
 #define MENUGF_H
 
 #include "common.h"
+#include "ability_list.h"
 
 typedef struct {
-    u8 pad00[0x20];
-    /** 0x20 */ s32 unk20;
-    /** 0x24 */ s32 unk24;
-    /** 0x28 */ u16 unk28;
+    /** 0x00 */ s32 unk00;
+    u8 pad04[0xC];
+    /** 0x10 */ u16 unk10;
+    u8 pad12[0xE];
+    /** 0x20 */ u8 *unk20;
+    /** 0x24 */ u8 *unk24;
+    /** 0x28 */ s16 unk28;
     /** 0x2A */ s16 unk2A;
     /** 0x2C */ s16 unk2C;
     /** 0x2E */ s16 unk2E;
     /** 0x30 */ u8 unk30;
     /** 0x31 */ u8 unk31;
     /** 0x32 */ u8 unk32;
-    u8 pad33;
+    /** 0x33 */ u8 unk33;
     /** 0x34 */ u8 unk34;
-    u8 pad35[0x22];
+    /** 0x35 */ u8 unk35;
+    /** 0x36 */ u8 unk36;
+    /** 0x37 */ u8 unk37;
+    /** 0x38 */ u8 unk38;
+    /** 0x39 */ s8 unk39[2];
+    /** 0x3B */ u8 unk3B[2];
+    /** 0x3D */ u8 unk3D[0x18];
+    /** 0x55 */ u8 unk55;
+    /** 0x56 */ u8 unk56;
     /** 0x57 */ u8 unk57;
 } func_801E6BB8_arg0;
 
@@ -47,6 +59,10 @@ typedef struct {
 /** @brief GF stat lookup table (8 halfwords), read by @ref func_801E58C8. */
 extern s16 D_801E7DD0[];
 
+extern AbilityListEntry D_801E7DD4[];
+
+extern s32 D_801E7E84;
+
 /** @brief Selected-GF index used by the panel renderers. */
 extern u8 D_801E7E88;
 
@@ -55,13 +71,13 @@ extern u8 D_801E7E88;
 /* ======================================================================== */
 
 /** @brief Display a GF stat value from the lookup table at index @p a1. */
-void func_801E58C8(u8 *a0, s32 a1);
+void func_801E58C8(s32 a0, s32 a1);
 
 /** @brief Render a GF name/label pair. */
 void func_801E5988(s32 a0, u8 *a1);
 
 /** @brief Render a GF detail row (menugf's own; see the file note). */
-void *func_801E6B3C(func_801E6BB8_arg0 *a0, void *a1, s32 a2, s32 a3, s32 arg4);
+void *func_801E6B3C(func_801E6BB8_arg0 *a0, void *a1, void *a2, s32 a3, s32 arg4);
 
 /** @brief Render the GF panel body for the selected GF. */
 void * func_801E6C84(void *a0, void *a1);
@@ -79,10 +95,7 @@ void func_801E7CB8(u8 *a0);
 /** @brief GF panel draw entry point (secondary variant). */
 void func_801E7CF4(u8 *a0);
 
-/* Bodies still in assembly; used both as callbacks (cast to s32) and called
- * directly, so their argument lists are declared K&R-style until known. */
-extern void func_801E5A60();
-void *func_801E733C(func_801E6BB8_arg0 *, void *, void *, s32, s32);
+s32 func_801E5A60(func_801E6BB8_arg0 *arg0);
 void *func_801E77B4(func_801E6BB8_arg0 *, void *, void *, s32, s32, s32);
 void *func_801E7988(func_801E6BB8_arg0 *arg0, void *arg1, void *arg2);
 

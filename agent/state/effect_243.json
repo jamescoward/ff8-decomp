@@ -485,6 +485,15 @@
   "status": "matched",
   "updated": "2026-12-23"
  },
+ "asm/ovl/effect_243/nonmatchings/effect_243/func_801A2910": {
+  "attempts": 1,
+  "best_diff": 0,
+  "notes": [
+   "Copies the caller's RECT into the next entry of the 16-entry ring D_801CDE48, passes that copy and the two s16 arguments to func_800BB140 in the battle overlay, then adds one to the ring counter D_801CDE46. Matched by a worker whose run was cut off by a container restart, then moved into the source by the orchestrator. No caller was found in the overlay's asm."
+  ],
+  "status": "matched",
+  "updated": "2026-12-23"
+ },
  "asm/ovl/effect_243/nonmatchings/effect_243/func_801A299C": {
   "attempts": 1,
   "model": "opus",
@@ -1105,11 +1114,14 @@
   "updated": "2026-12-23"
  },
  "asm/ovl/effect_243/nonmatchings/effect_243/func_801A7B94": {
+  "attempts": 1,
+  "best_diff": 4,
   "notes": [
-   "for a person: its jump table jtbl_801AE1A0 is outside its own .rodata; config/ff8.yaml has to give the table to the function's file first"
+   "Stuck two instructions out of order: everything matches except where the word store to D_800E3D78 and the lui before it sit in the default case. The original reads both the word at 0x94 and the halfword at 0x98 before it writes either, with the word in v1 and the address's high half in a0; forms that get the registers get the order wrong, and the other way round. The closest C is in agent/attempts/effect_243_func_801A7B94.c. 57 other overlays have the same function.",
+   "Runs one of eight commands chosen by the top bits of a halfword: starts or stops vibrations, loads a file, or saves or sets the battle camera; then steps the script by four bytes."
   ],
-  "status": "skipped",
-  "updated": "2026-12-20"
+  "status": "stuck",
+  "updated": "2026-12-23"
  },
  "asm/ovl/effect_243/nonmatchings/effect_243/func_801A7DF8": {
   "attempts": 1,
@@ -1283,13 +1295,6 @@
  "asm/ovl/effect_243/nonmatchings/effect_243/func_801A875C": {
   "notes": [
    "for a person: hand-written assembly: splat marks it handwritten and it uses the trapping `add`, which gcc never emits; it needs a hasm subsegment in config/ff8.yaml or a decision on a NON_MATCHING block"
-  ],
-  "status": "skipped",
-  "updated": "2026-12-20"
- },
- "asm/ovl/effect_243/nonmatchings/effect_243/func_801A886C": {
-  "notes": [
-   "for a person: its jump table jtbl_801AE1C0 is outside its own .rodata; config/ff8.yaml has to give the table to the function's file first"
   ],
   "status": "skipped",
   "updated": "2026-12-20"

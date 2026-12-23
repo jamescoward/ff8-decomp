@@ -66,6 +66,17 @@ when `ReadInitPadFlag()` is 0, then calls `InitCARD2` and the three kernel patch
 `McxStartCom` (R11) puts a vblank handler that drives the serial port at the end of the kernel's
 priority 2 interrupt chain, and `McxStopCom` takes the same handler out.
 
+Answered for `func_800981BC` (commit 2c4ce7d): it was the asm-only segment `be_dispatch_post`, right before
+`be_object1`'s code. It is now C in `src/tripletriad/be_object1.c`, whose `initTripleTriad` is its only
+caller. It copies the card game's rule bits and trade rule from `D_80082C90` and picks each player's hand
+layout from two of the bits.
+
+Found for `func_800211B4`, but it needs a person: it already has C, as `giveCharacterMagic` in
+`src/game.c`. That name isn't in `config/symbols.main.txt`, so the field calls the function by its address.
+A person has to approve the name's line there (`giveCharacterMagic = 0x800211B4; // type:func size:0xDC`).
+Then its prototype can go in `include/game.h`, and the two calls in `fe_object6.c` and `fe_object7.c` can use
+the name. Every binary still matched when this was tried.
+
 ## R4. Symbol types
 
 - `g_cardScaleVec` (`0x80098154`) is `type:func` in `config/symbols.tripletriad.txt`, but C
@@ -75,6 +86,9 @@ priority 2 interrupt chain, and `McxStopCom` takes the same handler out.
   replaces the SDK), so it needs to know: is this SDK code or the game's?
 
 Until then: the port gives `preInitStub` the same empty body, in `port/sdk/psyq.c`.
+
+Answered for `g_cardScaleVec` (commit 2c4ce7d): it is a 16-byte constant, and `config/symbols.tripletriad.txt`
+no longer types it as a function. `preInitStub` is still open.
 
 ## R5. Placeholder names that are another binary's function
 
@@ -152,6 +166,15 @@ confirm for each, or say which ones are reached that way.
 One is: `g_introDispCtx` holds the intro's ordering tables, and the links between primitives
 are 24-bit offsets into `psx_ram`, so PSY-Z can't follow a link into the program's data. The
 port now puts it at its PS1 address (`port/config/psx_data.txt`).
+
+Answered: none of the others is reached that way, as far as the extracted binaries show. The search covered
+every file under `original/bin`, for words that hold an address inside one of the objects and for `lui`
+pairs that build one. The objects are the intro's block from `0x800990B8` to `0x800992B4`,
+`g_fieldOpcodeTable` (`0x800C6760` to `0x800C6D88`), and main's `D_80039418`, which the port's report now
+lists as well. Only the intro, the field and main build these addresses, each for its own object. The debug
+menu and the battle use a few of the same addresses, but for their own data: they load into the same slot,
+so they are never in memory together with the intro or the field. The search didn't cover the disc's data
+files, which aren't extracted.
 
 ## R10. Code addresses in data that aren't a function's start
 
@@ -256,7 +279,10 @@ Task C8's RAM comparison found one more kind: `func_800A1CFC` (`src/field/fe_obj
 passes `func_800A736C` and `func_800A7224` its locals `v38` and `v30`, three halfwords each, and
 both copy four (`RenderSlotVec4`). The fourth is the padding after the local on the stack, which
 lands in each model's `unk1E` and the copies made from it. It was 0 on the PS1 in the run
-compared; the port copies whatever its own stack holds.
+compared; the port copies whatever its own stack holds. The world map does it twice:
+`func_8009C1A4` (`src/world/we_object1.c`) copies a `VECTOR` whose `pad` nothing set into
+`D_800C9748`, and `func_800B881C` (`src/world/we_object7.c`) copies a struct whose last byte
+nothing set into `D_800DC9B8` and `D_800DCAC8`.
 
 `func_800BD658` takes no arguments, so its callers can't pass the missing value either. The
 baseline lists it once for each file that calls it: `bc_object11.c` and `bc_object12.c`
@@ -279,6 +305,8 @@ arguments are leftover registers. Passing a value changes the output:
 - `sndCmd21(D_801EC2F8)` in `src/menu/menusav/menusav.c` passes one of two.
 - `PrintDebugText` in `src/debug/debug.c` and `src/debug/debug_menu.c` is called with the text
   only; it hands three more arguments to `sprintf`, which these formats don't use.
+- `func_800AB9B4` (`src/battle/bc_object6.c`) calls `func_800AA034` with four of its five. The fifth
+  is never used, and the guarded C passes 0.
 
 Until then: the port's callers pass whatever is on their stack or in their registers. A patch in
 `port/config/patches.txt` that passes 0 would make them defined.
@@ -393,7 +421,17 @@ own code and the battle fixture crashed in the LZS unpacker under its first disc
 The port needs a data name for the stage's load address that these two sites use, so a native
 build can tell the address from the code that runs there.
 
-Until then: `port/config/patches.txt` gives both sites `PSX_ADDR(0x8013E000)`.
+The battle does the same with the effects' load addresses. `include/battle/bc_object10.h` declares
+`func_801A0000` as a data buffer, and most of `bc_object10.c` reads the monsters' files from it.
+`bc_object11.c` calls the same name as the loaded effect's entry (`FUNC_801A0000_ENTRY`), and passes
+it, `func_801B0000` and `func_80190000` as addresses to load to or copy to.
+
+Not solved yet: an effect linked at `0x80190000` is read to `0x801A0000`, and `func_800B3574` then
+copies it to where it runs (`bc_object11.c`, two sites). The port relocates an overlay when it lands
+at its load address, so it never sees that one arrive. No fixture reaches it.
+
+Until then: `port/config/patches.txt` gives these sites `PSX_ADDR(0x8013E000)`,
+`PSX_ADDR(0x80190000)`, `PSX_ADDR(0x801A0000)` and `PSX_ADDR(0x801B0000)`.
 
 ## R25. Handwritten functions on the port's path
 
@@ -418,6 +456,11 @@ copy how it does it:
 Handwritten functions off the port's path stay away from workers.
 
 Until then: a person or a one-off session writes them, as for R2.
+
+`func_800B3534` (`src/battle/bc_object9.c`) can't be written in C at all: it clears memory from its
+argument up to the stack pointer. The battle calls it on `0x801A0000` before it loads an effect
+there. The port replaces it (`port/config/overrides.txt`, `port/runtime/kernel.c`) and clears up to
+where the PS1's stack starts.
 
 ## R26. `func_800DCC08` leaves RGBC different
 
@@ -485,3 +528,125 @@ can't find a real one. Two ways out, both for the owner of the nightly check to 
 battle's frames from when the stage shows (`mark: func_800BAEE8`, `frames: [25, 1025]`), and
 for the RAM check either compare the two halves of each double buffer crosswise or list
 `D_80106000`, `D_800F1BE8` and `D_800F606C` under `ignore`.
+
+## R28. Primitives in arrays the C defines
+
+`src/world/we_object4.c` defines the world map's strip primitives as `static` arrays (`D_800D3510`
+to `D_800D42D0`). The port puts what the C defines in its own data (R9), but primitives are linked
+by 24-bit offsets into `psx_ram`, so no link could reach these: the links between them, and from
+the ordering table to them, pointed at unrelated memory. Task C8's comparison of the world map
+showed the PS1 building 1,600 bytes of primitives that the port's `psx_ram` didn't have.
+`gen_link.py`'s report doesn't list them, since it only knows the global objects.
+
+The port needs any array of primitives, ordering tables or draw environments to be declared
+`extern` and named in the symbols file, or a macro in place of `static` that the port can
+redefine.
+
+Until then: `port/config/patches.txt` turns each `static` into `extern`. `port/config/psx_data.txt`
+can't move a static, since the compiler reaches it through its section.
+
+## R29. The battle stages' own code
+
+Each battle stage (`battle/stage/a0stg000.x` to `a0stg162.x`) is an overlay that loads at
+`0x8013E000`, with code at its start and its model and textures after that. The battle calls it
+at `func_8013E000` (R3, R24): with 0 and 1 while it loads, 2 to get the stage's object, and 3
+from `bc_object12.c`. No stage was in `config/ff8.yaml`, so none had C, and the port stops there:
+`port/scenarios/battle.txt`, which uses stage 6, says `the game called func_8013E000, which has
+no C yet`. With `--continue-missing` the battle runs on without a stage and never shows a frame.
+`agent/traces/host_battle.txt` doesn't show it, because `host_trace.py` leaves out a name that is
+in no binary, so the trace has looked finished.
+
+The code is small and mostly the same: 1,420 bytes in stage 6, in a handful of functions. With the
+addresses masked out, the 163 stages have 15 versions of it, and two versions cover 139 of them.
+
+The port needs the stages split as overlays, with C for their code, stage 6 first.
+
+Answered in part: stage 6 is split as `stage_006`, and its six functions have C (two of them
+NON_MATCHING). The port loads it into a slot of its own. The other 162 stages aren't split.
+
+Until then: only a battle that uses stage 6 runs.
+
+## R30. Functions that end without returning their value
+
+Some matched C functions are declared to return a value and end without a `return`. On the PS1
+the caller still gets whatever the last call left in `$v0`, so the C matches. Another compiler
+leaves nothing useful there: the field's menu crashed on its first frame because
+`func_801F6358` (`src/menu/menumain/menumain2b.c`) lost the display list pointer that its last
+call returns. That one is fixed and still matches. `gcc -Wreturn-type` finds 36 more in the main,
+field, world, battle and menu sources (the effect overlays weren't looked at):
+
+- `src/battle/`: `func_8009B270`, `func_8009B390` (`bc_object1`), `func_8009BB98` (`bc_object2`),
+  `func_800A7080`, `func_800A774C`, `func_800A8B7C`, `func_800A9370` (`bc_object4`),
+  `func_800AA71C`, `func_800AA768`, `func_800AA840`, `func_800AA88C`, `func_800AA980`,
+  `func_800AA9C8`, `func_800AAA10` (`bc_object5`), `func_800AE6F8` (`bc_object6`),
+  `func_800B00E8` (`bc_object8`), `func_800B0F9C`, `func_800B1050` (`bc_object9`),
+  `func_800BB084`, `func_800BEFD0` (`bc_object11`), `func_800BF0E8`,
+  `func_800C07B4` (`bc_object12`), `func_800C372C` (`bc_object13`).
+- `src/world/`: `func_8009AEE4`, `func_8009B358` (`we_object1`), `func_800AC0A0` (`we_object5`),
+  `func_800BB150` (`we_object9`), `func_800BD998`, `func_800BDEF4`, `func_800BE7FC`,
+  `func_800BEED4` (`we_object10`).
+- `src/field/`: `func_800A9434` (`fe_object1b`).
+- `src/menu/`: `func_801F0994` (`menumain2`), `func_801E688C` (`menutips`).
+- `src/ui/`: `setDialogBrightness`, `getDialogChoice` (`dialog`).
+
+Each needs `return` in front of the call or value it leaves in `$v0`, or a `void` return type if no
+caller reads one.
+
+`func_800BD434` was another lost `return`, and stopped every action in the battle. It matches with it.
+
+In these the caller reads the value, and on the PS1 it is always the same:
+
+| Function | Path | Value |
+|---|---|---|
+| `func_8009B390` (`src/battle/bc_object1.c`) | no free entry | 0 |
+| `func_800AE6F8` (`src/battle/bc_object6.c`) | no party member has the flag | 0 |
+| `func_800A7080` (`src/battle/bc_object4.c`) | an argument above 255 | 0 |
+| `func_800A774C` (`src/battle/bc_object4.c`) | an argument of 0 | 1, from its one caller |
+| `func_800BD998` (`src/world/we_object10.c`) | any other map id | 0x31 |
+
+In the rest, the path is one no caller has been seen to take (a `switch` with no `default`), or
+nothing reads the value.
+
+Until then: `port/config/patches.txt` adds these five values.
+
+## R31. A division by zero the PS1 allows
+
+`func_800D1A20` (`src/battle/bc_object17.c`) works out the width of each ATB gauge as
+`currentAtb * 48 / maxAtb`, and `maxAtb` is still 0 in the battle's first frames. The PS1's `div`
+doesn't trap: it leaves -1, or 1 when the number divided is negative. A native division stops the
+program on x86 and gives 0 on ARM.
+
+The same happens in the field: `func_800A39D8` (particles, `fe_object1_2b.c`), `opHandler_MACCEL`
+(`fe_object7.c`) and `func_800A0EB8` (`fe_object1.c`) divide by zero in six of disc 1's fields.
+
+Answered in the port: its runtime gives every division the PS1's result, so the C needs no macro
+(`port/runtime/host/divide.c` handles x86's signal, `port/runtime/3ds/divide.c` stands in for libgcc's
+division by zero).
+
+## R32. Loops that wait for an interrupt
+
+These loops do nothing until the vblank handler changes the variable they test:
+
+| Loop | Waits for |
+|---|---|
+| `src/battle/bc_object1.c` | `g_renderMode` to be `RENDER_IDLE` |
+| `src/field/fe_object1.c`, two loops | `g_fadeMode` to be 0, `g_renderMode` to leave `RENDER_BATTLE_RESULTS` |
+| `src/world/we_object0.c` | `g_renderMode` to leave `RENDER_BATTLE_RESULTS` |
+| `src/debug/debug.c` | `g_renderMode` to be 0 |
+| `func_800D0714` (`src/battle/bc_object17.c`) | `func_800CF3FC` to return `NULL` |
+
+The port has no interrupts: the handler runs from `VSync()`, so none of them would end.
+
+The port needs a macro in such a loop's body that is empty for the PS1 and waits in the port.
+
+Until then: `port/config/patches.txt` puts `VSync(0)` in each. A new loop like these shows as a
+program that hangs.
+
+## R33. `VectorNormal`'s return value
+
+`include/psxsdk/libgte.h` declares `VectorNormal` as returning `s32`, and `src/battle/bc_object15.c`
+uses it: the original leaves the squared length of the vector in `$v0`. PSY-Z's returns nothing, so
+in the port the result was whatever the register held, and `D_800F02F0` came out wrong. PSY-Z needs
+to return it too.
+
+Until then: the port calls its own `port_VectorNormal` (`port/sdk/psyq.c`).

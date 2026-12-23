@@ -14,10 +14,12 @@
 #include "render.h"
 #include "gamestate.h"
 #include "kernel.h"
+#include "ui/display.h"
 #include "ui/icon.h"
 #include "ui/font.h"
 #include "game.h"
 #include "ui/text.h"
+#include "ui/window.h"
 #include "battle_results/number.h"
 #include "psxsdk/libetc.h"
 
@@ -41,37 +43,19 @@
 #define FUNC_801E6EA0_VALUE_X 54
 #define FUNC_801E6EA0_VALUE_Y 4
 #define FUNC_801E6EA0_PERCENT_X 24
+#define FUNC_801E7690_FINISHER_COUNT 4
+#define FUNC_801E7D04_ROW_COUNT 10
+#define FUNC_801E7D04_BUTTON_COUNT 5
+#define FUNC_801E81B8_LINE_COLOR 0x402C2CFF // LINE_F2 code and colour in one word
+#define FUNC_801E81B8_ROW_COUNT 8
 #define SELPHIE_LIMIT_COUNT 6
-
-typedef struct {
-    /** 0x00 */ s32 unk00;
-    /** 0x04 */ u8 pad04[0xC];
-    /** 0x10 */ u16 unk10;
-    /** 0x12 */ u8 pad12[0xE];
-    /** 0x20 */ MenuParentCtx *unk20;
-    /** 0x24 */ u8 *unk24;
-    /** 0x28 */ u8 pad28[2];
-    /** 0x2A */ u16 unk2A;
-    /** 0x2C */ s16 unk2C;
-    /** 0x2E */ u16 unk2E[4];
-    /** 0x36 */ u8 unk36;
-    /** 0x37 */ u8 unk37;
-    /** 0x38 */ u8 pad38;
-    /** 0x39 */ u8 unk39;
-    /** 0x3A */ s8 unk3A;
-    /** 0x3B */ s8 unk3B;
-    /** 0x3C */ s8 unk3C;
-    /** 0x3D */ u8 pad3D[4];
-    /** 0x41 */ u8 unk41[8];
-} func_801E6254_arg0;
 
 static void *func_801E750C(void *arg0, void *arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5);
 // Only this file calls this. Declared static, it would warn as used but never defined.
 void func_801E5928(s32 arg0);
 static void func_801E5D28(func_801E6254_arg0 *arg0, s32 arg1, s32 arg2, s32 arg3);
 s32 func_801E62A8(func_801E6254_arg0 *arg0);
-// Only this file calls this. Declared static, it would warn as used but never defined.
-void *func_801E8CE4(u8 *arg0, void *arg1, void *arg2);
+static void *func_801E8CE4(func_801E6254_arg0 *arg0, void *arg1, void *arg2);
 // Lives in the overlay loaded at 0x801E2800 under this one, which isn't in this overlay's symbol
 // chain, so no header this file includes declares it.
 void func_801E2ABC(MenuParentCtx *arg0);
@@ -79,12 +63,12 @@ static void func_801E61B0(func_801E6254_arg0 *arg0, s32 arg1, s32 arg2);
 static void func_801E6254(func_801E6254_arg0 *arg0);
 static void *func_801E68A4(void *arg0, void *arg1, s32 arg2, s32 arg3, u8 *arg4);
 static void *func_801E811C(void *arg0, void *arg1, s32 arg2, s32 arg3);
-// Only this file uses this, but the pointer table in the rodata still in asm needs a global symbol to link.
+// Only this file uses these two, but the pointer table in the rodata still in asm needs global symbols to link.
+void *func_801E81B8(func_801E6254_arg0 *arg0, void *arg1, LINE_F2 *arg2, s32 arg3, s32 arg4, s32 arg5);
 void *func_801E8598(s32 arg0, void *arg1, void *arg2, s32 arg3, s32 arg4, s32 arg5);
-// Only this file calls this. Declared static, it would warn as used but never defined.
-void *func_801E69E4(func_801E6254_arg0 *arg0, void *arg1, void *arg2, s32 arg3, s32 arg4, s32 arg5);
+static void *func_801E69E4(func_801E6254_arg0 *arg0, void *arg1, void *arg2, s32 arg3, s32 arg4, s32 arg5);
 static void *func_801E6B84(func_801E6254_arg0 *arg0, void *arg1, void *arg2, s32 arg3, s32 arg4, s32 arg5);
-static void *func_801E8A08(void *arg0, void *arg1, s32 arg2, s32 arg3, u8 *arg4);
+static void *func_801E8A08(void *arg0, void *arg1, s32 arg2, s32 arg3, BattleCharData *arg4);
 
 typedef struct {
     /** 0x00 */ u16 unk0;
@@ -132,7 +116,7 @@ s32 func_801E5800(s32 a0) {
  * @param index Status entry index.
  * @return Type byte.
  */
-u8 func_801E582C(s32 index) {
+s32 func_801E582C(s32 index) {
     MenustsStatusEntry *entry = D_801E9964;
     entry += index;
     return entry->type;
@@ -588,7 +572,7 @@ static void *func_801E68A4(void *arg0, void *arg1, s32 arg2, s32 arg3, u8 *arg4)
  * @param a2 X position
  * @param a3 Y position
  */
-void * func_801E6994(s32 a0, s32 a1, s16 a2, s16 a3) {
+void * func_801E6994(void *a0, void *a1, s16 a2, s16 a3) {
 
     s32 cfg = (s32)&g_menuDisplayCfg;
 
@@ -601,7 +585,33 @@ void * func_801E6994(s32 a0, s32 a1, s16 a2, s16 a3) {
     return DrawMenuWindow(a0, a1, ONE, g_menuTint[MENU_TINT_NORMAL]);
 }
 
-INCLUDE_ASM("asm/ovl/menusts/nonmatchings/menusts", func_801E69E4);
+static void *func_801E69E4(func_801E6254_arg0 *arg0, void *arg1, void *arg2, s32 arg3, s32 arg4, s32 arg5) {
+    GfSaveData *gf = &g_gameState.gfs[arg5];
+    CharacterData *character;
+    s32 color;
+    u8 *name;
+    s32 x; // passing arg3 and arg4 directly instead of x and y does not match
+    s32 y;
+
+    if (!(gf->exists & GF_EXISTS)) {
+        return arg2;
+    }
+    character = &g_gameState.chars[arg0->unk36];
+    color = func_801F3FB4(func_801F2240(arg5));
+    arg3 += arg5 / 8 * 160;
+    arg4 += arg5 % 8 * 13;
+    name = getMagicNamePtr(arg5 + 64);
+    x = arg3;
+    y = arg4;
+    arg2 = func_801F0FEC(arg1, arg2, x, y, name, color);
+    if ((character->junctedGfs >> arg5) & 1) {
+        x -= 10;
+        arg2 = drawIcon(arg1, arg2, ICON_JUNCTION_MARK, x, y, g_menuTint[MENU_TINT_NORMAL]);
+    }
+    x = arg3 + 101;
+    y = arg4 + 3;
+    return func_801F4EA8(arg1, arg2, x, y, character->gfCompatibility[arg5]);
+}
 
 static void *func_801E6B84(func_801E6254_arg0 *arg0, void *arg1, void *arg2, s32 arg3, s32 arg4, s32 arg5) {
     MenuDisplayConfig *cfg = &g_menuDisplayCfg;
@@ -795,7 +805,7 @@ s32 func_801E7278(BattleCharData *cd) {
  * @param mode        Render mode passed to DrawMenuWindow.
  * @return Updated OT pointer.
  */
-s32 func_801E72D8(s32 displayList, s32 ot, s32 x, s32 y, s32 mode) {
+void *func_801E72D8(void *displayList, void *ot, s32 x, s32 y, s32 mode) {
     u8 strBuf[16];
     StatusEntry *entry = D_801E95CC;
     s32 i = 0;
@@ -900,11 +910,259 @@ s32 func_801E7644(s32 a0, s32 a1, u8 *a2) {
     return a0 + (a1 - rendered) / 2;
 }
 
-INCLUDE_ASM("asm/ovl/menusts/nonmatchings/menusts", func_801E7690);
+void *func_801E7690(func_801E6254_arg0 *arg0, void *arg1, void *arg2, s32 arg3, s32 arg4, s32 arg5) {
+    RECT rect;
+    MenuDisplayConfig *cfg = &g_menuDisplayCfg;
+    s32 color = DIALOG_COLOR_WHITE;
+    s32 finishers;
+    s32 tint;
+    s32 x;
+    s32 y;
+    s32 i;
+    s32 n;
+    s32 offsetX;
+    s32 offsetY;
+    u8 *text;
 
-INCLUDE_ASM("asm/ovl/menusts/nonmatchings/menusts", func_801E7B20);
+    arg3 += 24;
+    arg4 += 121;
+    // n holds the weapon id first and i the seal check: separate variables get other registers and break the match.
+    n = g_gameState.chars[arg0->unk36].weaponId;
+    tint = g_menuTint[MENU_TINT_NORMAL];
+    finishers = g_kernel.weapons[n].renzokukenFinishers;
+    n = 0;
+    i = func_801F79F8(SEALED_LIMIT_BREAK);
+    if (i != 0) {
+        color = DIALOG_COLOR_GRAY;
+    }
+    for (i = 0; i < FUNC_801E7690_FINISHER_COUNT; i++) {
+        if ((finishers >> i) & 1) {
+            offsetX = (n % 2) * 160 + 24;
+            offsetY = (n / 2) * 16 + 43;
+            x = arg3 + offsetX;
+            y = arg4 + offsetY;
+            arg2 = func_801F0FEC(arg1, arg2, x, y, getRenzokukenFinisherName(i), color);
+            n++;
+        }
+    }
+    color = DIALOG_COLOR_WHITE;
+    arg2 = drawIcon(arg1, arg2, ICON_SPECIAL, arg3, arg4 + 34, tint);
+    x = arg3 + 24;
+    y = arg4 + 4;
+    arg2 = func_801F0FEC(arg1, arg2, x, y, func_801E58D0(8), color);
+    text = func_801E58D0(10);
+    x = func_801E7644(arg3 + 192, 72, text);
+    color = DIALOG_COLOR_GRAY;
+    if (g_gameState.mainData.fieldD20 & FIELD_D20_FLAG_1) {
+        color = DIALOG_COLOR_WHITE;
+    }
+    arg2 = func_801F0FEC(arg1, arg2, x, y, text, color);
+    x = func_801E7644(arg3 + 264, 72, text);
+    color = color == DIALOG_COLOR_WHITE ? DIALOG_COLOR_GRAY : DIALOG_COLOR_WHITE;
+    arg2 = func_801F0FEC(arg1, arg2, x, y, func_801E58D0(11), color);
+    color = DIALOG_COLOR_WHITE;
+    if (g_gameState.mainData.fieldD20 & FIELD_D20_FLAG_1) {
+        color = DIALOG_COLOR_UNK0;
+    }
+    x = arg3 + 24;
+    y = arg4 + 21;
+    arg2 = func_801F0FEC(arg1, arg2, x, y, func_801E58D0(15), color);
+    text = func_801E58D0(10);
+    x = func_801E7644(arg3 + 192, 72, text);
+    if (color != DIALOG_COLOR_UNK0) {
+        color = DIALOG_COLOR_GRAY;
+        if (!(g_gameState.mainData.fieldD20 & FIELD_D20_FLAG_8000)) {
+            color = DIALOG_COLOR_WHITE;
+        }
+    }
+    arg2 = func_801F0FEC(arg1, arg2, x, y, text, color);
+    x = func_801E7644(arg3 + 264, 72, text);
+    if (color != DIALOG_COLOR_UNK0) {
+        color = color == DIALOG_COLOR_WHITE ? DIALOG_COLOR_GRAY : DIALOG_COLOR_WHITE;
+    }
+    arg2 = func_801F0FEC(arg1, arg2, x, y, func_801E58D0(11), color);
+    rect.x = arg3;
+    rect.y = arg4;
+    rect.w = 192;
+    rect.h = 18;
+    arg2 = func_8002B898(arg1, arg2, &rect, tint);
+    rect.x = arg3 + 192;
+    rect.w = 72;
+    arg2 = func_8002B898(arg1, arg2, &rect, tint);
+    rect.x = arg3 + 264;
+    rect.w = 72;
+    arg2 = func_8002B898(arg1, arg2, &rect, tint);
+    rect.x = arg3;
+    rect.y = arg4 + 17;
+    rect.w = 192;
+    rect.h = 18;
+    arg2 = func_8002B898(arg1, arg2, &rect, tint);
+    rect.x = arg3 + 192;
+    rect.w = 72;
+    arg2 = func_8002B898(arg1, arg2, &rect, tint);
+    rect.x = arg3 + 264;
+    rect.w = 72;
+    arg2 = func_8002B898(arg1, arg2, &rect, tint);
+    rect.x = arg3;
+    rect.y = arg4 + 34;
+    rect.w = 336;
+    rect.h = 78;
+    arg2 = func_8002B898(arg1, arg2, &rect, tint);
+    cfg->iconType = ICON_NONE;
+    cfg->iconSubType = 0;
+    cfg->windowBackgroundRect.x = arg3;
+    cfg->windowBackgroundRect.y = arg4;
+    cfg->windowBackgroundRect.w = 336;
+    cfg->windowBackgroundRect.h = 95;
+    return arg2;
+}
 
-INCLUDE_ASM("asm/ovl/menusts/nonmatchings/menusts", func_801E7D04);
+void *func_801E7B20(func_801E6254_arg0 *arg0, void *arg1, void *arg2, s32 arg3, s32 arg4, s32 arg5) {
+    MenuDisplayConfig *cfg;
+    s32 limits;
+    s32 color;
+    s32 x;
+    s32 y;
+    s32 i;
+    s32 mask;
+    s32 rowY;
+    s32 icon;
+
+    color = DIALOG_COLOR_WHITE;
+    limits = g_gameState.mainData.limitBreaks.irvineLimits;
+    arg3 += 24;
+    arg4 += 96;
+    if (func_801F79F8(SEALED_LIMIT_BREAK) != 0) {
+        color = DIALOG_COLOR_GRAY;
+    }
+    for (i = 0, rowY = 0; i < SHOT_COUNT; i++) {
+        // Setting cfg before the loop doesn't match.
+        cfg = &g_menuDisplayCfg;
+        // Testing 1 << i without the variable doesn't match.
+        mask = 1 << i;
+        if (limits & mask) {
+            x = arg3 + 25;
+            // Adding rowY in the same expression doesn't match.
+            y = arg4 + 8;
+            y += rowY;
+            arg2 = func_801F0FEC(arg1, arg2, x, y, getShotName(i), color);
+            x = arg3 + 172;
+            // icon holds the table index first: a separate variable doesn't match.
+            icon = D_801E9648[(i + D_801EA28C) * 4];
+            icon = D_801F7F98[icon];
+            arg2 = drawIcon(arg1, arg2, icon + 223, x, y - 2, g_menuTint[MENU_TINT_NORMAL]);
+            x += 14;
+            rowY += 13;
+            arg2 = func_801F0FEC(arg1, arg2, x, y, getItemName(i + D_801EA28C), color);
+            x = arg3 + 321;
+            // x also holds the packed position: a separate variable doesn't match.
+            x = (y << 16) | (x & 0xFFFF);
+            arg2 = drawNumberMenuTint(arg1, arg2, x, D_801EA284[i], color);
+        }
+    }
+    cfg->iconType = ICON_SPECIAL;
+    cfg->iconSubType = 0;
+    cfg->windowBackgroundRect.x = arg3;
+    cfg->windowBackgroundRect.y = arg4;
+    cfg->windowBackgroundRect.w = 336;
+    cfg->windowBackgroundRect.h = 120;
+    return arg2;
+}
+
+void *func_801E7D04(s32 arg0, void *arg1, void *arg2, s32 arg3, s32 arg4, s32 arg5) {
+    RECT rect;
+    MenuDisplayConfig *cfg = &g_menuDisplayCfg;
+    s32 color = DIALOG_COLOR_WHITE;
+    s32 tint = g_menuTint[MENU_TINT_NORMAL];
+    s32 known = g_gameState.mainData.limitBreaks.zellLimits;
+    s32 rowY;
+    s32 x;
+    s32 y;
+    s32 i;
+    s32 j;
+    s32 first;
+    s32 second;
+    s32 button;
+    s32 bits;
+    s32 mask;
+    u16 *buttons;
+    u8 *text;
+
+    arg3 += 24;
+    arg4 += 56;
+    if (func_801F79F8(SEALED_LIMIT_BREAK) != 0) {
+        color = DIALOG_COLOR_GRAY;
+    }
+    for (i = 0, rowY = 26; i < FUNC_801E7D04_ROW_COUNT; i++) {
+        // Testing 1 << i without the variable compiles to a shift of the flags and doesn't match.
+        mask = 1 << i;
+        if (known & mask) {
+            x = arg3 + 25;
+            y = arg4 + rowY;
+            arg2 = func_801F0FEC(arg1, arg2, x, y, getDuelName(i), color);
+            buttons = g_kernel.duel[i].buttons;
+            x = arg3 + 148;
+            for (j = 0; j < FUNC_801E7D04_BUTTON_COUNT; j++) {
+                button = *buttons++;
+                if (button == DUEL_BUTTON_UNK_FFFF) {
+                    break;
+                }
+                if (button & DUEL_BUTTON_FLAG_800) {
+                    bits = button & 0xF0FF;
+                    first = findNthSetBit(bits, 0);
+                    second = findNthSetBit(bits, 1);
+                    arg2 = drawIcon(arg1, arg2, first + ICON_BUTTON_L2, x - 8, y, tint);
+                    arg2 = drawIcon(arg1, arg2, second + ICON_BUTTON_L2, x + 8, y, tint);
+                } else {
+                    arg2 = drawIcon(arg1, arg2, findNthSetBit(button & 0xF0FF, 0) + ICON_BUTTON_L2, x, y, tint);
+                }
+                if (j > 0) {
+                    arg2 = drawIcon(arg1, arg2, ICON_DOT, x - 16, y, tint);
+                }
+                x += 40;
+            }
+            rowY += 13;
+        }
+    }
+    color = DIALOG_COLOR_WHITE;
+    arg2 = drawIcon(arg1, arg2, ICON_SPECIAL, arg3, arg4 + 17, tint);
+    rect.x = arg3;
+    rect.y = arg4;
+    rect.w = 192;
+    rect.h = 18;
+    arg2 = func_8002B898(arg1, arg2, &rect, tint);
+    rect.x = arg3 + 192;
+    rect.w = 70;
+    arg2 = func_8002B898(arg1, arg2, &rect, tint);
+    rect.x = arg3 + 262;
+    rect.w = 74;
+    arg2 = func_8002B898(arg1, arg2, &rect, tint);
+    rect.x = arg3;
+    rect.y = arg4 + 17;
+    rect.w = 336;
+    rect.h = 143;
+    arg2 = func_8002B898(arg1, arg2, &rect, tint);
+    x = arg3 + 24;
+    y = arg4 + 4;
+    arg2 = func_801F0FEC(arg1, arg2, x, y, func_801E58D0(9), color);
+    text = func_801E58D0(10);
+    x = func_801E7644(arg3 + 192, 70, text);
+    color = DIALOG_COLOR_GRAY;
+    if (g_gameState.mainData.fieldD20 & FIELD_D20_FLAG_2) {
+        color = DIALOG_COLOR_WHITE;
+    }
+    arg2 = func_801F0FEC(arg1, arg2, x, y, text, color);
+    color = color == DIALOG_COLOR_WHITE ? DIALOG_COLOR_GRAY : DIALOG_COLOR_WHITE;
+    x = func_801E7644(arg3 + 262, 74, text);
+    arg2 = func_801F0FEC(arg1, arg2, x, y, func_801E58D0(11), color);
+    cfg->iconType = ICON_NONE;
+    cfg->iconSubType = 0;
+    cfg->windowBackgroundRect.x = arg3;
+    cfg->windowBackgroundRect.y = arg4;
+    cfg->windowBackgroundRect.w = 336;
+    cfg->windowBackgroundRect.h = 160;
+    return arg2;
+}
 
 static void *func_801E811C(void *arg0, void *arg1, s32 arg2, s32 arg3) {
     MenuDisplayConfig *cfg = &g_menuDisplayCfg;
@@ -926,7 +1184,104 @@ static void *func_801E811C(void *arg0, void *arg1, s32 arg2, s32 arg3) {
     return result;
 }
 
-INCLUDE_ASM("asm/ovl/menusts/nonmatchings/menusts", func_801E81B8);
+void *func_801E81B8(func_801E6254_arg0 *arg0, void *arg1, LINE_F2 *arg2, s32 arg3, s32 arg4, s32 arg5) {
+    u8 buf[128];
+    MenuDisplayConfig *cfg;
+    s32 tint;
+    s32 known;
+    s32 completed;
+    s32 color;
+    s32 x;
+    s32 y;
+    s32 i;
+    s32 drawn;
+    s32 total;
+    s32 width;
+    u8 *text;
+    s32 available;
+    s32 mask;
+    s32 doneMask;
+    s32 lastPixel;
+
+    if (D_801E9EE4.persistentStatus & STATUS_UNK80) {
+        return func_801E811C(arg1, arg2, arg3, arg4);
+    }
+    cfg = &g_menuDisplayCfg;
+    arg3 += 24;
+    arg4 += 97;
+    color = DIALOG_COLOR_WHITE;
+    tint = g_menuTint[MENU_TINT_NORMAL];
+    x = arg3 + 16;
+    y = arg4 + 12;
+    arg2 = DrawPortraitNormalTint(arg1, arg2, 15, x, y);
+    text = g_gameState.angeloName; // passing this directly doesn't match
+    arg2 = func_801F0FEC(arg1, arg2, x, arg4 + 66, text, color);
+    drawn = 0;
+    known = g_gameState.mainData.limitBreaks.angeloKnown;
+    completed = g_gameState.mainData.limitBreaks.angeloCompleted;
+    for (i = 0; i < FUNC_801E81B8_ROW_COUNT; i++) {
+        available = known | completed;
+        mask = 1 << i;
+        if (available & mask) {
+            color = DIALOG_COLOR_GRAY;
+            if (completed & mask) {
+                color = DIALOG_COLOR_WHITE;
+            }
+            if (func_801F79F8(SEALED_LIMIT_BREAK) != 0) {
+                color = DIALOG_COLOR_GRAY;
+            }
+            if (g_gameState.mainData.partyLockFlag & PARTY_LOCK_FLAG_10) {
+                color = DIALOG_COLOR_UNK0;
+            }
+            x = arg3 + 112;
+            y = arg4 + 9 + drawn * 13;
+            text = func_801E5848(i);
+            decodeMessage(text, buf, -1);
+            arg2 = func_801F0FEC(arg1, arg2, x, y, buf, color);
+            if (i == arg0->unk3A) {
+                arg2 = drawIcon(arg1, arg2, ICON_BIG_ARROW_RIGHT, arg3 + 100, y - 1, g_menuTint[MENU_TINT_NORMAL]);
+            }
+            y = arg4 + 15 + drawn * 13;
+            x = arg3 + 262;
+            width = g_gameState.mainData.limitBreaks.angeloPoints[i];
+            total = func_801E582C(i);
+            width = total - width;
+            width = width * 64 / total;
+            if (g_gameState.mainData.limitBreaks.angeloPoints[i] != 0) {
+                width = CLAMP(width, 0, 63);
+            } else {
+                width = CLAMP(width, 0, 64);
+            }
+            // Testing 1 << i without the variable compiles to a shift of the flags and doesn't match.
+            doneMask = 1 << i;
+            if (completed & doneMask) {
+                width = 64;
+            }
+            if (width != 0) {
+                lastPixel = width - 1; // x + width - 1 adds in another order and doesn't match
+                setLineF2(arg2);
+                *(u32 *)&arg2->r0 = FUNC_801E81B8_LINE_COLOR;
+                setXY2(arg2, x, y, x + lastPixel, y);
+                addPrimFast(arg1, arg2);
+                arg2++;
+                setLineF2(arg2);
+                *(u32 *)&arg2->r0 = FUNC_801E81B8_LINE_COLOR;
+                setXY2(arg2, x, y + 1, x + lastPixel, y + 1);
+                addPrimFast(arg1, arg2);
+                arg2++;
+            }
+            arg2 = func_801F4D70(arg1, arg2, arg3 + 254, arg4 + 13 + drawn * 13, 64, tint);
+            drawn++;
+        }
+    }
+    cfg->iconType = ICON_SPECIAL;
+    cfg->windowBackgroundRect.w = 336;
+    cfg->iconSubType = 0;
+    cfg->windowBackgroundRect.x = arg3;
+    cfg->windowBackgroundRect.y = arg4;
+    cfg->windowBackgroundRect.h = 119;
+    return arg2;
+}
 
 void *func_801E8598(s32 arg0, void *arg1, void *arg2, s32 arg3, s32 arg4, s32 arg5) {
     MenuDisplayConfig *cfg = &g_menuDisplayCfg;
@@ -1077,13 +1432,13 @@ void func_801E8950(s32 a0, void *a1, void *a2, s32 a3, s32 arg5, s32 arg6) {
  * @param stackArg1 Passed as a3 to table function, then as stack arg to DrawMenuWindow
  * @param stackArg2 Passed as stack arg to table function, then as a2 to DrawMenuWindow
  */
-void * func_801E8990(s32 a0, s32 a1, s32 a2, s32 a3, s32 arg5, s32 arg6, s32 arg7) {
-    s32 (*fn)(s32, s32, s32, s32, s32, s32) = (void *)D_801E961C[a1];
-    s32 result = fn(a0, a2, a3, arg5, arg6, arg7);
+void * func_801E8990(func_801E6254_arg0 *a0, s32 a1, void *a2, void *a3, s32 arg5, s32 arg6, s32 arg7) {
+    void *(*fn)(func_801E6254_arg0 *, void *, void *, s32, s32, s32) = (void *)D_801E961C[a1];
+    void *result = fn(a0, a2, a3, arg5, arg6, arg7);
     return DrawMenuWindow(a2, result, arg7, g_menuTint[MENU_TINT_NORMAL]);
 }
 
-static void *func_801E8A08(void *arg0, void *arg1, s32 arg2, s32 arg3, u8 *arg4) {
+static void *func_801E8A08(void *arg0, void *arg1, s32 arg2, s32 arg3, BattleCharData *arg4) {
     D_801E954CEntry *entry = D_801E954C;
     s32 textColor = DIALOG_COLOR_WHITE;
     s32 x;
@@ -1100,7 +1455,8 @@ static void *func_801E8A08(void *arg0, void *arg1, s32 arg2, s32 arg3, u8 *arg4)
         y = arg3 + entry->unk8;
         arg1 = drawIconClut(arg0, arg1, entry->unk0, x, y, g_menuTint[MENU_TINT_NORMAL], textColor == DIALOG_COLOR_UNK0 ? 0x1C0 : 0x80);
         x += 56;
-        value = arg4[entry->unk4];
+        // The table stores byte offsets into the struct, so no single field can be named here.
+        value = ((u8 *)arg4)[entry->unk4];
         pos = (y << 16) | (x & 0xFFFF);
         if (entry->unk2 & D_801E954C_ENTRY_UNK2_FLAG_10) {
             value = func_801F7BAC(value);
@@ -1149,7 +1505,102 @@ void *func_801E8BAC(void *arg0, void *arg1, s32 arg2, s32 arg3, CharMenuInfo *ar
     return DrawMenuWindow(arg0, arg1, ONE, color);
 }
 
-INCLUDE_ASM("asm/ovl/menusts/nonmatchings/menusts", func_801E8CE4);
+static void *func_801E8CE4(func_801E6254_arg0 *arg0, void *arg1, void *arg2) {
+    void *packet;
+    BattleCharData *stats;
+    CharacterData *character;
+    CharMenuInfo *info;
+    s32 slide;
+    s32 easing;
+    s32 baseX;
+    s32 baseY;
+    s32 x;
+    s32 y;
+    s32 shift;
+    s32 lookup;
+    s32 offset;
+
+    packet = getDisplayListHead();
+    func_801F1AFC();
+    setMenuBrightness(arg0->unk2A);
+    // The do {} while (0) blocks below are needed for the match: without them the registers are assigned differently.
+    baseX = 0;
+    baseY = 0;
+    character = &g_gameState.chars[arg0->unk36];
+    if (arg0->unk2E[3] != 0) {
+        slide = arg0->unk2E[3];
+        lookup = func_801E5800(ONE - slide);
+        x = baseX - lookup * 384 / ONE;
+        arg2 = func_801E8990(arg0, character->characterId, arg1, arg2, x, baseY, ONE);
+    }
+    if (arg0->unk2E[2] != 0) {
+        x = baseX + 24;
+        slide = arg0->unk2E[2];
+        lookup = func_801E5800(ONE - slide);
+        do {
+            offset = lookup * 192 / ONE + 96;
+            y = baseY + offset;
+            arg2 = func_801E6B84(arg0, arg1, arg2, x, y, ONE);
+        } while (0);
+    }
+    if (arg0->unk2E[1] != 0) {
+        slide = arg0->unk2E[1];
+        easing = func_801E5800(ONE - slide);
+        shift = easing / 16;
+        offset = shift + 160;
+        x = baseX + offset;
+        arg2 = func_801E6C68(arg1, arg2, x, 56, ONE);
+        arg2 = func_801E6EA0(arg1, arg2, x, 116, ONE);
+        shift -= 30;
+        x = -shift;
+        arg2 = func_801E709C(arg1, arg2, x, 121, ONE);
+        do {
+            offset = easing / 16; // never used, but the compiled code only matches the original with it
+            arg2 = func_801E72D8(arg1, arg2, x, 160, ONE);
+        } while (0);
+    }
+    arg2 = func_801E6994(arg1, arg2, 24, 10);
+    packet = func_801E68A4(arg1, packet, 30, 29, arg0->unk24);
+    slide = arg0->unk2C;
+    easing = g_menuEasingTable[ABS(slide) / 64];
+    if (slide < 0) {
+        easing = -easing;
+    }
+    do {
+        x = baseX;
+        y = baseY;
+    } while (0);
+    if (easing != 0) {
+        easing = easing * 384 / ONE;
+        x += easing;
+        if (slide > 0) {
+            x -= 384;
+        } else {
+            x += 384;
+        }
+        stats = &D_801EA0B4;
+        character = &g_gameState.chars[arg0->unk37];
+        info = &g_charMenuInfo[arg0->unk37];
+        arg2 = func_801F65F0(arg1, arg2, x, y, character, info);
+        arg2 = func_801F66B0(arg1, arg2, x, y, stats->weaponId);
+        arg2 = func_801E8A08(arg1, arg2, x, y, stats);
+        arg2 = func_801E8BAC(arg1, arg2, x, y, info);
+        do {
+            x = baseX + easing;
+            y = baseY;
+        } while (0);
+    }
+    stats = &D_801E9EE4;
+    character = &g_gameState.chars[arg0->unk36];
+    info = &g_charMenuInfo[arg0->unk36];
+    arg2 = func_801F65F0(arg1, arg2, x, y, character, info);
+    arg2 = func_801F66B0(arg1, arg2, x, y, stats->weaponId);
+    arg2 = func_801E8A08(arg1, arg2, x, y, stats);
+    arg2 = func_801E8BAC(arg1, arg2, x, y, info);
+    func_801F1B10();
+    storeGpuPacket(packet);
+    return arg2;
+}
 
 /**
  * @brief Conditionally transform a value before passing to the status renderer.
@@ -1162,8 +1613,8 @@ INCLUDE_ASM("asm/ovl/menusts/nonmatchings/menusts", func_801E8CE4);
  * @param a1 First render parameter.
  * @param a2 Second render parameter (may be replaced by func_801F6FE4 result).
  */
-void *func_801E9118(u8 *a0, void *a1, void *a2) {
-    s8 val = *(s8 *)(a0 + 0x3B);
+void *func_801E9118(func_801E6254_arg0 *a0, void *a1, void *a2) {
+    s8 val = a0->unk3B;
     if (val >= 0) {
         a2 = func_801F6FE4(a1, a2, 1, 0x1000);
     }

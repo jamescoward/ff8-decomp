@@ -271,8 +271,8 @@ traces of the fixtures' runs to `agent/traces/`, so `pick.py` puts their functio
 Done when a fixture runs a set number of frames with the RAM matching the emulator's,
 apart from differences listed and explained.
 
-Built: `port/tools/ram_compare.py` (`port/README.md`), which CI's disc job runs on the field
-fixture. The host program and the emulator start the same new game, apply the same fixture and
+Built: `port/tools/ram_compare.py` (`port/README.md`), which CI's disc job runs on the
+three fixtures. The host program and the emulator start the same new game, apply the same fixture and
 seed, and write their RAM at the start of the field's frame 300, counted by the calls of the
 function the field makes first in each frame. `port/tools/ram_diff.py` compares the two with
 pointers taken as equal to their PS1 values, and every byte that differs is in a range with its
@@ -286,8 +286,18 @@ on both sides, a connected pad): the field font's glyph table is two bytes short
 port read its last pair from elsewhere (patched in the port, R20 in `docs/port-requests.md`);
 a script word with no argument hands its handler a register's leftover on the PS1 and 0 in the
 port (R22); the field's DrawSync callback is code the split keeps as data (R21); and two
-functions copy a halfword of stack padding into each model (R15). The world map and the battle
-can't be compared until they run their frames.
+functions copy a halfword of stack padding into each model (R15).
+
+The world map is compared at the start of its frame 1, which covers its whole setup, and matches
+with every difference explained. That run found the world map's strip primitives outside
+`psx_ram`, where no ordering table could reach them (R28). Later frames wait for C for
+`func_800B8C70`. The battle is compared at frame 80, counted from the first that shows its stage, and matches with
+every difference explained. Its monsters are loaded and drawn by then; the next step waits for C for
+`func_800ACF84`. Getting there found what the port did differently: busy loops that waited for
+a vblank handler that never ran (R32), a division by zero (R31), a return value PSY-Z's
+`VectorNormal` doesn't give (R33), the effects' load addresses taken from function names (R24), and
+a data name of battle's that the link took for the movie overlay's first function
+(`port/tools/gen_link.py`), and the host program running at twice the game's speed.
 
 ### The nightly integration check
 
@@ -323,8 +333,9 @@ December 2026, the boot and the field fixtures run none, the world fixture 3 and
 A few things to expect when reading it. RAM in the emulator checks often differs a little,
 because code that isn't the original byte for byte takes a different time, and the game keeps
 clocks and counters. A function that uses its own file's data can't be swapped in on its own
-copy, so it is listed as left out and isn't covered by the emulator checks. The world and
-battle port comparisons say "not run" until those modes run their frames in the port.
+copy, so it is listed as left out and isn't covered by the emulator checks. The battle's port
+comparison says ERROR until the port reaches the frame it compares at (R29 in
+`docs/port-requests.md`).
 
 Every check reports only for now: the job passes whatever it finds. Each check has a
 `required` switch in `config/nightly.yaml`, off for all of them, and the file says what turning
@@ -344,19 +355,47 @@ Choose per subsystem between PSY-Z's code and ff9-3ds's, and write down why in e
    PSY-Z already had, which now also stops the PS1's clock in the HOME Menu and asleep. In Azahar
    it boots from the disc on the SD card to the title menu as the host does, and the pad moves
    the hand. HOME and sleep are not checked yet: Azahar needs the console's HOME Menu for them.
+   Pausing and going on with sound playing works in a test build (`port/README.md`).
 2. **Renderer** on the PICA200 (`ff9-3ds:port/3ds/render.c`, `ff9-3ds:docs/design.md`
    section 4): PS1 VRAM mirrored as a 1024x512 RGBA5551 render target with the mask bit in
    alpha, CLUT pages converted to RGBA8 in 32x32 blocks and cached by content hash, PS1 blend
    modes as GL blend equations, semi-transparent textures drawn in two passes split on texel
    bit 15.
+
+   Built, in PSY-Z's `3ds` platform (`port/psyz/psyz/src/3ds/3ds_gpu.c`): its render target, blending
+   and texture passes stay, with ff9-3ds's ideas for the cache by content hash, the 5-bit blending and
+   the dithering. In Azahar the title, the menus and the fields compared so far match PSY-Z's software
+   renderer but for steps of one in 5 bits and pixels at the edges of the models. So do frames of the
+   world map, of a battle and of the transition to it, captured from the PS1 game
+   (`port/tools/gpu_capture.py`), but for 2% of the world map's pixels, where a shrunken texture gives
+   a neighbouring texel. Not checked yet: a real console.
 3. **Sound**: FF8's driver writes SPU registers directly, so the SPU must be emulated at
    register level. Run it on the second core, fed by a ring of register writes
    (`ff9-3ds:port/3ds/spu_client.c`, `ff9-3ds:port/psx/spu_*.c`).
+
+   So far: the game's music and sound effects play through ff9-3ds's SPU, on the 3DS on the second
+   core, and the host program writes them to a WAV (`--wav`). They are as close to PCSX-Redux's as
+   `port/README.md` ("Sound") says. The SPU interrupt runs the game's streams, the movies' sound
+   among them. The time the SPU takes hasn't been measured on a console.
 4. **Movies**: MDEC decoding on a worker thread (`ff9-3ds:port/game/movie.c`). Note that
    `ff9-3ds:port/psx/mdec_decode.c` is GPL-2.0-or-later code from Mednafen.
+
+   Built: `port/sdk/press.c` (`port/README.md`, "Movies"), with ff9-3ds's decoder on a worker
+   thread. All 31 movies of disc 1 play to their end on the host and in Azahar with their sound in
+   step, as `port/tools/movie_check.py` checks against the disc. Still to check: the other discs and
+   the speed on a console. Disc 1's fields have no stream with sound only: the scripts that ask for one
+   (`SPUREADY`) use an entry of size 0. The one on the disc, 30 seconds at sector 128106, belongs to
+   battle effect 076, whose own player (from `func_801A0188`) isn't in C yet. Opened with the movie
+   overlay's sound-only player instead, all of it plays on the host and in Azahar.
 5. **Testing**: the Azahar harness (`ff9-3ds:tools/azahar.sh`), frame comparison between the
    host's software renderer and the 3DS (`ff9-3ds:tools/render_diff.py`), and later the
    hardware harness (`ff9-3ds:docs/hardware-harness.md`).
+
+   Built: `port/tools/azahar.py` runs a fixture in Azahar with no display and saves the frames the
+   program shows (`port/README.md`, "Running it in the emulator"). The field fixture runs its 300
+   vblanks there. `port/tools/render_compare.py` compares its frames with the host's software renderer.
+   `port/tools/hwrun.py` does the same as `azahar.py` on a console over the network ("Running it on a
+   console"), tried only in Azahar so far.
 
 Stereoscopic 3D, the dual-screen UI and touch come after the game runs at full speed. ff9-3ds's
 `docs/ui-design.md` and its GTE depth capture (`docs/design.md` section 4.3) are the reference

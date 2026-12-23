@@ -4,7 +4,7 @@
 #include "menu.h"
 #include "menumain.h"
 #include "menumain2.h"
-#include "menupty.h"
+#include "menu/menupty/menupty.h"
 #include "gamestate.h"
 #include "menumain2b.h"
 #include "menumain3.h"
@@ -13,14 +13,13 @@
 #include "overlay.h"
 #include "render.h"
 #include "snd_sfx.h"
+#include "ui/display.h"
 #include "ui/icon.h"
 #include "ui/text.h"
 
-static const s16 D_801E9528[4];
-static const s16 D_801E9530[4];
-extern u8 D_801E9540;
-extern BattleCharData D_801E9548; // past the end of the overlay image, so a definition here would add it to the binary
 extern u8 D_801E9702;
+
+static s16 D_801E9528[4] = {2, 3, -1, 0};
 
 #define MENU_UNK_35 0x35
 
@@ -48,11 +47,6 @@ extern u8 D_801E9702;
 #define FUNC_801E708C_COLOUR_7 7
 
 #define FUNC_801F2240_FLAG_1 0x1
-
-#define FUNC_801E8BF4_COLUMNS 4
-#define FUNC_801E8BF4_COLUMN_WIDTH 38
-#define FUNC_801E8BF4_ROW_HEIGHT 55
-#define FUNC_801E8BF4_MARGIN 10
 
 typedef struct {
     /** 0x00 */ s32 unk0;
@@ -86,52 +80,22 @@ typedef struct {
     /** 0x51 */ u8 unk51;
 } func_801E7584_arg0;
 
-#define FUNC_801E8BF4_ARG0_UNK24_1 0x1
-
-#define FUNC_801F0028_FLAG_2 0x2
-#define FUNC_801F0028_FLAG_4 0x4
-
-// func_801E7584_arg0 reads 0x2E..0x3A as halfwords while this view reads them as single bytes.
-typedef struct {
-    /** 0x00 */ u8 pad00[0x20];
-    /** 0x20 */ u8 *unk20;
-    /** 0x24 */ u16 unk24;
-    /** 0x26 */ s16 unk26;
-    /** 0x28 */ u8 pad28[2];
-    /** 0x2A */ u16 unk2A;
-    /** 0x2C */ u16 unk2C;
-    /** 0x2E */ u8 unk2E;
-    /** 0x2F */ u8 unk2F;
-    /** 0x30 */ u8 unk30;
-    /** 0x31 */ u8 unk31;
-    /** 0x32 */ u8 pad32[6];
-    /** 0x38 */ u8 unk38[3];
-    /** 0x3B */ u8 unk3B[8];
-    /** 0x43 */ u8 unk43;
-    /** 0x44 */ u8 unk44;
-} func_801E8BF4_arg0;
-
+static s32 func_801E5A08(func_801E7584_arg0 *arg0, s32 arg1, s32 arg2);
 static void func_801E5B6C(s32 arg0, s32 arg1);
-static s32 func_801E5CE8(s32 arg0, s32 arg1);
 static void func_801E5F94(func_801E7584_arg0 *arg0, s32 arg1, s32 arg2);
 static void *func_801E7318(func_801E7584_arg0 *arg0, void *arg1, void *arg2);
 static void *func_801E6898(func_801E7584_arg0 *arg0, void *arg1, void *arg2, s32 arg3, s32 arg4);
 static void *func_801E6948(func_801E7584_arg0 *arg0, void *arg1, void *arg2, s32 arg3, s32 arg4);
-static void *func_801E88B4(func_801E7584_arg0 *arg0, void *arg1, void *arg2, s32 arg3, s32 arg4);
-static void *func_801E8964(func_801E7584_arg0 *arg0, void *arg1, void *arg2, s32 arg3, s32 arg4);
 static void *func_801E69F4(func_801E7584_arg0 *arg0, void *arg1, void *arg2, s32 arg3, s32 arg4, s32 arg5);
 static void *func_801E6C68(func_801E7584_arg0 *arg0, void *arg1, void *arg2, s32 arg3, s32 arg4);
-static void *func_801E8A10(func_801E8BF4_arg0 *arg0, void *arg1, void *arg2, s32 arg3, s32 arg4, s32 arg5);
 static void *func_801E6B6C(func_801E7584_arg0 *arg0, void *arg1, void *arg2, s32 arg3, s32 arg4, s32 arg5);
 static TSPRT *func_801E708C(P_TAG *arg0, TSPRT *arg1, s32 arg2, s32 arg3, u16 arg4);
+static void *func_801E6DDC(func_801E7584_arg0 *arg0, void *arg1, void *arg2, s32 arg3, s32 arg4);
 static void *func_801E6F54(P_TAG *arg0, TSPRT *arg1, s32 arg2, s32 arg3, CharMenuInfo *arg4);
 // Only this file calls these. Declared static, they would warn as used but never defined while their bodies are INCLUDE_ASM.
 void func_801E5800(func_801E7584_arg0 *arg0, s32 arg1);
 s32 func_801E59AC(func_801E7584_arg0 *arg0);
-s32 func_801E5A08(func_801E7584_arg0 *arg0, s32 arg1, s32 arg2);
 void func_801E5E0C(func_801E7584_arg0 *arg0);
-void func_801E7B9C(func_801E8BF4_arg0 *arg0);
-void *func_801E90D0(func_801E8BF4_arg0 *arg0, void *arg1, void *arg2);
 
 void func_801E5800(func_801E7584_arg0 *arg0, s32 arg1) {
     s32 inGrid;
@@ -234,20 +198,23 @@ u8 *func_801E59EC(func_801E7584_arg0 *a0, s32 a1, s32 a2) {
     return v0 + a2;
 }
 
-#ifdef NON_MATCHING
-s32 func_801E5A08(func_801E7584_arg0 *arg0, s32 arg1, s32 arg2) {
+static s32 func_801E5A08(func_801E7584_arg0 *arg0, s32 arg1, s32 arg2) {
     s32 inGrid;
     s32 index;
     s32 savedGrid;
     s32 savedIndex;
+    s32 grid;
+    s32 otherGrid;
     s32 bit1;
     s32 bit2;
     s32 tmp;
+    s32 none;
+    s32 value;
     s32 i;
     u8 *p1;
     u8 *p2;
 
-    if (arg1 == arg2) {
+    if (arg2 == arg1) {
         return 1;
     }
     inGrid = arg0->unk41;
@@ -258,46 +225,57 @@ s32 func_801E5A08(func_801E7584_arg0 *arg0, s32 arg1, s32 arg2) {
     }
     savedGrid = arg0->unk2E;
     savedIndex = arg0->unk30;
-    if (arg1 == 0xFF) {
-        tmp = arg1;
-        arg1 = arg2;
-        arg2 = tmp;
-        tmp = inGrid;
-        inGrid = savedGrid;
-        savedGrid = tmp;
-        tmp = index;
-        index = savedIndex;
-        savedIndex = tmp;
+    none = INVALID_ID; // comparing with INVALID_ID directly doesn't match
+    if (arg1 == none) {
+        tmp = arg2;
+        arg2 = arg1;
+        arg1 = tmp;
+        tmp = savedGrid;
+        savedGrid = inGrid;
+        inGrid = tmp;
+        tmp = savedIndex;
+        savedIndex = index;
+        index = tmp;
     }
+    /**
+     * The original keeps second copies of inGrid and savedGrid for the comparison below, so grid and
+     * otherGrid are needed for the match. So are the two do {} while (0) blocks: without either one the
+     * compiled code differs, and the second has to cover both the arg2 test and the return.
+     **/
+    do {
+        grid = inGrid;
+    } while (0);
     bit1 = 0;
-    if (arg1 != 0xFF) {
+    bit2 = 0;
+    otherGrid = savedGrid;
+    if (arg1 != none) {
         bit1 = (arg0->unk2A >> arg1) & 1;
     }
-    bit2 = 0;
-    if (arg2 != 0xFF) {
-        if ((arg0->unk2A >> arg2) & 1) {
-            bit2 = 1;
+    do {
+        if (arg2 != none) {
+            if ((arg0->unk2A >> arg2) & 1) {
+                bit2 = 1;
+            }
         }
-    }
-    if (inGrid != savedGrid && (bit1 | bit2) != 0) {
-        return 0;
-    }
+        // bit1 is ORed in twice because the original does so too. Either OR alone doesn't match.
+        bit2 |= bit1;
+        if (grid != otherGrid && (bit2 | bit1) != 0) {
+            return 0;
+        }
+    } while (0);
     p1 = func_801E59EC(arg0, inGrid, index);
     p2 = func_801E59EC(arg0, savedGrid, savedIndex);
-    tmp = *p1;
+    value = *p1;
     *p1 = *p2;
-    *p2 = tmp;
+    *p2 = value;
     arg0->unk2C = 0;
     for (i = 0; i < 3; i++) {
-        if (arg0->unk44[i] != 0xFF) {
+        if (arg0->unk44[i] != PARTY_SLOT_EMPTY) {
             arg0->unk2C |= 1 << arg0->unk44[i];
         }
     }
     return 1;
 }
-#else
-INCLUDE_ASM("asm/ovl/menupty/nonmatchings/menupty", func_801E5A08);
-#endif
 
 static void func_801E5B6C(s32 arg0, s32 arg1) {
     CharacterData *a;
@@ -337,7 +315,7 @@ static void func_801E5B6C(s32 arg0, s32 arg1) {
     }
 }
 
-static s32 func_801E5CE8(s32 arg0, s32 arg1) {
+s32 func_801E5CE8(s32 arg0, s32 arg1) {
     BattleCharData data;
     u16 hp0;
     u16 hp1;
@@ -837,7 +815,40 @@ void *func_801E6D34(s32 value, void *ot, SPRT *prim, s32 x, s32 y, u32 color) {
     return drawNumberMenuTint(ot, prim, (y << 16) | (x & 0xFFFF), value, color);
 }
 
-INCLUDE_ASM("asm/ovl/menupty/nonmatchings/menupty", func_801E6DDC);
+static void *func_801E6DDC(func_801E7584_arg0 *arg0, void *arg1, void *arg2, s32 arg3, s32 arg4) {
+    MenuDisplayConfig *cfg;
+    CharMenuInfo *info;
+    CharacterData *character;
+    s32 member;
+    s32 color;
+    s32 x;
+    s32 y;
+
+    member = func_801E59AC(arg0);
+    arg3 += 192;
+    arg4 += 176;
+    cfg = &g_menuDisplayCfg;
+    if (member != INVALID_ID) {
+        x = arg3 + 8;
+        y = arg4 + 8;
+        info = &g_charMenuInfo[member];
+        character = &g_gameState.chars[member];
+        color = func_801F3FB4(info->statusFlags);
+        arg2 = func_801F3994(getCharName(character->characterId), arg1, arg2, x, y, color);
+        x += 106;
+        arg2 = func_801E6D34(info->currentLevel, arg1, arg2, x, y, color);
+        x = arg3 + 8;
+        y = arg4 + 24;
+        arg2 = func_801F3CE0(info->currentHp, info->maxHp, arg1, arg2, x, y, color);
+    }
+    cfg->iconType = 0;
+    cfg->iconSubType = 0;
+    cfg->windowBackgroundRect.x = arg3;
+    cfg->windowBackgroundRect.y = arg4;
+    cfg->windowBackgroundRect.w = 170;
+    cfg->windowBackgroundRect.h = 40;
+    return DrawMenuWindow(arg1, arg2, ONE, g_menuTint[MENU_TINT_NORMAL]);
+}
 
 static void *func_801E6F54(P_TAG *arg0, TSPRT *arg1, s32 arg2, s32 arg3, CharMenuInfo *arg4) {
     MenuDisplayConfig *cfg = &g_menuDisplayCfg;
@@ -920,13 +931,42 @@ void *func_801E71A0(P_TAG *arg0, TSPRT *arg1, s32 arg2, s32 arg3, s32 arg4) {
  * @param a1 X position
  * @param a2 Y position
  */
-void *func_801E72BC(s32 a0, void *a1, void *a2) {
+void *func_801E72BC(func_801E7584_arg0 *a0, void *a1, void *a2) {
     u8 *result = func_801E5954(7);
 
     return func_801F4274(a1, a2, result, 0xC0, 0x6B, 0x1000);
 }
 
-INCLUDE_ASM("asm/ovl/menupty/nonmatchings/menupty", func_801E7318);
+static void *func_801E7318(func_801E7584_arg0 *arg0, void *arg1, void *arg2) {
+    s32 x = 0; // the match is lost when literal zeros are passed instead of x and y
+    s32 y = 0;
+    s32 member;
+
+    func_801F1AFC();
+    setMenuBrightness(arg0->unk26);
+    arg2 = func_801E6948(arg0, arg1, func_801E6898(arg0, arg1, arg2, x, y), x, y);
+    if (arg0->unk3E != 0) {
+        arg2 = func_801E72BC(arg0, arg1, arg2);
+    }
+    if (arg0->unk3F != INVALID_ID) {
+        arg2 = func_801F6FE4(arg1, arg2, 1, ONE);
+    }
+    if (arg0->unk3A != 0) {
+        setMenuBrightness(arg0->unk26 * arg0->unk3A / ONE);
+        arg2 = func_801E6AA0(arg0, arg1, arg2, x, y);
+        arg2 = func_801E6C68(arg0, arg1, arg2, x, y);
+        arg2 = func_801E6DDC(arg0, arg1, arg2, x, y);
+    }
+    if (arg0->unk3C != 0) {
+        member = func_801E59AC(arg0);
+        if (member != INVALID_ID) {
+            setMenuBrightness(arg0->unk3C * arg0->unk26 / ONE);
+            arg2 = func_801E71A0(arg1, arg2, x, y, member);
+        }
+    }
+    func_801F1B10();
+    return arg2;
+}
 
 /**
  * @brief Build bitmask of characters with specific status flag.
@@ -1096,310 +1136,4 @@ void func_801E77F8(u8 *a0) {
     func_801F1210(0x801D1000, 0x801CD000);
     D_801E9540 = 1;
     func_801E7584(a0);
-}
-
-/**
- * @brief Render party stat with computed y-position from character lookup.
- *
- * @param a0 Render context pointer.
- * @param a1 Character slot index.
- */
-void func_801E7854(s32 a0, s32 a1) {
-    s32 ctx = a0;
-    s32 slot = a1;
-    s32 v0 = func_801F0028();
-    v0 = getBitRank(v0, slot);
-    func_801F0A34(ctx, 0, 0x36, v0 * 50 + 0x4C);
-}
-
-void func_801E78BC(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
-    s32 x;
-    s32 y;
-
-    if (arg1 == 0) {
-        x = (arg3 % 4) * 38 + 0xD0;
-        y = (arg3 / 4) * 55 + 0x4E;
-    } else {
-        x = 0x8E;
-        arg2 = getBitRank(func_801F0028(), arg2);
-        y = arg2 * 50 + 0x4C;
-    }
-    if (arg0 & 2) {
-        x -= 4;
-        y -= 4;
-    }
-    func_801F0A34(arg0 & 1, 0, x, y);
-}
-
-/**
- * @brief Render party member stat label at computed position.
- *
- * @param a0 Render context pointer.
- * @param a1 Party context pointer.
- */
-void func_801E7990(s32 a0, u8 *a1) {
-    s32 ctx = a0;
-    u8 *party = a1;
-    s16 buf[36];
-    func_801F5984(D_801E9530, buf, 4);
-    func_801F0A34(ctx, 0, buf[party[0x2E]] + 0x32, 0xD);
-}
-
-/**
- * @brief Look up a party member attribute byte.
- *
- * If a1 is non-zero, returns the byte at a0[a2 + 0x38].
- * Otherwise returns the byte at a0[a3 + 0x3B].
- *
- * @param a0 Party data pointer.
- * @param a1 Attribute selector (0 = secondary, non-zero = primary).
- * @param a2 Primary attribute index.
- * @param a3 Secondary attribute index.
- * @return Attribute byte value.
- */
-s32 func_801E79F8(u8 *a0, s32 a1, s32 a2, s32 a3) {
-    if (a1 == 0) {
-        return *(u8 *)((s32)a0 + a3 + 0x3B);
-    }
-    return *(u8 *)((s32)a0 + a2 + 0x38);
-}
-
-/**
- * @brief Call func_801E79F8 with party member attributes.
- *
- * If byte at a0+0x43 equals 3, passes attributes from offsets
- * 0x33, 0x37, 0x36. Otherwise passes from 0x32, 0x35, 0x34.
- *
- * @param a0 Party context pointer.
- */
-s32 func_801E7A1C(u8 *a0) {
-    s32 ret;
-
-    if (a0[0x43] == 3) {
-        ret = func_801E79F8(a0, a0[0x33], a0[0x37], a0[0x36]);
-    } else {
-        ret = func_801E79F8(a0, a0[0x32], a0[0x35], a0[0x34]);
-    }
-    return ret;
-}
-
-INCLUDE_ASM("asm/ovl/menupty/nonmatchings/menupty", func_801E7A6C);
-
-INCLUDE_ASM("asm/ovl/menupty/nonmatchings/menupty", func_801E7B9C);
-
-/* Party slot coordinate tables */
-static const s16 D_801E9528[4] = {2, 3, -1, 0};
-static const s16 D_801E9530[4] = {1, 3, -1, 0};
-static ST_D_801FAB98 D_801E9538[] = {
-    {10, 13},
-    {INVALID_ID, 0},
-    {0, 0},
-    {0, 0},
-};
-
-static void *func_801E88B4(func_801E7584_arg0 *arg0, void *arg1, void *arg2, s32 arg3, s32 arg4) {
-    MenuDisplayConfig *cfg = &g_menuDisplayCfg;
-    u8 member;
-    void *prim;
-
-    member = arg0->unk44[0];
-    arg3 += 24;
-    arg4 += 10;
-    prim = func_801F5A38(arg1, arg2, arg3 + 26, arg4 + 6, 4, D_801E9530, member);
-    cfg->iconType = 0;
-    cfg->iconSubType = 0;
-    cfg->windowBackgroundRect.x = arg3;
-    cfg->windowBackgroundRect.y = arg4;
-    cfg->windowBackgroundRect.w = 244;
-    cfg->windowBackgroundRect.h = 0x12;
-    return DrawMenuWindow(arg1, prim, 0x1000, g_menuTint[MENU_TINT_NORMAL]);
-}
-
-static void *func_801E8964(func_801E7584_arg0 *arg0, void *arg1, void *arg2, s32 arg3, s32 arg4) {
-    MenuDisplayConfig *cfg = &g_menuDisplayCfg;
-
-    arg2 = func_801F0FEC(arg1, arg2, arg3 + 40, arg4 + 38, arg0->unk20, 7);
-    cfg->iconType = ICON_HELP;
-    cfg->iconSubType = 0;
-    cfg->windowBackgroundRect.x = arg3 + 30;
-    cfg->windowBackgroundRect.y = arg4 + 29;
-    cfg->windowBackgroundRect.w = 324;
-    cfg->windowBackgroundRect.h = 26;
-    return DrawMenuWindow(arg1, arg2, 0x1000, g_menuTint[MENU_TINT_NORMAL]);
-}
-
-static void *func_801E8A10(func_801E8BF4_arg0 *arg0, void *arg1, void *arg2, s32 arg3, s32 arg4, s32 arg5) {
-    u8 portrait;
-    void *prim;
-    s32 x;
-    s32 y;
-
-    x = arg3 + 0x18;
-    y = arg4 + 8;
-    prim = MenuDrawPortrait(arg5 + 8, arg1, arg2, x, y, g_menuTint[MENU_TINT_NORMAL]);
-    portrait = arg0->unk38[arg5];
-    if (portrait != INVALID_ID) {
-        x = arg3 + 0x48;
-        y = arg4 + 0x15;
-        prim = drawIcon(arg1, prim, 0x43, x, y, g_menuTint[MENU_TINT_NORMAL]);
-        x = arg3 + 0x70;
-        y = arg4 + 8;
-        prim = MenuDrawPortrait(portrait, arg1, prim, x, y, g_menuTint[MENU_TINT_NORMAL]);
-    }
-    return prim;
-}
-
-void *func_801E8AEC(func_801E8BF4_arg0 *arg0, void *arg1, void *arg2, s32 arg3, s32 arg4) {
-    MenuDisplayConfig *cfg = &g_menuDisplayCfg;
-    s32 i;
-    s32 x;
-    s32 y;
-
-    arg3 += 24;
-    arg4 += 56;
-    x = arg3;
-    y = arg4;
-    for (i = 0; i < 3; i++) {
-        if ((func_801F0028() >> i) & 1) {
-            arg2 = func_801E8A10(arg0, arg1, arg2, x, y, i);
-            y += 50;
-        }
-    }
-    cfg->iconType = 0;
-    cfg->iconSubType = 0;
-    cfg->windowBackgroundRect.x = arg3;
-    cfg->windowBackgroundRect.y = arg4;
-    cfg->windowBackgroundRect.w = 168;
-    cfg->windowBackgroundRect.h = 160;
-    arg2 = DrawMenuWindow(arg1, arg2, 0x1000, g_menuTint[MENU_TINT_NORMAL]);
-    return arg2;
-}
-
-void *func_801E8BF4(func_801E8BF4_arg0 *arg0, void *arg1, void *arg2, s32 arg3, s32 arg4, s32 arg5) {
-    u8 idx;
-    s32 x;
-    s32 y;
-    s32 xoff;
-    s32 yoff;
-
-    idx = arg0->unk3B[arg5];
-    if (idx == INVALID_ID) {
-        return arg2;
-    }
-    xoff = (arg5 % FUNC_801E8BF4_COLUMNS) * FUNC_801E8BF4_COLUMN_WIDTH + FUNC_801E8BF4_MARGIN;
-    x = arg3 + xoff;
-    yoff = (arg5 / FUNC_801E8BF4_COLUMNS) * FUNC_801E8BF4_ROW_HEIGHT + FUNC_801E8BF4_MARGIN;
-    y = arg4 + yoff;
-    return MenuDrawPortrait(idx, arg1, arg2, x, y, g_menuTint[MENU_TINT_NORMAL]);
-}
-
-void *func_801E8C8C(func_801E8BF4_arg0 *arg0, void *arg1, void *arg2, s32 arg3, s32 arg4) {
-    MenuDisplayConfig *cfg = &g_menuDisplayCfg;
-    s32 i;
-
-    arg3 += 192;
-    arg4 += 56;
-    for (i = 0; i < 8; i++) {
-        arg2 = func_801E8BF4(arg0, arg1, arg2, arg3, arg4, i);
-    }
-    cfg->iconType = 0;
-    cfg->iconSubType = 0;
-    cfg->windowBackgroundRect.x = arg3;
-    cfg->windowBackgroundRect.y = arg4;
-    cfg->windowBackgroundRect.w = 170;
-    cfg->windowBackgroundRect.h = 120;
-    return DrawMenuWindow(arg1, arg2, 0x1000, g_menuTint[MENU_TINT_NORMAL]);
-}
-
-void *func_801E8D58(s32 arg0, void *arg1, SPRT *arg2, s32 arg3, s32 arg4, u32 arg5) {
-    u8 *str = func_801F6AFC(18);
-
-    arg2 = func_801F0FEC(arg1, arg2, arg3, arg4, str, arg5);
-    arg3 += 51;
-    return drawNumberMenuTint(arg1, arg2, (arg4 << 16) | (arg3 & 0xFFFF), arg0, arg5);
-}
-
-INCLUDE_ASM("asm/ovl/menupty/nonmatchings/menupty", func_801E8E00);
-
-/**
- * @brief Render party member display with position and graphics lookup.
- *
- * Calls func_801E5954(8) to get a graphics source, then calls func_801F4274
- * with position parameters, the graphics result, and fixed size constants.
- *
- * @param a0 Unused
- * @param a1 X position
- * @param a2 Y position
- */
-void *func_801E9074(s32 a0, void *a1, void *a2) {
-    u8 *result = func_801E5954(8);
-    return func_801F4274(a1, a2, result, 0xC0, 0x6B, 0x1000);
-}
-
-INCLUDE_ASM("asm/ovl/menupty/nonmatchings/menupty", func_801E90D0);
-
-/**
- * @brief Build a bitmask of party-eligible characters.
- *
- * Iterates through all 8 character slots in g_gameState (stride 152).
- * For each character, checks bit 3 of the halfword at offset 0x524.
- * If set, the corresponding bit in the result mask is set.
- *
- * @return Bitmask where bit N is set if character N is party-eligible.
- */
-u16 func_801E92B8(void) {
-    u16 mask = 0;
-    s32 i;
-
-    for (i = 0; i < CHARACTER_COUNT; i++) {
-        if (g_gameState.chars[i].exists & CHAR_FLAG_UNK08) {
-            mask |= 1 << i;
-        }
-    }
-    return mask;
-}
-
-void func_801E92FC(void) {
-    func_801E8BF4_arg0 *work;
-    s32 i;
-    s32 mask;
-    u8 *ptr;
-
-    work = func_801F179C(func_801E7B9C, func_801E90D0);
-    func_801F0948(0);
-    resetCardSlots(1);
-    g_gameState.mainData.partyLockFlag &= ~PARTY_LOCK_LOCKED;
-    if (work != NULL) {
-        work->unk2E = 0;
-        work->unk44 = 3;
-        work->unk26 = 0;
-        work->unk20 = func_801E5980(D_801E9530[work->unk2E]);
-        work->unk30 = 0;
-        g_gameState.chars[0].characterId = 0;
-        work->unk24 = func_801E92B8();
-        mask = func_801F0028();
-        work->unk2F = INVALID_ID;
-        work->unk2A = 0x1000;
-        work->unk2C = 0;
-        work->unk31 = findNthSetBit(mask & (FUNC_801F0028_FLAG_2 | FUNC_801F0028_FLAG_4), 0);
-        work->unk38[0] = 0;
-        work->unk38[1] = INVALID_ID;
-        work->unk38[2] = INVALID_ID;
-        work->unk24 &= ~FUNC_801E8BF4_ARG0_UNK24_1;
-        for (i = 0; i < 8; i++) {
-            work->unk3B[i] = INVALID_ID;
-        }
-        ptr = work->unk3B;
-        for (i = 0; i < 8; i++) {
-            if ((work->unk24 >> i) & 1) {
-                *ptr++ = i;
-            }
-        }
-        func_801E7B9C(work);
-    }
-    if (func_801EFFB8() == MENU_PARTY_JUNCTION) {
-        func_801F5440();
-        func_801F1D34(D_801E9538);
-        func_801F1DB0(PSX_NULLABLE(work)->unk26);
-    }
 }

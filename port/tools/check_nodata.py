@@ -72,7 +72,7 @@ def check(path, bins, skip=None):
     # The file is the small side: index its 8-byte keys, then look up each window of the game's
     # data. Indexing the game's data instead takes gigabytes.
     first = {}
-    for i in range(len(data) - WINDOW + 1):
+    for i in range(len(data) - KEY + 1):
         first.setdefault(data[i:i + KEY], i)
     hits = []
     skip = skip or {}
@@ -88,6 +88,10 @@ def check(path, bins, skip=None):
                 if not worth_checking(w) or any(lo < off + WINDOW and off < hi for lo, hi in mine):
                     continue
                 if data[at:at + WINDOW] != w:
+                    # Searching the whole file is slow, and nearly every window that gets here only
+                    # starts with something common: each of its other keys has to be in the file too.
+                    if any(w[i:i + KEY] not in first for i in range(KEY, WINDOW, KEY)):
+                        continue
                     at = data.find(w)
                     if at < 0:
                         continue

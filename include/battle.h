@@ -113,6 +113,12 @@ typedef struct{
 } func_800A7D8C_Struct;
 
 typedef struct {
+    u8 unk0;
+    u8 unk1;
+    u16 unk2;
+} func_800AB9B4_action;
+
+typedef struct {
     u8 pad0[0x18 - 0x00];
     func_800A7D8C_Struct unk18;
     func_800A7D8C_Struct unk1C;
@@ -121,7 +127,7 @@ typedef struct {
     func_800A7D8C_Struct unk28;
     func_800A7D8C_Struct unk2C;
     func_800A7D8C_Struct unk30;
-    u8 pad1C[0xF4 - 0x34];
+    func_800AB9B4_action unk34[3][16];
     u8 unkF4;
     u8 unkF5;
     u8 unkF6;
@@ -334,7 +340,7 @@ typedef struct {
     /* 0x085C */ u8 pad85C[0x0CDC - 0x085C];
     /* 0x0CDC */ u8 unkCDC;
     /* 0x0CDC */ u8 unkCDD;
-    /* 0x0CDE */ u8 padCDE[0x0CE0 - 0x0CDE];
+    /* 0x0CDE */ u8 unkCDE[2];
     /* 0x0CE0 */ u8 unkCE0;
     /* 0x0CE1 */ u8 unkCE1;
     /* 0x0CE2 */ u8 unkCE2;
@@ -848,13 +854,6 @@ u8 *func_800B04A0(u32 a0, u8 *buf);
 
 /** @brief Finalize the @c D_800EEBE8 message buffer. */
 //u8 *func_800B02AC(u8 *buf);
-
-/* --- Battle animation lifecycle --- */
-
-void func_800D0608(void); /* bc_object17: overlay VSync handler (RENDER_BATTLE) */
-
-void *func_8013E000(s32);
-
 
 
 /* ---------------------------------------------------------------- *

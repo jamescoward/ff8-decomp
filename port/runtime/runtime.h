@@ -41,8 +41,22 @@ extern const uint32_t psx_linkinfo_id;
 /* The scratchpad address the game keeps in $gp (port_common.h's GP_ macros). */
 extern uint32_t port_gp;
 
-#define PSX_SLOT_COUNT 6
+#define PSX_SLOT_COUNT 7
 extern uint16_t psx_ovl_resident[PSX_SLOT_COUNT];
+
+/* --- worker threads (host/async.c, 3ds/async.c) -------------------------------------------------- */
+
+typedef enum {
+    PORT_WORKER_MOVIE, /* decoding: on a core of its own */
+    PORT_WORKER_DISC,  /* reading ahead: it mostly waits for the card */
+    PORT_WORKER_COUNT
+} PortWorker;
+
+/* Run fn(arg) on the worker, once its job before is done. Returns 0 when there is no such worker: the
+ * caller does the job itself. Only one thread may give a worker its jobs. */
+int plat_async(PortWorker worker, void (*fn)(void *), void *arg);
+/* Wait until the worker has nothing to do. */
+void plat_async_wait(PortWorker worker);
 
 /* --- messages ------------------------------------------------------------------------------------ */
 
@@ -55,6 +69,10 @@ void plat_exit(int code) __attribute__((noreturn));
 /* Host only (port/runtime/host/watch.c): from now on, log every write into psx_ram's kernel area
  * and the function that made it (--watch-kernel). */
 void port_watch_kernel_area(void);
+
+/* Host only (port/runtime/host/divide.c): from now on a division by zero gives what the PS1's div does,
+ * instead of stopping the program. The 3DS's needs no start (port/runtime/3ds/divide.c). */
+void port_allow_divisions(void);
 
 /* The C library's memory and string functions, under the runtime's own names (see above). */
 void port_copy(void *dst, const void *src, size_t n);
@@ -129,6 +147,51 @@ void port_scenario_write_pokes(const char *path);
  * (port_scenario_frame, port_mem.h). The program ends after the last one. Frames must rise;
  * returns -1 when they don't or there are too many. */
 int port_scenario_ram_at(unsigned int frame, const char *path);
+/* The field's overlay is in memory: put the fixture's movie in its table. */
+void port_scenario_field_landed(void);
+/* The movie player has a picture decoded: log a hash of the start of its data, and where the sound is
+ * (port/tools/movie_check.py). */
+#define PORT_SCENARIO_PICTURE_BYTES 1024
+void port_scenario_movie_picture(const void *data);
+
+/* --- the SPU (port/sdk/spu.c) --------------------------------------------------------------------- */
+
+/* Reset the emulated SPU and have it follow the sound driver's timer. Before the game starts. */
+void port_spu_start(void);
+/* Where the game reads and writes the SPU register at that offset from 0x1F801C00. */
+void *port_spu_reg(unsigned int offset);
+
+/* --- the sound in a WAV file (wav.c) -------------------------------------------------------------- */
+
+/* Write what port_wav_write is given to a new file from now on. */
+void port_wav_open(const char *path);
+/* 44.1 kHz stereo, into the file if there is one. */
+void port_wav_write(const int16_t *samples, unsigned int frames);
+/* How many samples a channel are in the file. */
+unsigned int port_wav_position(void);
+/* Close the file before the program ends, once nothing mixes sound any more. */
+void port_wav_close(void);
+
+/* --- scripted runs (script.c) --------------------------------------------------------------------- */
+
+/* Take one of the script's options, with the word after it when there is one (kept, not copied).
+ * Returns how many words it used, 0 when it isn't one of them, or -1 when its value is wrong. */
+int port_script_option(const char *name, const char *value);
+/* Read a file with one option on each line. Stops the program when it can't. */
+void port_script_load(const char *path);
+/* Whether there is anything to do at a vblank: an option above, or a fixture. */
+int port_script_active(void);
+/* What to do at each vblank: the platform calls it after the frame is shown and before the pads are
+ * read (Psyz_SetVSyncCb). */
+void port_script_vsync(void);
+
+/* --- captured frames (replay.c) ------------------------------------------------------------------- */
+
+/* --replay: the captured frame to draw. The name is kept, not copied. */
+void port_replay_open(const char *path);
+int port_replay_active(void);
+/* Draw it at every vblank, in place of the game. Doesn't return. */
+void port_replay_run(void);
 
 /* --- calls to functions the program doesn't have (stubs.s, port/tools/gen_stubs.py) ------------- */
 

@@ -91,7 +91,11 @@ def main():
             f.write("# static functions made global\n" + "".join(n + "\n" for n in sorted(statics)))
         defined[b] |= statics
         for n in dfuncs | statics:
-            funcs[b].setdefault(n, None)
+            if n not in funcs[b]:
+                # A function with C is in no symbol file, but its name may still say where it was.
+                m = ff8bins.ADDR_NAME.match(n) if n.startswith("func_") else None
+                at = int(m.group(1), 16) if m else None
+                funcs[b][n] = at if at is not None and bins[b].in_text(at) else None
     report = []
     res = ff8link.Resolver(bins, funcs, defined)
 
@@ -106,18 +110,14 @@ def main():
         """A placeholder name (func_XXXXXXXX, or a D_XXXXXXXX that is code elsewhere) resolved by
         the address in it."""
         vram = int(name[-8:], 16)
-        bi = bins[src]
-        lo, hi = bi.ram_range()
+        lo, hi = bins[src].ram_range()
         if name.startswith("D_") and src != "main" and lo <= vram < hi:
             return None
-        target = res.owner_of_addr(src, vram)
-        # A binary whose RAM overlaps src's is never loaded with it, so its code isn't what a data
-        # name of src means: the name is src's memory past its own end.
-        if name.startswith("D_") and target in bins and target not in res.chain(src):
-            tlo, thi = bins[target].ram_range()
-            if src != "main" and tlo < hi and lo < thi:
-                return None
-        return target
+        # A data name is code only in a binary that is always loaded under src. In any other, src has
+        # its own memory there: battle's buffer at 0x801E8000 is where movie's first function would be.
+        if name.startswith("D_"):
+            return next((b for b in res.chain(src) if vram in res.starts.get(b, {})), None)
+        return res.owner_of_addr(src, vram)
 
     # --- redefine maps --------------------------------------------------------------------------
     for b in sorted(bins):

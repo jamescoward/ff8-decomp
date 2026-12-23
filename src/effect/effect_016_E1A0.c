@@ -9,6 +9,26 @@
 #include "effect/lib/drawscript.h"
 #include "effect/lib/entity.h"
 
+void func_801AEC80(EffectEntity *entity);
+
+void func_801AEC58(EffectEntity *entity);
+
+void func_801AEC18(EffectEntity *entity);
+
+void func_801AEB98(EffectEntity *entity);
+
+void func_801AEB44(EffectEntity *entity);
+
+void func_801AE810(EffectEntity *entity);
+
+static void func_801AE7B4(EffectEntity *entity);
+
+void func_801AE788(EffectEntity *entity);
+
+static void func_801AE72C(EffectEntity *entity);
+
+static void func_801AE6E0(EffectEntity *entity);
+
 #define EFFECT_TINT_STEP 0x100
 
 void func_801AE244(EffectEntity *entity);
@@ -104,10 +124,24 @@ static void func_801AE7B4(EffectEntity *entity) {
     }
 }
 
-void func_801AE810(void) {
+void func_801AE810(EffectEntity *entity) {
 }
 
-INCLUDE_ASM("asm/ovl/effect_016/nonmatchings/effect_016_E1A0", func_801AE818);
+static s32 func_801AE818(EffectEntity *entity) {
+    EffectHandler handlers[5] = { func_801AE6E0, func_801AE72C, func_801AE788,
+                                  func_801AE7B4, func_801AE810 };
+
+    handlers[entity->pc](entity);
+    entity->unk024++;
+    if (entity->flags & EFFECT_FLAG_STOP) {
+        if (entity->wait != 0) {
+            return 0;
+        }
+        effectReleaseWait(entity);
+        return 2;
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/ovl/effect_016/nonmatchings/effect_016_E1A0", func_801AE8C8);
 
@@ -140,10 +174,26 @@ INCLUDE_ASM("asm/ovl/effect_016/nonmatchings/effect_016_E1A0", func_801AEC18);
 
 INCLUDE_ASM("asm/ovl/effect_016/nonmatchings/effect_016_E1A0", func_801AEC58);
 
-void func_801AEC80(void) {
+void func_801AEC80(EffectEntity *entity) {
 }
 
-INCLUDE_ASM("asm/ovl/effect_016/nonmatchings/effect_016_E1A0", func_801AEC88);
+static s32 func_801AEC88(EffectEntity *entity) {
+    EffectHandler handlers[5] = { func_801AEB44, func_801AEB98, func_801AEC18,
+                                  func_801AEC58, func_801AEC80 };
+
+    effectCacheSlotAnchors(entity);
+    effectUpdateModelBounds(entity);
+    handlers[entity->pc](entity);
+    entity->unk024++;
+    if (entity->flags & EFFECT_FLAG_STOP) {
+        if (entity->wait != 0) {
+            return 0;
+        }
+        effectReleaseWait(entity);
+        return 2;
+    }
+    return 0;
+}
 
 static void func_801AED48(EffectEntity *entity) {
     entity->pc++;

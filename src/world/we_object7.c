@@ -1564,10 +1564,12 @@ void func_800B7530(ActorRecord *arg0) {
     }
 }
 
-#ifdef NON_MATCHING
 void func_800B76F8(void) {
     s16 view[4];
     s16 endView[4];
+    s32 *timer;
+    s32 value;
+    s32 clamped;
     s32 delta;
     s32 target;
     s32 i;
@@ -1579,9 +1581,9 @@ void func_800B76F8(void) {
         D_800DCB4C = (target - D_800C9870.word) / 60;
         D_800DCB50 = (func_8009FF0C(50, D_800C4D3C) - D_800C9730) / 60;
         D_800DCB52 = (func_800A009C(50, D_800C4D3C) - D_800C4D30) / 20;
-        D_800DCB54.unk0 = getAngleDelta(func_800A0000(50, D_800C4D3C, target), D_800D2390.tail.vx) / 20;
+        D_800DCB54 = getAngleDelta(func_800A0000(50, D_800C4D3C, target), D_800D2390.tail.vx) / 20;
         func_8009FF70(50, D_800C4D3C, view);
-        D_800DCB54.unk2 = (view[2] - D_800D2390.head.vz) / 20;
+        D_800DCB56 = (view[2] - D_800D2390.head.vz) / 20;
         for (i = 0; i < 5; i++) {
             D_800DCB58[i] = func_800AC370(i, 20, 1);
         }
@@ -1601,18 +1603,25 @@ void func_800B76F8(void) {
     }
     if (D_800DCB48 < 41) {
         D_800D2390.tail.vy += D_800DCB4E;
-        D_800C4D58 -= 8;
-        if (D_800C4D58 < 0) {
-            D_800C4D58 = 0;
-        } else if (D_800C4D58 >= 320) {
-            D_800C4D58 = 319;
+        timer = &D_800C4D58;
+        value = *timer - 8;
+        *timer = value;
+        if (value >= 0) {
+            if (value < 320) {
+                clamped = value;
+            } else {
+                clamped = 319;
+            }
+        } else {
+            clamped = 0;
         }
+        *timer = clamped;
         D_800C5924 = 1;
     } else {
         D_800C4D58 = 0;
         D_800C5924 = 0;
-        D_800D2390.tail.vx += D_800DCB54.unk0;
-        D_800D2390.head.vz += D_800DCB54.unk2;
+        D_800D2390.tail.vx += D_800DCB54;
+        D_800D2390.head.vz += D_800DCB56;
         D_800C4D30 += D_800DCB52;
         D_800D2390.tail.vy = D_800DBFB8[D_800C5C24].vec.vy;
         for (i = 0; i < 5; i++) {
@@ -1639,11 +1648,7 @@ void func_800B76F8(void) {
     D_800C9770[1] = D_800DBFB8[D_800C5C24].vec;
     SetGeomScreen(D_800C9730);
 }
-#else
-INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object7", func_800B76F8);
-#endif
 
-#ifdef NON_MATCHING
 s32 func_800B7C70(void) {
     s16 view[3];
     s32 *timer;
@@ -1662,9 +1667,9 @@ s32 func_800B7C70(void) {
         D_800DCB4C = (D_800C97F4 - D_800C9870.word) / 60;
         D_800DCB50 = (func_8009FF0C(0x80, mode) - D_800C9730) / 60;
         D_800DCB52 = (func_800A009C(0x80, mode) - D_800C4D30) / 60;
-        D_800DCB54.unk0 = getAngleDelta(func_800A0000(0x80, mode, D_800C97F4), D_800D2390.tail.vx) / 60;
+        D_800DCB54 = getAngleDelta(func_800A0000(0x80, mode, D_800C97F4), D_800D2390.tail.vx) / 60;
         func_8009FF70(0x80, mode, view);
-        D_800DCB54.unk2 = (view[2] - D_800D2390.head.vz) / 60;
+        D_800DCB56 = (view[2] - D_800D2390.head.vz) / 60;
         for (i = 0; i < 5; i++) {
             D_800DCB58[i] = func_800AC370(i, 60, 0);
         }
@@ -1697,8 +1702,8 @@ s32 func_800B7C70(void) {
     }
     *timer = clamped;
     D_800C9730 += D_800DCB50;
-    D_800D2390.tail.vx += D_800DCB54.unk0;
-    D_800D2390.head.vz += D_800DCB54.unk2;
+    D_800D2390.tail.vx += D_800DCB54;
+    D_800D2390.head.vz += D_800DCB56;
     D_800C4D30 += D_800DCB52;
     D_800DBFB8[D_800C5C24].position.vy += D_800DCB4C;
     for (i = 0; i < 5; i++) {
@@ -1721,9 +1726,6 @@ s32 func_800B7C70(void) {
     SetGeomScreen(D_800C9730);
     return result;
 }
-#else
-INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object7", func_800B7C70);
-#endif
 
 s32 func_800B816C(void) {
     s32 *timer;

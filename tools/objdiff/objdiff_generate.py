@@ -45,6 +45,7 @@ CATEGORIES = [
     {"id": "tripletriad", "name": "card.ovl"},
     {"id": "debug", "name": "debug.ovl"},
     {"id": "battle", "name": "battle.ovl"},
+    {"id": "stage_006", "name": "a0stg006.x"},
     {"id": "world", "name": "world.ovl"},
 ]
 

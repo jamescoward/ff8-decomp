@@ -1,4 +1,4 @@
-g_cardScaleVec = 0x80098154; // type:func size:0x8
+g_cardScaleVec = 0x80098154; // size:0x10
 jtbl_80098164 = 0x80098164; // type:jtbl size:0x14
 initTripleTriad = 0x8009822C; // type:func
 tripleTriadMainLoop = 0x80098304; // type:func

@@ -45,6 +45,7 @@ All addresses are PS1 KSEG0. The binaries and their load addresses are from
 | `0x80090000` | `NAME_DICTIONARY_ADDR` | in main's range, as on the PS1 |
 | `0x80097400`, `0x80097940` | `IMG_TOC_ADDR`, `wm2field` (`WM2FIELD_ADDR`) | the same |
 | `0x80098000`- | mode overlay slot (`OVERLAY_ADDR`): battle, debug, field, field_init, intro, tripletriad, world. The largest, tripletriad with its `.bss`, ends at `0x801D4B38` | the loaded overlay's data at its offsets |
+| `0x8013E000` | battle stage overlays (163 on the disc, one split so far), over the free part of the mode slot while battle is loaded | the loaded stage's data |
 | `0x80190000`, `0x801A0000`, `0x801B0000` | battle effect overlays (28, 285 and 4 split ones; 26 more aren't split yet), over the free part of the mode slot while battle is loaded | the loaded effect's data |
 | `0x801A0000` | `LOAD_BUFFER_ADDR`, the CD load buffer | the same |
 | `0x801B0000`, `0x801BF000` | `SCRATCH_ADDR`; the framebuffer save in `overlay.c` | the same |
@@ -138,7 +139,7 @@ missing functions shows those.
 **Hardware registers.** The 47 SPU register addresses in matched sound C
 (sdk-replacement.md section 1) map to the emulated register file, like ff9-3ds's `PSX_HW`. D3
 replaces that mapping with the register ring. The MDEC-out DMA register polled in
-`src/movie/movie.c` maps to a port flag that says the decoder is idle. Any other
+`src/movie/movie.c` maps to a port flag that says the DMA is idle. Any other
 `0x1F80xxxx` address stops the program with its address.
 
 **Data defined in C.** Matched C has 13 definitions of initialised data, such as
@@ -240,6 +241,7 @@ other. From `config/ff8.yaml`:
 | 3 menu | `0x801EF800` | menumain |
 | 4 movie | `0x801E8000` | movie |
 | 5 second menu screen | `0x801E5800` | the menu screens loaded there |
+| 6 battle stage | `0x8013E000` | battle stage overlays |
 
 A screen at `0x801E5800` can call into one loaded at `0x801E2800` before it: menutmag calls
 `func_801E2800` of menuabl or menututo, and menushop calls menusav code that lies past
@@ -252,7 +254,9 @@ whose range it overwrites. A stale entry would send a call to code whose data is
 native function, with arguments untouched. One that matches nothing stops the program and
 names itself. Trampolines are needed where main or a resident overlay calls into a slot:
 main's mode dispatch into `0x80098000`, battle's calls into the effect entry point, and
-menumain's calls into the loaded screen. They're also needed for function pointers in data
+menumain's calls into the loaded screen. A call goes through one even when a single overlay in the
+slot has the function, since the overlay loaded there may be one with no C yet, such as most battle
+stages. They're also needed for function pointers in data
 that point into a slot. `psxrel.bin` can name a trampoline in `psx_native_index` like any
 other function.
 
