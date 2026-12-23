@@ -1677,7 +1677,17 @@ INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A8D5C);
 
 INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A91B0);
 
-INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A92A8);
+void func_801A92A8(void) {
+    D_801CCF78_Struct *entry = D_801CCF78;
+    // The match needs a pointer to unkC; reading unkC, facing and unk10 from the slot changes the code.
+    SVECTOR *angles = (SVECTOR *)&D_801CCF6C->unk60[entry->unk18.bytes[3]]->unkC;
+
+    entry->unk50[0].word = angles->vx << 16;
+    entry->unk50[1].word = angles->vy << 16;
+    entry->unk50[2].word = angles->vz << 16;
+    func_801A3410();
+    D_801CCF7C++;
+}
 
 INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A9328);
 
