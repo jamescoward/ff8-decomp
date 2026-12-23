@@ -13,6 +13,24 @@
   "status": "skipped",
   "updated": "2026-12-20"
  },
+ "asm/ovl/effect_145/nonmatchings/effect_145/func_801A31AC": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-23",
+    "status": "matched"
+   }
+  ],
+  "model": "opus",
+  "notes": [
+   "Goes through the 40 records at D_801CDB80 and, for each one whose first field is not negative, draws that frame of the sprite animation D_801BC0D8 at the record's position, using its scale field and a roll angle taken from the position's pad. Unless battle state bit 0x1 or 0x200 is set, it then advances the frame and sets it to -1 once it reaches 16; func_801A32DC calls it once per run."
+  ],
+  "status": "matched",
+  "updated": "2026-12-23"
+ },
  "asm/ovl/effect_145/nonmatchings/effect_145/func_801A32DC": {
   "attempts": 1,
   "best_diff": 0,
