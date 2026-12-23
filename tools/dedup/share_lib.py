@@ -841,6 +841,24 @@ def apply_plan(plan):
         for path in files:
             files[path] = rx.sub(lambda m: renamed[m.group(1)], files[path])
         piece_of = {renamed.get(n, n): v for n, v in piece_of.items()}
+        # The library's types are named after its functions: an own copy of one goes, and what
+        # uses it takes the library's.
+        for kind, name, off, ms, unit in plan.pieces:
+            if kind != "lib" or not unit:
+                continue
+            header = '#include "effect/%s.h"' % name
+            for old, new in renamed.items():
+                for path in list(files):
+                    views = {v for v in re.findall(r"\b%s(_\w+)" % re.escape(old), files[path])
+                             if new + v in P.direct_provides(header)}
+                    for v in views:
+                        own_type = P.typedef_span(old + v, files[path])
+                        if own_type:
+                            rest = re.sub(r"^[^\n]*\n+", "", files[path][own_type[1]:])
+                            files[path] = files[path][:own_type[0]] + rest
+                        files[path] = re.sub(r"\b%s\b" % re.escape(old + v), new + v, files[path])
+                    if any(re.search(r"\b%s\b" % re.escape(new + v), code_of(files[path])) for v in views):
+                        files[path] = add_include(files[path], header)
 
     # A declaration of something the library now declares goes; a file whose C
     # uses it includes the library's header instead.
