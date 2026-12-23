@@ -622,7 +622,7 @@ static void LoadInitOut(void) {
     s32 size;
 
     ClearSaveMenuBuffer();
-    LoadDiscFile(id, MENU_SUBOVERLAY_ADDR);
+    LoadDiscFile(id, PSX_RAM(u8, MENU_SUBOVERLAY_ADDR));
     while (pollCdReadStatus() != 0);
     size = D_80097424[id * 2];
     CopyBytes(PSX_RAM(u8, MENU_SUBOVERLAY_ADDR), (u8 *)g_gameState.gfs, size);
@@ -1143,9 +1143,9 @@ dispatch:
                         ClearPocketStationExecFlag();
                         WaitForMemoryCardsIdle();
                         dispatchVsyncCallback();
-                        loadSubOverlay(7, MENU_IMAGE_ADDR);
-                        loadSubOverlay(MNGRP_CHOCOBO_WORLD_HOW_TO_PLAY_TEXT, CHOCOBO_WORLD_HOW_TO_PLAY_TEXT_ADDR);
-                        loadOverlayWithTimCallback(0xC, MENU_LOAD_BUFFER_ADDR);
+                        loadSubOverlay(7, PSX_RAM(u8, MENU_IMAGE_ADDR));
+                        loadSubOverlay(MNGRP_CHOCOBO_WORLD_HOW_TO_PLAY_TEXT, PSX_RAM(u8, CHOCOBO_WORLD_HOW_TO_PLAY_TEXT_ADDR));
+                        loadOverlayWithTimCallback(0xC, PSX_RAM(u8, MENU_LOAD_BUFFER_ADDR));
                         *stepPtr = SAVE_MENU_MEMORY_CARD_SELECT_FADE_OUT;
                     } else {
                         sendSpuCommand(5);
@@ -2192,8 +2192,8 @@ dispatch:
     case SAVE_MENU_EXIT_START:
         ClearPocketStationExecFlag();
         WaitForMemoryCardsIdle();
-        loadOverlayWithTimCallback(9, MENU_IMAGE_ADDR);
-        loadOverlayWithTimCallback(0xA, MENU_UNK_801D5000_ADDR);
+        loadOverlayWithTimCallback(9, PSX_RAM(u8, MENU_IMAGE_ADDR));
+        loadOverlayWithTimCallback(0xA, PSX_RAM(u8, MENU_UNK_801D5000_ADDR));
         *stepPtr = SAVE_MENU_EXIT;
     case SAVE_MENU_EXIT:
         ctx->brightness -= 0x199;
@@ -2973,7 +2973,7 @@ void OpenTitleMenu(s32 a0) {
         func_801F1DB0(0);
     }
     setCdBusyFlag();
-    loadOverlayWithTimCallback(0x10, MENU_SUBOVERLAY_ADDR);
+    loadOverlayWithTimCallback(0x10, PSX_RAM(u8, MENU_SUBOVERLAY_ADDR));
     if (ctx != NULL) {
         ctx->showChocoboColumn = 0;
         InitSaveMenuContext(a0, ctx);
@@ -3245,7 +3245,7 @@ static s32 WriteChocoboWorldSaveData(ChocoboWorldMenuCtx *ctx, ChocoboWorldSaveD
 }
 
 static void LoadHowToPlayPicture(s32 pictureNumber) {
-    loadSubOverlay(pictureNumber + MNGRP_CHOCOBO_WORLD_HOW_TO_PLAY_PICTURES, MENU_LOAD_BUFFER_ADDR);
+    loadSubOverlay(pictureNumber + MNGRP_CHOCOBO_WORLD_HOW_TO_PLAY_PICTURES, PSX_RAM(u8, MENU_LOAD_BUFFER_ADDR));
 }
 
 static MagazinePageEntry *GetChocoboWorldHowToPlayPage(s32 pageNumber) {
@@ -3263,7 +3263,7 @@ static void UpdateChocoboWorldProgramLoad(ChocoboWorldMenuCtx *ctx) {
             ctx->programLoadState = CHOCOBO_WORLD_PROGRAM_LOAD_START;
             break;
         case CHOCOBO_WORLD_PROGRAM_LOAD_START:
-            loadSubOverlay(MNGRP_CHOCOBO_WORLD_PROGRAM, CHOCOBO_WORLD_PROGRAM_ADDR);
+            loadSubOverlay(MNGRP_CHOCOBO_WORLD_PROGRAM, PSX_RAM(u8, CHOCOBO_WORLD_PROGRAM_ADDR));
             ctx->programLoadState = CHOCOBO_WORLD_PROGRAM_LOAD_LOADING;
             break;
         case CHOCOBO_WORLD_PROGRAM_LOAD_LOADING:
@@ -3387,7 +3387,7 @@ dispatch:
         ctx->promptCursor = 0;
         func_801F728C(GetChocoboWorldLabel(CHOCOBO_TEXT_NOT_DOWNLOADED), 0x46);
         ctx->isChocoboWorldConfirmationVisible = 1;
-        loadOverlayWithTimCallback(MNGRP_CHOCOBO_WORLD_HOW_TO_PLAY_PICTURES, MENU_LOAD_BUFFER_ADDR);
+        loadOverlayWithTimCallback(MNGRP_CHOCOBO_WORLD_HOW_TO_PLAY_PICTURES, PSX_RAM(u8, MENU_LOAD_BUFFER_ADDR));
         D_801EC2F4 = 1;
         ctx->programLoadState = CHOCOBO_WORLD_PROGRAM_LOAD_WAIT_FOR_CD;
         *stepPtr = CHOCOBO_WORLD_STEP_DOWNLOAD_PROMPT;
@@ -3422,7 +3422,7 @@ dispatch:
         break;
     }
     case CHOCOBO_WORLD_STEP_DOWNLOAD_AGAIN:
-        loadOverlayWithTimCallback(MNGRP_CHOCOBO_WORLD_HOW_TO_PLAY_PICTURES, MENU_LOAD_BUFFER_ADDR);
+        loadOverlayWithTimCallback(MNGRP_CHOCOBO_WORLD_HOW_TO_PLAY_PICTURES, PSX_RAM(u8, MENU_LOAD_BUFFER_ADDR));
         D_801EC2F4 = 1;
         ctx->programLoadState = CHOCOBO_WORLD_PROGRAM_LOAD_WAIT_FOR_CD;
         *stepPtr = CHOCOBO_WORLD_STEP_PREPARE_DOWNLOAD;
@@ -3573,7 +3573,7 @@ dispatch:
                 ctx->isPageVisible = 0;
                 ctx->helpText = NULL;
                 ctx->unk4A = 1;
-                loadOverlayWithTimCallback(9, MENU_UNK_801D5000_ADDR);
+                loadOverlayWithTimCallback(9, PSX_RAM(u8, MENU_UNK_801D5000_ADDR));
                 ResetPocketStationCheck();
                 *stepPtr = CHOCOBO_WORLD_STEP_ALREADY_DOWNLOADED;
                 break;
@@ -3694,7 +3694,7 @@ dispatch:
         ctx->unk4A = 1;
         ctx->helpText = text;
         if (D_801EC2F4 != 0) {
-            loadOverlayWithTimCallback(9, MENU_UNK_801D5000_ADDR);
+            loadOverlayWithTimCallback(9, PSX_RAM(u8, MENU_UNK_801D5000_ADDR));
             D_801EC2F4 = 0;
         }
         *stepPtr = CHOCOBO_WORLD_STEP_CHECK_POCKETSTATION;
@@ -4254,7 +4254,7 @@ dispatch:
         }
         break;
     case CHOCOBO_WORLD_STEP_CLOSE_HOW_TO_PLAY:
-        loadSubOverlay(9, MENU_UNK_801D5000_ADDR);
+        loadSubOverlay(9, PSX_RAM(u8, MENU_UNK_801D5000_ADDR));
         *stepPtr = CHOCOBO_WORLD_STEP_FADE_HOW_TO_PLAY_PAGE_OUT_TO_MENU;
     case CHOCOBO_WORLD_STEP_FADE_HOW_TO_PLAY_PAGE_OUT_TO_MENU:
         UpdateChocoboWorldMenuEntries(ctx);
@@ -4299,7 +4299,7 @@ dispatch:
         sndSeqPlayPan7bit(D_801EC2F8, 0, 0x10, 0);
         ClearPocketStationExecFlag();
         if (D_801EC2F4 != 0) {
-            loadOverlayWithTimCallback(9, MENU_UNK_801D5000_ADDR);
+            loadOverlayWithTimCallback(9, PSX_RAM(u8, MENU_UNK_801D5000_ADDR));
             D_801EC2F4 = 0;
         }
         *stepPtr = CHOCOBO_WORLD_STEP_FADE_OUT_AND_CLOSE;

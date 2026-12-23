@@ -13,6 +13,9 @@ src/ and include/ are never modified. The copy differs from SRC in these ways:
   must occur. A patch whose text has moved or gone fails the build.
 - A register variable's pinned MIPS register (`register s32 x asm("$6")`) is dropped. It only
   steers the PS1 compiler's register allocation.
+- A call through a cast that passes nothing, `((void (*)())func)()`, passes the parameters of the
+  function it is in. The original leaves its own arguments in their registers for the callee, which
+  a native compiler doesn't do. It fails where that function takes none.
 - Scratchpad and hardware register addresses (`0x1F80xxxx`) become `PSX_HW(0x1F80xxxx)`, and an
   address plus an offset in their own parentheses, `(0x1F801C00 + voice * 16)`, becomes
   `(PSX_HW(0x1F801C00 + voice * 16))`.
@@ -38,6 +41,9 @@ HW = re.compile(r"(?<![\w(])0x1[Ff]80[0-9A-Fa-f]{4}\b")
 HW_SUM = re.compile(r"(?<![\w])\(\s*(0x1[Ff]80[0-9A-Fa-f]{4})\s*\+((?:[^()]|\([^()]*\))*)\)")
 RAM = re.compile(r"(?<!\w)0x80[0-9A-Fa-f]{6}\b")
 REG_PIN = re.compile(r'(\bregister\b[^;=()]*?)\s*(?:__asm__|asm)\s*\(\s*"[^"]*"\s*\)')
+EMPTY_CALL = re.compile(r"(\(\(\w[\w ]*\**\s*\(\*\)\(\)\)\s*\w+\))\(\)")
+# The first line of a function's definition, with its parameters.
+FUNC_DEF = re.compile(r"^\w[\w \t*]*\b\w+\(([^()]*)\)\s*\{", re.M)
 ASM = re.compile(r"(?<![\w])(?:__asm__|asm)\b(?:\s+(?:__volatile__|volatile))?\s*\(")
 EMPTY_ASM = re.compile(r'(?:__asm__|asm)\b(?:\s+(?:__volatile__|volatile))?\s*\(\s*""\s*[:)]')
 
@@ -184,9 +190,21 @@ def in_psx_ram(code, at):
     return False
 
 
+def enclosing_params(rel, code, at):
+    """The names of the parameters of the function whose body holds offset `at`."""
+    params = [m.group(1) for m in FUNC_DEF.finditer(code, 0, at)]
+    names = re.findall(r"(\w+)\s*(?:,|$)", params[-1].strip()) if params else []
+    if not names or names == ["void"]:
+        sys.exit("%s:%d: a call that passes on its caller's arguments, in a function that takes none" % (
+            rel, code.count("\n", 0, at) + 1))
+    return ", ".join(names)
+
+
 def portify(rel, text, report):
     text = apply_patches(rel, text)
     text = substitute(text, REG_PIN, lambda m, code: m.group(1))
+    text = substitute(text, EMPTY_CALL, lambda m, code: "%s(%s)" % (
+        m.group(1), enclosing_params(rel, code, m.start())))
 
     code = blank_comments(text)
     dead = matching_only_lines(code) | define_lines(code)

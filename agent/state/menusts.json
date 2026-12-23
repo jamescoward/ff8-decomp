@@ -5,10 +5,11 @@
   "model": "opus",
   "notes": [
    "for a person: blocked in round 2: The match got to 29 differing instructions (register swaps in the bit-collect loop, scheduling of the last stores). equiv.py: 290/300 trials agree, 53 paths, 100% of the original's instructions ran, 89% in 5 or more trials. Every failing trial is \"2 memory bytes differ at 801EA2B1: orig 88, C 0\". Those are decimal values: bytes 1 and 2 of the pointer stored at D_801EA294+0x1C, 0x801E586C/0x801E58B0 in the original against 0x8060006C/0x806000B0, the same two same-file functions in equiv's copy of the C linked at 0x80600000; the low bytes agree. equiv.py translates same-file function addresses only in call arguments (`alias`, line 341), not in stored memory, so the check can't pass until a person extends that to stores or accepts this difference. I may not change tools/ or config/.",
-   "for a person: NON_MATCHING C reaches 290/300 equiv.py agreement; every failing trial differs only in the stored addresses of two same-file functions (func_801E586C/func_801E58B0 written into D_801EA294.unk1C), because equiv.py maps same-file function addresses only in call arguments, not in stored memory. equiv.py needs to translate them in stores too."
+   "for a person: NON_MATCHING C reaches 290/300 equiv.py agreement; every failing trial differs only in the stored addresses of two same-file functions (func_801E586C/func_801E58B0 written into D_801EA294.unk1C), because equiv.py maps same-file function addresses only in call arguments, not in stored memory. equiv.py needs to translate them in stores too.",
+   "Matched. It fills D_801EA294 for the limit break list of the character's status screen: position and size values, the function that returns an entry's description, up to two texts, and in D_801EA2B4 the list of limit breaks the character has, from g_gameState or, for Seifer, Edea and the three Laguna-party members, from the range in D_801E9604. Most characters leave some of the values unset, as the original does (docs/port-requests.md R15)."
   ],
-  "status": "skipped",
-  "updated": "2026-12-20"
+  "status": "matched",
+  "updated": "2026-12-23"
  },
  "asm/ovl/menusts/nonmatchings/menusts/func_801E5D28": {
   "attempts": 2,

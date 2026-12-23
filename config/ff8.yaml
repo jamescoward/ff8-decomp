@@ -251,6 +251,24 @@ binaries:
     - [0x594, data, stage_007_594]
     - [0x5D8, bin, stage_007]
   - [0x37204]
+- name: stage_008
+  sha1: 66021537a3aef9c173920708d914a6647162240e
+  options:
+    target_path: original/bin/battle/stage/a0stg008.x
+    src_path: src/stage
+    symbol_addrs_path: [config/symbols.main.txt, config/symbols.battle.txt, config/symbols.stage_008.txt]
+    section_order: [.text, .rodata, .data, .bss]
+  segments:
+  - name: stage_008
+    type: code
+    start: 0x0
+    vram: 0x8013E000
+    subsegments:
+    - [0x0, c, stage_008]
+    - [0x5CC, rodata, stage_008_5CC]
+    - [0x5D4, data, stage_008_5D4]
+    - [0x618, bin, stage_008]
+  - [0x378B4]
 - name: stage_009
   sha1: cc7e3476b58829723cfc106937a56956608b980e
   options:
@@ -377,6 +395,24 @@ binaries:
     - [0x590, data, stage_015_590]
     - [0x5D4, bin, stage_015]
   - [0x35554]
+- name: stage_016
+  sha1: ead31ec74a7bae41b2c12a8a42860829b671e1ac
+  options:
+    target_path: original/bin/battle/stage/a0stg016.x
+    src_path: src/stage
+    symbol_addrs_path: [config/symbols.main.txt, config/symbols.battle.txt, config/symbols.stage_016.txt]
+    section_order: [.text, .rodata, .data, .bss]
+  segments:
+  - name: stage_016
+    type: code
+    start: 0x0
+    vram: 0x8013E000
+    subsegments:
+    - [0x0, c, stage_008]
+    - [0x5CC, rodata, stage_016_5CC]
+    - [0x5D4, data, stage_016_5D4]
+    - [0x628, bin, stage_016]
+  - [0x363D0]
 - name: stage_017
   sha1: 4d832f76ad6e3ede5c70b8a44e5bab56718c5ee5
   options:
@@ -413,6 +449,42 @@ binaries:
     - [0x594, data, stage_018_594]
     - [0x5D8, bin, stage_018]
   - [0x3767C]
+- name: stage_019
+  sha1: a69a6899e0eaf84cf1553ae9f2524e0e12b76042
+  options:
+    target_path: original/bin/battle/stage/a0stg019.x
+    src_path: src/stage
+    symbol_addrs_path: [config/symbols.main.txt, config/symbols.battle.txt, config/symbols.stage_019.txt]
+    section_order: [.text, .rodata, .data, .bss]
+  segments:
+  - name: stage_019
+    type: code
+    start: 0x0
+    vram: 0x8013E000
+    subsegments:
+    - [0x0, c, stage_019]
+    - [0x5E8, rodata, stage_019_5E8]
+    - [0x5F0, data, stage_019_5F0]
+    - [0x644, bin, stage_019]
+  - [0x361A0]
+- name: stage_020
+  sha1: 9186b2c510709ed471eddb12d8926747b14979f7
+  options:
+    target_path: original/bin/battle/stage/a0stg020.x
+    src_path: src/stage
+    symbol_addrs_path: [config/symbols.main.txt, config/symbols.battle.txt, config/symbols.stage_020.txt]
+    section_order: [.text, .rodata, .data, .bss]
+  segments:
+  - name: stage_020
+    type: code
+    start: 0x0
+    vram: 0x8013E000
+    subsegments:
+    - [0x0, c, stage_008]
+    - [0x5CC, rodata, stage_020_5CC]
+    - [0x5D4, data, stage_020_5D4]
+    - [0x61C, bin, stage_020]
+  - [0x36408]
 - name: stage_021
   sha1: 7e88ccba62bda10ab355efeb612f72299da8da80
   options:
@@ -575,6 +647,42 @@ binaries:
     - [0x590, data, stage_029_590]
     - [0x5D4, bin, stage_029]
   - [0x24B18]
+- name: stage_030
+  sha1: 33b70108ac9e978cc69b29ea871f4fbf8cd058ef
+  options:
+    target_path: original/bin/battle/stage/a0stg030.x
+    src_path: src/stage
+    symbol_addrs_path: [config/symbols.main.txt, config/symbols.battle.txt, config/symbols.stage_030.txt]
+    section_order: [.text, .rodata, .data, .bss]
+  segments:
+  - name: stage_030
+    type: code
+    start: 0x0
+    vram: 0x8013E000
+    subsegments:
+    - [0x0, c, stage_030]
+    - [0x6E8, rodata, stage_030_6E8]
+    - [0x6F0, data, stage_030_6F0]
+    - [0x934, bin, stage_030]
+  - [0x2D9CC]
+- name: stage_031
+  sha1: 86490c4b22daf0db60777c99070ff1c743930f1f
+  options:
+    target_path: original/bin/battle/stage/a0stg031.x
+    src_path: src/stage
+    symbol_addrs_path: [config/symbols.main.txt, config/symbols.battle.txt, config/symbols.stage_031.txt]
+    section_order: [.text, .rodata, .data, .bss]
+  segments:
+  - name: stage_031
+    type: code
+    start: 0x0
+    vram: 0x8013E000
+    subsegments:
+    - [0x0, c, stage_030]
+    - [0x6E8, rodata, stage_031_6E8]
+    - [0x6F0, data, stage_031_6F0]
+    - [0x934, bin, stage_031]
+  - [0x366EC]
 - name: stage_032
   sha1: a34de30391d5dcda6ae54b560829d6ce2336b76a
   options:
@@ -773,6 +881,60 @@ binaries:
     - [0x594, data, stage_043_594]
     - [0x5D8, bin, stage_043]
   - [0x36FB4]
+- name: stage_044
+  sha1: fb8d9545c581c0dc5325d7bc55916d423a740239
+  options:
+    target_path: original/bin/battle/stage/a0stg044.x
+    src_path: src/stage
+    symbol_addrs_path: [config/symbols.main.txt, config/symbols.battle.txt, config/symbols.stage_044.txt]
+    section_order: [.text, .rodata, .data, .bss]
+  segments:
+  - name: stage_044
+    type: code
+    start: 0x0
+    vram: 0x8013E000
+    subsegments:
+    - [0x0, c, stage_044]
+    - [0x744, rodata, stage_044_744]
+    - [0x74C, data, stage_044_74C]
+    - [0x9A4, bin, stage_044]
+  - [0x361C8]
+- name: stage_045
+  sha1: bf378f7c08c6e7bcb478926e03dbaa9a284cc648
+  options:
+    target_path: original/bin/battle/stage/a0stg045.x
+    src_path: src/stage
+    symbol_addrs_path: [config/symbols.main.txt, config/symbols.battle.txt, config/symbols.stage_045.txt]
+    section_order: [.text, .rodata, .data, .bss]
+  segments:
+  - name: stage_045
+    type: code
+    start: 0x0
+    vram: 0x8013E000
+    subsegments:
+    - [0x0, c, stage_044]
+    - [0x744, rodata, stage_045_744]
+    - [0x74C, data, stage_045_74C]
+    - [0x9A4, bin, stage_045]
+  - [0x3749C]
+- name: stage_046
+  sha1: df04f0e6658e4b96f49daa4ead3df5995af4bbef
+  options:
+    target_path: original/bin/battle/stage/a0stg046.x
+    src_path: src/stage
+    symbol_addrs_path: [config/symbols.main.txt, config/symbols.battle.txt, config/symbols.stage_046.txt]
+    section_order: [.text, .rodata, .data, .bss]
+  segments:
+  - name: stage_046
+    type: code
+    start: 0x0
+    vram: 0x8013E000
+    subsegments:
+    - [0x0, c, stage_044]
+    - [0x744, rodata, stage_046_744]
+    - [0x74C, data, stage_046_74C]
+    - [0x9A4, bin, stage_046]
+  - [0x36190]
 - name: stage_047
   sha1: 2d07e0d625f02ceddd7d8b288f8cb059783990bc
   options:
@@ -791,6 +953,24 @@ binaries:
     - [0x594, data, stage_047_594]
     - [0x5D8, bin, stage_047]
   - [0x36F88]
+- name: stage_048
+  sha1: 21faa9d0339e4c2a206013a10daaaff70972f2fc
+  options:
+    target_path: original/bin/battle/stage/a0stg048.x
+    src_path: src/stage
+    symbol_addrs_path: [config/symbols.main.txt, config/symbols.battle.txt, config/symbols.stage_048.txt]
+    section_order: [.text, .rodata, .data, .bss]
+  segments:
+  - name: stage_048
+    type: code
+    start: 0x0
+    vram: 0x8013E000
+    subsegments:
+    - [0x0, c, stage_008]
+    - [0x5CC, rodata, stage_048_5CC]
+    - [0x5D4, data, stage_048_5D4]
+    - [0x618, bin, stage_048]
+  - [0x3541C]
 - name: stage_049
   sha1: 998461fdb96768797a2de44b883da92f65ca6837
   options:
@@ -827,6 +1007,42 @@ binaries:
     - [0x590, data, stage_050_590]
     - [0x5D4, bin, stage_050]
   - [0x2F0FC]
+- name: stage_051
+  sha1: a030226bfaf94feaa372fdb2285fce2b3b1504c8
+  options:
+    target_path: original/bin/battle/stage/a0stg051.x
+    src_path: src/stage
+    symbol_addrs_path: [config/symbols.main.txt, config/symbols.battle.txt, config/symbols.stage_051.txt]
+    section_order: [.text, .rodata, .data, .bss]
+  segments:
+  - name: stage_051
+    type: code
+    start: 0x0
+    vram: 0x8013E000
+    subsegments:
+    - [0x0, c, stage_051]
+    - [0x5B4, rodata, stage_051_5B4]
+    - [0x5BC, data, stage_051_5BC]
+    - [0x600, bin, stage_051]
+  - [0x366C0]
+- name: stage_052
+  sha1: ba78490b2810c7a306e504f0e868612cd3f65d7b
+  options:
+    target_path: original/bin/battle/stage/a0stg052.x
+    src_path: src/stage
+    symbol_addrs_path: [config/symbols.main.txt, config/symbols.battle.txt, config/symbols.stage_052.txt]
+    section_order: [.text, .rodata, .data, .bss]
+  segments:
+  - name: stage_052
+    type: code
+    start: 0x0
+    vram: 0x8013E000
+    subsegments:
+    - [0x0, c, stage_051]
+    - [0x5B4, rodata, stage_052_5B4]
+    - [0x5BC, data, stage_052_5BC]
+    - [0x600, bin, stage_052]
+  - [0x369A0]
 - name: stage_053
   sha1: 4c03eb94856ccb047838ba5318a8b3afe9edb4fc
   options:
@@ -845,6 +1061,24 @@ binaries:
     - [0x590, data, stage_053_590]
     - [0x5D4, bin, stage_053]
   - [0x30360]
+- name: stage_054
+  sha1: ab481f63203e41893183310bb3e7a080f47e3dfa
+  options:
+    target_path: original/bin/battle/stage/a0stg054.x
+    src_path: src/stage
+    symbol_addrs_path: [config/symbols.main.txt, config/symbols.battle.txt, config/symbols.stage_054.txt]
+    section_order: [.text, .rodata, .data, .bss]
+  segments:
+  - name: stage_054
+    type: code
+    start: 0x0
+    vram: 0x8013E000
+    subsegments:
+    - [0x0, c, stage_054]
+    - [0x5D0, rodata, stage_054_5D0]
+    - [0x5D8, data, stage_054_5D8]
+    - [0x620, bin, stage_054]
+  - [0x36EC0]
 - name: stage_055
   sha1: 24e5df8f02c9d161217021247b41ba02f9c99451
   options:
@@ -863,6 +1097,24 @@ binaries:
     - [0x590, data, stage_055_590]
     - [0x5D4, bin, stage_055]
   - [0x349EC]
+- name: stage_056
+  sha1: 3b1c5449a746feb39832a0196f84bfc12da388c1
+  options:
+    target_path: original/bin/battle/stage/a0stg056.x
+    src_path: src/stage
+    symbol_addrs_path: [config/symbols.main.txt, config/symbols.battle.txt, config/symbols.stage_056.txt]
+    section_order: [.text, .rodata, .data, .bss]
+  segments:
+  - name: stage_056
+    type: code
+    start: 0x0
+    vram: 0x8013E000
+    subsegments:
+    - [0x0, c, stage_054]
+    - [0x5D0, rodata, stage_056_5D0]
+    - [0x5D8, data, stage_056_5D8]
+    - [0x620, bin, stage_056]
+  - [0x373E4]
 - name: stage_057
   sha1: 5eb1c2083ff814a7b3f564ad15405ce1afe25701
   options:
@@ -1259,6 +1511,24 @@ binaries:
     - [0x590, data, stage_078_590]
     - [0x5D4, bin, stage_078]
   - [0x30F74]
+- name: stage_079
+  sha1: 22d4388117f120101564da448d10f0d69574e9c9
+  options:
+    target_path: original/bin/battle/stage/a0stg079.x
+    src_path: src/stage
+    symbol_addrs_path: [config/symbols.main.txt, config/symbols.battle.txt, config/symbols.stage_079.txt]
+    section_order: [.text, .rodata, .data, .bss]
+  segments:
+  - name: stage_079
+    type: code
+    start: 0x0
+    vram: 0x8013E000
+    subsegments:
+    - [0x0, c, stage_008]
+    - [0x5CC, rodata, stage_079_5CC]
+    - [0x5D4, data, stage_079_5D4]
+    - [0x618, bin, stage_079]
+  - [0x35FB0]
 - name: stage_080
   sha1: c7c0ed9624beda4bb62b1b907ddf279135790fa9
   options:
@@ -1727,6 +1997,42 @@ binaries:
     - [0x590, data, stage_106_590]
     - [0x5D4, bin, stage_106]
   - [0x35BF0]
+- name: stage_107
+  sha1: bee783716fc319077a8ba4bd59c9e3e618cf1071
+  options:
+    target_path: original/bin/battle/stage/a0stg107.x
+    src_path: src/stage
+    symbol_addrs_path: [config/symbols.main.txt, config/symbols.battle.txt, config/symbols.stage_107.txt]
+    section_order: [.text, .rodata, .data, .bss]
+  segments:
+  - name: stage_107
+    type: code
+    start: 0x0
+    vram: 0x8013E000
+    subsegments:
+    - [0x0, c, stage_051]
+    - [0x5B4, rodata, stage_107_5B4]
+    - [0x5BC, data, stage_107_5BC]
+    - [0x600, bin, stage_107]
+  - [0x38994]
+- name: stage_108
+  sha1: c091601b45268286d06c3253230fa9453a15bd94
+  options:
+    target_path: original/bin/battle/stage/a0stg108.x
+    src_path: src/stage
+    symbol_addrs_path: [config/symbols.main.txt, config/symbols.battle.txt, config/symbols.stage_108.txt]
+    section_order: [.text, .rodata, .data, .bss]
+  segments:
+  - name: stage_108
+    type: code
+    start: 0x0
+    vram: 0x8013E000
+    subsegments:
+    - [0x0, c, stage_051]
+    - [0x5B4, rodata, stage_108_5B4]
+    - [0x5BC, data, stage_108_5BC]
+    - [0x600, bin, stage_108]
+  - [0x37ED4]
 - name: stage_109
   sha1: 6bb2d152efc63b72c31ace921c8b9b4babbbe50c
   options:
@@ -2213,6 +2519,24 @@ binaries:
     - [0x590, data, stage_135_590]
     - [0x5D4, bin, stage_135]
   - [0x313C0]
+- name: stage_136
+  sha1: b4a2075cb67b887a42923661432d2c7476482120
+  options:
+    target_path: original/bin/battle/stage/a0stg136.x
+    src_path: src/stage
+    symbol_addrs_path: [config/symbols.main.txt, config/symbols.battle.txt, config/symbols.stage_136.txt]
+    section_order: [.text, .rodata, .data, .bss]
+  segments:
+  - name: stage_136
+    type: code
+    start: 0x0
+    vram: 0x8013E000
+    subsegments:
+    - [0x0, c, stage_136]
+    - [0x5B0, rodata, stage_136_5B0]
+    - [0x5B8, data, stage_136_5B8]
+    - [0x5FC, bin, stage_136]
+  - [0x379F4]
 - name: stage_138
   sha1: 72dd81657b6e00623303e7f3d53ce29f6548705a
   options:
@@ -2519,6 +2843,24 @@ binaries:
     - [0x594, data, stage_156_594]
     - [0x5D8, bin, stage_156]
   - [0x379D0]
+- name: stage_157
+  sha1: 358bf67aa4a807d8dd21d7a951fd5e19410f6781
+  options:
+    target_path: original/bin/battle/stage/a0stg157.x
+    src_path: src/stage
+    symbol_addrs_path: [config/symbols.main.txt, config/symbols.battle.txt, config/symbols.stage_157.txt]
+    section_order: [.text, .rodata, .data, .bss]
+  segments:
+  - name: stage_157
+    type: code
+    start: 0x0
+    vram: 0x8013E000
+    subsegments:
+    - [0x0, c, stage_157]
+    - [0x5EC, rodata, stage_157_5EC]
+    - [0x5F4, data, stage_157_5F4]
+    - [0x638, bin, stage_157]
+  - [0x37770]
 - name: stage_158
   sha1: 9e6fa33b5a8a08b44e3c965f3523103b4fabf055
   options:
@@ -2660,8 +3002,7 @@ binaries:
     - [0x218, rodata]
     - [0x21C, .rodata, fe_object7]
     - [0x23C, .rodata, fe_object12]
-    - [0x2F0, rodata]
-    - [0x314, c, fe_object1]
+    - [0x2F0, c, fe_object1]
     - [0x90F4, c, fe_object1_2]
     - [0x99B8, hasm, 99B8]
     - [0x9BB8, c, fe_object1_2b]
@@ -2698,7 +3039,6 @@ binaries:
     - [0x0, c, field_init]
     - [0x500, .data, field_init_tim]
     - [0x960, .data, field_init_font]
-    - [0x990, bin]
   - [0x992]
 - name: intro
   sha1: d915f04fc7e93b99084bc6080e6c10a50992e686
@@ -3108,8 +3448,6 @@ binaries:
     - [0x2C0F8, c, we_object13]
     - [0x2CCA4, bin]
     - [0x30640, bss, world_bss]
-    - [0x3B510, .bss, we_object4]
-    - [0x3CE80, bss, world_bss2]
   - [0x50100]
 - name: SLUS_008.92
   sha1: 40706b4e0553fc6cbeb044ca1e0e9004d5ac2561

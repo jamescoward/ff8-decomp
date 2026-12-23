@@ -321,23 +321,24 @@ void processBattleAnimFrames(s32 frameCount, s32 mode) {
     if (mode == 1) {
         EnterCriticalSection();
         for (i = count; i >= 0; i--) {
-            param = applyButtonRemapTranslation(GetPressedButtons(0, i) & 0xFFFF) & 0xFFFF;
+            // The match needs the button words narrowed on both sides of each call.
+            param = (u16)applyButtonRemapTranslation(GetPressedButtons(0, i) & 0xFFFF);
             if ((param & 0xF000) == 0) {
                 val = GetAnalogStickAxis(0, PAD_AXIS_X, i);
                 if (val >= 0) {
                     param |= StickToDPadButton(0, val - 128, GetAnalogStickAxis(0, PAD_AXIS_Y, i) - 128);
                 }
             }
-            param |= applyButtonRemapTranslation(GetNewlyPressedButtons(0, i) & 0xFFFF) << 16;
+            param |= (u16)applyButtonRemapTranslation(GetNewlyPressedButtons(0, i) & 0xFFFF) << 16;
             j = i;
             frameData[j] = param;
-            statusData[j] = applyButtonRemapTranslation(GetAutoRepeatedButtons(0, j) & 0xFFFF) & 0xFFFF;
+            statusData[j] = (u16)applyButtonRemapTranslation(GetAutoRepeatedButtons(0, j) & 0xFFFF);
         }
         ExitCriticalSection();
     } else {
         EnterCriticalSection();
-        param = applyButtonRemapTranslation(GetPressedButtons(0, 0) & 0xFFFF) & 0xFFFF;
-        upperBits = applyButtonRemapTranslation(GetNewlyPressedButtons(0, 0) & 0xFFFF) << 16;
+        param = (u16)applyButtonRemapTranslation(GetPressedButtons(0, 0) & 0xFFFF);
+        upperBits = (u16)applyButtonRemapTranslation(GetNewlyPressedButtons(0, 0) & 0xFFFF) << 16;
         val = GetAnalogStickAxis((0, 0), PAD_AXIS_X, 0);
         if (((param & 0xF000) == 0) && (val >= 0)) {
             param |= StickToDPadButton(0, val - 128, GetAnalogStickAxis(0, PAD_AXIS_Y, 0) - 128);

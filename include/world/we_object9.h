@@ -128,6 +128,7 @@ extern s32 func_800BC46C(u16 *out);
 extern void func_800BCF30(s32 angle, Vec3 *out);
 extern s32 func_800BD040(s32 arg0);
 extern s32 func_800BD058(s32 amount);
+extern void func_800BD22C(VECTOR *src, SVECTOR *rot, s32 cmd, s32 cmd2);
 extern s32 func_800BD09C(SlotEntry *slot, s32 arg1, WorldBlockPolygon *poly, s32 worldAngle);
 
 #endif /* WORLD_WE_OBJECT9_H */
