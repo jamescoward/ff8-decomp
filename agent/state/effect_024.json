@@ -1,4 +1,14 @@
 {
+ "asm/ovl/effect_024/nonmatchings/effect_024/func_801A0000": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Entry point of the effect_024 (Esuna) overlay. It sets up a task pool at D_801D519C, starts a func_801AA320 task in it and fills that task's fields from the animation set passed in; unless the set's loaded flag is on, it also passes D_801AA694 to func_800C3BE0 and D_801AB1BC to func_800BB084. It then stores pointers to D_801AB1BC and to the addresses 0xA000 and 0x14000 bytes past it, sets up three more task pools (D_801D530C, g_effectChildPool, D_801D487C) and returns the first pool."
+  ],
+  "status": "matched",
+  "updated": "2026-12-23"
+ },
  "asm/ovl/effect_024/nonmatchings/effect_024_0B1C/func_801A0B1C": {
   "attempts": 1,
   "best_diff": 0,
@@ -39,6 +49,16 @@
   "status": "matched",
   "updated": "2026-12-23"
  },
+ "asm/ovl/effect_024/nonmatchings/effect_024_0B1C/func_801A2FF4": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Sets the pointer at offset 0x04 of arg0 to 8 bytes into the stream at offset 0x00 unless flag 0x2000 is set, points the cursor at offset 0x2C to the stream's list data, and loads the GTE far colour from the three bytes at offset 0x08. It then goes through eight lists in a fixed order, calling one function for each list whose count is not zero and stepping over the count otherwise, and returns the advanced primitive pointer; effectBuildMeshPacket calls it."
+  ],
+  "status": "matched",
+  "updated": "2026-12-23"
+ },
  "asm/ovl/effect_024/nonmatchings/effect_024_9B14/func_801A9DE8": {
   "attempts": 1,
   "best_diff": 0,
@@ -48,5 +68,24 @@
   ],
   "status": "matched",
   "updated": "2026-12-20"
+ },
+ "asm/ovl/effect_024/nonmatchings/effect_024_9B14/func_801AA0F8": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Once the entity's wait count is zero, it takes the emitter bank and then the particle bank from the memory D_801D45EC points at, moving that pointer past each, and clears both banks. It then starts a task running func_801A9BD0 from the pool D_801D487C and advances the entity's pc by one."
+  ],
+  "status": "matched",
+  "updated": "2026-12-23"
+ },
+ "asm/ovl/effect_024/nonmatchings/effect_024_9B14/func_801AA320": {
+  "attempts": 1,
+  "model": "opus",
+  "notes": [
+   "for a person: blocked in round 1: The function copies an 11-entry handler table (0x801AA588 to 0x801AA5B4) to the stack, and config/ff8.yaml puts that table in the segment `[0xA588, bin, effect_024_A588]`. The C emits the table into effect_024_9B14's .rodata, so the binary would grow by 0x2C bytes. A person needs to change that line to `[0xA5B4, bin, effect_024_A5B4]` and run make split, as #250 did for other overlays. pick.py's needs_config check probably missed it because this copy is a loop that stores through $a3, and the check only looks for stores to $sp."
+  ],
+  "status": "skipped",
+  "updated": "2026-12-23"
  }
 }
