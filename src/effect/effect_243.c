@@ -74,6 +74,13 @@ typedef union {
     } matrix;
 } func_801A2E54_view;
 
+// The match needs one local for both the saved D_801CCF78 and the script's byte offset; with two, gcc doesn't
+// load D_801CCF78 again.
+typedef union {
+    D_801CCF78_Struct *ptr;
+    s32 word;
+} func_801AC448_saved;
+
 MATRIX *SetMulRotMatrix(MATRIX *m0); // libgte.h has no prototype for this SDK function
 static void func_801A008C(EffectAnimSet *arg0);
 static void func_801A00DC(void);
@@ -3716,7 +3723,37 @@ void func_801AC430(void) {
     D_801CCF7C += 2;
 }
 
-INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801AC448);
+void func_801AC448(void) {
+    s32 index = D_801CCF7C[1];
+    D_801CCF78_Struct *target = func_801A11DC(index);
+    D_801CD108_Struct *matrix = func_801A1324();
+    func_801AC448_saved saved;
+    MATRIX *parent;
+    MATRIX *local;
+
+    // func_801A1324 works on the entry D_801CCF78 points at, so it is switched to target and back.
+    saved.ptr = D_801CCF78;
+    D_801CCF78 = target;
+    if (index == 0) {
+        parent = &D_801CD108[0].mtx;
+    } else {
+        parent = &func_801A1324()->mtx;
+    }
+    D_801CCF78 = saved.ptr;
+    saved.word = D_801CCF7C[2];
+    local = &matrix->mtx;
+    if (saved.word != 0) {
+        // The script holds a byte offset into the entry. GET_OFFSET adds the operands in the wrong order for the match.
+        local = (MATRIX *)((u8 *)D_801CCF78 + saved.word);
+    }
+    CompMatrix(parent, local, &matrix->mtx);
+    if (D_801CCF60->unk4A & D_801CCF60_STRUCT_UNK4A_FLAG_8000) {
+        matrix->parts.unk12 = D_801CCF64->unk2;
+    } else {
+        matrix->parts.unk12 = 0;
+    }
+    D_801CCF7C += 3;
+}
 
 void func_801AC540(void) {
     D_801CCF78_Struct *target = func_801A11DC(D_801CCF7C[1]);
