@@ -57,6 +57,9 @@ later run can still try for a real match.
 Functions whose asm doesn't look like a whole function are left out of
 "next" and listed by "suspects": it reads saved registers it never set, has
 an epilogue without a prologue (or the reverse), or doesn't end in a jump.
+gcc can move code in front of the prologue, a division most often, so a late
+stack adjustment still counts when nothing before it could belong to another
+function.
 These are usually a piece of a larger function that splat cut wrongly, or
 hand-written asm. Either way no worker can match them as they stand. A battle
 function that sets $gp is listed there too: C can't express that.
@@ -266,6 +269,21 @@ NO_DEST = ("sw", "sh", "sb", "swl", "swr", "beq", "bne", "beqz", "bnez", "bgez",
            "blez", "bgtz", "jr", "jalr")
 
 
+def late_prologue(ins):
+    """Whether the stack adjustment comes later than usual, with only code that gcc can schedule in
+    front of it before: no jump, no use of $sp or a saved register, and no branch but the checks
+    the assembler adds after a division. A piece cut from a larger function fails this."""
+    guard = False
+    for op, a in ins:
+        if op == "addiu" and a.startswith("$sp, $sp, -"):
+            return True
+        guard = op in ("div", "divu") or (guard and (op in ("bnez", "bne", "nop", "break") or "$at" in a))
+        jump = op[0] in "bj" and op != "break"
+        if (jump and not guard) or "$sp" in a or SAVED_RE.search(a):
+            return False
+    return False
+
+
 def suspect_reasons(folder, name):
     path = os.path.join(ROOT, folder, name + ".s")
     if not os.path.exists(path):
@@ -280,7 +298,7 @@ def suspect_reasons(folder, name):
     reasons = []
     if is_battle(folder) and gp_use(folder, name) == "sets":
         reasons.append("sets $gp")
-    prologue = any(op == "addiu" and a.startswith("$sp, $sp, -") for op, a in ins[:12])
+    prologue = any(op == "addiu" and a.startswith("$sp, $sp, -") for op, a in ins[:12]) or late_prologue(ins)
     epilogue = any(op == "addiu" and re.match(r"\$sp, \$sp, 0x", a) for op, a in ins)
     if epilogue and not prologue:
         reasons.append("epilogue without prologue")
