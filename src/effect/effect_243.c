@@ -3955,7 +3955,50 @@ void func_801AA424(void) {
 void func_801AA4D8(void) {
 }
 
-INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801AA4E0);
+void func_801AA4E0(void) {
+    u16 bits = D_801CCF60->unk4A & D_801CCF60_STRUCT_UNK4A_FLAG_200; // the match needs the bit in a u16 first
+    s32 fromScript = bits;
+    s32 frames = D_801CCF7C[1];
+    s32 divisor = frames * (frames + 1);
+    D_801CCF78_Struct *target;
+    D_801CCF78_Struct *src;
+    s16 *dst;
+    u16 flags;
+    s32 value;
+    s32 i;
+
+    if (fromScript) { // the original leaves target unset here; the loop steps it but never reads through it
+        D_801CCF7C += 2;
+    } else {
+        target = func_801A11DC(D_801CCF7C[2]);
+        D_801CCF7C += 3;
+    }
+    src = D_801CCF78;
+    dst = D_801CCF78->unk68.parts.unk18;
+    flags = D_801CCF60->unk4A;
+    for (i = 0; i < D_801CCF78_STRUCT_UNK50_COUNT; i++, flags <<= 1) {
+        if (flags & D_801CCF60_STRUCT_UNK4A_FLAG_8000) {
+            if (fromScript) {
+                value = src->unk68.words[0] * frames;
+                value = (*D_801CCF7C << 16) - value;
+                value /= divisor;
+                D_801CCF7C++;
+                value >>= 7;
+            } else {
+                value = (src->unk68.words[0] >> 4) * frames;
+                value += src->unk50[0].word >> 4;
+                value = (target->unk50[0].word >> 4) - value;
+                value /= divisor;
+                value >>= 3;
+            }
+            dst[i] = value >> 4;
+        }
+        // The match needs both struct pointers stepped by one word; indexing unk50 and unk68 with i doesn't match.
+        target = (D_801CCF78_Struct *)((u8 *)target + sizeof(D_801CCF78_Struct_Unk50));
+        src = (D_801CCF78_Struct *)((u8 *)src + sizeof(D_801CCF78_Struct_Unk50));
+    }
+    func_801AA698();
+}
 
 static void func_801AA698(void) {
     s32 flags = 0;
