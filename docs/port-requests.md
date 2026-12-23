@@ -420,18 +420,16 @@ Answered for the four functions named above: each now returns `s32`, narrowed in
 `applyButtonRemapTranslation` takes one. They have one declaration each, which every caller uses. The
 same change should work for the calls with no prototype, one function at a time.
 
-Seven functions are still open. A prototype with their present types changes the output of the callers
-below, which have none in scope. The change above hasn't been tried on them yet:
+Answered for five more in the same way: `findPartySlot`, `findCharacterSlot`, `encodeCardFilename`,
+`getRenderFlag` and `GetAutoRepeatedButtons`.
 
-| Function | Narrow types | Callers without a prototype |
-|---|---|---|
-| `findBattlePartySlot` (`src/283B0.c`) | takes and returns `u8` | `opHandler_ADDPARTY`, `opHandler_SUBPARTY`, `opHandler_CHANGEPARTY`, `opHandler_ISPARTY`, `opHandler_SETPARTY2` |
-| `findPartySlot` (`src/283B0.c`) | takes and returns `u8` | `opHandler_ADDPARTY`, `opHandler_CHANGEPARTY` |
-| `findCharacterSlot` (`src/283B0.c`) | takes and returns `u8` | `opHandler_SETDRESS`, `opHandler_GETDRESS`, `opHandler_ADDPARTY`, `opHandler_CHANGEPARTY`, `opHandler_SETPARTY`, `opHandler_SUBMEMBER`, `opHandler_ISMEMBER`, `opHandler_RESETGF`, `opHandler_HOLD`, `opHandler_WHOAMI` |
-| `encodeCardFilename` (`src/ui/display.c`) | takes `s16` and `s8` | `func_80099348`, which passes 0xBE as the `s8` |
-| `getRenderFlag` (`src/render.c`) | returns `u8` | `func_80035E8C`, `func_801F04E8` |
-| `GetAutoRepeatedButtons` (`src/peripherals/gamepad.c`) | returns `u16` | `func_800CFF54`, `updateResults` |
-| `func_8009C8E0` (`src/world/we_object1.c`) | takes `u16` | `WorldMain`, which passes an `s16` |
+Two are still open. A prototype with their present types changes the output of the callers below, which
+have none in scope, and the change above changes other code:
+
+| Function | Narrow types | Callers without a prototype | What the change above breaks |
+|---|---|---|---|
+| `findBattlePartySlot` (`src/283B0.c`) | takes and returns `u8` | `opHandler_ADDPARTY`, `opHandler_SUBPARTY`, `opHandler_CHANGEPARTY`, `opHandler_ISPARTY`, `opHandler_SETPARTY2` | `func_800381BC` in its own file, which masks the argument and the result |
+| `func_8009C8E0` (`src/world/we_object1.c`) | takes `u16` | `WorldMain`, which passes an `s16` | the function itself, which then uses other registers |
 
 ## R19. Enum size on the 3DS
 

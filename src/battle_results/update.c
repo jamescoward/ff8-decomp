@@ -13,6 +13,7 @@
 #include "gamestate.h"
 #include "item.h"
 #include "peripherals/button_remap.h"
+#include "peripherals/gamepad.h"
 
 /* --- Private functions --- */
 
