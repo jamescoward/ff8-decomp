@@ -3,9 +3,10 @@
  * @brief Maelstrom
  */
 #include "common.h"
-#include "effect/effect_207_6684.h"
 #include "battle.h"
-#include "battle/bc_object9.h"
+#include "effect.h"
+#include "effect/lib/fill.h"
+#include "effect/effect_207_6684.h"
 
 typedef struct {
     /** 0x00 */ s32 unk0;
@@ -23,6 +24,29 @@ typedef struct {
     /** 0x54 */ u8 pad54[0x58 - 0x54];
 } func_801A839C_scratch;
 
+typedef struct {
+    /** 0x00 */ func_800B2A84_Node node;
+    /** 0x0C */ s16 unkC;
+    /** 0x0E */ u8 unkE;
+    /** 0x0F */ u8 unkF;
+    /** 0x10 */ s32 unk10;
+} func_801A83E0_arg0;
+
+typedef struct {
+    /** 0x0000 */ u8 unk0[64][0x20];
+    /** 0x0800 */ u8 unk800[0x4E8];
+    /** 0x0CE8 */ u8 unkCE8[0x1A2C - 0xCE8];
+    /** 0x1A2C */ u8 unk1A2C[2][0x10000];
+} D_801B1BD4_data;
+
+extern u8 D_801A8A74[];
+extern func_800B2A84_List D_801AFA00;
+extern D_801B1BD4_data D_801B1BD4;
+extern EffectAnimSet *D_801D3600;
+extern BattleEffectSlot *D_801D3604;
+extern func_801A83E0_arg0 D_801D3610;
+extern D_801B1BD4_data *D_801D3628;
+
 static s32 func_801A768C(RECT *arg0, SVECTOR *arg1, s32 *arg2);
 static void func_801A7890(s32 arg0, s32 arg1, SVECTOR *arg2);
 void func_801A7E60(func_801A839C_scratch *arg0);
@@ -30,6 +54,7 @@ void func_801A8008(func_801A839C_scratch *arg0);
 static void func_801A8274(func_801A839C_scratch *arg0);
 void func_801A82CC(D_801A8E20_Struct *arg0);
 static void func_801A839C(D_801A8E20_Struct *arg0);
+s32 func_801A83E0(func_801A83E0_arg0 *arg0);
 
 INCLUDE_ASM("asm/ovl/effect_207/nonmatchings/effect_207_6684", func_801A6684);
 
@@ -103,4 +128,16 @@ static void func_801A839C(D_801A8E20_Struct *arg0) {
 
 INCLUDE_ASM("asm/ovl/effect_207/nonmatchings/effect_207_6684", func_801A83E0);
 
-INCLUDE_ASM("asm/ovl/effect_207/nonmatchings/effect_207_6684", func_801A86B0);
+func_800B2A84_List *func_801A86B0(EffectAnimSet *arg0) {
+    func_801A83E0_arg0 *task;
+
+    func_800BB084(&D_801B1BD4);
+    D_801D3628 = &D_801B1BD4;
+    D_801D3600 = arg0;
+    D_801D3604 = &D_800EF2D0[arg0->slot];
+    func_800B2A00(&D_801AFA00, &D_801D3610, sizeof(D_801D3610), 1);
+    task = func_800B2A84(&D_801AFA00, func_801A83E0);
+    effectFillWords((s32 *)&task->unkC, 0, 2); // clears unkC to unk10 as two words
+    func_800C3BE0(D_801A8A74);
+    return &D_801AFA00;
+}
