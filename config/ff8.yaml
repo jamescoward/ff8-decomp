@@ -4118,6 +4118,7 @@ binaries:
     - [0x1244, c, lib/scatter]
     - [0x134C, c, lib/entity]
     - [0x1EBC, c, effect_016_1EBC]
+    - [0x520C, c, lib/func_801A520C]
     - [0x634C, c, lib/step]
     - [0x6394, c, effect_016_6394]
     - [0x6528, c, lib/vector]
