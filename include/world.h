@@ -187,7 +187,7 @@ typedef struct {
     /* 0x04 */ s16 unk4;
     /* 0x06 */ s16 unk6;
     /* 0x08 */ s16 unk8;
-    /* 0x0A */ s16 padA;
+    /* 0x0A */ s16 unkA;
     /* 0x0C */ SVECTOR unkC;
     /* 0x14 */ MATRIX unk14;
     /* 0x34 */ u8 pad34[0xC];

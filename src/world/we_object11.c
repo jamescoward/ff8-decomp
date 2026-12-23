@@ -102,6 +102,7 @@ void func_800C3918(POLY_FT4 *arg0, D_800E1D58_Struct_unk10 *arg1, s32 *arg2, s32
 void func_800C3B74(SVECTOR *arg0, MATRIX *arg1);
 void func_800C3CE4(MATRIX *arg0, MATRIX *arg1);
 
+#define POLYGON_CODE_POLY_GT3 0x34
 #define FUNC_800C2C00_ENTRY_TYPE_MASK 0xF0000000
 #define FUNC_800C2C00_ENTRY_TYPE_D 0xD0000000
 #define FUNC_800C2C00_ENTRY_VALUE_MASK 0x0FFFFFFF
@@ -182,7 +183,7 @@ void func_800BF80C(WorldBlock *p, s32 *ot, WorldPrimBank *pools) {
         }
         color.g = color.r;
         color.b = color.r;
-        color.cd = 0x34;
+        color.cd = POLYGON_CODE_POLY_GT3;
         if (textureFlags & POLYGON_TEXTURE_UNK_10) {
             color.cd |= 2;
         }
@@ -1037,7 +1038,7 @@ void func_800C3278(s32 *arg0, MATRIX *arg1) {
         bones[0].unk4 = 0;
         bones[0].unk6 = 0;
         bones[0].unk8 = 0;
-        bones[0].padA = 0;
+        bones[0].unkA = 0;
         func_800C3B74(&bones[0].unkC, &bones[0].unk14);
         func_800C3CE4(&obj->unk30, &bones[0].unk14);
 
