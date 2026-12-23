@@ -385,8 +385,8 @@ Choose per subsystem between PSY-Z's code and ff9-3ds's, and write down why in e
    step, as `port/tools/movie_check.py` checks against the disc. Still to check: the other discs and
    the speed on a console. Disc 1's fields have no stream with sound only: the scripts that ask for one
    (`SPUREADY`) use an entry of size 0. The one on the disc, 30 seconds at sector 128106, belongs to
-   battle effect 076, whose own player (from `func_801A0188`) isn't in C yet. Opened with the movie
-   overlay's sound-only player instead, all of it plays on the host and in Azahar.
+   battle effect 076, which plays it with its own player (from `func_801A0188`). In encounter 981, the
+   fight that uses the effect, all of it plays on the host and in Azahar.
 5. **Testing**: the Azahar harness (`ff9-3ds:tools/azahar.sh`), frame comparison between the
    host's software renderer and the 3DS (`ff9-3ds:tools/render_diff.py`), and later the
    hardware harness (`ff9-3ds:docs/hardware-harness.md`).
