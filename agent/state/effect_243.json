@@ -1702,6 +1702,16 @@
   "status": "matched",
   "updated": "2026-12-23"
  },
+ "asm/ovl/effect_243/nonmatchings/effect_243/func_801A9AA8": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "It looks up another entry with func_801A11DC, using the third halfword of the script at D_801CCF7C, and copies up to six words from it into the current entry D_801CCF78, one for each of the low six bits set in the second script halfword. The words come from and go to offset 0x50 when D_801CCF60->unk4A is 0x61, and offset 0x68 otherwise. It then calls func_801A3410 and the D_801AE2F0 handler picked by the current entry's byte at 0x18, and moves the script pointer on by three halfwords."
+  ],
+  "status": "matched",
+  "updated": "2026-12-23"
+ },
  "asm/ovl/effect_243/nonmatchings/effect_243/func_801A9BA4": {
   "attempts": 1,
   "best_diff": 0,
