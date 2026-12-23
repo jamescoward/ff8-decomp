@@ -175,7 +175,7 @@ void port_gte_ldv0(u32 v) {
     Psyz_GteLdv0(P(SVECTOR, v));
 }
 
-void port_gte_ldVXY0(u32 xy) {
+void port_gte_func_800C3674(u32 xy) {
     D_W(0, xy);
 }
 

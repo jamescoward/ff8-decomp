@@ -132,6 +132,11 @@ ALLOWED_ASM = {
     : "r"(r0) \
     : "$12", "$13", "$14", "memory")
 ''',),
+    "include/world/gte_func_800C3674.h": (r'''#define gte_func_800C3674(r0) __asm__ volatile ( \
+    "mtc2   %0, $0" \
+    : \
+    : "r"(r0))
+''',),
 }
 INCLUDE_ASM_LINE_RE = re.compile(r'^INCLUDE_(ASM|RODATA)\("asm[\w./]*", \w+\);[ \t]*$', re.M)
 INCLUDE_ASM_RE = re.compile(r'INCLUDE_ASM\(\s*"([^"]+)"\s*,\s*(\w+)\s*\)')
