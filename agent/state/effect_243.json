@@ -555,6 +555,15 @@
   "status": "matched",
   "updated": "2026-12-23"
  },
+ "asm/ovl/effect_243/nonmatchings/effect_243/func_801A22E8": {
+  "attempts": 1,
+  "model": "opus",
+  "notes": [
+   "for a person: blocked in round 2: The original stores three words through $s6 (0x10, 0x14 and 0x18) without ever setting it, so C that matches has to use an uninitialised pointer, which review rejects. The guarded form with axes[1] can't pass equiv.py (0/200 trials agree), and equiv.py has undefined-arg= and undefined-return= but no option for a store through an unset register. A person has to decide: allow the uninitialised pointer with a comment (getBattleEntitySubField in src/ui/window.c already does this), add an equiv.py option for such stores, or leave it INCLUDE_ASM. The asm search found the same store through $s6 in 58 files, this one included, so the decision probably covers the whole group. To get the matching version back from base.c, declare \"VECTOR *unset;\" first and use unset[1] instead of axes[1] in the three stores after SquareRoot0."
+  ],
+  "status": "skipped",
+  "updated": "2026-12-23"
+ },
  "asm/ovl/effect_243/nonmatchings/effect_243/func_801A247C": {
   "attempts": 1,
   "best_diff": 0,
