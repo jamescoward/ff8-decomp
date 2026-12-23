@@ -299,6 +299,12 @@ a vblank handler that never ran (R32), a division by zero (R31), a return value 
 a data name of battle's that the link took for the movie overlay's first function
 (`port/tools/gen_link.py`), and the host program running at twice the game's speed.
 
+Longer runs, made by hand with buttons in the fixture (`pad=`), agree with the PS1 in the same way:
+the walk from the world map into Balamb Garden's gate, the first 720 frames of `field.txt` with the
+player walking about, the opening movie and the infirmary up to Dr. Kadowaki's question, and about 20
+other fields. With a draft of `func_800ACF84`, so does a whole fight in `battle.txt`: the attacks,
+the victory, the results screen and the way back to the world map.
+
 ### The nightly integration check
 
 Matched functions compile to the original bytes, so they can't break the game. What can is the

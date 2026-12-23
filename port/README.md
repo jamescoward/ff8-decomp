@@ -121,9 +121,11 @@ and PSY-Z's SDL: `git -C port/psyz submodule update --init external/SDL`. Everyt
   names. CI's disc job runs it. Today `field.txt` and `world.txt` run, and `battle.txt` stops at a
   function with no C (`func_800ACF84`, once its monsters have loaded). `step-over=` in a fixture names
   one function with no C that the fixture reaches and doesn't need, and `pad=` holds buttons from a
-  frame on, on both sides of the comparison below. A fixture has a new game's party and story state, which not every
-  field can start from: field 131 never finishes loading, and fields 100, 103 and 105 unpack a
-  model past the end of main RAM. Task C8's emulator runs will show whether the PS1 does the same.
+  frame on, on both sides of the comparison below. A fixture has
+  a new game's party and story state, which not every field can start from. Of fields 72 to 259, 86
+  crash: nearly all of them unpack a model past the end of main RAM, because a script asks for one
+  that the field's model table doesn't have in the form the loader reads. The PS1 stops in every one
+  of those that was tried there (72, 83, 93, 96, 100, 122, 186 and 200) too.
 - `python3 port/tools/ram_compare.py --disc DISC.cue port/scenarios/field.txt` compares the
   program's `psx_ram` with a PS1's main RAM at the same frame of a fixture (task C8), which shows
   where the port behaves differently from the game. It needs the emulator (`bash
