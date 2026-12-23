@@ -3,8 +3,12 @@
  * @brief Break
  */
 #include "common.h"
+#include "effect.h"
+#include "effect/effect_117_314C.h"
 
-INCLUDE_ASM("asm/ovl/effect_117/nonmatchings/effect_117", func_801A0000);
+static void *func_801A0000(EffectAnimSet *arg0) {
+    return func_801A3B20(arg0);
+}
 
 INCLUDE_ASM("asm/ovl/effect_117/nonmatchings/effect_117", func_801A0020);
 

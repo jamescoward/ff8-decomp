@@ -2,7 +2,16 @@
 #define EFFECT_EFFECT_032_2FC0_H
 
 #include "common.h"
+#include "effect.h"
+#include "effect/lib/tint.h"
+#include "battle/bc_object9.h"
 
-void func_801A38A0(void);
+void func_801A38A0(EffectEntity *entity);
+
+extern EffectTintStep D_801A3E60[];
+
+extern u8 D_801A3E6C[];
+
+extern func_800B2A84_List D_801D2820;
 
 #endif /* EFFECT_EFFECT_032_2FC0_H */

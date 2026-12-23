@@ -9,6 +9,24 @@
 #include "battle/bc_object9.h"
 #include "battle/bc_object10.h"
 
+extern s32 D_801C7110;
+
+extern u8 *D_801C710C;
+
+extern func_800B2A84_List D_801C70FC;
+
+typedef struct {
+    /** 0x00 */ func_800B2A84_Node node;
+    /** 0x0C */ s16 unkC;
+    /** 0x0E */ s16 unkE;
+    /** 0x10 */ SVECTOR unk10;
+    /** 0x18 */ s16 unk18;
+    /** 0x1A */ s16 unk1A;
+    /** 0x1C */ s16 unk1C;
+    /** 0x1E */ s16 unk1E;
+    /** 0x20 */ s16 unk20;
+} D_801C70FC_Node;
+
 s32 func_801A2EC4(BattleEffectSlot *slot, s32 id, s32 arg2, SVECTOR *out);
 
 typedef struct {
@@ -122,4 +140,11 @@ INCLUDE_ASM("asm/ovl/effect_167/nonmatchings/effect_167", func_801A30E0);
 
 INCLUDE_ASM("asm/ovl/effect_167/nonmatchings/effect_167", func_801A3508);
 
-INCLUDE_ASM("asm/ovl/effect_167/nonmatchings/effect_167", func_801A3AA0);
+static s32 func_801A3AA0(D_801C70FC_Node *arg0) {
+    s32 done;
+
+    D_801C7110 = (s32)((arg0->unkC & 1) ? D_801C710C + 0x8000 : D_801C710C);
+    done = (func_800B2B68(&D_801C70FC) == 0) * 2;
+    arg0->unkC++;
+    return done;
+}

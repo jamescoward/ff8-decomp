@@ -410,9 +410,20 @@ for those.
 
 ## Phase E: a game that plays from start to finish
 
-The owner set this order on 23 December 2026. Scheduled sessions work on it, one on battles (items
-1 and 3) and one on speed (item 2), one part per pull request, and add a "So far:" note under the
-item.
+The owner set this order on 23 December 2026. Scheduled sessions work on it on two tracks, one part
+per pull request, and add a "So far:" note under the item. By that evening items 1 and 2 were nearly
+done, and the owner agreed to widen both tracks. This goes before a narrower list in a session's own
+instructions:
+
+- **Track battles, the story:** item 3, then what is left of item 1, then item 5. It fixes what stops
+  the game or makes it play wrongly.
+- **Track speed, the console:** what the owner's console tests found (item 4) and nobody has fixed, then
+  item 2 by the console's own numbers, then the next console kit, then discs 3 and 4 once they are where
+  sessions can reach them. It fixes what is slow or looks wrong on the 3DS.
+
+A bug on the other track's subject goes into `docs/port-requests.md`, not into a fix. Battle effects with
+no C belong to the effects runs (`agent/effects-order.md`): make the port carry on without one, and name
+the ones the story needs in the summary.
 
 1. **Battles that play from start to finish**, on many stages, with attacks, magic, Guardian
    Forces and items, ending in a win, a loss or an escape, and going back to the field or the world
@@ -436,6 +447,10 @@ item.
    The effects were also tried in fights they don't belong to, and none leaves a battle stuck.
    The 3DS program does the same in Azahar: a win with limit breaks back to the world map, a loss back to the
    title, and the Fake President becoming Gerogero.
+
+   Battle 832 can stop for good on the PS1 too, so it's nothing to fix. It's a copy of battle 104
+   whose second form is monster 142, with 10 HP. When its turn comes it uses ability 0x83 (effect 289), and
+   after that nobody acts again, in the emulator as in the port. It can only be won before then.
 2. **Speed on the 3DS.** Keep the world map, busy fields and battles well inside their frame time
    in Azahar, with the pictures unchanged. The emulator's times are only a guide until item 4.
 
@@ -451,6 +466,13 @@ item.
 4. **A test on a New 3DS** (Ask). Only the owner can do this. Until then, keep
    `port/tools/hwrun.py` and its instructions in `port/README.md` ready, so that it takes a few
    minutes.
+5. **The story, from NEW GAME on.** Play on from where the committed routes of `port/tools/play.py` end,
+   through disc 1 in the order of the story, with nothing preset: on the host first, then the same route in
+   Azahar. Fix what breaks, compare it with the PS1 game in the emulator, and commit the longer route, so
+   that the next session goes on from there.
+
+   So far: the committed route goes from NEW GAME through the first battle and the first save to the world
+   map on the host. The Fire Cavern has been played too, Ifrit included, from the save made there.
 
 After that: the other three discs, then what the end of Phase D leaves for later.
 

@@ -68,6 +68,8 @@ INS_RE = re.compile(r"^\s*/\*\s*[0-9A-F]+\s+([0-9A-F]{8})\s+[0-9A-F]{8}\s*\*/\s*
 SYMREF_RE = re.compile(r"(?<![\w.$%])([A-Za-z_][A-Za-z0-9_]*)(?:\s*\+\s*(0x[0-9A-Fa-f]+|\d+))?")
 SUB_RE = re.compile(r"^    - \[(0x[0-9A-Fa-f]+), ([.\w]+)(?:, ([\w/]+))?\]\s*$")
 PLACEHOLDER_RE = re.compile(r"^(?:func|D|jtbl)_([0-9A-F]{8})$")
+# The lowest address an effect overlay is loaded at.
+EFFECT_VRAM = 0x80190000
 PARAMS_NAMES = ("EFFECT_EMITTER_COUNT", "EFFECT_PARTICLE_COUNT")
 
 
@@ -157,14 +159,17 @@ class Index:
         """One overlay per form of a library file: (effect, members).
 
         A library file can compile to different code in different overlays,
-        from what their effect_params.h says. Each form found among the
-        overlays that already link the file can be matched against.
+        from what their effect_params.h says, or to the same code with another
+        global in it. Each form found among the overlays that already link the
+        file can be matched against.
         """
         out = []
         seen = set()
         for effect in sorted(self.libs[lib]):
             members = self.libs[lib][effect]
-            form = tuple(masked_hash(m["asm"]) for m in members)
+            params = params_defines(effect)
+            form = (tuple(masked_hash(m["asm"]) for m in members),
+                    tuple(params.get(n, "0") for n in sorted(lib_params(lib)) if n not in PARAMS_NAMES))
             if form not in seen:
                 seen.add(form)
                 out.append((effect, members))
@@ -204,6 +209,7 @@ class Index:
                     for j in range(n):
                         m = members[i + j]
                         if self.gid[m["asm"]] == ref_g[j]:
+                            exact = exact and resident_globals(m["asm"]) == resident_globals(ref[j]["asm"])
                             continue
                         if masked_hash(m["asm"]) == ref_h[j]:
                             exact = False
@@ -255,6 +261,15 @@ def asm_symbols(path):
                         continue
                     out.append((name, int(off, 0) if off else 0))
     return out
+
+
+def resident_globals(path, cache={}):
+    """The globals below the effect overlays that a function refers to, in order.
+    Two forms of a library file can differ only in these."""
+    if path not in cache:
+        placeholders = [PLACEHOLDER_RE.match(name) for name, _ in asm_symbols(path)]
+        cache[path] = [m.group(0) for m in placeholders if m and int(m.group(1), 16) < EFFECT_VRAM]
+    return cache[path]
 
 
 def rodata_labels(path):
@@ -353,6 +368,7 @@ def lib_params(lib, cache={}):
     for d in os.listdir(base):
         known |= set(params_defines(d))
     words = set()
+    macros = {}
     seen = set()
 
     def walk(path):
@@ -361,10 +377,20 @@ def lib_params(lib, cache={}):
         seen.add(path)
         with open(path) as f:
             text = f.read()
-        words.update(re.findall(r"\b[A-Z][A-Z0-9_]+\b", text))
+        # A macro counts only when something uses it: a header can define one from a
+        # params name that this library file never needs.
+        for name, body in re.findall(r"^#define (\w+)((?:[^\n]*\\\n)*[^\n]*)$", text, re.M):
+            macros.setdefault(name, set()).update(re.findall(r"\b[A-Z][A-Z0-9_]+\b", body))
+        rest = re.sub(r"^#define (?:[^\n]*\\\n)*[^\n]*$", "", text, flags=re.M)
+        words.update(re.findall(r"\b[A-Z][A-Z0-9_]+\b", rest))
         for inc in re.findall(r'#include "(effect/lib/[\w]+\.h)"', text):
             walk(os.path.join(ROOT, "include", inc))
     walk(os.path.join(ROOT, "src", "effect", lib + ".c"))
+    todo = list(words)
+    while todo:
+        new = macros.pop(todo.pop(), set()) - words
+        words.update(new)
+        todo.extend(new)
     cache[lib] = words & known
     return cache[lib]
 
@@ -632,8 +658,9 @@ ITEM_DEF_RE = re.compile(r"^[A-Za-z_][\w\s\*]*?\b(\w+)\s*\([^;]*\)\s*\{")
 PROTO_RE = re.compile(r"^(?:extern\s+)?[A-Za-z_][\w\s\*]*?\b(\w+)\s*(?:\([^;{]*\)|\[[^;]*\])?\s*;\s*$")
 
 
-def c_items(path):
-    """Split an effect source into its preamble and top-level items."""
+def c_items(path, any_preamble=False):
+    """Split an effect source into its preamble and top-level items. The preamble may
+    hold only comments and #include lines, unless any_preamble is set."""
     with open(path) as f:
         text = f.read()
     lines = text.split("\n")
@@ -645,7 +672,7 @@ def c_items(path):
             break
         preamble.append(l)
         i += 1
-    for l in preamble:
+    for l in [] if any_preamble else preamble:
         s = l.strip()
         if s and not (s.startswith("#include") or s.startswith("/*") or s.startswith("*")
                       or s.startswith("*/")):
@@ -685,6 +712,11 @@ def own_files(effect):
             if fn.endswith(ext) and re.match(r"%s(_\w+)?\%s$" % (effect, ext), fn):
                 out.append(os.path.join(full, fn))
     return out
+
+
+def squeezed(text):
+    """C with its comments and white space taken out."""
+    return re.sub(r"\s+", "", P.strip_comments(text))
 
 
 def code_of(text):
@@ -735,7 +767,10 @@ def apply_plan(plan):
             piece_of[plan.live[m["asm"]]] = (kind, name)
     for unit in cut:
         path = os.path.join(src_dir, unit + ".c")
-        preamble, items = c_items(path)
+        # Types and declarations at the top can stay when only one stretch of own
+        # functions is left, under the same name.
+        own = [p[1] for p in plan.pieces if p[0] == "own" and p[4] == unit]
+        preamble, items = c_items(path, any_preamble=own == [unit])
         if preamble is None:
             return "%s.c has more than INCLUDE_ASM and plain functions" % unit
         by_name = dict(items)
@@ -750,7 +785,12 @@ def apply_plan(plan):
                     return "%s not found in %s.c" % (live, unit)
                 used.add(live)
             if kind != "own":
-                if any(not by_name[plan.live[m["asm"]]][0].startswith("INCLUDE_ASM") for m in ms):
+                with open(os.path.join(src_dir, name + ".c")) as f:
+                    theirs = squeezed(f.read())
+                bodies = ["\n".join(by_name[plan.live[m["asm"]]]) for m in ms]
+                # C the library has word for word can go, and so can an empty function.
+                if any(not b.startswith("INCLUDE_ASM") and squeezed(b) not in theirs
+                       and not re.search(r"\{\s*\}$", b) for b in bodies):
                     return "%s already has C for a function of %s" % (unit, name)
                 continue
             body = []
@@ -759,7 +799,8 @@ def apply_plan(plan):
                 body.append(text.replace('nonmatchings/%s"' % unit, 'nonmatchings/%s"' % name))
             head = "\n".join(preamble).rstrip("\n")
             head = head.replace("@file %s.c" % unit, "@file %s.c" % name)
-            head = head.replace('#include "effect/%s.h"\n' % unit, "")
+            if name != unit:
+                head = head.replace('#include "effect/%s.h"\n' % unit, "")
             files[os.path.join(src_dir, name + ".c")] = head + "\n\n" + "\n\n".join(body) + "\n"
         if set(by_name) - used:
             return "functions in %s.c with no asm: %s" % (unit, ", ".join(sorted(set(by_name) - used)))

@@ -257,7 +257,18 @@ static void func_801A97EC(EffectEntity *entity) {
     entity->pc++;
 }
 
-INCLUDE_ASM("asm/ovl/effect_053/nonmatchings/effect_053_8D4C", func_801A9844);
+void func_801A9844(EffectEntity *entity) {
+    if (entity->unk063 == 0) {
+        if (entity->unk02B < entity->unk05A - 1) {
+            entity->unk02B++;
+            entity->unk02E++;
+            entity->pc--;
+        } else {
+            *(s16 *)entity->unk060 = 30;
+            entity->pc++;
+        }
+    }
+}
 
 static void func_801A98A8(EffectEntity *entity) {
 

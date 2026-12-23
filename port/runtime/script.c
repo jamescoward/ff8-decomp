@@ -8,6 +8,8 @@
  *                          platform's input gives: libetc's PAD* bits, pressed = 1 (0x0800 Start,
  *                          0x0040 Cross, 0 none), until the next --pad
  *   --frame VBLANK:FILE    write the frame shown at that vblank to FILE, a binary PPM
+ *   --after-battle N       say how the fixture's battle ended, and end the program N vblanks after the
+ *                          game has left it for the map, the field or, after a defeat, the intro
  *   --frames N             end the program, with status 0, at that vblank
  *   --pad-random SEED      instead of --pad, press buttons at random: mostly walking and Cross, at times
  *                          the others, except Circle, which opens the menu. The same seed presses the same buttons
@@ -31,7 +33,7 @@ static struct {
     unsigned int vblank, buttons;
 } pad_steps[MAX_PAD_STEPS];
 static int npad_steps, pad_step;
-static unsigned int vblanks, last_vblank;
+static unsigned int vblanks, last_vblank, after_battle, after_battle_wait;
 static uint32_t random_state;
 static unsigned int random_until;
 static int no_wait;
@@ -73,6 +75,26 @@ void port_script_hold(unsigned int pressed) {
     frame[0] = (char)0xFF;
     frame[1] = frame[2] = frame[3] = 0;
     Psyz_PadsSet(1, frame, sizeof frame);
+}
+
+/* Count down from when another overlay takes the battle's place. How it ended is in the save's counters of
+ * battles won, lost and escaped (SaveMainData in include/gamestate.h). */
+static void follow_battle(void) {
+    static int in_battle, over;
+    const PsxOverlay *o = psx_overlay_by_id(psx_ovl_resident[0]);
+    int now = o && port_strcmp(o->path, "bin/battle/battle.ovl") == 0;
+    if (in_battle && !now && !over) {
+        const unsigned char *save = psx_ram + 0x78054;
+        over = 1;
+        after_battle += vblanks;
+        port_log("battle: over at vblank %u, %u won, %u lost, %u escaped\n", vblanks, *(const uint32_t *)save,
+                 *(const uint16_t *)(save + 4), *(const uint16_t *)(save + 6));
+    }
+    in_battle |= now;
+    if (over && vblanks >= after_battle) {
+        port_log("battle: stopping %u vblanks after it\n", after_battle_wait);
+        plat_exit(0);
+    }
 }
 
 static unsigned int random_below(unsigned int n) {
@@ -148,6 +170,9 @@ void port_script_vsync(void) {
     while (frame_step < nframes && frames[frame_step].vblank <= vblanks) {
         port_script_write_frame(frames[frame_step++].path);
     }
+    if (after_battle) {
+        follow_battle();
+    }
     if (last_vblank && vblanks >= last_vblank) {
         port_log("frames: stopping at vblank %u\n", vblanks);
         plat_exit(0);
@@ -215,6 +240,10 @@ int port_script_option(const char *name, const char *value) {
     if (port_strcmp(name, "--replay") == 0) {
         port_replay_open(value);
         return 2;
+    }
+    if (port_strcmp(name, "--after-battle") == 0) {
+        after_battle = after_battle_wait = (unsigned int)strtoul(value, NULL, 0);
+        return after_battle ? 2 : -1;
     }
     if (port_strcmp(name, "--frames") == 0) {
         last_vblank = (unsigned int)strtoul(value, NULL, 0);

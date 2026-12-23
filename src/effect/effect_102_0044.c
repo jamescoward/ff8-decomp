@@ -3,10 +3,23 @@
  * @brief Thundara
  */
 #include "common.h"
+#include "psxsdk/libgpu.h"
+#include "battle.h"
+#include "effect.h"
 
 INCLUDE_ASM("asm/ovl/effect_102/nonmatchings/effect_102_0044", func_801A0044);
 
-INCLUDE_ASM("asm/ovl/effect_102/nonmatchings/effect_102_0044", func_801A00E4);
+static POLY_F4 *func_801A00E4(u32 *arg0, POLY_F4 *arg1) {
+    arg1->x1 = arg1->x3 = 320;
+    arg1->x2 = arg1->x0 = 0;
+    arg1->y0 = arg1->y1 = 0;
+    arg1->y2 = arg1->y3 = 216;
+    *(u32 *)&arg1->r0 = *arg0;
+    setlen(arg1, 5);
+    setcode(arg1, 0x2A);
+    addPrim(&D_800FA5E8->frontOT[3], arg1);
+    return arg1 + 1;
+}
 
 INCLUDE_ASM("asm/ovl/effect_102/nonmatchings/effect_102_0044", func_801A016C);
 
