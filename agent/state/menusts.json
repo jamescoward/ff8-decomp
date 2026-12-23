@@ -221,15 +221,24 @@
   "updated": "2026-12-19"
  },
  "asm/ovl/menusts/nonmatchings/menusts/func_801E8CE4": {
-  "attempts": 1,
-  "best_diff": 186,
-  "model": "deepseek-v4.1-flash",
+  "attempts": 2,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": 186,
+    "date": "2026-12-23",
+    "status": "matched"
+   }
+  ],
+  "model": "opus",
   "notes": [
    "for a person: blocked in round 1: The C is complete and in the guarded form, the normal build matches, and the NON_MATCHING build compiles and links, but the best match attempt still differs in 186 instructions because GCC keeps the zero coordinate in a register (`$fp`) in the target; matching would need a disallowed register barrier. Official `equiv.py` reports DIFF only from two symbol/address-collision artifacts (`menusts_VRAM` at 0x801E5800 vs `func_801E5800`, and `g_charMenuInfo` at 0x801FABC8 treated as stack in one side); locally patching those shows 107/107 trials agree, but it is still `weak` at 78% solid instructions, which needs a person to update tools or `config/portability/equiv.txt`.",
-   "Worth another try. Lesson from func_801E7988, func_801EBF08 and func_801E7318: the original passes positions through x and y locals that start at 0, sometimes with x + 72 where x is 0; literals lose the registers."
+   "Worth another try. Lesson from func_801E7988, func_801EBF08 and func_801E7318: the original passes positions through x and y locals that start at 0, sometimes with x + 72 where x is 0; literals lose the registers.",
+   "Draws one frame of the status screen: it sets the menu brightness from unk2A, draws up to three groups of panels at positions eased from the unk2E values, then a window with the text at unk24. It then draws the stats, weapon and ability panels of the character at unk36, and while unk2C is moving also those of the character at unk37, offset by 384 pixels. It returns the updated ordering table pointer, and func_801E9118 is its only caller."
   ],
-  "status": "stuck",
-  "updated": "2026-12-22"
+  "status": "matched",
+  "updated": "2026-12-23"
  },
  "asm/ovl/menusts/nonmatchings/menusts/func_801E9178": {
   "attempts": 1,
