@@ -6,6 +6,7 @@
 #include "effect.h"
 #include "psxsdk/libc.h"
 #include "psxsdk/libgpu.h"
+#include "psxsdk/inline_c.h"
 #include "battle/bc_object9.h"
 #include "battle/bc_object11.h"
 #include "battle/bc_object13.h"
@@ -70,18 +71,73 @@ typedef struct {
     /** 0x04 */ u8 unk4;
     /** 0x05 */ u8 unk5;
     /** 0x06 */ u8 unk6;
-    /** 0x07 */ u8 pad7[0x18 - 0x7];
+    /** 0x07 */ u8 pad7[0x8 - 0x7];
+    /** 0x08 */ s32 unk8;
+    /** 0x0C */ u8 padC[0x18 - 0xC];
     /** 0x18 */ s32 unk18;
     /** 0x1C */ s32 *unk1C;
     /** 0x20 */ s32 *unk20;
-    /** 0x24 */ u8 pad24[0xD0 - 0x24];
+    /** 0x24 */ u8 pad24[0x48 - 0x24];
+    /** 0x48 */ s32 unk48;
+    /** 0x4C */ u8 pad4C[0x50 - 0x4C];
+    /** 0x50 */ s32 unk50;
+    /** 0x54 */ s32 unk54;
+    /** 0x58 */ SVECTOR unk58;
+    /** 0x60 */ u8 pad60[0x6C - 0x60];
+    /** 0x6C */ SVECTOR unk6C;
+    /** 0x74 */ u8 pad74[0x80 - 0x74];
+    /** 0x80 */ SVECTOR unk80;
+    /** 0x88 */ u8 pad88[0xD0 - 0x88];
     /** 0xD0 */ SVECTOR unkD0;
     /** 0xD8 */ u8 padD8[0xE4 - 0xD8];
     /** 0xE4 */ SVECTOR unkE4;
     /** 0xEC */ u8 padEC[0xF8 - 0xEC];
     /** 0xF8 */ MATRIX unkF8;
-    /** 0x118 */ u8 pad118[0x138 - 0x118];
+    /** 0x118 */ MATRIX unk118;
 } func_801A3060_scratch;
+
+#define FUNC_801A3060_SCRATCH_UNK18_FLAG_1 0x1
+#define FUNC_801A3060_SCRATCH_UNK18_FLAG_40 0x40
+#define FUNC_801A3060_SCRATCH_UNK54_FLAG_20000 0x20000
+#define FUNC_801A3060_SCRATCH_UNK54_FLAG_40000 0x40000
+
+typedef struct {
+    /** 0x00 */ u32 unk0;
+    /** 0x04 */ u16 unk4;
+    /** 0x06 */ u16 unk6;
+    /** 0x08 */ union {
+        u32 word;
+        u16 half[2];
+    } unk8;
+    /** 0x0C */ u32 unkC;
+    /** 0x10 */ u32 unk10;
+} func_801A0878_rec;
+
+// The packet has the shape of a POLY_FT3, but its colour and code, and each pair of texture
+// coordinates, are written as one word, which the SDK's separate fields can't express.
+typedef struct {
+    /** 0x00 */ u32 tag;
+    /** 0x04 */ u32 unk4;
+    /** 0x08 */ u16 unk8;
+    /** 0x0A */ u16 unkA;
+    /** 0x0C */ u32 unkC;
+    /** 0x10 */ u16 unk10;
+    /** 0x12 */ u16 unk12;
+    /** 0x14 */ u32 unk14;
+    /** 0x18 */ u16 unk18;
+    /** 0x1A */ u16 unk1A;
+    /** 0x1C */ u32 unk1C;
+} func_801A0878_packet;
+
+#define FUNC_801A0878_PACKET_UNK4_FLAG_2000000 0x2000000
+#define FUNC_801A0878_CLIP_FLAG_1 0x1
+#define FUNC_801A0878_CLIP_FLAG_2 0x2
+#define FUNC_801A0878_CLIP_FLAG_4 0x4
+#define FUNC_801A0878_CLIP_FLAG_10 0x10
+#define FUNC_801A0878_CLIP_FLAG_20 0x20
+#define FUNC_801A0878_CLIP_FLAG_40 0x40
+#define FUNC_801A0878_SCREEN_WIDTH 320
+#define FUNC_801A0878_SCREEN_HEIGHT 216
 
 typedef struct {
     /** 0x00 */ SVECTOR unk0;
@@ -198,7 +254,7 @@ extern SVECTOR D_801E48D4;
 void ReadGeomOffset(s32 *ofx, s32 *ofy);
 
 u8 *func_801A0774(func_801A3060_scratch *arg0, u32 *arg1, s32 arg2, u8 *arg3);
-u8 *func_801A0878(func_801A3060_scratch *arg0, u32 *arg1, s32 arg2, u8 *arg3);
+static u8 *func_801A0878(func_801A3060_scratch *arg0, u32 *arg1, s32 arg2, u8 *arg3);
 u8 *func_801A0CC0(func_801A3060_scratch *arg0, u32 *arg1, s32 arg2, u8 *arg3);
 static u8 *func_801A1144(func_801A3060_scratch *arg0, u32 *arg1, s32 arg2, u8 *arg3);
 static void func_801A122C(func_801A140C_arg0 *arg0, s32 *arg1);
@@ -247,7 +303,109 @@ INCLUDE_ASM("asm/ovl/effect_146/nonmatchings/effect_146", func_801A041C);
 
 INCLUDE_ASM("asm/ovl/effect_146/nonmatchings/effect_146", func_801A0774);
 
-INCLUDE_ASM("asm/ovl/effect_146/nonmatchings/effect_146", func_801A0878);
+static u8 *func_801A0878(func_801A3060_scratch *arg0, u32 *arg1, s32 arg2, u8 *arg3) {
+    func_801A0878_rec *rec;
+    func_801A0878_packet *prim;
+    s32 *data;
+    s32 *verts;
+    s32 count;
+    s32 i;
+    s32 index;
+    s32 clip;
+    u32 color;
+
+    data = arg0->unk20;
+    count = *data;
+    verts = arg0->unk1C;
+    arg0->unk20 = data + 1;
+    // after the count, the list at unk20 holds func_801A0878_rec records
+    rec = (func_801A0878_rec *)(data + 1);
+    // arg3 is a byte cursor, because each drawer writes its own kind of packet through it
+    prim = (func_801A0878_packet *)arg3;
+    for (i = 0; i < count; i++, rec++) {
+        /**
+         * Each index counts words, and an SVECTOR starts there. The match needs the first two copies
+         * inside their own do-while blocks. gcc counts the uses of verts there as if they were in a
+         * deeper loop, so verts gets its register before rec and i.
+         **/
+        index = rec->unk4;
+        do {
+            arg0->unk58 = *(SVECTOR *)&verts[index];
+        } while (0);
+        arg0->unk58.vx -= arg0->unkD0.vx;
+        arg0->unk58.vz -= arg0->unkD0.vz;
+        index = rec->unk6;
+        do {
+            arg0->unk6C = *(SVECTOR *)&verts[index];
+        } while (0);
+        arg0->unk6C.vx -= arg0->unkD0.vx;
+        arg0->unk6C.vz -= arg0->unkD0.vz;
+        index = rec->unk8.half[0];
+        arg0->unk80 = *(SVECTOR *)&verts[index];
+        arg0->unk80.vx -= arg0->unkD0.vx;
+        arg0->unk80.vz -= arg0->unkD0.vz;
+        arg0->unk118.t[0] = arg0->unkD0.vx;
+        arg0->unk118.t[1] = arg0->unkD0.vy;
+        arg0->unk118.t[2] = arg0->unkD0.vz;
+        RotMatrix(&arg0->unkE4, &arg0->unk118);
+        CompMatrix(&arg0->unkF8, &arg0->unk118, &arg0->unk118);
+        gte_SetRotMatrix(&arg0->unk118);
+        gte_SetTransMatrix(&arg0->unk118);
+        gte_ldv3(&arg0->unk58, &arg0->unk6C, &arg0->unk80);
+        gte_rtpt();
+        setlen(prim, 7);
+        color = rec->unk0;
+        prim->unk4 = color;
+        if (arg0->unk18 & FUNC_801A3060_SCRATCH_UNK18_FLAG_1) {
+            prim->unk4 = color | FUNC_801A0878_PACKET_UNK4_FLAG_2000000;
+        }
+        prim->unkC = rec->unkC;
+        prim->unk14 = rec->unk10;
+        prim->unk1C = rec->unk8.word >> 16;
+        gte_stflg(&arg0->unk54);
+        if (!(arg0->unk54 & (FUNC_801A3060_SCRATCH_UNK54_FLAG_20000 | FUNC_801A3060_SCRATCH_UNK54_FLAG_40000))) {
+            gte_nclip();
+            gte_stopz(&arg0->unk48);
+            gte_stsxy3(&prim->unk8, &prim->unk10, &prim->unk18);
+            gte_avsz3();
+            clip = 0;
+            if (prim->unk8 > FUNC_801A0878_SCREEN_WIDTH) {
+                clip = FUNC_801A0878_CLIP_FLAG_1;
+            }
+            if (prim->unk10 > FUNC_801A0878_SCREEN_WIDTH) {
+                clip |= FUNC_801A0878_CLIP_FLAG_2;
+            }
+            if (prim->unk18 > FUNC_801A0878_SCREEN_WIDTH) {
+                clip |= FUNC_801A0878_CLIP_FLAG_4;
+            }
+            if (prim->unkA > FUNC_801A0878_SCREEN_HEIGHT) {
+                clip |= FUNC_801A0878_CLIP_FLAG_10;
+            }
+            if (prim->unk12 > FUNC_801A0878_SCREEN_HEIGHT) {
+                clip |= FUNC_801A0878_CLIP_FLAG_20;
+            }
+            if (prim->unk1A > FUNC_801A0878_SCREEN_HEIGHT) {
+                clip |= FUNC_801A0878_CLIP_FLAG_40;
+            }
+            if ((clip & (FUNC_801A0878_CLIP_FLAG_1 | FUNC_801A0878_CLIP_FLAG_2 | FUNC_801A0878_CLIP_FLAG_4)) !=
+                    (FUNC_801A0878_CLIP_FLAG_1 | FUNC_801A0878_CLIP_FLAG_2 | FUNC_801A0878_CLIP_FLAG_4) &&
+                (clip & (FUNC_801A0878_CLIP_FLAG_10 | FUNC_801A0878_CLIP_FLAG_20 | FUNC_801A0878_CLIP_FLAG_40)) !=
+                    (FUNC_801A0878_CLIP_FLAG_10 | FUNC_801A0878_CLIP_FLAG_20 | FUNC_801A0878_CLIP_FLAG_40)) {
+                gte_stotz(&arg0->unk50);
+                if (arg0->unk18 & FUNC_801A3060_SCRATCH_UNK18_FLAG_40) {
+                    gte_ldrgb(&prim->unk4);
+                    gte_lddp(arg0->unk8);
+                    gte_dpcs();
+                    gte_strgb(&prim->unk4);
+                }
+                addPrim(&arg1[arg0->unk50 >> arg2], prim);
+                prim++;
+            }
+        }
+    }
+    arg0->unk20 = (s32 *)rec;
+    return (u8 *)prim;
+}
 
 INCLUDE_ASM("asm/ovl/effect_146/nonmatchings/effect_146", func_801A0CC0);
 
