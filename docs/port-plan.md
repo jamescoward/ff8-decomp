@@ -448,12 +448,14 @@ the ones the story needs in the summary.
 2. **Speed on the 3DS.** Keep the world map, busy fields and battles well inside their frame time
    in Azahar, with the pictures unchanged. The emulator's times are only a guide until item 4.
 
-   So far: in Azahar everything measured keeps its frame time. The game's core is busy 14 to 21 of the world map's
-   33 ms, 2 to 20 of a field's 33 (17 fields, the cafeteria and a room with 2800 polygons among them) and 14
-   to 27 of a battle's 67 (six encounters, two of them fought). In these 25 scenes, two frames each, at most
-   0.6% of the pixels are more than one colour step from the software renderer's. A readback, which stops the
-   CPU and the GPU for each other on a console and costs next to nothing in Azahar, now happens in none of
-   them: the world map had 3.5 a frame, for the palettes it tints. What is left needs the numbers of item 4.
+   So far: in Azahar everything measured keeps its frame time. The game's core is busy 14 to 19 of the world
+   map's 33 ms, 2 to 20 of a field's 33 (17 fields, the cafeteria and a room with 2800 polygons among them)
+   and 14 to 27 of a battle's 67 (six encounters, four fights among them, with magic and summons called). In
+   25 of these scenes, two frames each, at most 0.6% of the pixels are more than one colour step from the
+   software renderer's. A readback, which stops the CPU and the GPU for each other on a console and costs
+   next to nothing in Azahar, happens in none of them. When reading Azahar's times, know that a call that
+   flushes the CPU's cache costs 35 µs there whatever its size (measured with 1 KB to 128 KB), which makes
+   loading and fades look slower than they need be. What is left needs the numbers of item 4.
 3. **The last battle stages** that aren't split yet: 37, 92, 137 and 147.
 4. **A test on a New 3DS** (Ask). Only the owner can do this. Until then, keep
    `port/tools/hwrun.py` and its instructions in `port/README.md` ready, so that it takes a few
