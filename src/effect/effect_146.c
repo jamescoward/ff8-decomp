@@ -10,12 +10,14 @@
 #include "battle/bc_object11.h"
 #include "battle/bc_object13.h"
 #include "battle/bc_object14.h"
+#include "battle/bc_object16.h"
 #include "effect/effect_146.h"
 
 #define D_801CBCFC_COUNT 15
 #define D_801CBECC_COUNT 2
 #define D_801CBEFC_COUNT 100
 #define D_801DCD2C_COUNT 60
+#define D_801DD0EC_BUFFERS 2
 #define D_801DD86C_COUNT 120
 #define D_801DDDBC_ROWS 8
 #define D_801DDDBC_COLUMNS 9
@@ -99,13 +101,19 @@ typedef struct {
     /** 0x10 */ s32 unk10;
 } D_801DF76C_Struct;
 
+typedef struct {
+    /** 0x00 */ s32 unk0;
+    /** 0x04 */ s32 unk4;
+    /** 0x08 */ SVECTOR unk8[D_801DD86C_COUNT];
+} D_801C6004_Struct;
+
 // The lists in D_801DDDBC end with the value 1 instead of NULL.
 #define D_801DDEEC_UNK0_1 ((D_801DDEEC_Struct *)1)
 
 extern u8 D_801A54B0[];
 extern u8 D_801A5838[];
 extern BattleSpriteAnim D_801C5E58;
-extern SVECTOR D_801C600C[];
+extern D_801C6004_Struct D_801C6004;
 extern SVECTOR D_801C6CF4[];
 extern s32 D_801CAA3C[];
 extern u8 D_801CBB10[];
@@ -125,6 +133,7 @@ extern u8 D_801CCD1C[2][0x8000];
 extern u8 *D_801DCD1C;
 extern s32 D_801DCD20;
 extern D_801DCD2C_Struct D_801DCD2C[D_801DCD2C_COUNT];
+extern SVECTOR D_801DD0EC[D_801DD0EC_BUFFERS][D_801DD86C_COUNT];
 extern SVECTOR D_801DD86C[D_801DD86C_COUNT];
 extern D_801DDEEC_Struct *D_801DDDBC[D_801DDDBC_ROWS][D_801DDDBC_COLUMNS];
 extern s32 D_801DDEDC;
@@ -148,7 +157,7 @@ static s32 func_801A382C(func_801A4EA4_arg0 *arg0);
 static s32 func_801A3944(func_801A4EA4_arg0 *arg0);
 static s32 func_801A3BF0(func_801A4EA4_arg0 *arg0);
 static void func_801A4258(SVECTOR *arg0, SVECTOR *arg1);
-s32 func_801A4314(func_801A4EA4_arg0 *arg0);
+static s32 func_801A4314(func_801A4EA4_arg0 *arg0);
 s32 func_801A4548(func_801A4EA4_arg0 *arg0);
 s32 func_801A4CB4(func_801A5440_arg0 *arg0);
 static void func_801A4D10(SubEntry *arg0, s32 arg1, SVECTOR *arg2);
@@ -575,7 +584,58 @@ static void func_801A4258(SVECTOR *arg0, SVECTOR *arg1) {
     }
 }
 
-INCLUDE_ASM("asm/ovl/effect_146/nonmatchings/effect_146", func_801A4314);
+static s32 func_801A4314(func_801A4EA4_arg0 *arg0) {
+    SVECTOR rot;
+    MATRIX matrix;
+    VECTOR scale;
+    BattleEffectPrim *prim;
+    s32 i;
+    s32 frame;
+    s32 buffer;
+    SVECTOR *verts;
+
+    rot.vx = 0;
+    rot.vy = 0;
+    rot.vz = 0;
+    RotMatrix(&rot, &matrix);
+    matrix.t[0] = arg0->unk10.vx;
+    matrix.t[1] = arg0->unk10.vy;
+    matrix.t[2] = arg0->unk10.vz;
+    scale.vx = scale.vy = scale.vz = arg0->unk1C;
+    ScaleMatrix(&matrix, &scale);
+    CompMatrix(&D_800F02C8, &matrix, &matrix);
+    SetRotMatrix(&matrix);
+    SetTransMatrix(&matrix);
+    prim = func_800B3698(sizeof(*prim));
+    prim->dispatch = &D_801C6004.unk0;
+    prim->unk08.bytes.bgR = prim->unk08.bytes.bgG = prim->unk08.bytes.bgB = 0;
+    prim->depth = arg0->unkC * (ONE / 12);
+    if (arg0->unkC < 12) {
+        frame = arg0->unkC;
+        verts = D_801C6004.unk8;
+        buffer = arg0->unkE;
+        // Indexing D_801C6004.unk8 with i doesn't match, so it is stepped instead.
+        for (i = 0; i < D_801DD86C_COUNT; i++, verts++) {
+            D_801DD0EC[buffer][i].vx = verts->vx + D_801DD86C[i].vx * frame;
+            D_801DD0EC[buffer][i].vy = verts->vy + D_801DD86C[i].vy * frame;
+            D_801DD0EC[buffer][i].vz = verts->vz + D_801DD86C[i].vz * frame;
+        }
+        prim->unk04 = (s32 *)D_801DD0EC[buffer];
+        // Setting flags once after the if/else doesn't match.
+        prim->flags = BATTLE_EFFECT_PRIM_FLAG_UNK40 | BATTLE_EFFECT_PRIM_FLAG_UNK80 | BATTLE_EFFECT_PRIM_FLAG_UNK2000;
+    } else {
+        prim->unk04 = (s32 *)D_801C6CF4;
+        prim->flags = BATTLE_EFFECT_PRIM_FLAG_UNK40 | BATTLE_EFFECT_PRIM_FLAG_UNK80 | BATTLE_EFFECT_PRIM_FLAG_UNK2000;
+    }
+    // func_800CBC68 takes and returns the primitive pointer as an s32.
+    D_801DCD1C = (u8 *)func_800CBC68(prim, D_800FA5E8->ot, 2, (s32)D_801DCD1C);
+    func_800B36B8(sizeof(*prim));
+    if (D_800EEC5C & (BATTLE_STATE_UNK001 | BATTLE_STATE_UNK200)) {
+        return 0;
+    }
+    arg0->unkC++;
+    return (arg0->unkC > 12) * 2;
+}
 
 INCLUDE_ASM("asm/ovl/effect_146/nonmatchings/effect_146", func_801A4548);
 
@@ -650,7 +710,7 @@ static s32 func_801A4EA4(func_801A4EA4_arg0 *arg0) {
         task = func_800B2A84(&D_801CCD0C, func_801A3944);
         task->unkC = 0;
         task->unk10 = arg0->unk10;
-        func_801A4258(D_801C600C, D_801C6CF4);
+        func_801A4258(D_801C6004.unk8, D_801C6CF4);
     }
     if (arg0->unkC == 1) {
         task = func_800B2A84(&D_801CCD0C, func_801A3BF0);
