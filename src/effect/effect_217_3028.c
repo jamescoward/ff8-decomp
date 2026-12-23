@@ -29,7 +29,13 @@ s32 func_801A39A8(func_801A39A8_arg0 *arg0);
 
 INCLUDE_ASM("asm/ovl/effect_217/nonmatchings/effect_217_3028", func_801A3028);
 
-INCLUDE_ASM("asm/ovl/effect_217/nonmatchings/effect_217_3028", func_801A312C);
+void func_801A312C(s32 arg0, s32 arg1, SVECTOR *arg2) {
+    s32 scale = rcos(arg0);
+
+    arg2->vy = -rsin(arg0);
+    arg2->vx = (rsin(arg1) * scale) >> 12;
+    arg2->vz = (-rcos(arg1) * scale) >> 12;
+}
 
 INCLUDE_ASM("asm/ovl/effect_217/nonmatchings/effect_217_3028", func_801A31B4);
 
