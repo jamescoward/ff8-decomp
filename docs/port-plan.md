@@ -451,6 +451,23 @@ the ones the story needs in the summary.
    Battle 832 can stop for good on the PS1 too, so it's nothing to fix. It's a copy of battle 104
    whose second form is monster 142, with 10 HP. When its turn comes it uses ability 0x83 (effect 289), and
    after that nobody acts again, in the emulator as in the port. It can only be won before then.
+   Battle 981, the last boss's last form on its own, never ends on the PS1 either, and 982 is the same but for
+   her place in the list. The finale is battle 511, which goes through all her forms by itself. There she stands
+   in slot 5, and her script removes slots 5 and 6 at the end. In 981 she stands in slot 3, so it misses her.
+
+   What battles need from an effect besides its hits, from a search of the 333 effects with split asm for
+   what they call and store in the battle's code:
+
+   - **Needed:** the next monster of 20, 303 and 315, which the port brings in itself.
+   - **Only seen or heard, so a battle goes on without it:** what a monster says during 66, 76, 110, 218 and 227,
+     another stage's model in 69, 76 and 209, Scan's window (40 and 68), and the camera, tints and sounds of
+     many. 77, the last boss's death, also stops the fighters' time and takes the menus away. The port wins
+     battle 511 without it.
+   - **Never the effect's work:** monsters that a script brings in or removes, GFs and items to win, and how the battle
+     ends.
+
+   Effects 142, 143, 147, 150, 157, 158, 182, 305, 321 and 344 aren't split yet. Run the same search on them when
+   they are: calls of `func_800AB11C`, of `func_8009ACEC` and of anything else that changes `D_800ED148`.
 2. **Speed on the 3DS.** Keep the world map, busy fields and battles well inside their frame time
    in Azahar, with the pictures unchanged. The emulator's times are only a guide until item 4.
 
