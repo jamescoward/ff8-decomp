@@ -3,6 +3,7 @@
  * @brief Stare
  */
 #include "common.h"
+#include "effect/effect_045.h"
 #include "effect/effect_045_6820.h"
 #include "effect.h"
 #include "effect/lib/entity.h"
@@ -153,7 +154,11 @@ INCLUDE_ASM("asm/ovl/effect_045/nonmatchings/effect_045_6820", func_801A7530);
 
 INCLUDE_ASM("asm/ovl/effect_045/nonmatchings/effect_045_6820", func_801A7584);
 
-INCLUDE_ASM("asm/ovl/effect_045/nonmatchings/effect_045_6820", func_801A7604);
+static void func_801A7604(EffectEntity *entity) {
+    if (entity->wait == 0 || D_801A7B80->unk4C == 1) {
+        entity->pc++;
+    }
+}
 
 static void func_801A7644(EffectEntity *entity) {
     entity->unk010->unk063 = 0;
