@@ -32,6 +32,8 @@ typedef struct {
     /** 0x43A00 */ D_801B3648_Entry *unk43A00;
 } D_801B3648_Struct;
 
+extern EffectAnimSet *D_801B1770;
+
 extern D_801B3648_Struct *D_801B3648;
 
 func_800B2A84_List *func_8019B25C(EffectAnimSet *arg0);
