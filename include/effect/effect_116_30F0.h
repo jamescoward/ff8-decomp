@@ -10,7 +10,11 @@
 typedef struct D_801B3648_Unk3C9FC {
     /** 0x00 */ SVECTOR unk0;
     /** 0x08 */ SVECTOR unk8;
-    /** 0x10 */ u8 pad10[0x10];
+    /** 0x10 */ DVECTOR unk10;
+    /** 0x14 */ s16 unk14;
+    /** 0x16 */ u8 pad16[0x18 - 0x16];
+    /** 0x18 */ DVECTOR unk18;
+    /** 0x1C */ u8 pad1C[0x20 - 0x1C];
     /** 0x20 */ s16 unk20;
     /** 0x22 */ s16 unk22;
     /** 0x24 */ struct D_801B3648_Unk3C9FC *unk24;

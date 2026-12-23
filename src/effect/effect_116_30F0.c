@@ -229,6 +229,10 @@ static void func_80197248(s16 *arg0, s32 arg1);
 
 static void func_8019727C(void);
 
+void func_801972C4(D_801B3648_Unk3C9FC *arg0, D_801B3648_Unk3C9FC *arg1, DVECTOR *arg2, DVECTOR *arg3);
+
+static void func_801974D8(D_801B3648_Unk3C9FC *arg0, s32 arg1);
+
 static D_801B3648_Unk3C9FC *func_801976D4(SVECTOR *arg0, s32 arg1);
 
 static s32 func_80197788(void);
@@ -746,7 +750,54 @@ static void func_8019727C(void) {
 
 INCLUDE_ASM("asm/ovl/effect_116/nonmatchings/effect_116_30F0", func_801972C4);
 
-INCLUDE_ASM("asm/ovl/effect_116/nonmatchings/effect_116_30F0", func_801974D8);
+static void func_801974D8(D_801B3648_Unk3C9FC *arg0, s32 arg1) {
+    DVECTOR dir;
+    D_801B3648_Unk3C9FC *entry;
+    D_801B3648_Unk3C9FC *next;
+    POLY_GT4 *prim;
+    u32 *ot;
+    s32 color;
+    s32 i;
+
+    entry = arg0;
+    func_801972C4(entry, entry->unk24, NULL, &dir);
+    entry = entry->unk24;
+    // the match needs both loops to count down and to end on i != -1
+    for (i = arg1 - 3; i != -1; i--) {
+        func_801972C4(entry, entry->unk24, &dir, &dir);
+        entry = entry->unk24;
+    }
+    func_801972C4(entry, NULL, &dir, NULL);
+
+    entry = arg0;
+    for (i = arg1 - 2; i != -1; i--) {
+        next = entry->unk24;
+        if (entry->unk14 > 0 && next->unk14 > 0) {
+            prim = D_801B17FC;
+            D_801B17FC = prim + 1;
+            // x and y are copied as one word, and u, v and the CLUT or texture page are stored as one
+            *(s32 *)&prim->x0 = *(s32 *)&entry->unk10;
+            *(s32 *)&prim->x1 = *(s32 *)&entry->unk18;
+            *(u32 *)&prim->u0 = (getClut(320, 250) << 16) | (192 << 8) | 8;
+            *(u32 *)&prim->u1 = (getTPage(1, 1, 384, 256) << 16) | (192 << 8) | 56;
+            // the match needs these two signed, u16 loads the constants with another instruction
+            *(s16 *)&prim->u2 = (192 << 8) | 8;
+            *(s16 *)&prim->u3 = (192 << 8) | 56;
+            *(s32 *)&prim->x2 = *(s32 *)&next->unk10;
+            *(s32 *)&prim->x3 = *(s32 *)&next->unk18;
+            color = entry->unk20 >> 4;
+            // r, g, b and code in one store
+            *(u32 *)&prim->r0 = *(u32 *)&prim->r1 = (color << 16) | (color << 8) | color;
+            color = next->unk20 >> 4;
+            *(u32 *)&prim->r2 = *(u32 *)&prim->r3 = (color << 16) | (color << 8) | color;
+            setPolyGT4(prim);
+            setSemiTrans(prim, 1);
+            ot = &D_800FA5E8->ot[(entry->unk14 + next->unk14) >> 3];
+            addPrim(ot, prim);
+        }
+        entry = next;
+    }
+}
 
 static D_801B3648_Unk3C9FC *func_801976D4(SVECTOR *arg0, s32 arg1) {
     D_801B3648_Unk3C9FC *entry;
