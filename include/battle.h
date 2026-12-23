@@ -800,6 +800,10 @@ extern u8              D_800E3CF0;
 extern u8              D_800E3CF1;
 extern RECT D_800E3CF4;
 extern CVECTOR D_800E3D10;
+extern SVECTOR D_800E3D70;
+extern SVECTOR D_800E3D78;
+extern SVECTOR D_800E3D80;
+extern SVECTOR D_800E3D88;
 extern CVECTOR D_800E3E80;
 extern D_800ECC48_Struct D_800ECC48[];
 extern BattleSystem    D_800ED148;
@@ -1091,6 +1095,7 @@ extern BattleTint D_800EF738[];
 #define BATTLE_STATE_UNK080 0x80
 #define BATTLE_STATE_UNK100 0x100
 #define BATTLE_STATE_UNK200 0x200
+#define BATTLE_STATE_UNK400 0x400
 #define BATTLE_STATE_UNK10000000 0x10000000
 #define BATTLE_STATE_UNK20000000 0x20000000
 #define BATTLE_STATE_UNK40000000 0x40000000
@@ -1103,6 +1108,10 @@ extern s32 D_800EEC5C;
 extern s16 D_800F02A0;
 
 extern s16 D_800F02C2;
+
+extern s16 D_800F02EA;
+
+extern s16 D_800FA500;
 
 /** @brief The world matrix for this frame; effect matrices compose onto it. */
 extern MATRIX D_800F02C8;

@@ -153,6 +153,8 @@ s32 func_800BD2D4(void);
 
 s32 func_800BD304(void);
 
+void func_800BD594(void);
+
 void func_800BD5FC(void);
 
 void func_800BD658(void);
