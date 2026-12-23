@@ -57,6 +57,20 @@ void *port_func_801A0000(void *) __asm__("func_801A0000");
 void *port_effect_start(void *(*entry)(void *), void *effect, unsigned char *over);
 int port_effect_run(int (*run)(void *), void *list);
 #define PORT_EFFECT(entry, effect) port_effect_start((void *(*)(void *))(entry), (effect), &(effect)->unk9)
+/* The battle starts another action. */
+void port_effect_action(void);
+/* The battle is about to do one of the action's hits: 1 when port_effect_hits has done it already. */
+int port_effect_hit_done(const void *hit);
+/* Do the next of the action's hits that an effect that ended too early (port_effect_cut) has left, with the
+ * battle's own function. Returns 0 when there are none. */
+extern int port_effect_cut;
+int port_effect_hits(const void *action, void (*hit)(void *));
+/* End the time for boosting a summon. Returns 1 until the battle has worked out the damage (bc_object21.c). */
+int port_boost_open(void);
+/* Whether the battle still has something to wait for: 0 after an effect that did it all. */
+#define PORT_EFFECT_HITS()                                                 \
+    (port_effect_cut && ((D_800F16A4->unk0[1] == 0xFE && port_boost_open()) || \
+                         port_effect_hits(D_800F16A4, (void (*)(void *))func_800BFE1C)))
 
 /* A frame of the scenario's mode is about to start: called at the top of the mode's frame loop
  * (port/config/patches.txt), so the runtime can count the game's frames, which the PS1 and the port
