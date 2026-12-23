@@ -177,6 +177,7 @@ static s32 *func_801A16FC(s32 arg0);
 D_801CCF78_Struct_UnkD0 *func_801A1768(s32 arg0);
 MATRIX *func_801A21F8(struct EffectAttachment *arg0, s32 arg1, s32 arg2, MATRIX *arg3);
 s32 func_801A247C(VECTOR *arg0, MATRIX *arg1);
+static s32 func_801A26E8(SVECTOR *arg0, SVECTOR *arg1, MATRIX *arg2);
 static void func_801A299C(void);
 static void func_801A2A48(void);
 static void func_801A2CE8(void);
@@ -1041,7 +1042,31 @@ s32 func_801A2628(SVECTOR *arg0, SVECTOR *arg1, MATRIX *arg2) {
     return ret;
 }
 
-INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A26E8);
+static s32 func_801A26E8(SVECTOR *arg0, SVECTOR *arg1, MATRIX *arg2) {
+    s32 angle;
+    s32 ret;
+
+    D_801CCF5C->unkF0.vec.vx = arg1->vx - arg0->vx;
+    D_801CCF5C->unkF0.vec.vy = arg1->vy - arg0->vy;
+    D_801CCF5C->unkF0.vec.vz = arg1->vz - arg0->vz;
+    angle = (func_801A2194(arg0->vx, arg0->vz, arg1->vx, arg1->vz) + 0x400) & 0xFFF;
+    // Both negations below are written as a ones' complement plus one because a minus sign compiles to negu, not the
+    // original's nor and addiu.
+    if (angle < 0x800) {
+        D_801CCF5C->unkF0.vec.vy = ~D_801CCF5C->unkF0.vec.vy + 1;
+    }
+    D_801CCF5C->unkF0.vec.vz = ~D_801CCF5C->unkF0.vec.vz + 1;
+    ret = 0;
+    angle = func_801A2194(arg0->vy, arg0->vz, arg1->vy, arg1->vz);
+    // The match needs two ifs; with && gcc merges the two comparisons into one.
+    if (angle > 0x400) {
+        if (angle < 0xC00) {
+            ret = -1;
+        }
+    }
+    func_801A247C(&D_801CCF5C->unkF0.vec, arg2);
+    return ret;
+}
 
 void func_801A2818(RECT *arg0, u16 *arg1) {
     RECT *rect = &D_801CDE48[D_801CDE46 & (D_801CDE48_COUNT - 1)];
