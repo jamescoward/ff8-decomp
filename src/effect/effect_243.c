@@ -4285,7 +4285,32 @@ void func_801ABA64(s32 arg0, s32 *arg1, s32 *arg2) {
     D_801CCF7C += 3;
 }
 
-INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801ABAD0);
+void func_801ABAD0(void) {
+    if (D_801CDE44 == 0) {
+        s32 value = D_801CCF60->unk4A; // The match needs this reused for the rectangle's index.
+
+        if (value & D_801CCF60_STRUCT_UNK4A_FLAG_8000) {
+            value = D_801CCF7C[1];
+            // The match needs the byte offset added first; indexing unk98 swaps the operands.
+            func_800BB024(GET_OFFSET(RECT, D_801CCF64->unk98, value * sizeof(RECT)), D_801CCF64->unkB4);
+            D_801CCF7C += 2;
+        } else if (value & D_801CCF60_STRUCT_UNK4A_FLAG_4000) {
+            value = D_801CCF7C[1];
+            func_800BB024(GET_OFFSET(RECT, D_801CCF64->unk98, value * sizeof(RECT)),
+                          // The match needs the pointer added first; GET_OFFSET swaps the operands.
+                          (u16 *)((u8 *)D_801CC9F8[D_801CCF7C[2] & 0x7F] + (D_801CCF7C[3] << 12)));
+            D_801CCF7C += 4;
+        } else if (value & D_801CCF60_STRUCT_UNK4A_FLAG_2000) {
+            // The rectangle is stored in the script itself.
+            func_800BB024((RECT *)&D_801CCF7C[1], D_801CCF64->unkB4);
+            D_801CCF7C += 5;
+        } else {
+            func_801ABDFC();
+        }
+    } else {
+        D_801CCF60->unk3E = D_801CCF78->unkC8;
+    }
+}
 
 static void func_801ABC1C(s32 arg0) {
     func_801ABE88(arg0);
