@@ -5,7 +5,14 @@
 #include "common.h"
 #include "effect.h"
 #include "battle/bc_object14.h"
+#include "effect/effect_116.h"
 #include "effect/effect_116_30F0.h"
+
+typedef struct {
+    /** 0x00 */ s16 unk0;
+    /** 0x02 */ s16 unk2;
+    /** 0x04 */ u8 *unk4;
+} D_801B364C_Entry;
 
 typedef struct {
     /** 0x00 */ u8 unk0;
@@ -13,6 +20,8 @@ typedef struct {
     /** 0x02 */ u8 unk2;
     /** 0x03 */ u8 unk3;
     /** 0x04 */ u8 unk4;
+    /** 0x05 */ u8 pad5[3];
+    /** 0x08 */ D_801B364C_Entry unk8[0];
 } D_801B364C_Struct;
 
 extern D_801B364C_Struct *D_801B364C;
@@ -35,7 +44,14 @@ INCLUDE_ASM("asm/ovl/effect_116/nonmatchings/effect_116", func_80190060);
 
 INCLUDE_ASM("asm/ovl/effect_116/nonmatchings/effect_116", func_801900A0);
 
-INCLUDE_ASM("asm/ovl/effect_116/nonmatchings/effect_116", func_801901C0);
+void func_801901C0(s16 arg0, u8 *arg1, s16 arg2) {
+    D_801B364C_Struct *queue = D_801B364C;
+    D_801B364C_Entry *entry = &queue->unk8[queue->unk3++];
+
+    entry->unk0 = arg2;
+    entry->unk2 = arg0;
+    entry->unk4 = arg1;
+}
 
 INCLUDE_ASM("asm/ovl/effect_116/nonmatchings/effect_116", func_801901F8);
 
