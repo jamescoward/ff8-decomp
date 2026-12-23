@@ -12,6 +12,17 @@
 #include "effect/lib/rot.h"
 #include "effect/lib/func_801A0370.h"
 #include "effect/effect_278_20E0.h"
+#include "battle/bc_object1.h"
+
+extern s32 D_801B8B6C;
+
+void func_801A32FC(s32 arg0);
+
+typedef struct {
+    /** 0x0 */ s16 unk0;
+    /** 0x2 */ s16 unk2;
+    /** 0x4 */ u8 *unk4;
+} D_801B8C44_Struct_Unk8;
 
 typedef struct {
     /** 0x0 */ u8 unk0;
@@ -19,6 +30,8 @@ typedef struct {
     /** 0x2 */ u8 unk2;
     /** 0x3 */ u8 unk3;
     /** 0x4 */ u8 unk4;
+    /** 0x5 */ u8 pad5[0x3];
+    /** 0x8 */ D_801B8C44_Struct_Unk8 unk8[1];
 } D_801B8C44_Struct;
 
 extern D_801B8C44_Struct *D_801B8C44;
@@ -175,11 +188,50 @@ void func_801A329C(void) {
 
 INCLUDE_ASM("asm/ovl/effect_278/nonmatchings/effect_278_20E0", func_801A32BC);
 
-INCLUDE_ASM("asm/ovl/effect_278/nonmatchings/effect_278_20E0", func_801A32FC);
+void func_801A32FC(s32 arg0) {
+    D_801B8C44_Struct_Unk8 *entry = &D_801B8C44->unk8[D_801B8C44->unk4];
 
-INCLUDE_ASM("asm/ovl/effect_278/nonmatchings/effect_278_20E0", func_801A33CC);
+    if (entry->unk0 < 3) {
+        func_800BB084(entry->unk4);
+        D_801B8C44->unk1 = entry->unk0;
+    } else if (entry->unk0 < 5) {
+        D_801B8C44->unk2 = 0;
+        func_800C49A8(entry->unk4, &D_801B8C44->unk2);
+        D_801B8C44->unk1 = entry->unk0 - 3;
+    } else {
+        D_801B8C44->unk1 = 0;
+    }
+    D_801B8C44->unk4++;
+    D_801B8C44->unk0 = 0;
+}
 
-INCLUDE_ASM("asm/ovl/effect_278/nonmatchings/effect_278_20E0", func_801A3404);
+void func_801A33CC(s16 arg0, u8 *arg1, s16 arg2) {
+    D_801B8C44_Struct *list = D_801B8C44;
+    D_801B8C44_Struct_Unk8 *entry = &list->unk8[list->unk3++];
+
+    entry->unk0 = arg2;
+    entry->unk2 = arg0;
+    entry->unk4 = arg1;
+}
+
+void func_801A3404(void) {
+    D_801B8C44_Struct_Unk8 *entry;
+
+    if (D_801B8C44->unk0 != 0) {
+        return;
+    }
+    if (D_801B8C44->unk4 < D_801B8C44->unk3) {
+        entry = &D_801B8C44->unk8[D_801B8C44->unk4];
+        if (D_801B8C44->unk1 != 0) {
+            D_801B8C44->unk1--;
+        } else {
+            func_8009B5C4(entry->unk2, entry->unk4, 0, func_801A32FC);
+            D_801B8C44->unk0 = 1;
+        }
+    } else if (D_801B8C44->unk1 != 0) {
+        D_801B8C44->unk1--;
+    }
+}
 
 INCLUDE_ASM("asm/ovl/effect_278/nonmatchings/effect_278_20E0", func_801A34B0);
 
@@ -217,7 +269,10 @@ INCLUDE_ASM("asm/ovl/effect_278/nonmatchings/effect_278_20E0", func_801A4FE0);
 
 INCLUDE_ASM("asm/ovl/effect_278/nonmatchings/effect_278_20E0", func_801A53EC);
 
-INCLUDE_ASM("asm/ovl/effect_278/nonmatchings/effect_278_20E0", func_801A546C);
+s32 func_801A546C(void) {
+
+    return D_801B8B6C = (D_801B8B6C * 128 - D_801B8B6C - D_801B8B6C - D_801B8B6C + 14) & 0x7FFF;
+}
 
 INCLUDE_ASM("asm/ovl/effect_278/nonmatchings/effect_278_20E0", func_801A5498);
 

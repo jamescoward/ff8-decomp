@@ -192,7 +192,18 @@ INCLUDE_ASM("asm/ovl/effect_136/nonmatchings/effect_136_31F8", func_801A3FB4);
 
 INCLUDE_ASM("asm/ovl/effect_136/nonmatchings/effect_136_31F8", func_801A4480);
 
-INCLUDE_ASM("asm/ovl/effect_136/nonmatchings/effect_136_31F8", func_801A44B8);
+void func_801A44B8(SVECTOR *arg0, SVECTOR *arg1) {
+    MATRIX m;
+    EffectJoint *joints = D_801E1398->unk060.mesh->skeleton->joints;
+
+    func_800BC420(&D_801E1398->unk060);
+    CompMatrix(&D_801E1398->mtx, &joints[arg0->pad].mtx, &m);
+    gte_SetRotMatrix(&m);
+    gte_SetTransMatrix(&m);
+    gte_ldv0(arg0);
+    gte_rt();
+    gte_stsv(arg1);
+}
 
 INCLUDE_ASM("asm/ovl/effect_136/nonmatchings/effect_136_31F8", func_801A45AC);
 
