@@ -46,6 +46,8 @@ void func_801901C0(s16 arg0, u8 *arg1, s16 arg2);
 
 void func_801901F8(void);
 
+s32 func_801902A4(void);
+
 void func_801904B0(void);
 
 void func_8019054C(void);

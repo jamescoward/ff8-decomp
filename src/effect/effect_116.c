@@ -70,7 +70,19 @@ void func_801901F8(void) {
     }
 }
 
-INCLUDE_ASM("asm/ovl/effect_116/nonmatchings/effect_116", func_801902A4);
+s32 func_801902A4(void) {
+    if (D_801B364C->unk3 != D_801B364C->unk4 || D_801B364C->unk0 != 0 || D_801B364C->unk2 == 0 || D_801B364C->unk1 != 0) {
+        func_801901F8();
+        func_80190020();
+        D_8019B3C8 = 1;
+        return 1;
+    }
+    func_80190040();
+    D_8019B3C8 = 0;
+    D_801B364C->unk3 = D_801B364C->unk4 = 0;
+    D_801B364C->unk2 = 1;
+    return 0;
+}
 
 INCLUDE_ASM("asm/ovl/effect_116/nonmatchings/effect_116", func_8019035C);
 
