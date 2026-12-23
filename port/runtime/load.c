@@ -400,6 +400,12 @@ extern unsigned char D_800EF2D0[FIGHTERS][0x9C];
 #define FIGHTER_POS(i) ((int16_t *)(D_800EF2D0[i] + 0x1C))
 static int16_t pos_before[FIGHTERS][3], moved[FIGHTERS][3];
 
+/* The battle hands out the scratchpad as a stack (func_800B3698 and func_800B36B8), and this is its top. An effect
+ * that stops inside a function hasn't given its part back. Some battles later the stack would reach what the
+ * battle keeps behind it, such as whether the game is paused. */
+extern uint32_t D_800EEED8;
+static uint32_t scratch_top;
+
 static void enter_effect(void) {
     int i, c;
     for (i = 0; i < FIGHTERS; i++) {
@@ -407,6 +413,7 @@ static void enter_effect(void) {
             pos_before[i][c] = FIGHTER_POS(i)[c];
         }
     }
+    scratch_top = D_800EEED8;
     in_effect = 1;
 }
 
@@ -423,6 +430,7 @@ static void leave_effect(void) {
 static void cut_effect(void) {
     int i, c;
     leave_effect();
+    D_800EEED8 = scratch_top;
     for (i = 0; i < FIGHTERS; i++) {
         for (c = 0; c < 3; c++) {
             FIGHTER_POS(i)[c] = (int16_t)(FIGHTER_POS(i)[c] - moved[i][c]);

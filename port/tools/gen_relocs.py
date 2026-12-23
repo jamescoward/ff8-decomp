@@ -69,6 +69,7 @@ TOC_SIZE = 1064
 FIELD_TABLES = [0x800C0900, 0x800C2568, 0x800C2D14, 0x800C2E14]
 ZERO_RUN = 0x1000  # zero runs this long are left out of main's chunks: psx_ram starts zeroed
 MODE_SLOT = 0x80098000
+EFFECT_BSS = 0x2000  # no effect's table points further past its end
 WORD_LINE = re.compile(r"/\* ([0-9A-F]+) ([0-9A-F]{8}) ([0-9A-F]{8}) \*/\s+\.word\s+(\S+)")
 
 
@@ -85,6 +86,22 @@ def data_words(bi, bins):
                     raw = bytes.fromhex(m.group(3))
                     out[int(m.group(2), 16)] = (int.from_bytes(raw, "little"), m.group(4))
     return out
+
+
+def in_run(bi, vram, lo, hi, test):
+    """Whether this word and the ones beside it, three or more, all pass the test."""
+    def passes(at):
+        off = bi.off_of(at)
+        return test(int.from_bytes(bi.bytes[off:off + 4], "little"))
+
+    if not passes(vram):
+        return False
+    first = last = vram
+    while first - 4 >= lo and passes(first - 4):
+        first -= 4
+    while last + 8 <= hi and passes(last + 4):
+        last += 4
+    return last - first >= 8
 
 
 def relocs_of(b, bins, res, report, func_names):
@@ -152,6 +169,11 @@ def relocs_of(b, bins, res, report, func_names):
     if b.startswith("stage_"):
         return relocs
     known_data = data_ranges(b)
+    in_bss = lambda v: False
+    if not bi.bss_size and b.startswith("effect_"):
+        # The split doesn't say how long an effect's .bss is. Many effects have a table of six pointers into it, and
+        # one word alone can look like such a pointer by chance.
+        in_bss = lambda v: v % 4 == 0 and own_hi <= v < own_hi + EFFECT_BSS
     # A menu screen's tables also point at menumain's functions. A battle effect's data has too many
     # words that only look like the battle's.
     callable_in = [b, "main"] + (["menumain"] if "menumain" in bi.under else [])
@@ -168,7 +190,8 @@ def relocs_of(b, bins, res, report, func_names):
                 if t is not None:
                     relocs[vram] = t
                     report.append("untyped pointer: %s 0x%08X -> function %s" % (b, vram, t))
-            elif value % 4 == 0 and any(rl <= value < rh for rl, rh in known_data):
+            elif value % 4 == 0 and (any(rl <= value < rh for rl, rh in known_data) or
+                                     in_run(bi, vram, lo, hi, in_bss)):
                 relocs[vram] = "psx_ram + 0x%X" % (value & 0x1FFFFF)
                 report.append("untyped pointer: %s 0x%08X -> data 0x%08X" % (b, vram, value))
     # An asm subsegment can hold tables among its data, as the card game's does. In code, a word that is a
