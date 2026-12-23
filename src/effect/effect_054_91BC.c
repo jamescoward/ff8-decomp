@@ -29,7 +29,7 @@ static s32 func_801A9394(EffectEntity *entity);
 void func_801A9208(EffectEntity *entity);
 void func_801A9318(EffectEntity *entity);
 void func_801A9330(EffectEntity *entity);
-void func_801A9490(EffectEntity *entity);
+static void func_801A9490(EffectEntity *entity);
 
 static s32 func_801A9278(EffectEntity *entity);
 
@@ -132,7 +132,12 @@ static void func_801A9434(EffectEntity *entity) {
     }
 }
 
-INCLUDE_ASM("asm/ovl/effect_054/nonmatchings/effect_054_91BC", func_801A9490);
+static void func_801A9490(EffectEntity *entity) {
+    if (effectDrawScriptRun((EffectDrawScript *)entity) != 0) {
+        entity->flags |= EFFECT_FLAG_STOP;
+        entity->pc++;
+    }
+}
 
 void func_801A94D8(EffectEntity *entity) {
 }
