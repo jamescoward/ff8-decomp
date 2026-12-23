@@ -3185,7 +3185,20 @@ void func_801A9418(void) {
     D_801CCF7C += 3;
 }
 
-INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A9528);
+void func_801A9528(void) {
+    D_801CCF78_Struct *target = func_801A11DC(D_801CCF78->unk14);
+    s32 count = D_801CCF7C[1];
+    D_801CCF78_Struct *entry = D_801CCF78;
+    s32 delta; // the match needs one local reused for all three differences
+
+    delta = target->unk50[3].word - entry->unk50[3].word;
+    entry->unk68.words[3] = delta / count;
+    delta = target->unk50[4].word - entry->unk50[4].word;
+    entry->unk68.words[4] = delta / count;
+    delta = target->unk50[5].word - entry->unk50[5].word;
+    entry->unk68.words[5] = delta / count;
+    D_801CCF7C += 2;
+}
 
 void func_801A9638(void) {
     D_801CCF78_Struct *entry = D_801CCF78;
