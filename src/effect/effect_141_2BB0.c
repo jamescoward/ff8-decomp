@@ -4,6 +4,8 @@
 #include "battle/bc_object16.h"
 #include "psxsdk/libc.h"
 
+#define D_801A0384_COUNT 8
+#define D_801A0394_COUNT 8
 #define D_801D3014_COUNT 60
 #define FUNC_801A3ED0_COUNT 40
 #define D_801D33F4_COUNT 12
@@ -15,6 +17,18 @@ typedef struct {
     /** 0x14 */ u8 pad14[0x24 - 0x14];
     /** 0x24 */ MATRIX unk24;
 } func_801A3610_unk078;
+
+typedef struct {
+    /** 0x00 */ func_800B2A84_Node node;
+    /** 0x0C */ s16 unkC;
+    /** 0x0E */ s16 unkE;
+    /** 0x10 */ SVECTOR unk10;
+    /** 0x18 */ s16 unk18;
+    /** 0x1A */ s16 unk1A;
+    /** 0x1C */ s16 unk1C;
+    /** 0x1E */ u8 pad1E[0x20 - 0x1E];
+    /** 0x20 */ s16 unk20;
+} func_801A2BB0_arg0;
 
 typedef struct {
     /** 0x00 */ func_800B2A84_Node node;
@@ -49,6 +63,9 @@ typedef struct {
     /** 0x7C */ s16 unk7C[D_801D33F4_UNK1C_COUNT];
 } D_801D33F4_entry;
 
+extern s32 D_801A020C[];
+extern u16 D_801A0384[D_801A0384_COUNT];
+extern u16 D_801A0394[D_801A0394_COUNT];
 extern s32 D_801CFCA8[];
 extern s32 D_801D0690[];
 extern VECTOR D_801D1964;
@@ -58,13 +75,97 @@ extern s32 D_801D27FC;
 extern D_801D3014_entry D_801D3014[D_801D3014_COUNT];
 extern D_801D33F4_entry D_801D33F4[D_801D33F4_COUNT];
 
+static s32 func_801A2BB0(func_801A2BB0_arg0 *arg0);
 static void func_801A3558(struct EffectAttachment *arg0, s32 arg1, VECTOR *arg2, SVECTOR *arg3);
 static void func_801A3610(BattleEffectSlot *arg0, s32 arg1, VECTOR *arg2, SVECTOR *arg3);
 static void func_801A36DC(SVECTOR *arg0, SVECTOR *arg1, u32 arg2);
 static s32 func_801A3ED0(func_801A3ED0_arg0 *arg0);
 static s32 func_801A4148(func_801A4148_arg0 *arg0);
 
-INCLUDE_ASM("asm/ovl/effect_141/nonmatchings/effect_141_2BB0", func_801A2BB0);
+static s32 func_801A2BB0(func_801A2BB0_arg0 *arg0) {
+    SVECTOR rot;
+    SVECTOR pos;
+    MATRIX mtx;
+    MATRIX turn;
+    VECTOR scale;
+    VECTOR from;
+    VECTOR dir;
+    VECTOR axis;
+    BattleEffectPrim *prim;
+    s32 angle;
+    s32 value;
+    s32 head;
+
+    if (arg0->unkE > 0) {
+        if (D_800EEC5C & (BATTLE_STATE_UNK001 | BATTLE_STATE_UNK200)) {
+            return 0;
+        }
+        arg0->unkE--;
+        return 0;
+    }
+    func_800B3960(&D_800EF2D0[arg0->unk1A], arg0->unk18, arg0->unkC << 9, &pos);
+    from.vx = 0;
+    from.vy = 0;
+    from.vz = -ONE;
+    dir.vx = D_800E3D70.vx - pos.vx;
+    dir.vy = 0;
+    dir.vz = D_800E3D70.vz - pos.vz;
+    VectorNormal(&dir, &dir);
+    angle = func_800C6EAC(&from, &dir, &axis);
+    rot.vx = 0;
+    rot.vy = 0;
+    rot.vz = 0;
+    RotMatrix(&rot, &mtx);
+    mtx.t[0] = 240;
+    mtx.t[1] = 0;
+    mtx.t[2] = 0;
+    func_800C6F88(angle, &turn, &axis);
+    MulMatrix2(&turn, &mtx);
+    // Sharing value between this angle and the distance below is needed for the match.
+    value = -(arg0->unkC << 6);
+    if (axis.vy < 0) {
+        value = arg0->unkC << 6;
+    }
+    func_800C6F88(value, &turn, &dir);
+    MulMatrix2(&turn, &mtx);
+    from.vx = 0;
+    from.vy = -ONE;
+    from.vz = 0;
+    dir.vx = arg0->unk10.vx - pos.vx;
+    dir.vy = arg0->unk10.vy - pos.vy;
+    dir.vz = arg0->unk10.vz - pos.vz;
+    value = SquareRoot0(VectorNormal(&dir, &dir));
+    func_800C6F88(func_800C6EAC(&from, &dir, &axis), &turn, &axis);
+    turn.t[0] = pos.vx;
+    turn.t[1] = pos.vy;
+    turn.t[2] = pos.vz;
+    scale.vx = scale.vz = arg0->unk20;
+    scale.vy = (value << 12) / 2000;
+    ScaleMatrix(&turn, &scale);
+    CompMatrix(&D_800F02C8, &turn, &turn);
+    CompMatrix(&turn, &mtx, &mtx);
+    SetRotMatrix(&mtx);
+    SetTransMatrix(&mtx);
+    prim = func_800B3698(sizeof(BattleEffectPrim));
+    prim->dispatch = D_801A020C;
+    prim->unk08.word = 0;
+    prim->depth = D_801A0394[arg0->unkC];
+    prim->unk18 = D_801A0384[arg0->unk1C];
+    prim->flags = BATTLE_EFFECT_PRIM_FLAG_UNK01 | BATTLE_EFFECT_PRIM_FLAG_UNK02 | BATTLE_EFFECT_PRIM_FLAG_UNK10 | BATTLE_EFFECT_PRIM_FLAG_UNK20 |
+                  BATTLE_EFFECT_PRIM_FLAG_UNK40 | BATTLE_EFFECT_PRIM_FLAG_UNK80 | BATTLE_EFFECT_PRIM_FLAG_UNK1000;
+    head = D_800FA5F0;
+    D_800FA5F0 = func_800CBC68(prim, D_800FA5E8->ot, 2, head);
+    func_800B36B8(sizeof(BattleEffectPrim));
+    if (D_800EEC5C & (BATTLE_STATE_UNK001 | BATTLE_STATE_UNK200)) {
+        return 0;
+    }
+    arg0->unk1C++;
+    if (arg0->unk1C >= D_801A0384_COUNT) {
+        arg0->unk1C = 0;
+    }
+    arg0->unkC++;
+    return (arg0->unkC >= D_801A0394_COUNT) * 2;
+}
 
 INCLUDE_ASM("asm/ovl/effect_141/nonmatchings/effect_141_2BB0", func_801A2F44);
 
