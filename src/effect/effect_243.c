@@ -18,6 +18,7 @@
 #include "battle/bc_object13.h"
 #include "battle/bc_object17.h"
 #include "effect/effect_243.h"
+#include "effect/gte_func_801934CC.h"
 #include "cd.h"
 #include "snd_init.h"
 
@@ -178,6 +179,24 @@ typedef union {
     D_801AE660_Struct *entry;
     s16 *ptr;
 } func_801A8D5C_src;
+
+typedef struct {
+    /** 0x00 */ D_801CD108_Struct unk0;
+    /** 0x20 */ VECTOR unk20;
+} func_801ACAC8_view_Unk60;
+
+// func_801ACAC8 builds a matrix at 0x60 and a scale vector at 0x80, where D_801CCF5C_Struct has unk64 and unk6C.
+typedef struct {
+    /** 0x00 */ u8 pad0[0x60];
+    /** 0x60 */ func_801ACAC8_view_Unk60 unk60;
+} func_801ACAC8_view;
+
+// The match needs one local for the block read from unkB8, the matrix built in D_801CCF5C and the matrix passed on.
+typedef union {
+    D_801CCF78_Struct_UnkBC_Struct *block;
+    func_801ACAC8_view_Unk60 *view;
+    MATRIX *mtx;
+} func_801ACAC8_parent;
 
 void func_800B8FE4(s32 arg0); // bc_object10.h declares battle's own func_801A0000, which clashes with this file's
 void func_800B9048(s32 a0); // bc_object10.h clashes here in the same way
@@ -1560,7 +1579,15 @@ void func_801A30A0(void) {
     gte_mvlvtr();
 }
 
-INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A3184);
+void func_801A3184(void) {
+    D_801CD108_Struct *entry = func_801A13B4(D_801CCF78->unk9C);
+
+    gte_SetRotMatrix(&entry->mtx);
+    gte_SetTransMatrix(&entry->mtx);
+    gte_func_801934CC();
+    gte_rt();
+    gte_mvlvtr();
+}
 
 // The match needs the goto here. With a loop, gcc loads the globals' addresses before it.
 static void func_801A321C(void) {
@@ -5620,7 +5647,107 @@ void func_801AC924(void) {
 
 INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801AC9AC);
 
-INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801ACAC8);
+void func_801ACAC8(void) {
+    D_801CCF78_Struct *target;
+    BattleEffectSlot *slot;
+    struct EffectAttachment *attach;
+    func_801ACAC8_parent parent;
+    D_801CD108_Struct *matrix;
+    s16 *cell;
+    s32 offset;
+    s32 joint;
+    s32 length;
+    s32 scale;
+    s32 value; // the match needs this local reused for the top bits of unk4A and the table index
+
+    if (D_801CCF60->unk4A & D_801CCF60_STRUCT_UNK4A_FLAG_400) {
+        slot = D_801CCF6C->unk60[D_801CCF78->unk18.bytes[3]];
+        attach = &slot->unk060;
+        parent.mtx = &slot->mtx;
+    } else {
+        target = func_801A11DC(D_801CCF7C[1]);
+        parent.block = target->unkB8[1].unkBCPtr;
+        if (parent.block == NULL) {
+            goto skip; // Putting the code at skip here and returning breaks the match.
+        }
+        attach = &parent.block->unk10;
+        parent.mtx = NULL;
+    }
+    if (D_801CCF60->unk4A & D_801CCF60_STRUCT_UNK4A_FLAG_800) {
+        offset = D_801CCF7C[2];
+        // The match needs this read through a pointer; indexing D_801CCF7C lets gcc move it after the update.
+        cell = &D_801CCF7C[3];
+        length = *cell;
+        D_801CCF7C += 4;
+        joint = offset & 0xFF;
+        offset = (u16)offset >> 8;
+        scale = length << 4;
+    } else {
+        offset = 0;
+        scale = 4096;
+        joint = D_801CCF78->unk8C.vx;
+        D_801CCF7C += 2;
+    }
+    if (parent.mtx == NULL) {
+        parent.view = &((func_801ACAC8_view *)D_801CCF5C)->unk60;
+        // The match needs the same local for this source and the matrix written below, which is why it is cast.
+        matrix = (D_801CD108_Struct *)D_801CDAC8;
+        parent.view->unk0.words[0] = matrix->words[0];
+        parent.view->unk0.words[1] = matrix->words[1];
+        parent.view->unk0.words[2] = matrix->words[2];
+        parent.view->unk0.words[3] = matrix->words[3];
+        // The match needs the last word stored through a cast; storing to words[4] lets gcc load D_801CCF78 first.
+        *(s32 *)&parent.view->unk0.mtx.m[2][2] = matrix->words[4];
+        parent.view->unk0.mtx.t[0] = D_801CCF78->unk94.vx;
+        parent.view->unk0.mtx.t[1] = D_801CCF78->unk94.vy;
+        parent.view->unk0.mtx.t[2] = D_801CCF78->unk94.vz;
+        parent.view->unk20.vx = target->unk8C.vx << 4;
+        parent.view->unk20.vy = target->unk8C.vy << 4;
+        parent.view->unk20.vz = target->unk8C.vz << 4;
+        ScaleMatrix(parent.mtx, &parent.view->unk20);
+    }
+    func_800BC420(attach);
+    parent.mtx = func_801A21F8(attach, joint, scale, parent.mtx);
+    value = D_801CCF60->unk4A >> 12;
+    switch (value) {
+    case 2:
+        if (offset == 0) {
+            matrix = func_801A1324();
+        } else {
+            // The match needs the pointer added first; GET_OFFSET swaps the operands.
+            matrix = (D_801CD108_Struct *)((u8 *)D_801CCF78 + offset);
+        }
+        func_801A15C0(&matrix->mtx, parent.mtx);
+        matrix->mtx.t[0] = D_801CCF5C->unkF0.vec.vx;
+        matrix->mtx.t[1] = D_801CCF5C->unkF0.vec.vy;
+        matrix->mtx.t[2] = D_801CCF5C->unkF0.vec.vz;
+        break;
+    case 1:
+        matrix = func_801A1324();
+        func_801A15C0(&matrix->mtx, parent.mtx);
+        matrix->mtx.t[0] = D_801CCF5C->unkF0.vec.vx;
+        matrix->mtx.t[1] = D_801CCF5C->unkF0.vec.vy;
+        matrix->mtx.t[2] = D_801CCF5C->unkF0.vec.vz;
+        CompMatrix(&D_801CD108[0].mtx, &matrix->mtx, &matrix->mtx);
+        matrix->parts.unk12 = 0;
+        break;
+    default:
+        D_801CCF78->unk50[3].word = D_801CCF5C->unkF0.vec.vx << 16;
+        D_801CCF78->unk50[4].word = D_801CCF5C->unkF0.vec.vy << 16;
+        D_801CCF78->unk50[5].word = D_801CCF5C->unkF0.vec.vz << 16;
+        value = D_801CCF78->unk18.bytes[0];
+        D_801AE2F0[value]();
+        break;
+    }
+    return;
+
+skip:
+    if (D_801CCF60->unk4A & D_801CCF60_STRUCT_UNK4A_FLAG_800) {
+        D_801CCF7C += 4;
+    } else {
+        D_801CCF7C += 2;
+    }
+}
 
 void func_801ACE38(void) {
 }

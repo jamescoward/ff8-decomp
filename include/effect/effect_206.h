@@ -92,6 +92,16 @@ typedef struct {
 #define D_801C5B24_STRUCT_UNK4A_MASK_7F00 0x7F00
 #define D_801C5B28_STRUCT_UNK0_FLAG_2000 0x2000
 #define D_801C5B28_STRUCT_UNK0_FLAG_8000 0x8000
+#define D_801C5B28_STRUCT_UNK40_FLAG_1 0x1
+#define D_801C5B28_STRUCT_UNK40_FLAG_2 0x2
+#define D_801C5B28_STRUCT_UNK40_FLAG_4 0x4
+#define D_801C5B28_STRUCT_UNK40_FLAG_8 0x8
+#define D_801C5B28_STRUCT_UNK40_FLAG_1000 0x1000
+#define D_801C5B28_STRUCT_UNK40_FLAG_2000 0x2000
+#define D_801C5B28_STRUCT_UNK40_FLAG_4000 0x4000
+#define D_801C5B28_STRUCT_UNK40_FLAG_8000 0x8000
+#define D_801C5B28_STRUCT_UNK4C_FLAG_10 0x10
+#define D_801C5B28_STRUCT_UNK4C_FLAG_40 0x40
 #define D_801C5B28_STRUCT_UNK61_FLAG_1 0x1
 #define D_801C5B28_STRUCT_UNK7C_FLAG_80000000 0x80000000
 #define D_801C5B28_STRUCT_UNKA4_FLAG_80 0x80
@@ -115,6 +125,11 @@ typedef struct {
     /** 0x18 */ s32 unk18;
     /** 0x1C */ s32 unk1C;
 } D_801C55BC_Struct;
+
+typedef struct {
+    /** 0x00 */ func_800B2A84_Node node;
+    /** 0x0C */ u8 padC[0x4];
+} D_801C559C_Struct;
 
 typedef union {
     /** 0x00 */ s32 words[2];
@@ -313,7 +328,11 @@ typedef union {
 typedef struct {
     /** 0x00 */ s16 unk0;
     /** 0x02 */ s16 unk2;
-    /** 0x04 */ u8 pad4[0x5D];
+    /** 0x04 */ u8 pad4[0x3C];
+    /** 0x40 */ s32 unk40;
+    /** 0x44 */ u8 pad44[0x8];
+    /** 0x4C */ s32 unk4C;
+    /** 0x50 */ u8 pad50[0x11];
     /** 0x61 */ u8 unk61;
     /** 0x62 */ u8 pad62[0xE];
     /** 0x70 */ u8 *unk70;
@@ -520,6 +539,10 @@ extern D_801A8D2C_Struct D_801A8D2C;
 extern u8 D_801A9114[D_801C5B3C_STRUCT_UNK50_COUNT];
 extern u8 D_801A911C[D_801C5B3C_STRUCT_UNK50_COUNT];
 extern void (*D_801A9124[D_801A9124_COUNT])(void);
+extern D_801C55BC_Struct D_801A9644;
+extern D_801C55BC_Struct D_801C6A90;
+extern D_801C559C_Struct D_801C559C;
+extern func_800B2A84_List D_801C55AC;
 
 extern void (*D_801A8D5C[D_801A8D5C_COUNT])(void);
 
@@ -542,6 +565,7 @@ extern s32 *D_801C5B44;
 extern u8 D_801C5B4C[D_801C5B4C_COUNT];
 extern u8 D_801C5BCC[D_801C5BCC_COUNT];
 extern SVECTOR D_801C5C4C;
+extern VECTOR D_801C5C6C;
 extern SVECTOR D_801C5C7C;
 extern D_801C5CCC_Struct D_801C5CCC[D_801C5CCC_COUNT];
 extern s16 D_801C64CC[D_801C64CC_COUNT];
@@ -561,5 +585,7 @@ extern D_801C55BC_Struct D_801A8404;
 void func_8019114C(s32 arg0);
 void func_801911E8(s32 arg0);
 void func_80193470(void);
+
+func_800B2A84_List *func_80190000(EffectAnimSet *arg0);
 
 #endif
