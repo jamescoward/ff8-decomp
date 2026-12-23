@@ -99,11 +99,13 @@
  },
  "asm/ovl/effect_024/nonmatchings/effect_024_9B14/func_801AA320": {
   "attempts": 1,
+  "best_diff": 0,
   "model": "opus",
   "notes": [
-   "for a person: blocked in round 1: The function copies an 11-entry handler table (0x801AA588 to 0x801AA5B4) to the stack, and config/ff8.yaml puts that table in the segment `[0xA588, bin, effect_024_A588]`. The C emits the table into effect_024_9B14's .rodata, so the binary would grow by 0x2C bytes. A person needs to change that line to `[0xA5B4, bin, effect_024_A5B4]` and run make split, as #250 did for other overlays. pick.py's needs_config check probably missed it because this copy is a loop that stores through $a3, and the check only looks for stores to $sp."
+   "for a person: blocked in round 1: The function copies an 11-entry handler table (0x801AA588 to 0x801AA5B4) to the stack, and config/ff8.yaml puts that table in the segment `[0xA588, bin, effect_024_A588]`. The C emits the table into effect_024_9B14's .rodata, so the binary would grow by 0x2C bytes. A person needs to change that line to `[0xA5B4, bin, effect_024_A5B4]` and run make split, as #250 did for other overlays. pick.py's needs_config check probably missed it because this copy is a loop that stores through $a3, and the check only looks for stores to $sp.",
+   "The effect's per-frame step: sets up the scratchpad matrix and this frame's primitive buffer, runs the handler for the entity's current step from an 11-entry table, updates the child task lists, and releases the entity once it is stopped and nothing waits on it. The table went into the file's own .rodata in config/ff8.yaml first."
   ],
-  "status": "skipped",
+  "status": "matched",
   "updated": "2026-12-23"
  }
 }

@@ -35,7 +35,8 @@
   "best_diff": 0,
   "model": "opus",
   "notes": [
-   "Not stuck: `make verify-effect_123` reports MATCH with no warnings from the changed files, and `lint.py` and `tools/portability/run.py --bin effect_123` report nothing new. The match needs `pos` copied onto itself before the GTE rotation (commented in the code), because the original loads those three values and never uses them."
+   "Not stuck: `make verify-effect_123` reports MATCH with no warnings from the changed files, and `lint.py` and `tools/portability/run.py --bin effect_123` report nothing new. The match needs `pos` copied onto itself before the GTE rotation (commented in the code), because the original loads those three values and never uses them.",
+   "Bytes match (permuter/func_801A0474/base.c of that run, not kept); review rejected it for how it reads its data: the mesh lookup skips an 8-byte header with a bare + 2 (needs a struct), arg0 is s32 * but holds a pointer, anim is used for two types, and one cast needs a comment. Out of time before a second round."
   ],
   "status": "stuck",
   "updated": "2026-12-23"
