@@ -67,12 +67,17 @@ typedef struct {
     /** 0xCC */ u8 unkCC[D_800EF2D0_COUNT];
 } D_801CCF6C_Struct;
 
+typedef union {
+    s32 word;
+    s16 half[2];
+} D_801CCF74_Struct_Unk8;
+
 typedef struct {
     /** 0x00 */ s16 unk0;
     /** 0x02 */ u8 pad2[4];
     /** 0x06 */ u8 unk6;
     /** 0x07 */ u8 pad7;
-    /** 0x08 */ s32 unk8;
+    /** 0x08 */ D_801CCF74_Struct_Unk8 unk8;
 } D_801CCF74_Struct;
 
 typedef union {

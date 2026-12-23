@@ -20,6 +20,8 @@
 #define D_801CD008_VALUE_FF 0xFF
 #define D_801CD008_FLAG_80 0x80
 #define FUNC_801A18F0_COUNT 12
+#define FUNC_801A7E40_FLAG_8000 0x8000
+#define FUNC_801A7E40_MASK_7FFF 0x7FFF
 
 static void func_801A008C(EffectAnimSet *arg0);
 static void func_801A00DC(void);
@@ -1270,7 +1272,20 @@ void func_801A7DF8(void) {
     D_801CCF7C += D_801CCF7C[2] + 3;
 }
 
-INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A7E40);
+void func_801A7E40(void) {
+    s32 value = D_801CCF7C[1];
+
+    if (value & FUNC_801A7E40_FLAG_8000) {
+        // The match needs the mask and the complement as separate steps on the same local.
+        value &= FUNC_801A7E40_MASK_7FFF;
+        value = ~value;
+        D_801CCF74->unk8.half[0] &= value;
+    } else {
+        value &= FUNC_801A7E40_MASK_7FFF;
+        D_801CCF74->unk8.half[0] |= value;
+    }
+    D_801CCF7C += 2;
+}
 
 void func_801A7EA8(void) {
     D_801CCF78_Struct *temp = D_801CCF78;
@@ -1947,7 +1962,7 @@ void func_801AD7CC(void) {
 INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801AD830);
 
 static void func_801AD8A4(void) {
-    s32 *unk8 = &D_801CCF74->unk8; // a D_801CCF74_Struct pointer local here doesn't match, only a pointer to this field does
+    s32 *unk8 = &D_801CCF74->unk8.word; // a D_801CCF74_Struct pointer local here doesn't match, only a pointer to this field does
 
     *unk8 = 0;
     D_801CCF74->unk0 = 0;
