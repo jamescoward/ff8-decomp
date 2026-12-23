@@ -41,6 +41,7 @@ static void func_801A0120(void);
 static void func_801A0184(void);
 static void func_801A0214(void);
 void func_801A0234(void);
+u8 *func_801A0B44(s32 arg0);
 static void func_801A0E70(void);
 static void func_801A0F3C(void);
 void func_801A1938(u16 *arg0, s32 arg1, s32 arg2);
@@ -159,7 +160,20 @@ void func_801A0868(void) {
     D_801CCF7C += 2;
 }
 
-INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A08D8);
+void func_801A08D8(void) {
+    if (D_801CDE44 == 0) {
+        u8 *bank = func_801A0B44((D_801CCF60->unk4A >> 9) & 0xF);
+        u8 *done = &D_801CCF64->unkA3;
+
+        if (D_801CCF60->unk4A & D_801CCF60_STRUCT_UNK4A_FLAG_8000) {
+            D_800F1B7C = 0;
+        }
+        func_800C49A8(bank, done);
+        D_801CCF7C++;
+    } else {
+        D_801CCF60->unk3E = D_801CCF78->unkC8;
+    }
+}
 
 void func_801A098C(void) {
     if (D_801CCF64->unkA3 == 0) {
