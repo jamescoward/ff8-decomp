@@ -416,8 +416,12 @@ enum type (`CharacterId`, `MagicId`, `BlendMode`, `CdReadStatus`, `GameVersion` 
 byte there and four on the PS1, and every later offset in the struct moves. Nobody has checked
 which default devkitARM uses.
 
-Until then: unknown. `-fno-short-enums` in `3ds_ARCH`, or a compile-time size check of the game's
-structs like `port/sdk/layout.h` has for the SDK's, would settle it.
+Answered: it does make enums smaller, and it matters in one place. `BattleEntity.controlFlags`
+(`include/battle.h`) was two bytes, so the fields after it moved and its bits 16 to 18, which the
+battle uses, were lost. No other struct, global or array holds an enum. The game's files are now
+built with `-fno-short-enums`, `port_prelude.h` stops the build if an enum isn't four bytes, and
+every offset of `BattleEntity` is the PS1's. PSY-Z, libctru and the runtime keep the compiler's
+default: the game passes them no enums.
 
 Answered: it does make them small. Without the flag, `arm-none-eabi-gcc` 13.2 gives an enum of three values
 one byte, and with `-fno-short-enums` four (Ubuntu's build was checked, not devkitARM's). So the game's
