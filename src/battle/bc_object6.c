@@ -1515,12 +1515,14 @@ void func_800AE6C0(void) {
  */
 s32 func_800AE6F8(void) {
     s32 i;
+    s32 more;
 
-    for (i = 0; i < 3; i++) {
+    for (i = 0; (more = i < 3); i++) {
         if (D_800ED148.entities[i].controlFlags & 1) {
             return i;
         }
     }
+    return more; // always 0 here, but a plain 0 adds an instruction
 }
 
 s32 func_800AE730(void) {
