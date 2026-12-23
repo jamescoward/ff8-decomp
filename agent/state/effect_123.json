@@ -1,4 +1,14 @@
 {
+ "asm/ovl/effect_123/nonmatchings/effect_123/func_801A0000": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Passes its argument straight to func_801A178C and returns that function's result. It sits at the start of the overlay, the address battle code (src/battle/bc_object11.c) calls through FUNC_801A0000_ENTRY; the callee sets up a list at D_801AABF0 and returns a pointer to it. The assembly doesn't show the argument or the return value being passed through: those types come from the callee's code and the battle caller's cast."
+  ],
+  "status": "matched",
+  "updated": "2026-12-23"
+ },
  "asm/ovl/effect_123/nonmatchings/effect_123_024C/func_801A024C": {
   "attempts": 1,
   "best_diff": 0,
@@ -19,5 +29,45 @@
   ],
   "status": "skipped",
   "updated": "2026-12-16"
+ },
+ "asm/ovl/effect_123/nonmatchings/effect_123_024C/func_801A0474": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Not stuck: `make verify-effect_123` reports MATCH with no warnings from the changed files, and `lint.py` and `tools/portability/run.py --bin effect_123` report nothing new. The match needs `pos` copied onto itself before the GTE rotation (commented in the code), because the original loads those three values and never uses them."
+  ],
+  "status": "stuck",
+  "updated": "2026-12-23"
+ },
+ "asm/ovl/effect_123/nonmatchings/effect_123_1320/func_801A1320": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Per-frame task that func_801A157C starts for each target. On its first frame it calls func_800C4784 with D_801AAA44. Every frame it walks two pose models at the target's position and facing, handing each part to func_801A0474. From frame 20 to 59 it switches bit 0x8 of the target slot's flags on and off, and on frame 48 it calls func_800C6D3C(0, 1, 1, 0x60). When both pose walks have run out it clears that bit, passes the target's animation parts to func_800BFE1C and returns 2; until then it returns 0."
+  ],
+  "status": "matched",
+  "updated": "2026-12-23"
+ },
+ "asm/ovl/effect_123/nonmatchings/effect_123_1320/func_801A157C": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Per-frame task that func_801A178C installs. Each call switches D_801DC6AC between two 0x18000-byte buffers in the work area at D_801DC6D0. When its counter unkC, which wraps after 10 frames, equals 1, it sets up a three-entry task pool at D_801AABE0 (first time only) and, while unkE is at most the unk011 byte of the first animation entry, adds a func_801A1320 task tied to the BattleEffectSlot named by animation entry unkE, with two pose models initialised. Every frame it rebuilds the matrix D_801AABC0 from D_800F02C8 and runs the pool, returning 2 once the pool has been set up and no tasks are live, otherwise 0."
+  ],
+  "status": "matched",
+  "updated": "2026-12-23"
+ },
+ "asm/ovl/effect_123/nonmatchings/effect_123_1320/func_801A178C": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Stores its argument in D_801DC6B0 and the address of D_801AAC00 in D_801DC6D0, sets up a one-entry task pool at D_801AABF0, adds func_801A157C to it as a task and clears the two words after the task's node. If bit 0 of the argument's flags byte is clear, it also passes D_801A9CC4 to func_800C3BE0 and queues the TIM data at D_801AAC00 through func_800BB084; it returns the pool, and its only caller in the overlay, func_801A0000, returns that result unchanged."
+  ],
+  "status": "matched",
+  "updated": "2026-12-23"
  }
 }
