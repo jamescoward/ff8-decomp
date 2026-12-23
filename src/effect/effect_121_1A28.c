@@ -42,7 +42,6 @@ extern D_801A6F98_data D_801A6F98;
 extern s32 D_801D8ACC;
 extern EffectAnimSet *D_801D8AD0;
 extern func_801A1C0C_arg0 D_801D8ADC;
-extern void *D_801D8AF0;
 extern D_801A6F98_data *D_801D8AF4;
 
 static s32 func_801A1A28(func_801A1A28_arg0 *arg0);

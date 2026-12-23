@@ -100,14 +100,14 @@ typedef struct {
     /** 0x30 */ u32 unk30;
 } func_801A0360_packet;
 
-static s32 func_801A0020(BattleEffectPrim *arg0, u32 *arg1, s32 arg2, s32 arg3);
-static s32 func_801A0360(BattleEffectPrim *arg0, u32 *arg1, s32 arg2, s32 arg3);
+static void *func_801A0020(BattleEffectPrim *arg0, u32 *arg1, s32 arg2, void *arg3);
+static void *func_801A0360(BattleEffectPrim *arg0, u32 *arg1, s32 arg2, void *arg3);
 
 static void *func_801A0000(EffectAnimSet *arg0) {
     return func_801A1DE8(arg0);
 }
 
-static s32 func_801A0020(BattleEffectPrim *arg0, u32 *arg1, s32 arg2, s32 arg3) {
+static void *func_801A0020(BattleEffectPrim *arg0, u32 *arg1, s32 arg2, void *arg3) {
     func_801A0020_rec *rec;
     func_801A0020_packet *p;
     func_801A0020_packet *poly;
@@ -125,8 +125,7 @@ static s32 func_801A0020(BattleEffectPrim *arg0, u32 *arg1, s32 arg2, s32 arg3) 
     verts = arg0->unk04;
     arg0->unk20 = data + 1;
     rec = (func_801A0020_rec *)(data + 1);
-    // arg3 holds the packet's address as an integer, as the callers pass it.
-    p = (func_801A0020_packet *)arg3;
+    p = arg3;
     for (i = 0; i < count; i++, rec++) {
         gte_ldv3(&verts[rec->unk4], &verts[rec->unk6], &verts[rec->unk8]);
         gte_rtpt();
@@ -193,10 +192,10 @@ static s32 func_801A0020(BattleEffectPrim *arg0, u32 *arg1, s32 arg2, s32 arg3) 
         }
     }
     arg0->unk20 = (s32 *)rec;
-    return (s32)p;
+    return p;
 }
 
-static s32 func_801A0360(BattleEffectPrim *arg0, u32 *arg1, s32 arg2, s32 arg3) {
+static void *func_801A0360(BattleEffectPrim *arg0, u32 *arg1, s32 arg2, void *arg3) {
     func_801A0360_rec *rec;
     func_801A0360_packet *p;
     func_801A0360_packet *poly;
@@ -214,8 +213,7 @@ static s32 func_801A0360(BattleEffectPrim *arg0, u32 *arg1, s32 arg2, s32 arg3) 
     verts = arg0->unk04;
     arg0->unk20 = data + 1;
     rec = (func_801A0360_rec *)(data + 1);
-    // arg3 holds the packet's address as an integer, as the callers pass it.
-    p = (func_801A0360_packet *)arg3;
+    p = arg3;
     for (i = 0; i < count; i++, rec++) {
         gte_ldv3(&verts[rec->unk4], &verts[rec->unk6], &verts[rec->unk8]);
         gte_rtpt();
@@ -289,10 +287,10 @@ static s32 func_801A0360(BattleEffectPrim *arg0, u32 *arg1, s32 arg2, s32 arg3) 
         }
     }
     arg0->unk20 = (s32 *)rec;
-    return (s32)p;
+    return p;
 }
 
-s32 func_801A0708(BattleEffectPrim *arg0, u32 *arg1, s32 arg2, s32 arg3) {
+POLY_FT4 *func_801A0708(BattleEffectPrim *arg0, u32 *arg1, s32 arg2, POLY_FT4 *arg3) {
     arg0->unk20 = (s32 *)((u8 *)arg0->dispatch + *arg0->dispatch);
     if (*arg0->unk20 == 0) {
         arg0->unk20++;
