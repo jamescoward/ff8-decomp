@@ -379,8 +379,11 @@ Choose per subsystem between PSY-Z's code and ff9-3ds's, and write down why in e
    `ff9-3ds:port/psx/mdec_decode.c` is GPL-2.0-or-later code from Mednafen.
 
    Built: `port/sdk/press.c` (`port/README.md`, "Movies"), with ff9-3ds's decoder on a worker
-   thread. The opening movie plays on the host, and in Azahar at the PS1's 15 frames a second.
-   Its sound has not been checked yet (D3).
+   thread. All 31 movies of disc 1 play to their end on the host and in Azahar with their sound in
+   step, as `port/tools/movie_check.py` checks against the disc. Still to check: the other discs and
+   the speed on a console. Disc 1's fields have no stream with sound only: the scripts that ask for one
+   (`SPUREADY`) use an entry of size 0. The one on the disc, 30 seconds at sector 128106, is in the
+   battle's file table, and nothing has played it in the port yet.
 5. **Testing**: the Azahar harness (`ff9-3ds:tools/azahar.sh`), frame comparison between the
    host's software renderer and the 3DS (`ff9-3ds:tools/render_diff.py`), and later the
    hardware harness (`ff9-3ds:docs/hardware-harness.md`).

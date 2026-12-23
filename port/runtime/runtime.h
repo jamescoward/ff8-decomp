@@ -70,6 +70,10 @@ void plat_exit(int code) __attribute__((noreturn));
  * and the function that made it (--watch-kernel). */
 void port_watch_kernel_area(void);
 
+/* Host only (port/runtime/host/divide.c): from now on a division by zero gives what the PS1's div does,
+ * instead of stopping the program. The 3DS's needs no start (port/runtime/3ds/divide.c). */
+void port_allow_divisions(void);
+
 /* The C library's memory and string functions, under the runtime's own names (see above). */
 void port_copy(void *dst, const void *src, size_t n);
 void port_zero(void *dst, size_t n);
@@ -143,6 +147,12 @@ void port_scenario_write_pokes(const char *path);
  * (port_scenario_frame, port_mem.h). The program ends after the last one. Frames must rise;
  * returns -1 when they don't or there are too many. */
 int port_scenario_ram_at(unsigned int frame, const char *path);
+/* The field's overlay is in memory: put the fixture's movie in its table. */
+void port_scenario_field_landed(void);
+/* The movie player has a picture decoded: log a hash of the start of its data, and where the sound is
+ * (port/tools/movie_check.py). */
+#define PORT_SCENARIO_PICTURE_BYTES 1024
+void port_scenario_movie_picture(const void *data);
 
 /* --- the SPU (port/sdk/spu.c) --------------------------------------------------------------------- */
 
@@ -157,6 +167,8 @@ void *port_spu_reg(unsigned int offset);
 void port_wav_open(const char *path);
 /* 44.1 kHz stereo, into the file if there is one. */
 void port_wav_write(const int16_t *samples, unsigned int frames);
+/* How many samples a channel are in the file. */
+unsigned int port_wav_position(void);
 /* Close the file before the program ends, once nothing mixes sound any more. */
 void port_wav_close(void);
 

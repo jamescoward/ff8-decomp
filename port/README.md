@@ -186,7 +186,7 @@ SPU interrupt, which the game's streamed music and movies need, and ff9-3ds's wa
 3DS's second core. `port/sdk/spu.c` stands in front of it and defines PSY-Z's `Psyz_Spu*` functions, so
 libspu and the game's own writes both reach it and PSY-Z's SPU isn't linked. The game's stores go to
 plain memory (`port_hw_addr`), and what they changed goes on to the SPU when the game next asks for
-that register, calls libspu, or at the next tick of the driver's timer. The SPU makes 183.75 samples
+that register, calls libspu, or at the end of a tick of the driver's timer. The SPU makes 183.75 samples
 a tick (240 ticks a second), so the sound follows the driver's time and not the host's. The
 game plays no CD audio (it never sends the drive a play command), so none is mixed in.
 
@@ -209,6 +209,10 @@ at its first sound, the levels are within 0.3 dB, every band of the spectrum up 
 gives NDSP in Azahar matches as closely.
 PCSX-Redux's reverb rings longer than the port's (about 23 dB a second against 30, with the settings the
 game starts with). The port's decays exactly as PSY-Z's SPU does, whose tests hold a console's output.
+
+`python3 port/tools/audio_compare.py --disc DISC.cue`
+records both and compares them, in under a minute (it needs numpy and `bash tools/emu/setup.sh`), and
+CI's disc job runs it; with `--port` and `--emu` it compares two recordings made some other way.
 
 ### The 3DS program
 
@@ -330,6 +334,19 @@ some 18, most of that uploading the strips and drawing, out of the 66 it has.
 The disc is read in blocks of 32 sectors, and once the game reads on, the next one ahead of it on another
 thread (`port/runtime/disc.c`): one at a time, a movie's sectors cost the game's core 22 ms a frame.
 
+`movie=N` in a fixture plays another of the disc's movies in place of the opening one, and
+`port/tools/movie_check.py` does that for all 31 of disc 1 and compares each with the disc:
+
+```
+xvfb-run -a python3 port/tools/movie_check.py --disc "rom/<disc 1>.cue" --jobs 4
+python3 port/tools/movie_check.py --disc "rom/<disc 1>.cue" --3ds --jobs 3 0 24 30
+```
+
+It decodes the sound from the disc's sectors and looks for each second of it in the program's recording,
+and the program logs which picture it decodes at which sample. On the host and in Azahar every movie plays
+to its end, with the sound where the disc has it and the pictures within 1.2 frames of theirs. The game keeps
+them that close: it shows a frame for three blanks, or drops one, when the picture falls behind.
+
 ### Comparing its frames with the host's
 
 `port/tools/render_compare.py` (tasks D2 and D5) runs both programs from the same options and compares
@@ -349,7 +366,7 @@ difference side by side. The 3DS program runs through `azahar.py`, whose output 
 
 ### Drawing frames of the PS1 game
 
-The port can't reach the world map or a battle yet, but its renderers can draw them. `port/tools/gpu_capture.py`
+The renderers can draw a scene that the port can't reach yet, and be compared with the PS1's picture of it. `port/tools/gpu_capture.py`
 runs a fixture in the PS1 emulator (`bash tools/emu/setup.sh`) and writes what the game sends the GPU in one
 frame, with the VRAM before it. Both programs draw such a file at every vblank with `--replay`:
 
