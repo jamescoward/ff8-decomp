@@ -1408,7 +1408,23 @@ void func_801A84A0(void) {
 
 INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A84B8);
 
-INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A8544);
+void func_801A8544(void) {
+    s32 end = D_801CCF7C[1];
+    s32 start = D_801CCF6C->unk38;
+    s32 count = end - start;
+    D_801CCF78_Struct *entry;
+
+    if (count > 0) {
+        entry = &D_801CCF64->unk90[start];
+        // The match needs the loop to count down and walk a pointer.
+        for (; count > 0; count--) {
+            entry->unk0[0] = 0;
+            entry++;
+        }
+        D_801CCF6C->unk38 = end;
+    }
+    D_801CCF7C += 2;
+}
 
 INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A85B8);
 
