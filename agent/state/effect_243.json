@@ -261,13 +261,22 @@
   "updated": "2026-12-23"
  },
  "asm/ovl/effect_243/nonmatchings/effect_243/func_801A1030": {
-  "attempts": 1,
+  "attempts": 2,
   "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": 0,
+    "date": "2026-12-23",
+    "status": "matched"
+   }
+  ],
   "model": "opus",
   "notes": [
-   "Not stuck. The match keeps two goto loops, byte offsets into D_801CD908, and shared locals; the notes give the reason for each."
+   "Not stuck. The match keeps two goto loops, byte offsets into D_801CD908, and shared locals; the notes give the reason for each.",
+   "It finds the first byte in the 0xFF-terminated list D_801CCF88 whose low 7 bits equal those of arg0, and removes it by moving the later bytes and the terminator down by one. It then takes unk12 of the D_801CCF64->unk90 record with that index and sets the first equal halfword among the 64 in D_801CD908 to 0. The first search has no end check, so it relies on the value being in the list. Its only caller in this overlay is func_801ADBF4."
   ],
-  "status": "stuck",
+  "status": "matched",
   "updated": "2026-12-23"
  },
  "asm/ovl/effect_243/nonmatchings/effect_243/func_801A10EC": {
@@ -311,23 +320,41 @@
   "updated": "2026-12-23"
  },
  "asm/ovl/effect_243/nonmatchings/effect_243/func_801A1324": {
-  "attempts": 3,
+  "attempts": 4,
   "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": 0,
+    "date": "2026-12-23",
+    "status": "matched"
+   }
+  ],
   "model": "opus",
   "notes": [
-   "Not stuck. `make verify-effect_243` reports MATCH (object rebuilt), with 0 compiler warnings in effect_243.c/.h before and after. Lint against HEAD gives 0 errors and 0 warnings, and the portability run on effect_243 has no new findings. For the reviewer: the match needs two odd forms, each with a comment in the code. (1) The loops step a byte offset built from sizeof, because an array index compiled to different code in every form tried. (2) One intrptr_t local holds first the compared value and then the address of D_801CD108; with separate variables the last address load used $v0 instead of $v1 (2 instructions off). There is also one `goto found`. 20 of the 30 diff runs went on re-measuring the earlier attempt's saved variants. `make full` was not run, as instructed."
+   "Not stuck. `make verify-effect_243` reports MATCH (object rebuilt), with 0 compiler warnings in effect_243.c/.h before and after. Lint against HEAD gives 0 errors and 0 warnings, and the portability run on effect_243 has no new findings. For the reviewer: the match needs two odd forms, each with a comment in the code. (1) The loops step a byte offset built from sizeof, because an array index compiled to different code in every form tried. (2) One intrptr_t local holds first the compared value and then the address of D_801CD108; with separate variables the last address load used $v0 instead of $v1 (2 instructions off). There is also one `goto found`. 20 of the 30 diff runs went on re-measuring the earlier attempt's saved variants. `make full` was not run, as instructed.",
+   "It searches entries 1 to 63 of the halfword list D_801CD908 for the value in unk12 of the entry D_801CCF78 points at. If the value isn't there, it writes it into the first zero entry, or into entry 63 when none is zero. It returns the address of the D_801CD108 element with the same index."
   ],
-  "status": "stuck",
+  "status": "matched",
   "updated": "2026-12-23"
  },
  "asm/ovl/effect_243/nonmatchings/effect_243/func_801A13B4": {
-  "attempts": 1,
-  "best_diff": 4,
+  "attempts": 2,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": 4,
+    "date": "2026-12-23",
+    "status": "matched"
+   }
+  ],
   "model": "opus",
   "notes": [
-   "Only the instruction order before the loop differs. The target has \"move v1,zero / lhu a0,0x12(v0) / lui v0 / addiu s0,v0\" for D_801CD908, while the best C puts \"lui v1 / addiu s0,v1\" ahead of the move and the lhu. Assigning offset before ptr swaps the registers of offset and id instead (12 differ); all six orders of the id, ptr and offset assignments, and reading unk12 inside the loop, gave 4 to 13. Not tried: assigning ptr inside the loop, other types for id, and other ways to write the final address."
+   "Only the instruction order before the loop differs. The target has \"move v1,zero / lhu a0,0x12(v0) / lui v0 / addiu s0,v0\" for D_801CD908, while the best C puts \"lui v1 / addiu s0,v1\" ahead of the move and the lhu. Assigning offset before ptr swaps the registers of offset and id instead (12 differ); all six orders of the id, ptr and offset assignments, and reading unk12 inside the loop, gave 4 to 13. Not tried: assigning ptr inside the loop, other types for id, and other ways to write the final address.",
+   "It gets a D_801CCF78_Struct entry from func_801A11DC for its argument, searches the 64 halfwords of D_801CD908 for that entry's unk12, and returns the D_801CD108 element at the same index, or the first element when none is found. Before returning, it calls SetGeomScreen with that element's unk12, or with D_800FA500 when unk12 is zero."
   ],
-  "status": "stuck",
+  "status": "matched",
   "updated": "2026-12-23"
  },
  "asm/ovl/effect_243/nonmatchings/effect_243/func_801A1440": {
@@ -1696,12 +1723,22 @@
   "updated": "2026-12-15"
  },
  "asm/ovl/effect_243/nonmatchings/effect_243/func_801A84B8": {
-  "attempts": 2,
+  "attempts": 4,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-23",
+    "status": "matched"
+   }
+  ],
   "model": "opus",
   "notes": [
-   "The asm masks with 0x7000, then does a single sra by 10 and adds that to the D_801CCF78 pointer. The array-indexed variants I re-scored, using >> 12 with separate or reused locals, a typed entry pointer, or the test inside the if, differ by 10 to 32 instructions. The only variant that matched is the rejected one, with a raw byte offset and an intrptr_t reused for pointers and values. I did not test the reviewer's (value >> 12) & 7 form, because the budget was already spent."
+   "The asm masks with 0x7000, then does a single sra by 10 and adds that to the D_801CCF78 pointer. The array-indexed variants I re-scored, using >> 12 with separate or reused locals, a typed entry pointer, or the test inside the if, differ by 10 to 32 instructions. The only variant that matched is the rejected one, with a raw byte offset and an intrptr_t reused for pointers and values. I did not test the reviewer's (value >> 12) & 7 form, because the budget was already spent.",
+   "It uses bits 12 to 14 of D_801CCF60->unk4A to pick an entry of D_801CCF78->unk50 and compares that entry's upper halfword with the second halfword at D_801CCF7C; bit 15 chooses which way round the less-than test goes. When the test is true it moves D_801CCF7C on by three halfwords, otherwise it adds the third halfword to D_801CCF7C as a signed byte offset."
   ],
-  "status": "stuck",
+  "status": "matched",
   "updated": "2026-12-23"
  },
  "asm/ovl/effect_243/nonmatchings/effect_243/func_801A8544": {
@@ -2660,13 +2697,22 @@
   "updated": "2026-12-23"
  },
  "asm/ovl/effect_243/nonmatchings/effect_243/func_801AC764": {
-  "attempts": 2,
-  "best_diff": 3,
+  "attempts": 3,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": 3,
+    "date": "2026-12-23",
+    "status": "skipped"
+   }
+  ],
   "model": "opus",
   "notes": [
-   "out of time before round 2"
+   "out of time before round 2",
+   "for a person: blocked in round 3: permuter/func_801AC764/base.c reports MATCH, but only with a bare \"do { MulMatrix0(result, local, &base->mtx); } while (0);\". Without the wrapper, the same C swaps s1 and s2 (13 instructions differ). It doesn't hold any instruction in place: gcc 2.7.2 counts register uses inside a loop twice, and that makes it give s1 to local before base. Six rewrites without the wrapper didn't match: the symbol used directly, the address assigned twice, local stepped in place, base as an s16 pointer, a separate translation pointer, and a view pointer. A person has to decide whether to allow the wrapper with a comment, or keep the function as INCLUDE_ASM."
   ],
-  "status": "stuck",
+  "status": "skipped",
   "updated": "2026-12-23"
  },
  "asm/ovl/effect_243/nonmatchings/effect_243/func_801AC840": {

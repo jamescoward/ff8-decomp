@@ -6,6 +6,46 @@
   "status": "skipped",
   "updated": "2026-12-20"
  },
+ "asm/ovl/effect_264/nonmatchings/effect_264/func_801A3BAC": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Looks up a table entry and its 16-bit data with func_801A19E4, using the first of three values in the current D_801DBD38 entry's argument list. It then passes that data to func_800BB024 as a rectangle at the position given by the other two values, starting a number of rows into the data (D_801DBD38's unk94.vy, masked with the height minus one). When that row offset isn't zero, a second call places the skipped rows directly below the first part, so the image wraps around vertically."
+  ],
+  "status": "matched",
+  "updated": "2026-12-23"
+ },
+ "asm/ovl/effect_264/nonmatchings/effect_264/func_801A4CA0": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Calls func_801A2A48, which loads the GTE rotation and translation and builds a scaled matrix from D_801DBD38. It then clears bit 0x2 of the halfword at offset 0x2 of its argument, calls func_801A4BBC on that record, and sets the bit again. While the bit is clear, func_801A4BBC can take its path through func_800BCA3C and func_800BCF6C and count up the halfword at offset 0x0; with the bit set and that halfword non-zero, it calls func_800BC420 instead."
+  ],
+  "status": "matched",
+  "updated": "2026-12-23"
+ },
+ "asm/ovl/effect_264/nonmatchings/effect_264/func_801A4CEC": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Copies the first 12 bytes of the EffectAttachment at 0x60 in the battle slot its argument points to (field 0xC) into the argument at 0x10, then copies the 16-byte EffectMesh that attachment points to into the argument at 0x30. func_801A4B2C calls it right after allocating the 0x80-byte record and storing the slot pointer in it, and func_801A5484 calls it on the record at 0xBC of the current D_801DBD38 entry."
+  ],
+  "status": "matched",
+  "updated": "2026-12-23"
+ },
+ "asm/ovl/effect_264/nonmatchings/effect_264/func_801A4D3C": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Passes the signed halfword after the current position of the script pointer D_801DBD3C to func_801A4A54, which allocates and fills a 0x80-byte record, and stores the returned pointer at 0xBC of the current D_801DBD38 entry. It then calls func_801A1188 with 3, which stores that value at 0x1C of the same entry, and advances the script pointer by two halfwords. No direct call to it was found in the effect_264 asm."
+  ],
+  "status": "matched",
+  "updated": "2026-12-23"
+ },
  "asm/ovl/effect_264/nonmatchings/effect_264/func_801A8A90": {
   "notes": [
    "for a person: hand-written assembly: splat marks it handwritten and it uses the trapping `sub`, which gcc never emits; it needs a hasm subsegment in config/ff8.yaml or a decision on a NON_MATCHING block"
@@ -13,12 +53,31 @@
   "status": "skipped",
   "updated": "2026-12-20"
  },
+ "asm/ovl/effect_264/nonmatchings/effect_264/func_801A9384": {
+  "attempts": 1,
+  "best_diff": 160,
+  "model": "opus",
+  "notes": [
+   "for a person: blocked in round 1: This is hand-written assembly, so I don't expect any C to match it. It saves the caller's $s0 in D_801DBD1C + 0xF0 instead of on the stack, loads the constant 8 into $at, writes `bne $zero, $v0`, and keeps the mult result in HI across three GTE commands. A person needs to choose between a hasm subsegment in config/ff8.yaml and guarded NON_MATCHING C. The guarded form also needs two things I can't do: (1) a gte_nccs macro (.word 0x4B08041B), which include/psxsdk/ doesn't have and workers may not add; (2) a decision on the $s0 save, because C can't store the caller's $s0 at 0xF0 and equiv.py will probably report that store as a difference. pick.py didn't filter this function out because its handwritten() test only looks for trapping add/addi/sub, and there are none here. By a normalised comparison of the asm, the group is 39 functions including this one, all still INCLUDE_ASM, so one decision covers them all."
+  ],
+  "status": "skipped",
+  "updated": "2026-12-23"
+ },
  "asm/ovl/effect_264/nonmatchings/effect_264/func_801A9548": {
   "notes": [
    "for a person: hand-written assembly: splat marks it handwritten and it uses the trapping `add`, which gcc never emits; it needs a hasm subsegment in config/ff8.yaml or a decision on a NON_MATCHING block"
   ],
   "status": "skipped",
   "updated": "2026-12-20"
+ },
+ "asm/ovl/effect_264/nonmatchings/effect_264/func_801A971C": {
+  "attempts": 1,
+  "model": "opus",
+  "notes": [
+   "for a person: blocked in round 1: Hand-written assembly, judged from reading the asm. It saves the caller's $s0 in D_801DBD1C + 0xF0 instead of on the stack and restores it from there, loads the constant 9 into $at, writes `bne $zero, $v0`, and keeps the mult result in HI across three GTE commands. splat also marks it \"Handwritten function\". A person needs to choose between a hasm subsegment in config/ff8.yaml and guarded NON_MATCHING C. The guarded form also needs (1) a gte_nccs macro (.word 0x4B08041B), which include/psxsdk/ doesn't have and workers may not add, and (2) a decision on the $s0 save, because C can't store the caller's $s0 at 0xF0 and equiv.py will probably report that store as a difference. func_801A9384 in this file was recorded as blocked for the same reasons, so one decision should cover both, and the 28 copies the JSON lists for this function."
+  ],
+  "status": "skipped",
+  "updated": "2026-12-23"
  },
  "asm/ovl/effect_264/nonmatchings/effect_264/func_801A9CB8": {
   "notes": [
