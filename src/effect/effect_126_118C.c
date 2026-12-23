@@ -3,6 +3,9 @@
  * @brief Electric Discharge
  */
 #include "common.h"
+#include "effect/effect_126_118C.h"
+
+extern s32 D_801D7460;
 
 INCLUDE_ASM("asm/ovl/effect_126/nonmatchings/effect_126_118C", func_801A118C);
 
@@ -18,7 +21,11 @@ INCLUDE_ASM("asm/ovl/effect_126/nonmatchings/effect_126_118C", func_801A181C);
 
 INCLUDE_ASM("asm/ovl/effect_126/nonmatchings/effect_126_118C", func_801A18C4);
 
-INCLUDE_ASM("asm/ovl/effect_126/nonmatchings/effect_126_118C", func_801A18D0);
+static s32 func_801A18D0(void) {
+
+    D_801D7460 = (D_801D7460 * 128 - D_801D7460 - D_801D7460 - D_801D7460 + 14) & 0x7FFF;
+    return D_801D7460;
+}
 
 INCLUDE_ASM("asm/ovl/effect_126/nonmatchings/effect_126_118C", func_801A18FC);
 

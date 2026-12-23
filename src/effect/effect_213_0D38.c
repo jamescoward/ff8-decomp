@@ -6,6 +6,38 @@
 #include "effect/effect_213_0D38.h"
 #include "battle.h"
 #include "effect.h"
+#include "effect/lib/fill.h"
+
+typedef struct {
+    /** 0x0000 */ u8 unk0[64][0x20];
+    /** 0x0800 */ u8 unk800[0x4E8];
+    /** 0x0CE8 */ u8 unkCE8[0x1A2C - 0xCE8];
+    /** 0x1A2C */ u8 unk1A2C[2][0x10000];
+} D_801A9FBC_data;
+
+extern D_801A9FBC_data *D_801D3048;
+
+typedef struct {
+    /** 0x00 */ func_800B2A84_Node node;
+    /** 0x0C */ s16 unkC;
+    /** 0x0E */ u8 unkE;
+    /** 0x0F */ u8 unkF;
+    /** 0x10 */ s32 unk10;
+} func_801A3530_arg0;
+
+extern func_801A3530_arg0 D_801D3030;
+
+extern BattleEffectSlot *D_801D3024;
+
+extern EffectAnimSet *D_801D3020;
+
+extern D_801A9FBC_data D_801A9FBC;
+
+extern func_800B2A84_List D_801A9FAC;
+
+extern u8 D_801A3A28[];
+
+s32 func_801A3530(func_801A3530_arg0 *arg0);
 
 extern void *D_801D3044;
 
@@ -72,4 +104,16 @@ INCLUDE_ASM("asm/ovl/effect_213/nonmatchings/effect_213_0D38", func_801A2688);
 
 INCLUDE_ASM("asm/ovl/effect_213/nonmatchings/effect_213_0D38", func_801A3530);
 
-INCLUDE_ASM("asm/ovl/effect_213/nonmatchings/effect_213_0D38", func_801A3958);
+func_800B2A84_List *func_801A3958(EffectAnimSet *arg0) {
+    func_801A3530_arg0 *task;
+
+    func_800BB084(&D_801A9FBC);
+    D_801D3048 = &D_801A9FBC;
+    D_801D3020 = arg0;
+    D_801D3024 = &D_800EF2D0[arg0->slot];
+    func_800B2A00(&D_801A9FAC, &D_801D3030, sizeof(D_801D3030), 1);
+    task = func_800B2A84(&D_801A9FAC, func_801A3530);
+    effectFillWords((s32 *)&task->unkC, 0, 2);
+    func_800C3BE0(D_801A3A28);
+    return &D_801A9FAC;
+}

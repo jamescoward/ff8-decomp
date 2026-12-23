@@ -4,6 +4,6 @@
 #include "common.h"
 #include "effect.h"
 
-s32 func_801A2228(s32 arg0);
+func_800B2A84_List *func_801A2228(EffectAnimSet *arg0);
 
 #endif /* EFFECT_EFFECT_012_0860_H */

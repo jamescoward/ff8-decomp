@@ -1,3 +1,12 @@
+func_801A2ABC = 0x801A2230;
+func_801A2DAC = 0x801A2520;
+func_801A30F4 = 0x801A2868;
+func_801A367C = 0x801A2DF0;
+func_801A3CA4 = 0x801A3418;
+func_801A3FD0 = 0x801A3744;
+func_801A437C = 0x801A3AF0;
+func_801A4944 = 0x801A40B8;
+func_801A4FD4 = 0x801A4748; // type:func
 effectFillWords = 0x801A4974; // type:func
 effectMatrixSetRotX = 0x801A4998; // type:func
 effectMatrixSetRotY = 0x801A4A14; // type:func

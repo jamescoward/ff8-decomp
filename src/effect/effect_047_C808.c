@@ -11,6 +11,20 @@
 #include "effect/lib/func_801A0370.h"
 #include "effect/effect_047_B668.h"
 
+#define FUNC_801ACE30_END (-1)
+
+typedef struct {
+    /** 0x00 */ s32 unk0;
+    /** 0x04 */ s32 unk4[3];
+} func_801ACE30_arg1;
+
+#define FUNC_801ACDC8_END (-1)
+
+typedef struct {
+    /** 0x00 */ s32 unk0;
+    /** 0x04 */ SVECTOR unk4;
+} func_801ACDC8_arg1;
+
 void func_801AEB44(SVECTOR *arg0);
 
 static s32 func_801AF738(EffectEntity *entity);
@@ -83,9 +97,47 @@ INCLUDE_ASM("asm/ovl/effect_047/nonmatchings/effect_047_C808", func_801AC90C);
 
 INCLUDE_ASM("asm/ovl/effect_047/nonmatchings/effect_047_C808", func_801ACC48);
 
-INCLUDE_ASM("asm/ovl/effect_047/nonmatchings/effect_047_C808", func_801ACDC8);
+static void func_801ACDC8(s32 arg0, func_801ACDC8_arg1 *arg1, s16 *arg2) {
+    s32 recordId = arg1->unk0;
+    SVECTOR *vec;
 
-INCLUDE_ASM("asm/ovl/effect_047/nonmatchings/effect_047_C808", func_801ACE30);
+    while (recordId < arg0) {
+        if (recordId == FUNC_801ACDC8_END) {
+            return;
+        }
+        arg1++;
+        recordId = arg1->unk0;
+    }
+    vec = &arg1->unk4;
+    arg1++;
+    if (recordId == arg0) {
+
+        *arg2++ = vec->vx;
+        *arg2++ = vec->vy;
+        *arg2 = vec->vz;
+    }
+}
+
+static void func_801ACE30(s32 arg0, func_801ACE30_arg1 *arg1, s32 *arg2) {
+    s32 recordId = arg1->unk0;
+    s32 *words;
+
+    while (recordId < arg0) {
+        if (recordId == FUNC_801ACE30_END) {
+            return;
+        }
+        arg1++;
+        recordId = arg1->unk0;
+    }
+    words = arg1->unk4;
+    arg1++;
+    if (recordId == arg0) {
+
+        *arg2++ = *words++;
+        *arg2++ = *words++;
+        *arg2 = *words;
+    }
+}
 
 INCLUDE_ASM("asm/ovl/effect_047/nonmatchings/effect_047_C808", func_801ACE98);
 
@@ -298,7 +350,12 @@ static void func_801AE9F8(EffectEntity *entity) {
     }
 }
 
-INCLUDE_ASM("asm/ovl/effect_047/nonmatchings/effect_047_C808", func_801AEA54);
+void func_801AEA54(EffectEntity *entity) {
+    if (effectDrawScriptRun((EffectDrawScript *)entity) != 0) {
+        entity->flags |= EFFECT_FLAG_STOP;
+        entity->pc++;
+    }
+}
 
 void func_801AEA9C(EffectEntity *entity) {
 }

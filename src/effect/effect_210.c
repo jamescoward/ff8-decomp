@@ -4,8 +4,11 @@
  */
 #include "common.h"
 #include "effect.h"
+#include "effect/effect_210_4BA0.h"
 
-INCLUDE_ASM("asm/ovl/effect_210/nonmatchings/effect_210", func_801A0000);
+static func_800B2A84_List *func_801A0000(EffectAnimSet *arg0) {
+    return func_801A8DE4(arg0);
+}
 
 INCLUDE_ASM("asm/ovl/effect_210/nonmatchings/effect_210", func_801A0020);
 
@@ -52,21 +55,3 @@ INCLUDE_ASM("asm/ovl/effect_210/nonmatchings/effect_210", func_801A1A84);
 INCLUDE_ASM("asm/ovl/effect_210/nonmatchings/effect_210", func_801A1B3C);
 
 INCLUDE_ASM("asm/ovl/effect_210/nonmatchings/effect_210", func_801A21E8);
-
-INCLUDE_ASM("asm/ovl/effect_210/nonmatchings/effect_210", func_801A2230);
-
-INCLUDE_ASM("asm/ovl/effect_210/nonmatchings/effect_210", func_801A2520);
-
-INCLUDE_ASM("asm/ovl/effect_210/nonmatchings/effect_210", func_801A2868);
-
-INCLUDE_ASM("asm/ovl/effect_210/nonmatchings/effect_210", func_801A2DF0);
-
-INCLUDE_ASM("asm/ovl/effect_210/nonmatchings/effect_210", func_801A3418);
-
-INCLUDE_ASM("asm/ovl/effect_210/nonmatchings/effect_210", func_801A3744);
-
-INCLUDE_ASM("asm/ovl/effect_210/nonmatchings/effect_210", func_801A3AF0);
-
-INCLUDE_ASM("asm/ovl/effect_210/nonmatchings/effect_210", func_801A40B8);
-
-INCLUDE_ASM("asm/ovl/effect_210/nonmatchings/effect_210", func_801A4748);

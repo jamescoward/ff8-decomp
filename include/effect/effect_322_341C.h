@@ -2,7 +2,8 @@
 #define EFFECT_EFFECT_322_341C_H
 
 #include "common.h"
+#include "effect.h"
 
-s32 func_801A46CC(s32 arg0);
+func_800B2A84_List *func_801A46CC(EffectAnimSet *arg0);
 
 #endif /* EFFECT_EFFECT_322_341C_H */
