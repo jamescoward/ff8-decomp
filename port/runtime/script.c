@@ -101,8 +101,8 @@ static void random_pad(void) {
     hold_pad(buttons);
 }
 
-/* A run from a fixture has a digital pad with nothing pressed until --pad says otherwise, so it
- * doesn't depend on what is plugged in. */
+/* A run from a fixture has a digital pad with the fixture's buttons, or nothing pressed, until --pad
+ * says otherwise, so it doesn't depend on what is plugged in. */
 static void script_pad(void) {
     if (random_state) {
         random_pad();
@@ -114,7 +114,7 @@ static void script_pad(void) {
     if (pad_step != 0) {
         hold_pad(pad_steps[pad_step - 1].buttons);
     } else if (port_scenario.kind != PORT_SCENARIO_NONE) {
-        hold_pad(0);
+        hold_pad(port_scenario_pad());
     }
 }
 

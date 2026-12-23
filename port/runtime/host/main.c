@@ -203,6 +203,7 @@ int main(int argc, char **argv) {
     give_psyz_the_disc(disc);
     psx_load_main();
     give_psyz_the_reverb_presets();
+    port_gpu_start();
     for (i = 0; i < noverlays; i++) {
         port_overlay_load(overlays[i]);
     }

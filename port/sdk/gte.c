@@ -104,6 +104,13 @@ void port_gte_ldbkdir(u32 r, u32 g, u32 b) {
     C_W(15, b);
 }
 
+/* L11 to L13 of the light matrix from an SVECTOR, and L21 and RBK from its pad. */
+void port_gte_func_801A0774(u32 v) {
+    C_W(8, W(v, 0));
+    C_W(9, W(v, 4));
+    C_W(13, (u32)(int32_t)SH(v, 6));
+}
+
 void port_gte_ldfc(u32 v) {
     C_W(21, W(v, 0));
     C_W(22, W(v, 4));
