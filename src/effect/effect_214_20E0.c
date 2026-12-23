@@ -12,9 +12,18 @@
 #include "effect/lib/rot.h"
 #include "effect/lib/func_801A0370.h"
 
-void func_801A20E0(SVECTOR *arg0, MATRIX *arg1);
+void func_801A20E0(SVECTOR *arg0, MATRIX *arg1) {
+    MATRIX rz;
+    MATRIX ry;
+    MATRIX rx;
+    MATRIX zy;
 
-INCLUDE_ASM("asm/ovl/effect_214/nonmatchings/effect_214_20E0", func_801A20E0);
+    effectMatrixSetRotZ(arg0->vz, &rz);
+    effectMatrixSetRotY(arg0->vy, &ry);
+    MulMatrix0(&rz, &ry, &zy);
+    effectMatrixSetRotX(arg0->vx, &rx);
+    MulMatrix0(&zy, &rx, arg1);
+}
 
 void func_801A2170(SVECTOR *arg0, MATRIX *arg1) {
     MATRIX ry;
