@@ -2054,7 +2054,29 @@ INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801AB1A4);
 
 INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801AB250);
 
-INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801AB330);
+void func_801AB330(void) {
+    s32 color;
+    s32 green;
+    s32 blue;
+
+    if (D_801CCF60->unk4A & D_801CCF60_STRUCT_UNK4A_FLAG_8000) {
+        color = D_801CCF7C[1];
+        D_801CCF7C += 2;
+        green = color << 8;
+        blue = color << 16;
+    } else {
+        color = D_801CCF7C[1];
+        green = D_801CCF7C[2];
+        blue = D_801CCF7C[3];
+        D_801CCF7C += 4;
+        green <<= 8;
+        blue <<= 16;
+    }
+    color = color | green | blue;
+    // The match needs the kept top byte in blue; a single expression gives other registers.
+    blue = D_801CCF78->unkCC & D_801CCF78_STRUCT_UNKCC_MASK_FF000000;
+    D_801CCF78->unkCC = color | blue;
+}
 
 INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801AB3BC);
 
