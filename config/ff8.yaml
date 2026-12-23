@@ -2573,6 +2573,23 @@ binaries:
     - [0x5B8, data, stage_136_5B8]
     - [0x5FC, bin, stage_136]
   - [0x379F4]
+- name: stage_137
+  sha1: c86cca1cb662de770afdb4b888dd8a2f4a0506be
+  options:
+    target_path: original/bin/battle/stage/a0stg137.x
+    src_path: src/stage
+    symbol_addrs_path: [config/symbols.main.txt, config/symbols.battle.txt, config/symbols.stage_137.txt]
+    section_order: [.text, .rodata, .data, .bss]
+  segments:
+  - name: stage_137
+    type: code
+    start: 0x0
+    vram: 0x8013E000
+    subsegments:
+    - [0x0, c, stage_137]
+    - [0xE34, data, stage_137_E34]
+    - [0xFDC, bin, stage_137]
+  - [0x367E8]
 - name: stage_138
   sha1: 72dd81657b6e00623303e7f3d53ce29f6548705a
   options:
