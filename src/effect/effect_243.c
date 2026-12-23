@@ -933,7 +933,45 @@ void func_801A1DC4(void) {
     D_801CCF5C->unkF0.fields.unkC.word = red | green | blue | color;
 }
 
-INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A1EE4);
+void func_801A1EE4(void) {
+    u32 color;
+    s32 red;
+    s32 green;
+    s32 blue;
+
+    if (D_801CCF5C->unkF0.fields.unk4 >= 256) {
+        D_801CCF5C->unkF0.fields.unk4 = 256;
+    }
+    if (D_801CCF5C->unkF0.fields.unk4 < 0) {
+        D_801CCF5C->unkF0.fields.unk4 = 0;
+    }
+    color = D_801CCF5C->unkF0.fields.unk0.word;
+    red = color & 0xFF;
+    green = (s32)(color & 0xFF00) >> 8; // the match needs the cast for a signed shift
+    blue = (color >> 16) & 0xFF;
+    color &= 0xFF000000;
+    red = red * D_801CCF5C->unkF0.fields.unk4 / 256;
+    if (red > 0xFF) {
+        red = 0xFF;
+    } else if (red <= 0) {
+        red = 0;
+    }
+    green = green * D_801CCF5C->unkF0.fields.unk4 / 256;
+    if (green > 0xFF) {
+        green = 0xFF;
+    } else if (green <= 0) {
+        green = 0;
+    }
+    blue = blue * D_801CCF5C->unkF0.fields.unk4 / 256;
+    if (blue > 0xFF) {
+        blue = 0xFF;
+    } else if (blue <= 0) {
+        blue = 0;
+    }
+    green <<= 8;
+    blue <<= 16;
+    D_801CCF5C->unkF0.fields.unkC.word = red | green | blue | color;
+}
 
 INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A2040);
 
