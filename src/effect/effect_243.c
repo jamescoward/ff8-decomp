@@ -2759,7 +2759,36 @@ void func_801AC430(void) {
 
 INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801AC448);
 
-INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801AC540);
+void func_801AC540(void) {
+    D_801CCF78_Struct *target = func_801A11DC(D_801CCF7C[1]);
+    D_801CCF78_Struct *entry = D_801CCF78;
+    s16 *cell;
+    s32 offset;
+    MATRIX *src;
+    MATRIX *dst;
+
+    // func_801A1324 works on the entry D_801CCF78 points at, so it is switched to target and back.
+    D_801CCF78 = target;
+    // The match needs both offsets read through a pointer; indexing D_801CCF7C directly lets gcc read
+    // them before the stores to D_801CCF78.
+    cell = &D_801CCF7C[2];
+    offset = *cell;
+    if (offset == 0) {
+        src = &func_801A1324()->mtx;
+    } else {
+        src = (MATRIX *)((u8 *)target + offset); // the script holds a byte offset into the entry
+    }
+    D_801CCF78 = entry;
+    cell = &D_801CCF7C[3];
+    offset = *cell;
+    if (offset == 0) {
+        dst = &func_801A1324()->mtx;
+    } else {
+        dst = (MATRIX *)((u8 *)entry + offset);
+    }
+    func_801A15C0(dst, src);
+    D_801CCF7C += 4;
+}
 
 void func_801AC5FC(void) {
     s32 value = D_801CCF7C[1];
