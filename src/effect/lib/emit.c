@@ -7,51 +7,7 @@
 #include "psxsdk/libgpu.h"
 #include "psxsdk/inline_c.h"
 #include "effect/lib/emit.h"
-
-/**
- * @name Prim emitter clip result
- *
- * One bit per projected vertex per axis, accumulated in the emitters' @c reject.
- * A prim is dropped only when every one of its vertices left the screen on the
- * same axis, so a prim straddling an edge still draws.
- * @{
- */
-#define EFFECT_CLIP_X0 0x1
-#define EFFECT_CLIP_X1 0x2
-#define EFFECT_CLIP_X2 0x4
-#define EFFECT_CLIP_X3 0x8
-#define EFFECT_CLIP_Y0 0x10
-#define EFFECT_CLIP_Y1 0x20
-#define EFFECT_CLIP_Y2 0x40
-#define EFFECT_CLIP_Y3 0x80
-#define EFFECT_CLIP_TRI_X (EFFECT_CLIP_X0 | EFFECT_CLIP_X1 | EFFECT_CLIP_X2)
-#define EFFECT_CLIP_TRI_Y (EFFECT_CLIP_Y0 | EFFECT_CLIP_Y1 | EFFECT_CLIP_Y2)
-#define EFFECT_CLIP_QUAD_X (EFFECT_CLIP_TRI_X | EFFECT_CLIP_X3)
-#define EFFECT_CLIP_QUAD_Y (EFFECT_CLIP_TRI_Y | EFFECT_CLIP_Y3)
-/** @} */
-
-/**
- * @name Prim emitter clip test
- *
- * A projected vertex is off screen once its unsigned screen coordinate reaches
- * these; a prim is dropped only when all of its vertices fail the same axis.
- * @{
- */
-#define EFFECT_EMIT_CLIP_X 0x141
-#define EFFECT_EMIT_CLIP_Y 0xD9
-/** @} */
-
-/** @brief GTE @c FLAG bits 18 and 17: SZ3/OTZ saturated, divide overflow. */
-#define EFFECT_GTE_OUT_OF_RANGE ((1 << 18) | (1 << 17))
-
-/** @brief One flat triangle in the mesh stream: a colour and three vertex slots. */
-typedef struct {
-    /* 0x00 */ u32 colour;
-    /* 0x04 */ u16 idx0;
-    /* 0x06 */ u16 idx1;
-    /* 0x08 */ u16 idx2;
-    /* 0x0A */ u8 pad00A[0xC - 0xA];
-} EffectEmitTri; /* 0xC */
+#include "effect/lib/emit_common.h"
 
 /** @brief The flat quad an emitter writes; seven words including its tag. */
 typedef struct {
@@ -343,7 +299,7 @@ static EffectTri *effectEmitTris(EffectPrimBuild *s, u32 *ot, s32 otShift,
                 prim->rgb &= ~EFFECT_PRIM_CODE(2);
             }
             gte_stflg(&s->gteFlag);
-            if (!(s->gteFlag & EFFECT_GTE_OUT_OF_RANGE)) {
+            if (!(s->gteFlag & (EFFECT_GTE_UNK20000 | EFFECT_GTE_UNK40000))) {
                 gte_nclip();
                 reject = 0;
                 gte_stopz(&s->nclip);
@@ -440,7 +396,7 @@ static EffectTri *effectEmitQuads(EffectPrimBuild *s, u32 *ot, s32 otShift,
                 prim->rgb &= ~EFFECT_PRIM_CODE(2);
             }
             gte_stflg(&s->gteFlag);
-            if (!(s->gteFlag & EFFECT_GTE_OUT_OF_RANGE)) {
+            if (!(s->gteFlag & (EFFECT_GTE_UNK20000 | EFFECT_GTE_UNK40000))) {
                 gte_nclip();
                 reject = 0;
                 gte_stopz(&s->nclip);
@@ -552,7 +508,7 @@ static EffectTri *effectEmitTexTris(EffectPrimBuild *s, u32 *ot, s32 otShift,
             prim->uv1.word = tri->uv1 + s->unk018;
             prim->uv2.word = (tri->idx2uv2 >> 16) + s->unk018;
             gte_stflg(&s->gteFlag);
-            if (!(s->gteFlag & EFFECT_GTE_OUT_OF_RANGE)) {
+            if (!(s->gteFlag & (EFFECT_GTE_UNK20000 | EFFECT_GTE_UNK40000))) {
                 gte_nclip();
                 if (s->flags & EFFECT_EMIT_TPAGE_ADD) {
                     prim->uv1.h.id = prim->uv1.h.id + s->tpage;
@@ -664,7 +620,7 @@ static EffectTri *effectEmitTexQuads(EffectPrimBuild *s, u32 *ot, s32 otShift,
             prim->uv2.word = uv;
             prim->uv3.word = uv >> 16;
             gte_stflg(&s->gteFlag);
-            if (!(s->gteFlag & EFFECT_GTE_OUT_OF_RANGE)) {
+            if (!(s->gteFlag & (EFFECT_GTE_UNK20000 | EFFECT_GTE_UNK40000))) {
                 gte_nclip();
                 if (s->flags & EFFECT_EMIT_TPAGE_ADD) {
                     prim->uv1.h.id = prim->uv1.h.id + s->tpage;
@@ -783,7 +739,7 @@ static EffectTri *effectEmitGouraudTris(EffectPrimBuild *s, u32 *ot,
                 prim->rgb0 &= ~EFFECT_PRIM_CODE(2);
             }
             gte_stflg(&s->gteFlag);
-            if (!(s->gteFlag & EFFECT_GTE_OUT_OF_RANGE)) {
+            if (!(s->gteFlag & (EFFECT_GTE_UNK20000 | EFFECT_GTE_UNK40000))) {
                 gte_nclip();
                 reject = 0;
                 gte_stopz(&s->nclip);
@@ -886,7 +842,7 @@ static EffectTri *effectEmitGouraudQuads(EffectPrimBuild *s, u32 *ot,
                 prim->rgb0 &= ~EFFECT_PRIM_CODE(2);
             }
             gte_stflg(&s->gteFlag);
-            if (!(s->gteFlag & EFFECT_GTE_OUT_OF_RANGE)) {
+            if (!(s->gteFlag & (EFFECT_GTE_UNK20000 | EFFECT_GTE_UNK40000))) {
                 gte_nclip();
                 reject = 0;
                 gte_stopz(&s->nclip);
@@ -1005,7 +961,7 @@ static EffectTri *effectEmitGouraudTexTris(EffectPrimBuild *s, u32 *ot,
             prim->uv1.word = tri->uv1 + s->unk018;
             prim->uv2.word = (tri->idx2uv2 >> 16) + s->unk018;
             gte_stflg(&s->gteFlag);
-            if (!(s->gteFlag & EFFECT_GTE_OUT_OF_RANGE)) {
+            if (!(s->gteFlag & (EFFECT_GTE_UNK20000 | EFFECT_GTE_UNK40000))) {
                 gte_nclip();
                 if (s->flags & EFFECT_EMIT_TPAGE_ADD) {
                     prim->uv1.h.id = prim->uv1.h.id + s->tpage;
@@ -1121,7 +1077,7 @@ static EffectTri *effectEmitGouraudTexQuads(EffectPrimBuild *s, u32 *ot,
             prim->uv2.word = uv;
             prim->uv3.word = uv >> 16;
             gte_stflg(&s->gteFlag);
-            if (!(s->gteFlag & EFFECT_GTE_OUT_OF_RANGE)) {
+            if (!(s->gteFlag & (EFFECT_GTE_UNK20000 | EFFECT_GTE_UNK40000))) {
                 gte_nclip();
                 if (s->flags & EFFECT_EMIT_TPAGE_ADD) {
                     prim->uv1.h.id = prim->uv1.h.id + s->tpage;
