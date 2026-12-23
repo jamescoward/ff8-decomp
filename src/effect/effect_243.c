@@ -97,7 +97,7 @@ void func_801A0234(void);
 static u8 *func_801A0B44(s32 arg0);
 static void func_801A0E70(void);
 static void func_801A0F3C(void);
-void func_801A1938(u16 *arg0, s32 arg1, s32 arg2);
+static void func_801A1938(u16 *arg0, s32 arg1, s32 arg2);
 void func_801A17B8(s16 arg0);
 static void func_801A19C4(u16 *arg0, s32 arg1);
 static void func_801A19E4(s32 arg0);
@@ -584,7 +584,28 @@ static s32 func_801A18F0(RECT *arg0, u16 *arg1) {
     return 1;
 }
 
-INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A1938);
+static void func_801A1938(u16 *arg0, s32 arg1, s32 arg2) {
+    D_801CCF6C_Struct *p = D_801CCF6C;
+    RECT *rect = D_801CDBC8;
+    s32 value;
+    s32 x;
+    s32 y;
+    s32 part; // The match needs one variable for both parts of arg1.
+
+    rect += p->unk40.parts.unk3++ & 0xF;
+    value = D_801CCF6C->unk1C; // The match needs D_801CCF6C loaded again here instead of using p.
+    x = (value & 0x3F) << 4;
+    y = (value & 0x7FC0) >> 6;
+    part = arg1 & 0xFF;
+    x += part;
+    part = (arg1 & 0x1F00) >> 8;
+    y += part;
+    rect->x = x;
+    rect->y = y;
+    rect->w = arg2;
+    rect->h = 1;
+    func_800BB024(rect, arg0);
+}
 
 static void func_801A19C4(u16 *arg0, s32 arg1) {
     func_801A1938(arg0, arg1, 0x100);
