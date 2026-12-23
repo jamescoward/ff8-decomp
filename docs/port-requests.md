@@ -271,6 +271,9 @@ output:
 | `func_800A7D8C` (`src/battle/bc_object4.c`) | `var_a3` | `arg2` above 5 |
 | `func_800BD658` (`src/battle/bc_object11.c`) | `slotIndex` | no party slot has the flag |
 | `func_80036C74` (`src/gamestate.c`) | `first`, `second` | no party member qualifies |
+| `func_801E5928` (`src/menu/menusts/menusts.c`) | `unkE`, `unk10`, `unk12`, `unk9` | every character but Squall, Zell and, for the first two, Rinoa while bit 0x80 of her `statusFlags` is clear |
+| `func_801E5928` (`src/menu/menusts/menusts.c`) | `unk18` | Rinoa |
+| `func_801E5928` (`src/menu/menusts/menusts.c`) | everything it stores but the ID, the count and the two texts | a `characterId` above 10, which no character has |
 | `func_80021B58` (`src/gf_curve.c`) | `val` | character id outside 8 to 10 while the party is locked |
 | `opHandler_ACTORMODE` (`src/field/fe_object5.c`) | `a2_val` | modes 2 and 3 |
 | `func_8009F6EC` (`src/world/we_object2.c`) | `target` | `D_800C4D3C` above 1 |
