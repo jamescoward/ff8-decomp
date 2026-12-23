@@ -33,6 +33,8 @@ static void func_801A9490(EffectEntity *entity);
 
 static s32 func_801A9278(EffectEntity *entity);
 
+static void func_801A97A0(EffectEntity *entity);
+
 static void func_801A91BC(EffectEntity *entity) {
     BattleTint *tint = D_800EF738;
     s32 i;
@@ -209,7 +211,18 @@ static void func_801A978C(EffectEntity *entity) {
     entity->pc++;
 }
 
-INCLUDE_ASM("asm/ovl/effect_054/nonmatchings/effect_054_91BC", func_801A97A0);
+static void func_801A97A0(EffectEntity *entity) {
+    if (entity->wait == 0) {
+        // both record banks are carved out of the same byte buffer
+        g_effectEmitterBank = (EffectEmitter *)D_801D2410;
+        D_801D2410 += EFFECT_EMITTER_BANK_BYTES;
+        g_effectParticleBank = (EffectParticle *)D_801D2410;
+        D_801D2410 += EFFECT_PARTICLE_BANK_BYTES;
+        effectBanksClear();
+        effectSpawnTask(&D_801D26A0, func_801A9278, 0x40, entity);
+        entity->pc++;
+    }
+}
 
 static void func_801A982C(EffectEntity *entity) {
     entity->unk063 = 1;

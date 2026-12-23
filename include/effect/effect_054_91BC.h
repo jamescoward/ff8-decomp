@@ -14,6 +14,8 @@ void func_801A94D8(EffectEntity *entity);
 void func_801A9694(EffectEntity *entity);
 s32 func_801A969C(EffectEntity *entity);
 
+extern u8 *D_801D2410;
+
 extern func_800B2A84_List D_801D26A0;
 
 extern EffectPoseTables D_801D3160;
