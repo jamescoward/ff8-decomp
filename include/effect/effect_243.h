@@ -7,16 +7,24 @@
 #include "effect.h"
 
 typedef struct {
+    /** 0x00 */ s32 unk0;
+    /** 0x04 */ u16 unk4;
+    /** 0x06 */ s8 unk6;
+    /** 0x07 */ u8 pad7;
+} D_801CCF78_Struct_UnkD0;
+
+typedef struct {
     /** 0x00 */ s16 unk0;
     /** 0x02 */ s16 unk2;
     /** 0x04 */ u8 pad4[0x4];
-    /** 0x08 */ s32 unk8;
-    /** 0x0C */ u8 padC[0x8];
+    /** 0x08 */ D_801CCF78_Struct_UnkD0 *unk8;
+    /** 0x0C */ D_801CCF78_Struct_UnkD0 *unkC;
+    /** 0x10 */ u8 pad10[0x4];
     /** 0x14 */ s32 unk14;
     /** 0x18 */ s32 unk18;
     /** 0x1C */ s32 unk1C;
     /** 0x20 */ u8 pad20[0x10];
-    /** 0x30 */ s32 unk30;
+    /** 0x30 */ s32 *unk30;
     /** 0x34 */ s16 unk34;
     /** 0x36 */ u8 pad36[1];
     /** 0x37 */ u8 unk37;
@@ -31,10 +39,13 @@ typedef struct {
     /** 0x40 */ s16 unk40;
     /** 0x42 */ u8 pad42[0x6];
     /** 0x48 */ s16 unk48;
+    /** 0x4A */ u8 pad4A[0x2];
+    /** 0x4C */ s32 *unk4C;
 } D_801CCF5C_Struct_Unk44;
 
 #define D_801CCF60_STRUCT_UNK4A_FLAG_4000 0x4000
 #define D_801CCF60_STRUCT_UNK4A_FLAG_8000 0x8000
+#define D_801CCF60_STRUCT_UNK4A_MASK_7F00 0x7F00
 
 #define D_801CCF64_STRUCT_UNK0_FLAG_2000 0x2000
 #define D_801CCF64_STRUCT_UNK0_FLAG_8000 0x8000
@@ -129,13 +140,6 @@ typedef union {
         /** 0x02 */ s16 unk2;
     } half;
 } D_801CCF78_Struct_Unk50;
-
-typedef struct {
-    /** 0x00 */ s32 unk0;
-    /** 0x04 */ u16 unk4;
-    /** 0x06 */ s8 unk6;
-    /** 0x07 */ u8 pad7;
-} D_801CCF78_Struct_UnkD0;
 
 #define D_801CCF78_STRUCT_UNK50_COUNT 6
 #define D_801CCF78_STRUCT_UNK68_COUNT 9

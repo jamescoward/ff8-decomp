@@ -1152,8 +1152,8 @@ void func_801A6490(void) {
     unk44->unk0 = 0;
     D_801CCF7C = NULL;
     D_801CCF60->unk3E = D_801CCF5C->unk20[2];
-    unk44->unk30 = 0;
-    unk44->unk8 = 0;
+    unk44->unk30 = NULL;
+    unk44->unk8 = NULL;
 }
 
 void func_801A64C8(void) {
@@ -1246,7 +1246,22 @@ void func_801A6AC0(void) {
     }
 }
 
-INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A6B1C);
+void func_801A6B1C(void) {
+    s32 value = D_801CCF60->unk4A >> 8;
+    D_801CCF5C_Struct_Unk44 *unk44 = D_801CCF5C->unk44;
+    D_801CCF78_Struct_UnkD0 *record;
+
+    if (value & (D_801CCF60_STRUCT_UNK4A_FLAG_8000 >> 8)) {
+        value = func_801A16CC(value & (D_801CCF60_STRUCT_UNK4A_MASK_7F00 >> 8));
+    }
+    record = &unk44->unkC[value];
+    unk44->unk8 = record;
+    // The match needs the offset in the same local as the index.
+    value = record->unk0;
+    unk44->unk30 = GET_OFFSET(s32, unk44->unk4C, value);
+    unk44->unk34 = record->unk4;
+    D_801CCF7C++;
+}
 
 void func_801A6BB0(void) {
     D_801CCF5C->unk44->unk34 = 0x7F80;
