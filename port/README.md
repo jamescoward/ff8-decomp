@@ -123,6 +123,12 @@ and PSY-Z's SDL: `git -C port/psyz submodule update --init external/SDL`. Everyt
   the battle, once its monsters have loaded). A fixture has a new game's party and story state, which not every
   field can start from: field 131 never finishes loading, and fields 100, 103 and 105 unpack a
   model past the end of main RAM. Task C8's emulator runs will show whether the PS1 does the same.
+- `python3 port/tools/soak.py --disc DISC.cue --party 1,5` plays every field of the disc for 2000
+  vblanks with random buttons and three characters in the party, and lists what stopped the program, with
+  the stack where it crashed. It takes about an hour on four cores. `--kind battle` and `--kind world` do
+  the same for encounters and world map entrances. It runs on `--pad-random SEED` (random buttons),
+  `--no-wait` (no waiting for vblanks) and a fixture's `party1=`, `party2=` and `var256=`. Before calling a
+  crash the port's, see whether the PS1 gets through the same place (`ram_compare.py`).
 - `python3 port/tools/ram_compare.py --disc DISC.cue port/scenarios/field.txt` compares the
   program's `psx_ram` with a PS1's main RAM at the same frame of a fixture (task C8), which shows
   where the port behaves differently from the game. It needs the emulator (`bash
@@ -230,8 +236,10 @@ clock, the pads, HOME and sleep, and the data folder before `main` runs:
   It logs each change of pad 1's buttons, as the game reads them.
 - `ctr.c` is its libctru side, apart from PSY-Z's headers (both define `s32` and `u32`, as
   different types): everything written to stderr also goes to `ff8.log` in the data folder and
-  to the debug log (Azahar's, or gdb's), and a CPU exception is logged with its registers before
-  the system handles it. After a fatal stop the bottom screen keeps the log until START.
+  to the debug log (Azahar's, or gdb's). A thread on core 2 writes the file and flushes it to the card, so that
+  a line costs the game no wait and isn't lost when the console is switched off. A CPU exception on any of the
+  program's threads is logged with its registers and the calls on its stack, and the bottom screen says so until
+  START ends it. After a fatal stop the bottom screen keeps the log until START.
 - `include/ucontext.h` and `context.c` give `port/sdk/psyq.c`'s threads the part of
   `ucontext.h` they use, since the 3DS's C library has none.
 - The stubs are ARM code (`gen_stubs.py --arch arm`). `port/tools/check_3dsx.py` fails the

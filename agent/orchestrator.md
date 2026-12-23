@@ -30,6 +30,13 @@ lane (the interval). If it gives no lane, your lane is `core`; if it gives no in
 `pi_pilot.py --batch` below. A hint round (`--key`) may take any function, but take only your
 lane's.
 
+Two runs can share a lane when the session gives each a set of binaries, such as
+`effect_006,effect_228-250` (names and number ranges, separated by commas). Then also pass
+`--only <set>` to every `pick.py next`, `stuck`, `stats` and `person`, to every `pi_pilot.py`
+(hint rounds included) and to `tools/dedup/propagate.py`: nothing outside the set is offered to
+you or given a copy. A function with copies in both sets is offered to both runs, each its own
+copy, and `"copies"` counts only those in your set. Still split and survey every effect overlay.
+
 Your lane's branches are those starting with `agent-run-<lane>-`. The `core` lane also owns
 the branches from before lanes: `agent-run-` followed by a digit, and `agent-work`. Leave
 every other lane's branches and pull requests alone: their runs handle them.
@@ -180,6 +187,14 @@ next` and the driver stop instead of offering an effect overlay function, becaus
 of a function would then go to a worker of its own. If the survey itself fails, write that in
 the run log and pass `--no-survey` to `pick.py next`.
 
+In the `effects` lane, the overlays the port's battles need most come first, among those your
+instructions let you work on: finish one, every function of it, before the next.
+`agent/effects-order.md` has the order. While that file isn't on `main`, use this one, by effect
+number: 003 121 102 122 123 109 145 105 108 106 111 107 032 024 179 113 118 119 033 146 180 029
+125, then 081 082 083 022 104 014 223. The port is waiting for these, so a function in them that
+won't match after a real attempt may go in as guarded NON_MATCHING C, as for `port_c`. After them,
+take the functions with the most identical copies first.
+
 ## 3. Work through functions
 
 1. `python3 tools/agent/pick.py next --lane <lane>` shows what comes next. If it says
@@ -311,8 +326,8 @@ the run log and pass `--no-survey` to `pick.py next`.
      again with `--key`, and list the line in the pull request. Otherwise record the
      function as `stuck` with the finding in the note.
    - `config/portability/equiv.txt`: you may add only plain weak-evidence lines, never an
-     option word (`argN=`, `gte-ignore=`, `undefined-return=`). Those are a person's decision;
-     list the function in the pull request instead. Each line's reason says how it was checked
+     option word (`argN=`, `gte-ignore=`, `undefined-return=`, `undefined-arg=`). Those are a
+     person's decision; list the function in the pull request instead. Each line's reason says how it was checked
      (`agent/review.md`). Before the pull request, `python3 tools/agent/pi_pilot.py
      --check-equiv-options` must report nothing.
    - Entries this run fixed. Run `python3 tools/portability/run.py` over the whole tree (it

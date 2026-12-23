@@ -45,7 +45,6 @@ CATEGORIES = [
     {"id": "tripletriad", "name": "card.ovl"},
     {"id": "debug", "name": "debug.ovl"},
     {"id": "battle", "name": "battle.ovl"},
-    {"id": "stage_006", "name": "a0stg006.x"},
     {"id": "world", "name": "world.ovl"},
 ]
 
@@ -67,17 +66,17 @@ def target_path(expected_o, o_file):
     return str(o_file.relative_to(ROOT))
 
 
-def effect_categories():
-    """A category per effect overlay the build produced. The splat config
-    carries all 343 of them but the Makefile's EFFECTS list decides which ones
-    compile, so ask the build tree rather than the config -- a category with no
-    objects behind it would report an empty binary."""
+def numbered_categories(prefix, file_name):
+    """A category per effect overlay or battle stage the build produced. The splat
+    config carries them all but the Makefile's lists decide which ones compile,
+    so ask the build tree rather than the config -- a category with no objects
+    behind it would report an empty binary."""
     names = []
     for parent in (BUILD, BUILD / "ovl"):
-        for ovl_dir in sorted(parent.glob("effect_*")):
+        for ovl_dir in sorted(parent.glob(prefix + "*")):
             if (ovl_dir / "src").is_dir() and ovl_dir.name not in names:
                 names.append(ovl_dir.name)
-    return [{"id": name, "name": f"mag{name[len('effect_'):]}.ovl"} for name in names]
+    return [{"id": name, "name": file_name % name[len(prefix):]} for name in names]
 
 
 def unit_name(ovl_name, rel_from_ovl):
@@ -158,7 +157,8 @@ def main():
     ap.add_argument("--expected", action="store_true",
                     help="point targets at the objects `make expected` built")
     USE_EXPECTED = ap.parse_args().expected
-    CATEGORIES.extend(effect_categories())
+    CATEGORIES.extend(numbered_categories("stage_", "a0stg%s.x"))
+    CATEGORIES.extend(numbered_categories("effect_", "mag%s.ovl"))
     units = find_units()
 
     config = {

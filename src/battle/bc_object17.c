@@ -4,6 +4,7 @@
 #include "ui/window.h"
 #include "ui/dialog.h"
 #include "peripherals/gamepad.h"
+#include "peripherals/button_remap.h"
 #include "peripherals/vibration.h"
 #include "psxsdk/libapi.h"
 #include "psxsdk/libetc.h"

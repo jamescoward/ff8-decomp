@@ -74,11 +74,14 @@ u16 func_8009BB3C(s32 arg0) {
  */
 s32 func_8009BB98(void) {
     s32 i;
-    for (i = 0; i < 32; i++) {
+    s32 more;
+
+    for (i = 0; (more = i < 32); i++) {
         if (D_800ED148.entries[i].unk1 == 250) {
             return i;
         }
     }
+    return more; // always 0 here, but a plain 0 adds an instruction
 }
 
 /**

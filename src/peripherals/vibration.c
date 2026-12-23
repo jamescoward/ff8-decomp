@@ -28,7 +28,7 @@ typedef struct {
 typedef struct {
     /* 0x00 */ u16 len1; /**< Length of stream 0. */
     /* 0x02 */ u16 len2; /**< Length of stream 1. */
-    /* 0x04 */ u8 data[1]; /**< Stream 0's data[len1], then stream 1's data[len2]. */
+    /* 0x04 */ u8 data[0]; /**< Stream 0's data[len1], then stream 1's data[len2]. */
 } VibrationPattern;
 
 /* --- Externs (sorted by address) --- */

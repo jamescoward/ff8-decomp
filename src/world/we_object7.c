@@ -21,6 +21,9 @@
 
 #define FUNC_800B3AB8_DIST_MAX 0x3FFFFF
 
+// A code no vehicle has.
+#define FUNC_800B4AA0_CODE_NONE -1
+
 // Value of WorldObjList.actorMode
 #define WORLD_FLAGS_ACTOR_MODE_FF 0xFF
 
@@ -89,6 +92,8 @@ static inline s32 func_800B674C_1(ActorRecord *arg0) {
       (x) < VEHICLE_BOAT + D_800C4D38_RANGE_40_COUNT) || \
      (x) == VEHICLE_CHOCOBO || D_800C4D38_IS_RANGE_20_OR_84(x) || \
      (x) == VEHICLE_RAGNAROK || (x) == VEHICLE_BALAMB_GARDEN)
+
+#define D_800C4D38_IS_RANGE_0_OR_80(x) (((x) >= 0 && (x) < 10) || (x) == VEHICLE_UNK80)
 #include "psxsdk/inline_c.h"
 #include "world/we_object2.h"
 #include "world/we_object4.h"
@@ -733,7 +738,144 @@ s32 func_800B454C(s32 arg0, s32 arg1) {
     return state;
 }
 
+#ifdef NON_MATCHING
+void func_800B4AA0(void) {
+    VECTOR hitPos;
+    s32 hitSlot;
+    s32 hitSlot2;
+    s32 kind;
+    s8 marker;
+
+    D_800C5C04 = -1;
+    D_800C4DC8 = 0;
+    if (D_800D23D8.header[0] == 0 && (D_800D2278[D_800C4D04] & (D_800D2278[D_800C4D04] ^ D_800D2278[(D_800C4D04 + 1) % WORLD_PAD_BANKS]) & WORLD_PAD_FLAG_2)) {
+        if (D_800C4D38_IS_ANY_STATE(D_800C4D38) && D_800C9878 == NULL) {
+            D_800C4D3C = D_800C4D3C == 0;
+            if (D_800C4D38_IS_RANGE_0_OR_80(D_800C4D38) || D_800C4D38 == VEHICLE_CHOCOBO) {
+                D_800C4D2C = D_800C4D2C_FLAG_40000000;
+            }
+            func_800B3FD4(D_800D226C, g_worldTransfer.mode);
+            D_800C9762 = 1;
+        }
+    }
+    if (((D_800D2278[D_800C4D04] & (D_800D2278[D_800C4D04] ^ D_800D2278[(D_800C4D04 + 1) % WORLD_PAD_BANKS]) & WORLD_PAD_FLAG_40) &&
+            D_800D23D8.header[0] == 0 && D_800C4D2C == 0 && D_800C4DBC == 0 && D_800C4D88 == -1) ||
+        ((D_800C4D38 == VEHICLE_RAGNAROK || D_800C4D38 == VEHICLE_BALAMB_GARDEN) &&
+            (D_800D23D8.unk66 & WORLD_OBJ_LIST_UNK66_FLAG_40))) {
+        func_8009D814();
+        if (D_800C4D38_IS_RANGE_0_OR_80(D_800C4D38) && D_800C4D7C >= 0 && D_800C5C24 == D_800C4D7C &&
+            func_800BD09C(&D_800DBFB8[D_800C5C24], VEHICLE_RAGNAROK, D_800C4D64, D_800C97F4)) {
+            func_800BD22C(&D_800DBFB8[D_800C5C24].position, &D_800DBFB8[D_800C5C24].vec, VEHICLE_RAGNAROK, 0);
+            func_800A40C0();
+            D_800D23D8.header[0] = D_800D23D8_STATE_6;
+            D_800C4D2C = D_800C4D2C_FLAG_80000000;
+            D_800C4D88 = pickAudioTransition(VEHICLE_RAGNAROK, D_800D23D8.unk6A);
+            if (D_800C4D88 >= 0) {
+                sndCmdC1(0, 30, 0);
+            }
+            D_800C4DBC = 1;
+        } else if (D_800C4D38_IS_RANGE_0_OR_80(D_800C4D38) &&
+                   ((D_800C4D7C >= 0 && D_800C5C28 == D_800C4D7C) ||
+                       func_800B2B6C(&D_800DBFB8[D_800C5C18], &D_800DBFB8[D_800C5C28], 200) >= 0) &&
+                   func_800BD09C(&D_800DBFB8[D_800C5C28], ConvertModelIdToVehicleId(D_800DBFB8[D_800C5C28].marker), D_800C4D64,
+                       D_800C97F4)) {
+            func_800BD22C(&D_800DBFB8[D_800C5C28].position, &D_800DBFB8[D_800C5C28].vec,
+                ConvertModelIdToVehicleId(D_800DBFB8[D_800C5C28].marker), 0);
+            func_800A40C0();
+            D_800C4D2C = D_800C4D2C_FLAG_80000000;
+            marker = D_800DBFB8[D_800C4D7C].marker;
+            if ((marker >= 0x51 && marker < 0x58) || marker == 0x4A) {
+                func_800BED90(NULL, NULL);
+            }
+            D_800C4DBC = 1;
+        } else if (D_800C4D38_IS_RANGE_0_OR_80(D_800C4D38) && D_800C4D7C >= 0 &&
+                   (D_800C5C30 == D_800C4D7C || D_800C5C2C == D_800C4D7C) &&
+                   func_800BD09C(&D_800DBFB8[D_800C5C2C], VEHICLE_BALAMB_GARDEN, D_800C4D64, D_800C97F4)) {
+            func_800BD22C(&D_800DBFB8[D_800C5C2C].position, &D_800DBFB8[D_800C5C2C].vec, VEHICLE_BALAMB_GARDEN,
+                0);
+            func_800A40C0();
+            D_800C4D2C = D_800C4D2C_FLAG_80000000;
+            D_800C4DBC = 1;
+        } else if (D_800C4D38_IS_RANGE_20_OR_84(D_800C4D38) && D_800C5C18 >= 0 &&
+                   !(D_800D23D8.unk67 & WORLD_OBJ_LIST_UNK67_FLAG_80)) {
+            hitSlot = -1;
+            kind = ConvertModelIdToVehicleId(D_800DBFB8[D_800C5C18].marker);
+            if (func_800A2D50(ConvertModelIdToVehicleId(D_800DBFB8[D_800C5C28].marker), 0, &D_800C9770[1], NULL, 0, NULL)) {
+                if (func_800A2D50(kind, (s16)func_800BEC1C(D_800C4D38), &D_800C9770[1], &hitPos, 0, &hitSlot)) {
+                    func_800BD22C(&hitPos, &D_800C9770[1], kind, 0);
+                    func_800A40C0();
+                    D_800C4D2C = D_800C4D2C_FLAG_80000000;
+                    func_8009D8A8(1);
+                    D_800C4DBC = 1;
+                } else if (func_800BEAF4(hitSlot) &&
+                           func_800BD09C(&D_800DBFB8[hitSlot], ConvertModelIdToVehicleId(D_800DBFB8[hitSlot].marker), D_800C4D64,
+                               D_800C97F4)) {
+                    func_800BD22C(&D_800DBFB8[hitSlot].position, &D_800DBFB8[hitSlot].vec,
+                        ConvertModelIdToVehicleId(D_800DBFB8[hitSlot].marker), 0);
+                    func_800A40C0();
+                    D_800C4D2C = D_800C4D2C_FLAG_80000000;
+                    func_8009D8A8(1);
+                    if (D_800C5C24 == hitSlot) {
+                        D_800C4D88 = pickAudioTransition(VEHICLE_RAGNAROK, D_800D23D8.unk6A);
+                        if (D_800C4D88 >= 0) {
+                            sndCmdC1(0, 30, 0);
+                        }
+                    }
+                    D_800C4DBC = 1;
+                }
+            }
+        } else if (D_800C4D38 == VEHICLE_RAGNAROK && D_800C5C18 >= 0) {
+            D_800DCAF8 = ConvertModelIdToVehicleId(D_800DBFB8[D_800C5C18].marker);
+            if (func_800A2D50(D_800DCAF8, (s16)func_800BEC1C(D_800C4D38), &D_800C9770[1], &D_800DCAE8, 0, NULL) &&
+                func_800A2D50(D_800C4D38, 0, &D_800C9770[1], NULL, 0, NULL)) {
+                D_800C4D2C = D_800C4D2C_FLAG_80000000;
+                D_800C4D88 = pickAudioTransition(VEHICLE_UNK80, D_800D23D8.unk6A);
+                if (D_800C4D88 >= 0) {
+                    sndCmdC1(0, 30, 0);
+                }
+                D_800D23D8.header[0] = D_800D23D8_STATE_5;
+                D_800C4DBC = 1;
+            }
+        } else if (D_800C4D38 == VEHICLE_BALAMB_GARDEN && D_800C5C18 >= 0) {
+            hitSlot2 = -1;
+            D_800DCAF8 = ConvertModelIdToVehicleId(D_800DBFB8[D_800C5C18].marker);
+            if (func_800A2D50(VEHICLE_BALAMB_GARDEN, 0, &D_800C9770[1], NULL, 0, NULL)) {
+                // The original passes $s5, which it never sets (docs/port-requests.md R34). No vehicle has
+                // this code, and none has the address its only caller leaves there.
+                if (func_800A2D50(FUNC_800B4AA0_CODE_NONE, (s16)func_800BEC1C(D_800C4D38), &D_800C9770[1], &D_800DCAE8, 0,
+                        &hitSlot2)) {
+                    D_800C4D2C = D_800C4D2C_FLAG_80000000;
+                    D_800D23D8.header[0] = D_800D23D8_STATE_8;
+                    D_800C4DBC = 1;
+                } else if (func_800BEAF4(hitSlot2) &&
+                           func_800BD09C(&D_800DBFB8[hitSlot2], ConvertModelIdToVehicleId(D_800DBFB8[hitSlot2].marker),
+                               D_800C4D64, D_800C97F4)) {
+                    D_800DCAF8 = ConvertModelIdToVehicleId(D_800DBFB8[hitSlot2].marker);
+                    D_800C4D2C = D_800C4D2C_FLAG_80000000;
+                    D_800C4DBC = 1;
+                    D_800DCAE8 = D_800DBFB8[hitSlot2].position;
+                    D_800D23D8.header[0] = D_800D23D8_STATE_8;
+                }
+            }
+        } else if (D_800C4D38 == VEHICLE_CHOCOBO && D_800C5C18 >= 0) {
+            D_800DCAF8 = ConvertModelIdToVehicleId(D_800DBFB8[D_800C5C18].marker);
+            if (func_800A2D50(D_800DCAF8, (s16)func_800BEC1C(D_800C4D38), &D_800C9770[1], &D_800DCAE8, 0, NULL) &&
+                func_800A3EE4(&D_800DCAE8, D_800C9770[1].vy, 200)) {
+                D_800C4D2C = D_800C4D2C_FLAG_80000000;
+                D_800D23D8.header[0] = D_800D23D8_STATE_7;
+                D_800C4D88 = pickAudioTransition(VEHICLE_UNK80, D_800D23D8.unk6A);
+                if (D_800C4D88 >= 0) {
+                    sndCmdC1(0, 30, 0);
+                }
+                D_800C5BFC = D_800C5BFC_STATE_1;
+                D_800C4DBC = 1;
+            }
+        }
+    }
+}
+#else
 INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object7", func_800B4AA0);
+#endif
 
 void func_800B56A0(void) {
     func_800BD180();
