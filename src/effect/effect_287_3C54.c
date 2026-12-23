@@ -5,6 +5,8 @@
 #include "common.h"
 #include "effect/effect_287_3C54.h"
 
+extern s32 D_801B17E4;
+
 INCLUDE_ASM("asm/ovl/effect_287/nonmatchings/effect_287_3C54", func_801A3C54);
 
 static void func_801A3CE4(s32 arg0, s32 arg1, SVECTOR *arg2) {
@@ -30,7 +32,11 @@ INCLUDE_ASM("asm/ovl/effect_287/nonmatchings/effect_287_3C54", func_801A4310);
 
 INCLUDE_ASM("asm/ovl/effect_287/nonmatchings/effect_287_3C54", func_801A4558);
 
-INCLUDE_ASM("asm/ovl/effect_287/nonmatchings/effect_287_3C54", func_801A4900);
+static s32 func_801A4900(void) {
+
+    D_801B17E4 = (D_801B17E4 * 128 - D_801B17E4 - D_801B17E4 - D_801B17E4 + 14) & 0x7FFF;
+    return D_801B17E4;
+}
 
 INCLUDE_ASM("asm/ovl/effect_287/nonmatchings/effect_287_3C54", func_801A492C);
 

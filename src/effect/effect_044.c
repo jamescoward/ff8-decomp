@@ -7,6 +7,15 @@
 #include "effect.h"
 #include "effect/effect_044.h"
 #include "effect/effect_044_131C.h"
+#include "battle/bc_object1.h"
+
+void func_801A0058(s32 arg0);
+
+typedef struct {
+    /** 0x00 */ s16 unk0;
+    /** 0x02 */ s16 unk2;
+    /** 0x04 */ u8 *unk4;
+} D_801B06B4_Entry;
 
 typedef struct {
     /** 0x00 */ u8 unk0;
@@ -14,6 +23,8 @@ typedef struct {
     /** 0x02 */ u8 unk2;
     /** 0x03 */ u8 unk3;
     /** 0x04 */ u8 unk4;
+    /** 0x05 */ u8 pad5[3];
+    /** 0x08 */ D_801B06B4_Entry unk8[0];
 } D_801B06B4_Struct;
 
 extern D_801B06B4_Struct *D_801B06B4;
@@ -26,9 +37,32 @@ INCLUDE_ASM("asm/ovl/effect_044/nonmatchings/effect_044", func_801A0020);
 
 INCLUDE_ASM("asm/ovl/effect_044/nonmatchings/effect_044", func_801A0058);
 
-INCLUDE_ASM("asm/ovl/effect_044/nonmatchings/effect_044", func_801A0128);
+void func_801A0128(s16 arg0, u8 *arg1, s16 arg2) {
+    D_801B06B4_Struct *queue = D_801B06B4;
+    D_801B06B4_Entry *entry = &queue->unk8[queue->unk3++];
 
-INCLUDE_ASM("asm/ovl/effect_044/nonmatchings/effect_044", func_801A0160);
+    entry->unk0 = arg2;
+    entry->unk2 = arg0;
+    entry->unk4 = arg1;
+}
+
+void func_801A0160(void) {
+    D_801B06B4_Entry *entry;
+
+    if (D_801B06B4->unk0 == 0) {
+        if (D_801B06B4->unk4 < D_801B06B4->unk3) {
+            entry = &D_801B06B4->unk8[D_801B06B4->unk4];
+            if (D_801B06B4->unk1 != 0) {
+                D_801B06B4->unk1--;
+            } else {
+                func_8009B5C4(entry->unk2, entry->unk4, 0, func_801A0058);
+                D_801B06B4->unk0 = 1;
+            }
+        } else if (D_801B06B4->unk1 != 0) {
+            D_801B06B4->unk1--;
+        }
+    }
+}
 
 INCLUDE_ASM("asm/ovl/effect_044/nonmatchings/effect_044", func_801A020C);
 

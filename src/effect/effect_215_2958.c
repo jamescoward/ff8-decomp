@@ -5,6 +5,24 @@
 #include "common.h"
 #include "effect/lib/func_801A0370.h"
 
+typedef struct {
+    /** 0x00 */ s16 unk0;
+    /** 0x02 */ s16 unk2;
+    /** 0x04 */ u8 *unk4;
+} D_801C156C_Entry;
+
+typedef struct {
+    /** 0x00 */ u8 unk0;
+    /** 0x01 */ u8 unk1;
+    /** 0x02 */ u8 unk2;
+    /** 0x03 */ u8 unk3;
+    /** 0x04 */ u8 unk4;
+    /** 0x05 */ u8 pad5[3];
+    /** 0x08 */ D_801C156C_Entry unk8[0];
+} D_801C156C_Struct;
+
+extern D_801C156C_Struct *D_801C156C;
+
 INCLUDE_ASM("asm/ovl/effect_215/nonmatchings/effect_215_2958", func_801A2958);
 
 INCLUDE_ASM("asm/ovl/effect_215/nonmatchings/effect_215_2958", func_801A29D0);
@@ -37,7 +55,14 @@ INCLUDE_ASM("asm/ovl/effect_215/nonmatchings/effect_215_2958", func_801A40E4);
 
 INCLUDE_ASM("asm/ovl/effect_215/nonmatchings/effect_215_2958", func_801A411C);
 
-INCLUDE_ASM("asm/ovl/effect_215/nonmatchings/effect_215_2958", func_801A41E8);
+void func_801A41E8(s16 arg0, u8 *arg1, s16 arg2) {
+    D_801C156C_Struct *queue = D_801C156C;
+    D_801C156C_Entry *entry = &queue->unk8[queue->unk3++];
+
+    entry->unk0 = arg2;
+    entry->unk2 = arg0;
+    entry->unk4 = arg1;
+}
 
 INCLUDE_ASM("asm/ovl/effect_215/nonmatchings/effect_215_2958", func_801A4220);
 

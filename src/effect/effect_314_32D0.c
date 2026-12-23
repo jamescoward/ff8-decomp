@@ -1,6 +1,8 @@
 #include "common.h"
 #include "effect/effect_314_32D0.h"
 
+extern s32 D_801A8C74;
+
 INCLUDE_ASM("asm/ovl/effect_314/nonmatchings/effect_314_32D0", func_801A32D0);
 
 INCLUDE_ASM("asm/ovl/effect_314/nonmatchings/effect_314_32D0", func_801A3CA0);
@@ -31,7 +33,11 @@ INCLUDE_ASM("asm/ovl/effect_314/nonmatchings/effect_314_32D0", func_801A5384);
 
 INCLUDE_ASM("asm/ovl/effect_314/nonmatchings/effect_314_32D0", func_801A5758);
 
-INCLUDE_ASM("asm/ovl/effect_314/nonmatchings/effect_314_32D0", func_801A592C);
+static s32 func_801A592C(void) {
+
+    D_801A8C74 = (D_801A8C74 * 128 - D_801A8C74 - D_801A8C74 - D_801A8C74 + 14) & 0x7FFF;
+    return D_801A8C74;
+}
 
 INCLUDE_ASM("asm/ovl/effect_314/nonmatchings/effect_314_32D0", func_801A5958);
 

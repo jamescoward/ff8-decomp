@@ -2,6 +2,8 @@
 #include "effect/effect_298_3408.h"
 #include "effect/lib/fill.h"
 
+extern s32 D_801AB820;
+
 typedef struct {
     /** 0x0000 */ u8 unk0[64][0x20];
     /** 0x0800 */ u8 unk800[0x4E8];
@@ -43,7 +45,11 @@ INCLUDE_ASM("asm/ovl/effect_298/nonmatchings/effect_298_3408", func_801A3CC8);
 
 INCLUDE_ASM("asm/ovl/effect_298/nonmatchings/effect_298_3408", func_801A40FC);
 
-INCLUDE_ASM("asm/ovl/effect_298/nonmatchings/effect_298_3408", func_801A42C8);
+static s32 func_801A42C8(void) {
+
+    D_801AB820 = (D_801AB820 * 128 - D_801AB820 - D_801AB820 - D_801AB820 + 14) & 0x7FFF;
+    return D_801AB820;
+}
 
 INCLUDE_ASM("asm/ovl/effect_298/nonmatchings/effect_298_3408", func_801A42F4);
 

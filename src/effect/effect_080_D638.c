@@ -10,6 +10,8 @@
 #include "effect/lib/entity.h"
 #include "effect/effect_080_B658.h"
 
+extern s32 D_801DA6A4;
+
 static void func_801AE908(SVECTOR *arg0);
 
 static s32 func_801B2A40(EffectEntity *entity);
@@ -202,7 +204,11 @@ INCLUDE_ASM("asm/ovl/effect_080/nonmatchings/effect_080_D638", func_801AF3E8);
 
 INCLUDE_ASM("asm/ovl/effect_080/nonmatchings/effect_080_D638", func_801AF5C0);
 
-INCLUDE_ASM("asm/ovl/effect_080/nonmatchings/effect_080_D638", func_801AF734);
+static s32 func_801AF734(void) {
+
+    D_801DA6A4 = (D_801DA6A4 * 128 - D_801DA6A4 - D_801DA6A4 - D_801DA6A4 + 14) & 0x7FFF;
+    return D_801DA6A4;
+}
 
 INCLUDE_ASM("asm/ovl/effect_080/nonmatchings/effect_080_D638", func_801AF760);
 
