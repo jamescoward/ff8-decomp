@@ -49,6 +49,16 @@
   "status": "matched",
   "updated": "2026-12-23"
  },
+ "asm/ovl/effect_146/nonmatchings/effect_146/func_801A3944": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "A per-frame task that func_801A4EA4 starts, running for 76 frames. While bits 0x001 and 0x200 of D_800EEC5C are both clear, it works out six values from the frame counter in three stages (40, 18 and 18 frames) and passes them to func_801A2C98, which updates the 17 records in D_801DF76C. Every frame it sets the translation of D_801CBDEC from the task's position, combines it with D_800F02C8 and loads the result into the GTE, then calls func_801A2890 with an angle that grows by 100 per frame and a colour level that rises to 128 over 16 frames and falls from frame 68. It returns 2 when the counter passes 75, otherwise 0, and doesn't advance while either bit is set."
+  ],
+  "status": "matched",
+  "updated": "2026-12-23"
+ },
  "asm/ovl/effect_146/nonmatchings/effect_146/func_801A4D10": {
   "attempts": 1,
   "best_diff": 0,
