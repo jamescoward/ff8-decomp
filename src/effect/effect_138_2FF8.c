@@ -905,7 +905,7 @@ s32 func_801A4B48(func_801A4B48_arg0 *arg0) {
         task = func_800B2A84(&D_801A8C34, func_801A46D0);
         effectFillWords((s32 *)&task->unkC, 0, (sizeof(func_801A46D0_arg0) - sizeof(func_800B2A84_Node)) / sizeof(s32));
         task->unk10 = slot;
-        func_800B3960(slot, 241, 0, &task->unk1C);
+        func_800B3960(slot, FUNC_800B3960_UNK_F1, 0, &task->unk1C);
         effectPoseInit(&D_801A69BC, task->unk2C, sizeof(task->unk2C));
         effectPoseInit(&D_801A5DBC, task->unkD4, sizeof(task->unkD4));
         effectPoseInit(&D_801A7B54, task->unk268, sizeof(task->unk268));
