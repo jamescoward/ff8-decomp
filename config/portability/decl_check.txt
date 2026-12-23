@@ -47,7 +47,6 @@ IMPLICIT func_80039728 src/283B0.c # no header declares it yet
 IMPLICIT func_8004D8C4 src/ovl/field_init/field_init.c # no header declares it yet
 IMPLICIT func_8004D930 src/ovl/field_init/field_init.c # no header declares it yet
 IMPLICIT func_8004EC64 src/menu/menusav/menusav.c # no header declares it yet
-IMPLICIT func_800981BC src/tripletriad/be_object1.c # no header declares it yet
 IMPLICIT func_80099B48 src/world/we_object0.c # no header declares it yet
 IMPLICIT func_8009A514 src/battle/bc_object4.c # including battle/bc_object1.h gives a compile error, new warnings or different code: the call and the declaration disagree
 IMPLICIT func_8009AE08 src/battle/bc_object4.c # including battle/bc_object1.h gives a compile error, new warnings or different code: the call and the declaration disagree
