@@ -1,0 +1,12 @@
+{
+ "asm/ovl/tripletriad/nonmatchings/be_object1/func_800981BC": {
+  "attempts": 0,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Copies the match rules and one more word from the field overlay's encounter data into the card game's globals, and sets the two players' control bytes from the rules' top two bits."
+  ],
+  "status": "matched",
+  "updated": "2026-12-22"
+ }
+}
