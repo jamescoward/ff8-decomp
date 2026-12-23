@@ -54,16 +54,23 @@ typedef struct {
 
 typedef struct {
     /** 0x00 */ func_800BB1B4_arg1 unk0;
-    /** 0x2C */ u8 pad2C[0x30 - 0x2C];
+    /** 0x2C */ u32 *unk2C;
     /** 0x30 */ s32 *unk30;
     /** 0x34 */ s32 *unk34;
     /** 0x38 */ s32 *unk38;
     /** 0x3C */ s32 unk3C;
-    /** 0x40 */ u8 pad40[0x60 - 0x40];
+    /** 0x40 */ u8 pad40[0x44 - 0x40];
+    /** 0x44 */ s32 unk44;
+    /** 0x48 */ s32 unk48;
+    /** 0x4C */ s32 unk4C;
+    /** 0x50 */ s32 unk50;
+    /** 0x54 */ s32 unk54;
+    /** 0x58 */ s32 unk58;
+    /** 0x5C */ s32 unk5C;
     /** 0x60 */ s32 unk60;
     /** 0x64 */ u8 pad64[0x68 - 0x64];
-    /** 0x68 */ SVECTOR unk68[3];
-    /** 0x80 */ u8 pad80[0x94 - 0x80];
+    /** 0x68 */ SVECTOR unk68[4];
+    /** 0x88 */ u8 pad88[0x94 - 0x88];
     /** 0x94 */ s32 unk94;
     /** 0x98 */ u8 pad98[0xA4 - 0x98];
     /** 0xA4 */ s32 unkA4;
@@ -72,6 +79,9 @@ typedef struct {
     /** 0xB8 */ SVECTOR unkB8;
     /** 0xC0 */ u8 padC0[0xC8 - 0xC0];
 } func_801A140C_arg0;
+
+#define FUNC_801A140C_ARG0_UNK4C_FLAG_20000 0x20000
+#define FUNC_801A140C_ARG0_UNK4C_FLAG_40000 0x40000
 
 typedef struct {
     /** 0x00 */ s32 *unk0;
@@ -84,7 +94,11 @@ typedef struct {
     /** 0x18 */ s32 unk18;
     /** 0x1C */ s32 *unk1C;
     /** 0x20 */ s32 *unk20;
-    /** 0x24 */ u8 pad24[0x48 - 0x24];
+    /** 0x24 */ u8 pad24[0x38 - 0x24];
+    /** 0x38 */ u32 *unk38;
+    /** 0x3C */ u8 pad3C[0x40 - 0x3C];
+    /** 0x40 */ s32 unk40;
+    /** 0x44 */ u8 pad44[0x48 - 0x44];
     /** 0x48 */ s32 unk48;
     /** 0x4C */ u8 pad4C[0x50 - 0x4C];
     /** 0x50 */ s32 unk50;
@@ -94,7 +108,13 @@ typedef struct {
     /** 0x6C */ SVECTOR unk6C;
     /** 0x74 */ u8 pad74[0x80 - 0x74];
     /** 0x80 */ SVECTOR unk80;
-    /** 0x88 */ u8 pad88[0xD0 - 0x88];
+    /** 0x88 */ u8 pad88[0xA0 - 0x88];
+    /** 0xA0 */ s32 unkA0;
+    /** 0xA4 */ u8 padA4[0xB4 - 0xA4];
+    /** 0xB4 */ s32 unkB4;
+    /** 0xB8 */ u8 padB8[0xC8 - 0xB8];
+    /** 0xC8 */ s32 unkC8;
+    /** 0xCC */ u8 padCC[0xD0 - 0xCC];
     /** 0xD0 */ SVECTOR unkD0;
     /** 0xD8 */ u8 padD8[0xE4 - 0xD8];
     /** 0xE4 */ SVECTOR unkE4;
@@ -179,6 +199,65 @@ typedef struct {
     /** 0x22 */ u16 unk22;
     /** 0x24 */ u32 unk24;
 } func_801A0CC0_packet;
+
+typedef struct {
+    /** 0x00 */ u16 unk0;
+    /** 0x02 */ u16 unk2;
+    /** 0x04 */ union {
+        s32 word;
+        u16 half[2];
+    } unk4;
+    /** 0x08 */ u32 unk8;
+    /** 0x0C */ u32 unkC;
+    /** 0x10 */ u32 unk10;
+} func_801A187C_tri;
+
+typedef struct {
+    /** 0x00 */ u16 unk0[4];
+    /** 0x08 */ u32 unk8;
+    /** 0x0C */ u32 unkC;
+    /** 0x10 */ s32 unk10;
+    /** 0x14 */ u32 unk14;
+} func_801A187C_quad;
+
+typedef struct {
+    /** 0x00 */ u16 unk0;
+    /** 0x02 */ u16 unk2;
+    /** 0x04 */ u32 unk4;
+} func_801A187C_flatVertex;
+
+typedef struct {
+    /** 0x00 */ u32 unk0;
+    /** 0x04 */ u32 unk4;
+    /** 0x08 */ u32 unk8;
+} func_801A187C_shadedVertex;
+
+// The packets have the shapes of the SDK's POLY_FT3, POLY_FT4, POLY_GT3 and POLY_GT4, but the
+// colours and texture coordinates are written as whole words, which the SDK's separate fields
+// can't express.
+typedef struct {
+    /** 0x00 */ u32 tag;
+    /** 0x04 */ func_801A187C_shadedVertex unk4[4];
+} func_801A187C_shadedPacket;
+
+typedef struct {
+    /** 0x00 */ u32 tag;
+    /** 0x04 */ u32 unk4;
+    /** 0x08 */ func_801A187C_flatVertex unk8[4];
+} func_801A187C_flatPacket;
+
+typedef union {
+    func_801A187C_shadedPacket shaded;
+    func_801A187C_flatPacket flat;
+    POLY_FT3 ft3;
+    POLY_FT4 ft4;
+    POLY_GT3 gt3;
+    POLY_GT4 gt4;
+} func_801A187C_packet;
+
+#define FUNC_801A187C_VERTEX_MASK 0xFFF
+#define FUNC_801A187C_CLIP_FLAG_8 0x8
+#define FUNC_801A187C_CLIP_FLAG_80 0x80
 
 typedef struct {
     /** 0x00 */ SVECTOR unk0;
@@ -319,6 +398,8 @@ extern SVECTOR D_801E48D4;
 // A libgte function that include/psxsdk/libgte.h doesn't declare.
 void ReadGeomOffset(s32 *ofx, s32 *ofy);
 
+u8 *func_801A00DC(func_801A3060_scratch *arg0, u32 *arg1, s32 arg2, u8 *arg3);
+u8 *func_801A041C(func_801A3060_scratch *arg0, u32 *arg1, s32 arg2, u8 *arg3);
 u8 *func_801A0774(func_801A3060_scratch *arg0, u32 *arg1, s32 arg2, u8 *arg3);
 static u8 *func_801A0878(func_801A3060_scratch *arg0, u32 *arg1, s32 arg2, u8 *arg3);
 static u8 *func_801A0CC0(func_801A3060_scratch *arg0, u32 *arg1, s32 arg2, u8 *arg3);
@@ -326,6 +407,7 @@ static u8 *func_801A1144(func_801A3060_scratch *arg0, u32 *arg1, s32 arg2, u8 *a
 static void func_801A122C(func_801A140C_arg0 *arg0, s32 *arg1);
 static void func_801A140C(func_801A140C_arg0 *arg0);
 void func_801A14B0(func_801A140C_arg0 *arg0, SVECTOR *arg1);
+u8 *func_801A187C(func_801A140C_arg0 *arg0, u32 *arg1, s32 arg2, u8 *arg3);
 s32 func_801A2144(EffectMesh *arg0, func_801A140C_arg0 *arg1, u32 *arg2, s32 arg3, s32 arg4);
 static void func_801A2468(func_801A140C_arg0 *arg0);
 static void func_801A2520(void);
@@ -364,9 +446,137 @@ func_800B2A84_List *func_801A0000(EffectAnimSet *arg0) {
     return &D_801CBEEC;
 }
 
-INCLUDE_ASM("asm/ovl/effect_146/nonmatchings/effect_146", func_801A00DC);
+#ifdef NON_MATCHING
+u8 *func_801A00DC(func_801A3060_scratch *arg0, u32 *arg1, s32 arg2, u8 *arg3) {
+    func_801A0878_rec *rec;
+    func_801A0878_packet *prim;
+    s32 *data;
+    s32 *verts;
+    s32 count;
+    s32 i;
+    SVECTOR ir;
 
+    data = arg0->unk20;
+    count = *data;
+    verts = arg0->unk1C;
+    arg0->unk20 = data + 1;
+    // after the count, the list at unk20 holds func_801A0878_rec records
+    rec = (func_801A0878_rec *)(data + 1);
+    // arg3 is a byte cursor, because each drawer writes its own kind of packet through it
+    prim = (func_801A0878_packet *)arg3;
+    for (i = 0; i < count; i++, rec++) {
+        // each index counts words, and an SVECTOR starts there
+        arg0->unk58 = *(SVECTOR *)&verts[rec->unk4];
+        arg0->unk58.vy += arg0->unkE4.vy;
+        arg0->unk6C = *(SVECTOR *)&verts[rec->unk6];
+        arg0->unk6C.vy += arg0->unkE4.vy;
+        arg0->unk80 = *(SVECTOR *)&verts[rec->unk8.half[0]];
+        arg0->unk80.vy += arg0->unkE4.vy;
+        gte_ldv3(&arg0->unk58, &arg0->unk6C, &arg0->unk80);
+        gte_rtpt();
+        setlen(prim, 7);
+        prim->unk4 = rec->unk0;
+        prim->unkC = rec->unkC;
+        prim->unk14 = rec->unk10;
+        prim->unk1C = rec->unk8.word >> 16;
+        gte_stflg(&arg0->unk54);
+        if (!(arg0->unk54 & (FUNC_801A3060_SCRATCH_UNK54_FLAG_20000 | FUNC_801A3060_SCRATCH_UNK54_FLAG_40000))) {
+            gte_nclip();
+            gte_stopz(&arg0->unk48);
+            gte_stsxy3(&prim->unk8, &prim->unk10, &prim->unk18);
+            gte_avsz3();
+            gte_stotz(&arg0->unk50);
+            gte_mvmva(1, 1, 0, 1, 0);
+            // The asm stores IR1 alone, as a word. gte_stsv stores all three, and IR1 always fits in vx.
+            gte_stsv(&ir);
+            arg0->unkA0 = ir.vx;
+            gte_mvmva(1, 1, 1, 1, 0);
+            gte_stsv(&ir);
+            arg0->unkB4 = ir.vx;
+            gte_mvmva(1, 1, 2, 1, 0);
+            gte_stsv(&ir);
+            arg0->unkC8 = ir.vx;
+            if ((arg0->unkA0 | arg0->unkB4 | arg0->unkC8) > 0) {
+                addPrim(&arg1[arg0->unk50 >> arg2], prim);
+            } else {
+                addPrim(&arg0->unk38[arg0->unk50 >> arg0->unk40], prim);
+            }
+            prim++;
+        }
+    }
+    arg0->unk20 = (s32 *)rec;
+    return (u8 *)prim;
+}
+#else
+INCLUDE_ASM("asm/ovl/effect_146/nonmatchings/effect_146", func_801A00DC);
+#endif
+
+#ifdef NON_MATCHING
+u8 *func_801A041C(func_801A3060_scratch *arg0, u32 *arg1, s32 arg2, u8 *arg3) {
+    func_801A0CC0_rec *rec;
+    func_801A0CC0_packet *prim;
+    s32 *data;
+    s32 *verts;
+    s32 count;
+    s32 i;
+    SVECTOR ir;
+
+    data = arg0->unk20;
+    count = *data;
+    verts = arg0->unk1C;
+    arg0->unk20 = data + 1;
+    // after the count, the list at unk20 holds func_801A0CC0_rec records
+    rec = (func_801A0CC0_rec *)(data + 1);
+    // arg3 is a byte cursor, because each drawer writes its own kind of packet through it
+    prim = (func_801A0CC0_packet *)arg3;
+    for (i = 0; i < count; i++, rec++) {
+        // each index counts words, and an SVECTOR starts there
+        arg0->unk58 = *(SVECTOR *)&verts[rec->unk4];
+        arg0->unk58.vy += arg0->unkE4.vy;
+        arg0->unk6C = *(SVECTOR *)&verts[rec->unk6];
+        arg0->unk6C.vy += arg0->unkE4.vy;
+        arg0->unk80 = *(SVECTOR *)&verts[rec->unk8.half[0]];
+        arg0->unk80.vy += arg0->unkE4.vy;
+        gte_ldv3(&arg0->unk58, &arg0->unk6C, &arg0->unk80);
+        gte_rtpt();
+        setlen(prim, 9);
+        prim->unk4 = rec->unk0;
+        prim->unk10 = rec->unk14;
+        prim->unk1C = rec->unk18;
+        prim->unkC = rec->unkC;
+        prim->unk18 = rec->unk10;
+        prim->unk24 = rec->unk8.word >> 16;
+        gte_stflg(&arg0->unk54);
+        if (!(arg0->unk54 & (FUNC_801A3060_SCRATCH_UNK54_FLAG_20000 | FUNC_801A3060_SCRATCH_UNK54_FLAG_40000))) {
+            gte_nclip();
+            gte_stopz(&arg0->unk48);
+            gte_stsxy3(&prim->unk8, &prim->unk14, &prim->unk20);
+            gte_avsz3();
+            gte_stotz(&arg0->unk50);
+            gte_mvmva(1, 1, 0, 1, 0);
+            // The asm stores IR1 alone, as a word. gte_stsv stores all three, and IR1 always fits in vx.
+            gte_stsv(&ir);
+            arg0->unkA0 = ir.vx;
+            gte_mvmva(1, 1, 1, 1, 0);
+            gte_stsv(&ir);
+            arg0->unkB4 = ir.vx;
+            gte_mvmva(1, 1, 2, 1, 0);
+            gte_stsv(&ir);
+            arg0->unkC8 = ir.vx;
+            if ((arg0->unkA0 | arg0->unkB4 | arg0->unkC8) > 0) {
+                addPrim(&arg1[arg0->unk50 >> arg2], prim);
+            } else {
+                addPrim(&arg0->unk38[arg0->unk50 >> arg0->unk40], prim);
+            }
+            prim++;
+        }
+    }
+    arg0->unk20 = (s32 *)rec;
+    return (u8 *)prim;
+}
+#else
 INCLUDE_ASM("asm/ovl/effect_146/nonmatchings/effect_146", func_801A041C);
+#endif
 
 INCLUDE_ASM("asm/ovl/effect_146/nonmatchings/effect_146", func_801A0774);
 
@@ -738,9 +948,270 @@ void func_801A14B0(func_801A140C_arg0 *arg0, SVECTOR *arg1) {
     }
 }
 
-INCLUDE_ASM("asm/ovl/effect_146/nonmatchings/effect_146", func_801A187C);
+#ifdef NON_MATCHING
+u8 *func_801A187C(func_801A140C_arg0 *arg0, u32 *arg1, s32 arg2, u8 *arg3) {
+    func_801A187C_tri *tri;
+    func_801A187C_quad *quad;
+    func_801A187C_packet *prim;
+    SVECTOR *verts;
+    s32 i;
+    s32 clip;
+    s32 fade; // gte_lddp takes the whole register, so the pad has to be sign-extended first
 
+    tri = (func_801A187C_tri *)arg0->unk0.unk00;
+    verts = (SVECTOR *)arg0->unk0.unk04;
+    prim = (func_801A187C_packet *)arg3;
+    for (i = 0; i < arg0->unk0.unk0C; i++, tri++) {
+        arg0->unk68[0] = verts[tri->unk0 & FUNC_801A187C_VERTEX_MASK];
+        arg0->unk68[1] = verts[tri->unk2 & FUNC_801A187C_VERTEX_MASK];
+        arg0->unk68[2] = verts[tri->unk4.half[0] & FUNC_801A187C_VERTEX_MASK];
+        gte_ldv3(&arg0->unk68[0], &arg0->unk68[1], &arg0->unk68[2]);
+        gte_rtpt();
+        arg0->unk44 = (arg0->unk68[0].pad + arg0->unk68[1].pad + arg0->unk68[2].pad) / 3;
+        if (arg0->unk44 != 0) {
+            prim->shaded.tag = EFFECT_PRIM_TAG(POLY_GT3);
+            prim->shaded.unk4[0].unk0 = tri->unk10;
+            prim->shaded.unk4[0].unk8 = tri->unk8;
+            prim->shaded.unk4[1].unk8 = tri->unkC;
+            setcode(&prim->gt3, 0x34);
+            gte_stsxy3(&prim->shaded.unk4[0].unk4, &prim->shaded.unk4[1].unk4, &prim->shaded.unk4[2].unk4);
+            gte_avsz3();
+            prim->shaded.unk4[2].unk8 = tri->unk4.word >> 16;
+            gte_stotz(&arg0->unk48);
+            gte_ldrgb(&prim->shaded.unk4[0].unk0);
+            fade = arg0->unk68[0].pad;
+            gte_lddp(fade);
+            gte_dpcs();
+            gte_strgb(&prim->shaded.unk4[0].unk0);
+            fade = arg0->unk68[1].pad;
+            gte_lddp(fade);
+            gte_dpcs();
+            gte_strgb(&prim->shaded.unk4[1].unk0);
+            fade = arg0->unk68[2].pad;
+            gte_lddp(fade);
+            gte_dpcs();
+            gte_strgb(&prim->shaded.unk4[2].unk0);
+            addPrim(&arg1[arg0->unk48 >> arg2], prim);
+            prim = (func_801A187C_packet *)(&prim->gt3 + 1);
+        } else {
+            prim->flat.tag = EFFECT_PRIM_TAG(POLY_FT3);
+            prim->flat.unk4 = tri->unk10;
+            prim->flat.unk8[0].unk4 = tri->unk8;
+            prim->flat.unk8[1].unk4 = tri->unkC;
+            gte_stflg(&arg0->unk4C);
+            if (arg0->unk4C & (FUNC_801A140C_ARG0_UNK4C_FLAG_20000 | FUNC_801A140C_ARG0_UNK4C_FLAG_40000)) {
+                continue;
+            }
+            gte_stsxy3(&prim->flat.unk8[0], &prim->flat.unk8[1], &prim->flat.unk8[2]);
+            gte_avsz3();
+            clip = 0;
+            if (prim->flat.unk8[0].unk0 > FUNC_801A0878_SCREEN_WIDTH) {
+                clip = FUNC_801A0878_CLIP_FLAG_1;
+            }
+            if (prim->flat.unk8[1].unk0 > FUNC_801A0878_SCREEN_WIDTH) {
+                clip |= FUNC_801A0878_CLIP_FLAG_2;
+            }
+            if (prim->flat.unk8[2].unk0 > FUNC_801A0878_SCREEN_WIDTH) {
+                clip |= FUNC_801A0878_CLIP_FLAG_4;
+            }
+            if (prim->flat.unk8[0].unk2 > FUNC_801A0878_SCREEN_HEIGHT) {
+                clip |= FUNC_801A0878_CLIP_FLAG_10;
+            }
+            if (prim->flat.unk8[1].unk2 > FUNC_801A0878_SCREEN_HEIGHT) {
+                clip |= FUNC_801A0878_CLIP_FLAG_20;
+            }
+            if (prim->flat.unk8[2].unk2 > FUNC_801A0878_SCREEN_HEIGHT) {
+                clip |= FUNC_801A0878_CLIP_FLAG_40;
+            }
+            if ((clip & (FUNC_801A0878_CLIP_FLAG_1 | FUNC_801A0878_CLIP_FLAG_2 | FUNC_801A0878_CLIP_FLAG_4)) ==
+                (FUNC_801A0878_CLIP_FLAG_1 | FUNC_801A0878_CLIP_FLAG_2 | FUNC_801A0878_CLIP_FLAG_4)) {
+                continue;
+            }
+            if ((clip & (FUNC_801A0878_CLIP_FLAG_10 | FUNC_801A0878_CLIP_FLAG_20 | FUNC_801A0878_CLIP_FLAG_40)) ==
+                (FUNC_801A0878_CLIP_FLAG_10 | FUNC_801A0878_CLIP_FLAG_20 | FUNC_801A0878_CLIP_FLAG_40)) {
+                continue;
+            }
+            prim->flat.unk8[2].unk4 = tri->unk4.word >> 16;
+            gte_stotz(&arg0->unk48);
+            addPrim(&arg0->unk2C[arg0->unk48 >> 12], prim);
+            prim = (func_801A187C_packet *)(&prim->ft3 + 1);
+        }
+    }
+    quad = (func_801A187C_quad *)tri;
+    for (i = 0; i < arg0->unk0.unk0E; i++, quad++) {
+        arg0->unk68[0] = verts[quad->unk0[0] & FUNC_801A187C_VERTEX_MASK];
+        arg0->unk68[1] = verts[quad->unk0[1] & FUNC_801A187C_VERTEX_MASK];
+        arg0->unk68[2] = verts[quad->unk0[2] & FUNC_801A187C_VERTEX_MASK];
+        arg0->unk68[3] = verts[quad->unk0[3] & FUNC_801A187C_VERTEX_MASK];
+        gte_ldv3(&arg0->unk68[0], &arg0->unk68[1], &arg0->unk68[2]);
+        gte_rtpt();
+        arg0->unk44 = (arg0->unk68[0].pad + arg0->unk68[1].pad + arg0->unk68[2].pad + arg0->unk68[3].pad) / 4;
+        if (arg0->unk44 != 0) {
+            prim->shaded.tag = EFFECT_PRIM_TAG(POLY_GT4);
+            prim->shaded.unk4[0].unk0 = quad->unk14;
+            prim->shaded.unk4[0].unk8 = quad->unk8;
+            prim->shaded.unk4[1].unk8 = quad->unkC;
+            setcode(&prim->gt4, 0x3C);
+            gte_stsxy3(&prim->shaded.unk4[0].unk4, &prim->shaded.unk4[1].unk4, &prim->shaded.unk4[2].unk4);
+            gte_ldv0(&arg0->unk68[3]);
+            gte_rtps();
+            prim->shaded.unk4[2].unk8 = quad->unk10;
+            prim->shaded.unk4[3].unk8 = quad->unk10 >> 16;
+            gte_stsxy(&prim->shaded.unk4[3].unk4);
+            gte_avsz4();
+            gte_stotz(&arg0->unk48);
+            gte_ldrgb(&prim->shaded.unk4[0].unk0);
+            fade = arg0->unk68[0].pad;
+            gte_lddp(fade);
+            gte_dpcs();
+            gte_strgb(&prim->shaded.unk4[0].unk0);
+            fade = arg0->unk68[1].pad;
+            gte_lddp(fade);
+            gte_dpcs();
+            gte_strgb(&prim->shaded.unk4[1].unk0);
+            fade = arg0->unk68[2].pad;
+            gte_lddp(fade);
+            gte_dpcs();
+            gte_strgb(&prim->shaded.unk4[2].unk0);
+            fade = arg0->unk68[3].pad;
+            gte_lddp(fade);
+            gte_dpcs();
+            gte_strgb(&prim->shaded.unk4[3].unk0);
+            addPrim(&arg1[arg0->unk48 >> arg2], prim);
+            prim = (func_801A187C_packet *)(&prim->gt4 + 1);
+        } else {
+            prim->flat.tag = EFFECT_PRIM_TAG(POLY_FT4);
+            prim->flat.unk4 = quad->unk14;
+            prim->flat.unk8[0].unk4 = quad->unk8;
+            prim->flat.unk8[1].unk4 = quad->unkC;
+            gte_stflg(&arg0->unk4C);
+            if (arg0->unk4C & (FUNC_801A140C_ARG0_UNK4C_FLAG_20000 | FUNC_801A140C_ARG0_UNK4C_FLAG_40000)) {
+                continue;
+            }
+            gte_stsxy3(&prim->flat.unk8[0], &prim->flat.unk8[1], &prim->flat.unk8[2]);
+            gte_ldv0(&arg0->unk68[3]);
+            gte_rtps();
+            prim->flat.unk8[2].unk4 = quad->unk10;
+            prim->flat.unk8[3].unk4 = quad->unk10 >> 16;
+            clip = 0;
+            if (prim->flat.unk8[0].unk0 > FUNC_801A0878_SCREEN_WIDTH) {
+                clip = FUNC_801A0878_CLIP_FLAG_1;
+            }
+            if (prim->flat.unk8[1].unk0 > FUNC_801A0878_SCREEN_WIDTH) {
+                clip |= FUNC_801A0878_CLIP_FLAG_2;
+            }
+            if (prim->flat.unk8[2].unk0 > FUNC_801A0878_SCREEN_WIDTH) {
+                clip |= FUNC_801A0878_CLIP_FLAG_4;
+            }
+            if (prim->flat.unk8[0].unk2 > FUNC_801A0878_SCREEN_HEIGHT) {
+                clip |= FUNC_801A0878_CLIP_FLAG_10;
+            }
+            if (prim->flat.unk8[1].unk2 > FUNC_801A0878_SCREEN_HEIGHT) {
+                clip |= FUNC_801A0878_CLIP_FLAG_20;
+            }
+            if (prim->flat.unk8[2].unk2 > FUNC_801A0878_SCREEN_HEIGHT) {
+                clip |= FUNC_801A0878_CLIP_FLAG_40;
+            }
+            gte_stsxy(&prim->flat.unk8[3]);
+            gte_avsz4();
+            if (prim->flat.unk8[3].unk0 > FUNC_801A0878_SCREEN_WIDTH) {
+                clip |= FUNC_801A187C_CLIP_FLAG_8;
+            }
+            if (prim->flat.unk8[3].unk2 > FUNC_801A0878_SCREEN_HEIGHT) {
+                clip |= FUNC_801A187C_CLIP_FLAG_80;
+            }
+            if ((clip & (FUNC_801A0878_CLIP_FLAG_1 | FUNC_801A0878_CLIP_FLAG_2 | FUNC_801A0878_CLIP_FLAG_4 |
+                             FUNC_801A187C_CLIP_FLAG_8)) ==
+                (FUNC_801A0878_CLIP_FLAG_1 | FUNC_801A0878_CLIP_FLAG_2 | FUNC_801A0878_CLIP_FLAG_4 |
+                 FUNC_801A187C_CLIP_FLAG_8)) {
+                continue;
+            }
+            if ((clip & (FUNC_801A0878_CLIP_FLAG_10 | FUNC_801A0878_CLIP_FLAG_20 | FUNC_801A0878_CLIP_FLAG_40 |
+                             FUNC_801A187C_CLIP_FLAG_80)) ==
+                (FUNC_801A0878_CLIP_FLAG_10 | FUNC_801A0878_CLIP_FLAG_20 | FUNC_801A0878_CLIP_FLAG_40 |
+                 FUNC_801A187C_CLIP_FLAG_80)) {
+                continue;
+            }
+            gte_stotz(&arg0->unk48);
+            addPrim(&arg0->unk2C[arg0->unk48 >> 12], prim);
+            prim = (func_801A187C_packet *)(&prim->ft4 + 1);
+        }
+    }
+    return (u8 *)prim;
+}
+#else
+INCLUDE_ASM("asm/ovl/effect_146/nonmatchings/effect_146", func_801A187C);
+#endif
+
+#ifdef NON_MATCHING
+s32 func_801A2144(EffectMesh *arg0, func_801A140C_arg0 *arg1, u32 *arg2, s32 arg3, s32 arg4) {
+    u32 *offsets;
+    EffectJoint *joints;
+    MATRIX *mtx;
+    s32 count;
+    s16 *stream;
+    SVECTOR *out;
+    SVECTOR vert;
+    u8 *result;
+    s32 i;
+    s32 j;
+    s32 jointCount;
+    s32 k;
+    s32 n;
+
+    // arg4 and the return value are s32 because the caller keeps this pointer in D_800FA5F0, an s32.
+    result = (u8 *)arg4;
+    offsets = arg0->parts;
+    count = *offsets++;
+    joints = arg0->skeleton->joints;
+    arg1->unk2C = &D_800FA5E8->unk4064[1];
+    arg1->unk50 = arg1->unkB8.vx - 2264;
+    arg1->unk54 = arg1->unkB8.vx + 2024;
+    arg1->unk58 = arg1->unkB8.vz - 2062;
+    arg1->unk5C = arg1->unkB8.vz + 2015;
+    gte_SetFarColor(0, 0, 0);
+    for (i = 0; i < count; i++) {
+        stream = (s16 *)((u8 *)arg0->parts + *offsets++);
+        // The buffer func_800BB1B4 fills with screen points holds rotated vertices here.
+        out = (SVECTOR *)arg1->unk0.unk04;
+        jointCount = *stream++;
+        for (j = 0; j < jointCount; j++) {
+            mtx = &joints[*stream++].mtx;
+            gte_SetRotMatrix(mtx);
+            gte_SetTransMatrix(mtx);
+            n = *stream++;
+            for (k = 0; k < n; k++) {
+                vert.vx = *stream++;
+                vert.vy = *stream++;
+                vert.vz = *stream++;
+                gte_ldv0(&vert);
+                gte_rt();
+                gte_stsv(out);
+                out->pad = 0;
+                if (out->vx >= arg1->unk50 && out->vx <= arg1->unk54 && out->vz >= arg1->unk58 &&
+                    out->vz <= arg1->unk5C) {
+                    func_801A14B0(arg1, out);
+                }
+                out++;
+            }
+        }
+        // The address is rounded up as an integer; pointers are 32 bits wide here.
+        stream = (s16 *)(((u32)stream + 3) & ~3);
+        arg1->unk0.unk08 = *stream++;
+        arg1->unk0.unk0A = *stream++;
+        arg1->unk0.unk0C = *stream++;
+        arg1->unk0.unk0E = *stream++;
+        stream += 2;
+        arg1->unk0.unk00 = stream;
+        gte_SetRotMatrix(&D_800F02C8);
+        gte_SetTransMatrix(&D_800F02C8);
+        result = func_801A187C(arg1, arg2, arg3, result);
+    }
+    return (s32)result;
+}
+#else
 INCLUDE_ASM("asm/ovl/effect_146/nonmatchings/effect_146", func_801A2144);
+#endif
 
 static void func_801A2468(func_801A140C_arg0 *arg0) {
     func_801A3370_entry *entry;
