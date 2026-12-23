@@ -913,7 +913,16 @@ void func_801A2F20(SVECTOR *arg0, SVECTOR *arg1, s32 arg2, s32 arg3) {
     SetTransMatrix(&((func_801A54B0_view *)D_801CCF5C)->unkE0.mtx);
 }
 
-INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A2FF4);
+void func_801A2FF4(s32 arg0) {
+    D_801CCF78_Struct *entry = func_801A11DC(arg0);
+    D_801CD108_Struct *matrix = func_801A13B4(D_801CCF78->unk9C);
+
+    gte_SetRotMatrix(&matrix->mtx);
+    gte_SetTransMatrix(&matrix->mtx);
+    gte_ldv0(&entry->unk94);
+    gte_rt();
+    gte_mvlvtr();
+}
 
 INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A30A0);
 
