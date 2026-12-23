@@ -4543,7 +4543,40 @@ void func_801AC5FC(void) {
     D_801CCF78->unk9C = value;
 }
 
-INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801AC620);
+void func_801AC620(void) {
+    D_801CCF78_Struct *from;
+    D_801CCF78_Struct *to;
+    D_801CD108_Struct *matrix;
+    s16 *cell;
+
+    if (D_801CCF7C[1] == 0) {
+        from = D_801CCF78;
+    } else {
+        from = func_801A11DC(D_801CCF7C[1]);
+    }
+    if (D_801CCF7C[2] == 0) {
+        to = D_801CCF78;
+    } else {
+        to = func_801A11DC(D_801CCF7C[2]);
+    }
+    matrix = func_801A1324();
+    func_801A26E8(&from->unk94, &to->unk94, &matrix->mtx);
+    if (D_801CCF60->unk4A & D_801CCF60_STRUCT_UNK4A_FLAG_1000) {
+        matrix->mtx.t[0] = to->unk94.vx;
+        matrix->mtx.t[1] = to->unk94.vy;
+        matrix->mtx.t[2] = to->unk94.vz;
+    } else {
+        matrix->mtx.t[0] = from->unk94.vx;
+        matrix->mtx.t[1] = from->unk94.vy;
+        matrix->mtx.t[2] = from->unk94.vz;
+    }
+    CompMatrix(&D_801CD108[0].mtx, &matrix->mtx, &matrix->mtx);
+    // The match needs the store made through a pointer; assigning the field directly lets gcc load
+    // D_801CCF7C before the store.
+    cell = &matrix->parts.unk12;
+    *cell = 0;
+    D_801CCF7C += 3;
+}
 
 INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801AC764);
 
