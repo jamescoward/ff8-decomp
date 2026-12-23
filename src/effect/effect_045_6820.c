@@ -155,7 +155,11 @@ INCLUDE_ASM("asm/ovl/effect_045/nonmatchings/effect_045_6820", func_801A7584);
 
 INCLUDE_ASM("asm/ovl/effect_045/nonmatchings/effect_045_6820", func_801A7604);
 
-INCLUDE_ASM("asm/ovl/effect_045/nonmatchings/effect_045_6820", func_801A7644);
+static void func_801A7644(EffectEntity *entity) {
+    entity->unk010->unk063 = 0;
+    entity->flags |= EFFECT_FLAG_STOP;
+    entity->pc++;
+}
 
 void func_801A766C(void) {
 }
