@@ -145,7 +145,6 @@ src/battle/bc_object11.c | func_801B0000(&D_800F1698); | PORT_EFFECT(func_801B00
 src/battle/bc_object12.c |     D_800F16A4 = arg0;\n |     D_800F16A4 = arg0;\n    port_effect_action();\n | 1
 src/battle/bc_object12.c |     func_800A1F74(arg0);\n |     if (port_effect_hit_done(arg0)) {\n        return;\n    }\n    func_800A1F74(arg0);\n | 1
 src/battle/bc_object11.c | func_800C42FC() != 0) {\n        ret = 1;\n    }\n | func_800C42FC() != 0) {\n        ret = 1;\n    }\n    if (ret == 0 && PORT_EFFECT_HITS()) {\n        ret = 1;\n    }\n | 1
-src/battle/bc_object11.c | if (D_800F16A1 != 1) { | if (D_800F16A1 != 1 || PORT_EFFECT_HITS()) { | 1
 src/battle/bc_object12.c | if (D_800F16A1 != 1) { | if (D_800F16A1 != 1 || PORT_EFFECT_HITS()) { | 2
 # A summon's damage waits for the end of the time in which the player can boost it, so that ends first,
 # as it does by itself: in state 5.
