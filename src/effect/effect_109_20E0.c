@@ -3,7 +3,7 @@
  * @brief Dispel
  */
 #include "common.h"
-#include "effect.h"
+#include "effect/effect_109_20E0.h"
 #include "effect/lib/rot.h"
 
 void func_801A20E0(SVECTOR *arg0, MATRIX *arg1) {
