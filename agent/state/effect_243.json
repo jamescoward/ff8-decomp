@@ -455,6 +455,16 @@
   "status": "matched",
   "updated": "2026-12-22"
  },
+ "asm/ovl/effect_243/nonmatchings/effect_243/func_801A21F8": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Takes a joint number for an attachment's skeleton (numbers from 0xF0 up are first looked up in the skeleton's unk004 byte table, dropping bit 0x80) and combines the arg3 matrix with that joint's matrix into the D_801CCF5C work struct at 0xD0. It sets the result as the GTE rotation and translation, transforms a point on the z axis (the unk002 of the joint indexed by unk000, times arg2 / 4096, or 0 when unk000 is negative) into the vector at 0xF0, and returns the combined matrix. Four functions in the same overlay that are still asm call it: func_801A9C98, func_801A9E6C, func_801AA0D0 and func_801ACAC8."
+  ],
+  "status": "matched",
+  "updated": "2026-12-23"
+ },
  "asm/ovl/effect_243/nonmatchings/effect_243/func_801A2628": {
   "attempts": 1,
   "best_diff": 0,
@@ -513,11 +523,30 @@
   "status": "matched",
   "updated": "2026-12-23"
  },
+ "asm/ovl/effect_243/nonmatchings/effect_243/func_801A2F20": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "It builds a rotation matrix from arg1 (arg3 picks how func_801A1440 combines the axes) and gets a base matrix for the current D_801CCF78 entry's unk9C. It transforms the point arg0 by the base matrix to get the translation, multiplies the rotation by the base matrix, scales all three axes by arg2, and loads the result as the GTE rotation and translation matrices. Its only caller found in this binary is func_801A451C, which passes unk94 as the point, angles from unk8C, unk8C.vz * 16 as the scale, and 0 for arg3."
+  ],
+  "status": "matched",
+  "updated": "2026-12-23"
+ },
  "asm/ovl/effect_243/nonmatchings/effect_243/func_801A2FF4": {
   "attempts": 1,
   "model": "opus",
   "notes": [
    "for a person: blocked in round 1: The last six GTE instructions (mfc2 $12-$14 from $25-$27, then ctc2 to $5-$7) appear to be PsyQ's gte_mvlvtr(), which include/psxsdk/ doesn't have, and only inline asm can produce them. A person needs to add gte_mvlvtr() to include/psxsdk/inline_c.h: \"mfc2 $12, $25; mfc2 $13, $26; mfc2 $14, $27; ctc2 $12, $5; ctc2 $13, $6; ctc2 $14, $7\", clobbering $12, $13 and $14. I wrote its body from the asm and did not check it against the original SDK header. permuter/func_801A2FF4/base.c has the matching C with a temporary copy of the macro. To land it: include psxsdk/inline_c.h in effect_243.c, add the prototype D_801CD108_Struct *func_801A13B4(s32 arg0) and one for func_801A2FF4(s32 arg0), and don't copy the macro or the scratch header include. The base also changes D_801CCF78_Struct.unk9C from s16 to u16 in a scratch copy of effect_243.h. It matches with s16 and a u16 parameter too, but func_801AC1EC loads that argument with lh, which fits an s32 parameter and a u16 field better. The same mfc2 $t4, $25 instruction appears in 621 asm files, so the macro probably unblocks many more functions."
+  ],
+  "status": "skipped",
+  "updated": "2026-12-23"
+ },
+ "asm/ovl/effect_243/nonmatchings/effect_243/func_801A30A0": {
+  "attempts": 1,
+  "model": "opus",
+  "notes": [
+   "for a person: blocked in round 1: The only step without a macro in include/psxsdk/ is the last one, which moves MAC1-3 into the GTE translation registers (mfc2 $12-$14 from $25-$27, then ctc2 to $5-$7). It is the same gap that blocked func_801A299C. gte_stlvnl plus gte_SetTransVector does the same job through a stack VECTOR, but adds 4 instructions and a bigger frame. A person has to add the macro to include/psxsdk/inline_c.h, or accept the NON_MATCHING form. I believe it is Psy-Q's gte_mvlvtr(), but I haven't checked that name against an SDK copy."
   ],
   "status": "skipped",
   "updated": "2026-12-23"
@@ -567,6 +596,16 @@
   "model": "opus",
   "notes": [
    "Looks up another D_801CCF78_Struct entry with func_801A11DC, using the s16 that the current entry's unkA0 points at. It then sets the current entry's unk94, unk96 and unk98 to that entry's values plus the current entry's own signed halfwords at 0x5E, 0x62 and 0x66. No direct call or .word reference to it was found in the effect_243 asm."
+  ],
+  "status": "matched",
+  "updated": "2026-12-23"
+ },
+ "asm/ovl/effect_243/nonmatchings/effect_243/func_801A3688": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "It gets another D_801CCF78_Struct from func_801A11DC using the current entry's unkB0, then sets the current entry's unk94 vector to that entry's unk94 plus an offset. The x and z offsets are the sine and cosine of the angle in unk50[5]'s upper half scaled by unk50[3], and the y offset is unk50[4]'s upper half. No direct call or .word reference to it was found in the split asm."
   ],
   "status": "matched",
   "updated": "2026-12-23"
@@ -628,6 +667,15 @@
    "Copies the pointer at 0xBC of the D_801CCF78 struct to 0x4C of the D_801CCF5C struct, clears that struct's words at 0x40, 0x44 and 0x48, and calls func_801A2CE8, which loads GTE rotation and translation registers. It then copies the three halfwords at 0x94, 0x96 and 0x98 and the one at 0xC2 of D_801CCF78 into the four halfwords at 0x20 of D_801CCF5C, and passes their address to func_801A45AC, where the neighbours func_801A4320 and func_801A4368 pass NULL. No jal or .word reference to it was found in the overlay's asm, so it is left non-static with no header prototype, like those neighbours."
   ],
   "status": "matched",
+  "updated": "2026-12-23"
+ },
+ "asm/ovl/effect_243/nonmatchings/effect_243/func_801A4438": {
+  "attempts": 1,
+  "model": "opus",
+  "notes": [
+   "for a person: blocked in round 1: The only gap is offsets 0x54-0x68, which move MAC1-3 into the GTE translation registers (mfc2 $12-$14 from $25-$27, then ctc2 to $5-$7). No macro in include/psxsdk/ does this, and I may not edit that folder. It is the same gap that blocked func_801A299C, func_801A2FF4 and func_801A30A0. A person has to add the macro to include/psxsdk/inline_c.h: \"mfc2 $12, $25; mfc2 $13, $26; mfc2 $14, $27; ctc2 $12, $5; ctc2 $13, $6; ctc2 $14, $7\", clobbering $12, $13 and $14. Earlier notes believe it is Psy-Q's gte_mvlvtr(). I used that name in the scratch copy but have not checked it against an SDK copy."
+  ],
+  "status": "skipped",
   "updated": "2026-12-23"
  },
  "asm/ovl/effect_243/nonmatchings/effect_243/func_801A451C": {
@@ -903,6 +951,16 @@
   "status": "matched",
   "updated": "2026-12-16"
  },
+ "asm/ovl/effect_243/nonmatchings/effect_243/func_801A6BD8": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "It passes the halfword after the current D_801CCF7C position to func_801A11DC and reads three halfwords from offset 0x94 of the struct that returns. For each one that is nonzero and has its bit set in D_801CCF60->unk4A (0x4000, 0x2000, 0x1000 in order), it passes the value to func_801A1674, which scales it by rand() and picks the sign at random, and adds the result, shifted left by 8, to the matching word at offset 0x14 of D_801CCF5C->unk44. It then advances D_801CCF7C by two halfwords."
+  ],
+  "status": "matched",
+  "updated": "2026-12-23"
+ },
  "asm/ovl/effect_243/nonmatchings/effect_243/func_801A6CA8": {
   "attempts": 1,
   "best_diff": 0,
@@ -1092,6 +1150,16 @@
   ],
   "status": "matched",
   "updated": "2026-12-22"
+ },
+ "asm/ovl/effect_243/nonmatchings/effect_243/func_801A768C": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Tests a condition chosen by the top seven bits of D_801CCF60->unk4A, then either adds the byte offset in the halfword after the current one to the D_801CCF7C script pointer, or steps that pointer past both halfwords. Selector 3 takes the offset when bit 0x2 of the animation set's flags is set, 2 when bit 0x1 is set and 0x2 is clear, 1 when D_801CCF64's unkD0 and unkD1 differ, and any other value when unkD0 is not zero. A search of the overlay's asm for `jal` or `.word` references to it found none."
+  ],
+  "status": "matched",
+  "updated": "2026-12-23"
  },
  "asm/ovl/effect_243/nonmatchings/effect_243/func_801A7780": {
   "attempts": 1,
@@ -1469,6 +1537,16 @@
   "status": "matched",
   "updated": "2026-12-22"
  },
+ "asm/ovl/effect_243/nonmatchings/effect_243/func_801A9BA4": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "It gets a D_801CCF78_Struct from func_801A11DC using the halfword at D_801CCF7C[2]. For each of the low six bits set in D_801CCF7C[1], it copies the matching component of that struct's unk8C and unk94 vectors (x, y and z of each), shifted left by 16, into the matching unk50 word of the current D_801CCF78 entry. It then calls func_801A3410 and the D_801AE2F0 handler picked by the first byte of unk18, and moves D_801CCF7C forward by three halfwords. No file under asm/ovl/effect_243 other than its own names it; like its matched neighbours, it is non-static with no prototype."
+  ],
+  "status": "matched",
+  "updated": "2026-12-23"
+ },
  "asm/ovl/effect_243/nonmatchings/effect_243/func_801AA088": {
   "attempts": 1,
   "best_diff": 0,
@@ -1478,6 +1556,16 @@
   ],
   "status": "matched",
   "updated": "2026-12-22"
+ },
+ "asm/ovl/effect_243/nonmatchings/effect_243/func_801AA344": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Calls func_801A1674 (which returns a random value scaled by its argument, with a random sign) with 4096 to get an angle, then uses it with two more such values, each scaled by one script halfword and offset by another, to add a cosine term to D_801CCF78->unk50[5] and a sine term to unk50[3]. It then moves the script pointer D_801CCF7C on by five halfwords. Nothing in the overlay's asm calls it by name; its address appears once in the overlay's data, at offset 0x69C of assets/effect_243.bin."
+  ],
+  "status": "matched",
+  "updated": "2026-12-23"
  },
  "asm/ovl/effect_243/nonmatchings/effect_243/func_801AA424": {
   "attempts": 1,
@@ -1739,12 +1827,32 @@
   "status": "matched",
   "updated": "2026-12-23"
  },
+ "asm/ovl/effect_243/nonmatchings/effect_243/func_801AB250": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Reads an index from the script at D_801CCF7C, gets that entry through func_801A11DC and clamps the x, y and z values of its unk94 vector to 0..255. It packs them into the low three bytes of unkCC in the current D_801CCF78 entry, keeps the top byte, and advances the script by two halfwords."
+  ],
+  "status": "matched",
+  "updated": "2026-12-23"
+ },
  "asm/ovl/effect_243/nonmatchings/effect_243/func_801AB330": {
   "attempts": 1,
   "best_diff": 0,
   "model": "opus",
   "notes": [
    "Reads one or three 16-bit operands from the stream at D_801CCF7C, depending on bit 0x8000 of D_801CCF60->unk4A, and advances the pointer past them. It packs the values into the low three bytes of D_801CCF78->unkCC (one operand is repeated for all three) and keeps that field's top byte."
+  ],
+  "status": "matched",
+  "updated": "2026-12-23"
+ },
+ "asm/ovl/effect_243/nonmatchings/effect_243/func_801AB4E0": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Clamps the three halfwords at 0x8C, 0x8E and 0x90 of the D_801CCF78 struct to 0..255 and packs them into the low three bytes of its word at 0xCC, keeping that word's top byte. It then advances D_801CCF7C by one halfword."
   ],
   "status": "matched",
   "updated": "2026-12-23"
@@ -1768,6 +1876,16 @@
   ],
   "status": "matched",
   "updated": "2026-12-22"
+ },
+ "asm/ovl/effect_243/nonmatchings/effect_243/func_801AB820": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Splits the packed colour D_800E3D10 into three bytes, subtracts 0x80 from each and adds the first three halfwords of the vector at offset 0x8C of the D_801CCF78 record, or the one at 0x94 when the top seven bits of the D_801CCF60 record's halfword 0x4A are zero. func_801A20C4 clamps the sums to 0..255 and packs them, the packed word is stored in unk028 of the battle effect slot chosen by byte 0x1B of the D_801CCF78 record, and D_801CCF7C moves on by one halfword. No jal reaches it in the effect_243 asm; its address is in the overlay's data at file offset 0xE760, near those of func_801AB908 and func_801AB250, so it is left non-static without a prototype, like them."
+  ],
+  "status": "matched",
+  "updated": "2026-12-23"
  },
  "asm/ovl/effect_243/nonmatchings/effect_243/func_801AB908": {
   "attempts": 1,
@@ -1889,6 +2007,16 @@
   "status": "matched",
   "updated": "2026-12-23"
  },
+ "asm/ovl/effect_243/nonmatchings/effect_243/func_801ABFAC": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Gets a matrix slot from func_801A1324, transforms the vector at 0x94 of the entry D_801CCF78 points at by the first matrix of D_801CD108, and stores the result as the slot's translation. It then copies that first matrix's rotation words into the slot, stores the halfword at offset 2 of what D_801CCF64 points at in the slot's 0x12, and advances the script pointer D_801CCF7C by two halfwords. I found no direct call or symbol reference to it in the overlay's asm, so I can't say what calls it; like its matched neighbours, it is non-static with no prototype in the header."
+  ],
+  "status": "matched",
+  "updated": "2026-12-23"
+ },
  "asm/ovl/effect_243/nonmatchings/effect_243/func_801AC080": {
   "attempts": 1,
   "best_diff": 0,
@@ -1905,6 +2033,26 @@
   "model": "opus",
   "notes": [
    "Gets a matrix slot from func_801A1324, sets its translation to the unk94 vector transformed by D_801CD108[0], and sets its rotation to D_801CD108[0] times the matrix func_801A1440 builds from the unk8C vector and the top four bits of D_801CCF60->unk4A. It then clears the slot's halfword at 0x12 and advances D_801CCF7C by two halfwords."
+  ],
+  "status": "matched",
+  "updated": "2026-12-23"
+ },
+ "asm/ovl/effect_243/nonmatchings/effect_243/func_801AC1EC": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Gets a matrix from func_801A1324, fills it with the rotation of the current D_801CCF78 entry (unk8C), and multiplies it by D_801CD108[0] and then by the matrix func_801A13B4 returns for the halfword at D_801CCF7C[2]. It then sets the translation from the entry's unk94, clears the halfword at 0x12 and advances D_801CCF7C by three halfwords; it is reached through a pointer in the overlay's data."
+  ],
+  "status": "matched",
+  "updated": "2026-12-23"
+ },
+ "asm/ovl/effect_243/nonmatchings/effect_243/func_801AC2C0": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Gets a matrix slot from func_801A1324 and copies into it the rotation func_801A1440 builds from the current D_801CCF78 entry's unk8C and the top four bits of D_801CCF60->unk4A. It then sets the translation from the entry's unk94, stores the halfword at offset 2 of what D_801CCF64 points at in the slot's 0x12, and advances the D_801CCF7C script pointer by two halfwords. It does the same as func_801AC080 but without multiplying by D_801CD108[0]. Nothing calls it directly in the overlay; its address appears once in the overlay's data, at offset 0xE990 of the binary."
   ],
   "status": "matched",
   "updated": "2026-12-23"
@@ -1938,6 +2086,26 @@
   ],
   "status": "matched",
   "updated": "2026-12-16"
+ },
+ "asm/ovl/effect_243/nonmatchings/effect_243/func_801AC764": {
+  "attempts": 2,
+  "best_diff": 3,
+  "model": "opus",
+  "notes": [
+   "out of time before round 2"
+  ],
+  "status": "stuck",
+  "updated": "2026-12-23"
+ },
+ "asm/ovl/effect_243/nonmatchings/effect_243/func_801AC840": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Picks one of the four matrices in D_801CDB48 with the halfword at D_801CCF7C[1]. It transforms the unk94 vector of the D_801CCF78 entry by that matrix into the translation of the matrix func_801A1324 returns, then sets that matrix's rotation to the picked matrix times the one func_801A1440 builds from unk8C and the top four bits of D_801CCF60->unk4A. Last, it clears the halfword at 0x12 of the result and moves D_801CCF7C forward by three halfwords. It does the same as func_801AC138, which always uses D_801CD108[0] and moves forward by two. I found no direct call or .word reference to it in asm/ovl/effect_243."
+  ],
+  "status": "matched",
+  "updated": "2026-12-23"
  },
  "asm/ovl/effect_243/nonmatchings/effect_243/func_801AC924": {
   "attempts": 1,
@@ -2045,6 +2213,16 @@
   "model": "opus",
   "notes": [
    "Reads the halfword after the current D_801CCF7C position, stores it in unkB8[0] of the current D_801CCF78 entry and passes it to func_801A11DC to get another entry. It then calls func_801A114C with D_801CCF60->unk42, sets unk1C to 4, keeps only bit 0x2000000 of unkCC and sets bit 0x20000000, fills unkB8[1] to unkB8[3] with three func_801A1674 results that all take the other entry's unk8C.vy, and advances D_801CCF7C by two halfwords. No direct caller or pointer to it was found in the effect_243 asm."
+  ],
+  "status": "matched",
+  "updated": "2026-12-23"
+ },
+ "asm/ovl/effect_243/nonmatchings/effect_243/func_801AD268": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Reads seven halfwords that follow the current one at D_801CCF7C. It stores the first in unkB8[0] of the entry D_801CCF78 points at, and packs the other six, three at a time (shifted by 0, 8 and 16 bits), into unkB8[1] and unkB8[2]. It then keeps only bit 0x2000000 of unkCC and sets bits 0x8000000, 0x10000000 and 0x20000000, sets unk1C to 26, clears the first byte of unk18, calls func_801A114C with D_801CCF60->unk42, and moves D_801CCF7C on by eight halfwords. I found no direct caller or `.word` reference to it in the split asm."
   ],
   "status": "matched",
   "updated": "2026-12-23"
