@@ -13,6 +13,7 @@
 #include "battle/bc_object9.h"
 #include "battle/bc_object10.h"
 #include "battle/bc_object11.h"
+#include "battle/bc_object12.h"
 #include "battle/bc_object13.h"
 #include "effect/effect_243.h"
 #include "cd.h"
@@ -34,6 +35,7 @@
 #define FUNC_801A6578_COUNT 4
 #define FUNC_801A6BD8_COUNT 3
 #define FUNC_801A6D28_SIZE 16
+#define FUNC_801A78B0_VALUE_8 8
 #define FUNC_801A7E40_FLAG_8000 0x8000
 #define FUNC_801A7E40_MASK_7FFF 0x7FFF
 #define FUNC_801A8988_MASK_3FFF 0x3FFF
@@ -2526,7 +2528,31 @@ void func_801A7780(void) {
 
 INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A77B0);
 
-INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A78B0);
+void func_801A78B0(void) {
+    EffectAnim *anim = D_801CCF64->unkCC;
+    SubEntry *part = anim->parts;
+    s32 count = (s8)anim->unk010; // The original reads this byte as signed, unlike the shared type.
+    s32 value;
+
+    if (D_801CCF60->unk4A >> 12 == FUNC_801A78B0_VALUE_8) {
+        func_800C00D8(part, count);
+    } else {
+        value = D_801CCF78->unk18.bytes[3];
+        // The match needs the gotos: with the call inside the loop, or a second test after it, gcc orders the
+        // branches differently. It also needs the loop to count down and step the pointer: counting up or indexing
+        // the array compiles to different code.
+        for (; count > 0; count--, part++) {
+            if (value == part->half[0].unk0) {
+                goto found;
+            }
+        }
+        goto end;
+    found:
+        func_800BFE1C(part);
+    }
+end:
+    D_801CCF7C++;
+}
 
 void func_801A7954(void) {
 }
