@@ -133,7 +133,8 @@ typedef struct {
             /** 0x03 */ u8 unk3;
         } parts;
     } unk40;
-    /** 0x44 */ u8 pad44[0x4];
+    /** 0x44 */ u8 unk44;
+    /** 0x45 */ u8 pad45[0x3];
     /** 0x48 */ s8 unk48[6];
     /** 0x4E */ s16 unk4E[D_800EF2D0_COUNT];
     /** 0x5C */ u8 pad5C[0x4];
@@ -303,7 +304,8 @@ typedef struct {
     /** 0xBC */ s32 unkBC;
     /** 0xC0 */ EffectAnimSet *unkC0;
     /** 0xC4 */ s32 *unkC4;
-    /** 0xC8 */ u8 padC8[0x8];
+    /** 0xC8 */ u8 padC8[0x4];
+    /** 0xCC */ EffectAnim *unkCC;
     /** 0xD0 */ u8 unkD0;
     /** 0xD1 */ u8 unkD1;
     /** 0xD2 */ u8 unkD2;

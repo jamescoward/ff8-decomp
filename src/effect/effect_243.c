@@ -87,6 +87,12 @@ typedef union {
     s32 word;
 } func_801AC448_saved;
 
+// The match needs one local for both the picked entry and the first byte of each of its parts.
+typedef union {
+    EffectAnim *anim;
+    s32 word;
+} func_801AD8C4_result;
+
 static void func_801A008C(EffectAnimSet *arg0);
 static void func_801A00DC(void);
 static void func_801A00F0(void);
@@ -142,7 +148,7 @@ void func_801AADFC(void);
 void func_801ACE48(void);
 void func_801AD094(void);
 void func_801AD464(void);
-void func_801AD8C4(void);
+static void func_801AD8C4(void);
 static void func_801AD8A4(void);
 static void func_801ADBF4(void);
 
@@ -4167,7 +4173,47 @@ static void func_801AD8A4(void) {
     D_801CCF6C->unk1A = 0;
 }
 
-INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801AD8C4);
+static void func_801AD8C4(void) {
+    EffectAnimSet *animSet;
+    EffectAnim *anim;
+    func_801AD8C4_result result;
+    BattleEffectSlot *entry;
+    SubEntry *part;
+    s16 *dest;
+    s32 i;
+    s32 count;
+    s32 seen;
+    s32 value; // The match needs this reused for the byte offset and the bit.
+
+    value = D_801CCF64->unkD0;
+    animSet = D_801CCF64->unkC0;
+    value *= sizeof(EffectAnim);
+    anim = animSet->anims;
+    anim = GET_OFFSET(EffectAnim, anim, value);
+    D_801CCF64->unkCC = anim;
+    result.anim = anim;
+    D_801CCF6C->unk44 = animSet->slot;
+    D_801CCF6C->unk48[0] = animSet->anims->parts->half[0].unk0;
+    for (i = 0, entry = D_800EF2D0, dest = D_801CCF6C->unk4E; i < D_800EF2D0_COUNT; entry++, dest++, i++) {
+        *dest = entry->flags;
+    }
+    seen = 0;
+    count = 0;
+    // The match needs this loop to count down.
+    for (i = result.anim->unk010, part = result.anim->parts; i > 0; i--, part++) {
+        result.word = part->half[0].unk0;
+        value = 1;
+        value <<= result.word;
+        if (!(seen & value)) {
+            D_801CCF6C->unk48[count] = result.word;
+            seen |= value;
+            D_801CCF6C->unkCC[result.word] = count;
+            count++;
+        }
+    }
+    D_801CCF78->unk18.bytes[3] = D_801CCF6C->unk48[0];
+    D_801CCF6C->unk40.parts.unk1 = count;
+}
 
 INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801AD9D0);
 
