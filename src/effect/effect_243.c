@@ -11,6 +11,7 @@
 #include "battle.h"
 #include "btl_transition.h"
 #include "battle/bc_object1.h"
+#include "battle/bc_object2.h"
 #include "battle/bc_object9.h"
 #include "battle/bc_object11.h"
 #include "battle/bc_object12.h"
@@ -2663,7 +2664,61 @@ void func_801A753C(void) {
 void func_801A7544(void) {
 }
 
-INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A754C);
+void func_801A754C(void) {
+    EffectAnim *anim = D_801CCF64->unkCC;
+    SubEntry *part = anim->parts;
+    s32 count = anim->unk010;
+    // The match needs one local for the byte searched for, the part's unk3 and the offset, and one for the part's
+    // unk0 and unk2; with more, gcc picks other registers.
+    s32 value = D_801CCF78->unk18.bytes[3];
+    s32 partValue;
+
+    // The match needs the loop to count down and step the pointer: counting up or indexing the array compiles to
+    // different code.
+    for (; count > 0; count--, part++) {
+        partValue = part->half[0].unk0;
+        if (partValue == value) {
+            break;
+        }
+    }
+    value = part->half[0].unk3;
+    partValue = part->half[0].unk2;
+    // The match needs the goto: a return or a second copy of either ending compiles to other branches.
+    switch (D_801CCF60->unk4A >> 9) {
+    case 4:
+        if (D_800ED148.entities[D_801CCF78->unk18.bytes[3]].flagsBackup & BATTLE_ENTITY_FLAG_BIT_13) {
+            break;
+        }
+        goto skip;
+    case 3:
+        if (value & SUB_ENTRY_HALF_UNK3_FLAG_UNK02) {
+            break;
+        }
+        goto skip;
+    case 2:
+        if (partValue & SUB_ENTRY_HALF_UNK2_FLAG_UNK08) {
+            break;
+        }
+        goto skip;
+    case 1:
+        if (value & SUB_ENTRY_HALF_UNK3_FLAG_UNK04) {
+            break;
+        }
+        goto skip;
+    default:
+        if (value & SUB_ENTRY_HALF_UNK3_FLAG_UNK04) {
+            goto skip;
+        }
+        break;
+    }
+    // The offset is in bytes.
+    value = D_801CCF7C[1];
+    D_801CCF7C = (s16 *)((u8 *)D_801CCF7C + value);
+    return;
+
+skip:
+    D_801CCF7C += 2;
+}
 
 void func_801A768C(void) {
     EffectAnimSet *animSet = D_801CCF64->unkC0;
