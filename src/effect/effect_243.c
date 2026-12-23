@@ -1940,7 +1940,46 @@ void func_801A7544(void) {
 
 INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A754C);
 
-INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A768C);
+void func_801A768C(void) {
+    EffectAnimSet *animSet = D_801CCF64->unkC0;
+    s32 value;
+    u8 flags;
+
+    // The match needs the goto: a return or a second copy of either ending compiles to other branches.
+    switch (D_801CCF60->unk4A >> 9) {
+    case 3:
+        flags = animSet->flags;
+        if ((flags & (EFFECT_ANIMSET_FLAG_LOADED | EFFECT_ANIMSET_FLAG_UNK02)) && (flags & EFFECT_ANIMSET_FLAG_UNK02)) {
+            break;
+        }
+        goto skip;
+    case 2:
+        flags = animSet->flags;
+        if (!(flags & (EFFECT_ANIMSET_FLAG_LOADED | EFFECT_ANIMSET_FLAG_UNK02)) || (flags & EFFECT_ANIMSET_FLAG_UNK02)) {
+            goto skip;
+        }
+        break;
+    case 1:
+        // The match needs this read into the local that holds the offset below.
+        value = D_801CCF64->unkD0;
+        if (value == D_801CCF64->unkD1) {
+            goto skip;
+        }
+        break;
+    default:
+        if (D_801CCF64->unkD0 == 0) {
+            goto skip;
+        }
+        break;
+    }
+    // The offset is in bytes.
+    value = D_801CCF7C[1];
+    D_801CCF7C = (s16 *)((u8 *)D_801CCF7C + value);
+    return;
+
+skip:
+    D_801CCF7C += 2;
+}
 
 void func_801A7780(void) {
     s16 *p = D_801CCF7C;
