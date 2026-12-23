@@ -255,6 +255,7 @@ int main(int argc, char **argv) {
     }
     psx_load_main();
     give_psyz_the_reverb_presets();
+    port_gpu_start();
     Psyz_SetVSyncCb(on_vsync);
     /* One pixel of the PS1's picture for each of the screen's: 320 wide in fields and battles and 384
      * in the menus, whose text the 4:3 shape would squeeze into 320. */

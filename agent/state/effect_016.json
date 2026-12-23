@@ -29,6 +29,15 @@
   "status": "matched",
   "updated": "2026-12-15"
  },
+ "asm/ovl/effect_016/nonmatchings/effect_016_1EBC/func_801A2924": {
+  "attempts": 1,
+  "model": "opus",
+  "notes": [
+   "Calls one of three handlers chosen by the entity's pc byte, then adds one to unk038.vz while D_801D8444 is zero and always adds one to unk024. When EFFECT_FLAG_STOP is set and the entity's wait count is zero, it calls effectReleaseWait and returns 2; otherwise it returns 0."
+  ],
+  "status": "matched",
+  "updated": "2026-12-23"
+ },
  "asm/ovl/effect_016/nonmatchings/effect_016_D22C/effectTrailAim": {
   "attempts": 1,
   "best_diff": 0,

@@ -55,6 +55,10 @@ jobs:
           python3 -c 'import yaml' 2>/dev/null || pip install --break-system-packages pyyaml
           python3 tools/portability/run.py --source-only
 
+      - name: equiv.py only groups exact copies
+        if: ${{ !cancelled() }}
+        run: python3 tools/portability/copies_test.py
+
       # 900-odd existing findings, so this only reports for now.
       - name: Symbol hygiene (report only)
         if: ${{ !cancelled() }}
@@ -74,7 +78,7 @@ jobs:
       - name: Install the 32-bit toolchain
         run: |
           sudo apt-get update
-          sudo apt-get install -y gcc-multilib g++-multilib cmake
+          sudo apt-get install -y gcc-multilib g++-multilib cmake ccache
           python3 -c 'import yaml' 2>/dev/null || pip install --break-system-packages pyyaml
 
       # port/psyz has update = none, so checkout leaves it empty.
@@ -83,8 +87,31 @@ jobs:
           git submodule update --init --checkout port/psyz
           git -C port/psyz submodule update --init external/SDL
 
+      # ccache's objects from the last build of main, which "Verify (disc)" uses too. Only this job
+      # saves them, and it never has the disc: what a fork can restore holds no game data. ccache
+      # compiles a file again whenever its preprocessed source, the flags or the compiler differ.
+      - name: Restore the compiler cache
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ github.workspace }}/.ccache
+          key: port-host-ccache-${{ github.run_id }}
+          restore-keys: port-host-ccache-
+
       - name: Build
-        run: make -f port/Makefile -j$(nproc) port-host
+        env:
+          CCACHE_DIR: ${{ github.workspace }}/.ccache
+          CCACHE_MAXSIZE: 300M
+          CMAKE_C_COMPILER_LAUNCHER: ccache
+        run: |
+          make -f port/Makefile -j$(nproc) port-host host_CC='ccache gcc'
+          ccache --show-stats
+
+      - name: Save the compiler cache
+        if: github.ref == 'refs/heads/main'
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ github.workspace }}/.ccache
+          key: port-host-ccache-${{ github.run_id }}
 
       - name: Functions the link needs that have no C
         run: cat build/port/host/missing.txt
@@ -141,7 +168,7 @@ jobs:
           # software one, as tools/agent/setup-cloud.sh installs.
           sudo dpkg --add-architecture i386
           sudo apt-get update
-          sudo apt-get install -y binutils-mipsel-linux-gnu cpp cmake g++ p7zip-full gcc-multilib g++-multilib \
+          sudo apt-get install -y binutils-mipsel-linux-gnu cpp cmake g++ p7zip-full gcc-multilib g++-multilib ccache \
             mesa-vulkan-drivers:i386 libvulkan1:i386
 
       - name: Check out PSY-Z
@@ -186,11 +213,23 @@ jobs:
         if: steps.docs.outputs.only != 'true'
         run: make -j$(nproc) -O full EFFECTS=all
 
+      # Restored only, never saved: this job has the disc. port-host saves it.
+      - name: Restore the port's compiler cache
+        if: steps.docs.outputs.only != 'true'
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ github.workspace }}/.ccache
+          key: port-host-ccache-${{ github.run_id }}
+          restore-keys: port-host-ccache-
+
       # psxrel.bin is derived from the disc: it stays in build/ and is never uploaded.
       - name: Port relocation tables and no game data in the port
         if: steps.docs.outputs.only != 'true'
+        env:
+          CCACHE_DIR: ${{ github.workspace }}/.ccache
+          CMAKE_C_COMPILER_LAUNCHER: ccache
         run: |
-          make -f port/Makefile -j$(nproc) port-host PYTHON=.venv/bin/python3
+          make -f port/Makefile -j$(nproc) port-host PYTHON=.venv/bin/python3 host_CC='ccache gcc'
           .venv/bin/python3 port/tools/gen_relocs.py build/port/host/gen/linkinfo.json build/port/psxrel.bin build/port/relocs.txt
           cut -d: -f1 build/port/relocs.txt | sort | uniq -c
           grep -v '^untyped pointer' build/port/relocs.txt | head -100
@@ -217,19 +256,16 @@ jobs:
           head -n 50 build/port/boot.log
           grep -q '^ff8main: entering the game' build/port/boot.log
 
-      # Task C7's fixtures (port/scenarios/). The field must run its frames and draw. The world map
-      # and the battle stop today at their first function with no C, so their result is printed
-      # but doesn't fail the job: make them fail it too once they run their frames. The logs and
-      # frames come from the game: they stay in build/ and are never uploaded.
+      # Task C7's fixtures (port/scenarios/). Each must run its frames and draw. The logs
+      # and frames come from the game: they stay in build/ and are never uploaded.
       - name: The host program starts from the scenario fixtures
         if: steps.docs.outputs.only != 'true'
         run: |
           disc=$(ls rom/*.cue rom/*.bin rom/*.iso 2>/dev/null | head -n 1)
-          .venv/bin/python3 port/tools/scenario_check.py --disc "$disc" port/scenarios/field.txt
-          .venv/bin/python3 port/tools/scenario_check.py --disc "$disc" --allow-missing port/scenarios/world.txt port/scenarios/battle.txt || true
+          .venv/bin/python3 port/tools/scenario_check.py --disc "$disc" port/scenarios/field.txt port/scenarios/world.txt port/scenarios/battle.txt
 
-      # Task C8: the field fixture's RAM at frame 300 against the emulator's, with every
-      # difference explained (port/config/ram_diff.txt, port/scenarios/field.ram_diff.txt). The
+      # Task C8: each fixture's RAM against the emulator's at the same frame, with every
+      # difference explained (port/config/ram_diff.txt, port/scenarios/NAME.ram_diff.txt). The
       # emulator is a download: when it can't be had, this is skipped with a warning instead of
       # failing every pull request. The RAM images hold game data and stay in build/.
       - name: The fixtures' RAM matches the emulator's

@@ -2,6 +2,8 @@
 #define EFFECT_EFFECT_079_C6E4_H
 
 #include "common.h"
+#include "effect.h"
+#include "battle/bc_object9.h"
 
 void func_801B29D4(void);
 
@@ -11,5 +13,7 @@ typedef struct {
 } D_801DE2D8_Struct;
 
 extern D_801DE2D8_Struct *D_801DE2D8;
+
+extern func_800B2A84_List D_801DF1BC;
 
 #endif /* EFFECT_EFFECT_079_C6E4_H */

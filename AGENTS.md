@@ -57,7 +57,11 @@ matched ones if you plan to send work upstream.
 
 - Game code reaches hardware (GPU, GTE, SPU, CD, pads, memory card, scratchpad, timers) only
   through Psy-Q SDK calls and macros from `include/psxsdk/`. The port replaces the SDK, so
-  anything that skips it will have to be found and rewritten later.
+  anything that skips it will have to be found and rewritten later. There is one exception:
+  the owner allowed the inline asm macro `gte_func_801A0774` (`include/effect/gte_func_801A0774.h`)
+  on 23 December 2026. It isn't in the SDK, so it is most likely the game's own, and 31 effect
+  functions use its six instructions, which C can't produce. The name is a placeholder, and the
+  port has its own version in `port/`. No other inline asm is allowed by this.
 - No raw PSX addresses (`0x80XXXXXX`, `0x1F80XXXX`) in C, cast or not. Use a symbol. Where a
   symbol changes the output, write the main RAM address as `PSX_RAM(type, 0x80XXXXXX)`; reach
   the scratchpad through `getScratchAddr`.
