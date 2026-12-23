@@ -59,6 +59,16 @@
   "status": "matched",
   "updated": "2026-12-23"
  },
+ "asm/ovl/effect_146/nonmatchings/effect_146/func_801A4258": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "For each of 120 entries, it subtracts the vx, vy and vz of the first SVECTOR array from those of the second, divides by 12, and stores the result in D_801DD86C. Its only caller, func_801A4EA4, passes D_801C600C and D_801C6CF4 when its unkC counter is 1, and func_801A4314 multiplies the stored values by a counter below 12 and adds them to other values."
+  ],
+  "status": "matched",
+  "updated": "2026-12-23"
+ },
  "asm/ovl/effect_146/nonmatchings/effect_146/func_801A4D10": {
   "attempts": 1,
   "best_diff": 0,
