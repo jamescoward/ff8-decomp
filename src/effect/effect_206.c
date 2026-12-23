@@ -20,6 +20,7 @@
 #include "effect.h"
 #include "battle/bc_object17.h"
 #include "battle/bc_object2.h"
+#include "effect/gte_func_801934CC.h"
 
 #define D_801C5B40_VALUE_7654 0x7654
 #define D_801C5B4C_FLAG_80 0x80
@@ -1360,7 +1361,15 @@ void func_80193100(void) {
     gte_mvlvtr();
 }
 
-INCLUDE_ASM("asm/ovl/effect_206/nonmatchings/effect_206", func_801931E4);
+void func_801931E4(void) {
+    D_801C5CCC_Struct *entry = func_80191414(D_801C5B3C->unk9C);
+
+    gte_SetRotMatrix(&entry->mtx);
+    gte_SetTransMatrix(&entry->mtx);
+    gte_func_801934CC();
+    gte_rt();
+    gte_mvlvtr();
+}
 
 INCLUDE_ASM("asm/ovl/effect_206/nonmatchings/effect_206", func_8019327C);
 

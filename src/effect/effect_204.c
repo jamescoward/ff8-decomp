@@ -19,6 +19,7 @@
 #include "snd_init.h"
 #include "battle/bc_object17.h"
 #include "battle/bc_object2.h"
+#include "effect/gte_func_801934CC.h"
 
 #define D_801B4980_VALUE_7654 0x7654
 #define D_801B498C_FLAG_80 0x80
@@ -1361,7 +1362,15 @@ void func_801930A0(void) {
     gte_mvlvtr();
 }
 
-INCLUDE_ASM("asm/ovl/effect_204/nonmatchings/effect_204", func_80193184);
+void func_80193184(void) {
+    D_801B4B0C_Struct *entry = func_801913B4(D_801B497C->unk9C);
+
+    gte_SetRotMatrix(&entry->mtx);
+    gte_SetTransMatrix(&entry->mtx);
+    gte_func_801934CC();
+    gte_rt();
+    gte_mvlvtr();
+}
 
 INCLUDE_ASM("asm/ovl/effect_204/nonmatchings/effect_204", func_8019321C);
 
