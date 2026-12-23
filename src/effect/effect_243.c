@@ -2817,7 +2817,41 @@ void func_801AB1A4(void) {
     D_801CCF7C++;
 }
 
-INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801AB250);
+void func_801AB250(void) {
+    D_801CCF78_Struct *source = func_801A11DC(D_801CCF7C[1]);
+    s32 color;
+    s32 green;
+    s32 blue;
+    s32 *dest;
+
+    color = source->unk94.vx;
+    if (color > 0xFF) {
+        color = 0xFF;
+    } else if (color < 0) {
+        color = 0;
+    }
+    green = source->unk94.vy;
+    if (green > 0xFF) {
+        green = 0xFF;
+    } else if (green < 0) {
+        green = 0;
+    }
+    blue = source->unk94.vz;
+    if (blue > 0xFF) {
+        blue = 0xFF;
+    } else if (blue < 0) {
+        blue = 0;
+    }
+    green <<= 8;
+    blue <<= 16;
+    color = color | green | blue;
+    // The match needs a pointer to the field; a direct load is moved before the D_801CCF7C update.
+    dest = &D_801CCF78->unkCC;
+    D_801CCF7C += 2;
+    // The match needs the kept top byte in blue, as in func_801AB330.
+    blue = *dest & D_801CCF78_STRUCT_UNKCC_MASK_FF000000;
+    *dest = color | blue;
+}
 
 void func_801AB330(void) {
     s32 color;
