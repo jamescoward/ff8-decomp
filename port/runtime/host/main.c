@@ -179,6 +179,7 @@ int main(int argc, char **argv) {
         port_scenario_load(scenario);
     }
     map_psx_memory();
+    port_allow_divisions();
     /* PSY-Z's arena is psx_ram, and the buffers PSY-Z allocates for itself go in the kernel area,
      * which the game doesn't use (docs/port-design.md section 8). */
     if (Psyz_ArenaInit(psx_ram, PSX_RAM_SIZE) != 0 || Psyz_ArenaSetAllocRange(PSYZ_ALLOC_LO, PSYZ_ALLOC_HI) != 0) {

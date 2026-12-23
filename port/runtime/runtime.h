@@ -70,6 +70,10 @@ void plat_exit(int code) __attribute__((noreturn));
  * and the function that made it (--watch-kernel). */
 void port_watch_kernel_area(void);
 
+/* Host only (port/runtime/host/divide.c): from now on a division by zero gives what the PS1's div does,
+ * instead of stopping the program. The 3DS's needs no start (port/runtime/3ds/divide.c). */
+void port_allow_divisions(void);
+
 /* The C library's memory and string functions, under the runtime's own names (see above). */
 void port_copy(void *dst, const void *src, size_t n);
 void port_zero(void *dst, size_t n);

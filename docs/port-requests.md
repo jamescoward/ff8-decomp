@@ -577,11 +577,12 @@ caller reads one. Which callers read one hasn't been checked.
 doesn't trap: it leaves -1, or 1 when the number divided is negative. A native division stops the
 program on x86 and gives 0 on ARM.
 
-The port needs a macro for a division whose divisor can be zero, as `PSX_NULLABLE` is for pointers.
-On the PS1 it would be the plain division.
+The same happens in the field: `func_800A39D8` (particles, `fe_object1_2b.c`), `opHandler_MACCEL`
+(`fe_object7.c`) and `func_800A0EB8` (`fe_object1.c`) divide by zero in six of disc 1's fields.
 
-Until then: `port/config/patches.txt` puts `PORT_DIV` there (`port/include/port_mem.h`), which gives
-what the PS1 gives. Other divisions may need it; the program stops with a signal at one that does.
+Answered in the port: its runtime gives every division the PS1's result, so the C needs no macro
+(`port/runtime/host/divide.c` handles x86's signal, `port/runtime/3ds/divide.c` stands in for libgcc's
+division by zero).
 
 ## R32. Loops that wait for an interrupt
 
