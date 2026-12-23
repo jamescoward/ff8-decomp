@@ -34,6 +34,7 @@ static void func_801A0F3C(void);
 void func_801A1938(u16 *arg0, s32 arg1, s32 arg2);
 void func_801A17B8(s16 arg0);
 static void func_801A19C4(u16 *arg0, s32 arg1);
+void func_801A1AA8(s32 arg0);
 static void func_801A15C0(MATRIX *arg0, MATRIX *arg1);
 static s32 func_801A1604(s32 arg0);
 static void func_801A1638(void);
@@ -181,7 +182,7 @@ void func_801A0EF4(void) {
 
     // The match needs the pointer walk; indexing the array makes gcc load D_801CCF5C only once.
     for (i = 0; i < D_801AE294_COUNT; i++, ptr++) {
-        if (*ptr == D_801CCF5C->unkF0) {
+        if (*ptr == D_801CCF5C->unkF0.word) {
             *ptr = 0;
             break;
         }
@@ -344,7 +345,7 @@ static s32 func_801A1604(s32 arg0) {
 static void func_801A1638(void) {
     s32 value;
 
-    value = D_801CCF64->unk74 - D_801CCF5C->unkF0;
+    value = D_801CCF64->unk74 - D_801CCF5C->unkF0.word;
     if (value & 3) {
         value += 4;
         value &= ~3;
@@ -418,7 +419,22 @@ static void func_801A19C4(u16 *arg0, s32 arg1) {
 
 INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A19E4);
 
-INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A1AA8);
+void func_801A1AA8(s32 arg0) {
+    s32 *ptr; // The match needs the same variable for the D_801CC9F8 entry and the table entry.
+    s32 *table;
+    s32 value;
+
+    value = D_801CCF64->unkA8[arg0];
+    ptr = (s32 *)D_801CC9F8[value];
+    // The match needs the pointer added first; GET_OFFSET swaps the operands.
+    table = (s32 *)((u8 *)ptr + ((D_801CC9F8_Struct *)ptr)->unk8);
+    ptr = &table[arg0];
+    value = *ptr;
+    D_801CCF5C->unkFC.halfPtr = GET_OFFSET(u16, table, value);
+    // The match needs the byte offset added first; indexing unk9C swaps the operands.
+    D_801CCF5C->unkF0.structPtr =
+        GET_OFFSET(D_801CCF64_Struct_Unk9C, D_801CCF64->unk9C, arg0 * sizeof(D_801CCF64_Struct_Unk9C));
+}
 
 INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A1B14);
 
@@ -1593,7 +1609,7 @@ void func_801AAC38(void) {
 }
 
 void func_801AAC40(void) {
-    s32 index = D_801CCF5C->unkF0;
+    s32 index = D_801CCF5C->unkF0.word;
 
     D_801CCF78->unkC[index] = 0;
     D_801CCF78->unk44[index] = 0;
@@ -2050,7 +2066,7 @@ void func_801ADEF0(void) {
 }
 
 void func_801ADF40(void) {
-    D_801CCF5C->unkF0 = D_801CCF78->unkB8[3].word;
+    D_801CCF5C->unkF0.word = D_801CCF78->unkB8[3].word;
     func_801A1638();
     D_801CCF7C++;
 }
