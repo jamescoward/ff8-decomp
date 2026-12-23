@@ -19,6 +19,12 @@
 #include "effect/lib/fill.h"
 #include "effect/effect_133_2EF0.h"
 
+// A matrix whose rotation is copied as words, the last one a halfword.
+typedef struct {
+    /** 0x00 */ s32 words[4];
+    /** 0x10 */ s16 unk10;
+} func_801A306C_rot;
+
 typedef struct {
     /** 0x00 */ func_800B2A84_Node node;
     /** 0x0C */ SVECTOR unkC;
@@ -118,11 +124,10 @@ s32 func_801A306C(func_801A306C_arg0 *arg0) {
     SVECTOR pos;
 
     func_801A2EF0(&arg0->unkC, &pos);
-    // The rotation is copied as words, the last one a halfword.
-    ((s32 *)req.unk0.m)[0] = ((s32 *)D_800F02C8.m)[0];
-    ((s32 *)req.unk0.m)[1] = ((s32 *)D_800F02C8.m)[1];
-    ((s32 *)req.unk0.m)[2] = ((s32 *)D_800F02C8.m)[2];
-    ((s32 *)req.unk0.m)[3] = ((s32 *)D_800F02C8.m)[3];
+    ((func_801A306C_rot *)&req.unk0)->words[0] = ((func_801A306C_rot *)&D_800F02C8)->words[0];
+    ((func_801A306C_rot *)&req.unk0)->words[1] = ((func_801A306C_rot *)&D_800F02C8)->words[1];
+    ((func_801A306C_rot *)&req.unk0)->words[2] = ((func_801A306C_rot *)&D_800F02C8)->words[2];
+    ((func_801A306C_rot *)&req.unk0)->words[3] = ((func_801A306C_rot *)&D_800F02C8)->words[3];
     req.unk0.m[2][2] = D_800F02C8.m[2][2];
     gte_SetRotMatrix(&req.unk0);
     gte_ldv0(&pos);

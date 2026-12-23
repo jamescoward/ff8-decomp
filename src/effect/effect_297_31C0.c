@@ -16,6 +16,12 @@
 #include "battle/bc_object12b.h"
 #include "effect/effect_297_31C0.h"
 
+// A matrix whose rotation is copied as words, the last one a halfword.
+typedef struct {
+    /** 0x00 */ s32 words[4];
+    /** 0x10 */ s16 unk10;
+} func_801A3290_rot;
+
 typedef struct {
     /** 0x00 */ func_800B2A84_Node node;
     /** 0x0C */ s16 unkC;
@@ -81,11 +87,10 @@ void func_801A31C0(BattleEffectSlot *arg0) {
 }
 
 void func_801A3290(MATRIX *arg0) {
-    // The rotation is copied as words, the last one a halfword.
-    ((s32 *)arg0->m)[0] = ((s32 *)D_800F02C8.m)[0];
-    ((s32 *)arg0->m)[1] = ((s32 *)D_800F02C8.m)[1];
-    ((s32 *)arg0->m)[2] = ((s32 *)D_800F02C8.m)[2];
-    ((s32 *)arg0->m)[3] = ((s32 *)D_800F02C8.m)[3];
+    ((func_801A3290_rot *)arg0)->words[0] = ((func_801A3290_rot *)&D_800F02C8)->words[0];
+    ((func_801A3290_rot *)arg0)->words[1] = ((func_801A3290_rot *)&D_800F02C8)->words[1];
+    ((func_801A3290_rot *)arg0)->words[2] = ((func_801A3290_rot *)&D_800F02C8)->words[2];
+    ((func_801A3290_rot *)arg0)->words[3] = ((func_801A3290_rot *)&D_800F02C8)->words[3];
     arg0->m[2][2] = D_800F02C8.m[2][2];
     ApplyMatrixLV(&D_800F02C8, (VECTOR *)arg0->t, (VECTOR *)arg0->t);
     arg0->t[0] += D_800F02C8.t[0];
