@@ -113,7 +113,7 @@ void func_801A2218(EffectEntity *entity);
 
 void func_801A25E8(EffectEntity *entity);
 
-void func_801A28A4(EffectEntity *entity);
+static void func_801A28A4(EffectEntity *entity);
 
 static void func_801A1EBC(SVECTOR *arg0) {
     SVECTOR unused; // the original's stack frame has room for it
@@ -307,7 +307,14 @@ static s32 func_801A2524(EffectEntity *entity) {
 
 INCLUDE_ASM("asm/ovl/effect_016/nonmatchings/effect_016_1EBC", func_801A25E8);
 
-INCLUDE_ASM("asm/ovl/effect_016/nonmatchings/effect_016_1EBC", func_801A28A4);
+static void func_801A28A4(EffectEntity *entity) {
+    entity->unk038.vx--;
+    if (entity->unk038.vx <= 0) {
+        entity->unk038.vx = 0;
+        func_801A25E8(entity);
+        entity->pc++;
+    }
+}
 
 static void func_801A28FC(EffectEntity *entity) {
     func_801A25E8(entity);
