@@ -52,6 +52,9 @@
 #define FUNC_801A7EE4_VALUE_363 363
 #define FUNC_801A7EE4_VALUE_FF 0xFF
 #define FUNC_801A8988_MASK_3FFF 0x3FFF
+#define FUNC_801A8D5C_COUNT 6
+#define FUNC_801A8D5C_MASK_F 0xF
+#define FUNC_801A8D5C_OFFSET 10
 #define FUNC_801A9AA8_VALUE_61 0x61
 #define FUNC_801A9BA4_OUTER_COUNT 2
 #define FUNC_801A9BA4_INNER_COUNT 3
@@ -169,6 +172,12 @@ typedef union {
     s16 *ptr;
     s32 word;
 } func_801AD6BC_value;
+
+// The match needs one local for both the table entry and the script pointer.
+typedef union {
+    D_801AE660_Struct *entry;
+    s16 *ptr;
+} func_801A8D5C_src;
 
 void func_800B8FE4(s32 arg0); // bc_object10.h declares battle's own func_801A0000, which clashes with this file's
 void func_800B9048(s32 a0); // bc_object10.h clashes here in the same way
@@ -3867,7 +3876,176 @@ void func_801A8CDC(void) {
     D_801CCF7C++;
 }
 
-INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A8D5C);
+void func_801A8D5C(void) {
+    s16 flags = D_801CCF60->unk4A;
+    // The match needs the first table entry's index subtracted from the pointer, not from the index.
+    u8 *ptr = &D_801AE650[flags & D_801CCF60_STRUCT_UNK4A_MASK_1FF];
+    // The match needs one local for the table byte, the byte offsets, the mode and the script values.
+    s32 value = ptr[-FUNC_801A8D5C_OFFSET];
+    func_801A8D5C_src src;
+    u8 *dst;
+    s32 shift;
+    s32 size;
+    s32 limit;
+    s32 next;
+    s32 i;
+
+    D_801CCF5C->unkD0.words[5] = value;
+    value = (value & FUNC_801A8D5C_MASK_F) * sizeof(D_801AE660_Struct);
+    src.entry = GET_OFFSET(D_801AE660_Struct, D_801AE660, value);
+    value = src.entry->unk0;
+    shift = src.entry->unk1;
+    size = src.entry->unk2;
+    D_801CCF5C->unkD0.words[4] = src.entry->unk3;
+    dst = (u8 *)D_801CCF78 + value;
+    src.ptr = &D_801CCF7C[1];
+    limit = size * FUNC_801A8D5C_COUNT;
+    value = D_801CCF5C->unkD0.words[5] >> 4;
+    // The match needs the gotos: a switch compiles to a jump table, and an if/else chain to another block order.
+    if (value == 0) {
+        goto type_0;
+    }
+    if (value == 1) {
+        goto type_1;
+    }
+    if (value == 2) {
+        goto type_2;
+    }
+    if (value == 3) {
+        goto type_3;
+    }
+    if (value == 4) {
+        goto type_4;
+    }
+    if (value == 5) {
+        goto type_5;
+    }
+
+type_0:
+    for (i = 0; i < limit; i += size) {
+        if (flags < 0) {
+            value = *src.ptr;
+            if (value != D_801CCF7C_VALUE_7654) {
+                if (size != sizeof(s16)) {
+                    *(s32 *)&dst[i] = value << shift;
+                } else {
+                    *(s16 *)&dst[i] = value >> shift;
+                }
+            }
+            src.ptr++;
+        }
+        flags <<= 1;
+    }
+    goto done;
+
+type_1:
+    if (size == sizeof(s16)) {
+        value = *src.ptr >> shift;
+    } else {
+        value = *src.ptr << shift;
+    }
+    for (i = 0; i < limit; i += size) {
+        if (flags < 0) {
+            if (size != sizeof(s16)) {
+                *(s32 *)&dst[i] = value;
+            } else {
+                *(s16 *)&dst[i] = value;
+            }
+        }
+        flags <<= 1;
+    }
+    src.ptr++;
+    goto done;
+
+type_2:
+    for (i = 0; i < limit; i += size) {
+        if (flags < 0) {
+            value = *src.ptr;
+            if (value != D_801CCF7C_VALUE_7654) {
+                // The match needs the shift written out in both branches.
+                if (size != sizeof(s16)) {
+                    *(s32 *)&dst[i] += value << shift;
+                } else {
+                    *(s16 *)&dst[i] += value << shift;
+                }
+            }
+            src.ptr++;
+        }
+        flags <<= 1;
+    }
+    goto done;
+
+type_3:
+    for (i = 0; i < limit; i += size) {
+        if (flags < 0) {
+            value = *src.ptr;
+            if (value != 0) {
+                value = func_801A1674(value);
+                // The match needs the shift written out in both branches.
+                if (size != sizeof(s16)) {
+                    *(s32 *)&dst[i] += value << shift;
+                } else {
+                    *(s16 *)&dst[i] += value << shift;
+                }
+            }
+            src.ptr++;
+        }
+        flags <<= 1;
+    }
+    goto done;
+
+type_4:
+    value = func_801A1674(*src.ptr);
+    if (size == sizeof(s16)) {
+        value >>= shift;
+    } else {
+        value <<= shift;
+    }
+    for (i = 0; i < limit; i += size) {
+        if (flags < 0) {
+            if (size != sizeof(s16)) {
+                *(s32 *)&dst[i] += value;
+            } else {
+                *(s16 *)&dst[i] += value;
+            }
+        }
+        flags <<= 1;
+    }
+    src.ptr++;
+    goto done;
+
+type_5:
+    for (i = 0; i < limit; i += size) {
+        if (flags < 0) {
+            value = src.ptr[0];
+            func_801A1674(value);
+            next = src.ptr[1];
+            if (next < 0) {
+                value = ~value + 1; // -value compiles to negu, not the original's nor and addiu
+            }
+            value += func_801A1674(next);
+            // The match needs the shift written out in both branches.
+            if (size != sizeof(s16)) {
+                *(s32 *)&dst[i] += value << shift;
+            } else {
+                *(s16 *)&dst[i] += value << shift;
+            }
+            src.ptr += 2;
+        }
+        flags <<= 1;
+    }
+
+done:
+    D_801CCF7C = src.ptr;
+    value = D_801CCF5C->unkD0.words[4];
+    if (value == 1) {
+        D_801AE2F0[D_801CCF78->unk18.bytes[0]]();
+        func_801A3410();
+    }
+    if (value == 2) {
+        func_801AA698();
+    }
+}
 
 void func_801A91B0(void) {
     SVECTOR *pos = &D_801CCF6C->unk60[D_801CCF78->unk18.bytes[3]]->pos;
