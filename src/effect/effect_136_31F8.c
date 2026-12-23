@@ -139,7 +139,6 @@ void func_801A3364(s32 *arg0, s32 arg1);
 s32 func_801A3408(func_801A3408_arg0 *arg0);
 s32 func_801A3650(func_801A3650_arg0 *arg0);
 void *func_801A3BD0(BattleEffectPrim *arg0, u32 *arg1, s32 arg2, void *arg3);
-void *func_801A3EFC(BattleEffectPrim *arg0, u32 *arg1, s32 arg2, void *arg3);
 void *func_801A3FB4(func_801A4480_arg0 *arg0, u32 *arg1, s32 arg2, void *arg3);
 void *func_801A4480(func_801A4480_arg0 *arg0, u32 *arg1, s32 arg2, void *arg3);
 s32 func_801A45AC(func_801A45AC_arg0 *arg0);
