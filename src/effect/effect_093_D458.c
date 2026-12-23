@@ -9,6 +9,16 @@
 #include "effect/lib/drawscript.h"
 #include "effect/lib/entity.h"
 
+void func_801AEEA0(EffectEntity *entity);
+
+static void func_801AEE44(EffectEntity *entity);
+
+void func_801AEE18(EffectEntity *entity);
+
+static void func_801AEDBC(EffectEntity *entity);
+
+void func_801AED5C(EffectEntity *entity);
+
 #define EFFECT_TINT_STEP 0x100
 
 void func_801ADA50(EffectEntity *entity);
@@ -170,10 +180,24 @@ static void func_801AEE44(EffectEntity *entity) {
     }
 }
 
-void func_801AEEA0(void) {
+void func_801AEEA0(EffectEntity *entity) {
 }
 
-INCLUDE_ASM("asm/ovl/effect_093/nonmatchings/effect_093_D458", func_801AEEA8);
+static s32 func_801AEEA8(EffectEntity *entity) {
+    EffectHandler handlers[5] = { func_801AED5C, func_801AEDBC, func_801AEE18,
+                                  func_801AEE44, func_801AEEA0 };
+
+    handlers[entity->pc](entity);
+    entity->unk024++;
+    if (entity->flags & EFFECT_FLAG_STOP) {
+        if (entity->wait != 0) {
+            return 0;
+        }
+        effectReleaseWait(entity);
+        return 2;
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/ovl/effect_093/nonmatchings/effect_093_D458", func_801AEF58);
 
