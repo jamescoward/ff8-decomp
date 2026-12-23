@@ -1525,6 +1525,16 @@
   "status": "matched",
   "updated": "2026-12-23"
  },
+ "asm/ovl/effect_243/nonmatchings/effect_243/func_801A85B8": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Handles one command of the script at D_801CCF7C, picking the action from the top four bits of D_801CCF60->unk4A: 3 calls func_800D056C(0), 2 and 1 pass the script's next halfword to func_800B8FE4 and func_800B9048, and any other value stores the next halfword plus one and the halfword after it into bytes 0x0B and 0x09 of the record at D_801CCF64->unkC0. It then moves the script pointer past the one, two or three halfwords used; no direct caller turned up in the C or asm."
+  ],
+  "status": "matched",
+  "updated": "2026-12-23"
+ },
  "asm/ovl/effect_243/nonmatchings/effect_243/func_801A86C8": {
   "attempts": 1,
   "best_diff": 0,
