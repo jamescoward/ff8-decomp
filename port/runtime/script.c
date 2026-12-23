@@ -35,6 +35,7 @@ static unsigned int vblanks, last_vblank;
 static uint32_t random_state;
 static unsigned int random_until;
 static int no_wait;
+static int player; /* someone holds the pad: a fixture leaves it alone once it has started */
 
 /* The frames to write, in vblank order. */
 #define MAX_FRAMES 64
@@ -113,9 +114,13 @@ static void script_pad(void) {
     }
     if (pad_step != 0) {
         hold_pad(pad_steps[pad_step - 1].buttons);
-    } else if (port_scenario.kind != PORT_SCENARIO_NONE) {
+    } else if (port_scenario.kind != PORT_SCENARIO_NONE && !player) {
         hold_pad(port_scenario_pad());
     }
+}
+
+void port_script_player(void) {
+    player = 1;
 }
 
 int port_script_active(void) {

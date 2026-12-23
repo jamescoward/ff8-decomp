@@ -44,9 +44,23 @@ int ctr_heap_reserved(uintptr_t base, size_t size);
 /* The New 3DS family: 804 MHz, the L2 cache and core 2. */
 int ctr_is_new3ds(void);
 
+/* The directions the Circle Pad points in, as libetc's PADL* bits. */
+unsigned int ctr_circle_pad(void);
+
 /* After a fatal stop: keep the log on the bottom screen until START is pressed or the system asks the
  * program to close. */
 void ctr_wait_for_start(void);
+
+/* Flush all of the GPU's memory from the CPU's cache for each picture (perf.c), and not only what PSY-Z knows
+ * it has changed: slower, to see whether a wrong picture on a console comes from that. */
+extern int ctr_flush_all;
+
+/* The start menu (menu.c), when the data folder has tests/: returns 1 once something is chosen, with its log's
+ * path and its fixture's ("" for the game itself), and 0 without that folder. */
+typedef struct {
+    char log[64], scenario[64];
+} CtrStart;
+int ctr_menu(CtrStart *start);
 
 /* The hardware harness (agent.c). With a file at `config`, wait for the PC it names to send a run;
  * returns 1 once agent/scenario.txt and agent/run.txt are there, those that were sent, and 0 without

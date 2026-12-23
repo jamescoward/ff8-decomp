@@ -264,6 +264,8 @@ build/port/3ds/gen/linkinfo.json build/port/3ds/psxrel.bin build/port/3ds/relocs
 `psxrel.bin` is refused, since the two links differ. PSY-Z keeps the memory cards there (`bu00/`,
 `bu10/`), and the program writes `ff8.log` at each start. Sound needs the DSP's firmware in
 `sdmc:/3ds/dspfirm.cdc`, which the DSP1 homebrew dumps from the console; without it the game runs silent.
+With a `tests` folder of fixtures there, and none of the files below, a menu on the bottom screen asks what to
+start, and each start's log goes to `logs/` instead. The Circle Pad counts as the d-pad.
 A fixture copied there as `scenario.txt` starts the program in it, as `--scenario` does on the host,
 and a `run.txt` with `--pad`, `--frame`, `--frames`, `--wav` and `--continue-missing`, one on each line,
 does what they do there (`port/runtime/script.c`). The buttons are the PS1 pad's by position
@@ -334,6 +336,54 @@ Tried in Azahar only, with both ends on one machine: runs, a fatal stop, a crash
 work. Starting itself again needs Luma3DS's loader, which Azahar doesn't have, so that part and everything
 else about real hardware is untested. The emulator's `azahar.py` stops at the last frame, before the agent
 has sent anything: leave `agent.txt` out of its data folder.
+
+### A first test on a console
+
+`python3 port/tools/console_kit.py`, after `make -j8 port-3ds`, packs the program, its `psxrel.bin` and a few
+fixtures into `build/port/kit/ff8-console-kit.zip`. The zip is made from your disc, so it is for your own console
+only; the disc itself isn't in it. What follows needs a New 3DS or New 2DS (XL) with Luma3DS and the Homebrew
+Launcher, its SD card and a card reader, and no PC on the network.
+
+Copy, with the console off:
+
+1. The zip's `3ds` folder to the top of the SD card, into the `3ds` folder there. The program is then
+   `3ds/ff8/ff8.3dsx`.
+2. Disc 1 into `3ds/ff8`: the `.bin` with its `.cue`, the `.bin` alone, or an `.iso`.
+3. For sound, the console's own DSP firmware as `3ds/dspfirm.cdc`, if it isn't there: Luma3DS makes it
+   (L, Down and Select together, Miscellaneous options, Dump DSP firmware), and so does the DSP1 homebrew. The
+   start menu says when it is missing. The game runs without it, silent.
+
+Start ff8 from the Homebrew Launcher. The bottom screen asks what to start: Up, Down and A. Each start boots the
+game for some 10 seconds first. HOME, then closing the program, ends it; then start the next. In this order, 30
+seconds or more each:
+
+| Start | What to do and look for | Pictures a second |
+|---|---|---|
+| 1 A field | Walk with the Circle Pad or the d-pad. B (the PS1's Cross) talks, A (Circle) opens the menu. Is the picture whole, and the music clean? | 30 |
+| 2 A busy field | Only look: many people at once. | 30 |
+| 3 The world map | Walk until a battle starts: the change to it is the hardest thing for the picture. | 30 |
+| 4 A battle | Attack with B until it is won. It then goes to the world map, out at sea, where nothing more happens. | 12 to 15 |
+| 5 The opening movie | Does the sound stay with the picture, and does either stutter? | 15 |
+| The game | Press B once for the title menu, then Up for NEW GAME and B, and play as far as it goes. | |
+
+The foot of the bottom screen has the pictures shown in the last second, and how long the console was busy for each.
+Much of the game has no C yet: when it needs some, it stops, and the bottom screen names the function. That is
+expected; press START and go on with the next test.
+
+If the picture is garbage or stands still, start the same test again after pressing X in the menu ("careful
+drawing"), and say whether that helped.
+
+Then send back:
+
+- the whole `3ds/ff8/logs` folder: each start writes a file of its own there, with `perf` lines every 5
+  seconds;
+- a photo of both screens for anything that looks wrong;
+- after a crash, a photo of the bottom screen before pressing START, and of Luma3DS's own screen if it
+  shows one, with the newest files in `luma/dumps/arm11`, if there are any. When the console no longer answers,
+  hold the power button: the log has everything up to a moment before.
+
+`python3 port/tools/console_kit.py --lookup LOG` names the functions at a crash's addresses. It needs the ELF of
+that very build, which the first command keeps beside the zip.
 
 ### Movies
 
