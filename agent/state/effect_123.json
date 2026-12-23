@@ -1,4 +1,14 @@
 {
+ "asm/ovl/effect_123/nonmatchings/effect_123_024C/func_801A024C": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Builds a matrix in arg1 from arg0. It normalises arg0's second column, makes a perpendicular first column from it with a zero third component, gets the third column as the normalised cross product of those two, and copies the translation unchanged. func_801A157C calls it with the battle matrix D_800F02C8 as arg0 and D_801AABC0 as arg1."
+  ],
+  "status": "matched",
+  "updated": "2026-12-23"
+ },
  "asm/ovl/effect_123/nonmatchings/effect_123_024C/func_801A0370": {
   "attempts": 2,
   "best_diff": 0,
