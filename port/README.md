@@ -142,6 +142,7 @@ and PSY-Z's SDL: `git -C port/psyz submodule update --init external/SDL`. Everyt
   presses the buttons. A route `-` is read from standard input, to play on from there by hand.
   `port/scenarios/firecavern.route` after it goes on to the Fire Cavern, beats Ifrit, comes back out and saves. It
   can also start from a save on the world map: `--card DIR port/scenarios/load.route port/scenarios/firecavern.route`.
+  `exam.route` and `dollet.route` follow, to the comm tower at Dollet (`docs/port-plan.md`, Phase E item 5).
   `--azahar` plays the 3DS program in the emulator instead (`port/tools/setup_3ds.sh` installs it), at about a
   third of the console's speed on four cores. The program connects to the tool because its data folder has a
   `remote.txt` with the tool's address. That would work on a console too, but nobody has tried it.

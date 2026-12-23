@@ -1,0 +1,138 @@
+# From the world map outside the Fire Cavern to the landing at Dollet. It goes on from where firecavern.route
+# ends: play.py ... newgame.route firecavern.route exam.route
+go 28000 28500
+go 24600 28300
+go 24576 31000
+field 159
+wait 200
+# Quistis explains the GF menu, and sends Squall to change.
+cross 0
+wait 100
+talk 60
+mode script-menu
+talk 400
+mode field
+wait 60
+talk 15
+wait 300
+exit 160
+wait 100
+exit 161
+wait 100
+exit 162
+wait 100
+exit 163
+wait 100
+exit 165
+wait 100
+exit 170
+wait 100
+exit 174
+wait 100
+# The dormitory: Squall's uniform hangs in his room.
+cross 3
+field 228
+wait 100
+cross 1
+field 237
+wait 100
+exit 240
+wait 100
+cross 0
+wait 60
+tap cross
+wait 60
+tap down
+wait 20
+tap cross
+wait 200
+frame uniform
+exit 237
+wait 100
+# A save at the save point there, whose sign comes first.
+walk -171 283
+wait 60
+talk 1
+wait 60
+tap circle
+wait 150
+tap up
+wait 20
+tap cross
+wait 200
+tap cross
+wait 200
+tap down
+wait 20
+tap cross
+wait 250
+frame saved-dormitory
+tap triangle
+wait 60
+tap triangle
+wait 60
+tap triangle
+mode field
+wait 100
+# On the way to the lobby the scene there starts by itself: Zell, the squads, Seifer, and Cid close up.
+cross 0
+field 228
+wait 100
+walk 1500 -300
+walk 0 -300
+cross 0
+field 175
+wait 200
+talk 200
+mode script-menu
+talk 400
+mode field
+talk 200
+field 178
+talk 200
+field 175
+talk 40
+cross 1
+# The car park, the drive as far as the player takes the wheel, and Balamb.
+field 220
+talk 200
+field 159
+talk 200
+field 262
+talk 400
+mode world
+wait 100
+tap cross
+wait 100
+drive 22000 26000
+drive 19500 26000
+drive 17000 26000
+drive 13800 26900
+drive 10500 26700
+field 120
+wait 200
+talk 60
+wait 100
+frame harbour
+# The ship: the briefing, "Do nothing" when Squall can talk to the others, and out on deck.
+cross 1
+wait 100
+to 2
+wait 100
+cross 1
+mode world
+field 260 1500
+wait 100
+talk 120
+field 261 1500
+talk 200
+field 260 1500
+choose 3 30
+cross 0
+# The landing movie, and the beach at Dollet.
+field 339
+wait 1500
+talk 60
+wait 100
+where
+frame dollet
