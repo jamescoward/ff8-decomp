@@ -15,6 +15,8 @@ static void func_80194900(BattleEffectSlot *arg0, s16 arg1);
 
 static void func_80194930(BattleEffectSlot *arg0);
 
+static void func_80194D10(s32 arg0, s32 arg1, MATRIX *arg2);
+
 static void func_80194D74(s32 arg0);
 
 static void func_801969AC(void);
@@ -107,7 +109,14 @@ INCLUDE_ASM("asm/ovl/effect_116/nonmatchings/effect_116_30F0", func_80194B64);
 
 INCLUDE_ASM("asm/ovl/effect_116/nonmatchings/effect_116_30F0", func_80194C58);
 
-INCLUDE_ASM("asm/ovl/effect_116/nonmatchings/effect_116_30F0", func_80194D10);
+static void func_80194D10(s32 arg0, s32 arg1, MATRIX *arg2) {
+    MATRIX rx;
+    MATRIX ry;
+
+    effectMatrixSetRotX(arg0, &rx);
+    effectMatrixSetRotY(arg1, &ry);
+    MulMatrix0(&ry, &rx, arg2);
+}
 
 static void func_80194D74(s32 arg0) {
     s32 i;
