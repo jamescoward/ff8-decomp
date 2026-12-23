@@ -209,6 +209,7 @@ KEYWORDS = set("""auto break case char const continue default do double else enu
 float for goto if int long register return short signed sizeof static struct switch
 typedef union unsigned void volatile while NULL""".split())
 DECL_RES = [
+    re.compile(r"^struct\s+(\w+)\s*\{", re.M),
     re.compile(r"#\s*define\s+(\w+)"),
     re.compile(r"\}\s*(\w+)\s*;"),
     re.compile(r"typedef\s+[^;{]*?\b(\w+)\s*;"),
@@ -443,7 +444,9 @@ def find_typedef(name, texts):
 
 def type_words(text):
     """Identifiers a declaration uses as types: the ones another name follows."""
-    words = set(re.findall(r"\b([A-Za-z_]\w*)\b\s*\**\s*(?=[A-Za-z_])", strip_comments(text))) - KEYWORDS
+    # A pointer to a struct named by its tag needs no declaration.
+    text = re.sub(r"\b(?:struct|union)\s+\w+\s*\*", "void *", strip_comments(text))
+    words = set(re.findall(r"\b([A-Za-z_]\w*)\b\s*\**\s*(?=[A-Za-z_])", text)) - KEYWORDS
     return words - set(re.findall(r"\}\s*(\w+)\s*;", text))
 
 
@@ -1119,7 +1122,10 @@ def add_decl(d, user):
     if d["text"] is not None and d["path"].endswith(".c"):
         with open(d["path"]) as f:
             text = f.read()
-        if not declared_in(d["name"], text):
+        # An extern that uses a define (an array's size) doesn't declare it.
+        there = re.search(r"^#\s*define\s+%s\b" % re.escape(d["name"]), text, re.M) if d.get("define") \
+            else declared_in(d["name"], text)
+        if not there:
             lines = text.split("\n")
             last = max(i for i, l in enumerate(lines) if l.startswith("#include"))
             lines[last + 1:last + 1] = ["", d["text"]]
