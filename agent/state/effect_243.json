@@ -485,6 +485,16 @@
   "status": "matched",
   "updated": "2026-12-23"
  },
+ "asm/ovl/effect_243/nonmatchings/effect_243/func_801A1C64": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "It reads 16-bit colours from the buffer at unkF0, adds a separate amount to each of the three 5-bit parts, clamps each part between 0 and its maximum, keeps the top bit, and writes the result to the buffer at unkF8. It then passes the result buffer to func_801A19C4 when the count at unkF4 is 256, or to func_801A1938 with that count otherwise. The amounts are capped at 31 but can be negative; its only caller, func_801AB698, takes them from three halfwords at 0x8C of a D_801CCF78_Struct."
+  ],
+  "status": "matched",
+  "updated": "2026-12-23"
+ },
  "asm/ovl/effect_243/nonmatchings/effect_243/func_801A1DC4": {
   "attempts": 1,
   "best_diff": 0,
