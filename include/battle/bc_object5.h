@@ -2,7 +2,8 @@
 #define BC_OBJECT5_H
 
 
-u16 func_800AA034(s32, s32, s32, s32, s32);
+// No parameter list, because func_800AB9B4 passes four arguments and the other callers five.
+u16 func_800AA034();
 
 s32 func_800AA368(s32);
 
@@ -70,7 +71,7 @@ void func_800AB11C(s16);
 
 void func_800AB1AC(s32);
 
-void func_800AB208(u16);
+void func_800AB208(s32);
 
 s32 func_800AB24C(void);
 
