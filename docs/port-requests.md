@@ -510,7 +510,7 @@ can't move a static, since the compiler reaches it through its section.
 Each battle stage (`battle/stage/a0stg000.x` to `a0stg162.x`) is an overlay that loads at
 `0x8013E000`, with code at its start and its model and textures after that. The battle calls it
 at `func_8013E000` (R3, R24): with 0 and 1 while it loads, 2 to get the stage's object, and 3
-from `bc_object12.c`. No stage is in `config/ff8.yaml`, so none has C, and the port stops there:
+from `bc_object12.c`. No stage was in `config/ff8.yaml`, so none had C, and the port stops there:
 `port/scenarios/battle.txt`, which uses stage 6, says `the game called func_8013E000, which has
 no C yet`. With `--continue-missing` the battle runs on without a stage and never shows a frame.
 `agent/traces/host_battle.txt` doesn't show it, because `host_trace.py` leaves out a name that is
@@ -520,6 +520,9 @@ The code is small and mostly the same: 1,420 bytes in stage 6, in a handful of f
 addresses masked out, the 163 stages have 15 versions of it, and two versions cover 139 of them.
 
 The port needs the stages split as overlays, with C for their code, stage 6 first.
+
+Answered in part: stage 6 is split as `stage_006`, with an `INCLUDE_ASM` for each of its six
+functions. The port loads it into a slot of its own. The other 162 stages aren't split.
 
 Until then: the battle's RAM can't be compared.
 

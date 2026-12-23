@@ -34,5 +34,11 @@ int ctr_agent_start(const char *config);
 /* The run is over: send its results to the PC and have the program started again when it ends. Returns
  * 0 when there is no agent. */
 int ctr_agent_finish(int status);
+/* Open the sound output, before the SPU starts (audio.c). */
+void ctr_audio_start(void);
+/* The audio thread has mixed one of the sound driver's ticks in that many system ticks. */
+void ctr_audio_mixed(uint64_t ticks);
+/* Stop the audio thread (spu_client.c). */
+void ctr_spu_stop(void);
 
 #endif

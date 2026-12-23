@@ -5,15 +5,15 @@
 
     azahar.py --disc DISC [--build] [--scenario FIXTURE] [--frames N] [--frame VBLANK[:NAME]]...
               [--pad VBLANK:BUTTONS]... [--continue-missing] [--seconds N] [--out DIR]
-              [--data FILE]... [--program build/port/3ds/ff8.3dsx] [--renderer vulkan] [--verbose]
+              [--wav FILE] [--data FILE]... [--program build/port/3ds/ff8.3dsx] [--renderer vulkan] [--verbose]
 
 Needs the 3DS build's tools and the emulator: bash port/tools/setup_3ds.sh.
 
 --build runs make port-3ds first, and psxrel.bin is made again whenever the program's link
 changed (make extract and make split first). The program and its data folder go on an SD card
 under --out (default build/port/azahar): the disc as a link, psxrel.bin, the fixture, and a
-run.txt with --frames, --frame, --pad and --continue-missing, which mean what they do for the
-host program (port/runtime/script.c). --data puts another file in the data folder.
+run.txt with --frames, --frame, --pad, --wav and --continue-missing, which mean what they do for the
+host program (port/runtime/script.c); --wav's file goes to FILE. --data puts another file in the data folder.
 
 For each --frame, --out gets NAME.ppm, the PS1 frame the program read back from the GPU (what the
 host's --frame writes, so the two can be compared), NAME.png, the same, and NAME.window.png, the
@@ -104,17 +104,27 @@ def make_psxrel(program):
 
 
 def run_script(args, folder=""):
-    """The run's options as the program reads them from run.txt, with its frames written to folder."""
+    """The run's options as the program reads them from run.txt, with its frames and sound written to
+    folder."""
     lines = ["--pad " + step for step in args.pad]
     lines += ["--frame %d:%s%s.ppm" % (vblank, folder, name) for vblank, name in args.frame]
     lines += ["--frames %d" % args.frames] + ["--continue-missing"] * args.continue_missing
+    if args.wav:
+        lines.append("--wav %ssound.wav" % folder)
     return "".join(line + "\n" for line in lines)
 
 
 def report_frames(args, folder):
-    """Copy the frames the program wrote from folder to --out, make a PNG of each and describe it.
-    Returns whether they are all there."""
+    """Copy the sound the program wrote from folder to --wav and its frames to --out, make a PNG of each
+    and describe it. Returns whether they are all there."""
     whole = True
+    if args.wav:
+        sound = os.path.join(folder, "sound.wav")
+        if not os.path.exists(sound):
+            print("no sound")
+            whole = False
+        elif os.path.abspath(sound) != os.path.abspath(args.wav):
+            shutil.copy(sound, args.wav)
     for vblank, name in args.frame:
         written = os.path.join(folder, name + ".ppm")
         ppm = read_ppm(written) if os.path.exists(written) else None
@@ -154,6 +164,10 @@ def make_sd_card(args, user):
     link(make_psxrel(args.program), folder, "psxrel.bin")
     for path in args.data:
         shutil.copy(path, folder)
+    # libctru's NDSP wants the DSP's firmware there, and Azahar has a DSP of its own: it never looks inside.
+    os.makedirs(os.path.join(user, "sdmc", "3ds"))
+    with open(os.path.join(user, "sdmc", "3ds", "dspfirm.cdc"), "wb") as f:
+        f.write(bytes(0xC000))
     if args.scenario:
         shutil.copy(args.scenario, os.path.join(folder, "scenario.txt"))
     with open(os.path.join(folder, "run.txt"), "w") as f:
@@ -260,6 +274,7 @@ def add_run_options(ap):
     ap.add_argument("--frames", type=int, default=0)
     ap.add_argument("--frame", type=frame_arg, action="append", default=[])
     ap.add_argument("--pad", action="append", default=[])
+    ap.add_argument("--wav", help="where to put the sound the program made")
     ap.add_argument("--continue-missing", action="store_true")
     ap.add_argument("--program", default=os.path.join(ROOT, "build", "port", "3ds", "ff8.3dsx"))
 

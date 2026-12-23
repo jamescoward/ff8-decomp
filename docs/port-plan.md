@@ -359,8 +359,9 @@ Choose per subsystem between PSY-Z's code and ff9-3ds's, and write down why in e
    register level. Run it on the second core, fed by a ring of register writes
    (`ff9-3ds:port/3ds/spu_client.c`, `ff9-3ds:port/psx/spu_*.c`).
 
-   So far: the host program plays the game's music and sound effects through ff9-3ds's SPU and
-   writes them to a WAV (`--wav`), as close to PCSX-Redux's as `port/README.md` ("Sound") says.
+   So far: the game's music and sound effects play through ff9-3ds's SPU, on the 3DS on the second
+   core, and the host program writes them to a WAV (`--wav`). They are as close to PCSX-Redux's as
+   `port/README.md` ("Sound") says. The time the SPU takes hasn't been measured on a console.
 4. **Movies**: MDEC decoding on a worker thread (`ff9-3ds:port/game/movie.c`). Note that
    `ff9-3ds:port/psx/mdec_decode.c` is GPL-2.0-or-later code from Mednafen.
 

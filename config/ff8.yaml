@@ -105,6 +105,24 @@ binaries:
     - [0x4860C, c, bc_object22]
     - [0x499B4, bin]
   - [0x54C48]
+- name: stage_006
+  sha1: 54f189108216204dd5d1daefbb1b8d968efe8022
+  options:
+    target_path: original/bin/battle/stage/a0stg006.x
+    src_path: src/stage
+    symbol_addrs_path: [config/symbols.main.txt, config/symbols.battle.txt, config/symbols.stage_006.txt]
+    section_order: [.text, .rodata, .data, .bss]
+  segments:
+  - name: stage_006
+    type: code
+    start: 0x0
+    vram: 0x8013E000
+    subsegments:
+    - [0x0, c, stage_006]
+    - [0x58C, rodata, stage_006_58C]
+    - [0x594, data, stage_006_594]
+    - [0x5D8, bin, stage_006]
+  - [0x38074]
 - name: debug
   sha1: 035161ef7e9d3e7122649c3841f193e12c189589
   options:

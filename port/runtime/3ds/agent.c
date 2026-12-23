@@ -241,8 +241,8 @@ static void send_file(const char *path, const char *name) {
     fclose(f);
 }
 
-/* Call visit for each of the frames the run wrote. */
-static void each_frame(void (*visit)(const char *path, const char *name)) {
+/* Call visit for each of the files the run wrote: its frames and its sound. */
+static void each_output(void (*visit)(const char *path, const char *name)) {
     char path[300];
     struct dirent *e;
     DIR *dir = opendir("agent/out");
@@ -258,7 +258,7 @@ static void each_frame(void (*visit)(const char *path, const char *name)) {
     closedir(dir);
 }
 
-static void remove_frame(const char *path, const char *name) {
+static void remove_output(const char *path, const char *name) {
     remove(path);
 }
 
@@ -269,7 +269,7 @@ static void send_results(const char *status) {
     snprintf(line, sizeof line, "DONE status=%s\n", status);
     send_all(line, port_strlen(line));
     send_file("ff8.log", "ff8.log");
-    each_frame(send_file);
+    each_output(send_file);
     send_all("END\n", 4);
     hang_up();
 }
@@ -341,7 +341,7 @@ int ctr_agent_start(const char *config) {
                 }
             } else if (port_strcmp(line, "RUN") == 0) {
                 network_off();
-                each_frame(remove_frame);
+                each_output(remove_output);
                 f = fopen(RUNNING, "w");
                 if (f) {
                     fclose(f);
@@ -364,6 +364,8 @@ int ctr_agent_finish(int status) {
         return 0;
     }
     snprintf(text, sizeof text, "%d", status);
+    ctr_spu_stop();
+    port_wav_close();
     ctr_log_close();
     send_results(text);
     network_off();
