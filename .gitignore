@@ -24,3 +24,7 @@ expected/
 
 CLAUDE.md
 /emu/
+
+# Caches CI keeps in the working folder
+/.apt/
+/.ccache/

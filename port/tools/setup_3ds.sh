@@ -16,10 +16,7 @@ AZAHAR_SHA256=da8c528b4af8a992a32e9dc1f388ba9a796b2d7fc481c53bd39533e049e099d1
 
 SUDO=""
 if [ "$(id -u)" != "0" ]; then SUDO="sudo"; fi
-$SUDO apt-get update -qq
-$SUDO apt-get install -y -qq cmake curl python3-yaml xvfb openbox libopengl0 libegl1 libgl1 libglx-mesa0 \
-    libgl1-mesa-dri mesa-vulkan-drivers libvulkan1 libxkbcommon-x11-0 libxcb-cursor0 libgomp1 \
-    libasound2-dev libjack-jackd2-0 libusb-1.0-0 >/dev/null
+bash tools/ci_apt.sh azahar >/dev/null
 
 if [ ! -x /opt/devkitpro/devkitARM/bin/arm-none-eabi-gcc ]; then
     layers=$(mktemp -d)
