@@ -8,6 +8,10 @@
 #include "effect/lib/func_801A0370.h"
 #include "effect/effect_116_30F0.h"
 
+extern s32 D_801B182C;
+
+static s32 func_80197788(void);
+
 void func_801930F0(MATRIX *arg0, MATRIX *arg1) {
     VECTOR side;
     VECTOR up;
@@ -124,7 +128,11 @@ INCLUDE_ASM("asm/ovl/effect_116/nonmatchings/effect_116_30F0", func_801974D8);
 
 INCLUDE_ASM("asm/ovl/effect_116/nonmatchings/effect_116_30F0", func_801976D4);
 
-INCLUDE_ASM("asm/ovl/effect_116/nonmatchings/effect_116_30F0", func_80197788);
+static s32 func_80197788(void) {
+    // written as * 125, the compiler picks other shifts and adds
+    D_801B182C = (D_801B182C * 128 - D_801B182C - D_801B182C - D_801B182C + 14) & 0x7FFF;
+    return D_801B182C;
+}
 
 INCLUDE_ASM("asm/ovl/effect_116/nonmatchings/effect_116_30F0", func_801977B4);
 
