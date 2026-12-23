@@ -238,7 +238,7 @@ static s32 func_801A2194(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 RECT *func_801A18C4(void);
 static s32 func_801A18F0(RECT *arg0, u16 *arg1);
 void func_801A0FB4(s32 arg0);
-void func_801A1030(s32 arg0);
+static void func_801A1030(s32 arg0);
 void func_801A114C(s32 arg0);
 D_801CCF78_Struct *func_801A11DC(s32 arg0);
 static D_801CD108_Struct *func_801A1324(void);
@@ -691,7 +691,55 @@ void func_801A0FB4(s32 arg0) {
     entry->unk94.pad = D_801CCF6C->unk1C;
 }
 
-INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A1030);
+static void func_801A1030(s32 arg0) {
+    s32 i;
+    s32 j;
+    s32 value; // The match needs this reused for the D_801CD908 entry; with a separate local, the registers differ.
+    s32 current; // The match needs this reused for unk12; with a separate local, the registers differ.
+    u8 next;
+    u8 *list;
+    s16 *entry;
+
+    i = 0;
+    value = arg0 & 0x7F;
+    list = D_801CCF88;
+    while (1) {
+        current = list[i] & 0x7F;
+        if (current == value) {
+            break;
+        }
+        i++;
+    }
+    // The match needs goto here; in a while loop, gcc loads 0xFF only once, before the loop.
+shift:
+    j = i + 1;
+    next = list[j];
+    if (next != D_801CCF88_VALUE_FF) {
+        list[i] = next;
+        i = j;
+        goto shift;
+    }
+    list[i] = D_801CCF88_VALUE_FF;
+    /**
+     * The match needs i to count bytes; with an element index, gcc walks a pointer or shifts the index on each pass.
+     * A separate local for the byte count changes the registers.
+     * It also needs goto; in a for loop, gcc moves the code that clears the entry in front of the loop.
+     */
+    list = (u8 *)D_801CD908;
+    i = 0;
+    current = D_801CCF64->unk90[arg0 & 0x7F].unk12;
+find:
+    entry = (s16 *)&list[i];
+    value = *entry;
+    if (current == value) {
+        *entry = 0;
+        return;
+    }
+    i += sizeof(D_801CD908[0]);
+    if (i < (s32)sizeof(D_801CD908)) {
+        goto find;
+    }
+}
 
 void func_801A10EC(s32 arg0) {
     s32 i;
