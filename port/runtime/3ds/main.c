@@ -41,8 +41,9 @@
 #define PSYZ_ALLOC_LO 0x8000
 #define PSYZ_ALLOC_HI 0x10000
 
-/* The application heap holds nothing below psx_ram, so the scratchpad is a plain array. */
-unsigned char psx_scratchpad[PSX_SCRATCHPAD_SIZE] __attribute__((aligned(16)));
+/* The application heap holds nothing below psx_ram, so the scratchpad is a plain array. It starts at a multiple of
+ * its size, as on the PS1: the field's exits and lines make addresses in it with | 0x10 and | 0x20. */
+unsigned char psx_scratchpad[PSX_SCRATCHPAD_SIZE] __attribute__((aligned(PSX_SCRATCHPAD_SIZE)));
 
 /* Where main's copy of libspu keeps its reverb presets (see host/main.c). */
 #define SPU_REV_STARTADDR 0x80056B0C
