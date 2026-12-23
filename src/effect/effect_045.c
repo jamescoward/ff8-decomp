@@ -81,7 +81,19 @@ void func_801A0404(void) {
     }
 }
 
-INCLUDE_ASM("asm/ovl/effect_045/nonmatchings/effect_045", func_801A0460);
+void func_801A0460(void) {
+    // The match needs this pointer: using D_800EF2D0[i] directly loads the two globals in the other order.
+    BattleEffectSlot *slots = D_800EF2D0;
+    D_801A7B80_Struct *state = D_801A7B80;
+    s32 i;
+
+    for (i = PARTY_SLOT_COUNT; i < D_800EF2D0_COUNT; i++) {
+        if (slots[i].flags & BATTLE_SLOT_FLAG_UNK02) {
+            state->unk20[i] = slots[i].flags;
+            slots[i].flags |= BATTLE_SLOT_FLAG_UNK04;
+        }
+    }
+}
 
 void func_801A04C8(void) {
     // The match needs this pointer: using D_800EF2D0[i] directly loads the two globals in the other order.
