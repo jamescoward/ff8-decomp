@@ -5,7 +5,10 @@
 #include "common.h"
 #include "battle.h"
 #include "effect.h"
+#include "psxsdk/libc.h"
 #include "effect/lib/fill.h"
+#include "effect/lib/pose.h"
+#include "effect/effect_273_024C.h"
 #include "effect/effect_273_0F9C.h"
 
 typedef struct {
@@ -23,17 +26,35 @@ typedef struct {
     /** 0x10 */ SVECTOR unk10;
 } func_801A0F9C_arg0;
 
+typedef struct {
+    /** 0x00 */ func_800B2A84_Node node;
+    /** 0x0C */ s16 unkC;
+    /** 0x0E */ s16 unkE;
+    /** 0x10 */ BattleEffectSlot *unk10;
+    /** 0x14 */ SVECTOR unk14;
+    /** 0x1C */ s32 unk1C[189];
+} func_801A1074_arg0;
+
+typedef struct {
+    /** 0x0000 */ func_801A1074_arg0 unk0[3];
+    /** 0x0930 */ func_801A0F9C_arg0 unk930[64];
+    /** 0x0F30 */ SVECTOR unkF30[100];
+    /** 0x1250 */ u8 unk1250[2][0x10000];
+} D_801A4294_data;
+
 extern BattleSpriteAnim D_801A153C;
 extern u8 D_801A4114[];
+extern func_800B2A84_List D_801A4264;
 extern func_800B2A84_List D_801A4284;
-extern u8 D_801A4294[];
+extern D_801A4294_data D_801A4294;
 extern void *D_801C54E4;
 extern EffectAnimSet *D_801C54E8;
 extern BattleEffectSlot *D_801C54EC;
 extern func_801A1230_arg0 D_801C54F4;
-extern u8 *D_801C5508;
+extern D_801A4294_data *D_801C5508;
 
 static s32 func_801A0F9C(func_801A0F9C_arg0 *arg0);
+static s32 func_801A1074(func_801A1074_arg0 *arg0);
 s32 func_801A1230(func_801A1230_arg0 *arg0);
 
 static s32 func_801A0F9C(func_801A0F9C_arg0 *arg0) {
@@ -56,15 +77,51 @@ static s32 func_801A0F9C(func_801A0F9C_arg0 *arg0) {
     return 0;
 }
 
-INCLUDE_ASM("asm/ovl/effect_273/nonmatchings/effect_273_0F9C", func_801A1074);
+static s32 func_801A1074(func_801A1074_arg0 *arg0) {
+    func_801A0350_arg2 req;
+    func_801A0F9C_arg0 *task;
+    u32 frame;
+    s32 framesLeft;
+    s32 i;
+
+    if (arg0->unkC < 0) {
+        arg0->unkC++;
+        return 0;
+    }
+    req.unk8 = D_801C5508->unkF30;
+    req.unk0 = arg0->unk14;
+    // effectPoseWalk only passes the request on, and func_801A0350 reads it as its own struct
+    framesLeft = effectPoseWalk(arg0->unk1C, func_801A0350, (EffectDrawRequest *)&req);
+    frame = arg0->unkC - 20;
+    if (frame < 10) {
+        // the match needs the loop to count down to -1
+        for (i = rsin(frame * 2048 / 10) >> 11; i != -1; i--) {
+            task = func_800B2A84(&D_801A4264, func_801A0F9C);
+            if (task != NULL) {
+                task->unkC = 0;
+                task->unkE = (rand() & 0x400) + 0x400;
+                task->unk10.vx = arg0->unk14.vx + (rand() & 0x1FF) - 0x100;
+                task->unk10.vz = arg0->unk14.vz + (rand() & 0x1FF) - 0x100;
+                task->unk10.vy = arg0->unk14.vy - (rand() & 0x3FF);
+                task->unk10.pad = -(rand() & 0x3F) - 0x10;
+            }
+        }
+    }
+    if (framesLeft == 0) {
+        func_800BFE1C(&D_801C54E8->anims->parts[arg0->unkE]);
+        return 2;
+    }
+    arg0->unkC++;
+    return 0;
+}
 
 INCLUDE_ASM("asm/ovl/effect_273/nonmatchings/effect_273_0F9C", func_801A1230);
 
 void *func_801A146C(EffectAnimSet *arg0) {
     func_801A1230_arg0 *task;
 
-    func_800BB084(D_801A4294);
-    D_801C5508 = D_801A4294;
+    func_800BB084(&D_801A4294);
+    D_801C5508 = &D_801A4294;
     D_801C54E8 = arg0;
     D_801C54EC = &D_800EF2D0[arg0->slot];
     func_800B2A00(&D_801A4284, &D_801C54F4, sizeof(D_801C54F4), 1);
