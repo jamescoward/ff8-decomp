@@ -361,7 +361,8 @@ Choose per subsystem between PSY-Z's code and ff9-3ds's, and write down why in e
 
    So far: the game's music and sound effects play through ff9-3ds's SPU, on the 3DS on the second
    core, and the host program writes them to a WAV (`--wav`). They are as close to PCSX-Redux's as
-   `port/README.md` ("Sound") says. The time the SPU takes hasn't been measured on a console.
+   `port/README.md` ("Sound") says. The SPU interrupt runs the game's streams, the movies' sound
+   among them. The time the SPU takes hasn't been measured on a console.
 4. **Movies**: MDEC decoding on a worker thread (`ff9-3ds:port/game/movie.c`). Note that
    `ff9-3ds:port/psx/mdec_decode.c` is GPL-2.0-or-later code from Mednafen.
 5. **Testing**: the Azahar harness (`ff9-3ds:tools/azahar.sh`), frame comparison between the

@@ -27,5 +27,7 @@ void psx_spu_ram_copy(unsigned at, uint8_t *out, const uint8_t *in, unsigned siz
 
 /* The program's: takes what psx_spu_advance made, interleaved stereo at 44.1 kHz. */
 void port_spu_output(const int16_t *samples, unsigned frames);
+/* The program's: the SPU interrupt, called from psx_spu_advance. Once, until SPUCNT's bit 6 is cleared. */
+void port_spu_irq(void);
 
 #endif
