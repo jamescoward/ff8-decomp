@@ -56,4 +56,6 @@ s32 func_80021108(s32 charId, s32 magicId);
 
 u8 *getBokoName(void);
 
+void memcopy(u8 *src, u8 *dst, s32 len);
+
 #endif /* GAME_H */
