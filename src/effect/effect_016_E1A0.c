@@ -34,6 +34,8 @@ static void func_801AE6E0(EffectEntity *entity);
 
 #define EFFECT_TINT_STEP 0x100
 
+static void func_801AE47C(BattleEffectSlot *arg0, s16 arg1, s16 arg2);
+
 static void func_801AE2EC(SVECTOR *arg0);
 
 void func_801AE244(EffectEntity *entity);
@@ -98,7 +100,12 @@ static void func_801AE2EC(SVECTOR *arg0) {
     D_800FA5F0 = (s32)line;
 }
 
-INCLUDE_ASM("asm/ovl/effect_016/nonmatchings/effect_016_E1A0", func_801AE47C);
+static void func_801AE47C(BattleEffectSlot *arg0, s16 arg1, s16 arg2) {
+    SVECTOR pos;
+
+    func_800B3960(arg0, arg1, arg2, &pos);
+    func_801AE2EC(&pos);
+}
 
 INCLUDE_ASM("asm/ovl/effect_016/nonmatchings/effect_016_E1A0", func_801AE4B4);
 
