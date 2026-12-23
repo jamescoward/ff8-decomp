@@ -647,6 +647,11 @@ field, world, battle and menu sources (the effect overlays weren't looked at):
 - `src/world/`: `func_8009AEE4`, `func_8009B358` (`we_object1`), `func_800AC0A0` (`we_object5`),
   `func_800BB150` (`we_object9`), `func_800BD998`, `func_800BDEF4`, `func_800BE7FC`,
   `func_800BEED4` (`we_object10`).
+
+  Answered for `func_800BD998`, which now returns its 0x31. No caller uses a value from the other
+  seven, and both a `void` return type and a written-out value change their code, so they stay as
+  they are.
+
 - `src/field/`: `func_800A9434` (`fe_object1b`).
 - `src/menu/`: `func_801F0994` (`menumain2`), `func_801E688C` (`menutips`).
 
