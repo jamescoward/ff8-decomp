@@ -44,6 +44,8 @@ void func_80190060(D_801B364C_Struct *arg0);
 
 void func_801901C0(s16 arg0, u8 *arg1, s16 arg2);
 
+void func_801901F8(void);
+
 void func_801904B0(void);
 
 void func_8019054C(void);

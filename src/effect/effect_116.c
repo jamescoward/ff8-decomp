@@ -4,6 +4,7 @@
  */
 #include "common.h"
 #include "effect.h"
+#include "battle/bc_object1.h"
 #include "battle/bc_object14.h"
 #include "effect/effect_116.h"
 #include "effect/effect_116_30F0.h"
@@ -13,7 +14,7 @@
 
 extern D_801B364C_Struct *D_801B364C;
 
-void func_801901F8(void);
+void func_801900A0(s32 arg0);
 
 EffectTri *func_801905E8(func_80190FC0_arg0 *arg0, u32 *arg1, s32 arg2, EffectTri *arg3);
 
@@ -51,7 +52,23 @@ void func_801901C0(s16 arg0, u8 *arg1, s16 arg2) {
     entry->unk4 = arg1;
 }
 
-INCLUDE_ASM("asm/ovl/effect_116/nonmatchings/effect_116", func_801901F8);
+void func_801901F8(void) {
+    D_801B364C_Entry *entry;
+
+    if (D_801B364C->unk0 == 0) {
+        if (D_801B364C->unk4 < D_801B364C->unk3) {
+            entry = &D_801B364C->unk8[D_801B364C->unk4];
+            if (D_801B364C->unk1 != 0) {
+                D_801B364C->unk1--;
+            } else {
+                func_8009B5C4(entry->unk2, entry->unk4, 0, func_801900A0);
+                D_801B364C->unk0 = 1;
+            }
+        } else if (D_801B364C->unk1 != 0) {
+            D_801B364C->unk1--;
+        }
+    }
+}
 
 INCLUDE_ASM("asm/ovl/effect_116/nonmatchings/effect_116", func_801902A4);
 
