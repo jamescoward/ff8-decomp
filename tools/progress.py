@@ -13,7 +13,7 @@ import re
 import sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "agent"))
-from lint import RAW_ADDRESS_RE  # noqa: E402
+from lint import Source, address_findings  # noqa: E402
 
 # Overlay names in display order, with file extensions
 MENU_OVERLAYS = [
@@ -68,11 +68,10 @@ OVERLAY_SRC_GLOBS = {
 }
 
 
-def count_raw_addresses(content):
-    """Lines of C, outside comments and INCLUDE_ASM, that use a raw PSX address."""
-    code = re.sub(r"/\*.*?\*/", lambda m: "\n" * m.group(0).count("\n"), content, flags=re.S)
-    return sum(1 for line in code.split("\n")
-               if "INCLUDE_ASM" not in line and RAW_ADDRESS_RE.search(line.split("//")[0]))
+def count_raw_addresses(path, content):
+    """Lines of C, outside comments, that use a raw PSX address."""
+    src = Source(path, content)
+    return len({src.line(start) for start, _, _ in address_findings(src)})
 
 
 def count_functions_in_file(filepath):
@@ -139,7 +138,7 @@ def count_functions_in_file(filepath):
 
         i += 1
 
-    return c_count, nonmatching_count, asm_count, count_raw_addresses(content)
+    return c_count, nonmatching_count, asm_count, count_raw_addresses(filepath, content)
 
 
 
