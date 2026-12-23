@@ -1849,7 +1849,28 @@ void func_801A8230(void) {
     D_801CCF7C++;
 }
 
-INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A8254);
+void func_801A8254(void) {
+    // The match needs these four reads made up front, in this order.
+    s32 index = D_801CCF78->unk18.bytes[3];
+    BattleEffectSlot *slot = D_801CCF6C->unk60[index];
+    s32 flags = D_801CCF7C[1];
+    s32 value = D_801CCF6C->unk4E[index];
+
+    switch (D_801CCF60->unk4A >> 12) {
+        case 0:
+            slot->flags |= flags;
+            break;
+        case 1:
+            if (value & flags) {
+                break;
+            }
+            // fall through
+        case 8:
+            slot->flags &= ~flags;
+            break;
+    }
+    D_801CCF7C += 2;
+}
 
 void func_801A8314(void) {
     BattleEffectSlot *slot = D_801CCF6C->unk60[D_801CCF78->unk18.bytes[3]];
