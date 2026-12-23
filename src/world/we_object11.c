@@ -10,6 +10,7 @@
 #include "ui/icon.h"
 #include "ui/window.h"
 #include "world/we_object11.h"
+#include "world/we_object0.h"
 #include "world/we_object10.h"
 #include "cd.h"
 #include "lzs.h"
@@ -98,13 +99,146 @@ void func_800C3278(s32 *arg0, MATRIX *arg1);
 void func_800C3674(SVECTOR *arg0, s32 *arg1, u16 *arg2, s32 arg3);
 void func_800C3714(POLY_FT3 *arg0, D_800E1D58_Struct_unkC *arg1, s32 *arg2, s32 arg3);
 void func_800C3918(POLY_FT4 *arg0, D_800E1D58_Struct_unk10 *arg1, s32 *arg2, s32 arg3);
+void func_800C3B74(SVECTOR *arg0, MATRIX *arg1);
+void func_800C3CE4(MATRIX *arg0, MATRIX *arg1);
 
+#define POLYGON_CODE_POLY_GT3 0x34
 #define FUNC_800C2C00_ENTRY_TYPE_MASK 0xF0000000
 #define FUNC_800C2C00_ENTRY_TYPE_D 0xD0000000
 #define FUNC_800C2C00_ENTRY_VALUE_MASK 0x0FFFFFFF
 #define FUNC_800C2C00_CLUT_STP 0x8000
 
+#ifdef NON_MATCHING
+void func_800BF80C(WorldBlock *p, s32 *ot, WorldPrimBank *pools) {
+    WorldBlockPolygon *poly = p->polygons;
+    WorldBlockPolygon *end = &p->polygons[p->polyCount];
+    // The vertices and then the normals follow the polygon list.
+    SVECTOR *normals = (SVECTOR *)end + p->vertCount;
+    func_800BFBFC_scratch *staged = (func_800BFBFC_scratch *)getScratchAddr(0);
+    func_800BFBFC_scratch *v0;
+    func_800BFBFC_scratch *v1;
+    func_800BFBFC_scratch *v2;
+    POLY_GT3 *prim = pools->gt3.base;
+    s32 limits[4];
+    CVECTOR color;
+    s32 winding;
+    s32 depth;
+    s32 textureFlags;
+    s32 tpageClut;
+    s32 level;
+    u16 uv0;
+    u16 uv1;
+    u16 uv2;
+    u16 clut;
+    u16 tpage;
+    u16 offset;
+    s32 i;
+
+    for (i = 0; i < 4; i++) {
+        limits[i] = (u16)D_800C53EC[i] * 2;
+    }
+
+    do {
+        v0 = &staged[poly->vertices[0]];
+        v1 = &staged[poly->vertices[1]];
+        v2 = &staged[poly->vertices[2]];
+
+        // Skip the polygon unless some vertex passed each of the two tests.
+        if ((v0->half.unk6 | v1->half.unk6 | v2->half.unk6) <= FUNC_800BFBFC_SCRATCH_UNK6_FLAG_100) {
+            continue;
+        }
+
+        gte_ldsxy3(v0->word.unk0, v1->word.unk0, v2->word.unk0);
+        gte_nclip();
+        gte_stopz(&winding);
+
+        depth = v1->sv.vz;
+        if (v0->sv.vz > depth) {
+            depth = v0->sv.vz;
+        }
+        if (v2->sv.vz > depth) {
+            depth = v2->sv.vz;
+        }
+        depth >>= 2;
+        if (winding <= 0 || depth < 0) {
+            continue;
+        }
+
+        textureFlags = poly->textureFlags;
+        gte_ldv3(&normals[poly->normals[0]], &normals[poly->normals[1]], &normals[poly->normals[2]]);
+
+        switch (textureFlags & (POLYGON_TEXTURE_UNK_01 | POLYGON_TEXTURE_UNK_02)) {
+        case POLYGON_TEXTURE_UNK_01:
+            color.r = 100;
+            break;
+        case POLYGON_TEXTURE_UNK_02:
+            color.r = 90;
+            break;
+        case (POLYGON_TEXTURE_UNK_01 | POLYGON_TEXTURE_UNK_02):
+            color.r = 80;
+            break;
+        default:
+            color.r = 128;
+            break;
+        }
+        color.g = color.r;
+        color.b = color.r;
+        color.cd = POLYGON_CODE_POLY_GT3;
+        if (textureFlags & POLYGON_TEXTURE_UNK_10) {
+            color.cd |= 2;
+        }
+        gte_ldrgb(&color);
+        gte_ncct();
+
+        tpageClut = poly->tpageClut;
+        uv0 = poly->uv0;
+        if (textureFlags & POLYGON_TEXTURE_UNK_20) {
+            uv1 = poly->uv1;
+            uv2 = poly->uv2;
+            clut = D_800D2270[tpageClut].unk2;
+            tpage = D_800D2270[tpageClut].unk0;
+        } else if (textureFlags & POLYGON_TEXTURE_UNK_40) {
+            uv1 = poly->uv1;
+            uv2 = poly->uv2;
+            if (depth <= limits[3]) {
+                level = 3 - (depth < limits[0]) - (depth < limits[1]) - (depth < limits[2]);
+                clut = getClut(768 + level * 64, 192 + tpageClut);
+                tpage = getTPage(1, 0, 768, 256);
+                uv0 |= 0x8000;
+                uv1 |= 0x8000;
+                uv2 |= 0x8000;
+            } else {
+                clut = getClut((tpageClut & 0x3F) * 16, 255);
+                tpage = getTPage(0, 0, 768, 256);
+            }
+        } else {
+            clut = getClut(tpageClut % 16 * 16, 224 + tpageClut / 16);
+            tpage = getTPage(0, 0, tpageClut / 64 * 64, 256);
+            offset = (tpageClut & POLYGON_TPAGE_CLUT_UNK_10) << 3 | (tpageClut & POLYGON_TPAGE_CLUT_UNK_20) << 10;
+            uv0 = (uv0 & 0xFEFE) >> 1 | offset;
+            // The original stores the first vertex before it reads the other two.
+            prim->u0 = uv0;
+            prim->v0 = uv0 >> 8;
+            prim->clut = clut;
+            uv1 = (poly->uv1 & 0xFEFE) >> 1 | offset;
+            uv2 = (poly->uv2 & 0xFEFE) >> 1 | offset;
+        }
+        setUV3(prim, uv0, uv0 >> 8, uv1, uv1 >> 8, uv2, uv2 >> 8);
+        prim->clut = clut;
+        prim->tpage = tpage;
+        prim->pad3 = 0;
+
+        addPrim(&ot[depth >> 1], prim);
+        gte_strgb3_gt3(prim);
+        gte_stsxy3_gt3(prim);
+        prim++;
+    } while (++poly != end);
+
+    pools->gt3.base = prim;
+}
+#else
 INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object11", func_800BF80C);
+#endif
 #ifdef NON_MATCHING
 void func_800BFBFC(s32 arg0) {
     func_800BFBFC_scratch *p;
@@ -569,7 +703,7 @@ u8 *func_800C22B0(s32 arg0, u32 arg1) {
         ret = (u8 *)obj->unk4[obj->unk71 + 1].unk14.t;
         break;
     case 0x1F:
-        ret = &D_800DDB00[arg0]->unk30;
+        ret = (u8 *)&D_800DDB00[arg0]->unk30;
         break;
     }
     return ret;
@@ -837,12 +971,276 @@ u8 *func_800C2C00(s8 *arg0, u8 *arg1, s32 *arg2, D_800D2130_Struct *arg3, D_800D
     }
     return pool;
 }
+#ifdef NON_MATCHING
+void func_800C3278(s32 *arg0, MATRIX *arg1) {
+    LookupTarget *obj;
+    LookupTargetUnk4 *bones;
+    LookupTargetUnk4 *bone;
+    LookupTargetUnk4 *parent;
+    POLY_G3 *prims;
+    u8 *data;
+    s32 x;
+    s32 y;
+    s32 z;
+    s32 count;
+    s32 i;
+    s32 j;
+
+    for (i = 0; i < 32; i++) {
+        obj = D_800DD8F8[i];
+        if (obj == NULL || obj->unk0.word == -1 || (obj->unk60 & LOOKUP_TARGET_UNK60_FLAG_1)) {
+            continue;
+        }
+        prims = obj->unk58[0];
+        if (prims == obj->unk54) {
+            prims = obj->unk58[1];
+        }
+        obj->unk54 = prims;
+
+        bone = obj->unk4;
+        data = (u8 *)obj->unk8 + (obj->field52 >> 4) * (obj->unkE * 4 + 4);
+        x = ((s16 *)data)[0];
+        y = ((s16 *)data)[1];
+        z = ((s16 *)data)[2] + obj->unk62;
+        bone->unk4 = x;
+        bone->unk6 = y;
+        bone->unk8 = z;
+        data += 8;
+        bone++;
+        for (j = 0; j < obj->unkE; j++) {
+            if (!(j == obj->unk70 && (obj->unk60 & LOOKUP_TARGET_UNK60_FLAG_2)) && !(j == obj->unk71 && (obj->unk60 & LOOKUP_TARGET_UNK60_FLAG_4))) {
+                // Three angles of 12 bits in 4 bytes. The last byte holds the top two bits of each.
+                x = (data[0] << 2) | ((data[3] & 0x3) << 10);
+                y = (data[1] << 2) | ((data[3] & 0xC) << 8);
+                z = (data[2] << 2) | ((data[3] & 0x30) << 6);
+                bone->unkC.vx = x;
+                bone->unkC.vy = y;
+                bone->unkC.vz = z;
+            }
+            data += 4;
+            bone++;
+        }
+
+        gte_SetRotMatrix(arg1);
+        gte_SetTransMatrix(arg1);
+        gte_ldv0(&obj->unk10);
+        gte_rtps();
+        gte_stlvnl(obj->unk30.t);
+        func_800C3B74((SVECTOR *)&obj->unk18, &obj->unk30);
+        func_800C3CE4(arg1, &obj->unk30);
+
+        gte_SetRotMatrix(&obj->unk30);
+        gte_SetTransMatrix(&obj->unk30);
+        bones = obj->unk4;
+        gte_ldv0(&bones[0].unk4);
+        gte_rt();
+        gte_stlvnl(bones[0].unk14.t);
+        bones[0].unk4 = 0;
+        bones[0].unk6 = 0;
+        bones[0].unk8 = 0;
+        bones[0].unkA = 0;
+        func_800C3B74(&bones[0].unkC, &bones[0].unk14);
+        func_800C3CE4(&obj->unk30, &bones[0].unk14);
+
+        // The original checks both counts below only after the first pass.
+        j = 1;
+        do {
+            bone = &bones[j];
+            parent = &bones[bone->unk0];
+            gte_SetRotMatrix(&parent->unk14);
+            gte_SetTransMatrix(&parent->unk14);
+            gte_ldv0(&parent->unk4);
+            gte_rtps();
+            gte_stlvnl(bone->unk14.t);
+            func_800C3B74(&bone->unkC, &bone->unk14);
+            func_800C3CE4(&parent->unk14, &bone->unk14);
+            j++;
+        } while (j != obj->unkE);
+
+        count = obj->unk0.ptr->unk24;
+        D_800E3E5E = obj->unk61;
+        j = 0;
+        do {
+            func_800BFD10(arg0, arg1, &D_800DD8F8[i], j);
+            j++;
+        } while (j != count);
+    }
+}
+#else
 INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object11", func_800C3278);
+#endif
+#ifdef NON_MATCHING
+void func_800C3674(SVECTOR *arg0, s32 *arg1, u16 *arg2, s32 arg3) {
+    s32 depths[3];
+    s32 i;
+
+    for (i = 0; i < arg3; i += 3) {
+        gte_ldv3c(&arg0[i]);
+        gte_rtpt();
+        gte_stsxy3c(&arg1[i]);
+        gte_stsz3c(depths);
+        arg2[i] = depths[0];
+        arg2[i + 1] = depths[1];
+        arg2[i + 2] = depths[2];
+    }
+    // The original starts on the next vertex before it checks the count.
+    gte_ldVXY0(*(s32 *)&arg0[i]);
+}
+#else
 INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object11", func_800C3674);
+#endif
+#ifdef NON_MATCHING
+void func_800C3714(POLY_FT3 *arg0, D_800E1D58_Struct_unkC *arg1, s32 *arg2, s32 arg3) {
+    D_800E1D58_Struct_unkC poly;
+    D_800E1D58_Struct_unkC next;
+    s32 winding;
+    s32 depth;
+    s32 diff;
+    s32 i;
+
+    // The original loads each polygon's points before it checks the count, so it also reads the one after the last.
+    next = arg1[0];
+    gte_ldsxy3(D_800DDB80[next.unk0], D_800DDB80[next.unk2], D_800DDB80[next.unk4]);
+    for (i = 0; i < arg3; i++, arg0++) {
+        poly = next;
+        next = arg1[i + 1];
+        gte_nclip();
+        gte_stopz(&winding);
+        if (winding <= 0) {
+            gte_ldsxy3(D_800DDB80[next.unk0], D_800DDB80[next.unk2], D_800DDB80[next.unk4]);
+            continue;
+        }
+        gte_ldsz3(D_800E1E58[poly.unk0], D_800E1E58[poly.unk2], D_800E1E58[poly.unk4]);
+        gte_avsz3();
+        gte_stotz(&depth);
+        gte_ldsxy3(D_800DDB80[next.unk0], D_800DDB80[next.unk2], D_800DDB80[next.unk4]);
+        *(s32 *)&arg0->x0 = D_800DDB80[poly.unk0];
+        *(s32 *)&arg0->x1 = D_800DDB80[poly.unk2];
+        *(s32 *)&arg0->x2 = D_800DDB80[poly.unk4];
+        diff = (s16)arg0->pad1 - 0x7F;
+        if (diff > 0) {
+            depth -= (diff * (D_800E3E5E & 0xF)) >> 4;
+        } else if (diff < 0) {
+            depth -= (diff * (D_800E3E5E >> 4)) >> 4;
+        }
+        depth >>= 1;
+        if (depth > 0 && depth < 0xFFA) {
+            addPrim(&arg2[depth], arg0);
+        }
+    }
+}
+#else
 INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object11", func_800C3714);
+#endif
+#ifdef NON_MATCHING
+void func_800C3918(POLY_FT4 *arg0, D_800E1D58_Struct_unk10 *arg1, s32 *arg2, s32 arg3) {
+    D_800E1D58_Struct_unk10 poly;
+    D_800E1D58_Struct_unk10 next;
+    s32 winding0;
+    s32 winding1;
+    s32 depth;
+    s32 diff;
+    s32 i;
+
+    // As in func_800C3714, the points are loaded one polygon ahead.
+    next = arg1[0];
+    gte_ldsxy3(D_800DDB80[next.unk0], D_800DDB80[next.unk2], D_800DDB80[next.unk4]);
+    for (i = 0; i < arg3; i++, arg0++) {
+        poly = next;
+        next = arg1[i + 1];
+        gte_nclip();
+        gte_stopz(&winding0);
+        gte_ldsxy3(D_800DDB80[poly.unk2], D_800DDB80[poly.unk6], D_800DDB80[poly.unk4]);
+        gte_nclip();
+        gte_stopz(&winding1);
+        if (winding0 < 0 && winding1 < 0) {
+            gte_ldsxy3(D_800DDB80[next.unk0], D_800DDB80[next.unk2], D_800DDB80[next.unk4]);
+            continue;
+        }
+        *(s32 *)&arg0->x0 = D_800DDB80[poly.unk0];
+        *(s32 *)&arg0->x1 = D_800DDB80[poly.unk2];
+        *(s32 *)&arg0->x2 = D_800DDB80[poly.unk4];
+        *(s32 *)&arg0->x3 = D_800DDB80[poly.unk6];
+        gte_ldsz4(D_800E1E58[poly.unk0], D_800E1E58[poly.unk2], D_800E1E58[poly.unk4], D_800E1E58[poly.unk6]);
+        gte_avsz4();
+        gte_stotz(&depth);
+        gte_ldsxy3(D_800DDB80[next.unk0], D_800DDB80[next.unk2], D_800DDB80[next.unk4]);
+        diff = (s16)arg0->pad1 - 0x7F;
+        if (diff > 0) {
+            depth -= (diff * (D_800E3E5E & 0xF)) >> 4;
+        } else if (diff < 0) {
+            depth -= (diff * (D_800E3E5E >> 4)) >> 4;
+        }
+        depth >>= 1;
+        if (depth > 0 && depth < 0xFFA) {
+            addPrim(&arg2[depth], arg0);
+        }
+    }
+}
+#else
 INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object11", func_800C3918);
+#endif
+#ifdef NON_MATCHING
+void func_800C3B74(SVECTOR *arg0, MATRIX *arg1) {
+    MATRIX *rotation;
+    MATRIX *product;
+    s32 sine;
+    s32 cosine;
+
+    rotation = (MATRIX *)getScratchAddr(0);
+    product = (MATRIX *)getScratchAddr(5);
+
+    sine = D_800C5DF8[arg0->vx & 0xFFF];
+    cosine = D_800C65F8[arg0->vx & 0xFFF];
+    rotation->m[0][0] = 0x1000;
+    rotation->m[0][1] = 0;
+    rotation->m[0][2] = 0;
+    rotation->m[1][0] = 0;
+    rotation->m[1][1] = cosine;
+    rotation->m[1][2] = -sine;
+    rotation->m[2][0] = 0;
+    rotation->m[2][1] = sine;
+    rotation->m[2][2] = cosine;
+
+    sine = D_800C5DF8[arg0->vy & 0xFFF];
+    cosine = D_800C65F8[arg0->vy & 0xFFF];
+    product->m[0][0] = cosine;
+    product->m[0][1] = 0;
+    product->m[0][2] = sine;
+    product->m[1][0] = 0;
+    product->m[1][1] = 0x1000;
+    product->m[1][2] = 0;
+    product->m[2][0] = -sine;
+    product->m[2][1] = 0;
+    product->m[2][2] = cosine;
+    func_800C3CE4(rotation, product);
+
+    sine = D_800C5DF8[arg0->vz & 0xFFF];
+    cosine = D_800C65F8[arg0->vz & 0xFFF];
+    rotation->m[0][0] = cosine;
+    rotation->m[0][1] = -sine;
+    rotation->m[0][2] = 0;
+    rotation->m[1][0] = sine;
+    rotation->m[1][1] = cosine;
+    rotation->m[1][2] = 0;
+    rotation->m[2][0] = 0;
+    rotation->m[2][1] = 0;
+    rotation->m[2][2] = 0x1000;
+    func_800C3CE4(product, rotation);
+
+    // The 3x3 part and the two bytes of padding after it. The translation stays as it is.
+    memcpy(arg1, rotation, 0x14);
+}
+#else
 INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object11", func_800C3B74);
+#endif
+#ifdef NON_MATCHING
+void func_800C3CE4(MATRIX *arg0, MATRIX *arg1) {
+    gte_MulMatrix0(arg0, arg1, arg1);
+}
+#else
 INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object11", func_800C3CE4);
+#endif
 static inline void RunFieldPauseScreen(void (*callback)(void)) {
     DRAWENV pauseDrawEnv;
     DRAWENV fieldDrawEnv;
