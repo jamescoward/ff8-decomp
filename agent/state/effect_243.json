@@ -555,6 +555,16 @@
   "status": "matched",
   "updated": "2026-12-23"
  },
+ "asm/ovl/effect_243/nonmatchings/effect_243/func_801A26E8": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Stores the difference between two positions (arg1 minus arg0) in the shared work area, always negates its z, and also negates its y when the x/z angle from func_801A2194 plus 0x400 (wrapped to 0xFFF) is below 0x800. It passes that vector to func_801A247C, which fills the rotation part of the matrix arg2, and returns -1 if the y/z angle lies strictly between 0x400 and 0xC00, otherwise 0. Its only caller, func_801AC620, passes the unk94 vectors of two D_801CCF78-type objects and ignores the return value."
+  ],
+  "status": "matched",
+  "updated": "2026-12-23"
+ },
  "asm/ovl/effect_243/nonmatchings/effect_243/func_801A2818": {
   "attempts": 1,
   "best_diff": 0,
