@@ -82,6 +82,9 @@ src/field/fe_object1.c |     while (1) {\n        func_80099180();\n |     while
 # loads, that function runs as often as the CPU allows, so its calls can't be counted.
 src/world/we_object0.c |     while (1) {\n        func_800A01DC(firstPass);\n |     while (1) {\n        port_scenario_frame();\n        func_800A01DC(firstPass);\n | 1
 src/battle/bc_object11.c | void func_800BAEE8(void) {\n    s32 i;\n    func_800BAEE8_entry *p = D_800F1468;\n | void func_800BAEE8(void) {\n    s32 i;\n    func_800BAEE8_entry *p = D_800F1468;\n\n    port_scenario_frame();\n | 1
+# The menu, once a frame, and the results screen after a battle, once a frame and once as it starts.
+src/menu/menumain/menumain2.c |         func_801F0038();\n        func_801F1584();\n |         func_801F0038();\n        port_scenario_frame();\n        func_801F1584();\n | 1
+src/battle_results/display.c |     ClearOTag(buf->ot, 2);\n    active = g_resultsDisplay;\n |     ClearOTag(buf->ot, 2);\n    port_scenario_frame();\n    active = g_resultsDisplay;\n | 1
 
 # The glyph table has 24 pairs, and its last one is past the end of the C array, in a `bin`
 # subsegment of two bytes that ends the file (docs/port-requests.md R20). The PS1 reads on into it.
