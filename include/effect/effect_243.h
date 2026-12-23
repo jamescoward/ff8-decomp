@@ -300,7 +300,7 @@ typedef struct {
     /** 0x94 */ s32 unk94;
     /** 0x98 */ D_801CCF64_Struct_Unk9C *unk98;
     /** 0x9C */ D_801CCF64_Struct_Unk9C *unk9C;
-    /** 0xA0 */ u8 padA0[0x2];
+    /** 0xA0 */ s16 unkA0;
     /** 0xA2 */ u8 unkA2;
     /** 0xA3 */ u8 unkA3;
     /** 0xA4 */ s8 *unkA4;
