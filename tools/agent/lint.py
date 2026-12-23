@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """Reject matches that cheat, or that would get in the way of a port.
 
-Looks only at lines the change adds (git diff against BASE, default origin/main, plus files
-git doesn't track yet) under src/, include/ and config/. Errors fail the run; warnings go to
-the reviewer, who decides.
+Looks only at lines the change adds (git diff against the commit where it left BASE, default
+origin/main, plus files git doesn't track yet) under src/, include/ and config/. What BASE has
+gained or lost since then isn't the change's. Errors fail the run; warnings go to the reviewer,
+who decides.
 
 When the change merges in a commit of upstream's main (UPSTREAM_URL), a line that is identical
 in upstream's copy of the same file is upstream's, not ours: such an added line is skipped, and
@@ -113,6 +114,15 @@ def carried_header(path, n, base):
     old = git_show(base, m.group(1) + ".c") or ""
     line = ((read(path) or "").splitlines() + [""] * n)[n - 1]
     return "@brief" in old and ("@file" in line or line in old.splitlines())
+
+
+def branch_point(base):
+    """The commit where HEAD left base. CI checks out a merge made when the run was queued, and
+    base can have moved on by the time this runs."""
+    found = git("merge-base", base, "HEAD")
+    if found.returncode:
+        sys.exit("lint: %s and HEAD have no common commit (a shallow clone?)\n%s" % (base, found.stderr))
+    return found.stdout.strip()
 
 
 def changes(base):
@@ -809,6 +819,7 @@ def main():
     if args.all:
         changed = {path: (None, []) for path in git("ls-files", "src", "include").stdout.split()}
     else:
+        args.base = branch_point(args.base)
         changed = changes(args.base)
         upstream = upstream_merged(args.base, notes)
         if upstream:
