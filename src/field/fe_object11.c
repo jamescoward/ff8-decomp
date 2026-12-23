@@ -17,6 +17,7 @@
 #include "field/fe_object10.h"
 #include "field/fe_object11.h"
 #include "snd_init.h"
+#include "cdread.h"
 
 /**
  * @brief Initialise / reset the field-engine sound and slot state.

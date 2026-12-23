@@ -48,4 +48,11 @@ extern AbilityCategoryInfo D_80053C3C[];
 /** @brief Return the ability category (0-6) that owns @p slotIndex. */
 s32 getAbilityCategory(s32 slotIndex);
 
+/**
+ * Build the ability list for a GF. Writes the GF's available abilities to output and returns how
+ * many there are. output may be NULL to only count them. gfIndex is 0 to 15, and a non-zero
+ * includeJunction adds the junction-style entries.
+ */
+s32 func_800369CC(s32 gfIndex, AbilityListEntry *output, s32 includeJunction);
+
 #endif /* CARD_H */

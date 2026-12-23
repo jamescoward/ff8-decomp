@@ -4,6 +4,7 @@
 #include "common.h"
 #include "psxsdk/libgpu.h"
 #include "world.h"
+#include "world/we_object1.h"
 
 /** One entry of the @c D_800D24A8 descriptor cache: a polygon and
     the cell key it was resolved for, kept in most-recently-used order. */
@@ -223,5 +224,10 @@ typedef struct {
 extern void func_800A40C0(void);
 extern void func_800A4420(WorldSpriteRec *rec, SVECTOR *ref, SVECTOR *ang, s32 size);
 extern s32 func_800A610C(WorldObject *head);
+
+WorldBlockPolygon *glyphAt(GlyphQuery *v, AngleSlot *out);
+s32 func_800A4700(s32 a, s32 b);
+s32 func_800A475C(s32 a, s32 b);
+void func_800A5D10(void);
 
 #endif /* WORLD_WE_OBJECT3_H */

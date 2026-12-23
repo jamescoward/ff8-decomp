@@ -12,6 +12,7 @@
 
 static inline void func_800AB8C0_1(s32 kind, VECTOR *pos, SVECTOR *rot, u16 flags);
 #include "world/we_object7.h"
+#include "world/we_object4.h"
 
 static void func_800AB8C0(u32 arg0, u32 arg1);
 

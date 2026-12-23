@@ -36,6 +36,7 @@
 
 #ifdef ADD_OMITTED_INCLUDES
 #include "overlay.h"
+#include "cdread.h"
 #endif
 
 typedef enum {

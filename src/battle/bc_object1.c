@@ -15,6 +15,8 @@
 #include "battle/bc_object9.h"
 #include "snd_init.h"
 #include "battle/bc_object16.h"
+#include "cdrom.h"
+#include "cdread.h"
 
 /**
  * @file bc_object1.c
@@ -1296,7 +1298,7 @@ void func_8009B6D0(u16 arg0, u8* arg1) {
     s32 tmp;
 
     tmp = arg0 * 128;
-    cdReadSync(*D_800E19B4 + (tmp / 2048), 0x800, 0x801C0000, 0);
+    cdReadSync(*D_800E19B4 + (tmp / 2048), 0x800, PSX_RAM(u8, 0x801C0000), NULL);
     memcopy((tmp & 0x7FF) | 0x801C0000, arg1, 0x80);
 }
 

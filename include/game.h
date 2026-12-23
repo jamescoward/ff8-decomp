@@ -62,4 +62,6 @@ u8 *getBokoName(void);
 
 void memcopy(u8 *src, u8 *dst, s32 len);
 
+void setGfExists(s32 gfId);
+
 #endif /* GAME_H */

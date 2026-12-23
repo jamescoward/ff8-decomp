@@ -71,7 +71,6 @@ extern s16 D_801E7D66;
 extern SpriteTable g_currentPageCardTable;
 extern D_801E6D08Entry D_801E6D08[];
 
-extern s16 getGameStateS16(void);
 
 void func_801E582C(CardMenuState *state);
 void func_801E5ABC(CardMenuState *state);

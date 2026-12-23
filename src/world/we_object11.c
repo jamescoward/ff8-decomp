@@ -16,6 +16,7 @@
 #include "cd.h"
 #include "lzs.h"
 #include "field/fe_object1.h"
+#include "cdrom.h"
 
 // The layout of the SDK's TIM_IMAGE, which libgpu.h doesn't declare.
 typedef struct {

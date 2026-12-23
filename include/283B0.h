@@ -29,4 +29,6 @@ extern void func_800383B8(s32 key, s32 status);
 /** @brief Field-engine PRNG; consumed by random encounter / step ticks. */
 extern s32 fieldRandom(void);
 
+s32 getFieldTextSpeed(void);
+
 #endif

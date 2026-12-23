@@ -54,4 +54,6 @@ extern void func_800A9254(void);
 extern void func_800A9E24(BattleSceneCtx *a0);
 extern void func_800A9ED4(void);
 
+void func_800A84D0(void);
+
 #endif /* WORLD_WE_OBJECT4_H */

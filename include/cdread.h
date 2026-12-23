@@ -15,4 +15,13 @@ void func_80039218(void);
 
 void cdBreakRead(void);
 
+void cdClearStatusAndCallback(void);
+void cdStubNoop(void);
+void cdStartSyncRead(void);
+void cdStartAsyncRead(void);
+void cdStartAsyncSeek(void);
+void cdCheckDriveStatus(void);
+// Run one step of the CD read state machine and return its status.
+CdReadStatus UpdateCdRead(void);
+
 #endif /* CDREAD_H */

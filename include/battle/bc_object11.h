@@ -195,4 +195,6 @@ s32 func_800BD31C(void);
 
 s32 func_800BD334(void);
 
+s32 func_800BD3A0(void);
+
 #endif /* BATTLE_BC_OBJECT11_H */

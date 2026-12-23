@@ -56,4 +56,6 @@ extern void resetCardSlots(s32 mode);
 
 extern s32 RunMenu(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 
+s32 getGameStateS16(void);
+
 #endif /* OVERLAY_H */
