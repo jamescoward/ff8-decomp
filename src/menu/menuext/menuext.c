@@ -75,7 +75,6 @@ extern u8 D_801E8D00[];
 extern u8 D_801E8D80[];
 extern func_801E59A0_arg1 D_801E8E00[];
 extern u8 D_801E9600[];
-u8 *func_801E5C08(ExtMenuCtx *, s32, s32, s32);
 void *func_801E7858(void *, void *, s32, s32, s32);
 void *func_801E7B00(void *, void *, s32, s32, s32);
 void *func_801E7D88(void *, void *, s32, s32, s32);
@@ -89,6 +88,7 @@ static u8 *func_801E5A88(void);
 static void func_801E5A94(s32 arg0, func_801E59A0_arg1 *arg1, u8 *arg2);
 static u8 *func_801E5AF8(s32 arg0, func_801E59A0_arg1 *arg1);
 static s32 func_801E5B88(s32 arg0, func_801E59A0_arg1 *arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5);
+static u8 *func_801E5C08(ExtMenuCtx *arg0, s32 arg1, s32 arg2, s32 arg3);
 static void func_801E5CF8(s32 arg0, s32 arg1);
 static void func_801E5E20(ExtMenuCtx *arg0);
 static void func_801E5E88(ExtMenuCtx *arg0);
@@ -273,7 +273,35 @@ static s32 func_801E5B88(s32 arg0, func_801E59A0_arg1 *arg1, s32 arg2, s32 arg3,
     return result;
 }
 
-INCLUDE_ASM("asm/ovl/menuext/nonmatchings/menuext", func_801E5C08);
+static u8 *func_801E5C08(ExtMenuCtx *arg0, s32 arg1, s32 arg2, s32 arg3) {
+    u8 *slots;
+    func_801E59A0_arg1 *entries;
+    s32 id;
+    s32 count;
+    s32 result;
+
+    switch (arg1) {
+    case 0:
+    case 1:
+    case 3:
+    case 4:
+        slots = &arg0->unk30->id;
+        break;
+    case 2:
+        slots = &g_gameState.chars[arg2].magic[0].magicId;
+        break;
+    }
+    // Items and magic are both stored as pairs of bytes: an id, then a count.
+    arg3 *= 2;
+    id = slots[arg3];
+    count = slots[arg3 + 1];
+    if (id == 0 || (result = func_801E5B88(arg1, arg0->unk24, arg0->unk46, id, count, arg0->unk47)) == 0) {
+        return NULL;
+    }
+    result = abs(result);
+    entries = arg0->unk24;
+    return func_801E5AF8(arg1, &entries[result - 1]);
+}
 
 static void func_801E5CF8(s32 arg0, s32 arg1) {
     s32 row = arg1 % 11;
