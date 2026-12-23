@@ -2752,7 +2752,33 @@ void func_801AB818(void) {
 
 INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801AB820);
 
-INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801AB908);
+void func_801AB908(void) {
+    BattleTint *tint;
+    s32 level;
+    s32 color;
+    s32 count;
+
+    D_801CCF5C->unkF0.fields.unk0.word = D_801CCF78->unk94.vx;
+    D_801CCF5C->unkF0.fields.unk4 = D_801CCF78->unk94.vy;
+    D_801CCF5C->unkF0.fields.unk8 = D_801CCF78->unk94.vz;
+    func_801A20C4();
+    color = D_801CCF5C->unkF0.fields.unkC.word;
+    level = D_801CCF78->unk8C.vx << 4;
+    if (level < 0) {
+        level = 0;
+    } else if (level > 0x1000) {
+        level = 0x1000;
+    }
+    tint = D_800EF738;
+    // The match needs a loop that counts down and walks a pointer.
+    for (count = 4; count > 0; count--) {
+        tint->level = level;
+        // The three colour bytes and the padding after them are written as one word.
+        *(s32 *)&tint->r = color;
+        tint++;
+    }
+    D_801CCF7C++;
+}
 
 void func_801AB9D0(s32 arg0, s32 *arg1, s16 *arg2) {
     // The match needs these two sums done on integers; indexing arg2 swaps the operands of the add.
