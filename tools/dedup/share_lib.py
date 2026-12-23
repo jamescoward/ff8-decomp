@@ -714,11 +714,6 @@ def own_files(effect):
     return out
 
 
-def squeezed(text):
-    """C with its comments and white space taken out."""
-    return re.sub(r"\s+", "", P.strip_comments(text))
-
-
 def code_of(text):
     """A source's C with INCLUDE_ASM lines and comments taken out."""
     text = re.sub(r"/\*.*?\*/", "", text, flags=re.S)
@@ -749,6 +744,34 @@ def header_is_empty(text):
     return not left
 
 
+TYPEDEF_RE = r"^typedef (?:struct|union)\b[^{;]*\{\n(?:(?!^\}).*\n)*\} (\w+);[^\n]*\n"
+UNUSED_RES = [re.compile(r"(?:^//[^\n]*\n)*" + TYPEDEF_RE + r"\n?", re.M),
+              re.compile(r"^#define (\w+)\b[^\n]*\n", re.M),
+              re.compile(r"^extern [^\n;(]*?\b(\w+)(?:\[[^\]\n]*\])*;\n\n?", re.M)]
+
+
+def uses(name, files):
+    return sum(len(re.findall(r"\b%s\b" % re.escape(name), text)) for text in files.values())
+
+
+def prune(files, before):
+    """Take out the types, defines and externs that only the functions the library took used."""
+    changed = True
+    while changed:
+        changed = False
+        for path in files:
+            if files[path] == before.get(path) and path.endswith(".c"):
+                continue
+            for rx in UNUSED_RES:
+                for m in list(rx.finditer(files[path])):
+                    name = m.group(1)
+                    if name.endswith("_H") or uses(name, files) != 1 or uses(name, before) < 2:
+                        continue
+                    files[path] = files[path].replace(m.group(0), "", 1)
+                    changed = True
+            files[path] = re.sub(r"\n\n\n+", "\n\n", files[path])
+
+
 def apply_plan(plan):
     effect = plan.effect
     src_dir = os.path.join(ROOT, "src", "effect")
@@ -767,10 +790,13 @@ def apply_plan(plan):
             piece_of[plan.live[m["asm"]]] = (kind, name)
     for unit in cut:
         path = os.path.join(src_dir, unit + ".c")
-        # Types and declarations at the top can stay when only one stretch of own
-        # functions is left, under the same name.
-        own = [p[1] for p in plan.pieces if p[0] == "own" and p[4] == unit]
-        preamble, items = c_items(path, any_preamble=own == [unit])
+        # Types and declarations at the top can stay when only one stretch of own functions
+        # has C, and it keeps the file: the other stretches need none of them.
+        by_name = dict(c_items(path, any_preamble=True)[1] or [])
+        with_c = [p[1] for p in plan.pieces if p[0] == "own" and p[4] == unit and any(
+            not by_name.get(plan.live[m["asm"]], ["INCLUDE_ASM"])[0].startswith("INCLUDE_ASM") for m in p[3])]
+        keeps = with_c == [unit] or not with_c
+        preamble, items = c_items(path, any_preamble=keeps)
         if preamble is None:
             return "%s.c has more than INCLUDE_ASM and plain functions" % unit
         by_name = dict(items)
@@ -785,19 +811,16 @@ def apply_plan(plan):
                     return "%s not found in %s.c" % (live, unit)
                 used.add(live)
             if kind != "own":
-                with open(os.path.join(src_dir, name + ".c")) as f:
-                    theirs = squeezed(f.read())
-                bodies = ["\n".join(by_name[plan.live[m["asm"]]]) for m in ms]
-                # C the library has word for word can go, and so can an empty function.
-                if any(not b.startswith("INCLUDE_ASM") and squeezed(b) not in theirs
-                       and not re.search(r"\{\s*\}$", b) for b in bodies):
-                    return "%s already has C for a function of %s" % (unit, name)
+                # Own C for these goes: the build checks that the library's gives the same bytes.
                 continue
             body = []
             for m in ms:
                 text = "\n".join(by_name[plan.live[m["asm"]]])
                 body.append(text.replace('nonmatchings/%s"' % unit, 'nonmatchings/%s"' % name))
             head = "\n".join(preamble).rstrip("\n")
+            if keeps and name not in with_c and name != unit:
+                doc = re.match(r"/\*\*.*?\*/\n", head, re.S)
+                head = (doc.group(0) if doc else "") + '#include "common.h"'
             head = head.replace("@file %s.c" % unit, "@file %s.c" % name)
             if name != unit:
                 head = head.replace('#include "effect/%s.h"\n' % unit, "")
@@ -818,6 +841,24 @@ def apply_plan(plan):
         for path in files:
             files[path] = rx.sub(lambda m: renamed[m.group(1)], files[path])
         piece_of = {renamed.get(n, n): v for n, v in piece_of.items()}
+        # The library's types are named after its functions: an own copy of one goes, and what
+        # uses it takes the library's.
+        for kind, name, off, ms, unit in plan.pieces:
+            if kind != "lib" or not unit:
+                continue
+            header = '#include "effect/%s.h"' % name
+            for old, new in renamed.items():
+                for path in list(files):
+                    views = {v for v in re.findall(r"\b%s(_\w+)" % re.escape(old), files[path])
+                             if new + v in P.direct_provides(header)}
+                    for v in views:
+                        own_type = P.typedef_span(old + v, files[path])
+                        if own_type:
+                            rest = re.sub(r"^[^\n]*\n+", "", files[path][own_type[1]:])
+                            files[path] = files[path][:own_type[0]] + rest
+                        files[path] = re.sub(r"\b%s\b" % re.escape(old + v), new + v, files[path])
+                    if any(re.search(r"\b%s\b" % re.escape(new + v), code_of(files[path])) for v in views):
+                        files[path] = add_include(files[path], header)
 
     # A declaration of something the library now declares goes; a file whose C
     # uses it includes the library's header instead.
@@ -843,6 +884,8 @@ def apply_plan(plan):
                     text = add_include(text, '#include "effect/%s.h"' % name)
                     break
         files[path] = text
+
+    prune(files, before)
 
     # Prototypes follow their functions into the new files' headers.
     new_protos = defaultdict(list)
