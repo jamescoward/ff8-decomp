@@ -51,8 +51,7 @@
 #define SELPHIE_LIMIT_COUNT 6
 
 static void *func_801E750C(void *arg0, void *arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5);
-// Only this file calls this. Declared static, it would warn as used but never defined.
-void func_801E5928(s32 arg0);
+static void func_801E5928(s32 arg0);
 static void func_801E5D28(func_801E6254_arg0 *arg0, s32 arg1, s32 arg2, s32 arg3);
 s32 func_801E62A8(func_801E6254_arg0 *arg0);
 static void *func_801E8CE4(func_801E6254_arg0 *arg0, void *arg1, void *arg2);
@@ -141,11 +140,11 @@ u8 *func_801E5848(s32 index) {
  * @param index Status entry index.
  * @return Computed address.
  */
-s32 func_801E586C(s32 index) {
+u8 *func_801E586C(s32 index) {
     MenustsStatusEntry *entry = D_801E9964;
     u8 *coordBase = D_801E99AC;
     entry += index;
-    return (s32)coordBase + entry->yOff;
+    return coordBase + entry->yOff;
 }
 
 /**
@@ -158,8 +157,8 @@ u8 * func_801E5890(s32 a0) {
 /**
  * @brief Wrapper that calls getSpellDesc with @p a0 offset by 0x33.
  */
-void func_801E58B0(s32 a0) {
-    getSpellDesc(a0 + 0x33);
+u8 *func_801E58B0(s32 a0) {
+    return getSpellDesc(a0 + 0x33);
 }
 
 /** @brief Look up string @p a0 in menu text category 7. */
@@ -172,7 +171,174 @@ u8 *func_801E58FC(s32 a0) {
     return func_801F08D4(1, 7, a0, 1);
 }
 
-INCLUDE_ASM("asm/ovl/menusts/nonmatchings/menusts", func_801E5928);
+static void func_801E5928(s32 arg0) {
+    u8 *(*desc)(s32);
+    s32 count;
+    s32 type;
+    s32 mask;
+    s32 unkE;
+    s32 unk10;
+    s32 unk12;
+    s32 unk9;
+    s32 unk14;
+    s32 unk16;
+    s32 unk18;
+    s32 unk1A;
+    u8 *text0;
+    u8 *text1;
+    u8 *list;
+    s32 i;
+    s32 end;
+    s32 width;
+    s32 bit; // testing mask & (1 << n) directly compiles differently
+    s32 n; // the match needs a counter of its own here, not i
+    s32 weaponId;
+    s32 known;
+    s32 completed;
+    D_801EA294Struct *cfg;
+
+    cfg = &D_801EA294;
+    text0 = NULL;
+    text1 = NULL;
+    count = 0;
+    arg0 = g_gameState.chars[arg0].characterId; // the match needs the ID kept in the parameter
+    // As in the original, most cases leave some of the values stored at the end unset.
+    switch (arg0) {
+    case 0:
+        desc = getRenzokukenFinisherDesc;
+        type = 0;
+        unk14 = 48;
+        unk16 = 164;
+        unk18 = 160;
+        unk1A = 16;
+        unkE = 48;
+        unk10 = 125;
+        count = 4;
+        unk12 = 2;
+        unk9 = 17;
+        weaponId = g_gameState.chars[0].weaponId;
+        mask = g_kernel.weapons[weaponId].renzokukenFinishers;
+        text0 = func_801E58FC(8);
+        text1 = func_801E58FC(15);
+        break;
+    case 1:
+        mask = g_gameState.mainData.limitBreaks.zellLimits;
+        desc = getDuelDesc;
+        type = 1;
+        unk14 = 49;
+        unk16 = 82;
+        unk18 = 0;
+        unk1A = 13;
+        unkE = 48;
+        unk10 = 60;
+        count = 1;
+        unk12 = 1;
+        unk9 = 0;
+        text0 = func_801E58FC(9);
+        text1 = NULL;
+        break;
+    case 2:
+        mask = g_gameState.mainData.limitBreaks.irvineLimits;
+        desc = getShotDesc;
+        type = 2;
+        unk14 = 49;
+        unk16 = 104;
+        unk18 = 0;
+        unk1A = 13;
+        break;
+    case 3:
+        mask = g_gameState.mainData.limitBreaks.quistisLimits;
+        desc = getBlueMagicDesc;
+        type = 3;
+        unk14 = 50;
+        unk16 = 105;
+        unk18 = 180;
+        unk1A = 13;
+        break;
+    case 4:
+        width = getFirstLineWidth(func_801E5848(8));
+        completed = g_gameState.mainData.limitBreaks.angeloCompleted;
+        known = g_gameState.mainData.limitBreaks.angeloKnown;
+        desc = func_801E586C;
+        mask = known | completed;
+        if (g_gameState.chars[4].statusFlags & CHAR_STATUS_UNK80) {
+            type = 2;
+            mask = 0x100;
+            unk14 = 50;
+            unk16 = 196;
+            unk1A = 13;
+        } else {
+            type = 2;
+            unk14 = 132;
+            unk16 = 106;
+            unkE = (104 - width) / 2 + 40;
+            unk10 = 187;
+            unk1A = 13;
+        }
+        break;
+    case 5:
+        mask = g_gameState.mainData.limitBreaks.selphieLimits;
+        desc = func_801E58B0;
+        type = 3;
+        unk14 = 49;
+        unk16 = 169;
+        unk18 = 160;
+        unk1A = 13;
+        break;
+    case 6:
+        mask = 0;
+        for (i = D_801E9604[arg0].unk0, end = D_801E9604[arg0].unk1; i <= end; i++) {
+            mask |= 1 << i;
+        }
+        desc = getTempLimitBreakDesc;
+        type = 2;
+        unk14 = 50;
+        unk16 = 196;
+        unk18 = 0;
+        unk1A = 13;
+        break;
+    case 7:
+    case 8:
+    case 9:
+    case 10:
+        mask = 0;
+        for (i = D_801E9604[arg0].unk0, end = D_801E9604[arg0].unk1; i <= end; i++) {
+            mask |= 1 << i;
+        }
+        desc = getTempLimitBreakDesc;
+        type = 2;
+        unk14 = 50;
+        unk16 = 196;
+        unk18 = 0;
+        unk1A = 13;
+        break;
+    }
+    list = D_801EA2B4;
+    for (n = 0; n < 32; n++) {
+        bit = 1 << n;
+        if (mask & bit) {
+            *list++ = n;
+            count++;
+        }
+    }
+    for (; n < 64; n++) {
+        *list++ = D_801EA2B4_NONE;
+    }
+    cfg->unk8 = arg0;
+    cfg->unkC = type;
+    cfg->unkD = count;
+    cfg->unkE = unkE;
+    cfg->unk10 = unk10;
+    cfg->unk9 = unk9;
+    cfg->unk12 = unk12;
+    cfg->unk14 = unk14;
+    cfg->unk16 = unk16;
+    cfg->unk18 = unk18;
+    cfg->unk1A = unk1A;
+    cfg->unk1C = desc;
+    cfg->unk0[0] = text0;
+    cfg->unk0[1] = text1;
+}
 
 static void func_801E5D28(func_801E6254_arg0 *arg0, s32 arg1, s32 arg2, s32 arg3) {
     s32 charId;

@@ -275,9 +275,13 @@ output:
 | `func_800A7D8C` (`src/battle/bc_object4.c`) | `var_a3` | `arg2` above 5 |
 | `func_800BD658` (`src/battle/bc_object11.c`) | `slotIndex` | no party slot has the flag |
 | `func_80036C74` (`src/gamestate.c`) | `first`, `second` | no party member qualifies |
+| `func_801E5928` (`src/menu/menusts/menusts.c`) | `unkE`, `unk10`, `unk12`, `unk9` | every character but Squall, Zell and, for the first two, Rinoa while bit 0x80 of her `statusFlags` is clear |
+| `func_801E5928` (`src/menu/menusts/menusts.c`) | `unk18` | Rinoa |
+| `func_801E5928` (`src/menu/menusts/menusts.c`) | everything it stores but the ID, the count and the two texts | a `characterId` above 10, which no character has |
 | `func_80021B58` (`src/gf_curve.c`) | `val` | character id outside 8 to 10 while the party is locked |
 | `opHandler_ACTORMODE` (`src/field/fe_object5.c`) | `a2_val` | modes 2 and 3 |
 | `func_8009F6EC` (`src/world/we_object2.c`) | `target` | `D_800C4D3C` above 1 |
+| `func_801E6018` (`src/menu/menutips/menutips.c`) | `value`, passed to `intToDecString` | the text's first number code is one the function doesn't know |
 
 Task C8's RAM comparison found one more kind: `func_800A1CFC` (`src/field/fe_object1_2b.c`)
 passes `func_800A736C` and `func_800A7224` its locals `v38` and `v30`, three halfwords each, and
@@ -288,9 +292,17 @@ compared; the port copies whatever its own stack holds. The world map does it tw
 `D_800C9748`, and `func_800B881C` (`src/world/we_object7.c`) copies a struct whose last byte
 nothing set into `D_800DC9B8` and `D_800DCAC8`.
 
+None of the values `func_801E5928` leaves unset reaches the screen or the save. Only `func_801E5D28` reads
+them: `unkE`, `unk10`, `unk12` and `unk9` for types 0 and 1 alone (Squall and Zell, whose cases set all
+four), and `unk18` times a column that is always 0 for Rinoa's type 2.
+
 `func_800BD658` takes no arguments, so its callers can't pass the missing value either. The
 baseline lists it once for each file that calls it: `bc_object11.c` and `bc_object12.c`
 (`func_800BF168` and `func_800BF308`).
+
+No text of the game takes `func_801E6018`'s unset path. All 425 tips texts on disc 1 were checked, whatever
+the save says to show or hide: 10 of them hold number codes, 52 in all, and the function knows every one.
+Only 0xC4 to 0xCF would be unknown to it.
 
 The checker only sees such a local when it sits in an argument register, so there may be more.
 The port needs each one to start from a known value. A macro that initialises a local in the
@@ -365,7 +377,8 @@ and the port read whatever followed its own array. Task C8's RAM comparison foun
 The port needs the array to hold all 24 pairs. The file is 0x992 bytes long, so a `.data`
 section that ends there can't be padded to a multiple of four.
 
-Until then: `port/config/patches.txt` adds the pair to the port's copy.
+Answered: the pair is in the C array and the `bin` subsegment is gone. The linker doesn't pad the
+last section, so the file still ends at 0x992.
 
 ## R21. The field's DrawSync callback is data
 
@@ -376,8 +389,10 @@ names. The port has no C for it, so the callback it registers points at MIPS cod
 
 The port needs it split as a function, with C.
 
-Until then: PSY-Z draws an ordering table at once and never calls a DrawSync callback, so the
-word stays 0, which `port/scenarios/field.ram_diff.txt` lists. Nothing reads it.
+Answered: it is the first function of `src/field/fe_object1.c`, `func_800982F0`, and has C.
+
+PSY-Z draws an ordering table at once and never calls a DrawSync callback, so the
+word stays 0 in the port, which `port/scenarios/field.ram_diff.txt` lists. Nothing reads it.
 
 ## R22. A script word with no argument
 
@@ -586,15 +601,14 @@ addresses masked out, the 163 stages have 15 versions of it, and two versions co
 
 The port needs the stages split as overlays, with C for their code, stage 6 first.
 
-Answered in part: 139 stages are split and have C. They all work like stage 6, and build from one piece
-of code, `include/stage/stage_code.h`. What differs between them is a constant, which each file in
-`src/stage/` gives, and where the functions and the stage's model are, which each stage's symbols file
-gives. The port loads whichever one is read into a slot of its own.
+Answered in part: 158 stages are split and have C. They all build on stage 6's code, which is in
+`include/stage/stage_code.h`. What differs is in the files in `src/stage/`, each used by one or more
+stages: a constant, and in some a function or two of their own. Each stage's symbols file gives where the
+functions and the stage's data are. The port loads whichever stage is read into a slot of its own.
 
-The other 24 have code of their own on top, or in place of some of it: 8, 16, 19, 20, 30, 31, 37, 44, 45,
-46, 48, 51, 52, 54, 56, 79, 92, 107, 108, 136, 137, 142, 147 and 157.
+The other five have more code of their own: 37, 92, 137, 142 and 147.
 
-Until then: a battle in one of those 24 stages stops the port.
+Until then: a battle in one of those five stages stops the port.
 
 ## R30. Functions that end without returning their value
 
@@ -697,3 +711,22 @@ in the port the result was whatever the register held, and `D_800F02F0` came out
 to return it too.
 
 Until then: the port calls its own `port_VectorNormal` (`port/sdk/psyq.c`).
+
+## R34. An argument nobody sets
+
+`func_800B4AA0` (`src/world/we_object7.c`) gets the player on and off vehicles. When the player rides
+Balamb Garden, the original passes `$s5` as the first argument of `func_800A2D50` without ever
+setting it (`0x800B5440`). C has to pass something, so `equiv.py` can't agree with any C, and the
+function has none in `src/`. `func_800ACF84` (`src/battle/bc_object6.c`) has the same problem.
+
+What the original passes can be traced here. The only caller is `WorldMain`, whose `$s5` holds the
+address of `D_800D2278` at that point. `func_800A2D50`, and the two functions it hands the value to
+(`ConvertVehicleIdToModelId` and `func_800B21EC`), only compare it with vehicle codes, some of them
+in its low 16 bits. Neither the address (low half 0x2278) nor -1 passes any of those tests, so -1
+does the same.
+
+Answered for `func_800B4AA0`: its C is a guarded NON_MATCHING block that passes -1. `equiv.py` has an
+option for this, `undefined-arg=REG`, the counterpart of `undefined-return=REG`: it leaves out a call
+argument only where the original passes that register's starting value, and only in that one call. The
+owner approved `undefined-arg=s5` for this function on 2026-12-23. The port's `step-over=` for it in
+`port/scenarios/world.txt`, where there is one, can go.
