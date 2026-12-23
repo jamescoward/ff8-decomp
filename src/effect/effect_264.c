@@ -242,6 +242,10 @@ static void func_801A2A48(void);
 static void func_801A2CE8(void);
 void func_801A2F20(SVECTOR *arg0, SVECTOR *arg1, s32 arg2, s32 arg3);
 static void func_801A321C(void);
+D_801DBD38_Struct_UnkBC_Struct *func_801A4A54(s32 arg0);
+void func_801A4BBC(D_801DBD38_Struct_UnkBC_Struct *arg0);
+void func_801A4CA0(D_801DBD38_Struct_UnkBC_Struct *arg0);
+void func_801A4CEC(D_801DBD38_Struct_UnkBC_Struct *arg0);
 void func_801A8A90(s16 *arg0);
 void func_801AA100(u32 arg0);
 void func_801AA738(void);
@@ -1643,7 +1647,7 @@ void func_801A30A0(void) {
 
     D_801DBD40 = D_801DBD38->unkD8;
     D_801DBD1C->unk6C = *D_801DBD40++;
-    D_801DBD1C->unk64 = D_801DBD24->unk7C;
+    D_801DBD1C->unk64.word = D_801DBD24->unk7C;
     entry = func_801A13B4(D_801DBD38->unk9C);
     gte_SetRotMatrix(&entry->mtx);
     gte_SetTransMatrix(&entry->mtx);
@@ -1883,7 +1887,45 @@ INCLUDE_ASM("asm/ovl/effect_264/nonmatchings/effect_264", func_801A39A8);
 void func_801A3BA4(void) {
 }
 
-INCLUDE_ASM("asm/ovl/effect_264/nonmatchings/effect_264", func_801A3BAC);
+void func_801A3BAC(void) {
+    s16 *args = D_801DBD38->unkB8[0].ptr;
+    D_801DBD24_Struct_Unk9C *entry;
+    RECT *rect;
+    s16 *dst; // The match needs rect filled through this; storing to its fields moves a later load up.
+    s32 x;
+    s32 y;
+    s32 offset; // The match needs this product in a local; written inline, the two loads swap.
+
+    func_801A19E4(args[0]);
+    D_801DBD1C->unk64.halfPtr = D_801DBD1C->unkF0.fields.unkC.halfPtr;
+    entry = D_801DBD1C->unkF0.fields.unk0.structPtr;
+    x = args[1];
+    y = args[2];
+    D_801DBD1C->unk78 = entry->unk4;
+    D_801DBD1C->unk7C = entry->unk6;
+    D_801DBD1C->unk70 = D_801DBD38->unk94.vy;
+    D_801DBD1C->unk70 &= D_801DBD1C->unk7C - 1;
+
+    rect = func_801A18C4();
+    dst = &rect->x;
+    *dst++ = x;
+    *dst++ = y;
+    *dst++ = D_801DBD1C->unk78;
+    *dst = D_801DBD1C->unk7C - D_801DBD1C->unk70;
+    offset = D_801DBD1C->unk70 * sizeof(u16);
+    // The match needs the byte offset added first; indexing unk64 swaps the operands.
+    func_800BB024(rect, GET_OFFSET(u16, D_801DBD1C->unk64.halfPtr, D_801DBD1C->unk78 * offset));
+
+    if (D_801DBD1C->unk70 != 0) {
+        rect = func_801A18C4();
+        dst = &rect->x;
+        *dst++ = x;
+        *dst++ = D_801DBD1C->unk7C - D_801DBD1C->unk70 + y;
+        *dst++ = D_801DBD1C->unk78;
+        *dst = D_801DBD1C->unk70;
+        func_800BB024(rect, D_801DBD1C->unk64.halfPtr);
+    }
+}
 
 void func_801A3D0C(void) {
 }
@@ -1929,11 +1971,25 @@ INCLUDE_ASM("asm/ovl/effect_264/nonmatchings/effect_264", func_801A4B2C);
 
 INCLUDE_ASM("asm/ovl/effect_264/nonmatchings/effect_264", func_801A4BBC);
 
-INCLUDE_ASM("asm/ovl/effect_264/nonmatchings/effect_264", func_801A4CA0);
+void func_801A4CA0(D_801DBD38_Struct_UnkBC_Struct *arg0) {
+    func_801A2A48();
+    arg0->unk2 &= ~D_801DBD38_STRUCT_UNKBC_UNK2_FLAG_2;
+    func_801A4BBC(arg0);
+    arg0->unk2 |= D_801DBD38_STRUCT_UNKBC_UNK2_FLAG_2;
+}
 
-INCLUDE_ASM("asm/ovl/effect_264/nonmatchings/effect_264", func_801A4CEC);
+void func_801A4CEC(D_801DBD38_Struct_UnkBC_Struct *arg0) {
+    BattleEffectSlot *slot = arg0->unkC;
 
-INCLUDE_ASM("asm/ovl/effect_264/nonmatchings/effect_264", func_801A4D3C);
+    memcpy(&arg0->unk10, &slot->unk060, sizeof(arg0->unk10));
+    arg0->unk30 = *slot->unk060.mesh;
+}
+
+void func_801A4D3C(void) {
+    D_801DBD38->unkB8[1].unkBCPtr = func_801A4A54(D_801DBD3C[1]);
+    func_801A1188(3);
+    D_801DBD3C += 2;
+}
 
 INCLUDE_ASM("asm/ovl/effect_264/nonmatchings/effect_264", func_801A4D94);
 
@@ -5735,7 +5791,7 @@ void func_801B1C48(void) {
         if (parent.block == NULL) {
             goto skip; // Putting the code at skip here and returning breaks the match.
         }
-        attach = &parent.block->unk10;
+        attach = (struct EffectAttachment *)&parent.block->unk10; // the block ends before unk00C, which isn't read here
         parent.mtx = NULL;
     }
     if (D_801DBD20->unk4A & D_801DBD20_STRUCT_UNK4A_FLAG_800) {
