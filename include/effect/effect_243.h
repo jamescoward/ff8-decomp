@@ -246,11 +246,13 @@ typedef struct {
     /** 0xD0 */ D_801CCF78_Struct_UnkD0 *unkD0;
     /** 0xD4 */ D_801CCF78_Struct_UnkD0 *unkD4;
     /** 0xD8 */ s32 *unkD8;
-    /** 0xDC */ u8 padDC[0x2];
+    /** 0xDC */ s16 unkDC;
     /** 0xDE */ u8 unkDE;
     /** 0xDF */ u8 padDF[0x2];
     /** 0xE1 */ s8 unkE1;
-    /** 0xE2 */ u8 padE2[0x1E];
+    /** 0xE2 */ u8 padE2[0x2];
+    /** 0xE4 */ s32 *unkE4;
+    /** 0xE8 */ u8 padE8[0x18];
 } D_801CCF78_Struct;
 
 #define D_801CCF78_STRUCT_UNK0_FLAG_80000000 0x80000000
@@ -381,7 +383,8 @@ typedef union {
 } D_801CCF5C_Struct_UnkA0;
 
 typedef struct {
-    /** 0x00 */ u8 pad0[0x10];
+    /** 0x00 */ s32 unk0;
+    /** 0x04 */ u8 pad4[0xC];
     /** 0x10 */ s32 unk10;
     /** 0x14 */ u8 pad14[0xC];
     /** 0x20 */ D_801CCF5C_Struct_Unk20 unk20;
@@ -436,6 +439,7 @@ typedef struct D_801CCF60_Struct {
 
 #define D_801AE294_COUNT 8
 #define D_801AE2F0_COUNT 12
+#define D_801AE43C_COUNT 11
 #define D_801AE468_COUNT 5
 #define D_801AE47C_COUNT 23
 #define D_801CCF88_COUNT 128
@@ -450,6 +454,7 @@ typedef struct D_801CCF60_Struct {
 extern s32 D_801AE294[D_801AE294_COUNT];
 extern D_801AE2C0_Struct D_801AE2C0;
 extern void (*D_801AE2F0[D_801AE2F0_COUNT])(void);
+extern void (*D_801AE43C[D_801AE43C_COUNT])(void);
 extern void (*D_801AE468[D_801AE468_COUNT])(void);
 extern void (*D_801AE47C[D_801AE47C_COUNT])(void);
 extern D_801CC9F8_Struct *D_801CC9F8[];

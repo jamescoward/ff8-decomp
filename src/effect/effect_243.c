@@ -1514,7 +1514,50 @@ void func_801A54B0(void) {
     SetRotMatrix(matrix);
 }
 
-INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A5568);
+void func_801A5568(void) {
+    D_801CCF78_Struct_UnkD0 *entry;
+    D_801CD108_Struct *matrix;
+    s32 value; // The match needs one variable for all of its values, the D_801AE43C index too.
+
+    if (D_801CCF60->unk45 == 0) {
+        value = D_801CCF78->unkCA;
+        if (value >= 0) {
+            D_801CCF78->unkDC -= value;
+            if (D_801CCF78->unkDC <= 0) {
+                entry = D_801CCF78->unkD0;
+                value = entry->unk0;
+                D_801CCF78->unkD8 = GET_OFFSET(s32, D_801CCF78->unkE4, value);
+                D_801CCF78->unkDC += entry->unk4;
+                value = entry->unk6;
+                if (value != 0) {
+                    if (value == 1) {
+                        D_801CCF78->unk1C = 0;
+                        func_801A10EC(D_801CCF60->unk42);
+                        D_801CCF5C->unk0--;
+                        return;
+                    }
+                    if (value == 2) {
+                        entry = D_801CCF78->unkD4 - 1;
+                    }
+                }
+                D_801CCF78->unkD0 = entry + 1;
+            }
+        }
+    }
+    matrix = func_801A13B4(D_801CCF78->unk9C);
+    SetRotMatrix(&matrix->mtx);
+    SetTransMatrix(&matrix->mtx);
+    gte_ldv0(&D_801CCF78->unk94);
+    gte_rt();
+    gte_mvlvtr();
+    value = D_801CCF78->unk1E;
+    D_801AE43C[value]();
+    D_801CCF5C->unk90.words.unk0 = D_801CCF78->unkD8;
+    D_801CCF5C->unk90.words.unk4 = D_801CCF78->unk8C.pad;
+    D_801CCF5C->unk90.words.unk8 = D_801CCF78->unkCC;
+    D_801CCF5C->unk90.words.unkC = D_801CCF78->unk94.pad;
+    func_801A5744();
+}
 
 INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A5744);
 
