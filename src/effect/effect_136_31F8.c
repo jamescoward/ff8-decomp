@@ -4,6 +4,13 @@
  */
 #include "common.h"
 #include "battle.h"
+#include "battle/bc_object9.h"
+#include "battle/bc_object11.h"
+#include "battle/bc_object14.h"
+#include "battle/bc_object15.h"
+#include "battle/bc_object16.h"
+#include "effect/lib/rot.h"
+#include "psxsdk/libc.h"
 #include "effect/lib/fill.h"
 #include "effect/effect_136_31F8.h"
 #include "psxsdk/libgpu.h"
@@ -12,20 +19,47 @@
 #include "effect.h"
 
 typedef struct {
+    /** 0x00 */ u8 pad0[0x4];
+    /** 0x04 */ s32 unk4;
+    /** 0x08 */ SVECTOR unk8[1];
+} func_801A32E0_arg0;
+
+typedef struct {
+    /** 0x00 */ func_800B2A84_Node node;
+    /** 0x0C */ SVECTOR unkC;
+} func_801A35AC_arg0;
+
+typedef struct {
+    /** 0x00 */ func_800B2A84_Node node;
+    /** 0x0C */ s16 unkC;
+    /** 0x0E */ s16 unkE;
+    /** 0x10 */ SVECTOR unk10;
+    /** 0x18 */ SVECTOR unk18;
+} func_801A3794_arg0;
+
+typedef struct {
     /** 0x00 */ func_800B2A84_Node node;
     /** 0x0C */ s16 unkC;
     /** 0x0E */ s16 unkE;
     /** 0x10 */ s32 unk10;
 } func_801A4F38_arg0;
 
+extern BattleSpriteAnim D_801A5250;
+extern BattleSpriteAnim D_801A5398;
 extern u8 D_801AAD9C[];
 extern func_800B2A84_List D_801AB1CC;
 extern u8 D_801AD228[];
 extern EffectAnimSet *D_801E1394;
 extern BattleEffectSlot *D_801E1398;
 extern func_801A4F38_arg0 D_801E13A4;
+extern void *D_801E13B8;
 extern u8 *D_801E13BC;
 
+void func_801A31F8(s16 arg0, s16 arg1, MATRIX *arg2);
+void func_801A325C(s32 arg0, s32 arg1, SVECTOR *arg2);
+void func_801A32E0(func_801A32E0_arg0 *arg0);
+s32 func_801A35AC(func_801A35AC_arg0 *arg0);
+s32 func_801A3794(func_801A3794_arg0 *arg0);
 s32 func_801A4F38(func_801A4F38_arg0 *arg0);
 
 #define FUNC_801A3890_SCREEN_HEIGHT 216
@@ -80,21 +114,89 @@ typedef struct {
     /** 0x24 */ u32 unk24;
 } func_801A3890_packet;
 
-INCLUDE_ASM("asm/ovl/effect_136/nonmatchings/effect_136_31F8", func_801A31F8);
+void func_801A31F8(s16 arg0, s16 arg1, MATRIX *arg2) {
+    MATRIX rotX;
+    MATRIX rotY;
 
-INCLUDE_ASM("asm/ovl/effect_136/nonmatchings/effect_136_31F8", func_801A325C);
+    effectMatrixSetRotX(arg1, &rotX);
+    effectMatrixSetRotY(arg0, &rotY);
+    MulMatrix0(&rotX, &rotY, arg2);
+}
 
-INCLUDE_ASM("asm/ovl/effect_136/nonmatchings/effect_136_31F8", func_801A32E0);
+void func_801A325C(s32 arg0, s32 arg1, SVECTOR *arg2) {
+    s32 radius;
+
+    arg2->vz = rcos(arg0);
+    radius = -rsin(arg0);
+    arg2->vx = (rsin(arg1) * radius) >> 12;
+    arg2->vy = (-rcos(arg1) * radius) >> 12;
+}
+
+void func_801A32E0(func_801A32E0_arg0 *arg0) {
+    SVECTOR *v = &arg0->unk8[2];
+    s32 max = v->vz;
+    s32 min = max;
+    s32 i = arg0->unk4 - 1;
+
+    do {
+        if (v->vz < min) {
+            min = v->vz;
+        } else if (v->vz > max) {
+            max = v->vz;
+        }
+        i--;
+        v++;
+    } while (i != 0);
+    max -= min;
+    i = arg0->unk4;
+    v = arg0->unk8;
+    do {
+        v->pad = ((v->vz - min) << 12) / max;
+        i--;
+        v++;
+    } while (i != 0);
+}
 
 INCLUDE_ASM("asm/ovl/effect_136/nonmatchings/effect_136_31F8", func_801A3364);
 
 INCLUDE_ASM("asm/ovl/effect_136/nonmatchings/effect_136_31F8", func_801A3408);
 
-INCLUDE_ASM("asm/ovl/effect_136/nonmatchings/effect_136_31F8", func_801A35AC);
+s32 func_801A35AC(func_801A35AC_arg0 *arg0) {
+    BattleSpritePrim *prim;
+    void **head;
+
+    func_800C96E4(&arg0->unkC, 4096, -1024);
+    prim = func_800B3698(sizeof(BattleSpritePrim));
+    head = &D_801E13B8;
+    prim->anim = &D_801A5398;
+    prim->frame = arg0->unkC.pad;
+    prim->flags = 0;
+    *head = func_800C9E10(prim, D_800FA5E8->ot, 2, *head);
+    func_800B36B8(sizeof(BattleSpritePrim));
+    arg0->unkC.pad++;
+    return arg0->unkC.pad >= 16 ? 2 : 0;
+}
 
 INCLUDE_ASM("asm/ovl/effect_136/nonmatchings/effect_136_31F8", func_801A3650);
 
-INCLUDE_ASM("asm/ovl/effect_136/nonmatchings/effect_136_31F8", func_801A3794);
+s32 func_801A3794(func_801A3794_arg0 *arg0) {
+    BattleSpritePrim *prim;
+
+    func_800C96E4(&arg0->unk10, arg0->unk10.pad, -(arg0->unk10.pad >> 2));
+    prim = func_800B3698(sizeof(BattleSpritePrim));
+    prim->anim = &D_801A5250;
+    prim->frame = arg0->unk18.pad;
+    prim->angle = arg0->unkC;
+    prim->flags = BATTLE_SPRITE_FLAG_ROTATE;
+    D_801E13B8 = func_800C9E10(prim, D_800FA5E8->ot, 2, D_801E13B8);
+    func_800B36B8(sizeof(BattleSpritePrim));
+    arg0->unk10.vx += arg0->unk18.vx;
+    arg0->unk10.vy += arg0->unk18.vy;
+    arg0->unk10.vz += arg0->unk18.vz;
+    arg0->unkC += arg0->unkE;
+    arg0->unk18.pad++;
+    return arg0->unk18.pad >= 9 ? 2 : 0;
+}
 
 static void *func_801A3890(BattleEffectPrim *arg0, u32 *arg1, s32 arg2, void *arg3) {
     func_801A3890_rec *rec;
