@@ -153,6 +153,8 @@ TSPRT *func_800D26C4(struct func_800D26C4_arg0 *arg0, u32 *arg1, TSPRT *arg2);
 
 void func_800D3044(D_80103420_Struct *arg0, s32 arg1);
 
+void func_800D3090(s32 index, s32 val);
+
 void func_800D3164(void);
 
 #endif /* BC_OBJECT17_H */

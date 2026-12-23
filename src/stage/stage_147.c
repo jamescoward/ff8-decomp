@@ -5,7 +5,6 @@
 
 #include "stage/stage_code.h"
 #include "battle/bc_object12b.h"
-#include "battle/bc_object17.h"
 
 #define FUNC_8013E620_DISTANCE 6000
 #define FUNC_8013E620_FRAMES 20

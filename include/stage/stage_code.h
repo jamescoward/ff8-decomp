@@ -18,6 +18,7 @@
 #include "battle/bc_object11.h"
 #include "battle/bc_object13.h"
 #include "battle/bc_object14.h"
+#include "battle/bc_object17.h"
 #include "item.h"
 #include "psxsdk/libgte.h"
 #include "stage/stage_006.h"

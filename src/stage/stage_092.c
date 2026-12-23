@@ -2,6 +2,7 @@
 #define STAGE_OWN_FUNC_8013E540
 
 #include "stage/stage_code.h"
+#include "psxsdk/libc.h"
 
 static void func_8013E53C(s32 arg0);
 
