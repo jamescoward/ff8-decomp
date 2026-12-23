@@ -151,7 +151,7 @@ void *port_spu_reg(unsigned int offset);
 void port_wav_open(const char *path);
 /* 44.1 kHz stereo, into the file if there is one. */
 void port_wav_write(const int16_t *samples, unsigned int frames);
-/* Finish the file: at exit, or before that once nothing more is mixed. */
+/* Close the file before the program ends, once nothing mixes sound any more. */
 void port_wav_close(void);
 
 /* --- scripted runs (script.c) --------------------------------------------------------------------- */
