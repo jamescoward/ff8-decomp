@@ -43,8 +43,11 @@ typedef struct {
 } D_801A4294_data;
 
 extern BattleSpriteAnim D_801A153C;
+extern EffectPoseModel D_801A16D8;
+extern u8 D_801A402C[];
 extern u8 D_801A4114[];
 extern func_800B2A84_List D_801A4264;
+extern func_800B2A84_List D_801A4274;
 extern func_800B2A84_List D_801A4284;
 extern D_801A4294_data D_801A4294;
 extern void *D_801C54E4;
@@ -55,7 +58,7 @@ extern D_801A4294_data *D_801C5508;
 
 static s32 func_801A0F9C(func_801A0F9C_arg0 *arg0);
 static s32 func_801A1074(func_801A1074_arg0 *arg0);
-s32 func_801A1230(func_801A1230_arg0 *arg0);
+static s32 func_801A1230(func_801A1230_arg0 *arg0);
 
 static s32 func_801A0F9C(func_801A0F9C_arg0 *arg0) {
     BattleSpritePrim *prim;
@@ -115,7 +118,47 @@ static s32 func_801A1074(func_801A1074_arg0 *arg0) {
     return 0;
 }
 
-INCLUDE_ASM("asm/ovl/effect_273/nonmatchings/effect_273_0F9C", func_801A1230);
+static s32 func_801A1230(func_801A1230_arg0 *arg0) {
+    func_801A1074_arg0 *task;
+    s32 count;
+    s32 spriteCount;
+    s32 i;
+
+    if (arg0->unk10 != 0) {
+        arg0->unk10 = 0;
+        D_801C54E4 = D_801C5508->unk1250[0];
+    } else {
+        arg0->unk10 = 1;
+        D_801C54E4 = D_801C5508->unk1250[1];
+    }
+    if (arg0->unkC == 1) {
+        if (arg0->unkF == 0) {
+            arg0->unkF = 1;
+            func_800B2A00(&D_801A4274, D_801C5508->unk0, sizeof(D_801C5508->unk0[0]), 3);
+            func_800B2A00(&D_801A4264, D_801C5508->unk930, sizeof(D_801C5508->unk930[0]), 64);
+        }
+        for (i = 0; i < D_801C54E8->anims->unk010; i++) {
+            task = func_800B2A84(&D_801A4274, func_801A1074);
+            if (task != NULL) {
+                effectFillWords((s32 *)&task->unkC, 0, (sizeof(*task) - sizeof(task->node)) / sizeof(s32));
+                task->unkC = -(i * 2);
+                task->unkE = i;
+                task->unk10 = &D_800EF2D0[D_801C54E8->anims->parts[i].half[0].unk0];
+                func_800B3960(task->unk10, 0xF1, 0, &task->unk14);
+                task->unk14.vy = task->unk10->unk024;
+                effectPoseInit(&D_801A16D8, task->unk1C, sizeof(task->unk1C));
+                func_800C4764(D_801A402C, 0, 128);
+            }
+        }
+    }
+    count = func_800B2B68(&D_801A4274);
+    spriteCount = func_800B2B68(&D_801A4264);
+    if (arg0->unkF != 0 && count == 0 && spriteCount == 0) {
+        return 2;
+    }
+    arg0->unkC++;
+    return 0;
+}
 
 void *func_801A146C(EffectAnimSet *arg0) {
     func_801A1230_arg0 *task;
