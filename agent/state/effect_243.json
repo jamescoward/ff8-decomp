@@ -1911,6 +1911,16 @@
   "status": "matched",
   "updated": "2026-12-23"
  },
+ "asm/ovl/effect_243/nonmatchings/effect_243/func_801A9C98": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "It calls func_801A21F8 on the attachment at 0x60 of the battle slot picked by byte 0x1B of the current D_801CCF78 entry, passing the next script halfword, and reads the resulting x, y and z from D_801CCF5C at 0xF0. It stores them as 16.16 values in the entry's words at 0x5C, 0x60 and 0x64. When bit 0x8000 of D_801CCF60->unk4A is set, it first moves x and z along a script-given angle, by the slot's unk026 times a script-given scale. It then moves the script pointer on by 4 halfwords, or 2 without the bit, and calls the D_801AE2F0 handler selected by the entry's byte 0x18. No direct caller was found in the overlay's asm."
+  ],
+  "status": "matched",
+  "updated": "2026-12-23"
+ },
  "asm/ovl/effect_243/nonmatchings/effect_243/func_801AA088": {
   "attempts": 1,
   "best_diff": 0,
