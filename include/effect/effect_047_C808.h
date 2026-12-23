@@ -8,9 +8,18 @@
 typedef struct {
     /** 0x000 */ u8 pad0[0x164];
     /** 0x164 */ s16 unk164;
+    /** 0x166 */ u8 pad166[0x16A - 0x166];
+    /** 0x16A */ u8 unk16A;
 } D_801D955C_Struct;
 
+typedef struct {
+    /** 0x00 */ u16 unk0;
+    /** 0x02 */ u8 pad2[0x10 - 0x2];
+} D_801D9560_Struct;
+
 extern D_801D955C_Struct *D_801D955C;
+
+extern D_801D9560_Struct *D_801D9560;
 
 void func_801AF4C0(void);
 
