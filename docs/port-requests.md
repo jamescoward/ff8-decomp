@@ -586,8 +586,9 @@ The port needs any array of primitives, ordering tables or draw environments to 
 `extern` and named in the symbols file, or a macro in place of `static` that the port can
 redefine.
 
-Until then: `port/config/patches.txt` turns each `static` into `extern`. `port/config/psx_data.txt`
-can't move a static, since the compiler reaches it through its section.
+Answered: they are declared `extern` in `we_object4.c`, and the split's `world_bss` holds them, so the port
+places them in `psx_ram` like other data. No other array of these types is `static` outside the effect
+overlays.
 
 ## R29. The battle stages' own code
 
