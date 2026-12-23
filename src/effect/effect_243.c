@@ -123,6 +123,13 @@ typedef union {
     D_801CD108_Struct *matrix;
 } func_801A1324_value;
 
+// The match needs one local for both the list searched and the entry returned; with two, the list's address is
+// loaded into another register.
+typedef union {
+    u8 *list;
+    D_801CD108_Struct *matrix;
+} func_801A13B4_value;
+
 // The match needs one local for both the word copied to and the matrix built there afterwards.
 typedef union {
     s32 *words;
@@ -250,7 +257,7 @@ static void func_801A1030(s32 arg0);
 void func_801A114C(s32 arg0);
 D_801CCF78_Struct *func_801A11DC(s32 arg0);
 static D_801CD108_Struct *func_801A1324(void);
-D_801CD108_Struct *func_801A13B4(s32 arg0);
+static D_801CD108_Struct *func_801A13B4(s32 arg0);
 MATRIX *func_801A1440(SVECTOR *arg0, s32 arg1);
 s32 func_801A1674(s32 arg0);
 s32 func_801A16CC(s32 arg0);
@@ -926,7 +933,35 @@ found:
     return GET_OFFSET(D_801CD108_Struct, value.matrix, offset);
 }
 
-INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A13B4);
+static D_801CD108_Struct *func_801A13B4(s32 arg0) {
+    func_801A13B4_value value;
+    s32 offset;
+    s32 unk12;
+
+    unk12 = func_801A11DC(arg0)->unk12;
+    /**
+     * The match needs offset to count bytes and to be set before the list; with an index, the code differs.
+     * It also needs the pointer added first; GET_OFFSET swaps the operands.
+     */
+    for (offset = 0, value.list = (u8 *)D_801CD908; offset < (s32)sizeof(D_801CD908);
+         offset += sizeof(D_801CD908[0])) {
+        if (*(u16 *)&value.list[offset] == unk12) {
+            goto found;
+        }
+    }
+    offset = 0;
+found:
+    offset *= sizeof(D_801CD108_Struct) / sizeof(D_801CD908[0]);
+    // The match needs the address in value first; passing D_801CD108 to GET_OFFSET changes the registers.
+    value.matrix = D_801CD108;
+    value.matrix = GET_OFFSET(D_801CD108_Struct, value.matrix, offset);
+    if (value.matrix->parts.unk12 != 0) {
+        SetGeomScreen(value.matrix->parts.unk12);
+    } else {
+        SetGeomScreen(D_800FA500);
+    }
+    return value.matrix;
+}
 
 MATRIX *func_801A1440(SVECTOR *arg0, s32 arg1) {
     func_801A54B0_view *view;
