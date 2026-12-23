@@ -6,6 +6,18 @@
 #include "battle/bc_object14.h"
 #include "effect/lib/rot.h"
 
+typedef struct {
+    /** 0x0 */ u8 unk0;
+    /** 0x1 */ u8 unk1;
+    /** 0x2 */ u8 unk2;
+    /** 0x3 */ u8 unk3;
+    /** 0x4 */ u8 unk4;
+} D_801B8C44_Struct;
+
+extern D_801B8C44_Struct *D_801B8C44;
+
+void func_801A3404(void);
+
 void func_801A20E0(SVECTOR *arg0, MATRIX *arg1) {
     MATRIX ry;
     MATRIX rx;
@@ -61,7 +73,17 @@ INCLUDE_ASM("asm/ovl/effect_278/nonmatchings/effect_278_20E0", func_801A34B0);
 
 INCLUDE_ASM("asm/ovl/effect_278/nonmatchings/effect_278_20E0", func_801A3568);
 
-INCLUDE_ASM("asm/ovl/effect_278/nonmatchings/effect_278_20E0", func_801A3628);
+static s32 func_801A3628(s32 arg0) {
+    s32 ready = 0;
+
+    if ((arg0 < D_801B8C44->unk4 && D_801B8C44->unk2 != 0 && D_801B8C44->unk1 == 0) || arg0 + 1 < D_801B8C44->unk4) {
+        ready = 1;
+    }
+    if (ready == 0) {
+        func_801A3404();
+    }
+    return ready;
+}
 
 INCLUDE_ASM("asm/ovl/effect_278/nonmatchings/effect_278_20E0", func_801A36BC);
 

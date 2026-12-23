@@ -6,8 +6,21 @@
 #include "effect.h"
 #include "psxsdk/inline_c.h"
 #include "effect/lib/emit.h"
+#include "effect/effect_124.h"
+#include "effect/effect_124_3344.h"
 
-INCLUDE_ASM("asm/ovl/effect_124/nonmatchings/effect_124", func_801A0000);
+static EffectTri *func_801A1840(EffectPrimBuild *prim, u32 *ot, s32 otShift, EffectTri *head);
+static EffectTri *func_801A1480(EffectPrimBuild *prim, u32 *ot, s32 otShift, EffectTri *head);
+static EffectTri *func_801A10DC(EffectPrimBuild *prim, u32 *ot, s32 otShift, EffectTri *head);
+static EffectTri *func_801A0DB8(EffectPrimBuild *prim, u32 *ot, s32 otShift, EffectTri *head);
+static EffectTri *func_801A09D4(EffectPrimBuild *prim, u32 *ot, s32 otShift, EffectTri *head);
+static EffectTri *func_801A0648(EffectPrimBuild *prim, u32 *ot, s32 otShift, EffectTri *head);
+static EffectTri *func_801A0308(EffectPrimBuild *prim, u32 *ot, s32 otShift, EffectTri *head);
+static EffectTri *func_801A0020(EffectPrimBuild *prim, u32 *ot, s32 otShift, EffectTri *head);
+
+func_800B2A84_List *func_801A0000(EffectAnimSet *arg0) {
+    return func_801A4A68(arg0);
+}
 
 static EffectTri *func_801A0020(EffectPrimBuild *prim, u32 *ot, s32 otShift, EffectTri *head) {
     EffectEmitTri *entry;
@@ -763,4 +776,51 @@ static EffectTri *func_801A1840(EffectPrimBuild *prim, u32 *ot, s32 otShift, Eff
     return (EffectTri *)quad;
 }
 
-INCLUDE_ASM("asm/ovl/effect_124/nonmatchings/effect_124", func_801A1C88);
+EffectTri *func_801A1C88(EffectPrimBuild *prim, u32 *ot, s32 otShift, EffectTri *head) {
+    if (!(prim->flags & EFFECT_EMIT_VERTS_SET)) {
+        prim->verts = (u32 *)(prim->stream + 2);
+    }
+    prim->cursor = (s32 *)((u8 *)prim->stream + prim->stream[0]);
+    gte_SetFarColor(prim->color.r, prim->color.g, prim->color.b);
+    if (*prim->cursor != 0) {
+        head = func_801A0020(prim, ot, otShift, head);
+    } else {
+        prim->cursor++;
+    }
+    if (*prim->cursor != 0) {
+        head = func_801A0308(prim, ot, otShift, head);
+    } else {
+        prim->cursor++;
+    }
+    if (*prim->cursor != 0) {
+        head = func_801A0648(prim, ot, otShift, head);
+    } else {
+        prim->cursor++;
+    }
+    if (*prim->cursor != 0) {
+        head = func_801A09D4(prim, ot, otShift, head);
+    } else {
+        prim->cursor++;
+    }
+    if (*prim->cursor != 0) {
+        head = func_801A0DB8(prim, ot, otShift, head);
+    } else {
+        prim->cursor++;
+    }
+    if (*prim->cursor != 0) {
+        head = func_801A10DC(prim, ot, otShift, head);
+    } else {
+        prim->cursor++;
+    }
+    if (*prim->cursor != 0) {
+        head = func_801A1480(prim, ot, otShift, head);
+    } else {
+        prim->cursor++;
+    }
+    if (*prim->cursor != 0) {
+        head = func_801A1840(prim, ot, otShift, head);
+    } else {
+        prim->cursor++;
+    }
+    return head;
+}

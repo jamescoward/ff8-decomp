@@ -5,6 +5,7 @@
 #include "common.h"
 #include "effect/effect_115.h"
 #include "psxsdk/inline_c.h"
+#include "effect/effect_115_2F44.h"
 
 static EffectTri *func_801A0020(EffectPrimBuild *prim, u32 *ot, s32 otShift, EffectTri *head);
 static EffectTri *func_801A0308(EffectPrimBuild *prim, u32 *ot, s32 otShift, EffectTri *head);
@@ -15,7 +16,9 @@ static EffectTri *func_801A10DC(EffectPrimBuild *prim, u32 *ot, s32 otShift, Eff
 static EffectTri *func_801A1480(EffectPrimBuild *prim, u32 *ot, s32 otShift, EffectTri *head);
 static EffectTri *func_801A1840(EffectPrimBuild *prim, u32 *ot, s32 otShift, EffectTri *head);
 
-INCLUDE_ASM("asm/ovl/effect_115/nonmatchings/effect_115", func_801A0000);
+func_800B2A84_List *func_801A0000(EffectAnimSet *arg0) {
+    return func_801A335C(arg0);
+}
 
 static EffectTri *func_801A0020(EffectPrimBuild *prim, u32 *ot, s32 otShift, EffectTri *head) {
     EffectEmitTri *entry;

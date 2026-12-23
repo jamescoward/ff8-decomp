@@ -36,7 +36,17 @@ static s32 func_801A31CC(s32 arg0) {
     return ready;
 }
 
-INCLUDE_ASM("asm/ovl/effect_319/nonmatchings/effect_319_2F58", func_801A3260);
+static s32 func_801A3260(s32 arg0) {
+    s32 ready = 0;
+
+    if ((arg0 < D_801AA3DC->unk4 && D_801AA3DC->unk2 != 0 && D_801AA3DC->unk1 == 0) || arg0 + 1 < D_801AA3DC->unk4) {
+        ready = 1;
+    }
+    if (ready == 0) {
+        func_801A3098();
+    }
+    return ready;
+}
 
 INCLUDE_ASM("asm/ovl/effect_319/nonmatchings/effect_319_2F58", func_801A32F4);
 
