@@ -1004,7 +1004,6 @@ s32 func_800CB0DC(BattleEffectPrim *arg0, u32 *arg1, s32 arg2, s32 arg3) {
     return (s32)p;
 }
 
-#ifdef NON_MATCHING
 s32 func_800CB464(BattleEffectPrim *arg0, u32 *arg1, s32 arg2, s32 arg3) {
     func_800CB464_rec *rec;
     func_800CB464_packet *p;
@@ -1023,7 +1022,13 @@ s32 func_800CB464(BattleEffectPrim *arg0, u32 *arg1, s32 arg2, s32 arg3) {
     // arg3 holds the packet's address as an integer, as the callers pass it.
     p = (func_800CB464_packet *)arg3;
     for (i = 0; i < count; i++, rec++) {
-        gte_ldv3(&verts[rec->unk4], &verts[rec->unk6], &verts[rec->unk8]);
+        /**
+         * The match needs the load inside its own do-while block. gcc counts the uses of verts
+         * there as if they were in a deeper loop, so verts gets its register before i.
+         */
+        do {
+            gte_ldv3(&verts[rec->unk4], &verts[rec->unk6], &verts[rec->unk8]);
+        } while (0);
         gte_rtpt();
         setlen(p, 9);
         color = rec->unk0;
@@ -1096,9 +1101,6 @@ s32 func_800CB464(BattleEffectPrim *arg0, u32 *arg1, s32 arg2, s32 arg3) {
     arg0->unk20 = (s32 *)rec;
     return (s32)p;
 }
-#else
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object16", func_800CB464);
-#endif
 
 s32 func_800CB820(BattleEffectPrim *arg0, u32 *arg1, s32 arg2, s32 arg3) {
     func_800CB820_rec *rec;
