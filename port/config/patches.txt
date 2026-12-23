@@ -130,6 +130,9 @@ src/battle/bc_object12.c |     func_800A1F74(arg0);\n |     if (port_effect_hit_
 src/battle/bc_object11.c | func_800C42FC() != 0) {\n        ret = 1;\n    }\n | func_800C42FC() != 0) {\n        ret = 1;\n    }\n    if (ret == 0 && PORT_EFFECT_HITS()) {\n        ret = 1;\n    }\n | 1
 src/battle/bc_object11.c | if (D_800F16A1 != 1) { | if (D_800F16A1 != 1 || PORT_EFFECT_HITS()) { | 1
 src/battle/bc_object12.c | if (D_800F16A1 != 1) { | if (D_800F16A1 != 1 || PORT_EFFECT_HITS()) { | 2
+# A summon's damage waits for the end of the time in which the player can boost it, so that ends first,
+# as it does by itself: in state 5.
+src/battle/bc_object21.c | void func_800DFEE0(s32 arg0, s32 arg1) {\n | int port_boost_open(void) {\n    if (D_80103568.unkB < 5) {\n        D_80103568.unkB = 5;\n    }\n    return D_80103568.unkB == 5;\n}\n\nvoid func_800DFEE0(s32 arg0, s32 arg1) {\n | 1
 src/battle/bc_object9.c | if (func_800B2B68(D_800EEC58) == 0) { | if (port_effect_run((int (*)(void *))func_800B2B68, D_800EEC58) == 0) { | 1
 
 # These end without a return on a path the game takes, and their caller uses the value. On the PS1

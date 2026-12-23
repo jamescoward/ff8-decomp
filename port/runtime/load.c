@@ -273,19 +273,19 @@ typedef struct {
 static const void *hits_done[MAX_HITS];
 static unsigned int nhits_done; /* since the action began */
 static uint64_t hits_ours;      /* a bit for each that port_effect_hits did */
-static int effect_cut; /* the effect ended before its end */
+int port_effect_cut; /* the effect ended before its end */
 static int doing_hits;
 
 static void cut_effect(void) {
     in_effect = 0;
-    effect_cut = 1;
+    port_effect_cut = 1;
     *effect_over = 1;
 }
 
 void port_effect_action(void) {
     nhits_done = 0;
     hits_ours = 0;
-    effect_cut = 0;
+    port_effect_cut = 0;
 }
 
 static int find_hit(const void *hit) {
@@ -309,9 +309,6 @@ int port_effect_hit_done(const void *hit) {
 
 int port_effect_hits(const void *action, void (*hit)(void *)) {
     const Action *a = action, *last = a + a->more;
-    if (!effect_cut) {
-        return 0;
-    }
     for (; a <= last; a++) {
         int i;
         for (i = 0; i < a->count; i++) {
@@ -323,7 +320,7 @@ int port_effect_hits(const void *action, void (*hit)(void *)) {
             }
         }
     }
-    effect_cut = 0;
+    port_effect_cut = 0;
     return 0;
 }
 
