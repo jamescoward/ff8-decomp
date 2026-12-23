@@ -64,13 +64,9 @@ typedef struct {
 
 typedef struct {
     /** 0x00 */ BattleEffectSlot *unk0;
-    /** 0x04 */ SVECTOR unk4;
-    /** 0x0C */ SVECTOR unkC;
-    /** 0x14 */ s32 unk14;
-    /** 0x18 */ s32 unk18;
-    /** 0x1C */ s32 unk1C;
-    /** 0x20 */ s16 unk20;
-    /** 0x22 */ s16 unk22;
+    /** 0x04 */ u8 pad4[0x10];
+    /** 0x14 */ s16 unk14;
+    /** 0x16 */ s16 unk16;
 } func_801A705C_target;
 
 typedef struct {
@@ -104,6 +100,20 @@ typedef struct {
     /** 0x0F */ u8 unkF;
 } func_801A7DB8_arg0;
 
+typedef struct {
+    /** 0x00 */ func_800B2A84_Node node;
+    /** 0x0C */ SVECTOR unkC;
+    /** 0x14 */ s32 unk14[1];
+} func_801A69F8_arg0;
+
+typedef struct {
+    /** 0x00 */ MATRIX unk0;
+    /** 0x20 */ EffectPrimBuild unk20;
+} func_801A6394_work;
+
+extern s32 D_801A8D88[];
+extern u8 D_801B8C98[];
+extern s32 D_801B8CB4;
 extern func_801A60BC_ret *D_801B8C0C;
 extern func_801A64FC_ret *D_801B8C10;
 extern EffectAnimSet *D_801B8C1C;
@@ -473,7 +483,25 @@ void func_801A61BC(void) {
     D_801B8C10 = D_801B8CB8->unk201C;
 }
 
-INCLUDE_ASM("asm/ovl/effect_070/nonmatchings/effect_070_5440", func_801A61F4);
+s32 func_801A61F4(BattleEffectSlot *arg0, s32 arg1, s32 *arg2) {
+    EffectSkeleton *skeleton = arg0->unk060.mesh->skeleton;
+    EffectJoint *joints = skeleton->joints;
+    EffectJoint *joint;
+
+    if (arg1 >= EFFECT_SKELETON_UNK_F0) {
+        arg1 = skeleton->unk004[arg1 - EFFECT_SKELETON_UNK_F0];
+    }
+    joint = &joints[arg1];
+    if (joint->unk000 < 0) {
+        return 1;
+    } else {
+        ApplyMatrixLV(&arg0->mtx, (VECTOR *)joint->mtx.t, (VECTOR *)arg2);
+        arg2[0] = arg2[0] / 2 + arg0->mtx.t[0];
+        arg2[1] = arg2[1] / 2 + arg0->mtx.t[1];
+        arg2[2] = arg2[2] / 2 + arg0->mtx.t[2];
+        return 0;
+    }
+}
 
 void func_801A62D0(s16 arg0, s16 arg1, s16 arg2, MATRIX *arg3) {
     s32 *word = (s32 *)arg3;
@@ -494,7 +522,32 @@ void func_801A62D0(s16 arg0, s16 arg1, s16 arg2, MATRIX *arg3) {
     arg3->m[2][2] = cosine * arg2 >> 12;
 }
 
-INCLUDE_ASM("asm/ovl/effect_070/nonmatchings/effect_070_5440", func_801A6394);
+void func_801A6394(void) {
+    func_801A6394_work *work;
+    func_801A64FC_ret *entry;
+    s32 turn;
+    s32 i;
+
+    work = func_800B3698(sizeof(func_801A6394_work));
+    work->unk20.unk018 = -0x100;
+    work->unk20.flags = EFFECT_EMIT_TWO_SIDED;
+    turn = D_801B8CB4 > 0 ? 0 : 0x800;
+    entry = D_801B8CB8->unk201C;
+    // The match needs the count to go down.
+    for (i = 64; i != 0; entry++, i--) {
+        if (entry->unk0 != 0) {
+            func_801A62D0(turn, entry->unk4, entry->unk6, &work->unk0);
+            func_801A61F4(entry->unkC->unk0, entry->unk2, work->unk0.t);
+            work->unk0.t[1] += (entry->unkC->unk14 + entry->unkC->unk16) / 4;
+            CompMatrix(&D_800F02C8, &work->unk0, &work->unk0);
+            SetRotMatrix(&work->unk0);
+            SetTransMatrix(&work->unk0);
+            work->unk20.stream = D_801A8D88;
+            D_801B8C14 = func_801A3C9C(&work->unk20, D_800FA5E8->ot, 2, D_801B8C14);
+        }
+    }
+    func_800B36B8(sizeof(func_801A6394_work));
+}
 
 func_801A64FC_ret *func_801A64FC(void) {
     func_801A64FC_ret *entry = D_801B8C10;
@@ -575,7 +628,18 @@ void func_801A6800(BattleEffectSlot *arg0, SVECTOR *arg1, SVECTOR *arg2, s16 arg
     func_800B36B8(sizeof(func_801A6800_work));
 }
 
-INCLUDE_ASM("asm/ovl/effect_070/nonmatchings/effect_070_5440", func_801A69F8);
+s32 func_801A69F8(func_801A69F8_arg0 *arg0) {
+    func_801A443C_arg2 req;
+
+    req.unk0.vx = arg0->unkC.vx;
+    req.unk0.vy = arg0->unkC.vy;
+    req.unk0.vz = arg0->unkC.vz;
+    req.unk20 = D_801B8CB8->unk241C;
+    req.unk8.pad = 0;
+    req.unk18 = D_801B8C98;
+    req.unk1C = -0x80;
+    return effectPoseWalk(arg0->unk14, func_801A443C, (EffectDrawRequest *)&req) == 0 ? 2 : 0;
+}
 
 INCLUDE_ASM("asm/ovl/effect_070/nonmatchings/effect_070_5440", func_801A6A68);
 
