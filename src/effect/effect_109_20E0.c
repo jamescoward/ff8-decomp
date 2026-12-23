@@ -9,8 +9,7 @@
 #include "effect/lib/interpolate.h"
 #include "effect/lib/rot.h"
 #include "psxsdk/inline_c.h"
-
-void func_801A2170(EffectVertexAnim *arg0, s32 arg1, s32 arg2, s32 arg3, SVECTOR *arg4);
+#include "effect/lib/func_801A0370.h"
 
 void func_801A20E0(SVECTOR *arg0, MATRIX *arg1) {
     MATRIX ry;
@@ -25,7 +24,9 @@ void func_801A20E0(SVECTOR *arg0, MATRIX *arg1) {
     MulMatrix0(&yx, &rz, arg1);
 }
 
-INCLUDE_ASM("asm/ovl/effect_109/nonmatchings/effect_109_20E0", func_801A2170);
+void func_801A2170(EffectVertexAnim *anim, s32 frameA, s32 frameB, s32 t, SVECTOR *out) {
+    func_801A0370_1(anim, frameA, frameB, t, out);
+}
 
 void func_801A2274(s32 *arg0, EffectPartPose *arg1, EffectDrawRequest *arg2) {
     func_801A2274_arg2 *req = (func_801A2274_arg2 *)arg2;

@@ -9,10 +9,11 @@
 #include "effect/lib/interpolate.h"
 #include "effect/lib/rot.h"
 #include "psxsdk/inline_c.h"
+#include "effect/lib/func_801A0370.h"
 
-void func_801A20E0(EffectVertexAnim *arg0, s32 arg1, s32 arg2, s32 arg3, SVECTOR *arg4);
-
-INCLUDE_ASM("asm/ovl/effect_122/nonmatchings/effect_122_20E0", func_801A20E0);
+void func_801A20E0(EffectVertexAnim *anim, s32 frameA, s32 frameB, s32 t, SVECTOR *out) {
+    func_801A0370_1(anim, frameA, frameB, t, out);
+}
 
 void func_801A21E4(s32 *arg0, EffectPartPose *arg1, EffectDrawRequest *arg2) {
     func_801A21E4_arg2 *req = (func_801A21E4_arg2 *)arg2;
