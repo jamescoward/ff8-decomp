@@ -118,11 +118,9 @@ and PSY-Z's SDL: `git -C port/psyz submodule update --init external/SDL`. Everyt
   `python3 port/tools/scenario_check.py --disc DISC [--allow-missing] FIXTURE...` runs fixtures
   for 300 frames each and fails unless each one starts, runs them and ends on a frame that isn't
   one colour; with `--allow-missing` a fixture may also stop at a function with no C yet, which it
-  names. CI's disc job runs it. Today `field.txt` and `world.txt` run, and `battle.txt` stops at a
-  function with no C (`func_800ACF84`, once its monsters have loaded). `step-over=` in a fixture names
-  one function with no C that the fixture reaches and doesn't need, and `pad=` holds buttons from a
-  frame on, on both sides of the comparison below. A fixture has
-  a new game's party and story state, which not every field can start from. Of fields 72 to 259, 87
+  names. CI's disc job runs it on `field.txt`, `world.txt` and `battle.txt`. `step-over=` in a fixture
+  names one function with no C that the fixture reaches and doesn't need, and `pad=` holds buttons from
+  a frame on, on both sides of the comparison below. A fixture has a new game's party and story state, which not every field can start from. Of fields 72 to 259, 87
   crash: nearly all of them unpack a model past the end of main RAM, because a script asks for one
   that the field's model table doesn't have in the form the loader reads. The PS1 stops in every one
   of those that was tried there (72, 83, 93, 96, 100, 122, 186 and 200) too.
@@ -153,9 +151,8 @@ and PSY-Z's SDL: `git -C port/psyz submodule update --init external/SDL`. Everyt
   that take a random sequence's start from the vblank count, which get the fixture's seed on both
   sides. The battle reads its files over
   many frames on the PS1, and the port has them at once, so `buffer=` and `reads=` in the fixture hold
-  each read until the frame the PS1 had it. `battle.txt` can't go past frame 83 until `func_800ACF84`
-  has C: with a draft of it, the two match the same way through frame 850. What
-  the comparison found is in `docs/port-requests.md` (R15, R20 to R22, R24, R28 to R33).
+  each read until the frame the PS1 had it. The two also match through a whole
+  fight, which `pad=` can play, but for clocks and one frame of phase. What the comparison found is in `docs/port-requests.md` (R15, R20 to R22, R24, R28 to R33).
 - The host program's SDK is PSY-Z (`port/psyz`, task C5), built by its own CMake project into
   `build/port/host/psyz/` for 32-bit Linux, with the 24-bit primitive tag relative to `psx_ram`
   (`PSYZ_ARENA_TAG`). The program calls `Psyz_ArenaInit(psx_ram, 0x200000)` first and lets PSY-Z

@@ -764,6 +764,24 @@ def library_names(base, cache={}):
     return cache[base]
 
 
+def named_in_c(path, text, base):
+    """True when a symbols line names a function that C of the same binary already defined at base.
+
+    Such a name was accepted when its C was, so its line in the symbols file isn't a new one. Only
+    `type:func` lines of a binary's own functions count. make verify catches a wrong address."""
+    m = re.match(r"\s*(\w+)\s*=\s*0x[0-9A-Fa-f]+\s*;\s*//.*\btype:func\b", text)
+    binary = re.match(r"config/symbols\.(\w+)\.txt$", path)
+    if not m or not binary:
+        return False
+    owner = "SLUS_008.92" if binary.group(1) == "main" else binary.group(1)
+    for src_path, names in (binaries_of_sources() or {}).items():
+        if owner in names:
+            bare = blank(git_show(base, src_path) or "", True)[0]
+            if any(d.group(1) == m.group(1) for d in DEFINITION_RE.finditer(bare)):
+                return True
+    return False
+
+
 def check_symbols(path, added, removed, errors, base):
     """Names need a human to verify them in the running game."""
     lines = (read(path) or "").splitlines()
@@ -774,7 +792,8 @@ def check_symbols(path, added, removed, errors, base):
         text = lines[n - 1] if n <= len(lines) else ""
         if not re.match(r"\s*((func|D|jtbl|L)_[0-9A-Fa-f]+\s*=|//|$)", text) and not (
                 re.match(r"config/symbols\.effect_\d+\.txt$", path)
-                and text.split("=")[0].strip() in library_names(base)):
+                and text.split("=")[0].strip() in library_names(base)) and not (
+                named_in_c(path, text, base)):
             errors.append((path, n, "new name in symbols file; names need human verification"))
 
 

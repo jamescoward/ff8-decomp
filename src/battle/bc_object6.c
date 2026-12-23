@@ -17,9 +17,12 @@
 void func_800A1C98(s32); // cant include bc_object3.h
 void func_800A2F54(void); // cant include bc_object3.h
 void* func_800B0398(u8*); // not included: bc_object9.h breaks func_800ADC48's match
+void func_800B0754(s32, s32, s32, u16); // not included: bc_object9.h breaks func_800ADC48's match
 s8 func_800B0C68(s32, s32); // not included: bc_object9.h breaks func_800ADC48's match
 u16 func_800B1104(s32); // not included: bc_object9.h breaks func_800ADC48's match
 void func_800B16C0(s32 arg0); // not included: bc_object9.h breaks func_800ADC48's match
+void func_800B1C3C(s32 a0, s32 a1, u16 a2); // not included: bc_object9.h breaks func_800ADC48's match
+void func_800B1C68(s32 arg0); // not included: bc_object9.h breaks func_800ADC48's match
 
 extern u8 D_800E3CED[];
 
@@ -785,7 +788,128 @@ s32 func_800ACF2C(s32 arg0) {
     return 1;
 }
 
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object6", func_800ACF84);
+void func_800ACF84(s32 arg0, s32 arg1) {
+    Unk4Struct *section;
+    s32 *offsets;
+    u8 *base;
+    BattleSystem *sys;
+    u16 *unk8;
+    u8 *unkC;
+
+    D_800ED148.unk1309 = arg1;
+    if (!(D_800ED148.entities[arg0].controlFlags & 1)) {
+        return;
+    }
+    if (arg0 >= 3) {
+        section = *D_800ED148.entities[arg0].monsterAiSection;
+        // The offsets are added as integers because pointer arithmetic swaps the operands of the sums.
+        offsets = (s32 *)(section->unk4 + (s32)section);
+        unkC = (u8 *)(section->unkC + (s32)section);
+        unk8 = (u16 *)(section->unk8 + (s32)section);
+        base = (u8 *)offsets;
+    }
+    /**
+     * For a party member (arg0 below 3) the original sets none of these four pointers, and cases 0, 1 and
+     * 4 pass them on all the same. The PS1 passes what the caller left in the registers. A native build
+     * passes whatever the locals hold, which is no valid address.
+     */
+    switch (arg1) {
+    case 0:
+        func_8009AE08(5);
+        func_800AB9B4(arg0, base + offsets[0], unkC, unk8);
+        func_8009AE08(7);
+        break;
+    case 1:
+        func_8009AE08(5);
+        D_800ED148.entities[arg0].unk8A++;
+        func_800AB9B4(arg0, base + offsets[1], unkC, unk8);
+        func_8009AE08(8);
+        break;
+    case 2:
+        if (D_800ED148.entities[arg0].status & 1) {
+            break;
+        }
+        func_8009AE08(5);
+        if (arg0 < 3) {
+            if (D_800ED148.entities[arg0].unk88 >= 3 && (g_battleChars.chars[arg0].characterAbilities & CHAR_ABILITY_COUNTER) &&
+                func_800ACED4(arg0) && D_800ED148.entities[arg0].unk89 == 0) {
+                func_800B0754(arg0, 1, 0, func_800A9904(arg0));
+            }
+            if (D_800ED148.entities[arg0].unk88 >= 3 && D_800ED148.entities[arg0].comFileId == 4 &&
+                D_800ED148.entities[arg0].unk8E == 0 && func_800ACED4(arg0)) {
+                func_800B1C68(arg0);
+            }
+            if (g_battleChars.chars[arg0].characterAbilities & CHAR_ABILITY_AUTO_POTION) {
+                /**
+                 * The match needs base reused here for the entity, and the do/while around it: both
+                 * make gcc give base its register ahead of the other pointers.
+                 */
+                do {
+                    sys = &D_800ED148;
+                    base = (u8 *)sys + arg0 * sizeof(BattleEntity); // entities[0] is now entity arg0
+                    if (((BattleSystem *)base)->entities[0].unk88 != arg0 && func_800ACED4(arg0) &&
+                        ((BattleSystem *)base)->entities[0].unk8E == 0) {
+                        func_800A960C(arg0);
+                    }
+                } while (0);
+            }
+        } else if (func_800ACF2C(arg0)) {
+            func_800AB9B4(arg0, base + offsets[2], unkC, unk8);
+        }
+        func_8009AE08(7);
+        break;
+    case 3:
+        func_8009AE08(5);
+        if (arg0 < 3) {
+            func_800B1C3C(arg0, 0xD, func_800A97FC(arg0) | 0x4000);
+            D_800ED148.unk12F9 = 0;
+        } else {
+            func_800AB9B4(arg0, base + offsets[3], unkC, unk8);
+        }
+        func_8009AE08(7);
+        break;
+    case 4:
+        func_800AB9B4(arg0, base + offsets[4], unkC, unk8);
+        break;
+    case 5:
+        if (D_800ED148.entities[arg0].status & 1) {
+            break;
+        }
+        func_8009AE08(5);
+        func_800B0754(arg0, 0xF6, 0x2B, func_800A97FC(arg0));
+        func_8009AE08(7);
+        break;
+    case 6:
+        if (D_800ED148.entities[arg0].status & 1) {
+            break;
+        }
+        func_8009AE08(5);
+        func_800B0754(arg0, 0, 4, func_800A97FC(arg0));
+        func_8009AE08(7);
+        break;
+    case 7:
+        // The match needs this do/while too: without it arg0 and the pointer to D_800ED148 swap registers.
+        do {
+            func_8009AE08(5);
+            switch (D_800ED148.unk1314) {
+            case 1:
+                func_800B0754(arg0, 0xF5, D_800ED148.unk1314, func_800A972C(1));
+                func_800B0754(arg0, 0, 8, func_800AA4E0() | 0x4000);
+                break;
+            default:
+                func_800B0754(arg0, 0xF5, D_800ED148.unk1314, func_800A972C(D_800ED148.unk1314));
+                break;
+            }
+            func_8009AE08(7);
+        } while (0);
+        break;
+    case 8:
+        func_8009AE08(5);
+        func_800B0754(arg0, 0xF0, D_800ED148.unk1314, D_800ED148.unk12E6);
+        func_8009AE08(7);
+        break;
+    }
+}
 
 /**
  * @brief Set bit 6 of entity flags at 0x8C, call func_800AE6C0, then set

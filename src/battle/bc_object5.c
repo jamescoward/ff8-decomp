@@ -292,6 +292,8 @@ s32 func_800AA71C(s32 arg0, s32 arg1) {
     if (arg0 == 3) {
         return func_800AA4F8(arg1) == 255;
     }
+
+    return 3; // the original leaves the 3 it compared arg0 with
 }
 
 /**
@@ -313,6 +315,8 @@ s32 func_800AA768(s32 arg0, s32 arg1) {
     if (arg0 == 3) {
         return func_800AA530(arg1) == 255;
     }
+
+    return 3; // the original leaves the 3 it compared arg0 with
 }
 
 s32 func_800AA7B4(s32 unused, s32 arg1) {
@@ -356,6 +360,8 @@ s32 func_800AA840(s32 arg0, s32 arg1) {
     if (arg0 == 3) {
         return func_800AA7B4(arg1, arg1) == 255;
     }
+
+    return 3; // the original leaves the 3 it compared arg0 with
 }
 
 s32 func_800AA88C(s32 arg0, s32 arg1) {
@@ -411,6 +417,8 @@ s32 func_800AA980(s32 arg0, s32 arg1) {
     if (arg0 == 3) {
         return (~func_800AA930(arg1)) & 1;
     }
+
+    return 3; // the original leaves the 3 it compared arg0 with
 }
 
 /**
@@ -418,7 +426,7 @@ s32 func_800AA980(s32 arg0, s32 arg1) {
 *
 * If a0 is 0, returns bit a1 of D_8007809A.
 * If a0 is 3, returns the inverse of bit a1 of D_8007809A.
-* Otherwise returns 0 (falls through without setting return value).
+* Otherwise returns 3.
 *
 * @param a0 Mode selector (0 = normal, 3 = inverted).
 * @param a1 Bit position to test.
@@ -433,6 +441,8 @@ s32 func_800AA9C8(s32 arg0, s32 arg1) {
     if (arg0 == 3) {
         return ((g_gameState.mainData.partyLockFlag >> arg1) & 1) ^ 1;
     }
+
+    return 3; // the original leaves the 3 it compared arg0 with
 }
 
 /**
@@ -440,7 +450,7 @@ s32 func_800AA9C8(s32 arg0, s32 arg1) {
  *
  * If a0 == 0, returns 1 when countdownTimer is zero (no battle active).
  * If a0 == 3, returns 1 when countdownTimer is nonzero (battle active).
- * Other values fall through with no explicit return.
+ * Other values return 3.
  *
  * @param a0 Query mode (0 = test no-battle, 3 = test in-battle).
  * @return 1 or 0 based on the flag value.
@@ -454,6 +464,8 @@ s32 func_800AAA10(s32 arg0) {
     if (arg0 == 3) {
         return g_gameState.mainData.countdownTimer != 0;
     }
+
+    return 3; // the original leaves the 3 it compared arg0 with
 }
 
 s32 func_800AAA50(s32 arg0, s32 arg1, s32 bit) {
