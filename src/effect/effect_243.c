@@ -2221,7 +2221,23 @@ void func_801AC914(void) {
 void func_801AC91C(void) {
 }
 
-INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801AC924);
+void func_801AC924(void) {
+    s32 x = D_801CCF7C[1];
+    s32 y = D_801CCF7C[2];
+    s32 z = D_801CCF7C[3];
+    s32 baseX = D_801CD0B8.vx;
+    s32 baseY = D_801CD0B8.vy;
+    s32 baseZ;
+    D_801CCF78_Struct *entry = D_801CCF78;
+
+    // The match needs the first two D_801CD0B8 fields read before the first store and vz after it.
+    entry->unk50[0].word = (x - baseX) << 16;
+    baseZ = D_801CD0B8.vz;
+    entry->unk50[1].word = (y - baseY) << 16;
+    entry->unk50[2].word = (z - baseZ) << 16;
+    func_801A3410();
+    D_801CCF7C += 4;
+}
 
 INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801AC9AC);
 
