@@ -425,6 +425,17 @@ item.
 
 After that: the other three discs, then what the end of Phase D leaves for later.
 
+**With the other discs: the fields disc 1 can't load.** Of 60 fields tried from a new game (82 to
+849, every 13th), 40 crash while loading, on the host and the 3DS, because the loader unpacks a
+model past the end of RAM: 147, 173, 186, 199, 212, 277, 290, 303, 329, 368, 394, 407, 420, 433,
+446, 459, 472, 485, 498, 511, 524, 537, 550, 563, 576, 589, 602, 615, 628, 641, 654, 667, 693, 706,
+771, 797, 810, 823, 836 and 849. It isn't the port: started the same way on the PS1 emulator, 433,
+550 and 706 don't load either, and in 706 the PS1 writes to `0x80200000`, just past its RAM, as the
+port does. Nor does a new game's story state explain it. The model table on the disc has shorter
+entries in all 40 (five words) than the loader reads (eight), and full ones in the 20 that load. A
+guess nobody has confirmed: disc 1 has old copies of rooms that are only visited on a later disc.
+Look at the same fields' tables on the other discs first.
+
 Later, once the game plays through (the owner's idea, 23 December 2026): **one data file made ahead of
 time**. A tool on the player's PC would turn their own four discs into a single file for the console, or
 an installable app that holds it. It would do away with changing discs, make installing simpler, store
