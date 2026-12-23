@@ -125,6 +125,14 @@ and its reason has to say how it was checked (agent/review.md). The options:
     same register, $v0 isn't compared in those trials only; everything else in them still is,
     and $v0 is compared in every other trial. The summary counts the trials it skipped.
 
+Copies. Many effect overlays hold a copy of the same function. A run over every function checks one
+of them for all when both the original and the C are the same in each: the original's instructions
+apart from the overlay's own addresses and labels, and, in the preprocessed C, the function with every
+type, global, prototype and called function it uses. The compiled C, the constant tables and the call
+sites have to be the same too. Anything that differs, or can't be compared (a jump table, say), gets
+its own check, and so does a function with option words. The result counts for each copy separately,
+so weak evidence needs a baseline line for each. See copies.py.
+
 Known false positive: an index that random memory makes far out of range into a local array
 reads different locals in each version. Check a reported difference's addresses before calling
 the C wrong.
@@ -133,6 +141,7 @@ Adapted from ff9-decomp's tools/equiv.py (CC0).
 """
 import argparse
 import bisect
+import collections
 import hashlib
 import multiprocessing
 import os
@@ -146,6 +155,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 import cc_check  # noqa: E402
 import common  # noqa: E402
+import copies  # noqa: E402
 
 ROOT = common.ROOT
 DRAFT_BASE = 0x80600000  # outside RAM, but in the same 256 MB jal region
@@ -1126,6 +1136,95 @@ def compared_globals(images, lo, hi):
     return {g: sorted(v) for g, v in out.items()}
 
 
+def original(binary):
+    """The binary's symbols, those of the binaries under it included, its own functions as
+    {name: (address, size)}, and the rodata and text of all of them (see code_images)."""
+    syms, index, images = {}, {}, []
+    for b in common.binaries()[binary]["under"] + [binary]:
+        elf = common.binaries()[b]["elf"]
+        syms.update(nm(os.path.join(ROOT, elf)))
+        images = code_images(elf) + images
+        if b == binary:
+            for line in run(["mipsel-linux-gnu-nm", "-S", elf]).splitlines():
+                p = line.split()
+                if len(p) == 4 and p[2] in "tT":
+                    index[p[3]] = (int(p[0], 16), int(p[1], 16))
+    return syms, index, images
+
+
+def extent(index, func):
+    """The function's address and size. nm sizes can stop short of a function's switch cases, so
+    this runs up to the next function instead."""
+    addr, size = index[func]
+    return addr, max(size, min((v for v, _ in index.values() if v > addr), default=addr + size) - addr)
+
+
+def split_asm(src, func):
+    """The split asm the file includes for the function."""
+    for folder, name in re.findall(r'INCLUDE_ASM\("([^"]+)",\s*(\w+)\)', open(os.path.join(ROOT, src)).read()):
+        if name == func:
+            return open(os.path.join(ROOT, folder, name + ".s")).read()
+    raise copies.Differs("the file has no INCLUDE_ASM for %s" % func)
+
+
+def copy_key(args):
+    """What has to be the same in two functions for one check to stand for both (see copies.py), or
+    None when the function needs its own. The compile only happens with with_c, since most functions'
+    asm is already unlike any other's."""
+    src, func, binary, with_c = args
+    try:
+        under = common.binaries()[binary]["under"]
+        if built_nonmatching(under + [binary]):
+            return None  # the check says what is wrong
+        syms, index, images = original(binary)
+        oaddr, osize = extent(index, func)
+        own = [(v, v + size) for v, _, size in elf_loads(os.path.join(ROOT, common.binaries()[binary]["elf"]))]
+        names = copies.Symbols(func, syms, (min(v for v, _ in own), max(v for _, v in own)),
+                               [(v, v + len(d)) for v, d in code_images(common.binaries()[binary]["elf"])],
+                               {v for v, _ in index.values()})
+        data, start = next((d, v) for v, d in images if v <= oaddr and oaddr + osize <= v + len(d))
+        words = struct.unpack_from("<%dI" % (osize // 4), data, oaddr - start)
+        asm, calls = copies.asm_key(split_asm(src, func), oaddr, words, names)
+        # How these callees return and which registers they keep comes from their own code.
+        starts = sorted(set(syms.values()))
+        if at_callees(images, oaddr, oaddr + osize, starts) or set(calls) & set(handwritten(src)) \
+                or any(w >> 26 == 0 and w & 63 == 8 and w >> 21 & 31 == 1 for w in words):
+            return None
+        key = [tuple(under), asm]
+        if not with_c:
+            return tuple(key)
+        # What the trials start from.
+        key.append([(names.name(next(k for k, v in syms.items() if v == a)), d)
+                    for a, d in constant_tables(binary, under + [binary], images, oaddr, osize, syms)])
+        key.append(call_sites(func, binary))
+        with tempfile.TemporaryDirectory() as tmp:
+            obj, ipath = compile_c(src, binary, tmp)
+            listing = run(["mipsel-linux-gnu-objdump", "-drz", "-j", ".text", obj])
+            offsets = {}
+            for line in run(["mipsel-linux-gnu-nm", obj]).splitlines():
+                p = line.split()
+                if len(p) == 3 and p[1] in "tT" and "." not in p[2] and not p[2].startswith("__gnu_compiled"):
+                    offsets[p[2]] = int(p[0], 16)
+            key.append(copies.object_key(listing, func, offsets, names))
+            key.append(copies.c_key(open(ipath).read(), func, calls, names))
+        return hashlib.sha256(repr(key).encode()).hexdigest()
+    except (copies.Differs, RuntimeError, KeyError, StopIteration, OSError):
+        return None
+
+
+def same_as(jobs, imap):
+    """{a job's number: the number of the earlier job it is a copy of}. A function with options is
+    never a copy: they were checked for that function alone."""
+    numbers = [i for i, (_, opts, _) in enumerate(jobs) if not opts]
+    for with_c in (False, True):
+        groups = {}
+        for i, key in zip(numbers, imap(copy_key, [jobs[i][2][:3] + (with_c,) for i in numbers])):
+            if key is not None:
+                groups.setdefault(key, []).append(i)
+        numbers = sorted(i for group in groups.values() if len(group) > 1 for i in group)
+    return {i: group[0] for group in groups.values() for i in group[1:]}
+
+
 def check(src, func, binary, trials, verbose, seed=0, opts=None):
     """Returns (agree, total, message, weak): weak lists why agreeing trials are thin evidence.
     opts: the function's options from equiv.txt (see parse_baseline_key)."""
@@ -1137,21 +1236,10 @@ def check(src, func, binary, trials, verbose, seed=0, opts=None):
     if stale:
         return 0, 0, ("%s was built with NON_MATCHING=1, so the build holds the C and not the original; "
                       "run `make verify-%s` first" % (stale[0], common.short(binary))), []
-    syms, index, images = {}, {}, []
-    for b in loaded:
-        elf = binaries[b]["elf"]
-        syms.update(nm(os.path.join(ROOT, elf)))
-        images = code_images(elf) + images
-        if b == binary:
-            for line in run(["mipsel-linux-gnu-nm", "-S", elf]).splitlines():
-                p = line.split()
-                if len(p) == 4 and p[2] in "tT":
-                    index[p[3]] = (int(p[0], 16), int(p[1], 16))
+    syms, index, images = original(binary)
     if func not in index:
         return 0, 0, "%s is not in %s's ELF" % (func, binary), []
-    oaddr, osize = index[func]
-    # nm sizes can stop short of a function's switch cases; run up to the next function instead
-    osize = max(osize, min((v for v, _ in index.values() if v > oaddr), default=oaddr + osize) - oaddr)
+    oaddr, osize = extent(index, func)
 
     callers = inline_callers(src, func, oaddr, images, index, sorted(set(syms.values())))
     if callers:
@@ -1436,8 +1524,19 @@ def main(argv=None):
         jobs.append((key, options.get(key, {}), (src, func, binary, a.trials, a.v, a.seed, options.get(key, {}))))
     # The functions don't depend on each other: one process each, printed in their order.
     pool = multiprocessing.Pool(min(a.j, len(jobs))) if a.j > 1 and len(jobs) > 1 else None
-    results = (pool.imap if pool else map)(check_job, [args for _, _, args in jobs])
-    for (key, opts, (src, func, *_)), (agree, total, msg, weak) in zip(jobs, results):
+    imap = pool.imap if pool else map
+    copy_of = same_as(jobs, imap)
+    stands_for = collections.Counter(copy_of.values())
+    checked = iter(imap(check_job, [args for i, (_, _, args) in enumerate(jobs) if i not in copy_of]))
+    results = []
+    for i, (key, opts, (src, func, *_)) in enumerate(jobs):
+        results.append(results[copy_of[i]] if i in copy_of else next(checked))
+        agree, total, msg, weak = results[i]
+        if i in copy_of:
+            msg = "the same asm and C as %s in %s, whose check stands for it" % (
+                jobs[copy_of[i]][2][1], jobs[copy_of[i]][2][0])
+        elif i in stands_for:
+            msg += "\n    this check stands for %d functions with the same asm and C" % (stands_for[i] + 1)
         if opts:
             if "gte-ignore" in opts:
                 msg += "\n    GTE data registers %s left out, as %s documents" % (
@@ -1463,8 +1562,8 @@ def main(argv=None):
     if not a.src and a.trials >= 200:
         for key in sorted(k for k in baseline if k not in seen):
             print("not weak any more, remove from %s: %s" % (os.path.relpath(common.baseline_path("equiv"), ROOT), key))
-    print("equiv: %d functions, %d differ or failed, %d with weak evidence that the baseline doesn't list" % (
-        len(todo), failed, thin))
+    print("equiv: %d functions in %d checks, %d differ or failed, %d with weak evidence that the baseline "
+          "doesn't list" % (len(todo), len(jobs) - len(copy_of), failed, thin))
     return 1 if failed or thin else 0
 
 

@@ -55,6 +55,10 @@ jobs:
           python3 -c 'import yaml' 2>/dev/null || pip install --break-system-packages pyyaml
           python3 tools/portability/run.py --source-only
 
+      - name: equiv.py only groups exact copies
+        if: ${{ !cancelled() }}
+        run: python3 tools/portability/copies_test.py
+
       # 900-odd existing findings, so this only reports for now.
       - name: Symbol hygiene (report only)
         if: ${{ !cancelled() }}
