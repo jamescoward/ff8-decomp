@@ -187,6 +187,14 @@ typedef union {
     s16 *ptr;
 } func_801A8D5C_src;
 
+// The match needs one local for the unk50 entry, the script pointer and the compared value; with separate ones,
+// the registers differ.
+typedef union {
+    D_801CCF78_Struct_Unk50 *entry;
+    s16 *ptr;
+    s32 word;
+} func_801A84B8_limit;
+
 typedef struct {
     /** 0x00 */ D_801CD108_Struct unk0;
     /** 0x20 */ VECTOR unk20;
@@ -3751,7 +3759,33 @@ void func_801A84A0(void) {
     D_801CCF7C += 3;
 }
 
-INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A84B8);
+void func_801A84B8(void) {
+    s32 flags = D_801CCF60->unk4A;
+    s32 value;
+    func_801A84B8_limit limit;
+
+    /**
+     * Bits 12 to 14 are an index into unk50, whose entries are four bytes, so shifting by 10 gives a byte offset.
+     * The match needs this single shift; shifting by 12 and then indexing or scaling makes it unsigned.
+     */
+    value = (flags & D_801CCF60_STRUCT_UNK4A_MASK_7000) >> 10;
+    limit.entry = D_801CCF78->unk50;
+    limit.entry = GET_OFFSET(D_801CCF78_Struct_Unk50, limit.entry, value);
+    value = limit.entry->half.unk2;
+    limit.ptr = D_801CCF7C;
+    limit.word = limit.ptr[1];
+    if (flags & D_801CCF60_STRUCT_UNK4A_FLAG_8000) {
+        limit.word = limit.word < value;
+    } else {
+        limit.word = value < limit.word;
+    }
+    if (limit.word) {
+        D_801CCF7C += 3;
+    } else {
+        // The offset is in bytes.
+        D_801CCF7C = (s16 *)((u8 *)D_801CCF7C + D_801CCF7C[2]);
+    }
+}
 
 void func_801A8544(void) {
     s32 end = D_801CCF7C[1];
