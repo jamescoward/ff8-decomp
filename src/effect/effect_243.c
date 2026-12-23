@@ -34,6 +34,7 @@
 #define FUNC_801A247C_MAX 10000
 #define FUNC_801A5280_SIZE 20
 #define FUNC_801A6578_COUNT 4
+#define FUNC_801A663C_COUNT 4
 #define FUNC_801A6BD8_COUNT 3
 #define FUNC_801A6D28_SIZE 16
 #define FUNC_801A78B0_VALUE_8 8
@@ -2249,7 +2250,52 @@ void func_801A6578(void) {
     D_801CCF7C = src;
 }
 
-INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A663C);
+void func_801A663C(void) {
+    s16 flags = D_801CCF60->unk4A;
+    D_801CCF5C_Struct_Unk44 *unk44 = D_801CCF5C->unk44.ptr;
+    s32 bits = flags & (D_801CCF60_STRUCT_UNK4A_FLAG_100 | D_801CCF60_STRUCT_UNK4A_FLAG_200);
+    u8 *dst;
+    s16 *src;
+    s32 size;
+    s32 shift;
+    s32 i;
+    s32 limit;
+    s32 value;
+
+    if (bits == 0) {
+        dst = unk44->unk10.unk0.bytes;
+        size = sizeof(s32);
+        shift = 8;
+    } else {
+        if (bits == D_801CCF60_STRUCT_UNK4A_FLAG_100) {
+            dst = unk44->unk10.halfArrays.unk10.bytes;
+        } else {
+            dst = unk44->unk10.halfArrays.unk18.bytes;
+        }
+        size = sizeof(s16);
+        shift = 0;
+    }
+    // The match needs the limit in a local.
+    limit = size * FUNC_801A663C_COUNT;
+    src = &D_801CCF7C[1];
+    for (i = 0; i < limit; i += size) {
+        if (flags < 0) {
+            value = *src;
+            if (value != 0) {
+                value = func_801A1674(value);
+                // The match needs the shift written out in both branches.
+                if (size != sizeof(s16)) {
+                    *(s32 *)&dst[i] += value << shift;
+                } else {
+                    *(s16 *)&dst[i] += value << shift;
+                }
+            }
+            src++;
+        }
+        flags <<= 1;
+    }
+    D_801CCF7C = src;
+}
 
 INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A6774);
 
