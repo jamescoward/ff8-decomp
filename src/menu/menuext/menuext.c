@@ -75,7 +75,6 @@ extern u8 D_801E8D00[];
 extern u8 D_801E8D80[];
 extern func_801E59A0_arg1 D_801E8E00[];
 extern u8 D_801E9600[];
-void *func_801E7B00(void *, void *, s32, s32, s32);
 void *func_801E7D88(void *, void *, s32, s32, s32);
 void *func_801E8058(void *, void *, s32, s32, s32);
 
@@ -101,6 +100,7 @@ static s32 func_801E64B4(ExtMenuCtx *arg0);
 static void func_801E6748(ExtMenuCtx *arg0);
 static void *func_801E76D4(void *arg0, void *arg1, s32 arg2, s32 arg3, s32 arg4);
 static void *func_801E7858(void *arg0, void *arg1, s32 arg2, s32 arg3, s32 arg4);
+static void *func_801E7B00(void *arg0, void *arg1, s32 arg2, s32 arg3, s32 arg4);
 static void *func_801E82B4(ExtMenuCtx *arg0, u32 *arg1, void *arg2, s32 arg3, s32 arg4);
 static void *func_801E8598(ExtMenuCtx *arg0, void *arg1, void *arg2);
 
@@ -1435,7 +1435,35 @@ void *func_801E79C8(ExtMenuCtx *ctx, void *ot, void *prim, s32 x, s32 y) {
     return prim;
 }
 
-INCLUDE_ASM("asm/ovl/menuext/nonmatchings/menuext", func_801E7B00);
+static void *func_801E7B00(void *arg0, void *arg1, s32 arg2, s32 arg3, s32 arg4) {
+    MenuDisplayConfig *cfg = &g_menuDisplayCfg;
+    ExtMenuCtx *ctx = (ExtMenuCtx *)cfg->dataPtr; // dataPtr is s32 and stores a pointer here.
+    s32 charIdx = cfg->unk1E[0];
+    s32 index = arg2 * 4 + arg3;
+    s32 quantity = g_gameState.chars[charIdx].magic[index].quantity;
+    s32 rowX = cfg->windowBackgroundRect.x + arg4;
+    s32 rowY = cfg->windowBackgroundRect.y + arg3 * 13;
+    s32 dir;
+    s32 x;
+    s32 y;
+
+    // The index variable is reused for the magic id because the registers only match the original this way.
+    index = g_gameState.chars[charIdx].magic[index].magicId;
+    if (quantity != 0 && index != 0) {
+        if (func_801F1CE8(charIdx, index) != 0) {
+            x = rowX + 97;
+            y = rowY + 7;
+            arg1 = drawIcon(arg0, arg1, ICON_JUNCTION_MARK, x, y, g_menuTint[MENU_TINT_NORMAL]);
+        }
+        dir = func_801E76A8(func_801E5B88(ctx->unk45, ctx->unk24, ctx->unk46, index, quantity, ctx->unk47));
+        x = rowX + 12;
+        y = rowY + 7;
+        arg1 = func_801F0FEC(arg0, arg1, x, y, getMagicNamePtr(index), dir);
+        x = rowX + 142;
+        arg1 = drawNumberMenuTint(arg0, arg1, (y << 16) | (x & 0xFFFF), quantity, dir);
+    }
+    return arg1;
+}
 
 void *func_801E7C9C(void *arg0, u8 *arg1, s32 arg2, s32 arg3, s32 arg4) {
     MenuDisplayConfig *cfg;
