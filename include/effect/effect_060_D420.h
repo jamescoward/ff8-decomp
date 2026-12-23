@@ -4,6 +4,8 @@
 #include "common.h"
 #include "battle.h"
 #include "psxsdk/libgte.h"
+#include "effect.h"
+#include "battle/bc_object9.h"
 
 typedef struct {
     /** 0x00 */ SVECTOR unk0;
@@ -20,5 +22,7 @@ typedef struct {
 extern D_801AF71C_Struct *D_801AF71C;
 
 void func_801AEEB4(void);
+
+extern func_800B2A84_List D_801D92E0;
 
 #endif /* EFFECT_EFFECT_060_D420_H */

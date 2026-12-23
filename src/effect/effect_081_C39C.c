@@ -5,6 +5,8 @@
 #include "effect/lib/drawscript.h"
 #include "effect/lib/entity.h"
 
+static s32 func_801ACEFC(EffectEntity *entity);
+
 void func_801ACEF4(EffectEntity *entity);
 
 void func_801ACECC(EffectEntity *entity);
@@ -196,7 +198,11 @@ static void func_801ACFD0(EffectEntity *entity) {
 
 INCLUDE_ASM("asm/ovl/effect_081/nonmatchings/effect_081_C39C", func_801ACFE4);
 
-INCLUDE_ASM("asm/ovl/effect_081/nonmatchings/effect_081_C39C", func_801AD054);
+static void func_801AD054(EffectEntity *entity) {
+    entity->unk063 = 1;
+    effectSpawnTask(&D_801D6F70, func_801ACEFC, 0x58, entity);
+    entity->pc++;
+}
 
 static void func_801AD0AC(EffectEntity *entity) {
     if (entity->unk063 != 0) {
