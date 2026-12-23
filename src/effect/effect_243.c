@@ -113,6 +113,7 @@ static s32 func_801A2194(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 RECT *func_801A18C4(void);
 static s32 func_801A18F0(RECT *arg0, u16 *arg1);
 void func_801A0FB4(s32 arg0);
+void func_801A1030(s32 arg0);
 void func_801A114C(s32 arg0);
 D_801CCF78_Struct *func_801A11DC(s32 arg0);
 D_801CD108_Struct *func_801A1324(void);
@@ -143,7 +144,7 @@ void func_801AD094(void);
 void func_801AD464(void);
 void func_801AD8C4(void);
 static void func_801AD8A4(void);
-void func_801ADBF4(void);
+static void func_801ADBF4(void);
 
 INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A0000);
 
@@ -4175,7 +4176,38 @@ void func_801ADBC8(void) {
     D_801CCF7C++;
 }
 
-INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801ADBF4);
+static void func_801ADBF4(void) {
+    s32 i;
+    s32 value; // The match needs this reused for unk42 and unk12.
+    u16 *entry;
+
+    if (D_801CCF60->unk43 == 0) {
+        D_801CCF78->unk0[0] = 0;
+        D_801CCF78->unk0[1] = 0;
+        D_801CCF78->unk0[2] = 0;
+        // The first two halfwords of unkC are cleared as one packed word.
+        *(s32 *)D_801CCF78->unkC = 0;
+        value = D_801CCF60->unk42;
+        func_801A1030(value);
+        func_801A10EC(value);
+        D_801CCF7C = NULL;
+        D_801CCF6C->unk18--;
+        D_801CCF60->unk3E = D_801CCF78->unkC8;
+        D_801CCF60->unk44--;
+        value = D_801CCF78->unk12;
+        // The match needs the entries read as unsigned through a pointer walk; indexing the array doesn't match.
+        entry = (u16 *)D_801CD908;
+        for (i = 0; i < D_801CD908_COUNT; i++, entry++) {
+            if (value == *entry) {
+                *entry = 0;
+                return;
+            }
+        }
+    } else {
+        D_801CCF7C = NULL;
+        D_801CCF60->unk3E = -0x8000;
+    }
+}
 
 void func_801ADCF0(void) {
     if (func_801A11DC(D_801CCF7C[1]) == D_801CCF64->unk90) {

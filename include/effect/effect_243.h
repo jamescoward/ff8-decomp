@@ -215,7 +215,7 @@ typedef union {
 typedef struct {
     /** 0x00 */ s32 unk0[3];
     /** 0x0C */ s16 unkC[3];
-    /** 0x12 */ s16 unk12;
+    /** 0x12 */ u16 unk12;
     /** 0x14 */ s16 unk14;
     /** 0x16 */ s16 unk16;
     /** 0x18 */ D_801CCF78_Struct_Unk18 unk18;
