@@ -3,7 +3,9 @@
 
 #include "common.h"
 #include "effect.h"
+#include "effect/effect_116.h"
 
+#define D_801B3648_UNK2E50_SIZE 0x13000
 #define D_801B3648_UNK3C9FC_COUNT 256
 #define D_801B3648_UNK40200_COUNT 512
 
@@ -34,8 +36,22 @@ typedef struct D_801B3648_Entry {
 } D_801B3648_Entry;
 
 typedef struct {
-    /** 0x00000 */ u8 pad0[0x8D0];
-    /** 0x008D0 */ u8 unk8D0[0x2C6A4 - 0x8D0];
+    /** 0x000 */ func_800B2A84_Node node;
+    /** 0x00C */ s16 unkC;
+    /** 0x00E */ u8 padE[0x10 - 0xE];
+    /** 0x010 */ s32 unk10;
+    /** 0x014 */ u8 pad14[0x28 - 0x14];
+    /** 0x028 */ BattleEffectSlot unk28;
+    /** 0x0C4 */ u8 padC4[0x8D0 - 0xC4];
+} func_80199390_arg0; /* 0x8D0 */
+
+typedef struct {
+    /** 0x00000 */ func_80199390_arg0 unk0;
+    /** 0x008D0 */ u8 unk8D0[0x2E50 - 0x8D0];
+    /** 0x02E50 */ u8 unk2E50[2][D_801B3648_UNK2E50_SIZE];
+    /** 0x28E50 */ s32 unk28E50;
+    /** 0x28E54 */ D_801B364C_Struct unk28E54;
+    /** 0x28E9C */ u8 pad28E9C[0x2C6A4 - 0x28E9C];
     /** 0x2C6A4 */ u8 unk2C6A4[0x8220];
     /** 0x348C4 */ u8 unk348C4[0x4220];
     /** 0x38AE4 */ u8 unk38AE4[0x3F18];

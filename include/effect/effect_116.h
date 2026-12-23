@@ -11,6 +11,8 @@ typedef struct {
     /** 0x04 */ u8 *unk4;
 } D_801B364C_Entry;
 
+#define D_801B364C_UNK8_COUNT 8
+
 typedef struct {
     /** 0x00 */ u8 unk0;
     /** 0x01 */ u8 unk1;
@@ -18,8 +20,8 @@ typedef struct {
     /** 0x03 */ u8 unk3;
     /** 0x04 */ u8 unk4;
     /** 0x05 */ u8 pad5[3];
-    /** 0x08 */ D_801B364C_Entry unk8[0];
-} D_801B364C_Struct;
+    /** 0x08 */ D_801B364C_Entry unk8[D_801B364C_UNK8_COUNT];
+} D_801B364C_Struct; /* 0x48 */
 
 // Callers pass the same memory to func_801A1C88 as an EffectPrimBuild, whose cursor at 0x20 overlaps unk1C here.
 typedef struct {

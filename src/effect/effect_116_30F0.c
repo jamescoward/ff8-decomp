@@ -7,6 +7,7 @@
 #include "psxsdk/inline_c.h"
 #include "psxsdk/libc.h"
 #include "battle/bc_object11.h"
+#include "battle/bc_object14.h"
 #include "battle/bc_object16.h"
 #include "effect/gte_func_801A459C.h"
 #include "effect/lib/fill.h"
@@ -15,6 +16,7 @@
 #include "effect/lib/func_801A0370.h"
 #include "effect/effect_116.h"
 #include "effect/effect_116_30F0.h"
+#include "peripherals/vibration.h"
 
 #define FUNC_80193F88_END (-1)
 #define FUNC_80193FF0_END (-1)
@@ -193,13 +195,21 @@ extern s32 D_801AF01C[];
 
 extern BattleSpriteAnim D_801B0B64;
 
+extern u8 D_801B1490[];
+
 extern BattleEffectSlot *D_801B1774;
+
+extern func_800B2A84_List D_801B1778;
+
+extern func_800B2A84_List D_801B1788;
 
 extern func_800B2A84_List D_801B1798;
 
 extern func_800B2A84_List D_801B17A8;
 
 extern func_800B2A84_List D_801B17B8;
+
+extern func_800B2A84_List D_801B17C8;
 
 extern func_800B2A84_List D_801B17D8;
 
@@ -208,7 +218,12 @@ extern func_8019AFE0_arg0 D_801B17E8;
 extern void *D_801B17FC;
 extern s32 D_801B1800;
 extern s32 D_801B1808;
+extern MATRIX D_801B180C;
 extern s32 D_801B182C;
+extern s32 D_801B1830;
+extern u8 D_801B1844;
+
+extern MATRIX D_801B3650;
 
 extern u8 D_801B3670[D_801B3670_SIZE][D_801B3670_SIZE];
 
@@ -287,6 +302,8 @@ static void func_80198184(func_80198184_arg0 *arg0, func_80198184_arg0 *arg1, DV
 s32 func_80198C34(func_80198C34_arg0 *arg0);
 
 static void func_80199278(EffectMesh *arg0, func_80198C34_Unk14 *arg1, func_80198C34_Unk18 *arg2, s32 arg3, s32 arg4, s32 arg5);
+
+s32 func_80199390(func_80199390_arg0 *arg0);
 
 s32 func_8019AFE0(func_8019AFE0_arg0 *arg0);
 
@@ -1328,7 +1345,57 @@ static void func_80199278(EffectMesh *arg0, func_80198C34_Unk14 *arg1, func_8019
 
 INCLUDE_ASM("asm/ovl/effect_116/nonmatchings/effect_116_30F0", func_80199390);
 
-INCLUDE_ASM("asm/ovl/effect_116/nonmatchings/effect_116_30F0", func_8019AFE0);
+s32 func_8019AFE0(func_8019AFE0_arg0 *arg0) {
+    func_80199390_arg0 *task;
+    s32 liveTasks;
+
+    if (arg0->unk10 != 0) {
+        arg0->unk10 = 0;
+        D_801B17FC = D_801B3648->unk2E50[0];
+    } else {
+        arg0->unk10 = 1;
+        D_801B17FC = D_801B3648->unk2E50[1];
+    }
+    D_801B1830 = 0;
+    if (arg0->unkC == 2 && D_8019B3C8 == 0 && arg0->unkF == 0) {
+        arg0->unkF = 1;
+        func_800B2A00(&D_801B17C8, &D_801B3648->unk0, sizeof(D_801B3648->unk0), 1);
+        task = func_800B2A84(&D_801B17C8, func_80199390);
+        // the fill clears everything after the node, as whole words
+        effectFillWords((s32 *)&task->unkC, 0, (sizeof(*task) - sizeof(task->node)) / sizeof(s32));
+        task->unk10 = startVibration(D_801B1490, 1, 128);
+        func_80190060(&D_801B3648->unk28E54);
+        D_801B3648->unk28E50 = 1;
+    }
+    if (arg0->unkF != 0) {
+        func_801930F0(&D_800F02C8, &D_801B3650);
+        liveTasks = func_800B2B68(&D_801B17C8);
+        if (D_801B17B8.unk0 != NULL) {
+            func_800BD1B4(&D_801B3648->unk0.unk28.unk060, &D_801B3648->unk0.unk28.mtx);
+            func_800B2B68(&D_801B17B8);
+            func_800BC420(&D_801B3648->unk0.unk28.unk060);
+        } else {
+            task = NULL; // never read again, but the compiled code only matches the original with it
+        }
+        SetRotMatrix(&D_800F02C8);
+        SetTransMatrix(&D_800F02C8);
+        func_800B2B68(&D_801B17A8);
+        SetRotMatrix(&D_801B180C);
+        SetTransMatrix(&D_801B180C);
+        func_800B2B68(&D_801B1798);
+        func_800B2B68(&D_801B1788);
+        func_800B2B68(&D_801B1778);
+    }
+    func_800C6DB4(D_801B1830, 0);
+    if (D_8019B3C8 != 0) {
+        return 0;
+    }
+    if (arg0->unkF != 0 && liveTasks == 0) {
+        return D_801B1844 != 0 ? 2 : 0;
+    }
+    arg0->unkC++;
+    return 0;
+}
 
 func_800B2A84_List *func_8019B25C(EffectAnimSet *arg0) {
     func_8019AFE0_arg0 *task;
