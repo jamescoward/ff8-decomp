@@ -31,6 +31,7 @@ extern s32 func_800BD82C(WorldObjList *worldObjList, SlotEntry *slot, s32 marker
 extern s32 func_800BDEF4(SlotEntry *arg0, s32 arg1, s32 arg2);
 extern void func_800BE284(SlotEntry *arg0);
 extern void func_800BE3D0(SlotEntry *arg0, SlotEntry *arg1);
+extern s32 func_800BE63C(s32 reset);
 extern s32 func_800BE720(ActorRecord *arg0);
 extern void func_800BEC60(WorldObjList *worldObjList);
 extern s32 func_800BF024(WorldBlockPolygon *cand, SVECTOR *point, AngleSlot *out, WorldBlockPolygon *end);
@@ -40,6 +41,7 @@ extern void func_800BF2E8(WorldBlock *p, s32 *ot, WorldPrimBank *pools);
 
 extern s32 func_800BD754(s32 target);
 extern s32 func_800BD7A4(s32 arg0, s32 arg1);
+extern s32 func_800BD7E4(s32 charIdx);
 extern s32 func_800BED90(s32 *arg0, s32 *arg1);
 extern void func_800BE9F8(s32 arg);
 extern s32 func_800BEB84(s32 idx);

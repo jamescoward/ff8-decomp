@@ -21,6 +21,8 @@ extern void clearEntityFlags(void);
 /** @brief Read the 2-bit packed flag at the given key (256-entry table). */
 extern s32 getPackedField2Bit(s32 key);
 
+extern s32 lookupFieldTable(s32 tableIdx);
+
 /** @brief Update one packed-flag table slot from a step tick. */
 extern void func_800383B8(s32 key, s32 status);
 

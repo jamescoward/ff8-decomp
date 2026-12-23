@@ -1,6 +1,12 @@
 #include "common.h"
 #include "psxsdk/libgte.h"
 #include "psxsdk/inline_c.h"
+#include "psxsdk/libetc.h"
+#include "283B0.h"
+#include "ability.h"
+#include "character.h"
+#include "game.h"
+#include "gamestate.h"
 #include "world/we_object2.h"
 #include "world/we_object1.h"
 #include "world/we_object3.h"
@@ -9,6 +15,7 @@
 #include "world/we_object6.h"
 #include "world/we_object8.h"
 #include "world/we_object9.h"
+#include "world/we_object10.h"
 
 #define D_800C4D98_STATE_0 0
 #define D_800C4D98_STATE_1 1
@@ -25,6 +32,16 @@
 #define FUNC_800B8C70_STEP_COUNT 16
 #define FUNC_800B8C70_D_800DBF18_MAX 8
 #define FUNC_800B8C70_D_800C4D58_LIMIT 400
+
+#define D_800DBF80_FLAG_40 0x40
+#define D_800DBF80_FLAG_80 0x80
+
+#define D_800DBF88_STATE_0 0
+#define D_800DBF88_STATE_1 1
+#define D_800DBF88_STATE_2 2
+#define D_800DBF88_STATE_3 3
+#define D_800DBF88_STATE_4 4
+#define D_800DBF88_STATE_5 5
 
 typedef struct {
     /** 0x00 */ VECTOR unk0;
@@ -43,6 +60,17 @@ extern s16 D_800DBEFA;
 extern Vec3 D_800DBF08;
 extern s16 D_800DBF18;
 extern MATRIX D_800DBF28;
+extern s32 D_800C5D6C;
+extern u8 D_800DBF58[3];
+extern s32 D_800DBF68[3];
+extern s32 D_800DBF74;
+extern s32 D_800DBF78;
+extern s32 D_800DBF7C;
+extern u8 D_800DBF80;
+extern u8 D_800DBF81;
+extern s32 D_800DBF88[3];
+extern u8 D_800DBF94[3];
+extern s32 D_800DBF98[3];
 
 // Not static: in the normal build only the INCLUDE_ASM function calls it, and gcc would drop it.
 s32 func_800B97A0(s32 which, s16 angle, SVECTOR v[3]);
@@ -380,4 +408,209 @@ s32 func_800B99A4(u16 *arg0) {
     return 0;
 }
 
+#ifdef NON_MATCHING
+static inline s32 func_800B9D38_1(void) {
+    s32 current;
+
+    current = D_800D2278[D_800C4D04];
+    return current & (current ^ D_800D2278[(D_800C4D04 + 1) % WORLD_PAD_BANKS]) & PADRdown;
+}
+
+static inline void func_800B9D38_2(s32 arg0) {
+    func_8009D8A8(arg0);
+    D_800C4D9C = D_800C4D9C_STATE_0;
+    D_800D23D8.header[0] = 0;
+}
+
+static inline void func_800B9D38_3(s32 arg0) {
+    CharacterData *character;
+    s32 i;
+
+    D_800DBF94[arg0] = g_gameState.battleParty[arg0];
+    if (D_800DBF94[arg0] == PARTY_SLOT_EMPTY) {
+        D_800DBF88[arg0] = D_800DBF88_STATE_5;
+        return;
+    }
+    for (i = 0; i < CHARACTER_COUNT; i++) {
+        if (g_gameState.chars[i].characterId == D_800DBF94[arg0]) {
+            D_800DBF58[arg0] = i;
+            break;
+        }
+    }
+    character = &g_gameState.chars[D_800DBF58[arg0]];
+    D_800DBF88[arg0] = D_800DBF88_STATE_0;
+    for (i = 0; i < 3; i++) {
+        if (character->commands[i] == ABILITY_DRAW) {
+            D_800DBF88[arg0] = D_800DBF88_STATE_1;
+            break;
+        }
+    }
+    if (D_800DBF88[arg0] == D_800DBF88_STATE_0) {
+        return;
+    }
+    for (i = 0; i < MAGIC_SLOT_COUNT; i++) {
+        if (character->magic[i].magicId == D_800DBF80) {
+            D_800DBF68[arg0] = i;
+            D_800DBF98[arg0] = 100 - character->magic[i].quantity;
+            D_800DBF88[arg0] = D_800DBF98[arg0] <= 0 ? D_800DBF88_STATE_2 : D_800DBF88_STATE_3;
+            return;
+        }
+    }
+    for (i = 0; i < MAGIC_SLOT_COUNT; i++) {
+        if (character->magic[i].quantity == 0) {
+            D_800DBF68[arg0] = i;
+            D_800DBF98[arg0] = 100;
+            D_800DBF88[arg0] = D_800DBF88_STATE_4;
+            return;
+        }
+    }
+    D_800DBF88[arg0] = D_800DBF88_STATE_2;
+}
+
+void func_800B9D38(void) {
+    CharacterData *character;
+    s32 state;
+    s32 count;
+    s32 i;
+
+    if (D_800C4D9C == D_800C4D9C_STATE_0 && func_800B9D38_1() && (D_800C4D38 < 10 || D_800C4D38 == VEHICLE_UNK80)
+        && D_800C4D7C == -1 && D_800C4DBC == 0 && D_800D23D8.header[0] == 0) {
+        // The polygon records start one word into the section.
+        D_800DBF74 = func_800BCF84(D_800D212C, D_800C4D64 - (WorldBlockPolygon *)(D_800C97A0 + 1));
+        if (D_800DBF74 < 0) {
+            return;
+        }
+        D_800DBF74 += 128;
+        D_800D23D8.header[0] = D_800D23D8_STATE_10;
+        D_800C4DBC = 1;
+        state = getPackedField2Bit(D_800DBF74);
+        if (state == 2 || state == 3) {
+            D_800C4D9C = D_800C4D9C_STATE_3;
+            return;
+        }
+        if (state == 0 || state == 1) {
+            D_800C4D9C = D_800C4D9C_STATE_2;
+            func_80099EDC(10);
+            D_800DBF80 = lookupFieldTable(D_800DBF74);
+            D_800DBF81 = (D_800DBF80 & D_800DBF80_FLAG_80) ? 6 : 2;
+            D_800DBF81 = D_800DBF81 * (func_8009CC3C() + 128) / 512 + 1;
+            D_800DBF78 = (D_800DBF80 & D_800DBF80_FLAG_40) ? 2 : 3;
+            D_800DBF80 &= ~(D_800DBF80_FLAG_80 | D_800DBF80_FLAG_40);
+            func_800BC8B8(D_800DCC78, D_800DBF80);
+            func_800BCC70(D_800DCB78, 3, D_800DCC78, NULL, NULL, NULL);
+            func_8009B358(3, -2, D_800DCB78);
+        }
+        for (i = 0; i < 3; i++) {
+            func_800B9D38_3(i);
+        }
+        for (i = 0; i < 3; i++) {
+            if (D_800DBF88[i] != D_800DBF88_STATE_0 && D_800DBF88[i] != D_800DBF88_STATE_5) {
+                return;
+            }
+        }
+        D_800C4D9C = D_800C4D9C_STATE_1;
+        return;
+    }
+
+    switch (D_800C4D9C) {
+    case D_800C4D9C_STATE_1:
+    case D_800C4D9C_STATE_3:
+        func_8009B358(3, D_800C4D9C == D_800C4D9C_STATE_1 ? 18 : 19, NULL);
+        if (func_800B9D38_1() && func_8009D9C8(3)) {
+            func_800B9D38_2(3);
+        }
+        break;
+    case D_800C4D9C_STATE_2:
+        if (!func_800B9D38_1() || !func_8009D9C8(3)) {
+            break;
+        }
+        D_800C5D6C = 0;
+        func_8009D8A8(3);
+        D_800C4D9C = D_800C4D9C_STATE_4;
+        func_800BCC70(D_800DCD78, 1, NULL, NULL, NULL, NULL);
+        for (i = 0; i < 3; i++) {
+            if (D_800DBF94[i] == PARTY_SLOT_EMPTY) {
+                continue;
+            }
+            if (D_800DBF88[i] == D_800DBF88_STATE_0 || D_800DBF88[i] == D_800DBF88_STATE_2) {
+                func_800BC6E8(D_800DCC78, 42);
+            } else {
+                func_800BC6E8(D_800DCC78, 41);
+            }
+            func_800BC7D0(D_800DCCF8, D_800DBF94[i]);
+            if (hasJunctionedAbility(func_800BD7E4(i), D_800DBF80)) {
+                func_800BC6E8(D_800DCDF8, 47);
+            } else {
+                func_800BC6E8(D_800DCDF8, 48);
+            }
+            func_800BCA74(D_800DCD78, 2, D_800DCC78, D_800DCCF8, D_800DCDF8, NULL);
+            D_800C5D6C++;
+        }
+        func_8009B550(4, -2, D_800DCD78, 1, D_800C5D6C + 1, 2, 1);
+        break;
+    case D_800C4D9C_STATE_4:
+        D_800DBF7C = func_8009D864(4);
+        if (D_800DBF7C < 0) {
+            break;
+        }
+        if (D_800DBF7C == 0) {
+            func_800B9D38_2(4);
+            break;
+        }
+        i = D_800DBF7C - 1;
+        if (D_800DBF88[i] == D_800DBF88_STATE_2) {
+            D_800C4D9C = D_800C4D9C_STATE_5;
+            func_8009B358(D_800DBF7C + 4, 22, NULL);
+        } else if (D_800DBF88[i] == D_800DBF88_STATE_0) {
+            D_800C4D9C = D_800C4D9C_STATE_6;
+            func_8009B358(D_800DBF7C + 4, 23, NULL);
+        } else if (D_800DBF88[i] == D_800DBF88_STATE_3 || D_800DBF88[i] == D_800DBF88_STATE_4) {
+            func_8009D8A8(4);
+            count = D_800DBF81;
+            if (count == 0) {
+                count = 1;
+            } else if (count > D_800DBF98[i]) {
+                count = D_800DBF98[i];
+            }
+            D_800DBF81 = count;
+            func_800BC7D0(D_800DCC78, D_800DBF94[i]);
+            func_800BC8B8(D_800DCCF8, D_800DBF80);
+            func_800BCA54(D_800DCD78, D_800DBF81);
+            func_800BCC70(D_800DCB78, 4, D_800DCC78, D_800DCCF8, D_800DCD78, NULL);
+            character = &g_gameState.chars[D_800DBF58[i]];
+            if (D_800DBF88[i] == D_800DBF88_STATE_3) {
+                character->magic[D_800DBF68[i]].quantity += D_800DBF81;
+            } else if (D_800DBF88[i] == D_800DBF88_STATE_4) {
+                character->magic[D_800DBF68[i]].magicId = D_800DBF80;
+                character->magic[D_800DBF68[i]].quantity = D_800DBF81;
+            }
+            func_800383B8(D_800DBF74, D_800DBF78);
+            D_800C4D9C = D_800C4D9C_STATE_7;
+            func_800BE63C(1);
+            func_80099EDC(11);
+        }
+        break;
+    case D_800C4D9C_STATE_5:
+    case D_800C4D9C_STATE_6:
+        if (func_800B9D38_1() && func_8009D9C8(D_800DBF7C + 4)) {
+            func_8009D8A8(D_800DBF7C + 4);
+            D_800C4D9C = D_800C4D9C_STATE_4;
+            func_8009B550(4, -2, D_800DCD78, 1, D_800C5D6C + 1, 2, 1);
+        }
+        break;
+    case D_800C4D9C_STATE_7:
+        if (func_800BE63C(0)) {
+            func_8009B358(3, -2, D_800DCB78);
+            D_800C4D9C = D_800C4D9C_STATE_8;
+        }
+        break;
+    case D_800C4D9C_STATE_8:
+        if (func_800B9D38_1() && func_8009D9C8(3)) {
+            func_800B9D38_2(3);
+        }
+        break;
+    }
+}
+#else
 INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object8", func_800B9D38);
+#endif
