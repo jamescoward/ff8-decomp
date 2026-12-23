@@ -1235,6 +1235,16 @@
   "status": "matched",
   "updated": "2026-12-23"
  },
+ "asm/ovl/effect_243/nonmatchings/effect_243/func_801A6E84": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Goes through the byte list D_801CD008 until 0xFF, keeping its position in D_801CCF5C->unk0. For each byte it points D_801CCF78 at that 0x100-byte record of D_801CCF64->unk90, sets D_801CCF60->unk4C from the low 12 bits of the record's unk48, and calls the D_801AE4DC function selected by the record's unk1C. The value at D_801CCF64->unk7C gets bit 0x80000000 set before the call; when bit 0 of the record's unk4C is set, the value from unkD8 is swapped into unk7C for the call, then the result is saved back to unkD8 and unk7C is restored. The only caller found is func_801A0BAC in the same overlay."
+  ],
+  "status": "matched",
+  "updated": "2026-12-23"
+ },
  "asm/ovl/effect_243/nonmatchings/effect_243/func_801A703C": {
   "attempts": 1,
   "best_diff": 0,
