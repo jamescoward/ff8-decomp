@@ -272,6 +272,7 @@ typedef struct {
 #define D_801CD908_COUNT 64
 #define D_801CDAC8_COUNT 4
 #define D_801CDBC8_COUNT 16
+#define D_801CDE48_COUNT 16
 
 extern s32 D_801AE294[D_801AE294_COUNT];
 extern void (*D_801AE2F0[D_801AE2F0_COUNT])(void);
@@ -290,6 +291,8 @@ extern MATRIX D_801CDAC8[D_801CDAC8_COUNT];
 extern RECT D_801CDBC8[D_801CDBC8_COUNT];
 extern u8 D_801CDE44;
 extern u8 D_801CDE45;
+extern u8 D_801CDE46;
+extern RECT D_801CDE48[D_801CDE48_COUNT];
 extern s32 D_801CDEC8[];
 
 void func_801A10EC(s32 arg0);
