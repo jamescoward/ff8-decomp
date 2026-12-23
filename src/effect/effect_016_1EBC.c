@@ -128,7 +128,9 @@ void func_801A25E8(EffectEntity *entity);
 
 static void func_801A28A4(EffectEntity *entity);
 
-void *func_801A5870(func_801A5870_arg0 *arg0, u32 *arg1, s32 arg2, void *arg3);
+void *func_801A520C(func_801A5870_arg0 *arg0, u32 *arg1, s32 arg2, void *arg3);
+
+static void *func_801A5870(func_801A5870_arg0 *arg0, u32 *arg1, s32 arg2, void *arg3);
 
 void func_801A5F7C(EffectEntity *entity, s16 arg1);
 
@@ -771,7 +773,64 @@ INCLUDE_ASM("asm/ovl/effect_016/nonmatchings/effect_016_1EBC", func_801A50EC);
 
 INCLUDE_ASM("asm/ovl/effect_016/nonmatchings/effect_016_1EBC", func_801A520C);
 
-INCLUDE_ASM("asm/ovl/effect_016/nonmatchings/effect_016_1EBC", func_801A5870);
+static void *func_801A5870(func_801A5870_arg0 *arg0, u32 *arg1, s32 arg2, void *arg3) {
+    BattleSpriteAnim *anim = arg0->unk0.anim;
+    u16 *offsets = anim->offsets;
+    u8 *frame;
+
+    arg0->unk0.frameCount = anim->frameCount;
+    // Frames are byte offsets into the animation, and each starts with its sprite count.
+    frame = (u8 *)anim + offsets[arg0->unk0.frame];
+    arg0->unk0.sprites = (BattleSprite *)frame;
+    arg0->unk0.spriteCount = *(s32 *)frame;
+    // Stepping over the count through the field, not through frame, is needed for the match.
+    arg0->unk0.sprites = (BattleSprite *)((s32 *)arg0->unk0.sprites + 1);
+    arg0->unk0.nextOffset = offsets[arg0->unk0.frame + 1];
+    if (arg0->unk0.spriteCount < 0) {
+        arg0->unk0.spriteCount &= ~BATTLE_SPRITE_COUNT_FLAG;
+        arg0->unk0.flags |= BATTLE_SPRITE_FLAG_ADDITIVE;
+    }
+    arg0->unk0.corners[3].vz = 0;
+    arg0->unk0.corners[2].vz = 0;
+    arg0->unk0.corners[1].vz = 0;
+    arg0->unk0.corners[0].vz = 0;
+    gte_ReadRotMatrix(&arg0->unk0.mtx);
+    if (arg0->unk0.flags & BATTLE_SPRITE_FLAG_ROTATE) {
+        RotMatrixZ(arg0->unk0.angle - D_800F02A0, &arg0->unk0.mtx);
+    } else if (!(arg0->unk0.flags & BATTLE_SPRITE_FLAG_NO_ROLL)) {
+        RotMatrixZ(-D_800F02A0, &arg0->unk0.mtx);
+    }
+    if (arg0->unk0.flags & BATTLE_SPRITE_FLAG_SCALE) {
+        arg0->unk0.scale.vz = ONE;
+        ScaleMatrixL(&arg0->unk0.mtx, &arg0->unk0.scale);
+    }
+    if (!(arg0->unk0.flags & BATTLE_SPRITE_FLAG_COLOUR)) {
+        // The original sets all four bytes of the colour with one word store.
+        *(u32 *)&arg0->unk0.colour = BATTLE_SPRITE_COLOUR_DEFAULT;
+    }
+    if (!(arg0->unk0.flags & BATTLE_SPRITE_FLAG_KEEP_CLUT0)) {
+        arg0->unk0.clutRow[0] = anim->clutRow[0];
+    }
+    if (!(arg0->unk0.flags & BATTLE_SPRITE_FLAG_KEEP_CLUT1)) {
+        arg0->unk0.clutRow[1] = anim->clutRow[1];
+    }
+    if (!(arg0->unk0.flags & BATTLE_SPRITE_FLAG_KEEP_CLUT2)) {
+        arg0->unk0.clutRow[2] = anim->clutRow[2];
+    }
+    if (!(arg0->unk0.flags & BATTLE_SPRITE_FLAG_KEEP_CLUT3)) {
+        arg0->unk0.clutRow[3] = anim->clutRow[3];
+    }
+    if (arg0->unk0.flags & BATTLE_SPRITE_FLAG_UV_INSET) {
+        arg0->unk0.uvInset = 1;
+    } else {
+        arg0->unk0.uvInset = 0;
+    }
+    arg0->unk0.cos = ONE;
+    arg0->unk0.lastAngle = 0;
+    arg0->unk0.sin = 0;
+    arg0->unk0.otz = -1;
+    return func_801A520C(arg0, arg1, arg2, arg3);
+}
 
 INCLUDE_ASM("asm/ovl/effect_016/nonmatchings/effect_016_1EBC", func_801A5AD8);
 
