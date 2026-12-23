@@ -82,6 +82,8 @@ extern s32 D_800DBFA8;
 extern u8 D_800DCB78[];
 extern u8 D_800DCC78[];
 extern u8 D_800DCCF8[];
+extern u8 D_800DCD78[];
+extern u8 D_800DCDF8[];
 extern func_800BA870_arg0 D_800DCE78[FUNC_800BA870_RECORD_COUNT];
 extern LINE_G2 D_800DD0D8[2 * FUNC_800BA870_RECORD_COUNT][FUNC_800BA870_LINE_COUNT];
 extern DR_TPAGE D_800DD5D8[2 * FUNC_800BA870_RECORD_COUNT];
@@ -90,7 +92,14 @@ extern s32 func_800BC218(s32, VECTOR *, SVECTOR *);
 
 /* Per-scene angle bias applied to a placed sprite fan. */
 extern s32 func_800BC5E0(s32 ctx);
+extern u8 *func_800BC6E8(u8 *dst, s32 idx);
 extern u8 *func_800BC744(u8 *dst, s32 idx);
+extern u8 *func_800BC7D0(u8 *dst, s32 idx);
+extern void func_800BC8B8(u8 *buf, s32 magicId);
+extern void func_800BCA54(u8 *buf, s32 id);
+extern u8 *func_800BCA74(u8 *dst, s32 idx, u8 *p1, u8 *p2, u8 *p3, u8 *p4);
+extern u8 *func_800BCC70(u8 *dst, s32 idx, u8 *p1, u8 *p2, u8 *p3, u8 *p4);
+extern s32 func_800BCF84(s32 id, s32 param);
 extern s32 func_800BD040(s32 unused);
 extern void func_800BFFEC(void);
 extern u8 *func_800BC8D8(u8 *buf, s32 magicId);
