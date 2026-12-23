@@ -25,7 +25,7 @@ static EffectTri *func_801A30F4(func_801A2890_arg0 *arg0, u32 *arg1, s32 arg2, E
 EffectTri *func_801A367C(func_801A2890_arg0 *arg0, u32 *arg1, s32 arg2, EffectTri *arg3);
 static EffectTri *func_801A3CA4(func_801A2890_arg0 *arg0, u32 *arg1, s32 arg2, EffectTri *arg3);
 static EffectTri *func_801A3FD0(func_801A2890_arg0 *arg0, u32 *arg1, s32 arg2, EffectTri *arg3);
-EffectTri *func_801A437C(func_801A2890_arg0 *arg0, u32 *arg1, s32 arg2, EffectTri *arg3);
+static EffectTri *func_801A437C(func_801A2890_arg0 *arg0, u32 *arg1, s32 arg2, EffectTri *arg3);
 EffectTri *func_801A4944(func_801A2890_arg0 *arg0, u32 *arg1, s32 arg2, EffectTri *arg3);
 
 static func_800B2A84_List *func_801A0000(EffectAnimSet *arg0) {
@@ -1097,7 +1097,146 @@ static EffectTri *func_801A3FD0(func_801A2890_arg0 *arg0, u32 *arg1, s32 arg2, E
     return (EffectTri *)quad;
 }
 
-INCLUDE_ASM("asm/ovl/effect_207/nonmatchings/effect_207", func_801A437C);
+static EffectTri *func_801A437C(func_801A2890_arg0 *arg0, u32 *arg1, s32 arg2, EffectTri *arg3) {
+    EffectEmitGouraudTexTri *entry;
+    EffectGouraudTexTri *tri;
+    EffectGouraudTexTri *prim;
+    DR_TWIN *twin;
+    u32 *ot;
+    s32 *cursor;
+    s32 *next;
+    u32 *verts;
+    s32 count;
+    s32 reject;
+    s32 i;
+    s32 idx0;
+    s32 idx1;
+    s32 idx2;
+    s32 uv0;
+    s32 uv1;
+    s32 uv2;
+
+    cursor = arg0->unk34;
+    verts = arg0->unk4;
+    count = cursor[0];
+    next = cursor + 1;
+    arg0->unk34 = next;
+    entry = (EffectEmitGouraudTexTri *)next;
+    for (i = 0, tri = (EffectGouraudTexTri *)arg3; i < count; i++, entry++) {
+        // The do/while (0) makes gcc count these uses of verts as one loop deeper, so
+        // verts is given its register before i, as in the original. The indices are read
+        // outside it because entry would otherwise be given its register too early.
+        idx0 = entry->idx0;
+        idx1 = entry->idx1;
+        idx2 = (u16)entry->idx2uv2;
+        do {
+            gte_ldv3(&verts[idx0], &verts[idx1], &verts[idx2]);
+        } while (0);
+        gte_rtpt();
+        setlen(tri, 9);
+        tri->rgb0 = entry->colour0;
+        tri->uv0.word = entry->uv0;
+        tri->uv1.word = entry->uv1;
+        tri->uv2.word = entry->idx2uv2 >> 16;
+        gte_stflg(&arg0->unk44);
+        if (!(arg0->unk44 & (EFFECT_GTE_UNK20000 | EFFECT_GTE_UNK40000))) {
+            gte_nclip();
+            reject = 0;
+            gte_stopz(&arg0->unk38);
+            if (arg0->unk38 >= 0 || (arg0->unk1C & EFFECT_EMIT_G_TWO_SIDED)) {
+                gte_stsxy3(&tri->x0, &tri->x1, &tri->x2);
+                gte_avsz3();
+                if (tri->x0 >= EFFECT_EMIT_CLIP_X) {
+                    reject = EFFECT_CLIP_X0;
+                }
+                if (tri->x1 >= EFFECT_EMIT_CLIP_X) {
+                    reject |= EFFECT_CLIP_X1;
+                }
+                if (tri->x2 >= EFFECT_EMIT_CLIP_X) {
+                    reject |= EFFECT_CLIP_X2;
+                }
+                if (tri->y0 >= EFFECT_EMIT_CLIP_Y) {
+                    reject |= EFFECT_CLIP_Y0;
+                }
+                if (tri->y1 >= EFFECT_EMIT_CLIP_Y) {
+                    reject |= EFFECT_CLIP_Y1;
+                }
+                if (tri->y2 >= EFFECT_EMIT_CLIP_Y) {
+                    reject |= EFFECT_CLIP_Y2;
+                }
+                if ((reject & EFFECT_CLIP_TRI_X) != EFFECT_CLIP_TRI_X &&
+                    (reject & EFFECT_CLIP_TRI_Y) != EFFECT_CLIP_TRI_Y) {
+                    gte_stotz(&arg0->unk40);
+                    if (arg0->unk1C & EFFECT_EMIT_G_DEPTH_CUE) {
+                        gte_ldrgb3(&entry->colour1, &entry->colour2, &tri->rgb0);
+                        gte_lddp(arg0->unkC);
+                        gte_dpct();
+                        gte_strgb3(&tri->rgb1, &tri->rgb2, &tri->rgb0);
+                    } else {
+                        tri->rgb1 = entry->colour1;
+                        tri->rgb2 = entry->colour2;
+                    }
+                    if (arg0->unk1C & EFFECT_EMIT_G_SEMITRANS) {
+                        tri->rgb0 |= EFFECT_PRIM_CODE(2);
+                    }
+                    if (arg0->unk1C & EFFECT_EMIT_G_OPAQUE) {
+                        tri->rgb0 &= ~EFFECT_PRIM_CODE(2);
+                    }
+                    arg0->unk40 += arg0->unk18;
+                    if (arg0->unk40 < 0) {
+                        arg0->unk40 = 0;
+                    }
+                    ot = &arg1[arg0->unk40 >> arg2];
+                    if ((arg0->unk22 | arg0->unk20) != 0) {
+                        if (arg0->unk20 != 0) {
+                            uv0 = tri->uv0.byte[0] + arg0->unk20;
+                            uv1 = tri->uv1.byte[0] + arg0->unk20;
+                            uv2 = tri->uv2.byte[0] + arg0->unk20;
+                            if ((uv0 | uv1 | uv2) > 0xFF) {
+                                tri->uv0.byte[0] = uv0 - arg0->unk2C.w;
+                                tri->uv1.byte[0] = uv1 - arg0->unk2C.w;
+                                tri->uv2.byte[0] = uv2 - arg0->unk2C.w;
+                            } else {
+                                tri->uv0.byte[0] = uv0;
+                                tri->uv1.byte[0] = uv1;
+                                tri->uv2.byte[0] = uv2;
+                            }
+                        }
+                        if (arg0->unk22 != 0) {
+                            uv0 = tri->uv0.byte[1] + arg0->unk22;
+                            uv1 = tri->uv1.byte[1] + arg0->unk22;
+                            uv2 = tri->uv2.byte[1] + arg0->unk22;
+                            if ((uv0 | uv1 | uv2) > 0xFF) {
+                                tri->uv0.byte[1] = uv0 - arg0->unk2C.h;
+                                tri->uv1.byte[1] = uv1 - arg0->unk2C.h;
+                                tri->uv2.byte[1] = uv2 - arg0->unk2C.h;
+                            } else {
+                                tri->uv0.byte[1] = uv0;
+                                tri->uv1.byte[1] = uv1;
+                                tri->uv2.byte[1] = uv2;
+                            }
+                        }
+                        prim = tri++;
+                        twin = (DR_TWIN *)tri;
+                        tri = (EffectGouraudTexTri *)(twin + 1);
+                        setTexWindow(twin, &arg0->unk24);
+                        addPrim(ot, twin);
+                        addPrim(ot, prim);
+                        twin = (DR_TWIN *)tri;
+                        tri = (EffectGouraudTexTri *)(twin + 1);
+                        setTexWindow(twin, &arg0->unk2C);
+                        addPrim(ot, twin);
+                    } else {
+                        addPrim(ot, tri);
+                        tri++;
+                    }
+                }
+            }
+        }
+    }
+    arg0->unk34 = (s32 *)entry;
+    return (EffectTri *)tri;
+}
 
 INCLUDE_ASM("asm/ovl/effect_207/nonmatchings/effect_207", func_801A4944);
 
