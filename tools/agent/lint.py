@@ -44,10 +44,10 @@ HIGH_HALF_RE = re.compile(r"\b0[xX](80[0-7][0-9A-Fa-f]|[aA]0[0-7][0-9A-Fa-f]|[19
                           r"\s*\)*\s*(<<\s*(16|0[xX]10)\b|\*\s*(65536|0[xX]10000)\b)")
 
 ASM_FREE = ("include/include_asm.h", "include/psxsdk/", "src/psxsdk/")
-# The one inline asm macro the owner allowed outside the SDK (AGENTS.md, "Portable code"): only in
-# this file, and only word for word.
-ALLOWED_ASM_PATH = "include/effect/gte_func_801A0774.h"
-ALLOWED_ASM = r'''#define gte_func_801A0774(r0) __asm__ volatile ( \
+# The inline asm macros the owner allowed outside the SDK (AGENTS.md, "Portable code"): each only in
+# its own file, and only word for word.
+ALLOWED_ASM = {
+    "include/effect/gte_func_801A0774.h": (r'''#define gte_func_801A0774(r0) __asm__ volatile ( \
     "lw     $13, 4( %0 );" \
     "lw     $12, 0( %0 );" \
     "sra    $14, $13, 16;" \
@@ -57,7 +57,37 @@ ALLOWED_ASM = r'''#define gte_func_801A0774(r0) __asm__ volatile ( \
     : \
     : "r"(r0) \
     : "$12", "$13", "$14")
-'''
+''',),
+    "include/effect/gte_func_801A00DC.h": (r'''#define gte_func_801A00DC(r0) __asm__ volatile ( \
+    "swc2   $9, 0( %0 )" \
+    : \
+    : "r"(r0) \
+    : "memory")
+''',),
+    "include/effect/gte_func_801A2144.h": (r'''#define gte_func_801A2144_ld(r0) __asm__ volatile ( \
+    "lhu    $12, 0( %0 );" \
+    "lhu    $13, 2( %0 );" \
+    "lhu    $14, 4( %0 );" \
+    "sll    $13, $13, 16;" \
+    "or     $12, $12, $13;" \
+    "mtc2   $12, $0;" \
+    "mtc2   $14, $1" \
+    : \
+    : "r"(r0) \
+    : "$12", "$13", "$14")
+''', r'''#define gte_func_801A2144_st(r0) __asm__ volatile ( \
+    "mfc2   $12, $9;" \
+    "mfc2   $13, $10;" \
+    "mfc2   $14, $11;" \
+    "sh     $12, 0( %0 );" \
+    "sh     $13, 2( %0 );" \
+    "andi   $14, $14, 0xFFFF;" \
+    "sw     $14, 4( %0 )" \
+    : \
+    : "r"(r0) \
+    : "$12", "$13", "$14", "memory")
+''',),
+}
 INCLUDE_ASM_LINE_RE = re.compile(r'^INCLUDE_(ASM|RODATA)\("asm[\w./]*", \w+\);[ \t]*$', re.M)
 INCLUDE_ASM_RE = re.compile(r'INCLUDE_ASM\(\s*"([^"]+)"\s*,\s*(\w+)\s*\)')
 
@@ -306,12 +336,12 @@ def asm_findings(src):
     or a macro that hides the keyword."""
     if src.path.startswith(ASM_FREE):
         return
-    allowed = src.raw.find(ALLOWED_ASM) if src.path == ALLOWED_ASM_PATH else -1
+    allowed = [(src.raw.find(text), len(text)) for text in ALLOWED_ASM.get(src.path, ())]
     for m in re.finditer(r"\b(__asm__|__asm|asm)\b", src.bare):
         start = src.bare.rfind("\n", 0, m.start()) + 1
         if re.match(r"[ \t]*#[ \t]*include\b", src.bare[start:m.start()]):
             continue
-        if allowed >= 0 and allowed <= m.start() < allowed + len(ALLOWED_ASM):
+        if any(0 <= at <= m.start() < at + size for at, size in allowed):
             continue
         yield m.start(), m.end(), "inline asm, or a register or symbol pinned with an asm label"
     for m in re.finditer(r"\bINCLUDE_(ASM|RODATA)\b", src.code):

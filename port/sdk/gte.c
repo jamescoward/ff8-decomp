@@ -108,6 +108,22 @@ void port_gte_ldbkdir(u32 r, u32 g, u32 b) {
     C_W(15, b);
 }
 
+/* IR1 alone, as a word. */
+void port_gte_func_801A00DC(u32 out) { W(out, 0) = (u32)(int32_t)(int16_t)D_R(9); }
+
+/* V0 from three halfwords, which may not be word aligned. */
+void port_gte_func_801A2144_ld(u32 v) {
+    D_W(0, (u32)H(v, 0) | (u32)H(v, 2) << 16);
+    D_W(1, H(v, 4));
+}
+
+/* IR1 to IR3 to an SVECTOR whose pad is cleared. */
+void port_gte_func_801A2144_st(u32 out) {
+    H(out, 0) = (uint16_t)D_R(9);
+    H(out, 2) = (uint16_t)D_R(10);
+    W(out, 4) = D_R(11) & 0xFFFF;
+}
+
 /* L11 to L13 of the light matrix from an SVECTOR, and L21 and RBK from its pad. */
 void port_gte_func_801A0774(u32 v) {
     C_W(8, W(v, 0));
