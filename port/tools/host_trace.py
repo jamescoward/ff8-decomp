@@ -13,8 +13,13 @@ N seconds (default 60). Each logged name is the program's name for the function 
 prefix, port/tools/ff8link.py); it is mapped back to the binary and the function through
 missing.txt, or, for one the game reached through a data pointer (which missing.txt doesn't list),
 through the link's native index (linkinfo.json). An SDK function the port's glue doesn't do yet
-(port/sdk/, logged with its file) is left out: it is never the loop's to do. tools/agent/pick.py puts the functions of host_boot.txt first, in file order, so
-the agent loop works on what stops the port next.
+(port/sdk/, logged with its file) is left out: it is never the loop's to do. tools/agent/pick.py puts
+the functions of host_boot.txt first, in file order, so the agent loop works on what stops the port
+next.
+
+A func_XXXXXXXX that no binary in config/ff8.yaml has is code of an overlay that isn't split yet.
+The loop can't write its C, so pick.py must not offer it, but it does stop the port: the trace has it
+as a comment, in its place in the order, with the binaries that call it.
 
 The first missing function is where the program would stop without --continue-missing; the
 ones after it ran with an earlier function returning 0, so they are a guess at what comes next,
@@ -36,6 +41,7 @@ from ff8link import qualified  # noqa: E402
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 MISSING_RE = re.compile(r"^missing: (\S+)")
+UNSPLIT_RE = re.compile(r"func_[0-9A-F]{8}$")  # a call into an overlay no binary of ours covers
 
 
 def names(missing_txt, linkinfo):
@@ -50,6 +56,17 @@ def names(missing_txt, linkinfo):
         for b, fs in json.load(open(linkinfo))["funcs"].items():
             for f in (fs if isinstance(fs, dict) else dict(fs)):
                 out.setdefault(qualified(b, f), (b, f))
+    return out
+
+
+def unsplit_callers(path):
+    """The function names no binary has -> the binaries that call them, from link_report.py's list."""
+    out = {}
+    if os.path.exists(path):
+        for line in open(path):
+            parts = line.split()
+            if len(parts) == 2 and UNSPLIT_RE.match(parts[1]):
+                out.setdefault(parts[1], []).append(parts[0])
     return out
 
 
@@ -81,18 +98,24 @@ def main():
             sys.exit("host_trace.py: can't run %s: %s" % (args.program, e))
 
     known = names(args.missing, args.linkinfo)
+    callers = unsplit_callers(args.missing + ".other.txt")
     order, unknown = [], []
     for line in log.splitlines():
         m = MISSING_RE.match(line)
         if not m:
             continue
         hit = known.get(m.group(1))
+        if hit is None and m.group(1) in callers:
+            hit = (None, m.group(1))
         if hit is None or "(port/sdk/" in line:
             unknown.append(m.group(1))
         elif hit not in order:
             order.append(hit)
 
     print("the program %s; it reached %d functions with no C" % (ended, len(order) + len(unknown)))
+    unsplit = [f for b, f in order if b is None]
+    if unsplit:
+        print("in an overlay that config/ff8.yaml doesn't split yet: " + ", ".join(unsplit))
     if unknown:
         # SDK functions PSY-Z doesn't supply yet, or data: not the loop's to do.
         print("not in missing.txt (SDK or data, not the agent loop's): " + ", ".join(unknown[:20]))
@@ -104,7 +127,12 @@ def main():
              "# (port/tools/host_trace.py; the program %s). Only the first is certain: the" % ended,
              "# rest ran after earlier ones returned 0.",
              "# binary function calls"]
-    lines += ["%s %s 1" % (b, f) for b, f in order]
+    for b, f in order:
+        if b:
+            lines.append("%s %s 1" % (b, f))
+        else:
+            lines.append("# %s: in an overlay that isn't split yet (called from %s)" % (
+                f, ", ".join(callers[f])))
     os.makedirs(os.path.dirname(os.path.abspath(args.out)), exist_ok=True)
     with open(args.out, "w") as f:
         f.write("\n".join(lines) + "\n")
