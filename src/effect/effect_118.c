@@ -4,10 +4,14 @@
  */
 #include "common.h"
 #include "effect.h"
+#include "effect/effect_118.h"
+#include "effect/effect_118_32F8.h"
 #include "psxsdk/inline_c.h"
 #include "effect/lib/emit.h"
 
-INCLUDE_ASM("asm/ovl/effect_118/nonmatchings/effect_118", func_801A0000);
+func_800B2A84_List *func_801A0000(EffectAnimSet *arg0) {
+    return func_801A3A20(arg0);
+}
 
 static EffectTri *func_801A0020(EffectPrimBuild *prim, u32 *ot, s32 otShift, EffectTri *head) {
     EffectEmitTri *entry;
