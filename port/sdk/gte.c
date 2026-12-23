@@ -96,6 +96,8 @@ void port_gte_ldtr(u32 x, u32 y, u32 z) {
     Psyz_GteLdTr(x, y, z);
 }
 
+void port_gte_mvlvtr(void) { port_gte_ldtr(D_R(25), D_R(26), D_R(27)); }
+
 void port_gte_ldbkdir(u32 r, u32 g, u32 b) {
     C_W(13, r);
     C_W(14, g);
