@@ -807,7 +807,32 @@ static void func_801A2A48(void) {
     gte_SetRotMatrix(&matrix->mtx);
 }
 
-INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A2BB4);
+void func_801A2BB4(void) {
+    D_801CD108_Struct *entry = func_801A13B4(D_801CCF78->unk9C);
+    D_801CCF5C_Struct *unk5C;
+    D_801CDAC8_Struct *matrix;
+
+    gte_SetRotMatrix(&entry->mtx);
+    gte_SetTransMatrix(&entry->mtx);
+    gte_ldv0(&D_801CCF78->unk94);
+    gte_rt();
+    gte_mvlvtr();
+    unk5C = D_801CCF5C;
+    // The matrix copied below overwrites these three words.
+    unk5C->unkD0.words[1] = unk5C->unkF0.vec.vx;
+    unk5C->unkD0.words[2] = unk5C->unkF0.vec.vy;
+    unk5C->unkD0.words[3] = unk5C->unkF0.vec.vz;
+    matrix = &unk5C->unkD0;
+    matrix->words[0] = entry->words[0];
+    matrix->words[1] = entry->words[1];
+    matrix->words[2] = entry->words[2];
+    matrix->words[3] = entry->words[3];
+    matrix->words[4] = entry->words[4];
+    matrix->mtx.t[0] = entry->mtx.t[0];
+    matrix->mtx.t[1] = entry->mtx.t[1];
+    matrix->mtx.t[2] = entry->mtx.t[2];
+    ScaleMatrix(&matrix->mtx, &unk5C->unkF0.vec);
+}
 
 INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A2CE8);
 

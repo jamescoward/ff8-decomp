@@ -329,6 +329,7 @@ typedef union {
 typedef union {
     MATRIX mtx;
     u8 bytes[sizeof(MATRIX)];
+    s32 words[5];
 } D_801CDAC8_Struct;
 
 typedef union {
