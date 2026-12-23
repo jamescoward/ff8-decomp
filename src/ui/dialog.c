@@ -576,6 +576,7 @@ s32 getDialogChoice(s32 idx) {
         }
         return e2->choiceCursor - e2->firstChoice;
     }
+    return -1;
 }
 
 
