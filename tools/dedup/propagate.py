@@ -318,7 +318,10 @@ def candidates(groups, only, new_since=None):
         if not srcs and grp["size"] > 8:
             # No copy has C: one that differs only in immediate values may.
             srcs = near.get(grp.get("near"), [])
-        if not srcs or any(re.search(r"/(?:non)?matchings/lib/", m["asm"]) for m in srcs):
+        # A library function has to be linked, unless another overlay has it as C of its own: that
+        # one stands apart from the rest of the library file, as the copies left here do.
+        srcs = [m for m in srcs if not re.search(r"/(?:non)?matchings/lib/", m["asm"])]
+        if not srcs:
             continue
         # A function matched since may already have been split again, which
         # moves its asm from nonmatchings/ to matchings/.
