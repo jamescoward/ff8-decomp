@@ -1682,6 +1682,16 @@
   "status": "matched",
   "updated": "2026-12-23"
  },
+ "asm/ovl/effect_243/nonmatchings/effect_243/func_801A9528": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "It looks up another entry with func_801A11DC, using the current entry's own unk14 value, subtracts the current entry's words at 0x5C, 0x60 and 0x64 from that entry's, divides each difference by the count in D_801CCF7C[1], and stores the results in the current entry's words at 0x74, 0x78 and 0x7C. It then moves D_801CCF7C on by two halfwords. It does the same as func_801A9418, except that func_801A9418 takes the lookup value from D_801CCF7C. I found no direct call or symbolic reference to it in the overlay's split asm, but its address appears once in the overlay's data, at 0x801AE980. For that reason it stays non-static without a header prototype, like func_801A9418 and func_801A9638 next to it."
+  ],
+  "status": "matched",
+  "updated": "2026-12-23"
+ },
  "asm/ovl/effect_243/nonmatchings/effect_243/func_801A9638": {
   "attempts": 1,
   "best_diff": 0,
