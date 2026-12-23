@@ -1,10 +1,20 @@
 {
  "asm/ovl/effect_064/nonmatchings/effect_064_2990/func_801A2A20": {
   "attempts": 0,
+  "best_diff": 0,
   "notes": [
-   "Handwritten GTE assembly (sub/add, gpf, interleaved mtc2/mfc2), not compiler output: it matches only with inline asm, which the rules forbid, so no C can go in. Skipped with all 129 byte-identical copies; it needs a decision outside the loop (for example building these as handwritten asm in config)."
+   "It matches through func_801A0370_1 in include/effect/lib/func_801A0370.h, which uses the macros gte_func_801A0370_ld and gte_func_801A0370_st. The blend is effectInterpolateFrames with a weighted difference added to the first frame."
   ],
-  "status": "skipped",
-  "updated": "2026-12-16"
+  "status": "matched",
+  "updated": "2026-12-23"
+ },
+ "asm/ovl/effect_064/nonmatchings/effect_064_3980/func_801A459C": {
+  "attempts": 1,
+  "best_diff": 0,
+  "notes": [
+   "Projects a list of packed vertices, a count and then three halfwords each, into 8-byte points: screen x and y, depth, clip bits against the rectangle at 0x0C of arg2, and arg3. A point that is not in front of the screen only gets 0x10 as its clip bits. It leaves both lists' pointers after what it read and wrote."
+  ],
+  "status": "matched",
+  "updated": "2026-12-23"
  }
 }
