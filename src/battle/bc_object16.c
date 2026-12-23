@@ -24,7 +24,8 @@
 void func_800A5454(void);
 
 extern u8 D_800FB428[];
-extern DISPENV *D_800FB438;
+extern u8 D_800FB434[];
+extern u8 D_800FB438[];
 extern u8 D_800FB444[];
 extern u8 D_800FB448[];
 extern u8 D_800F1B80[];
@@ -2846,7 +2847,7 @@ INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object16", func_800CF38C);
  * @return Current value of D_800FB434.
  */
 s32 func_800CF3E0(void) {
-    return D_800FB434;
+    return *(s32 *)D_800FB434;
 }
 
 /**
@@ -2855,7 +2856,7 @@ s32 func_800CF3E0(void) {
  * @param a0 Value to store.
  */
 void func_800CF3F0(DISPENV *a0) {
-    D_800FB438 = a0;
+    *(DISPENV **)D_800FB438 = a0;
 }
 
 /**
@@ -2863,8 +2864,8 @@ void func_800CF3F0(DISPENV *a0) {
  *
  * @return Current value of D_800FB438.
  */
-DISPENV *func_800CF3FC(void) {
-    return D_800FB438;
+s32 func_800CF3FC(void) {
+    return *(s32 *)D_800FB438;
 }
 
 /**

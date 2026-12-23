@@ -18,7 +18,6 @@
 #include "battle/bc_object20.h"
 #include "battle/bc_object21.h"
 #include "ui/display.h"
-#include "thread.h"
 #include "character.h"
 #include "game.h"
 #include "gamestate.h"
@@ -62,15 +61,11 @@ extern s32 D_800FB418;
 extern s32 D_800FB41C;
 extern u8 D_800FB42D;
 extern u16 D_800FB42E;
-extern s32 D_800FB430;
-extern u32 D_800FB440;
-extern s32 D_800FB44C;
 extern u8 D_80082FB0;
 extern u8 D_80082FB1;
 s32 func_800D134C(void);
 void intToDecStringShort(s32, u8 *, s32);
 void replaceLeadingZeros(u8 *, s32, s32, s32);
-void func_800D29E8(void);
 static void func_800D1388(void);
 static TSPRT *func_800D1DAC(u32 *arg0, TSPRT *arg1, D_80103420_Struct *arg2, s32 arg3, s32 arg4);
 static TSPRT *func_800D2A48(D_80103420_Struct *arg0, u32 *arg1, TSPRT *arg2, s32 arg3);
@@ -96,17 +91,6 @@ typedef struct {
     /** 0x23 */ u8 pad23[0xA];
     /** 0x2D */ s8 unk2D;
 } func_800D0B0C_scratch;
-
-typedef struct {
-    /** 0x00 */ u8 pad0[4];
-    /** 0x04 */ u16 unk4;
-    /** 0x06 */ u16 unk6;
-    /** 0x08 */ u8 pad8[0x19];
-    /** 0x21 */ u8 unk21;
-    /** 0x22 */ u8 unk22;
-    /** 0x23 */ u8 pad23[9];
-    /** 0x2C */ u8 unk2C;
-} func_800D0608_scratch;
 
 #define FUNC_800D0EF8_FLAG_1E_10 0x10
 
@@ -629,38 +613,9 @@ void func_800D056C(s32 a0) {
 
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object17", func_800D05D0);
 
-#ifdef NON_MATCHING
-void func_800D0608(void) {
-    func_800D0608_scratch *spad;
-    u8 *savedGp;
-
-    spad = (func_800D0608_scratch *)getScratchAddr(0xE4);
-    GP_SAVE_SET(savedGp, spad);
-    D_800FB430++;
-    spad->unk21 = 0;
-    if (func_800CF3FC() != NULL && (u32)(D_800FB430 - func_800CF3E0()) >= D_800FB440) {
-        spad->unk22 = 0;
-        if (D_800FB43C != NULL) {
-            spad->unk4 = D_800FB43C->ofs[0];
-            spad->unk6 = D_800FB43C->ofs[1];
-        }
-        D_800FB434 = D_800FB430;
-        PutDispEnv(func_800CF3FC());
-        spad->unk21 = 1;
-        spad->unk2C++;
-        func_800CF3F0(NULL);
-        if (D_800FB43C != NULL) {
-            func_800DA5DC();
-            func_800D29E8();
-            // The original reads this byte unsigned.
-            func_800CF4D4((u8)D_800F05D8);
-        }
-    }
-    switchThread(D_800FB44C);
-}
-#else
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object17", func_800D0608);
-#endif
+
+extern u8 D_800FB440[];
 
 /**
  * @brief Store pointer, run two init functions, then poll until complete.
@@ -669,11 +624,11 @@ INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object17", func_800D0608);
  * with a2, then polls func_800CF3FC in a loop until it returns 0.
  */
 void func_800D0714(s32 a0, DISPENV *a1, DRAWENV *a2) {
-    D_800FB440 = a0;
+    *(s32 *)D_800FB440 = a0;
     func_800CF3F0(a1);
     func_800CF40C(a2);
     do {
-    } while (func_800CF3FC() != NULL);
+    } while (func_800CF3FC() != 0);
 }
 
 void func_800D0760(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
