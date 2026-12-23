@@ -1,4 +1,22 @@
 {
+ "asm/ovl/effect_145/nonmatchings/effect_145/func_801A0000": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-23",
+    "status": "matched"
+   }
+  ],
+  "model": "opus",
+  "notes": [
+   "It stores the EffectAnimSet it is given and two bytes read through it, then sets up a one-entry task pool running func_801A32DC and a 100-entry pool whose first task runs func_801A296C. It sets the first field of all 40 D_801CDB80 entries to -1, passes D_801A3358 to func_800C3BE0 and D_801A3B94 to func_800BB084 unless the set's loaded flag is on, and returns the one-entry pool."
+  ],
+  "status": "matched",
+  "updated": "2026-12-23"
+ },
  "asm/ovl/effect_145/nonmatchings/effect_145/func_801A0138": {
   "notes": [
    "for a person: hand-written assembly: splat marks it handwritten and it uses the trapping `sub`, which gcc never emits; it needs a hasm subsegment in config/ff8.yaml or a decision on a NON_MATCHING block"
@@ -12,5 +30,77 @@
   ],
   "status": "skipped",
   "updated": "2026-12-20"
+ },
+ "asm/ovl/effect_145/nonmatchings/effect_145/func_801A1440": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-23",
+    "status": "matched"
+   }
+  ],
+  "model": "opus",
+  "notes": [
+   "Draws one battle slot's model: it calls func_800BC060 on the slot unless slot flag 0x20 is set, combines the slot's matrix with D_800F02C8, fills in a render record (area 320x216, colour word, part mask) and draws the slot's main mesh through this overlay's own func_801A119C. If the slot has a second attachment and flag 0x200 is clear, it draws that one with all parts enabled through battle's func_800BB1B4. Its only caller found is func_801A1FCC in the same overlay."
+  ],
+  "status": "matched",
+  "updated": "2026-12-23"
+ },
+ "asm/ovl/effect_145/nonmatchings/effect_145/func_801A15D4": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-23",
+    "status": "matched"
+   }
+  ],
+  "model": "opus",
+  "notes": [
+   "Per-frame callback for entries in the D_801BD860 list, added by func_801A174C and func_801A1FCC. It counts down a delay in unkE, then each frame draws the sprite animation D_801BBFB4 at position unk10 with scale unk20, using unkC as the frame. Unless D_800EEC5C has bit 0x1 or 0x200 set, it also adds the vector unk18 to the position, reduces unk18 by 1/32, lowers the scale by 48 and advances the frame; it returns 2 once the frame passes 8, otherwise 0."
+  ],
+  "status": "matched",
+  "updated": "2026-12-23"
+ },
+ "asm/ovl/effect_145/nonmatchings/effect_145/func_801A31AC": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-23",
+    "status": "matched"
+   }
+  ],
+  "model": "opus",
+  "notes": [
+   "Goes through the 40 records at D_801CDB80 and, for each one whose first field is not negative, draws that frame of the sprite animation D_801BC0D8 at the record's position, using its scale field and a roll angle taken from the position's pad. Unless battle state bit 0x1 or 0x200 is set, it then advances the frame and sets it to -1 once it reaches 16; func_801A32DC calls it once per run."
+  ],
+  "status": "matched",
+  "updated": "2026-12-23"
+ },
+ "asm/ovl/effect_145/nonmatchings/effect_145/func_801A32DC": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-23",
+    "status": "matched"
+   }
+  ],
+  "model": "opus",
+  "notes": [
+   "Per-frame task callback that func_801A0000 installs on the list D_801BCA40. It points D_801CD870 at one of the two 0x8000-byte halves of D_801BD870, chosen by the low bit of the counter at offset 0xC, then runs the tasks in D_801BD860, calls func_801A31AC and increments the counter. It returns 2 when no tasks in D_801BD860 are left running, otherwise 0."
+  ],
+  "status": "matched",
+  "updated": "2026-12-23"
  }
 }

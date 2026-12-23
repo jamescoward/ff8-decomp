@@ -27,6 +27,9 @@ src/btl_transition.c | __asm__ volatile ("lui $3, 0xE100; ori $2, $0, 7; ori $3,
 # (docs/port-requests.md R24).
 src/battle/bc_object10.c | func_800C5304(entry->unk8, func_8013E000); | func_800C5304(entry->unk8, (void *)PSX_ADDR(0x8013E000)); | 1
 src/battle/bc_object10.c | D_800F082C = (u8 *)func_8013E000; | D_800F082C = (u8 *)PSX_ADDR(0x8013E000); | 1
+# Stage 142 moves a pointer into another stage's file from the address the file is made for to where
+# it was read.
+src/stage/stage_142.c | arg1 - (u8 *)func_8013E000 | arg1 - (u8 *)PSX_ADDR(0x8013E000) | 1
 
 # The world map moves the stack to the scratchpad around its heaviest calls. The port's stack
 # is native, so these do nothing.
