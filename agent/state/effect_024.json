@@ -1,4 +1,44 @@
 {
+ "asm/ovl/effect_024/nonmatchings/effect_024_0B1C/func_801A0B1C": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Reads a count and that many flat triangles from the stream pointer at offset 0x2C of arg0, projects each one with the GTE, and skips those that are out of range, facing away (unless a flag allows it) or entirely off screen on one axis. The rest are written as primitives at arg3, optionally depth-cued, and linked into the ordering table arg1 at their average Z plus the value at offset 0x10, clamped to 0 and shifted right by arg2; it returns the advanced primitive pointer. func_801A2FF4 calls it first in a chain of eight similar functions."
+  ],
+  "status": "matched",
+  "updated": "2026-12-23"
+ },
+ "asm/ovl/effect_024/nonmatchings/effect_024_0B1C/func_801A0E04": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Walks a counted list of 12-byte records (a colour word and four vertex indices), projects the four vertices with the GTE and writes a flat-coloured four-point primitive (length 5, 0x18 bytes) for each record. It skips records that fail the GTE flag or facing checks, or whose four points are all past the same screen limit; it optionally depth-cues the colour, links the primitive into the ordering table by average Z plus an offset, and returns the advanced primitive pointer. Its only caller in the overlay is func_801A2FF4."
+  ],
+  "status": "matched",
+  "updated": "2026-12-23"
+ },
+ "asm/ovl/effect_024/nonmatchings/effect_024_0B1C/func_801A1CE4": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Walks a counted list of 0x14-byte triangle entries, projects each one's three vertices through the GTE, and writes a 0x1C-byte three-colour triangle primitive for each one it keeps, linked into the ordering table by average depth plus an offset. It drops triangles that set the tested GTE error flags, face away (unless flag 0x20 is set), or have all three vertices past the same screen limit; flag 0x80 blends the three colours through the GTE. It returns the advanced primitive pointer and is called from func_801A2FF4."
+  ],
+  "status": "matched",
+  "updated": "2026-12-23"
+ },
+ "asm/ovl/effect_024/nonmatchings/effect_024_0B1C/func_801A2008": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Reads a count and that many 0x18-byte entries from the arg0->unk2C cursor, transforms four indexed vertices per entry with the GTE, and builds one gouraud quad primitive for each entry not rejected by the GTE flag, facing or screen limit checks. It optionally depth-cues the four colours, adds arg0->unk10 to the average Z (clamped at 0), links the primitive into the ordering table arg1 at that depth shifted right by arg2, then advances the cursor and returns the next free primitive address. func_801A2FF4 calls it."
+  ],
+  "status": "matched",
+  "updated": "2026-12-23"
+ },
  "asm/ovl/effect_024/nonmatchings/effect_024_9B14/func_801A9DE8": {
   "attempts": 1,
   "best_diff": 0,
