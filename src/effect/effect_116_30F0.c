@@ -13,6 +13,8 @@ extern s32 D_801B182C;
 
 static void func_80194900(BattleEffectSlot *arg0, s16 arg1);
 
+static void func_80194D74(s32 arg0);
+
 void func_8019715C(s16 *arg0, s32 arg1);
 
 static void func_80197248(s16 *arg0, s32 arg1);
@@ -97,7 +99,14 @@ INCLUDE_ASM("asm/ovl/effect_116/nonmatchings/effect_116_30F0", func_80194C58);
 
 INCLUDE_ASM("asm/ovl/effect_116/nonmatchings/effect_116_30F0", func_80194D10);
 
-INCLUDE_ASM("asm/ovl/effect_116/nonmatchings/effect_116_30F0", func_80194D74);
+static void func_80194D74(s32 arg0) {
+    s32 i;
+
+    // the match needs the loop to count down and to end on i != -1
+    for (i = 3; i != -1; i--) {
+        D_800EF738[i].unk001_1 = arg0;
+    }
+}
 
 INCLUDE_ASM("asm/ovl/effect_116/nonmatchings/effect_116_30F0", func_80194DB8);
 
