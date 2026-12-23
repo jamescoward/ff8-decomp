@@ -9,8 +9,9 @@ gives it. The player's spells, GFs, limit breaks and items come from the kernel 
 an effect has left comes from the INCLUDE_ASMs in src/effect; guarded NON_MATCHING C counts as C.
 
 An effect's weight is the number of battles with a monster that can use it. What the player can have on
-disc 1 adds every battle once more, and what comes later a quarter of them. The list is sorted by
-weight for each function left.
+disc 1 adds every battle once more, and what comes later a quarter of them. agent/effects-seen.txt has
+the battles of a run of the port that went on without the effect: each adds as much as a hundred that only
+could use it. The list is sorted by weight for each function left, but an effect that file puts first is first.
 """
 import collections
 import glob
@@ -21,6 +22,8 @@ import sys
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 IMAGE = "rom/SLUS-00892/FF8DISC1.IMG"
+SEEN = "agent/effects-seen.txt"
+SEEN_WEIGHT = 100
 LOCK = "config/SLUS_008.92_FF8DISC1.IMG.lock.yaml"
 SECTOR = 2048
 
@@ -105,6 +108,18 @@ def functions_left():
     return left
 
 
+def seen_effects():
+    """From SEEN, for each effect: the battles that went on without it, whether it goes first, and its note."""
+    out = {}
+    for line in read(SEEN).splitlines():
+        m = re.match(r"(\d+) (\d+)( first)?(?: # (.*))?$", line)
+        if m:
+            out[int(m.group(1))] = int(m.group(2)), bool(m.group(3)), m.group(4)
+        elif line and not line.startswith("#"):
+            sys.exit("%s: not EFFECT BATTLES [first] [# note]: %s" % (SEEN, line))
+    return out
+
+
 def main():
     files = disc_files()
     effect = {}
@@ -133,22 +148,32 @@ def main():
                 early.add(e)
 
     left = functions_left()
+    seen = seen_effects()
     rows = []
-    for e in sorted(set(battles) | set(player)):
+    for e in sorted(set(battles) | set(player) | set(seen)):
         if e == 0 or (e in left and not left[e]):
             continue
         weight = len(battles[e]) + (total if e in early else total // 4 if e in player else 0)
-        rows.append((-(weight / (1 + len(left[e])) if e in left else 0), e, len(battles[e])))
+        missed, first, _ = seen.get(e, (0, False, None))
+        weight += SEEN_WEIGHT * missed
+        rows.append((not first, -(weight / (1 + len(left[e])) if e in left else 0), e, len(battles[e]), missed))
 
     print("# Which effects to decompile first\n")
     print("Made by `python3 tools/agent/effects_order.py`; run it again when effects have gained C. How the order")
     print("comes about is at the top of the script. An effect that isn't here is finished, or nothing in a battle's")
-    print("data uses it.\n")
-    print("| Effect | Battles with a monster that uses it | Player, disc 1 | Player, any | Functions with no C |")
-    print("|---|---|---|---|---|")
-    for _, e, n in sorted(rows):
-        print("| %d | %d | %s | %s | %s |" % (e, n, "yes" if e in early else "", ", ".join(sorted(player.get(e, ()))),
-                                              len(left[e]) if e in left else "not split"))
+    print("data uses it. The battles that missed it are from a run of the port (`%s`).\n" % SEEN)
+    print("| Effect | Battles that missed it | Battles with a monster that uses it | Player, disc 1 | Player, any | "
+          "Functions with no C |")
+    print("|---|---|---|---|---|---|")
+    for _, _, e, n, missed in sorted(rows):
+        print("| %d | %d | %d | %s | %s | %s |" % (
+            e, missed, n, "yes" if e in early else "", ", ".join(sorted(player.get(e, ()))),
+            len(left[e]) if e in left else "not split"))
+    notes = [(e, seen[e][2]) for *_, e, _, _ in sorted(rows) if e in seen and seen[e][2]]
+    if notes:
+        print("\nNotes:\n")
+        for e, note in notes:
+            print("- **%d:** %s" % (e, note))
 
 
 if __name__ == "__main__":
