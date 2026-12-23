@@ -121,8 +121,9 @@ and PSY-Z's SDL: `git -C port/psyz submodule update --init external/SDL`. Everyt
   names. CI's disc job runs it. Today `field.txt` runs, and `world.txt` and `battle.txt` stop
   at a function with no C (`func_800B8C70` in the world map's first frame, and `func_800ACF84` in
   the battle, once its monsters have loaded). A fixture has a new game's party and story state, which not every
-  field can start from: field 131 never finishes loading, and fields 100, 103 and 105 unpack a
-  model past the end of main RAM. Task C8's emulator runs will show whether the PS1 does the same.
+  field can start from, and most field numbers have no room on disc 1: those crash while loading, as
+  on the PS1. Phase E of `docs/port-plan.md` lists the fields that are on the disc and the ten of them
+  that don't start this way.
 - `python3 port/tools/soak.py --disc DISC.cue --party 1,5` plays every field of the disc for 2000
   vblanks with random buttons and three characters in the party, and lists what stopped the program, with
   the stack where it crashed. It takes about an hour on four cores. `--kind battle` and `--kind world` do

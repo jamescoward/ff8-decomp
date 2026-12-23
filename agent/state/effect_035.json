@@ -1,0 +1,12 @@
+{
+ "asm/ovl/effect_035/nonmatchings/effect_035/func_801A0000": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Entry point of the overlay. It sets up five task pools, spawns the root entity running func_801A28BC and fills it from the animation set passed in, and passes two data blocks to func_800C3BE0 and func_800BB084 unless the set's loaded flag is on. It then stores two pointers 0x2000 bytes apart, starting at the second block, which func_801A28BC alternates between by the low bit of a counter, and returns the first pool."
+  ],
+  "status": "matched",
+  "updated": "2026-12-23"
+ }
+}

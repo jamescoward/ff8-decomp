@@ -14,6 +14,10 @@ When review rejects a change that already matches, a fixer (default: Opus throug
 claude CLI, allowed to edit src/ and include/ and to build, lint and diff) first tries to
 apply the findings itself, once per driver run (--fixes). Its version goes through the
 same checks and review; if it fails the checks, the worker's version is put back.
+The fixer may only edit the function's own overlay (fix_scope). When a finding needs a
+shared header or another overlay, the function stops there: it is recorded as stuck, its
+note starting "matches, but review needs a change outside its overlay:", and the matching
+change is kept in permuter/_pi/<name>-outside.diff.
 
 By default nothing is committed: a function that passes is left in the working tree. With
 --commit, a pass is committed (staged by name, no attribution lines) and the result goes
@@ -116,11 +120,12 @@ USAGE_LIMIT_RE = re.compile(r"usage limit|rate limit|hit your [\w -]{0,20}limit|
 # its instructions come from the file the driver writes ({system}).
 DEFAULT_REVIEW_CMD = ("claude -p --model opus --output-format json --tools '' "
                       "--strict-mcp-config --no-session-persistence --system-prompt-file {system}")
-# The fixer edits src/ and include/ and may build, lint and diff, nothing else.
+# The fixer edits the function's own files ({edits}, from fix_scope) and may build, lint and
+# diff, nothing else.
 DEFAULT_FIX_CMD = ("claude -p --model opus --output-format json --strict-mcp-config "
                    "--no-session-persistence --tools Read,Edit,Write,Grep,Glob,Bash "
                    "--permission-mode dontAsk --allowedTools 'Read Grep Glob "
-                   "Edit(src/**) Edit(include/**) Write(src/**) Write(include/**) "
+                   "{edits} "
                    "Bash(make verify-*) Bash(python3 tools/agent/lint.py*) "
                    "Bash(python3 tools/portability/run.py*) "
                    "Bash(python3 tools/diff_func.py*) Bash(git diff*)' "
@@ -132,6 +137,8 @@ CLAUDE_WORKER_CMD = ("claude -p --model {model} --output-format json --strict-mc
                      "--no-session-persistence --tools Read,Edit,Write,Grep,Glob,Bash "
                      "--permission-mode dontAsk --allowedTools 'Read Grep Glob Edit Write Bash'")
 CLAUDE_ENV_DENIED = ("AWS_", "R2_", "FF8_DISC_", "GH_", "GITHUB_")
+# How the note of a function starts whose review findings the fixer may not fix.
+OUTSIDE_NOTE = "matches, but review needs a change outside its overlay:"
 ALLOWED_PREFIXES = ("src/", "include/")
 # Under the allowed prefixes, a worker may still not touch the SDK or the macro that pulls
 # asm in, and only C files and headers at all (no .s, no .inc).
@@ -1014,6 +1021,44 @@ def review(item, review_cmd, log_path, block):
     return verdict == "accept", out, cost
 
 
+def fix_scope(item):
+    """The folders the fixer may edit and what a file's name must start with: an effect
+    overlay's own files, or for any other binary the files next to the function's own.
+    Other runs may be changing everything else at the same time."""
+    folder = os.path.dirname(item["file"])
+    folders = [folder, "include" + folder[len("src"):]]
+    return folders, item["binary"] if item["binary"].startswith("effect_") else ""
+
+
+def in_fix_scope(item, path):
+    folders, prefix = fix_scope(item)
+    return os.path.dirname(path) in folders and os.path.basename(path).startswith(prefix)
+
+
+def fix_edits(item):
+    """fix_scope as rules for the claude CLI's --allowedTools."""
+    folders, prefix = fix_scope(item)
+    return " ".join("%s(%s/%s*)" % (tool, folder, prefix)
+                    for tool in ("Edit", "Write") for folder in folders)
+
+
+def outside_finding(log_path):
+    """What the fixer says it can't fix inside its scope, or ""."""
+    found = re.findall(r"^\s*outside_scope:\s*(.+)", report_tail(log_path, 60), re.M)
+    return found[-1].strip() if found else ""
+
+
+def outside_problem(item, before, after, log_path):
+    """Why a fix must stop for a person or the run's session, or "" when it may go on:
+    files it changed outside its scope, or a finding it reported as outside."""
+    strays = sorted(p for p in before.keys() | after.keys()
+                    if (p in before, before.get(p)) != (p in after, after.get(p))
+                    and not in_fix_scope(item, p))
+    if strays:
+        return "the fixer changed " + ", ".join(strays)
+    return outside_finding(log_path)
+
+
 def fix_system_prompt():
     parts = ["You fix review findings in a matching decompilation of Final Fantasy VIII. A "
              "worker wrote C that compiles to exactly the original bytes, and a reviewer "
@@ -1024,8 +1069,11 @@ def fix_system_prompt():
         parts.append("# %s\n\n%s" % (path, open(os.path.join(ROOT, path)).read()))
     parts.append(
         "How to work:\n"
-        "- Edit only files under src/ and include/. Keep the change to what the findings "
-        "ask for.\n"
+        "- Edit only the files the prompt lists as yours: other runs are changing the rest. "
+        "Keep the change to what the findings ask for.\n"
+        "- When a finding can only be fixed in another file (a shared header, another "
+        "overlay), don't work around it: stop, and end your report with one line, "
+        "`outside_scope: <the file, and the change it needs>`.\n"
         "- After each change run `make verify-<binary>`; it must report Match for that "
         "binary. Run `python3 tools/agent/lint.py --base HEAD`; it must report no errors. "
         "Run `python3 tools/portability/run.py --bin <binary>`; it must report no new "
@@ -1074,10 +1122,13 @@ def fix(item, findings, fix_cmd, timeout, log_path):
         "## Function\n\n%s in %s (binary %s, so run `make verify-%s` and "
         "`python3 tools/portability/run.py --bin %s`)" % (
             item["name"], item["file"], item["binary"], item["binary"], item["binary"]),
+        "## Files you may edit\n\n" + "\n".join(
+            "%s/%s*" % (folder, fix_scope(item)[1]) for folder in fix_scope(item)[0]),
         "## Review findings\n\n" + findings,
         "## The change so far\n\n```diff\n" + change_diff() + "\n```",
     ])
-    cmd = [a.replace("{system}", fix_system_prompt()) for a in shlex.split(fix_cmd)]
+    cmd = [a.replace("{system}", fix_system_prompt()).replace("{edits}", fix_edits(item))
+           for a in shlex.split(fix_cmd)]
     out_path = os.path.splitext(log_path)[0] + ".json"
     with open(out_path, "w") as out:
         code = run_tree(cmd, timeout, input=prompt, stdout=out, stderr=subprocess.STDOUT)
@@ -1257,6 +1308,18 @@ def attempt(item, args, model, hint, deadline):
                 res["outcome"] = "git"
                 res["note"] = "the fixer changed a file under original/ in round %d" % n
                 break
+            outside = outside_problem(item, before, snapshot(), fix_log)
+            if outside:
+                restore(before)
+                diff_path = os.path.join(LOG_DIR, item["name"] + "-outside.diff")
+                with open(diff_path, "w") as f:
+                    f.write(change_diff())
+                res["outside"] = True
+                res["note"] = "%s %s. Review said: %s" % (OUTSIDE_NOTE, outside.rstrip("."),
+                                                          " ".join(reasons.split()))
+                print("  stopping: %s %s (the matching change is in %s)" %
+                      (OUTSIDE_NOTE, outside, diff_path), flush=True)
+                break
             if code == 0:
                 problems = check_scope(agent_files)
                 checks, fixed_block = check_match(item, baselines)
@@ -1399,7 +1462,7 @@ def do_function(item, args, tries, deadline, save):
                   (n + 1, item["name"], model, item["name"]), flush=True)
         res = attempt(item, args, model, args.hint, deadline)
         results.append(res)
-        if res["outcome"] != "stuck":
+        if res["outcome"] != "stuck" or res.get("outside"):
             break
     last = results[-1]
     summary = {"key": item["key"], "outcome": last["outcome"], "note": last["note"],
@@ -1431,6 +1494,8 @@ def do_function(item, args, tries, deadline, save):
         note = report.get("purpose", "") or last["note"]
     elif last["outcome"] == "blocked":
         status, note = "skipped", "for a person: " + last["note"]
+    elif last.get("outside"):
+        note = last["note"]
     else:
         note = report.get("where_stuck", "") or last["note"]
     record(item, status, last["model"], len(results), summary["best_diff"], note,
@@ -1508,7 +1573,8 @@ def main():
     p.add_argument("--fix-timeout", type=int, default=900, help="seconds per fix")
     p.add_argument("--fix-cmd", default=DEFAULT_FIX_CMD,
                    help="reads the findings on stdin and edits the tree; {system} becomes the "
-                        "path of the fixer's instructions")
+                        "path of the fixer's instructions, {edits} the rules for the files it "
+                        "may edit")
     p.add_argument("--commit", action="store_true",
                    help="commit a pass and record the result in agent/state/ and the "
                         "run's log in agent/runs/")
