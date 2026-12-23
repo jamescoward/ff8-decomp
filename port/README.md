@@ -291,6 +291,29 @@ cores with no GPU, 45 of them in the intro. The program sees the emulated consol
 slowly the emulator goes. Azahar doesn't model the GPU's speed or the CPU's caches, though, so frame
 rates in the log are not the console's.
 
+### Running it on a console
+
+`port/tools/hwrun.py` does on a real 3DS what `azahar.py` does in the emulator (task D5), for what the
+emulator doesn't show: the GPU's speed, the caches, the sound hardware. The console and the PC have to be
+on the same network, and the PC's port 5008 (`--port`) reachable from the console:
+
+1. Put `ff8.3dsx`, the disc and `psxrel.bin` in the console's data folder (above), and beside them an
+   `agent.txt` with the PC's address, such as `192.168.1.24` (or `192.168.1.24:PORT`).
+2. On the PC: `python3 port/tools/hwrun.py --scenario port/scenarios/field.txt --frame 300`.
+3. Start the program from the Homebrew Launcher. It connects, takes the run, and sends back `game.log` and
+   the frames, which land in `build/port/hw/`.
+
+Under Luma3DS the program then starts itself again and waits for the next `hwrun.py`, so the console needs
+no more touching. `--update` sends a new build first (with `--build`, makes it too), `--quit` ends it, and
+so does START while it waits. After a crash the console has to be started again by hand; the crashed run's
+log then arrives before the next run, in `build/port/hw/earlier/`. Without `agent.txt` none of this runs,
+and the network is off during a run.
+
+Tried in Azahar only, with both ends on one machine: runs, a fatal stop, a crashed run's log and an update
+work. Starting itself again needs Luma3DS's loader, which Azahar doesn't have, so that part and everything
+else about real hardware is untested. The emulator's `azahar.py` stops at the last frame, before the agent
+has sent anything: leave `agent.txt` out of its data folder.
+
 ### Movies
 
 The game's own player runs unchanged (`src/movie/movie.c`): it reads the disc, keeps the picture in step
@@ -302,7 +325,10 @@ with the sound, and shows the MDEC's strips. `port/sdk/press.c` is the libpress 
 
 `port/scenarios/opening.txt` starts in a new game's first field, which plays the opening movie. In
 Azahar it runs at the PS1's 15 frames a second. A frame takes the worker some 19 ms and the game's core
-some 39, most of that uploading the strips and drawing, out of the 66 it has.
+some 18, most of that uploading the strips and drawing, out of the 66 it has.
+
+The disc is read in blocks of 32 sectors, and once the game reads on, the next one ahead of it on another
+thread (`port/runtime/disc.c`): one at a time, a movie's sectors cost the game's core 22 ms a frame.
 
 ### Comparing its frames with the host's
 
@@ -427,6 +453,9 @@ code from Mednafen). When you copy or adapt a file from another project:
   `port/include/movie_vlc.h` (commit `c38de6b`), GPL-3.0-or-later.
 - `port/sdk/press.c` and `port/runtime/3ds/async.c`: partly adapted from ff9-3ds `port/game/movie.c`
   and `port/3ds/async.c` (commit `c38de6b`), GPL-3.0-or-later.
+- `port/runtime/3ds/agent.c`: its way of starting the program again through Luma3DS's loader is
+  adapted from ff9-3ds `port/3ds/agent.c` (commit `c38de6b`), GPL-3.0-or-later. The rest, and
+  `port/tools/hwrun.py`, is new and follows the design of that agent and ff9-3ds's `tools/hwrun.py`.
 - `port/tools/render_compare.py`: adapted from ff9-3ds `tools/render_diff.py` (commit `c38de6b`), CC0.
 - `port/runtime/3ds/spu_client.c` and `port/runtime/3ds/audio.c`: adapted from ff9-3ds
   `port/3ds/spu_client.c`, `port/include/spu7.h` and `port/3ds/audio.c` (commit `c38de6b`),

@@ -110,7 +110,7 @@ static void decode_frame(void *unused) {
 
 void DecDCTReset(int mode) {
     static int ready;
-    plat_async_wait();
+    plat_async_wait(PORT_WORKER_MOVIE);
     if (!ready) {
         psx_mdec_env_init(&env, main_table(MDEC_QUANT_COMMAND, 0x40000001), main_table(MDEC_COSINE_COMMAND, 0x60000000));
         movie_vlc_init();
@@ -128,19 +128,19 @@ int DecDCTvlcSize2(int size) { return 0; }
 
 int DecDCTvlc2(u_long *bs, u_long *buf, DECDCTTAB table) {
     size_t to_end = (size_t)(psx_ram + PSX_RAM_SIZE - (const uint8_t *)bs);
-    plat_async_wait();
+    plat_async_wait(PORT_WORKER_MOVIE);
     frame.source_size = to_end < SOURCE_SIZE ? to_end : SOURCE_SIZE;
     memcpy(frame.source, bs, frame.source_size);
     frame.buffer = buf;
     frame.mode = last_mode;
-    if (!plat_async(decode_frame, NULL)) {
+    if (!plat_async(PORT_WORKER_MOVIE, decode_frame, NULL)) {
         decode_frame(NULL);
     }
     return 0;
 }
 
 void DecDCTin(u_long *buf, int mode) {
-    plat_async_wait();
+    plat_async_wait(PORT_WORKER_MOVIE);
     if (frame.buffer != buf) {
         decode_pixels((const uint32_t *)buf, mode);
         frame.buffer = NULL;
