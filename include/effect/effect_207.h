@@ -9,11 +9,17 @@ typedef struct {
     /** 0x00 */ s32 *unk0;
     /** 0x04 */ u32 *unk4;
     /** 0x08 */ EffectPrimColor unk8;
-    /** 0x0C */ u8 padC[0x1C - 0xC];
+    /** 0x0C */ s32 unkC;
+    /** 0x10 */ u8 pad10[0x18 - 0x10];
+    /** 0x18 */ s32 unk18;
     /** 0x1C */ u32 unk1C;
     /** 0x20 */ u8 pad20[0x34 - 0x20];
     /** 0x34 */ s32 *unk34;
-    /** 0x38 */ u8 pad38[0x6C - 0x38];
+    /** 0x38 */ s32 unk38;
+    /** 0x3C */ u8 pad3C[0x40 - 0x3C];
+    /** 0x40 */ s32 unk40;
+    /** 0x44 */ u32 unk44;
+    /** 0x48 */ u8 pad48[0x6C - 0x48];
 } func_801A2890_arg0;
 
 EffectTri *func_801A2890(func_801A2890_arg0 *arg0, u32 *arg1, s32 arg2, EffectTri *arg3);
