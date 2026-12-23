@@ -2582,7 +2582,43 @@ void func_801A7780(void) {
     D_801CCF64->unk74.ptr = D_801CCF64->unk70 + value;
 }
 
-INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A77B0);
+void func_801A77B0(void) {
+    s32 unused[2]; // never used, but the match needs its stack space
+    D_801CCF60_Struct *entry;
+    s32 value = (u16)D_801CCF7C[1]; // the low half must not be sign-extended
+    s32 flags;
+    u8 *base;
+
+    // The match needs the cast; without it gcc loads the high half as signed.
+    value |= (u16)D_801CCF7C[2] << 16;
+    // The match needs D_801CCF60 loaded into the same local here and below.
+    entry = D_801CCF60;
+    flags = entry->unk4A;
+    if (flags & D_801CCF60_STRUCT_UNK4A_FLAG_8000) {
+        base = (u8 *)D_801CC9F8[1];
+        base += ((D_801CC9F8_Struct *)base)->unk1C;
+    } else {
+        base = (u8 *)func_801A0000; // the start of this overlay, which the offset counts from
+    }
+    // The match needs the shifted bits stored back before the switch.
+    flags = (flags & D_801CCF60_STRUCT_UNK4A_MASK_7000) >> 12;
+    switch (flags) {
+    case 1:
+        D_801CCF64->unkB8 = GET_OFFSET(u8, base, value);
+        break;
+    case 2:
+        D_801CCF64->unkD4 = GET_OFFSET(u8, base, value);
+        entry = D_801CCF60;
+        value = D_801CCF7C[3] << 7;
+        D_801CCF64->unkDC = value;
+        D_801CCF64->unkD8 = D_801CCF64->unkD4 + entry->unk41 * value;
+        break;
+    default:
+        D_801CCF64->unk70 = D_801CCF64->unk74.ptr = GET_OFFSET(u8, base, value);
+        break;
+    }
+    D_801CCF7C += 4;
+}
 
 void func_801A78B0(void) {
     EffectAnim *anim = D_801CCF64->unkCC;
