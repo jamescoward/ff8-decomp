@@ -829,7 +829,21 @@ void func_801A34C4(void) {
 
 INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A3540);
 
-INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A3688);
+void func_801A3688(void) {
+    D_801CCF78_Struct *src = func_801A11DC(D_801CCF78->unkB0);
+    s32 angle = D_801CCF78->unk50[5].half.unk2;
+    s32 offset;
+    s32 val62;
+
+    offset = rcos(angle) >> 4;
+    offset *= D_801CCF78->unk50[3].word >> 8;
+    D_801CCF78->unk94.vz = src->unk94.vz + (offset >> 16);
+    offset = rsin(angle) >> 4;
+    offset *= D_801CCF78->unk50[3].word >> 8;
+    val62 = D_801CCF78->unk50[4].half.unk2;
+    D_801CCF78->unk94.vx = src->unk94.vx + (offset >> 16);
+    D_801CCF78->unk94.vy = src->unk94.vy + val62;
+}
 
 void func_801A3758(void) {
 }
