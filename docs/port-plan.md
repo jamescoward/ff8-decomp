@@ -424,6 +424,10 @@ item.
    The battle works that out first, but the hit points only change when the effect calls `func_800BFE1C`,
    once for each target and hit. The port does the calls that a stopped effect has left
    (`port_effect_hits`), and ends a summon's boost first, since its damage waits for that.
+
+   Battle 832 can stop for good on the PS1 too, so it's nothing to fix. It's a copy of battle 104
+   whose second form is monster 142, with 10 HP. When its turn comes it uses ability 0x83 (effect 289), and
+   after that nobody acts again, in the emulator as in the port. It can only be won before then.
 2. **Speed on the 3DS.** Keep the world map, busy fields and battles well inside their frame time
    in Azahar, with the pictures unchanged. The emulator's times are only a guide until item 4.
 
