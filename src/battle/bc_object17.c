@@ -1877,12 +1877,12 @@ TSPRT *func_800D2464(u32 *arg0, TSPRT *arg1, u32 arg2, u32 arg3) {
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object17", func_800D2464);
 #endif
 
-#ifdef NON_MATCHING
 u32 func_800D261C(u32 *arg0, u32 arg1, u32 arg2) {
     u32 color;
     u32 r;
     u32 g;
     u32 b;
+    u32 greenAndCode;
 
     if (arg1 & BATTLE_STATUS_HASTE) {
         color = arg0[1];
@@ -1893,20 +1893,21 @@ u32 func_800D261C(u32 *arg0, u32 arg1, u32 arg2) {
     } else {
         color = arg0[0];
     }
-    if (arg2 == FUNC_800D261C_UNK_80) {
-        return color;
+    if (arg2 != FUNC_800D261C_UNK_80) {
+        r = color & 0xFF;
+        g = (color >> 8) & 0xFF;
+        b = (color >> 16) & 0xFF;
+        r = (arg2 * r) >> 7;
+        g = (arg2 * g) >> 7;
+        b = (arg2 * b) >> 7;
+        color = b << 16;
+        // Joined in their own variable because the match needs these two combined first.
+        greenAndCode = (g << 8) | FUNC_800D261C_UNK_38;
+        color |= greenAndCode;
+        color |= r;
     }
-    r = arg2 * (color & 0xFF);
-    g = arg2 * ((color >> 8) & 0xFF);
-    b = arg2 * ((color >> 16) & 0xFF);
-    r >>= 7;
-    g >>= 7;
-    b >>= 7;
-    return FUNC_800D261C_UNK_38 | (b << 16) | (g << 8) | r;
+    return color;
 }
-#else
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object17", func_800D261C);
-#endif
 
 #ifdef NON_MATCHING
 TSPRT *func_800D26C4(func_800D26C4_arg0 *arg0, u32 *arg1, TSPRT *arg2) {
