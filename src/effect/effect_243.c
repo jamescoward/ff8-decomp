@@ -65,7 +65,7 @@ static void func_801A0F3C(void);
 void func_801A1938(u16 *arg0, s32 arg1, s32 arg2);
 void func_801A17B8(s16 arg0);
 static void func_801A19C4(u16 *arg0, s32 arg1);
-void func_801A19E4(s32 arg0);
+static void func_801A19E4(s32 arg0);
 void func_801A1AA8(s32 arg0);
 void func_801A1BC4(s32 arg0);
 static void func_801A15C0(MATRIX *arg0, MATRIX *arg1);
@@ -533,7 +533,32 @@ static void func_801A19C4(u16 *arg0, s32 arg1) {
     func_801A1938(arg0, arg1, 0x100);
 }
 
-INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A19E4);
+static void func_801A19E4(s32 arg0) {
+    D_801CCF64_Struct_Unk9C *entry;
+    s32 *ptr; // The match needs the same variable for the D_801CC9F8 entry and the table entry.
+    s32 *table;
+    s32 value; // The match needs this reused for the table entry and the first part of unk4.
+    s32 part; // The match needs this reused for the index and the second part of unk4.
+    s16 y;
+
+    part = D_801CCF64->unkA4[arg0] & 0x7F;
+    D_801CCF5C->unkF0.fields.unk8 = D_801CCF64->unkA4[arg0] & D_801CCF64_STRUCT_UNKA4_FLAG_80;
+    ptr = (s32 *)D_801CC9F8[part];
+    // The match needs the pointer added first; GET_OFFSET swaps the operands.
+    table = (s32 *)((u8 *)ptr + ((D_801CC9F8_Struct *)ptr)->unk14);
+    ptr = &table[arg0];
+    value = *ptr;
+    D_801CCF5C->unkF0.fields.unkC.halfPtr = GET_OFFSET(u16, table, (value & 0xFFFFFF));
+    // The match needs the byte offset added first; indexing unk98 swaps the operands.
+    entry = GET_OFFSET(D_801CCF64_Struct_Unk9C, D_801CCF64->unk98, arg0 * sizeof(D_801CCF64_Struct_Unk9C));
+    D_801CCF5C->unkF0.fields.unk0.structPtr = entry;
+    value = (entry->unk0 & 0xFC0) >> 6;
+    y = entry->unk2 & D_801CCF64_STRUCT_UNK9C_UNK2_FLAG_100;
+    y >>= 4;
+    part = y;
+    D_801CCF5C->unkF0.fields.unk4 =
+        (D_801CCF78->unk8C.pad & 0x60) | value | part | D_801CCF5C->unkF0.fields.unk8;
+}
 
 void func_801A1AA8(s32 arg0) {
     s32 *ptr; // The match needs the same variable for the D_801CC9F8 entry and the table entry.
