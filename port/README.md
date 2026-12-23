@@ -122,7 +122,7 @@ and PSY-Z's SDL: `git -C port/psyz submodule update --init external/SDL`. Everyt
   function with no C (`func_800ACF84`, once its monsters have loaded). `step-over=` in a fixture names
   one function with no C that the fixture reaches and doesn't need, and `pad=` holds buttons from a
   frame on, on both sides of the comparison below. A fixture has
-  a new game's party and story state, which not every field can start from. Of fields 72 to 259, 86
+  a new game's party and story state, which not every field can start from. Of fields 72 to 259, 87
   crash: nearly all of them unpack a model past the end of main RAM, because a script asks for one
   that the field's model table doesn't have in the form the loader reads. The PS1 stops in every one
   of those that was tried there (72, 83, 93, 96, 100, 122, 186 and 200) too.
