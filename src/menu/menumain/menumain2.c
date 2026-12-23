@@ -801,7 +801,7 @@ s32 func_801F1200(void) {
  * Sets source value, destination value, resets counter, and enables
  * the animation. D_801FAAF8 will be set when the transition completes.
  */
-void func_801F1210(s32 a0, s32 a1) {
+void func_801F1210(void *a0, void *a1) {
     D_801FAAE4 = a0;
     D_801FAAE8 = a1;
     D_801FAAF2 = 0;

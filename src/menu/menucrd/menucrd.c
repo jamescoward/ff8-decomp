@@ -109,7 +109,7 @@ void func_801E582C(CardMenuState *state) {
         new_var = -1;
         D_801E7D64 = value;
         if (((D_801E7D66 >= 0) && (D_801E7D66 != value)) && (D_801E7D66 >= 0)) {
-            loadOverlayWithTimCallback(D_801E7D66, MENU_IMAGE_ADDR);
+            loadOverlayWithTimCallback(D_801E7D66, PSX_RAM(u8, MENU_IMAGE_ADDR));
             D_801E7D66 = new_var;
             D_801E7D64 = -1;
         }
@@ -366,8 +366,8 @@ void func_801E5ABC(CardMenuState *state) {
         state->intensity -= CARD_MENU_FADE_STEP;
         if (state->intensity <= 0) {
             state->intensity = 0;
-            loadOverlayWithTimCallback(9, MENU_IMAGE_ADDR);
-            loadOverlayWithTimCallback(10, MENU_UNK_801D5000_ADDR);
+            loadOverlayWithTimCallback(9, PSX_RAM(u8, MENU_IMAGE_ADDR));
+            loadOverlayWithTimCallback(10, PSX_RAM(u8, MENU_UNK_801D5000_ADDR));
             *statePtr = 12;
         } else {
             func_801E58B4(1, state->card);
