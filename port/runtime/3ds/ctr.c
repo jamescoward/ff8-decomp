@@ -15,6 +15,7 @@
 #include <sys/iosupport.h>
 #include <unistd.h>
 
+#include "../runtime.h"
 #include "ctr.h"
 
 /* --- the log -------------------------------------------------------------------------------------- */
@@ -280,6 +281,10 @@ void ctr_log_close(void) {
         fclose(log_file);
         log_file = NULL;
     }
+}
+
+uint64_t plat_ticks(void) {
+    return svcGetSystemTick();
 }
 
 /* --- memory --------------------------------------------------------------------------------------- */

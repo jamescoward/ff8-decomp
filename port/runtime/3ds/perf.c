@@ -1,0 +1,312 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+/*
+ * How long things take on a console (docs/port-plan.md task D5), for the log and the foot of the bottom
+ * screen. An emulator can't tell: Azahar has no model of the GPU's speed, the caches or the SD card.
+ *
+ * The link sends the calls below here first (--wrap, port/Makefile). A picture is what the game shows
+ * from one change of its display buffer to the next. Its time on the game's core is split into:
+ *
+ *   list    the game's drawing calls, in which PSY-Z builds the GPU's commands and decodes textures
+ *   show    the rest of VSync: PSY-Z drawing the picture on the top screen
+ *   gpu     waiting for the GPU
+ *   game    everything else, the sound driver and other interrupts included
+ *
+ * and what is left is the wait for the vblank. busy is the four together.
+ */
+#include <3ds.h>
+#include <citro3d.h>
+#include <malloc.h>
+#include <stdio.h>
+#include <string.h>
+
+#include "../runtime.h"
+#include "ctr.h"
+
+enum { LIST, SHOW, GPU, IDLE, OWN, PARTS };
+typedef struct {
+    u64 all, part[PARTS]; /* ticks. OWN is this file's own time, which counts nowhere */
+} Times;
+typedef struct {
+    Times sum, worst; /* the longest picture's */
+    u64 worst_busy;
+    float gpu_sum, gpu_worst; /* ms the GPU drew for, by citro3d */
+    u32 pictures, spans, vblanks, over[3]; /* spans: the pictures, and vblanks when the display doesn't change */
+} Window;
+
+static Times now_picture;
+static Window second, beat;
+static u64 picture_start, second_start, beat_start;
+static void *game; /* the game's thread */
+static int drawing, in_vsync;
+static PrintConsole foot;
+
+static int counts(void) {
+    return game && getThreadLocalStorage() == game;
+}
+
+/* The time from start on goes to a part, but for what went to another meanwhile. */
+static u64 all_parts(void) {
+    u64 sum = 0;
+    int i;
+    for (i = 0; i < PARTS; i++) {
+        sum += now_picture.part[i];
+    }
+    return sum;
+}
+
+typedef struct {
+    int on, part;
+    u64 start, others;
+} Span;
+
+static Span begin(int part, int on) {
+    Span s = {on && counts(), part, 0, 0};
+    if (s.on) {
+        s.start = svcGetSystemTick();
+        s.others = all_parts();
+    }
+    return s;
+}
+
+static void end(const Span *s) {
+    if (s->on) {
+        now_picture.part[s->part] += svcGetSystemTick() - s->start - (all_parts() - s->others);
+    }
+}
+
+static u64 busy(const Times *t) {
+    return t->all - t->part[IDLE] - t->part[OWN];
+}
+
+static void add_window(Window *to, const Window *w) {
+    int i;
+    to->sum.all += w->sum.all;
+    for (i = 0; i < PARTS; i++) {
+        to->sum.part[i] += w->sum.part[i];
+    }
+    for (i = 0; i < 3; i++) {
+        to->over[i] += w->over[i];
+    }
+    if (w->worst_busy > to->worst_busy) {
+        to->worst_busy = w->worst_busy;
+        to->worst = w->worst;
+    }
+    if (w->gpu_worst > to->gpu_worst) {
+        to->gpu_worst = w->gpu_worst;
+    }
+    to->gpu_sum += w->gpu_sum;
+    to->pictures += w->pictures;
+    to->spans += w->spans;
+    to->vblanks += w->vblanks;
+}
+
+static void span_done(int pictures) {
+    static const unsigned char limits[3] = {17, 34, 67};
+    Window w;
+    u64 now = svcGetSystemTick();
+    int i;
+    memset(&w, 0, sizeof w);
+    w.pictures = pictures;
+    w.spans = 1;
+    now_picture.all = now - picture_start;
+    w.sum = w.worst = now_picture;
+    w.worst_busy = busy(&now_picture);
+    for (i = 0; i < 3; i++) {
+        w.over[i] = w.worst_busy > (u64)limits[i] * (SYSCLOCK_ARM11 / 1000);
+    }
+    add_window(&second, &w);
+    memset(&now_picture, 0, sizeof now_picture);
+    picture_start = now;
+}
+
+/* --- the calls ------------------------------------------------------------------------------------ */
+
+#define TIMED(name, params, args)                                                                                 \
+    int __real_##name params;                                                                                     \
+    int __wrap_##name params;                                                                                     \
+    int __wrap_##name params {                                                                                    \
+        Span s = begin(LIST, !drawing);                                                                           \
+        int result;                                                                                               \
+        drawing += s.on;                                                                                          \
+        result = __real_##name args;                                                                              \
+        drawing -= s.on;                                                                                          \
+        end(&s);                                                                                                  \
+        return result;                                                                                            \
+    }
+TIMED(DrawOTag, (void *ot), (ot))
+TIMED(DrawOTagEnv, (void *ot, void *env), (ot, env))
+TIMED(DrawPrim, (void *prim), (prim))
+TIMED(DrawSync, (int mode), (mode))
+TIMED(LoadImage, (void *rect, void *data), (rect, data))
+TIMED(StoreImage, (void *rect, void *data), (rect, data))
+TIMED(MoveImage, (void *rect, int x, int y), (rect, x, y))
+TIMED(ClearImage, (void *rect, int r, int g, int b), (rect, r, g, b))
+TIMED(PutDrawEnv, (void *env), (env))
+
+void *__real_PutDispEnv(short *env);
+void *__wrap_PutDispEnv(short *env);
+/* A DISPENV starts with where the picture is in VRAM. */
+void *__wrap_PutDispEnv(short *env) {
+    static short shown[2];
+    if (counts() && (env[0] != shown[0] || env[1] != shown[1])) {
+        shown[0] = env[0];
+        shown[1] = env[1];
+        span_done(1);
+    }
+    return __real_PutDispEnv(env);
+}
+
+int __real_Psyz_VideoVSync(int mode);
+int __wrap_Psyz_VideoVSync(int mode);
+int __wrap_Psyz_VideoVSync(int mode) {
+    Span s = begin(SHOW, mode >= 0 && mode != 1);
+    int result;
+    in_vsync += s.on; /* the interrupt thread asks for the time with VSync(-1) */
+    result = __real_Psyz_VideoVSync(mode);
+    in_vsync -= s.on;
+    end(&s);
+    return result;
+}
+
+void __real_gspWaitForEvent(GSPGPU_Event id, bool next);
+void __wrap_gspWaitForEvent(GSPGPU_Event id, bool next);
+void __wrap_gspWaitForEvent(GSPGPU_Event id, bool next) {
+    Span s = begin(IDLE, in_vsync);
+    __real_gspWaitForEvent(id, next);
+    end(&s);
+}
+
+bool __real_C3D_FrameBegin(u8 flags);
+bool __wrap_C3D_FrameBegin(u8 flags);
+bool __wrap_C3D_FrameBegin(u8 flags) {
+    Span s = begin(GPU, 1);
+    bool result = __real_C3D_FrameBegin(flags);
+    end(&s);
+    return result;
+}
+
+void __real_C3D_SyncTextureCopy(u32 *in, u32 indim, u32 *out, u32 outdim, u32 size, u32 flags);
+void __wrap_C3D_SyncTextureCopy(u32 *in, u32 indim, u32 *out, u32 outdim, u32 size, u32 flags);
+void __wrap_C3D_SyncTextureCopy(u32 *in, u32 indim, u32 *out, u32 outdim, u32 size, u32 flags) {
+    Span s = begin(GPU, 1);
+    __real_C3D_SyncTextureCopy(in, indim, out, outdim, size, flags);
+    end(&s);
+}
+
+/* --- what is told --------------------------------------------------------------------------------- */
+
+static double ms(u64 ticks) {
+    return (double)ticks * 1000.0 / SYSCLOCK_ARM11;
+}
+
+static double game_ms(const Times *t) {
+    return ms(busy(t) - t->part[LIST] - t->part[SHOW] - t->part[GPU]);
+}
+
+static void log_memory(const char *when) {
+    char text[128];
+    extern char *fake_heap_end;
+    extern char *sbrk(int);
+    int n = snprintf(text, sizeof text, "memory %s: %u KB of heap free, %u KB of linear memory, %u KB of VRAM\n", when,
+                     (unsigned)(((u32)(fake_heap_end - sbrk(0)) + mallinfo().fordblks) >> 10),
+                     (unsigned)(linearSpaceFree() >> 10), (unsigned)(vramSpaceFree() >> 10));
+    ctr_log_write(text, (size_t)n);
+}
+
+static void log_beat(double seconds) {
+    static CtrAudioLoad audio_before;
+    static PortDiscLoad disc_before;
+    static u64 movie_before;
+    const PsxOverlay *mode = psx_overlay_by_id(psx_ovl_resident[0]);
+    const double n = beat.spans ? beat.spans : 1;
+    const Times *t = &beat.sum, *w = &beat.worst;
+    CtrAudioLoad audio;
+    PortDiscLoad disc;
+    u64 movie = ctr_movie_ticks();
+    char text[640];
+    int len;
+    ctr_audio_load(&audio);
+    port_disc_load(&disc);
+    len = snprintf(text, sizeof text,
+                   "perf %s: %.1f pictures/s %.1f vblanks/s | busy %.1f ms worst %.1f = game %.1f/%.1f list %.1f/%.1f "
+                   "show %.1f/%.1f gpu %.1f/%.1f | over 17/34/67 ms: %lu/%lu/%lu | GPU draws %.1f ms worst %.1f | "
+                   "core 2: sound %.1f%% (tick worst %.2f ms) movie %.1f%% | sound late %lu dropped %lu | "
+                   "disc %lu reads %lu KB %.1f ms worst %.1f, waited %.1f\n",
+                   mode ? port_strrchr(mode->path, '/') + 1 : "start", beat.pictures / seconds, beat.vblanks / seconds,
+                   ms(busy(t)) / n, ms(beat.worst_busy), game_ms(t) / n, game_ms(w), ms(t->part[LIST]) / n,
+                   ms(w->part[LIST]), ms(t->part[SHOW]) / n, ms(w->part[SHOW]), ms(t->part[GPU]) / n, ms(w->part[GPU]),
+                   beat.over[0], beat.over[1], beat.over[2], beat.vblanks ? beat.gpu_sum / beat.vblanks : 0.0,
+                   beat.gpu_worst, ms(audio.ticks - audio_before.ticks) / seconds / 10.0, ms(audio.longest),
+                   ms(movie - movie_before) / seconds / 10.0, audio.late - audio_before.late,
+                   audio.dropped - audio_before.dropped, disc.reads - disc_before.reads,
+                   (disc.bytes - disc_before.bytes) >> 10, ms(disc.ticks - disc_before.ticks), ms(disc.longest),
+                   ms(disc.waited - disc_before.waited));
+    ctr_log_write(text, (size_t)len < sizeof text ? (size_t)len : sizeof text - 1);
+    audio_before = audio;
+    disc_before = disc;
+    movie_before = movie;
+}
+
+static void show_foot(double seconds) {
+    const double n = second.spans ? second.spans : 1;
+    char text[160];
+    PrintConsole *before;
+    int len = snprintf(text, sizeof text,
+                       "\x1b[1;1H\x1b[33m%5.1f pictures/s %5.1f vblanks/s\x1b[0m\x1b[K"
+                       "\x1b[2;1Hbusy %5.1f ms worst %5.1f, GPU %5.1f\x1b[K",
+                       second.pictures / seconds, second.vblanks / seconds, ms(busy(&second.sum)) / n,
+                       ms(second.worst_busy), second.vblanks ? second.gpu_sum / second.vblanks : 0.0);
+    before = consoleSelect(&foot);
+    ctr_screen_write(text, (size_t)len);
+    consoleSelect(before);
+    /* the console flushes the CPU's cache at the end of a line only, and the LCD reads memory */
+    svcFlushProcessDataCache(CUR_PROCESS_HANDLE, (u32)gfxGetFramebuffer(GFX_BOTTOM, GFX_LEFT, NULL, NULL), 320 * 240 * 2);
+}
+
+void ctr_perf_start(void) {
+    PrintConsole *log = consoleSelect(&foot);
+    foot = *log;
+    consoleSetWindow(&foot, 0, 28, 40, 2);
+    consoleSetWindow(log, 0, 6, 40, 22); /* PSY-Z's statistics have the first six rows */
+    consoleSelect(log);
+    log_memory("at the start");
+    game = getThreadLocalStorage();
+    picture_start = second_start = beat_start = svcGetSystemTick();
+}
+
+void ctr_perf_vsync(void) {
+    static int first = 1;
+    Span s;
+    u64 now;
+    float drew;
+    if (!counts()) {
+        return;
+    }
+    if (svcGetSystemTick() - picture_start > SYSCLOCK_ARM11 / 4) {
+        span_done(0);
+    }
+    s = begin(OWN, 1);
+    now = s.start;
+    if (first) {
+        first = 0;
+        log_memory("with the renderer");
+    }
+    drew = C3D_GetDrawingTime();
+    second.vblanks++;
+    second.gpu_sum += drew;
+    if (drew > second.gpu_worst) {
+        second.gpu_worst = drew;
+    }
+    if (now - second_start >= SYSCLOCK_ARM11) {
+        show_foot(ms(now - second_start) / 1000.0);
+        add_window(&beat, &second);
+        memset(&second, 0, sizeof second);
+        second_start = now;
+        if (now - beat_start >= 5ULL * SYSCLOCK_ARM11) {
+            log_beat(ms(now - beat_start) / 1000.0);
+            memset(&beat, 0, sizeof beat);
+            beat_start = now;
+        }
+    }
+    end(&s);
+}
