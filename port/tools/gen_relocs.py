@@ -16,10 +16,10 @@ pointer a psx_scratchpad one, and a function pointer the native function, by its
 the program's native index (linkinfo.json).
 
 Where a pointer can be: splat's typed `.word`s with a symbol operand, then a second pass over
-every other aligned word of the binary's data whose value is a function start, or an address in
-the binary's own data or main's. That pass catches the pointers in data splat didn't type
-(`bin` subsegments, words typed as halfwords), and lists each one, because those are where a
-wrong guess would come from.
+every other aligned word of the binary's data whose value is a function start in the binary or one
+it is loaded over, or an address in the binary's own data or main's. That pass catches the pointers in
+data splat didn't type (`bin` subsegments, words typed as halfwords), and lists each one, because those
+are where a wrong guess would come from.
 
 psxrel.bin, little-endian: "FF8R", version, the link id, section count; per section {id,
 offset, size}. Section 0 is main, any other id is an overlay's id in linkinfo.json.
@@ -82,7 +82,8 @@ def relocs_of(b, bins, res, report, func_names):
         target = res.owner_of_addr(b, value)
         if target == TRAMP:
             return "xt_%08X" % value
-        if target is not None:
+        # An overlay's first function is at its load address: from outside, that is where to load it.
+        if target is not None and not (target not in res.chain(b) and value == bins[target].vram):
             return res.qualified(target, starts[target][value])
         return None
 
@@ -137,7 +138,7 @@ def relocs_of(b, bins, res, report, func_names):
             value = int.from_bytes(bi.bytes[off:off + 4], "little")
             if not RAM_LO <= value < RAM_HI:
                 continue
-            if value in starts.get(b, {}) or value in starts.get("main", {}):
+            if any(value in starts.get(x, {}) for x in res.chain(b)):
                 t = code_target(value)
                 if t is not None:
                     relocs[vram] = t
@@ -208,7 +209,9 @@ def build(linkinfo_path, out_path, report_path=None):
     if sorted(info["bins"]) != sorted(b for b in info["bins"] if b in all_bins):
         sys.exit("gen_relocs.py: the program was linked from binaries this tree doesn't have")
     bins = {b: all_bins[b] for b in info["bins"]}
-    funcs = {b: dict(fs) for b, fs in info["funcs"].items()}
+    # The link knows no address for a function that only C names. A placeholder name has it.
+    funcs = {b: {n: ff8bins.named_address(bins[b], n) if a is None else a for n, a in fs.items()}
+             for b, fs in info["funcs"].items()}
     defined = {b: set(v) for b, v in info["defined"].items()}
     res = ff8link.Resolver(bins, funcs, defined)
     index = {n: i for i, n in enumerate(info["index"])}

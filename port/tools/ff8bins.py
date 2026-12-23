@@ -229,6 +229,13 @@ def is_function(bi, name, addr, t):
     return t == "func" or name.startswith("func_") or (t == "" and bi.in_code(addr))
 
 
+def named_address(bi, name):
+    """The address in a placeholder name (func_XXXXXXXX), when it is in the binary's code."""
+    m = ADDR_NAME.match(name)
+    addr = int(m.group(1), 16) if m and name.startswith("func_") else None
+    return addr if addr is not None and bi.in_text(addr) else None
+
+
 def functions(bins):
     """binary -> {function name: address} from the symbol files (type:func) and the asm functions
     named by address. A function C names whose address no file gives isn't listed; gen_link.py
