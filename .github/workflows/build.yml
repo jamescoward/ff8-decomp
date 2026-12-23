@@ -44,7 +44,9 @@ jobs:
 
       - name: Lint the pull request's changes
         if: github.event_name == 'pull_request'
-        run: python3 tools/agent/lint.py --base origin/${{ github.base_ref }}
+        run: |
+          python3 -c 'import yaml' 2>/dev/null || pip install --break-system-packages pyyaml
+          python3 tools/agent/lint.py --base origin/${{ github.base_ref }}
 
       # These still run when lint fails, so one failure doesn't hide the others.
       - name: Portability checks that need no build
