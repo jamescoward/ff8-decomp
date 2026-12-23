@@ -45,7 +45,8 @@ fixtures:
     # The battle's frame function calls this one only once the stage shows. Before that, how many
     # frames go by depends on how fast the code runs, so loading frames can't be counted.
     mark: func_800BAEE8
-    # The first frames of the stage, then the party fighting: vblanks 2355 and 6356.
+    # The first frames of the stage, then the party fighting: vblanks 2355 and 6356
+    # with the original code.
     frames: [25, 1025]
 
 checks:
