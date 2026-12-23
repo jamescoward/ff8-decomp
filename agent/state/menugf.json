@@ -132,7 +132,7 @@
   "updated": "2026-12-22"
  },
  "asm/ovl/menugf/nonmatchings/menugf/func_801E7480": {
-  "attempts": 2,
+  "attempts": 5,
   "best_diff": 21,
   "hint_rounds": [
    {
@@ -140,17 +140,24 @@
     "best_before": 21,
     "date": "2026-12-19",
     "status": "skipped"
+   },
+   {
+    "best_after": null,
+    "best_before": 21,
+    "date": "2026-12-23",
+    "status": "stuck"
    }
   ],
-  "model": "deepseek-v4.1-flash",
+  "model": "opus",
   "notes": [
    "for a person: blocked in round 2: The match is stuck at 21 instructions: x and y land in s0/s1 where the asm has them in s1/s0, and one lw t0,72(sp) in the loop is scheduled earlier. Swapping the declaration order, the assignment order, and using arg3/arg4 directly (that one went to 50) didn't fix it. The weak equiv rating can't be fixed in C because it measures the original's instructions under random states; --trials 2000 gives \"ok ... 2000/2000 trials agree, 39 paths, 99% of the original's instructions ran, 99% in 5 or more trials\". A person needs to accept it in config/portability/equiv.txt, or the match needs finishing.",
    "best diff 21 (x/y register swap); C complete and equiv.py agrees at 3000 trials; weak at 200 trials, now baselined in config/portability/equiv.txt",
    "for a person: blocked in round 2: The only remaining review finding asks for `func_801F0FEC` in `include/menumain2.h` to return a pointer type instead of `u32`. Changing its prototype and definition changes code in matched callers (including `func_801F3ABC` in menumain2b, `func_801F66B0`, `func_801E5D04` in menusav, and `func_801E3EC0` in menututo) and raises about 115 compiler warnings across ten menu overlays because callers keep the cursor/result in `s32`. Clearing those warnings and restoring the matches requires retyping callers in many other overlays, outside this function, so a person must decide between that refactor and keeping the `u32` prototype.",
-   "Worth another try: later reviews accept a commented (void *) cast on func_801F0FEC's u32 result, because retyping it breaks menumain's match. Lesson from func_801E7988, func_801EBF08 and func_801E7318: the original passes positions through x and y locals that start at 0, sometimes with x + 72 where x is 0; literals lose the registers."
+   "Worth another try: later reviews accept a commented (void *) cast on func_801F0FEC's u32 result, because retyping it breaks menumain's match. Lesson from func_801E7988, func_801EBF08 and func_801E7318: the original passes positions through x and y locals that start at 0, sometimes with x + 72 where x is 0; literals lose the registers.",
+   "In the loop, the asm has \"addiu a1,sp,24 / lw t0,72(sp) / nop\" before \"addu v1,t0,v1\"; the C gives \"lw t0,72(sp) / addiu a1,sp,24\" and no nop. Every other instruction and register is the same. I tried ten new forms. The entry pointer written as in card.c's matched func_800369CC tied at 6. The others were worse: no info variable (92), &category[info] (87), a separate byte offset (56, two forms), and a pointer variable for buf (15 to 70, five forms)."
   ],
   "status": "stuck",
-  "updated": "2026-12-22"
+  "updated": "2026-12-23"
  },
  "asm/ovl/menugf/nonmatchings/menugf/func_801E77B4": {
   "attempts": 2,
