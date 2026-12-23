@@ -61,7 +61,7 @@ void func_801A55E0(EffectVertexAnim *anim, s32 frameA, s32 frameB, s32 t, SVECTO
 
 void func_801A56E4(s32 *arg0, EffectPartPose *arg1, EffectDrawRequest *arg2) {
     func_801A56E4_arg2 *req = (func_801A56E4_arg2 *)arg2;
-    func_801A2890_arg0 *prim;
+    func_801A2ABC_arg0 *prim;
     s32 *model;
     EffectVertexAnim *anim;
     SVECTOR *verts;
@@ -77,7 +77,7 @@ void func_801A56E4(s32 *arg0, EffectPartPose *arg1, EffectDrawRequest *arg2) {
     if (arg1->depth >= ONE && *(u32 *)&arg1->colour == 0) {
         return;
     }
-    prim = func_800B3698(sizeof(func_801A2890_arg0));
+    prim = func_800B3698(sizeof(func_801A2ABC_arg0));
     model = (s32 *)arg0[0];
     anim = (EffectVertexAnim *)((u8 *)model + model[arg1->mesh + 2]);
     prim->unk0 = (s32 *)anim;
@@ -196,5 +196,5 @@ void func_801A56E4(s32 *arg0, EffectPartPose *arg1, EffectDrawRequest *arg2) {
         D_801D3624 = func_801A4FD4(prim, D_800FA5E8->ot, 2, D_801D3624);
         break;
     }
-    func_800B36B8(sizeof(func_801A2890_arg0));
+    func_800B36B8(sizeof(func_801A2ABC_arg0));
 }
