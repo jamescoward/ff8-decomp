@@ -532,6 +532,23 @@ battle's frames from when the stage shows (`mark: func_800BAEE8`, `frames: [25, 
 for the RAM check either compare the two halves of each double buffer crosswise or list
 `D_80106000`, `D_800F1BE8` and `D_800F606C` under `ignore`.
 
+Answered for the screenshots, by the owner's decision of 23 December 2026: the check counts
+`func_800BAEE8`'s frames, 25 and 1025. `config/nightly.yaml` is all that changed. With all 129
+functions that can be swapped in (44 of them run in the battle), both screenshots are identical. At
+the old frames, the same functions give 44,064 and 4,228 pixels of difference. A deliberate break is
+still caught: moving the screen's centre one pixel in `func_800C675C`'s C changes 38,883 and 36,881
+pixels of the 69,120. Frame 25 is on vblank 2355 in both runs, and frame 1025 on 6356 with the
+original code and 6357 with the C.
+
+`emu-battle-ram` still differs, by 28,320 and 69,676 bytes, and so can't show a new difference yet.
+Nothing was added to `ignore`. `D_800E3F78` is 0 in one run and 1 in the other at both frames, as
+above, so the two runs use opposite halves of the double buffers, which hold 27,784 and 67,968
+of those bytes. Compared crosswise, with pointers into the other half taken as equal, the halves
+agree but for 176 bytes of old data that sit in the same half in both runs, and 4 words at frame 25
+and 3 at frame 1025 that nobody has traced. Outside the double buffers, 536 and 1,708 bytes
+differ, most of them in `g_animCurveFadeIn`, `D_801E8000`, `D_80063388` and `D_800FB458`. Nobody has
+traced those either. Comparing the halves crosswise in the RAM check is still open.
+
 ## R28. Primitives in arrays the C defines
 
 `src/world/we_object4.c` defines the world map's strip primitives as `static` arrays (`D_800D3510`
