@@ -370,6 +370,10 @@ Choose per subsystem between PSY-Z's code and ff9-3ds's, and write down why in e
    among them. The time the SPU takes hasn't been measured on a console.
 4. **Movies**: MDEC decoding on a worker thread (`ff9-3ds:port/game/movie.c`). Note that
    `ff9-3ds:port/psx/mdec_decode.c` is GPL-2.0-or-later code from Mednafen.
+
+   Built: `port/sdk/press.c` (`port/README.md`, "Movies"), with ff9-3ds's decoder on a worker
+   thread. The opening movie plays on the host, and in Azahar at the PS1's 15 frames a second.
+   Its sound has not been checked yet (D3).
 5. **Testing**: the Azahar harness (`ff9-3ds:tools/azahar.sh`), frame comparison between the
    host's software renderer and the 3DS (`ff9-3ds:tools/render_diff.py`), and later the
    hardware harness (`ff9-3ds:docs/hardware-harness.md`).
