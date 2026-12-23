@@ -36,6 +36,11 @@ typedef struct {
 } func_80194884_arg2; /* 0x14 */
 
 typedef struct {
+    /** 0x00 */ MATRIX unk0;
+    /** 0x20 */ func_800BB1B4_arg1 unk20;
+} func_80194990_work; /* 0x4C */
+
+typedef struct {
     /** 0x00 */ u8 pad0[0x4];
     /** 0x04 */ s16 *unk4;
     /** 0x08 */ MATRIX *unk8;
@@ -75,6 +80,8 @@ static void func_80194884(BattleEffectSlot *arg0, EffectMesh *arg1, func_8019488
 static void func_80194900(BattleEffectSlot *arg0, s16 arg1);
 
 static void func_80194930(BattleEffectSlot *arg0);
+
+static s32 func_80194990(BattleEffectSlot *arg0, func_800BB368_out *arg1, u32 arg2, s32 arg3);
 
 static void func_80194A88(func_80194A88_arg0 *arg0, struct EffectAttachment *arg1);
 
@@ -228,7 +235,30 @@ static void func_80194930(BattleEffectSlot *arg0) {
     }
 }
 
-INCLUDE_ASM("asm/ovl/effect_116/nonmatchings/effect_116_30F0", func_80194990);
+static s32 func_80194990(BattleEffectSlot *arg0, func_800BB368_out *arg1, u32 arg2, s32 arg3) {
+    struct EffectAttachment *attachment;
+    func_80194990_work *work = func_800B3698(sizeof(func_80194990_work));
+
+    attachment = &arg0->unk060;
+    CompMatrix(&D_800F02C8, &arg0->mtx, &work->unk0);
+    func_800BD1B4(attachment, &work->unk0);
+    work->unk20.unk04 = arg1;
+    work->unk20.unk18 = 320;
+    work->unk20.unk14 = 0;
+    work->unk20.unk16 = 0;
+    work->unk20.unk1A = 216;
+    // The colour is copied as one word; storing it through unk1C.word doesn't match.
+    *(s32 *)&work->unk20.unk1C.cv = arg0->unk028.word;
+    *(u32 *)&work->unk20.unk28 = 0; // clears unk28 to unk2B in one store
+    work->unk20.unk24 = 0;
+    work->unk20.unk20 = arg0->unk07C;
+    work->unk20.unk10 = arg3;
+    // the match needs arg2 unsigned and reused for the result, an s32 is returned from another register
+    arg2 = func_800BB1B4(attachment->mesh, &work->unk20, D_800FA5E8->ot, 4, arg2);
+    func_800BC420(attachment);
+    func_800B36B8(sizeof(func_80194990_work));
+    return arg2;
+}
 
 static void func_80194A88(func_80194A88_arg0 *arg0, struct EffectAttachment *arg1) {
     EffectMesh *mesh = arg1->mesh;
