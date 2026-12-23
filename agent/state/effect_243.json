@@ -505,13 +505,15 @@
   "updated": "2026-12-23"
  },
  "asm/ovl/effect_243/nonmatchings/effect_243/func_801A299C": {
-  "attempts": 1,
+  "attempts": 2,
+  "best_diff": 0,
   "model": "opus",
   "notes": [
    "for a person: blocked in round 1: Only the step that moves MAC1-3 into the translation registers has no macro (mfc2 $12-$14 from $25-$27, then ctc2 to $5-$7). gte_stlvnl plus gte_SetTransVector does the same thing through a stack VECTOR, which adds 4 instructions and a bigger frame. A person has to add the macro to include/psxsdk/inline_c.h, or accept the NON_MATCHING form. I remember it as the Psy-Q macro gte_mvlvtr(), but I haven't checked that name against an SDK copy. The same first instruction (mfc2 $t4, $25) is in 621 nonmatching overlay asm files, 10 of them in effect_243, including func_801A3184, which was blocked earlier today, so one macro may unblock many functions. The matching C is in permuter/func_801A299C/with_macro.c, and base.c is the version using only existing macros (equiv.py not run on it). Both include effect_243_u16.h, a copy of effect_243.h in that folder with D_801CCF78_Struct.unk9C changed from s16 to u16. The lhu at 0x14 needs either that change or a u16 parameter on func_801A13B4; I tested both and both match. func_801AC1EC passes that function a value loaded with lh, so I used the field change with an s32 parameter. When this lands, func_801A13B4 also needs its prototype (it returns D_801CD108_Struct *), and effect_243.c needs to include psxsdk/inline_c.h.",
-   "The macro it was blocked on, gte_mvlvtr(), is now in include/psxsdk/inline_c.h. It moves MAC1-3 ($25-$27) into the translation vector; func_801A2A48, func_801A2BB4 and func_801A2CE8 in the same file use it, so try again with it."
+   "The macro it was blocked on, gte_mvlvtr(), is now in include/psxsdk/inline_c.h. It moves MAC1-3 ($25-$27) into the translation vector; func_801A2A48, func_801A2BB4 and func_801A2CE8 in the same file use it, so try again with it.",
+   "Passes D_801CCF78->unk9C to func_801A13B4 to get a matrix entry and loads that entry's rotation and translation into the GTE. It then transforms the vector at D_801CCF78->unk94 by that matrix and puts the result in the GTE translation registers, leaving the rotation as loaded. Its only caller is func_801A4320, which calls it just before func_801A45AC."
   ],
-  "status": "stuck",
+  "status": "matched",
   "updated": "2026-12-23"
  },
  "asm/ovl/effect_243/nonmatchings/effect_243/func_801A2A48": {
@@ -565,33 +567,39 @@
   "updated": "2026-12-23"
  },
  "asm/ovl/effect_243/nonmatchings/effect_243/func_801A2FF4": {
-  "attempts": 1,
+  "attempts": 2,
+  "best_diff": 0,
   "model": "opus",
   "notes": [
    "for a person: blocked in round 1: The last six GTE instructions (mfc2 $12-$14 from $25-$27, then ctc2 to $5-$7) appear to be PsyQ's gte_mvlvtr(), which include/psxsdk/ doesn't have, and only inline asm can produce them. A person needs to add gte_mvlvtr() to include/psxsdk/inline_c.h: \"mfc2 $12, $25; mfc2 $13, $26; mfc2 $14, $27; ctc2 $12, $5; ctc2 $13, $6; ctc2 $14, $7\", clobbering $12, $13 and $14. I wrote its body from the asm and did not check it against the original SDK header. permuter/func_801A2FF4/base.c has the matching C with a temporary copy of the macro. To land it: include psxsdk/inline_c.h in effect_243.c, add the prototype D_801CD108_Struct *func_801A13B4(s32 arg0) and one for func_801A2FF4(s32 arg0), and don't copy the macro or the scratch header include. The base also changes D_801CCF78_Struct.unk9C from s16 to u16 in a scratch copy of effect_243.h. It matches with s16 and a u16 parameter too, but func_801AC1EC loads that argument with lh, which fits an s32 parameter and a u16 field better. The same mfc2 $t4, $25 instruction appears in 621 asm files, so the macro probably unblocks many more functions.",
-   "The macro it was blocked on, gte_mvlvtr(), is now in include/psxsdk/inline_c.h. It moves MAC1-3 ($25-$27) into the translation vector; func_801A2A48, func_801A2BB4 and func_801A2CE8 in the same file use it, so try again with it."
+   "The macro it was blocked on, gte_mvlvtr(), is now in include/psxsdk/inline_c.h. It moves MAC1-3 ($25-$27) into the translation vector; func_801A2A48, func_801A2BB4 and func_801A2CE8 in the same file use it, so try again with it.",
+   "Gets a D_801CCF78_Struct record from func_801A11DC(arg0) and a matrix from func_801A13B4, using the current record's unk9C, and loads that matrix into the GTE as rotation and translation. It then transforms the first record's vector at 0x94 by the matrix and stores the result as the GTE translation vector. No caller was found in this overlay's asm."
   ],
-  "status": "stuck",
+  "status": "matched",
   "updated": "2026-12-23"
  },
  "asm/ovl/effect_243/nonmatchings/effect_243/func_801A30A0": {
-  "attempts": 1,
+  "attempts": 2,
+  "best_diff": 0,
   "model": "opus",
   "notes": [
    "for a person: blocked in round 1: The only step without a macro in include/psxsdk/ is the last one, which moves MAC1-3 into the GTE translation registers (mfc2 $12-$14 from $25-$27, then ctc2 to $5-$7). It is the same gap that blocked func_801A299C. gte_stlvnl plus gte_SetTransVector does the same job through a stack VECTOR, but adds 4 instructions and a bigger frame. A person has to add the macro to include/psxsdk/inline_c.h, or accept the NON_MATCHING form. I believe it is Psy-Q's gte_mvlvtr(), but I haven't checked that name against an SDK copy.",
-   "The macro it was blocked on, gte_mvlvtr(), is now in include/psxsdk/inline_c.h. It moves MAC1-3 ($25-$27) into the translation vector; func_801A2A48, func_801A2BB4 and func_801A2CE8 in the same file use it, so try again with it."
+   "The macro it was blocked on, gte_mvlvtr(), is now in include/psxsdk/inline_c.h. It moves MAC1-3 ($25-$27) into the translation vector; func_801A2A48, func_801A2BB4 and func_801A2CE8 in the same file use it, so try again with it.",
+   "Copies the pointer at D_801CCF78->unkD8 into D_801CCF80, stores the word it points at in D_801CCF5C->unk6C and advances the pointer by one word, then copies D_801CCF64->unk7C to D_801CCF5C->unk64. It then loads the matrix func_801A13B4 returns for D_801CCF78->unk9C into the GTE, transforms the vector at D_801CCF78->unk94 by it, and makes the result the GTE translation. No caller or pointer to it was found in the effect_243 asm."
   ],
-  "status": "stuck",
+  "status": "matched",
   "updated": "2026-12-23"
  },
  "asm/ovl/effect_243/nonmatchings/effect_243/func_801A3184": {
-  "attempts": 1,
+  "attempts": 2,
+  "best_diff": 3,
   "model": "opus",
   "notes": [
    "for a person: blocked in round 1: The match needs two GTE register sequences that no macro in include/psxsdk/ produces, and defining them in the .c file is inline asm. A person has to add them to include/psxsdk/inline_c.h or accept the NON_MATCHING form.",
-   "The macro it was blocked on, gte_mvlvtr(), is now in include/psxsdk/inline_c.h. It moves MAC1-3 ($25-$27) into the translation vector; func_801A2A48, func_801A2BB4 and func_801A2CE8 in the same file use it, so try again with it."
+   "The macro it was blocked on, gte_mvlvtr(), is now in include/psxsdk/inline_c.h. It moves MAC1-3 ($25-$27) into the translation vector; func_801A2A48, func_801A2BB4 and func_801A2CE8 in the same file use it, so try again with it.",
+   "for a person: blocked in round 1: Only \"mtc2 $zero, $0; mtc2 $zero, $1\" (0x5C-0x60) still differs; gte_mvlvtr() fixed the rest. A person needs to add an SDK macro to include/psxsdk/inline_c.h that zeroes V0 with asm body \"mtc2 $0, $0; mtc2 $0, $1\", plus a port version as was done for gte_mvlvtr. No existing macro does this: gte_ldVXY0(0) makes gcc put the 0 in a register first (\"move v1,zero; mtc2 v1,$0\"), there is no macro that moves a register into VZ0 ($1), and gte_ldv0(&zero) goes through the stack. I didn't define it in the .c file because that is inline asm. With a throwaway macro of that body, permuter/func_801A3184/matching_with_local_macros.c reports MATCH in diff.sh (all 38 instructions). To finish, put that function body in src/effect/effect_243.c with the new macro in place of PROBE_ldv0_zero(). The same instruction pair appears in 58 asm files (one place in each), so the macro should help there too. I don't recognise a Psy-Q name for this sequence, so the person adding it should check the name against the SDK."
   ],
-  "status": "stuck",
+  "status": "skipped",
   "updated": "2026-12-23"
  },
  "asm/ovl/effect_243/nonmatchings/effect_243/func_801A3410": {
@@ -704,13 +712,15 @@
   "updated": "2026-12-23"
  },
  "asm/ovl/effect_243/nonmatchings/effect_243/func_801A4438": {
-  "attempts": 1,
+  "attempts": 2,
+  "best_diff": 0,
   "model": "opus",
   "notes": [
    "for a person: blocked in round 1: The only gap is offsets 0x54-0x68, which move MAC1-3 into the GTE translation registers (mfc2 $12-$14 from $25-$27, then ctc2 to $5-$7). No macro in include/psxsdk/ does this, and I may not edit that folder. It is the same gap that blocked func_801A299C, func_801A2FF4 and func_801A30A0. A person has to add the macro to include/psxsdk/inline_c.h: \"mfc2 $12, $25; mfc2 $13, $26; mfc2 $14, $27; ctc2 $12, $5; ctc2 $13, $6; ctc2 $14, $7\", clobbering $12, $13 and $14. Earlier notes believe it is Psy-Q's gte_mvlvtr(). I used that name in the scratch copy but have not checked it against an SDK copy.",
-   "The macro it was blocked on, gte_mvlvtr(), is now in include/psxsdk/inline_c.h. It moves MAC1-3 ($25-$27) into the translation vector; func_801A2A48, func_801A2BB4 and func_801A2CE8 in the same file use it, so try again with it."
+   "The macro it was blocked on, gte_mvlvtr(), is now in include/psxsdk/inline_c.h. It moves MAC1-3 ($25-$27) into the translation vector; func_801A2A48, func_801A2BB4 and func_801A2CE8 in the same file use it, so try again with it.",
+   "It transforms the vector at D_801CCF78->unk94 by the first matrix in D_801CD108 and makes the result the GTE translation, then builds a rotation matrix from the angles at D_801CCF78->unk8C, multiplies it by that first matrix and makes it the GTE rotation. It then copies D_801CCF78->unkB8[0] into the three words at 0x40, 0x44 and 0x48 of D_801CCF5C and the pointer in unkB8[1] into 0x4C, and calls func_801A45AC with NULL."
   ],
-  "status": "stuck",
+  "status": "matched",
   "updated": "2026-12-23"
  },
  "asm/ovl/effect_243/nonmatchings/effect_243/func_801A451C": {
@@ -1602,6 +1612,16 @@
   "status": "matched",
   "updated": "2026-12-22"
  },
+ "asm/ovl/effect_243/nonmatchings/effect_243/func_801A99B0": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Looks up two D_801CCF78_Struct entries from the two script operands after the current position, copies byte 0x18 from the first into the current entry, and sets the current entry's three words at 0x5C, 0x60 and 0x64 to the midpoint of the two entries' values. It then moves the script pointer on by three halfwords and calls the D_801AE2F0 handler selected by byte 0x18. No code calls it directly; its address appears once in the overlay's data, at 0x801AEAC0."
+  ],
+  "status": "matched",
+  "updated": "2026-12-23"
+ },
  "asm/ovl/effect_243/nonmatchings/effect_243/func_801A9BA4": {
   "attempts": 1,
   "best_diff": 0,
@@ -2128,6 +2148,16 @@
   "model": "opus",
   "notes": [
    "Gets a matrix slot from func_801A1324, transforms the SVECTOR at 0x94 of the D_801CCF78 record by the first matrix in D_801CD108, and stores the result as the slot's translation. It then builds the slot's rotation from the SVECTOR at 0x8C of the same record, sets the slot's halfword at 0x12 to 0, and advances the script pointer D_801CCF7C by two halfwords. No jal or .word reference to it was found in the effect_243 asm, so it is left non-static without a header prototype, like the matched functions around it."
+  ],
+  "status": "matched",
+  "updated": "2026-12-23"
+ },
+ "asm/ovl/effect_243/nonmatchings/effect_243/func_801AC448": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Takes an entry index and a byte offset from the script at D_801CCF7C, and uses CompMatrix to combine a parent matrix (D_801CD108[0] for index 0, otherwise the matrix func_801A1324 returns for that entry) with a local one, storing the result in the current entry's matrix. The local matrix is the one at the byte offset into the current entry, or the current entry's own matrix when the offset is 0. It then sets the halfword at 0x12 of the result to D_801CCF64->unk2 if bit 0x8000 of D_801CCF60->unk4A is set, or to 0 if not, and moves the script on by three halfwords."
   ],
   "status": "matched",
   "updated": "2026-12-23"
