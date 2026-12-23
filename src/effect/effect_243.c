@@ -57,7 +57,7 @@ void func_801A2A48(void);
 void func_801A45AC(s16 *arg0);
 s32 func_801ABE88(s32 arg0);
 void func_801A795C(s32 arg0, s32 arg1);
-void func_801AA698(void);
+static void func_801AA698(void);
 void func_801AA8F0(void);
 void func_801AADFC(void);
 void func_801ACE48(void);
@@ -1660,7 +1660,7 @@ INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A92A8);
 INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A9328);
 
 void func_801A93C8(void) {
-    s32 *ptr = D_801CCF78->unk68;
+    s32 *ptr = D_801CCF78->unk68.words;
     s32 i;
 
     // The match needs the pointer walk; indexing the array makes gcc clear it backwards.
@@ -1746,7 +1746,29 @@ void func_801AA4D8(void) {
 
 INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801AA4E0);
 
-INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801AA698);
+static void func_801AA698(void) {
+    s32 flags = 0;
+
+    if (D_801CCF78->unk68.parts.unk18[0] != 0) {
+        flags |= D_801CCF78_STRUCT_UNK1A_FLAG_1;
+    }
+    if (D_801CCF78->unk68.parts.unk18[1] != 0) {
+        flags |= D_801CCF78_STRUCT_UNK1A_FLAG_1;
+    }
+    if (D_801CCF78->unk68.parts.unk18[2] != 0) {
+        flags |= D_801CCF78_STRUCT_UNK1A_FLAG_1;
+    }
+    if (D_801CCF78->unk68.parts.unk18[3] != 0) {
+        flags |= D_801CCF78_STRUCT_UNK1A_FLAG_8;
+    }
+    if (D_801CCF78->unk68.parts.unk18[4] != 0) {
+        flags |= D_801CCF78_STRUCT_UNK1A_FLAG_8;
+    }
+    if (D_801CCF78->unk68.parts.unk18[5] != 0) {
+        flags |= D_801CCF78_STRUCT_UNK1A_FLAG_8;
+    }
+    D_801CCF78->unk18.bytes[2] = flags;
+}
 
 INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801AA714);
 

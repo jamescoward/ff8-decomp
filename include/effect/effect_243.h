@@ -147,6 +147,14 @@ typedef struct {
 
 #define D_801CCF78_STRUCT_UNK68_COUNT 9
 
+typedef union {
+    /** 0x00 */ s32 words[D_801CCF78_STRUCT_UNK68_COUNT];
+    struct {
+        /** 0x00 */ s32 unk0[6];
+        /** 0x18 */ s16 unk18[6];
+    } parts;
+} D_801CCF78_Struct_Unk68;
+
 typedef struct {
     /** 0x00 */ s32 unk0[3];
     /** 0x0C */ s16 unkC[3];
@@ -173,7 +181,7 @@ typedef struct {
     /** 0x5C */ D_801CCF78_Struct_Unk5C unk5C;
     /** 0x60 */ D_801CCF78_Struct_Unk5C unk60;
     /** 0x64 */ D_801CCF78_Struct_Unk5C unk64;
-    /** 0x68 */ s32 unk68[D_801CCF78_STRUCT_UNK68_COUNT];
+    /** 0x68 */ D_801CCF78_Struct_Unk68 unk68;
     /** 0x8C */ s16 unk8C;
     /** 0x8E */ s16 unk8E;
     /** 0x90 */ s16 unk90;
@@ -203,6 +211,8 @@ typedef struct {
     /** 0xE2 */ u8 padE2[0x1E];
 } D_801CCF78_Struct;
 
+#define D_801CCF78_STRUCT_UNK1A_FLAG_1 0x1
+#define D_801CCF78_STRUCT_UNK1A_FLAG_8 0x8
 #define D_801CCF78_STRUCT_UNK92_FLAG_20 0x20
 #define D_801CCF78_STRUCT_UNKCA_FLAG_8000 0x8000
 #define D_801CCF78_STRUCT_UNKDE_MASK_3 0x3
