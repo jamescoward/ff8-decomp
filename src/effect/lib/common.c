@@ -5,10 +5,19 @@
 #include "common.h"
 #include "game.h"
 #include "effect.h"
+#include "effect_params.h"
 #include "psxsdk/libgpu.h"
 #include "psxsdk/inline_c.h"
 #include "effect/lib/common.h"
+#include "battle.h"
 #include "ui/font.h"
+
+// Some overlays write the quads through a cursor of their own.
+#if EFFECT_QUAD_D_801D8F20
+#define QUAD_PRIM_CURSOR D_801D8F20
+#else
+#define QUAD_PRIM_CURSOR g_effectPrimCursor
+#endif
 
 /**
  * @brief Cache the sixteen hex digit glyphs and reset the debug text cursor.
@@ -50,8 +59,13 @@ void effectTextHex(u32 value) {
         value >>= 4;
     }
     text[8] = 0;
+#if EFFECT_TEXT_D_800FA5F0
+    D_800FA5F0 = (s32)func_8002C56C(ot, (void *)D_800FA5F0, g_effectTextX,
+                                    g_effectTextY, text, g_effectTextColour);
+#else
     g_effectPrimCursor = func_8002C56C(ot, g_effectPrimCursor, g_effectTextX,
                                        g_effectTextY, text, g_effectTextColour);
+#endif
     g_effectTextX += 0x48;
 }
 
@@ -78,7 +92,7 @@ void effectNop(EffectEntity *entity) {
  */
 void effectDrawQuad128(s16 x, s16 y, s16 tx, s16 ty, u32 clutX, s32 clutY,
                        s32 abr) {
-    POLY_FT4 *poly = g_effectPrimCursor;
+    POLY_FT4 *poly = QUAD_PRIM_CURSOR;
 
     setPolyFT4(poly);
     setSemiTrans(poly, 1);
@@ -95,7 +109,7 @@ void effectDrawQuad128(s16 x, s16 y, s16 tx, s16 ty, u32 clutX, s32 clutY,
     poly->y2 = poly->y3 = y + 0x7F;
     AddPrim(D_800FA5E8, poly);
     poly++;
-    g_effectPrimCursor = poly;
+    QUAD_PRIM_CURSOR = poly;
 }
 
 /**
@@ -111,7 +125,7 @@ void effectDrawQuad128(s16 x, s16 y, s16 tx, s16 ty, u32 clutX, s32 clutY,
  */
 void effectDrawQuad256(s16 x, s16 y, s16 tx, s16 ty, u32 clutX, s32 clutY,
                        s32 abr) {
-    POLY_FT4 *poly = g_effectPrimCursor;
+    POLY_FT4 *poly = QUAD_PRIM_CURSOR;
 
     setPolyFT4(poly);
     setSemiTrans(poly, 1);
@@ -128,7 +142,7 @@ void effectDrawQuad256(s16 x, s16 y, s16 tx, s16 ty, u32 clutX, s32 clutY,
     poly->y2 = poly->y3 = y + 0xFF;
     AddPrim(D_800FA5E8, poly);
     poly++;
-    g_effectPrimCursor = poly;
+    QUAD_PRIM_CURSOR = poly;
 }
 
 /** @brief Load the identity matrix. */

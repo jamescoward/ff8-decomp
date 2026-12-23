@@ -37,22 +37,3 @@ INCLUDE_ASM("asm/ovl/effect_047/nonmatchings/effect_047", func_801A068C);
 INCLUDE_ASM("asm/ovl/effect_047/nonmatchings/effect_047", func_801A06F8);
 
 INCLUDE_ASM("asm/ovl/effect_047/nonmatchings/effect_047", func_801A0768);
-
-INCLUDE_ASM("asm/ovl/effect_047/nonmatchings/effect_047", func_801A07D4);
-
-INCLUDE_ASM("asm/ovl/effect_047/nonmatchings/effect_047", func_801A0924);
-
-INCLUDE_ASM("asm/ovl/effect_047/nonmatchings/effect_047", func_801A09D0);
-
-void func_801A09F0(void) {
-}
-
-INCLUDE_ASM("asm/ovl/effect_047/nonmatchings/effect_047", func_801A09F8);
-
-INCLUDE_ASM("asm/ovl/effect_047/nonmatchings/effect_047", func_801A0AF4);
-
-INCLUDE_ASM("asm/ovl/effect_047/nonmatchings/effect_047", effectMatrixIdentity);
-
-INCLUDE_ASM("asm/ovl/effect_047/nonmatchings/effect_047", effectMatrixRotX);
-
-INCLUDE_ASM("asm/ovl/effect_047/nonmatchings/effect_047", effectMatrixRotY);
