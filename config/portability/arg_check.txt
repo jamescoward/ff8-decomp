@@ -13,6 +13,7 @@ CALL debug PrintDebugText src/debug/debug_menu.c # sprintf gets three number arg
 CALL debug RunMenu src/debug/debug.c # the call passes fewer arguments than RunMenu's four and the rest are leftover registers; passing zeros changes the code (docs/port-requests.md R16)
 CALL debug RunMenu src/debug/debug_menu.c # the call passes fewer arguments than RunMenu's four and the rest are leftover registers; passing zeros changes the code (docs/port-requests.md R16)
 CALL debug func_8009A60C src/debug/debug.c # reads $a2 only through its RunMenu call, which passes two of four arguments (see RunMenu)
+CALL effect func_800C7134 src/effect/effect_076.c # false positive: coef lives in $a3 and the first loop pass sets it before any read
 CALL field func_800A62EC src/field/fe_object1.c # false positive: every call passes both arguments; the checker doesn't find the jump table, whose base is loaded into $s3 at the top of the function
 CALL main RunMenu src/main.c # the call passes fewer arguments than RunMenu's four and the rest are leftover registers; passing zeros changes the code (docs/port-requests.md R16)
 CALL main calcHitStat src/party_stats.c # reads $a1 only through func_80021B58's unset val (see func_80021B58)
