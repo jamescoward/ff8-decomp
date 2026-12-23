@@ -1839,7 +1839,17 @@ INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A96F4);
 
 INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A979C);
 
-INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A9844);
+void func_801A9844(void) {
+    // The match needs a plain s32 pointer; a pointer to the union makes gcc load D_801CCF78 only once.
+    s32 *ptr = &D_801CCF78->unk50[0].word;
+
+    // The match needs the index added in its own statement, not inside the initializer.
+    ptr += D_801CCF7C[1];
+    *ptr = ~*ptr + 1; // written as a ones' complement plus one because -*ptr compiles to negu, not the original's nor and addiu
+    D_801AE2F0[D_801CCF78->unk18.bytes[0]]();
+    func_801A3410();
+    D_801CCF7C += 2;
+}
 
 void func_801A98D8(void) {
 }
