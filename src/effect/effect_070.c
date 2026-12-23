@@ -6,6 +6,6 @@
 #include "battle.h"
 #include "effect/effect_070_5440.h"
 
-static void func_801A0000(s32 arg0) {
+static void func_801A0000(EffectAnimSet *arg0) {
     func_801A82A8(arg0);
 }
