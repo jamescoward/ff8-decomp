@@ -346,6 +346,27 @@ def named_changes(src, dst):
     return sum(not PLACEHOLDER_NAME_RE.match(a) and not PLACEHOLDER_NAME_RE.match(b) for a, b in names.items())
 
 
+def overlay_names(src_binary, dst_binary, cache={}):
+    """What dst_binary calls the symbols of src_binary that any function with the same code in
+    both refers to, for those that all of them agree on."""
+    if (src_binary, dst_binary) in cache:
+        return cache[src_binary, dst_binary]
+    out, clash = {}, set()
+    with open(GROUPS) as f:
+        for grp in json.load(f):
+            if grp["size"] <= 8:
+                continue
+            a = [m for m in grp["members"] if m["binary"] == src_binary]
+            b = [m for m in grp["members"] if m["binary"] == dst_binary]
+            if len(a) != 1 or len(b) != 1:
+                continue
+            for old, new in (rename_map(a[0]["asm"], b[0]["asm"]) or {}).items():
+                if out.setdefault(old, new) != new:
+                    clash.add(old)
+    cache[src_binary, dst_binary] = {old: new for old, new in out.items() if old not in clash}
+    return cache[src_binary, dst_binary]
+
+
 def immediates(src_asm, dst_asm):
     """The immediate values that differ between two functions with the same
     code otherwise: {value in src: value in dst}, or None when one value would
@@ -389,10 +410,12 @@ def renamer(names):
     order += [(a.upper(), b.upper()) for a, b in order
               if re.match(r"(func|D)_[0-9A-F]{8}$", a) and re.match(r"(func|D)_[0-9A-F]{8}$", b)]
 
+    # In one pass: a copy can have one of the source's names for another symbol.
+    new_of = dict(reversed(order))
+    pattern = re.compile(r"\b(%s)(?=\b|_[A-Za-z])" % "|".join(re.escape(old) for old, _ in order))
+
     def run(text):
-        for old, new in order:
-            text = re.sub(r"\b%s(?=\b|_[A-Za-z])" % re.escape(old), new, text)
-        return text
+        return pattern.sub(lambda m: new_of[m.group(1)], text) if order else text
     return run
 
 
@@ -775,6 +798,10 @@ def plan_copy(src, dst, empty=False):
     dst_name = current_name(dst["binary"], int(dst["addr"], 16), dst["name"])
     names[src["name"]] = dst_name
     body = strip_comments(body)
+    # A constant named after a symbol that this function doesn't refer to itself.
+    for base in sorted(set(re.findall(r"\b(D_[0-9A-F]{8})_\w+", body)) - set(names)):
+        if base in overlay_names(src["binary"], dst["binary"]):
+            names[base] = overlay_names(src["binary"], dst["binary"])[base]
     values = immediates(src["asm"], dst["asm"])
     if values is None:
         return None, "an immediate of the near copy maps to two values"
@@ -1050,6 +1077,10 @@ def add_prototype(path, line, user):
                                         if not provides(i) <= set().union(*[provides(e) for e in
                                             re.findall(r'^#include "[^"]+"', own, re.M)] + [set()])])
         last = max(i for i, l in enumerate(lines) if l.startswith("#include"))
+        # After the types it names, when the file has them.
+        named = re.findall(r"\w+", line)
+        last = max([last] + [i for i, l in enumerate(lines)
+                             if re.match(r"\}\s*(\w+)\s*;", l) and re.match(r"\}\s*(\w+)", l).group(1) in named])
         lines[last + 1:last + 1] = ["", line]
         with open(path, "w") as f:
             f.write("\n".join(lines))
