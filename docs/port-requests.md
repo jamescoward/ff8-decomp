@@ -71,6 +71,12 @@ Answered for `func_800981BC` (commit 2c4ce7d): it was the asm-only segment `be_d
 caller. It copies the card game's rule bits and trade rule from `D_80082C90` and picks each player's hand
 layout from two of the bits.
 
+Found for `func_800211B4`, but it needs a person: it already has C, as `giveCharacterMagic` in
+`src/game.c`. That name isn't in `config/symbols.main.txt`, so the field calls the function by its address.
+A person has to approve the name's line there (`giveCharacterMagic = 0x800211B4; // type:func size:0xDC`).
+Then its prototype can go in `include/game.h`, and the two calls in `fe_object6.c` and `fe_object7.c` can use
+the name. Every binary still matched when this was tried.
+
 ## R4. Symbol types
 
 - `g_cardScaleVec` (`0x80098154`) is `type:func` in `config/symbols.tripletriad.txt`, but C
@@ -160,6 +166,15 @@ confirm for each, or say which ones are reached that way.
 One is: `g_introDispCtx` holds the intro's ordering tables, and the links between primitives
 are 24-bit offsets into `psx_ram`, so PSY-Z can't follow a link into the program's data. The
 port now puts it at its PS1 address (`port/config/psx_data.txt`).
+
+Answered: none of the others is reached that way, as far as the extracted binaries show. The search covered
+every file under `original/bin`, for words that hold an address inside one of the objects and for `lui`
+pairs that build one. The objects are the intro's block from `0x800990B8` to `0x800992B4`,
+`g_fieldOpcodeTable` (`0x800C6760` to `0x800C6D88`), and main's `D_80039418`, which the port's report now
+lists as well. Only the intro, the field and main build these addresses, each for its own object. The debug
+menu and the battle use a few of the same addresses, but for their own data: they load into the same slot,
+so they are never in memory together with the intro or the field. The search didn't cover the disc's data
+files, which aren't extracted.
 
 ## R10. Code addresses in data that aren't a function's start
 
@@ -290,6 +305,8 @@ arguments are leftover registers. Passing a value changes the output:
 - `sndCmd21(D_801EC2F8)` in `src/menu/menusav/menusav.c` passes one of two.
 - `PrintDebugText` in `src/debug/debug.c` and `src/debug/debug_menu.c` is called with the text
   only; it hands three more arguments to `sprintf`, which these formats don't use.
+- `func_800AB9B4` (`src/battle/bc_object6.c`) calls `func_800AA034` with four of its five. The fifth
+  is never used, and the guarded C passes 0.
 
 Until then: the port's callers pass whatever is on their stack or in their registers. A patch in
 `port/config/patches.txt` that passes 0 would make them defined.
@@ -440,6 +457,11 @@ Handwritten functions off the port's path stay away from workers.
 
 Until then: a person or a one-off session writes them, as for R2.
 
+`func_800B3534` (`src/battle/bc_object9.c`) can't be written in C at all: it clears memory from its
+argument up to the stack pointer. The battle calls it on `0x801A0000` before it loads an effect
+there. The port replaces it (`port/config/overrides.txt`, `port/runtime/kernel.c`) and clears up to
+where the PS1's stack starts.
+
 ## R26. `func_800DCC08` leaves RGBC different
 
 `func_800DCC08` (`src/battle/bc_object20.c`) draws six shaded triangles over a battle slot. The
@@ -550,7 +572,7 @@ Some matched C functions are declared to return a value and end without a `retur
 the caller still gets whatever the last call left in `$v0`, so the C matches. Another compiler
 leaves nothing useful there: the field's menu crashed on its first frame because
 `func_801F6358` (`src/menu/menumain/menumain2b.c`) lost the display list pointer that its last
-call returns. That one is fixed and still matches. `gcc -Wreturn-type` finds 37 more in the main,
+call returns. That one is fixed and still matches. `gcc -Wreturn-type` finds 36 more in the main,
 field, world, battle and menu sources (the effect overlays weren't looked at):
 
 - `src/battle/`: `func_8009B270`, `func_8009B390` (`bc_object1`), `func_8009BB98` (`bc_object2`),
@@ -558,7 +580,7 @@ field, world, battle and menu sources (the effect overlays weren't looked at):
   `func_800AA71C`, `func_800AA768`, `func_800AA840`, `func_800AA88C`, `func_800AA980`,
   `func_800AA9C8`, `func_800AAA10` (`bc_object5`), `func_800AE6F8` (`bc_object6`),
   `func_800B00E8` (`bc_object8`), `func_800B0F9C`, `func_800B1050` (`bc_object9`),
-  `func_800BB084`, `func_800BD434`, `func_800BEFD0` (`bc_object11`), `func_800BF0E8`,
+  `func_800BB084`, `func_800BEFD0` (`bc_object11`), `func_800BF0E8`,
   `func_800C07B4` (`bc_object12`), `func_800C372C` (`bc_object13`).
 - `src/world/`: `func_8009AEE4`, `func_8009B358` (`we_object1`), `func_800AC0A0` (`we_object5`),
   `func_800BB150` (`we_object9`), `func_800BD998`, `func_800BDEF4`, `func_800BE7FC`,
@@ -568,7 +590,24 @@ field, world, battle and menu sources (the effect overlays weren't looked at):
 - `src/ui/`: `setDialogBrightness`, `getDialogChoice` (`dialog`).
 
 Each needs `return` in front of the call or value it leaves in `$v0`, or a `void` return type if no
-caller reads one. Which callers read one hasn't been checked.
+caller reads one.
+
+`func_800BD434` was another lost `return`, and stopped every action in the battle. It matches with it.
+
+In these the caller reads the value, and on the PS1 it is always the same:
+
+| Function | Path | Value |
+|---|---|---|
+| `func_8009B390` (`src/battle/bc_object1.c`) | no free entry | 0 |
+| `func_800AE6F8` (`src/battle/bc_object6.c`) | no party member has the flag | 0 |
+| `func_800A7080` (`src/battle/bc_object4.c`) | an argument above 255 | 0 |
+| `func_800A774C` (`src/battle/bc_object4.c`) | an argument of 0 | 1, from its one caller |
+| `func_800BD998` (`src/world/we_object10.c`) | any other map id | 0x31 |
+
+In the rest, the path is one no caller has been seen to take (a `switch` with no `default`), or
+nothing reads the value.
+
+Until then: `port/config/patches.txt` adds these five values.
 
 ## R31. A division by zero the PS1 allows
 

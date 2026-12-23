@@ -186,7 +186,7 @@ SPU interrupt, which the game's streamed music and movies need, and ff9-3ds's wa
 3DS's second core. `port/sdk/spu.c` stands in front of it and defines PSY-Z's `Psyz_Spu*` functions, so
 libspu and the game's own writes both reach it and PSY-Z's SPU isn't linked. The game's stores go to
 plain memory (`port_hw_addr`), and what they changed goes on to the SPU when the game next asks for
-that register, calls libspu, or at the next tick of the driver's timer. The SPU makes 183.75 samples
+that register, calls libspu, or at the end of a tick of the driver's timer. The SPU makes 183.75 samples
 a tick (240 ticks a second), so the sound follows the driver's time and not the host's. The
 game plays no CD audio (it never sends the drive a play command), so none is mixed in.
 
@@ -209,6 +209,10 @@ at its first sound, the levels are within 0.3 dB, every band of the spectrum up 
 gives NDSP in Azahar matches as closely.
 PCSX-Redux's reverb rings longer than the port's (about 23 dB a second against 30, with the settings the
 game starts with). The port's decays exactly as PSY-Z's SPU does, whose tests hold a console's output.
+
+`python3 port/tools/audio_compare.py --disc DISC.cue`
+records both and compares them, in under a minute (it needs numpy and `bash tools/emu/setup.sh`), and
+CI's disc job runs it; with `--port` and `--emu` it compares two recordings made some other way.
 
 ### The 3DS program
 
