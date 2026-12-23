@@ -420,11 +420,10 @@ item.
    `port/tools/soak.py` and `port/tools/ram_compare.py` find what's wrong: check first that the PS1
    game doesn't do the same in the emulator.
 
-   Carrying on without the animation changes the fight, though. The battle works out a hit's result
-   first, but the hit points only change when the effect calls `func_800BFE1C`, which ends in
-   `func_800A1F74`. An effect that stops at a function with no C before that call does no damage and
-   heals nothing: Quezacotl's summon (effect 116) left a Bite Bug at 141 of 141 hit points on the host.
-   Until those effects have C, the port has to apply the results that a stopped effect hadn't applied yet.
+   So far: an effect that stops at a function with no C still does what its action does to its targets.
+   The battle works that out first, but the hit points only change when the effect calls `func_800BFE1C`,
+   once for each target and hit. The port does the calls that a stopped effect has left
+   (`port_effect_hits`), and ends a summon's boost first, since its damage waits for that.
 2. **Speed on the 3DS.** Keep the world map, busy fields and battles well inside their frame time
    in Azahar, with the pictures unchanged. The emulator's times are only a guide until item 4.
 3. **The last battle stages** that aren't split yet: 37, 92, 137 and 147.

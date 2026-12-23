@@ -28,4 +28,6 @@ s32 popcount(s32 a0);
 void setModeBit(s32 a0);
 void setModeData(s32 a0);
 
+s32 getRenderFlag(void);
+
 #endif /* RENDER_H */

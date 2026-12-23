@@ -18,6 +18,8 @@
  *   buffer=         battle: which of its two display buffers (0 or 1) is in use when the stage shows
  *   party1= party2= the characters who are with Squall, by id (1 Zell, 2 Irvine, 3 Quistis, 4 Rinoa,
  *                   5 Selphie)
+ *   kit=1|2|3       the party can use magic, GFs, items and Draw, where a new game's can only attack: 1 as
+ *                   strong as the game starts them, 2 with 1 HP each, 3 at a high level
  *   var256=N        the field scripts' variable 256, which most of them look at to see how far the
  *                   story is
  *   reads=F,F,...   battle: the frames, counted as --ram-at counts them, in which the first reads the
@@ -39,7 +41,7 @@
 PortScenario port_scenario = {
     PORT_SCENARIO_NONE,  PORT_SCENARIO_UNSET, PORT_SCENARIO_UNSET, PORT_SCENARIO_UNSET, PORT_SCENARIO_UNSET,
     PORT_SCENARIO_UNSET, PORT_SCENARIO_UNSET, PORT_SCENARIO_UNSET, PORT_SCENARIO_UNSET, PORT_SCENARIO_UNSET,
-    PORT_SCENARIO_UNSET, PORT_SCENARIO_UNSET, PORT_SCENARIO_UNSET, PORT_SCENARIO_UNSET, PORT_SCENARIO_UNSET,
+    PORT_SCENARIO_UNSET, PORT_SCENARIO_UNSET, PORT_SCENARIO_UNSET, PORT_SCENARIO_UNSET, PORT_SCENARIO_UNSET, PORT_SCENARIO_UNSET,
 };
 
 #define MAX_READS 16
@@ -67,6 +69,7 @@ static const struct {
     {"seed", &port_scenario.seed},         {"buffer", &port_scenario.buffer},
     {"movie", &port_scenario.movie},       {"party1", &port_scenario.party1},
     {"party2", &port_scenario.party2},     {"var256", &port_scenario.var256},
+    {"kit", &port_scenario.kit},
 };
 
 /* A whole decimal or 0x number, with an optional minus sign. Returns 0 when s isn't one. */

@@ -32,6 +32,17 @@ src/battle/bc_object10.c | D_800F082C = (u8 *)func_8013E000; | D_800F082C = (u8 
 src/stage/stage_142.c | arg1 - (u8 *)func_8013E000 | arg1 - (u8 *)PSX_ADDR(0x8013E000) | 1
 src/stage/stage_137.c | arg0 - (u8 *)func_8013E000 | arg0 - (u8 *)PSX_ADDR(0x8013E000) | 1
 
+# Called with no prototype in scope, so the caller takes an 8 or 16 bit result as a whole int. On the
+# PS1 and ARM the function clears the upper bits. On x86 it needn't: ADDPARTY took "not found", 0xFF,
+# for 0xFFFFFFFF, and Quistis never joined at the front gate (docs/port-requests.md R18).
+src/field/fe_object4.c | #include "283B0.h"\n | #include "283B0.h"\nu8 findBattlePartySlot(u8 characterId);\n | 1
+src/battle/bc_object2.c | #include "battle/bc_object2.h"\n | #include "battle/bc_object2.h"\nu8 func_800A4FC4(u16 mask, u8 *arg1);\n | 1
+src/battle/bc_object3.c | #include "battle/bc_object3.h"\n | #include "battle/bc_object3.h"\nu16 func_800A97FC(s32 arg0);\nu16 func_800A980C(void);\nu16 func_800A9888(void);\n | 1
+src/battle/bc_object4.c | #include "battle/bc_object4.h"\n | #include "battle/bc_object4.h"\nu16 func_8009BA5C(s32 arg0, u16 arg1);\nu16 func_800B0F7C(u8 arg0);\n | 1
+src/battle/bc_object5.c | #include "battle/bc_object5.h"\n | #include "battle/bc_object5.h"\nu16 func_800A97FC(s32 arg0);\n | 1
+src/battle/bc_object6.c | #include "battle/bc_object6.h"\n | #include "battle/bc_object6.h"\nu8 func_800A4FC4(u16 mask, u8 *arg1);\nu16 func_800B0F7C(u8 arg0);\n | 1
+src/battle/bc_object9.c | #include "battle/bc_object9.h"\n | #include "battle/bc_object9.h"\nu8 func_800B00E8(s32 arg0);\nu16 func_800B0F7C(u8 arg0);\n | 1
+
 # The world map moves the stack to the scratchpad around its heaviest calls. The port's stack
 # is native, so these do nothing.
 src/world/we_object0.c | #define SP_SAVE_SCRATCH(slot)                                                  \\\n    asm volatile("addu  $t0, %0, $zero\\n\\t"                                    \\\n                 "sw    $sp, 0($t0)\\n\\t"                                       \\\n                 "addiu $t0, $t0, -4\\n\\t"                                      \\\n                 "addu  $sp, $t0, $zero" : : "r"(slot) : "$8") | #define SP_SAVE_SCRATCH(slot) ((void)(slot)) | 1
@@ -126,6 +137,17 @@ src/battle/bc_object11.c | func_800B3574(func_80190000, &func_801A0000, 0x60000)
 src/battle/bc_object11.c | func_800B3574(func_80190000, &func_801A0000, 0x58000); | func_800B3574((void *)PSX_ADDR(0x80190000), &func_801A0000, 0x58000);\n        port_overlay_copied((void *)PSX_ADDR(0x80190000), &func_801A0000); | 1
 src/battle/bc_object11.c | func_80190000(&D_800F1698); | PORT_EFFECT(func_80190000, &D_800F1698); | 2
 src/battle/bc_object11.c | func_801B0000(&D_800F1698); | PORT_EFFECT(func_801B0000, &D_800F1698); | 1
+# Such an effect hadn't done all that its action does to its targets yet. func_800BFE1C does it, for one
+# target and hit at a time, from a list the action comes with. What is left of the list is done once the
+# battle has no more to wait for (port_effect_hits), and not again if the battle comes to it later.
+src/battle/bc_object12.c |     D_800F16A4 = arg0;\n |     D_800F16A4 = arg0;\n    port_effect_action();\n | 1
+src/battle/bc_object12.c |     func_800A1F74(arg0);\n |     if (port_effect_hit_done(arg0)) {\n        return;\n    }\n    func_800A1F74(arg0);\n | 1
+src/battle/bc_object11.c | func_800C42FC() != 0) {\n        ret = 1;\n    }\n | func_800C42FC() != 0) {\n        ret = 1;\n    }\n    if (ret == 0 && PORT_EFFECT_HITS()) {\n        ret = 1;\n    }\n | 1
+src/battle/bc_object11.c | if (D_800F16A1 != 1) { | if (D_800F16A1 != 1 || PORT_EFFECT_HITS()) { | 1
+src/battle/bc_object12.c | if (D_800F16A1 != 1) { | if (D_800F16A1 != 1 || PORT_EFFECT_HITS()) { | 2
+# A summon's damage waits for the end of the time in which the player can boost it, so that ends first,
+# as it does by itself: in state 5.
+src/battle/bc_object21.c | void func_800DFEE0(s32 arg0, s32 arg1) {\n | int port_boost_open(void) {\n    if (D_80103568.unkB < 5) {\n        D_80103568.unkB = 5;\n    }\n    return D_80103568.unkB == 5;\n}\n\nvoid func_800DFEE0(s32 arg0, s32 arg1) {\n | 1
 src/battle/bc_object9.c | if (func_800B2B68(D_800EEC58) == 0) { | if (port_effect_run((int (*)(void *))func_800B2B68, D_800EEC58) == 0) { | 1
 
 # These end without a return on a path the game takes, and their caller uses the value. On the PS1

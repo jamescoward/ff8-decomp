@@ -28,4 +28,6 @@ extern void swapDisplayList(void);
 extern u8 g_animCurveFadeOut[]; /**< Easing curve: 65 entries that rise exponentially to 64. */
 extern u8 g_animCurveFadeIn[]; /**< g_animCurveFadeOut reversed: falls exponentially from 64. */
 
+void encodeCardFilename(u8 *str, s32 slot, s32 type);
+
 #endif /* UI_DISPLAY_H */
