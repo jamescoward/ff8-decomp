@@ -99,6 +99,9 @@ int port_effect_pose(void);
  * reach after different numbers of vblanks (docs/port-plan.md task C8). */
 void port_scenario_frame(void);
 
+/* The field is about to show a picture of this room: the log gets each room the player comes to. */
+void port_field_room(int room);
+
 /* Memory in psx_ram for a display list that the game builds on its stack (patches in
  * port/config/patches.txt). *kept is NULL before the first call, and holds the memory after it. */
 void *port_list_memory(void **kept, unsigned int size);

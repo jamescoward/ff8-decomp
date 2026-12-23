@@ -4,13 +4,18 @@
 (docs/port-plan.md task D5, "A first test on a console" in port/README.md).
 
     console_kit.py [--out build/port/kit] [--note TEXT]...
+    console_kit.py --check DISC [--out build/port/kit]
     console_kit.py --lookup LOG [--elf ELF]
 
 The first writes ff8-console-kit.zip, whose 3ds/ folder goes onto the SD card: the program, psxrel.bin made for it,
 the fixtures of port/scenarios/console/ for its start menu, READ ME.txt, and build.txt, which says what it was
 built from and which the program copies into its logs. The disc isn't in it. psxrel.bin is made from your disc, so neither
 is the zip for anyone else (port/tools/gen_relocs.py). The program's ELF is kept beside the zip, with the start of
-the program's SHA-256 in its name, for the second: the functions at the addresses of a crash.
+the program's SHA-256 in its name, for the third: the functions at the addresses of a crash.
+
+The second runs the packed program in Azahar and walks through an exit of a field and back. A link that puts the
+scratchpad where the field can't use it breaks exactly that, while everything else goes on working. It ends with
+status 1 when the kit isn't fit to send.
 """
 import argparse
 import hashlib
@@ -71,6 +76,51 @@ def pack(args):
     print("%s (%d bytes), and %s to look addresses up" % (path, os.path.getsize(path), elf))
 
 
+# The path to Balamb Garden, where the player stands 10 units inside the exit to the next room. He walks away from it,
+# then through it, then back. Each step is its name, the pads, the vblank to look at, and the rooms he comes to in it.
+EXIT_FIXTURE = "kind=field\nfield=161\nx=0\ny=5343\ntriangle=4\nfacing=0\nseed=1\n"
+EXIT_STEPS = [
+    ("away from the exit", ["150:0x4000", "164:0"], 390, [161]),
+    ("through the exit", ["400:0x1000", "460:0"], 750, [162]),
+    ("back", ["760:0x4000", "1000:0"], 1260, [161]),
+]
+
+
+def check(args):
+    path = os.path.join(args.out, "ff8-console-kit.zip")
+    with zipfile.ZipFile(path) as z:
+        for name, built in (("ff8.3dsx", PROGRAM), ("psxrel.bin", make_psxrel(PROGRAM))):
+            if z.read(FOLDER + name) != open(built, "rb").read():
+                sys.exit("%s has another %s than %s: pack it again" % (path, name, built))
+    out = os.path.join(args.out, "check")
+    os.makedirs(out, exist_ok=True)
+    fixture = os.path.join(out, "exit.txt")
+    with open(fixture, "w") as f:
+        f.write(EXIT_FIXTURE)
+    run = [sys.executable, os.path.join(ROOT, "port", "tools", "azahar.py"), "--disc", args.check, "--program", PROGRAM,
+           "--scenario", fixture, "--out", out]
+    for number, (_, pads, vblank, _) in enumerate(EXIT_STEPS):
+        run += [word for pad in pads for word in ("--pad", pad)] + ["--frame", "%d:step%d" % (vblank, number)]
+    ran = subprocess.run(run).returncode == 0
+    log_path = os.path.join(out, "game.log")
+    log = open(log_path, errors="replace").read() if os.path.exists(log_path) else ""
+    scratchpad = re.search(r"scratchpad at 0x([0-9a-f]+)", log)
+    wrong = []
+    if not ran:
+        wrong.append("the run didn't get to its end")
+    if not scratchpad or int(scratchpad.group(1), 16) % 0x400:
+        wrong.append("the scratchpad is at %s, not at a multiple of 1 KiB" % (scratchpad.group(1) if scratchpad else "?"))
+    for (name, _, _, expected), part in zip(EXIT_STEPS, re.split(r"^frame: vblank .*", log, flags=re.M)):
+        rooms = [int(room) for room in re.findall(r"^field: room (\d+)", part, re.M)]
+        if rooms != expected:
+            wrong.append("walking %s, the player came to rooms %s, not %s" % (name, rooms, expected))
+    for line in wrong:
+        print("not fit to send: " + line)
+    if wrong:
+        sys.exit(1)
+    print("%s: the exit and the way back work, and the scratchpad is at 0x%s" % (path, scratchpad.group(1)))
+
+
 def lookup(args):
     text = open(args.lookup, errors="replace").read()
     elf = args.elf
@@ -98,11 +148,14 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--out", default=os.path.join(ROOT, "build", "port", "kit"))
     ap.add_argument("--note", action="append", default=[], help="another line for build.txt")
+    ap.add_argument("--check", metavar="DISC", help="walk through a field exit and back with the packed program")
     ap.add_argument("--lookup", metavar="LOG")
     ap.add_argument("--elf")
     args = ap.parse_args()
     if args.lookup:
         lookup(args)
+    elif args.check:
+        check(args)
     else:
         pack(args)
 
