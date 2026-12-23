@@ -209,7 +209,8 @@ typedef struct {
     /** 0xB0 */ u8 padB0[0xC];
     /** 0xBC */ s32 unkBC;
     /** 0xC0 */ EffectAnimSet *unkC0;
-    /** 0xC4 */ u8 padC4[0xE];
+    /** 0xC4 */ s32 *unkC4;
+    /** 0xC8 */ u8 padC8[0xA];
     /** 0xD2 */ u8 unkD2;
 } D_801CCF64_Struct;
 

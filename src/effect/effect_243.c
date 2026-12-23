@@ -115,7 +115,16 @@ s32 func_801A0850(void) {
     return D_801CCF64->unk61 & D_801CCF64_STRUCT_UNK61_FLAG_1;
 }
 
-INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A0868);
+void func_801A0868(void) {
+    // unkC4 starts with a table of byte offsets from its own start, so it is read as both types.
+    u8 *sequence = (u8 *)D_801CCF64->unkC4;
+    s32 *entry = &D_801CCF64->unkC4[D_801CCF60->unk4A >> 9];
+
+    // The match needs the offset added in its own statement, not inside the call.
+    sequence += *entry;
+    func_800C4764(sequence, D_801CCF7C[1], 0x80);
+    D_801CCF7C += 2;
+}
 
 INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A08D8);
 
