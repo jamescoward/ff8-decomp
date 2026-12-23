@@ -10,6 +10,7 @@ typedef struct {
 
 static void func_801A3558(struct EffectAttachment *arg0, s32 arg1, VECTOR *arg2, SVECTOR *arg3);
 static void func_801A3610(BattleEffectSlot *arg0, s32 arg1, VECTOR *arg2, SVECTOR *arg3);
+static void func_801A36DC(SVECTOR *arg0, SVECTOR *arg1, u32 arg2);
 
 INCLUDE_ASM("asm/ovl/effect_141/nonmatchings/effect_141_2BB0", func_801A2BB0);
 
@@ -50,7 +51,26 @@ static void func_801A3610(BattleEffectSlot *arg0, s32 arg1, VECTOR *arg2, SVECTO
     }
 }
 
-INCLUDE_ASM("asm/ovl/effect_141/nonmatchings/effect_141_2BB0", func_801A36DC);
+static void func_801A36DC(SVECTOR *arg0, SVECTOR *arg1, u32 arg2) {
+    LINE_G2 *prim;
+    s32 otz;
+
+    gte_SetRotMatrix(&D_800F02C8);
+    gte_SetTransMatrix(&D_800F02C8);
+    prim = (LINE_G2 *)D_800FA5F0; // D_800FA5F0 holds the address as a word
+    gte_ldv3(arg0, arg1, arg1);
+    gte_rtpt();
+    *(u32 *)&prim->r0 = arg2;
+    *(u32 *)&prim->r1 = arg2;
+    setlen(prim, 4);
+    setcode(prim, 0x52); // LINE_G2 (0x50) with the semi-transparency bit
+    gte_stsxy3(&prim->x0, &prim->x1, &prim->x1);
+    gte_avsz3();
+    gte_stotz(&otz);
+    addPrim(&D_800FA5E8->ot[otz >> 2], prim);
+    prim++;
+    D_800FA5F0 = (s32)prim;
+}
 
 INCLUDE_ASM("asm/ovl/effect_141/nonmatchings/effect_141_2BB0", func_801A37FC);
 
