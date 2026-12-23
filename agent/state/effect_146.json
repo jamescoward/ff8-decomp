@@ -126,6 +126,24 @@
   "status": "matched",
   "updated": "2026-12-23"
  },
+ "asm/ovl/effect_146/nonmatchings/effect_146/func_801A14B0": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-23",
+    "status": "matched"
+   }
+  ],
+  "model": "opus",
+  "notes": [
+   "Takes a vertex (arg1), makes its x and z relative to arg0->unkB8, and searches the D_801DDDBC grid lists of 512-unit cells around it for a triangle whose three edge tests are all negative. On the first hit it writes the average y of that triangle's vertices, scaled by arg0->unk3C, to the vertex's vy, writes that value * 4096 / 1465 to its pad, and sets arg0->unk60 to 1; if nothing is hit, unk60 stays 0 and the vertex is unchanged. Its only caller is func_801A2144, which calls it for each transformed vertex that lies inside the grid's bounds."
+  ],
+  "status": "matched",
+  "updated": "2026-12-23"
+ },
  "asm/ovl/effect_146/nonmatchings/effect_146/func_801A2144": {
   "attempts": 1,
   "hint_rounds": [
