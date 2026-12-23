@@ -10,6 +10,8 @@
 #include "effect/lib/entity.h"
 #include "effect/effect_091_D51C.h"
 #include "effect/effect_091_1F10.h"
+#include "effect/lib/func_801A520C.h"
+#include "effect/effect_091_5140.h"
 
 static s32 func_801B1DF4(EffectEntity *entity);
 
@@ -217,7 +219,7 @@ static s32 func_801B0CD8(EffectEntity *entity) {
     EffectHandler handlers[3] = { func_801B0BC0, func_801B0BEC, func_801B0CD0 };
 
     handlers[entity->pc](entity);
-    func_801A5DC8(entity);
+    func_801A5AD8(entity);
     entity->unk024++;
     if (entity->flags & EFFECT_FLAG_STOP) {
         if (entity->wait != 0) {
