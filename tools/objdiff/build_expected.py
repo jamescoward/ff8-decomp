@@ -129,6 +129,24 @@ def linked_objects(config):
     return list(dict.fromkeys(tok for tok in dep.read_text().replace("\\\n", " ").split() if tok.endswith(".o")))
 
 
+def dropped_bytes(config, unit, section):
+    """The last bytes of a unit's data section when its size isn't a multiple
+    of four: the disassembler writes whole words and leaves them out."""
+    starts = []
+    for segment in config["segments"]:
+        if isinstance(segment, list):
+            starts.append((segment[0], None, None))
+            continue
+        for sub in segment.get("subsegments", []):
+            if isinstance(sub, list):
+                starts.append((sub[0], sub[1] if len(sub) > 1 else None, sub[2] if len(sub) > 2 else None))
+    for (start, kind, name), (end, _, _) in zip(starts, starts[1:]):
+        if kind == f".{section}" and name == unit and (end - start) % 4:
+            original = (ROOT / config["options"]["target_path"]).read_bytes()
+            return original[end - (end - start) % 4:end]
+    return b""
+
+
 def build_unit(config, unit):
     opts = config["options"]
     asm_path = ROOT / opts["asm_path"]
@@ -186,6 +204,8 @@ def build_unit(config, unit):
             f.write(without_migrated_rodata(text))
         for s_file in data:
             f.write(f'.include "{s_file.relative_to(ROOT)}"\n')
+            for byte in dropped_bytes(config, unit, s_file.stem.rsplit(".", 1)[1]):
+                f.write(f".byte 0x{byte:02X}\n")
 
     subprocess.run(AS + ["-o", str(out), str(wrapper)], cwd=ROOT, check=True)
     # The .NON_MATCHING aliases mark unmatched functions in the *base*; the
