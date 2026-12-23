@@ -24,3 +24,30 @@
 | 2026-12-23 | asm/ovl/effect_047/nonmatchings/effect_047_C808/func_801AF194 | 9 effect | 0x44 | opus | 1 | no | 0 | matched | 0 | 0 | It is the third entry (index 2) in the handler table that func_801AF3FC dispatches through by the entity's pc. It calls func_801AE0F8 every time it runs and advances the entity's pc by one only when that returns 1, which happens when D_801D955C's halfword at 0x166 is 0 and the current D_801D9560 record's first halfword is 0 (func_801AE0F8 then sets the 0x166 halfword to 1 and moves D_801D9560 on by one 0x10-byte record). commit f68646f. review: The function is short, natural C that uses the existing `pc` field. The new `func_801AE0F8` prototype follows the file's pattern for functions that are still in asm.. cost: pi $0.4058, review $0.0873 |
 | 2026-12-23 | asm/ovl/effect_045/nonmatchings/effect_045_6820/func_801A7584 | 9 effect | 0x80 | opus | 1 | no | 0 | matched | 0 | 0 | One of the five step handlers that func_801A7674 picks by the entity's pc. It waits until the halfword at 0x48 of the overlay state D_801A7B80 equals 1, then passes the animation part selected by the entity's unk02A and unk02B to the battle function func_800BFE1C and advances pc by one. commit 2218589. review: The header change is needed: the function reads the field at 0x48, and `unk48` is a correct placeholder that keeps the struct's layout. The function uses struct fields throughout, and making it `static` matches its neighbours.. cost: pi $0.4105, review $0.0807 |
 | 2026-12-23 | asm/ovl/effect_093/nonmatchings/effect_093_D458/func_801AE36C | 9 effect | 0x18 | opus | 1 | no | 0 | matched | 0 | 0 | The function stores a pointer to a table of halfword pairs and a halfword argument in the entity, and zeroes three other halfwords. func_801AE494 in the same file steps through that table using those fields: the first halfword of each pair is a value it passes on to func_801AE384 together with the stored argument, and the second is a countdown before the next pair. Nothing in effect_093 calls this function; in effect_100, two functions call the one that stores to the same offsets, with a data table and 0. commit 703ba31. review: The `include/effect.h` change is needed: the function stores to entity fields past the old 0x100 end, and extending `EffectEntity` is the right place for them.. cost: pi $0.7406, review $0.0953 |
+
+## Run summary
+
+Effects lane, track y, Opus only. This covers the whole run: the functions in agent-run-effects-y-20261223-1333.md
+(pull request #387) and the ones above.
+
+- Matches per model: opus 32 of 33 functions that ran to a result, all on the first driver run. func_801AE4B4 in
+  effect_016 is for a person. No flash or Fable run to compare, and no hint rounds were needed.
+- Match rate by size: under 0x100, 10 of 10; 0x100-0x300, 12 of 13; larger, 10 of 10 (up to 0x6d4).
+- Copies: 812 functions copied word for word with tools/dedup/propagate.py, and the shared library files were linked into
+  more effects: lib/func_801A0020 into 13, lib/common into 30, and the new lib/func_801A29E8 and
+  lib/func_801A520C, made from effect_016's matches, into 27 each.
+- Asm functions in src/effect: 15487 before the run (with the last 11 Renzokuken overlays split), 13989 after.
+- Review rejections: 2, both on func_801A6394 in effect_016: invented parameter names, then dead stores without a comment.
+  Both were fixed and accepted.
+- Cost: workers $34.10, review $3.64, $37.74 in all; $1.18 per matched function.
+- Order: after the coordinating session's note, the functions the 16 Renzokuken effects share came first, then
+  the functions with the most copies.
+- func_801A37FC in effect_141 was first recorded as skipped over an arg_check false positive (func_800C7134). The
+  orchestrator read the callee, added the baseline line, and the second run matched and passed review.
+- The queue's shell was stopped at 18:29 UTC by the two-hour limit on background commands. func_801ADF98 in
+  effect_093 was cut off before any result and isn't recorded.
+- Decision: config/ff8.yaml and tools/dedup changed more than the odd line. Each library link is one line per
+  overlay, and the tool fixes are what let the copies through.
+- Port: the host program builds and links. No function here is on the port's path as pick.py counts it (0 with no C
+  in this lane), and agent/traces/host_boot.txt on main lists no function without C; its program was still running after
+  420 seconds.
