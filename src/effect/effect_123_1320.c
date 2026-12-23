@@ -3,6 +3,7 @@
  * @brief Slow
  */
 #include "common.h"
+#include "effect/effect_123_1320.h"
 
 INCLUDE_ASM("asm/ovl/effect_123/nonmatchings/effect_123_1320", func_801A1320);
 
