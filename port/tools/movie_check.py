@@ -10,7 +10,8 @@ the opening movie, in the first field (the fixture's movie=, port/runtime/scenar
 program or, with --3ds, by the 3DS program in Azahar (azahar.py).
 
 A movie's frame is ten sectors: two of sound, one a channel, and eight of picture. The tool reads them
-from the disc, decodes the sound itself, and looks for each second of it in what the program recorded.
+from the disc, decodes the sound itself, and looks for each second of it after the first in what the
+program recorded.
 The program's log says which picture it decoded at which sample. A movie passes when its last second
 of sound and its last pictures are there, the sound never moves against the disc's, and no picture is
 decoded more than LIMIT frames early or late.
@@ -138,7 +139,9 @@ def check_sound(disc, wav):
     """Follow the movie's sound a second at a time. Returns what is wrong, and the sample it starts at."""
     disc, wav = disc.sum(axis=1), wav.sum(axis=1)
     offsets = {}
-    for at in range(0, len(disc) - RATE + 1, RATE):
+    # The music from before the movie fades out over its first second, louder than a quiet start.
+    first = RATE if len(disc) >= 2 * RATE else 0
+    for at in range(first, len(disc) - RATE + 1, RATE):
         piece = disc[at:at + RATE]
         if np.sqrt((piece * piece).mean()) >= QUIET:
             found, match = find(piece, wav)

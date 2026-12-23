@@ -307,6 +307,19 @@ some 18, most of that uploading the strips and drawing, out of the 66 it has.
 The disc is read in blocks of 32 sectors, and once the game reads on, the next one ahead of it on another
 thread (`port/runtime/disc.c`): one at a time, a movie's sectors cost the game's core 22 ms a frame.
 
+`movie=N` in a fixture plays another of the disc's movies in place of the opening one, and
+`port/tools/movie_check.py` does that for all 31 of disc 1 and compares each with the disc:
+
+```
+xvfb-run -a python3 port/tools/movie_check.py --disc "rom/<disc 1>.cue" --jobs 4
+python3 port/tools/movie_check.py --disc "rom/<disc 1>.cue" --3ds --jobs 3 0 24 30
+```
+
+It decodes the sound from the disc's sectors and looks for each second of it in the program's recording,
+and the program logs which picture it decodes at which sample. On the host every movie plays to its end,
+with the sound where the disc has it and the pictures within 1.1 frames of theirs. The game itself keeps
+them that close: it shows a frame for three blanks, or drops one, when the picture falls behind.
+
 ### Comparing its frames with the host's
 
 `port/tools/render_compare.py` (tasks D2 and D5) runs both programs from the same options and compares
