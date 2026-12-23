@@ -3609,7 +3609,47 @@ void func_801AA088(void) {
     D_801CCF7C += (value & 0xF) + 2;
 }
 
-INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801AA0D0);
+void func_801AA0D0(void) {
+    // The match needs the flags sign-extended when loaded but not on every pass, so an s32 and a cast.
+    s32 flags = (s16)D_801CCF60->unk4A;
+    BattleEffectSlot *slot = D_801CCF6C->unk60[D_801CCF78->unk18.bytes[3]];
+    s32 size = slot->unk026;
+    s32 above;
+    s32 below;
+    s32 value; // the match needs this local reused for the script value and the product
+    u8 *dst;
+    s32 i;
+
+    if (flags & D_801CCF60_STRUCT_UNK4A_FLAG_200) {
+        func_801A21F8(&slot->unk060, 0, 4096, &slot->mtx);
+        // unk036 is unsigned in the shared struct, but the original loads it sign-extended here.
+        above = D_801CCF5C->unkF0.fields.unk4 - (s16)slot->unk036;
+        below = slot->unk03C - D_801CCF5C->unkF0.fields.unk4;
+        if (above < below) {
+            above = below;
+        }
+        if (size < above) {
+            size = above;
+        }
+    }
+    value = D_801CCF7C[1];
+    value = (value * size) << 8;
+    dst = (u8 *)D_801CCF78->unk50;
+    /**
+     * The match needs i to count bytes, with a signed limit; indexing the array makes gcc walk a pointer.
+     * The address of each element is a byte address because of that, so the store casts it back to the
+     * element's type.
+     */
+    for (i = 0; i < (s32)sizeof(D_801CCF78->unk50); i += sizeof(D_801CCF78_Struct_Unk50)) {
+        if (flags & D_801CCF60_STRUCT_UNK4A_FLAG_8000) {
+            ((D_801CCF78_Struct_Unk50 *)&dst[i])->word = value;
+        }
+        flags <<= 1;
+    }
+    D_801AE2F0[D_801CCF78->unk18.bytes[0]]();
+    func_801A3410();
+    D_801CCF7C += 2;
+}
 
 void func_801AA220(void) {
     // The match needs the flags sign-extended when loaded but not on every pass, so an s32 and a cast.
