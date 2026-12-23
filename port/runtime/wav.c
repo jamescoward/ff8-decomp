@@ -50,3 +50,7 @@ void port_wav_write(const int16_t *samples, unsigned int frames) {
         put_header();
     }
 }
+
+unsigned int port_wav_position(void) {
+    return written;
+}
