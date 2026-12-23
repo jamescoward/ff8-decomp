@@ -75,6 +75,7 @@ static void *func_801A1604(s32 arg0);
 static void func_801A1638(void);
 static void func_801A1B14(s32 arg0);
 static s32 func_801A1B8C(s32 arg0);
+static void func_801A20C4(void);
 static s32 func_801A2194(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 RECT *func_801A18C4(void);
 static s32 func_801A18F0(RECT *arg0, u16 *arg1);
@@ -631,7 +632,33 @@ INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A1EE4);
 
 INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A2040);
 
-INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A20C4);
+static void func_801A20C4(void) {
+    s32 red = D_801CCF5C->unkF0.fields.unk0.word;
+    s32 green;
+    s32 blue;
+
+    if (red > 0xFF) {
+        red = 0xFF;
+    } else if (red < 0) {
+        red = 0;
+    }
+    green = D_801CCF5C->unkF0.fields.unk4;
+    if (green > 0xFF) {
+        green = 0xFF;
+    } else if (green < 0) {
+        green = 0;
+    }
+    blue = D_801CCF5C->unkF0.fields.unk8;
+    if (blue > 0xFF) {
+        blue = 0xFF;
+    } else if (blue < 0) {
+        blue = 0;
+    }
+    D_801CCF5C->unkF0.fields.unk0.word = red;
+    D_801CCF5C->unkF0.fields.unk4 = green;
+    D_801CCF5C->unkF0.fields.unk8 = blue;
+    D_801CCF5C->unkF0.fields.unkC.word = red | (green << 8) | (blue << 16);
+}
 
 void func_801A218C(void) {
 }
