@@ -42,18 +42,9 @@
 #define FUNC_800BAC84_Y_OFFSET 200
 #define FUNC_800BAC84_TIP_Y_OFFSET 512
 
-/**
- * The second projection in func_800BA870 loads three vectors starting at unk0[3], so its
- * third vector is the first bytes of unk28. One struct keeps the two arrays adjacent.
- */
-typedef struct {
-    /** 0x00 */ SVECTOR unk0[FUNC_800BA870_UNK38_COUNT];
-    /** 0x28 */ s32 unk28[6];
-} func_800BA870_stack;
-
-#ifdef NON_MATCHING
 s32 func_800BA870(func_800BA870_arg0 *arg0) {
-    func_800BA870_stack st;
+    SVECTOR pts[FUNC_800BA870_UNK38_COUNT];
+    DVECTOR sxy[6];
     s32 sz[4];
     VECTOR far;
     s32 ret;
@@ -70,13 +61,15 @@ s32 func_800BA870(func_800BA870_arg0 *arg0) {
     ret = 0;
     SetRotMatrix(&D_800C9838);
     SetTransMatrix(&D_800C9838);
-    for (i = 0; i < FUNC_800BA870_RECORD_COUNT; i++) {
-        line = D_800DD0D8[(D_800D244C != &D_800CA040) ? i : i + FUNC_800BA870_RECORD_COUNT];
+    for (i = 0; i < FUNC_800BA870_RECORD_COUNT; i++, arg0++) {
+        line = &D_800DD0D8[(D_800D244C != &D_800CA040)
+            ? i * FUNC_800BA870_LINE_COUNT
+            : (i + FUNC_800BA870_RECORD_COUNT) * FUNC_800BA870_LINE_COUNT];
         for (j = 0; j < FUNC_800BA870_UNK38_COUNT; j++) {
-            arg0[i].unk38[j] += FUNC_800BA870_UNK38_STEP;
+            arg0->unk38[j] += FUNC_800BA870_UNK38_STEP;
         }
         for (j = 0; j < FUNC_800BA870_UNK38_COUNT; j++) {
-            t = arg0[i].unk38[j];
+            t = arg0->unk38[j];
             if (t < 0) {
                 t = 0;
             }
@@ -84,10 +77,14 @@ s32 func_800BA870(func_800BA870_arg0 *arg0) {
                 t = FUNC_800BA870_UNK38_LIMIT;
                 ret = 1;
             }
+            // t is already in range here, but the original clamps it a second time.
+            t = (t < 0) ? 0 : (t > FUNC_800BA870_UNK38_LIMIT) ? FUNC_800BA870_UNK38_LIMIT : t;
             idx = t / ONE;
-            cur = &arg0[i].unk0[idx];
+            cur = &arg0->unk0[idx];
             if (idx < FUNC_800BA870_UNK0_COUNT - 1) {
-                next = &arg0[i].unk0[idx + 1];
+                s32 nextIdx = idx + 1; // indexing with idx + 1 directly compiles differently
+
+                next = &arg0->unk0[nextIdx];
             } else {
                 next = cur;
             }
@@ -98,13 +95,14 @@ s32 func_800BA870(func_800BA870_arg0 *arg0) {
             gte_lddp(t & (ONE - 1));
             gte_ldsv(cur);
             gte_intpl();
-            gte_stsv(&st.unk0[j]);
+            gte_stsv(&pts[j]);
         }
-        // Two passes of three vertices each: the second one runs past unk0, see the struct.
+        // Two passes of three points each. There are only five points, so the last vector of
+        // the second pass is read from past the end of pts, as in the original.
         for (j = 0; j < 2; j++) {
-            gte_ldv3c(&st.unk0[j * 3]);
+            gte_ldv3c(&pts[j * 3]);
             gte_rtpt();
-            gte_stsxy3c(&st.unk28[j * 3]);
+            gte_stsxy3c(&sxy[j * 3]);
         }
         gte_stsz3c(sz);
         if (sz[0] < sz[1]) {
@@ -115,19 +113,16 @@ s32 func_800BA870(func_800BA870_arg0 *arg0) {
         z >>= 2;
         if ((u32)z < FUNC_800BA870_DEPTH_LIMIT) {
             for (j = 0; j < FUNC_800BA870_LINE_COUNT; j++) {
-                line[j].r0 = (FUNC_800BA870_LINE_COUNT - j) << 5;
-                line[j].b0 = (FUNC_800BA870_LINE_COUNT - j) << 5;
-                line[j].r1 = (FUNC_800BA870_LINE_COUNT - 1 - j) << 5;
-                line[j].b1 = (FUNC_800BA870_LINE_COUNT - 1 - j) << 5;
                 // libgpu.h has no setLineG2
-                setlen(&line[j], 4);
-                setcode(&line[j], 0x50);
-                setSemiTrans(&line[j], 1);
-                line[j].g0 = 0;
-                line[j].g1 = 0;
-                *(s32 *)&line[j].x0 = st.unk28[j];
-                *(s32 *)&line[j].x1 = st.unk28[j + 1];
-                addPrim(&D_800D244C->primList[z >> 1], &line[j]);
+                setlen(line, 4);
+                setcode(line, 0x50);
+                setSemiTrans(line, 1);
+                setRGB0(line, (FUNC_800BA870_LINE_COUNT - j) << 5, 0, (FUNC_800BA870_LINE_COUNT - j) << 5);
+                setRGB1(line, (FUNC_800BA870_LINE_COUNT - 1 - j) << 5, 0, (FUNC_800BA870_LINE_COUNT - 1 - j) << 5);
+                *(s32 *)&line->x0 = *(s32 *)&sxy[j];
+                *(s32 *)&line->x1 = *(s32 *)&sxy[j + 1];
+                addPrim(&D_800D244C->primList[z >> 1], line);
+                line++;
             }
             tpage = &D_800DD5D8[(D_800D244C == &D_800CA040) ? i + FUNC_800BA870_RECORD_COUNT : i];
             setDrawTPage(tpage, 0, 1, 0x20);
@@ -136,9 +131,6 @@ s32 func_800BA870(func_800BA870_arg0 *arg0) {
     }
     return ret;
 }
-#else
-INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object9", func_800BA870);
-#endif
 
 #ifdef NON_MATCHING
 void func_800BAC84(func_800BA870_arg0 *arg0) {
