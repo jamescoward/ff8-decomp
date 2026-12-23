@@ -380,6 +380,18 @@ Until then: the port's callers pass whatever is on their stack or in their regis
 Answered: none of these can pass the missing arguments and still match, since the original has no
 instruction that sets them.
 
+Six more functions have no prototype because a caller's argument count differs from theirs. All six are
+harmless in the port, since both ABIs ignore arguments the function doesn't take:
+
+| Function | Takes | Callers that differ |
+|---|---|---|
+| `func_800B1624` (`src/battle/bc_object9.c`) | 4 | `func_800A52E4` passes 1. The other three go to `func_800A6288`, which never reads them |
+| `func_800381BC` (`src/283B0.c`) | none | `opHandler_REFRESHPARTY` passes `actor` |
+| `func_80037240` (`src/gamestate.c`) | none | `opHandler_REST` passes `actor` |
+| `sumItemQuantities` (`src/item.c`) | none | `opHandler_CARDGAME` passes `params` |
+| `setupWorldMapView` (`src/world/we_object2.c`) | 3 | `WorldMain` passes a fourth, `&D_800C9828` |
+| `resolveKernelPtr` (`src/game.c`) | 2 | `func_8009F040` passes a third, `&g_kernel` |
+
 ## R17. `func_8009D864` returns the -1 it compared against
 
 `func_8009D864` (`src/world/we_object2.c`) is `void`, but its callers read `$v0`: the result of
@@ -407,6 +419,19 @@ a narrow argument or result undefined gives the caller garbage there.
 Answered for the four functions named above: each now returns `s32`, narrowed inside the function, and
 `applyButtonRemapTranslation` takes one. They have one declaration each, which every caller uses. The
 same change should work for the calls with no prototype, one function at a time.
+
+Seven functions are still open. A prototype with their present types changes the output of the callers
+below, which have none in scope. The change above hasn't been tried on them yet:
+
+| Function | Narrow types | Callers without a prototype |
+|---|---|---|
+| `findBattlePartySlot` (`src/283B0.c`) | takes and returns `u8` | `opHandler_ADDPARTY`, `opHandler_SUBPARTY`, `opHandler_CHANGEPARTY`, `opHandler_ISPARTY`, `opHandler_SETPARTY2` |
+| `findPartySlot` (`src/283B0.c`) | takes and returns `u8` | `opHandler_ADDPARTY`, `opHandler_CHANGEPARTY` |
+| `findCharacterSlot` (`src/283B0.c`) | takes and returns `u8` | `opHandler_SETDRESS`, `opHandler_GETDRESS`, `opHandler_ADDPARTY`, `opHandler_CHANGEPARTY`, `opHandler_SETPARTY`, `opHandler_SUBMEMBER`, `opHandler_ISMEMBER`, `opHandler_RESETGF`, `opHandler_HOLD`, `opHandler_WHOAMI` |
+| `encodeCardFilename` (`src/ui/display.c`) | takes `s16` and `s8` | `func_80099348`, which passes 0xBE as the `s8` |
+| `getRenderFlag` (`src/render.c`) | returns `u8` | `func_80035E8C`, `func_801F04E8` |
+| `GetAutoRepeatedButtons` (`src/peripherals/gamepad.c`) | returns `u16` | `func_800CFF54`, `updateResults` |
+| `func_8009C8E0` (`src/world/we_object1.c`) | takes `u16` | `WorldMain`, which passes an `s16` |
 
 ## R19. Enum size on the 3DS
 
