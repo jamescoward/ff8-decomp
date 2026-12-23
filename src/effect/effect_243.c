@@ -17,11 +17,13 @@
 #include "cd.h"
 #include "snd_init.h"
 
+#define D_801CCF7C_VALUE_7654 0x7654
 #define D_801CCF88_FLAG_80 0x80
 #define D_801CD008_VALUE_FF 0xFF
 #define D_801CD008_FLAG_80 0x80
 #define FUNC_801A18F0_COUNT 12
 #define FUNC_801A5280_SIZE 20
+#define FUNC_801A6578_COUNT 4
 #define FUNC_801A6D28_SIZE 16
 #define FUNC_801A7E40_FLAG_8000 0x8000
 #define FUNC_801A7E40_MASK_7FFF 0x7FFF
@@ -1397,7 +1399,51 @@ void func_801A6514(void) {
     D_801CCF7C++;
 }
 
-INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A6578);
+void func_801A6578(void) {
+    s16 flags = D_801CCF60->unk4A;
+    D_801CCF5C_Struct_Unk44 *unk44 = D_801CCF5C->unk44;
+    // Holds the flag bits first and each source value later: the match needs one variable for both.
+    s32 value = flags & (D_801CCF60_STRUCT_UNK4A_FLAG_100 | D_801CCF60_STRUCT_UNK4A_FLAG_200);
+    u8 *dst;
+    s16 *src;
+    s32 size;
+    s32 shift;
+    s32 i;
+    s32 limit;
+
+    if (value == 0) {
+        dst = unk44->unk10.unk0.bytes;
+        size = sizeof(s32);
+        shift = 8;
+    } else {
+        if (value == D_801CCF60_STRUCT_UNK4A_FLAG_100) {
+            dst = unk44->unk10.halfArrays.unk10.bytes;
+        } else {
+            dst = unk44->unk10.halfArrays.unk18.bytes;
+        }
+        size = sizeof(s16);
+        shift = 0;
+    }
+    // The match needs the limit in a local.
+    limit = size * FUNC_801A6578_COUNT;
+    src = &D_801CCF7C[1];
+    for (i = 0; i < limit; i += size) {
+        if (flags < 0) {
+            value = *src;
+            if (value != D_801CCF7C_VALUE_7654) {
+                // The match needs the shift written out in both branches.
+                if (size != sizeof(s16)) {
+                    *(s32 *)&dst[i] = value << shift;
+                } else {
+                    *(s16 *)&dst[i] = value << shift;
+                }
+            }
+            src++;
+        }
+        flags <<= 1;
+    }
+    D_801CCF7C = src;
+}
 
 INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A663C);
 
