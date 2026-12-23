@@ -128,10 +128,24 @@ typedef union {
     u8 *ptr;
 } func_801A0B44_result;
 
+// An EffectAttachment without its unk00C, which would overlap what follows at 0x20 in D_801DBD38_Struct_UnkBC_Struct.
+typedef struct {
+    /** 0x00 */ u8 unk0;
+    /** 0x01 */ u8 unk1;
+    /** 0x02 */ u8 pad2[0x2];
+    /** 0x04 */ EffectMesh *unk4;
+    /** 0x08 */ EffectMesh *unk8;
+} D_801DBD38_Struct_UnkBC_Struct_Unk10;
+
 typedef struct {
     /** 0x00 */ u16 unk0;
     /** 0x02 */ u16 unk2;
-    /** 0x04 */ u8 pad4[0x7C];
+    /** 0x04 */ u8 pad4[0x8];
+    /** 0x0C */ BattleEffectSlot *unkC;
+    /** 0x10 */ D_801DBD38_Struct_UnkBC_Struct_Unk10 unk10;
+    /** 0x1C */ u8 pad1C[0x14];
+    /** 0x30 */ EffectMesh unk30;
+    /** 0x40 */ u8 pad40[0x40];
 } D_801DBD38_Struct_UnkBC_Struct;
 
 #define D_801DBD38_STRUCT_UNKBC_UNK2_FLAG_2 0x2
@@ -218,6 +232,7 @@ void func_801A2F20(SVECTOR *arg0, SVECTOR *arg1, s32 arg2, s32 arg3);
 static void func_801A321C(void);
 void func_801A4BBC(D_801DBD38_Struct_UnkBC_Struct *arg0);
 void func_801A4CA0(D_801DBD38_Struct_UnkBC_Struct *arg0);
+void func_801A4CEC(D_801DBD38_Struct_UnkBC_Struct *arg0);
 void func_801A8A90(s16 *arg0);
 void func_801AA100(u32 arg0);
 void func_801AA738(void);
@@ -1869,7 +1884,12 @@ void func_801A4CA0(D_801DBD38_Struct_UnkBC_Struct *arg0) {
     arg0->unk2 |= D_801DBD38_STRUCT_UNKBC_UNK2_FLAG_2;
 }
 
-INCLUDE_ASM("asm/ovl/effect_264/nonmatchings/effect_264", func_801A4CEC);
+void func_801A4CEC(D_801DBD38_Struct_UnkBC_Struct *arg0) {
+    BattleEffectSlot *slot = arg0->unkC;
+
+    memcpy(&arg0->unk10, &slot->unk060, sizeof(arg0->unk10));
+    arg0->unk30 = *slot->unk060.mesh;
+}
 
 INCLUDE_ASM("asm/ovl/effect_264/nonmatchings/effect_264", func_801A4D3C);
 
