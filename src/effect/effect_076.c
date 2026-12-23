@@ -6,8 +6,10 @@
 #include "effect/effect_076.h"
 #include "battle/bc_object1.h"
 #include "battle/bc_object14.h"
+#include "battle/bc_object16.h"
 #include "battle/bc_object17.h"
 #include "cdrom.h"
+#include "psxsdk/libc.h"
 #include "psxsdk/libcd.h"
 #include "psxsdk/libgpu.h"
 #include "snd_init.h"
@@ -97,6 +99,9 @@ typedef struct {
     /** 0x12 */ s16 h;
 } func_801A2A18_sprite;
 
+extern s32 D_801A5C90[];
+extern s32 D_801A6D38[];
+extern s32 D_801A7CF0[];
 extern EffectAnimSet *D_801A885C;
 extern s32 D_801A8860;
 extern s32 D_801A8864;
@@ -134,8 +139,10 @@ static void func_801A2980(s32 (*arg0)(D_801A969C_Node *));
 static void func_801A29AC(CVECTOR arg0);
 static s32 func_801A2A18(D_801A969C_Node *arg0);
 static s32 func_801A2C6C(D_801A969C_Node *arg0);
-s32 func_801A3E1C(D_801A969C_Node *arg0);
-s32 func_801A429C(D_801A969C_Node *arg0);
+static s32 func_801A3E1C(D_801A969C_Node *arg0);
+static s32 func_801A4054(D_801A969C_Node *arg0);
+static s32 func_801A429C(D_801A969C_Node *arg0);
+static s32 func_801A44A4(D_801A969C_Node *arg0);
 static s32 func_801A52E4(D_801A969C_Node *arg0);
 s32 func_801A538C(D_801A969C_Node *arg0);
 static s32 func_801A58F0(D_801A969C_Node *arg0);
@@ -535,7 +542,49 @@ INCLUDE_ASM("asm/ovl/effect_076/nonmatchings/effect_076", func_801A34A8);
 
 INCLUDE_ASM("asm/ovl/effect_076/nonmatchings/effect_076", func_801A38CC);
 
-INCLUDE_ASM("asm/ovl/effect_076/nonmatchings/effect_076", func_801A3E1C);
+static s32 func_801A3E1C(D_801A969C_Node *arg0) {
+    SVECTOR pos;
+    MATRIX m;
+    VECTOR scale;
+    BattleEffectPrim *prim;
+    s32 head;
+
+    pos.vx = 0;
+    pos.vy = 0;
+    pos.vz = 0;
+    RotMatrixYXZ(&pos, &m);
+    scale.vx = scale.vy = scale.vz = arg0->unk1C;
+    ScaleMatrix(&m, &scale);
+    func_800B3960(&D_800EF2D0[D_801A8864], 0xF0, 0x800, &pos);
+    func_800C96E4(&pos, arg0->unk1C, -300);
+    SetRotMatrix(&m);
+    prim = func_800B3698(sizeof(BattleEffectPrim));
+    prim->dispatch = D_801A6D38;
+    prim->unk08.word = 0;
+    prim->flags = BATTLE_EFFECT_PRIM_FLAG_UNK01 | BATTLE_EFFECT_PRIM_FLAG_UNK02 | BATTLE_EFFECT_PRIM_FLAG_UNK10 | BATTLE_EFFECT_PRIM_FLAG_UNK20 |
+                  BATTLE_EFFECT_PRIM_FLAG_UNK40 | BATTLE_EFFECT_PRIM_FLAG_UNK80;
+    if (arg0->unkC < 6) {
+        prim->depth = ONE - arg0->unkC * 682;
+    } else if (arg0->unkC >= 344) {
+        prim->depth = 0;
+    } else {
+        prim->depth = (arg0->unkC & 1) ? 0x800 : 0x100;
+    }
+    head = D_801A96B0;
+    D_801A96B0 = func_800CBC68(prim, D_800FA5E8->ot, 2, head);
+    head = D_801A96B0;
+    D_801A96B0 = func_800CBC68(prim, D_800FA5E8->ot, 2, head);
+    func_800B36B8(sizeof(BattleEffectPrim));
+    if (!(D_800EEC5C & (BATTLE_STATE_UNK001 | BATTLE_STATE_UNK200))) {
+        if (arg0->unkC >= 344) {
+            arg0->unk1C += arg0->unk1E;
+            arg0->unk1E -= arg0->unk1E / 4;
+        }
+        arg0->unkC++;
+        return (arg0->unkC >= 360) * 2;
+    }
+    return 0;
+}
 
 void func_801A4018(void) {
     D_801A969C_Node *task;
@@ -546,11 +595,91 @@ void func_801A4018(void) {
     task->unk1E = 0x1800;
 }
 
-INCLUDE_ASM("asm/ovl/effect_076/nonmatchings/effect_076", func_801A4054);
+static s32 func_801A4054(D_801A969C_Node *arg0) {
+    SVECTOR pos;
+    MATRIX m;
+    VECTOR scale;
+    BattleEffectPrim *prim;
+    s32 head;
 
-INCLUDE_ASM("asm/ovl/effect_076/nonmatchings/effect_076", func_801A41F0);
+    pos.vx = 0;
+    pos.vy = 0;
+    pos.vz = 0;
+    RotMatrixYXZ(&pos, &m);
+    scale.vx = scale.vz = arg0->unk1C;
+    scale.vy = arg0->unk20;
+    ScaleMatrix(&m, &scale);
+    func_800B3960(&D_800EF2D0[D_801A8864], 0xF0, 0x800, &pos);
+    func_800C96E4(&pos, arg0->unk1C, -1000);
+    SetRotMatrix(&m);
+    prim = func_800B3698(sizeof(BattleEffectPrim));
+    prim->dispatch = D_801A6D38;
+    prim->unk08.word = 0;
+    prim->flags = BATTLE_EFFECT_PRIM_FLAG_UNK01 | BATTLE_EFFECT_PRIM_FLAG_UNK02 | BATTLE_EFFECT_PRIM_FLAG_UNK10 | BATTLE_EFFECT_PRIM_FLAG_UNK20;
+    if (arg0->unkC >= 18) {
+        prim->depth = (arg0->unkC - 18) << 9;
+        prim->flags |= BATTLE_EFFECT_PRIM_FLAG_UNK40 | BATTLE_EFFECT_PRIM_FLAG_UNK80;
+    }
+    head = D_801A96B0;
+    D_801A96B0 = func_800CBC68(prim, D_800FA5E8->ot, 2, head);
+    func_800B36B8(sizeof(BattleEffectPrim));
+    if (!(D_800EEC5C & (BATTLE_STATE_UNK001 | BATTLE_STATE_UNK200))) {
+        arg0->unk1C += arg0->unk1E;
+        arg0->unk1E -= arg0->unk1E / 6;
+        arg0->unkC++;
+        return (arg0->unkC >= 26) * 2;
+    }
+    return 0;
+}
 
-INCLUDE_ASM("asm/ovl/effect_076/nonmatchings/effect_076", func_801A429C);
+void func_801A41F0(void) {
+    D_801A969C_Node *task;
+
+    func_800B3960(&D_800EF2D0[D_801A8864], 0xF0, 0x800, &D_801A96B4);
+    task = func_800B2A84(&D_801A969C, func_801A4054);
+    task->unkC = 0;
+    task->unk10 = D_801A96B4;
+    task->unk1C = task->unk1E = 0xC00;
+    task->unk20 = 0xA0;
+}
+
+static s32 func_801A429C(D_801A969C_Node *arg0) {
+    SVECTOR pos;
+    MATRIX m;
+    VECTOR scale;
+    BattleEffectPrim *prim;
+    s32 head;
+
+    pos.vx = 0;
+    pos.vy = 0;
+    pos.vz = 0;
+    RotMatrixYXZ(&pos, &m);
+    scale.vx = scale.vy = scale.vz = arg0->unk1C;
+    ScaleMatrix(&m, &scale);
+    func_800C96E4(&arg0->unk10, arg0->unk1C, -1000);
+    SetRotMatrix(&m);
+    prim = func_800B3698(sizeof(BattleEffectPrim));
+    prim->dispatch = D_801A7CF0;
+    prim->unk08.word = 0;
+    prim->flags = BATTLE_EFFECT_PRIM_FLAG_UNK01 | BATTLE_EFFECT_PRIM_FLAG_UNK02 | BATTLE_EFFECT_PRIM_FLAG_UNK10 | BATTLE_EFFECT_PRIM_FLAG_UNK20;
+    if (arg0->unkC < 2) {
+        prim->depth = ONE - arg0->unkC * 0x800;
+        prim->flags |= BATTLE_EFFECT_PRIM_FLAG_UNK40 | BATTLE_EFFECT_PRIM_FLAG_UNK80;
+    } else if (arg0->unkC >= 14) {
+        prim->depth = (arg0->unkC - 14) * 682;
+        prim->flags |= BATTLE_EFFECT_PRIM_FLAG_UNK40 | BATTLE_EFFECT_PRIM_FLAG_UNK80;
+    }
+    head = D_801A96B0;
+    D_801A96B0 = func_800CBC68(prim, D_800FA5E8->ot, 2, head);
+    func_800B36B8(sizeof(BattleEffectPrim));
+    if (!(D_800EEC5C & (BATTLE_STATE_UNK001 | BATTLE_STATE_UNK200))) {
+        arg0->unk1C += arg0->unk1E;
+        arg0->unk1E -= arg0->unk1E / 5;
+        arg0->unkC++;
+        return (arg0->unkC >= 20) * 2;
+    }
+    return 0;
+}
 
 void func_801A4444(void) {
     D_801A969C_Node *task;
@@ -561,9 +690,56 @@ void func_801A4444(void) {
     task->unk1C = task->unk1E = 0x255;
 }
 
-INCLUDE_ASM("asm/ovl/effect_076/nonmatchings/effect_076", func_801A44A4);
+static s32 func_801A44A4(D_801A969C_Node *arg0) {
+    SVECTOR pos;
+    MATRIX m;
+    VECTOR scale;
+    BattleEffectPrim *prim;
+    s32 head;
 
-INCLUDE_ASM("asm/ovl/effect_076/nonmatchings/effect_076", func_801A4640);
+    pos.vx = 0;
+    pos.vy = 0;
+    pos.vz = arg0->unk18;
+    RotMatrixYXZ(&pos, &m);
+    scale.vx = scale.vy = scale.vz = arg0->unk1C;
+    ScaleMatrix(&m, &scale);
+    func_800C96E4(&arg0->unk10, 0, 2000);
+    SetRotMatrix(&m);
+    prim = func_800B3698(sizeof(BattleEffectPrim));
+    prim->dispatch = D_801A5C90;
+    prim->unk08.word = 0;
+    prim->flags = BATTLE_EFFECT_PRIM_FLAG_UNK01 | BATTLE_EFFECT_PRIM_FLAG_UNK02 | BATTLE_EFFECT_PRIM_FLAG_UNK10 | BATTLE_EFFECT_PRIM_FLAG_UNK20;
+    if (arg0->unkC >= 63) {
+        prim->depth = (arg0->unkC - 63) << 8;
+        prim->flags |= BATTLE_EFFECT_PRIM_FLAG_UNK40 | BATTLE_EFFECT_PRIM_FLAG_UNK80;
+    }
+    head = D_801A96B0;
+    D_801A96B0 = func_800CBC68(prim, D_800FA5E8->ot, 2, head);
+    func_800B36B8(sizeof(BattleEffectPrim));
+    if (!(D_800EEC5C & (BATTLE_STATE_UNK001 | BATTLE_STATE_UNK200))) {
+        arg0->unk18 += arg0->unk1A;
+        if (arg0->unkC < 16) {
+            arg0->unk1C += arg0->unk1E;
+            arg0->unk1E -= arg0->unk1E / 6;
+        } else {
+            arg0->unk1C += arg0->unk1E >> 6;
+        }
+        arg0->unkC++;
+        return (arg0->unkC >= 79) * 2;
+    }
+    return 0;
+}
+
+void func_801A4640(void) {
+    D_801A969C_Node *task;
+
+    task = func_800B2A84(&D_801A969C, func_801A44A4);
+    task->unkC = 0;
+    func_800B3960(&D_800EF2D0[D_801A8864], 0xF1, 0, &task->unk10);
+    task->unk18 = rand() % 2048;
+    task->unk1A = 0x10;
+    task->unk1C = task->unk1E = 0x680;
+}
 
 INCLUDE_ASM("asm/ovl/effect_076/nonmatchings/effect_076", func_801A46F0);
 
