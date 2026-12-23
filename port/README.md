@@ -151,7 +151,8 @@ and PSY-Z's SDL: `git -C port/psyz submodule update --init external/SDL`. Everyt
   (`PSYZ_ARENA_TAG`). The program calls `Psyz_ArenaInit(psx_ram, 0x200000)` first and lets PSY-Z
   allocate its own buffers only in `[0x80008000, 0x80010000)` (docs/port-design.md section 8).
   PSY-Z's platform layer is SDL3's, built static with no X11 or Wayland: the program is headless
-  and SDL uses its offscreen driver. Its renderer is SDL_GPU, which needs a Vulkan driver even
+  and SDL uses its offscreen driver, with PSY-Z's own frame limiter for the vblank, since that driver
+  has no display to wait for. Its renderer is SDL_GPU, which needs a Vulkan driver even
   then: a machine with no GPU uses Mesa's software one, lavapipe, 32-bit for this program
   (`mesa-vulkan-drivers:i386`, which `tools/agent/setup-cloud.sh` installs). That keeps PSY-Z's own platform code, which task C6 needs
   for its software renderer, instead of a second, null platform to maintain. The program must
