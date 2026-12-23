@@ -10,11 +10,13 @@
 -- EMU_SCENARIO names the file the port wrote with --scenario-pokes. Its lines are
 --   ADDRESS HEXBYTES    put the bytes at the address
 --   seed N              call the game's srand with N
+--   pad FRAME BUTTONS   hold these buttons on pad 1 from that frame on, counted as EMU_RAM_AT counts
+--                       them, as the game's pad word has them (0x0040 Cross, 0x1000 Up, 0 none)
 -- They are applied where main is about to enter the first mode of a new game, which is where
 -- the port applies the fixture.
--- EMU_MARK is "ADDRESS SIGNATURE": a function the mode calls first thing in each frame, and the
+-- EMU_MARK is "ADDRESS SIGNATURE,...": a function each mode calls first thing in each frame, and the
 -- first bytes of its code, since overlays share addresses (sigs.py). The port counts the same
--- calls (port_scenario_frame).
+-- calls (port_scenario_frame), in whichever mode the game is.
 -- EMU_RAM_AT is "FRAME:FILE,FRAME:FILE,...": when the function is entered for the FRAMEth time,
 -- counted from 1, write main RAM (2 MiB) to FILE. The emulator quits after the last one.
 -- EMU_SEED_AT, when set, is "ADDRESS SIGNATURE,...": functions that start a random sequence of the
@@ -45,18 +47,18 @@ local function matches(a, sig)
   return true
 end
 
-local pokes, seed = {}, nil
+local pokes, pads, seed = {}, {}, nil
 for line in io.lines(os.getenv('EMU_SCENARIO')) do
   local addr, bytes = line:match('^(%x%x%x%x%x%x%x%x)%s+(%x+)')
   if addr then
     pokes[#pokes + 1] = { at = bit.band(tonumber(addr, 16), 0x1fffff), bytes = bytes }
   elseif line:match('^seed%s') then
     seed = tonumber(line:match('^seed%s+(%d+)'))
+  elseif line:match('^pad%s') then
+    local frame, buttons = line:match('^pad%s+(%d+)%s+(%d+)')
+    pads[#pads + 1] = { frame = tonumber(frame), buttons = tonumber(buttons) }
   end
 end
-
-local markAddr, markSig = (os.getenv('EMU_MARK') or ''):match('^(%x+)%s+(%x+)')
-markAddr = tonumber(markAddr, 16)
 
 local shots = os.getenv('EMU_SHOTS')
 
@@ -71,10 +73,21 @@ local vsyncs = 0
 local pad = PCSX.SIO0.slots[1].pads[1]
 local CROSS = PCSX.CONSTS.PAD.BUTTON.CROSS
 
+-- The pad's own word has the two bytes the other way round from the game's.
+local function hold(buttons)
+  for b = 0, 15 do
+    if bit.band(buttons, bit.lshift(1, bit.bxor(b, 8))) ~= 0 then
+      pad.setOverride(b)
+    else
+      pad.clearOverride(b)
+    end
+  end
+end
+
 scenarioVsync = PCSX.Events.createEventListener('GPU::Vsync', function()
   if state == 0 and vsyncs % 32 < 4 then
     pad.setOverride(CROSS)
-  else
+  elseif state < 2 then
     pad.clearOverride(CROSS)
   end
   vsyncs = vsyncs + 1
@@ -88,7 +101,7 @@ scenarioTitle = PCSX.addBreakpoint(TITLE_HAND_SET, 'Exec', 4, 'title hand', func
   return true
 end)
 local saved = {}
-local frames, nextDump = 0, 1
+local frames, nextDump, nextPad = 0, 1, 1
 
 scenarioStart = PCSX.addBreakpoint(MODE_LOOP, 'Exec', 4, 'scenario start', function()
   local regs = PCSX.getRegisters()
@@ -112,6 +125,7 @@ scenarioStart = PCSX.addBreakpoint(MODE_LOOP, 'Exec', 4, 'scenario start', funct
   end
   if state < 2 then
     state = 2
+    hold(0)
     print(string.format('SCENARIO started at vsync %d, %d pokes', vsyncs, #pokes))
   end
   return true
@@ -126,10 +140,16 @@ for addr, sig in (os.getenv('EMU_SEED_AT') or ''):gmatch('(%x+)%s+(%x+)') do
   end)
 end
 
-if markAddr then
-  scenarioMark = PCSX.addBreakpoint(markAddr, 'Exec', 4, 'scenario frame', function()
+scenarioMarks = {}
+for addr, markSig in (os.getenv('EMU_MARK') or ''):gmatch('(%x+)%s+(%x+)') do
+  local markAddr = tonumber(addr, 16)
+  scenarioMarks[#scenarioMarks + 1] = PCSX.addBreakpoint(markAddr, 'Exec', 4, 'scenario frame', function()
     if state < 2 or not matches(markAddr, markSig) then return true end
     frames = frames + 1
+    while pads[nextPad] and pads[nextPad].frame <= frames do
+      hold(pads[nextPad].buttons)
+      nextPad = nextPad + 1
+    end
     local d = dumps[nextDump]
     if d and frames == d.frame then
       local f = io.open(d.path, 'wb')

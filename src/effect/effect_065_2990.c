@@ -7,6 +7,18 @@
 #include "effect/lib/rot.h"
 #include "effect/effect_065_2990.h"
 
+typedef struct {
+    /** 0x00 */ u8 unk0;
+    /** 0x01 */ u8 unk1;
+    /** 0x02 */ u8 unk2;
+    /** 0x03 */ u8 unk3;
+    /** 0x04 */ u8 unk4;
+} D_801B1C78_Struct;
+
+extern D_801B1C78_Struct *D_801B1C78;
+
+void func_801A3C64(void);
+
 INCLUDE_ASM("asm/ovl/effect_065/nonmatchings/effect_065_2990", func_801A2990);
 
 void func_801A2A20(SVECTOR *arg0, MATRIX *arg1) {
@@ -56,7 +68,17 @@ INCLUDE_ASM("asm/ovl/effect_065/nonmatchings/effect_065_2990", func_801A3D10);
 
 INCLUDE_ASM("asm/ovl/effect_065/nonmatchings/effect_065_2990", func_801A3DC8);
 
-INCLUDE_ASM("asm/ovl/effect_065/nonmatchings/effect_065_2990", func_801A3E88);
+s32 func_801A3E88(s32 arg0) {
+    s32 passed = 0;
+
+    if ((arg0 < D_801B1C78->unk4 && D_801B1C78->unk2 != 0 && D_801B1C78->unk1 == 0) || arg0 + 1 < D_801B1C78->unk4) {
+        passed = 1;
+    }
+    if (passed == 0) {
+        func_801A3C64();
+    }
+    return passed;
+}
 
 INCLUDE_ASM("asm/ovl/effect_065/nonmatchings/effect_065_2990", func_801A3F1C);
 
