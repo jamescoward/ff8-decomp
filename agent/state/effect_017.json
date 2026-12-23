@@ -9,5 +9,15 @@
   ],
   "status": "skipped",
   "updated": "2026-12-16"
+ },
+ "asm/ovl/effect_017/nonmatchings/effect_017_1038/func_801A17A8": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Called by the overlay's first function, func_801A0000. It passes D_801A3828 to func_800BB084 and stores that address, the animation set argument and a pointer to the argument's battle slot in globals. It sets the slot's Y position to -5440 and sets flag 0x1000 on the slot. It then sets up a one-entry task pool with func_801A15D4 as the task, clears the task's two words at 0x0C, passes D_801A324C to func_800C3BE0 and returns the pool."
+  ],
+  "status": "matched",
+  "updated": "2026-12-23"
  }
 }
