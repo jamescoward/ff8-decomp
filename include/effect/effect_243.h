@@ -405,6 +405,7 @@ typedef union {
         /** 0x12 */ s16 unk12;
         /** 0x14 */ u8 pad14[0xC];
     } parts;
+    /** 0x00 */ s32 words[5];
 } D_801CD108_Struct;
 
 #define D_801AE294_COUNT 8

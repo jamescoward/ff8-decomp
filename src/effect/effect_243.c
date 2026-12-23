@@ -54,6 +54,21 @@ typedef struct {
     /** 0xE0 */ func_801A54B0_view_UnkE0 unkE0;
 } func_801A54B0_view;
 
+/**
+ * func_801A2E54 puts a scale vector at 0xD4 whose unused last word is the first word of the matrix behind it.
+ * D_801CCF5C_Struct and func_801A54B0_view have a matrix or a vector starting at 0xD0 there instead.
+ */
+typedef union {
+    struct {
+        /** 0x00 */ u8 pad0[0xD4];
+        /** 0xD4 */ VECTOR unkD4;
+    } vector;
+    struct {
+        /** 0x00 */ u8 pad0[0xE0];
+        /** 0xE0 */ D_801CD108_Struct unkE0;
+    } matrix;
+} func_801A2E54_view;
+
 static void func_801A008C(EffectAnimSet *arg0);
 static void func_801A00DC(void);
 static void func_801A00F0(void);
@@ -738,7 +753,26 @@ INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A2BB4);
 
 INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A2CE8);
 
-INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A2E54);
+void func_801A2E54(SVECTOR *arg0, s32 arg1) {
+    D_801CD108_Struct *entry = func_801A13B4(D_801CCF78->unk9C);
+    func_801A2E54_view *transView; // using view for the RotTrans call too swaps a register and breaks the match
+    func_801A2E54_view *view;
+    D_801CD108_Struct *matrix;
+
+    SetRotMatrix(&entry->mtx);
+    SetTransMatrix(&entry->mtx);
+    transView = (func_801A2E54_view *)D_801CCF5C;
+    RotTrans(arg0, (VECTOR *)transView->matrix.unkE0.mtx.t, &transView->vector.unkD4.vx);
+    view = (func_801A2E54_view *)D_801CCF5C;
+    matrix = &view->matrix.unkE0;
+    matrix->words[0] = entry->words[0];
+    matrix->words[1] = entry->words[1];
+    matrix->words[2] = entry->words[2];
+    matrix->words[3] = entry->words[3];
+    matrix->words[4] = entry->words[4];
+    view->vector.unkD4.vx = view->vector.unkD4.vy = view->vector.unkD4.vz = arg1;
+    ScaleMatrix(&matrix->mtx, &view->vector.unkD4);
+}
 
 INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A2F20);
 
