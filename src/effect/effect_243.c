@@ -32,6 +32,7 @@
 #define FUNC_801A11DC_MASK_3 0x3
 #define FUNC_801A1440_COUNT 6
 #define FUNC_801A18F0_COUNT 12
+#define FUNC_801A1C64_FLAG_8000 0x8000
 #define FUNC_801A247C_MAX 10000
 #define FUNC_801A3540_COUNT 6
 #define FUNC_801A5280_SIZE 20
@@ -170,6 +171,7 @@ static void func_801A19C4(u16 *arg0, s32 arg1);
 static void func_801A19E4(s32 arg0);
 void func_801A1AA8(s32 arg0);
 void func_801A1BC4(s32 arg0);
+void func_801A1C64(s32 arg0, s32 arg1, s32 arg2);
 static void func_801A15C0(MATRIX *arg0, MATRIX *arg1);
 static void *func_801A1604(s32 arg0);
 static void func_801A1638(void);
@@ -901,7 +903,73 @@ void func_801A1BC4(s32 arg0) {
     D_801CCF5C->unkF0.fields.unk8 = window | 0xE2000000; // GP0(E2h), the GPU's texture window command
 }
 
-INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A1C64);
+void func_801A1C64(s32 arg0, s32 arg1, s32 arg2) {
+    s32 count;
+    s16 *src;
+    u16 *dst;
+    s32 color;
+    s32 red;
+    s32 green;
+    s32 blue;
+
+    // The match needs both pointers loaded in each branch; loading them once after it drops the test.
+    if (D_801CCF5C->unkF0.pointers.unk4 == 256) {
+        count = 256;
+        src = D_801CCF5C->unkF0.pointers.unk0;
+        dst = D_801CCF5C->unkF0.pointers.unk8;
+    } else {
+        count = D_801CCF5C->unkF0.pointers.unk4;
+        src = D_801CCF5C->unkF0.pointers.unk0;
+        dst = D_801CCF5C->unkF0.pointers.unk8;
+    }
+    red = arg0;
+    if (red >= 32) {
+        red = 31;
+    }
+    green = arg1;
+    if (green >= 32) {
+        green = 31;
+    }
+    blue = arg2;
+    green <<= 5;
+    if (blue >= 32) {
+        blue = 31;
+    }
+    blue <<= 10;
+    // The match needs the loop to count down, and the parameters reused for the three parts of the result.
+    for (; count > 0; count--) {
+        color = *src;
+        arg0 = (color & 0x1F) + red;
+        if (arg0 >= 0x20) {
+            arg0 = 0x1F;
+        } else if (arg0 < 0) {
+            arg0 = 0;
+        }
+        arg1 = (color & 0x3E0) + green;
+        if (arg1 >= 0x3E0) {
+            arg1 = 0x3E0;
+        } else if (arg1 < 0x20) {
+            arg1 = 0;
+        }
+        arg2 = (color & 0x7C00) + blue;
+        if (arg2 >= 0x7C00) {
+            arg2 = 0x7C00;
+        } else if (arg2 < 0x400) {
+            arg2 = 0;
+        }
+        color &= FUNC_801A1C64_FLAG_8000;
+        color |= arg0 | arg1 | arg2;
+        *dst = color;
+        src++;
+        dst++;
+    }
+    if (D_801CCF5C->unkF0.pointers.unk4 == 256) {
+        func_801A19C4(D_801CCF5C->unkF0.pointers.unk8, D_801CCF5C->unkF0.pointers.unkC);
+    } else {
+        func_801A1938(D_801CCF5C->unkF0.pointers.unk8, D_801CCF5C->unkF0.pointers.unkC,
+                      D_801CCF5C->unkF0.pointers.unk4);
+    }
+}
 
 void func_801A1DC4(void) {
     u32 color = D_801CCF5C->unkF0.fields.unk0.word;
