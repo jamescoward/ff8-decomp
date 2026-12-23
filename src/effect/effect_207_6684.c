@@ -4,6 +4,28 @@
  */
 #include "common.h"
 #include "effect/effect_207_6684.h"
+#include "battle.h"
+#include "battle/bc_object9.h"
+
+typedef struct {
+    /** 0x00 */ s32 unk0;
+    /** 0x04 */ s32 unk4;
+    /** 0x08 */ SVECTOR unk8[1];
+} D_801A8E20_Struct;
+
+typedef struct {
+    /** 0x00 */ D_801A8E20_Struct *unk0;
+    /** 0x04 */ SVECTOR *unk4;
+    /** 0x08 */ u8 pad8[0x20 - 0x8];
+    /** 0x20 */ s32 *unk20;
+    /** 0x24 */ u8 pad24[0x34 - 0x24];
+    /** 0x34 */ SVECTOR unk34[4];
+    /** 0x54 */ u8 pad54[0x58 - 0x54];
+} func_801A839C_scratch;
+
+void func_801A8274(func_801A839C_scratch *arg0);
+void func_801A82CC(D_801A8E20_Struct *arg0);
+static void func_801A839C(D_801A8E20_Struct *arg0);
 
 INCLUDE_ASM("asm/ovl/effect_207/nonmatchings/effect_207_6684", func_801A6684);
 
@@ -33,7 +55,15 @@ INCLUDE_ASM("asm/ovl/effect_207/nonmatchings/effect_207_6684", func_801A8274);
 
 INCLUDE_ASM("asm/ovl/effect_207/nonmatchings/effect_207_6684", func_801A82CC);
 
-INCLUDE_ASM("asm/ovl/effect_207/nonmatchings/effect_207_6684", func_801A839C);
+static void func_801A839C(D_801A8E20_Struct *arg0) {
+    func_801A839C_scratch *scratch;
+
+    func_801A82CC(arg0);
+    scratch = func_800B3698(sizeof(func_801A839C_scratch));
+    scratch->unk0 = arg0;
+    func_801A8274(scratch);
+    func_800B36B8(sizeof(func_801A839C_scratch));
+}
 
 INCLUDE_ASM("asm/ovl/effect_207/nonmatchings/effect_207_6684", func_801A83E0);
 
