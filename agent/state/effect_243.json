@@ -1006,6 +1006,16 @@
   "status": "matched",
   "updated": "2026-12-23"
  },
+ "asm/ovl/effect_243/nonmatchings/effect_243/func_801A62DC": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "It works out a position from two angles and the vector at unk94 of the entry that func_801A11DC returns for the current D_801CCF78 record's halfword at 0xB6, and stores it in the vx, vy and vz of D_801CCF5C->unkA0. The first angle gives vz and scales the unk94 x and y values, the second angle turns those into vx and vy, then the current unk44 record's three unk42 halfwords are added, and unk20's 0x18 and 0x1C words are subtracted from vx and vy. No direct call or pointer to it shows up in the split effect_243 asm; its shape matches the neighbouring func_801A61C8 and func_801A6218, which also fill unkA0, so it is probably reached through a function table such as D_801AE468, but I did not confirm that."
+  ],
+  "status": "matched",
+  "updated": "2026-12-23"
+ },
  "asm/ovl/effect_243/nonmatchings/effect_243/func_801A6490": {
   "attempts": 1,
   "best_diff": 0,
