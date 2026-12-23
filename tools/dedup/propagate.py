@@ -1172,6 +1172,12 @@ def add_decl(d, user):
         there = re.search(r"^#\s*define\s+%s\b" % re.escape(d["name"]), text, re.M) if d.get("define") \
             else declared_in(d["name"], text)
         if not there:
+            # Two globals of one copy can share a type. The new block goes above the old one, so
+            # it keeps the type.
+            for t in re.findall(r"^\}\s*(\w+)\s*;", d["text"], re.M):
+                new, old = typedef_span(t, d["text"]), typedef_span(t, text)
+                if new and old and d["text"][slice(*new)] == text[slice(*old)]:
+                    text = text[:old[0]] + text[old[1]:].lstrip("\n")
             lines = text.split("\n")
             last = max(i for i, l in enumerate(lines) if l.startswith("#include"))
             lines[last + 1:last + 1] = ["", d["text"]]
