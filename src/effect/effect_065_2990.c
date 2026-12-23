@@ -111,7 +111,14 @@ INCLUDE_ASM("asm/ovl/effect_065/nonmatchings/effect_065_2990", func_801A47CC);
 
 INCLUDE_ASM("asm/ovl/effect_065/nonmatchings/effect_065_2990", func_801A4880);
 
-INCLUDE_ASM("asm/ovl/effect_065/nonmatchings/effect_065_2990", func_801A4974);
+static void func_801A4974(s32 arg0, s32 arg1, SVECTOR *arg2) {
+    s32 cosArg0;
+
+    cosArg0 = rcos(arg0);
+    arg2->vy = -rsin(arg0);
+    arg2->vx = (rsin(arg1) * cosArg0) >> 12;
+    arg2->vz = (-rcos(arg1) * cosArg0) >> 12;
+}
 
 INCLUDE_ASM("asm/ovl/effect_065/nonmatchings/effect_065_2990", func_801A49FC);
 
