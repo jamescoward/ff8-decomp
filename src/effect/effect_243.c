@@ -116,6 +116,13 @@ typedef struct {
     /** 0x30 */ s32 unk30[FUNC_801A3540_COUNT];
 } func_801A3540_scratch;
 
+// The match needs one local for both the compared value and the address of D_801CD108; with two, the last
+// address is loaded into another register.
+typedef union {
+    s32 word;
+    D_801CD108_Struct *matrix;
+} func_801A1324_value;
+
 // The match needs one local for both the word copied to and the matrix built there afterwards.
 typedef union {
     s32 *words;
@@ -234,7 +241,7 @@ void func_801A0FB4(s32 arg0);
 void func_801A1030(s32 arg0);
 void func_801A114C(s32 arg0);
 D_801CCF78_Struct *func_801A11DC(s32 arg0);
-D_801CD108_Struct *func_801A1324(void);
+static D_801CD108_Struct *func_801A1324(void);
 D_801CD108_Struct *func_801A13B4(s32 arg0);
 MATRIX *func_801A1440(SVECTOR *arg0, s32 arg1);
 s32 func_801A1674(s32 arg0);
@@ -828,7 +835,40 @@ done:
     return entry;
 }
 
-INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A1324);
+static D_801CD108_Struct *func_801A1324(void) {
+    s32 offset;
+    func_801A1324_value value;
+    u8 *list;
+
+    /**
+     * The match needs offset to count bytes, set before the other two locals; with an index, the code differs.
+     * It also needs the pointer added first; GET_OFFSET swaps the operands.
+     */
+    offset = sizeof(D_801CD908[0]);
+    value.word = D_801CCF78->unk12;
+    list = (u8 *)D_801CD908;
+    for (; offset < (s32)sizeof(D_801CD908); offset += sizeof(D_801CD908[0])) {
+        if (*(u16 *)&list[offset] == value.word) {
+            goto found;
+        }
+    }
+    offset = sizeof(D_801CD908[0]);
+    while (1) {
+        if (*(u16 *)&list[offset] == 0) {
+            break;
+        }
+        offset += sizeof(D_801CD908[0]);
+        if (offset >= (s32)sizeof(D_801CD908)) {
+            offset = sizeof(D_801CD908) - sizeof(D_801CD908[0]);
+            break;
+        }
+    }
+    *(u16 *)&list[offset] = D_801CCF78->unk12;
+found:
+    offset *= sizeof(D_801CD108_Struct) / sizeof(D_801CD908[0]);
+    value.matrix = D_801CD108;
+    return GET_OFFSET(D_801CD108_Struct, value.matrix, offset);
+}
 
 INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A13B4);
 
