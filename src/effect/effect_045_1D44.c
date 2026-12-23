@@ -13,10 +13,44 @@ void func_801A20A0(EffectEntity *entity);
 void func_801A20E8(EffectEntity *entity);
 void func_801A2470(EffectEntity *entity);
 void func_801A272C(EffectEntity *entity);
+static void func_801A1D44(SVECTOR *arg0);
 static void func_801A1E74(SVECTOR *arg0);
 static void func_801A1F74(SVECTOR *arg0);
 
-INCLUDE_ASM("asm/ovl/effect_045/nonmatchings/effect_045_1D44", func_801A1D44);
+static void func_801A1D44(SVECTOR *arg0) {
+    SVECTOR unused; // the original's stack frame has room for it
+    s16 minX, maxX, minZ, maxZ;
+    s16 count;
+    s32 i;
+    BattleEffectSlot *slot;
+
+    minX = maxX = minZ = maxZ = count = 0;
+    // Slots 0 to 2 are the party and the enemies start at slot 3.
+    for (i = 3; i < D_800EF2D0_COUNT; i++) {
+        slot = &D_800EF2D0[i];
+        if (slot->flags & BATTLE_SLOT_FLAG_UNK02) {
+            if (count == 0) {
+                minX = maxX = slot->pos.vx;
+                minZ = maxZ = slot->pos.vz;
+            } else {
+                if (slot->pos.vx < minX) {
+                    minX = slot->pos.vx;
+                } else if (slot->pos.vx > maxX) {
+                    maxX = slot->pos.vx;
+                }
+                if (slot->pos.vz < minZ) {
+                    minZ = slot->pos.vz;
+                } else if (slot->pos.vz > maxZ) {
+                    maxZ = slot->pos.vz;
+                }
+            }
+            count++;
+        }
+    }
+    arg0->vx = (minX + maxX) / 2;
+    arg0->vy = 0;
+    arg0->vz = (minZ + maxZ) / 2;
+}
 
 static void func_801A1E74(SVECTOR *arg0) {
     SVECTOR unused; // the original's stack frame has room for it
