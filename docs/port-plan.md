@@ -400,3 +400,22 @@ Choose per subsystem between PSY-Z's code and ff9-3ds's, and write down why in e
 Stereoscopic 3D, the dual-screen UI and touch come after the game runs at full speed. ff9-3ds's
 `docs/ui-design.md` and its GTE depth capture (`docs/design.md` section 4.3) are the reference
 for those.
+
+## Phase E: a game that plays from start to finish
+
+The owner set this order on 23 December 2026. A daily session takes the first item with
+something left to do, one part of it per pull request, and adds a "So far:" note under the item.
+
+1. **Battles that play from start to finish**, on many stages, with attacks, magic, Guardian
+   Forces and items, ending in a win, a loss or an escape, and going back to the field or the world
+   map afterwards. A battle whose effect overlay has no C yet must carry on without the animation.
+   `port/tools/soak.py` and `port/tools/ram_compare.py` find what's wrong: check first that the PS1
+   game doesn't do the same in the emulator.
+2. **Speed on the 3DS.** Keep the world map, busy fields and battles well inside their frame time
+   in Azahar, with the pictures unchanged. The emulator's times are only a guide until item 4.
+3. **The last battle stages** that aren't split yet: 37, 92, 137 and 147.
+4. **A test on a New 3DS** (Ask). Only the owner can do this. Until then, keep
+   `port/tools/hwrun.py` and its instructions in `port/README.md` ready, so that it takes a few
+   minutes.
+
+After that: the other three discs, then what the end of Phase D leaves for later.

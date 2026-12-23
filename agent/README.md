@@ -39,8 +39,12 @@ answers port requests. Lanes merge into `main` on their own; a run merges `main`
 before its final check, and reverts its own commits that conflict with another lane's.
 
 To run more lanes, give each its own scheduled task whose relay names the lane and the hours
-between its runs (see the orchestrator's "Lanes"). Leave `effects` off until the port no
-longer needs the other lanes.
+between its runs (see the orchestrator's "Lanes").
+
+Since 23 December 2026 only `effects` is scheduled, one run at a time: `core`, `world` and
+`menu` have no functions left that a run can take. Start one of them by hand if the port, a
+config split or a new kind of match gives it work again. The native port has its own daily
+session, which works through Phase E of `docs/port-plan.md`.
 
 ## Pausing
 
