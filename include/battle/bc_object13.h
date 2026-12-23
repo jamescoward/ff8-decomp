@@ -17,6 +17,8 @@ void func_800C3C00(void);
  */
 
 /** @brief Publish the two tables inside @p base for the sequencer to read. */
+void func_800C3BBC(u8 *base);
+
 void func_800C3BE0(u8 *base);
 
 /** @brief Queue the AKAO sequence at @p sequence for playback. */
