@@ -132,7 +132,6 @@ s32 func_800BA870(func_800BA870_arg0 *arg0) {
     return ret;
 }
 
-#ifdef NON_MATCHING
 void func_800BAC84(func_800BA870_arg0 *arg0) {
     SVECTOR top;
     SVECTOR tip;
@@ -149,17 +148,18 @@ void func_800BAC84(func_800BA870_arg0 *arg0) {
     s32 i;
     s32 j;
     SVECTOR *dst;
+    SVECTOR *next;
 
     memset(&rot, 0, sizeof(rot));
     memset(&dir, 0, sizeof(dir));
     top = D_800DBFB8[D_800C5C18].unk1C;
     top.vy -= FUNC_800BAC84_Y_OFFSET;
-    for (i = 0; i < FUNC_800BA870_RECORD_COUNT; i++) {
+    for (i = 0; i < FUNC_800BA870_RECORD_COUNT; i++, arg0++) {
         rot.vy = (i << 9) + func_8009CC3C();
-        arg0[i].unk0[FUNC_800BA870_UNK0_COUNT - 1] = top;
-        arg0[i].unk0[FUNC_800BA870_UNK0_COUNT - 1].vx += func_8009CC3C() >> 3;
-        arg0[i].unk0[FUNC_800BA870_UNK0_COUNT - 1].vy += func_8009CC3C() >> 3;
-        arg0[i].unk0[FUNC_800BA870_UNK0_COUNT - 1].vz += func_8009CC3C() >> 3;
+        arg0->unk0[FUNC_800BA870_UNK0_COUNT - 1] = top;
+        arg0->unk0[FUNC_800BA870_UNK0_COUNT - 1].vx += func_8009CC3C() >> 3;
+        arg0->unk0[FUNC_800BA870_UNK0_COUNT - 1].vy += func_8009CC3C() >> 3;
+        arg0->unk0[FUNC_800BA870_UNK0_COUNT - 1].vz += func_8009CC3C() >> 3;
         dir.vz = (func_8009CC3C() >> 2) + 100;
         RotMatrix(&rot, &m);
         gte_SetRotMatrix(&m);
@@ -168,10 +168,10 @@ void func_800BAC84(func_800BA870_arg0 *arg0) {
         gte_ldv0(&dir);
         gte_rt();
         gte_stlvnl(&out);
-        arg0[i].unk0[0].vx = out.vx;
-        arg0[i].unk0[0].vy = out.vy;
-        arg0[i].unk0[0].vz = out.vz;
-        arg0[i].unk0[0].vy += FUNC_800BAC84_Y_OFFSET;
+        arg0->unk0[0].vx = out.vx;
+        arg0->unk0[0].vy = out.vy;
+        arg0->unk0[0].vz = out.vz;
+        arg0->unk0[0].vy += FUNC_800BAC84_Y_OFFSET;
         dir.vz += func_8009CC3C() - 50;
         gte_ldv0(&dir);
         gte_rt();
@@ -180,9 +180,9 @@ void func_800BAC84(func_800BA870_arg0 *arg0) {
         tip.vy = out.vy;
         tip.vz = out.vz;
         tip.vy -= FUNC_800BAC84_TIP_Y_OFFSET;
-        step0.vx = tip.vx - arg0[i].unk0[0].vx;
-        step0.vy = tip.vy - arg0[i].unk0[0].vy;
-        step0.vz = tip.vz - arg0[i].unk0[0].vz;
+        step0.vx = tip.vx - arg0->unk0[0].vx;
+        step0.vy = tip.vy - arg0->unk0[0].vy;
+        step0.vz = tip.vz - arg0->unk0[0].vz;
         step0.vx >>= 2;
         step0.vy >>= 2;
         step0.vz >>= 2;
@@ -192,15 +192,14 @@ void func_800BAC84(func_800BA870_arg0 *arg0) {
         step1.vx >>= 2;
         step1.vy >>= 2;
         step1.vz >>= 2;
-        dst = arg0[i].unk0;
-        for (j = 0; j < FUNC_800BA870_UNK38_COUNT; j++) {
+        for (j = 0, dst = arg0->unk0; j < FUNC_800BA870_UNK38_COUNT; j++, dst++) {
             tmp = step0;
             tmp.vx *= j;
             tmp.vy *= j;
             tmp.vz *= j;
-            a.vx = arg0[i].unk0[0].vx + tmp.vx;
-            a.vy = arg0[i].unk0[0].vy + tmp.vy;
-            a.vz = arg0[i].unk0[0].vz + tmp.vz;
+            a.vx = arg0->unk0[0].vx + tmp.vx;
+            a.vy = arg0->unk0[0].vy + tmp.vy;
+            a.vz = arg0->unk0[0].vz + tmp.vz;
             tmp = step1;
             tmp.vx *= j;
             tmp.vy *= j;
@@ -217,16 +216,13 @@ void func_800BAC84(func_800BA870_arg0 *arg0) {
             c.vx *= j;
             c.vy *= j;
             c.vz *= j;
-            dst++;
-            dst->vx = a.vx + c.vx;
-            dst->vy = a.vy + c.vy;
-            dst->vz = a.vz + c.vz;
+            next = dst + 1; // writing through dst[1] directly compiles differently
+            next->vx = a.vx + c.vx;
+            next->vy = a.vy + c.vy;
+            next->vz = a.vz + c.vz;
         }
     }
 }
-#else
-INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object9", func_800BAC84);
-#endif
 
 static inline u8 *func_800BB150_inline(u8 *arg0, s32 arg1, u8 *arg2, u8 *arg3, u8 *arg4, u8 *arg5) {
     TemplateTable *tpl;
