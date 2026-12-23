@@ -9,6 +9,16 @@
 #include "effect/lib/drawscript.h"
 #include "effect/lib/entity.h"
 
+void func_801A01B0(EffectEntity *entity);
+
+void func_801A0188(EffectEntity *entity);
+
+void func_801A0148(EffectEntity *entity);
+
+void func_801A006C(EffectEntity *entity);
+
+void func_8019FFF4(EffectEntity *entity);
+
 void func_8019F59C(EffectEntity *entity);
 
 void func_8019F538(EffectEntity *entity);
@@ -515,10 +525,26 @@ INCLUDE_ASM("asm/ovl/effect_096/nonmatchings/effect_096_ADB4", func_801A0148);
 
 INCLUDE_ASM("asm/ovl/effect_096/nonmatchings/effect_096_ADB4", func_801A0188);
 
-void func_801A01B0(void) {
+void func_801A01B0(EffectEntity *entity) {
 }
 
-INCLUDE_ASM("asm/ovl/effect_096/nonmatchings/effect_096_ADB4", func_801A01B8);
+static s32 func_801A01B8(EffectEntity *entity) {
+    EffectHandler handlers[5] = { func_8019FFF4, func_801A006C, func_801A0148,
+                                  func_801A0188, func_801A01B0 };
+
+    effectCacheSlotAnchors(entity);
+    effectUpdateModelBounds(entity);
+    handlers[entity->pc](entity);
+    entity->unk024++;
+    if (entity->flags & EFFECT_FLAG_STOP) {
+        if (entity->wait != 0) {
+            return 0;
+        }
+        effectReleaseWait(entity);
+        return 2;
+    }
+    return 0;
+}
 
 static void func_801A0278(EffectEntity *entity) {
     entity->pc++;
