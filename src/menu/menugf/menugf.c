@@ -25,7 +25,6 @@
 #include "psxsdk/libetc.h"
 
 s32 func_801E6A8C(s32, s32, s32, s32, s32);
-void *func_801E6E3C(func_801E6BB8_arg0 *, void *, void *, s32, s32, s32);
 void *func_801E70A8(void *, void *, s32, s32, s32);
 void *func_801E7480(func_801E6BB8_arg0 *, void *, void *, s32, s32, s32);
 static void *func_801E6BB8(func_801E6BB8_arg0 *a0, void *a1, void *a2, s32 a3, s32 arg4);
@@ -34,6 +33,7 @@ static void func_801E592C(s32 a0);
 static void func_801E59E0(s32 arg0, s32 arg1, AbilityListEntry *arg2);
 static void *func_801E6884(void *, void *, s32, s32, s32, s32);
 static void *func_801E69B0(void *arg0, void *arg1, s32 arg2, s32 arg3, u16 arg4);
+static void *func_801E6E3C(func_801E6BB8_arg0 *, void *, void *, s32, s32, s32);
 static void *func_801E733C(func_801E6BB8_arg0 *arg0, void *arg1, void *arg2, s32 arg3, s32 arg4);
 
 #define GF_ICONS_PER_ROW 8
@@ -772,24 +772,28 @@ void *func_801E6D20(void *a0, void *a1, s32 a2, s32 a3, s32 arg4, volatile unsig
     return func_801F4EA8(a0, result, new_var2 + 0x6C, new_var4 + new_var3, arg7);
 }
 
-#ifdef NON_MATCHING
-void *func_801E6E3C(func_801E6BB8_arg0 *arg0, void *arg1, void *arg2, s32 arg3, s32 arg4, s32 arg5) {
+static void *func_801E6E3C(func_801E6BB8_arg0 *arg0, void *arg1, void *arg2, s32 arg3, s32 arg4, s32 arg5) {
     u16 compat[PARTY_SLOT_COUNT];
     u8 colors[PARTY_SLOT_COUNT];
     u8 chars[PARTY_SLOT_COUNT];
-    s32 mask;
+    u16 mask;
     u8 *str;
     s32 i;
+    s32 j;
     s32 id;
     s32 charId;
     s32 color;
+    s32 value;
     s32 x;
     s32 y;
+    CharacterData *character;
 
+    // The match needs the values passed on to go through color and value.
+    color = DIALOG_COLOR_WHITE;
     str = func_801F08D4(1, 8, 2, 0);
     x = arg3;
     y = arg4;
-    arg2 = func_801F0FEC(arg1, arg2, x, y, str, DIALOG_COLOR_WHITE);
+    arg2 = func_801F0FEC(arg1, arg2, x, y, str, color);
     y += 14;
     if (g_gameState.mainData.partyLockFlag & PARTY_LOCK_LOCKED) {
         mask = 0;
@@ -799,32 +803,32 @@ void *func_801E6E3C(func_801E6BB8_arg0 *arg0, void *arg1, void *arg2, s32 arg3, 
                 color = func_801F3FB4(g_gameState.chars[id].statusFlags);
                 charId = g_gameState.chars[id].characterId;
                 mask |= 1 << charId;
-                compat[charId - CHAR_LAGUNA] = g_gameState.chars[id].gfCompatibility[arg5];
+                value = g_gameState.chars[id].gfCompatibility[arg5];
+                compat[charId - CHAR_LAGUNA] = value;
                 colors[charId - CHAR_LAGUNA] = color;
                 chars[charId - CHAR_LAGUNA] = id;
             }
         }
         for (i = CHAR_LAGUNA; i <= CHAR_WARD; i++) {
-            if (((mask & 0xFFFF) >> i) & 1) {
-                arg2 = func_801E6D20(arg1, arg2, x, y, chars[i - CHAR_LAGUNA], i, arg0->unk31, compat[i - CHAR_LAGUNA],
-                                     colors[i - CHAR_LAGUNA]);
+            if ((mask >> i) & 1) {
+                color = colors[i - CHAR_LAGUNA];
+                arg2 = func_801E6D20(arg1, arg2, x, y, chars[i - CHAR_LAGUNA], i, arg0->unk31, compat[i - CHAR_LAGUNA], color);
                 y += 13;
             }
         }
         return arg2;
     }
-    for (id = 0; id < CHARACTER_COUNT; id++) {
-        if (g_gameState.chars[id].exists & CHAR_FLAG_PRESENT) {
-            arg2 = func_801E6D20(arg1, arg2, x, y, id, id, arg0->unk31, g_gameState.chars[id].gfCompatibility[arg5],
-                                 func_801F3FB4(g_gameState.chars[id].statusFlags));
+    // Walking a pointer and counting in a variable of its own are both needed for the match.
+    character = g_gameState.chars;
+    for (j = 0; j < CHARACTER_COUNT; j++, character++) {
+        if (character->exists & CHAR_FLAG_PRESENT) {
+            color = func_801F3FB4(character->statusFlags);
+            arg2 = func_801E6D20(arg1, arg2, x, y, j, j, arg0->unk31, character->gfCompatibility[arg5], color);
             y += 13;
         }
     }
     return arg2;
 }
-#else
-INCLUDE_ASM("asm/ovl/menugf/nonmatchings/menugf", func_801E6E3C);
-#endif
 
 void *func_801E70A8(void *arg0, void *arg1, s32 arg2, s32 arg3, s32 arg4) {
     u8 buf[16];
