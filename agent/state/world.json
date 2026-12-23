@@ -1248,34 +1248,47 @@
   "updated": "2026-12-23"
  },
  "asm/ovl/world/nonmatchings/we_object9/func_800BA870": {
-  "attempts": 3,
-  "best_diff": 153,
+  "attempts": 4,
+  "best_diff": 0,
   "hint_rounds": [
    {
     "best_after": 153,
     "best_before": 153,
     "date": "2026-12-19",
     "status": "nonmatching"
+   },
+   {
+    "best_after": 0,
+    "best_before": 153,
+    "date": "2026-12-23",
+    "status": "matched"
    }
   ],
-  "model": "fable",
+  "model": "opus",
   "notes": [
    "for a person: blocked in round 2: The complete equivalent C is in permuter/func_800BA870/base.c and uses gte_stsz3 (present in port/include/port_gte.h) to read SZ1..SZ3, but the PS1 SDK header include/psxsdk/libgte.h lacks gte_stsz3/gte_stsz3c. Defining it in the .c is inline asm (lint error) and adding it to include/psxsdk/ is forbidden, so the PS1 NON_MATCHING build and equiv.py cannot compile a rule-compliant C version; a person needs to add the missing Psy-Q macro to the SDK header.",
    "reopened: the GTE macros it was blocked on (gte_stsz3, gte_stsz3c, gte_ncct, gte_strgb3_gt3) are now in include/psxsdk/inline_c.h",
-   "Walks eight 0x4C-byte records at D_800DCE78, adds 0x400 to each record's five counters, clamps them to 0..0x6000 (returning 1 if any hit the limit) and uses each counter to interpolate a point between two neighbouring vectors of the record's seven. It projects the five points, and if the nearest depth is under 0x2000 it queues four semi-transparent gouraud lines joining them plus a draw-tpage primitive into the scene's ordering table."
+   "Walks eight 0x4C-byte records at D_800DCE78, adds 0x400 to each record's five counters, clamps them to 0..0x6000 (returning 1 if any hit the limit) and uses each counter to interpolate a point between two neighbouring vectors of the record's seven. It projects the five points, and if the nearest depth is under 0x2000 it queues four semi-transparent gouraud lines joining them plus a draw-tpage primitive into the scene's ordering table.",
+   "Walks eight 0x4C-byte records, adds 0x400 to each record's five counters, clamps them to 0..0x6000 (returning 1 if any went over the limit) and uses each counter to interpolate a point between two neighbouring vectors of the record's seven. It projects the five points, and if the nearest depth (the smallest of the last three, divided by 4) is under 0x2000, it adds four semi-transparent gouraud lines joining them, plus a draw-tpage primitive, to the scene's ordering table."
   ],
-  "status": "nonmatching",
-  "updated": "2026-12-19"
+  "status": "matched",
+  "updated": "2026-12-23"
  },
  "asm/ovl/world/nonmatchings/we_object9/func_800BAC84": {
-  "attempts": 3,
-  "best_diff": 155,
+  "attempts": 4,
+  "best_diff": 0,
   "hint_rounds": [
    {
     "best_after": 155,
     "best_before": 126,
     "date": "2026-12-20",
     "status": "nonmatching"
+   },
+   {
+    "best_after": 0,
+    "best_before": 155,
+    "date": "2026-12-23",
+    "status": "matched"
    }
   ],
   "model": "opus",
@@ -1283,10 +1296,11 @@
    "Carried on the earlier base.c; 135 instructions still differ, mainly a 200-byte versus 184-byte stack frame, different callee-saved register allocation and inner-loop scheduling, so the C is in the guarded NON_MATCHING block. equiv.py reports 139/139 trials agree but marks the result weak because every trial took the same path through the branching function.",
    "for a person: blocked in round 3: equiv.py marks the function weak only because every trial took the same path. It has only one path: the only conditional branches (800BB108, 800BB11C) are fixed-count loop branches (5 samples, 8 records), so no input can reach another. A person needs to add a baseline line for it in config/portability/equiv.txt. The match is stuck at 126 differing instructions (register allocation, and a 200-byte stack frame where the original's is 184).",
    "Reopened: its only blocker was the equiv.txt line for a single-path function, which this run added.",
-   "For each of the 8 0x4C-byte records at arg0, it sets unk0[6] to the unk1C vector of D_800DBFB8[D_800C5C18] (vy lowered by 200), jittered by func_8009CC3C()>>3 on each axis. It then uses the GTE to rotate two vectors by a random angle about Y (i*512 plus random) and translate them by that point, which gives unk0[0] (vy raised by 200) and a second point (vy lowered by 0x200). unk0[1..5] are filled by interpolating between unk0[0], that second point and the start point in quarter steps."
+   "For each of the 8 0x4C-byte records at arg0, it sets unk0[6] to the unk1C vector of D_800DBFB8[D_800C5C18] (vy lowered by 200), jittered by func_8009CC3C()>>3 on each axis. It then uses the GTE to rotate two vectors by a random angle about Y (i*512 plus random) and translate them by that point, which gives unk0[0] (vy raised by 200) and a second point (vy lowered by 0x200). unk0[1..5] are filled by interpolating between unk0[0], that second point and the start point in quarter steps.",
+   "For each of the 8 0x4C-byte records at arg0, it sets unk0[6] to the unk1C vector of D_800DBFB8[D_800C5C18] (vy lowered by 200), with func_8009CC3C() >> 3 added on each axis. It uses the GTE to rotate two vectors by an angle about Y (i * 512 plus func_8009CC3C()) and translate them by that lowered vector, giving unk0[0] (vy raised by 200) and a second point (vy lowered by 512), then fills unk0[1..5] by interpolating in quarter steps between unk0[0], the second point and the lowered vector."
   ],
-  "status": "nonmatching",
-  "updated": "2026-12-20"
+  "status": "matched",
+  "updated": "2026-12-23"
  },
  "asm/ovl/world/nonmatchings/we_object9/func_800BB150": {
   "attempts": 7,
