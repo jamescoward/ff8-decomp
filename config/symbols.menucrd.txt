@@ -18,4 +18,7 @@ func_801E6AA8 = 0x801E6AA8; // type:func
 GetCardAttribute = 0x801E6B40; // type:func
 g_cardRankOffsets = 0x801E6CF8; // size:0x10
 g_cardStats = 0x801E6D20; // size:0x370
+D_801E7090 = 0x801E7090; // type:u8 size:0xF0
+D_801E7180 = 0x801E7180; // size:0x58C
+D_801E770C = 0x801E770C; // size:0x164
 g_currentPageCardTable = 0x801E7870; // size:0xF4
