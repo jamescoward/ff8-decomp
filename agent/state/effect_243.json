@@ -2122,6 +2122,16 @@
   "status": "matched",
   "updated": "2026-12-23"
  },
+ "asm/ovl/effect_243/nonmatchings/effect_243/func_801AB3BC": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Takes the entry that func_801A11DC returns for the script's next value, multiplies the three components of its vector at 0x94 by its value at 0x8C, divides each by 256 and clamps it to 0-255. It packs the three results into the low 24 bits of the current entry's word at 0xCC, keeps that word's top byte, and moves the script pointer forward by two halfwords."
+  ],
+  "status": "matched",
+  "updated": "2026-12-23"
+ },
  "asm/ovl/effect_243/nonmatchings/effect_243/func_801AB4E0": {
   "attempts": 1,
   "best_diff": 0,
