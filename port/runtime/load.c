@@ -14,9 +14,10 @@
 
 #include "runtime.h"
 
-#define PSXREL_VERSION 1
-#define MAIN_FILE "SLUS_008.92"
-#define IMG_FILE "FF8DISC1.IMG"
+#define PSXREL_VERSION 2
+/* psxrel.bin's sections that aren't an overlay's relocations (port/tools/gen_relocs.py). */
+#define SECTION_PLACES 0xFFFF0001u
+#define SECTION_FIELD_TABLES 0xFFFF0002u
 
 static uint32_t *rel;
 static uint32_t rel_sections;
@@ -97,16 +98,16 @@ void psx_load_main(void) {
     want_hash = m[1];
     nchunks = m[2];
     chunks = m + 3;
-    if (!port_disc_find(MAIN_FILE, &lba, &size)) {
-        port_fatal("the disc has no %s: is it Final Fantasy VIII disc 1 (USA)?", MAIN_FILE);
+    if (!port_disc_find(port_disc_boot_file(), &lba, &size)) {
+        port_fatal("the disc has no %s", port_disc_boot_file());
     }
     if (size != want_size) {
-        port_fatal("the disc's %s is %u bytes, not %u: not the release this program is for", MAIN_FILE, size,
-                   want_size);
+        port_fatal("the disc's %s is %u bytes, not %u: not the release this program is for",
+                   port_disc_boot_file(), size, want_size);
     }
     exe = malloc((size + PORT_SECTOR - 1) / PORT_SECTOR * PORT_SECTOR);
     if (!exe) {
-        port_fatal("no memory for %s", MAIN_FILE);
+        port_fatal("no memory for %s", port_disc_boot_file());
     }
     port_disc_read(lba, exe, (size + PORT_SECTOR - 1) / PORT_SECTOR);
     h = 0x811C9DC5u;
@@ -116,7 +117,7 @@ void psx_load_main(void) {
         }
     }
     if (h != want_hash) {
-        port_fatal("the disc's %s isn't the one psxrel.bin was made from", MAIN_FILE);
+        port_fatal("the disc's %s isn't the one psxrel.bin was made from", port_disc_boot_file());
     }
     for (c = 0; c < nchunks; c++) {
         port_copy(psx_ram + chunks[3 * c], exe + chunks[3 * c + 2], chunks[3 * c + 1]);
@@ -187,15 +188,114 @@ void psx_overlay_landed(uint32_t id, uint32_t off, uint32_t len) {
 
 /* --- the game's reads from the disc (task C5) ------------------------------------------------------ */
 
-/* The LBA of FF8DISC1.IMG, which holds every overlay's file. */
-static uint32_t img_lba(void) {
-    static uint32_t lba;
-    uint32_t size;
-    if (lba == 0 && !port_disc_find(IMG_FILE, &lba, &size)) {
-        port_fatal("the disc has no %s", IMG_FILE);
+/* Where each of psx_overlays' files is on the disc in the drive. The size is 0 while that isn't known. */
+static struct {
+    uint32_t lba, size;
+} *places;
+
+/* The game finds an overlay's file through a table: the one of contents that starts the disc's archive, or one
+ * in the battle's or the field's own overlay. The tables are at the same place on every disc of the game and
+ * hold other sectors. psxrel.bin says which entry is each overlay's: {its id, the id of the overlay that has
+ * the table or 0 for the table of contents, the entry's place in that or in psx_ram}. */
+static void read_places(uint32_t owner, const unsigned char *table) {
+    const uint32_t *p = psx_relocs(SECTION_PLACES);
+    if (!p) {
+        port_fatal("psxrel.bin doesn't say where the overlays are");
     }
-    return lba;
+    for (; p[0] != 0xFFFFFFFFu; p += 3) {
+        const uint32_t *entry = (const uint32_t *)(table + p[2]);
+        if (p[1] == owner) {
+            places[psx_overlay_by_id(p[0]) - psx_overlays].lba = entry[0];
+            places[psx_overlay_by_id(p[0]) - psx_overlays].size = entry[1];
+        }
+    }
 }
+
+void psx_disc_changed(void) {
+    static union {
+        unsigned char bytes[PORT_SECTOR];
+        uint32_t align;
+    } contents;
+    char name[] = "FF8DISC1.IMG";
+    uint32_t i, lba, size;
+    name[7] = (char)('0' + port_disc_number());
+    if (!port_disc_find(name, &lba, &size)) {
+        port_fatal("the disc has no %s", name);
+    }
+    if (!places && !(places = malloc(psx_overlay_count * sizeof *places))) {
+        port_fatal("no memory for the overlays' places");
+    }
+    port_zero(places, psx_overlay_count * sizeof *places);
+    if (port_disc_number() == 1) {
+        for (i = 0; i < psx_overlay_count; i++) {
+            places[i].lba = lba + psx_overlays[i].img_sector;
+            places[i].size = psx_overlays[i].disc_size;
+        }
+        return;
+    }
+    port_disc_read(lba, contents.bytes, 1);
+    read_places(0, contents.bytes);
+}
+
+/* --- the field overlay ----------------------------------------------------------------------------- */
+
+void *port_field_files, *port_field_index, *port_field_movies;
+unsigned int port_field_movie_count;
+
+/* The address an instruction pair of the overlay's makes: a lui, and an instruction with the low half. */
+static uint32_t address_in_code(const uint32_t *pair) {
+    uint32_t high = *(uint32_t *)(psx_ram + pair[0]) << 16;
+    return high + (uint32_t)(int32_t)(int16_t)*(uint32_t *)(psx_ram + pair[1]);
+}
+
+/* The overlay is the same on every disc but for three tables of the disc's fields and movies, one after the
+ * other in the middle of its data. Longer ones move what follows, and the addresses in its code with it. The
+ * port's code has disc 1's addresses. So the tables go to memory of their own, where port/config/patches.txt
+ * has the code find them, and what follows them goes back to where disc 1 has it. No word of the overlay's
+ * data is a pointer. */
+static void place_field_tables(void) {
+    static uint32_t files[0x8000 / 4], fields[0x1000 / 4], movies[0x400 / 4];
+    static const struct {
+        uint32_t *to, size;
+    } copies[3] = {{files, sizeof files}, {fields, sizeof fields}, {movies, sizeof movies}};
+    const struct {
+        uint32_t at[5]; /* disc 1's tables, what follows them, and the overlay's end, in psx_ram */
+        uint32_t pair[3][2]; /* the code that makes the address of all but the first */
+    } *t = (const void *)psx_relocs(SECTION_FIELD_TABLES);
+    uint32_t at[4], i, n, rest;
+    if (!t) {
+        port_fatal("psxrel.bin says nothing of the field overlay's tables");
+    }
+    at[0] = t->at[0];
+    for (i = 0; i < 3; i++) {
+        at[i + 1] = address_in_code(t->pair[i]) & (PSX_RAM_SIZE - 1);
+        if (at[i + 1] <= at[i] || at[i + 1] - at[i] > copies[i].size || at[i + 1] % 4 != 0) {
+            port_fatal("this disc's field overlay has table %u from 0x%X to 0x%X", i, at[i], at[i + 1]);
+        }
+        port_copy(copies[i].to, psx_ram + at[i], at[i + 1] - at[i]);
+    }
+    port_field_files = files;
+    port_field_index = fields;
+    port_field_movies = movies;
+    port_field_movie_count = (at[3] - at[2]) / 8;
+    rest = at[3];
+    if (rest == t->at[3]) {
+        return;
+    }
+    port_log("field: the disc's tables move its data by %d bytes\n", (int)(rest - t->at[3]));
+    n = (t->at[4] - t->at[3]) / 4;
+    for (i = 0; i < n; i++) {
+        uint32_t word = rest > t->at[3] ? i : n - 1 - i;
+        ((uint32_t *)(psx_ram + t->at[3]))[word] = ((uint32_t *)(psx_ram + rest))[word];
+    }
+    /* read_places looks for movie.ovl where disc 1 has the movies. */
+    for (i = 0; i < 3; i++) {
+        uint32_t here = t->at[i + 1] - t->at[i], there = at[i + 1] - at[i];
+        port_copy(psx_ram + t->at[i], copies[i].to, here < there ? here : there);
+    }
+}
+
+/* ------------------------------------------------------------------------------------------------- */
 
 /* The sectors read since the game's last read ended: one run, [run_first, run_next). The game
  * reads a file in order (an LZS-packed one 10 sectors at a time), and reads a chunk again from
@@ -216,9 +316,16 @@ void psx_cd_sector_read(uint32_t lba) {
 }
 
 static void landed(const PsxOverlay *o) {
+    const int field = port_strcmp(o->path, "bin/field/field.ovl") == 0;
+    if (field) {
+        place_field_tables();
+    }
     psx_overlay_landed(o->id, o->vram & (PSX_RAM_SIZE - 1), o->size);
     port_log("overlay: %s (id %u) landed in slot %u at 0x%08X\n", o->path, o->id, o->slot, o->vram);
-    if (port_strcmp(o->path, "bin/field/field.ovl") == 0) {
+    if (port_disc_number() != 1) {
+        read_places(o->id, psx_ram);
+    }
+    if (field) {
         port_scenario_field_landed();
     }
 }
@@ -308,7 +415,7 @@ int port_effect_hit_done(const void *hit) {
 }
 
 int port_effect_hits(const void *action, void (*hit)(void *)) {
-    const Action *a = action, *last = a + a->more;
+    const Action *a = action, *last = a + PORT_ACTIONS_MORE(a->more);
     for (; a <= last; a++) {
         int i;
         for (i = 0; i < a->count; i++) {
@@ -361,20 +468,26 @@ void port_effect_missing(const char *name) {
     }
 }
 
+void port_effect_load(int effect, int entity, int command, int ability) {
+    char name[16];
+    snprintf(name, sizeof name, "mag%03d", effect);
+    port_log("effect: number %d loads, entity %d, command %d, ability %d%s\n", effect, entity, command, ability,
+             psx_overlay_by_name(name) ? "" : ", not in the port");
+}
+
 /* ------------------------------------------------------------------------------------------------- */
 
 void port_cd_read_done(void *dest) {
     const PsxOverlay *o;
-    uint32_t base, off;
+    uint32_t off;
     if (!run_open) {
         return;
     }
     run_open = 0;
-    base = img_lba();
     for (o = psx_overlays; o->id != 0; o++) {
-        uint32_t first = base + o->img_sector;
+        uint32_t first = places[o - psx_overlays].lba, size = places[o - psx_overlays].size;
         /* An LZS-packed file is read in whole chunks of 10 sectors, so the run may go past it. */
-        if (run_first == first && run_next >= first + (o->disc_size + PORT_SECTOR - 1) / PORT_SECTOR) {
+        if (size != 0 && run_first == first && run_next >= first + (size + PORT_SECTOR - 1) / PORT_SECTOR) {
             break;
         }
     }
@@ -414,20 +527,25 @@ int32_t cdReadAsyncSync(int32_t lba, uint32_t size, void *dest, void (*callback)
 
 void port_overlay_load(const char *name) {
     const PsxOverlay *o = psx_overlay_by_name(name);
-    uint32_t lba;
+    uint32_t lba, size;
     unsigned char *dest;
     if (!o) {
         port_fatal("no overlay is called %s", name);
     }
-    lba = img_lba() + o->img_sector;
+    lba = places[o - psx_overlays].lba;
+    size = places[o - psx_overlays].size;
+    if (size == 0) {
+        port_fatal("%s: another overlay's table says where it is on disc %d, and that one isn't loaded", name,
+                   port_disc_number());
+    }
     dest = psx_ram + (o->vram & (PSX_RAM_SIZE - 1));
     if (o->lzs) {
-        cdReadAsyncSync((int32_t)lba, o->disc_size, dest, NULL);
+        cdReadAsyncSync((int32_t)lba, size, dest, NULL);
     } else {
-        cdReadSync((int32_t)lba, o->disc_size, dest, NULL);
+        cdReadSync((int32_t)lba, size, dest, NULL);
     }
     if (psx_ovl_resident[o->slot] != o->id) {
         port_fatal("%s: the game's loader read %u bytes from LBA %u, but the overlay didn't land", name,
-                   o->disc_size, lba);
+                   size, lba);
     }
 }

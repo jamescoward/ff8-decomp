@@ -78,6 +78,9 @@
 116 0 first # Quezacotl's summon. A new game gets Quezacotl in the classroom, and a run from NEW GAME stopped here first: `func_80190000`.
 185 0 first # Shiva's summon. A new game gets Shiva together with Quezacotl.
 201 0 first # Ifrit's summon. Ifrit is the first GF won in a battle, in the Fire Cavern.
+315 0 first # battle 104, the Fake President on disc 1, and 832. Its end also brings in his second form, with `func_800AB11C`.
+20 0 first # battle 63, NORG on disc 2. Its end also brings in his second form, with `func_800AB11C`.
+303 0 first # battle 363, Sphinxaur. Its end also brings in the second form, with `func_800AB11C`.
 144 4 first # Blizzard. Fire, Thunder and Cure have all their C.
 15 0 first # drawing magic to stock it: `src/battle/bc_object3.c` gives command 6 this number. Drawing to cast uses the spell's own effect.
 141 0 first # Renzokuken. The target's file gives the effect, by how badly hurt Squall is and a random number: 160, 141, 259, 332 or 333 for nearly every monster. `func_801A2BB0`, `func_801A2F44`, `func_801A3558`, `func_801A3610`, `func_801A36DC`, `func_801A3ED0` and `func_801A4148` are the same in all 16 Renzokuken effects, the single monsters' ones too, so match these first.

@@ -1,8 +1,9 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 /*
- * The user's disc image: sectors by LBA, and files by their ISO 9660 path. The game finds its
- * files itself through the table of contents in FF8DISC1.IMG; the runtime needs the file system
- * only for the boot executable and that archive.
+ * The user's disc images: sectors by LBA, and files by their ISO 9660 path. The game finds its
+ * files itself through the table of contents in FF8DISC1.IMG (or the archive of the disc's own
+ * number); the runtime needs the file system only for the boot executable, which tells the four
+ * discs apart, and that archive. One image is in the drive at a time.
  *
  * Images: a .cue (its first data track's file), a raw .bin (2352-byte MODE2/2352 sectors, as Redump
  * dumps are), or an .iso of 2048-byte sectors. Which one a .bin is comes from its size.
@@ -28,6 +29,8 @@ typedef struct {
 } Block;
 static Block blocks[2]; /* the one being used, and the one read ahead */
 static int current;
+
+static int has_file_system(void);
 
 static int ends_with(const char *s, const char *tail) {
     size_t n = port_strlen(s), m = port_strlen(tail);
@@ -73,37 +76,97 @@ static void cue_track(const char *cue, char *out, size_t size) {
     port_fatal("%s names no FILE", cue);
 }
 
-void port_disc_open(const char *path) {
+/* Put an image in the drive. Returns 0, and says why, when it isn't one. */
+static int open_image(const char *path) {
     char track[1024];
+    unsigned char sync[16];
     long size;
     if (ends_with(path, ".cue")) {
         cue_track(path, track, sizeof track);
         path = track;
     }
+    plat_async_wait(PORT_WORKER_DISC); /* it may be reading ahead from the image before */
+    blocks[0].count = blocks[1].count = 0;
+    if (disc) {
+        fclose(disc);
+    }
     disc = fopen(path, "rb");
     if (!disc) {
-        port_fatal("can't open the disc image %s", path);
+        port_log("disc: can't open %s\n", path);
+        return 0;
     }
     fseek(disc, 0, SEEK_END);
     size = ftell(disc);
-    if (size > 0 && size % 2352 == 0) {
-        unsigned char sync[16];
-        raw_size = 2352;
-        fseek(disc, 16 * 2352, SEEK_SET);
-        if (fread(sync, 1, sizeof sync, disc) != sizeof sync) {
-            port_fatal("%s: can't read sector 16", path);
-        }
-        data_at = sync[15] == 1 ? 16 : 24;
-    } else if (size > 0 && size % 2048 == 0) {
-        raw_size = 2048;
-        data_at = 0;
-    } else {
-        port_fatal("%s: not a disc image (%ld bytes is neither 2352- nor 2048-byte sectors)", path, size);
+    raw_size = size % 2352 == 0 ? 2352 : 2048;
+    if (size % (long)raw_size != 0 || size <= 16 * (long)raw_size) {
+        port_log("disc: %s isn't an image: %ld bytes\n", path, size);
+        return 0;
     }
+    fseek(disc, 16 * (long)raw_size, SEEK_SET);
+    if (fread(sync, 1, sizeof sync, disc) != sizeof sync) {
+        port_log("disc: can't read sector 16 of %s\n", path);
+        return 0;
+    }
+    data_at = raw_size == 2048 ? 0 : sync[15] == 1 ? 16 : 24;
     sectors = (uint32_t)size / raw_size;
     /* Straight into the blocks. */
     setvbuf(disc, NULL, _IONBF, 0);
-    port_log("disc: %s (%u-byte sectors)\n", path, raw_size);
+    return 1;
+}
+
+/* The boot executable of each disc of the game. All four hold the same program. */
+static const char *const boot_files[1 + PORT_DISCS] = {NULL, "SLUS_008.92", "SLUS_009.08", "SLUS_009.09", "SLUS_009.10"};
+static char images[1 + PORT_DISCS][1024]; /* the image of each disc the user has */
+static int inserted;
+
+/* How often the drive's lid was opened, by libcd's count. CdSearchFile reads the directory again when it changes. */
+extern int CD_nopen;
+
+int port_disc_add(const char *path) {
+    uint32_t lba, size;
+    int n;
+    if (!open_image(path) || !has_file_system()) {
+        return 0;
+    }
+    inserted = 0;
+    for (n = 1; n <= PORT_DISCS && !port_disc_find(boot_files[n], &lba, &size); n++) {
+    }
+    if (n > PORT_DISCS) {
+        port_log("disc: %s isn't Final Fantasy VIII (USA)\n", path);
+        return 0;
+    }
+    if (port_strlen(path) >= sizeof images[n]) {
+        port_fatal("%s: the path is too long", path);
+    }
+    port_copy(images[n], path, port_strlen(path) + 1);
+    port_log("disc %d: %s (%u-byte sectors)\n", n, path, raw_size);
+    return n;
+}
+
+int port_disc_insert(int number) {
+    if (number < 1 || number > PORT_DISCS || images[number][0] == '\0') {
+        port_log("disc %d: there is no image of it\n", number);
+        return 0;
+    }
+    if (number != inserted) {
+        if (!open_image(images[number])) {
+            port_fatal("can't read %s any more", images[number]);
+        }
+        inserted = number;
+        CD_nopen++;
+        plat_disc_inserted(images[number]);
+        psx_disc_changed();
+        port_log("disc %d is in the drive\n", number);
+    }
+    return 1;
+}
+
+int port_disc_number(void) {
+    return inserted;
+}
+
+const char *port_disc_boot_file(void) {
+    return boot_files[inserted];
 }
 
 static PortDiscLoad load; /* read_block runs once at a time, and the rest is on the game's thread */
@@ -240,13 +303,20 @@ static int same_name(const unsigned char *rec, const char *name, size_t n) {
     return 1;
 }
 
+static int has_file_system(void) {
+    unsigned char sector[PORT_SECTOR];
+    port_disc_read(16, sector, 1);
+    if (port_memcmp(sector + 1, "CD001", 5) != 0) {
+        port_log("disc: the image has no ISO 9660 volume descriptor\n");
+        return 0;
+    }
+    return 1;
+}
+
 int port_disc_find(const char *path, uint32_t *lba, uint32_t *size) {
     unsigned char sector[PORT_SECTOR];
     uint32_t dir, dir_size;
     port_disc_read(16, sector, 1);
-    if (port_memcmp(sector + 1, "CD001", 5) != 0) {
-        port_fatal("the disc image has no ISO 9660 volume descriptor");
-    }
     dir = le32(sector + 156 + 2);
     dir_size = le32(sector + 156 + 10);
     while (*path) {

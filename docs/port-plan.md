@@ -424,8 +424,19 @@ item.
    The battle works that out first, but the hit points only change when the effect calls `func_800BFE1C`,
    once for each target and hit. The port does the calls that a stopped effect has left
    (`port_effect_hits`), and ends a summon's boost first, since its damage waits for that.
+   Three effects (20, 303 and 315) also bring in the battle's next monster at their end, and the port does
+   that too. Without it the Fake President (battle 104) never became Gerogero and the battle couldn't end.
+   A battle on every stage but one, 162 in all, has been won on the host with random buttons and weakened
+   monsters, and goes back to the world map. Losses and escapes work too, tried on a few.
 2. **Speed on the 3DS.** Keep the world map, busy fields and battles well inside their frame time
    in Azahar, with the pictures unchanged. The emulator's times are only a guide until item 4.
+
+   So far: in Azahar everything measured keeps its frame time. The game's core is busy 14 to 21 of the world map's
+   33 ms, 2 to 20 of a field's 33 (17 fields, the cafeteria and a room with 2800 polygons among them) and 14
+   to 27 of a battle's 67 (six encounters, two of them fought). In these 25 scenes, two frames each, at most
+   0.6% of the pixels are more than one colour step from the software renderer's. A readback, which stops the
+   CPU and the GPU for each other on a console and costs next to nothing in Azahar, now happens in none of
+   them: the world map had 3.5 a frame, for the palettes it tints. What is left needs the numbers of item 4.
 3. **The last battle stages** that aren't split yet: 37, 92, 137 and 147.
 4. **A test on a New 3DS** (Ask). Only the owner can do this. Until then, keep
    `port/tools/hwrun.py` and its instructions in `port/README.md` ready, so that it takes a few
@@ -464,12 +475,23 @@ request for disc 1. These 327 are on neither disc, so discs 3 and 4 may have som
 
 **What disc 2 needs from the port.** No decompilation of its own: its code is disc 1's. The main
 program is the same byte for byte. In the field overlay, 741 instructions differ, all of them in an
-address: a larger table of rooms makes the overlay 4200 bytes longer and moves the data after it.
-That is the work for the port, since it relocates disc 1's layout and so can't run a disc 2 image as
-it is. The other overlays that differ keep their size. Battle and the intro have tables of file
-positions on the disc, which change. The world map, cards, the debug menu, seven of the menus and
-nine battle effects differ in at most five words each, which look like leftover bytes between
+address: larger tables of rooms and movies make the overlay 4200 bytes longer and move the data after them.
+The other overlays that differ keep their size. Battle and the intro have tables of file
+positions on the disc, which change. The world map, cards, the debug menu, seven of the menus, three battle
+stages and nine battle effects differ in at most five words each, which look like leftover bytes between
 strings and tables.
+
+So far: the port runs disc 2, with the program and the `psxrel.bin` made for disc 1 (`port/README.md`,
+"Several discs"). It finds the overlays through the disc's own tables and puts the field overlay's data back
+where disc 1 has it. When the game asks for another disc and the player has its image, the port changes it
+by itself. So the story goes on from disc 1 to disc 2: disc 1 ends in room 95 with the scripts' variable 256
+at 392 (`field=95` and `var256=392` in a fixture), offers to save, and jumps to room 648 on disc 2. Of the
+277 rooms that disc 1 doesn't have, 274 ran on the host for 300 or 400 vblanks, from a new game with random
+buttons. The other three can't start this way: 628 crashes the PS1 emulator too, 710 has a model table in
+the placeholder's old form, and 152 leads to room 818, which disc 2 doesn't have. Rooms 147, 186 and 200
+leave the same memory as on the PS1 at frame 100, but for what differs in a room of disc 1 too. The 3DS
+program does the same in Azahar. Discs 3 and 4 should run the same way, but nobody has tried: they aren't
+where the sessions can reach them.
 
 Later, once the game plays through (the owner's idea, 23 December 2026): **one data file made ahead
 of time**. A tool on the player's PC would turn their own four discs into a single file for the

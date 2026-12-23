@@ -23,6 +23,7 @@ typedef struct {
     int party1, party2;           /* the second and third character of the party, by id */
     int kit;                      /* what the party can do in a battle */
     int var256;                   /* the field scripts' variable 256 */
+    int disc;                     /* the disc of the game it is on, 1 to 4 */
     int movie;                    /* the movie to play where the game plays the opening */
 } PortScenario;
 

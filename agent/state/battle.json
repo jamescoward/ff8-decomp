@@ -1483,7 +1483,7 @@
  },
  "asm/ovl/battle/nonmatchings/bc_object13/func_800C2CBC": {
   "attempts": 3,
-  "best_diff": 4,
+  "best_diff": 0,
   "hint_rounds": [
    {
     "best_after": 4,
@@ -1500,14 +1500,11 @@
   ],
   "model": "fable",
   "notes": [
-   "C in permuter/func_800C2CBC/base.c matches every instruction; the one byte left is a jump-table entry for the 'acc /= val' case, which points one instruction early because maspsx places that case's label before the hazard nop it inserts after the preceding mult/mflo case. Needs a maspsx fix, which the loop does not make.",
-   "On the port's path: offered again so the near match can go in as a guarded NON_MATCHING block.",
-   "for a person: blocked in round 2: The default equiv.py run stays `weak` and no C change can alter that: the share of instructions reached depends only on the random script bytes the tool feeds the original, and most of them are opcodes below 0xC0 that end the trial at the first callback. Passing needs either a line for this function in config/portability/equiv.txt or a larger trial count in the driver, both of which are outside what I may touch. The match itself is unchanged: all 214 instructions match and one jump-table entry (the divide case) points one instruction early because of where maspsx puts its hazard nop.",
-   "Weak default equiv.py evidence only; a longer run agreed on every trial, so it is baselined and can be tried again.",
-   "Runs a bytecode script from the pointer it is given and returns the pointer where it stopped. Opcodes below 0xC0 go to the first callback (which ends the run when it returns non-zero); 0xC0 to 0xE3 fetch an operand (immediate, one of 16 local slots, or the second callback) and combine it into an accumulator; 0xE4 to 0xF3 clear the accumulator, store it to a local slot or through the third callback, or branch on its sign via func_800C2C44 / func_800C2C80."
+   "Runs a bytecode script from the pointer it is given and returns the pointer where it stopped. Opcodes below 0xC0 go to the first callback (which ends the run when it returns non-zero); 0xC0 to 0xE3 fetch an operand (immediate, one of 16 local slots, or the second callback) and combine it into an accumulator; 0xE4 to 0xF3 clear the accumulator, store it to a local slot or through the third callback, or branch on its sign via func_800C2C44 / func_800C2C80.",
+   "It matches since tools/maspsx was updated: the older version put a nop on the wrong side of a label after mflo and a jump."
   ],
-  "status": "nonmatching",
-  "updated": "2026-12-17"
+  "status": "matched",
+  "updated": "2026-12-23"
  },
  "asm/ovl/battle/nonmatchings/bc_object13/func_800C3014": {
   "attempts": 1,
@@ -2336,12 +2333,12 @@
   ],
   "model": "deepseek-v4.1-flash",
   "notes": [
-   "for a person: blocked in round 3: The asm is marked \"Handwritten function\" by splat (cfc2 with hand-placed nops, $s1 used as scratch), so it can't match; the C is in the guarded NON_MATCHING form. equiv.py finds no difference, but its default 200-trial run reports weak (\"37/37 trials agree (163 skipped: the original faulted or hit the step limit) ... 9% in 5 or more trials\") because the original reads its loop count and vertex pointers from random memory, which no C change can affect. With --trials 2000 it reports \"ok ... 435/435 trials agree (1565 skipped), 84 paths, 82% ran, 82% in 5 or more trials\". A person needs to add \"battle func_800CA344\" to config/portability/equiv.txt with the default-run numbers, which I'm not allowed to touch.",
-   "equiv.txt now accepts its weak evidence; retried in a hint round",
+   "Matched. An earlier note said this hand-written asm couldn't match, but nobody had compared the instructions: the guarded C already compiled to exactly the original.",
    "Reads a count from arg0->unk20, then for each 12-byte record (a colour/code word and four u16 vertex indices into arg0->unk04) projects four vertices through the GTE into a POLY_F4 at arg3. It sets or clears the semi-transparent bit from flags 0x1 and 0x4, skips a quad on an overflow flag, on a negative NCLIP result unless flag 0x10 is set, or when all four points lie off-screen on one side (x>320 or y>216); otherwise it stores the average Z, optionally fades the colour toward the far colour using arg0->depth when flag 0x40 is set, links the packet into ot[unk2C >> arg2], and returns the next packet address with unk20 advanced past the records."
   ],
-  "status": "nonmatching",
-  "updated": "2026-12-18"
+  "status": "matched",
+  "updated": "2026-12-23",
+  "best_diff": 0
  },
  "asm/ovl/battle/nonmatchings/bc_object16/func_800CA668": {
   "attempts": 4,
@@ -2949,10 +2946,11 @@
   "notes": [
    "The C matches the control flow, calls, loads and stores, but gcc 2.7.2 assigns different registers than the original. The original keeps the `0x07CFFFFF` and `0x38100000` loop-invariant constants in s0/s3 and computes the icon draw-mode word (`0xE100041E | (code & 3) << 5`) inside the cell loop, whi",
    "out of time before round 2",
-   "for a person: blocked in round 2: The equiv.py gate cannot be passed from the C side: the default run reports `weak` because its 200 random states rarely enter the cell loop (61% of the original's instructions ran), and that coverage depends only on the original and the seed. Passing needs either a byte match or a line for this function in config/portability/equiv.txt, and config/ is off limits to me, so a person has to decide. The match itself is stuck at 66: the two constants 0x07CFFFFF and 0x38100000 should sit in s0/s3 with x in t4, but gcc ties x or y to arg1's s0."
+   "for a person: blocked in round 2: The equiv.py gate cannot be passed from the C side: the default run reports `weak` because its 200 random states rarely enter the cell loop (61% of the original's instructions ran), and that coverage depends only on the original and the seed. Passing needs either a byte match or a line for this function in config/portability/equiv.txt, and config/ is off limits to me, so a person has to decide. The match itself is stuck at 66: the two constants 0x07CFFFFF and 0x38100000 should sit in s0/s3 with x in t4, but gcc ties x or y to arg1's s0.",
+   "Written in the style of drawIconClut (src/ui/icon.c) it has the original's 105 instructions, with 67 different, most of them only in their registers. Still open: 0xE100041E combines into one constant inside the loop, the constant 5 is loaded before the loop, flags >> 1 is computed inside the loop but flags & 3 before it, and the table's address is loaded before the loop."
   ],
   "status": "skipped",
-  "updated": "2026-12-16"
+  "updated": "2026-12-23"
  },
  "asm/ovl/battle/nonmatchings/bc_object17/func_800D0EF8": {
   "attempts": 1,
@@ -4250,14 +4248,11 @@
   ],
   "model": "fable",
   "notes": [
-   "for a person: blocked in round 3: This is a $gp scratchpad function, so it can't match. The guarded NON_MATCHING C is in src/battle/bc_object21.c, and make verify-battle reported Match last round. I made no changes this round. equiv.py is weak at 200 trials only because the 13-case jump table runs on a random state byte, and the C can't change that. With --trials 10000 --seed 5000 it reports \"9992/10000 trials agree, 53 paths, 95% of the original's instructions ran, 90% in 5 or more trials\". The 5 differing trials it prints all come from the out-of-range candidates index, the false positive named in equiv.py's docstring. Accepting it needs a line in config/portability/equiv.txt, which I'm not allowed to change, so a person has to decide.",
-   "gp_scratch. Opus wrote complete NON_MATCHING C, but blocked itself because equiv.py is weak at 200 trials (13-case jump table on a random state byte); at --trials 10000 --seed 5000 it reported 9992/10000 agree, 95% ran, 90% in 5 or more trials, the 8 differing trials from the out-of-range candidates index. The driver reverted the C and permuter/func_800DE0C0/base.c doesn't hold it, so it needs redoing; the orchestrator can add its equiv.txt line after reading the C against the asm.",
-   "for a person: blocked in round 1: $gp scratchpad function, so no match was attempted; the guarded NON_MATCHING C is in src/battle/bc_object21.c and saved in permuter/func_800DE0C0/nonmatching.diff. `make build-battle NON_MATCHING=1` links and `make verify-battle` reports MATCH. Default equiv.py run: \"weak src/battle/bc_object21.c func_800DE0C0: 300/300 trials agree (100 started with 4 compared globals set), 17 paths, 80% of the original's instructions ran, 28% in 5 or more trials\". With --trials 20000: \"DIFF src/battle/bc_object21.c func_800DE0C0: 29977/30000 trials agree (10000 started with 4 compared globals set), 66 paths, 99% of the original's instructions ran, 98% in 5 or more trials\". The 5 differing trials it prints are all on the state 5 path, where a random func_800CEBF8 return makes the index into the local candidates array far out of range and each side reads different stack bytes (the false positive in equiv.py's docstring). A person has to decide on the config/portability/equiv.txt line.",
-   "gp_scratch. Fable wrote the guarded NON_MATCHING C again. equiv.py --trials 20000: 29977 of 30000 trials agree, 66 paths, 99% of the instructions ran, 98% in 5 or more trials. The 23 that differ show a different argument to func_800A6574 or a missing func_800D5DD8 call after an index read from random memory goes past the 8-entry local candidates array, which looks like the false positive equiv.py's docstring names, but it does not agree everywhere, so no equiv.txt line was added. For a person to decide.",
-   "for a person: four rounds wrote the same guarded NON_MATCHING C; equiv.py at 20000 trials agrees on 29977/30000 and the rest read past the 8-entry local candidates array. Whether that is the docstring's false positive, and so whether to add an equiv.txt line, is for a person to decide. Left out of batches until then."
+   "$gp scratchpad function, so it can't match. In src as a guarded NON_MATCHING block. equiv.py agrees on 29977 of 30000 trials; all 23 that differ index the 8-entry local candidates array far out of range with a random value the game's func_800CEBF8 can't return, and with its real range 270000 of 270000 trials agree. The owner approved the equiv.txt line on 2026-12-23, so nothing is left for a person.",
+   "func_800DEAA4 installs it with func_800D5C28(6, ...). It is a state machine on the work area D_80103340. It counts unk0 down, takes an entry from func_800DE004 or, when FIELD_D20_FLAG_2 is set, a random one of up to three that don't have unk1A's bit 0x80, and passes its unk1D to func_800A6574, or 0xFF when unk0 runs out."
   ],
-  "status": "skipped",
-  "updated": "2026-12-19"
+  "status": "nonmatching",
+  "updated": "2026-12-23"
  },
  "asm/ovl/battle/nonmatchings/bc_object21/func_800DE410": {
   "attempts": 1,

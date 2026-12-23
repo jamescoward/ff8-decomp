@@ -174,7 +174,7 @@ void func_800151C4(SoundSeqTrack *track, u32 bit, s32 isSfx) {
         }
         track->unkA8 = base;
         if (track->unkA0 == 0 && track->unkA4 != 1) {
-            wave = track->unk18;
+            wave = PSX_NULLABLE(track->unk18);
             if (wave[0] == 0 && wave[1] == 0) {
                 wave += wave[2];
             }
@@ -194,7 +194,7 @@ void func_800151C4(SoundSeqTrack *track, u32 bit, s32 isSfx) {
         if (track->unkB4 == 0 && track->unkB8 != 1) {
             s32 vol;
 
-            wave = track->unk1C;
+            wave = PSX_NULLABLE(track->unk1C);
             if (wave[0] == 0 && wave[1] == 0) {
                 wave += wave[2];
             }
@@ -211,7 +211,7 @@ void func_800151C4(SoundSeqTrack *track, u32 bit, s32 isSfx) {
         track->panLfoTarget--;
         track->panLfo += track->unkCE;
         if (track->unkC6 != 1) {
-            wave = track->unk20;
+            wave = PSX_NULLABLE(track->unk20);
             if (wave[0] == 0 && wave[1] == 0) {
                 wave += wave[2];
             }
