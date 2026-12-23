@@ -36,7 +36,7 @@ Effects lane, track y, Opus only. This covers the whole run: the functions in ag
 - Copies: 812 functions copied word for word with tools/dedup/propagate.py, and the shared library files were linked into
   more effects: lib/func_801A0020 into 13, lib/common into 30, and the new lib/func_801A29E8 and
   lib/func_801A520C, made from effect_016's matches, into 27 each.
-- Asm functions in src/effect: 15487 before the run (with the last 11 Renzokuken overlays split), 13989 after.
+- Asm functions in src/effect: 15487 before the run (with the last 11 Renzokuken overlays split), 13988 after.
 - Review rejections: 2, both on func_801A6394 in effect_016: invented parameter names, then dead stores without a comment.
   Both were fixed and accepted.
 - Cost: workers $34.10, review $3.64, $37.74 in all; $1.18 per matched function.
