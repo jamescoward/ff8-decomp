@@ -2242,6 +2242,16 @@
   "status": "matched",
   "updated": "2026-12-23"
  },
+ "asm/ovl/effect_243/nonmatchings/effect_243/func_801ABAD0": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "While D_801CDE44 is 0, it reads the top bits of D_801CCF60->unk4A to choose a rectangle and a source pointer, passes both to func_800BB024 and moves the script pointer D_801CCF7C past the operands it used. The rectangle comes from the D_801CCF64->unk98 table (0x8000 and 0x4000) or from the script itself (0x2000), and the source is D_801CCF64->unkB4 or an offset into a D_801CC9F8 entry (0x4000). With none of those bits set it calls func_801ABDFC, and while D_801CDE44 is not 0 it only copies D_801CCF78->unkC8 into D_801CCF60->unk3E. No jal or .word reference to it was found in the effect_243 asm."
+  ],
+  "status": "matched",
+  "updated": "2026-12-23"
+ },
  "asm/ovl/effect_243/nonmatchings/effect_243/func_801ABC1C": {
   "attempts": 1,
   "best_diff": 0,
