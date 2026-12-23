@@ -12,6 +12,11 @@ lane owns a set of binaries (LANES below), and "next", "stuck" and "stats"
 with --lane only look at that lane's binaries. Without --lane they look at
 every binary, as before.
 
+--only limits "next", "stuck", "stats" and "person" further, to the binaries it names, so two
+runs can share a lane: --only effect_006,effect_228-250 is effect_006 and every overlay from
+effect_228 to effect_250. "copies" then counts only the copies in those binaries. Each of two
+runs whose sets don't overlap may be offered its own copy of the same function.
+
 Order follows the port: getting the native port running comes before
 everything else. Functions on the port's path come first, wherever they are:
 those seen running in the game (every file in agent/traces/ lists functions a
@@ -97,11 +102,12 @@ so a function nobody has retried can be told apart from one that resisted
 several targeted rounds.
 
 Usage:
-    python3 tools/agent/pick.py next [--lane L] [--count N] [--max-attempts N] [--key KEY] [--no-survey]
-    python3 tools/agent/pick.py stuck [--lane L] [--count N]
+    python3 tools/agent/pick.py next [--lane L] [--only SET] [--count N] [--max-attempts N]
+                                     [--key KEY] [--no-survey]
+    python3 tools/agent/pick.py stuck [--lane L] [--only SET] [--count N]
     python3 tools/agent/pick.py record KEY --status STATUS [--model M] [--hint]
                                        [--attempts N] [--best N] [--note TEXT]
-    python3 tools/agent/pick.py stats [--lane L]
+    python3 tools/agent/pick.py stats [--lane L] [--only SET]
     python3 tools/agent/pick.py lane BINARY
     python3 tools/agent/pick.py migrate
 
@@ -109,7 +115,7 @@ Usage:
 then) into agent/state/ and deletes it. Where both have an entry for a function, the one
 updated later wins.
     python3 tools/agent/pick.py suspects
-    python3 tools/agent/pick.py person [--lane L] [--record]
+    python3 tools/agent/pick.py person [--lane L] [--only SET] [--record]
 
 STATUS is one of: matched, nonmatching, stuck, skipped, in_progress.
 """
@@ -167,6 +173,31 @@ def lane_of(binary):
 
 def in_lane(binary, lane):
     return lane is None or lane_of(binary) == lane
+
+
+def only_set(spec):
+    """The binaries a --only value names: names and number ranges (effect_228-250), separated by
+    commas. A name or a range that no binary in config/ff8.yaml has is an error."""
+    with open(os.path.join(ROOT, "config", "ff8.yaml")) as f:
+        known = {"main" if n == "SLUS_008.92" else n for n in re.findall(r"^- name: (\S+)", f.read(), re.M)}
+    out = set()
+    for part in spec.split(","):
+        part = part.strip()
+        m = re.fullmatch(r"(\w*_)(\d+)-(\d+)", part)
+        if m:
+            low, high = int(m.group(2)), int(m.group(3))
+            found = {n for n in known if n.startswith(m.group(1)) and n[len(m.group(1)):].isdigit()
+                     and low <= int(n[len(m.group(1)):]) <= high}
+        else:
+            found = known & {part}
+        if not found:
+            raise argparse.ArgumentTypeError("no binary in config/ff8.yaml is '%s'" % part)
+        out |= found
+    return out
+
+
+def in_scope(binary, args):
+    return in_lane(binary, args.lane) and (args.only is None or binary in args.only)
 
 
 def binary_of(folder):
@@ -484,7 +515,7 @@ def on_port_path(item, status):
     return bool((item["traced_calls"] or needed) and status != "nonmatching")
 
 
-def dedup_groups():
+def dedup_groups(only=None):
     """Map "<asm folder>/<function>" to (group id, copies still asm, C copy, near copy).
 
     Uses build/dedup/groups.json from tools/dedup/fingerprint.py when it exists,
@@ -493,7 +524,7 @@ def dedup_groups():
     member that already has C, or None. The near copy is the same for a
     function with C in another group whose code differs from this one only in
     immediate values, or None. Without the file every function is offered as
-    before.
+    before. With only (a set of binaries), the copies still asm are counted in those.
     """
     out = {}
     if not os.path.exists(DEDUP):
@@ -509,7 +540,8 @@ def dedup_groups():
             near.setdefault(grp["near"], "%s:%s %s" % (done[0]["binary"], done[0]["addr"], done[0]["name"]))
     for grp in groups:
         members = grp["members"]
-        copies = sum(1 for m in members if m["state"] == "asm")
+        copies = sum(1 for m in members if m["state"] == "asm"
+                     and (only is None or m["binary"] in only))
         # A matched copy first: NON_MATCHING C is only a starting point.
         done = ([m for m in members if m["state"] == "c"]
                 or [m for m in members if m["state"] == "nonmatching"])
@@ -590,6 +622,8 @@ def cmd_next(args):
             continue
         if not args.key and not in_lane(item["binary"], args.lane):
             continue
+        if args.only is not None and item["binary"] not in args.only:
+            continue
         entry = state.get(item["key"], {})
         status = entry.get("status")
         if status in ("in_progress", "matched"):
@@ -620,7 +654,7 @@ def cmd_next(args):
     # One function per group of byte-identical copies. A function whose copy
     # already has C says so in "copy_of", and in "copy_note" why
     # tools/dedup/propagate.py couldn't just copy it.
-    groups = dedup_groups()
+    groups = dedup_groups(args.only)
     if groups:
         tried = propagated() or {}
         if not args.key:
@@ -686,7 +720,7 @@ def cmd_stuck(args):
     needed = port_needed()
     items = []
     for item in backlog():
-        if not in_lane(item["binary"], args.lane):
+        if not in_scope(item["binary"], args):
             continue
         entry = state.get(item["key"], {})
         if entry.get("status") != "stuck":
@@ -764,7 +798,7 @@ def cmd_person(args):
     state = load_state()
     found = []
     for item in backlog():
-        if not in_lane(item["binary"], args.lane):
+        if not in_scope(item["binary"], args):
             continue
         why = for_person(item)
         if not why:
@@ -782,8 +816,8 @@ def cmd_person(args):
 
 
 def cmd_stats(args):
-    state = {k: e for k, e in load_state().items() if in_lane(binary_of_key(k), args.lane)}
-    items = [i for i in backlog() if in_lane(i["binary"], args.lane)]
+    state = {k: e for k, e in load_state().items() if in_scope(binary_of_key(k), args)}
+    items = [i for i in backlog() if in_scope(i["binary"], args)]
     by_tier = Counter(tier_of(i["folder"]) for i in items)
     statuses = Counter(e.get("status") for e in state.values())
     print("backlog by tier (0 core ... 9 effects):", dict(sorted(by_tier.items())))
@@ -862,6 +896,9 @@ def main():
     ln = sub.add_parser("lane", help="print the lane a binary belongs to")
     ln.add_argument("binary")
     sub.add_parser("migrate")
+    for limited in (n, s, st, pe):
+        limited.add_argument("--only", type=only_set, metavar="SET",
+                             help="only these binaries, e.g. effect_006,effect_228-250")
     args = p.parse_args()
     {"next": cmd_next, "stuck": cmd_stuck, "record": cmd_record, "stats": cmd_stats,
      "suspects": cmd_suspects, "person": cmd_person, "lane": cmd_lane,

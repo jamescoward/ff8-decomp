@@ -115,6 +115,6 @@ u16 func_801F2370(void);
 void func_801F23D0(s32, s32, u8 *);
 
 s32 func_801F1200(void);
-void func_801F1210(s32 a0, s32 a1);
+void func_801F1210(void *a0, void *a1);
 
 #endif /* MENUMAIN2_H */

@@ -20,6 +20,8 @@ typedef struct {
     int battle;                   /* the encounter's id */
     int buffer;                   /* battle: the display buffer in use when the stage shows, 0 or 1 */
     int seed;                     /* what rand starts from */
+    int party1, party2;           /* the second and third character of the party, by id */
+    int var256;                   /* the field scripts' variable 256 */
     int movie;                    /* the movie to play where the game plays the opening */
 } PortScenario;
 

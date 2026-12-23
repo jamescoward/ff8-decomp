@@ -5,37 +5,42 @@
 
 // returns 1-A as a string value
 u8 func_800B00E8(s32 arg0) {
-    switch (arg0) {
-        case 0:
-            return getMenuString(0xB)[1];
+    s32 isDigit = arg0 >= 0 && arg0 < 10;
 
-        case 1:
-            return getMenuString(0xB)[2];
+    if (isDigit) {
+        switch (arg0) {
+            case 0:
+                return getMenuString(0xB)[1];
+
+            case 1:
+                return getMenuString(0xB)[2];
             
-        case 2:
-            return getMenuString(0xB)[3];
+            case 2:
+                return getMenuString(0xB)[3];
 
-        case 3:
-            return getMenuString(0xB)[4];
+            case 3:
+                return getMenuString(0xB)[4];
             
-        case 4:
-            return getMenuString(0xB)[5];
+            case 4:
+                return getMenuString(0xB)[5];
 
-        case 5:
-            return getMenuString(0xB)[6];
+            case 5:
+                return getMenuString(0xB)[6];
 
-        case 6:
-            return getMenuString(0xB)[7];
+            case 6:
+                return getMenuString(0xB)[7];
 
-        case 7:
-            return getMenuString(0xB)[8];
+            case 7:
+                return getMenuString(0xB)[8];
 
-        case 8:
-            return getMenuString(0xB)[9];
+            case 8:
+                return getMenuString(0xB)[9];
             
-        case 9:
-            return getMenuString(0xB)[10];
+            case 9:
+                return getMenuString(0xB)[10];
+        }
     }
+    return isDigit; // 0 when arg0 has no digit
 }
 
 

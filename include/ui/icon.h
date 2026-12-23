@@ -38,7 +38,7 @@ typedef struct {
  */
 typedef struct {
     /* 0x00 */ s32 iconCount;
-    /* 0x04 */ u32 descriptors[1]; /**< cellCount<<16 | byteOffsetToCells. */
+    /* 0x04 */ u32 descriptors[0]; /**< cellCount<<16 | byteOffsetToCells. */
 } IconTable;
 
 /**

@@ -48,12 +48,51 @@ int psyq_sprintf(char *dst, const char *fmt, ...) {
     return n;
 }
 
-/* psyz/system.h renames these to PSY-Z's psyz_open, psyz_read, ... */
-int psyq_open(const char *path, int flags) { return open(path, flags); }
-int psyq_close(int fd) { return close(fd); }
+/* psyz/system.h renames these to PSY-Z's psyz_open, psyz_read, ...
+ *
+ * Two things the BIOS does with a memory card's files and PSY-Z doesn't: a file is made with all of
+ * its blocks, whose number is in the top half of the flags, and a read or write of one opened with
+ * O_NOWAIT returns 0, since it has only been started. The game takes any other value as a failure.
+ * PSY-Z has done it by then, and raises the event the game waits for. */
+#define PSYQ_FCREAT 0x0200
+#define PSYQ_FASYNC 0x8000
+#define CARD_BLOCK_SIZE 0x2000
+#define MAX_ASYNC_FD 256
+
+static unsigned char fd_async[MAX_ASYNC_FD];
+
+int psyq_open(const char *path, int flags) {
+    int fd = open(path, flags);
+    int blocks = flags >> 16;
+    if (fd < 0 || path[0] != 'b' || path[1] != 'u') {
+        return fd;
+    }
+    if ((flags & PSYQ_FCREAT) && blocks > 0) {
+        char zero = 0;
+        lseek(fd, (unsigned int)(blocks * CARD_BLOCK_SIZE - 1), SEEK_SET);
+        write(fd, &zero, 1);
+        lseek(fd, 0, SEEK_SET);
+    }
+    if (fd < MAX_ASYNC_FD) {
+        fd_async[fd] = (flags & PSYQ_FASYNC) != 0;
+    }
+    return fd;
+}
+
+int psyq_close(int fd) {
+    if (fd >= 0 && fd < MAX_ASYNC_FD) {
+        fd_async[fd] = 0;
+    }
+    return close(fd);
+}
+
+static long card_result(int fd, long n) {
+    return n > 0 && fd >= 0 && fd < MAX_ASYNC_FD && fd_async[fd] ? 0 : n;
+}
+
 long psyq_lseek(int fd, long offset, int whence) { return (long)lseek(fd, (unsigned int)offset, whence); }
-long psyq_read(int fd, void *buf, long n) { return read(fd, buf, n); }
-long psyq_write(int fd, void *buf, long n) { return write(fd, buf, (int)n); }
+long psyq_read(int fd, void *buf, long n) { return card_result(fd, read(fd, buf, n)); }
+long psyq_write(int fd, void *buf, long n) { return card_result(fd, write(fd, buf, (int)n)); }
 
 static unsigned int rand_next;
 
