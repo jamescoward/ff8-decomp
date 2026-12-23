@@ -39,8 +39,6 @@ void func_800C550C(BattleEffectSlot *arg0, s32 arg1, s32 arg2);
 
 void func_800C5758(BattleEffectSlot *arg0, s32 arg1);
 
-void func_800C599C(u16 *arg0, s32 arg1);
-
 s32 func_800C5A34(BattleEffectSlot *arg0, s32 arg1, s32 arg2);
 
 s32 func_800C4A64(BattleEffectSlot *arg0, s32 arg1);
@@ -63,6 +61,8 @@ void func_800C66E4(void);
 
 // func_800B8BEC passes a zero and func_800B28C8 passes nothing, so the match needs this without a parameter list.
 void func_800C674C();
+
+void func_800C599C(u16 *arg0, s32 arg1);
 
 void func_800C675C(void);
 
@@ -89,7 +89,6 @@ func_800C6AA4_arg2 *func_800C6AA4(P_TAG *arg0, RECT *arg1, func_800C6AA4_arg2 *a
 
 /** @brief Look up a word from the @c D_800E662C array. */
 s32 *func_800C6B1C(s32 idx);
-
 void func_800C6B38(s32 arg0, s32 arg1, s32 arg2);
 
 void func_800C7134(s32 arg0, SVECTOR *arg1, VECTOR *arg2);
