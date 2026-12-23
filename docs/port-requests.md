@@ -247,12 +247,11 @@ else. Each site has a comment saying so:
 The last two are marked `PSX_NULLABLE`. On the PS1 the first three read whatever the register or
 stack slot held.
 
-`func_800C02D8` is a world function and a guarded NON_MATCHING block, unlike the rest. Its only
-caller, `func_800C0CA4`, passes 0x11, and the 0x11 pass calls it again only with 0x12, so the
-game never takes the unset path. Its C returns NULL there, as its comment says, and
-`config/portability/equiv.txt` acknowledges the leftover return (`undefined-return=s3`). If the
-value ever turns out to matter, task C8's RAM comparison is the place to see it, as it was for
-R22.
+`func_800C02D8`'s only caller, `func_800C0CA4`, passes 0x11, and the 0x11 pass calls it again only
+with 0x12, so the game never takes the unset path. It was a guarded NON_MATCHING block that returned
+NULL there until the owner accepted its matching C on 2026-12-23. That C returns the unset variable,
+as the original does. The owner allowed clang's unset-variable warning for this function only: the
+comment on the line it names is what lets it through (`host_warnings` in `tools/agent/pi_pilot.py`).
 
 Until then: the port builds them as they are. It should give the first three a defined value (0
 and NULL) under its own guard if a trace ever shows the unset path taken, and treat the small
