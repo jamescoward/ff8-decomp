@@ -7,5 +7,15 @@
   ],
   "status": "matched",
   "updated": "2026-12-23"
+ },
+ "asm/ovl/effect_093/nonmatchings/effect_093_D458/func_801AE36C": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "The function stores a pointer to a table of halfword pairs and a halfword argument in the entity, and zeroes three other halfwords. func_801AE494 in the same file steps through that table using those fields: the first halfword of each pair is a value it passes on to func_801AE384 together with the stored argument, and the second is a countdown before the next pair. Nothing in effect_093 calls this function; in effect_100, two functions call the one that stores to the same offsets, with a data table and 0."
+  ],
+  "status": "matched",
+  "updated": "2026-12-23"
  }
 }

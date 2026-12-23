@@ -59,13 +59,15 @@
   "updated": "2026-12-23"
  },
  "asm/ovl/effect_141/nonmatchings/effect_141_2BB0/func_801A37FC": {
-  "attempts": 1,
+  "attempts": 2,
   "best_diff": 0,
   "model": "opus",
   "notes": [
-   "for a person: blocked in round 2: The C is in src/ and matches (make verify-effect_141 reports MATCH on a rebuild, 0 compiler warnings from the file), but tools/portability/run.py still fails on one new arg_check finding: \"func_800C7134() gets 3 args, reads 4\". This is a false positive: func_800C7134 takes three parameters, and $a3 only holds its local coef, which the i == 0 pass always sets before any read; the checker doesn't follow that branch condition. A fourth argument would be wrong, and hiding the call from the checker would only dodge the check, so I changed nothing this round. The same callee is already baselined for bc_object14.c, bc_object15.c and effect_076.c. A person needs to approve adding this line to config/portability/arg_check.txt, which I may not edit: \"CALL effect func_800C7134 src/effect/effect_141_2BB0.c # false positive: coef lives in $a3 and the first loop pass sets it before any read\"."
+   "for a person: blocked in round 2: The C is in src/ and matches (make verify-effect_141 reports MATCH on a rebuild, 0 compiler warnings from the file), but tools/portability/run.py still fails on one new arg_check finding: \"func_800C7134() gets 3 args, reads 4\". This is a false positive: func_800C7134 takes three parameters, and $a3 only holds its local coef, which the i == 0 pass always sets before any read; the checker doesn't follow that branch condition. A fourth argument would be wrong, and hiding the call from the checker would only dodge the check, so I changed nothing this round. The same callee is already baselined for bc_object14.c, bc_object15.c and effect_076.c. A person needs to approve adding this line to config/portability/arg_check.txt, which I may not edit: \"CALL effect func_800C7134 src/effect/effect_141_2BB0.c # false positive: coef lives in $a3 and the first loop pass sets it before any read\".",
+   "matched, held up only by an arg_check finding whose baseline line is in now; the matching C is in permuter/func_801A37FC/base.c",
+   "Each call it stores two points in a 7-entry ring buffer: one read from joint 1 of the attachment on slot D_801D19AC, and one offset from it along that joint's direction. It fits a curve through the recent points on each side, samples 32 positions per curve, and draws the strip between them as pairs of gouraud quads that fade along the length. It also stores a point and a normalised direction from the second curve in D_801D33D4 and D_801D33E4. It is a task callback installed by func_801A4D1C; unless the battle state flags pause it, it advances its counter and returns 2 once the counter reaches D_801D27FC - 1."
   ],
-  "status": "skipped",
+  "status": "matched",
   "updated": "2026-12-23"
  },
  "asm/ovl/effect_141/nonmatchings/effect_141_2BB0/func_801A3ED0": {
