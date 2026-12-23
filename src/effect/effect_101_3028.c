@@ -12,6 +12,7 @@
 #include "effect.h"
 #include "effect/lib/fill.h"
 #include "effect/effect_101_3028.h"
+#include "psxsdk/inline_c.h"
 
 typedef struct {
     /** 0x000 */ func_800B2A84_Node node;

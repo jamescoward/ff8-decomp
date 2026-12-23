@@ -7,6 +7,7 @@
 #include "effect.h"
 #include "effect/lib/fill.h"
 #include "effect/effect_139_2FA0.h"
+#include "psxsdk/inline_c.h"
 
 typedef struct {
     /** 0x00 */ func_800B2A84_Node node;
@@ -30,9 +31,29 @@ INCLUDE_ASM("asm/ovl/effect_139/nonmatchings/effect_139_2FA0", func_801A2FA0);
 
 INCLUDE_ASM("asm/ovl/effect_139/nonmatchings/effect_139_2FA0", func_801A307C);
 
-INCLUDE_ASM("asm/ovl/effect_139/nonmatchings/effect_139_2FA0", func_801A3170);
+void func_801A3170(SVECTOR *arg0, SVECTOR *arg1) {
+    MATRIX m;
+    s32 index = arg0->pad;
+    EffectJoint *joints = D_801D1658->unk060.mesh->skeleton->joints;
 
-INCLUDE_ASM("asm/ovl/effect_139/nonmatchings/effect_139_2FA0", func_801A3244);
+    CompMatrix(&D_801D1658->mtx, &joints[index].mtx, &m);
+    gte_SetRotMatrix(&m);
+    gte_SetTransMatrix(&m);
+    gte_ldv0(arg0);
+    gte_rt();
+    gte_stsv(arg1);
+}
+
+void func_801A3244(BattleEffectSlot *arg0) {
+    s32 slot = arg0 - D_800EF2D0;
+    s32 i;
+
+    for (i = 0; i < D_801D1654->anims->unk010; i++) {
+        if (D_801D1654->anims->parts[i].half[0].unk0 == slot) {
+            func_800BFE1C(&D_801D1654->anims->parts[i]);
+        }
+    }
+}
 
 INCLUDE_ASM("asm/ovl/effect_139/nonmatchings/effect_139_2FA0", func_801A3314);
 

@@ -26,7 +26,16 @@ extern u8 D_801A798C[];
 
 s32 func_801A4084(func_801A4084_arg0 *arg0);
 
-INCLUDE_ASM("asm/ovl/effect_323/nonmatchings/effect_323_3134", func_801A3134);
+void func_801A3134(BattleEffectSlot *arg0) {
+    s32 slot = arg0 - D_800EF2D0;
+    s32 i;
+
+    for (i = 0; i < D_801A7918->anims->unk010; i++) {
+        if (D_801A7918->anims->parts[i].half[0].unk0 == slot) {
+            func_800BFE1C(&D_801A7918->anims->parts[i]);
+        }
+    }
+}
 
 INCLUDE_ASM("asm/ovl/effect_323/nonmatchings/effect_323_3134", func_801A3204);
 
