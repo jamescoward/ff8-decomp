@@ -59,6 +59,16 @@
   "status": "matched",
   "updated": "2026-12-23"
  },
+ "asm/ovl/effect_146/nonmatchings/effect_146/func_801A3BF0": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Each call, it draws the sprite animation D_801C5E58 for every entry of the 60-entry array D_801DCD2C whose unk0 is not negative, then, unless D_800EEC5C has bit 0x1 or 0x200 set, moves those entries on and frees each one after 16 steps. While its own unkC counter is 1 to 50 it also starts up to 3, then 2, then 1 new entries per call at random positions in a ring around arg0->unk10, and it returns 2 once the counter passes 69. func_801A4EA4 starts it as a task."
+  ],
+  "status": "matched",
+  "updated": "2026-12-23"
+ },
  "asm/ovl/effect_146/nonmatchings/effect_146/func_801A4258": {
   "attempts": 1,
   "best_diff": 0,
