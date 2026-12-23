@@ -1592,7 +1592,18 @@ void func_801A8230(void) {
 
 INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A8254);
 
-INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A8314);
+void func_801A8314(void) {
+    BattleEffectSlot *slot = D_801CCF6C->unk60[D_801CCF78->unk18.bytes[3]];
+    s32 value = D_801CCF7C[1];
+
+    if (D_801CCF60->unk4A >> 9 ? slot->unk026 < value : slot->unk026 > value) {
+        // The offset is in bytes.
+        value = D_801CCF7C[2];
+        D_801CCF7C = (s16 *)((u8 *)D_801CCF7C + value);
+    } else {
+        D_801CCF7C += 3;
+    }
+}
 
 void func_801A83B0(void) {
     BattleTint *tint = D_800EF738;
