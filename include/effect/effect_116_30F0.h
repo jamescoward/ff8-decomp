@@ -23,7 +23,11 @@ typedef struct D_801B3648_Unk3C9FC {
 typedef struct D_801B3648_Entry {
     /** 0x00 */ s16 unk0;
     /** 0x02 */ s16 unk2;
-    /** 0x04 */ u8 pad4[0x10];
+    /** 0x04 */ DVECTOR unk4;
+    /** 0x08 */ s16 unk8;
+    /** 0x0A */ u8 padA[0xC - 0xA];
+    /** 0x0C */ DVECTOR unkC;
+    /** 0x10 */ u8 pad10[0x14 - 0x10];
     /** 0x14 */ s16 unk14;
     /** 0x16 */ s16 unk16;
     /** 0x18 */ struct D_801B3648_Entry *unk18;
