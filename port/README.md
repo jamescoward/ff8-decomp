@@ -259,8 +259,10 @@ In Azahar 2127.1 the program boots to the title menu as the host does (`field_in
 then `menumain` and `menusav` once a button is pressed), on PSY-Z's citro3d renderer, and the
 d-pad moves the hand. The intro's music plays, with the SPU on core 2. How much of that core it takes
 hasn't been measured on a console yet, and Azahar's clock doesn't tell (it counts up to 1 ms of each
-4.2 ms tick with no voice playing). Azahar's HOME button needs the console's HOME Menu, so pausing
-hasn't been seen working yet.
+4.2 ms tick with no voice playing). Azahar's HOME button needs the console's HOME Menu, so HOME and
+sleep themselves have not been tried. What the program does for them has: a test build told PSY-Z's
+clock and NDSP to pause, held the game's thread for 5 seconds and told them to go on, three times in
+the opening movie, and its sound went on each time where it had stopped.
 
 ### Running it in the emulator
 
