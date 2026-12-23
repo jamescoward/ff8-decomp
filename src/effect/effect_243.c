@@ -68,7 +68,7 @@ void func_801A2CE8(void);
 void func_801A2F20(SVECTOR *arg0, SVECTOR *arg1, s32 arg2, s32 arg3);
 void func_801A45AC(s16 *arg0);
 static s32 func_801ABDFC(void);
-s32 func_801ABE88(s32 arg0);
+static s32 func_801ABE88(s32 arg0);
 void func_801A795C(s32 arg0, s32 arg1);
 static void func_801AA698(void);
 void func_801AA8F0(void);
@@ -2345,7 +2345,20 @@ static s32 func_801ABDFC(void) {
     return result;
 }
 
-INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801ABE88);
+static s32 func_801ABE88(s32 arg0) {
+    if (D_801CDE44 == 0) {
+        func_801A1AA8(D_801CCF7C[1]);
+        arg0 = func_801A18F0(D_801CCF5C->unkF0.rectPtr, D_801CCF5C->unkFC.halfPtr);
+        if (arg0 == 0) {
+            D_801CCF7C += 2;
+        } else {
+            D_801CCF60->unk3E = D_801CCF78->unkC8;
+        }
+    } else {
+        D_801CCF60->unk3E = D_801CCF78->unkC8;
+    }
+    return arg0;
+}
 
 void func_801ABF28(void) {
     D_801CD108_Struct *matrix = func_801A1324();
