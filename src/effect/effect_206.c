@@ -160,6 +160,7 @@ static void func_80190184(void);
 static void func_80190214(void);
 void func_80190234(void);
 static void func_80190500(void);
+static void func_80190608(void);
 static u8 *func_80190BA4(s32 arg0);
 s32 func_80190C0C(func_800B2A84_Node *arg0);
 static void func_80190ED0(void);
@@ -306,7 +307,66 @@ s32 func_80190600(void) {
     return 0;
 }
 
-INCLUDE_ASM("asm/ovl/effect_206/nonmatchings/effect_206", func_80190608);
+static void func_80190608(void) {
+    s32 flags; // the match needs one local for both the tested bit and the word read after it
+
+    flags = D_801C5B28->unk4C & D_801C5B28_STRUCT_UNK4C_FLAG_10;
+    if (flags) {
+        flags = D_801C5B28->unk40;
+        if (flags & D_801C5B28_STRUCT_UNK40_FLAG_8000) {
+            D_801C5C7C.vy += 32;
+        }
+        if (flags & D_801C5B28_STRUCT_UNK40_FLAG_2000) {
+            D_801C5C7C.vy -= 32;
+        }
+        if (flags & D_801C5B28_STRUCT_UNK40_FLAG_1000) {
+            D_801C5C7C.vx -= 32;
+        }
+        if (flags & D_801C5B28_STRUCT_UNK40_FLAG_4000) {
+            D_801C5C7C.vx += 32;
+        }
+        if (flags & D_801C5B28_STRUCT_UNK40_FLAG_4) {
+            D_801C5C7C.vz -= 32;
+        }
+        if (flags & D_801C5B28_STRUCT_UNK40_FLAG_8) {
+            D_801C5C7C.vz += 32;
+        }
+        if (flags & D_801C5B28_STRUCT_UNK40_FLAG_1) {
+            D_801C5C6C.vz -= 32;
+        }
+        if (flags & D_801C5B28_STRUCT_UNK40_FLAG_2) {
+            D_801C5C6C.vz += 32;
+        }
+    }
+    flags = D_801C5B28->unk4C & D_801C5B28_STRUCT_UNK4C_FLAG_40;
+    if (flags) {
+        flags = D_801C5B28->unk40;
+        if (flags & D_801C5B28_STRUCT_UNK40_FLAG_8000) {
+            D_801C5C6C.vx -= 256;
+        }
+        if (flags & D_801C5B28_STRUCT_UNK40_FLAG_2000) {
+            D_801C5C6C.vx += 256;
+        }
+        if (flags & D_801C5B28_STRUCT_UNK40_FLAG_1000) {
+            D_801C5C6C.vy -= 256;
+        }
+        if (flags & D_801C5B28_STRUCT_UNK40_FLAG_4000) {
+            D_801C5C6C.vy += 256;
+        }
+        if (flags & D_801C5B28_STRUCT_UNK40_FLAG_1) {
+            D_801C5C6C.vz -= 256;
+        }
+        if (flags & D_801C5B28_STRUCT_UNK40_FLAG_2) {
+            D_801C5C6C.vz += 256;
+        }
+        if (flags & D_801C5B28_STRUCT_UNK40_FLAG_4) {
+            D_801C5C6C.vz -= 16;
+        }
+        if (flags & D_801C5B28_STRUCT_UNK40_FLAG_8) {
+            D_801C5C6C.vz += 16;
+        }
+    }
+}
 
 s32 func_80190850(void) {
     return D_801C5B28->unk61 & D_801C5B28_STRUCT_UNK61_FLAG_1;
@@ -3998,7 +4058,45 @@ void func_801A38EC(void) {
     D_801A8D5C[D_801C5B3C->unk18.bytes[0]]();
 }
 
-INCLUDE_ASM("asm/ovl/effect_206/nonmatchings/effect_206", func_801A3AC0);
+void func_801A3AC0(void) {
+    s32 angle = D_801C5B40[1];
+    s32 x;
+    s32 y;
+    s32 z;
+    s32 i;
+    s32 value; // the match needs this local reused for the slot index and the flags
+    s32 temp; // the match needs this local reused for the running x sum and the divisor
+
+    y = 0;
+    x = 0;
+    for (i = 0, z = 0; i < D_801C5B30->unk40.parts.unk1; i++) {
+        BattleEffectSlot *slot;
+
+        value = D_801C5B30->unk48[i];
+        slot = D_801C5B30->unk60[value];
+        func_80192258(&slot->unk060, angle, 4096, &slot->mtx);
+        temp = x;
+        x = temp + D_801C5B20->unkF0.vec.vx;
+        y += D_801C5B20->unkF0.vec.vy;
+        z += D_801C5B20->unkF0.vec.vz;
+    }
+    value = D_801C5B24->unk4A >> 9;
+    temp = D_801C5B30->unk40.parts.unk1;
+    if (value & (D_801C5B24_STRUCT_UNK4A_FLAG_1000 >> 9)) {
+        x /= temp;
+        D_801C5B3C->unk50[3].word = x << 16;
+    }
+    if (value & (D_801C5B24_STRUCT_UNK4A_FLAG_2000 >> 9)) {
+        y /= temp;
+        D_801C5B3C->unk50[4].word = y << 16;
+    }
+    if (value & (D_801C5B24_STRUCT_UNK4A_FLAG_4000 >> 9)) {
+        z /= temp;
+        D_801C5B3C->unk50[5].word = z << 16;
+    }
+    D_801A8D5C[D_801C5B3C->unk18.bytes[0]]();
+    D_801C5B40 += 2;
+}
 
 void func_801A3CDC(void) {
     s32 value = D_801C5B40[1];
