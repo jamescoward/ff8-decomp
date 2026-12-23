@@ -176,7 +176,11 @@ static void func_801A8A10(EffectEntity *entity) {
 
 INCLUDE_ASM("asm/ovl/effect_046/nonmatchings/effect_046_78EC", func_801A8A38);
 
-INCLUDE_ASM("asm/ovl/effect_046/nonmatchings/effect_046_78EC", func_801A8A7C);
+static void func_801A8A7C(EffectEntity *entity) {
+    if (entity->unk060[2] != 0) {
+        entity->pc++;
+    }
+}
 
 static void func_801A8AA4(EffectEntity *entity) {
     entity->flags |= EFFECT_FLAG_STOP;
