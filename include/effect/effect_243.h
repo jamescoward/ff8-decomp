@@ -364,6 +364,7 @@ typedef union {
         /** 0x1C */ s32 unk1C;
     } words;
     /** 0x00 */ VECTOR vec;
+    /** 0x00 */ MATRIX mtx;
 } D_801CCF5C_Struct_Unk20;
 
 typedef union {
@@ -389,7 +390,10 @@ typedef struct {
     /** 0x14 */ u8 pad14[0xC];
     /** 0x20 */ D_801CCF5C_Struct_Unk20 unk20;
     /** 0x40 */ s32 unk40;
-    /** 0x44 */ D_801CCF5C_Struct_Unk44 *unk44;
+    /** 0x44 */ union {
+        D_801CCF5C_Struct_Unk44 *ptr;
+        s32 word;
+    } unk44;
     /** 0x48 */ s32 unk48;
     /** 0x4C */ s16 *unk4C;
     /** 0x50 */ u8 pad50[0x40];
