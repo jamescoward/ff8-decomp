@@ -138,8 +138,11 @@ and PSY-Z's SDL: `git -C port/psyz submodule update --init external/SDL`. Everyt
   with no fixture: NEW GAME, the infirmary, the class, Squall's desk, Selphie, the first save, Quistis at the
   front gate, the world map and a won battle. It takes five to ten minutes. Buttons at fixed vblanks can't do
   this, because movies and loading take a few vblanks more or less each time. So a route says what to do ("exit
-  163", "talk 40"), and the tool asks the program where the game is (`--remote`, `port/runtime/host/remote.c`) and
+  163", "talk 40"), and the tool asks the program where the game is (`--remote`, `port/runtime/remote.c`) and
   presses the buttons. A route `-` is read from standard input, to play on from there by hand.
+  `--azahar` plays the 3DS program in the emulator instead (`port/tools/setup_3ds.sh` installs it), at about a
+  third of the console's speed on four cores. The program connects to the tool because its data folder has a
+  `remote.txt` with the tool's address. That would work on a console too, but nobody has tried it.
 - `python3 port/tools/ram_compare.py --disc DISC.cue port/scenarios/field.txt` compares the
   program's `psx_ram` with a PS1's main RAM at the same frame of a fixture (task C8), which shows
   where the port behaves differently from the game. It needs the emulator (`bash

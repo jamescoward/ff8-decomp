@@ -16,6 +16,16 @@
   "status": "skipped",
   "updated": "2026-12-20"
  },
+ "asm/ovl/effect_246/nonmatchings/effect_246/func_801A16CC": {
+  "attempts": 1,
+  "best_diff": 8,
+  "model": "opus",
+  "notes": [
+   "for a person: blocked in round 1: The target keeps arg0 in the caller-saved register $a3 across `jal rand` and leaves the delay slot as a nop, while gcc 2.7.2 must assume the call destroys $a3, so it saves arg0 in $s0 (an extra save and restore), fills the delay slot and puts the product in $v1. I ran the earlier base.c and three new forms (a single expression, an unsigned argument with separate locals, and a four-parameter version that copies arg0 into arg3), and all four gave the same 8 differences; I stopped there, short of the 30-run budget. The effect_243, effect_244 and effect_245 copies are recorded with the same 8 differences. It looks handwritten, though that is an inference: the real `rand` stub only sets $t1 and $t2 before jumping to the BIOS, and func_801A1674 just before it uses the same $a3-across-rand pattern. I know of no way to match it except inline asm or register pinning, which the rules forbid. A person has to decide whether to allow an exception, or to accept the guarded NON_MATCHING form for this function and its copies (port_needed is 1). permuter/func_801A16CC/base.c holds complete C that I believe behaves the same from reading the asm; I did not run equiv.py on it. For src/ it would need its typedefs and rand declaration dropped, since the file already includes common.h and psxsdk/libc.h."
+  ],
+  "status": "skipped",
+  "updated": "2026-12-23"
+ },
  "asm/ovl/effect_246/nonmatchings/effect_246/func_801A17B8": {
   "attempts": 2,
   "model": "opus",

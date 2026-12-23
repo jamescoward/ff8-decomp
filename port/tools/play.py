@@ -3,10 +3,11 @@
 """Play the game on the host program from a route: a list of things to do, each a line.
 
     play.py --disc DISC [--out DIR] [--card DIR] [--real-time] [--program FILE] [--psxrel FILE] ROUTE...
+    play.py --disc DISC [--out DIR] [--card DIR] --azahar ROUTE...
 
 A route that is "-" is read from standard input, and goes on after a line that fails. Movies and loading take a few vblanks more or less in each
 run, so buttons at fixed vblanks soon miss. A route says what to do instead, and this program reads where the
-game is from its memory (port/runtime/host/remote.c) and presses the buttons for it. The lines:
+game is from its memory (port/runtime/remote.c) and presses the buttons for it. The lines:
 
     wait N              let N vblanks pass
     hold BUTTONS N      hold them for N vblanks: up down left right cross circle square triangle start select
@@ -27,7 +28,9 @@ game is from its memory (port/runtime/host/remote.c) and presses the buttons for
 
 The program's log goes to DIR/log, and its memory cards are DIR/bu00 and DIR/bu10. --card copies DIR's saves
 into the first card before the start. Everything in --out comes from the game: keep it in build/. The game runs
-as fast as it can without --real-time. Exits with 1 when a line fails or the program stops.
+as fast as it can without --real-time. --azahar plays the 3DS program instead, in the emulator
+(port/tools/azahar.py): there everything is in DIR/user, and DIR/game.log is the program's log at the end.
+Exits with 1 when a line fails or the program stops.
 """
 import argparse
 import heapq
@@ -35,6 +38,8 @@ import math
 import os
 import re
 import shutil
+import signal
+import socket
 import struct
 import subprocess
 import sys
@@ -81,6 +86,13 @@ class Game:
         self.vblank = 0
         self.turn = {}  # for each field, the angle between the pad's directions and the field's axes
         os.makedirs(self.out, exist_ok=True)
+        if args.azahar:
+            self.start_azahar(args)
+        else:
+            self.start_host(args)
+        self.answer()
+
+    def start_host(self, args):
         for card in ("bu00", "bu10"):
             shutil.rmtree(os.path.join(self.out, card), ignore_errors=True)
         if args.card:
@@ -94,21 +106,53 @@ class Game:
                                             stderr=subprocess.STDOUT, pass_fds=(orders, answers))
         os.close(orders)
         os.close(answers)
-        self.orders = os.fdopen(self.orders, "w")
-        self.answers = os.fdopen(self.answers)
-        self.answer()
+        self.orders, self.answers = os.fdopen(self.orders, "wb"), os.fdopen(self.answers, "rb")
+
+        def end():
+            self.program.kill()
+            self.program.wait()
+
+        self.end = end
+
+    def start_azahar(self, args):
+        """The 3DS program connects to this one, which its remote.txt names."""
+        import azahar
+        server = socket.create_server(("127.0.0.1", 0))
+        server.settimeout(120)
+        options = argparse.Namespace(
+            disc=[os.path.abspath(args.disc)], program=os.path.join(ROOT, "build", "port", "3ds", "ff8.3dsx"),
+            out=self.out, data=[], scenario=None, replay=None, frames=0, renderer="vulkan", azahar=azahar.AZAHAR)
+        user = os.path.join(self.out, "user")
+        folder = azahar.make_sd_card(options, user)
+        with open(os.path.join(folder, "remote.txt"), "w") as f:
+            f.write("127.0.0.1:%d\n" % server.getsockname()[1])
+        if args.card:
+            shutil.copytree(args.card, os.path.join(folder, "bu00"))
+        processes, _ = azahar.start_emulator(options)
+        self.program = processes[0]
+        self.end = lambda: azahar.stop_emulator(processes, options, user, folder)
+        try:
+            link, _ = server.accept()
+        except (socket.timeout, SystemExit):
+            self.end()
+            sys.exit("the 3DS program didn't connect: see %s/game.log" % self.out)
+        link.setsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY, 1)
+        self.orders, self.answers = link.makefile("wb"), link.makefile("rb")
 
     def answer(self):
-        line = self.answers.readline()
+        try:
+            line = self.answers.readline().decode()
+        except ConnectionError:
+            line = ""
         if not line:
             raise Stop("the program stopped at about vblank %d: see %s/log" % (self.vblank, self.out))
         return line.strip()
 
     def order(self, text):
         try:
-            self.orders.write(text + "\n")
+            self.orders.write(text.encode() + b"\n")
             self.orders.flush()
-        except BrokenPipeError:
+        except ConnectionError:
             raise Stop("the program stopped at about vblank %d: see %s/log" % (self.vblank, self.out))
 
     def run(self, vblanks):
@@ -127,8 +171,11 @@ class Game:
         return self.read(self.at[name], fmt)[0]
 
     def frame(self, name):
-        self.order("frame %s" % os.path.join(self.out, name + ".ppm"))
-        self.answer()
+        self.order("frame")
+        width, height = map(int, self.answer().split()[1:])
+        pixels = self.answers.read(width * height * 3)
+        with open(os.path.join(self.out, name + ".ppm"), "wb") as f:
+            f.write(b"P6\n%d %d\n255\n" % (width, height) + pixels)
 
     def field(self):
         return self.value("g_curFieldId", "H")
@@ -347,10 +394,13 @@ def main():
     ap.add_argument("--out", default="build/port/play")
     ap.add_argument("--card")
     ap.add_argument("--real-time", action="store_true")
+    ap.add_argument("--azahar", action="store_true")
     ap.add_argument("--program", default="build/port/host/ff8")
     ap.add_argument("--psxrel", default="build/port/psxrel.bin")
     ap.add_argument("route", nargs="+")
     args = ap.parse_args()
+    # A run ended from outside (timeout) stops the program too.
+    signal.signal(signal.SIGTERM, lambda *_: sys.exit(1))
     game = Game(args)
     try:
         for route in args.route:
@@ -368,8 +418,7 @@ def main():
                             sys.exit(1)
         print("play: reached the end at vblank %d" % game.vblank)
     finally:
-        game.program.kill()
-        game.program.wait()
+        game.end()
 
 
 if __name__ == "__main__":

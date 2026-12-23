@@ -11,6 +11,21 @@
 #include "effect.h"
 #include "effect/gte_func_801ABBD8.h"
 #include "psxsdk/libcd.h"
+#include "battle/bc_object14.h"
+
+extern SVECTOR D_801B45DC;
+
+typedef struct {
+    /** 0x00 */ u32 tag;
+    /** 0x04 */ u32 code;
+    /** 0x08 */ s16 x0;
+    /** 0x0A */ s16 y0;
+    /** 0x0C */ u8 u0;
+    /** 0x0D */ u8 v0;
+    /** 0x0E */ u16 clut;
+    /** 0x10 */ s16 w;
+    /** 0x12 */ s16 h;
+} func_801A7974_sprite;
 
 typedef struct {
     /** 0x00 */ func_800B2A84_Node node;
@@ -39,6 +54,12 @@ typedef struct {
     /** 0x1E */ s16 unk1E;
     /** 0x20 */ s16 unk20;
 } D_801B45C4_Node;
+
+s32 func_801AB3F4(D_801B45C4_Node *arg0);
+
+s32 func_801A7BC8(D_801B45C4_Node *arg0);
+
+static s32 func_801A7974(D_801B45C4_Node *arg0);
 
 #define GRIEVER_DETACH_ORDER_RANGE 320
 #define GRIEVER_DETACH_HEIGHT -6000
@@ -214,11 +235,69 @@ INCLUDE_ASM("asm/ovl/effect_066/nonmatchings/effect_066", func_801A7568);
 
 INCLUDE_ASM("asm/ovl/effect_066/nonmatchings/effect_066", func_801A78D4);
 
-INCLUDE_ASM("asm/ovl/effect_066/nonmatchings/effect_066", func_801A7974);
+static s32 func_801A7974(D_801B45C4_Node *arg0) {
+    DR_MOVE *move;
+    DR_TPAGE *prim;
+    func_801A7974_sprite *sprite;
+    s32 i;
+    s32 j;
+
+    move = (DR_MOVE *)D_800FA5F0;
+    SetDrawMove(move, &D_800FA5C0[D_800E3F78].disp, 576, 256);
+    AddPrim(D_800FA5E8->ot, move);
+    move++;
+    D_800FA5F0 = (s32)move;
+    if (arg0->unkC > 0) {
+        prim = (DR_TPAGE *)move;
+        prim->tag = 0x01000000;
+        prim->code[0] = _get_mode(0, 1, 0x20);
+        addPrim(D_800FA5E8->ot, prim);
+        sprite = (func_801A7974_sprite *)(prim + 1);
+        for (i = 0; i < 10; i++) {
+            for (j = 0; j < 7; j++) {
+                sprite->tag = 0x04000000;
+                sprite->code = 0x66808080;
+                sprite->x0 = i * 32;
+                sprite->y0 = j * 32;
+                if (i & 1) {
+                    sprite->u0 = 32;
+                } else {
+                    sprite->u0 = 0;
+                }
+                sprite->v0 = j * 32;
+                sprite->w = sprite->h = 32;
+                addPrim(D_800FA5E8->ot, sprite);
+                sprite++;
+            }
+            j = i / 2 + 0x119;
+            prim = (DR_TPAGE *)sprite;
+            prim->tag = 0x01000000;
+            prim->code[0] = _get_mode(0, 1, j);
+            addPrim(D_800FA5E8->ot, prim);
+            sprite = (func_801A7974_sprite *)(prim + 1);
+        }
+        D_800FA5F0 = (s32)sprite;
+    }
+    if (!(D_800EEC5C & (BATTLE_STATE_UNK001 | BATTLE_STATE_UNK200))) {
+        arg0->unkC++;
+        return (arg0->unkC >= arg0->unkE) * 2;
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/ovl/effect_066/nonmatchings/effect_066", func_801A7BC8);
 
-INCLUDE_ASM("asm/ovl/effect_066/nonmatchings/effect_066", func_801A7E04);
+void func_801A7E04(s32 arg0, s16 arg1) {
+    D_801B45C4_Node *task;
+
+    if (arg0 != 0) {
+        task = func_800B2A84(&D_801B45C4, func_801A7BC8);
+    } else {
+        task = func_800B2A84(&D_801B45C4, func_801A7974);
+    }
+    task->unkC = 0;
+    task->unkE = arg1;
+}
 
 INCLUDE_ASM("asm/ovl/effect_066/nonmatchings/effect_066", func_801A7E60);
 
@@ -262,7 +341,14 @@ INCLUDE_ASM("asm/ovl/effect_066/nonmatchings/effect_066", func_801AB38C);
 
 INCLUDE_ASM("asm/ovl/effect_066/nonmatchings/effect_066", func_801AB3F4);
 
-INCLUDE_ASM("asm/ovl/effect_066/nonmatchings/effect_066", func_801AB540);
+void func_801AB540(void) {
+    D_801B45C4_Node *task;
+
+    task = func_800B2A84(&D_801B45C4, func_801AB3F4);
+    task->unkC = 0;
+    task->unk10 = D_801B45DC;
+    task->unk1C = task->unk1E = 0x1D5;
+}
 
 INCLUDE_ASM("asm/ovl/effect_066/nonmatchings/effect_066", func_801AB5A0);
 

@@ -17,22 +17,45 @@
 #include "effect/effect_204.h"
 #include "cd.h"
 #include "snd_init.h"
+#include "battle/bc_object17.h"
+#include "battle/bc_object2.h"
 
 #define D_801B4980_VALUE_7654 0x7654
 #define D_801B498C_FLAG_80 0x80
+#define D_801B498C_VALUE_FF 0xFF
 #define D_801B4A0C_VALUE_FF 0xFF
 #define D_801B4A0C_FLAG_80 0x80
+#define FUNC_801911DC_VALUE_FFF0 0xFFF0
+#define FUNC_801911DC_FLAG_4000 0x4000
+#define FUNC_801911DC_MASK_3FFF 0x3FFF
+#define FUNC_801911DC_MASK_3 0x3
+#define FUNC_80191440_COUNT 6
 #define FUNC_801918F0_COUNT 12
+#define FUNC_80191C64_FLAG_8000 0x8000
+#define FUNC_8019247C_MAX 10000
+#define FUNC_80193540_COUNT 6
 #define FUNC_80198A28_SIZE 20
 #define FUNC_80199D20_COUNT 4
+#define FUNC_80199DE4_COUNT 4
 #define FUNC_8019A380_COUNT 3
 #define FUNC_8019A4D0_SIZE 16
+#define FUNC_8019B058_VALUE_8 8
+#define FUNC_8019B180_COUNT 3
 #define FUNC_8019B5E8_FLAG_8000 0x8000
 #define FUNC_8019B5E8_MASK_7FFF 0x7FFF
+#define FUNC_8019B68C_FLAG_20 0x20
+#define FUNC_8019B68C_FLAG_80 0x80
+#define FUNC_8019B68C_MASK_1F 0x1F
+#define FUNC_8019B68C_MASK_7F 0x7F
+#define FUNC_8019B68C_MASK_7FFF 0x7FFF
+#define FUNC_8019B68C_VALUE_363 363
+#define FUNC_8019B68C_VALUE_FF 0xFF
 #define FUNC_8019C130_MASK_3FFF 0x3FFF
+#define FUNC_8019D250_VALUE_61 0x61
 #define FUNC_8019D34C_OUTER_COUNT 2
 #define FUNC_8019D34C_INNER_COUNT 3
 #define FUNC_8019DEBC_COUNT 4
+#define FUNC_8019E494_VALUE_3 3
 #define FUNC_8019F20C_COUNT 128
 
 typedef struct {
@@ -41,16 +64,24 @@ typedef struct {
     /** 0x150 */ u8 pad150[0x30];
 } func_80190184_scratch;
 
-typedef union {
-    /** 0x00 */ MATRIX mtx;
-    /** 0x00 */ s32 words[5];
-} func_80198C58_view_UnkE0;
-
+/**
+ * func_80191440, func_80192F20, func_801988B4, func_80198AE8 and func_80198C58 lay the end of
+ * D_801B4960_Struct out differently: their matrix at 0xE0 overlaps both unkD0 and unkF0, and at 0xC0 the matrix
+ * of the first and the scale vector of the last two overlap unkD0, so no field of the shared struct can hold them.
+ */
 typedef struct {
     /** 0x00 */ u8 pad0[0xC0];
-    /** 0xC0 */ D_801B4960_Struct_Unk20 unkC0;
-    /** 0xE0 */ func_80198C58_view_UnkE0 unkE0;
+    /** 0xC0 */ D_801B4960_Struct_Unk20 unkC0[2];
 } func_80198C58_view;
+
+/**
+ * func_8019247C keeps three vectors in a row from 0xD0, the last one in unkF0. The first two cover the memory
+ * where D_801B4960_Struct has the matrix unkD0.
+ */
+typedef struct {
+    /** 0x00 */ u8 pad0[0xD0];
+    /** 0xD0 */ VECTOR unkD0[3];
+} func_8019247C_view;
 
 typedef union {
     struct {
@@ -63,10 +94,61 @@ typedef union {
     } matrix;
 } func_80192E54_view;
 
+// func_80193540 copies six words in a row from 0xB0, where D_801B497C_Struct has both unkB0 and unkB8.
+typedef struct {
+    /** 0x00 */ u8 pad0[0xB0];
+    /** 0xB0 */ s32 unkB0[FUNC_80193540_COUNT];
+} func_80193540_entry;
+
+// func_80193540 keeps six words in a row from 0x30, where D_801B4960_Struct has the end of unk20, unk40 and unk44.
+typedef struct {
+    /** 0x00 */ u8 pad0[0x30];
+    /** 0x30 */ s32 unk30[FUNC_80193540_COUNT];
+} func_80193540_scratch;
+
+// The match needs one local for both the word copied to and the matrix built there afterwards.
+typedef union {
+    s32 *words;
+    MATRIX *mtx;
+} func_80191440_matrix;
+
+// The match needs one local for both the index passed in and the pointer returned.
+typedef union {
+    s32 word;
+    u8 *ptr;
+} func_80190B44_result;
+
 typedef union {
     D_801B497C_Struct *ptr;
     s32 word;
 } func_8019FBF0_saved;
+
+// The match needs one local for both the list index and the saved D_801B497C; with two, gcc merges the saved
+// pointer with the local it is copied from.
+typedef union {
+    D_801B497C_Struct *ptr;
+    s32 word;
+} func_8019E098_saved;
+
+// The match needs one local for both the copy's destination and the old value of the counter; with two, the
+// copy's pointers swap registers.
+typedef union {
+    s32 *words;
+    s32 word;
+} func_8019E098_dst;
+
+// The match needs one local for both the picked entry and the first byte of each of its parts.
+typedef union {
+    EffectAnim *anim;
+    s32 word;
+} func_801A106C_result;
+
+// The match needs one local for the saved D_801B4980, the script's byte offset and the fill value; with separate
+// ones, the registers differ.
+typedef union {
+    s16 *ptr;
+    s32 word;
+} func_801A0E64_value;
 
 static void func_8019008C(EffectAnimSet *arg0);
 static void func_801900DC(void);
@@ -75,15 +157,17 @@ static void func_80190120(void);
 static void func_80190184(void);
 static void func_80190214(void);
 void func_80190234(void);
-u8 *func_80190B44(s32 arg0);
+static void func_80190500(void);
+static u8 *func_80190B44(s32 arg0);
 static void func_80190E70(void);
 static void func_80190F3C(void);
-void func_80191938(u16 *arg0, s32 arg1, s32 arg2);
+static void func_80191938(u16 *arg0, s32 arg1, s32 arg2);
 void func_801917B8(s16 arg0);
 static void func_801919C4(u16 *arg0, s32 arg1);
 static void func_801919E4(s32 arg0);
-void func_80191AA8(s32 arg0);
+static void func_80191AA8(s32 arg0);
 void func_80191BC4(s32 arg0);
+static void func_80191C64(s32 arg0, s32 arg1, s32 arg2);
 static void func_801915C0(MATRIX *arg0, MATRIX *arg1);
 static void *func_80191604(s32 arg0);
 static void func_80191638(void);
@@ -94,6 +178,7 @@ static s32 func_80192194(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 RECT *func_801918C4(void);
 static s32 func_801918F0(RECT *arg0, u16 *arg1);
 void func_80190FB4(s32 arg0);
+void func_80191030(s32 arg0);
 void func_8019114C(s32 arg0);
 D_801B497C_Struct *func_801911DC(s32 arg0);
 D_801B4B0C_Struct *func_80191324(void);
@@ -105,6 +190,7 @@ static s32 *func_801916FC(s32 arg0);
 D_801B497C_Struct_UnkD0 *func_80191768(s32 arg0);
 MATRIX *func_801921F8(struct EffectAttachment *arg0, s32 arg1, s32 arg2, MATRIX *arg3);
 s32 func_8019247C(VECTOR *arg0, MATRIX *arg1);
+static s32 func_801926E8(SVECTOR *arg0, SVECTOR *arg1, MATRIX *arg2);
 static void func_8019299C(void);
 static void func_80192A48(void);
 static void func_80192CE8(void);
@@ -112,6 +198,7 @@ void func_80192F20(SVECTOR *arg0, SVECTOR *arg1, s32 arg2, s32 arg3);
 void func_80197424(s16 *arg0);
 void func_801988B4(u32 arg0);
 void func_80198EEC(void);
+static void func_8019B854(s32 arg0);
 static s32 func_8019F5A4(void);
 static s32 func_8019F630(s32 arg0);
 void func_8019B104(s32 arg0, s32 arg1);
@@ -122,9 +209,11 @@ void func_8019E5A4(void);
 void func_801A05F0(void);
 void func_801A083C(void);
 void func_801A0C0C(void);
-void func_801A106C(void);
+static void func_801A106C(void);
 static void func_801A104C(void);
-void func_801A139C(void);
+static void func_801A139C(void);
+static void func_801A0E38(void);
+static void func_801A172C(void);
 
 INCLUDE_ASM("asm/ovl/effect_204/nonmatchings/effect_204", func_80190000);
 
@@ -178,7 +267,20 @@ static void func_80190214(void) {
 
 INCLUDE_ASM("asm/ovl/effect_204/nonmatchings/effect_204", func_80190234);
 
-INCLUDE_ASM("asm/ovl/effect_204/nonmatchings/effect_204", func_80190500);
+static void func_80190500(void) {
+    if (D_801B4968->unk0 & D_801B4968_STRUCT_UNK0_FLAG_8000) {
+        SetGeomOffset(160, 112);
+        SetGeomScreen(D_801B4968->unk2);
+        SetGraphDebug(0);
+        SetDefDrawEnv(&D_801B564C[0], 0, 0, 320, 224);
+        SetDefDrawEnv(&D_801B564C[1], 320, 0, 320, 224);
+        SetDefDispEnv(&D_801B570C[0], 320, 0, 320, 224);
+        SetDefDispEnv(&D_801B570C[1], 0, 0, 320, 224);
+        D_801B564C[0].isbg = D_801B564C[1].isbg = 1;
+        D_801B570C[0].screen.y = D_801B570C[1].screen.y = 8;
+        D_801B570C[0].screen.h = D_801B570C[1].screen.h = 224;
+    }
+}
 
 s32 func_80190600(void) {
     return 0;
@@ -266,7 +368,26 @@ void func_80190AD8(void) {
     D_801B4980++;
 }
 
-INCLUDE_ASM("asm/ovl/effect_204/nonmatchings/effect_204", func_80190B44);
+static u8 *func_80190B44(s32 arg0) {
+    func_80190B44_result result;
+    u8 *ptr; // The match needs one pointer for all three steps, which is why it is cast.
+    s32 *table;
+    s32 value; // The match needs this reused for the index and the table entry.
+
+    result.word = arg0;
+    ptr = &D_801B4968->unkB0[result.word];
+    value = *ptr;
+    if (value != D_801B4968_STRUCT_UNKB0_VALUE_FF) {
+        ptr = (u8 *)D_801B43FC[value];
+        table = (s32 *)(ptr + ((D_801B43FC_Struct *)ptr)->unk18);
+        ptr = (u8 *)&table[result.word];
+        value = *(s32 *)ptr;
+        result.ptr = GET_OFFSET(u8, table, value);
+    } else {
+        result.ptr = D_801B4968->unkB8;
+    }
+    return result.ptr;
+}
 
 INCLUDE_ASM("asm/ovl/effect_204/nonmatchings/effect_204", func_80190BAC);
 
@@ -309,7 +430,6 @@ void func_80190EF4(void) {
 static void func_80190F3C(void) {
     s32 *ptr = D_801A1BEC;
     s32 i;
-
 
     for (i = 0; i < D_801A1BEC_COUNT; i++) {
         *ptr++ = 0;
@@ -429,13 +549,117 @@ loop:
     goto loop;
 }
 
-INCLUDE_ASM("asm/ovl/effect_204/nonmatchings/effect_204", func_801911DC);
+D_801B497C_Struct *func_801911DC(s32 arg0) {
+    D_801B497C_Struct *entry;
+    s8 *list;
+    s32 i;
+    s32 value;
+    s32 index;
+    s32 parent;
+
+    value = arg0 & 0xFFFF;
+    if (value >= FUNC_801911DC_VALUE_FFF0) {
+        value = ~value & FUNC_801911DC_MASK_3;
+        if (value == 0) {
+            value = D_801B497C->unk14;
+        } else if (value == 1) {
+            value = D_801B497C->unk16;
+        } else {
+            // The match needs the list read as signed bytes, here and below.
+            list = (s8 *)D_801B498C;
+            i = 0;
+            parent = D_801B497C->unk16;
+            // Both loops use goto because gcc loads -1 only once, before the loop, in a while (1) loop.
+        search:
+            index = list[i];
+            if (index == -1) {
+                goto missing;
+            }
+            // The match needs the byte offset added first; indexing unk90 swaps the operands.
+            entry = GET_OFFSET(D_801B497C_Struct, D_801B4968->unk90, (index & 0x7F) * sizeof(D_801B497C_Struct));
+            i++;
+            if (entry->unk12 != parent) {
+                goto search;
+            }
+            if (value == 2) {
+                value = entry->unk14;
+            } else {
+                value = entry->unk16;
+            }
+        }
+    } else if (arg0 & FUNC_801911DC_FLAG_4000) {
+        value = arg0 & FUNC_801911DC_MASK_3FFF;
+        value += D_801B497C->unk18.bytes[3];
+    }
+    list = (s8 *)D_801B498C;
+    i = 0;
+find:
+    index = list[i];
+    if (index == -1) {
+        goto missing;
+    }
+    entry = GET_OFFSET(D_801B497C_Struct, D_801B4968->unk90, (index & 0x7F) * sizeof(D_801B497C_Struct));
+    i++;
+    if (entry->unk12 == value) {
+        goto done;
+    }
+    goto find;
+missing:
+    entry = D_801B4968->unk90;
+done:
+    return entry;
+}
 
 INCLUDE_ASM("asm/ovl/effect_204/nonmatchings/effect_204", func_80191324);
 
 INCLUDE_ASM("asm/ovl/effect_204/nonmatchings/effect_204", func_801913B4);
 
-INCLUDE_ASM("asm/ovl/effect_204/nonmatchings/effect_204", func_80191440);
+MATRIX *func_80191440(SVECTOR *arg0, s32 arg1) {
+    func_80198C58_view *view;
+    func_80191440_matrix x;
+    MATRIX *y;
+    MATRIX *z;
+    D_801B4960_Struct_Unk20 *last;
+    s32 *src;
+    s32 i;
+
+    if (arg1 != 0) {
+        src = D_801B54CC[0].words;
+        x.words = D_801B4960->unkA0.words;
+        last = &((func_80198C58_view *)D_801B4960)->unkC0[1];
+        // The match needs src and x walked, and both matrices of unkC0 reached from the second one.
+        for (i = 0; i < FUNC_80191440_COUNT; i++, x.words++) {
+            last[0].wordArray[i] = last[-1].wordArray[i] = *x.words = *src++;
+        }
+        view = (func_80198C58_view *)D_801B4960;
+        x.mtx = &D_801B4960->unkA0.mtx;
+        RotMatrixX(arg0->vx, x.mtx);
+        y = &view->unkC0[0].mtx;
+        RotMatrixY(arg0->vy, y);
+        z = &view->unkC0[1].mtx;
+        RotMatrixZ(arg0->vz, z);
+        switch (arg1) {
+        case 2:
+            MulMatrix2(x.mtx, z);
+            MulMatrix(z, y);
+            return z;
+        case 1:
+            MulMatrix2(z, x.mtx);
+            MulMatrix0(x.mtx, y, z);
+            return z;
+        case 3:
+            RotMatrixYXZ(arg0, &((func_80198C58_view *)D_801B4960)->unkC0[1].mtx);
+            break;
+        default:
+            // The callers pass 0, 1, the top four bits of D_801B4964->unk4A (0 to 15) or a halfword from the
+            // script at D_801B4980, so nothing in the code rules this path out.
+            return; // the match needs the bare return: the original sets no return value here
+        }
+    } else {
+        RotMatrix(arg0, &((func_80198C58_view *)D_801B4960)->unkC0[1].mtx);
+    }
+    return &((func_80198C58_view *)D_801B4960)->unkC0[1].mtx;
+}
 
 static void func_801915C0(MATRIX *arg0, MATRIX *arg1) {
     // The match needs the copy done two words at a time; assigning the struct moves four at a time.
@@ -543,7 +767,28 @@ static s32 func_801918F0(RECT *arg0, u16 *arg1) {
     return 1;
 }
 
-INCLUDE_ASM("asm/ovl/effect_204/nonmatchings/effect_204", func_80191938);
+static void func_80191938(u16 *arg0, s32 arg1, s32 arg2) {
+    D_801B4970_Struct *p = D_801B4970;
+    RECT *rect = D_801B55CC;
+    s32 value;
+    s32 x;
+    s32 y;
+    s32 part; // The match needs one variable for both parts of arg1.
+
+    rect += p->unk40.parts.unk3++ & 0xF;
+    value = D_801B4970->unk1C; // The match needs D_801B4970 loaded again here instead of using p.
+    x = (value & 0x3F) << 4;
+    y = (value & 0x7FC0) >> 6;
+    part = arg1 & 0xFF;
+    x += part;
+    part = (arg1 & 0x1F00) >> 8;
+    y += part;
+    rect->x = x;
+    rect->y = y;
+    rect->w = arg2;
+    rect->h = 1;
+    func_800BB024(rect, arg0);
+}
 
 static void func_801919C4(u16 *arg0, s32 arg1) {
     func_80191938(arg0, arg1, 0x100);
@@ -576,7 +821,7 @@ static void func_801919E4(s32 arg0) {
         (D_801B497C->unk8C.pad & 0x60) | value | part | D_801B4960->unkF0.fields.unk8;
 }
 
-void func_80191AA8(s32 arg0) {
+static void func_80191AA8(s32 arg0) {
     s32 *ptr; // The match needs the same variable for the D_801B43FC entry and the table entry.
     s32 *table;
     s32 value;
@@ -637,11 +882,143 @@ void func_80191BC4(s32 arg0) {
     D_801B4960->unkF0.fields.unk8 = window | 0xE2000000; // GP0(E2h), the GPU's texture window command
 }
 
-INCLUDE_ASM("asm/ovl/effect_204/nonmatchings/effect_204", func_80191C64);
+static void func_80191C64(s32 arg0, s32 arg1, s32 arg2) {
+    s32 count;
+    s16 *src;
+    u16 *dst;
+    s32 color;
+    s32 red;
+    s32 green;
+    s32 blue;
 
-INCLUDE_ASM("asm/ovl/effect_204/nonmatchings/effect_204", func_80191DC4);
+    // The match needs both pointers loaded in each branch; loading them once after it drops the test.
+    if (D_801B4960->unkF0.pointers.unk4 == 256) {
+        count = 256;
+        src = D_801B4960->unkF0.pointers.unk0;
+        dst = D_801B4960->unkF0.pointers.unk8;
+    } else {
+        count = D_801B4960->unkF0.pointers.unk4;
+        src = D_801B4960->unkF0.pointers.unk0;
+        dst = D_801B4960->unkF0.pointers.unk8;
+    }
+    red = arg0;
+    if (red >= 32) {
+        red = 31;
+    }
+    green = arg1;
+    if (green >= 32) {
+        green = 31;
+    }
+    blue = arg2;
+    green <<= 5;
+    if (blue >= 32) {
+        blue = 31;
+    }
+    blue <<= 10;
+    // The match needs the loop to count down, and the parameters reused for the three parts of the result.
+    for (; count > 0; count--) {
+        color = *src;
+        arg0 = (color & 0x1F) + red;
+        if (arg0 >= 0x20) {
+            arg0 = 0x1F;
+        } else if (arg0 < 0) {
+            arg0 = 0;
+        }
+        arg1 = (color & 0x3E0) + green;
+        if (arg1 >= 0x3E0) {
+            arg1 = 0x3E0;
+        } else if (arg1 < 0x20) {
+            arg1 = 0;
+        }
+        arg2 = (color & 0x7C00) + blue;
+        if (arg2 >= 0x7C00) {
+            arg2 = 0x7C00;
+        } else if (arg2 < 0x400) {
+            arg2 = 0;
+        }
+        color &= FUNC_80191C64_FLAG_8000;
+        color |= arg0 | arg1 | arg2;
+        *dst = color;
+        src++;
+        dst++;
+    }
+    if (D_801B4960->unkF0.pointers.unk4 == 256) {
+        func_801919C4(D_801B4960->unkF0.pointers.unk8, D_801B4960->unkF0.pointers.unkC);
+    } else {
+        func_80191938(D_801B4960->unkF0.pointers.unk8, D_801B4960->unkF0.pointers.unkC,
+                      D_801B4960->unkF0.pointers.unk4);
+    }
+}
 
-INCLUDE_ASM("asm/ovl/effect_204/nonmatchings/effect_204", func_80191EE4);
+void func_80191DC4(void) {
+    u32 color = D_801B4960->unkF0.fields.unk0.word;
+    s32 red = color & 0xFF;
+    s32 green = (s32)(color & 0xFF00) >> 8; // the match needs the cast for a signed shift
+    s32 blue = (color >> 16) & 0xFF;
+
+    color &= 0xFF000000;
+    red = red * D_801B4960->unkF0.fields.unk4 / 256;
+    if (red > 0xFF) {
+        red = 0xFF;
+    } else if (red <= 0) {
+        red = 0;
+    }
+    green = green * D_801B4960->unkF0.fields.unk4 / 256;
+    if (green > 0xFF) {
+        green = 0xFF;
+    } else if (green <= 0) {
+        green = 0;
+    }
+    blue = blue * D_801B4960->unkF0.fields.unk4 / 256;
+    if (blue > 0xFF) {
+        blue = 0xFF;
+    } else if (blue <= 0) {
+        blue = 0;
+    }
+    green <<= 8;
+    blue <<= 16;
+    D_801B4960->unkF0.fields.unkC.word = red | green | blue | color;
+}
+
+void func_80191EE4(void) {
+    u32 color;
+    s32 red;
+    s32 green;
+    s32 blue;
+
+    if (D_801B4960->unkF0.fields.unk4 >= 256) {
+        D_801B4960->unkF0.fields.unk4 = 256;
+    }
+    if (D_801B4960->unkF0.fields.unk4 < 0) {
+        D_801B4960->unkF0.fields.unk4 = 0;
+    }
+    color = D_801B4960->unkF0.fields.unk0.word;
+    red = color & 0xFF;
+    green = (s32)(color & 0xFF00) >> 8; // the match needs the cast for a signed shift
+    blue = (color >> 16) & 0xFF;
+    color &= 0xFF000000;
+    red = red * D_801B4960->unkF0.fields.unk4 / 256;
+    if (red > 0xFF) {
+        red = 0xFF;
+    } else if (red <= 0) {
+        red = 0;
+    }
+    green = green * D_801B4960->unkF0.fields.unk4 / 256;
+    if (green > 0xFF) {
+        green = 0xFF;
+    } else if (green <= 0) {
+        green = 0;
+    }
+    blue = blue * D_801B4960->unkF0.fields.unk4 / 256;
+    if (blue > 0xFF) {
+        blue = 0xFF;
+    } else if (blue <= 0) {
+        blue = 0;
+    }
+    green <<= 8;
+    blue <<= 16;
+    D_801B4960->unkF0.fields.unkC.word = red | green | blue | color;
+}
 
 INCLUDE_ASM("asm/ovl/effect_204/nonmatchings/effect_204", func_80192040);
 
@@ -716,7 +1093,39 @@ MATRIX *func_801921F8(struct EffectAttachment *arg0, s32 arg1, s32 arg2, MATRIX 
 
 INCLUDE_ASM("asm/ovl/effect_204/nonmatchings/effect_204", func_801922E8);
 
-INCLUDE_ASM("asm/ovl/effect_204/nonmatchings/effect_204", func_8019247C);
+s32 func_8019247C(VECTOR *arg0, MATRIX *arg1) {
+    s32 ret;
+    s32 x = arg0->vx;
+    s32 y = arg0->vy;
+    s32 z = arg0->vz;
+    VECTOR *axes = ((func_8019247C_view *)D_801B4960)->unkD0;
+
+    while (ABS(x) > FUNC_8019247C_MAX || ABS(y) > FUNC_8019247C_MAX || ABS(z) > FUNC_8019247C_MAX) {
+        x = (x & 1) + x / 2;
+        y = (y & 1) + y / 2;
+        z = (z & 1) + z / 2;
+    }
+    axes[2].vx = x;
+    axes[2].vy = y;
+    axes[2].vz = z;
+    SquareRoot0(VectorNormal(&axes[2], &axes[2]));
+    axes[0].vx = axes[2].vz;
+    axes[0].vy = 0;
+    axes[0].vz = -axes[2].vx;
+    VectorNormal(&axes[0], &axes[0]);
+    OuterProduct12(&axes[2], &axes[0], &axes[1]);
+    VectorNormal(&axes[1], &axes[1]);
+    arg1->m[0][0] = axes[0].vx;
+    arg1->m[0][1] = axes[0].vy;
+    arg1->m[0][2] = axes[0].vz;
+    arg1->m[1][0] = axes[1].vx;
+    arg1->m[1][1] = axes[1].vy;
+    arg1->m[1][2] = axes[1].vz;
+    arg1->m[2][0] = axes[2].vx;
+    arg1->m[2][1] = axes[2].vy;
+    arg1->m[2][2] = axes[2].vz;
+    return ret; // The original returns $s3 without setting it. Making this void or setting ret breaks the match.
+}
 
 s32 func_80192628(SVECTOR *arg0, SVECTOR *arg1, MATRIX *arg2) {
     s32 ret;
@@ -733,7 +1142,31 @@ s32 func_80192628(SVECTOR *arg0, SVECTOR *arg1, MATRIX *arg2) {
     return ret;
 }
 
-INCLUDE_ASM("asm/ovl/effect_204/nonmatchings/effect_204", func_801926E8);
+static s32 func_801926E8(SVECTOR *arg0, SVECTOR *arg1, MATRIX *arg2) {
+    s32 angle;
+    s32 ret;
+
+    D_801B4960->unkF0.vec.vx = arg1->vx - arg0->vx;
+    D_801B4960->unkF0.vec.vy = arg1->vy - arg0->vy;
+    D_801B4960->unkF0.vec.vz = arg1->vz - arg0->vz;
+    angle = (func_80192194(arg0->vx, arg0->vz, arg1->vx, arg1->vz) + 0x400) & 0xFFF;
+    // Both negations below are written as a ones' complement plus one because a minus sign compiles to negu, not the
+    // original's nor and addiu.
+    if (angle < 0x800) {
+        D_801B4960->unkF0.vec.vy = ~D_801B4960->unkF0.vec.vy + 1;
+    }
+    D_801B4960->unkF0.vec.vz = ~D_801B4960->unkF0.vec.vz + 1;
+    ret = 0;
+    angle = func_80192194(arg0->vy, arg0->vz, arg1->vy, arg1->vz);
+    // The match needs two ifs; with && gcc merges the two comparisons into one.
+    if (angle > 0x400) {
+        if (angle < 0xC00) {
+            ret = -1;
+        }
+    }
+    func_8019247C(&D_801B4960->unkF0.vec, arg2);
+    return ret;
+}
 
 void func_80192818(RECT *arg0, u16 *arg1) {
     RECT *rect = &D_801B584C[D_801B584A & (D_801B584C_COUNT - 1)];
@@ -894,13 +1327,13 @@ void func_80192F20(SVECTOR *arg0, SVECTOR *arg1, s32 arg2, s32 arg3) {
     SetTransMatrix(&entry->mtx);
     transView = (func_80198C58_view *)D_801B4960;
     // The translation words of the matrix are the first three words of a VECTOR.
-    RotTrans(arg0, (VECTOR *)transView->unkE0.mtx.t, &transView->unkC0.vec.vx);
-    MulMatrix2(&entry->mtx, &((func_80198C58_view *)D_801B4960)->unkE0.mtx);
+    RotTrans(arg0, (VECTOR *)transView->unkC0[1].mtx.t, &transView->unkC0[0].vec.vx);
+    MulMatrix2(&entry->mtx, &((func_80198C58_view *)D_801B4960)->unkC0[1].mtx);
     view = (func_80198C58_view *)D_801B4960;
-    view->unkC0.vec.vx = view->unkC0.vec.vy = view->unkC0.vec.vz = arg2;
-    ScaleMatrix(&view->unkE0.mtx, &view->unkC0.vec);
-    SetRotMatrix(&((func_80198C58_view *)D_801B4960)->unkE0.mtx);
-    SetTransMatrix(&((func_80198C58_view *)D_801B4960)->unkE0.mtx);
+    view->unkC0[0].vec.vx = view->unkC0[0].vec.vy = view->unkC0[0].vec.vz = arg2;
+    ScaleMatrix(&view->unkC0[1].mtx, &view->unkC0[0].vec);
+    SetRotMatrix(&((func_80198C58_view *)D_801B4960)->unkC0[1].mtx);
+    SetTransMatrix(&((func_80198C58_view *)D_801B4960)->unkC0[1].mtx);
 }
 
 void func_80192FF4(s32 arg0) {
@@ -975,10 +1408,41 @@ void func_801934C4(void) {
     dst->unk94.vz = src->unk94.vz + val66;
 }
 
-INCLUDE_ASM("asm/ovl/effect_204/nonmatchings/effect_204", func_80193540);
+void func_80193540(void) {
+    D_801B497C_Struct *entry = func_801911DC(D_801B497C->unkB0.parts.unk0);
+    s32 *src = ((func_80193540_entry *)entry)->unkB0;
+    s32 *cur;
+    s32 *saved;
+    s32 i;
+
+    D_801B4960->unk20.words.unk0 = D_801B497C->unk50[3].word;
+    D_801B4960->unk20.words.unk4 = D_801B497C->unk50[4].word;
+    D_801B4960->unk20.words.unk8 = D_801B497C->unk50[5].word;
+    // Indexing the arrays in the two loops swaps registers and breaks the match.
+    cur = ((func_80193540_entry *)D_801B497C)->unkB0;
+    saved = ((func_80193540_scratch *)D_801B4960)->unk30;
+    for (i = 0; i < FUNC_80193540_COUNT; i++) {
+        *saved = *cur;
+        *cur = *src++;
+        saved++;
+        cur++;
+    }
+    D_801B497C->unk50[3].word += entry->unk50[3].word;
+    D_801B497C->unk50[4].word += entry->unk50[4].word;
+    D_801B497C->unk50[5].word += entry->unk50[5].word;
+    D_801A1C48[entry->unk18.bytes[0]]();
+    D_801B497C->unk50[3].word = D_801B4960->unk20.words.unk0;
+    D_801B497C->unk50[4].word = D_801B4960->unk20.words.unk4;
+    D_801B497C->unk50[5].word = D_801B4960->unk20.words.unk8;
+    cur = ((func_80193540_entry *)D_801B497C)->unkB0;
+    saved = ((func_80193540_scratch *)D_801B4960)->unk30;
+    for (i = 0; i < FUNC_80193540_COUNT; i++) {
+        *cur++ = *saved++;
+    }
+}
 
 void func_80193688(void) {
-    D_801B497C_Struct *src = func_801911DC(D_801B497C->unkB0);
+    D_801B497C_Struct *src = func_801911DC(D_801B497C->unkB0.parts.unk0);
     s32 angle = D_801B497C->unk50[5].half.unk2;
     s32 offset;
     s32 val62;
@@ -999,12 +1463,60 @@ void func_80193758(void) {
 void func_80193760(void) {
 }
 
-INCLUDE_ASM("asm/ovl/effect_204/nonmatchings/effect_204", func_80193768);
+void func_80193768(void) {
+    s16 *args = D_801B497C->unkA0;
+    D_801B497C_Struct *from = func_801911DC(args[0]);
+    D_801B497C_Struct *to = func_801911DC(args[1]);
+    D_801B497C_Struct *dst;
+    s32 delta;
+    s32 offset;
+
+    delta = to->unk94.vx - from->unk94.vx;
+    dst = D_801B497C;
+    delta = delta * dst->unk50[0].half.unk2 / 256;
+    offset = dst->unk50[3].half.unk2;
+    dst->unk94.vx = from->unk94.vx + delta + offset;
+
+    delta = to->unk94.vy - from->unk94.vy;
+    delta = delta * dst->unk50[1].half.unk2 / 256;
+    offset = dst->unk50[4].half.unk2;
+    dst->unk94.vy = from->unk94.vy + delta + offset;
+
+    delta = to->unk94.vz - from->unk94.vz;
+    delta = delta * dst->unk50[2].half.unk2 / 256;
+    offset = dst->unk50[5].half.unk2;
+    dst->unk94.vz = from->unk94.vz + delta + offset;
+}
 
 void func_80193874(void) {
 }
 
-INCLUDE_ASM("asm/ovl/effect_204/nonmatchings/effect_204", func_8019387C);
+void func_8019387C(void) {
+    D_801B497C_Struct *temp = D_801B497C;
+    EffectSkeleton *skeleton = D_801B4970->unk60[temp->unk18.bytes[3]]->unk060.mesh->skeleton;
+    s32 flags = *temp->unkA0;
+    s32 scale = skeleton->unk002;
+    s32 value;
+
+    value = temp->unk50[3].half.unk2;
+    if (flags & D_801B497C_STRUCT_UNKA0_FLAG_1000) {
+        temp->unk94.vx = value + skeleton->unk008 * scale / 256;
+    } else {
+        temp->unk94.vx = value;
+    }
+    value = temp->unk50[4].half.unk2;
+    if (flags & D_801B497C_STRUCT_UNKA0_FLAG_800) {
+        temp->unk94.vy = value + skeleton->unk00A * scale / 256;
+    } else {
+        temp->unk94.vy = value;
+    }
+    value = temp->unk50[5].half.unk2;
+    if (flags & D_801B497C_STRUCT_UNKA0_FLAG_400) {
+        temp->unk94.vz = value + skeleton->unk00C * scale / 256;
+    } else {
+        temp->unk94.vz = value;
+    }
+}
 
 void func_80193978(void) {
     D_801B497C_Struct *temp = D_801B497C;
@@ -1386,22 +1898,22 @@ void func_801988B4(u32 arg0) {
     func_80198C58_view *view = (func_80198C58_view *)D_801B4960;
     func_80198C58_view *vectorView; // reusing view for the last block swaps two registers and breaks the match
 
-    view->unkE0.words[0] = ONE;
-    view->unkE0.words[1] = ONE << 16;
-    view->unkE0.words[2] = 0;
-    view->unkE0.words[3] = ONE;
-    view->unkE0.words[4] = 0;
-    SetLightMatrix(&view->unkE0.mtx);
+    view->unkC0[1].wordArray[0] = ONE;
+    view->unkC0[1].wordArray[1] = ONE << 16;
+    view->unkC0[1].wordArray[2] = 0;
+    view->unkC0[1].wordArray[3] = ONE;
+    view->unkC0[1].wordArray[4] = 0;
+    SetLightMatrix(&view->unkC0[1].mtx);
     view = (func_80198C58_view *)D_801B4960;
-    view->unkE0.words[0] = (arg0 & 0xFF) << 5;
-    view->unkE0.words[1] = (arg0 & 0xFF00) << 13;
-    view->unkE0.words[3] = ((arg0 >> 16) & 0xFF) << 5;
-    SetColorMatrix(&view->unkE0.mtx);
+    view->unkC0[1].wordArray[0] = (arg0 & 0xFF) << 5;
+    view->unkC0[1].wordArray[1] = (arg0 & 0xFF00) << 13;
+    view->unkC0[1].wordArray[3] = ((arg0 >> 16) & 0xFF) << 5;
+    SetColorMatrix(&view->unkC0[1].mtx);
     SetBackColor(0, 0, 0);
     vectorView = (func_80198C58_view *)D_801B4960;
-    vectorView->unkE0.words[0] = (ONE << 16) | ONE;
-    vectorView->unkE0.words[1] = ONE;
-    gte_ldv0(&vectorView->unkE0);
+    vectorView->unkC0[1].wordArray[0] = (ONE << 16) | ONE;
+    vectorView->unkC0[1].wordArray[1] = ONE;
+    gte_ldv0(&vectorView->unkC0[1]);
 }
 
 void func_80198974(void) {
@@ -1487,9 +1999,9 @@ void func_80198AE0(void) {
 void func_80198AE8(void) {
     func_80198C58_view *view = (func_80198C58_view *)D_801B4960;
     D_801B4B0C_Struct *entry = func_801913B4(D_801B497C->unk9C);
-    D_801B4960_Struct_Unk20 *unkC0 = &view->unkC0;
+    D_801B4960_Struct_Unk20 *unkC0 = &view->unkC0[0];
     // Using view here breaks the match: D_801B4960 has to be read again after the call.
-    MATRIX *matrix = &((func_80198C58_view *)D_801B4960)->unkE0.mtx;
+    MATRIX *matrix = &((func_80198C58_view *)D_801B4960)->unkC0[1].mtx;
 
     unkC0->parts.unk10.vx = D_801B497C->unk8C.vx << 4;
     unkC0->parts.unk10.vy = D_801B497C->unk8C.vy << 4;
@@ -1523,7 +2035,7 @@ void func_80198BA4(void) {
 
 void func_80198C58(void) {
     func_80198C58_view *view = (func_80198C58_view *)D_801B4960;
-    D_801B4960_Struct_Unk20 *unkC0 = &view->unkC0;
+    D_801B4960_Struct_Unk20 *unkC0 = &view->unkC0[0];
     MATRIX *matrix;
     // Holds the matrix pointer too: the match needs one variable for the scale values and the pointer.
     s32 value;
@@ -1536,7 +2048,7 @@ void func_80198C58(void) {
     unkC0->parts.unk0.vx = 0;
     unkC0->parts.unk0.vy = 0;
     unkC0->parts.unk0.vz = D_801B497C->unk8C.vz;
-    matrix = &view->unkE0.mtx;
+    matrix = &view->unkC0[1].mtx;
     value = (s32)&D_801B54CC[D_801B497C->unkDE & D_801B497C_STRUCT_UNKDE_MASK_3];
     RotMatrix(&unkC0->parts.unk0, matrix);
     MulMatrix2((MATRIX *)value, matrix);
@@ -1620,7 +2132,57 @@ void func_80199260(void) {
     D_801B4980 += 2;
 }
 
-INCLUDE_ASM("asm/ovl/effect_204/nonmatchings/effect_204", func_8019930C);
+void func_8019930C(void) {
+    D_801B497C_Struct *source;
+    D_801B497C_Struct_UnkB8_Struct *block;
+    D_801B4960_Struct_Unk44 *record;
+    D_801B4960_Struct_Unk44_Words *words;
+    s32 index; // The match needs this reused as the byte counter of the loop that clears words.
+    s32 value; // The match needs one variable for both of the script's halfwords.
+    s32 color;
+
+    if (D_801B4964->unk4A & D_801B4964_STRUCT_UNK4A_FLAG_1000) {
+        value = D_801B4980[1];
+        source = func_801911DC(value);
+        if (source == D_801B4968->unk90) {
+            goto end; // Repeating the last statement here and returning breaks the match.
+        }
+        D_801B4980++;
+    } else {
+        source = D_801B497C;
+    }
+    block = source->unkB8[0].structPtr;
+    index = block->unk2;
+    block->unk2 = index + 1;
+    index %= block->unk0;
+    block->unk8 = source->unk18.bytes[0];
+    // The match needs the byte offset added first; indexing unk10 adds the header size to the index instead.
+    record = GET_OFFSET(D_801B497C_Struct_UnkB8_Struct, block, index * sizeof(D_801B4960_Struct_Unk44))->unk10;
+    record->unk0 = 1;
+    record->unk2 = 0;
+    value = D_801B4980[1];
+    record->unk4 = GET_OFFSET(s16, D_801B4980, value);
+    D_801B4960->unk20.words.unk18 = 0;
+    D_801B4960->unk20.words.unk1C = 0;
+    // The match needs index to count bytes; indexing the words makes gcc count down by one instead of four.
+    words = &record->unk10.wordArrays.unk10;
+    for (index = 0; index < (s32)sizeof(*words); index += sizeof(s32)) {
+        *(s32 *)&words->bytes[index] = 0;
+    }
+    record->unk10.words.unk4.words[0] = D_801B497C->unk94.vx << 8;
+    record->unk10.words.unk4.words[1] = D_801B497C->unk94.vy << 8;
+    record->unk10.words.unk4.words[2] = D_801B497C->unk94.vz << 8;
+    record->unk40 = source->unk8C.pad;
+    record->unk48 = source->unk94.pad;
+    // The match needs unkCC read in its own statement, before the two stores.
+    color = source->unkCC;
+    record->unk3C.word = 0;
+    record->unk37 = 1;
+    record->unk38.word =
+        color & (D_801B497C_STRUCT_UNKCC_FLAG_2000000 | D_801B497C_STRUCT_UNKCC_MASK_FFFFFF);
+end:
+    D_801B4980 += 2;
+}
 
 void func_801994C4(void) {
     D_801B497C_Struct_UnkB8_Struct *block;
@@ -1690,7 +2252,7 @@ void func_801994C4(void) {
                 record->unk10.halfArrays.unk10.halves[3] = value;
                 record->unk10.unk0.words[3] += value << 4;
                 D_801A1DC0[record->unk37]();
-                value = record->unk38.bytes[0] + record->unk3C[0];
+                value = record->unk38.bytes[0] + record->unk3C.bytes[0];
                 if (value > 255) {
                     value = 255;
                 }
@@ -1698,7 +2260,7 @@ void func_801994C4(void) {
                     value = 0;
                 }
                 record->unk38.bytes[0] = value;
-                value = record->unk38.bytes[1] + record->unk3C[1];
+                value = record->unk38.bytes[1] + record->unk3C.bytes[1];
                 if (value > 255) {
                     value = 255;
                 }
@@ -1706,7 +2268,7 @@ void func_801994C4(void) {
                     value = 0;
                 }
                 record->unk38.bytes[1] = value;
-                value = record->unk38.bytes[2] + record->unk3C[2];
+                value = record->unk38.bytes[2] + record->unk3C.bytes[2];
                 if (value > 255) {
                     value = 255;
                 }
@@ -1785,7 +2347,25 @@ void func_801999C0(void) {
     D_801B4960->unkA0.sv.vz = unk44->unk42[2] + z - D_801B4960->unk20.words.unk1C;
 }
 
-INCLUDE_ASM("asm/ovl/effect_204/nonmatchings/effect_204", func_80199A84);
+void func_80199A84(void) {
+    D_801B4960_Struct_Unk44 *unk44 = D_801B4960->unk44.ptr;
+    D_801B497C_Struct *entry = func_801911DC(D_801B497C->unkB0.parts.unk6);
+    s32 angle = (unk44->unk10.words.unk4.words[1] >> 4) & 0xFFF;
+    // Holds the z offset first and the radius later: the match needs one variable for both.
+    s32 value = (rsin(angle) * entry->unk94.vz) >> 12;
+    s32 x;
+    s32 y;
+
+    D_801B4960->unkA0.sv.vz = unk44->unk42[2] + value;
+    value = rcos(angle) * entry->unk94.vz;
+    angle = (unk44->unk10.words.unk4.words[2] >> 4) & 0xFFF;
+    x = (value * entry->unk94.vx / entry->unk94.vz) >> 4;
+    x = (rcos(angle) * x) >> 20;
+    D_801B4960->unkA0.sv.vx = unk44->unk42[0] + x - D_801B4960->unk20.words.unk18;
+    y = (value * entry->unk94.vy / entry->unk94.vz) >> 4;
+    y = (rsin(angle) * y) >> 20;
+    D_801B4960->unkA0.sv.vy = unk44->unk42[1] + y - D_801B4960->unk20.words.unk1C;
+}
 
 void func_80199C38(void) {
     D_801B4960_Struct_Unk44 *unk44;
@@ -1862,7 +2442,52 @@ void func_80199D20(void) {
     D_801B4980 = src;
 }
 
-INCLUDE_ASM("asm/ovl/effect_204/nonmatchings/effect_204", func_80199DE4);
+void func_80199DE4(void) {
+    s16 flags = D_801B4964->unk4A;
+    D_801B4960_Struct_Unk44 *unk44 = D_801B4960->unk44.ptr;
+    s32 bits = flags & (D_801B4964_STRUCT_UNK4A_FLAG_100 | D_801B4964_STRUCT_UNK4A_FLAG_200);
+    u8 *dst;
+    s16 *src;
+    s32 size;
+    s32 shift;
+    s32 i;
+    s32 limit;
+    s32 value;
+
+    if (bits == 0) {
+        dst = unk44->unk10.unk0.bytes;
+        size = sizeof(s32);
+        shift = 8;
+    } else {
+        if (bits == D_801B4964_STRUCT_UNK4A_FLAG_100) {
+            dst = unk44->unk10.halfArrays.unk10.bytes;
+        } else {
+            dst = unk44->unk10.halfArrays.unk18.bytes;
+        }
+        size = sizeof(s16);
+        shift = 0;
+    }
+    // The match needs the limit in a local.
+    limit = size * FUNC_80199DE4_COUNT;
+    src = &D_801B4980[1];
+    for (i = 0; i < limit; i += size) {
+        if (flags < 0) {
+            value = *src;
+            if (value != 0) {
+                value = func_80191674(value);
+                // The match needs the shift written out in both branches.
+                if (size != sizeof(s16)) {
+                    *(s32 *)&dst[i] += value << shift;
+                } else {
+                    *(s16 *)&dst[i] += value << shift;
+                }
+            }
+            src++;
+        }
+        flags <<= 1;
+    }
+    D_801B4980 = src;
+}
 
 INCLUDE_ASM("asm/ovl/effect_204/nonmatchings/effect_204", func_80199F1C);
 
@@ -1886,7 +2511,7 @@ void func_8019A040(void) {
 
 void func_8019A070(void) {
     D_801B4960->unk44.ptr->unk37 = 3;
-    D_801B497C->unkB6 = D_801B4980[1];
+    D_801B497C->unkB0.parts.unk6 = D_801B4980[1];
     D_801B4980 += 2;
 }
 
@@ -1930,12 +2555,12 @@ void func_8019A19C(void) {
     D_801B4960_Struct_Unk44 *unk44 = D_801B4960->unk44.ptr;
     s32 value;
 
-    unk44->unk3C[0] = D_801B4964->unk4A >> 8;
+    unk44->unk3C.bytes[0] = D_801B4964->unk4A >> 8;
     // The match needs the cast and the local assigned twice; otherwise gcc makes the shift unsigned.
     value = (u16)D_801B4980[1];
-    unk44->unk3C[1] = value;
+    unk44->unk3C.bytes[1] = value;
     value >>= 8;
-    unk44->unk3C[2] = value;
+    unk44->unk3C.bytes[2] = value;
     D_801B4980 += 2;
 }
 
@@ -2064,7 +2689,32 @@ void func_8019A590(void) {
 void func_8019A624(void) {
 }
 
-INCLUDE_ASM("asm/ovl/effect_204/nonmatchings/effect_204", func_8019A62C);
+void func_8019A62C(void) {
+    u8 *list; // The match needs the local; indexing D_801B4A0C directly changes the registers.
+
+    D_801B4960->unk0 = 0;
+    D_801B4960->unk4 = D_801B4968->unk7C;
+    list = D_801B4A0C;
+    while (list[D_801B4960->unk0] != D_801B4A0C_VALUE_FF) {
+        D_801B4964->unk42 = list[D_801B4960->unk0];
+        // The match needs the byte offset added first, here and for unk38; indexing swaps the operands.
+        D_801B497C = GET_OFFSET(D_801B497C_Struct, D_801B4968->unk90,
+                                D_801B4964->unk42 * sizeof(D_801B497C_Struct));
+        D_801B4964->unk4C = GET_OFFSET(u32, D_801B4964->unk38,
+                                        (D_801B497C->unk48 & D_801B497C_STRUCT_UNK48_MASK_FFF) * sizeof(u32));
+        if (D_801B497C->unk4C & D_801B497C_STRUCT_UNK4C_FLAG_1) {
+            D_801B4960->unk4 = D_801B4968->unk7C;
+            D_801B4968->unk7C = D_801B4968->unkD8.word | D_801B4968_STRUCT_UNK7C_FLAG_80000000;
+            D_801A1E34[D_801B497C->unk1C]();
+            D_801B4968->unkD8.word = D_801B4968->unk7C;
+            D_801B4968->unk7C = D_801B4960->unk4;
+        } else {
+            D_801B4968->unk7C |= D_801B4968_STRUCT_UNK7C_FLAG_80000000;
+            D_801A1E34[D_801B497C->unk1C]();
+        }
+        D_801B4960->unk0++;
+    }
+}
 
 void func_8019A7E4(void) {
     D_801B4980++;
@@ -2230,7 +2880,61 @@ void func_8019ACE4(void) {
 void func_8019ACEC(void) {
 }
 
-INCLUDE_ASM("asm/ovl/effect_204/nonmatchings/effect_204", func_8019ACF4);
+void func_8019ACF4(void) {
+    EffectAnim *anim = D_801B4968->unkCC;
+    SubEntry *part = anim->parts;
+    s32 count = anim->unk010;
+    // The match needs one local for the byte searched for, the part's unk3 and the offset, and one for the part's
+    // unk0 and unk2; with more, gcc picks other registers.
+    s32 value = D_801B497C->unk18.bytes[3];
+    s32 partValue;
+
+    // The match needs the loop to count down and step the pointer: counting up or indexing the array compiles to
+    // different code.
+    for (; count > 0; count--, part++) {
+        partValue = part->half[0].unk0;
+        if (partValue == value) {
+            break;
+        }
+    }
+    value = part->half[0].unk3;
+    partValue = part->half[0].unk2;
+    // The match needs the goto: a return or a second copy of either ending compiles to other branches.
+    switch (D_801B4964->unk4A >> 9) {
+    case 4:
+        if (D_800ED148.entities[D_801B497C->unk18.bytes[3]].flagsBackup & BATTLE_ENTITY_FLAG_BIT_13) {
+            break;
+        }
+        goto skip;
+    case 3:
+        if (value & SUB_ENTRY_HALF_UNK3_FLAG_UNK02) {
+            break;
+        }
+        goto skip;
+    case 2:
+        if (partValue & SUB_ENTRY_HALF_UNK2_FLAG_UNK08) {
+            break;
+        }
+        goto skip;
+    case 1:
+        if (value & SUB_ENTRY_HALF_UNK3_FLAG_UNK04) {
+            break;
+        }
+        goto skip;
+    default:
+        if (value & SUB_ENTRY_HALF_UNK3_FLAG_UNK04) {
+            goto skip;
+        }
+        break;
+    }
+    // The offset is in bytes.
+    value = D_801B4980[1];
+    D_801B4980 = (s16 *)((u8 *)D_801B4980 + value);
+    return;
+
+skip:
+    D_801B4980 += 2;
+}
 
 void func_8019AE34(void) {
     EffectAnimSet *animSet = D_801B4968->unkC0;
@@ -2283,9 +2987,69 @@ void func_8019AF28(void) {
     D_801B4968->unk74.ptr = D_801B4968->unk70 + value;
 }
 
-INCLUDE_ASM("asm/ovl/effect_204/nonmatchings/effect_204", func_8019AF58);
+void func_8019AF58(void) {
+    s32 unused[2]; // never used, but the match needs its stack space
+    D_801B4964_Struct *entry;
+    s32 value = (u16)D_801B4980[1]; // the low half must not be sign-extended
+    s32 flags;
+    u8 *base;
 
-INCLUDE_ASM("asm/ovl/effect_204/nonmatchings/effect_204", func_8019B058);
+    // The match needs the cast; without it gcc loads the high half as signed.
+    value |= (u16)D_801B4980[2] << 16;
+    // The match needs D_801B4964 loaded into the same local here and below.
+    entry = D_801B4964;
+    flags = entry->unk4A;
+    if (flags & D_801B4964_STRUCT_UNK4A_FLAG_8000) {
+        base = (u8 *)D_801B43FC[1];
+        base += ((D_801B43FC_Struct *)base)->unk1C;
+    } else {
+        base = D_801A0000; // the offset counts from here, though this overlay is loaded at 0x80190000
+    }
+    // The match needs the shifted bits stored back before the switch.
+    flags = (flags & D_801B4964_STRUCT_UNK4A_MASK_7000) >> 12;
+    switch (flags) {
+    case 1:
+        D_801B4968->unkB8 = GET_OFFSET(u8, base, value);
+        break;
+    case 2:
+        D_801B4968->unkD4 = GET_OFFSET(u8, base, value);
+        entry = D_801B4964;
+        value = D_801B4980[3] << 7;
+        D_801B4968->unkDC = value;
+        D_801B4968->unkD8.ptr = D_801B4968->unkD4 + entry->unk41 * value;
+        break;
+    default:
+        D_801B4968->unk70 = D_801B4968->unk74.ptr = GET_OFFSET(u8, base, value);
+        break;
+    }
+    D_801B4980 += 4;
+}
+
+void func_8019B058(void) {
+    EffectAnim *anim = D_801B4968->unkCC;
+    SubEntry *part = anim->parts;
+    s32 count = (s8)anim->unk010; // The original reads this byte as signed, unlike the shared type.
+    s32 value;
+
+    if (D_801B4964->unk4A >> 12 == FUNC_8019B058_VALUE_8) {
+        func_800C00D8(part, count);
+    } else {
+        value = D_801B497C->unk18.bytes[3];
+        // The match needs the gotos: with the call inside the loop, or a second test after it, gcc orders the
+        // branches differently. It also needs the loop to count down and step the pointer: counting up or indexing
+        // the array compiles to different code.
+        for (; count > 0; count--, part++) {
+            if (value == part->half[0].unk0) {
+                goto found;
+            }
+        }
+        goto end;
+    found:
+        func_800BFE1C(part);
+    }
+end:
+    D_801B4980++;
+}
 
 void func_8019B0FC(void) {
 }
@@ -2305,7 +3069,78 @@ void func_8019B104(s32 arg0, s32 arg1) {
     }
 }
 
-INCLUDE_ASM("asm/ovl/effect_204/nonmatchings/effect_204", func_8019B180);
+void func_8019B180(void) {
+    s32 side = 0;
+    s32 first;
+    s32 count;
+    s32 mode;
+    s32 value;
+    BattleEffectSlot *slot;
+
+    value = D_801B4968->unk90->unk18.bytes[3];
+    if (value < FUNC_8019B180_COUNT) {
+        side = -1;
+    }
+    // The match needs the flag in the same local as the byte above.
+    value = BATTLE_SLOT_FLAG_UNK04;
+    mode = D_801B4980[1];
+    switch (mode) {
+    case 5:
+        // The match needs this loop and the two below to count down and step the pointer.
+        for (slot = D_800EF2D0, count = D_800EF2D0_COUNT; count > 0; count--, slot++) {
+            slot->flags |= value;
+        }
+        break;
+    case 4:
+        func_8019B104(0, D_800EF2D0_COUNT);
+        break;
+    case 3:
+        if (side == 0) {
+            first = 0;
+            count = FUNC_8019B180_COUNT;
+        } else {
+            first = FUNC_8019B180_COUNT;
+            count = D_800EF2D0_COUNT - FUNC_8019B180_COUNT;
+        }
+        for (slot = &D_800EF2D0[first]; count > 0; count--, slot++) {
+            slot->flags |= value;
+        }
+        break;
+    case 2:
+        if (side == 0) {
+            first = 0;
+            count = FUNC_8019B180_COUNT;
+        } else {
+            first = FUNC_8019B180_COUNT;
+            count = D_800EF2D0_COUNT - FUNC_8019B180_COUNT;
+        }
+        func_8019B104(first, count);
+        break;
+    case 1:
+        if (side != 0) {
+            first = 0;
+            count = FUNC_8019B180_COUNT;
+        } else {
+            first = FUNC_8019B180_COUNT;
+            count = D_800EF2D0_COUNT - FUNC_8019B180_COUNT;
+        }
+        for (slot = &D_800EF2D0[first]; count > 0; count--, slot++) {
+            slot->flags |= value;
+        }
+        break;
+    default:
+        if (side != 0) {
+            first = 0;
+            count = FUNC_8019B180_COUNT;
+        } else {
+            first = FUNC_8019B180_COUNT;
+            count = D_800EF2D0_COUNT - FUNC_8019B180_COUNT;
+        }
+        func_8019B104(first, count);
+        break;
+    }
+    D_801B4980 += 2;
+}
 
 void func_8019B334(void) {
 }
@@ -2350,9 +3185,78 @@ void func_8019B650(void) {
     D_800F02C0.unk4 = val98;
 }
 
-INCLUDE_ASM("asm/ovl/effect_204/nonmatchings/effect_204", func_8019B68C);
+void func_8019B68C(void) {
+    // The match needs one local for the opcode word, the index and the offsets into the table.
+    u32 word;
+    // The match needs one local for the file number and the script word read again at the end.
+    s32 file;
+    s32 entry;
+    // The match needs the table offset in a local for both its first and its last use.
+    s32 offset;
+    u8 *dst;
+    u8 *base;
 
-void func_8019B854(void) {
+    if (D_801B5848 != 0) {
+        D_801B4964->unk3E = D_801B497C->unkC8;
+        return;
+    }
+    word = D_801B4964->unk4A;
+    D_801B5848 = 0xFF;
+    if (word & D_801B4964_STRUCT_UNK4A_FLAG_8000) {
+        word &= FUNC_8019B68C_MASK_7FFF;
+        file = word >> 9;
+        dst = D_801B4968->unkB8;
+        if (file & FUNC_8019B68C_FLAG_20) {
+            file &= FUNC_8019B68C_MASK_1F;
+            file += FUNC_8019B68C_VALUE_363;
+            // The match needs this goto; an else around the three lines at the end of the branches
+            // makes gcc keep D_801B4968 in a register.
+            goto load;
+        }
+    } else {
+        file = word >> 9;
+        entry = (u16)D_801B4980[1]; // the high byte must not be sign-extended
+        word = entry & 0xFF;
+        entry >>= 8;
+        if (word == FUNC_8019B68C_VALUE_FF) {
+            dst = D_801B4968->unkB8;
+        } else if (word & FUNC_8019B68C_FLAG_80) {
+            dst = (u8 *)D_801B43FC[word & FUNC_8019B68C_MASK_7F];
+            entry <<= 12; // the match needs this as its own step
+            dst += entry;
+        } else {
+            dst = (u8 *)D_801B43FC[word];
+            if ((entry & 0xFF) != FUNC_8019B68C_VALUE_FF) {
+                // The match needs each step of the lookup on its own.
+                base = (u8 *)&D_801A197C;
+                offset = D_801A197C.unk1C;
+                base += offset;
+                word *= sizeof(s32);
+                word = *(s32 *)(base + word);
+                base += word;
+                word = entry * sizeof(s32);
+                base += word;
+                offset = *(s32 *)base;
+                dst += offset;
+            }
+        }
+    }
+    file += D_801B4968->unkA2;
+    D_801B43FC[file] = (D_801B43FC_Struct *)dst;
+    file += D_801B4968->unkA0;
+load:
+    D_801B4968->unkB4 = (u16 *)dst;
+    file &= 0xFFFF; // the match needs this as its own step
+    func_8009B5C4(file, dst, 0, func_8019B854);
+    file = (s16)D_801B4964->unk4A; // the sign bit is the flag tested above
+    if (file > 0) {
+        D_801B4980 += 2;
+    } else {
+        D_801B4980++;
+    }
+}
+
+static void func_8019B854(s32 arg0) {
     D_801B5848 = 0;
 }
 
@@ -2500,7 +3404,30 @@ void func_8019BCEC(void) {
     D_801B4980 += 2;
 }
 
-INCLUDE_ASM("asm/ovl/effect_204/nonmatchings/effect_204", func_8019BD60);
+void func_8019BD60(void) {
+    EffectAnimSet *animSet;
+
+    switch (D_801B4964->unk4A >> 12) {
+    case 3:
+        func_800D056C(0);
+        D_801B4980++;
+        break;
+    case 2:
+        func_800B8FE4(D_801B4980[1]);
+        D_801B4980 += 2;
+        break;
+    case 1:
+        func_800B9048(D_801B4980[1]);
+        D_801B4980 += 2;
+        break;
+    default:
+        animSet = D_801B4968->unkC0;
+        animSet->unk00B = D_801B4980[1] + 1;
+        animSet->unk009 = D_801B4980[2];
+        D_801B4980 += 3;
+        break;
+    }
+}
 
 void func_8019BE70(void) {
     BattleEffectSlot *slot = D_801B4970->unk60[D_801B497C->unk18.bytes[3]];
@@ -2760,9 +3687,35 @@ void func_8019CB70(void) {
     D_801B4980++;
 }
 
-INCLUDE_ASM("asm/ovl/effect_204/nonmatchings/effect_204", func_8019CBC0);
+void func_8019CBC0(void) {
+    D_801B497C_Struct *target = func_801911DC(D_801B4980[1]);
+    s32 count = D_801B4980[2];
+    D_801B497C_Struct *entry = D_801B497C;
+    s32 delta; // the match needs one local reused for all three differences
 
-INCLUDE_ASM("asm/ovl/effect_204/nonmatchings/effect_204", func_8019CCD0);
+    delta = target->unk50[3].word - entry->unk50[3].word;
+    entry->unk68.words[3] = delta / count;
+    delta = target->unk50[4].word - entry->unk50[4].word;
+    entry->unk68.words[4] = delta / count;
+    delta = target->unk50[5].word - entry->unk50[5].word;
+    entry->unk68.words[5] = delta / count;
+    D_801B4980 += 3;
+}
+
+void func_8019CCD0(void) {
+    D_801B497C_Struct *target = func_801911DC(D_801B497C->unk14);
+    s32 count = D_801B4980[1];
+    D_801B497C_Struct *entry = D_801B497C;
+    s32 delta; // the match needs one local reused for all three differences
+
+    delta = target->unk50[3].word - entry->unk50[3].word;
+    entry->unk68.words[3] = delta / count;
+    delta = target->unk50[4].word - entry->unk50[4].word;
+    entry->unk68.words[4] = delta / count;
+    delta = target->unk50[5].word - entry->unk50[5].word;
+    entry->unk68.words[5] = delta / count;
+    D_801B4980 += 2;
+}
 
 void func_8019CDE0(void) {
     D_801B497C_Struct *entry = D_801B497C;
@@ -2848,7 +3801,7 @@ void func_8019D080(void) {
 }
 
 void func_8019D088(void) {
-    D_801B497C->unkB0 = D_801B4980[1];
+    D_801B497C->unkB0.parts.unk0 = D_801B4980[1];
     D_801B497C->unk18.bytes[0] = 7;
     D_801A1C48[D_801B497C->unk18.bytes[0]]();
     D_801B4980 += 2;
@@ -2891,7 +3844,38 @@ void func_8019D158(void) {
     D_801A1C48[value]();
 }
 
-INCLUDE_ASM("asm/ovl/effect_204/nonmatchings/effect_204", func_8019D250);
+void func_8019D250(void) {
+    s32 value = D_801B4980[2]; // the match needs this local reused for the script values and the table index
+    D_801B497C_Struct *entry = func_801911DC(value);
+    s32 *src;
+    s32 *dst;
+    s32 bit;
+    s32 i;
+
+    // The match needs the difference stored before the test; comparing directly loads the constant instead.
+    value = D_801B4964->unk4A - FUNC_8019D250_VALUE_61;
+    if (value == 0) {
+        src = &entry->unk50[0].word;
+        dst = &D_801B497C->unk50[0].word;
+    } else {
+        src = entry->unk68.words;
+        dst = D_801B497C->unk68.words;
+    }
+    bit = 1;
+    value = D_801B4980[1];
+    for (i = 0; i < D_801B497C_STRUCT_UNK50_COUNT; i++) {
+        if (value & bit) {
+            *dst = *src;
+        }
+        bit <<= 1;
+        dst++;
+        src++;
+    }
+    func_80193410();
+    value = D_801B497C->unk18.bytes[0];
+    D_801A1C48[value]();
+    D_801B4980 += 3;
+}
 
 void func_8019D34C(void) {
     s32 value = D_801B4980[2]; // the match needs this local reused for both script values and the table index
@@ -2925,7 +3909,37 @@ void func_8019D430(void) {
 void func_8019D438(void) {
 }
 
-INCLUDE_ASM("asm/ovl/effect_204/nonmatchings/effect_204", func_8019D440);
+void func_8019D440(void) {
+    s32 value = D_801B497C->unk18.bytes[3]; // the match needs this local reused for the slot index and the script value
+    BattleEffectSlot *slot = D_801B4970->unk60[value];
+    s32 size;
+    s32 angle;
+    s32 pos;
+
+    func_801921F8(&slot->unk060, D_801B4980[1], 4096, &slot->mtx);
+    if (D_801B4964->unk4A & D_801B4964_STRUCT_UNK4A_FLAG_8000) {
+        size = slot->unk026;
+        value = D_801B4980[2];
+        angle = D_801B4980[3] << 4;
+        pos = (rcos(angle) * size) >> 4;
+        pos = pos * value / 65536;
+        pos += D_801B4960->unkF0.vec.vz;
+        D_801B497C->unk50[5].word = pos << 16;
+        pos = (rsin(angle) * size) >> 4;
+        pos = pos * value / 65536;
+        pos += D_801B4960->unkF0.vec.vx;
+        D_801B497C->unk50[3].word = pos << 16;
+        pos = D_801B4960->unkF0.vec.vy;
+        D_801B497C->unk50[4].word = pos << 16;
+        D_801B4980 += 4;
+    } else {
+        D_801B497C->unk50[3].word = D_801B4960->unkF0.vec.vx << 16;
+        D_801B497C->unk50[4].word = D_801B4960->unkF0.vec.vy << 16;
+        D_801B497C->unk50[5].word = D_801B4960->unkF0.vec.vz << 16;
+        D_801B4980 += 2;
+    }
+    D_801A1C48[D_801B497C->unk18.bytes[0]]();
+}
 
 INCLUDE_ASM("asm/ovl/effect_204/nonmatchings/effect_204", func_8019D614);
 
@@ -2937,9 +3951,71 @@ void func_8019D830(void) {
     D_801B4980 += (value & 0xF) + 2;
 }
 
-INCLUDE_ASM("asm/ovl/effect_204/nonmatchings/effect_204", func_8019D878);
+void func_8019D878(void) {
+    // The match needs the flags sign-extended when loaded but not on every pass, so an s32 and a cast.
+    s32 flags = (s16)D_801B4964->unk4A;
+    BattleEffectSlot *slot = D_801B4970->unk60[D_801B497C->unk18.bytes[3]];
+    s32 size = slot->unk026;
+    s32 above;
+    s32 below;
+    s32 value; // the match needs this local reused for the script value and the product
+    u8 *dst;
+    s32 i;
 
-INCLUDE_ASM("asm/ovl/effect_204/nonmatchings/effect_204", func_8019D9C8);
+    if (flags & D_801B4964_STRUCT_UNK4A_FLAG_200) {
+        func_801921F8(&slot->unk060, 0, 4096, &slot->mtx);
+        // unk036 is unsigned in the shared struct, but the original loads it sign-extended here.
+        above = D_801B4960->unkF0.fields.unk4 - (s16)slot->unk036;
+        below = slot->unk03C - D_801B4960->unkF0.fields.unk4;
+        if (above < below) {
+            above = below;
+        }
+        if (size < above) {
+            size = above;
+        }
+    }
+    value = D_801B4980[1];
+    value = (value * size) << 8;
+    dst = (u8 *)D_801B497C->unk50;
+    /**
+     * The match needs i to count bytes, with a signed limit; indexing the array makes gcc walk a pointer.
+     * The address of each element is a byte address because of that, so the store casts it back to the
+     * element's type.
+     */
+    for (i = 0; i < (s32)sizeof(D_801B497C->unk50); i += sizeof(D_801B497C_Struct_Unk50)) {
+        if (flags & D_801B4964_STRUCT_UNK4A_FLAG_8000) {
+            ((D_801B497C_Struct_Unk50 *)&dst[i])->word = value;
+        }
+        flags <<= 1;
+    }
+    D_801A1C48[D_801B497C->unk18.bytes[0]]();
+    func_80193410();
+    D_801B4980 += 2;
+}
+
+void func_8019D9C8(void) {
+    // The match needs the flags sign-extended when loaded but not on every pass, so an s32 and a cast.
+    s32 flags = (s16)D_801B4964->unk4A;
+    // The tables hold byte offsets, and GET_OFFSET adds in the wrong order for the match.
+    u8 *src = (u8 *)&func_801911DC(D_801B4980[1])->unk8C;
+    u8 *dst = (u8 *)D_801B497C->unk50;
+    s32 offset; // the match needs one local for both byte offsets
+    s32 value;
+    s32 i;
+
+    for (i = 0; i < D_801B497C_STRUCT_UNK50_COUNT; i++) {
+        if (flags & D_801B4964_STRUCT_UNK4A_FLAG_8000) {
+            offset = D_801A1FD0[i];
+            value = func_80191674(*(s16 *)&src[offset]) << 16;
+            offset = D_801A1FC8[i];
+            *(s32 *)&dst[offset] += value;
+        }
+        flags <<= 1;
+    }
+    D_801A1C48[D_801B497C->unk18.bytes[0]]();
+    func_80193410();
+    D_801B4980 += 2;
+}
 
 void func_8019DAEC(void) {
     s32 angle = func_80191674(4096);
@@ -2975,7 +4051,50 @@ void func_8019DBCC(void) {
 void func_8019DC80(void) {
 }
 
-INCLUDE_ASM("asm/ovl/effect_204/nonmatchings/effect_204", func_8019DC88);
+void func_8019DC88(void) {
+    u16 bits = D_801B4964->unk4A & D_801B4964_STRUCT_UNK4A_FLAG_200; // the match needs the bit in a u16 first
+    s32 fromScript = bits;
+    s32 frames = D_801B4980[1];
+    s32 divisor = frames * (frames + 1);
+    D_801B497C_Struct *target;
+    D_801B497C_Struct *src;
+    s16 *dst;
+    u16 flags;
+    s32 value;
+    s32 i;
+
+    if (fromScript) { // the original leaves target unset here; the loop steps it but never reads through it
+        D_801B4980 += 2;
+    } else {
+        target = func_801911DC(D_801B4980[2]);
+        D_801B4980 += 3;
+    }
+    src = D_801B497C;
+    dst = D_801B497C->unk68.parts.unk18;
+    flags = D_801B4964->unk4A;
+    for (i = 0; i < D_801B497C_STRUCT_UNK50_COUNT; i++, flags <<= 1) {
+        if (flags & D_801B4964_STRUCT_UNK4A_FLAG_8000) {
+            if (fromScript) {
+                value = src->unk68.words[0] * frames;
+                value = (*D_801B4980 << 16) - value;
+                value /= divisor;
+                D_801B4980++;
+                value >>= 7;
+            } else {
+                value = (src->unk68.words[0] >> 4) * frames;
+                value += src->unk50[0].word >> 4;
+                value = (target->unk50[0].word >> 4) - value;
+                value /= divisor;
+                value >>= 3;
+            }
+            dst[i] = value >> 4;
+        }
+        // The match needs both struct pointers stepped by one word; indexing unk50 and unk68 with i doesn't match.
+        target = (D_801B497C_Struct *)((u8 *)target + sizeof(D_801B497C_Struct_Unk50));
+        src = (D_801B497C_Struct *)((u8 *)src + sizeof(D_801B497C_Struct_Unk50));
+    }
+    func_8019DE40();
+}
 
 static void func_8019DE40(void) {
     s32 flags = 0;
@@ -3066,7 +4185,78 @@ void func_8019E074(void) {
     D_801B497C->unk12 = value;
 }
 
-INCLUDE_ASM("asm/ovl/effect_204/nonmatchings/effect_204", func_8019E098);
+void func_8019E098(void) {
+    D_801B497C_Struct *entry;
+    D_801B497C_Struct *current;
+    func_8019E098_saved saved;
+    func_8019E098_dst dst;
+    s32 *src;
+    u8 *list;
+    s32 value;
+    s32 i;
+    s32 index;
+
+    list = D_801B498C;
+    saved.word = D_801B4970->unk38 - 1;
+    value = list[saved.word];
+    if (value == D_801B498C_VALUE_FF) { // when this fails, the original still stores entry at the end, unset
+        i = 0;
+        // Both loops use goto because gcc loads 0xFF only once, before the loop, in a while (1) loop, and copies
+        // the test of a while loop to its end.
+    find:
+        value = list[i];
+        if (value != D_801B498C_VALUE_FF) {
+            i++;
+            goto find;
+        }
+        index = 0;
+        entry = D_801B4968->unk90;
+    search:
+        if (entry->unk0[0] != 0) {
+            entry++;
+            index++;
+            goto search;
+        }
+        list[i] = index;
+        // unk0 holds addresses as s32. The match needs the offset read into the local before the address is added.
+        value = D_801B4980[1];
+        value += (s32)D_801B4980;
+        entry->unk0[0] = value;
+        D_801B4970->unk18++;
+        func_80190FB4(index);
+        entry->unk50[3].word = D_801B497C->unk50[3].word;
+        entry->unk50[4].word = D_801B497C->unk50[4].word;
+        entry->unk50[5].word = D_801B497C->unk50[5].word;
+        entry->unk50[0].word = D_801B497C->unk50[0].word;
+        entry->unk50[1].word = D_801B497C->unk50[1].word;
+        entry->unk50[2].word = D_801B497C->unk50[2].word;
+        entry->unk18.bytes[0] = D_801B497C->unk18.bytes[0];
+        entry->unk48 = D_801B497C->unk48;
+        entry->unk18.bytes[3] = D_801B497C->unk18.bytes[3];
+        // The match needs i cleared before the pointers are set, and the pointer walks.
+        i = 0;
+        src = D_801B497C->unkB0.words;
+        dst.words = entry->unkB0.words;
+        for (; i < D_801B497C_STRUCT_UNKB0_COUNT; i++) {
+            *dst.words++ = *src++;
+        }
+        current = D_801B497C;
+        entry->unk14 = current->unk12;
+        entry->unk16 = current->unk14;
+        // The match needs the cast for an unsigned load; func_801A0C0C needs the field to be signed.
+        dst.word = (u16)D_801B4970->unk0;
+        D_801B4970->unk0 = dst.word + 1;
+        entry->unk12 = dst.word;
+        D_801B497C = entry;
+        saved.ptr = current;
+        value = entry->unk18.bytes[0];
+        D_801A1C48[value]();
+        func_80193410();
+        D_801B497C = saved.ptr;
+    }
+    D_801B4960->unkF0.fields.unkC.structPtr = entry;
+    D_801B4980 += 2;
+}
 
 void func_8019E2A8(void) {
     func_8019E098();
@@ -3110,12 +4300,30 @@ static void func_8019E3E8(void) {
 
 void func_8019E414(void) {
     D_801B497C->unk18.bytes[0] = D_801B4980[1];
-    D_801B497C->unkB0 = D_801B4980[2];
+    D_801B497C->unkB0.parts.unk0 = D_801B4980[2];
     D_801A1C48[D_801B497C->unk18.bytes[0]]();
     D_801B4980 += 3;
 }
 
-INCLUDE_ASM("asm/ovl/effect_204/nonmatchings/effect_204", func_8019E494);
+void func_8019E494(void) {
+    s32 value = D_801B4980[1]; // the match needs this local reused for the script value and the height difference
+    s32 index;
+    D_801B497C_Struct *target;
+
+    D_801B497C->unk18.bytes[0] = value;
+    index = D_801B4980[2];
+    D_801B497C->unkB0.parts.unk0 = index;
+    target = func_801911DC(index);
+    if (value == FUNC_8019E494_VALUE_3) {
+        D_801B497C->unk50[5].word =
+            func_80192194(target->unk94.vx, target->unk94.vz, D_801B497C->unk94.vx, D_801B497C->unk94.vz) << 16;
+        D_801B497C->unk50[3].word = D_801B4960->unkF0.fields.unkC.word << 16;
+        value = D_801B497C->unk94.vy - target->unk94.vy;
+        D_801B497C->unk50[4].word = value << 16;
+    }
+    D_801A1C48[D_801B497C->unk18.bytes[0]]();
+    D_801B4980 += 3;
+}
 
 void func_8019E59C(void) {
 }
@@ -3303,7 +4511,39 @@ void func_8019EAD8(void) {
     D_801B497C->unkCC = color | blue;
 }
 
-INCLUDE_ASM("asm/ovl/effect_204/nonmatchings/effect_204", func_8019EB64);
+void func_8019EB64(void) {
+    D_801B497C_Struct *source = func_801911DC(D_801B4980[1]);
+    s32 scale = source->unk8C.vx;
+    s32 color = source->unk94.vx * scale / 256;
+    s32 green = source->unk94.vy * scale / 256;
+    s32 blue = source->unk94.vz * scale / 256;
+    s32 *dest;
+
+    if (color > 0xFF) {
+        color = 0xFF;
+    } else if (color < 0) {
+        color = 0;
+    }
+    if (green > 0xFF) {
+        green = 0xFF;
+    } else if (green < 0) {
+        green = 0;
+    }
+    if (blue > 0xFF) {
+        blue = 0xFF;
+    } else if (blue < 0) {
+        blue = 0;
+    }
+    green <<= 8;
+    blue <<= 16;
+    color = color | green | blue;
+    // The match needs a pointer to the field; a direct load is moved before the D_801B4980 update.
+    dest = &D_801B497C->unkCC;
+    D_801B4980 += 2;
+    // The match needs the kept top byte in blue, as in func_8019EAD8.
+    blue = *dest & D_801B497C_STRUCT_UNKCC_MASK_FF000000;
+    *dest = color | blue;
+}
 
 void func_8019EC88(void) {
     s32 color;
@@ -3367,7 +4607,46 @@ void func_8019EDF8(void) {
     D_801B497C->unk94.pad = D_801B4970->unk1C + value + high;
 }
 
-INCLUDE_ASM("asm/ovl/effect_204/nonmatchings/effect_204", func_8019EE40);
+void func_8019EE40(void) {
+    s16 value = D_801B4980[1];
+    // The match needs this second local; shifting value itself fills the delay slot of the first call differently.
+    s32 bank = value;
+    s32 position;
+    s32 offset; // The match needs this reused for the top four bits of unk4A.
+    s32 *copy;
+    D_801B497C_Struct *source;
+
+    func_80191AA8(value & 0xFF);
+    D_801B4960->unkF0.fields.unk0.word = D_801B4960->unkF0.fields.unkC.word;
+    // The match needs copy; indexing D_801B58CC directly loads its address too late.
+    copy = D_801B58CC;
+    D_801B4960->unkF0.pointers.unk8 = (u16 *)&copy[(bank >> 8) * FUNC_8019F20C_COUNT];
+    position = D_801B4980[2];
+    offset = position & 0xFF;
+    // The match needs this line before the store to unkC; after it, position gets another register.
+    D_801B4960->unkF0.pointers.unk0 += offset;
+    D_801B4960->unkF0.pointers.unkC = position;
+    D_801B4960->unkF0.pointers.unk8 += offset;
+    offset = D_801B4964->unk4A >> 12;
+    switch (offset) {
+    case 1:
+        D_801B4960->unkF0.pointers.unk4 = D_801B4980[3];
+        source = func_801911DC(D_801B4980[4]);
+        func_80191C64(source->unk8C.vx, source->unk8C.vy, source->unk8C.vz);
+        D_801B4980 += 5;
+        break;
+    case 2:
+        D_801B4960->unkF0.pointers.unk4 = D_801B4980[3];
+        func_80191C64(D_801B497C->unk8C.vx, D_801B497C->unk8C.vy, D_801B497C->unk8C.vz);
+        D_801B4980 += 4;
+        break;
+    default:
+        D_801B4960->unkF0.pointers.unk4 = 256;
+        func_80191C64(D_801B497C->unk8C.vx, D_801B497C->unk8C.vy, D_801B497C->unk8C.vz);
+        D_801B4980 += 3;
+        break;
+    }
+}
 
 void func_8019EFB8(void) {
 }
@@ -3470,7 +4749,32 @@ void func_8019F20C(s32 arg0, s32 *arg1, s32 *arg2) {
     D_801B4980 += 3;
 }
 
-INCLUDE_ASM("asm/ovl/effect_204/nonmatchings/effect_204", func_8019F278);
+void func_8019F278(void) {
+    if (D_801B5848 == 0) {
+        s32 value = D_801B4964->unk4A; // The match needs this reused for the rectangle's index.
+
+        if (value & D_801B4964_STRUCT_UNK4A_FLAG_8000) {
+            value = D_801B4980[1];
+            // The match needs the byte offset added first; indexing unk98 swaps the operands.
+            func_800BB024(GET_OFFSET(RECT, D_801B4968->unk98, value * sizeof(RECT)), D_801B4968->unkB4);
+            D_801B4980 += 2;
+        } else if (value & D_801B4964_STRUCT_UNK4A_FLAG_4000) {
+            value = D_801B4980[1];
+            func_800BB024(GET_OFFSET(RECT, D_801B4968->unk98, value * sizeof(RECT)),
+                          // The match needs the pointer added first; GET_OFFSET swaps the operands.
+                          (u16 *)((u8 *)D_801B43FC[D_801B4980[2] & 0x7F] + (D_801B4980[3] << 12)));
+            D_801B4980 += 4;
+        } else if (value & D_801B4964_STRUCT_UNK4A_FLAG_2000) {
+            // The rectangle is stored in the script itself.
+            func_800BB024((RECT *)&D_801B4980[1], D_801B4968->unkB4);
+            D_801B4980 += 5;
+        } else {
+            func_8019F5A4();
+        }
+    } else {
+        D_801B4964->unk3E = D_801B497C->unkC8;
+    }
+}
 
 static void func_8019F3C4(s32 arg0) {
     func_8019F630(arg0);
@@ -3486,7 +4790,9 @@ void func_8019F46C(void) {
     D_801B4980 += 3;
 }
 
-INCLUDE_ASM("asm/ovl/effect_204/nonmatchings/effect_204", func_8019F484);
+void func_8019F484(void) {
+    D_801B4980 += 5;
+}
 
 void func_8019F49C(void) {
 }
@@ -3770,7 +5076,40 @@ void func_8019FDA4(void) {
     D_801B497C->unk9C = value;
 }
 
-INCLUDE_ASM("asm/ovl/effect_204/nonmatchings/effect_204", func_8019FDC8);
+void func_8019FDC8(void) {
+    D_801B497C_Struct *from;
+    D_801B497C_Struct *to;
+    D_801B4B0C_Struct *matrix;
+    s16 *cell;
+
+    if (D_801B4980[1] == 0) {
+        from = D_801B497C;
+    } else {
+        from = func_801911DC(D_801B4980[1]);
+    }
+    if (D_801B4980[2] == 0) {
+        to = D_801B497C;
+    } else {
+        to = func_801911DC(D_801B4980[2]);
+    }
+    matrix = func_80191324();
+    func_801926E8(&from->unk94, &to->unk94, &matrix->mtx);
+    if (D_801B4964->unk4A & D_801B4964_STRUCT_UNK4A_FLAG_1000) {
+        matrix->mtx.t[0] = to->unk94.vx;
+        matrix->mtx.t[1] = to->unk94.vy;
+        matrix->mtx.t[2] = to->unk94.vz;
+    } else {
+        matrix->mtx.t[0] = from->unk94.vx;
+        matrix->mtx.t[1] = from->unk94.vy;
+        matrix->mtx.t[2] = from->unk94.vz;
+    }
+    CompMatrix(&D_801B4B0C[0].mtx, &matrix->mtx, &matrix->mtx);
+    // The match needs the store made through a pointer; assigning the field directly lets gcc load
+    // D_801B4980 before the store.
+    cell = &matrix->parts.unk12;
+    *cell = 0;
+    D_801B4980 += 3;
+}
 
 INCLUDE_ASM("asm/ovl/effect_204/nonmatchings/effect_204", func_8019FF0C);
 
@@ -4058,12 +5397,47 @@ void func_801A0C0C(void) {
     D_801B497C->unk0[0] = D_801B4968->unk94;
 }
 
-void func_801A0E38(void) {
+static void func_801A0E38(void) {
     D_801B4978->unk0 = 1;
     func_801A0C0C();
 }
 
-INCLUDE_ASM("asm/ovl/effect_204/nonmatchings/effect_204", func_801A0E64);
+void func_801A0E64(void) {
+    func_801A0E64_value value;
+    D_801B497C_Struct *entry;
+    s32 *word;
+    s32 i;
+
+    if (D_801B4968->unkD0 < D_801B4968->unkD1) {
+        value.ptr = D_801B4980;
+        entry = D_801B497C;
+        D_801B4968->unkD0++;
+        func_801A0C0C();
+        D_801B4980 = value.ptr;
+        D_801B497C = entry;
+        // The match needs the pointer stepped here; indexing it moves the load.
+        value.word = *++value.ptr;
+        // The offset is in bytes.
+        D_801B4980 = (s16 *)((u8 *)D_801B4980 + value.word);
+        D_801B4964->unk44 = 0;
+        D_801B4964->unk3E = 0;
+    } else {
+        // The byte list is filled a word at a time. Indexing word here makes the compiler fill it backwards.
+        word = (s32 *)D_801B498C;
+        value.word = -1;
+        for (i = 0; i < D_801B498C_COUNT / 4; i++) {
+            *word++ = value.word;
+        }
+        // unk8 is cleared through word because a direct store doesn't match.
+        word = &D_801B4978->unk8.word;
+        *word = 0;
+        D_801B4980 = NULL;
+        D_801B497C->unk0[0] = D_801B497C->unk0[1] = D_801B497C->unk0[2] = 0;
+        D_801B4964->unk3E = -1;
+        D_801B4970->unk18 = 0;
+        D_801B4970->unk1A = 4;
+    }
+}
 
 void func_801A0F74(void) {
     s32 count = D_801B4970->unk1A;
@@ -4098,7 +5472,47 @@ static void func_801A104C(void) {
     D_801B4970->unk1A = 0;
 }
 
-INCLUDE_ASM("asm/ovl/effect_204/nonmatchings/effect_204", func_801A106C);
+static void func_801A106C(void) {
+    EffectAnimSet *animSet;
+    EffectAnim *anim;
+    func_801A106C_result result;
+    BattleEffectSlot *entry;
+    SubEntry *part;
+    s16 *dest;
+    s32 i;
+    s32 count;
+    s32 seen;
+    s32 value; // The match needs this reused for the byte offset and the bit.
+
+    value = D_801B4968->unkD0;
+    animSet = D_801B4968->unkC0;
+    value *= sizeof(EffectAnim);
+    anim = animSet->anims;
+    anim = GET_OFFSET(EffectAnim, anim, value);
+    D_801B4968->unkCC = anim;
+    result.anim = anim;
+    D_801B4970->unk44 = animSet->slot;
+    D_801B4970->unk48[0] = animSet->anims->parts->half[0].unk0;
+    for (i = 0, entry = D_800EF2D0, dest = D_801B4970->unk4E; i < D_800EF2D0_COUNT; entry++, dest++, i++) {
+        *dest = entry->flags;
+    }
+    seen = 0;
+    count = 0;
+    // The match needs this loop to count down.
+    for (i = result.anim->unk010, part = result.anim->parts; i > 0; i--, part++) {
+        result.word = part->half[0].unk0;
+        value = 1;
+        value <<= result.word;
+        if (!(seen & value)) {
+            D_801B4970->unk48[count] = result.word;
+            seen |= value;
+            D_801B4970->unkCC[result.word] = count;
+            count++;
+        }
+    }
+    D_801B497C->unk18.bytes[3] = D_801B4970->unk48[0];
+    D_801B4970->unk40.parts.unk1 = count;
+}
 
 INCLUDE_ASM("asm/ovl/effect_204/nonmatchings/effect_204", func_801A1178);
 
@@ -4107,7 +5521,38 @@ void func_801A1370(void) {
     D_801B4980++;
 }
 
-INCLUDE_ASM("asm/ovl/effect_204/nonmatchings/effect_204", func_801A139C);
+static void func_801A139C(void) {
+    s32 i;
+    s32 value; // The match needs this reused for unk42 and unk12.
+    u16 *entry;
+
+    if (D_801B4964->unk43 == 0) {
+        D_801B497C->unk0[0] = 0;
+        D_801B497C->unk0[1] = 0;
+        D_801B497C->unk0[2] = 0;
+        // The first two halfwords of unkC are cleared as one packed word.
+        *(s32 *)D_801B497C->unkC = 0;
+        value = D_801B4964->unk42;
+        func_80191030(value);
+        func_801910EC(value);
+        D_801B4980 = NULL;
+        D_801B4970->unk18--;
+        D_801B4964->unk3E = D_801B497C->unkC8;
+        D_801B4964->unk44--;
+        value = D_801B497C->unk12;
+        // The match needs the entries read as unsigned through a pointer walk; indexing the array doesn't match.
+        entry = (u16 *)D_801B530C;
+        for (i = 0; i < D_801B530C_COUNT; i++, entry++) {
+            if (value == *entry) {
+                *entry = 0;
+                return;
+            }
+        }
+    } else {
+        D_801B4980 = NULL;
+        D_801B4964->unk3E = -0x8000;
+    }
+}
 
 void func_801A1498(void) {
     if (func_801911DC(D_801B4980[1]) == D_801B4968->unk90) {
@@ -4174,6 +5619,60 @@ void func_801A16E8(void) {
     D_801B4980++;
 }
 
-INCLUDE_ASM("asm/ovl/effect_204/nonmatchings/effect_204", func_801A172C);
+// The match needs the gotos here. With loops, gcc loads the globals' addresses before the loop, and with the code
+// after run_script nested in its if, that code isn't placed at the end.
+static void func_801A172C(void) {
+    s32 value; // The match needs this reused for the list entry, the wait and the script halfword.
+    s32 script;
+
+    D_801B4964->unk3E = 0;
+    D_801B4964->unk44 = 0;
+next_entry:
+    value = D_801B498C[D_801B4964->unk44];
+    if (value == D_801B498C_VALUE_FF) {
+        return;
+    }
+    if (D_801B4964->unk45 == 0 || value & D_801B498C_FLAG_80) {
+        D_801B4964->unk42 = value & ~D_801B498C_FLAG_80;
+        // The match needs the byte offset added first; indexing swaps the operands.
+        D_801B497C = GET_OFFSET(D_801B497C_Struct, D_801B4968->unk90,
+                                D_801B4964->unk42 * sizeof(D_801B497C_Struct));
+        D_801B4964->unk43 = 0;
+        do {
+            // unk0 holds addresses as s32.
+            script = D_801B497C->unk0[D_801B4964->unk43];
+            D_801B4980 = (s16 *)script;
+            if (script > 0) {
+                goto run_script;
+            }
+        script_done:
+            D_801B4964->unk43++;
+        } while (D_801B4964->unk43 < D_801B497C_STRUCT_UNK0_COUNT);
+    }
+    D_801B4964->unk44++;
+    goto next_entry;
+
+run_script:
+    value = D_801B497C->unkC[D_801B4964->unk43];
+    if (value > 0) {
+        value -= D_801B497C->unkC8;
+        D_801B497C->unkC[D_801B4964->unk43] = value;
+    } else {
+    loop:
+        value = *D_801B4980;
+        D_801B4964->unk4A = value;
+        // The match needs the mask in its own statement.
+        value &= D_801B4964_STRUCT_UNK4A_MASK_1FF;
+        D_801A1FD8[value]();
+        if (D_801B4964->unk3E == 0) {
+            goto loop;
+        }
+        value = D_801B4964->unk3E - D_801B497C->unkC8;
+        D_801B497C->unkC[D_801B4964->unk43] += value;
+        D_801B4964->unk3E = 0;
+        D_801B497C->unk0[D_801B4964->unk43] = (s32)D_801B4980;
+    }
+    goto script_done;
+}
 
 INCLUDE_ASM("asm/ovl/effect_204/nonmatchings/effect_204", func_801A191C);

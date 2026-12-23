@@ -48,7 +48,7 @@ static struct {
 } frames[MAX_FRAMES];
 static int nframes, frame_step;
 
-void port_script_write_frame(const char *path) {
+static void write_frame(const char *path) {
     int w, h;
     unsigned char *rgb = Psyz_VideoAllocCapturedFrame(&w, &h);
     FILE *f;
@@ -169,7 +169,7 @@ void port_script_vsync(void) {
     }
     vblanks++;
     while (frame_step < nframes && frames[frame_step].vblank <= vblanks) {
-        port_script_write_frame(frames[frame_step++].path);
+        write_frame(frames[frame_step++].path);
     }
     if (after_battle) {
         follow_battle();

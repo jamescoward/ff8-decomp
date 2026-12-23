@@ -28,7 +28,7 @@
  *              hold buttons, write frames and end the program at set vblanks, write the sound to a
  *              WAV file, and draw a captured frame (port/runtime/script.c)
  * --remote     another program holds the buttons and reads psx_ram, over two open file descriptors
- *              (port/runtime/host/remote.c, port/tools/play.py)
+ *              (port/runtime/remote.c, port/tools/play.py)
  * --software   draw with PSY-Z's software renderer, which blends and dithers 15-bit pixels as the PS1
  *              does: the reference for the 3DS's renderer (port/tools/render_compare.py)
  * --watch-kernel
@@ -184,6 +184,42 @@ static void map_psx_memory(void) {
     }
 }
 
+/* --remote's link: the two file descriptors the other program left open for this one. */
+static FILE *remote_in, *remote_out;
+
+static int remote_line(char *line, size_t size) {
+    char *end;
+    fflush(remote_out);
+    if (!fgets(line, (int)size, remote_in)) {
+        return -1;
+    }
+    end = port_strchr(line, '\n');
+    if (end) {
+        *end = 0;
+    }
+    return 0;
+}
+
+static void remote_send(const void *data, size_t size) {
+    fwrite(data, 1, size, remote_out);
+}
+
+/* Returns -1 for a value that isn't two open file descriptors. */
+static int open_remote(const char *fds) {
+    static const PortRemote remote = {remote_line, remote_send};
+    char *end;
+    long in = strtol(fds, &end, 10), out;
+    if (end == fds || *end != ':') {
+        return -1;
+    }
+    out = strtol(end + 1, &end, 10);
+    if (*end || !(remote_in = fdopen((int)in, "r")) || !(remote_out = fdopen((int)out, "w"))) {
+        return -1;
+    }
+    port_remote_start(&remote);
+    return 0;
+}
+
 static void usage(void) {
     fputs("usage: ff8 --disc IMAGE [--disc IMAGE]... [--psxrel FILE] [--overlay NAME]... [--no-game] [--ram-dump FILE]\n"
           "           [--continue-missing] [--scenario FILE] [--frames N] [--pad VBLANK:BUTTONS]...\n"
@@ -217,7 +253,7 @@ int main(int argc, char **argv) {
         } else if (port_strcmp(argv[i], "--scenario-pokes") == 0 && i + 1 < argc) {
             port_scenario_write_pokes(argv[++i]);
         } else if (port_strcmp(argv[i], "--remote") == 0 && i + 1 < argc) {
-            if (port_remote_open(argv[++i]) != 0) {
+            if (open_remote(argv[++i]) != 0) {
                 usage();
             }
         } else if (port_strcmp(argv[i], "--ram-at") == 0 && i + 1 < argc) {
