@@ -2324,7 +2324,25 @@ void func_801A6218(void) {
     D_801CCF5C->unkA0.sv.vz = unk44->unk42[2] + z - D_801CCF5C->unk20.words.unk1C;
 }
 
-INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A62DC);
+void func_801A62DC(void) {
+    D_801CCF5C_Struct_Unk44 *unk44 = D_801CCF5C->unk44.ptr;
+    D_801CCF78_Struct *entry = func_801A11DC(D_801CCF78->unkB0.parts.unk6);
+    s32 angle = (unk44->unk10.words.unk4.words[1] >> 4) & 0xFFF;
+    // Holds the z offset first and the radius later: the match needs one variable for both.
+    s32 value = (rsin(angle) * entry->unk94.vz) >> 12;
+    s32 x;
+    s32 y;
+
+    D_801CCF5C->unkA0.sv.vz = unk44->unk42[2] + value;
+    value = rcos(angle) * entry->unk94.vz;
+    angle = (unk44->unk10.words.unk4.words[2] >> 4) & 0xFFF;
+    x = (value * entry->unk94.vx / entry->unk94.vz) >> 4;
+    x = (rcos(angle) * x) >> 20;
+    D_801CCF5C->unkA0.sv.vx = unk44->unk42[0] + x - D_801CCF5C->unk20.words.unk18;
+    y = (value * entry->unk94.vy / entry->unk94.vz) >> 4;
+    y = (rsin(angle) * y) >> 20;
+    D_801CCF5C->unkA0.sv.vy = unk44->unk42[1] + y - D_801CCF5C->unk20.words.unk1C;
+}
 
 void func_801A6490(void) {
     D_801CCF5C_Struct_Unk44 *unk44;
