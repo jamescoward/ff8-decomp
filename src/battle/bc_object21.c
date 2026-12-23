@@ -228,6 +228,7 @@ typedef struct {
 #define FUNC_800DD28C_FLAG_8 0x8
 #define FUNC_800DD28C_FLAG_1E_800 0x800
 #define FUNC_800DD28C_FLAG_1E_1000 0x1000
+#define FUNC_800DDD70_FIELDD20_MASK 0x8001
 
 typedef struct {
     /** 0x00 */ s16 unk0;
@@ -912,7 +913,49 @@ void func_800DDD70(s32 arg0) {
     GP_RESTORE_RET(savedGp, usedGp);
 }
 #else
+#ifdef NON_MATCHING
+void func_800DDD70(s32 arg0) {
+    func_800DD28C_work *work = (func_800DD28C_work *)D_80103340;
+    func_800DD28C_scratch *spad = (func_800DD28C_scratch *)getScratchAddr(0xE4);
+    void *savedGp;
+    s32 level;
+    s32 i;
+
+    work->unk48 = 0;
+    work->unk4A = 0;
+    D_80103188 = 0;
+    if (g_gameState.mainData.fieldD20 & FUNC_800DDD70_FIELDD20_MASK) {
+        arg0 = 0;
+    }
+    func_800DD274(arg0);
+    work->unk0 = 0;
+    func_800DD280(1);
+    EnterCriticalSection();
+    GP_SAVE_SET(savedGp, spad);
+    if (arg0 != 0) {
+        for (i = 0; i < 32; i++) {
+            level = i * 7;
+            work->unk5C[i] = 0x62000000 | level << 16 | level << 8 | level;
+        }
+        work->unk52 = spad->unk2D;
+        work->unk53 = spad->unk2B;
+        work->unk54 = 0;
+        spad->unk2D = 6;
+        spad->unk2B = 0xFE;
+        spad->unk1E |= FUNC_800DD28C_FLAG_1E_800 | FUNC_800DD28C_FLAG_1E_1000;
+        func_800D5C28(6, func_800DD28C, func_800DD86C, NULL);
+        func_800D5D08(6, 3);
+    } else {
+        spad->unk1E &= ~(FUNC_800DD28C_FLAG_1E_800 | FUNC_800DD28C_FLAG_1E_1000);
+        func_800D5C28(6, func_800DD28C, NULL, NULL);
+    }
+    ExitCriticalSection();
+    func_800DD28C();
+    GP_RESTORE_RET(savedGp, spad);
+}
+#else
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object21", func_800DDD70);
+#endif
 #endif
 
 void func_800DDEE0(void) {
