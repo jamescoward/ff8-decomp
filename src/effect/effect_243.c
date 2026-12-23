@@ -132,6 +132,7 @@ static void func_801A0120(void);
 static void func_801A0184(void);
 static void func_801A0214(void);
 void func_801A0234(void);
+static void func_801A0500(void);
 static u8 *func_801A0B44(s32 arg0);
 s32 func_801A0BAC(func_800B2A84_Node *arg0);
 static void func_801A0E70(void);
@@ -253,7 +254,20 @@ static void func_801A0214(void) {
 
 INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A0234);
 
-INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A0500);
+static void func_801A0500(void) {
+    if (D_801CCF64->unk0 & D_801CCF64_STRUCT_UNK0_FLAG_8000) {
+        SetGeomOffset(160, 112);
+        SetGeomScreen(D_801CCF64->unk2);
+        SetGraphDebug(0);
+        SetDefDrawEnv(&D_801CDC48[0], 0, 0, 320, 224);
+        SetDefDrawEnv(&D_801CDC48[1], 320, 0, 320, 224);
+        SetDefDispEnv(&D_801CDD08[0], 320, 0, 320, 224);
+        SetDefDispEnv(&D_801CDD08[1], 0, 0, 320, 224);
+        D_801CDC48[0].isbg = D_801CDC48[1].isbg = 1;
+        D_801CDD08[0].screen.y = D_801CDD08[1].screen.y = 8;
+        D_801CDD08[0].screen.h = D_801CDD08[1].screen.h = 224;
+    }
+}
 
 s32 func_801A0600(void) {
     return 0;
