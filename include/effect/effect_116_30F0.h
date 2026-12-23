@@ -34,7 +34,8 @@ typedef struct D_801B3648_Entry {
 } D_801B3648_Entry;
 
 typedef struct {
-    /** 0x00000 */ u8 pad0[0x2C6A4];
+    /** 0x00000 */ u8 pad0[0x8D0];
+    /** 0x008D0 */ u8 unk8D0[0x2C6A4 - 0x8D0];
     /** 0x2C6A4 */ u8 unk2C6A4[0x8220];
     /** 0x348C4 */ u8 unk348C4[0x4220];
     /** 0x38AE4 */ u8 unk38AE4[0x3F18];

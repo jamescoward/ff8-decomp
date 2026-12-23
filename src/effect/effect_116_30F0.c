@@ -89,13 +89,33 @@ typedef struct {
     /** 0x04 */ func_80196344_Unk4 *unk4;
     /** 0x08 */ u16 unk8;
     /** 0x0A */ u16 unkA;
-    /** 0x0C */ u8 padC[0x18 - 0xC];
+    /** 0x0C */ s16 unkC;
+    /** 0x0E */ s16 unkE;
+    /** 0x10 */ s16 unk10;
+    /** 0x12 */ s16 unk12;
+    /** 0x14 */ u32 unk14;
     /** 0x18 */ u32 unk18;
-    /** 0x1C */ u8 pad1C[0x90 - 0x1C];
+    /** 0x1C */ u8 pad1C[0x5C - 0x1C];
+    /** 0x5C */ CVECTOR unk5C;
+    /** 0x60 */ u16 unk60;
+    /** 0x62 */ u16 unk62;
+    /** 0x64 */ s32 unk64;
+    /** 0x68 */ s32 unk68;
+    /** 0x6C */ s32 unk6C;
+    /** 0x70 */ s32 unk70;
+    /** 0x74 */ DR_TWIN unk74;
+    /** 0x80 */ DR_TWIN unk80;
+    /** 0x8C */ s32 unk8C;
     /** 0x90 */ s16 *unk90;
     /** 0x94 */ func_80196344_Unk4 *unk94;
-    /** 0x98 */ u8 pad98[0xA0 - 0x98];
+    /** 0x98 */ POLY_FT3 *unk98;
+    /** 0x9C */ DR_TWIN *unk9C;
 } func_80196344_arg1; /* 0xA0 */
+
+typedef struct {
+    /** 0x00 */ u8 pad0[0x20];
+    /** 0x20 */ func_80196344_arg1 unk20;
+} func_80196744_work; /* 0xC0 */
 
 typedef struct {
     /** 0x00 */ func_800B2A84_Node node;
@@ -231,6 +251,8 @@ void func_801951BC(func_80196344_arg1 *arg0, u32 *arg1, s32 arg2);
 static void func_80196344(EffectMesh *arg0, func_80196344_arg1 *arg1, u32 *arg2, s32 arg3);
 
 void func_801964F4(func_80196344_arg1 *arg0);
+
+static void func_80196744(BattleEffectSlot *arg0, s32 arg1, RECT *arg2, s32 arg3, s32 arg4, s32 arg5, CVECTOR *arg6);
 
 static void func_801969AC(void);
 
@@ -737,7 +759,44 @@ static void func_80196344(EffectMesh *arg0, func_80196344_arg1 *arg1, u32 *arg2,
 
 INCLUDE_ASM("asm/ovl/effect_116/nonmatchings/effect_116_30F0", func_801964F4);
 
-INCLUDE_ASM("asm/ovl/effect_116/nonmatchings/effect_116_30F0", func_80196744);
+static void func_80196744(BattleEffectSlot *arg0, s32 arg1, RECT *arg2, s32 arg3, s32 arg4, s32 arg5, CVECTOR *arg6) {
+    RECT window0;
+    RECT window1;
+    struct EffectAttachment *attachment;
+    func_80196744_work *work = func_800B3698(sizeof(func_80196744_work));
+
+    attachment = &arg0->unk060;
+    work->unk20.unk8C = arg1;
+    func_800BD1B4(attachment, &arg0->mtx);
+    // unk8D0 is a shared buffer, other functions fill it with other records
+    work->unk20.unk4 = (func_80196344_Unk4 *)D_801B3648->unk8D0;
+    work->unk20.unkC = 0;
+    work->unk20.unkE = 0;
+    work->unk20.unk10 = 320;
+    work->unk20.unk12 = 216;
+    work->unk20.unk14 = arg0->unk028.word;
+    work->unk20.unk18 = arg0->unk07C;
+    window0.x = window0.y = 0;
+    window0.w = window0.h = 256;
+    setTexWindow(&work->unk20.unk74, &window0);
+    window1.x = 0;
+    window1.y = 128;
+    window1.w = window1.h = 128;
+    setTexWindow(&work->unk20.unk80, &window1);
+    work->unk20.unk68 = arg4 & 0x7F;
+    work->unk20.unk64 = arg5 & 0x7F;
+    work->unk20.unk6C = work->unk20.unk70 = 128;
+    work->unk20.unk62 = getTPage(1, 1, arg2->x, arg2->y);
+    work->unk20.unk60 = arg3;
+    work->unk20.unk5C = *arg6;
+    work->unk20.unk98 = (POLY_FT3 *)D_800FA5F0; // D_800FA5F0 holds the address as a word
+    work->unk20.unk9C = D_801B17FC;
+    func_80196344(attachment->mesh, &work->unk20, D_800FA5E8->ot, 0);
+    D_800FA5F0 = (s32)work->unk20.unk98;
+    D_801B17FC = work->unk20.unk9C;
+    func_800BC420(attachment);
+    func_800B36B8(sizeof(func_80196744_work));
+}
 
 static void func_801969AC(void) {
     D_801B3648_Entry *entry = D_801B3648->unk40200;
