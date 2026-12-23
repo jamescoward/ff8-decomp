@@ -1,7 +1,7 @@
 # Effects that battles of the port went on without, for tools/agent/effects_order.py: EFFECT BATTLES, then
-# "first" for one that goes to the top of the list, and # and a note for the list. From 709 of the 1005
-# battles, played for 600 frames each on 2026-12-23. An effect counts once for each battle. A battle that an
-# older build stopped at its first missing effect counts for that one only.
+# "first" for one that goes to the top of the list, in the order of the lines here, and # and a note for the
+# list. From 709 of the 1005 battles, played for 600 frames each on 2026-12-23. An effect counts once for each
+# battle. A battle that an older build stopped at its first missing effect counts for that one only.
 3 35
 281 21 # split, and not handwritten: the functions the split marks that way only move GTE registers or blend vertices.
 121 18 # only the vertex blend is left, which another session is matching in every effect. Leave it.
@@ -21,7 +21,6 @@
 226 5
 10 3
 33 3
-144 3
 146 3
 148 3
 151 3
@@ -66,3 +65,14 @@
 322 1
 345 1
 207 0 first # the final battle calls `func_801A86B0`. A plain copy of effect 273's `func_801A146C` fails there, so it needs a worker.
+116 0 first # Quezacotl's summon. A new game gets Quezacotl in the classroom, and a run from NEW GAME stopped here first: `func_80190000`.
+185 0 first # Shiva's summon. A new game gets Shiva together with Quezacotl.
+201 0 first # Ifrit's summon. Ifrit is the first GF won in a battle, in the Fire Cavern.
+144 3 first # Blizzard. Fire, Thunder and Cure have all their C.
+15 0 first # drawing magic to stock it: `src/battle/bc_object3.c` gives command 6 this number. Drawing to cast uses the spell's own effect.
+141 0 first # Renzokuken. The target's file gives the effect, by how badly hurt Squall is and a random number: 160, 141, 259, 332 or 333 for nearly every monster.
+160 0 first # Renzokuken, see 141.
+259 0 first # Renzokuken, see 141.
+332 0 first # Renzokuken, see 141.
+333 0 first # Renzokuken, see 141.
+163 0 first # Rough Divide, the first finishing move of Renzokuken.

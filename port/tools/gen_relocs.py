@@ -16,10 +16,12 @@ pointer a psx_scratchpad one, and a function pointer the native function, by its
 the program's native index (linkinfo.json).
 
 Where a pointer can be: splat's typed `.word`s with a symbol operand, then a second pass over
-every other aligned word of the binary's data whose value is a function start, or an address in
-the binary's own data or main's. That pass catches the pointers in data splat didn't type
-(`bin` subsegments, words typed as halfwords), and lists each one, because those are where a
-wrong guess would come from.
+every other aligned word of the binary's data whose value is a function start, or an aligned address
+in the binary's own data. That pass catches the pointers in data splat didn't type (`bin` subsegments,
+words typed as halfwords), and lists each one, because those are where a wrong guess would come from:
+two texture coordinates or four pixels can look like an address. So it leaves out an address in main's
+data, which no overlay's untyped data has, and a battle stage, whose untyped data is only its model,
+camera and texture.
 
 psxrel.bin, little-endian: "FF8R", version, the link id, section count; per section {id,
 offset, size}. Section 0 is main, any other id is an overlay's id in linkinfo.json.
@@ -130,7 +132,9 @@ def relocs_of(b, bins, res, report, func_names):
             out.append(xb.bss_range())
         return [(lo, min(hi, MODE_SLOT)) for lo, hi in out if lo < MODE_SLOT] if x == "main" else out
 
-    known_data = data_ranges(b) + (data_ranges("main") if b != "main" else [])
+    if b.startswith("stage_"):
+        return relocs
+    known_data = data_ranges(b)
     # A menu screen's tables also point at menumain's functions. A battle effect's data has too many
     # words that only look like the battle's.
     callable_in = [b, "main"] + (["menumain"] if "menumain" in bi.under else [])
@@ -147,7 +151,7 @@ def relocs_of(b, bins, res, report, func_names):
                 if t is not None:
                     relocs[vram] = t
                     report.append("untyped pointer: %s 0x%08X -> function %s" % (b, vram, t))
-            elif any(rl <= value < rh for rl, rh in known_data):
+            elif value % 4 == 0 and any(rl <= value < rh for rl, rh in known_data):
                 relocs[vram] = "psx_ram + 0x%X" % (value & 0x1FFFFF)
                 report.append("untyped pointer: %s 0x%08X -> data 0x%08X" % (b, vram, value))
     return relocs

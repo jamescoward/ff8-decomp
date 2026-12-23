@@ -149,6 +149,7 @@ Adapted from ff9-decomp's tools/equiv.py (CC0).
 import argparse
 import bisect
 import collections
+import functools
 import hashlib
 import multiprocessing
 import os
@@ -244,27 +245,36 @@ def leftover(v, i):
 
 
 class Mem:
-    def __init__(self, seed, images, sparse=False, aligned=(), all_aligned=False):
+    def __init__(self, seed, images, sparse=False, aligned=(), all_aligned=False, fixed=None):
         self.seed = seed
+        # address -> the words that don't depend on the seed. Trials with the same images share it.
+        self.fixed = {} if fixed is None else fixed
         self.sparse = sparse
         self.aligned = aligned  # globals whose random word has its low two bits clear
         self.all_aligned = all_aligned  # the same for every random word
         self.images = images  # list of (start, bytes)
-        self.w = {}
+        self.words = {}  # address -> value of each aligned word whose four bytes have been written
+        self.partial = {}  # address -> the four bytes of the other words written, None where nothing was
+        self.changed = set()  # the words outside the stack written since the last digest()
+        self.counted = {}  # address -> what the word adds to total
+        self.total = 0
         self.cache = {}
-        self.digest = 0  # of every byte written outside the stack, whatever the order
         self.given = []  # (pointer, call number) for each local handed to an external call
 
     def base_word(self, a):
-        for start, data in self.images:
-            if start <= a < start + len(data) - 3:
-                return struct.unpack_from("<I", data, a - start)[0]
-        if STACK_TOP - 0x10000 <= a < STACK_TOP:
-            # The function's own frame and its callees': the two versions lay their frames
-            # out differently, so what a local holds before anything writes it can't compare.
-            return 0
-        v = self.cache.get(a)
+        v = self.fixed.get(a)
         if v is None:
+            v = self.cache.get(a)
+        if v is None:
+            for start, data in self.images:
+                if start <= a < start + len(data) - 3:
+                    v = self.fixed[a] = struct.unpack_from("<I", data, a - start)[0]
+                    return v
+            if STACK_TOP - 0x10000 <= a < STACK_TOP:
+                # The function's own frame and its callees': the two versions lay their frames
+                # out differently, so what a local holds before anything writes it can't compare.
+                self.fixed[a] = 0
+                return 0
             h = int.from_bytes(hashlib.blake2b(struct.pack("<II", self.seed, a), digest_size=8).digest(), "little")
             k = h % 100
             if self.sparse and k < 55:
@@ -300,15 +310,14 @@ class Mem:
             word = (word & ~(0xFF << lane)) | (((value >> (8 * i)) & 0xFF) << lane)
         self.cache[a & ~3] = word
 
-    def fetch(self, a):
-        """Instructions come from the image even if the function stored over them."""
-        return self.base_word(a)
-
     def rb(self, a):
         a &= MASK
-        v = self.w.get(a)
+        v = self.words.get(a & ~3)
         if v is not None:
-            return v
+            return (v >> (8 * (a & 3))) & 0xFF
+        written = self.partial.get(a & ~3)
+        if written and written[a & 3] is not None:
+            return written[a & 3]
         if self.given and STACK_TOP - 0x10000 <= a < STACK_TOP:
             # A local an external call was handed and may have filled: what it reads as goes by
             # which call got which pointer, not by where the frame put it.
@@ -321,20 +330,57 @@ class Mem:
         return (self.base_word(a & ~3) >> (8 * (a & 3))) & 0xFF
 
     def read(self, a, n):
+        a &= MASK
+        start = a & ~3
+        if a - start + n <= 4:
+            v = self.words.get(start)
+            if v is None and start not in self.partial and not (
+                    self.given and STACK_TOP - 0x10000 <= a < STACK_TOP):
+                v = self.base_word(start)
+            if v is not None:
+                return v if n == 4 else (v >> (8 * (a & 3))) & ((1 << (8 * n)) - 1)
         v = 0
         for i in range(n):
             v |= self.rb(a + i) << (8 * i)
         return v
 
     def write(self, a, v, n):
-        for i in range(n):
-            k, b = (a + i) & MASK, (v >> (8 * i)) & 0xFF
-            if not in_stack(k):
-                old = self.w.get(k)
-                if old is not None:
-                    self.digest ^= hash((k, old))
-                self.digest ^= hash((k, b))
-            self.w[k] = b
+        """Write the low n bytes of v at a, within one word."""
+        start = a & ~3
+        if n == 4:
+            self.words[start] = v & MASK
+            self.partial.pop(start, None)
+        else:
+            shift, mask = 8 * (a & 3), (1 << (8 * n)) - 1
+            word = self.words.get(start)
+            if word is not None:
+                self.words[start] = word & ~(mask << shift) | (v & mask) << shift
+            else:
+                written = self.partial.setdefault(start, [None] * 4)
+                for i in range(n):
+                    written[(a & 3) + i] = (v >> (8 * i)) & 0xFF
+                if None not in written:
+                    self.words[start] = int.from_bytes(bytes(written), "little")
+                    del self.partial[start]
+        if not STACK_TOP - 0x10000 <= start < STACK_TOP + 16:
+            self.changed.add(start)
+
+    def digest(self):
+        """A digest of every byte written outside the stack, whatever the order."""
+        for a in self.changed:
+            v = self.words.get(a)
+            new = hash((a, tuple(self.partial[a]) if v is None else v))
+            self.total ^= self.counted.get(a, 0) ^ new
+            self.counted[a] = new
+        self.changed.clear()
+        return self.total
+
+    @property
+    def w(self):
+        """address -> value of every byte written."""
+        out = {a + i: (v >> (8 * i)) & 0xFF for a, v in self.words.items() for i in range(4)}
+        out.update((a + i, b) for a, written in self.partial.items() for i, b in enumerate(written) if b is not None)
+        return out
 
 
 class AddressError(RuntimeError):
@@ -374,6 +420,18 @@ GTE_WRITES = {
 }
 
 
+@functools.lru_cache(maxsize=1)
+def gte_start(seed):
+    """What the GTE registers hold when a trial starts: the same for the original and the C."""
+    return [int.from_bytes(hashlib.blake2b(struct.pack("<II", seed, 0x6E000 + i), digest_size=4).digest(), "little")
+            for i in range(64)]
+
+
+LOADS = (0x20, 0x21, 0x22, 0x23, 0x24, 0x25, 0x26)
+STORES = (0x28, 0x29, 0x2A, 0x2B, 0x2E)
+MEMORY = LOADS + STORES + (0x32, 0x3A)
+
+
 class Cpu:
     def __init__(self, mem, lo, hi, protos, addr_names, seed, args, stops=(), gp=None, gte_ignore=()):
         self.m = mem
@@ -395,9 +453,7 @@ class Cpu:
         self.entry = {self.r[i]: REG_NAMES[i] for i in LEFTOVER_REGS}
         self.unset_args = {}  # {(call number, argument): the saved register it is, never set}
         self.rhi = self.rlo = 0
-        self.g = [0] * 64
-        for i in range(64):
-            self.g[i] = int.from_bytes(hashlib.blake2b(struct.pack("<II", seed, 0x6E000 + i), digest_size=4).digest(), "little")
+        self.g = list(gte_start(seed))
         self.calls = []
         self.at_call = []  # per call: digests of the memory written and of the GTE registers by then
         self.alias = {}
@@ -405,6 +461,7 @@ class Cpu:
         self.events = []
         self.path = []
         self.seen = set()
+        self.code = {}  # address -> decode()'s answer. Trials that run the same code share it.
         self.by_pointer = False  # whether the last jump was through a register
 
     def gte_cmd(self, word):
@@ -446,6 +503,34 @@ class Cpu:
     acknowledged_args = {}  # for the C: the original's unset_args that the option covers, by (call, argument, target)
     call_limit = None  # set for a function that never returns: stop at this many external calls
 
+    def decode(self, pc):
+        """The instruction at pc as (op, rs, rt, rd, x), or None outside the code that runs in place.
+        An op 0 instruction counts as op 0x40 + funct. x is what else it needs: where a branch or a
+        jump goes, the shift amount, the immediate as the instruction extends it, or for the others
+        the whole word."""
+        if not (self.lo <= pc < self.hi or any(a <= pc < b for a, b in self.inline)) or pc in self.stops:
+            return None
+        ins = self.m.base_word(pc)  # from the image even if the function stored over it
+        op, imm = ins >> 26, ins & 0xFFFF
+        if op == 0:
+            op = 0x40 + (ins & 63)
+            x = ins >> 6 & 31 if op in (0x40, 0x42, 0x43) else ins
+        elif op in (1, 4, 5, 6, 7):
+            x = (pc + 4 + (sx16(imm) << 2)) & MASK
+        elif op in (2, 3):
+            x = (pc + 4) & 0xF0000000 | (ins & 0x3FFFFFF) << 2
+        elif op in (0x0C, 0x0D, 0x0E):
+            x = imm
+        elif op == 0x0F:
+            x = imm << 16
+        elif op == 0x0B:
+            x = sx16(imm) & MASK
+        elif op in (0x08, 0x09, 0x0A) or op in MEMORY:
+            x = sx16(imm)
+        else:
+            x = ins
+        return op, ins >> 21 & 31, ins >> 16 & 31, ins >> 11 & 31, x
+
     def external(self, target):
         name = self.names.get(target, f"0x{target:08X}")
         # A call through a pointer goes by the pointer's type, not by whichever function the
@@ -472,7 +557,7 @@ class Cpu:
             if (len(self.calls), i, name) in self.acknowledged_args:
                 shown[i] = "unset $" + self.acknowledged_args[len(self.calls), i, name]
         self.calls.append((name, tuple(shown)))
-        self.at_call.append((self.m.digest, hash(tuple(self.gte_seen()))))
+        self.at_call.append((self.m.digest(), hash(tuple(self.gte_seen()))))
         self.m.given += [(a, len(self.calls)) for a in args if sp <= a < STACK_TOP]
         # From what is compared, so that a pointer into the frame gives both versions the same
         # result, and from the trial, so that a path behind a callee's result is taken in some.
@@ -487,91 +572,136 @@ class Cpu:
             self.r[i] = 0xC0000000 + len(self.calls) * 0x100 + i
 
     def run(self, pc):
-        r, m = self.r, self.m
+        r, m, code, seen = self.r, self.m, self.code, self.seen
+        read, write = m.read, m.write
         steps = 0
+        limit = self.max_steps * (1 if self.lo < 0x80600000 else 4)
         delay = None
         while True:
             steps += 1
-            if steps > self.max_steps * (1 if self.lo < 0x80600000 else 4):
+            if steps > limit:
                 self.events.append("step limit")
                 return
-            if pc == RA_SENTINEL:
-                return
-            inside = self.lo <= pc < self.hi or any(a <= pc < b for a, b in self.inline)
-            if not inside or pc in self.stops:
-                self.external(pc)
-                if len(self.calls) == self.call_limit:
-                    self.events.append("call limit")
+            ins = code.get(pc)
+            if ins is None:
+                if pc == RA_SENTINEL:
                     return
-                pc = r[31]
-                continue
-            ins = m.fetch(pc)
-            self.seen.add(pc)
-            npc = delay if delay is not None else pc + 4
-            delay = None
-            op = ins >> 26
-            rs, rt, rd = (ins >> 21) & 31, (ins >> 16) & 31, (ins >> 11) & 31
-            imm = ins & 0xFFFF
-            simm = sx16(imm)
-            target = None
-            if op == 0:
-                fn, sa = ins & 63, (ins >> 6) & 31
+                ins = self.decode(pc)
+                if ins is None:
+                    self.external(pc)
+                    if len(self.calls) == self.call_limit:
+                        self.events.append("call limit")
+                        return
+                    pc = r[31]
+                    continue
+                if pc in m.fixed:
+                    code[pc] = ins
+            seen.add(pc)
+            op, rs, rt, rd, x = ins
+            if delay is None:
+                npc = pc + 4
+            else:
+                npc, delay = delay, None
+            if op >= 0x40:
                 a, b = r[rs], r[rt]
-                v = None
-                if fn == 0x00: v = (b << sa) & MASK
-                elif fn == 0x02: v = b >> sa
-                elif fn == 0x03: v = (s32(b) >> sa) & MASK
-                elif fn == 0x04: v = (b << (a & 31)) & MASK
-                elif fn == 0x06: v = b >> (a & 31)
-                elif fn == 0x07: v = (s32(b) >> (a & 31)) & MASK
-                elif fn == 0x08:
-                    target = a
+                if op == 0x61 or op == 0x60: v = (a + b) & MASK
+                elif op == 0x40: v = (b << x) & MASK
+                elif op == 0x43: v = (s32(b) >> x) & MASK
+                elif op == 0x42: v = b >> x
+                elif op == 0x63 or op == 0x62: v = (a - b) & MASK
+                elif op == 0x65: v = a | b
+                elif op == 0x64: v = a & b
+                elif op == 0x6A: v = int(s32(a) < s32(b))
+                elif op == 0x6B: v = int(a < b)
+                elif op == 0x48:
+                    delay = a
                     self.by_pointer = True
-                elif fn == 0x09:
-                    target = a
+                    v = None
+                elif op == 0x49:
+                    delay = a
                     self.by_pointer = True
-                    r[rd] = (pc + 8) & MASK
-                elif fn == 0x0D:
-                    self.events.append(f"break {(ins >> 6) & 0xFFFFF}")
-                    return
-                elif fn == 0x0C:
-                    self.events.append("syscall")
-                    return
-                elif fn == 0x10: v = self.rhi
-                elif fn == 0x11: self.rhi = a
-                elif fn == 0x12: v = self.rlo
-                elif fn == 0x13: self.rlo = a
-                elif fn == 0x18:
-                    p = s32(a) * s32(b)
-                    self.rlo, self.rhi = p & MASK, (p >> 32) & MASK
-                elif fn == 0x19:
-                    p = a * b
-                    self.rlo, self.rhi = p & MASK, (p >> 32) & MASK
-                elif fn == 0x1A:
-                    if b == 0:
-                        self.rlo, self.rhi = (1 if s32(a) < 0 else MASK), a
-                    else:
-                        q = abs(s32(a)) // abs(s32(b))
-                        if (s32(a) < 0) != (s32(b) < 0):
-                            q = -q
-                        self.rlo, self.rhi = q & MASK, (s32(a) - q * s32(b)) & MASK
-                elif fn == 0x1B:
-                    if b == 0:
-                        self.rlo, self.rhi = MASK, a
-                    else:
-                        self.rlo, self.rhi = a // b, a % b
-                elif fn in (0x20, 0x21): v = (a + b) & MASK
-                elif fn in (0x22, 0x23): v = (a - b) & MASK
-                elif fn == 0x24: v = a & b
-                elif fn == 0x25: v = a | b
-                elif fn == 0x26: v = a ^ b
-                elif fn == 0x27: v = ~(a | b) & MASK
-                elif fn == 0x2A: v = int(s32(a) < s32(b))
-                elif fn == 0x2B: v = int(a < b)
+                    v = (pc + 8) & MASK
+                elif op == 0x52: v = self.rlo
+                elif op == 0x50: v = self.rhi
+                elif op == 0x44: v = (b << (a & 31)) & MASK
+                elif op == 0x46: v = b >> (a & 31)
+                elif op == 0x47: v = (s32(b) >> (a & 31)) & MASK
+                elif op == 0x66: v = a ^ b
+                elif op == 0x67: v = ~(a | b) & MASK
                 else:
-                    raise RuntimeError(f"special {fn:#x} at {pc:08X}")
+                    v = None
+                    if op == 0x4D:
+                        self.events.append(f"break {(x >> 6) & 0xFFFFF}")
+                        return
+                    elif op == 0x4C:
+                        self.events.append("syscall")
+                        return
+                    elif op == 0x51: self.rhi = a
+                    elif op == 0x53: self.rlo = a
+                    elif op == 0x58:
+                        p = s32(a) * s32(b)
+                        self.rlo, self.rhi = p & MASK, (p >> 32) & MASK
+                    elif op == 0x59:
+                        p = a * b
+                        self.rlo, self.rhi = p & MASK, (p >> 32) & MASK
+                    elif op == 0x5A:
+                        if b == 0:
+                            self.rlo, self.rhi = (1 if s32(a) < 0 else MASK), a
+                        else:
+                            q = abs(s32(a)) // abs(s32(b))
+                            if (s32(a) < 0) != (s32(b) < 0):
+                                q = -q
+                            self.rlo, self.rhi = q & MASK, (s32(a) - q * s32(b)) & MASK
+                    elif op == 0x5B:
+                        if b == 0:
+                            self.rlo, self.rhi = MASK, a
+                        else:
+                            self.rlo, self.rhi = a // b, a % b
+                    else:
+                        raise RuntimeError(f"special {op - 0x40:#x} at {pc:08X}")
                 if v is not None and rd:
                     r[rd] = v
+            elif op == 0x23:
+                addr = (r[rs] + x) & MASK
+                if addr & 3:
+                    raise AddressError(f"unaligned load at {pc:08X}")
+                v = read(addr, 4)
+                if rt: r[rt] = v
+            elif op == 0x09 or op == 0x08:
+                if rt: r[rt] = (r[rs] + x) & MASK
+            elif op == 0x2B:
+                addr = (r[rs] + x) & MASK
+                if addr & 3:
+                    raise AddressError(f"unaligned store at {pc:08X}")
+                write(addr, r[rt], 4)
+            elif op in (4, 5, 6, 7):
+                a, b = r[rs], r[rt]
+                if op == 5: cond = a != b
+                elif op == 4: cond = a == b
+                elif op == 6: cond = s32(a) <= 0
+                else: cond = s32(a) > 0
+                self.path.append(cond)
+                if cond:
+                    delay = x
+            elif op == 0x0F:
+                if rt: r[rt] = x
+            elif op == 0x0C:
+                if rt: r[rt] = r[rs] & x
+            elif op == 0x0D:
+                if rt: r[rt] = r[rs] | x
+            elif op == 0x0E:
+                if rt: r[rt] = r[rs] ^ x
+            elif op == 0x0A:
+                if rt: r[rt] = int(s32(r[rs]) < x)
+            elif op == 0x0B:
+                if rt: r[rt] = int(r[rs] < x)
+            elif op == 3:
+                r[31] = (pc + 8) & MASK
+                delay = x
+                self.by_pointer = False
+            elif op == 2:
+                delay = x
+                self.by_pointer = False
             elif op == 1:
                 a = s32(r[rs])
                 if rt in (0x10, 0x11):
@@ -579,92 +709,65 @@ class Cpu:
                 cond = a < 0 if rt in (0, 0x10) else a >= 0
                 self.path.append(cond)
                 if cond:
-                    target = (pc + 4 + (simm << 2)) & MASK
-            elif op in (2, 3):
-                if op == 3:
-                    r[31] = (pc + 8) & MASK
-                target = ((pc + 4) & 0xF0000000) | ((ins & 0x3FFFFFF) << 2)
-                self.by_pointer = False
-            elif op in (4, 5, 6, 7):
-                a, b = r[rs], r[rt]
-                cond = {4: a == b, 5: a != b, 6: s32(a) <= 0, 7: s32(a) > 0}[op]
-                self.path.append(cond)
-                if cond:
-                    target = (pc + 4 + (simm << 2)) & MASK
-            elif op in (8, 9):
-                if rt: r[rt] = (r[rs] + simm) & MASK
-            elif op == 0x0A:
-                if rt: r[rt] = int(s32(r[rs]) < simm)
-            elif op == 0x0B:
-                if rt: r[rt] = int(r[rs] < (simm & MASK))
-            elif op == 0x0C:
-                if rt: r[rt] = r[rs] & imm
-            elif op == 0x0D:
-                if rt: r[rt] = r[rs] | imm
-            elif op == 0x0E:
-                if rt: r[rt] = r[rs] ^ imm
-            elif op == 0x0F:
-                if rt: r[rt] = imm << 16
+                    delay = x
             elif op == 0x12:
-                sub = rs
-                if ins & (1 << 25):
-                    self.gte_cmd(ins)
-                elif sub == 0:
+                if x & (1 << 25):
+                    self.gte_cmd(x)
+                elif rs == 0:
                     if rt: r[rt] = self.g[rd]
-                elif sub == 2:
+                elif rs == 2:
                     if rt: r[rt] = self.g[32 + rd]
-                elif sub == 4:
+                elif rs == 4:
                     self.gte_load(rd, r[rt])
-                elif sub == 6:
+                elif rs == 6:
                     # RT33, L33 and LB3 keep 16 bits (a matrix's padding halfword goes into the upper half)
                     self.g[32 + rd] = sx16(r[rt]) & MASK if rd in (4, 12, 20) else r[rt]
                 else:
-                    raise RuntimeError(f"cop2 {ins:08X} at {pc:08X}")
-            elif op in (0x20, 0x21, 0x23, 0x24, 0x25, 0x22, 0x26):
-                addr = (r[rs] + simm) & MASK
-                if op == 0x20: v = m.read(addr, 1); v = v - 0x100 if v & 0x80 else v
-                elif op == 0x24: v = m.read(addr, 1)
-                elif op in (0x21, 0x25, 0x23) and addr & (1 if op != 0x23 else 3):
-                    raise AddressError(f"unaligned load at {pc:08X}")
-                elif op == 0x21: v = sx16(m.read(addr, 2))
-                elif op == 0x25: v = m.read(addr, 2)
-                elif op == 0x23: v = m.read(addr, 4)
+                    raise RuntimeError(f"cop2 {x:08X} at {pc:08X}")
+            elif op in LOADS:
+                addr = (r[rs] + x) & MASK
+                if op == 0x20:
+                    v = read(addr, 1)
+                    v = v - 0x100 if v & 0x80 else v
+                elif op == 0x24: v = read(addr, 1)
+                elif op in (0x21, 0x25):
+                    if addr & 1:
+                        raise AddressError(f"unaligned load at {pc:08X}")
+                    v = read(addr, 2)
+                    if op == 0x21: v = sx16(v)
                 elif op == 0x22:  # lwl
-                    al = addr & ~3; sh = addr & 3; w = m.read(al, 4)
+                    sh, w = addr & 3, read(addr & ~3, 4)
                     v = ((w << (8 * (3 - sh))) | (r[rt] & ((1 << (8 * (3 - sh))) - 1))) & MASK
                 else:  # lwr
-                    al = addr & ~3; sh = addr & 3; w = m.read(al, 4)
+                    sh, w = addr & 3, read(addr & ~3, 4)
                     v = (w >> (8 * sh)) | (r[rt] & ~(MASK >> (8 * sh)) & MASK)
                 if rt: r[rt] = v & MASK
-            elif op in (0x28, 0x29, 0x2B, 0x2A, 0x2E):
-                addr = (r[rs] + simm) & MASK
+            elif op in STORES:
+                addr = (r[rs] + x) & MASK
                 v = r[rt]
-                if op in (0x29, 0x2B) and addr & (1 if op == 0x29 else 3):
-                    raise AddressError(f"unaligned store at {pc:08X}")
-                if op == 0x28: m.write(addr, v, 1)
-                elif op == 0x29: m.write(addr & ~1, v, 2)
-                elif op == 0x2B: m.write(addr & ~3, v, 4)
+                if op == 0x28: write(addr, v, 1)
+                elif op == 0x29:
+                    if addr & 1:
+                        raise AddressError(f"unaligned store at {pc:08X}")
+                    write(addr, v, 2)
                 elif op == 0x2A:  # swl
                     sh = addr & 3
                     for i in range(sh + 1):
-                        m.write((addr & ~3) + i, v >> (8 * (3 - sh + i)), 1)
+                        write((addr & ~3) + i, v >> (8 * (3 - sh + i)), 1)
                 else:  # swr
                     sh = addr & 3
                     for i in range(4 - sh):
-                        m.write(addr + i, v >> (8 * i), 1)
+                        write(addr + i, v >> (8 * i), 1)
             elif op in (0x32, 0x3A):  # lwc2, swc2
-                addr = (r[rs] + simm) & MASK
+                addr = (r[rs] + x) & MASK
                 if addr & 3:
                     raise AddressError(f"unaligned cop2 access at {pc:08X}")
                 if op == 0x32:
-                    self.gte_load(rt, m.read(addr, 4))
+                    self.gte_load(rt, read(addr, 4))
                 else:
-                    m.write(addr, self.g[rt], 4)
+                    write(addr, self.g[rt], 4)
             else:
-                raise RuntimeError(f"op {op:#x} ({ins:08X}) at {pc:08X}")
-            r[0] = 0
-            if target is not None:
-                delay = target & MASK
+                raise RuntimeError(f"op {op:#x} ({x:08X}) at {pc:08X}")
             pc = npc
 
 
@@ -689,6 +792,7 @@ def definitions(text):
     return out
 
 
+@functools.lru_cache(maxsize=None)
 def nonmatching_functions():
     """[(source, function)] for every function defined in a NON_MATCHING block: `#ifdef
     NON_MATCHING` or `#if defined(NON_MATCHING)` up to its #else, or the #else of an #ifndef."""
@@ -896,14 +1000,23 @@ def pointer_globals(text, syms, func):
 _SITES = {}
 
 
+@functools.lru_cache(maxsize=None)
+def callers():
+    """function -> the files of the split asm with a `jal` to it, in grep's order."""
+    out = {}
+    p = subprocess.run(["grep", "-roE", r"\bjal\s+\w+", "asm"], capture_output=True, text=True, cwd=ROOT)
+    for line in p.stdout.splitlines():
+        path, _, jal = line.partition(":")
+        out.setdefault(jal.split()[1], {})[path] = None
+    return out
+
+
 def call_sites(func, binary):
     """[({arg: constant}, [(arg, copied from arg)])] for each `jal func` in the split asm."""
     if func in _SITES:
         return _SITES[func]
-    p = subprocess.run(["grep", "-rlE", r"\bjal\s+%s\b" % re.escape(func), "asm"],
-                       capture_output=True, text=True, cwd=ROOT)
     sites = []
-    for path in p.stdout.split():
+    for path in callers().get(func, ()):
         ins = []
         for line in open(os.path.join(ROOT, path)):
             if re.match(r"\s*\.L|glabel|\s*\w+:", line):
@@ -1159,6 +1272,7 @@ def compared_globals(images, lo, hi):
     return {g: sorted(v) for g, v in out.items()}
 
 
+@functools.lru_cache(maxsize=8)
 def original(binary):
     """The binary's symbols, those of the binaries under it included, its own functions as
     {name: (address, size)}, and the rodata and text of all of them (see code_images)."""
@@ -1188,6 +1302,13 @@ def split_asm(src, func):
         if name == func:
             return open(os.path.join(ROOT, folder, name + ".s")).read()
     raise copies.Differs("the file has no INCLUDE_ASM for %s" % func)
+
+
+def asm_size(src, func):
+    try:
+        return len(split_asm(src, func))
+    except (copies.Differs, OSError):
+        return 0
 
 
 def copy_key(args):
@@ -1383,8 +1504,11 @@ def check(src, func, binary, trials, verbose, seed=0, opts=None):
     if targets:
         todo += [(t, True) for t in range(seed + trials, seed + trials + trials // 2)]
     paths, bad, hits, skipped, first = set(), 0, {}, 0, []
+    fixed, code = {"orig": {}, "draft": {}}, {"orig": {}, "draft": {}}
+
     def run_one(which, t, seeded, call_limit, again, original=None):
-        mem = Mem(t, (dimg if which == "draft" else []) + images, aligned=aligned, all_aligned=again)
+        mem = Mem(t, (dimg if which == "draft" else []) + images, aligned=aligned, all_aligned=again,
+                  fixed=fixed[which])
         if seeded:
             for (addr, size), values in sorted(targets.items()):
                 h = hashlib.blake2b(struct.pack("<II", t, addr), digest_size=4).digest()
@@ -1415,6 +1539,7 @@ def check(src, func, binary, trials, verbose, seed=0, opts=None):
             cpu.undefined_arg = opts.get("undefined-arg")
             cpu.inline = inline
             cpu.kept = kept
+        cpu.code = code[which]
         cpu.call_limit = call_limit
         if again:
             cpu.max_steps = MAX_STEPS // 8
@@ -1566,11 +1691,21 @@ def main(argv=None):
         key = "%s %s %s" % (common.group(binary), func, src)
         jobs.append((key, options.get(key, {}), (src, func, binary, a.trials, a.v, a.seed, options.get(key, {}))))
     # The functions don't depend on each other: one process each, printed in their order.
-    pool = multiprocessing.Pool(min(a.j, len(jobs))) if a.j > 1 and len(jobs) > 1 else None
+    pool = None
+    if a.j > 1 and len(jobs) > 1:
+        nonmatching_functions(), callers()  # once here, for every process
+        pool = multiprocessing.get_context("fork").Pool(min(a.j, len(jobs)))
     imap = pool.imap if pool else map
     copy_of = same_as(jobs, imap)
     stands_for = collections.Counter(copy_of.values())
-    checked = iter(imap(check_job, [args for i, (_, _, args) in enumerate(jobs) if i not in copy_of]))
+    checks = [args for i, (_, _, args) in enumerate(jobs) if i not in copy_of]
+    if pool:
+        # The largest first, so that no core is left with a long one at the end.
+        started = {args[:3]: pool.apply_async(check_job, (args,))
+                   for args in sorted(checks, key=lambda args: asm_size(*args[:2]), reverse=True)}
+        checked = (started[args[:3]].get() for args in checks)
+    else:
+        checked = map(check_job, checks)
     results = []
     for i, (key, opts, (src, func, *_)) in enumerate(jobs):
         results.append(results[copy_of[i]] if i in copy_of else next(checked))

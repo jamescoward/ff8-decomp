@@ -5,6 +5,7 @@
 #include "common.h"
 #include "psxsdk/libgte.h"
 #include "effect/effect_125_024C.h"
+#include "effect/lib/func_801A0370.h"
 
 void func_801A024C(MATRIX *arg0, MATRIX *arg1) {
     VECTOR side;
@@ -35,6 +36,8 @@ void func_801A024C(MATRIX *arg0, MATRIX *arg1) {
     arg1->t[2] = arg0->t[2];
 }
 
-INCLUDE_ASM("asm/ovl/effect_125/nonmatchings/effect_125_024C", func_801A0370);
+void func_801A0370(EffectVertexAnim *anim, s32 frameA, s32 frameB, s32 t, SVECTOR *out) {
+    func_801A0370_1(anim, frameA, frameB, t, out);
+}
 
 INCLUDE_ASM("asm/ovl/effect_125/nonmatchings/effect_125_024C", func_801A0474);

@@ -6,14 +6,23 @@ data uses it. The battles that missed it are from a run of the port (`agent/effe
 
 | Effect | Battles that missed it | Battles with a monster that uses it | Player, disc 1 | Player, any | Functions with no C |
 |---|---|---|---|---|---|
-| 207 | 0 | 3 |  |  | 38 |
-| 121 | 18 | 124 | yes | magic | 1 |
+| 207 | 0 | 3 |  |  | 37 |
+| 116 | 0 | 0 | yes | GF | 70 |
+| 185 | 0 | 0 | yes | GF | 85 |
+| 201 | 0 | 0 | yes | GF | 91 |
+| 144 | 3 | 16 | yes | magic | 12 |
+| 15 | 0 | 13 |  | item | 19 |
+| 141 | 0 | 0 |  |  | not split |
+| 160 | 0 | 0 |  |  | not split |
+| 259 | 0 | 0 |  |  | not split |
+| 332 | 0 | 0 |  |  | not split |
+| 333 | 0 | 0 |  |  | not split |
+| 163 | 0 | 0 | yes | Renzokuken | 39 |
 | 122 | 15 | 133 | yes | magic | 1 |
 | 109 | 1 | 136 | yes | magic | 1 |
 | 123 | 8 | 63 | yes | magic | 2 |
+| 273 | 0 | 0 | yes | command | 1 |
 | 145 | 15 | 85 | yes | magic | 6 |
-| 273 | 0 | 0 | yes | command | 2 |
-| 146 | 3 | 81 |  | magic | 1 |
 | 24 | 0 | 51 | yes | magic | 4 |
 | 281 | 21 | 38 |  |  | 10 |
 | 115 | 0 | 8 | yes | magic | 5 |
@@ -24,16 +33,14 @@ data uses it. The battles that missed it are from a run of the port (`agent/effe
 | 294 | 0 | 0 | yes | item | 5 |
 | 296 | 0 | 0 | yes | item | 5 |
 | 118 | 2 | 60 | yes | magic | 7 |
-| 108 | 13 | 96 | yes | magic | 16 |
+| 108 | 13 | 96 | yes | magic | 15 |
 | 295 | 0 | 0 | yes | item | 7 |
-| 144 | 3 | 16 | yes | magic | 12 |
-| 54 | 2 | 6 |  |  | 1 |
 | 102 | 0 | 130 | yes | magic | 11 |
 | 183 | 0 | 0 | yes | command | 11 |
 | 105 | 16 | 170 |  | magic | 25 |
 | 114 | 0 | 22 | yes | magic | 13 |
 | 111 | 2 | 35 |  | item, magic | 7 |
-| 32 | 2 | 88 | yes | item, magic | 22 |
+| 32 | 2 | 88 | yes | item, magic | 21 |
 | 33 | 3 | 76 | yes | item, magic | 25 |
 | 103 | 6 | 61 | yes | magic | 31 |
 | 117 | 0 | 17 | yes | magic | 19 |
@@ -50,14 +57,13 @@ data uses it. The battles that missed it are from a run of the port (`agent/effe
 | 125 | 0 | 18 |  | magic | 6 |
 | 71 | 0 | 0 | yes | Blue Magic | 26 |
 | 22 | 7 | 77 | yes | magic | 50 |
+| 131 | 5 | 7 |  |  | 14 |
 | 179 | 3 | 35 |  |  | 9 |
 | 193 | 0 | 0 | yes | Shot | 30 |
 | 53 | 0 | 0 |  | item | 7 |
 | 58 | 0 | 0 |  | item | 7 |
-| 131 | 5 | 7 |  |  | 15 |
 | 148 | 3 | 36 |  | magic | 18 |
 | 59 | 0 | 0 |  | item | 8 |
-| 163 | 0 | 0 | yes | Renzokuken | 39 |
 | 288 | 0 | 0 |  | magic | 9 |
 | 124 | 0 | 34 |  | item, magic | 11 |
 | 280 | 0 | 0 |  | magic | 10 |
@@ -72,33 +78,29 @@ data uses it. The battles that missed it are from a run of the port (`agent/effe
 | 34 | 0 | 13 |  | magic | 13 |
 | 302 | 2 | 6 |  |  | 10 |
 | 112 | 0 | 0 |  | Duel | 13 |
+| 31 | 6 | 13 |  |  | 34 |
 | 200 | 0 | 0 | yes | guest limit break | 58 |
 | 73 | 0 | 0 |  | Blue Magic | 14 |
+| 274 | 0 | 0 | yes | Duel | 59 |
 | 307 | 0 | 0 |  | Blue Magic | 14 |
-| 31 | 6 | 13 |  |  | 35 |
-| 274 | 0 | 0 | yes | Duel | 60 |
+| 310 | 0 | 0 |  | item | 14 |
+| 119 | 0 | 62 |  | magic | 18 |
 | 177 | 1 | 14 |  |  | 6 |
-| 310 | 0 | 0 |  | item | 15 |
-| 119 | 0 | 62 |  | magic | 19 |
 | 151 | 3 | 24 |  |  | 20 |
 | 7 | 0 | 0 |  | item | 16 |
-| 116 | 0 | 0 | yes | GF | 71 |
-| 300 | 0 | 0 |  | Blue Magic | 17 |
+| 300 | 0 | 0 |  | Blue Magic | 16 |
 | 196 | 0 | 0 |  | Shot | 18 |
-| 15 | 0 | 13 |  | item | 19 |
 | 93 | 0 | 0 | yes | other GF | 76 |
 | 101 | 1 | 1 |  |  | 7 |
 | 222 | 0 | 2 | yes | magic | 81 |
-| 325 | 0 | 0 | yes | GF | 82 |
-| 185 | 0 | 0 | yes | GF | 85 |
+| 325 | 0 | 0 | yes | GF | 81 |
+| 271 | 0 | 0 |  | command | 20 |
 | 130 | 1 | 7 |  |  | 8 |
-| 271 | 0 | 0 |  | command | 21 |
 | 91 | 0 | 0 | yes | other GF | 89 |
-| 201 | 0 | 0 | yes | GF | 91 |
-| 275 | 0 | 0 |  | Blue Magic | 23 |
-| 317 | 0 | 0 |  | Blue Magic | 23 |
-| 113 | 1 | 46 |  |  | 13 |
-| 272 | 0 | 0 |  | command | 24 |
+| 113 | 1 | 46 |  |  | 12 |
+| 275 | 0 | 0 |  | Blue Magic | 22 |
+| 317 | 0 | 0 |  | Blue Magic | 22 |
+| 272 | 0 | 0 |  | command | 23 |
 | 205 | 0 | 0 | yes | GF | 102 |
 | 62 | 0 | 0 |  | command | 25 |
 | 169 | 2 | 16 |  |  | 21 |
@@ -106,7 +108,7 @@ data uses it. The battles that missed it are from a run of the port (`agent/effe
 | 149 | 0 | 7 |  | item, magic | 26 |
 | 195 | 0 | 0 |  | Shot | 26 |
 | 175 | 0 | 65 |  | item, magic | 33 |
-| 92 | 0 | 0 | yes | other GF | 109 |
+| 92 | 0 | 0 | yes | other GF | 108 |
 | 104 | 1 | 75 |  | magic | 46 |
 | 338 | 0 | 0 |  | other GF | 29 |
 | 168 | 1 | 16 |  |  | 13 |
@@ -121,33 +123,33 @@ data uses it. The battles that missed it are from a run of the port (`agent/effe
 | 198 | 0 | 0 |  | Shot | 39 |
 | 21 | 1 | 2 |  | magic | 56 |
 | 223 | 2 | 118 |  | item, magic | 91 |
-| 8 | 0 | 2 | yes | command | 166 |
+| 8 | 0 | 2 | yes | command | 165 |
 | 16 | 0 | 0 |  | command | 41 |
 | 61 | 0 | 0 |  | command | 41 |
 | 156 | 1 | 24 |  |  | 20 |
 | 260 | 0 | 0 |  | Blue Magic | 43 |
 | 38 | 1 | 50 |  | magic | 71 |
-| 132 | 1 | 7 |  |  | 19 |
-| 87 | 0 | 0 | yes | Combine | 191 |
-| 140 | 0 | 0 |  | other GF | 47 |
+| 132 | 1 | 7 |  |  | 18 |
+| 286 | 1 | 0 |  |  | 17 |
+| 140 | 0 | 0 |  | other GF | 46 |
+| 87 | 0 | 0 | yes | Combine | 190 |
 | 4 | 0 | 2 |  | magic | 48 |
-| 286 | 1 | 0 |  |  | 18 |
 | 311 | 1 | 1 |  |  | 19 |
 | 26 | 2 | 6 |  |  | 40 |
-| 212 | 0 | 0 |  | Duel | 51 |
-| 215 | 0 | 0 |  | Duel | 53 |
+| 212 | 0 | 0 |  | Duel | 50 |
+| 215 | 0 | 0 |  | Duel | 52 |
 | 14 | 0 | 93 |  | item, magic | 78 |
 | 279 | 1 | 1 |  |  | 22 |
+| 216 | 0 | 0 |  | Duel | 58 |
 | 81 | 0 | 184 |  |  | 42 |
-| 216 | 0 | 0 |  | Duel | 59 |
 | 322 | 1 | 2 |  |  | 23 |
 | 82 | 0 | 184 |  |  | 45 |
 | 89 | 0 | 0 |  | Combine | 63 |
-| 291 | 0 | 0 |  | GF | 65 |
-| 95 | 0 | 0 | yes | GF | 270 |
+| 291 | 0 | 0 |  | GF | 64 |
+| 95 | 0 | 0 | yes | GF | 269 |
 | 129 | 1 | 17 |  |  | 30 |
 | 167 | 1 | 1 |  |  | 26 |
-| 320 | 1 | 1 |  |  | 27 |
+| 320 | 1 | 1 |  |  | 26 |
 | 72 | 0 | 0 |  | Blue Magic | 70 |
 | 239 | 3 | 8 |  |  | 85 |
 | 318 | 1 | 1 |  |  | 28 |
@@ -175,32 +177,32 @@ data uses it. The battles that missed it are from a run of the port (`agent/effe
 | 328 | 0 | 0 |  | other GF | 107 |
 | 329 | 0 | 0 |  | other GF | 107 |
 | 330 | 0 | 0 |  | other GF | 107 |
-| 6 | 0 | 0 |  | GF | 109 |
+| 6 | 0 | 0 |  | GF | 108 |
 | 29 | 0 | 23 |  |  | 9 |
 | 84 | 0 | 0 |  | Combine | 134 |
+| 98 | 0 | 0 |  | other GF | 138 |
 | 127 | 0 | 11 |  |  | 5 |
-| 98 | 0 | 0 |  | other GF | 139 |
+| 97 | 0 | 0 |  | other GF | 139 |
 | 206 | 0 | 0 |  | GF | 139 |
-| 97 | 0 | 0 |  | other GF | 140 |
 | 83 | 0 | 187 |  |  | 102 |
-| 96 | 0 | 0 |  | other GF | 145 |
+| 96 | 0 | 0 |  | other GF | 144 |
 | 313 | 0 | 24 |  |  | 13 |
 | 304 | 0 | 17 |  |  | 9 |
 | 85 | 0 | 0 |  | magic | 156 |
 | 345 | 1 | 23 |  |  | 81 |
-| 90 | 0 | 0 |  | GF | 175 |
+| 90 | 0 | 0 |  | GF | 174 |
 | 155 | 0 | 13 |  |  | 8 |
+| 100 | 0 | 0 |  | other GF | 185 |
 | 186 | 0 | 22 |  |  | 15 |
-| 100 | 0 | 0 |  | other GF | 186 |
 | 241 | 1 | 1 |  |  | 75 |
 | 249 | 1 | 1 |  |  | 75 |
 | 236 | 1 | 7 |  |  | 81 |
 | 78 | 0 | 32 |  |  | 24 |
-| 88 | 0 | 0 |  | Combine | 203 |
-| 99 | 0 | 0 |  | other GF | 204 |
+| 88 | 0 | 0 |  | Combine | 202 |
+| 99 | 0 | 0 |  | other GF | 203 |
 | 253 | 1 | 1 |  |  | 84 |
+| 128 | 0 | 25 |  |  | 21 |
 | 19 | 1 | 6 |  |  | 95 |
-| 128 | 0 | 25 |  |  | 22 |
 | 277 | 0 | 13 |  |  | 11 |
 | 43 | 0 | 15 |  |  | 13 |
 | 172 | 0 | 16 |  |  | 15 |
@@ -215,20 +217,20 @@ data uses it. The battles that missed it are from a run of the port (`agent/effe
 | 213 | 0 | 11 |  |  | 19 |
 | 235 | 0 | 46 |  |  | 86 |
 | 30 | 0 | 11 |  |  | 22 |
+| 126 | 0 | 11 |  |  | 22 |
 | 170 | 0 | 10 |  |  | 20 |
-| 126 | 0 | 11 |  |  | 23 |
 | 138 | 0 | 8 |  |  | 19 |
 | 41 | 0 | 13 |  |  | 32 |
+| 173 | 0 | 10 |  |  | 25 |
 | 190 | 0 | 6 |  |  | 15 |
-| 173 | 0 | 10 |  |  | 26 |
 | 234 | 0 | 33 |  |  | 90 |
 | 13 | 0 | 17 |  |  | 48 |
-| 42 | 0 | 13 |  |  | 49 |
+| 42 | 0 | 13 |  |  | 48 |
 | 231 | 0 | 21 |  |  | 86 |
 | 139 | 0 | 5 |  |  | 20 |
 | 232 | 0 | 21 |  |  | 88 |
 | 174 | 0 | 8 |  |  | 33 |
-| 137 | 0 | 5 |  |  | 22 |
+| 137 | 0 | 5 |  |  | 21 |
 | 178 | 0 | 1 |  |  | 4 |
 | 289 | 0 | 3 |  |  | 15 |
 | 323 | 0 | 2 |  |  | 10 |
@@ -243,17 +245,17 @@ data uses it. The battles that missed it are from a run of the port (`agent/effe
 | 240 | 0 | 8 |  |  | 95 |
 | 237 | 0 | 7 |  |  | 85 |
 | 48 | 0 | 1 |  |  | 12 |
-| 47 | 0 | 8 |  |  | 111 |
+| 47 | 0 | 8 |  |  | 110 |
 | 319 | 0 | 1 |  |  | 15 |
 | 315 | 0 | 2 |  |  | 34 |
 | 283 | 0 | 1 |  |  | 18 |
-| 63 | 0 | 1 |  |  | 21 |
+| 63 | 0 | 1 |  |  | 20 |
 | 316 | 0 | 1 |  |  | 22 |
 | 285 | 0 | 1 |  |  | 25 |
 | 303 | 0 | 1 |  |  | 27 |
 | 287 | 0 | 1 |  |  | 32 |
+| 64 | 0 | 1 |  |  | 35 |
 | 20 | 0 | 1 |  |  | 37 |
-| 64 | 0 | 1 |  |  | 37 |
 | 69 | 0 | 1 |  |  | 38 |
 | 220 | 0 | 2 |  |  | 80 |
 | 209 | 0 | 1 |  |  | 40 |
@@ -262,17 +264,17 @@ data uses it. The battles that missed it are from a run of the port (`agent/effe
 | 75 | 0 | 2 |  |  | 87 |
 | 166 | 0 | 1 |  |  | 45 |
 | 312 | 0 | 1 |  |  | 45 |
-| 80 | 0 | 3 |  |  | 146 |
+| 80 | 0 | 3 |  |  | 145 |
+| 251 | 0 | 1 |  |  | 48 |
 | 308 | 0 | 1 |  |  | 48 |
-| 251 | 0 | 1 |  |  | 49 |
 | 290 | 0 | 1 |  |  | 49 |
 | 298 | 0 | 1 |  |  | 51 |
 | 314 | 0 | 1 |  |  | 51 |
 | 270 | 0 | 2 |  |  | 116 |
-| 210 | 0 | 1 |  |  | 59 |
+| 210 | 0 | 1 |  |  | 58 |
 | 77 | 0 | 2 |  |  | 125 |
+| 66 | 0 | 1 |  |  | 64 |
 | 23 | 0 | 1 |  |  | 65 |
-| 66 | 0 | 1 |  |  | 65 |
 | 60 | 0 | 1 |  |  | 67 |
 | 49 | 0 | 1 |  |  | 69 |
 | 243 | 0 | 1 |  |  | 74 |
@@ -311,7 +313,17 @@ data uses it. The battles that missed it are from a run of the port (`agent/effe
 Notes:
 
 - **207:** the final battle calls `func_801A86B0`. A plain copy of effect 273's `func_801A146C` fails there, so it needs a worker.
-- **121:** only the vertex blend is left, which another session is matching in every effect. Leave it.
+- **116:** Quezacotl's summon. A new game gets Quezacotl in the classroom, and a run from NEW GAME stopped here first: `func_80190000`.
+- **185:** Shiva's summon. A new game gets Shiva together with Quezacotl.
+- **201:** Ifrit's summon. Ifrit is the first GF won in a battle, in the Fire Cavern.
+- **144:** Blizzard. Fire, Thunder and Cure have all their C.
+- **15:** drawing magic to stock it: `src/battle/bc_object3.c` gives command 6 this number. Drawing to cast uses the spell's own effect.
+- **141:** Renzokuken. The target's file gives the effect, by how badly hurt Squall is and a random number: 160, 141, 259, 332 or 333 for nearly every monster.
+- **160:** Renzokuken, see 141.
+- **259:** Renzokuken, see 141.
+- **332:** Renzokuken, see 141.
+- **333:** Renzokuken, see 141.
+- **163:** Rough Divide, the first finishing move of Renzokuken.
 - **145:** `func_801A0ED0`, `func_801A174C`, `func_801A1FCC` and `func_801A296C` need a worker. `func_801A119C` is hand-written throughout and no approved macro fits, so it goes straight to guarded NON_MATCHING C with `equiv.py` agreeing. `func_801A0138` can be tried as a real match with the macro for loading IR0 from #341.
 - **281:** split, and not handwritten: the functions the split marks that way only move GTE registers or blend vertices.
 - **103:** split, and not handwritten: the functions the split marks that way only move GTE registers.

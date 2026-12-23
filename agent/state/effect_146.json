@@ -171,9 +171,10 @@
   "model": "opus",
   "notes": [
    "for a person: blocked in round 1: One GTE sequence, used seven times (first at 0x801A1A38-0x801A1A44, last at 0x801A1ED0-0x801A1EDC), has no macro in include/psxsdk/: addiu $v0, <address of an SVECTOR's pad> / lh $t4, 0($v0) / nop / mtc2 $t4, $8, which loads IR0 from memory. The existing gte_lddp takes a value, so gcc loads the pad itself (lhu into $s5) and the result is 7 instructions short. gcc never emits mtc2, so only a new macro can produce it. With the stand-in gte_lddp_mem in permuter/func_801A187C/base.c, all 562 instructions match. A person has to decide whether that macro may go in, and where: include/psxsdk/inline_c.h, or the .c file, as menumain2b.c does with its own. I don't know its original SDK name. The same load into $8 also appears in effect_145 func_801A0138, effect_169 func_801A1248 and effect_172 func_801A00F4.",
-   "Matches with a stand-in macro the SDK doesn't have: lh / nop / mtc2 $8, which loads IR0 from memory. The C uses gte_lddp."
+   "Matches with a stand-in macro the SDK doesn't have: lh / nop / mtc2 $8, which loads IR0 from memory. The C uses gte_lddp.",
+   "Draws one mesh part: it walks a list of triangles and then a list of quads, projects their vertices with the GTE, and links a packet for each into an ordering table. When the average of the vertices' pad values isn't 0 it writes a gouraud textured polygon faded per corner by its pad; otherwise a flat textured one, skipped when it is off screen."
   ],
-  "status": "nonmatching",
+  "status": "matched",
   "updated": "2026-12-23"
  },
  "asm/ovl/effect_146/nonmatchings/effect_146/func_801A2144": {
@@ -190,9 +191,10 @@
   "model": "opus",
   "notes": [
    "for a person: blocked in round 1: Two GTE sequences have no macro in include/psxsdk/, and gcc never emits mtc2/mfc2 itself. (1) 0x801A22B0-0x801A22C8 loads V0 from three packed halfwords (lhu $t4,0 / lhu $t5,2 / lhu $t6,4 / sll $t5,16 / or / mtc2 $t4,$0 / mtc2 $t6,$1). (2) 0x801A22E0-0x801A22F8 stores IR1-IR3 as an SVECTOR with its pad cleared (mfc2 $t4,$9 / $t5,$10 / $t6,$11 / sh 0 / sh 2 / andi $t6,0xFFFF / sw 4). The existing macros don't fit: gte_ldv0 uses lwc2, which needs a word-aligned vertex, gte_ldlv0 reads a VECTOR, and gte_stsv stores vz with sh and leaves the pad alone. With stand-in macros TEST_ldsv0 and TEST_stsv in base.c, all 201 instructions match. A person has to decide whether these two macros may go in, and where (include/psxsdk/inline_c.h or the .c file); I don't know their original SDK names. The $t6 \"mtc2 $1\" load appears in about 40 asm files and the \"andi $t6, 0xFFFF\" in about 20 (effect_148 and effect_181 have both sequences exactly), so the decision affects more than this function. If approved, base.c's other changes go in with it: unk2C, unk50, unk54, unk58 and unk5C split out of the padding in func_801A140C_arg0, and prototypes for func_801A14B0 and func_801A187C at the top of the .c file. The \"NOT ALLOWED\" comment must come out and the macros need real names. I did not write or test an SDK-macro-only version for a NON_MATCHING block, and I did not run make verify-effect_146 because src/ is unchanged.",
-   "Matches with two stand-in macros the SDK doesn't have: V0 from three packed halfwords, and IR1 to IR3 with the pad cleared. The C loads through an aligned local and clears the pad itself."
+   "Matches with two stand-in macros the SDK doesn't have: V0 from three packed halfwords, and IR1 to IR3 with the pad cleared. The C loads through an aligned local and clears the pad itself.",
+   "For each part of a mesh it moves the part's vertices by their joint matrices into a buffer, calls func_801A14B0 for each vertex inside a box around unkB8, and passes the part to func_801A187C to be drawn. func_801A2468 calls it."
   ],
-  "status": "nonmatching",
+  "status": "matched",
   "updated": "2026-12-23"
  },
  "asm/ovl/effect_146/nonmatchings/effect_146/func_801A2468": {
