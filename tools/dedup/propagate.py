@@ -1246,6 +1246,10 @@ def apply_copy(c, all_includes=False):
     for _, path, line in c.get("protos", []):
         with open(path if os.path.exists(path) else c["path"]) as f:
             text = f.read()
+        # Another copy may have brought the types that come with the prototype.
+        for t in re.findall(r"^\}\s*(\w+)\s*;", line, re.M):
+            if path.endswith(".c") and declared_in(t, text):
+                line = line.replace(find_typedef(t, [(path, line)]), "").strip()
         name = re.search(r"\b(\w+)\s*\([^()]*\)\s*;\s*$", line)
         if path.endswith(".c") and name and not line.startswith("static ") and re.search(
                 r"^static\s[^\n;{(]*\b%s\s*\(" % re.escape(name.group(1)), text, re.M):
