@@ -8,5 +8,55 @@
   ],
   "status": "matched",
   "updated": "2026-12-15"
+ },
+ "asm/ovl/effect_003/nonmatchings/effect_003_0044/func_801A0044": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Fills the nine 3x3 entries of the MATRIX in arg1 with a rotation about the X axis by the angle arg0, using rsin and rcos, and leaves the translation untouched. Its only caller in this overlay, func_801A0140, passes a constant angle of 0x5A and a matrix on its stack, whose values it then loads into the GTE. The sine signs are the other way round from effectMatrixSetRotX in src/effect/lib/rot.c, which has -sin at [2][1] where this has it at [1][2]."
+  ],
+  "status": "matched",
+  "updated": "2026-12-23"
+ },
+ "asm/ovl/effect_003/nonmatchings/effect_003_0044/func_801A00B8": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Fills in a semi-transparent flat quad (POLY_F4) at arg1 covering 320x216 from the top left corner, with its colour taken from the word at arg0, and links it into D_800FA5E8->frontOT[3]. It returns the address just past the quad; its only caller found, func_801A0140, stores that back into D_801CA7FC, which it also passed in as arg1."
+  ],
+  "status": "matched",
+  "updated": "2026-12-23"
+ },
+ "asm/ovl/effect_003/nonmatchings/effect_003_0044/func_801A0140": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "This is the per-frame callback of the tasks func_801A05D0 starts in the D_801CA764 list. It counts unkC up. On count 0 it adds one semi-transparent full-width rectangle, and on count 1 it calls func_800C4784 with D_801CA5F4 and the task's position. From count 1 on it draws eight sprite animations at staggered start counts, seven through func_800C96E4 at the task's position (one of them with y raised by 200) and one through its own matrix, rotated about X, at the y in the battle slot's unk024. On count 5 it calls func_800BFE1C with the parts of the animation entry selected by unkE, and it returns 2 once the count passes 24, otherwise 0."
+  ],
+  "status": "matched",
+  "updated": "2026-12-23"
+ },
+ "asm/ovl/effect_003/nonmatchings/effect_003_0044/func_801A05D0": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Per-frame step of the task func_801A07E0 creates. It alternates D_801CA7FC between D_801CA800 and 0x8000 bytes past it, and when its unkC counter is 1 it starts a func_801A0140 task for the next animation entry's battle slot, unless a live task on that slot still has unkC below 16, in which case it resets the counter. It then runs the D_801CA764 task list each frame, wraps the counter at 5, and returns 2 once unkF is set and no tasks are left in that list."
+  ],
+  "status": "matched",
+  "updated": "2026-12-23"
+ },
+ "asm/ovl/effect_003/nonmatchings/effect_003_0044/func_801A07E0": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Called only by the overlay's entry point func_801A0000. It stores the animation set and the address of D_801A08B4 in globals, builds a one-entry task pool at D_801CA754 whose task runs func_801A05D0 with its fields cleared, and builds a three-entry pool at D_801CA764 that func_801A05D0 takes tasks from. If the animation set's EFFECT_ANIMSET_FLAG_LOADED bit is clear it also passes D_801CA064 to func_800C3BE0 and D_801A08B4 to func_800BB084, and it returns the first pool."
+  ],
+  "status": "matched",
+  "updated": "2026-12-23"
  }
 }

@@ -4,6 +4,33 @@
  */
 #include "common.h"
 #include "battle.h"
+#include "effect.h"
+#include "snd_init.h"
+
+#define FUNC_80192814_COUNT 80
+
+#define FUNC_80192814_UNK_100 0x100
+
+typedef struct {
+    /** 0x00 */ union {
+        /** 0x00 */ u16 hw;
+        /** 0x00 */ u8 b;
+    } unk0;
+    /** 0x02 */ s16 unk2;
+    /** 0x04 */ u8 pad4[4];
+    /** 0x08 */ s16 unk8;
+    /** 0x0A */ s16 unkA;
+    /** 0x0C */ s16 unkC;
+    /** 0x0E */ u8 padE[2];
+    /** 0x10 */ EffectJoint entries[1];
+} func_80192814_skeleton;
+
+typedef struct {
+    /** 0x00 */ MATRIX unk0;
+    /** 0x20 */ MATRIX unk20;
+    /** 0x40 */ VECTOR unk40;
+    /** 0x50 */ SVECTOR unk50;
+} func_80192814_work;
 
 extern u8 D_801A77D0[];
 
@@ -36,7 +63,80 @@ INCLUDE_ASM("asm/ovl/effect_191/nonmatchings/effect_191", func_801918C4);
 
 INCLUDE_ASM("asm/ovl/effect_191/nonmatchings/effect_191", func_801927A4);
 
-INCLUDE_ASM("asm/ovl/effect_191/nonmatchings/effect_191", func_80192814);
+void func_80192814(struct EffectAttachment *arg0) {
+    func_80192814_skeleton *skeleton;
+    EffectJoint *joint;
+    EffectJoint *parent;
+    EffectJoint *entries;
+    func_80192814_work *work;
+    MATRIX matrices[FUNC_80192814_COUNT];
+    VECTOR vectors[FUNC_80192814_COUNT];
+    s16 scale;
+    s32 i;
+    s32 j;
+
+    work = func_800B3698(sizeof(func_80192814_work));
+    skeleton = (func_80192814_skeleton *)arg0->mesh->skeleton;
+    entries = skeleton->entries;
+    if (!(skeleton->unk0.hw & FUNC_80192814_UNK_100)) {
+        for (i = 0; i < skeleton->unk0.b; i++) {
+            joint = &entries[i];
+            RotMatrixYXZ(&joint->unk004, &work->unk0);
+            if (joint->unk000 == -1) {
+                scale = skeleton->unk2;
+                work->unk40.vz = scale;
+                work->unk40.vy = scale;
+                work->unk40.vx = scale;
+                ScaleMatrix(&work->unk0, &work->unk40);
+                joint->mtx = work->unk0;
+                joint->mtx.t[0] = (skeleton->unk8 * skeleton->unk2) >> 8;
+                joint->mtx.t[1] = (skeleton->unkA * skeleton->unk2) >> 8;
+                joint->mtx.t[2] = (skeleton->unkC * skeleton->unk2) >> 8;
+            } else {
+                parent = &entries[joint->unk000];
+                work->unk0.t[0] = 0;
+                work->unk0.t[1] = 0;
+                work->unk0.t[2] = parent->unk002;
+                CompMatrix(&parent->mtx, &work->unk0, &joint->mtx);
+            }
+        }
+    } else {
+        for (i = 0; i < skeleton->unk0.b; i++) {
+            joint = &entries[i];
+            RotMatrixYXZ(&joint->unk004, &work->unk0);
+            j = joint->unk000;
+            if (j == -1) {
+                scale = skeleton->unk2;
+                work->unk40.vz = scale;
+                work->unk40.vy = scale;
+                work->unk40.vx = scale;
+                func_800BC3B8(&work->unk0, &work->unk40, &matrices[i]);
+                vectors[i].vx = joint->unk004.pad * 4;
+                vectors[i].vy = joint->unk00C * 4;
+                vectors[i].vz = joint->unk00E * 4;
+                func_800BC3B8(&matrices[i], &vectors[i], &joint->mtx);
+                joint->mtx.t[0] = (skeleton->unk8 * skeleton->unk2) >> 8;
+                joint->mtx.t[1] = (skeleton->unkA * skeleton->unk2) >> 8;
+                joint->mtx.t[2] = (skeleton->unkC * skeleton->unk2) >> 8;
+            } else {
+                parent = &entries[j];
+                work->unk50.vx = 0;
+                work->unk50.vy = 0;
+                work->unk50.vz = parent->unk002;
+                ApplyMatrix(&parent->mtx, &work->unk50, &work->unk40);
+                joint->mtx.t[0] = work->unk40.vx + parent->mtx.t[0];
+                joint->mtx.t[1] = work->unk40.vy + parent->mtx.t[1];
+                joint->mtx.t[2] = work->unk40.vz + parent->mtx.t[2];
+                MulMatrix0(&matrices[j], &work->unk0, &matrices[i]);
+                vectors[i].vx = (vectors[j].vx * joint->unk004.pad) >> 10;
+                vectors[i].vy = (vectors[j].vy * joint->unk00C) >> 10;
+                vectors[i].vz = (vectors[j].vz * joint->unk00E) >> 10;
+                func_800BC3B8(&matrices[i], &vectors[i], &joint->mtx);
+            }
+        }
+    }
+    func_800B36B8(sizeof(func_80192814_work));
+}
 
 INCLUDE_ASM("asm/ovl/effect_191/nonmatchings/effect_191", func_80192BC8);
 

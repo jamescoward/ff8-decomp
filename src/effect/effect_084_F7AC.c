@@ -8,6 +8,9 @@
 #include "effect/lib/bankclear.h"
 #include "effect/lib/drawscript.h"
 #include "effect/lib/entity.h"
+#include "effect/effect_084_D6C8.h"
+
+static s32 func_801B4794(EffectEntity *entity);
 
 void func_801B3AB0(EffectEntity *entity);
 
@@ -375,9 +378,17 @@ INCLUDE_ASM("asm/ovl/effect_084/nonmatchings/effect_084_F7AC", func_801B4650);
 
 INCLUDE_ASM("asm/ovl/effect_084/nonmatchings/effect_084_F7AC", func_801B46A4);
 
-INCLUDE_ASM("asm/ovl/effect_084/nonmatchings/effect_084_F7AC", func_801B4724);
+void func_801B4724(EffectEntity *entity) {
+    if (entity->wait == 0 || D_801B4E68->unk4C == 1) {
+        entity->pc++;
+    }
+}
 
-INCLUDE_ASM("asm/ovl/effect_084/nonmatchings/effect_084_F7AC", func_801B4764);
+void func_801B4764(EffectEntity *entity) {
+    entity->unk010->unk063 = 0;
+    entity->flags |= EFFECT_FLAG_STOP;
+    entity->pc++;
+}
 
 void func_801B478C(EffectEntity *entity) {
 }
@@ -410,7 +421,11 @@ static void func_801B4868(EffectEntity *entity) {
 
 INCLUDE_ASM("asm/ovl/effect_084/nonmatchings/effect_084_F7AC", func_801B487C);
 
-INCLUDE_ASM("asm/ovl/effect_084/nonmatchings/effect_084_F7AC", func_801B48E8);
+static void func_801B48E8(EffectEntity *entity) {
+    entity->unk063 = 1;
+    effectSpawnTask(&D_801E4B6C, func_801B4794, 0x58, entity);
+    entity->pc++;
+}
 
 static void func_801B4940(EffectEntity *entity) {
     if (entity->unk063 != 0) {

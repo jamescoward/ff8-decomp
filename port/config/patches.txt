@@ -27,6 +27,9 @@ src/btl_transition.c | __asm__ volatile ("lui $3, 0xE100; ori $2, $0, 7; ori $3,
 # (docs/port-requests.md R24).
 src/battle/bc_object10.c | func_800C5304(entry->unk8, func_8013E000); | func_800C5304(entry->unk8, (void *)PSX_ADDR(0x8013E000)); | 1
 src/battle/bc_object10.c | D_800F082C = (u8 *)func_8013E000; | D_800F082C = (u8 *)PSX_ADDR(0x8013E000); | 1
+# Stage 142 moves a pointer into another stage's file from the address the file is made for to where
+# it was read.
+src/stage/stage_142.c | arg1 - (u8 *)func_8013E000 | arg1 - (u8 *)PSX_ADDR(0x8013E000) | 1
 
 # The world map moves the stack to the scratchpad around its heaviest calls. The port's stack
 # is native, so these do nothing.
@@ -74,6 +77,10 @@ src/field/fe_object1.c |     while (1) {\n        func_80099180();\n |     while
 # loads, that function runs as often as the CPU allows, so its calls can't be counted.
 src/world/we_object0.c |     while (1) {\n        func_800A01DC(firstPass);\n |     while (1) {\n        port_scenario_frame();\n        func_800A01DC(firstPass);\n | 1
 src/battle/bc_object11.c | void func_800BAEE8(void) {\n    s32 i;\n    func_800BAEE8_entry *p = D_800F1468;\n | void func_800BAEE8(void) {\n    s32 i;\n    func_800BAEE8_entry *p = D_800F1468;\n\n    port_scenario_frame();\n | 1
+
+# While the Ragnarok lands or takes off, func_800A3C9C returns yaw without setting it. On the PS1 it is
+# $s1, which holds the low half of the address of D_800D2BE8 there.
+src/world/we_object3.c |     s16 yaw;\n    /* The 0x31 path needs |     s16 yaw = 0x2BE8;\n    /* The 0x31 path needs | 1
 
 # Display lists built in a function's locals. A list's links are offsets into psx_ram, and the port's
 # stack is native, so these take their memory from PSY-Z's part of psx_ram, once.

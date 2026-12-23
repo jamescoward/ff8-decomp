@@ -3,6 +3,7 @@
  * @brief Berserk
  */
 #include "common.h"
+#include "effect/effect_108_1038.h"
 
 INCLUDE_ASM("asm/ovl/effect_108/nonmatchings/effect_108_1038", func_801A1038);
 

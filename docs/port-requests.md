@@ -669,9 +669,12 @@ Answered in part: 158 stages are split and have C. They all build on stage 6's c
 stages: a constant, and in some a function or two of their own. Each stage's symbols file gives where the
 functions and the stage's data are. The port loads whichever stage is read into a slot of its own.
 
-The other five have more code of their own: 37, 92, 137, 142 and 147.
+Stage 142 is split too, with code of its own in `src/stage/stage_142.c`. Effect 076, which plays the
+sound-only stream, calls two of its functions.
 
-Until then: a battle in one of those five stages stops the port.
+The other four have more code of their own: 37, 92, 137 and 147.
+
+Until then: a battle in one of those four stages stops the port.
 
 ## R30. Functions that end without returning their value
 
