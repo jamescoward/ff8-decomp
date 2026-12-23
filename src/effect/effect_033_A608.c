@@ -3,6 +3,7 @@
  * @brief Shell
  */
 #include "common.h"
+#include "psxsdk/libetc.h"
 #include "effect.h"
 #include "effect/lib/entity.h"
 #include "effect/effect_033_A608.h"
@@ -14,7 +15,7 @@
 
 #define EFFECT_FRAME_ODD 0x1
 
-#define EFFECT_SCRATCHPAD ((MATRIX *)0x1F8002E0)
+#define EFFECT_SCRATCHPAD ((MATRIX *)getScratchAddr(0xB8))
 
 void func_801AB03C(EffectEntity *entity);
 

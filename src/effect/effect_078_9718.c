@@ -3,6 +3,7 @@
  * @brief Mighty Guard
  */
 #include "common.h"
+#include "psxsdk/libetc.h"
 #include "effect/effect_078_9718.h"
 #include "effect.h"
 #include "effect/lib/tables.h"
@@ -12,7 +13,7 @@
 
 #define EFFECT_FRAME_ODD 0x1
 
-#define EFFECT_SCRATCHPAD ((MATRIX *)0x1F8002E0)
+#define EFFECT_SCRATCHPAD ((MATRIX *)getScratchAddr(0xB8))
 
 void func_801AA364(EffectEntity *entity);
 

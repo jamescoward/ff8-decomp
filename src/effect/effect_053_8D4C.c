@@ -3,6 +3,7 @@
  * @brief Mega-Potion
  */
 #include "common.h"
+#include "psxsdk/libetc.h"
 #include "effect/effect_053_8D4C.h"
 #include "effect.h"
 #include "effect/lib/tables.h"
@@ -12,7 +13,7 @@
 
 #define EFFECT_FRAME_ODD 0x1
 
-#define EFFECT_SCRATCHPAD ((MATRIX *)0x1F8002E0)
+#define EFFECT_SCRATCHPAD ((MATRIX *)getScratchAddr(0xB8))
 
 void func_801A997C(EffectEntity *entity);
 
