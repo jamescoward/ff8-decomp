@@ -194,7 +194,18 @@ INCLUDE_ASM("asm/ovl/effect_116/nonmatchings/effect_116_30F0", func_80194A88);
 
 INCLUDE_ASM("asm/ovl/effect_116/nonmatchings/effect_116_30F0", func_80194B64);
 
-INCLUDE_ASM("asm/ovl/effect_116/nonmatchings/effect_116_30F0", func_80194C58);
+void func_80194C58(MATRIX *arg0) {
+    ApplyMatrixLV(&D_800F02C8, (VECTOR *)arg0->t, (VECTOR *)arg0->t);
+    arg0->t[0] += D_800F02C8.t[0];
+    arg0->t[1] += D_800F02C8.t[1];
+    arg0->t[2] += D_800F02C8.t[2];
+    // the first eight elements are copied two at a time, as words
+    *(s32 *)&arg0->m[0][0] = *(s32 *)&D_800F02C8.m[0][0];
+    *(s32 *)&arg0->m[0][2] = *(s32 *)&D_800F02C8.m[0][2];
+    *(s32 *)&arg0->m[1][1] = *(s32 *)&D_800F02C8.m[1][1];
+    *(s32 *)&arg0->m[2][0] = *(s32 *)&D_800F02C8.m[2][0];
+    arg0->m[2][2] = D_800F02C8.m[2][2];
+}
 
 static void func_80194D10(s32 arg0, s32 arg1, MATRIX *arg2) {
     MATRIX rx;
