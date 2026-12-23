@@ -287,6 +287,10 @@ compared; the port copies whatever its own stack holds. The world map does it tw
 `D_800C9748`, and `func_800B881C` (`src/world/we_object7.c`) copies a struct whose last byte
 nothing set into `D_800DC9B8` and `D_800DCAC8`.
 
+None of the values `func_801E5928` leaves unset reaches the screen or the save. Only `func_801E5D28` reads
+them: `unkE`, `unk10`, `unk12` and `unk9` for types 0 and 1 alone (Squall and Zell, whose cases set all
+four), and `unk18` times a column that is always 0 for Rinoa's type 2.
+
 `func_800BD658` takes no arguments, so its callers can't pass the missing value either. The
 baseline lists it once for each file that calls it: `bc_object11.c` and `bc_object12.c`
 (`func_800BF168` and `func_800BF308`).
