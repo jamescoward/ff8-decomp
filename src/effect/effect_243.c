@@ -37,6 +37,7 @@ static void func_801A0F3C(void);
 void func_801A1938(u16 *arg0, s32 arg1, s32 arg2);
 void func_801A17B8(s16 arg0);
 static void func_801A19C4(u16 *arg0, s32 arg1);
+void func_801A19E4(s32 arg0);
 void func_801A1AA8(s32 arg0);
 static void func_801A15C0(MATRIX *arg0, MATRIX *arg1);
 static s32 func_801A1604(s32 arg0);
@@ -59,6 +60,7 @@ void func_801A2A48(void);
 void func_801A2CE8(void);
 void func_801A2F20(SVECTOR *arg0, SVECTOR *arg1, s32 arg2, s32 arg3);
 void func_801A45AC(s16 *arg0);
+static s32 func_801ABDFC(void);
 s32 func_801ABE88(s32 arg0);
 void func_801A795C(s32 arg0, s32 arg1);
 static void func_801AA698(void);
@@ -2185,7 +2187,18 @@ void func_801ABDEC(void) {
 void func_801ABDF4(void) {
 }
 
-INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801ABDFC);
+static s32 func_801ABDFC(void) {
+    s32 result;
+
+    func_801A19E4(D_801CCF7C[1]);
+    result = func_801A18F0(D_801CCF5C->unkF0.rectPtr, D_801CCF5C->unkFC.halfPtr);
+    if (result == 0) {
+        D_801CCF7C += 2;
+    } else {
+        D_801CCF60->unk3E = D_801CCF78->unkC8;
+    }
+    return result;
+}
 
 INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801ABE88);
 

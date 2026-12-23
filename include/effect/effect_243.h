@@ -245,6 +245,7 @@ typedef struct {
 typedef union {
     s32 word;
     D_801CCF64_Struct_Unk9C *structPtr;
+    RECT *rectPtr;
 } D_801CCF5C_Struct_UnkF0;
 
 typedef union {
