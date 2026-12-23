@@ -16,7 +16,7 @@ typedef struct {
 typedef struct {
     /** 0x00 */ s16 unk0;
     /** 0x02 */ s16 unk2;
-    /** 0x04 */ u8 pad4[0x4];
+    /** 0x04 */ s16 *unk4;
     /** 0x08 */ D_801CCF78_Struct_UnkD0 *unk8;
     /** 0x0C */ D_801CCF78_Struct_UnkD0 *unkC;
     /** 0x10 */ u8 pad10[0x4];
@@ -133,10 +133,21 @@ typedef struct {
     /** 0x0C */ D_801CCF74_Struct_UnkC unkC;
 } D_801CCF74_Struct;
 
+typedef struct {
+    /** 0x00 */ u16 unk0;
+    /** 0x02 */ u16 unk2;
+    /** 0x04 */ s16 unk4;
+    /** 0x06 */ s16 unk6;
+    /** 0x08 */ u16 unk8;
+    /** 0x0A */ u8 padA[0x6];
+    /** 0x10 */ D_801CCF5C_Struct_Unk44 unk10[0];
+} D_801CCF78_Struct_UnkB8_Struct;
+
 typedef union {
     s32 word;
     s16 half[2];
     s16 *ptr;
+    D_801CCF78_Struct_UnkB8_Struct *structPtr;
 } D_801CCF78_Struct_UnkB8;
 
 typedef union {
@@ -216,13 +227,18 @@ typedef struct {
 #define D_801CCF78_STRUCT_UNKCC_MASK_FF000000 0xFF000000
 #define D_801CCF78_STRUCT_UNKDE_MASK_3 0x3
 
+typedef union {
+    s32 word;
+    u8 *ptr;
+} D_801CCF64_Struct_Unk74;
+
 typedef struct {
     /** 0x00 */ s16 unk0;
     /** 0x02 */ u8 pad2[0x5F];
     /** 0x61 */ u8 unk61;
     /** 0x62 */ u8 pad62[0xE];
-    /** 0x70 */ s32 unk70;
-    /** 0x74 */ s32 unk74;
+    /** 0x70 */ u8 *unk70;
+    /** 0x74 */ D_801CCF64_Struct_Unk74 unk74;
     /** 0x78 */ u8 pad78[0x18];
     /** 0x90 */ D_801CCF78_Struct *unk90;
     /** 0x94 */ s32 unk94;
