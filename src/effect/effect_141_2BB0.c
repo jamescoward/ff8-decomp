@@ -1,5 +1,9 @@
 #include "common.h"
 #include "effect.h"
+#include "psxsdk/libc.h"
+
+#define D_801D3014_COUNT 60
+#define FUNC_801A3ED0_COUNT 40
 
 // A slot's unk078 points at an attachment that carries its own matrix after the EffectAttachment part.
 typedef struct {
@@ -8,9 +12,28 @@ typedef struct {
     /** 0x24 */ MATRIX unk24;
 } func_801A3610_unk078;
 
+typedef struct {
+    /** 0x00 */ func_800B2A84_Node node;
+    /** 0x0C */ s16 unkC;
+    /** 0x0E */ s16 unkE;
+} func_801A3ED0_arg0;
+
+typedef struct {
+    /** 0x00 */ s16 unk0;
+    /** 0x02 */ s16 unk2;
+    /** 0x04 */ SVECTOR unk4;
+    /** 0x0C */ s16 unkC;
+    /** 0x0E */ u8 padE[0x10 - 0xE];
+} D_801D3014_entry;
+
+extern s32 D_801D19AC;
+extern s32 D_801D27FC;
+extern D_801D3014_entry D_801D3014[D_801D3014_COUNT];
+
 static void func_801A3558(struct EffectAttachment *arg0, s32 arg1, VECTOR *arg2, SVECTOR *arg3);
 static void func_801A3610(BattleEffectSlot *arg0, s32 arg1, VECTOR *arg2, SVECTOR *arg3);
 static void func_801A36DC(SVECTOR *arg0, SVECTOR *arg1, u32 arg2);
+static s32 func_801A3ED0(func_801A3ED0_arg0 *arg0);
 
 INCLUDE_ASM("asm/ovl/effect_141/nonmatchings/effect_141_2BB0", func_801A2BB0);
 
@@ -74,7 +97,39 @@ static void func_801A36DC(SVECTOR *arg0, SVECTOR *arg1, u32 arg2) {
 
 INCLUDE_ASM("asm/ovl/effect_141/nonmatchings/effect_141_2BB0", func_801A37FC);
 
-INCLUDE_ASM("asm/ovl/effect_141/nonmatchings/effect_141_2BB0", func_801A3ED0);
+static s32 func_801A3ED0(func_801A3ED0_arg0 *arg0) {
+    s32 i;
+    s32 j;
+    s32 joint;
+
+    if (D_800EEC5C & (BATTLE_STATE_UNK001 | BATTLE_STATE_UNK200)) {
+        return 0;
+    }
+    if (arg0->unkC < D_801D27FC - 8) {
+        for (i = 0; i < 3; i++) {
+            for (j = 0; j < FUNC_801A3ED0_COUNT; j++) {
+                if (D_801D3014[j].unk0 < 0) {
+                    break;
+                }
+            }
+            if (j >= FUNC_801A3ED0_COUNT) {
+                break;
+            }
+            D_801D3014[j].unk0 = 0;
+            D_801D3014[j].unk2 = rand() % 768 + 1024;
+            joint = D_800EF2D0[D_801D19AC].unk060.mesh->skeleton->count;
+            if (joint != 0) {
+                joint = rand() % joint;
+            }
+            func_800B3960(&D_800EF2D0[D_801D19AC], joint, 0, &D_801D3014[j].unk4);
+            D_801D3014[j].unk4.pad = rand() % 10 + 2;
+            D_801D3014[j].unkC = arg0->unkE % 24;
+        }
+    }
+    arg0->unkC++;
+    arg0->unkE++;
+    return (arg0->unkC >= D_801D27FC - 1) * 2;
+}
 
 INCLUDE_ASM("asm/ovl/effect_141/nonmatchings/effect_141_2BB0", func_801A4148);
 
