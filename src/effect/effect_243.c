@@ -107,6 +107,7 @@ s32 func_801A1674(s32 arg0);
 s32 func_801A16CC(s32 arg0);
 static s32 *func_801A16FC(s32 arg0);
 D_801CCF78_Struct_UnkD0 *func_801A1768(s32 arg0);
+MATRIX *func_801A21F8(struct EffectAttachment *arg0, s32 arg1, s32 arg2, MATRIX *arg3);
 s32 func_801A247C(VECTOR *arg0, MATRIX *arg1);
 void func_801A299C(void);
 void func_801A2A48(void);
@@ -689,7 +690,35 @@ static s32 func_801A2194(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     return ratan2(dx, dy) & 0xFFF;
 }
 
-INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A21F8);
+MATRIX *func_801A21F8(struct EffectAttachment *arg0, s32 arg1, s32 arg2, MATRIX *arg3) {
+    D_801CCF5C_Struct *scratch = D_801CCF5C;
+    EffectMesh *mesh;
+    EffectSkeleton *skeleton;
+    EffectJoint *joints;
+    EffectJoint *joint;
+    EffectJoint *other;
+
+    mesh = arg0->mesh;
+    scratch->unkC0.words[0] = 0;
+    skeleton = mesh->skeleton;
+    joints = skeleton->joints;
+    if (arg1 >= EFFECT_SKELETON_UNK_F0) {
+        arg1 = skeleton->unk004[arg1 - EFFECT_SKELETON_UNK_F0];
+        arg1 &= ~EFFECT_SKELETON_FLAG_80;
+    }
+    joint = &joints[arg1];
+    if (joint->unk000 >= 0) {
+        other = &joints[joint->unk000];
+        scratch->unkC0.sv.vz = (other->unk002 * arg2) >> 12;
+    } else {
+        scratch->unkC0.sv.vz = 0;
+    }
+    CompMatrix(arg3, &joint->mtx, &D_801CCF5C->unkD0.mtx);
+    SetRotMatrix(&D_801CCF5C->unkD0.mtx);
+    SetTransMatrix(&D_801CCF5C->unkD0.mtx);
+    RotTrans(&D_801CCF5C->unkC0.sv, &D_801CCF5C->unkF0.vec, &D_801CCF5C->unkF0.vec.pad);
+    return &D_801CCF5C->unkD0.mtx;
+}
 
 INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A22E8);
 
