@@ -196,6 +196,7 @@ static void func_801929FC(void);
 static void func_80192AA8(void);
 static void func_80192D48(void);
 void func_80192F80(SVECTOR *arg0, SVECTOR *arg1, s32 arg2, s32 arg3);
+static void func_8019327C(void);
 void func_8019C9DC(s16 *arg0);
 void func_8019E1D8(u32 arg0);
 void func_8019F2F4(void);
@@ -212,6 +213,7 @@ void func_801A72C4(void);
 void func_801A7694(void);
 static void func_801A7AF4(void);
 static void func_801A7AD4(void);
+static void func_801A7C00(void);
 static void func_801A7E24(void);
 static void func_801A78C0(void);
 static void func_801A81B4(void);
@@ -1371,7 +1373,54 @@ void func_801931E4(void) {
     gte_mvlvtr();
 }
 
-INCLUDE_ASM("asm/ovl/effect_206/nonmatchings/effect_206", func_8019327C);
+// The match needs the goto here. With a loop, gcc loads the globals' addresses before it.
+static void func_8019327C(void) {
+    s32 value; // The match needs this reused for the list entry, the flags and the function index.
+    s32 x;
+    s32 y;
+    s32 z;
+
+    D_801C5B24->unk44 = 0;
+next_entry:
+    value = D_801C5B4C[D_801C5B24->unk44];
+    if (value == D_801C5B4C_VALUE_FF) {
+        return;
+    }
+    if (D_801C5B24->unk45 == 0 || value & D_801C5B4C_FLAG_80) {
+        D_801C5B24->unk42 = value & ~D_801C5B4C_FLAG_80;
+        // The match needs the byte offset added first; indexing swaps the operands.
+        D_801C5B3C = GET_OFFSET(D_801C5B3C_Struct, D_801C5B28->unk90,
+                                D_801C5B24->unk42 * sizeof(D_801C5B3C_Struct));
+        value = D_801C5B3C->unk18.bytes[2];
+        if (value & D_801C5B3C_STRUCT_UNK1A_FLAG_1) {
+            D_801C5B3C->unk68.parts.unk0[0] += D_801C5B3C->unk68.parts.unk18[0] << 12;
+            D_801C5B3C->unk68.parts.unk0[1] += D_801C5B3C->unk68.parts.unk18[1] << 12;
+            D_801C5B3C->unk68.parts.unk0[2] += D_801C5B3C->unk68.parts.unk18[2] << 12;
+        }
+        if (value & D_801C5B3C_STRUCT_UNK1A_FLAG_8) {
+            D_801C5B3C->unk68.parts.unk0[3] += D_801C5B3C->unk68.parts.unk18[3] << 12;
+            D_801C5B3C->unk68.parts.unk0[4] += D_801C5B3C->unk68.parts.unk18[4] << 12;
+            D_801C5B3C->unk68.parts.unk0[5] += D_801C5B3C->unk68.parts.unk18[5] << 12;
+        }
+        D_801C5B3C->unk50[0].word += D_801C5B3C->unk68.parts.unk0[0];
+        D_801C5B3C->unk50[1].word += D_801C5B3C->unk68.parts.unk0[1];
+        D_801C5B3C->unk50[2].word += D_801C5B3C->unk68.parts.unk0[2];
+        D_801C5B3C->unk50[3].word += D_801C5B3C->unk68.parts.unk0[3];
+        D_801C5B3C->unk50[4].word += D_801C5B3C->unk68.parts.unk0[4];
+        D_801C5B3C->unk50[5].word += D_801C5B3C->unk68.parts.unk0[5];
+        value = D_801C5B3C->unk18.bytes[0];
+        // The match needs all three read before the first is stored.
+        x = D_801C5B3C->unk50[0].half.unk2;
+        y = D_801C5B3C->unk50[1].half.unk2;
+        z = D_801C5B3C->unk50[2].half.unk2;
+        D_801C5B3C->unk8C.vx = x;
+        D_801C5B3C->unk8C.vy = y;
+        D_801C5B3C->unk8C.vz = z;
+        D_801A8D5C[value]();
+    }
+    D_801C5B24->unk44++;
+    goto next_entry;
+}
 
 void func_80193470(void) {
     D_801C5B3C_Struct *temp = D_801C5B3C;
@@ -5501,7 +5550,62 @@ static void func_801A7AF4(void) {
     D_801C5B30->unk40.parts.unk1 = count;
 }
 
-INCLUDE_ASM("asm/ovl/effect_206/nonmatchings/effect_206", func_801A7C00);
+// The match needs the gotos here. With loops, gcc loads the globals' addresses before the loop, and with the code
+// after run_script nested in its if, that code isn't placed at the end.
+static void func_801A7C00(void) {
+    s32 value; // The match needs this reused for the list entry, the wait and the script halfword.
+    s32 script;
+
+    D_801C5B24->unk3E = 0;
+    D_801C5B24->unk4C = D_801C5B24->unk38;
+    D_801C5B24->unk44 = 0;
+next_entry:
+    value = D_801C5B4C[D_801C5B24->unk44];
+    if (value == D_801C5B4C_VALUE_FF) {
+        return;
+    }
+    if (D_801C5B24->unk45 == 0 || value & D_801C5B4C_FLAG_80) {
+        D_801C5B24->unk42 = value & ~D_801C5B4C_FLAG_80;
+        // The match needs the byte offset added first; indexing swaps the operands.
+        D_801C5B3C = GET_OFFSET(D_801C5B3C_Struct, D_801C5B28->unk90,
+                                D_801C5B24->unk42 * sizeof(D_801C5B3C_Struct));
+        D_801C5B24->unk43 = 0;
+        do {
+            // unk0 holds addresses as s32.
+            script = D_801C5B3C->unk0[D_801C5B24->unk43];
+            D_801C5B40 = (s16 *)script;
+            if (PSX_IS_PTR(script)) {
+                goto run_script;
+            }
+        script_done:
+            D_801C5B24->unk43++;
+        } while (D_801C5B24->unk43 < D_801C5B3C_STRUCT_UNK0_COUNT);
+    }
+    D_801C5B24->unk44++;
+    goto next_entry;
+
+run_script:
+    value = D_801C5B3C->unkC[D_801C5B24->unk43];
+    if (value > 0) {
+        value -= D_801C5B3C->unkC8;
+        D_801C5B3C->unkC[D_801C5B24->unk43] = value;
+    } else {
+    loop:
+        value = *D_801C5B40;
+        D_801C5B24->unk4A = value;
+        // The match needs the mask in its own statement.
+        value &= D_801C5B24_STRUCT_UNK4A_MASK_1FF;
+        D_801A9124[value]();
+        if (D_801C5B24->unk3E == 0) {
+            goto loop;
+        }
+        value = D_801C5B24->unk3E - D_801C5B3C->unkC8;
+        D_801C5B3C->unkC[D_801C5B24->unk43] += value;
+        D_801C5B24->unk3E = 0;
+        D_801C5B3C->unk0[D_801C5B24->unk43] = (s32)D_801C5B40;
+    }
+    goto script_done;
+}
 
 void func_801A7DF8(void) {
     D_801C5B24->unk3E = (D_801C5B24->unk4A >> 9) << 7;
