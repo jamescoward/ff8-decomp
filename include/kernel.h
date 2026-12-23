@@ -451,6 +451,12 @@ typedef struct {
     u32 status2;           /**< +0x1C */
 } DuelEntry; /* 32 bytes */
 
+#define DUEL_BUTTON_FLAG_100 0x100
+#define DUEL_BUTTON_FLAG_200 0x200
+#define DUEL_BUTTON_FLAG_400 0x400
+#define DUEL_BUTTON_FLAG_800 0x800
+#define DUEL_BUTTON_UNK_FFFF 0xFFFF
+
 /** @brief Duel move graph node (4 bytes). */
 typedef struct {
     u8 startMove;          /**< +0x00: Duel move; 6 and up are finishers. */
