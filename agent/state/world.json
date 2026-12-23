@@ -139,10 +139,11 @@
   "model": "opus",
   "notes": [
    "out of time before round 3",
-   "Looks up three vertices of the descriptor's triangle in the vertex array at `end`, using the descriptor's first three bytes as indices. It uses GTE outer products to test whether `point` lies inside that triangle in the X/Z plane, and returns 0 if it doesn't. Otherwise it works out the plane's height at the point (or uses v2's Y when the triangle is edge-on), subtracts the GTE translation Y when D_800D24A0 is non-NULL, writes the result to out->word and returns 1."
+   "Looks up three vertices of the descriptor's triangle in the vertex array at `end`, using the descriptor's first three bytes as indices. It uses GTE outer products to test whether `point` lies inside that triangle in the X/Z plane, and returns 0 if it doesn't. Otherwise it works out the plane's height at the point (or uses v2's Y when the triangle is edge-on), subtracts the GTE translation Y when D_800D24A0 is non-NULL, writes the result to out->word and returns 1.",
+   "2026-12-23: not tried again, because no C can match it. The asm is hand-written: it branches with bgez on $zero, fills delay slots with bare nops, does a div with no zero or overflow check and picks its $t registers by hand."
   ],
   "status": "nonmatching",
-  "updated": "2026-12-18"
+  "updated": "2026-12-23"
  },
  "asm/ovl/world/nonmatchings/we_object10/func_800BF20C": {
   "attempts": 2,
@@ -211,10 +212,11 @@
    "out of time before round 3",
    "The per-vertex compare/flag sequence matches, but GCC's register allocation, scheduling of the three loads/stores, and loop branch layout still differ; I stopped after trying pointer and index forms with separate comparison temporaries. The C is in the guarded NON_MATCHING block and equiv.py reports 75/75 trials agree across 9 paths.",
    "The loop compare/branch layout, register allocation, and scheduling of the three loads/stores still differ; the closest variant had 44 instructions differing. The complete C in the guarded NON_MATCHING block agrees with the original in 155/155 equilibration trials across 11 paths, covering 100% of the original instructions.",
-   "Walks an array of 8-byte vertex records at the start of the scratchpad three at a time, transforms each triple with the GTE (rtpt), and stores the screen XY and depth back into each record. On the following pass it writes a halfword flag at offset 6 of each of the previous three records, with bit 0x1 set when the screen X is below 320 and bit 0x100 set when the screen Y is below 240; the argument is the count that ends the loop."
+   "Walks an array of 8-byte vertex records at the start of the scratchpad three at a time, transforms each triple with the GTE (rtpt), and stores the screen XY and depth back into each record. On the following pass it writes a halfword flag at offset 6 of each of the previous three records, with bit 0x1 set when the screen X is below 320 and bit 0x100 set when the screen Y is below 240; the argument is the count that ends the loop.",
+   "2026-12-23: not tried again, because no C can match it. The asm is hand-written: it loads three words into $t0, $t2 and $t4 before using any, leaves nops in the delay slots of its first branch and its return, and uses no $a or $v register for the comparisons."
   ],
   "status": "nonmatching",
-  "updated": "2026-12-19"
+  "updated": "2026-12-23"
  },
  "asm/ovl/world/nonmatchings/we_object11/func_800BFCC0": {
   "attempts": 1,
@@ -287,17 +289,26 @@
   "updated": "2026-12-18"
  },
  "asm/ovl/world/nonmatchings/we_object11/func_800C02D8": {
-  "attempts": 4,
+  "attempts": 5,
   "best_diff": 114,
-  "model": "fable",
+  "hint_rounds": [
+   {
+    "best_after": null,
+    "best_before": 114,
+    "date": "2026-12-23",
+    "status": "skipped"
+   }
+  ],
+  "model": "opus",
   "notes": [
-   "for a person: blocked in round 2: equiv.py cannot pass without a person's change: for arg1 other than 0x11/0x12 the asm returns the caller's $s3 (undefined behaviour, the only caller passes 0x11 and the 0x11 path calls itself with 0x12), and random args never reach the 0x11/0x12 paths (equiv.py presets only globals), so it is weak even without the $v0 difference; this needs an entry in config/portability/equiv.txt or argument seeding in equiv.py, both outside what I may touch. A match is far off: 232 instructions differ, frame 0xD0 vs 0x70 (about 0x48 bytes of stack the asm never touches), plus register choice and the order of the D_800C5DB0 stores and the 0x12 loop's induction variables.",
    "In src as a guarded NON_MATCHING block. equiv.py agrees in every trial (weak: the triangle and quad records need exact type words random data never has) with call-site argument seeding, arg3=0..63 and undefined-return=s3 on its equiv.txt line. tools/emu/nonmatching.py on balamb_gate_battle: same screenshots, 1 call.",
    "out of time before round 2",
-   "Real-match attempt on 2026-12-20 (Opus 3 rounds, then Fable): best 114 differing instructions, down from 232, all in the 0x12 weight loop's induction registers, outer-loop register choice and the late D_800C5DB0/B4 stores; the NON_MATCHING block in src/ is unchanged."
+   "Real-match attempt on 2026-12-20 (Opus 3 rounds, then Fable): best 114 differing instructions, down from 232, all in the 0x12 weight loop's induction registers, outer-loop register choice and the late D_800C5DB0/B4 stores; the NON_MATCHING block in src/ is unchanged.",
+   "for a person: blocked in round 1: The match is complete and needs the return local `ret` left unset when arg1 is neither 0x11 nor 0x12, because the original returns the caller's $s3 there. The driver's clang check rejects that (\"variable 'ret' is used uninitialized whenever 'if' condition is false\", -Wsometimes-uninitialized), and setting ret would add an instruction. That is the only check I ran that failed: there were no compiler warnings in the file and portability/run.py --bin world had 0 new findings. A person has to decide whether to allow this warning for this function. docs/port-requests.md R14 already lists the unset return value. If it is allowed, replace the whole #ifdef/#else/#endif in src/world/we_object11.c with the function from permuter/func_800C02D8/base.c. Also copy its FUNC_800C02D8_UNK44_SIZE and FUNC_800C02D8_PACK defines, and drop FUNC_800C02D8_UNK44_WORDS. For review: the match needs FUNC_800C02D8_PACK to be a do { } while (0) macro, and the middle of the 0x11 path to go through a pointer to the D_800E1D58 entry (commented in the code). The two unused arrays that set the stack frame are commented too.",
+   "In src as a guarded NON_MATCHING block. For a person: C that matches byte for byte exists (agent/runs/agent-run-world-20261223-0050.md, checked with make verify-world on 2026-12-23), but it returns a local that is unset when arg1 is neither 0x11 nor 0x12, which clang -Wsometimes-uninitialized rejects. With arg1 0x11 it sets up the D_800E1D58[arg3] record from the model data at arg0, and with 0x12 it unpacks the halfword stream into unk54 and unk58; both return the address past what they wrote."
   ],
   "status": "nonmatching",
-  "updated": "2026-12-20"
+  "updated": "2026-12-23"
  },
  "asm/ovl/world/nonmatchings/we_object11/func_800C0CA4": {
   "attempts": 2,
@@ -1206,14 +1217,14 @@
   ],
   "model": "fable",
   "notes": [
-   "for a person: blocked in round 3: equiv.py rates its evidence weak, and that needs a line in config/portability/equiv.txt,",
    "Reopened: the C differs from the original only in the frame size; equiv.txt now accepts equiv.py's weak evidence.",
    "Runs a state machine on D_800C5BFC, called from we_object0.c. State 1 sets up the first record from D_800C9868; state 2 steps across world polygons, up to 16 steps per call, recording up to 64 positions and turning when a step is refused; state 3 waits for D_800C4D58 to reach 400; state 4 moves the D_800DBFB8 entry at D_800C5C1C along the recorded positions and sets its height from the ground; state 5 goes back to 0 once D_800C4D38 is no longer VEHICLE_CHOCOBO.",
    "The C still compiles to the same 716 instructions in the same order, but the frame is 240 bytes instead of 264, so the 22 sp-relative instructions differ; no natural form produced the missing 24 bytes at sp+0xC8..0xDF, which the target never reads or writes. Tried this round: an empty inline helper taking the addresses of five unused locals after the glyphAt call (frame stays 240, so only the rejected dead `out = &x` stores grow it), and state 4's `height` as a real AngleSlot copied into an s32 local at three places (716 instructions each, but 3 to 6 more differ: the sp+0xC4 load moves before the branch, or a0/v1 swap), so the `(AngleSlot *)` cast on an s32 is still the only form with the right loads. A larger struct or union covering height plus 20 bytes was not run: it should land in the freed state 2 space at sp+0x78 rather than at sp+0xC4, but that is reasoning, not a test.",
-   "In src as a guarded NON_MATCHING block. Real-match attempt on 2026-12-22 (Opus, then Fable): the C has the original's 716 instructions, but its frame is 240 bytes instead of 264 (22 sp-relative instructions). The only byte matches found add dead code after state 4's glyphAt call (an if that is never true, or a pointer set to the addresses of five unused s32 locals), which review rejected. The original had address-taken locals there whose code the compiler removed."
+   "In src as a guarded NON_MATCHING block. Real-match attempt on 2026-12-22 (Opus, then Fable): the C has the original's 716 instructions, but its frame is 240 bytes instead of 264 (22 sp-relative instructions). The only byte matches found add dead code after state 4's glyphAt call (an if that is never true, or a pointer set to the addresses of five unused s32 locals), which review rejected. The original had address-taken locals there whose code the compiler removed.",
+   "2026-12-23: tried unused s32 arrays of 1 to 24 words in state 4, before m and after height, and height as an array. Up to 17 words go into stack space freed by state 2 and leave the frame at 240 bytes; larger ones are placed before height and move it. So the missing 24 bytes are not an unused array."
   ],
   "status": "nonmatching",
-  "updated": "2026-12-22"
+  "updated": "2026-12-23"
  },
  "asm/ovl/world/nonmatchings/we_object8/func_800B99A4": {
   "attempts": 1,
