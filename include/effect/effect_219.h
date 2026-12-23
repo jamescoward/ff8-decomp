@@ -77,6 +77,7 @@ typedef struct {
 #define D_801C9CA0_STRUCT_UNK4A_FLAG_4000 0x4000
 #define D_801C9CA0_STRUCT_UNK4A_FLAG_8000 0x8000
 #define D_801C9CA0_STRUCT_UNK4A_MASK_FF 0xFF
+#define D_801C9CA0_STRUCT_UNK4A_MASK_7000 0x7000
 #define D_801C9CA0_STRUCT_UNK4A_MASK_7F00 0x7F00
 #define D_801C9CA4_STRUCT_UNK0_FLAG_2000 0x2000
 #define D_801C9CA4_STRUCT_UNK0_FLAG_8000 0x8000
@@ -100,6 +101,7 @@ typedef struct {
     /** 0x10 */ u8 pad10[0x4];
     /** 0x14 */ s32 unk14;
     /** 0x18 */ s32 unk18;
+    /** 0x1C */ s32 unk1C;
 } D_801C9738_Struct;
 
 typedef union {
@@ -270,6 +272,9 @@ typedef struct {
 #define D_801C9CB8_STRUCT_UNK92_FLAG_20 0x20
 #define D_801C9CB8_STRUCT_UNK92_MASK_19F 0x19F
 #define D_801C9CB8_STRUCT_UNK92_MASK_FF9F 0xFF9F
+#define D_801C9CB8_STRUCT_UNKA0_FLAG_400 0x400
+#define D_801C9CB8_STRUCT_UNKA0_FLAG_800 0x800
+#define D_801C9CB8_STRUCT_UNKA0_FLAG_1000 0x1000
 #define D_801C9CB8_STRUCT_UNKCA_FLAG_8000 0x8000
 #define D_801C9CB8_STRUCT_UNKCC_FLAG_2000000 0x2000000
 #define D_801C9CB8_STRUCT_UNKCC_FLAG_8000000 0x8000000
@@ -315,6 +320,10 @@ typedef struct {
     /** 0xD0 */ u8 unkD0;
     /** 0xD1 */ u8 unkD1;
     /** 0xD2 */ u8 unkD2;
+    /** 0xD3 */ u8 padD3[0x1];
+    /** 0xD4 */ u8 *unkD4;
+    /** 0xD8 */ u8 *unkD8;
+    /** 0xDC */ s32 unkDC;
 } D_801C9CA4_Struct;
 
 typedef union {
@@ -446,7 +455,8 @@ typedef struct D_801C9CA0_Struct {
     /** 0x00 */ D_801B2690_Struct unk0;
     /** 0x1C */ u8 pad1C[0x22];
     /** 0x3E */ s16 unk3E;
-    /** 0x40 */ u8 pad40[0x2];
+    /** 0x40 */ u8 pad40[0x1];
+    /** 0x41 */ s8 unk41;
     /** 0x42 */ u8 unk42;
     /** 0x43 */ u8 unk43;
     /** 0x44 */ u8 unk44;
@@ -468,11 +478,15 @@ typedef struct D_801C9CA0_Struct {
 #define D_801CA808_COUNT 4
 #define D_801CA888_COUNT 4
 #define D_801CA908_COUNT 16
+#define D_801CA988_COUNT 2
+#define D_801CAA48_COUNT 2
 #define D_801CAB88_COUNT 16
 extern s32 D_801B2664[D_801B2664_COUNT];
 extern D_801B2690_Struct D_801B2690;
 
 extern void (*D_801B26C0[D_801B26C0_COUNT])(void);
+
+func_800B2A84_List *func_801A0000(EffectAnimSet *arg0);
 extern void (*D_801B280C[D_801B280C_COUNT])(void);
 extern void (*D_801B2838[D_801B2838_COUNT])(void);
 extern void (*D_801B284C[D_801B284C_COUNT])(void);
@@ -497,6 +511,8 @@ extern s16 D_801CA648[D_801CA648_COUNT];
 extern D_801CA808_Struct D_801CA808[D_801CA808_COUNT];
 extern D_801C9E48_Struct D_801CA888[D_801CA888_COUNT];
 extern RECT D_801CA908[D_801CA908_COUNT];
+extern DRAWENV D_801CA988[D_801CA988_COUNT];
+extern DISPENV D_801CAA48[D_801CAA48_COUNT];
 extern u8 D_801CAB84;
 extern u8 D_801CAB85;
 extern u8 D_801CAB86;
