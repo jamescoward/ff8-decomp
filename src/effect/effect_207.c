@@ -20,7 +20,7 @@ EffectTri *func_801A1774(func_801A2890_arg0 *arg0, u32 *arg1, s32 arg2, EffectTr
 EffectTri *func_801A1BB8(func_801A2890_arg0 *arg0, u32 *arg1, s32 arg2, EffectTri *arg3);
 EffectTri *func_801A21BC(func_801A2890_arg0 *arg0, u32 *arg1, s32 arg2, EffectTri *arg3);
 static EffectTri *func_801A2ABC(func_801A2890_arg0 *arg0, u32 *arg1, s32 arg2, EffectTri *arg3);
-EffectTri *func_801A2DAC(func_801A2890_arg0 *arg0, u32 *arg1, s32 arg2, EffectTri *arg3);
+static EffectTri *func_801A2DAC(func_801A2890_arg0 *arg0, u32 *arg1, s32 arg2, EffectTri *arg3);
 EffectTri *func_801A30F4(func_801A2890_arg0 *arg0, u32 *arg1, s32 arg2, EffectTri *arg3);
 EffectTri *func_801A367C(func_801A2890_arg0 *arg0, u32 *arg1, s32 arg2, EffectTri *arg3);
 static EffectTri *func_801A3CA4(func_801A2890_arg0 *arg0, u32 *arg1, s32 arg2, EffectTri *arg3);
@@ -177,7 +177,90 @@ static EffectTri *func_801A2ABC(func_801A2890_arg0 *arg0, u32 *arg1, s32 arg2, E
     return tri;
 }
 
-INCLUDE_ASM("asm/ovl/effect_207/nonmatchings/effect_207", func_801A2DAC);
+static EffectTri *func_801A2DAC(func_801A2890_arg0 *arg0, u32 *arg1, s32 arg2, EffectTri *arg3) {
+    EffectEmitQuad *entry;
+    EffectQuad *quad;
+    s32 *cursor;
+    s32 *next;
+    u32 *verts;
+    s32 count;
+    s32 reject;
+    s32 i;
+
+    cursor = arg0->unk34;
+    verts = arg0->unk4;
+    count = cursor[0];
+    next = cursor + 1;
+    arg0->unk34 = next;
+    entry = (EffectEmitQuad *)next;
+    for (i = 0, quad = (EffectQuad *)arg3; i < count; i++, entry++) {
+        gte_ldv3(&verts[entry->idx0], &verts[entry->idx1], &verts[entry->idx2]);
+        gte_rtpt();
+        setlen(quad, 5);
+        quad->rgb = entry->colour;
+        gte_stflg(&arg0->unk44);
+        if (!(arg0->unk44 & (EFFECT_GTE_UNK20000 | EFFECT_GTE_UNK40000))) {
+            gte_nclip();
+            reject = 0;
+            gte_stopz(&arg0->unk38);
+            if (arg0->unk38 >= 0 || (arg0->unk1C & EFFECT_EMIT_TWO_SIDED)) {
+                gte_stsxy3(&quad->x0, &quad->x1, &quad->x2);
+                gte_ldv0(&verts[entry->idx3]);
+                gte_rtps();
+                if (quad->x0 >= EFFECT_EMIT_CLIP_X) {
+                    reject = EFFECT_CLIP_X0;
+                }
+                if (quad->x1 >= EFFECT_EMIT_CLIP_X) {
+                    reject |= EFFECT_CLIP_X1;
+                }
+                if (quad->x2 >= EFFECT_EMIT_CLIP_X) {
+                    reject |= EFFECT_CLIP_X2;
+                }
+                if (quad->y0 >= EFFECT_EMIT_CLIP_Y) {
+                    reject |= EFFECT_CLIP_Y0;
+                }
+                if (quad->y1 >= EFFECT_EMIT_CLIP_Y) {
+                    reject |= EFFECT_CLIP_Y1;
+                }
+                if (quad->y2 >= EFFECT_EMIT_CLIP_Y) {
+                    reject |= EFFECT_CLIP_Y2;
+                }
+                gte_stsxy(&quad->x3);
+                gte_avsz4();
+                if (quad->x3 >= EFFECT_EMIT_CLIP_X) {
+                    reject |= EFFECT_CLIP_X3;
+                }
+                if (quad->y3 >= EFFECT_EMIT_CLIP_Y) {
+                    reject |= EFFECT_CLIP_Y3;
+                }
+                if ((reject & EFFECT_CLIP_QUAD_X) != EFFECT_CLIP_QUAD_X &&
+                    (reject & EFFECT_CLIP_QUAD_Y) != EFFECT_CLIP_QUAD_Y) {
+                    gte_stotz(&arg0->unk40);
+                    if (arg0->unk1C & EFFECT_EMIT_DEPTH_CUE) {
+                        gte_ldrgb(&quad->rgb);
+                        gte_lddp(arg0->unkC);
+                        gte_dpcs();
+                        gte_strgb(&quad->rgb);
+                    }
+                    if (arg0->unk1C & EFFECT_EMIT_SEMITRANS) {
+                        quad->rgb |= EFFECT_PRIM_CODE(2);
+                    }
+                    if (arg0->unk1C & EFFECT_EMIT_OPAQUE) {
+                        quad->rgb &= ~EFFECT_PRIM_CODE(2);
+                    }
+                    arg0->unk40 += arg0->unk18;
+                    if (arg0->unk40 < 0) {
+                        arg0->unk40 = 0;
+                    }
+                    addPrim(&arg1[arg0->unk40 >> arg2], quad);
+                    quad++;
+                }
+            }
+        }
+    }
+    arg0->unk34 = (s32 *)entry;
+    return (EffectTri *)quad;
+}
 
 INCLUDE_ASM("asm/ovl/effect_207/nonmatchings/effect_207", func_801A30F4);
 
