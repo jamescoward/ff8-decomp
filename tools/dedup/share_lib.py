@@ -353,6 +353,7 @@ def lib_params(lib, cache={}):
     for d in os.listdir(base):
         known |= set(params_defines(d))
     words = set()
+    macros = {}
     seen = set()
 
     def walk(path):
@@ -361,10 +362,20 @@ def lib_params(lib, cache={}):
         seen.add(path)
         with open(path) as f:
             text = f.read()
-        words.update(re.findall(r"\b[A-Z][A-Z0-9_]+\b", text))
+        # A macro counts only when something uses it: a header can define one from a
+        # params name that this library file never needs.
+        for name, body in re.findall(r"^#define (\w+)((?:[^\n]*\\\n)*[^\n]*)$", text, re.M):
+            macros.setdefault(name, set()).update(re.findall(r"\b[A-Z][A-Z0-9_]+\b", body))
+        rest = re.sub(r"^#define (?:[^\n]*\\\n)*[^\n]*$", "", text, flags=re.M)
+        words.update(re.findall(r"\b[A-Z][A-Z0-9_]+\b", rest))
         for inc in re.findall(r'#include "(effect/lib/[\w]+\.h)"', text):
             walk(os.path.join(ROOT, "include", inc))
     walk(os.path.join(ROOT, "src", "effect", lib + ".c"))
+    todo = list(words)
+    while todo:
+        new = macros.pop(todo.pop(), set()) - words
+        words.update(new)
+        todo.extend(new)
     cache[lib] = words & known
     return cache[lib]
 
@@ -632,8 +643,9 @@ ITEM_DEF_RE = re.compile(r"^[A-Za-z_][\w\s\*]*?\b(\w+)\s*\([^;]*\)\s*\{")
 PROTO_RE = re.compile(r"^(?:extern\s+)?[A-Za-z_][\w\s\*]*?\b(\w+)\s*(?:\([^;{]*\)|\[[^;]*\])?\s*;\s*$")
 
 
-def c_items(path):
-    """Split an effect source into its preamble and top-level items."""
+def c_items(path, any_preamble=False):
+    """Split an effect source into its preamble and top-level items. The preamble may
+    hold only comments and #include lines, unless any_preamble is set."""
     with open(path) as f:
         text = f.read()
     lines = text.split("\n")
@@ -645,7 +657,7 @@ def c_items(path):
             break
         preamble.append(l)
         i += 1
-    for l in preamble:
+    for l in [] if any_preamble else preamble:
         s = l.strip()
         if s and not (s.startswith("#include") or s.startswith("/*") or s.startswith("*")
                       or s.startswith("*/")):
@@ -735,7 +747,10 @@ def apply_plan(plan):
             piece_of[plan.live[m["asm"]]] = (kind, name)
     for unit in cut:
         path = os.path.join(src_dir, unit + ".c")
-        preamble, items = c_items(path)
+        # Types and declarations at the top can stay when only one stretch of own
+        # functions is left, under the same name.
+        own = [p[1] for p in plan.pieces if p[0] == "own" and p[4] == unit]
+        preamble, items = c_items(path, any_preamble=own == [unit])
         if preamble is None:
             return "%s.c has more than INCLUDE_ASM and plain functions" % unit
         by_name = dict(items)

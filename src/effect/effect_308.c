@@ -1,6 +1,5 @@
 #include "common.h"
 #include "battle.h"
-#include "effect/effect_308.h"
 
 typedef struct {
     /** 0x00 */ u8 unk0;
@@ -49,21 +48,3 @@ s32 func_801A0328(s32 arg0) {
     }
     return passed;
 }
-
-INCLUDE_ASM("asm/ovl/effect_308/nonmatchings/effect_308", func_801A03BC);
-
-INCLUDE_ASM("asm/ovl/effect_308/nonmatchings/effect_308", func_801A06A4);
-
-INCLUDE_ASM("asm/ovl/effect_308/nonmatchings/effect_308", func_801A09E4);
-
-INCLUDE_ASM("asm/ovl/effect_308/nonmatchings/effect_308", func_801A0D70);
-
-INCLUDE_ASM("asm/ovl/effect_308/nonmatchings/effect_308", func_801A1154);
-
-INCLUDE_ASM("asm/ovl/effect_308/nonmatchings/effect_308", func_801A1478);
-
-INCLUDE_ASM("asm/ovl/effect_308/nonmatchings/effect_308", func_801A181C);
-
-INCLUDE_ASM("asm/ovl/effect_308/nonmatchings/effect_308", func_801A1BDC);
-
-INCLUDE_ASM("asm/ovl/effect_308/nonmatchings/effect_308", func_801A2024);
