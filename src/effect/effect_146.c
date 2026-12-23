@@ -114,6 +114,7 @@ extern s32 *D_801CBCFC[D_801CBCFC_COUNT];
 extern s32 D_801CBD38[D_801CBCFC_COUNT];
 extern s32 D_801CBD74[D_801CBCFC_COUNT];
 extern s32 D_801CBDB0[D_801CBCFC_COUNT];
+extern MATRIX D_801CBDEC;
 extern EffectAnimSet *D_801CBEBC;
 extern s32 D_801CBEC0;
 extern s32 D_801CBEC4;
@@ -139,10 +140,12 @@ void func_801A122C(func_801A140C_arg0 *arg0, s32 *arg1);
 static void func_801A140C(func_801A140C_arg0 *arg0);
 void func_801A2468(func_801A140C_arg0 *arg0);
 static void func_801A2520(void);
+void func_801A2890(s32 arg0, s32 arg1);
+void func_801A2C98(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5);
 static s32 func_801A3060(func_801A4EA4_arg0 *arg0);
 void func_801A3370(SVECTOR *arg0);
 static s32 func_801A382C(func_801A4EA4_arg0 *arg0);
-s32 func_801A3944(func_801A4EA4_arg0 *arg0);
+static s32 func_801A3944(func_801A4EA4_arg0 *arg0);
 s32 func_801A3BF0(func_801A4EA4_arg0 *arg0);
 void func_801A4258(SVECTOR *arg0, SVECTOR *arg1);
 s32 func_801A4314(func_801A4EA4_arg0 *arg0);
@@ -425,7 +428,73 @@ static s32 func_801A382C(func_801A4EA4_arg0 *arg0) {
     return 0;
 }
 
-INCLUDE_ASM("asm/ovl/effect_146/nonmatchings/effect_146", func_801A3944);
+static s32 func_801A3944(func_801A4EA4_arg0 *arg0) {
+    MATRIX matrix;
+    s32 frame;
+    s32 t;
+    s32 height;
+    s32 radius;
+    s32 sway;
+    s32 level; // also holds the second argument of func_801A2890, which the match needs
+    s32 phaseRange;
+    s32 phase;
+    s32 age;
+
+    if (!(D_800EEC5C & (BATTLE_STATE_UNK001 | BATTLE_STATE_UNK200))) {
+        frame = arg0->unkC;
+        if (frame < 40) {
+            t = frame * ONE / 40;
+            height = (t * 4920 >> 12) + 80;
+            radius = (t * 1500 >> 12) + 1500;
+            sway = (t * 900 >> 12) + 100;
+            level = (t * -0x280 >> 12) + 0x900;
+            phaseRange = 0x800;
+            phase = (t * -0xD00 >> 12) + 0xD00;
+        } else {
+            frame -= 40;
+            if (frame < 18) {
+                height = 5000;
+                radius = 3000;
+                sway = 1000;
+                level = 0x680;
+                phaseRange = 0x800;
+                phase = 0;
+            } else {
+                frame -= 18;
+                if (frame < 18) { // always true: the task ends once unkC passes 75
+                    t = frame * ONE / 18;
+                    height = (t * 4000 >> 12) + 5000;
+                    radius = (t * -2600 >> 12) + 3000;
+                    sway = (t * -200 >> 12) + 1000;
+                    level = (t * -0x680 >> 12) + 0x680;
+                    phaseRange = (t * -0x300 >> 12) + 0x800;
+                    phase = t * 0x300 >> 12;
+                }
+            }
+        }
+        func_801A2C98(height, radius, sway, level, phaseRange, phase);
+    }
+    D_801CBDEC.t[0] = arg0->unk10.vx;
+    D_801CBDEC.t[1] = arg0->unk10.vy;
+    D_801CBDEC.t[2] = arg0->unk10.vz;
+    CompMatrix(&D_800F02C8, &D_801CBDEC, &matrix);
+    SetRotMatrix(&matrix);
+    SetTransMatrix(&matrix);
+    age = arg0->unkC;
+    if (age < 16) {
+        level = age * 8;
+    } else if (age < 68) {
+        level = 128;
+    } else {
+        level = 128 - (age - 68) * 16;
+    }
+    func_801A2890(arg0->unkC * 100, level);
+    if (D_800EEC5C & (BATTLE_STATE_UNK001 | BATTLE_STATE_UNK200)) {
+        return 0;
+    }
+    arg0->unkC++;
+    return (arg0->unkC > 75) * 2;
+}
 
 INCLUDE_ASM("asm/ovl/effect_146/nonmatchings/effect_146", func_801A3BF0);
 
