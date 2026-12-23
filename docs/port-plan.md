@@ -429,3 +429,9 @@ in a smaller one. Measure what the discs share and what converting textures cost
 choosing. If the console test shows that converting textures while playing is too slow, that part may come
 sooner. The file is made from the player's discs, so it is never shared or committed. Until then the port
 reads the discs as they are, which leaves fewer places for bugs.
+
+Also later (the owner's idea, the same day): **replacement textures**. The 3DS renderer already caches
+textures by a hash of their contents, so a pack could be looked up by that hash while playing, or built
+into the data file above. To work out: textures drawn with several palettes, tools that match whole
+images to the cache's 32x32 blocks, and memory. The 3DS's 400x240 screen gains most in text, menus and
+close-up models; a PC version would gain much more.
