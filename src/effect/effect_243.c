@@ -1448,7 +1448,23 @@ void func_801A8AA0(void) {
 
 INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A8AF4);
 
-INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A8B7C);
+void func_801A8B7C(void) {
+    u8 *base = (u8 *)D_801CCF78;
+    s16 *script = D_801CCF7C;
+    s32 value = script[1]; // the match needs this local reused for both offsets and the value
+    s32 max;
+
+    base += value; // the script holds a byte offset from unk8C
+    value = ((D_801CCF78_Struct *)base)->unk8C;
+    max = script[3]; // the match needs this read before the first comparison
+    if (value >= script[2] && value <= max) {
+        // The offset is in bytes.
+        value = script[4];
+        D_801CCF7C = (s16 *)((u8 *)script + value);
+    } else {
+        D_801CCF7C += 5;
+    }
+}
 
 void func_801A8BE8(void) {
     s32 mask = D_801CCF7C[1];
