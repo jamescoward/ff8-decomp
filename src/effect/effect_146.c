@@ -76,10 +76,7 @@ typedef struct {
 typedef struct {
     /** 0x00 */ s32 unk0;
     /** 0x04 */ s32 unk4;
-    /** 0x08 */ s16 unk8;
-    /** 0x0A */ s16 unkA;
-    /** 0x0C */ s16 unkC;
-    /** 0x0E */ s16 unkE;
+    /** 0x08 */ SVECTOR unk8;
 } D_801DCD2C_Struct;
 
 typedef struct {
@@ -107,6 +104,7 @@ typedef struct {
 
 extern u8 D_801A54B0[];
 extern u8 D_801A5838[];
+extern BattleSpriteAnim D_801C5E58;
 extern SVECTOR D_801C600C[];
 extern SVECTOR D_801C6CF4[];
 extern s32 D_801CAA3C[];
@@ -148,7 +146,7 @@ static s32 func_801A3060(func_801A4EA4_arg0 *arg0);
 void func_801A3370(SVECTOR *arg0);
 static s32 func_801A382C(func_801A4EA4_arg0 *arg0);
 static s32 func_801A3944(func_801A4EA4_arg0 *arg0);
-s32 func_801A3BF0(func_801A4EA4_arg0 *arg0);
+static s32 func_801A3BF0(func_801A4EA4_arg0 *arg0);
 static void func_801A4258(SVECTOR *arg0, SVECTOR *arg1);
 s32 func_801A4314(func_801A4EA4_arg0 *arg0);
 s32 func_801A4548(func_801A4EA4_arg0 *arg0);
@@ -498,7 +496,71 @@ static s32 func_801A3944(func_801A4EA4_arg0 *arg0) {
     return (arg0->unkC > 75) * 2;
 }
 
-INCLUDE_ASM("asm/ovl/effect_146/nonmatchings/effect_146", func_801A3BF0);
+static s32 func_801A3BF0(func_801A4EA4_arg0 *arg0) {
+    SVECTOR unused; // the original's stack frame has room for it
+    BattleSpritePrim *prim;
+    s32 i;
+    s32 j;
+    s32 count;
+    s32 angle;
+    s32 radius;
+    s16 scale; // the match needs unk4 read as 16 bits for this argument
+
+    prim = func_800B3698(sizeof(*prim));
+    prim->anim = &D_801C5E58;
+    prim->flags = 0;
+    for (i = 0; i < D_801DCD2C_COUNT; i++) {
+        if (D_801DCD2C[i].unk0 >= 0) {
+            prim->frame = D_801DCD2C[i].unk0;
+            scale = D_801DCD2C[i].unk4;
+            func_800C96E4(&D_801DCD2C[i].unk8, scale, -(D_801DCD2C[i].unk4 >> 3));
+            D_801DCD1C = func_800C9E10(prim, D_800FA5E8->ot, 2, D_801DCD1C);
+            if (!(D_800EEC5C & (BATTLE_STATE_UNK001 | BATTLE_STATE_UNK200))) {
+                D_801DCD2C[i].unk0++;
+                if (D_801DCD2C[i].unk0 < 16) {
+                    D_801DCD2C[i].unk4 -= 32;
+                    D_801DCD2C[i].unk8.vy += D_801DCD2C[i].unk8.pad;
+                    D_801DCD2C[i].unk8.pad += D_801DCD2C[i].unk8.pad >> 3;
+                } else {
+                    D_801DCD2C[i].unk0 = -1;
+                }
+            }
+        }
+    }
+    func_800B36B8(sizeof(*prim));
+    if (D_800EEC5C & (BATTLE_STATE_UNK001 | BATTLE_STATE_UNK200)) {
+        return 0;
+    }
+    if (arg0->unkC > 0 && arg0->unkC <= 50) {
+        if (arg0->unkC < 25) {
+            count = 3;
+        } else if (arg0->unkC < 38) {
+            count = 2;
+        } else {
+            count = 1;
+        }
+        for (i = 0; i < count; i++) {
+            for (j = 0; j < D_801DCD2C_COUNT; j++) {
+                if (D_801DCD2C[j].unk0 < 0) {
+                    break;
+                }
+            }
+            if (j >= D_801DCD2C_COUNT) {
+                break;
+            }
+            D_801DCD2C[j].unk0 = 0;
+            D_801DCD2C[j].unk4 = rand() % 6144 + 2304;
+            angle = rand() % ONE;
+            radius = rand() % 1100 + 1900;
+            D_801DCD2C[j].unk8.vx = arg0->unk10.vx + (rcos(angle) * radius >> 12);
+            D_801DCD2C[j].unk8.vy = -(rand() % 140 + 40);
+            D_801DCD2C[j].unk8.vz = arg0->unk10.vz + (rsin(angle) * radius >> 12);
+            D_801DCD2C[j].unk8.pad = -(rand() % 50 + 20);
+        }
+    }
+    arg0->unkC++;
+    return (arg0->unkC > 69) * 2;
+}
 
 INCLUDE_ASM("asm/ovl/effect_146/nonmatchings/effect_146", func_801A3F80);
 
