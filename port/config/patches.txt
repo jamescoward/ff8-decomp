@@ -32,6 +32,17 @@ src/battle/bc_object10.c | D_800F082C = (u8 *)func_8013E000; | D_800F082C = (u8 
 src/stage/stage_142.c | arg1 - (u8 *)func_8013E000 | arg1 - (u8 *)PSX_ADDR(0x8013E000) | 1
 src/stage/stage_137.c | arg0 - (u8 *)func_8013E000 | arg0 - (u8 *)PSX_ADDR(0x8013E000) | 1
 
+# Called with no prototype in scope, so the caller takes an 8 or 16 bit result as a whole int. On the
+# PS1 and ARM the function clears the upper bits. On x86 it needn't: ADDPARTY took "not found", 0xFF,
+# for 0xFFFFFFFF, and Quistis never joined at the front gate (docs/port-requests.md R18).
+src/field/fe_object4.c | #include "283B0.h"\n | #include "283B0.h"\nu8 findBattlePartySlot(u8 characterId);\n | 1
+src/battle/bc_object2.c | #include "battle/bc_object2.h"\n | #include "battle/bc_object2.h"\nu8 func_800A4FC4(u16 mask, u8 *arg1);\n | 1
+src/battle/bc_object3.c | #include "battle/bc_object3.h"\n | #include "battle/bc_object3.h"\nu16 func_800A97FC(s32 arg0);\nu16 func_800A980C(void);\nu16 func_800A9888(void);\n | 1
+src/battle/bc_object4.c | #include "battle/bc_object4.h"\n | #include "battle/bc_object4.h"\nu16 func_8009BA5C(s32 arg0, u16 arg1);\nu16 func_800B0F7C(u8 arg0);\n | 1
+src/battle/bc_object5.c | #include "battle/bc_object5.h"\n | #include "battle/bc_object5.h"\nu16 func_800A97FC(s32 arg0);\n | 1
+src/battle/bc_object6.c | #include "battle/bc_object6.h"\n | #include "battle/bc_object6.h"\nu8 func_800A4FC4(u16 mask, u8 *arg1);\nu16 func_800B0F7C(u8 arg0);\n | 1
+src/battle/bc_object9.c | #include "battle/bc_object9.h"\n | #include "battle/bc_object9.h"\nu8 func_800B00E8(s32 arg0);\nu16 func_800B0F7C(u8 arg0);\n | 1
+
 # The world map moves the stack to the scratchpad around its heaviest calls. The port's stack
 # is native, so these do nothing.
 src/world/we_object0.c | #define SP_SAVE_SCRATCH(slot)                                                  \\\n    asm volatile("addu  $t0, %0, $zero\\n\\t"                                    \\\n                 "sw    $sp, 0($t0)\\n\\t"                                       \\\n                 "addiu $t0, $t0, -4\\n\\t"                                      \\\n                 "addu  $sp, $t0, $zero" : : "r"(slot) : "$8") | #define SP_SAVE_SCRATCH(slot) ((void)(slot)) | 1
