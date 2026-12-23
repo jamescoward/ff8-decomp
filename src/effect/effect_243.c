@@ -81,7 +81,6 @@ typedef union {
     s32 word;
 } func_801AC448_saved;
 
-MATRIX *SetMulRotMatrix(MATRIX *m0); // libgte.h has no prototype for this SDK function
 static void func_801A008C(EffectAnimSet *arg0);
 static void func_801A00DC(void);
 static void func_801A00F0(void);
