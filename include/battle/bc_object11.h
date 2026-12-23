@@ -139,27 +139,17 @@ void func_800BC420(struct EffectAttachment *arg0);
 
 void func_800BC7D4(struct BattleEffectSlot *slot);
 
-s32 func_800BD040(struct BattleEffectSlot *a0, s32 a1);
-
 s32 func_800BD06C(struct BattleEffectSlot *slot);
 
 void func_800BD0B4(struct BattleEffectSlot *slot, s16 arg1);
 
 void func_800BD260(void);
 
-void func_800BD230(void);
-
-void func_800BD2AC(void);
-
 s32 func_800BD2EC(void);
 
 s32 func_800BD2D4(void);
 
 s32 func_800BD304(void);
-
-s32 func_800BD31C(void);
-
-s32 func_800BD334(void);
 
 void func_800BD5FC(void);
 

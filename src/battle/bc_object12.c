@@ -4,7 +4,6 @@
 #include "effect.h"
 #include "item.h"
 #include "battle/bc_object3.h"
-#include "battle/bc_object6.h"
 #include "battle/bc_object8.h"
 #include "battle/bc_object11.h"
 #include "battle/bc_object12.h"
@@ -14,7 +13,6 @@
 #include "battle/bc_object17.h"
 #include "battle/bc_object10.h"
 #include "battle/bc_object9.h"
-#include "battle/bc_object21.h"
 
 #define FUNC_800BF168_KIND_COUNT 6
 #define FUNC_800BF168_KIND_FFFC 0xFFFC
@@ -63,9 +61,6 @@
 #define FUNC_800C0DB0_ANGLE_400 0x400
 #define FUNC_800C0DB0_ANGLE_800 0x800
 #define FUNC_800C0DB0_ANGLE_MASK 0xFFF
-#define FUNC_800C197C_OP_80 0x80
-#define FUNC_800C197C_OP_A0 0xA0
-#define FUNC_800C197C_OP_A1 0xA1
 
 typedef union {
     /** 0x00 */ u8 *bytes;
@@ -79,7 +74,6 @@ extern u8 D_800F1A50;
 extern BattleEffectSlot *D_800F1A60;
 extern func_800C112C_table D_800F1A68;
 extern u8 D_800F1940[];
-extern u8 D_800E3F48[];
 extern func_800C90D0_arg3 D_800E3F44;
 extern s32 D_8013EFD8;
 
@@ -101,6 +95,7 @@ static void func_800C29C4(BattleEffectSlot *arg0, s32 arg1);
 static void func_800BFDA0(BattleEffectSlot *arg0, s32 arg1, s32 arg2);
 static s32 func_800C07B4(s16 arg0, MATRIX *arg1);
 s32 func_800BD3A0(void);
+void func_800BD230(void);
 s32 func_800BF168(func_800BECB0_arg0 *arg0);
 s32 func_800BF308(func_800BECB0_arg0 *arg0);
 void func_800BF444(D_800F16A4_Struct *arg0);
@@ -956,12 +951,12 @@ s32 func_800C0CB8(BattleEffectSlot *arg0, s32 arg1) {
  * @param a0 Index value (also stored as byte).
  * @return Resolved pointer from table lookup.
  */
-u8 *func_800C0D00(s32 a0) {
+s32 func_800C0D00(s32 a0) {
     u16 *table;
     D_800F1A5C->unk0 = a0;
     table = D_800F1A54->unk060.mesh->unk00C.u;
     a0 &= 0xFF;
-    return (u8 *)table + table[a0];
+    return (s32)table + table[a0];
 }
 
 /**
@@ -1334,316 +1329,7 @@ void func_800C15EC(s16 arg0, s32 arg1) {
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object12", func_800C15EC);
 #endif
 
-#ifdef NON_MATCHING
-s32 func_800C197C(s32 arg0, u8 **arg1) {
-    SVECTOR vec;
-    BattleEffectSlot *slot;
-    BattleEffectSlot *next;
-    func_800C0BB8_work *work;
-    u8 *count;
-    s32 value;
-    s32 id;
-    s32 index;
-    s32 last;
-    s32 i;
-    u8 op;
-    u8 code;
-
-    op = arg0;
-    if (op < FUNC_800C197C_OP_80) {
-        func_800BD0B4(D_800F1A54, op);
-        D_800F1A5C->unk2C |= EFFECT_STRUCT_FLAG_UNK08 | EFFECT_STRUCT_FLAG_UNK02;
-        return -1;
-    }
-    switch (op) {
-    case FUNC_800C197C_OP_A0:
-        id = **arg1;
-        if (*D_800F1A58 != id || (D_800F1A5C->unk2C & EFFECT_STRUCT_FLAG_UNK04)) {
-            func_800BD0B4(D_800F1A54, id);
-            D_800F1A5C->unk2C |= EFFECT_STRUCT_FLAG_UNK02;
-        }
-        (*arg1)++;
-        return 0;
-    case 0xB9:
-        D_800F1A5C->unk1 = **arg1 - 1;
-        (*arg1)++;
-        return -1;
-    case 0xA2:
-        func_800B37B4(D_800F1A54);
-        *arg1 = func_800C0D00((u8)func_800C0D3C());
-        break;
-    case 0xA3:
-        D_800F1A5C->unk2 = D_800F1A5C->unk0;
-        if (D_800F1A5C->unk3 != 0 && func_800C0CB8(D_800F1A54, D_800F1A5C->unk3) != 0) {
-            *arg1 = func_800C0D00(D_800F1A5C->unk3);
-        } else {
-            D_800F1A5C->unk2C |= EFFECT_STRUCT_FLAG_UNK40;
-        }
-        D_800F1A5C->unk3 = 0;
-        return 0;
-    case 0xA4:
-        D_800F1A5C->unk2C |= EFFECT_STRUCT_FLAG_UNK04;
-        return 0;
-    case 0xA5:
-        if (D_800EEC5C & BATTLE_STATE_UNK40000000) {
-            func_800C744C(D_800F1A54, 1);
-            D_800EEC5C &= ~BATTLE_STATE_UNK40000000;
-        } else {
-            func_800C744C(D_800F1A54, **arg1);
-        }
-        (*arg1)++;
-        return 0;
-    case 0xA6:
-        vec.vx = func_800C2C28(*arg1 + 1);
-        vec.vy = func_800C2C28(*arg1 + 3);
-        vec.vz = func_800C2C28(*arg1 + 5);
-        func_800C3568(D_800F1A54, **arg1, &vec, func_800C2C28(*arg1 + 7));
-        *arg1 += 9;
-        return 0;
-    case 0xA7:
-        *arg1 = func_800C0D00(**arg1);
-        return 0;
-    case 0xA8:
-        func_800C63D4(D_800F1A54, **arg1);
-        (*arg1)++;
-        return 0;
-    case 0xA9:
-        func_800BC7D4(D_800F1A54);
-        // fallthrough
-    case FUNC_800C197C_OP_A1:
-        return -1;
-    case 0xB2:
-        func_800BD260();
-        return 0;
-    case 0xAA:
-        func_800BD230();
-        return 0;
-    case 0xB7:
-        func_800BD2AC();
-        return 0;
-    case 0xAB:
-        D_800E3F52 = 0;
-        D_800F1A60 = D_800F1A54;
-        last = *(*arg1)++;
-        count = &D_800E3F48[1];
-        *count = 1;
-        code = *(*arg1)++;
-        while (code != FUNC_800C197C_OP_A1) {
-            if (code < FUNC_800C197C_OP_80) {
-                *count += func_800BD040(D_800F1A54, code);
-            } else if (code == FUNC_800C197C_OP_A0) {
-                *++count = 0;
-            }
-            code = *(*arg1)++;
-        }
-        D_800E3F48[0] = count - &D_800E3F48[1];
-        func_800DDCC8(D_800E3F48);
-        func_800DDD70(last);
-        return 0;
-    case 0xAC:
-        id = **arg1;
-        if (id == 0) {
-            id = (u8)func_800C0D3C();
-        }
-        func_800B37B4(D_800F1A54);
-        D_800F1A54->unk060.mesh = D_800F1A54->unk060.unk008;
-        if (D_800F1A54->unk078 != NULL) {
-            D_800F1A54->unk078->mesh = D_800F1A54->unk078->unk008;
-        }
-        D_800F1A54->unk02 &= ~BATTLE_SLOT_UNK02_FLAG_UNK08;
-        func_800C2AB0(D_800F1A54, id | FUNC_800C2AB0_ARG1_UNK1000);
-        *arg1 = NULL;
-        return -1;
-    case 0xAD:
-        value = func_800C2C28(*arg1 + 1);
-        func_800C3DD4(D_800F1A54, &D_800EF2D0[D_800F1A24], (*arg1)[0], value, (*arg1)[3]);
-        *arg1 += 4;
-        return 0;
-    case 0xAE:
-        value = func_800C2C28(*arg1 + 2);
-        func_800C3E64(D_800F1A54, &D_800EF2D0[D_800F1A24], (*arg1)[0], (*arg1)[1], value, (*arg1)[4]);
-        *arg1 += 5;
-        return 0;
-    case 0xAF:
-        func_800C2AB0(&D_800EF2D0[D_800F1A24], **arg1);
-        (*arg1)++;
-        break;
-    case 0xBF:
-        if (func_800BD31C() != 0 && func_800BD334() != 0) {
-            if (D_800F1A24 >= 3 || !(D_800EF2D0[D_800F1A24].unk8 & (BATTLE_SLOT_UNK8_FLAG_UNK100000 | BATTLE_SLOT_UNK8_FLAG_UNK200000))) {
-                func_800C2BD0(&D_800EF2D0[D_800F1A24], **arg1);
-            }
-        }
-        (*arg1)++;
-        break;
-    case 0xB1:
-        *arg1 = func_800C4228(D_800F1A54, 1, **arg1, *arg1 + 1);
-        break;
-    case 0x99:
-        *arg1 = func_800C4228(D_800F1A54, 0, **arg1, *arg1 + 1);
-        break;
-    case 0xB0:
-        *arg1 = func_800C0DB0(D_800F1A54, *arg1, 0);
-        break;
-    case 0xB4:
-        func_800BD334();
-        value = func_800BD304();
-        *arg1 = func_800C0DB0(&D_800EF2D0[D_800F16BC[0]], *arg1, value);
-        break;
-    case 0xB5:
-    case 0xB6:
-        *arg1 = func_800C0FD4(*arg1, 0);
-        break;
-    case 0xB8:
-        *arg1 = func_800C0FD4(*arg1, 1);
-        break;
-    case 0x97:
-        *arg1 = func_800C0FD4(*arg1, FUNC_800C0FD4_ARG1_UNK80);
-        break;
-    case 0x98:
-        *arg1 = func_800C0FD4(*arg1, FUNC_800C0FD4_ARG1_UNK80 | 1);
-        break;
-    case 0xBA:
-        func_800BD06C(D_800F1A54);
-        return 0;
-    case 0xBB:
-        func_800BD5FC();
-        return 0;
-    case 0xBD:
-        func_800C550C(D_800F1A54, (*arg1)[0], (*arg1)[1]);
-        *arg1 += 2;
-        break;
-    case 0x9B:
-        value = func_800C112C((*arg1)[1]);
-        func_800C550C(D_800F1A54, (*arg1)[0], value);
-        *arg1 += 2;
-        break;
-    case 0xBE:
-        func_800C550C(D_800F1A54, 0, 0);
-        if (**arg1 != 0) {
-            D_800F1A54->flags |= BATTLE_SLOT_FLAG_UNK400;
-        } else {
-            D_800F1A54->flags &= ~BATTLE_SLOT_FLAG_UNK400;
-        }
-        (*arg1)++;
-        break;
-    case 0x90:
-        index = **arg1;
-        if (index < 16) {
-            if (index < 3) {
-                slot = D_800F1A54;
-                do {
-                    next = slot->unk08C;
-                    slot->unk08C = NULL;
-                    slot = next;
-                } while (slot != D_800F1A54);
-            } else {
-                D_800F1A54->unk08C = &D_800EF2D0[index];
-            }
-        } else {
-            for (i = 0; i < 4; i++) {
-                if (D_800EF2D0[i + 3].unk4 == index) {
-                    D_800F1A54->unk08C = &D_800EF2D0[i + 3];
-                    break;
-                }
-            }
-        }
-        (*arg1)++;
-        break;
-    case 0x91:
-        func_800B2E04(func_800AD564(D_800F1A54 - D_800EF2D0, (*arg1)[0]), (*arg1)[1], 3, 0);
-        *arg1 += 2;
-        break;
-    case 0x92:
-        id = *(*arg1)++;
-        if (id < D_800EF2D0_COUNT) {
-            func_800C02D4(D_800F1A2C, 1 << id);
-            return 0;
-        }
-        func_800C02D4(D_800F1A54 - D_800EF2D0, D_800F1A1C);
-        return 0;
-    case 0x93:
-        if ((*arg1)[0] < 16) {
-            func_800C2AB0(&D_800EF2D0[(*arg1)[0]], (*arg1)[1]);
-        } else {
-            for (i = 0; i < D_800EF2D0_COUNT; i++) {
-                if ((D_800EF2D0[i].flags & BATTLE_SLOT_FLAG_UNK02) && D_800EF2D0[i].unk4 == (*arg1)[0] && &D_800EF2D0[i] != D_800F1A54) {
-                    func_800C2AB0(&D_800EF2D0[i], (*arg1)[1]);
-                }
-            }
-        }
-        *arg1 += 2;
-        break;
-    case 0x94:
-        D_800F1A54->flags ^= BATTLE_SLOT_FLAG_UNK20;
-        break;
-    case 0x95:
-        D_800F1A54->pos.vx = D_800F1A54->unk14;
-        D_800F1A54->pos.vz = D_800F1A54->unk18;
-        break;
-    case 0x96:
-        func_800C3F88((*arg1)[0], (*arg1)[1], (*arg1)[2]);
-        *arg1 += 3;
-        break;
-    case 0x9A:
-        D_800F1A5C->unk2B = **arg1;
-        (*arg1)++;
-        break;
-    case 0x9C:
-        D_800F1A54->unk02 |= BATTLE_SLOT_UNK02_FLAG_UNK01;
-        break;
-    case 0x9D:
-        func_800AD4A4(D_800F1A54 - D_800EF2D0);
-        return 0;
-    case 0x9E:
-        func_800C40B4(D_800F1A54, &D_800EF2D0[(*arg1)[0]], (*arg1)[1]);
-        *arg1 += 2;
-        break;
-    case 0x9F:
-        work = func_800B2C58(func_800C0BB8);
-        work->unkC = D_800F1A54;
-        work->unk10 = *arg1;
-        work->unk14 = 1;
-        work->unk16 = 0;
-        work->unk15 = D_800F1A5C->unk0;
-        D_800F1A54->flags &= ~BATTLE_SLOT_FLAG_UNK400;
-        func_800C550C(D_800F1A54, 0, 0);
-        while (*(*arg1)++ != FUNC_800C0BB8_LIST_END) {
-        }
-        return 0;
-    case FUNC_800C197C_OP_80:
-        func_800C5758(D_800F1A54, **arg1);
-        (*arg1)++;
-        break;
-    case 0x81:
-        func_800C3518(D_800F1A54, **arg1);
-        (*arg1)++;
-        break;
-    case 0x82:
-        D_800F1A54->unk02 |= BATTLE_SLOT_UNK02_FLAG_UNK40;
-        break;
-    case 0x83:
-        func_8013E000(**arg1);
-        (*arg1)++;
-        break;
-    case 0x84:
-        func_800B9114(**arg1);
-        // fallthrough
-    case 0xBC:
-        (*arg1)++;
-        break;
-    case 0x85:
-        D_800F1A54->flags &= ~BATTLE_SLOT_FLAG_UNK10;
-        break;
-    case 0x86:
-        D_800F1A54->flags |= BATTLE_SLOT_FLAG_UNK10;
-        break;
-    }
-    return 0;
-}
-#else
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object12", func_800C197C);
-#endif
 
 void func_800C26B0(BattleEffectSlot *arg0) {
     SVECTOR sp10;
