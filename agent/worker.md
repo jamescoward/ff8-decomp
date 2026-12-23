@@ -60,7 +60,10 @@ Review sends work back for these more than anything else, so get them right firs
   `extern`, and what the matched functions around yours use for the same pointer
   (`BattleEffectSlot`, `EffectEntity`, `EffectSkeleton`). When that type has padding or the
   wrong width where your function reads a field, change the type: split the padding and add
-  a placeholder field at that offset. Make a view named after the function
+  a placeholder field at that offset. In a shared header (`battle.h`, `include/battle/`,
+  `effect.h`, `include/effect/lib/`) only add: never rename, retype or merge a field that has a
+  type and a use, and never remove a name such as `facing`, since every file that uses the struct
+  would change with it and other runs edit the same files. Make a view named after the function
   (`func_XXXXXXXX_arg0`) only when the shared type can't hold what you need, because the same
   bytes really are read as two different things, and say why in a comment on the view. Lint
   warns about a function-named view cast over a global that already has a struct type.

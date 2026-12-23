@@ -11,7 +11,8 @@ an effect has left comes from the INCLUDE_ASMs in src/effect; guarded NON_MATCHI
 An effect's weight is the number of battles with a monster that can use it. What the player can have on
 disc 1 adds every battle once more, and what comes later a quarter of them. agent/effects-seen.txt has
 the battles of a run of the port that went on without the effect: each adds as much as a hundred that only
-could use it. The list is sorted by weight for each function left, but an effect that file puts first is first.
+could use it. The list is sorted by weight for each function left, but the effects that file puts first come first, in
+its order.
 """
 import collections
 import glob
@@ -109,12 +110,12 @@ def functions_left():
 
 
 def seen_effects():
-    """From SEEN, for each effect: the battles that went on without it, whether it goes first, and its note."""
+    """From SEEN, for each effect: the battles that went on without it, its line if it goes first, and its note."""
     out = {}
-    for line in read(SEEN).splitlines():
+    for number, line in enumerate(read(SEEN).splitlines(), 1):
         m = re.match(r"(\d+) (\d+)( first)?(?: # (.*))?$", line)
         if m:
-            out[int(m.group(1))] = int(m.group(2)), bool(m.group(3)), m.group(4)
+            out[int(m.group(1))] = int(m.group(2)), number if m.group(3) else None, m.group(4)
         elif line and not line.startswith("#"):
             sys.exit("%s: not EFFECT BATTLES [first] [# note]: %s" % (SEEN, line))
     return out
@@ -154,9 +155,9 @@ def main():
         if e == 0 or (e in left and not left[e]):
             continue
         weight = len(battles[e]) + (total if e in early else total // 4 if e in player else 0)
-        missed, first, _ = seen.get(e, (0, False, None))
+        missed, first, _ = seen.get(e, (0, None, None))
         weight += SEEN_WEIGHT * missed
-        rows.append((not first, -(weight / (1 + len(left[e])) if e in left else 0), e, len(battles[e]), missed))
+        rows.append((first or float("inf"), -(weight / (1 + len(left[e])) if e in left else 0), e, len(battles[e]), missed))
 
     print("# Which effects to decompile first\n")
     print("Made by `python3 tools/agent/effects_order.py`; run it again when effects have gained C. How the order")
