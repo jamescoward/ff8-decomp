@@ -2629,7 +2629,20 @@ INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801ABFAC);
 
 INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801AC080);
 
-INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801AC138);
+void func_801AC138(void) {
+    D_801CD108_Struct *matrix = func_801A1324();
+    s16 *cell;
+
+    SetRotMatrix(&D_801CD108[0].mtx);
+    SetTransMatrix(&D_801CD108[0].mtx);
+    RotTrans(&D_801CCF78->unk94, (VECTOR *)matrix->mtx.t, &D_801CCF5C->unkF0.fields.unk0.word);
+    MulMatrix0(&D_801CD108[0].mtx, func_801A1440(&D_801CCF78->unk8C, D_801CCF60->unk4A >> 12), &matrix->mtx);
+    // The match needs the store made through a pointer; assigning the field directly lets gcc load
+    // D_801CCF7C before the store.
+    cell = &matrix->parts.unk12;
+    *cell = 0;
+    D_801CCF7C += 2;
+}
 
 INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801AC1EC);
 
