@@ -178,7 +178,8 @@ u8 *func_801A0CC0(func_801A3060_scratch *arg0, u32 *arg1, s32 arg2, u8 *arg3);
 static u8 *func_801A1144(func_801A3060_scratch *arg0, u32 *arg1, s32 arg2, u8 *arg3);
 static void func_801A122C(func_801A140C_arg0 *arg0, s32 *arg1);
 static void func_801A140C(func_801A140C_arg0 *arg0);
-void func_801A2468(func_801A140C_arg0 *arg0);
+s32 func_801A2144(EffectMesh *arg0, func_801A140C_arg0 *arg1, u32 *arg2, s32 arg3, s32 arg4);
+static void func_801A2468(func_801A140C_arg0 *arg0);
 static void func_801A2520(void);
 void func_801A2890(s32 arg0, s32 arg1);
 void func_801A2C98(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5);
@@ -312,7 +313,24 @@ INCLUDE_ASM("asm/ovl/effect_146/nonmatchings/effect_146", func_801A187C);
 
 INCLUDE_ASM("asm/ovl/effect_146/nonmatchings/effect_146", func_801A2144);
 
-INCLUDE_ASM("asm/ovl/effect_146/nonmatchings/effect_146", func_801A2468);
+static void func_801A2468(func_801A140C_arg0 *arg0) {
+    func_801A3370_entry *entry;
+
+    arg0->unk0.unk18 = 320;
+    arg0->unk0.unk14 = 0;
+    arg0->unk0.unk16 = 0;
+    arg0->unk0.unk1A = 216;
+    entry = (func_801A3370_entry *)D_800EF738;
+    arg0->unk0.unk24 = entry[1].unk2;
+    // The colour is copied as one word; storing it through unk1C.word doesn't match.
+    *(s32 *)&arg0->unk0.unk1C.cv = *(s32 *)&entry[1].unk28;
+    // D_800F085C is a byte cursor reused here as this pointer type.
+    arg0->unk0.unk04 = (func_800BB368_out *)D_800F085C;
+    arg0->unk0.unk10 = D_800FA4FC;
+    arg0->unk0.unk20 = -1;
+    func_800BC420(&entry[1].unk14);
+    D_800FA5F0 = func_801A2144(&entry[1].unk4, arg0, &D_800FA5E8->unk4064[1], 6, D_800FA5F0);
+}
 
 static void func_801A2520(void) {
     POLY_FT4 *prim;
