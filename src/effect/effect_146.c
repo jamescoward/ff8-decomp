@@ -82,6 +82,11 @@ typedef struct {
     /** 0x118 */ u8 pad118[0x138 - 0x118];
 } func_801A3060_scratch;
 
+typedef struct {
+    /** 0x00 */ SVECTOR unk0;
+    /** 0x08 */ MATRIX unk8;
+} func_801A2C98_scratch;
+
 /**
  * An entry of D_800EF738 (BattleTint) as the model drawn from it. BattleTint can't hold these
  * fields: battle.h has no EffectMesh, and func_800B650C doesn't match with an EffectAttachment in it.
@@ -182,7 +187,7 @@ s32 func_801A2144(EffectMesh *arg0, func_801A140C_arg0 *arg1, u32 *arg2, s32 arg
 static void func_801A2468(func_801A140C_arg0 *arg0);
 static void func_801A2520(void);
 void func_801A2890(s32 arg0, s32 arg1);
-void func_801A2C98(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5);
+static void func_801A2C98(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5);
 static s32 func_801A3060(func_801A4EA4_arg0 *arg0);
 static void func_801A3370(SVECTOR *arg0);
 static s32 func_801A382C(func_801A4EA4_arg0 *arg0);
@@ -433,7 +438,65 @@ static void func_801A2520(void) {
 
 INCLUDE_ASM("asm/ovl/effect_146/nonmatchings/effect_146", func_801A2890);
 
-INCLUDE_ASM("asm/ovl/effect_146/nonmatchings/effect_146", func_801A2C98);
+static void func_801A2C98(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5) {
+    func_801A2C98_scratch *scratch;
+    s32 i;
+    s32 j;
+    s32 t;
+    s32 wave;
+    s32 roll;
+    s16 base; // the match needs 16 bits
+
+    scratch = func_800B3698(sizeof(*scratch));
+    for (i = D_801DF76C_COUNT - 1; i >= 0; i--) {
+        // written as i * ONE, the compiler folds it with the division and it doesn't match
+        t = (i << 12) / (D_801DF76C_COUNT - 1);
+        if (i > 0) {
+            roll = rand();
+            base = D_801DF76C[i - 1].unk8.vx - 64;
+            D_801DF76C[i].unk8.vx = base + roll % 128;
+            roll = rand();
+            base = D_801DF76C[i - 1].unk8.vy - 64;
+            D_801DF76C[i].unk8.vy = base + roll % 128;
+            roll = rand();
+            base = D_801DF76C[i - 1].unk8.vz - 64;
+            D_801DF76C[i].unk8.vz = base + roll % 128;
+        } else {
+            D_801DF76C[i].unk8.vx = D_801E48CC.vx;
+            D_801DF76C[i].unk8.vy = D_801E48CC.vy;
+            D_801DF76C[i].unk8.vz = D_801E48CC.vz;
+            roll = rand();
+            base = D_801E48D4.vx - 256;
+            D_801E48D4.vx = base + roll % 512;
+            roll = rand();
+            base = D_801E48D4.vy - 256;
+            D_801E48D4.vy = base + roll % 512;
+            roll = rand();
+            base = D_801E48D4.vz - 256;
+            D_801E48D4.vz = base + roll % 512;
+            D_801E48CC.vx += rsin(D_801E48D4.vx) * 512 >> 12;
+            D_801E48CC.vy += rsin(D_801E48D4.vy) * 512 >> 12;
+            D_801E48CC.vz += rsin(D_801E48D4.vz) * 512 >> 12;
+        }
+        scratch->unk0.vx = rsin(D_801DF76C[i].unk8.vx) * 288 >> 12;
+        scratch->unk0.vy = rsin(D_801DF76C[i].unk8.vy) * 288 >> 12;
+        scratch->unk0.vz = rsin(D_801DF76C[i].unk8.vz) * 288 >> 12;
+        RotMatrixYXZ(&scratch->unk0, &scratch->unk8);
+        scratch->unk0.vx = arg2 * ((t * 3072 >> 12) + 1024) >> 12;
+        scratch->unk0.vy = 0;
+        scratch->unk0.vz = 0;
+        ApplyMatrixSV(&scratch->unk8, &scratch->unk0, &scratch->unk0);
+        D_801DF76C[i].unk0.vx = scratch->unk0.vx;
+        D_801DF76C[i].unk0.vy = (scratch->unk0.vy >> 4) - (arg0 * t >> 12);
+        D_801DF76C[i].unk0.vz = scratch->unk0.vz;
+        wave = rsin((arg4 * t >> 12) + arg5);
+        for (j = 0; j < 1; j++) {
+            wave = rsin(wave >> 2);
+        }
+        D_801DF76C[i].unk10 = arg1 * (ONE - ((ONE - arg3) * wave >> 12)) >> 12;
+    }
+    func_800B36B8(sizeof(*scratch));
+}
 
 static s32 func_801A3060(func_801A4EA4_arg0 *arg0) {
     SVECTOR rot;
