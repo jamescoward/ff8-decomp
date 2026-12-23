@@ -16,6 +16,8 @@
 #define FUNC_80193F88_END (-1)
 #define FUNC_80193FF0_END (-1)
 
+#define FUNC_80198C34_UNK20_COUNT 16
+
 typedef struct {
     /** 0x00 */ s32 unk0;
     /** 0x04 */ SVECTOR unk4;
@@ -64,9 +66,41 @@ typedef struct {
     /** 0x1C */ D_801B3648_Entry *unk1C;
 } func_80196ED4_arg0; /* 0x20 */
 
+typedef struct {
+    /** 0x00 */ s16 unk0;
+    /** 0x02 */ s16 unk2;
+    /** 0x04 */ s16 unk4;
+    /** 0x06 */ s16 unk6;
+} func_80198C34_Unk14; /* 0x08 */
+
+typedef struct {
+    /** 0x00 */ SVECTOR unk0[3];
+} func_80198C34_Unk18; /* 0x18 */
+
+typedef struct {
+    /** 0x00 */ s16 unk0;
+    /** 0x02 */ s16 unk2;
+    /** 0x04 */ s16 unk4;
+} func_80198C34_Unk20; /* 0x06 */
+
+typedef struct {
+    /** 0x00 */ func_800B2A84_Node node;
+    /** 0x0C */ s16 unkC;
+    /** 0x0E */ s16 unkE;
+    /** 0x10 */ s16 unk10;
+    /** 0x12 */ u8 unk12;
+    /** 0x13 */ u8 unk13;
+    /** 0x14 */ func_80198C34_Unk14 *unk14;
+    /** 0x18 */ func_80198C34_Unk18 *unk18;
+    /** 0x1C */ EffectMesh *unk1C;
+    /** 0x20 */ func_80198C34_Unk20 unk20[FUNC_80198C34_UNK20_COUNT];
+} func_80198C34_arg0; /* 0x80 */
+
 extern BattleSpriteAnim D_801B0B64;
 
 extern func_800B2A84_List D_801B1798;
+
+extern func_800B2A84_List D_801B17B8;
 
 extern void *D_801B17FC;
 extern s32 D_801B182C;
@@ -110,6 +144,10 @@ static void func_8019727C(void);
 static D_801B3648_Unk3C9FC *func_801976D4(SVECTOR *arg0, s32 arg1);
 
 static s32 func_80197788(void);
+
+s32 func_80198C34(func_80198C34_arg0 *arg0);
+
+static void func_80199278(EffectMesh *arg0, func_80198C34_Unk14 *arg1, func_80198C34_Unk18 *arg2, s32 arg3, s32 arg4, s32 arg5);
 
 void func_801930F0(MATRIX *arg0, MATRIX *arg1) {
     VECTOR side;
@@ -521,7 +559,29 @@ INCLUDE_ASM("asm/ovl/effect_116/nonmatchings/effect_116_30F0", func_80198988);
 
 INCLUDE_ASM("asm/ovl/effect_116/nonmatchings/effect_116_30F0", func_80198C34);
 
-INCLUDE_ASM("asm/ovl/effect_116/nonmatchings/effect_116_30F0", func_80199278);
+static void func_80199278(EffectMesh *arg0, func_80198C34_Unk14 *arg1, func_80198C34_Unk18 *arg2, s32 arg3, s32 arg4, s32 arg5) {
+    func_80198C34_arg0 *task;
+    func_80198C34_Unk20 *entry;
+    s32 i;
+
+    task = func_800B2A84(&D_801B17B8, func_80198C34);
+    if (task != NULL) {
+        task->unkC = 0;
+        task->unkE = 0;
+        task->unk12 = arg3;
+        task->unk13 = arg4;
+        task->unk10 = arg5;
+        task->unk14 = arg1;
+        task->unk18 = arg2;
+        task->unk1C = arg0;
+        entry = task->unk20;
+        for (i = 0; i < FUNC_80198C34_UNK20_COUNT; i++, entry++) {
+            entry->unk0 = (rsin(i * 2048 / (FUNC_80198C34_UNK20_COUNT - 1)) * 260) >> 12;
+            entry->unk2 = 128;
+            entry->unk4 = 0;
+        }
+    }
+}
 
 INCLUDE_ASM("asm/ovl/effect_116/nonmatchings/effect_116_30F0", func_80199390);
 
