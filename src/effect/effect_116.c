@@ -77,7 +77,13 @@ void func_801904B0(void) {
     }
 }
 
-INCLUDE_ASM("asm/ovl/effect_116/nonmatchings/effect_116", func_8019054C);
+void func_8019054C(void) {
+    s32 i;
+
+    for (i = 0; i < D_801B1770->anims->unk010; i++) {
+        D_800EF2D0[D_801B1770->anims->parts[i].half[0].unk0].flags &= ~BATTLE_SLOT_FLAG_UNK04;
+    }
+}
 
 INCLUDE_ASM("asm/ovl/effect_116/nonmatchings/effect_116", func_801905E8);
 

@@ -46,6 +46,8 @@ void func_801901C0(s16 arg0, u8 *arg1, s16 arg2);
 
 void func_801904B0(void);
 
+void func_8019054C(void);
+
 EffectTri *func_80190FC0(func_80190FC0_arg0 *arg0, u32 *arg1, s32 arg2, EffectTri *arg3);
 
 #endif /* EFFECT_EFFECT_116_H */
