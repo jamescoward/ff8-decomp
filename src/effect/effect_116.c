@@ -5,6 +5,8 @@
 #include "common.h"
 #include "effect.h"
 #include "battle/bc_object1.h"
+#include "battle/bc_object11.h"
+#include "battle/bc_object13.h"
 #include "battle/bc_object14.h"
 #include "effect/effect_116.h"
 #include "effect/effect_116_30F0.h"
@@ -14,7 +16,7 @@
 
 extern D_801B364C_Struct *D_801B364C;
 
-void func_801900A0(s32 arg0);
+static void func_801900A0(s32 arg0);
 
 EffectTri *func_801905E8(func_80190FC0_arg0 *arg0, u32 *arg1, s32 arg2, EffectTri *arg3);
 
@@ -41,7 +43,27 @@ void func_80190060(D_801B364C_Struct *arg0) {
     D_8019B3C8 = 0;
 }
 
-INCLUDE_ASM("asm/ovl/effect_116/nonmatchings/effect_116", func_801900A0);
+static void func_801900A0(s32 arg0) {
+    D_801B364C_Entry *entry = &D_801B364C->unk8[D_801B364C->unk4];
+
+    if (entry->unk0 < 3) {
+        func_800BB084(entry->unk4);
+        D_801B364C->unk1 = entry->unk0;
+    } else if (entry->unk0 < 5) {
+        D_801B364C->unk2 = 0;
+        func_800C49A8(entry->unk4, &D_801B364C->unk2);
+        D_801B364C->unk1 = entry->unk0 - 3;
+    } else if (entry->unk0 == 16) {
+        func_800BB084(D_801B3648->unk2C6A4);
+        func_800BB084(D_801B3648->unk348C4);
+        func_800BB084(D_801B3648->unk38AE4);
+        D_801B364C->unk1 = 0;
+    } else {
+        D_801B364C->unk1 = 0;
+    }
+    D_801B364C->unk4++;
+    D_801B364C->unk0 = 0;
+}
 
 void func_801901C0(s16 arg0, u8 *arg1, s16 arg2) {
     D_801B364C_Struct *queue = D_801B364C;
