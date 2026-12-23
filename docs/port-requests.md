@@ -813,17 +813,22 @@ owner approved `undefined-arg=s5` for this function on 2026-12-23. The port's `s
 For each function that no defined C matches: whether the unset value can be used, from reading its callers,
 and what a patch in `port/config/patches.txt` should give it. The padding copies in R15 aren't here.
 
-These need a patch. The value is used, and a wrong one crashes or misbehaves:
+These matter: the value is used, and a wrong one crashes or misbehaves. Each has a patch.
 
-| Function | What happens | Patch |
+| Function | What the PS1 has there | Patch |
 |---|---|---|
-| `func_800A774C` | R30: the caller takes 1 on the PS1 | already returns 1 |
-| `sndCmd21(D_801EC2F8)` in `menusav.c` | the second argument is a mask of tracks to stop. Unless it is 0, the handle is ignored and other tracks stop, or none | pass 0 |
-| `func_8009AC9C` | a point outside every triangle gives an index that the followers' trail uses in `g_fieldWalkmeshVerts` | start `bestIdx` at 0 |
-| `func_800BB084` | with 32 images queued, `func_800B9518` reads the next TIM through the result | return `(Tim *)D_800F1468`, as the PS1 does |
-| `func_800B6764` | its caller sends it ids 1001 to 1003, and it only handles 1002 and 1003, so 1001 would write through `handler` | return 8 before the two writes |
-| `func_800B8A98` | `func_800B8838` writes through a result that isn't `NULL` | return 0 |
-| `GetMemoryCardStatus` | sets a retry counter, and the index can be negative | pass `chan` to both calls |
+| `func_800A774C` | R30: 1, from its caller | returns 1 |
+| `GetMemoryCardStatus` | the right card: its only caller, `CheckAndPrepareMemoryCard`, keeps the card in `$s1` | passes `chan` to both calls |
+| `sndCmd21(D_801EC2F8)` in `menusav.c` | the button repeats `func_801F0DC0` returned last that frame, so 0 unless one fires. The argument is a mask of tracks to stop, and 0 stops the ones the handle names | passes 0 |
+| `func_8009AC9C` | the triangle the last call found, still in the same stack slot. The trail loops use it as an index into `g_fieldWalkmeshVerts` | `bestIdx` is `static`, so it keeps the last triangle, and starts at 0 |
+| `func_800BB084` | the queue's own address, `D_800F1468`, when 32 images are queued. `func_800B9518` reads the next TIM through it | returns `(Tim *)D_800F1468` |
+| `func_800B6764` | for command 1001, `handler` is 0x3E9, and storing a word at 0x3F9 is an unaligned write, which stops the PS1. So no working battle sends it | returns 8 before the writes |
+| `func_800B8A98` | never unset: every caller has just read the entry it removes, so there is one | returns 0, which `func_800B8838` takes as no entry |
+
+`func_8009AC9C` was watched in the emulator, in field 145 made to lay the player's trail as if arriving from
+another field. All 63 points were in a triangle. With ten of them moved off the mesh, each returned the last
+triangle found. With all of them moved, each returned 960, which was in the slot from before; the port has 0 there,
+since that can't be out of range. The others were traced in the asm. No fixture takes any of these paths.
 
 These could be used, but nobody has seen the path taken. A patch is cheap and keeps the value the same on
 every run. The PS1's own value is known only where it says so:
