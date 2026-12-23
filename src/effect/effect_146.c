@@ -66,9 +66,14 @@ typedef struct {
 
 typedef struct {
     /** 0x00 */ s32 *unk0;
-    /** 0x04 */ u8 pad4[0x18 - 0x4];
+    /** 0x04 */ u8 unk4;
+    /** 0x05 */ u8 unk5;
+    /** 0x06 */ u8 unk6;
+    /** 0x07 */ u8 pad7[0x18 - 0x7];
     /** 0x18 */ s32 unk18;
-    /** 0x1C */ u8 pad1C[0xD0 - 0x1C];
+    /** 0x1C */ s32 *unk1C;
+    /** 0x20 */ s32 *unk20;
+    /** 0x24 */ u8 pad24[0xD0 - 0x24];
     /** 0xD0 */ SVECTOR unkD0;
     /** 0xD8 */ u8 padD8[0xE4 - 0xD8];
     /** 0xE4 */ SVECTOR unkE4;
@@ -168,7 +173,9 @@ extern SVECTOR D_801E48D4;
 void ReadGeomOffset(s32 *ofx, s32 *ofy);
 
 u8 *func_801A0774(func_801A3060_scratch *arg0, u32 *arg1, s32 arg2, u8 *arg3);
-u8 *func_801A1144(func_801A3060_scratch *arg0, u32 *arg1, s32 arg2, u8 *arg3);
+u8 *func_801A0878(func_801A3060_scratch *arg0, u32 *arg1, s32 arg2, u8 *arg3);
+u8 *func_801A0CC0(func_801A3060_scratch *arg0, u32 *arg1, s32 arg2, u8 *arg3);
+static u8 *func_801A1144(func_801A3060_scratch *arg0, u32 *arg1, s32 arg2, u8 *arg3);
 static void func_801A122C(func_801A140C_arg0 *arg0, s32 *arg1);
 static void func_801A140C(func_801A140C_arg0 *arg0);
 void func_801A2468(func_801A140C_arg0 *arg0);
@@ -217,7 +224,24 @@ INCLUDE_ASM("asm/ovl/effect_146/nonmatchings/effect_146", func_801A0878);
 
 INCLUDE_ASM("asm/ovl/effect_146/nonmatchings/effect_146", func_801A0CC0);
 
-INCLUDE_ASM("asm/ovl/effect_146/nonmatchings/effect_146", func_801A1144);
+static u8 *func_801A1144(func_801A3060_scratch *arg0, u32 *arg1, s32 arg2, u8 *arg3) {
+    arg0->unk1C = arg0->unk0 + 2;
+    arg0->unk20 = (s32 *)((u8 *)arg0->unk0 + arg0->unk0[0]); // unk0[0] is an offset in bytes
+    gte_SetFarColor(arg0->unk4, arg0->unk5, arg0->unk6);
+    arg0->unk20 += 2;
+    if (*arg0->unk20 != 0) {
+        arg3 = func_801A0878(arg0, arg1, arg2, arg3);
+    } else {
+        arg0->unk20++;
+    }
+    arg0->unk20 += 3;
+    if (*arg0->unk20 != 0) {
+        arg3 = func_801A0CC0(arg0, arg1, arg2, arg3);
+    } else {
+        arg0->unk20++;
+    }
+    return arg3;
+}
 
 static void func_801A122C(func_801A140C_arg0 *arg0, s32 *arg1) {
     s32 *data;
