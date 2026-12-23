@@ -104,6 +104,23 @@ typedef struct {
     /** 0x1C */ func_801A3010_uv uv2;
 } func_801A3010_prim; /* 0x20 */
 
+typedef struct {
+    /** 0x00 */ u32 tag;
+    /** 0x04 */ u32 rgb;
+    /** 0x08 */ u16 x0;
+    /** 0x0A */ u16 y0;
+    /** 0x0C */ func_801A3010_uv uv0;
+    /** 0x10 */ u16 x1;
+    /** 0x12 */ u16 y1;
+    /** 0x14 */ func_801A3010_uv uv1;
+    /** 0x18 */ u16 x2;
+    /** 0x1A */ u16 y2;
+    /** 0x1C */ func_801A3010_uv uv2;
+    /** 0x20 */ u16 x3;
+    /** 0x22 */ u16 y3;
+    /** 0x24 */ func_801A3010_uv uv3;
+} func_801A3590_prim; /* 0x28 */
+
 // EffectEntity has an SVECTOR at 0x30, but func_801A2260 keeps a colour and a pointer in those bytes.
 typedef struct {
     /** 0x00 */ u8 pad0[0x24];
@@ -139,7 +156,7 @@ typedef struct {
 static EffectTri *func_801A29E8(func_801A4EC0_arg0 *arg0, u32 *arg1, s32 arg2, EffectTri *arg3);
 static EffectTri *func_801A2CD0(func_801A4EC0_arg0 *arg0, u32 *arg1, s32 arg2, EffectTri *arg3);
 static EffectTri *func_801A3010(func_801A4EC0_arg0 *arg0, u32 *arg1, s32 arg2, EffectTri *arg3);
-EffectTri *func_801A3590(func_801A4EC0_arg0 *arg0, u32 *arg1, s32 arg2, EffectTri *arg3);
+static EffectTri *func_801A3590(func_801A4EC0_arg0 *arg0, u32 *arg1, s32 arg2, EffectTri *arg3);
 static EffectTri *func_801A3BB0(func_801A4EC0_arg0 *arg0, u32 *arg1, s32 arg2, EffectTri *arg3);
 static EffectTri *func_801A3ED4(func_801A4EC0_arg0 *arg0, u32 *arg1, s32 arg2, EffectTri *arg3);
 EffectTri *func_801A4278(func_801A4EC0_arg0 *arg0, u32 *arg1, s32 arg2, EffectTri *arg3);
@@ -694,7 +711,155 @@ static EffectTri *func_801A3010(func_801A4EC0_arg0 *arg0, u32 *arg1, s32 arg2, E
     return (EffectTri *)prim;
 }
 
-INCLUDE_ASM("asm/ovl/effect_016/nonmatchings/effect_016_1EBC", func_801A3590);
+static EffectTri *func_801A3590(func_801A4EC0_arg0 *arg0, u32 *arg1, s32 arg2, EffectTri *arg3) {
+    EffectEmitTexQuad *quad;
+    func_801A3590_prim *prim;
+    func_801A3590_prim *poly;
+    DR_TWIN *twin;
+    u32 *ot;
+    s32 *cursor;
+    u32 *verts;
+    s32 count;
+    s32 reject;
+    s32 i;
+    s32 uv0;
+    s32 uv1;
+    s32 uv2;
+    s32 uv3;
+
+    cursor = arg0->unk2C.word;
+    verts = arg0->unk4;
+    prim = (func_801A3590_prim *)arg3;
+    count = cursor[0];
+    arg0->unk2C.word = cursor + 1;
+    quad = arg0->unk2C.texQuad;
+    for (i = 0; i < count; i++, quad++) {
+        gte_ldv3(&verts[quad->idx0], &verts[quad->idx1], &verts[quad->idx2]);
+        gte_rtpt();
+        setlen(prim, 9);
+        prim->rgb = quad->colour;
+        if (arg0->unk14 & EFFECT_EMIT_SEMITRANS) {
+            prim->rgb |= EFFECT_PRIM_CODE(2);
+        }
+        if (arg0->unk14 & EFFECT_EMIT_OPAQUE) {
+            prim->rgb &= ~EFFECT_PRIM_CODE(2);
+        }
+        prim->uv0.word = quad->uv0;
+        prim->uv1.word = quad->uv1;
+        prim->uv2.word = quad->uv23;
+        prim->uv3.word = prim->uv2.word >> 16;
+        gte_stflg(&arg0->unk3C);
+        if (!(arg0->unk3C & (EFFECT_GTE_FLAG_UNK20000 | EFFECT_GTE_FLAG_UNK40000))) {
+            gte_nclip();
+            reject = 0;
+            gte_stopz(&arg0->unk30);
+            if (arg0->unk30 >= 0 || (arg0->unk14 & EFFECT_EMIT_TWO_SIDED)) {
+                gte_stsxy3(&prim->x0, &prim->x1, &prim->x2);
+                gte_ldv0(&verts[quad->idx3]);
+                gte_rtps();
+                if (prim->x0 >= EFFECT_LIMIT_UNK321) {
+                    reject = EFFECT_REJECT_FLAG_UNK01;
+                }
+                if (prim->x1 >= EFFECT_LIMIT_UNK321) {
+                    reject |= EFFECT_REJECT_FLAG_UNK02;
+                }
+                if (prim->x2 >= EFFECT_LIMIT_UNK321) {
+                    reject |= EFFECT_REJECT_FLAG_UNK04;
+                }
+                if (prim->y0 >= EFFECT_LIMIT_UNK217) {
+                    reject |= EFFECT_REJECT_FLAG_UNK10;
+                }
+                if (prim->y1 >= EFFECT_LIMIT_UNK217) {
+                    reject |= EFFECT_REJECT_FLAG_UNK20;
+                }
+                if (prim->y2 >= EFFECT_LIMIT_UNK217) {
+                    reject |= EFFECT_REJECT_FLAG_UNK40;
+                }
+                gte_stsxy(&prim->x3);
+                gte_avsz4();
+                if (prim->x3 >= EFFECT_LIMIT_UNK321) {
+                    reject |= EFFECT_REJECT_FLAG_UNK08;
+                }
+                if (prim->y3 >= EFFECT_LIMIT_UNK217) {
+                    reject |= EFFECT_REJECT_FLAG_UNK80;
+                }
+                if ((reject & (EFFECT_REJECT_FLAG_UNK01 | EFFECT_REJECT_FLAG_UNK02 | EFFECT_REJECT_FLAG_UNK04 |
+                               EFFECT_REJECT_FLAG_UNK08)) !=
+                        (EFFECT_REJECT_FLAG_UNK01 | EFFECT_REJECT_FLAG_UNK02 | EFFECT_REJECT_FLAG_UNK04 |
+                         EFFECT_REJECT_FLAG_UNK08) &&
+                    (reject & (EFFECT_REJECT_FLAG_UNK10 | EFFECT_REJECT_FLAG_UNK20 | EFFECT_REJECT_FLAG_UNK40 |
+                               EFFECT_REJECT_FLAG_UNK80)) !=
+                        (EFFECT_REJECT_FLAG_UNK10 | EFFECT_REJECT_FLAG_UNK20 | EFFECT_REJECT_FLAG_UNK40 |
+                         EFFECT_REJECT_FLAG_UNK80)) {
+                    gte_stotz(&arg0->unk38);
+                    if (arg0->unk14 & EFFECT_EMIT_DEPTH_CUE) {
+                        gte_ldrgb(&prim->rgb);
+                        gte_lddp(arg0->unkC);
+                        gte_dpcs();
+                        gte_strgb(&prim->rgb);
+                    }
+                    arg0->unk38 += arg0->unk10;
+                    if (arg0->unk38 < 0) {
+                        arg0->unk38 = 0;
+                    }
+                    ot = &arg1[arg0->unk38 >> arg2];
+                    if ((arg0->unk1A | arg0->unk18) != 0) {
+                        if (arg0->unk18 != 0) {
+                            uv0 = prim->uv0.byte[0] + arg0->unk18;
+                            uv1 = prim->uv1.byte[0] + arg0->unk18;
+                            uv2 = prim->uv2.byte[0] + arg0->unk18;
+                            uv3 = prim->uv3.byte[0] + arg0->unk18;
+                            if ((uv0 | uv1 | uv2 | uv3) > BATTLE_SPRITE_UV_MAX) {
+                                prim->uv0.byte[0] = uv0 - arg0->unk24.w;
+                                prim->uv1.byte[0] = uv1 - arg0->unk24.w;
+                                prim->uv2.byte[0] = uv2 - arg0->unk24.w;
+                                prim->uv3.byte[0] = uv3 - arg0->unk24.w;
+                            } else {
+                                prim->uv0.byte[0] = uv0;
+                                prim->uv1.byte[0] = uv1;
+                                prim->uv2.byte[0] = uv2;
+                                prim->uv3.byte[0] = uv3;
+                            }
+                        }
+                        if (arg0->unk1A != 0) {
+                            uv0 = prim->uv0.byte[1] + arg0->unk1A;
+                            uv1 = prim->uv1.byte[1] + arg0->unk1A;
+                            uv2 = prim->uv2.byte[1] + arg0->unk1A;
+                            uv3 = prim->uv3.byte[1] + arg0->unk1A;
+                            if ((uv0 | uv1 | uv2 | uv3) > BATTLE_SPRITE_UV_MAX) {
+                                prim->uv0.byte[1] = uv0 - arg0->unk24.h;
+                                prim->uv1.byte[1] = uv1 - arg0->unk24.h;
+                                prim->uv2.byte[1] = uv2 - arg0->unk24.h;
+                                prim->uv3.byte[1] = uv3 - arg0->unk24.h;
+                            } else {
+                                prim->uv0.byte[1] = uv0;
+                                prim->uv1.byte[1] = uv1;
+                                prim->uv2.byte[1] = uv2;
+                                prim->uv3.byte[1] = uv3;
+                            }
+                        }
+                        poly = prim++;
+                        twin = (DR_TWIN *)prim;
+                        prim = (func_801A3590_prim *)(twin + 1);
+                        setTexWindow(twin, &arg0->unk1C);
+                        addPrim(ot, twin);
+                        addPrim(ot, poly);
+                        twin = (DR_TWIN *)prim;
+                        prim = (func_801A3590_prim *)(twin + 1);
+                        setTexWindow(twin, &arg0->unk24);
+                        addPrim(ot, twin);
+                    } else {
+                        addPrim(ot, prim);
+                        prim++;
+                    }
+                }
+            }
+        }
+    }
+    arg0->unk2C.texQuad = quad;
+    return (EffectTri *)prim;
+}
+
 
 static EffectTri *func_801A3BB0(func_801A4EC0_arg0 *arg0, u32 *arg1, s32 arg2, EffectTri *arg3) {
     func_801A3BB0_entry *tri;

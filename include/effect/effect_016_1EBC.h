@@ -52,6 +52,7 @@ typedef struct {
         func_801A29E8_entry *entry;
         func_801A3BB0_entry *entry14;
         EffectEmitTexTri *texTri;
+        EffectEmitTexQuad *texQuad;
         func_801A3ED4_entry *entry18;
     } unk2C; // a count, then that many entries
     /** 0x30 */ s32 unk30;
