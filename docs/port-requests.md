@@ -285,6 +285,10 @@ compared; the port copies whatever its own stack holds. The world map does it tw
 `D_800C9748`, and `func_800B881C` (`src/world/we_object7.c`) copies a struct whose last byte
 nothing set into `D_800DC9B8` and `D_800DCAC8`.
 
+No text of the game takes `func_801E6018`'s unset path. All 425 tips texts on disc 1 were checked, whatever
+the save says to show or hide: 10 of them hold number codes, 52 in all, and the function knows every one.
+Only 0xC4 to 0xCF would be unknown to it.
+
 `func_800BD658` takes no arguments, so its callers can't pass the missing value either. The
 baseline lists it once for each file that calls it: `bc_object11.c` and `bc_object12.c`
 (`func_800BF168` and `func_800BF308`).
