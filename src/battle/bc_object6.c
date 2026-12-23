@@ -14,7 +14,14 @@
 #include "snd_init.h"
 #include "battle/bc_object16.h"
 
+void func_800A1C98(s32); // cant include bc_object3.h
 void func_800A2F54(void); // cant include bc_object3.h
+void* func_800B0398(u8*); // not included: bc_object9.h breaks func_800ADC48's match
+s8 func_800B0C68(s32, s32); // not included: bc_object9.h breaks func_800ADC48's match
+u16 func_800B1104(s32); // not included: bc_object9.h breaks func_800ADC48's match
+void func_800B16C0(s32 arg0); // not included: bc_object9.h breaks func_800ADC48's match
+
+extern u8 D_800E3CED[];
 
 
 /**
@@ -173,7 +180,560 @@ s16 func_800AB998(u8 *ptr) {
     return (ptr[0] + (ptr[1] << 8));
 }
 
+#ifdef NON_MATCHING
+void func_800AB9B4(s32 arg0, u8 *arg1, u8 *arg2, u16 *arg3) {
+    u8 args[4];
+    BattleEntityData *data;
+    BattleEntity *entity;
+    func_800AB9B4_action *action;
+    u8 *script;
+    s32 level;
+    s32 opcode;
+    s32 passed;
+    s32 slot;
+    s32 execute;
+    u16 value;
+    u16 jump;
+    u16 target;
+    u16 commandArg;
+    u8 command;
+    u8 animation;
+    u8 extra;
+
+    script = arg1;
+    animation = 0;
+    command = 0;
+    target = 0;
+    commandArg = 0;
+    extra = 0;
+    slot = -1;
+    level = D_800EE9E8.subEntries[arg0 - 3].unk46;
+    data = *D_800ED148.entities[arg0].entityData;
+    if (D_800ED148.unk1309 == 1 && (D_800ED148.entities[arg0].status & 0x20)) {
+        target = func_800A980C();
+        slot = 0;
+        script = D_800E3CED;
+    }
+    while (1) {
+        execute = 0;
+        opcode = 0;
+        if (slot < 0) {
+            opcode = *script++;
+            if (opcode == 0) {
+                return;
+            }
+        }
+        switch (opcode) {
+        case 0x01:
+            args[0] = *script++;
+            func_8009AF3C((s32)func_800B0398(func_800A9784(arg3[args[0]], (s32)arg2)), 30, 3, 128, 0);
+            break;
+        case 0x02:
+            args[0] = *script++;
+            args[1] = *script++;
+            args[2] = *script++;
+            value = func_800AB998(script);
+            script += 2;
+            jump = func_800AB998(script);
+            script += 2;
+            switch (args[0]) {
+            case 0x00:
+                passed = func_800AAB50(args[2], value, func_800AA57C(args[1], arg0));
+                break;
+            case 0x01:
+                passed = func_800AACD0(args[1], args[2], value, 0);
+                break;
+            case 0x02:
+                args[1] = func_800A97A4(args[1]);
+                passed = func_800AA68C(args[1], args[2], value);
+                break;
+            case 0x03:
+                passed = func_800AA68C(g_battleConfig.battleSceneId, args[2], value);
+                break;
+            case 0x04:
+                passed = func_800AAA9C(args[2], value, func_800AA57C(args[1], arg0));
+                break;
+            case 0x05:
+                passed = func_800AACD0(args[1], args[2], value, 1);
+                break;
+            case 0x06:
+                passed = func_800AA68C(func_800AA368(args[1]), args[2], value);
+                break;
+            case 0x07:
+                passed = func_800AA68C(func_800AA57C(args[1], arg0)->level, args[2], value);
+                break;
+            case 0x08:
+                passed = func_800AA71C(args[2], value);
+                break;
+            case 0x09:
+                passed = func_800AA768(args[2], value);
+                break;
+            case 0x0A:
+                switch (args[1]) {
+                case 0:
+                    passed = func_800AA68C(D_800ED148.entities[arg0].unk89, args[2], value);
+                    break;
+                case 1:
+                    passed = func_800AA68C(D_800ED148.entities[arg0].unk8D, args[2], value);
+                    break;
+                case 2:
+                    passed = func_800AA68C(D_800ED148.entities[arg0].unk8A, args[2], value);
+                    break;
+                case 3:
+                    passed = func_800AA68C(D_800ED148.entities[arg0].unk8B, args[2], value);
+                    break;
+                case 4:
+                    passed = func_800AA68C(D_800ED148.entities[arg0].unk8F, args[2], value);
+                    break;
+                case 5:
+                    passed = func_800AAA50(D_800ED148.entities[arg0].unk8C, args[2], value);
+                    break;
+                case 203:
+                    if (value == 200) {
+                        value = arg0;
+                    } else {
+                        value = func_800AA4F8(value);
+                    }
+                    passed = func_800AA68C(D_800ED148.entities[arg0].unk88, args[2], value);
+                    break;
+                default:
+                    passed = 1;
+                    break;
+                }
+                break;
+            case 0x0E:
+                passed = func_800AA68C(level, args[2], value);
+                break;
+            case 0x0F:
+                passed = func_800AA88C(args[2], value);
+                break;
+            case 0x10:
+                passed = func_800AA840(args[2], value);
+                break;
+            case 0x11:
+                passed = func_800AA980(args[2], arg0);
+                break;
+            case 0x12:
+                passed = func_800AA9C8(args[2], value);
+                break;
+            case 0x13:
+                passed = func_800AAA10(args[2]);
+                break;
+            case 0x14:
+                passed = func_800AAE98(value);
+                break;
+            case 0x50:
+            case 0x51:
+            case 0x52:
+            case 0x53:
+            case 0x54:
+            case 0x55:
+            case 0x56:
+            case 0x57:
+                passed = func_800AA68C(g_gameState.mainData.unk1F0[args[0] - 0x50], args[2], value);
+                break;
+            case 0x60:
+            case 0x61:
+            case 0x62:
+            case 0x63:
+            case 0x64:
+            case 0x65:
+            case 0x66:
+            case 0x67:
+                passed = func_800AA68C(D_800ED148.unk1298[args[0] - 0x60], args[2], value);
+                break;
+            case 0xDC:
+            case 0xDD:
+            case 0xDE:
+            case 0xDF:
+            case 0xE0:
+            case 0xE1:
+            case 0xE2:
+            case 0xE3:
+                passed = func_800AA68C(func_800AA57C(args[1], arg0)->unk24[args[0] - 0xDC], args[2], value);
+                break;
+            default:
+                passed = 1;
+                break;
+            }
+            if (passed == 0) {
+                script += jump;
+            }
+            break;
+        case 0x03:
+            command = BATTLE_CMD_MAGIC;
+            commandArg = *script++;
+            break;
+        case 0x04:
+            args[0] = *script++;
+            switch (args[0]) {
+            case 200:
+                target = func_800A97FC(arg0);
+                break;
+            case 201:
+                target = func_800A980C();
+                break;
+            case 202:
+                target = func_800A9888();
+                break;
+            case 203:
+                target = func_800A9904(arg0);
+                break;
+            case 204:
+                target = func_800AA4E0();
+                break;
+            case 205:
+                target = func_800AA4E8();
+                break;
+            case 206:
+                target = func_800AA4F0();
+                break;
+            case 207:
+                target = func_800AA44C(arg0);
+                break;
+            case 208:
+                target = func_800AA4E0() | 0x2000;
+                break;
+            case 209:
+                target = 1 << D_800ED148.unk12FB;
+                break;
+            case 0xDC:
+            case 0xDD:
+            case 0xDE:
+            case 0xDF:
+            case 0xE0:
+            case 0xE1:
+            case 0xE2:
+            case 0xE3:
+                target = 1 << func_800AA57C(200, arg0)->unk24[args[0] - 0xDC];
+                break;
+            default:
+                target = 1 << func_800AA4F8(args[0]);
+                break;
+            }
+            break;
+        case 0x05:
+            animation = *script++;
+            break;
+        case 0x07:
+            command = 8;
+            commandArg = *script++;
+            break;
+        case 0x08:
+            func_8009B134(0x6A, 128, NULL)->unk0 = arg0;
+            D_800ED148.entities[arg0].status |= 1;
+            func_800A1C98(arg0);
+            break;
+        case 0x09:
+            D_800EE4C0.unk4 = *script++;
+            break;
+        case 0x0B:
+            args[0] = *script++;
+            args[1] = *script++;
+            args[2] = *script++;
+            args[3] = func_800A97A4(3);
+            if (args[args[3]] != 0xFD) {
+                slot = args[args[3]];
+            }
+            break;
+        case 0x0C:
+            slot = *script++;
+            break;
+        case 0x0D:
+        case 0x19:
+            script++;
+            break;
+        case 0x0E:
+            entity = func_800AA57C(200, arg0);
+            args[0] = *script++;
+            args[1] = *script++;
+            if (args[1] == 203) {
+                args[1] = D_800ED148.entities[arg0].unk88;
+            }
+            entity->unk24[args[0] - 0xDC] = args[1];
+            break;
+        case 0x0F:
+            args[0] = *script++;
+            args[1] = *script++;
+            D_800ED148.unk1298[args[0] - 0x60] = args[1];
+            break;
+        case 0x11:
+            args[0] = *script++;
+            args[1] = *script++;
+            g_gameState.mainData.unk1F0[args[0] - 0x50] = args[1];
+            break;
+        case 0x12:
+            entity = func_800AA57C(200, arg0);
+            args[0] = *script++;
+            args[1] = *script++;
+            if (args[1] == 203) {
+                args[1] = D_800ED148.entities[arg0].unk88;
+            }
+            entity->unk24[args[0] - 0xDC] += args[1];
+            break;
+        case 0x13:
+            args[0] = *script++;
+            args[1] = *script++;
+            D_800ED148.unk1298[args[0] - 0x60] += args[1];
+            break;
+        case 0x15:
+            args[0] = *script++;
+            args[1] = *script++;
+            g_gameState.mainData.unk1F0[args[0] - 0x50] += args[1];
+            break;
+        case 0x16:
+            func_800AAF48(arg0);
+            break;
+        case 0x17:
+            if (*script++ == 1) {
+                g_battleConfig.unk2 |= 1;
+            } else {
+                g_battleConfig.unk2 &= 0xFFFE;
+            }
+            break;
+        case 0x18:
+            args[0] = *script++;
+            func_8009AF3C((s32)func_800B0398(func_800A9784(arg3[args[0]], (s32)arg2)),
+                          (g_gameState.config.battleMsgSpeed * 8) + 8, 1, 128, 0);
+            break;
+        case 0x1A:
+            args[0] = *script++;
+            func_800AB008((s32)func_800A9784(arg3[args[0]], (s32)arg2));
+            break;
+        case 0x1B:
+            command = 0;
+            commandArg = 3;
+            args[0] = *script++ + 3;
+            func_8009B134(0x70, 128, NULL);
+            D_800ED148.unk1306 = 1;
+            extra = *script++;
+            target = 1 << args[0];
+            func_800A30F8(arg0, 0, 3, 0, extra, target, 0);
+            func_800A4C84(target);
+            func_8009AE08(5);
+            animation = 0;
+            func_800AE524(D_800ED148.unk5C0 - 1);
+            D_800ED148.entries[D_800ED148.unk5C0 - 1].unk11 = 0;
+            func_8009B134(0x71, 128, func_800AB11C)->unk0 = args[0];
+            func_8009AE08(6);
+            break;
+        case 0x1C:
+            args[0] = *script++;
+            func_800AB208(args[0] * 30);
+            break;
+        case 0x1D:
+            args[1] = *script++;
+            if (args[1] == 200) {
+                args[0] = arg0;
+            } else {
+                args[0] = args[1] + 3;
+            }
+            func_8009B134(0x69, 128, NULL)->unk0 = args[0];
+            func_800A1C98(arg0);
+            break;
+        case 0x1E:
+            command = 0xFC;
+            commandArg = 1;
+            extra = *script++;
+            execute = 1;
+            break;
+        case 0x1F:
+            args[1] = *script++;
+            args[0] = func_800AB914(args[1], 0);
+            func_8009B134(0x71, 128, func_800AB11C)->unk0 = args[0];
+            func_8009AF14(func_800AB3C4);
+            func_8009AE08(6);
+            break;
+        case 0x20:
+            args[0] = *script++;
+            func_800AB208(args[0] * 15);
+            break;
+        case 0x22:
+            args[0] = *script++;
+            args[1] = *script++;
+            func_800AB0C0((s32)func_800A9784(arg3[args[0]], (s32)arg2), args[1]);
+            break;
+        case 0x23:
+            jump = func_800AB998(script);
+            script += 2;
+            // A jump back.
+            if (jump & 0x8000) {
+                script += (s16)jump;
+            } else {
+                script += jump;
+            }
+            break;
+        case 0x24:
+            entity = func_800AA57C(200, arg0);
+            entity->curAtb = entity->maxAtb;
+            break;
+        case 0x25:
+            args[0] = *script++;
+            if (args[0] == 0xFF) {
+                D_800EE9E8.subEntries[arg0 - 3].unk10 = 0;
+            } else {
+                memcopy(func_800A9784(arg3[args[0]], (s32)arg2), &D_800EE9E8.subEntries[arg0 - 3].unk10, 24);
+            }
+            break;
+        case 0x26:
+            args[0] = *script++;
+            args[1] = *script++;
+            args[2] = *script++;
+            args[3] = *script++;
+            // The original leaves out the last argument, which func_800AA034 ignores.
+            target = func_800AA034(args[0], args[1], args[2], args[3], 0);
+            break;
+        case 0x27:
+            args[0] = *script++;
+            args[1] = *script++;
+            if (args[0] < 16) {
+                if (args[1] == 1) {
+                    D_800ED148.entities[arg0].status |= 1 << args[0];
+                } else {
+                    D_800ED148.entities[arg0].status &= ~(1 << args[0]);
+                }
+            } else if (args[1] == 1) {
+                D_800ED148.entities[arg0].flags |= 1 << (args[0] - 16);
+            } else {
+                D_800ED148.entities[arg0].flags &= ~(1 << (args[0] - 16));
+            }
+            break;
+        case 0x28:
+            args[0] = *script++;
+            args[1] = *script++;
+            D_800EE9E8.subEntries[arg0 - 3].unk40[args[0]] = args[1];
+            func_800A8320(arg0);
+            break;
+        case 0x29:
+            args[0] = func_800AB668(arg0);
+            if (args[0] != 0xFF) {
+                D_800ED148.actionByte1 = 1;
+                func_800AB6F4(1);
+            }
+            break;
+        case 0x2A:
+            command = BATTLE_CMD_MAGIC;
+            commandArg = D_800ED148.entities[arg0].unkB8[0];
+            animation = 11;
+            target = func_800B1104(commandArg);
+            execute = 1;
+            break;
+        case 0x2B:
+            target = 1 << *script++;
+            break;
+        case 0x2C:
+            func_800A1C98(arg0);
+            func_800AD50C(arg0);
+            break;
+        case 0x2D:
+            args[0] = *script++;
+            D_800ED148.entities[arg0].elemDef[args[0]] = func_800AB998(script);
+            script += 2;
+            break;
+        case 0x2E:
+            args[0] = func_800AB668(arg0);
+            if (args[0] != 0xFF) {
+                D_800ED148.actionByte1 = func_800B0C68(args[0], D_800ED148.entities[arg0].unkB8[0]);
+                func_800AB844(args[0]);
+            }
+            break;
+        case 0x2F:
+            D_800ED148.entities[arg0].controlFlags &= ~CTRL_FLAG_40;
+            func_8009AF14(func_800AE6C0);
+            break;
+        case 0x30:
+            D_800ED148.entities[arg0].controlFlags |= CTRL_FLAG_40;
+            func_8009AF14(func_800AE6C0);
+            break;
+        case 0x31:
+            args[1] = *script++;
+            setGfExists(args[1]);
+            g_battleConfig.obtainedGf[D_800ED148.unk1317++] = args[1];
+            break;
+        case 0x32:
+            D_800ED148.unk1306 = 1;
+            break;
+        case 0x33:
+            func_8009B134(0x70, 128, NULL);
+            break;
+        case 0x34:
+            args[1] = *script++;
+            func_800AB914(args[1], 0);
+            func_8009AF14(func_800AB3C4);
+            break;
+        case 0x35:
+            args[0] = *script++;
+            if (args[0] == 209) {
+                args[0] = D_800ED148.unk12FB;
+            }
+            func_8009B134(0x71, 128, func_800AB11C)->unk0 = args[0];
+            break;
+        case 0x36:
+            g_gameState.mainData.partyLockFlag =
+                (g_gameState.mainData.partyLockFlag | PARTY_LOCK_FLAG_08) & ~PARTY_LOCK_FLAG_02;
+            break;
+        case 0x37:
+            g_battleChars.unk610[D_800ED148.unk1316++] = *script++;
+            break;
+        case 0x38:
+            g_battleChars.unk5E0[D_800ED148.unk12FA].unk0 = *script++;
+            g_battleChars.unk5E0[D_800ED148.unk12FA++].unk1 = 1;
+            break;
+        case 0x39:
+            D_800ED148.unk132D = 1;
+            break;
+        case 0x3A:
+            args[0] = *script++;
+            D_800ED148.entities[args[0]].controlFlags &= ~CTRL_FLAG_40;
+            func_8009AF14(func_800AE6C0);
+            break;
+        case 0x3B:
+            args[1] = *script++;
+            args[2] = *script++;
+            args[0] = func_800AB914(args[1], args[2]);
+            func_8009B134(0x71, 128, func_800AB11C)->unk0 = args[0];
+            func_8009AF14(func_800AB3C4);
+            func_8009AE08(6);
+            break;
+        case 0x3C:
+            func_800AAF70(arg0, func_800AB998(script));
+            script += 2;
+            break;
+        case 0x3D:
+            SetTutorialUnlockFlag(127);
+            break;
+        case 0x06:
+            execute = 1;
+            break;
+        }
+        if (slot >= 0) {
+            action = &data->unk34[level][slot];
+            command = action->unk0;
+            commandArg = action->unk2;
+            animation = action->unk1;
+            execute = 1;
+            slot = -1;
+        }
+        if (execute && commandArg != 0) {
+            D_800ED148.entities[arg0].hpDisplay = target;
+            target = func_800AB4A8(command, commandArg, target);
+            func_800A30F8(arg0, command, commandArg, 0, extra, target, animation);
+            func_800A4C84(target);
+            if (D_800ED148.header.unkE != 0) {
+                return;
+            }
+            func_8009AE08(5);
+            func_800AE524(D_800ED148.unk5C0 - 1);
+            D_800ED148.entries[D_800ED148.unk5C0 - 1].unk11 = 0;
+            func_800AB570(arg0);
+            func_8009AE08(6);
+            func_800B16C0(arg0);
+        }
+    }
+}
+#else
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object6", func_800AB9B4);
+#endif
 
 /**
  * @brief Check if an entity is available (no blocking status flags).
@@ -268,7 +828,7 @@ void func_800AD50C(s32 arg0) {
  * @param a0 Entity index (stride 0xD0).
  * @param a1 Sub-index for u16 table lookup.
  */
-s32 func_800AD564(s32 arg0, s32 arg1) {
+void *func_800AD564(s32 arg0, s32 arg1) {
     Unk4Struct* temp_v1;
 
     temp_v1 = *D_800ED148.entities[arg0].monsterAiSection;

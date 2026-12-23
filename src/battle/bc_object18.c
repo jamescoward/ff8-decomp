@@ -350,8 +350,6 @@ typedef struct {
 #define FUNC_800D636C_FLAG_14_10 0x10
 #define FUNC_800D636C_FLAG_14_20 0x20
 
-#define FUNC_800D3F78_FLAG_1C_4 0x04
-
 #define FUNC_800D3344_BIT_COUNT 64
 
 static s32 func_800D3344(D_80103420_Struct *arg0);
@@ -820,20 +818,20 @@ s32 func_800D3D3C(void) {
     return D_80102E70;
 }
 
-#ifdef NON_MATCHING
 void func_800D3D4C(s32 arg0, s32 arg1) {
     D_80102E40_Entry *entry;
+    s32 index;
+    s32 targets;
     s32 i;
 
     entry = func_800D3C50();
-    for (i = 0; i < D_80102E70; i++) {
-        func_800A5F24(arg1 != 0 ? i : 0, arg0, entry[i].unk0, entry[i].unk1, entry[i].unk2 & ~D_80102E40_ENTRY_UNK2_FLAG_80);
+    for (i = 0; i < D_80102E70; i++, entry++) {
+        index = arg1 != 0 ? i : 0;
+        targets = entry->unk2 & ~D_80102E40_ENTRY_UNK2_FLAG_80;
+        func_800A5F24(index, arg0, entry->unk0, entry->unk1, targets);
     }
     func_800D3D10();
 }
-#else
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object18", func_800D3D4C);
-#endif
 
 /**
  * @brief Call func_800D3D4C with a1 = 1.
@@ -911,7 +909,7 @@ void func_800D3F78(void) {
     spad = (func_800D3F78_scratch *)getScratchAddr(0xE4);
     D_80103308.unk2B = 0x17;
     D_80103308.unk24 = 0;
-    spad->unk1C &= ~FUNC_800D3F78_FLAG_1C_4;
+    spad->unk1C &= ~BATTLE_SCRATCH_UNK1C_FLAG_UNK4;
     D_80103338 = NULL;
     spad->unk2D = 4;
     D_80103338 = NULL;
@@ -2297,7 +2295,7 @@ void func_800D636C(void) {
     if (step != view->unk04 || step < 0) {
         spad->unk2D = 4;
         spad->unk2B = -1;
-        spad->unk1C &= ~FUNC_800D3F78_FLAG_1C_4;
+        spad->unk1C &= ~BATTLE_SCRATCH_UNK1C_FLAG_UNK4;
         func_800D5C28(2, NULL, NULL, NULL);
         return;
     }

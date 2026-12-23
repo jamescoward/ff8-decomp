@@ -372,9 +372,7 @@ typedef struct {
     /* 0x1E8 */ s32 battlesWon;
     /* 0x1EC */ u16 battlesLost;
     /* 0x1EE */ u16 battlesEscaped;
-    /* 0x1F0 */ u8 pad1F0[0xC]; /**< Battle vars / misc (continued). */
-    /* 0x1FC */ s32 unk1FC;
-    /* 0x200 */ u8 pad200[0x10];
+    /* 0x1F0 */ s32 unk1F0[8]; /**< Battle vars / misc (continued). */
     /* 0x210 */ u32          array210[2];
     /* 0x218 */ u32          array[1];                      /* used in func_8009F52C */
     /* 0x21C */ u8           pad21C[0x10];                 /**< Battle vars / misc (continued). */  
@@ -443,6 +441,7 @@ typedef struct {
  * rest are placeholder names pending identification. */
 #define PARTY_LOCK_LOCKED  0x01  /**< Party composition is locked (fixed story party). */
 #define PARTY_LOCK_FLAG_02 0x02  /**< Purpose unknown; set by the field engine. */
+#define PARTY_LOCK_FLAG_08 0x08  /**< Purpose unknown; set by a battle script. */
 #define PARTY_LOCK_FLAG_10 0x10  /**< Purpose unknown; set and cleared by the field engine. */
 #define PARTY_LOCK_FLAG_20 0x20  /**< Purpose unknown; set and cleared by the field engine. */
 
