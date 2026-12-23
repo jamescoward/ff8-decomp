@@ -265,7 +265,9 @@ typedef struct {
     /** 0x44 */ D_801CCF5C_Struct_Unk44 *unk44;
     /** 0x48 */ s32 unk48;
     /** 0x4C */ s16 *unk4C;
-    /** 0x50 */ u8 pad50[0x50];
+    /** 0x50 */ u8 pad50[0x40];
+    /** 0x90 */ SVECTOR unk90;
+    /** 0x98 */ u8 pad98[0x8];
     /** 0xA0 */ SVECTOR unkA0;
     /** 0xA8 */ u8 padA8[0x48];
     /** 0xF0 */ D_801CCF5C_Struct_UnkF0 unkF0;

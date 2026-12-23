@@ -57,6 +57,7 @@ D_801CCF78_Struct_UnkD0 *func_801A1768(s32 arg0);
 void func_801A299C(void);
 void func_801A2A48(void);
 void func_801A2CE8(void);
+void func_801A2F20(SVECTOR *arg0, SVECTOR *arg1, s32 arg2, s32 arg3);
 void func_801A45AC(s16 *arg0);
 s32 func_801ABE88(s32 arg0);
 void func_801A795C(s32 arg0, s32 arg1);
@@ -925,7 +926,20 @@ void func_801A43B0(void) {
 
 INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A4438);
 
-INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A451C);
+void func_801A451C(void) {
+    D_801CCF78_Struct *src = D_801CCF78;
+    SVECTOR *rotation = &D_801CCF5C->unk90;
+
+    rotation->vx = src->unk8C;
+    rotation->vy = src->unk8E;
+    rotation->vz = 0;
+    func_801A2F20(&src->unk94, rotation, src->unk90 * 16, 0);
+    D_801CCF5C->unk48 = 0;
+    D_801CCF5C->unk44 = NULL;
+    D_801CCF5C->unk40 = 0;
+    D_801CCF5C->unk4C = D_801CCF78->unkB8[1].ptr;
+    func_801A45AC(NULL);
+}
 
 void func_801A45A4(void) {
 }
