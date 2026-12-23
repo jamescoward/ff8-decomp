@@ -45,9 +45,9 @@ typedef union {
 } func_801A54B0_view_UnkE0;
 
 /**
- * func_801A510C, func_801A5340 and func_801A54B0 lay the end of D_801CCF5C_Struct out differently: their
- * matrix overlaps both unkD0 and unkF0, and the scale vector of the last two overlaps unkD0, so no field
- * of the shared struct can hold them.
+ * func_801A2F20, func_801A510C, func_801A5340 and func_801A54B0 lay the end of D_801CCF5C_Struct out
+ * differently: their matrix overlaps both unkD0 and unkF0, and the scale vector of the last two overlaps
+ * unkD0, so no field of the shared struct can hold them.
  */
 typedef struct {
     /** 0x00 */ u8 pad0[0xC0];
@@ -775,7 +775,25 @@ void func_801A2E54(SVECTOR *arg0, s32 arg1) {
     ScaleMatrix(&matrix->mtx, &view->vector.unkD4);
 }
 
-INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A2F20);
+void func_801A2F20(SVECTOR *arg0, SVECTOR *arg1, s32 arg2, s32 arg3) {
+    D_801CD108_Struct *entry;
+    func_801A54B0_view *transView; // using view for the RotTrans call too swaps a register and breaks the match
+    func_801A54B0_view *view;
+
+    func_801A1440(arg1, arg3);
+    entry = func_801A13B4(D_801CCF78->unk9C);
+    SetRotMatrix(&entry->mtx);
+    SetTransMatrix(&entry->mtx);
+    transView = (func_801A54B0_view *)D_801CCF5C;
+    // The translation words of the matrix are the first three words of a VECTOR.
+    RotTrans(arg0, (VECTOR *)transView->unkE0.mtx.t, &transView->unkC0.vec.vx);
+    MulMatrix2(&entry->mtx, &((func_801A54B0_view *)D_801CCF5C)->unkE0.mtx);
+    view = (func_801A54B0_view *)D_801CCF5C;
+    view->unkC0.vec.vx = view->unkC0.vec.vy = view->unkC0.vec.vz = arg2;
+    ScaleMatrix(&view->unkE0.mtx, &view->unkC0.vec);
+    SetRotMatrix(&((func_801A54B0_view *)D_801CCF5C)->unkE0.mtx);
+    SetTransMatrix(&((func_801A54B0_view *)D_801CCF5C)->unkE0.mtx);
+}
 
 INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A2FF4);
 

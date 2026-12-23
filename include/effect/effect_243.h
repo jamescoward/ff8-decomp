@@ -343,6 +343,7 @@ typedef union {
         /** 0x18 */ s32 unk18;
         /** 0x1C */ s32 unk1C;
     } words;
+    /** 0x00 */ VECTOR vec;
 } D_801CCF5C_Struct_Unk20;
 
 typedef struct {
