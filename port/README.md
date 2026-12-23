@@ -388,7 +388,8 @@ Copy, with the console off:
 
 1. The zip's `3ds` folder to the top of the SD card, into the `3ds` folder there. The program is then
    `3ds/ff8/ff8.3dsx`.
-2. Disc 1 into `3ds/ff8`: the `.bin` with its `.cue`, the `.bin` alone, or an `.iso`.
+2. Disc 1 into `3ds/ff8`: the `.bin` with its `.cue`, the `.bin` alone, or an `.iso`. The other discs can go beside
+   it, all in the same form. This test doesn't need them.
 3. For sound, the console's own DSP firmware as `3ds/dspfirm.cdc`, if it isn't there: Luma3DS makes it
    (L, Down and Select together, Miscellaneous options, Dump DSP firmware), and so does the DSP1 homebrew. The
    start menu says when it is missing. The game runs without it, silent.
