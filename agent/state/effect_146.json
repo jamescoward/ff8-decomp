@@ -79,6 +79,16 @@
   "status": "matched",
   "updated": "2026-12-23"
  },
+ "asm/ovl/effect_146/nonmatchings/effect_146/func_801A4314": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "A task callback started by func_801A4EA4, which sets up a scaled matrix at the task's position and submits one BattleEffectPrim to func_800CBC68 each frame. For the first 12 frames it moves 120 vertices linearly from the set in D_801C6004 using the per-frame steps in D_801DD86C, writing them to one of two buffers picked by unkE, and raises the depth value each frame; after that it uses the fixed set D_801C6CF4. While either of the two tested battle state flags is set it returns 0 without advancing, otherwise it counts up unkC and returns 2 once that passes 12."
+  ],
+  "status": "matched",
+  "updated": "2026-12-23"
+ },
  "asm/ovl/effect_146/nonmatchings/effect_146/func_801A4D10": {
   "attempts": 1,
   "best_diff": 0,
