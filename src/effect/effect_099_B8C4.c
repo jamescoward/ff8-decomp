@@ -10,6 +10,7 @@
 #include "effect/lib/drawscript.h"
 #include "effect/lib/rot.h"
 #include "effect/lib/entity.h"
+#include "effect/lib/func_801A0370.h"
 
 void func_801A2F48(EffectEntity *entity);
 
@@ -132,7 +133,9 @@ void func_8019B8C4(SVECTOR *arg0, MATRIX *arg1) {
     MulMatrix0(&yx, &rz, arg1);
 }
 
-INCLUDE_ASM("asm/ovl/effect_099/nonmatchings/effect_099_B8C4", func_8019B954);
+void func_8019B954(EffectVertexAnim *anim, s32 frameA, s32 frameB, s32 t, SVECTOR *out) {
+    func_801A0370_1(anim, frameA, frameB, t, out);
+}
 
 INCLUDE_ASM("asm/ovl/effect_099/nonmatchings/effect_099_B8C4", func_8019BA58);
 

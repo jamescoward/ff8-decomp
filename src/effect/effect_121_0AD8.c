@@ -13,6 +13,7 @@
 #include "effect/lib/interpolate.h"
 #include "effect/lib/pose.h"
 #include "effect/lib/rot.h"
+#include "effect/lib/func_801A0370.h"
 
 // EffectPoseModel stops before the model's list of mesh offsets, which is as long as the model needs.
 typedef struct {
@@ -20,9 +21,9 @@ typedef struct {
     /** 0x08 */ s32 unk8[1];
 } func_801A0BDC_model;
 
-void func_801A0AD8(EffectVertexAnim *arg0, s32 arg1, s32 arg2, s32 arg3, SVECTOR *arg4);
-
-INCLUDE_ASM("asm/ovl/effect_121/nonmatchings/effect_121_0AD8", func_801A0AD8);
+void func_801A0AD8(EffectVertexAnim *anim, s32 frameA, s32 frameB, s32 t, SVECTOR *out) {
+    func_801A0370_1(anim, frameA, frameB, t, out);
+}
 
 void func_801A0BDC(s32 *pose, EffectPartPose *part, EffectDrawRequest *req) {
     // effectPoseWalk only passes the request on, and this callback's caller fills its own struct

@@ -6,6 +6,7 @@
 #include "battle/bc_object14.h"
 #include "effect/lib/rot.h"
 #include "effect/effect_251_4158.h"
+#include "effect/lib/func_801A0370.h"
 
 INCLUDE_ASM("asm/ovl/effect_251/nonmatchings/effect_251_4158", func_801A4158);
 
@@ -22,7 +23,9 @@ void func_801A427C(SVECTOR *arg0, MATRIX *arg1) {
     MulMatrix0(&yx, &rz, arg1);
 }
 
-INCLUDE_ASM("asm/ovl/effect_251/nonmatchings/effect_251_4158", func_801A430C);
+void func_801A430C(EffectVertexAnim *anim, s32 frameA, s32 frameB, s32 t, SVECTOR *out) {
+    func_801A0370_1(anim, frameA, frameB, t, out);
+}
 
 INCLUDE_ASM("asm/ovl/effect_251/nonmatchings/effect_251_4158", func_801A4410);
 

@@ -1,0 +1,11 @@
+{
+ "asm/ovl/effect_066/nonmatchings/effect_066/func_801ABBD8": {
+  "attempts": 1,
+  "best_diff": 0,
+  "notes": [
+   "The per-frame callback of the task func_801ABE0C starts. It draws up to 800 entries of D_801B3574, each as one sprite animation, scaled by its unk6 and placed by turning its position through D_800F02C8. While D_800EEC5C has neither 0x1 nor 0x200 set, each entry goes one frame on and moves along y, and is switched off after its last frame. It returns 2 after 152 frames, otherwise 0."
+  ],
+  "status": "matched",
+  "updated": "2026-12-23"
+ }
+}

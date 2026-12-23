@@ -201,6 +201,8 @@ void port_script_load(const char *path);
 void port_script_player(void);
 /* Whether there is anything to do at a vblank: an option above, or a fixture. */
 int port_script_active(void);
+/* Whether nobody plays, so that the run must go the same each time, however fast the platform is. */
+int port_script_repeats(void);
 /* What to do at each vblank: the platform calls it after the frame is shown and before the pads are
  * read (Psyz_SetVSyncCb). */
 void port_script_vsync(void);

@@ -5434,7 +5434,7 @@ binaries:
     - [0x9BC8, pad]
     - [0x9BCC, .rodata, lib/list]
     - [0x9BF8, .rodata, effect_054_91BC]
-    - [0x9C2C, bin, effect_054_9C2C]
+    - [0x9C58, bin, effect_054_9C58]
   - [0x33F44]
 - name: effect_055
   sha1: ba21e7c01873d2ebc4663da2bf6518984561d62a

@@ -13,6 +13,7 @@
 #include "battle/bc_object14.h"
 #include "battle/bc_object16.h"
 #include "effect/effect_146.h"
+#include "effect/gte_func_801A0774.h"
 
 #define D_801CBCFC_COUNT 15
 #define D_801CBECC_COUNT 2
@@ -400,7 +401,7 @@ void ReadGeomOffset(s32 *ofx, s32 *ofy);
 
 u8 *func_801A00DC(func_801A3060_scratch *arg0, u32 *arg1, s32 arg2, u8 *arg3);
 u8 *func_801A041C(func_801A3060_scratch *arg0, u32 *arg1, s32 arg2, u8 *arg3);
-u8 *func_801A0774(func_801A3060_scratch *arg0, u32 *arg1, s32 arg2, u8 *arg3);
+static u8 *func_801A0774(func_801A3060_scratch *arg0, u32 *arg1, s32 arg2, u8 *arg3);
 static u8 *func_801A0878(func_801A3060_scratch *arg0, u32 *arg1, s32 arg2, u8 *arg3);
 static u8 *func_801A0CC0(func_801A3060_scratch *arg0, u32 *arg1, s32 arg2, u8 *arg3);
 static u8 *func_801A1144(func_801A3060_scratch *arg0, u32 *arg1, s32 arg2, u8 *arg3);
@@ -578,7 +579,27 @@ u8 *func_801A041C(func_801A3060_scratch *arg0, u32 *arg1, s32 arg2, u8 *arg3) {
 INCLUDE_ASM("asm/ovl/effect_146/nonmatchings/effect_146", func_801A041C);
 #endif
 
-INCLUDE_ASM("asm/ovl/effect_146/nonmatchings/effect_146", func_801A0774);
+static u8 *func_801A0774(func_801A3060_scratch *arg0, u32 *arg1, s32 arg2, u8 *arg3) {
+    arg0->unk1C = arg0->unk0 + 2;
+    arg0->unk20 = (s32 *)((u8 *)arg0->unk0 + arg0->unk0[0]); // unk0[0] is an offset in bytes
+    arg0->unk38 = &D_800FA5E8->unk4064[1];
+    arg0->unk40 = 6;
+    arg0->unkD0.vx = arg0->unkD0.vz = 0;
+    arg0->unkD0.vy = -ONE;
+    arg0->unkD0.pad = 150;
+    gte_func_801A0774(&arg0->unkD0);
+    arg0->unk20 += 2;
+    if (*arg0->unk20 != 0) {
+        arg3 = func_801A00DC(arg0, arg1, arg2, arg3);
+    } else {
+        arg0->unk20++;
+    }
+    arg0->unk20 += 3;
+    if (*arg0->unk20 != 0) {
+        arg3 = func_801A041C(arg0, arg1, arg2, arg3);
+    }
+    return arg3;
+}
 
 static u8 *func_801A0878(func_801A3060_scratch *arg0, u32 *arg1, s32 arg2, u8 *arg3) {
     func_801A0878_rec *rec;

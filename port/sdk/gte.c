@@ -104,6 +104,77 @@ void port_gte_ldbkdir(u32 r, u32 g, u32 b) {
     C_W(15, b);
 }
 
+/* IR1 alone, as a word. */
+void port_gte_func_801A00DC(u32 out) { W(out, 0) = (u32)(int32_t)(int16_t)D_R(9); }
+
+/* r0 - r1 to IR1 to IR3. On the PS1 r1 stays in registers until the store. */
+static uint16_t kept[3];
+void port_gte_func_801A0370_ld(u32 r0, u32 r1) {
+    unsigned i;
+    for (i = 0; i < 3; i++) {
+        kept[i] = H(r1, 2 * i);
+        D_W(9 + i, (u32)H(r0, 2 * i) - kept[i]);
+    }
+}
+
+/* IR1 to IR3 plus what the load kept. */
+u32 port_gte_func_801A0370_st(u32 out) {
+    unsigned i;
+    for (i = 0; i < 3; i++) {
+        H(out, 2 * i) = (uint16_t)(D_R(9 + i) + kept[i]);
+    }
+    return out + 8;
+}
+
+/* V0 = 0. */
+void port_gte_func_801934CC(void) {
+    D_W(0, 0);
+    D_W(1, 0);
+}
+
+/* V0 from three halfwords, which may not be word aligned. */
+void port_gte_func_801A459C(u32 v) {
+    D_W(0, H(v, 0) | ((u32)H(v, 2) << 16));
+    D_W(1, H(v, 4));
+}
+
+/* RBK, GBK and BBK from a MATRIX's t. */
+void port_gte_func_801ABBD8_ldbk(u32 m) {
+    unsigned i;
+    for (i = 0; i < 3; i++) {
+        C_W(13 + i, W(m, 20 + 4 * i));
+    }
+}
+
+/* The rotation matrix with one scale on the diagonal. Writing R33 as a zero-extended word is what the
+ * original does. */
+void port_gte_func_801ABBD8_ldrot(u32 scale) {
+    scale &= 0xFFFF;
+    C_W(0, scale);
+    C_W(2, scale);
+    C_W(4, scale);
+    C_W(1, 0);
+    C_W(3, 0);
+}
+
+/* IR0 from a halfword. */
+void port_gte_func_801A187C(u32 v) {
+    D_W(8, (u32)(int32_t)SH(v, 0));
+}
+
+/* V0 from three halfwords, which may not be word aligned. */
+void port_gte_func_801A2144_ld(u32 v) {
+    D_W(0, (u32)H(v, 0) | (u32)H(v, 2) << 16);
+    D_W(1, H(v, 4));
+}
+
+/* IR1 to IR3 to an SVECTOR whose pad is cleared. */
+void port_gte_func_801A2144_st(u32 out) {
+    H(out, 0) = (uint16_t)D_R(9);
+    H(out, 2) = (uint16_t)D_R(10);
+    W(out, 4) = D_R(11) & 0xFFFF;
+}
+
 /* L11 to L13 of the light matrix from an SVECTOR, and L21 and RBK from its pad. */
 void port_gte_func_801A0774(u32 v) {
     C_W(8, W(v, 0));
@@ -135,7 +206,7 @@ void port_gte_ldv0(u32 v) {
     Psyz_GteLdv0(P(SVECTOR, v));
 }
 
-void port_gte_ldVXY0(u32 xy) {
+void port_gte_func_800C3674(u32 xy) {
     D_W(0, xy);
 }
 

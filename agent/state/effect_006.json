@@ -6,6 +6,15 @@
   "status": "skipped",
   "updated": "2026-12-20"
  },
+ "asm/ovl/effect_006/nonmatchings/effect_006/func_801934CC": {
+  "attempts": 1,
+  "best_diff": 0,
+  "notes": [
+   "It loads the matrix of the entry that D_801A75A0->unk9C selects into the GTE, puts the zero vector through it and makes the result the new translation. It is func_801933E8 without the copies at the start, and with a zero vector set by gte_func_801934CC."
+  ],
+  "status": "matched",
+  "updated": "2026-12-23"
+ },
  "asm/ovl/effect_006/nonmatchings/effect_006/func_80197E78": {
   "notes": [
    "for a person: hand-written assembly: splat marks it handwritten and it uses the trapping `sub`, which gcc never emits; it needs a hasm subsegment in config/ff8.yaml or a decision on a NON_MATCHING block"
