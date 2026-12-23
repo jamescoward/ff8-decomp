@@ -154,7 +154,16 @@ void func_801A0A74(void) {
     D_801CCF7C += 2;
 }
 
-INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A0AD8);
+void func_801A0AD8(void) {
+    if (D_801CCF60->unk4A & D_801CCF60_STRUCT_UNK4A_FLAG_8000) {
+        sndDisableReverb(2);
+        sndDisableReverb(3);
+    } else {
+        sndEnableReverb(2);
+        sndEnableReverb(3);
+    }
+    D_801CCF7C++;
+}
 
 INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A0B44);
 
