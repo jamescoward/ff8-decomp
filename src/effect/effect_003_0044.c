@@ -30,17 +30,27 @@ typedef struct {
 
 extern u8 D_801A08B4[];
 extern u8 D_801CA064[];
+extern BattleSpriteAnim D_801C90D4;
+extern BattleSpriteAnim D_801C9328;
+extern BattleSpriteAnim D_801C957C;
+extern BattleSpriteAnim D_801C969C;
+extern BattleSpriteAnim D_801C97A8;
+extern BattleSpriteAnim D_801C98C8;
+extern BattleSpriteAnim D_801C9A4C;
+extern BattleSpriteAnim D_801C9F04;
+extern u8 D_801CA5F4[];
 extern func_800B2A84_List D_801CA754;
 extern func_800B2A84_List D_801CA764;
+extern u32 D_801CA774;
 extern EffectAnimSet *D_801CA778;
 extern func_801A05D0_arg0 D_801CA788;
 extern func_801A0140_arg0 D_801CA7A8[D_801CA7A8_COUNT];
-extern u8 *D_801CA7FC;
+extern void *D_801CA7FC;
 extern u8 *D_801CA800;
 
 static void func_801A0044(s16 arg0, MATRIX *arg1);
 static POLY_F4 *func_801A00B8(u32 *arg0, POLY_F4 *arg1);
-s32 func_801A0140(func_801A0140_arg0 *arg0);
+static s32 func_801A0140(func_801A0140_arg0 *arg0);
 static s32 func_801A05D0(func_801A05D0_arg0 *arg0);
 
 static void func_801A0044(s16 arg0, MATRIX *arg1) {
@@ -72,7 +82,109 @@ static POLY_F4 *func_801A00B8(u32 *arg0, POLY_F4 *arg1) {
     return arg1 + 1;
 }
 
-INCLUDE_ASM("asm/ovl/effect_003/nonmatchings/effect_003_0044", func_801A0140);
+static s32 func_801A0140(func_801A0140_arg0 *arg0) {
+    SVECTOR pos;
+    MATRIX m;
+    SVECTOR ground;
+    BattleSpritePrim *prim;
+    s32 count;
+    s32 firstFrame;
+    s32 frame;
+    s32 sharedFrame;
+
+    if (arg0->unkC == 0) {
+        D_801CA7FC = func_801A00B8(&D_801CA774, D_801CA7FC);
+    }
+    count = arg0->unkC;
+    if (count > 0) {
+        firstFrame = count - 1;
+        if (firstFrame == 0) {
+            func_800C4784(D_801CA5F4, 0x101, &arg0->unk14);
+        }
+        prim = func_800B3698(sizeof(BattleSpritePrim));
+        if (firstFrame < 7) {
+            func_800C96E4(&arg0->unk14, ONE, arg0->unk14.pad);
+            prim->anim = &D_801C90D4;
+            prim->frame = firstFrame;
+            prim->flags = 0;
+            D_801CA7FC = func_800C9E10(prim, D_800FA5E8->ot, 2, D_801CA7FC);
+        }
+        frame = count - 3;
+        if (frame >= 0 && frame < 7) {
+            pos = arg0->unk14;
+            pos.vy += 200;
+            func_800C96E4(&pos, ONE, arg0->unk14.pad);
+            prim->anim = &D_801C9328;
+            prim->frame = frame;
+            prim->flags = 0;
+            D_801CA7FC = func_800C9E10(prim, D_800FA5E8->ot, 2, D_801CA7FC);
+        }
+        sharedFrame = count - 2;
+        if (sharedFrame >= 0 && sharedFrame < 9) {
+            func_800C96E4(&arg0->unk14, ONE, arg0->unk14.pad);
+            prim->anim = &D_801C957C;
+            prim->frame = sharedFrame;
+            prim->flags = 0;
+            D_801CA7FC = func_800C9E10(prim, D_800FA5E8->ot, 2, D_801CA7FC);
+        }
+        frame = count - 4;
+        if (frame >= 0 && frame < 9) {
+            func_800C96E4(&arg0->unk14, ONE, arg0->unk14.pad);
+            prim->anim = &D_801C969C;
+            prim->frame = frame;
+            prim->flags = 0;
+            D_801CA7FC = func_800C9E10(prim, D_800FA5E8->ot, 2, D_801CA7FC);
+        }
+        frame = count - 7;
+        if (frame >= 0 && frame < 9) {
+            func_800C96E4(&arg0->unk14, ONE, arg0->unk14.pad);
+            prim->anim = &D_801C97A8;
+            prim->frame = frame;
+            prim->flags = 0;
+            D_801CA7FC = func_800C9E10(prim, D_800FA5E8->ot, 2, D_801CA7FC);
+        }
+        if (sharedFrame >= 0 && sharedFrame < 9) {
+            func_800C96E4(&arg0->unk14, ONE, arg0->unk14.pad);
+            prim->anim = &D_801C98C8;
+            prim->frame = sharedFrame;
+            prim->flags = 0;
+            D_801CA7FC = func_800C9E10(prim, D_800FA5E8->ot, 2, D_801CA7FC);
+        }
+        if (sharedFrame >= 0 && sharedFrame < 13) {
+            func_801A0044(90, &m);
+            ground.vx = arg0->unk14.vx;
+            ground.vy = arg0->unk10->unk024;
+            ground.vz = arg0->unk14.vz;
+            gte_SetRotMatrix(&D_800F02C8);
+            gte_ldv0(&ground);
+            gte_mvmva(1, 0, 0, 3, 0);
+            gte_stlvnl(m.t);
+            m.t[0] += D_800F02C8.t[0];
+            m.t[1] += D_800F02C8.t[1];
+            m.t[2] += D_800F02C8.t[2] + 500;
+            SetRotMatrix(&m);
+            SetTransMatrix(&m);
+            prim->anim = &D_801C9F04;
+            prim->frame = sharedFrame;
+            prim->flags = 0;
+            D_801CA7FC = func_800C9E10(prim, D_800FA5E8->ot, 2, D_801CA7FC);
+        }
+        frame = count - 6;
+        if (frame >= 0 && frame < 19) {
+            func_800C96E4(&arg0->unk14, ONE, arg0->unk14.pad);
+            prim->anim = &D_801C9A4C;
+            prim->frame = frame;
+            prim->flags = 0;
+            D_801CA7FC = func_800C9E10(prim, D_800FA5E8->ot, 2, D_801CA7FC);
+        }
+        func_800B36B8(sizeof(BattleSpritePrim));
+    }
+    if (arg0->unkC == 5) {
+        func_800BFE1C(D_801CA778->anims[arg0->unkE].parts);
+    }
+    arg0->unkC++;
+    return arg0->unkC > 24 ? 2 : 0;
+}
 
 static s32 func_801A05D0(func_801A05D0_arg0 *arg0) {
     EffectAnim *anims;
