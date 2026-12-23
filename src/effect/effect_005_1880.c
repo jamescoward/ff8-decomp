@@ -8,6 +8,13 @@
 #include "effect/lib/entity.h"
 #include "effect/effect_005_1880.h"
 #include "effect/lib/common.h"
+#include "effect/lib/sprite.h"
+
+void func_801A2164(EffectEntity *entity);
+
+static void func_801A2108(EffectEntity *entity);
+
+static void func_801A20F4(EffectEntity *entity);
 
 s32 func_801A2680(EffectEntity *entity);
 
@@ -52,10 +59,24 @@ static void func_801A2108(EffectEntity *entity) {
     }
 }
 
-void func_801A2164(void) {
+void func_801A2164(EffectEntity *entity) {
 }
 
-INCLUDE_ASM("asm/ovl/effect_005/nonmatchings/effect_005_1880", func_801A216C);
+static s32 func_801A216C(EffectEntity *entity) {
+    EffectHandler handlers[3] = { func_801A20F4, func_801A2108, func_801A2164 };
+
+    handlers[entity->pc](entity);
+    effectDrawSprite(entity);
+    entity->unk024++;
+    if (entity->flags & EFFECT_FLAG_STOP) {
+        if (entity->wait != 0) {
+            return 0;
+        }
+        effectReleaseWait(entity);
+        return 2;
+    }
+    return 0;
+}
 
 static void func_801A2214(EffectEntity *entity) {
     entity->pc++;
