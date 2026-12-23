@@ -113,13 +113,14 @@ and PSY-Z's SDL: `git -C port/psyz submodule update --init external/SDL`. Everyt
   stands, the way out of a field onto the world map, or an encounter met on the world map. From
   there on pad 1 is a digital pad with nothing pressed until `--pad` says otherwise, and `--pad`,
   `--frame` and `--frames` count vblanks from the scenario's start. `seed=` in a fixture is what
-  the game's `rand` starts from. `--frames N` ends the program with status 0 at vblank N.
+  the game's `rand` starts from, and the random sequences the battle and the world map start from
+  the vblank count. `--frames N` ends the program with status 0 at vblank N.
   `python3 port/tools/scenario_check.py --disc DISC [--allow-missing] FIXTURE...` runs fixtures
   for 300 frames each and fails unless each one starts, runs them and ends on a frame that isn't
   one colour; with `--allow-missing` a fixture may also stop at a function with no C yet, which it
-  names. CI's disc job runs it. Today `field.txt` runs, and `world.txt` and `battle.txt` load
-  their overlay and stop at the first function with no C (`func_8009A954` in world,
-  `func_800DCC08` in battle). A fixture has a new game's party and story state, which not every
+  names. CI's disc job runs it. Today `field.txt` runs, and `world.txt` and `battle.txt` stop
+  at a function with no C (`func_800B8C70` in the world map's first frame, and `func_800ACF84` in
+  the battle, once its monsters have loaded). A fixture has a new game's party and story state, which not every
   field can start from: field 131 never finishes loading, and fields 100, 103 and 105 unpack a
   model past the end of main RAM. Task C8's emulator runs will show whether the PS1 does the same.
 - `python3 port/tools/ram_compare.py --disc DISC.cue port/scenarios/field.txt` compares the
@@ -136,18 +137,22 @@ and PSY-Z's SDL: `git -C port/psyz submodule update --init external/SDL`. Everyt
   link to the end of an ordering table as equal to their PS1 values, and fails on any byte that
   differs outside the ranges listed, each with its reason, in `port/config/ram_diff.txt` (any
   scenario: what the port doesn't keep in `psx_ram`, and clocks) and
-  `port/scenarios/NAME.ram_diff.txt` (this one). CI's disc job runs it on the field, and the nightly
-  check on all three. `field.txt` matches at frame 300 and `world.txt` at frame 1, the end of the
-  world map's setup, with every difference explained. `MARKS` in `ram_compare.py` has each mode's
-  frame. `world.txt` can't go further until `func_800B8C70` has C. `battle.txt` counts frames from
-  when its stage shows, and doesn't get there: it stops at the stage's own code, which isn't split
-  yet (R29). What the comparison found is in `docs/port-requests.md` (R15, R20 to R22, R28, R29).
+  `port/scenarios/NAME.ram_diff.txt` (this one). CI's disc job and the nightly
+  check run it on all three. Every difference is explained in each: `field.txt` at frame 300,
+  `world.txt` at frame 1, the end of the world map's setup, and `battle.txt` at frame 1, the first
+  that shows its stage. `MARKS` in `ram_compare.py` has each mode's frame, and `SEEDS` the functions
+  that take a random sequence's start from the vblank count, which get the fixture's seed on both
+  sides. `world.txt` can't go further until `func_800B8C70` has C. In the battle's next frames the
+  monsters load, and the PS1 and the port are at different points of that in any one frame, so the
+  next frame to compare is one after it, which needs C for `func_800ACF84` and `func_800AB9B4`. What
+  the comparison found is in `docs/port-requests.md` (R15, R20 to R22, R24, R28 to R33).
 - The host program's SDK is PSY-Z (`port/psyz`, task C5), built by its own CMake project into
   `build/port/host/psyz/` for 32-bit Linux, with the 24-bit primitive tag relative to `psx_ram`
   (`PSYZ_ARENA_TAG`). The program calls `Psyz_ArenaInit(psx_ram, 0x200000)` first and lets PSY-Z
   allocate its own buffers only in `[0x80008000, 0x80010000)` (docs/port-design.md section 8).
   PSY-Z's platform layer is SDL3's, built static with no X11 or Wayland: the program is headless
-  and SDL uses its offscreen driver. Its renderer is SDL_GPU, which needs a Vulkan driver even
+  and SDL uses its offscreen driver, with PSY-Z's own frame limiter for the vblank, since that driver
+  has no display to wait for. Its renderer is SDL_GPU, which needs a Vulkan driver even
   then: a machine with no GPU uses Mesa's software one, lavapipe, 32-bit for this program
   (`mesa-vulkan-drivers:i386`, which `tools/agent/setup-cloud.sh` installs). That keeps PSY-Z's own platform code, which task C6 needs
   for its software renderer, instead of a second, null platform to maintain. The program must
@@ -325,10 +330,14 @@ copy of the SDK does (its asm under `asm/nonmatchings/psxsdk/`):
 - libgte: `ApplyMatrixSV`, `ApplyTransposeMatrixLV`, `LoadAverageCol`, `LoadAverageShort12`,
   `MulMatrix0`, `MulMatrix2` and `ScaleMatrixL`, through PSY-Z's GTE registers as the asm does.
   `RotMatrix_gte` is PSY-Z's `RotMatrix`, which may round differently (task C8 will show).
+- libgte: `VectorNormal` as `port_VectorNormal`, which returns the squared length as FF8's does
+  (R33).
 - libgpu: `SetDrawStp`, and the four unnamed function forms of `SetPolyFT3`, `SetPolyG3`,
   `SetPolyFT4` and `SetPolyG4` (`func_8004D664` to `func_8004D6C4`). PSY-Z draws an ordering
   table at once, so `BreakDraw` finds nothing to break, `IsIdleGPU` is always idle and
-  `ContinueDraw` draws what it is given.
+  `ContinueDraw` draws what it is given. `func_8004D3E4`, `func_8004D440`, `func_8004D474` and
+  `func_8004D4BC`, which save the GPU's draw mode, texture window, drawing area and offset between
+  those two, save the last `DRAWENV`'s.
 - libspu: `SpuGetReverbModeType`, `SpuSetReverbModeType` and `SpuSetReverbModeDepth` through
   PSY-Z's `SpuSetReverbModeParam`; `SpuGetVoiceEnvelope` reads the voice's register from the
   emulated SPU.

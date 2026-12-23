@@ -1,4 +1,6 @@
 # A battle: the first encounter of the disc's list, met on the world map, with a new game's party.
+# The PS1 shows its stage while the battle is on the second of its two display buffers.
 kind=battle
 battle=0
+buffer=1
 seed=1

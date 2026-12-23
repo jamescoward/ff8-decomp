@@ -208,13 +208,23 @@ jobs:
       # difference explained (port/config/ram_diff.txt, port/scenarios/field.ram_diff.txt). The
       # emulator is a download: when it can't be had, this is skipped with a warning instead of
       # failing every pull request. The RAM images hold game data and stay in build/.
-      - name: The field fixture's RAM matches the emulator's
+      - name: The fixtures' RAM matches the emulator's
         run: |
           if ! bash tools/emu/setup.sh; then
             echo "::warning::the emulator couldn't be set up, so the RAM comparison didn't run"
             exit 0
           fi
-          .venv/bin/python3 port/tools/ram_compare.py --disc "$(ls rom/*.cue | head -n 1)" port/scenarios/field.txt
+          disc="$(ls rom/*.cue | head -n 1)"
+          pids=
+          for name in field world battle; do
+            .venv/bin/python3 port/tools/ram_compare.py --disc "$disc" --out "build/port/ram/$name" \
+              "port/scenarios/$name.txt" > "build/port/$name.ram.log" 2>&1 &
+            pids="$pids $!"
+          done
+          failed=0
+          for pid in $pids; do wait "$pid" || failed=1; done
+          cat build/port/{field,world,battle}.ram.log
+          exit $failed
 
       - name: Portability checks
         run: .venv/bin/python3 tools/portability/run.py
