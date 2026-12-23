@@ -171,6 +171,8 @@ void port_scenario_write_pokes(const char *path);
  * (port_scenario_frame, port_mem.h). The program ends after the last one. Frames must rise;
  * returns -1 when they don't or there are too many. */
 int port_scenario_ram_at(unsigned int frame, const char *path);
+/* The frames the game has run since the scenario started. A mode that hangs while it loads has none. */
+unsigned int port_scenario_frames(void);
 /* The field's overlay is in memory: put the fixture's movie in its table. */
 void port_scenario_field_landed(void);
 /* The movie player has a picture decoded: log a hash of the start of its data, and where the sound is

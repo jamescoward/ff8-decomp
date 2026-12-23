@@ -140,7 +140,7 @@ def run(args, number):
         print("battle %d: %s" % (number, ending(text)), flush=True)
         return number, None
     if status == 0 and "\nframes: stopping" in text:
-        return number, None
+        return number, "it never drew a frame" if "\nscenario: 0 frames" in text else None
     if fatal:
         return number, fatal.group(1)
     if status < 0:

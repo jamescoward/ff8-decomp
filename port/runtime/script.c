@@ -175,6 +175,9 @@ void port_script_vsync(void) {
     }
     if (last_vblank && vblanks >= last_vblank) {
         port_log("frames: stopping at vblank %u\n", vblanks);
+        if (port_scenario.kind != PORT_SCENARIO_NONE) {
+            port_log("scenario: %u frames of the game\n", port_scenario_frames());
+        }
         plat_exit(0);
     }
     script_pad();
