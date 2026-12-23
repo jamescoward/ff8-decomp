@@ -56,6 +56,7 @@ static s32 *func_801A16FC(s32 arg0);
 D_801CCF78_Struct_UnkD0 *func_801A1768(s32 arg0);
 void func_801A299C(void);
 void func_801A2A48(void);
+void func_801A2CE8(void);
 void func_801A45AC(s16 *arg0);
 s32 func_801ABE88(s32 arg0);
 void func_801A795C(s32 arg0, s32 arg1);
@@ -906,7 +907,21 @@ void func_801A4368(void) {
     func_801A45AC(NULL);
 }
 
-INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A43B0);
+void func_801A43B0(void) {
+    s16 *dest;
+
+    D_801CCF5C->unk4C = D_801CCF78->unkB8[1].ptr;
+    D_801CCF5C->unk48 = 0;
+    D_801CCF5C->unk44 = NULL;
+    D_801CCF5C->unk40 = 0;
+    func_801A2CE8();
+    dest = D_801CCF5C->unk20;
+    dest[0] = D_801CCF78->unk94.vx;
+    dest[1] = D_801CCF78->unk94.vy;
+    dest[2] = D_801CCF78->unk94.vz;
+    dest[3] = D_801CCF78->unkB8[2].half[1];
+    func_801A45AC(dest);
+}
 
 INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A4438);
 
@@ -1102,7 +1117,7 @@ void func_801A6490(void) {
     unk44 = D_801CCF5C->unk44;
     unk44->unk0 = 0;
     D_801CCF7C = NULL;
-    D_801CCF60->unk3E = D_801CCF5C->unk24;
+    D_801CCF60->unk3E = D_801CCF5C->unk20[2];
     unk44->unk30 = 0;
     unk44->unk8 = 0;
 }

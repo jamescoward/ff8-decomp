@@ -256,9 +256,9 @@ typedef union {
 typedef struct {
     /** 0x00 */ u8 pad0[0x10];
     /** 0x10 */ s32 unk10;
-    /** 0x14 */ u8 pad14[0x10];
-    /** 0x24 */ s16 unk24;
-    /** 0x26 */ u8 pad26[0x12];
+    /** 0x14 */ u8 pad14[0xC];
+    /** 0x20 */ s16 unk20[4];
+    /** 0x28 */ u8 pad28[0x10];
     /** 0x38 */ s32 unk38;
     /** 0x3C */ s32 unk3C;
     /** 0x40 */ s32 unk40;
