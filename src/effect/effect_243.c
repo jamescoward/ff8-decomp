@@ -22,6 +22,7 @@
 #define FUNC_801A18F0_COUNT 12
 #define FUNC_801A7E40_FLAG_8000 0x8000
 #define FUNC_801A7E40_MASK_7FFF 0x7FFF
+#define FUNC_801ABA64_COUNT 128
 
 static void func_801A008C(EffectAnimSet *arg0);
 static void func_801A00DC(void);
@@ -1791,7 +1792,24 @@ INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801AB9D0);
 void func_801ABA5C(void) {
 }
 
-INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801ABA64);
+void func_801ABA64(s32 arg0, s32 *arg1, s32 *arg2) {
+    s16 *operands = D_801CCF7C;
+    s32 *copy = D_801CDEC8;
+    s32 i;
+
+    arg1 += operands[1] * FUNC_801ABA64_COUNT;
+    arg2 += operands[2] * FUNC_801ABA64_COUNT;
+    copy += operands[1] * FUNC_801ABA64_COUNT;
+    // The match needs all three pointers walked; indexing them changes the registers.
+    for (i = 0; i < FUNC_801ABA64_COUNT; i++) {
+        s32 value = *arg2++;
+
+        *copy = value;
+        *arg1++ = value;
+        copy++;
+    }
+    D_801CCF7C += 3;
+}
 
 INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801ABAD0);
 

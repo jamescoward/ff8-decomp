@@ -268,6 +268,7 @@ extern MATRIX D_801CDAC8[D_801CDAC8_COUNT];
 extern RECT D_801CDBC8[D_801CDBC8_COUNT];
 extern u8 D_801CDE44;
 extern u8 D_801CDE45;
+extern s32 D_801CDEC8[];
 
 void func_801A10EC(s32 arg0);
 void func_801A1188(s32 arg0);
