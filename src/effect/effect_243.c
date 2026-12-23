@@ -39,6 +39,7 @@
 #define FUNC_801A7E40_FLAG_8000 0x8000
 #define FUNC_801A7E40_MASK_7FFF 0x7FFF
 #define FUNC_801A8988_MASK_3FFF 0x3FFF
+#define FUNC_801A9AA8_VALUE_61 0x61
 #define FUNC_801A9BA4_OUTER_COUNT 2
 #define FUNC_801A9BA4_INNER_COUNT 3
 #define FUNC_801AA714_COUNT 4
@@ -3199,7 +3200,38 @@ void func_801A99B0(void) {
     D_801AE2F0[value]();
 }
 
-INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A9AA8);
+void func_801A9AA8(void) {
+    s32 value = D_801CCF7C[2]; // the match needs this local reused for the script values and the table index
+    D_801CCF78_Struct *entry = func_801A11DC(value);
+    s32 *src;
+    s32 *dst;
+    s32 bit;
+    s32 i;
+
+    // The match needs the difference stored before the test; comparing directly loads the constant instead.
+    value = D_801CCF60->unk4A - FUNC_801A9AA8_VALUE_61;
+    if (value == 0) {
+        src = &entry->unk50[0].word;
+        dst = &D_801CCF78->unk50[0].word;
+    } else {
+        src = entry->unk68.words;
+        dst = D_801CCF78->unk68.words;
+    }
+    bit = 1;
+    value = D_801CCF7C[1];
+    for (i = 0; i < D_801CCF78_STRUCT_UNK50_COUNT; i++) {
+        if (value & bit) {
+            *dst = *src;
+        }
+        bit <<= 1;
+        dst++;
+        src++;
+    }
+    func_801A3410();
+    value = D_801CCF78->unk18.bytes[0];
+    D_801AE2F0[value]();
+    D_801CCF7C += 3;
+}
 
 void func_801A9BA4(void) {
     s32 value = D_801CCF7C[2]; // the match needs this local reused for both script values and the table index
