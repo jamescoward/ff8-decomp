@@ -44,6 +44,13 @@
 #define FUNC_801A79D8_COUNT 3
 #define FUNC_801A7E40_FLAG_8000 0x8000
 #define FUNC_801A7E40_MASK_7FFF 0x7FFF
+#define FUNC_801A7EE4_FLAG_20 0x20
+#define FUNC_801A7EE4_FLAG_80 0x80
+#define FUNC_801A7EE4_MASK_1F 0x1F
+#define FUNC_801A7EE4_MASK_7F 0x7F
+#define FUNC_801A7EE4_MASK_7FFF 0x7FFF
+#define FUNC_801A7EE4_VALUE_363 363
+#define FUNC_801A7EE4_VALUE_FF 0xFF
 #define FUNC_801A8988_MASK_3FFF 0x3FFF
 #define FUNC_801A9AA8_VALUE_61 0x61
 #define FUNC_801A9BA4_OUTER_COUNT 2
@@ -203,6 +210,7 @@ void func_801A2F20(SVECTOR *arg0, SVECTOR *arg1, s32 arg2, s32 arg3);
 void func_801A45AC(s16 *arg0);
 void func_801A510C(u32 arg0);
 void func_801A5744(void);
+static void func_801A80AC(s32 arg0);
 static s32 func_801ABDFC(void);
 static s32 func_801ABE88(s32 arg0);
 void func_801A795C(s32 arg0, s32 arg1);
@@ -3213,9 +3221,78 @@ void func_801A7EA8(void) {
     D_800F02C0.unk4 = val98;
 }
 
-INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A7EE4);
+void func_801A7EE4(void) {
+    // The match needs one local for the opcode word, the index and the offsets into the table.
+    u32 word;
+    // The match needs one local for the file number and the script word read again at the end.
+    s32 file;
+    s32 entry;
+    // The match needs the table offset in a local for both its first and its last use.
+    s32 offset;
+    u8 *dst;
+    u8 *base;
 
-void func_801A80AC(void) {
+    if (D_801CDE44 != 0) {
+        D_801CCF60->unk3E = D_801CCF78->unkC8;
+        return;
+    }
+    word = D_801CCF60->unk4A;
+    D_801CDE44 = 0xFF;
+    if (word & D_801CCF60_STRUCT_UNK4A_FLAG_8000) {
+        word &= FUNC_801A7EE4_MASK_7FFF;
+        file = word >> 9;
+        dst = D_801CCF64->unkB8;
+        if (file & FUNC_801A7EE4_FLAG_20) {
+            file &= FUNC_801A7EE4_MASK_1F;
+            file += FUNC_801A7EE4_VALUE_363;
+            // The match needs this goto; an else around the three lines at the end of the branches
+            // makes gcc keep D_801CCF64 in a register.
+            goto load;
+        }
+    } else {
+        file = word >> 9;
+        entry = (u16)D_801CCF7C[1]; // the high byte must not be sign-extended
+        word = entry & 0xFF;
+        entry >>= 8;
+        if (word == FUNC_801A7EE4_VALUE_FF) {
+            dst = D_801CCF64->unkB8;
+        } else if (word & FUNC_801A7EE4_FLAG_80) {
+            dst = (u8 *)D_801CC9F8[word & FUNC_801A7EE4_MASK_7F];
+            entry <<= 12; // the match needs this as its own step
+            dst += entry;
+        } else {
+            dst = (u8 *)D_801CC9F8[word];
+            if ((entry & 0xFF) != FUNC_801A7EE4_VALUE_FF) {
+                // The match needs each step of the lookup on its own.
+                base = (u8 *)&D_801AE1D4;
+                offset = D_801AE1D4.unk1C;
+                base += offset;
+                word *= sizeof(s32);
+                word = *(s32 *)(base + word);
+                base += word;
+                word = entry * sizeof(s32);
+                base += word;
+                offset = *(s32 *)base;
+                dst += offset;
+            }
+        }
+    }
+    file += D_801CCF64->unkA2;
+    D_801CC9F8[file] = (D_801CC9F8_Struct *)dst;
+    file += D_801CCF64->unkA0;
+load:
+    D_801CCF64->unkB4 = (u16 *)dst;
+    file &= 0xFFFF; // the match needs this as its own step
+    func_8009B5C4(file, dst, 0, func_801A80AC);
+    file = (s16)D_801CCF60->unk4A; // the sign bit is the flag tested above
+    if (file > 0) {
+        D_801CCF7C += 2;
+    } else {
+        D_801CCF7C++;
+    }
+}
+
+static void func_801A80AC(s32 arg0) {
     D_801CDE44 = 0;
 }
 

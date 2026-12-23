@@ -519,6 +519,7 @@ typedef struct D_801CCF60_Struct {
 #define D_801CDD08_COUNT 2
 #define D_801CDE48_COUNT 16
 
+extern D_801CC9F8_Struct D_801AE1D4;
 extern s32 D_801AE294[D_801AE294_COUNT];
 extern D_801AE2C0_Struct D_801AE2C0;
 extern void (*D_801AE2F0[D_801AE2F0_COUNT])(void);
