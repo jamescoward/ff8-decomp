@@ -50,12 +50,15 @@ typedef struct {
     /** 0x00 */ func_801A31B4_arg0 *unk0;
     /** 0x04 */ SVECTOR *unk4;
     /** 0x08 */ u8 pad8[0x8];
-    /** 0x10 */ s16 unk10;
+    /** 0x10 */ u16 unk10;
     /** 0x12 */ u8 pad12[0x2];
     /** 0x14 */ RECT unk14;
     /** 0x1C */ RECT unk1C;
     /** 0x24 */ u8 *unk24;
-    /** 0x28 */ u8 pad28[0x34];
+    /** 0x28 */ u8 pad28[0x8];
+    /** 0x30 */ s32 unk30;
+    /** 0x34 */ s32 unk34;
+    /** 0x38 */ u8 pad38[0x24];
 } func_801A3D4C_arg0;
 
 typedef struct func_801A3E40_arg0 {
@@ -137,9 +140,9 @@ extern D_801AECB0_Struct *D_801D76F8;
 void func_801A30CC(s16 arg0, s16 arg1, MATRIX *arg2);
 void func_801A3130(s32 arg0, s32 arg1, SVECTOR *arg2);
 void func_801A31B4(func_801A31B4_arg0 *arg0);
-void *func_801A347C(func_801A3D4C_arg0 *arg0, s32 *arg1, s32 arg2, void *arg3);
-void *func_801A38D4(func_801A3D4C_arg0 *arg0, s32 *arg1, s32 arg2, void *arg3);
-void *func_801A3D4C(func_801A3D4C_arg0 *arg0, s32 *arg1, s32 arg2, void *arg3);
+void *func_801A347C(func_801A3D4C_arg0 *arg0, u32 *arg1, s32 arg2, void *arg3);
+void *func_801A38D4(func_801A3D4C_arg0 *arg0, u32 *arg1, s32 arg2, void *arg3);
+void *func_801A3D4C(func_801A3D4C_arg0 *arg0, u32 *arg1, s32 arg2, void *arg3);
 void func_801A3238(s32 *arg0, s32 arg1);
 func_801A3E40_arg0 *func_801A3DC8(s16 arg0, SVECTOR *arg1);
 void func_801A3E40(func_801A3E40_arg0 *arg0, func_801A3E40_arg0 *arg1, DVECTOR *arg2, DVECTOR *arg3);
@@ -149,6 +152,92 @@ s32 func_801A46D0(func_801A46D0_arg0 *arg0);
 s32 func_801A32DC(func_801A32DC_arg0 *arg0);
 s32 func_801A3380(func_801A3380_arg0 *arg0);
 s32 func_801A4B48(func_801A4B48_arg0 *arg0);
+
+#define FUNC_801A347C_SCREEN_HEIGHT 216
+
+#define FUNC_801A347C_SCREEN_WIDTH 320
+
+#define FUNC_801A347C_GTE_FLAG_40000 0x40000
+
+#define FUNC_801A347C_GTE_FLAG_20000 0x20000
+
+#define FUNC_801A347C_FLAG_80 0x80
+
+#define FUNC_801A347C_FLAG_40 0x40
+
+#define FUNC_801A347C_FLAG_20 0x20
+
+#define FUNC_801A347C_FLAG_10 0x10
+
+#define FUNC_801A347C_FLAG_8 0x8
+
+#define FUNC_801A347C_FLAG_4 0x4
+
+#define FUNC_801A347C_FLAG_2 0x2
+
+#define FUNC_801A347C_FLAG_1 0x1
+
+typedef struct {
+    /** 0x00 */ u32 unk0;
+    /** 0x04 */ u16 unk4;
+    /** 0x06 */ u16 unk6;
+    /** 0x08 */ u16 unk8;
+    /** 0x0A */ u16 unkA;
+    /** 0x0C */ u32 unkC;
+    /** 0x10 */ u32 unk10;
+    /** 0x14 */ u32 unk14;
+} func_801A347C_rec;
+
+typedef struct {
+    /** 0x00 */ u32 tag;
+    /** 0x04 */ u32 unk4;
+    /** 0x08 */ u16 unk8;
+    /** 0x0A */ u16 unkA;
+    /** 0x0C */ u32 unkC;
+    /** 0x10 */ u16 unk10;
+    /** 0x12 */ u16 unk12;
+    /** 0x14 */ u32 unk14;
+    /** 0x18 */ u16 unk18;
+    /** 0x1A */ u16 unk1A;
+    /** 0x1C */ u32 unk1C;
+    /** 0x20 */ u16 unk20;
+    /** 0x22 */ u16 unk22;
+    /** 0x24 */ u32 unk24;
+} func_801A347C_packet;
+
+typedef struct {
+    /** 0x00 */ u32 unk0;
+    /** 0x04 */ u16 unk4;
+    /** 0x06 */ u16 unk6;
+    /** 0x08 */ u16 unk8;
+    /** 0x0A */ u16 unkA;
+    /** 0x0C */ u32 unkC;
+    /** 0x10 */ u32 unk10;
+    /** 0x14 */ u32 unk14;
+    /** 0x18 */ u32 unk18;
+    /** 0x1C */ u32 unk1C;
+    /** 0x20 */ u32 unk20;
+} func_801A38D4_rec;
+
+typedef struct {
+    /** 0x00 */ u32 tag;
+    /** 0x04 */ u32 unk4;
+    /** 0x08 */ u16 unk8;
+    /** 0x0A */ u16 unkA;
+    /** 0x0C */ u32 unkC;
+    /** 0x10 */ u32 unk10;
+    /** 0x14 */ u16 unk14;
+    /** 0x16 */ u16 unk16;
+    /** 0x18 */ u32 unk18;
+    /** 0x1C */ u32 unk1C;
+    /** 0x20 */ u16 unk20;
+    /** 0x22 */ u16 unk22;
+    /** 0x24 */ u32 unk24;
+    /** 0x28 */ u32 unk28;
+    /** 0x2C */ u16 unk2C;
+    /** 0x2E */ u16 unk2E;
+    /** 0x30 */ u32 unk30;
+} func_801A38D4_packet;
 
 void func_801A2FF8(SVECTOR *arg0, SVECTOR *arg1) {
     MATRIX m;
@@ -261,11 +350,214 @@ s32 func_801A3380(func_801A3380_arg0 *arg0) {
     return arg0->unk18.pad >= 10 ? 2 : 0;
 }
 
-INCLUDE_ASM("asm/ovl/effect_138/nonmatchings/effect_138_2FF8", func_801A347C);
+void *func_801A347C(func_801A3D4C_arg0 *arg0, u32 *arg1, s32 arg2, void *arg3) {
+    func_801A347C_rec *rec;
+    func_801A347C_packet *p;
+    func_801A347C_packet *poly;
+    DR_TWIN *window;
+    u32 *ot;
+    s32 count;
+    s32 i;
+    s32 clip;
+    u32 uv;
+    s32 u0;
+    s32 u1;
+    s32 u2;
+    s32 u3;
+    s32 *verts;
+    s32 *data;
 
-INCLUDE_ASM("asm/ovl/effect_138/nonmatchings/effect_138_2FF8", func_801A38D4);
+    data = (s32 *)arg0->unk24;
+    count = *data;
+    verts = (s32 *)arg0->unk4;
+    arg0->unk24 = (u8 *)(data + 1);
+    rec = (func_801A347C_rec *)(data + 1);
+    p = arg3;
+    for (i = 0; i < count; i++, rec++) {
+        gte_ldv3(&verts[rec->unk4], &verts[rec->unk6], &verts[rec->unk8]);
+        gte_rtpt();
+        setlen(p, 9);
+        p->unk4 = rec->unk0;
+        p->unkC = rec->unkC;
+        p->unk14 = rec->unk10;
+        uv = rec->unk14;
+        p->unk1C = uv;
+        p->unk24 = uv >> 16;
+        gte_stflg(&arg0->unk34);
+        if (!(arg0->unk34 & (FUNC_801A347C_GTE_FLAG_20000 | FUNC_801A347C_GTE_FLAG_40000))) {
+            clip = 0;
+            gte_stsxy3(&p->unk8, &p->unk10, &p->unk18);
+            gte_ldv0(&verts[rec->unkA]);
+            gte_rtps();
+            if (p->unk8 > FUNC_801A347C_SCREEN_WIDTH) {
+                clip = FUNC_801A347C_FLAG_1;
+            }
+            if (p->unk10 > FUNC_801A347C_SCREEN_WIDTH) {
+                clip |= FUNC_801A347C_FLAG_2;
+            }
+            if (p->unk18 > FUNC_801A347C_SCREEN_WIDTH) {
+                clip |= FUNC_801A347C_FLAG_4;
+            }
+            if (p->unkA > FUNC_801A347C_SCREEN_HEIGHT) {
+                clip |= FUNC_801A347C_FLAG_10;
+            }
+            if (p->unk12 > FUNC_801A347C_SCREEN_HEIGHT) {
+                clip |= FUNC_801A347C_FLAG_20;
+            }
+            if (p->unk1A > FUNC_801A347C_SCREEN_HEIGHT) {
+                clip |= FUNC_801A347C_FLAG_40;
+            }
+            gte_stsxy(&p->unk20);
+            gte_avsz4();
+            if (p->unk20 > FUNC_801A347C_SCREEN_WIDTH) {
+                clip |= FUNC_801A347C_FLAG_8;
+            }
+            if (p->unk22 > FUNC_801A347C_SCREEN_HEIGHT) {
+                clip |= FUNC_801A347C_FLAG_80;
+            }
+            if ((clip & (FUNC_801A347C_FLAG_1 | FUNC_801A347C_FLAG_2 | FUNC_801A347C_FLAG_4 | FUNC_801A347C_FLAG_8)) != (FUNC_801A347C_FLAG_1 | FUNC_801A347C_FLAG_2 | FUNC_801A347C_FLAG_4 | FUNC_801A347C_FLAG_8) &&
+                (clip & (FUNC_801A347C_FLAG_10 | FUNC_801A347C_FLAG_20 | FUNC_801A347C_FLAG_40 | FUNC_801A347C_FLAG_80)) != (FUNC_801A347C_FLAG_10 | FUNC_801A347C_FLAG_20 | FUNC_801A347C_FLAG_40 | FUNC_801A347C_FLAG_80)) {
+                gte_stotz(&arg0->unk30);
+                u0 = *(u8 *)&p->unkC + arg0->unk10;
+                u1 = *(u8 *)&p->unk14 + arg0->unk10;
+                u2 = *(u8 *)&p->unk1C + arg0->unk10;
+                u3 = *(u8 *)&p->unk24 + arg0->unk10;
+                if ((u0 | u1 | u2 | u3) >= 256) {
+                    *(u8 *)&p->unkC = u0 - arg0->unk1C.w;
+                    *(u8 *)&p->unk14 = u1 - arg0->unk1C.w;
+                    *(u8 *)&p->unk1C = u2 - arg0->unk1C.w;
+                    *(u8 *)&p->unk24 = u3 - arg0->unk1C.w;
+                } else {
+                    *(u8 *)&p->unkC = u0;
+                    *(u8 *)&p->unk14 = u1;
+                    *(u8 *)&p->unk1C = u2;
+                    *(u8 *)&p->unk24 = u3;
+                }
+                poly = p;
+                p++;
+                window = (DR_TWIN *)p;
+                p = (func_801A347C_packet *)(window + 1);
+                ot = &arg1[arg0->unk30 >> arg2];
+                setTexWindow(window, &arg0->unk14);
+                addPrim(ot, window);
+                addPrim(ot, poly);
+                window = (DR_TWIN *)p;
+                p = (func_801A347C_packet *)(window + 1);
+                setTexWindow(window, &arg0->unk1C);
+                addPrim(ot, window);
+            }
+        }
+    }
+    arg0->unk24 = (u8 *)rec;
+    return p;
+}
 
-void *func_801A3D4C(func_801A3D4C_arg0 *arg0, s32 *arg1, s32 arg2, void *arg3) {
+void *func_801A38D4(func_801A3D4C_arg0 *arg0, u32 *arg1, s32 arg2, void *arg3) {
+    func_801A38D4_rec *rec;
+    func_801A38D4_packet *p;
+    func_801A38D4_packet *poly;
+    DR_TWIN *window;
+    u32 *ot;
+    s32 count;
+    s32 i;
+    s32 clip;
+    u32 uv;
+    s32 u0;
+    s32 u1;
+    s32 u2;
+    s32 u3;
+    s32 *verts;
+    s32 *data;
+
+    data = (s32 *)arg0->unk24;
+    count = *data;
+    verts = (s32 *)arg0->unk4;
+    arg0->unk24 = (u8 *)(data + 1);
+    rec = (func_801A38D4_rec *)(data + 1);
+    p = arg3;
+    for (i = 0; i < count; i++, rec++) {
+        gte_ldv3(&verts[rec->unk4], &verts[rec->unk6], &verts[rec->unk8]);
+        gte_rtpt();
+        setlen(p, 12);
+        p->unk4 = rec->unk0;
+        p->unkC = rec->unkC;
+        p->unk18 = rec->unk10;
+        uv = rec->unk14;
+        p->unk24 = uv;
+        p->unk30 = uv >> 16;
+        gte_stflg(&arg0->unk34);
+        if (!(arg0->unk34 & (FUNC_801A347C_GTE_FLAG_20000 | FUNC_801A347C_GTE_FLAG_40000))) {
+            clip = 0;
+            gte_stsxy3(&p->unk8, &p->unk14, &p->unk20);
+            gte_ldv0(&verts[rec->unkA]);
+            gte_rtps();
+            if (p->unk8 > FUNC_801A347C_SCREEN_WIDTH) {
+                clip = FUNC_801A347C_FLAG_1;
+            }
+            if (p->unk14 > FUNC_801A347C_SCREEN_WIDTH) {
+                clip |= FUNC_801A347C_FLAG_2;
+            }
+            if (p->unk20 > FUNC_801A347C_SCREEN_WIDTH) {
+                clip |= FUNC_801A347C_FLAG_4;
+            }
+            if (p->unkA > FUNC_801A347C_SCREEN_HEIGHT) {
+                clip |= FUNC_801A347C_FLAG_10;
+            }
+            if (p->unk16 > FUNC_801A347C_SCREEN_HEIGHT) {
+                clip |= FUNC_801A347C_FLAG_20;
+            }
+            if (p->unk22 > FUNC_801A347C_SCREEN_HEIGHT) {
+                clip |= FUNC_801A347C_FLAG_40;
+            }
+            gte_stsxy(&p->unk2C);
+            gte_avsz4();
+            if (p->unk2C > FUNC_801A347C_SCREEN_WIDTH) {
+                clip |= FUNC_801A347C_FLAG_8;
+            }
+            if (p->unk2E > FUNC_801A347C_SCREEN_HEIGHT) {
+                clip |= FUNC_801A347C_FLAG_80;
+            }
+            if ((clip & (FUNC_801A347C_FLAG_1 | FUNC_801A347C_FLAG_2 | FUNC_801A347C_FLAG_4 | FUNC_801A347C_FLAG_8)) != (FUNC_801A347C_FLAG_1 | FUNC_801A347C_FLAG_2 | FUNC_801A347C_FLAG_4 | FUNC_801A347C_FLAG_8) &&
+                (clip & (FUNC_801A347C_FLAG_10 | FUNC_801A347C_FLAG_20 | FUNC_801A347C_FLAG_40 | FUNC_801A347C_FLAG_80)) != (FUNC_801A347C_FLAG_10 | FUNC_801A347C_FLAG_20 | FUNC_801A347C_FLAG_40 | FUNC_801A347C_FLAG_80)) {
+                gte_stotz(&arg0->unk30);
+                p->unk10 = rec->unk18;
+                p->unk1C = rec->unk1C;
+                p->unk28 = rec->unk20;
+                u0 = *(u8 *)&p->unkC + arg0->unk10;
+                u1 = *(u8 *)&p->unk18 + arg0->unk10;
+                u2 = *(u8 *)&p->unk24 + arg0->unk10;
+                u3 = *(u8 *)&p->unk30 + arg0->unk10;
+                if ((u0 | u1 | u2 | u3) >= 256) {
+                    *(u8 *)&p->unkC = u0 - arg0->unk1C.w;
+                    *(u8 *)&p->unk18 = u1 - arg0->unk1C.w;
+                    *(u8 *)&p->unk24 = u2 - arg0->unk1C.w;
+                    *(u8 *)&p->unk30 = u3 - arg0->unk1C.w;
+                } else {
+                    *(u8 *)&p->unkC = u0;
+                    *(u8 *)&p->unk18 = u1;
+                    *(u8 *)&p->unk24 = u2;
+                    *(u8 *)&p->unk30 = u3;
+                }
+                poly = p;
+                p++;
+                window = (DR_TWIN *)p;
+                p = (func_801A38D4_packet *)(window + 1);
+                ot = &arg1[arg0->unk30 >> arg2];
+                setTexWindow(window, &arg0->unk14);
+                addPrim(ot, window);
+                addPrim(ot, poly);
+                window = (DR_TWIN *)p;
+                p = (func_801A38D4_packet *)(window + 1);
+                setTexWindow(window, &arg0->unk1C);
+                addPrim(ot, window);
+            }
+        }
+    }
+    arg0->unk24 = (u8 *)rec;
+    return p;
+}
+
+void *func_801A3D4C(func_801A3D4C_arg0 *arg0, u32 *arg1, s32 arg2, void *arg3) {
     arg0->unk24 = (u8 *)arg0->unk0 + arg0->unk0->unk0 + 0xC;
     arg3 = func_801A347C(arg0, arg1, arg2, arg3);
     arg0->unk24 += 0xC;
