@@ -1677,7 +1677,7 @@ void func_800DF794(void) {
  * @param a0 Second animation parameter.
  * @param a1 First animation parameter.
  */
-void *func_800DF7C8(P_TAG *a0, void *a1) {
+void *func_800DF7C8(s32 a0, void *a1) {
     storeGpuPacket(a1);
     addPrimitive(a0);
     return getDisplayListHead();

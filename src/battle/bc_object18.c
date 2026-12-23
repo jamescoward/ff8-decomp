@@ -272,7 +272,7 @@ typedef struct func_800D6294_entry {
     /** 0x00 */ s32 unk00;
     /** 0x04 */ u8 unk04[4];
     /** 0x08 */ s32 unk08;
-    /** 0x0C */ TSPRT *(*unk0C)(u32 *, TSPRT *, struct func_800D6294_entry *);
+    /** 0x0C */ s32 (*unk0C)(s32, s32, struct func_800D6294_entry *);
     /** 0x10 */ s8 unk10;
     /** 0x11 */ s8 unk11;
     /** 0x12 */ u8 unk12;
@@ -2247,7 +2247,7 @@ TSPRT *func_800D60F4(u32 *arg0, TSPRT *arg1) {
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object18", func_800D60F4);
 #endif
 
-TSPRT *func_800D6294(u32 *arg0, TSPRT *arg1) {
+s32 func_800D6294(s32 arg0, s32 arg1) {
     func_800D6294_scratch *spad;
     func_800D6294_entry *entry;
     s32 i;
