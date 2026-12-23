@@ -33,8 +33,9 @@ SLOTS = {
     0x801EF800: 3,                                  # menumain
     0x801E8000: 4,                                  # movie
     0x801E5800: 5,                                  # menu screens loaded beside one at 0x801E2800
+    0x8013E000: 6,                                  # battle stages
 }
-SLOT_COUNT = 6
+SLOT_COUNT = 7
 
 
 def short(name):
