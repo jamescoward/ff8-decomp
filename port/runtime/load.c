@@ -400,8 +400,20 @@ extern unsigned char D_800EF2D0[FIGHTERS][0x9C];
 #define FIGHTER_POS(i) ((int16_t *)(D_800EF2D0[i] + 0x1C))
 static int16_t pos_before[FIGHTERS][3], moved[FIGHTERS][3];
 
+/* Where the scratchpad's next free byte is (func_800B3698 and func_800B36B8 take and give back room). An effect
+ * that is cut in between keeps its share, and after a few the battle runs into its own flags at 0x1F800390. */
+extern unsigned char *D_800EEED8;
+static unsigned char *scratch_before;
+
+/* How much each of the stage's four tints (BattleTint in include/battle.h) counts. */
+#define TINTS 4
+extern unsigned char D_800EF738[TINTS][0x2C];
+#define TINT_LEVEL(i) (*(uint16_t *)(D_800EF738[i] + 2))
+static uint16_t tint_before[TINTS];
+
 static void enter_effect(void) {
     int i, c;
+    scratch_before = D_800EEED8;
     for (i = 0; i < FIGHTERS; i++) {
         for (c = 0; c < 3; c++) {
             pos_before[i][c] = FIGHTER_POS(i)[c];
@@ -423,6 +435,10 @@ static void leave_effect(void) {
 static void cut_effect(void) {
     int i, c;
     leave_effect();
+    D_800EEED8 = scratch_before;
+    for (i = 0; i < TINTS; i++) {
+        TINT_LEVEL(i) = tint_before[i];
+    }
     for (i = 0; i < FIGHTERS; i++) {
         for (c = 0; c < 3; c++) {
             FIGHTER_POS(i)[c] = (int16_t)(FIGHTER_POS(i)[c] - moved[i][c]);
@@ -477,11 +493,15 @@ int port_effect_hits(const void *action, void (*hit)(void *)) {
 
 void *port_effect_start(void *(*entry)(void *), void *effect, unsigned char *over) {
     void *tasks = NULL;
+    int i;
     const PsxOverlay *o;
     for (o = psx_overlays; o->vram != 0x801A0000; o++) {
     }
     effect_over = over;
     port_zero(moved, sizeof moved);
+    for (i = 0; i < TINTS; i++) {
+        tint_before[i] = TINT_LEVEL(i);
+    }
     enter_effect();
     if (psx_ovl_resident[o->slot] == 0) {
         port_log("effect: one the port doesn't have, left out\n");
