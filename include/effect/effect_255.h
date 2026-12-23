@@ -13,19 +13,44 @@ typedef struct {
     /** 0x07 */ u8 pad7;
 } D_801D4080_Struct_UnkD0;
 
+#define D_801D4064_STRUCT_UNK44_WORDS_COUNT 4
+
+typedef union {
+    s32 words[D_801D4064_STRUCT_UNK44_WORDS_COUNT];
+    u8 bytes[D_801D4064_STRUCT_UNK44_WORDS_COUNT * sizeof(s32)];
+} D_801D4064_Struct_Unk44_Words;
+
+#define D_801D4064_STRUCT_UNK44_HALVES_COUNT 4
+
+typedef union {
+    s16 halves[D_801D4064_STRUCT_UNK44_HALVES_COUNT];
+    u8 bytes[D_801D4064_STRUCT_UNK44_HALVES_COUNT * sizeof(s16)];
+} D_801D4064_Struct_Unk44_Halves;
+
+typedef union {
+    /** 0x00 */ D_801D4064_Struct_Unk44_Words unk0;
+    struct {
+        /** 0x00 */ u8 pad0[0x4];
+        /** 0x04 */ D_801D4064_Struct_Unk44_Words unk4;
+    } words;
+    struct {
+        /** 0x00 */ u8 pad0[0x12];
+        /** 0x12 */ s16 unk12[3];
+    } halves;
+    struct {
+        /** 0x00 */ u8 pad0[0x10];
+        /** 0x10 */ D_801D4064_Struct_Unk44_Halves unk10;
+        /** 0x18 */ D_801D4064_Struct_Unk44_Halves unk18;
+    } halfArrays;
+} D_801D4064_Struct_Unk44_Unk10;
+
 typedef struct {
     /** 0x00 */ s16 unk0;
     /** 0x02 */ s16 unk2;
     /** 0x04 */ s16 *unk4;
     /** 0x08 */ D_801D4080_Struct_UnkD0 *unk8;
     /** 0x0C */ D_801D4080_Struct_UnkD0 *unkC;
-    /** 0x10 */ u8 pad10[0x4];
-    /** 0x14 */ s32 unk14;
-    /** 0x18 */ s32 unk18;
-    /** 0x1C */ s32 unk1C;
-    /** 0x20 */ u8 pad20[0x2];
-    /** 0x22 */ s16 unk22[3];
-    /** 0x28 */ u8 pad28[0x8];
+    /** 0x10 */ D_801D4064_Struct_Unk44_Unk10 unk10;
     /** 0x30 */ s32 *unk30;
     /** 0x34 */ s16 unk34;
     /** 0x36 */ u8 pad36[1];
@@ -46,6 +71,8 @@ typedef struct {
     /** 0x4C */ s32 *unk4C;
 } D_801D4064_Struct_Unk44;
 
+#define D_801D4068_STRUCT_UNK4A_FLAG_100 0x100
+#define D_801D4068_STRUCT_UNK4A_FLAG_200 0x200
 #define D_801D4068_STRUCT_UNK4A_FLAG_1000 0x1000
 #define D_801D4068_STRUCT_UNK4A_FLAG_4000 0x4000
 #define D_801D4068_STRUCT_UNK4A_FLAG_8000 0x8000
@@ -68,6 +95,8 @@ typedef struct {
     /** 0x00 */ u8 pad0[0x8];
     /** 0x08 */ s32 unk8;
     /** 0x0C */ s32 unkC;
+    /** 0x10 */ u8 pad10[0x4];
+    /** 0x14 */ s32 unk14;
 } D_801D3B00_Struct;
 
 typedef union {
@@ -229,6 +258,7 @@ typedef struct {
 #define D_801D4080_STRUCT_UNK92_MASK_FF9F 0xFF9F
 #define D_801D4080_STRUCT_UNKCA_FLAG_8000 0x8000
 #define D_801D4080_STRUCT_UNKCC_FLAG_2000000 0x2000000
+#define D_801D4080_STRUCT_UNKCC_FLAG_20000000 0x20000000
 #define D_801D4080_STRUCT_UNKCC_MASK_FF000000 0xFF000000
 #define D_801D4080_STRUCT_UNKDE_MASK_3 0x3
 
@@ -372,6 +402,7 @@ typedef union {
         /** 0x12 */ s16 unk12;
         /** 0x14 */ u8 pad14[0xC];
     } parts;
+    /** 0x00 */ s32 words[5];
 } D_801D4210_Struct;
 
 #define D_801AFD34_COUNT 8
