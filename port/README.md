@@ -339,8 +339,8 @@ python3 port/tools/movie_check.py --disc "rom/<disc 1>.cue" --3ds --jobs 3 0 24 
 ```
 
 It decodes the sound from the disc's sectors and looks for each second of it in the program's recording,
-and the program logs which picture it decodes at which sample. On the host every movie plays to its end,
-with the sound where the disc has it and the pictures within 1.1 frames of theirs. The game itself keeps
+and the program logs which picture it decodes at which sample. On the host and in Azahar every movie plays
+to its end, with the sound where the disc has it and the pictures within 1.2 frames of theirs. The game keeps
 them that close: it shows a frame for three blanks, or drops one, when the picture falls behind.
 
 ### Comparing its frames with the host's
