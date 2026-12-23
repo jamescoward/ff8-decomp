@@ -976,6 +976,16 @@
   "status": "matched",
   "updated": "2026-12-23"
  },
+ "asm/ovl/effect_243/nonmatchings/effect_243/func_801A5B64": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Takes the next record, in rotation, from the block that func_801A5AB8 allocates (the block's counter modulo its record count) and fills it in: a script pointer from a byte offset in the current script, the current entry's position shifted left by 8, four cleared words, and several values copied from a source entry. The source is the current entry, or, when bit 0x1000 of the script word is set, the entry that func_801A11DC returns for the next script halfword; if that is the first entry in the list, nothing is set up. In every case the script pointer moves past the command."
+  ],
+  "status": "matched",
+  "updated": "2026-12-23"
+ },
  "asm/ovl/effect_243/nonmatchings/effect_243/func_801A5D1C": {
   "attempts": 1,
   "best_diff": 0,
