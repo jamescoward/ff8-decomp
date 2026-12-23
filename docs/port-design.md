@@ -254,7 +254,9 @@ whose range it overwrites. A stale entry would send a call to code whose data is
 native function, with arguments untouched. One that matches nothing stops the program and
 names itself. Trampolines are needed where main or a resident overlay calls into a slot:
 main's mode dispatch into `0x80098000`, battle's calls into the effect entry point, and
-menumain's calls into the loaded screen. They're also needed for function pointers in data
+menumain's calls into the loaded screen. A call goes through one even when a single overlay in the
+slot has the function, since the overlay loaded there may be one with no C yet, such as most battle
+stages. They're also needed for function pointers in data
 that point into a slot. `psxrel.bin` can name a trampoline in `psx_native_index` like any
 other function.
 
