@@ -27,6 +27,8 @@
 #define EFFECT_LIMIT_UNK321 321
 #define EFFECT_LIMIT_UNK217 217
 
+#define BATTLE_SPRITE_UV_MAX 0xFF
+
 #define EFFECT_GTE_FLAG_UNK20000 0x20000
 #define EFFECT_GTE_FLAG_UNK40000 0x40000
 
@@ -134,7 +136,7 @@ void func_801A25E8(EffectEntity *entity);
 
 static void func_801A28A4(EffectEntity *entity);
 
-void *func_801A520C(func_801A5870_arg0 *arg0, u32 *arg1, s32 arg2, void *arg3);
+static void *func_801A520C(func_801A5870_arg0 *arg0, u32 *arg1, s32 arg2, void *arg3);
 
 static void *func_801A5870(func_801A5870_arg0 *arg0, u32 *arg1, s32 arg2, void *arg3);
 
@@ -781,7 +783,150 @@ EffectTri *func_801A4EC0(func_801A4EC0_arg0 *arg0, u32 *arg1, s32 arg2, EffectTr
 
 INCLUDE_ASM("asm/ovl/effect_016/nonmatchings/effect_016_1EBC", func_801A50EC);
 
-INCLUDE_ASM("asm/ovl/effect_016/nonmatchings/effect_016_1EBC", func_801A520C);
+static void *func_801A520C(func_801A5870_arg0 *arg0, u32 *arg1, s32 arg2, void *arg3) {
+    POLY_FT4 *p = arg3;
+    POLY_FT4 *next;
+    BattleSprite *sprite = arg0->unk0.sprites;
+    s32 count = arg0->unk0.spriteCount;
+    s32 i;
+    s32 flags;
+    s32 value; // the angle, then each scale: the match needs one local for all three
+    s32 w;
+    s32 h;
+    s32 uv;
+    u32 shade;
+    DR_MODE *tp;
+
+    for (i = 0; i < count; i++, sprite++) {
+        arg0->unk0.m.m[2][1] = 0;
+        arg0->unk0.m.m[2][0] = 0;
+        arg0->unk0.m.m[1][2] = 0;
+        arg0->unk0.m.m[1][0] = 0;
+        arg0->unk0.m.m[0][2] = 0;
+        arg0->unk0.m.m[0][1] = 0;
+        arg0->unk0.m.m[2][2] = ONE;
+        flags = sprite->flags;
+        if (flags & BATTLE_SPRITE_TRANSFORMED) {
+            value = sprite->angle;
+            if (value == 0) {
+                arg0->unk0.cos = ONE;
+                arg0->unk0.sin = 0;
+                arg0->unk0.lastAngle = 0;
+            } else if (value != arg0->unk0.lastAngle) {
+                arg0->unk0.cos = rcos(value);
+                arg0->unk0.sin = rsin(value);
+                arg0->unk0.lastAngle = value;
+            }
+            value = sprite->scaleX;
+            arg0->unk0.m.m[0][0] = arg0->unk0.cos * value >> 12;
+            arg0->unk0.m.m[1][0] = arg0->unk0.sin * value >> 12;
+            value = sprite->scaleY;
+            arg0->unk0.m.m[0][1] = -arg0->unk0.sin * value >> 12;
+            arg0->unk0.m.m[1][1] = arg0->unk0.cos * value >> 12;
+        } else {
+            arg0->unk0.m.m[1][1] = ONE;
+            arg0->unk0.m.m[0][0] = ONE;
+        }
+        w = sprite->w;
+        h = sprite->h;
+        arg0->unk0.corners[2].vx = -(w << 3);
+        arg0->unk0.corners[0].vx = -(w << 3);
+        arg0->unk0.corners[3].vx = w << 3;
+        arg0->unk0.corners[1].vx = w << 3;
+        arg0->unk0.corners[1].vy = -(h << 3);
+        arg0->unk0.corners[0].vy = -(h << 3);
+        arg0->unk0.corners[3].vy = h << 3;
+        arg0->unk0.corners[2].vy = h << 3;
+        arg0->unk0.m.t[0] = (sprite->x << 4) + (w << 3);
+        arg0->unk0.m.t[1] = (sprite->y << 4) + (h << 3);
+        arg0->unk0.m.t[2] = 0;
+        // The packet is filled in between the GTE steps that multiply mtx by m, one column at a time.
+        gte_SetRotMatrix(&arg0->unk0.mtx);
+        gte_ldclmv(&arg0->unk0.m.m[0][0]);
+        gte_rtir();
+        setlen(p, 9);
+        // The sprite's first two words are laid out like the packet's colour and texture words.
+        *(u32 *)&p->r0 = *(u32 *)&sprite->w;
+        *(u32 *)&p->u0 = *(u32 *)&sprite->u;
+        gte_stclmv(&arg0->unk0.m.m[0][0]);
+        gte_ldclmv(&arg0->unk0.m.m[0][1]);
+        gte_rtir();
+        p->r0 = p->b0 = p->g0;
+        shade = p->r0 * arg0->unk0.colour.r;
+        p->r0 = shade >> 7;
+        gte_stclmv(&arg0->unk0.m.m[0][1]);
+        gte_ldclmv(&arg0->unk0.m.m[0][2]);
+        gte_rtir();
+        p->u2 = sprite->u;
+        shade = p->g0 * arg0->unk0.colour.g;
+        p->g0 = shade >> 7;
+        gte_stclmv(&arg0->unk0.m.m[0][2]);
+        gte_SetTransMatrix(&arg0->unk0.mtx);
+        gte_ldlv0(arg0->unk0.m.t);
+        gte_rt();
+        p->v1 = sprite->v;
+        shade = p->b0 * arg0->unk0.colour.b;
+        p->b0 = shade >> 7;
+        gte_stlvnl(arg0->unk0.m.t);
+        gte_SetRotMatrix(&arg0->unk0.m);
+        gte_SetTransMatrix(&arg0->unk0.m);
+        gte_ldv3(&arg0->unk0.corners[0], &arg0->unk0.corners[1], &arg0->unk0.corners[2]);
+        gte_rtpt();
+        uv = sprite->u + w - arg0->unk0.uvInset;
+        if (uv > BATTLE_SPRITE_UV_MAX) {
+            uv = BATTLE_SPRITE_UV_MAX;
+        }
+        p->u3 = uv;
+        p->u1 = uv;
+        // The cast makes the shift unsigned, so only the top four bits of the flags are left.
+        p->clut += getClut(0, arg0->unk0.clutRow[(u16)flags >> BATTLE_SPRITE_CLUT_ROW_SHIFT]);
+        gte_stflg(&arg0->unk0.gteFlag);
+        if (!(arg0->unk0.gteFlag & (EFFECT_GTE_FLAG_UNK20000 | EFFECT_GTE_FLAG_UNK40000))) {
+            p->tpage = flags & BATTLE_SPRITE_TPAGE_MASK;
+            gte_stsxy3(&p->x0, &p->x1, &p->x2);
+            gte_ldv0(&arg0->unk0.corners[3]);
+            gte_rtps();
+            uv = sprite->v + h - arg0->unk0.uvInset;
+            if (uv > BATTLE_SPRITE_UV_MAX) {
+                uv = BATTLE_SPRITE_UV_MAX;
+            }
+            p->v3 = uv;
+            p->v2 = uv;
+            gte_stsxy(&p->x3);
+            if (arg0->unk0.otz >= 0) {
+                arg0->unk0.otz += arg0->unkB4;
+                if (arg0->unk0.otz < 0) {
+                    arg0->unk0.otz = 0;
+                }
+                addPrim(&arg1[arg2], p);
+                p++;
+            } else {
+                gte_avsz4();
+                gte_stotz(&arg0->unk0.otz);
+                arg0->unk0.otz += arg0->unkB4;
+                if (arg0->unk0.otz < 0) {
+                    arg0->unk0.otz = 0;
+                }
+                arg2 = arg0->unk0.otz >> arg2;
+                if (arg0->unk0.flags & BATTLE_SPRITE_FLAG_ADDITIVE) {
+                    next = p + 1;
+                    // This is setDrawTPage written out. The match needs next moved on between the two stores.
+                    setlen(next, 1);
+                    tp = (DR_MODE *)next;
+                    next = (POLY_FT4 *)(tp + 1);
+                    tp->code[0] = _get_mode(0, 1, getTPage(0, 1, 0, 0));
+                    addPrim(&arg1[arg2], tp);
+                    addPrim(&arg1[arg2], p);
+                    p = next;
+                } else {
+                    addPrim(&arg1[arg2], p);
+                    p++;
+                }
+            }
+        }
+    }
+    return p;
+}
 
 static void *func_801A5870(func_801A5870_arg0 *arg0, u32 *arg1, s32 arg2, void *arg3) {
     BattleSpriteAnim *anim = arg0->unk0.anim;
