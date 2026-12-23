@@ -1023,7 +1023,54 @@ void func_801A984C(void) {
 
 INCLUDE_ASM("asm/ovl/effect_235/nonmatchings/effect_235", func_801A9854);
 
-INCLUDE_ASM("asm/ovl/effect_235/nonmatchings/effect_235", func_801A9964);
+static void func_801A9964(void) {
+    s32 value = D_801E4F88->unk4A; // the match needs one local for the flags and, below, for the script offset
+    s32 mask = D_801E4F8C[1];
+
+    // The match needs the gotos: with these endings written out in the cases, gcc places them elsewhere.
+    switch (D_801E4F70->unk4A >> 12) {
+    case 5:
+        if (value & mask) {
+            break;
+        }
+        goto set_unk3E;
+    case 4:
+        if (value & mask) {
+            goto set_unk3E;
+        }
+        break;
+    case 3:
+        if (value & mask) {
+            goto skip;
+        }
+        goto jump;
+    case 2:
+        if (value & mask) {
+            goto jump;
+        }
+        goto skip;
+    case 1:
+        mask = ~mask;
+        value &= mask;
+        D_801E4F88->unk4A = value;
+        break;
+    default:
+        value |= mask;
+        D_801E4F88->unk4A = value;
+        break;
+    jump:
+        value = D_801E4F8C[2];
+        D_801E4F8C = (s16 *)((u8 *)D_801E4F8C + value);
+        return;
+    skip:
+        D_801E4F8C += 3;
+        return;
+    set_unk3E:
+        D_801E4F70->unk3E = D_801E4F88->unkC8;
+        return;
+    }
+    D_801E4F8C += 2;
+}
 
 INCLUDE_ASM("asm/ovl/effect_235/nonmatchings/effect_235", func_801A9A80);
 

@@ -361,11 +361,20 @@ Choose per subsystem between PSY-Z's code and ff9-3ds's, and write down why in e
    PSY-Z already had, which now also stops the PS1's clock in the HOME Menu and asleep. In Azahar
    it boots from the disc on the SD card to the title menu as the host does, and the pad moves
    the hand. HOME and sleep are not checked yet: Azahar needs the console's HOME Menu for them.
+   Pausing and going on with sound playing works in a test build (`port/README.md`).
 2. **Renderer** on the PICA200 (`ff9-3ds:port/3ds/render.c`, `ff9-3ds:docs/design.md`
    section 4): PS1 VRAM mirrored as a 1024x512 RGBA5551 render target with the mask bit in
    alpha, CLUT pages converted to RGBA8 in 32x32 blocks and cached by content hash, PS1 blend
    modes as GL blend equations, semi-transparent textures drawn in two passes split on texel
    bit 15.
+
+   Built, in PSY-Z's `3ds` platform (`port/psyz/psyz/src/3ds/3ds_gpu.c`): its render target, blending
+   and texture passes stay, with ff9-3ds's ideas for the cache by content hash, the 5-bit blending and
+   the dithering. In Azahar the title, the menus and the fields compared so far match PSY-Z's software
+   renderer but for steps of one in 5 bits and pixels at the edges of the models. So do frames of the
+   world map, of a battle and of the transition to it, captured from the PS1 game
+   (`port/tools/gpu_capture.py`), but for 2% of the world map's pixels, where a shrunken texture gives
+   a neighbouring texel. Not checked yet: a real console.
 3. **Sound**: FF8's driver writes SPU registers directly, so the SPU must be emulated at
    register level. Run it on the second core, fed by a ring of register writes
    (`ff9-3ds:port/3ds/spu_client.c`, `ff9-3ds:port/psx/spu_*.c`).
@@ -381,16 +390,18 @@ Choose per subsystem between PSY-Z's code and ff9-3ds's, and write down why in e
    thread. All 31 movies of disc 1 play to their end on the host and in Azahar with their sound in
    step, as `port/tools/movie_check.py` checks against the disc. Still to check: the other discs and
    the speed on a console. Disc 1's fields have no stream with sound only: the scripts that ask for one
-   (`SPUREADY`) use an entry of size 0. The one on the disc, 30 seconds at sector 128106, is in the
-   battle's file table, and nothing has played it in the port yet.
+   (`SPUREADY`) use an entry of size 0. The one on the disc, 30 seconds at sector 128106, belongs to
+   battle effect 076, whose own player (from `func_801A0188`) isn't in C yet. Opened with the movie
+   overlay's sound-only player instead, all of it plays on the host and in Azahar.
 5. **Testing**: the Azahar harness (`ff9-3ds:tools/azahar.sh`), frame comparison between the
    host's software renderer and the 3DS (`ff9-3ds:tools/render_diff.py`), and later the
    hardware harness (`ff9-3ds:docs/hardware-harness.md`).
 
    Built: `port/tools/azahar.py` runs a fixture in Azahar with no display and saves the frames the
    program shows (`port/README.md`, "Running it in the emulator"). The field fixture runs its 300
-   vblanks there. `port/tools/hwrun.py` does the same on a console over the network ("Running it on
-   a console"), tried only in Azahar so far. The frame comparison is still to do.
+   vblanks there. `port/tools/render_compare.py` compares its frames with the host's software renderer.
+   `port/tools/hwrun.py` does the same as `azahar.py` on a console over the network ("Running it on a
+   console"), tried only in Azahar so far.
 
 Stereoscopic 3D, the dual-screen UI and touch come after the game runs at full speed. ff9-3ds's
 `docs/ui-design.md` and its GTE depth capture (`docs/design.md` section 4.3) are the reference

@@ -143,6 +143,8 @@ s32 func_800BD06C(struct BattleEffectSlot *slot);
 
 void func_800BD0B4(struct BattleEffectSlot *slot, s16 arg1);
 
+void func_800BD230(void);
+
 void func_800BD260(void);
 
 s32 func_800BD2EC(void);

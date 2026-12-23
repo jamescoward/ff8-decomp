@@ -82,6 +82,8 @@ def relocs_of(b, bins, res, report, func_names):
         target = res.owner_of_addr(b, value)
         if target == TRAMP:
             return "xt_%08X" % value
+        if target is not None and target not in res.chain(b) and value == bins[target].vram:
+            return None  # where the game loads that overlay, not a call to its first function
         if target is not None:
             return res.qualified(target, starts[target][value])
         return None
@@ -129,6 +131,9 @@ def relocs_of(b, bins, res, report, func_names):
         return [(lo, min(hi, MODE_SLOT)) for lo, hi in out if lo < MODE_SLOT] if x == "main" else out
 
     known_data = data_ranges(b) + (data_ranges("main") if b != "main" else [])
+    # A menu screen's tables also point at menumain's functions. A battle effect's data has too many
+    # words that only look like the battle's.
+    callable_in = [b, "main"] + (["menumain"] if "menumain" in bi.under else [])
     for lo, hi in regions:
         for vram in range(lo + (-lo % 4), hi - 3, 4):
             if vram in relocs or vram in words:
@@ -137,7 +142,7 @@ def relocs_of(b, bins, res, report, func_names):
             value = int.from_bytes(bi.bytes[off:off + 4], "little")
             if not RAM_LO <= value < RAM_HI:
                 continue
-            if value in starts.get(b, {}) or value in starts.get("main", {}):
+            if any(value in starts.get(x, {}) for x in callable_in):
                 t = code_target(value)
                 if t is not None:
                     relocs[vram] = t

@@ -8,6 +8,14 @@
 #include "effect/effect_007_9694.h"
 #include "effect/lib/tables.h"
 
+void func_801A9F98(EffectEntity *entity);
+
+static void func_801A9F10(EffectEntity *entity);
+
+static void func_801A9EDC(EffectEntity *entity);
+
+static void func_801A9E84(EffectEntity *entity);
+
 #define EFFECT_TINT_MAX 0x400
 
 #define EFFECT_TINT_STEP 0x100
@@ -179,10 +187,29 @@ static void func_801A9F10(EffectEntity *entity) {
     }
 }
 
-void func_801A9F98(void) {
+void func_801A9F98(EffectEntity *entity) {
 }
 
-INCLUDE_ASM("asm/ovl/effect_007/nonmatchings/effect_007_9694", func_801A9FA0);
+s32 func_801A9FA0(EffectEntity *entity) {
+    EffectHandler handlers[4] = { func_801A9E84, func_801A9EDC, func_801A9F10,
+                                  func_801A9F98 };
+
+    effectCacheSlotAnchors(entity);
+    effectUpdateModelBounds(entity);
+    handlers[entity->pc](entity);
+    if (entity->unk024 == 0) {
+        func_800C4764(D_801AA55C, 0, 0x80);
+    }
+    entity->unk024++;
+    if (entity->flags & EFFECT_FLAG_STOP) {
+        if (entity->wait != 0) {
+            return 0;
+        }
+        effectReleaseWait(entity);
+        return 2;
+    }
+    return 0;
+}
 
 static void func_801AA07C(EffectEntity *entity) {
     entity->pc++;

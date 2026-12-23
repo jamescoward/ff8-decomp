@@ -6,4 +6,8 @@
 
 s32 func_801A96D8(EffectEntity *entity);
 
+s32 func_801A95BC(EffectEntity *entity);
+
+s32 func_801A9824(EffectEntity *entity);
+
 #endif /* EFFECT_EFFECT_030_9500_H */

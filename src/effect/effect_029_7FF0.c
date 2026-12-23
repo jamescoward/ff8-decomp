@@ -9,6 +9,14 @@
 #include "effect/lib/drawscript.h"
 #include "effect/lib/entity.h"
 
+void func_801A82B0(EffectEntity *entity);
+
+void func_801A81CC(EffectEntity *entity);
+
+static void func_801A8198(EffectEntity *entity);
+
+void func_801A813C(EffectEntity *entity);
+
 void func_801A804C(EffectEntity *entity);
 // Not static yet: gcc warns about a static function with no C body, and this one is still asm.
 s32 func_801A82B8(EffectEntity *entity);
@@ -55,10 +63,29 @@ static void func_801A8198(EffectEntity *entity) {
 
 INCLUDE_ASM("asm/ovl/effect_029/nonmatchings/effect_029_7FF0", func_801A81CC);
 
-void func_801A82B0(void) {
+void func_801A82B0(EffectEntity *entity) {
 }
 
-INCLUDE_ASM("asm/ovl/effect_029/nonmatchings/effect_029_7FF0", func_801A82B8);
+s32 func_801A82B8(EffectEntity *entity) {
+    EffectHandler handlers[4] = { func_801A813C, func_801A8198, func_801A81CC,
+                                  func_801A82B0 };
+
+    effectCacheSlotAnchors(entity);
+    effectUpdateModelBounds(entity);
+    handlers[entity->pc](entity);
+    if (entity->unk024 == 0) {
+        func_800C4764(D_801A87D0, 0, 0x80);
+    }
+    entity->unk024++;
+    if (entity->flags & EFFECT_FLAG_STOP) {
+        if (entity->wait != 0) {
+            return 0;
+        }
+        effectReleaseWait(entity);
+        return 2;
+    }
+    return 0;
+}
 
 static void func_801A8394(EffectEntity *entity) {
     entity->pc++;

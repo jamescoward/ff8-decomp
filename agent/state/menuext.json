@@ -1,13 +1,22 @@
 {
  "asm/ovl/menuext/nonmatchings/menuext/func_801E5C08": {
-  "attempts": 1,
+  "attempts": 2,
   "best_diff": 4,
-  "model": "deepseek-v4.1-flash",
-  "notes": [
-   "The instruction stream matches except for the delay-slot placement of `move a0,s1` (target has it in the `bnez` delay slot, the best C puts it in the `bgez` delay slot) plus the jump-table relocation label difference in diff.sh. Moving the sign test into the return expression moved `move a0,s1` to the right slot but inverted the zero-check branch layout."
+  "hint_rounds": [
+   {
+    "best_after": null,
+    "best_before": 4,
+    "date": "2026-12-23",
+    "status": "matched"
+   }
   ],
-  "status": "stuck",
-  "updated": "2026-12-20"
+  "model": "opus",
+  "notes": [
+   "The instruction stream matches except for the delay-slot placement of `move a0,s1` (target has it in the `bnez` delay slot, the best C puts it in the `bgez` delay slot) plus the jump-table relocation label difference in diff.sh. Moving the sign test into the return expression moved `move a0,s1` to the right slot but inverted the zero-check branch layout.",
+   "Picks a list of id and count byte pairs from arg1: the pointer at arg0+0x30 for 0, 1, 3 and 4, or the magic of character arg2 in g_gameState for 2. It reads pair arg3 and passes the id and count to func_801E5B88 with the table at arg0+0x24. It returns NULL if the id or that result is 0; otherwise it uses the result's absolute value as a 1-based index into the table and returns what func_801E5AF8 gives for that entry. func_801E64B4 and func_801E6748 store the returned pointer at arg0+0x28."
+  ],
+  "status": "matched",
+  "updated": "2026-12-23"
  },
  "asm/ovl/menuext/nonmatchings/menuext/func_801E5CF8": {
   "attempts": 0,
@@ -77,16 +86,25 @@
   "updated": "2026-12-22"
  },
  "asm/ovl/menuext/nonmatchings/menuext/func_801E7858": {
-  "attempts": 2,
-  "best_diff": 39,
-  "model": "deepseek-v4.1-flash",
+  "attempts": 3,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": 39,
+    "date": "2026-12-23",
+    "status": "matched"
+   }
+  ],
+  "model": "opus",
   "notes": [
    "The function body and call sequence align instruction-for-instruction in control flow and arithmetic, but GCC 2.7.2 assigns the x/global-address value to s1 and the arg3/y value to s0, while the target has them swapped (s0 for x, s1 for arg3/y). Splitting x and y through temporaries fixed expression reassociation and shortened the diff to 21 instructions, but the remaining differences are all register swaps between those two values; I could not force the allocator to reverse them within the diff budget.",
    "Uses the passed column/index to read an id and quantity from the context's table and returns the packet cursor unchanged when either is zero. Otherwise it derives a direction from the context state, computes the item's screen position from the window rectangle and offsets, and draws the icon, an item icon/name pair, and the quantity number in order.",
-   "The twin func_801E76D4 matched in this file: offsets in their own variables (offsetX, offsetY), and the packed number position built in one variable that first holds x + 145. The same shape should fix the s0/s1 swap here. Draws one row of the list: icon, name and quantity."
+   "The twin func_801E76D4 matched in this file: offsets in their own variables (offsetX, offsetY), and the packed number position built in one variable that first holds x + 145. The same shape should fix the s0/s1 swap here. Draws one row of the list: icon, name and quantity.",
+   "Draws one row of a list: it reads an id and a quantity from the context's table by column and row, and returns the packet cursor unchanged when either is zero. Otherwise it draws the card icon, the text func_80023A54 returns for id - 1, and the quantity, all placed relative to the window rectangle, with the text and number tint taken from func_801E76A8. func_801E79C8 passes it to func_801EFBB4 as the row callback when the context's unk45 is 4, and passes func_801E76D4 otherwise."
   ],
-  "status": "nonmatching",
-  "updated": "2026-12-22"
+  "status": "matched",
+  "updated": "2026-12-23"
  },
  "asm/ovl/menuext/nonmatchings/menuext/func_801E79C8": {
   "attempts": 1,
@@ -99,15 +117,24 @@
   "updated": "2026-12-20"
  },
  "asm/ovl/menuext/nonmatchings/menuext/func_801E7B00": {
-  "attempts": 1,
-  "best_diff": 12,
-  "model": "deepseek-v4.1-flash",
+  "attempts": 2,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": 12,
+    "date": "2026-12-23",
+    "status": "matched"
+   }
+  ],
+  "model": "opus",
   "notes": [
    "The C is 12 instructions off: the global allocator assigns arg1 to s1 and textX to s2, while the target has textX in s1 and arg1 in s2. Tried statement reorderings, temporaries, block scoping, declaration order, type changes and redundant assignments; none changed the allocator priority ordering without disturbing other registers or instruction scheduling.",
-   "The twin func_801E76D4 matched in this file with offsets in their own variables and one variable reused for the x half and then the whole packed position; the arg1/textX swap here may have the same cause."
+   "The twin func_801E76D4 matched in this file with offsets in their own variables and one variable reused for the x half and then the whole packed position; the arg1/textX swap here may have the same cause.",
+   "Draws one row of a character's magic list: it takes the magic entry at arg2 * 4 + arg3 for the character index in g_menuDisplayCfg.unk1E[0], and draws nothing when the entry's id or quantity is 0. Otherwise it draws the junction mark icon if func_801F1CE8 returns nonzero for that character and magic, then the magic's name and its quantity, both tinted by the result of func_801E5B88 passed through func_801E76A8, and returns the updated primitive pointer. func_801E8598 passes it as a callback to func_801F739C."
   ],
-  "status": "stuck",
-  "updated": "2026-12-22"
+  "status": "matched",
+  "updated": "2026-12-23"
  },
  "asm/ovl/menuext/nonmatchings/menuext/func_801E7C9C": {
   "attempts": 1,
@@ -130,16 +157,25 @@
   "updated": "2026-12-17"
  },
  "asm/ovl/menuext/nonmatchings/menuext/func_801E8058": {
-  "attempts": 3,
-  "best_diff": 5,
+  "attempts": 4,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": 5,
+    "date": "2026-12-23",
+    "status": "matched"
+   }
+  ],
   "model": "opus",
   "notes": [
    "All register assignments and body instructions match, but the three-instruction address calculation for `&g_gameState.chars[arg4]` (`lui/lw/addiu`) is scheduled before the prologue saves/copies of s0 and s1 instead of after them. Tried declaration and initialization orders, separate assignments, expression forms, added temporaries, type changes, and register qualifiers; these either kept the group early or swapped the s0/s4 assignments.",
    "for a person: blocked in round 2: The match is still 5 instructions off: the two argument copies `move s0,s6` and `move s1,a3` come out in the wrong order; adding x and y locals, moving the declarations and changing which name each call uses made it 10 to 45. equiv.py's only disagreement (trial 193) is a tool artifact: both versions pass 0x801F179C (arg2 + 0x74) to func_8002C56C, but equiv.py's `alias` table (equiv.py:1053) includes the absolute symbol func_801F179C = 0x801F179C, which the C's link needs because func_801E8840's INCLUDE_ASM calls it. So the C's argument shows as a number while the original's shows as \"stack\", and the hashed stub return differs. Fixing it needs a change in tools/ (alias only for symbols defined in the C's own image, or the stack check first) or a baseline entry under config/portability/, which is for a person to decide.",
-   "Worth another try: func_801E8840 is C now, so the equiv.py alias problem may be gone. Lesson from func_801E7988, func_801EBF08 and func_801E7318: the original passes positions through x and y locals that start at 0, sometimes with x + 72 where x is 0; literals lose the registers."
+   "Worth another try: func_801E8840 is C now, so the equiv.py alias problem may be gone. Lesson from func_801E7988, func_801EBF08 and func_801E7318: the original passes positions through x and y locals that start at 0, sometimes with x + 72 where x is 0; literals lose the registers.",
+   "Draws one character's row for the list built by func_801E81C8: the character's name, the yellow HP icon 104 pixels to the right, and the current HP as a 4-digit number at 116 pixels. The row is gray instead of white when the character's byte in D_801E8C10 is 0xFF or 100, and the function returns the advanced primitive cursor."
   ],
-  "status": "stuck",
-  "updated": "2026-12-22"
+  "status": "matched",
+  "updated": "2026-12-23"
  },
  "asm/ovl/menuext/nonmatchings/menuext/func_801E81C8": {
   "attempts": 1,

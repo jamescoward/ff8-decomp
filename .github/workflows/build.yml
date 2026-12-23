@@ -237,6 +237,13 @@ jobs:
           .venv/bin/pip install numpy
           .venv/bin/python3 port/tools/audio_compare.py --disc "$(ls rom/*.cue | head -n 1)"
 
+      # Task D4: two short movies, the first with pictures in both 24 and 15 bits, against the disc's
+      # own sound and pictures. The recordings come from the game: they stay in build/.
+      - name: Two movies play in step with their sound
+        run: |
+          .venv/bin/pip install numpy
+          .venv/bin/python3 port/tools/movie_check.py --disc "$(ls rom/*.cue | head -n 1)" 0 26
+
       - name: Portability checks
         run: .venv/bin/python3 tools/portability/run.py
 

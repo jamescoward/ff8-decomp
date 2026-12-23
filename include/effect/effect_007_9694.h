@@ -11,4 +11,6 @@ extern func_800B2A84_List D_801D7C84;
 
 extern EffectPoseTables D_801ACD44;
 
+extern u8 D_801AA55C[];
+
 #endif /* EFFECT_EFFECT_007_9694_H */

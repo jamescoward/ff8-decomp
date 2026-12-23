@@ -70,6 +70,10 @@ void plat_exit(int code) __attribute__((noreturn));
  * and the function that made it (--watch-kernel). */
 void port_watch_kernel_area(void);
 
+/* Host only (port/runtime/host/divide.c): from now on a division by zero gives what the PS1's div does,
+ * instead of stopping the program. The 3DS's needs no start (port/runtime/3ds/divide.c). */
+void port_allow_divisions(void);
+
 /* The C library's memory and string functions, under the runtime's own names (see above). */
 void port_copy(void *dst, const void *src, size_t n);
 void port_zero(void *dst, size_t n);
@@ -186,6 +190,14 @@ int port_script_active(void);
 /* What to do at each vblank: the platform calls it after the frame is shown and before the pads are
  * read (Psyz_SetVSyncCb). */
 void port_script_vsync(void);
+
+/* --- captured frames (replay.c) ------------------------------------------------------------------- */
+
+/* --replay: the captured frame to draw. The name is kept, not copied. */
+void port_replay_open(const char *path);
+int port_replay_active(void);
+/* Draw it at every vblank, in place of the game. Doesn't return. */
+void port_replay_run(void);
 
 /* --- calls to functions the program doesn't have (stubs.s, port/tools/gen_stubs.py) ------------- */
 
