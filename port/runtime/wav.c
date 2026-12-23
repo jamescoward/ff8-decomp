@@ -22,10 +22,21 @@ static void put_header(void) {
     header_at = written;
 }
 
+/* At exit. The audio thread may still be writing, so the file stays open. */
 static void finish(void) {
-    put_header();
-    fflush(wav);
-    port_log("wav: %u.%02u seconds written\n", written / RATE, written % RATE * 100 / RATE);
+    if (wav) {
+        put_header();
+        fflush(wav);
+        port_log("wav: %u.%02u seconds written\n", written / RATE, written % RATE * 100 / RATE);
+    }
+}
+
+void port_wav_close(void) {
+    finish();
+    if (wav) {
+        fclose(wav);
+        wav = NULL;
+    }
 }
 
 void port_wav_open(const char *path) {
