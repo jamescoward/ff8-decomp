@@ -205,9 +205,10 @@ disc is in the drive:
 
 - where the overlays are: from the disc's table of contents and the tables in the battle's and the field's
   overlay. `psxrel.bin` says which entry is each overlay's;
-- the field overlay's tables of the disc's fields and movies. They are longer on disc 2 and move the data
-  behind them by 4200 bytes, and the addresses in the overlay's code with it. The runtime reads the new
-  addresses from that code, keeps the tables in memory of its own, and moves the rest back to where disc 1 has it.
+- the field overlay's tables of the disc's fields and movies. They have another size on each disc and move the
+  data behind them, by 4200 bytes on disc 2, 6896 on disc 3 and -2688 on disc 4, and the addresses in the
+  overlay's code with it. The runtime reads the new addresses from that code, keeps the tables in memory of
+  its own, and moves the rest back to where disc 1 has it.
 
 When the game asks for another disc, its screen calls `port_disc_insert` first (`port/config/patches.txt`).
 If the user has that disc's image, it is in the drive at once, and the screen doesn't show. Without it, the game
@@ -220,7 +221,7 @@ build/port/host/ff8 --disc "rom/<disc 1>.cue" --disc "<disc 2>.cue" --scenario F
 A fixture for the world map with `disc=` needs that disc's image first, or alone: it starts as if from a field,
 and the change of discs has replaced the field's overlay. `ram_compare.py` runs a fixture with `disc=` on
 the PS1 emulator too, but the data after the field's tables has another address there, so its list of
-differences is long. Discs 3 and 4 haven't been tried.
+differences is long.
 
 ### Sound
 
