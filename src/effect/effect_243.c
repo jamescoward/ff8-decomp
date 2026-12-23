@@ -169,6 +169,7 @@ static void func_801A0184(void);
 static void func_801A0214(void);
 void func_801A0234(void);
 static void func_801A0500(void);
+static void func_801A0608(void);
 static u8 *func_801A0B44(s32 arg0);
 s32 func_801A0BAC(func_800B2A84_Node *arg0);
 static void func_801A0E70(void);
@@ -315,7 +316,66 @@ s32 func_801A0600(void) {
     return 0;
 }
 
-INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A0608);
+static void func_801A0608(void) {
+    s32 flags; // the match needs one local for both the tested bit and the word read after it
+
+    flags = D_801CCF64->unk4C & D_801CCF64_STRUCT_UNK4C_FLAG_10;
+    if (flags) {
+        flags = D_801CCF64->unk40;
+        if (flags & D_801CCF64_STRUCT_UNK40_FLAG_8000) {
+            D_801CD0B8.vy += 32;
+        }
+        if (flags & D_801CCF64_STRUCT_UNK40_FLAG_2000) {
+            D_801CD0B8.vy -= 32;
+        }
+        if (flags & D_801CCF64_STRUCT_UNK40_FLAG_1000) {
+            D_801CD0B8.vx -= 32;
+        }
+        if (flags & D_801CCF64_STRUCT_UNK40_FLAG_4000) {
+            D_801CD0B8.vx += 32;
+        }
+        if (flags & D_801CCF64_STRUCT_UNK40_FLAG_4) {
+            D_801CD0B8.vz -= 32;
+        }
+        if (flags & D_801CCF64_STRUCT_UNK40_FLAG_8) {
+            D_801CD0B8.vz += 32;
+        }
+        if (flags & D_801CCF64_STRUCT_UNK40_FLAG_1) {
+            D_801CD0A8.vz -= 32;
+        }
+        if (flags & D_801CCF64_STRUCT_UNK40_FLAG_2) {
+            D_801CD0A8.vz += 32;
+        }
+    }
+    flags = D_801CCF64->unk4C & D_801CCF64_STRUCT_UNK4C_FLAG_40;
+    if (flags) {
+        flags = D_801CCF64->unk40;
+        if (flags & D_801CCF64_STRUCT_UNK40_FLAG_8000) {
+            D_801CD0A8.vx -= 256;
+        }
+        if (flags & D_801CCF64_STRUCT_UNK40_FLAG_2000) {
+            D_801CD0A8.vx += 256;
+        }
+        if (flags & D_801CCF64_STRUCT_UNK40_FLAG_1000) {
+            D_801CD0A8.vy -= 256;
+        }
+        if (flags & D_801CCF64_STRUCT_UNK40_FLAG_4000) {
+            D_801CD0A8.vy += 256;
+        }
+        if (flags & D_801CCF64_STRUCT_UNK40_FLAG_1) {
+            D_801CD0A8.vz -= 256;
+        }
+        if (flags & D_801CCF64_STRUCT_UNK40_FLAG_2) {
+            D_801CD0A8.vz += 256;
+        }
+        if (flags & D_801CCF64_STRUCT_UNK40_FLAG_4) {
+            D_801CD0A8.vz -= 16;
+        }
+        if (flags & D_801CCF64_STRUCT_UNK40_FLAG_8) {
+            D_801CD0A8.vz += 16;
+        }
+    }
+}
 
 s32 func_801A0850(void) {
     return D_801CCF64->unk61 & D_801CCF64_STRUCT_UNK61_FLAG_1;
