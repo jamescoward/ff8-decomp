@@ -7,8 +7,8 @@
     console_kit.py --lookup LOG [--elf ELF]
 
 The first writes ff8-console-kit.zip, whose 3ds/ folder goes onto the SD card: the program, psxrel.bin made for it,
-the fixtures of port/scenarios/console/ for its start menu, and build.txt, which says what it was built from and which
-the program copies into its logs. The disc isn't in it. psxrel.bin is made from your disc, so neither
+the fixtures of port/scenarios/console/ for its start menu, READ ME.txt, and build.txt, which says what it was
+built from and which the program copies into its logs. The disc isn't in it. psxrel.bin is made from your disc, so neither
 is the zip for anyone else (port/tools/gen_relocs.py). The program's ELF is kept beside the zip, with the start of
 the program's SHA-256 in its name, for the second: the functions at the addresses of a crash.
 """
@@ -26,6 +26,8 @@ from azahar import ROOT, make_psxrel  # noqa: E402
 
 PROGRAM = os.path.join(ROOT, "build", "port", "3ds", "ff8.3dsx")
 FOLDER = "3ds/ff8/"
+README = os.path.join(ROOT, "port", "README.md")
+SECTION = "### A first test on a console\n"
 DISC_NOTE = """Copy disc 1 of your own Final Fantasy VIII (USA) into this folder: the .bin with its .cue, the .bin alone, or an .iso.
 """
 
@@ -36,12 +38,21 @@ def commit(folder):
     return run("rev-parse", "--short=12", "HEAD").strip() + (" with changes" if changed else "")
 
 
+def instructions(build):
+    """The README's section on the test, for the SD card, with what was built."""
+    text = open(README).read()
+    text = text[text.index(SECTION) + len(SECTION):]
+    text = text[text.index("Copy, with the console off"):text.index("`python3 port/tools/console_kit.py --lookup")]
+    return "A first test of ff8 on a console\n\n" + text + "Built from:\n\n" + "".join("- %s\n" % line for line in build)
+
+
 def pack(args):
     program = open(PROGRAM, "rb").read()
     sha = hashlib.sha256(program).hexdigest()[:12]
     build = ["ff8.3dsx %s" % sha, "ff8-decomp %s" % commit(ROOT), "psyz %s" % commit(os.path.join(ROOT, "port", "psyz"))]
     files = {
         "ff8.3dsx": program,
+        "READ ME.txt": instructions(build + args.note).encode(),
         "psxrel.bin": open(make_psxrel(PROGRAM), "rb").read(),
         "build.txt": "".join(line + "\n" for line in build + args.note).encode(),
         "PUT DISC 1 HERE.txt": DISC_NOTE.encode(),

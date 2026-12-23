@@ -361,7 +361,7 @@ seconds or more each:
 | 1 A field | Walk with the Circle Pad or the d-pad. B (the PS1's Cross) talks, A (Circle) opens the menu. Is the picture whole, and the music clean? | 30 |
 | 2 A busy field | Only look: many people at once. | 30 |
 | 3 The world map | Walk until a battle starts: the change to it is the hardest thing for the picture. | 30 |
-| 4 A battle | Attack with B until it is won. It goes on to the world map. | 12 to 15 |
+| 4 A battle | Attack with B until it is won. It then goes to the world map, out at sea, where nothing more happens. | 12 to 15 |
 | 5 The opening movie | Does the sound stay with the picture, and does either stutter? | 15 |
 | The game | The title menu, NEW GAME, and as far as it goes. | |
 
