@@ -23,6 +23,7 @@ typedef struct {
     /** 0x54 */ u8 pad54[0x58 - 0x54];
 } func_801A839C_scratch;
 
+static s32 func_801A768C(RECT *arg0, SVECTOR *arg1, s32 *arg2);
 static void func_801A7890(s32 arg0, s32 arg1, SVECTOR *arg2);
 void func_801A7E60(func_801A839C_scratch *arg0);
 void func_801A8008(func_801A839C_scratch *arg0);
@@ -42,7 +43,27 @@ INCLUDE_ASM("asm/ovl/effect_207/nonmatchings/effect_207_6684", func_801A6E90);
 
 INCLUDE_ASM("asm/ovl/effect_207/nonmatchings/effect_207_6684", func_801A70DC);
 
-INCLUDE_ASM("asm/ovl/effect_207/nonmatchings/effect_207_6684", func_801A768C);
+static s32 func_801A768C(RECT *arg0, SVECTOR *arg1, s32 *arg2) {
+    if (arg1->vz <= 0) {
+        return 0;
+    }
+    if (arg1->vz < *arg2) {
+        *arg2 = arg1->vz;
+    }
+    if (arg0->x > arg1->vx) {
+        arg0->x = arg1->vx;
+    }
+    if (arg0->w < arg1->vx) {
+        arg0->w = arg1->vx;
+    }
+    if (arg0->y > arg1->vy) {
+        arg0->y = arg1->vy;
+    }
+    if (arg0->h < arg1->vy) {
+        arg0->h = arg1->vy;
+    }
+    return 1;
+}
 
 INCLUDE_ASM("asm/ovl/effect_207/nonmatchings/effect_207_6684", func_801A7738);
 
