@@ -13,6 +13,7 @@
 #include "battle/bc_object17.h"
 #include "battle/bc_object10.h"
 #include "battle/bc_object9.h"
+#include "stage/stage_006.h"
 
 #define FUNC_800BF168_KIND_COUNT 6
 #define FUNC_800BF168_KIND_FFFC 0xFFFC

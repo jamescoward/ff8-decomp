@@ -111,6 +111,21 @@ extern s32 D_800C5DB4;
 extern MATRIX D_800C5DB8;
 extern MATRIX D_800C5DD8;
 
+typedef union {
+    SVECTOR sv;
+    struct {
+        /** 0x00 */ u32 unk0;
+        /** 0x04 */ s32 unk4;
+    } word;
+    struct {
+        /** 0x00 */ u8 pad0[6];
+        /** 0x06 */ u16 unk6;
+    } half;
+} func_800BFBFC_scratch;
+
+#define FUNC_800BFBFC_SCRATCH_UNK6_FLAG_1 0x1
+#define FUNC_800BFBFC_SCRATCH_UNK6_FLAG_100 0x100
+
 extern void func_800BF80C(WorldBlock *p, s32 *ot, WorldPrimBank *pools);
 extern void func_800BFBFC(s32 arg0);
 extern void func_800BFCC0(s32 *arg0, MATRIX *arg1);

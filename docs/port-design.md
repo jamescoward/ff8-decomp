@@ -45,6 +45,7 @@ All addresses are PS1 KSEG0. The binaries and their load addresses are from
 | `0x80090000` | `NAME_DICTIONARY_ADDR` | in main's range, as on the PS1 |
 | `0x80097400`, `0x80097940` | `IMG_TOC_ADDR`, `wm2field` (`WM2FIELD_ADDR`) | the same |
 | `0x80098000`- | mode overlay slot (`OVERLAY_ADDR`): battle, debug, field, field_init, intro, tripletriad, world. The largest, tripletriad with its `.bss`, ends at `0x801D4B38` | the loaded overlay's data at its offsets |
+| `0x8013E000` | battle stage overlays (163 on the disc, one split so far), over the free part of the mode slot while battle is loaded | the loaded stage's data |
 | `0x80190000`, `0x801A0000`, `0x801B0000` | battle effect overlays (28, 285 and 4 split ones; 26 more aren't split yet), over the free part of the mode slot while battle is loaded | the loaded effect's data |
 | `0x801A0000` | `LOAD_BUFFER_ADDR`, the CD load buffer | the same |
 | `0x801B0000`, `0x801BF000` | `SCRATCH_ADDR`; the framebuffer save in `overlay.c` | the same |
@@ -240,6 +241,7 @@ other. From `config/ff8.yaml`:
 | 3 menu | `0x801EF800` | menumain |
 | 4 movie | `0x801E8000` | movie |
 | 5 second menu screen | `0x801E5800` | the menu screens loaded there |
+| 6 battle stage | `0x8013E000` | battle stage overlays |
 
 A screen at `0x801E5800` can call into one loaded at `0x801E2800` before it: menutmag calls
 `func_801E2800` of menuabl or menututo, and menushop calls menusav code that lies past
