@@ -8,22 +8,6 @@
 #include "effect/effect_116.h"
 #include "effect/effect_116_30F0.h"
 
-typedef struct {
-    /** 0x00 */ s16 unk0;
-    /** 0x02 */ s16 unk2;
-    /** 0x04 */ u8 *unk4;
-} D_801B364C_Entry;
-
-typedef struct {
-    /** 0x00 */ u8 unk0;
-    /** 0x01 */ u8 unk1;
-    /** 0x02 */ u8 unk2;
-    /** 0x03 */ u8 unk3;
-    /** 0x04 */ u8 unk4;
-    /** 0x05 */ u8 pad5[3];
-    /** 0x08 */ D_801B364C_Entry unk8[0];
-} D_801B364C_Struct;
-
 extern D_801B364C_Struct *D_801B364C;
 
 void func_801901F8(void);
@@ -40,7 +24,14 @@ void func_80190040(void) {
     func_800C5338(0);
 }
 
-INCLUDE_ASM("asm/ovl/effect_116/nonmatchings/effect_116", func_80190060);
+void func_80190060(D_801B364C_Struct *arg0) {
+    D_801B364C = arg0;
+    D_801B364C->unk0 = 0;
+    D_801B364C->unk1 = 0;
+    D_801B364C->unk3 = D_801B364C->unk4 = 0;
+    D_801B364C->unk2 = 1;
+    D_8019B3C8 = 0;
+}
 
 INCLUDE_ASM("asm/ovl/effect_116/nonmatchings/effect_116", func_801900A0);
 
