@@ -74,6 +74,12 @@ typedef union {
     } matrix;
 } func_801A2E54_view;
 
+// The match needs one local for both the index passed in and the pointer returned.
+typedef union {
+    s32 word;
+    u8 *ptr;
+} func_801A0B44_result;
+
 // The match needs one local for both the saved D_801CCF78 and the script's byte offset; with two, gcc doesn't
 // load D_801CCF78 again.
 typedef union {
@@ -88,7 +94,7 @@ static void func_801A0120(void);
 static void func_801A0184(void);
 static void func_801A0214(void);
 void func_801A0234(void);
-u8 *func_801A0B44(s32 arg0);
+static u8 *func_801A0B44(s32 arg0);
 static void func_801A0E70(void);
 static void func_801A0F3C(void);
 void func_801A1938(u16 *arg0, s32 arg1, s32 arg2);
@@ -279,7 +285,26 @@ void func_801A0AD8(void) {
     D_801CCF7C++;
 }
 
-INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A0B44);
+static u8 *func_801A0B44(s32 arg0) {
+    func_801A0B44_result result;
+    u8 *ptr; // The match needs one pointer for all three steps, which is why it is cast.
+    s32 *table;
+    s32 value; // The match needs this reused for the index and the table entry.
+
+    result.word = arg0;
+    ptr = &D_801CCF64->unkB0[result.word];
+    value = *ptr;
+    if (value != D_801CCF64_STRUCT_UNKB0_VALUE_FF) {
+        ptr = (u8 *)D_801CC9F8[value];
+        table = (s32 *)(ptr + ((D_801CC9F8_Struct *)ptr)->unk18);
+        ptr = (u8 *)&table[result.word];
+        value = *(s32 *)ptr;
+        result.ptr = GET_OFFSET(u8, table, value);
+    } else {
+        result.ptr = D_801CCF64->unkB8;
+    }
+    return result.ptr;
+}
 
 INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A0BAC);
 

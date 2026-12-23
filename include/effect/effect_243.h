@@ -84,6 +84,7 @@ typedef struct {
 #define D_801CCF64_STRUCT_UNK0_FLAG_8000 0x8000
 #define D_801CCF64_STRUCT_UNK61_FLAG_1 0x1
 #define D_801CCF64_STRUCT_UNKA4_FLAG_80 0x80
+#define D_801CCF64_STRUCT_UNKB0_VALUE_FF 0xFF
 
 typedef struct {
     /** 0x00 */ u16 unk0;
@@ -100,6 +101,7 @@ typedef struct {
     /** 0x0C */ s32 unkC;
     /** 0x10 */ u8 pad10[0x4];
     /** 0x14 */ s32 unk14;
+    /** 0x18 */ s32 unk18;
 } D_801CC9F8_Struct;
 
 typedef union {
@@ -295,7 +297,8 @@ typedef struct {
     /** 0xA4 */ s8 *unkA4;
     /** 0xA8 */ u8 *unkA8;
     /** 0xAC */ u8 *unkAC;
-    /** 0xB0 */ u8 padB0[0x8];
+    /** 0xB0 */ u8 *unkB0;
+    /** 0xB4 */ u8 padB4[0x4];
     /** 0xB8 */ u8 *unkB8;
     /** 0xBC */ s32 unkBC;
     /** 0xC0 */ EffectAnimSet *unkC0;
