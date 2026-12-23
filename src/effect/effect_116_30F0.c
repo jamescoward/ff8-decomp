@@ -123,6 +123,13 @@ typedef struct {
 } func_801977B4_arg0; /* 0x3C */
 
 typedef struct {
+    /** 0x00 */ SVECTOR unk0;
+    /** 0x08 */ DVECTOR unk8;
+    /** 0x0C */ u8 padC[0xE - 0xC];
+    /** 0x0E */ s16 unkE;
+} func_80198184_arg0; /* 0x10 */
+
+typedef struct {
     /** 0x00 */ s16 unk0;
     /** 0x02 */ s16 unk2;
     /** 0x04 */ s16 unk4;
@@ -248,6 +255,8 @@ static s32 func_80197788(void);
 s32 func_801977B4(func_801977B4_arg0 *arg0);
 
 static D_801B3648_Unk3C9FC *func_80197FD0(SVECTOR *arg0, SVECTOR *arg1, SVECTOR *arg2, SVECTOR *arg3, s32 arg4, s32 arg5, s32 arg6, s32 arg7, s32 arg8, s32 arg9);
+
+static void func_80198184(func_80198184_arg0 *arg0, func_80198184_arg0 *arg1, DVECTOR *arg2, DVECTOR *arg3);
 
 s32 func_80198C34(func_80198C34_arg0 *arg0);
 
@@ -1089,7 +1098,82 @@ static D_801B3648_Unk3C9FC *func_80197FD0(SVECTOR *arg0, SVECTOR *arg1, SVECTOR 
     return NULL;
 }
 
-INCLUDE_ASM("asm/ovl/effect_116/nonmatchings/effect_116_30F0", func_80198184);
+static void func_80198184(func_80198184_arg0 *arg0, func_80198184_arg0 *arg1, DVECTOR *arg2, DVECTOR *arg3) {
+    s32 x;
+    s32 y;
+    s32 absDy;
+    s32 absDx;
+    s32 length;
+    s32 dirX;
+    s32 dirY;
+    s32 scale;
+
+    if (arg0->unk0.vz < 0) {
+        return;
+    }
+    if (arg1 != NULL) {
+        if (arg1->unk0.vz < 0) {
+            return;
+        }
+        y = arg1->unk0.vx - arg0->unk0.vx;
+        absDx = y;
+        if (absDx < 0) {
+            absDx = -absDx;
+        }
+        if (absDx > D_801B3670_SIZE - 1) {
+            absDx = D_801B3670_SIZE - 1;
+        }
+        x = arg0->unk0.vy - arg1->unk0.vy;
+        absDy = x;
+        if (absDy < 0) {
+            absDy = -absDy;
+        }
+        if (absDy > D_801B3670_SIZE - 1) {
+            absDy = D_801B3670_SIZE - 1;
+        }
+        length = D_801B3670[absDy][absDx];
+        if (arg2 != NULL) {
+            if (length == 0) {
+                x = arg3->vx = arg2->vx;
+                y = arg3->vy = arg2->vy;
+            } else {
+                dirX = (x << 12) / length;
+                dirY = (y << 12) / length;
+                x = dirX + arg2->vx;
+                y = dirY + arg2->vy;
+                arg3->vx = dirX;
+                arg3->vy = dirY;
+                if (x == 0 && y == 0) {
+                    x = dirX * 2;
+                    y = dirY * 2;
+                }
+                // the match needs length reused here, and the subtraction in its own statement
+                length = (x * x + y * y) >> 13;
+                length = ONE * 4 - length;
+                x = (x * length) >> 13;
+                y = (y * length) >> 13;
+            }
+        } else {
+            if (length == 0) {
+                arg0->unk0.vz = -1;
+                return;
+            }
+            x = (x << 12) / length;
+            y = (y << 12) / length;
+            arg3->vx = x;
+            arg3->vy = y;
+        }
+        scale = arg1->unk0.pad * 32 / (arg0->unk0.vz + 1024);
+        x = (x * scale) >> 12;
+        y = (y * scale) >> 12;
+    } else {
+        x = y = 0;
+    }
+    arg0->unk8.vx = arg0->unk0.vx + x;
+    arg0->unk0.vx -= x;
+    arg0->unk8.vy = arg0->unk0.vy + y;
+    arg0->unk0.vy -= y;
+}
 
 INCLUDE_ASM("asm/ovl/effect_116/nonmatchings/effect_116_30F0", func_80198398);
 
