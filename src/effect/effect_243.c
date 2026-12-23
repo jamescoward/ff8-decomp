@@ -17,6 +17,7 @@
 #include "cd.h"
 #include "snd_init.h"
 
+#define D_801CCF88_FLAG_80 0x80
 #define D_801CD008_VALUE_FF 0xFF
 #define D_801CD008_FLAG_80 0x80
 #define FUNC_801A18F0_COUNT 12
@@ -1390,7 +1391,20 @@ void func_801A8158(void) {
     }
 }
 
-INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A81B8);
+void func_801A81B8(void) {
+    // The match needs one local reused for the script word and then the index.
+    s32 value = D_801CCF60->unk4A;
+
+    if (value & D_801CCF60_STRUCT_UNK4A_FLAG_8000) {
+        D_801CCF60->unk45 = -1;
+    }
+    if (value & D_801CCF60_STRUCT_UNK4A_FLAG_4000) {
+        D_801CCF60->unk45 = 0;
+    }
+    value = D_801CCF60->unk44;
+    D_801CCF88[value] |= D_801CCF88_FLAG_80;
+    D_801CCF7C++;
+}
 
 void func_801A8230(void) {
     D_800EF724 |= D_800EF724_FLAG_8000;
