@@ -9,6 +9,23 @@
   "status": "matched",
   "updated": "2026-12-23"
  },
+ "asm/ovl/effect_146/nonmatchings/effect_146/func_801A0774": {
+  "attempts": 1,
+  "hint_rounds": [
+   {
+    "best_after": null,
+    "best_before": null,
+    "date": "2026-12-23",
+    "status": "skipped"
+   }
+  ],
+  "model": "opus",
+  "notes": [
+   "for a person: blocked in round 1: Six instructions at 0x801A07E4-0x801A07F8 (lw $t5,4 / lw $t4,0 / sra $t6,$t5,16 / ctc2 to GTE control registers $8, $9 and $13) load the SVECTOR at 0xD0 into the first light matrix row and its pad into the red back colour. gcc never emits ctc2 and no macro in include/psxsdk/ produces this sequence, so I tested with a gte_* style macro at the top of base.c. A person needs to decide whether that macro may go in, and where: include/psxsdk/inline_c.h, or the .c file as menumain2.c, menumain2b.c, fe_object1.c and we_object6.c do with theirs. The macro's name (gte_ldL1RBK) is only a stand-in, and I don't know whether an SDK macro like it existed. The same ctc2 $t6,$13 instruction appears in 30 other asm files, so the decision probably affects those too. If approved, the draft's other changes go in with it: unk38 and unk40 split out of the padding in func_801A3060_scratch, and prototypes for func_801A00DC and func_801A041C. The draft's \"NOT ALLOWED\" comment must come out."
+  ],
+  "status": "skipped",
+  "updated": "2026-12-23"
+ },
  "asm/ovl/effect_146/nonmatchings/effect_146/func_801A1144": {
   "attempts": 1,
   "best_diff": 0,
