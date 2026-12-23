@@ -11,6 +11,7 @@
 #include "psxsdk/libgte.h"
 #include "psxsdk/inline_c.h"
 #include "effect/gte_func_801A00DC.h"
+#include "effect/gte_func_801A0370.h"
 #include "effect/gte_func_801A0774.h"
 #include "effect/gte_func_801A2144.h"
 
@@ -221,11 +222,17 @@ void port_gte_sttr(u32);
 
 /* include/effect/gte_func_*.h */
 void port_gte_func_801A00DC(u32);
+void port_gte_func_801A0370_ld(u32, u32);
+u32 port_gte_func_801A0370_st(u32); /* the next SVECTOR */
 void port_gte_func_801A0774(u32);
 void port_gte_func_801A2144_ld(u32);
 void port_gte_func_801A2144_st(u32);
 #undef gte_func_801A00DC
 #define gte_func_801A00DC(r0) port_gte_func_801A00DC((u32)(r0))
+#undef gte_func_801A0370_ld
+#define gte_func_801A0370_ld(r0, r1) port_gte_func_801A0370_ld((u32)(r0), (u32)(r1))
+#undef gte_func_801A0370_st
+#define gte_func_801A0370_st(r0) ((r0) = (SVECTOR *)port_gte_func_801A0370_st((u32)(r0)))
 #undef gte_func_801A0774
 #define gte_func_801A0774(r0) port_gte_func_801A0774((u32)(r0))
 #undef gte_func_801A2144_ld

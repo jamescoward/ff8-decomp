@@ -5,6 +5,7 @@
 #include "common.h"
 #include "effect.h"
 #include "effect/lib/rot.h"
+#include "effect/lib/func_801A0370.h"
 
 INCLUDE_ASM("asm/ovl/effect_116/nonmatchings/effect_116_30F0", func_801930F0);
 
@@ -21,7 +22,9 @@ void func_80193214(SVECTOR *arg0, MATRIX *arg1) {
     MulMatrix0(&yx, &rz, arg1);
 }
 
-INCLUDE_ASM("asm/ovl/effect_116/nonmatchings/effect_116_30F0", func_801932A4);
+void func_801932A4(EffectVertexAnim *anim, s32 frameA, s32 frameB, s32 t, SVECTOR *out) {
+    func_801A0370_1(anim, frameA, frameB, t, out);
+}
 
 INCLUDE_ASM("asm/ovl/effect_116/nonmatchings/effect_116_30F0", func_801933A8);
 

@@ -47,6 +47,49 @@ ASM_FREE = ("include/include_asm.h", "include/psxsdk/", "src/psxsdk/")
 # The inline asm macros the owner allowed outside the SDK (AGENTS.md, "Portable code"): each only in
 # its own file, and only word for word.
 ALLOWED_ASM = {
+    "include/effect/gte_func_801A00DC.h": (r'''#define gte_func_801A00DC(r0) __asm__ volatile ( \
+    "swc2   $9, 0( %0 )" \
+    : \
+    : "r"(r0) \
+    : "memory")
+''',),
+    "include/effect/gte_func_801A0370.h": (r'''#define gte_func_801A0370_ld(r0, r1) __asm__ volatile ( \
+    "lhu    $12, 0( %0 );" \
+    "lhu    $13, 0( %1 );" \
+    "nop;" \
+    "sub    $12, $12, $13;" \
+    "mtc2   $12, $9;" \
+    "lhu    $12, 2( %0 );" \
+    "lhu    $14, 2( %1 );" \
+    "nop;" \
+    "sub    $12, $12, $14;" \
+    "mtc2   $12, $10;" \
+    "lhu    $12, 4( %0 );" \
+    "lhu    $15, 4( %1 );" \
+    "nop;" \
+    "sub    $12, $12, $15;" \
+    "mtc2   $12, $11" \
+    : \
+    : "r"(r0), "r"(r1) \
+    : "$12", "$13", "$14", "$15")
+''', r'''#define gte_func_801A0370_st(r0) __asm__ volatile ( \
+    "mfc2   $12, $9;" \
+    "nop;" \
+    "add    $12, $12, $13;" \
+    "sh     $12, 0( %0 );" \
+    "mfc2   $12, $10;" \
+    "nop;" \
+    "add    $12, $12, $14;" \
+    "sh     $12, 2( %0 );" \
+    "mfc2   $12, $11;" \
+    "nop;" \
+    "add    $12, $12, $15;" \
+    "sh     $12, 4( %0 );" \
+    "addiu  %0, %0, 8" \
+    : "=r"(r0) \
+    : "0"(r0) \
+    : "$12", "$13", "$14", "$15", "memory")
+''',),
     "include/effect/gte_func_801A0774.h": (r'''#define gte_func_801A0774(r0) __asm__ volatile ( \
     "lw     $13, 4( %0 );" \
     "lw     $12, 0( %0 );" \
@@ -57,12 +100,6 @@ ALLOWED_ASM = {
     : \
     : "r"(r0) \
     : "$12", "$13", "$14")
-''',),
-    "include/effect/gte_func_801A00DC.h": (r'''#define gte_func_801A00DC(r0) __asm__ volatile ( \
-    "swc2   $9, 0( %0 )" \
-    : \
-    : "r"(r0) \
-    : "memory")
 ''',),
     "include/effect/gte_func_801A2144.h": (r'''#define gte_func_801A2144_ld(r0) __asm__ volatile ( \
     "lhu    $12, 0( %0 );" \

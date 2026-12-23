@@ -107,6 +107,25 @@ void port_gte_ldbkdir(u32 r, u32 g, u32 b) {
 /* IR1 alone, as a word. */
 void port_gte_func_801A00DC(u32 out) { W(out, 0) = (u32)(int32_t)(int16_t)D_R(9); }
 
+/* r0 - r1 to IR1 to IR3. On the PS1 r1 stays in registers until the store. */
+static uint16_t kept[3];
+void port_gte_func_801A0370_ld(u32 r0, u32 r1) {
+    unsigned i;
+    for (i = 0; i < 3; i++) {
+        kept[i] = H(r1, 2 * i);
+        D_W(9 + i, (u32)H(r0, 2 * i) - kept[i]);
+    }
+}
+
+/* IR1 to IR3 plus what the load kept. */
+u32 port_gte_func_801A0370_st(u32 out) {
+    unsigned i;
+    for (i = 0; i < 3; i++) {
+        H(out, 2 * i) = (uint16_t)(D_R(9 + i) + kept[i]);
+    }
+    return out + 8;
+}
+
 /* V0 from three halfwords, which may not be word aligned. */
 void port_gte_func_801A2144_ld(u32 v) {
     D_W(0, (u32)H(v, 0) | (u32)H(v, 2) << 16);
