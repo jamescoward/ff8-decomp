@@ -66,8 +66,7 @@ static void *func_801E811C(void *arg0, void *arg1, s32 arg2, s32 arg3);
 // Only this file uses these two, but the pointer table in the rodata still in asm needs global symbols to link.
 void *func_801E81B8(func_801E6254_arg0 *arg0, void *arg1, LINE_F2 *arg2, s32 arg3, s32 arg4, s32 arg5);
 void *func_801E8598(s32 arg0, void *arg1, void *arg2, s32 arg3, s32 arg4, s32 arg5);
-// Only this file calls this. Declared static, it would warn as used but never defined.
-void *func_801E69E4(func_801E6254_arg0 *arg0, void *arg1, void *arg2, s32 arg3, s32 arg4, s32 arg5);
+static void *func_801E69E4(func_801E6254_arg0 *arg0, void *arg1, void *arg2, s32 arg3, s32 arg4, s32 arg5);
 static void *func_801E6B84(func_801E6254_arg0 *arg0, void *arg1, void *arg2, s32 arg3, s32 arg4, s32 arg5);
 static void *func_801E8A08(void *arg0, void *arg1, s32 arg2, s32 arg3, u8 *arg4);
 
@@ -586,7 +585,33 @@ void * func_801E6994(s32 a0, s32 a1, s16 a2, s16 a3) {
     return DrawMenuWindow(a0, a1, ONE, g_menuTint[MENU_TINT_NORMAL]);
 }
 
-INCLUDE_ASM("asm/ovl/menusts/nonmatchings/menusts", func_801E69E4);
+static void *func_801E69E4(func_801E6254_arg0 *arg0, void *arg1, void *arg2, s32 arg3, s32 arg4, s32 arg5) {
+    GfSaveData *gf = &g_gameState.gfs[arg5];
+    CharacterData *character;
+    s32 color;
+    u8 *name;
+    s32 x; // passing arg3 and arg4 directly instead of x and y does not match
+    s32 y;
+
+    if (!(gf->exists & GF_EXISTS)) {
+        return arg2;
+    }
+    character = &g_gameState.chars[arg0->unk36];
+    color = func_801F3FB4(func_801F2240(arg5));
+    arg3 += arg5 / 8 * 160;
+    arg4 += arg5 % 8 * 13;
+    name = getMagicNamePtr(arg5 + 64);
+    x = arg3;
+    y = arg4;
+    arg2 = func_801F0FEC(arg1, arg2, x, y, name, color);
+    if ((character->junctedGfs >> arg5) & 1) {
+        x -= 10;
+        arg2 = drawIcon(arg1, arg2, ICON_JUNCTION_MARK, x, y, g_menuTint[MENU_TINT_NORMAL]);
+    }
+    x = arg3 + 101;
+    y = arg4 + 3;
+    return func_801F4EA8(arg1, arg2, x, y, character->gfCompatibility[arg5]);
+}
 
 static void *func_801E6B84(func_801E6254_arg0 *arg0, void *arg1, void *arg2, s32 arg3, s32 arg4, s32 arg5) {
     MenuDisplayConfig *cfg = &g_menuDisplayCfg;
