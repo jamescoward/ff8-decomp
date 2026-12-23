@@ -795,18 +795,11 @@
   "best_diff": 0,
   "model": "opus",
   "notes": [
-   "for a person: split wrong. The line func_800BB180 in config/symbols.battle.txt cuts this function in two. With that line removed, C that queues the source rectangle like its siblings func_800BB024 and func_800BB0DC matches byte for byte (tested against the two halves joined): p = &D_800F1468[D_800F1668++]; if (D_800F1668 < FUNC_800BAEE8_ENTRY_COUNT) { p->unk0 = 3; p->unk4 = *(RECT *)arg0; p->unkC.word = (arg2 << 16) | arg1; }"
+   "Queues an upload entry of kind 3 in D_800F1468: it copies the source rectangle and packs the two halfword arguments into one word. Does nothing when the queue is full.",
+   "It used to be cut in two by a wrong func_800BB180 line in config/symbols.battle.txt."
   ],
-  "status": "skipped",
-  "updated": "2026-12-22"
- },
- "asm/ovl/battle/nonmatchings/bc_object11/func_800BB180": {
-  "attempts": 0,
-  "notes": [
-   "Split wrong: starts mid-function (reads $t1, $v0, $a3 and $t0 without setting them), so it's the tail of the function before it. Needs a splat config change."
-  ],
-  "status": "skipped",
-  "updated": "2026-11-28"
+  "status": "matched",
+  "updated": "2026-12-23"
  },
  "asm/ovl/battle/nonmatchings/bc_object11/func_800BB1B4": {
   "attempts": 1,
@@ -2870,18 +2863,11 @@
   "best_diff": 0,
   "model": "opus",
   "notes": [
-   "for a person: split wrong. The line func_800D0868 in config/symbols.battle.txt cuts this function in two. With that line removed, C that writes arg1 to a 4-bit bitfield (the low bits of func_800D0C3C_block.unk10) matches byte for byte (tested against the two halves joined): for arg0 < 0 it writes the blocks at getScratchAddr(0xF6) and getScratchAddr(0xFB), else the first when (arg0 & 3) >= 2 and the second otherwise."
+   "Writes arg1 to the 4-bit field in the low bits of unk10 of one of two scratchpad blocks, chosen by the low two bits of arg0, or of both blocks when arg0 is negative.",
+   "It used to be cut in two by a wrong func_800D0868 line in config/symbols.battle.txt."
   ],
-  "status": "skipped",
-  "updated": "2026-12-22"
- },
- "asm/ovl/battle/nonmatchings/bc_object17/func_800D0868": {
-  "attempts": 0,
-  "notes": [
-   "Split wrong: starts mid-function (reads $v1, $a3 and $t0 without setting them), so it's the tail of the function before it. Needs a splat config change."
-  ],
-  "status": "skipped",
-  "updated": "2026-11-28"
+  "status": "matched",
+  "updated": "2026-12-23"
  },
  "asm/ovl/battle/nonmatchings/bc_object17/func_800D0904": {
   "attempts": 0,
