@@ -27,8 +27,6 @@ IMPLICIT StartRCnt src/snd_dma.c # no header declares it yet
 IMPLICIT StopRCnt src/snd_dma.c # no header declares it yet
 IMPLICIT UnDeliverEvent src/snd_dma.c # no header declares it yet
 IMPLICIT addPrimitive src/battle/bc_object21.c # no header declares it yet
-IMPLICIT applyButtonRemapTranslation src/battle/bc_object17.c # including input/button_remap.h gives a compile error, new warnings or different code: the call and the declaration disagree
-IMPLICIT applyButtonRemapTranslation src/battle_results/update.c # including input/button_remap.h gives a compile error, new warnings or different code: the call and the declaration disagree
 IMPLICIT cdReadSync src/battle/bc_object1.c # including cdrom.h gives a compile error, new warnings or different code: the call and the declaration disagree
 IMPLICIT cdReadSync src/ovl/field_init/field_init.c # including cdrom.h gives a compile error, new warnings or different code: the call and the declaration disagree
 IMPLICIT decodeMessage src/menu/menushop/menushop.c # including numstr.h gives a compile error, new warnings or different code: the call and the declaration disagree

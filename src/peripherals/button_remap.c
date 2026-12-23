@@ -17,7 +17,8 @@ static s32 remapButtonIndex(s32 index);
  * @param bitmask Pad button bits.
  * @return The translated button bits.
  */
-u16 applyButtonRemapTranslation(u16 bitmask) {
+s32 applyButtonRemapTranslation(s32 arg0) {
+    u16 bitmask = arg0;
     s32 top;
     u8* table;
     s32 result;
@@ -43,7 +44,7 @@ u16 applyButtonRemapTranslation(u16 bitmask) {
         }
     }
 
-    return top | result;
+    return (top | result) & 0xFFFF;
 }
 
 

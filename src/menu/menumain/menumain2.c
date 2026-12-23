@@ -835,7 +835,8 @@ void func_801F12F0(void) {
 
 static s32 func_801F12FC(void) {
     u16 result = 0;
-    s32 pressedButtons = applyButtonRemapTranslation(GetPressedButtons(0, 0));
+    // The match needs the button words narrowed on both sides of the call.
+    s32 pressedButtons = (u16)applyButtonRemapTranslation(GetPressedButtons(0, 0) & 0xFFFF);
 
     D_801FAAF2--;
 
@@ -959,7 +960,8 @@ static void func_801F1584(void) {
         cfg->inputRepeat = input;
         cfg->inputNew = input;
     } else {
-        s32 newInputRaw = applyButtonRemapTranslation(GetPressedButtons(0, 0));
+        // Narrowed on both sides for the match, as in func_801F12FC.
+        s32 newInputRaw = (u16)applyButtonRemapTranslation(GetPressedButtons(0, 0) & 0xFFFF);
         s32 oldInputRaw = cfg->inputRaw;
         s32 stickAxis2 = GetAnalogStickAxis(0, 2, 0);
         if (!(newInputRaw & 0xF000) && stickAxis2 >= 0) {

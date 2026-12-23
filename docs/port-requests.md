@@ -336,8 +336,9 @@ Until then: the port's callers read an undefined value. The port needs the funct
 On MIPS the callee widens the value in both directions. A compiler that leaves the upper bits of
 a narrow argument or result undefined gives the caller garbage there.
 
-Until then: nothing guards these. Building the listed callers with the definition's prototype in
-the port would.
+Answered for the four functions named above: each now returns `s32`, narrowed inside the function, and
+`applyButtonRemapTranslation` takes one. They have one declaration each, which every caller uses. The
+same change should work for the calls with no prototype, one function at a time.
 
 ## R19. Enum size on the 3DS
 
