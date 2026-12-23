@@ -60,7 +60,8 @@ class Resolver:
 
     def owner_of_name(self, src, name):
         """Which binary's `name` a reference from `src` means: its own or one under it, else the one
-        other binary that has it, else a trampoline among the slotted binaries that have it."""
+        other binary that has it. In a slot, even a single one goes through a trampoline: what is
+        loaded there may be an overlay with no C yet, such as most battle stages."""
         for b in self.chain(src):
             if b in self.bins and self.has(b, name):
                 return b
@@ -92,10 +93,11 @@ class Resolver:
                           lambda c: self.starts[c][vram])
 
     def _pick(self, src, what, cands, tramp, name_in=None):
-        if len(cands) == 1:
-            return cands[0]
         if not cands:
             return None
+        # A pointer in a data word (name_in) can only use the trampolines possible_trampolines() made.
+        if len(cands) == 1 and (name_in or self.bins[cands[0]].slot is None):
+            return cands[0]
         if any(self.bins[c].slot is None for c in cands):
             self.report.append("ambiguous: %s uses %s, which %s have, and not all of them are in a slot"
                                % (src, what, ", ".join(cands)))
