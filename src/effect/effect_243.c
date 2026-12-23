@@ -1542,7 +1542,19 @@ void func_801A8544(void) {
 
 INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A85B8);
 
-INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A86C8);
+void func_801A86C8(void) {
+    BattleEffectSlot *slot = D_801CCF6C->unk60[D_801CCF78->unk18.bytes[3]];
+    s32 parts = D_801CCF7C[1];
+
+    if (D_801CCF60->unk4A & D_801CCF60_STRUCT_UNK4A_FLAG_8000) {
+        // The match needs the inverted mask stored back into the local.
+        parts = ~parts;
+        slot->unk07C &= parts;
+    } else {
+        slot->unk07C |= parts;
+    }
+    D_801CCF7C += 2;
+}
 
 void func_801A8744(void) {
 }
