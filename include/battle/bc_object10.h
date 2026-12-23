@@ -29,12 +29,6 @@ extern s16 *D_800E3E24[];
 extern s16 *D_800E3E50[];
 
 typedef struct {
-    /** 0x0 */ s16 unk0;
-    /** 0x2 */ s16 unk2;
-    /** 0x4 */ s16 unk4;
-} func_800B7C48_vec;
-
-typedef struct {
     /** 0x0 */ s16 unk0 : 1;
     /** 0x0 */ s16 unk1 : 5;
     /** 0x0 */ s16 unk6 : 10;
@@ -129,7 +123,6 @@ extern s16 D_800F1A66;
 extern u8 D_800F16BD;
 extern SVECTOR D_800E3D70;
 extern SVECTOR D_800E3D78;
-extern func_800B7C48_vec D_800F02C0;
 
 typedef struct func_800B9BF8_data {
     /** 0x00 */ EffectMesh unk0;
