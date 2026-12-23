@@ -53,7 +53,10 @@ typedef struct {
     /** 0x30 */ s32 *unk30;
     /** 0x34 */ s32 *unk34;
     /** 0x38 */ s32 *unk38;
-    /** 0x3C */ u8 pad3C[0xC8 - 0x3C];
+    /** 0x3C */ s32 unk3C;
+    /** 0x40 */ u8 pad40[0xB8 - 0x40];
+    /** 0xB8 */ SVECTOR unkB8;
+    /** 0xC0 */ u8 padC0[0xC8 - 0xC0];
 } func_801A140C_arg0;
 
 typedef struct {
@@ -134,10 +137,11 @@ u8 *func_801A0774(func_801A3060_scratch *arg0, u32 *arg1, s32 arg2, u8 *arg3);
 u8 *func_801A1144(func_801A3060_scratch *arg0, u32 *arg1, s32 arg2, u8 *arg3);
 void func_801A122C(func_801A140C_arg0 *arg0, s32 *arg1);
 static void func_801A140C(func_801A140C_arg0 *arg0);
+void func_801A2468(func_801A140C_arg0 *arg0);
 static void func_801A2520(void);
 static s32 func_801A3060(func_801A4EA4_arg0 *arg0);
 void func_801A3370(SVECTOR *arg0);
-s32 func_801A382C(func_801A4EA4_arg0 *arg0);
+static s32 func_801A382C(func_801A4EA4_arg0 *arg0);
 s32 func_801A3944(func_801A4EA4_arg0 *arg0);
 s32 func_801A3BF0(func_801A4EA4_arg0 *arg0);
 void func_801A4258(SVECTOR *arg0, SVECTOR *arg1);
@@ -391,7 +395,35 @@ static s32 func_801A3060(func_801A4EA4_arg0 *arg0) {
 
 INCLUDE_ASM("asm/ovl/effect_146/nonmatchings/effect_146", func_801A3370);
 
-INCLUDE_ASM("asm/ovl/effect_146/nonmatchings/effect_146", func_801A382C);
+static s32 func_801A382C(func_801A4EA4_arg0 *arg0) {
+    func_801A140C_arg0 *scratch;
+    s32 frame;
+
+    D_800EF738[1].unk001_1 = 0;
+    if (arg0->unkC < 68) {
+        scratch = func_800B3698(sizeof(*scratch));
+        scratch->unk30 = D_801CAA3C;
+        scratch->unkB8 = arg0->unk10;
+        frame = arg0->unkC;
+        if (frame >= 64) {
+            frame -= 64;
+            scratch->unk3C = ONE - frame * 1024;
+        } else {
+            scratch->unk3C = ONE;
+        }
+        func_801A2468(scratch);
+        func_800B36B8(sizeof(*scratch));
+    }
+    if (D_800EEC5C & (BATTLE_STATE_UNK001 | BATTLE_STATE_UNK200)) {
+        return 0;
+    }
+    arg0->unkC++;
+    if (arg0->unkC > 68) {
+        D_800EF738[1].unk001_1 = 1;
+        return 2;
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/ovl/effect_146/nonmatchings/effect_146", func_801A3944);
 
