@@ -5,6 +5,18 @@
 #include "common.h"
 #include "effect/effect_260_53B8.h"
 
+typedef struct {
+    /** 0x0 */ u8 unk0;
+    /** 0x1 */ u8 unk1;
+    /** 0x2 */ u8 unk2;
+    /** 0x3 */ u8 unk3;
+    /** 0x4 */ u8 unk4;
+} D_801BA920_Struct;
+
+extern D_801BA920_Struct *D_801BA920;
+
+void func_801A54F8(void);
+
 INCLUDE_ASM("asm/ovl/effect_260/nonmatchings/effect_260_53B8", func_801A53B8);
 
 INCLUDE_ASM("asm/ovl/effect_260/nonmatchings/effect_260_53B8", func_801A53F0);
@@ -15,9 +27,29 @@ INCLUDE_ASM("asm/ovl/effect_260/nonmatchings/effect_260_53B8", func_801A54F8);
 
 INCLUDE_ASM("asm/ovl/effect_260/nonmatchings/effect_260_53B8", func_801A55A4);
 
-INCLUDE_ASM("asm/ovl/effect_260/nonmatchings/effect_260_53B8", func_801A562C);
+static s32 func_801A562C(s32 arg0) {
+    s32 ready = 0;
 
-INCLUDE_ASM("asm/ovl/effect_260/nonmatchings/effect_260_53B8", func_801A56C0);
+    if ((arg0 < D_801BA920->unk4 && D_801BA920->unk2 != 0 && D_801BA920->unk1 == 0) || arg0 + 1 < D_801BA920->unk4) {
+        ready = 1;
+    }
+    if (ready == 0) {
+        func_801A54F8();
+    }
+    return ready;
+}
+
+static s32 func_801A56C0(s32 arg0) {
+    s32 ready = 0;
+
+    if ((arg0 < D_801BA920->unk4 && D_801BA920->unk2 != 0 && D_801BA920->unk1 == 0) || arg0 + 1 < D_801BA920->unk4) {
+        ready = 1;
+    }
+    if (ready == 0) {
+        func_801A54F8();
+    }
+    return ready;
+}
 
 INCLUDE_ASM("asm/ovl/effect_260/nonmatchings/effect_260_53B8", func_801A5754);
 

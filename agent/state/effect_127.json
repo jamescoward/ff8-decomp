@@ -1,4 +1,148 @@
 {
+ "asm/ovl/effect_127/nonmatchings/effect_127/func_801A0020": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-23",
+    "status": "matched"
+   }
+  ],
+  "model": "opus",
+  "notes": [
+   "Reads a count from the stream cursor, then projects that many flat triangles through the GTE and writes each visible one as a primitive linked into the ordering table. It skips triangles with GTE range errors, back faces (unless flag 0x10 is set) and triangles whose vertices are all off screen on the same axis; it optionally depth-cues the colour, adds unk018 to the average Z and clamps the result at 0 before picking the table slot. It leaves the cursor after the last entry and returns the advanced primitive pointer; its only caller is func_801A1C88."
+  ],
+  "status": "matched",
+  "updated": "2026-12-23"
+ },
+ "asm/ovl/effect_127/nonmatchings/effect_127/func_801A0308": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-23",
+    "status": "matched"
+   }
+  ],
+  "model": "opus",
+  "notes": [
+   "Reads a counted list of flat-coloured quad entries from the prim build's stream cursor, transforms each quad's four vertices with the GTE, and drops quads that fail the GTE flag or facing test or have all four corners past the same screen limit. It writes each remaining quad as a primitive with optional semi-transparency and depth cueing, links it into the ordering table at its average depth plus unk018 (clamped to 0 or more), then stores the advanced stream cursor and returns the next free primitive address. func_801A1C88 calls it when the second list in the stream is not empty."
+  ],
+  "status": "matched",
+  "updated": "2026-12-23"
+ },
+ "asm/ovl/effect_127/nonmatchings/effect_127/func_801A0648": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-23",
+    "status": "matched"
+   }
+  ],
+  "model": "opus",
+  "notes": [
+   "Walks the run of flat-coloured textured triangles at the stream cursor, projects each one with the GTE, and writes a textured triangle prim with the flags' semi-transparency, texture page, CLUT and depth-cue changes applied. It drops triangles that face away (unless flagged two-sided), set either of two GTE error flags, or have all three corners past the clip limit on the same axis. The rest are linked into the ordering table at a depth offset by unk018 and clamped at zero, and it returns the advanced prim cursor. func_801A1C88 calls it for the third kind of entry in the stream."
+  ],
+  "status": "matched",
+  "updated": "2026-12-23"
+ },
+ "asm/ovl/effect_127/nonmatchings/effect_127/func_801A09D4": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-23",
+    "status": "matched"
+   }
+  ],
+  "model": "opus",
+  "notes": [
+   "Reads a count from the stream cursor, then projects that many flat-coloured textured quads through the GTE and writes each visible one as a primitive linked into the ordering table. It copies the UV words, optionally replaces or offsets the texture page and CLUT ids from the prim build, and skips quads with GTE range errors, back faces (unless flag 0x10 is set) and quads whose four corners are all off screen on the same axis. It optionally depth-cues the colour, adds unk018 to the average Z and clamps the result at 0 before picking the table slot, then stores the advanced cursor and returns the next free primitive address; its only caller is func_801A1C88."
+  ],
+  "status": "matched",
+  "updated": "2026-12-23"
+ },
+ "asm/ovl/effect_127/nonmatchings/effect_127/func_801A0DB8": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-23",
+    "status": "matched"
+   }
+  ],
+  "model": "opus",
+  "notes": [
+   "Reads a count and that many gouraud triangle entries from the mesh stream at prim->cursor, projects each one's three vertices with the GTE, and writes a gouraud triangle prim with optional semi-transparency and depth cueing. It drops triangles that fail the GTE flag, facing or screen clip tests, adds prim->unk018 to the average depth (clamped at 0) before linking the prim into the ordering table, then stores the advanced stream cursor and returns the next free prim address; func_801A1C88 calls it as the fifth of its eight emitters."
+  ],
+  "status": "matched",
+  "updated": "2026-12-23"
+ },
+ "asm/ovl/effect_127/nonmatchings/effect_127/func_801A10DC": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-23",
+    "status": "matched"
+   }
+  ],
+  "model": "opus",
+  "notes": [
+   "Reads a count and that many gouraud quad entries from the stream cursor, transforms their vertices with the GTE, and skips quads that fail the GTE flag, facing or screen clip tests. For the rest it writes the colours (depth cued when the flag is set), adds the unk018 bias to the average Z and clamps it at 0, and links the quad into the ordering table. It stores the advanced stream cursor and returns the next free prim position; func_801A1C88 calls it for the sixth entry list in the stream."
+  ],
+  "status": "matched",
+  "updated": "2026-12-23"
+ },
+ "asm/ovl/effect_127/nonmatchings/effect_127/func_801A1480": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-23",
+    "status": "matched"
+   }
+  ],
+  "model": "opus",
+  "notes": [
+   "Goes through the gouraud textured triangles at the stream cursor, transforms each with the GTE, and writes nine-word prims with the colours, UVs, texture page and CLUT that the flags ask for. It drops triangles that are back-facing (unless the two-sided flag is set), overflow in the GTE or have all three vertices off screen on the same axis. It links the rest into the ordering table at the average depth plus unk018, clamped at 0, then stores the advanced stream cursor and returns the advanced prim pointer. It is called only from func_801A1C88."
+  ],
+  "status": "matched",
+  "updated": "2026-12-23"
+ },
+ "asm/ovl/effect_127/nonmatchings/effect_127/func_801A1840": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-23",
+    "status": "matched"
+   }
+  ],
+  "model": "opus",
+  "notes": [
+   "Reads a count from the stream cursor, then projects that many gouraud textured quads through the GTE and writes each visible one as a primitive linked into the ordering table, applying the flags' semi-transparency, texture page, CLUT and depth-cue changes. It skips quads that set either of two GTE error flags, face away (unless flag 0x20 is set) or have all four corners past the clip limit on the same axis. It adds unk018 to the average Z and clamps the result at 0 before picking the table slot, leaves the cursor after the last entry and returns the advanced primitive pointer; its only caller is func_801A1C88."
+  ],
+  "status": "matched",
+  "updated": "2026-12-23"
+ },
  "asm/ovl/effect_127/nonmatchings/effect_127/func_801A1C88": {
   "attempts": 1,
   "best_diff": 0,

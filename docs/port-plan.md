@@ -425,12 +425,11 @@ item.
 
 After that: the other three discs, then what the end of Phase D leaves for later.
 
-**With the other discs: the fields that aren't on disc 1.** Of the field numbers 72 to 981, disc 1
-has 306 rooms. The field overlay's table at `0x800C2568` gives the other 604 its entry 0, one
-stand-in file whose model table the loader can't read, so starting there crashes while loading: on
-the host, the 3DS and the PS1 (tried in the emulator with 433, 550 and 706). It isn't a fault to
-look for. Presumably the other discs have those rooms and a table of their own, which nobody has
-checked. Disc 1 has:
+**The fields that aren't on disc 1.** Of the field numbers 72 to 981, disc 1 has 306 rooms and disc
+2 has 480. The field overlay has a table of each disc's rooms (at `0x800C2568` on disc 1). It gives
+every other number its entry 0, a placeholder called `testno` whose model table the loader can't
+read, so starting there crashes while loading: on the host, the 3DS and the PS1 (tried in the
+emulator with 433, 550 and 706). It isn't a fault to look for. Disc 1 has:
 
 73-75, 77-80, 82-83, 85-97, 99-102, 104, 106, 108, 110, 112, 114, 116, 118, 120-121, 123, 125, 127,
 129-137, 139, 141, 145, 148, 150, 154, 156, 158-163, 165, 168, 170, 172, 174-175, 177-182, 185,
@@ -438,17 +437,43 @@ checked. Disc 1 has:
 679-682, 684-687, 690-692, 697, 700, 702-704, 708, 712-713, 716-768, 774, 783-792, 817-822, 892-932.
 
 From a new game, 296 of the 306 run for 200 vblanks on the host. The other ten don't, and don't
-reach frame 60 on the PS1 either: 83, 89, 93, 94, 96, 97, 99, 100, 329 and 718. Whether they work
-later in the story isn't known.
+reach frame 60 on the PS1 either. Eight are test rooms by their file names: 83 (`test6`), 89, 93,
+94, 96, 97, 99 and 100 (`testbl0` to `testbl14`). The others are 329 (`domt6_1`) and 718
+(`glclub3`), whose model tables have the placeholder's old form on both discs.
 
-Later, once the game plays through (the owner's idea, 23 December 2026): **one data file made ahead of
-time**. A tool on the player's PC would turn their own four discs into a single file for the console, or
-an installable app that holds it. It would do away with changing discs, make installing simpler, store
-once what several discs repeat, and could hold textures already converted to the 3DS's format and movies
-in a smaller one. Measure what the discs share and what converting textures costs on a console before
-choosing. If the console test shows that converting textures while playing is too slow, that part may come
-sooner. The file is made from the player's discs, so it is never shared or committed. Until then the port
-reads the discs as they are, which leaves fewer places for bugs.
+Disc 2 has 203 of disc 1's rooms, byte for byte the same, and 277 that disc 1 doesn't have:
+
+103, 105, 107, 109, 113, 115, 117, 119, 122, 124, 126, 128, 138, 140, 142-144, 146-147, 149,
+151-153, 155, 157, 164, 166-167, 169, 171, 173, 176, 183-184, 186-213, 233, 250, 252-259, 276-293,
+498-510, 600-622, 625-637, 640-675, 678, 683, 688-689, 693-696, 698-699, 701, 705-707, 709-711,
+714-715, 769-773, 775-782, 793-816, 827, 831, 834, 849-858, 879-891, 933-950, 965-966.
+
+Of those, 147, 186 and 200 load from disc 2 on the PS1 emulator, from a new game and past its
+request for disc 1. These 327 are on neither disc, so discs 3 and 4 may have some of them:
+
+72, 76, 81, 84, 98, 111, 216, 294-306, 346-353, 359-380, 382-383, 385-386, 388-389, 391-392,
+394-497, 511-599, 623-624, 638-639, 823-826, 828-830, 832-833, 835-848, 859-878, 951-964, 967-981.
+
+**What disc 2 needs from the port.** No decompilation of its own: its code is disc 1's. The main
+program is the same byte for byte. In the field overlay, 741 instructions differ, all of them in an
+address: a larger table of rooms makes the overlay 4200 bytes longer and moves the data after it.
+That is the work for the port, since it relocates disc 1's layout and so can't run a disc 2 image as
+it is. The other overlays that differ keep their size. Battle and the intro have tables of file
+positions on the disc, which change. The world map, cards, the debug menu, seven of the menus and
+nine battle effects differ in at most five words each, which look like leftover bytes between
+strings and tables.
+
+Later, once the game plays through (the owner's idea, 23 December 2026): **one data file made ahead
+of time**. A tool on the player's PC would turn their own four discs into a single file for the
+console, or an installable app that holds it. It would do away with changing discs, make installing
+simpler, store once what several discs repeat, and could hold textures already converted to the
+3DS's format and movies in a smaller one. Discs 1 and 2 hold 1237 MB of game data (`FF8DISC1.IMG`
+and `FF8DISC2.IMG`), and 822 MB once every 2048-byte sector is stored only once. By file, 2047 of
+disc 1's 2414 files are on disc 2 unchanged, 271 MB of its 636. The 32 movies are 328 MB of disc 1,
+and only one small one is on disc 2 too. Measure what converting textures costs on a console before
+choosing. If the console test shows that converting textures while playing is too slow, that part
+may come sooner. The file is made from the player's discs, so it is never shared or committed. Until
+then the port reads the discs as they are, which leaves fewer places for bugs.
 
 Also later (the owner's idea, the same day): **replacement textures**. The 3DS renderer already caches
 textures by a hash of their contents, so a pack could be looked up by that hash while playing, or built

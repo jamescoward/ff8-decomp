@@ -15,6 +15,7 @@
 #include "battle/bc_object13.h"
 #include "battle/bc_object14.h"
 #include "battle/bc_object15.h"
+#include "battle/bc_object17.h"
 #include "battle/bc_object21.h"
 #include "sound.h"
 #include "snd_init.h"
