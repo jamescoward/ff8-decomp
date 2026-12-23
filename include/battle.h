@@ -744,6 +744,7 @@ typedef struct {
             /* 0x02 */ u8 bgB;       /**< GTE background blue (loaded into BBK). */
             /* 0x03 */ u8 pad0B;
         } bytes;
+        /** 0x00 */ CVECTOR cv;
     } unk08;
     /* 0x0C */ s32 depth;            /**< Depth/sort key. */
     /* 0x10 */ u16 unk10;
