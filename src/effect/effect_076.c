@@ -107,10 +107,10 @@ func_800B2A84_List *func_801A0000(EffectAnimSet *arg0) {
     func_800B2A00(&D_801A969C, D_801A888C, sizeof(D_801A969C_Node), 100);
     task = func_800B2A84(&D_801A969C, func_801A5970);
     task->unkC = 0;
-    for (i = D_801A970C_COUNT - 1; i >= 0; i--) {
+    for (i = 0; i < D_801A970C_COUNT; i++) {
         D_801A970C[i].unk0 = 0;
     }
-    for (i = D_801AA38C_COUNT - 1; i >= 0; i--) {
+    for (i = 0; i < D_801AA38C_COUNT; i++) {
         D_801AA38C[i].unk0 = 0;
     }
     func_800BB084(D_801CDA04);
@@ -149,6 +149,7 @@ static void func_801A0258(u8 arg0, u8 *arg1) {
     s32 last;
     s32 mask;
 
+    // Masking through a local is needed for the match.
     mask = 0xFF;
     arg0 &= mask;
     if (arg0 == CdlDataReady && D_801ABCAC.unk4 != 0) {
