@@ -1268,7 +1268,30 @@ void func_801A3758(void) {
 void func_801A3760(void) {
 }
 
-INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A3768);
+void func_801A3768(void) {
+    s16 *args = D_801CCF78->unkA0;
+    D_801CCF78_Struct *from = func_801A11DC(args[0]);
+    D_801CCF78_Struct *to = func_801A11DC(args[1]);
+    D_801CCF78_Struct *dst;
+    s32 delta;
+    s32 offset;
+
+    delta = to->unk94.vx - from->unk94.vx;
+    dst = D_801CCF78;
+    delta = delta * dst->unk50[0].half.unk2 / 256;
+    offset = dst->unk50[3].half.unk2;
+    dst->unk94.vx = from->unk94.vx + delta + offset;
+
+    delta = to->unk94.vy - from->unk94.vy;
+    delta = delta * dst->unk50[1].half.unk2 / 256;
+    offset = dst->unk50[4].half.unk2;
+    dst->unk94.vy = from->unk94.vy + delta + offset;
+
+    delta = to->unk94.vz - from->unk94.vz;
+    delta = delta * dst->unk50[2].half.unk2 / 256;
+    offset = dst->unk50[5].half.unk2;
+    dst->unk94.vz = from->unk94.vz + delta + offset;
+}
 
 void func_801A3874(void) {
 }
