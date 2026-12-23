@@ -165,6 +165,8 @@ void port_wav_open(const char *path);
 void port_wav_write(const int16_t *samples, unsigned int frames);
 /* How many samples a channel are in the file. */
 unsigned int port_wav_position(void);
+/* Close the file before the program ends, once nothing mixes sound any more. */
+void port_wav_close(void);
 
 /* --- scripted runs (script.c) --------------------------------------------------------------------- */
 
