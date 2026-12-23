@@ -1203,7 +1203,17 @@ void func_801A7448(void) {
 void func_801A746C(void) {
 }
 
-INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A7474);
+void func_801A7474(void) {
+    s32 count;
+
+    func_801A1188(D_801CCF7C[1]);
+    count = D_801CCF7C[2]; // the compiled code only matches the original with the count read before the stores
+    D_801CCF78->unkB8[0].ptr = D_801CCF7C + 3;
+    D_801CCF78->unkB8[1].ptr = NULL;
+    D_801CCF78->unkB8[2].word = 0;
+    D_801CCF78->unkB8[3].word = 0;
+    D_801CCF7C += count + 3;
+}
 
 void func_801A74DC(void) {
     s32 count;
