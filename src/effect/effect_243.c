@@ -32,6 +32,7 @@ static void func_801A0120(void);
 void func_801A0184(void);
 static void func_801A0214(void);
 void func_801A0234(void);
+static void func_801A0E70(void);
 static void func_801A0F3C(void);
 void func_801A1938(u16 *arg0, s32 arg1, s32 arg2);
 void func_801A17B8(s16 arg0);
@@ -190,7 +191,24 @@ static void func_801A0E50(void) {
     func_801A0214();
 }
 
-INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A0E70);
+static void func_801A0E70(void) {
+    s32 *ptr = D_801AE294;
+    s32 i;
+
+    // The match needs the pointer walks; indexing the array makes gcc load D_801CCF5C before the second loop.
+    for (i = 0; i < D_801AE294_COUNT; i++, ptr++) {
+        if (*ptr == D_801CCF5C->unkF0.word) {
+            return;
+        }
+    }
+    ptr = D_801AE294;
+    for (i = 0; i < D_801AE294_COUNT; i++, ptr++) {
+        if (*ptr == 0) {
+            *ptr = D_801CCF5C->unkF0.word;
+            return;
+        }
+    }
+}
 
 void func_801A0EF4(void) {
     s32 *ptr = D_801AE294;
