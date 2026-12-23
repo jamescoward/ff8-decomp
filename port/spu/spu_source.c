@@ -21,9 +21,8 @@ void psx_spu_source_set_loop(PsxSpuSource *source, uint16_t *loop_address,
 
 /* Key-on, increment, and loop redirects all align to 16 bytes. The last
  * block starts at 0x7fff0 and fits entirely inside the RAM image. */
-/* (spu.c's; weak here for the SPU unit tests, which link the mixer without it: no IRQ) */
-volatile unsigned psx_spu_irq_on __attribute__((weak)), psx_spu_irq_addr __attribute__((weak)),
-    psx_spu_irq_hit __attribute__((weak));
+/* spu_core.c's: the SPU interrupt, a voice reading the block that holds the interrupt's address */
+extern unsigned psx_spu_irq_on, psx_spu_irq_addr, psx_spu_irq_hit;
 static inline void irq_check(const PsxSpuSource *source) {
     if (psx_spu_irq_on && !((source->address ^ psx_spu_irq_addr) & ~1u)) psx_spu_irq_hit = 1;
 }
