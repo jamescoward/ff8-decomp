@@ -128,6 +128,14 @@ typedef union {
     u8 *ptr;
 } func_801A0B44_result;
 
+typedef struct {
+    /** 0x00 */ u16 unk0;
+    /** 0x02 */ u16 unk2;
+    /** 0x04 */ u8 pad4[0x7C];
+} D_801DBD38_Struct_UnkBC_Struct;
+
+#define D_801DBD38_STRUCT_UNKBC_UNK2_FLAG_2 0x2
+
 typedef union {
     D_801DBD38_Struct *ptr;
     s32 word;
@@ -208,6 +216,8 @@ static void func_801A2A48(void);
 static void func_801A2CE8(void);
 void func_801A2F20(SVECTOR *arg0, SVECTOR *arg1, s32 arg2, s32 arg3);
 static void func_801A321C(void);
+void func_801A4BBC(D_801DBD38_Struct_UnkBC_Struct *arg0);
+void func_801A4CA0(D_801DBD38_Struct_UnkBC_Struct *arg0);
 void func_801A8A90(s16 *arg0);
 void func_801AA100(u32 arg0);
 void func_801AA738(void);
@@ -1852,7 +1862,12 @@ INCLUDE_ASM("asm/ovl/effect_264/nonmatchings/effect_264", func_801A4B2C);
 
 INCLUDE_ASM("asm/ovl/effect_264/nonmatchings/effect_264", func_801A4BBC);
 
-INCLUDE_ASM("asm/ovl/effect_264/nonmatchings/effect_264", func_801A4CA0);
+void func_801A4CA0(D_801DBD38_Struct_UnkBC_Struct *arg0) {
+    func_801A2A48();
+    arg0->unk2 &= ~D_801DBD38_STRUCT_UNKBC_UNK2_FLAG_2;
+    func_801A4BBC(arg0);
+    arg0->unk2 |= D_801DBD38_STRUCT_UNKBC_UNK2_FLAG_2;
+}
 
 INCLUDE_ASM("asm/ovl/effect_264/nonmatchings/effect_264", func_801A4CEC);
 
