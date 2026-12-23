@@ -1782,32 +1782,31 @@ void func_801E8840(SoundMenuState *arg0) {
         ctx->unk47 = func_801E5880(ctx->unk44);
         ctx->unk30 = g_gameState.mainData.itemSlots;
         ctx->unk34 = g_gameState.mainData.itemSlots;
-        // loadSubOverlay takes the destination address as an integer, as its other callers pass literal addresses.
         switch (ctx->unk45) {
         case 0:
             ctx->unk52 = 0x12;
-            loadSubOverlay(0xBC, (s32)D_801E8E00);
-            loadSubOverlay(0xC4, (s32)D_801E9600);
+            loadSubOverlay(0xBC, D_801E8E00);
+            loadSubOverlay(0xC4, D_801E9600);
             break;
         case 1:
             ctx->unk52 = 0x12;
-            loadSubOverlay(0xBD, (s32)D_801E8E00);
-            loadSubOverlay(0xC5, (s32)D_801E9600);
+            loadSubOverlay(0xBD, D_801E8E00);
+            loadSubOverlay(0xC5, D_801E9600);
             break;
         case 3:
             ctx->unk52 = 0x12;
-            loadSubOverlay(0xBF, (s32)D_801E8E00);
-            loadSubOverlay(0xC7, (s32)D_801E9600);
+            loadSubOverlay(0xBF, D_801E8E00);
+            loadSubOverlay(0xC7, D_801E9600);
             break;
         case 2:
             ctx->unk52 = 0x12;
-            loadSubOverlay(0xBE, (s32)D_801E8E00);
-            loadSubOverlay(0xC6, (s32)D_801E9600);
+            loadSubOverlay(0xBE, D_801E8E00);
+            loadSubOverlay(0xC6, D_801E9600);
             break;
         case 4:
             func_801E6060(ctx);
-            loadSubOverlay(0xC0, (s32)D_801E8E00);
-            loadSubOverlay(0xC8, (s32)D_801E9600);
+            loadSubOverlay(0xC0, D_801E8E00);
+            loadSubOverlay(0xC8, D_801E9600);
             ctx->unk30 = D_801E8C20;
             break;
         }

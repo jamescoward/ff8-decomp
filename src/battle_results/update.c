@@ -12,6 +12,7 @@
 #include "snd_sfx.h"
 #include "gamestate.h"
 #include "item.h"
+#include "peripherals/button_remap.h"
 
 /* --- Private functions --- */
 

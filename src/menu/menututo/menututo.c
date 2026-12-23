@@ -84,7 +84,7 @@ void func_801E2820(s32 index, s32 base) {
         break;
     }
 
-    loadSubOverlay(base, 0x801D1000);
+    loadSubOverlay(base, PSX_RAM(u8, 0x801D1000));
 }
 
 /**
@@ -538,25 +538,25 @@ top:
 
         switch (cmd) {
         case 0x19:
-            loadSubOverlay(7, 0x801CD000);
-            loadOverlayWithTimCallback(0xC, 0x801D1000);
+            loadSubOverlay(7, PSX_RAM(u8, 0x801CD000));
+            loadOverlayWithTimCallback(0xC, PSX_RAM(u8, 0x801D1000));
             func_801E28A8(0);
             break;
         case 0x1A:
-            loadSubOverlay(7, 0x801CD000);
-            loadOverlayWithTimCallback(0xC, 0x801D1000);
+            loadSubOverlay(7, PSX_RAM(u8, 0x801CD000));
+            loadOverlayWithTimCallback(0xC, PSX_RAM(u8, 0x801D1000));
             func_801E28A8(1);
             break;
         case 0x1F:
-            loadSubOverlay(7, 0x801CD000);
-            loadOverlayWithTimCallback(0xC, 0x801D1000);
+            loadSubOverlay(7, PSX_RAM(u8, 0x801CD000));
+            loadOverlayWithTimCallback(0xC, PSX_RAM(u8, 0x801D1000));
             func_801E28A8(2);
             break;
         case 0x16:
-            loadSubOverlay(D_801E4EAC[0], 0x801CD000);
+            loadSubOverlay(D_801E4EAC[0], PSX_RAM(u8, 0x801CD000));
             break;
         case 0x17:
-            loadSubOverlay(0x5F, 0x801CD000);
+            loadSubOverlay(0x5F, PSX_RAM(u8, 0x801CD000));
             break;
         case 0xFF:
             state = 0x18;
@@ -745,10 +745,10 @@ top:
         ctx->pageIndex.b.lo = table->overlayCmd;
         D_801FABC7 = table->saveFlag;
 
-        loadSubOverlay(table->subOvlId1, 0x801CD000);
-        loadSubOverlay(table->subOvlId2, 0x801D1000);
-        loadSubOverlay(table->charDataId, 0x801DB000);
-        loadSubOverlay(table->gfDataId, 0x801DC000);
+        loadSubOverlay(table->subOvlId1, PSX_RAM(u8, 0x801CD000));
+        loadSubOverlay(table->subOvlId2, PSX_RAM(u8, 0x801D1000));
+        loadSubOverlay(table->charDataId, PSX_RAM(u8, 0x801DB000));
+        loadSubOverlay(table->gfDataId, PSX_RAM(u8, 0x801DC000));
         func_801F0BF8(table->bgParam);
         ctx->returnState = 0x17;
         ctx->loadParam = table->bgParam;
@@ -766,10 +766,10 @@ top:
         func_801E2D3C();
         ctx->pageIndex.b.lo = table->overlayCmd;
 
-        loadSubOverlay(table->subOvlId1, 0x801CD000);
-        loadSubOverlay(table->subOvlId2, 0x801D1000);
-        loadSubOverlay(table->charDataId, 0x801DB000);
-        loadSubOverlay(table->gfDataId, 0x801DC000);
+        loadSubOverlay(table->subOvlId1, PSX_RAM(u8, 0x801CD000));
+        loadSubOverlay(table->subOvlId2, PSX_RAM(u8, 0x801D1000));
+        loadSubOverlay(table->charDataId, PSX_RAM(u8, 0x801DB000));
+        loadSubOverlay(table->gfDataId, PSX_RAM(u8, 0x801DC000));
         func_801F0BF8(table->bgParam);
         ctx->returnState = 0x17;
         ctx->loadParam = table->bgParam;
@@ -791,8 +791,8 @@ top:
         break;
 
     case 0x20:
-        loadOverlayWithTimCallback(9, 0x801CD000);
-        loadOverlayWithTimCallback(0xA, 0x801D5000);
+        loadOverlayWithTimCallback(9, PSX_RAM(u8, 0x801CD000));
+        loadOverlayWithTimCallback(0xA, PSX_RAM(u8, 0x801D5000));
         *statePtr = 0x21;
         // fall through
     case 0x21:
@@ -1245,7 +1245,7 @@ static void func_801E48C0(TutoState *self) {
     }
 
     case 4:
-        loadSubOverlay(D_801E4EAC[(s16)self->pageIndex.hword], 0x801CD000);
+        loadSubOverlay(D_801E4EAC[(s16)self->pageIndex.hword], PSX_RAM(u8, 0x801CD000));
         *state = 5;
         break;
 
@@ -1291,8 +1291,8 @@ static void func_801E48C0(TutoState *self) {
 
     case 11:
         SetDispMask(1);
-        loadOverlayWithTimCallback(9, 0x801CD000);
-        loadOverlayWithTimCallback(10, 0x801D5000);
+        loadOverlayWithTimCallback(9, PSX_RAM(u8, 0x801CD000));
+        loadOverlayWithTimCallback(10, PSX_RAM(u8, 0x801D5000));
         *state = 12;
         break;
 

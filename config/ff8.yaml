@@ -3002,8 +3002,7 @@ binaries:
     - [0x218, rodata]
     - [0x21C, .rodata, fe_object7]
     - [0x23C, .rodata, fe_object12]
-    - [0x2F0, rodata]
-    - [0x314, c, fe_object1]
+    - [0x2F0, c, fe_object1]
     - [0x90F4, c, fe_object1_2]
     - [0x99B8, hasm, 99B8]
     - [0x9BB8, c, fe_object1_2b]
@@ -3449,8 +3448,6 @@ binaries:
     - [0x2C0F8, c, we_object13]
     - [0x2CCA4, bin]
     - [0x30640, bss, world_bss]
-    - [0x3B510, .bss, we_object4]
-    - [0x3CE80, bss, world_bss2]
   - [0x50100]
 - name: SLUS_008.92
   sha1: 40706b4e0553fc6cbeb044ca1e0e9004d5ac2561

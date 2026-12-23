@@ -17,12 +17,19 @@
 #include "field/fe_object3.h"
 #include "field/fe_object10.h"
 #include "peripherals/gamepad.h"
+#include "peripherals/button_remap.h"
 #include "field/fe_object11.h"
 #include "field/fe_object2.h"
 #include "field/fe_object6.h"
 #include "peripherals/vibration.h"
 #include "snd_init.h"
 #include "ui/display.h"
+
+static void func_800982F0(void);
+
+static void func_800982F0(void) {
+    D_800D5EA8 = VSync(1);
+}
 
 /**
  * @brief Initialize the field engine's double-buffered draw/display envs.
@@ -407,7 +414,7 @@ void FieldMain(void) {
         func_800A2128(D_800CD1B0 - 0x5F98);
         func_800A2128(&D_800CD1B0[0x6A0]);
 
-        DrawSyncCallback(D_800982F0);
+        DrawSyncCallback(func_800982F0);
         g_prefetchState = PREFETCH_NONE;
         D_800C7210 = ((g_curFieldInfo->screenRanges[0].right - g_curFieldInfo->screenRanges[0].left) / 2) + g_curFieldInfo->screenRanges[0].left;
         D_800C7214 = ((g_curFieldInfo->screenRanges[0].bottom - g_curFieldInfo->screenRanges[0].top) / 2) + g_curFieldInfo->screenRanges[0].top;
@@ -527,7 +534,6 @@ void func_8009912C(void) {
 
 extern s32  GetNewlyPressedButtons(s32 a, s32 b);          /* per-pad newly-pressed input */
 // TODO: Drop this and include the prototype from the owner.
-extern s32 applyButtonRemapTranslation(s32 arg); /* s32 view: peripherals/button_remap.h's u16 (u16) masks arg and result, changing codegen */
 
 /**
  * @brief Per-tick gamepad-input sampling for the field engine's two pad slots.

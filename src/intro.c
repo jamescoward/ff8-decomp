@@ -48,7 +48,7 @@ void initIntroOverlay(void) {
 
     SetDispMask(0);
     CdSync(0, 0);
-    CdControlB(0xE, (u8 *)0x80, 0);
+    CdControlB(0xE, PSX_RAM(u8, 0x80), 0);
     VSync(4);
 
     clearRect.x = 0;

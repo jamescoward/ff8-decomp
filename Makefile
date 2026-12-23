@@ -214,12 +214,12 @@ $(patsubst %.s,$(BUILD_DIR)/%.o,$(HASM_SRCS)): $(BUILD_DIR)/%.o: %.s
 # PsyQ 4.3 uses gcc-2.8.0-psx (gcc 2.8.0)
 $(BUILD_DIR)/%.o: %.c $$(call nonmatching_changed,$$*.c,$$@) | $(ASPSX_TOOL)
 	@mkdir -p $(dir $@)
-	$(CPP) -E -lang-c -nostdinc -Iinclude $(NON_MATCHING_FLAGS) $(CPP_DEPFLAGS) $< -o $(BUILD_DIR)/$(*F).i && \
+	$(CPP) -E -lang-c -nostdinc -Iinclude $(NON_MATCHING_FLAGS) $(CPP_DEPFLAGS) $< -o $(@:.o=.i) && \
 	$(if $(filter $<,$(PSYQ43_SRCS)), \
-		$(PSYQ43_CC1) -quiet $(if $(filter $<,$(G4_SRCS)),-O2 -G4,$(if $(filter $<,$(NO_G0_SRCS)),-O2,$(CC_FLAGS))) $(BUILD_DIR)/$(*F).i -o $(BUILD_DIR)/$(*F).s && \
-		$(call assemble,$<,$(TARGET),$(BUILD_DIR)/$(*F).s,$@), \
-		$(PSYQ41_CC1) -quiet $(if $(filter $<,$(O0_SRCS)),-O0 -G0,$(if $(filter $<,$(G4_SRCS)),-O2 -G4,$(if $(filter $<,$(NO_G0_SRCS)),-O2,$(CC_FLAGS)))) $(BUILD_DIR)/$(*F).i -o $(BUILD_DIR)/$(*F).s && \
-		$(call assemble,$<,$(TARGET),$(BUILD_DIR)/$(*F).s,$@)) && \
+		$(PSYQ43_CC1) -quiet $(if $(filter $<,$(G4_SRCS)),-O2 -G4,$(if $(filter $<,$(NO_G0_SRCS)),-O2,$(CC_FLAGS))) $(@:.o=.i) -o $(@:.o=.s) && \
+		$(call assemble,$<,$(TARGET),$(@:.o=.s),$@), \
+		$(PSYQ41_CC1) -quiet $(if $(filter $<,$(O0_SRCS)),-O0 -G0,$(if $(filter $<,$(G4_SRCS)),-O2 -G4,$(if $(filter $<,$(NO_G0_SRCS)),-O2,$(CC_FLAGS)))) $(@:.o=.i) -o $(@:.o=.s) && \
+		$(call assemble,$<,$(TARGET),$(@:.o=.s),$@)) && \
 	$(write_dep) && $(write_flags)
 
 # Assemble splat's output: .s -> .o. This comes after the C rule, so a .s next to a .c never
@@ -316,11 +316,13 @@ setup: mkpsxiso
 splat-config:
 	$(PYTHON) tools/gen_splat_config.py $(SPLAT_CONF) --out '$(SPLAT_YAML_TMPL)' --make $(BINARIES_MK)
 
-# Re-run splat for main binary + all overlays
+# Re-run splat for main binary + all overlays, several at once under make -j
 split: splat-config
 	rm -rf asm
+	$(MAKE) $(addprefix split-,$(MAIN) $(OVERLAYS))
+
+split-$(MAIN): splat-config
 	$(SPLAT) split $(SPLAT_YAML)
-	$(foreach ovl,$(OVERLAYS),$(SPLAT) split $($(ovl)_YAML);)
 
 # Symbol-hygiene audit (see tools/check_symbols.py and cleanuptask.md), which only reports,
 # then the portability checks, which fail on any finding not in their baselines
@@ -366,12 +368,12 @@ $$(patsubst %.s,$$($(1)_DIR)/%.o,$$(HASM_SRCS)): $$($(1)_DIR)/%.o: %.s
 
 $$($(1)_DIR)/%.o: %.c $$$$(call nonmatching_changed,$$$$*.c,$$$$@) | $$(ASPSX_TOOL)
 	@mkdir -p $$(dir $$@)
-	$$(CPP) -E -lang-c -nostdinc -Iinclude $$(NON_MATCHING_FLAGS) $$(CPP_DEPFLAGS) $$(if $$(wildcard include/effect/params/$(1)),-Iinclude/effect/params/$(1)) $$< -o $$($(1)_DIR)/$$(*F).i && \
+	$$(CPP) -E -lang-c -nostdinc -Iinclude $$(NON_MATCHING_FLAGS) $$(CPP_DEPFLAGS) $$(if $$(wildcard include/effect/params/$(1)),-Iinclude/effect/params/$(1)) $$< -o $$(@:.o=.i) && \
 	$$(if $$(filter $$<,$$(PSYQ43_SRCS)), \
-		$$(PSYQ43_CC1) -quiet $$(CC_FLAGS) $$($(1)_DIR)/$$(*F).i -o $$($(1)_DIR)/$$(*F).s && \
-		$$(call assemble,$$<,$(1),$$($(1)_DIR)/$$(*F).s,$$@), \
-		$$(PSYQ41_CC1) -quiet $$(CC_FLAGS) $$($(1)_DIR)/$$(*F).i -o $$($(1)_DIR)/$$(*F).s && \
-		$$(call assemble,$$<,$(1),$$($(1)_DIR)/$$(*F).s,$$@)) && \
+		$$(PSYQ43_CC1) -quiet $$(CC_FLAGS) $$(@:.o=.i) -o $$(@:.o=.s) && \
+		$$(call assemble,$$<,$(1),$$(@:.o=.s),$$@), \
+		$$(PSYQ41_CC1) -quiet $$(CC_FLAGS) $$(@:.o=.i) -o $$(@:.o=.s) && \
+		$$(call assemble,$$<,$(1),$$(@:.o=.s),$$@)) && \
 	$$(write_dep) && $$(write_flags)
 
 $$($(1)_DIR)/%.o: %.s
@@ -421,6 +423,7 @@ FIELD_INIT_TIM := assets/field_init_font.tim
 split-field_init: $(FIELD_INIT_TIM)
 
 $(FIELD_INIT_TIM): $(field_init_TARGET)
+	@mkdir -p $(dir $@)
 	dd if=$< of=$@ bs=1 skip=$$((0x500)) count=$$((0x460)) 2>/dev/null
 
 # Asset pipeline: convert binary assets to C source
@@ -457,4 +460,4 @@ port port-host port-3ds:
 
 .PHONY: FORCE all full build verify check setup extract mkpsxiso split splat-config clean permute build-overlays \
         expected objdiff-config report port port-host port-3ds \
-        $(foreach ovl,$(ALL_OVERLAYS),split-$(ovl) build-$(ovl) verify-$(ovl))
+        split-$(MAIN) $(foreach ovl,$(ALL_OVERLAYS),split-$(ovl) build-$(ovl) verify-$(ovl))

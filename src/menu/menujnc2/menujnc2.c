@@ -5385,7 +5385,7 @@ void enterJunctionMenu(MenuParentCtx *parentCtx) {
 
     func_801F1DBC(1);
     func_801E2ABC((s32)parentCtx);
-    func_801F1210(0x801D1000, 0x801CD000);
+    func_801F1210(PSX_RAM(u8, 0x801D1000), PSX_RAM(u8, 0x801CD000));
     g_junctionMenuActive = 1;
     initJunctionMenu(parentCtx);
 }
