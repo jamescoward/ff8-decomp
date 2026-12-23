@@ -83,7 +83,7 @@ src/main.c | IntroMain(INTRO_SCREEN_INSERT_DISC);\n            ReloadDiscTables(
 
 # The top of the field's frame loop, where the runtime counts the game's frames to dump psx_ram at
 # one (--ram-at, docs/port-plan.md task C8). The emulator stops at the same call.
-src/field/fe_object1.c |     while (1) {\n        func_80099180();\n |     while (1) {\n        port_scenario_frame();\n        func_80099180();\n | 1
+src/field/fe_object1.c |     while (1) {\n        func_80099180();\n |     while (1) {\n        port_field_room(g_curFieldId);\n        port_scenario_frame();\n        func_80099180();\n | 1
 # The same for the world map's frame loop, and for the battle where its frame function sends the
 # frame's images to VRAM, which it does once a frame from when the stage shows. While the battle
 # loads, that function runs as often as the CPU allows, so its calls can't be counted.

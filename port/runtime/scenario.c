@@ -333,6 +333,14 @@ void port_scenario_read_done(int *done, int value) {
     }
 }
 
+void port_field_room(int room) {
+    static int last = -1;
+    if (room != last) {
+        port_log("field: room %d\n", room);
+        last = room;
+    }
+}
+
 void port_scenario_frame(void) {
     FILE *f;
     if (!started) {
