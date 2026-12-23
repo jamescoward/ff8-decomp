@@ -509,7 +509,7 @@ s32 func_800C5490(void) {
 }
 
 void func_800C550C(BattleEffectSlot *arg0, s32 arg1, s32 arg2) {
-    SVECTOR vec;
+    RECT rect;
     func_800C5758_arg0 *unk84;
     func_800C550C_unk0 *node;
     func_800C550C_unk8 *entry;
@@ -540,15 +540,15 @@ void func_800C550C(BattleEffectSlot *arg0, s32 arg1, s32 arg2) {
     }
     offset = group / 2 * FUNC_800C550C_UNK_40 + FUNC_800C550C_UNK_280;
     half = (group & 1) << 7;
-    vec.vx = entry->unk0 + offset;
-    vec.vy = entry->unk1 + half;
-    vec.vz = node->unk3;
-    vec.pad = node->unk4;
-    func_800BB140(&vec, node->unk1 + offset, node->unk2 + half);
+    rect.x = entry->unk0 + offset;
+    rect.y = entry->unk1 + half;
+    rect.w = node->unk3;
+    rect.h = node->unk4;
+    func_800BB140(&rect, node->unk1 + offset, node->unk2 + half);
 }
 
 void func_800C561C(BattleEffectSlot *arg0, s32 arg1, s32 arg2) {
-    SVECTOR vec;
+    RECT rect;
     func_800C5758_arg0 *unk84;
     func_800C550C_unk0 *node;
     u16 mask;
@@ -574,14 +574,14 @@ void func_800C561C(BattleEffectSlot *arg0, s32 arg1, s32 arg2) {
     }
     offset = group / 2 * FUNC_800C550C_UNK_40 + FUNC_800C550C_UNK_280;
     half = (group & 1) << 7;
-    vec.vx = node->unk1 + offset;
-    vec.vy = node->unk2 + half;
-    vec.vz = node->unk3;
-    vec.pad = node->unk4;
-    func_800BB140(&vec, vec.vx, vec.vy - arg2);
-    vec.pad = arg2;
-    vec.vy -= arg2;
-    func_800BB140(&vec, vec.vx, node->unk2 + half + node->unk4 - arg2);
+    rect.x = node->unk1 + offset;
+    rect.y = node->unk2 + half;
+    rect.w = node->unk3;
+    rect.h = node->unk4;
+    func_800BB140(&rect, rect.x, rect.y - arg2);
+    rect.h = arg2;
+    rect.y -= arg2;
+    func_800BB140(&rect, rect.x, node->unk2 + half + node->unk4 - arg2);
 }
 
 void func_800C5758(BattleEffectSlot *arg0, s32 arg1) {
@@ -612,7 +612,7 @@ void func_800C5758(BattleEffectSlot *arg0, s32 arg1) {
 }
 
 static void func_800C5848(u16 *arg0, s32 arg1, s32 arg2) {
-    SVECTOR vec;
+    RECT rect;
     func_800C5848_unk0 *unk0;
     func_800C5848_unkC *unkC;
     // Adding the offset to arg0 held as an integer is needed for the match, &arg0[arg1] does not match.
@@ -621,30 +621,30 @@ static void func_800C5848(u16 *arg0, s32 arg1, s32 arg2) {
     if (*index != 0) {
         unk0 = (func_800C5848_unk0 *)&arg0[*index];
         unkC = &unk0->unkC[arg2];
-        vec.vx = unkC->unk0;
-        vec.vy = unkC->unk2 + FUNC_800C5848_UNK_BIAS;
-        vec.vz = unk0->unk4;
-        vec.pad = unk0->unk6;
-        func_800BB140(&vec, unk0->unk0, unk0->unk2 + FUNC_800C5848_UNK_BIAS);
+        rect.x = unkC->unk0;
+        rect.y = unkC->unk2 + FUNC_800C5848_UNK_BIAS;
+        rect.w = unk0->unk4;
+        rect.h = unk0->unk6;
+        func_800BB140(&rect, unk0->unk0, unk0->unk2 + FUNC_800C5848_UNK_BIAS);
     }
 }
 
 static void func_800C58D8(u16 *arg0, s32 arg1, s32 arg2) {
-    SVECTOR vec;
+    RECT rect;
     func_800C5848_unk0 *unk0;
     // Adding the offset to arg0 held as an integer is needed for the match, &arg0[arg1] does not match.
     u16 *index = (u16 *)(arg1 * 2 + (s32)arg0);
 
     if (*index != 0) {
         unk0 = (func_800C5848_unk0 *)&arg0[*index];
-        vec.vx = unk0->unk0;
-        vec.vy = unk0->unk2 + FUNC_800C5848_UNK_BIAS;
-        vec.vz = unk0->unk4;
-        vec.pad = unk0->unk6;
-        func_800BB140(&vec, unk0->unk0, vec.vy - arg2);
-        vec.pad = arg2;
-        vec.vy -= arg2;
-        func_800BB140(&vec, unk0->unk0, unk0->unk2 + FUNC_800C5848_UNK_BIAS + unk0->unk6 - arg2);
+        rect.x = unk0->unk0;
+        rect.y = unk0->unk2 + FUNC_800C5848_UNK_BIAS;
+        rect.w = unk0->unk4;
+        rect.h = unk0->unk6;
+        func_800BB140(&rect, unk0->unk0, rect.y - arg2);
+        rect.h = arg2;
+        rect.y -= arg2;
+        func_800BB140(&rect, unk0->unk0, unk0->unk2 + FUNC_800C5848_UNK_BIAS + unk0->unk6 - arg2);
     }
 }
 

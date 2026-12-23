@@ -8,7 +8,7 @@
 
 typedef struct {
     /** 0x00 */ u32 spriteCount;
-    /** 0x04 */ u32 offsets[1];
+    /** 0x04 */ u32 offsets[0];
 } SpriteTable;
 
 typedef struct {
@@ -19,7 +19,7 @@ typedef struct {
 
 typedef struct {
     /** 0x00 */ s32 cellCount;
-    /** 0x04 */ SpriteCell cells[1];
+    /** 0x04 */ SpriteCell cells[0];
 } Sprite;
 
 // custom packet for drawing sprites. combines DR_TPAGE and SPRT into one primitive

@@ -16,6 +16,15 @@
   "status": "skipped",
   "updated": "2026-12-20"
  },
+ "asm/ovl/effect_246/nonmatchings/effect_246/func_801A17B8": {
+  "attempts": 2,
+  "model": "opus",
+  "notes": [
+   "for a person: blocked in round 2: The one difference is at +0x44: the target has \"andi a0,a3,0x7f00\" and base.c gives \"andi a0,a1,0x7f00\". u_full.c fixes it by storing the D_801CCF5C pointer in the s32 parameter (arg0 = (s32)D_801CCF5C, then casting it back twice) and by putting the constant 5 in the union before the last call. Both exist only to steer the compiler. gcc's dumps suggest why both are needed: arg0 gets $a1 only if it is still used in a later block, and the union local keeps $a3 in the else path only if it is used again after the if/else. Cast-free forms tried this round: a switch (1 and 6 different), the 5 with arg0 as the table number or not reused (9 each), a second union local for the pointer (9, 9, 28, and 6 without the 5), and arg0 holding the 0x8000 constant (9, and 15 without the 5). This does not prove that no clean form exists."
+  ],
+  "status": "skipped",
+  "updated": "2026-12-22"
+ },
  "asm/ovl/effect_246/nonmatchings/effect_246/func_801A1938": {
   "attempts": 1,
   "best_diff": 12,
@@ -46,5 +55,14 @@
   ],
   "status": "skipped",
   "updated": "2026-12-20"
+ },
+ "asm/ovl/effect_246/nonmatchings/effect_246/func_801AD464": {
+  "attempts": 1,
+  "model": "opus",
+  "notes": [
+   "It resets the overlay's working state: it copies D_801CCF64->unk70 to unk74, points D_801CCF78 and D_801CCF64->unk90 at the data found through the offset at 0x1C of the block D_801CC9F8[1] points to, fills the byte lists D_801CD008 and D_801CCF88 with 0xFF (then zeroes the first byte of D_801CCF88), and clears D_801CD908 and the first word of each of the 8 records at D_801CCF78. After calling func_801A0FB4(0) and func_801AD8C4, it stores a pointer to each of the seven D_800EF2D0 slots in D_801CCF6C, copies three 8-byte groups from each slot (offsets 0x1C, 0x94 and 0xC), and sets D_801CCF78->unk0 from D_801CCF64->unk94; func_801AD690 and func_801AD6BC call it."
+  ],
+  "status": "matched",
+  "updated": "2026-12-22"
  }
 }

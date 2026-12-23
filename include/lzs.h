@@ -10,7 +10,7 @@
  * also the table's size in bytes.
  */
 typedef struct {
-    u32 offsets[1]; /* variable length */
+    u32 offsets[0]; /* variable length */
 } OffsetTable;
 
 typedef struct {

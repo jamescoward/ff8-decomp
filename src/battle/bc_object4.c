@@ -618,6 +618,8 @@ s32 func_800A703C(s32 a0) {
 }
 
 s32 func_800A7080(s32 arg0) {
+    s32 result;
+
     if (arg0 < 101) {
         return arg0;
     }
@@ -647,9 +649,11 @@ s32 func_800A7080(s32 arg0) {
     }
     
 
-    if (arg0 > 100 && arg0 < 201) {
-        return func_800A703C(arg0);
+    result = arg0 > 100 && arg0 < 201;
+    if (result) {
+        result = func_800A703C(arg0);
     }
+    return result;
 }
 
 s32 func_800A7154(s32 arg0) {
