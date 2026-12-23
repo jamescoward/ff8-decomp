@@ -1215,7 +1215,28 @@ void func_801A68C8(void) {
     D_801CCF7C += 2;
 }
 
-INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A6900);
+void func_801A6900(void) {
+    s32 value = D_801CCF60->unk4A;
+    D_801CCF5C_Struct_Unk44 *unk44 = D_801CCF5C->unk44;
+    D_801CCF78_Struct_UnkD0 *record;
+    s32 *table;
+    // The match needs this local; without it gcc drops the mask.
+    s32 low = (value & 0xFF) - 7;
+
+    unk44->unk4A = low;
+    // The match needs the pointer to pass through the local that holds the parameter and the offset.
+    value = (s32)func_801A1768(value >> 8);
+    record = (D_801CCF78_Struct_UnkD0 *)value;
+    // The match needs the table read before the stores.
+    table = D_801CCF5C->unkFC.wordPtr;
+    unk44->unk8 = record;
+    unk44->unkC = record;
+    unk44->unk4C = table;
+    value = record->unk0;
+    unk44->unk30 = GET_OFFSET(s32, D_801CCF5C->unkFC.wordPtr, value);
+    unk44->unk34 = D_801CCF78->unkCA;
+    D_801CCF7C++;
+}
 
 void func_801A69A0(void) {
     D_801CCF5C_Struct_Unk44 *unk44 = D_801CCF5C->unk44;

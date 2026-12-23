@@ -41,7 +41,8 @@ typedef struct {
     /** 0x40 */ s16 unk40;
     /** 0x42 */ u8 pad42[0x6];
     /** 0x48 */ s16 unk48;
-    /** 0x4A */ u8 pad4A[0x2];
+    /** 0x4A */ s8 unk4A;
+    /** 0x4B */ u8 pad4B[0x1];
     /** 0x4C */ s32 *unk4C;
 } D_801CCF5C_Struct_Unk44;
 
