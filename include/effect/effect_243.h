@@ -184,10 +184,7 @@ typedef struct {
     /** 0x8E */ s16 unk8E;
     /** 0x90 */ s16 unk90;
     /** 0x92 */ s16 unk92;
-    /** 0x94 */ s16 unk94;
-    /** 0x96 */ s16 unk96;
-    /** 0x98 */ s16 unk98;
-    /** 0x9A */ s16 unk9A;
+    /** 0x94 */ SVECTOR unk94;
     /** 0x9C */ s16 unk9C;
     /** 0x9E */ u8 pad9E[0x2];
     /** 0xA0 */ s16 *unkA0;
@@ -281,6 +278,7 @@ typedef struct {
 #define D_801AE2F0_COUNT 12
 #define D_801CCF88_COUNT 128
 #define D_801CD008_COUNT 128
+#define D_801CD108_COUNT 64
 #define D_801CD908_COUNT 64
 #define D_801CDAC8_COUNT 4
 #define D_801CDBC8_COUNT 16
@@ -298,6 +296,7 @@ extern D_801CCF78_Struct *D_801CCF78;
 extern s16 *D_801CCF7C;
 extern u8 D_801CCF88[D_801CCF88_COUNT];
 extern u8 D_801CD008[D_801CD008_COUNT];
+extern MATRIX D_801CD108[D_801CD108_COUNT];
 extern s16 D_801CD908[D_801CD908_COUNT];
 extern MATRIX D_801CDAC8[D_801CDAC8_COUNT];
 extern RECT D_801CDBC8[D_801CDBC8_COUNT];
