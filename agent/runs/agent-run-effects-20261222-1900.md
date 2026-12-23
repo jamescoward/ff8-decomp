@@ -205,3 +205,18 @@ First part, up to the first pull request. The run goes on in the effect_243 fami
 - Merging main conflicted in the headers of the 58 overlays, because #250 had added fields that this run's headers already have. This run's headers were kept, along with #250's C.
 - Cost: pi $126.20, review $32.80, $159.00 in all; $1.11 per match made here, before counting the copies.
 - Port: no effect overlay was loaded in the battle fixture runs tried, so no function here was on the port's path. agent/traces/host_boot.txt lists no function without C.
+
+## Run summary, second part
+
+From the first pull request (#284) to the end of the run. The table rows for it are the last 31 above.
+
+- 29 functions of effect_243 tried: 27 matched, func_801AC764 stuck (3 differences left), func_801A3184 blocked for a person. func_801A30A0 and func_801A4438 were blocked at first and matched on a second round.
+- Every round used Opus: the owner asked for no Fable in this run. No hint rounds.
+- Match rate by size: under 0x100, 22 of 24. 0x100-0x300, 4 of 4. Larger, 1 of 1.
+- The macro gte_mvlvtr (#305) unblocked 9 of the matches.
+- Copies: refresh.py carried all 27 to the other 57 overlays.
+- Review rejections: 2, func_801AC764 and func_801A4438, the second fixed and then accepted.
+- For a person: func_801A3184 needs one more SDK macro, for `mtc2 $0, $0; mtc2 $0, $1`, which sets the GTE's V0 to zero. The same pair is in 58 asm files. With it the function matches.
+- The usage limit stopped the run in func_801A387C, with nothing recorded for it. When it reset, the time for starting functions had passed.
+- 74 functions of effect_243 are still asm. About 60 of them have never been tried.
+- Cost: pi $25.65, review $4.15, $29.81 in all; $1.10 per match, before counting the copies.
