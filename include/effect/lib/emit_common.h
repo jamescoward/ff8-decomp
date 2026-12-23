@@ -47,7 +47,7 @@ typedef struct {
     /* 0x0A */ u8 pad00A[0xC - 0xA];
 } EffectEmitTri; /* 0xC */
 
-/** @brief One flat quad in the mesh stream: a colour and four vertex slots. */
+// One flat quad in the mesh stream: a colour and four vertex slots.
 typedef struct {
     /* 0x00 */ u32 colour;
     /* 0x04 */ u16 idx0;
@@ -57,7 +57,7 @@ typedef struct {
 } EffectEmitQuad; /* 0xC */
 
 /**
- * @brief A prim's UV pair and the id that shares its word.
+ * A prim's UV pair and the id that shares its word.
  *
  * The stream carries both halves together, so the emitters add the build's
  * offset to the whole word and only then patch the id half.
@@ -70,7 +70,7 @@ typedef union {
     } h;
 } EffectPrimUV; /* 0x4 */
 
-/** @brief One textured triangle in the mesh stream. */
+// One textured triangle in the mesh stream.
 typedef struct {
     /* 0x00 */ u32 colour;
     /* 0x04 */ u16 idx0;
@@ -80,7 +80,7 @@ typedef struct {
     /* 0x10 */ u32 uv1;
 } EffectEmitTexTri; /* 0x14 */
 
-/** @brief One gouraud triangle in the mesh stream: three corner colours. */
+// One gouraud triangle in the mesh stream: three corner colours.
 typedef struct {
     /* 0x00 */ u32 colour0;
     /* 0x04 */ u16 idx0;
@@ -91,7 +91,7 @@ typedef struct {
     /* 0x10 */ u32 colour2;
 } EffectEmitGouraudTri; /* 0x14 */
 
-/** @brief One gouraud quad in the mesh stream: four corner colours. */
+// One gouraud quad in the mesh stream: four corner colours.
 typedef struct {
     /* 0x00 */ u32 colour0;
     /* 0x04 */ u16 idx0;
@@ -103,7 +103,7 @@ typedef struct {
     /* 0x14 */ u32 colour3;
 } EffectEmitGouraudQuad; /* 0x18 */
 
-/** @brief One gouraud textured triangle in the mesh stream. */
+// One gouraud textured triangle in the mesh stream.
 typedef struct {
     /* 0x00 */ u32 colour0;
     /* 0x04 */ u16 idx0;
@@ -115,7 +115,7 @@ typedef struct {
     /* 0x18 */ u32 colour2;
 } EffectEmitGouraudTexTri; /* 0x1C */
 
-/** @brief One textured quad in the mesh stream; its last two UV pairs share a word. */
+// One textured quad in the mesh stream; its last two UV pairs share a word.
 typedef struct {
     /* 0x00 */ u32 colour;
     /* 0x04 */ u16 idx0;

@@ -45,7 +45,7 @@ typedef struct {
     /* 0x12 */ u16 y2;
 } EffectTri; /* 0x14 */
 
-/** @brief The flat quad an emitter writes; seven words including its tag. */
+// The flat quad an emitter writes; seven words including its tag.
 typedef struct {
     /* 0x00 */ u32 tag;
     /* 0x04 */ u32 rgb;
@@ -59,7 +59,7 @@ typedef struct {
     /* 0x16 */ u16 y3;
 } EffectQuad; /* 0x18 */
 
-/** @brief The textured triangle an emitter writes; nine words including its tag. */
+// The textured triangle an emitter writes; nine words including its tag.
 typedef struct {
     /* 0x00 */ u32 tag;
     /* 0x04 */ u32 rgb;
@@ -74,7 +74,7 @@ typedef struct {
     /* 0x1C */ EffectPrimUV uv2;
 } EffectTexTri; /* 0x20 */
 
-/** @brief The gouraud triangle an emitter writes; eight words including its tag. */
+// The gouraud triangle an emitter writes; eight words including its tag.
 typedef struct {
     /* 0x00 */ u32 tag;
     /* 0x04 */ u32 rgb0;
@@ -88,7 +88,7 @@ typedef struct {
     /* 0x1A */ u16 y2;
 } EffectGouraudTri; /* 0x1C */
 
-/** @brief The gouraud quad an emitter writes; ten words including its tag. */
+// The gouraud quad an emitter writes; ten words including its tag.
 typedef struct {
     /* 0x00 */ u32 tag;
     /* 0x04 */ u32 rgb0;
@@ -105,7 +105,7 @@ typedef struct {
     /* 0x22 */ u16 y3;
 } EffectGouraudQuad; /* 0x24 */
 
-/** @brief The gouraud textured triangle an emitter writes; eleven words. */
+// The gouraud textured triangle an emitter writes; eleven words.
 typedef struct {
     /* 0x00 */ u32 tag;
     /* 0x04 */ u32 rgb0;
@@ -122,7 +122,7 @@ typedef struct {
     /* 0x24 */ EffectPrimUV uv2;
 } EffectGouraudTexTri; /* 0x28 */
 
-/** @brief The gouraud textured quad an emitter writes; fourteen words. */
+// The gouraud textured quad an emitter writes; fourteen words.
 typedef struct {
     /* 0x00 */ u32 tag;
     /* 0x04 */ u32 rgb0;
@@ -144,7 +144,7 @@ typedef struct {
 } EffectGouraudTexQuad; /* 0x34 */
 
 /**
- * @brief One gouraud textured quad in the mesh stream.
+ * One gouraud textured quad in the mesh stream.
  *
  * The last two UV pairs share a word, so the build's offset is doubled into
  * both halves and the sum split again on the way out.
@@ -163,7 +163,7 @@ typedef struct {
     /* 0x20 */ u32 colour3;
 } EffectEmitGouraudTexQuad; /* 0x24 */
 
-/** @brief The textured quad an emitter writes; eleven words including its tag. */
+// The textured quad an emitter writes; eleven words including its tag.
 typedef struct {
     /* 0x00 */ u32 tag;
     /* 0x04 */ u32 rgb;
