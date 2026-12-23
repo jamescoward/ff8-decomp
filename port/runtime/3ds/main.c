@@ -165,6 +165,7 @@ static void on_vsync(void) {
     if (port_script_active()) {
         port_script_vsync();
     }
+    ctr_perf_vsync();
 }
 
 void ff8main(void); /* the game's main (src/main.c), renamed by port/tools/ff8link.py */
@@ -238,6 +239,7 @@ int main(int argc, char **argv) {
     ctr_audio_start();
     port_spu_start();
     port_log("ff8main: entering the game\n");
+    ctr_perf_start();
     ff8main();
     port_fatal("the game's main returned");
 }

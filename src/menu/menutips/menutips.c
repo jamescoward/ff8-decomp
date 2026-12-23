@@ -9,6 +9,7 @@
 #include "gamestate.h"
 #include "menutips.h"
 #include "numstr.h"
+#include "overlay.h"
 #include "psxsdk/libgpu.h"
 #include "psxsdk/libetc.h"
 #include "psxsdk/libgte.h"
@@ -60,7 +61,6 @@ extern u8 D_801E8310[];
 extern s16 D_801ED420;
 extern s16 D_801ED422;
 
-s32 pollCdReadStatus(void); // overlay.h breaks func_801E696C's match: loadSubOverlay rejects D_801EC420
 static s32 func_801E6018(u8 *str, u8 *out, D_801EC310_Struct *markers);
 static s32 func_801E6474(s32 a0);
 static void func_801E64B0(s32 a0);
@@ -634,7 +634,7 @@ static void func_801E64B0(s32 a0) {
     entry = (u16 *)(a0 + base);
     id = entry[1];
     if (D_801ED420 != id) {
-        loadSubOverlay(id + 0x80, 0x801D1000);
+        loadSubOverlay(id + 0x80, PSX_RAM(u8, 0x801D1000));
         D_801ED422 = entry[1];
     }
 }

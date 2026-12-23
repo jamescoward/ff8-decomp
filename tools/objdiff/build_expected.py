@@ -17,7 +17,7 @@ Run it on a tree that passes `make verify` (the disassembly must be the one
 the build was split from), and again after `make split` moves any segment.
 
 Usage:
-  build_expected.py [--check] [binary ...]
+  build_expected.py [--check] [-j N] [binary ...]
 
 --check relinks each binary from the expected objects and compares the
 result's SHA1 with the original: that proves the objects are the original
@@ -30,6 +30,8 @@ import hashlib
 import re
 import subprocess
 import sys
+from concurrent.futures import ProcessPoolExecutor
+from itertools import repeat
 from pathlib import Path
 import os
 import yaml
@@ -129,6 +131,24 @@ def linked_objects(config):
     return list(dict.fromkeys(tok for tok in dep.read_text().replace("\\\n", " ").split() if tok.endswith(".o")))
 
 
+def dropped_bytes(config, unit, section):
+    """The last bytes of a unit's data section when its size isn't a multiple
+    of four: the disassembler writes whole words and leaves them out."""
+    starts = []
+    for segment in config["segments"]:
+        if isinstance(segment, list):
+            starts.append((segment[0], None, None))
+            continue
+        for sub in segment.get("subsegments", []):
+            if isinstance(sub, list):
+                starts.append((sub[0], sub[1] if len(sub) > 1 else None, sub[2] if len(sub) > 2 else None))
+    for (start, kind, name), (end, _, _) in zip(starts, starts[1:]):
+        if kind == f".{section}" and name == unit and (end - start) % 4:
+            original = (ROOT / config["options"]["target_path"]).read_bytes()
+            return original[end - (end - start) % 4:end]
+    return b""
+
+
 def build_unit(config, unit):
     opts = config["options"]
     asm_path = ROOT / opts["asm_path"]
@@ -186,6 +206,8 @@ def build_unit(config, unit):
             f.write(without_migrated_rodata(text))
         for s_file in data:
             f.write(f'.include "{s_file.relative_to(ROOT)}"\n')
+            for byte in dropped_bytes(config, unit, s_file.stem.rsplit(".", 1)[1]):
+                f.write(f".byte 0x{byte:02X}\n")
 
     subprocess.run(AS + ["-o", str(out), str(wrapper)], cwd=ROOT, check=True)
     # The .NON_MATCHING aliases mark unmatched functions in the *base*; the
@@ -223,10 +245,27 @@ def check_link(config, expected_objects):
     return built_sha == original_sha
 
 
+def build_binary(cfg_path, check):
+    """One binary's expected objects: (name, how many, whether they link to the original).
+    None when the binary isn't built; True without --check."""
+    config = yaml.safe_load(cfg_path.read_text())
+    opts = config["options"]
+    if not (ROOT / opts["build_path"]).exists():
+        return None
+    objects = []
+    for unit in c_units(config):
+        out = build_unit(config, unit)
+        if out is None:
+            continue
+        objects.append((ROOT / opts["build_path"] / opts["src_path"] / f"{unit}.o", out))
+    return config["name"], len(objects), not (check and objects) or check_link(config, objects)
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("binary", nargs="*", help="splat config names to build (default: every built one)")
     ap.add_argument("--check", action="store_true", help="relink each binary from the expected objects and compare with the original")
+    ap.add_argument("-j", type=int, default=os.cpu_count() or 1, help="how many binaries to build at once")
     args = ap.parse_args()
 
     configs = sorted(SPLAT_GEN.glob("*.yaml"))
@@ -235,23 +274,17 @@ def main():
 
     built = 0
     failed = []
-    for cfg_path in configs:
-        config = yaml.safe_load(cfg_path.read_text())
-        opts = config["options"]
-        if not (ROOT / opts["build_path"]).exists():
-            continue
-        objects = []
-        for unit in c_units(config):
-            out = build_unit(config, unit)
-            if out is None:
+    # The binaries don't share any file: one process each, printed in their order.
+    with ProcessPoolExecutor(args.j) as pool:
+        for result in pool.map(build_binary, configs, repeat(args.check)):
+            if result is None:
                 continue
-            objects.append((ROOT / opts["build_path"] / opts["src_path"] / f"{unit}.o", out))
-        built += len(objects)
-        if args.check and objects:
-            ok = check_link(config, objects)
-            print(f"  {config['name']:<16} {len(objects):3d} objects  {'Match' if ok else 'MISMATCH'}")
-            if not ok:
-                failed.append(config["name"])
+            name, count, ok = result
+            built += count
+            if args.check and count:
+                print(f"  {name:<16} {count:3d} objects  {'Match' if ok else 'MISMATCH'}")
+                if not ok:
+                    failed.append(name)
     print(f"expected/: {built} objects")
     return 1 if failed else 0
 

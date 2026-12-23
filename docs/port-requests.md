@@ -87,7 +87,10 @@ the name.
 Until then: the port gives `preInitStub` the same empty body, in `port/sdk/psyq.c`.
 
 Answered for `g_cardScaleVec` (commit 2c4ce7d): it is a 16-byte constant, and `config/symbols.tripletriad.txt`
-no longer types it as a function. `preInitStub` is still open.
+no longer types it as a function.
+
+Answered for `preInitStub`: it looks like SDK code. It is an empty function right before the start-up code
+in `crt0`, and `main` calls it first, as gcc makes every `main` call `__main`. The port's empty body is right.
 
 ## R5. Placeholder names that are another binary's function
 
@@ -121,6 +124,10 @@ Until then: portify.py wraps them, and the build works.
 
 Answered in part (commit d75da16): the field's `0x801E8000` movie buffer (`fe_object5.c`, both calls) and the `0x80180000` bound in `fe_object2.c` are now `PSX_RAM(u8, ...)`. `bc_object1.c`'s `0x801C0000` ORs the offset into the address, and `battle_results/display.c` returns its address as a `u32`, so both need a type change first and are left as they are.
 
+Answered for the menus' loaders: `loadSubOverlay`, `loadOverlayWithTimCallback`, `LoadDiscFile` and
+`func_801F1210` take pointers, and every call passes a symbol or a `PSX_RAM(u8, ...)`. That covers all
+of `menututo.c`.
+
 ## R7. Main's file past the mode slot
 
 main's file loads up to `0x801A0800`, over the mode overlay slot (`0x80098000`). At run time that
@@ -131,6 +138,12 @@ them a pointer it relocates. R3 shows battle calls code there (`func_8013E000`,
 something reads, which needs symbols.
 
 Until then: the port leaves the tail out.
+
+Answered: the port can go on leaving it out. The tail is two functions that do nothing but call overlays.
+The one at `0x8013E000` (0x52C bytes) calls `0x8013E000` 163 times, once for each battle stage. The one at
+`0x801A0000` (0x38C bytes) calls `0x801A0000` 107 times and `0x80190000` 4 times, where the effects load.
+Run from there, each would only call itself, and the first stage or effect loaded overwrites it. The battle's
+calls to `func_8013E000` and `func_8013EE04` reach the loaded stage (R29).
 
 ## R8. Code the port patches
 
@@ -267,6 +280,9 @@ Until then: the port builds them as they are. It should give the first three a d
 and NULL) under its own guard if a trace ever shows the unset path taken, and treat the small
 address the last two return as "no entry".
 
+Answered: no defined form of the first three matches. On the unset path nothing writes the register (or, for
+`vec`, the stack slot) the value is read from, so any value the C gives it adds an instruction.
+
 ## R15. Locals the original reads before setting them
 
 These come from the portability baselines (`config/portability/arg_check.txt`), not from the
@@ -316,6 +332,30 @@ port and is empty for the PS1 would let the C say so; compiling the port's copie
 
 Until then: the port reads whatever its compiler left there.
 
+Answered: no defined form was found for any function in the table. On the listed path nothing writes the
+register the value is read from, so any value adds an instruction. That includes the ones the baseline
+calls "still to be tried": `func_80021B58`, `opHandler_ACTORMODE` and `func_8009F6EC`. The same goes for
+`func_801E61B4` (`src/menu/menuext/menuext.c`), whose `output` is unset when `unk45` is above 4.
+
+`gcc -Wmaybe-uninitialized -O2` on the sources (the effect and stage overlays weren't looked at) lists more.
+In these the C does leave the local unset on some path:
+
+| Function | Local | Path that leaves it unset |
+|---|---|---|
+| `GetMemoryCardStatus` (`src/peripherals/memcard.c`) | `chanId` | every path: it picks which retry counter is set to 2 |
+| `func_80021C10` (`src/gf_curve.c`) | `curve`, `magicId`, `jValue`, `bonus` | a `kind` that isn't a stat |
+| `func_8009CF38`, `func_8009DEF0`, `func_8009E110` (`src/battle/bc_object2.c`) | `dmg`, `s1`, `var_s1` | an attack type the `switch` doesn't list |
+| `func_800A4B88` (`src/battle/bc_object3.c`) | `var_s0` | a count of 0 |
+| `func_800B2224` (`src/battle/bc_object9.c`) | `ret` | a size of 0 |
+| `func_8009AC9C` (`src/field/fe_object1.c`) | `bestIdx` | the point is in no triangle |
+| `func_800A8DAC`, `func_800A97E4` (`src/field/fe_object1b.c`) | `ret` | most commands |
+| `buildGradientFade` (`src/tripletriad/be_object3.c`) | `lvl` | a variant other than 2 to 4 |
+| `func_800B1FD0` (`src/world/we_object6.c`) | `val` | no slots |
+| `getAbilityNamePtr` (`src/menu/menujnc2/menujnc2.c`) | `result` | a type above 2 |
+
+`chanId` was tried: passing `chan` changes the code. gcc names about 30 more functions, which nobody has
+gone through. Some are false alarms, such as `func_800C02D4` (`src/battle/bc_object12.c`).
+
 ## R16. Calls that pass fewer arguments than the function takes
 
 The callers have no prototype in scope, so the PS1 compiler accepts these, and the missing
@@ -329,8 +369,16 @@ arguments are leftover registers. Passing a value changes the output:
 - `func_800AB9B4` (`src/battle/bc_object6.c`) calls `func_800AA034` with four of its five. The fifth
   is never used, and the guarded C passes 0.
 
+Answered in the port for one kind: about 40 effects call `effectDrawScriptStart` through a cast that
+passes nothing (`((void (*)())func)()`), as `lib/particlestep.c` and `lib/spawn.c` do with a function
+each, because the caller's own arguments are still in the registers. `port/tools/portify.py` makes those
+calls pass the parameters of the function they are in.
+
 Until then: the port's callers pass whatever is on their stack or in their registers. A patch in
 `port/config/patches.txt` that passes 0 would make them defined.
+
+Answered: none of these can pass the missing arguments and still match, since the original has no
+instruction that sets them.
 
 ## R17. `func_8009D864` returns the -1 it compared against
 
@@ -356,8 +404,9 @@ Answered (commit c365fa9): it returns `s32`, `getDialogChoice`'s result or -1, a
 On MIPS the callee widens the value in both directions. A compiler that leaves the upper bits of
 a narrow argument or result undefined gives the caller garbage there.
 
-Until then: nothing guards these. Building the listed callers with the definition's prototype in
-the port would.
+Answered for the four functions named above: each now returns `s32`, narrowed inside the function, and
+`applyButtonRemapTranslation` takes one. They have one declaration each, which every caller uses. The
+same change should work for the calls with no prototype, one function at a time.
 
 ## R19. Enum size on the 3DS
 
@@ -367,8 +416,17 @@ enum type (`CharacterId`, `MagicId`, `BlendMode`, `CdReadStatus`, `GameVersion` 
 byte there and four on the PS1, and every later offset in the struct moves. Nobody has checked
 which default devkitARM uses.
 
-Until then: unknown. `-fno-short-enums` in `3ds_ARCH`, or a compile-time size check of the game's
-structs like `port/sdk/layout.h` has for the SDK's, would settle it.
+Answered: it does make enums smaller, and it matters in one place. `BattleEntity.controlFlags`
+(`include/battle.h`) was two bytes, so the fields after it moved and its bits 16 to 18, which the
+battle uses, were lost. No other struct, global or array holds an enum. The game's files are now
+built with `-fno-short-enums`, `port_prelude.h` stops the build if an enum isn't four bytes, and
+every offset of `BattleEntity` is the PS1's. PSY-Z, libctru and the runtime keep the compiler's
+default: the game passes them no enums.
+
+Answered: it does make them small. Without the flag, `arm-none-eabi-gcc` 13.2 gives an enum of three values
+one byte, and with `-fno-short-enums` four (Ubuntu's build was checked, not devkitARM's). So the game's
+files need the flag. `DECOMP_CFLAGS` is a better place than `3ds_ARCH`, which the runtime also uses: libctru
+is built with small enums.
 
 ## R20. The field font's glyph table is two bytes short
 
@@ -633,11 +691,9 @@ field, world, battle and menu sources (the effect overlays weren't looked at):
   `func_800C07B4` (`bc_object12`), `func_800C372C` (`bc_object13`).
 
   Answered: `func_8009B270`, `func_8009B390`, `func_8009BB98`, `func_800A7080`, `func_800AA71C`,
-  `func_800AA768`, `func_800AA840`, `func_800AA980`, `func_800AA9C8`, `func_800AAA10`, `func_800B00E8`
-  and `func_800BF0E8` now return what the PS1 leaves in `$v0`. The first two are still unset when
+  `func_800AA768`, `func_800AA840`, `func_800AA980`, `func_800AA9C8`, `func_800AAA10`, `func_800AE6F8`,
+  `func_800B00E8` and `func_800BF0E8` now return what the PS1 leaves in `$v0`. The first two are still unset when
   their count is 0, which no caller passes.
-  `func_800AE6F8` matches with its loop condition kept in a local and returned, as in
-  `func_8009BB98`, but hasn't been changed yet.
   No matching form was found for the rest. `func_800A774C`: nothing sets `$v0` on that path.
   `func_800A9370`: a character id above 10. `func_800AA88C`: a comparison other than 0 or 3.
   `func_800B0F9C`, `func_800B1050`: `0x30` set in the target info. `func_800BB084`: the queue is full.
@@ -647,13 +703,25 @@ field, world, battle and menu sources (the effect overlays weren't looked at):
 - `src/world/`: `func_8009AEE4`, `func_8009B358` (`we_object1`), `func_800AC0A0` (`we_object5`),
   `func_800BB150` (`we_object9`), `func_800BD998`, `func_800BDEF4`, `func_800BE7FC`,
   `func_800BEED4` (`we_object10`).
+
+  Answered for `func_800BD998`, which now returns its 0x31. No caller uses a value from the other
+  seven, and both a `void` return type and a written-out value change their code, so they stay as
+  they are.
+
 - `src/field/`: `func_800A9434` (`fe_object1b`).
+
+  Its callers ignore the value, and making it `void` changes its code, so it stays as it is.
+
 - `src/menu/`: `func_801F0994` (`menumain2`), `func_801E688C` (`menutips`).
 
   Answered for `func_801E688C`, which now returns 0 without a Boko. No caller uses a value from
   `func_801F0994`, and making it `void` changes the code of a caller in `entity_naming.c`.
 
 - `src/ui/`: `setDialogBrightness`, `getDialogChoice` (`dialog`).
+
+  Answered: `getDialogChoice` never got to its end, and now has a `return` there. No caller uses a
+  value from `setDialogBrightness`, but making it `void` changes the code of `opHandler_MESMODE`, so
+  it stays as it is.
 
 Each needs `return` in front of the call or value it leaves in `$v0`, or a `void` return type if no
 caller reads one.
@@ -705,8 +773,9 @@ The port has no interrupts: the handler runs from `VSync()`, so none of them wou
 
 The port needs a macro in such a loop's body that is empty for the PS1 and waits in the port.
 
-Until then: `port/config/patches.txt` puts `VSync(0)` in each. A new loop like these shows as a
-program that hangs.
+Answered: `PSX_WAIT_INTERRUPT()` (`include/common.h`) is that macro, and each of these loops has it, as
+do two in `src/main.c` and the battle's pause loop. The port defines it as `VSync(0)`. A new loop like these
+shows as a program that hangs.
 
 ## R33. `VectorNormal`'s return value
 
@@ -735,3 +804,53 @@ option for this, `undefined-arg=REG`, the counterpart of `undefined-return=REG`:
 argument only where the original passes that register's starting value, and only in that one call. The
 owner approved `undefined-arg=s5` for this function on 2026-12-23. The port's `step-over=` for it in
 `port/scenarios/world.txt`, where there is one, can go.
+
+## What the port should do with the unset values (R14, R15, R16, R30)
+
+For each function that no defined C matches: whether the unset value can be used, from reading its callers,
+and what a patch in `port/config/patches.txt` should give it. The padding copies in R15 aren't here.
+
+These need a patch. The value is used, and a wrong one crashes or misbehaves:
+
+| Function | What happens | Patch |
+|---|---|---|
+| `func_800A774C` | R30: the caller takes 1 on the PS1 | already returns 1 |
+| `sndCmd21(D_801EC2F8)` in `menusav.c` | the second argument is a mask of tracks to stop. Unless it is 0, the handle is ignored and other tracks stop, or none | pass 0 |
+| `func_8009AC9C` | a point outside every triangle gives an index that the followers' trail uses in `g_fieldWalkmeshVerts` | start `bestIdx` at 0 |
+| `func_800BB084` | with 32 images queued, `func_800B9518` reads the next TIM through the result | return `(Tim *)D_800F1468`, as the PS1 does |
+| `func_800B6764` | its caller sends it ids 1001 to 1003, and it only handles 1002 and 1003, so 1001 would write through `handler` | return 8 before the two writes |
+| `func_800B8A98` | `func_800B8838` writes through a result that isn't `NULL` | return 0 |
+| `GetMemoryCardStatus` | sets a retry counter, and the index can be negative | pass `chan` to both calls |
+
+These could be used, but nobody has seen the path taken. A patch is cheap and keeps the value the same on
+every run. The PS1's own value is known only where it says so:
+
+| Function | Patch |
+|---|---|
+| `func_800C372C` | 0 for a value that isn't listed, and `0x800C3984` for 0x12 and 0x14, both as on the PS1 |
+| `func_800AA88C` | return 3, as on the PS1 |
+| `func_800B0F9C`, `func_800B1050` | return 32, as on the PS1 |
+| `func_800BD658` | start `slotIndex` at 0: it picks a battle slot to read and write |
+| `func_80021B58` | use the character's `weaponId`, as when the party isn't locked: it indexes the kernel's weapons |
+| `func_8009F6EC` | `target = D_800C9730` in the first block and `target = D_800D2390.tail.vx` in the pitch block, so the camera stays put |
+| `func_801E61B4` | `input = 0` and `output = 100`, which returns 0 |
+| `opHandler_ACTORMODE` | for a mode above 3, `a1_val = 0`, which `func_800A97E4` ignores. `a2_val` isn't read for modes 2 and 3 |
+| `func_800B1FD0` | start `val` at 0: it becomes the map id |
+| `func_800A4B88` | start `var_s0` at 0 |
+| `func_800D674C` in `func_800D4294` | pass 0: the callee stores it in `D_801032A0.unk04.byte.unk07`, which no C reads by that name |
+
+These need nothing. The path is never taken, or nothing reads the value:
+
+- `func_8009EF64`: `func_800A7C64` only stores 0 to 2 in `unk46`.
+- `func_800A7D8C`, `func_80021C10`, `func_8009CF38`, `func_8009DEF0`, `func_8009E110`: every call passes a listed constant.
+- `func_800C8E54`: every place in `bc_object15.c` that fills in `unkE` stores 1 to 4.
+- `func_80036C74`: a full party of three different members has at least two that aren't character 0.
+- `func_800B2224`: its caller returns first when the size is 0.
+- `buildGradientFade`: `g_gradFadeCallbacks` only has it for variants 3 and 4.
+- `getAbilityNamePtr`: `unk56` is only set to 0, 1 or 2 in `menujnc2.c`.
+- `func_800A9370`: character ids stop at 10. `func_800BEFD0`: its states stop at 2.
+- `func_800A8DAC`, `func_800A97E4`: no caller uses the result of a command that leaves it unset.
+- `RunMenu`: only its second argument is read, and only for the main menu (and ids not in `MenuId`),
+  `MENU_PARTY_JUNCTION`, `MENU_PET_SHOP` and `MENU_JUNCTION_TUTORIAL`. The calls that leave it out ask for a naming screen or the title.
+- `PrintDebugText`: the formats don't use the extra arguments.
+- `func_800AA034`: it never reads its fifth argument.

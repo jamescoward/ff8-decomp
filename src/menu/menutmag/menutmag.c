@@ -144,8 +144,8 @@ static void func_801E5800(func_801E5800_arg0 *task) {
         task->unk20 -= 0x100;
         if (task->unk20 <= 0) {
             task->unk20 = 0;
-            loadOverlayWithTimCallback(9, MENU_IMAGE_ADDR);
-            loadOverlayWithTimCallback(10, MENU_UNK_801D5000_ADDR);
+            loadOverlayWithTimCallback(9, PSX_RAM(u8, MENU_IMAGE_ADDR));
+            loadOverlayWithTimCallback(10, PSX_RAM(u8, MENU_UNK_801D5000_ADDR));
             *statePtr = 0xF;
         }
         break;
@@ -368,7 +368,7 @@ static void func_801E6290(void) {
         task->unk28 = page;
         task->unk2C = page;
         entry = &D_801E63F8[page];
-        loadSubOverlay(entry->textFileIndex + 0x57, (s32)D_801E764C);
+        loadSubOverlay(entry->textFileIndex + 0x57, D_801E764C);
         func_801E2820(entry->pageTextureCategory, entry->pageTexture);
         func_801E5800(task);
     }
