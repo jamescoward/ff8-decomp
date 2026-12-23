@@ -404,3 +404,38 @@ Choose per subsystem between PSY-Z's code and ff9-3ds's, and write down why in e
 Stereoscopic 3D, the dual-screen UI and touch come after the game runs at full speed. ff9-3ds's
 `docs/ui-design.md` and its GTE depth capture (`docs/design.md` section 4.3) are the reference
 for those.
+
+## Phase E: a game that plays from start to finish
+
+The owner set this order on 23 December 2026. Scheduled sessions work on it, one on battles (items
+1 and 3) and one on speed (item 2), one part per pull request, and add a "So far:" note under the
+item.
+
+1. **Battles that play from start to finish**, on many stages, with attacks, magic, Guardian
+   Forces and items, ending in a win, a loss or an escape, and going back to the field or the world
+   map afterwards. A battle whose effect overlay has no C yet must carry on without the animation.
+   `port/tools/soak.py` and `port/tools/ram_compare.py` find what's wrong: check first that the PS1
+   game doesn't do the same in the emulator.
+2. **Speed on the 3DS.** Keep the world map, busy fields and battles well inside their frame time
+   in Azahar, with the pictures unchanged. The emulator's times are only a guide until item 4.
+3. **The last battle stages** that aren't split yet: 37, 92, 137 and 147.
+4. **A test on a New 3DS** (Ask). Only the owner can do this. Until then, keep
+   `port/tools/hwrun.py` and its instructions in `port/README.md` ready, so that it takes a few
+   minutes.
+
+After that: the other three discs, then what the end of Phase D leaves for later.
+
+Later, once the game plays through (the owner's idea, 23 December 2026): **one data file made ahead of
+time**. A tool on the player's PC would turn their own four discs into a single file for the console, or
+an installable app that holds it. It would do away with changing discs, make installing simpler, store
+once what several discs repeat, and could hold textures already converted to the 3DS's format and movies
+in a smaller one. Measure what the discs share and what converting textures costs on a console before
+choosing. If the console test shows that converting textures while playing is too slow, that part may come
+sooner. The file is made from the player's discs, so it is never shared or committed. Until then the port
+reads the discs as they are, which leaves fewer places for bugs.
+
+Also later (the owner's idea, the same day): **replacement textures**. The 3DS renderer already caches
+textures by a hash of their contents, so a pack could be looked up by that hash while playing, or built
+into the data file above. To work out: textures drawn with several palettes, tools that match whole
+images to the cache's 32x32 blocks, and memory. The 3DS's 400x240 screen gains most in text, menus and
+close-up models; a PC version would gain much more.
