@@ -2160,7 +2160,57 @@ void func_801A5AB8(void) {
     D_801CCF7C += 2;
 }
 
-INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A5B64);
+void func_801A5B64(void) {
+    D_801CCF78_Struct *source;
+    D_801CCF78_Struct_UnkB8_Struct *block;
+    D_801CCF5C_Struct_Unk44 *record;
+    D_801CCF5C_Struct_Unk44_Words *words;
+    s32 index; // The match needs this reused as the byte counter of the loop that clears words.
+    s32 value; // The match needs one variable for both of the script's halfwords.
+    s32 color;
+
+    if (D_801CCF60->unk4A & D_801CCF60_STRUCT_UNK4A_FLAG_1000) {
+        value = D_801CCF7C[1];
+        source = func_801A11DC(value);
+        if (source == D_801CCF64->unk90) {
+            goto end; // Repeating the last statement here and returning breaks the match.
+        }
+        D_801CCF7C++;
+    } else {
+        source = D_801CCF78;
+    }
+    block = source->unkB8[0].structPtr;
+    index = block->unk2;
+    block->unk2 = index + 1;
+    index %= block->unk0;
+    block->unk8 = source->unk18.bytes[0];
+    // The match needs the byte offset added first; indexing unk10 adds the header size to the index instead.
+    record = GET_OFFSET(D_801CCF78_Struct_UnkB8_Struct, block, index * sizeof(D_801CCF5C_Struct_Unk44))->unk10;
+    record->unk0 = 1;
+    record->unk2 = 0;
+    value = D_801CCF7C[1];
+    record->unk4 = GET_OFFSET(s16, D_801CCF7C, value);
+    D_801CCF5C->unk20.words.unk18 = 0;
+    D_801CCF5C->unk20.words.unk1C = 0;
+    // The match needs index to count bytes; indexing the words makes gcc count down by one instead of four.
+    words = &record->unk10.wordArrays.unk10;
+    for (index = 0; index < (s32)sizeof(*words); index += sizeof(s32)) {
+        *(s32 *)&words->bytes[index] = 0;
+    }
+    record->unk10.words.unk4.words[0] = D_801CCF78->unk94.vx << 8;
+    record->unk10.words.unk4.words[1] = D_801CCF78->unk94.vy << 8;
+    record->unk10.words.unk4.words[2] = D_801CCF78->unk94.vz << 8;
+    record->unk40 = source->unk8C.pad;
+    record->unk48 = source->unk94.pad;
+    // The match needs unkCC read in its own statement, before the two stores.
+    color = source->unkCC;
+    record->unk3C.word = 0;
+    record->unk37 = 1;
+    record->unk38.word =
+        color & (D_801CCF78_STRUCT_UNKCC_FLAG_2000000 | D_801CCF78_STRUCT_UNKCC_MASK_FFFFFF);
+end:
+    D_801CCF7C += 2;
+}
 
 void func_801A5D1C(void) {
     D_801CCF78_Struct_UnkB8_Struct *block;
@@ -2230,7 +2280,7 @@ void func_801A5D1C(void) {
                 record->unk10.halfArrays.unk10.halves[3] = value;
                 record->unk10.unk0.words[3] += value << 4;
                 D_801AE468[record->unk37]();
-                value = record->unk38.bytes[0] + record->unk3C[0];
+                value = record->unk38.bytes[0] + record->unk3C.bytes[0];
                 if (value > 255) {
                     value = 255;
                 }
@@ -2238,7 +2288,7 @@ void func_801A5D1C(void) {
                     value = 0;
                 }
                 record->unk38.bytes[0] = value;
-                value = record->unk38.bytes[1] + record->unk3C[1];
+                value = record->unk38.bytes[1] + record->unk3C.bytes[1];
                 if (value > 255) {
                     value = 255;
                 }
@@ -2246,7 +2296,7 @@ void func_801A5D1C(void) {
                     value = 0;
                 }
                 record->unk38.bytes[1] = value;
-                value = record->unk38.bytes[2] + record->unk3C[2];
+                value = record->unk38.bytes[2] + record->unk3C.bytes[2];
                 if (value > 255) {
                     value = 255;
                 }
@@ -2533,12 +2583,12 @@ void func_801A69F4(void) {
     D_801CCF5C_Struct_Unk44 *unk44 = D_801CCF5C->unk44.ptr;
     s32 value;
 
-    unk44->unk3C[0] = D_801CCF60->unk4A >> 8;
+    unk44->unk3C.bytes[0] = D_801CCF60->unk4A >> 8;
     // The match needs the cast and the local assigned twice; otherwise gcc makes the shift unsigned.
     value = (u16)D_801CCF7C[1];
-    unk44->unk3C[1] = value;
+    unk44->unk3C.bytes[1] = value;
     value >>= 8;
-    unk44->unk3C[2] = value;
+    unk44->unk3C.bytes[2] = value;
     D_801CCF7C += 2;
 }
 
