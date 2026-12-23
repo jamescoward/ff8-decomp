@@ -72,6 +72,30 @@ typedef struct {
 } func_80195104_arg0; /* 0x14 */
 
 typedef struct {
+    /** 0x00 */ s16 unk0;
+    /** 0x02 */ s16 unk2;
+    /** 0x04 */ s16 unk4;
+    /** 0x06 */ u8 unk6;
+    /** 0x07 */ u8 unk7;
+    /** 0x08 */ u8 unk8;
+    /** 0x09 */ u8 pad9;
+    /** 0x0A */ u16 unkA;
+} func_80196344_Unk4; /* 0x0C */
+
+typedef struct {
+    /** 0x00 */ s16 *unk0;
+    /** 0x04 */ func_80196344_Unk4 *unk4;
+    /** 0x08 */ u16 unk8;
+    /** 0x0A */ u16 unkA;
+    /** 0x0C */ u8 padC[0x18 - 0xC];
+    /** 0x18 */ u32 unk18;
+    /** 0x1C */ u8 pad1C[0x90 - 0x1C];
+    /** 0x90 */ s16 *unk90;
+    /** 0x94 */ func_80196344_Unk4 *unk94;
+    /** 0x98 */ u8 pad98[0xA0 - 0x98];
+} func_80196344_arg1; /* 0xA0 */
+
+typedef struct {
     /** 0x00 */ func_800B2A84_Node node;
     /** 0x0C */ s16 unkC;
     /** 0x0E */ s16 unkE;
@@ -170,6 +194,12 @@ static void func_80194E4C(u32 *arg0);
 static s32 func_80194F7C(func_80194F7C_arg0 *arg0);
 
 static s32 func_80195104(func_80195104_arg0 *arg0);
+
+void func_801951BC(func_80196344_arg1 *arg0, u32 *arg1, s32 arg2);
+
+static void func_80196344(EffectMesh *arg0, func_80196344_arg1 *arg1, u32 *arg2, s32 arg3);
+
+void func_801964F4(func_80196344_arg1 *arg0);
 
 static void func_801969AC(void);
 
@@ -568,7 +598,39 @@ static s32 func_80195104(func_80195104_arg0 *arg0) {
 
 INCLUDE_ASM("asm/ovl/effect_116/nonmatchings/effect_116_30F0", func_801951BC);
 
-INCLUDE_ASM("asm/ovl/effect_116/nonmatchings/effect_116_30F0", func_80196344);
+static void func_80196344(EffectMesh *arg0, func_80196344_arg1 *arg1, u32 *arg2, s32 arg3) {
+    u32 *offsets;
+    EffectJoint *joints;
+    MATRIX *mtx;
+    s32 count;
+    s32 n;
+    s32 i;
+    s32 j;
+
+    joints = arg0->skeleton->joints;
+    offsets = arg0->parts;
+    count = *offsets++;
+    for (i = 0; i < count; i++) {
+        arg1->unk90 = (s16 *)((u8 *)arg0->parts + *offsets++);
+        if (arg1->unk18 & (1 << i)) {
+            arg1->unk94 = arg1->unk4;
+            n = *arg1->unk90++;
+            for (j = 0; j < n; j++) {
+                mtx = &joints[*arg1->unk90++].mtx;
+                gte_SetRotMatrix(mtx);
+                gte_SetTransMatrix(mtx);
+                func_801964F4(arg1);
+            }
+            // The address is rounded up as an integer; pointers are 32 bits wide here.
+            arg1->unk90 = (s16 *)(((u32)arg1->unk90 + 3) & ~3);
+            arg1->unk8 = *arg1->unk90++;
+            arg1->unkA = *arg1->unk90;
+            arg1->unk90 += 5;
+            arg1->unk0 = arg1->unk90;
+            func_801951BC(arg1, arg2, arg3);
+        }
+    }
+}
 
 INCLUDE_ASM("asm/ovl/effect_116/nonmatchings/effect_116_30F0", func_801964F4);
 
