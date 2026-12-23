@@ -3,8 +3,10 @@
  * @brief Mega Pulse Cannon
  */
 #include "common.h"
+#include "effect.h"
 #include "battle.h"
 #include "effect/effect_287.h"
+#include "effect/effect_287_3C54.h"
 
 typedef struct {
     /** 0x00 */ u8 unk0;
@@ -18,7 +20,9 @@ extern D_801B192C_Struct *D_801B192C;
 
 void func_801A0160(void);
 
-INCLUDE_ASM("asm/ovl/effect_287/nonmatchings/effect_287", func_801A0000);
+static func_800B2A84_List *func_801A0000(EffectAnimSet *arg0) {
+    return func_801A5AD4(arg0);
+}
 
 INCLUDE_ASM("asm/ovl/effect_287/nonmatchings/effect_287", func_801A0020);
 

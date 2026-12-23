@@ -5,6 +5,7 @@
 #include "common.h"
 #include "battle/bc_object14.h"
 #include "effect/lib/func_801A0370.h"
+#include "effect/effect_210_4BA0.h"
 
 typedef struct {
     /** 0x00 */ u8 unk0;

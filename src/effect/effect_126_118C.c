@@ -3,6 +3,7 @@
  * @brief Electric Discharge
  */
 #include "common.h"
+#include "effect/effect_126_118C.h"
 
 INCLUDE_ASM("asm/ovl/effect_126/nonmatchings/effect_126_118C", func_801A118C);
 

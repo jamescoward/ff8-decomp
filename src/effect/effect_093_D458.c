@@ -91,7 +91,12 @@ static void func_801AD9AC(EffectEntity *entity) {
     }
 }
 
-INCLUDE_ASM("asm/ovl/effect_093/nonmatchings/effect_093_D458", func_801ADA08);
+void func_801ADA08(EffectEntity *entity) {
+    if (effectDrawScriptRun((EffectDrawScript *)entity) != 0) {
+        entity->flags |= EFFECT_FLAG_STOP;
+        entity->pc++;
+    }
+}
 
 void func_801ADA50(EffectEntity *entity) {
 }

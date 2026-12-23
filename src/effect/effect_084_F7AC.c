@@ -164,7 +164,12 @@ static void func_801B1030(EffectEntity *entity) {
     }
 }
 
-INCLUDE_ASM("asm/ovl/effect_084/nonmatchings/effect_084_F7AC", func_801B108C);
+void func_801B108C(EffectEntity *entity) {
+    if (effectDrawScriptRun((EffectDrawScript *)entity) != 0) {
+        entity->flags |= EFFECT_FLAG_STOP;
+        entity->pc++;
+    }
+}
 
 void func_801B10D4(EffectEntity *entity) {
 }
@@ -206,7 +211,13 @@ INCLUDE_ASM("asm/ovl/effect_084/nonmatchings/effect_084_F7AC", func_801B16EC);
 
 INCLUDE_ASM("asm/ovl/effect_084/nonmatchings/effect_084_F7AC", func_801B174C);
 
-INCLUDE_ASM("asm/ovl/effect_084/nonmatchings/effect_084_F7AC", func_801B19F0);
+static void func_801B19F0(EffectEntity *entity, EffectEntityUnk110 *arg1, u16 arg2) {
+    entity->unk110 = arg1;
+    entity->unk12E = arg2;
+    entity->unk12C = 0;
+    entity->unk130 = 0;
+    entity->unk132 = 0;
+}
 
 INCLUDE_ASM("asm/ovl/effect_084/nonmatchings/effect_084_F7AC", func_801B1A08);
 

@@ -3,7 +3,9 @@
  * @brief Quezacotl Summon (Thunder Storm)
  */
 #include "common.h"
+#include "effect.h"
 #include "battle/bc_object14.h"
+#include "effect/effect_116_30F0.h"
 
 typedef struct {
     /** 0x00 */ u8 unk0;
@@ -17,7 +19,9 @@ extern D_801B364C_Struct *D_801B364C;
 
 void func_801901F8(void);
 
-INCLUDE_ASM("asm/ovl/effect_116/nonmatchings/effect_116", func_80190000);
+static func_800B2A84_List *func_80190000(EffectAnimSet *arg0) {
+    return func_8019B25C(arg0);
+}
 
 static void func_80190020(void) {
     func_800C5338(0x1);

@@ -6,6 +6,9 @@
 #include "effect.h"
 #include "effect/lib/entity.h"
 #include "effect/effect_042_script.h"
+#include "effect/lib/particle.h"
+
+void func_801A8E7C(EffectDrawScript *script);
 
 void func_801A94D0(EffectEntity *entity);
 
@@ -21,7 +24,15 @@ INCLUDE_ASM("asm/ovl/effect_042/nonmatchings/effect_042_script", func_801A9124);
 
 INCLUDE_ASM("asm/ovl/effect_042/nonmatchings/effect_042_script", func_801A9398);
 
-INCLUDE_ASM("asm/ovl/effect_042/nonmatchings/effect_042_script", func_801A942C);
+void func_801A942C(EffectEntity *entity) {
+    EffectDrawScript *script = (EffectDrawScript *)entity;
+
+    if (entity->unk024 >= script->stopFrame) {
+        func_801A8E7C(script);
+        func_801A9124(entity);
+        entity->pc++;
+    }
+}
 
 static void func_801A9488(EffectEntity *entity) {
     if (func_801A9124(entity) != 0) {

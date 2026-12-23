@@ -1,6 +1,10 @@
 #include "common.h"
+#include "effect.h"
+#include "effect/effect_316_1FDC.h"
 
-INCLUDE_ASM("asm/ovl/effect_316/nonmatchings/effect_316", func_801A0000);
+static func_800B2A84_List *func_801A0000(EffectAnimSet *arg0) {
+    return func_801A2D80(arg0);
+}
 
 INCLUDE_ASM("asm/ovl/effect_316/nonmatchings/effect_316", func_801A0020);
 

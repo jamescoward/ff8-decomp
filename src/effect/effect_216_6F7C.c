@@ -4,6 +4,7 @@
  */
 #include "common.h"
 #include "battle.h"
+#include "effect/effect_216_6F7C.h"
 
 typedef struct {
     /** 0x00 */ u8 unk0;

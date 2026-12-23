@@ -6,6 +6,7 @@
 #include "psxsdk/libgte.h"
 #include "battle.h"
 #include "effect.h"
+#include "effect/effect_105_18F0.h"
 
 INCLUDE_ASM("asm/ovl/effect_105/nonmatchings/effect_105_18F0", func_801A18F0);
 

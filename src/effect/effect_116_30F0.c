@@ -6,6 +6,7 @@
 #include "effect.h"
 #include "effect/lib/rot.h"
 #include "effect/lib/func_801A0370.h"
+#include "effect/effect_116_30F0.h"
 
 void func_801930F0(MATRIX *arg0, MATRIX *arg1) {
     VECTOR side;

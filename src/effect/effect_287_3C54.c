@@ -3,6 +3,7 @@
  * @brief Mega Pulse Cannon
  */
 #include "common.h"
+#include "effect/effect_287_3C54.h"
 
 INCLUDE_ASM("asm/ovl/effect_287/nonmatchings/effect_287_3C54", func_801A3C54);
 

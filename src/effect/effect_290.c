@@ -1,5 +1,7 @@
 #include "common.h"
+#include "effect.h"
 #include "battle.h"
+#include "effect/effect_290_3408.h"
 
 typedef struct {
     /** 0x00 */ u8 unk0;
@@ -13,7 +15,9 @@ extern D_801AE8E0_Struct *D_801AE8E0;
 
 void func_801A0160(void);
 
-INCLUDE_ASM("asm/ovl/effect_290/nonmatchings/effect_290", func_801A0000);
+static func_800B2A84_List *func_801A0000(EffectAnimSet *arg0) {
+    return func_801A7204(arg0);
+}
 
 INCLUDE_ASM("asm/ovl/effect_290/nonmatchings/effect_290", func_801A0020);
 

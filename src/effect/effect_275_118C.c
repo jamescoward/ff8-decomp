@@ -3,6 +3,7 @@
  * @brief Electrocute (Quistis)
  */
 #include "common.h"
+#include "effect/effect_275_118C.h"
 
 INCLUDE_ASM("asm/ovl/effect_275/nonmatchings/effect_275_118C", func_801A118C);
 
