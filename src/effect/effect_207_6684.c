@@ -23,6 +23,7 @@ typedef struct {
     /** 0x54 */ u8 pad54[0x58 - 0x54];
 } func_801A839C_scratch;
 
+static void func_801A7890(s32 arg0, s32 arg1, SVECTOR *arg2);
 void func_801A7E60(func_801A839C_scratch *arg0);
 void func_801A8008(func_801A839C_scratch *arg0);
 static void func_801A8274(func_801A839C_scratch *arg0);
@@ -45,7 +46,14 @@ INCLUDE_ASM("asm/ovl/effect_207/nonmatchings/effect_207_6684", func_801A768C);
 
 INCLUDE_ASM("asm/ovl/effect_207/nonmatchings/effect_207_6684", func_801A7738);
 
-INCLUDE_ASM("asm/ovl/effect_207/nonmatchings/effect_207_6684", func_801A7890);
+static void func_801A7890(s32 arg0, s32 arg1, SVECTOR *arg2) {
+    s32 cosArg0;
+
+    cosArg0 = rcos(arg0);
+    arg2->vy = -rsin(arg0);
+    arg2->vx = (rsin(arg1) * cosArg0) >> 12;
+    arg2->vz = (-rcos(arg1) * cosArg0) >> 12;
+}
 
 INCLUDE_ASM("asm/ovl/effect_207/nonmatchings/effect_207_6684", func_801A7918);
 
