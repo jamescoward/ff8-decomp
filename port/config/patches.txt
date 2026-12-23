@@ -16,9 +16,6 @@ include/psxsdk/libetc.h | ((u32 *)(0x1F800000 + (offset) * 4)) | ((u32 *)PSX_HW(
 # which calls ff8main.
 src/main.c | void ff8main(void) __asm__("main"); | void ff8main(void); | 1
 
-# An untyped register declaration shadowing a parameter: older gcc accepted it.
-src/ui/window.c | static u8 getBattleEntitySubField(s32 idx, s32 offset) {\n    register idx; | static u8 getBattleEntitySubField(s32 idx, s32 offset) { | 1
-
 # Assembly in the original. Its C: the stored value is rand() times a halfword, shifted.
 src/btl_transition.c | rand();\n    __asm__ volatile ("li $7, 0x801F5000\\n"\n                      "lhu $4, 0xF0($7)\\n"\n                      "mult $2, $4\\n"\n                      "mflo $4\\n"\n                      "srl $4, $4, 15\\n"\n                      "sw $4, 0xFC($7)"\n                      : : : "$4", "$7", "memory"); | *(u32 *)PSX_ADDR(0x801F50FC) = ((u32)rand() * *(u16 *)PSX_ADDR(0x801F50F0)) >> 15; | 1
 src/btl_transition.c | __asm__ volatile ("ori $2, $0, " #n "; sb $2, 3(%0)" : : "r"(p) : "$2") | (((u8 *)(p))[3] = (n)) | 1
@@ -60,11 +57,6 @@ src/cdread.c | void cdClearStatusAndCallback(void) {\n    g_cdReadState.status =
 # A field reads world.ovl ahead into a buffer when its nearest exit leads to the world map, and main
 # then unpacks it from there: the overlay lands without a read to its address.
 src/main.c | DecompressLzs(g_prefetchBuffer, OVERLAY_PTR);\n | DecompressLzs(g_prefetchBuffer, OVERLAY_PTR);\n                        port_overlay_unpacked("bin/world/world.ovl");\n | 1
-
-# The intro sets the CD mode from the byte at 0x80, in the BIOS's kernel area, which is 0 on the
-# PS1 (the exception vector's first instruction, lui k0, 0). The port's kernel area is the bottom
-# of psx_ram, zeros, which PSY-Z doesn't allocate from (docs/port-design.md section 8).
-src/intro.c | CdControlB(0xE, (u8 *)0x80, 0); | CdControlB(0xE, (u8 *)PSX_ADDR(0x80000080), 0); | 1
 
 # A field's two data archives start with the main RAM addresses of their members, which the game
 # reads as pointers. The first holds two before its VRAM slot, the second is a FieldData.
