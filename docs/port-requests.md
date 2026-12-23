@@ -66,6 +66,11 @@ when `ReadInitPadFlag()` is 0, then calls `InitCARD2` and the three kernel patch
 `McxStartCom` (R11) puts a vblank handler that drives the serial port at the end of the kernel's
 priority 2 interrupt chain, and `McxStopCom` takes the same handler out.
 
+Answered for `func_800981BC` (commit 2c4ce7d): it was the asm-only segment `be_dispatch_post`, right before
+`be_object1`'s code. It is now C in `src/tripletriad/be_object1.c`, whose `initTripleTriad` is its only
+caller. It copies the card game's rule bits and trade rule from `D_80082C90` and picks each player's hand
+layout from two of the bits.
+
 ## R4. Symbol types
 
 - `g_cardScaleVec` (`0x80098154`) is `type:func` in `config/symbols.tripletriad.txt`, but C
@@ -75,6 +80,9 @@ priority 2 interrupt chain, and `McxStopCom` takes the same handler out.
   replaces the SDK), so it needs to know: is this SDK code or the game's?
 
 Until then: the port gives `preInitStub` the same empty body, in `port/sdk/psyq.c`.
+
+Answered for `g_cardScaleVec` (commit 2c4ce7d): it is a 16-byte constant, and `config/symbols.tripletriad.txt`
+no longer types it as a function. `preInitStub` is still open.
 
 ## R5. Placeholder names that are another binary's function
 

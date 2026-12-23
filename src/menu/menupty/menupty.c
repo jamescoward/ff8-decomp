@@ -13,6 +13,7 @@
 #include "overlay.h"
 #include "render.h"
 #include "snd_sfx.h"
+#include "ui/display.h"
 #include "ui/icon.h"
 #include "ui/text.h"
 
@@ -93,18 +94,28 @@ typedef struct {
 
 // func_801E7584_arg0 reads 0x2E..0x3A as halfwords while this view reads them as single bytes.
 typedef struct {
-    /** 0x00 */ u8 pad00[0x20];
+    /** 0x00 */ s32 unk0;
+    /** 0x04 */ u8 pad04[0x0C];
+    /** 0x10 */ u16 unk10;
+    /** 0x12 */ u8 pad12[4];
+    /** 0x16 */ u16 unk16;
+    /** 0x18 */ u8 pad18[8];
     /** 0x20 */ u8 *unk20;
     /** 0x24 */ u16 unk24;
     /** 0x26 */ s16 unk26;
     /** 0x28 */ u8 pad28[2];
-    /** 0x2A */ u16 unk2A;
-    /** 0x2C */ u16 unk2C;
+    /** 0x2A */ s16 unk2A;
+    /** 0x2C */ s16 unk2C;
     /** 0x2E */ u8 unk2E;
     /** 0x2F */ u8 unk2F;
     /** 0x30 */ u8 unk30;
     /** 0x31 */ u8 unk31;
-    /** 0x32 */ u8 pad32[6];
+    /** 0x32 */ u8 unk32;
+    /** 0x33 */ u8 unk33;
+    /** 0x34 */ u8 unk34;
+    /** 0x35 */ u8 unk35;
+    /** 0x36 */ u8 unk36;
+    /** 0x37 */ u8 unk37;
     /** 0x38 */ u8 unk38[3];
     /** 0x3B */ u8 unk3B[8];
     /** 0x43 */ u8 unk43;
@@ -117,19 +128,22 @@ static void func_801E5F94(func_801E7584_arg0 *arg0, s32 arg1, s32 arg2);
 static void *func_801E7318(func_801E7584_arg0 *arg0, void *arg1, void *arg2);
 static void *func_801E6898(func_801E7584_arg0 *arg0, void *arg1, void *arg2, s32 arg3, s32 arg4);
 static void *func_801E6948(func_801E7584_arg0 *arg0, void *arg1, void *arg2, s32 arg3, s32 arg4);
-static void *func_801E88B4(func_801E7584_arg0 *arg0, void *arg1, void *arg2, s32 arg3, s32 arg4);
-static void *func_801E8964(func_801E7584_arg0 *arg0, void *arg1, void *arg2, s32 arg3, s32 arg4);
+static void *func_801E88B4(func_801E8BF4_arg0 *arg0, void *arg1, void *arg2, s32 arg3, s32 arg4);
+static void *func_801E8964(func_801E8BF4_arg0 *arg0, void *arg1, void *arg2, s32 arg3, s32 arg4);
 static void *func_801E69F4(func_801E7584_arg0 *arg0, void *arg1, void *arg2, s32 arg3, s32 arg4, s32 arg5);
 static void *func_801E6C68(func_801E7584_arg0 *arg0, void *arg1, void *arg2, s32 arg3, s32 arg4);
 static void *func_801E8A10(func_801E8BF4_arg0 *arg0, void *arg1, void *arg2, s32 arg3, s32 arg4, s32 arg5);
 static void *func_801E6B6C(func_801E7584_arg0 *arg0, void *arg1, void *arg2, s32 arg3, s32 arg4, s32 arg5);
 static TSPRT *func_801E708C(P_TAG *arg0, TSPRT *arg1, s32 arg2, s32 arg3, u16 arg4);
 static void *func_801E6F54(P_TAG *arg0, TSPRT *arg1, s32 arg2, s32 arg3, CharMenuInfo *arg4);
+static void *func_801E8E00(func_801E8BF4_arg0 *arg0, void *arg1, void *arg2, s32 arg3, s32 arg4);
 // Only this file calls these. Declared static, they would warn as used but never defined while their bodies are INCLUDE_ASM.
 void func_801E5800(func_801E7584_arg0 *arg0, s32 arg1);
 s32 func_801E59AC(func_801E7584_arg0 *arg0);
 s32 func_801E5A08(func_801E7584_arg0 *arg0, s32 arg1, s32 arg2);
 void func_801E5E0C(func_801E7584_arg0 *arg0);
+void *func_801E6DDC(func_801E7584_arg0 *arg0, void *arg1, void *arg2, s32 arg3, s32 arg4);
+void func_801E7A6C(func_801E8BF4_arg0 *arg0);
 void func_801E7B9C(func_801E8BF4_arg0 *arg0);
 void *func_801E90D0(func_801E8BF4_arg0 *arg0, void *arg1, void *arg2);
 
@@ -920,13 +934,42 @@ void *func_801E71A0(P_TAG *arg0, TSPRT *arg1, s32 arg2, s32 arg3, s32 arg4) {
  * @param a1 X position
  * @param a2 Y position
  */
-void *func_801E72BC(s32 a0, void *a1, void *a2) {
+void *func_801E72BC(func_801E7584_arg0 *a0, void *a1, void *a2) {
     u8 *result = func_801E5954(7);
 
     return func_801F4274(a1, a2, result, 0xC0, 0x6B, 0x1000);
 }
 
-INCLUDE_ASM("asm/ovl/menupty/nonmatchings/menupty", func_801E7318);
+static void *func_801E7318(func_801E7584_arg0 *arg0, void *arg1, void *arg2) {
+    s32 x = 0; // the match is lost when literal zeros are passed instead of x and y
+    s32 y = 0;
+    s32 member;
+
+    func_801F1AFC();
+    setMenuBrightness(arg0->unk26);
+    arg2 = func_801E6948(arg0, arg1, func_801E6898(arg0, arg1, arg2, x, y), x, y);
+    if (arg0->unk3E != 0) {
+        arg2 = func_801E72BC(arg0, arg1, arg2);
+    }
+    if (arg0->unk3F != INVALID_ID) {
+        arg2 = func_801F6FE4(arg1, arg2, 1, ONE);
+    }
+    if (arg0->unk3A != 0) {
+        setMenuBrightness(arg0->unk26 * arg0->unk3A / ONE);
+        arg2 = func_801E6AA0(arg0, arg1, arg2, x, y);
+        arg2 = func_801E6C68(arg0, arg1, arg2, x, y);
+        arg2 = func_801E6DDC(arg0, arg1, arg2, x, y);
+    }
+    if (arg0->unk3C != 0) {
+        member = func_801E59AC(arg0);
+        if (member != INVALID_ID) {
+            setMenuBrightness(arg0->unk3C * arg0->unk26 / ONE);
+            arg2 = func_801E71A0(arg1, arg2, x, y, member);
+        }
+    }
+    func_801F1B10();
+    return arg2;
+}
 
 /**
  * @brief Build bitmask of characters with specific status flag.
@@ -1137,12 +1180,12 @@ void func_801E78BC(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
  * @param a0 Render context pointer.
  * @param a1 Party context pointer.
  */
-void func_801E7990(s32 a0, u8 *a1) {
+void func_801E7990(s32 a0, func_801E8BF4_arg0 *a1) {
     s32 ctx = a0;
-    u8 *party = a1;
+    func_801E8BF4_arg0 *party = a1;
     s16 buf[36];
     func_801F5984(D_801E9530, buf, 4);
-    func_801F0A34(ctx, 0, buf[party[0x2E]] + 0x32, 0xD);
+    func_801F0A34(ctx, 0, buf[party->unk2E] + 0x32, 0xD);
 }
 
 /**
@@ -1157,11 +1200,11 @@ void func_801E7990(s32 a0, u8 *a1) {
  * @param a3 Secondary attribute index.
  * @return Attribute byte value.
  */
-s32 func_801E79F8(u8 *a0, s32 a1, s32 a2, s32 a3) {
+s32 func_801E79F8(func_801E8BF4_arg0 *a0, s32 a1, s32 a2, s32 a3) {
     if (a1 == 0) {
-        return *(u8 *)((s32)a0 + a3 + 0x3B);
+        return a0->unk3B[a3];
     }
-    return *(u8 *)((s32)a0 + a2 + 0x38);
+    return a0->unk38[a2];
 }
 
 /**
@@ -1172,20 +1215,477 @@ s32 func_801E79F8(u8 *a0, s32 a1, s32 a2, s32 a3) {
  *
  * @param a0 Party context pointer.
  */
-s32 func_801E7A1C(u8 *a0) {
+s32 func_801E7A1C(func_801E8BF4_arg0 *a0) {
     s32 ret;
 
-    if (a0[0x43] == 3) {
-        ret = func_801E79F8(a0, a0[0x33], a0[0x37], a0[0x36]);
+    if (a0->unk43 == 3) {
+        ret = func_801E79F8(a0, a0->unk33, a0->unk37, a0->unk36);
     } else {
-        ret = func_801E79F8(a0, a0[0x32], a0[0x35], a0[0x34]);
+        ret = func_801E79F8(a0, a0->unk32, a0->unk35, a0->unk34);
     }
     return ret;
 }
 
-INCLUDE_ASM("asm/ovl/menupty/nonmatchings/menupty", func_801E7A6C);
+void func_801E7A6C(func_801E8BF4_arg0 *arg0) {
+    // The compiled code only matches with the chars pointer and with battleParty walked in both loops.
+    CharacterData *chars = g_gameState.chars;
+    u8 *battleParty = g_gameState.battleParty;
+    s32 i;
+    s32 count;
+    s32 member;
+    u8 temp;
 
+    chars[0].characterId = 0;
+    g_gameState.mainData.partyLockFlag |= PARTY_LOCK_LOCKED;
+    for (i = 0; i < PARTY_SLOT_COUNT; i++) {
+        *battleParty++ = PARTY_SLOT_EMPTY;
+        g_gameState.mainData.party.partyMembers[i] = PARTY_SLOT_EMPTY;
+    }
+    battleParty = g_gameState.battleParty;
+    count = 0;
+    for (i = 0; i < PARTY_SLOT_COUNT; i++) {
+        if ((func_801F0028() >> i) & 1) {
+            member = arg0->unk38[i];
+            if (member != INVALID_ID) {
+                chars[member].characterId = i + CHAR_LAGUNA;
+                g_gameState.mainData.party.partyMembers[count++] = member;
+                *battleParty++ = i + CHAR_LAGUNA;
+            }
+        }
+    }
+    temp = g_gameState.mainData.party.partyMembers[1];
+    g_gameState.mainData.party.partyMembers[1] = g_gameState.mainData.party.partyMembers[0];
+    g_gameState.mainData.party.partyMembers[0] = temp;
+    func_80036C74();
+}
+
+#ifdef NON_MATCHING
+void func_801E7B9C(func_801E8BF4_arg0 *arg0) {
+    u16 inputRepeat;
+    u16 inputNew;
+    s32 column;
+    s32 row;
+    s32 members;
+    s32 index;
+    s32 changed;
+    u8 temp;
+
+    inputRepeat = g_menuDisplayCfg.inputRepeat;
+    inputNew = g_menuDisplayCfg.inputNew;
+    switch (arg0->unk10) {
+    case 0:
+        arg0->unk43 = 0;
+        arg0->unk32 = 0;
+        arg0->unk10 = 1;
+        break;
+    case 1:
+        arg0->unk26 += 0x100;
+        if (arg0->unk26 >= 0x1000) {
+            arg0->unk26 = 0x1000;
+            arg0->unk10 = 2;
+        }
+        func_801E7990(0, arg0);
+        func_801E78BC(1, arg0->unk32, arg0->unk35, arg0->unk34);
+        break;
+    case 2:
+        arg0->unk43 = 1;
+        arg0->unk10 = 3;
+        // fallthrough
+    case 3:
+        if (arg0->unk32 == 0) {
+            column = arg0->unk34 & 3;
+            row = arg0->unk34 >> 2;
+            if ((inputNew & PADLleft) && column == 0) {
+                sendSpuCommand(1);
+                arg0->unk32 = 1;
+            } else if ((inputRepeat & PADLleft) && column > 0) {
+                sendSpuCommand(1);
+                column--;
+            }
+            if ((inputRepeat & PADLright) && column < 3) {
+                sendSpuCommand(1);
+                column++;
+            }
+            if ((inputRepeat & PADLup) && row > 0) {
+                sendSpuCommand(1);
+                row--;
+            }
+            if ((inputRepeat & PADLdown) && row <= 0) {
+                sendSpuCommand(1);
+                row++;
+            }
+            arg0->unk34 = column + row * 4;
+        } else {
+            members = func_801F0028();
+            if (inputRepeat & PADLdown) {
+                sendSpuCommand(1);
+                arg0->unk35 = func_80035B28(members, arg0->unk35);
+            }
+            if (inputRepeat & PADLup) {
+                sendSpuCommand(1);
+                arg0->unk35 = func_80035B70(members, arg0->unk35);
+            }
+            if (inputNew & PADLright) {
+                sendSpuCommand(1);
+                arg0->unk32 = 0;
+            }
+        }
+        func_801E7990(0, arg0);
+        func_801E78BC(1, arg0->unk32, arg0->unk35, arg0->unk34);
+        if (inputNew & PADRleft) {
+            if (func_801E7A1C(arg0) != INVALID_ID) {
+                sendSpuCommand(2);
+                arg0->unk16 = 3;
+                arg0->unk10 = 14;
+            } else {
+                sendSpuCommand(5);
+            }
+            break;
+        }
+        if (inputNew & PADRdown) {
+            if (arg0->unk2E != 0) {
+                if (func_801E79F8(arg0, arg0->unk32, arg0->unk35, arg0->unk34) != INVALID_ID) {
+                    sendSpuCommand(2);
+                    arg0->unk10 = 4;
+                } else {
+                    sendSpuCommand(5);
+                }
+            } else if (arg0->unk32 == 1 && arg0->unk35 == 0) {
+                sendSpuCommand(5);
+            } else {
+                sendSpuCommand(2);
+                arg0->unk10 = 6;
+                break;
+            }
+        }
+        if (inputNew & PADRup) {
+            s32 slots = func_801F0028();
+            s32 mask = STATUS_KO;
+            s32 i;
+
+            for (i = 0; i < PARTY_SLOT_COUNT; i++) {
+                if (slots & (1 << i)) {
+                    s32 slotMember = arg0->unk38[i];
+
+                    if (slotMember == INVALID_ID) {
+                        mask = STATUS_KO;
+                        break;
+                    }
+                    mask &= g_gameState.chars[slotMember].statusFlags;
+                }
+            }
+            if (mask != 0) {
+                sendSpuCommand(5);
+                arg0->unk10 = 10;
+            } else {
+                sendSpuCommand(3);
+                arg0->unk10 = 8;
+            }
+        }
+        break;
+    case 4:
+        arg0->unk43 = 3;
+        arg0->unk33 = arg0->unk32;
+        arg0->unk36 = arg0->unk34;
+        arg0->unk37 = arg0->unk35;
+        arg0->unk10 = 5;
+        // fallthrough
+    case 5:
+        if (arg0->unk33 == 0) {
+            column = arg0->unk36 & 3;
+            row = arg0->unk36 >> 2;
+            if ((inputNew & PADLleft) && column == 0) {
+                sendSpuCommand(1);
+                arg0->unk33 = 1;
+            } else if ((inputRepeat & PADLleft) && column > 0) {
+                sendSpuCommand(1);
+                column--;
+            }
+            if ((inputRepeat & PADLright) && column < 3) {
+                sendSpuCommand(1);
+                column++;
+            }
+            if ((inputRepeat & PADLup) && row > 0) {
+                sendSpuCommand(1);
+                row--;
+            }
+            if ((inputRepeat & PADLdown) && row <= 0) {
+                sendSpuCommand(1);
+                row++;
+            }
+            arg0->unk36 = column + row * 4;
+        } else {
+            members = func_801F0028();
+            if (inputRepeat & PADLdown) {
+                sendSpuCommand(1);
+                arg0->unk37 = func_80035B28(members, arg0->unk37);
+            }
+            if (inputRepeat & PADLup) {
+                sendSpuCommand(1);
+                arg0->unk37 = func_80035B70(members, arg0->unk37);
+            }
+            if (inputNew & PADLright) {
+                sendSpuCommand(1);
+                arg0->unk33 = 0;
+            }
+        }
+        func_801E7990(0, arg0);
+        func_801E78BC(2, arg0->unk32, arg0->unk35, arg0->unk34);
+        func_801E78BC(1, arg0->unk33, arg0->unk37, arg0->unk36);
+        if (inputNew & PADRleft) {
+            if (func_801E7A1C(arg0) != INVALID_ID) {
+                sendSpuCommand(2);
+                arg0->unk16 = 5;
+                arg0->unk10 = 14;
+            } else {
+                sendSpuCommand(5);
+            }
+        }
+        if (inputNew & PADRdown) {
+            s32 member = func_801E79F8(arg0, arg0->unk32, arg0->unk35, arg0->unk34);
+            s32 otherMember = func_801E79F8(arg0, arg0->unk33, arg0->unk37, arg0->unk36);
+
+            if (member == INVALID_ID || otherMember == INVALID_ID || member == otherMember) {
+                sendSpuCommand(5);
+            } else if (func_801E5CE8(member, otherMember) == INVALID_ID) {
+                playSoundEffect(0x11);
+                func_801E5DE4(member, otherMember);
+                arg0->unk32 = arg0->unk33;
+                arg0->unk35 = arg0->unk37;
+                arg0->unk34 = arg0->unk36;
+                arg0->unk10 = 2;
+                break;
+            } else {
+                sendSpuCommand(2);
+                arg0->unk10 = 12;
+                break;
+            }
+        }
+        if (inputNew & PADRup) {
+            sendSpuCommand(3);
+            arg0->unk10 = 2;
+        }
+        break;
+    case 6:
+        arg0->unk43 = 2;
+        arg0->unk10 = 7;
+        // fallthrough
+    case 7:
+        members = func_801F0028();
+        if (inputRepeat & PADLdown) {
+            sendSpuCommand(1);
+            arg0->unk31 = func_80035B28(members, arg0->unk31);
+        }
+        if (inputRepeat & PADLup) {
+            sendSpuCommand(1);
+            arg0->unk31 = func_80035B70(members, arg0->unk31);
+        }
+        func_801E7990(0, arg0);
+        func_801E78BC(0, arg0->unk32, arg0->unk35, arg0->unk34);
+        func_801E7854(1, arg0->unk31);
+        if (inputNew & PADRleft) {
+            if (arg0->unk38[arg0->unk31] != INVALID_ID) {
+                sendSpuCommand(2);
+                arg0->unk16 = 7;
+                arg0->unk10 = 14;
+            } else {
+                sendSpuCommand(5);
+            }
+        }
+        if (inputNew & PADRdown) {
+            sendSpuCommand(2);
+            if (arg0->unk31 == 0) {
+                sendSpuCommand(5);
+            } else {
+                sendSpuCommand(2);
+                if (arg0->unk32 == 0) {
+                    temp = arg0->unk38[arg0->unk31];
+                    arg0->unk38[arg0->unk31] = arg0->unk3B[arg0->unk34];
+                    arg0->unk3B[arg0->unk34] = temp;
+                } else {
+                    index = getBitRank(func_801F0028(), arg0->unk35);
+                    temp = arg0->unk38[arg0->unk31];
+                    arg0->unk38[arg0->unk31] = arg0->unk38[index];
+                    arg0->unk38[index] = temp;
+                }
+                arg0->unk43 = 1;
+                arg0->unk10 = 2;
+                break;
+            }
+        }
+        if (inputNew & PADRup) {
+            sendSpuCommand(3);
+            arg0->unk10 = 2;
+        }
+        break;
+    case 8:
+        arg0->unk10 = 9;
+        func_801E7990(1, arg0);
+        break;
+    case 9:
+        arg0->unk2E = func_801F76E0(inputRepeat, arg0->unk44, arg0->unk2E);
+        arg0->unk20 = func_801E5980(D_801E9530[arg0->unk2E]);
+        func_801E7990(1, arg0);
+        if (inputNew & PADRdown) {
+            sendSpuCommand(2);
+            arg0->unk10 = 2;
+        } else if (inputNew & PADRup) {
+            sendSpuCommand(3);
+            arg0->unk10 = 22;
+        }
+        break;
+    case 10:
+        arg0->unk30 = 1;
+        arg0->unk10 = 11;
+        // fallthrough
+    case 11:
+        if (inputNew & (PADRup | PADRdown)) {
+            arg0->unk30 = 0;
+            func_801F7BEC(inputNew);
+            arg0->unk10 = 3;
+        }
+        break;
+    case 12:
+        arg0->unk2F = 1;
+        func_801F7148(func_801F6AFC(58), NULL, NULL, 88);
+        arg0->unk10 = 13;
+        // fallthrough
+    case 13:
+        arg0->unk2F = func_801F6768(inputRepeat, 2, arg0->unk2F);
+        if (inputNew & PADRdown) {
+            if (arg0->unk2F != 0) {
+                sendSpuCommand(2);
+                arg0->unk10 = 5;
+            } else {
+                s32 member = func_801E79F8(arg0, arg0->unk32, arg0->unk35, arg0->unk34);
+                s32 otherMember = func_801E79F8(arg0, arg0->unk33, arg0->unk37, arg0->unk36);
+
+                playSoundEffect(0x11);
+                func_801E5DE4(member, otherMember);
+                arg0->unk43 = 1;
+                arg0->unk32 = arg0->unk33;
+                arg0->unk35 = arg0->unk37;
+                arg0->unk34 = arg0->unk36;
+                arg0->unk10 = 3;
+            }
+            arg0->unk2F = INVALID_ID;
+        } else {
+            func_801F6F88(arg0->unk2F);
+        }
+        break;
+    case 14:
+        arg0->unk2C = 0;
+        arg0->unk10 = 14;
+        // fallthrough
+    case 15:
+        arg0->unk2A -= 0x200;
+        if (arg0->unk2A <= 0) {
+            arg0->unk2A = 0;
+            func_801F537C(arg0->unk43 == 2 ? arg0->unk38[arg0->unk31] : func_801E7A1C(arg0), &D_801E9548);
+            arg0->unk10 = 16;
+        }
+        func_801F0948(arg0->unk26);
+        func_801E7990(0, arg0);
+        func_801F0948(arg0->unk2A);
+        switch (arg0->unk43) {
+        case 2:
+            func_801E78BC(0, arg0->unk32, arg0->unk35, arg0->unk34);
+            func_801E7854(1, arg0->unk31);
+            break;
+        case 3:
+            func_801E78BC(2, arg0->unk32, arg0->unk35, arg0->unk34);
+            func_801E78BC(1, arg0->unk33, arg0->unk37, arg0->unk36);
+            break;
+        case 1:
+            func_801E78BC(1, arg0->unk32, arg0->unk35, arg0->unk34);
+            break;
+        }
+        break;
+    case 16:
+        arg0->unk2C += 0x200;
+        if (arg0->unk2C >= 0x1000) {
+            arg0->unk2C = 0x1000;
+            arg0->unk10 = 17;
+        }
+        func_801F0948(arg0->unk26);
+        func_801E7990(0, arg0);
+        break;
+    case 17:
+        arg0->unk10 = 18;
+        // fallthrough
+    case 18:
+        changed = 0;
+        if (inputNew & PADRup) {
+            sendSpuCommand(3);
+            changed = 1;
+        } else if (inputNew & (PADRdown | PADRleft)) {
+            sendSpuCommand(2);
+            changed = 1;
+        }
+        if (changed) {
+            arg0->unk10 = 19;
+        }
+        func_801F0948(arg0->unk26);
+        func_801E7990(0, arg0);
+        break;
+    case 19:
+        arg0->unk10 = 20;
+        // fallthrough
+    case 20:
+        arg0->unk2C -= 0x200;
+        if (arg0->unk2C <= 0) {
+            arg0->unk2C = 0;
+            arg0->unk10 = 21;
+        }
+        func_801F0948(arg0->unk26);
+        func_801E7990(0, arg0);
+        break;
+    case 21:
+        arg0->unk2A += 0x200;
+        if (arg0->unk2A >= 0x1000) {
+            arg0->unk2A = 0x1000;
+            arg0->unk10 = arg0->unk16;
+        }
+        func_801F0948(arg0->unk26);
+        func_801E7990(0, arg0);
+        func_801F0948(arg0->unk2A);
+        switch (arg0->unk43) {
+        case 2:
+            func_801E78BC(0, arg0->unk32, arg0->unk35, arg0->unk34);
+            func_801E7854(1, arg0->unk31);
+            break;
+        case 3:
+            func_801E78BC(2, arg0->unk32, arg0->unk35, arg0->unk34);
+            func_801E78BC(1, arg0->unk33, arg0->unk37, arg0->unk36);
+            break;
+        case 1:
+            func_801E78BC(1, arg0->unk32, arg0->unk35, arg0->unk34);
+            break;
+        }
+        break;
+    case 22:
+        arg0->unk10 = 23;
+        // fallthrough
+    case 23:
+        arg0->unk26 -= 0x100;
+        if (arg0->unk26 <= 0) {
+            arg0->unk26 = 0;
+            func_801E7A6C(arg0);
+            recalcPartyStats();
+            func_801F18FC(&arg0->unk0);
+            func_801F0BB0();
+        }
+        func_801E7990(1, arg0);
+        break;
+    }
+    if (func_801EFFB8() == MENU_PARTY_JUNCTION) {
+        func_801F1DB0(arg0->unk26);
+    }
+    func_801F0948(arg0->unk26);
+}
+#else
 INCLUDE_ASM("asm/ovl/menupty/nonmatchings/menupty", func_801E7B9C);
+#endif
 
 /* Party slot coordinate tables */
 static const s16 D_801E9528[4] = {2, 3, -1, 0};
@@ -1197,12 +1697,12 @@ static ST_D_801FAB98 D_801E9538[] = {
     {0, 0},
 };
 
-static void *func_801E88B4(func_801E7584_arg0 *arg0, void *arg1, void *arg2, s32 arg3, s32 arg4) {
+static void *func_801E88B4(func_801E8BF4_arg0 *arg0, void *arg1, void *arg2, s32 arg3, s32 arg4) {
     MenuDisplayConfig *cfg = &g_menuDisplayCfg;
     u8 member;
     void *prim;
 
-    member = arg0->unk44[0];
+    member = arg0->unk44;
     arg3 += 24;
     arg4 += 10;
     prim = func_801F5A38(arg1, arg2, arg3 + 26, arg4 + 6, 4, D_801E9530, member);
@@ -1215,7 +1715,7 @@ static void *func_801E88B4(func_801E7584_arg0 *arg0, void *arg1, void *arg2, s32
     return DrawMenuWindow(arg1, prim, 0x1000, g_menuTint[MENU_TINT_NORMAL]);
 }
 
-static void *func_801E8964(func_801E7584_arg0 *arg0, void *arg1, void *arg2, s32 arg3, s32 arg4) {
+static void *func_801E8964(func_801E8BF4_arg0 *arg0, void *arg1, void *arg2, s32 arg3, s32 arg4) {
     MenuDisplayConfig *cfg = &g_menuDisplayCfg;
 
     arg2 = func_801F0FEC(arg1, arg2, arg3 + 40, arg4 + 38, arg0->unk20, 7);
@@ -1319,7 +1819,63 @@ void *func_801E8D58(s32 arg0, void *arg1, SPRT *arg2, s32 arg3, s32 arg4, u32 ar
     return drawNumberMenuTint(arg1, arg2, (arg4 << 16) | (arg3 & 0xFFFF), arg0, arg5);
 }
 
-INCLUDE_ASM("asm/ovl/menupty/nonmatchings/menupty", func_801E8E00);
+static void *func_801E8E00(func_801E8BF4_arg0 *arg0, void *arg1, void *arg2, s32 arg3, s32 arg4) {
+    MenuDisplayConfig *cfg;
+    u8 text[256];
+    CharMenuInfo *info;
+    s32 x;
+    s32 y;
+    s32 member;
+    s32 otherMember;
+    s32 color;
+
+    if (arg0->unk32 == 0) {
+        member = arg0->unk3B[arg0->unk34];
+    } else {
+        member = arg0->unk38[getBitRank(func_801F0028(), arg0->unk35)];
+    }
+    if (arg0->unk43 == 3) {
+        member = func_801E79F8(arg0, arg0->unk33, arg0->unk37, arg0->unk36);
+    }
+    cfg = &g_menuDisplayCfg;
+    arg3 += 192;
+    arg4 += 176;
+    if (arg0->unk43 == 1 || arg0->unk43 == 3) {
+        if (member != INVALID_ID) {
+            info = &g_charMenuInfo[member];
+            x = arg3 + 8;
+            y = arg4 + 8;
+            color = func_801F3FB4(info->statusFlags);
+            arg2 = func_801F3994(getCharName(member), arg1, arg2, x, y, color);
+            x += 106;
+            arg2 = func_801E8D58(info->currentLevel, arg1, arg2, x, y, color);
+            x = arg3 + 8;
+            y = arg4 + 24;
+            arg2 = func_801F3CE0(info->currentHp, info->maxHp, arg1, arg2, x, y, color);
+        }
+    }
+    if (arg0->unk43 == 2) {
+        x = arg3 + 8;
+        y = arg4 + 8;
+        color = DIALOG_COLOR_WHITE;
+        CopyString(text, getCharName(arg0->unk31 + 8));
+        otherMember = arg0->unk38[arg0->unk31];
+        if (otherMember != INVALID_ID) {
+            AppendString(text, func_801F6AFC(50));
+            AppendString(text, getCharName(otherMember));
+            AppendString(text, func_801F6AFC(51));
+        }
+        arg2 = func_801F0FEC(arg1, arg2, x, y, text, color);
+    }
+    cfg->iconType = 0;
+    cfg->iconSubType = 0;
+    cfg->windowBackgroundRect.x = arg3;
+    cfg->windowBackgroundRect.y = arg4;
+    cfg->windowBackgroundRect.w = 170;
+    cfg->windowBackgroundRect.h = 40;
+    arg2 = DrawMenuWindow(arg1, arg2, 0x1000, g_menuTint[MENU_TINT_NORMAL]);
+    return arg2;
+}
 
 /**
  * @brief Render party member display with position and graphics lookup.
@@ -1331,12 +1887,41 @@ INCLUDE_ASM("asm/ovl/menupty/nonmatchings/menupty", func_801E8E00);
  * @param a1 X position
  * @param a2 Y position
  */
-void *func_801E9074(s32 a0, void *a1, void *a2) {
+void *func_801E9074(func_801E8BF4_arg0 *a0, void *a1, void *a2) {
     u8 *result = func_801E5954(8);
     return func_801F4274(a1, a2, result, 0xC0, 0x6B, 0x1000);
 }
 
-INCLUDE_ASM("asm/ovl/menupty/nonmatchings/menupty", func_801E90D0);
+void *func_801E90D0(func_801E8BF4_arg0 *arg0, void *arg1, void *arg2) {
+    s32 member;
+
+    func_801F1AFC();
+    setMenuBrightness(arg0->unk26);
+    if (arg0->unk30 != 0) {
+        arg2 = func_801E9074(arg0, arg1, arg2);
+    }
+    if (arg0->unk2F != 0xFF) {
+        arg2 = func_801F6FE4(arg1, arg2, 1, 0x1000);
+    }
+    arg2 = func_801E8964(arg0, arg1, func_801E88B4(arg0, arg1, arg2, 0, 0), 0, 0);
+    setMenuBrightness(arg0->unk26 * arg0->unk2A / 4096);
+    if (arg0->unk2A != 0) {
+        arg2 = func_801E8E00(arg0, arg1, func_801E8C8C(arg0, arg1, func_801E8AEC(arg0, arg1, arg2, 0, 0), 0, 0), 0, 0);
+    }
+    if (arg0->unk2C != 0) {
+        if (arg0->unk43 == 2) {
+            member = arg0->unk38[arg0->unk31];
+        } else {
+            member = func_801E7A1C(arg0);
+        }
+        if (member != 0xFF) {
+            setMenuBrightness(arg0->unk2C * arg0->unk26 / 4096);
+            arg2 = func_801E71A0(arg1, arg2, 0, 0, member);
+        }
+    }
+    func_801F1B10();
+    return arg2;
+}
 
 /**
  * @brief Build a bitmask of party-eligible characters.

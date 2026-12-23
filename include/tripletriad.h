@@ -326,6 +326,8 @@ typedef enum {
 #define TT_RULE_ELEMENTAL  0x80   /**< FF8 Elemental rule (tile elements give +1/-1 edge modifiers). */
 #define TT_RULE_NO_CLAIM   0x20000000 /**< Engine flag (high bit): no card is won/lost after the match
                                            (the post-match claim sweep is skipped); the hand is auto-dealt. */
+#define TT_RULE_UNK_40000000 0x40000000
+#define TT_RULE_UNK_80000000 0x80000000
 
 /** @brief Bits in @c g_tripleTriadInputFlags. */
 #define TT_INPUT_DISABLED   0x04  /**< Card input suspended while a modal sub-screen is active. */
