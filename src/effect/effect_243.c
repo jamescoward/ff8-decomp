@@ -34,6 +34,16 @@ typedef struct {
     /** 0x150 */ u8 pad150[0x30];
 } func_801A0184_scratch;
 
+/**
+ * func_801A54B0 lays the end of D_801CCF5C_Struct out differently: its scale vector overlaps unkD0,
+ * and its matrix overlaps both unkD0 and unkF0, so no field of the shared struct can hold it.
+ */
+typedef struct {
+    /** 0x00 */ u8 pad0[0xC0];
+    /** 0xC0 */ D_801CCF5C_Struct_Unk20 unkC0;
+    /** 0xE0 */ MATRIX unkE0;
+} func_801A54B0_view;
+
 static void func_801A008C(EffectAnimSet *arg0);
 static void func_801A00DC(void);
 static void func_801A00F0(void);
@@ -1190,7 +1200,28 @@ void func_801A53FC(void) {
     SetRotMatrix(matrix);
 }
 
-INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A54B0);
+void func_801A54B0(void) {
+    func_801A54B0_view *view = (func_801A54B0_view *)D_801CCF5C;
+    D_801CCF5C_Struct_Unk20 *unkC0 = &view->unkC0;
+    MATRIX *matrix;
+    // Holds the matrix pointer too: the match needs one variable for the scale values and the pointer.
+    s32 value;
+
+    value = D_801CCF78->unk8C.vx << 4;
+    unkC0->parts.unk10.vx = value;
+    value = D_801CCF78->unk8C.vy << 4;
+    unkC0->parts.unk10.vy = value;
+    unkC0->parts.unk10.vz = ONE;
+    unkC0->parts.unk0.vx = 0;
+    unkC0->parts.unk0.vy = 0;
+    unkC0->parts.unk0.vz = D_801CCF78->unk8C.vz;
+    matrix = &view->unkE0;
+    value = (s32)&D_801CDAC8[D_801CCF78->unkDE & D_801CCF78_STRUCT_UNKDE_MASK_3];
+    RotMatrix(&unkC0->parts.unk0, matrix);
+    MulMatrix2((MATRIX *)value, matrix);
+    ScaleMatrix(matrix, &unkC0->parts.unk10);
+    SetRotMatrix(matrix);
+}
 
 INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A5568);
 
