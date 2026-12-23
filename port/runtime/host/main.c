@@ -44,6 +44,7 @@
 #include <psyz/cd.h>
 #include <psyz/spu.h>
 #include <psyz/system.h>
+#include <psyz/video.h>
 
 #include "../../spu/psx_spu.h"
 #include "../runtime.h"
@@ -171,6 +172,9 @@ int main(int argc, char **argv) {
      * and SIGTERM into a quit event, which the game never reads: let them stop the program. */
     setenv("SDL_VIDEODRIVER", "offscreen", 0);
     setenv("SDL_NO_SIGNAL_HANDLERS", "1", 0);
+    /* The offscreen driver has no display to wait for, and PSY-Z would leave the wait for a vblank to it:
+     * vblanks would come at up to 120 Hz while the sound driver's timer kept its own time. */
+    Psyz_VideoSetVsyncMode(PSYZ_VSYNC_OFF);
     if (scenario) {
         port_scenario_load(scenario);
     }
