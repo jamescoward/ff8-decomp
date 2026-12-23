@@ -1052,15 +1052,15 @@ static void func_800A1678(s32 col, s32 mode) {
         prev = node;
         node = node->next;
         if (batch == 0) {
-            d = COL_DELTA_FROM(node, col);
+            d = COL_DELTA_FROM(PSX_NULLABLE(node), col);
             d = WRAP_COL(d, tz) << CELL_UNITS_SHIFT;
             f.delta.vx = d;
             f.delta.vy = 0;
-            w = node->id;
+            w = PSX_NULLABLE(node)->id;
             d = w / WORLD_GRID_W - col / WORLD_GRID_W;
             /* dead: recomputing the column delta here anchors the register
                allocation the original used for the vertical delta. */
-            tz = COL_DELTA(col, node);
+            tz = COL_DELTA(col, PSX_NULLABLE(node));
             nz = 0 - WRAP_ROW(d, tz);
             f.delta.vz = nz << CELL_UNITS_SHIFT;
             pp = &f.delta;
