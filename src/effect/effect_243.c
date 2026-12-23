@@ -2146,7 +2146,24 @@ INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801AB3BC);
 
 INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801AB4E0);
 
-INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801AB5BC);
+void func_801AB5BC(void) {
+    s32 value = D_801CCF60->unk4A >> 9;
+
+    if (value < 4) {
+        value <<= 5;
+        value |= D_801CCF78->unk8C.pad & D_801CCF78_STRUCT_UNK92_MASK_19F;
+        D_801CCF78->unk8C.pad = value;
+        D_801CCF78->unkCC |= D_801CCF78_STRUCT_UNKCC_FLAG_2000000;
+    } else {
+        value = D_801CCF78->unk8C.pad;
+        // The match needs the 16-bit mask; ~0x60 is loaded into a register instead.
+        value &= D_801CCF78_STRUCT_UNK92_MASK_FF9F;
+        value |= D_801CCF78_STRUCT_UNK92_FLAG_20;
+        D_801CCF78->unkCC &= ~D_801CCF78_STRUCT_UNKCC_FLAG_2000000;
+        D_801CCF78->unk8C.pad = value;
+    }
+    D_801CCF7C++;
+}
 
 void func_801AB650(void) {
     s32 value = D_801CCF7C[1];
