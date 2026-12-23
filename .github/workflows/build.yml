@@ -74,7 +74,7 @@ jobs:
       - name: Install the 32-bit toolchain
         run: |
           sudo apt-get update
-          sudo apt-get install -y gcc-multilib g++-multilib cmake
+          sudo apt-get install -y gcc-multilib g++-multilib cmake ccache
           python3 -c 'import yaml' 2>/dev/null || pip install --break-system-packages pyyaml
 
       # port/psyz has update = none, so checkout leaves it empty.
@@ -83,8 +83,31 @@ jobs:
           git submodule update --init --checkout port/psyz
           git -C port/psyz submodule update --init external/SDL
 
+      # ccache's objects from the last build of main, which "Verify (disc)" uses too. Only this job
+      # saves them, and it never has the disc: what a fork can restore holds no game data. ccache
+      # compiles a file again whenever its preprocessed source, the flags or the compiler differ.
+      - name: Restore the compiler cache
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ github.workspace }}/.ccache
+          key: port-host-ccache-${{ github.run_id }}
+          restore-keys: port-host-ccache-
+
       - name: Build
-        run: make -f port/Makefile -j$(nproc) port-host
+        env:
+          CCACHE_DIR: ${{ github.workspace }}/.ccache
+          CCACHE_MAXSIZE: 300M
+          CMAKE_C_COMPILER_LAUNCHER: ccache
+        run: |
+          make -f port/Makefile -j$(nproc) port-host host_CC='ccache gcc'
+          ccache --show-stats
+
+      - name: Save the compiler cache
+        if: github.ref == 'refs/heads/main'
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ github.workspace }}/.ccache
+          key: port-host-ccache-${{ github.run_id }}
 
       - name: Functions the link needs that have no C
         run: cat build/port/host/missing.txt
@@ -129,7 +152,7 @@ jobs:
           # software one, as tools/agent/setup-cloud.sh installs.
           sudo dpkg --add-architecture i386
           sudo apt-get update
-          sudo apt-get install -y binutils-mipsel-linux-gnu cpp cmake g++ p7zip-full gcc-multilib g++-multilib \
+          sudo apt-get install -y binutils-mipsel-linux-gnu cpp cmake g++ p7zip-full gcc-multilib g++-multilib ccache \
             mesa-vulkan-drivers:i386 libvulkan1:i386
 
       - name: Check out PSY-Z
@@ -167,10 +190,21 @@ jobs:
       - name: Build and verify every binary, all effect overlays included
         run: make -j$(nproc) -O full EFFECTS=all
 
+      # Restored only, never saved: this job has the disc. port-host saves it.
+      - name: Restore the port's compiler cache
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ github.workspace }}/.ccache
+          key: port-host-ccache-${{ github.run_id }}
+          restore-keys: port-host-ccache-
+
       # psxrel.bin is derived from the disc: it stays in build/ and is never uploaded.
       - name: Port relocation tables and no game data in the port
+        env:
+          CCACHE_DIR: ${{ github.workspace }}/.ccache
+          CMAKE_C_COMPILER_LAUNCHER: ccache
         run: |
-          make -f port/Makefile -j$(nproc) port-host PYTHON=.venv/bin/python3
+          make -f port/Makefile -j$(nproc) port-host PYTHON=.venv/bin/python3 host_CC='ccache gcc'
           .venv/bin/python3 port/tools/gen_relocs.py build/port/host/gen/linkinfo.json build/port/psxrel.bin build/port/relocs.txt
           cut -d: -f1 build/port/relocs.txt | sort | uniq -c
           grep -v '^untyped pointer' build/port/relocs.txt | head -100
