@@ -7,6 +7,16 @@
 #include "effect/lib/emit_mode.h"
 #include "psxsdk/libcd.h"
 
+extern u8 *D_801B52B4;
+
+typedef struct {
+    /** 0x00 */ struct EffectAttachment unk00;
+    /** 0x14 */ u8 pad14[0x24 - 0x14];
+    /** 0x24 */ MATRIX unk24;
+} func_801A6E20_unk078;
+
+static void func_801A6D68(struct EffectAttachment *arg0, s32 arg1, VECTOR *arg2, SVECTOR *arg3);
+
 typedef struct {
     /** 0x00 */ func_800B2A84_Node node;
     /** 0x0C */ s16 unkC;
@@ -142,9 +152,38 @@ INCLUDE_ASM("asm/ovl/effect_200/nonmatchings/effect_200", func_801A66D8);
 
 INCLUDE_ASM("asm/ovl/effect_200/nonmatchings/effect_200", func_801A69D8);
 
-INCLUDE_ASM("asm/ovl/effect_200/nonmatchings/effect_200", func_801A6D68);
+static void func_801A6D68(struct EffectAttachment *arg0, s32 arg1, VECTOR *arg2, SVECTOR *arg3) {
+    EffectSkeleton *skeleton = arg0->mesh->skeleton;
+    EffectJoint *joints = skeleton->joints;
+    EffectJoint *joint;
 
-INCLUDE_ASM("asm/ovl/effect_200/nonmatchings/effect_200", func_801A6E20);
+    if (arg1 >= EFFECT_SKELETON_UNK_F0) {
+        arg1 = skeleton->unk004[arg1 - EFFECT_SKELETON_UNK_F0];
+    }
+    joint = &joints[arg1];
+    arg2->vx = arg2->vy = 0;
+    arg2->vz = -ONE;
+    ApplyMatrixLV(&joint->mtx, arg2, arg2);
+    VectorNormal(arg2, arg2);
+    arg3->vx = joint->mtx.t[0];
+    arg3->vy = joint->mtx.t[1];
+    arg3->vz = joint->mtx.t[2];
+}
+
+static void func_801A6E20(BattleEffectSlot *arg0, s32 arg1, VECTOR *arg2, SVECTOR *arg3) {
+    MATRIX mtx;
+
+    if (arg0->unk078 != NULL) {
+        func_801A6D68(arg0->unk078, arg1, arg2, arg3);
+        CompMatrix(&arg0->mtx, &((func_801A6E20_unk078 *)arg0->unk078)->unk24, &mtx);
+        ApplyMatrixLV(&mtx, arg2, arg2);
+        VectorNormal(arg2, arg2);
+        ApplyMatrixSV(&mtx, arg3, arg3);
+        arg3->vx += mtx.t[0];
+        arg3->vy += mtx.t[1];
+        arg3->vz += mtx.t[2];
+    }
+}
 
 INCLUDE_ASM("asm/ovl/effect_200/nonmatchings/effect_200", func_801A6EEC);
 
@@ -192,6 +231,12 @@ INCLUDE_ASM("asm/ovl/effect_200/nonmatchings/effect_200", func_801AA800);
 
 INCLUDE_ASM("asm/ovl/effect_200/nonmatchings/effect_200", func_801AA8CC);
 
-INCLUDE_ASM("asm/ovl/effect_200/nonmatchings/effect_200", func_801AAE7C);
+static s32 func_801AAE7C(D_801B52A4_Node *arg0) {
+    if (arg0->unkC == 1) {
+        func_800B2FF8(D_801B52B4 + 0x1C000, (u8 *)&arg0->unkE);
+    }
+    arg0->unkC++;
+    return (arg0->unkE != 0) * 2;
+}
 
 INCLUDE_ASM("asm/ovl/effect_200/nonmatchings/effect_200", func_801AAEE0);

@@ -2,14 +2,29 @@
 #define EFFECT_EFFECT_100_CADC_H
 
 #include "common.h"
+#include "effect.h"
+#include "battle/bc_object9.h"
 
 void func_801A38B4(void);
 
 typedef struct {
     /** 0x000 */ u8 pad0[0x164];
     /** 0x164 */ s16 unk164;
+    /** 0x166 */ u8 pad166[0x16A - 0x166];
+    /** 0x16A */ u8 unk16A;
 } D_801CE26C_Struct;
 
 extern D_801CE26C_Struct *D_801CE26C;
+
+extern func_800B2A84_List D_801CF3F0;
+
+typedef struct {
+    /** 0x00 */ u16 unk0;
+    /** 0x02 */ u8 pad2[0x10 - 0x2];
+} D_801CE270_Struct;
+
+extern D_801CE270_Struct *D_801CE270;
+
+extern u8 D_801A4EA8[];
 
 #endif /* EFFECT_EFFECT_100_CADC_H */

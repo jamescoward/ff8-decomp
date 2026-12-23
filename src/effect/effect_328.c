@@ -7,6 +7,19 @@
 #include "battle.h"
 #include "effect.h"
 #include "psxsdk/libcd.h"
+#include "battle/bc_object14.h"
+
+typedef struct {
+    /** 0x00 */ u32 tag;
+    /** 0x04 */ u32 code;
+    /** 0x08 */ s16 x0;
+    /** 0x0A */ s16 y0;
+    /** 0x0C */ u8 u0;
+    /** 0x0D */ u8 v0;
+    /** 0x0E */ u16 clut;
+    /** 0x10 */ s16 w;
+    /** 0x12 */ s16 h;
+} func_801966A0_sprite;
 
 typedef struct {
     /** 0x00 */ func_800B2A84_Node node;
@@ -49,6 +62,10 @@ typedef struct {
     /** 0x1E */ s16 unk1E;
     /** 0x20 */ s16 unk20;
 } D_801AAD84_Node;
+
+s32 func_801968F4(D_801AAD84_Node *arg0);
+
+static s32 func_801966A0(D_801AAD84_Node *arg0);
 
 typedef struct {
     /** 0x00 */ MATRIX unk0;
@@ -205,11 +222,69 @@ INCLUDE_ASM("asm/ovl/effect_328/nonmatchings/effect_328", func_801964F4);
 
 INCLUDE_ASM("asm/ovl/effect_328/nonmatchings/effect_328", func_80196528);
 
-INCLUDE_ASM("asm/ovl/effect_328/nonmatchings/effect_328", func_801966A0);
+static s32 func_801966A0(D_801AAD84_Node *arg0) {
+    DR_MOVE *move;
+    DR_TPAGE *prim;
+    func_801966A0_sprite *sprite;
+    s32 i;
+    s32 j;
+
+    move = (DR_MOVE *)D_800FA5F0;
+    SetDrawMove(move, &D_800FA5C0[D_800E3F78].disp, 576, 256);
+    AddPrim(D_800FA5E8->ot, move);
+    move++;
+    D_800FA5F0 = (s32)move;
+    if (arg0->unkC > 0) {
+        prim = (DR_TPAGE *)move;
+        prim->tag = 0x01000000;
+        prim->code[0] = _get_mode(0, 1, 0x20);
+        addPrim(D_800FA5E8->ot, prim);
+        sprite = (func_801966A0_sprite *)(prim + 1);
+        for (i = 0; i < 10; i++) {
+            for (j = 0; j < 7; j++) {
+                sprite->tag = 0x04000000;
+                sprite->code = 0x66808080;
+                sprite->x0 = i * 32;
+                sprite->y0 = j * 32;
+                if (i & 1) {
+                    sprite->u0 = 32;
+                } else {
+                    sprite->u0 = 0;
+                }
+                sprite->v0 = j * 32;
+                sprite->w = sprite->h = 32;
+                addPrim(D_800FA5E8->ot, sprite);
+                sprite++;
+            }
+            j = i / 2 + 0x119;
+            prim = (DR_TPAGE *)sprite;
+            prim->tag = 0x01000000;
+            prim->code[0] = _get_mode(0, 1, j);
+            addPrim(D_800FA5E8->ot, prim);
+            sprite = (func_801966A0_sprite *)(prim + 1);
+        }
+        D_800FA5F0 = (s32)sprite;
+    }
+    if (!(D_800EEC5C & (BATTLE_STATE_UNK001 | BATTLE_STATE_UNK200))) {
+        arg0->unkC++;
+        return (arg0->unkC >= arg0->unkE) * 2;
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/ovl/effect_328/nonmatchings/effect_328", func_801968F4);
 
-INCLUDE_ASM("asm/ovl/effect_328/nonmatchings/effect_328", func_80196B2C);
+void func_80196B2C(s32 arg0, s16 arg1) {
+    D_801AAD84_Node *task;
+
+    if (arg0 != 0) {
+        task = func_800B2A84(&D_801AAD84, func_801968F4);
+    } else {
+        task = func_800B2A84(&D_801AAD84, func_801966A0);
+    }
+    task->unkC = 0;
+    task->unkE = arg1;
+}
 
 INCLUDE_ASM("asm/ovl/effect_328/nonmatchings/effect_328", func_80196B88);
 

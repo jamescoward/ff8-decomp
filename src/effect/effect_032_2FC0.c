@@ -9,6 +9,10 @@
 #include "effect/lib/sprite.h"
 #include "effect/lib/tint.h"
 
+static s32 func_801A36D4(EffectEntity *entity);
+
+static s32 func_801A38A8(EffectEntity *entity);
+
 void func_801A38A0(EffectEntity *entity);
 
 static void func_801A3818(EffectEntity *entity);
@@ -239,7 +243,11 @@ static void func_801A39CC(EffectEntity *entity) {
 
 INCLUDE_ASM("asm/ovl/effect_032/nonmatchings/effect_032_2FC0", func_801A39E0);
 
-INCLUDE_ASM("asm/ovl/effect_032/nonmatchings/effect_032_2FC0", func_801A3A3C);
+static void func_801A3A3C(EffectEntity *entity) {
+    entity->unk063 = 1;
+    effectSpawnTask(&D_801D2750, func_801A38A8, 0x58, entity);
+    entity->pc++;
+}
 
 static void func_801A3A94(EffectEntity *entity) {
     if (entity->unk063 == 0) {
@@ -255,7 +263,13 @@ static void func_801A3A94(EffectEntity *entity) {
     }
 }
 
-INCLUDE_ASM("asm/ovl/effect_032/nonmatchings/effect_032_2FC0", func_801A3AF8);
+static void func_801A3AF8(EffectEntity *entity) {
+
+    if (--*(s16 *)entity->unk060 <= 0) {
+        effectSpawnTask(&D_801D24E0, func_801A36D4, 0x40, entity);
+        entity->pc++;
+    }
+}
 
 static void func_801A3B60(EffectEntity *entity) {
     if (entity->unk05E == 0) {

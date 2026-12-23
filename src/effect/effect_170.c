@@ -44,7 +44,26 @@ INCLUDE_ASM("asm/ovl/effect_170/nonmatchings/effect_170", func_801A18B8);
 
 INCLUDE_ASM("asm/ovl/effect_170/nonmatchings/effect_170", func_801A1D70);
 
-INCLUDE_ASM("asm/ovl/effect_170/nonmatchings/effect_170", func_801A1F0C);
+static void func_801A1F0C(SVECTOR *arg0, SVECTOR *arg1, u32 arg2) {
+    LINE_G2 *prim;
+    s32 otz;
+
+    gte_SetRotMatrix(&D_800F02C8);
+    gte_SetTransMatrix(&D_800F02C8);
+    prim = (LINE_G2 *)D_801CE9A8;
+    gte_ldv3(arg0, arg1, arg1);
+    gte_rtpt();
+    *(u32 *)&prim->r0 = arg2;
+    *(u32 *)&prim->r1 = arg2;
+    setlen(prim, 4);
+    setcode(prim, 0x52);
+    gte_stsxy3(&prim->x0, &prim->x1, &prim->x1);
+    gte_avsz3();
+    gte_stotz(&otz);
+    addPrim(&D_800FA5E8->ot[otz >> 2], prim);
+    prim++;
+    D_801CE9A8 = (s32)prim;
+}
 
 INCLUDE_ASM("asm/ovl/effect_170/nonmatchings/effect_170", func_801A202C);
 

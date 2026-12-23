@@ -3,6 +3,8 @@
 #include "effect.h"
 #include "effect/lib/entity.h"
 
+static void func_801AE1B4(SVECTOR *arg0);
+
 static s32 func_801AF0F0(EffectEntity *entity);
 
 void func_801ADE08(EffectEntity *entity);
@@ -158,9 +160,37 @@ static s32 func_801AE114(EffectEntity *entity) {
     return 0;
 }
 
-INCLUDE_ASM("asm/ovl/effect_060/nonmatchings/effect_060_D420", func_801AE1B4);
+static void func_801AE1B4(SVECTOR *arg0) {
+    MATRIX unused;
+    DVECTOR sxy;
+    u32 *ot = D_800FA5E8->ot;
+    LINE_F2 *line;
 
-INCLUDE_ASM("asm/ovl/effect_060/nonmatchings/effect_060_D420", func_801AE344);
+    gte_SetTransMatrix(&D_800F02C8);
+    gte_SetRotMatrix(&D_800F02C8);
+    gte_ldv0(arg0);
+    gte_rtps();
+    gte_stsxy(&sxy);
+    line = (LINE_F2 *)D_800FA5F0;
+    setLineF2(line);
+    setRGB0(line, 0, 255, 0);
+    setXY2(line, sxy.vx - 8, sxy.vy - 8, sxy.vx + 8, sxy.vy + 8);
+    AddPrim(ot, line);
+    line++;
+    setLineF2(line);
+    setRGB0(line, 0, 255, 0);
+    setXY2(line, sxy.vx + 8, sxy.vy - 8, sxy.vx - 8, sxy.vy + 8);
+    AddPrim(ot, line);
+    line++;
+    D_800FA5F0 = (s32)line;
+}
+
+static void func_801AE344(BattleEffectSlot *arg0, s16 arg1, s16 arg2) {
+    SVECTOR pos;
+
+    func_800B3960(arg0, arg1, arg2, &pos);
+    func_801AE1B4(&pos);
+}
 
 INCLUDE_ASM("asm/ovl/effect_060/nonmatchings/effect_060_D420", func_801AE37C);
 
@@ -352,9 +382,16 @@ static void func_801AF314(EffectEntity *entity) {
     }
 }
 
-INCLUDE_ASM("asm/ovl/effect_060/nonmatchings/effect_060_D420", func_801AF33C);
+static void func_801AF33C(EffectEntity *entity) {
+    func_800B2FF8(D_801AFCC4, &entity->unk060[2]);
+    entity->pc++;
+}
 
-INCLUDE_ASM("asm/ovl/effect_060/nonmatchings/effect_060_D420", func_801AF380);
+static void func_801AF380(EffectEntity *entity) {
+    if (entity->unk060[2] != 0) {
+        entity->pc++;
+    }
+}
 
 static void func_801AF3A8(EffectEntity *entity) {
     entity->flags |= EFFECT_FLAG_STOP;

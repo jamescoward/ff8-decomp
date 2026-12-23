@@ -58,6 +58,126 @@
   "status": "matched",
   "updated": "2026-12-23"
  },
+ "asm/ovl/effect_016/nonmatchings/effect_016_1EBC/func_801A3010": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Reads a count and then that many textured triangles from the mesh stream at arg0->unk2C, projects each one through the GTE, and drops those that are out of range, off screen, or facing away when the two-sided flag is clear. It links the rest into the ordering table at a depth offset by arg0->unk10, with optional depth cueing. When arg0->unk18 or unk1A is non-zero, it adds them to the texture coordinates, subtracting the width or height of the rectangle at 0x24 if any of the three goes past 255, and links texture-window packets for the rectangles at 0x24 and 0x1C around the triangle. It returns the primitive buffer position after the last packet, and its only caller is func_801A4EC0."
+  ],
+  "status": "matched",
+  "updated": "2026-12-23"
+ },
+ "asm/ovl/effect_016/nonmatchings/effect_016_1EBC/func_801A3590": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Reads a count and then that many textured quads from the mesh stream at arg0->unk2C, projects each one through the GTE, and drops those that are out of range, off screen, or facing away when the two-sided flag is clear. It links the rest into the ordering table at a depth offset by arg0->unk10, with optional depth cueing. When arg0->unk18 or unk1A is non-zero, it adds them to the texture coordinates, subtracting the width or height of the rectangle at 0x24 if any of the four goes past 255, and links texture-window packets for the rectangles at 0x24 and 0x1C around the quad. It returns the primitive buffer position after the last packet, and its only caller in effect_016 is func_801A4EC0."
+  ],
+  "status": "matched",
+  "updated": "2026-12-23"
+ },
+ "asm/ovl/effect_016/nonmatchings/effect_016_1EBC/func_801A4278": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Reads a count and then that many gouraud-shaded textured triangles from the stream in arg0, projects each with the GTE, and drops those that fail the GTE flag or facing test or have all three vertices past the same screen limit. For the rest it optionally depth-cues the colours, offsets the UVs (wrapping them by the size of a texture window, and placing texture window primitives around the triangle), links the primitive into the ordering table by depth, and returns the next free packet address; func_801A4EC0 calls it as the seventh of its eight per-primitive-type passes."
+  ],
+  "status": "matched",
+  "updated": "2026-12-23"
+ },
+ "asm/ovl/effect_016/nonmatchings/effect_016_1EBC/func_801A4838": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Reads a count and then that many gouraud-shaded textured quads from the mesh stream at arg0->unk2C, projects each one through the GTE, and drops those that are out of range, have all four corners past the same screen limit, or face away when the two-sided flag is clear. For the rest it optionally depth-cues the four colours, adds arg0->unk18 and unk1A to the texture coordinates (subtracting the width or height of the rectangle at 0x24 if any goes past 255, and linking texture-window packets around the quad), and links the quad into the ordering table at a depth offset by arg0->unk10. It returns the primitive buffer position after the last packet, and its only caller in effect_016 is func_801A4EC0, which runs it as the last of its eight passes."
+  ],
+  "status": "matched",
+  "updated": "2026-12-23"
+ },
+ "asm/ovl/effect_016/nonmatchings/effect_016_1EBC/func_801A50EC": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Unless flag 0x4 is set at offset 0x26 of its argument, it builds a matrix from the X, Z and Y angles at 0x44, the position at 0x1C and the scale at 0x30, combines it with D_800F02C8 and loads the result into the GTE. It then fills a temporary BattleEffectPrim with the list pointer at 0x4C, the four colour bytes at 0x40 and the depth at 0x50, and draws it through func_800CBC68, which advances D_800FA5F0. No jal or .word reference to it was found in the effect_016 asm."
+  ],
+  "status": "matched",
+  "updated": "2026-12-23"
+ },
+ "asm/ovl/effect_016/nonmatchings/effect_016_1EBC/func_801A520C": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Draws every sprite of the animation frame that func_801A5870 has set up. For each one it builds a rotation, scale and position matrix, combines it with the packet's matrix in the GTE, fills a textured quad with the scaled colour and clamped texture coordinates, and links it into the ordering table unless the GTE reports it out of range. The first sprite that passes that check sets the depth, with the halfword at 0xB4 added and negative results raised to 0; if the packet's additive flag is set, a draw-mode packet is linked in with that sprite. Each later sprite adds the same halfword to the stored depth but keeps the ordering table entry already chosen. It returns the primitive buffer position after the last packet, and its only caller is func_801A5870."
+  ],
+  "status": "matched",
+  "updated": "2026-12-23"
+ },
+ "asm/ovl/effect_016/nonmatchings/effect_016_1EBC/func_801A5870": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Looks up the current frame of a sprite animation, stores its sprite list, sprite count and next frame offset in the packet, and copies the GTE rotation and translation into it with an optional roll and scale. It then fills in the default colour, the CLUT rows and the starting values for the drawing pass, and returns the result of func_801A520C, which receives the same four arguments. The two C callers in this file (func_801A5F7C and func_801A6204) store that result back in g_effectPrimCursor."
+  ],
+  "status": "matched",
+  "updated": "2026-12-23"
+ },
+ "asm/ovl/effect_016/nonmatchings/effect_016_1EBC/func_801A5AD8": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Unless EFFECT_FLAG_DONE is set on the entity, it takes 0xD8 bytes of work area, builds a matrix from the transpose of D_800F02C8 with the entity's position as translation, multiplies it by D_800F02C8 and loads the result into the GTE. It then fills a sprite record from the entity's unk04C, unk050 and unk056, passes it to func_801A5870 with D_800FA5E8->ot, stores the result in g_effectPrimCursor and releases the work area. It does the same as func_801A5F7C without that function's scale argument, and I found no caller or pointer to it in effect_016's asm."
+  ],
+  "status": "matched",
+  "updated": "2026-12-23"
+ },
+ "asm/ovl/effect_016/nonmatchings/effect_016_1EBC/func_801A5D24": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Unless the entity's done flag is set, it transposes the matrix D_800F02C8, rotates the result about Z by the entity's halfword at 0x44, places it at the entity's position, combines it with D_800F02C8 and loads it into the GTE. It then passes the entity's sprite animation, frame and the value at 0x56 to func_801A5870, which draws into the battle ordering table and advances g_effectPrimCursor. It is the same as func_801A5AD8 apart from the added Z rotation, and no direct call or pointer to it was found in the effect_016 asm."
+  ],
+  "status": "matched",
+  "updated": "2026-12-23"
+ },
+ "asm/ovl/effect_016/nonmatchings/effect_016_1EBC/func_801A5F7C": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "If the entity's EFFECT_FLAG_DONE flag is clear, it borrows a 0xE8-byte work area and builds a matrix from the transpose of D_800F02C8, scaled by arg1 when arg1 isn't ONE, with the entity's position as translation. It multiplies that by D_800F02C8 and loads the result into the GTE, so the rotations cancel and the sprite is presumably drawn facing the screen at that position. It then fills a sprite record from the entity's unk04C, unk050 and unk056, draws it through func_801A5870 into D_800FA5E8->ot, updates g_effectPrimCursor and frees the work area. No caller or pointer to it was found in effect_016's asm."
+  ],
+  "status": "matched",
+  "updated": "2026-12-23"
+ },
+ "asm/ovl/effect_016/nonmatchings/effect_016_1EBC/func_801A6204": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Unless flag 0x4 is set on the entity, it takes 0xE8 bytes from the battle scratch stack, builds an identity matrix scaled uniformly by the second argument (skipped when that is 0x1000), sets the translation from the entity's position and loads the matrix into the GTE. It then fills a sprite packet from the entity's fields at 0x4C, 0x50 and 0x56, passes it to func_801A5870 with the ordering table, stores the returned primitive cursor and releases the scratch bytes. I found no caller or pointer to it in effect_016's asm."
+  ],
+  "status": "matched",
+  "updated": "2026-12-23"
+ },
+ "asm/ovl/effect_016/nonmatchings/effect_016_6394/func_801A6394": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "If flag BATTLE_SLOT_FLAG_UNK02 is clear on the slot in arg0, it returns -1 without writing any output. Otherwise it picks a joint of the slot's skeleton from arg1 (values from 0xF0 up go through a lookup table in the skeleton, whose 0x80 bit forces arg2 to ONE), combines the slot's matrix with the joint's, and transforms a point offset along Z by the joint's halfword at 0x02 scaled by arg2 (0 when the joint's halfword at 0x00 is negative). It writes the result of MatrixNormal on the combined matrix to arg3 with that point as the translation, and returns 0. No direct call or pointer to it was found in effect_016's asm."
+  ],
+  "status": "matched",
+  "updated": "2026-12-23"
+ },
  "asm/ovl/effect_016/nonmatchings/effect_016_D22C/effectTrailAim": {
   "attempts": 1,
   "best_diff": 0,
@@ -67,5 +187,34 @@
   ],
   "status": "stuck",
   "updated": "2026-12-15"
+ },
+ "asm/ovl/effect_016/nonmatchings/effect_016_E1A0/func_801AE2EC": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Projects the point it is given to the screen through the frame's world matrix (D_800F02C8) and draws two crossing diagonal green lines, 16 pixels wide and high, centred on it. The lines go into the first entry of the effects' ordering table. Its only caller in the overlay, func_801AE47C, passes it the position that func_800B3960 writes out."
+  ],
+  "status": "matched",
+  "updated": "2026-12-23"
+ },
+ "asm/ovl/effect_016/nonmatchings/effect_016_E1A0/func_801AE47C": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Calls func_800B3960 with a battle slot and two s16 values to get a position, then passes that position to func_801AE2EC, which projects it to the screen and draws two crossing green lines there. Its only caller, func_801AE4B4, passes two values from D_801D8440 that it changes when buttons are pressed."
+  ],
+  "status": "matched",
+  "updated": "2026-12-23"
+ },
+ "asm/ovl/effect_016/nonmatchings/effect_016_E1A0/func_801AE4B4": {
+  "attempts": 1,
+  "model": "opus",
+  "notes": [
+   "for a person: blocked in round 1: The match needs two separate s16 globals, D_801D8440 and D_801D8442. Splat folds the second into \"D_801D8440 + 0x2\", so D_801D8442 is undefined at link. A person needs to add \"D_801D8440 = 0x801D8440; // size:0x2\" and \"D_801D8442 = 0x801D8442; // size:0x2\" to config/symbols.effect_016.txt and run make split (I haven't tested the split). I tested the C outside the tree: I put it in a copy of effect_016_E1A0.c and linked it with D_801D8442 set by hand. The whole overlay came out with the original SHA1 (7e8f8bbec8494c6281042b0b60e7598ce59cd245); without that symbol, the link fails with undefined references. Declaring one object instead (a two-field struct, s16[2], an unsized array, *(D_801D8440 + 1), locals, swapped read order) never matched. The closest still adds an addiu before the last lh, at 0xF0/0xF4."
+  ],
+  "status": "skipped",
+  "updated": "2026-12-23"
  }
 }

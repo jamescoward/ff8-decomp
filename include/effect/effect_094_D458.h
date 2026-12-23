@@ -9,4 +9,6 @@ void func_801AF18C(void);
 
 extern func_800B2A84_List D_801DDB60;
 
+extern u8 D_801AFD60[];
+
 #endif /* EFFECT_EFFECT_094_D458_H */
