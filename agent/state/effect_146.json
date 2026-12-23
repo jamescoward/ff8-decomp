@@ -9,6 +9,16 @@
   "status": "matched",
   "updated": "2026-12-23"
  },
+ "asm/ovl/effect_146/nonmatchings/effect_146/func_801A4EA4": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "A per-frame task that does nothing while bit 0x1 or 0x200 of D_800EEC5C is set, and otherwise uses the frame counter at 0xC to start other tasks on set frames, all positioned at a point func_801A4D10 computes from the current animation entry's parts (Y set to 0). It also calls func_800C00D8 for that entry on frame 82, starts itself again for the next entry on frame 83 if there is one, and returns 2 once the counter passes 88."
+  ],
+  "status": "matched",
+  "updated": "2026-12-23"
+ },
  "asm/ovl/effect_146/nonmatchings/effect_146/func_801A5440": {
   "attempts": 1,
   "best_diff": 0,
