@@ -10,15 +10,23 @@
 #include "effect/effect_116_30F0.h"
 
 #define FUNC_80193F88_END (-1)
+#define FUNC_80193FF0_END (-1)
 
 typedef struct {
     /** 0x00 */ s32 unk0;
     /** 0x04 */ SVECTOR unk4;
 } func_80193F88_arg1;
 
+typedef struct {
+    /** 0x00 */ s32 unk0;
+    /** 0x04 */ s32 unk4[3];
+} func_80193FF0_arg1;
+
 extern s32 D_801B182C;
 
 static void func_80193F88(s32 arg0, func_80193F88_arg1 *arg1, s16 *arg2);
+
+static void func_80193FF0(s32 arg0, func_80193FF0_arg1 *arg1, s32 *arg2);
 
 static void func_80194900(BattleEffectSlot *arg0, s16 arg1);
 
@@ -111,7 +119,26 @@ static void func_80193F88(s32 arg0, func_80193F88_arg1 *arg1, s16 *arg2) {
     }
 }
 
-INCLUDE_ASM("asm/ovl/effect_116/nonmatchings/effect_116_30F0", func_80193FF0);
+static void func_80193FF0(s32 arg0, func_80193FF0_arg1 *arg1, s32 *arg2) {
+    s32 recordId = arg1->unk0;
+    s32 *words;
+
+    while (recordId < arg0) {
+        if (recordId == FUNC_80193FF0_END) {
+            return;
+        }
+        arg1++;
+        recordId = arg1->unk0;
+    }
+    words = arg1->unk4;
+    arg1++; // never used after this, but without it the compiler reads the words through arg1
+    if (recordId == arg0) {
+        // the match needs both pointers walked, indexing them gives other code
+        *arg2++ = *words++;
+        *arg2++ = *words++;
+        *arg2 = *words;
+    }
+}
 
 INCLUDE_ASM("asm/ovl/effect_116/nonmatchings/effect_116_30F0", func_80194058);
 
