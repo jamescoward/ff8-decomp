@@ -24,6 +24,7 @@
 #define FUNC_801A5280_SIZE 20
 #define FUNC_801A7E40_FLAG_8000 0x8000
 #define FUNC_801A7E40_MASK_7FFF 0x7FFF
+#define FUNC_801A8988_MASK_3FFF 0x3FFF
 #define FUNC_801AA714_COUNT 4
 #define FUNC_801ABA64_COUNT 128
 
@@ -1807,7 +1808,17 @@ INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A875C);
 
 INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A886C);
 
-INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A8988);
+void func_801A8988(void) {
+    D_801CCF78_Struct *target = func_801A11DC(D_801CCF7C[1]);
+    s32 bits = D_801CCF7C[2] & FUNC_801A8988_MASK_3FFF;
+
+    bits &= target->unk4A;
+    if (D_801CCF60->unk4A & D_801CCF60_STRUCT_UNK4A_FLAG_1000 ? bits != 0 : bits == 0) {
+        D_801CCF60->unk3E = D_801CCF78->unkC8;
+    } else {
+        D_801CCF7C += 3;
+    }
+}
 
 void func_801A8A34(void) {
     D_801CCF7C += 2;

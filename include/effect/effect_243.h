@@ -189,7 +189,7 @@ typedef struct {
     /** 0x24 */ s16 *unk24[4][2];
     /** 0x44 */ s8 unk44[4];
     /** 0x48 */ s16 unk48;
-    /** 0x4A */ u8 pad4A[2];
+    /** 0x4A */ u16 unk4A;
     /** 0x4C */ u16 unk4C;
     /** 0x4E */ u8 pad4E[2];
     /** 0x50 */ D_801CCF78_Struct_Unk50 unk50[D_801CCF78_STRUCT_UNK50_COUNT];
