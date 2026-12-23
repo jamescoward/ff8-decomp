@@ -74,6 +74,7 @@ typedef struct {
 #define D_801E93DC_STRUCT_UNK4A_FLAG_100 0x100
 #define D_801E93DC_STRUCT_UNK4A_FLAG_200 0x200
 #define D_801E93DC_STRUCT_UNK4A_FLAG_1000 0x1000
+#define D_801E93DC_STRUCT_UNK4A_FLAG_2000 0x2000
 #define D_801E93DC_STRUCT_UNK4A_FLAG_4000 0x4000
 #define D_801E93DC_STRUCT_UNK4A_FLAG_8000 0x8000
 #define D_801E93DC_STRUCT_UNK4A_MASK_FF 0xFF
@@ -315,7 +316,7 @@ typedef struct {
     /** 0xA8 */ u8 *unkA8;
     /** 0xAC */ u8 *unkAC;
     /** 0xB0 */ u8 *unkB0;
-    /** 0xB4 */ u8 padB4[0x4];
+    /** 0xB4 */ u16 *unkB4;
     /** 0xB8 */ u8 *unkB8;
     /** 0xBC */ s32 unkBC;
     /** 0xC0 */ EffectAnimSet *unkC0;
@@ -351,6 +352,12 @@ typedef union {
         /** 0x08 */ s32 unk8;
         /** 0x0C */ D_801E93D8_Struct_UnkF0_UnkC unkC;
     } fields;
+    struct {
+        /** 0x00 */ s16 *unk0;
+        /** 0x04 */ s32 unk4;
+        /** 0x08 */ u16 *unk8;
+        /** 0x0C */ s32 unkC;
+    } pointers;
     VECTOR vec;
 } D_801E93D8_Struct_UnkF0;
 
@@ -488,6 +495,8 @@ typedef struct D_801E93DC_Struct {
 #define D_801EA2C4_COUNT 16
 extern s32 D_801B1CD0[D_801B1CD0_COUNT];
 extern D_801B1CFC_Struct D_801B1CFC;
+extern u8 D_801B20AC[D_801E93F4_STRUCT_UNK50_COUNT];
+extern u8 D_801B20B4[D_801E93F4_STRUCT_UNK50_COUNT];
 extern D_801E8E74_Struct D_801B25DC;
 extern D_801E8E74_Struct D_801BC7D4;
 extern D_801E8E54_Struct D_801E8E54;
