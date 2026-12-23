@@ -346,6 +346,7 @@ In these the C does leave the local unset on some path:
 | `func_80021C10` (`src/gf_curve.c`) | `curve`, `magicId`, `jValue`, `bonus` | a `kind` that isn't a stat |
 | `func_8009CF38`, `func_8009DEF0`, `func_8009E110` (`src/battle/bc_object2.c`) | `dmg`, `s1`, `var_s1` | an attack type the `switch` doesn't list |
 | `func_800A4B88` (`src/battle/bc_object3.c`) | `var_s0` | a count of 0 |
+| `func_800DE0C0` (`src/battle/bc_object21.c`) | `candidates[3]` | three candidates and a random value of 32766 or 32767, which gives index 3 |
 | `func_800B2224` (`src/battle/bc_object9.c`) | `ret` | a size of 0 |
 | `func_8009AC9C` (`src/field/fe_object1.c`) | `bestIdx` | the point is in no triangle |
 | `func_800A8DAC`, `func_800A97E4` (`src/field/fe_object1b.c`) | `ret` | most commands |
