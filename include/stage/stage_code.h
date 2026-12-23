@@ -88,6 +88,10 @@ typedef struct {
 typedef struct {
     /** 0x00 */ func_800B2A84_Node node;
     /** 0x0C */ s16 unkC;
+#ifdef STAGE_HAS_FUNC_8013E620
+    /** 0x0E */ s16 unkE;
+    /** 0x10 */ s16 unk10;
+#endif
 } func_8013E540_arg0;
 
 static void func_8013E0BC(func_8013E0BC_arg0 *arg0);
@@ -98,6 +102,9 @@ static void func_8013E2E0(void);
 STAGE_FUNC_8013E53C func_8013E53C(s32 arg0);
 #endif
 static s32 func_8013E540(func_8013E540_arg0 *arg0);
+#ifdef STAGE_HAS_FUNC_8013E620
+static s32 func_8013E620(func_8013E540_arg0 *arg0);
+#endif
 
 extern CVECTOR D_8013E58C;
 extern CVECTOR D_8013E590;
@@ -130,7 +137,17 @@ void *func_8013E000(s32 arg0) {
         return NULL;
     case 2:
         func_800B2A00(&D_8013E5C8, &D_8013E5B8, sizeof(D_8013E5B8), 1);
+#ifdef STAGE_HAS_FUNC_8013E620
+        if (g_battleConfig.battleSceneId != 1000 && g_battleConfig.battleSceneId != 136) {
+            node = func_800B2A84(&D_8013E5C8, func_8013E540);
+        } else {
+            func_800D3090(0, 0);
+            func_800D3090(2, 0);
+            node = func_800B2A84(&D_8013E5C8, func_8013E620);
+        }
+#else
         node = func_800B2A84(&D_8013E5C8, func_8013E540);
+#endif
         node->unkC = 0;
         func_8013E270(D_8013E5D8);
         return &D_8013E5C8;
