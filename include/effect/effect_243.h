@@ -186,7 +186,7 @@ typedef struct {
     /** 0x8C */ SVECTOR unk8C;
     /** 0x94 */ SVECTOR unk94;
     /** 0x9C */ s16 unk9C;
-    /** 0x9E */ u8 pad9E[0x2];
+    /** 0x9E */ s16 unk9E;
     /** 0xA0 */ s16 *unkA0;
     /** 0xA4 */ u8 padA4[0xC];
     /** 0xB0 */ s16 unkB0;

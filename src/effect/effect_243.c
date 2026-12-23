@@ -2412,7 +2412,21 @@ INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801ABCDC);
 void func_801ABCF4(void) {
 }
 
-INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801ABCFC);
+void func_801ABCFC(void) {
+    s32 value = D_801CCF7C[1];
+
+    if (value != -1) {
+        func_801A1B14(value);
+        D_801CCF78->unk8C.pad = D_801CCF5C->unkF0.fields.unkC.word;
+        D_801CCF78->unk9E = D_801CCF5C->unkF0.fields.unk8;
+        D_801CCF78->unk94.pad = func_801A1B8C(value);
+    } else {
+        D_801CCF78->unk8C.pad = 0;
+        D_801CCF78->unk94.pad = 0;
+        D_801CCF78->unk9E = 0;
+    }
+    D_801CCF7C += 2;
+}
 
 void func_801ABDA4(void) {
     D_801CCF78->unk8C.pad = D_801CCF7C[1];
