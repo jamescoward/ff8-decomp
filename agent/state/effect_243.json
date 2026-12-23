@@ -1316,6 +1316,16 @@
   "status": "matched",
   "updated": "2026-12-16"
  },
+ "asm/ovl/effect_243/nonmatchings/effect_243/func_801A77B0": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "It joins the two halfwords after the current one at D_801CCF7C into a 32-bit offset and adds it to a base, which is the start of the overlay or, when bit 0x8000 of D_801CCF60's unk4A is set, the data that unk1C of D_801CC9F8[1] points to. Bits 0x7000 of unk4A choose where the pointer goes in D_801CCF64: unkB8 for 1, unkD4 for 2 (which also sets unkDC to the next halfword times 128 and unkD8 to unkD4 plus unk41 times that), and otherwise both unk70 and unk74; it then moves D_801CCF7C on by four halfwords."
+  ],
+  "status": "matched",
+  "updated": "2026-12-23"
+ },
  "asm/ovl/effect_243/nonmatchings/effect_243/func_801A78B0": {
   "attempts": 1,
   "best_diff": 0,
