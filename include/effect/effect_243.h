@@ -239,7 +239,9 @@ typedef struct {
     /** 0x62 */ u8 pad62[0xE];
     /** 0x70 */ u8 *unk70;
     /** 0x74 */ D_801CCF64_Struct_Unk74 unk74;
-    /** 0x78 */ u8 pad78[0x18];
+    /** 0x78 */ u8 pad78[0x4];
+    /** 0x7C */ s32 unk7C;
+    /** 0x80 */ u8 pad80[0x10];
     /** 0x90 */ D_801CCF78_Struct *unk90;
     /** 0x94 */ s32 unk94;
     /** 0x98 */ D_801CCF64_Struct_Unk9C *unk98;
@@ -343,6 +345,7 @@ typedef struct D_801CCF60_Struct {
     /** 0x45 */ s8 unk45;
     /** 0x46 */ u8 pad46[0x4];
     /** 0x4A */ u16 unk4A;
+    /** 0x4C */ u32 *unk4C;
 } D_801CCF60_Struct;
 
 // The original keeps a halfword in the two bytes a MATRIX leaves unused between m and t.

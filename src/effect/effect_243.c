@@ -31,7 +31,7 @@
 typedef struct {
     /** 0x000 */ D_801CCF5C_Struct unk0;
     /** 0x100 */ D_801CCF60_Struct unk100;
-    /** 0x14C */ u8 pad14C[0x34];
+    /** 0x150 */ u8 pad150[0x30];
 } func_801A0184_scratch;
 
 static void func_801A008C(EffectAnimSet *arg0);
@@ -2315,7 +2315,17 @@ void func_801AB194(void) {
 void func_801AB19C(void) {
 }
 
-INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801AB1A4);
+void func_801AB1A4(void) {
+    BattleEffectSlot *slot = D_801CCF6C->unk60[D_801CCF78->unk18.bytes[3]];
+
+    if (!(D_801CCF60->unk4A & D_801CCF60_STRUCT_UNK4A_FLAG_8000)) {
+        slot->flags |= BATTLE_SLOT_FLAG_UNK20;
+        D_801CCF64->unk7C = func_800BC060(slot, D_801CCF60->unk4C, 4, D_801CCF64->unk7C);
+    } else {
+        slot->flags &= ~BATTLE_SLOT_FLAG_UNK20;
+    }
+    D_801CCF7C++;
+}
 
 INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801AB250);
 
