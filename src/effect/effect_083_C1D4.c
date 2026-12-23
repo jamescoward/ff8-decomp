@@ -8,6 +8,7 @@
 #include "effect/lib/bankclear.h"
 #include "effect/lib/drawscript.h"
 #include "effect/lib/entity.h"
+#include "effect/effect_083_B25C.h"
 
 void func_801AF194(EffectEntity *entity);
 
@@ -234,9 +235,17 @@ INCLUDE_ASM("asm/ovl/effect_083/nonmatchings/effect_083_C1D4", func_801AF058);
 
 INCLUDE_ASM("asm/ovl/effect_083/nonmatchings/effect_083_C1D4", func_801AF0AC);
 
-INCLUDE_ASM("asm/ovl/effect_083/nonmatchings/effect_083_C1D4", func_801AF12C);
+void func_801AF12C(EffectEntity *entity) {
+    if (entity->wait == 0 || D_801AF7C8->unk4C == 1) {
+        entity->pc++;
+    }
+}
 
-INCLUDE_ASM("asm/ovl/effect_083/nonmatchings/effect_083_C1D4", func_801AF16C);
+void func_801AF16C(EffectEntity *entity) {
+    entity->unk010->unk063 = 0;
+    entity->flags |= EFFECT_FLAG_STOP;
+    entity->pc++;
+}
 
 void func_801AF194(EffectEntity *entity) {
 }

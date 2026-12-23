@@ -4,6 +4,19 @@
  */
 #include "common.h"
 #include "effect/effect_212_48E4.h"
+#include "battle.h"
+
+typedef struct {
+    /** 0x00 */ u8 unk0;
+    /** 0x01 */ u8 unk1;
+    /** 0x02 */ u8 unk2;
+    /** 0x03 */ u8 unk3;
+    /** 0x04 */ u8 unk4;
+} D_801D376C_Struct;
+
+extern D_801D376C_Struct *D_801D376C;
+
+void func_801A4A24(void);
 
 INCLUDE_ASM("asm/ovl/effect_212/nonmatchings/effect_212_48E4", func_801A48E4);
 
@@ -15,9 +28,29 @@ INCLUDE_ASM("asm/ovl/effect_212/nonmatchings/effect_212_48E4", func_801A4A24);
 
 INCLUDE_ASM("asm/ovl/effect_212/nonmatchings/effect_212_48E4", func_801A4AD0);
 
-INCLUDE_ASM("asm/ovl/effect_212/nonmatchings/effect_212_48E4", func_801A4B58);
+s32 func_801A4B58(s32 arg0) {
+    s32 passed = 0;
 
-INCLUDE_ASM("asm/ovl/effect_212/nonmatchings/effect_212_48E4", func_801A4BEC);
+    if ((arg0 < D_801D376C->unk4 && D_801D376C->unk2 != 0 && D_801D376C->unk1 == 0) || arg0 + 1 < D_801D376C->unk4) {
+        passed = 1;
+    }
+    if (passed == 0) {
+        func_801A4A24();
+    }
+    return passed;
+}
+
+s32 func_801A4BEC(s32 arg0) {
+    s32 passed = 0;
+
+    if ((arg0 < D_801D376C->unk4 && D_801D376C->unk2 != 0 && D_801D376C->unk1 == 0) || arg0 + 1 < D_801D376C->unk4) {
+        passed = 1;
+    }
+    if (passed == 0) {
+        func_801A4A24();
+    }
+    return passed;
+}
 
 INCLUDE_ASM("asm/ovl/effect_212/nonmatchings/effect_212_48E4", func_801A4C80);
 

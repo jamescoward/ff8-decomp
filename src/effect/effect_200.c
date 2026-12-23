@@ -3,6 +3,37 @@
  * @brief No Mercy
  */
 #include "common.h"
+#include "battle/bc_object11.h"
+#include "effect/lib/emit_mode.h"
+#include "psxsdk/libcd.h"
+
+typedef struct {
+    /** 0x00 */ func_800B2A84_Node node;
+    /** 0x0C */ s16 unkC;
+    /** 0x0E */ s16 unkE;
+    /** 0x10 */ s32 unk10;
+    /** 0x14 */ s16 *unk14;
+    /** 0x18 */ MATRIX *unk18;
+    /** 0x1C */ BattleEffectSlot *unk1C;
+} func_801A41D0_arg0;
+
+s32 func_801A41D0(func_801A41D0_arg0 *arg0);
+
+extern s32 D_801B7358;
+
+extern func_800B2A84_List D_801B52A4;
+
+typedef struct {
+    /** 0x00 */ func_800B2A84_Node node;
+    /** 0x0C */ s16 unkC;
+    /** 0x0E */ s16 unkE;
+    /** 0x10 */ SVECTOR unk10;
+    /** 0x18 */ s16 unk18;
+    /** 0x1A */ s16 unk1A;
+    /** 0x1C */ s16 unk1C;
+    /** 0x1E */ s16 unk1E;
+    /** 0x20 */ s16 unk20;
+} D_801B52A4_Node;
 
 INCLUDE_ASM("asm/ovl/effect_200/nonmatchings/effect_200", func_801A0000);
 
@@ -36,13 +67,52 @@ INCLUDE_ASM("asm/ovl/effect_200/nonmatchings/effect_200", func_801A3E10);
 
 INCLUDE_ASM("asm/ovl/effect_200/nonmatchings/effect_200", func_801A4054);
 
-INCLUDE_ASM("asm/ovl/effect_200/nonmatchings/effect_200", func_801A4088);
+void func_801A4088(s16 **arg0, SVECTOR *arg1) {
+    arg1->vx = *(*arg0)++ * D_801B7358;
+    arg1->vy = *(*arg0)++;
+    arg1->vz = *(*arg0)++;
+}
 
-INCLUDE_ASM("asm/ovl/effect_200/nonmatchings/effect_200", func_801A40D8);
+s32 func_801A40D8(s32 arg0, s32 arg1) {
+    s32 start;
+    s32 count;
+    s32 i;
+
+    start = arg0;
+    if (arg1 > 0) {
+        count = arg1 >> 8;
+        for (i = 0; i < count; i++) {
+            arg0 = rsin(arg0 / 4);
+        }
+    } else if (arg1 < 0) {
+        arg1 = -arg1;
+        count = arg1 >> 8;
+        arg0 = ONE - arg0;
+        for (i = 0; i < count; i++) {
+            arg0 = rsin(arg0 / 4);
+        }
+        arg0 = ONE - arg0;
+    } else {
+        return arg0;
+    }
+    count = (arg1 & 0xFF) + 1;
+    arg0 *= count;
+    return (arg0 + start * (256 - count)) >> 8;
+}
 
 INCLUDE_ASM("asm/ovl/effect_200/nonmatchings/effect_200", func_801A41D0);
 
-INCLUDE_ASM("asm/ovl/effect_200/nonmatchings/effect_200", func_801A50B0);
+void func_801A50B0(s16 *arg0, MATRIX *arg1, BattleEffectSlot *arg2) {
+    func_801A41D0_arg0 *task;
+
+    task = func_800B2A84(&D_801B52A4, func_801A41D0);
+    task->unkC = 0;
+    task->unkE = 0;
+    task->unk14 = arg0;
+    task->unk18 = arg1;
+    task->unk1C = arg2;
+    D_801B7358 = 1;
+}
 
 INCLUDE_ASM("asm/ovl/effect_200/nonmatchings/effect_200", func_801A5120);
 
@@ -56,7 +126,13 @@ INCLUDE_ASM("asm/ovl/effect_200/nonmatchings/effect_200", func_801A5E90);
 
 INCLUDE_ASM("asm/ovl/effect_200/nonmatchings/effect_200", func_801A62D4);
 
-INCLUDE_ASM("asm/ovl/effect_200/nonmatchings/effect_200", func_801A63A0);
+static void func_801A63A0(s32 (*arg0)(D_801B52A4_Node *)) {
+    D_801B52A4_Node *task;
+
+    task = func_800B2A84(&D_801B52A4, arg0);
+    task->unkC = 0;
+    task->unkE = 0;
+}
 
 INCLUDE_ASM("asm/ovl/effect_200/nonmatchings/effect_200", func_801A63CC);
 

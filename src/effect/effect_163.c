@@ -3,6 +3,22 @@
  * @brief Rough Divide
  */
 #include "common.h"
+#include "battle/bc_object11.h"
+#include "effect/lib/emit_mode.h"
+
+extern func_800B2A84_List D_801EFA18;
+
+typedef struct {
+    /** 0x00 */ func_800B2A84_Node node;
+    /** 0x0C */ s16 unkC;
+    /** 0x0E */ s16 unkE;
+    /** 0x10 */ SVECTOR unk10;
+    /** 0x18 */ s16 unk18;
+    /** 0x1A */ s16 unk1A;
+    /** 0x1C */ s16 unk1C;
+    /** 0x1E */ s16 unk1E;
+    /** 0x20 */ s16 unk20;
+} D_801EFA18_Node;
 
 INCLUDE_ASM("asm/ovl/effect_163/nonmatchings/effect_163", func_801B0000);
 
@@ -16,7 +32,13 @@ INCLUDE_ASM("asm/ovl/effect_163/nonmatchings/effect_163", func_801B1204);
 
 INCLUDE_ASM("asm/ovl/effect_163/nonmatchings/effect_163", func_801B186C);
 
-INCLUDE_ASM("asm/ovl/effect_163/nonmatchings/effect_163", func_801B1B04);
+static void func_801B1B04(s32 (*arg0)(D_801EFA18_Node *)) {
+    D_801EFA18_Node *task;
+
+    task = func_800B2A84(&D_801EFA18, arg0);
+    task->unkC = 0;
+    task->unkE = 0;
+}
 
 INCLUDE_ASM("asm/ovl/effect_163/nonmatchings/effect_163", func_801B1B30);
 

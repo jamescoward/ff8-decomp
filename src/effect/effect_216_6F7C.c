@@ -3,6 +3,19 @@
  * @brief Different Beat (Zell's Finisher)
  */
 #include "common.h"
+#include "battle.h"
+
+typedef struct {
+    /** 0x00 */ u8 unk0;
+    /** 0x01 */ u8 unk1;
+    /** 0x02 */ u8 unk2;
+    /** 0x03 */ u8 unk3;
+    /** 0x04 */ u8 unk4;
+} D_801C3C48_Struct;
+
+extern D_801C3C48_Struct *D_801C3C48;
+
+void func_801A70BC(void);
 
 INCLUDE_ASM("asm/ovl/effect_216/nonmatchings/effect_216_6F7C", func_801A6F7C);
 
@@ -14,9 +27,29 @@ INCLUDE_ASM("asm/ovl/effect_216/nonmatchings/effect_216_6F7C", func_801A70BC);
 
 INCLUDE_ASM("asm/ovl/effect_216/nonmatchings/effect_216_6F7C", func_801A7168);
 
-INCLUDE_ASM("asm/ovl/effect_216/nonmatchings/effect_216_6F7C", func_801A71F0);
+s32 func_801A71F0(s32 arg0) {
+    s32 passed = 0;
 
-INCLUDE_ASM("asm/ovl/effect_216/nonmatchings/effect_216_6F7C", func_801A7284);
+    if ((arg0 < D_801C3C48->unk4 && D_801C3C48->unk2 != 0 && D_801C3C48->unk1 == 0) || arg0 + 1 < D_801C3C48->unk4) {
+        passed = 1;
+    }
+    if (passed == 0) {
+        func_801A70BC();
+    }
+    return passed;
+}
+
+s32 func_801A7284(s32 arg0) {
+    s32 passed = 0;
+
+    if ((arg0 < D_801C3C48->unk4 && D_801C3C48->unk2 != 0 && D_801C3C48->unk1 == 0) || arg0 + 1 < D_801C3C48->unk4) {
+        passed = 1;
+    }
+    if (passed == 0) {
+        func_801A70BC();
+    }
+    return passed;
+}
 
 INCLUDE_ASM("asm/ovl/effect_216/nonmatchings/effect_216_6F7C", func_801A7318);
 

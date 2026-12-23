@@ -5,7 +5,7 @@
 #include "effect.h"
 #include "battle/bc_object9.h"
 
-void func_801A55C0(void);
+void func_801A55C0(EffectEntity *entity);
 
 extern EffectRenderPart D_801D8970;
 
@@ -20,5 +20,7 @@ extern func_800B2A84_List D_801D3D50;
 extern func_800B2A84_List D_801D4C60;
 
 extern func_800B2A84_List D_801D3980;
+
+extern u8 D_801A6C28[];
 
 #endif /* EFFECT_EFFECT_013_4AD4_H */
