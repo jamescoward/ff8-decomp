@@ -57,6 +57,10 @@ src/menu/menuabl/menuabl.c | asm("addu %0, %1, %2"\n                : "=r"(newSl
 # read's callback runs: the runtime relocates an overlay the read landed (port/runtime/load.c).
 src/cdread.c | void cdClearStatusAndCallback(void) {\n    g_cdReadState.status = CD_READ_IDLE;\n | void cdClearStatusAndCallback(void) {\n    g_cdReadState.status = CD_READ_IDLE;\n    port_cd_read_done(g_cdReadState.readBuffer);\n | 1
 
+# A field reads world.ovl ahead into a buffer when its nearest exit leads to the world map, and main
+# then unpacks it from there: the overlay lands without a read to its address.
+src/main.c | DecompressLzs(g_prefetchBuffer, OVERLAY_PTR);\n | DecompressLzs(g_prefetchBuffer, OVERLAY_PTR);\n                        port_overlay_unpacked("bin/world/world.ovl");\n | 1
+
 # The intro sets the CD mode from the byte at 0x80, in the BIOS's kernel area, which is 0 on the
 # PS1 (the exception vector's first instruction, lui k0, 0). The port's kernel area is the bottom
 # of psx_ram, zeros, which PSY-Z doesn't allocate from (docs/port-design.md section 8).
