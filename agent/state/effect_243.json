@@ -1336,6 +1336,16 @@
   "status": "matched",
   "updated": "2026-12-22"
  },
+ "asm/ovl/effect_243/nonmatchings/effect_243/func_801A754C": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Looks through the current animation's 24-byte part records for the one whose first byte equals byte 3 of D_801CCF78's unk18, then tests one flag chosen by D_801CCF60's unk4A >> 9: a bit in the part's unk2 or unk3, or bit 13 of the matching battle entity's flagsBackup. Depending on the result, it either moves the script pointer D_801CCF7C by the byte offset stored in the script or steps past the two-halfword command, so it acts as a conditional jump. If no part matches, it reads the flags from the record just past the last one searched. No direct caller or pointer to it shows up in the overlay's asm."
+  ],
+  "status": "matched",
+  "updated": "2026-12-23"
+ },
  "asm/ovl/effect_243/nonmatchings/effect_243/func_801A768C": {
   "attempts": 1,
   "best_diff": 0,
