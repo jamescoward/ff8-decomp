@@ -47,6 +47,10 @@ ASM_FREE = ("include/include_asm.h", "include/psxsdk/", "src/psxsdk/")
 # The inline asm macros the owner allowed outside the SDK (AGENTS.md, "Portable code"): each only in
 # its own file, and only word for word.
 ALLOWED_ASM = {
+    "include/effect/gte_func_801934CC.h": (r'''#define gte_func_801934CC() __asm__ volatile ( \
+    "mtc2   $0, $0;" \
+    "mtc2   $0, $1")
+''',),
     "include/effect/gte_func_801A00DC.h": (r'''#define gte_func_801A00DC(r0) __asm__ volatile ( \
     "swc2   $9, 0( %0 )" \
     : \
@@ -131,6 +135,40 @@ ALLOWED_ASM = {
     : \
     : "r"(r0) \
     : "$12", "$13", "$14", "memory")
+''',),
+    "include/effect/gte_func_801A459C.h": (r'''#define gte_func_801A459C(r0) __asm__ volatile ( \
+    "lhu    $12, 0( %0 );" \
+    "lhu    $13, 2( %0 );" \
+    "nop;" \
+    "sll    $13, $13, 16;" \
+    "or     $12, $12, $13;" \
+    "lhu    $13, 4( %0 );" \
+    "mtc2   $12, $0;" \
+    "mtc2   $13, $1" \
+    : \
+    : "r"(r0) \
+    : "$12", "$13")
+''',),
+    "include/effect/gte_func_801ABBD8.h": (r'''#define gte_func_801ABBD8_ldbk(r0) __asm__ volatile ( \
+    "lw     $12, 20( %0 );" \
+    "lw     $13, 24( %0 );" \
+    "ctc2   $12, $13;" \
+    "lw     $14, 28( %0 );" \
+    "ctc2   $13, $14;" \
+    "ctc2   $14, $15" \
+    : \
+    : "r"(r0) \
+    : "$12", "$13", "$14")
+''', r'''#define gte_func_801ABBD8_ldrot(r0) __asm__ volatile ( \
+    "andi   $12, %0, 0xFFFF;" \
+    "ctc2   $12, $0;" \
+    "ctc2   $12, $2;" \
+    "ctc2   $12, $4;" \
+    "ctc2   $0, $1;" \
+    "ctc2   $0, $3" \
+    : \
+    : "r"(r0) \
+    : "$12")
 ''',),
     "include/world/gte_func_800C3674.h": (r'''#define gte_func_800C3674(r0) __asm__ volatile ( \
     "mtc2   %0, $0" \

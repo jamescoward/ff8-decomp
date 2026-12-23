@@ -126,6 +126,37 @@ u32 port_gte_func_801A0370_st(u32 out) {
     return out + 8;
 }
 
+/* V0 = 0. */
+void port_gte_func_801934CC(void) {
+    D_W(0, 0);
+    D_W(1, 0);
+}
+
+/* V0 from three halfwords, which may not be word aligned. */
+void port_gte_func_801A459C(u32 v) {
+    D_W(0, H(v, 0) | ((u32)H(v, 2) << 16));
+    D_W(1, H(v, 4));
+}
+
+/* RBK, GBK and BBK from a MATRIX's t. */
+void port_gte_func_801ABBD8_ldbk(u32 m) {
+    unsigned i;
+    for (i = 0; i < 3; i++) {
+        C_W(13 + i, W(m, 20 + 4 * i));
+    }
+}
+
+/* The rotation matrix with one scale on the diagonal. Writing R33 as a zero-extended word is what the
+ * original does. */
+void port_gte_func_801ABBD8_ldrot(u32 scale) {
+    scale &= 0xFFFF;
+    C_W(0, scale);
+    C_W(2, scale);
+    C_W(4, scale);
+    C_W(1, 0);
+    C_W(3, 0);
+}
+
 /* IR0 from a halfword. */
 void port_gte_func_801A187C(u32 v) {
     D_W(8, (u32)(int32_t)SH(v, 0));

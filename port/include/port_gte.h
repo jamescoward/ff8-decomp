@@ -11,10 +11,13 @@
 #include "psxsdk/libgte.h"
 #include "psxsdk/inline_c.h"
 #include "effect/gte_func_801A00DC.h"
+#include "effect/gte_func_801934CC.h"
 #include "effect/gte_func_801A0370.h"
 #include "effect/gte_func_801A0774.h"
 #include "effect/gte_func_801A187C.h"
 #include "effect/gte_func_801A2144.h"
+#include "effect/gte_func_801A459C.h"
+#include "effect/gte_func_801ABBD8.h"
 #include "world/gte_func_800C3674.h"
 
 #undef gte_mvmva_core
@@ -228,6 +231,10 @@ void port_gte_func_801A187C(u32);
 void port_gte_func_801A2144_ld(u32);
 void port_gte_func_801A2144_st(u32);
 void port_gte_func_800C3674(u32);
+void port_gte_func_801934CC(void);
+void port_gte_func_801A459C(u32);
+void port_gte_func_801ABBD8_ldbk(u32);
+void port_gte_func_801ABBD8_ldrot(u32);
 #undef gte_func_801A00DC
 #define gte_func_801A00DC(r0) port_gte_func_801A00DC((u32)(r0))
 #undef gte_func_801A0370_ld
@@ -244,6 +251,14 @@ void port_gte_func_800C3674(u32);
 #define gte_func_801A2144_st(r0) port_gte_func_801A2144_st((u32)(r0))
 #undef gte_func_800C3674
 #define gte_func_800C3674(r0) port_gte_func_800C3674((u32)(r0))
+#undef gte_func_801934CC
+#define gte_func_801934CC() port_gte_func_801934CC()
+#undef gte_func_801A459C
+#define gte_func_801A459C(r0) port_gte_func_801A459C((u32)(r0))
+#undef gte_func_801ABBD8_ldbk
+#define gte_func_801ABBD8_ldbk(r0) port_gte_func_801ABBD8_ldbk((u32)(r0))
+#undef gte_func_801ABBD8_ldrot
+#define gte_func_801ABBD8_ldrot(r0) port_gte_func_801ABBD8_ldrot((u32)(r0))
 
 /* GTE macros that src/ files define for themselves (port/config/patches.txt) */
 s32 port_gte_nclip_xy(u32 sxy0, u32 sxy1, u32 sxy2); /* NCLIP of three screen points: MAC0 */

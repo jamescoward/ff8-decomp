@@ -58,9 +58,10 @@ matched ones if you plan to send work upstream.
 - Game code reaches hardware (GPU, GTE, SPU, CD, pads, memory card, scratchpad, timers) only
   through Psy-Q SDK calls and macros from `include/psxsdk/`. The port replaces the SDK, so
   anything that skips it will have to be found and rewritten later. The exceptions
-  are eight inline asm macros that the owner allowed on 23 December 2026: `gte_func_801A0774`,
-  `gte_func_801A00DC`, `gte_func_801A2144_ld`, `gte_func_801A2144_st`, `gte_func_801A0370_ld`,
-  `gte_func_801A0370_st` and `gte_func_801A187C` in the `gte_func_*.h` headers of
+  are twelve inline asm macros that the owner allowed on 23 December 2026: `gte_func_801934CC`,
+  `gte_func_801A00DC`, `gte_func_801A0370_ld`, `gte_func_801A0370_st`, `gte_func_801A0774`,
+  `gte_func_801A187C`, `gte_func_801A2144_ld`, `gte_func_801A2144_st`, `gte_func_801A459C`,
+  `gte_func_801ABBD8_ldbk` and `gte_func_801ABBD8_ldrot` in the `gte_func_*.h` headers of
   `include/effect/`, and `gte_func_800C3674` in `include/world/`. They aren't in the SDK, so they
   are most likely the game's own, and game functions use their instructions, which C can't
   produce. The names are placeholders, and the port has its own versions in `port/`. No other inline asm is allowed by this.

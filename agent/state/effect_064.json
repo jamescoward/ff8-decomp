@@ -7,5 +7,14 @@
   ],
   "status": "matched",
   "updated": "2026-12-23"
+ },
+ "asm/ovl/effect_064/nonmatchings/effect_064_3980/func_801A459C": {
+  "attempts": 1,
+  "best_diff": 0,
+  "notes": [
+   "Projects a list of packed vertices, a count and then three halfwords each, into 8-byte points: screen x and y, depth, clip bits against the rectangle at 0x0C of arg2, and arg3. A point that is not in front of the screen only gets 0x10 as its clip bits. It leaves both lists' pointers after what it read and wrote."
+  ],
+  "status": "matched",
+  "updated": "2026-12-23"
  }
 }
