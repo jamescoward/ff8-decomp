@@ -11,6 +11,7 @@ g_menuTint+0x4-0x8 # the menu text's blinking tint, by the same bit
 # Vblank counts, and how long the world map waited for the CD.
 D_800D23D0 # VSync(-1) at the start of the frame
 D_800C9738 # the same for the frame before
+D_800D2470 # vblanks since the held buttons last changed: 2 for each frame on the PS1, 276 here, and one or more extra when a frame of the port is late
 D_800D2474 # vblanks since the held buttons last counted as pressed again, which starts over every few
 D_800D2278+0x8-0xA # the buttons pressed in this frame, which are the held ones in the frame the count above starts over
 D_800C8638 # frames spent waiting for the first blocks of the map
