@@ -4,6 +4,7 @@
  */
 #include "common.h"
 #include "psxsdk/inline_c.h"
+#include "character.h"
 #include "effect/effect_045.h"
 
 INCLUDE_ASM("asm/ovl/effect_045/nonmatchings/effect_045", func_801A0000);
@@ -73,7 +74,17 @@ INCLUDE_ASM("asm/ovl/effect_045/nonmatchings/effect_045", func_801A04C8);
 
 INCLUDE_ASM("asm/ovl/effect_045/nonmatchings/effect_045", func_801A052C);
 
-INCLUDE_ASM("asm/ovl/effect_045/nonmatchings/effect_045", func_801A058C);
+void func_801A058C(void) {
+    D_801A7B80_Struct *state = D_801A7B80;
+    s32 i;
+
+    for (i = 0; i < PARTY_SLOT_COUNT; i++) {
+        if (D_800EF2D0[i].flags & BATTLE_SLOT_FLAG_UNK02) {
+            D_800EF2D0[i].flags &= ~BATTLE_SLOT_FLAG_UNK04;
+            D_800EF2D0[i].flags |= state->unk20[i] & BATTLE_SLOT_FLAG_UNK04;
+        }
+    }
+}
 
 INCLUDE_ASM("asm/ovl/effect_045/nonmatchings/effect_045", func_801A05E8);
 
