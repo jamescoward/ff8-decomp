@@ -142,8 +142,10 @@ void Psyz_AudioPause(void) {
 void Psyz_AudioUnpause(void) {
 }
 
-/* At exit, before the screens close. */
+/* At exit, before the screens close: PSY-Z has stopped its interrupt thread and the GPU. The last of the port's own
+ * steps, so the log ends here. */
 void Psyz_3dsAudioShutdown(void) {
+    port_log("closing: the renderer is closed\n");
     ctr_spu_stop();
     if (pcm) {
         ndspChnReset(0);
@@ -151,6 +153,8 @@ void Psyz_3dsAudioShutdown(void) {
         linearFree(pcm);
         pcm = NULL;
     }
+    port_log("closing: the sound is closed\n");
+    ctr_log_close();
 }
 
 /* The time to mix a driver tick (4.2 ms of sound). */

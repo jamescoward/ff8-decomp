@@ -157,15 +157,20 @@ void psx_spu_set_rendering(int enabled) {
     port_log("sound: the SPU runs on %s\n", thread ? "core 2" : "the game's core");
 }
 
+void Psyz_3dsThreadLeft(void); /* PSY-Z's private 3ds_platform.h */
+
 void ctr_spu_stop(void) {
     if (!thread) {
         return;
     }
     quit = 1;
     LightEvent_Signal(&kicked);
-    /* a second at most: closing must not hang */
-    if (R_SUCCEEDED(threadJoin(thread, 1000000000ULL))) {
+    /* A second at most: closing must not hang. A timeout is a positive result, which R_SUCCEEDED takes for success. */
+    if (threadJoin(thread, 1000000000ULL) == 0) {
         threadFree(thread);
+    } else {
+        port_log("closing: the sound's thread doesn't stop\n");
+        Psyz_3dsThreadLeft(); /* its stack is in the heap */
     }
     thread = NULL;
 }
