@@ -2929,6 +2929,16 @@
   "status": "matched",
   "updated": "2026-12-22"
  },
+ "asm/ovl/effect_243/nonmatchings/effect_243/func_801ADF84": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Walks the byte list D_801CCF88 up to 0xFF and, for each entry (only those with bit 0x80 set when D_801CCF60->unk45 is nonzero), points D_801CCF78 at the matching D_801CCF64->unk90 record. For each of the record's three script addresses that is above zero, it subtracts unkC8 from that script's unkC value if the value is still positive. Otherwise it calls handlers from D_801AE680, indexed by the low 9 bits of the script's current halfword, until one sets D_801CCF60->unk3E, then adds unk3E minus unkC8 to unkC and saves the script position. It is called from func_801A0BAC, and the handlers are called without arguments."
+  ],
+  "status": "matched",
+  "updated": "2026-12-23"
+ },
  "asm/ovl/effect_243/nonmatchings/effect_243/func_801AE174": {
   "attempts": 1,
   "best_diff": 0,
