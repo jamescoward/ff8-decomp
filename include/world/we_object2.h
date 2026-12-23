@@ -95,6 +95,7 @@ extern void func_8009DB88(ST_D_800C9758 *p);
 extern void func_8009E5C8(VECTOR *camPosition, ST_D_800C9758 *arg1, SVECTOR *camScratch, WorldXform *worldXform);
 
 extern s32 func_8009D864(s32 idx);
+extern void func_8009D814(void);
 extern void func_8009D8A8(s32 a0);
 extern s32 func_8009D9C8(s32 idx);
 extern void func_8009D840(s32 a0);

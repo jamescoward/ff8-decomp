@@ -14,9 +14,6 @@
 /** @brief Lines that hold choices are indented by this much, room for the cursor. */
 #define DIALOG_CHOICE_INDENT 32
 
-/** @brief Bit of a text glyph number that selects the font's second texture page. */
-#define TEXT_GLYPH_PAGE2 0x400
-
 /** @brief Glyph index within its texture page. */
 #define TEXT_GLYPH_INDEX_MASK 0x3FF
 

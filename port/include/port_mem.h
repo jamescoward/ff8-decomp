@@ -32,6 +32,10 @@ unsigned int port_hw_addr(unsigned int addr);
  * about to call the read's callback: the runtime relocates an overlay it landed (port/runtime/load.c).
  * Called from src/cdread.c's cdClearStatusAndCallback, through port/config/patches.txt. */
 void port_cd_read_done(void *dest);
+/* The game has copied what its last read to `from` brought to `to`, an overlay's load address. */
+void port_overlay_copied(void *to, const void *from);
+/* The game has unpacked that overlay to its load address from memory, not from the disc (src/main.c). */
+void port_overlay_unpacked(const char *path);
 
 /* The first count words at p came from a file on the disc that holds main RAM addresses, such as
  * the header of a field's data archive: make each one that still is one a pointer into psx_ram. */
@@ -46,10 +50,22 @@ int port_scenario_waiting(void);
  * memory it loads into (port/config/patches.txt). */
 void *port_func_801A0000(void *) __asm__("func_801A0000");
 
+/* The battle starts the effect in memory by calling its first function, which returns its list of tasks,
+ * NULL when there are none, and runs the list in every frame until it is empty. When there is no effect
+ * the port knows, or one calls a function that has no C, the effect ends there: no list, and in *over
+ * the 1 that some effects put in their argument at the end. The battle goes on without it. */
+void *port_effect_start(void *(*entry)(void *), void *effect, unsigned char *over);
+int port_effect_run(int (*run)(void *), void *list);
+#define PORT_EFFECT(entry, effect) port_effect_start((void *(*)(void *))(entry), (effect), &(effect)->unk9)
+
 /* A frame of the scenario's mode is about to start: called at the top of the mode's frame loop
  * (port/config/patches.txt), so the runtime can count the game's frames, which the PS1 and the port
  * reach after different numbers of vblanks (docs/port-plan.md task C8). */
 void port_scenario_frame(void);
+
+/* Memory in psx_ram for a display list that the game builds on its stack (patches in
+ * port/config/patches.txt). *kept is NULL before the first call, and holds the memory after it. */
+void *port_list_memory(void **kept, unsigned int size);
 
 /* What a random sequence of the game's own starts from: the fixture's seed= in a scenario that has
  * one, else value, the game's (port/config/patches.txt). */

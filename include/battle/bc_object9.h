@@ -234,6 +234,8 @@ s32 func_800B25E4(void);
 
 void func_800B2EDC(void);
 
+void func_800B2FF8(void *a0, u8 *a1);
+
 void func_800B3470(void);
 
 void func_800B36D8(void);

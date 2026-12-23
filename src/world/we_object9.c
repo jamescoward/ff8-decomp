@@ -1396,7 +1396,7 @@ void func_800BD180(void) {
  * @param cmd Primary cmd byte, stored at @c D_800DD698.
  * @param cmd2 Secondary cmd byte, stored at @c D_800DD69C.
  */
-void func_800BD22C(VECTOR *src, u8 *rot, s32 cmd, s32 cmd2) {
+void func_800BD22C(VECTOR *src, SVECTOR *rot, s32 cmd, s32 cmd2) {
     D_800C4DC8 = 1;
     D_800DD698 = cmd;
     D_800DD680 = *src;

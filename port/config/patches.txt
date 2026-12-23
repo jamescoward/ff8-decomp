@@ -16,9 +16,6 @@ include/psxsdk/libetc.h | ((u32 *)(0x1F800000 + (offset) * 4)) | ((u32 *)PSX_HW(
 # which calls ff8main.
 src/main.c | void ff8main(void) __asm__("main"); | void ff8main(void); | 1
 
-# An untyped register declaration shadowing a parameter: older gcc accepted it.
-src/ui/window.c | static u8 getBattleEntitySubField(s32 idx, s32 offset) {\n    register idx; | static u8 getBattleEntitySubField(s32 idx, s32 offset) { | 1
-
 # Assembly in the original. Its C: the stored value is rand() times a halfword, shifted.
 src/btl_transition.c | rand();\n    __asm__ volatile ("li $7, 0x801F5000\\n"\n                      "lhu $4, 0xF0($7)\\n"\n                      "mult $2, $4\\n"\n                      "mflo $4\\n"\n                      "srl $4, $4, 15\\n"\n                      "sw $4, 0xFC($7)"\n                      : : : "$4", "$7", "memory"); | *(u32 *)PSX_ADDR(0x801F50FC) = ((u32)rand() * *(u16 *)PSX_ADDR(0x801F50F0)) >> 15; | 1
 src/btl_transition.c | __asm__ volatile ("ori $2, $0, " #n "; sb $2, 3(%0)" : : "r"(p) : "$2") | (((u8 *)(p))[3] = (n)) | 1
@@ -30,10 +27,6 @@ src/btl_transition.c | __asm__ volatile ("lui $3, 0xE100; ori $2, $0, 7; ori $3,
 # (docs/port-requests.md R24).
 src/battle/bc_object10.c | func_800C5304(entry->unk8, func_8013E000); | func_800C5304(entry->unk8, (void *)PSX_ADDR(0x8013E000)); | 1
 src/battle/bc_object10.c | D_800F082C = (u8 *)func_8013E000; | D_800F082C = (u8 *)PSX_ADDR(0x8013E000); | 1
-
-# Called before its definition with no prototype in scope, so a modern compiler takes the
-# implicit int declaration and then rejects the s16 definition.
-src/battle/bc_object1.c | #include "battle/bc_object1.h"\n | #include "battle/bc_object1.h"\ns16 func_8009B3D0(void *arg0);\n | 1
 
 # The world map moves the stack to the scratchpad around its heaviest calls. The port's stack
 # is native, so these do nothing.
@@ -57,10 +50,9 @@ src/menu/menuabl/menuabl.c | asm("addu %0, %1, %2"\n                : "=r"(newSl
 # read's callback runs: the runtime relocates an overlay the read landed (port/runtime/load.c).
 src/cdread.c | void cdClearStatusAndCallback(void) {\n    g_cdReadState.status = CD_READ_IDLE;\n | void cdClearStatusAndCallback(void) {\n    g_cdReadState.status = CD_READ_IDLE;\n    port_cd_read_done(g_cdReadState.readBuffer);\n | 1
 
-# The intro sets the CD mode from the byte at 0x80, in the BIOS's kernel area, which is 0 on the
-# PS1 (the exception vector's first instruction, lui k0, 0). The port's kernel area is the bottom
-# of psx_ram, zeros, which PSY-Z doesn't allocate from (docs/port-design.md section 8).
-src/intro.c | CdControlB(0xE, (u8 *)0x80, 0); | CdControlB(0xE, (u8 *)PSX_ADDR(0x80000080), 0); | 1
+# A field reads world.ovl ahead into a buffer when its nearest exit leads to the world map, and main
+# then unpacks it from there: the overlay lands without a read to its address.
+src/main.c | DecompressLzs(g_prefetchBuffer, OVERLAY_PTR);\n | DecompressLzs(g_prefetchBuffer, OVERLAY_PTR);\n                        port_overlay_unpacked("bin/world/world.ovl");\n | 1
 
 # A field's two data archives start with the main RAM addresses of their members, which the game
 # reads as pointers. The first holds two before its VRAM slot, the second is a FieldData.
@@ -83,32 +75,10 @@ src/field/fe_object1.c |     while (1) {\n        func_80099180();\n |     while
 src/world/we_object0.c |     while (1) {\n        func_800A01DC(firstPass);\n |     while (1) {\n        port_scenario_frame();\n        func_800A01DC(firstPass);\n | 1
 src/battle/bc_object11.c | void func_800BAEE8(void) {\n    s32 i;\n    func_800BAEE8_entry *p = D_800F1468;\n | void func_800BAEE8(void) {\n    s32 i;\n    func_800BAEE8_entry *p = D_800F1468;\n\n    port_scenario_frame();\n | 1
 
-# The glyph table has 24 pairs, and its last one is past the end of the C array, in a `bin`
-# subsegment of two bytes that ends the file (docs/port-requests.md R20). The PS1 reads on into it.
-src/ovl/field_init/field_init_font.c | 0x4A, 0x49, 0x20, 0x57,\n}; | 0x4A, 0x49, 0x20, 0x57, 0x5F, 0x65,\n}; | 1
-
 # Waits for a fade or the battle results, which the vblank interrupt's handler ends. PSY-Z raises
 # the interrupt from VSync only, so they call it.
 src/main.c | while (g_renderMode != RENDER_IDLE); | while (g_renderMode != RENDER_IDLE) {\n                        VSync(0);\n                    } | 1
 src/main.c | do {\n            } while (g_renderMode == RENDER_BATTLE_RESULTS); | do {\n                VSync(0);\n            } while (g_renderMode == RENDER_BATTLE_RESULTS); | 1
-
-# The world map's strip primitives, which the C defines as statics. Primitives are linked by 24-bit
-# offsets into psx_ram, so they have to be at their PS1 address there: declared extern, they are
-# placed like any other data symbol. psx_data.txt can't move them, since the compiler reaches a static
-# through its section and not by its name.
-src/world/we_object4.c | static OTSubSlot   D_800D3510 | extern OTSubSlot   D_800D3510 | 1
-src/world/we_object4.c | static OTSubSlot   D_800D3690 | extern OTSubSlot   D_800D3690 | 1
-src/world/we_object4.c | static POLY_F4     D_800D3810 | extern POLY_F4     D_800D3810 | 1
-src/world/we_object4.c | static POLY_F4     D_800D38A0 | extern POLY_F4     D_800D38A0 | 1
-src/world/we_object4.c | static DRAWENV     D_800D3930 | extern DRAWENV     D_800D3930 | 1
-src/world/we_object4.c | static DRAWENV     D_800D3990 | extern DRAWENV     D_800D3990 | 1
-src/world/we_object4.c | static DR_ENV      D_800D3A50 | extern DR_ENV      D_800D3A50 | 1
-src/world/we_object4.c | static DR_ENV      D_800D3B50 | extern DR_ENV      D_800D3B50 | 1
-src/world/we_object4.c | static DR_ENV      D_800D3C50 | extern DR_ENV      D_800D3C50 | 1
-src/world/we_object4.c | static DR_ENV      D_800D3D50 | extern DR_ENV      D_800D3D50 | 1
-src/world/we_object4.c | static OTSubSlot   D_800D3E50 | extern OTSubSlot   D_800D3E50 | 1
-src/world/we_object4.c | static OTSubSlot   D_800D4090 | extern OTSubSlot   D_800D4090 | 1
-src/world/we_object4.c | static DR_LOAD     D_800D42D0 | extern DR_LOAD     D_800D42D0 | 1
 
 # The game waits in an empty loop for its vblank handler to change a variable. PSY-Z has no
 # interrupts and runs the handler from VSync(), so the loop has to call it to end.
@@ -118,6 +88,14 @@ src/field/fe_object1.c |     while (g_renderMode == RENDER_BATTLE_RESULTS) {}\n 
 src/world/we_object0.c |         while (g_renderMode == RENDER_BATTLE_RESULTS) {\n        }\n |         while (g_renderMode == RENDER_BATTLE_RESULTS) {\n            VSync(0);\n        }\n | 1
 src/debug/debug.c |     while (g_renderMode != 0);\n |     while (g_renderMode != 0) { VSync(0); }\n | 1
 src/battle/bc_object17.c |     do {\n    } while (func_800CF3FC() != NULL);\n |     do {\n        VSync(0);\n    } while (func_800CF3FC() != NULL);\n | 1
+# The same, while the battle is paused.
+src/battle/bc_object1.c |         while (func_800CEDA4() != 0) {\n            D_800ED148.unk12E9 = 1;\n |         while (func_800CEDA4() != 0) {\n            D_800ED148.unk12E9 = 1;\n            VSync(0);\n | 1
+
+# Display lists built in a function's locals. A list's links are offsets into psx_ram, and the port's
+# stack is native, so these take their memory from PSY-Z's part of psx_ram, once.
+src/main.c |     DR_STP prim;\n    u32 ot[2];\n\n    ClearOTag(ot, 2);\n    SetDrawStp(&prim, 0); // semi-transparency bit\n    addPrim(ot, &prim); |     static void *memory;\n    u32 *ot = port_list_memory(&memory, 2 * sizeof(u32) + sizeof(DR_STP));\n    DR_STP *prim = (DR_STP *)&ot[2];\n\n    ClearOTag(ot, 2);\n    SetDrawStp(prim, 0); // semi-transparency bit\n    addPrim(ot, prim); | 1
+src/field/fe_object3.c |     u32 ot[0x202];\n |     static void *memory;\n    u32 *ot = port_list_memory(&memory, 0x202 * sizeof(u32));\n | 1
+src/world/we_object11.c |     u32 ot[0x202];\n |     static void *memory;\n    u32 *ot = port_list_memory(&memory, 0x202 * sizeof(u32));\n | 1
 
 # PSY-Z's VectorNormal returns nothing, and the battle uses the squared length the original leaves
 # in $v0 (port/sdk/psyq.c).
@@ -143,15 +121,19 @@ src/battle/bc_object14.c |     D_800F1B90 = a0; |     port_scenario_read_done(&D
 # name of the effect that loads there, calls that effect through a cast of the buffer, and passes
 # all three effects' names as addresses to load to or copy to.
 include/battle/bc_object10.h | extern func_800B4BAC_buffer func_801A0000; | #define func_801A0000 (*(func_800B4BAC_buffer *)PSX_ADDR(0x801A0000)) | 1
-include/battle/bc_object11.h | #define FUNC_801A0000_ENTRY ((func_800B2A84_List *(*)(D_800F1698_Struct *))&func_801A0000) | #define FUNC_801A0000_ENTRY ((func_800B2A84_List *(*)(D_800F1698_Struct *))port_func_801A0000) | 1
+include/battle/bc_object11.h | #define FUNC_801A0000_ENTRY ((func_800B2A84_List *(*)(D_800F1698_Struct *))&func_801A0000) | #define FUNC_801A0000_ENTRY(arg) PORT_EFFECT(port_func_801A0000, arg) | 1
 src/battle/bc_object11.c | func_800BD5B0(D_800F16A4->unk6, FUNC_801A0000_ENTRY); | func_800BD5B0(D_800F16A4->unk6, (void *)PSX_ADDR(0x801A0000)); | 4
 src/battle/bc_object11.c | func_800BD5B0(D_800F16A4->unk6, func_801B0000); | func_800BD5B0(D_800F16A4->unk6, (void *)PSX_ADDR(0x801B0000)); | 1
-src/battle/bc_object11.c | func_800B3574(func_80190000, | func_800B3574((void *)PSX_ADDR(0x80190000), | 2
+# An effect that runs at 0x80190000 is read to 0x801A0000 and copied. And an effect the port has no C
+# for, or not all of it, ends where the first missing function is called (port_effect_start and
+# port_effect_run, port_mem.h).
+src/battle/bc_object11.c | func_800B3574(func_80190000, &func_801A0000, 0x60000); | func_800B3574((void *)PSX_ADDR(0x80190000), &func_801A0000, 0x60000);\n        port_overlay_copied((void *)PSX_ADDR(0x80190000), &func_801A0000); | 1
+src/battle/bc_object11.c | func_800B3574(func_80190000, &func_801A0000, 0x58000); | func_800B3574((void *)PSX_ADDR(0x80190000), &func_801A0000, 0x58000);\n        port_overlay_copied((void *)PSX_ADDR(0x80190000), &func_801A0000); | 1
+src/battle/bc_object11.c | func_80190000(&D_800F1698); | PORT_EFFECT(func_80190000, &D_800F1698); | 2
+src/battle/bc_object11.c | func_801B0000(&D_800F1698); | PORT_EFFECT(func_801B0000, &D_800F1698); | 1
+src/battle/bc_object9.c | if (func_800B2B68(D_800EEC58) == 0) { | if (port_effect_run((int (*)(void *))func_800B2B68, D_800EEC58) == 0) { | 1
 
 # These end without a return on a path the game takes, and their caller uses the value. On the PS1
 # it is what is left in $v0, the same every time (docs/port-requests.md R30).
-src/battle/bc_object1.c |         if (arg0[i].fwd == 0 && arg0[i].bwd == 0) {\n            return i;\n        }\n    }\n} |         if (arg0[i].fwd == 0 && arg0[i].bwd == 0) {\n            return i;\n        }\n    }\n    return 0;\n} | 1
-src/battle/bc_object4.c |         return func_800A703C(arg0);\n    }\n} |         return func_800A703C(arg0);\n    }\n    return 0;\n} | 1
 src/battle/bc_object4.c |         return (g_gameState.mainData.array210[idx] & (1 << bit))? 1 : 0;\n    }\n} |         return (g_gameState.mainData.array210[idx] & (1 << bit))? 1 : 0;\n    }\n    return 1;\n} | 1
 src/battle/bc_object6.c |     for (i = 0; i < 3; i++) {\n        if (D_800ED148.entities[i].controlFlags & 1) {\n            return i;\n        }\n    }\n} |     for (i = 0; i < 3; i++) {\n        if (D_800ED148.entities[i].controlFlags & 1) {\n            return i;\n        }\n    }\n    return 0;\n} | 1
-src/world/we_object10.c |     if (mapId == 0x31) return 0x78;\n} |     if (mapId == 0x31) return 0x78;\n    return 0x31;\n} | 1
