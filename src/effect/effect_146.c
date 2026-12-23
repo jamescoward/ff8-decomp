@@ -16,6 +16,7 @@
 #define D_801CBECC_COUNT 2
 #define D_801CBEFC_COUNT 100
 #define D_801DCD2C_COUNT 60
+#define D_801DD86C_COUNT 120
 #define D_801DDDBC_ROWS 8
 #define D_801DDDBC_COLUMNS 9
 #define D_801DDEEC_COUNT 522
@@ -126,6 +127,7 @@ extern u8 D_801CCD1C[2][0x8000];
 extern u8 *D_801DCD1C;
 extern s32 D_801DCD20;
 extern D_801DCD2C_Struct D_801DCD2C[D_801DCD2C_COUNT];
+extern SVECTOR D_801DD86C[D_801DD86C_COUNT];
 extern D_801DDEEC_Struct *D_801DDDBC[D_801DDDBC_ROWS][D_801DDDBC_COLUMNS];
 extern s32 D_801DDEDC;
 extern D_801DDEEC_Struct D_801DDEEC[D_801DDEEC_COUNT];
@@ -147,7 +149,7 @@ void func_801A3370(SVECTOR *arg0);
 static s32 func_801A382C(func_801A4EA4_arg0 *arg0);
 static s32 func_801A3944(func_801A4EA4_arg0 *arg0);
 s32 func_801A3BF0(func_801A4EA4_arg0 *arg0);
-void func_801A4258(SVECTOR *arg0, SVECTOR *arg1);
+static void func_801A4258(SVECTOR *arg0, SVECTOR *arg1);
 s32 func_801A4314(func_801A4EA4_arg0 *arg0);
 s32 func_801A4548(func_801A4EA4_arg0 *arg0);
 s32 func_801A4CB4(func_801A5440_arg0 *arg0);
@@ -500,7 +502,16 @@ INCLUDE_ASM("asm/ovl/effect_146/nonmatchings/effect_146", func_801A3BF0);
 
 INCLUDE_ASM("asm/ovl/effect_146/nonmatchings/effect_146", func_801A3F80);
 
-INCLUDE_ASM("asm/ovl/effect_146/nonmatchings/effect_146", func_801A4258);
+static void func_801A4258(SVECTOR *arg0, SVECTOR *arg1) {
+    s32 i;
+
+    // Indexing arg0 and arg1 with i doesn't match, so they are stepped instead.
+    for (i = 0; i < D_801DD86C_COUNT; i++, arg0++, arg1++) {
+        D_801DD86C[i].vx = (arg1->vx - arg0->vx) / 12;
+        D_801DD86C[i].vy = (arg1->vy - arg0->vy) / 12;
+        D_801DD86C[i].vz = (arg1->vz - arg0->vz) / 12;
+    }
+}
 
 INCLUDE_ASM("asm/ovl/effect_146/nonmatchings/effect_146", func_801A4314);
 
