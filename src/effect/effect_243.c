@@ -2192,7 +2192,28 @@ void func_801AA714(void) {
     D_801CCF7C += 3;
 }
 
-INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801AA7BC);
+void func_801AA7BC(void) {
+    s32 index = D_801CCF7C[1];
+    s32 value;
+
+    if (index == 0) {
+        // The original also tests index 3, one past the end of unk0, so the last test reads unkC.
+        for (index = 1; index < FUNC_801AA714_COUNT; index++) {
+            if (D_801CCF78->unk0[index] == 0) {
+                // The match needs the goto; a break and a second test of index adds instructions.
+                goto store;
+            }
+        }
+    } else {
+    store:
+        // unk0 holds addresses as s32. The match needs the sum in a local, with the offset first.
+        value = (D_801CCF7C[2] + (s32)D_801CCF7C) & ~D_801CCF78_STRUCT_UNK0_FLAG_80000000;
+        D_801CCF78->unk0[index] = value;
+        D_801CCF5C->unkF0.fields.unk0.word = index;
+        func_801AAC40();
+    }
+    D_801CCF7C += 3;
+}
 
 void func_801AA870(void) {
     s32 index = D_801CCF60->unk4A >> 14;
