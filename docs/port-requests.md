@@ -88,7 +88,10 @@ the name. Every binary still matched when this was tried.
 Until then: the port gives `preInitStub` the same empty body, in `port/sdk/psyq.c`.
 
 Answered for `g_cardScaleVec` (commit 2c4ce7d): it is a 16-byte constant, and `config/symbols.tripletriad.txt`
-no longer types it as a function. `preInitStub` is still open.
+no longer types it as a function.
+
+Answered for `preInitStub`: it looks like SDK code. It is an empty function right before the start-up code
+in `crt0`, and `main` calls it first, as gcc makes every `main` call `__main`. The port's empty body is right.
 
 ## R5. Placeholder names that are another binary's function
 
@@ -132,6 +135,12 @@ them a pointer it relocates. R3 shows battle calls code there (`func_8013E000`,
 something reads, which needs symbols.
 
 Until then: the port leaves the tail out.
+
+Answered: the port can go on leaving it out. The tail is two functions that do nothing but call overlays.
+The one at `0x8013E000` (0x52C bytes) calls `0x8013E000` 163 times, once for each battle stage. The one at
+`0x801A0000` (0x38C bytes) calls `0x801A0000` 107 times and `0x80190000` 4 times, where the effects load.
+Run from there, each would only call itself, and the first stage or effect loaded overwrites it. The battle's
+calls to `func_8013E000` and `func_8013EE04` reach the loaded stage (R29).
 
 ## R8. Code the port patches
 
@@ -258,6 +267,9 @@ Until then: the port builds them as they are. It should give the first three a d
 and NULL) under its own guard if a trace ever shows the unset path taken, and treat the small
 address the last two return as "no entry".
 
+Answered: no defined form of the first three matches. On the unset path nothing writes the register (or, for
+`vec`, the stack slot) the value is read from, so any value the C gives it adds an instruction.
+
 ## R15. Locals the original reads before setting them
 
 These come from the portability baselines (`config/portability/arg_check.txt`), not from the
@@ -295,6 +307,30 @@ port and is empty for the PS1 would let the C say so; compiling the port's copie
 
 Until then: the port reads whatever its compiler left there.
 
+Answered: no defined form was found for any function in the table. On the listed path nothing writes the
+register the value is read from, so any value adds an instruction. That includes the ones the baseline
+calls "still to be tried": `func_80021B58`, `opHandler_ACTORMODE` and `func_8009F6EC`. The same goes for
+`func_801E61B4` (`src/menu/menuext/menuext.c`), whose `output` is unset when `unk45` is above 4.
+
+`gcc -Wmaybe-uninitialized -O2` on the sources (the effect and stage overlays weren't looked at) lists more.
+In these the C does leave the local unset on some path:
+
+| Function | Local | Path that leaves it unset |
+|---|---|---|
+| `GetMemoryCardStatus` (`src/peripherals/memcard.c`) | `chanId` | every path: it picks which retry counter is set to 2 |
+| `func_80021C10` (`src/gf_curve.c`) | `curve`, `magicId`, `jValue`, `bonus` | a `kind` that isn't a stat |
+| `func_8009CF38`, `func_8009DEF0`, `func_8009E110` (`src/battle/bc_object2.c`) | `dmg`, `s1`, `var_s1` | an attack type the `switch` doesn't list |
+| `func_800A4B88` (`src/battle/bc_object3.c`) | `var_s0` | a count of 0 |
+| `func_800B2224` (`src/battle/bc_object9.c`) | `ret` | a size of 0 |
+| `func_8009AC9C` (`src/field/fe_object1.c`) | `bestIdx` | the point is in no triangle |
+| `func_800A8DAC`, `func_800A97E4` (`src/field/fe_object1b.c`) | `ret` | most commands |
+| `buildGradientFade` (`src/tripletriad/be_object3.c`) | `lvl` | a variant other than 2 to 4 |
+| `func_800B1FD0` (`src/world/we_object6.c`) | `val` | no slots |
+| `getAbilityNamePtr` (`src/menu/menujnc2/menujnc2.c`) | `result` | a type above 2 |
+
+`chanId` was tried: passing `chan` changes the code. gcc names about 30 more functions, which nobody has
+gone through. Some are false alarms, such as `func_800C02D4` (`src/battle/bc_object12.c`).
+
 ## R16. Calls that pass fewer arguments than the function takes
 
 The callers have no prototype in scope, so the PS1 compiler accepts these, and the missing
@@ -310,6 +346,9 @@ arguments are leftover registers. Passing a value changes the output:
 
 Until then: the port's callers pass whatever is on their stack or in their registers. A patch in
 `port/config/patches.txt` that passes 0 would make them defined.
+
+Answered: none of these can pass the missing arguments and still match, since the original has no
+instruction that sets them.
 
 ## R17. `func_8009D864` returns the -1 it compared against
 
@@ -349,6 +388,11 @@ which default devkitARM uses.
 
 Until then: unknown. `-fno-short-enums` in `3ds_ARCH`, or a compile-time size check of the game's
 structs like `port/sdk/layout.h` has for the SDK's, would settle it.
+
+Answered: it does make them small. Without the flag, `arm-none-eabi-gcc` 13.2 gives an enum of three values
+one byte, and with `-fno-short-enums` four (Ubuntu's build was checked, not devkitARM's). So the game's
+files need the flag. `DECOMP_CFLAGS` is a better place than `3ds_ARCH`, which the runtime also uses: libctru
+is built with small enums.
 
 ## R20. The field font's glyph table is two bytes short
 
