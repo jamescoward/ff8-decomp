@@ -7,6 +7,8 @@
 #include "effect/lib/entity.h"
 #include "effect/effect_020_2830.h"
 
+void func_801A2C00(EffectEntity *entity);
+
 void func_801A6890(EffectEntity *entity);
 
 static void func_801A6808(EffectEntity *entity);
@@ -76,7 +78,14 @@ static s32 func_801A2B3C(EffectEntity *entity) {
 
 INCLUDE_ASM("asm/ovl/effect_020/nonmatchings/effect_020_2830", func_801A2C00);
 
-INCLUDE_ASM("asm/ovl/effect_020/nonmatchings/effect_020_2830", func_801A2EBC);
+void func_801A2EBC(EffectEntity *entity) {
+    entity->unk038.vx--;
+    if (entity->unk038.vx <= 0) {
+        entity->unk038.vx = 0;
+        func_801A2C00(entity);
+        entity->pc++;
+    }
+}
 
 INCLUDE_ASM("asm/ovl/effect_020/nonmatchings/effect_020_2830", func_801A2F14);
 

@@ -11,6 +11,10 @@
 #include "effect/lib/func_801A0370.h"
 #include "effect/effect_088_1E44.h"
 #include "effect/effect_088_DBAC.h"
+#include "effect/lib/func_801A520C.h"
+#include "effect/effect_088_588C.h"
+
+static s32 func_801B59B0(EffectEntity *entity);
 
 void func_801B4258(EffectEntity *entity);
 
@@ -443,7 +447,7 @@ static s32 func_801B38E0(EffectEntity *entity) {
     EffectHandler handlers[3] = { func_801B37C8, func_801B37F4, func_801B38D8 };
 
     handlers[entity->pc](entity);
-    func_801A63CC(entity);
+    func_801A5AD8(entity);
     entity->unk024++;
     if (entity->flags & EFFECT_FLAG_STOP) {
         if (entity->wait != 0) {
@@ -470,7 +474,7 @@ static s32 func_801B3EB8(EffectEntity *entity) {
     EffectHandler handlers[3] = { func_801B3DA0, func_801B3DCC, func_801B3EB0 };
 
     handlers[entity->pc](entity);
-    func_801A63CC(entity);
+    func_801A5AD8(entity);
     entity->unk024++;
     if (entity->flags & EFFECT_FLAG_STOP) {
         if (entity->wait != 0) {
@@ -656,7 +660,11 @@ static void func_801B5A84(EffectEntity *entity) {
 
 INCLUDE_ASM("asm/ovl/effect_088/nonmatchings/effect_088_ED4C", func_801B5A98);
 
-INCLUDE_ASM("asm/ovl/effect_088/nonmatchings/effect_088_ED4C", func_801B5B08);
+static void func_801B5B08(EffectEntity *entity) {
+    entity->unk063 = 1;
+    effectSpawnTask(&D_801E9D04, func_801B59B0, 0x58, entity);
+    entity->pc++;
+}
 
 static void func_801B5B60(EffectEntity *entity) {
     if (entity->unk063 != 0) {

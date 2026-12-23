@@ -4,6 +4,37 @@
 #include "battle/bc_object16.h"
 #include "psxsdk/libc.h"
 
+#define D_801DB9F8_COUNT 40
+
+#define D_801DB818_COUNT 40
+
+#define D_801DA598_COUNT 24
+
+typedef struct {
+    /** 0x00 */ s16 unk0;
+    /** 0x02 */ s16 unk2;
+    /** 0x04 */ SVECTOR unk4;
+    /** 0x0C */ SVECTOR unkC;
+} D_801DB9F8_entry;
+
+extern D_801DB9F8_entry D_801DB9F8[D_801DB9F8_COUNT];
+
+typedef struct {
+    /** 0x00 */ s16 unk0;
+    /** 0x02 */ s16 unk2;
+    /** 0x04 */ SVECTOR unk4;
+} D_801DB818_entry;
+
+extern D_801DB818_entry D_801DB818[D_801DB818_COUNT];
+
+extern u32 D_801DA598[D_801DA598_COUNT];
+
+extern BattleSpriteAnim D_801D3CC4;
+
+extern BattleSpriteAnim D_801D3BA0;
+
+extern BattleSpriteAnim D_801D39F4;
+
 #define D_801DC108_UNK1C_COUNT 16
 
 #define D_801DC108_COUNT 12
@@ -427,6 +458,76 @@ INCLUDE_ASM("asm/ovl/effect_340/nonmatchings/effect_340_54C8", func_801A88A8);
 
 INCLUDE_ASM("asm/ovl/effect_340/nonmatchings/effect_340_54C8", func_801A8920);
 
-INCLUDE_ASM("asm/ovl/effect_340/nonmatchings/effect_340_54C8", func_801A9428);
+static void func_801A9428(void) {
+    BattleSpritePrim *prim;
+    s32 i;
+    s16 scale;
+
+    prim = func_800B3698(sizeof(BattleSpritePrim));
+    prim->anim = &D_801D39F4;
+    prim->flags = 0;
+    for (i = 0; i < D_801DB818_COUNT; i++) {
+        if (D_801DB818[i].unk0 >= 0) {
+            prim->frame = D_801DB818[i].unk0;
+            scale = D_801DB818[i].unk2;
+            func_800C96E4(&D_801DB818[i].unk4, scale, -(scale >> 4));
+            D_801DB4FC = (s32)func_800C9E10(prim, D_800FA5E8->ot, 2, (void *)D_801DB4FC);
+            if (!(D_800EEC5C & (BATTLE_STATE_UNK001 | BATTLE_STATE_UNK200))) {
+                D_801DB818[i].unk0++;
+                if ((s16)prim->nextOffset < 0) {
+                    D_801DB818[i].unk0 = -1;
+                }
+            }
+        }
+    }
+    prim->anim = &D_801D3CC4;
+    for (i = 0; i < D_801DB9F8_COUNT; i++) {
+        if (D_801DB9F8[i].unk0 >= 0) {
+            prim->frame = D_801DB9F8[i].unk0;
+            scale = D_801DB9F8[i].unk2;
+            func_800C96E4(&D_801DB9F8[i].unk4, scale, -(scale >> 4));
+            D_801DB4FC = (s32)func_800C9E10(prim, D_800FA5E8->ot, 2, (void *)D_801DB4FC);
+            if (!(D_800EEC5C & (BATTLE_STATE_UNK001 | BATTLE_STATE_UNK200))) {
+                D_801DB9F8[i].unk0++;
+                if ((s16)prim->nextOffset < 0) {
+                    D_801DB9F8[i].unk0 = -1;
+                } else {
+                    D_801DB9F8[i].unk2 -= D_801DB9F8[i].unk2 >> 5;
+                    D_801DB9F8[i].unk4.vx += D_801DB9F8[i].unkC.vx;
+                    D_801DB9F8[i].unk4.vy += D_801DB9F8[i].unkC.vy;
+                    D_801DB9F8[i].unk4.vz += D_801DB9F8[i].unkC.vz;
+                    D_801DB9F8[i].unkC.vx -= D_801DB9F8[i].unkC.vx >> 3;
+                    D_801DB9F8[i].unkC.vy -= D_801DB9F8[i].unkC.vy >> 3;
+                    D_801DB9F8[i].unkC.vz -= D_801DB9F8[i].unkC.vz >> 3;
+                }
+            }
+        }
+    }
+    prim->anim = &D_801D3BA0;
+    prim->flags = BATTLE_SPRITE_FLAG_COLOUR;
+    for (i = 0; i < D_801DBD18_COUNT; i++) {
+        if (D_801DBD18[i].unk0 >= 0) {
+            prim->frame = D_801DBD18[i].unk0;
+
+            *(u32 *)&prim->colour = D_801DA598[D_801DBD18[i].unkC];
+            scale = D_801DBD18[i].unk2;
+            func_800C96E4(&D_801DBD18[i].unk4, scale, -(scale >> 4));
+            D_801DB4FC = (s32)func_800C9E10(prim, D_800FA5E8->ot, 2, (void *)D_801DB4FC);
+            if (!(D_800EEC5C & (BATTLE_STATE_UNK001 | BATTLE_STATE_UNK200))) {
+                D_801DBD18[i].unk0++;
+                if ((s16)prim->nextOffset < 0) {
+                    D_801DBD18[i].unk0 = -1;
+                } else {
+                    D_801DBD18[i].unk4.vy += D_801DBD18[i].unk4.pad;
+                    D_801DBD18[i].unkC++;
+                    if (D_801DBD18[i].unkC >= D_801DA598_COUNT) {
+                        D_801DBD18[i].unkC = 0;
+                    }
+                }
+            }
+        }
+    }
+    func_800B36B8(sizeof(BattleSpritePrim));
+}
 
 INCLUDE_ASM("asm/ovl/effect_340/nonmatchings/effect_340_54C8", func_801A97AC);
