@@ -2392,6 +2392,15 @@
   "status": "matched",
   "updated": "2026-12-23"
  },
+ "asm/ovl/effect_243/nonmatchings/effect_243/func_801AC9AC": {
+  "attempts": 1,
+  "model": "opus",
+  "notes": [
+   "for a person: blocked in round 1: Six instructions at 0x801ACA0C (lh $at,0 / lh $v0,2 / lh $v1,4 / ctc2 $at,$5 / ctc2 $v0,$6 / ctc2 $v1,$7) load an SVECTOR's x, y and z into the GTE translation registers. gcc never allocates $at, and no macro in include/psxsdk/ produces this: gte_SetTransMatrix loads words through $12 to $14, and gte_ldtr takes values already in registers gcc picked. A person needs to decide whether a thirteenth macro may join the list in AGENTS.md, for example gte_func_801AC9AC in include/effect/gte_func_801AC9AC.h. Its body, tested in base.c, is \".set noat; lh $1,0(%0); lh $2,2(%0); lh $3,4(%0); ctc2 $1,$5; ctc2 $2,$6; ctc2 $3,$7; .set at\" with input \"r\"(r0) and clobbers $1, $2 and $3. If allowed, add the header and its include, and move the function from base.c into src/effect/effect_243.c; the prototypes and struct fields it needs already exist there. The port would need its own version of the macro. The picked JSON counts 58 copies, and a search found the same ctc2 $at, $5 instruction in functions of many other overlays, so the decision affects more than this function. If the macro is refused, a guarded NON_MATCHING version using gte_ldtr(unk94.vx, unk94.vy, unk94.vz) should behave the same; I have not built it or run equiv.py on it."
+  ],
+  "status": "skipped",
+  "updated": "2026-12-23"
+ },
  "asm/ovl/effect_243/nonmatchings/effect_243/func_801ACE48": {
   "attempts": 1,
   "best_diff": 0,
