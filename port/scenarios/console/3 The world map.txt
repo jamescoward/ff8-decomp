@@ -1,0 +1,6 @@
+# Near Balamb Garden, on foot. Walking there meets monsters.
+kind=world
+entrance=0
+vehicle=0
+party1=1
+party2=5

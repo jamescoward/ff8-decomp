@@ -1080,6 +1080,16 @@ typedef struct {
 
 extern BattleTint D_800EF738[];
 
+extern u8 *D_800F085C;
+
+typedef struct {
+    /** 0x0 */ s16 unk0;
+    /** 0x2 */ s16 unk2;
+    /** 0x4 */ s16 unk4;
+} func_800B7C48_vec;
+
+extern func_800B7C48_vec D_800F02C0;
+
 /**
  * @name Battle state flags -- @ref D_800EEC5C
  *

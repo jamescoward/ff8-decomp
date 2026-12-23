@@ -185,6 +185,14 @@ bool __wrap_C3D_FrameBegin(u8 flags) {
     return result;
 }
 
+int ctr_flush_all;
+void __real_C3D_FrameEnd(u8 flags);
+void __wrap_C3D_FrameEnd(u8 flags);
+/* Without GX_CMDLIST_FLUSH, citro3d flushes everything the GPU may read from the CPU's cache. */
+void __wrap_C3D_FrameEnd(u8 flags) {
+    __real_C3D_FrameEnd(ctr_flush_all ? flags & ~GX_CMDLIST_FLUSH : flags);
+}
+
 void __real_C3D_SyncTextureCopy(u32 *in, u32 indim, u32 *out, u32 outdim, u32 size, u32 flags);
 void __wrap_C3D_SyncTextureCopy(u32 *in, u32 indim, u32 *out, u32 outdim, u32 size, u32 flags);
 void __wrap_C3D_SyncTextureCopy(u32 *in, u32 indim, u32 *out, u32 outdim, u32 size, u32 flags) {

@@ -301,6 +301,13 @@ int ctr_is_new3ds(void) {
     return n3ds;
 }
 
+unsigned int ctr_circle_pad(void) {
+    circlePosition at; /* up to about 156 each way */
+    hidCircleRead(&at);
+    return (at.dy > 60 ? 0x1000u : 0) | (at.dx > 60 ? 0x2000u : 0) | (at.dy < -60 ? 0x4000u : 0) |
+           (at.dx < -60 ? 0x8000u : 0);
+}
+
 void ctr_wait_for_start(void) {
     fputs("\nstopped. START: exit\n", stderr);
     while (aptMainLoop()) {

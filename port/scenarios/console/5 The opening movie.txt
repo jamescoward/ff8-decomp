@@ -1,0 +1,3 @@
+# The field a new game starts in, which plays it.
+kind=field
+field=74

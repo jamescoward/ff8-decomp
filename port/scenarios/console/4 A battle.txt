@@ -1,0 +1,5 @@
+# With three characters. Its stage and its usual effects all have C.
+kind=battle
+battle=48
+party1=1
+party2=5

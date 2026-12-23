@@ -1,0 +1,22 @@
+{
+ "asm/ovl/effect_178/nonmatchings/effect_178/func_801A0E84": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "A per-frame task that func_801A0000 installs in the D_801A22F8 pool; it does nothing while D_800EEC5C has bit 0x1 or 0x200 set. It counts frames in unkC: at frame 0 it reads a point from the model of battle slot D_801A14BC, at frame 36 it starts a func_801A03D4 task with a copy of that point and queues the sound sequence D_801A1308, at frame 85 it passes the animation set's first part to func_800BFE1C, and it returns 2 instead of 0 once the count passes 90."
+  ],
+  "status": "matched",
+  "updated": "2026-12-23"
+ },
+ "asm/ovl/effect_178/nonmatchings/effect_178/func_801A0FBC": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Per-frame task installed by func_801A0000. It points D_801C2308 at one of the two 0x10000-byte halves of D_801A2308 depending on whether its frame counter is odd, runs one frame of every task in the list D_801A22F8, increments the counter, and returns 2 once no tasks in that list are left (0 otherwise)."
+  ],
+  "status": "matched",
+  "updated": "2026-12-23"
+ }
+}

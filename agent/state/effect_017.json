@@ -9,5 +9,35 @@
   ],
   "status": "skipped",
   "updated": "2026-12-16"
+ },
+ "asm/ovl/effect_017/nonmatchings/effect_017_1038/func_801A1038": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Per-frame step of a task that func_801A111C puts on the pool at D_801A37F8. It draws one frame of the sprite animation D_801A188C at the task's position, using the position's fourth halfword as the scale and minus a quarter of it as the third argument of func_800C96E4, then adds the vector at 0x18 to the position and increments the counter at 0xC. It returns 2 once the counter passes 12, and 0 before that."
+  ],
+  "status": "matched",
+  "updated": "2026-12-23"
+ },
+ "asm/ovl/effect_017/nonmatchings/effect_017_1038/func_801A15D4": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "The per-frame step of the task that func_801A17A8 installs for this effect. Each call it switches D_801C5088 between two buffers in the D_801C508C work area and sets flag 0x1000 on the battle slot in D_801C5068. When its counter is 1 it clears slot flag 0x4, sets up two task pools (1 entry and 128 entries), and starts func_801A111C with a vibration and a pose. It then runs both pools every frame, and once both are empty it clears flag 0x1000 and returns 2. Otherwise it returns 0, with the counter capped at 10."
+  ],
+  "status": "matched",
+  "updated": "2026-12-23"
+ },
+ "asm/ovl/effect_017/nonmatchings/effect_017_1038/func_801A17A8": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Called by the overlay's first function, func_801A0000. It passes D_801A3828 to func_800BB084 and stores that address, the animation set argument and a pointer to the argument's battle slot in globals. It sets the slot's Y position to -5440 and sets flag 0x1000 on the slot. It then sets up a one-entry task pool with func_801A15D4 as the task, clears the task's two words at 0x0C, passes D_801A324C to func_800C3BE0 and returns the pool."
+  ],
+  "status": "matched",
+  "updated": "2026-12-23"
  }
 }
