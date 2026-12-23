@@ -479,6 +479,11 @@ the ones the story needs in the summary.
    next to nothing in Azahar, happens in none of them. When reading Azahar's times, know that a call that
    flushes the CPU's cache costs 35 µs there whatever its size (measured with 1 KB to 128 KB), which makes
    loading and fades look slower than they need be. What is left needs the numbers of item 4.
+   Seventeen rooms of the other discs were timed too, those with the most models and the largest backgrounds
+   among them. They take 4 to 18 ms, with one exception: room 976 on disc 4 takes 34 ms, 21 pictures a second. Its models draw each
+   face twice, opaque and then as a glow on top, which makes some 530 draw calls. The renderer can't reorder
+   those, since faces next to each other overlap. It would have to draw both kinds with the same GPU state.
+   Holding back the second pass of textures that need two doesn't help there (tried).
 3. **The last battle stages** that aren't split yet: 37, 92, 137 and 147.
 
    So far: done. All 163 stages are split and have C.
@@ -568,7 +573,8 @@ Discs 3 and 4 run the same way, with nothing added to the port. The story goes o
 (`disc=2` and `var256=900`, to room 245) and from disc 3 to disc 4 (`disc=3` and `var256=3855`, to room 352), the
 second in Azahar too. The first waits in room 95 for its music to fade, on the PS1 as well, so a fixture without
 music stops there; it was tried with that wait skipped. Of the rooms new to each disc whose model table can be
-read, all 232 of disc 3 and all 60 of disc 4 ran on the host with random buttons, for 400 or 2000 vblanks.
+read, all 232 of disc 3 and all 60 of disc 4 ran on the host with random buttons, for 400 or 2000 vblanks. They
+ran again for 200, with all but 628 and 710 of disc 2's, and every one drew its frames.
 Rooms 296 on disc 3 and 565 on disc 4 leave the same memory as on the PS1 at frame 100, but for clocks, particles
 that follow a clock, music tracks in other slots and which of the two draw buffers is up.
 In these runs a story room can leave for room 95, which goes to room 818 while variable 256 is under 216. Only
