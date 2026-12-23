@@ -4,11 +4,14 @@
  */
 #include "common.h"
 #include "effect.h"
+#include "battle/bc_object11.h"
 #include "effect/lib/rot.h"
 #include "effect/lib/func_801A0370.h"
 #include "effect/effect_116_30F0.h"
 
 extern s32 D_801B182C;
+
+static void func_80194900(BattleEffectSlot *arg0, s16 arg1);
 
 static s32 func_80197788(void);
 
@@ -74,7 +77,9 @@ INCLUDE_ASM("asm/ovl/effect_116/nonmatchings/effect_116_30F0", func_80194264);
 
 INCLUDE_ASM("asm/ovl/effect_116/nonmatchings/effect_116_30F0", func_80194884);
 
-INCLUDE_ASM("asm/ovl/effect_116/nonmatchings/effect_116_30F0", func_80194900);
+static void func_80194900(BattleEffectSlot *arg0, s16 arg1) {
+    func_800BCF6C(&arg0->unk060, &arg0->unk060.unk00C, arg1);
+}
 
 INCLUDE_ASM("asm/ovl/effect_116/nonmatchings/effect_116_30F0", func_80194930);
 
