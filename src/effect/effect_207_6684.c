@@ -117,12 +117,10 @@ extern func_800B2A84_List D_801AF9E0;
 extern func_800B2A84_List D_801AF9F0;
 extern func_800B2A84_List D_801AFA00;
 extern MATRIX D_801AFA10;
-extern MATRIX D_801AFA34;
 extern D_801B1BD4_data D_801B1BD4;
 extern EffectAnimSet *D_801D3600;
 extern BattleEffectSlot *D_801D3604;
 extern func_801A83E0_arg0 D_801D3610;
-extern void *D_801D3624;
 extern D_801B1BD4_data *D_801D3628;
 
 static s32 func_801A6684(func_801A6684_arg0 *arg0);
