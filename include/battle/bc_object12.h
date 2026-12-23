@@ -35,4 +35,6 @@ struct func_800B4E54_arg0;
 
 s32 func_800BF5C4(struct func_800B4E54_arg0 *arg0);
 
+extern MATRIX D_800F1A30;
+
 #endif /* BATTLE_BC_OBJECT12_H */

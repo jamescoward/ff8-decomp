@@ -7,6 +7,14 @@
 #include "effect.h"
 #include "effect/lib/fill.h"
 #include "effect/effect_135_3080.h"
+#include "effect/effect_135_20E0.h"
+
+extern BattleSpriteAnim D_801A45D4;
+
+typedef struct {
+    /** 0x00 */ func_800B2A84_Node node;
+    /** 0x0C */ SVECTOR unkC;
+} func_801A3080_arg0;
 
 typedef struct {
     /** 0x00 */ func_800B2A84_Node node;
@@ -26,13 +34,36 @@ extern u8 *D_801DF2B8;
 
 s32 func_801A3F78(func_801A3F78_arg0 *arg0);
 
-INCLUDE_ASM("asm/ovl/effect_135/nonmatchings/effect_135_3080", func_801A3080);
+s32 func_801A3080(func_801A3080_arg0 *arg0) {
+    BattleSpritePrim *prim;
+    void **head;
+
+    prim = func_800B3698(sizeof(BattleSpritePrim));
+    func_800C96E4(&arg0->unkC, 6000, -1024);
+    head = &D_801DF2B4;
+    prim->anim = &D_801A45D4;
+    prim->frame = arg0->unkC.pad;
+    prim->flags = 0;
+    *head = func_800C9E10(prim, D_800FA5E8->ot, 2, *head);
+    func_800B36B8(sizeof(BattleSpritePrim));
+    arg0->unkC.pad++;
+    return arg0->unkC.pad >= 16 ? 2 : 0;
+}
 
 INCLUDE_ASM("asm/ovl/effect_135/nonmatchings/effect_135_3080", func_801A3128);
 
 INCLUDE_ASM("asm/ovl/effect_135/nonmatchings/effect_135_3080", func_801A31D0);
 
-INCLUDE_ASM("asm/ovl/effect_135/nonmatchings/effect_135_3080", func_801A32D8);
+void func_801A32D8(BattleEffectSlot *arg0) {
+    s32 slot = arg0 - D_800EF2D0;
+    s32 i;
+
+    for (i = 0; i < D_801DF290->anims->unk010; i++) {
+        if (D_801DF290->anims->parts[i].half[0].unk0 == slot) {
+            func_800BFE1C(&D_801DF290->anims->parts[i]);
+        }
+    }
+}
 
 INCLUDE_ASM("asm/ovl/effect_135/nonmatchings/effect_135_3080", func_801A33A8);
 
