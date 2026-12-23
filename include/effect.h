@@ -276,7 +276,7 @@ typedef struct EffectEntity {
     /* 0x50 */ s16 unk050;
     /* 0x52 */ s16 unk052;
     /* 0x54 */ s16 unk054;
-    /* 0x56 */ u8 pad056[0x58 - 0x56];
+    /** 0x56 */ s16 unk056;
     /* 0x58 */ s16 unk058;
     /* 0x5A */ s16 unk05A;
     /* 0x5C */ s16 unk05C;
