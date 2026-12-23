@@ -244,10 +244,9 @@ and `port/tools/scenario_check.py`, which CI's disc job runs on them. A fixture 
 `key=value` lines and holds nothing of the game's. The program presses its own way through the
 intro and the title menu's NEW GAME, so the game sets up a new game's state itself, and `main`
 then goes where the fixture says instead of to the first field. The 3DS program reads
-`scenario.txt` from its data folder. The field fixture runs and draws. The world map and the
-battle fixtures load their overlay and enter the mode, then stop at its first function with no C
-(`func_8009A954` in world, `func_800DCC08` in battle): how far each gets from there is the agent
-loop's work, and task C8 adds their traces for it. Some fields don't start from a new game's state
+`scenario.txt` from its data folder. The field and world map fixtures run and draw. The battle
+fixture stops at a function with no C (`func_800ACF84`): getting further is the agent loop's work,
+and task C8 adds its trace for it. Some fields don't start from a new game's state
 (`port/README.md`), which task C8's emulator runs should explain.
 
 Before the fixtures, the boot reached the first field without one. The trace presses Up and
@@ -288,10 +287,11 @@ a script word with no argument hands its handler a register's leftover on the PS
 port (R22); the field's DrawSync callback is code the split keeps as data (R21); and two
 functions copy a halfword of stack padding into each model (R15).
 
-The world map is compared at the start of its frame 1, which covers its whole setup, and matches
-with every difference explained. That run found the world map's strip primitives outside
-`psx_ram`, where no ordering table could reach them (R28). Later frames wait for C for
-`func_800B8C70`. The battle is compared at frame 80, counted from the first that shows its stage, and matches with
+The world map is compared at the start of its frame 200 and matches with every difference
+explained. The blocks around the player are loaded and drawn by then, and so is the player's model.
+Getting there found the world map's strip primitives outside `psx_ram`, where no ordering table
+could reach them (R28), and the length of a triangle packet that hands the GPU a word too many,
+which the PS1's GPU ignores and PSY-Z logged. The battle is compared at frame 80, counted from the first that shows its stage, and matches with
 every difference explained. Its monsters are loaded and drawn by then; the next step waits for C for
 `func_800ACF84`. Getting there found what the port did differently: busy loops that waited for
 a vblank handler that never ran (R32), a division by zero (R31), a return value PSY-Z's

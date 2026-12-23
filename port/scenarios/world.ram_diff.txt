@@ -1,22 +1,25 @@
-# Differences from the PS1 expected in world.txt at the start of the world map's frame 1, on top of
-# port/config/ram_diff.txt (port/tools/ram_compare.py, docs/port-plan.md task C8). They cover the
-# world map's setup only: frame 1 calls a function with no C (func_800B8C70), so no later frame can
-# be compared yet.
+# Differences from the PS1 expected in world.txt at the start of the world map's frame 200, on top of
+# port/config/ram_diff.txt (port/tools/ram_compare.py, docs/port-plan.md task C8). The player has walked
+# for 140 frames by then, and the blocks around them are loaded and drawn.
 
 # The title menu, on the way to the fixture. The PS1 spends more frames in it than the port, which
 # waits less for the CD and the memory cards.
 0x800831D3-0x800831D4 # g_dialogs.state.textBlinkClock, which steps once per frame the menu draws
 g_textBlinkTint # the blinking text's tint: textTint or 75% of it, by a bit of the clock above
 g_menuTint+0x4-0x8 # the menu text's blinking tint, by the same bit
-0x800834D6-0x800834D7 # g_engine.countdown.blinkFrames, a counter of the frames the menu drew, up to 0x40 (updateCountdownBlink)
-0x801EC301-0x801EC302 # g_pocketStationCheckState: how far the menu's PocketStation check got, which goes round every few vblanks
 
 # Vblank counts, and how long the world map waited for the CD.
+D_800D23D0 # VSync(-1) at the start of the frame
+D_800C9738 # the same for the frame before
+D_800D2474 # vblanks since the held buttons last counted as pressed again, which starts over every few
+D_800D2278+0x8-0xA # the buttons pressed in this frame, which are the held ones in the frame the count above starts over
 D_800C8638 # frames spent waiting for the first blocks of the map
-D_800C53B0 # the countdown to a retry of the read under way, one step per frame of waiting
 D_800E3E70+0x14-0x1C # field_14 and field_18: VSync(-1) when the last streamed read was started
 
 # Padding copied from the stack, where the original leaves it unset (docs/port-requests.md R15).
 0x800C9754-0x800C9758 # D_800C9748.pad: func_8009C1A4 copies a VECTOR whose pad func_800BC544 doesn't set
-D_800DC9B8+0xF-0x10@0x10x16 # the byte after unkE in each entry, which func_800B881C copies from its stack
-0x800DCAD7-0x800DCAD8 # the same byte in D_800DCAC8
+
+# The footsteps' sound effect, which the sound driver plays from its own timer, 240 ticks a second. It
+# starts at another point of a frame in the port, so it is a few ticks apart.
+D_80072F70+0xAA0-0xCC0 # tracks 10 and 11 of the second array (SoundSeqTrack, 0x110 bytes), which play it: the position in the script, and the note, its ticks left and its levels, at that tick
+D_80075028+0x18-0x1A # the part of a sound effect's tick that the timer has added up so far

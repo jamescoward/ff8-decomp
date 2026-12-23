@@ -629,3 +629,24 @@ in the port the result was whatever the register held, and `D_800F02F0` came out
 to return it too.
 
 Until then: the port calls its own `port_VectorNormal` (`port/sdk/psyq.c`).
+
+## R34. An argument nobody sets
+
+`func_800B4AA0` (`src/world/we_object7.c`) gets the player on and off vehicles. When the player rides
+Balamb Garden, the original passes `$s5` as the first argument of `func_800A2D50` without ever
+setting it (`0x800B5440`). C has to pass something, so `equiv.py` can't agree with any C, and the
+function has none in `src/`. `func_800ACF84` (`src/battle/bc_object6.c`) has the same problem.
+
+What the original passes can be traced here. The only caller is `WorldMain`, whose `$s5` holds the
+address of `D_800D2278` at that point. `func_800A2D50`, and the two functions it hands the value to
+(`ConvertVehicleIdToModelId` and `func_800B21EC`), only compare it with vehicle codes. Neither the
+address nor -1 is one, so -1 does the same. A complete draft that passes -1 is in
+`agent/attempts/world_func_800B4AA0.c`.
+
+The port needs the C, and a person has to say how it may go in: with an option in
+`config/portability/equiv.txt` that names the register, as `undefined-return=` does for a return
+value, or as a replacement in `port/`, as `func_800B3534` has (R25).
+
+Until then: getting on or off a vehicle stops the port. `port/scenarios/world.txt` never presses
+Cross, so the function would only set two variables, and the fixture steps over it (`step-over=`). The
+RAM comparison still covers everything the function would have stored.

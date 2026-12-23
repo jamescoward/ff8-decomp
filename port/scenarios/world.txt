@@ -3,3 +3,9 @@ kind=world
 entrance=0
 vehicle=0
 seed=1
+# Walk down, away from the place, once the blocks around the player are loaded and drawn. A random
+# encounter ends the walk a little after frame 208.
+pad=60:0x4000
+# Gets the player on and off vehicles when Cross is pressed, and only Down is pressed here. Its C waits
+# for a decision: the original passes on a register it never set (docs/port-requests.md R34).
+step-over=wld_func_800B4AA0

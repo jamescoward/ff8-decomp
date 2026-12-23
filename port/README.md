@@ -118,9 +118,10 @@ and PSY-Z's SDL: `git -C port/psyz submodule update --init external/SDL`. Everyt
   `python3 port/tools/scenario_check.py --disc DISC [--allow-missing] FIXTURE...` runs fixtures
   for 300 frames each and fails unless each one starts, runs them and ends on a frame that isn't
   one colour; with `--allow-missing` a fixture may also stop at a function with no C yet, which it
-  names. CI's disc job runs it. Today `field.txt` runs, and `world.txt` and `battle.txt` stop
-  at a function with no C (`func_800B8C70` in the world map's first frame, and `func_800ACF84` in
-  the battle, once its monsters have loaded). A fixture has a new game's party and story state, which not every
+  names. CI's disc job runs it. Today `field.txt` and `world.txt` run, and `battle.txt` stops at a
+  function with no C (`func_800ACF84`, once its monsters have loaded). `step-over=` in a fixture names
+  one function with no C that the fixture reaches and doesn't need, and `pad=` holds buttons from a
+  frame on, on both sides of the comparison below. A fixture has a new game's party and story state, which not every
   field can start from: field 131 never finishes loading, and fields 100, 103 and 105 unpack a
   model past the end of main RAM. Task C8's emulator runs will show whether the PS1 does the same.
 - `python3 port/tools/ram_compare.py --disc DISC.cue port/scenarios/field.txt` compares the
@@ -139,10 +140,10 @@ and PSY-Z's SDL: `git -C port/psyz submodule update --init external/SDL`. Everyt
   scenario: what the port doesn't keep in `psx_ram`, and clocks) and
   `port/scenarios/NAME.ram_diff.txt` (this one). CI's disc job and the nightly
   check run it on all three. Every difference is explained in each: `field.txt` at frame 300,
-  `world.txt` at frame 1, the end of the world map's setup, and `battle.txt` at frame 80, with
-  the stage and the monsters loaded and drawn. `MARKS` in `ram_compare.py` has each mode's frame, and `SEEDS` the functions
+  `world.txt` at frame 200, with the blocks around the player loaded and the player's model drawn,
+  and `battle.txt` at frame 80, with the stage and the monsters loaded and drawn. `MARKS` in `ram_compare.py` has each mode's frame, and `SEEDS` the functions
   that take a random sequence's start from the vblank count, which get the fixture's seed on both
-  sides. `world.txt` can't go further until `func_800B8C70` has C. The battle reads its files over
+  sides. The battle reads its files over
   many frames on the PS1, and the port has them at once, so `buffer=` and `reads=` in the fixture hold
   each read until the frame the PS1 had it. `battle.txt` can't go past frame 83 until `func_800ACF84`
   has C: with a draft of it, the two match the same way through frame 850. What

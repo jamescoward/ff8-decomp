@@ -12,6 +12,7 @@
 #include <string.h>
 #include <ucontext.h>
 
+#include <psyz/gpu.h>
 #include <psyz/gte.h>
 #include <psyz/spu.h>
 #include <kernel.h>
@@ -225,6 +226,19 @@ void ContinueDraw(u_long *insaddr, u_long *contaddr) {
     DrawOTag((OT_TYPE *)insaddr);
     if (contaddr) {
         DrawOTag((OT_TYPE *)contaddr);
+    }
+}
+
+/* The PS1's GPU ignores commands 0x04 to 0x1E, and the world map depends on it: func_800BF2E8 links its
+ * triangles with a length of 10 words where a POLY_GT3 has 9, so the GPU also gets the word after each
+ * one, the tag of the next, as a command. PSY-Z logs every command it doesn't know. */
+static int ignore_command(const u_long *words, int available, void *userdata) { return 1; }
+
+void port_gpu_start(void) {
+    unsigned int command;
+
+    for (command = 0x04; command <= 0x1E; command++) {
+        Psyz_GpuRegisterCommandHandler(command, ignore_command, NULL);
     }
 }
 

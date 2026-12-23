@@ -25,18 +25,22 @@ import os
 import re
 import subprocess
 import sys
+import time
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
+# How long the emulator may take to get through the title menu (under a minute), and how often to try.
+START_SECONDS = 240
+EMU_ATTEMPTS = 3
 EMU = os.path.join(ROOT, "emu", "squashfs-root", "usr", "bin", "pcsx-redux")
 
 # For each kind of fixture: the overlay the mode runs in, the function it calls once in each frame,
 # where the port's build has port_scenario_frame() (port/config/patches.txt), and the frame to
 # compare at. The battle's counts from when its stage shows: while it loads, its frame function
-# runs as often as the CPU allows. The world map's frame 1 is the end of its setup: later in that
-# frame it calls func_800B8C70, which has no C yet.
+# runs as often as the CPU allows. The world map has read the blocks around the player by frame 39,
+# and draws the player's model from about frame 60.
 MARKS = {
     "field": ("field", "func_80099180", 300),
-    "world": ("world", "func_800A01DC", 1),
+    "world": ("world", "func_800A01DC", 200),
     "battle": ("battle", "func_800BAEE8", 80),
 }
 
@@ -70,6 +74,29 @@ def signature_of(binary, func):
     if not line:
         sys.exit("tools/emu/sigs.py doesn't know %s in %s" % (func, binary))
     return " ".join(line.split()[:2])
+
+
+def run_emulator(cmd, log_path, seconds, env, cwd):
+    """PCSX-Redux sometimes stops for good in the console's CD_init, before the game shows anything. A run
+    that hasn't started the scenario after START_SECONDS is ended and begun again."""
+    for attempt in range(EMU_ATTEMPTS):
+        with open(log_path, "wb") as log:
+            emu = subprocess.Popen(cmd, cwd=cwd, env=env, stdout=log, stderr=subprocess.STDOUT)
+            begin = time.monotonic()
+            started = False
+            running = True
+            while running:
+                time.sleep(0.5)
+                running = emu.poll() is None
+                spent = time.monotonic() - begin
+                started = started or b"SCENARIO started" in open(log_path, "rb").read()
+                if running and spent > (seconds if started else min(seconds, START_SECONDS)):
+                    emu.kill()
+                    emu.wait()
+                    break
+        if started:
+            return
+        print("the emulator didn't start the scenario (attempt %d of %d)" % (attempt + 1, EMU_ATTEMPTS), flush=True)
 
 
 def main():
@@ -111,9 +138,9 @@ def main():
     env = dict(os.environ, EMU_SCENARIO=path(".pokes"), EMU_MARK=signatures[0],
                EMU_SEED_AT=",".join(signatures[1:]),
                EMU_RAM_AT="%d:%s" % (frame, path(".emu.bin")))
-    run([EMU, "-no-ui", "-safe", "-testmode", "-noupdate", "-softgpu",
-         "-memcard1=" + os.path.join(out, "card.mcd"), "-iso", disc, "-run", "-interpreter", "-debugger",
-         "-dofile", os.path.join(ROOT, "tools", "emu", "scenario.lua")], path(".emu.log"), args.seconds, env, out)
+    run_emulator([EMU, "-no-ui", "-safe", "-testmode", "-noupdate", "-softgpu",
+                  "-memcard1=" + os.path.join(out, "card.mcd"), "-iso", disc, "-run", "-interpreter", "-debugger",
+                  "-dofile", os.path.join(ROOT, "tools", "emu", "scenario.lua")], path(".emu.log"), args.seconds, env, out)
     if not os.path.exists(path(".emu.bin")):
         sys.stdout.write(open(path(".emu.log"), errors="replace").read()[-2000:])
         sys.exit("the emulator didn't reach frame %d of %s" % (frame, name))
