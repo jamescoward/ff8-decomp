@@ -3,7 +3,34 @@
  * @brief Griever Tail Falling Off
  */
 #include "common.h"
+#include "psxsdk/libgte.h"
+#include "psxsdk/inline_c.h"
 #include "effect/effect_064_3980.h"
+#include "effect/gte_func_801A459C.h"
+
+#define FUNC_801A459C_POINT_UNK6_FLAG_1 0x1
+#define FUNC_801A459C_POINT_UNK6_FLAG_2 0x2
+#define FUNC_801A459C_POINT_UNK6_FLAG_4 0x4
+#define FUNC_801A459C_POINT_UNK6_FLAG_8 0x8
+#define FUNC_801A459C_POINT_UNK6_FLAG_10 0x10
+
+typedef struct {
+    /** 0x00 */ s16 unk0;
+    /** 0x02 */ s16 unk2;
+    /** 0x04 */ s16 unk4;
+    /** 0x06 */ u8 unk6;
+    /** 0x07 */ u8 unk7;
+} func_801A459C_point;
+
+typedef struct {
+    /** 0x00 */ u8 pad00[0x0C - 0x00];
+    /** 0x0C */ s16 unkC;
+    /** 0x0E */ s16 unkE;
+    /** 0x10 */ s16 unk10;
+    /** 0x12 */ s16 unk12;
+    /** 0x14 */ u8 pad14[0x1C - 0x14];
+    /** 0x1C */ func_801A459C_point unk1C;
+} func_801A459C_arg2;
 
 INCLUDE_ASM("asm/ovl/effect_064/nonmatchings/effect_064_3980", func_801A3980);
 
@@ -11,7 +38,40 @@ INCLUDE_ASM("asm/ovl/effect_064/nonmatchings/effect_064_3980", func_801A3DB4);
 
 INCLUDE_ASM("asm/ovl/effect_064/nonmatchings/effect_064_3980", func_801A4368);
 
-INCLUDE_ASM("asm/ovl/effect_064/nonmatchings/effect_064_3980", func_801A459C);
+void func_801A459C(s16 **arg0, func_801A459C_point **arg1, func_801A459C_arg2 *arg2, u8 arg3) {
+    s16 *vertex = *arg0;
+    func_801A459C_point *point = *arg1;
+    s32 count = *vertex++;
+
+    // An ascending loop doesn't match.
+    while (--count != -1) {
+        gte_func_801A459C(vertex);
+        gte_rtps();
+        vertex += 3;
+        gte_stsxy(&arg2->unk1C.unk0);
+        gte_stszotz(&arg2->unk1C.unk4);
+        if (arg2->unk1C.unk4 <= 0) {
+            point->unk6 = FUNC_801A459C_POINT_UNK6_FLAG_10;
+        } else {
+            arg2->unk1C.unk6 = 0;
+            arg2->unk1C.unk7 = arg3;
+            if (arg2->unk1C.unk0 < arg2->unkC) {
+                arg2->unk1C.unk6 |= FUNC_801A459C_POINT_UNK6_FLAG_1;
+            } else if (arg2->unk1C.unk0 >= arg2->unk10) {
+                arg2->unk1C.unk6 |= FUNC_801A459C_POINT_UNK6_FLAG_2;
+            }
+            if (arg2->unk1C.unk2 < arg2->unkE) {
+                arg2->unk1C.unk6 |= FUNC_801A459C_POINT_UNK6_FLAG_4;
+            } else if (arg2->unk1C.unk2 >= arg2->unk12) {
+                arg2->unk1C.unk6 |= FUNC_801A459C_POINT_UNK6_FLAG_8;
+            }
+            *point = arg2->unk1C;
+        }
+        point++;
+    }
+    *arg0 = vertex;
+    *arg1 = point;
+}
 
 INCLUDE_ASM("asm/ovl/effect_064/nonmatchings/effect_064_3980", func_801A46F4);
 

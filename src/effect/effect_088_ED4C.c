@@ -8,6 +8,7 @@
 #include "effect/lib/bankclear.h"
 #include "effect/lib/drawscript.h"
 #include "effect/lib/entity.h"
+#include "effect/lib/func_801A0370.h"
 #include "effect/effect_088_1E44.h"
 
 void func_801B4258(EffectEntity *entity);
@@ -74,7 +75,9 @@ void func_801B0040(EffectEntity *entity);
 
 void func_801AFFC0(EffectEntity *entity);
 
-INCLUDE_ASM("asm/ovl/effect_088/nonmatchings/effect_088_ED4C", func_801AED4C);
+void func_801AED4C(EffectVertexAnim *anim, s32 frameA, s32 frameB, s32 t, SVECTOR *out) {
+    func_801A0370_1(anim, frameA, frameB, t, out);
+}
 
 INCLUDE_ASM("asm/ovl/effect_088/nonmatchings/effect_088_ED4C", func_801AEE50);
 

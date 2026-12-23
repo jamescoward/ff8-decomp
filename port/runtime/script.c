@@ -123,6 +123,10 @@ void port_script_player(void) {
     player = 1;
 }
 
+int port_script_repeats(void) {
+    return port_script_active() && !player;
+}
+
 int port_script_active(void) {
     return random_state || no_wait || npad_steps || nframes || last_vblank || port_scenario.kind != PORT_SCENARIO_NONE;
 }
