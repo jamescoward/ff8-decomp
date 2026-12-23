@@ -35,11 +35,13 @@ extern func_800B2A84_List D_801CA764;
 extern EffectAnimSet *D_801CA778;
 extern func_801A05D0_arg0 D_801CA788;
 extern func_801A0140_arg0 D_801CA7A8[D_801CA7A8_COUNT];
+extern u8 *D_801CA7FC;
 extern u8 *D_801CA800;
 
 static void func_801A0044(s16 arg0, MATRIX *arg1);
 static POLY_F4 *func_801A00B8(u32 *arg0, POLY_F4 *arg1);
-s32 func_801A05D0(func_801A05D0_arg0 *arg0);
+s32 func_801A0140(func_801A0140_arg0 *arg0);
+static s32 func_801A05D0(func_801A05D0_arg0 *arg0);
 
 static void func_801A0044(s16 arg0, MATRIX *arg1) {
     s16 sin;
@@ -72,7 +74,51 @@ static POLY_F4 *func_801A00B8(u32 *arg0, POLY_F4 *arg1) {
 
 INCLUDE_ASM("asm/ovl/effect_003/nonmatchings/effect_003_0044", func_801A0140);
 
-INCLUDE_ASM("asm/ovl/effect_003/nonmatchings/effect_003_0044", func_801A05D0);
+static s32 func_801A05D0(func_801A05D0_arg0 *arg0) {
+    EffectAnim *anims;
+    BattleEffectSlot *slot;
+    func_801A0140_arg0 *task;
+    s32 running;
+    s32 i;
+
+    if (arg0->unk10 != 0) {
+        arg0->unk10 = 0;
+        D_801CA7FC = D_801CA800;
+    } else {
+        arg0->unk10 = 1;
+        D_801CA7FC = D_801CA800 + 0x8000;
+    }
+    if (arg0->unkC == 1) {
+        arg0->unkF = 1;
+        anims = D_801CA778->anims;
+        if (arg0->unkE <= anims->unk011) {
+            slot = &D_800EF2D0[anims[arg0->unkE].parts->half[0].unk0];
+            for (i = 0, task = D_801CA7A8; i < D_801CA7A8_COUNT; i++, task++) {
+                if ((task->node.unk0 & FUNC_800B2A38_FLAG_1) && task->unk10 == slot && task->unkC < 16) {
+                    arg0->unkC = 0;
+                    goto run;
+                }
+            }
+            task = func_800B2A84(&D_801CA764, func_801A0140);
+            effectFillWords((s32 *)&task->unkC, 0, 4); // clears unkC to unk14 as four words
+            task->unkE = arg0->unkE;
+            task->unk10 = slot;
+            func_800B3960(slot, FUNC_800B3960_UNK_F1, 0, &task->unk14);
+            task->unk14.pad = -(task->unk10->unk026 + 0x1000) >> 2;
+            arg0->unkE++;
+        }
+    }
+run:
+    running = func_800B2B68(&D_801CA764);
+    if (arg0->unkF != 0 && running == 0) {
+        return 2;
+    }
+    arg0->unkC++;
+    if (arg0->unkC >= 5) {
+        arg0->unkC = 0;
+    }
+    return 0;
+}
 
 void *func_801A07E0(EffectAnimSet *arg0) {
     func_801A05D0_arg0 *task;
