@@ -182,11 +182,12 @@ typedef struct {
  * @brief Lookup target reached via D_800DDB00[SlotEntry.lookupIdx].
  */
 typedef struct {
-    /* 0x00 */ u8 pad0[4];
+    /* 0x00 */ u16 unk0;
+    /* 0x02 */ u8 pad2[2];
     /* 0x04 */ s16 unk4;
     /* 0x06 */ s16 unk6;
     /* 0x08 */ s16 unk8;
-    /* 0x0A */ u8 padA[2];
+    /* 0x0A */ s16 padA;
     /* 0x0C */ SVECTOR unkC;
     /* 0x14 */ MATRIX unk14;
     /* 0x34 */ u8 pad34[0xC];
@@ -209,8 +210,7 @@ typedef struct {
     /* 0x1C */ s16 unk1C;
     /* 0x1E */ u8 pad1E[2];
     /* 0x20 */ VECTOR unk20;
-    /* 0x30 */ u8 unk30;
-    /* 0x31 */ u8 pad31[0x1F];
+    /* 0x30 */ MATRIX unk30;
     /* 0x50 */ s16 unk50;
     /* 0x52 */ u16 field52;
     /* 0x54 */ POLY_G3 *unk54;
@@ -234,6 +234,7 @@ typedef struct {
 } LookupTarget;
 
 // Placeholder names for LookupTarget.unk60 bits.
+#define LOOKUP_TARGET_UNK60_FLAG_1 0x1
 #define LOOKUP_TARGET_UNK60_FLAG_2 0x2
 #define LOOKUP_TARGET_UNK60_FLAG_4 0x4
 #define LOOKUP_TARGET_UNK60_FLAG_8 0x8

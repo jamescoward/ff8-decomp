@@ -133,6 +133,10 @@ void port_gte_ldv0(u32 v) {
     D_W(1, W(v, 4));
 }
 
+void port_gte_ldVXY0(u32 xy) {
+    D_W(0, xy);
+}
+
 void port_gte_ldv3(u32 v0, u32 v1, u32 v2) {
     D_W(0, W(v0, 0));
     D_W(1, W(v0, 4));

@@ -384,7 +384,10 @@ not a hand-written `.s` beside the C as in R2, and no new subsegment in `config/
 `tools/emu/nonmatching.py` on the world fixture checks the projected output. The C can't trap
 on overflow, which the original only does if a counter or pointer it adds to overflows.
 
-Until then: nothing, since the port doesn't reach them yet.
+Done: all four have C, and so do the two matrix functions `func_800C3278` calls, `func_800C3B74`
+and `func_800C3CE4`. `func_800C3278` keeps a loop counter in `$t9` over calls to those two, which
+never write it, so `equiv.py` now keeps such registers for the original when the callee is
+handwritten.
 
 ## R24. The battle stage's load address taken from a function's name
 

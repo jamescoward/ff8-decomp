@@ -30,9 +30,9 @@ typedef struct {
 } D_800E1D58_Struct_unk8;
 
 typedef struct {
-    /** 0x00 */ u16 unk0;
-    /** 0x02 */ u16 unk2;
-    /** 0x04 */ u16 unk4;
+    /** 0x00 */ s16 unk0;
+    /** 0x02 */ s16 unk2;
+    /** 0x04 */ s16 unk4;
     /** 0x06 */ u16 unk6;
     /** 0x08 */ u16 unk8;
     /** 0x0A */ u16 unkA;
@@ -43,10 +43,10 @@ typedef struct {
 } D_800E1D58_Struct_unkC;
 
 typedef struct {
-    /** 0x00 */ u16 unk0;
-    /** 0x02 */ u16 unk2;
-    /** 0x04 */ u16 unk4;
-    /** 0x06 */ u16 unk6;
+    /** 0x00 */ s16 unk0;
+    /** 0x02 */ s16 unk2;
+    /** 0x04 */ s16 unk4;
+    /** 0x06 */ s16 unk6;
     /** 0x08 */ u16 unk8;
     /** 0x0A */ u16 unkA;
     /** 0x0C */ u16 unkC;
@@ -106,10 +106,13 @@ typedef struct D_800E1D58_Struct {
 extern D_800E1D58_Struct *D_800E1D58[64];
 extern s32 D_800DDB80[];
 extern u16 D_800E1E58[];
+extern u8 D_800E3E5E;
 extern s32 D_800C5DB0;
 extern s32 D_800C5DB4;
 extern MATRIX D_800C5DB8;
 extern MATRIX D_800C5DD8;
+extern s16 D_800C5DF8[];
+extern s16 D_800C65F8[];
 
 typedef union {
     SVECTOR sv;

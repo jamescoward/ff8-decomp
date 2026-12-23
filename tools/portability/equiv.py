@@ -58,11 +58,19 @@ A function that never returns (a thread's loop: neither a `jr` nor a jump out of
 over its first ENDLESS_CALLS external calls: the calls, and the stores made by the last of them.
 The share of its instructions counts the ones that can be reached.
 
+When none of the trials runs, they all run once more. Every random word then has its low two bits
+clear, so that a pointer read from memory is aligned, and an original that still doesn't finish is
+compared over the external calls it made, up to ENDLESS_CALLS, as a function that never returns is.
+
 A handwritten callee that can jump back into the middle of its caller through $at instead of
 returning isn't a call a C compiler could make, so it isn't compared as one: both versions run
 their own copy, the C's being a function of the same name that returns what to do. On its own such a
 callee has nothing to agree on, so it is listed as `part` of the functions that call it, and checked
 only by them. A callee like this that no checked function calls is still compared, and differs.
+
+A handwritten callee in the same file can leave some caller-saved registers alone, and its handwritten
+caller can count on that (a loop counter in $t9). The original keeps those registers over such a call;
+the C, which a compiler wrote, never does.
 
 What it still can't see:
   - a path behind a specific value that isn't a global compared with a constant (see above): a
@@ -219,10 +227,11 @@ def leftover(v, i):
 
 
 class Mem:
-    def __init__(self, seed, images, sparse=False, aligned=()):
+    def __init__(self, seed, images, sparse=False, aligned=(), all_aligned=False):
         self.seed = seed
         self.sparse = sparse
         self.aligned = aligned  # globals whose random word has its low two bits clear
+        self.all_aligned = all_aligned  # the same for every random word
         self.images = images  # list of (start, bytes)
         self.w = {}
         self.cache = {}
@@ -256,7 +265,7 @@ class Mem:
                 for lane in range(4):
                     b = (h >> (8 + 10 * lane)) & 0x3FF
                     v |= (0 if b % 3 == 0 else (b >> 2) % 8 if b % 3 == 1 else b >> 2) << (8 * lane)
-            if a in self.aligned:
+            if self.all_aligned or a in self.aligned:
                 v &= ~3 & MASK
             self.cache[a] = v
         return v
@@ -325,6 +334,7 @@ REG_NAMES = ["zero", "at", "v0", "v1", "a0", "a1", "a2", "a3", "t0", "t1", "t2",
 # The saved registers: each starts a trial holding a value of its own, so a return of one of
 # them, unchanged, is a return of what the caller left there.
 LEFTOVER_REGS = list(range(16, 24))
+CALLER_SAVED = [1] + list(range(4, 16)) + [24, 25]
 # GTE commands, by funct, that read each data register as a value (see gte-ignore): RGBC is read
 # by NCCS, NCCT, NCDS, NCDT, CC, CDP, DPCS and DCPL.
 GTE_READERS = {6: {0x1B, 0x3F, 0x13, 0x16, 0x1C, 0x14, 0x10, 0x29}}
@@ -399,10 +409,16 @@ class Cpu:
         if 24 in out and self.g[63] % 8 == 0:
             self.g[24] = 0
 
+    def gte_load(self, reg, v):
+        """Write a GTE data register: OTZ and SZ0-SZ3 hold 16 bits, whatever the code loads."""
+        self.g[reg] = v & 0xFFFF if reg in (7, 16, 17, 18, 19) else v
+
     def gte_seen(self):
         """The GTE registers as compared: the ignored ones read as 0."""
         return [0 if i in self.gte_ignore else v for i, v in enumerate(self.g)]
 
+    kept = {}  # {a handwritten callee's address: the caller-saved registers it leaves alone}
+    max_steps = MAX_STEPS
     call_limit = None  # set for a function that never returns: stop at this many external calls
 
     def external(self, target):
@@ -432,7 +448,9 @@ class Cpu:
         v = int.from_bytes(h[:4], "little")
         self.r[2] = (0, v % 16, v)[h[4] % 3]
         self.r[3] = int.from_bytes(h[4:], "little")
-        for i in [1] + list(range(4, 16)) + [24, 25]:
+        for i in CALLER_SAVED:
+            if i in self.kept.get(target, ()):
+                continue
             self.r[i] = 0xC0000000 + len(self.calls) * 0x100 + i
 
     def run(self, pc):
@@ -441,7 +459,7 @@ class Cpu:
         delay = None
         while True:
             steps += 1
-            if steps > MAX_STEPS * (1 if self.lo < 0x80600000 else 4):
+            if steps > self.max_steps * (1 if self.lo < 0x80600000 else 4):
                 self.events.append("step limit")
                 return
             if pc == RA_SENTINEL:
@@ -563,7 +581,7 @@ class Cpu:
                 elif sub == 2:
                     if rt: r[rt] = self.g[32 + rd]
                 elif sub == 4:
-                    self.g[rd] = r[rt]
+                    self.gte_load(rd, r[rt])
                 elif sub == 6:
                     # RT33, L33 and LB3 keep 16 bits (a matrix's padding halfword goes into the upper half)
                     self.g[32 + rd] = sx16(r[rt]) & MASK if rd in (4, 12, 20) else r[rt]
@@ -606,7 +624,7 @@ class Cpu:
                 if addr & 3:
                     raise AddressError(f"unaligned cop2 access at {pc:08X}")
                 if op == 0x32:
-                    self.g[rt] = m.read(addr, 4)
+                    self.gte_load(rt, m.read(addr, 4))
                 else:
                     m.write(addr, self.g[rt], 4)
             else:
@@ -925,6 +943,42 @@ def at_callees(images, lo, hi, starts):
     return sorted(out)
 
 
+def kept_registers(images, starts, target, visiting=()):
+    """The caller-saved registers that neither the function at target nor anything it calls writes, or
+    none when that can't be told (a jump through a register that isn't $ra, or code outside images)."""
+    i = bisect.bisect_right(starts, target)
+    if starts[i - 1:i] != [target] or i == len(starts):
+        return set()
+    kept = set(CALLER_SAVED)
+    for a in range(target, starts[i], 4):
+        data = next((d[a - start:a - start + 4] for start, d in images if start <= a < start + len(d) - 3), None)
+        if data is None:
+            return set()
+        w = struct.unpack("<I", data)[0]
+        op, rs, rt, rd = w >> 26, w >> 21 & 31, w >> 16 & 31, w >> 11 & 31
+        if op == 0:
+            if w & 63 == 9 or (w & 63 == 8 and rs != 31):
+                return set()
+            kept.discard(rd)
+        elif op in (2, 3):
+            callee = 0x80000000 | (w & 0x3FFFFFF) << 2
+            if not target <= callee < starts[i] and callee not in visiting:
+                kept &= kept_registers(images, starts, callee, visiting + (target,))
+        elif 8 <= op <= 15 or 32 <= op <= 38 or (op == 18 and rs in (0, 2)):  # immediates, loads, mfc2 and cfc2
+            kept.discard(rt)
+    return kept
+
+
+def handwritten(src):
+    """The functions of the file that the split marks as handwritten assembly."""
+    out = []
+    for folder, name in re.findall(r'INCLUDE_ASM\("([^"]+)",\s*(\w+)\)', open(os.path.join(ROOT, src)).read()):
+        path = os.path.join(ROOT, folder, name + ".s")
+        if os.path.exists(path) and "/* Handwritten function */" in open(path).read():
+            out.append(name)
+    return out
+
+
 def inline_callers(src, func, oaddr, images, index, starts):
     """The NON_MATCHING functions of the same file whose check runs func as part of them."""
     out = []
@@ -1148,6 +1202,8 @@ def check(src, func, binary, trials, verbose, seed=0, opts=None):
         if k != func:
             names[v] = k
     inline = at_callees(images, oaddr, oaddr + osize, sorted(set(syms.values())))
+    kept = {syms[name]: kept_registers(images, sorted(set(syms.values())), syms[name])
+            for name in handwritten(src) if name in syms}
     for name, a in dglobal.items():
         if any(syms.get(name) == start for start, _ in inline):
             stops.discard(a)
@@ -1171,51 +1227,72 @@ def check(src, func, binary, trials, verbose, seed=0, opts=None):
     if targets:
         todo += [(t, True) for t in range(seed + trials, seed + trials + trials // 2)]
     paths, bad, hits, skipped, first = set(), 0, {}, 0, []
-    for t, seeded in todo:
-        res = []
-        for which in ("orig", "draft"):
-            mem = Mem(t, (dimg if which == "draft" else []) + images, aligned=aligned)
-            if seeded:
-                for (addr, size), values in sorted(targets.items()):
-                    h = hashlib.blake2b(struct.pack("<II", t, addr), digest_size=4).digest()
-                    if h[0] % 4:  # a quarter of them keep their random value
-                        mem.seed_global(addr, size, values[int.from_bytes(h[1:], "little") % len(values)])
-            args = [mem.base_word(0x7FF00000 + 4 * i) for i in range(4)]
-            for i in range(n_args, 4):
-                args[i] = 0xA0000000 + i
-            for i in aligned_args:
-                args[i] &= ~3 & MASK
-            if sites or seeded_args:
-                h = hashlib.blake2b(struct.pack("<II", t, 0xA4C5), digest_size=8).digest()
-                if h[0] % 2:  # about half the trials start from a call site
-                    for i, values in sorted(seeded_args.items()):
-                        args[i] = values[h[1 + i] % len(values)] & MASK
-                    if sites:
-                        consts, copies = sites[h[6] % len(sites)]
-                        for i, v in consts.items():
-                            args[i] = v & MASK
-                        for i, j in copies:
-                            args[i] = args[j]
-            lo, hi = (oaddr, oaddr + osize) if which == "orig" else (dlo, dhi)
-            cpu = Cpu(mem, lo, hi, protos, names, t, args, stops if which == "draft" else (), gp, gte_ignore)
-            if which == "draft":
-                cpu.alias = alias
-            else:
-                cpu.inline = inline
-            if not returns:
-                cpu.call_limit = ENDLESS_CALLS
-            try:
-                cpu.run(oaddr if which == "orig" else dsyms[func])
-            except AddressError:
-                cpu.events.append("address error")
-            except RuntimeError as e:
-                cpu.events.append(str(e))
-            written = {k: v for k, v in mem.w.items() if not in_stack(k)}
-            res.append((cpu, written))
-        (co, wo), (cd, wd) = res
+    def run_one(which, t, seeded, call_limit, again):
+        mem = Mem(t, (dimg if which == "draft" else []) + images, aligned=aligned, all_aligned=again)
+        if seeded:
+            for (addr, size), values in sorted(targets.items()):
+                h = hashlib.blake2b(struct.pack("<II", t, addr), digest_size=4).digest()
+                if h[0] % 4:  # a quarter of them keep their random value
+                    mem.seed_global(addr, size, values[int.from_bytes(h[1:], "little") % len(values)])
+        args = [mem.base_word(0x7FF00000 + 4 * i) for i in range(4)]
+        for i in range(n_args, 4):
+            args[i] = 0xA0000000 + i
+        for i in aligned_args:
+            args[i] &= ~3 & MASK
+        if sites or seeded_args:
+            h = hashlib.blake2b(struct.pack("<II", t, 0xA4C5), digest_size=8).digest()
+            if h[0] % 2:  # about half the trials start from a call site
+                for i, values in sorted(seeded_args.items()):
+                    args[i] = values[h[1 + i] % len(values)] & MASK
+                if sites:
+                    consts, copies = sites[h[6] % len(sites)]
+                    for i, v in consts.items():
+                        args[i] = v & MASK
+                    for i, j in copies:
+                        args[i] = args[j]
+        lo, hi = (oaddr, oaddr + osize) if which == "orig" else (dlo, dhi)
+        cpu = Cpu(mem, lo, hi, protos, names, t, args, stops if which == "draft" else (), gp, gte_ignore)
+        if which == "draft":
+            cpu.alias = alias
+        else:
+            cpu.inline = inline
+            cpu.kept = kept
+        cpu.call_limit = call_limit
+        if again:
+            cpu.max_steps = MAX_STEPS // 8
+        try:
+            cpu.run(oaddr if which == "orig" else dsyms[func])
+        except AddressError:
+            cpu.events.append("address error")
+        except RuntimeError as e:
+            cpu.events.append(str(e))
+        return cpu, {k: v for k, v in mem.w.items() if not in_stack(k)}, args
+
+    def trials_to_run():
+        """The trials, then all of them once more if none ran."""
+        nonlocal skipped
+        for n, (t, seeded) in enumerate(todo):
+            if skipped == n >= MIN_RAN:  # none has run yet, so the rest won't either
+                skipped = len(todo)
+                break
+            yield t, seeded, False
+        if skipped == len(todo):
+            for t, seeded in todo:
+                yield t, seeded, True
+
+    for t, seeded, again in trials_to_run():
+        call_limit = ENDLESS_CALLS if again or not returns else None
+        co, wo, args = run_one("orig", t, seeded, call_limit, again)
+        if again and "step limit" in co.events and co.calls:
+            call_limit = len(co.calls)
+            co, wo, args = run_one("orig", t, seeded, call_limit, again)
         if "address error" in co.events or "step limit" in co.events:
-            skipped += 1  # the original faults on a random pointer or doesn't finish: not a real state
+            if not again:
+                skipped += 1  # the original faults on a random pointer or doesn't finish: not a real state
             continue
+        skipped -= again
+        finished = "call limit" not in co.events
+        cd, wd, _ = run_one("draft", t, seeded, call_limit, again)
         paths.add(tuple(co.path[:4000]))
         for pc in co.seen:
             if oaddr <= pc < oaddr + osize:
@@ -1240,13 +1317,13 @@ def check(src, func, binary, trials, verbose, seed=0, opts=None):
             ks = sorted(k for k in set(wo) | set(wd) if wo.get(k) != wd.get(k))
             diffs.append("%d memory bytes differ, first at %08X: orig %s, C %s" % (
                 len(ks), ks[0], wo.get(ks[0]), wd.get(ks[0])))
-        leftover_reg = co.entry.get(co.r[2]) if not is_void and returns else None
+        leftover_reg = co.entry.get(co.r[2]) if not is_void and finished else None
         if leftover_reg is not None and leftover_reg == acknowledged:
             undefined += 1  # the caller's leftover, as the equiv.txt line acknowledges: not compared
         elif leftover_reg is not None:
             diffs.append("v0: the original returns the caller's $%s, which it never set in this trial%s" % (
                 leftover_reg, "" if acknowledged is None else " (equiv.txt acknowledges $%s)" % acknowledged))
-        elif not is_void and returns and co.r[2] != cd.r[2]:
+        elif not is_void and finished and co.r[2] != cd.r[2]:
             diffs.append("v0: orig %08X, C %08X" % (co.r[2], cd.r[2]))
         if co.gte_seen() != cd.gte_seen():
             diffs.append("the GTE registers end up different")
