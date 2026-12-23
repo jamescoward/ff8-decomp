@@ -437,6 +437,8 @@ the ones the story needs in the summary.
    (`port_effect_hits`), and ends a summon's boost first, since its damage waits for that.
    Three effects (20, 303 and 315) also bring in the battle's next monster at their end, and the port does
    that too. Without it the Fake President (battle 104) never became Gerogero and the battle couldn't end.
+   A stopped effect also puts back the fighters it has moved: Elvoret's entrance (17) lifts him above the screen
+   first, and he was out of sight for his whole battle (29).
    In a limit break it also ends the character's pose, which goes round until the effect takes over: the next
    action waited for it for good. Every kind of limit break now goes on, but for the pictures of its effect.
    A battle on every stage but one, 162 in all, has been won on the host with random buttons and weakened
@@ -478,7 +480,11 @@ the ones the story needs in the summary.
    software renderer's. A readback, which stops the CPU and the GPU for each other on a console and costs
    next to nothing in Azahar, happens in none of them. When reading Azahar's times, know that a call that
    flushes the CPU's cache costs 35 µs there whatever its size (measured with 1 KB to 128 KB), which makes
-   loading and fades look slower than they need be. What is left needs the numbers of item 4.
+   loading and fades look slower than they need be.
+   The console's own numbers are in item 4: it keeps the full rate in everything tried. What is left from them:
+   the single long pictures at loads (up to 347 ms when the world map loads, 60 to 80 ms between rooms), and
+   `intro.ovl`, 73 to 99 ms a picture on the publisher's and Squaresoft's logos. That overlay also draws the staff
+   credits and the black and white pictures between them, which the console hasn't shown yet.
    Seventeen rooms of the other discs were timed too, those with the most models and the largest backgrounds
    among them. They take 4 to 18 ms, with one exception: room 976 on disc 4 takes 34 ms, 21 pictures a second. Its models draw each
    face twice, opaque and then as a glow on top, which makes some 530 draw calls. The renderer can't reorder
@@ -490,13 +496,52 @@ the ones the story needs in the summary.
 4. **A test on a New 3DS** (Ask). Only the owner can do this. Until then, keep
    `port/tools/hwrun.py` and its instructions in `port/README.md` ready, so that it takes a few
    minutes.
+
+   So far: the first test, on 23 December 2026, on a New 2DS XL with Luma3DS and kit 4 (17fd9a2f with #390). It ran
+   NEW GAME through the opening movie to the first dialogue, a field with its doors, the cafeteria, and the world map
+   with a battle and back. The core's work per picture:
+
+   | Scene | Pictures a second | Busy | Of |
+   |---|---|---|---|
+   | Fields | 30 | 4 to 9 ms | 33 ms |
+   | World map | 30 | 13 to 14 ms | 33 ms |
+   | A battle | 15 | 12 to 14 ms | 67 ms |
+   | The opening movie | 15 | 12.5 ms | 67 ms |
+
+   The GPU takes 1 to 4 ms of each. The sound dropped nothing, and the disc image reads at about 5.5 MB a second. One
+   of the four runs crashed when HOME was pressed: PSY-Z's interrupt thread woke up after libctru had given the heap
+   back, with its stack in it. The thread is stopped first now, and the log says when the HOME Menu opens and names
+   each step of closing. HOME, resuming and closing from there still need a try on the console, since Azahar has no
+   HOME Menu here.
 5. **The story, from NEW GAME on.** Play on from where the committed routes of `port/tools/play.py` end,
    through disc 1 in the order of the story, with nothing preset: on the host first, then the same route in
    Azahar. Fix what breaks, compare it with the PS1 game in the emulator, and commit the longer route, so
    that the next session goes on from there.
 
-   So far: the committed route goes from NEW GAME through the first battle and the first save to the world
-   map on the host. The Fire Cavern has been played too, Ifrit included, from the save made there.
+   So far: `newgame.route` goes from NEW GAME through the first save and the first battle, and
+   `firecavern.route` after it through the Fire Cavern: Ifrit is beaten and named, and the route ends with a save
+   on the world map outside the cave (player at 29839 29350). `exam.route` goes on through the Garden, with a save in
+   the dormitory, to the landing at Dollet, and `dollet.route` through the town and up the hill to the save point on
+   the ground floor of the comm tower (field 309). Next is the lift there (`cross 0`), Biggs and Wedge, Elvoret
+   (battle 29), and the way back to the beach. By hand, on the host, the lift, the scenes at the top and those
+   fights have been seen to work, up to a party that was too weak to win.
+
+   What the next route needs to know:
+
+   - To go on without playing the start again, give the save of an earlier run (`--card`, a folder with only that
+     file from its `bu00`) and `load.route` before your own.
+   - A `-` as the last route reads lines by hand, and `where` and `frame` say where the game is. That is the
+     quickest way to find the next steps.
+   - Fights go differently in each run. With attacks alone the party lost to Ifrit once in three tries. With
+     a GF and the GF command for each of them (`fight 900 down`) it won each time so far.
+   - `scene N` presses Cross until the player can move again. Use it rather than guess how long a scene is.
+   - `to ACTOR` and `walk` don't go round people. When someone stands in the way, walk to a place beside them first.
+   - Heal and save at each save point (a Tent, in the menu there). The party of the exam is weak: in one try it
+     died on the hill without that.
+   - Don't look for battles on the beach. The fish there hide in the sand, and those fights cost much HP.
+   - When Azahar and the host differ, suspect the port: the exits that threw the player back (#390) showed in
+     Azahar only.
+
    The systems around the story work on the host too. Triple Triad goes from a challenge in Balamb to the end,
    with each rule and trade rule, won, lost and drawn. So do shops (buying and selling), the junk shop, the SeeD
    test, draw points, items and magic from the menu, junctioning Guardian Forces and magic, refining, the junction

@@ -32,6 +32,11 @@ src/battle/bc_object10.c | D_800F082C = (u8 *)func_8013E000; | D_800F082C = (u8 
 src/stage/stage_142.c | arg1 - (u8 *)func_8013E000 | arg1 - (u8 *)PSX_ADDR(0x8013E000) | 1
 src/stage/stage_137.c | arg0 - (u8 *)func_8013E000 | arg0 - (u8 *)PSX_ADDR(0x8013E000) | 1
 
+# The end of an SPU transfer comes as an interrupt. Where no thread delivers those (a fixture's clock,
+# runtime/host/main.c) it comes at the end of a critical section.
+src/snd_dma.c | #include "snd_dma.h"\n | #include "snd_dma.h"\n#include "psxsdk/libapi.h"\n | 1
+src/snd_dma.c | while (D_80074ED4 == 1) {} | while (D_80074ED4 == 1) {\n        EnterCriticalSection();\n        ExitCriticalSection();\n    } | 1
+
 # Called with no prototype in scope, so the caller takes an 8 or 16 bit result as a whole int. On the
 # PS1 and ARM the function clears the upper bits. On x86 it needn't: ADDPARTY took "not found", 0xFF,
 # for 0xFFFFFFFF, and Quistis never joined at the front gate (docs/port-requests.md R18).

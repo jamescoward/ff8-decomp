@@ -81,6 +81,10 @@
 315 0 first # battle 104, the Fake President on disc 1, and 832. Its end also brings in his second form, with `func_800AB11C`.
 20 0 first # battle 63, NORG on disc 2. Its end also brings in his second form, with `func_800AB11C`.
 303 0 first # battle 363, Sphinxaur. Its end also brings in the second form, with `func_800AB11C`.
+17 0 first # Elvoret's entrance in the Dollet tower on disc 1. Without it the boss can't be seen in the whole fight.
+18 0 first # Elvoret's death in the Dollet tower on disc 1.
+110 0 first # runs just before 17 in the Dollet tower.
+11 0 first # one of Elvoret's attacks in the Dollet tower.
 144 4 first # Blizzard. Fire, Thunder and Cure have all their C.
 15 0 first # drawing magic to stock it: `src/battle/bc_object3.c` gives command 6 this number. Drawing to cast uses the spell's own effect.
 141 0 first # Renzokuken. The target's file gives the effect, by how badly hurt Squall is and a random number: 160, 141, 259, 332 or 333 for nearly every monster. `func_801A2BB0`, `func_801A2F44`, `func_801A3558`, `func_801A3610`, `func_801A36DC`, `func_801A3ED0` and `func_801A4148` are the same in all 16 Renzokuken effects, the single monsters' ones too, so match these first.
@@ -100,3 +104,4 @@
 341 0 # Renzokuken against Jumbo Cactuar, from the monster's file. See 141 for the functions they share.
 342 0 # Renzokuken against monster 124, Ultimecia, from the monster's file. See 141 for the functions they share.
 343 0 # Renzokuken against monster 122 (battle 509), from the monster's file. See 141 for the functions they share.
+69 0 # the PS1 emulator crashes in it, in battles 509 and 511, with a read from 0xFFAEFF04 right after it has read another stage's model from the disc (it calls `func_8013ECA8` and `func_8013ECDC` of the stage). The port leaves the effect out, so it doesn't show there. Find out why before comparing this effect with the emulator.

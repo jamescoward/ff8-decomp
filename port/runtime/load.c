@@ -252,7 +252,10 @@ static uint32_t address_in_code(const uint32_t *pair) {
  * other in the middle of its data. Longer ones move what follows, and the addresses in its code with it. The
  * port's code has disc 1's addresses. So the tables go to memory of their own, where port/config/patches.txt
  * has the code find them, and what follows them goes back to where disc 1 has it. No word of the overlay's
- * data is a pointer. */
+ * data is a pointer.
+ *
+ * The first two tables overlap: fields start at number 72, so the code's address for the index is 72 halfwords
+ * before its first entry, inside the last six entries of the files. */
 static void place_field_tables(void) {
     static uint32_t files[0x8000 / 4], fields[0x1000 / 4], movies[0x400 / 4];
     static const struct {
@@ -274,6 +277,11 @@ static void place_field_tables(void) {
         }
         port_copy(copies[i].to, psx_ram + at[i], at[i + 1] - at[i]);
     }
+    /* The files' last entries reach into what the code calls the index. */
+    if (at[2] - at[0] > sizeof files) {
+        port_fatal("this disc's field overlay has too many files");
+    }
+    port_copy(files, psx_ram + at[0], at[2] - at[0]);
     port_field_files = files;
     port_field_index = fields;
     port_field_movies = movies;
@@ -383,8 +391,44 @@ static uint64_t hits_ours;      /* a bit for each that port_effect_hits did */
 int port_effect_cut; /* the effect ended before its end */
 static int doing_hits;
 
-static void cut_effect(void) {
+/* The battle's seven fighters (BattleEffectSlot in include/battle.h), and how far the effect's own code has moved
+ * each. Elvoret's entrance (effect 17) begins with him high above the screen and then lowers him: one that stops
+ * in between would leave him up there for the whole battle. What the battle moves itself, such as a fighter who
+ * runs back from an attack, isn't counted. */
+#define FIGHTERS 7
+extern unsigned char D_800EF2D0[FIGHTERS][0x9C];
+#define FIGHTER_POS(i) ((int16_t *)(D_800EF2D0[i] + 0x1C))
+static int16_t pos_before[FIGHTERS][3], moved[FIGHTERS][3];
+
+static void enter_effect(void) {
+    int i, c;
+    for (i = 0; i < FIGHTERS; i++) {
+        for (c = 0; c < 3; c++) {
+            pos_before[i][c] = FIGHTER_POS(i)[c];
+        }
+    }
+    in_effect = 1;
+}
+
+static void leave_effect(void) {
+    int i, c;
     in_effect = 0;
+    for (i = 0; i < FIGHTERS; i++) {
+        for (c = 0; c < 3; c++) {
+            moved[i][c] = (int16_t)(moved[i][c] + FIGHTER_POS(i)[c] - pos_before[i][c]);
+        }
+    }
+}
+
+static void cut_effect(void) {
+    int i, c;
+    leave_effect();
+    for (i = 0; i < FIGHTERS; i++) {
+        for (c = 0; c < 3; c++) {
+            FIGHTER_POS(i)[c] = (int16_t)(FIGHTER_POS(i)[c] - moved[i][c]);
+            moved[i][c] = 0;
+        }
+    }
     port_effect_cut = 1;
     *effect_over = 1;
 }
@@ -437,12 +481,13 @@ void *port_effect_start(void *(*entry)(void *), void *effect, unsigned char *ove
     for (o = psx_overlays; o->vram != 0x801A0000; o++) {
     }
     effect_over = over;
+    port_zero(moved, sizeof moved);
+    enter_effect();
     if (psx_ovl_resident[o->slot] == 0) {
         port_log("effect: one the port doesn't have, left out\n");
     } else if (__builtin_setjmp(effect_out) == 0) {
-        in_effect = 1;
         tasks = entry(effect);
-        in_effect = 0;
+        leave_effect();
         return tasks;
     }
     cut_effect();
@@ -450,11 +495,10 @@ void *port_effect_start(void *(*entry)(void *), void *effect, unsigned char *ove
 }
 
 int port_effect_run(int (*run)(void *), void *list) {
+    enter_effect();
     if (__builtin_setjmp(effect_out) == 0) {
-        int tasks;
-        in_effect = 1;
-        tasks = run(list);
-        in_effect = 0;
+        int tasks = run(list);
+        leave_effect();
         return tasks;
     }
     cut_effect();

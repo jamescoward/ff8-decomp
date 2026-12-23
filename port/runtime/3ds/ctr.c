@@ -249,6 +249,21 @@ void ctr_watch_thread(const char *name) {
     }
 }
 
+static aptHookCookie apt_cookie;
+static int log_open;
+
+/* The HOME Menu and sleep, into the log only: the screens are being handed over. APTHOOK_ONEXIT isn't here, since it
+ * comes after the log is closed. */
+static void on_apt(APT_HookType type, void *arg) {
+    const char *text = type == APTHOOK_ONSUSPEND   ? "system: the HOME Menu opens\n"
+                       : type == APTHOOK_ONRESTORE ? "system: back from the HOME Menu\n"
+                       : type == APTHOOK_ONSLEEP   ? "system: the console goes to sleep\n"
+                       : type == APTHOOK_ONWAKEUP  ? "system: the console wakes up\n"
+                                                   : "";
+    (void)arg;
+    ctr_log_write(text, strlen(text));
+}
+
 void ctr_log_init(const char *path) {
     LightLock_Init(&ring_lock);
     LightLock_Init(&file_lock);
@@ -258,7 +273,8 @@ void ctr_log_init(const char *path) {
     if (ctr_is_new3ds()) {
         log_thread = threadCreate(log_main, NULL, 8 * 1024, 0x3F, 2, false);
     }
-    atexit(ctr_log_close);
+    aptHook(&apt_cookie, on_apt, NULL);
+    log_open = 1;
     stderr_prev = devoptab_list[STD_ERR];
     stderr_tee = *stderr_prev;
     stderr_tee.write_r = tee_write;
@@ -268,7 +284,13 @@ void ctr_log_init(const char *path) {
     }
 }
 
+/* The last step of closing that the log can show (audio.c). */
 void ctr_log_close(void) {
+    if (!log_open) { /* the start menu ends the program before there is a log */
+        return;
+    }
+    log_open = 0;
+    aptUnhook(&apt_cookie);
     if (log_thread) {
         log_quit = 1;
         LightEvent_Signal(&ring_filled);

@@ -13,7 +13,8 @@
  *   --frames N             end the program, with status 0, at that vblank
  *   --pad-random SEED      instead of --pad, press buttons at random: mostly walking and Cross, at times
  *                          the others, except Circle, which opens the menu. The same seed presses the same buttons
- *   --no-wait              don't wait for vblanks: the game runs as fast as it can, its sound as always
+ *   --no-wait              don't wait for vblanks: the game runs as fast as it can, its sound as always.
+ *                          A fixture then does the same as with the waiting
  *   --wav FILE             write the sound to FILE from the sound driver's start on (wav.c)
  *   --continue-missing     log a call to a function with no C and return 0 from it
  *   --replay FILE          draw a frame captured in the PS1 emulator instead (replay.c)
@@ -175,6 +176,9 @@ void port_script_vsync(void) {
     }
     if (last_vblank && vblanks >= last_vblank) {
         port_log("frames: stopping at vblank %u\n", vblanks);
+        if (port_scenario.kind != PORT_SCENARIO_NONE) {
+            port_log("scenario: %u frames of the game\n", port_scenario_frames());
+        }
         plat_exit(0);
     }
     script_pad();

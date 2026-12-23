@@ -113,23 +113,55 @@ uint64_t plat_ticks(void) {
     return (uint64_t)now.tv_sec * 1000000000u + (uint64_t)now.tv_nsec;
 }
 
-/* PSY-Z tells VSync(-1) from the clock, so a frame that is late on a busy machine takes a vblank more there
- * than VSync waited for, and two runs of a fixture differ. In a fixture this counts the vblanks VSync waits
- * for instead (the link wraps Psyz_VideoVSync, port/Makefile). A run that doesn't wait keeps the clock, which
- * the sound driver takes its tempo from. */
+/* A fixture has a clock of its own that goes by the vblanks the game waits for, so that two runs do the same
+ * whatever else the machine is doing. The link wraps what PSY-Z takes the time from (port/Makefile):
+ *   Psyz_OsNowUs       the root counters' time, and so the sound driver's tempo and the SPU's
+ *   Psyz_OsThreadStart their thread. Without it PSY-Z fires them at the vblank, on the game's thread
+ *   Psyz_KernelPostIn  a delay, for the end of an SPU transfer. It's due at once, and comes when interrupts are
+ *                      let in next: at the vblank or the end of a critical section
+ *   Psyz_VideoVSync    VSync(-1), the count of vblanks, and the horizontal blanks since the last VSync, which are
+ *                      none since the game's own work takes no time */
+#define VBLANK_US 16683
+static uint32_t fixture_vblanks;
+
+static int fixture_clock(void) {
+    return port_scenario.kind != PORT_SCENARIO_NONE;
+}
+
 int __real_Psyz_VideoVSync(int mode);
 int __wrap_Psyz_VideoVSync(int mode);
 int __wrap_Psyz_VideoVSync(int mode) {
-    static volatile int waited; /* the sound driver's thread reads it too */
     int elapsed;
-    if (mode < 0 && port_scenario.kind != PORT_SCENARIO_NONE && Psyz_VideoGetVsyncMode() != PSYZ_VSYNC_LIMITLESS) {
-        return waited;
+    if (fixture_clock() && mode < 0) {
+        return (int)fixture_vblanks;
     }
     elapsed = __real_Psyz_VideoVSync(mode);
-    if (mode == 0 || mode > 1) {
-        waited += mode > 1 ? mode : 1;
-    }
-    return elapsed;
+    return fixture_clock() ? 0 : elapsed;
+}
+
+uint32_t __real_Psyz_OsNowUs(void);
+uint32_t __wrap_Psyz_OsNowUs(void);
+uint32_t __wrap_Psyz_OsNowUs(void) {
+    return fixture_clock() ? fixture_vblanks * VBLANK_US : __real_Psyz_OsNowUs();
+}
+
+int __real_Psyz_OsThreadStart(void (*fn)(void), const char *name);
+int __wrap_Psyz_OsThreadStart(void (*fn)(void), const char *name);
+int __wrap_Psyz_OsThreadStart(void (*fn)(void), const char *name) {
+    return fixture_clock() ? -1 : __real_Psyz_OsThreadStart(fn, name);
+}
+
+void __real_Psyz_KernelPostIn(void (*fn)(void), uint32_t delay_us);
+void __wrap_Psyz_KernelPostIn(void (*fn)(void), uint32_t delay_us);
+void __wrap_Psyz_KernelPostIn(void (*fn)(void), uint32_t delay_us) {
+    __real_Psyz_KernelPostIn(fn, fixture_clock() ? 0 : delay_us);
+}
+
+void __real_Psyz_KernelVBlank(void);
+void __wrap_Psyz_KernelVBlank(void);
+void __wrap_Psyz_KernelVBlank(void) {
+    fixture_vblanks++;
+    __real_Psyz_KernelVBlank();
 }
 
 void plat_exit(int code) {
