@@ -13,6 +13,7 @@
 #include "effect/gte_func_801A00DC.h"
 #include "effect/gte_func_801A0370.h"
 #include "effect/gte_func_801A0774.h"
+#include "effect/gte_func_801A187C.h"
 #include "effect/gte_func_801A2144.h"
 
 #undef gte_mvmva_core
@@ -225,6 +226,7 @@ void port_gte_func_801A00DC(u32);
 void port_gte_func_801A0370_ld(u32, u32);
 u32 port_gte_func_801A0370_st(u32); /* the next SVECTOR */
 void port_gte_func_801A0774(u32);
+void port_gte_func_801A187C(u32);
 void port_gte_func_801A2144_ld(u32);
 void port_gte_func_801A2144_st(u32);
 #undef gte_func_801A00DC
@@ -235,6 +237,8 @@ void port_gte_func_801A2144_st(u32);
 #define gte_func_801A0370_st(r0) ((r0) = (SVECTOR *)port_gte_func_801A0370_st((u32)(r0)))
 #undef gte_func_801A0774
 #define gte_func_801A0774(r0) port_gte_func_801A0774((u32)(r0))
+#undef gte_func_801A187C
+#define gte_func_801A187C(r0) port_gte_func_801A187C((u32)(r0))
 #undef gte_func_801A2144_ld
 #define gte_func_801A2144_ld(r0) port_gte_func_801A2144_ld((u32)(r0))
 #undef gte_func_801A2144_st

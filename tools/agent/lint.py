@@ -101,6 +101,14 @@ ALLOWED_ASM = {
     : "r"(r0) \
     : "$12", "$13", "$14")
 ''',),
+    "include/effect/gte_func_801A187C.h": (r'''#define gte_func_801A187C(r0) __asm__ volatile ( \
+    "lh     $12, 0( %0 );" \
+    "nop;" \
+    "mtc2   $12, $8" \
+    : \
+    : "r"(r0) \
+    : "$12")
+''',),
     "include/effect/gte_func_801A2144.h": (r'''#define gte_func_801A2144_ld(r0) __asm__ volatile ( \
     "lhu    $12, 0( %0 );" \
     "lhu    $13, 2( %0 );" \

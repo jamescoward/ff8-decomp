@@ -126,6 +126,11 @@ u32 port_gte_func_801A0370_st(u32 out) {
     return out + 8;
 }
 
+/* IR0 from a halfword. */
+void port_gte_func_801A187C(u32 v) {
+    D_W(8, (u32)(int32_t)SH(v, 0));
+}
+
 /* V0 from three halfwords, which may not be word aligned. */
 void port_gte_func_801A2144_ld(u32 v) {
     D_W(0, (u32)H(v, 0) | (u32)H(v, 2) << 16);
