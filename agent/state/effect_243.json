@@ -1941,6 +1941,24 @@
   "status": "matched",
   "updated": "2026-12-23"
  },
+ "asm/ovl/effect_243/nonmatchings/effect_243/func_801AA4E0": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-23",
+    "status": "matched"
+   }
+  ],
+  "model": "opus",
+  "notes": [
+   "For each of six components whose bit is set in the top bits of D_801CCF60->unk4A, it computes a halfword and stores it in the unk18 array inside D_801CCF78->unk68. The value is a target minus the current unk68 word times a script count n (and, on one path, minus the unk50 word), divided by n * (n + 1) and shifted down. The target comes from the script itself when bit 0x200 is set, otherwise from the unk50 words of the entry func_801A11DC returns. It moves the script pointer D_801CCF7C past what it read, then calls func_801AA698, which sets flags according to which of the six halfwords are nonzero."
+  ],
+  "status": "matched",
+  "updated": "2026-12-23"
+ },
  "asm/ovl/effect_243/nonmatchings/effect_243/func_801AA698": {
   "attempts": 1,
   "best_diff": 0,
