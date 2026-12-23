@@ -203,6 +203,26 @@ void Psyz_SpuPullSamples(short *out, int frames) {
     port_zero(out, (size_t)frames * 2 * sizeof *out);
 }
 
+/* --- the SPU interrupt ----------------------------------------------------------------------------- */
+
+/* PSY-Z's: run fn on its interrupt thread, and libspu's interrupt callback (SpuSetIRQCallback) */
+void Psyz_KernelPost(void (*fn)(void));
+extern void (*volatile _spu_IRQCallback)();
+
+static void on_spu_irq(void) {
+    void (*callback)() = _spu_IRQCallback;
+    if (callback) {
+        callback();
+    }
+}
+
+/* From the middle of psx_spu_advance, on the 3DS on the audio thread: the game's callback writes the
+ * registers itself, so it runs once this is over. The game refills half of a sound stream's ring in it,
+ * and has the other half's time for that. */
+void port_spu_irq(void) {
+    Psyz_KernelPost(on_spu_irq);
+}
+
 /* --- the driver's timer --------------------------------------------------------------------------- */
 
 static long on_driver_tick(void) {
