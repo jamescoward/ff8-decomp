@@ -29,6 +29,15 @@ typedef struct {
     /** 0x0C */ u32 unkC;
 } func_8013E0BC_part;
 
+/** An EffectAttachment without its unk00C, which has to be a field of its own in func_8013E0BC_entry for the match. */
+typedef struct {
+    /** 0x00 */ u8 unk0;
+    /** 0x01 */ u8 unk1;
+    /** 0x02 */ u8 pad2[2];
+    /** 0x04 */ struct EffectMesh *unk4;
+    /** 0x08 */ struct EffectMesh *unk8;
+} func_8013E0BC_attachment;
+
 /** How this file sees an entry of D_800EF738 (BattleTint): the drawn model of a stage's part. */
 typedef struct {
     /** 0x00 */ u32 unk0 : 8;
@@ -38,11 +47,13 @@ typedef struct {
     /** 0x01 */ u32 unk1_3 : 5;
     /** 0x02 */ u32 level : 16;
     /** 0x04 */ struct EffectMesh mesh;
-    /** 0x14 */ struct EffectAttachment unk14;
+    /** 0x14 */ func_8013E0BC_attachment unk14;
+    /** 0x20 */ struct EffectAttachment_unk00C unk20;
     /** 0x28 */ CVECTOR tint;
 } func_8013E0BC_entry;
 
 #define FUNC_8013E0BC_ENTRIES ((func_8013E0BC_entry *)D_800EF738)
+#define FUNC_8013E0BC_ATTACHMENT(i) ((struct EffectAttachment *)&FUNC_8013E0BC_ENTRIES[i].unk14)
 
 typedef struct {
     /** 0x00 */ SVECTOR rot;
@@ -60,10 +71,10 @@ typedef struct {
     /** 0x0C */ s16 unkC;
 } func_8013E540_arg0;
 
-void func_8013E0BC(func_8013E0BC_arg0 *arg0);
+static void func_8013E0BC(func_8013E0BC_arg0 *arg0);
 static void func_8013E270(u8 *arg0);
 static void func_8013E2BC(func_8013E0BC_arg0 *arg0);
-void func_8013E2E0(void);
+static void func_8013E2E0(void);
 static s32 func_8013E540(func_8013E540_arg0 *arg0);
 
 extern CVECTOR D_8013E58C;
@@ -97,8 +108,7 @@ void *func_8013E000(s32 arg0) {
     // Any other value returns whatever $v0 holds; the caller that passes 3 ignores it.
 }
 
-#ifdef NON_MATCHING
-void func_8013E0BC(func_8013E0BC_arg0 *arg0) {
+static void func_8013E0BC(func_8013E0BC_arg0 *arg0) {
     func_8013E0BC_part *part;
     s32 i;
 
@@ -112,7 +122,7 @@ void func_8013E0BC(func_8013E0BC_arg0 *arg0) {
             FUNC_8013E0BC_ENTRIES[i].unk1_0 = 1;
             FUNC_8013E0BC_ENTRIES[i].unk1_1 = 1;
             FUNC_8013E0BC_ENTRIES[i].unk1_2 = 1;
-            func_800BCF6C(&FUNC_8013E0BC_ENTRIES[i].unk14, &FUNC_8013E0BC_ENTRIES[i].unk14.unk00C, 0);
+            func_800BCF6C(FUNC_8013E0BC_ATTACHMENT(i), &FUNC_8013E0BC_ENTRIES[i].unk20, 0);
         } else {
             FUNC_8013E0BC_ENTRIES[i].unk1_0 = 0;
             FUNC_8013E0BC_ENTRIES[i].unk1_1 = 0;
@@ -129,9 +139,6 @@ void func_8013E0BC(func_8013E0BC_arg0 *arg0) {
     D_800E3E80.cd = 50;
     func_800B91B4((s32)((u8 *)arg0 + arg0->tim));
 }
-#else
-INCLUDE_ASM("asm/ovl/stage_006/nonmatchings/stage_006", func_8013E0BC);
-#endif
 
 static void func_8013E270(u8 *arg0) {
     D_800F0290[0] = D_800ED148.unkCDE[func_80023D04() & 1];
@@ -142,8 +149,7 @@ static void func_8013E2BC(func_8013E0BC_arg0 *arg0) {
     func_800BB084((u8 *)arg0 + arg0->tim);
 }
 
-#ifdef NON_MATCHING
-void func_8013E2E0(void) {
+static void func_8013E2E0(void) {
     func_8013E2E0_work *work;
     s32 i;
 
@@ -157,12 +163,12 @@ void func_8013E2E0(void) {
     work->unk28.unk10 = D_800FA4FC;
     for (i = 0; i < STAGE_PART_COUNT; i++) {
         if (!(D_800EF734 & D_800EF734_FLAG_4)) {
-            if (func_800BCA3C(&FUNC_8013E0BC_ENTRIES[i].unk14, &FUNC_8013E0BC_ENTRIES[i].unk14.unk00C) != 0) {
-                func_800BCF6C(&FUNC_8013E0BC_ENTRIES[i].unk14, &FUNC_8013E0BC_ENTRIES[i].unk14.unk00C, 0);
+            if (func_800BCA3C(FUNC_8013E0BC_ATTACHMENT(i), &FUNC_8013E0BC_ENTRIES[i].unk20) != 0) {
+                func_800BCF6C(FUNC_8013E0BC_ATTACHMENT(i), &FUNC_8013E0BC_ENTRIES[i].unk20, 0);
             }
         }
         if (i != FUNC_8013E2E0_ROTATING_PART) {
-            func_800BD1B4(&FUNC_8013E0BC_ENTRIES[i].unk14, &D_800F02C8);
+            func_800BD1B4(FUNC_8013E0BC_ATTACHMENT(i), &D_800F02C8);
         } else {
             work->rot.vx = work->rot.vz = 0;
             work->rot.vy = D_8013E5B4 >> 3;
@@ -171,23 +177,23 @@ void func_8013E2E0(void) {
             work->mtx.t[0] = D_800F02C8.t[0];
             work->mtx.t[1] = D_800F02C8.t[1];
             work->mtx.t[2] = D_800F02C8.t[2];
-            func_800BD1B4(&FUNC_8013E0BC_ENTRIES[FUNC_8013E2E0_ROTATING_PART].unk14, &work->mtx);
+            func_800BD1B4(FUNC_8013E0BC_ATTACHMENT(i), &work->mtx);
             if (!(D_800EF734 & D_800EF734_FLAG_1)) {
                 D_8013E5B4 += D_800EF7F0;
             }
         }
-        if (FUNC_8013E0BC_ENTRIES[i].unk1_0 && FUNC_8013E0BC_ENTRIES[i].unk1_1) {
-            work->unk28.unk1C.cv = FUNC_8013E0BC_ENTRIES[i].tint;
-            work->unk28.unk24 = FUNC_8013E0BC_ENTRIES[i].level;
-            D_800FA5F0 = func_800BB1B4(&FUNC_8013E0BC_ENTRIES[i].mesh, &work->unk28, &D_800FA5E8->unk0000[D_8013E594[i].unk0],
-                                       D_8013E594[i].unk4, D_800FA5F0);
+        // Two ifs, because the compiler merges the bits into one test when they are joined with &&.
+        if (FUNC_8013E0BC_ENTRIES[i].unk1_0) {
+            if (FUNC_8013E0BC_ENTRIES[i].unk1_1) {
+                work->unk28.unk1C.cv = FUNC_8013E0BC_ENTRIES[i].tint;
+                work->unk28.unk24 = FUNC_8013E0BC_ENTRIES[i].level;
+                D_800FA5F0 = func_800BB1B4(&FUNC_8013E0BC_ENTRIES[i].mesh, &work->unk28,
+                                           &D_800FA5E8->unk0000[D_8013E594[i].unk0], D_8013E594[i].unk4, D_800FA5F0);
+            }
         }
     }
     func_800B36B8(sizeof(func_8013E2E0_work));
 }
-#else
-INCLUDE_ASM("asm/ovl/stage_006/nonmatchings/stage_006", func_8013E2E0);
-#endif
 
 static s32 func_8013E540(func_8013E540_arg0 *arg0) {
     switch (arg0->unkC) {
