@@ -12,9 +12,27 @@ INCLUDE_ASM("asm/ovl/effect_081/nonmatchings/effect_081", func_801A02F0);
 
 INCLUDE_ASM("asm/ovl/effect_081/nonmatchings/effect_081", func_801A0310);
 
-INCLUDE_ASM("asm/ovl/effect_081/nonmatchings/effect_081", func_801A0330);
+void func_801A0330(void) {
+    // The match needs a pointer walk here: neither D_800EF738[i] nor tint[i] compiles to the same code.
+    BattleTint *tint = D_800EF738;
+    s32 i;
 
-INCLUDE_ASM("asm/ovl/effect_081/nonmatchings/effect_081", func_801A0364);
+    for (i = 0; i < 4; i++) {
+        tint->unk001_1 = 0;
+        tint++;
+    }
+}
+
+void func_801A0364(void) {
+    // The match needs a pointer walk here: neither D_800EF738[i] nor tint[i] compiles to the same code.
+    BattleTint *tint = D_800EF738;
+    s32 i;
+
+    for (i = 0; i < 4; i++) {
+        tint->unk001_1 = tint->unk001_2;
+        tint++;
+    }
+}
 
 INCLUDE_ASM("asm/ovl/effect_081/nonmatchings/effect_081", func_801A03A4);
 
