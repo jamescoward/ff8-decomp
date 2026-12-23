@@ -5,6 +5,7 @@
 #include "common.h"
 #include "effect.h"
 #include "psxsdk/libc.h"
+#include "psxsdk/libgpu.h"
 #include "battle/bc_object9.h"
 #include "battle/bc_object11.h"
 #include "battle/bc_object13.h"
@@ -17,6 +18,10 @@
 #define D_801DDDBC_ROWS 8
 #define D_801DDDBC_COLUMNS 9
 #define D_801DDEEC_COUNT 522
+#define D_801DF76C_COUNT 17
+#define D_801DF8CC_ROWS 16
+#define D_801DF8CC_COLUMNS 16
+#define D_801DF8CC_BUFFERS 2
 
 typedef struct {
     /** 0x00 */ u8 pad0[0xC];
@@ -73,6 +78,12 @@ typedef struct D_801DDEEC_Struct {
     /** 0x08 */ s32 unk8;
 } D_801DDEEC_Struct;
 
+typedef struct {
+    /** 0x00 */ SVECTOR unk0;
+    /** 0x08 */ SVECTOR unk8;
+    /** 0x10 */ s32 unk10;
+} D_801DF76C_Struct;
+
 // The lists in D_801DDDBC end with the value 1 instead of NULL.
 #define D_801DDEEC_UNK0_1 ((D_801DDEEC_Struct *)1)
 
@@ -96,10 +107,14 @@ extern D_801DCD2C_Struct D_801DCD2C[D_801DCD2C_COUNT];
 extern D_801DDEEC_Struct *D_801DDDBC[D_801DDDBC_ROWS][D_801DDDBC_COLUMNS];
 extern s32 D_801DDEDC;
 extern D_801DDEEC_Struct D_801DDEEC[D_801DDEEC_COUNT];
+extern D_801DF76C_Struct D_801DF76C[D_801DF76C_COUNT];
+extern POLY_FT4 D_801DF8CC[D_801DF8CC_ROWS][D_801DF8CC_COLUMNS][D_801DF8CC_BUFFERS];
+extern SVECTOR D_801E48CC;
+extern SVECTOR D_801E48D4;
 
 void func_801A122C(func_801A140C_arg0 *arg0, s32 *arg1);
 static void func_801A140C(func_801A140C_arg0 *arg0);
-void func_801A2520(void);
+static void func_801A2520(void);
 s32 func_801A3060(func_801A4EA4_arg0 *arg0);
 void func_801A3370(SVECTOR *arg0);
 s32 func_801A382C(func_801A4EA4_arg0 *arg0);
@@ -178,7 +193,104 @@ INCLUDE_ASM("asm/ovl/effect_146/nonmatchings/effect_146", func_801A2144);
 
 INCLUDE_ASM("asm/ovl/effect_146/nonmatchings/effect_146", func_801A2468);
 
-INCLUDE_ASM("asm/ovl/effect_146/nonmatchings/effect_146", func_801A2520);
+static void func_801A2520(void) {
+    POLY_FT4 *prim;
+    s32 i;
+    s32 j;
+    s32 k;
+    s32 rows;
+    s32 offset;
+    u8 left;
+    u8 right;
+    s32 top;
+    s32 bottom;
+
+    rows = D_801DF8CC_ROWS / 2;
+    for (i = 0; i < rows; i++) {
+        offset = 255 / rows * i;
+        bottom = 255 / rows + offset;
+        top = 255 - offset;
+        if (i == rows - 1) {
+            bottom = 255;
+        }
+        bottom = 255 - bottom;
+        left = 63;
+        right = 0;
+        for (j = 0; j < D_801DF8CC_COLUMNS; j++) {
+            left ^= 63;
+            right ^= 63;
+            for (k = 0; k < D_801DF8CC_BUFFERS; k++) {
+                prim = &D_801DF8CC[i][j][k];
+                prim->tag = EFFECT_PRIM_TAG(POLY_FT4);
+                *(u32 *)&prim->r0 = EFFECT_PRIM_CODE(0x2E) | 0x808080;
+                prim->u0 = prim->u2 = left;
+                prim->u1 = prim->u3 = right;
+                prim->v0 = prim->v1 = bottom;
+                prim->v2 = prim->v3 = top;
+                prim->clut = getClut(320, 254);
+                prim->tpage = getTPage(1, 1, 448, 256);
+            }
+            j++;
+            for (k = 0; k < D_801DF8CC_BUFFERS; k++) {
+                prim = &D_801DF8CC[i][j][k];
+                prim->tag = EFFECT_PRIM_TAG(POLY_FT4);
+                *(u32 *)&prim->r0 = EFFECT_PRIM_CODE(0x2E) | 0x808080;
+                prim->u0 = prim->u2 = left + 64;
+                prim->u1 = prim->u3 = right + 64;
+                prim->v0 = prim->v1 = bottom;
+                prim->v2 = prim->v3 = top;
+                prim->clut = getClut(320, 254);
+                prim->tpage = getTPage(1, 1, 448, 256);
+            }
+        }
+    }
+    for (i = 0; i < rows; i++) {
+        offset = 255 / rows * i;
+        bottom = 255 / rows + offset;
+        top = 255 - offset;
+        if (i == rows - 1) {
+            bottom = 255;
+        }
+        bottom = 255 - bottom;
+        left = 63;
+        right = 0;
+        for (j = 0; j < D_801DF8CC_COLUMNS; j++) {
+            left ^= 63;
+            right ^= 63;
+            for (k = 0; k < D_801DF8CC_BUFFERS; k++) {
+                prim = &D_801DF8CC[i + rows][j][k];
+                prim->tag = EFFECT_PRIM_TAG(POLY_FT4);
+                *(u32 *)&prim->r0 = EFFECT_PRIM_CODE(0x2E) | 0x808080;
+                prim->u0 = prim->u2 = left;
+                prim->u1 = prim->u3 = right;
+                prim->v0 = prim->v1 = bottom;
+                prim->v2 = prim->v3 = top;
+                prim->clut = getClut(320, 255);
+                prim->tpage = getTPage(1, 1, 384, 256);
+            }
+            j++;
+            for (k = 0; k < D_801DF8CC_BUFFERS; k++) {
+                prim = &D_801DF8CC[i + rows][j][k];
+                prim->tag = EFFECT_PRIM_TAG(POLY_FT4);
+                *(u32 *)&prim->r0 = EFFECT_PRIM_CODE(0x2E) | 0x808080;
+                prim->u0 = prim->u2 = left + 64;
+                prim->u1 = prim->u3 = right + 64;
+                prim->v0 = prim->v1 = bottom;
+                prim->v2 = prim->v3 = top;
+                prim->clut = getClut(320, 255);
+                prim->tpage = getTPage(1, 1, 384, 256);
+            }
+        }
+    }
+    for (i = 0; i < D_801DF76C_COUNT; i++) {
+        D_801DF76C[i].unk0.vx = 0;
+        D_801DF76C[i].unk0.vy = i * 5;
+        D_801DF76C[i].unk0.vz = 0;
+        D_801DF76C[i].unk10 = 1500;
+    }
+    D_801E48CC.vx = D_801E48CC.vy = D_801E48CC.vz = 0;
+    D_801E48D4.vx = D_801E48D4.vy = D_801E48D4.vz = 0;
+}
 
 INCLUDE_ASM("asm/ovl/effect_146/nonmatchings/effect_146", func_801A2890);
 
