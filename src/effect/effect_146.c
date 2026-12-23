@@ -8,6 +8,7 @@
 #include "battle/bc_object9.h"
 #include "battle/bc_object11.h"
 #include "battle/bc_object13.h"
+#include "battle/bc_object14.h"
 #include "effect/effect_146.h"
 
 #define D_801CBECC_COUNT 2
@@ -82,7 +83,7 @@ void func_801A4258(SVECTOR *arg0, SVECTOR *arg1);
 s32 func_801A4314(func_801A4EA4_arg0 *arg0);
 s32 func_801A4548(func_801A4EA4_arg0 *arg0);
 s32 func_801A4CB4(func_801A5440_arg0 *arg0);
-void func_801A4D10(SubEntry *arg0, s32 arg1, SVECTOR *arg2);
+static void func_801A4D10(SubEntry *arg0, s32 arg1, SVECTOR *arg2);
 static s32 func_801A4EA4(func_801A4EA4_arg0 *arg0);
 static s32 func_801A5440(func_801A5440_arg0 *arg0);
 
@@ -155,7 +156,23 @@ INCLUDE_ASM("asm/ovl/effect_146/nonmatchings/effect_146", func_801A4548);
 
 INCLUDE_ASM("asm/ovl/effect_146/nonmatchings/effect_146", func_801A4CB4);
 
-INCLUDE_ASM("asm/ovl/effect_146/nonmatchings/effect_146", func_801A4D10);
+static void func_801A4D10(SubEntry *arg0, s32 arg1, SVECTOR *arg2) {
+    SVECTOR sum;
+    SVECTOR pos;
+    s32 i;
+
+    sum.vx = sum.vy = sum.vz = 0;
+    for (i = 0; i < arg1; i++) {
+        func_800C6DEC(&D_800EF2D0[arg0[i].half[0].unk0], &pos);
+        sum.vx += pos.vx;
+        sum.vy += pos.vy;
+        sum.vz += pos.vz;
+    }
+    sum.vx /= arg1;
+    sum.vy /= arg1;
+    sum.vz /= arg1;
+    *arg2 = sum;
+}
 
 static s32 func_801A4EA4(func_801A4EA4_arg0 *arg0) {
     SVECTOR pos;
