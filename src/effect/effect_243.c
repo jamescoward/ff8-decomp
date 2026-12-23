@@ -62,6 +62,8 @@ void func_801A0FB4(s32 arg0);
 void func_801A114C(s32 arg0);
 D_801CCF78_Struct *func_801A11DC(s32 arg0);
 D_801CD108_Struct *func_801A1324(void);
+D_801CD108_Struct *func_801A13B4(s32 arg0);
+MATRIX *func_801A1440(SVECTOR *arg0, s32 arg1);
 s32 func_801A1674(s32 arg0);
 s32 func_801A16CC(s32 arg0);
 static s32 *func_801A16FC(s32 arg0);
@@ -976,7 +978,7 @@ void func_801A43B0(void) {
     D_801CCF5C->unk44 = NULL;
     D_801CCF5C->unk40 = 0;
     func_801A2CE8();
-    dest = D_801CCF5C->unk20;
+    dest = D_801CCF5C->unk20.half;
     dest[0] = D_801CCF78->unk94.vx;
     dest[1] = D_801CCF78->unk94.vy;
     dest[2] = D_801CCF78->unk94.vz;
@@ -1170,7 +1172,23 @@ void func_801A5338(void) {
 
 INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A5340);
 
-INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A53FC);
+void func_801A53FC(void) {
+    D_801CCF5C_Struct *unk5C = D_801CCF5C;
+    D_801CD108_Struct *entry = func_801A13B4(D_801CCF78->unk9C);
+    D_801CCF5C_Struct_Unk20 *unk20 = &unk5C->unk20;
+    MATRIX *matrix;
+
+    unk20->parts.unk10.vx = D_801CCF78->unk8C.vx << 4;
+    unk20->parts.unk10.vy = D_801CCF78->unk8C.vx << 4;
+    unk20->parts.unk10.vz = ONE;
+    unk20->parts.unk0.vx = 0;
+    unk20->parts.unk0.vy = D_801CCF78->unk8C.vy;
+    unk20->parts.unk0.vz = D_801CCF78->unk8C.vz;
+    matrix = func_801A1440(&unk20->parts.unk0, 1);
+    MulMatrix2(&entry->mtx, matrix);
+    ScaleMatrix(matrix, &unk20->parts.unk10);
+    SetRotMatrix(matrix);
+}
 
 INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A54B0);
 
@@ -1215,9 +1233,9 @@ void func_801A61C8(void) {
     D_801CCF5C_Struct_Unk44 *unk44;
 
     unk44 = D_801CCF5C->unk44;
-    D_801CCF5C->unkA0.vx = (unk44->unk14 >> 8) - D_801CCF5C->unk38;
+    D_801CCF5C->unkA0.vx = (unk44->unk14 >> 8) - D_801CCF5C->unk20.words.unk18;
     D_801CCF5C->unkA0.vy = unk44->unk18 >> 8;
-    D_801CCF5C->unkA0.vz = (unk44->unk1C >> 8) - D_801CCF5C->unk3C;
+    D_801CCF5C->unkA0.vz = (unk44->unk1C >> 8) - D_801CCF5C->unk20.words.unk1C;
 }
 
 INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A6218);
@@ -1230,7 +1248,7 @@ void func_801A6490(void) {
     unk44 = D_801CCF5C->unk44;
     unk44->unk0 = 0;
     D_801CCF7C = NULL;
-    D_801CCF60->unk3E = D_801CCF5C->unk20[2];
+    D_801CCF60->unk3E = D_801CCF5C->unk20.half[2];
     unk44->unk30 = NULL;
     unk44->unk8 = NULL;
 }
@@ -1266,9 +1284,9 @@ void func_801A67F0(void) {
     unk44->unk42[1] = 0;
     unk44->unk42[2] = 0;
     D_801AE468[unk44->unk37]();
-    unk44->unk42[0] = D_801CCF5C->unkA0.vx + D_801CCF5C->unk38;
+    unk44->unk42[0] = D_801CCF5C->unkA0.vx + D_801CCF5C->unk20.words.unk18;
     unk44->unk42[1] = D_801CCF5C->unkA0.vy;
-    unk44->unk42[2] = D_801CCF5C->unkA0.vz + D_801CCF5C->unk3C;
+    unk44->unk42[2] = D_801CCF5C->unkA0.vz + D_801CCF5C->unk20.words.unk1C;
     D_801CCF7C++;
 }
 
