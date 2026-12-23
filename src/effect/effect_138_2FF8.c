@@ -4,6 +4,7 @@
  */
 #include "common.h"
 #include "battle.h"
+#include "battle/bc_object10.h"
 #include "effect/effect_138_20E0.h"
 #include "effect/lib/pose.h"
 #include "psxsdk/libgpu.h"
@@ -797,6 +798,7 @@ s32 func_801A46D0(func_801A46D0_arg0 *arg0) {
     func_801A3380_arg0 *drop;
     func_801A4240_arg0 *trail;
     func_801A32DC_arg0 *splash;
+    s32 angle;
     s32 time;
     s32 i;
 
@@ -812,7 +814,8 @@ s32 func_801A46D0(func_801A46D0_arg0 *arg0) {
                     drop->unkE = (rand() & 0x1FF) - 0x100;
                     drop->unk10 = pos;
                     drop->unk10.pad = (rand() & 0x3FF) + 0x400;
-                    func_801A3130((rand() & 0x3FF) - 0x200, rand(), &drop->unk18);
+                    angle = (rand() & 0x3FF) - 0x200;
+                    func_801A3130(angle, rand(), &drop->unk18);
                     drop->unk18.vz = -drop->unk18.vz;
                     ApplyMatrixSV(&req.unk0, &drop->unk18, &drop->unk18);
                     gte_lddp((rand() & 0x7F) + 0x80);

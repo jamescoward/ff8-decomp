@@ -789,7 +789,8 @@ s32 func_801A45AC(func_801A45AC_arg0 *arg0) {
             drop->unkE = (rand() & 0x1FF) - 0x100;
             drop->unk10 = mouth;
             drop->unk10.pad = (rand() & 0x7FF) + 0x800;
-            func_801A325C((rand() & 0x3FF) - 0x200, rand(), &drop->unk18);
+            angle = (rand() & 0x3FF) - 0x200;
+            func_801A325C(angle, rand(), &drop->unk18);
             drop->unk18.vz = -drop->unk18.vz;
             ApplyMatrixSV(&req.unk0, &drop->unk18, &drop->unk18);
             gte_lddp((rand() & 0x7F) + 0x80);
