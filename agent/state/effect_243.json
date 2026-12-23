@@ -485,6 +485,16 @@
   "status": "matched",
   "updated": "2026-12-23"
  },
+ "asm/ovl/effect_243/nonmatchings/effect_243/func_801A1DC4": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Splits the packed word at 0xF0 of the D_801CCF5C struct into its three low bytes and multiplies each by the value at 0xF4 divided by 256, limiting each result to 0-255. It then packs them back together with the word's original top byte and stores the result at 0xFC. I found no jal or .word reference to it in effect_243's asm, and no use in its C file, so it stays non-static without a prototype, like func_801A218C."
+  ],
+  "status": "matched",
+  "updated": "2026-12-23"
+ },
  "asm/ovl/effect_243/nonmatchings/effect_243/func_801A2040": {
   "attempts": 1,
   "best_diff": 36,
