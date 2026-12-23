@@ -2232,6 +2232,16 @@
   "status": "matched",
   "updated": "2026-12-22"
  },
+ "asm/ovl/effect_243/nonmatchings/effect_243/func_801AB698": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Reads a script entry at D_801CCF7C, calls func_801A1AA8 with the low byte of its first operand, and sets up source and destination halfword pointers in D_801CCF5C->unkF0; the destination is in D_801CDEC8, in the 512-byte block picked by that operand's high byte, and both pointers are moved on by the low byte of the second operand. It then calls func_801A1C64 with the three unk8C values of either D_801CCF78 or the entry func_801A11DC returns, with a count of 256 or one read from the script, depending on the top four bits of D_801CCF60->unk4A, and moves the script on by 3, 4 or 5 halfwords."
+  ],
+  "status": "matched",
+  "updated": "2026-12-23"
+ },
  "asm/ovl/effect_243/nonmatchings/effect_243/func_801AB820": {
   "attempts": 1,
   "best_diff": 0,
