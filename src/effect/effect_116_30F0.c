@@ -33,6 +33,14 @@ typedef struct {
 } func_80194884_arg2; /* 0x14 */
 
 typedef struct {
+    /** 0x00 */ u8 pad0[0x4];
+    /** 0x04 */ s16 *unk4;
+    /** 0x08 */ MATRIX *unk8;
+    /** 0x0C */ s16 unkC;
+    /** 0x0E */ s16 unkE;
+} func_80194A88_arg0; /* 0x10 */
+
+typedef struct {
     /** 0x00 */ func_800B2A84_Node node;
     /** 0x0C */ SVECTOR unkC;
 } func_80195104_arg0; /* 0x14 */
@@ -51,6 +59,8 @@ static void func_80194884(BattleEffectSlot *arg0, EffectMesh *arg1, func_8019488
 static void func_80194900(BattleEffectSlot *arg0, s16 arg1);
 
 static void func_80194930(BattleEffectSlot *arg0);
+
+static void func_80194A88(func_80194A88_arg0 *arg0, struct EffectAttachment *arg1);
 
 static void func_80194D10(s32 arg0, s32 arg1, MATRIX *arg2);
 
@@ -200,7 +210,30 @@ static void func_80194930(BattleEffectSlot *arg0) {
 
 INCLUDE_ASM("asm/ovl/effect_116/nonmatchings/effect_116_30F0", func_80194990);
 
-INCLUDE_ASM("asm/ovl/effect_116/nonmatchings/effect_116_30F0", func_80194A88);
+static void func_80194A88(func_80194A88_arg0 *arg0, struct EffectAttachment *arg1) {
+    EffectMesh *mesh = arg1->mesh;
+    EffectJoint *joints = mesh->skeleton->joints;
+    u32 *offset = mesh->parts;
+    s32 groupCount;
+    s32 vertexCount;
+
+    // the match needs offset moved in its own statement, indexing mesh->parts gives other loads
+    offset += arg0->unkC + 1;
+    arg0->unk4 = (s16 *)((u8 *)mesh->parts + *offset);
+    groupCount = *arg0->unk4++;
+    // the match needs the loop to count down and to end on -1
+    while (--groupCount != -1) {
+        arg0->unk8 = &joints[*arg0->unk4++].mtx;
+        vertexCount = *arg0->unk4++;
+        // a vertex is three s16
+        if (arg0->unkE < vertexCount) {
+            arg0->unk4 += arg0->unkE * 3;
+            return;
+        }
+        arg0->unkE -= vertexCount;
+        arg0->unk4 += vertexCount * 3;
+    }
+}
 
 INCLUDE_ASM("asm/ovl/effect_116/nonmatchings/effect_116_30F0", func_80194B64);
 
