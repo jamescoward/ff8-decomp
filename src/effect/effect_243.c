@@ -1964,7 +1964,26 @@ void func_801A96F4(void) {
     D_801CCF7C += 2;
 }
 
-INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A979C);
+void func_801A979C(void) {
+    s32 *ptr = &D_801CCF78->unk50[0].word;
+    s32 index = D_801CCF7C[1];
+    s32 value;
+
+    // The match needs the index added in its own statement, and the value read before the test.
+    ptr += index;
+    value = *ptr;
+    if (index < 0) {
+        *ptr = ~value + 1; // written as a ones' complement plus one because -value compiles to negu, not the original's nor and addiu
+        if (index < D_801CCF78_STRUCT_UNK50_COUNT) {
+            if (index >= 3) {
+                D_801AE2F0[D_801CCF78->unk18.bytes[0]]();
+            } else {
+                func_801A3410();
+            }
+        }
+    }
+    D_801CCF7C += 2;
+}
 
 void func_801A9844(void) {
     // The match needs a plain s32 pointer; a pointer to the union makes gcc load D_801CCF78 only once.
