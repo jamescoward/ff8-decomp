@@ -370,6 +370,7 @@ static inline void RunBattle(u8 *musicBuffer) {
     for (i = 0; i < 3; i++) {
         if (g_battleConfig.obtainedGf[i] != GF_NONE) {
             do {
+                PSX_WAIT_INTERRUPT();
             } while (g_renderMode == RENDER_BATTLE_RESULTS);
             while (DrawSync(1));
             RunMenu(g_battleConfig.obtainedGf[i] + MENU_NAME_GF);
@@ -510,7 +511,9 @@ void ff8main(void) {
                     break;
                 case GAME_MODE_MENU:
                 case GAME_MODE_SCRIPT_MENU:
-                    while (g_renderMode != RENDER_IDLE);
+                    while (g_renderMode != RENDER_IDLE) {
+                        PSX_WAIT_INTERRUPT();
+                    }
                     SetDispMask(0);
                     SaveFieldSnapshot();
                     if (g_previousGameMode == GAME_MODE_FIELD) {

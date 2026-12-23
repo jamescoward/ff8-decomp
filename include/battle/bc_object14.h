@@ -22,6 +22,7 @@ extern s32 D_800E3F80;
 extern s16 D_800FA504[];
 extern DRAWENV D_800FA508[2];
 extern u8 D_800E3F78;
+extern DISPENV D_800FA5C0[2];
 
 void func_800C52D0(s32 arg0, void *arg1);
 
@@ -31,6 +32,8 @@ void func_800C5188(u8 *arg0);
 void func_800C5304(s32 a0, void *a1);
 
 void func_800C5338(s32 arg0);
+
+s32 func_800C5490(void);
 
 void func_800C550C(BattleEffectSlot *arg0, s32 arg1, s32 arg2);
 
