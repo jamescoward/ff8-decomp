@@ -1884,7 +1884,7 @@ void func_801E936C(MenuParentCtx *arg0) {
         task->unk3A = g_gameState.mainData.party.trickLearning;
         task->unk3B = -1;
         task->unk3C = 0;
-        func_801F1210(MENU_SUBOVERLAY_ADDR, MENU_IMAGE_ADDR);
+        func_801F1210(PSX_RAM(u8, MENU_SUBOVERLAY_ADDR), PSX_RAM(u8, MENU_IMAGE_ADDR));
         D_801EA28D = 1;
         func_801E62A8(task);
     }

@@ -3,7 +3,7 @@
 
 #include "common.h"
 
-extern u16 applyButtonRemapTranslation(u16 bitmask);
+extern s32 applyButtonRemapTranslation(s32 arg0);
 extern s32 reverseButtonRemap(s32 index);
 extern void initButtonRemap(void);
 

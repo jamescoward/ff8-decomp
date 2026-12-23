@@ -233,6 +233,75 @@ void port_overlay_unpacked(const char *path) {
     landed(o);
 }
 
+/* The overlay a read brought to another address than its own, and that address. */
+static const PsxOverlay *elsewhere;
+static const void *elsewhere_at;
+
+/* What is at that address now isn't an overlay the port knows. */
+static void replaced(const void *at) {
+    const PsxOverlay *o;
+    for (o = psx_overlays; o->id != 0; o++) {
+        if ((const unsigned char *)at == psx_ram + (o->vram & (PSX_RAM_SIZE - 1))) {
+            psx_ovl_resident[o->slot] = 0;
+        }
+    }
+}
+
+void port_overlay_copied(void *to, const void *from) {
+    if (elsewhere && elsewhere_at == from && (unsigned char *)to == psx_ram + (elsewhere->vram & (PSX_RAM_SIZE - 1))) {
+        landed(elsewhere);
+    } else {
+        replaced(to);
+    }
+}
+
+/* --- battle effects ------------------------------------------------------------------------------ */
+
+static void *effect_out[5]; /* __builtin_setjmp's: where a missing function leaves the effect */
+static int in_effect;
+static unsigned char *effect_over;
+
+void *port_effect_start(void *(*entry)(void *), void *effect, unsigned char *over) {
+    void *tasks = NULL;
+    const PsxOverlay *o;
+    for (o = psx_overlays; o->vram != 0x801A0000; o++) {
+    }
+    effect_over = over;
+    if (psx_ovl_resident[o->slot] == 0) {
+        port_log("effect: one the port doesn't have, left out\n");
+    } else if (__builtin_setjmp(effect_out) == 0) {
+        in_effect = 1;
+        tasks = entry(effect);
+        in_effect = 0;
+        return tasks;
+    }
+    in_effect = 0;
+    *over = 1;
+    return NULL;
+}
+
+int port_effect_run(int (*run)(void *), void *list) {
+    if (__builtin_setjmp(effect_out) == 0) {
+        int tasks;
+        in_effect = 1;
+        tasks = run(list);
+        in_effect = 0;
+        return tasks;
+    }
+    in_effect = 0;
+    *effect_over = 1;
+    return 0;
+}
+
+void port_effect_missing(const char *name) {
+    if (in_effect) {
+        port_log("effect: it calls %s, which has no C yet, and ends there\n", name);
+        __builtin_longjmp(effect_out, 1);
+    }
+}
+
+/* ------------------------------------------------------------------------------------------------- */
+
 void port_cd_read_done(void *dest) {
     const PsxOverlay *o;
     uint32_t base, off;
@@ -252,10 +321,9 @@ void port_cd_read_done(void *dest) {
         /* A file the port doesn't know at an overlay's load address replaces that overlay: a battle
          * stage with no C, say. A call to the slot then stops with a message instead of running the
          * stage before. */
-        for (o = psx_overlays; o->id != 0; o++) {
-            if ((unsigned char *)dest == psx_ram + (o->vram & (PSX_RAM_SIZE - 1))) {
-                psx_ovl_resident[o->slot] = 0;
-            }
+        replaced(dest);
+        if (dest == elsewhere_at) {
+            elsewhere = NULL;
         }
         return;
     }
@@ -263,6 +331,8 @@ void port_cd_read_done(void *dest) {
     if ((unsigned char *)dest != psx_ram + off) {
         port_log("overlay: %s was read to %p, not its load address 0x%08X: not relocated there\n", o->path, dest,
                  o->vram);
+        elsewhere = o;
+        elsewhere_at = dest;
         return;
     }
     landed(o);

@@ -13,8 +13,14 @@
 /* Copy everything written to stderr into the debug log (Azahar's, or gdb's) and into `path` in the
  * data folder, as well as the bottom screen; and log a CPU exception before the system handles it. */
 void ctr_log_init(const char *path);
+/* Write to the log without the bottom screen. */
+void ctr_log_write(const char *text, size_t len);
+/* Write to the bottom screen without the log. */
+void ctr_screen_write(const char *text, size_t len);
 /* Close the log's file; the rest goes on. */
 void ctr_log_close(void);
+/* The thread that calls it: its CPU exceptions go to the log too, under that name. Again does nothing. */
+void ctr_watch_thread(const char *name);
 
 /* Whether [base, base + size) is the start of the application heap that PSY-Z kept for its arena,
  * mapped and outside malloc's reach (psyz/src/3ds/3ds_os.c). */
