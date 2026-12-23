@@ -70,9 +70,20 @@
 201 0 first # Ifrit's summon. Ifrit is the first GF won in a battle, in the Fire Cavern.
 144 3 first # Blizzard. Fire, Thunder and Cure have all their C.
 15 0 first # drawing magic to stock it: `src/battle/bc_object3.c` gives command 6 this number. Drawing to cast uses the spell's own effect.
-141 0 first # Renzokuken. The target's file gives the effect, by how badly hurt Squall is and a random number: 160, 141, 259, 332 or 333 for nearly every monster.
+141 0 first # Renzokuken. The target's file gives the effect, by how badly hurt Squall is and a random number: 160, 141, 259, 332 or 333 for nearly every monster. `func_801A2BB0`, `func_801A2F44`, `func_801A3558`, `func_801A3610`, `func_801A36DC`, `func_801A3ED0` and `func_801A4148` are the same in all 16 Renzokuken effects, the single monsters' ones too, so match these first.
 160 0 first # Renzokuken, see 141.
 259 0 first # Renzokuken, see 141.
 332 0 first # Renzokuken, see 141.
 333 0 first # Renzokuken, see 141.
 163 0 first # Rough Divide, the first finishing move of Renzokuken.
+159 0 # Renzokuken against X-ATM092, from the monster's file. See 141 for the functions they share.
+161 0 # Renzokuken against Elvoret and Elnoyle, from the monster's file. See 141 for the functions they share.
+334 0 # Renzokuken against Bahamut, from the monster's file. See 141 for the functions they share.
+335 0 # Renzokuken against NORG, from the monster's file. See 141 for the functions they share.
+336 0 # Renzokuken against Ultima Weapon, from the monster's file. See 141 for the functions they share.
+337 0 # Renzokuken against monster 117, a Sorceress, from the monster's file. See 141 for the functions they share.
+339 0 # Renzokuken against Adel, from the monster's file. See 141 for the functions they share.
+340 0 # Renzokuken against monster 126, Ultimecia, from the monster's file. See 141 for the functions they share.
+341 0 # Renzokuken against Jumbo Cactuar, from the monster's file. See 141 for the functions they share.
+342 0 # Renzokuken against monster 124, Ultimecia, from the monster's file. See 141 for the functions they share.
+343 0 # Renzokuken against monster 122 (battle 509), from the monster's file. See 141 for the functions they share.

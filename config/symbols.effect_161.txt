@@ -1,0 +1,1 @@
+func_801A6FD8 = 0x801A6FD8; // type:func
