@@ -107,7 +107,7 @@ static s32 func_801A768C(RECT *arg0, SVECTOR *arg1, s32 *arg2);
 static s32 func_801A7738(RECT *arg0, BattleEffectSlot *arg1, s32 *arg2);
 static void func_801A7890(s32 arg0, s32 arg1, SVECTOR *arg2);
 static void func_801A7E60(func_801A839C_scratch *arg0);
-void func_801A8008(func_801A839C_scratch *arg0);
+static void func_801A8008(func_801A839C_scratch *arg0);
 static void func_801A8274(func_801A839C_scratch *arg0);
 void func_801A82CC(D_801A8E20_Struct *arg0);
 static void func_801A839C(D_801A8E20_Struct *arg0);
@@ -385,7 +385,81 @@ static void func_801A7E60(func_801A839C_scratch *arg0) {
     arg0->unk20 = (s32 *)rec;
 }
 
-INCLUDE_ASM("asm/ovl/effect_207/nonmatchings/effect_207_6684", func_801A8008);
+static void func_801A8008(func_801A839C_scratch *arg0) {
+    func_801A6E90_rec *rec;
+    s32 *data;
+    s32 count;
+    s32 minX;
+    s32 leftmost;
+    s32 index;
+    s32 word;
+
+    data = arg0->unk20;
+    count = *data;
+    arg0->unk20 = data + 1;
+    // after the count, the list at unk20 holds func_801A6E90_rec records
+    rec = (func_801A6E90_rec *)arg0->unk20;
+    // counts down because an ascending loop doesn't match
+    while (--count != -1) {
+        // each index counts words, and an SVECTOR starts there
+        arg0->unk34[0] = *(SVECTOR *)&arg0->unk4[rec->unk4];
+        arg0->unk34[1] = *(SVECTOR *)&arg0->unk4[rec->unk6];
+        arg0->unk34[2] = *(SVECTOR *)&arg0->unk4[rec->unk8];
+        arg0->unk34[3] = *(SVECTOR *)&arg0->unk4[rec->unkA];
+        leftmost = 0;
+        minX = arg0->unk34[0].vx;
+        if (arg0->unk34[1].vx < minX) {
+            minX = arg0->unk34[1].vx;
+            leftmost = 1;
+        }
+        if (arg0->unk34[2].vx < minX) {
+            minX = arg0->unk34[2].vx;
+            leftmost = 2;
+        }
+        if (arg0->unk34[3].vx < minX) {
+            index = rec->unk4;
+            rec->unk4 = rec->unkA;
+            rec->unkA = index;
+            index = rec->unk6;
+            rec->unk6 = rec->unk8;
+            rec->unk8 = index;
+            word = rec->unk0;
+            rec->unk0 = rec->unk14;
+            rec->unk14 = word;
+            word = rec->unkC;
+            rec->unkC = rec->unk10;
+            rec->unk10 = word;
+        } else if (leftmost == 1) {
+            index = rec->unk4;
+            rec->unk4 = rec->unk6;
+            rec->unk6 = rec->unkA;
+            rec->unkA = rec->unk8;
+            rec->unk8 = index;
+            word = rec->unk0;
+            rec->unk0 = rec->unkC;
+            rec->unkC = rec->unk14;
+            rec->unk14 = rec->unk10;
+            rec->unk10 = word;
+        } else if (leftmost == 2) {
+            index = rec->unk4;
+            rec->unk4 = rec->unk8;
+            rec->unk8 = rec->unkA;
+            rec->unkA = rec->unk6;
+            rec->unk6 = index;
+            word = rec->unk0;
+            rec->unk0 = rec->unk10;
+            rec->unk10 = rec->unk14;
+            rec->unk14 = rec->unkC;
+            rec->unkC = word;
+        }
+        rec->unk4 += rec->unk4 >> 1;
+        rec->unk6 += rec->unk6 >> 1;
+        rec->unk8 += rec->unk8 >> 1;
+        rec->unkA += rec->unkA >> 1;
+        rec++;
+    }
+    arg0->unk20 = (s32 *)rec;
+}
 
 static void func_801A8274(func_801A839C_scratch *arg0) {
     arg0->unk4 = (s32 *)arg0->unk0->unk8; // the records index these vertices in words
