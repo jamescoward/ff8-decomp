@@ -5905,6 +5905,8 @@ binaries:
     vram: 0x801A0000
     subsegments:
     - [0x0, c, effect_070]
+    - [0x20, c, lib/func_801A0020]
+    - [0x1EB4, c, effect_070_1EB4]
     - [0x3EC8, c, lib/fill]
     - [0x3EEC, c, lib/rot]
     - [0x40F4, c, effect_070_40F4]
@@ -7067,6 +7069,7 @@ binaries:
     vram: 0x801A0000
     subsegments:
     - [0x0, c, effect_101]
+    - [0x20, c, lib/func_801A0020]
     - [0x1EB4, c, lib/fill]
     - [0x1ED8, c, lib/rot]
     - [0x20E0, c, effect_101_20E0]
@@ -7225,6 +7228,7 @@ binaries:
     vram: 0x801A0000
     subsegments:
     - [0x0, c, effect_109]
+    - [0x20, c, lib/func_801A0020]
     - [0x1EB4, c, lib/fill]
     - [0x1ED8, c, lib/rot]
     - [0x20E0, c, effect_109_20E0]
@@ -7327,6 +7331,7 @@ binaries:
     vram: 0x801A0000
     subsegments:
     - [0x0, c, effect_114]
+    - [0x20, c, lib/func_801A0020]
     - [0x1EB4, c, lib/fill]
     - [0x1ED8, c, lib/rot]
     - [0x20E0, c, effect_114_20E0]
@@ -7348,6 +7353,7 @@ binaries:
     vram: 0x801A0000
     subsegments:
     - [0x0, c, effect_115]
+    - [0x20, c, lib/func_801A0020]
     - [0x1EB4, c, lib/fill]
     - [0x1ED8, c, lib/rot]
     - [0x20E0, c, effect_115_20E0]
@@ -7409,6 +7415,7 @@ binaries:
     vram: 0x801A0000
     subsegments:
     - [0x0, c, effect_118]
+    - [0x20, c, lib/func_801A0020]
     - [0x1EB4, c, lib/fill]
     - [0x1ED8, c, lib/rot]
     - [0x20E0, c, effect_118_20E0]
@@ -7452,6 +7459,7 @@ binaries:
     vram: 0x801A0000
     subsegments:
     - [0x0, c, effect_120]
+    - [0x20, c, lib/func_801A0020]
     - [0x1EB4, c, lib/fill]
     - [0x1ED8, c, lib/rot]
     - [0x20E0, c, effect_120_20E0]
@@ -7494,6 +7502,7 @@ binaries:
     vram: 0x801A0000
     subsegments:
     - [0x0, c, effect_122]
+    - [0x20, c, lib/func_801A0020]
     - [0x1EB4, c, lib/fill]
     - [0x1ED8, c, lib/rot]
     - [0x20E0, c, effect_122_20E0]
@@ -7536,6 +7545,7 @@ binaries:
     vram: 0x801A0000
     subsegments:
     - [0x0, c, effect_124]
+    - [0x20, c, lib/func_801A0020]
     - [0x1EB4, c, lib/fill]
     - [0x1ED8, c, lib/rot]
     - [0x20E0, c, effect_124_20E0]
@@ -7599,6 +7609,7 @@ binaries:
     vram: 0x801A0000
     subsegments:
     - [0x0, c, effect_127]
+    - [0x20, c, lib/func_801A0020]
     - [0x1EB4, c, lib/fill]
     - [0x1ED8, c, lib/rot]
     - [0x20E0, c, effect_127_20E0]
@@ -7641,6 +7652,7 @@ binaries:
     vram: 0x801A0000
     subsegments:
     - [0x0, c, effect_129]
+    - [0x20, c, lib/func_801A0020]
     - [0x1EB4, c, lib/fill]
     - [0x1ED8, c, lib/rot]
     - [0x20E0, c, effect_129_20E0]
@@ -7662,6 +7674,7 @@ binaries:
     vram: 0x801A0000
     subsegments:
     - [0x0, c, effect_130]
+    - [0x20, c, lib/func_801A0020]
     - [0x1EB4, c, lib/fill]
     - [0x1ED8, c, lib/rot]
     - [0x20E0, c, effect_130_20E0]
@@ -7725,6 +7738,7 @@ binaries:
     vram: 0x801A0000
     subsegments:
     - [0x0, c, effect_133]
+    - [0x20, c, lib/func_801A0020]
     - [0x1EB4, c, lib/fill]
     - [0x1ED8, c, lib/rot]
     - [0x20E0, c, effect_133_20E0]
@@ -7746,6 +7760,7 @@ binaries:
     vram: 0x801A0000
     subsegments:
     - [0x0, c, effect_134]
+    - [0x20, c, lib/func_801A0020]
     - [0x1EB4, c, lib/fill]
     - [0x1ED8, c, lib/rot]
     - [0x20E0, c, effect_134_20E0]
@@ -7767,6 +7782,7 @@ binaries:
     vram: 0x801A0000
     subsegments:
     - [0x0, c, effect_135]
+    - [0x20, c, lib/func_801A0020]
     - [0x1EB4, c, lib/fill]
     - [0x1ED8, c, lib/rot]
     - [0x20E0, c, effect_135_20E0]
@@ -7788,6 +7804,7 @@ binaries:
     vram: 0x801A0000
     subsegments:
     - [0x0, c, effect_136]
+    - [0x20, c, lib/func_801A0020]
     - [0x1EB4, c, lib/fill]
     - [0x1ED8, c, lib/rot]
     - [0x20E0, c, effect_136_20E0]
@@ -7830,6 +7847,7 @@ binaries:
     vram: 0x801A0000
     subsegments:
     - [0x0, c, effect_138]
+    - [0x20, c, lib/func_801A0020]
     - [0x1EB4, c, lib/fill]
     - [0x1ED8, c, lib/rot]
     - [0x20E0, c, effect_138_20E0]
@@ -7851,6 +7869,7 @@ binaries:
     vram: 0x801A0000
     subsegments:
     - [0x0, c, effect_139]
+    - [0x20, c, lib/func_801A0020]
     - [0x1EB4, c, lib/fill]
     - [0x1ED8, c, lib/rot]
     - [0x20E0, c, effect_139_20E0]
@@ -8965,6 +8984,7 @@ binaries:
     vram: 0x801A0000
     subsegments:
     - [0x0, c, effect_214]
+    - [0x20, c, lib/func_801A0020]
     - [0x1EB4, c, lib/fill]
     - [0x1ED8, c, lib/rot]
     - [0x20E0, c, effect_214_20E0]
@@ -9027,6 +9047,7 @@ binaries:
     vram: 0x801A0000
     subsegments:
     - [0x0, c, effect_217]
+    - [0x20, c, lib/func_801A0020]
     - [0x1EB4, c, lib/fill]
     - [0x1ED8, c, lib/rot]
     - [0x20E0, c, effect_217_20E0]
@@ -9144,6 +9165,7 @@ binaries:
     vram: 0x801A0000
     subsegments:
     - [0x0, c, effect_226]
+    - [0x20, c, lib/func_801A0020]
     - [0x1EB4, c, lib/fill]
     - [0x1ED8, c, lib/rot]
     - [0x20E0, c, effect_226_20E0]
@@ -9165,6 +9187,7 @@ binaries:
     vram: 0x801A0000
     subsegments:
     - [0x0, c, effect_227]
+    - [0x20, c, lib/func_801A0020]
     - [0x1EB4, c, lib/fill]
     - [0x1ED8, c, lib/rot]
     - [0x20E0, c, effect_227_20E0]
@@ -9694,6 +9717,8 @@ binaries:
     vram: 0x801A0000
     subsegments:
     - [0x0, c, effect_260]
+    - [0x20, c, lib/func_801A0020]
+    - [0x1EB4, c, effect_260_1EB4]
     - [0x3EC8, c, lib/fill]
     - [0x3EEC, c, lib/rot]
     - [0x40F4, c, effect_260_40F4]
@@ -9981,6 +10006,7 @@ binaries:
     vram: 0x801A0000
     subsegments:
     - [0x0, c, effect_276]
+    - [0x20, c, lib/func_801A0020]
     - [0x1EB4, c, lib/fill]
     - [0x1ED8, c, lib/rot]
     - [0x20E0, c, effect_276_20E0]
@@ -10002,6 +10028,7 @@ binaries:
     vram: 0x801A0000
     subsegments:
     - [0x0, c, effect_277]
+    - [0x20, c, lib/func_801A0020]
     - [0x1EB4, c, lib/fill]
     - [0x1ED8, c, lib/rot]
     - [0x20E0, c, effect_277_20E0]
@@ -10023,6 +10050,7 @@ binaries:
     vram: 0x801A0000
     subsegments:
     - [0x0, c, effect_278]
+    - [0x20, c, lib/func_801A0020]
     - [0x1EB4, c, lib/fill]
     - [0x1ED8, c, lib/rot]
     - [0x20E0, c, effect_278_20E0]
@@ -10042,6 +10070,7 @@ binaries:
     vram: 0x801A0000
     subsegments:
     - [0x0, c, effect_279]
+    - [0x20, c, lib/func_801A0020]
     - [0x1EB4, c, lib/fill]
     - [0x1ED8, c, lib/rot]
     - [0x20E0, c, effect_279_20E0]
@@ -10063,6 +10092,7 @@ binaries:
     vram: 0x801A0000
     subsegments:
     - [0x0, c, effect_280]
+    - [0x20, c, lib/func_801A0020]
     - [0x1EB4, c, lib/fill]
     - [0x1ED8, c, lib/rot]
     - [0x20E0, c, effect_280_20E0]
@@ -10084,6 +10114,7 @@ binaries:
     vram: 0x801A0000
     subsegments:
     - [0x0, c, effect_281]
+    - [0x20, c, lib/func_801A0020]
     - [0x1EB4, c, lib/fill]
     - [0x1ED8, c, lib/rot]
     - [0x20E0, c, effect_281_20E0]
@@ -10105,6 +10136,7 @@ binaries:
     vram: 0x801A0000
     subsegments:
     - [0x0, c, effect_282]
+    - [0x20, c, lib/func_801A0020]
     - [0x1EB4, c, lib/fill]
     - [0x1ED8, c, lib/rot]
     - [0x20E0, c, effect_282_20E0]
@@ -10147,6 +10179,7 @@ binaries:
     vram: 0x801A0000
     subsegments:
     - [0x0, c, effect_284]
+    - [0x20, c, lib/func_801A0020]
     - [0x1EB4, c, lib/fill]
     - [0x1ED8, c, lib/rot]
     - [0x20E0, c, effect_284_20E0]
@@ -10231,6 +10264,7 @@ binaries:
     vram: 0x801A0000
     subsegments:
     - [0x0, c, effect_288]
+    - [0x20, c, lib/func_801A0020]
     - [0x1EB4, c, lib/fill]
     - [0x1ED8, c, lib/rot]
     - [0x20E0, c, effect_288_20E0]
@@ -10252,6 +10286,7 @@ binaries:
     vram: 0x801A0000
     subsegments:
     - [0x0, c, effect_289]
+    - [0x20, c, lib/func_801A0020]
     - [0x1EB4, c, lib/fill]
     - [0x1ED8, c, lib/rot]
     - [0x20E0, c, effect_289_20E0]
@@ -10314,6 +10349,7 @@ binaries:
     vram: 0x801A0000
     subsegments:
     - [0x0, c, effect_292]
+    - [0x20, c, lib/func_801A0020]
     - [0x1EB4, c, lib/fill]
     - [0x1ED8, c, lib/rot]
     - [0x20E0, c, effect_292_20E0]
@@ -10335,6 +10371,7 @@ binaries:
     vram: 0x801A0000
     subsegments:
     - [0x0, c, effect_293]
+    - [0x20, c, lib/func_801A0020]
     - [0x1EB4, c, lib/fill]
     - [0x1ED8, c, lib/rot]
     - [0x20E0, c, effect_293_20E0]
@@ -10356,6 +10393,7 @@ binaries:
     vram: 0x801A0000
     subsegments:
     - [0x0, c, effect_294]
+    - [0x20, c, lib/func_801A0020]
     - [0x1EB4, c, lib/fill]
     - [0x1ED8, c, lib/rot]
     - [0x20E0, c, effect_294_20E0]
@@ -10377,6 +10415,7 @@ binaries:
     vram: 0x801A0000
     subsegments:
     - [0x0, c, effect_295]
+    - [0x20, c, lib/func_801A0020]
     - [0x1EB4, c, lib/fill]
     - [0x1ED8, c, lib/rot]
     - [0x20E0, c, effect_295_20E0]
@@ -10398,6 +10437,7 @@ binaries:
     vram: 0x801A0000
     subsegments:
     - [0x0, c, effect_296]
+    - [0x20, c, lib/func_801A0020]
     - [0x1EB4, c, lib/fill]
     - [0x1ED8, c, lib/rot]
     - [0x20E0, c, effect_296_20E0]
@@ -10419,6 +10459,7 @@ binaries:
     vram: 0x801A0000
     subsegments:
     - [0x0, c, effect_297]
+    - [0x20, c, lib/func_801A0020]
     - [0x1EB4, c, lib/fill]
     - [0x1ED8, c, lib/rot]
     - [0x20E0, c, effect_297_20E0]
@@ -10461,6 +10502,7 @@ binaries:
     vram: 0x801A0000
     subsegments:
     - [0x0, c, effect_299]
+    - [0x20, c, lib/func_801A0020]
     - [0x1EB4, c, lib/fill]
     - [0x1ED8, c, lib/rot]
     - [0x20E0, c, effect_299_20E0]
@@ -10503,6 +10545,7 @@ binaries:
     vram: 0x801A0000
     subsegments:
     - [0x0, c, effect_301]
+    - [0x20, c, lib/func_801A0020]
     - [0x1EB4, c, lib/fill]
     - [0x1ED8, c, lib/rot]
     - [0x20E0, c, effect_301_20E0]
@@ -10524,6 +10567,7 @@ binaries:
     vram: 0x801A0000
     subsegments:
     - [0x0, c, effect_302]
+    - [0x20, c, lib/func_801A0020]
     - [0x1EB4, c, lib/fill]
     - [0x1ED8, c, lib/rot]
     - [0x20E0, c, effect_302_20E0]
@@ -10545,6 +10589,7 @@ binaries:
     vram: 0x801A0000
     subsegments:
     - [0x0, c, effect_303]
+    - [0x20, c, lib/func_801A0020]
     - [0x1EB4, c, lib/fill]
     - [0x1ED8, c, lib/rot]
     - [0x20E0, c, effect_303_20E0]
@@ -10566,6 +10611,7 @@ binaries:
     vram: 0x801A0000
     subsegments:
     - [0x0, c, effect_304]
+    - [0x20, c, lib/func_801A0020]
     - [0x1EB4, c, lib/fill]
     - [0x1ED8, c, lib/rot]
     - [0x20E0, c, effect_304_20E0]
@@ -10647,6 +10693,7 @@ binaries:
     vram: 0x801A0000
     subsegments:
     - [0x0, c, effect_309]
+    - [0x20, c, lib/func_801A0020]
     - [0x1EB4, c, lib/fill]
     - [0x1ED8, c, lib/rot]
     - [0x20E0, c, effect_309_20E0]
@@ -10689,6 +10736,7 @@ binaries:
     vram: 0x801A0000
     subsegments:
     - [0x0, c, effect_311]
+    - [0x20, c, lib/func_801A0020]
     - [0x1EB4, c, lib/fill]
     - [0x1ED8, c, lib/rot]
     - [0x20E0, c, effect_311_20E0]
@@ -10836,6 +10884,7 @@ binaries:
     vram: 0x801A0000
     subsegments:
     - [0x0, c, effect_319]
+    - [0x20, c, lib/func_801A0020]
     - [0x1EB4, c, lib/fill]
     - [0x1ED8, c, lib/rot]
     - [0x20E0, c, effect_319_20E0]
@@ -10908,6 +10957,7 @@ binaries:
     vram: 0x801A0000
     subsegments:
     - [0x0, c, effect_323]
+    - [0x20, c, lib/func_801A0020]
     - [0x1EB4, c, lib/fill]
     - [0x1ED8, c, lib/rot]
     - [0x20E0, c, effect_323_20E0]
@@ -11113,6 +11163,7 @@ binaries:
     vram: 0x801A0000
     subsegments:
     - [0x0, c, effect_338]
+    - [0x20, c, lib/func_801A0020]
     - [0x1EB4, c, lib/fill]
     - [0x1ED8, c, lib/rot]
     - [0x20E0, c, effect_338_20E0]

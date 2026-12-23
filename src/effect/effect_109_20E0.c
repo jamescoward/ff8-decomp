@@ -9,6 +9,7 @@
 #include "effect/lib/interpolate.h"
 #include "effect/lib/rot.h"
 #include "psxsdk/inline_c.h"
+#include "effect/lib/func_801A0020.h"
 
 void func_801A2170(EffectVertexAnim *arg0, s32 arg1, s32 arg2, s32 arg3, SVECTOR *arg4);
 
