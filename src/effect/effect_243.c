@@ -3104,7 +3104,27 @@ void func_801AC138(void) {
     D_801CCF7C += 2;
 }
 
-INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801AC1EC);
+void func_801AC1EC(void) {
+    D_801CD108_Struct *matrix = func_801A1324();
+    D_801CD108_Struct *entry = func_801A13B4(D_801CCF7C[2]);
+    D_801CD108_Struct *base = D_801CD108; // the match needs the address in a local
+    s32 *dst;
+    s16 *cell;
+
+    RotMatrix(&D_801CCF78->unk8C, &matrix->mtx);
+    MulMatrix(&matrix->mtx, &base->mtx);
+    MulMatrix(&matrix->mtx, &entry->mtx);
+    // The match needs the translation written through a pointer.
+    dst = matrix->mtx.t;
+    dst[0] = D_801CCF78->unk94.vx;
+    dst[1] = D_801CCF78->unk94.vy;
+    dst[2] = D_801CCF78->unk94.vz;
+    // The match needs the store made through a pointer; assigning the field directly lets gcc load
+    // D_801CCF7C before the store.
+    cell = &matrix->parts.unk12;
+    *cell = 0;
+    D_801CCF7C += 3;
+}
 
 INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801AC2C0);
 
