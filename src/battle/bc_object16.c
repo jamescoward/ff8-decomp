@@ -547,7 +547,6 @@ s32 func_800CA078(BattleEffectPrim *arg0, u32 *arg1, s32 arg2, s32 arg3) {
     return (s32)packet;
 }
 
-#ifdef NON_MATCHING
 s32 func_800CA344(BattleEffectPrim *arg0, u32 *arg1, s32 arg2, s32 arg3) {
     func_800CA344_rec *rec;
     func_800CA344_packet *packet;
@@ -630,9 +629,6 @@ s32 func_800CA344(BattleEffectPrim *arg0, u32 *arg1, s32 arg2, s32 arg3) {
     arg0->unk20 = (s32 *)rec;
     return (s32)packet;
 }
-#else
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object16", func_800CA344);
-#endif
 
 s32 func_800CA668(BattleEffectPrim *arg0, u32 *arg1, s32 arg2, s32 arg3) {
     func_800CA668_rec *rec;
