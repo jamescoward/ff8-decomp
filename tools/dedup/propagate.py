@@ -318,7 +318,10 @@ def candidates(groups, only, new_since=None):
         if not srcs and grp["size"] > 8:
             # No copy has C: one that differs only in immediate values may.
             srcs = near.get(grp.get("near"), [])
-        if not srcs or any(re.search(r"/(?:non)?matchings/lib/", m["asm"]) for m in srcs):
+        # A library function has to be linked, unless another overlay has it as C of its own: that
+        # one stands apart from the rest of the library file, as the copies left here do.
+        srcs = [m for m in srcs if not re.search(r"/(?:non)?matchings/lib/", m["asm"])]
+        if not srcs:
             continue
         # A function matched since may already have been split again, which
         # moves its asm from nonmatchings/ to matchings/.
@@ -612,7 +615,7 @@ def bring_globals(body, names, src_path, dst_path, effect, declared, target_text
     words = set(re.findall(r"\b([A-Z_][A-Z0-9_]*)\b",
                            "\n".join([body.split("{", 1)[1]] + [d["text"] or "" for d in out])))
     for where, text in texts:
-        for m in re.finditer(r"^#\s*define\s+(\w+)[ \t]+([^\n]*)$", strip_comments(text), re.M):
+        for m in re.finditer(r"^#\s*define\s+(\w+)(\([^)\n]*\))?[ \t]+([^\n]*)$", strip_comments(text), re.M):
             # Named after a symbol (renamed) or not (EFFECT_TINT_STEP), as long as the
             # target doesn't have it yet.
             new = rename(m.group(1))
@@ -622,7 +625,7 @@ def bring_globals(body, names, src_path, dst_path, effect, declared, target_text
             home = define_home(where, text, names, effect, dst_path)
             if home is None:
                 return "no place in %s for %s" % (effect, new)
-            out.append({"path": home, "name": new, "text": "#define %s %s" % (new, m.group(2).strip()),
+            out.append({"path": home, "name": new, "text": "#define %s%s %s" % (new, m.group(2) or "", m.group(3).strip()),
                         "includes": [], "define": True})
     return out
 
@@ -813,6 +816,10 @@ def plan_copy(src, dst, empty=False):
     path = target_file(dst["binary"], dst_name)
     if path is None:
         return None, "no INCLUDE_ASM for %s" % dst_name
+    # Battle calls an overlay's first function with the animation set and uses the pool it
+    # returns. C that drops both compiles to the same bytes, so a match doesn't show it.
+    if re.search(r"_80(?:19|1A|1B)0000$", dst_name) and re.match(r"(?:static\s+)?void\s+\w+\s*\(\s*void\s*\)\s*\{\s*\S+\(", body):
+        return None, "the overlay's entry has to pass its argument on and return the result"
     includes = shared_includes(includes)
     with open(path) as f:
         target_text = f.read()
@@ -854,6 +861,10 @@ def plan_copy(src, dst, empty=False):
         if stale:
             return None, "points at %s through data, which the copy can't rename" % stale[0]
     retypes = []
+    macros = set()
+    if src_path is not None:
+        with open(src_path, errors="replace") as f:
+            macros = {renamer(names)(m) for m in re.findall(r"^#\s*define\s+(\w+)\(", f.read(), re.M)}
     for callee in sorted(calls):
         # Before the declared check: a header of the overlay may declare an empty
         # handler with the signature it has to lose.
@@ -868,6 +879,9 @@ def plan_copy(src, dst, empty=False):
         if re.search(r"^[^\n]*\b%s\s*\([^;{]*\)\s*;" % re.escape(callee), target_text, re.M):
             continue
         if re.search(r"#\s*define\s+%s\b" % re.escape(callee), target_text):
+            continue
+        # A macro with arguments that the source defines for itself: bring_globals brings it.
+        if callee in macros:
             continue
         found = bring_prototype(callee, names, src_path, path, dst["binary"])
         if found is None:
@@ -1016,7 +1030,11 @@ def bring_prototype(callee, names, src_path, dst_path, effect):
                 return "include", inc
     home = own_definition(effect, callee)
     if home is None:
-        return None
+        # A function outside the overlays that no header declares, such as the SDK's
+        # MatrixNormal: the source declares it itself, and says why on the same line.
+        with open(src_path, errors="replace") as f:
+            m = re.search(r"^[A-Za-z_][^\n;{(]*\b%s\s*\([^;{\n]*\)\s*;[ \t]*//[^\n]*" % re.escape(callee), f.read(), re.M)
+        return ("proto", dst_path, m.group(0)) if m else None
     # When the overlay already has C for it, the prototype is that definition's, static
     # included.
     with open(home, errors="replace") as f:
@@ -1157,6 +1175,12 @@ def add_decl(d, user):
         there = re.search(r"^#\s*define\s+%s\b" % re.escape(d["name"]), text, re.M) if d.get("define") \
             else declared_in(d["name"], text)
         if not there:
+            # Two globals of one copy can share a type. The new block goes above the old one, so
+            # it keeps the type.
+            for t in re.findall(r"^\}\s*(\w+)\s*;", d["text"], re.M):
+                new, old = typedef_span(t, d["text"]), typedef_span(t, text)
+                if new and old and d["text"][slice(*new)] == text[slice(*old)]:
+                    text = text[:old[0]] + text[old[1]:].lstrip("\n")
             lines = text.split("\n")
             last = max(i for i, l in enumerate(lines) if l.startswith("#include"))
             lines[last + 1:last + 1] = ["", d["text"]]

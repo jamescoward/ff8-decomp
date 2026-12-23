@@ -5,6 +5,7 @@
 #include "common.h"
 #include "battle.h"
 #include "effect.h"
+#include "effect/effect_110_0044.h"
 
 extern void *D_801CE434;
 

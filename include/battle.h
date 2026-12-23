@@ -873,6 +873,7 @@ struct EffectAttachment_unk00C {
         /* 0x00 */ u32 word;
         /* 0x00 */ u16 hw;
         /* 0x00 */ u8 b;
+        /** 0x00 */ u8 bytes[2];
         struct {
             /* 0x00 */ u16 pad00;
             /* 0x02 */ s16 unk2;

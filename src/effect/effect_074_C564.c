@@ -7,6 +7,9 @@
 #include "effect.h"
 #include "effect/lib/entity.h"
 #include "effect/effect_074_BA54.h"
+#include "effect/lib/particle.h"
+
+void func_801AC564(EffectDrawScript *script);
 
 void func_801AD5B0(SVECTOR *arg0);
 
@@ -56,7 +59,15 @@ INCLUDE_ASM("asm/ovl/effect_074/nonmatchings/effect_074_C564", func_801AC7D4);
 
 INCLUDE_ASM("asm/ovl/effect_074/nonmatchings/effect_074_C564", func_801AC8FC);
 
-INCLUDE_ASM("asm/ovl/effect_074/nonmatchings/effect_074_C564", func_801AC990);
+void func_801AC990(EffectEntity *entity) {
+    EffectDrawScript *script = (EffectDrawScript *)entity;
+
+    if (entity->unk024 >= script->stopFrame) {
+        func_801AC564(script);
+        func_801AC7D4(entity);
+        entity->pc++;
+    }
+}
 
 static void func_801AC9EC(EffectEntity *entity) {
     if (func_801AC7D4(entity) != 0) {
@@ -105,7 +116,13 @@ INCLUDE_ASM("asm/ovl/effect_074/nonmatchings/effect_074_C564", func_801AD04C);
 
 INCLUDE_ASM("asm/ovl/effect_074/nonmatchings/effect_074_C564", func_801AD0AC);
 
-INCLUDE_ASM("asm/ovl/effect_074/nonmatchings/effect_074_C564", func_801AD350);
+static void func_801AD350(EffectEntity *entity, EffectEntityUnk110 *arg1, u16 arg2) {
+    entity->unk110 = arg1;
+    entity->unk12E = arg2;
+    entity->unk12C = 0;
+    entity->unk130 = 0;
+    entity->unk132 = 0;
+}
 
 INCLUDE_ASM("asm/ovl/effect_074/nonmatchings/effect_074_C564", func_801AD368);
 

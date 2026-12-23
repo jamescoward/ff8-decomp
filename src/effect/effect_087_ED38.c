@@ -10,6 +10,22 @@
 #include "effect/effect_087_1F20.h"
 #include "effect/effect_087_DB98.h"
 #include "effect/lib/func_801A520C.h"
+#include "effect/lib/bankclear.h"
+#include "effect/lib/drawscript.h"
+
+#define FUNC_801AF374_END (-1)
+
+typedef struct {
+    /** 0x00 */ s32 unk0;
+    /** 0x04 */ s32 unk4[3];
+} func_801AF374_arg1;
+
+#define FUNC_801AF30C_END (-1)
+
+typedef struct {
+    /** 0x00 */ s32 unk0;
+    /** 0x04 */ SVECTOR unk4;
+} func_801AF30C_arg1;
 
 s32 func_801B1190(void);
 
@@ -77,9 +93,47 @@ INCLUDE_ASM("asm/ovl/effect_087/nonmatchings/effect_087_ED38", func_801AEE3C);
 
 INCLUDE_ASM("asm/ovl/effect_087/nonmatchings/effect_087_ED38", func_801AF18C);
 
-INCLUDE_ASM("asm/ovl/effect_087/nonmatchings/effect_087_ED38", func_801AF30C);
+static void func_801AF30C(s32 arg0, func_801AF30C_arg1 *arg1, s16 *arg2) {
+    s32 recordId = arg1->unk0;
+    SVECTOR *vec;
 
-INCLUDE_ASM("asm/ovl/effect_087/nonmatchings/effect_087_ED38", func_801AF374);
+    while (recordId < arg0) {
+        if (recordId == FUNC_801AF30C_END) {
+            return;
+        }
+        arg1++;
+        recordId = arg1->unk0;
+    }
+    vec = &arg1->unk4;
+    arg1++;
+    if (recordId == arg0) {
+
+        *arg2++ = vec->vx;
+        *arg2++ = vec->vy;
+        *arg2 = vec->vz;
+    }
+}
+
+static void func_801AF374(s32 arg0, func_801AF374_arg1 *arg1, s32 *arg2) {
+    s32 recordId = arg1->unk0;
+    s32 *words;
+
+    while (recordId < arg0) {
+        if (recordId == FUNC_801AF374_END) {
+            return;
+        }
+        arg1++;
+        recordId = arg1->unk0;
+    }
+    words = arg1->unk4;
+    arg1++;
+    if (recordId == arg0) {
+
+        *arg2++ = *words++;
+        *arg2++ = *words++;
+        *arg2 = *words;
+    }
+}
 
 INCLUDE_ASM("asm/ovl/effect_087/nonmatchings/effect_087_ED38", func_801AF3DC);
 
@@ -309,7 +363,12 @@ INCLUDE_ASM("asm/ovl/effect_087/nonmatchings/effect_087_ED38", func_801B1D5C);
 
 INCLUDE_ASM("asm/ovl/effect_087/nonmatchings/effect_087_ED38", func_801B1DE4);
 
-INCLUDE_ASM("asm/ovl/effect_087/nonmatchings/effect_087_ED38", func_801B1E8C);
+void func_801B1E8C(EffectEntity *entity) {
+    if (effectDrawScriptRun((EffectDrawScript *)entity) != 0) {
+        entity->flags |= EFFECT_FLAG_STOP;
+        entity->pc++;
+    }
+}
 
 void func_801B1ED4(EffectEntity *entity) {
 }
@@ -351,7 +410,13 @@ INCLUDE_ASM("asm/ovl/effect_087/nonmatchings/effect_087_ED38", func_801B24EC);
 
 INCLUDE_ASM("asm/ovl/effect_087/nonmatchings/effect_087_ED38", func_801B254C);
 
-INCLUDE_ASM("asm/ovl/effect_087/nonmatchings/effect_087_ED38", func_801B27F0);
+static void func_801B27F0(EffectEntity *entity, EffectEntityUnk110 *arg1, u16 arg2) {
+    entity->unk110 = arg1;
+    entity->unk12E = arg2;
+    entity->unk12C = 0;
+    entity->unk130 = 0;
+    entity->unk132 = 0;
+}
 
 INCLUDE_ASM("asm/ovl/effect_087/nonmatchings/effect_087_ED38", func_801B2808);
 

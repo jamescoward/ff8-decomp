@@ -6,6 +6,9 @@
 #include "effect/effect_033_8DDC.h"
 #include "effect.h"
 #include "effect/lib/entity.h"
+#include "effect/lib/particle.h"
+
+void func_801A8DDC(EffectDrawScript *script);
 
 #define EFFECT_TINT_MAX 0x400
 
@@ -125,7 +128,15 @@ s32 func_801A942C(EffectEntity *entity) {
     return 0;
 }
 
-INCLUDE_ASM("asm/ovl/effect_033/nonmatchings/effect_033_8DDC", func_801A94CC);
+void func_801A94CC(EffectEntity *entity) {
+    EffectDrawScript *script = (EffectDrawScript *)entity;
+
+    if (entity->unk024 >= script->stopFrame) {
+        func_801A8DDC(script);
+        func_801A9098(entity);
+        entity->pc++;
+    }
+}
 
 static void func_801A9528(EffectEntity *entity) {
     if (func_801A9098(entity) != 0) {

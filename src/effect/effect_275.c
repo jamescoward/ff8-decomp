@@ -3,5 +3,9 @@
  * @brief Electrocute (Quistis)
  */
 #include "common.h"
+#include "effect.h"
+#include "effect/effect_275_118C.h"
 
-INCLUDE_ASM("asm/ovl/effect_275/nonmatchings/effect_275", func_801A0000);
+static func_800B2A84_List *func_801A0000(EffectAnimSet *arg0) {
+    return func_801A384C(arg0);
+}

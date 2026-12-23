@@ -11,6 +11,8 @@
 #include "effect/lib/tables.h"
 #include "effect/lib/common.h"
 
+void func_801A96AC(EffectDrawScript *script);
+
 #define EFFECT_FRAME_ODD 0x1
 
 #define EFFECT_SCRATCHPAD ((MATRIX *)getScratchAddr(0xB8))
@@ -159,7 +161,15 @@ static s32 func_801A9CB0(EffectEntity *entity) {
     return 0;
 }
 
-INCLUDE_ASM("asm/ovl/effect_073/nonmatchings/effect_073_96AC", func_801A9D50);
+void func_801A9D50(EffectEntity *entity) {
+    EffectDrawScript *script = (EffectDrawScript *)entity;
+
+    if (entity->unk024 >= script->stopFrame) {
+        func_801A96AC(script);
+        func_801A991C(entity);
+        entity->pc++;
+    }
+}
 
 static void func_801A9DAC(EffectEntity *entity) {
     if (func_801A991C(entity) != 0) {

@@ -11,6 +11,8 @@
 #include "effect/lib/particle.h"
 #include "effect/lib/common.h"
 
+void func_801A8D4C(EffectDrawScript *script);
+
 #define EFFECT_FRAME_ODD 0x1
 
 #define EFFECT_SCRATCHPAD ((MATRIX *)getScratchAddr(0xB8))
@@ -169,7 +171,15 @@ s32 func_801A9350(EffectEntity *entity) {
     return 0;
 }
 
-INCLUDE_ASM("asm/ovl/effect_058/nonmatchings/effect_058_8D4C", func_801A93F0);
+void func_801A93F0(EffectEntity *entity) {
+    EffectDrawScript *script = (EffectDrawScript *)entity;
+
+    if (entity->unk024 >= script->stopFrame) {
+        func_801A8D4C(script);
+        func_801A8FBC(entity);
+        entity->pc++;
+    }
+}
 
 static void func_801A944C(EffectEntity *entity) {
     if (func_801A8FBC(entity) != 0) {

@@ -8,6 +8,8 @@
 #include "effect/lib/entity.h"
 #include "effect/lib/tables.h"
 
+void func_801A8DDC(EffectDrawScript *script);
+
 void func_801A9524(EffectEntity *entity);
 
 static void func_801A949C(EffectEntity *entity);
@@ -33,7 +35,15 @@ INCLUDE_ASM("asm/ovl/effect_043/nonmatchings/effect_043_8DDC", func_801A9084);
 
 INCLUDE_ASM("asm/ovl/effect_043/nonmatchings/effect_043_8DDC", func_801A9230);
 
-INCLUDE_ASM("asm/ovl/effect_043/nonmatchings/effect_043_8DDC", func_801A92C4);
+void func_801A92C4(EffectEntity *entity) {
+    EffectDrawScript *script = (EffectDrawScript *)entity;
+
+    if (entity->unk024 >= script->stopFrame) {
+        func_801A8DDC(script);
+        func_801A9084(entity);
+        entity->pc++;
+    }
+}
 
 static void func_801A9320(EffectEntity *entity) {
     if (func_801A9084(entity) != 0) {

@@ -7,6 +7,8 @@
 #include "effect.h"
 #include "snd_init.h"
 
+void func_8019331C(struct EffectAttachment *arg0, struct EffectAttachment_unk00C *arg1, s16 arg2);
+
 typedef struct {
     /** 0x00 */ func_800B2A84_Node node;
     /** 0x0C */ s16 unkC;
@@ -235,7 +237,9 @@ INCLUDE_ASM("asm/ovl/effect_191/nonmatchings/effect_191", func_801933F0);
 
 INCLUDE_ASM("asm/ovl/effect_191/nonmatchings/effect_191", func_801934E0);
 
-INCLUDE_ASM("asm/ovl/effect_191/nonmatchings/effect_191", func_80193564);
+static void func_80193564(BattleEffectSlot *arg0, s16 arg1) {
+    func_8019331C(&arg0->unk060, &arg0->unk060.unk00C, arg1);
+}
 
 INCLUDE_ASM("asm/ovl/effect_191/nonmatchings/effect_191", func_80193594);
 

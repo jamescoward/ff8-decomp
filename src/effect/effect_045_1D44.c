@@ -11,6 +11,67 @@
 #include "battle/bc_object16.h"
 #include "effect/lib/common.h"
 #include "effect/lib/rotz.h"
+#include "effect/lib/tint.h"
+
+extern SVECTOR D_801D0D38;
+
+typedef struct {
+    /** 0x00 */ MATRIX unk0;
+    /** 0x20 */ VECTOR unk20;
+    /** 0x30 */ s32 unk30;
+} func_801A53C4_scratch;
+
+void MatrixNormal(MATRIX *m, MATRIX *n); // psxsdk/libgte.h has no prototype for it
+
+#define FUNC_801A2470_XY(x, y) ((x) | ((y) << 16))
+
+typedef struct {
+    /** 0x00 */ u32 tag;
+    /** 0x04 */ u32 rgb;
+    /** 0x08 */ u32 xy0;
+    /** 0x0C */ u32 xy1;
+    /** 0x10 */ u32 xy2;
+    /** 0x14 */ u32 xy3;
+} func_801A2470_prim;
+
+typedef struct {
+    /** 0x00 */ u8 pad0[0x24];
+    /** 0x24 */ s16 unk24;
+    /** 0x26 */ u16 flags;
+    /** 0x28 */ u8 pad28[0x30 - 0x28];
+    /** 0x30 */ union {
+        EffectTintStep step;
+        u32 word;
+    } unk30;
+    /** 0x34 */ EffectTintStep *unk34;
+    /** 0x38 */ s16 unk38;
+    /** 0x3A */ s16 unk3A;
+} func_801A2470_arg0;
+
+#define FUNC_801A20E8_XY(x, y) ((x) | ((y) << 16))
+
+typedef struct {
+    /** 0x00 */ u32 tag;
+    /** 0x04 */ u32 rgb;
+    /** 0x08 */ u32 xy0;
+    /** 0x0C */ u32 xy1;
+    /** 0x10 */ u32 xy2;
+    /** 0x14 */ u32 xy3;
+} func_801A20E8_prim;
+
+typedef struct {
+    /** 0x00 */ u8 pad0[0x24];
+    /** 0x24 */ s16 unk24;
+    /** 0x26 */ u16 flags;
+    /** 0x28 */ u8 pad28[0x30 - 0x28];
+    /** 0x30 */ union {
+        EffectTintStep step;
+        u32 word;
+    } unk30;
+    /** 0x34 */ EffectTintStep *unk34;
+    /** 0x38 */ s16 unk38;
+    /** 0x3A */ s16 unk3A;
+} func_801A20E8_arg0;
 
 typedef struct {
     /** 0x00 */ u8 pad0[0x1C];
@@ -134,7 +195,73 @@ void func_801A20A0(EffectEntity *entity) {
     }
 }
 
-INCLUDE_ASM("asm/ovl/effect_045/nonmatchings/effect_045_1D44", func_801A20E8);
+void func_801A20E8(EffectEntity *entity) {
+    func_801A20E8_arg0 *script = (func_801A20E8_arg0 *)entity;
+    EffectTintStep *steps = script->unk34;
+    EffectTintStep step = steps[script->unk3A];
+    s32 draw = 1;
+
+    if (step.op == 0xFF) {
+        script->flags |= EFFECT_FLAG_STOP;
+        draw = 0;
+    } else if (step.op == 0xFE) {
+        if (script->unk24 >= step.b && D_801D0D60 == 0) {
+            script->unk3A++;
+            script->unk30.step = steps[script->unk3A];
+        }
+    } else {
+        script->unk30.step = steps[script->unk3A];
+        if (D_801D0D60 == 0) {
+            script->unk3A++;
+        }
+    }
+    if (draw == 1) {
+        u32 *ot = &D_800FA5E8->frontOT[2];
+        func_801A20E8_prim *quad = (func_801A20E8_prim *)D_800FA5F0;
+        DR_MODE *mode;
+
+        quad->rgb = script->unk30.word;
+        setPolyF4(quad);
+        setSemiTrans(quad, 1);
+        quad->xy0 = FUNC_801A20E8_XY(0, 0);
+        quad->xy1 = FUNC_801A20E8_XY(160, 0);
+        quad->xy2 = FUNC_801A20E8_XY(0, 120);
+        quad->xy3 = FUNC_801A20E8_XY(160, 120);
+        AddPrim(ot, quad);
+        quad++;
+        quad->rgb = script->unk30.word;
+        setPolyF4(quad);
+        setSemiTrans(quad, 1);
+        quad->xy0 = FUNC_801A20E8_XY(160, 0);
+        quad->xy1 = FUNC_801A20E8_XY(320, 0);
+        quad->xy2 = FUNC_801A20E8_XY(160, 120);
+        quad->xy3 = FUNC_801A20E8_XY(320, 120);
+        AddPrim(ot, quad);
+        quad++;
+        quad->rgb = script->unk30.word;
+        setPolyF4(quad);
+        setSemiTrans(quad, 1);
+        quad->xy0 = FUNC_801A20E8_XY(0, 120);
+        quad->xy1 = FUNC_801A20E8_XY(160, 120);
+        quad->xy2 = FUNC_801A20E8_XY(0, 240);
+        quad->xy3 = FUNC_801A20E8_XY(160, 240);
+        AddPrim(ot, quad);
+        quad++;
+        quad->rgb = script->unk30.word;
+        setPolyF4(quad);
+        setSemiTrans(quad, 1);
+        quad->xy0 = FUNC_801A20E8_XY(160, 120);
+        quad->xy1 = FUNC_801A20E8_XY(320, 120);
+        quad->xy2 = FUNC_801A20E8_XY(160, 240);
+        quad->xy3 = FUNC_801A20E8_XY(320, 240);
+        AddPrim(ot, quad);
+        quad++;
+        mode = (DR_MODE *)quad;
+        SetDrawMode(mode, 0, 0, GetTPage(0, 1, 640, 0), NULL);
+        AddPrim(ot, mode);
+        D_800FA5F0 = (s32)(mode + 1);
+    }
+}
 
 void func_801A23A4(EffectEntity *entity) {
 }
@@ -157,7 +284,73 @@ static s32 func_801A23AC(EffectEntity *entity) {
     return 0;
 }
 
-INCLUDE_ASM("asm/ovl/effect_045/nonmatchings/effect_045_1D44", func_801A2470);
+void func_801A2470(EffectEntity *entity) {
+    func_801A2470_arg0 *script = (func_801A2470_arg0 *)entity;
+    EffectTintStep *steps = script->unk34;
+    EffectTintStep step = steps[script->unk3A];
+    s32 draw = 1;
+
+    if (step.op == 0xFF) {
+        script->flags |= EFFECT_FLAG_STOP;
+        draw = 0;
+    } else if (step.op == 0xFE) {
+        if (script->unk24 >= step.b && D_801D0D60 == 0) {
+            script->unk3A++;
+            script->unk30.step = steps[script->unk3A];
+        }
+    } else {
+        script->unk30.step = steps[script->unk3A];
+        if (D_801D0D60 == 0) {
+            script->unk3A++;
+        }
+    }
+    if (draw == 1) {
+        u32 *ot = &D_800FA5E8->frontOT[2];
+        func_801A2470_prim *quad = (func_801A2470_prim *)D_800FA5F0;
+        DR_MODE *mode;
+
+        quad->rgb = script->unk30.word;
+        setPolyF4(quad);
+        setSemiTrans(quad, 1);
+        quad->xy0 = FUNC_801A2470_XY(0, 0);
+        quad->xy1 = FUNC_801A2470_XY(160, 0);
+        quad->xy2 = FUNC_801A2470_XY(0, 120);
+        quad->xy3 = FUNC_801A2470_XY(160, 120);
+        AddPrim(ot, quad);
+        quad++;
+        quad->rgb = script->unk30.word;
+        setPolyF4(quad);
+        setSemiTrans(quad, 1);
+        quad->xy0 = FUNC_801A2470_XY(160, 0);
+        quad->xy1 = FUNC_801A2470_XY(320, 0);
+        quad->xy2 = FUNC_801A2470_XY(160, 120);
+        quad->xy3 = FUNC_801A2470_XY(320, 120);
+        AddPrim(ot, quad);
+        quad++;
+        quad->rgb = script->unk30.word;
+        setPolyF4(quad);
+        setSemiTrans(quad, 1);
+        quad->xy0 = FUNC_801A2470_XY(0, 120);
+        quad->xy1 = FUNC_801A2470_XY(160, 120);
+        quad->xy2 = FUNC_801A2470_XY(0, 240);
+        quad->xy3 = FUNC_801A2470_XY(160, 240);
+        AddPrim(ot, quad);
+        quad++;
+        quad->rgb = script->unk30.word;
+        setPolyF4(quad);
+        setSemiTrans(quad, 1);
+        quad->xy0 = FUNC_801A2470_XY(160, 120);
+        quad->xy1 = FUNC_801A2470_XY(320, 120);
+        quad->xy2 = FUNC_801A2470_XY(160, 240);
+        quad->xy3 = FUNC_801A2470_XY(320, 240);
+        AddPrim(ot, quad);
+        quad++;
+        mode = (DR_MODE *)quad;
+        SetDrawMode(mode, 0, 0, GetTPage(0, 1, 640, 0), NULL);
+        AddPrim(ot, mode);
+        D_800FA5F0 = (s32)(mode + 1);
+    }
+}
 
 void func_801A272C(EffectEntity *entity) {
     entity->unk038.vx--;
@@ -239,4 +432,46 @@ void func_801A52A4(func_801A52A4_arg0 *arg0) {
     func_800B36B8(sizeof(BattleEffectPrim));
 }
 
-INCLUDE_ASM("asm/ovl/effect_045/nonmatchings/effect_045_1D44", func_801A53C4);
+s32 func_801A53C4(BattleEffectSlot *arg0, s32 arg1, s32 arg2, MATRIX *arg3) {
+    SVECTOR pos;
+    EffectSkeleton *skeleton;
+    EffectJoint *joint;
+    func_801A53C4_scratch *scratch;
+
+    if (!(arg0->flags & BATTLE_SLOT_FLAG_UNK02)) {
+
+        pos.vx = arg0->pos.vx;
+        pos.vy = arg0->pos.vy;
+        pos.vz = arg0->pos.vz;
+        return -1;
+    }
+    scratch = func_800B3698(sizeof(func_801A53C4_scratch));
+    skeleton = arg0->unk060.mesh->skeleton;
+    joint = skeleton->joints;
+    if (arg1 >= EFFECT_SKELETON_UNK_F0) {
+        arg1 = skeleton->unk004[arg1 - EFFECT_SKELETON_UNK_F0];
+        if (arg1 & EFFECT_SKELETON_FLAG_80) {
+            arg2 = ONE;
+            arg1 &= ~EFFECT_SKELETON_FLAG_80;
+        }
+    }
+    joint += arg1;
+    if (joint->unk000 >= 0) {
+        D_801D0D38.vz = (joint->unk002 * arg2) >> 12;
+    } else {
+        D_801D0D38.vz = 0;
+    }
+    CompMatrix(&arg0->mtx, &joint->mtx, &scratch->unk0);
+    SetRotMatrix(&scratch->unk0);
+    SetTransMatrix(&scratch->unk0);
+    RotTrans(&D_801D0D38, &scratch->unk20, &scratch->unk30);
+    pos.vx = scratch->unk20.vx;
+    pos.vy = scratch->unk20.vy;
+    pos.vz = scratch->unk20.vz;
+    MatrixNormal(&scratch->unk0, arg3);
+    arg3->t[0] = pos.vx;
+    arg3->t[1] = pos.vy;
+    arg3->t[2] = pos.vz;
+    func_800B36B8(sizeof(func_801A53C4_scratch));
+    return 0;
+}

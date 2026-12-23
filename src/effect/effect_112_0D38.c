@@ -3,6 +3,7 @@
  * @brief Meteor Barret (Zell's Finisher)
  */
 #include "common.h"
+#include "effect/effect_112_0D38.h"
 
 INCLUDE_ASM("asm/ovl/effect_112/nonmatchings/effect_112_0D38", func_801A0D38);
 

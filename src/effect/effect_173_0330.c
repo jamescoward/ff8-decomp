@@ -5,6 +5,20 @@
 #include "common.h"
 #include "effect/lib/func_801A0370.h"
 
+#define FUNC_801A0968_END (-1)
+
+typedef struct {
+    /** 0x00 */ s32 unk0;
+    /** 0x04 */ s32 unk4[3];
+} func_801A0968_arg1;
+
+#define FUNC_801A0900_END (-1)
+
+typedef struct {
+    /** 0x00 */ s32 unk0;
+    /** 0x04 */ SVECTOR unk4;
+} func_801A0900_arg1;
+
 void func_801A0330(EffectVertexAnim *anim, s32 frameA, s32 frameB, s32 t, SVECTOR *out) {
     func_801A0370_1(anim, frameA, frameB, t, out);
 }
@@ -13,9 +27,47 @@ INCLUDE_ASM("asm/ovl/effect_173/nonmatchings/effect_173_0330", func_801A0434);
 
 INCLUDE_ASM("asm/ovl/effect_173/nonmatchings/effect_173_0330", func_801A0780);
 
-INCLUDE_ASM("asm/ovl/effect_173/nonmatchings/effect_173_0330", func_801A0900);
+static void func_801A0900(s32 arg0, func_801A0900_arg1 *arg1, s16 *arg2) {
+    s32 recordId = arg1->unk0;
+    SVECTOR *vec;
 
-INCLUDE_ASM("asm/ovl/effect_173/nonmatchings/effect_173_0330", func_801A0968);
+    while (recordId < arg0) {
+        if (recordId == FUNC_801A0900_END) {
+            return;
+        }
+        arg1++;
+        recordId = arg1->unk0;
+    }
+    vec = &arg1->unk4;
+    arg1++;
+    if (recordId == arg0) {
+
+        *arg2++ = vec->vx;
+        *arg2++ = vec->vy;
+        *arg2 = vec->vz;
+    }
+}
+
+static void func_801A0968(s32 arg0, func_801A0968_arg1 *arg1, s32 *arg2) {
+    s32 recordId = arg1->unk0;
+    s32 *words;
+
+    while (recordId < arg0) {
+        if (recordId == FUNC_801A0968_END) {
+            return;
+        }
+        arg1++;
+        recordId = arg1->unk0;
+    }
+    words = arg1->unk4;
+    arg1++;
+    if (recordId == arg0) {
+
+        *arg2++ = *words++;
+        *arg2++ = *words++;
+        *arg2 = *words;
+    }
+}
 
 INCLUDE_ASM("asm/ovl/effect_173/nonmatchings/effect_173_0330", func_801A09D0);
 
