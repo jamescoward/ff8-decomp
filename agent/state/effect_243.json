@@ -1515,6 +1515,16 @@
   "status": "matched",
   "updated": "2026-12-22"
  },
+ "asm/ovl/effect_243/nonmatchings/effect_243/func_801A7EE4": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "While D_801CDE44 is set, it only copies D_801CCF78->unkC8 into D_801CCF60->unk3E. Otherwise it sets D_801CDE44, works out a file number and a destination address from the script words (D_801CCF60->unk4A and D_801CCF7C[1]), stores the destination in D_801CCF64->unkB4 and, on most paths, in D_801CC9F8, starts a CD read through func_8009B5C4 with func_801A80AC (which clears D_801CDE44) as the callback, and moves D_801CCF7C on by one or two halfwords."
+  ],
+  "status": "matched",
+  "updated": "2026-12-23"
+ },
  "asm/ovl/effect_243/nonmatchings/effect_243/func_801A80AC": {
   "attempts": 1,
   "best_diff": 0,
