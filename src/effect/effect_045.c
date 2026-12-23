@@ -8,7 +8,15 @@
 
 INCLUDE_ASM("asm/ovl/effect_045/nonmatchings/effect_045", func_801A0000);
 
-INCLUDE_ASM("asm/ovl/effect_045/nonmatchings/effect_045", func_801A0228);
+s32 func_801A0228(s16 arg0) {
+    s32 changed = 0;
+
+    if (D_801A7B80->unk44 == D_801A7B80->unk40 && D_801A7B80->unk44 == arg0 - 1) {
+        D_801A7B80->unk44 = arg0;
+        changed = 1;
+    }
+    return changed;
+}
 
 INCLUDE_ASM("asm/ovl/effect_045/nonmatchings/effect_045", func_801A026C);
 
