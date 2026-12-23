@@ -77,6 +77,7 @@ typedef struct {
 #define D_801B8A98_STRUCT_UNK4A_FLAG_4000 0x4000
 #define D_801B8A98_STRUCT_UNK4A_FLAG_8000 0x8000
 #define D_801B8A98_STRUCT_UNK4A_MASK_FF 0xFF
+#define D_801B8A98_STRUCT_UNK4A_MASK_7000 0x7000
 #define D_801B8A98_STRUCT_UNK4A_MASK_7F00 0x7F00
 #define D_801B8A9C_STRUCT_UNK0_FLAG_2000 0x2000
 #define D_801B8A9C_STRUCT_UNK0_FLAG_8000 0x8000
@@ -100,6 +101,7 @@ typedef struct {
     /** 0x10 */ u8 pad10[0x4];
     /** 0x14 */ s32 unk14;
     /** 0x18 */ s32 unk18;
+    /** 0x1C */ s32 unk1C;
 } D_801B8530_Struct;
 
 typedef struct {
@@ -275,6 +277,9 @@ typedef struct {
 #define D_801B8AB0_STRUCT_UNK92_FLAG_20 0x20
 #define D_801B8AB0_STRUCT_UNK92_MASK_19F 0x19F
 #define D_801B8AB0_STRUCT_UNK92_MASK_FF9F 0xFF9F
+#define D_801B8AB0_STRUCT_UNKA0_FLAG_400 0x400
+#define D_801B8AB0_STRUCT_UNKA0_FLAG_800 0x800
+#define D_801B8AB0_STRUCT_UNKA0_FLAG_1000 0x1000
 #define D_801B8AB0_STRUCT_UNKCA_FLAG_8000 0x8000
 #define D_801B8AB0_STRUCT_UNKCC_FLAG_2000000 0x2000000
 #define D_801B8AB0_STRUCT_UNKCC_FLAG_8000000 0x8000000
@@ -320,6 +325,10 @@ typedef struct {
     /** 0xD0 */ u8 unkD0;
     /** 0xD1 */ u8 unkD1;
     /** 0xD2 */ u8 unkD2;
+    /** 0xD3 */ u8 padD3[0x1];
+    /** 0xD4 */ u8 *unkD4;
+    /** 0xD8 */ u8 *unkD8;
+    /** 0xDC */ s32 unkDC;
 } D_801B8A9C_Struct;
 
 typedef union {
@@ -451,7 +460,8 @@ typedef struct D_801B8A98_Struct {
     /** 0x00 */ D_801AE5CC_Struct unk0;
     /** 0x1C */ u8 pad1C[0x22];
     /** 0x3E */ s16 unk3E;
-    /** 0x40 */ u8 pad40[0x2];
+    /** 0x40 */ u8 pad40[0x1];
+    /** 0x41 */ s8 unk41;
     /** 0x42 */ u8 unk42;
     /** 0x43 */ u8 unk43;
     /** 0x44 */ u8 unk44;
@@ -473,6 +483,8 @@ typedef struct D_801B8A98_Struct {
 #define D_801B9600_COUNT 4
 #define D_801B9680_COUNT 4
 #define D_801B9700_COUNT 16
+#define D_801B9780_COUNT 2
+#define D_801B9840_COUNT 2
 #define D_801B9980_COUNT 16
 extern s32 D_801AE5A0[D_801AE5A0_COUNT];
 extern D_801AE5CC_Struct D_801AE5CC;
@@ -508,6 +520,8 @@ extern s16 D_801B9440[D_801B9440_COUNT];
 extern D_801B9600_Struct D_801B9600[D_801B9600_COUNT];
 extern D_801B8C40_Struct D_801B9680[D_801B9680_COUNT];
 extern RECT D_801B9700[D_801B9700_COUNT];
+extern DRAWENV D_801B9780[D_801B9780_COUNT];
+extern DISPENV D_801B9840[D_801B9840_COUNT];
 extern u8 D_801B997C;
 extern u8 D_801B997D;
 extern u8 D_801B997E;
