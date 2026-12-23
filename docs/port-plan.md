@@ -403,8 +403,9 @@ for those.
 
 ## Phase E: a game that plays from start to finish
 
-The owner set this order on 23 December 2026. A daily session takes the first item with
-something left to do, one part of it per pull request, and adds a "So far:" note under the item.
+The owner set this order on 23 December 2026. Scheduled sessions work on it, one on battles (items
+1 and 3) and one on speed (item 2), one part per pull request, and add a "So far:" note under the
+item.
 
 1. **Battles that play from start to finish**, on many stages, with attacks, magic, Guardian
    Forces and items, ending in a win, a loss or an escape, and going back to the field or the world
