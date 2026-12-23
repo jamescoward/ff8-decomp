@@ -350,6 +350,7 @@ In these the C does leave the local unset on some path:
 | `func_800B2224` (`src/battle/bc_object9.c`) | `ret` | a size of 0 |
 | `func_8009AC9C` (`src/field/fe_object1.c`) | `bestIdx` | the point is in no triangle |
 | `func_800A8DAC`, `func_800A97E4` (`src/field/fe_object1b.c`) | `ret` | most commands |
+| `setupPlayerHand` (`src/tripletriad/be_object3.c`) | `node` | a card game where the hand is picked. The register has the only caller's context, whose counter is `arg0`; the port has a patch |
 | `buildGradientFade` (`src/tripletriad/be_object3.c`) | `lvl` | a variant other than 2 to 4 |
 | `func_800B1FD0` (`src/world/we_object6.c`) | `val` | no slots |
 | `getAbilityNamePtr` (`src/menu/menujnc2/menujnc2.c`) | `result` | a type above 2 |

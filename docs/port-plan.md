@@ -475,6 +475,11 @@ the ones the story needs in the summary.
 
    So far: the committed route goes from NEW GAME through the first battle and the first save to the world
    map on the host. The Fire Cavern has been played too, Ifrit included, from the save made there.
+   The systems around the story work on the host too. Triple Triad goes from a challenge in Balamb to the end,
+   with each rule and trade rule, won, lost and drawn. So do shops (buying and selling), the junk shop, the SeeD
+   test, draw points, items and magic from the menu, junctioning Guardian Forces and magic, refining, the junction
+   party for Laguna's dream, the tutorial and Information pages, and saving over an old save and loading it. Most
+   were started directly from a field, with a party and items set for the test, and none was compared with the PS1.
 
 After that: what is left of the other three discs (below), then what the end of Phase D leaves for later.
 
