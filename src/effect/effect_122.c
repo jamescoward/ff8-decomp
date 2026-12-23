@@ -3,7 +3,9 @@
  * @brief Silence
  */
 #include "common.h"
+#include "effect.h"
 #include "effect/effect_122.h"
+#include "effect/effect_122_2FE8.h"
 #include "psxsdk/inline_c.h"
 
 static EffectTri *func_801A0020(EffectPrimBuild *prim, u32 *ot, s32 otShift, EffectTri *head);
@@ -15,7 +17,9 @@ static EffectTri *func_801A10DC(EffectPrimBuild *prim, u32 *ot, s32 otShift, Eff
 static EffectTri *func_801A1480(EffectPrimBuild *prim, u32 *ot, s32 otShift, EffectTri *head);
 static EffectTri *func_801A1840(EffectPrimBuild *prim, u32 *ot, s32 otShift, EffectTri *head);
 
-INCLUDE_ASM("asm/ovl/effect_122/nonmatchings/effect_122", func_801A0000);
+func_800B2A84_List *func_801A0000(EffectAnimSet *arg0) {
+    return func_801A32CC(arg0);
+}
 
 static EffectTri *func_801A0020(EffectPrimBuild *prim, u32 *ot, s32 otShift, EffectTri *head) {
     EffectEmitTri *entry;
