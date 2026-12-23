@@ -12,5 +12,23 @@
   ],
   "status": "skipped",
   "updated": "2026-12-20"
+ },
+ "asm/ovl/effect_145/nonmatchings/effect_145/func_801A32DC": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-23",
+    "status": "matched"
+   }
+  ],
+  "model": "opus",
+  "notes": [
+   "Per-frame task callback that func_801A0000 installs on the list D_801BCA40. It points D_801CD870 at one of the two 0x8000-byte halves of D_801BD870, chosen by the low bit of the counter at offset 0xC, then runs the tasks in D_801BD860, calls func_801A31AC and increments the counter. It returns 2 when no tasks in D_801BD860 are left running, otherwise 0."
+  ],
+  "status": "matched",
+  "updated": "2026-12-23"
  }
 }
