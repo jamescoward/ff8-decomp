@@ -337,7 +337,7 @@ typedef union {
 typedef union {
     MATRIX mtx;
     u8 bytes[sizeof(MATRIX)];
-    s32 words[5];
+    s32 words[sizeof(MATRIX) / sizeof(s32)];
 } D_801CDAC8_Struct;
 
 // The original keeps a halfword in the two bytes a MATRIX leaves unused between m and t.
@@ -370,6 +370,7 @@ typedef union {
     } words;
     /** 0x00 */ VECTOR vec;
     /** 0x00 */ MATRIX mtx;
+    /** 0x00 */ s32 wordArray[sizeof(MATRIX) / sizeof(s32)];
 } D_801CCF5C_Struct_Unk20;
 
 typedef union {
@@ -385,7 +386,7 @@ typedef union {
 typedef union {
     /** 0x00 */ SVECTOR sv;
     /** 0x00 */ MATRIX mtx;
-    /** 0x00 */ s32 words[5];
+    /** 0x00 */ s32 words[sizeof(MATRIX) / sizeof(s32)];
 } D_801CCF5C_Struct_UnkA0;
 
 typedef struct {

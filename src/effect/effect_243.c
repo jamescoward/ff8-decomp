@@ -26,6 +26,7 @@
 #define FUNC_801A11DC_FLAG_4000 0x4000
 #define FUNC_801A11DC_MASK_3FFF 0x3FFF
 #define FUNC_801A11DC_MASK_3 0x3
+#define FUNC_801A1440_COUNT 6
 #define FUNC_801A18F0_COUNT 12
 #define FUNC_801A5280_SIZE 20
 #define FUNC_801A6578_COUNT 4
@@ -45,21 +46,14 @@ typedef struct {
     /** 0x150 */ u8 pad150[0x30];
 } func_801A0184_scratch;
 
-// func_801A510C fills the matrix a word at a time.
-typedef union {
-    /** 0x00 */ MATRIX mtx;
-    /** 0x00 */ s32 words[5];
-} func_801A54B0_view_UnkE0;
-
 /**
- * func_801A2F20, func_801A510C, func_801A5340 and func_801A54B0 lay the end of D_801CCF5C_Struct out
- * differently: their matrix overlaps both unkD0 and unkF0, and the scale vector of the last two overlaps
- * unkD0, so no field of the shared struct can hold them.
+ * func_801A1440, func_801A2F20, func_801A510C, func_801A5340 and func_801A54B0 lay the end of
+ * D_801CCF5C_Struct out differently: their matrix at 0xE0 overlaps both unkD0 and unkF0, and at 0xC0 the matrix
+ * of the first and the scale vector of the last two overlap unkD0, so no field of the shared struct can hold them.
  */
 typedef struct {
     /** 0x00 */ u8 pad0[0xC0];
-    /** 0xC0 */ D_801CCF5C_Struct_Unk20 unkC0;
-    /** 0xE0 */ func_801A54B0_view_UnkE0 unkE0;
+    /** 0xC0 */ D_801CCF5C_Struct_Unk20 unkC0[2];
 } func_801A54B0_view;
 
 /**
@@ -77,6 +71,12 @@ typedef union {
         /** 0xE0 */ D_801CD108_Struct unkE0;
     } matrix;
 } func_801A2E54_view;
+
+// The match needs one local for both the word copied to and the matrix built there afterwards.
+typedef union {
+    s32 *words;
+    MATRIX *mtx;
+} func_801A1440_matrix;
 
 // The match needs one local for both the index passed in and the pointer returned.
 typedef union {
@@ -546,7 +546,52 @@ INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A1324);
 
 INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A13B4);
 
-INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A1440);
+MATRIX *func_801A1440(SVECTOR *arg0, s32 arg1) {
+    func_801A54B0_view *view;
+    func_801A1440_matrix x;
+    MATRIX *y;
+    MATRIX *z;
+    D_801CCF5C_Struct_Unk20 *last;
+    s32 *src;
+    s32 i;
+
+    if (arg1 != 0) {
+        src = D_801CDAC8[0].words;
+        x.words = D_801CCF5C->unkA0.words;
+        last = &((func_801A54B0_view *)D_801CCF5C)->unkC0[1];
+        // The match needs src and x walked, and both matrices of unkC0 reached from the second one.
+        for (i = 0; i < FUNC_801A1440_COUNT; i++, x.words++) {
+            last[0].wordArray[i] = last[-1].wordArray[i] = *x.words = *src++;
+        }
+        view = (func_801A54B0_view *)D_801CCF5C;
+        x.mtx = &D_801CCF5C->unkA0.mtx;
+        RotMatrixX(arg0->vx, x.mtx);
+        y = &view->unkC0[0].mtx;
+        RotMatrixY(arg0->vy, y);
+        z = &view->unkC0[1].mtx;
+        RotMatrixZ(arg0->vz, z);
+        switch (arg1) {
+        case 2:
+            MulMatrix2(x.mtx, z);
+            MulMatrix(z, y);
+            return z;
+        case 1:
+            MulMatrix2(z, x.mtx);
+            MulMatrix0(x.mtx, y, z);
+            return z;
+        case 3:
+            RotMatrixYXZ(arg0, &((func_801A54B0_view *)D_801CCF5C)->unkC0[1].mtx);
+            break;
+        default:
+            // The callers pass 0, 1, the top four bits of D_801CCF60->unk4A (0 to 15) or a halfword from the
+            // script at D_801CCF7C, so nothing in the code rules this path out.
+            return; // the match needs the bare return: the original sets no return value here
+        }
+    } else {
+        RotMatrix(arg0, &((func_801A54B0_view *)D_801CCF5C)->unkC0[1].mtx);
+    }
+    return &((func_801A54B0_view *)D_801CCF5C)->unkC0[1].mtx;
+}
 
 static void func_801A15C0(MATRIX *arg0, MATRIX *arg1) {
     // The match needs the copy done two words at a time; assigning the struct moves four at a time.
@@ -1026,13 +1071,13 @@ void func_801A2F20(SVECTOR *arg0, SVECTOR *arg1, s32 arg2, s32 arg3) {
     SetTransMatrix(&entry->mtx);
     transView = (func_801A54B0_view *)D_801CCF5C;
     // The translation words of the matrix are the first three words of a VECTOR.
-    RotTrans(arg0, (VECTOR *)transView->unkE0.mtx.t, &transView->unkC0.vec.vx);
-    MulMatrix2(&entry->mtx, &((func_801A54B0_view *)D_801CCF5C)->unkE0.mtx);
+    RotTrans(arg0, (VECTOR *)transView->unkC0[1].mtx.t, &transView->unkC0[0].vec.vx);
+    MulMatrix2(&entry->mtx, &((func_801A54B0_view *)D_801CCF5C)->unkC0[1].mtx);
     view = (func_801A54B0_view *)D_801CCF5C;
-    view->unkC0.vec.vx = view->unkC0.vec.vy = view->unkC0.vec.vz = arg2;
-    ScaleMatrix(&view->unkE0.mtx, &view->unkC0.vec);
-    SetRotMatrix(&((func_801A54B0_view *)D_801CCF5C)->unkE0.mtx);
-    SetTransMatrix(&((func_801A54B0_view *)D_801CCF5C)->unkE0.mtx);
+    view->unkC0[0].vec.vx = view->unkC0[0].vec.vy = view->unkC0[0].vec.vz = arg2;
+    ScaleMatrix(&view->unkC0[1].mtx, &view->unkC0[0].vec);
+    SetRotMatrix(&((func_801A54B0_view *)D_801CCF5C)->unkC0[1].mtx);
+    SetTransMatrix(&((func_801A54B0_view *)D_801CCF5C)->unkC0[1].mtx);
 }
 
 void func_801A2FF4(s32 arg0) {
@@ -1524,22 +1569,22 @@ void func_801A510C(u32 arg0) {
     func_801A54B0_view *view = (func_801A54B0_view *)D_801CCF5C;
     func_801A54B0_view *vectorView; // reusing view for the last block swaps two registers and breaks the match
 
-    view->unkE0.words[0] = ONE;
-    view->unkE0.words[1] = ONE << 16;
-    view->unkE0.words[2] = 0;
-    view->unkE0.words[3] = ONE;
-    view->unkE0.words[4] = 0;
-    SetLightMatrix(&view->unkE0.mtx);
+    view->unkC0[1].wordArray[0] = ONE;
+    view->unkC0[1].wordArray[1] = ONE << 16;
+    view->unkC0[1].wordArray[2] = 0;
+    view->unkC0[1].wordArray[3] = ONE;
+    view->unkC0[1].wordArray[4] = 0;
+    SetLightMatrix(&view->unkC0[1].mtx);
     view = (func_801A54B0_view *)D_801CCF5C;
-    view->unkE0.words[0] = (arg0 & 0xFF) << 5;
-    view->unkE0.words[1] = (arg0 & 0xFF00) << 13;
-    view->unkE0.words[3] = ((arg0 >> 16) & 0xFF) << 5;
-    SetColorMatrix(&view->unkE0.mtx);
+    view->unkC0[1].wordArray[0] = (arg0 & 0xFF) << 5;
+    view->unkC0[1].wordArray[1] = (arg0 & 0xFF00) << 13;
+    view->unkC0[1].wordArray[3] = ((arg0 >> 16) & 0xFF) << 5;
+    SetColorMatrix(&view->unkC0[1].mtx);
     SetBackColor(0, 0, 0);
     vectorView = (func_801A54B0_view *)D_801CCF5C;
-    vectorView->unkE0.words[0] = (ONE << 16) | ONE;
-    vectorView->unkE0.words[1] = ONE;
-    gte_ldv0(&vectorView->unkE0);
+    vectorView->unkC0[1].wordArray[0] = (ONE << 16) | ONE;
+    vectorView->unkC0[1].wordArray[1] = ONE;
+    gte_ldv0(&vectorView->unkC0[1]);
 }
 
 void func_801A51CC(void) {
@@ -1625,9 +1670,9 @@ void func_801A5338(void) {
 void func_801A5340(void) {
     func_801A54B0_view *view = (func_801A54B0_view *)D_801CCF5C;
     D_801CD108_Struct *entry = func_801A13B4(D_801CCF78->unk9C);
-    D_801CCF5C_Struct_Unk20 *unkC0 = &view->unkC0;
+    D_801CCF5C_Struct_Unk20 *unkC0 = &view->unkC0[0];
     // Using view here breaks the match: D_801CCF5C has to be read again after the call.
-    MATRIX *matrix = &((func_801A54B0_view *)D_801CCF5C)->unkE0.mtx;
+    MATRIX *matrix = &((func_801A54B0_view *)D_801CCF5C)->unkC0[1].mtx;
 
     unkC0->parts.unk10.vx = D_801CCF78->unk8C.vx << 4;
     unkC0->parts.unk10.vy = D_801CCF78->unk8C.vy << 4;
@@ -1661,7 +1706,7 @@ void func_801A53FC(void) {
 
 void func_801A54B0(void) {
     func_801A54B0_view *view = (func_801A54B0_view *)D_801CCF5C;
-    D_801CCF5C_Struct_Unk20 *unkC0 = &view->unkC0;
+    D_801CCF5C_Struct_Unk20 *unkC0 = &view->unkC0[0];
     MATRIX *matrix;
     // Holds the matrix pointer too: the match needs one variable for the scale values and the pointer.
     s32 value;
@@ -1674,7 +1719,7 @@ void func_801A54B0(void) {
     unkC0->parts.unk0.vx = 0;
     unkC0->parts.unk0.vy = 0;
     unkC0->parts.unk0.vz = D_801CCF78->unk8C.vz;
-    matrix = &view->unkE0.mtx;
+    matrix = &view->unkC0[1].mtx;
     value = (s32)&D_801CDAC8[D_801CCF78->unkDE & D_801CCF78_STRUCT_UNKDE_MASK_3];
     RotMatrix(&unkC0->parts.unk0, matrix);
     MulMatrix2((MATRIX *)value, matrix);
