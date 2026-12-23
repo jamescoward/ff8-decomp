@@ -76,6 +76,7 @@ extern D_801D3014_entry D_801D3014[D_801D3014_COUNT];
 extern D_801D33F4_entry D_801D33F4[D_801D33F4_COUNT];
 
 static s32 func_801A2BB0(func_801A2BB0_arg0 *arg0);
+static s32 func_801A2F44(func_801A2BB0_arg0 *arg0);
 static void func_801A3558(struct EffectAttachment *arg0, s32 arg1, VECTOR *arg2, SVECTOR *arg3);
 static void func_801A3610(BattleEffectSlot *arg0, s32 arg1, VECTOR *arg2, SVECTOR *arg3);
 static void func_801A36DC(SVECTOR *arg0, SVECTOR *arg1, u32 arg2);
@@ -167,7 +168,62 @@ static s32 func_801A2BB0(func_801A2BB0_arg0 *arg0) {
     return (arg0->unkC >= D_801A0394_COUNT) * 2;
 }
 
-INCLUDE_ASM("asm/ovl/effect_141/nonmatchings/effect_141_2BB0", func_801A2F44);
+static s32 func_801A2F44(func_801A2BB0_arg0 *arg0) {
+    SVECTOR center;
+    SVECTOR pos;
+    VECTOR dir;
+    func_801A2BB0_arg0 *task;
+    s32 i;
+    s32 joint;
+    s32 dist;
+
+    if (D_800EEC5C & (BATTLE_STATE_UNK001 | BATTLE_STATE_UNK200)) {
+        return 0;
+    }
+    if (arg0->unkC >= 4 && arg0->unkC <= 8) {
+        func_800C6DEC(&D_800EF2D0[arg0->unk1A], &center);
+        // func_800C6DEC leaves the slot's unk024 in center.pad. The swap puts it in vy.
+        center.vy ^= center.pad;
+        center.pad ^= center.vy;
+        center.vy ^= center.pad;
+        for (i = 0; i < 6; i++) {
+            task = func_800B2A84(D_800FB408, func_801A2BB0);
+            task->unkC = 0;
+            task->unkE = rand() % 6 + i;
+            joint = D_800EF2D0[arg0->unk1A].unk060.mesh->skeleton->count;
+            if (joint != 0) {
+                joint = rand() % joint;
+            }
+            func_800B3960(&D_800EF2D0[arg0->unk1A], joint, 0, &pos);
+            pos.vx += rand() % 175 - 87;
+            pos.vy += rand() % 175 - 87;
+            pos.vz += rand() % 175 - 87;
+            if (pos.vy >= -599) {
+                pos.vy -= 600;
+            }
+            dir.vx = pos.vx - center.vx;
+            dir.vy = pos.vy - center.vy;
+            dir.vz = pos.vz - center.vz;
+            VectorNormal(&dir, &dir);
+            dir.vx *= 4;
+            dir.vz *= 4;
+            VectorNormal(&dir, &dir);
+            dist = rand() % 600 + 350;
+            task->unk10.vx = pos.vx + (dist * dir.vx >> 12);
+            task->unk10.vy = pos.vy + (dist * dir.vy >> 12);
+            task->unk10.vz = pos.vz + (dist * dir.vz >> 12);
+            task->unk18 = joint;
+            task->unk1A = arg0->unk1A;
+            task->unk1C = rand() % D_801A0384_COUNT;
+            task->unk20 = rand() % 1664 + 128;
+        }
+    }
+    if (arg0->unkC == 1) {
+        func_800C744C(&D_800EF2D0[arg0->unk1A], 3);
+    }
+    arg0->unkC++;
+    return (arg0->unkC >= 30) * 2;
+}
 
 INCLUDE_ASM("asm/ovl/effect_141/nonmatchings/effect_141_2BB0", func_801A33D8);
 
