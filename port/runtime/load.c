@@ -261,6 +261,72 @@ static void *effect_out[5]; /* __builtin_setjmp's: where a missing function leav
 static int in_effect;
 static unsigned char *effect_over;
 
+/* What the battle's D_800F16A4 points to: an action, followed by `more` others that belong to it. Its hits
+ * are SubEntry records, one for each target and hit, worked out before the action is shown. */
+typedef struct {
+    unsigned char unk0[8];
+    unsigned char (*hits)[24];
+    const void *unkC;
+    unsigned char count, more;
+} Action;
+#define MAX_HITS 64
+static const void *hits_done[MAX_HITS];
+static unsigned int nhits_done; /* since the action began */
+static uint64_t hits_ours;      /* a bit for each that port_effect_hits did */
+static int effect_cut; /* the effect ended before its end */
+static int doing_hits;
+
+static void cut_effect(void) {
+    in_effect = 0;
+    effect_cut = 1;
+    *effect_over = 1;
+}
+
+void port_effect_action(void) {
+    nhits_done = 0;
+    hits_ours = 0;
+    effect_cut = 0;
+}
+
+static int find_hit(const void *hit) {
+    unsigned int i;
+    for (i = 0; i < nhits_done && hits_done[i] != hit; i++) {
+    }
+    return i < nhits_done ? (int)i : -1;
+}
+
+int port_effect_hit_done(const void *hit) {
+    int i = find_hit(hit);
+    if (i >= 0) {
+        return !doing_hits && (hits_ours >> i & 1);
+    }
+    if (nhits_done < MAX_HITS) {
+        hits_ours |= (uint64_t)doing_hits << nhits_done;
+        hits_done[nhits_done++] = hit;
+    }
+    return 0;
+}
+
+int port_effect_hits(const void *action, void (*hit)(void *)) {
+    const Action *a = action, *last = a + a->more;
+    if (!effect_cut) {
+        return 0;
+    }
+    for (; a <= last; a++) {
+        int i;
+        for (i = 0; i < a->count; i++) {
+            if (find_hit(a->hits[i]) < 0 && nhits_done < MAX_HITS) {
+                doing_hits = 1;
+                hit(a->hits[i]);
+                doing_hits = 0;
+                return 1;
+            }
+        }
+    }
+    effect_cut = 0;
+    return 0;
+}
+
 void *port_effect_start(void *(*entry)(void *), void *effect, unsigned char *over) {
     void *tasks = NULL;
     const PsxOverlay *o;
@@ -275,8 +341,7 @@ void *port_effect_start(void *(*entry)(void *), void *effect, unsigned char *ove
         in_effect = 0;
         return tasks;
     }
-    in_effect = 0;
-    *over = 1;
+    cut_effect();
     return NULL;
 }
 
@@ -288,8 +353,7 @@ int port_effect_run(int (*run)(void *), void *list) {
         in_effect = 0;
         return tasks;
     }
-    in_effect = 0;
-    *effect_over = 1;
+    cut_effect();
     return 0;
 }
 
