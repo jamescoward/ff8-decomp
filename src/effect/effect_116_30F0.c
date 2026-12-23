@@ -187,6 +187,8 @@ static void func_80193F88(s32 arg0, func_80193F88_arg1 *arg1, s16 *arg2);
 
 static void func_80193FF0(s32 arg0, func_80193FF0_arg1 *arg1, s32 *arg2);
 
+static s32 *func_80194058(s32 arg0, u8 *arg1, s32 **arg2, s32 *arg3, s32 arg4, s16 *arg5);
+
 static void func_80194884(BattleEffectSlot *arg0, EffectMesh *arg1, func_80194884_arg2 *arg2);
 
 static void func_80194900(BattleEffectSlot *arg0, s16 arg1);
@@ -400,7 +402,65 @@ static void func_80193FF0(s32 arg0, func_80193FF0_arg1 *arg1, s32 *arg2) {
     }
 }
 
-INCLUDE_ASM("asm/ovl/effect_116/nonmatchings/effect_116_30F0", func_80194058);
+static s32 *func_80194058(s32 arg0, u8 *arg1, s32 **arg2, s32 *arg3, s32 arg4, s16 *arg5) {
+    s32 *cursor = *arg2;
+    s32 *vel;
+    s32 *acc;
+    s32 *pos; // always arg3, but the match needs the copy
+
+    // the match needs the gotos, an else-if chain or separate tests give other branches
+    if (D_8019B3C8 != 0) {
+        if (arg0 & (EFFECT_POSE_KEY0 | EFFECT_POSE_VEL0 | EFFECT_POSE_ACC0)) {
+            pos = arg3;
+            goto emit;
+        }
+    } else {
+        if (arg0 & EFFECT_POSE_ACC0) {
+            vel = arg3 + 3;
+            acc = arg3 + 6;
+            vel[0] += acc[0];
+            vel[1] += acc[1];
+            vel[2] += acc[2];
+            goto move;
+        }
+        if (arg0 & EFFECT_POSE_VEL0) {
+            vel = arg3 + 3;
+move:
+            arg3[0] += vel[0];
+            arg3[1] += vel[1];
+            arg3[2] += vel[2];
+            pos = arg3;
+            goto emit;
+        }
+        if (arg0 & EFFECT_POSE_KEY0) {
+            pos = arg3;
+emit:
+            arg5[0] = pos[0] >> 16;
+            arg5[1] = pos[1] >> 16;
+            arg5[2] = pos[2] >> 16;
+        }
+    }
+    if (arg0 & EFFECT_POSE_KEY0) {
+        func_80193FF0(arg4, (func_80193FF0_arg1 *)(arg1 + *cursor++), arg3);
+        arg5[0] = *arg3++ >> 16;
+        arg5[1] = *arg3++ >> 16;
+        arg5[2] = *arg3++ >> 16;
+    } else if (arg0 & (EFFECT_POSE_VEL0 | EFFECT_POSE_ACC0)) {
+        arg3 += 3;
+    }
+    if (arg0 & EFFECT_POSE_VEL0) {
+        func_80193FF0(arg4, (func_80193FF0_arg1 *)(arg1 + *cursor++), arg3);
+        arg3 += 3;
+    } else if (arg0 & EFFECT_POSE_ACC0) {
+        arg3 += 3;
+    }
+    if (arg0 & EFFECT_POSE_ACC0) {
+        func_80193FF0(arg4, (func_80193FF0_arg1 *)(arg1 + *cursor++), arg3);
+        arg3 += 3;
+    }
+    *arg2 = cursor;
+    return arg3;
+}
 
 INCLUDE_ASM("asm/ovl/effect_116/nonmatchings/effect_116_30F0", func_80194264);
 
