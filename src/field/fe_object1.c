@@ -24,6 +24,7 @@
 #include "peripherals/vibration.h"
 #include "snd_init.h"
 #include "ui/display.h"
+#include "cdread.h"
 
 static void func_800982F0(void);
 

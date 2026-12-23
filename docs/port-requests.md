@@ -380,6 +380,18 @@ Until then: the port's callers pass whatever is on their stack or in their regis
 Answered: none of these can pass the missing arguments and still match, since the original has no
 instruction that sets them.
 
+Six more functions have no prototype because a caller's argument count differs from theirs. All six are
+harmless in the port, since both ABIs ignore arguments the function doesn't take:
+
+| Function | Takes | Callers that differ |
+|---|---|---|
+| `func_800B1624` (`src/battle/bc_object9.c`) | 4 | `func_800A52E4` passes 1. The other three go to `func_800A6288`, which never reads them |
+| `func_800381BC` (`src/283B0.c`) | none | `opHandler_REFRESHPARTY` passes `actor` |
+| `func_80037240` (`src/gamestate.c`) | none | `opHandler_REST` passes `actor` |
+| `sumItemQuantities` (`src/item.c`) | none | `opHandler_CARDGAME` passes `params` |
+| `setupWorldMapView` (`src/world/we_object2.c`) | 3 | `WorldMain` passes a fourth, `&D_800C9828` |
+| `resolveKernelPtr` (`src/game.c`) | 2 | `func_8009F040` passes a third, `&g_kernel` |
+
 ## R17. `func_8009D864` returns the -1 it compared against
 
 `func_8009D864` (`src/world/we_object2.c`) is `void`, but its callers read `$v0`: the result of
@@ -407,6 +419,19 @@ a narrow argument or result undefined gives the caller garbage there.
 Answered for the four functions named above: each now returns `s32`, narrowed inside the function, and
 `applyButtonRemapTranslation` takes one. They have one declaration each, which every caller uses. The
 same change should work for the calls with no prototype, one function at a time.
+
+Seven functions are still open. A prototype with their present types changes the output of the callers
+below, which have none in scope. The change above hasn't been tried on them yet:
+
+| Function | Narrow types | Callers without a prototype |
+|---|---|---|
+| `findBattlePartySlot` (`src/283B0.c`) | takes and returns `u8` | `opHandler_ADDPARTY`, `opHandler_SUBPARTY`, `opHandler_CHANGEPARTY`, `opHandler_ISPARTY`, `opHandler_SETPARTY2` |
+| `findPartySlot` (`src/283B0.c`) | takes and returns `u8` | `opHandler_ADDPARTY`, `opHandler_CHANGEPARTY` |
+| `findCharacterSlot` (`src/283B0.c`) | takes and returns `u8` | `opHandler_SETDRESS`, `opHandler_GETDRESS`, `opHandler_ADDPARTY`, `opHandler_CHANGEPARTY`, `opHandler_SETPARTY`, `opHandler_SUBMEMBER`, `opHandler_ISMEMBER`, `opHandler_RESETGF`, `opHandler_HOLD`, `opHandler_WHOAMI` |
+| `encodeCardFilename` (`src/ui/display.c`) | takes `s16` and `s8` | `func_80099348`, which passes 0xBE as the `s8` |
+| `getRenderFlag` (`src/render.c`) | returns `u8` | `func_80035E8C`, `func_801F04E8` |
+| `GetAutoRepeatedButtons` (`src/peripherals/gamepad.c`) | returns `u16` | `func_800CFF54`, `updateResults` |
+| `func_8009C8E0` (`src/world/we_object1.c`) | takes `u16` | `WorldMain`, which passes an `s16` |
 
 ## R19. Enum size on the 3DS
 
@@ -664,17 +689,13 @@ addresses masked out, the 163 stages have 15 versions of it, and two versions co
 
 The port needs the stages split as overlays, with C for their code, stage 6 first.
 
-Answered in part: 160 stages are split and have C. They all build on stage 6's code, which is in
+Answered: all 163 stages are split and have C. All but stage 142 build on stage 6's code, which is in
 `include/stage/stage_code.h`. What differs is in the files in `src/stage/`, each used by one or more
 stages: a constant, and in some a function or two of their own. Each stage's symbols file gives where the
 functions and the stage's data are. The port loads whichever stage is read into a slot of its own.
 
-Stage 142 is split too, with code of its own in `src/stage/stage_142.c`. Effect 076, which plays the
+Stage 142 has code of its own in `src/stage/stage_142.c`. Effect 076, which plays the
 sound-only stream, calls two of its functions.
-
-The other four have more code of their own: 37, 92, 137 and 147.
-
-Until then: a battle in one of those four stages stops the port.
 
 ## R30. Functions that end without returning their value
 
@@ -740,9 +761,12 @@ In these the caller reads the value, and on the PS1 it is always the same:
 | `func_800A7080` (`src/battle/bc_object4.c`) | an argument above 255 | 0 |
 | `func_800A774C` (`src/battle/bc_object4.c`) | an argument of 0 | 1, from its one caller |
 | `func_800BD998` (`src/world/we_object10.c`) | any other map id | 0x31 |
+| `func_800A3C9C` (`src/world/we_object3.c`) | the Ragnarok landing or taking off | 0x2BE8, from `$s1` |
 
 In the rest, the path is one no caller has been seen to take (a `switch` with no `default`), or
 nothing reads the value.
+
+The last one does return, but a local it never set on that path.
 
 Until then: `port/config/patches.txt` adds the values the C can't return.
 
@@ -805,8 +829,7 @@ does the same.
 Answered for `func_800B4AA0`: its C is a guarded NON_MATCHING block that passes -1. `equiv.py` has an
 option for this, `undefined-arg=REG`, the counterpart of `undefined-return=REG`: it leaves out a call
 argument only where the original passes that register's starting value, and only in that one call. The
-owner approved `undefined-arg=s5` for this function on 2026-12-23. The port's `step-over=` for it in
-`port/scenarios/world.txt`, where there is one, can go.
+owner approved `undefined-arg=s5` for this function on 2026-12-23.
 
 ## What the port should do with the unset values (R14, R15, R16, R30)
 

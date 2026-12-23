@@ -1,0 +1,78 @@
+# Effects that battles of the port went on without, for tools/agent/effects_order.py: EFFECT BATTLES, then
+# "first" for one that goes to the top of the list, in the order of the lines here, and # and a note for the
+# list. From 709 of the 1005 battles, played for 600 frames each on 2026-12-23. An effect counts once for each
+# battle. A battle that an older build stopped at its first missing effect counts for that one only.
+3 35
+281 21 # split, and not handwritten: the functions the split marks that way only move GTE registers or blend vertices.
+121 18 # only the vertex blend is left, which another session is matching in every effect. Leave it.
+105 16
+122 15
+145 15 # `func_801A0ED0`, `func_801A174C`, `func_801A1FCC` and `func_801A296C` need a worker. `func_801A119C` is hand-written throughout and no approved macro fits, so it goes straight to guarded NON_MATCHING C with `equiv.py` agreeing. `func_801A0138` can be tried as a real match with the macro for loading IR0 from #341.
+108 13
+107 8
+123 8
+12 7 # split, and not handwritten: the functions the split marks that way only move GTE registers.
+22 7
+31 6
+103 6 # split, and not handwritten: the functions the split marks that way only move GTE registers.
+284 6
+46 5
+131 5
+226 5
+10 3
+33 3
+146 3
+148 3
+151 3
+179 3
+239 3
+26 2
+32 2
+54 2
+55 2
+111 2
+118 2
+133 2
+136 2
+169 2
+223 2
+302 2
+19 1
+21 1
+38 1
+45 1
+101 1
+104 1
+106 1
+109 1
+113 1
+129 1
+130 1
+132 1
+156 1
+167 1
+168 1
+177 1
+236 1
+241 1
+249 1
+253 1
+279 1
+286 1
+311 1
+318 1
+320 1
+322 1
+345 1
+207 0 first # the final battle calls `func_801A86B0`. A plain copy of effect 273's `func_801A146C` fails there, so it needs a worker.
+116 0 first # Quezacotl's summon. A new game gets Quezacotl in the classroom, and a run from NEW GAME stopped here first: `func_80190000`.
+185 0 first # Shiva's summon. A new game gets Shiva together with Quezacotl.
+201 0 first # Ifrit's summon. Ifrit is the first GF won in a battle, in the Fire Cavern.
+144 3 first # Blizzard. Fire, Thunder and Cure have all their C.
+15 0 first # drawing magic to stock it: `src/battle/bc_object3.c` gives command 6 this number. Drawing to cast uses the spell's own effect.
+141 0 first # Renzokuken. The target's file gives the effect, by how badly hurt Squall is and a random number: 160, 141, 259, 332 or 333 for nearly every monster.
+160 0 first # Renzokuken, see 141.
+259 0 first # Renzokuken, see 141.
+332 0 first # Renzokuken, see 141.
+333 0 first # Renzokuken, see 141.
+163 0 first # Rough Divide, the first finishing move of Renzokuken.

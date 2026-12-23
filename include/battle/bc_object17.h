@@ -159,4 +159,6 @@ void func_800D3090(s32 index, s32 val);
 
 void func_800D3164(void);
 
+void func_800D0530(void);
+
 #endif /* BC_OBJECT17_H */

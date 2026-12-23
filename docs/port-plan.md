@@ -247,10 +247,7 @@ and `port/tools/scenario_check.py`, which CI's disc job runs on them. A fixture 
 `key=value` lines and holds nothing of the game's. The program presses its own way through the
 intro and the title menu's NEW GAME, so the game sets up a new game's state itself, and `main`
 then goes where the fixture says instead of to the first field. The 3DS program reads
-`scenario.txt` from its data folder. The field fixture runs and draws. The world map and the
-battle fixtures load their overlay and enter the mode, then stop at its first function with no C
-(`func_8009A954` in world, `func_800DCC08` in battle): how far each gets from there is the agent
-loop's work, and task C8 adds their traces for it. Some fields don't start from a new game's state
+`scenario.txt` from its data folder. All three fixtures run and draw. Some fields don't start from a new game's state
 (`port/README.md`), which task C8's emulator runs should explain.
 
 Before the fixtures, the boot reached the first field without one. The trace presses Up and
@@ -291,16 +288,22 @@ a script word with no argument hands its handler a register's leftover on the PS
 port (R22); the field's DrawSync callback is code the split keeps as data (R21); and two
 functions copy a halfword of stack padding into each model (R15).
 
-The world map is compared at the start of its frame 1, which covers its whole setup, and matches
-with every difference explained. That run found the world map's strip primitives outside
-`psx_ram`, where no ordering table could reach them (R28). Later frames wait for C for
-`func_800B8C70`. The battle is compared at frame 80, counted from the first that shows its stage, and matches with
-every difference explained. Its monsters are loaded and drawn by then; the next step waits for C for
-`func_800ACF84`. Getting there found what the port did differently: busy loops that waited for
+The world map is compared at the start of its frame 200 and matches with every difference
+explained. The blocks around the player are loaded and drawn by then, and so is the player's model.
+Getting there found the world map's strip primitives outside `psx_ram`, where no ordering table
+could reach them (R28), and the length of a triangle packet that hands the GPU a word too many,
+which the PS1's GPU ignores and PSY-Z logged. The battle is compared at frame 80, counted from the first that shows its stage, and matches with
+every difference explained. Its monsters are loaded and drawn by then. Getting there found what the port did differently: busy loops that waited for
 a vblank handler that never ran (R32), a division by zero (R31), a return value PSY-Z's
 `VectorNormal` doesn't give (R33), the effects' load addresses taken from function names (R24), and
 a data name of battle's that the link took for the movie overlay's first function
 (`port/tools/gen_link.py`), and the host program running at twice the game's speed.
+
+Longer runs, made by hand with buttons in the fixture (`pad=`), agree with the PS1 in the same way:
+the walk from the world map into Balamb Garden's gate, the first 720 frames of `field.txt` with the
+player walking about, the opening movie and the infirmary up to Dr. Kadowaki's question, and about 20
+other fields. So does a whole fight in `battle.txt`: the attacks,
+the victory, the results screen and the way back to the world map.
 
 ### The nightly integration check
 
@@ -416,6 +419,12 @@ item.
    map afterwards. A battle whose effect overlay has no C yet must carry on without the animation.
    `port/tools/soak.py` and `port/tools/ram_compare.py` find what's wrong: check first that the PS1
    game doesn't do the same in the emulator.
+
+   Carrying on without the animation changes the fight, though. The battle works out a hit's result
+   first, but the hit points only change when the effect calls `func_800BFE1C`, which ends in
+   `func_800A1F74`. An effect that stops at a function with no C before that call does no damage and
+   heals nothing: Quezacotl's summon (effect 116) left a Bite Bug at 141 of 141 hit points on the host.
+   Until those effects have C, the port has to apply the results that a stopped effect hadn't applied yet.
 2. **Speed on the 3DS.** Keep the world map, busy fields and battles well inside their frame time
    in Azahar, with the pictures unchanged. The emulator's times are only a guide until item 4.
 3. **The last battle stages** that aren't split yet: 37, 92, 137 and 147.

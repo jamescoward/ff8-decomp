@@ -41,6 +41,9 @@ MARKS = {
     "battle": ("battle", "func_800BAEE8", 80),
 }
 
+# The same for what a fixture can go through on its way: the menu, and the screen after a battle.
+OTHER_MARKS = [("menumain", "func_801F1584"), ("main", "flipResultsDisplay")]
+
 # The functions of that overlay that start a random sequence from a vblank count, which the port
 # starts from the fixture's seed (port_scenario_seed, port/config/patches.txt).
 SEEDS = {"field": [], "world": ["func_8009CCC8", "func_8009C8CC"], "battle": ["func_8009B198"]}
@@ -120,7 +123,7 @@ def main():
             frame, name, "still running" if status is None else "status %d" % status))
 
     # The port counts the frames of every mode it goes through, so the emulator has to as well.
-    marks = [signature_of(MARKS[k][0], MARKS[k][1]) for k in MARKS]
+    marks = [signature_of(*mark[:2]) for mark in list(MARKS.values()) + OTHER_MARKS]
     seeds = [signature_of(MARKS[k][0], func) for k in MARKS for func in SEEDS[k]]
     env = dict(os.environ, EMU_SCENARIO=path(".pokes"), EMU_MARK=",".join(marks), EMU_SEED_AT=",".join(seeds),
                EMU_RAM_AT="%d:%s" % (frame, path(".emu.bin")))

@@ -16,6 +16,8 @@
 #include "field/fe_object5.h"
 #include "field/fe_object8.h"
 #include "party_stats.h"
+#include "cdrom.h"
+#include "cdread.h"
 
 /**
  * @brief op159 SEALEDOFF — pop a flag mask and unseal the matching

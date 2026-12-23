@@ -93,4 +93,6 @@ s32 func_800CF3E0(void);
 
 DISPENV *func_800CF3FC(void);
 
+int func_800CEC38(void);
+
 #endif /* BATTLE_BC_OBJECT16_H */

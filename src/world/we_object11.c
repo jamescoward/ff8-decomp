@@ -10,11 +10,13 @@
 #include "ui/icon.h"
 #include "ui/window.h"
 #include "world/we_object11.h"
+#include "world/gte_func_800C3674.h"
 #include "world/we_object0.h"
 #include "world/we_object10.h"
 #include "cd.h"
 #include "lzs.h"
 #include "field/fe_object1.h"
+#include "cdrom.h"
 
 // The layout of the SDK's TIM_IMAGE, which libgpu.h doesn't declare.
 typedef struct {
@@ -1092,7 +1094,7 @@ void func_800C3674(SVECTOR *arg0, s32 *arg1, u16 *arg2, s32 arg3) {
         arg2[i + 2] = depths[2];
     }
     // The original starts on the next vertex before it checks the count.
-    gte_ldVXY0(*(s32 *)&arg0[i]);
+    gte_func_800C3674(*(s32 *)&arg0[i]);
 }
 #else
 INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object11", func_800C3674);

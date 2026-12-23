@@ -14,6 +14,7 @@
 #include "psxsdk/libapi.h"
 #include "imgtoc.h"
 #include "cdrom.h"
+#include "cdread.h"
 
 
 /** @brief Empty stub (no-op). */

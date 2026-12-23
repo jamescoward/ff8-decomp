@@ -27,6 +27,9 @@
 #include "ui/text.h"
 #include "ui/display.h"
 #include "world/we_object9.h"
+#include "283B0.h"
+#include "cdrom.h"
+#include "cdread.h"
 
 // getScrollState stores a word through its bank-selector pointer, and func_80099C84 reads back only the low byte.
 typedef union {

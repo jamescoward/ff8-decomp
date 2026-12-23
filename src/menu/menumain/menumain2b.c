@@ -2034,7 +2034,7 @@ void *MenuDrawPortrait(s32 idx, void *ot, void *head, s32 x, s32 y, u32 color) {
  * @param a4 Additional render parameter (5th arg on stack).
  * @return Updated draw pointer.
  */
-s32 func_801F6418(s32 a0, s32 a1, s32 a2, s32 a3, s32 a4) {
+void *func_801F6418(s32 a0, void *a1, void *a2, s32 a3, s32 a4) {
     s32 mask = menumain_getPartyMemberMask();
 
     if (((mask & 0xFFFF) >> a0) & 1) {

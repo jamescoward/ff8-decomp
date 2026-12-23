@@ -22,11 +22,6 @@ typedef struct {
 /** @brief Offset view at &AbilityEntry[0].cap; used to read packed flag words. */
 extern AbilityFlagSlot D_8007CEE4[];
 
-/** @brief Bitmask of GFs currently available (bit N = GF N unlocked).
- *  @note Defined in @c gamestate.c as @c u16, declared int-width here on purpose:
- *        callers were built against an int-width declaration and narrowing it
- *        breaks @c menugf.ovl / @c menujnc2.ovl. */
-s32 getGfAvailabilityMask(void);
 
 /**
  * @brief Per-magic-spell junction data (stride 60 bytes).

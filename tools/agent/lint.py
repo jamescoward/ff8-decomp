@@ -44,10 +44,57 @@ HIGH_HALF_RE = re.compile(r"\b0[xX](80[0-7][0-9A-Fa-f]|[aA]0[0-7][0-9A-Fa-f]|[19
                           r"\s*\)*\s*(<<\s*(16|0[xX]10)\b|\*\s*(65536|0[xX]10000)\b)")
 
 ASM_FREE = ("include/include_asm.h", "include/psxsdk/", "src/psxsdk/")
-# The one inline asm macro the owner allowed outside the SDK (AGENTS.md, "Portable code"): only in
-# this file, and only word for word.
-ALLOWED_ASM_PATH = "include/effect/gte_func_801A0774.h"
-ALLOWED_ASM = r'''#define gte_func_801A0774(r0) __asm__ volatile ( \
+# The inline asm macros the owner allowed outside the SDK (AGENTS.md, "Portable code"): each only in
+# its own file, and only word for word.
+ALLOWED_ASM = {
+    "include/effect/gte_func_801934CC.h": (r'''#define gte_func_801934CC() __asm__ volatile ( \
+    "mtc2   $0, $0;" \
+    "mtc2   $0, $1")
+''',),
+    "include/effect/gte_func_801A00DC.h": (r'''#define gte_func_801A00DC(r0) __asm__ volatile ( \
+    "swc2   $9, 0( %0 )" \
+    : \
+    : "r"(r0) \
+    : "memory")
+''',),
+    "include/effect/gte_func_801A0370.h": (r'''#define gte_func_801A0370_ld(r0, r1) __asm__ volatile ( \
+    "lhu    $12, 0( %0 );" \
+    "lhu    $13, 0( %1 );" \
+    "nop;" \
+    "sub    $12, $12, $13;" \
+    "mtc2   $12, $9;" \
+    "lhu    $12, 2( %0 );" \
+    "lhu    $14, 2( %1 );" \
+    "nop;" \
+    "sub    $12, $12, $14;" \
+    "mtc2   $12, $10;" \
+    "lhu    $12, 4( %0 );" \
+    "lhu    $15, 4( %1 );" \
+    "nop;" \
+    "sub    $12, $12, $15;" \
+    "mtc2   $12, $11" \
+    : \
+    : "r"(r0), "r"(r1) \
+    : "$12", "$13", "$14", "$15")
+''', r'''#define gte_func_801A0370_st(r0) __asm__ volatile ( \
+    "mfc2   $12, $9;" \
+    "nop;" \
+    "add    $12, $12, $13;" \
+    "sh     $12, 0( %0 );" \
+    "mfc2   $12, $10;" \
+    "nop;" \
+    "add    $12, $12, $14;" \
+    "sh     $12, 2( %0 );" \
+    "mfc2   $12, $11;" \
+    "nop;" \
+    "add    $12, $12, $15;" \
+    "sh     $12, 4( %0 );" \
+    "addiu  %0, %0, 8" \
+    : "=r"(r0) \
+    : "0"(r0) \
+    : "$12", "$13", "$14", "$15", "memory")
+''',),
+    "include/effect/gte_func_801A0774.h": (r'''#define gte_func_801A0774(r0) __asm__ volatile ( \
     "lw     $13, 4( %0 );" \
     "lw     $12, 0( %0 );" \
     "sra    $14, $13, 16;" \
@@ -57,9 +104,82 @@ ALLOWED_ASM = r'''#define gte_func_801A0774(r0) __asm__ volatile ( \
     : \
     : "r"(r0) \
     : "$12", "$13", "$14")
-'''
+''',),
+    "include/effect/gte_func_801A187C.h": (r'''#define gte_func_801A187C(r0) __asm__ volatile ( \
+    "lh     $12, 0( %0 );" \
+    "nop;" \
+    "mtc2   $12, $8" \
+    : \
+    : "r"(r0) \
+    : "$12")
+''',),
+    "include/effect/gte_func_801A2144.h": (r'''#define gte_func_801A2144_ld(r0) __asm__ volatile ( \
+    "lhu    $12, 0( %0 );" \
+    "lhu    $13, 2( %0 );" \
+    "lhu    $14, 4( %0 );" \
+    "sll    $13, $13, 16;" \
+    "or     $12, $12, $13;" \
+    "mtc2   $12, $0;" \
+    "mtc2   $14, $1" \
+    : \
+    : "r"(r0) \
+    : "$12", "$13", "$14")
+''', r'''#define gte_func_801A2144_st(r0) __asm__ volatile ( \
+    "mfc2   $12, $9;" \
+    "mfc2   $13, $10;" \
+    "mfc2   $14, $11;" \
+    "sh     $12, 0( %0 );" \
+    "sh     $13, 2( %0 );" \
+    "andi   $14, $14, 0xFFFF;" \
+    "sw     $14, 4( %0 )" \
+    : \
+    : "r"(r0) \
+    : "$12", "$13", "$14", "memory")
+''',),
+    "include/effect/gte_func_801A459C.h": (r'''#define gte_func_801A459C(r0) __asm__ volatile ( \
+    "lhu    $12, 0( %0 );" \
+    "lhu    $13, 2( %0 );" \
+    "nop;" \
+    "sll    $13, $13, 16;" \
+    "or     $12, $12, $13;" \
+    "lhu    $13, 4( %0 );" \
+    "mtc2   $12, $0;" \
+    "mtc2   $13, $1" \
+    : \
+    : "r"(r0) \
+    : "$12", "$13")
+''',),
+    "include/effect/gte_func_801ABBD8.h": (r'''#define gte_func_801ABBD8_ldbk(r0) __asm__ volatile ( \
+    "lw     $12, 20( %0 );" \
+    "lw     $13, 24( %0 );" \
+    "ctc2   $12, $13;" \
+    "lw     $14, 28( %0 );" \
+    "ctc2   $13, $14;" \
+    "ctc2   $14, $15" \
+    : \
+    : "r"(r0) \
+    : "$12", "$13", "$14")
+''', r'''#define gte_func_801ABBD8_ldrot(r0) __asm__ volatile ( \
+    "andi   $12, %0, 0xFFFF;" \
+    "ctc2   $12, $0;" \
+    "ctc2   $12, $2;" \
+    "ctc2   $12, $4;" \
+    "ctc2   $0, $1;" \
+    "ctc2   $0, $3" \
+    : \
+    : "r"(r0) \
+    : "$12")
+''',),
+    "include/world/gte_func_800C3674.h": (r'''#define gte_func_800C3674(r0) __asm__ volatile ( \
+    "mtc2   %0, $0" \
+    : \
+    : "r"(r0))
+''',),
+}
 INCLUDE_ASM_LINE_RE = re.compile(r'^INCLUDE_(ASM|RODATA)\("asm[\w./]*", \w+\);[ \t]*$', re.M)
 INCLUDE_ASM_RE = re.compile(r'INCLUDE_ASM\(\s*"([^"]+)"\s*,\s*(\w+)\s*\)')
+ASM_LABEL_RE = re.compile(r"\bglabel\s+(\w+)")
+ASM_USE_RE = re.compile(r"(?:\bjal|\.word)\s+(\w+)")
 
 # (pattern, message, which text it reads: "raw", "code" (comments blanked) or "bare"
 # (comments and string contents blanked))
@@ -306,12 +426,12 @@ def asm_findings(src):
     or a macro that hides the keyword."""
     if src.path.startswith(ASM_FREE):
         return
-    allowed = src.raw.find(ALLOWED_ASM) if src.path == ALLOWED_ASM_PATH else -1
+    allowed = [(src.raw.find(text), len(text)) for text in ALLOWED_ASM.get(src.path, ())]
     for m in re.finditer(r"\b(__asm__|__asm|asm)\b", src.bare):
         start = src.bare.rfind("\n", 0, m.start()) + 1
         if re.match(r"[ \t]*#[ \t]*include\b", src.bare[start:m.start()]):
             continue
-        if allowed >= 0 and allowed <= m.start() < allowed + len(ALLOWED_ASM):
+        if any(0 <= at <= m.start() < at + size for at, size in allowed):
             continue
         yield m.start(), m.end(), "inline asm, or a register or symbol pinned with an asm label"
     for m in re.finditer(r"\bINCLUDE_(ASM|RODATA)\b", src.code):
@@ -678,68 +798,112 @@ def binaries_of_sources(cache={}):
     return cache["map"]
 
 
+def asm_index(cache={}):
+    """({name: asm files that define it}, {name: asm files that call or point at it}). A change
+    can define hundreds of functions, and asm/ is too big to read again for each of them."""
+    if not cache:
+        cache["defined"], cache["used"] = {}, {}
+        for dirpath, _, filenames in os.walk(os.path.join(ROOT, "asm")):
+            for fn in filenames:
+                if not fn.endswith(".s"):
+                    continue
+                rel = os.path.relpath(os.path.join(dirpath, fn), ROOT)
+                text = read(rel) or ""
+                for name in set(ASM_LABEL_RE.findall(text)):
+                    cache["defined"].setdefault(name, []).append(rel)
+                for name in set(ASM_USE_RE.findall(text)):
+                    cache["used"].setdefault(name, []).append(rel)
+    return cache["defined"], cache["used"]
+
+
+def c_texts(cache={}):
+    """{path: (text, the words in it)} for every C file under src/."""
+    if not cache:
+        for dirpath, _, filenames in os.walk(os.path.join(ROOT, "src")):
+            for fn in filenames:
+                if fn.endswith(".c"):
+                    rel = os.path.relpath(os.path.join(dirpath, fn), ROOT)
+                    text = read(rel) or ""
+                    cache[rel] = (text, set(re.findall(r"\w+", text)))
+    return cache
+
+
+def config_units(src_path, cache={}):
+    """[(asm folder of the binary, unit)] for each binary config/ff8.yaml builds src_path into."""
+    if "map" not in cache:
+        cache["map"] = {}
+        try:
+            import yaml
+        except ImportError:
+            return []
+        conf = yaml.safe_load(open(os.path.join(ROOT, "config", "ff8.yaml")))
+        for b in conf["binaries"]:
+            opts = dict(conf["defaults"]["options"], **b.get("options", {}))
+            src_dir, asm_dir = (opts[k].format(name=b["name"]) for k in ("src_path", "asm_path"))
+            for seg in b["segments"]:
+                for sub in seg.get("subsegments", []) if isinstance(seg, dict) else []:
+                    if isinstance(sub, list) and len(sub) >= 3 and sub[1] == "c":
+                        cache["map"].setdefault("%s/%s.c" % (src_dir, sub[2]), []).append((asm_dir, sub[2]))
+    return cache["map"].get(src_path, [])
+
+
+def own_header(src_path):
+    """The header of a source file. Some, like the menus', are directly in include/."""
+    header = "include/" + src_path[len("src/"):-len(".c")] + ".h"
+    flat = "include/" + os.path.basename(header)
+    return flat if read(header) is None and read(flat) is not None else header
+
+
 def users_outside(name, root, unit, src_path):
     """Places outside src_path's own unit that call or point at function `name`."""
-    asm_hits, defined_in_asm = [], set()
-    use = re.compile(r"\b(jal|\.word)\s+%s\b" % re.escape(name))
-    for dirpath, _, filenames in os.walk(os.path.join(ROOT, "asm")):
-        for fn in filenames:
-            if not fn.endswith(".s"):
-                continue
-            rel = os.path.relpath(os.path.join(dirpath, fn), ROOT)
-            text = read(rel) or ""
-            if name not in text:
-                continue
-            here = binary_root(rel)
-            own_unit = here == root and (
-                "/%s/" % unit in rel or os.path.basename(rel).startswith(unit + "."))
-            if re.search(r"\bglabel\s+%s\b" % re.escape(name), text) and not own_unit:
-                defined_in_asm.add(here)
-            if use.search(text) and not own_unit:
-                asm_hits.append((here, rel))
+    def in_own_unit(rel):
+        return binary_root(rel) == root and (
+            "/%s/" % unit in rel or os.path.basename(rel).startswith(unit + "."))
+
+    defined, used = asm_index()
+    defined_in_asm = {binary_root(rel) for rel in defined.get(name, []) if not in_own_unit(rel)}
+    asm_hits = [(binary_root(rel), rel) for rel in used.get(name, []) if not in_own_unit(rel)]
     users = [rel for here, rel in asm_hits if here == root or here not in defined_in_asm]
-    word = re.compile(r"\b%s\b" % re.escape(name))
     # A C file counts only when it is built into a binary src_path is built into: another
     # overlay can have a function of the same placeholder name at the same address.
     built = binaries_of_sources()
     own = built.get(src_path) if built else None
-    for dirpath, _, filenames in os.walk(os.path.join(ROOT, "src")):
-        for fn in filenames:
-            rel = os.path.relpath(os.path.join(dirpath, fn), ROOT)
-            if not fn.endswith(".c") or rel == src_path:
-                continue
-            if own and rel in built and not built[rel] & own:
-                continue
-            text = read(rel) or ""
-            if not word.search(text):
-                continue
-            if any(m.group(2) == name for m in INCLUDE_ASM_RE.finditer(text)):
-                continue
-            if any(m.group(1) == name for m in DEFINITION_RE.finditer(text)):
-                continue
-            # A static function of the same name is that file's own (another binary's placeholder).
-            if re.search(r"^static\b[^;{(]*\b%s\s*\(" % re.escape(name), text, re.M):
-                continue
-            users.append(rel)
+    for rel, (text, words) in c_texts().items():
+        if name not in words or rel == src_path:
+            continue
+        if own and rel in built and not built[rel] & own:
+            continue
+        if any(m.group(2) == name for m in INCLUDE_ASM_RE.finditer(text)):
+            continue
+        if any(m.group(1) == name for m in DEFINITION_RE.finditer(text)):
+            continue
+        # A static function of the same name is that file's own (another binary's placeholder).
+        if re.search(r"^static\b[^;{(]*\b%s\s*\(" % re.escape(name), text, re.M):
+            continue
+        users.append(rel)
     return users
 
 
 def check_public_prototypes(defined):
-    """A function the change defines that other units use needs a prototype in its header."""
-    problems = []
+    """A function the change defines that other units use needs a prototype in its header. Returns
+    (errors, warnings); it's only a warning in a file with no INCLUDE_ASM left."""
+    errors, warnings = [], []
     for path, n, name in defined:
         root, unit = unit_of(path)
-        if root is None:
-            continue
-        users = users_outside(name, root, unit, path)
+        units = [(root, unit)] if root is not None else config_units(path)
+        users = next(filter(None, (users_outside(name, r, u, path) for r, u in units)), None)
         if not users:
             continue
-        header = "include/" + path[len("src/"):-len(".c")] + ".h"
+        header = own_header(path)
         if has_prototype(read(header) or "", name):
             continue
-        problems.append((path, n, "%s is used outside its file (%s) but has no prototype in %s"
-                         % (name, users[0], header)))
-    return problems
+        msg = "%s is used outside its file (%s) but has no prototype in %s" % (name, users[0], header)
+        if root is not None:
+            errors.append((path, n, msg))
+        else:
+            warnings.append((path, n, msg + ". A prototype can change the callers' code: leave it "
+                             "out if a binary stops matching"))
+    return errors, warnings
 
 
 def hasm_sources():
@@ -924,7 +1088,9 @@ def main():
 
     if not args.all:
         if os.path.isdir(os.path.join(ROOT, "asm")):
-            errors.extend(check_public_prototypes(defined))
+            found, unsure = check_public_prototypes(defined)
+            errors.extend(found)
+            warnings.extend(unsure)
         elif defined:
             notes.append("asm/ is missing (no split tree), so the check that a function used "
                          "outside its file has a prototype in its header was skipped")

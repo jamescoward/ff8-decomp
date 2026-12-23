@@ -60,7 +60,6 @@ extern MATRIX D_800F1A30;
 
 static void func_800BFDA0(BattleEffectSlot *arg0, s32 arg1, s32 arg2);
 static s32 func_800C07B4(s16 arg0, MATRIX *arg1);
-s32 func_800BD3A0(void);
 s32 func_800BF168(func_800BECB0_arg0 *arg0);
 s32 func_800BF308(func_800BECB0_arg0 *arg0);
 void func_800BF444(D_800F16A4_Struct *arg0);

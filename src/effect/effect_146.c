@@ -14,6 +14,8 @@
 #include "battle/bc_object16.h"
 #include "effect/effect_146.h"
 #include "effect/gte_func_801A0774.h"
+#include "effect/gte_func_801A187C.h"
+#include "effect/gte_func_801A2144.h"
 
 #define D_801CBCFC_COUNT 15
 #define D_801CBECC_COUNT 2
@@ -407,9 +409,9 @@ static u8 *func_801A0CC0(func_801A3060_scratch *arg0, u32 *arg1, s32 arg2, u8 *a
 static u8 *func_801A1144(func_801A3060_scratch *arg0, u32 *arg1, s32 arg2, u8 *arg3);
 static void func_801A122C(func_801A140C_arg0 *arg0, s32 *arg1);
 static void func_801A140C(func_801A140C_arg0 *arg0);
-void func_801A14B0(func_801A140C_arg0 *arg0, SVECTOR *arg1);
-u8 *func_801A187C(func_801A140C_arg0 *arg0, u32 *arg1, s32 arg2, u8 *arg3);
-s32 func_801A2144(EffectMesh *arg0, func_801A140C_arg0 *arg1, u32 *arg2, s32 arg3, s32 arg4);
+static void func_801A14B0(func_801A140C_arg0 *arg0, SVECTOR *arg1);
+static u8 *func_801A187C(func_801A140C_arg0 *arg0, u32 *arg1, s32 arg2, u8 *arg3);
+static s32 func_801A2144(EffectMesh *arg0, func_801A140C_arg0 *arg1, u32 *arg2, s32 arg3, s32 arg4);
 static void func_801A2468(func_801A140C_arg0 *arg0);
 static void func_801A2520(void);
 static void func_801A2890(s32 arg0, s32 arg1);
@@ -892,7 +894,7 @@ static void func_801A140C(func_801A140C_arg0 *arg0) {
     func_801A122C(arg0, arg0->unk34);
 }
 
-void func_801A14B0(func_801A140C_arg0 *arg0, SVECTOR *arg1) {
+static void func_801A14B0(func_801A140C_arg0 *arg0, SVECTOR *arg1) {
     D_801DDEEC_Struct *next;
     D_801DDEEC_Struct *node;
     D_801DDEEC_unk4 *entry;
@@ -969,15 +971,13 @@ void func_801A14B0(func_801A140C_arg0 *arg0, SVECTOR *arg1) {
     }
 }
 
-#ifdef NON_MATCHING
-u8 *func_801A187C(func_801A140C_arg0 *arg0, u32 *arg1, s32 arg2, u8 *arg3) {
+static u8 *func_801A187C(func_801A140C_arg0 *arg0, u32 *arg1, s32 arg2, u8 *arg3) {
     func_801A187C_tri *tri;
     func_801A187C_quad *quad;
     func_801A187C_packet *prim;
     SVECTOR *verts;
     s32 i;
     s32 clip;
-    s32 fade; // gte_lddp takes the whole register, so the pad has to be sign-extended first
 
     tri = (func_801A187C_tri *)arg0->unk0.unk00;
     verts = (SVECTOR *)arg0->unk0.unk04;
@@ -1000,16 +1000,13 @@ u8 *func_801A187C(func_801A140C_arg0 *arg0, u32 *arg1, s32 arg2, u8 *arg3) {
             prim->shaded.unk4[2].unk8 = tri->unk4.word >> 16;
             gte_stotz(&arg0->unk48);
             gte_ldrgb(&prim->shaded.unk4[0].unk0);
-            fade = arg0->unk68[0].pad;
-            gte_lddp(fade);
+            gte_func_801A187C(&arg0->unk68[0].pad);
             gte_dpcs();
             gte_strgb(&prim->shaded.unk4[0].unk0);
-            fade = arg0->unk68[1].pad;
-            gte_lddp(fade);
+            gte_func_801A187C(&arg0->unk68[1].pad);
             gte_dpcs();
             gte_strgb(&prim->shaded.unk4[1].unk0);
-            fade = arg0->unk68[2].pad;
-            gte_lddp(fade);
+            gte_func_801A187C(&arg0->unk68[2].pad);
             gte_dpcs();
             gte_strgb(&prim->shaded.unk4[2].unk0);
             addPrim(&arg1[arg0->unk48 >> arg2], prim);
@@ -1076,26 +1073,24 @@ u8 *func_801A187C(func_801A140C_arg0 *arg0, u32 *arg1, s32 arg2, u8 *arg3) {
             gte_stsxy3(&prim->shaded.unk4[0].unk4, &prim->shaded.unk4[1].unk4, &prim->shaded.unk4[2].unk4);
             gte_ldv0(&arg0->unk68[3]);
             gte_rtps();
-            prim->shaded.unk4[2].unk8 = quad->unk10;
-            prim->shaded.unk4[3].unk8 = quad->unk10 >> 16;
+            // clip also holds the last pair of texture coordinates here; the match needs the shared variable.
+            clip = quad->unk10;
+            prim->shaded.unk4[2].unk8 = clip;
+            prim->shaded.unk4[3].unk8 = clip >> 16;
             gte_stsxy(&prim->shaded.unk4[3].unk4);
             gte_avsz4();
             gte_stotz(&arg0->unk48);
             gte_ldrgb(&prim->shaded.unk4[0].unk0);
-            fade = arg0->unk68[0].pad;
-            gte_lddp(fade);
+            gte_func_801A187C(&arg0->unk68[0].pad);
             gte_dpcs();
             gte_strgb(&prim->shaded.unk4[0].unk0);
-            fade = arg0->unk68[1].pad;
-            gte_lddp(fade);
+            gte_func_801A187C(&arg0->unk68[1].pad);
             gte_dpcs();
             gte_strgb(&prim->shaded.unk4[1].unk0);
-            fade = arg0->unk68[2].pad;
-            gte_lddp(fade);
+            gte_func_801A187C(&arg0->unk68[2].pad);
             gte_dpcs();
             gte_strgb(&prim->shaded.unk4[2].unk0);
-            fade = arg0->unk68[3].pad;
-            gte_lddp(fade);
+            gte_func_801A187C(&arg0->unk68[3].pad);
             gte_dpcs();
             gte_strgb(&prim->shaded.unk4[3].unk0);
             addPrim(&arg1[arg0->unk48 >> arg2], prim);
@@ -1112,8 +1107,9 @@ u8 *func_801A187C(func_801A140C_arg0 *arg0, u32 *arg1, s32 arg2, u8 *arg3) {
             gte_stsxy3(&prim->flat.unk8[0], &prim->flat.unk8[1], &prim->flat.unk8[2]);
             gte_ldv0(&arg0->unk68[3]);
             gte_rtps();
-            prim->flat.unk8[2].unk4 = quad->unk10;
-            prim->flat.unk8[3].unk4 = quad->unk10 >> 16;
+            clip = quad->unk10;
+            prim->flat.unk8[2].unk4 = clip;
+            prim->flat.unk8[3].unk4 = clip >> 16;
             clip = 0;
             if (prim->flat.unk8[0].unk0 > FUNC_801A0878_SCREEN_WIDTH) {
                 clip = FUNC_801A0878_CLIP_FLAG_1;
@@ -1160,24 +1156,18 @@ u8 *func_801A187C(func_801A140C_arg0 *arg0, u32 *arg1, s32 arg2, u8 *arg3) {
     }
     return (u8 *)prim;
 }
-#else
-INCLUDE_ASM("asm/ovl/effect_146/nonmatchings/effect_146", func_801A187C);
-#endif
 
-#ifdef NON_MATCHING
-s32 func_801A2144(EffectMesh *arg0, func_801A140C_arg0 *arg1, u32 *arg2, s32 arg3, s32 arg4) {
+static s32 func_801A2144(EffectMesh *arg0, func_801A140C_arg0 *arg1, u32 *arg2, s32 arg3, s32 arg4) {
     u32 *offsets;
     EffectJoint *joints;
     MATRIX *mtx;
     s32 count;
     s16 *stream;
     SVECTOR *out;
-    SVECTOR vert;
     u8 *result;
     s32 i;
     s32 j;
     s32 jointCount;
-    s32 k;
     s32 n;
 
     // arg4 and the return value are s32 because the caller keeps this pointer in D_800FA5F0, an s32.
@@ -1201,14 +1191,13 @@ s32 func_801A2144(EffectMesh *arg0, func_801A140C_arg0 *arg1, u32 *arg2, s32 arg
             gte_SetRotMatrix(mtx);
             gte_SetTransMatrix(mtx);
             n = *stream++;
-            for (k = 0; k < n; k++) {
-                vert.vx = *stream++;
-                vert.vy = *stream++;
-                vert.vz = *stream++;
-                gte_ldv0(&vert);
+            // counting down is needed for the match
+            while (n > 0) {
+                gte_func_801A2144_ld(stream);
+                stream += 3;
                 gte_rt();
-                gte_stsv(out);
-                out->pad = 0;
+                n--;
+                gte_func_801A2144_st(out);
                 if (out->vx >= arg1->unk50 && out->vx <= arg1->unk54 && out->vz >= arg1->unk58 &&
                     out->vz <= arg1->unk5C) {
                     func_801A14B0(arg1, out);
@@ -1230,9 +1219,6 @@ s32 func_801A2144(EffectMesh *arg0, func_801A140C_arg0 *arg1, u32 *arg2, s32 arg
     }
     return (s32)result;
 }
-#else
-INCLUDE_ASM("asm/ovl/effect_146/nonmatchings/effect_146", func_801A2144);
-#endif
 
 static void func_801A2468(func_801A140C_arg0 *arg0) {
     func_801A3370_entry *entry;

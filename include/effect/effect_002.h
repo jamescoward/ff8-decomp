@@ -50,4 +50,6 @@ extern u8 D_801A1EAC;
 /** @brief Table of offsets battle.bin resolves when the effect starts. */
 extern u8 D_801A187C;
 
+void *func_801A0000(EffectAnimSet *animSet);
+
 #endif /* EFFECT_EFFECT_002_H */

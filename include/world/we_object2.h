@@ -58,7 +58,6 @@ extern TILE            D_800C9268[64];
 extern TILE D_800C9668[3];
 extern TILE D_800C9698[3];
 
-extern void func_80099EDC(s32 idx);
 extern s32 func_8009D16C(s32 arg0);
 extern s32 func_8009D1B8(s32 arg0);
 extern void func_8009D214(s16 x, s16 y, s16 count, DVECTOR *coords);
@@ -68,9 +67,6 @@ extern void func_8009D688(s16 x, s16 y, DVECTOR *coords);
 extern void func_8009D760(DVECTOR *s);
 extern s32 func_8009D864(s32 idx);
 extern Entry12 *func_8009DA54(u8 key);
-extern s32  func_800BD380(s16 *outLow, s16 *outHigh);
-extern s32  func_800BD2A0(s16 *outLow, s16 *outHigh);
-extern s32  func_800BD460(s16 *outLow, s16 *outHigh);
 extern s32  func_800A017C(SVECTOR *v);
 extern s32 func_8009FF0C(s32 mapId, s32 mode);
 extern s32 func_800A009C(s32 mapId, s32 mode);
@@ -80,7 +76,6 @@ extern s32 func_800A0000(s32 mapId, s32 mode, s32 scroll);
 /* Shared world helper: copies @p pos's low-16-bit angle triple into @p out and
  * returns a 128x96 grid-cell index derived from its X/Z world coords. */
 /* Reports whether a script is active and writes its current key to @p output. */
-extern s32  func_800BEDF0(u8 *output);
 
 /* Helpers used by setupWorldRender (world-map sound/display setup). */
 extern void sndEnableReverb(u32 a);
@@ -109,5 +104,9 @@ extern void func_8009FE80(SVECTOR *a0, MATRIX *a1);
 extern void loadImageScript(s32 *script);
 extern s32 pickAudioTransition(s32 mapId, s32 cmd);
 extern void func_8009F6EC(void);
+
+void func_8009CE40(void);
+s32 func_8009D7D8(s32 a0);
+void func_8009FEDC(ST_D_800C9758 *a0, u8 a1);
 
 #endif /* WORLD_WE_OBJECT2_H */

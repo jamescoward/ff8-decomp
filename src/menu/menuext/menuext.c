@@ -69,6 +69,7 @@ typedef struct {
     /** 0x53 */ u8 state; // Render state (0xFF = inactive).
 } ExtMenuCtx;
 #include "numstr.h"
+#include "card.h"
 
 extern u8 D_801E8C10[];
 extern ItemSlot D_801E8C20[];

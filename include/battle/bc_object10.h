@@ -201,4 +201,6 @@ void func_800B9174(u8 *a0);
 
 void func_800B91B4(s32 size);
 
+void func_800B9048(s32 a0);
+
 #endif /* BATTLE_BC_OBJECT10_H */

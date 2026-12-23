@@ -6,6 +6,7 @@
 #include "battle/bc_object14.h"
 #include "effect/lib/rot.h"
 #include "effect/effect_065_2990.h"
+#include "effect/lib/func_801A0370.h"
 
 typedef struct {
     /** 0x00 */ u8 unk0;
@@ -34,7 +35,9 @@ void func_801A2A20(SVECTOR *arg0, MATRIX *arg1) {
     MulMatrix0(&yx, &rz, arg1);
 }
 
-INCLUDE_ASM("asm/ovl/effect_065/nonmatchings/effect_065_2990", func_801A2AB0);
+void func_801A2AB0(EffectVertexAnim *anim, s32 frameA, s32 frameB, s32 t, SVECTOR *out) {
+    func_801A0370_1(anim, frameA, frameB, t, out);
+}
 
 INCLUDE_ASM("asm/ovl/effect_065/nonmatchings/effect_065_2990", func_801A2BB4);
 

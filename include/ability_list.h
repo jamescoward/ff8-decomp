@@ -25,16 +25,5 @@ typedef struct {
     u8 pad[2];         /**< Padding to 8-byte stride. */
 } AbilityListEntry; /* 8 bytes */
 
-/**
- * @brief Build the ability list for a GF.
- *
- * Populates @p output with the GF's available abilities and returns the count.
- *
- * @param gfIndex          GF index (0–15).
- * @param output           Output array of AbilityListEntry structs (or NULL to just count).
- * @param includeJunction  Non-zero to include junction-style entries.
- * @return Number of entries written.
- */
-s32 func_800369CC(s32 gfIndex, AbilityListEntry *output, s32 includeJunction);
 
 #endif /* ABILITY_LIST_H */

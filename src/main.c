@@ -16,6 +16,7 @@
 #include "world/we_object0.h"
 #include "game.h"
 #include "cdrom.h"
+#include "cdread.h"
 #include "snd_init.h"
 #include "field_init.h"
 #include "ui/font.h"

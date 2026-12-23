@@ -25,4 +25,6 @@ extern s32 D_801DD564;
 
 extern s32 D_801DD9B4;
 
+void *func_801A0000(EffectAnimSet *animSet);
+
 #endif /* EFFECT_EFFECT_033_H */

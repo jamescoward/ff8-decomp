@@ -516,7 +516,6 @@ typedef enum {
 } TutorialUnlockFlag;
 
 /* --- Save / GF / chocobo-world state setters --- */
-extern void setGfExists(s32 gfId);
 extern void SetTutorialUnlockFlag(s32 bitIdx);
 extern void ClearTutorialUnlockFlag(s32 bitIdx);
 extern s32 TestTutorialUnlockFlag(s32 bitIdx);
@@ -542,5 +541,8 @@ extern ChocoboWorldData *GetChocoboWorldData(void);
 extern void enableChocoboWorld(void);
 
 extern void ClearTutorialUnlockFlag(s32 bitIdx);
+
+// Bitmask of GFs currently available (bit N = GF N unlocked).
+s32 getGfAvailabilityMask(void);
 
 #endif /* GAMESTATE_H */
