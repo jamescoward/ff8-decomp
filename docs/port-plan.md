@@ -386,7 +386,8 @@ Choose per subsystem between PSY-Z's code and ff9-3ds's, and write down why in e
    Built: `port/tools/azahar.py` runs a fixture in Azahar with no display and saves the frames the
    program shows (`port/README.md`, "Running it in the emulator"). The field fixture runs its 300
    vblanks there. `port/tools/render_compare.py` compares its frames with the host's software renderer.
-   The hardware harness is still to do.
+   `port/tools/hwrun.py` does the same as `azahar.py` on a console over the network ("Running it on a
+   console"), tried only in Azahar so far.
 
 Stereoscopic 3D, the dual-screen UI and touch come after the game runs at full speed. ff9-3ds's
 `docs/ui-design.md` and its GTE depth capture (`docs/design.md` section 4.3) are the reference
