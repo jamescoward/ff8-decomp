@@ -130,6 +130,8 @@ static void func_801A28A4(EffectEntity *entity);
 
 void *func_801A5870(func_801A5870_arg0 *arg0, u32 *arg1, s32 arg2, void *arg3);
 
+void func_801A5F7C(EffectEntity *entity, s16 arg1);
+
 void func_801A6204(EffectEntity *entity, s16 arg1);
 
 static void func_801A1EBC(SVECTOR *arg0) {
@@ -775,7 +777,52 @@ INCLUDE_ASM("asm/ovl/effect_016/nonmatchings/effect_016_1EBC", func_801A5AD8);
 
 INCLUDE_ASM("asm/ovl/effect_016/nonmatchings/effect_016_1EBC", func_801A5D24);
 
-INCLUDE_ASM("asm/ovl/effect_016/nonmatchings/effect_016_1EBC", func_801A5F7C);
+void func_801A5F7C(EffectEntity *entity, s16 arg1) {
+    func_801A6204_scratch *work;
+    func_801A6204_scratch *draw;
+    MATRIX *mtx;
+
+    if (entity->flags & EFFECT_FLAG_DONE) {
+        return;
+    }
+    work = func_800B3698(sizeof(func_801A6204_scratch));
+    mtx = &work->unkB8;
+    TransposeMatrix(&D_800F02C8, mtx);
+    draw = work;
+    if (arg1 != ONE) {
+        work->unkD8.vx = work->unkD8.vy = work->unkD8.vz = arg1;
+        ScaleMatrix(mtx, &work->unkD8);
+        // Clearing work here and at the end does nothing, but the compiled code only matches the original with both.
+        work = NULL;
+    }
+    draw->unkB8.t[0] = entity->pos.vx;
+    draw->unkB8.t[1] = entity->pos.vy;
+    draw->unkB8.t[2] = entity->pos.vz;
+    // This is gte_MulMatrix0 written out. The match needs mtx for the first column and draw for the other two.
+    gte_SetRotMatrix(&D_800F02C8);
+    gte_ldclmv(mtx);
+    gte_rtir();
+    gte_stclmv(mtx);
+    gte_ldclmv(&draw->unkB8.m[0][1]);
+    gte_rtir();
+    gte_stclmv(&draw->unkB8.m[0][1]);
+    gte_ldclmv(&draw->unkB8.m[0][2]);
+    gte_rtir();
+    gte_stclmv(&draw->unkB8.m[0][2]);
+    gte_SetTransMatrix(&D_800F02C8);
+    gte_ldlv0(draw->unkB8.t);
+    gte_rt();
+    gte_stlvnl(draw->unkB8.t);
+    gte_SetRotMatrix(mtx);
+    gte_SetTransMatrix(mtx);
+    draw->unk0.unk0.anim = entity->unk04C;
+    draw->unk0.unk0.frame = entity->unk050;
+    draw->unk0.unk0.flags = 0;
+    draw->unk0.unkB4 = entity->unk056;
+    g_effectPrimCursor = func_801A5870(&draw->unk0, D_800FA5E8->ot, 2, g_effectPrimCursor);
+    func_800B36B8(sizeof(func_801A6204_scratch));
+    work = NULL;
+}
 
 void func_801A6204(EffectEntity *entity, s16 arg1) {
     func_801A6204_scratch *work;
