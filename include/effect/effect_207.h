@@ -2,6 +2,7 @@
 #define EFFECT_EFFECT_207_H
 
 #include "common.h"
+#include "psxsdk/libgpu.h"
 #include "effect/lib/emit.h"
 
 // EffectPrimBuild with 0x14 more bytes from 0x20 on, which moves the stream cursor to 0x34.
@@ -13,7 +14,10 @@ typedef struct {
     /** 0x10 */ u8 pad10[0x18 - 0x10];
     /** 0x18 */ s32 unk18;
     /** 0x1C */ u32 unk1C;
-    /** 0x20 */ u8 pad20[0x34 - 0x20];
+    /** 0x20 */ u16 unk20;
+    /** 0x22 */ u16 unk22;
+    /** 0x24 */ RECT unk24;
+    /** 0x2C */ RECT unk2C;
     /** 0x34 */ s32 *unk34;
     /** 0x38 */ s32 unk38;
     /** 0x3C */ u8 pad3C[0x40 - 0x3C];
