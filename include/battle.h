@@ -252,8 +252,10 @@ typedef struct {
 #define SUB_ENTRY_HALF_UNK2_VALUE_UNK10 0x10
 #define SUB_ENTRY_HALF_UNK2_VALUE_UNK20 0x20
 #define SUB_ENTRY_HALF_UNK2_VALUE_UNK30 0x30
+#define SUB_ENTRY_HALF_UNK2_FLAG_UNK08 0x8
 #define SUB_ENTRY_HALF_UNK2_FLAG_UNK40 0x40
 #define SUB_ENTRY_HALF_UNK3_FLAG_UNK02 0x2
+#define SUB_ENTRY_HALF_UNK3_FLAG_UNK04 0x4
 #define SUB_ENTRY_HALF_UNK4_FLAG_UNK04 0x4
 #define SUB_ENTRY_HALF_UNK8_FLAG_UNK10000 0x10000
 #define SUB_ENTRY_HALF_UNK0_UNK_FF 0xFF
@@ -830,6 +832,7 @@ extern u8              D_800EEBE0[7];
 extern u8              D_800EEBE8[];
 extern u16             D_800EEFB0;
 extern u16             D_800EF724;
+#define D_800EF724_FLAG_8000 0x8000
 /* ---------------------------------------------------------------- *
  *  Battle-overlay function prototypes (battle internals).
  * ---------------------------------------------------------------- */

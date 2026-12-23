@@ -240,6 +240,10 @@ typedef struct {
     /* 0x01 */ u8 flags;          /**< See @c EFFECT_ANIMSET_FLAG_*. */
     /* 0x02 */ u8 pad002[0x4 - 0x2];
     /* 0x04 */ EffectAnim *anims;
+    /** 0x08 */ u8 pad008[0x9 - 0x8];
+    /** 0x09 */ u8 unk009;
+    /** 0x0A */ u8 pad00A[0xB - 0xA];
+    /** 0x0B */ u8 unk00B;
 } EffectAnimSet;
 
 /**
