@@ -13,11 +13,12 @@ CALL debug PrintDebugText src/debug/debug_menu.c # sprintf gets three number arg
 CALL debug RunMenu src/debug/debug.c # the call passes fewer arguments than RunMenu's four and the rest are leftover registers; passing zeros changes the code (docs/port-requests.md R16)
 CALL debug RunMenu src/debug/debug_menu.c # the call passes fewer arguments than RunMenu's four and the rest are leftover registers; passing zeros changes the code (docs/port-requests.md R16)
 CALL debug func_8009A60C src/debug/debug.c # reads $a2 only through its RunMenu call, which passes two of four arguments (see RunMenu)
+CALL effect func_800C7134 src/effect/effect_076.c # false positive: coef lives in $a3 and the first loop pass sets it before any read
 CALL field func_800A62EC src/field/fe_object1.c # false positive: every call passes both arguments; the checker doesn't find the jump table, whose base is loaded into $s3 at the top of the function
 CALL main RunMenu src/main.c # the call passes fewer arguments than RunMenu's four and the rest are leftover registers; passing zeros changes the code (docs/port-requests.md R16)
 CALL main calcHitStat src/party_stats.c # reads $a1 only through func_80021B58's unset val (see func_80021B58)
-CALL main func_80021B58 src/gf_curve.c # val isn't set on some switch paths, so the game returns a leftover register; giving it a value is still to be tried against the match
-CALL main func_80021B58 src/party_stats.c # val isn't set on some switch paths, so the game returns a leftover register; giving it a value is still to be tried against the match
+CALL main func_80021B58 src/gf_curve.c # val isn't set on some switch paths, so the game returns a leftover register; giving it a value changes the code (docs/port-requests.md R15)
+CALL main func_80021B58 src/party_stats.c # val isn't set on some switch paths, so the game returns a leftover register; giving it a value changes the code (docs/port-requests.md R15)
 CALL main func_80036C74 src/gamestate.c # first and second aren't set when no party member qualifies, so the game uses leftover $a0 and $a1; giving them a value changes the code (docs/port-requests.md R15)
 CALL menusav sndCmd21 src/menu/menusav/menusav.c # the call passes one argument of two, so addr is a leftover $a1; passing 0 changes the code (docs/port-requests.md R16)
 CALL world func_8009F6EC src/world/we_object7.c # the callee reads registers it never sets when D_800C4D3C > 1 (see its DECL entry); passing arguments here adds register setup the original call doesn't have
@@ -28,14 +29,14 @@ DECL battle func_800C7134 src/battle/bc_object14.c # false positive: coef lives 
 DECL debug PrintBuildInfo src/debug/debug.c # reads $a1-$a3 only through PrintDebugText's unused format arguments
 DECL debug func_8009A60C src/debug/debug_menu.c # reads $a2 only through its RunMenu call, which passes two of four arguments (see RunMenu)
 DECL field func_800A62EC src/field/fe_object1_3.c # false positive: every call passes both arguments; the checker doesn't find the jump table, whose base is loaded into $s3 at the top of the function
-DECL field opHandler_ACTORMODE src/field/fe_object5.c # a2_val isn't set in cases 2 and 3, so the game passes the caller's leftover $a2; giving it a value is still to be tried against the match
+DECL field opHandler_ACTORMODE src/field/fe_object5.c # a2_val isn't set in cases 2 and 3, so the game passes the caller's leftover $a2; giving it a value changes the code (docs/port-requests.md R15)
 DECL main calcHitStat src/gf_curve.c # reads $a1 only through func_80021B58's unset val (see func_80021B58)
-DECL main func_80021B58 src/gf_curve.c # val isn't set on some switch paths, so the game returns a leftover register; giving it a value is still to be tried against the match
+DECL main func_80021B58 src/gf_curve.c # val isn't set on some switch paths, so the game returns a leftover register; giving it a value changes the code (docs/port-requests.md R15)
 DECL main func_80036C74 src/gamestate.c # first and second aren't set when no party member qualifies, so the game uses leftover $a0 and $a1; giving them a value changes the code (docs/port-requests.md R15)
 DECL menusav UpdateChocoboWorldMenu src/menu/menusav/menusav.c # reads $a1 only through its one-argument sndCmd21 call (see sndCmd21)
 CALL menusav UpdateChocoboWorldMenu src/menu/menusav/menusav.c # reads $a1 only through its one-argument sndCmd21 call (see sndCmd21)
 DECL tripletriad runTriadSetupSequence src/tripletriad/be_object3.c # not looked at yet: the C declares 1, the asm reads up to arg 3
-DECL world func_8009F6EC src/world/we_object2.c # target isn't set when D_800C4D3C > 1, so the game uses a leftover register; giving it a value is still to be tried against the match
+DECL world func_8009F6EC src/world/we_object2.c # target isn't set when D_800C4D3C > 1, so the game uses a leftover register; giving it a value changes the code (docs/port-requests.md R15)
 
 DECL menuext func_801E61B4 src/menu/menuext/menuext.c # came in with upstream's decompilation of menuext, not looked into yet
 CALL menuext func_801E61B4 src/menu/menuext/menuext.c # output isn't set when unk45 is above 4, so the game uses a leftover $a1; giving it a value changes the code (docs/port-requests.md R15)

@@ -42,7 +42,9 @@ void RunDebugMenu(void) {
     s32 i;
     RECT rect;
 
-    while (g_renderMode != 0);
+    while (g_renderMode != 0) {
+        PSX_WAIT_INTERRUPT();
+    }
     g_debugMenuStartBattle = 0;
 restart:
     result = 0;

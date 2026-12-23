@@ -19,7 +19,7 @@ typedef struct {
     u16 hdr1;
     u16 width;
     u16 height;
-    u16 pixels[1];          /**< Flexible array — actually @c width × @c height entries. */
+    u16 pixels[0];          /**< Flexible array, actually @c width × @c height entries. */
 } IntroFrame;
 
 /** @brief Pre-loaded 580x406 "CAUTION WRONG DISC" frame at @c 0x8017D000. */

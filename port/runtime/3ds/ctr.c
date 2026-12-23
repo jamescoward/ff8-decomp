@@ -8,19 +8,33 @@
  * commit 41c3c74), GPL-3.0-or-later.
  */
 #include <3ds.h>
+#include <stdarg.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 #include <sys/iosupport.h>
+#include <unistd.h>
 
+#include "../runtime.h"
 #include "ctr.h"
 
 /* --- the log -------------------------------------------------------------------------------------- */
 
+/* A write to the SD card can take the console many milliseconds, and what isn't flushed is lost when it is
+ * switched off after a crash. So the lines go into a ring, and a thread on core 2, below everything
+ * else there, writes and flushes them. Without that thread, or when the ring is full, whoever logs does. */
+#define RING 0x8000u
 static const devoptab_t *stderr_prev;
 static devoptab_t stderr_tee;
 static FILE *log_file;
 static char line[256];
 static size_t line_len;
+static char ring[RING];
+static volatile u32 ring_head, ring_tail;
+static LightLock ring_lock, file_lock;
+static LightEvent ring_filled;
+static Thread log_thread;
+static volatile int log_quit;
 
 static void flush_line(void) {
     if (line_len) {
@@ -29,7 +43,43 @@ static void flush_line(void) {
     }
 }
 
-static ssize_t tee_write(struct _reent *r, void *fd, const char *ptr, size_t len) {
+/* With file_lock held. */
+static void write_ring(void) {
+    u32 tail = ring_tail, head = ring_head;
+    if (tail == head) {
+        return;
+    }
+    __sync_synchronize();
+    while (tail != head) {
+        u32 at = tail % RING, n = head - tail < RING - at ? head - tail : RING - at;
+        if (log_file) {
+            fwrite(ring + at, 1, n, log_file);
+        }
+        tail += n;
+    }
+    ring_tail = tail;
+    if (log_file) {
+        fflush(log_file);
+        fsync(fileno(log_file)); /* the file's size too, so that nothing is lost without power */
+    }
+}
+
+static void drain(void) {
+    LightLock_Lock(&file_lock);
+    write_ring();
+    LightLock_Unlock(&file_lock);
+}
+
+static void log_main(void *arg) {
+    ctr_watch_thread("log");
+    while (!log_quit) {
+        LightEvent_Wait(&ring_filled);
+        drain();
+        svcSleepThread(100000000); /* lines that come together are written together */
+    }
+}
+
+static void to_debug_log(const char *ptr, size_t len) {
     size_t i;
     for (i = 0; i < len; i++) {
         if (ptr[i] == '\n') {
@@ -41,51 +91,200 @@ static ssize_t tee_write(struct _reent *r, void *fd, const char *ptr, size_t len
             line[line_len++] = ptr[i];
         }
     }
-    if (log_file) {
-        fwrite(ptr, 1, len, log_file);
-        fflush(log_file);
+}
+
+static void to_ring(const char *ptr, size_t len) {
+    size_t i;
+    for (i = 0; i < len; i++) {
+        if (ring_head - ring_tail == RING) {
+            drain();
+        }
+        ring[ring_head % RING] = ptr[i];
+        __sync_synchronize();
+        ring_head++;
     }
+}
+
+void ctr_log_write(const char *ptr, size_t len) {
+    LightLock_Lock(&ring_lock);
+    to_debug_log(ptr, len);
+    to_ring(ptr, len);
+    LightLock_Unlock(&ring_lock);
+    if (log_thread) {
+        LightEvent_Signal(&ring_filled);
+    } else {
+        drain();
+    }
+}
+
+static ssize_t tee_write(struct _reent *r, void *fd, const char *ptr, size_t len) {
+    ctr_log_write(ptr, len);
     return stderr_prev && stderr_prev->write_r ? stderr_prev->write_r(r, fd, ptr, len) : (ssize_t)len;
 }
 
-/* A data or prefetch abort or an undefined instruction on the game's thread: where, into the log, then
- * the system's handler. It has a stack of its own, since the faulting thread's may be what went wrong. */
-static u8 exception_stack[16 * 1024] __attribute__((aligned(8)));
+void ctr_screen_write(const char *text, size_t len) {
+    if (stderr_prev && stderr_prev->write_r) {
+        stderr_prev->write_r(_REENT, NULL, text, len);
+    }
+}
 
+/* --- crashes -------------------------------------------------------------------------------------- */
+
+#define EXCEPTION_STACK 0x2000
+static __thread const char *thread_name; /* once its exceptions are handled */
+extern char __exidx_start[];
+#define CODE 0x00100000u
+
+/* The locks' holder may be the thread that crashed, or stay stopped: half a second, then without. */
+static int lock_soon(LightLock *lock) {
+    int i;
+    for (i = 0; i < 50; i++) {
+        if (LightLock_TryLock(lock) == 0) {
+            return 1;
+        }
+        svcSleepThread(10000000);
+    }
+    return 0;
+}
+
+static void crash_log(const char *fmt, ...) {
+    static char text[256];
+    int n;
+    va_list ap;
+    va_start(ap, fmt);
+    n = vsnprintf(text, sizeof text, fmt, ap);
+    va_end(ap);
+    if (n > (int)sizeof text - 1) {
+        n = sizeof text - 1;
+    }
+    to_debug_log(text, (size_t)n);
+    if (ring_head - ring_tail + (u32)n <= RING) {
+        to_ring(text, (size_t)n);
+    }
+    ctr_screen_write(text, (size_t)n);
+}
+
+/* The words on the stack that point after a call in the program: the functions that were running, the
+ * innermost first, with some that ran before. addr2line finds them in the build's ff8.elf. */
+static void log_calls(u32 sp) {
+    MemInfo memory;
+    PageInfo page;
+    u32 end;
+    int found = 0;
+    sp &= ~3u;
+    if (R_FAILED(svcQueryMemory(&memory, &page, sp)) || !(memory.perm & MEMPERM_READ)) {
+        return;
+    }
+    end = memory.base_addr + memory.size;
+    crash_log("fatal: calls");
+    for (; sp < end && found < 24; sp += 4) {
+        u32 word = *(u32 *)sp;
+        if (word > CODE && word < (u32)__exidx_start && !(word & 3)) {
+            u32 call = ((u32 *)word)[-1];
+            if ((call & 0x0F000000) == 0x0B000000 || (call & 0x0FFFFFF0) == 0x012FFF30) {
+                crash_log(" %08lx", (unsigned long)word);
+                found++;
+            }
+        }
+    }
+    crash_log("\n");
+}
+
+/* A data or prefetch abort or an undefined instruction on a thread of the program: where, into the log.
+ * Then, once START is pressed, the system ends the program: Luma3DS shows its own screen. The handler has
+ * a stack of its own, since the faulting thread's may be what went wrong. */
 static void __attribute__((noreturn)) on_exception(ERRF_ExceptionInfo *e, CpuRegisters *r) {
     static const char *const names[4] = {"prefetch abort", "data abort", "undefined instruction", "VFP"};
-    static volatile int inside;
-    if (!inside++) {
-        fprintf(stderr, "fatal: %s at pc %08lx lr %08lx sp %08lx, address %08lx\n",
-                e->type < 4 ? names[e->type] : "exception", (unsigned long)r->pc, (unsigned long)r->lr,
-                (unsigned long)r->sp, (unsigned long)e->far);
-        fprintf(stderr, "fatal: r0 %08lx r1 %08lx r2 %08lx r3 %08lx r4 %08lx r5 %08lx\n", (unsigned long)r->r[0],
-                (unsigned long)r->r[1], (unsigned long)r->r[2], (unsigned long)r->r[3], (unsigned long)r->r[4],
-                (unsigned long)r->r[5]);
-        flush_line();
+    static void *volatile crashed;
+    void *self = getThreadLocalStorage(), *first = __sync_val_compare_and_swap(&crashed, NULL, self);
+    int i, ring_held, file_held;
+    if (first == self) {
+        svcBreak(USERBREAK_PANIC); /* in here */
     }
-    svcBreak(USERBREAK_PANIC);
-    for (;;) {
+    while (first) { /* another thread has crashed already, and ends the program */
+        svcSleepThread(1000000000);
+    }
+    ring_held = lock_soon(&ring_lock);
+    file_held = lock_soon(&file_lock);
+    crash_log("fatal: %s in the %s thread at pc %08lx lr %08lx sp %08lx, address %08lx, status %08lx\n",
+              e->type < 4 ? names[e->type] : "exception", thread_name ? thread_name : "unnamed", (unsigned long)r->pc,
+              (unsigned long)r->lr, (unsigned long)r->sp, (unsigned long)e->far, (unsigned long)e->fsr);
+    for (i = 0; i < 13; i++) {
+        crash_log("%sr%d %08lx", i % 7 ? " " : "fatal: ", i, (unsigned long)r->r[i]);
+        if (i == 6 || i == 12) {
+            crash_log("\n");
+        }
+    }
+    write_ring();
+    log_calls(r->sp);
+    write_ring();
+    if (file_held) {
+        LightLock_Unlock(&file_lock);
+    }
+    if (ring_held) {
+        LightLock_Unlock(&ring_lock);
+    }
+    crash_log("\nThe program crashed. The log is saved.\nSTART: end it (Luma3DS may show a screen of its own)\n");
+    while (1) {
+        hidScanInput();
+        if (hidKeysDown() & KEY_START) {
+            break;
+        }
+        svcSleepThread(16000000);
+    }
+    while (1) {
+        svcBreak(USERBREAK_PANIC);
+    }
+}
+
+void ctr_watch_thread(const char *name) {
+    u8 *stack;
+    if (thread_name) {
+        return;
+    }
+    thread_name = name;
+    stack = malloc(EXCEPTION_STACK);
+    if (stack) {
+        threadOnException(on_exception, stack + EXCEPTION_STACK, WRITE_DATA_TO_HANDLER_STACK);
     }
 }
 
 void ctr_log_init(const char *path) {
+    LightLock_Init(&ring_lock);
+    LightLock_Init(&file_lock);
+    LightEvent_Init(&ring_filled, RESET_ONESHOT);
+    ctr_watch_thread("game");
     log_file = fopen(path, "w");
+    if (ctr_is_new3ds()) {
+        log_thread = threadCreate(log_main, NULL, 8 * 1024, 0x3F, 2, false);
+    }
+    atexit(ctr_log_close);
     stderr_prev = devoptab_list[STD_ERR];
     stderr_tee = *stderr_prev;
     stderr_tee.write_r = tee_write;
     devoptab_list[STD_ERR] = &stderr_tee;
-    threadOnException(on_exception, exception_stack + sizeof exception_stack, WRITE_DATA_TO_HANDLER_STACK);
     if (!log_file) {
         fprintf(stderr, "can't write %s: the log goes to the screen only\n", path);
     }
 }
 
 void ctr_log_close(void) {
+    if (log_thread) {
+        log_quit = 1;
+        LightEvent_Signal(&ring_filled);
+        threadJoin(log_thread, U64_MAX);
+        threadFree(log_thread);
+        log_thread = NULL;
+    }
+    drain();
     if (log_file) {
         fclose(log_file);
         log_file = NULL;
     }
+}
+
+uint64_t plat_ticks(void) {
+    return svcGetSystemTick();
 }
 
 /* --- memory --------------------------------------------------------------------------------------- */

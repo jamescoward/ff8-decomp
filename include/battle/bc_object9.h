@@ -77,6 +77,8 @@ typedef struct func_800B2A84_Node {
     /** 0x08 */ s32 (*unk8)(struct func_800B2A84_Node *);
 } func_800B2A84_Node;
 
+#define FUNC_800B2A38_FLAG_1 0x1
+
 typedef struct {
     /** 0x00 */ func_800B2A84_Node *unk0;
     /** 0x04 */ func_800B2A84_Node *unk4;
@@ -231,6 +233,8 @@ void func_800B243C(s32 arg0);
 s32 func_800B25E4(void);
 
 void func_800B2EDC(void);
+
+void func_800B2FF8(void *a0, u8 *a1);
 
 void func_800B3470(void);
 

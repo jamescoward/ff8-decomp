@@ -118,10 +118,9 @@ and PSY-Z's SDL: `git -C port/psyz submodule update --init external/SDL`. Everyt
   `python3 port/tools/scenario_check.py --disc DISC [--allow-missing] FIXTURE...` runs fixtures
   for 300 frames each and fails unless each one starts, runs them and ends on a frame that isn't
   one colour; with `--allow-missing` a fixture may also stop at a function with no C yet, which it
-  names. CI's disc job runs it on `field.txt`, `world.txt` and `battle.txt`. `step-over=` in a fixture
-  names one function with no C that the fixture reaches and doesn't need, and `pad=` holds buttons from
-  a frame on, on both sides of the comparison below. A fixture has a new game's party and story state, which not every field can start from. Of fields 72 to 259, 87
-  crash: nearly all of them unpack a model past the end of main RAM, because a script asks for one
+  names. CI's disc job runs it on `field.txt`, `world.txt` and `battle.txt`. `pad=` in a fixture
+  holds buttons from a frame on, on both sides of the comparison below. A fixture has a new game's
+  party and story state, which not every field can start from. Of fields 72 to 259, 87 crash: nearly all of them unpack a model past the end of main RAM, because a script asks for one
   that the field's model table doesn't have in the form the loader reads. The PS1 stops in every one
   of those that was tried there (72, 83, 93, 96, 100, 122, 186 and 200) too.
 - `python3 port/tools/soak.py --disc DISC.cue --party 1,5` plays every field of the disc for 2000
@@ -240,8 +239,15 @@ clock, the pads, HOME and sleep, and the data folder before `main` runs:
   It logs each change of pad 1's buttons, as the game reads them.
 - `ctr.c` is its libctru side, apart from PSY-Z's headers (both define `s32` and `u32`, as
   different types): everything written to stderr also goes to `ff8.log` in the data folder and
-  to the debug log (Azahar's, or gdb's), and a CPU exception is logged with its registers before
-  the system handles it. After a fatal stop the bottom screen keeps the log until START.
+  to the debug log (Azahar's, or gdb's). A thread on core 2 writes the file and flushes it to the card, so that
+  a line costs the game no wait and isn't lost when the console is switched off. A CPU exception on any of the
+  program's threads is logged with its registers and the calls on its stack, and the bottom screen says so until
+  START ends it. After a fatal stop the bottom screen keeps the log until START.
+- `perf.c` tells how long things take: once a second at the foot of the bottom screen, and in the log every 5
+  seconds, a `perf` line. It has the pictures shown a second (a field shows 30, a battle 15), and the time the
+  game's core was busy for each, average and worst, split into the game's own code, its drawing calls, showing
+  the picture and waiting for the GPU; how long the GPU drew; how much of core 2 the SPU and the movies took;
+  the sound buffers that came late; and the disc's reads. Free memory is logged at the start.
 - `include/ucontext.h` and `context.c` give `port/sdk/psyq.c`'s threads the part of
   `ucontext.h` they use, since the 3DS's C library has none.
 - The stubs are ARM code (`gen_stubs.py --arch arm`). `port/tools/check_3dsx.py` fails the

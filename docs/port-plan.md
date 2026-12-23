@@ -392,8 +392,8 @@ Choose per subsystem between PSY-Z's code and ff9-3ds's, and write down why in e
    step, as `port/tools/movie_check.py` checks against the disc. Still to check: the other discs and
    the speed on a console. Disc 1's fields have no stream with sound only: the scripts that ask for one
    (`SPUREADY`) use an entry of size 0. The one on the disc, 30 seconds at sector 128106, belongs to
-   battle effect 076, whose own player (from `func_801A0188`) isn't in C yet. Opened with the movie
-   overlay's sound-only player instead, all of it plays on the host and in Azahar.
+   battle effect 076, which plays it with its own player (from `func_801A0188`). In encounter 981, the
+   fight that uses the effect, all of it plays on the host and in Azahar.
 5. **Testing**: the Azahar harness (`ff9-3ds:tools/azahar.sh`), frame comparison between the
    host's software renderer and the 3DS (`ff9-3ds:tools/render_diff.py`), and later the
    hardware harness (`ff9-3ds:docs/hardware-harness.md`).
@@ -407,3 +407,49 @@ Choose per subsystem between PSY-Z's code and ff9-3ds's, and write down why in e
 Stereoscopic 3D, the dual-screen UI and touch come after the game runs at full speed. ff9-3ds's
 `docs/ui-design.md` and its GTE depth capture (`docs/design.md` section 4.3) are the reference
 for those.
+
+## Phase E: a game that plays from start to finish
+
+The owner set this order on 23 December 2026. Scheduled sessions work on it, one on battles (items
+1 and 3) and one on speed (item 2), one part per pull request, and add a "So far:" note under the
+item.
+
+1. **Battles that play from start to finish**, on many stages, with attacks, magic, Guardian
+   Forces and items, ending in a win, a loss or an escape, and going back to the field or the world
+   map afterwards. A battle whose effect overlay has no C yet must carry on without the animation.
+   `port/tools/soak.py` and `port/tools/ram_compare.py` find what's wrong: check first that the PS1
+   game doesn't do the same in the emulator.
+2. **Speed on the 3DS.** Keep the world map, busy fields and battles well inside their frame time
+   in Azahar, with the pictures unchanged. The emulator's times are only a guide until item 4.
+3. **The last battle stages** that aren't split yet: 37, 92, 137 and 147.
+4. **A test on a New 3DS** (Ask). Only the owner can do this. Until then, keep
+   `port/tools/hwrun.py` and its instructions in `port/README.md` ready, so that it takes a few
+   minutes.
+
+After that: the other three discs, then what the end of Phase D leaves for later.
+
+**With the other discs: the fields disc 1 can't load.** Of 60 fields tried from a new game (82 to
+849, every 13th), 40 crash while loading, on the host and the 3DS, because the loader unpacks a
+model past the end of RAM: 147, 173, 186, 199, 212, 277, 290, 303, 329, 368, 394, 407, 420, 433,
+446, 459, 472, 485, 498, 511, 524, 537, 550, 563, 576, 589, 602, 615, 628, 641, 654, 667, 693, 706,
+771, 797, 810, 823, 836 and 849. It isn't the port: started the same way on the PS1 emulator, 433,
+550 and 706 don't load either, and in 706 the PS1 writes to `0x80200000`, just past its RAM, as the
+port does. Nor does a new game's story state explain it. The model table on the disc has shorter
+entries in all 40 (five words) than the loader reads (eight), and full ones in the 20 that load. A
+guess nobody has confirmed: disc 1 has old copies of rooms that are only visited on a later disc.
+Look at the same fields' tables on the other discs first.
+
+Later, once the game plays through (the owner's idea, 23 December 2026): **one data file made ahead of
+time**. A tool on the player's PC would turn their own four discs into a single file for the console, or
+an installable app that holds it. It would do away with changing discs, make installing simpler, store
+once what several discs repeat, and could hold textures already converted to the 3DS's format and movies
+in a smaller one. Measure what the discs share and what converting textures costs on a console before
+choosing. If the console test shows that converting textures while playing is too slow, that part may come
+sooner. The file is made from the player's discs, so it is never shared or committed. Until then the port
+reads the discs as they are, which leaves fewer places for bugs.
+
+Also later (the owner's idea, the same day): **replacement textures**. The 3DS renderer already caches
+textures by a hash of their contents, so a pack could be looked up by that hash while playing, or built
+into the data file above. To work out: textures drawn with several palettes, tools that match whole
+images to the cache's 32x32 blocks, and memory. The 3DS's 400x240 screen gains most in text, menus and
+close-up models; a PC version would gain much more.

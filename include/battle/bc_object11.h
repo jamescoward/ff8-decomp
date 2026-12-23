@@ -106,7 +106,7 @@ void func_800BB024(RECT *arg0, u16 *arg1);
 
 void func_800BB0DC(RECT *arg0, u16 *arg1);
 
-void func_800BB140(SVECTOR *arg0, s16 arg1, s16 arg2);
+void func_800BB140(RECT *arg0, s16 arg1, s16 arg2);
 
 s32 func_800BB1B4(struct EffectMesh *arg0, func_800BB1B4_arg1 *arg1, u32 *arg2, s32 arg3, s32 arg4);
 
@@ -152,6 +152,8 @@ s32 func_800BD2EC(void);
 s32 func_800BD2D4(void);
 
 s32 func_800BD304(void);
+
+void func_800BD594(void);
 
 void func_800BD5FC(void);
 

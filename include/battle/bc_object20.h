@@ -94,7 +94,7 @@ typedef struct {
     /** 0x2F */ u8 unk2F;
     /** 0x30 */ s16 unk30;
     /** 0x32 */ u8 pad32[2];
-    /** 0x34 */ s8 unk34[1]; // indexed up to the count at 0x24, so it runs past this size
+    /** 0x34 */ s8 unk34[0]; // indexed up to the count at 0x24, so it runs past this size
 } D_801032A0_Struct;
 
 extern D_801032A0_Struct D_801032A0;

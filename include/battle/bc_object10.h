@@ -109,9 +109,12 @@ typedef union {
 
 extern u8 *D_800F085C;
 extern s16 D_800F0290[];
+extern s32 D_800EF7E8;
 extern s32 D_800EF734;
 #define D_800EF734_FLAG_1 0x1
+#define D_800EF734_FLAG_2 0x2
 #define D_800EF734_FLAG_4 0x4
+#define D_800EF734_FLAG_8 0x8
 extern u8 D_800F1A24;
 extern u8 D_800F1A2D;
 extern u8 D_800F1A2C;
@@ -128,8 +131,6 @@ extern u16 D_800F1A1C;
 extern s16 D_800F1A64;
 extern s16 D_800F1A66;
 extern u8 D_800F16BD;
-extern SVECTOR D_800E3D70;
-extern SVECTOR D_800E3D78;
 extern func_800B7C48_vec D_800F02C0;
 
 typedef struct func_800B9BF8_data {

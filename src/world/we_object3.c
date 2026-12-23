@@ -14,6 +14,7 @@
 #include "world/we_object11.h"
 #include "world/we_object9.h"
 #include "peripherals/gamepad.h"
+#include "peripherals/button_remap.h"
 #include "world/we_object7.h"
 #include "world/we_object13.h"
 /** @c D_800D2278 slot holding the buttons that went down this frame. */
@@ -211,7 +212,6 @@ extern s32              D_800D2470;   /**< Repeat delay accumulator. */
 extern s32              D_800D2474;   /**< Repeat step counter. */
 
 // TODO: Drop this and include the prototype from the owner.
-extern s32 applyButtonRemapTranslation(s32 arg);
 
 static void             func_800A1F10(void *a0, void *a1);
 static WorldObject     *worldObjectById(s16 id, WorldObject *head);

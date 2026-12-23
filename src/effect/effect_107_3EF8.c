@@ -3,6 +3,7 @@
  * @brief Demi
  */
 #include "common.h"
+#include "effect/effect_107_3EF8.h"
 
 INCLUDE_ASM("asm/ovl/effect_107/nonmatchings/effect_107_3EF8", func_801A3EF8);
 

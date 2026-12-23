@@ -58,6 +58,10 @@ typedef union {
  * RAM addresses (0x80xxxxxx) are negative as s32. */
 #define PSX_IS_PTR(v) ((s32)(v) < 0)
 
+/* The body of a loop that waits for an interrupt handler to change a variable. The port has no
+ * interrupts, so it runs the handlers here. */
+#define PSX_WAIT_INTERRUPT()
+
 /* Clamp value to [lo, hi] range. */
 #define CLAMP(val, lo, hi) ((val) < (lo) ? (lo) : (val) > (hi) ? (hi) : (val))
 

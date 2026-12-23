@@ -24,8 +24,6 @@
  *                   battle starts after frame 1 count as done. A PS1 takes longer over each than the port
  *   pad=F:B,F:B,... pad 1's buttons from frame F of the mode on, counted as --ram-at counts them, as
  *                   --pad's numbers. Pads are nothing pressed until the first
- *   step-over=NAME  a function with no C that the fixture reaches and doesn't need: a call to it returns 0,
- *                   where any other stops the program. The name is the one the program stops with
  *   movie=N         the movie to play in place of the opening one, which field 74 starts with: 0 to 30
  *                   on disc 1. The log then says when each of its pictures is decoded
  *   seed=N          what the game's rand starts from (the BIOS's srand), and the random sequences
@@ -54,7 +52,6 @@ static struct {
     unsigned int frame, buttons;
 } pads[MAX_PADS]; /* pad= */
 static unsigned int npads;
-static char step_over[64]; /* step-over= */
 static unsigned int title_vblanks;
 
 static const char *const kind_names[] = {"none", "field", "world", "battle"};
@@ -172,13 +169,6 @@ void port_scenario_load(const char *path) {
             }
             continue;
         }
-        if (port_strcmp(line, "step-over") == 0) {
-            if (step_over[0] || !value[0] || port_strlen(value) >= sizeof step_over) {
-                port_fatal("%s:%u: step-over is one function's name, given once", path, lineno);
-            }
-            port_copy(step_over, value, port_strlen(value) + 1);
-            continue;
-        }
         for (i = 0; i < sizeof keys / sizeof keys[0] && port_strcmp(line, keys[i].key) != 0; i++) {
         }
         if (i == sizeof keys / sizeof keys[0]) {
@@ -269,10 +259,6 @@ void port_scenario_started(void) {
         }
         pokes = NULL;
     }
-}
-
-int port_scenario_steps_over(const char *name) {
-    return started && step_over[0] && port_strcmp(name, step_over) == 0;
 }
 
 unsigned int port_scenario_pad(void) {

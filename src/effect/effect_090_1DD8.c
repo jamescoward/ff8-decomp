@@ -3,6 +3,7 @@
  * @brief Tonberry Summon (Chef's Knife)
  */
 #include "common.h"
+#include "effect/effect_090_1DD8.h"
 
 INCLUDE_ASM("asm/ovl/effect_090/nonmatchings/effect_090_1DD8", func_80191DD8);
 
