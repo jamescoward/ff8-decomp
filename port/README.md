@@ -338,7 +338,7 @@ thread (`port/runtime/disc.c`): one at a time, a movie's sectors cost the game's
 `port/tools/movie_check.py` does that for all 31 of disc 1 and compares each with the disc:
 
 ```
-xvfb-run -a python3 port/tools/movie_check.py --disc "rom/<disc 1>.cue" --jobs 4
+python3 port/tools/movie_check.py --disc "rom/<disc 1>.cue" --jobs 4
 python3 port/tools/movie_check.py --disc "rom/<disc 1>.cue" --3ds --jobs 3 0 24 30
 ```
 
