@@ -4,7 +4,9 @@
 #include "effect.h"
 
 typedef struct {
-    /** 0x00 */ u8 pad0[0x40];
+    /** 0x00 */ u8 pad0[0x20];
+    /** 0x20 */ s32 unk20[D_800EF2D0_COUNT];
+    /** 0x3C */ u8 pad3C[0x40 - 0x3C];
     /** 0x40 */ s16 unk40;
     /** 0x42 */ s16 unk42;
     /** 0x44 */ s16 unk44;
@@ -20,6 +22,7 @@ s32 func_801A02F0(s16 arg0);
 s32 func_801A0310(s16 arg0);
 void func_801A0330(void);
 void func_801A0364(void);
+void func_801A0404(void);
 void effectMatrixIdentity(MATRIX *m);
 void effectMatrixRotX(MATRIX *m, s32 angle);
 void effectMatrixRotY(MATRIX *m, s32 angle);
