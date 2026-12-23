@@ -248,6 +248,7 @@ typedef struct {
 } D_801CCF5C_Struct;
 
 #define D_801AE294_COUNT 8
+#define D_801AE2F0_COUNT 12
 #define D_801CCF88_COUNT 128
 #define D_801CD008_COUNT 128
 #define D_801CD908_COUNT 64
@@ -255,6 +256,7 @@ typedef struct {
 #define D_801CDBC8_COUNT 16
 
 extern s32 D_801AE294[D_801AE294_COUNT];
+extern void (*D_801AE2F0[D_801AE2F0_COUNT])(void);
 extern D_801CC9F8_Struct *D_801CC9F8[];
 extern D_801CCF5C_Struct *D_801CCF5C;
 extern D_801CCF60_Struct *D_801CCF60;
