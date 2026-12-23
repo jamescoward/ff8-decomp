@@ -426,6 +426,8 @@ item.
    (`port_effect_hits`), and ends a summon's boost first, since its damage waits for that.
    Three effects (20, 303 and 315) also bring in the battle's next monster at their end, and the port does
    that too. Without it the Fake President (battle 104) never became Gerogero and the battle couldn't end.
+   In a limit break it also ends the character's pose, which goes round until the effect takes over: the next
+   action waited for it for good. Every kind of limit break now goes on, but for the pictures of its effect.
    A battle on every stage but one, 162 in all, has been won on the host with random buttons and weakened
    monsters, and goes back to the world map. Losses and escapes work too, tried on a few.
 2. **Speed on the 3DS.** Keep the world map, busy fields and battles well inside their frame time
