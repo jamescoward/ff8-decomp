@@ -100,3 +100,4 @@
 341 0 # Renzokuken against Jumbo Cactuar, from the monster's file. See 141 for the functions they share.
 342 0 # Renzokuken against monster 124, Ultimecia, from the monster's file. See 141 for the functions they share.
 343 0 # Renzokuken against monster 122 (battle 509), from the monster's file. See 141 for the functions they share.
+69 0 # the PS1 emulator crashes in it, in battles 509 and 511, with a read from 0xFFAEFF04 right after it has read another stage's model from the disc (it calls `func_8013ECA8` and `func_8013ECDC` of the stage). The port leaves the effect out, so it doesn't show there. Find out why before comparing this effect with the emulator.
