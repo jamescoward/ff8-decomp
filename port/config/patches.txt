@@ -159,3 +159,6 @@ src/battle/bc_object4.c |         return func_800A703C(arg0);\n    }\n} |       
 src/battle/bc_object4.c |         return (g_gameState.mainData.array210[idx] & (1 << bit))? 1 : 0;\n    }\n} |         return (g_gameState.mainData.array210[idx] & (1 << bit))? 1 : 0;\n    }\n    return 1;\n} | 1
 src/battle/bc_object6.c |     for (i = 0; i < 3; i++) {\n        if (D_800ED148.entities[i].controlFlags & 1) {\n            return i;\n        }\n    }\n} |     for (i = 0; i < 3; i++) {\n        if (D_800ED148.entities[i].controlFlags & 1) {\n            return i;\n        }\n    }\n    return 0;\n} | 1
 src/world/we_object10.c |     if (mapId == 0x31) return 0x78;\n} |     if (mapId == 0x31) return 0x78;\n    return 0x31;\n} | 1
+# The same for a local: while the Ragnarok lands or takes off, func_800A3C9C returns yaw unset. On the PS1
+# it is $s1, which holds the low half of the address of D_800D2BE8 there.
+src/world/we_object3.c |     s16 yaw;\n    /* The 0x31 path needs |     s16 yaw = 0x2BE8;\n    /* The 0x31 path needs | 1

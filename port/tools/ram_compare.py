@@ -117,7 +117,7 @@ def main():
                  "entry in MARKS" % kind)
     if not os.path.exists(EMU):
         sys.exit("no emulator: bash tools/emu/setup.sh")
-    binary, mark, frame = MARKS[kind]
+    binary, _, frame = MARKS[kind]
     if args.frame is not None:
         frame = args.frame
     name = os.path.splitext(os.path.basename(fixture))[0]
@@ -134,9 +134,10 @@ def main():
         sys.exit("the host program didn't reach frame %d of %s (%s)" % (
             frame, name, "still running" if status is None else "status %d" % status))
 
-    signatures = [signature_of(binary, func) for func in [mark] + SEEDS[kind]]
-    env = dict(os.environ, EMU_SCENARIO=path(".pokes"), EMU_MARK=signatures[0],
-               EMU_SEED_AT=",".join(signatures[1:]),
+    # The port counts the frames of every mode it goes through, so the emulator has to as well.
+    marks = [signature_of(MARKS[k][0], MARKS[k][1]) for k in MARKS]
+    seeds = [signature_of(MARKS[k][0], func) for k in MARKS for func in SEEDS[k]]
+    env = dict(os.environ, EMU_SCENARIO=path(".pokes"), EMU_MARK=",".join(marks), EMU_SEED_AT=",".join(seeds),
                EMU_RAM_AT="%d:%s" % (frame, path(".emu.bin")))
     run_emulator([EMU, "-no-ui", "-safe", "-testmode", "-noupdate", "-softgpu",
                   "-memcard1=" + os.path.join(out, "card.mcd"), "-iso", disc, "-run", "-interpreter", "-debugger",

@@ -584,11 +584,14 @@ In these the caller reads the value, and on the PS1 it is always the same:
 | `func_800A7080` (`src/battle/bc_object4.c`) | an argument above 255 | 0 |
 | `func_800A774C` (`src/battle/bc_object4.c`) | an argument of 0 | 1, from its one caller |
 | `func_800BD998` (`src/world/we_object10.c`) | any other map id | 0x31 |
+| `func_800A3C9C` (`src/world/we_object3.c`) | the Ragnarok landing or taking off | 0x2BE8, from `$s1` |
 
 In the rest, the path is one no caller has been seen to take (a `switch` with no `default`), or
 nothing reads the value.
 
-Until then: `port/config/patches.txt` adds these five values.
+The last one does return, but a local it never set on that path.
+
+Until then: `port/config/patches.txt` adds these six values.
 
 ## R31. A division by zero the PS1 allows
 

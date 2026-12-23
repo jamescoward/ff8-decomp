@@ -14,9 +14,9 @@
 --                       them, as the game's pad word has them (0x0040 Cross, 0x1000 Up, 0 none)
 -- They are applied where main is about to enter the first mode of a new game, which is where
 -- the port applies the fixture.
--- EMU_MARK is "ADDRESS SIGNATURE": a function the mode calls first thing in each frame, and the
+-- EMU_MARK is "ADDRESS SIGNATURE,...": a function each mode calls first thing in each frame, and the
 -- first bytes of its code, since overlays share addresses (sigs.py). The port counts the same
--- calls (port_scenario_frame).
+-- calls (port_scenario_frame), in whichever mode the game is.
 -- EMU_RAM_AT is "FRAME:FILE,FRAME:FILE,...": when the function is entered for the FRAMEth time,
 -- counted from 1, write main RAM (2 MiB) to FILE. The emulator quits after the last one.
 -- EMU_SEED_AT, when set, is "ADDRESS SIGNATURE,...": functions that start a random sequence of the
@@ -59,9 +59,6 @@ for line in io.lines(os.getenv('EMU_SCENARIO')) do
     pads[#pads + 1] = { frame = tonumber(frame), buttons = tonumber(buttons) }
   end
 end
-
-local markAddr, markSig = (os.getenv('EMU_MARK') or ''):match('^(%x+)%s+(%x+)')
-markAddr = tonumber(markAddr, 16)
 
 local shots = os.getenv('EMU_SHOTS')
 
@@ -143,8 +140,10 @@ for addr, sig in (os.getenv('EMU_SEED_AT') or ''):gmatch('(%x+)%s+(%x+)') do
   end)
 end
 
-if markAddr then
-  scenarioMark = PCSX.addBreakpoint(markAddr, 'Exec', 4, 'scenario frame', function()
+scenarioMarks = {}
+for addr, markSig in (os.getenv('EMU_MARK') or ''):gmatch('(%x+)%s+(%x+)') do
+  local markAddr = tonumber(addr, 16)
+  scenarioMarks[#scenarioMarks + 1] = PCSX.addBreakpoint(markAddr, 'Exec', 4, 'scenario frame', function()
     if state < 2 or not matches(markAddr, markSig) then return true end
     frames = frames + 1
     while pads[nextPad] and pads[nextPad].frame <= frames do
