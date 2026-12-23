@@ -1350,7 +1350,14 @@ void func_801A80B8(void) {
     D_801CCF7C += 2;
 }
 
-INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A80E8);
+void func_801A80E8(void) {
+    if (D_801CDE45 == 0) {
+        D_801CCF60->unk3E = D_801CCF78->unkC8;
+    } else {
+        func_800B2FF8(D_801CCF64->unkB8, &D_801CDE45);
+        D_801CCF7C++;
+    }
+}
 
 void func_801A8158(void) {
     if (D_801CDE44 == 0 && D_801CDE45 != 0) {

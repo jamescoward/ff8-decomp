@@ -206,7 +206,8 @@ typedef struct {
     /** 0xA4 */ u8 padA4[0x4];
     /** 0xA8 */ u8 *unkA8;
     /** 0xAC */ u8 *unkAC;
-    /** 0xB0 */ u8 padB0[0xC];
+    /** 0xB0 */ u8 padB0[0x8];
+    /** 0xB8 */ u8 *unkB8;
     /** 0xBC */ s32 unkBC;
     /** 0xC0 */ EffectAnimSet *unkC0;
     /** 0xC4 */ s32 *unkC4;
