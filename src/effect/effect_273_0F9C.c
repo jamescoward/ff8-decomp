@@ -144,7 +144,7 @@ static s32 func_801A1230(func_801A1230_arg0 *arg0) {
                 task->unkC = -(i * 2);
                 task->unkE = i;
                 task->unk10 = &D_800EF2D0[D_801C54E8->anims->parts[i].half[0].unk0];
-                func_800B3960(task->unk10, 0xF1, 0, &task->unk14);
+                func_800B3960(task->unk10, FUNC_800B3960_UNK_F1, 0, &task->unk14);
                 task->unk14.vy = task->unk10->unk024;
                 effectPoseInit(&D_801A16D8, task->unk1C, sizeof(task->unk1C));
                 func_800C4764(D_801A402C, 0, 128);
