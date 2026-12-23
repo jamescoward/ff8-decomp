@@ -28,6 +28,7 @@
 #define FUNC_801A11DC_MASK_3 0x3
 #define FUNC_801A1440_COUNT 6
 #define FUNC_801A18F0_COUNT 12
+#define FUNC_801A247C_MAX 10000
 #define FUNC_801A5280_SIZE 20
 #define FUNC_801A6578_COUNT 4
 #define FUNC_801A6BD8_COUNT 3
@@ -55,6 +56,15 @@ typedef struct {
     /** 0x00 */ u8 pad0[0xC0];
     /** 0xC0 */ D_801CCF5C_Struct_Unk20 unkC0[2];
 } func_801A54B0_view;
+
+/**
+ * func_801A247C keeps three vectors in a row from 0xD0, the last one in unkF0. The first two cover the memory
+ * where D_801CCF5C_Struct has the matrix unkD0.
+ */
+typedef struct {
+    /** 0x00 */ u8 pad0[0xD0];
+    /** 0xD0 */ VECTOR unkD0[3];
+} func_801A247C_view;
 
 /**
  * func_801A2A48, func_801A2CE8 and func_801A2E54 put a scale vector at 0xD4 whose unused last word is the first
@@ -893,7 +903,39 @@ MATRIX *func_801A21F8(struct EffectAttachment *arg0, s32 arg1, s32 arg2, MATRIX 
 
 INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A22E8);
 
-INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A247C);
+s32 func_801A247C(VECTOR *arg0, MATRIX *arg1) {
+    s32 ret;
+    s32 x = arg0->vx;
+    s32 y = arg0->vy;
+    s32 z = arg0->vz;
+    VECTOR *axes = ((func_801A247C_view *)D_801CCF5C)->unkD0;
+
+    while (ABS(x) > FUNC_801A247C_MAX || ABS(y) > FUNC_801A247C_MAX || ABS(z) > FUNC_801A247C_MAX) {
+        x = (x & 1) + x / 2;
+        y = (y & 1) + y / 2;
+        z = (z & 1) + z / 2;
+    }
+    axes[2].vx = x;
+    axes[2].vy = y;
+    axes[2].vz = z;
+    SquareRoot0(VectorNormal(&axes[2], &axes[2]));
+    axes[0].vx = axes[2].vz;
+    axes[0].vy = 0;
+    axes[0].vz = -axes[2].vx;
+    VectorNormal(&axes[0], &axes[0]);
+    OuterProduct12(&axes[2], &axes[0], &axes[1]);
+    VectorNormal(&axes[1], &axes[1]);
+    arg1->m[0][0] = axes[0].vx;
+    arg1->m[0][1] = axes[0].vy;
+    arg1->m[0][2] = axes[0].vz;
+    arg1->m[1][0] = axes[1].vx;
+    arg1->m[1][1] = axes[1].vy;
+    arg1->m[1][2] = axes[1].vz;
+    arg1->m[2][0] = axes[2].vx;
+    arg1->m[2][1] = axes[2].vy;
+    arg1->m[2][2] = axes[2].vz;
+    return ret; // The original returns $s3 without setting it. Making this void or setting ret breaks the match.
+}
 
 s32 func_801A2628(SVECTOR *arg0, SVECTOR *arg1, MATRIX *arg2) {
     s32 ret;
