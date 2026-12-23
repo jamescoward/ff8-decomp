@@ -118,11 +118,11 @@ and PSY-Z's SDL: `git -C port/psyz submodule update --init external/SDL`. Everyt
   `python3 port/tools/scenario_check.py --disc DISC [--allow-missing] FIXTURE...` runs fixtures
   for 300 frames each and fails unless each one starts, runs them and ends on a frame that isn't
   one colour; with `--allow-missing` a fixture may also stop at a function with no C yet, which it
-  names. CI's disc job runs it on `field.txt`, `world.txt` and `battle.txt`. `pad=` in a
-  fixture holds buttons from a frame on, on both sides of the comparison below. A fixture has a new game's party and story state, which not every field can start from. Of fields 72 to 259, 87
-  crash: nearly all of them unpack a model past the end of main RAM, because a script asks for one
-  that the field's model table doesn't have in the form the loader reads. The PS1 stops in every one
-  of those that was tried there (72, 83, 93, 96, 100, 122, 186 and 200) too.
+  names. CI's disc job runs it. Today `field.txt` runs, and `world.txt` and `battle.txt` stop
+  at a function with no C (`func_800B8C70` in the world map's first frame, and `func_800ACF84` in
+  the battle, once its monsters have loaded). A fixture has a new game's party and story state, which not every
+  field can start from: field 131 never finishes loading, and fields 100, 103 and 105 unpack a
+  model past the end of main RAM. Task C8's emulator runs will show whether the PS1 does the same.
 - `python3 port/tools/soak.py --disc DISC.cue --party 1,5` plays every field of the disc for 2000
   vblanks with random buttons and three characters in the party, and lists what stopped the program, with
   the stack where it crashed. It takes about an hour on four cores. `--kind battle` and `--kind world` do
@@ -145,13 +145,14 @@ and PSY-Z's SDL: `git -C port/psyz submodule update --init external/SDL`. Everyt
   scenario: what the port doesn't keep in `psx_ram`, and clocks) and
   `port/scenarios/NAME.ram_diff.txt` (this one). CI's disc job and the nightly
   check run it on all three. Every difference is explained in each: `field.txt` at frame 300,
-  `world.txt` at frame 200, with the blocks around the player loaded and the player's model drawn,
-  and `battle.txt` at frame 80, with the stage and the monsters loaded and drawn. `MARKS` in `ram_compare.py` has each mode's frame, and `SEEDS` the functions
+  `world.txt` at frame 1, the end of the world map's setup, and `battle.txt` at frame 80, with
+  the stage and the monsters loaded and drawn. `MARKS` in `ram_compare.py` has each mode's frame, and `SEEDS` the functions
   that take a random sequence's start from the vblank count, which get the fixture's seed on both
-  sides. The battle reads its files over
+  sides. `world.txt` can't go further until `func_800B8C70` has C. The battle reads its files over
   many frames on the PS1, and the port has them at once, so `buffer=` and `reads=` in the fixture hold
-  each read until the frame the PS1 had it. The two also match through a whole
-  fight, which `pad=` can play, but for clocks and one frame of phase. What the comparison found is in `docs/port-requests.md` (R15, R20 to R22, R24, R28 to R33).
+  each read until the frame the PS1 had it. `battle.txt` can't go past frame 83 until `func_800ACF84`
+  has C: with a draft of it, the two match the same way through frame 850. What
+  the comparison found is in `docs/port-requests.md` (R15, R20 to R22, R24, R28 to R33).
 - The host program's SDK is PSY-Z (`port/psyz`, task C5), built by its own CMake project into
   `build/port/host/psyz/` for 32-bit Linux, with the 24-bit primitive tag relative to `psx_ram`
   (`PSYZ_ARENA_TAG`). The program calls `Psyz_ArenaInit(psx_ram, 0x200000)` first and lets PSY-Z
@@ -235,8 +236,10 @@ clock, the pads, HOME and sleep, and the data folder before `main` runs:
   It logs each change of pad 1's buttons, as the game reads them.
 - `ctr.c` is its libctru side, apart from PSY-Z's headers (both define `s32` and `u32`, as
   different types): everything written to stderr also goes to `ff8.log` in the data folder and
-  to the debug log (Azahar's, or gdb's), and a CPU exception is logged with its registers before
-  the system handles it. After a fatal stop the bottom screen keeps the log until START.
+  to the debug log (Azahar's, or gdb's). A thread on core 2 writes the file and flushes it to the card, so that
+  a line costs the game no wait and isn't lost when the console is switched off. A CPU exception on any of the
+  program's threads is logged with its registers and the calls on its stack, and the bottom screen says so until
+  START ends it. After a fatal stop the bottom screen keeps the log until START.
 - `include/ucontext.h` and `context.c` give `port/sdk/psyq.c`'s threads the part of
   `ucontext.h` they use, since the 3DS's C library has none.
 - The stubs are ARM code (`gen_stubs.py --arch arm`). `port/tools/check_3dsx.py` fails the

@@ -528,7 +528,7 @@ static void func_801E2CCC(s32 pageTextureCategory, s32 pageTexture) {
         pageTexture += 180;
         break;
     }
-    loadOverlayWithTimCallback(pageTexture, MENU_SUBOVERLAY_ADDR);
+    loadOverlayWithTimCallback(pageTexture, PSX_RAM(u8, MENU_SUBOVERLAY_ADDR));
 }
 
 /**
@@ -2882,8 +2882,8 @@ restart:
 
     case 45:
         func_801E457C(s->itemId, s->itemSlots, s->primaryListIndex);
-        loadOverlayWithTimCallback(9, MENU_IMAGE_ADDR);
-        loadOverlayWithTimCallback(10, MENU_UNK_801D5000_ADDR);
+        loadOverlayWithTimCallback(9, PSX_RAM(u8, MENU_IMAGE_ADDR));
+        loadOverlayWithTimCallback(10, PSX_RAM(u8, MENU_UNK_801D5000_ADDR));
         *statePtr = 46;
         break;
 
@@ -2913,7 +2913,7 @@ restart:
         s->statId = -1;
         s->confirmationOption = -1;
         func_801E4BB4(s);
-        loadOverlayWithTimCallback(12, MENU_UNK_801D5000_ADDR);
+        loadOverlayWithTimCallback(12, PSX_RAM(u8, MENU_UNK_801D5000_ADDR));
         *statePtr = 49;
         break;
 
@@ -3344,8 +3344,8 @@ restart:
         magPage += func_801E2E70(s->itemId);
         s->pageStart = func_801E2E70(s->itemId);
         func_801E2CCC(magPage->pageTextureCategory, magPage->pageTexture);
-        loadSubOverlay(7, MENU_IMAGE_ADDR);
-        loadSubOverlay(87, MENU_SUBOVERLAY_ADDR);
+        loadSubOverlay(7, PSX_RAM(u8, MENU_IMAGE_ADDR));
+        loadSubOverlay(87, PSX_RAM(u8, MENU_SUBOVERLAY_ADDR));
         *statePtr = 81;
         break;
     }
@@ -3748,8 +3748,8 @@ restart:
         break;
 
     case 112:
-        loadOverlayWithTimCallback(9, MENU_IMAGE_ADDR);
-        loadOverlayWithTimCallback(10, MENU_UNK_801D5000_ADDR);
+        loadOverlayWithTimCallback(9, PSX_RAM(u8, MENU_IMAGE_ADDR));
+        loadOverlayWithTimCallback(10, PSX_RAM(u8, MENU_UNK_801D5000_ADDR));
         *statePtr = 113;
         break;
 
@@ -4847,7 +4847,7 @@ static void func_801E9B98(void) {
     func_801E3E94();
     if (s != NULL) {
         func_801E9AAC(s);
-        loadOverlayWithTimCallback(12, MENU_UNK_801D5000_ADDR);
+        loadOverlayWithTimCallback(12, PSX_RAM(u8, MENU_UNK_801D5000_ADDR));
         s->brightness = 0;
         func_801E4EA4(s);
         s->menuColorIntensity = 0;

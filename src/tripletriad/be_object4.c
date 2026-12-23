@@ -7,6 +7,7 @@
 #include "snd_init.h"
 #include "snd_sfx.h"
 #include "peripherals/gamepad.h"
+#include "peripherals/button_remap.h"
 #include "psxsdk/libc.h"
 #include "psxsdk/libgpu.h"
 #include "battle.h"
@@ -32,7 +33,6 @@
 
 /* s32 view: peripherals/button_remap.h's u16 (u16) makes the caller mask the argument and result. */
 // TODO: Drop this and include the prototype from the owner.
-extern s32 applyButtonRemapTranslation(s32 arg);
 
 static void *func_800A3EE0(P_TAG *ot, SPRT *sprt, s32 x, u32 value, u32 color, s32 clut);
 

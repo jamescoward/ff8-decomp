@@ -132,6 +132,7 @@ static void service(void) {
 }
 
 static void audio_main(void *arg) {
+    ctr_watch_thread("sound");
     while (!quit) {
         LightEvent_WaitTimeout(&kicked, 2000000); /* 2 ms at most, so a missed kick only delays */
         service();
@@ -258,7 +259,9 @@ void psx_spu_write(unsigned offset, uint16_t value) {
     }
 }
 
+/* On PSY-Z's interrupt thread, from the driver's timer. */
 void psx_spu_advance(unsigned ticks) {
+    ctr_watch_thread("interrupt");
     put(ADVANCE, 0, ticks);
     kick();
 }

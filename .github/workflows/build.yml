@@ -161,11 +161,11 @@ jobs:
 
       - name: Extract
         run: |
-          make mkpsxiso
+          CMAKE_BUILD_PARALLEL_LEVEL=$(nproc) make mkpsxiso
           make extract
 
       - name: Build and verify every binary, all effect overlays included
-        run: make full EFFECTS=all
+        run: make -j$(nproc) -O full EFFECTS=all
 
       # psxrel.bin is derived from the disc: it stays in build/ and is never uploaded.
       - name: Port relocation tables and no game data in the port

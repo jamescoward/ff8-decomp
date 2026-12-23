@@ -109,27 +109,17 @@ void setBattleEntitySubField(s32 idx, s32 offset, s32 val) {
 /**
  * @brief Get a byte from a battle entity's subFields array.
  *
- * Dead code — never called anywhere in the binary. The compiler shared the
- * g_battleEntities base address (v0) from the preceding setBattleEntitySubField
- * via cross-function register reuse, producing only 4 instructions. This
- * optimization cannot be reproduced from natural struct access, so pointer
- * math with `register` redeclaration is used to match.
- *
- * Original code:
- * @code
- * u8 getBattleEntitySubField(s32 idx, s32 offset) {
- *     BattleDisplayEntity *entity = &g_battleEntities[idx];
- *     return entity->subFields[offset];
- * }
- * @endcode
+ * Never called. The original never sets the entity pointer, so it reads
+ * whatever $v0 holds.
  *
  * @param idx Entity index (arrives pre-computed as entity pointer in v0).
  * @param offset Index into the subFields array.
  * @return Byte value at the given subField offset.
  */
 static u8 getBattleEntitySubField(s32 idx, s32 offset) {
-    register idx;
-    return *((u8 *)idx + offset + 0x3A);
+    BattleDisplayEntity *entity;
+
+    return entity->subFields[offset];
 }
 
 
