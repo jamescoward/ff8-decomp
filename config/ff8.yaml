@@ -3040,7 +3040,6 @@ binaries:
     - [0x0, c, field_init]
     - [0x500, .data, field_init_tim]
     - [0x960, .data, field_init_font]
-    - [0x990, bin]
   - [0x992]
 - name: intro
   sha1: d915f04fc7e93b99084bc6080e6c10a50992e686

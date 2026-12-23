@@ -372,7 +372,8 @@ and the port read whatever followed its own array. Task C8's RAM comparison foun
 The port needs the array to hold all 24 pairs. The file is 0x992 bytes long, so a `.data`
 section that ends there can't be padded to a multiple of four.
 
-Until then: `port/config/patches.txt` adds the pair to the port's copy.
+Answered: the pair is in the C array and the `bin` subsegment is gone. The linker doesn't pad the
+last section, so the file still ends at 0x992.
 
 ## R21. The field's DrawSync callback is data
 
