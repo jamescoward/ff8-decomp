@@ -274,6 +274,7 @@ output:
 | `func_80021B58` (`src/gf_curve.c`) | `val` | character id outside 8 to 10 while the party is locked |
 | `opHandler_ACTORMODE` (`src/field/fe_object5.c`) | `a2_val` | modes 2 and 3 |
 | `func_8009F6EC` (`src/world/we_object2.c`) | `target` | `D_800C4D3C` above 1 |
+| `func_801E6018` (`src/menu/menutips/menutips.c`) | `value`, passed to `intToDecString` | the text's first number code is one the function doesn't know |
 
 Task C8's RAM comparison found one more kind: `func_800A1CFC` (`src/field/fe_object1_2b.c`)
 passes `func_800A736C` and `func_800A7224` its locals `v38` and `v30`, three halfwords each, and
