@@ -28,6 +28,13 @@ typedef struct {
     /** 0x04 */ SVECTOR unk4;
 } D_801CDB80_entry;
 
+typedef struct {
+    /** 0x00 */ func_800BB1B4_arg1 unk0;
+    /** 0x2C */ u8 pad2C[0xBC - 0x2C];
+    /** 0xBC */ MATRIX unkBC;
+} func_801A1440_arg0;
+
+extern u8 *D_800F085C; // bc_object10.h declares battle's own func_801A0000, which clashes with the function here
 extern u8 D_801A3358[];
 extern u8 D_801A3B94[];
 extern BattleSpriteAnim D_801BBFB4;
@@ -43,9 +50,11 @@ extern u8 D_801BD870[2][0x8000];
 extern void *D_801CD870;
 extern D_801CDB80_entry D_801CDB80[40];
 
+s32 func_801A119C(EffectMesh *arg0, func_801A1440_arg0 *arg1, u32 *arg2, s32 arg3, s32 arg4);
 s32 func_801A296C(func_801A296C_arg0 *arg0);
 
 static void *func_801A0000(EffectAnimSet *arg0);
+static void func_801A1440(func_801A1440_arg0 *arg0, BattleEffectSlot *arg1);
 static s32 func_801A15D4(func_801A296C_arg0 *arg0);
 static void func_801A31AC(void);
 static s32 func_801A32DC(func_801A32DC_arg0 *arg0);
@@ -82,7 +91,34 @@ INCLUDE_ASM("asm/ovl/effect_145/nonmatchings/effect_145", func_801A0ED0);
 
 INCLUDE_ASM("asm/ovl/effect_145/nonmatchings/effect_145", func_801A119C);
 
-INCLUDE_ASM("asm/ovl/effect_145/nonmatchings/effect_145", func_801A1440);
+static void func_801A1440(func_801A1440_arg0 *arg0, BattleEffectSlot *arg1) {
+    struct EffectAttachment *attach = &arg1->unk060;
+
+    if (!(arg1->flags & BATTLE_SLOT_FLAG_UNK20)) {
+        D_800FA5F0 = func_800BC060(arg1, D_800FA5E8->unk4064, 0x10, D_800FA5F0);
+    }
+    CompMatrix(&D_800F02C8, &arg1->mtx, &arg0->unkBC);
+    func_800BD1B4(attach, &arg1->mtx);
+    arg0->unk0.unk18 = 320;
+    arg0->unk0.unk14 = 0;
+    arg0->unk0.unk16 = 0;
+    arg0->unk0.unk1A = 216;
+    // D_800F085C is a byte cursor reused here as this pointer type.
+    arg0->unk0.unk04 = (func_800BB368_out *)D_800F085C;
+    arg0->unk0.unk1C.word = arg1->unk028.word;
+    arg0->unk0.unk20 = arg1->unk07C;
+    arg0->unk0.unk28 = arg0->unk0.unk29 = arg0->unk0.unk2A = arg1->unk7;
+    arg0->unk0.unk10 = D_800FA4FC;
+    D_800FA5F0 = func_801A119C(attach->mesh, arg0, D_800FA5E8->ot, 2, D_800FA5F0);
+    func_800BC420(attach);
+    if (arg1->unk078 != NULL && !(arg1->flags & BATTLE_SLOT_FLAG_UNK200)) {
+        attach = arg1->unk078;
+        arg0->unk0.unk20 = -1;
+        func_800BD1B4(attach, &arg0->unkBC);
+        D_800FA5F0 = func_800BB1B4(attach->mesh, &arg0->unk0, D_800FA5E8->ot, 4, D_800FA5F0);
+        func_800BC420(attach);
+    }
+}
 
 static s32 func_801A15D4(func_801A296C_arg0 *arg0) {
     BattleSpritePrim *prim;
