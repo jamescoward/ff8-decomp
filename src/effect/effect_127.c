@@ -13,7 +13,7 @@
 
 static EffectTri *func_801A0020(EffectPrimBuild *prim, u32 *ot, s32 otShift, EffectTri *head);
 static EffectTri *func_801A0308(EffectPrimBuild *prim, u32 *ot, s32 otShift, EffectTri *head);
-EffectTri *func_801A0648(EffectPrimBuild *prim, u32 *ot, s32 otShift, EffectTri *head);
+static EffectTri *func_801A0648(EffectPrimBuild *prim, u32 *ot, s32 otShift, EffectTri *head);
 EffectTri *func_801A09D4(EffectPrimBuild *prim, u32 *ot, s32 otShift, EffectTri *head);
 static EffectTri *func_801A0DB8(EffectPrimBuild *prim, u32 *ot, s32 otShift, EffectTri *head);
 EffectTri *func_801A10DC(EffectPrimBuild *prim, u32 *ot, s32 otShift, EffectTri *head);
@@ -193,7 +193,100 @@ static EffectTri *func_801A0308(EffectPrimBuild *prim, u32 *ot, s32 otShift, Eff
     return (EffectTri *)quad;
 }
 
-INCLUDE_ASM("asm/ovl/effect_127/nonmatchings/effect_127", func_801A0648);
+static EffectTri *func_801A0648(EffectPrimBuild *prim, u32 *ot, s32 otShift, EffectTri *head) {
+    EffectEmitTexTri *entry;
+    EffectTexTri *tri;
+    s32 *cursor;
+    s32 *next;
+    u32 *verts;
+    u32 colour;
+    s32 count;
+    s32 reject;
+    s32 i;
+
+    cursor = prim->cursor;
+    verts = prim->verts;
+    count = cursor[0];
+    next = cursor + 1;
+    prim->cursor = next;
+    entry = (EffectEmitTexTri *)next;
+    for (i = 0, tri = (EffectTexTri *)head; i < count; i++, entry++) {
+        // The do/while (0) makes gcc count these uses of verts as one loop deeper, so
+        // verts is given its register before entry and i, as in the original.
+        do {
+            gte_ldv3(&verts[entry->idx0], &verts[entry->idx1], &verts[(u16)entry->idx2uv2]);
+        } while (0);
+        gte_rtpt();
+        setlen(tri, 7);
+        colour = entry->colour;
+        tri->rgb = colour;
+        if (prim->flags & EFFECT_EMIT_SEMITRANS) {
+            tri->rgb = colour | EFFECT_PRIM_CODE(2);
+        }
+        if (prim->flags & EFFECT_EMIT_OPAQUE) {
+            tri->rgb &= ~EFFECT_PRIM_CODE(2);
+        }
+        tri->uv0.word = entry->uv0;
+        tri->uv1.word = entry->uv1;
+        tri->uv2.word = entry->idx2uv2 >> 16;
+        gte_stflg(&prim->gteFlag);
+        if (!(prim->gteFlag & (EFFECT_GTE_UNK20000 | EFFECT_GTE_UNK40000))) {
+            gte_nclip();
+            if (prim->flags & EFFECT_EMIT_TPAGE_ADD) {
+                tri->uv1.h.id = tri->uv1.h.id + prim->tpage;
+            } else if (prim->flags & EFFECT_EMIT_TPAGE_SET) {
+                tri->uv1.h.id = prim->tpage;
+            }
+            if (prim->flags & EFFECT_EMIT_CLUT_ADD) {
+                tri->uv0.h.id = tri->uv0.h.id + prim->clut;
+            } else if (prim->flags & EFFECT_EMIT_CLUT_SET) {
+                tri->uv0.h.id = prim->clut;
+            }
+            reject = 0;
+            gte_stopz(&prim->nclip);
+            if (prim->nclip >= 0 || (prim->flags & EFFECT_EMIT_TWO_SIDED)) {
+                gte_stsxy3(&tri->x0, &tri->x1, &tri->x2);
+                gte_avsz3();
+                if (tri->x0 >= EFFECT_EMIT_CLIP_X) {
+                    reject = EFFECT_CLIP_X0;
+                }
+                if (tri->x1 >= EFFECT_EMIT_CLIP_X) {
+                    reject |= EFFECT_CLIP_X1;
+                }
+                if (tri->x2 >= EFFECT_EMIT_CLIP_X) {
+                    reject |= EFFECT_CLIP_X2;
+                }
+                if (tri->y0 >= EFFECT_EMIT_CLIP_Y) {
+                    reject |= EFFECT_CLIP_Y0;
+                }
+                if (tri->y1 >= EFFECT_EMIT_CLIP_Y) {
+                    reject |= EFFECT_CLIP_Y1;
+                }
+                if (tri->y2 >= EFFECT_EMIT_CLIP_Y) {
+                    reject |= EFFECT_CLIP_Y2;
+                }
+                if ((reject & EFFECT_CLIP_TRI_X) != EFFECT_CLIP_TRI_X &&
+                    (reject & EFFECT_CLIP_TRI_Y) != EFFECT_CLIP_TRI_Y) {
+                    gte_stotz(&prim->otz);
+                    if (prim->flags & EFFECT_EMIT_DEPTH_CUE) {
+                        gte_ldrgb(&tri->rgb);
+                        gte_lddp(prim->depth);
+                        gte_dpcs();
+                        gte_strgb(&tri->rgb);
+                    }
+                    prim->otz += prim->unk018;
+                    if (prim->otz < 0) {
+                        prim->otz = 0;
+                    }
+                    addPrim(&ot[prim->otz >> otShift], tri);
+                    tri++;
+                }
+            }
+        }
+    }
+    prim->cursor = (s32 *)entry;
+    return (EffectTri *)tri;
+}
 
 INCLUDE_ASM("asm/ovl/effect_127/nonmatchings/effect_127", func_801A09D4);
 
