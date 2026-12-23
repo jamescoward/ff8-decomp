@@ -89,6 +89,7 @@ extern void *D_801D3624;
 extern D_801B1BD4_data *D_801D3628;
 
 static s32 func_801A6684(func_801A6684_arg0 *arg0);
+static void func_801A67A0(func_801A70DC_scratch *arg0);
 static void func_801A6CAC(func_801A70DC_scratch *arg0);
 static s32 func_801A768C(RECT *arg0, SVECTOR *arg1, s32 *arg2);
 static s32 func_801A7738(RECT *arg0, BattleEffectSlot *arg1, s32 *arg2);
@@ -122,7 +123,49 @@ static s32 func_801A6684(func_801A6684_arg0 *arg0) {
     return arg0->unkC.pad > 15 ? 2 : 0;
 }
 
-INCLUDE_ASM("asm/ovl/effect_207/nonmatchings/effect_207_6684", func_801A67A0);
+static void func_801A67A0(func_801A70DC_scratch *arg0) {
+    func_801A7E60_rec *rec;
+    POLY_FT3 *prim;
+    s32 *data;
+    s32 count;
+    s32 pageU;
+    u8 clip;
+
+    prim = D_801D3624;
+    data = arg0->unk10;
+    count = *data;
+    arg0->unk10 = data + 1;
+    // after the count, the list at unk10 holds func_801A7E60_rec records
+    rec = (func_801A7E60_rec *)arg0->unk10;
+    // counts down because an ascending loop doesn't match
+    while (--count != -1) {
+        // each index counts words, and a func_801A70DC_vertex starts there
+        arg0->unk18[0] = *(func_801A70DC_vertex *)&arg0->unk4[rec->unk4];
+        arg0->unk18[1] = *(func_801A70DC_vertex *)&arg0->unk4[rec->unk6];
+        arg0->unk18[2] = *(func_801A70DC_vertex *)&arg0->unk4[rec->unk8];
+        clip = arg0->unk18[0].unk8 & arg0->unk18[1].unk8 & arg0->unk18[2].unk8;
+        if (clip == 0) {
+            setTPage(prim, 2, 0, arg0->unk18[0].unk4.vx + arg0->unk8, arg0->unkC);
+            pageU = arg0->unk18[0].unk4.vx & ~0x3F;
+            setUV3(prim, arg0->unk18[0].unk4.vx - pageU, arg0->unk18[0].unk4.vy,
+                   arg0->unk18[1].unk4.vx - pageU, arg0->unk18[1].unk4.vy,
+                   arg0->unk18[2].unk4.vx - pageU, arg0->unk18[2].unk4.vy);
+            // x and y are copied together as one word
+            *(s32 *)&prim->x0 = *(s32 *)&arg0->unk18[0].unk0;
+            *(s32 *)&prim->x1 = *(s32 *)&arg0->unk18[1].unk0;
+            *(s32 *)&prim->x2 = *(s32 *)&arg0->unk18[2].unk0;
+            // the word also covers the code byte, which setcode fills in
+            *(s32 *)&prim->r0 = 0x808080;
+            setlen(prim, 7);
+            setcode(prim, 0x26);
+            addPrim(arg0->unk14, prim);
+            prim++;
+        }
+        rec++;
+    }
+    arg0->unk10 = (s32 *)rec;
+    D_801D3624 = prim;
+}
 
 INCLUDE_ASM("asm/ovl/effect_207/nonmatchings/effect_207_6684", func_801A69EC);
 
