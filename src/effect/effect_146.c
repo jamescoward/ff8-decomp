@@ -59,9 +59,16 @@ typedef struct {
     /** 0x34 */ s32 *unk34;
     /** 0x38 */ s32 *unk38;
     /** 0x3C */ s32 unk3C;
-    /** 0x40 */ u8 pad40[0x68 - 0x40];
+    /** 0x40 */ u8 pad40[0x60 - 0x40];
+    /** 0x60 */ s32 unk60;
+    /** 0x64 */ u8 pad64[0x68 - 0x64];
     /** 0x68 */ SVECTOR unk68[3];
-    /** 0x80 */ u8 pad80[0xB8 - 0x80];
+    /** 0x80 */ u8 pad80[0x94 - 0x80];
+    /** 0x94 */ s32 unk94;
+    /** 0x98 */ u8 pad98[0xA4 - 0x98];
+    /** 0xA4 */ s32 unkA4;
+    /** 0xA8 */ u8 padA8[0xB4 - 0xA8];
+    /** 0xB4 */ s32 unkB4;
     /** 0xB8 */ SVECTOR unkB8;
     /** 0xC0 */ u8 padC0[0xC8 - 0xC0];
 } func_801A140C_arg0;
@@ -293,6 +300,7 @@ static u8 *func_801A0CC0(func_801A3060_scratch *arg0, u32 *arg1, s32 arg2, u8 *a
 static u8 *func_801A1144(func_801A3060_scratch *arg0, u32 *arg1, s32 arg2, u8 *arg3);
 static void func_801A122C(func_801A140C_arg0 *arg0, s32 *arg1);
 static void func_801A140C(func_801A140C_arg0 *arg0);
+void func_801A14B0(func_801A140C_arg0 *arg0, SVECTOR *arg1);
 s32 func_801A2144(EffectMesh *arg0, func_801A140C_arg0 *arg1, u32 *arg2, s32 arg3, s32 arg4);
 static void func_801A2468(func_801A140C_arg0 *arg0);
 static void func_801A2520(void);
@@ -628,7 +636,82 @@ static void func_801A140C(func_801A140C_arg0 *arg0) {
     func_801A122C(arg0, arg0->unk34);
 }
 
-INCLUDE_ASM("asm/ovl/effect_146/nonmatchings/effect_146", func_801A14B0);
+void func_801A14B0(func_801A140C_arg0 *arg0, SVECTOR *arg1) {
+    D_801DDEEC_Struct *next;
+    D_801DDEEC_Struct *node;
+    D_801DDEEC_unk4 *entry;
+    s32 *verts;
+    s32 x;
+    s32 z;
+    s32 i;
+    s32 j;
+    s32 left;
+    s32 right;
+    s32 top;
+    s32 bottom;
+    s32 height;
+
+    x = arg1->vx - arg0->unkB8.vx;
+    z = arg1->vz - arg0->unkB8.vz;
+    verts = arg0->unk30 + 2;
+    // the match needs i and j to hold this cell before they count the rows and columns around it
+    i = x + 2264;
+    j = z + 2062;
+    i /= 512;
+    j /= 512;
+    left = i - 1;
+    right = i + 2;
+    top = j - 1;
+    bottom = j + 2;
+    left = CLAMP(left, 0, D_801DDDBC_COLUMNS - 1);
+    right = CLAMP(right, 0, D_801DDDBC_COLUMNS - 1);
+    top = CLAMP(top, 0, D_801DDDBC_ROWS - 1);
+    bottom = CLAMP(bottom, 0, D_801DDDBC_ROWS - 1);
+    arg0->unk60 = 0;
+    for (i = top; i < bottom; i++) {
+        for (j = left; j < right; j++) {
+            next = D_801DDDBC[i][j];
+            // written as one while loop over the list, this doesn't match
+            if (next != D_801DDEEC_UNK0_1) {
+                node = next;
+                while (1) {
+                    entry = node->unk4;
+                    // each index counts words, and an SVECTOR starts there
+                    arg0->unk68[2] = *(SVECTOR *)&verts[entry->unk4];
+                    arg0->unk68[1] = *(SVECTOR *)&verts[entry->unk6];
+                    arg0->unk68[0] = *(SVECTOR *)&verts[entry->unk8];
+                    arg0->unk94 = (x - arg0->unk68[0].vx) * (arg0->unk68[0].vz - arg0->unk68[1].vz) +
+                                  (z - arg0->unk68[0].vz) * (arg0->unk68[1].vx - arg0->unk68[0].vx);
+                    arg0->unkA4 = (x - arg0->unk68[1].vx) * (arg0->unk68[1].vz - arg0->unk68[2].vz) +
+                                  (z - arg0->unk68[1].vz) * (arg0->unk68[2].vx - arg0->unk68[1].vx);
+                    arg0->unkB4 = (x - arg0->unk68[2].vx) * (arg0->unk68[2].vz - arg0->unk68[0].vz) +
+                                  (z - arg0->unk68[2].vz) * (arg0->unk68[0].vx - arg0->unk68[2].vx);
+                    if (arg0->unk94 == 0) {
+                        arg0->unk94 = -1;
+                    }
+                    if (arg0->unkA4 == 0) {
+                        arg0->unkA4 = -1;
+                    }
+                    if (arg0->unkB4 == 0) {
+                        arg0->unkB4 = -1;
+                    }
+                    if ((arg0->unk94 & arg0->unkA4 & arg0->unkB4) < 0) {
+                        height = (arg0->unk68[0].vy + arg0->unk68[1].vy + arg0->unk68[2].vy) / 3 * arg0->unk3C >> 12;
+                        arg1->vy = height;
+                        arg1->pad = (arg1->vy << 12) / 1465;
+                        arg0->unk60++;
+                        return;
+                    }
+                    next = node->unk0;
+                    if (next == D_801DDEEC_UNK0_1) {
+                        break;
+                    }
+                    node = next;
+                }
+            }
+        }
+    }
+}
 
 INCLUDE_ASM("asm/ovl/effect_146/nonmatchings/effect_146", func_801A187C);
 
