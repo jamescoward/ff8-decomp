@@ -142,13 +142,23 @@
   "updated": "2026-12-22"
  },
  "asm/ovl/menusts/nonmatchings/menusts/func_801E7B20": {
-  "attempts": 1,
-  "model": "deepseek-v4.1-flash",
-  "notes": [
-   "out of time before round 3"
+  "attempts": 2,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-23",
+    "status": "matched"
+   }
   ],
-  "status": "stuck",
-  "updated": "2026-12-19"
+  "model": "opus",
+  "notes": [
+   "out of time before round 3",
+   "Draws a panel with one row for each of the eight shots whose bit is set in irvineLimits: the shot's name, an item type icon, the name of the ammo item and its count from D_801EA284. The names and counts are drawn in gray when func_801F79F8(SEALED_LIMIT_BREAK) is nonzero, and it then sets up g_menuDisplayCfg for a 336x120 window and returns the updated draw pointer. It is the third entry in the pointer table D_801E961C."
+  ],
+  "status": "matched",
+  "updated": "2026-12-23"
  },
  "asm/ovl/menusts/nonmatchings/menusts/func_801E7D04": {
   "attempts": 1,
