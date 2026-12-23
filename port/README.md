@@ -366,9 +366,10 @@ difference side by side. The 3DS program runs through `azahar.py`, whose output 
 
 ### Drawing frames of the PS1 game
 
-The renderers can draw a scene that the port can't reach yet, and be compared with the PS1's picture of it. `port/tools/gpu_capture.py`
-runs a fixture in the PS1 emulator (`bash tools/emu/setup.sh`) and writes what the game sends the GPU in one
-frame, with the VRAM before it. Both programs draw such a file at every vblank with `--replay`:
+The renderers can draw a scene that the port can't reach yet, and be compared with the PS1's picture of
+it. `port/tools/gpu_capture.py` runs a fixture in the PS1 emulator (`bash tools/emu/setup.sh`) and
+writes what the game sends the GPU in one frame, with the VRAM before it. Both programs draw such a
+file at every vblank with `--replay`:
 
 ```
 python3 port/tools/gpu_capture.py --disc "rom/<disc 1>.cue" --frame 60 port/scenarios/world.txt
@@ -376,8 +377,8 @@ python3 port/tools/render_compare.py --disc "rom/<disc 1>.cue" --replay build/po
 ```
 
 `--transition` walks until a battle starts, and captures the transition to it. The second command also
-compares the two pictures with the emulator's. PCSX-Redux doesn't dither flat
-textured polygons, which the PS1 and PSY-Z do, so a battle differs from it by one step in half its pixels.
+compares the two pictures with the emulator's. PCSX-Redux doesn't dither flat textured polygons, which
+the PS1 and PSY-Z do, so a battle differs from it by one step in half its pixels.
 
 ### SDK functions PSY-Z doesn't have
 
