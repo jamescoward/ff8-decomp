@@ -21,6 +21,7 @@
 #include "psxsdk/libetc.h"
 #include "psxsdk/libgte.h"
 #include "ui/dialog.h"
+#include "ui/font.h"
 #include "ui/text.h"
 
 typedef struct {
@@ -76,7 +77,6 @@ extern u8 D_801E8D80[];
 extern func_801E59A0_arg1 D_801E8E00[];
 extern u8 D_801E9600[];
 void *func_801E7D88(void *, void *, s32, s32, s32);
-void *func_801E8058(void *, void *, s32, s32, s32);
 
 static s32 func_801E5880(s32 arg0);
 static u8 *func_801E595C(u8 *arg0);
@@ -101,6 +101,7 @@ static void func_801E6748(ExtMenuCtx *arg0);
 static void *func_801E76D4(void *arg0, void *arg1, s32 arg2, s32 arg3, s32 arg4);
 static void *func_801E7858(void *arg0, void *arg1, s32 arg2, s32 arg3, s32 arg4);
 static void *func_801E7B00(void *arg0, void *arg1, s32 arg2, s32 arg3, s32 arg4);
+static void *func_801E8058(void *arg0, void *arg1, s32 arg2, s32 arg3, s32 arg4);
 static void *func_801E82B4(ExtMenuCtx *arg0, u32 *arg1, void *arg2, s32 arg3, s32 arg4);
 static void *func_801E8598(ExtMenuCtx *arg0, void *arg1, void *arg2);
 
@@ -1597,7 +1598,33 @@ void *func_801E7EB4(ExtMenuCtx *ctx, void *renderCtx, void *cursorY, s32 x, s32 
     return DrawMenuWindow(renderCtx, cursorY, ONE, g_menuTint[MENU_TINT_NORMAL]);
 }
 
-INCLUDE_ASM("asm/ovl/menuext/nonmatchings/menuext", func_801E8058);
+static void *func_801E8058(void *arg0, void *arg1, s32 arg2, s32 arg3, s32 arg4) {
+    u8 buf[16];
+    CharacterData *character;
+    s32 color;
+    s32 x;
+    s32 y;
+    s32 id;
+    s32 state;
+
+    x = arg2;
+    y = arg3;
+    character = &g_gameState.chars[arg4];
+    state = D_801E8C10[arg4];
+    id = character->characterId;
+    if (state == 0xFF || state == 100) {
+        color = DIALOG_COLOR_GRAY;
+    } else {
+        color = DIALOG_COLOR_WHITE;
+    }
+    arg1 = func_801F0FEC(arg0, arg1, x, y, getCharName(id), color);
+    x = arg2 + 104;
+    arg1 = drawIconClut(arg0, arg1, ICON_HP_YELLOW, x, y + 2, g_menuTint[MENU_TINT_NORMAL], color * 64 + 2);
+    intToDecStringShort(character->currentHp, buf, getMenuString(11)[1]);
+    replaceLeadingZeros(buf, 4, getMenuString(11)[1], getMenuString(11)[0]);
+    x = arg2 + 116;
+    return func_8002C56C(arg0, arg1, x, y + 2, buf, color);
+}
 
 void *func_801E81C8(void *arg0, void *arg1, s32 arg2, s32 arg3, s32 arg4, u16 arg5) {
     MenuDisplayConfig *cfg = &g_menuDisplayCfg;
