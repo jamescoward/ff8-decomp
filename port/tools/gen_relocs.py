@@ -171,6 +171,18 @@ def relocs_of(b, bins, res, report, func_names):
             elif value % 4 == 0 and any(rl <= value < rh for rl, rh in known_data):
                 relocs[vram] = "psx_ram + 0x%X" % (value & 0x1FFFFF)
                 report.append("untyped pointer: %s 0x%08X -> data 0x%08X" % (b, vram, value))
+    # An asm subsegment can hold tables among its data, as the card game's does. In code, a word that is a
+    # function's address would be a load from near address 0, which no function here has.
+    for lo, hi, kind, _ in bi.spans:
+        if kind != "text" or bi.types[lo] != "asm":
+            continue
+        for vram in range(bi.vram_of(lo + (-lo % 4)), bi.vram_of(hi) - 3, 4):
+            off = bi.off_of(vram)
+            value = int.from_bytes(bi.bytes[off:off + 4], "little")
+            t = code_target(value) if value in starts.get(b, {}) and vram not in relocs else None
+            if t is not None:
+                relocs[vram] = t
+                report.append("untyped pointer: %s 0x%08X -> function %s" % (b, vram, t))
     return relocs
 
 

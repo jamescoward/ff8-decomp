@@ -465,6 +465,10 @@ the ones the story needs in the summary.
 
    So far: the committed route goes from NEW GAME through the first battle and the first save to the world
    map on the host. The Fire Cavern has been played too, Ifrit included, from the save made there.
+   Of the systems around the story, started directly from a field: Triple Triad works from the choice of cards
+   to the end, with each rule and trade rule, won, lost and drawn. Buying in the Timber pet shop, junctioning
+   a Guardian Force, and the ability, status, GF, config and tutorial screens work too. This was on the host
+   only, without comparing it with the PS1.
 
 After that: the other three discs, then what the end of Phase D leaves for later.
 
