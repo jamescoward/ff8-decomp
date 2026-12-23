@@ -1,13 +1,202 @@
 #include "common.h"
+#include "battle.h"
+#include "effect.h"
+#include "battle/bc_object9.h"
+#include "battle/bc_object10.h"
+#include "battle/bc_object11.h"
+#include "battle/bc_object13.h"
+#include "item.h"
+#include "psxsdk/libgte.h"
+#include "stage/stage_006.h"
 
-INCLUDE_ASM("asm/ovl/stage_006/nonmatchings/stage_006", func_8013E000);
+#define STAGE_PART_COUNT 4
+#define FUNC_8013E2E0_ROTATING_PART 3
 
+/** The stage's model: byte offsets from its start. A part with no data starts where the next does. */
+typedef struct {
+    /** 0x00 */ u32 unk0;
+    /** 0x04 */ u32 parts[STAGE_PART_COUNT];
+    /** 0x14 */ u32 unk14;
+    /** 0x18 */ u32 tim;
+    /** 0x1C */ u32 end;
+} func_8013E0BC_arg0;
+
+/** One part of the model, with byte offsets from the part's start. */
+typedef struct {
+    /** 0x00 */ u32 unk0;
+    /** 0x04 */ u32 skeleton;
+    /** 0x08 */ u32 parts;
+    /** 0x0C */ u32 unkC;
+} func_8013E0BC_part;
+
+/** How this file sees an entry of D_800EF738 (BattleTint): the drawn model of a stage's part. */
+typedef struct {
+    /** 0x00 */ u32 unk0 : 8;
+    /** 0x01 */ u32 unk1_0 : 1;
+    /** 0x01 */ u32 unk1_1 : 1;
+    /** 0x01 */ u32 unk1_2 : 1;
+    /** 0x01 */ u32 unk1_3 : 5;
+    /** 0x02 */ u32 level : 16;
+    /** 0x04 */ struct EffectMesh mesh;
+    /** 0x14 */ struct EffectAttachment unk14;
+    /** 0x28 */ CVECTOR tint;
+} func_8013E0BC_entry;
+
+#define FUNC_8013E0BC_ENTRIES ((func_8013E0BC_entry *)D_800EF738)
+
+typedef struct {
+    /** 0x00 */ SVECTOR rot;
+    /** 0x08 */ MATRIX mtx;
+    /** 0x28 */ func_800BB1B4_arg1 unk28;
+} func_8013E2E0_work;
+
+typedef struct {
+    /** 0x00 */ s32 unk0;
+    /** 0x04 */ s32 unk4;
+} D_8013E594_entry;
+
+typedef struct {
+    /** 0x00 */ func_800B2A84_Node node;
+    /** 0x0C */ s16 unkC;
+} func_8013E540_arg0;
+
+void func_8013E0BC(func_8013E0BC_arg0 *arg0);
+static void func_8013E270(u8 *arg0);
+static void func_8013E2BC(func_8013E0BC_arg0 *arg0);
+void func_8013E2E0(void);
+static s32 func_8013E540(func_8013E540_arg0 *arg0);
+
+extern CVECTOR D_8013E58C;
+extern CVECTOR D_8013E590;
+extern D_8013E594_entry D_8013E594[STAGE_PART_COUNT];
+extern s32 D_8013E5B4;
+extern func_8013E540_arg0 D_8013E5B8;
+extern func_800B2A38_arg0 D_8013E5C8;
+extern u8 D_8013E5D8[];
+extern func_8013E0BC_arg0 D_8013F37C;
+extern u8 *D_800EF7EC;
+extern s16 D_800EF7F0;
+
+void *func_8013E000(s32 arg0) {
+    func_8013E540_arg0 *node;
+
+    switch (arg0) {
+    case 0:
+        func_8013E0BC(&D_8013F37C);
+        return NULL;
+    case 1:
+        func_8013E2BC(&D_8013F37C);
+        return NULL;
+    case 2:
+        func_800B2A00(&D_8013E5C8, &D_8013E5B8, sizeof(D_8013E5B8), 1);
+        node = func_800B2A84(&D_8013E5C8, func_8013E540);
+        node->unkC = 0;
+        func_8013E270(D_8013E5D8);
+        return &D_8013E5C8;
+    }
+    // Any other value returns whatever $v0 holds; the caller that passes 3 ignores it.
+}
+
+#ifdef NON_MATCHING
+void func_8013E0BC(func_8013E0BC_arg0 *arg0) {
+    func_8013E0BC_part *part;
+    s32 i;
+
+    for (i = 0; i < STAGE_PART_COUNT; i++) {
+        if ((u8 *)arg0 + arg0->parts[i + 1] != (u8 *)arg0 + arg0->parts[i]) {
+            part = (func_8013E0BC_part *)((u8 *)arg0 + arg0->parts[i]);
+            FUNC_8013E0BC_ENTRIES[i].mesh.skeleton = (void *)((u8 *)part + part->skeleton);
+            FUNC_8013E0BC_ENTRIES[i].mesh.parts = (void *)((u8 *)part + part->parts);
+            FUNC_8013E0BC_ENTRIES[i].mesh.unk008 = (void *)((u8 *)part + part->unkC);
+            func_800B9174(FUNC_8013E0BC_ENTRIES[i].mesh.unk008);
+            FUNC_8013E0BC_ENTRIES[i].unk1_0 = 1;
+            FUNC_8013E0BC_ENTRIES[i].unk1_1 = 1;
+            FUNC_8013E0BC_ENTRIES[i].unk1_2 = 1;
+            func_800BCF6C(&FUNC_8013E0BC_ENTRIES[i].unk14, &FUNC_8013E0BC_ENTRIES[i].unk14.unk00C, 0);
+        } else {
+            FUNC_8013E0BC_ENTRIES[i].unk1_0 = 0;
+            FUNC_8013E0BC_ENTRIES[i].unk1_1 = 0;
+            FUNC_8013E0BC_ENTRIES[i].unk1_2 = 0;
+        }
+    }
+    D_800EF7F0 = 4;
+    D_800EF7EC = (u8 *)arg0 + arg0->unk14;
+    if ((u8 *)arg0 + arg0->tim == (u8 *)arg0 + arg0->unk14) {
+        D_800EF7EC = NULL;
+    }
+    D_800E3D10 = D_8013E58C;
+    D_800E3E80 = D_8013E590;
+    D_800E3E80.cd = 50;
+    func_800B91B4((s32)((u8 *)arg0 + arg0->tim));
+}
+#else
 INCLUDE_ASM("asm/ovl/stage_006/nonmatchings/stage_006", func_8013E0BC);
+#endif
 
-INCLUDE_ASM("asm/ovl/stage_006/nonmatchings/stage_006", func_8013E270);
+static void func_8013E270(u8 *arg0) {
+    D_800F0290[0] = D_800ED148.unkCDE[func_80023D04() & 1];
+    func_800C3BBC(arg0);
+}
 
-INCLUDE_ASM("asm/ovl/stage_006/nonmatchings/stage_006", func_8013E2BC);
+static void func_8013E2BC(func_8013E0BC_arg0 *arg0) {
+    func_800BB084((u8 *)arg0 + arg0->tim);
+}
 
+#ifdef NON_MATCHING
+void func_8013E2E0(void) {
+    func_8013E2E0_work *work;
+    s32 i;
+
+    work = func_800B3698(sizeof(func_8013E2E0_work));
+    work->unk28.unk18 = 320;
+    work->unk28.unk1A = 216;
+    work->unk28.unk14 = 0;
+    work->unk28.unk16 = 0;
+    work->unk28.unk20 = -1;
+    work->unk28.unk04 = (func_800BB368_out *)D_800F085C;
+    work->unk28.unk10 = D_800FA4FC;
+    for (i = 0; i < STAGE_PART_COUNT; i++) {
+        if (!(D_800EF734 & D_800EF734_FLAG_4)) {
+            if (func_800BCA3C(&FUNC_8013E0BC_ENTRIES[i].unk14, &FUNC_8013E0BC_ENTRIES[i].unk14.unk00C) != 0) {
+                func_800BCF6C(&FUNC_8013E0BC_ENTRIES[i].unk14, &FUNC_8013E0BC_ENTRIES[i].unk14.unk00C, 0);
+            }
+        }
+        if (i != FUNC_8013E2E0_ROTATING_PART) {
+            func_800BD1B4(&FUNC_8013E0BC_ENTRIES[i].unk14, &D_800F02C8);
+        } else {
+            work->rot.vx = work->rot.vz = 0;
+            work->rot.vy = D_8013E5B4 >> 3;
+            RotMatrixYXZ(&work->rot, &work->mtx);
+            MulMatrix2(&D_800F02C8, &work->mtx);
+            work->mtx.t[0] = D_800F02C8.t[0];
+            work->mtx.t[1] = D_800F02C8.t[1];
+            work->mtx.t[2] = D_800F02C8.t[2];
+            func_800BD1B4(&FUNC_8013E0BC_ENTRIES[FUNC_8013E2E0_ROTATING_PART].unk14, &work->mtx);
+            if (!(D_800EF734 & D_800EF734_FLAG_1)) {
+                D_8013E5B4 += D_800EF7F0;
+            }
+        }
+        if (FUNC_8013E0BC_ENTRIES[i].unk1_0 && FUNC_8013E0BC_ENTRIES[i].unk1_1) {
+            work->unk28.unk1C.cv = FUNC_8013E0BC_ENTRIES[i].tint;
+            work->unk28.unk24 = FUNC_8013E0BC_ENTRIES[i].level;
+            D_800FA5F0 = func_800BB1B4(&FUNC_8013E0BC_ENTRIES[i].mesh, &work->unk28, &D_800FA5E8->unk0000[D_8013E594[i].unk0],
+                                       D_8013E594[i].unk4, D_800FA5F0);
+        }
+    }
+    func_800B36B8(sizeof(func_8013E2E0_work));
+}
+#else
 INCLUDE_ASM("asm/ovl/stage_006/nonmatchings/stage_006", func_8013E2E0);
+#endif
 
-INCLUDE_ASM("asm/ovl/stage_006/nonmatchings/stage_006", func_8013E540);
+static s32 func_8013E540(func_8013E540_arg0 *arg0) {
+    switch (arg0->unkC) {
+    case 0:
+        arg0->unkC++;
+        break;
+    case 1:
+        func_8013E2E0();
+        break;
+    }
+    return 0;
+}
