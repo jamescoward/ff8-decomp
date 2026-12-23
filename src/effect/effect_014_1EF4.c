@@ -16,14 +16,14 @@ void func_801A2250(EffectEntity *entity);
 s32 func_801A2620(s32 arg0);
 
 static void func_801A1EF4(SVECTOR *arg0) {
-    SVECTOR unused;
+    SVECTOR unused; // the original's stack frame has room for it
     s16 minX, maxX, minZ, maxZ;
     s16 count;
     s32 i;
     BattleEffectSlot *slot;
 
     minX = maxX = minZ = maxZ = count = 0;
-
+    // Slots 0 to 2 are the party and the enemies start at slot 3.
     for (i = 3; i < D_800EF2D0_COUNT; i++) {
         slot = &D_800EF2D0[i];
         if (slot->flags & BATTLE_SLOT_FLAG_UNK02) {
@@ -51,14 +51,14 @@ static void func_801A1EF4(SVECTOR *arg0) {
 }
 
 static void func_801A2024(SVECTOR *arg0) {
-    SVECTOR unused;
+    SVECTOR unused; // the original's stack frame has room for it
     s16 count = 0;
     s32 i;
 
     arg0->vx = 0;
     arg0->vy = 0;
     arg0->vz = 0;
-
+    // Slots 0 to 2 are the party and the enemies start at slot 3.
     for (i = 3; i < D_800EF2D0_COUNT; i++) {
         if (D_800EF2D0[i].flags & BATTLE_SLOT_FLAG_UNK02) {
             arg0->vx += D_800EF2D0[i].pos.vx;
@@ -73,7 +73,7 @@ static void func_801A2024(SVECTOR *arg0) {
 }
 
 static void func_801A2124(SVECTOR *arg0) {
-    SVECTOR unused;
+    SVECTOR unused; // the original's stack frame has room for it
     s16 minX, maxX, minZ, maxZ;
     s16 count;
     s32 i;

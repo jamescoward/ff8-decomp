@@ -26,7 +26,7 @@ s32 func_801A032C(s16 arg0) {
 }
 
 void func_801A034C(void) {
-
+    // The match needs a pointer walk here: neither D_800EF738[i] nor tint[i] compiles to the same code.
     BattleTint *tint = D_800EF738;
     s32 i;
 
@@ -37,7 +37,7 @@ void func_801A034C(void) {
 }
 
 void func_801A0380(void) {
-
+    // The match needs a pointer walk here: neither D_800EF738[i] nor tint[i] compiles to the same code.
     BattleTint *tint = D_800EF738;
     s32 i;
 
@@ -48,7 +48,7 @@ void func_801A0380(void) {
 }
 
 void func_801A03C0(void) {
-
+    // The match needs a pointer walk here: neither D_800EF2D0[i] nor slot[i] compiles to the same code.
     BattleEffectSlot *slot = D_800EF2D0;
     D_801AF71C_Struct *state = D_801AF71C;
     s32 i;
@@ -63,7 +63,7 @@ void func_801A03C0(void) {
 }
 
 void func_801A0420(void) {
-
+    // The match needs a pointer walk here: neither D_800EF2D0[i] nor slot[i] compiles to the same code.
     BattleEffectSlot *slot = D_800EF2D0;
     D_801AF71C_Struct *state = D_801AF71C;
     s32 i;
@@ -78,7 +78,7 @@ void func_801A0420(void) {
 }
 
 void func_801A047C(void) {
-
+    // The match needs this pointer: using D_800EF2D0[i] directly loads the two globals in the other order.
     BattleEffectSlot *slots = D_800EF2D0;
     D_801AF71C_Struct *state = D_801AF71C;
     s32 i;
@@ -92,7 +92,7 @@ void func_801A047C(void) {
 }
 
 void func_801A04E4(void) {
-
+    // The match needs this pointer: using D_800EF2D0[i] directly loads the two globals in the other order.
     BattleEffectSlot *slots = D_800EF2D0;
     D_801AF71C_Struct *state = D_801AF71C;
     s32 i;

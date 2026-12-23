@@ -18,4 +18,6 @@ extern D_801A97AC_Struct *D_801A97AC;
 
 s32 func_801A0228(s16 arg0);
 
+s32 func_801A02F0(s16 arg0);
+
 #endif /* EFFECT_EFFECT_049_H */

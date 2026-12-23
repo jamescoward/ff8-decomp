@@ -29,12 +29,30 @@ s32 func_801A0310(s16 arg0) {
     return D_801AD454->unk42 >= arg0;
 }
 
-INCLUDE_ASM("asm/ovl/effect_082/nonmatchings/effect_082", func_801A0330);
+void func_801A0330(void) {
+    // The match needs a pointer walk here: neither D_800EF738[i] nor tint[i] compiles to the same code.
+    BattleTint *tint = D_800EF738;
+    s32 i;
 
-INCLUDE_ASM("asm/ovl/effect_082/nonmatchings/effect_082", func_801A0364);
+    for (i = 0; i < 4; i++) {
+        tint->unk001_1 = 0;
+        tint++;
+    }
+}
+
+void func_801A0364(void) {
+    // The match needs a pointer walk here: neither D_800EF738[i] nor tint[i] compiles to the same code.
+    BattleTint *tint = D_800EF738;
+    s32 i;
+
+    for (i = 0; i < 4; i++) {
+        tint->unk001_1 = tint->unk001_2;
+        tint++;
+    }
+}
 
 void func_801A03A4(void) {
-
+    // The match needs a pointer walk here: neither D_800EF2D0[i] nor slot[i] compiles to the same code.
     BattleEffectSlot *slot = D_800EF2D0;
     D_801AD454_Struct *state = D_801AD454;
     s32 i;
@@ -49,7 +67,7 @@ void func_801A03A4(void) {
 }
 
 void func_801A0404(void) {
-
+    // The match needs a pointer walk here: neither D_800EF2D0[i] nor slot[i] compiles to the same code.
     BattleEffectSlot *slot = D_800EF2D0;
     D_801AD454_Struct *state = D_801AD454;
     s32 i;
@@ -64,7 +82,7 @@ void func_801A0404(void) {
 }
 
 void func_801A0460(void) {
-
+    // The match needs this pointer: using D_800EF2D0[i] directly loads the two globals in the other order.
     BattleEffectSlot *slots = D_800EF2D0;
     D_801AD454_Struct *state = D_801AD454;
     s32 i;
@@ -78,7 +96,7 @@ void func_801A0460(void) {
 }
 
 void func_801A04C8(void) {
-
+    // The match needs this pointer: using D_800EF2D0[i] directly loads the two globals in the other order.
     BattleEffectSlot *slots = D_800EF2D0;
     D_801AD454_Struct *state = D_801AD454;
     s32 i;

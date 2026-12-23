@@ -6,6 +6,7 @@
 #include "effect/effect_055_64D0.h"
 #include "effect.h"
 #include "effect/lib/entity.h"
+#include "effect/effect_055.h"
 
 #define EFFECT_TINT_STEP 0x100
 
@@ -231,7 +232,11 @@ INCLUDE_ASM("asm/ovl/effect_055/nonmatchings/effect_055_64D0", func_801A8824);
 
 INCLUDE_ASM("asm/ovl/effect_055/nonmatchings/effect_055_64D0", func_801A8878);
 
-INCLUDE_ASM("asm/ovl/effect_055/nonmatchings/effect_055_64D0", func_801A8954);
+static void func_801A8954(EffectEntity *entity) {
+    if (entity->wait == 0 || D_801A8F08->unk4C == 1) {
+        entity->pc++;
+    }
+}
 
 static void func_801A8994(EffectEntity *entity) {
     entity->unk010->unk063 = 0;
