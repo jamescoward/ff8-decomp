@@ -70,6 +70,10 @@ typedef struct {
 typedef struct {
     /** 0x00 */ func_800B2A84_Node node;
     /** 0x0C */ s16 unkC;
+#ifdef STAGE_HAS_FUNC_8013E620
+    /** 0x0E */ s16 unkE;
+    /** 0x10 */ s16 unk10;
+#endif
 } func_8013E540_arg0;
 
 #endif
