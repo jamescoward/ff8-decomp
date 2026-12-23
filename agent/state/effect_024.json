@@ -59,6 +59,24 @@
   "status": "matched",
   "updated": "2026-12-23"
  },
+ "asm/ovl/effect_024/nonmatchings/effect_024_44FC/effectBuildMeshPacket": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-23",
+    "status": "matched"
+   }
+  ],
+  "model": "opus",
+  "notes": [
+   "Takes 0x68 bytes from the stack at g_effectStackTop and fills them from the particle: its stream, its colour and depth cue value when unk1CE is not zero, and one of two sets of values depending on whether unk1D6 is 1 or 2. For 1 or 2 it also advances a counter in g_effectDrawList by 2, wrapping at 0x80, and stores it in the packet. It then loads the particle's matrix into the GTE and calls func_801A2FF4 once per copy, setting the matrix translation for each copy when the count is not 1, and gives the stack space back. effectParticleLateStep calls it."
+  ],
+  "status": "matched",
+  "updated": "2026-12-23"
+ },
  "asm/ovl/effect_024/nonmatchings/effect_024_9B14/func_801A9DE8": {
   "attempts": 1,
   "best_diff": 0,
