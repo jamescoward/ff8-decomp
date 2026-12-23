@@ -175,8 +175,9 @@ def make_sd_card(args, user):
         shutil.copy(args.scenario, os.path.join(folder, "scenario.txt"))
     if args.replay:
         shutil.copy(args.replay, os.path.join(folder, "frame.gpu"))
-    with open(os.path.join(folder, "run.txt"), "w") as f:
-        f.write(run_script(args))
+    if args.frames:
+        with open(os.path.join(folder, "run.txt"), "w") as f:
+            f.write(run_script(args))
     return folder
 
 
@@ -208,20 +209,40 @@ def stop(process):
             pass
 
 
-def play(args, user, folder):
-    """Run the program until it ends. Returns what happened, or None when it reached --frames."""
-    log_path = os.path.join(user, "log", "azahar_log.txt")
+def start_emulator(args):
+    """Start the program on a display of its own. Returns the processes, the emulator first, and the file with
+    the display's picture."""
     display, name, screen = start_display(args.out)
     env = dict(os.environ, DISPLAY=name, QT_QPA_PLATFORM="xcb", LC_ALL="C.UTF-8")
     # Azahar only gets the whole screen, with the 3DS's two at 1:1, when a window manager gives it.
     manager = subprocess.Popen(["openbox"], env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-    azahar = None
+    with open(os.path.join(args.out, "azahar.out"), "wb") as out:
+        # Azahar uses the "user" directory of the folder it starts in, when there is one.
+        azahar = subprocess.Popen([args.azahar, "-f", args.program], cwd=args.out, env=env, stdout=out,
+                                  stderr=subprocess.STDOUT, start_new_session=True)
+    return (azahar, manager, display), screen
+
+
+def stop_emulator(processes, args, user, folder):
+    """End it, and copy its log and the program's to --out."""
+    azahar, manager, display = processes
+    stop(azahar)
+    for process in (manager, display):
+        process.terminate()
+        process.wait()
+    for path, copy in ((os.path.join(user, "log", "azahar_log.txt"), "azahar.log"),
+                       (os.path.join(folder, "ff8.log"), "game.log")):
+        if os.path.exists(path):
+            shutil.copy(path, os.path.join(args.out, copy))
+
+
+def play(args, user, folder):
+    """Run the program until it ends. Returns what happened, or None when it reached --frames."""
+    log_path = os.path.join(user, "log", "azahar_log.txt")
+    processes, screen = start_emulator(args)
+    azahar = processes[0]
     happened = "still running after %d seconds" % args.seconds
     try:
-        with open(os.path.join(args.out, "azahar.out"), "wb") as out:
-            # Azahar uses the "user" directory of the folder it starts in, when there is one.
-            azahar = subprocess.Popen([args.azahar, "-f", args.program], cwd=args.out, env=env, stdout=out,
-                                      stderr=subprocess.STDOUT, start_new_session=True)
         end = time.monotonic() + args.seconds
         log = None
         rest = ""
@@ -256,14 +277,7 @@ def play(args, user, folder):
             window_shot(screen, os.path.join(args.out, "end.window.png"))
     finally:
         signal.signal(signal.SIGTERM, signal.SIG_IGN)
-        if azahar:
-            stop(azahar)
-        for process in (manager, display):
-            process.terminate()
-            process.wait()
-        for path, copy in ((log_path, "azahar.log"), (os.path.join(folder, "ff8.log"), "game.log")):
-            if os.path.exists(path):
-                shutil.copy(path, os.path.join(args.out, copy))
+        stop_emulator(processes, args, user, folder)
     return happened
 
 
