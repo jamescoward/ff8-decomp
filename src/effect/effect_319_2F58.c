@@ -1,5 +1,6 @@
 #include "common.h"
 #include "battle.h"
+#include "battle/bc_object10.h"
 #include "battle/bc_object11.h"
 #include "battle/bc_object14.h"
 #include "battle/bc_object15.h"
