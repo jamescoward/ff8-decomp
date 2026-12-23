@@ -45,7 +45,7 @@ static struct {
 } frames[MAX_FRAMES];
 static int nframes, frame_step;
 
-static void write_frame(const char *path) {
+void port_script_write_frame(const char *path) {
     int w, h;
     unsigned char *rgb = Psyz_VideoAllocCapturedFrame(&w, &h);
     FILE *f;
@@ -64,7 +64,7 @@ static void write_frame(const char *path) {
 
 /* The frames libpad leaves in the game's buffers: a digital pad in port 1 with these buttons held,
  * and nothing in port 2 (0xFF, then what the buffer held, which is zeros). */
-static void hold_pad(unsigned int pressed) {
+void port_script_hold(unsigned int pressed) {
     char frame[PSYZ_PAD_BUF_LEN] = {0};
     frame[1] = 0x41;
     frame[2] = (char)~(pressed >> 8);
@@ -99,7 +99,7 @@ static void random_pad(void) {
     } else if (random_until - vblanks == 2) {
         buttons = 0; /* released before the next one */
     }
-    hold_pad(buttons);
+    port_script_hold(buttons);
 }
 
 /* A run from a fixture has a digital pad with the fixture's buttons, or nothing pressed, until --pad
@@ -113,9 +113,9 @@ static void script_pad(void) {
         pad_step++;
     }
     if (pad_step != 0) {
-        hold_pad(pad_steps[pad_step - 1].buttons);
+        port_script_hold(pad_steps[pad_step - 1].buttons);
     } else if (port_scenario.kind != PORT_SCENARIO_NONE && !player) {
-        hold_pad(port_scenario_pad());
+        port_script_hold(port_scenario_pad());
     }
 }
 
@@ -125,6 +125,10 @@ void port_script_player(void) {
 
 int port_script_repeats(void) {
     return port_script_active() && !player;
+}
+
+unsigned int port_script_vblank(void) {
+    return vblanks;
 }
 
 int port_script_active(void) {
@@ -137,12 +141,12 @@ void port_script_vsync(void) {
         no_wait = 0;
     }
     if (port_scenario_waiting()) {
-        hold_pad(port_scenario_title_pad());
+        port_script_hold(port_scenario_title_pad());
         return;
     }
     vblanks++;
     while (frame_step < nframes && frames[frame_step].vblank <= vblanks) {
-        write_frame(frames[frame_step++].path);
+        port_script_write_frame(frames[frame_step++].path);
     }
     if (last_vblank && vblanks >= last_vblank) {
         port_log("frames: stopping at vblank %u\n", vblanks);
