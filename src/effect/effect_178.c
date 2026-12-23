@@ -13,6 +13,8 @@ extern u8 D_801A1308[];
 extern EffectAnimSet *D_801A14B8;
 extern s32 D_801A14BC;
 extern func_800B2A84_List D_801A22F8;
+extern u8 D_801A2308[2][0x10000];
+extern u8 *D_801C2308;
 
 typedef struct {
     /** 0x00 */ u8 pad0[0xC];
@@ -22,8 +24,15 @@ typedef struct {
     /** 0x18 */ u8 pad18[0x24 - 0x18];
 } func_801A0E84_arg0;
 
+typedef struct {
+    /** 0x00 */ u8 pad0[0xC];
+    /** 0x0C */ s16 unkC;
+    /** 0x0E */ u8 padE[0x10 - 0xE];
+} func_801A0FBC_arg0;
+
 s32 func_801A03D4(func_801A0E84_arg0 *arg0);
 static s32 func_801A0E84(func_801A0E84_arg0 *arg0);
+static s32 func_801A0FBC(func_801A0FBC_arg0 *arg0);
 
 INCLUDE_ASM("asm/ovl/effect_178/nonmatchings/effect_178", func_801A0000);
 
@@ -57,4 +66,11 @@ static s32 func_801A0E84(func_801A0E84_arg0 *arg0) {
     return arg0->unkC > 90 ? 2 : 0;
 }
 
-INCLUDE_ASM("asm/ovl/effect_178/nonmatchings/effect_178", func_801A0FBC);
+static s32 func_801A0FBC(func_801A0FBC_arg0 *arg0) {
+    s32 done;
+
+    D_801C2308 = (arg0->unkC & 1) ? D_801A2308[1] : D_801A2308[0];
+    done = func_800B2B68(&D_801A22F8) == 0 ? 2 : 0;
+    arg0->unkC++;
+    return done;
+}
