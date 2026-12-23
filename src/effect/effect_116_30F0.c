@@ -237,7 +237,7 @@ static void func_80197248(s16 *arg0, s32 arg1);
 
 static void func_8019727C(void);
 
-void func_801972C4(D_801B3648_Unk3C9FC *arg0, D_801B3648_Unk3C9FC *arg1, DVECTOR *arg2, DVECTOR *arg3);
+static void func_801972C4(D_801B3648_Unk3C9FC *arg0, D_801B3648_Unk3C9FC *arg1, DVECTOR *arg2, DVECTOR *arg3);
 
 static void func_801974D8(D_801B3648_Unk3C9FC *arg0, s32 arg1);
 
@@ -889,7 +889,82 @@ static void func_8019727C(void) {
     D_801B3648->unk3F1FC = NULL;
 }
 
-INCLUDE_ASM("asm/ovl/effect_116/nonmatchings/effect_116_30F0", func_801972C4);
+static void func_801972C4(D_801B3648_Unk3C9FC *arg0, D_801B3648_Unk3C9FC *arg1, DVECTOR *arg2, DVECTOR *arg3) {
+    s32 x;
+    s32 y;
+    s32 absDy;
+    s32 absDx;
+    s32 length;
+    s32 dirX;
+    s32 dirY;
+    s32 scale;
+
+    if (arg0->unk14 < 0) {
+        return;
+    }
+    if (arg1 != NULL) {
+        if (arg1->unk14 < 0) {
+            return;
+        }
+        y = arg1->unk10.vx - arg0->unk10.vx;
+        absDx = y;
+        if (absDx < 0) {
+            absDx = -absDx;
+        }
+        if (absDx > D_801B3670_SIZE - 1) {
+            absDx = D_801B3670_SIZE - 1;
+        }
+        x = arg0->unk10.vy - arg1->unk10.vy;
+        absDy = x;
+        if (absDy < 0) {
+            absDy = -absDy;
+        }
+        if (absDy > D_801B3670_SIZE - 1) {
+            absDy = D_801B3670_SIZE - 1;
+        }
+        length = D_801B3670[absDy][absDx];
+        if (arg2 != NULL) {
+            if (length == 0) {
+                x = arg3->vx = arg2->vx;
+                y = arg3->vy = arg2->vy;
+            } else {
+                dirX = (x << 12) / length;
+                dirY = (y << 12) / length;
+                x = dirX + arg2->vx;
+                y = dirY + arg2->vy;
+                arg3->vx = dirX;
+                arg3->vy = dirY;
+                if (x == 0 && y == 0) {
+                    x = dirX * 2;
+                    y = dirY * 2;
+                }
+                // the match needs length reused here, and the subtraction in its own statement
+                length = (x * x + y * y) >> 13;
+                length = ONE * 4 - length;
+                x = (x * length) >> 13;
+                y = (y * length) >> 13;
+            }
+        } else {
+            if (length == 0) {
+                arg0->unk14 = -1;
+                return;
+            }
+            x = (x << 12) / length;
+            y = (y << 12) / length;
+            arg3->vx = x;
+            arg3->vy = y;
+        }
+        scale = arg1->unk0.pad * 32 / (arg0->unk14 + 512);
+        x = (x * scale) >> 12;
+        y = (y * scale) >> 12;
+    } else {
+        x = y = 0;
+    }
+    arg0->unk18.vx = arg0->unk10.vx + x;
+    arg0->unk10.vx -= x;
+    arg0->unk18.vy = arg0->unk10.vy + y;
+    arg0->unk10.vy -= y;
+}
 
 static void func_801974D8(D_801B3648_Unk3C9FC *arg0, s32 arg1) {
     DVECTOR dir;
