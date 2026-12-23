@@ -11,7 +11,6 @@
 # reason says how it was checked (agent/review.md). Constant tables, aligned pointers and call-site
 # arguments need no option: equiv.py finds them. See tools/portability/equiv.py.
 battle func_800B9BF8 src/battle/bc_object10.c # 165 trials ran (35 skipped), 3 paths, 36% of the instructions ran, 28% in 5 or more trials
-battle func_800C2CBC src/battle/bc_object13.c # 199 trials ran, 51% of the instructions ran, 27% in 5 or more trials; with --trials 20000 all agree, 97% ran, 97% in 5 or more trials, and every instruction matches the original
 battle func_800CF630 src/battle/bc_object16.c # 126 trials ran (74 skipped), 70 paths, 79% of the instructions ran, 76% in 5 or more trials; with --trials 3000 all agree, 88% ran, 87% in 5 or more trials
 battle func_800D13CC src/battle/bc_object17.c # 121 trials ran (79 skipped), 7 paths, 45% of the instructions ran, 28% in 5 or more trials
 battle func_800D5840 src/battle/bc_object18.c # 200 trials ran, 16 paths, 99% of the instructions ran, 71% in 5 or more trials
