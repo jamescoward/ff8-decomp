@@ -64,3 +64,28 @@
 | 2026-12-23 | asm/ovl/effect_116/nonmatchings/effect_116/func_8019035C | 9 effect | 0xc0 | opus | 0 | no | 0 | matched | 0 | 0 | Returns 1 when arg0 is below the D_801B364C unk4 counter with unk2 set and unk1 at zero, or when arg0 + 1 is below that counter; otherwise returns 0. When the result is 0 it calls func_801901F8 and func_80190020 (func_800C5338(1)), otherwise it calls func_80190040 (func_800C5338(0)), and it sets D_8019B3C8 to 1 when the result is 0 and to 0 otherwise. commit 72fa377. cost: pi $0.3936, review $0.0776 |
 | 2026-12-23 | asm/ovl/effect_116/nonmatchings/effect_116_30F0/func_80194A88 | 9 effect | 0xdc | opus | 0 | no | 0 | matched | 0 | 0 | Takes a part index (unkC) and a vertex index (unkE) and walks that part's vertex groups in the attachment's mesh until it reaches the group holding that vertex. It leaves a pointer to the vertex's three s16 values in unk4 and a pointer to the group's joint matrix in unk8; its only caller, func_80194B64, then transforms the vertex by that matrix. commit d6f10e8. review: The code reads naturally. The offset cast is a real table-relative lookup, and the comments explain the countdown loop and the separate `offset` step.. cost: pi $0.7260, review $0.0909 |
 | 2026-12-23 | asm/ovl/effect_116/nonmatchings/effect_116_30F0/func_8019715C | 9 effect | 0xec | opus | 10 | no | 0 | matched | 0 | 0 | It adds two masked results of func_80197788 (0 to 0x3FF and 0 to 0x1FF) to 0x100, and takes minus an eighth of the sum as a per-step change. It passes the first s16 at arg0, arg1 and both values to func_801969F0 to get an entry, and if that succeeds it adds a task running func_80196ED4 to the list D_801B1798, with the entry as both first and last of its chain, the rest of the s16 list, arg1, both values and a count of 1. It is called by func_80197248, and by func_80196ED4 when that reads a negative value from its list. commit 42f48dd. review: The change follows the project rules.. cost: pi $0.7942, review $0.0929 |
+
+## Run summary
+
+Effects lane, track y, Opus only, started at 19:33 UTC. This is the first part of the run: effect_207 and a first
+part of effect_116, in the order of agent/effects-order.md.
+
+- Matches per model: opus 60 of 62, all on the first driver run. func_801A82CC and func_801A70DC in effect_207 are
+  for a person: they use GTE instructions that no allowed macro has. No flash or Fable run to compare, no hint rounds.
+- Match rate by size: under 0x100, 31 of 32; 0x100 to 0x300, 12 of 12; larger, 17 of 18 (up to 0x6d4).
+- Copies: 481 functions. 144 of them come from linking the new lib/func_801A2ABC, effect_207's nine mesh functions,
+  into 16 more effects with share_lib.py; the rest are from propagate.py.
+- Review rejections: Opus fixed the findings of 3 matches before review accepted them. func_801A56E4, func_801A30F4 and
+  func_80194884 each added something to a shared header; all three only add.
+- Entries: effect_017 (the entrance of Elvoret) also dropped the result; that is fixed too. Battle calls an overlay's first function with the animation set and keeps the task pool it returns. The
+  C of 27 overlays' entries took a number and returned nothing, which matches all the same, and the first copies of
+  this run did it again in 21 more. Both were corrected, except in effect_274, whose entry went back to asm.
+  propagate.py now refuses such a copy. 29 overlays of track x still have the old form.
+- Tools: propagate.py brings macros with arguments and prototypes for SDK functions no header has, writes a type that two
+  globals share once, and uses a library function's own C where the library can't be linked.
+- Baseline: `make setup` failed at `make expected` in effect_107, where the overlay and lib/func_801A0020 both have a function
+  called func_801A0020. The build itself matched, so the run went on.
+- No branch to adopt: what agent-run-effects-c-20261223-0645-4 and -d- still held was already on main.
+- Cost: workers $42.80, review $7.65, $50.44 in all; $0.84 per matched function.
+- Port: none of these functions is on the port's path as pick.py counts it, and agent/traces/host_boot.txt on main lists none
+  without C.
