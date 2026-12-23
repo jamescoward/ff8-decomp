@@ -135,6 +135,7 @@ static void *func_801E6C68(func_801E7584_arg0 *arg0, void *arg1, void *arg2, s32
 static void *func_801E8A10(func_801E8BF4_arg0 *arg0, void *arg1, void *arg2, s32 arg3, s32 arg4, s32 arg5);
 static void *func_801E6B6C(func_801E7584_arg0 *arg0, void *arg1, void *arg2, s32 arg3, s32 arg4, s32 arg5);
 static TSPRT *func_801E708C(P_TAG *arg0, TSPRT *arg1, s32 arg2, s32 arg3, u16 arg4);
+static void *func_801E6DDC(func_801E7584_arg0 *arg0, void *arg1, void *arg2, s32 arg3, s32 arg4);
 static void *func_801E6F54(P_TAG *arg0, TSPRT *arg1, s32 arg2, s32 arg3, CharMenuInfo *arg4);
 static void *func_801E8E00(func_801E8BF4_arg0 *arg0, void *arg1, void *arg2, s32 arg3, s32 arg4);
 // Only this file calls these. Declared static, they would warn as used but never defined while their bodies are INCLUDE_ASM.
@@ -142,7 +143,6 @@ void func_801E5800(func_801E7584_arg0 *arg0, s32 arg1);
 s32 func_801E59AC(func_801E7584_arg0 *arg0);
 s32 func_801E5A08(func_801E7584_arg0 *arg0, s32 arg1, s32 arg2);
 void func_801E5E0C(func_801E7584_arg0 *arg0);
-void *func_801E6DDC(func_801E7584_arg0 *arg0, void *arg1, void *arg2, s32 arg3, s32 arg4);
 void func_801E7A6C(func_801E8BF4_arg0 *arg0);
 void func_801E7B9C(func_801E8BF4_arg0 *arg0);
 void *func_801E90D0(func_801E8BF4_arg0 *arg0, void *arg1, void *arg2);
@@ -851,7 +851,40 @@ void *func_801E6D34(s32 value, void *ot, SPRT *prim, s32 x, s32 y, u32 color) {
     return drawNumberMenuTint(ot, prim, (y << 16) | (x & 0xFFFF), value, color);
 }
 
-INCLUDE_ASM("asm/ovl/menupty/nonmatchings/menupty", func_801E6DDC);
+static void *func_801E6DDC(func_801E7584_arg0 *arg0, void *arg1, void *arg2, s32 arg3, s32 arg4) {
+    MenuDisplayConfig *cfg;
+    CharMenuInfo *info;
+    CharacterData *character;
+    s32 member;
+    s32 color;
+    s32 x;
+    s32 y;
+
+    member = func_801E59AC(arg0);
+    arg3 += 192;
+    arg4 += 176;
+    cfg = &g_menuDisplayCfg;
+    if (member != INVALID_ID) {
+        x = arg3 + 8;
+        y = arg4 + 8;
+        info = &g_charMenuInfo[member];
+        character = &g_gameState.chars[member];
+        color = func_801F3FB4(info->statusFlags);
+        arg2 = func_801F3994(getCharName(character->characterId), arg1, arg2, x, y, color);
+        x += 106;
+        arg2 = func_801E6D34(info->currentLevel, arg1, arg2, x, y, color);
+        x = arg3 + 8;
+        y = arg4 + 24;
+        arg2 = func_801F3CE0(info->currentHp, info->maxHp, arg1, arg2, x, y, color);
+    }
+    cfg->iconType = 0;
+    cfg->iconSubType = 0;
+    cfg->windowBackgroundRect.x = arg3;
+    cfg->windowBackgroundRect.y = arg4;
+    cfg->windowBackgroundRect.w = 170;
+    cfg->windowBackgroundRect.h = 40;
+    return DrawMenuWindow(arg1, arg2, ONE, g_menuTint[MENU_TINT_NORMAL]);
+}
 
 static void *func_801E6F54(P_TAG *arg0, TSPRT *arg1, s32 arg2, s32 arg3, CharMenuInfo *arg4) {
     MenuDisplayConfig *cfg = &g_menuDisplayCfg;
