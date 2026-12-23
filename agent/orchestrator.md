@@ -239,7 +239,10 @@ take the functions with the most identical copies first.
      with its cost. It reverts what
      doesn't pass. A function the worker reports `blocked` (only a person can decide how to
      go on) gets no more rounds: it is recorded as `skipped`, its note starting "for a
-     person:". List those in the pull request.
+     person:". List those in the pull request. A function whose note starts "matches, but review
+     needs a change outside its overlay:" is recorded as `stuck`: its matching change is in
+     `permuter/_pi/<name>-outside.diff`. Make the shared change yourself when it only adds
+     something, and otherwise list the function in the pull request.
 
    It ends with a table of the functions and a `cost:` line, and writes
    `permuter/_pi/batch-<time>.json`. Exit status 0 means the batch ended normally.
