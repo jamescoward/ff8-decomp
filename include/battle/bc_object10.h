@@ -3,8 +3,6 @@
 
 #include "effect.h"
 
-#define D_800EF724_FLAG_8000 0x8000
-
 typedef struct {
     /** 0x0 */ u8 unk0;
     /** 0x1 */ u8 unk1;

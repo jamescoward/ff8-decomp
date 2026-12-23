@@ -830,6 +830,7 @@ extern u8              D_800EEBE0[7];
 extern u8              D_800EEBE8[];
 extern u16             D_800EEFB0;
 extern u16             D_800EF724;
+#define D_800EF724_FLAG_8000 0x8000
 /* ---------------------------------------------------------------- *
  *  Battle-overlay function prototypes (battle internals).
  * ---------------------------------------------------------------- */
