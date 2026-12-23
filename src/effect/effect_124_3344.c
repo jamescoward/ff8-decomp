@@ -3,6 +3,7 @@
  * @brief Flare
  */
 #include "common.h"
+#include "effect/effect_124_3344.h"
 
 INCLUDE_ASM("asm/ovl/effect_124/nonmatchings/effect_124_3344", func_801A3344);
 

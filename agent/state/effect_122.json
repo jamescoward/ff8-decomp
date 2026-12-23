@@ -1,4 +1,14 @@
 {
+ "asm/ovl/effect_122/nonmatchings/effect_122/func_801A0000": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "The battle overlay calls this function at the start of the effect 122 overlay. It passes its argument straight to func_801A32CC, which sets up a task list and starts a task in it, and returns that list."
+  ],
+  "status": "matched",
+  "updated": "2026-12-23"
+ },
  "asm/ovl/effect_122/nonmatchings/effect_122/func_801A1C88": {
   "attempts": 1,
   "best_diff": 0,
@@ -16,5 +26,45 @@
   ],
   "status": "skipped",
   "updated": "2026-12-16"
+ },
+ "asm/ovl/effect_122/nonmatchings/effect_122_20E0/func_801A21E4": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Per-part callback that func_801A2FE8 passes to effectPoseWalk to draw one part of a posed model. It returns early if the part's scale is zero, or if its depth is at least ONE and its colour is zero. Otherwise it picks the vertices of one animation frame, or has func_801A20E0 write them to the request's buffer when the part is between two frames. It then builds the part's matrix from its rotation, its position, the request's vector, D_800F02C8 and its scale, and passes the mesh to func_801A1C88, storing the returned pointer in D_801C80E0. Flag 0x200 in the part's word at offset 4 applies D_800F02C8's rotation only to the request's vector, not to the part's own rotation and position. Flag 0x100 applies the scale through MulMatrix instead of ScaleMatrix."
+  ],
+  "status": "matched",
+  "updated": "2026-12-23"
+ },
+ "asm/ovl/effect_122/nonmatchings/effect_122_2FE8/func_801A2FE8": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Per-frame task that func_801A30FC starts, one for each entry in the effect's animation set. While its counter at offset 0xC is not negative, it reads a point from the battle entity's model and draws the task's posed model there by passing func_801A21E4 to effectPoseWalk; on frame 0 it also queues the sound sequence D_801A7554 at that point. On frame 50 it hands the entry's animation part list to func_800BFE1C. Once the counter reaches 60 it clears flag 0x2000 on the entity, which func_801A30FC set when starting the task, and returns 2; before that it adds one to the counter and returns 0."
+  ],
+  "status": "matched",
+  "updated": "2026-12-23"
+ },
+ "asm/ovl/effect_122/nonmatchings/effect_122_2FE8/func_801A30FC": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Per-frame task that func_801A32CC starts. Each call flips the field at offset 0x10 and points D_801C80E0, the primitive cursor that func_801A21E4 draws from, at one of two buffers behind D_801C8104. When its counter at 0xC is 1, it sets up a three-entry task pool on first use, then starts one func_801A2FE8 task for each animation entry, giving it the entry's battle slot, setting flag 0x2000 on that slot and initialising its pose. It then runs the pool and returns 2 once the pool has been set up and has no tasks left; otherwise it advances the counter, which wraps to 0 at 10, and returns 0."
+  ],
+  "status": "matched",
+  "updated": "2026-12-23"
+ },
+ "asm/ovl/effect_122/nonmatchings/effect_122_2FE8/func_801A32CC": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Stores the animation set it is given and the address of D_801A76C0 in globals, builds a one-entry task pool, and starts func_801A30FC as that pool's per-frame task with the fields after its node cleared. Unless the set's loaded flag is on, it also passes D_801A6B2C to func_800C3BE0 (battle sound tables) and D_801A76C0 to func_800BB084 (TIM upload); it returns the pool, which the overlay's entry func_801A0000 passes back to its caller."
+  ],
+  "status": "matched",
+  "updated": "2026-12-23"
  }
 }
