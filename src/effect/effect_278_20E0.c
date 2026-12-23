@@ -6,6 +6,7 @@
 #include "battle/bc_object14.h"
 #include "effect/lib/rot.h"
 #include "effect/lib/func_801A0370.h"
+#include "effect/effect_278_20E0.h"
 
 typedef struct {
     /** 0x0 */ u8 unk0;

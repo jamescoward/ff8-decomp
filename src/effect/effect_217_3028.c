@@ -3,6 +3,7 @@
  * @brief Energy Bomber
  */
 #include "common.h"
+#include "effect/effect_217_3028.h"
 
 INCLUDE_ASM("asm/ovl/effect_217/nonmatchings/effect_217_3028", func_801A3028);
 

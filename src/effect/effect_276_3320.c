@@ -3,6 +3,7 @@
  * @brief X-ATM092 Death
  */
 #include "common.h"
+#include "effect/effect_276_3320.h"
 
 INCLUDE_ASM("asm/ovl/effect_276/nonmatchings/effect_276_3320", func_801A3320);
 

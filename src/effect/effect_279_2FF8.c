@@ -3,6 +3,7 @@
  * @brief Mega Spark
  */
 #include "common.h"
+#include "effect/effect_279_2FF8.h"
 
 INCLUDE_ASM("asm/ovl/effect_279/nonmatchings/effect_279_2FF8", func_801A2FF8);
 

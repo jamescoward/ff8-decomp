@@ -3,6 +3,7 @@
  * @brief Rapture
  */
 #include "common.h"
+#include "effect/effect_288_3024.h"
 
 INCLUDE_ASM("asm/ovl/effect_288/nonmatchings/effect_288_3024", func_801A3024);
 

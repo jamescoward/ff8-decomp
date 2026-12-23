@@ -4,5 +4,9 @@
  */
 #include "common.h"
 #include "effect.h"
+#include "effect/effect_276.h"
+#include "effect/effect_276_3320.h"
 
-INCLUDE_ASM("asm/ovl/effect_276/nonmatchings/effect_276", func_801A0000);
+func_800B2A84_List *func_801A0000(EffectAnimSet *arg0) {
+    return func_801A73AC(arg0);
+}

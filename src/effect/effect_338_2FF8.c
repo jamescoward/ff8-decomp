@@ -3,6 +3,7 @@
  * @brief Friendship (MoombaMoomba)
  */
 #include "common.h"
+#include "effect/effect_338_2FF8.h"
 
 typedef struct {
     /** 0x0 */ u8 unk0;

@@ -3,6 +3,7 @@
  * @brief Evil-Eye
  */
 #include "common.h"
+#include "effect/effect_282_3168.h"
 
 INCLUDE_ASM("asm/ovl/effect_282/nonmatchings/effect_282_3168", func_801A3168);
 

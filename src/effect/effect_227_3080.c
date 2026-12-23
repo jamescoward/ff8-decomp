@@ -3,6 +3,7 @@
  * @brief Ultimecia First Death
  */
 #include "common.h"
+#include "effect/effect_227_3080.h"
 
 INCLUDE_ASM("asm/ovl/effect_227/nonmatchings/effect_227_3080", func_801A3080);
 

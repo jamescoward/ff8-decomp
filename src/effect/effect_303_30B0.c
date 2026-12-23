@@ -1,4 +1,5 @@
 #include "common.h"
+#include "effect/effect_303_30B0.h"
 
 typedef struct {
     /** 0x0 */ u8 unk0;

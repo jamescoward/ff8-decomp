@@ -3,6 +3,7 @@
  * @brief Full Cure
  */
 #include "common.h"
+#include "effect/effect_280_3298.h"
 
 INCLUDE_ASM("asm/ovl/effect_280/nonmatchings/effect_280_3298", func_801A3298);
 

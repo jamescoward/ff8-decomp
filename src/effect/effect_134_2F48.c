@@ -3,6 +3,7 @@
  * @brief Beam Laser
  */
 #include "common.h"
+#include "effect/effect_134_2F48.h"
 
 INCLUDE_ASM("asm/ovl/effect_134/nonmatchings/effect_134_2F48", func_801A2F48);
 
