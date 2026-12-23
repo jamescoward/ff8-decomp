@@ -14,21 +14,65 @@ typedef struct {
 #define FUNC_801A32DC_ARG0_UNKC_FLAG_1 0x1
 
 typedef struct {
+    /** 0x00 */ func_800B2A84_Node node;
+    /** 0x0C */ s16 unkC;
+    /** 0x0E */ s16 unkE;
+    /** 0x10 */ SVECTOR unk10;
+    /** 0x18 */ u8 unk18[8];
+    /** 0x20 */ s16 unk20;
+} func_801A296C_arg0;
+
+typedef struct {
     /** 0x00 */ s16 unk0;
     /** 0x02 */ s16 unk2;
     /** 0x04 */ SVECTOR unk4;
 } D_801CDB80_entry;
 
+extern u8 D_801A3358[];
+extern u8 D_801A3B94[];
 extern BattleSpriteAnim D_801BC0D8;
+extern EffectAnimSet *D_801BCA20;
+extern s32 D_801BCA24;
+extern s32 D_801BCA28;
+extern func_801A32DC_arg0 D_801BCA30;
+extern func_800B2A84_List D_801BCA40;
+extern func_801A296C_arg0 D_801BCA50[100];
 extern func_800B2A84_List D_801BD860;
 extern u8 D_801BD870[2][0x8000];
 extern void *D_801CD870;
 extern D_801CDB80_entry D_801CDB80[40];
 
+s32 func_801A296C(func_801A296C_arg0 *arg0);
+
+static void *func_801A0000(EffectAnimSet *arg0);
 static void func_801A31AC(void);
 static s32 func_801A32DC(func_801A32DC_arg0 *arg0);
 
-INCLUDE_ASM("asm/ovl/effect_145/nonmatchings/effect_145", func_801A0000);
+static void *func_801A0000(EffectAnimSet *arg0) {
+    func_801A32DC_arg0 *task;
+    func_801A296C_arg0 *child;
+    s32 i;
+
+    D_801BCA20 = arg0;
+    D_801BCA24 = arg0->anims->parts->half[0].unk0;
+    D_801BCA28 = arg0->slot;
+    func_800B2A00(&D_801BCA40, &D_801BCA30, sizeof(D_801BCA30), 1);
+    task = func_800B2A84(&D_801BCA40, func_801A32DC);
+    task->unkC = 0;
+    func_800B2A00(&D_801BD860, D_801BCA50, sizeof(D_801BCA50[0]), 100);
+    child = func_800B2A84(&D_801BD860, func_801A296C);
+    child->unkC = 0;
+    child->unkE = 0;
+    child->unk20 = D_801BCA20->anims->parts->half[0].unk0;
+    for (i = 0; i < 40; i++) {
+        D_801CDB80[i].unk0 = -1;
+    }
+    if (!(D_801BCA20->flags & EFFECT_ANIMSET_FLAG_LOADED)) {
+        func_800C3BE0(D_801A3358);
+        func_800BB084(D_801A3B94);
+    }
+    return &D_801BCA40;
+}
 
 INCLUDE_ASM("asm/ovl/effect_145/nonmatchings/effect_145", func_801A0138);
 
