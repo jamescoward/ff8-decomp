@@ -15,6 +15,43 @@ typedef struct {
 } EffectPoseModel;
 
 /**
+ * Pose channel flags
+ *
+ * EffectPosePart::flags carries one trio per channel: the channel is
+ * keyed, it also carries a velocity, it also carries an acceleration. The
+ * trios are the translation, the rotation, the scale and the colour, in the
+ * order effectPoseWalk walks them; the top two bits are single channels
+ * of their own, the depth ramp and the vertex-animation cursor.
+ */
+#define EFFECT_POSE_KEY0 0x1
+#define EFFECT_POSE_VEL0 0x2
+#define EFFECT_POSE_ACC0 0x4
+#define EFFECT_POSE_KEY1 0x8
+#define EFFECT_POSE_VEL1 0x10
+#define EFFECT_POSE_ACC1 0x20
+#define EFFECT_POSE_SCALE_KEY 0x40
+#define EFFECT_POSE_SCALE_VEL 0x80
+#define EFFECT_POSE_SCALE_ACC 0x100
+#define EFFECT_POSE_KEY3 0x200
+#define EFFECT_POSE_VEL3 0x400
+#define EFFECT_POSE_ACC3 0x800
+#define EFFECT_POSE_DEPTH 0x1000
+#define EFFECT_POSE_ANIM 0x2000
+
+// One animated part of a posed model; its flags size its pose slot.
+typedef struct {
+    /* 0x00 */ s32 unk000;
+    /* 0x04 */ s32 flags;
+} EffectPosePart;
+
+// The part list a posed model carries, each part at a byte offset.
+typedef struct {
+    /* 0x00 */ s32 count;
+    /* 0x04 */ s32 unk004;
+    /* 0x08 */ s32 offsets[1];
+} EffectPoseParts;
+
+/**
  * @brief One posed part, rebuilt from the pose script for every draw.
  *
  * @ref effectPoseWalk zeroes this, walks the script into it and hands it to the

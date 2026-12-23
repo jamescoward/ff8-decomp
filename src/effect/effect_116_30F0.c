@@ -9,6 +9,7 @@
 #include "battle/bc_object11.h"
 #include "effect/gte_func_801A459C.h"
 #include "effect/lib/fill.h"
+#include "effect/lib/pose.h"
 #include "effect/lib/rot.h"
 #include "effect/lib/func_801A0370.h"
 #include "effect/effect_116.h"
@@ -124,6 +125,8 @@ extern s32 D_801B182C;
 
 extern D_801B3648_Struct D_801B87F4;
 
+static void func_80193E08(EffectPoseModel *arg0, s32 *arg1, s32 arg2);
+
 static void func_80193F88(s32 arg0, func_80193F88_arg1 *arg1, s16 *arg2);
 
 static void func_80193FF0(s32 arg0, func_80193FF0_arg1 *arg1, s32 *arg2);
@@ -222,7 +225,66 @@ INCLUDE_ASM("asm/ovl/effect_116/nonmatchings/effect_116_30F0", func_801933A8);
 
 INCLUDE_ASM("asm/ovl/effect_116/nonmatchings/effect_116_30F0", func_8019389C);
 
-INCLUDE_ASM("asm/ovl/effect_116/nonmatchings/effect_116_30F0", func_80193E08);
+static void func_80193E08(EffectPoseModel *arg0, s32 *arg1, s32 arg2) {
+    EffectPoseParts *parts;
+    EffectPosePart *part;
+    s32 *offset;
+    s32 *slot;
+    s32 count;
+    s32 flags;
+    s32 i;
+
+    effectFillWords(arg1, 0, arg2 >> 2);
+    arg1[0] = (s32)arg0; // the pose state is an s32 array, so the pointer is kept as a number
+    slot = arg1 + 2;
+    parts = (EffectPoseParts *)((u8 *)arg0 + arg0->partsOffset);
+    count = parts->count;
+    offset = parts->offsets;
+    for (i = 0; i < count; i++) {
+        part = (EffectPosePart *)((u8 *)parts + *offset++);
+        flags = part->flags;
+        if (flags & EFFECT_POSE_ACC0) {
+            slot += 9;
+        } else if (flags & EFFECT_POSE_VEL0) {
+            slot += 6;
+        } else if (flags & EFFECT_POSE_KEY0) {
+            slot += 3;
+        }
+        if (flags & EFFECT_POSE_ACC1) {
+            slot += 9;
+        } else if (flags & EFFECT_POSE_VEL1) {
+            slot += 6;
+        } else if (flags & EFFECT_POSE_KEY1) {
+            slot += 3;
+        }
+        if (flags & (EFFECT_POSE_SCALE_KEY | EFFECT_POSE_SCALE_VEL |
+                     EFFECT_POSE_SCALE_ACC)) {
+            slot[2] = ONE << 16;
+            slot[1] = ONE << 16;
+            slot[0] = ONE << 16;
+        }
+        if (flags & EFFECT_POSE_SCALE_ACC) {
+            slot += 9;
+        } else if (flags & EFFECT_POSE_SCALE_VEL) {
+            slot += 6;
+        } else if (flags & EFFECT_POSE_SCALE_KEY) {
+            slot += 3;
+        }
+        if (flags & EFFECT_POSE_ACC3) {
+            slot += 6;
+        } else if (flags & EFFECT_POSE_VEL3) {
+            slot += 4;
+        } else if (flags & EFFECT_POSE_KEY3) {
+            slot += 2;
+        }
+        if (flags & EFFECT_POSE_DEPTH) {
+            slot += 3;
+        }
+        if (flags & EFFECT_POSE_ANIM) {
+            slot += 4;
+        }
+    }
+}
 
 static void func_80193F88(s32 arg0, func_80193F88_arg1 *arg1, s16 *arg2) {
     s32 recordId = arg1->unk0;
