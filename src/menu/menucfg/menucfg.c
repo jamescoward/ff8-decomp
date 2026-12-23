@@ -97,10 +97,10 @@ static void *func_801E6538(CfgContext *arg0, void *arg1, u8 *arg2, s32 arg3, s32
 static void *func_801E67A8(CfgContext *a0, void *a1, u8 *a2, s32 a3, s32 arg4);
 static void *func_801E6804(CfgContext *arg0, void *arg1, u8 *arg2, s32 arg3, s32 arg4);
 static void *func_801E68E4(CfgContext *arg0, void *arg1, u8 *arg2, s32 arg3, s32 arg4);
+static void *func_801E698C(CfgContext *arg0, void *arg1, void *arg2, s32 arg3, s32 arg4);
 static void *func_801E6D34(CfgContext *arg0, void *arg1, u8 *arg2);
 
 void func_801E59F8(CfgContext *arg0);
-void *func_801E698C(CfgContext *arg0, void *arg1, u8 *arg2, s32 arg3, s32 arg4);
 
 /** @brief Config menu entry point — delegates to func_801F798C. */
 void func_801E5800(s32 a0) {
@@ -682,93 +682,115 @@ static void *func_801E68E4(CfgContext *arg0, void *arg1, u8 *arg2, s32 arg3, s32
     return func_801E6804(arg0, arg1, arg2, arg3, y);
 }
 
-#ifdef NON_MATCHING
-void *func_801E698C(CfgContext *arg0, void *arg1, u8 *arg2, s32 arg3, s32 arg4) {
+static void *func_801E698C(CfgContext *arg0, void *arg1, void *arg2, s32 arg3, s32 arg4) {
     func_801E6E58_entry *entry;
-    MenuDisplayConfig *cfg;
-    u8 *config;
+    MenuDisplayConfig *cfg = &g_menuDisplayCfg;
+    GameState *state = &g_gameState;
+    u8 *bytes; // the config block, then each string: the match needs one variable for both
     s32 clut;
     s32 pairClut;
+    s32 x;
     s32 y;
     s32 iconY;
     s32 target;
     s32 value;
+    s32 limit;
 
+    entry = D_801E6FD4;
     y = arg4 + 5;
-    iconY = arg4 + 8;
-    for (entry = D_801E6FD4; entry->unk00 != D_801E6FD4_END; entry++) {
+    // The match needs a label inside this block: with a normal loop the compiler splits entry into two pointers.
+    do {
+        iconY = arg4 + 8;
+    top:
+        if (entry->unk00 == D_801E6FD4_END) {
+            break;
+        }
         clut = 7;
         switch (entry->unk06) {
-        case 0:
-        case 1:
         case 2:
-            if (entry->unk06 == 2 && arg0->flag_2D == 0) {
+            if (arg0->flag_2D == 0) {
                 pairClut = 0;
                 clut = 0;
-            } else {
-                pairClut = 7;
-                if (g_gameState.config.flags & entry->unk08) {
-                    pairClut = 1;
-                }
+                goto drawPair;
             }
-            // func_801F0FEC returns the display list pointer as u32, and giving it its pointer type breaks menumain's match
-            arg2 = (void *)func_801F0FEC(arg1, arg2, arg3 + 181, y, func_801E59A0(entry->unk02), pairClut);
+            // fallthrough
+        case 0:
+        case 1:
+            pairClut = 7;
+            if (state->config.flags & entry->unk08) {
+                pairClut = 1;
+            }
+        drawPair:
+            // Here and below, the match needs x set before the func_801E59A0 call.
+            x = arg3 + 181;
+            bytes = func_801E59A0(entry->unk02);
+            arg2 = func_801F0FEC(arg1, arg2, x, y, bytes, pairClut);
+            x = arg3 + 259;
             if (pairClut != 0) {
                 pairClut = (pairClut == 1) ? 7 : 1;
             }
-            arg2 = (void *)func_801F0FEC(arg1, arg2, arg3 + 259, y, func_801E59A0(entry->unk04), pairClut);
+            bytes = func_801E59A0(entry->unk04);
+            arg2 = func_801F0FEC(arg1, arg2, x, y, bytes, pairClut);
             break;
         case 4:
             if (arg0->flag_2E == 0) {
                 clut = 0;
             }
+            // fallthrough
         case 3:
         case 5:
             // The table's unk8 is a byte offset into the config block.
-            config = (u8 *)&g_gameState.config;
-            value = (u16)entry->unk0A;
+            bytes = (u8 *)&g_gameState.config;
+            value = entry->unk0A;
             /** The config byte holds a level from 0 to 4. The slider position
                 runs from ONE at level 0 down to 0 at level 4, a quarter of ONE
                 per level, and each call moves it 170 closer. */
-            target = (4 - config[entry->unk08]) * (ONE / 4);
+            target = (4 - bytes[entry->unk08]) * (ONE / 4);
+            x = arg3 + 185;
             if (value < target) {
                 value += 170;
-                value = (value < 0) ? 0 : (value > target) ? target : value;
+                limit = target; // without the copy the compiler tests this the other way round
+                value = (value < 0) ? 0 : (limit < value) ? target : value;
             }
             if (value > target) {
                 value -= 170;
                 value = (value < target) ? target : (value > ONE) ? ONE : value;
             }
             entry->unk0A = value;
-            arg2 = func_801E625C(arg1, arg2, arg3 + 185, y, value, clut);
+            arg2 = func_801E625C(arg1, arg2, x, y, value, clut);
+            x = arg3 + 161;
             if (entry->unk06 != 5) {
-                arg2 = drawIconClut(arg1, arg2, 320, arg3 + 161, iconY, g_menuTint[MENU_TINT_NORMAL], (clut << 6) + 2);
+                arg2 = drawIconClut(arg1, arg2, 320, x, iconY, g_menuTint[MENU_TINT_NORMAL], (clut << 6) + 2);
             } else {
-                arg2 = func_8002C56C(arg1, arg2, arg3 + 161, iconY, func_801E59A0(72), clut);
+                bytes = func_801E59A0(72);
+                arg2 = func_8002C56C(arg1, arg2, x, iconY, bytes, clut);
             }
+            x = arg3 + 299;
             if (entry->unk06 != 5) {
-                arg2 = drawIconClut(arg1, arg2, 321, arg3 + 299, iconY, g_menuTint[MENU_TINT_NORMAL], (clut << 6) + 2);
+                arg2 = drawIconClut(arg1, arg2, 321, x, iconY, g_menuTint[MENU_TINT_NORMAL], (clut << 6) + 2);
             } else {
-                arg2 = func_8002C56C(arg1, arg2, arg3 + 299, iconY, func_801E59A0(73), clut);
+                bytes = func_801E59A0(73);
+                arg2 = func_8002C56C(arg1, arg2, x, iconY, bytes, clut);
             }
             break;
         }
+        x = arg3 + 24;
         iconY += 16;
-        arg2 = (void *)func_801F0FEC(arg1, arg2, arg3 + 24, y, func_801E59A0(entry->unk00), clut);
+        bytes = func_801E59A0(entry->unk00);
+        arg2 = func_801F0FEC(arg1, arg2, x, y, bytes, clut);
+        entry++;
         y += 16;
-    }
-    cfg = &g_menuDisplayCfg;
-    cfg->iconType = 0;
+        goto top;
+    } while (0);
+    // The match needs the rect stored in this order.
+    cfg->iconType = ICON_NONE;
     cfg->iconSubType = 0;
     cfg->windowBackgroundRect.x = arg3;
+    cfg->windowBackgroundRect.y = arg4;
     cfg->windowBackgroundRect.w = 336;
     cfg->windowBackgroundRect.h = 183;
-    cfg->windowBackgroundRect.y = arg4;
     return DrawMenuWindow(arg1, arg2, ONE, g_menuTint[MENU_TINT_NORMAL]);
 }
-#else
-INCLUDE_ASM("asm/ovl/menucfg/nonmatchings/menucfg", func_801E698C);
-#endif
 
 static void *func_801E6D34(CfgContext *arg0, void *arg1, u8 *arg2) {
     void *packet;

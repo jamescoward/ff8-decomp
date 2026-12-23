@@ -3,7 +3,7 @@
 """Run the 3DS program on a console from a PC, and get back its log, frames and sound
 (docs/port-plan.md task D5).
 
-    hwrun.py [--build] [--update] [--scenario FIXTURE] [--frames N] [--frame VBLANK[:NAME]]...
+    hwrun.py [--build] [--update] [--scenario FIXTURE | --replay FILE] [--frames N] [--frame VBLANK[:NAME]]...
              [--pad VBLANK:BUTTONS]... [--wav FILE] [--continue-missing] [--port 5008]
              [--seconds N] [--out DIR] [--program build/port/3ds/ff8.3dsx]
     hwrun.py --quit [--port 5008]
@@ -104,7 +104,9 @@ def run(args, server):
         console, values = wait_until_ready(server, args.out)
     if args.scenario:
         console.put("agent/scenario.txt", open(args.scenario, "rb").read())
-    console.put("agent/run.txt", azahar.run_script(args, "agent/out/").encode())
+    if args.replay:
+        console.put("agent/frame.gpu", open(args.replay, "rb").read())
+    console.put("agent/run.txt", azahar.run_script(args, "agent/out/", "agent/frame.gpu").encode())
     console.command(b"RUN")
 
     console = Console(server)

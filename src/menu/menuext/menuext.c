@@ -21,6 +21,7 @@
 #include "psxsdk/libetc.h"
 #include "psxsdk/libgte.h"
 #include "ui/dialog.h"
+#include "ui/font.h"
 #include "ui/text.h"
 
 typedef struct {
@@ -75,11 +76,7 @@ extern u8 D_801E8D00[];
 extern u8 D_801E8D80[];
 extern func_801E59A0_arg1 D_801E8E00[];
 extern u8 D_801E9600[];
-u8 *func_801E5C08(ExtMenuCtx *, s32, s32, s32);
-void *func_801E7858(void *, void *, s32, s32, s32);
-void *func_801E7B00(void *, void *, s32, s32, s32);
 void *func_801E7D88(void *, void *, s32, s32, s32);
-void *func_801E8058(void *, void *, s32, s32, s32);
 
 static s32 func_801E5880(s32 arg0);
 static u8 *func_801E595C(u8 *arg0);
@@ -89,6 +86,7 @@ static u8 *func_801E5A88(void);
 static void func_801E5A94(s32 arg0, func_801E59A0_arg1 *arg1, u8 *arg2);
 static u8 *func_801E5AF8(s32 arg0, func_801E59A0_arg1 *arg1);
 static s32 func_801E5B88(s32 arg0, func_801E59A0_arg1 *arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5);
+static u8 *func_801E5C08(ExtMenuCtx *arg0, s32 arg1, s32 arg2, s32 arg3);
 static void func_801E5CF8(s32 arg0, s32 arg1);
 static void func_801E5E20(ExtMenuCtx *arg0);
 static void func_801E5E88(ExtMenuCtx *arg0);
@@ -101,6 +99,9 @@ static s32 func_801E6458(ExtMenuCtx *arg0, s32 arg1, s32 arg2);
 static s32 func_801E64B4(ExtMenuCtx *arg0);
 static void func_801E6748(ExtMenuCtx *arg0);
 static void *func_801E76D4(void *arg0, void *arg1, s32 arg2, s32 arg3, s32 arg4);
+static void *func_801E7858(void *arg0, void *arg1, s32 arg2, s32 arg3, s32 arg4);
+static void *func_801E7B00(void *arg0, void *arg1, s32 arg2, s32 arg3, s32 arg4);
+static void *func_801E8058(void *arg0, void *arg1, s32 arg2, s32 arg3, s32 arg4);
 static void *func_801E82B4(ExtMenuCtx *arg0, u32 *arg1, void *arg2, s32 arg3, s32 arg4);
 static void *func_801E8598(ExtMenuCtx *arg0, void *arg1, void *arg2);
 
@@ -273,7 +274,35 @@ static s32 func_801E5B88(s32 arg0, func_801E59A0_arg1 *arg1, s32 arg2, s32 arg3,
     return result;
 }
 
-INCLUDE_ASM("asm/ovl/menuext/nonmatchings/menuext", func_801E5C08);
+static u8 *func_801E5C08(ExtMenuCtx *arg0, s32 arg1, s32 arg2, s32 arg3) {
+    u8 *slots;
+    func_801E59A0_arg1 *entries;
+    s32 id;
+    s32 count;
+    s32 result;
+
+    switch (arg1) {
+    case 0:
+    case 1:
+    case 3:
+    case 4:
+        slots = &arg0->unk30->id;
+        break;
+    case 2:
+        slots = &g_gameState.chars[arg2].magic[0].magicId;
+        break;
+    }
+    // Items and magic are both stored as pairs of bytes: an id, then a count.
+    arg3 *= 2;
+    id = slots[arg3];
+    count = slots[arg3 + 1];
+    if (id == 0 || (result = func_801E5B88(arg1, arg0->unk24, arg0->unk46, id, count, arg0->unk47)) == 0) {
+        return NULL;
+    }
+    result = abs(result);
+    entries = arg0->unk24;
+    return func_801E5AF8(arg1, &entries[result - 1]);
+}
 
 static void func_801E5CF8(s32 arg0, s32 arg1) {
     s32 row = arg1 % 11;
@@ -1345,14 +1374,16 @@ static void *func_801E76D4(void *arg0, void *arg1, s32 arg2, s32 arg3, s32 arg4)
     return drawNumberMenuTint(arg0, arg1, pos, quantity, dir);
 }
 
-#ifdef NON_MATCHING
-void *func_801E7858(void *arg0, void *arg1, s32 arg2, s32 arg3, s32 arg4) {
+static void *func_801E7858(void *arg0, void *arg1, s32 arg2, s32 arg3, s32 arg4) {
     MenuDisplayConfig *cfg = &g_menuDisplayCfg;
     ExtMenuCtx *ctx = (ExtMenuCtx *)cfg->dataPtr; // dataPtr is s32 and stores a pointer here.
     u8 *entry = &ctx->unk30[arg2 * 11 + arg3].id;
     s32 id = entry[0];
     s32 quantity = entry[1];
     s32 dir;
+    s32 offsetX;
+    s32 offsetY;
+    s32 pos;
     s32 x;
     s32 y;
 
@@ -1360,15 +1391,18 @@ void *func_801E7858(void *arg0, void *arg1, s32 arg2, s32 arg3, s32 arg4) {
         return arg1;
     }
     dir = func_801E76A8(func_801E5B88(ctx->unk45, ctx->unk24, ctx->unk46, id, quantity, ctx->unk47));
-    x = cfg->windowBackgroundRect.x + arg4 + 13;
-    y = cfg->windowBackgroundRect.y + arg3 * 13 + 9;
-    arg1 = drawIcon(arg0, arg1, 0xD7, x, y, g_menuTint[MENU_TINT_NORMAL]);
+    // The offsets go through their own variables because adding them inline puts the additions in a different order than the original.
+    offsetX = arg4 + 13;
+    x = cfg->windowBackgroundRect.x + offsetX;
+    offsetY = arg3 * 13 + 9;
+    y = cfg->windowBackgroundRect.y + offsetY;
+    arg1 = drawIcon(arg0, arg1, ICON_CARD, x, y, g_menuTint[MENU_TINT_NORMAL]);
     arg1 = func_801F0FEC(arg0, arg1, x + 13, y, func_80023A54(id - 1), dir);
-    return drawNumberMenuTint(arg0, arg1, (y << 16) | ((x + 145) & 0xFFFF), quantity, dir);
+    // The packed position reuses the variable for its x half because the registers only match the original this way.
+    pos = x + 145;
+    pos = (y << 16) | (pos & 0xFFFF);
+    return drawNumberMenuTint(arg0, arg1, pos, quantity, dir);
 }
-#else
-INCLUDE_ASM("asm/ovl/menuext/nonmatchings/menuext", func_801E7858);
-#endif
 
 void *func_801E79C8(ExtMenuCtx *ctx, void *ot, void *prim, s32 x, s32 y) {
     MenuDisplayConfig *cfg = &g_menuDisplayCfg;
@@ -1402,7 +1436,35 @@ void *func_801E79C8(ExtMenuCtx *ctx, void *ot, void *prim, s32 x, s32 y) {
     return prim;
 }
 
-INCLUDE_ASM("asm/ovl/menuext/nonmatchings/menuext", func_801E7B00);
+static void *func_801E7B00(void *arg0, void *arg1, s32 arg2, s32 arg3, s32 arg4) {
+    MenuDisplayConfig *cfg = &g_menuDisplayCfg;
+    ExtMenuCtx *ctx = (ExtMenuCtx *)cfg->dataPtr; // dataPtr is s32 and stores a pointer here.
+    s32 charIdx = cfg->unk1E[0];
+    s32 index = arg2 * 4 + arg3;
+    s32 quantity = g_gameState.chars[charIdx].magic[index].quantity;
+    s32 rowX = cfg->windowBackgroundRect.x + arg4;
+    s32 rowY = cfg->windowBackgroundRect.y + arg3 * 13;
+    s32 dir;
+    s32 x;
+    s32 y;
+
+    // The index variable is reused for the magic id because the registers only match the original this way.
+    index = g_gameState.chars[charIdx].magic[index].magicId;
+    if (quantity != 0 && index != 0) {
+        if (func_801F1CE8(charIdx, index) != 0) {
+            x = rowX + 97;
+            y = rowY + 7;
+            arg1 = drawIcon(arg0, arg1, ICON_JUNCTION_MARK, x, y, g_menuTint[MENU_TINT_NORMAL]);
+        }
+        dir = func_801E76A8(func_801E5B88(ctx->unk45, ctx->unk24, ctx->unk46, index, quantity, ctx->unk47));
+        x = rowX + 12;
+        y = rowY + 7;
+        arg1 = func_801F0FEC(arg0, arg1, x, y, getMagicNamePtr(index), dir);
+        x = rowX + 142;
+        arg1 = drawNumberMenuTint(arg0, arg1, (y << 16) | (x & 0xFFFF), quantity, dir);
+    }
+    return arg1;
+}
 
 void *func_801E7C9C(void *arg0, u8 *arg1, s32 arg2, s32 arg3, s32 arg4) {
     MenuDisplayConfig *cfg;
@@ -1536,7 +1598,33 @@ void *func_801E7EB4(ExtMenuCtx *ctx, void *renderCtx, void *cursorY, s32 x, s32 
     return DrawMenuWindow(renderCtx, cursorY, ONE, g_menuTint[MENU_TINT_NORMAL]);
 }
 
-INCLUDE_ASM("asm/ovl/menuext/nonmatchings/menuext", func_801E8058);
+static void *func_801E8058(void *arg0, void *arg1, s32 arg2, s32 arg3, s32 arg4) {
+    u8 buf[16];
+    CharacterData *character;
+    s32 color;
+    s32 x;
+    s32 y;
+    s32 id;
+    s32 state;
+
+    x = arg2;
+    y = arg3;
+    character = &g_gameState.chars[arg4];
+    state = D_801E8C10[arg4];
+    id = character->characterId;
+    if (state == 0xFF || state == 100) {
+        color = DIALOG_COLOR_GRAY;
+    } else {
+        color = DIALOG_COLOR_WHITE;
+    }
+    arg1 = func_801F0FEC(arg0, arg1, x, y, getCharName(id), color);
+    x = arg2 + 104;
+    arg1 = drawIconClut(arg0, arg1, ICON_HP_YELLOW, x, y + 2, g_menuTint[MENU_TINT_NORMAL], color * 64 + 2);
+    intToDecStringShort(character->currentHp, buf, getMenuString(11)[1]);
+    replaceLeadingZeros(buf, 4, getMenuString(11)[1], getMenuString(11)[0]);
+    x = arg2 + 116;
+    return func_8002C56C(arg0, arg1, x, y + 2, buf, color);
+}
 
 void *func_801E81C8(void *arg0, void *arg1, s32 arg2, s32 arg3, s32 arg4, u16 arg5) {
     MenuDisplayConfig *cfg = &g_menuDisplayCfg;

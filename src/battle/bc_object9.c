@@ -11,6 +11,7 @@
 #include "battle/bc_object10.h"
 #include "battle/bc_object11.h"
 #include "battle/bc_object12.h"
+#include "battle/bc_object12b.h"
 #include "battle/bc_object13.h"
 #include "battle/bc_object14.h"
 #include "battle/bc_object15.h"
@@ -26,9 +27,6 @@
 
 extern u8 D_800EE490[];
 extern u8 D_800EF1F0[][0x20];
-
-// func_800C26B0 is declared here because bc_object12.h is shared with every effect overlay.
-void func_800C26B0(BattleEffectSlot *arg0);
 
 #define FUNC_800B2A38_FLAG_1 0x1
 #define FUNC_800B2B68_FLAG_2 0x2

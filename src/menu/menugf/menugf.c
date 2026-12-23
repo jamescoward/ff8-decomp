@@ -20,22 +20,20 @@
 #include "ability_list.h"
 #include "ui/text.h"
 #include "ui/display.h"
-
-typedef struct {
-    u8 pad00[0x2C];
-    /** 0x2C */ s16 unk2C;
-} func_801E5800_arg0;
+#include "snd_sfx.h"
+#include "overlay.h"
+#include "psxsdk/libetc.h"
 
 s32 func_801E6A8C(s32, s32, s32, s32, s32);
-void *func_801E6E3C(func_801E6BB8_arg0 *, void *, void *, s32, s32, s32);
 void *func_801E70A8(void *, void *, s32, s32, s32);
 void *func_801E7480(func_801E6BB8_arg0 *, void *, void *, s32, s32, s32);
 static void *func_801E6BB8(func_801E6BB8_arg0 *a0, void *a1, void *a2, s32 a3, s32 arg4);
-static void func_801E5800(func_801E5800_arg0 *arg0, s32 arg1);
+static void func_801E5800(func_801E6BB8_arg0 *arg0, s32 arg1);
 static void func_801E592C(s32 a0);
 static void func_801E59E0(s32 arg0, s32 arg1, AbilityListEntry *arg2);
 static void *func_801E6884(void *, void *, s32, s32, s32, s32);
 static void *func_801E69B0(void *arg0, void *arg1, s32 arg2, s32 arg3, u16 arg4);
+static void *func_801E6E3C(func_801E6BB8_arg0 *, void *, void *, s32, s32, s32);
 static void *func_801E733C(func_801E6BB8_arg0 *arg0, void *arg1, void *arg2, s32 arg3, s32 arg4);
 
 #define GF_ICONS_PER_ROW 8
@@ -52,7 +50,7 @@ static void *func_801E733C(func_801E6BB8_arg0 *arg0, void *arg1, void *arg2, s32
 #define GF_LIST_ORIGIN_X 159
 #define GF_LIST_ORIGIN_Y 66
 
-static void func_801E5800(func_801E5800_arg0 *arg0, s32 arg1) {
+static void func_801E5800(func_801E6BB8_arg0 *arg0, s32 arg1) {
     s32 lookup;
     s32 tableIdx;
     s32 xOffset;
@@ -77,10 +75,9 @@ static void func_801E5800(func_801E5800_arg0 *arg0, s32 arg1) {
  * by @p a1 to get a base value, adds 0x32, and renders via
  * func_801F0A34 at position (a0, 0) with width 0xD.
  *
- * @param a0 Render context pointer.
  * @param a1 Index into the stat table (0-7).
  */
-void func_801E58C8(u8 *a0, s32 a1) {
+void func_801E58C8(s32 a0, s32 a1) {
     s16 buf[32];
     func_801F5984(D_801E7DD0, buf, 8);
     func_801F0A34(a0, 0, buf[a1] + 0x32, 0xD);
@@ -146,7 +143,449 @@ static void func_801E59E0(s32 arg0, s32 arg1, AbilityListEntry *arg2) {
     }
 }
 
-INCLUDE_ASM("asm/ovl/menugf/nonmatchings/menugf", func_801E5A60);
+s32 func_801E5A60(func_801E6BB8_arg0 *arg0) {
+    u16 inputRepeat;
+    u16 inputNew;
+    u16 *statePtr; // the match needs this pointer; writing arg0->unk10 directly changes the code
+    u16 state;
+    s32 i;
+
+    inputRepeat = g_menuDisplayCfg.inputRepeat;
+    inputNew = g_menuDisplayCfg.inputNew;
+    if (D_801E7E88 != 0 && func_801F1200() != 0 && arg0->unk10 != 30) {
+        arg0->unk34 = 0;
+        arg0->unk10 = 30;
+    }
+    statePtr = &arg0->unk10;
+    state = arg0->unk10;
+
+// The match needs a label here: with while (1) and continue, the compiler moves the input tests out of the loop.
+restart:
+    switch (state) {
+    case 0:
+        arg0->unk55 = 0;
+        arg0->unk30 = 0;
+        arg0->unk20 = NULL;
+        *statePtr = 1;
+        break;
+    case 1:
+        if (pollCdReadStatus() == 0) {
+            *statePtr = 2;
+        }
+        break;
+    case 2:
+        arg0->unk30 = 0;
+        arg0->unk2A += 256;
+        if (arg0->unk2A >= ONE) {
+            arg0->unk2A = ONE;
+            *statePtr = 3;
+        }
+        func_801E592C(arg0->unk35);
+        break;
+    case 3:
+        *statePtr = 4;
+        // fallthrough
+    case 4: {
+        s32 column = arg0->unk35 % GF_ICONS_PER_ROW;
+        s32 row = arg0->unk35 / GF_ICONS_PER_ROW;
+
+        if ((inputRepeat & PADLright) && column < GF_ICONS_PER_ROW - 1) {
+            sendSpuCommand(1);
+            column++;
+        }
+        if ((inputRepeat & PADLleft) && column > 0) {
+            sendSpuCommand(1);
+            column--;
+        }
+        if ((inputRepeat & PADLdown) && row <= 0) {
+            sendSpuCommand(1);
+            row++;
+        }
+        if ((inputRepeat & PADLup) && row > 0) {
+            sendSpuCommand(1);
+            row--;
+        }
+        arg0->unk35 = row * GF_ICONS_PER_ROW + column;
+        func_801E592C(arg0->unk35);
+        func_801E5988(arg0->unk35, arg0->unk3D);
+        if (g_gameState.gfs[arg0->unk35].exists & GF_EXISTS) {
+            arg0->unk20 = arg0->unk3D;
+        } else {
+            arg0->unk20 = NULL;
+        }
+        if (inputNew & PADRup) {
+            sendSpuCommand(3);
+            *statePtr = 29;
+            break;
+        }
+        if (inputRepeat & PADRdown) {
+            arg0->unk31 = arg0->unk35;
+            arg0->unk20 = NULL;
+            if (g_gameState.gfs[arg0->unk31].exists & GF_EXISTS) {
+                sendSpuCommand(2);
+                arg0->unk34 = 1;
+                *statePtr = 5;
+            } else {
+                sendSpuCommand(5);
+            }
+        }
+        break;
+    }
+    case 5:
+        *statePtr = 6;
+        // fallthrough
+    case 6:
+        arg0->unk2A -= 256;
+        if (arg0->unk2A <= 0) {
+            arg0->unk2A = 0;
+            arg0->unk30 = 1;
+            D_801E7E84 = func_800369CC(arg0->unk31, D_801E7DD4, 1);
+            func_801E59E0(arg0->unk31, D_801E7E84, D_801E7DD4);
+            arg0->unk3B[0] = GF_LIST_ROWS;
+            arg0->unk3B[1] = GF_LIST_ROWS;
+            arg0->unk38 = 0;
+            *statePtr = 7;
+        }
+        func_801E592C(arg0->unk35);
+        break;
+    case 7:
+        arg0->unk2A += 256;
+        if (arg0->unk2A >= ONE) {
+            arg0->unk2A = ONE;
+            *statePtr = 8;
+        }
+        break;
+    case 8:
+        *statePtr = 9;
+        // fallthrough
+    case 9:
+        *statePtr = 10;
+        // fallthrough
+    case 10:
+        *statePtr = 11;
+        // fallthrough
+    case 11:
+        arg0->unk20 = func_801F08D4(1, 8, 1, 1);
+        arg0->unk30 = 1;
+        if ((inputRepeat & (PADLleft | PADLright)) && arg0->unk55 != 0) {
+            sendSpuCommand(1);
+            arg0->unk38 = arg0->unk38 == 0;
+        }
+        func_801E58C8(1, arg0->unk38);
+        if (inputRepeat & PADRdown) {
+            sendSpuCommand(2);
+            *statePtr = 17;
+        }
+        if (inputNew & PADRup) {
+            sendSpuCommand(3);
+            arg0->unk35 = arg0->unk31;
+            *statePtr = 16;
+        }
+        if ((inputRepeat & PADL1) && arg0->unk33 >= 2) {
+            *statePtr = 12;
+        }
+        if ((inputRepeat & PADR1) && arg0->unk33 >= 2) {
+            *statePtr = 14;
+        }
+        break;
+    case 12:
+        sendSpuCommand(1);
+        func_801E58C8(1, arg0->unk38);
+        arg0->unk2E = -3968;
+        arg0->unk32 = arg0->unk31;
+        arg0->unk31 = func_80035B70(getGfAvailabilityMask(), arg0->unk31);
+        D_801E7E84 = func_800369CC(arg0->unk31, D_801E7DD4, 1);
+        func_801E59E0(arg0->unk31, D_801E7E84, D_801E7DD4);
+        arg0->unk3B[0] = GF_LIST_ROWS;
+        arg0->unk3B[1] = GF_LIST_ROWS;
+        *statePtr = 13;
+        break;
+    case 13:
+        func_801E58C8(1, arg0->unk38);
+        arg0->unk2E += 128;
+        if (arg0->unk2E >= 0) {
+            arg0->unk2E = 0;
+            *statePtr = 11;
+        }
+        if (inputNew & PADL1) {
+            *statePtr = 12;
+        }
+        if (inputNew & PADR1) {
+            *statePtr = 14;
+        }
+        break;
+    case 14:
+        sendSpuCommand(1);
+        func_801E58C8(1, arg0->unk38);
+        arg0->unk2E = 3968;
+        arg0->unk32 = arg0->unk31;
+        arg0->unk31 = func_80035B28(getGfAvailabilityMask(), arg0->unk31);
+        D_801E7E84 = func_800369CC(arg0->unk31, D_801E7DD4, 1);
+        func_801E59E0(arg0->unk31, D_801E7E84, D_801E7DD4);
+        arg0->unk3B[0] = GF_LIST_ROWS;
+        arg0->unk3B[1] = GF_LIST_ROWS;
+        *statePtr = 15;
+        break;
+    case 15:
+        func_801E58C8(1, arg0->unk38);
+        arg0->unk2E -= 128;
+        if (arg0->unk2E <= 0) {
+            arg0->unk2E = 0;
+            *statePtr = 11;
+        }
+        if (inputNew & PADL1) {
+            *statePtr = 12;
+        }
+        if (inputNew & PADR1) {
+            *statePtr = 14;
+        }
+        break;
+    case 16:
+        arg0->unk2A -= 256;
+        if (arg0->unk2A <= 0) {
+            arg0->unk2A = 0;
+            arg0->unk20 = NULL;
+            *statePtr = 1;
+        }
+        break;
+    case 17: {
+        s32 learning;
+        s32 found;
+
+        func_801E58C8(0, arg0->unk38);
+        arg0->unk30 = 2;
+        learning = g_gameState.gfs[arg0->unk31].learning;
+        if (learning == 0xFF) {
+            arg0->unk39[0] = 0;
+            arg0->unk39[1] = 0;
+        } else {
+            for (found = 0; found < D_801E7E84; found++) {
+                if (D_801E7DD4[found].slotIndex == learning) {
+                    break;
+                }
+            }
+            if (found == D_801E7E84) {
+                arg0->unk39[0] = 0;
+                arg0->unk39[1] = 0;
+            } else {
+                arg0->unk39[0] = found;
+            }
+        }
+        arg0->unk37 = arg0->unk36 = arg0->unk39[0] / GF_LIST_ROWS;
+        arg0->unk39[1] = arg0->unk39[0] = arg0->unk39[0] % GF_LIST_ROWS;
+        for (i = 0; i < 2; i++) {
+            if (arg0->unk39[i] >= arg0->unk3B[i]) {
+                arg0->unk39[i] = arg0->unk3B[i] - 1;
+            }
+        }
+        arg0->unk2C = 0;
+        *statePtr = 18;
+        break;
+    }
+    case 18: {
+        s32 page = arg0->unk36;
+
+        func_801E58C8(0, arg0->unk38);
+        arg0->unk2C += 256;
+        if (arg0->unk2C >= ONE) {
+            arg0->unk2C = ONE;
+            *statePtr = 19;
+        }
+        func_801E5800(arg0, arg0->unk39[page]);
+        break;
+    }
+    case 19:
+        *statePtr = 20;
+        // fallthrough
+    case 20: {
+        s32 page = arg0->unk36;
+        s32 index;
+
+        func_801E58C8(0, arg0->unk38);
+        func_801E5800(arg0, arg0->unk39[page]);
+        if (inputNew & PADRup) {
+            sendSpuCommand(3);
+            *statePtr = 21;
+            break;
+        }
+        if (inputNew & PADRdown) {
+            s32 index = arg0->unk39[page] + arg0->unk36 * GF_LIST_ROWS;
+            if (index < D_801E7E84) {
+                sendSpuCommand(2);
+                g_gameState.gfs[arg0->unk31].learning = D_801E7DD4[index].slotIndex;
+                arg0->unk56 = 1;
+            } else {
+                sendSpuCommand(5);
+            }
+        }
+        if (inputRepeat & PADLdown) {
+            sendSpuCommand(1);
+            arg0->unk39[page]++;
+            if (arg0->unk39[page] >= arg0->unk3B[page]) {
+                arg0->unk39[page] = 0;
+            }
+        }
+        if (inputRepeat & PADLup) {
+            sendSpuCommand(1);
+            arg0->unk39[page]--;
+            if (arg0->unk39[page] < 0) {
+                arg0->unk39[page] = arg0->unk3B[page] - 1;
+            }
+        }
+        index = arg0->unk39[page] + page * GF_LIST_ROWS;
+        if (index < D_801E7E84) {
+            arg0->unk20 = getAbilityDesc(D_801E7DD4[index].slotIndex);
+        } else {
+            arg0->unk20 = NULL;
+        }
+        if (D_801E7E84 > GF_LIST_ROWS) {
+            if ((inputRepeat & PADLright) && arg0->unk36 == 0) {
+                page = page == 0;
+                arg0->unk37 = arg0->unk36;
+                arg0->unk36 = page;
+                arg0->unk28 = 3687;
+                arg0->unk39[page] = arg0->unk39[arg0->unk37];
+                if (arg0->unk39[page] >= arg0->unk3B[page]) {
+                    arg0->unk39[page] = arg0->unk3B[page] - 1;
+                }
+                state = 25;
+                goto restart;
+            }
+            if ((inputRepeat & PADLleft) && arg0->unk36 != 0) {
+                page = page == 0;
+                arg0->unk37 = arg0->unk36;
+                arg0->unk36 = page;
+                arg0->unk28 = -3687;
+                arg0->unk39[page] = arg0->unk39[arg0->unk37];
+                if (arg0->unk39[page] >= arg0->unk3B[page]) {
+                    arg0->unk39[page] = arg0->unk3B[page] - 1;
+                }
+                state = 27;
+                goto restart;
+            }
+        }
+        break;
+    }
+    case 21:
+        if (arg0->unk56 != 0) {
+            for (i = 0; i < D_801E7E84; i++) {
+                if (g_gameState.gfs[arg0->unk31].learning == D_801E7DD4[i].slotIndex && D_801E7DD4[i].type == 2) {
+                    state = 23;
+                    goto restart;
+                }
+            }
+        }
+        *statePtr = 22;
+        // fallthrough
+    case 22: {
+        s32 page = arg0->unk36;
+
+        arg0->unk56 = 0;
+        func_801E58C8(0, arg0->unk38);
+        arg0->unk2C -= 256;
+        if (arg0->unk2C <= 0) {
+            *statePtr = 9;
+        }
+        func_801E5800(arg0, arg0->unk39[page]);
+        break;
+    }
+    case 23:
+        func_801F728C(func_801F08D4(1, 8, 4, 0), 104);
+        arg0->unk57 = 1;
+        *statePtr = 24;
+        // fallthrough
+    case 24:
+        arg0->unk57 = func_801F6768(inputRepeat, 2, arg0->unk57);
+        func_801F6F88(arg0->unk57);
+        if (inputNew & PADRdown) {
+            sendSpuCommand(2);
+            if (arg0->unk57 != 0) {
+                arg0->unk57 = 0xFF;
+                *statePtr = 20;
+            } else {
+                arg0->unk57 = 0xFF;
+                *statePtr = 22;
+            }
+        }
+        if (inputNew & PADRup) {
+            sendSpuCommand(3);
+            arg0->unk57 = 0xFF;
+            *statePtr = 20;
+        }
+        break;
+    case 25: {
+        s32 index;
+
+        arg0->unk24 = arg0->unk20;
+        sendSpuCommand(1);
+        index = arg0->unk39[arg0->unk36] + arg0->unk36 * GF_LIST_ROWS;
+        if (index < D_801E7E84) {
+            arg0->unk20 = getAbilityDesc(D_801E7DD4[index].slotIndex);
+        } else {
+            arg0->unk20 = NULL;
+        }
+        func_801E58C8(0, arg0->unk38);
+        func_801E5800(arg0, arg0->unk39[arg0->unk36]);
+        *statePtr = 26;
+        break;
+    }
+    case 26:
+        func_801E58C8(0, arg0->unk38);
+        func_801E5800(arg0, arg0->unk39[arg0->unk36]);
+        arg0->unk28 -= 409;
+        if (arg0->unk28 <= 0) {
+            arg0->unk28 = 0;
+            *statePtr = 20;
+        }
+        break;
+    case 27: {
+        s32 index;
+
+        sendSpuCommand(1);
+        arg0->unk24 = arg0->unk20;
+        index = arg0->unk39[arg0->unk36] + arg0->unk36 * GF_LIST_ROWS;
+        if (index < D_801E7E84) {
+            arg0->unk20 = getAbilityDesc(D_801E7DD4[index].slotIndex);
+        } else {
+            arg0->unk20 = NULL;
+        }
+        func_801E58C8(0, arg0->unk38);
+        func_801E5800(arg0, arg0->unk39[arg0->unk36]);
+        *statePtr = 28;
+        break;
+    }
+    case 28:
+        func_801E58C8(0, arg0->unk38);
+        func_801E5800(arg0, arg0->unk39[arg0->unk36]);
+        arg0->unk28 += 409;
+        if (arg0->unk28 >= 0) {
+            arg0->unk28 = 0;
+            *statePtr = 20;
+        }
+        break;
+    case 29:
+        arg0->unk34 = 0;
+        *statePtr = 30;
+        // fallthrough
+    case 30:
+        arg0->unk2A -= 256;
+        if (arg0->unk2A < 0) {
+            arg0->unk2A = 0;
+            func_801F18FC(&arg0->unk00);
+            func_801F0BB0();
+        }
+        if (func_801F1200() == 0) {
+            func_801E592C(arg0->unk35);
+        }
+        break;
+    }
+    func_801F0948(arg0->unk2A);
+    if (D_801E7E88 != 0 && arg0->unk34 == 0) {
+        func_801F0948(arg0->unk2A);
+        func_801F1DB0(arg0->unk2A);
+    }
+    return 1;
+}
 
 static void *func_801E6884(void *arg0, void *arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5) {
     u8 buf[16];
@@ -333,24 +772,28 @@ void *func_801E6D20(void *a0, void *a1, s32 a2, s32 a3, s32 arg4, volatile unsig
     return func_801F4EA8(a0, result, new_var2 + 0x6C, new_var4 + new_var3, arg7);
 }
 
-#ifdef NON_MATCHING
-void *func_801E6E3C(func_801E6BB8_arg0 *arg0, void *arg1, void *arg2, s32 arg3, s32 arg4, s32 arg5) {
+static void *func_801E6E3C(func_801E6BB8_arg0 *arg0, void *arg1, void *arg2, s32 arg3, s32 arg4, s32 arg5) {
     u16 compat[PARTY_SLOT_COUNT];
     u8 colors[PARTY_SLOT_COUNT];
     u8 chars[PARTY_SLOT_COUNT];
-    s32 mask;
+    u16 mask;
     u8 *str;
     s32 i;
+    s32 j;
     s32 id;
     s32 charId;
     s32 color;
+    s32 value;
     s32 x;
     s32 y;
+    CharacterData *character;
 
+    // The match needs the values passed on to go through color and value.
+    color = DIALOG_COLOR_WHITE;
     str = func_801F08D4(1, 8, 2, 0);
     x = arg3;
     y = arg4;
-    arg2 = func_801F0FEC(arg1, arg2, x, y, str, DIALOG_COLOR_WHITE);
+    arg2 = func_801F0FEC(arg1, arg2, x, y, str, color);
     y += 14;
     if (g_gameState.mainData.partyLockFlag & PARTY_LOCK_LOCKED) {
         mask = 0;
@@ -360,32 +803,32 @@ void *func_801E6E3C(func_801E6BB8_arg0 *arg0, void *arg1, void *arg2, s32 arg3, 
                 color = func_801F3FB4(g_gameState.chars[id].statusFlags);
                 charId = g_gameState.chars[id].characterId;
                 mask |= 1 << charId;
-                compat[charId - CHAR_LAGUNA] = g_gameState.chars[id].gfCompatibility[arg5];
+                value = g_gameState.chars[id].gfCompatibility[arg5];
+                compat[charId - CHAR_LAGUNA] = value;
                 colors[charId - CHAR_LAGUNA] = color;
                 chars[charId - CHAR_LAGUNA] = id;
             }
         }
         for (i = CHAR_LAGUNA; i <= CHAR_WARD; i++) {
-            if (((mask & 0xFFFF) >> i) & 1) {
-                arg2 = func_801E6D20(arg1, arg2, x, y, chars[i - CHAR_LAGUNA], i, arg0->unk31, compat[i - CHAR_LAGUNA],
-                                     colors[i - CHAR_LAGUNA]);
+            if ((mask >> i) & 1) {
+                color = colors[i - CHAR_LAGUNA];
+                arg2 = func_801E6D20(arg1, arg2, x, y, chars[i - CHAR_LAGUNA], i, arg0->unk31, compat[i - CHAR_LAGUNA], color);
                 y += 13;
             }
         }
         return arg2;
     }
-    for (id = 0; id < CHARACTER_COUNT; id++) {
-        if (g_gameState.chars[id].exists & CHAR_FLAG_PRESENT) {
-            arg2 = func_801E6D20(arg1, arg2, x, y, id, id, arg0->unk31, g_gameState.chars[id].gfCompatibility[arg5],
-                                 func_801F3FB4(g_gameState.chars[id].statusFlags));
+    // Walking a pointer and counting in a variable of its own are both needed for the match.
+    character = g_gameState.chars;
+    for (j = 0; j < CHARACTER_COUNT; j++, character++) {
+        if (character->exists & CHAR_FLAG_PRESENT) {
+            color = func_801F3FB4(character->statusFlags);
+            arg2 = func_801E6D20(arg1, arg2, x, y, j, j, arg0->unk31, character->gfCompatibility[arg5], color);
             y += 13;
         }
     }
     return arg2;
 }
-#else
-INCLUDE_ASM("asm/ovl/menugf/nonmatchings/menugf", func_801E6E3C);
-#endif
 
 void *func_801E70A8(void *arg0, void *arg1, s32 arg2, s32 arg3, s32 arg4) {
     u8 buf[16];
@@ -476,7 +919,57 @@ static void *func_801E733C(func_801E6BB8_arg0 *arg0, void *arg1, void *arg2, s32
     return func_801EFBB4(arg1, arg2, func_801E70A8);
 }
 
+#ifdef NON_MATCHING
+void *func_801E7480(func_801E6BB8_arg0 *arg0, void *arg1, void *arg2, s32 arg3, s32 arg4, s32 arg5) {
+    u8 buf[16];
+    u8 text[16];
+    u8 separator[2];
+    GfSaveData *gf;
+    AbilityCategoryInfo *info;
+    AbilityEntry *entry;
+    u8 *table;
+    s32 learning;
+    s32 category;
+    s32 digitBase;
+    s32 i;
+
+    gf = &g_gameState.gfs[arg5];
+    arg2 = func_801F0FEC(arg1, arg2, arg3, arg4, func_801F08D4(1, 8, 3, 0), DIALOG_COLOR_WHITE);
+    learning = gf->learning;
+    if (learning != 0) {
+        category = getAbilityCategory(learning);
+        if (gf->completeAbilities[learning / 32] & (1 << (learning % 32))) {
+            arg2 = drawIcon(arg1, arg2, ICON_COMPLETE, arg3, arg4 + 32, g_menuTint[MENU_TINT_NORMAL]);
+        } else {
+            separator[0] = getMenuString(0xB)[0x12];
+            separator[1] = 0;
+            digitBase = getMenuString(0xB)[1];
+            getMenuString(0xB); // the result is never used, but the original makes this call
+            for (i = 0; i < GF_ABILITY_SLOT_COUNT; i++) {
+                if (g_kernel.junctionableGfs[arg5].abilities[i].abilityId == learning) {
+                    info = &D_80053C3C[category];
+                    // The category info locates its table in g_kernel by byte offset and byte stride.
+                    table = (u8 *)&g_kernel + info->dataOffset;
+                    entry = (AbilityEntry *)(table + info->stride * (learning - info->startIndex));
+                    intToDecStringShort(gf->aps[i], buf, digitBase);
+                    replaceLeadingZeros(buf, 4, digitBase, getMenuString(0xB)[0]);
+                    CopyString(text, &buf[2]);
+                    AppendString(text, separator);
+                    intToDecStringShort(entry->cap, buf, digitBase);
+                    replaceLeadingZeros(buf, 4, digitBase, getMenuString(0xB)[0]);
+                    AppendString(text, &buf[2]);
+                    arg2 = func_8002C56C(arg1, arg2, arg3, arg4 + 32, text, DIALOG_COLOR_WHITE);
+                }
+            }
+        }
+        arg2 = drawIcon(arg1, arg2, category + ICON_ABILITY_JUNCTION, arg3, arg4 + 14, g_menuTint[MENU_TINT_NORMAL]);
+        arg2 = func_801F0FEC(arg1, arg2, arg3 + 14, arg4 + 16, getAbilityName(learning), DIALOG_COLOR_WHITE);
+    }
+    return arg2;
+}
+#else
 INCLUDE_ASM("asm/ovl/menugf/nonmatchings/menugf", func_801E7480);
+#endif
 
 void *func_801E77B4(func_801E6BB8_arg0 *arg0, void *arg1, void *arg2, s32 arg3, s32 arg4, s32 arg5) {
     BattleGfEntry *gf;
@@ -594,25 +1087,25 @@ void *func_801E7988(func_801E6BB8_arg0 *arg0, void *arg1, void *arg2) {
  * callback.
  */
 void func_801E7C20(s32 unused) {
-    s32 ctx;
+    func_801E6BB8_arg0 *ctx;
 
     ctx = func_801F179C((s32)func_801E5A60, (s32)func_801E7988);
     func_801F0948(0);
-    if (ctx != 0) {
-        *(u8 *)(ctx + 0x30) = 0;
-        *(u8 *)(ctx + 0x31) = 0;
-        *(u8 *)(ctx + 0x36) = 0;
-        *(u8 *)(ctx + 0x37) = 0;
-        *(s16 *)(ctx + 0x28) = 0;
-        *(u8 *)(ctx + 0x35) = 0;
-        *(s32 *)(ctx + 0x20) = 0;
-        *(s32 *)(ctx + 0x24) = 0;
-        *(s16 *)(ctx + 0x2A) = 0;
-        *(u8 *)(ctx + 0x34) = 0;
-        *(s16 *)(ctx + 0x2E) = 0;
-        *(u8 *)(ctx + 0x33) = popcount(getGfAvailabilityMask());
-        *(u8 *)(ctx + 0x56) = 0;
-        *(u8 *)(ctx + 0x57) = 0xFF;
+    if (ctx != NULL) {
+        ctx->unk30 = 0;
+        ctx->unk31 = 0;
+        ctx->unk36 = 0;
+        ctx->unk37 = 0;
+        ctx->unk28 = 0;
+        ctx->unk35 = 0;
+        ctx->unk20 = NULL;
+        ctx->unk24 = NULL;
+        ctx->unk2A = 0;
+        ctx->unk34 = 0;
+        ctx->unk2E = 0;
+        ctx->unk33 = popcount(getGfAvailabilityMask());
+        ctx->unk56 = 0;
+        ctx->unk57 = 0xFF;
         func_801E5A60(ctx);
     }
 }

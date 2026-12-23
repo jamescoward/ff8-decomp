@@ -28,11 +28,6 @@ unsigned int port_hw_addr(unsigned int addr);
  * PS1 reads low RAM. */
 #define PSX_NZ(p) ({ __typeof__(p) port_nz_ = (p); port_nz_ == 0 ? (__typeof__(p))(void *)psx_ram : port_nz_; })
 
-/* n / d for a site where the game divides by zero. The PS1's div doesn't trap: it leaves -1, or 1
- * when n is negative. A native division stops the program (x86) or gives 0 (ARM). */
-#define PORT_DIV(n, d) ({ int port_n_ = (n), port_d_ = (d); \
-    port_d_ == 0 ? (port_n_ < 0 ? 1 : -1) : port_n_ / port_d_; })
-
 /* The game's loader has finished a read from the disc into dest, LZS-packed data unpacked, and is
  * about to call the read's callback: the runtime relocates an overlay it landed (port/runtime/load.c).
  * Called from src/cdread.c's cdClearStatusAndCallback, through port/config/patches.txt. */
