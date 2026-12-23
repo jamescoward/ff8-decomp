@@ -29,6 +29,8 @@
 #define FUNC_801A7E40_FLAG_8000 0x8000
 #define FUNC_801A7E40_MASK_7FFF 0x7FFF
 #define FUNC_801A8988_MASK_3FFF 0x3FFF
+#define FUNC_801A9BA4_OUTER_COUNT 2
+#define FUNC_801A9BA4_INNER_COUNT 3
 #define FUNC_801AA714_COUNT 4
 #define FUNC_801ABA64_COUNT 128
 
@@ -2491,7 +2493,31 @@ INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A99B0);
 
 INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A9AA8);
 
-INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A9BA4);
+void func_801A9BA4(void) {
+    s32 value = D_801CCF7C[2]; // the match needs this local reused for both script values and the table index
+    s16 *src = &func_801A11DC(value)->unk8C.vx;
+    D_801CCF78_Struct_Unk50 *dst = D_801CCF78->unk50;
+    s32 bit = 1;
+    s32 i;
+    s32 j;
+
+    value = D_801CCF7C[1];
+    for (i = 0; i < FUNC_801A9BA4_OUTER_COUNT; i++) {
+        for (j = 0; j < FUNC_801A9BA4_INNER_COUNT; j++) {
+            if (value & bit) {
+                dst->word = *src << 16;
+            }
+            bit <<= 1;
+            dst++;
+            src++;
+        }
+        src++; // skips the pad of the SVECTOR
+    }
+    func_801A3410();
+    value = D_801CCF78->unk18.bytes[0];
+    D_801AE2F0[value]();
+    D_801CCF7C += 3;
+}
 
 void func_801A9C88(void) {
 }
