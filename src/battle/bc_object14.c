@@ -1173,8 +1173,6 @@ static s32 func_800C6C44(func_800C6C44_arg0 *arg0) {
     return 2;
 }
 
-extern u8 D_800FB408[];
-
 /**
  * @brief Allocate a particle entry and store packed type + parameter.
  *

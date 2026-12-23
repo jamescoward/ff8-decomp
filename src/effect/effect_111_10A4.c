@@ -3,6 +3,7 @@
  * @brief Aura
  */
 #include "common.h"
+#include "effect/effect_111_10A4.h"
 
 INCLUDE_ASM("asm/ovl/effect_111/nonmatchings/effect_111_10A4", func_801A10A4);
 

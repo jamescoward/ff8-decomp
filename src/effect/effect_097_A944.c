@@ -11,6 +11,7 @@
 #include "effect/lib/rot.h"
 #include "effect/lib/entity.h"
 #include "effect/lib/func_801A0370.h"
+#include "effect/effect_097_97A0.h"
 
 void func_8019FE60(EffectEntity *entity);
 
@@ -509,9 +510,17 @@ INCLUDE_ASM("asm/ovl/effect_097/nonmatchings/effect_097_A944", func_8019FCA4);
 
 INCLUDE_ASM("asm/ovl/effect_097/nonmatchings/effect_097_A944", func_8019FD1C);
 
-INCLUDE_ASM("asm/ovl/effect_097/nonmatchings/effect_097_A944", func_8019FDF8);
+void func_8019FDF8(EffectEntity *entity) {
+    if (entity->wait == 0 || D_801A053C->unk4C == 1) {
+        entity->pc++;
+    }
+}
 
-INCLUDE_ASM("asm/ovl/effect_097/nonmatchings/effect_097_A944", func_8019FE38);
+void func_8019FE38(EffectEntity *entity) {
+    entity->unk010->unk063 = 0;
+    entity->flags |= EFFECT_FLAG_STOP;
+    entity->pc++;
+}
 
 void func_8019FE60(EffectEntity *entity) {
 }

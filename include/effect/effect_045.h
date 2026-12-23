@@ -32,8 +32,5 @@ void func_801A05E8(s16 arg0);
 void func_801A0658(s16 arg0);
 void func_801A06C4(s16 arg0);
 void func_801A0734(s16 arg0);
-void effectMatrixIdentity(MATRIX *m);
-void effectMatrixRotX(MATRIX *m, s32 angle);
-void effectMatrixRotY(MATRIX *m, s32 angle);
 
 #endif /* EFFECT_EFFECT_045_H */

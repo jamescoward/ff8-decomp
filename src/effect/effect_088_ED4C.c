@@ -10,6 +10,7 @@
 #include "effect/lib/entity.h"
 #include "effect/lib/func_801A0370.h"
 #include "effect/effect_088_1E44.h"
+#include "effect/effect_088_DBAC.h"
 
 void func_801B4258(EffectEntity *entity);
 
@@ -612,9 +613,17 @@ INCLUDE_ASM("asm/ovl/effect_088/nonmatchings/effect_088_ED4C", func_801B57EC);
 
 INCLUDE_ASM("asm/ovl/effect_088/nonmatchings/effect_088_ED4C", func_801B5864);
 
-INCLUDE_ASM("asm/ovl/effect_088/nonmatchings/effect_088_ED4C", func_801B5940);
+void func_801B5940(EffectEntity *entity) {
+    if (entity->wait == 0 || D_801B614C->unk4C == 1) {
+        entity->pc++;
+    }
+}
 
-INCLUDE_ASM("asm/ovl/effect_088/nonmatchings/effect_088_ED4C", func_801B5980);
+void func_801B5980(EffectEntity *entity) {
+    entity->unk010->unk063 = 0;
+    entity->flags |= EFFECT_FLAG_STOP;
+    entity->pc++;
+}
 
 void func_801B59A8(EffectEntity *entity) {
 }

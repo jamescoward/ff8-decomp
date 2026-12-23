@@ -104,6 +104,9 @@ INS_RE = re.compile(r"^\s*/\*\s*[0-9A-F]+\s+([0-9A-F]{8})\s+[0-9A-F]{8}\s*\*/\s*
 SYM_RE = re.compile(r"(?<![\w.$%])([A-Za-z_][A-Za-z0-9_]*)")
 INCLUDE_ASM_RE = r'INCLUDE_ASM\("[^"]+",\s*%s\);[^\n]*\n'
 EFFECT_HEADER_RE = re.compile(r'#include "effect/effect_\d+')
+PLACEHOLDER_NAME_RE = re.compile(r"(?:func|D|jtbl)_[0-9A-F]{8}$")
+# How many matched copies of one function to choose the C from.
+SOURCES_TRIED = 200
 FAILED_BEFORE = "doesn't build or match as a copy (not tried again: the C hasn't changed)"
 
 ASM_ROOT = ROOT
@@ -206,6 +209,7 @@ KEYWORDS = set("""auto break case char const continue default do double else enu
 float for goto if int long register return short signed sizeof static struct switch
 typedef union unsigned void volatile while NULL""".split())
 DECL_RES = [
+    re.compile(r"^struct\s+(\w+)\s*\{", re.M),
     re.compile(r"#\s*define\s+(\w+)"),
     re.compile(r"\}\s*(\w+)\s*;"),
     re.compile(r"typedef\s+[^;{]*?\b(\w+)\s*;"),
@@ -237,6 +241,19 @@ def provides(include, cache={}):
     for inc in re.findall(r"^#include [<\"][^>\"]+[>\"]", text, re.M):
         out |= provides(inc)
     cache[include] = out
+    return out
+
+
+def shared_includes(includes):
+    """The headers of includes that any overlay may include, with those that the overlay's own
+    headers bring along in place of the own ones."""
+    out = []
+    for inc in includes:
+        found = [inc]
+        if EFFECT_HEADER_RE.match(inc):
+            with open(header_path(inc), errors="replace") as f:
+                found = shared_includes(re.findall(r"^#include [<\"][^>\"]+[>\"]", f.read(), re.M))
+        out += [i for i in found if i not in out]
     return out
 
 
@@ -295,7 +312,7 @@ def candidates(groups, only, new_since=None):
     for grp in groups:
         done = [m for m in grp["members"] if m["state"] == "c"]
         if done and grp.get("near") is not None:
-            near.setdefault(grp["near"], done)
+            near.setdefault(grp["near"], []).extend(done)
     for grp in groups:
         srcs = [m for m in grp["members"] if m["state"] == "c"]
         if not srcs and grp["size"] > 8:
@@ -309,14 +326,45 @@ def candidates(groups, only, new_since=None):
                 os.path.splitext(m["asm"])[0].replace("/matchings/", "/nonmatchings/") in new_since
                 for m in srcs):
             continue
-        src = srcs[0]
         for m in grp["members"]:
             if m["tier"] != "effects" or m["state"] != "asm":
                 continue
             if only and m["binary"] not in only:
                 continue
+            src = srcs[0] if grp["size"] <= 8 else min(srcs[:SOURCES_TRIED], key=lambda c: named_changes(c, m))
             out[m["binary"]].append((src, m, grp["size"] <= 8 and grp["instructions"] == 2))
     return out
+
+
+def named_changes(src, dst):
+    """How many named symbols (a library function) the copy has to swap for another. The code
+    can be the same around calls of functions that take different types, so the C to copy
+    is the one that calls the same function."""
+    names = rename_map(src["asm"], dst["asm"])
+    if names is None:
+        return len(asm_names(dst["asm"])) + 1
+    return sum(not PLACEHOLDER_NAME_RE.match(a) and not PLACEHOLDER_NAME_RE.match(b) for a, b in names.items())
+
+
+def overlay_names(src_binary, dst_binary, cache={}):
+    """What dst_binary calls the symbols of src_binary that any function with the same code in
+    both refers to, for those that all of them agree on."""
+    if (src_binary, dst_binary) in cache:
+        return cache[src_binary, dst_binary]
+    out, clash = {}, set()
+    with open(GROUPS) as f:
+        for grp in json.load(f):
+            if grp["size"] <= 8:
+                continue
+            a = [m for m in grp["members"] if m["binary"] == src_binary]
+            b = [m for m in grp["members"] if m["binary"] == dst_binary]
+            if len(a) != 1 or len(b) != 1:
+                continue
+            for old, new in (rename_map(a[0]["asm"], b[0]["asm"]) or {}).items():
+                if out.setdefault(old, new) != new:
+                    clash.add(old)
+    cache[src_binary, dst_binary] = {old: new for old, new in out.items() if old not in clash}
+    return cache[src_binary, dst_binary]
 
 
 def immediates(src_asm, dst_asm):
@@ -362,10 +410,12 @@ def renamer(names):
     order += [(a.upper(), b.upper()) for a, b in order
               if re.match(r"(func|D)_[0-9A-F]{8}$", a) and re.match(r"(func|D)_[0-9A-F]{8}$", b)]
 
+    # In one pass: a copy can have one of the source's names for another symbol.
+    new_of = dict(reversed(order))
+    pattern = re.compile(r"\b(%s)(?=\b|_[A-Za-z])" % "|".join(re.escape(old) for old, _ in order))
+
     def run(text):
-        for old, new in order:
-            text = re.sub(r"\b%s(?=\b|_[A-Za-z])" % re.escape(old), new, text)
-        return text
+        return pattern.sub(lambda m: new_of[m.group(1)], text) if order else text
     return run
 
 
@@ -417,7 +467,9 @@ def find_typedef(name, texts):
 
 def type_words(text):
     """Identifiers a declaration uses as types: the ones another name follows."""
-    words = set(re.findall(r"\b([A-Za-z_]\w*)\b\s*\**\s*(?=[A-Za-z_])", strip_comments(text))) - KEYWORDS
+    # A pointer to a struct named by its tag needs no declaration.
+    text = re.sub(r"\b(?:struct|union)\s+\w+\s*\*", "void *", strip_comments(text))
+    words = set(re.findall(r"\b([A-Za-z_]\w*)\b\s*\**\s*(?=[A-Za-z_])", text)) - KEYWORDS
     return words - set(re.findall(r"\}\s*(\w+)\s*;", text))
 
 
@@ -436,7 +488,15 @@ def decl_includes(text, defined, prefer):
             if got and inc not in chosen:
                 chosen.append(inc)
                 want -= provides(inc)
-    return chosen, want
+    if any(i.startswith('#include "battle/') and not needs_nothing(i) for i in chosen):
+        chosen.insert(0, '#include "effect.h"')
+    return list(dict.fromkeys(chosen)), want
+
+
+def needs_nothing(include):
+    """Whether a header includes what its declarations need: one with no #include doesn't."""
+    with open(header_path(include), errors="replace") as f:
+        return re.search(r"^#include", f.read(), re.M) is not None
 
 
 def direct_provides(include, cache={}):
@@ -738,6 +798,10 @@ def plan_copy(src, dst, empty=False):
     dst_name = current_name(dst["binary"], int(dst["addr"], 16), dst["name"])
     names[src["name"]] = dst_name
     body = strip_comments(body)
+    # A constant named after a symbol that this function doesn't refer to itself.
+    for base in sorted(set(re.findall(r"\b(D_[0-9A-F]{8})_\w+", body)) - set(names)):
+        if base in overlay_names(src["binary"], dst["binary"]):
+            names[base] = overlay_names(src["binary"], dst["binary"])[base]
     values = immediates(src["asm"], dst["asm"])
     if values is None:
         return None, "an immediate of the near copy maps to two values"
@@ -749,7 +813,7 @@ def plan_copy(src, dst, empty=False):
     path = target_file(dst["binary"], dst_name)
     if path is None:
         return None, "no INCLUDE_ASM for %s" % dst_name
-    includes = [i for i in includes if not EFFECT_HEADER_RE.match(i)]
+    includes = shared_includes(includes)
     with open(path) as f:
         target_text = f.read()
     existing = re.findall(r"^#include [<\"][^>\"]+[>\"]", target_text, re.M)
@@ -763,7 +827,8 @@ def plan_copy(src, dst, empty=False):
         found = [m.group(1) for m in map(decl.search, map(strip_comments, texts)) if m]
         body = (found[0] if found else "void %s(void)" % dst_name) + " {\n}"
         includes = []
-    chosen = needed_includes(body, includes, existing)
+    # Its own name can be another overlay's function in a shared header.
+    chosen = needed_includes(re.sub(r"\b%s\b" % re.escape(dst_name), "", body), includes, existing)
     # A target that already declares the function without static keeps it public.
     if body.startswith("static "):
         public = re.compile(r"^(?!static\b)[A-Za-z_][^\n;{]*\b%s\s*\([^;{]*\)\s*;" % re.escape(dst_name), re.M)
@@ -1012,6 +1077,10 @@ def add_prototype(path, line, user):
                                         if not provides(i) <= set().union(*[provides(e) for e in
                                             re.findall(r'^#include "[^"]+"', own, re.M)] + [set()])])
         last = max(i for i, l in enumerate(lines) if l.startswith("#include"))
+        # After the types it names, when the file has them.
+        named = re.findall(r"\w+", line)
+        last = max([last] + [i for i, l in enumerate(lines)
+                             if re.match(r"\}\s*(\w+)\s*;", l) and re.match(r"\}\s*(\w+)", l).group(1) in named])
         lines[last + 1:last + 1] = ["", line]
         with open(path, "w") as f:
             f.write("\n".join(lines))
@@ -1084,7 +1153,10 @@ def add_decl(d, user):
     if d["text"] is not None and d["path"].endswith(".c"):
         with open(d["path"]) as f:
             text = f.read()
-        if not declared_in(d["name"], text):
+        # An extern that uses a define (an array's size) doesn't declare it.
+        there = re.search(r"^#\s*define\s+%s\b" % re.escape(d["name"]), text, re.M) if d.get("define") \
+            else declared_in(d["name"], text)
+        if not there:
             lines = text.split("\n")
             last = max(i for i, l in enumerate(lines) if l.startswith("#include"))
             lines[last + 1:last + 1] = ["", d["text"]]
@@ -1174,6 +1246,10 @@ def apply_copy(c, all_includes=False):
     for _, path, line in c.get("protos", []):
         with open(path if os.path.exists(path) else c["path"]) as f:
             text = f.read()
+        # Another copy may have brought the types that come with the prototype.
+        for t in re.findall(r"^\}\s*(\w+)\s*;", line, re.M):
+            if path.endswith(".c") and declared_in(t, text):
+                line = line.replace(find_typedef(t, [(path, line)]), "").strip()
         name = re.search(r"\b(\w+)\s*\([^()]*\)\s*;\s*$", line)
         if path.endswith(".c") and name and not line.startswith("static ") and re.search(
                 r"^static\s[^\n;{(]*\b%s\s*\(" % re.escape(name.group(1)), text, re.M):
