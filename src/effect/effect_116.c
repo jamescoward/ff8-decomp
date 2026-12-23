@@ -8,9 +8,16 @@
 #include "effect/effect_116.h"
 #include "effect/effect_116_30F0.h"
 
+// The mesh stream has one count word for each kind of primitive, and the first six kinds are skipped.
+#define FUNC_80190FC0_SKIPPED_COUNTS 6
+
 extern D_801B364C_Struct *D_801B364C;
 
 void func_801901F8(void);
+
+EffectTri *func_801905E8(func_80190FC0_arg0 *arg0, u32 *arg1, s32 arg2, EffectTri *arg3);
+
+EffectTri *func_80190A80(func_80190FC0_arg0 *arg0, u32 *arg1, s32 arg2, EffectTri *arg3);
 
 static func_800B2A84_List *func_80190000(EffectAnimSet *arg0) {
     return func_8019B25C(arg0);
@@ -70,4 +77,8 @@ INCLUDE_ASM("asm/ovl/effect_116/nonmatchings/effect_116", func_801905E8);
 
 INCLUDE_ASM("asm/ovl/effect_116/nonmatchings/effect_116", func_80190A80);
 
-INCLUDE_ASM("asm/ovl/effect_116/nonmatchings/effect_116", func_80190FC0);
+EffectTri *func_80190FC0(func_80190FC0_arg0 *arg0, u32 *arg1, s32 arg2, EffectTri *arg3) {
+    arg0->unk24 = (s32 *)((u8 *)arg0->unk0 + *arg0->unk0) + FUNC_80190FC0_SKIPPED_COUNTS;
+    arg3 = func_801905E8(arg0, arg1, arg2, arg3);
+    return func_80190A80(arg0, arg1, arg2, arg3);
+}
