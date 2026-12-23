@@ -149,3 +149,9 @@ src/battle/bc_object4.c |         return func_800A703C(arg0);\n    }\n} |       
 src/battle/bc_object4.c |         return (g_gameState.mainData.array210[idx] & (1 << bit))? 1 : 0;\n    }\n} |         return (g_gameState.mainData.array210[idx] & (1 << bit))? 1 : 0;\n    }\n    return 1;\n} | 1
 src/battle/bc_object6.c |     for (i = 0; i < 3; i++) {\n        if (D_800ED148.entities[i].controlFlags & 1) {\n            return i;\n        }\n    }\n} |     for (i = 0; i < 3; i++) {\n        if (D_800ED148.entities[i].controlFlags & 1) {\n            return i;\n        }\n    }\n    return 0;\n} | 1
 src/world/we_object10.c |     if (mapId == 0x31) return 0x78;\n} |     if (mapId == 0x31) return 0x78;\n    return 0x31;\n} | 1
+
+# Display lists built in a function's locals. A list's links are offsets into psx_ram, and the port's
+# stack is native, so these take their memory from PSY-Z's part of psx_ram, once.
+src/main.c |     DR_STP prim;\n    u32 ot[2];\n\n    ClearOTag(ot, 2);\n    SetDrawStp(&prim, 0); // semi-transparency bit\n    addPrim(ot, &prim); |     static void *memory;\n    u32 *ot = port_list_memory(&memory, 2 * sizeof(u32) + sizeof(DR_STP));\n    DR_STP *prim = (DR_STP *)&ot[2];\n\n    ClearOTag(ot, 2);\n    SetDrawStp(prim, 0); // semi-transparency bit\n    addPrim(ot, prim); | 1
+src/field/fe_object3.c |     u32 ot[0x202];\n |     static void *memory;\n    u32 *ot = port_list_memory(&memory, 0x202 * sizeof(u32));\n | 1
+src/world/we_object11.c |     u32 ot[0x202];\n |     static void *memory;\n    u32 *ot = port_list_memory(&memory, 0x202 * sizeof(u32));\n | 1
