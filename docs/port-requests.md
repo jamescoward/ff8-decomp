@@ -71,11 +71,10 @@ Answered for `func_800981BC` (commit 2c4ce7d): it was the asm-only segment `be_d
 caller. It copies the card game's rule bits and trade rule from `D_80082C90` and picks each player's hand
 layout from two of the bits.
 
-Found for `func_800211B4`, but it needs a person: it already has C, as `giveCharacterMagic` in
-`src/game.c`. That name isn't in `config/symbols.main.txt`, so the field calls the function by its address.
-A person has to approve the name's line there (`giveCharacterMagic = 0x800211B4; // type:func size:0xDC`).
-Then its prototype can go in `include/game.h`, and the two calls in `fe_object6.c` and `fe_object7.c` can use
-the name. Every binary still matched when this was tried.
+Answered for `func_800211B4`: it already had C, as `giveCharacterMagic` in `src/game.c`, but the name
+wasn't in `config/symbols.main.txt`, so the field called the function by its address. The owner approved
+the name's line there. Its prototype is in `include/game.h`, and `fe_object6.c` and `fe_object7.c` use
+the name.
 
 ## R4. Symbol types
 

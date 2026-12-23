@@ -404,7 +404,7 @@ s32 opHandler_DRAWPOINT(Actor *actor) {
     case 6:
         if (g_battleChars.chars[D_800DE4D3].fieldAbilities & FIELD_ABILITY_DRAW) {
             for (i = 0; i < D_800DE4D0; i++) {
-                if (func_800211B4(g_gameState.mainData.party.partyMembers[D_800DE4D3], tableResult & 0x3F)) {
+                if (giveCharacterMagic(g_gameState.mainData.party.partyMembers[D_800DE4D3], tableResult & 0x3F)) {
                     break;
                 }
             }
