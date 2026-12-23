@@ -66,6 +66,17 @@ when `ReadInitPadFlag()` is 0, then calls `InitCARD2` and the three kernel patch
 `McxStartCom` (R11) puts a vblank handler that drives the serial port at the end of the kernel's
 priority 2 interrupt chain, and `McxStopCom` takes the same handler out.
 
+Answered for `func_800981BC` (commit 2c4ce7d): it was the asm-only segment `be_dispatch_post`, right before
+`be_object1`'s code. It is now C in `src/tripletriad/be_object1.c`, whose `initTripleTriad` is its only
+caller. It copies the card game's rule bits and trade rule from `D_80082C90` and picks each player's hand
+layout from two of the bits.
+
+Found for `func_800211B4`, but it needs a person: it already has C, as `giveCharacterMagic` in
+`src/game.c`. That name isn't in `config/symbols.main.txt`, so the field calls the function by its address.
+A person has to approve the name's line there (`giveCharacterMagic = 0x800211B4; // type:func size:0xDC`).
+Then its prototype can go in `include/game.h`, and the two calls in `fe_object6.c` and `fe_object7.c` can use
+the name. Every binary still matched when this was tried.
+
 ## R4. Symbol types
 
 - `g_cardScaleVec` (`0x80098154`) is `type:func` in `config/symbols.tripletriad.txt`, but C
@@ -75,6 +86,9 @@ priority 2 interrupt chain, and `McxStopCom` takes the same handler out.
   replaces the SDK), so it needs to know: is this SDK code or the game's?
 
 Until then: the port gives `preInitStub` the same empty body, in `port/sdk/psyq.c`.
+
+Answered for `g_cardScaleVec` (commit 2c4ce7d): it is a 16-byte constant, and `config/symbols.tripletriad.txt`
+no longer types it as a function. `preInitStub` is still open.
 
 ## R5. Placeholder names that are another binary's function
 
@@ -152,6 +166,15 @@ confirm for each, or say which ones are reached that way.
 One is: `g_introDispCtx` holds the intro's ordering tables, and the links between primitives
 are 24-bit offsets into `psx_ram`, so PSY-Z can't follow a link into the program's data. The
 port now puts it at its PS1 address (`port/config/psx_data.txt`).
+
+Answered: none of the others is reached that way, as far as the extracted binaries show. The search covered
+every file under `original/bin`, for words that hold an address inside one of the objects and for `lui`
+pairs that build one. The objects are the intro's block from `0x800990B8` to `0x800992B4`,
+`g_fieldOpcodeTable` (`0x800C6760` to `0x800C6D88`), and main's `D_80039418`, which the port's report now
+lists as well. Only the intro, the field and main build these addresses, each for its own object. The debug
+menu and the battle use a few of the same addresses, but for their own data: they load into the same slot,
+so they are never in memory together with the intro or the field. The search didn't cover the disc's data
+files, which aren't extracted.
 
 ## R10. Code addresses in data that aren't a function's start
 

@@ -22,6 +22,8 @@
  *                   --pad's numbers. Pads are nothing pressed until the first
  *   step-over=NAME  a function with no C that the fixture reaches and doesn't need: a call to it returns 0,
  *                   where any other stops the program. The name is the one the program stops with
+ *   movie=N         the movie to play in place of the opening one, which field 74 starts with: 0 to 30
+ *                   on disc 1. The log then says when each of its pictures is decoded
  *   seed=N          what the game's rand starts from (the BIOS's srand), and the random sequences
  *                   the battle and the world map start from the vblank count
  *
@@ -35,7 +37,7 @@
 PortScenario port_scenario = {
     PORT_SCENARIO_NONE,  PORT_SCENARIO_UNSET, PORT_SCENARIO_UNSET, PORT_SCENARIO_UNSET, PORT_SCENARIO_UNSET,
     PORT_SCENARIO_UNSET, PORT_SCENARIO_UNSET, PORT_SCENARIO_UNSET, PORT_SCENARIO_UNSET, PORT_SCENARIO_UNSET,
-    PORT_SCENARIO_UNSET,
+    PORT_SCENARIO_UNSET, PORT_SCENARIO_UNSET,
 };
 
 #define MAX_READS 16
@@ -62,6 +64,7 @@ static const struct {
     {"facing", &port_scenario.facing},     {"entrance", &port_scenario.entrance},
     {"vehicle", &port_scenario.vehicle},   {"battle", &port_scenario.battle},
     {"seed", &port_scenario.seed},         {"buffer", &port_scenario.buffer},
+    {"movie", &port_scenario.movie},
 };
 
 /* A whole decimal or 0x number, with an optional minus sign. Returns 0 when s isn't one. */
@@ -273,6 +276,39 @@ unsigned int port_scenario_pad(void) {
         buttons = pads[i].buttons;
     }
     return buttons;
+}
+
+/* The field overlay's table of movies (g_movieTable): the first sector and the size of movie.ovl, then
+ * of each movie of the disc. */
+#define MOVIE_TABLE 0x800C2D14
+#define MOVIE_TABLE_ENTRIES 32
+#define OPENING_MOVIE 30
+
+void port_scenario_field_landed(void) {
+    uint32_t(*movies)[2] = (uint32_t(*)[2])(psx_ram + (MOVIE_TABLE & (PSX_RAM_SIZE - 1))) + 1;
+    int movie = port_scenario.movie;
+    if (movie == PORT_SCENARIO_UNSET) {
+        return;
+    }
+    if (movie < 0 || movie >= MOVIE_TABLE_ENTRIES - 1 || movies[movie][1] == 0) {
+        port_fatal("the disc has no movie %d", movie);
+    }
+    port_log("scenario: movie %d, %u bytes from sector %u\n", movie, (unsigned int)movies[movie][1],
+             (unsigned int)movies[movie][0]);
+    movies[OPENING_MOVIE][0] = movies[movie][0];
+    movies[OPENING_MOVIE][1] = movies[movie][1];
+}
+
+void port_scenario_movie_picture(const void *data) {
+    if (port_scenario.movie != PORT_SCENARIO_UNSET) {
+        const unsigned char *bytes = data;
+        uint32_t hash = 0x811C9DC5; /* FNV-1a */
+        int i;
+        for (i = 0; i < PORT_SCENARIO_PICTURE_BYTES; i++) {
+            hash = (hash ^ bytes[i]) * 0x01000193;
+        }
+        port_log("movie: picture %08X at sample %u\n", (unsigned int)hash, port_wav_position());
+    }
 }
 
 int port_scenario_seed(int value) {
