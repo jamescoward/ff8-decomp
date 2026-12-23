@@ -1670,7 +1670,22 @@ void func_801A8AA0(void) {
     }
 }
 
-INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A8AF4);
+void func_801A8AF4(void) {
+    s32 offset = D_801CCF7C[1]; // the script holds a byte offset from unk8C
+    u8 *other = (u8 *)func_801A11DC(D_801CCF7C[2]);
+    D_801CCF78_Struct *entry = D_801CCF78;
+    // The match needs this variable reused for an address and then a number, so it is an integer.
+    intrptr_t value = (intrptr_t)entry;
+
+    other += offset;
+    value += offset;
+    value = ((D_801CCF78_Struct *)value)->unk8C;
+    if (value >= ((D_801CCF78_Struct *)other)->unk8C) {
+        D_801CCF60->unk3E = entry->unkC8;
+    } else {
+        D_801CCF7C += 3;
+    }
+}
 
 void func_801A8B7C(void) {
     u8 *base = (u8 *)D_801CCF78;
