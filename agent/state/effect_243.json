@@ -722,6 +722,16 @@
   "status": "matched",
   "updated": "2026-12-23"
  },
+ "asm/ovl/effect_243/nonmatchings/effect_243/func_801A3768": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Looks up two D_801CCF78_Struct entries through func_801A11DC, using the first two halfwords at D_801CCF78->unkA0, and sets the current entry's unk94 vector to a per-axis linear interpolation between their unk94 vectors. The weights are the upper halves of unk50[0..2] divided by 256, and the upper halves of unk50[3..5] are added as offsets. No reference to it by name was found in the overlay's asm or C, so how it is called is not known."
+  ],
+  "status": "matched",
+  "updated": "2026-12-23"
+ },
  "asm/ovl/effect_243/nonmatchings/effect_243/func_801A387C": {
   "attempts": 1,
   "best_diff": 0,
