@@ -128,7 +128,8 @@ and PSY-Z's SDL: `git -C port/psyz submodule update --init external/SDL`. Everyt
 - `python3 port/tools/soak.py --disc DISC.cue --party 1,5` plays every field of the disc for 2000
   vblanks with random buttons and three characters in the party, and lists what stopped the program, with
   the stack where it crashed. It takes about an hour on four cores. `--kind battle` and `--kind world` do
-  the same for encounters and world map entrances. It runs on `--pad-random SEED` (random buttons),
+  the same for encounters and world map entrances. `--kind battle --fight 50` plays each battle to its end, with a
+  party of level 50 that has every GF, item and limit break, and random choices in the menus. It runs on `--pad-random SEED` (random buttons),
   `--no-wait` (no waiting for vblanks) and a fixture's `party1=`, `party2=` and `var256=`. Before calling a
   crash the port's, see whether the PS1 gets through the same place (`ram_compare.py`).
 - `python3 port/tools/play.py --disc DISC.cue port/scenarios/newgame.route` plays the real start of the game,
@@ -204,9 +205,10 @@ disc is in the drive:
 
 - where the overlays are: from the disc's table of contents and the tables in the battle's and the field's
   overlay. `psxrel.bin` says which entry is each overlay's;
-- the field overlay's tables of the disc's fields and movies. They are longer on disc 2 and move the data
-  behind them by 4200 bytes, and the addresses in the overlay's code with it. The runtime reads the new
-  addresses from that code, keeps the tables in memory of its own, and moves the rest back to where disc 1 has it.
+- the field overlay's tables of the disc's fields and movies. They have another size on each disc and move the
+  data behind them, by 4200 bytes on disc 2, 6896 on disc 3 and -2688 on disc 4, and the addresses in the
+  overlay's code with it. The runtime reads the new addresses from that code, keeps the tables in memory of
+  its own, and moves the rest back to where disc 1 has it.
 
 When the game asks for another disc, its screen calls `port_disc_insert` first (`port/config/patches.txt`).
 If the user has that disc's image, it is in the drive at once, and the screen doesn't show. Without it, the game
@@ -219,7 +221,7 @@ build/port/host/ff8 --disc "rom/<disc 1>.cue" --disc "<disc 2>.cue" --scenario F
 A fixture for the world map with `disc=` needs that disc's image first, or alone: it starts as if from a field,
 and the change of discs has replaced the field's overlay. `ram_compare.py` runs a fixture with `disc=` on
 the PS1 emulator too, but the data after the field's tables has another address there, so its list of
-differences is long. Discs 3 and 4 haven't been tried.
+differences is long.
 
 ### Sound
 
@@ -387,7 +389,8 @@ Copy, with the console off:
 
 1. The zip's `3ds` folder to the top of the SD card, into the `3ds` folder there. The program is then
    `3ds/ff8/ff8.3dsx`.
-2. Disc 1 into `3ds/ff8`: the `.bin` with its `.cue`, the `.bin` alone, or an `.iso`.
+2. Disc 1 into `3ds/ff8`: the `.bin` with its `.cue`, the `.bin` alone, or an `.iso`. The other discs can go beside
+   it, all in the same form. This test doesn't need them.
 3. For sound, the console's own DSP firmware as `3ds/dspfirm.cdc`, if it isn't there: Luma3DS makes it
    (L, Down and Select together, Miscellaneous options, Dump DSP firmware), and so does the DSP1 homebrew. The
    start menu says when it is missing. The game runs without it, silent.
