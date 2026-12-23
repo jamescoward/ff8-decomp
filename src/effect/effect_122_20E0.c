@@ -4,6 +4,7 @@
  */
 #include "common.h"
 #include "effect/effect_122.h"
+#include "effect/lib/func_801A0020.h"
 #include "effect/effect_122_20E0.h"
 #include "effect/effect_122_2FE8.h"
 #include "effect/lib/interpolate.h"
