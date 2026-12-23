@@ -3198,7 +3198,31 @@ void func_801AC1EC(void) {
     D_801CCF7C += 3;
 }
 
-INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801AC2C0);
+void func_801AC2C0(void) {
+    D_801CD108_Struct *matrix = func_801A1324();
+    // The match needs this read in its own statement, before D_801CCF78 is loaded.
+    s32 mode = D_801CCF60->unk4A >> 12;
+    // The rotation is copied a word at a time, which a plain MATRIX has no fields for.
+    D_801CD108_Struct *rotation = (D_801CD108_Struct *)func_801A1440(&D_801CCF78->unk8C, mode);
+    s32 *dst;
+    s16 *cell;
+
+    matrix->words[0] = rotation->words[0];
+    matrix->words[1] = rotation->words[1];
+    matrix->words[2] = rotation->words[2];
+    matrix->words[3] = rotation->words[3];
+    // The match needs these three stores made through pointers; assigning the fields directly lets gcc
+    // load D_801CCF78, D_801CCF64 and D_801CCF7C before the stores.
+    dst = &matrix->words[4];
+    *dst = rotation->words[4];
+    matrix->mtx.t[0] = D_801CCF78->unk94.vx;
+    matrix->mtx.t[1] = D_801CCF78->unk94.vy;
+    dst = &matrix->mtx.t[2];
+    *dst = D_801CCF78->unk94.vz;
+    cell = &matrix->parts.unk12;
+    *cell = D_801CCF64->unk2;
+    D_801CCF7C += 2;
+}
 
 void func_801AC3A0(void) {
     D_801CD108_Struct *matrix = func_801A1324();
