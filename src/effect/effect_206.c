@@ -118,6 +118,13 @@ typedef union {
     D_801C5CCC_Struct *matrix;
 } func_80191384_value;
 
+// The match needs one local for both the list searched and the entry returned; with two, the list's address is
+// loaded into another register.
+typedef union {
+    u8 *list;
+    D_801C5CCC_Struct *matrix;
+} func_80191414_value;
+
 // The match needs one local for both the word copied to and the matrix built there afterwards.
 typedef union {
     s32 *words;
@@ -180,6 +187,14 @@ typedef union {
     s16 *ptr;
 } func_801A29B0_src;
 
+// The match needs one local for the unk50 entry, the script pointer and the compared value; with separate ones,
+// the registers differ.
+typedef union {
+    D_801C5B3C_Struct_Unk50 *entry;
+    s16 *ptr;
+    s32 word;
+} func_801A210C_limit;
+
 typedef struct {
     /** 0x00 */ D_801C5CCC_Struct unk0;
     /** 0x20 */ VECTOR unk20;
@@ -232,7 +247,7 @@ static void func_80191090(s32 arg0);
 void func_801911AC(s32 arg0);
 D_801C5B3C_Struct *func_8019123C(s32 arg0);
 static D_801C5CCC_Struct *func_80191384(void);
-D_801C5CCC_Struct *func_80191414(s32 arg0);
+static D_801C5CCC_Struct *func_80191414(s32 arg0);
 MATRIX *func_801914A0(SVECTOR *arg0, s32 arg1);
 s32 func_801916D4(s32 arg0);
 s32 func_8019172C(s32 arg0);
@@ -903,7 +918,35 @@ found:
     return GET_OFFSET(D_801C5CCC_Struct, value.matrix, offset);
 }
 
-INCLUDE_ASM("asm/ovl/effect_206/nonmatchings/effect_206", func_80191414);
+static D_801C5CCC_Struct *func_80191414(s32 arg0) {
+    func_80191414_value value;
+    s32 offset;
+    s32 unk12;
+
+    unk12 = func_8019123C(arg0)->unk12;
+    /**
+     * The match needs offset to count bytes and to be set before the list; with an index, the code differs.
+     * It also needs the pointer added first; GET_OFFSET swaps the operands.
+     */
+    for (offset = 0, value.list = (u8 *)D_801C64CC; offset < (s32)sizeof(D_801C64CC);
+         offset += sizeof(D_801C64CC[0])) {
+        if (*(u16 *)&value.list[offset] == unk12) {
+            goto found;
+        }
+    }
+    offset = 0;
+found:
+    offset *= sizeof(D_801C5CCC_Struct) / sizeof(D_801C64CC[0]);
+    // The match needs the address in value first; passing D_801C5CCC to GET_OFFSET changes the registers.
+    value.matrix = D_801C5CCC;
+    value.matrix = GET_OFFSET(D_801C5CCC_Struct, value.matrix, offset);
+    if (value.matrix->parts.unk12 != 0) {
+        SetGeomScreen(value.matrix->parts.unk12);
+    } else {
+        SetGeomScreen(D_800FA500);
+    }
+    return value.matrix;
+}
 
 MATRIX *func_801914A0(SVECTOR *arg0, s32 arg1) {
     func_8019F060_view *view;
@@ -3713,7 +3756,33 @@ void func_801A20F4(void) {
     D_801C5B40 += 3;
 }
 
-INCLUDE_ASM("asm/ovl/effect_206/nonmatchings/effect_206", func_801A210C);
+void func_801A210C(void) {
+    s32 flags = D_801C5B24->unk4A;
+    s32 value;
+    func_801A210C_limit limit;
+
+    /**
+     * Bits 12 to 14 are an index into unk50, whose entries are four bytes, so shifting by 10 gives a byte offset.
+     * The match needs this single shift; shifting by 12 and then indexing or scaling makes it unsigned.
+     */
+    value = (flags & D_801C5B24_STRUCT_UNK4A_MASK_7000) >> 10;
+    limit.entry = D_801C5B3C->unk50;
+    limit.entry = GET_OFFSET(D_801C5B3C_Struct_Unk50, limit.entry, value);
+    value = limit.entry->half.unk2;
+    limit.ptr = D_801C5B40;
+    limit.word = limit.ptr[1];
+    if (flags & D_801C5B24_STRUCT_UNK4A_FLAG_8000) {
+        limit.word = limit.word < value;
+    } else {
+        limit.word = value < limit.word;
+    }
+    if (limit.word) {
+        D_801C5B40 += 3;
+    } else {
+        // The offset is in bytes.
+        D_801C5B40 = (s16 *)((u8 *)D_801C5B40 + D_801C5B40[2]);
+    }
+}
 
 void func_801A2198(void) {
     s32 end = D_801C5B40[1];
