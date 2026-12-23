@@ -4,8 +4,12 @@
  */
 #include "common.h"
 #include "effect/effect_111.h"
+#include "effect.h"
+#include "effect/effect_111_10A4.h"
 
-INCLUDE_ASM("asm/ovl/effect_111/nonmatchings/effect_111", func_801A0000);
+static void *func_801A0000(EffectAnimSet *arg0) {
+    return func_801A17E8(arg0);
+}
 
 void func_801A0020(s16 arg0, MATRIX *arg1, s32 arg2) {
     s32 sin = (rsin(arg0) * arg2) >> 12;

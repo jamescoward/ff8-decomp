@@ -8,6 +8,8 @@
  *                          platform's input gives: libetc's PAD* bits, pressed = 1 (0x0800 Start,
  *                          0x0040 Cross, 0 none), until the next --pad
  *   --frame VBLANK:FILE    write the frame shown at that vblank to FILE, a binary PPM
+ *   --after-battle N       say how the fixture's battle ended, and end the program N vblanks after the
+ *                          game has left it for the map, the field or, after a defeat, the intro
  *   --frames N             end the program, with status 0, at that vblank
  *   --pad-random SEED      instead of --pad, press buttons at random: mostly walking and Cross, at times
  *                          the others, except Circle, which opens the menu. The same seed presses the same buttons
@@ -26,12 +28,12 @@
 
 #include "runtime.h"
 
-#define MAX_PAD_STEPS 64
+#define MAX_PAD_STEPS 2048
 static struct {
     unsigned int vblank, buttons;
 } pad_steps[MAX_PAD_STEPS];
 static int npad_steps, pad_step;
-static unsigned int vblanks, last_vblank;
+static unsigned int vblanks, last_vblank, after_battle, after_battle_wait;
 static uint32_t random_state;
 static unsigned int random_until;
 static int no_wait;
@@ -45,7 +47,7 @@ static struct {
 } frames[MAX_FRAMES];
 static int nframes, frame_step;
 
-static void write_frame(const char *path) {
+void port_script_write_frame(const char *path) {
     int w, h;
     unsigned char *rgb = Psyz_VideoAllocCapturedFrame(&w, &h);
     FILE *f;
@@ -64,7 +66,7 @@ static void write_frame(const char *path) {
 
 /* The frames libpad leaves in the game's buffers: a digital pad in port 1 with these buttons held,
  * and nothing in port 2 (0xFF, then what the buffer held, which is zeros). */
-static void hold_pad(unsigned int pressed) {
+void port_script_hold(unsigned int pressed) {
     char frame[PSYZ_PAD_BUF_LEN] = {0};
     frame[1] = 0x41;
     frame[2] = (char)~(pressed >> 8);
@@ -73,6 +75,26 @@ static void hold_pad(unsigned int pressed) {
     frame[0] = (char)0xFF;
     frame[1] = frame[2] = frame[3] = 0;
     Psyz_PadsSet(1, frame, sizeof frame);
+}
+
+/* Count down from when another overlay takes the battle's place. How it ended is in the save's counters of
+ * battles won, lost and escaped (SaveMainData in include/gamestate.h). */
+static void follow_battle(void) {
+    static int in_battle, over;
+    const PsxOverlay *o = psx_overlay_by_id(psx_ovl_resident[0]);
+    int now = o && port_strcmp(o->path, "bin/battle/battle.ovl") == 0;
+    if (in_battle && !now && !over) {
+        const unsigned char *save = psx_ram + 0x78054;
+        over = 1;
+        after_battle += vblanks;
+        port_log("battle: over at vblank %u, %u won, %u lost, %u escaped\n", vblanks, *(const uint32_t *)save,
+                 *(const uint16_t *)(save + 4), *(const uint16_t *)(save + 6));
+    }
+    in_battle |= now;
+    if (over && vblanks >= after_battle) {
+        port_log("battle: stopping %u vblanks after it\n", after_battle_wait);
+        plat_exit(0);
+    }
 }
 
 static unsigned int random_below(unsigned int n) {
@@ -99,7 +121,7 @@ static void random_pad(void) {
     } else if (random_until - vblanks == 2) {
         buttons = 0; /* released before the next one */
     }
-    hold_pad(buttons);
+    port_script_hold(buttons);
 }
 
 /* A run from a fixture has a digital pad with the fixture's buttons, or nothing pressed, until --pad
@@ -113,9 +135,9 @@ static void script_pad(void) {
         pad_step++;
     }
     if (pad_step != 0) {
-        hold_pad(pad_steps[pad_step - 1].buttons);
+        port_script_hold(pad_steps[pad_step - 1].buttons);
     } else if (port_scenario.kind != PORT_SCENARIO_NONE && !player) {
-        hold_pad(port_scenario_pad());
+        port_script_hold(port_scenario_pad());
     }
 }
 
@@ -125,6 +147,10 @@ void port_script_player(void) {
 
 int port_script_repeats(void) {
     return port_script_active() && !player;
+}
+
+unsigned int port_script_vblank(void) {
+    return vblanks;
 }
 
 int port_script_active(void) {
@@ -137,12 +163,15 @@ void port_script_vsync(void) {
         no_wait = 0;
     }
     if (port_scenario_waiting()) {
-        hold_pad(port_scenario_title_pad());
+        port_script_hold(port_scenario_title_pad());
         return;
     }
     vblanks++;
     while (frame_step < nframes && frames[frame_step].vblank <= vblanks) {
-        write_frame(frames[frame_step++].path);
+        port_script_write_frame(frames[frame_step++].path);
+    }
+    if (after_battle) {
+        follow_battle();
     }
     if (last_vblank && vblanks >= last_vblank) {
         port_log("frames: stopping at vblank %u\n", vblanks);
@@ -211,6 +240,10 @@ int port_script_option(const char *name, const char *value) {
     if (port_strcmp(name, "--replay") == 0) {
         port_replay_open(value);
         return 2;
+    }
+    if (port_strcmp(name, "--after-battle") == 0) {
+        after_battle = after_battle_wait = (unsigned int)strtoul(value, NULL, 0);
+        return after_battle ? 2 : -1;
     }
     if (port_strcmp(name, "--frames") == 0) {
         last_vblank = (unsigned int)strtoul(value, NULL, 0);

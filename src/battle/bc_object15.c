@@ -15,7 +15,6 @@
 #include "battle/bc_object15.h"
 
 extern BattleSpriteAnim *D_800EBF24[];
-extern u8 D_800FB408[];
 extern u8 D_800E6658[];
 extern void *D_800EC96C[];
 extern void *D_800EC980[];

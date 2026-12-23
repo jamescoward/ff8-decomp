@@ -415,10 +415,10 @@ s32 GetPressedButtons(s32 idx, s32 offset) {
     return GetHistoricalFrame(idx, offset)->currentlyPressedButtons;
 }
 
-u16 GetAutoRepeatedButtons(s32 idx, s32 offset) {
+s32 GetAutoRepeatedButtons(s32 idx, s32 offset) {
     GamePadInputFrame *frame = GetHistoricalFrame(idx, offset);
-    return frame->autoRepeatedButtons[0] | frame->autoRepeatedButtons[1] | frame->autoRepeatedButtons[2] |
-        frame->autoRepeatedButtons[3];
+    return (u16)(frame->autoRepeatedButtons[0] | frame->autoRepeatedButtons[1] | frame->autoRepeatedButtons[2] |
+        frame->autoRepeatedButtons[3]);
 }
 
 s32 GetNewlyPressedButtons(s32 idx, s32 offset) {

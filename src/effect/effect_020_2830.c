@@ -7,6 +7,14 @@
 #include "effect/lib/entity.h"
 #include "effect/effect_020_2830.h"
 
+void func_801A6890(EffectEntity *entity);
+
+static void func_801A6808(EffectEntity *entity);
+
+static void func_801A67D4(EffectEntity *entity);
+
+static void func_801A6784(EffectEntity *entity);
+
 #define EFFECT_TINT_MAX 0x400
 
 #define EFFECT_TINT_STEP 0x100
@@ -256,10 +264,29 @@ static void func_801A6808(EffectEntity *entity) {
     }
 }
 
-void func_801A6890(void) {
+void func_801A6890(EffectEntity *entity) {
 }
 
-INCLUDE_ASM("asm/ovl/effect_020/nonmatchings/effect_020_2830", func_801A6898);
+s32 func_801A6898(EffectEntity *entity) {
+    EffectHandler handlers[4] = { func_801A6784, func_801A67D4, func_801A6808,
+                                  func_801A6890 };
+
+    effectCacheSlotAnchors(entity);
+    effectUpdateModelBounds(entity);
+    handlers[entity->pc](entity);
+    if (entity->unk024 == 0) {
+        func_800C4764(D_801A6E1C, 0, 0x80);
+    }
+    entity->unk024++;
+    if (entity->flags & EFFECT_FLAG_STOP) {
+        if (entity->wait != 0) {
+            return 0;
+        }
+        effectReleaseWait(entity);
+        return 2;
+    }
+    return 0;
+}
 
 static void func_801A6974(EffectEntity *entity) {
     entity->pc++;

@@ -3,6 +3,8 @@
  * @brief "Sorceress" Spawn
  */
 #include "common.h"
+#include "battle/bc_object11.h"
+#include "psxsdk/libcd.h"
 
 INCLUDE_ASM("asm/ovl/effect_209/nonmatchings/effect_209", func_801A0000);
 
@@ -44,7 +46,16 @@ INCLUDE_ASM("asm/ovl/effect_209/nonmatchings/effect_209", func_801A4CE4);
 
 INCLUDE_ASM("asm/ovl/effect_209/nonmatchings/effect_209", func_801A4D14);
 
-INCLUDE_ASM("asm/ovl/effect_209/nonmatchings/effect_209", func_801A4D48);
+static void func_801A4D48(CVECTOR arg0) {
+    s32 i;
+
+    D_800E3E80 = arg0;
+    for (i = 0; i < D_800EF2D0_COUNT; i++) {
+        if (D_800EF2D0[i].flags & BATTLE_SLOT_FLAG_UNK02) {
+            D_800EF2D0[i].unk02C.cv = arg0;
+        }
+    }
+}
 
 INCLUDE_ASM("asm/ovl/effect_209/nonmatchings/effect_209", func_801A4DB4);
 

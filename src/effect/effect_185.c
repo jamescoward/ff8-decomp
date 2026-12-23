@@ -3,6 +3,25 @@
  * @brief Shiva Summon (Diamond Dust)
  */
 #include "common.h"
+#include "battle/bc_object11.h"
+#include "effect/lib/emit_mode.h"
+#include "psxsdk/libcd.h"
+
+extern s32 D_801B1088;
+
+extern func_800B2A84_List D_801B0E14;
+
+typedef struct {
+    /** 0x00 */ func_800B2A84_Node node;
+    /** 0x0C */ s16 unkC;
+    /** 0x0E */ s16 unkE;
+    /** 0x10 */ SVECTOR unk10;
+    /** 0x18 */ s16 unk18;
+    /** 0x1A */ s16 unk1A;
+    /** 0x1C */ s16 unk1C;
+    /** 0x1E */ s16 unk1E;
+    /** 0x20 */ s16 unk20;
+} D_801B0E14_Node;
 
 INCLUDE_ASM("asm/ovl/effect_185/nonmatchings/effect_185", func_80190000);
 
@@ -58,9 +77,38 @@ INCLUDE_ASM("asm/ovl/effect_185/nonmatchings/effect_185", func_80193BD0);
 
 INCLUDE_ASM("asm/ovl/effect_185/nonmatchings/effect_185", func_80193C74);
 
-INCLUDE_ASM("asm/ovl/effect_185/nonmatchings/effect_185", func_80193CA8);
+void func_80193CA8(s16 **arg0, SVECTOR *arg1) {
+    arg1->vx = *(*arg0)++ * D_801B1088;
+    arg1->vy = *(*arg0)++;
+    arg1->vz = *(*arg0)++;
+}
 
-INCLUDE_ASM("asm/ovl/effect_185/nonmatchings/effect_185", func_80193CF8);
+s32 func_80193CF8(s32 arg0, s32 arg1) {
+    s32 start;
+    s32 count;
+    s32 i;
+
+    start = arg0;
+    if (arg1 > 0) {
+        count = arg1 >> 8;
+        for (i = 0; i < count; i++) {
+            arg0 = rsin(arg0 / 4);
+        }
+    } else if (arg1 < 0) {
+        arg1 = -arg1;
+        count = arg1 >> 8;
+        arg0 = ONE - arg0;
+        for (i = 0; i < count; i++) {
+            arg0 = rsin(arg0 / 4);
+        }
+        arg0 = ONE - arg0;
+    } else {
+        return arg0;
+    }
+    count = (arg1 & 0xFF) + 1;
+    arg0 *= count;
+    return (arg0 + start * (256 - count)) >> 8;
+}
 
 INCLUDE_ASM("asm/ovl/effect_185/nonmatchings/effect_185", func_80193DF0);
 
@@ -104,7 +152,13 @@ INCLUDE_ASM("asm/ovl/effect_185/nonmatchings/effect_185", func_80197600);
 
 INCLUDE_ASM("asm/ovl/effect_185/nonmatchings/effect_185", func_8019788C);
 
-INCLUDE_ASM("asm/ovl/effect_185/nonmatchings/effect_185", func_80197958);
+static void func_80197958(s32 (*arg0)(D_801B0E14_Node *)) {
+    D_801B0E14_Node *task;
+
+    task = func_800B2A84(&D_801B0E14, arg0);
+    task->unkC = 0;
+    task->unkE = 0;
+}
 
 INCLUDE_ASM("asm/ovl/effect_185/nonmatchings/effect_185", func_80197984);
 

@@ -346,6 +346,7 @@ In these the C does leave the local unset on some path:
 | `func_80021C10` (`src/gf_curve.c`) | `curve`, `magicId`, `jValue`, `bonus` | a `kind` that isn't a stat |
 | `func_8009CF38`, `func_8009DEF0`, `func_8009E110` (`src/battle/bc_object2.c`) | `dmg`, `s1`, `var_s1` | an attack type the `switch` doesn't list |
 | `func_800A4B88` (`src/battle/bc_object3.c`) | `var_s0` | a count of 0 |
+| `func_800DE0C0` (`src/battle/bc_object21.c`) | `candidates[3]` | three candidates and a random value of 32766 or 32767, which gives index 3 |
 | `func_800B2224` (`src/battle/bc_object9.c`) | `ret` | a size of 0 |
 | `func_8009AC9C` (`src/field/fe_object1.c`) | `bestIdx` | the point is in no triangle |
 | `func_800A8DAC`, `func_800A97E4` (`src/field/fe_object1b.c`) | `ret` | most commands |
@@ -367,7 +368,7 @@ arguments are leftover registers. Passing a value changes the output:
 - `PrintDebugText` in `src/debug/debug.c` and `src/debug/debug_menu.c` is called with the text
   only; it hands three more arguments to `sprintf`, which these formats don't use.
 - `func_800AB9B4` (`src/battle/bc_object6.c`) calls `func_800AA034` with four of its five. The fifth
-  is never used, and the guarded C passes 0.
+  is never used, and the C, which matches, leaves it out too.
 
 Answered in the port for one kind: about 40 effects call `effectDrawScriptStart` through a cast that
 passes nothing (`((void (*)())func)()`), as `lib/particlestep.c` and `lib/spawn.c` do with a function
@@ -420,18 +421,16 @@ Answered for the four functions named above: each now returns `s32`, narrowed in
 `applyButtonRemapTranslation` takes one. They have one declaration each, which every caller uses. The
 same change should work for the calls with no prototype, one function at a time.
 
-Seven functions are still open. A prototype with their present types changes the output of the callers
-below, which have none in scope. The change above hasn't been tried on them yet:
+Answered for five more in the same way: `findPartySlot`, `findCharacterSlot`, `encodeCardFilename`,
+`getRenderFlag` and `GetAutoRepeatedButtons`.
 
-| Function | Narrow types | Callers without a prototype |
-|---|---|---|
-| `findBattlePartySlot` (`src/283B0.c`) | takes and returns `u8` | `opHandler_ADDPARTY`, `opHandler_SUBPARTY`, `opHandler_CHANGEPARTY`, `opHandler_ISPARTY`, `opHandler_SETPARTY2` |
-| `findPartySlot` (`src/283B0.c`) | takes and returns `u8` | `opHandler_ADDPARTY`, `opHandler_CHANGEPARTY` |
-| `findCharacterSlot` (`src/283B0.c`) | takes and returns `u8` | `opHandler_SETDRESS`, `opHandler_GETDRESS`, `opHandler_ADDPARTY`, `opHandler_CHANGEPARTY`, `opHandler_SETPARTY`, `opHandler_SUBMEMBER`, `opHandler_ISMEMBER`, `opHandler_RESETGF`, `opHandler_HOLD`, `opHandler_WHOAMI` |
-| `encodeCardFilename` (`src/ui/display.c`) | takes `s16` and `s8` | `func_80099348`, which passes 0xBE as the `s8` |
-| `getRenderFlag` (`src/render.c`) | returns `u8` | `func_80035E8C`, `func_801F04E8` |
-| `GetAutoRepeatedButtons` (`src/peripherals/gamepad.c`) | returns `u16` | `func_800CFF54`, `updateResults` |
-| `func_8009C8E0` (`src/world/we_object1.c`) | takes `u16` | `WorldMain`, which passes an `s16` |
+Two are still open. A prototype with their present types changes the output of the callers below, which
+have none in scope, and the change above changes other code:
+
+| Function | Narrow types | Callers without a prototype | What the change above breaks |
+|---|---|---|---|
+| `findBattlePartySlot` (`src/283B0.c`) | takes and returns `u8` | `opHandler_ADDPARTY`, `opHandler_SUBPARTY`, `opHandler_CHANGEPARTY`, `opHandler_ISPARTY`, `opHandler_SETPARTY2` | `func_800381BC` in its own file, which masks the argument and the result |
+| `func_8009C8E0` (`src/world/we_object1.c`) | takes `u16` | `WorldMain`, which passes an `s16` | the function itself, which then uses other registers |
 
 ## R19. Enum size on the 3DS
 

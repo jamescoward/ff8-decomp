@@ -9,6 +9,7 @@
 #include "effect/lib/drawscript.h"
 #include "effect/lib/entity.h"
 #include "effect/lib/func_801A0370.h"
+#include "effect/effect_096_9C10.h"
 
 void func_801A01B0(EffectEntity *entity);
 
@@ -524,9 +525,17 @@ INCLUDE_ASM("asm/ovl/effect_096/nonmatchings/effect_096_ADB4", func_8019FFF4);
 
 INCLUDE_ASM("asm/ovl/effect_096/nonmatchings/effect_096_ADB4", func_801A006C);
 
-INCLUDE_ASM("asm/ovl/effect_096/nonmatchings/effect_096_ADB4", func_801A0148);
+void func_801A0148(EffectEntity *entity) {
+    if (entity->wait == 0 || D_801A088C->unk4C == 1) {
+        entity->pc++;
+    }
+}
 
-INCLUDE_ASM("asm/ovl/effect_096/nonmatchings/effect_096_ADB4", func_801A0188);
+void func_801A0188(EffectEntity *entity) {
+    entity->unk010->unk063 = 0;
+    entity->flags |= EFFECT_FLAG_STOP;
+    entity->pc++;
+}
 
 void func_801A01B0(EffectEntity *entity) {
 }

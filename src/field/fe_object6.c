@@ -852,7 +852,7 @@ s32 opHandler_CSCROLL(ScriptContext *context) {
  */
 s32 opHandler_DSCROLLA(ScriptContext *context) {
     s32 val = POP(context);
-    u8 byte = D_80085230[val]->selfIndex;
+    u8 byte = PSX_NULLABLE(D_80085230[val])->selfIndex;
     g_fieldContext.slots[0].mode = 0;
     g_fieldContext.slots[0].submode = 0;
     g_fieldContext.slots[0].param = byte;
@@ -872,7 +872,7 @@ s32 opHandler_LSCROLLA(ScriptContext *context) {
     s32 val1 = POP(context);
     s32 val2 = POP(context);
     g_fieldContext.slots[0].timer = val1;
-    g_fieldContext.slots[0].param = D_80085230[val2]->selfIndex;
+    g_fieldContext.slots[0].param = PSX_NULLABLE(D_80085230[val2])->selfIndex;
     g_fieldContext.slots[0].mode = 1;
     g_fieldContext.slots[0].submode = 0;
     return 2;
@@ -888,7 +888,7 @@ s32 opHandler_CSCROLLA(ScriptContext *context) {
     s32 val1 = POP(context);
     s32 val2 = POP(context);
     g_fieldContext.slots[0].timer = val1;
-    g_fieldContext.slots[0].param = D_80085230[val2]->selfIndex;
+    g_fieldContext.slots[0].param = PSX_NULLABLE(D_80085230[val2])->selfIndex;
     g_fieldContext.slots[0].mode = 2;
     g_fieldContext.slots[0].submode = 0;
     return 2;
@@ -1049,7 +1049,7 @@ s32 opHandler_CSCROLL2(ScriptContext *context) {
 s32 opHandler_DSCROLLA2(ScriptContext *context) {
     s32 entityIdx = POP(context);
     s32 slotIdx = POP(context);
-    g_fieldContext.slots[slotIdx].param = D_80085230[entityIdx]->selfIndex;
+    g_fieldContext.slots[slotIdx].param = PSX_NULLABLE(D_80085230[entityIdx])->selfIndex;
     g_fieldContext.slots[slotIdx].mode = 0;
     g_fieldContext.slots[slotIdx].submode = 0;
     return 3;
@@ -1068,7 +1068,7 @@ s32 opHandler_LSCROLLA2(ScriptContext *context) {
     s32 entityIdx = POP(context);
     s32 slotIdx = POP(context);
     g_fieldContext.slots[slotIdx].timer = timer;
-    g_fieldContext.slots[slotIdx].param = D_80085230[entityIdx]->selfIndex;
+    g_fieldContext.slots[slotIdx].param = PSX_NULLABLE(D_80085230[entityIdx])->selfIndex;
     g_fieldContext.slots[slotIdx].mode = 1;
     g_fieldContext.slots[slotIdx].submode = 0;
     return 2;
@@ -1085,7 +1085,7 @@ s32 opHandler_CSCROLLA2(ScriptContext *context) {
     s32 entityIdx = POP(context);
     s32 slotIdx = POP(context);
     g_fieldContext.slots[slotIdx].timer = timer;
-    g_fieldContext.slots[slotIdx].param = D_80085230[entityIdx]->selfIndex;
+    g_fieldContext.slots[slotIdx].param = PSX_NULLABLE(D_80085230[entityIdx])->selfIndex;
     g_fieldContext.slots[slotIdx].mode = 2;
     g_fieldContext.slots[slotIdx].submode = 0;
     return 2;

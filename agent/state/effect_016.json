@@ -29,6 +29,26 @@
   "status": "matched",
   "updated": "2026-12-15"
  },
+ "asm/ovl/effect_016/nonmatchings/effect_016_1EBC/func_801A2260": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Second handler in func_801A2524's table. It reads a 4-byte step from the table at entity+0x34, indexed by the halfword at 0x3A: a last byte of 0xFF sets the stop flag and draws nothing, 0xFE waits until the counter at 0x24 reaches the step's third byte, and anything else copies the step to 0x30 and advances. The index only advances while D_801D8444 is 0. Unless stopped, it draws four semi-transparent 160x120 flat quads covering 320x240 in the colour at 0x30, then a draw mode primitive, and moves D_800FA5F0 past them."
+  ],
+  "status": "matched",
+  "updated": "2026-12-23"
+ },
+ "asm/ovl/effect_016/nonmatchings/effect_016_1EBC/func_801A28A4": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Counts the entity's s16 at offset 0x38 down by one on each call. When it reaches zero or below, it sets it to 0, calls func_801A25E8 on the entity and adds one to the entity's pc, so func_801A2924, which calls it as entry 0 of its handler table, uses the next handler from then on. Unlike func_801A2218, it doesn't check D_801D8444 before counting."
+  ],
+  "status": "matched",
+  "updated": "2026-12-23"
+ },
  "asm/ovl/effect_016/nonmatchings/effect_016_1EBC/func_801A2924": {
   "attempts": 1,
   "model": "opus",

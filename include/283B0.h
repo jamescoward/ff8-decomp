@@ -31,4 +31,7 @@ extern s32 fieldRandom(void);
 
 s32 getFieldTextSpeed(void);
 
+s32 findPartySlot(s32 characterId);
+s32 findCharacterSlot(s32 characterId);
+
 #endif

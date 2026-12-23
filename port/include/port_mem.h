@@ -41,6 +41,16 @@ void port_overlay_unpacked(const char *path);
  * the header of a field's data archive: make each one that still is one a pointer into psx_ram. */
 void port_file_ptrs(void *p, unsigned int count);
 
+/* Put the image of that disc of the game in the drive (port/runtime/disc.c). Returns 0 when the user has none.
+ * The game's screen that asks for a disc calls it first, and doesn't show when there is one
+ * (port/config/patches.txt). */
+int port_disc_insert(int number);
+
+/* The field overlay's tables of what is on the disc, which have another length on each (port/runtime/load.c):
+ * the files of each field, the entry there of each field number, and the movies. */
+extern void *port_field_files, *port_field_index, *port_field_movies;
+extern unsigned int port_field_movie_count;
+
 /* A scenario fixture was read and the game hasn't reached it yet (port/runtime/scenario.c): the
  * runtime is pressing Cross to get through the intro and the title menu, which starts its hand on
  * NEW GAME for it (port/config/patches.txt). */
@@ -50,6 +60,10 @@ int port_scenario_waiting(void);
  * memory it loads into (port/config/patches.txt). */
 void *port_func_801A0000(void *) __asm__("func_801A0000");
 
+/* The battle is about to read an effect from the disc: the log gets a line with its number, the acting
+ * entity (0 to 2 is the party, the enemies start at 3), and the action's command and ability. */
+void port_effect_load(int effect, int entity, int command, int ability);
+
 /* The battle starts the effect in memory by calling its first function, which returns its list of tasks,
  * NULL when there are none, and runs the list in every frame until it is empty. When there is no effect
  * the port knows, or one calls a function that has no C, the effect ends there: no list, and in *over
@@ -57,6 +71,28 @@ void *port_func_801A0000(void *) __asm__("func_801A0000");
 void *port_effect_start(void *(*entry)(void *), void *effect, unsigned char *over);
 int port_effect_run(int (*run)(void *), void *list);
 #define PORT_EFFECT(entry, effect) port_effect_start((void *(*)(void *))(entry), (effect), &(effect)->unk9)
+/* How many records of an action come after its first, from their count, which is 255 when it hit nothing. */
+#define PORT_ACTIONS_MORE(count) ((count) == 0xFF ? 0 : (count))
+/* The battle starts another action. */
+void port_effect_action(void);
+/* The battle is about to do one of the action's hits: 1 when port_effect_hits has done it already. */
+int port_effect_hit_done(const void *hit);
+/* Do the next of the action's hits that an effect that ended too early (port_effect_cut) has left, with the
+ * battle's own function. Returns 0 when there are none. */
+extern int port_effect_cut;
+int port_effect_hits(const void *action, void (*hit)(void *));
+/* End the time for boosting a summon. Returns 1 until the battle has worked out the damage (bc_object21.c). */
+int port_boost_open(void);
+/* Bring in the monster that takes over from the action's, for the effects that do that at their end. Returns 0
+ * (bc_object12.c). */
+int port_effect_monster(void);
+/* Take the character of a limit break out of the pose that the effect would have ended. Returns 0. */
+int port_effect_pose(void);
+/* Whether the battle still has something to wait for: 0 after an effect that did it all. */
+#define PORT_EFFECT_HITS()                                                 \
+    (port_effect_cut && ((D_800F16A4->unk0[1] == 0xFE && port_boost_open()) || \
+                         port_effect_hits(D_800F16A4, (void (*)(void *))func_800BFE1C) || port_effect_monster() || \
+                         port_effect_pose()))
 
 /* A frame of the scenario's mode is about to start: called at the top of the mode's frame loop
  * (port/config/patches.txt), so the runtime can count the game's frames, which the PS1 and the port

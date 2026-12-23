@@ -4,7 +4,6 @@
  */
 #include "common.h"
 #include "effect/effect_094_B47C.h"
-#include "effect/effect_094.h"
 #include "character.h"
 
 INCLUDE_ASM("asm/ovl/effect_094/nonmatchings/effect_094", func_801A0000);
@@ -180,22 +179,3 @@ void func_801A0788(s16 arg0) {
         }
     }
 }
-
-INCLUDE_ASM("asm/ovl/effect_094/nonmatchings/effect_094", func_801A07F4);
-
-INCLUDE_ASM("asm/ovl/effect_094/nonmatchings/effect_094", func_801A0944);
-
-INCLUDE_ASM("asm/ovl/effect_094/nonmatchings/effect_094", func_801A09F0);
-
-void func_801A0A10(void) {
-}
-
-INCLUDE_ASM("asm/ovl/effect_094/nonmatchings/effect_094", func_801A0A18);
-
-INCLUDE_ASM("asm/ovl/effect_094/nonmatchings/effect_094", func_801A0B14);
-
-INCLUDE_ASM("asm/ovl/effect_094/nonmatchings/effect_094", effectMatrixIdentity);
-
-INCLUDE_ASM("asm/ovl/effect_094/nonmatchings/effect_094", effectMatrixRotX);
-
-INCLUDE_ASM("asm/ovl/effect_094/nonmatchings/effect_094", effectMatrixRotY);

@@ -1179,7 +1179,7 @@ void func_8001D83C(SoundSeqTrack *track) {
         times = 0x100;
     }
     if (++track->unk70[track->panEnvSpeed] != times) {
-        track->unk00 = track->unk04[track->panEnvSpeed];
+        track->unk00 = PSX_NULLABLE(track->unk04[track->panEnvSpeed]);
         track->unk6E = track->unk78[track->panEnvSpeed];
     } else {
         track->panEnvSpeed = (track->panEnvSpeed - 1) & 3;
@@ -1238,7 +1238,7 @@ void func_8001D93C(SoundSeqTrack *track) {
  */
 void func_8001D9B8(SoundSeqTrack *track) {
     track->unk70[track->panEnvSpeed]++;
-    track->unk00 = track->unk04[track->panEnvSpeed];
+    track->unk00 = PSX_NULLABLE(track->unk04[track->panEnvSpeed]);
     track->unk6E = track->unk78[track->panEnvSpeed];
 }
 

@@ -2,5 +2,6 @@
 #define EFFECT_PARAMS_H
 
 #define EFFECT_ROT_Y_NEGATED 1
+#define EFFECT_TEXT_D_800FA5F0 1
 
 #endif /* EFFECT_PARAMS_H */

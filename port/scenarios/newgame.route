@@ -1,0 +1,147 @@
+# From the title to the first random battle, the way a player goes (port/tools/play.py).
+
+# The intro, and NEW GAME on the title menu, whose hand starts on Continue.
+wait 600
+tap cross 4
+wait 200
+tap up
+wait 20
+tap cross
+# The opening movie runs in field 74. In the infirmary, Squall keeps his name.
+field 180 5000
+wait 900
+talk 40
+mode script-menu
+wait 100
+tap start
+wait 20
+tap cross
+mode field
+wait 100
+talk 150
+field 181
+talk 300
+field 180
+talk 300
+# The corridor: Quistis talks when Squall walks up to her, twice.
+field 229
+wait 250
+hold down 500
+talk 60
+hold down 900
+# The class.
+field 232 3000
+talk 150
+wait 300
+# His desk gives him Quezacotl and Shiva, who keep their names, and shows the tutorial.
+hold right 20
+tap cross
+wait 200
+field 234
+talk 20
+field 235
+talk 40
+mode script-menu
+wait 100
+tap start
+wait 20
+tap cross
+wait 200
+mode script-menu
+wait 100
+tap start
+wait 20
+tap cross
+wait 200
+mode field
+tap cross
+wait 100
+mode script-menu
+tap triangle
+wait 100
+mode field
+tap triangle
+field 234
+wait 100
+tap cross
+# Quistis, at the front of the class, sends him to the Fire Cavern.
+field 232
+walk -139 -2016
+wait 60
+to 2
+talk 40
+wait 60
+exit 139
+# Selphie runs into him on the way to the lift, and wants to be shown around.
+wait 100
+walk -1500 -5700
+walk 19 -5700
+wait 100
+talk 60
+wait 60
+exit 137
+wait 200
+cross 0
+field 172
+wait 200
+talk 20
+wait 60
+cross 3
+field 165
+talk 60
+field 177
+talk 200
+field 165
+talk 60
+wait 60
+# The first save, at the save point in the hall.
+walk -700 -8593
+wait 60
+tap cross
+wait 60
+tap circle
+wait 150
+tap up
+wait 20
+tap cross
+wait 200
+tap cross
+wait 200
+tap cross
+wait 200
+tap triangle
+wait 60
+tap triangle
+wait 60
+tap triangle
+mode field
+wait 100
+# Quistis waits outside the front gate, shows how junctions work, and joins.
+exit 163
+cross 1
+field 162
+exit 161
+exit 160
+exit 159
+to 1
+talk 40
+mode script-menu
+talk 400
+mode field
+wait 100
+talk 40
+wait 60
+party 0 3
+# The world map, and a random battle: attack until it is won, then the result screens.
+cross 2
+mode world
+wait 300
+hold down 300
+roam 6000
+mode battle
+fight 900
+mode world
+talk 40
+wait 300
+where
+frame end

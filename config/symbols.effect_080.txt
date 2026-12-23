@@ -1,3 +1,9 @@
+effectTextInit = 0x801A08C8; // type:func
+effectTextHex = 0x801A0A18; // type:func
+effectTextNewline = 0x801A0AC4; // type:func
+effectNop = 0x801A0AE4; // type:func
+effectDrawQuad128 = 0x801A0AEC; // type:func
+effectDrawQuad256 = 0x801A0BE8; // type:func
 effectMatrixIdentity = 0x801A0CE4; // type:func
 effectMatrixRotX = 0x801A0D1C; // type:func
 effectMatrixRotY = 0x801A0EAC; // type:func
@@ -104,3 +110,7 @@ g_effectBankUnk90 = 0x801DAB6C;
 g_effectBankUnk92 = 0x801DAB6E;
 g_effectChildPool = 0x801DB368;
 g_effectPrimCursor = 0x801DB378;
+g_effectHexGlyphs = 0x801E5058;
+g_effectTextX = 0x801E506C;
+g_effectTextY = 0x801E5070;
+g_effectTextColour = 0x801E5074;

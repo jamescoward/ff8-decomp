@@ -39,12 +39,13 @@ u8 findBattlePartySlot(u8 characterId) {
  * @param characterId Character ID to search for.
  * @return Slot index (0-2) if found, 0xFF if not found.
  */
-u8 findPartySlot(u8 characterId) {
+s32 findPartySlot(s32 characterId) {
+    u8 id = characterId;
     s32 i;
 
     for (i = 0; i < 3; i++) {
-        if (g_gameState.mainData.party.partyMembers[i] == characterId) {
-            return i;
+        if (g_gameState.mainData.party.partyMembers[i] == id) {
+            return (u8)i;
         }
     }
 
@@ -57,12 +58,13 @@ u8 findPartySlot(u8 characterId) {
  * @param characterId Character ID to search for.
  * @return Slot index (0-7) if found, 0xFF if not found.
  */
-u8 findCharacterSlot(u8 characterId) {
+s32 findCharacterSlot(s32 characterId) {
+    u8 id = characterId;
     s32 i;
 
     for (i = 0; i < 8; i++) {
-        if (g_gameState.chars[i].characterId == characterId) {
-            return i;
+        if (g_gameState.chars[i].characterId == id) {
+            return (u8)i;
         }
     }
 

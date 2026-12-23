@@ -6,6 +6,30 @@
 #include "effect/effect_032_2FC0.h"
 #include "effect.h"
 #include "effect/lib/entity.h"
+#include "effect/lib/sprite.h"
+#include "effect/lib/tint.h"
+
+void func_801A38A0(EffectEntity *entity);
+
+static void func_801A3818(EffectEntity *entity);
+
+static void func_801A37E4(EffectEntity *entity);
+
+void func_801A3774(EffectEntity *entity);
+
+void func_801A3100(EffectEntity *entity);
+
+void func_801A2FE4(EffectEntity *entity);
+
+void func_801A2FC0(EffectEntity *entity);
+
+void func_801A3448(EffectEntity *entity);
+
+void func_801A329C(EffectEntity *entity);
+
+void func_801A3270(EffectEntity *entity);
+
+void func_801A31B0(EffectEntity *entity);
 
 #define EFFECT_TINT_MAX 0x400
 
@@ -27,10 +51,24 @@ INCLUDE_ASM("asm/ovl/effect_032/nonmatchings/effect_032_2FC0", func_801A2FC0);
 
 INCLUDE_ASM("asm/ovl/effect_032/nonmatchings/effect_032_2FC0", func_801A2FE4);
 
-void func_801A3100(void) {
+void func_801A3100(EffectEntity *entity) {
 }
 
-INCLUDE_ASM("asm/ovl/effect_032/nonmatchings/effect_032_2FC0", func_801A3108);
+static s32 func_801A3108(EffectEntity *entity) {
+    EffectHandler handlers[3] = { func_801A2FC0, func_801A2FE4, func_801A3100 };
+
+    handlers[entity->pc](entity);
+    effectDrawSprite(entity);
+    entity->unk024++;
+    if (entity->flags & EFFECT_FLAG_STOP) {
+        if (entity->wait != 0) {
+            return 0;
+        }
+        effectReleaseWait(entity);
+        return 2;
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/ovl/effect_032/nonmatchings/effect_032_2FC0", func_801A31B0);
 
@@ -38,10 +76,24 @@ INCLUDE_ASM("asm/ovl/effect_032/nonmatchings/effect_032_2FC0", func_801A3270);
 
 INCLUDE_ASM("asm/ovl/effect_032/nonmatchings/effect_032_2FC0", func_801A329C);
 
-void func_801A3448(void) {
+void func_801A3448(EffectEntity *entity) {
 }
 
-INCLUDE_ASM("asm/ovl/effect_032/nonmatchings/effect_032_2FC0", func_801A3450);
+static s32 func_801A3450(EffectEntity *entity) {
+    EffectHandler handlers[4] = { func_801A31B0, func_801A3270, func_801A329C,
+                                  func_801A3448 };
+
+    handlers[entity->pc](entity);
+    entity->unk024++;
+    if (entity->flags & EFFECT_FLAG_STOP) {
+        if (entity->wait != 0) {
+            return 0;
+        }
+        effectReleaseWait(entity);
+        return 2;
+    }
+    return 0;
+}
 
 static void func_801A34FC(EffectEntity *entity) {
     BattleTint *tint = D_800EF738;
@@ -148,10 +200,34 @@ static void func_801A3818(EffectEntity *entity) {
     }
 }
 
-void func_801A38A0(void) {
+void func_801A38A0(EffectEntity *entity) {
 }
 
-INCLUDE_ASM("asm/ovl/effect_032/nonmatchings/effect_032_2FC0", func_801A38A8);
+static s32 func_801A38A8(EffectEntity *entity) {
+    EffectHandler handlers[4] = { func_801A3774, func_801A37E4, func_801A3818, func_801A38A0 };
+
+    effectCacheSlotAnchors(entity);
+    effectUpdateModelBounds(entity);
+    handlers[entity->pc](entity);
+    if (entity->unk024 == 0) {
+        func_800C4764(D_801A3E6C, 0, 0x80);
+    }
+    if (entity->unk024 == 22) {
+        EffectTintScript *child =
+            effectSpawnTask(&D_801D2820, effectTintPlay, sizeof(EffectTintScript), entity);
+
+        child->steps = D_801A3E60;
+    }
+    entity->unk024++;
+    if (entity->flags & EFFECT_FLAG_STOP) {
+        if (entity->wait != 0) {
+            return 0;
+        }
+        effectReleaseWait(entity);
+        return 2;
+    }
+    return 0;
+}
 
 static void func_801A39B8(EffectEntity *entity) {
     entity->pc++;

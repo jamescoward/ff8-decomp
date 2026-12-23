@@ -80,7 +80,7 @@ def disc_files():
     image = open(path, "rb")
     out = {}
     for name, sector, size in re.findall(r"- path: (\S+)\n\s+sector: (\d+)\n\s+size: (\d+)", read(LOCK)):
-        if re.search(r"/(kernel\.bin|scene\.out|c0m\d+\.dat)$", name):
+        if re.search(r"/(kernel\.bin|scene\.out|init\.out|mngrp\.bin|c0m\d+\.dat)$", name):
             image.seek(int(sector) * SECTOR)
             out[os.path.basename(name)] = image.read(int(size))
     return out

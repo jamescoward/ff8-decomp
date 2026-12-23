@@ -41,6 +41,7 @@ void func_800CF4D4(s32 arg0);
 
 void func_800CF630(void);
 
+extern u8 D_800FB408[];
 extern s32 D_800FB434;
 extern DRAWENV *D_800FB43C;
 extern u32 D_800FB458[];

@@ -14,6 +14,9 @@
 #ifndef PORT_SCENARIO_MAIN_H
 #define PORT_SCENARIO_MAIN_H
 
+#include "ability.h"
+#include "character.h"
+#include "party_stats.h"
 #include "port_scenario.h"
 
 /* Set a variable of the game's, and tell the runtime, which lists what a fixture set for the
@@ -34,6 +37,98 @@ static void port_scenario_join(int slot, int character) {
     }
 }
 
+/* Before main looks whether the right disc is in the drive. */
+static void port_scenario_disc(void) {
+    PORT_SCENARIO_SET(g_fieldVars->expectedDiscId, port_scenario.disc);
+}
+
+static void port_scenario_equip(int slot) {
+    static const unsigned char spells[] = {MAGIC_FIRE, MAGIC_THUNDER, MAGIC_BLIZZARD, MAGIC_CURE, MAGIC_ESUNA, MAGIC_SLEEP};
+    int id = g_gameState.battleParty[slot], i;
+    CharacterData *c = &g_gameState.chars[id];
+    if (id == PARTY_SLOT_EMPTY) {
+        return;
+    }
+    c->commands[0] = ABILITY_MAGIC;
+    c->commands[1] = ABILITY_GF;
+    c->commands[2] = slot == 2 ? ABILITY_DRAW : ABILITY_ITEM;
+    for (i = 0; i < (int)sizeof spells; i++) {
+        c->magic[i].magicId = spells[i];
+        c->magic[i].quantity = 50;
+    }
+    /* Quezacotl, Shiva and Ifrit, one each */
+    c->junctedGfs = 1 << slot;
+    g_gameState.gfs[slot].exists |= GF_EXISTS;
+    g_gameState.gfs[slot].hp = 500;
+    if (port_scenario.kit == 2) {
+        c->currentHp = 1;
+    } else if (port_scenario.kit == 3) {
+        c->experience = 60000;
+        c->currentHp = 2000;
+    }
+    port_scenario_set(c, sizeof *c);
+    port_scenario_set(&g_gameState.gfs[slot], sizeof g_gameState.gfs[slot]);
+}
+
+/* kit=4: what src/debug/debug_menu.c's InitTestPartyMaxed gives, for the party the fixture has, with
+ * commands and spells that go by the seed. */
+static void port_scenario_equip_all(int level, unsigned int seed) {
+    static const u8 weapons[] = {WEAPON_LION_HEART, WEAPON_EHRGEIZ, WEAPON_EXETER, WEAPON_SAVE_THE_QUEEN,
+                                 WEAPON_SHOOTING_STAR, WEAPON_STRANGE_VISION};
+    static const u8 commands[][3] = {{ABILITY_MAGIC, ABILITY_GF, ABILITY_ITEM},
+                                     {ABILITY_MAGIC, ABILITY_DRAW, 0},
+                                     {ABILITY_GF, 0, ABILITY_ITEM}};
+    int i, j;
+
+    for (i = 0; i < GF_COUNT; i++) {
+        GfSaveData *gf = &g_gameState.gfs[i];
+        gf->exists |= GF_EXISTS;
+        gf->exp = (level - 1) * 500;
+        gf->completeAbilities[0] = -2;
+        gf->completeAbilities[1] = gf->completeAbilities[2] = -1;
+        gf->completeAbilities[3] = 0x3FFFFFF;
+    }
+    for (i = 0; i < 3; i++) {
+        int id = g_gameState.mainData.party.partyMembers[i];
+        CharacterData *c = &g_gameState.chars[id];
+        if (id >= (int)sizeof weapons) {
+            continue;
+        }
+        c->experience = (level - 1) * 1000;
+        c->weaponId = weapons[id];
+        c->junctedGfs = 0x9249 << i; /* every third GF */
+        for (j = 0; j < 3; j++) {
+            c->commands[j] = commands[i][j] ? commands[i][j] : ABILITY_CARD + (seed + i) % (ABILITY_MINIMOG - ABILITY_CARD + 1);
+        }
+        for (j = 0; j < MAGIC_SLOT_COUNT; j++) {
+            c->magic[j].magicId = MAGIC_FIRE + (seed * 7 + i * 17 + j) % MAGIC_SCAN;
+            c->magic[j].quantity = 100;
+        }
+    }
+    for (i = 0; i < ITEM_SLOT_COUNT; i++) {
+        g_gameState.mainData.itemSlots[i].id = i + 1;
+        g_gameState.mainData.itemSlots[i].count = 100;
+    }
+    g_gameState.mainData.limitBreaks.quistisLimits = g_gameState.mainData.limitBreaks.zellLimits = 0xFFFF;
+    g_gameState.mainData.limitBreaks.irvineLimits = 0xFF;
+    g_gameState.mainData.limitBreaks.angeloCompleted = g_gameState.mainData.limitBreaks.angeloKnown = 0xFF;
+    recalcPartyStats();
+    for (i = 0; i < GF_COUNT; i++) {
+        g_gameState.gfs[i].hp = g_battleChars.gfs[i].maxHp;
+    }
+    for (i = 0; i < 3; i++) {
+        int id = g_gameState.mainData.party.partyMembers[i];
+        if (id < (int)sizeof weapons) {
+            g_gameState.chars[id].currentHp = i == 2 ? g_battleChars.chars[i].maxHp / 8 : g_battleChars.chars[i].maxHp;
+        }
+    }
+    port_scenario_set(g_gameState.gfs, sizeof g_gameState.gfs);
+    port_scenario_set(g_gameState.chars, sizeof g_gameState.chars);
+    port_scenario_set(g_gameState.mainData.itemSlots, sizeof g_gameState.mainData.itemSlots);
+    port_scenario_set(&g_gameState.mainData.limitBreaks, sizeof g_gameState.mainData.limitBreaks);
+    port_scenario_set(&g_battleChars, sizeof g_battleChars);
+}
+
 static void port_scenario_apply(void) {
     if (port_scenario.kind == PORT_SCENARIO_NONE) {
         return;
@@ -51,6 +146,20 @@ static void port_scenario_apply(void) {
     }
     port_scenario_join(1, port_scenario.party1);
     port_scenario_join(2, port_scenario.party2);
+    if (port_scenario.kit == 4) {
+        port_scenario_equip_all(port_scenario.level != PORT_SCENARIO_UNSET ? port_scenario.level : 40,
+                                port_scenario.seed != PORT_SCENARIO_UNSET ? port_scenario.seed : 0);
+    } else if (port_scenario.kit != PORT_SCENARIO_UNSET) {
+        int i;
+        for (i = 0; i < 3; i++) {
+            port_scenario_equip(i);
+        }
+        for (i = 0; i < 8; i++) { /* the first items: potions and other medicine */
+            g_gameState.mainData.itemSlots[i].id = i + 1;
+            g_gameState.mainData.itemSlots[i].count = 20;
+        }
+        port_scenario_set(g_gameState.mainData.itemSlots, sizeof g_gameState.mainData.itemSlots);
+    }
     PORT_SCENARIO_SET(*(u16 *)((u8 *)&g_gameState.fieldVars + 256), port_scenario.var256);
     switch (port_scenario.kind) {
     case PORT_SCENARIO_WORLD:

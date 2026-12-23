@@ -40,6 +40,17 @@ The fork rules at the top of AGENTS.md apply.
 4. Get the structure right first (control flow, calls, types). Only reach for statement order,
    temporaries or register tricks when the diff is a handful of instructions.
 
+Three things to check when the structure looks right but the instructions don't:
+
+- gcc lays out a `switch` in source order. When the jump table's addresses aren't in the order of
+  the case values, put the cases in the order of the addresses.
+- When the original never moves a pointer's `++` across a call and yours does, see whether you copy
+  the parameter into a local first. Walk the parameter itself.
+- gcc 2.7.2 doesn't move instructions past a macro's `do { } while (0)`. When instructions stay on
+  one side of such a macro in yours and not in the original, or the other way round, the original
+  may have used another macro or a plain store. This is about macros the original plausibly had:
+  never add a `do { } while (0)` to hold instructions in place.
+
 ## What a match is not allowed to contain
 
 Raw addresses (outside `PSX_RAM`, see AGENTS.md) or offsets, inline asm, register pinning, casts that only exist to move bytes,

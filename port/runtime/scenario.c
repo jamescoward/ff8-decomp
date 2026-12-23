@@ -18,12 +18,20 @@
  *   buffer=         battle: which of its two display buffers (0 or 1) is in use when the stage shows
  *   party1= party2= the characters who are with Squall, by id (1 Zell, 2 Irvine, 3 Quistis, 4 Rinoa,
  *                   5 Selphie)
+ *   kit=1|2|3|4     the party can use magic, GFs, items and Draw, where a new game's can only attack: 1 as
+ *                   strong as the game starts them, 2 with 1 HP each, 3 at a high level.
+ *                   4 is for playing any battle to its end: every GF, 32 spells each, every item and limit
+ *                   break, at the level level= gives (1 to 100, 40 if it isn't there), with commands and spells
+ *                   that go by seed=. The third character is hurt enough for a limit break
  *   var256=N        the field scripts' variable 256, which most of them look at to see how far the
  *                   story is
+ *   disc=N          the disc of the game it is on, 1 to 4, which the program needs the image of. Without it,
+ *                   disc 1: a new game asks for that one
  *   reads=F,F,...   battle: the frames, counted as --ram-at counts them, in which the first reads the
  *                   battle starts after frame 1 count as done. A PS1 takes longer over each than the port
  *   pad=F:B,F:B,... pad 1's buttons from frame F of the mode on, counted as --ram-at counts them, as
- *                   --pad's numbers. Pads are nothing pressed until the first
+ *                   --pad's numbers. Pads are nothing pressed until the first. A long list
+ *                   takes several lines
  *   movie=N         the movie to play in place of the opening one, which field 74 starts with: 0 to 30
  *                   on disc 1. The log then says when each of its pictures is decoded
  *   seed=N          what the game's rand starts from (the BIOS's srand), and the random sequences
@@ -40,10 +48,11 @@ PortScenario port_scenario = {
     PORT_SCENARIO_NONE,  PORT_SCENARIO_UNSET, PORT_SCENARIO_UNSET, PORT_SCENARIO_UNSET, PORT_SCENARIO_UNSET,
     PORT_SCENARIO_UNSET, PORT_SCENARIO_UNSET, PORT_SCENARIO_UNSET, PORT_SCENARIO_UNSET, PORT_SCENARIO_UNSET,
     PORT_SCENARIO_UNSET, PORT_SCENARIO_UNSET, PORT_SCENARIO_UNSET, PORT_SCENARIO_UNSET, PORT_SCENARIO_UNSET,
+    PORT_SCENARIO_UNSET, PORT_SCENARIO_UNSET, PORT_SCENARIO_UNSET,
 };
 
-#define MAX_READS 16
-#define MAX_PADS 32
+#define MAX_READS 512
+#define MAX_PADS 4096
 
 static int started;
 static unsigned int reads[MAX_READS], nreads, read_step; /* reads=, and the next one */
@@ -67,6 +76,8 @@ static const struct {
     {"seed", &port_scenario.seed},         {"buffer", &port_scenario.buffer},
     {"movie", &port_scenario.movie},       {"party1", &port_scenario.party1},
     {"party2", &port_scenario.party2},     {"var256", &port_scenario.var256},
+    {"kit", &port_scenario.kit},           {"level", &port_scenario.level},
+    {"disc", &port_scenario.disc},
 };
 
 /* A whole decimal or 0x number, with an optional minus sign. Returns 0 when s isn't one. */
@@ -202,7 +213,7 @@ unsigned int port_scenario_title_pad(void) {
 
 static FILE *pokes;
 
-#define MAX_RAM_DUMPS 8
+#define MAX_RAM_DUMPS 64
 static struct {
     unsigned int frame;
     const char *path;
@@ -251,6 +262,9 @@ void port_scenario_started(void) {
         if (port_scenario.seed != PORT_SCENARIO_UNSET) {
             fprintf(pokes, "seed %u\n", (unsigned int)port_scenario.seed);
         }
+        if (port_scenario.disc > 1) {
+            fprintf(pokes, "disc %d\n", port_scenario.disc);
+        }
         for (i = 0; i < npads; i++) {
             fprintf(pokes, "pad %u %u\n", pads[i].frame, pads[i].buttons);
         }
@@ -269,19 +283,16 @@ unsigned int port_scenario_pad(void) {
     return buttons;
 }
 
-/* The field overlay's table of movies (g_movieTable): the first sector and the size of movie.ovl, then
- * of each movie of the disc. */
-#define MOVIE_TABLE 0x800C2D14
-#define MOVIE_TABLE_ENTRIES 32
 #define OPENING_MOVIE 30
 
 void port_scenario_field_landed(void) {
-    uint32_t(*movies)[2] = (uint32_t(*)[2])(psx_ram + (MOVIE_TABLE & (PSX_RAM_SIZE - 1))) + 1;
+    /* The first sector and the size of movie.ovl, then of each movie of the disc. */
+    uint32_t(*movies)[2] = (uint32_t(*)[2])port_field_movies + 1;
     int movie = port_scenario.movie;
     if (movie == PORT_SCENARIO_UNSET) {
         return;
     }
-    if (movie < 0 || movie >= MOVIE_TABLE_ENTRIES - 1 || movies[movie][1] == 0) {
+    if (movie < 0 || movie >= (int)port_field_movie_count - 1 || movies[movie][1] == 0) {
         port_fatal("the disc has no movie %d", movie);
     }
     port_log("scenario: movie %d, %u bytes from sector %u\n", movie, (unsigned int)movies[movie][1],

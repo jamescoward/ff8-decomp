@@ -10,6 +10,7 @@
 
 /** @brief Cursor this frame's prims are written through. */
 extern void *g_effectPrimCursor;
+extern void *D_801D8F20;
 /** @brief The sixteen hex digit glyphs, cached from the main string table. */
 extern u8 g_effectHexGlyphs[];
 /** @brief Debug text cursor: X, Y, and the colour the glyphs are drawn in. */

@@ -1,0 +1,6 @@
+#ifndef EFFECT_PARAMS_H
+#define EFFECT_PARAMS_H
+
+#define EFFECT_TEXT_D_800FA5F0 1
+
+#endif /* EFFECT_PARAMS_H */
