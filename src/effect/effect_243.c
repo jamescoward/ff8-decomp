@@ -56,7 +56,7 @@ static s32 func_801A18F0(RECT *arg0, u16 *arg1);
 void func_801A0FB4(s32 arg0);
 void func_801A114C(s32 arg0);
 D_801CCF78_Struct *func_801A11DC(s32 arg0);
-MATRIX *func_801A1324(void);
+D_801CD108_Struct *func_801A1324(void);
 s32 func_801A1674(s32 arg0);
 s32 func_801A16CC(s32 arg0);
 static s32 *func_801A16FC(s32 arg0);
@@ -283,7 +283,7 @@ void func_801A0FB4(s32 arg0) {
     }
     entry->unk18.word = 0x03000000;
     entry->unkCC = 0x808080;
-    entry->unk92 |= D_801CCF78_STRUCT_UNK92_FLAG_20;
+    entry->unk8C.pad |= D_801CCF78_STRUCT_UNK92_FLAG_20;
     entry->unkC8 = D_801CCF74->unkC.half[0];
     entry->unkCA = D_801CCF74->unkC.half[1];
     entry->unk94.pad = D_801CCF6C->unk1C;
@@ -523,7 +523,7 @@ static void func_801A1B14(s32 arg0) {
     x = (entry->unk0 & 0xFC0) >> 6;
     y = entry->unk2 & D_801CCF64_STRUCT_UNK9C_UNK2_FLAG_100;
     y >>= 4;
-    D_801CCF5C->unkFC.word = (D_801CCF78->unk92 & 0x60) | flag | x | y;
+    D_801CCF5C->unkFC.word = (D_801CCF78->unk8C.pad & 0x60) | flag | x | y;
     D_801CCF5C->unkF8 = 0;
 }
 
@@ -627,9 +627,9 @@ void func_801A3410(void) {
     s32 val56 = temp->unk50[1].half.unk2;
     s32 val5A = temp->unk50[2].half.unk2;
 
-    temp->unk8C = val52;
-    temp->unk8E = val56;
-    temp->unk90 = val5A;
+    temp->unk8C.vx = val52;
+    temp->unk8C.vy = val56;
+    temp->unk8C.vz = val5A;
 }
 
 void func_801A3438(void) {
@@ -687,9 +687,9 @@ void func_801A3978(void) {
     s32 val56 = temp->unk50[1].half.unk2;
     s32 val5A = temp->unk50[2].half.unk2;
 
-    temp->unk8C = val52;
-    temp->unk8E = val56;
-    temp->unk90 = val5A;
+    temp->unk8C.vx = val52;
+    temp->unk8C.vy = val56;
+    temp->unk8C.vz = val5A;
 }
 
 void func_801A39A0(void) {
@@ -950,10 +950,10 @@ void func_801A451C(void) {
     D_801CCF78_Struct *src = D_801CCF78;
     SVECTOR *rotation = &D_801CCF5C->unk90;
 
-    rotation->vx = src->unk8C;
-    rotation->vy = src->unk8E;
+    rotation->vx = src->unk8C.vx;
+    rotation->vy = src->unk8C.vy;
     rotation->vz = 0;
-    func_801A2F20(&src->unk94, rotation, src->unk90 * 16, 0);
+    func_801A2F20(&src->unk94, rotation, src->unk8C.vz * 16, 0);
     D_801CCF5C->unk48 = 0;
     D_801CCF5C->unk44 = NULL;
     D_801CCF5C->unk40 = 0;
@@ -1663,7 +1663,7 @@ void func_801A8A34(void) {
 void func_801A8A4C(void) {
     // The match needs both variables reused for an address and then a number, so both are integers.
     intrptr_t value = D_801CCF7C[1];
-    intrptr_t limit = (intrptr_t)&D_801CCF78->unk8C;
+    intrptr_t limit = (intrptr_t)&D_801CCF78->unk8C.vx;
 
     value += limit; // the script holds a byte offset from unk8C
     value = *(s16 *)value;
@@ -1678,7 +1678,7 @@ void func_801A8A4C(void) {
 void func_801A8AA0(void) {
     // The match needs both variables reused for an address and then a number, so both are integers.
     intrptr_t value = D_801CCF7C[1];
-    intrptr_t limit = (intrptr_t)&D_801CCF78->unk8C;
+    intrptr_t limit = (intrptr_t)&D_801CCF78->unk8C.vx;
 
     value += limit; // the script holds a byte offset from unk8C
     value = *(s16 *)value;
@@ -1699,8 +1699,8 @@ void func_801A8AF4(void) {
 
     other += offset;
     value += offset;
-    value = ((D_801CCF78_Struct *)value)->unk8C;
-    if (value >= ((D_801CCF78_Struct *)other)->unk8C) {
+    value = ((D_801CCF78_Struct *)value)->unk8C.vx;
+    if (value >= ((D_801CCF78_Struct *)other)->unk8C.vx) {
         D_801CCF60->unk3E = entry->unkC8;
     } else {
         D_801CCF7C += 3;
@@ -1714,7 +1714,7 @@ void func_801A8B7C(void) {
     s32 max;
 
     base += value; // the script holds a byte offset from unk8C
-    value = ((D_801CCF78_Struct *)base)->unk8C;
+    value = ((D_801CCF78_Struct *)base)->unk8C.vx;
     max = script[3]; // the match needs this read before the first comparison
     if (value >= script[2] && value <= max) {
         // The offset is in bytes.
@@ -2185,7 +2185,7 @@ void func_801ABCF4(void) {
 INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801ABCFC);
 
 void func_801ABDA4(void) {
-    D_801CCF78->unk92 = D_801CCF7C[1];
+    D_801CCF78->unk8C.pad = D_801CCF7C[1];
     D_801CCF78->unk94.pad = D_801CCF7C[2];
     D_801CCF7C += 3;
 }
@@ -2221,23 +2221,23 @@ static s32 func_801ABDFC(void) {
 INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801ABE88);
 
 void func_801ABF28(void) {
-    MATRIX *matrix = func_801A1324();
+    D_801CD108_Struct *matrix = func_801A1324();
     s32 *src;
     s32 *dst;
     s16 *cell;
 
-    RotMatrix(&D_801CCF78->unk94, matrix);
+    RotMatrix(&D_801CCF78->unk94, &matrix->mtx);
     // The match needs both translations copied through pointers.
-    src = D_801CD108[0].t;
-    dst = matrix->t;
+    src = D_801CD108[0].mtx.t;
+    dst = matrix->mtx.t;
     dst[0] = src[0];
     dst[1] = src[1];
     dst[2] = src[2];
-    MulMatrix2(&D_801CD108[0], matrix);
+    MulMatrix2(&D_801CD108[0].mtx, &matrix->mtx);
     // matrix is one of the slots 1 to 63 of D_801CD108, so matrix[2] is another slot of that array.
     // For slots 62 and 63 the original writes past its end. The match needs the store made through
     // a pointer; assigning the element directly lets gcc load D_801CCF7C before the store.
-    cell = &matrix[2].m[1][1];
+    cell = &matrix[2].mtx.m[1][1];
     *cell = 0;
     D_801CCF7C += 2;
 }
@@ -2252,7 +2252,20 @@ INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801AC1EC);
 
 INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801AC2C0);
 
-INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801AC3A0);
+void func_801AC3A0(void) {
+    D_801CD108_Struct *matrix = func_801A1324();
+    s16 *cell;
+
+    SetRotMatrix(&D_801CD108[0].mtx);
+    SetTransMatrix(&D_801CD108[0].mtx);
+    RotTrans(&D_801CCF78->unk94, (VECTOR *)matrix->mtx.t, &D_801CCF5C->unkF0.word);
+    RotMatrix(&D_801CCF78->unk8C, &matrix->mtx);
+    // The match needs the store made through a pointer; assigning the field directly lets gcc load
+    // D_801CCF7C before the store.
+    cell = &matrix->parts.unk12;
+    *cell = 0;
+    D_801CCF7C += 2;
+}
 
 void func_801AC430(void) {
     D_801CCF7C += 2;
@@ -2404,13 +2417,13 @@ void func_801AD33C(void) {
 }
 
 void func_801AD37C(void) {
-    SetFarColor(D_801CCF78->unk8C, D_801CCF78->unk8E, D_801CCF78->unk90);
+    SetFarColor(D_801CCF78->unk8C.vx, D_801CCF78->unk8C.vy, D_801CCF78->unk8C.vz);
     SetFogNear(D_801CCF78->unk94.vx, D_801CCF78->unk94.vy);
     D_801CCF7C++;
 }
 
 void func_801AD3E4(void) {
-    SetFarColor(D_801CCF78->unk8C, D_801CCF78->unk8E, D_801CCF78->unk90);
+    SetFarColor(D_801CCF78->unk8C.vx, D_801CCF78->unk8C.vy, D_801CCF78->unk8C.vz);
     SetFogFar(D_801CCF78->unk94.vx, D_801CCF78->unk94.vy);
     D_801CCF7C++;
 }

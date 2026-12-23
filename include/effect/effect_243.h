@@ -168,10 +168,7 @@ typedef struct {
     /** 0x4E */ u8 pad4E[2];
     /** 0x50 */ D_801CCF78_Struct_Unk50 unk50[D_801CCF78_STRUCT_UNK50_COUNT];
     /** 0x68 */ D_801CCF78_Struct_Unk68 unk68;
-    /** 0x8C */ s16 unk8C;
-    /** 0x8E */ s16 unk8E;
-    /** 0x90 */ s16 unk90;
-    /** 0x92 */ s16 unk92;
+    /** 0x8C */ SVECTOR unk8C;
     /** 0x94 */ SVECTOR unk94;
     /** 0x9C */ s16 unk9C;
     /** 0x9E */ u8 pad9E[0x2];
@@ -299,6 +296,16 @@ typedef struct D_801CCF60_Struct {
     /** 0x4A */ u16 unk4A;
 } D_801CCF60_Struct;
 
+// The original keeps a halfword in the two bytes a MATRIX leaves unused between m and t.
+typedef union {
+    /** 0x00 */ MATRIX mtx;
+    struct {
+        /** 0x00 */ u8 pad0[0x12];
+        /** 0x12 */ s16 unk12;
+        /** 0x14 */ u8 pad14[0xC];
+    } parts;
+} D_801CD108_Struct;
+
 #define D_801AE294_COUNT 8
 #define D_801AE2F0_COUNT 12
 #define D_801CCF88_COUNT 128
@@ -325,7 +332,7 @@ extern s16 *D_801CCF7C;
 extern u8 D_801CCF88[D_801CCF88_COUNT];
 extern u8 D_801CD008[D_801CD008_COUNT];
 extern SVECTOR D_801CD0B8;
-extern MATRIX D_801CD108[D_801CD108_COUNT];
+extern D_801CD108_Struct D_801CD108[D_801CD108_COUNT];
 extern s16 D_801CD908[D_801CD908_COUNT];
 extern MATRIX D_801CDAC8[D_801CDAC8_COUNT];
 extern RECT D_801CDBC8[D_801CDBC8_COUNT];
