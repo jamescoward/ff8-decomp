@@ -17,7 +17,7 @@ is disc 1's (docs/port-plan.md has disc 2's).
 
 With --fight each battle is played to its end by a party of that level that has everything (kit=4 in
 port/runtime/scenario.c): the buttons go through the command menus at random, and one battle in ten is
-run from. The party, its commands and the buttons go by the seed and the battle, and are all in the fixture,
+run from, or fought after all when that doesn't work. The party, its commands and the buttons go by the seed and the battle, and are all in the fixture,
 so the emulator can play the same (tools/emu/scenario.lua). A run passes when the battle ends, however it ends,
 and the game goes on for two more seconds. For each it prints how it ended and what the port left out. Give
 --frames enough: 30000 is about eight minutes.
@@ -81,6 +81,7 @@ CROSS, CIRCLE, TRIANGLE, UP, RIGHT, DOWN, LEFT, ESCAPE = 0x40, 0x20, 0x10, 0x100
 CHOICES = [CROSS] * 55 + [DOWN] * 22 + [UP] * 8 + [LEFT] * 4 + [RIGHT] * 4 + [CIRCLE] * 2 + [TRIANGLE] * 3 + [0] * 2
 LIMIT_BREAK = [RIGHT, RIGHT | CROSS, RIGHT, 0]  # on Attack, when the character has one: Right has to stay held
 MENU_FRAME = 60  # the first menus come up soon after
+ESCAPE_FRAMES = 600  # how long to try to run: some fights don't allow it
 MAX_CHANGES = 4096  # as many as a fixture takes (MAX_PADS)
 
 
@@ -92,11 +93,11 @@ def fight(args, number):
     presses, frame = [], MENU_FRAME
     if pick.random() < 0.1:
         presses.append("%d:%d" % (frame, ESCAPE))
-    else:
-        while len(presses) < MAX_CHANGES - len(LIMIT_BREAK):
-            for button in LIMIT_BREAK if pick.random() < 0.05 else [pick.choice(CHOICES), 0]:
-                presses.append("%d:%d" % (frame, button))
-                frame += 3 if button else 2 + pick.randrange(3)
+        frame += ESCAPE_FRAMES
+    while len(presses) < MAX_CHANGES - len(LIMIT_BREAK):
+        for button in LIMIT_BREAK if pick.random() < 0.05 else [pick.choice(CHOICES), 0]:
+            presses.append("%d:%d" % (frame, button))
+            frame += 3 if button else 2 + pick.randrange(3)
     return lines + ["pad=" + ",".join(presses[i:i + 30]) for i in range(0, len(presses), 30)]
 
 
