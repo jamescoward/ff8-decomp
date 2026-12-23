@@ -10,6 +10,7 @@
 #include "ui/icon.h"
 #include "ui/window.h"
 #include "world/we_object11.h"
+#include "world/we_object0.h"
 #include "world/we_object10.h"
 #include "cd.h"
 #include "lzs.h"
@@ -106,7 +107,137 @@ void func_800C3CE4(MATRIX *arg0, MATRIX *arg1);
 #define FUNC_800C2C00_ENTRY_VALUE_MASK 0x0FFFFFFF
 #define FUNC_800C2C00_CLUT_STP 0x8000
 
+#ifdef NON_MATCHING
+void func_800BF80C(WorldBlock *p, s32 *ot, WorldPrimBank *pools) {
+    WorldBlockPolygon *poly = p->polygons;
+    WorldBlockPolygon *end = &p->polygons[p->polyCount];
+    // The vertices and then the normals follow the polygon list.
+    SVECTOR *normals = (SVECTOR *)end + p->vertCount;
+    func_800BFBFC_scratch *staged = (func_800BFBFC_scratch *)getScratchAddr(0);
+    func_800BFBFC_scratch *v0;
+    func_800BFBFC_scratch *v1;
+    func_800BFBFC_scratch *v2;
+    POLY_GT3 *prim = pools->gt3.base;
+    s32 limits[4];
+    CVECTOR color;
+    s32 winding;
+    s32 depth;
+    s32 textureFlags;
+    s32 tpageClut;
+    s32 level;
+    u16 uv0;
+    u16 uv1;
+    u16 uv2;
+    u16 clut;
+    u16 tpage;
+    u16 offset;
+    s32 i;
+
+    for (i = 0; i < 4; i++) {
+        limits[i] = (u16)D_800C53EC[i] * 2;
+    }
+
+    do {
+        v0 = &staged[poly->vertices[0]];
+        v1 = &staged[poly->vertices[1]];
+        v2 = &staged[poly->vertices[2]];
+
+        // Skip the polygon unless some vertex passed each of the two tests.
+        if ((v0->half.unk6 | v1->half.unk6 | v2->half.unk6) <= FUNC_800BFBFC_SCRATCH_UNK6_FLAG_100) {
+            continue;
+        }
+
+        gte_ldsxy3(v0->word.unk0, v1->word.unk0, v2->word.unk0);
+        gte_nclip();
+        gte_stopz(&winding);
+
+        depth = v1->sv.vz;
+        if (v0->sv.vz > depth) {
+            depth = v0->sv.vz;
+        }
+        if (v2->sv.vz > depth) {
+            depth = v2->sv.vz;
+        }
+        depth >>= 2;
+        if (winding <= 0 || depth < 0) {
+            continue;
+        }
+
+        textureFlags = poly->textureFlags;
+        gte_ldv3(&normals[poly->normals[0]], &normals[poly->normals[1]], &normals[poly->normals[2]]);
+
+        switch (textureFlags & (POLYGON_TEXTURE_UNK_01 | POLYGON_TEXTURE_UNK_02)) {
+        case POLYGON_TEXTURE_UNK_01:
+            color.r = 100;
+            break;
+        case POLYGON_TEXTURE_UNK_02:
+            color.r = 90;
+            break;
+        case (POLYGON_TEXTURE_UNK_01 | POLYGON_TEXTURE_UNK_02):
+            color.r = 80;
+            break;
+        default:
+            color.r = 128;
+            break;
+        }
+        color.g = color.r;
+        color.b = color.r;
+        color.cd = 0x34;
+        if (textureFlags & POLYGON_TEXTURE_UNK_10) {
+            color.cd |= 2;
+        }
+        gte_ldrgb(&color);
+        gte_ncct();
+
+        tpageClut = poly->tpageClut;
+        uv0 = poly->uv0;
+        if (textureFlags & POLYGON_TEXTURE_UNK_20) {
+            uv1 = poly->uv1;
+            uv2 = poly->uv2;
+            clut = D_800D2270[tpageClut].unk2;
+            tpage = D_800D2270[tpageClut].unk0;
+        } else if (textureFlags & POLYGON_TEXTURE_UNK_40) {
+            uv1 = poly->uv1;
+            uv2 = poly->uv2;
+            if (depth <= limits[3]) {
+                level = 3 - (depth < limits[0]) - (depth < limits[1]) - (depth < limits[2]);
+                clut = getClut(768 + level * 64, 192 + tpageClut);
+                tpage = getTPage(1, 0, 768, 256);
+                uv0 |= 0x8000;
+                uv1 |= 0x8000;
+                uv2 |= 0x8000;
+            } else {
+                clut = getClut((tpageClut & 0x3F) * 16, 255);
+                tpage = getTPage(0, 0, 768, 256);
+            }
+        } else {
+            clut = getClut(tpageClut % 16 * 16, 224 + tpageClut / 16);
+            tpage = getTPage(0, 0, tpageClut / 64 * 64, 256);
+            offset = (tpageClut & POLYGON_TPAGE_CLUT_UNK_10) << 3 | (tpageClut & POLYGON_TPAGE_CLUT_UNK_20) << 10;
+            uv0 = (uv0 & 0xFEFE) >> 1 | offset;
+            // The original stores the first vertex before it reads the other two.
+            prim->u0 = uv0;
+            prim->v0 = uv0 >> 8;
+            prim->clut = clut;
+            uv1 = (poly->uv1 & 0xFEFE) >> 1 | offset;
+            uv2 = (poly->uv2 & 0xFEFE) >> 1 | offset;
+        }
+        setUV3(prim, uv0, uv0 >> 8, uv1, uv1 >> 8, uv2, uv2 >> 8);
+        prim->clut = clut;
+        prim->tpage = tpage;
+        prim->pad3 = 0;
+
+        addPrim(&ot[depth >> 1], prim);
+        gte_strgb3_gt3(prim);
+        gte_stsxy3_gt3(prim);
+        prim++;
+    } while (++poly != end);
+
+    pools->gt3.base = prim;
+}
+#else
 INCLUDE_ASM("asm/ovl/world/nonmatchings/we_object11", func_800BF80C);
+#endif
 #ifdef NON_MATCHING
 void func_800BFBFC(s32 arg0) {
     func_800BFBFC_scratch *p;
