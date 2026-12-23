@@ -4,9 +4,10 @@
   "best_diff": 0,
   "model": "opus",
   "notes": [
-   "Not stuck. The last 6 differing instructions were scheduling around the two D_801CC9F8 stores; passing both addresses through one local fixed them."
+   "Not stuck. The last 6 differing instructions were scheduling around the two D_801CC9F8 stores; passing both addresses through one local fixed them.",
+   "Matched by the orchestrator: bc_object10.h declares func_801A0000 as battle's load buffer, so D_800EF724_FLAG_8000 moved next to D_800EF724 in battle.h and the overlay no longer includes bc_object10.h."
   ],
-  "status": "stuck",
+  "status": "matched",
   "updated": "2026-12-23"
  },
  "asm/ovl/effect_243/nonmatchings/effect_243/func_801A008C": {
