@@ -246,6 +246,9 @@ clock, the pads, HOME and sleep, and the data folder before `main` runs:
   game's core was busy for each, average and worst, split into the game's own code, its drawing calls, showing
   the picture and waiting for the GPU; how long the GPU drew; how much of core 2 the SPU and the movies took;
   the sound buffers that came late; and the disc's reads. Free memory is logged at the start.
+- When a person plays, `main.c` raises the vblank's interrupt for the vblanks that pass while the game works
+  too. PSY-Z raises it from `VSync` only, so a battle, which counts them, showed each picture for five vblanks
+  and not the PS1's four. A scripted run goes without, to be the same each time.
 - `include/ucontext.h` and `context.c` give `port/sdk/psyq.c`'s threads the part of
   `ucontext.h` they use, since the 3DS's C library has none.
 - The stubs are ARM code (`gen_stubs.py --arch arm`). `port/tools/check_3dsx.py` fails the
@@ -362,7 +365,7 @@ seconds or more each:
 | 1 A field | Walk with the Circle Pad or the d-pad. B (the PS1's Cross) talks, A (Circle) opens the menu. Is the picture whole, and the music clean? | 30 |
 | 2 A busy field | Only look: many people at once. | 30 |
 | 3 The world map | Walk until a battle starts: the change to it is the hardest thing for the picture. | 30 |
-| 4 A battle | Attack with B until it is won. It then goes to the world map, out at sea, where nothing more happens. | 12 to 15 |
+| 4 A battle | Attack with B until it is won. It then goes to the world map, out at sea, where nothing more happens. | 15 |
 | 5 The opening movie | Does the sound stay with the picture, and does either stutter? | 15 |
 | The game | Press B once for the title menu, then Up for NEW GAME and B, and play as far as it goes. | |
 

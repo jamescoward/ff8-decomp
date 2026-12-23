@@ -152,6 +152,21 @@ static const char *find_disc(void) {
  * the buttons the game read for the vblank before. */
 static unsigned int vblanks, pad_last;
 
+/* On the PS1 the vblank's interrupt comes while the game works too, and the battle counts them to show each
+ * picture for four. PSY-Z raises it from VSync, once for each vblank VSync waits for, so one that passed before
+ * was lost, and a battle's pictures lasted five. A load isn't made up for whole: a fade would jump. */
+#define MAX_MISSED 4
+void Psyz_CdVBlank(void);
+void Psyz_KernelVBlank(void);
+
+static void raise_missed_vblanks(void) {
+    unsigned int n = ctr_vblanks_missed();
+    for (n = n < MAX_MISSED ? n : MAX_MISSED; n > 0; n--) {
+        Psyz_CdVBlank();
+        Psyz_KernelVBlank();
+    }
+}
+
 static void on_vsync(void) {
     char frame[PSYZ_PAD_BUF_LEN];
     unsigned int pressed = 0;
@@ -169,6 +184,9 @@ static void on_vsync(void) {
     }
     if (port_script_active()) {
         port_script_vsync();
+    }
+    if (!port_script_repeats()) {
+        raise_missed_vblanks();
     }
     ctr_perf_vsync();
 }
