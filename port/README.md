@@ -236,8 +236,10 @@ clock, the pads, HOME and sleep, and the data folder before `main` runs:
   It logs each change of pad 1's buttons, as the game reads them.
 - `ctr.c` is its libctru side, apart from PSY-Z's headers (both define `s32` and `u32`, as
   different types): everything written to stderr also goes to `ff8.log` in the data folder and
-  to the debug log (Azahar's, or gdb's), and a CPU exception is logged with its registers before
-  the system handles it. After a fatal stop the bottom screen keeps the log until START.
+  to the debug log (Azahar's, or gdb's). A thread on core 2 writes the file and flushes it to the card, so that
+  a line costs the game no wait and isn't lost when the console is switched off. A CPU exception on any of the
+  program's threads is logged with its registers and the calls on its stack, and the bottom screen says so until
+  START ends it. After a fatal stop the bottom screen keeps the log until START.
 - `include/ucontext.h` and `context.c` give `port/sdk/psyq.c`'s threads the part of
   `ucontext.h` they use, since the 3DS's C library has none.
 - The stubs are ARM code (`gen_stubs.py --arch arm`). `port/tools/check_3dsx.py` fails the
