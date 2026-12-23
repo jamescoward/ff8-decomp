@@ -705,8 +705,9 @@ The port has no interrupts: the handler runs from `VSync()`, so none of them wou
 
 The port needs a macro in such a loop's body that is empty for the PS1 and waits in the port.
 
-Until then: `port/config/patches.txt` puts `VSync(0)` in each. A new loop like these shows as a
-program that hangs.
+Answered: `PSX_WAIT_INTERRUPT()` (`include/common.h`) is that macro, and each of these loops has it, as
+do two in `src/main.c` and the battle's pause loop. The port defines it as `VSync(0)`. A new loop like these
+shows as a program that hangs.
 
 ## R33. `VectorNormal`'s return value
 

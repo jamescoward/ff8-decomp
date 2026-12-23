@@ -107,6 +107,7 @@ s32 WorldMain(void)
         func_8009A7C0();
         func_8009CAE0(D_800C4F2C, NULL);
         while (g_renderMode == RENDER_BATTLE_RESULTS) {
+            PSX_WAIT_INTERRUPT();
         }
     }
     func_800C4644();
