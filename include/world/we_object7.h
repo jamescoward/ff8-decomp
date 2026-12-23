@@ -29,7 +29,7 @@ extern s16 D_800DCB58[5];
 extern s16 D_800DCB68[4];
 
 extern s32 func_800B454C(s32 arg0, s32 arg1);
-extern s32  func_800B4AA0(void);
+extern void func_800B4AA0(void);
 extern s32  func_800B7080(s32 idx, s32 count);
 extern void func_800B56A0(void);
 extern void func_800B7240(s32 v);
