@@ -1,0 +1,287 @@
+# Used by run effects-x 2026-12-23 to carry effect_243 changes onto the overlays holding its copies. Needs build/dedup/groups.json,
+# BASE=<commit the overlays were last brought up to> and the overlay names as arguments. RULES and LOW are specific to this run.
+"""Carry what changed in one overlay's C since a ref onto overlays that hold copies of it."""
+import sys,os,re,json,subprocess,collections,concurrent.futures
+ROOT=os.getcwd(); sys.path.insert(0,os.path.join(ROOT,'tools/dedup'))
+import propagate as P
+SRC=os.environ.get('SRC','effect_243'); BASE=os.environ['BASE']
+def sh(*a): return subprocess.run(a,capture_output=True,text=True).stdout
+def srcfiles(e): return P.overlay_sources(e)+P.overlay_headers(e)
+NAME=re.compile(r'\b((?:func|D|jtbl)_[0-9A-F]{8})(?=\b|_[A-Za-z])|\b((?:FUNC|D)_[0-9A-F]{8})(?=_[A-Z])|\b([A-Za-z_]\w*)\b')
+RULES=[(r'(D_801CCF78(?:\[[^\]]*\])?->)unkB0\b(?!\.)',r'\1unkB0.parts.unk0'),(r'(D_801CCF78(?:\[[^\]]*\])?->)unkB6\b',r'\1unkB0.parts.unk6')]
+class Chunk:
+    def __init__(s,lead,text,kind,name): s.lead,s.text,s.kind,s.name=lead,text,kind,name
+    @property
+    def key(s): return (s.kind,s.name)
+def classify(t):
+    b=P.strip_comments(t).strip()
+    if b.startswith('INCLUDE_ASM'):
+        return 'asm',re.search(r',\s*(\w+)\s*\)',b).group(1)
+    if b.startswith('#'):
+        m=re.match(r'#\s*define\s+(\w+)',b)
+        if m: return 'define',m.group(1)
+        return 'pp',b
+    if b.startswith('typedef'):
+        m=re.search(r'\}\s*(\w+)\s*;$',b) or re.search(r'\(\s*\*\s*(\w+)\s*\)',b) or re.search(r'(\w+)\s*;$',b)
+        return 'type',m.group(1)
+    m=re.match(r'(?:struct|union|enum)\s+(\w+)\s*\{',b)
+    if m: return 'type',m.group(1)
+    m=re.match(r'extern[^;(]*\(\s*\*\s*(\w+)',b)
+    if m: return 'extern',m.group(1)
+    if b.startswith('extern') and '(' not in b:
+        return 'extern',re.search(r'(\w+)\s*(?:\[[^\]]*\]\s*)*;$',b).group(1)
+    m=re.match(r'[^({=;]*?\b(\w+)\s*\(',b)
+    if m: return ('func' if b.endswith('}') else 'proto'),m.group(1)
+    return 'other',b[:60]
+def parse(text):
+    out=[];lead='';cur='';depth=0;inc=False
+    lines=text.split('\n')
+    end=''
+    if lines[-1]=='': lines.pop()
+    for l in lines:
+        line=l+'\n'
+        if inc:
+            lead+=line
+            if '*/' in l: inc=False
+            continue
+        if not cur:
+            s=l.strip()
+            if not s or s.startswith('//'): lead+=line; continue
+            if s.startswith('/*') and '*/' not in s: lead+=line; inc=True; continue
+            if s.startswith('/*') and s.endswith('*/') and s.count('*/')==1: lead+=line; continue
+        cur+=line
+        c=P.strip_comments(l)
+        if cur.lstrip().startswith('#'):
+            if not l.rstrip().endswith('\\'): out.append(Chunk(lead,cur,*classify(cur))); lead=cur=''
+            continue
+        depth+=c.count('{')-c.count('}')
+        cs=c.rstrip()
+        if depth==0 and (cs.endswith(';') or cs.endswith('}')):
+            out.append(Chunk(lead,cur,*classify(cur))); lead=cur=''
+    assert not cur,cur[:200]
+    return out,lead
+def norm(t): return re.sub(r'\s+',' ',P.strip_comments(t)).strip()
+def clean(c): return c.text
+def words(t): return set(re.findall(r'(?<!->)(?<!\.)\b([A-Za-z_]\w*)\b',P.strip_comments(t)))-P.KEYWORDS
+def load(e,ref=None):
+    out={}
+    for p in srcfiles(e):
+        rel=os.path.relpath(p,ROOT)
+        t=sh('git','show',ref+':'+rel) if ref else open(p).read()
+        if t: out[p]=parse(t)
+    return out
+def index(files): return {c.key:(p,c) for p,(cs,_) in files.items() for c in cs if c.kind!='pp'}
+GROUPS=json.load(open(P.GROUPS))
+def maps(T):
+    votes=collections.defaultdict(collections.Counter); f={}
+    for g in GROUPS:
+        a=[m for m in g['members'] if m['binary']==SRC]; b=[m for m in g['members'] if m['binary']==T]
+        if len(a)!=1 or len(b)!=1: continue
+        f[a[0]['name']]=b[0]['name']; votes[a[0]['name']][b[0]['name']]+=1000
+        try: x,y=P.asm_names(a[0]['asm']),P.asm_names(b[0]['asm'])
+        except FileNotFoundError: continue
+        ra,rb=P.asm_names(a[0]['asm'],True),P.asm_names(b[0]['asm'],True)
+        if len(ra)==len(rb): x,y=x+ra,y+rb
+        if len(x)==len(y):
+            for p,q in zip(x,y): votes[p][q]+=1
+    m={k:v.most_common(1)[0][0] for k,v in votes.items()}
+    return m,f
+LOW={'effect_006','effect_201','effect_202','effect_203','effect_204','effect_205','effect_206'}
+def low_base(T,p,t):
+    """These overlays load at 0x80190000, so 0x801A0000 in their code isn't their own start."""
+    if T not in LOW: return t
+    if p.endswith('.c'):
+        t=re.sub(r'^void func_800B(?:8FE4|9048)\([^)]*\); // bc_object10\.h [^\n]*\n','',t,flags=re.M)
+        if '#include "battle/bc_object10.h"' not in t:
+            t=t.replace('#include "battle/bc_object9.h"\n','#include "battle/bc_object9.h"\n#include "battle/bc_object10.h"\n',1)
+        t=re.sub(r'\(u8 \*\)(?:D_801A0000|func_80190000); // the start of this overlay[^\n]*','D_801A0000; // the offset counts from here, though this overlay is loaded at 0x80190000',t)
+    else:
+        t=re.sub(r'^func_800B2A84_List \*D_801A0000\(EffectAnimSet \*arg0\);\n','',t,flags=re.M)
+        c=P.overlay_sources(T)[0]
+        if p.endswith('/'+T+'.h') and 'extern u8 D_801A0000[];' not in t:
+            t=re.sub(r'^extern ','extern u8 D_801A0000[];\nextern ',t,count=1,flags=re.M)
+    return t
+def merge(T,log):
+    m,fmap=maps(T); un=set()
+    def ren(t):
+        def r(x):
+            a,b,c=x.groups()
+            if a:
+                if a not in m: un.add(a)
+                return m.get(a,a)
+            if b:
+                k=('func'+b[4:]) if b.startswith('FUNC') else b
+                n=m.get(k,k); return n.upper() if b.startswith('FUNC') else n
+            return m.get(c,c)
+        return NAME.sub(r,t)
+    S0,S1=index(load(SRC,BASE)),load(SRC); s1=index(S1)
+    RS1={}   # target key -> source chunk
+    for k,(p,c) in s1.items(): RS1[(k[0],ren(k[1]))]=c
+    RS0={(k[0],ren(k[1])):c for k,(p,c) in S0.items()}
+    files=load(T)
+    order={p:[c for c in cs] for p,(cs,_) in S1.items()}
+    placed=[]
+    def find(k):
+        for p,(cs,_) in files.items():
+            for i,c in enumerate(cs):
+                if c.key==k: return p,i,c
+    funcs=[]
+    def text(c,k): return ren(clean(c))
+    def lead(c,own='\n'):
+        # the source's comment above it, unless it names something the target doesn't have
+        if '//' not in c.lead and '/*' not in c.lead: return own if c.lead.startswith('\n') else ''
+        if '/* ---' in c.lead or '@file' in c.lead or '@brief' in c.lead: return own
+        un.clear(); l=ren(c.lead)
+        if any((k,u) in s1 for u in un for k in('func','asm','extern')): return own
+        return l
+    # existing chunks the source changed
+    for k,c in RS1.items():
+        if k[0]=='asm': continue
+        f=find(k)
+        if not f: continue
+        p,i,t=f; new=text(c,k)
+        if norm(t.text)==norm(new): continue
+        old=RS0.get(k)
+        same=old and norm(t.text) in(norm(ren(old.text)),norm(low_base(T,'x.c',ren(old.text))))
+        if not same and k[0]=='type' and old and norm(ren(old.text))!=norm(new):
+            try: same=P.field_places(P.named_fields(t.text))<=P.field_places(P.named_fields(new))
+            except Exception: same=False
+        if same:
+            t.text=new; placed.append(t)
+            l=lead(c,t.lead)
+            if '//' in l or '/**' in l: t.lead=l
+        elif old is None or norm(old.text)!=norm(c.text): log.append('conflict %s %s'%k)
+    for sname,tname in fmap.items():
+        if ('func',sname) not in s1: continue
+        tn=tname; f=find(('asm',tn))
+        if not f: continue
+        c=s1[('func',sname)][1]
+        p,i,t=f
+        un.clear(); new=ren(clean(c))
+        bad=[u for u in un if ('func',u) in s1 or ('asm',u) in s1 or ('extern',u) in s1]
+        if bad: log.append('skip %s unmapped %s'%(tn,bad[:3])); continue
+        if new.startswith('static ') and P.overlay_users(T,tn,p): new=new[7:]
+        t.kind='func'; t.text=new; t.lead=lead(c,t.lead); placed.append(t); funcs.append(tn)
+        if '//' in t.lead or '/*' in t.lead: pass
+    # prototypes of the placed functions follow the source
+    def insert(k):
+        c=RS1[k]; sp=next(p for p,cs in order.items() if any(x is c for x in cs)); cs=order[sp]; at=next(i for i,x in enumerate(cs) if x is c)
+        hdr=sp.endswith('.h'); spot=None
+        for x in reversed(cs[:at]):
+            if x.kind!=c.kind: 
+                if x.kind in('func','asm') : continue
+                if spot is None and c.kind=='type' and False: pass
+                continue
+            f=find((x.kind,ren(x.name)))
+            if f and f[0].endswith(sp[-2:]): spot=f; break
+        new=Chunk(lead(c),text(c,k),c.kind,k[1])
+        if spot: p,i=spot[0],spot[1]+1
+        else:
+            cand=[p for p in files if p.endswith(sp[-2:])]
+            if hdr: 
+                p=P.own_header(funcpath) if funcpath and P.own_header(funcpath) in files else (cand[0] if cand else None)
+                if p is None: log.append('no header'); return None
+            else: p=funcpath or cand[0]
+            cs2=files[p][0]
+            if k[0] in('extern','proto'):
+                same=[i for i,x in enumerate(cs2) if x.kind==k[0]]; i=same[-1]+1 if same else None
+            else: i=None
+            if i is None:
+                inc=[i for i,x in enumerate(cs2) if x.kind in('pp',) and x.text.startswith('#include')]+[i for i,x in enumerate(cs2) if x.kind=='define' and k[0]!='define' and i<60 and not any(y.kind=='func' for y in cs2[:i])]
+                i=(max(inc)+1) if inc else 2
+            if not new.lead.startswith('\n'): new.lead='\n'+new.lead
+        files[p][0].insert(i,new); placed.append(new); return new
+    funcpath=None
+    for tn in funcs:
+        funcpath=find(('func',tn))[0]
+        k=('proto',tn); 
+        if k in RS1:
+            f=find(k); t=text(RS1[k],k); st=find(('func',tn))[2].text.startswith('static ')
+            if t.startswith('static ') and not st: t=t[7:]
+            if f:
+                if norm(f[2].text)!=norm(t): f[2].text=t
+            else:
+                n=insert(k)
+                if n: n.text=t
+        else:
+            f=find(k)
+            if f:  # the source needs none: only the types follow
+                sig=P.signature_of(find(('func',tn))[2].text) if hasattr(P,'signature_of') else None
+                if sig and norm(f[2].text)!=norm(sig+';') : f[2].text=sig+';\n'
+    # everything the new text names
+    srcinc=[c.text.strip() for p,(cs,_) in S1.items() for c in cs if c.text.startswith('#include')]
+    done=0
+    while done<len(placed):
+        t=placed[done]; done+=1
+        path=next(p for p,(cs,_) in files.items() if any(c is t for c in cs)); funcpath=path if path.endswith('.c') else funcpath
+        incs=[c.text.strip() for c in files[path][0] if c.text.startswith('#include')]
+        for w in sorted(words(t.text)):
+            if any(find((k,w)) for k in('type','define','extern','proto')): 
+                continue
+            d=find(('func',w))
+            if d:
+                if ('proto',w) in RS1:
+                    n=insert(('proto',w)); st=d[2].text.startswith('static ')
+                    if n and n.text.startswith('static ') and not st: n.text=n.text[7:]
+                continue
+            if any(w in P.provides(i) for i in incs if not P.EFFECT_HEADER_RE.match(i)): continue
+            for k in('type','define','extern','proto'):
+                if (k,w) in RS1: insert((k,w)); break
+            else:
+                if re.match(r'[a-z]$',w): continue
+                if any(w in P.provides(i) for i in incs): continue
+                for i in srcinc:
+                    if not P.EFFECT_HEADER_RE.match(i) and i not in incs and w in P.direct_provides(i) and path.endswith('.c'):
+                        j=[n for n,c in enumerate(files[path][0]) if c.text.startswith('#include')][-1]+1
+                        files[path][0].insert(j,Chunk('',i+'\n','pp',i)); incs.append(i); break
+    # includes the source dropped
+    old_inc={c.text.strip() for p,(cs,_) in load(SRC,BASE).items() if p.endswith('.c') for c in cs if c.text.startswith('#include')}
+    for i in old_inc-set(srcinc):
+        for p,(cs,_) in files.items():
+            if p.endswith('.c'): cs[:]=[c for c in cs if c.text.strip()!=i]
+    # what the source dropped
+    alltext=lambda: ' '.join(P.strip_comments(c.text) for cs,_ in files.values() for c in cs)
+    for k,old in RS0.items():
+        if k in RS1 or k[0] not in('type','define','proto'): continue
+        f=find(k)
+        if f and norm(f[2].text)==norm(ren(old.text)) and len(re.findall(r'\b%s\b'%k[1],alltext()))==(2 if k[0]=='x' else 1):
+            files[f[0]][0].pop(f[1])
+    # functions the source has no copy of still use a field it moved
+    for rx,to in RULES:
+        rx=ren(rx.replace('\\b','\0')).replace('\0','\\b')
+        for cs,_ in files.values():
+            for c in cs:
+                if c.kind=='func' and c not in placed: c.text=re.sub(rx,to,c.text)
+    changed=[]
+    for p,(cs,tail) in files.items():
+        t=''.join(c.lead+c.text for c in cs)+tail
+        t=re.sub(r'\n{3,}','\n\n',t) if t!=open(p).read() else t
+        t=low_base(T,p,t)
+        if t!=open(p).read():
+            changed.append(p); 
+            open(p,'w').write(t)
+    return funcs,changed
+def one(T):
+    log=[]; before={p:open(p).read() for p in srcfiles(T)}
+    cfiles=[p for p in before if p.endswith('.c')]
+    _,w0=P.build(T,cfiles)
+    try: funcs,ch=merge(T,log)
+    except Exception as e:
+        import traceback; 
+        for p,t in before.items(): open(p,'w').write(t)
+        return T,'error',[],traceback.format_exc().splitlines()[-4:]
+    if not ch: return T,'nothing',[],log
+    r=subprocess.run(['make','verify-'+T],capture_output=True,text=True); out=r.stdout+r.stderr
+    ok=r.returncode==0 and 'MATCH!' in r.stdout
+    err=[l for l in out.splitlines() if re.search(r'undeclared|syntax error|no member|structure has|conflicting|redefin|Error|MISMATCH|undefined ref|previous decl|incompatible',l) and 'mkdir' not in l][:12]
+    w1={p:len(re.findall(r'^%s:\d+: warning'%re.escape(os.path.relpath(p,ROOT)),out,re.M)) for p in cfiles}
+    warn={os.path.basename(p):(w0.get(p,0),n) for p,n in w1.items() if n>w0.get(p,0)}
+    if warn: err.append('WARN %s'%warn); err+= [l for l in out.splitlines() if ': warning' in l and 'src/effect/%s'%T in l][-6:]
+    if (not ok or warn) and '--keep' not in sys.argv:
+        for p,t in before.items(): open(p,'w').write(t)
+    return T,'ok' if ok and not warn else 'fail',funcs,log+err
+if __name__=='__main__':
+    ts=[a for a in sys.argv[1:] if a.startswith('effect_')]
+    with concurrent.futures.ProcessPoolExecutor(int(os.environ.get('J','2'))) as ex:
+        for T,st,f,l in ex.map(one,ts):
+            print(T,st,len(f),' '.join(f)); [print('   ',x[:220]) for x in l]; sys.stdout.flush()

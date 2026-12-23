@@ -52,3 +52,36 @@
 | 2026-12-23 | asm/ovl/effect_243/nonmatchings/effect_243/func_801A9C98 | 9 effect | 0x1d4 | opus | 3 | no | 0 | matched | 0 | 0 | It calls func_801A21F8 on the attachment at 0x60 of the battle slot picked by byte 0x1B of the current D_801CCF78 entry, passing the next script halfword, and reads the resulting x, y and z from D_801CCF5C at 0xF0. It stores them as 16.16 values in the entry's words at 0x5C, 0x60 and 0x64. When bit 0x8000 of D_801CCF60->unk4A is set, it first moves x and z along a script-given angle, by the slot's unk026 times a script-given scale. It then moves the script pointer on by 4 halfwords, or 2 without the bit, and calls the D_801AE2F0 handler selected by the entry's byte 0x18. No direct caller was found in the overlay's asm. commit 820b412. review: The C reads as natural code, uses existing struct fields and flags, and explains the one odd local reuse in a comment.. cost: pi $0.7198, review $0.0846 |
 | 2026-12-23 | asm/ovl/effect_252/nonmatchings/effect_252/func_801A523C | 9 effect | 0x1e0 | opus | 2 | no | 114 | blocked | 0 | 0 | for a person: blocked in round 1: Two things need a person. (1) The original is hand-written assembly. It saves the caller's $s0 into the D_801B8A94 struct at 0xF0 (0x801A5274) and restores it from there, instead of using the stack. It also builds the constant 10 in $at (`ori $at,$zero,0xA`), and feeds GTE registers with mtc2/mfc2 from fixed registers. gcc doesn't generate the $s0 save or the $at use, so a match needs a hasm subsegment in config/ff8.yaml. I stopped after 2 runs because these aren't near-miss differences. (2) A guarded NON_MATCHING block is also blocked: the function runs NCCS (0x4B08041B) four times and no header in include/psxsdk/ has a macro for it. As far as I remember, Psy-Q calls it gte_nccs(); I haven't checked that against the SDK. A person has to add it to include/psxsdk/inline_c.h, with a port version if the port lacks one. base.c defines it locally, for scratch use only, so it can't go into src/ as it is. cost: pi $0.9536, review $0.0000 |
 | 2026-12-23 | asm/ovl/effect_243/nonmatchings/effect_243/func_801ADF84 | 9 effect | 0x1f0 | opus | 15 | no | 0 | matched | 0 | 0 | Walks the byte list D_801CCF88 up to 0xFF and, for each entry (only those with bit 0x80 set when D_801CCF60->unk45 is nonzero), points D_801CCF78 at the matching D_801CCF64->unk90 record. For each of the record's three script addresses that is above zero, it subtracts unkC8 from that script's unkC value if the value is still positive. Otherwise it calls handlers from D_801AE680, indexed by the low 9 bits of the script's current halfword, until one sets D_801CCF60->unk3E, then adds unk3E minus unkC8 to unkC and saves the script position. It is called from func_801A0BAC, and the handlers are called without arguments. commit b51f57b. review: Accepted. The gotos, the reused local and the `GET_OFFSET` line each have a comment saying why the match needs them. One point for a person: `script > 0` is a sign test on a stored address. Main RAM addresses at `0x80XXXXXX` are negative as `s32`, so it only works if `unk0` holds addresses without the top bit. The port must keep those values positive.. cost: pi $1.2629, review $0.1310 |
+
+## Run summary
+
+Effects lane, track x, started from 61751f3 at 13:33 UTC. All workers were Opus, as asked. 48 functions tried:
+43 matched, all in effect_243, and 5 left for a person as blocked: func_801A16CC, func_801A13B4, func_801AC9AC and
+func_801A22E8 of effect_243's group, and effect_252's func_801A523C. func_801A16CC was tried in three overlays,
+because `pick.py next` offers the next copy when one is recorded as skipped. No NON_MATCHING blocks.
+
+The driver matched 42 functions. The orchestrator finished func_801A0000: its C matched, but review refused the
+shared header change. bc_object10.h declares func_801A0000 as battle's load buffer, so an overlay can't include it
+and define the function. D_800EF724_FLAG_8000 now sits in battle.h next to D_800EF724.
+
+Copies: 2422 functions in 57 overlays got the C of effect_243's matches. `propagate.py` made none of them: a match
+here often changes a struct and the functions that use it, and the tool can't bring such a change along. A merge
+script did it instead (agent-run-effects-x-20261223-1333-merge.py.txt): it takes what changed in effect_243 since a
+commit, renames the symbols for each overlay and applies it where the overlay still has the old text. Each overlay
+had to match with no new warning. Overlays 006 and 201 to 206 load at 0x80190000 while the code of one function
+still counts from 0x801A0000. The first copies called that address the overlay's own start and still matched, so
+their C was corrected in a later pass: a byte match doesn't catch this.
+
+By size, rows of the driver: under 0x100, 8 matched of 11 functions, the orchestrator's one aside; 0x100 to 0x300, 34 of 37; none larger. No
+flash or Fable runs, so no fallbacks. No hint rounds of stuck functions were run; func_801AA4E0 was
+stopped with its background task after two hours and run again from its own C, which its row shows as a hint. Opus fixed the review findings for 5 matches. The findings were one local reused
+for unrelated values, a negative index between fields, a return value never set, a raw pointer cast in a store,
+and a countdown loop without a comment.
+
+Order: the run took the functions with the most copies first across the track, as its instructions said. main's
+agent/orchestrator.md now says that order only applies within an overlay, which came in while the run was going, so the
+overlays at the top of agent/effects-order.md weren't started: effect_303 and 201 (beyond its copies) are next.
+
+Cost: workers $51.92 and review $14.07 in the rows above, about $1.53 per match; the stopped round isn't in that.
+None of these functions was on the port's path in pick.py, which counts 0 there with no C in this lane.
+agent/traces/host_boot.txt is unchanged: it lists no function, and the program was still running after 420 seconds.
