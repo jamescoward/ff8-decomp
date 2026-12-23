@@ -56,6 +56,19 @@ long port_VectorNormal(VECTOR *v0, VECTOR *v1) {
     return squared;
 }
 
+/* ScaleMatrix and CompMatrix, with the two bytes after m the asm writes (port/config/patches.txt). */
+MATRIX *port_ScaleMatrix(MATRIX *m, VECTOR *v) {
+    ScaleMatrix(m, v);
+    *(int32_t *)&m->m[2][2] = m->m[2][2];
+    return m;
+}
+
+MATRIX *port_CompMatrix(MATRIX *m0, MATRIX *m1, MATRIX *m2) {
+    CompMatrix(m0, m1, m2);
+    *(int32_t *)&m2->m[2][2] = m2->m[2][2];
+    return m2;
+}
+
 SVECTOR *ApplyMatrixSV(MATRIX *m, SVECTOR *v, SVECTOR *r) {
     load_rot(m);
     D_W(0, PACK(v->vx, v->vy));

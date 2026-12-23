@@ -80,6 +80,7 @@ typedef struct {
     /** 0x51 */ u8 unk51;
 } func_801E7584_arg0;
 
+static s32 func_801E5A08(func_801E7584_arg0 *arg0, s32 arg1, s32 arg2);
 static void func_801E5B6C(s32 arg0, s32 arg1);
 static void func_801E5F94(func_801E7584_arg0 *arg0, s32 arg1, s32 arg2);
 static void *func_801E7318(func_801E7584_arg0 *arg0, void *arg1, void *arg2);
@@ -89,13 +90,12 @@ static void *func_801E69F4(func_801E7584_arg0 *arg0, void *arg1, void *arg2, s32
 static void *func_801E6C68(func_801E7584_arg0 *arg0, void *arg1, void *arg2, s32 arg3, s32 arg4);
 static void *func_801E6B6C(func_801E7584_arg0 *arg0, void *arg1, void *arg2, s32 arg3, s32 arg4, s32 arg5);
 static TSPRT *func_801E708C(P_TAG *arg0, TSPRT *arg1, s32 arg2, s32 arg3, u16 arg4);
+static void *func_801E6DDC(func_801E7584_arg0 *arg0, void *arg1, void *arg2, s32 arg3, s32 arg4);
 static void *func_801E6F54(P_TAG *arg0, TSPRT *arg1, s32 arg2, s32 arg3, CharMenuInfo *arg4);
 // Only this file calls these. Declared static, they would warn as used but never defined while their bodies are INCLUDE_ASM.
 void func_801E5800(func_801E7584_arg0 *arg0, s32 arg1);
 s32 func_801E59AC(func_801E7584_arg0 *arg0);
-s32 func_801E5A08(func_801E7584_arg0 *arg0, s32 arg1, s32 arg2);
 void func_801E5E0C(func_801E7584_arg0 *arg0);
-void *func_801E6DDC(func_801E7584_arg0 *arg0, void *arg1, void *arg2, s32 arg3, s32 arg4);
 
 void func_801E5800(func_801E7584_arg0 *arg0, s32 arg1) {
     s32 inGrid;
@@ -198,20 +198,23 @@ u8 *func_801E59EC(func_801E7584_arg0 *a0, s32 a1, s32 a2) {
     return v0 + a2;
 }
 
-#ifdef NON_MATCHING
-s32 func_801E5A08(func_801E7584_arg0 *arg0, s32 arg1, s32 arg2) {
+static s32 func_801E5A08(func_801E7584_arg0 *arg0, s32 arg1, s32 arg2) {
     s32 inGrid;
     s32 index;
     s32 savedGrid;
     s32 savedIndex;
+    s32 grid;
+    s32 otherGrid;
     s32 bit1;
     s32 bit2;
     s32 tmp;
+    s32 none;
+    s32 value;
     s32 i;
     u8 *p1;
     u8 *p2;
 
-    if (arg1 == arg2) {
+    if (arg2 == arg1) {
         return 1;
     }
     inGrid = arg0->unk41;
@@ -222,46 +225,57 @@ s32 func_801E5A08(func_801E7584_arg0 *arg0, s32 arg1, s32 arg2) {
     }
     savedGrid = arg0->unk2E;
     savedIndex = arg0->unk30;
-    if (arg1 == 0xFF) {
-        tmp = arg1;
-        arg1 = arg2;
-        arg2 = tmp;
-        tmp = inGrid;
-        inGrid = savedGrid;
-        savedGrid = tmp;
-        tmp = index;
-        index = savedIndex;
-        savedIndex = tmp;
+    none = INVALID_ID; // comparing with INVALID_ID directly doesn't match
+    if (arg1 == none) {
+        tmp = arg2;
+        arg2 = arg1;
+        arg1 = tmp;
+        tmp = savedGrid;
+        savedGrid = inGrid;
+        inGrid = tmp;
+        tmp = savedIndex;
+        savedIndex = index;
+        index = tmp;
     }
+    /**
+     * The original keeps second copies of inGrid and savedGrid for the comparison below, so grid and
+     * otherGrid are needed for the match. So are the two do {} while (0) blocks: without either one the
+     * compiled code differs, and the second has to cover both the arg2 test and the return.
+     **/
+    do {
+        grid = inGrid;
+    } while (0);
     bit1 = 0;
-    if (arg1 != 0xFF) {
+    bit2 = 0;
+    otherGrid = savedGrid;
+    if (arg1 != none) {
         bit1 = (arg0->unk2A >> arg1) & 1;
     }
-    bit2 = 0;
-    if (arg2 != 0xFF) {
-        if ((arg0->unk2A >> arg2) & 1) {
-            bit2 = 1;
+    do {
+        if (arg2 != none) {
+            if ((arg0->unk2A >> arg2) & 1) {
+                bit2 = 1;
+            }
         }
-    }
-    if (inGrid != savedGrid && (bit1 | bit2) != 0) {
-        return 0;
-    }
+        // bit1 is ORed in twice because the original does so too. Either OR alone doesn't match.
+        bit2 |= bit1;
+        if (grid != otherGrid && (bit2 | bit1) != 0) {
+            return 0;
+        }
+    } while (0);
     p1 = func_801E59EC(arg0, inGrid, index);
     p2 = func_801E59EC(arg0, savedGrid, savedIndex);
-    tmp = *p1;
+    value = *p1;
     *p1 = *p2;
-    *p2 = tmp;
+    *p2 = value;
     arg0->unk2C = 0;
     for (i = 0; i < 3; i++) {
-        if (arg0->unk44[i] != 0xFF) {
+        if (arg0->unk44[i] != PARTY_SLOT_EMPTY) {
             arg0->unk2C |= 1 << arg0->unk44[i];
         }
     }
     return 1;
 }
-#else
-INCLUDE_ASM("asm/ovl/menupty/nonmatchings/menupty", func_801E5A08);
-#endif
 
 static void func_801E5B6C(s32 arg0, s32 arg1) {
     CharacterData *a;
@@ -801,7 +815,40 @@ void *func_801E6D34(s32 value, void *ot, SPRT *prim, s32 x, s32 y, u32 color) {
     return drawNumberMenuTint(ot, prim, (y << 16) | (x & 0xFFFF), value, color);
 }
 
-INCLUDE_ASM("asm/ovl/menupty/nonmatchings/menupty", func_801E6DDC);
+static void *func_801E6DDC(func_801E7584_arg0 *arg0, void *arg1, void *arg2, s32 arg3, s32 arg4) {
+    MenuDisplayConfig *cfg;
+    CharMenuInfo *info;
+    CharacterData *character;
+    s32 member;
+    s32 color;
+    s32 x;
+    s32 y;
+
+    member = func_801E59AC(arg0);
+    arg3 += 192;
+    arg4 += 176;
+    cfg = &g_menuDisplayCfg;
+    if (member != INVALID_ID) {
+        x = arg3 + 8;
+        y = arg4 + 8;
+        info = &g_charMenuInfo[member];
+        character = &g_gameState.chars[member];
+        color = func_801F3FB4(info->statusFlags);
+        arg2 = func_801F3994(getCharName(character->characterId), arg1, arg2, x, y, color);
+        x += 106;
+        arg2 = func_801E6D34(info->currentLevel, arg1, arg2, x, y, color);
+        x = arg3 + 8;
+        y = arg4 + 24;
+        arg2 = func_801F3CE0(info->currentHp, info->maxHp, arg1, arg2, x, y, color);
+    }
+    cfg->iconType = 0;
+    cfg->iconSubType = 0;
+    cfg->windowBackgroundRect.x = arg3;
+    cfg->windowBackgroundRect.y = arg4;
+    cfg->windowBackgroundRect.w = 170;
+    cfg->windowBackgroundRect.h = 40;
+    return DrawMenuWindow(arg1, arg2, ONE, g_menuTint[MENU_TINT_NORMAL]);
+}
 
 static void *func_801E6F54(P_TAG *arg0, TSPRT *arg1, s32 arg2, s32 arg3, CharMenuInfo *arg4) {
     MenuDisplayConfig *cfg = &g_menuDisplayCfg;

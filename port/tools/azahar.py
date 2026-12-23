@@ -103,14 +103,16 @@ def make_psxrel(program):
     return psxrel
 
 
-def run_script(args, folder=""):
+def run_script(args, folder="", replay="frame.gpu"):
     """The run's options as the program reads them from run.txt, with its frames and sound written to
-    folder."""
+    folder, and --replay's frame read from replay."""
     lines = ["--pad " + step for step in args.pad]
     lines += ["--frame %d:%s%s.ppm" % (vblank, folder, name) for vblank, name in args.frame]
     lines += ["--frames %d" % args.frames] + ["--continue-missing"] * args.continue_missing
     if args.wav:
         lines.append("--wav %ssound.wav" % folder)
+    if args.replay:
+        lines.append("--replay " + replay)
     return "".join(line + "\n" for line in lines)
 
 
@@ -170,6 +172,8 @@ def make_sd_card(args, user):
         f.write(bytes(0xC000))
     if args.scenario:
         shutil.copy(args.scenario, os.path.join(folder, "scenario.txt"))
+    if args.replay:
+        shutil.copy(args.replay, os.path.join(folder, "frame.gpu"))
     with open(os.path.join(folder, "run.txt"), "w") as f:
         f.write(run_script(args))
     return folder
@@ -273,6 +277,7 @@ def add_run_options(ap):
     """The options that say what to run, which hwrun.py has too."""
     ap.add_argument("--build", action="store_true")
     ap.add_argument("--scenario")
+    ap.add_argument("--replay", help="draw a frame captured by gpu_capture.py instead of running the game")
     ap.add_argument("--frames", type=int, default=0)
     ap.add_argument("--frame", type=frame_arg, action="append", default=[])
     ap.add_argument("--pad", action="append", default=[])

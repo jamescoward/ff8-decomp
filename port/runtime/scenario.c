@@ -20,6 +20,8 @@
  *                   5 Selphie)
  *   var256=N        the field scripts' variable 256, which most of them look at to see how far the
  *                   story is
+ *   reads=F,F,...   battle: the frames, counted as --ram-at counts them, in which the first reads the
+ *                   battle starts after frame 1 count as done. A PS1 takes longer over each than the port
  *   movie=N         the movie to play in place of the opening one, which field 74 starts with: 0 to 30
  *                   on disc 1. The log then says when each of its pictures is decoded
  *   seed=N          what the game's rand starts from (the BIOS's srand), and the random sequences
@@ -38,7 +40,11 @@ PortScenario port_scenario = {
     PORT_SCENARIO_UNSET, PORT_SCENARIO_UNSET, PORT_SCENARIO_UNSET, PORT_SCENARIO_UNSET, PORT_SCENARIO_UNSET,
 };
 
+#define MAX_READS 16
+
 static int started;
+static unsigned int reads[MAX_READS], nreads, read_step; /* reads=, and the next one */
+static int *held_read, held_value;                       /* a read that ended before its frame */
 static unsigned int title_vblanks;
 
 static const char *const kind_names[] = {"none", "field", "world", "battle"};
@@ -115,6 +121,22 @@ void port_scenario_load(const char *path) {
                 port_fatal("%s:%u: kind is field, world or battle", path, lineno);
             }
             port_scenario.kind = (int)i;
+            continue;
+        }
+        if (port_strcmp(line, "reads") == 0) {
+            while (value) {
+                int frame;
+                char *comma = port_strchr(value, ',');
+                if (comma) {
+                    *comma++ = 0;
+                }
+                if (nreads == MAX_READS || !parse_number(value, &frame) || frame <= 1 ||
+                    (nreads && (unsigned int)frame <= reads[nreads - 1])) {
+                    port_fatal("%s:%u: reads is up to %d rising frame numbers", path, lineno, MAX_READS);
+                }
+                reads[nreads++] = (unsigned int)frame;
+                value = comma;
+            }
             continue;
         }
         for (i = 0; i < sizeof keys / sizeof keys[0] && port_strcmp(line, keys[i].key) != 0; i++) {
@@ -246,9 +268,30 @@ int port_scenario_buffer(int buffer) {
     return !started || port_scenario.buffer == PORT_SCENARIO_UNSET || port_scenario.buffer == buffer;
 }
 
+void port_scenario_read_done(int *done, int value) {
+    if (!started || game_frames == 0 || read_step == nreads) {
+        *done = value;
+    } else if (game_frames >= reads[read_step]) {
+        *done = value;
+        read_step++;
+    } else {
+        held_read = done;
+        held_value = value;
+    }
+}
+
 void port_scenario_frame(void) {
     FILE *f;
-    if (!started || ram_dump_step == nram_dumps || ++game_frames != ram_dumps[ram_dump_step].frame) {
+    if (!started) {
+        return;
+    }
+    game_frames++;
+    if (held_read && game_frames >= reads[read_step]) {
+        *held_read = held_value;
+        held_read = NULL;
+        read_step++;
+    }
+    if (ram_dump_step == nram_dumps || game_frames != ram_dumps[ram_dump_step].frame) {
         return;
     }
     f = fopen(ram_dumps[ram_dump_step].path, "wb");

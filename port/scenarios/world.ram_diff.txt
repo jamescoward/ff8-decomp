@@ -11,18 +11,6 @@ g_menuTint+0x4-0x8 # the menu text's blinking tint, by the same bit
 0x800834D6-0x800834D7 # g_engine.countdown.blinkFrames, a counter of the frames the menu drew, up to 0x40 (updateCountdownBlink)
 0x801EC301-0x801EC302 # g_pocketStationCheckState: how far the menu's PocketStation check got, which goes round every few vblanks
 
-# The title menu's sound for NEW GAME, in the sound driver's track 9 (voice 21). It fades out over
-# several seconds. The PS1 reaches frame 1 469 vblanks after the title menu and the sound has ended;
-# the port gets there sooner and is still playing it. The PS1 has the port's note, script position
-# and mask while its own sound fades (vblanks 2022 to 2101 of the run compared), and only the
-# track's counters and levels differ from it there.
-D_80072F70+0x990-0xAA0 # track 9 (SoundSeqTrack, 0x110 bytes)
-D_80075028+0x0-0x4 # the voices playing a sound effect: voice 21's bit
-D_80075028+0x8-0xC # the same voice's bit
-D_80075028+0x18-0x1C # the sound effects' tick counter
-D_80075028+0x20-0x24 # the same voice's bit
-D_80077368+0x0-0x4 # the same voice's bit
-
 # Vblank counts, and how long the world map waited for the CD.
 D_800C8638 # frames spent waiting for the first blocks of the map
 D_800C53B0 # the countdown to a retry of the read under way, one step per frame of waiting

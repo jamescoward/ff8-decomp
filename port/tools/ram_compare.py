@@ -37,7 +37,7 @@ EMU = os.path.join(ROOT, "emu", "squashfs-root", "usr", "bin", "pcsx-redux")
 MARKS = {
     "field": ("field", "func_80099180", 300),
     "world": ("world", "func_800A01DC", 1),
-    "battle": ("battle", "func_800BAEE8", 1),
+    "battle": ("battle", "func_800BAEE8", 80),
 }
 
 # The functions of that overlay that start a random sequence from a vblank count, which the port

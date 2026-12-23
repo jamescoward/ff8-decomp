@@ -14,6 +14,7 @@
  *   --no-wait              don't wait for vblanks: the game runs as fast as it can, its sound as always
  *   --wav FILE             write the sound to FILE from the sound driver's start on (wav.c)
  *   --continue-missing     log a call to a function with no C and return 0 from it
+ *   --replay FILE          draw a frame captured in the PS1 emulator instead (replay.c)
  *
  * Vblanks count from the game's start, or from the scenario's when there is one.
  */
@@ -196,6 +197,10 @@ int port_script_option(const char *name, const char *value) {
     }
     if (port_strcmp(name, "--wav") == 0) {
         port_wav_open(value);
+        return 2;
+    }
+    if (port_strcmp(name, "--replay") == 0) {
+        port_replay_open(value);
         return 2;
     }
     if (port_strcmp(name, "--frames") == 0) {

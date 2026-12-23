@@ -52,12 +52,14 @@ $(SDK_LIBC): port/config/sdk_libc.txt
 # PS1 semantics: signed char, wrapping arithmetic, no strict aliasing, no assumptions about
 # memcpy and friends (the game defines its own), and no loop bounds taken from array sizes: the
 # decompilation declares arrays it indexes past as [1] (CmdQueue's entries, which made the
-# field's model loader read one model only). 1998-era C: gnu89, and -fpermissive for what newer
-# compilers reject by default. Warnings are left to the PS1 build.
+# field's model loader read one model only). Static functions are always kept, and keep the
+# ordinary calling convention: some are only reached through a table in the disc's data, and gcc
+# drops those as unused. 1998-era C: gnu89, and -fpermissive for what newer compilers reject by
+# default. Warnings are left to the PS1 build.
 DECOMP_CFLAGS := -std=gnu89 -fpermissive -O2 -fsigned-char -fwrapv -fno-strict-aliasing \
                  -fno-aggressive-loop-optimizations \
                  -fno-delete-null-pointer-checks -fno-builtin -fcommon -ffunction-sections \
-                 -fdata-sections -w -DNON_MATCHING -DPORT \
+                 -fdata-sections -fkeep-static-functions -w -DNON_MATCHING -DPORT \
                  -Iport/include -I$(PORT_OUT)/include -include port_prelude.h
 
 host_CC      := gcc

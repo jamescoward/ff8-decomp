@@ -91,7 +91,11 @@ def main():
             f.write("# static functions made global\n" + "".join(n + "\n" for n in sorted(statics)))
         defined[b] |= statics
         for n in dfuncs | statics:
-            funcs[b].setdefault(n, None)
+            if n not in funcs[b]:
+                # A function with C is in no symbol file, but its name may still say where it was.
+                m = ff8bins.ADDR_NAME.match(n) if n.startswith("func_") else None
+                at = int(m.group(1), 16) if m else None
+                funcs[b][n] = at if at is not None and bins[b].in_text(at) else None
     report = []
     res = ff8link.Resolver(bins, funcs, defined)
 
