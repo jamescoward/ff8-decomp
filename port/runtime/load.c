@@ -231,6 +231,14 @@ void port_cd_read_done(void *dest) {
         }
     }
     if (o->id == 0) {
+        /* A file the port doesn't know at an overlay's load address replaces that overlay: a battle
+         * stage with no C, say. A call to the slot then stops with a message instead of running the
+         * stage before. */
+        for (o = psx_overlays; o->id != 0; o++) {
+            if ((unsigned char *)dest == psx_ram + (o->vram & (PSX_RAM_SIZE - 1))) {
+                psx_ovl_resident[o->slot] = 0;
+            }
+        }
         return;
     }
     off = o->vram & (PSX_RAM_SIZE - 1);

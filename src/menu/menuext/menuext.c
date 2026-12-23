@@ -12,11 +12,15 @@
 #include "menumain3.h"
 #include "character.h"
 #include "game.h"
+#include "render.h"
+#include "snd_sfx.h"
 #include "overlay.h"
 #include "menuext.h"
 #include "gamestate.h"
 #include "item.h"
+#include "psxsdk/libetc.h"
 #include "psxsdk/libgte.h"
+#include "ui/dialog.h"
 #include "ui/text.h"
 
 typedef struct {
@@ -29,18 +33,21 @@ typedef struct {
 } func_801E59A0_arg1;
 
 typedef struct {
-    /** 0x00 */ u8 pad00[0x20];
+    /** 0x00 */ s32 unk00;
+    /** 0x04 */ u8 pad04[0xC];
+    /** 0x10 */ u16 unk10;
+    /** 0x12 */ u8 pad12[0xE];
     /** 0x20 */ SoundMenuState *unk20;
     /** 0x24 */ func_801E59A0_arg1 *unk24;
     /** 0x28 */ u8 *unk28;
-    /** 0x2C */ u8 pad2C[4];
-    /** 0x30 */ u8 *unk30;
-    /** 0x34 */ u8 *unk34;
+    /** 0x2C */ u8 *unk2C;
+    /** 0x30 */ ItemSlot *unk30;
+    /** 0x34 */ ItemSlot *unk34;
     /** 0x38 */ s16 unk38;
-    /** 0x3A */ u16 unk3A;
-    /** 0x3C */ u8 pad3C[2];
+    /** 0x3A */ s16 unk3A;
+    /** 0x3C */ s16 unk3C;
     /** 0x3E */ s16 unk3E;
-    /** 0x40 */ u8 pad40[2];
+    /** 0x40 */ s16 unk40;
     /** 0x42 */ u8 unk42;
     /** 0x43 */ u8 unk43;
     /** 0x44 */ u8 unk44;
@@ -49,13 +56,13 @@ typedef struct {
     /** 0x47 */ u8 unk47;
     /** 0x48 */ u8 charIdx; // Character index into g_gameState.chars.
     /** 0x49 */ u8 unk49;
-    /** 0x4A */ u8 pad4A;
+    /** 0x4A */ u8 unk4A;
     /** 0x4B */ u8 magicId; // Magic id (input to getMagicNamePtr).
-    /** 0x4C */ u8 pad4C;
+    /** 0x4C */ u8 unk4C;
     /** 0x4D */ u8 unk4D;
-    /** 0x4E */ u8 unk4E;
-    /** 0x4F */ u8 pad4F;
-    /** 0x50 */ u8 unk50;
+    /** 0x4E */ s8 unk4E;
+    /** 0x4F */ s8 unk4F;
+    /** 0x50 */ s8 unk50;
     /** 0x51 */ u8 unk51;
     /** 0x52 */ u8 unk52;
     /** 0x53 */ u8 state; // Render state (0xFF = inactive).
@@ -63,17 +70,16 @@ typedef struct {
 #include "numstr.h"
 
 extern u8 D_801E8C10[];
-extern u8 D_801E8C20[];
+extern ItemSlot D_801E8C20[];
 extern u8 D_801E8D00[];
 extern u8 D_801E8D80[];
 extern func_801E59A0_arg1 D_801E8E00[];
 extern u8 D_801E9600[];
-void func_801E6748(ExtMenuCtx *arg0);
-void *func_801E76D4(void *, void *, s32, s32, s32);
+u8 *func_801E5C08(ExtMenuCtx *, s32, s32, s32);
 void *func_801E7858(void *, void *, s32, s32, s32);
+void *func_801E7B00(void *, void *, s32, s32, s32);
 void *func_801E7D88(void *, void *, s32, s32, s32);
 void *func_801E8058(void *, void *, s32, s32, s32);
-void *func_801E8598(ExtMenuCtx *arg0, void *arg1, void *arg2, s32 arg3, s32 arg4, s32 arg5);
 
 static s32 func_801E5880(s32 arg0);
 static u8 *func_801E595C(u8 *arg0);
@@ -90,8 +96,13 @@ static s32 func_801E60C4(s32 card);
 static void func_801E6114(ItemSlot *arg0, s32 arg1, s32 arg2);
 static s32 func_801E61B4(ExtMenuCtx *arg0);
 static s32 func_801E6338(s32 arg0, s32 arg1);
-static s32 func_801E63F4(s32 arg0, func_801E59A0_arg1 *arg1, u8 *arg2);
+static s32 func_801E63F4(s32 arg0, func_801E59A0_arg1 *arg1, ItemSlot *arg2);
 static s32 func_801E6458(ExtMenuCtx *arg0, s32 arg1, s32 arg2);
+static s32 func_801E64B4(ExtMenuCtx *arg0);
+static void func_801E6748(ExtMenuCtx *arg0);
+static void *func_801E76D4(void *arg0, void *arg1, s32 arg2, s32 arg3, s32 arg4);
+static void *func_801E82B4(ExtMenuCtx *arg0, u32 *arg1, void *arg2, s32 arg3, s32 arg4);
+static void *func_801E8598(ExtMenuCtx *arg0, void *arg1, void *arg2);
 
 static void func_801E5CF8(s32 cursorRenderMode, s32 index);
 
@@ -119,7 +130,7 @@ void func_801E5828(ExtMenuCtx *a0) {
     u8 *ptr;
 
     i = 0;
-    ptr = D_801E8C20;
+    ptr = &D_801E8C20[0].id;
 
     for (; i < 0x6E; i++) {
         ptr[0] = 0;
@@ -335,13 +346,13 @@ static void func_801E5E88(ExtMenuCtx *arg0) {
  *
  * @param a0 Pointer to data structure
  */
-void func_801E5EF0(u8 *a0) {
-    switch (a0[0x45]) {
+void func_801E5EF0(ExtMenuCtx *a0) {
+    switch (a0->unk45) {
     case 0:
-        func_801E5D98(0, a0[0x4A]);
+        func_801E5D98(0, a0->unk4A);
         break;
     case 2:
-        func_801E5DD0(0, a0[0x4A]);
+        func_801E5DD0(0, a0->unk4A);
         break;
     }
 }
@@ -386,15 +397,16 @@ s32 func_801E5F48(s32 a0, s32 a1) {
  * @param a1 Pointer to byte-pair table
  * @return Value byte after matched id, or 0 if not found
  */
-s32 func_801E5FA8(s32 a0, u8 *a1) {
+s32 func_801E5FA8(s32 a0, ItemSlot *a1) {
+    u8 *slot = &a1->id;
     s32 i = 0;
 top:
     {
-        s32 id = a1[0];
-        a1++;
+        s32 id = slot[0];
+        slot++;
         if (a0 != id) goto skip;
         {
-            s32 val = a1[0];
+            s32 val = slot[0];
             if (val != 0) {
                 return val;
             }
@@ -402,7 +414,7 @@ top:
     }
 skip:
     i++;
-    a1++;
+    slot++;
     if (i < 0xC6) goto top;
     return 0;
 }
@@ -418,7 +430,7 @@ skip:
  * @return Number of valid entries found.
  */
 s32 func_801E5FE8(void) {
-    u8 *ptr = D_801E8C20;
+    u8 *ptr = &D_801E8C20[0].id;
     s32 count = 0;
     s32 i = count;
 
@@ -592,7 +604,7 @@ static s32 func_801E6338(s32 arg0, s32 arg1) {
     return full != arg1;
 }
 
-static s32 func_801E63F4(s32 arg0, func_801E59A0_arg1 *arg1, u8 *arg2) {
+static s32 func_801E63F4(s32 arg0, func_801E59A0_arg1 *arg1, ItemSlot *arg2) {
     if (arg0 == 0) {
         return 2;
     }
@@ -612,9 +624,676 @@ static s32 func_801E6458(ExtMenuCtx *arg0, s32 arg1, s32 arg2) {
     return 0;
 }
 
-INCLUDE_ASM("asm/ovl/menuext/nonmatchings/menuext", func_801E64B4);
+static s32 func_801E64B4(ExtMenuCtx *arg0) {
+    func_801E59A0_arg1 *entry = &arg0->unk24[arg0->unk4D];
+    s32 inputCount = arg0->unk4F * entry->unk06;
+    s32 outputCount = arg0->unk4F * entry->unk02;
+    s32 inputId = entry->unk05;
+    s32 outputId = entry->unk07;
+    s32 row;
+    s32 page;
+    s32 result;
 
-INCLUDE_ASM("asm/ovl/menuext/nonmatchings/menuext", func_801E6748);
+    switch (arg0->unk45) {
+    case 0:
+        func_801F75A4(arg0->charIdx, outputId, outputCount);
+        func_801E6114(arg0->unk30, inputId, inputCount);
+        func_801E6338(outputId, func_80036EC0());
+        inputCount = func_801E5FA8(inputId, arg0->unk30);
+        func_801F5400(arg0->charIdx);
+        func_801F1B4C(arg0->charIdx);
+        break;
+    // Keep cases 1 and 3 separate to match the original jump table.
+    case 1:
+        func_801E60E4(outputId, outputCount);
+        func_801E6114(arg0->unk30, inputId, inputCount);
+        inputCount = func_801E5FA8(inputId, arg0->unk30);
+        break;
+    case 2:
+        func_801F75A4(arg0->charIdx, outputId, outputCount);
+        func_801F76A8(arg0->charIdx, inputId, inputCount);
+        inputCount = func_801E5F48(arg0->charIdx, inputId);
+        func_801E6338(outputId, func_80036EC0());
+        func_801F5400(arg0->charIdx);
+        func_801F1B4C(arg0->charIdx);
+        break;
+    case 3:
+        func_801E60E4(outputId, outputCount);
+        func_801E6114(arg0->unk30, inputId, inputCount);
+        inputCount = func_801E5FA8(inputId, arg0->unk30);
+        break;
+    case 4:
+        func_801E6168(inputId, inputCount);
+        func_801E60E4(outputId, outputCount);
+        func_801E6060(arg0);
+        // The match needs both results cut to a byte here.
+        page = (u8)(arg0->unk49 / 11);
+        row = (u8)(arg0->unk49 % 11);
+        if (page >= arg0->unk52) {
+            page = arg0->unk52 - 1;
+        }
+        arg0->unk49 = page * 11 + row;
+        arg0->unk42 = page;
+        arg0->unk28 = func_801E5C08(arg0, arg0->unk45, arg0->charIdx, arg0->unk49);
+        inputCount = func_801E60C4(inputId);
+        break;
+    }
+    result = func_801E5B88(arg0->unk45, arg0->unk24, arg0->unk46, inputId, inputCount, arg0->unk47);
+    if (result > 0) {
+        result = 1;
+    } else {
+        result = 0;
+    }
+    return result;
+}
+
+static void func_801E6748(ExtMenuCtx *arg0) {
+    u16 *statePtr; // the match needs this pointer; writing arg0->unk10 directly changes the code
+    u16 inputRepeat;
+    u16 inputNew;
+    u16 state;
+    s32 message;
+
+    statePtr = &arg0->unk10;
+    inputRepeat = g_menuDisplayCfg.inputRepeat;
+    inputNew = g_menuDisplayCfg.inputNew;
+    state = arg0->unk10;
+
+// The match needs a label here: with while (1) and continue, the compiler moves the input tests out of the loop.
+restart:
+    switch (state) {
+    case 0:
+        arg0->unk3E = ONE;
+        arg0->state = 0xFF;
+        arg0->unk38 = 0;
+        arg0->unk3C = 0;
+        arg0->magicId = 0;
+        *statePtr = 1;
+        break;
+    case 1:
+        *statePtr = 2;
+        break;
+    case 2:
+        if (pollCdReadStatus() == 0) {
+            *statePtr = 3;
+        }
+        break;
+    case 3:
+        arg0->unk38 += 256;
+        if (arg0->unk38 >= ONE) {
+            arg0->unk38 = ONE;
+            *statePtr = 4;
+        }
+        func_801E5E88(arg0);
+        break;
+    case 4:
+        *statePtr = 5;
+        // fallthrough
+    case 5:
+        *statePtr = 6;
+        func_801E5E88(arg0);
+        break;
+    case 6: {
+        s32 nextState;
+
+        func_801E5800();
+        switch (arg0->unk45) {
+        case 2:
+            nextState = 8;
+            break;
+        case 0:
+        case 1:
+        case 3:
+        case 4:
+            nextState = 10;
+            break;
+        }
+        *statePtr = nextState;
+        func_801E5E88(arg0);
+        break;
+    }
+    case 7:
+        sendSpuCommand(3);
+        state = 43;
+        goto restart;
+    case 8:
+        arg0->unk49 = 0;
+        *statePtr = 9;
+        // fallthrough
+    case 9:
+        arg0->unk49 = func_801F6768(inputRepeat, popcount(func_80036EC0()), arg0->unk49);
+        func_801E5D60(1, arg0->unk49);
+        if (inputNew & PADRdown) {
+            *statePtr = 20;
+            break;
+        }
+        if (inputNew & PADRup) {
+            *statePtr = 7;
+        }
+        break;
+    case 10:
+        *statePtr = 11;
+        // fallthrough
+    case 11:
+        *statePtr = 12;
+        // fallthrough
+    case 12:
+        *statePtr = 13;
+        // fallthrough
+    case 13: {
+        s32 row;
+        s32 page;
+
+        func_801E5CF8(1, arg0->unk49);
+        if (arg0->unk52 >= 2) {
+            if (inputRepeat & PADLleft) {
+                state = 14;
+                goto restart;
+            }
+            if (inputRepeat & PADLright) {
+                state = 16;
+                goto restart;
+            }
+        }
+        row = arg0->unk49 % 11;
+        page = arg0->unk49 / 11;
+        arg0->unk49 = page * 11 + func_801F6768(inputRepeat, 11, row);
+        arg0->unk28 = func_801E5C08(arg0, arg0->unk45, arg0->charIdx, arg0->unk49);
+        if (inputNew & PADRdown) {
+            u8 *entry = &arg0->unk30[arg0->unk49].id;
+            s32 id = *entry++; // the match needs the pointer to step; entry[0] and entry[1] change the code
+            s32 quantity = *entry;
+            s32 result = func_801E5B88(arg0->unk45, arg0->unk24, arg0->unk46, id, quantity, arg0->unk47);
+            s32 check;
+            u8 *text;
+
+            switch (arg0->unk45) {
+            case 0:
+                if (result > 0) {
+                    check = func_801E6458(arg0, result, func_80036EC0());
+                } else {
+                    check = 2;
+                }
+                break;
+            case 1:
+            case 3:
+            case 4:
+                check = func_801E63F4(result, arg0->unk24, g_gameState.mainData.itemSlots);
+                break;
+            }
+            switch (check) {
+            case 0:
+                arg0->unk4D = ABS(result) - 1;
+                *statePtr = 20;
+                goto end;
+            case 1:
+                text = func_801E5854(10);
+                break;
+            case 3:
+                text = func_801E5854(4);
+                break;
+            case 2:
+                sendSpuCommand(5);
+                goto end;
+            }
+            func_801F23D0(0, 104, text);
+            setDialogMessage(0, text);
+            *statePtr = 21;
+            break;
+        }
+        if (inputNew & PADRup) {
+            *statePtr = 7;
+        }
+        break;
+    }
+    case 14: {
+        s32 row;
+        s32 page;
+
+        sendSpuCommand(1);
+        arg0->unk43 = arg0->unk42;
+        arg0->unk2C = func_801E595C(arg0->unk28);
+        row = arg0->unk49 % 11;
+        page = arg0->unk49 / 11;
+        page--;
+        if (page < 0) {
+            page = arg0->unk52 - 1;
+        }
+        arg0->unk42 = page;
+        arg0->unk49 = page * 11 + row;
+        arg0->unk28 = func_801E5C08(arg0, arg0->unk45, arg0->charIdx, arg0->unk49);
+        arg0->unk3A = -3687;
+        func_801E5CF8(1, arg0->unk49);
+        *statePtr = 15;
+        break;
+    }
+    case 15:
+        func_801E5CF8(1, arg0->unk49);
+        arg0->unk3A += 409;
+        if (arg0->unk3A >= 0) {
+            arg0->unk3A = 0;
+            *statePtr = 13;
+        }
+        if (inputNew & PADLleft) {
+            *statePtr = 14;
+        }
+        if (inputNew & PADLright) {
+            *statePtr = 16;
+        }
+        break;
+    case 16: {
+        s32 row;
+        s32 page;
+
+        sendSpuCommand(1);
+        arg0->unk43 = arg0->unk42;
+        arg0->unk2C = func_801E595C(arg0->unk28);
+        row = arg0->unk49 % 11;
+        page = arg0->unk49 / 11;
+        page++;
+        if (page >= arg0->unk52) {
+            page = 0;
+        }
+        arg0->unk42 = page;
+        arg0->unk49 = page * 11 + row;
+        arg0->unk28 = func_801E5C08(arg0, arg0->unk45, arg0->charIdx, arg0->unk49);
+        arg0->unk3A = 3687;
+        func_801E5CF8(1, arg0->unk49);
+        *statePtr = 17;
+        break;
+    }
+    case 17:
+        func_801E5CF8(1, arg0->unk49);
+        arg0->unk3A -= 409;
+        if (arg0->unk3A <= 0) {
+            arg0->unk3A = 0;
+            *statePtr = 13;
+        }
+        if (inputNew & PADLleft) {
+            *statePtr = 14;
+        }
+        if (inputNew & PADLright) {
+            *statePtr = 16;
+        }
+        break;
+    case 20: {
+        s32 nextState;
+
+        sendSpuCommand(2);
+        arg0->unk3E = ONE;
+        switch (arg0->unk45) {
+        case 0:
+            nextState = 26;
+            break;
+        case 2:
+            nextState = 29;
+            arg0->charIdx = findNthSetBit(func_80036EC0(), arg0->unk49);
+            break;
+        case 1:
+        case 3:
+        case 4:
+            nextState = 40;
+            break;
+        }
+        *statePtr = nextState;
+        break;
+    }
+    case 21:
+        sendSpuCommand(5);
+        arg0->unk40 = 600;
+        setDialogTextSpeed(0, 0);
+        openDialogInstant(0);
+        *statePtr = 22;
+        // fallthrough
+    case 22:
+        arg0->unk40--;
+        if (inputNew & (PADRup | PADRdown)) {
+            func_801F7BEC(inputNew);
+            arg0->unk40 = 0;
+        }
+        if (arg0->unk40 <= 0) {
+            closeDialogInstant(0);
+            state = 23;
+            goto restart;
+        }
+        break;
+    case 23:
+        arg0->state = 0xFF;
+        if (arg0->unk45 == 0) {
+            state = 25;
+            goto restart;
+        }
+        *statePtr = 24;
+        // fallthrough
+    case 24:
+        func_801E5E20(arg0);
+        arg0->unk3E += 256;
+        if (arg0->unk3E >= ONE) {
+            arg0->unk3E = ONE;
+            *statePtr = 25;
+        }
+        break;
+    case 25: {
+        s32 nextState;
+
+        func_801E5E20(arg0);
+        arg0->magicId = 0;
+        func_801E5800();
+        switch (arg0->unk45) {
+        case 2:
+            arg0->unk28 = NULL;
+            nextState = 9;
+            break;
+        case 0:
+        case 1:
+        case 3:
+        case 4:
+            nextState = 13;
+            break;
+        }
+        *statePtr = nextState;
+        break;
+    }
+    case 26:
+        arg0->state = 0;
+        *statePtr = 27;
+        // fallthrough
+    case 27:
+        *statePtr = 28;
+        // fallthrough
+    case 28:
+        arg0->unk4A = func_801F6768(inputRepeat, popcount(func_80036EC0()), arg0->unk4A);
+        arg0->charIdx = findNthSetBit(func_80036EC0(), arg0->unk4A);
+        func_801E5E20(arg0);
+        func_801E5D98(1, arg0->unk4A);
+        if (inputNew & PADRdown) {
+            s32 count = func_801E61B4(arg0);
+
+            message = 10;
+            if (count == 0) {
+                goto showMessage;
+            }
+            if ((arg0->unk45 == 0 || arg0->unk45 == 2) && D_801E8C10[arg0->charIdx] == 0xFF) {
+                message = 11;
+                goto showMessage;
+            }
+            sendSpuCommand(2);
+            state = 40;
+            goto restart;
+        }
+        if (inputNew & PADRup) {
+            sendSpuCommand(3);
+            *statePtr = 23;
+        }
+        break;
+    case 29:
+        arg0->state = 0;
+        arg0->unk4A = 0;
+        arg0->unk42 = 0;
+        *statePtr = 30;
+        // fallthrough
+    case 30:
+        func_801E5E20(arg0);
+        arg0->unk3E -= 256;
+        if (arg0->unk3E <= 0) {
+            arg0->unk3E = 0;
+            *statePtr = 31;
+        }
+        break;
+    case 31:
+        *statePtr = 32;
+        // fallthrough
+    case 32: {
+        s32 row;
+        s32 page;
+
+        if (inputRepeat & PADLleft) {
+            state = 33;
+            goto restart;
+        }
+        if (inputRepeat & PADLright) {
+            state = 35;
+            goto restart;
+        }
+        row = arg0->unk4A % 4;
+        page = arg0->unk4A / 4;
+        arg0->unk4A = page * 4 + func_801F6768(inputRepeat, 4, row);
+        arg0->unk28 = func_801E5C08(arg0, arg0->unk45, arg0->charIdx, arg0->unk4A);
+        func_801E5E20(arg0);
+        func_801E5DD0(1, arg0->unk4A);
+        if (inputNew & PADRdown) {
+            s32 id = g_gameState.chars[arg0->charIdx].magic[arg0->unk4A].magicId;
+            s32 quantity = g_gameState.chars[arg0->charIdx].magic[arg0->unk4A].quantity;
+            s32 result = func_801E5B88(arg0->unk45, arg0->unk24, arg0->unk46, id, quantity, arg0->unk47);
+            u8 *text;
+
+            func_801E6338(id, func_80036EC0());
+            if (result > 0) {
+                func_801E6338(arg0->unk24[result - 1].unk07, func_80036EC0());
+                if (D_801E8C10[arg0->charIdx] != 0xFF) {
+                    arg0->magicId = arg0->unk24[result - 1].unk07;
+                    if (func_801E5F48(arg0->charIdx, arg0->magicId) == 100) {
+                        message = 10;
+                    } else {
+                        arg0->unk4D = result - 1;
+                        sendSpuCommand(2);
+                        state = 40;
+                        goto restart;
+                    }
+                } else {
+                    message = 11;
+                }
+            // The match needs case 28 to jump here: writing this block out in both cases changes its branches.
+            showMessage:
+                text = func_801E5854(message);
+                func_801F23D0(0, 104, text);
+                setDialogMessage(0, text);
+                *statePtr = 38;
+                break;
+            }
+            sendSpuCommand(5);
+        }
+        if (inputNew & PADRup) {
+            sendSpuCommand(3);
+            *statePtr = 23;
+        }
+        break;
+    }
+    case 33: {
+        s32 row;
+        s32 page;
+
+        sendSpuCommand(1);
+        arg0->unk43 = arg0->unk42;
+        arg0->unk2C = func_801E595C(arg0->unk28);
+        row = arg0->unk4A % 4;
+        page = arg0->unk4A / 4;
+        page--;
+        if (page < 0) {
+            page = 7;
+        }
+        arg0->unk42 = page;
+        arg0->unk4A = page * 4 + row;
+        arg0->unk28 = func_801E5C08(arg0, arg0->unk45, arg0->charIdx, arg0->unk4A);
+        arg0->unk3A = -3687;
+        func_801E5D60(0, arg0->unk49);
+        func_801E5DD0(1, arg0->unk4A);
+        *statePtr = 34;
+        break;
+    }
+    case 34:
+        func_801E5D60(0, arg0->unk49);
+        func_801E5DD0(1, arg0->unk4A);
+        arg0->unk3A += 409;
+        if (arg0->unk3A >= 0) {
+            arg0->unk3A = 0;
+            *statePtr = 32;
+        }
+        if (inputNew & PADLleft) {
+            *statePtr = 33;
+        }
+        if (inputNew & PADLright) {
+            *statePtr = 35;
+        }
+        break;
+    case 35: {
+        s32 row;
+        s32 page;
+
+        sendSpuCommand(1);
+        arg0->unk43 = arg0->unk42;
+        arg0->unk2C = func_801E595C(arg0->unk28);
+        row = arg0->unk4A % 4;
+        page = arg0->unk4A / 4;
+        page++;
+        if (page >= 8) {
+            page = 0;
+        }
+        arg0->unk42 = page;
+        arg0->unk4A = page * 4 + row;
+        arg0->unk28 = func_801E5C08(arg0, arg0->unk45, arg0->charIdx, arg0->unk4A);
+        arg0->unk3A = 3687;
+        func_801E5D60(0, arg0->unk49);
+        func_801E5DD0(1, arg0->unk4A);
+        *statePtr = 36;
+        break;
+    }
+    case 36:
+        func_801E5D60(0, arg0->unk49);
+        func_801E5DD0(1, arg0->unk4A);
+        arg0->unk3A -= 409;
+        if (arg0->unk3A <= 0) {
+            arg0->unk3A = 0;
+            *statePtr = 32;
+        }
+        if (inputNew & PADLleft) {
+            *statePtr = 33;
+        }
+        if (inputNew & PADLright) {
+            *statePtr = 35;
+        }
+        break;
+    case 38:
+        sendSpuCommand(5);
+        arg0->unk40 = 600;
+        setDialogTextSpeed(0, 0);
+        openDialogInstant(0);
+        *statePtr = 39;
+        // fallthrough
+    case 39:
+        arg0->unk40--;
+        if (inputNew & (PADRup | PADRdown)) {
+            func_801F7BEC(inputNew);
+            arg0->unk40 = 0;
+        }
+        if (arg0->unk40 <= 0) {
+            closeDialogInstant(0);
+            state = 37;
+            goto restart;
+        }
+        break;
+    case 37: {
+        s32 nextState;
+
+        func_801E5E20(arg0);
+        switch (arg0->unk45) {
+        case 0:
+            nextState = 28;
+            break;
+        case 2:
+            nextState = 32;
+            arg0->charIdx = findNthSetBit(func_80036EC0(), arg0->unk49);
+            break;
+        case 1:
+        case 3:
+        case 4:
+            nextState = 23;
+            break;
+        }
+        *statePtr = nextState;
+        break;
+    }
+    case 40:
+        func_801E5E20(arg0);
+        func_801E5EF0(arg0);
+        arg0->unk4C = func_801E61B4(arg0);
+        arg0->unk4F = 1;
+        arg0->unk51 = 1;
+        *statePtr = 41;
+        break;
+    case 41: {
+        s32 moved;
+
+        func_801E5E20(arg0);
+        func_801E5EF0(arg0);
+        if (inputNew & PADRup) {
+            sendSpuCommand(3);
+            arg0->unk51 = 0;
+            state = 37;
+            goto restart;
+        }
+        moved = 0;
+        if (inputRepeat & PADLdown) {
+            if (arg0->unk4F < arg0->unk4C) {
+                sendSpuCommand(1);
+                arg0->unk4F += 10;
+                moved = 1;
+            }
+            if (arg0->unk4F > arg0->unk4C) {
+                arg0->unk4F = arg0->unk4C;
+            }
+        }
+        if ((inputRepeat & PADLright) && !moved && arg0->unk4F < arg0->unk4C) {
+            sendSpuCommand(1);
+            arg0->unk4F++;
+            moved = 1;
+        }
+        if ((inputRepeat & PADLleft) && !moved && arg0->unk4F > 1) {
+            sendSpuCommand(1);
+            arg0->unk4F--;
+            moved = 1;
+        }
+        if ((inputRepeat & PADLup) && !moved) {
+            if (arg0->unk4F > 1) {
+                sendSpuCommand(1);
+                arg0->unk4F -= 10;
+            }
+            if (arg0->unk4F <= 0) {
+                arg0->unk4F = 1;
+            }
+        }
+        if (inputNew & PADRdown) {
+            arg0->unk51 = 0;
+            state = 42;
+            goto restart;
+        }
+        break;
+    }
+    case 42:
+        playSoundEffect(29);
+        if (func_801E64B4(arg0) != 0 || arg0->unk45 == 2) {
+            state = 37;
+            goto restart;
+        }
+        state = 23;
+        goto restart;
+    case 43:
+        *statePtr = 44;
+        // fallthrough
+    case 44:
+        arg0->unk38 -= 256;
+        if (arg0->unk38 <= 0) {
+            arg0->unk38 = 0;
+            func_801F18FC(&arg0->unk00);
+            func_801F0BB0();
+            *statePtr = 4;
+        }
+        func_801E5E88(arg0);
+        break;
+    }
+end:
+    func_801F0948(arg0->unk38);
+}
 
 /**
  * @brief Return direction indicator based on sign of input.
@@ -636,13 +1315,41 @@ L3:
     return v0;
 }
 
-INCLUDE_ASM("asm/ovl/menuext/nonmatchings/menuext", func_801E76D4);
+static void *func_801E76D4(void *arg0, void *arg1, s32 arg2, s32 arg3, s32 arg4) {
+    MenuDisplayConfig *cfg = &g_menuDisplayCfg;
+    ExtMenuCtx *ctx = (ExtMenuCtx *)cfg->dataPtr; // dataPtr is s32 and stores a pointer here.
+    u8 *entry = &ctx->unk30[arg2 * 11 + arg3].id;
+    s32 id = entry[0];
+    s32 quantity = entry[1];
+    s32 dir;
+    s32 offsetX;
+    s32 offsetY;
+    s32 pos;
+    s32 x;
+    s32 y;
+
+    if (id == 0 || quantity == 0) {
+        return arg1;
+    }
+    dir = func_801E76A8(func_801E5B88(ctx->unk45, ctx->unk24, ctx->unk46, id, quantity, ctx->unk47));
+    // The offsets go through their own variables because adding them inline puts the additions in a different order than the original.
+    offsetX = arg4 + 13;
+    x = cfg->windowBackgroundRect.x + offsetX;
+    offsetY = arg3 * 13 + 9;
+    y = cfg->windowBackgroundRect.y + offsetY;
+    arg1 = drawIcon(arg0, arg1, func_801F6B28(id) + 223, x, y - 2, g_menuTint[MENU_TINT_NORMAL]);
+    arg1 = func_801F0FEC(arg0, arg1, x + 13, y, getItemName(id), dir);
+    // The packed position reuses the variable for its x half because the registers only match the original this way.
+    pos = x + 145;
+    pos = (y << 16) | (pos & 0xFFFF);
+    return drawNumberMenuTint(arg0, arg1, pos, quantity, dir);
+}
 
 #ifdef NON_MATCHING
 void *func_801E7858(void *arg0, void *arg1, s32 arg2, s32 arg3, s32 arg4) {
     MenuDisplayConfig *cfg = &g_menuDisplayCfg;
     ExtMenuCtx *ctx = (ExtMenuCtx *)cfg->dataPtr; // dataPtr is s32 and stores a pointer here.
-    u8 *entry = &ctx->unk30[(arg2 * 11 + arg3) * 2];
+    u8 *entry = &ctx->unk30[arg2 * 11 + arg3].id;
     s32 id = entry[0];
     s32 quantity = entry[1];
     s32 dir;
@@ -754,22 +1461,21 @@ void *func_801E7D88(void *arg0, void *arg1, s32 arg2, s32 arg3, s32 arg4) {
  * @param a3 X position for the display configuration
  * @param arg5 Y position for the display configuration
  */
-void *func_801E7E38(u8 *a0, void *a1, void *a2, s32 a3, s32 arg5) {
-    s32 cfg = (s32)&g_menuDisplayCfg;
-    *(u8 *)(cfg + 0x10) = 0x55;
-    *(u8 *)(cfg + 0x11) = 0;
-    *(s16 *)&g_menuDisplayCfg = a3;
-    *(s16 *)(cfg + 0x04) = 0x144;
-    *(s16 *)(cfg + 0x06) = 0x1A;
-    *(u8 *)(cfg + 0x13) = 1;
-    *(u8 *)(cfg + 0x16) = 0;
-    *(u8 *)(cfg + 0x17) = 1;
-    *(s16 *)(cfg + 0x02) = arg5;
-    *(s16 *)(cfg + 0x14) = *(u16 *)(a0 + 0x3A);
-    *(s32 *)(cfg + 0x20) = (s32)(a0 + 0x28);
-    {
-        return func_801EFBB4(a1, a2, func_801E7D88);
-    }
+void *func_801E7E38(ExtMenuCtx *a0, void *a1, void *a2, s32 a3, s32 arg5) {
+    MenuDisplayConfig *cfg = &g_menuDisplayCfg;
+
+    cfg->iconType = ICON_HELP;
+    cfg->iconSubType = 0;
+    cfg->windowBackgroundRect.x = a3;
+    cfg->windowBackgroundRect.w = 324;
+    cfg->windowBackgroundRect.h = 26;
+    cfg->columnCount = 1;
+    cfg->pageStart = 0;
+    cfg->pageEnd = 1;
+    cfg->windowBackgroundRect.y = arg5;
+    cfg->scrollOffset = a0->unk3A;
+    cfg->dataPtr = (s32)&a0->unk28; // dataPtr is s32 and stores a pointer here.
+    return func_801EFBB4(a1, a2, func_801E7D88);
 }
 
 /**
@@ -854,9 +1560,118 @@ void *func_801E81C8(void *arg0, void *arg1, s32 arg2, s32 arg3, s32 arg4, u16 ar
     return DrawMenuWindow(arg0, arg1, arg4, g_menuTint[MENU_TINT_NORMAL]);
 }
 
-INCLUDE_ASM("asm/ovl/menuext/nonmatchings/menuext", func_801E82B4);
+static void *func_801E82B4(ExtMenuCtx *arg0, u32 *arg1, void *arg2, s32 arg3, s32 arg4) {
+    MenuDisplayConfig *cfg = &g_menuDisplayCfg;
+    u8 text[256];
+    s32 textX;
+    s32 textY;
+    s32 textWidth;
+    s32 inputCount;
+    s32 width;
+    s32 right;
+    s32 color;
+    s32 outputCount;
 
-INCLUDE_ASM("asm/ovl/menuext/nonmatchings/menuext", func_801E8598);
+    arg1 += 4;
+    func_801E5A94(arg0->unk45, &arg0->unk24[arg0->unk4D], text);
+    textWidth = getTextSize(text) & 0xFFFF;
+    color = DIALOG_COLOR_WHITE;
+    if (textWidth >= 190) {
+        width = textWidth + 16;
+        arg3 = (384 - width) / 2;
+        textX = arg3 + 8;
+    } else {
+        width = 206;
+        textX = arg3 + (width - textWidth) / 2;
+    }
+    arg2 = func_801F0FEC(arg1, arg2, textX, arg4 + 8, text, color);
+
+    right = width - 8;
+    outputCount = arg0->unk50 + arg0->unk4F * arg0->unk24[arg0->unk4D].unk02;
+    inputCount = arg0->unk4E - arg0->unk4F * arg0->unk24[arg0->unk4D].unk06;
+    outputCount = CLAMP(outputCount, 0, 100);
+
+    textX = arg3 + 11;
+    textY = arg4 + 50;
+    arg2 = func_801F0FEC(arg1, arg2, textX, textY, func_801E59A0(arg0->unk45, &arg0->unk24[arg0->unk4D]), color);
+    textX = arg3 + right;
+    arg2 = drawNumberMenuTint(arg1, arg2, (textY << 16) | (textX & 0xFFFF), inputCount, color);
+
+    textX = arg3 + 11;
+    textY = arg4 + 64;
+    arg2 = func_801F0FEC(arg1, arg2, textX, textY, func_801E5854(9), color);
+    textX = arg3 + right;
+    arg2 = drawNumberMenuTint(arg1, arg2, (textY << 16) | (textX & 0xFFFF), arg0->unk4F, color);
+
+    textX = arg3 + 11;
+    textY = arg4 + 78;
+    arg2 = func_801F0FEC(arg1, arg2, textX, textY, func_801E5A1C(arg0->unk45, &arg0->unk24[arg0->unk4D]), color);
+    textX = arg3 + right;
+    arg2 = drawNumberMenuTint(arg1, arg2, (textY << 16) | (textX & 0xFFFF), outputCount, color);
+
+    cfg->iconType = ICON_NONE;
+    cfg->iconSubType = 0;
+    cfg->windowBackgroundRect.x = arg3;
+    cfg->windowBackgroundRect.y = arg4;
+    cfg->windowBackgroundRect.w = width;
+    cfg->windowBackgroundRect.h = 96;
+    arg2 = DrawMenuWindow(arg1, arg2, ONE, g_menuTint[MENU_TINT_NORMAL]);
+    return arg2;
+}
+
+static void *func_801E8598(ExtMenuCtx *arg0, void *arg1, void *arg2) {
+    MenuDisplayConfig *cfg;
+    void *packet;
+    s32 slide;
+    s32 x;
+    s32 y; // set early, and not passed as plain numbers, because the compiled code only matches the original that way
+
+    if (arg0->unk38 != 0) {
+        packet = getDisplayListHead();
+        slide = g_menuEasingTable[arg0->unk3E / 64];
+        cfg = &g_menuDisplayCfg;
+        func_801F1AFC();
+        setMenuBrightness(arg0->unk38);
+        y = 29;
+        packet = func_801E7C9C(arg1, packet, 24, 6, arg0->unk44);
+        packet = func_801E7E38(arg0, arg1, packet, 30, y);
+        y = 60;
+        if (arg0->unk51 != 0) {
+            arg2 = func_801E82B4(arg0, arg1, arg2, 88, y);
+        }
+        switch (arg0->unk45) {
+        case 0:
+            y = 176;
+            arg2 = func_801E81C8(arg1, arg2, 192, 56, ONE, func_80036EC0());
+            arg2 = func_801E7EB4(arg0, arg1, arg2, 192, y);
+            y = 56;
+            func_801F0FD0(26, 192);
+            arg2 = func_801E79C8(arg0, arg1, arg2, 26, y);
+            func_801F0FD0(0, 0);
+            break;
+        case 2:
+            if (slide < ONE) {
+                x = slide * 200 / ONE + 200;
+                cfg->pageStart = arg0->unk42;
+                cfg->pageEnd = arg0->unk43;
+                cfg->scrollOffset = arg0->unk3A;
+                cfg->dataPtr = (s32)arg0; // dataPtr is s32 and stores a pointer here.
+                arg2 = func_801F739C(arg1, arg2, x, 60, arg0->charIdx, func_801E7B00);
+            }
+            arg2 = func_801F6C9C(arg1, arg2, 30, 56, ONE, func_80036EC0());
+            break;
+        case 1:
+        case 3:
+        case 4:
+            y = 56;
+            arg2 = func_801E79C8(arg0, arg1, arg2, 26, y);
+            break;
+        }
+        func_801F1B10();
+        storeGpuPacket(packet);
+    }
+    return arg2;
+}
 
 void func_801E8840(SoundMenuState *arg0) {
     ExtMenuCtx *ctx = func_801F179C(func_801E6748, func_801E8598);
@@ -877,8 +1692,8 @@ void func_801E8840(SoundMenuState *arg0) {
         ctx->unk46 = entry->extraField - entry->bonusField + 1;
         index = entry->bonusField;
         ctx->unk47 = func_801E5880(ctx->unk44);
-        ctx->unk30 = &g_gameState.mainData.itemSlots[0].id;
-        ctx->unk34 = &g_gameState.mainData.itemSlots[0].id;
+        ctx->unk30 = g_gameState.mainData.itemSlots;
+        ctx->unk34 = g_gameState.mainData.itemSlots;
         // loadSubOverlay takes the destination address as an integer, as its other callers pass literal addresses.
         switch (ctx->unk45) {
         case 0:
