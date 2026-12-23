@@ -1,0 +1,3 @@
+# Balamb Garden's cafeteria, full of students. Squall isn't there: nobody walks.
+kind=field
+field=156

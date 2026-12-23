@@ -1,0 +1,116 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+/*
+ * The start menu (docs/port-plan.md task D5): when the data folder has a tests/ folder, the program first asks
+ * on the bottom screen what to start: the game, or one of the fixtures in there (port/runtime/scenario.c),
+ * by file name. The buttons then play as always, and each start has a log of its own in logs/.
+ */
+#include <3ds.h>
+#include <dirent.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <sys/stat.h>
+
+#include "../runtime.h"
+#include "ctr.h"
+
+#define MAX_TESTS 16
+#define NAME 40
+static char tests[MAX_TESTS][NAME]; /* without .txt */
+static int ntests;
+
+static int by_name(const void *a, const void *b) {
+    return port_strcmp(a, b);
+}
+
+static void find_tests(DIR *dir) {
+    struct dirent *e;
+    while ((e = readdir(dir)) != NULL && ntests < MAX_TESTS) {
+        size_t n = port_strlen(e->d_name);
+        if (e->d_name[0] == '.' || n < 5 || n - 4 >= NAME || port_strcmp(e->d_name + n - 4, ".txt") != 0) {
+            continue;
+        }
+        snprintf(tests[ntests++], NAME, "%.*s", (int)(n - 4), e->d_name);
+    }
+    qsort(tests, (size_t)ntests, NAME, by_name);
+}
+
+static int exists(const char *path) {
+    struct stat st;
+    return stat(path, &st) == 0;
+}
+
+/* The first number that no log in logs/ starts with. */
+static int next_log(void) {
+    int next = 1;
+    struct dirent *e;
+    DIR *dir;
+    mkdir("logs", 0777);
+    dir = opendir("logs");
+    while (dir && (e = readdir(dir)) != NULL) {
+        int n = atoi(e->d_name);
+        if (n >= next) {
+            next = n + 1;
+        }
+    }
+    if (dir) {
+        closedir(dir);
+    }
+    return next;
+}
+
+static void draw(int chosen) {
+    int i;
+    printf("\x1b[2J\x1b[1;1HUp, Down and A to start. START: exit\n\n");
+    for (i = 0; i <= ntests; i++) {
+        printf("%s %s\x1b[0m\n", i == chosen ? "\x1b[33m>" : " ", i ? tests[i - 1] : "The game");
+    }
+    printf("\nX: %s\n", ctr_flush_all ? "careful drawing is ON (slower)" : "careful drawing, if the picture was\nbroken last time");
+    printf("\n%s\n", ctr_is_new3ds() ? "New 3DS family: core 2 is there" : "An old 3DS: this is too slow for it");
+    if (!exists("psxrel.bin")) {
+        printf("\x1b[31mpsxrel.bin is missing\x1b[0m\n");
+    }
+    if (!exists("sdmc:/3ds/dspfirm.cdc")) {
+        printf("\x1b[31mNo sound: sdmc:/3ds/dspfirm.cdc is\nmissing (port/README.md)\x1b[0m\n");
+    }
+}
+
+int ctr_menu(CtrStart *start) {
+    int chosen = 0;
+    DIR *dir = opendir("tests");
+    if (!dir) {
+        return 0;
+    }
+    find_tests(dir);
+    closedir(dir);
+    draw(chosen);
+    while (1) {
+        u32 down;
+        if (!aptMainLoop()) {
+            exit(0);
+        }
+        hidScanInput();
+        down = hidKeysDown();
+        if (down & KEY_START) {
+            exit(0);
+        }
+        if (down & KEY_A) {
+            break;
+        }
+        if (down & KEY_X) {
+            ctr_flush_all = !ctr_flush_all;
+            draw(chosen);
+        }
+        if (down & (KEY_UP | KEY_DOWN)) {
+            chosen = (chosen + (down & KEY_DOWN ? 1 : ntests)) % (ntests + 1);
+            draw(chosen);
+        }
+        gspWaitForVBlank();
+    }
+    printf("\x1b[2J\x1b[1;1H");
+    snprintf(start->log, sizeof start->log, "logs/%03d %s.log", next_log(), chosen ? tests[chosen - 1] : "The game");
+    start->scenario[0] = 0;
+    if (chosen) {
+        snprintf(start->scenario, sizeof start->scenario, "tests/%s.txt", tests[chosen - 1]);
+    }
+    return 1;
+}

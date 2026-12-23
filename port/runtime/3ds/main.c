@@ -15,6 +15,8 @@
  *   ff8.log        what the program logs, written at each start; the bottom screen shows it too
  *   scenario.txt   optional: a fixture to start in (port/runtime/scenario.c, port/scenarios/)
  *   run.txt        optional: a scripted run, one option on each line (port/runtime/script.c)
+ *   tests/         optional: fixtures to choose from in a menu at the start (menu.c). The logs then go to
+ *                  logs/, one for each start
  *   agent.txt      optional: take the fixture and the script from a PC instead (agent.c,
  *                  port/tools/hwrun.py)
  *
@@ -156,6 +158,9 @@ static void on_vsync(void) {
     vblanks++;
     Psyz_PadsGet(0, frame, sizeof frame);
     if (frame[0] == 0x00) {
+        /* The Circle Pad walks too: the game's pad is a digital one. */
+        frame[2] &= (char)~(ctr_circle_pad() >> 8);
+        Psyz_PadsSet(0, frame, sizeof frame);
         pressed = ~((unsigned char)frame[2] << 8 | (unsigned char)frame[3]) & 0xFFFF;
     }
     if (pressed != pad_last && !port_scenario_waiting()) {
@@ -187,16 +192,37 @@ static int file_exists(const char *path) {
     return f != NULL;
 }
 
+/* Which build this is, from the file port/tools/console_kit.py puts beside it. */
+static void log_build(const char *path) {
+    char line[160];
+    FILE *f = fopen(path, "r");
+    while (f && fgets(line, sizeof line, f)) {
+        port_log("build: %s", line);
+    }
+    if (f) {
+        fclose(f);
+    }
+}
+
 int main(int argc, char **argv) {
     const char *disc;
-    const char *scenario = "scenario.txt", *script = "run.txt";
+    const char *scenario = "scenario.txt", *script = "run.txt", *log = "ff8.log";
+    static CtrStart start;
     /* Before the log is begun: the one there may be a run's that crashed, which the PC wants. */
     if (ctr_agent_start("agent.txt")) {
         scenario = "agent/scenario.txt";
         script = "agent/run.txt";
+    } else if (!file_exists(scenario) && !file_exists(script) && ctr_menu(&start)) {
+        scenario = start.scenario;
+        log = start.log;
+        port_script_player();
     }
-    ctr_log_init("ff8.log");
+    ctr_log_init(log);
     port_log("ff8 on the %s 3DS\n", ctr_is_new3ds() ? "New" : "old");
+    log_build("build.txt");
+    if (ctr_flush_all) {
+        port_log("careful drawing\n");
+    }
 
     /* PSY-Z's start-up made the heap's first 2 MiB its arena: that must be psx_ram. The buffers PSY-Z
      * allocates for itself go in the kernel area, which the game doesn't use (docs/port-design.md
@@ -214,7 +240,7 @@ int main(int argc, char **argv) {
     port_gp = (uint32_t)(uintptr_t)psx_scratchpad + 0x390;
     port_log("psx_ram at %p, scratchpad at %p\n", (void *)psx_ram, (void *)psx_scratchpad);
 
-    if (file_exists(scenario)) {
+    if (scenario[0] && file_exists(scenario)) {
         port_scenario_load(scenario);
     }
     if (file_exists(script)) {

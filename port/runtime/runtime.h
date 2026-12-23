@@ -189,6 +189,8 @@ void port_wav_close(void);
 int port_script_option(const char *name, const char *value);
 /* Read a file with one option on each line. Stops the program when it can't. */
 void port_script_load(const char *path);
+/* A person plays: pad 1 is theirs again once a fixture has started. */
+void port_script_player(void);
 /* Whether there is anything to do at a vblank: an option above, or a fixture. */
 int port_script_active(void);
 /* What to do at each vblank: the platform calls it after the frame is shown and before the pads are
