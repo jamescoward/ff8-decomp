@@ -12,9 +12,9 @@
 #include <string.h>
 #include <ucontext.h>
 
-#include <psyz/arena.h>
 #include <psyz/gte.h>
 #include <psyz/spu.h>
+#include <psyz/arena.h>
 #include <kernel.h>
 #include <libapi.h>
 #include <libgpu.h>
