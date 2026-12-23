@@ -11,6 +11,7 @@
 #include "effect/lib/fill.h"
 #include "effect/lib/pose.h"
 #include "psxsdk/inline_c.h"
+#include "psxsdk/libc.h"
 
 typedef struct {
     /** 0x00 */ func_800B2A84_Node node;
@@ -89,7 +90,8 @@ typedef struct {
     /** 0x00 */ func_800B2A84_Node node;
     /** 0x0C */ s16 unkC;
     /** 0x0E */ s16 unkE;
-    /** 0x10 */ s32 unk10;
+    /** 0x10 */ u8 unk10;
+    /** 0x11 */ u8 pad11[0x14 - 0x11];
     /** 0x14 */ BattleEffectSlot *unk14[5];
     /** 0x28 */ SVECTOR unk28;
     /** 0x30 */ s32 unk30[302];
@@ -100,10 +102,13 @@ typedef struct {
 typedef struct {
     /** 0x0000 */ func_801A6684_arg0 unk0[D_801B1BD4_UNK0_COUNT];
     /** 0x0800 */ func_801A7918_arg0 unk800;
-    /** 0x0CE8 */ u8 unkCE8[0x1A2C - 0xCE8];
+    /** 0x0CE8 */ SVECTOR unkCE8[63];
+    /** 0x0EE0 */ u8 unkEE0[0x1A2C - 0xEE0];
     /** 0x1A2C */ u8 unk1A2C[2][0x10000];
 } D_801B1BD4_data;
 
+extern u8 D_801A8780[];
+extern u8 D_801A878C[];
 extern u8 D_801A8A74[];
 extern BattleSpriteAnim D_801A8C10;
 extern D_801A8E20_Struct D_801A8E20;
@@ -111,6 +116,7 @@ extern EffectPoseModel D_801AABF0;
 extern func_800B2A84_List D_801AF9E0;
 extern func_800B2A84_List D_801AF9F0;
 extern func_800B2A84_List D_801AFA00;
+extern MATRIX D_801AFA10;
 extern MATRIX D_801AFA34;
 extern D_801B1BD4_data D_801B1BD4;
 extern EffectAnimSet *D_801D3600;
@@ -124,10 +130,11 @@ static void func_801A67A0(func_801A70DC_scratch *arg0);
 static void func_801A69EC(func_801A70DC_scratch *arg0);
 static void func_801A6CAC(func_801A70DC_scratch *arg0);
 static void func_801A6E90(func_801A70DC_scratch *arg0);
+void func_801A70DC(D_801A8E20_Struct *arg0, SVECTOR *arg1, s32 arg2, s32 arg3, s32 arg4);
 static s32 func_801A768C(RECT *arg0, SVECTOR *arg1, s32 *arg2);
 static s32 func_801A7738(RECT *arg0, BattleEffectSlot *arg1, s32 *arg2);
 static void func_801A7890(s32 arg0, s32 arg1, SVECTOR *arg2);
-s32 func_801A7918(func_801A7918_arg0 *arg0);
+static s32 func_801A7918(func_801A7918_arg0 *arg0);
 static void func_801A7E60(func_801A839C_scratch *arg0);
 static void func_801A8008(func_801A839C_scratch *arg0);
 static void func_801A8274(func_801A839C_scratch *arg0);
@@ -398,7 +405,131 @@ static void func_801A7890(s32 arg0, s32 arg1, SVECTOR *arg2) {
     arg2->vz = (-rcos(arg1) * cosArg0) >> 12;
 }
 
-INCLUDE_ASM("asm/ovl/effect_207/nonmatchings/effect_207_6684", func_801A7918);
+static s32 func_801A7918(func_801A7918_arg0 *arg0) {
+    func_801A56E4_arg2 req;
+    RECT bounds;
+    MATRIX unused; // never used, but the stack frame only matches the original with it
+    SVECTOR screen;
+    s32 minDepth;
+    func_801A6684_arg0 *task;
+    u8 *buffer;
+    u32 frame;
+    s32 visible;
+    s32 scale;
+    s32 level;
+    s32 pitch;
+    s32 yaw;
+    s32 speed;
+    s32 count;
+    s32 i;
+
+    frame = arg0->unkC;
+    if (frame < 80) {
+        req.unk0 = arg0->unk28;
+        req.unkC = -0x80;
+        req.unk8 = D_801A8780;
+        req.unkE = frame << 5;
+        req.unk10 = D_801D3628->unkCE8;
+        // effectPoseWalk only passes the request on, and func_801A56E4 reads it as its own struct
+        effectPoseWalk(arg0->unk30, func_801A56E4, (EffectDrawRequest *)&req);
+    }
+    frame = arg0->unkC - 32;
+    if (frame < 48) {
+        bounds.x = bounds.y = 0x7FFF;
+        bounds.w = bounds.h = -0x7FFF;
+        minDepth = 0x10000;
+        SetRotMatrix(&D_800F02C8);
+        SetTransMatrix(&D_800F02C8);
+        visible = 0;
+        for (i = 0; i < arg0->unkE; i++) {
+            visible |= func_801A7738(&bounds, arg0->unk14[i], &minDepth);
+        }
+        minDepth -= 0x80;
+        if (visible != 0 && minDepth > 0) {
+            bounds.w -= bounds.x;
+            bounds.h -= bounds.y;
+            bounds.x += bounds.w / 2;
+            bounds.y += bounds.h / 2;
+            gte_ldv0(&arg0->unk28);
+            gte_rtps();
+            gte_stsxy(&screen);
+            gte_stszotz(&screen.vz);
+            screen.vz = 0x18000 / screen.vz;
+            if (bounds.w < screen.vz) {
+                bounds.w = screen.vz;
+            }
+            if (bounds.h < screen.vz) {
+                bounds.h = screen.vz;
+            }
+            D_801AFA10.m[0][0] = bounds.w;
+            D_801AFA10.m[1][1] = bounds.h;
+            D_801AFA10.t[0] = bounds.x;
+            D_801AFA10.t[1] = bounds.y;
+            // two steps because a single expression doesn't match
+            scale = rsin(frame * 2048 / 48);
+            scale = ONE - scale;
+            if (frame < 8) {
+                D_801AFA10.m[0][0] = D_801AFA10.m[0][0] * frame / 8;
+                D_801AFA10.m[1][1] = D_801AFA10.m[1][1] * frame / 8;
+            }
+            SetRotMatrix(&D_801AFA10);
+            SetTransMatrix(&D_801AFA10);
+            if (frame < 12) {
+                level = 16 - frame * 16 / 12;
+            } else if (frame < 24) {
+                level = (frame - 12) * 16 / 12;
+            } else {
+                level = (frame - 24) * 16 / 12 + 16;
+                if (level >= 32) {
+                    level = 64 - level;
+                }
+            }
+            if (level >= 32) {
+                level = 31;
+            }
+            func_801A70DC(&D_801A8E20, D_801A8E20.unk8, (minDepth >> 2) + 17, scale, level);
+        }
+    }
+    if (arg0->unkC == 0) {
+        func_800C4764(D_801A878C, 0, 0x80);
+    }
+    frame = arg0->unkC - 48;
+    if (frame < 16) {
+        // counts down because an ascending loop doesn't match
+        for (count = 4; count != 0; count--) {
+            task = func_800B2A84(&D_801AF9E0, func_801A6684);
+            if (task == NULL) {
+                break;
+            }
+            task->unkC.pad = 0;
+            pitch = rand();
+            yaw = rand();
+            func_801A7890(pitch, yaw, &task->unkC);
+            speed = (rand() & 0x7FF) + 0x800;
+            task->unkC.vx = (task->unkC.vx * speed) >> 12;
+            task->unkC.vy = (task->unkC.vy * speed) >> 12;
+            task->unkC.vz = (task->unkC.vz * speed) >> 12;
+            task->unk14 = task->unk16 = task->unk18 = 0;
+            task->unk1A = -task->unkC.vx >> 7;
+            task->unk1B = -task->unkC.vy >> 7;
+            task->unk1C = -task->unkC.vz >> 7;
+            task->unkC.vx += arg0->unk28.vx;
+            task->unkC.vy += arg0->unk28.vy;
+            task->unkC.vz += arg0->unk28.vz;
+        }
+    }
+    if (arg0->unkC >= 80) {
+        buffer = D_801D3628->unk1A2C[0];
+        if (arg0->unkC == 80) {
+            func_800C00D8(D_801D3600->anims->parts, D_801D3600->anims->unk010);
+            func_800B2FF8(buffer, &arg0->unk10);
+            arg0->unkC++;
+        }
+        return arg0->unk10 != 0 ? 2 : 0;
+    }
+    arg0->unkC++;
+    return 0;
+}
 
 static void func_801A7E60(func_801A839C_scratch *arg0) {
     func_801A7E60_rec *rec;
