@@ -478,7 +478,11 @@ the ones the story needs in the summary.
    software renderer's. A readback, which stops the CPU and the GPU for each other on a console and costs
    next to nothing in Azahar, happens in none of them. When reading Azahar's times, know that a call that
    flushes the CPU's cache costs 35 µs there whatever its size (measured with 1 KB to 128 KB), which makes
-   loading and fades look slower than they need be. What is left needs the numbers of item 4.
+   loading and fades look slower than they need be.
+   The console's own numbers are in item 4: it keeps the full rate in everything tried. What is left from them:
+   the single long pictures at loads (up to 347 ms when the world map loads, 60 to 80 ms between rooms), and
+   `intro.ovl`, 73 to 99 ms a picture on the publisher's and Squaresoft's logos. That overlay also draws the staff
+   credits and the black and white pictures between them, which the console hasn't shown yet.
    Seventeen rooms of the other discs were timed too, those with the most models and the largest backgrounds
    among them. They take 4 to 18 ms, with one exception: room 976 on disc 4 takes 34 ms, 21 pictures a second. Its models draw each
    face twice, opaque and then as a glow on top, which makes some 530 draw calls. The renderer can't reorder
@@ -490,6 +494,23 @@ the ones the story needs in the summary.
 4. **A test on a New 3DS** (Ask). Only the owner can do this. Until then, keep
    `port/tools/hwrun.py` and its instructions in `port/README.md` ready, so that it takes a few
    minutes.
+
+   So far: the first test, on 23 December 2026, on a New 2DS XL with Luma3DS and kit 4 (17fd9a2f with #390). It ran
+   NEW GAME through the opening movie to the first dialogue, a field with its doors, the cafeteria, and the world map
+   with a battle and back. The core's work per picture:
+
+   | Scene | Pictures a second | Busy | Of |
+   |---|---|---|---|
+   | Fields | 30 | 4 to 9 ms | 33 ms |
+   | World map | 30 | 13 to 14 ms | 33 ms |
+   | A battle | 15 | 12 to 14 ms | 67 ms |
+   | The opening movie | 15 | 12.5 ms | 67 ms |
+
+   The GPU takes 1 to 4 ms of each. The sound dropped nothing, and the disc image reads at about 5.5 MB a second. One
+   of the four runs crashed when HOME was pressed: PSY-Z's interrupt thread woke up after libctru had given the heap
+   back, with its stack in it. The thread is stopped first now, and the log says when the HOME Menu opens and names
+   each step of closing. HOME, resuming and closing from there still need a try on the console, since Azahar has no
+   HOME Menu here.
 5. **The story, from NEW GAME on.** Play on from where the committed routes of `port/tools/play.py` end,
    through disc 1 in the order of the story, with nothing preset: on the host first, then the same route in
    Azahar. Fix what breaks, compare it with the PS1 game in the emulator, and commit the longer route, so
