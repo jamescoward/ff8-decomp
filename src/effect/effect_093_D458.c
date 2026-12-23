@@ -10,6 +10,8 @@
 #include "effect/lib/entity.h"
 #include "effect/effect_093_B47C.h"
 
+static s32 func_801AF384(EffectEntity *entity);
+
 void func_801AF37C(EffectEntity *entity);
 
 void func_801AF354(EffectEntity *entity);
@@ -277,7 +279,11 @@ static void func_801AF458(EffectEntity *entity) {
 
 INCLUDE_ASM("asm/ovl/effect_093/nonmatchings/effect_093_D458", func_801AF46C);
 
-INCLUDE_ASM("asm/ovl/effect_093/nonmatchings/effect_093_D458", func_801AF4DC);
+static void func_801AF4DC(EffectEntity *entity) {
+    entity->unk063 = 1;
+    effectSpawnTask(&D_801DDB68, func_801AF384, 0x58, entity);
+    entity->pc++;
+}
 
 static void func_801AF534(EffectEntity *entity) {
     if (entity->unk063 != 0) {
