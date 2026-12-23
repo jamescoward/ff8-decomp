@@ -12,6 +12,7 @@
 #include "battle/bc_object14.h"
 #include "effect/effect_146.h"
 
+#define D_801CBCFC_COUNT 15
 #define D_801CBECC_COUNT 2
 #define D_801CBEFC_COUNT 100
 #define D_801DCD2C_COUNT 60
@@ -56,6 +57,19 @@ typedef struct {
 } func_801A140C_arg0;
 
 typedef struct {
+    /** 0x00 */ s32 *unk0;
+    /** 0x04 */ u8 pad4[0x18 - 0x4];
+    /** 0x18 */ s32 unk18;
+    /** 0x1C */ u8 pad1C[0xD0 - 0x1C];
+    /** 0xD0 */ SVECTOR unkD0;
+    /** 0xD8 */ u8 padD8[0xE4 - 0xD8];
+    /** 0xE4 */ SVECTOR unkE4;
+    /** 0xEC */ u8 padEC[0xF8 - 0xEC];
+    /** 0xF8 */ MATRIX unkF8;
+    /** 0x118 */ u8 pad118[0x138 - 0x118];
+} func_801A3060_scratch;
+
+typedef struct {
     /** 0x00 */ s32 unk0;
     /** 0x04 */ s32 unk4;
     /** 0x08 */ s16 unk8;
@@ -93,6 +107,10 @@ extern SVECTOR D_801C600C[];
 extern SVECTOR D_801C6CF4[];
 extern s32 D_801CAA3C[];
 extern u8 D_801CBB10[];
+extern s32 *D_801CBCFC[D_801CBCFC_COUNT];
+extern s32 D_801CBD38[D_801CBCFC_COUNT];
+extern s32 D_801CBD74[D_801CBCFC_COUNT];
+extern s32 D_801CBDB0[D_801CBCFC_COUNT];
 extern EffectAnimSet *D_801CBEBC;
 extern s32 D_801CBEC0;
 extern s32 D_801CBEC4;
@@ -112,10 +130,12 @@ extern POLY_FT4 D_801DF8CC[D_801DF8CC_ROWS][D_801DF8CC_COLUMNS][D_801DF8CC_BUFFE
 extern SVECTOR D_801E48CC;
 extern SVECTOR D_801E48D4;
 
+u8 *func_801A0774(func_801A3060_scratch *arg0, u32 *arg1, s32 arg2, u8 *arg3);
+u8 *func_801A1144(func_801A3060_scratch *arg0, u32 *arg1, s32 arg2, u8 *arg3);
 void func_801A122C(func_801A140C_arg0 *arg0, s32 *arg1);
 static void func_801A140C(func_801A140C_arg0 *arg0);
 static void func_801A2520(void);
-s32 func_801A3060(func_801A4EA4_arg0 *arg0);
+static s32 func_801A3060(func_801A4EA4_arg0 *arg0);
 void func_801A3370(SVECTOR *arg0);
 s32 func_801A382C(func_801A4EA4_arg0 *arg0);
 s32 func_801A3944(func_801A4EA4_arg0 *arg0);
@@ -296,7 +316,78 @@ INCLUDE_ASM("asm/ovl/effect_146/nonmatchings/effect_146", func_801A2890);
 
 INCLUDE_ASM("asm/ovl/effect_146/nonmatchings/effect_146", func_801A2C98);
 
-INCLUDE_ASM("asm/ovl/effect_146/nonmatchings/effect_146", func_801A3060);
+static s32 func_801A3060(func_801A4EA4_arg0 *arg0) {
+    SVECTOR rot;
+    MATRIX matrix;
+    VECTOR scale;
+    func_801A3060_scratch *scratch;
+    u8 *prim; // reading D_801DCD1C into a local before the calls is needed for the match
+    s32 frame;
+
+    rot.vx = 0;
+    rot.vy = arg0->unk18;
+    rot.vz = 0;
+    RotMatrix(&rot, &matrix);
+    matrix.t[0] = arg0->unk10.vx;
+    matrix.t[1] = arg0->unk10.vy;
+    matrix.t[2] = arg0->unk10.vz;
+    scale.vx = scale.vy = scale.vz = ONE;
+    ScaleMatrix(&matrix, &scale);
+    scratch = func_800B3698(sizeof(*scratch));
+    if (arg0->unk10.vy < D_801CBD38[arg0->unkE]) {
+        scratch->unk0 = D_801CBCFC[arg0->unkE];
+        scratch->unk18 = 0;
+        scratch->unkD0.vx = D_801CBD74[arg0->unkE];
+        scratch->unkD0.vy = 0;
+        scratch->unkD0.vz = D_801CBDB0[arg0->unkE];
+        scratch->unkE4.vx = arg0->unk1C;
+        scratch->unkE4.vy = 0;
+        scratch->unkE4.vz = arg0->unk20;
+        CompMatrix(&D_800F02C8, &matrix, &scratch->unkF8);
+        prim = D_801DCD1C;
+        D_801DCD1C = func_801A1144(scratch, D_800FA5E8->ot, 2, prim);
+    } else {
+        matrix.t[1] = 0;
+        CompMatrix(&D_800F02C8, &matrix, &matrix);
+        SetRotMatrix(&matrix);
+        SetTransMatrix(&matrix);
+        scratch->unk0 = D_801CBCFC[arg0->unkE];
+        scratch->unk18 = 0;
+        scratch->unkE4.vy = arg0->unk10.vy;
+        prim = D_801DCD1C;
+        D_801DCD1C = func_801A0774(scratch, D_800FA5E8->ot, 2, prim);
+    }
+    func_800B36B8(sizeof(*scratch));
+    if (D_800EEC5C & (BATTLE_STATE_UNK001 | BATTLE_STATE_UNK200)) {
+        return 0;
+    }
+    if (arg0->unk10.vy < D_801CBD38[arg0->unkE]) {
+        arg0->unk1C += arg0->unk1E;
+        arg0->unk20 += arg0->unk22;
+    }
+    frame = arg0->unkC;
+    if (frame >= 4) {
+        frame -= 4;
+        if (frame < 2) {
+            arg0->unk10.vy += arg0->unk10.pad;
+        } else {
+            frame -= 2;
+            if (frame < 50) {
+                if (frame == 0) {
+                    arg0->unk10.pad >>= 1;
+                }
+                arg0->unk10.vy += arg0->unk10.pad;
+                arg0->unk10.pad += arg0->unk10.pad / 16;
+                if (arg0->unk10.vy < -5000) {
+                    return 2;
+                }
+                arg0->unk18 -= arg0->unk10.pad >> 2;
+            }
+        }
+    }
+    arg0->unkC++;
+    return (arg0->unkC > 59) * 2;
+}
 
 INCLUDE_ASM("asm/ovl/effect_146/nonmatchings/effect_146", func_801A3370);
 
