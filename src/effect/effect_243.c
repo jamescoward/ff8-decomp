@@ -2056,7 +2056,31 @@ INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A9418);
 
 INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A9528);
 
-INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A9638);
+void func_801A9638(void) {
+    D_801CCF78_Struct *entry = D_801CCF78;
+    BattleEffectSlot *slot = D_801CCF6C->unk60[entry->unk18.bytes[3]];
+    s32 selector;
+
+    slot->flags |= BATTLE_SLOT_FLAG_UNK1000;
+    selector = (D_801CCF60->unk4A >> 9) & 0xF;
+    if (selector != 0) {
+        if (selector == 1) {
+            // unkC and facing are copied as one packed word.
+            *(s32 *)&slot->unkC = *(s32 *)&entry->unk8C.vx;
+            slot->unk10 = entry->unk8C.vz;
+        }
+    } else {
+        SVECTOR *pos = &entry->unk94;
+
+        // vx and vy are copied as one packed word.
+        *(s32 *)&slot->pos.vx = *(s32 *)&pos->vx;
+        slot->pos.vz = pos->vz;
+        if (D_801CCF60->unk4A & D_801CCF60_STRUCT_UNK4A_FLAG_8000) {
+            slot->unk024 = pos->vy;
+        }
+    }
+    D_801CCF7C++;
+}
 
 void func_801A96F4(void) {
     s32 *ptr = &D_801CCF78->unk50[0].word;
