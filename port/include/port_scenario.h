@@ -24,6 +24,7 @@ typedef struct {
     int kit;                      /* what the party can do in a battle */
     int level;                    /* the party's level with kit=4 */
     int var256;                   /* the field scripts' variable 256 */
+    int disc;                     /* the disc of the game it is on, 1 to 4 */
     int movie;                    /* the movie to play where the game plays the opening */
 } PortScenario;
 

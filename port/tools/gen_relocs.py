@@ -23,11 +23,22 @@ two texture coordinates or four pixels can look like an address. So it leaves ou
 data, which no overlay's untyped data has, and a battle stage, whose untyped data is only its model,
 camera and texture.
 
+The other discs have the same overlays elsewhere, and a field overlay with longer tables. Two more
+sections tell the runtime how to find both from the disc in the drive (port/runtime/load.c), so disc 1's
+binaries are enough to make a psxrel.bin for all four.
+
 psxrel.bin, little-endian: "FF8R", version, the link id, section count; per section {id,
-offset, size}. Section 0 is main, any other id is an overlay's id in linkinfo.json.
+offset, size}. Section 0 is main, 0xFFFF0001 and 0xFFFF0002 are below, and any other id is an overlay's
+id in linkinfo.json.
   main:     the executable's size, FNV-1a of the chunks' bytes, chunk count, chunks
             {psx_ram offset, size, file offset}, relocations
   overlay:  relocations
+  0xFFFF0001, the entries of the game's tables that say where the overlays are on the disc: {overlay
+            id, id of the overlay that has the table or 0 for the disc's table of contents, the entry's
+            place in that or in psx_ram}, then 0xFFFFFFFF
+  0xFFFF0002, the field overlay's tables: psx_ram offsets of the fields' files, the index of the field
+            numbers, the movies, what follows them and the overlay's end, and of the instruction pairs that
+            make the second to fourth address (the lui, then the one with the low half)
 Relocations, by address: (psx_ram offset | kind << 29), kind 0 a PS1 data address to psx_ram,
 1 a scratchpad address, 2 code (then its native index position), 3 code + addend (then the
 position, then the addend); 0xFFFFFFFF ends the list.
@@ -49,7 +60,13 @@ import ff8link  # noqa: E402
 from ff8bins import RAM_LO, RAM_HI, SPAD_LO, SPAD_HI  # noqa: E402
 from ff8link import TRAMP  # noqa: E402
 
-FORMAT_VERSION = 1
+FORMAT_VERSION = 2
+SECTION_PLACES, SECTION_FIELD_TABLES = 0xFFFF0001, 0xFFFF0002
+TOC = "rom/SLUS-00892/data/img_toc.bin"  # where make extract leaves the disc's table of contents
+TOC_SIZE = 1064
+# The field overlay's streaming table (three files for each field), the entry in it of each field
+# number, the movies, and what follows (include/field/fe_object1.h, config/symbols.field.txt).
+FIELD_TABLES = [0x800C0900, 0x800C2568, 0x800C2D14, 0x800C2E14]
 ZERO_RUN = 0x1000  # zero runs this long are left out of main's chunks: psx_ram starts zeroed
 MODE_SLOT = 0x80098000
 WORD_LINE = re.compile(r"/\* ([0-9A-F]+) ([0-9A-F]{8}) ([0-9A-F]{8}) \*/\s+\.word\s+(\S+)")
@@ -210,6 +227,47 @@ def main_chunks(bi, relocs):
     return table
 
 
+def places(bins, ids):
+    """Section SECTION_PLACES. A table has an absolute sector and a size for each file."""
+    path = os.path.join(ff8bins.ROOT, TOC)
+    if not os.path.exists(path):
+        sys.exit("gen_relocs.py: no %s: make extract" % TOC)
+    toc = open(path, "rb").read()[:TOC_SIZE]
+    img = 826  # FF8DISC1.IMG's first sector, which the game has as a constant too (IMG_TOC_SECTOR in src/main.c)
+    tables = [(0, 0, toc)] + [(ids[b], bins[b].vram & 0x1FFFFF, bins[b].bytes) for b in ("battle", "field")]
+    out = []
+    for b in sorted(ids, key=ids.get):
+        sector, size, _ = ff8bins.disc_file(bins[b])
+        for owner, base, data in tables:
+            # The tables give an LZS-packed file up to 15 bytes less than it has.
+            at = [i for i in range(0, len(data) - 7, 4) if int.from_bytes(data[i:i + 4], "little") == img + sector
+                  and 0 <= size - int.from_bytes(data[i + 4:i + 8], "little") < 16]
+            if at:
+                out += [ids[b], owner, base + at[0]]
+                break
+        else:
+            sys.exit("gen_relocs.py: no table of the game's says where %s is on the disc" % b)
+    return struct.pack("<%dI" % (len(out) + 1), *out, 0xFFFFFFFF)
+
+
+def field_tables(bi):
+    """Section SECTION_FIELD_TABLES."""
+    words = struct.unpack("<%dI" % (len(bi.bytes) // 4), bi.bytes[:len(bi.bytes) // 4 * 4])
+
+    def pair(address):
+        """A lui of the address's high half, and soon after it an instruction with the low half that uses
+        its register or a sum with it."""
+        for i, w in enumerate(words):
+            if w >> 21 == 0x0F << 5 and w & 0xFFFF == (address + 0x8000) >> 16:
+                for j in range(i + 1, min(i + 6, len(words))):
+                    if words[j] & 0xFFFF == address & 0xFFFF and words[j] >> 26 in (0x09, 0x20, 0x21, 0x23, 0x24, 0x25):
+                        return [bi.vram_of(4 * i) & 0x1FFFFF, bi.vram_of(4 * j) & 0x1FFFFF]
+        sys.exit("gen_relocs.py: no code in the field overlay uses 0x%08X" % address)
+
+    return struct.pack("<11I", *[a & 0x1FFFFF for a in FIELD_TABLES + [bi.vram_of(bi.end)]],
+                       *[offset for a in FIELD_TABLES[1:] for offset in pair(a)])
+
+
 def build(linkinfo_path, out_path, report_path=None):
     text = open(linkinfo_path).read()
     info = json.loads(text)
@@ -245,6 +303,7 @@ def build(linkinfo_path, out_path, report_path=None):
                              sum(1 for v in past if v in relocs)))
         else:
             sections.append((info["ids"][b], encode(relocs, index)))
+    sections += [(SECTION_PLACES, places(bins, info["ids"])), (SECTION_FIELD_TABLES, field_tables(bins["field"]))]
     report += res.report
     head = b"FF8R" + struct.pack("<III", FORMAT_VERSION,
                                  int.from_bytes(hashlib.sha256(text.encode()).digest()[:4], "little"),

@@ -88,9 +88,18 @@ char *port_strrchr(const char *s, int c);
 
 #define PORT_SECTOR 2048u
 
-/* Open a disc image: a .cue (its first data track), a raw .bin of 2352-byte sectors, or an .iso
- * of 2048-byte ones. Stops the program when it can't. */
-void port_disc_open(const char *path);
+/* The discs of the game. */
+#define PORT_DISCS 4
+
+/* Tell the runtime of a disc image: a .cue (its first data track), a raw .bin of 2352-byte sectors, or an
+ * .iso of 2048-byte ones. Returns which disc of the game it is, or 0 when it is none. */
+int port_disc_add(const char *path);
+/* port_disc_insert (port_mem.h) puts one of them in the drive. This is the number of the one there. */
+int port_disc_number(void);
+/* The name of its boot executable: "SLUS_008.92" on disc 1. */
+const char *port_disc_boot_file(void);
+/* The platform's part of the change (host/main.c, 3ds/main.c): PSY-Z reads CD audio from the image itself. */
+void plat_disc_inserted(const char *path);
 /* Read `count` 2048-byte sectors from `lba` (absolute, as the PS1 counts them). */
 void port_disc_read(uint32_t lba, void *dst, uint32_t count);
 /* Read `size` bytes from `lba` on. */
@@ -139,8 +148,11 @@ void psx_overlay_landed(uint32_t id, uint32_t off, uint32_t len);
  * has landed it: psx_overlay_landed. */
 void psx_cd_sector_read(uint32_t lba);
 
+/* Another disc is in the drive: read where its overlays are. */
+void psx_disc_changed(void);
+
 /* Load an overlay into its slot through the game's own loader (cdReadSync, or cdReadAsyncSync for
- * an LZS-packed file), from its place in FF8DISC1.IMG, before the game starts. */
+ * an LZS-packed file), from its place on the disc, before the game starts. */
 void port_overlay_load(const char *name);
 
 /* --- scenario fixtures (scenario.c) -------------------------------------------------------------- */

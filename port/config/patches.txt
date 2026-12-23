@@ -145,8 +145,16 @@ src/battle/bc_object11.c | func_801B0000(&D_800F1698); | PORT_EFFECT(func_801B00
 src/battle/bc_object12.c |     D_800F16A4 = arg0;\n |     D_800F16A4 = arg0;\n    port_effect_action();\n | 1
 src/battle/bc_object12.c |     func_800A1F74(arg0);\n |     if (port_effect_hit_done(arg0)) {\n        return;\n    }\n    func_800A1F74(arg0);\n | 1
 src/battle/bc_object11.c | func_800C42FC() != 0) {\n        ret = 1;\n    }\n | func_800C42FC() != 0) {\n        ret = 1;\n    }\n    if (ret == 0 && PORT_EFFECT_HITS()) {\n        ret = 1;\n    }\n | 1
-src/battle/bc_object11.c | if (D_800F16A1 != 1) { | if (D_800F16A1 != 1 || PORT_EFFECT_HITS()) { | 1
 src/battle/bc_object12.c | if (D_800F16A1 != 1) { | if (D_800F16A1 != 1 || PORT_EFFECT_HITS()) { | 2
+# An action that hit nothing, as when its target died first and no other can be aimed at, has one record
+# less than none after it: 255. On the PS1 this goes through 256 records of whatever is in memory, and a
+# pointer there may be NULL, which the port can't read.
+src/battle/bc_object12.c | count = arg0->unk11; | count = PORT_ACTIONS_MORE(arg0->unk11); | 1
+# Three effects also bring in the battle's next monster at their end, which can't be seen or aimed at until
+# then: the Fake President's (315, battle 104), 20 (battle 63) and 303 (battle 363). No other effect
+# calls func_800AB11C.
+src/battle/bc_object12.c | #include "battle/bc_object6.h"\n | #include "battle/bc_object5.h"\n#include "battle/bc_object6.h"\n | 1
+src/battle/bc_object12.c | void func_800BF444(D_800F16A4_Struct *arg0) {\n | /* The end of effects 20, 303 and 315, which each show how one monster gives way to another. */\nint port_effect_monster(void) {\n    SVECTOR where;\n    s32 next;\n\n    switch (D_800F16A4->unk6) {\n    case 20:\n        next = 6;\n        break;\n    case 303:\n        next = D_800F16A4->unk8->half[0].unk0;\n        D_800EF2D0[next].pos = D_800EF2D0[D_800F16A4->unk0[0]].pos;\n        break;\n    case 315:\n        next = D_800F16A4->unk0[0] + 1;\n        func_800B3960(&D_800EF2D0[D_800F16A4->unk0[0]], 0xF1, 0x800, &where);\n        D_800EF2D0[next].unk14 = D_800EF2D0[next].pos.vx = where.vx;\n        D_800EF2D0[next].unk18 = D_800EF2D0[next].pos.vz = where.vz;\n        break;\n    default:\n        return 0;\n    }\n    D_800EF2D0[next].flags &= ~BATTLE_SLOT_FLAG_UNK04;\n    func_800AB11C(next);\n    return 0;\n}\n\nvoid func_800BF444(D_800F16A4_Struct *arg0) {\n | 1
 # A summon's damage waits for the end of the time in which the player can boost it, so that ends first,
 # as it does by itself: in state 5.
 src/battle/bc_object21.c | void func_800DFEE0(s32 arg0, s32 arg1) {\n | int port_boost_open(void) {\n    if (D_80103568.unkB < 5) {\n        D_80103568.unkB = 5;\n    }\n    return D_80103568.unkB == 5;\n}\n\nvoid func_800DFEE0(s32 arg0, s32 arg1) {\n | 1
@@ -171,3 +179,18 @@ src/battle/bc_object10.c |         handler = func_800B853C(func_800B66E0);\n    
 src/battle/bc_object10.c |         // The original leaves the result unset when that node has nothing after it.\n |         else {\n            result = 0;\n        }\n | 1
 # A point in no triangle: the stack slot still holds the last point's triangle on the PS1, so keep it.
 src/field/fe_object1.c |     u16 bestIdx;\n    s32 best;\n |     static u16 bestIdx;\n    s32 best;\n | 1
+
+# The field overlay's tables of the disc's fields and movies. They are longer on some discs than on disc 1, so the
+# runtime takes them out of the overlay (place_field_tables in port/runtime/load.c).
+include/field/fe_object1.h | extern u32 D_800C0900[]; | #define D_800C0900 ((u32 *)port_field_files) | 1
+include/field/fe_object1.h | extern u32 D_800C0904[]; | #define D_800C0904 ((u32 *)port_field_files + 1) | 1
+include/field/fe_object1.h | extern u32 D_800C0908[]; | #define D_800C0908 ((u32 *)port_field_files + 2) | 1
+include/field/fe_object1.h | extern CdFileDesc D_800C0910[]; | #define D_800C0910 ((CdFileDesc *)port_field_files + 2) | 1
+include/field/fe_object1.h | extern s16 D_800C2568[]; | #define D_800C2568 ((s16 *)port_field_index) | 1
+include/field.h | extern u32 g_movieTable[]; | #define g_movieTable ((u32 *)port_field_movies) | 1
+
+# The screen that asks for another disc: the runtime puts it in the drive when it has its image, and the
+# screen ends before it shows.
+src/intro.c |     loadIntroSlide(g_fieldVars->expectedDiscId - 1);\n |     if (port_disc_insert(g_fieldVars->expectedDiscId)) {\n        g_cdReadState.discNum = detectDiscNumber();\n        if (getDiscId() == g_fieldVars->expectedDiscId) {\n            return;\n        }\n    }\n    loadIntroSlide(g_fieldVars->expectedDiscId - 1);\n | 1
+# A fixture can name the disc (port/include/port_scenario_main.h).
+src/main.c |         if (g_fieldVars->expectedDiscId != getDiscId()) {\n            LoadIntroOverlay(); |         port_scenario_disc();\n        if (g_fieldVars->expectedDiscId != getDiscId()) {\n            LoadIntroOverlay(); | 1

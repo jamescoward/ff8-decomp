@@ -579,7 +579,7 @@ s32 opHandler_DIRP(Actor *actor) {
  * @c facingDirection (seeds turn-state for the next CTURN-family helper).
  */
 s32 opHandler_DIRA(Actor *actor) {
-    actor->facingDirection = func_8009E604(actor, D_80085230[POP(&actor->context)]);
+    actor->facingDirection = func_8009E604(actor, PSX_NULLABLE(D_80085230[POP(&actor->context)]));
     return 2;
 }
 
@@ -866,7 +866,7 @@ s32 opHandler_LTURN(Actor *actor) {
         idx = POP(&actor->context);
         actor->field_0x243 = 0;
         actor->field_0x1DC = actor->facingDirection;
-        actor->field_0x1DE = func_8009E604(actor, D_80085230[idx]) & 0xFF;
+        actor->field_0x1DE = func_8009E604(actor, PSX_NULLABLE(D_80085230[idx])) & 0xFF;
         actor->field_0x242 = first;
         if (actor->field_0x1DC == actor->field_0x1DE) {
             return 2;
@@ -899,7 +899,7 @@ s32 opHandler_CTURN(Actor *actor) {
         idx = POP(&actor->context);
         actor->field_0x243 = 0;
         actor->field_0x1DC = actor->facingDirection;
-        actor->field_0x1DE = func_8009E604(actor, D_80085230[idx]) & 0xFF;
+        actor->field_0x1DE = func_8009E604(actor, PSX_NULLABLE(D_80085230[idx])) & 0xFF;
         actor->field_0x242 = first;
         if (actor->field_0x1DC == actor->field_0x1DE) {
             return 2;

@@ -37,6 +37,11 @@ static void port_scenario_join(int slot, int character) {
     }
 }
 
+/* Before main looks whether the right disc is in the drive. */
+static void port_scenario_disc(void) {
+    PORT_SCENARIO_SET(g_fieldVars->expectedDiscId, port_scenario.disc);
+}
+
 static void port_scenario_equip(int slot) {
     static const unsigned char spells[] = {MAGIC_FIRE, MAGIC_THUNDER, MAGIC_BLIZZARD, MAGIC_CURE, MAGIC_ESUNA, MAGIC_SLEEP};
     int id = g_gameState.battleParty[slot], i;

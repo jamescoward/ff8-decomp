@@ -7,9 +7,8 @@
  * The data folder is the .3dsx's own folder on the SD card (sdmc:/3ds/ff8/ when ff8.3dsx is there),
  * or sdmc:/psyz/ when it has none: a .3dsx sent with 3dslink, or started by an emulator. It holds:
  *
- *   the disc       disc 1 of the user's game: a .cue, a raw .bin or an .iso (port/runtime/disc.c).
- *                  The first argument names it when there is one (3dslink ff8.3dsx -a DISC);
- *                  otherwise the folder's only image, or the one whose name has "disc 1" in it
+ *   the discs      the user's game, one image or up to four: .cue, raw .bin or .iso files
+ *                  (port/runtime/disc.c). With an argument (3dslink ff8.3dsx -a DISC), only that one
  *   psxrel.bin     the relocation tables made for this build (port/README.md)
  *   bu00/, bu10/   the memory cards (PSY-Z)
  *   ff8.log        what the program logs, written at each start; the bottom screen shows it too
@@ -84,67 +83,43 @@ static int has_suffix(const char *name, const char *suffix) {
     return 1;
 }
 
-/* Whether a name has "disc 1" or "disc1" in it, in any case, not followed by another digit. */
-static int names_disc_1(const char *name) {
-    for (; *name; name++) {
-        static const char disc[] = "disc";
-        int i;
-        for (i = 0; i < 4; i++) {
-            char c = name[i];
-            if (c >= 'A' && c <= 'Z') {
-                c += 'a' - 'A';
-            }
-            if (c != disc[i]) {
-                break;
-            }
-        }
-        if (i == 4) {
-            const char *n = name + 4;
-            if (*n == ' ' || *n == '_') {
-                n++;
-            }
-            if (n[0] == '1' && !(n[1] >= '0' && n[1] <= '9')) {
-                return 1;
-            }
-        }
+/* Give PSY-Z the disc's CD audio, which it reads itself, from a .cue's tracks. */
+void plat_disc_inserted(const char *path) {
+    if (Psyz_CdSetDiskPath(has_suffix(path, ".cue") ? path : NULL) != 0) {
+        port_log("PSY-Z can't read %s: no CD audio\n", path);
     }
-    return 0;
 }
 
-/* The data folder's disc image: a .cue if there is one, else a .bin or an .iso. With several of the
- * same kind, the one that names disc 1. */
-static const char *find_disc(void) {
-    static char found[256];
+/* Tell the runtime of the data folder's disc images: every .cue if there is one, else every .bin and .iso.
+ * Returns the lowest disc of the game among them, which is in the drive at the start. */
+static int find_discs(void) {
     static const char *const kinds[2][2] = {{".cue", NULL}, {".bin", ".iso"}};
-    int k;
-    for (k = 0; k < 2; k++) {
+    int k, first = 0;
+    for (k = 0; k < 2 && first == 0; k++) {
         DIR *dir = opendir(".");
         struct dirent *e;
-        int count = 0, disc1 = 0;
         if (!dir) {
             port_fatal("can't read the data folder");
         }
         while ((e = readdir(dir)) != NULL) {
-            int is_disc1;
+            int number;
             if (!has_suffix(e->d_name, kinds[k][0]) && !(kinds[k][1] && has_suffix(e->d_name, kinds[k][1]))) {
                 continue;
             }
-            count++;
-            is_disc1 = names_disc_1(e->d_name);
-            if (count == 1 || (is_disc1 && !disc1)) {
-                snprintf(found, sizeof found, "%s", e->d_name);
-                disc1 = is_disc1;
+            if (port_strcmp(e->d_name, "psxrel.bin") == 0) {
+                continue;
+            }
+            number = port_disc_add(e->d_name);
+            if (number != 0 && (first == 0 || number < first)) {
+                first = number;
             }
         }
         closedir(dir);
-        if (count == 1 || (count > 1 && disc1)) {
-            return found;
-        }
-        if (count > 1) {
-            port_fatal("the data folder has %d disc images and none of them names disc 1", count);
-        }
     }
-    port_fatal("no disc image (.cue, .bin or .iso) in the data folder");
+    if (first == 0) {
+        port_fatal("no disc image of the game (.cue, .bin or .iso) in the data folder");
+    }
+    return first;
 }
 
 /* Pad 1's buttons as the game reads them, logged when they change: libetc's PAD* bits, pressed = 1.
@@ -223,7 +198,7 @@ static void log_build(const char *path) {
 }
 
 int main(int argc, char **argv) {
-    const char *disc;
+    int disc;
     const char *scenario = "scenario.txt", *script = "run.txt", *log = "ff8.log";
     static CtrStart start;
     /* Before the log is begun: the one there may be a run's that crashed, which the PC wants. */
@@ -265,12 +240,12 @@ int main(int argc, char **argv) {
         port_script_load(script);
     }
     psx_relocs_load("psxrel.bin");
-    disc = argc > 1 ? argv[1] : find_disc();
-    port_disc_open(disc);
     Psyz_CdSetReadCB(psyz_read_sector);
-    if (has_suffix(disc, ".cue") && Psyz_CdSetDiskPath(disc) != 0) {
-        port_log("PSY-Z can't read %s: no CD audio\n", disc);
+    disc = argc > 1 ? port_disc_add(argv[1]) : find_discs();
+    if (disc == 0) {
+        port_fatal("%s is no disc of the game", argv[1]);
     }
+    port_disc_insert(disc);
     psx_load_main();
     give_psyz_the_reverb_presets();
     port_gpu_start();

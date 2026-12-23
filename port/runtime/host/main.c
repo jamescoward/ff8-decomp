@@ -2,12 +2,13 @@
 /*
  * The host program (32-bit Linux): the fast loop for the port, headless for now.
  *
- *   ff8 --disc IMAGE [--psxrel FILE] [--overlay NAME]... [--no-game] [--ram-dump FILE]
+ *   ff8 --disc IMAGE [--disc IMAGE]... [--psxrel FILE] [--overlay NAME]... [--no-game] [--ram-dump FILE]
  *       [--continue-missing] [--scenario FILE] [--frames N] [--pad VBLANK:BUTTONS]...
  *       [--frame VBLANK:FILE]... [--scenario-pokes FILE] [--ram-at FRAME:FILE]... [--watch-kernel]
  *       [--wav FILE] [--remote IN:OUT]
  *
- * --disc       disc 1 of the user's game: a .cue, a raw .bin or an .iso
+ * --disc       a disc of the user's game: a .cue, a raw .bin or an .iso. With several, the first one is in
+ *              the drive at the start, and the game changes to the others by itself
  * --psxrel     the relocation tables (default build/port/psxrel.bin, where port/README.md makes it)
  * --overlay    load an overlay into its slot before the game starts, through the game's own loader
  * --no-game    stop after loading, before the game's main
@@ -89,11 +90,12 @@ static int psyz_read_sector(struct PsyzCdRead *read) {
     return (int)read->size;
 }
 
-static void give_psyz_the_disc(const char *path) {
+void plat_disc_inserted(const char *path) {
     const char *dot = port_strrchr(path, '.');
+    int cue = dot && (port_strcmp(dot, ".cue") == 0 || port_strcmp(dot, ".CUE") == 0);
     Psyz_CdSetReadCB(psyz_read_sector);
     /* CD audio (CD-DA and XA) is PSY-Z's own, from a .cue's tracks: a .bin or an .iso has none. */
-    if (dot && (port_strcmp(dot, ".cue") == 0 || port_strcmp(dot, ".CUE") == 0) && Psyz_CdSetDiskPath(path) != 0) {
+    if (Psyz_CdSetDiskPath(cue ? path : NULL) != 0) {
         port_log("PSY-Z can't read %s: no CD audio\n", path);
     }
 }
@@ -151,7 +153,7 @@ static void map_psx_memory(void) {
 }
 
 static void usage(void) {
-    fputs("usage: ff8 --disc IMAGE [--psxrel FILE] [--overlay NAME]... [--no-game] [--ram-dump FILE]\n"
+    fputs("usage: ff8 --disc IMAGE [--disc IMAGE]... [--psxrel FILE] [--overlay NAME]... [--no-game] [--ram-dump FILE]\n"
           "           [--continue-missing] [--scenario FILE] [--frames N] [--pad VBLANK:BUTTONS]...\n"
           "           [--frame VBLANK:FILE]... [--scenario-pokes FILE] [--ram-at FRAME:FILE]...\n"
           "           [--watch-kernel] [--wav FILE] [--software] [--replay FILE] [--remote IN:OUT]\n",
@@ -160,12 +162,12 @@ static void usage(void) {
 }
 
 int main(int argc, char **argv) {
-    const char *disc = NULL, *psxrel = "build/port/psxrel.bin", *ram_dump = NULL, *scenario = NULL;
+    const char *discs[PORT_DISCS], *psxrel = "build/port/psxrel.bin", *ram_dump = NULL, *scenario = NULL;
     const char *overlays[16];
-    int noverlays = 0, no_game = 0, watch_kernel = 0, i;
+    int ndiscs = 0, first_disc = 0, noverlays = 0, no_game = 0, watch_kernel = 0, i;
     for (i = 1; i < argc; i++) {
-        if (port_strcmp(argv[i], "--disc") == 0 && i + 1 < argc) {
-            disc = argv[++i];
+        if (port_strcmp(argv[i], "--disc") == 0 && i + 1 < argc && ndiscs < PORT_DISCS) {
+            discs[ndiscs++] = argv[++i];
         } else if (port_strcmp(argv[i], "--psxrel") == 0 && i + 1 < argc) {
             psxrel = argv[++i];
         } else if (port_strcmp(argv[i], "--overlay") == 0 && i + 1 < argc && noverlays < 16) {
@@ -200,7 +202,7 @@ int main(int argc, char **argv) {
             i += used - 1;
         }
     }
-    if (!disc || (ram_dump && !no_game)) {
+    if (ndiscs == 0 || (ram_dump && !no_game)) {
         usage();
     }
 
@@ -224,8 +226,13 @@ int main(int argc, char **argv) {
     port_gp = (uint32_t)(uintptr_t)psx_scratchpad + 0x390;
     port_log("psx_ram at %p, scratchpad at %p\n", (void *)psx_ram, (void *)psx_scratchpad);
     psx_relocs_load(psxrel);
-    port_disc_open(disc);
-    give_psyz_the_disc(disc);
+    for (i = ndiscs - 1; i >= 0; i--) {
+        first_disc = port_disc_add(discs[i]);
+        if (first_disc == 0) {
+            port_fatal("%s is no disc of the game", discs[i]);
+        }
+    }
+    port_disc_insert(first_disc);
     psx_load_main();
     give_psyz_the_reverb_presets();
     port_gpu_start();

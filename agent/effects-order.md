@@ -10,6 +10,9 @@ data uses it. The battles that missed it are from a run of the port (`agent/effe
 | 116 | 0 | 0 | yes | GF | 70 |
 | 185 | 0 | 0 | yes | GF | 85 |
 | 201 | 0 | 0 | yes | GF | 91 |
+| 315 | 0 | 2 |  |  | 34 |
+| 20 | 0 | 1 |  |  | 37 |
+| 303 | 0 | 1 |  |  | 26 |
 | 144 | 4 | 16 | yes | magic | 12 |
 | 15 | 0 | 13 |  | item | 19 |
 | 141 | 0 | 0 |  |  | 14 |
@@ -245,15 +248,12 @@ data uses it. The battles that missed it are from a run of the port (`agent/effe
 | 237 | 0 | 7 |  |  | 85 |
 | 48 | 0 | 1 |  |  | 12 |
 | 319 | 0 | 1 |  |  | 14 |
-| 315 | 0 | 2 |  |  | 34 |
 | 283 | 0 | 1 |  |  | 17 |
 | 63 | 0 | 1 |  |  | 20 |
 | 316 | 0 | 1 |  |  | 22 |
 | 285 | 0 | 1 |  |  | 24 |
-| 303 | 0 | 1 |  |  | 26 |
 | 287 | 0 | 1 |  |  | 31 |
 | 64 | 0 | 1 |  |  | 35 |
-| 20 | 0 | 1 |  |  | 37 |
 | 69 | 0 | 1 |  |  | 37 |
 | 220 | 0 | 2 |  |  | 80 |
 | 209 | 0 | 1 |  |  | 40 |
@@ -325,6 +325,9 @@ Notes:
 - **116:** Quezacotl's summon. A new game gets Quezacotl in the classroom, and a run from NEW GAME stopped here first: `func_80190000`.
 - **185:** Shiva's summon. A new game gets Shiva together with Quezacotl.
 - **201:** Ifrit's summon. Ifrit is the first GF won in a battle, in the Fire Cavern.
+- **315:** battle 104, the Fake President on disc 1, and 832. Its end also brings in his second form, with `func_800AB11C`.
+- **20:** battle 63, NORG on disc 2. Its end also brings in his second form, with `func_800AB11C`.
+- **303:** battle 363, Sphinxaur. Its end also brings in the second form, with `func_800AB11C`.
 - **144:** Blizzard. Fire, Thunder and Cure have all their C.
 - **15:** drawing magic to stock it: `src/battle/bc_object3.c` gives command 6 this number. Drawing to cast uses the spell's own effect.
 - **141:** Renzokuken. The target's file gives the effect, by how badly hurt Squall is and a random number: 160, 141, 259, 332 or 333 for nearly every monster. `func_801A2BB0`, `func_801A2F44`, `func_801A3558`, `func_801A3610`, `func_801A36DC`, `func_801A3ED0` and `func_801A4148` are the same in all 16 Renzokuken effects, the single monsters' ones too, so match these first.

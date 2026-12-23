@@ -4,13 +4,16 @@
 (docs/port-plan.md task D5).
 
     soak.py --disc DISC [--kind field|battle|world] [--frames N] [--seed N] [--party A,B] [--var256 N]
-            [--fight LEVEL] [--continue-missing] [--jobs N] [--seconds N] [--program build/port/host/ff8]
-            [--out build/port/soak] [ID...]
+            [--fight LEVEL] [--disc-number N] [--continue-missing] [--jobs N] [--seconds N]
+            [--program build/port/host/ff8] [--out build/port/soak] [ID...]
 
 An ID is a field's number, a battle's encounter or a world map entrance, or START-END (END included).
 Without any, every field on the disc is run (it takes the extracted disc: make extract). A few of those
 are leftovers that the PS1 doesn't start either: 83, 99, 329 and 718. Each one runs as a fixture for N frames (vblanks, default 2000) with --pad-random, --no-wait and --software, which is
 several times faster than the game. The same seed presses the same buttons.
+
+For another disc than the first, give its image and --disc-number, and name the fields: the list without any
+is disc 1's (docs/port-plan.md has disc 2's).
 
 With --fight each battle is played to its end by a party of that level that has everything (kit=4 in
 port/runtime/scenario.c): the buttons go through the command menus at random, and one battle in ten is
@@ -113,6 +116,8 @@ def run(args, number):
         f.write("kind=%s\n%s=%d\nseed=%d\n" % (args.kind, KEYS[args.kind], number, args.seed))
         for key, value in zip(("party1", "party2"), args.party):
             f.write("%s=%d\n" % (key, value))
+        if args.disc_number is not None:
+            f.write("disc=%d\n" % args.disc_number)
         if args.var256 is not None:
             f.write("var256=%d\n" % args.var256)
         if args.fight is not None:
@@ -152,6 +157,7 @@ def main():
     ap.add_argument("--party", type=lambda text: [int(n) for n in text.split(",")], default=[])
     ap.add_argument("--var256", type=int)
     ap.add_argument("--fight", type=int, metavar="LEVEL")
+    ap.add_argument("--disc-number", type=int)
     ap.add_argument("--continue-missing", action="store_true")
     ap.add_argument("--jobs", type=int, default=os.cpu_count())
     ap.add_argument("--seconds", type=int, default=300)
@@ -162,7 +168,7 @@ def main():
     args = ap.parse_args()
     args.disc, args.out = os.path.abspath(args.disc), os.path.abspath(args.out)
     os.makedirs(args.out, exist_ok=True)
-    if not args.ids and args.kind != "field":
+    if not args.ids and (args.kind != "field" or args.disc_number not in (None, 1)):
         ap.error("name the %s IDs" % args.kind)
     if args.fight is not None and args.kind != "battle":
         ap.error("--fight is for --kind battle")

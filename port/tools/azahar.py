@@ -3,7 +3,7 @@
 """Run the 3DS program in the Azahar emulator with no display, and save the frames it shows
 (docs/port-plan.md task D5).
 
-    azahar.py --disc DISC [--build] [--scenario FIXTURE] [--frames N] [--frame VBLANK[:NAME]]...
+    azahar.py --disc DISC [--disc DISC]... [--build] [--scenario FIXTURE] [--frames N] [--frame VBLANK[:NAME]]...
               [--pad VBLANK:BUTTONS]... [--continue-missing] [--seconds N] [--out DIR]
               [--wav FILE] [--data FILE]... [--program build/port/3ds/ff8.3dsx] [--renderer vulkan] [--verbose]
 
@@ -159,10 +159,11 @@ def make_sd_card(args, user):
             f.write("[%s]\n" % section)
             for key, value in values.items():
                 f.write("%s\\default=false\n%s=%s\n" % (key, key, value))
-    link(args.disc, folder)
-    if args.disc.lower().endswith(".cue"):
-        for name in re.findall(r'^\s*FILE\s+"([^"]+)"', open(args.disc, errors="replace").read(), re.M):
-            link(os.path.join(os.path.dirname(args.disc), name), folder)
+    for disc in args.disc:
+        link(disc, folder)
+        if disc.lower().endswith(".cue"):
+            for name in re.findall(r'^\s*FILE\s+"([^"]+)"', open(disc, errors="replace").read(), re.M):
+                link(os.path.join(os.path.dirname(disc), name), folder)
     link(make_psxrel(args.program), folder, "psxrel.bin")
     for path in args.data:
         shutil.copy(path, folder)
@@ -310,7 +311,7 @@ def prepare_out(args):
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     add_run_options(ap)
-    ap.add_argument("--disc", required=True)
+    ap.add_argument("--disc", action="append", required=True, help="an image of a disc of the game; give several to change discs")
     ap.add_argument("--data", action="append", default=[])
     ap.add_argument("--seconds", type=int, default=300)
     ap.add_argument("--out", default=os.path.join(ROOT, "build", "port", "azahar"))
@@ -321,7 +322,7 @@ def main():
     check_run_options(ap, args)
     if not os.path.exists(args.azahar):
         sys.exit("no emulator: bash port/tools/setup_3ds.sh")
-    args.disc = os.path.abspath(args.disc)
+    args.disc = [os.path.abspath(disc) for disc in args.disc]
     prepare_out(args)
     # A run ended from outside (timeout) stops the emulator and the display too.
     signal.signal(signal.SIGTERM, lambda *_: sys.exit(1))
