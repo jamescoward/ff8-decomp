@@ -1689,7 +1689,7 @@ void func_801A30A0(void) {
 
     D_801C7AC0 = D_801C7AB8->unkD8;
     D_801C7A9C->unk6C = *D_801C7AC0++;
-    D_801C7A9C->unk64 = D_801C7AA4->unk7C;
+    D_801C7A9C->unk64.word = D_801C7AA4->unk7C;
     entry = func_801A13B4(D_801C7AB8->unk9C);
     gte_SetRotMatrix(&entry->mtx);
     gte_SetTransMatrix(&entry->mtx);
@@ -1930,7 +1930,45 @@ void func_801A39A8(void) {
 void func_801A39B0(void) {
 }
 
-INCLUDE_ASM("asm/ovl/effect_222/nonmatchings/effect_222", func_801A39B8);
+void func_801A39B8(void) {
+    s16 *args = D_801C7AB8->unkB8[0].ptr;
+    D_801C7AA4_Struct_Unk9C *entry;
+    RECT *rect;
+    s16 *dst; // The match needs rect filled through this; storing to its fields moves a later load up.
+    s32 x;
+    s32 y;
+    s32 offset; // The match needs this product in a local; written inline, the two loads swap.
+
+    func_801A19E4(args[0]);
+    D_801C7A9C->unk64.halfPtr = D_801C7A9C->unkF0.fields.unkC.halfPtr;
+    entry = D_801C7A9C->unkF0.fields.unk0.structPtr;
+    x = args[1];
+    y = args[2];
+    D_801C7A9C->unk78 = entry->unk4;
+    D_801C7A9C->unk7C = entry->unk6;
+    D_801C7A9C->unk70 = D_801C7AB8->unk94.vy;
+    D_801C7A9C->unk70 &= D_801C7A9C->unk7C - 1;
+
+    rect = func_801A18C4();
+    dst = &rect->x;
+    *dst++ = x;
+    *dst++ = y;
+    *dst++ = D_801C7A9C->unk78;
+    *dst = D_801C7A9C->unk7C - D_801C7A9C->unk70;
+    offset = D_801C7A9C->unk70 * sizeof(u16);
+    // The match needs the byte offset added first; indexing unk64 swaps the operands.
+    func_800BB024(rect, GET_OFFSET(u16, D_801C7A9C->unk64.halfPtr, D_801C7A9C->unk78 * offset));
+
+    if (D_801C7A9C->unk70 != 0) {
+        rect = func_801A18C4();
+        dst = &rect->x;
+        *dst++ = x;
+        *dst++ = D_801C7A9C->unk7C - D_801C7A9C->unk70 + y;
+        *dst++ = D_801C7A9C->unk78;
+        *dst = D_801C7A9C->unk70;
+        func_800BB024(rect, D_801C7A9C->unk64.halfPtr);
+    }
+}
 
 void func_801A3B18(void) {
 }

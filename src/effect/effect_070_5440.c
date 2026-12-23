@@ -5,6 +5,9 @@
 #include "common.h"
 #include "effect/effect_070_5440.h"
 #include "battle/bc_object1.h"
+#include "psxsdk/inline_c.h"
+
+#define FUNC_801A5A6C_GTE_FLAGS 0x60000
 
 void func_801A5478(s32 arg0);
 
@@ -127,7 +130,106 @@ INCLUDE_ASM("asm/ovl/effect_070/nonmatchings/effect_070_5440", func_801A5964);
 
 INCLUDE_ASM("asm/ovl/effect_070/nonmatchings/effect_070_5440", func_801A5A34);
 
-INCLUDE_ASM("asm/ovl/effect_070/nonmatchings/effect_070_5440", func_801A5A6C);
+void *func_801A5A6C(BattleSpritePrim *arg0, u32 *arg1, s32 arg2, void *arg3) {
+    POLY_FT4 *p = arg3;
+    POLY_FT4 *next;
+    BattleSprite *sprite = arg0->sprites;
+    s32 count = arg0->spriteCount;
+    DR_TPAGE *tpage;
+    s32 i;
+    s32 flags;
+    s32 w;
+    s32 h;
+    s32 uv;
+
+    for (i = 0; i < count; i++, sprite++) {
+        arg0->m.m[2][1] = 0;
+        arg0->m.m[2][0] = 0;
+        arg0->m.m[1][2] = 0;
+        arg0->m.m[1][0] = 0;
+        arg0->m.m[0][2] = 0;
+        arg0->m.m[0][1] = 0;
+        arg0->m.m[2][2] = ONE;
+        flags = sprite->flags;
+        arg0->m.m[0][0] = sprite->scaleX;
+        arg0->m.m[1][0] = 0;
+        arg0->m.m[0][1] = 0;
+        arg0->m.m[1][1] = sprite->scaleY;
+        w = sprite->w;
+        h = sprite->h;
+        arg0->corners[2].vx = -(w << 3);
+        arg0->corners[0].vx = -(w << 3);
+        arg0->corners[3].vx = w << 3;
+        arg0->corners[1].vx = w << 3;
+        arg0->corners[1].vy = -(h << 3);
+        arg0->corners[0].vy = -(h << 3);
+        arg0->corners[3].vy = h << 3;
+        arg0->corners[2].vy = h << 3;
+        arg0->m.t[0] = (sprite->x << 4) + (w << 3);
+        arg0->m.t[1] = (sprite->y << 4) + (h << 3);
+        arg0->m.t[2] = 0;
+        gte_SetRotMatrix(&arg0->mtx);
+        gte_ldclmv(&arg0->m.m[0][0]);
+        gte_rtir();
+        setlen(p, 9);
+        p->r0 = sprite->shade;
+        p->g0 = sprite->shade;
+        p->b0 = sprite->shade;
+        setcode(p, sprite->code);
+        gte_stclmv(&arg0->m.m[0][0]);
+        gte_ldclmv(&arg0->m.m[0][1]);
+        gte_rtir();
+        *(u32 *)&p->u0 = *(u32 *)&sprite->u;
+        gte_stclmv(&arg0->m.m[0][1]);
+        gte_ldclmv(&arg0->m.m[0][2]);
+        gte_rtir();
+        p->u2 = sprite->u;
+        gte_stclmv(&arg0->m.m[0][2]);
+        gte_SetTransMatrix(&arg0->mtx);
+        gte_ldlv0(arg0->m.t);
+        gte_rt();
+        p->v1 = sprite->v;
+        gte_stlvnl(arg0->m.t);
+        gte_SetRotMatrix(&arg0->m);
+        gte_SetTransMatrix(&arg0->m);
+        gte_ldv3(&arg0->corners[0], &arg0->corners[1], &arg0->corners[2]);
+        gte_rtpt();
+        uv = sprite->u + w;
+        if (uv > 0xFF) {
+            uv = 0xFF;
+        }
+        p->u3 = uv;
+        p->u1 = uv;
+        gte_stflg(&arg0->gteFlag);
+        if (!(arg0->gteFlag & FUNC_801A5A6C_GTE_FLAGS)) {
+            p->tpage = flags & BATTLE_SPRITE_TPAGE_MASK;
+            gte_stsxy3(&p->x0, &p->x1, &p->x2);
+            gte_ldv0(&arg0->corners[3]);
+            gte_rtps();
+            uv = sprite->v + h;
+            if (uv > 0xFF) {
+                uv = 0xFF;
+            }
+            p->v3 = uv;
+            p->v2 = uv;
+            gte_stsxy(&p->x3);
+            if (arg0->flags & BATTLE_SPRITE_FLAG_ADDITIVE) {
+                next = p + 1;
+                setlen(next, 1);
+                tpage = (DR_TPAGE *)next;
+                next = (POLY_FT4 *)(tpage + 1);
+                tpage->code[0] = _get_mode(0, 1, getTPage(0, 1, 0, 0));
+                addPrim(&arg1[arg2], tpage);
+                addPrim(&arg1[arg2], p);
+                p = next;
+            } else {
+                addPrim(&arg1[arg2], p);
+                p++;
+            }
+        }
+    }
+    return p;
+}
 
 INCLUDE_ASM("asm/ovl/effect_070/nonmatchings/effect_070_5440", func_801A5EE4);
 

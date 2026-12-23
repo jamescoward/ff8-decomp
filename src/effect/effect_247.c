@@ -1690,7 +1690,7 @@ void func_801A30A0(void) {
 
     D_801F0800 = D_801F07F8->unkD8;
     D_801F07DC->unk6C = *D_801F0800++;
-    D_801F07DC->unk64 = D_801F07E4->unk7C;
+    D_801F07DC->unk64.word = D_801F07E4->unk7C;
     entry = func_801A13B4(D_801F07F8->unk9C);
     gte_SetRotMatrix(&entry->mtx);
     gte_SetTransMatrix(&entry->mtx);

@@ -14,6 +14,14 @@
 #include "effect/effect_278_20E0.h"
 #include "battle/bc_object1.h"
 
+typedef struct {
+    /** 0x00 */ s32 unk0;
+    /** 0x04 */ s32 unk4;
+    /** 0x08 */ s32 unk8;
+    /** 0x0C */ s32 unkC;
+    /** 0x10 */ s32 unk10;
+} func_801A3078_arg2;
+
 extern EffectAnimSet *D_801B8B70;
 
 extern s32 D_801B8B6C;
@@ -172,11 +180,35 @@ INCLUDE_ASM("asm/ovl/effect_278/nonmatchings/effect_278_20E0", func_801A284C);
 
 INCLUDE_ASM("asm/ovl/effect_278/nonmatchings/effect_278_20E0", func_801A2A58);
 
-INCLUDE_ASM("asm/ovl/effect_278/nonmatchings/effect_278_20E0", func_801A3078);
+void func_801A3078(BattleEffectSlot *arg0, EffectMesh *arg1, func_801A3078_arg2 *arg2) {
+    arg0->flags = 2;
+    arg0->unk07C = -1;
+    arg0->unk08C = NULL;
+    arg0->unk078 = NULL;
+    arg0->unk060.unk001 = 0;
+    arg0->unk060.unk000 = 0;
+    arg0->unk060.unk008 = arg1;
+    arg0->unk060.mesh = arg1;
+    *((u8 *)&arg0->unk060.unk00C + 1) = 0;
+    arg0->unk028.word = 0x808080;
+    arg1->skeleton = (EffectSkeleton *)((u8 *)arg2 + arg2->unk4);
+    arg1->parts = (u32 *)((u8 *)arg2 + arg2->unk8);
+    arg1->unk008 = (u8 *)arg2 + arg2->unkC;
+    arg1->unk00C.u = (u16 *)((u8 *)arg2 + arg2->unk10);
+}
 
-INCLUDE_ASM("asm/ovl/effect_278/nonmatchings/effect_278_20E0", func_801A30F4);
+void func_801A30F4(BattleEffectSlot *arg0, s16 arg1) {
+    func_800BCF6C(&arg0->unk060, &arg0->unk060.unk00C, arg1);
+}
 
-INCLUDE_ASM("asm/ovl/effect_278/nonmatchings/effect_278_20E0", func_801A3124);
+void func_801A3124(BattleEffectSlot *arg0) {
+    struct EffectAttachment *attach = &arg0->unk060;
+    struct EffectAttachment_unk00C *state = &arg0->unk060.unk00C;
+
+    if (func_800BCA3C(attach, state) == 1) {
+        func_800BCF6C(attach, state, arg0->unk060.unk00C.unk0.b);
+    }
+}
 
 INCLUDE_ASM("asm/ovl/effect_278/nonmatchings/effect_278_20E0", func_801A3184);
 
