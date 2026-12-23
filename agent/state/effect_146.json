@@ -9,6 +9,16 @@
   "status": "matched",
   "updated": "2026-12-23"
  },
+ "asm/ovl/effect_146/nonmatchings/effect_146/func_801A140C": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Sets D_801DDEDC to zero and fills the 8 by 9 pointer table D_801DDDBC, and the first word of each of the 522 records in D_801DDEEC, with the value 1, which func_801A14B0 tests as the end of a list. It then sets arg0's unk34 to 8 bytes past the start of the data at unk30, sets unk38 to that start plus the byte offset stored in the data's first word, and calls func_801A122C, which adds records to those lists."
+  ],
+  "status": "matched",
+  "updated": "2026-12-23"
+ },
  "asm/ovl/effect_146/nonmatchings/effect_146/func_801A4D10": {
   "attempts": 1,
   "best_diff": 0,
