@@ -1088,7 +1088,16 @@ void func_801A7054(void) {
     D_801CCF7C = (s16 *)((u8 *)D_801CCF7C + D_801CCF7C[1]);
 }
 
-INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A7074);
+void func_801A7074(void) {
+    s32 index = D_801CCF78->unk44[D_801CCF60->unk43]++;
+    // The compiled code only matches the original with both values read before the store.
+    s16 *next = D_801CCF7C + 2;
+    s32 value = D_801CCF7C[1];
+
+    D_801CCF78->unk24[D_801CCF60->unk43][index] = next;
+    // The offset is in bytes.
+    D_801CCF7C = (s16 *)((u8 *)D_801CCF7C + value);
+}
 
 void func_801A70DC(void) {
     s32 index = --D_801CCF78->unk44[D_801CCF60->unk43];
