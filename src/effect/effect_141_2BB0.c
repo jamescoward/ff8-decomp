@@ -1,12 +1,14 @@
 #include "common.h"
 #include "effect.h"
 #include "battle/bc_object14.h"
+#include "battle/bc_object15.h"
 #include "battle/bc_object16.h"
 #include "effect/effect_141_2BB0.h"
 #include "psxsdk/libc.h"
 
 #define D_801A0384_COUNT 8
 #define D_801A0394_COUNT 8
+#define D_801D1904_COUNT 24
 #define D_801D19D4_COUNT 100
 #define D_801D2B14_COUNT 40
 #define D_801D2CF4_COUNT 40
@@ -97,8 +99,12 @@ extern u16 D_801A0384[D_801A0384_COUNT];
 extern u16 D_801A0394[D_801A0394_COUNT];
 extern u8 D_801A03D4[];
 extern u8 D_801A5700[];
+extern BattleSpriteAnim D_801CF720;
+extern BattleSpriteAnim D_801CF8CC;
+extern BattleSpriteAnim D_801CF9F0;
 extern s32 D_801CFCA8[];
 extern s32 D_801D0690[];
+extern u32 D_801D1904[D_801D1904_COUNT];
 extern VECTOR D_801D1964;
 extern EffectAnimSet *D_801D19A4;
 extern s32 D_801D19A8;
@@ -108,7 +114,7 @@ extern func_800B2A84_List D_801D19C4;
 extern func_801A2BB0_arg0 D_801D19D4[D_801D19D4_COUNT];
 extern func_800B2A84_List D_801D27E4;
 extern u8 *D_801D27F4;
-extern s32 D_801D27F8;
+extern s32 D_801D27F8; // holds an address as a word, like D_800FA5F0
 extern s32 D_801D27FC;
 extern s32 D_801D2800;
 extern D_801D2B14_entry D_801D2B14[D_801D2B14_COUNT];
@@ -126,6 +132,7 @@ static void func_801A3610(BattleEffectSlot *arg0, s32 arg1, VECTOR *arg2, SVECTO
 static void func_801A36DC(SVECTOR *arg0, SVECTOR *arg1, u32 arg2);
 static s32 func_801A3ED0(func_801A3ED0_arg0 *arg0);
 static s32 func_801A4148(func_801A4148_arg0 *arg0);
+static void func_801A5300(void);
 
 static s32 func_801A2BB0(func_801A2BB0_arg0 *arg0) {
     SVECTOR rot;
@@ -474,6 +481,76 @@ INCLUDE_ASM("asm/ovl/effect_141/nonmatchings/effect_141_2BB0", func_801A4B54);
 
 INCLUDE_ASM("asm/ovl/effect_141/nonmatchings/effect_141_2BB0", func_801A4D1C);
 
-INCLUDE_ASM("asm/ovl/effect_141/nonmatchings/effect_141_2BB0", func_801A5300);
+static void func_801A5300(void) {
+    BattleSpritePrim *prim;
+    s32 i;
+    s16 scale;
+
+    prim = func_800B3698(sizeof(BattleSpritePrim));
+    prim->anim = &D_801CF720;
+    prim->flags = 0;
+    for (i = 0; i < D_801D2B14_COUNT; i++) {
+        if (D_801D2B14[i].unk0 >= 0) {
+            prim->frame = D_801D2B14[i].unk0;
+            scale = D_801D2B14[i].unk2;
+            func_800C96E4(&D_801D2B14[i].unk4, scale, -(scale >> 4));
+            D_801D27F8 = (s32)func_800C9E10(prim, D_800FA5E8->ot, 2, (void *)D_801D27F8);
+            if (!(D_800EEC5C & (BATTLE_STATE_UNK001 | BATTLE_STATE_UNK200))) {
+                D_801D2B14[i].unk0++;
+                if ((s16)prim->nextOffset < 0) {
+                    D_801D2B14[i].unk0 = -1;
+                }
+            }
+        }
+    }
+    prim->anim = &D_801CF9F0;
+    for (i = 0; i < D_801D2CF4_COUNT; i++) {
+        if (D_801D2CF4[i].unk0 >= 0) {
+            prim->frame = D_801D2CF4[i].unk0;
+            scale = D_801D2CF4[i].unk2;
+            func_800C96E4(&D_801D2CF4[i].unk4, scale, -(scale >> 4));
+            D_801D27F8 = (s32)func_800C9E10(prim, D_800FA5E8->ot, 2, (void *)D_801D27F8);
+            if (!(D_800EEC5C & (BATTLE_STATE_UNK001 | BATTLE_STATE_UNK200))) {
+                D_801D2CF4[i].unk0++;
+                if ((s16)prim->nextOffset < 0) {
+                    D_801D2CF4[i].unk0 = -1;
+                } else {
+                    D_801D2CF4[i].unk2 -= D_801D2CF4[i].unk2 >> 5;
+                    D_801D2CF4[i].unk4.vx += D_801D2CF4[i].unkC.vx;
+                    D_801D2CF4[i].unk4.vy += D_801D2CF4[i].unkC.vy;
+                    D_801D2CF4[i].unk4.vz += D_801D2CF4[i].unkC.vz;
+                    D_801D2CF4[i].unkC.vx -= D_801D2CF4[i].unkC.vx >> 3;
+                    D_801D2CF4[i].unkC.vy -= D_801D2CF4[i].unkC.vy >> 3;
+                    D_801D2CF4[i].unkC.vz -= D_801D2CF4[i].unkC.vz >> 3;
+                }
+            }
+        }
+    }
+    prim->anim = &D_801CF8CC;
+    prim->flags = BATTLE_SPRITE_FLAG_COLOUR;
+    for (i = 0; i < D_801D3014_COUNT; i++) {
+        if (D_801D3014[i].unk0 >= 0) {
+            prim->frame = D_801D3014[i].unk0;
+            // The match needs the four colour bytes copied as one word.
+            *(u32 *)&prim->colour = D_801D1904[D_801D3014[i].unkC];
+            scale = D_801D3014[i].unk2;
+            func_800C96E4(&D_801D3014[i].unk4, scale, -(scale >> 4));
+            D_801D27F8 = (s32)func_800C9E10(prim, D_800FA5E8->ot, 2, (void *)D_801D27F8);
+            if (!(D_800EEC5C & (BATTLE_STATE_UNK001 | BATTLE_STATE_UNK200))) {
+                D_801D3014[i].unk0++;
+                if ((s16)prim->nextOffset < 0) {
+                    D_801D3014[i].unk0 = -1;
+                } else {
+                    D_801D3014[i].unk4.vy += D_801D3014[i].unk4.pad;
+                    D_801D3014[i].unkC++;
+                    if (D_801D3014[i].unkC >= D_801D1904_COUNT) {
+                        D_801D3014[i].unkC = 0;
+                    }
+                }
+            }
+        }
+    }
+    func_800B36B8(sizeof(BattleSpritePrim));
+}
 
 INCLUDE_ASM("asm/ovl/effect_141/nonmatchings/effect_141_2BB0", func_801A5684);
