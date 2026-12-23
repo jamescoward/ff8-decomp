@@ -13,6 +13,7 @@ void RunBattleModes(void);
 s32 isBossBattle(void);
 s32 addItemToInventory(s32 itemId, s32 amount);
 void addCharMaxHp(s32 partyIdx, s32 amount);
+s32 giveCharacterMagic(CharacterId charIdx, MagicId magicId);
 s32 hasJunctionedAbility(s32 partySlot, s32 abilityId);
 
 u8 *getBattleCommandName(s32 id);
