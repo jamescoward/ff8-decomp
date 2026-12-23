@@ -2107,7 +2107,17 @@ INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801AB820);
 
 INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801AB908);
 
-INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801AB9D0);
+void func_801AB9D0(s32 arg0, s32 *arg1, s16 *arg2) {
+    // The match needs these two sums done on integers; indexing arg2 swaps the operands of the add.
+    D_801CCF78->unkB8[0].ptr = (s16 *)(D_801CCF7C[1] * sizeof(s16) + (intrptr_t)arg2);
+    D_801CCF78->unkB8[1].ptr = (s16 *)(D_801CCF7C[2] * sizeof(s16) + (intrptr_t)arg2);
+    // The match needs arg2 reused here; indexing D_801CDEC8 directly gives other registers.
+    arg2 = (s16 *)D_801CDEC8;
+    D_801CCF78->unkB8[2].ptr = &arg2[D_801CCF7C[3]];
+    D_801CCF78->unkB8[3].word = D_801CCF7C[4];
+    func_801A1188(29);
+    D_801CCF7C += 5;
+}
 
 void func_801ABA5C(void) {
 }
