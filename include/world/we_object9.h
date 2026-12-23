@@ -116,6 +116,7 @@ extern s32 func_800BC688(s32 key, s32 start);
 extern void func_800BC570(D_800D2290_Struct *arg1, D_800D2130_Struct *arg2, s8 *arg3);
 extern void func_800BC44C(void);
 extern s32 func_800BC46C(u16 *out);
+extern void func_800BCF30(s32 angle, Vec3 *out);
 extern s32 func_800BD040(s32 arg0);
 extern s32 func_800BD058(s32 amount);
 extern s32 func_800BD09C(SlotEntry *slot, s32 arg1, WorldBlockPolygon *poly, s32 worldAngle);
