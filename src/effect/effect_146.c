@@ -14,6 +14,9 @@
 #define D_801CBECC_COUNT 2
 #define D_801CBEFC_COUNT 100
 #define D_801DCD2C_COUNT 60
+#define D_801DDDBC_ROWS 8
+#define D_801DDDBC_COLUMNS 9
+#define D_801DDEEC_COUNT 522
 
 typedef struct {
     /** 0x00 */ u8 pad0[0xC];
@@ -42,7 +45,9 @@ typedef struct {
     /** 0x00 */ func_800BB1B4_arg1 unk0;
     /** 0x2C */ u8 pad2C[0x30 - 0x2C];
     /** 0x30 */ s32 *unk30;
-    /** 0x34 */ u8 pad34[0xC8 - 0x34];
+    /** 0x34 */ s32 *unk34;
+    /** 0x38 */ s32 *unk38;
+    /** 0x3C */ u8 pad3C[0xC8 - 0x3C];
 } func_801A140C_arg0;
 
 typedef struct {
@@ -53,6 +58,23 @@ typedef struct {
     /** 0x0C */ s16 unkC;
     /** 0x0E */ s16 unkE;
 } D_801DCD2C_Struct;
+
+typedef struct {
+    /** 0x00 */ u8 pad0[0x4];
+    /** 0x04 */ u16 unk4;
+    /** 0x06 */ u16 unk6;
+    /** 0x08 */ u16 unk8;
+    /** 0x0A */ u8 padA[0xC - 0xA];
+} D_801DDEEC_unk4;
+
+typedef struct D_801DDEEC_Struct {
+    /** 0x00 */ struct D_801DDEEC_Struct *unk0;
+    /** 0x04 */ D_801DDEEC_unk4 *unk4;
+    /** 0x08 */ s32 unk8;
+} D_801DDEEC_Struct;
+
+// The lists in D_801DDDBC end with the value 1 instead of NULL.
+#define D_801DDEEC_UNK0_1 ((D_801DDEEC_Struct *)1)
 
 extern u8 D_801A54B0[];
 extern u8 D_801A5838[];
@@ -71,8 +93,12 @@ extern u8 D_801CCD1C[2][0x8000];
 extern u8 *D_801DCD1C;
 extern s32 D_801DCD20;
 extern D_801DCD2C_Struct D_801DCD2C[D_801DCD2C_COUNT];
+extern D_801DDEEC_Struct *D_801DDDBC[D_801DDDBC_ROWS][D_801DDDBC_COLUMNS];
+extern s32 D_801DDEDC;
+extern D_801DDEEC_Struct D_801DDEEC[D_801DDEEC_COUNT];
 
-void func_801A140C(func_801A140C_arg0 *arg0);
+void func_801A122C(func_801A140C_arg0 *arg0, s32 *arg1);
+static void func_801A140C(func_801A140C_arg0 *arg0);
 void func_801A2520(void);
 s32 func_801A3060(func_801A4EA4_arg0 *arg0);
 void func_801A3370(SVECTOR *arg0);
@@ -120,7 +146,29 @@ INCLUDE_ASM("asm/ovl/effect_146/nonmatchings/effect_146", func_801A1144);
 
 INCLUDE_ASM("asm/ovl/effect_146/nonmatchings/effect_146", func_801A122C);
 
-INCLUDE_ASM("asm/ovl/effect_146/nonmatchings/effect_146", func_801A140C);
+static void func_801A140C(func_801A140C_arg0 *arg0) {
+    s32 *data;
+    s32 *cursor;
+    s32 i;
+    s32 j;
+
+    D_801DDEDC = 0;
+    for (i = 0; i < D_801DDDBC_ROWS; i++) {
+        for (j = 0; j < D_801DDDBC_COLUMNS; j++) {
+            D_801DDDBC[i][j] = D_801DDEEC_UNK0_1;
+        }
+    }
+    for (i = 0; i < D_801DDEEC_COUNT; i++) {
+        D_801DDEEC[i].unk0 = D_801DDEEC_UNK0_1;
+    }
+    // advancing a copy of the pointer, instead of data + 2, is needed for the match
+    cursor = arg0->unk30;
+    data = cursor;
+    cursor += 2;
+    arg0->unk34 = cursor;
+    arg0->unk38 = (s32 *)((u8 *)data + data[0]); // data[0] is an offset in bytes
+    func_801A122C(arg0, arg0->unk34);
+}
 
 INCLUDE_ASM("asm/ovl/effect_146/nonmatchings/effect_146", func_801A14B0);
 
