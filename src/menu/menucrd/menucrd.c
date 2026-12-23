@@ -5,6 +5,7 @@
 #include "menumain.h"
 #include "menumain2.h"
 #include "menumain2b.h"
+#include "menu/menucrd/menucrd2.h"
 #include "menucrd.h"
 #include "numstr.h"
 #include "memlayout.h"
@@ -51,7 +52,6 @@ typedef struct {
 
 #define CARD_BACKSIDE_INDEX 11
 #define D_801E6D08_END 0xFFF
-#define CARDS_PER_PAGE 11
 #define CARD_PAGE_IMAGE_BASE 0x30 // D_801E7D64 and D_801E7D66 hold the card page plus this
 #define CARD_PAGE_COUNT 10
 #define CARD_LAST_PAGE (CARD_PAGE_COUNT - 1)
@@ -79,7 +79,6 @@ void *func_801E5F7C(void *, void *, s32, s32, s32);
 void *DrawCardPicture(CardMenuState *state, void *ot, void *head, s32 x, s32 y);
 void *func_801E67E4(void *, void *, s32, s32, s32);
 void *func_801E69AC(CardMenuState *state, void *a1, void *a2);
-s32 GetCardAttribute(s32 card, s32 field);
 static void *func_801E60E8(void *, void *, s32, s32, s32);
 static void *DrawCardBacksideSprite(CardMenuState *, void *, void *, s32, s32);
 static void *DrawCardInfoPanel(CardMenuState *, void *, void *, s32, s32);
@@ -715,18 +714,3 @@ void func_801E6AA8(void) {
         func_801E5F4C(state);
     }
 }
-
-/**
- * @brief Look up card data by index and field selector.
- *
- * Uses a0 to index into g_cardStats (8-byte stride) and a1 to select
- * which field to return:
- *   1: Page number (a0 / 11 + 1)
- *   2-6: Byte fields 0-4 from the table entry
- *   7: Card name string pointer, with sub-dispatch based on card type
- *
- * @param a0 Card index
- * @param a1 Field selector (1-7)
- * @return Requested field value, or 0 if a1 is out of range
- */
-INCLUDE_ASM("asm/ovl/menucrd/nonmatchings/menucrd", GetCardAttribute);
