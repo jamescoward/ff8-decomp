@@ -22,11 +22,22 @@ typedef struct {
     /** 0x04 */ s32 unk4[3];
 } func_80193FF0_arg1;
 
+// The fields are byte offsets, measured from the start of the struct.
+typedef struct {
+    /** 0x00 */ u8 pad0[0x4];
+    /** 0x04 */ s32 unk4;
+    /** 0x08 */ s32 unk8;
+    /** 0x0C */ s32 unkC;
+    /** 0x10 */ s32 unk10;
+} func_80194884_arg2; /* 0x14 */
+
 extern s32 D_801B182C;
 
 static void func_80193F88(s32 arg0, func_80193F88_arg1 *arg1, s16 *arg2);
 
 static void func_80193FF0(s32 arg0, func_80193FF0_arg1 *arg1, s32 *arg2);
+
+static void func_80194884(BattleEffectSlot *arg0, EffectMesh *arg1, func_80194884_arg2 *arg2);
 
 static void func_80194900(BattleEffectSlot *arg0, s16 arg1);
 
@@ -144,7 +155,21 @@ INCLUDE_ASM("asm/ovl/effect_116/nonmatchings/effect_116_30F0", func_80194058);
 
 INCLUDE_ASM("asm/ovl/effect_116/nonmatchings/effect_116_30F0", func_80194264);
 
-INCLUDE_ASM("asm/ovl/effect_116/nonmatchings/effect_116_30F0", func_80194884);
+static void func_80194884(BattleEffectSlot *arg0, EffectMesh *arg1, func_80194884_arg2 *arg2) {
+    arg0->flags = BATTLE_SLOT_FLAG_UNK02;
+    arg0->unk07C = -1;
+    arg0->unk08C = NULL;
+    arg0->unk078 = NULL;
+    arg0->unk060.unk001 = 0;
+    arg0->unk060.unk000 = 0;
+    arg0->unk060.mesh = arg0->unk060.unk008 = arg1;
+    arg0->unk060.unk00C.unk0.bytes[1] = 0;
+    arg0->unk028.word = 0x808080;
+    arg1->skeleton = (EffectSkeleton *)((u8 *)arg2 + arg2->unk4);
+    arg1->parts = (u32 *)((u8 *)arg2 + arg2->unk8);
+    arg1->unk008 = (u8 *)arg2 + arg2->unkC;
+    arg1->unk00C.u = (u16 *)((u8 *)arg2 + arg2->unk10);
+}
 
 static void func_80194900(BattleEffectSlot *arg0, s16 arg1) {
     func_800BCF6C(&arg0->unk060, &arg0->unk060.unk00C, arg1);
