@@ -13,18 +13,33 @@ typedef struct {
     /** 0x07 */ u8 pad7;
 } D_801CCF78_Struct_UnkD0;
 
+#define D_801CCF5C_STRUCT_UNK44_WORDS_COUNT 4
+
+typedef union {
+    s32 words[D_801CCF5C_STRUCT_UNK44_WORDS_COUNT];
+    u8 bytes[D_801CCF5C_STRUCT_UNK44_WORDS_COUNT * sizeof(s32)];
+} D_801CCF5C_Struct_Unk44_Words;
+
+// The four words start at either 0x00 or 0x04, and in the second case the last one overlaps unk12.
+typedef union {
+    /** 0x00 */ D_801CCF5C_Struct_Unk44_Words unk0;
+    struct {
+        /** 0x00 */ u8 pad0[0x4];
+        /** 0x04 */ D_801CCF5C_Struct_Unk44_Words unk4;
+    } words;
+    struct {
+        /** 0x00 */ u8 pad0[0x12];
+        /** 0x12 */ s16 unk12[3];
+    } halves;
+} D_801CCF5C_Struct_Unk44_Unk10;
+
 typedef struct {
     /** 0x00 */ s16 unk0;
     /** 0x02 */ s16 unk2;
     /** 0x04 */ s16 *unk4;
     /** 0x08 */ D_801CCF78_Struct_UnkD0 *unk8;
     /** 0x0C */ D_801CCF78_Struct_UnkD0 *unkC;
-    /** 0x10 */ u8 pad10[0x4];
-    /** 0x14 */ s32 unk14;
-    /** 0x18 */ s32 unk18;
-    /** 0x1C */ s32 unk1C;
-    /** 0x20 */ u8 pad20[0x2];
-    /** 0x22 */ s16 unk22[3];
+    /** 0x10 */ D_801CCF5C_Struct_Unk44_Unk10 unk10;
     /** 0x28 */ u8 pad28[0x8];
     /** 0x30 */ s32 *unk30;
     /** 0x34 */ s16 unk34;

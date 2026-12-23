@@ -22,6 +22,7 @@
 #define D_801CD008_FLAG_80 0x80
 #define FUNC_801A18F0_COUNT 12
 #define FUNC_801A5280_SIZE 20
+#define FUNC_801A6D28_SIZE 16
 #define FUNC_801A7E40_FLAG_8000 0x8000
 #define FUNC_801A7E40_MASK_7FFF 0x7FFF
 #define FUNC_801A8988_MASK_3FFF 0x3FFF
@@ -1323,9 +1324,9 @@ void func_801A61C8(void) {
     D_801CCF5C_Struct_Unk44 *unk44;
 
     unk44 = D_801CCF5C->unk44;
-    D_801CCF5C->unkA0.vx = (unk44->unk14 >> 8) - D_801CCF5C->unk20.words.unk18;
-    D_801CCF5C->unkA0.vy = unk44->unk18 >> 8;
-    D_801CCF5C->unkA0.vz = (unk44->unk1C >> 8) - D_801CCF5C->unk20.words.unk1C;
+    D_801CCF5C->unkA0.vx = (unk44->unk10.words.unk4.words[0] >> 8) - D_801CCF5C->unk20.words.unk18;
+    D_801CCF5C->unkA0.vy = unk44->unk10.words.unk4.words[1] >> 8;
+    D_801CCF5C->unkA0.vz = (unk44->unk10.words.unk4.words[2] >> 8) - D_801CCF5C->unk20.words.unk1C;
 }
 
 INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A6218);
@@ -1445,7 +1446,10 @@ void func_801A6A48(void) {
     // The match needs the cast; without it gcc loads the value sign-extended.
     D_801CCF78_Struct *target = func_801A11DC((u16)D_801CCF7C[1]);
 
-    unk44->unk1C = func_801A2194(unk44->unk14, unk44->unk1C, target->unk94.vx << 8, target->unk94.vz << 8) << 4;
+    unk44->unk10.words.unk4.words[2] =
+        func_801A2194(unk44->unk10.words.unk4.words[0], unk44->unk10.words.unk4.words[2], target->unk94.vx << 8,
+                      target->unk94.vz << 8)
+        << 4;
     D_801CCF7C += 2;
 }
 
@@ -1499,19 +1503,43 @@ void func_801A6CA8(void) {
     D_801CCF7C++;
 }
 
-INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A6D28);
+void func_801A6D28(void) {
+    D_801CCF5C_Struct_Unk44 *unk44 = D_801CCF5C->unk44;
+    D_801CCF78_Struct *target = func_801A11DC(D_801CCF7C[1]);
+    s16 flags = D_801CCF60->unk4A;
+    s16 *src = &target->unk94.vx;
+    D_801CCF5C_Struct_Unk44_Words *dst;
+    s32 i;
+
+    if (flags & D_801CCF60_STRUCT_UNK4A_FLAG_8000) {
+        dst = &unk44->unk10.unk0;
+        src = &target->unk8C.vx;
+    } else {
+        dst = &unk44->unk10.words.unk4;
+        flags <<= 1;
+    }
+    // The match needs i to count bytes; indexing dst->words makes gcc walk two pointers.
+    for (i = 0; i < FUNC_801A6D28_SIZE; i += sizeof(s32)) {
+        if (flags < 0) {
+            *(s32 *)&dst->bytes[i] = *src << 8;
+        }
+        src++;
+        flags <<= 1;
+    }
+    D_801CCF7C += 2;
+}
 
 void func_801A6DE8(void) {
     D_801CCF5C_Struct_Unk44 *unk44 = D_801CCF5C->unk44;
     D_801CCF78_Struct *target = func_801A11DC(D_801CCF7C[1]);
-    s16 *dst = unk44->unk22;
+    s16 *dst = unk44->unk10.halves.unk12;
     s16 flags = D_801CCF60->unk4A << 1;
     s16 *src = &target->unk94.vx;
     s32 value;
     s32 i;
 
     // The match needs i to count bytes, with a signed limit; indexing the halfwords makes gcc walk two pointers.
-    for (i = 0; i < (s32)sizeof(unk44->unk22); i += sizeof(s16)) {
+    for (i = 0; i < (s32)sizeof(unk44->unk10.halves.unk12); i += sizeof(s16)) {
         if (flags < 0) {
             // The match needs the copy through a local; otherwise gcc loads the value zero-extended.
             value = *(s16 *)((u8 *)src + i);
