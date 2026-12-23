@@ -121,6 +121,16 @@
   "status": "matched",
   "updated": "2026-12-17"
  },
+ "asm/ovl/menusts/nonmatchings/menusts/func_801E7690": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Draws one character's Renzokuken panel on the status screen: the names of the finishers their equipped weapon allows, in two columns and grey when func_801F79F8(SEALED_LIMIT_BREAK) is non-zero, then two header rows of menu text whose option colours depend on fieldD20 bits 0x1 and 0x8000. It draws seven func_8002B898 rectangles around them, sets the window rect and icon in g_menuDisplayCfg, and returns the display list pointer. It is entry 0 of the function table D_801E961C, which func_801E8990 calls through."
+  ],
+  "status": "matched",
+  "updated": "2026-12-22"
+ },
  "asm/ovl/menusts/nonmatchings/menusts/func_801E7B20": {
   "attempts": 1,
   "model": "deepseek-v4.1-flash",
@@ -129,6 +139,16 @@
   ],
   "status": "stuck",
   "updated": "2026-12-19"
+ },
+ "asm/ovl/menusts/nonmatchings/menusts/func_801E7D04": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Draws the Duel panel of the status screen: for each of the 10 Duel entries set in zellLimits it draws the name and up to five button icons, with a dot between inputs and two icons side by side when bit 0x800 is set. It then draws the panel's frames and three header texts (menu text category 7, entries 9 to 11), the last two coloured white and grey in opposite ways depending on fieldD20 bit 0x2, sets up g_menuDisplayCfg for the window and returns the advanced primitive pointer. It is reached through the function table D_801E961C."
+  ],
+  "status": "matched",
+  "updated": "2026-12-22"
  },
  "asm/ovl/menusts/nonmatchings/menusts/func_801E811C": {
   "attempts": 1,
@@ -139,6 +159,16 @@
   ],
   "status": "matched",
   "updated": "2026-12-19"
+ },
+ "asm/ovl/menusts/nonmatchings/menusts/func_801E81B8": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Draws a status screen panel headed by portrait 15 and Angelo's name, then one row for each of the 8 Angelo tricks that is known or completed: its name, an arrow on the row equal to arg0->unk3A, and a gauge filled from the trick's angeloPoints. If bit 0x80 of the character's persistentStatus is set it calls func_801E811C instead; otherwise it sets the window icon and rectangle in g_menuDisplayCfg and returns the advanced packet pointer. It is reached through entry 4 of the pointer table D_801E961C."
+  ],
+  "status": "matched",
+  "updated": "2026-12-22"
  },
  "asm/ovl/menusts/nonmatchings/menusts/func_801E8598": {
   "attempts": 1,
@@ -185,10 +215,11 @@
   "best_diff": 186,
   "model": "deepseek-v4.1-flash",
   "notes": [
-   "for a person: blocked in round 1: The C is complete and in the guarded form, the normal build matches, and the NON_MATCHING build compiles and links, but the best match attempt still differs in 186 instructions because GCC keeps the zero coordinate in a register (`$fp`) in the target; matching would need a disallowed register barrier. Official `equiv.py` reports DIFF only from two symbol/address-collision artifacts (`menusts_VRAM` at 0x801E5800 vs `func_801E5800`, and `g_charMenuInfo` at 0x801FABC8 treated as stack in one side); locally patching those shows 107/107 trials agree, but it is still `weak` at 78% solid instructions, which needs a person to update tools or `config/portability/equiv.txt`."
+   "for a person: blocked in round 1: The C is complete and in the guarded form, the normal build matches, and the NON_MATCHING build compiles and links, but the best match attempt still differs in 186 instructions because GCC keeps the zero coordinate in a register (`$fp`) in the target; matching would need a disallowed register barrier. Official `equiv.py` reports DIFF only from two symbol/address-collision artifacts (`menusts_VRAM` at 0x801E5800 vs `func_801E5800`, and `g_charMenuInfo` at 0x801FABC8 treated as stack in one side); locally patching those shows 107/107 trials agree, but it is still `weak` at 78% solid instructions, which needs a person to update tools or `config/portability/equiv.txt`.",
+   "Worth another try. Lesson from func_801E7988, func_801EBF08 and func_801E7318: the original passes positions through x and y locals that start at 0, sometimes with x + 72 where x is 0; literals lose the registers."
   ],
-  "status": "skipped",
-  "updated": "2026-12-17"
+  "status": "stuck",
+  "updated": "2026-12-22"
  },
  "asm/ovl/menusts/nonmatchings/menusts/func_801E9178": {
   "attempts": 1,
