@@ -2119,7 +2119,26 @@ INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801AA220);
 
 INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801AA344);
 
-INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801AA424);
+void func_801AA424(void) {
+    D_801CCF78_Struct_Unk50 *src = D_801CCF78->unk50;
+    s32 *dst = D_801CCF78->unk68.parts.unk0;
+    // The match needs an s32 with the flags in its high half; an s16 is sign-extended again on every pass.
+    s32 flags = D_801CCF60->unk4A << 16;
+    s32 scale = D_801CCF7C[1];
+    s32 divisor = D_801CCF7C[2];
+    s32 value;
+    s32 i;
+
+    // The match needs i to count bytes, with a signed limit; indexing the arrays makes gcc walk two pointers.
+    for (i = 0; i < (s32)sizeof(D_801CCF78->unk50); i += sizeof(*src)) {
+        if (flags < 0) {
+            value = ((D_801CCF78_Struct_Unk50 *)((u8 *)src + i))->half.unk2;
+            *(s32 *)((u8 *)dst + i) = ((value * scale - (value << 8)) << 8) / divisor;
+        }
+        flags <<= 1;
+    }
+    D_801CCF7C += 3;
+}
 
 void func_801AA4D8(void) {
 }
