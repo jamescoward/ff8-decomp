@@ -43,6 +43,7 @@
 #define FUNC_801A9BA4_OUTER_COUNT 2
 #define FUNC_801A9BA4_INNER_COUNT 3
 #define FUNC_801AA714_COUNT 4
+#define FUNC_801AACEC_VALUE_3 3
 #define FUNC_801ABA64_COUNT 128
 
 typedef struct {
@@ -3576,7 +3577,25 @@ void func_801AAC6C(void) {
     D_801CCF7C += 3;
 }
 
-INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801AACEC);
+void func_801AACEC(void) {
+    s32 value = D_801CCF7C[1]; // the match needs this local reused for the script value and the height difference
+    s32 index;
+    D_801CCF78_Struct *target;
+
+    D_801CCF78->unk18.bytes[0] = value;
+    index = D_801CCF7C[2];
+    D_801CCF78->unkB0.parts.unk0 = index;
+    target = func_801A11DC(index);
+    if (value == FUNC_801AACEC_VALUE_3) {
+        D_801CCF78->unk50[5].word =
+            func_801A2194(target->unk94.vx, target->unk94.vz, D_801CCF78->unk94.vx, D_801CCF78->unk94.vz) << 16;
+        D_801CCF78->unk50[3].word = D_801CCF5C->unkF0.fields.unkC.word << 16;
+        value = D_801CCF78->unk94.vy - target->unk94.vy;
+        D_801CCF78->unk50[4].word = value << 16;
+    }
+    D_801AE2F0[D_801CCF78->unk18.bytes[0]]();
+    D_801CCF7C += 3;
+}
 
 void func_801AADF4(void) {
 }
