@@ -14,6 +14,8 @@
 #ifndef PORT_SCENARIO_MAIN_H
 #define PORT_SCENARIO_MAIN_H
 
+#include "ability.h"
+#include "character.h"
 #include "port_scenario.h"
 
 /* Set a variable of the game's, and tell the runtime, which lists what a fixture set for the
@@ -34,6 +36,34 @@ static void port_scenario_join(int slot, int character) {
     }
 }
 
+static void port_scenario_equip(int slot) {
+    static const unsigned char spells[] = {MAGIC_FIRE, MAGIC_THUNDER, MAGIC_BLIZZARD, MAGIC_CURE, MAGIC_ESUNA, MAGIC_SLEEP};
+    int id = g_gameState.battleParty[slot], i;
+    CharacterData *c = &g_gameState.chars[id];
+    if (id == PARTY_SLOT_EMPTY) {
+        return;
+    }
+    c->commands[0] = ABILITY_MAGIC;
+    c->commands[1] = ABILITY_GF;
+    c->commands[2] = slot == 2 ? ABILITY_DRAW : ABILITY_ITEM;
+    for (i = 0; i < (int)sizeof spells; i++) {
+        c->magic[i].magicId = spells[i];
+        c->magic[i].quantity = 50;
+    }
+    /* Quezacotl, Shiva and Ifrit, one each */
+    c->junctedGfs = 1 << slot;
+    g_gameState.gfs[slot].exists |= GF_EXISTS;
+    g_gameState.gfs[slot].hp = 500;
+    if (port_scenario.kit == 2) {
+        c->currentHp = 1;
+    } else if (port_scenario.kit == 3) {
+        c->experience = 60000;
+        c->currentHp = 2000;
+    }
+    port_scenario_set(c, sizeof *c);
+    port_scenario_set(&g_gameState.gfs[slot], sizeof g_gameState.gfs[slot]);
+}
+
 static void port_scenario_apply(void) {
     if (port_scenario.kind == PORT_SCENARIO_NONE) {
         return;
@@ -51,6 +81,17 @@ static void port_scenario_apply(void) {
     }
     port_scenario_join(1, port_scenario.party1);
     port_scenario_join(2, port_scenario.party2);
+    if (port_scenario.kit != PORT_SCENARIO_UNSET) {
+        int i;
+        for (i = 0; i < 3; i++) {
+            port_scenario_equip(i);
+        }
+        for (i = 0; i < 8; i++) { /* the first items: potions and other medicine */
+            g_gameState.mainData.itemSlots[i].id = i + 1;
+            g_gameState.mainData.itemSlots[i].count = 20;
+        }
+        port_scenario_set(g_gameState.mainData.itemSlots, sizeof g_gameState.mainData.itemSlots);
+    }
     PORT_SCENARIO_SET(*(u16 *)((u8 *)&g_gameState.fieldVars + 256), port_scenario.var256);
     switch (port_scenario.kind) {
     case PORT_SCENARIO_WORLD:

@@ -26,7 +26,7 @@
 
 #include "runtime.h"
 
-#define MAX_PAD_STEPS 64
+#define MAX_PAD_STEPS 2048
 static struct {
     unsigned int vblank, buttons;
 } pad_steps[MAX_PAD_STEPS];
