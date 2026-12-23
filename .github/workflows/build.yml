@@ -247,7 +247,9 @@ jobs:
         run: .venv/bin/python3 tools/portability/run.py
 
       - name: NON_MATCHING C behaves like its asm
-        run: .venv/bin/python3 tools/portability/equiv.py
+        run: |
+          .venv/bin/python3 tools/portability/test_equiv.py
+          .venv/bin/python3 tools/portability/equiv.py
 
       - name: Progress report
         continue-on-error: true

@@ -4,8 +4,5 @@ entrance=0
 vehicle=0
 seed=1
 # Walk down, away from the place, once the blocks around the player are loaded and drawn. Stop at frame
-# 200: a few steps more and a random encounter starts a battle on a stage that has no C.
+# 200: a few steps more and a random encounter starts a battle.
 pad=60:0x4000,200:0
-# Gets the player on and off vehicles when Cross is pressed, and only Down is pressed here. Its C waits
-# for a decision: the original passes on a register it never set (docs/port-requests.md R34).
-step-over=wld_func_800B4AA0

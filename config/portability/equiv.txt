@@ -5,10 +5,11 @@
 #
 # A line with option words after the file sets options for its function and accepts nothing; a
 # function that needs both has two lines. argN=V,... or argN=LO..HI adds argument values,
-# gte-ignore=N leaves a GTE data register out of the comparison, and undefined-return=REG skips
-# $v0 where the original returns the caller's REG unchanged. Only a person adds an option word,
-# and its reason says how it was checked (agent/review.md). Constant tables, aligned pointers and
-# call-site arguments need no option: equiv.py finds them. See tools/portability/equiv.py.
+# gte-ignore=N leaves a GTE data register out of the comparison, undefined-return=REG skips $v0
+# where the original returns the caller's REG unchanged, and undefined-arg=REG skips a call argument
+# where the original passes the caller's REG unchanged. Only a person adds an option word, and its
+# reason says how it was checked (agent/review.md). Constant tables, aligned pointers and call-site
+# arguments need no option: equiv.py finds them. See tools/portability/equiv.py.
 battle func_800B4BAC src/battle/bc_object10.c # 200 trials ran, 5 paths, 48% of the instructions ran, 34% in 5 or more trials
 battle func_800B724C src/battle/bc_object10.c # 72 trials ran (128 skipped), 18 paths, 59% of the instructions ran, 53% in 5 or more trials
 battle func_800B9BF8 src/battle/bc_object10.c # 165 trials ran (35 skipped), 3 paths, 36% of the instructions ran, 28% in 5 or more trials
@@ -44,3 +45,5 @@ battle func_800BB3F8 src/battle/bc_object11.c # 47 trials ran (153 skipped: the 
 battle func_800D2464 src/battle/bc_object17.c # 200 trials ran, 5 paths, 68% of the instructions ran in 5 or more trials: a random width is never exactly 48; with widths around 0, 4 and 48, 1000 trials all agree, 7 paths, 100% of the instructions ran
 menugf func_801E7480 src/menu/menugf/menugf.c # 200 trials ran, 5 paths, 99% of the instructions ran, 69% in 5 or more trials. How the rest was checked: with --trials 2000 all 2000 agree, 36 paths, 99% ran, 99% in 5 or more trials; and the C compiles to the original instructions in the same registers, apart from one stack load moved one place earlier and the nop that follows it, compared line by line.
 battle func_800AB9B4 src/battle/bc_object6.c # 175 trials ran (125 skipped), 53 paths, 18% of the instructions ran in 5 or more trials, since random scripts end early; with scripts made of every opcode, 2250 trials ran, 515 paths, 96% of the instructions ran, 84% in 5 or more trials. All agree but for 3 that reach opcode 0x26: the original passes func_800AA034 four arguments and the C a fifth, 0, which func_800AA034 never uses (docs/port-requests.md R16)
+world func_800B4AA0 src/world/we_object7.c # 300/300 trials agree, 28 paths, 41% of the instructions ran, 26% in 5 or more trials. With --trials 20000 all 30000 agree, 199 paths, 97% ran, 93% in 5 or more. With the one argument of the line below left unset, the C compiles to the original's 768 instructions, byte for byte, which covers the paths the trials did not reach.
+world func_800B4AA0 src/world/we_object7.c undefined-arg=s5 # When the player rides Balamb Garden, the original passes $s5, which it only saves and restores, as the first argument of func_800A2D50 (0x800B5440); the C passes -1. How it was checked: a search of every split binary's asm finds one call of this function, a jal in WorldMain, and no .word or %lo of its address. WorldMain holds the address of D_800D2278 in $s5 there. func_800A2D50 and the two functions it hands the value to (ConvertVehicleIdToModelId and func_800B21EC) only compare it, or its low 16 bits, with vehicle codes, and neither that address nor -1 passes any of the tests. Approved by the owner on 2026-12-23 (docs/port-requests.md R34).

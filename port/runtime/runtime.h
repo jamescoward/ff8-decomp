@@ -142,8 +142,6 @@ void port_scenario_load(const char *path);
 unsigned int port_scenario_title_pad(void);
 /* Pad 1's buttons in this frame of the fixture (pad=). */
 unsigned int port_scenario_pad(void);
-/* Whether the fixture says a function with no C can be stepped over (step-over=). */
-int port_scenario_steps_over(const char *name);
 /* Write what the fixture sets in psx_ram to path when the game applies it, for the emulator
  * (tools/emu/scenario.lua). */
 void port_scenario_write_pokes(const char *path);
