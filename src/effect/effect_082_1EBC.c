@@ -217,7 +217,14 @@ s32 func_801A2524(EffectEntity *entity) {
 
 INCLUDE_ASM("asm/ovl/effect_082/nonmatchings/effect_082_1EBC", func_801A25E8);
 
-INCLUDE_ASM("asm/ovl/effect_082/nonmatchings/effect_082_1EBC", func_801A28A4);
+void func_801A28A4(EffectEntity *entity) {
+    entity->unk038.vx--;
+    if (entity->unk038.vx <= 0) {
+        entity->unk038.vx = 0;
+        func_801A25E8(entity);
+        entity->pc++;
+    }
+}
 
 static void func_801A28FC(EffectEntity *entity) {
     func_801A25E8(entity);

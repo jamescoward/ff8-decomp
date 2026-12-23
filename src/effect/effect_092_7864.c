@@ -6,6 +6,9 @@
 #include "effect/effect_092_7864.h"
 #include "effect.h"
 #include "effect/lib/entity.h"
+#include "effect/effect_092.h"
+
+static s32 func_801AA200(EffectEntity *entity);
 
 void func_801AA1F8(EffectEntity *entity);
 
@@ -101,7 +104,30 @@ INCLUDE_ASM("asm/ovl/effect_092/nonmatchings/effect_092_7864", func_801A86B4);
 
 INCLUDE_ASM("asm/ovl/effect_092/nonmatchings/effect_092_7864", func_801A8794);
 
-INCLUDE_ASM("asm/ovl/effect_092/nonmatchings/effect_092_7864", func_801A87EC);
+static void func_801A87EC(SVECTOR *arg0) {
+    MATRIX unused;
+    DVECTOR sxy;
+    u32 *ot = D_800FA5E8->ot;
+    LINE_F2 *line;
+
+    gte_SetTransMatrix(&D_800F02C8);
+    gte_SetRotMatrix(&D_800F02C8);
+    gte_ldv0(arg0);
+    gte_rtps();
+    gte_stsxy(&sxy);
+    line = (LINE_F2 *)D_800FA5F0;
+    setLineF2(line);
+    setRGB0(line, 0, 255, 0);
+    setXY2(line, sxy.vx - 8, sxy.vy - 8, sxy.vx + 8, sxy.vy + 8);
+    AddPrim(ot, line);
+    line++;
+    setLineF2(line);
+    setRGB0(line, 0, 255, 0);
+    setXY2(line, sxy.vx + 8, sxy.vy - 8, sxy.vx - 8, sxy.vy + 8);
+    AddPrim(ot, line);
+    line++;
+    D_800FA5F0 = (s32)line;
+}
 
 INCLUDE_ASM("asm/ovl/effect_092/nonmatchings/effect_092_7864", func_801A897C);
 
@@ -242,7 +268,11 @@ INCLUDE_ASM("asm/ovl/effect_092/nonmatchings/effect_092_7864", func_801AA0BC);
 
 INCLUDE_ASM("asm/ovl/effect_092/nonmatchings/effect_092_7864", func_801AA110);
 
-INCLUDE_ASM("asm/ovl/effect_092/nonmatchings/effect_092_7864", func_801AA190);
+void func_801AA190(EffectEntity *entity) {
+    if (entity->wait == 0 || D_801AA7A0->unk4C == 1) {
+        entity->pc++;
+    }
+}
 
 void func_801AA1D0(EffectEntity *entity) {
     entity->unk010->unk063 = 0;
@@ -285,7 +315,11 @@ static void func_801AA2E8(EffectEntity *entity) {
     }
 }
 
-INCLUDE_ASM("asm/ovl/effect_092/nonmatchings/effect_092_7864", func_801AA310);
+static void func_801AA310(EffectEntity *entity) {
+    entity->unk063 = 1;
+    effectSpawnTask(&D_801D9990, func_801AA200, 0x58, entity);
+    entity->pc++;
+}
 
 static void func_801AA368(EffectEntity *entity) {
     if (entity->unk063 != 0) {

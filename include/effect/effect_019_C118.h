@@ -3,13 +3,25 @@
 
 #include "common.h"
 #include "psxsdk/libgte.h"
+#include "effect.h"
+#include "battle/bc_object9.h"
 
 typedef struct {
     /** 0x00 */ SVECTOR unk0;
+    /** 0x08 */ u8 pad8[0x20 - 0x8];
+    /** 0x20 */ s32 unk20[D_800EF2D0_COUNT];
+    /** 0x3C */ u8 pad3C[0x40 - 0x3C];
+    /** 0x40 */ s16 unk40;
+    /** 0x42 */ s16 unk42;
+    /** 0x44 */ s16 unk44;
+    /** 0x46 */ u8 pad46[0x4C - 0x46];
+    /** 0x4C */ s16 unk4C;
 } D_801AF23C_Struct;
 
 extern D_801AF23C_Struct *D_801AF23C;
 
 void func_801AEA28(void);
+
+extern func_800B2A84_List D_801D9180;
 
 #endif /* EFFECT_EFFECT_019_C118_H */

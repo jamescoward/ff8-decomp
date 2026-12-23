@@ -3,6 +3,8 @@
 #include "effect/lib/emit_mode.h"
 #include "psxsdk/libcd.h"
 
+extern u8 *D_801A76F8;
+
 typedef struct {
     /** 0x00 */ func_800B2A84_Node node;
     /** 0x0C */ s16 unkC;
@@ -212,7 +214,13 @@ INCLUDE_ASM("asm/ovl/effect_218/nonmatchings/effect_218", func_80199238);
 
 INCLUDE_ASM("asm/ovl/effect_218/nonmatchings/effect_218", func_801993B4);
 
-INCLUDE_ASM("asm/ovl/effect_218/nonmatchings/effect_218", func_80199540);
+static s32 func_80199540(D_801A7688_Node *arg0) {
+    if (arg0->unkC == 1) {
+        func_800B2FF8(D_801A76F8 + 0x11000, (u8 *)&arg0->unkE);
+    }
+    arg0->unkC++;
+    return (arg0->unkE != 0) * 2;
+}
 
 INCLUDE_ASM("asm/ovl/effect_218/nonmatchings/effect_218", func_801995A4);
 

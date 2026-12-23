@@ -81,7 +81,26 @@ static void func_801A23A4(func_801A23A4_arg0 *arg0, BattleEffectSlot *arg1) {
     }
 }
 
-INCLUDE_ASM("asm/ovl/effect_169/nonmatchings/effect_169", func_801A2538);
+static void func_801A2538(SVECTOR *arg0, SVECTOR *arg1, u32 arg2) {
+    LINE_G2 *prim;
+    s32 otz;
+
+    gte_SetRotMatrix(&D_800F02C8);
+    gte_SetTransMatrix(&D_800F02C8);
+    prim = (LINE_G2 *)D_801CF08C;
+    gte_ldv3(arg0, arg1, arg1);
+    gte_rtpt();
+    *(u32 *)&prim->r0 = arg2;
+    *(u32 *)&prim->r1 = arg2;
+    setlen(prim, 4);
+    setcode(prim, 0x52);
+    gte_stsxy3(&prim->x0, &prim->x1, &prim->x1);
+    gte_avsz3();
+    gte_stotz(&otz);
+    addPrim(&D_800FA5E8->ot[otz >> 2], prim);
+    prim++;
+    D_801CF08C = (s32)prim;
+}
 
 INCLUDE_ASM("asm/ovl/effect_169/nonmatchings/effect_169", func_801A2658);
 

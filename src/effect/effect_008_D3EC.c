@@ -11,6 +11,8 @@
 #include "effect/lib/func_801A0370.h"
 #include "effect/effect_008_B7C8.h"
 
+static s32 func_801B3070(EffectEntity *entity);
+
 void func_801AEA6C(EffectEntity *entity);
 
 void func_801AEA24(EffectEntity *entity);
@@ -341,7 +343,30 @@ INCLUDE_ASM("asm/ovl/effect_008/nonmatchings/effect_008_D3EC", func_801B0390);
 
 INCLUDE_ASM("asm/ovl/effect_008/nonmatchings/effect_008_D3EC", func_801B0470);
 
-INCLUDE_ASM("asm/ovl/effect_008/nonmatchings/effect_008_D3EC", func_801B04C8);
+static void func_801B04C8(SVECTOR *arg0) {
+    MATRIX unused;
+    DVECTOR sxy;
+    u32 *ot = D_800FA5E8->ot;
+    LINE_F2 *line;
+
+    gte_SetTransMatrix(&D_800F02C8);
+    gte_SetRotMatrix(&D_800F02C8);
+    gte_ldv0(arg0);
+    gte_rtps();
+    gte_stsxy(&sxy);
+    line = (LINE_F2 *)D_800FA5F0;
+    setLineF2(line);
+    setRGB0(line, 0, 255, 0);
+    setXY2(line, sxy.vx - 8, sxy.vy - 8, sxy.vx + 8, sxy.vy + 8);
+    AddPrim(ot, line);
+    line++;
+    setLineF2(line);
+    setRGB0(line, 0, 255, 0);
+    setXY2(line, sxy.vx + 8, sxy.vy - 8, sxy.vx - 8, sxy.vy + 8);
+    AddPrim(ot, line);
+    line++;
+    D_800FA5F0 = (s32)line;
+}
 
 INCLUDE_ASM("asm/ovl/effect_008/nonmatchings/effect_008_D3EC", func_801B0658);
 
@@ -609,7 +634,11 @@ static void func_801B3144(EffectEntity *entity) {
 
 INCLUDE_ASM("asm/ovl/effect_008/nonmatchings/effect_008_D3EC", func_801B3158);
 
-INCLUDE_ASM("asm/ovl/effect_008/nonmatchings/effect_008_D3EC", func_801B31C4);
+static void func_801B31C4(EffectEntity *entity) {
+    entity->unk063 = 1;
+    effectSpawnTask(&D_801E322C, func_801B3070, 0x58, entity);
+    entity->pc++;
+}
 
 static void func_801B321C(EffectEntity *entity) {
     if (entity->unk063 != 0) {

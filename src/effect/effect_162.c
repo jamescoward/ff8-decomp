@@ -6,6 +6,14 @@
 #include "battle/bc_object11.h"
 #include "effect/lib/emit_mode.h"
 
+typedef struct {
+    /** 0x00 */ struct EffectAttachment unk00;
+    /** 0x14 */ u8 pad14[0x24 - 0x14];
+    /** 0x24 */ MATRIX unk24;
+} func_801B115C_unk078;
+
+static void func_801B10A4(struct EffectAttachment *arg0, s32 arg1, VECTOR *arg2, SVECTOR *arg3);
+
 extern s32 D_801E937C;
 
 extern u8 *D_801E9378;
@@ -36,11 +44,59 @@ INCLUDE_ASM("asm/ovl/effect_162/nonmatchings/effect_162", func_801B0B2C);
 
 INCLUDE_ASM("asm/ovl/effect_162/nonmatchings/effect_162", func_801B0FBC);
 
-INCLUDE_ASM("asm/ovl/effect_162/nonmatchings/effect_162", func_801B10A4);
+static void func_801B10A4(struct EffectAttachment *arg0, s32 arg1, VECTOR *arg2, SVECTOR *arg3) {
+    EffectSkeleton *skeleton = arg0->mesh->skeleton;
+    EffectJoint *joints = skeleton->joints;
+    EffectJoint *joint;
 
-INCLUDE_ASM("asm/ovl/effect_162/nonmatchings/effect_162", func_801B115C);
+    if (arg1 >= EFFECT_SKELETON_UNK_F0) {
+        arg1 = skeleton->unk004[arg1 - EFFECT_SKELETON_UNK_F0];
+    }
+    joint = &joints[arg1];
+    arg2->vx = arg2->vy = 0;
+    arg2->vz = -ONE;
+    ApplyMatrixLV(&joint->mtx, arg2, arg2);
+    VectorNormal(arg2, arg2);
+    arg3->vx = joint->mtx.t[0];
+    arg3->vy = joint->mtx.t[1];
+    arg3->vz = joint->mtx.t[2];
+}
 
-INCLUDE_ASM("asm/ovl/effect_162/nonmatchings/effect_162", func_801B1228);
+static void func_801B115C(BattleEffectSlot *arg0, s32 arg1, VECTOR *arg2, SVECTOR *arg3) {
+    MATRIX mtx;
+
+    if (arg0->unk078 != NULL) {
+        func_801B10A4(arg0->unk078, arg1, arg2, arg3);
+        CompMatrix(&arg0->mtx, &((func_801B115C_unk078 *)arg0->unk078)->unk24, &mtx);
+        ApplyMatrixLV(&mtx, arg2, arg2);
+        VectorNormal(arg2, arg2);
+        ApplyMatrixSV(&mtx, arg3, arg3);
+        arg3->vx += mtx.t[0];
+        arg3->vy += mtx.t[1];
+        arg3->vz += mtx.t[2];
+    }
+}
+
+static void func_801B1228(SVECTOR *arg0, SVECTOR *arg1, u32 arg2) {
+    LINE_G2 *prim;
+    s32 otz;
+
+    gte_SetRotMatrix(&D_800F02C8);
+    gte_SetTransMatrix(&D_800F02C8);
+    prim = (LINE_G2 *)D_800FA5F0;
+    gte_ldv3(arg0, arg1, arg1);
+    gte_rtpt();
+    *(u32 *)&prim->r0 = arg2;
+    *(u32 *)&prim->r1 = arg2;
+    setlen(prim, 4);
+    setcode(prim, 0x52);
+    gte_stsxy3(&prim->x0, &prim->x1, &prim->x1);
+    gte_avsz3();
+    gte_stotz(&otz);
+    addPrim(&D_800FA5E8->ot[otz >> 2], prim);
+    prim++;
+    D_800FA5F0 = (s32)prim;
+}
 
 INCLUDE_ASM("asm/ovl/effect_162/nonmatchings/effect_162", func_801B1348);
 

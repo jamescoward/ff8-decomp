@@ -9,6 +9,8 @@
 #include "effect/effect_088_1E44.h"
 #include "character.h"
 
+void func_801A2D88(EffectEntity *entity);
+
 void func_801A2CBC(EffectEntity *entity);
 
 void func_801A29B8(EffectEntity *entity);
@@ -201,7 +203,14 @@ s32 func_801A2CC4(EffectEntity *entity) {
 
 INCLUDE_ASM("asm/ovl/effect_088/nonmatchings/effect_088_1E44", func_801A2D88);
 
-INCLUDE_ASM("asm/ovl/effect_088/nonmatchings/effect_088_1E44", func_801A3044);
+void func_801A3044(EffectEntity *entity) {
+    entity->unk038.vx--;
+    if (entity->unk038.vx <= 0) {
+        entity->unk038.vx = 0;
+        func_801A2D88(entity);
+        entity->pc++;
+    }
+}
 
 INCLUDE_ASM("asm/ovl/effect_088/nonmatchings/effect_088_1E44", func_801A309C);
 
