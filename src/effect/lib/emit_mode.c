@@ -24,29 +24,6 @@ typedef struct {
     /* 0x18 */ u32 unk018;
 } EffectQuad; /* 0x1C */
 
-/** @brief One flat quad in the mesh stream: a colour and four vertex slots. */
-typedef struct {
-    /* 0x00 */ u32 colour;
-    /* 0x04 */ u16 idx0;
-    /* 0x06 */ u16 idx1;
-    /* 0x08 */ u16 idx2;
-    /* 0x0A */ u16 idx3;
-} EffectEmitQuad; /* 0xC */
-
-/**
- * @brief A prim's UV pair and the id that shares its word.
- *
- * The stream carries both halves together, so the emitters add the build's
- * offset to the whole word and only then patch the id half.
- */
-typedef union {
-    u32 word;
-    struct {
-        /* 0x00 */ u16 uv;   /**< U in the low byte, V in the high. */
-        /* 0x02 */ u16 id;   /**< CLUT id or texture page, by slot. */
-    } h;
-} EffectPrimUV; /* 0x4 */
-
 /** @brief The textured triangle an emitter writes; nine words including its tag. */
 typedef struct {
     /* 0x00 */ u32 tag;
@@ -63,16 +40,6 @@ typedef struct {
     /* 0x20 */ u32 unk020;
 } EffectTexTri; /* 0x24 */
 
-/** @brief One textured triangle in the mesh stream. */
-typedef struct {
-    /* 0x00 */ u32 colour;
-    /* 0x04 */ u16 idx0;
-    /* 0x06 */ u16 idx1;
-    /* 0x08 */ u32 idx2uv2; /**< Third vertex index, with its UV pair above it. */
-    /* 0x0C */ u32 uv0;
-    /* 0x10 */ u32 uv1;
-} EffectEmitTexTri; /* 0x14 */
-
 /** @brief The gouraud triangle an emitter writes; eight words including its tag. */
 typedef struct {
     /* 0x00 */ u32 tag;
@@ -87,17 +54,6 @@ typedef struct {
     /* 0x1A */ u16 y2;
     /* 0x1C */ u32 unk01C;
 } EffectGouraudTri; /* 0x20 */
-
-/** @brief One gouraud triangle in the mesh stream: three corner colours. */
-typedef struct {
-    /* 0x00 */ u32 colour0;
-    /* 0x04 */ u16 idx0;
-    /* 0x06 */ u16 idx1;
-    /* 0x08 */ u16 idx2;
-    /* 0x0A */ u8 pad00A[0xC - 0xA];
-    /* 0x0C */ u32 colour1;
-    /* 0x10 */ u32 colour2;
-} EffectEmitGouraudTri; /* 0x14 */
 
 /** @brief The gouraud quad an emitter writes; ten words including its tag. */
 typedef struct {
@@ -117,18 +73,6 @@ typedef struct {
     /* 0x24 */ u32 unk024;
 } EffectGouraudQuad; /* 0x28 */
 
-/** @brief One gouraud quad in the mesh stream: four corner colours. */
-typedef struct {
-    /* 0x00 */ u32 colour0;
-    /* 0x04 */ u16 idx0;
-    /* 0x06 */ u16 idx1;
-    /* 0x08 */ u16 idx2;
-    /* 0x0A */ u16 idx3;
-    /* 0x0C */ u32 colour1;
-    /* 0x10 */ u32 colour2;
-    /* 0x14 */ u32 colour3;
-} EffectEmitGouraudQuad; /* 0x18 */
-
 /** @brief The gouraud textured triangle an emitter writes; eleven words. */
 typedef struct {
     /* 0x00 */ u32 tag;
@@ -146,18 +90,6 @@ typedef struct {
     /* 0x24 */ EffectPrimUV uv2;
     /* 0x28 */ u32 unk028;
 } EffectGouraudTexTri; /* 0x2C */
-
-/** @brief One gouraud textured triangle in the mesh stream. */
-typedef struct {
-    /* 0x00 */ u32 colour0;
-    /* 0x04 */ u16 idx0;
-    /* 0x06 */ u16 idx1;
-    /* 0x08 */ u32 idx2uv2; /**< Third vertex index, with its UV pair above it. */
-    /* 0x0C */ u32 uv0;
-    /* 0x10 */ u32 uv1;
-    /* 0x14 */ u32 colour1;
-    /* 0x18 */ u32 colour2;
-} EffectEmitGouraudTexTri; /* 0x1C */
 
 /** @brief The gouraud textured quad an emitter writes; fourteen words. */
 typedef struct {
@@ -199,18 +131,6 @@ typedef struct {
     /* 0x24 */ EffectPrimUV uv3;
     /* 0x28 */ u32 unk028;
 } EffectTexQuad; /* 0x2C */
-
-/** @brief One textured quad in the mesh stream; its last two UV pairs share a word. */
-typedef struct {
-    /* 0x00 */ u32 colour;
-    /* 0x04 */ u16 idx0;
-    /* 0x06 */ u16 idx1;
-    /* 0x08 */ u16 idx2;
-    /* 0x0A */ u16 idx3;
-    /* 0x0C */ u32 uv0;
-    /* 0x10 */ u32 uv1;
-    /* 0x14 */ u32 uv23;
-} EffectEmitTexQuad; /* 0x18 */
 
 static EffectTri *effectEmitTris(EffectPrimBuild *s, u32 *ot, s32 otShift,
                                  EffectTri *poly);

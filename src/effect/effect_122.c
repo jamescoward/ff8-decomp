@@ -33,11 +33,11 @@ INCLUDE_ASM("asm/ovl/effect_122/nonmatchings/effect_122", func_801A1480);
 INCLUDE_ASM("asm/ovl/effect_122/nonmatchings/effect_122", func_801A1840);
 
 EffectTri *func_801A1C88(EffectPrimBuild *prim, u32 *ot, s32 otShift, EffectTri *head) {
-    if (!(prim->flags & EFFECT_EMIT_UNK2000)) {
+    if (!(prim->flags & EFFECT_EMIT_VERTS_SET)) {
         prim->verts = (u32 *)(prim->stream + 2);
     }
     prim->cursor = (s32 *)((u8 *)prim->stream + prim->stream[0]);
-    gte_SetFarColor(prim->r, prim->g, prim->b);
+    gte_SetFarColor(prim->color.r, prim->color.g, prim->color.b);
     if (*prim->cursor != 0) {
         head = func_801A0020(prim, ot, otShift, head);
     } else {
