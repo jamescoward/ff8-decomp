@@ -5,7 +5,7 @@
  *   ff8 --disc IMAGE [--psxrel FILE] [--overlay NAME]... [--no-game] [--ram-dump FILE]
  *       [--continue-missing] [--scenario FILE] [--frames N] [--pad VBLANK:BUTTONS]...
  *       [--frame VBLANK:FILE]... [--scenario-pokes FILE] [--ram-at FRAME:FILE]... [--watch-kernel]
- *       [--wav FILE]
+ *       [--wav FILE] [--remote IN:OUT]
  *
  * --disc       disc 1 of the user's game: a .cue, a raw .bin or an .iso
  * --psxrel     the relocation tables (default build/port/psxrel.bin, where port/README.md makes it)
@@ -26,6 +26,8 @@
  * --pad, --frame, --frames, --wav, --replay
  *              hold buttons, write frames and end the program at set vblanks, write the sound to a
  *              WAV file, and draw a captured frame (port/runtime/script.c)
+ * --remote     another program holds the buttons and reads psx_ram, over two open file descriptors
+ *              (port/runtime/host/remote.c, port/tools/play.py)
  * --software   draw with PSY-Z's software renderer, which blends and dithers 15-bit pixels as the PS1
  *              does: the reference for the 3DS's renderer (port/tools/render_compare.py)
  * --watch-kernel
@@ -152,7 +154,7 @@ static void usage(void) {
     fputs("usage: ff8 --disc IMAGE [--psxrel FILE] [--overlay NAME]... [--no-game] [--ram-dump FILE]\n"
           "           [--continue-missing] [--scenario FILE] [--frames N] [--pad VBLANK:BUTTONS]...\n"
           "           [--frame VBLANK:FILE]... [--scenario-pokes FILE] [--ram-at FRAME:FILE]...\n"
-          "           [--watch-kernel] [--wav FILE] [--software] [--replay FILE]\n",
+          "           [--watch-kernel] [--wav FILE] [--software] [--replay FILE] [--remote IN:OUT]\n",
           stderr);
     exit(2);
 }
@@ -180,6 +182,10 @@ int main(int argc, char **argv) {
             scenario = argv[++i];
         } else if (port_strcmp(argv[i], "--scenario-pokes") == 0 && i + 1 < argc) {
             port_scenario_write_pokes(argv[++i]);
+        } else if (port_strcmp(argv[i], "--remote") == 0 && i + 1 < argc) {
+            if (port_remote_open(argv[++i]) != 0) {
+                usage();
+            }
         } else if (port_strcmp(argv[i], "--ram-at") == 0 && i + 1 < argc) {
             char *end;
             unsigned long frame = strtoul(argv[++i], &end, 0);
@@ -237,7 +243,9 @@ int main(int argc, char **argv) {
         port_log("stopping before the game (--no-game)\n");
         return 0;
     }
-    if (port_script_active()) {
+    if (port_remote_active()) {
+        Psyz_SetVSyncCb(port_remote_vsync);
+    } else if (port_script_active()) {
         Psyz_SetVSyncCb(port_script_vsync);
     }
     port_spu_start();

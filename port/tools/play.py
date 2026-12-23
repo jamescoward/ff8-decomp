@@ -1,0 +1,376 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-3.0-or-later
+"""Play the game on the host program from a route: a list of things to do, each a line.
+
+    play.py --disc DISC [--out DIR] [--card DIR] [--real-time] [--program FILE] [--psxrel FILE] ROUTE...
+
+A route that is "-" is read from standard input, and goes on after a line that fails. Movies and loading take a few vblanks more or less in each
+run, so buttons at fixed vblanks soon miss. A route says what to do instead, and this program reads where the
+game is from its memory (port/runtime/host/remote.c) and presses the buttons for it. The lines:
+
+    wait N              let N vblanks pass
+    hold BUTTONS N      hold them for N vblanks: up down left right cross circle square triangle start select
+                        l1 l2 r1 r2, several joined by +
+    tap BUTTONS [N]     press and let go, N times
+    talk N              tap Cross up to N times, but stop when the field or the mode changes
+    walk X Y            walk there, the way the field's walkmesh allows
+    to ACTOR            walk up to that actor of the field and tap Cross
+    exit FIELD          walk out through the exit to that field
+    cross LINE          walk over that trigger line of the field's script
+    roam N              on the world map, walk about for up to N vblanks, until a battle starts
+    fight N             in a battle, tap Cross up to N times, until it is over and its result screens too
+    field ID [N]        wait up to N vblanks (default 600) for that field, and fail without it
+    mode NAME [N]       the same for the game's mode: field, world, battle, results, menu, script-menu
+    party ID...         fail unless these characters, by number, are the battle party
+    where               print the field, the player's place, the exits and lines, and the actors
+    frame NAME          write the frame shown to DIR/NAME.ppm
+
+The program's log goes to DIR/log, and its memory cards are DIR/bu00 and DIR/bu10. --card copies DIR's saves
+into the first card before the start. Everything in --out comes from the game: keep it in build/. The game runs
+as fast as it can without --real-time. Exits with 1 when a line fails or the program stops.
+"""
+import argparse
+import heapq
+import math
+import os
+import re
+import shutil
+import struct
+import subprocess
+import sys
+
+ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
+BUTTONS = {"l2": 0x1, "r2": 0x2, "l1": 0x4, "r1": 0x8, "triangle": 0x10, "circle": 0x20, "cross": 0x40,
+           "square": 0x80, "select": 0x100, "start": 0x800, "up": 0x1000, "right": 0x2000, "down": 0x4000,
+           "left": 0x8000, "none": 0}
+WAYS = [("up", 90), ("up+right", 45), ("right", 0), ("down+right", -45), ("down", -90), ("down+left", -135),
+        ("left", 180), ("up+left", 135)]
+MODES = {"field": 1, "world": 2, "battle": 3, "results": 5, "menu": 6, "script-menu": 10}
+
+# include/field.h and include/field/field_data.h
+ACTOR_SIZE, ACTOR_POS, ACTOR_TRIANGLE = 0x264, 0x190, 0x1FA
+LINE_SIZE, LINE_POINTS = 0x1A0, 0x188
+CONTEXT_PLAYER = 0x12
+BATTLE_PARTY = 0xD38  # in g_gameState (include/gamestate.h)
+GATEWAYS, GATEWAY_SIZE, GATEWAY_COUNT, UNUSED = 0x64, 0x20, 12, (0x7FFF, 0xFFFF)
+
+
+class Stop(Exception):
+    pass
+
+
+def symbols():
+    out = {}
+    for name in ("main", "field"):
+        with open(os.path.join(ROOT, "config", "symbols.%s.txt" % name)) as f:
+            out.update((n, int(a, 16)) for n, a in re.findall(r"^(\w+) = 0x([0-9A-Fa-f]+);", f.read(), re.M))
+    return out
+
+
+def buttons(text):
+    try:
+        return sum(BUTTONS[b] for b in text.split("+"))
+    except KeyError as e:
+        raise Stop("no button %s" % e)
+
+
+class Game:
+    def __init__(self, args):
+        self.at = symbols()
+        self.out = os.path.abspath(args.out)
+        self.vblank = 0
+        self.turn = {}  # for each field, the angle between the pad's directions and the field's axes
+        os.makedirs(self.out, exist_ok=True)
+        for card in ("bu00", "bu10"):
+            shutil.rmtree(os.path.join(self.out, card), ignore_errors=True)
+        if args.card:
+            shutil.copytree(args.card, os.path.join(self.out, "bu00"))
+        orders, self.orders = os.pipe()
+        self.answers, answers = os.pipe()
+        command = [os.path.abspath(args.program), "--disc", os.path.abspath(args.disc), "--psxrel",
+                   os.path.abspath(args.psxrel), "--software", "--remote", "%d:%d" % (orders, answers)]
+        with open(os.path.join(self.out, "log"), "w") as log:
+            self.program = subprocess.Popen(command + ["--no-wait"] * (not args.real_time), cwd=self.out, stdout=log,
+                                            stderr=subprocess.STDOUT, pass_fds=(orders, answers))
+        os.close(orders)
+        os.close(answers)
+        self.orders = os.fdopen(self.orders, "w")
+        self.answers = os.fdopen(self.answers)
+        self.answer()
+
+    def answer(self):
+        line = self.answers.readline()
+        if not line:
+            raise Stop("the program stopped at about vblank %d: see %s/log" % (self.vblank, self.out))
+        return line.strip()
+
+    def order(self, text):
+        try:
+            self.orders.write(text + "\n")
+            self.orders.flush()
+        except BrokenPipeError:
+            raise Stop("the program stopped at about vblank %d: see %s/log" % (self.vblank, self.out))
+
+    def run(self, vblanks):
+        self.order("run %d" % vblanks)
+        self.vblank = int(self.answer().split()[1])
+
+    def hold(self, held, vblanks):
+        self.order("pad %x" % held)
+        self.run(vblanks)
+
+    def read(self, addr, fmt):
+        self.order("read %x %d" % (addr, struct.calcsize("<" + fmt)))
+        return struct.unpack("<" + fmt, bytes.fromhex(self.answer()))
+
+    def value(self, name, fmt):
+        return self.read(self.at[name], fmt)[0]
+
+    def frame(self, name):
+        self.order("frame %s" % os.path.join(self.out, name + ".ppm"))
+        self.answer()
+
+    def field(self):
+        return self.value("g_curFieldId", "H")
+
+    def mode(self):
+        return self.value("g_gameMode", "H")
+
+    # The player and the field
+
+    def player(self):
+        index = self.read(self.at["g_fieldContext"] + CONTEXT_PLAYER, "B")[0]
+        return self.value("g_fieldActors", "I") + index * ACTOR_SIZE
+
+    def place(self, actor=None):
+        x, y = self.read((actor or self.player()) + ACTOR_POS, "2i")
+        return x / 4096, y / 4096
+
+    def exits(self):
+        info, out = self.value("g_curFieldInfo", "I"), []
+        for i in range(GATEWAY_COUNT):
+            x0, y0, _, x1, y1, _, _, _, triangle, field = self.read(info + GATEWAYS + i * GATEWAY_SIZE, "6h2h2H")
+            if field not in UNUSED and triangle != 0xFFFF:
+                out.append((field, (x0, y0, x1, y1)))
+        return out
+
+    def line(self, i):
+        if i >= self.value("g_fieldLineCount", "B"):
+            raise Stop("field %d has no line %d" % (self.field(), i))
+        x0, y0, _, x1, y1, _ = self.read(self.value("g_fieldLines", "I") + i * LINE_SIZE + LINE_POINTS, "6h")
+        return x0, y0, x1, y1
+
+    def path(self, x, y):
+        """Points on the way to the place, or to the nearest one that can be reached."""
+        corners, links = self.value("g_fieldWalkmeshVerts", "I"), self.value("g_fieldWalkmeshAdjacency", "I")
+        count = (links - corners) // 24
+        if not 0 < count < 4096:
+            raise Stop("no walkmesh")
+        flat, near = self.read(corners, "%dh" % (count * 12)), self.read(links, "%dh" % (count * 3))
+        triangles = [[flat[i * 12 + c * 4:i * 12 + c * 4 + 2] for c in range(3)] for i in range(count)]
+        middle = [(sum(p[0] for p in t) / 3, sum(p[1] for p in t) / 3) for t in triangles]
+
+        def holds(t):
+            sides = [(b[0] - a[0]) * (y - a[1]) - (b[1] - a[1]) * (x - a[0]) for a, b in zip(t, t[1:] + t[:1])]
+            return min(sides) >= 0 or max(sides) <= 0
+
+        start = self.read(self.player() + ACTOR_TRIANGLE, "H")[0]
+        if start >= count:
+            raise Stop("the player isn't on the walkmesh")
+        queue, seen, best = [(0, start, self.place(), ())], set(), (math.inf, ())
+        while queue:
+            so_far, i, at, way = heapq.heappop(queue)
+            if i in seen:
+                continue
+            seen.add(i)
+            if holds(triangles[i]):
+                return way + ((x, y),)
+            best = min(best, (math.dist(middle[i], (x, y)), way + (middle[i],)))
+            for side in range(3):
+                j = near[i * 3 + side]
+                if 0 <= j < count and j not in seen:
+                    a, b = triangles[i][side], triangles[i][(side + 1) % 3]
+                    door = (a[0] + b[0]) / 2, (a[1] + b[1]) / 2
+                    narrow = 200 if math.dist(a, b) < 60 else 0
+                    heapq.heappush(queue, (so_far + math.dist(at, door) + narrow, j, door, way + (door,)))
+        return best[1]
+
+    def way(self, dx, dy):
+        """The buttons for a direction in the field's axes."""
+        field = self.field()
+        if field not in self.turn:
+            for name, angle in WAYS[::2] * 10:  # a scene can take a while to let go of the player
+                x, y = self.place()
+                self.hold(BUTTONS[name], 10)
+                self.hold(0, 4)
+                u, v = self.place()
+                if self.field() != field:
+                    return 0
+                if math.dist((x, y), (u, v)) > 8:
+                    self.turn[field] = round((math.degrees(math.atan2(v - y, u - x)) - angle) / 5) * 5
+                    break
+            else:
+                raise Stop("the player can't move in field %d" % field)
+        want = math.degrees(math.atan2(dy, dx)) - self.turn[field]
+        return buttons(min(WAYS, key=lambda w: abs((w[1] - want + 180) % 360 - 180))[0])
+
+    def straight(self, x, y, near):
+        """Walk in a straight line until within near of the place, or stuck, or in another field."""
+        field, best, stuck = self.field(), math.inf, 0
+        while stuck < 30 and self.field() == field:
+            u, v = self.place()
+            left = math.dist((x, y), (u, v))
+            if left < near:
+                break
+            stuck = 0 if left < best - 2 else stuck + 1
+            best = min(best, left)
+            self.hold(self.way(x - u, y - v) | (BUTTONS["triangle"] if left < 150 else 0), 2)
+        self.hold(0, 1)
+
+    def walk(self, x, y):
+        field = self.field()
+        self.way(1, 0)
+        way = self.path(x, y) if self.field() == field else ()
+        for i, point in enumerate(way):
+            self.straight(*point, 35 if i == len(way) - 1 else 70)
+            if self.field() != field:
+                break
+
+    def over(self, line):
+        """Walk up to a line and over it, to the side the player isn't on."""
+        x0, y0, x1, y1 = line
+        x, y, field = (x0 + x1) / 2, (y0 + y1) / 2, self.field()
+        u, v = self.place()
+        nx, ny = y0 - y1, x1 - x0
+        length = math.hypot(nx, ny) or 1
+        if (u - x) * nx + (v - y) * ny > 0:
+            nx, ny = -nx, -ny
+        self.walk(x - nx / length * 90, y - ny / length * 90)
+        for _ in range(45):
+            if self.field() != field:
+                break
+            self.hold(self.way(nx, ny), 2)
+        self.hold(0, 1)
+
+    def await_(self, what, now, want, vblanks):
+        for _ in range(0, vblanks, 4):
+            if now() == want:
+                break
+            self.run(4)
+        else:
+            raise Stop("%s is %d, not %d" % (what, now(), want))
+        self.hold(0, 100 if what == "field" else 1)  # the field's data comes after its number
+
+
+def tap(game, held, times, until=lambda: False):
+    for _ in range(times):
+        game.hold(held, 6)
+        game.hold(0, 14)
+        if until():
+            return True
+    return until()
+
+
+def where(game):
+    print("  vblank %d, mode %d, field %d" % (game.vblank, game.mode(), game.field()))
+    if game.mode() != MODES["field"]:
+        return
+    print("  player at %d %d" % game.place())
+    print("  exits: %s" % ", ".join("%d at %d %d" % (f, (p[0] + p[2]) / 2, (p[1] + p[3]) / 2) for f, p in game.exits()))
+    for i in range(game.value("g_fieldLineCount", "B")):
+        print("  line %d: %d %d to %d %d" % ((i,) + game.line(i)))
+    for i in range(game.value("g_fieldActorCount", "B")):
+        x, y = game.place(game.value("g_fieldActors", "I") + i * ACTOR_SIZE)
+        if x or y:
+            print("  actor %d at %d %d" % (i, x, y))
+
+
+def do(game, line):
+    name, *words = line.split()
+    n = [int(w) for w in words if re.fullmatch(r"-?\d+", w)]
+    field = game.field()
+    if name == "wait":
+        game.hold(0, n[0])
+    elif name == "hold":
+        game.hold(buttons(words[0]), n[0])
+        game.hold(0, 2)
+    elif name == "tap":
+        tap(game, buttons(words[0]), n[0] if n else 1)
+    elif name == "talk":
+        before = game.mode(), field
+        tap(game, BUTTONS["cross"], n[0], lambda: (game.mode(), game.field()) != before)
+    elif name == "walk":
+        game.walk(*n)
+    elif name == "to":
+        actor = game.value("g_fieldActors", "I") + n[0] * ACTOR_SIZE
+        game.walk(*game.place(actor))
+        game.straight(*game.place(actor), 5)
+        tap(game, BUTTONS["cross"], 1)
+    elif name == "exit":
+        lines = [p for f, p in game.exits() if f == n[0]]
+        if not lines:
+            raise Stop("field %d has no exit to %d" % (field, n[0]))
+        game.over(lines[0])
+        game.await_("field", game.field, n[0], 60)
+    elif name == "cross":
+        game.over(game.line(n[0]))
+    elif name == "roam":
+        for i in range(0, n[0], 100):
+            game.hold(BUTTONS["left" if i % 200 else "right"], 100)
+            if game.mode() != MODES["world"]:
+                break
+        else:
+            raise Stop("no battle in %d vblanks" % n[0])
+        game.hold(0, 1)
+    elif name == "fight":
+        if not tap(game, BUTTONS["cross"], n[0], lambda: game.mode() not in (MODES["battle"], MODES["results"])):
+            raise Stop("the battle isn't over")
+    elif name == "field":
+        game.await_("field", game.field, n[0], n[1] if len(n) > 1 else 600)
+    elif name == "mode":
+        game.await_("the mode", game.mode, MODES[words[0]], n[0] if n else 600)
+    elif name == "party":
+        party = [c for c in game.read(game.at["g_gameState"] + BATTLE_PARTY, "3B") if c != 0xFF]
+        if sorted(party) != sorted(n):
+            raise Stop("the party is %s" % " ".join(str(c) for c in party))
+    elif name == "where":
+        where(game)
+    elif name == "frame":
+        game.frame(words[0])
+    else:
+        raise Stop("no such thing to do")
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    ap.add_argument("--disc", required=True)
+    ap.add_argument("--out", default="build/port/play")
+    ap.add_argument("--card")
+    ap.add_argument("--real-time", action="store_true")
+    ap.add_argument("--program", default="build/port/host/ff8")
+    ap.add_argument("--psxrel", default="build/port/psxrel.bin")
+    ap.add_argument("route", nargs="+")
+    args = ap.parse_args()
+    game = Game(args)
+    try:
+        for route in args.route:
+            with sys.stdin if route == "-" else open(route) as f:
+                for number, line in enumerate(iter(f.readline, ""), 1):
+                    line = line.split("#")[0].strip()
+                    if not line:
+                        continue
+                    print("%6d %s" % (game.vblank, line), flush=True)
+                    try:
+                        do(game, line)
+                    except Stop as e:
+                        print("play: %s:%d: %s: %s" % (route, number, line, e), flush=True)
+                        if route != "-" or game.program.poll() is not None:
+                            sys.exit(1)
+        print("play: reached the end at vblank %d" % game.vblank)
+    finally:
+        game.program.kill()
+        game.program.wait()
+
+
+if __name__ == "__main__":
+    main()

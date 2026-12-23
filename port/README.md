@@ -129,6 +129,12 @@ and PSY-Z's SDL: `git -C port/psyz submodule update --init external/SDL`. Everyt
   the same for encounters and world map entrances. It runs on `--pad-random SEED` (random buttons),
   `--no-wait` (no waiting for vblanks) and a fixture's `party1=`, `party2=` and `var256=`. Before calling a
   crash the port's, see whether the PS1 gets through the same place (`ram_compare.py`).
+- `python3 port/tools/play.py --disc DISC.cue port/scenarios/newgame.route` plays the real start of the game,
+  with no fixture: NEW GAME, the infirmary, the class, Squall's desk, Selphie, the first save, Quistis at the
+  front gate, the world map and a won battle. It takes five to ten minutes. Buttons at fixed vblanks can't do
+  this, because movies and loading take a few vblanks more or less each time. So a route says what to do ("exit
+  163", "talk 40"), and the tool asks the program where the game is (`--remote`, `port/runtime/host/remote.c`) and
+  presses the buttons. A route `-` is read from standard input, to play on from there by hand.
 - `python3 port/tools/ram_compare.py --disc DISC.cue port/scenarios/field.txt` compares the
   program's `psx_ram` with a PS1's main RAM at the same frame of a fixture (task C8), which shows
   where the port behaves differently from the game. It needs the emulator (`bash

@@ -206,6 +206,20 @@ int port_script_repeats(void);
 /* What to do at each vblank: the platform calls it after the frame is shown and before the pads are
  * read (Psyz_SetVSyncCb). */
 void port_script_vsync(void);
+/* The vblank it is, counted as the options count them. */
+unsigned int port_script_vblank(void);
+/* Hold these buttons on pad 1, and nothing on pad 2, until the next vblank. */
+void port_script_hold(unsigned int pressed);
+/* Write the frame shown to path. */
+void port_script_write_frame(const char *path);
+
+/* --- another program playing (host only, port/runtime/host/remote.c) ------------------------------- */
+
+/* --remote IN:OUT. Returns 0, or -1 for a value that isn't two open file descriptors. */
+int port_remote_open(const char *fds);
+int port_remote_active(void);
+/* What to do at each vblank, in place of port_script_vsync: that, and what the other program says. */
+void port_remote_vsync(void);
 
 /* --- captured frames (replay.c) ------------------------------------------------------------------- */
 
