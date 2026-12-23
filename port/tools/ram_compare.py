@@ -25,11 +25,8 @@ import os
 import re
 import subprocess
 import sys
-import time
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
-# How long the emulator may take to get through the title menu (under a minute), and how often to try.
-START_SECONDS = 240
 EMU_ATTEMPTS = 3
 EMU = os.path.join(ROOT, "emu", "squashfs-root", "usr", "bin", "pcsx-redux")
 
@@ -76,34 +73,22 @@ def signature_of(binary, func):
     return " ".join(line.split()[:2])
 
 
-def run_emulator(cmd, log_path, seconds, env, cwd):
-    """PCSX-Redux sometimes stops for good in the console's CD_init, before the game shows anything. A run
-    that hasn't started the scenario after START_SECONDS is ended and begun again."""
+def run_emulator(cmd, log_path, seconds, env, cwd, result):
+    """Now and then PCSX-Redux stops for good on a read from the CD, at the console's start or later. A
+    run that hasn't written its RAM after that many seconds is ended and begun again."""
     for attempt in range(EMU_ATTEMPTS):
-        with open(log_path, "wb") as log:
-            emu = subprocess.Popen(cmd, cwd=cwd, env=env, stdout=log, stderr=subprocess.STDOUT)
-            begin = time.monotonic()
-            started = False
-            running = True
-            while running:
-                time.sleep(0.5)
-                running = emu.poll() is None
-                spent = time.monotonic() - begin
-                started = started or b"SCENARIO started" in open(log_path, "rb").read()
-                if running and spent > (seconds if started else min(seconds, START_SECONDS)):
-                    emu.kill()
-                    emu.wait()
-                    break
-        if started:
+        run(cmd, log_path, seconds, env, cwd)
+        if os.path.exists(result):
             return
-        print("the emulator didn't start the scenario (attempt %d of %d)" % (attempt + 1, EMU_ATTEMPTS), flush=True)
+        print("the emulator didn't finish (attempt %d of %d)" % (attempt + 1, EMU_ATTEMPTS), flush=True)
 
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--disc", required=True)
     ap.add_argument("--frame", type=int, help="the frame to compare at (default: the mode's in MARKS)")
-    ap.add_argument("--seconds", type=int, default=600)
+    ap.add_argument("--seconds", type=int, default=240,
+                    help="how long the program, and each try of the emulator, may take (a run takes about one minute)")
     ap.add_argument("--out", default=os.path.join(ROOT, "build", "port", "ram"))
     ap.add_argument("--program", default=os.path.join(ROOT, "build", "port", "host", "ff8"))
     ap.add_argument("--all", action="store_true", help="list the expected differences too")
@@ -141,7 +126,8 @@ def main():
                EMU_RAM_AT="%d:%s" % (frame, path(".emu.bin")))
     run_emulator([EMU, "-no-ui", "-safe", "-testmode", "-noupdate", "-softgpu",
                   "-memcard1=" + os.path.join(out, "card.mcd"), "-iso", disc, "-run", "-interpreter", "-debugger",
-                  "-dofile", os.path.join(ROOT, "tools", "emu", "scenario.lua")], path(".emu.log"), args.seconds, env, out)
+                  "-dofile", os.path.join(ROOT, "tools", "emu", "scenario.lua")], path(".emu.log"),
+                 args.seconds, env, out, path(".emu.bin"))
     if not os.path.exists(path(".emu.bin")):
         sys.stdout.write(open(path(".emu.log"), errors="replace").read()[-2000:])
         sys.exit("the emulator didn't reach frame %d of %s" % (frame, name))

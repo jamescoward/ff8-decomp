@@ -22,4 +22,4 @@ D_800E3E70+0x14-0x1C # field_14 and field_18: VSync(-1) when the last streamed r
 # The footsteps' sound effect, which the sound driver plays from its own timer, 240 ticks a second. It
 # starts at another point of a frame in the port, so it is a few ticks apart.
 D_80072F70+0xAA0-0xCC0 # tracks 10 and 11 of the second array (SoundSeqTrack, 0x110 bytes), which play it: the position in the script, and the note, its ticks left and its levels, at that tick
-D_80075028+0x18-0x1A # the part of a sound effect's tick that the timer has added up so far
+D_80075028+0x0-0x2C # the voices playing a sound effect, and the sound effects' tick counter
