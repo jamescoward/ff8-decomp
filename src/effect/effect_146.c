@@ -19,6 +19,7 @@
 #define D_801DCD2C_COUNT 60
 #define D_801DD0EC_BUFFERS 2
 #define D_801DD86C_COUNT 120
+#define FUNC_801A3F80_COUNT 20
 #define D_801DDDBC_ROWS 8
 #define D_801DDDBC_COLUMNS 9
 #define D_801DDEEC_COUNT 522
@@ -142,6 +143,15 @@ typedef struct {
     /** 0x08 */ SVECTOR unk8[D_801DD86C_COUNT];
 } D_801C6004_Struct;
 
+/**
+ * func_801A4314 fills D_801DD0EC with two buffers of vertices. func_801A3F80 uses the same
+ * memory as D_801DD86C_COUNT of these pairs instead.
+ **/
+typedef struct {
+    /** 0x00 */ SVECTOR unk0;
+    /** 0x08 */ SVECTOR unk8;
+} func_801A3F80_entry;
+
 // The lists in D_801DDDBC end with the value 1 instead of NULL.
 #define D_801DDEEC_UNK0_1 ((D_801DDEEC_Struct *)1)
 
@@ -203,6 +213,7 @@ static void func_801A3370(SVECTOR *arg0);
 static s32 func_801A382C(func_801A4EA4_arg0 *arg0);
 static s32 func_801A3944(func_801A4EA4_arg0 *arg0);
 static s32 func_801A3BF0(func_801A4EA4_arg0 *arg0);
+static s32 func_801A3F80(func_801A4EA4_arg0 *arg0);
 static void func_801A4258(SVECTOR *arg0, SVECTOR *arg1);
 static s32 func_801A4314(func_801A4EA4_arg0 *arg0);
 s32 func_801A4548(func_801A4EA4_arg0 *arg0);
@@ -875,7 +886,62 @@ static s32 func_801A3BF0(func_801A4EA4_arg0 *arg0) {
     return (arg0->unkC > 69) * 2;
 }
 
-INCLUDE_ASM("asm/ovl/effect_146/nonmatchings/effect_146", func_801A3F80);
+static s32 func_801A3F80(func_801A4EA4_arg0 *arg0) {
+    SVECTOR unused; // the original's stack frame has room for it
+    BattleSpritePrim *prim;
+    func_801A3F80_entry *entries;
+    SVECTOR *sprites;
+    s32 i;
+    s32 angle;
+    s32 radius;
+    s16 scale;
+
+    prim = func_800B3698(sizeof(*prim));
+    prim->anim = &D_801C5E58;
+    prim->flags = 0;
+    entries = (func_801A3F80_entry *)D_801DD0EC;
+    sprites = D_801DD86C;
+    entries += arg0->unkE;
+    sprites += arg0->unkE;
+    for (i = 0; i < FUNC_801A3F80_COUNT; i++) {
+        if (sprites[i].pad >= 0) {
+            prim->frame = sprites[i].pad;
+            scale = sprites[i].vx;
+            func_800C96E4(&entries[i].unk0, scale, -(scale >> 3));
+            D_801DCD1C = func_800C9E10(prim, D_800FA5E8->ot, 2, D_801DCD1C);
+            if (!(D_800EEC5C & (BATTLE_STATE_UNK001 | BATTLE_STATE_UNK200))) {
+                sprites[i].pad++;
+                if (sprites[i].pad < 16) {
+                    entries[i].unk0.vx += entries[i].unk8.vx;
+                    entries[i].unk0.vz += entries[i].unk8.vz;
+                    entries[i].unk8.vx -= entries[i].unk8.vx >> 4;
+                    entries[i].unk8.vz -= entries[i].unk8.vz >> 4;
+                } else {
+                    sprites[i].pad = -1;
+                }
+            }
+        }
+    }
+    func_800B36B8(sizeof(*prim));
+    if (D_800EEC5C & (BATTLE_STATE_UNK001 | BATTLE_STATE_UNK200)) {
+        return 0;
+    }
+    if (arg0->unkC == 0) {
+        for (i = 0; i < FUNC_801A3F80_COUNT; i++) {
+            sprites[i].pad = 0;
+            sprites[i].vx = rand() % 6144 + 2304;
+            entries[i].unk0.vx = arg0->unk10.vx;
+            entries[i].unk0.vy = 0;
+            entries[i].unk0.vz = arg0->unk10.vz;
+            angle = rand() % ONE;
+            radius = rand() % 160 + 90;
+            entries[i].unk8.vx = rcos(angle) * radius >> 12;
+            entries[i].unk8.vz = rsin(angle) * radius >> 12;
+        }
+    }
+    arg0->unkC++;
+    return (arg0->unkC > 16) * 2;
+}
 
 static void func_801A4258(SVECTOR *arg0, SVECTOR *arg1) {
     s32 i;
