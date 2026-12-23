@@ -169,6 +169,7 @@ host_SDK_LIBS := $(host_PSYZ)/libpsyz.a $(host_PSYZ)/sdl/libSDL3.a
 # PSY-Z and SDL3 for 32-bit Linux. CMake tracks PSY-Z's own sources, so its build always runs and
 # is quick when nothing changed; the stamp only moves when a library did.
 $(host_PSYZ)/stamp: FORCE
+	@mkdir -p $(dir $@)
 	@test -f $(PSYZ_SRC)/psyz/CMakeLists.txt || { echo "port/psyz is empty: git submodule update --init --checkout port/psyz, then git -C port/psyz submodule update --init external/SDL" >&2; exit 1; }
 	@test -f $(host_PSYZ)/CMakeCache.txt || cmake -S $(PSYZ_SRC)/psyz -B $(host_PSYZ) --log-level=WARNING \
 		-DCMAKE_C_FLAGS='-m32 $(host_ARCH_LIB)' -DCMAKE_CXX_FLAGS='-m32 $(host_ARCH_LIB)' $(PSYZ_CMAKE) > $(host_PSYZ).log 2>&1 || { cat $(host_PSYZ).log; exit 1; }
@@ -230,6 +231,7 @@ $(host_PROGRAM): $(host_NSOBJS) $(PORT_OUT)/host/gen/tramp.o $(host_RT_OBJS) $(P
 	@echo "$@: the host program (run it with --disc, port/README.md)"
 
 $(3ds_PSYZ)/stamp: FORCE
+	@mkdir -p $(dir $@)
 	@test -f $(PSYZ_SRC)/psyz/CMakeLists.txt || { echo "port/psyz is empty: git submodule update --init --checkout port/psyz" >&2; exit 1; }
 	@test -f $(3ds_PSYZ)/CMakeCache.txt || DEVKITPRO=$(DEVKITPRO) cmake -S $(PSYZ_SRC)/psyz -B $(3ds_PSYZ) --log-level=WARNING \
 		-DCMAKE_TOOLCHAIN_FILE=$(abspath $(PSYZ_SRC))/psyz/src/3ds/3ds.cmake $(PSYZ_CMAKE) > $(3ds_PSYZ).log 2>&1 || { cat $(3ds_PSYZ).log; exit 1; }
@@ -268,5 +270,3 @@ $(3ds_PROGRAM): $(PORT_OUT)/3ds/ff8.elf $(PORT_OUT)/3ds/ff8.smdh port/tools/chec
 	@echo "$@: the 3DS program (copy it to the SD card with the disc and psxrel.bin, port/README.md)"
 
 port: port-host port-3ds
-
-.SECONDARY:
