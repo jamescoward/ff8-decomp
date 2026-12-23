@@ -3,6 +3,7 @@
 
 #include "common.h"
 #include "effect/lib/emit.h"
+#include "psxsdk/libgpu.h"
 
 extern s32 D_801D8444;
 
@@ -42,21 +43,19 @@ typedef struct {
     /** 0x0C */ s32 unkC;
     /** 0x10 */ s32 unk10;
     /** 0x14 */ u32 unk14;
-    /** 0x18 */ s16 unk18;
-    /** 0x1A */ s16 unk1A;
-    /** 0x1C */ s16 unk1C;
-    /** 0x1E */ s16 unk1E;
-    /** 0x20 */ s16 unk20;
-    /** 0x22 */ s16 unk22;
-    /** 0x24 */ s16 unk24;
-    /** 0x26 */ s16 unk26;
-    /** 0x28 */ s16 unk28;
-    /** 0x2A */ s16 unk2A;
+    /** 0x18 */ u16 unk18;
+    /** 0x1A */ u16 unk1A;
+    /** 0x1C */ RECT unk1C;
+    /** 0x24 */ RECT unk24;
     /** 0x2C */ union {
         s32 *word;
         func_801A29E8_entry *entry;
         func_801A3BB0_entry *entry14;
+        EffectEmitTexTri *texTri;
+        EffectEmitTexQuad *texQuad;
         func_801A3ED4_entry *entry18;
+        EffectEmitGouraudTexTri *gouraudTexTri;
+        EffectEmitGouraudTexQuad *gouraudTexQuad;
     } unk2C; // a count, then that many entries
     /** 0x30 */ s32 unk30;
     /** 0x34 */ u8 pad34[0x38 - 0x34];
