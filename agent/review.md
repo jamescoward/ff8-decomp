@@ -83,6 +83,9 @@ The driver does this step itself: when the reviewer rejects a change that alread
 an Opus fixer applies the findings (moving prototypes to their owners' headers, replacing
 casts with a union, naming constants), rebuilds, and the result is reviewed again. Its row
 in the run's log (`agent/runs/<branch>.md`) says so, and the orchestrator reads that diff in full.
+The fixer may only edit the function's own overlay. When a finding needs a shared header or
+another overlay, the driver stops and records the function as stuck instead (its note starts
+"matches, but review needs a change outside its overlay:"), for the orchestrator or a person.
 
 ## NON_MATCHING candidates
 
