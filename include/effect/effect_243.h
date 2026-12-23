@@ -5,6 +5,7 @@
 #include "psxsdk/libgte.h"
 #include "psxsdk/libgpu.h"
 #include "effect.h"
+#include "battle/bc_object9.h"
 
 typedef struct {
     /** 0x00 */ s32 unk0;
@@ -103,6 +104,11 @@ typedef struct {
     /** 0x14 */ s32 unk14;
     /** 0x18 */ s32 unk18;
 } D_801CC9F8_Struct;
+
+typedef struct {
+    /** 0x00 */ func_800B2A84_Node node;
+    /** 0x0C */ u8 padC[0x4];
+} D_801CC9D8_Struct;
 
 typedef union {
     /** 0x00 */ s32 words[2];
@@ -482,6 +488,10 @@ extern void (*D_801AE2F0[D_801AE2F0_COUNT])(void);
 extern void (*D_801AE43C[D_801AE43C_COUNT])(void);
 extern void (*D_801AE468[D_801AE468_COUNT])(void);
 extern void (*D_801AE47C[D_801AE47C_COUNT])(void);
+extern D_801CC9F8_Struct D_801AEBA0;
+extern D_801CC9F8_Struct D_801AF988;
+extern D_801CC9D8_Struct D_801CC9D8;
+extern func_800B2A84_List D_801CC9E8;
 extern D_801CC9F8_Struct *D_801CC9F8[];
 extern D_801CCF5C_Struct *D_801CCF5C;
 extern D_801CCF60_Struct *D_801CCF60;
@@ -508,6 +518,7 @@ extern u8 D_801CDE46;
 extern RECT D_801CDE48[D_801CDE48_COUNT];
 extern s32 D_801CDEC8[];
 
+func_800B2A84_List *func_801A0000(EffectAnimSet *arg0);
 void func_801A10EC(s32 arg0);
 void func_801A1188(s32 arg0);
 void func_801A3410(void);

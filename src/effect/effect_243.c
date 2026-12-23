@@ -9,9 +9,9 @@
 #include "psxsdk/libgte.h"
 #include "psxsdk/inline_c.h"
 #include "battle.h"
+#include "btl_transition.h"
 #include "battle/bc_object1.h"
 #include "battle/bc_object9.h"
-#include "battle/bc_object10.h"
 #include "battle/bc_object11.h"
 #include "battle/bc_object12.h"
 #include "battle/bc_object13.h"
@@ -132,6 +132,7 @@ static void func_801A0184(void);
 static void func_801A0214(void);
 void func_801A0234(void);
 static u8 *func_801A0B44(s32 arg0);
+s32 func_801A0BAC(func_800B2A84_Node *arg0);
 static void func_801A0E70(void);
 static void func_801A0F3C(void);
 static void func_801A1938(u16 *arg0, s32 arg1, s32 arg2);
@@ -182,9 +183,24 @@ void func_801AD464(void);
 static void func_801AD8C4(void);
 static void func_801AD8A4(void);
 static void func_801ADBF4(void);
+static void func_801AD690(void);
 static void func_801AE174(void);
 
-INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A0000);
+func_800B2A84_List *func_801A0000(EffectAnimSet *arg0) {
+    D_801CC9F8_Struct *data; // the match needs one local for both addresses
+
+    func_80026CF0();
+    data = &D_801AEBA0;
+    D_801CC9F8[0] = data;
+    data = &D_801AF988;
+    D_801CC9F8[1] = data;
+    func_801A008C(arg0);
+    func_801AE174();
+    func_801AD690();
+    func_800B2A00(&D_801CC9E8, &D_801CC9D8, sizeof(D_801CC9D8), 1);
+    func_800B2A84(&D_801CC9E8, func_801A0BAC);
+    return &D_801CC9E8;
+}
 
 static void func_801A008C(EffectAnimSet *arg0) {
     func_801A0184();
@@ -4423,7 +4439,7 @@ void func_801AD464(void) {
     D_801CCF78->unk0[0] = D_801CCF64->unk94;
 }
 
-void func_801AD690(void) {
+static void func_801AD690(void) {
     D_801CCF74->unk0 = 1;
     func_801AD464();
 }
