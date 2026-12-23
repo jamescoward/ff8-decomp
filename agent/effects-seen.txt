@@ -1,57 +1,67 @@
 # Effects that battles of the port went on without, for tools/agent/effects_order.py: EFFECT BATTLES, then
 # "first" for one that goes to the top of the list, in the order of the lines here, and # and a note for the
-# list. From 709 of the 1005 battles, played for 600 frames each on 2026-12-23. An effect counts once for each
-# battle. A battle that an older build stopped at its first missing effect counts for that one only.
-3 35
-281 21 # split, and not handwritten: the functions the split marks that way only move GTE registers or blend vertices.
-121 18 # only the vertex blend is left, which another session is matching in every effect. Leave it.
-105 16
-122 15
-145 15 # `func_801A0ED0`, `func_801A174C`, `func_801A1FCC` and `func_801A296C` need a worker. `func_801A119C` is hand-written throughout and no approved macro fits, so it goes straight to guarded NON_MATCHING C with `equiv.py` agreeing. `func_801A0138` can be tried as a real match with the macro for loading IR0 from #341.
-108 13
-107 8
-123 8
-12 7 # split, and not handwritten: the functions the split marks that way only move GTE registers.
-22 7
-31 6
-103 6 # split, and not handwritten: the functions the split marks that way only move GTE registers.
-284 6
+# list. From all 1005 battles, played for 600 frames each on 2026-12-23. An effect counts once for each
+# battle, if any build of that day went on or stopped without it.
+3 42
+281 31 # split, and not handwritten: the functions the split marks that way only move GTE registers or blend vertices.
+145 25 # `func_801A0ED0`, `func_801A174C`, `func_801A1FCC` and `func_801A296C` need a worker. `func_801A119C` is hand-written throughout and no approved macro fits, so it goes straight to guarded NON_MATCHING C with `equiv.py` agreeing. `func_801A0138` can be tried as a real match with the macro for loading IR0 from #341.
+108 22
+122 22
+105 20
+121 20 # only the vertex blend is left, which another session is matching in every effect. Leave it.
+12 14 # split, and not handwritten: the functions the split marks that way only move GTE registers.
+22 14
+123 13
+31 11
+107 10
+103 9 # split, and not handwritten: the functions the split marks that way only move GTE registers.
+284 8
+131 7
+10 5
 46 5
-131 5
+148 5
+151 5
 226 5
-10 3
-33 3
+26 4
+33 4
+55 4
+111 4
+169 4
+232 4
+239 4
+104 3
+130 3
+132 3
+136 3
 146 3
-148 3
-151 3
+168 3
 179 3
-239 3
-26 2
 32 2
+38 2
+45 2
 54 2
-55 2
-111 2
 118 2
+120 2
 133 2
-136 2
-169 2
+175 2
 223 2
+256 2
 302 2
+14 1
 19 1
 21 1
-38 1
-45 1
+47 1
 101 1
-104 1
+102 1
 106 1
 109 1
 113 1
+126 1
 129 1
-130 1
-132 1
 156 1
 167 1
-168 1
+173 1
+176 1
 177 1
 236 1
 241 1
@@ -68,7 +78,7 @@
 116 0 first # Quezacotl's summon. A new game gets Quezacotl in the classroom, and a run from NEW GAME stopped here first: `func_80190000`.
 185 0 first # Shiva's summon. A new game gets Shiva together with Quezacotl.
 201 0 first # Ifrit's summon. Ifrit is the first GF won in a battle, in the Fire Cavern.
-144 3 first # Blizzard. Fire, Thunder and Cure have all their C.
+144 4 first # Blizzard. Fire, Thunder and Cure have all their C.
 15 0 first # drawing magic to stock it: `src/battle/bc_object3.c` gives command 6 this number. Drawing to cast uses the spell's own effect.
 141 0 first # Renzokuken. The target's file gives the effect, by how badly hurt Squall is and a random number: 160, 141, 259, 332 or 333 for nearly every monster. `func_801A2BB0`, `func_801A2F44`, `func_801A3558`, `func_801A3610`, `func_801A36DC`, `func_801A3ED0` and `func_801A4148` are the same in all 16 Renzokuken effects, the single monsters' ones too, so match these first.
 160 0 first # Renzokuken, see 141.
