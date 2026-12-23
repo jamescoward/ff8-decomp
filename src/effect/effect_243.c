@@ -3049,7 +3049,26 @@ void func_801ABF28(void) {
     D_801CCF7C += 2;
 }
 
-INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801ABFAC);
+void func_801ABFAC(void) {
+    D_801CD108_Struct *matrix = func_801A1324();
+    s32 *last;
+    s16 *cell;
+
+    SetRotMatrix(&D_801CD108[0].mtx);
+    SetTransMatrix(&D_801CD108[0].mtx);
+    RotTrans(&D_801CCF78->unk94, (VECTOR *)matrix->mtx.t, &D_801CCF5C->unkF0.fields.unk0.word);
+    matrix->words[0] = D_801CD108[0].words[0];
+    matrix->words[1] = D_801CD108[0].words[1];
+    matrix->words[2] = D_801CD108[0].words[2];
+    matrix->words[3] = D_801CD108[0].words[3];
+    // The match needs these two stores made through pointers; assigning the fields directly lets gcc
+    // load D_801CCF64 and D_801CCF7C before the stores.
+    last = &matrix->words[4];
+    *last = D_801CD108[0].words[4];
+    cell = &matrix->parts.unk12;
+    *cell = D_801CCF64->unk2;
+    D_801CCF7C += 2;
+}
 
 void func_801AC080(void) {
     D_801CD108_Struct *matrix = func_801A1324();
