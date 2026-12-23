@@ -803,4 +803,5 @@ does the same.
 Answered for `func_800B4AA0`: its C is a guarded NON_MATCHING block that passes -1. `equiv.py` has an
 option for this, `undefined-arg=REG`, the counterpart of `undefined-return=REG`: it leaves out a call
 argument only where the original passes that register's starting value, and only in that one call. The
-owner approved `undefined-arg=s5` for this function on 2026-12-23.
+owner approved `undefined-arg=s5` for this function on 2026-12-23. The port's `step-over=` for it in
+`port/scenarios/world.txt`, where there is one, can go.
