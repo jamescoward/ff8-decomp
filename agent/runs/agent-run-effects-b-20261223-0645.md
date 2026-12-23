@@ -44,7 +44,7 @@
 
 - Effects lane, group B (79 overlays), run next to other effects runs on their own overlays. The coordinating session moved effect_123, 024, 125, 033, 081 and 082 to the front at 07:45 UTC.
 - Matches per model: opus 35 of 37 functions. func_801AA320 (effect_024) was blocked for the worker and matched afterwards, once its table was in the right file (see below). No flash or Fable worker was used, so nothing fell back.
-- Match rate by size band: under 0x100, 20 of 20; 0x100-0x300, 11 of 12 (the blocked one); larger, 4 of 5.
+- Match rate by size band: under 0x100, 22 of 22; 0x100-0x300, 10 of 11 (the blocked one); larger, 3 of 4.
 - Stuck: func_801A0474 (effect_123). The bytes match, but review rejected how it reaches its data and the time ran out before a second round.
 - Hint rounds: one, on effectBuildMeshPacket, whose C already matched when the usage limit stopped its review.
 - Review rejections: four. Three were fixed by Opus in the same round (func_801A0B1C, func_801A1E74, func_801A0330); the fourth is func_801A0474. The common reason was how data was typed.
