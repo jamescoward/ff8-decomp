@@ -1096,7 +1096,14 @@ void func_801A69F4(void) {
     D_801CCF7C += 2;
 }
 
-INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A6A48);
+void func_801A6A48(void) {
+    D_801CCF5C_Struct_Unk44 *unk44 = D_801CCF5C->unk44;
+    // The match needs the cast; without it gcc loads the value sign-extended.
+    D_801CCF78_Struct *target = func_801A11DC((u16)D_801CCF7C[1]);
+
+    unk44->unk1C = func_801A2194(unk44->unk14, unk44->unk1C, target->unk94 << 8, target->unk98 << 8) << 4;
+    D_801CCF7C += 2;
+}
 
 void func_801A6AC0(void) {
     s32 value;
