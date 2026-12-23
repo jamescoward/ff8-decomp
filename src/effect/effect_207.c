@@ -11,7 +11,7 @@
 #include "effect/effect_207.h"
 #include "effect/effect_207_6684.h"
 
-EffectTri *func_801A0020(func_801A2890_arg0 *arg0, u32 *arg1, s32 arg2, EffectTri *arg3);
+static EffectTri *func_801A0020(func_801A2890_arg0 *arg0, u32 *arg1, s32 arg2, EffectTri *arg3);
 EffectTri *func_801A03A4(func_801A2890_arg0 *arg0, u32 *arg1, s32 arg2, EffectTri *arg3);
 EffectTri *func_801A0780(func_801A2890_arg0 *arg0, u32 *arg1, s32 arg2, EffectTri *arg3);
 EffectTri *func_801A0D44(func_801A2890_arg0 *arg0, u32 *arg1, s32 arg2, EffectTri *arg3);
@@ -32,7 +32,98 @@ static func_800B2A84_List *func_801A0000(EffectAnimSet *arg0) {
     return func_801A86B0(arg0);
 }
 
-INCLUDE_ASM("asm/ovl/effect_207/nonmatchings/effect_207", func_801A0020);
+static EffectTri *func_801A0020(func_801A2890_arg0 *arg0, u32 *arg1, s32 arg2, EffectTri *arg3) {
+    EffectEmitTri *entry;
+    EffectTri *tri;
+    EffectTri *prim;
+    DR_TPAGE *tpage;
+    u32 *ot;
+    s32 *cursor;
+    s32 *next;
+    u32 *verts;
+    s32 count;
+    s32 reject;
+    s32 i;
+
+    cursor = arg0->unk34;
+    verts = arg0->unk4;
+    count = cursor[0];
+    next = cursor + 1;
+    arg0->unk34 = next;
+    entry = (EffectEmitTri *)next;
+    for (i = 0, tri = arg3; i < count; i++, entry++) {
+        // The do/while (0) makes gcc count these uses of verts as one loop deeper, so
+        // verts is given its register before entry and i, as in the original.
+        do {
+            gte_ldv3(&verts[entry->idx0], &verts[entry->idx1], &verts[entry->idx2]);
+        } while (0);
+        gte_rtpt();
+        setlen(tri, 4);
+        tri->rgb = entry->colour;
+        if (arg0->unk1C & EFFECT_EMIT_SEMITRANS) {
+            tri->rgb |= EFFECT_PRIM_CODE(2);
+        }
+        if (arg0->unk1C & EFFECT_EMIT_OPAQUE) {
+            tri->rgb &= ~EFFECT_PRIM_CODE(2);
+        }
+        gte_stflg(&arg0->unk44);
+        if (!(arg0->unk44 & (EFFECT_GTE_UNK20000 | EFFECT_GTE_UNK40000))) {
+            gte_nclip();
+            reject = 0;
+            gte_stopz(&arg0->unk38);
+            if (arg0->unk38 >= 0 || (arg0->unk1C & EFFECT_EMIT_TWO_SIDED)) {
+                gte_stsxy3(&tri->x0, &tri->x1, &tri->x2);
+                gte_avsz3();
+                if (tri->x0 >= EFFECT_EMIT_CLIP_X) {
+                    reject = EFFECT_CLIP_X0;
+                }
+                if (tri->x1 >= EFFECT_EMIT_CLIP_X) {
+                    reject |= EFFECT_CLIP_X1;
+                }
+                if (tri->x2 >= EFFECT_EMIT_CLIP_X) {
+                    reject |= EFFECT_CLIP_X2;
+                }
+                if (tri->y0 >= EFFECT_EMIT_CLIP_Y) {
+                    reject |= EFFECT_CLIP_Y0;
+                }
+                if (tri->y1 >= EFFECT_EMIT_CLIP_Y) {
+                    reject |= EFFECT_CLIP_Y1;
+                }
+                if (tri->y2 >= EFFECT_EMIT_CLIP_Y) {
+                    reject |= EFFECT_CLIP_Y2;
+                }
+                if ((reject & EFFECT_CLIP_TRI_X) != EFFECT_CLIP_TRI_X &&
+                    (reject & EFFECT_CLIP_TRI_Y) != EFFECT_CLIP_TRI_Y) {
+                    gte_stotz(&arg0->unk40);
+                    if (arg0->unk1C & EFFECT_EMIT_DEPTH_CUE) {
+                        gte_ldrgb(&tri->rgb);
+                        gte_lddp(arg0->unkC);
+                        gte_dpcs();
+                        gte_strgb(&tri->rgb);
+                    }
+                    arg0->unk40 += arg0->unk18;
+                    if (arg0->unk40 < 0) {
+                        arg0->unk40 = 0;
+                    }
+                    ot = &arg1[arg0->unk40 >> arg2];
+                    prim = tri;
+                    tri++;
+                    tpage = (DR_TPAGE *)tri;
+                    tri = (EffectTri *)(tpage + 1);
+                    setDrawTPage(tpage, 0, 1, getTPage(0, 1, 0, 0));
+                    addPrim(ot, tpage);
+                    addPrim(ot, prim);
+                    tpage = (DR_TPAGE *)tri;
+                    tri = (EffectTri *)(tpage + 1);
+                    setDrawTPage(tpage, 0, 1, getTPage(0, 2, 0, 0));
+                    addPrim(ot, tpage);
+                }
+            }
+        }
+    }
+    arg0->unk34 = (s32 *)entry;
+    return tri;
+}
 
 INCLUDE_ASM("asm/ovl/effect_207/nonmatchings/effect_207", func_801A03A4);
 
