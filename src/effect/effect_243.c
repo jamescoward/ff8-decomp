@@ -127,6 +127,13 @@ typedef union {
     s32 word;
 } func_801AD8C4_result;
 
+// The match needs one local for the saved D_801CCF7C, the script's byte offset and the fill value; with separate
+// ones, the registers differ.
+typedef union {
+    s16 *ptr;
+    s32 word;
+} func_801AD6BC_value;
+
 void func_800B8FE4(s32 arg0); // bc_object10.h declares battle's own func_801A0000, which clashes with this file's
 void func_800B9048(s32 a0); // bc_object10.h clashes here in the same way
 
@@ -4621,7 +4628,42 @@ static void func_801AD690(void) {
     func_801AD464();
 }
 
-INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801AD6BC);
+void func_801AD6BC(void) {
+    func_801AD6BC_value value;
+    D_801CCF78_Struct *entry;
+    s32 *word;
+    s32 i;
+
+    if (D_801CCF64->unkD0 < D_801CCF64->unkD1) {
+        value.ptr = D_801CCF7C;
+        entry = D_801CCF78;
+        D_801CCF64->unkD0++;
+        func_801AD464();
+        D_801CCF7C = value.ptr;
+        D_801CCF78 = entry;
+        // The match needs the pointer stepped here; indexing it moves the load.
+        value.word = *++value.ptr;
+        // The offset is in bytes.
+        D_801CCF7C = (s16 *)((u8 *)D_801CCF7C + value.word);
+        D_801CCF60->unk44 = 0;
+        D_801CCF60->unk3E = 0;
+    } else {
+        // The byte list is filled a word at a time. Indexing word here makes the compiler fill it backwards.
+        word = (s32 *)D_801CCF88;
+        value.word = -1;
+        for (i = 0; i < D_801CCF88_COUNT / 4; i++) {
+            *word++ = value.word;
+        }
+        // unk8 is cleared through word because a direct store doesn't match.
+        word = &D_801CCF74->unk8.word;
+        *word = 0;
+        D_801CCF7C = NULL;
+        D_801CCF78->unk0[0] = D_801CCF78->unk0[1] = D_801CCF78->unk0[2] = 0;
+        D_801CCF60->unk3E = -1;
+        D_801CCF6C->unk18 = 0;
+        D_801CCF6C->unk1A = 4;
+    }
+}
 
 void func_801AD7CC(void) {
     s32 count = D_801CCF6C->unk1A;
