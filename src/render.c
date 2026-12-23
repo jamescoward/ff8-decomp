@@ -162,7 +162,7 @@ void setRenderFlag(u8 val) {
  * @brief Get the current value of the global flag D_80085138.
  * @return The flag value as an unsigned byte.
  */
-u8 getRenderFlag(void) {
+s32 getRenderFlag(void) {
     return D_80085138;
 }
 

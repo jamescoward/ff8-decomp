@@ -22,7 +22,6 @@
 #define SCRATCH_PTR ((void *)SCRATCH_ADDR)
 
 static void MoveBytes(u8 *src, u8 *dst, s32 n);
-u16 GetAutoRepeatedButtons(s32, s32);
 static u8 *getDisplayListPacketPtr(void);
 
 extern u8 g_cardFilename[];
@@ -42,7 +41,7 @@ extern u8 g_cardFileActive;
  * @param slot Save slot index.
  * @param type Card/save type.
  */
-void encodeCardFilename(u8 *str, s16 slot, s8 type) {
+void encodeCardFilename(u8 *str, s32 slot, s32 type) {
     s8 *out = g_cardFilename;
     s32 count = 0;
     s32 ch;
