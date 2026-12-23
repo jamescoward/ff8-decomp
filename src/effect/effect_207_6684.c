@@ -62,6 +62,7 @@ extern D_801B1BD4_data *D_801D3628;
 
 static s32 func_801A6684(func_801A6684_arg0 *arg0);
 static s32 func_801A768C(RECT *arg0, SVECTOR *arg1, s32 *arg2);
+static s32 func_801A7738(RECT *arg0, BattleEffectSlot *arg1, s32 *arg2);
 static void func_801A7890(s32 arg0, s32 arg1, SVECTOR *arg2);
 void func_801A7E60(func_801A839C_scratch *arg0);
 void func_801A8008(func_801A839C_scratch *arg0);
@@ -124,7 +125,35 @@ static s32 func_801A768C(RECT *arg0, SVECTOR *arg1, s32 *arg2) {
     return 1;
 }
 
-INCLUDE_ASM("asm/ovl/effect_207/nonmatchings/effect_207_6684", func_801A7738);
+static s32 func_801A7738(RECT *arg0, BattleEffectSlot *arg1, s32 *arg2) {
+    SVECTOR screen;
+    SVECTOR points[2];
+    s16 halfWidth;
+    s32 visible;
+    s32 i;
+
+    visible = 0;
+    halfWidth = arg1->unk026 + 0x100;
+    points[0].vx = points[1].vx = arg1->pos.vx;
+    points[0].vz = points[1].vz = arg1->pos.vz;
+    points[0].vy = arg1->pos.vy;
+    points[1].vy = arg1->unk036 - 0x200;
+    // Point 1 goes first: its depth scales halfWidth for both points.
+    for (i = 1; i != -1; i--) {
+        gte_ldv0(&points[i]);
+        gte_rtps();
+        gte_stsxy(&screen);
+        gte_stszotz(&screen.vz);
+        if (i == 1) {
+            halfWidth = halfWidth * 54 / screen.vz;
+        }
+        screen.vx -= halfWidth;
+        visible |= func_801A768C(arg0, &screen, arg2);
+        screen.vx += halfWidth << 1;
+        visible |= func_801A768C(arg0, &screen, arg2);
+    }
+    return visible;
+}
 
 static void func_801A7890(s32 arg0, s32 arg1, SVECTOR *arg2) {
     s32 cosArg0;
