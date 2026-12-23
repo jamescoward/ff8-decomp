@@ -8,5 +8,15 @@
   ],
   "status": "matched",
   "updated": "2026-12-23"
+ },
+ "asm/ovl/effect_178/nonmatchings/effect_178/func_801A0FBC": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Per-frame task installed by func_801A0000. It points D_801C2308 at one of the two 0x10000-byte halves of D_801A2308 depending on whether its frame counter is odd, runs one frame of every task in the list D_801A22F8, increments the counter, and returns 2 once no tasks in that list are left (0 otherwise)."
+  ],
+  "status": "matched",
+  "updated": "2026-12-23"
  }
 }
