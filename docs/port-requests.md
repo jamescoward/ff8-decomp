@@ -740,9 +740,12 @@ In these the caller reads the value, and on the PS1 it is always the same:
 | `func_800A7080` (`src/battle/bc_object4.c`) | an argument above 255 | 0 |
 | `func_800A774C` (`src/battle/bc_object4.c`) | an argument of 0 | 1, from its one caller |
 | `func_800BD998` (`src/world/we_object10.c`) | any other map id | 0x31 |
+| `func_800A3C9C` (`src/world/we_object3.c`) | the Ragnarok landing or taking off | 0x2BE8, from `$s1` |
 
 In the rest, the path is one no caller has been seen to take (a `switch` with no `default`), or
 nothing reads the value.
+
+The last one does return, but a local it never set on that path.
 
 Until then: `port/config/patches.txt` adds the values the C can't return.
 
@@ -805,8 +808,7 @@ does the same.
 Answered for `func_800B4AA0`: its C is a guarded NON_MATCHING block that passes -1. `equiv.py` has an
 option for this, `undefined-arg=REG`, the counterpart of `undefined-return=REG`: it leaves out a call
 argument only where the original passes that register's starting value, and only in that one call. The
-owner approved `undefined-arg=s5` for this function on 2026-12-23. The port's `step-over=` for it in
-`port/scenarios/world.txt`, where there is one, can go.
+owner approved `undefined-arg=s5` for this function on 2026-12-23.
 
 ## What the port should do with the unset values (R14, R15, R16, R30)
 

@@ -156,14 +156,26 @@ void *__wrap_PutDispEnv(short *env) {
     return __real_PutDispEnv(env);
 }
 
+static unsigned int missed;
+
+unsigned int ctr_vblanks_missed(void) {
+    return missed;
+}
+
 int __real_Psyz_VideoVSync(int mode);
 int __wrap_Psyz_VideoVSync(int mode);
 int __wrap_Psyz_VideoVSync(int mode) {
     Span s = begin(SHOW, mode >= 0 && mode != 1);
     int result;
+    static u32 last;
     in_vsync += s.on; /* the interrupt thread asks for the time with VSync(-1) */
     result = __real_Psyz_VideoVSync(mode);
     in_vsync -= s.on;
+    if (s.on) {
+        u32 now = C3D_FrameCounter(0), waited = mode > 0 ? (u32)mode : 1;
+        missed = now - last > waited ? now - last - waited : 0;
+        last = now;
+    }
     end(&s);
     return result;
 }
