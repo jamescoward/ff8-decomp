@@ -1672,6 +1672,16 @@
   "status": "matched",
   "updated": "2026-12-22"
  },
+ "asm/ovl/effect_243/nonmatchings/effect_243/func_801A9418": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "It gets another entry from func_801A11DC using the first script argument, and takes the differences between that entry's three words at 0x5C, 0x60 and 0x64 and the current entry's. It divides each difference by the second script argument, stores the results in the current entry's words at 0x74, 0x78 and 0x7C, and moves the script pointer forward by three halfwords."
+  ],
+  "status": "matched",
+  "updated": "2026-12-23"
+ },
  "asm/ovl/effect_243/nonmatchings/effect_243/func_801A9638": {
   "attempts": 1,
   "best_diff": 0,
