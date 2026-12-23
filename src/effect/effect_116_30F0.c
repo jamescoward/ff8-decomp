@@ -5,6 +5,7 @@
 #include "common.h"
 #include "effect.h"
 #include "psxsdk/inline_c.h"
+#include "psxsdk/libc.h"
 #include "battle/bc_object11.h"
 #include "effect/gte_func_801A459C.h"
 #include "effect/lib/fill.h"
@@ -96,14 +97,32 @@ typedef struct {
     /** 0x20 */ func_80198C34_Unk20 unk20[FUNC_80198C34_UNK20_COUNT];
 } func_80198C34_arg0; /* 0x80 */
 
+typedef struct {
+    /** 0x00 */ func_800B2A84_Node node;
+    /** 0x0C */ s16 unkC;
+    /** 0x0E */ u8 padE[0xF - 0xE];
+    /** 0x0F */ u8 unkF;
+    /** 0x10 */ s32 unk10;
+} func_8019AFE0_arg0; /* 0x14 */
+
 extern BattleSpriteAnim D_801B0B64;
+
+extern BattleEffectSlot *D_801B1774;
 
 extern func_800B2A84_List D_801B1798;
 
 extern func_800B2A84_List D_801B17B8;
 
+extern func_800B2A84_List D_801B17D8;
+
+extern func_8019AFE0_arg0 D_801B17E8;
+
 extern void *D_801B17FC;
+extern s32 D_801B1800;
+extern s32 D_801B1808;
 extern s32 D_801B182C;
+
+extern D_801B3648_Struct D_801B87F4;
 
 static void func_80193F88(s32 arg0, func_80193F88_arg1 *arg1, s16 *arg2);
 
@@ -150,6 +169,8 @@ static s32 func_80197788(void);
 s32 func_80198C34(func_80198C34_arg0 *arg0);
 
 static void func_80199278(EffectMesh *arg0, func_80198C34_Unk14 *arg1, func_80198C34_Unk18 *arg2, s32 arg3, s32 arg4, s32 arg5);
+
+s32 func_8019AFE0(func_8019AFE0_arg0 *arg0);
 
 void func_801930F0(MATRIX *arg0, MATRIX *arg1) {
     VECTOR side;
@@ -613,4 +634,26 @@ INCLUDE_ASM("asm/ovl/effect_116/nonmatchings/effect_116_30F0", func_80199390);
 
 INCLUDE_ASM("asm/ovl/effect_116/nonmatchings/effect_116_30F0", func_8019AFE0);
 
-INCLUDE_ASM("asm/ovl/effect_116/nonmatchings/effect_116_30F0", func_8019B25C);
+func_800B2A84_List *func_8019B25C(EffectAnimSet *arg0) {
+    func_8019AFE0_arg0 *task;
+    s32 count;
+    s32 i;
+
+    D_801B182C = rand();
+    func_800BB084(&D_801B87F4);
+    D_801B3648 = &D_801B87F4;
+    D_801B1770 = arg0;
+    D_801B1774 = &D_800EF2D0[arg0->slot];
+    func_800B2A00(&D_801B17D8, &D_801B17E8, sizeof(D_801B17E8), 1);
+    task = func_800B2A84(&D_801B17D8, func_8019AFE0);
+    // the fill clears everything after the node, as whole words
+    effectFillWords((s32 *)&task->unkC, 0, (sizeof(*task) - sizeof(task->node)) / sizeof(s32));
+    count = D_801B1770->anims->unk010;
+    D_801B1800 = 0;
+    for (i = 0; i < count; i++) {
+        D_801B1800 += D_800EF2D0[D_801B1770->anims->parts[i].half[0].unk0].pos.vz;
+    }
+    D_801B1800 /= count;
+    D_801B1808 = D_801B1800 + 3690;
+    return &D_801B17D8;
+}
