@@ -27,16 +27,17 @@ import subprocess
 import sys
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
+EMU_ATTEMPTS = 3
 EMU = os.path.join(ROOT, "emu", "squashfs-root", "usr", "bin", "pcsx-redux")
 
 # For each kind of fixture: the overlay the mode runs in, the function it calls once in each frame,
 # where the port's build has port_scenario_frame() (port/config/patches.txt), and the frame to
 # compare at. The battle's counts from when its stage shows: while it loads, its frame function
-# runs as often as the CPU allows. The world map's frame 1 is the end of its setup: later in that
-# frame it calls func_800B8C70, which has no C yet.
+# runs as often as the CPU allows. The world map has read the blocks around the player by frame 39,
+# and draws the player's model from about frame 60.
 MARKS = {
     "field": ("field", "func_80099180", 300),
-    "world": ("world", "func_800A01DC", 1),
+    "world": ("world", "func_800A01DC", 200),
     "battle": ("battle", "func_800BAEE8", 80),
 }
 
@@ -72,11 +73,22 @@ def signature_of(binary, func):
     return " ".join(line.split()[:2])
 
 
+def run_emulator(cmd, log_path, seconds, env, cwd, result):
+    """Now and then PCSX-Redux stops for good on a read from the CD, at the console's start or later. A
+    run that hasn't written its RAM after that many seconds is ended and begun again."""
+    for attempt in range(EMU_ATTEMPTS):
+        run(cmd, log_path, seconds, env, cwd)
+        if os.path.exists(result):
+            return
+        print("the emulator didn't finish (attempt %d of %d)" % (attempt + 1, EMU_ATTEMPTS), flush=True)
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--disc", required=True)
     ap.add_argument("--frame", type=int, help="the frame to compare at (default: the mode's in MARKS)")
-    ap.add_argument("--seconds", type=int, default=600)
+    ap.add_argument("--seconds", type=int, default=240,
+                    help="how long the program, and each try of the emulator, may take (a run takes about one minute)")
     ap.add_argument("--out", default=os.path.join(ROOT, "build", "port", "ram"))
     ap.add_argument("--program", default=os.path.join(ROOT, "build", "port", "host", "ff8"))
     ap.add_argument("--all", action="store_true", help="list the expected differences too")
@@ -90,7 +102,7 @@ def main():
                  "entry in MARKS" % kind)
     if not os.path.exists(EMU):
         sys.exit("no emulator: bash tools/emu/setup.sh")
-    binary, mark, frame = MARKS[kind]
+    binary, _, frame = MARKS[kind]
     if args.frame is not None:
         frame = args.frame
     name = os.path.splitext(os.path.basename(fixture))[0]
@@ -107,13 +119,15 @@ def main():
         sys.exit("the host program didn't reach frame %d of %s (%s)" % (
             frame, name, "still running" if status is None else "status %d" % status))
 
-    signatures = [signature_of(binary, func) for func in [mark] + SEEDS[kind]]
-    env = dict(os.environ, EMU_SCENARIO=path(".pokes"), EMU_MARK=signatures[0],
-               EMU_SEED_AT=",".join(signatures[1:]),
+    # The port counts the frames of every mode it goes through, so the emulator has to as well.
+    marks = [signature_of(MARKS[k][0], MARKS[k][1]) for k in MARKS]
+    seeds = [signature_of(MARKS[k][0], func) for k in MARKS for func in SEEDS[k]]
+    env = dict(os.environ, EMU_SCENARIO=path(".pokes"), EMU_MARK=",".join(marks), EMU_SEED_AT=",".join(seeds),
                EMU_RAM_AT="%d:%s" % (frame, path(".emu.bin")))
-    run([EMU, "-no-ui", "-safe", "-testmode", "-noupdate", "-softgpu",
-         "-memcard1=" + os.path.join(out, "card.mcd"), "-iso", disc, "-run", "-interpreter", "-debugger",
-         "-dofile", os.path.join(ROOT, "tools", "emu", "scenario.lua")], path(".emu.log"), args.seconds, env, out)
+    run_emulator([EMU, "-no-ui", "-safe", "-testmode", "-noupdate", "-softgpu",
+                  "-memcard1=" + os.path.join(out, "card.mcd"), "-iso", disc, "-run", "-interpreter", "-debugger",
+                  "-dofile", os.path.join(ROOT, "tools", "emu", "scenario.lua")], path(".emu.log"),
+                 args.seconds, env, out, path(".emu.bin"))
     if not os.path.exists(path(".emu.bin")):
         sys.stdout.write(open(path(".emu.log"), errors="replace").read()[-2000:])
         sys.exit("the emulator didn't reach frame %d of %s" % (frame, name))

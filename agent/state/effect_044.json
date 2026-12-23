@@ -1,4 +1,14 @@
 {
+ "asm/ovl/effect_044/nonmatchings/effect_044/func_801A0294": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Returns 1 when the byte at offset 4 of the record D_801B06B4 points to is greater than arg0 + 1, or when it is greater than arg0 while the byte at offset 2 is nonzero and the byte at offset 1 is zero. Otherwise it calls func_801A0160 and returns 0. Its one caller, func_801A2234, passes 1 once its own counter has reached 0x74 (116), and returns 2 or 0 depending on the result."
+  ],
+  "status": "matched",
+  "updated": "2026-12-23"
+ },
  "asm/ovl/effect_044/nonmatchings/effect_044_05E8/func_801A05E8": {
   "attempts": 0,
   "notes": [

@@ -1,4 +1,82 @@
 {
+ "asm/ovl/effect_024/nonmatchings/effect_024/func_801A0000": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Entry point of the effect_024 (Esuna) overlay. It sets up a task pool at D_801D519C, starts a func_801AA320 task in it and fills that task's fields from the animation set passed in; unless the set's loaded flag is on, it also passes D_801AA694 to func_800C3BE0 and D_801AB1BC to func_800BB084. It then stores pointers to D_801AB1BC and to the addresses 0xA000 and 0x14000 bytes past it, sets up three more task pools (D_801D530C, g_effectChildPool, D_801D487C) and returns the first pool."
+  ],
+  "status": "matched",
+  "updated": "2026-12-23"
+ },
+ "asm/ovl/effect_024/nonmatchings/effect_024_0B1C/func_801A0B1C": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Reads a count and that many flat triangles from the stream pointer at offset 0x2C of arg0, projects each one with the GTE, and skips those that are out of range, facing away (unless a flag allows it) or entirely off screen on one axis. The rest are written as primitives at arg3, optionally depth-cued, and linked into the ordering table arg1 at their average Z plus the value at offset 0x10, clamped to 0 and shifted right by arg2; it returns the advanced primitive pointer. func_801A2FF4 calls it first in a chain of eight similar functions."
+  ],
+  "status": "matched",
+  "updated": "2026-12-23"
+ },
+ "asm/ovl/effect_024/nonmatchings/effect_024_0B1C/func_801A0E04": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Walks a counted list of 12-byte records (a colour word and four vertex indices), projects the four vertices with the GTE and writes a flat-coloured four-point primitive (length 5, 0x18 bytes) for each record. It skips records that fail the GTE flag or facing checks, or whose four points are all past the same screen limit; it optionally depth-cues the colour, links the primitive into the ordering table by average Z plus an offset, and returns the advanced primitive pointer. Its only caller in the overlay is func_801A2FF4."
+  ],
+  "status": "matched",
+  "updated": "2026-12-23"
+ },
+ "asm/ovl/effect_024/nonmatchings/effect_024_0B1C/func_801A1CE4": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Walks a counted list of 0x14-byte triangle entries, projects each one's three vertices through the GTE, and writes a 0x1C-byte three-colour triangle primitive for each one it keeps, linked into the ordering table by average depth plus an offset. It drops triangles that set the tested GTE error flags, face away (unless flag 0x20 is set), or have all three vertices past the same screen limit; flag 0x80 blends the three colours through the GTE. It returns the advanced primitive pointer and is called from func_801A2FF4."
+  ],
+  "status": "matched",
+  "updated": "2026-12-23"
+ },
+ "asm/ovl/effect_024/nonmatchings/effect_024_0B1C/func_801A2008": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Reads a count and that many 0x18-byte entries from the arg0->unk2C cursor, transforms four indexed vertices per entry with the GTE, and builds one gouraud quad primitive for each entry not rejected by the GTE flag, facing or screen limit checks. It optionally depth-cues the four colours, adds arg0->unk10 to the average Z (clamped at 0), links the primitive into the ordering table arg1 at that depth shifted right by arg2, then advances the cursor and returns the next free primitive address. func_801A2FF4 calls it."
+  ],
+  "status": "matched",
+  "updated": "2026-12-23"
+ },
+ "asm/ovl/effect_024/nonmatchings/effect_024_0B1C/func_801A2FF4": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Sets the pointer at offset 0x04 of arg0 to 8 bytes into the stream at offset 0x00 unless flag 0x2000 is set, points the cursor at offset 0x2C to the stream's list data, and loads the GTE far colour from the three bytes at offset 0x08. It then goes through eight lists in a fixed order, calling one function for each list whose count is not zero and stepping over the count otherwise, and returns the advanced primitive pointer; effectBuildMeshPacket calls it."
+  ],
+  "status": "matched",
+  "updated": "2026-12-23"
+ },
+ "asm/ovl/effect_024/nonmatchings/effect_024_44FC/effectBuildMeshPacket": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-23",
+    "status": "matched"
+   }
+  ],
+  "model": "opus",
+  "notes": [
+   "Takes 0x68 bytes from the stack at g_effectStackTop and fills them from the particle: its stream, its colour and depth cue value when unk1CE is not zero, and one of two sets of values depending on whether unk1D6 is 1 or 2. For 1 or 2 it also advances a counter in g_effectDrawList by 2, wrapping at 0x80, and stores it in the packet. It then loads the particle's matrix into the GTE and calls func_801A2FF4 once per copy, setting the matrix translation for each copy when the count is not 1, and gives the stack space back. effectParticleLateStep calls it."
+  ],
+  "status": "matched",
+  "updated": "2026-12-23"
+ },
  "asm/ovl/effect_024/nonmatchings/effect_024_9B14/func_801A9DE8": {
   "attempts": 1,
   "best_diff": 0,
@@ -8,5 +86,26 @@
   ],
   "status": "matched",
   "updated": "2026-12-20"
+ },
+ "asm/ovl/effect_024/nonmatchings/effect_024_9B14/func_801AA0F8": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Once the entity's wait count is zero, it takes the emitter bank and then the particle bank from the memory D_801D45EC points at, moving that pointer past each, and clears both banks. It then starts a task running func_801A9BD0 from the pool D_801D487C and advances the entity's pc by one."
+  ],
+  "status": "matched",
+  "updated": "2026-12-23"
+ },
+ "asm/ovl/effect_024/nonmatchings/effect_024_9B14/func_801AA320": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "for a person: blocked in round 1: The function copies an 11-entry handler table (0x801AA588 to 0x801AA5B4) to the stack, and config/ff8.yaml puts that table in the segment `[0xA588, bin, effect_024_A588]`. The C emits the table into effect_024_9B14's .rodata, so the binary would grow by 0x2C bytes. A person needs to change that line to `[0xA5B4, bin, effect_024_A5B4]` and run make split, as #250 did for other overlays. pick.py's needs_config check probably missed it because this copy is a loop that stores through $a3, and the check only looks for stores to $sp.",
+   "The effect's per-frame step: sets up the scratchpad matrix and this frame's primitive buffer, runs the handler for the entity's current step from an 11-entry table, updates the child task lists, and releases the entity once it is stopped and nothing waits on it. The table went into the file's own .rodata in config/ff8.yaml first."
+  ],
+  "status": "matched",
+  "updated": "2026-12-23"
  }
 }

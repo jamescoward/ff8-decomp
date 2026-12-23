@@ -22,6 +22,8 @@
  *                   story is
  *   reads=F,F,...   battle: the frames, counted as --ram-at counts them, in which the first reads the
  *                   battle starts after frame 1 count as done. A PS1 takes longer over each than the port
+ *   pad=F:B,F:B,... pad 1's buttons from frame F of the mode on, counted as --ram-at counts them, as
+ *                   --pad's numbers. Pads are nothing pressed until the first
  *   movie=N         the movie to play in place of the opening one, which field 74 starts with: 0 to 30
  *                   on disc 1. The log then says when each of its pictures is decoded
  *   seed=N          what the game's rand starts from (the BIOS's srand), and the random sequences
@@ -41,10 +43,15 @@ PortScenario port_scenario = {
 };
 
 #define MAX_READS 16
+#define MAX_PADS 32
 
 static int started;
 static unsigned int reads[MAX_READS], nreads, read_step; /* reads=, and the next one */
 static int *held_read, held_value;                       /* a read that ended before its frame */
+static struct {
+    unsigned int frame, buttons;
+} pads[MAX_PADS]; /* pad= */
+static unsigned int npads;
 static unsigned int title_vblanks;
 
 static const char *const kind_names[] = {"none", "field", "world", "battle"};
@@ -94,7 +101,7 @@ static int parse_number(const char *s, int *out) {
 }
 
 void port_scenario_load(const char *path) {
-    char line[128];
+    char line[512]; /* pad= can be long */
     unsigned int lineno = 0, i;
     FILE *f = fopen(path, "r");
     if (!f) {
@@ -103,6 +110,9 @@ void port_scenario_load(const char *path) {
     while (fgets(line, sizeof line, f)) {
         char *value, *end = line + port_strlen(line);
         lineno++;
+        if (end == line + sizeof line - 1 && end[-1] != '\n') {
+            port_fatal("%s:%u: the line is longer than %d characters", path, lineno, (int)sizeof line - 2);
+        }
         while (end > line && (end[-1] == '\n' || end[-1] == '\r' || end[-1] == ' ' || end[-1] == '\t')) {
             *--end = 0;
         }
@@ -135,6 +145,26 @@ void port_scenario_load(const char *path) {
                     port_fatal("%s:%u: reads is up to %d rising frame numbers", path, lineno, MAX_READS);
                 }
                 reads[nreads++] = (unsigned int)frame;
+                value = comma;
+            }
+            continue;
+        }
+        if (port_strcmp(line, "pad") == 0) {
+            while (value) {
+                int frame, buttons;
+                char *comma = port_strchr(value, ','), *colon = port_strchr(value, ':');
+                if (comma) {
+                    *comma++ = 0;
+                }
+                if (colon) {
+                    *colon++ = 0;
+                }
+                if (npads == MAX_PADS || !colon || !parse_number(value, &frame) || !parse_number(colon, &buttons) ||
+                    frame < 1 || (npads && (unsigned int)frame <= pads[npads - 1].frame)) {
+                    port_fatal("%s:%u: pad is up to %d FRAME:BUTTONS with rising frames", path, lineno, MAX_PADS);
+                }
+                pads[npads].frame = (unsigned int)frame;
+                pads[npads++].buttons = (unsigned int)buttons;
                 value = comma;
             }
             continue;
@@ -180,7 +210,7 @@ static struct {
 static unsigned int nram_dumps, ram_dump_step, game_frames;
 
 /* The file lists what the emulator needs to start the same scenario (tools/emu/scenario.lua):
- * "seed N", and "ADDRESS HEXBYTES" with the PS1's address for each variable the fixture set. */
+ * "seed N", "pad FRAME BUTTONS", and "ADDRESS HEXBYTES" with the PS1's address for each variable the fixture set. */
 void port_scenario_write_pokes(const char *path) {
     pokes = fopen(path, "w");
     if (!pokes) {
@@ -214,17 +244,29 @@ void port_scenario_set(const void *p, unsigned int size) {
 }
 
 void port_scenario_started(void) {
+    unsigned int i;
     started = 1;
     port_log("scenario: %s started, %u vblanks after the game\n", kind_names[port_scenario.kind], title_vblanks);
     if (pokes) {
         if (port_scenario.seed != PORT_SCENARIO_UNSET) {
             fprintf(pokes, "seed %u\n", (unsigned int)port_scenario.seed);
         }
+        for (i = 0; i < npads; i++) {
+            fprintf(pokes, "pad %u %u\n", pads[i].frame, pads[i].buttons);
+        }
         if (fclose(pokes) != 0) {
             port_fatal("can't write the scenario's pokes");
         }
         pokes = NULL;
     }
+}
+
+unsigned int port_scenario_pad(void) {
+    unsigned int i, buttons = 0;
+    for (i = 0; i < npads && pads[i].frame <= game_frames; i++) {
+        buttons = pads[i].buttons;
+    }
+    return buttons;
 }
 
 /* The field overlay's table of movies (g_movieTable): the first sector and the size of movie.ovl, then
