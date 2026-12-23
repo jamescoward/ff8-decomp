@@ -84,7 +84,23 @@ s32 func_801902A4(void) {
     return 0;
 }
 
-INCLUDE_ASM("asm/ovl/effect_116/nonmatchings/effect_116", func_8019035C);
+s32 func_8019035C(s32 arg0) {
+    s32 passed = 0;
+
+    if ((arg0 < D_801B364C->unk4 && D_801B364C->unk2 != 0 && D_801B364C->unk1 == 0) || arg0 + 1 < D_801B364C->unk4) {
+        passed = 1;
+    }
+    if (passed == 0) {
+        func_801901F8();
+    }
+    if (passed != 0) {
+        func_80190040();
+    } else {
+        func_80190020();
+    }
+    D_8019B3C8 = passed == 0;
+    return passed;
+}
 
 s32 func_8019041C(s32 arg0) {
     s32 passed = 0;
