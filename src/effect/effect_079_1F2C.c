@@ -8,13 +8,19 @@
 #include "effect/lib/entity.h"
 #include "character.h"
 
+static void func_801A298C(EffectEntity *entity);
+
+static void func_801A296C(EffectEntity *entity);
+
 void func_801A258C(EffectEntity *entity);
 
 void func_801A22D0(EffectEntity *entity);
 
 void func_801A2288(EffectEntity *entity);
 
-s32 func_801A2658(s32 arg0);
+void func_801A2658(EffectEntity *entity);
+
+void func_801A2914(EffectEntity *entity);
 
 static void func_801A1F2C(SVECTOR *arg0) {
     SVECTOR unused; // the original's stack frame has room for it
@@ -144,14 +150,30 @@ INCLUDE_ASM("asm/ovl/effect_079/nonmatchings/effect_079_1F2C", func_801A2658);
 
 INCLUDE_ASM("asm/ovl/effect_079/nonmatchings/effect_079_1F2C", func_801A2914);
 
-static void func_801A296C(s32 arg0) {
-    func_801A2658(arg0);
+static void func_801A296C(EffectEntity *entity) {
+    func_801A2658(entity);
 }
 
-void func_801A298C(void) {
+static void func_801A298C(EffectEntity *entity) {
 }
 
-INCLUDE_ASM("asm/ovl/effect_079/nonmatchings/effect_079_1F2C", func_801A2994);
+s32 func_801A2994(EffectEntity *entity) {
+    EffectHandler handlers[3] = { func_801A2914, func_801A296C, func_801A298C };
+
+    handlers[entity->pc](entity);
+    if (D_801DE14C == 0) {
+        entity->unk038.vz++;
+    }
+    entity->unk024++;
+    if (entity->flags & EFFECT_FLAG_STOP) {
+        if (entity->wait != 0) {
+            return 0;
+        }
+        effectReleaseWait(entity);
+        return 2;
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/ovl/effect_079/nonmatchings/effect_079_1F2C", func_801A2A58);
 

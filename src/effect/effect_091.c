@@ -169,7 +169,17 @@ void func_801A0718(s16 arg0) {
     }
 }
 
-INCLUDE_ASM("asm/ovl/effect_091/nonmatchings/effect_091", func_801A0788);
+void func_801A0788(s16 arg0) {
+    D_801B2454_Struct *state = D_801B2454;
+    s32 i;
+
+    for (i = 0; i < PARTY_SLOT_COUNT; i++) {
+        if (i != arg0 && (D_800EF2D0[i].flags & BATTLE_SLOT_FLAG_UNK02)) {
+            D_800EF2D0[i].flags &= ~BATTLE_SLOT_FLAG_UNK04;
+            D_800EF2D0[i].flags |= state->unk20[i] & BATTLE_SLOT_FLAG_UNK04;
+        }
+    }
+}
 
 INCLUDE_ASM("asm/ovl/effect_091/nonmatchings/effect_091", func_801A07F4);
 
