@@ -418,8 +418,8 @@ instructions:
 - **Track battles, the story:** item 3, then what is left of item 1, then item 5. It fixes what stops
   the game or makes it play wrongly.
 - **Track speed, the console:** what the owner's console tests found (item 4) and nobody has fixed, then
-  item 2 by the console's own numbers, then the next console kit, then discs 3 and 4 once they are where
-  sessions can reach them. It fixes what is slow or looks wrong on the 3DS.
+  item 2 by the console's own numbers, then the next console kit, then what the other three discs
+  still need. It fixes what is slow or looks wrong on the 3DS.
 
 A bug on the other track's subject goes into `docs/port-requests.md`, not into a fix. Battle effects with
 no C belong to the effects runs (`agent/effects-order.md`): make the port carry on without one, and name
@@ -476,7 +476,7 @@ the ones the story needs in the summary.
    So far: the committed route goes from NEW GAME through the first battle and the first save to the world
    map on the host. The Fire Cavern has been played too, Ifrit included, from the save made there.
 
-After that: the other three discs, then what the end of Phase D leaves for later.
+After that: what is left of the other three discs (below), then what the end of Phase D leaves for later.
 
 **The fields that aren't on disc 1.** Of the field numbers 72 to 981, disc 1 has 306 rooms and disc
 2 has 480. The field overlay has a table of each disc's rooms (at `0x800C2568` on disc 1). It gives
@@ -502,14 +502,28 @@ Disc 2 has 203 of disc 1's rooms, byte for byte the same, and 277 that disc 1 do
 714-715, 769-773, 775-782, 793-816, 827, 831, 834, 849-858, 879-891, 933-950, 965-966.
 
 Of those, 147, 186 and 200 load from disc 2 on the PS1 emulator, from a new game and past its
-request for disc 1. These 327 are on neither disc, so discs 3 and 4 may have some of them:
+request for disc 1.
 
-72, 76, 81, 84, 98, 111, 216, 294-306, 346-353, 359-380, 382-383, 385-386, 388-389, 391-392,
-394-497, 511-599, 623-624, 638-639, 823-826, 828-830, 832-833, 835-848, 859-878, 951-964, 967-981.
+Disc 3 has 593 rooms, and these 257 are on neither disc 1 nor disc 2:
 
-**What disc 2 needs from the port.** No decompilation of its own: its code is disc 1's. The main
-program is the same byte for byte. In the field overlay, 741 instructions differ, all of them in an
-address: larger tables of rooms and movies make the overlay 4200 bytes longer and move the data after them.
+98, 294-306, 346-353, 359-376, 378-380, 382-383, 385-386, 388-389, 391-392, 394-497, 511-555,
+596-599, 623-624, 638-639, 823-826, 828-830, 832-833, 835-848, 859-878, 967-968, 970-973.
+
+Disc 4 has 202 rooms. These 67 are on no other disc:
+
+76, 111, 216, 377, 556-595, 951-964, 969, 974-981.
+
+Only 72, 81 and 84 are on no disc at all. A room that is on several discs is byte for byte the same on
+each of them. Some of the rooms can't be started, because their model tables have the placeholder's old form:
+
+- on disc 3, 25 that are one sector long: 403, 405, 410, 413, 416, 421, 423, 426, 428, 433, 436, 439, 442,
+  445, 448, 451, 454, 457, 460, 463, 466, 490, 493, 496 and 835 (disc 4 has 835 too);
+- on disc 4: 216, 959, 960, 962, 977, 980 and 981.
+
+**What the other discs need from the port.** No decompilation of their own: their code is disc 1's. The main
+program is the same byte for byte on all four. In disc 2's field overlay, 741 instructions differ, all of them
+in an address: its tables of rooms and movies have another size and move the data after them, by 4200 bytes. Discs 3
+and 4 do the same with 786 and 681 instructions, and move the data 6896 bytes up and 2688 bytes down.
 The other overlays that differ keep their size. Battle and the intro have tables of file
 positions on the disc, which change. The world map, cards, the debug menu, seven of the menus, three battle
 stages and nine battle effects differ in at most five words each, which look like leftover bytes between
@@ -522,17 +536,32 @@ by itself. So the story goes on from disc 1 to disc 2: disc 1 ends in room 95 wi
 at 392 (`field=95` and `var256=392` in a fixture), offers to save, and jumps to room 648 on disc 2. Of the
 277 rooms that disc 1 doesn't have, 274 ran on the host for 300 or 400 vblanks, from a new game with random
 buttons. The other three can't start this way: 628 crashes the PS1 emulator too, 710 has a model table in
-the placeholder's old form, and 152 leads to room 818, which disc 2 doesn't have. Rooms 147, 186 and 200
+the placeholder's old form, and 152 leads to room 818 (see below). Rooms 147, 186 and 200
 leave the same memory as on the PS1 at frame 100, but for what differs in a room of disc 1 too. The 3DS
-program does the same in Azahar. Discs 3 and 4 should run the same way, but nobody has tried: they aren't
-where the sessions can reach them.
+program does the same in Azahar. Two more of disc 2's rooms crashed in runs of
+2000 vblanks: 689, where a camera command follows an actor that isn't there, and 701, one run in
+seven, where a music track goes back to a loop it never started. Both are fixed.
+
+Discs 3 and 4 run the same way, with nothing added to the port. The story goes on from disc 2 to disc 3
+(`disc=2` and `var256=900`, to room 245) and from disc 3 to disc 4 (`disc=3` and `var256=3855`, to room 352), the
+second in Azahar too. The first waits in room 95 for its music to fade, on the PS1 as well, so a fixture without
+music stops there; it was tried with that wait skipped. Of the rooms new to each disc whose model table can be
+read, all 232 of disc 3 and all 60 of disc 4 ran on the host with random buttons, for 400 or 2000 vblanks.
+Rooms 296 on disc 3 and 565 on disc 4 leave the same memory as on the PS1 at frame 100, but for clocks, particles
+that follow a clock, music tracks in other slots and which of the two draw buffers is up.
+In these runs a story room can leave for room 95, which goes to room 818 while variable 256 is under 216. Only
+disc 1 has 818, so on another disc the run ends there. Rooms 146 and 152 on disc 2 and 349 and 350 on disc 3 do
+that. Give `soak.py` a `--var256` from that disc's part of the story.
+The world map and battle 48 run on both discs too. The first place on the world map, room 159, is only on discs
+1 and 2, so walking into it with disc 3 or 4 in the drive ends the run in the same way.
 
 Later, once the game plays through (the owner's idea, 23 December 2026): **one data file made ahead
 of time**. A tool on the player's PC would turn their own four discs into a single file for the
 console, or an installable app that holds it. It would do away with changing discs, make installing
 simpler, store once what several discs repeat, and could hold textures already converted to the
-3DS's format and movies in a smaller one. Discs 1 and 2 hold 1237 MB of game data (`FF8DISC1.IMG`
-and `FF8DISC2.IMG`), and 822 MB once every 2048-byte sector is stored only once. By file, 2047 of
+3DS's format and movies in a smaller one. The four discs hold 2466 MB of game data
+(`FF8DISC1.IMG` to `FF8DISC4.IMG`), and 1421 MB once every 2048-byte sector is stored only once: disc 1's 548 MB,
+then 274, 255 and 344 more for each disc after it. By file, 2047 of
 disc 1's 2414 files are on disc 2 unchanged, 271 MB of its 636. The 32 movies are 328 MB of disc 1,
 and only one small one is on disc 2 too. Measure what converting textures costs on a console before
 choosing. If the console test shows that converting textures while playing is too slow, that part
