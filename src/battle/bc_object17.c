@@ -3,13 +3,11 @@
 #include "ui/text.h"
 #include "ui/window.h"
 #include "ui/dialog.h"
-#include "ui/countdown.h"
 #include "peripherals/gamepad.h"
 #include "peripherals/vibration.h"
 #include "psxsdk/libapi.h"
 #include "psxsdk/libetc.h"
 #include "psxsdk/libgte.h"
-#include "thread.h"
 #include "battle.h"
 #include "battle/bc_object1.h"
 #include "battle/bc_object6.h"
@@ -63,7 +61,6 @@ extern u32 D_800EC9BC[4];
 extern u32 D_800EC9CC[4];
 extern u32 D_800EC9DC[4];
 extern u32 D_800EC9EC[4];
-extern s32 D_800FB44C;
 extern s32 D_800FB418;
 extern s32 D_800FB41C;
 extern u8 D_800FB42D;
