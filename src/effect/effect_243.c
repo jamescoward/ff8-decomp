@@ -79,6 +79,7 @@ s32 func_801A1674(s32 arg0);
 s32 func_801A16CC(s32 arg0);
 static s32 *func_801A16FC(s32 arg0);
 D_801CCF78_Struct_UnkD0 *func_801A1768(s32 arg0);
+s32 func_801A247C(VECTOR *arg0, MATRIX *arg1);
 void func_801A299C(void);
 void func_801A2A48(void);
 void func_801A2CE8(void);
@@ -614,7 +615,20 @@ INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A22E8);
 
 INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A247C);
 
-INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A2628);
+s32 func_801A2628(SVECTOR *arg0, SVECTOR *arg1, MATRIX *arg2) {
+    s32 ret;
+
+    D_801CCF5C->unkF0.vec.vx = arg1->vx - arg0->vx;
+    D_801CCF5C->unkF0.vec.vy = arg1->vy - arg0->vy;
+    D_801CCF5C->unkF0.vec.vz = arg1->vz - arg0->vz;
+    ret = func_801A247C(&D_801CCF5C->unkF0.vec, arg2);
+    D_801CCF5C->unkF0.vec.vx = -arg0->vx;
+    D_801CCF5C->unkF0.vec.vy = -arg0->vy;
+    D_801CCF5C->unkF0.vec.vz = -arg0->vz;
+    // The translation words of the matrix are the first three words of a VECTOR.
+    ApplyMatrixLV(arg2, &D_801CCF5C->unkF0.vec, (VECTOR *)arg2->t);
+    return ret;
+}
 
 INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A26E8);
 
