@@ -1,4 +1,14 @@
 {
+ "asm/ovl/effect_118/nonmatchings/effect_118/func_801A0000": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "It passes its EffectAnimSet argument straight to func_801A3A20 and returns that function's result. func_801A3A20 stores the argument in a global, sets up a one-entry task list, adds func_801A37F0 to it as a task, and returns the list."
+  ],
+  "status": "matched",
+  "updated": "2026-12-23"
+ },
  "asm/ovl/effect_118/nonmatchings/effect_118_20E0/func_801A2204": {
   "attempts": 0,
   "notes": [

@@ -6,5 +6,15 @@
   ],
   "status": "skipped",
   "updated": "2026-12-16"
+ },
+ "asm/ovl/effect_319/nonmatchings/effect_319_2F58/func_801A31CC": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Returns 1 when arg0 is below the count byte at offset 4 of the record D_801AA3DC points to, with the byte at offset 2 nonzero and the byte at offset 1 zero, or when arg0 + 1 is below that count. Otherwise it calls func_801A3098, which starts or counts down the next queued entry of the same record, and returns 0. Its only caller in the overlay is func_801A3AC4, which passes 0. The code of func_801A3260 in the same file is identical, so this C should match there too."
+  ],
+  "status": "matched",
+  "updated": "2026-12-23"
  }
 }

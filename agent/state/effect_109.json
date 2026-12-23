@@ -1,4 +1,14 @@
 {
+ "asm/ovl/effect_109/nonmatchings/effect_109/func_801A0000": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "The battle overlay calls this function at the start of the effect 109 overlay. It passes its argument straight to func_801A36D8, which sets up a task list and starts a task in it, and returns that list."
+  ],
+  "status": "matched",
+  "updated": "2026-12-23"
+ },
  "asm/ovl/effect_109/nonmatchings/effect_109_20E0/func_801A2170": {
   "attempts": 0,
   "notes": [
@@ -6,5 +16,63 @@
   ],
   "status": "skipped",
   "updated": "2026-12-16"
+ },
+ "asm/ovl/effect_109/nonmatchings/effect_109_20E0/func_801A2274": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-23",
+    "status": "matched"
+   }
+  ],
+  "model": "opus",
+  "notes": [
+   "This is the per-part callback that func_801A30D4 passes to effectPoseWalk, and it draws one posed part of a model. It skips parts whose scale is zero, or whose depth is at least 4096 with a zero colour word, picks the part's vertex frame or blends two frames through func_801A2170, builds the rotation, position and scale matrix from the part and the request, and passes the mesh to func_801A1C88, storing the returned primitive pointer in D_801C7FEC. Bit 0x40000 of the part's unk004 selects func_801A20E0 instead of effectMatrixSetRotZXY for the rotation, and bit 0x8000 skips multiplying by the D_800F02C8 matrix. The request's own scale is applied only when the fourth word of its unk8 vector is not zero; func_801A30D4 never sets that word."
+  ],
+  "status": "matched",
+  "updated": "2026-12-23"
+ },
+ "asm/ovl/effect_109/nonmatchings/effect_109_3028/func_801A3028": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "This is the per-frame step of a task that func_801A30D4 starts. It draws one frame of the sprite animation the task points to, at the task's position and scale, then adds one to the frame counter, returning 2 once the counter reaches the task's limit and 0 before that."
+  ],
+  "status": "matched",
+  "updated": "2026-12-23"
+ },
+ "asm/ovl/effect_109/nonmatchings/effect_109_3028/func_801A30D4": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "This is the per-frame step of the task that func_801A345C starts for one battle slot. Each frame it sets all the screen tints through func_800C6DB4, with a level that rises over the first 8 frames, holds, and falls again from frame 60. On every second frame of two frame ranges it starts a func_801A3028 sprite task, either at three points on a circle around the stored position or at random offsets from it. It also walks the pose script with func_801A2274 as the per-part callback, starts a sound sequence on frame 0, calls func_800C6D3C on frame 27, and passes the animation entry's part list to func_800BFE1C on frame 67. It returns 0 while running and, on reaching frame 72, sets the tints to 0 and returns 2."
+  ],
+  "status": "matched",
+  "updated": "2026-12-23"
+ },
+ "asm/ovl/effect_109/nonmatchings/effect_109_3028/func_801A345C": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "This is the per-frame step of the task that func_801A36D8 starts. Each frame it switches D_801C7FEC between two areas of the D_801C8010 memory and runs the two task lists D_801A71AC and D_801A719C. When its counter is 1 (it wraps to 0 on reaching 10), it sets up the two task pools the first time, then starts one func_801A30D4 task for the next animation entry's battle slot, unless a task for that slot is still running with its counter below 68. It returns 2 once the pools are set up and both lists are empty, and 0 before that."
+  ],
+  "status": "matched",
+  "updated": "2026-12-23"
+ },
+ "asm/ovl/effect_109/nonmatchings/effect_109_3028/func_801A36D8": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Called from the overlay's entry function func_801A0000, it stores its argument and the address of D_801A71CC in globals, sets up a task pool with one entry at D_801A71BC, starts func_801A345C as its task and clears the task's own two words. If the argument's loaded flag is not set, it also passes D_801A6824 to func_800C3BE0 and D_801A71CC to func_800BB084, and it returns the task list."
+  ],
+  "status": "matched",
+  "updated": "2026-12-23"
  }
 }

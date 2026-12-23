@@ -2,44 +2,12 @@
 #define EFFECT_LIB_EMIT_MODE_H
 
 #include "effect.h"
+#include "effect/lib/emit_common.h"
 
 /**
  * @file emit_mode.h
  * @brief The mesh prim emitters whose prims carry a draw-mode word.
  */
-
-/**
- * Prim emitter clip result:
- *
- * One bit per projected vertex per axis, accumulated in the emitters' reject.
- * A prim is dropped only when every one of its vertices left the screen on the
- * same axis, so a prim straddling an edge still draws.
- * @{
- */
-#define EFFECT_CLIP_X0 0x1
-#define EFFECT_CLIP_X1 0x2
-#define EFFECT_CLIP_X2 0x4
-#define EFFECT_CLIP_X3 0x8
-#define EFFECT_CLIP_Y0 0x10
-#define EFFECT_CLIP_Y1 0x20
-#define EFFECT_CLIP_Y2 0x40
-#define EFFECT_CLIP_Y3 0x80
-#define EFFECT_CLIP_TRI_X (EFFECT_CLIP_X0 | EFFECT_CLIP_X1 | EFFECT_CLIP_X2)
-#define EFFECT_CLIP_TRI_Y (EFFECT_CLIP_Y0 | EFFECT_CLIP_Y1 | EFFECT_CLIP_Y2)
-#define EFFECT_CLIP_QUAD_X (EFFECT_CLIP_TRI_X | EFFECT_CLIP_X3)
-#define EFFECT_CLIP_QUAD_Y (EFFECT_CLIP_TRI_Y | EFFECT_CLIP_Y3)
-/** @} */
-
-/**
- * Prim emitter clip test:
- *
- * A projected vertex is off screen once its unsigned screen coordinate reaches
- * these; a prim is dropped only when all of its vertices fail the same axis.
- * @{
- */
-#define EFFECT_EMIT_CLIP_X 0x141
-#define EFFECT_EMIT_CLIP_Y 0xD9
-/** @} */
 
 /** GTE FLAG bits 18 and 17: SZ3/OTZ saturated, divide overflow. */
 #define EFFECT_GTE_OUT_OF_RANGE ((1 << 18) | (1 << 17))
@@ -91,20 +59,6 @@ typedef struct {
     /* 0x30 */ u32 gteFlag;
 } EffectPrimBuild; /* 0x34 */
 
-/**
- * A prim's UV pair and the id that shares its word.
- *
- * The stream carries both halves together, so the emitters add the build's
- * offset to the whole word and only then patch the id half.
- */
-typedef union {
-    u32 word;
-    struct {
-        /* 0x00 */ u16 uv;   /**< U in the low byte, V in the high. */
-        /* 0x02 */ u16 id;   /**< CLUT id or texture page, by slot. */
-    } h;
-} EffectPrimUV; /* 0x4 */
-
 /** The textured triangle an emitter writes; nine words including its tag. */
 typedef struct {
     /* 0x00 */ u32 tag;
@@ -120,16 +74,6 @@ typedef struct {
     /* 0x1C */ EffectPrimUV uv2;
     /* 0x20 */ u32 unk020;
 } EffectTexTri; /* 0x24 */
-
-/** One textured triangle in the mesh stream. */
-typedef struct {
-    /* 0x00 */ u32 colour;
-    /* 0x04 */ u16 idx0;
-    /* 0x06 */ u16 idx1;
-    /* 0x08 */ u32 idx2uv2; /**< Third vertex index, with its UV pair above it. */
-    /* 0x0C */ u32 uv0;
-    /* 0x10 */ u32 uv1;
-} EffectEmitTexTri; /* 0x14 */
 
 /** The gouraud textured triangle an emitter writes; eleven words. */
 typedef struct {
@@ -148,18 +92,6 @@ typedef struct {
     /* 0x24 */ EffectPrimUV uv2;
     /* 0x28 */ u32 unk028;
 } EffectGouraudTexTri; /* 0x2C */
-
-/** One gouraud textured triangle in the mesh stream. */
-typedef struct {
-    /* 0x00 */ u32 colour0;
-    /* 0x04 */ u16 idx0;
-    /* 0x06 */ u16 idx1;
-    /* 0x08 */ u32 idx2uv2; /**< Third vertex index, with its UV pair above it. */
-    /* 0x0C */ u32 uv0;
-    /* 0x10 */ u32 uv1;
-    /* 0x14 */ u32 colour1;
-    /* 0x18 */ u32 colour2;
-} EffectEmitGouraudTexTri; /* 0x1C */
 
 /** The gouraud textured quad an emitter writes; fourteen words. */
 typedef struct {
@@ -201,18 +133,6 @@ typedef struct {
     /* 0x24 */ EffectPrimUV uv3;
     /* 0x28 */ u32 unk028;
 } EffectTexQuad; /* 0x2C */
-
-/** One textured quad in the mesh stream; its last two UV pairs share a word. */
-typedef struct {
-    /* 0x00 */ u32 colour;
-    /* 0x04 */ u16 idx0;
-    /* 0x06 */ u16 idx1;
-    /* 0x08 */ u16 idx2;
-    /* 0x0A */ u16 idx3;
-    /* 0x0C */ u32 uv0;
-    /* 0x10 */ u32 uv1;
-    /* 0x14 */ u32 uv23;
-} EffectEmitTexQuad; /* 0x18 */
 
 /** @brief The flat triangle an emitter writes; six words including its tag. */
 typedef struct {

@@ -4,6 +4,18 @@
  */
 #include "common.h"
 
+typedef struct {
+    /** 0x0 */ u8 unk0;
+    /** 0x1 */ u8 unk1;
+    /** 0x2 */ u8 unk2;
+    /** 0x3 */ u8 unk3;
+    /** 0x4 */ u8 unk4;
+} D_801B0240_Struct;
+
+extern D_801B0240_Struct *D_801B0240;
+
+void func_801A333C(void);
+
 INCLUDE_ASM("asm/ovl/effect_338/nonmatchings/effect_338_2FF8", func_801A2FF8);
 
 INCLUDE_ASM("asm/ovl/effect_338/nonmatchings/effect_338_2FF8", func_801A3074);
@@ -22,9 +34,29 @@ INCLUDE_ASM("asm/ovl/effect_338/nonmatchings/effect_338_2FF8", func_801A333C);
 
 INCLUDE_ASM("asm/ovl/effect_338/nonmatchings/effect_338_2FF8", func_801A33E8);
 
-INCLUDE_ASM("asm/ovl/effect_338/nonmatchings/effect_338_2FF8", func_801A3470);
+static s32 func_801A3470(s32 arg0) {
+    s32 ready = 0;
 
-INCLUDE_ASM("asm/ovl/effect_338/nonmatchings/effect_338_2FF8", func_801A3504);
+    if ((arg0 < D_801B0240->unk4 && D_801B0240->unk2 != 0 && D_801B0240->unk1 == 0) || arg0 + 1 < D_801B0240->unk4) {
+        ready = 1;
+    }
+    if (ready == 0) {
+        func_801A333C();
+    }
+    return ready;
+}
+
+static s32 func_801A3504(s32 arg0) {
+    s32 ready = 0;
+
+    if ((arg0 < D_801B0240->unk4 && D_801B0240->unk2 != 0 && D_801B0240->unk1 == 0) || arg0 + 1 < D_801B0240->unk4) {
+        ready = 1;
+    }
+    if (ready == 0) {
+        func_801A333C();
+    }
+    return ready;
+}
 
 INCLUDE_ASM("asm/ovl/effect_338/nonmatchings/effect_338_2FF8", func_801A3598);
 

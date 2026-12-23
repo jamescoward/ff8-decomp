@@ -3,6 +3,7 @@
  * @brief Zombie
  */
 #include "common.h"
+#include "effect/effect_114_3144.h"
 
 INCLUDE_ASM("asm/ovl/effect_114/nonmatchings/effect_114_3144", func_801A3144);
 
