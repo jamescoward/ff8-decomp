@@ -13,11 +13,19 @@ typedef struct {
 
 #define FUNC_801A32DC_ARG0_UNKC_FLAG_1 0x1
 
+typedef struct {
+    /** 0x00 */ s16 unk0;
+    /** 0x02 */ s16 unk2;
+    /** 0x04 */ SVECTOR unk4;
+} D_801CDB80_entry;
+
+extern BattleSpriteAnim D_801BC0D8;
 extern func_800B2A84_List D_801BD860;
 extern u8 D_801BD870[2][0x8000];
 extern void *D_801CD870;
+extern D_801CDB80_entry D_801CDB80[40];
 
-void func_801A31AC(void);
+static void func_801A31AC(void);
 static s32 func_801A32DC(func_801A32DC_arg0 *arg0);
 
 INCLUDE_ASM("asm/ovl/effect_145/nonmatchings/effect_145", func_801A0000);
@@ -38,7 +46,28 @@ INCLUDE_ASM("asm/ovl/effect_145/nonmatchings/effect_145", func_801A1FCC);
 
 INCLUDE_ASM("asm/ovl/effect_145/nonmatchings/effect_145", func_801A296C);
 
-INCLUDE_ASM("asm/ovl/effect_145/nonmatchings/effect_145", func_801A31AC);
+static void func_801A31AC(void) {
+    BattleSpritePrim *prim = func_800B3698(sizeof(BattleSpritePrim));
+    s32 i;
+
+    prim->anim = &D_801BC0D8;
+    prim->flags = BATTLE_SPRITE_FLAG_ROTATE;
+    for (i = 0; i < 40; i++) {
+        if (D_801CDB80[i].unk0 >= 0) {
+            prim->frame = D_801CDB80[i].unk0;
+            prim->angle = D_801CDB80[i].unk4.pad * 4;
+            func_800C96E4(&D_801CDB80[i].unk4, D_801CDB80[i].unk2, -(D_801CDB80[i].unk2 >> 3));
+            D_801CD870 = func_800C9E10(prim, D_800FA5E8->ot, 2, D_801CD870);
+            if (!(D_800EEC5C & (BATTLE_STATE_UNK001 | BATTLE_STATE_UNK200))) {
+                D_801CDB80[i].unk0++;
+                if (D_801CDB80[i].unk0 >= 16) {
+                    D_801CDB80[i].unk0 = -1;
+                }
+            }
+        }
+    }
+    func_800B36B8(sizeof(BattleSpritePrim));
+}
 
 static s32 func_801A32DC(func_801A32DC_arg0 *arg0) {
     s32 running;
