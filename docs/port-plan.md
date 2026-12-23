@@ -426,6 +426,13 @@ item.
    (`port_effect_hits`), and ends a summon's boost first, since its damage waits for that.
 2. **Speed on the 3DS.** Keep the world map, busy fields and battles well inside their frame time
    in Azahar, with the pictures unchanged. The emulator's times are only a guide until item 4.
+
+   So far: in Azahar everything measured keeps its frame time. The game's core is busy 14 to 21 of the world map's
+   33 ms, 2 to 20 of a field's 33 (17 fields, the cafeteria and a room with 2800 polygons among them) and 14
+   to 27 of a battle's 67 (six encounters, two of them fought). In these 25 scenes, two frames each, at most
+   0.6% of the pixels are more than one colour step from the software renderer's. A readback, which stops the
+   CPU and the GPU for each other on a console and costs next to nothing in Azahar, now happens in none of
+   them: the world map had 3.5 a frame, for the palettes it tints. What is left needs the numbers of item 4.
 3. **The last battle stages** that aren't split yet: 37, 92, 137 and 147.
 4. **A test on a New 3DS** (Ask). Only the owner can do this. Until then, keep
    `port/tools/hwrun.py` and its instructions in `port/README.md` ready, so that it takes a few
