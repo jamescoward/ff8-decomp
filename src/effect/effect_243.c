@@ -2717,7 +2717,32 @@ void func_801A6DE8(void) {
 void func_801A6E7C(void) {
 }
 
-INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A6E84);
+void func_801A6E84(void) {
+    u8 *list; // The match needs the local; indexing D_801CD008 directly changes the registers.
+
+    D_801CCF5C->unk0 = 0;
+    D_801CCF5C->unk4 = D_801CCF64->unk7C;
+    list = D_801CD008;
+    while (list[D_801CCF5C->unk0] != D_801CD008_VALUE_FF) {
+        D_801CCF60->unk42 = list[D_801CCF5C->unk0];
+        // The match needs the byte offset added first, here and for unk38; indexing swaps the operands.
+        D_801CCF78 = GET_OFFSET(D_801CCF78_Struct, D_801CCF64->unk90,
+                                D_801CCF60->unk42 * sizeof(D_801CCF78_Struct));
+        D_801CCF60->unk4C = GET_OFFSET(u32, D_801CCF60->unk38,
+                                        (D_801CCF78->unk48 & D_801CCF78_STRUCT_UNK48_MASK_FFF) * sizeof(u32));
+        if (D_801CCF78->unk4C & D_801CCF78_STRUCT_UNK4C_FLAG_1) {
+            D_801CCF5C->unk4 = D_801CCF64->unk7C;
+            D_801CCF64->unk7C = D_801CCF64->unkD8.word | D_801CCF64_STRUCT_UNK7C_FLAG_80000000;
+            D_801AE4DC[D_801CCF78->unk1C]();
+            D_801CCF64->unkD8.word = D_801CCF64->unk7C;
+            D_801CCF64->unk7C = D_801CCF5C->unk4;
+        } else {
+            D_801CCF64->unk7C |= D_801CCF64_STRUCT_UNK7C_FLAG_80000000;
+            D_801AE4DC[D_801CCF78->unk1C]();
+        }
+        D_801CCF5C->unk0++;
+    }
+}
 
 void func_801A703C(void) {
     D_801CCF7C++;
@@ -3019,7 +3044,7 @@ void func_801A77B0(void) {
         entry = D_801CCF60;
         value = D_801CCF7C[3] << 7;
         D_801CCF64->unkDC = value;
-        D_801CCF64->unkD8 = D_801CCF64->unkD4 + entry->unk41 * value;
+        D_801CCF64->unkD8.ptr = D_801CCF64->unkD4 + entry->unk41 * value;
         break;
     default:
         D_801CCF64->unk70 = D_801CCF64->unk74.ptr = GET_OFFSET(u8, base, value);
