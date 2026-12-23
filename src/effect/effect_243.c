@@ -59,8 +59,9 @@ typedef struct {
 } func_801A54B0_view;
 
 /**
- * func_801A2A48 and func_801A2E54 put a scale vector at 0xD4 whose unused last word is the first word of the matrix
- * behind it. D_801CCF5C_Struct and func_801A54B0_view have a matrix or a vector starting at 0xD0 there instead.
+ * func_801A2A48, func_801A2CE8 and func_801A2E54 put a scale vector at 0xD4 whose unused last word is the first
+ * word of the matrix behind it. D_801CCF5C_Struct and func_801A54B0_view have a matrix or a vector starting at 0xD0
+ * there instead.
  */
 typedef union {
     struct {
@@ -112,7 +113,7 @@ MATRIX *func_801A21F8(struct EffectAttachment *arg0, s32 arg1, s32 arg2, MATRIX 
 s32 func_801A247C(VECTOR *arg0, MATRIX *arg1);
 void func_801A299C(void);
 static void func_801A2A48(void);
-void func_801A2CE8(void);
+static void func_801A2CE8(void);
 void func_801A2F20(SVECTOR *arg0, SVECTOR *arg1, s32 arg2, s32 arg3);
 void func_801A45AC(s16 *arg0);
 void func_801A510C(u32 arg0);
@@ -834,7 +835,32 @@ void func_801A2BB4(void) {
     ScaleMatrix(&matrix->mtx, &unk5C->unkF0.vec);
 }
 
-INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A2CE8);
+static void func_801A2CE8(void) {
+    D_801CD108_Struct *entry = func_801A13B4(D_801CCF78->unk9C);
+    func_801A2E54_view *view;
+    D_801CD108_Struct *matrix;
+
+    gte_SetRotMatrix(&entry->mtx);
+    gte_SetTransMatrix(&entry->mtx);
+    gte_ldv0(&D_801CD088);
+    gte_rt();
+    gte_mvlvtr();
+    view = (func_801A2E54_view *)D_801CCF5C;
+    view->vector.unkD4.vx = D_801CCF78->unk8C.vx << 4;
+    view->vector.unkD4.vy = D_801CCF78->unk8C.vy << 4;
+    view->vector.unkD4.vz = D_801CCF78->unk8C.vz << 4;
+    matrix = &view->matrix.unkE0;
+    matrix->words[0] = entry->words[0];
+    matrix->words[1] = entry->words[1];
+    matrix->words[2] = entry->words[2];
+    matrix->words[3] = entry->words[3];
+    matrix->words[4] = entry->words[4];
+    matrix->mtx.t[0] = entry->mtx.t[0];
+    matrix->mtx.t[1] = entry->mtx.t[1];
+    matrix->mtx.t[2] = entry->mtx.t[2];
+    ScaleMatrix(&matrix->mtx, &view->vector.unkD4);
+    gte_SetRotMatrix(&matrix->mtx);
+}
 
 void func_801A2E54(SVECTOR *arg0, s32 arg1) {
     D_801CD108_Struct *entry = func_801A13B4(D_801CCF78->unk9C);
