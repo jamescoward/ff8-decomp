@@ -154,6 +154,8 @@ s32 func_800BF0E8(u8 *a0) {
     u8 *ptr = *(u8 **)(a0 + 0x10);
 
     switch (state) {
+    default: // first, because the match needs it there
+        return 1;
     case 0:
         if (func_800BD3A0() != 0) {
             return 0;

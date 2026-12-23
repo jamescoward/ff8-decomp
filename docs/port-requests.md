@@ -71,11 +71,10 @@ Answered for `func_800981BC` (commit 2c4ce7d): it was the asm-only segment `be_d
 caller. It copies the card game's rule bits and trade rule from `D_80082C90` and picks each player's hand
 layout from two of the bits.
 
-Found for `func_800211B4`, but it needs a person: it already has C, as `giveCharacterMagic` in
-`src/game.c`. That name isn't in `config/symbols.main.txt`, so the field calls the function by its address.
-A person has to approve the name's line there (`giveCharacterMagic = 0x800211B4; // type:func size:0xDC`).
-Then its prototype can go in `include/game.h`, and the two calls in `fe_object6.c` and `fe_object7.c` can use
-the name. Every binary still matched when this was tried.
+Answered for `func_800211B4`: it already had C, as `giveCharacterMagic` in `src/game.c`, but the name
+wasn't in `config/symbols.main.txt`, so the field called the function by its address. The owner approved
+the name's line there. Its prototype is in `include/game.h`, and `fe_object6.c` and `fe_object7.c` use
+the name.
 
 ## R4. Symbol types
 
@@ -407,7 +406,11 @@ not a hand-written `.s` beside the C as in R2, and no new subsegment in `config/
 `tools/emu/nonmatching.py` on the world fixture checks the projected output. The C can't trap
 on overflow, which the original only does if a counter or pointer it adds to overflows.
 
-Until then: nothing, since the port doesn't reach them yet.
+Done: all four have C. So do the two matrix functions `func_800C3278` calls, `func_800C3B74` and
+`func_800C3CE4`, and `func_800BF80C`, which draws the map's blocks when the player flies the
+Ragnarok. `func_800C3278` keeps a loop counter in `$t9` over its calls to the two matrix functions,
+which never write it, so `equiv.py` now keeps such registers for the original when the callee is
+handwritten.
 
 ## R24. The battle stage's load address taken from a function's name
 
@@ -529,6 +532,23 @@ battle's frames from when the stage shows (`mark: func_800BAEE8`, `frames: [25, 
 for the RAM check either compare the two halves of each double buffer crosswise or list
 `D_80106000`, `D_800F1BE8` and `D_800F606C` under `ignore`.
 
+Answered for the screenshots, by the owner's decision of 23 December 2026: the check counts
+`func_800BAEE8`'s frames, 25 and 1025. `config/nightly.yaml` is all that changed. With all 129
+functions that can be swapped in (44 of them run in the battle), both screenshots are identical. At
+the old frames, the same functions give 44,064 and 4,228 pixels of difference. A deliberate break is
+still caught: moving the screen's centre one pixel in `func_800C675C`'s C changes 38,883 and 36,881
+pixels of the 69,120. Frame 25 is on vblank 2355 in both runs, and frame 1025 on 6356 with the
+original code and 6357 with the C.
+
+`emu-battle-ram` still differs, by 28,320 and 69,676 bytes, and so can't show a new difference yet.
+Nothing was added to `ignore`. `D_800E3F78` is 0 in one run and 1 in the other at both frames, as
+above, so the two runs use opposite halves of the double buffers, which hold 27,784 and 67,968
+of those bytes. Compared crosswise, with pointers into the other half taken as equal, the halves
+agree but for 176 bytes of old data that sit in the same half in both runs, and 4 words at frame 25
+and 3 at frame 1025 that nobody has traced. Outside the double buffers, 536 and 1,708 bytes
+differ, most of them in `g_animCurveFadeIn`, `D_801E8000`, `D_80063388` and `D_800FB458`. Nobody has
+traced those either. Comparing the halves crosswise in the RAM check is still open.
+
 ## R28. Primitives in arrays the C defines
 
 `src/world/we_object4.c` defines the world map's strip primitives as `static` arrays (`D_800D3510`
@@ -590,11 +610,28 @@ field, world, battle and menu sources (the effect overlays weren't looked at):
   `func_800B00E8` (`bc_object8`), `func_800B0F9C`, `func_800B1050` (`bc_object9`),
   `func_800BB084`, `func_800BEFD0` (`bc_object11`), `func_800BF0E8`,
   `func_800C07B4` (`bc_object12`), `func_800C372C` (`bc_object13`).
+
+  Answered: `func_8009B270`, `func_8009B390`, `func_8009BB98`, `func_800A7080`, `func_800AA71C`,
+  `func_800AA768`, `func_800AA840`, `func_800AA980`, `func_800AA9C8`, `func_800AAA10`, `func_800B00E8`
+  and `func_800BF0E8` now return what the PS1 leaves in `$v0`. The first two are still unset when
+  their count is 0, which no caller passes.
+  `func_800AE6F8` matches with its loop condition kept in a local and returned, as in
+  `func_8009BB98`, but hasn't been changed yet.
+  No matching form was found for the rest. `func_800A774C`: nothing sets `$v0` on that path.
+  `func_800A9370`: a character id above 10. `func_800AA88C`: a comparison other than 0 or 3.
+  `func_800B0F9C`, `func_800B1050`: `0x30` set in the target info. `func_800BB084`: the queue is full.
+  `func_800BEFD0`: a state above 2. `func_800C372C`: cases 0x12 and 0x14 and unlisted values.
+  `func_800A8B7C` and `func_800C07B4` cover every value, so they never get to their end.
+
 - `src/world/`: `func_8009AEE4`, `func_8009B358` (`we_object1`), `func_800AC0A0` (`we_object5`),
   `func_800BB150` (`we_object9`), `func_800BD998`, `func_800BDEF4`, `func_800BE7FC`,
   `func_800BEED4` (`we_object10`).
 - `src/field/`: `func_800A9434` (`fe_object1b`).
 - `src/menu/`: `func_801F0994` (`menumain2`), `func_801E688C` (`menutips`).
+
+  Answered for `func_801E688C`, which now returns 0 without a Boko. No caller uses a value from
+  `func_801F0994`, and making it `void` changes the code of a caller in `entity_naming.c`.
+
 - `src/ui/`: `setDialogBrightness`, `getDialogChoice` (`dialog`).
 
 Each needs `return` in front of the call or value it leaves in `$v0`, or a `void` return type if no
@@ -615,7 +652,7 @@ In these the caller reads the value, and on the PS1 it is always the same:
 In the rest, the path is one no caller has been seen to take (a `switch` with no `default`), or
 nothing reads the value.
 
-Until then: `port/config/patches.txt` adds these five values.
+Until then: `port/config/patches.txt` adds the values the C can't return.
 
 ## R31. A division by zero the PS1 allows
 

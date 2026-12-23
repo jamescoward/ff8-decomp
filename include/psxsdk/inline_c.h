@@ -186,6 +186,11 @@
     : "r"(r0)                                             \
     : "$12", "$13", "$14")
 
+/* Load the packed X and Y of V0. */
+#define gte_ldVXY0(r0) __asm__ volatile (                 \
+    "mtc2   %0, $0"                                       \
+    : : "r"(r0))
+
 /* Load packed screen coordinates for the NCLIP winding test. */
 #define gte_ldsxy3(r0, r1, r2) __asm__ volatile (         \
     "mtc2 %0, $12;"                                       \
