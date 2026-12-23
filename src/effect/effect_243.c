@@ -2669,7 +2669,28 @@ void func_801A8CDC(void) {
 
 INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A8D5C);
 
-INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A91B0);
+void func_801A91B0(void) {
+    SVECTOR *pos = &D_801CCF6C->unk60[D_801CCF78->unk18.bytes[3]]->pos;
+    s32 value = D_801CCF7C[1];
+
+    if (value != D_801CCF7C_VALUE_7654) {
+        value += pos->vx;
+        D_801CCF78->unk50[3].word = value << 16;
+    }
+    value = D_801CCF7C[2];
+    if (value != D_801CCF7C_VALUE_7654) {
+        value += pos->vy;
+        D_801CCF78->unk50[4].word = value << 16;
+    }
+    value = D_801CCF7C[3];
+    if (value != D_801CCF7C_VALUE_7654) {
+        value += pos->vz;
+        D_801CCF78->unk50[5].word = value << 16;
+    }
+    D_801CCF78->unk18.bytes[0] = 1;
+    D_801AE2F0[1]();
+    D_801CCF7C += 4;
+}
 
 void func_801A92A8(void) {
     D_801CCF78_Struct *entry = D_801CCF78;
