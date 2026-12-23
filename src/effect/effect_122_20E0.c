@@ -4,12 +4,12 @@
  */
 #include "common.h"
 #include "effect/effect_122.h"
+#include "effect/lib/func_801A0020.h"
 #include "effect/effect_122_20E0.h"
 #include "effect/effect_122_2FE8.h"
 #include "effect/lib/interpolate.h"
 #include "effect/lib/rot.h"
 #include "psxsdk/inline_c.h"
-#include "effect/lib/func_801A0020.h"
 
 void func_801A20E0(EffectVertexAnim *arg0, s32 arg1, s32 arg2, s32 arg3, SVECTOR *arg4);
 
