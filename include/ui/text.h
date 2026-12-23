@@ -22,6 +22,9 @@ enum {
     MSG_CMD_WAIT = 0x09 /**< Argument is a delay in frames. */
 };
 
+// Bit of a text glyph number that selects the font's second texture page.
+#define TEXT_GLYPH_PAGE2 0x400
+
 enum {
     DIALOG_COLOR_UNK0 = 0,
     DIALOG_COLOR_GRAY = 1,

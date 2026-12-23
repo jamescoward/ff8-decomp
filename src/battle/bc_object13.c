@@ -1288,7 +1288,7 @@ s32 func_800C4968(s32 a0) {
  * @param a0 Sound request parameter.
  * @param a1 Pointer to completion flag byte.
  */
-void func_800C49A8(s32 a0, u8 *a1) {
+void func_800C49A8(u8 *a0, u8 *a1) {
     u8 *result;
     sndCmdE2(a0);
     sndUploadSampleBank(a0, D_800F1B7C);

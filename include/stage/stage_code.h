@@ -2,9 +2,13 @@
 #define STAGE_STAGE_CODE_H
 
 /**
- * The code of the battle stages that work like stage 6. They only differ in D_800EF7F0, which a stage's
- * source file gives as STAGE_D_800EF7F0 before including this. The names are stage 6's: another stage's
- * symbols file has them at that stage's own addresses.
+ * The code of the battle stages that work like stage 6. What differs is defined by a stage's source file
+ * before it includes this: STAGE_D_800EF7F0, the value for D_800EF7F0, and in some stages
+ * STAGE_FUNC_8013E53C, the storage class and type of a function the others don't have. A stage that
+ * defines STAGE_HAS_D_8013E9A0 keeps its texture's CLUT in memory, and one that defines
+ * STAGE_OWN_FUNC_8013E540 has its own C for that function, after the include. The names are stage
+ * 6's, and stage 8's for func_8013E53C: another stage's symbols file has them at that stage's own
+ * addresses.
  */
 #include "common.h"
 #include "battle.h"
@@ -13,6 +17,7 @@
 #include "battle/bc_object10.h"
 #include "battle/bc_object11.h"
 #include "battle/bc_object13.h"
+#include "battle/bc_object14.h"
 #include "item.h"
 #include "psxsdk/libgte.h"
 #include "stage/stage.h"
@@ -20,10 +25,19 @@
 
 #define FUNC_8013E2E0_ROTATING_PART 3
 
+/** The stage's texture up to its CLUT, with the TIM's headers as one. Tim's nested sections don't match. */
+typedef struct {
+    /** 0x00 */ u8 pad0[0x14];
+    /** 0x14 */ u16 clut[1];
+} func_8013E000_tim;
+
 static void func_8013E0BC(func_8013E0BC_arg0 *arg0);
 static void func_8013E270(u8 *arg0);
 static void func_8013E2BC(func_8013E0BC_arg0 *arg0);
 static void func_8013E2E0(void);
+#ifdef STAGE_FUNC_8013E53C
+STAGE_FUNC_8013E53C func_8013E53C(s32 arg0);
+#endif
 static s32 func_8013E540(func_8013E540_arg0 *arg0);
 
 extern CVECTOR D_8013E58C;
@@ -34,8 +48,11 @@ extern func_8013E540_arg0 D_8013E5B8;
 extern func_800B2A38_arg0 D_8013E5C8;
 extern u8 D_8013E5D8[];
 extern func_8013E0BC_arg0 D_8013F37C;
-extern u8 *D_800EF7EC;
+extern u16 *D_800EF7EC;
 extern s16 D_800EF7F0;
+#ifdef STAGE_HAS_D_8013E9A0
+extern u16 *D_8013E9A0;
+#endif
 
 void *func_8013E000(s32 arg0) {
     func_8013E540_arg0 *node;
@@ -46,6 +63,11 @@ void *func_8013E000(s32 arg0) {
         return NULL;
     case 1:
         func_8013E2BC(&D_8013F37C);
+#ifdef STAGE_HAS_D_8013E9A0
+        // The texture's CLUT and what follows it, 16 rows of 256 colours, stay in memory.
+        D_8013E9A0 = ((func_8013E000_tim *)((u8 *)&D_8013F37C + D_8013F37C.tim))->clut;
+        func_800B91B4((s32)(D_8013E9A0 + 256 * 16));
+#endif
         return NULL;
     case 2:
         func_800B2A00(&D_8013E5C8, &D_8013E5B8, sizeof(D_8013E5B8), 1);
@@ -79,7 +101,7 @@ static void func_8013E0BC(func_8013E0BC_arg0 *arg0) {
         }
     }
     D_800EF7F0 = STAGE_D_800EF7F0;
-    D_800EF7EC = (u8 *)arg0 + arg0->unk14;
+    D_800EF7EC = (u16 *)((u8 *)arg0 + arg0->unk14);
     if ((u8 *)arg0 + arg0->tim == (u8 *)arg0 + arg0->unk14) {
         D_800EF7EC = NULL;
     }
@@ -144,16 +166,29 @@ static void func_8013E2E0(void) {
     func_800B36B8(sizeof(func_8013E2E0_work));
 }
 
+#ifdef STAGE_FUNC_8013E53C
+STAGE_FUNC_8013E53C func_8013E53C(s32 arg0) {
+    if (!(D_800EF734 & D_800EF734_FLAG_2)) {
+        func_800C599C(D_800EF7EC, arg0);
+    }
+}
+#endif
+
+#ifndef STAGE_OWN_FUNC_8013E540
 static s32 func_8013E540(func_8013E540_arg0 *arg0) {
     switch (arg0->unkC) {
     case 0:
         arg0->unkC++;
         break;
     case 1:
+#ifdef STAGE_FUNC_8013E53C
+        func_8013E53C(0);
+#endif
         func_8013E2E0();
         break;
     }
     return 0;
 }
+#endif
 
 #endif
