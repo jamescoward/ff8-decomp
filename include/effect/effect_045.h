@@ -28,6 +28,7 @@ void func_801A0460(void);
 void func_801A04C8(void);
 void func_801A052C(void);
 void func_801A058C(void);
+void func_801A05E8(s16 arg0);
 void func_801A0658(s16 arg0);
 void func_801A0734(s16 arg0);
 void effectMatrixIdentity(MATRIX *m);
