@@ -1415,7 +1415,24 @@ INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A8254);
 
 INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A8314);
 
-INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A83B0);
+void func_801A83B0(void) {
+    BattleTint *tint = D_800EF738;
+    // The match needs the count set once before the branch, and loops that count down and walk a pointer.
+    s32 count = 4;
+
+    if (D_801CCF60->unk4A & D_801CCF60_STRUCT_UNK4A_FLAG_8000) {
+        for (; count > 0; count--) {
+            tint->unk001_1 = 0;
+            tint++;
+        }
+    } else {
+        for (; count > 0; count--) {
+            tint->unk001_1 = 1;
+            tint++;
+        }
+    }
+    D_801CCF7C++;
+}
 
 void func_801A8428(void) {
     // The script holds a byte offset into the struct, and the value there is a byte or a halfword.
