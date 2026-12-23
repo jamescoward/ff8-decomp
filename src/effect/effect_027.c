@@ -296,7 +296,8 @@ static void func_801A9888(EffectEntity *entity) {
             entity->unk02E++;
             entity->pc--;
         } else {
-            entity->unk060 = 10;
+            /* The byte trio at unk060 is this script's countdown, one halfword wide. */
+            *(s16 *)entity->unk060 = 10;
             entity->pc++;
         }
     }
@@ -304,7 +305,8 @@ static void func_801A9888(EffectEntity *entity) {
 
 /** @brief Opcode handler: spawn the tint fade-out once the wait runs out. */
 static void func_801A98EC(EffectEntity *entity) {
-    if (--entity->unk060 <= 0) {
+    /* The byte trio at unk060 is this script's countdown, one halfword wide. */
+    if (--*(s16 *)entity->unk060 <= 0) {
         effectSpawnTask(&D_801D3854, func_801A9394, 0x40, entity);
         entity->pc++;
     }

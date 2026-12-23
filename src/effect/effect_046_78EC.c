@@ -160,7 +160,7 @@ static void func_801A8944(EffectEntity *entity) {
             entity->pc--;
         } else {
 
-            entity->unk060 = 5;
+            *(s16 *)entity->unk060 = 5;
             entity->pc++;
         }
     }

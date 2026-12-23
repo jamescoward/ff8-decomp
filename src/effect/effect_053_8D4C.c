@@ -232,7 +232,7 @@ INCLUDE_ASM("asm/ovl/effect_053/nonmatchings/effect_053_8D4C", func_801A9844);
 
 static void func_801A98A8(EffectEntity *entity) {
 
-    if (--entity->unk060 <= 0) {
+    if (--*(s16 *)entity->unk060 <= 0) {
         effectSpawnTask(&D_801D55D8, func_801A9350, 0x40, entity);
         entity->pc++;
     }
