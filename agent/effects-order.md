@@ -13,6 +13,10 @@ data uses it. The battles that missed it are from a run of the port (`agent/effe
 | 315 | 0 | 2 |  |  | 34 |
 | 20 | 0 | 1 |  |  | 29 |
 | 303 | 0 | 1 |  |  | 26 |
+| 17 | 0 | 0 |  |  | 2 |
+| 18 | 0 | 0 |  |  | 78 |
+| 110 | 0 | 0 |  |  | 18 |
+| 11 | 0 | 11 |  |  | 18 |
 | 144 | 4 | 16 | yes | magic | 11 |
 | 15 | 0 | 13 |  | item | 19 |
 | 141 | 0 | 0 |  |  | 4 |
@@ -220,7 +224,6 @@ data uses it. The battles that missed it are from a run of the port (`agent/effe
 | 134 | 0 | 7 |  |  | 9 |
 | 234 | 0 | 33 |  |  | 47 |
 | 135 | 0 | 7 |  |  | 10 |
-| 11 | 0 | 11 |  |  | 18 |
 | 213 | 0 | 11 |  |  | 18 |
 | 170 | 0 | 10 |  |  | 18 |
 | 30 | 0 | 11 |  |  | 22 |
@@ -327,6 +330,10 @@ Notes:
 - **315:** battle 104, the Fake President on disc 1, and 832. Its end also brings in his second form, with `func_800AB11C`.
 - **20:** battle 63, NORG on disc 2. Its end also brings in his second form, with `func_800AB11C`.
 - **303:** battle 363, Sphinxaur. Its end also brings in the second form, with `func_800AB11C`.
+- **17:** Elvoret's entrance in the Dollet tower on disc 1. Without it the boss can't be seen in the whole fight.
+- **18:** Elvoret's death in the Dollet tower on disc 1.
+- **110:** runs just before 17 in the Dollet tower.
+- **11:** one of Elvoret's attacks in the Dollet tower.
 - **144:** Blizzard. Fire, Thunder and Cure have all their C.
 - **15:** drawing magic to stock it: `src/battle/bc_object3.c` gives command 6 this number. Drawing to cast uses the spell's own effect.
 - **141:** Renzokuken. The target's file gives the effect, by how badly hurt Squall is and a random number: 160, 141, 259, 332 or 333 for nearly every monster. `func_801A2BB0`, `func_801A2F44`, `func_801A3558`, `func_801A3610`, `func_801A36DC`, `func_801A3ED0` and `func_801A4148` are the same in all 16 Renzokuken effects, the single monsters' ones too, so match these first.
