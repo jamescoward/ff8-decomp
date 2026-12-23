@@ -2274,7 +2274,13 @@ void func_801ACEF0(void) {
 
 INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801ACF38);
 
-INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801ACFD0);
+void func_801ACFD0(void) {
+    D_801CCF78->unkB8[1].ptr = NULL;
+    D_801CCF78->unkCC &= 0x2FFFFFF;
+    D_801CCF78->unkD8 = func_801A16FC(D_801CCF7C[1]);
+    func_801A1188(D_801CCF60->unk4A >> 9);
+    D_801CCF7C += 2;
+}
 
 void func_801AD058(void) {
     D_801CCF78->unkB8[1].ptr = D_801CCF7C + 1;
