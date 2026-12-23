@@ -242,6 +242,11 @@ typedef struct {
     /* 0x04 */ EffectAnim *anims;
 } EffectAnimSet;
 
+typedef struct {
+    /** 0x00 */ u16 unk0;
+    /** 0x02 */ u16 unk2;
+} EffectEntityUnk110; /* 0x4 */
+
 /**
  * @brief One running effect script.
  *
@@ -300,8 +305,14 @@ typedef struct EffectEntity {
     /** 0x8C */ s16 unk08C;
     /** 0x8E */ u8 pad08E[0xC4 - 0x8E];
     /* 0xC4 */ s16 unk0C4;
-    /* 0xC6 */ u8 pad0C6[0x100 - 0xC6];
-} EffectEntity; /* >= 0x100 */
+    /* 0xC6 */ u8 pad0C6[0x110 - 0xC6];
+    /** 0x110 */ EffectEntityUnk110 *unk110;
+    /** 0x114 */ u8 pad114[0x12C - 0x114];
+    /** 0x12C */ u16 unk12C;
+    /** 0x12E */ u16 unk12E;
+    /** 0x130 */ u16 unk130;
+    /** 0x132 */ s16 unk132;
+} EffectEntity; /* >= 0x134 */
 
 /** @brief One step of an effect script: the handler for a single @c pc value. */
 typedef void (*EffectHandler)(EffectEntity *);

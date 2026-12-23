@@ -37,5 +37,25 @@
   ],
   "status": "matched",
   "updated": "2026-12-16"
+ },
+ "asm/ovl/effect_047/nonmatchings/effect_047_C808/func_801AE4C0": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Second of the three handlers in func_801AE56C's table, which picks one by entity->pc. If the entity's stop flag is set it increments pc. Otherwise it waits for D_801D955C->unk164 to reach zero, then moves D_801D9560 on to the next 16-byte record and decrements pc, which returns to the first handler. When the current record's first halfword is 6, it also waits for D_801D955C->unk16A to be nonzero and clears it before moving on."
+  ],
+  "status": "matched",
+  "updated": "2026-12-23"
+ },
+ "asm/ovl/effect_047/nonmatchings/effect_047_C808/func_801AF194": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "It is the third entry (index 2) in the handler table that func_801AF3FC dispatches through by the entity's pc. It calls func_801AE0F8 every time it runs and advances the entity's pc by one only when that returns 1, which happens when D_801D955C's halfword at 0x166 is 0 and the current D_801D9560 record's first halfword is 0 (func_801AE0F8 then sets the 0x166 halfword to 1 and moves D_801D9560 on by one 0x10-byte record)."
+  ],
+  "status": "matched",
+  "updated": "2026-12-23"
  }
 }

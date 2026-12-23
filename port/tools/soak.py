@@ -4,7 +4,8 @@
 (docs/port-plan.md task D5).
 
     soak.py --disc DISC [--kind field|battle|world] [--frames N] [--seed N] [--party A,B] [--var256 N]
-            [--disc-number N] [--continue-missing] [--jobs N] [--seconds N] [--program build/port/host/ff8] [--out build/port/soak] [ID...]
+            [--fight LEVEL] [--disc-number N] [--continue-missing] [--jobs N] [--seconds N]
+            [--program build/port/host/ff8] [--out build/port/soak] [ID...]
 
 An ID is a field's number, a battle's encounter or a world map entrance, or START-END (END included).
 Without any, every field on the disc is run (it takes the extracted disc: make extract). A few of those
@@ -13,6 +14,13 @@ several times faster than the game. The same seed presses the same buttons.
 
 For another disc than the first, give its image and --disc-number, and name the fields: the list without any
 is disc 1's (docs/port-plan.md has disc 2's).
+
+With --fight each battle is played to its end by a party of that level that has everything (kit=4 in
+port/runtime/scenario.c): the buttons go through the command menus at random, and one battle in ten is
+run from. The party, its commands and the buttons go by the seed and the battle, and are all in the fixture,
+so the emulator can play the same (tools/emu/scenario.lua). A run passes when the battle ends, however it ends,
+and the game goes on for two more seconds. For each it prints how it ended and what the port left out. Give
+--frames enough: 30000 is about eight minutes.
 
 With --continue-missing a function with no C yet returns 0, and the names of all that were called come
 at the end. The game may then hang or go wrong by itself.
@@ -25,6 +33,7 @@ import argparse
 import collections
 import concurrent.futures
 import os
+import random
 import re
 import struct
 import subprocess
@@ -68,6 +77,38 @@ def stack(command, seconds):
     return " < ".join(names) or "it didn't crash in gdb"
 
 
+CROSS, CIRCLE, TRIANGLE, UP, RIGHT, DOWN, LEFT, ESCAPE = 0x40, 0x20, 0x10, 0x1000, 0x2000, 0x4000, 0x8000, 0x3
+CHOICES = [CROSS] * 55 + [DOWN] * 22 + [UP] * 8 + [LEFT] * 4 + [RIGHT] * 4 + [CIRCLE] * 2 + [TRIANGLE] * 3 + [0] * 2
+LIMIT_BREAK = [RIGHT, RIGHT | CROSS, RIGHT, 0]  # on Attack, when the character has one: Right has to stay held
+MENU_FRAME = 60  # the first menus come up soon after
+MAX_CHANGES = 4096  # as many as a fixture takes (MAX_PADS)
+
+
+def fight(args, number):
+    """The fixture's lines for a party that fights the battle, with its buttons by the battle's frames."""
+    pick = random.Random("%d %d" % (args.seed, number))
+    party = pick.sample(range(1, 6), 2)
+    lines = ["buffer=1", "party1=%d" % party[0], "party2=%d" % party[1], "kit=4", "level=%d" % args.fight]
+    presses, frame = [], MENU_FRAME
+    if pick.random() < 0.1:
+        presses.append("%d:%d" % (frame, ESCAPE))
+    else:
+        while len(presses) < MAX_CHANGES - len(LIMIT_BREAK):
+            for button in LIMIT_BREAK if pick.random() < 0.05 else [pick.choice(CHOICES), 0]:
+                presses.append("%d:%d" % (frame, button))
+                frame += 3 if button else 2 + pick.randrange(3)
+    return lines + ["pad=" + ",".join(presses[i:i + 30]) for i in range(0, len(presses), 30)]
+
+
+def ending(text):
+    """How a battle ended, and what the port left out of it, from the log."""
+    over = re.search(r"^battle: over at vblank (\d+), (\d+) won, (\d+) lost, (\d+) escaped", text, re.M)
+    how = [name for name, count in zip(("won", "lost", "escaped"), over.groups()[1:]) if count != "0"]
+    left_out = sorted(set(re.findall(r"^effect: it calls e(\d+)_", text, re.M)))
+    return "%s after %s vblanks%s" % (" and ".join(how) or "over, but not counted", over.group(1),
+                                      ", without effects " + " ".join(left_out) if left_out else "")
+
+
 def run(args, number):
     name = "%s%d" % (args.kind, number)
     fixture = os.path.join(args.out, name + ".txt")
@@ -79,8 +120,11 @@ def run(args, number):
             f.write("disc=%d\n" % args.disc_number)
         if args.var256 is not None:
             f.write("var256=%d\n" % args.var256)
+        if args.fight is not None:
+            f.write("\n".join(fight(args, number)) + "\n")
     command = [args.program, "--disc", args.disc, "--psxrel", args.psxrel, "--software", "--no-wait", "--scenario", fixture,
-               "--pad-random", str(args.seed + number), "--frames", str(args.frames)]
+               "--frames", str(args.frames)]
+    command += ["--pad-random", str(args.seed + number)] if args.fight is None else ["--after-battle", "120"]
     command += ["--continue-missing"] * args.continue_missing
     log = os.path.join(args.out, name + ".log")
     with open(log, "wb") as f:
@@ -90,6 +134,11 @@ def run(args, number):
             return number, "still running after %d seconds" % args.seconds
     text = open(log, errors="replace").read()
     fatal = re.search(r"^fatal: (.*)", text, re.M)
+    if args.fight is not None and status == 0:
+        if "\nbattle: stopping" not in text:
+            return number, "it doesn't end"
+        print("battle %d: %s" % (number, ending(text)), flush=True)
+        return number, None
     if status == 0 and "\nframes: stopping" in text:
         return number, None
     if fatal:
@@ -107,6 +156,7 @@ def main():
     ap.add_argument("--seed", type=int, default=1)
     ap.add_argument("--party", type=lambda text: [int(n) for n in text.split(",")], default=[])
     ap.add_argument("--var256", type=int)
+    ap.add_argument("--fight", type=int, metavar="LEVEL")
     ap.add_argument("--disc-number", type=int)
     ap.add_argument("--continue-missing", action="store_true")
     ap.add_argument("--jobs", type=int, default=os.cpu_count())
@@ -120,6 +170,10 @@ def main():
     os.makedirs(args.out, exist_ok=True)
     if not args.ids and (args.kind != "field" or args.disc_number not in (None, 1)):
         ap.error("name the %s IDs" % args.kind)
+    if args.fight is not None and args.kind != "battle":
+        ap.error("--fight is for --kind battle")
+    if args.fight is not None and args.party:
+        ap.error("--fight picks its own party")
     numbers = [number for some in args.ids for number in some] or fields()
     stopped = 0
     with concurrent.futures.ThreadPoolExecutor(args.jobs) as pool:
@@ -135,7 +189,8 @@ def main():
             missing.update(set(re.findall(r"^missing: (\S+)", text, re.M)))
         for name, runs in missing.most_common():
             print("no C: %s, in %d runs" % (name, runs))
-    print("%d of %d reached %d frames" % (len(numbers) - stopped, len(numbers), args.frames))
+    print("%d of %d %s" % (len(numbers) - stopped, len(numbers),
+                           "reached %d frames" % args.frames if args.fight is None else "battles ended"))
     return 1 if stopped else 0
 
 

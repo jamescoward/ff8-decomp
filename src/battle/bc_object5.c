@@ -759,7 +759,7 @@ void func_800AB1AC(s32 arg0) {
 * @param a0 Value to store as halfword.
 */
 
-void func_800AB208(u16 arg0) {
+void func_800AB208(s32 arg0) {
     TaskEntry* currentEntry = &D_800ED148.taskData[func_8009B3D0(func_800AB1AC)];
     
     currentEntry->timer = arg0;

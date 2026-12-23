@@ -238,6 +238,16 @@
   "status": "matched",
   "updated": "2026-12-23"
  },
+ "asm/ovl/effect_045/nonmatchings/effect_045_6820/func_801A7584": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "One of the five step handlers that func_801A7674 picks by the entity's pc. It waits until the halfword at 0x48 of the overlay state D_801A7B80 equals 1, then passes the animation part selected by the entity's unk02A and unk02B to the battle function func_800BFE1C and advances pc by one."
+  ],
+  "status": "matched",
+  "updated": "2026-12-23"
+ },
  "asm/ovl/effect_045/nonmatchings/effect_045_6820/func_801A7604": {
   "attempts": 1,
   "best_diff": 0,
