@@ -9,6 +9,17 @@
 #include "effect/effect_207_6684.h"
 
 typedef struct {
+    /** 0x00 */ func_800B2A84_Node node;
+    /** 0x0C */ SVECTOR unkC;
+    /** 0x14 */ s16 unk14;
+    /** 0x16 */ s16 unk16;
+    /** 0x18 */ s16 unk18;
+    /** 0x1A */ s8 unk1A;
+    /** 0x1B */ s8 unk1B;
+    /** 0x1C */ s8 unk1C;
+} func_801A6684_arg0;
+
+typedef struct {
     /** 0x00 */ s32 unk0;
     /** 0x04 */ s32 unk4;
     /** 0x08 */ SVECTOR unk8[1];
@@ -40,13 +51,16 @@ typedef struct {
 } D_801B1BD4_data;
 
 extern u8 D_801A8A74[];
+extern BattleSpriteAnim D_801A8C10;
 extern func_800B2A84_List D_801AFA00;
 extern D_801B1BD4_data D_801B1BD4;
 extern EffectAnimSet *D_801D3600;
 extern BattleEffectSlot *D_801D3604;
 extern func_801A83E0_arg0 D_801D3610;
+extern void *D_801D3624;
 extern D_801B1BD4_data *D_801D3628;
 
+static s32 func_801A6684(func_801A6684_arg0 *arg0);
 static s32 func_801A768C(RECT *arg0, SVECTOR *arg1, s32 *arg2);
 static void func_801A7890(s32 arg0, s32 arg1, SVECTOR *arg2);
 void func_801A7E60(func_801A839C_scratch *arg0);
@@ -56,7 +70,27 @@ void func_801A82CC(D_801A8E20_Struct *arg0);
 static void func_801A839C(D_801A8E20_Struct *arg0);
 s32 func_801A83E0(func_801A83E0_arg0 *arg0);
 
-INCLUDE_ASM("asm/ovl/effect_207/nonmatchings/effect_207_6684", func_801A6684);
+static s32 func_801A6684(func_801A6684_arg0 *arg0) {
+    BattleSpritePrim *prim;
+    void **head;
+
+    func_800C96E4(&arg0->unkC, ONE, -(ONE >> 2));
+    prim = func_800B3698(sizeof(BattleSpritePrim));
+    head = &D_801D3624;
+    prim->anim = &D_801A8C10;
+    prim->frame = arg0->unkC.pad;
+    prim->flags = 0;
+    *head = func_800C9E10(prim, D_800FA5E8->ot, 2, *head);
+    func_800B36B8(sizeof(BattleSpritePrim));
+    arg0->unk14 += arg0->unk1A;
+    arg0->unk16 += arg0->unk1B;
+    arg0->unk18 += arg0->unk1C;
+    arg0->unkC.vx += arg0->unk14;
+    arg0->unkC.vy += arg0->unk16;
+    arg0->unkC.vz += arg0->unk18;
+    arg0->unkC.pad++;
+    return arg0->unkC.pad > 15 ? 2 : 0;
+}
 
 INCLUDE_ASM("asm/ovl/effect_207/nonmatchings/effect_207_6684", func_801A67A0);
 
