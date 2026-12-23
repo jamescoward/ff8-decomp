@@ -566,10 +566,13 @@ of code, `include/stage/stage_code.h`. What differs between them is a constant, 
 `src/stage/` gives, and where the functions and the stage's model are, which each stage's symbols file
 gives. The port loads whichever one is read into a slot of its own.
 
-The other 24 have code of their own on top, or in place of some of it: 8, 16, 19, 20, 30, 31, 37, 44, 45,
-46, 48, 51, 52, 54, 56, 79, 92, 107, 108, 136, 137, 142, 147 and 157.
+Stage 142 is split too, with code of its own in `src/stage/stage_142.c`. Effect 076, which plays the
+sound-only stream, calls two of its functions.
 
-Until then: a battle in one of those 24 stages stops the port.
+The other 23 have code of their own on top, or in place of some of it: 8, 16, 19, 20, 30, 31, 37, 44, 45,
+46, 48, 51, 52, 54, 56, 79, 92, 107, 108, 136, 137, 147 and 157.
+
+Until then: a battle in one of those 23 stages stops the port.
 
 ## R30. Functions that end without returning their value
 

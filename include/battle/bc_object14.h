@@ -20,6 +20,7 @@ extern DR_STP D_800F1B98;
 extern s32 D_800E3F7C;
 extern s32 D_800E3F80;
 extern DRAWENV D_800FA508[2];
+extern s16 D_800FA504[];
 extern u8 D_800E3F78;
 
 void func_800C52D0(s32 arg0, void *arg1);
@@ -34,6 +35,8 @@ void func_800C5338(s32 arg0);
 void func_800C550C(BattleEffectSlot *arg0, s32 arg1, s32 arg2);
 
 void func_800C5758(BattleEffectSlot *arg0, s32 arg1);
+
+void func_800C599C(u16 *arg0, s32 arg1);
 
 s32 func_800C5A34(BattleEffectSlot *arg0, s32 arg1, s32 arg2);
 
@@ -74,6 +77,14 @@ s32 func_800C6480(BattleEffectSlot *arg0);
 
 /** @brief Look up a word from the @c D_800E662C array. */
 s32 *func_800C6B1C(s32 idx);
+
+typedef struct {
+    /** 0x00 */ DR_AREA unk0;
+    /** 0x0C */ DR_OFFSET unkC;
+} func_800C6AA4_arg2;
+
+func_800C6AA4_arg2 *func_800C6AA4(P_TAG *arg0, RECT *arg1, func_800C6AA4_arg2 *arg2);
+
 void func_800C6B38(s32 arg0, s32 arg1, s32 arg2);
 
 void func_800C7134(s32 arg0, SVECTOR *arg1, VECTOR *arg2);

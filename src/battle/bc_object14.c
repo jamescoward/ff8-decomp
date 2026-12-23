@@ -26,7 +26,6 @@ extern DISPENV D_800FA5C0[2];
 extern BattleGfx D_800F1BE8[2];
 extern CVECTOR D_800E3F74;
 extern u8 D_80106000[];
-extern s16 D_800FA504[];
 extern s16 D_800FA500;
 extern u8 D_800EEC54[];
 extern u8 D_800F02EC;
@@ -54,7 +53,6 @@ void func_8009B6B0(void);
 
 static void func_800C58D8(u16 *arg0, s32 arg1, s32 arg2);
 static void func_800C5848(u16 *arg0, s32 arg1, s32 arg2);
-static void func_800C599C(u16 *arg0, s32 arg1);
 void func_800C561C(BattleEffectSlot *arg0, s32 arg1, s32 arg2);
 void func_800C5D28(BattleEffectSlot *arg0);
 void func_800C5F98(BattleEffectSlot *arg0);
@@ -62,13 +60,6 @@ void func_800C60A0(BattleEffectSlot *arg0);
 static void func_800C6198(BattleEffectSlot *arg0);
 static void func_800C62EC(BattleEffectSlot *arg0);
 static void func_800C6DB4(s32 level, s32 colour);
-
-typedef struct {
-    /** 0x00 */ DR_AREA unk0;
-    /** 0x0C */ DR_OFFSET unkC;
-} func_800C6AA4_arg2;
-
-static func_800C6AA4_arg2 *func_800C6AA4(P_TAG *arg0, RECT *arg1, func_800C6AA4_arg2 *arg2);
 
 typedef struct {
     /** 0x00 */ u8 pad0[0xC];
@@ -648,7 +639,7 @@ static void func_800C58D8(u16 *arg0, s32 arg1, s32 arg2) {
     }
 }
 
-static void func_800C599C(u16 *arg0, s32 arg1) {
+void func_800C599C(u16 *arg0, s32 arg1) {
     func_800C599C_unk0 *node;
     s32 oldGroup;
     s32 group;
@@ -1094,7 +1085,7 @@ s32 func_800C6A8C(void) {
     return D_800FA4FC - D_800FA5F0;
 }
 
-static func_800C6AA4_arg2 *func_800C6AA4(P_TAG *arg0, RECT *arg1, func_800C6AA4_arg2 *arg2) {
+func_800C6AA4_arg2 *func_800C6AA4(P_TAG *arg0, RECT *arg1, func_800C6AA4_arg2 *arg2) {
     SetDrawArea(&arg2->unk0, arg1);
     AddPrim(arg0, &arg2->unk0);
     SetDrawOffset(&arg2->unkC, &arg1->x);

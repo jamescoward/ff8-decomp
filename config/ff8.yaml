@@ -2285,6 +2285,23 @@ binaries:
     - [0x590, data, stage_141_590]
     - [0x5D4, bin, stage_141]
   - [0x362E0]
+- name: stage_142
+  sha1: b62233754a585536c9b42538810d9455510cf564
+  options:
+    target_path: original/bin/battle/stage/a0stg142.x
+    src_path: src/stage
+    symbol_addrs_path: [config/symbols.main.txt, config/symbols.battle.txt, config/symbols.stage_142.txt]
+    section_order: [.text, .rodata, .data, .bss]
+  segments:
+  - name: stage_142
+    type: code
+    start: 0x0
+    vram: 0x8013E000
+    subsegments:
+    - [0x0, c, stage_142]
+    - [0xF60, data, stage_142_F60]
+    - [0x183C, bin, stage_142]
+  - [0x32D60]
 - name: stage_143
   sha1: 6b49a5f268d8cd65c9d6bef7b670e6336941c9a3
   options:

@@ -59,8 +59,8 @@ OVERLAY_SRC_GLOBS = {
     "intro":       ["src/intro.c", "src/intro_assets.c", "src/intro_state.c"],
     "field":       ["src/field/*.c"],
     "battle":      ["src/battle/*.c"],
-    # The split battle stages build from one piece of code, counted once.
-    "stages":      ["include/stage/stage_code.h"],
+    # Most split battle stages build from one piece of code, counted once.
+    "stages":      ["include/stage/stage_code.h", "src/stage/stage_142.c"],
     "debug":       ["src/debug/*.c"],
     "tripletriad": ["src/tripletriad/*.c"],
     "world":       ["src/world/*.c"],

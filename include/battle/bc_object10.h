@@ -111,7 +111,9 @@ extern u8 *D_800F085C;
 extern s16 D_800F0290[];
 extern s32 D_800EF734;
 #define D_800EF734_FLAG_1 0x1
+#define D_800EF734_FLAG_2 0x2
 #define D_800EF734_FLAG_4 0x4
+#define D_800EF734_FLAG_8 0x8
 extern u8 D_800F1A24;
 extern u8 D_800F1A2D;
 extern u8 D_800F1A2C;
