@@ -9,6 +9,8 @@ extern func_800B2A84_List D_801D530C;
 
 extern func_800B2A84_List D_801D487C;
 
+extern u8 *D_801D45EC;
+
 extern EffectPoseTables D_801D533C;
 
 extern u8 D_801AA5B4[];
