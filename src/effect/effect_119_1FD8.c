@@ -3,6 +3,7 @@
  * @brief Stop
  */
 #include "common.h"
+#include "effect/effect_119_1FD8.h"
 
 INCLUDE_ASM("asm/ovl/effect_119/nonmatchings/effect_119_1FD8", func_801A1FD8);
 
