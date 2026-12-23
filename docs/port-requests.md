@@ -587,6 +587,10 @@ field, world, battle and menu sources (the effect overlays weren't looked at):
   `func_800BEED4` (`we_object10`).
 - `src/field/`: `func_800A9434` (`fe_object1b`).
 - `src/menu/`: `func_801F0994` (`menumain2`), `func_801E688C` (`menutips`).
+
+  Answered for `func_801E688C`, which now returns 0 without a Boko. No caller uses a value from
+  `func_801F0994`, and making it `void` changes the code of a caller in `entity_naming.c`.
+
 - `src/ui/`: `setDialogBrightness`, `getDialogChoice` (`dialog`).
 
 Each needs `return` in front of the call or value it leaves in `$v0`, or a `void` return type if no
