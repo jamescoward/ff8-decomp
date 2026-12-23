@@ -7,6 +7,7 @@
 #include "effect.h"
 #include "effect/lib/fill.h"
 #include "effect/lib/pose.h"
+#include "effect/effect_121_0AD8.h"
 #include "effect/effect_121_1A28.h"
 
 typedef struct {
@@ -34,6 +35,7 @@ typedef struct {
 
 extern EffectPoseModel D_801A1EA0;
 extern u8 D_801A6600[];
+extern u8 D_801A6E30[];
 extern func_800B2A84_List D_801A6F78;
 extern func_800B2A84_List D_801A6F88;
 extern D_801A6F98_data D_801A6F98;
@@ -43,10 +45,53 @@ extern func_801A1C0C_arg0 D_801D8ADC;
 extern void *D_801D8AF0;
 extern D_801A6F98_data *D_801D8AF4;
 
-s32 func_801A1A28(func_801A1A28_arg0 *arg0);
+static s32 func_801A1A28(func_801A1A28_arg0 *arg0);
 static s32 func_801A1C0C(func_801A1C0C_arg0 *arg0);
 
-INCLUDE_ASM("asm/ovl/effect_121/nonmatchings/effect_121_1A28", func_801A1A28);
+static s32 func_801A1A28(func_801A1A28_arg0 *arg0) {
+    func_801A0BDC_arg2 req;
+    MATRIX unused; // never used, but the stack frame only matches the original with it
+    SVECTOR pos;
+    s32 framesLeft;
+    s32 riseLevel;
+    s32 fallLevel;
+    u32 frame;
+
+    frame = arg0->unkC - 22;
+    if (frame < 4) {
+        riseLevel = frame * 625;
+        if (D_801D8ACC < riseLevel) {
+            D_801D8ACC = riseLevel;
+        }
+    } else if (frame < 13) {
+        fallLevel = (12 - frame) * 312;
+        if (D_801D8ACC < fallLevel) {
+            D_801D8ACC = fallLevel;
+        }
+    }
+    if (arg0->unkC < 20) {
+        func_800B3960(arg0->unk18, FUNC_800B3960_UNK_F0, 0, &arg0->unk10);
+    }
+    req.unk0 = arg0->unk10;
+    req.unk8 = D_801D8AF4->unk18B4;
+    // effectPoseWalk only passes the request on, and func_801A0BDC reads it as its own struct
+    framesLeft = effectPoseWalk(arg0->unk1C, func_801A0BDC, (EffectDrawRequest *)&req);
+    if (arg0->unkC == 4) {
+        func_800C6DEC(arg0->unk18, &pos);
+        func_800C4784(D_801A6E30, 0x101, &pos);
+    }
+    if (arg0->unkC == 13 || arg0->unkC == 18 || arg0->unkC == 21) {
+        func_800C6D3C(0, 1, 0, 0x60);
+    }
+    if (arg0->unkC == 32) {
+        func_800BFE1C(D_801D8AD0->anims[arg0->unkE].parts);
+    }
+    if (framesLeft == 0) {
+        return 2;
+    }
+    arg0->unkC++;
+    return 0;
+}
 
 static s32 func_801A1C0C(func_801A1C0C_arg0 *arg0) {
     func_801A1A28_arg0 *task;
