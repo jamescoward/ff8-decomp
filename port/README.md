@@ -170,6 +170,7 @@ and PSY-Z's SDL: `git -C port/psyz submodule update --init external/SDL`. Everyt
     `write`, `lseek` and `close` (the BIOS's flags and memory card paths), and the BIOS's
     15-bit `rand`.
   - `psyq.c`: what PSY-Z lacks (below).
+  - `press.c`: libpress, for the movies, in place of PSY-Z's (below).
   - `layout.h`: the PS1 sizes and offsets of the structs the game passes to the SDK, checked
     at compile time against both the decompilation's `include/psxsdk/` (`layout_game.c`) and
     PSY-Z's headers (`layout_psyz.c`).
@@ -291,6 +292,19 @@ cores with no GPU, 45 of them in the intro. The program sees the emulated consol
 slowly the emulator goes. Azahar doesn't model the GPU's speed or the CPU's caches, though, so frame
 rates in the log are not the console's.
 
+### Movies
+
+The game's own player runs unchanged (`src/movie/movie.c`): it reads the disc, keeps the picture in step
+with the sound, and shows the MDEC's strips. `port/sdk/press.c` is the libpress under it (task D4).
+`DecDCTvlc2` copies the frame's compressed data and hands it to a worker thread (`plat_async`:
+`runtime/3ds/async.c`, on core 2 below the sound, and `runtime/host/async.c`), which expands the codes
+(`movie_vlc.c`) and decodes the whole picture (`mdec_decode.c`) while the game shows the frame before.
+`DecDCTout` then copies the strips. The worker never writes into the game's memory.
+
+`port/scenarios/opening.txt` starts in a new game's first field, which plays the opening movie. In
+Azahar it runs at the PS1's 15 frames a second. A frame takes the worker some 19 ms and the game's core
+some 39, most of that uploading the strips and drawing, out of the 66 it has.
+
 ### Comparing its frames with the host's
 
 `port/tools/render_compare.py` (tasks D2 and D5) runs both programs from the same options and compares
@@ -326,8 +340,6 @@ copy of the SDK does (its asm under `asm/nonmatchings/psxsdk/`):
 - libspu: `SpuGetReverbModeType`, `SpuSetReverbModeType` and `SpuSetReverbModeDepth` through
   PSY-Z's `SpuSetReverbModeParam`; `SpuGetVoiceEnvelope` reads the voice's register from the
   emulated SPU.
-- libpress: `DecDCTvlc2`, `DecDCTvlcBuild` and `DecDCTvlcSize2`, on PSY-Z's `DecDCTvlc`, which
-  has its own table.
 - libpad: `PadInitDirect` on PSY-Z's `InitPAD` buffers; `PadStopCom`, `PadChkVsync`,
   `PadEnableCom`, `PadInfoAct` (no actuators) and `PadSetMainMode` do nothing.
 - libapi and the BIOS: `EnterCriticalSection` and `ExitCriticalSection` (PSY-Z's `PS1_` names),
@@ -392,6 +404,14 @@ code from Mednafen). When you copy or adapt a file from another project:
   `tools/psxlink.py` and `tools/check_nodata.py` (commit `41c3c74`), CC0.
 - `port/runtime/3ds/ctr.c`: its exception handler adapted from ff9-3ds `port/3ds/platform.c`
   (commit `41c3c74`), GPL-3.0-or-later.
+- `port/sdk/mdec_decode.c` and `mdec_decode.h`: from ff9-3ds `port/psx/mdec_decode.c` and
+  `port/include/mdec_decode.h` (commit `c38de6b`), GPL-2.0-or-later. Their dequantization, clamps and
+  colour conversion are adapted from Mednafen's PSX module (`src/psx/mdec.cpp`, Copyright (C)
+  2011-2016 Mednafen Team).
+- `port/sdk/movie_vlc.c` and `movie_vlc.h`: from ff9-3ds `port/psx/movie_vlc.c` and
+  `port/include/movie_vlc.h` (commit `c38de6b`), GPL-3.0-or-later.
+- `port/sdk/press.c` and `port/runtime/3ds/async.c`: partly adapted from ff9-3ds `port/game/movie.c`
+  and `port/3ds/async.c` (commit `c38de6b`), GPL-3.0-or-later.
 - `port/tools/render_compare.py`: adapted from ff9-3ds `tools/render_diff.py` (commit `c38de6b`), CC0.
 - `port/runtime/3ds/spu_client.c` and `port/runtime/3ds/audio.c`: adapted from ff9-3ds
   `port/3ds/spu_client.c`, `port/include/spu7.h` and `port/3ds/audio.c` (commit `c38de6b`),
