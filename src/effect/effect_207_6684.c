@@ -26,8 +26,18 @@ typedef struct {
 } D_801A8E20_Struct;
 
 typedef struct {
+    /** 0x00 */ s32 unk0;
+    /** 0x04 */ u16 unk4;
+    /** 0x06 */ u16 unk6;
+    /** 0x08 */ u16 unk8;
+    /** 0x0A */ u16 unkA;
+    /** 0x0C */ s32 unkC;
+    /** 0x10 */ s32 unk10;
+} func_801A7E60_rec;
+
+typedef struct {
     /** 0x00 */ D_801A8E20_Struct *unk0;
-    /** 0x04 */ SVECTOR *unk4;
+    /** 0x04 */ s32 *unk4;
     /** 0x08 */ u8 pad8[0x20 - 0x8];
     /** 0x20 */ s32 *unk20;
     /** 0x24 */ u8 pad24[0x34 - 0x24];
@@ -64,7 +74,7 @@ static s32 func_801A6684(func_801A6684_arg0 *arg0);
 static s32 func_801A768C(RECT *arg0, SVECTOR *arg1, s32 *arg2);
 static s32 func_801A7738(RECT *arg0, BattleEffectSlot *arg1, s32 *arg2);
 static void func_801A7890(s32 arg0, s32 arg1, SVECTOR *arg2);
-void func_801A7E60(func_801A839C_scratch *arg0);
+static void func_801A7E60(func_801A839C_scratch *arg0);
 void func_801A8008(func_801A839C_scratch *arg0);
 static void func_801A8274(func_801A839C_scratch *arg0);
 void func_801A82CC(D_801A8E20_Struct *arg0);
@@ -166,12 +176,62 @@ static void func_801A7890(s32 arg0, s32 arg1, SVECTOR *arg2) {
 
 INCLUDE_ASM("asm/ovl/effect_207/nonmatchings/effect_207_6684", func_801A7918);
 
-INCLUDE_ASM("asm/ovl/effect_207/nonmatchings/effect_207_6684", func_801A7E60);
+static void func_801A7E60(func_801A839C_scratch *arg0) {
+    func_801A7E60_rec *rec;
+    s32 *data;
+    s32 count;
+    s32 minX;
+    s32 temp; // which vertex is leftmost, then the index being swapped: the match needs one variable for both
+    s32 word;
+
+    data = arg0->unk20;
+    count = *data;
+    arg0->unk20 = data + 1;
+    // after the count, the list at unk20 holds func_801A7E60_rec records
+    rec = (func_801A7E60_rec *)arg0->unk20;
+    // counts down because an ascending loop doesn't match
+    while (--count != -1) {
+        // each index counts words, and an SVECTOR starts there
+        arg0->unk34[0] = *(SVECTOR *)&arg0->unk4[rec->unk4];
+        arg0->unk34[1] = *(SVECTOR *)&arg0->unk4[rec->unk6];
+        arg0->unk34[2] = *(SVECTOR *)&arg0->unk4[rec->unk8];
+        temp = 0;
+        minX = arg0->unk34[0].vx;
+        if (arg0->unk34[1].vx < minX) {
+            minX = arg0->unk34[1].vx;
+            temp = 1;
+        }
+        if (arg0->unk34[2].vx < minX) {
+            temp = rec->unk4;
+            rec->unk4 = rec->unk8;
+            rec->unk8 = rec->unk6;
+            rec->unk6 = temp;
+            word = rec->unk0;
+            rec->unk0 = rec->unk10;
+            rec->unk10 = rec->unkC;
+            rec->unkC = word;
+        } else if (temp == 1) {
+            temp = rec->unk4;
+            rec->unk4 = rec->unk6;
+            rec->unk6 = rec->unk8;
+            rec->unk8 = temp;
+            word = rec->unk0;
+            rec->unk0 = rec->unkC;
+            rec->unkC = rec->unk10;
+            rec->unk10 = word;
+        }
+        rec->unk4 += rec->unk4 >> 1;
+        rec->unk6 += rec->unk6 >> 1;
+        rec->unk8 += rec->unk8 >> 1;
+        rec++;
+    }
+    arg0->unk20 = (s32 *)rec;
+}
 
 INCLUDE_ASM("asm/ovl/effect_207/nonmatchings/effect_207_6684", func_801A8008);
 
 static void func_801A8274(func_801A839C_scratch *arg0) {
-    arg0->unk4 = arg0->unk0->unk8;
+    arg0->unk4 = (s32 *)arg0->unk0->unk8; // the records index these vertices in words
     arg0->unk20 = (s32 *)((u8 *)arg0->unk0 + arg0->unk0->unk0) + 4; // unk0->unk0 is an offset in bytes
     func_801A7E60(arg0);
     func_801A8008(arg0);
