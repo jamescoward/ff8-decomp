@@ -69,6 +69,16 @@
   "status": "matched",
   "updated": "2026-12-15"
  },
+ "asm/ovl/effect_243/nonmatchings/effect_243/func_801A0500": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "When bit 0x8000 of D_801CCF64->unk0 is set, it sets the GTE screen offset to (160, 112) and the projection distance from D_801CCF64->unk2, turns GPU debugging off, and fills two draw and two display environments for 320x224 buffers at VRAM x 0 and x 320. It also turns on background clearing in both draw environments and sets both display screens to y 8 and height 224. No call or pointer to it was found in the overlay's asm."
+  ],
+  "status": "matched",
+  "updated": "2026-12-23"
+ },
  "asm/ovl/effect_243/nonmatchings/effect_243/func_801A0600": {
   "attempts": 1,
   "best_diff": 0,
