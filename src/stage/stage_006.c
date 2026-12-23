@@ -74,7 +74,7 @@ typedef struct {
 static void func_8013E0BC(func_8013E0BC_arg0 *arg0);
 static void func_8013E270(u8 *arg0);
 static void func_8013E2BC(func_8013E0BC_arg0 *arg0);
-void func_8013E2E0(void);
+static void func_8013E2E0(void);
 static s32 func_8013E540(func_8013E540_arg0 *arg0);
 
 extern CVECTOR D_8013E58C;
@@ -149,8 +149,7 @@ static void func_8013E2BC(func_8013E0BC_arg0 *arg0) {
     func_800BB084((u8 *)arg0 + arg0->tim);
 }
 
-#ifdef NON_MATCHING
-void func_8013E2E0(void) {
+static void func_8013E2E0(void) {
     func_8013E2E0_work *work;
     s32 i;
 
@@ -195,9 +194,6 @@ void func_8013E2E0(void) {
     }
     func_800B36B8(sizeof(func_8013E2E0_work));
 }
-#else
-INCLUDE_ASM("asm/ovl/stage_006/nonmatchings/stage_006", func_8013E2E0);
-#endif
 
 static s32 func_8013E540(func_8013E540_arg0 *arg0) {
     switch (arg0->unkC) {
