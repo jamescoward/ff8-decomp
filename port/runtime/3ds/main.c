@@ -108,7 +108,8 @@ static int find_discs(void) {
             if (!has_suffix(e->d_name, kinds[k][0]) && !(kinds[k][1] && has_suffix(e->d_name, kinds[k][1]))) {
                 continue;
             }
-            if (port_strcmp(e->d_name, "psxrel.bin") == 0) {
+            /* A Mac leaves a small ._NAME beside each file it copies to the card. */
+            if (e->d_name[0] == '.' || port_strcmp(e->d_name, "psxrel.bin") == 0) {
                 continue;
             }
             number = port_disc_add(e->d_name);
