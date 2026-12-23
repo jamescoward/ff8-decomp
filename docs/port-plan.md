@@ -424,6 +424,10 @@ item.
    The battle works that out first, but the hit points only change when the effect calls `func_800BFE1C`,
    once for each target and hit. The port does the calls that a stopped effect has left
    (`port_effect_hits`), and ends a summon's boost first, since its damage waits for that.
+   Three effects (20, 303 and 315) also bring in the battle's next monster at their end, and the port does
+   that too. Without it the Fake President (battle 104) never became Gerogero and the battle couldn't end.
+   A battle on every stage but one, 162 in all, has been won on the host with random buttons and weakened
+   monsters, and goes back to the world map. Losses and escapes work too, tried on a few.
 2. **Speed on the 3DS.** Keep the world map, busy fields and battles well inside their frame time
    in Azahar, with the pictures unchanged. The emulator's times are only a guide until item 4.
 

@@ -61,6 +61,8 @@ void port_effect_load(int effect, int entity, int command, int ability);
 void *port_effect_start(void *(*entry)(void *), void *effect, unsigned char *over);
 int port_effect_run(int (*run)(void *), void *list);
 #define PORT_EFFECT(entry, effect) port_effect_start((void *(*)(void *))(entry), (effect), &(effect)->unk9)
+/* How many records of an action come after its first, from their count, which is 255 when it hit nothing. */
+#define PORT_ACTIONS_MORE(count) ((count) == 0xFF ? 0 : (count))
 /* The battle starts another action. */
 void port_effect_action(void);
 /* The battle is about to do one of the action's hits: 1 when port_effect_hits has done it already. */
@@ -71,10 +73,13 @@ extern int port_effect_cut;
 int port_effect_hits(const void *action, void (*hit)(void *));
 /* End the time for boosting a summon. Returns 1 until the battle has worked out the damage (bc_object21.c). */
 int port_boost_open(void);
+/* Bring in the monster that takes over from the action's, for the effects that do that at their end. Returns 0
+ * (bc_object12.c). */
+int port_effect_monster(void);
 /* Whether the battle still has something to wait for: 0 after an effect that did it all. */
 #define PORT_EFFECT_HITS()                                                 \
     (port_effect_cut && ((D_800F16A4->unk0[1] == 0xFE && port_boost_open()) || \
-                         port_effect_hits(D_800F16A4, (void (*)(void *))func_800BFE1C)))
+                         port_effect_hits(D_800F16A4, (void (*)(void *))func_800BFE1C) || port_effect_monster()))
 
 /* A frame of the scenario's mode is about to start: called at the top of the mode's frame loop
  * (port/config/patches.txt), so the runtime can count the game's frames, which the PS1 and the port

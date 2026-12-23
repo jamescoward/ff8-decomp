@@ -308,7 +308,7 @@ int port_effect_hit_done(const void *hit) {
 }
 
 int port_effect_hits(const void *action, void (*hit)(void *)) {
-    const Action *a = action, *last = a + a->more;
+    const Action *a = action, *last = a + PORT_ACTIONS_MORE(a->more);
     for (; a <= last; a++) {
         int i;
         for (i = 0; i < a->count; i++) {
