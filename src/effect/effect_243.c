@@ -56,6 +56,7 @@ void func_801A299C(void);
 void func_801A2A48(void);
 void func_801A45AC(s16 *arg0);
 s32 func_801ABE88(s32 arg0);
+void func_801A795C(s32 arg0, s32 arg1);
 void func_801AA698(void);
 void func_801AA8F0(void);
 void func_801AADFC(void);
@@ -1361,7 +1362,20 @@ INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A78B0);
 void func_801A7954(void) {
 }
 
-INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A795C);
+void func_801A795C(s32 arg0, s32 arg1) {
+    BattleEffectSlot *slot = &D_800EF2D0[arg0];
+    s16 *entry = &D_801CCF6C->unk4E[arg0];
+    s32 i;
+
+    // The match needs both arrays walked by pointer in this order, and the entry read into an s32 first.
+    for (i = 0; i < arg1; entry++, i++, slot++) {
+        s32 value = *entry;
+
+        if (!(value & D_801CCF6C_STRUCT_UNK4E_FLAG_4)) {
+            slot->flags &= ~BATTLE_SLOT_FLAG_UNK04;
+        }
+    }
+}
 
 INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A79D8);
 
