@@ -121,9 +121,6 @@ src/battle/bc_object17.c |     do {\n    } while (func_800CF3FC() != NULL);\n | 
 # The same, while the battle is paused.
 src/battle/bc_object1.c |         while (func_800CEDA4() != 0) {\n            D_800ED148.unk12E9 = 1;\n |         while (func_800CEDA4() != 0) {\n            D_800ED148.unk12E9 = 1;\n            VSync(0);\n | 1
 
-# A menu opened before any field has run, as from a fixture on the world map: there are no actors yet.
-src/main.c | g_fieldActors[g_fieldContext.entityIndex[i]] | PSX_NZ(g_fieldActors)[g_fieldContext.entityIndex[i]] | 4
-
 # PSY-Z's VectorNormal returns nothing, and the battle uses the squared length the original leaves
 # in $v0 (port/sdk/psyq.c).
 include/psxsdk/libgte.h | s32 VectorNormal(VECTOR *v0, VECTOR *v1); | s32 port_VectorNormal(VECTOR *v0, VECTOR *v1);\n#define VectorNormal port_VectorNormal\n | 1
