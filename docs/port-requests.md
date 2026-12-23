@@ -404,7 +404,17 @@ own code and the battle fixture crashed in the LZS unpacker under its first disc
 The port needs a data name for the stage's load address that these two sites use, so a native
 build can tell the address from the code that runs there.
 
-Until then: `port/config/patches.txt` gives both sites `PSX_ADDR(0x8013E000)`.
+The battle does the same with the effects' load addresses. `include/battle/bc_object10.h` declares
+`func_801A0000` as a data buffer, and most of `bc_object10.c` reads the monsters' files from it.
+`bc_object11.c` calls the same name as the loaded effect's entry (`FUNC_801A0000_ENTRY`), and passes
+it, `func_801B0000` and `func_80190000` as addresses to load to or copy to.
+
+Not solved yet: an effect linked at `0x80190000` is read to `0x801A0000`, and `func_800B3574` then
+copies it to where it runs (`bc_object11.c`, two sites). The port relocates an overlay when it lands
+at its load address, so it never sees that one arrive. No fixture reaches it.
+
+Until then: `port/config/patches.txt` gives these sites `PSX_ADDR(0x8013E000)`,
+`PSX_ADDR(0x80190000)`, `PSX_ADDR(0x801A0000)` and `PSX_ADDR(0x801B0000)`.
 
 ## R25. Handwritten functions on the port's path
 
@@ -532,7 +542,7 @@ The port needs the stages split as overlays, with C for their code, stage 6 firs
 Answered in part: stage 6 is split as `stage_006`, and its six functions have C (two of them
 NON_MATCHING). The port loads it into a slot of its own. The other 162 stages aren't split.
 
-Until then: the battle's RAM can't be compared.
+Until then: only a battle that uses stage 6 runs.
 
 ## R30. Functions that end without returning their value
 
@@ -559,3 +569,44 @@ field, world, battle and menu sources (the effect overlays weren't looked at):
 
 Each needs `return` in front of the call or value it leaves in `$v0`, or a `void` return type if no
 caller reads one. Which callers read one hasn't been checked.
+
+## R31. A division by zero the PS1 allows
+
+`func_800D1A20` (`src/battle/bc_object17.c`) works out the width of each ATB gauge as
+`currentAtb * 48 / maxAtb`, and `maxAtb` is still 0 in the battle's first frames. The PS1's `div`
+doesn't trap: it leaves -1, or 1 when the number divided is negative. A native division stops the
+program on x86 and gives 0 on ARM.
+
+The port needs a macro for a division whose divisor can be zero, as `PSX_NULLABLE` is for pointers.
+On the PS1 it would be the plain division.
+
+Until then: `port/config/patches.txt` puts `PORT_DIV` there (`port/include/port_mem.h`), which gives
+what the PS1 gives. Other divisions may need it; the program stops with a signal at one that does.
+
+## R32. Loops that wait for an interrupt
+
+These loops do nothing until the vblank handler changes the variable they test:
+
+| Loop | Waits for |
+|---|---|
+| `src/battle/bc_object1.c` | `g_renderMode` to be `RENDER_IDLE` |
+| `src/field/fe_object1.c`, two loops | `g_fadeMode` to be 0, `g_renderMode` to leave `RENDER_BATTLE_RESULTS` |
+| `src/world/we_object0.c` | `g_renderMode` to leave `RENDER_BATTLE_RESULTS` |
+| `src/debug/debug.c` | `g_renderMode` to be 0 |
+| `func_800D0714` (`src/battle/bc_object17.c`) | `func_800CF3FC` to return `NULL` |
+
+The port has no interrupts: the handler runs from `VSync()`, so none of them would end.
+
+The port needs a macro in such a loop's body that is empty for the PS1 and waits in the port.
+
+Until then: `port/config/patches.txt` puts `VSync(0)` in each. A new loop like these shows as a
+program that hangs.
+
+## R33. `VectorNormal`'s return value
+
+`include/psxsdk/libgte.h` declares `VectorNormal` as returning `s32`, and `src/battle/bc_object15.c`
+uses it: the original leaves the squared length of the vector in `$v0`. PSY-Z's returns nothing, so
+in the port the result was whatever the register held, and `D_800F02F0` came out wrong. PSY-Z needs
+to return it too.
+
+Until then: the port calls its own `port_VectorNormal` (`port/sdk/psyq.c`).

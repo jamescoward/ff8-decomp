@@ -18,6 +18,7 @@ typedef struct {
     int x, y, triangle, facing;   /* where the player stands in the field */
     int entrance, vehicle;        /* world map: the place the player comes out of, and on what */
     int battle;                   /* the encounter's id */
+    int buffer;                   /* battle: the display buffer in use when the stage shows, 0 or 1 */
     int seed;                     /* what rand starts from */
 } PortScenario;
 

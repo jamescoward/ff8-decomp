@@ -47,4 +47,6 @@ void func_800E0478(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, BattleComma
 
 BattleCommandArgument *func_800E034C(s32 index);
 
+void func_800DDD70(s32 arg0);
+
 #endif /* BC_OBJECT21_H */

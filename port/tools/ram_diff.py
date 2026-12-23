@@ -183,12 +183,12 @@ def main():
     ew = struct.unpack("<%dI" % (RAM // 4), emu)
 
     def same(p, e):
+        if p & 0xFFFFFF == OT_END_PSYZ and e & 0xFFFFFF == OT_END_PS1 and p >> 24 == e >> 24:
+            return True
         if base <= p < base + RAM:
             return (e & 0x1FFFFFFF) == p - base and e >> 28 in (0x8, 0xA, 0x0)
         if scratch <= p < scratch + SCRATCH:
             return e == 0x1F800000 + p - scratch
-        if p & 0xFFFFFF == OT_END_PSYZ and e & 0xFFFFFF == OT_END_PS1 and p >> 24 == e >> 24:
-            return True
         return e in funcs.get(p, ())
 
     # The bytes that differ, in the words that don't mean the same, as ranges.
