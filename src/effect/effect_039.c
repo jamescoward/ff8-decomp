@@ -307,8 +307,7 @@ static void func_801A9BEC(EffectEntity *entity) {
             entity->unk02E++;
             entity->pc--;
         } else {
-            /* The byte trio at unk060 is this script's countdown, one halfword wide. */
-            *(s16 *)entity->unk060 = 10;
+            entity->unk060 = 10;
             entity->pc++;
         }
     }
@@ -316,8 +315,7 @@ static void func_801A9BEC(EffectEntity *entity) {
 
 /** @brief Opcode handler: spawn the trailing spark once the wait runs out. */
 static void func_801A9C50(EffectEntity *entity) {
-    /* The byte trio at unk060 is this script's countdown, one halfword wide. */
-    if (--*(s16 *)entity->unk060 <= 0) {
+    if (--entity->unk060 <= 0) {
         effectSpawnTask(&D_801D99E4, func_801A968C, 0x40, entity);
         entity->pc++;
     }

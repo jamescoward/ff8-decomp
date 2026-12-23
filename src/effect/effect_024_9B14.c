@@ -238,7 +238,7 @@ static void func_801AA1E0(EffectEntity *entity) {
             entity->pc--;
         } else {
 
-            *(s16 *)entity->unk060 = 20;
+            entity->unk060 = 20;
             entity->pc++;
         }
     }
@@ -246,7 +246,7 @@ static void func_801AA1E0(EffectEntity *entity) {
 
 static void func_801AA244(EffectEntity *entity) {
 
-    if (--*(s16 *)entity->unk060 <= 0) {
+    if (--entity->unk060 <= 0) {
         effectSpawnTask(&D_801D487C, func_801A9CEC, 0x40, entity);
         entity->pc++;
     }

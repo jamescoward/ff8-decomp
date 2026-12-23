@@ -398,8 +398,8 @@ static void func_801A3C14(EffectEntity *entity) {
     entity->flags |= EFFECT_FLAG_UNK02;
     /* The aim point overlays unk060/unk063, which the loop opcodes use as a
        counter -- the two never overlap in time. */
-    effectSlotAnchor0(entity, (SVECTOR *)entity->unk060);
-    ((SVECTOR *)entity->unk060)->vy = effectModelTop(entity);
+    effectSlotAnchor0(entity, (SVECTOR *)&entity->unk060);
+    ((SVECTOR *)&entity->unk060)->vy = effectModelTop(entity);
     span = effectModelHalfWidth(entity);
     entity->unk068 = span * 2;
     if ((s16)(span * 2) >= 0x401) {
@@ -469,7 +469,7 @@ static s32 func_801A3E64(EffectEntity *entity) {
     for (i = 0; i < 4; i++) {
         s32 angle;
 
-        entity->pos = *(SVECTOR *)entity->unk060;
+        entity->pos = *(SVECTOR *)&entity->unk060;
         angle = ((entity->unk024 * 4 + i) << 7) & EFFECT_MESH_INDEX_MASK;
         entity->unk040.vy = angle;
         entity->pos.vy += entity->unk05A * (entity->unk024 * 4 + i);

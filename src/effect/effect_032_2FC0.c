@@ -173,7 +173,7 @@ static void func_801A3A94(EffectEntity *entity) {
             entity->pc--;
         } else {
 
-            *(s16 *)entity->unk060 = 7;
+            entity->unk060 = 7;
             entity->pc++;
         }
     }

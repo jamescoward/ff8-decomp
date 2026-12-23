@@ -321,9 +321,9 @@ INCLUDE_ASM("asm/ovl/effect_022/nonmatchings/effect_022", func_801A72F8);
 
 static void func_801A74CC(EffectEntity *arg0) {
     // 0x60..0x65 holds an SVECTOR on this path, overlaying unk060 and unk063.
-    arg0->unk058 += ((SVECTOR *)arg0->unk060)->vx;
-    arg0->unk05A += ((SVECTOR *)arg0->unk060)->vy;
-    arg0->unk05C += ((SVECTOR *)arg0->unk060)->vz;
+    arg0->unk058 += ((SVECTOR *)&arg0->unk060)->vx;
+    arg0->unk05A += ((SVECTOR *)&arg0->unk060)->vy;
+    arg0->unk05C += ((SVECTOR *)&arg0->unk060)->vz;
     arg0->pos.vx += arg0->unk058;
     arg0->pos.vy += arg0->unk05A;
     arg0->pos.vz += arg0->unk05C;

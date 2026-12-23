@@ -198,7 +198,7 @@ INCLUDE_ASM("asm/ovl/effect_073/nonmatchings/effect_073_96AC", func_801AA1F4);
 
 static void func_801AA258(EffectEntity *entity) {
 
-    if (--*(s16 *)entity->unk060 <= 0) {
+    if (--entity->unk060 <= 0) {
         effectSpawnTask(&D_801D5064, func_801A9CB0, 0x40, entity);
         entity->pc++;
     }

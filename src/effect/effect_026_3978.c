@@ -184,9 +184,9 @@ INCLUDE_ASM("asm/ovl/effect_026/nonmatchings/effect_026_3978", func_801A469C);
 
 static void func_801A46D8(EffectEntity *arg0) {
 
-    arg0->unk058 += ((SVECTOR *)arg0->unk060)->vx;
-    arg0->unk05A += ((SVECTOR *)arg0->unk060)->vy;
-    arg0->unk05C += ((SVECTOR *)arg0->unk060)->vz;
+    arg0->unk058 += ((SVECTOR *)&arg0->unk060)->vx;
+    arg0->unk05A += ((SVECTOR *)&arg0->unk060)->vy;
+    arg0->unk05C += ((SVECTOR *)&arg0->unk060)->vz;
     arg0->pos.vx += arg0->unk058;
     arg0->pos.vy += arg0->unk05A;
     arg0->pos.vz += arg0->unk05C;
@@ -235,9 +235,9 @@ INCLUDE_ASM("asm/ovl/effect_026/nonmatchings/effect_026_3978", func_801A4C1C);
 
 static void func_801A4C58(EffectEntity *arg0) {
 
-    arg0->unk058 += ((SVECTOR *)arg0->unk060)->vx;
-    arg0->unk05A += ((SVECTOR *)arg0->unk060)->vy;
-    arg0->unk05C += ((SVECTOR *)arg0->unk060)->vz;
+    arg0->unk058 += ((SVECTOR *)&arg0->unk060)->vx;
+    arg0->unk05A += ((SVECTOR *)&arg0->unk060)->vy;
+    arg0->unk05C += ((SVECTOR *)&arg0->unk060)->vz;
     arg0->pos.vx += arg0->unk058;
     arg0->pos.vy += arg0->unk05A;
     arg0->pos.vz += arg0->unk05C;
