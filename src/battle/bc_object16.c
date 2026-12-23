@@ -28,7 +28,6 @@ extern DISPENV *D_800FB438;
 extern u8 D_800FB444[];
 extern u8 D_800FB448[];
 extern u8 D_800F1B80[];
-extern u8 D_800FB408[];
 
 
 u32 func_8009A2E0(void);
