@@ -222,13 +222,16 @@ void port_script_vsync(void);
 unsigned int port_script_vblank(void);
 /* Hold these buttons on pad 1, and nothing on pad 2, until the next vblank. */
 void port_script_hold(unsigned int pressed);
-/* Write the frame shown to path. */
-void port_script_write_frame(const char *path);
 
-/* --- another program playing (host only, port/runtime/host/remote.c) ------------------------------- */
+/* --- another program playing (remote.c) ------------------------------------------------------------ */
 
-/* --remote IN:OUT. Returns 0, or -1 for a value that isn't two open file descriptors. */
-int port_remote_open(const char *fds);
+/* The platform's link to it. read_line takes a line without its end, and returns -1 when there are no more. */
+typedef struct {
+    int (*read_line)(char *line, size_t size);
+    void (*send)(const void *data, size_t size);
+} PortRemote;
+
+void port_remote_start(const PortRemote *with);
 int port_remote_active(void);
 /* What to do at each vblank, in place of port_script_vsync: that, and what the other program says. */
 void port_remote_vsync(void);

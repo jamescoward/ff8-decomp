@@ -1,0 +1,103 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+/*
+ * Another program plays the game (port/tools/play.py). The two talk over a link the platform made: two file
+ * descriptors on the host (--remote), a connection to a PC on the 3DS (remote.txt). The game stops at a
+ * vblank, says "ok VBLANK", and does what each line it gets says until one lets it go on:
+ *
+ *   run N            go on for N vblanks with the buttons held so far
+ *   pad BUTTONS      hold BUTTONS on pad 1, libetc's PAD* bits
+ *   read ADDR LEN    say LEN bytes of the PS1's main RAM at ADDR, in hexadecimal on one line
+ *   frame            say "frame WIDTH HEIGHT", and then the frame shown, 3 bytes for each pixel
+ *
+ * The end of the link ends the program with status 0.
+ */
+#include <stdio.h>
+#include <stdlib.h>
+
+#include <psyz/video.h>
+
+#include "runtime.h"
+
+static const PortRemote *link;
+static unsigned int left; /* vblanks until it stops again */
+static unsigned int held;
+
+void port_remote_start(const PortRemote *with) {
+    link = with;
+}
+
+int port_remote_active(void) {
+    return link != NULL;
+}
+
+static void say(const char *text) {
+    link->send(text, port_strlen(text));
+}
+
+/* A pointer read from psx_ram is the program's own: like a PS1 address, its low 21 bits say where in RAM. */
+static void send_ram(unsigned int addr, unsigned int len) {
+    static const char digits[] = "0123456789abcdef";
+    char text[1024];
+    size_t n = 0;
+    unsigned int at = addr & (PSX_RAM_SIZE - 1);
+    if (len > PSX_RAM_SIZE - at) {
+        port_fatal("remote: read 0x%08X %u isn't in main RAM", addr, len);
+    }
+    while (len--) {
+        unsigned char byte = psx_ram[at++];
+        text[n++] = digits[byte >> 4];
+        text[n++] = digits[byte & 15];
+        if (n == sizeof text) {
+            link->send(text, n);
+            n = 0;
+        }
+    }
+    text[n++] = '\n';
+    link->send(text, n);
+}
+
+static void send_frame(void) {
+    int w = 0, h = 0;
+    unsigned char *rgb = Psyz_VideoAllocCapturedFrame(&w, &h);
+    char text[32];
+    snprintf(text, sizeof text, "frame %d %d\n", rgb ? w : 0, rgb ? h : 0);
+    say(text);
+    if (rgb) {
+        link->send(rgb, (size_t)w * h * 3);
+        free(rgb);
+    }
+}
+
+/* Does what it is told until a run. */
+static void take_orders(void) {
+    char line[64];
+    unsigned int a, b;
+    snprintf(line, sizeof line, "ok %u\n", port_script_vblank());
+    say(line);
+    while (link->read_line(line, sizeof line) == 0) {
+        if (sscanf(line, "run %u", &a) == 1 && a) {
+            left = a;
+            return;
+        } else if (sscanf(line, "pad %x", &a) == 1) {
+            held = a;
+        } else if (sscanf(line, "read %x %u", &a, &b) == 2) {
+            send_ram(a, b);
+        } else if (port_strcmp(line, "frame") == 0) {
+            send_frame();
+        } else {
+            port_fatal("remote: can't use %s", line);
+        }
+    }
+    plat_exit(0);
+}
+
+void port_remote_vsync(void) {
+    port_script_vsync();
+    if (port_scenario_waiting()) {
+        return;
+    }
+    if (left == 0 || --left == 0) {
+        take_orders();
+    }
+    port_script_hold(held);
+}

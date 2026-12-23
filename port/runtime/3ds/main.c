@@ -18,6 +18,7 @@
  *                  logs/, one for each start
  *   agent.txt      optional: take the fixture and the script from a PC instead (agent.c,
  *                  port/tools/hwrun.py)
+ *   remote.txt     optional: let a program on a PC play (port/runtime/remote.c, port/tools/play.py)
  *
  * psx_ram is placed at 0x08000000 by the link (--defsym, port/Makefile), the start of the application
  * heap. PSY-Z's start-up keeps the heap's first 2 MiB for its arena before malloc sees them, so that
@@ -158,10 +159,12 @@ static void on_vsync(void) {
         port_log("pad: 0x%04X at vblank %u\n", pressed, vblanks);
         pad_last = pressed;
     }
-    if (port_script_active()) {
+    if (port_remote_active()) {
+        port_remote_vsync();
+    } else if (port_script_active()) {
         port_script_vsync();
     }
-    if (!port_script_repeats()) {
+    if (!port_script_repeats() && !port_remote_active()) {
         raise_missed_vblanks();
     }
     ctr_perf_vsync();
@@ -206,7 +209,7 @@ int main(int argc, char **argv) {
     if (ctr_agent_start("agent.txt")) {
         scenario = "agent/scenario.txt";
         script = "agent/run.txt";
-    } else if (!file_exists(scenario) && !file_exists(script) && ctr_menu(&start)) {
+    } else if (!ctr_remote_start("remote.txt") && !file_exists(scenario) && !file_exists(script) && ctr_menu(&start)) {
         scenario = start.scenario;
         log = start.log;
         port_script_player();

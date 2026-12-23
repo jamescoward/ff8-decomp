@@ -25,6 +25,7 @@
 #include <dirent.h>
 #include <malloc.h>
 #include <netinet/in.h>
+#include <netinet/tcp.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <sys/socket.h>
@@ -356,6 +357,25 @@ int ctr_agent_start(const char *config) {
             }
         }
     }
+}
+
+/* --- a PC that plays (remote.c) ------------------------------------------------------------------- */
+
+static void remote_send(const void *data, size_t size) {
+    send_all(data, size); /* when the PC is gone, read_line says so next */
+}
+
+int ctr_remote_start(const char *config) {
+    static const PortRemote remote = {read_line, remote_send};
+    int at_once = 1;
+    if (read_config(config) != 0) {
+        return 0;
+    }
+    port_log("remote: waiting for %s port %u. START: exit\n", inet_ntoa(pc.sin_addr), ntohs(pc.sin_port));
+    call_pc();
+    setsockopt(sock, IPPROTO_TCP, TCP_NODELAY, &at_once, sizeof at_once); /* each answer is waited for */
+    port_remote_start(&remote);
+    return 1;
 }
 
 int ctr_agent_finish(int status) {
