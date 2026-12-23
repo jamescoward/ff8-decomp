@@ -2658,7 +2658,24 @@ void func_801ABF28(void) {
 
 INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801ABFAC);
 
-INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801AC080);
+void func_801AC080(void) {
+    D_801CD108_Struct *matrix = func_801A1324();
+    // The match needs this read in its own statement, before D_801CCF78 is loaded.
+    s32 mode = D_801CCF60->unk4A >> 12;
+    s32 *z;
+    s16 *cell;
+
+    MulMatrix0(&D_801CD108[0].mtx, func_801A1440(&D_801CCF78->unk8C, mode), &matrix->mtx);
+    matrix->mtx.t[0] = D_801CCF78->unk94.vx;
+    matrix->mtx.t[1] = D_801CCF78->unk94.vy;
+    // The match needs these two stores made through pointers; assigning the fields directly lets gcc
+    // load D_801CCF64 and D_801CCF7C before the stores.
+    z = &matrix->mtx.t[2];
+    *z = D_801CCF78->unk94.vz;
+    cell = &matrix->parts.unk12;
+    *cell = D_801CCF64->unk2;
+    D_801CCF7C += 2;
+}
 
 void func_801AC138(void) {
     D_801CD108_Struct *matrix = func_801A1324();

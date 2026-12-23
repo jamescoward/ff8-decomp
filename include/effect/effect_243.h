@@ -240,7 +240,8 @@ typedef union {
 
 typedef struct {
     /** 0x00 */ s16 unk0;
-    /** 0x02 */ u8 pad2[0x5F];
+    /** 0x02 */ s16 unk2;
+    /** 0x04 */ u8 pad4[0x5D];
     /** 0x61 */ u8 unk61;
     /** 0x62 */ u8 pad62[0xE];
     /** 0x70 */ u8 *unk70;
