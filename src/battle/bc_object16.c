@@ -35,6 +35,10 @@ u32 func_8009A2E0(void);
 void func_800D5E48(void);
 void func_800CF0B0(s32 arg0, RECT *arg1, RECT *arg2);
 
+extern u32 D_800FB458[];
+extern u32 *D_80102C58;
+extern u32 *D_80102C5C;
+
 #define FUNC_800CED0C_FLAG_10 0x10
 #define FUNC_800CF1C0_UNK_1000 4096
 #define FUNC_800CF33C_FLAG_20 0x20

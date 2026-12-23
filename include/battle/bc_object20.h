@@ -176,12 +176,6 @@ void func_800DC9E4(u16 arg0, SVECTOR *arg1, SVECTOR *arg2);
 
 void func_800DCC08(void);
 
-void func_800DC3D0(void);
-
-void func_800DC62C(void);
-
-void func_800DD1A8(void);
-
 u16 func_800DCAA0(func_800DA984_buf_entry *arg0, s32 *arg1, u16 arg2);
 
 s32 func_800DB140(u32 arg0, s32 arg1, s32 arg2, s32 arg3);

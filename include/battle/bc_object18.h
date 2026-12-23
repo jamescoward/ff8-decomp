@@ -80,9 +80,6 @@ s32 func_800D6AEC(s32 arg0);
 
 void func_800D32E8(s32 a0, s32 a1);
 
-void func_800D325C(void);
-void func_800D3BB8(void);
 TSPRT *func_800D6294(u32 *arg0, TSPRT *arg1);
-void func_800D6310(void);
 
 #endif /* BATTLE_BC_OBJECT18_H */

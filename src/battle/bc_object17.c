@@ -19,7 +19,6 @@
 #include "battle/bc_object21.h"
 #include "ui/display.h"
 #include "ui/countdown.h"
-#include "battle_results/display.h"
 #include "thread.h"
 #include "character.h"
 #include "game.h"
@@ -72,8 +71,6 @@ extern u8 D_80082FB1;
 s32 func_800D134C(void);
 void intToDecStringShort(s32, u8 *, s32);
 void replaceLeadingZeros(u8 *, s32, s32, s32);
-void func_800D05D0(void);
-void func_800D1654(void);
 void func_800D29E8(void);
 static void func_800D1388(void);
 static TSPRT *func_800D1DAC(u32 *arg0, TSPRT *arg1, D_80103420_Struct *arg2, s32 arg3, s32 arg4);
@@ -105,9 +102,7 @@ typedef struct {
     /** 0x00 */ u8 pad0[4];
     /** 0x04 */ u16 unk4;
     /** 0x06 */ u16 unk6;
-    /** 0x08 */ u8 pad8[0x16];
-    /** 0x1E */ u16 unk1E;
-    /** 0x20 */ u8 pad20;
+    /** 0x08 */ u8 pad8[0x19];
     /** 0x21 */ u8 unk21;
     /** 0x22 */ u8 unk22;
     /** 0x23 */ u8 pad23[9];
@@ -971,65 +966,7 @@ void func_800D0F74(void) {
     ExitCriticalSection();
 }
 
-#ifdef NON_MATCHING
-void func_800D0FB0(void) {
-    func_800D0608_scratch *spad;
-    u8 *savedGp;
-
-    SetPlayTimePaused(0);
-    swapDisplayList();
-    RequestActuatorSetup(0);
-    D_800FB42D = 0;
-    D_800FB41C = 0;
-    D_800FB43C = NULL;
-    spad = (func_800D0608_scratch *)getScratchAddr(0xE4);
-    GP_SAVE_SET(savedGp, spad);
-    D_800FB42E = GetStickDeadZoneSquared(0);
-    spad->unk22 = 0;
-    spad->unk4 = 0;
-    spad->unk6 = 0;
-    func_800D0C3C();
-    D_800FB430 = 0;
-    D_800FB434 = 0;
-    stopVibration(-1);
-    D_800FB440 = 1;
-    func_800CF3F0(NULL);
-    func_800D0760(128, 128, 0, 0);
-    func_800D0760(128, 128, 0, 2);
-    func_800D0844(-1, 1);
-    spad->unk1E &= ~BATTLE_SCRATCH_UNK1E_FLAG_UNK2;
-    D_80102C58 = &D_800FB458[0xF00];
-    D_80102C5C = D_800FB458;
-    ClearOTag(D_80102C58, 11);
-    func_800D0B0C();
-    D_80103238 = 0;
-    func_800DC62C();
-    func_800DDF6C();
-    func_800D6310();
-    func_800D1654();
-    func_800D5B3C();
-    func_800D325C();
-    func_800CED84();
-    func_800DC3D0();
-    func_800DD1A8();
-    func_800D3BB8();
-    func_800DF794();
-    SetAutoRepeatButtonMask(0, 0, 0x5000);
-    SetAutoRepeatButtonMask(0, 1, 0xA000);
-    SetAutoRepeatButtonMask(0, 2, 0xF0);
-    SetAutoRepeatButtonMask(0, 3, 0xF);
-    D_800FB44C = openThreadSafe(func_800D05D0, getThreadStackTop());
-    D_80102C58 = D_800FB458;
-    D_80102C5C = &D_800FB458[0xF00];
-    spad->unk1E &= ~BATTLE_SCRATCH_UNK1E_FLAG_UNK8;
-    func_800CF4D4(128);
-    setTextBrightness(ONE);
-    D_800FB418 = 0;
-    D_800FB42C = 0;
-}
-#else
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object17", func_800D0FB0);
-#endif
 
 /**
  * @brief Check a condition and optionally call the handler, inside a critical section.
