@@ -1936,7 +1936,11 @@ void func_801AD37C(void) {
     D_801CCF7C++;
 }
 
-INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801AD3E4);
+void func_801AD3E4(void) {
+    SetFarColor(D_801CCF78->unk8C, D_801CCF78->unk8E, D_801CCF78->unk90);
+    SetFogFar(D_801CCF78->unk94, D_801CCF78->unk96);
+    D_801CCF7C++;
+}
 
 INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801AD44C);
 
