@@ -87,8 +87,7 @@ extern FieldView *g_curFieldView;
 extern SVert *g_fieldWalkmeshVerts;
 /** @brief Overlay header bytes at the field overlay's load address; 8 are copied to the stack on entry. */
 extern u8 D_80098000[];
-/** @brief The field overlay's own DrawSync callback, installed by @c FieldMain. */
-extern u8 D_800982F0[];
+extern s32 D_800D5EA8;
 /** @brief Per-frame prim arena the field renderers build into. */
 extern u8 D_800CD1B0[];
 /** @brief Horizontal centre of the field clamp rect, derived on every load. */
@@ -126,7 +125,7 @@ typedef struct {
  * particle data via the absolute-offset view above.
  */
 typedef struct {
-    ParticleBlock slots[1];
+    ParticleBlock slots[0];
 } ParticleSystem;
 
 /**

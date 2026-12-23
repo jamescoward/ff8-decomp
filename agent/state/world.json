@@ -301,13 +301,13 @@
   ],
   "model": "opus",
   "notes": [
-   "In src as a guarded NON_MATCHING block. equiv.py agrees in every trial (weak: the triangle and quad records need exact type words random data never has) with call-site argument seeding, arg3=0..63 and undefined-return=s3 on its equiv.txt line. tools/emu/nonmatching.py on balamb_gate_battle: same screenshots, 1 call.",
    "out of time before round 2",
    "Real-match attempt on 2026-12-20 (Opus 3 rounds, then Fable): best 114 differing instructions, down from 232, all in the 0x12 weight loop's induction registers, outer-loop register choice and the late D_800C5DB0/B4 stores; the NON_MATCHING block in src/ is unchanged.",
    "for a person: blocked in round 1: The match is complete and needs the return local `ret` left unset when arg1 is neither 0x11 nor 0x12, because the original returns the caller's $s3 there. The driver's clang check rejects that (\"variable 'ret' is used uninitialized whenever 'if' condition is false\", -Wsometimes-uninitialized), and setting ret would add an instruction. That is the only check I ran that failed: there were no compiler warnings in the file and portability/run.py --bin world had 0 new findings. A person has to decide whether to allow this warning for this function. docs/port-requests.md R14 already lists the unset return value. If it is allowed, replace the whole #ifdef/#else/#endif in src/world/we_object11.c with the function from permuter/func_800C02D8/base.c. Also copy its FUNC_800C02D8_UNK44_SIZE and FUNC_800C02D8_PACK defines, and drop FUNC_800C02D8_UNK44_WORDS. For review: the match needs FUNC_800C02D8_PACK to be a do { } while (0) macro, and the middle of the 0x11 path to go through a pointer to the D_800E1D58 entry (commented in the code). The two unused arrays that set the stack frame are commented too.",
-   "In src as a guarded NON_MATCHING block. For a person: C that matches byte for byte exists (agent/runs/agent-run-world-20261223-0050.md, checked with make verify-world on 2026-12-23), but it returns a local that is unset when arg1 is neither 0x11 nor 0x12, which clang -Wsometimes-uninitialized rejects. With arg1 0x11 it sets up the D_800E1D58[arg3] record from the model data at arg0, and with 0x12 it unpacks the halfword stream into unk54 and unk58; both return the address past what they wrote."
+   "In src as a guarded NON_MATCHING block. For a person: C that matches byte for byte exists (agent/runs/agent-run-world-20261223-0050.md, checked with make verify-world on 2026-12-23), but it returns a local that is unset when arg1 is neither 0x11 nor 0x12, which clang -Wsometimes-uninitialized rejects. With arg1 0x11 it sets up the D_800E1D58[arg3] record from the model data at arg0, and with 0x12 it unpacks the halfword stream into unk54 and unk58; both return the address past what they wrote.",
+   "Matched: the owner accepted on 2026-12-23 that it returns an unset local when arg1 is neither 0x11 nor 0x12, as the original does. With arg1 0x11 it sets up the D_800E1D58[arg3] record from the model data at arg0, and with 0x12 it unpacks the halfword stream into unk54 and unk58; both return the address past what they wrote."
   ],
-  "status": "nonmatching",
+  "status": "matched",
   "updated": "2026-12-23"
  },
  "asm/ovl/world/nonmatchings/we_object11/func_800C0CA4": {
@@ -954,10 +954,11 @@
   "model": "fable",
   "notes": [
    "In the VEHICLE_BALAMB_GARDEN branch the asm passes $s5 as the first argument of func_800A2D50 (800B5440), and this function only saves and restores $s5, never writes it. No defined value can produce that, and reusing `kind` would not help because `kind` lives in $s2 on its own path. The C that is byte-identical needs a never-set local, so the function is now in the guarded form passing a defined value.",
-   "for a person: blocked in round 2: equiv.py cannot agree for any defined C: at 800B5440 the asm passes $s5, which it never sets, as the first argument of func_800A2D50, and equiv.py compares that argument because the callee has a prototype. A person has to decide whether to accept this one difference (equiv.py has no accepted-difference list, and I may not touch tools/ or config/) or which value the port should pass there."
+   "for a person: blocked in round 2: equiv.py cannot agree for any defined C: at 800B5440 the asm passes $s5, which it never sets, as the first argument of func_800A2D50, and equiv.py compares that argument because the callee has a prototype. A person has to decide whether to accept this one difference (equiv.py has no accepted-difference list, and I may not touch tools/ or config/) or which value the port should pass there.",
+   "In src as a guarded NON_MATCHING block. It gets the player on and off vehicles when Cross is pressed: it picks the case from the vehicle the player is in (D_800C4D38) and the ones close by, checks that there is room, and sets up the change. The C passes -1 where the original passes $s5, which it never sets; the owner approved undefined-arg=s5 for that on 2026-12-23. With that argument left unset it matches byte for byte."
   ],
-  "status": "skipped",
-  "updated": "2026-12-19"
+  "status": "nonmatching",
+  "updated": "2026-12-23"
  },
  "asm/ovl/world/nonmatchings/we_object7/func_800B56A0": {
   "attempts": 6,

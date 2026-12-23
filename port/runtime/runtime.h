@@ -161,6 +161,10 @@ void port_spu_start(void);
 /* Where the game reads and writes the SPU register at that offset from 0x1F801C00. */
 void *port_spu_reg(unsigned int offset);
 
+/* A function with no C was called: ends the battle effect that called it, and doesn't return then
+ * (port_effect_start, port_mem.h). Returns when no effect is running. */
+void port_effect_missing(const char *name);
+
 /* --- the sound in a WAV file (wav.c) -------------------------------------------------------------- */
 
 /* Write what port_wav_write is given to a new file from now on. */

@@ -179,12 +179,15 @@ static void SaveFieldSnapshot(void) {
     g_gameState.fieldStateSnapshot.fieldId = g_curFieldId;
     g_gameState.fieldStateSnapshot.previousFieldId = g_fieldContext.previousFieldId;
 
+    // After loading a save made on the world map, the actors are NULL until the player enters a field.
     for (i = 0; i < 3; i++) {
-        g_gameState.fieldStateSnapshot.positionsX[i] = g_fieldActors[g_fieldContext.entityIndex[i]].posX >> 12;
-        g_gameState.fieldStateSnapshot.positionsY[i] = g_fieldActors[g_fieldContext.entityIndex[i]].posY >> 12;
-        g_gameState.fieldStateSnapshot.triIdxs[i] = g_fieldActors[g_fieldContext.entityIndex[i]].triIdx;
+        g_gameState.fieldStateSnapshot.positionsX[i] =
+            PSX_NULLABLE(g_fieldActors)[g_fieldContext.entityIndex[i]].posX >> 12;
+        g_gameState.fieldStateSnapshot.positionsY[i] =
+            PSX_NULLABLE(g_fieldActors)[g_fieldContext.entityIndex[i]].posY >> 12;
+        g_gameState.fieldStateSnapshot.triIdxs[i] = PSX_NULLABLE(g_fieldActors)[g_fieldContext.entityIndex[i]].triIdx;
         g_gameState.fieldStateSnapshot.facingDirection[i] =
-            g_fieldActors[g_fieldContext.entityIndex[i]].facingDirection;
+            PSX_NULLABLE(g_fieldActors)[g_fieldContext.entityIndex[i]].facingDirection;
     }
 
     g_gameState.fieldStateSnapshot.fieldRngIndex = g_fieldRngIndex;

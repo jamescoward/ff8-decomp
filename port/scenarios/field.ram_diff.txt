@@ -2,7 +2,7 @@
 # port/config/ram_diff.txt (port/tools/ram_compare.py, docs/port-plan.md task C8).
 
 D_800D5EA0 # the scanline the frame's drawing was started at (VSync(1)): a clock
-g_curFieldSfx+0x4-0x8 # the scanline the frame's drawing finished at, which the field's DrawSync callback stores. The callback is code the split keeps as data (D_800982F0), so the port has none, and PSY-Z never calls one (docs/port-requests.md R21). Nothing reads the word
+D_800D5EA8 # the scanline the frame's drawing finished at, which the field's DrawSync callback stores. PSY-Z never calls one (docs/port-requests.md R21). Nothing reads the word
 D_800706A0+0x8-0xC@0x18x8 # each draw point's shimmer offset, picked with the play time's vblank counter (g_secondTicker)
 D_800C6DA0+0x84-0x88@0x88x8 # each draw point's two colour bytes, picked with the same counter
 

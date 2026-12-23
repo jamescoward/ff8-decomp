@@ -1794,7 +1794,7 @@ s32 opHandler_PHSENABLE(ScriptContext *context) {
 /**
  * Pop a retry count, an action code, and a character ID; look up the
  * character's party slot via @c func_80037C6C, and if that character
- * is in the active party, call @c func_800211B4(partyMember, code)
+ * is in the active party, call @c giveCharacterMagic(partyMember, code)
  * up to @p count times, exiting early on the first non-zero return.
  * Always returns 2 — the action is purely side-effecting.
  *
@@ -1809,7 +1809,7 @@ s32 opHandler_ADDMAGIC(ScriptContext *context) {
     if (slot != 0xFF) {
         s32 i;
         for (i = 0; i < count; i++) {
-            if (func_800211B4(g_gameState.mainData.party.partyMembers[slot], val2) != 0) {
+            if (giveCharacterMagic(g_gameState.mainData.party.partyMembers[slot], val2) != 0) {
                 return 2;
             }
         }

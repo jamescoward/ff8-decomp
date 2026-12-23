@@ -82,6 +82,18 @@
 /* RT -- rotation matrix times V0, plus the translation vector, unscaled. */
 #define gte_rt() gte_mvmva(1, 0, 0, 0, 0)
 
+/* Move MAC1..MAC3 into the translation vector (TRX, TRY, TRZ). */
+#define gte_mvlvtr() __asm__ volatile (                  \
+    "mfc2   $12, $25;"                                   \
+    "mfc2   $13, $26;"                                   \
+    "mfc2   $14, $27;"                                   \
+    "ctc2   $12, $5;"                                    \
+    "ctc2   $13, $6;"                                    \
+    "ctc2   $14, $7"                                     \
+    :                                                    \
+    :                                                    \
+    : "$12", "$13", "$14")
+
 /* Load the packed RGB source DPCS reads (GTE data register 6). */
 #define gte_ldrgb(r0) __asm__ volatile (                 \
     "lwc2   $6, 0( %0 )"                                 \
@@ -185,6 +197,11 @@
     :                                                     \
     : "r"(r0)                                             \
     : "$12", "$13", "$14")
+
+/* Load the packed X and Y of V0. */
+#define gte_ldVXY0(r0) __asm__ volatile (                 \
+    "mtc2   %0, $0"                                       \
+    : : "r"(r0))
 
 /* Load packed screen coordinates for the NCLIP winding test. */
 #define gte_ldsxy3(r0, r1, r2) __asm__ volatile (         \
