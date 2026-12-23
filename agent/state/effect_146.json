@@ -9,6 +9,24 @@
   "status": "matched",
   "updated": "2026-12-23"
  },
+ "asm/ovl/effect_146/nonmatchings/effect_146/func_801A00DC": {
+  "attempts": 1,
+  "best_diff": 17,
+  "hint_rounds": [
+   {
+    "best_after": 17,
+    "best_before": null,
+    "date": "2026-12-23",
+    "status": "skipped"
+   }
+  ],
+  "model": "opus",
+  "notes": [
+   "for a person: blocked in round 1: Two separate problems, and only the first needs a person."
+  ],
+  "status": "skipped",
+  "updated": "2026-12-23"
+ },
  "asm/ovl/effect_146/nonmatchings/effect_146/func_801A0774": {
   "attempts": 1,
   "hint_rounds": [
