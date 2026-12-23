@@ -181,8 +181,14 @@ SPU interrupt, which the game's streamed music and movies need, and ff9-3ds's wa
 libspu and the game's own writes both reach it and PSY-Z's SPU isn't linked. The game's stores go to
 plain memory (`port_hw_addr`), and what they changed goes on to the SPU when the game next asks for
 that register, calls libspu, or at the next tick of the driver's timer. The SPU makes 183.75 samples
-a tick (240 ticks a second), so the sound follows the driver's time and not the host's. CD audio
-isn't mixed in yet, and the SPU interrupt isn't delivered yet.
+a tick (240 ticks a second), so the sound follows the driver's time and not the host's. The
+game plays no CD audio (it never sends the drive a play command), so none is mixed in.
+
+Music and voices too long for SPU RAM, and the movies' sound, are streams: two voices loop over a buffer
+of two halves, the SPU interrupts as they enter one, and the game's callback refills the other. The
+interrupt runs on PSY-Z's interrupt thread, once the tick that raised it is mixed. The opening movie's
+first 20 seconds on the host are the disc's own samples, decoded separately, from end to end
+(correlation 0.97 to 1 at one offset).
 
 On the 3DS the SPU runs on the New 3DS's second application core (`port/runtime/3ds/spu_client.c`, from
 ff9-3ds): the register writes, the ticks and the SPU RAM transfers go to it through a ring, and the
@@ -195,6 +201,8 @@ The intro's music (`--frames 1800 --wav FILE`, no buttons pressed) matches PCSX-
 at its first sound, the levels are within 0.3 dB, every band of the spectrum up to 20 kHz within
 0.4 dB, and the waveforms correlate at 0.76 to 0.98 over each two seconds. What the 3DS program
 gives NDSP in Azahar matches as closely.
+PCSX-Redux's reverb rings longer than the port's (about 23 dB a second against 30, with the settings the
+game starts with). The port's decays exactly as PSY-Z's SPU does, whose tests hold a console's output.
 
 ### The 3DS program
 
@@ -277,6 +285,21 @@ cores with no GPU, 45 of them in the intro. The program sees the emulated consol
 slowly the emulator goes. Azahar doesn't model the GPU's speed or the CPU's caches, though, so frame
 rates in the log are not the console's.
 
+### Comparing its frames with the host's
+
+`port/tools/render_compare.py` (tasks D2 and D5) runs both programs from the same options and compares
+their frames at the same vblanks, with the host's renderer as the reference:
+
+```
+python3 port/tools/render_compare.py --disc "rom/<disc 1>.cue" --scenario port/scenarios/field.txt --at 60 150 299
+python3 port/tools/render_compare.py --disc "rom/<disc 1>.cue" --pad 300:0x08F0 --pad 330:0 --at 1000
+```
+
+The second one compares the title menu. For each frame it prints how many pixels differ, in the PS1's 5
+bits a channel, and `build/port/render/field-299.png` shows the host's frame, the 3DS's and their
+difference side by side. The 3DS program runs through `azahar.py`, whose output goes to
+`build/port/render/field/3ds/`.
+
 ### SDK functions PSY-Z doesn't have
 
 `port/sdk/psyq.c` defines these for the host program until PSY-Z has them. Most do what FF8's own
@@ -358,6 +381,7 @@ code from Mednafen). When you copy or adapt a file from another project:
   `tools/psxlink.py` and `tools/check_nodata.py` (commit `41c3c74`), CC0.
 - `port/runtime/3ds/ctr.c`: its exception handler adapted from ff9-3ds `port/3ds/platform.c`
   (commit `41c3c74`), GPL-3.0-or-later.
+- `port/tools/render_compare.py`: adapted from ff9-3ds `tools/render_diff.py` (commit `c38de6b`), CC0.
 - `port/runtime/3ds/spu_client.c` and `port/runtime/3ds/audio.c`: adapted from ff9-3ds
   `port/3ds/spu_client.c`, `port/include/spu7.h` and `port/3ds/audio.c` (commit `c38de6b`),
   GPL-3.0-or-later.

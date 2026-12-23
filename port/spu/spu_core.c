@@ -1,10 +1,10 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 /* From ff9-3ds port/psx/spu_core.c (https://github.com/maurizi/ff9-3ds, commit c38de6b), GPL-3.0-or-later.
  * Changed for ff8-decomp: the DS's hardware mixing, snapshots, traces and profiling are
- * left out, key events add up, and
- * a voice about to start reads as on. */
+ * left out, key events add up,
+ * a voice about to start reads as on, and the interrupt is raised here. */
 /* Register/timing integration for the shared SPU voice stage. Streamed
- * CD input and IRQ delivery remain unfinished. */
+ * CD input remains unfinished. */
 #ifdef PORT_SPU_WORKER
 /* 3DS: this copy of the SPU runs on the audio core with a register file of its own, driven by the game-facing one
  * (port/runtime/3ds/spu_client.c, which takes the psx_spu_* names) */
@@ -29,6 +29,7 @@ static PsxSpuReverb reverb;
 static uint32_t key_on, key_off, ended;
 static unsigned sample_fraction, capture_offset;
 static int rendering;
+unsigned psx_spu_irq_on, psx_spu_irq_addr, psx_spu_irq_hit; /* spu_source.c looks for the address */
 
 static int16_t clamp16(int32_t value) {
     return value > 32767 ? 32767 : value < -32768 ? -32768 : value;
@@ -45,6 +46,7 @@ void psx_spu_reset(void) {
     memset(main_volume, 0, sizeof main_volume);
     memset(psx_spu_regs, 0, 0x400);
     key_on = key_off = ended = sample_fraction = capture_offset = 0;
+    psx_spu_irq_on = psx_spu_irq_hit = 0;
     noise = (PsxSpuNoise){0, 1};
     psx_spu_reverb_reset(&reverb);
     psx_spu_write(0x1aa, 0xc000); /* libspu initializes enabled/unmuted */
@@ -103,8 +105,15 @@ void psx_spu_write(unsigned offset, uint16_t value) {
     } else if (offset == 0x1aa) {
         if ((old & 0x8000) && !(value & 0x8000))
             for (unsigned i = 0; i < PSX_SPU_VOICES; ++i) psx_spu_adsr_force_off(&voices[i].adsr);
-        /* Mode readback only. DMA/IRQ status flags still require implementation. */
+        psx_spu_irq_on = !!(value & 0x40);
+        if (!psx_spu_irq_on) {
+            /* the interrupt's acknowledgement: until then it doesn't happen again */
+            psx_spu_irq_hit = 0;
+            psx_spu_regs[0x1ae / 2] &= ~0x40;
+        }
         psx_spu_regs[0x1ae / 2] = (psx_spu_regs[0x1ae / 2] & ~0x3f) | (value & 0x3f);
+    } else if (offset == 0x1a4) {
+        psx_spu_irq_addr = value;
     } else if (offset == 0x1b8 || offset == 0x1ba) {
         main_volume[(offset - 0x1b8) / 2].level = (int16_t)value;
     }
@@ -235,6 +244,10 @@ void psx_spu_advance(unsigned ticks) {
             i += n;
         }
         port_spu_output(output, count);
+        if (psx_spu_irq_hit && !(psx_spu_regs[0x1ae / 2] & 0x40)) {
+            psx_spu_regs[0x1ae / 2] |= 0x40;
+            port_spu_irq();
+        }
         frames -= count;
     }
     sync_readbacks();

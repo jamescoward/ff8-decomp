@@ -35,7 +35,7 @@ extern s32 func_800BE720(ActorRecord *arg0);
 extern void func_800BEC60(WorldObjList *worldObjList);
 extern s32 func_800BF024(WorldBlockPolygon *cand, SVECTOR *point, AngleSlot *out, WorldBlockPolygon *end);
 
-extern void func_800BF20C(WorldBlockPolygon *p, s32 kind, s32 arg);
+extern void func_800BF20C(WorldBlockPolygon *arg0, s32 arg1, s32 arg2);
 extern void func_800BF2E8(WorldBlock *p, s32 *ot, WorldPrimBank *pools);
 
 extern s32 func_800BD754(s32 target);

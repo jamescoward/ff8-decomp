@@ -326,6 +326,10 @@ extern s32 D_800C5924;
 extern s32 D_800C5B50;
 extern s32 D_800C5B54;
 extern s32 D_800C5B58;
+#define D_800C5BFC_STATE_0 0
+#define D_800C5BFC_STATE_1 1
+#define D_800C5BFC_STATE_2 2
+#define D_800C5BFC_STATE_3 3
 #define D_800C5BFC_STATE_4 4
 #define D_800C5BFC_STATE_5 5
 extern s32 D_800C5BFC;
