@@ -2,10 +2,14 @@
 #include "effect.h"
 #include "battle/bc_object14.h"
 #include "battle/bc_object16.h"
+#include "effect/effect_141_2BB0.h"
 #include "psxsdk/libc.h"
 
 #define D_801A0384_COUNT 8
 #define D_801A0394_COUNT 8
+#define D_801D19D4_COUNT 100
+#define D_801D2B14_COUNT 40
+#define D_801D2CF4_COUNT 40
 #define D_801D3014_COUNT 60
 #define FUNC_801A3ED0_COUNT 40
 #define D_801D33F4_COUNT 12
@@ -37,6 +41,31 @@ typedef struct {
 } func_801A3ED0_arg0;
 
 typedef struct {
+    /** 0x00 */ func_800B2A84_Node node;
+    /** 0x0C */ s16 unkC;
+    /** 0x0E */ u8 padE[0x10 - 0xE];
+} func_801A5684_arg0;
+
+typedef struct {
+    /** 0x00 */ func_800B2A84_Node node;
+    /** 0x0C */ s16 unkC;
+    /** 0x0E */ s16 unkE;
+} func_801A4D1C_arg0;
+
+typedef struct {
+    /** 0x00 */ s16 unk0;
+    /** 0x02 */ s16 unk2;
+    /** 0x04 */ SVECTOR unk4;
+} D_801D2B14_entry;
+
+typedef struct {
+    /** 0x00 */ s16 unk0;
+    /** 0x02 */ s16 unk2;
+    /** 0x04 */ SVECTOR unk4;
+    /** 0x0C */ SVECTOR unkC;
+} D_801D2CF4_entry;
+
+typedef struct {
     /** 0x00 */ s16 unk0;
     /** 0x02 */ s16 unk2;
     /** 0x04 */ SVECTOR unk4;
@@ -66,14 +95,29 @@ typedef struct {
 extern s32 D_801A020C[];
 extern u16 D_801A0384[D_801A0384_COUNT];
 extern u16 D_801A0394[D_801A0394_COUNT];
+extern u8 D_801A03D4[];
+extern u8 D_801A5700[];
 extern s32 D_801CFCA8[];
 extern s32 D_801D0690[];
 extern VECTOR D_801D1964;
+extern EffectAnimSet *D_801D19A4;
+extern s32 D_801D19A8;
 extern s32 D_801D19AC;
+extern func_801A5684_arg0 D_801D19B4;
+extern func_800B2A84_List D_801D19C4;
+extern func_801A2BB0_arg0 D_801D19D4[D_801D19D4_COUNT];
+extern func_800B2A84_List D_801D27E4;
+extern u8 *D_801D27F4;
 extern s32 D_801D27F8;
 extern s32 D_801D27FC;
+extern s32 D_801D2800;
+extern D_801D2B14_entry D_801D2B14[D_801D2B14_COUNT];
+extern D_801D2CF4_entry D_801D2CF4[D_801D2CF4_COUNT];
 extern D_801D3014_entry D_801D3014[D_801D3014_COUNT];
 extern D_801D33F4_entry D_801D33F4[D_801D33F4_COUNT];
+
+s32 func_801A4D1C(func_801A4D1C_arg0 *arg0);
+s32 func_801A5684(func_801A5684_arg0 *arg0);
 
 static s32 func_801A2BB0(func_801A2BB0_arg0 *arg0);
 static s32 func_801A2F44(func_801A2BB0_arg0 *arg0);
@@ -225,7 +269,36 @@ static s32 func_801A2F44(func_801A2BB0_arg0 *arg0) {
     return (arg0->unkC >= 30) * 2;
 }
 
-INCLUDE_ASM("asm/ovl/effect_141/nonmatchings/effect_141_2BB0", func_801A33D8);
+func_800B2A84_List *func_801A33D8(EffectAnimSet *arg0) {
+    func_801A5684_arg0 *root;
+    func_801A4D1C_arg0 *task;
+    s32 i;
+
+    D_801D27F4 = D_801A5700;
+    D_801D19A4 = arg0;
+    D_801D19A8 = arg0->anims->parts->half[0].unk0;
+    D_801D19AC = arg0->slot;
+    func_800B2A00(&D_801D19C4, &D_801D19B4, sizeof(D_801D19B4), 1);
+    root = func_800B2A84(&D_801D19C4, func_801A5684);
+    root->unkC = 0;
+    func_800B2A00(&D_801D27E4, D_801D19D4, sizeof(D_801D19D4[0]), D_801D19D4_COUNT);
+    task = func_800B2A84(&D_801D27E4, func_801A4D1C);
+    task->unkC = 0;
+    D_801D27FC = 4;
+    D_801D2800 = D_801D19A4->anims->unk004 == EFFECT_ANIM_UNK004_FFFE;
+    for (i = 0; i < D_801D2B14_COUNT; i++) {
+        D_801D2B14[i].unk0 = -1;
+    }
+    for (i = 0; i < D_801D2CF4_COUNT; i++) {
+        D_801D2CF4[i].unk0 = -1;
+    }
+    for (i = 0; i < D_801D3014_COUNT; i++) {
+        D_801D3014[i].unk0 = -1;
+    }
+    func_800C3BE0(D_801A03D4);
+    func_800BB084(D_801A5700);
+    return &D_801D19C4;
+}
 
 static void func_801A3558(struct EffectAttachment *arg0, s32 arg1, VECTOR *arg2, SVECTOR *arg3) {
     EffectSkeleton *skeleton = arg0->mesh->skeleton;

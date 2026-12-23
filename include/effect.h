@@ -222,13 +222,17 @@ typedef struct {
 /** @brief One animation entry: a part list plus its header; stride 20. */
 typedef struct {
     /* 0x00 */ u8 unk000;
-    /* 0x01 */ u8 pad001[0x8 - 0x1];
+    /* 0x01 */ u8 pad001[0x4 - 0x1];
+    /* 0x04 */ u16 unk004;
+    /* 0x06 */ u8 pad006[0x8 - 0x6];
     /* 0x08 */ SubEntry *parts;
     /* 0x0C */ u8 pad00C[0x10 - 0xC];
     /* 0x10 */ u8 unk010;
     /* 0x11 */ u8 unk011;
     /* 0x12 */ u8 pad012[0x14 - 0x12];
 } EffectAnim; /* 0x14 */
+
+#define EFFECT_ANIM_UNK004_FFFE 0xFFFE
 
 /** @brief Owner of an effect's animation table. */
 typedef struct {
