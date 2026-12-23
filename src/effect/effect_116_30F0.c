@@ -7,6 +7,7 @@
 #include "psxsdk/inline_c.h"
 #include "psxsdk/libc.h"
 #include "battle/bc_object11.h"
+#include "battle/bc_object16.h"
 #include "effect/gte_func_801A459C.h"
 #include "effect/lib/fill.h"
 #include "effect/lib/pose.h"
@@ -51,6 +52,19 @@ typedef struct {
     /** 0x0C */ s16 unkC;
     /** 0x0E */ s16 unkE;
 } func_80194A88_arg0; /* 0x10 */
+
+typedef struct {
+    /** 0x00 */ func_800B2A84_Node node;
+    /** 0x0C */ s16 unkC;
+    /** 0x0E */ u8 padE[0x10 - 0xE];
+    /** 0x10 */ SVECTOR unk10;
+    /** 0x18 */ SVECTOR unk18;
+    /** 0x20 */ SVECTOR unk20;
+    /** 0x28 */ s8 unk28;
+    /** 0x29 */ s8 unk29;
+    /** 0x2A */ s8 unk2A;
+    /** 0x2B */ u8 pad2B;
+} func_80194F7C_arg0; /* 0x2C */
 
 typedef struct {
     /** 0x00 */ func_800B2A84_Node node;
@@ -106,6 +120,8 @@ typedef struct {
     /** 0x10 */ s32 unk10;
 } func_8019AFE0_arg0; /* 0x14 */
 
+extern s32 D_801AF01C[];
+
 extern BattleSpriteAnim D_801B0B64;
 
 extern BattleEffectSlot *D_801B1774;
@@ -150,6 +166,8 @@ static void func_80194D74(s32 arg0);
 static void func_80194DB8(u32 *arg0);
 
 static void func_80194E4C(u32 *arg0);
+
+static s32 func_80194F7C(func_80194F7C_arg0 *arg0);
 
 static s32 func_80195104(func_80195104_arg0 *arg0);
 
@@ -497,7 +515,38 @@ static void func_80194E4C(u32 *arg0) {
     addPrim(&D_800FA5E8->frontOT[3], tpage);
 }
 
-INCLUDE_ASM("asm/ovl/effect_116/nonmatchings/effect_116_30F0", func_80194F7C);
+static s32 func_80194F7C(func_80194F7C_arg0 *arg0) {
+    MATRIX mtx;
+    BattleEffectPrim *prim = func_800B3698(sizeof(BattleEffectPrim));
+
+    RotMatrix(&arg0->unk20, &mtx);
+    mtx.t[0] = arg0->unk10.vx;
+    mtx.t[1] = arg0->unk10.vy;
+    mtx.t[2] = arg0->unk10.vz;
+    CompMatrix(&D_800F02C8, &mtx, &mtx);
+    SetRotMatrix(&mtx);
+    SetTransMatrix(&mtx);
+    prim->dispatch = D_801AF01C;
+    prim->flags = 0;
+    // func_800CBC68 takes and returns the primitive pointer as an s32.
+    D_801B17FC = (void *)func_800CBC68(prim, D_800FA5E8->ot, 2, (s32)D_801B17FC);
+    func_800B36B8(sizeof(BattleEffectPrim));
+    if (D_8019B3C8 == 0) {
+        arg0->unk20.vx += arg0->unk28;
+        arg0->unk20.vy += arg0->unk29;
+        arg0->unk20.vz += arg0->unk2A;
+        arg0->unk18.vy += 10;
+        arg0->unk10.vx += arg0->unk18.vx;
+        arg0->unk10.vy += arg0->unk18.vy;
+        arg0->unk10.vz += arg0->unk18.vz;
+        if (arg0->unk10.vy > 0) {
+            arg0->unk10.vy = 0;
+            arg0->unk18.vy = -arg0->unk18.vy;
+        }
+        return ++arg0->unkC > 29 ? 2 : 0;
+    }
+    return 0;
+}
 
 static s32 func_80195104(func_80195104_arg0 *arg0) {
     BattleSpritePrim *prim;
