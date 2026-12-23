@@ -1,0 +1,22 @@
+{
+ "asm/ovl/effect_007/nonmatchings/effect_007_9694/func_801A9D38": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Does nothing until the entity's frame counter (unk024) reaches the script's stopFrame. It then calls func_801A9694, which sets up the draw list from the script, calls func_801A9904 once and advances the entity's pc by one. It is the first of the three handlers func_801A9DE4 dispatches through."
+  ],
+  "status": "matched",
+  "updated": "2026-12-23"
+ },
+ "asm/ovl/effect_007/nonmatchings/effect_007_9694/func_801AA188": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Does nothing until the entity's byte at 0x63 is zero, which func_801AA130 just before it sets to 1 when it spawns a task. Then, while the counter at 0x2B is below the value at 0x5A minus 1, it increments the bytes at 0x2B and 0x2E and moves pc back one step; otherwise it stores 13 in the halfword at 0x60, which func_801AA1EC counts down, and advances pc. No direct call or named reference to it was found in the overlay's asm. It looks like a pc-indexed handler of the kind func_801AA2C8 dispatches, but I did not confirm its table entry."
+  ],
+  "status": "matched",
+  "updated": "2026-12-23"
+ }
+}

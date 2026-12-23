@@ -1,4 +1,76 @@
 {
+ "asm/ovl/effect_121/nonmatchings/effect_121/func_801A0000": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-23",
+    "status": "matched"
+   }
+  ],
+  "model": "opus",
+  "notes": [
+   "The function at the overlay's load address. It passes its argument on to func_801A1DE8, which stores it, sets up a one-entry task list running func_801A1C0C and, unless bit 0 of the argument's flags is set, passes two embedded data blocks to func_800C3BE0 and func_800BB084; the address of the task list is returned."
+  ],
+  "status": "matched",
+  "updated": "2026-12-23"
+ },
+ "asm/ovl/effect_121/nonmatchings/effect_121/func_801A0020": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-23",
+    "status": "matched"
+   }
+  ],
+  "model": "opus",
+  "notes": [
+   "Reads a count and that many 24-byte records from the pointer at offset 0x20 of its first argument, projects the four vertices each record indexes through the GTE, and builds a textured four-point polygon packet with a draw-mode packet behind it. It skips a polygon when the GTE flag word has bit 17 or 18 set, or when all four points fail the 320 or the 216 screen limit. If the word at offset 0xC is non-zero, it fades the polygon's colour toward the colour bytes at offset 8. It links both packets into the ordering table by average depth, saves the advanced record pointer and returns the next free packet address. func_801A0708 calls it for block 3 of its list."
+  ],
+  "status": "matched",
+  "updated": "2026-12-23"
+ },
+ "asm/ovl/effect_121/nonmatchings/effect_121/func_801A0360": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-23",
+    "status": "matched"
+   }
+  ],
+  "model": "opus",
+  "notes": [
+   "It walks a counted list of 0x24-byte records, transforms four vertices per record with the GTE, and builds a 0x34-byte textured quad with a colour per corner, skipping quads that fail the GTE flag check or have all four corners past the screen limits in x or in y. When the depth field is non-zero it blends the four colours toward the far colour, then it links the quad and a draw-mode packet into the ordering table and returns the next free packet address; its only caller is func_801A0708, which runs it on the last block of the list."
+  ],
+  "status": "matched",
+  "updated": "2026-12-23"
+ },
+ "asm/ovl/effect_121/nonmatchings/effect_121/func_801A0708": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-23",
+    "status": "matched"
+   }
+  ],
+  "model": "opus",
+  "notes": [
+   "Walks the block list that a primitive packet's first word points to. It steps over blocks 0, 1, 2, 4, 5 and 6 (a count followed by records of 3, 3, 5, 5, 6 and 7 words) and calls func_801A0020 for block 3 and func_801A0360 for block 7. It passes the list head through both calls and returns the new one. func_801A0BDC calls it when the halfword at offset 2 of its own data is 0 or 3, and calls func_800CBC68 with the same kind of arguments otherwise."
+  ],
+  "status": "matched",
+  "updated": "2026-12-23"
+ },
  "asm/ovl/effect_121/nonmatchings/effect_121_0AD8/func_801A0AD8": {
   "attempts": 0,
   "notes": [
@@ -6,5 +78,77 @@
   ],
   "status": "skipped",
   "updated": "2026-12-16"
+ },
+ "asm/ovl/effect_121/nonmatchings/effect_121_0AD8/func_801A0BDC": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-23",
+    "status": "matched"
+   }
+  ],
+  "model": "opus",
+  "notes": [
+   "Callback that func_801A1A28 passes to effectPoseWalk, run for each posed part. It returns early when the part's three scale values are all zero, or when its depth is at least 0x1000 and its colour word is zero. Otherwise it takes a 0x58-byte packet from func_800B3698, points it at the part's mesh and at one of two vertex frames (or at a buffer filled by func_801A0AD8 when the weight is between them), builds and loads the part's matrix from its rotation, position, scale and D_800F02C8, and passes the packet to func_801A0708 for meshes 0 and 3 or to func_800CBC68 for the rest, storing the returned pointer in D_801D8AF0."
+  ],
+  "status": "matched",
+  "updated": "2026-12-23"
+ },
+ "asm/ovl/effect_121/nonmatchings/effect_121_1A28/func_801A1A28": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-23",
+    "status": "matched"
+   }
+  ],
+  "model": "opus",
+  "notes": [
+   "Per-frame task callback for the entries func_801A1C0C puts on the D_801A6F78 list. It refreshes a position from the battle slot for the first 20 frames, walks the pose script with func_801A0BDC as the per-part callback, and raises D_801D8ACC (which func_801A1C0C passes to func_800C6DB4) over frames 22 to 34, climbing for four frames and then falling back to 0. It also calls func_800C4784 at frame 4, func_800C6D3C at frames 13, 18 and 21, and func_800BFE1C with the entry's part list at frame 32, and it returns 2 once the pose walk returns 0."
+  ],
+  "status": "matched",
+  "updated": "2026-12-23"
+ },
+ "asm/ovl/effect_121/nonmatchings/effect_121_1A28/func_801A1C0C": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-23",
+    "status": "matched"
+   }
+  ],
+  "model": "opus",
+  "notes": [
+   "The per-frame callback of the single task that func_801A1DE8 creates. Each call points D_801D8AF0 at the other of two 0x18000-byte buffers and clears D_801D8ACC; when its unkC counter is 1 it sets up the three-entry task list D_801A6F78 (first time only) and, if unkE is not above the first animation entry's unk011, starts a func_801A1A28 task for animation entry unkE, giving it the battle slot that entry's first part names, and adds one to unkE. It then runs that list, passes D_801D8ACC (which func_801A1A28 raises) and 0 to func_800C6DB4, and returns 2 once the list has been set up and is empty; otherwise it advances unkC, wrapping to 0 at 10, and returns 0."
+  ],
+  "status": "matched",
+  "updated": "2026-12-23"
+ },
+ "asm/ovl/effect_121/nonmatchings/effect_121_1A28/func_801A1DE8": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-23",
+    "status": "matched"
+   }
+  ],
+  "model": "opus",
+  "notes": [
+   "Called only by the overlay's entry point `func_801A0000`. It stores the animation set and the address of `D_801A6F98` in globals, then builds a one-entry task pool at `D_801A6F88` whose task runs `func_801A1C0C` with the fields after its node header cleared. If the animation set's `EFFECT_ANIMSET_FLAG_LOADED` bit is clear, it also passes `D_801A6600` to `func_800C3BE0` and `D_801A6F98` to `func_800BB084`. It returns the pool."
+  ],
+  "status": "matched",
+  "updated": "2026-12-23"
  }
 }
