@@ -28,7 +28,16 @@ s32 func_801A0310(s16 arg0) {
     return D_801A7B80->unk42 >= arg0;
 }
 
-INCLUDE_ASM("asm/ovl/effect_045/nonmatchings/effect_045", func_801A0330);
+void func_801A0330(void) {
+    // The match needs a pointer walk here: neither D_800EF738[i] nor tint[i] compiles to the same code.
+    BattleTint *tint = D_800EF738;
+    s32 i;
+
+    for (i = 0; i < 4; i++) {
+        tint->unk001_1 = 0;
+        tint++;
+    }
+}
 
 INCLUDE_ASM("asm/ovl/effect_045/nonmatchings/effect_045", func_801A0364);
 
