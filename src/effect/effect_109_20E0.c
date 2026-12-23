@@ -74,7 +74,7 @@ void func_801A2274(s32 *arg0, EffectPartPose *arg1, EffectDrawRequest *arg2) {
         func_801A2170((EffectVertexAnim *)prim->stream, arg1->frameA, arg1->frameB, arg1->weight, req->unk1C);
         prim->verts = (u32 *)req->unk1C;
     }
-    if (arg1->unk004 & EFFECT_PART_POSE_UNK4_FLAG_UNK40000) {
+    if (arg1->unk004 & EFFECT_PART_POSE_UNK004_FLAG_40000) {
         func_801A20E0((SVECTOR *)arg1->rot, &m);
     } else {
         effectMatrixSetRotZXY((SVECTOR *)arg1->rot, &m);
@@ -98,7 +98,7 @@ void func_801A2274(s32 *arg0, EffectPartPose *arg1, EffectDrawRequest *arg2) {
     gte_ldv0(&pos);
     gte_mvmva(1, 0, 0, 3, 0);
     gte_stlvnl(m.t);
-    if (!(arg1->unk004 & EFFECT_PART_POSE_UNK4_FLAG_UNK8000)) {
+    if (!(arg1->unk004 & EFFECT_PART_POSE_UNK004_FLAG_8000)) {
         MulMatrix2(&D_800F02C8, &m);
     }
     m.t[0] += D_800F02C8.t[0];

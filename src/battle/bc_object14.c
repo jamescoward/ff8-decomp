@@ -22,11 +22,9 @@ typedef struct {
 
 extern s32 *D_800E662C[];
 extern u8 D_800FA4F8[];
-extern DISPENV D_800FA5C0[2];
 extern BattleGfx D_800F1BE8[2];
 extern CVECTOR D_800E3F74;
 extern u8 D_80106000[];
-extern s16 D_800FA500;
 extern u8 D_800EEC54[];
 extern u8 D_800F02EC;
 extern u8 D_800F1B88;

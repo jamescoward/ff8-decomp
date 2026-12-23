@@ -8,6 +8,28 @@
 #include "effect/lib/entity.h"
 #include "effect/effect_004_3A14.h"
 
+void func_801A5740(EffectEntity *arg0);
+
+static void func_801A5710(EffectEntity *entity);
+
+static void func_801A56C0(EffectEntity *entity);
+
+static void func_801A5668(EffectEntity *entity);
+
+static void func_801A5654(EffectEntity *entity);
+
+void func_801A534C(EffectEntity *arg0);
+
+void func_801A5300(EffectEntity *arg0);
+
+void func_801A52BC(EffectEntity *arg0);
+
+void func_801A5278(EffectEntity *arg0);
+
+void func_801A5234(EffectEntity *entity);
+
+void func_801A51F0(EffectEntity *entity);
+
 s32 func_801A551C(EffectEntity *entity);
 
 s32 func_801A5354(EffectEntity *entity);
@@ -148,10 +170,26 @@ INCLUDE_ASM("asm/ovl/effect_004/nonmatchings/effect_004_3A14", func_801A52BC);
 
 INCLUDE_ASM("asm/ovl/effect_004/nonmatchings/effect_004_3A14", func_801A5300);
 
-void func_801A534C(void) {
+void func_801A534C(EffectEntity *arg0) {
 }
 
-INCLUDE_ASM("asm/ovl/effect_004/nonmatchings/effect_004_3A14", func_801A5354);
+s32 func_801A5354(EffectEntity *arg0) {
+    EffectHandler handlers[6] = {
+        func_801A51F0, func_801A5234, func_801A5278, func_801A52BC,
+        func_801A5300, func_801A534C
+    };
+
+    handlers[arg0->pc](arg0);
+    arg0->unk024++;
+    if (arg0->flags & EFFECT_FLAG_STOP) {
+        if (arg0->wait != 0) {
+            return 0;
+        }
+        effectReleaseWait(arg0);
+        return 2;
+    }
+    return 0;
+}
 
 static void func_801A540C(EffectEntity *entity) {
     effectSpawnTask(&D_801CA4D4, func_801A5354, 0x40, entity);
@@ -196,7 +234,35 @@ static void func_801A5710(EffectEntity *entity) {
     }
 }
 
-void func_801A5740(void) {
+void func_801A5740(EffectEntity *arg0) {
 }
 
-INCLUDE_ASM("asm/ovl/effect_004/nonmatchings/effect_004_3A14", func_801A5748);
+s32 func_801A5748(EffectEntity *arg0) {
+    EffectHandler handlers[5] = {
+        func_801A5654, func_801A5668, func_801A56C0, func_801A5710,
+        func_801A5740
+    };
+
+    if (arg0->unk05C & 0x1) {
+        g_effectPrimCursor = D_801C9868;
+    } else {
+        g_effectPrimCursor = D_801C986C;
+    }
+    effectCacheAnimSlotAnchors(arg0);
+    handlers[arg0->pc](arg0);
+    arg0->unk05E = func_800B2B68(&D_801C9AC4);
+    arg0->unk05E += func_800B2B68(&D_801CA4D4);
+    arg0->unk05E += func_800B2B68(&D_801CF624);
+    arg0->unk05E += func_800B2B68(&D_801D4A94);
+    arg0->unk05E += func_800B2B68(&D_801C9854);
+    arg0->unk05C++;
+    arg0->unk024++;
+    if (arg0->flags & EFFECT_FLAG_STOP) {
+        if (arg0->wait != 0) {
+            return 0;
+        }
+        effectReleaseWait(arg0);
+        return 2;
+    }
+    return 0;
+}

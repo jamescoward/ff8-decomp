@@ -669,9 +669,12 @@ Answered in part: 158 stages are split and have C. They all build on stage 6's c
 stages: a constant, and in some a function or two of their own. Each stage's symbols file gives where the
 functions and the stage's data are. The port loads whichever stage is read into a slot of its own.
 
-The other five have more code of their own: 37, 92, 137, 142 and 147.
+Stage 142 is split too, with code of its own in `src/stage/stage_142.c`. Effect 076, which plays the
+sound-only stream, calls two of its functions.
 
-Until then: a battle in one of those five stages stops the port.
+The other four have more code of their own: 37, 92, 137 and 147.
+
+Until then: a battle in one of those four stages stops the port.
 
 ## R30. Functions that end without returning their value
 
@@ -691,11 +694,9 @@ field, world, battle and menu sources (the effect overlays weren't looked at):
   `func_800C07B4` (`bc_object12`), `func_800C372C` (`bc_object13`).
 
   Answered: `func_8009B270`, `func_8009B390`, `func_8009BB98`, `func_800A7080`, `func_800AA71C`,
-  `func_800AA768`, `func_800AA840`, `func_800AA980`, `func_800AA9C8`, `func_800AAA10`, `func_800B00E8`
-  and `func_800BF0E8` now return what the PS1 leaves in `$v0`. The first two are still unset when
+  `func_800AA768`, `func_800AA840`, `func_800AA980`, `func_800AA9C8`, `func_800AAA10`, `func_800AE6F8`,
+  `func_800B00E8` and `func_800BF0E8` now return what the PS1 leaves in `$v0`. The first two are still unset when
   their count is 0, which no caller passes.
-  `func_800AE6F8` matches with its loop condition kept in a local and returned, as in
-  `func_8009BB98`, but hasn't been changed yet.
   No matching form was found for the rest. `func_800A774C`: nothing sets `$v0` on that path.
   `func_800A9370`: a character id above 10. `func_800AA88C`: a comparison other than 0 or 3.
   `func_800B0F9C`, `func_800B1050`: `0x30` set in the target info. `func_800BB084`: the queue is full.
@@ -775,8 +776,9 @@ The port has no interrupts: the handler runs from `VSync()`, so none of them wou
 
 The port needs a macro in such a loop's body that is empty for the PS1 and waits in the port.
 
-Until then: `port/config/patches.txt` puts `VSync(0)` in each. A new loop like these shows as a
-program that hangs.
+Answered: `PSX_WAIT_INTERRUPT()` (`include/common.h`) is that macro, and each of these loops has it, as
+do two in `src/main.c` and the battle's pause loop. The port defines it as `VSync(0)`. A new loop like these
+shows as a program that hangs.
 
 ## R33. `VectorNormal`'s return value
 
@@ -805,3 +807,53 @@ option for this, `undefined-arg=REG`, the counterpart of `undefined-return=REG`:
 argument only where the original passes that register's starting value, and only in that one call. The
 owner approved `undefined-arg=s5` for this function on 2026-12-23. The port's `step-over=` for it in
 `port/scenarios/world.txt`, where there is one, can go.
+
+## What the port should do with the unset values (R14, R15, R16, R30)
+
+For each function that no defined C matches: whether the unset value can be used, from reading its callers,
+and what a patch in `port/config/patches.txt` should give it. The padding copies in R15 aren't here.
+
+These need a patch. The value is used, and a wrong one crashes or misbehaves:
+
+| Function | What happens | Patch |
+|---|---|---|
+| `func_800A774C` | R30: the caller takes 1 on the PS1 | already returns 1 |
+| `sndCmd21(D_801EC2F8)` in `menusav.c` | the second argument is a mask of tracks to stop. Unless it is 0, the handle is ignored and other tracks stop, or none | pass 0 |
+| `func_8009AC9C` | a point outside every triangle gives an index that the followers' trail uses in `g_fieldWalkmeshVerts` | start `bestIdx` at 0 |
+| `func_800BB084` | with 32 images queued, `func_800B9518` reads the next TIM through the result | return `(Tim *)D_800F1468`, as the PS1 does |
+| `func_800B6764` | its caller sends it ids 1001 to 1003, and it only handles 1002 and 1003, so 1001 would write through `handler` | return 8 before the two writes |
+| `func_800B8A98` | `func_800B8838` writes through a result that isn't `NULL` | return 0 |
+| `GetMemoryCardStatus` | sets a retry counter, and the index can be negative | pass `chan` to both calls |
+
+These could be used, but nobody has seen the path taken. A patch is cheap and keeps the value the same on
+every run. The PS1's own value is known only where it says so:
+
+| Function | Patch |
+|---|---|
+| `func_800C372C` | 0 for a value that isn't listed, and `0x800C3984` for 0x12 and 0x14, both as on the PS1 |
+| `func_800AA88C` | return 3, as on the PS1 |
+| `func_800B0F9C`, `func_800B1050` | return 32, as on the PS1 |
+| `func_800BD658` | start `slotIndex` at 0: it picks a battle slot to read and write |
+| `func_80021B58` | use the character's `weaponId`, as when the party isn't locked: it indexes the kernel's weapons |
+| `func_8009F6EC` | `target = D_800C9730` in the first block and `target = D_800D2390.tail.vx` in the pitch block, so the camera stays put |
+| `func_801E61B4` | `input = 0` and `output = 100`, which returns 0 |
+| `opHandler_ACTORMODE` | for a mode above 3, `a1_val = 0`, which `func_800A97E4` ignores. `a2_val` isn't read for modes 2 and 3 |
+| `func_800B1FD0` | start `val` at 0: it becomes the map id |
+| `func_800A4B88` | start `var_s0` at 0 |
+| `func_800D674C` in `func_800D4294` | pass 0: the callee stores it in `D_801032A0.unk04.byte.unk07`, which no C reads by that name |
+
+These need nothing. The path is never taken, or nothing reads the value:
+
+- `func_8009EF64`: `func_800A7C64` only stores 0 to 2 in `unk46`.
+- `func_800A7D8C`, `func_80021C10`, `func_8009CF38`, `func_8009DEF0`, `func_8009E110`: every call passes a listed constant.
+- `func_800C8E54`: every place in `bc_object15.c` that fills in `unkE` stores 1 to 4.
+- `func_80036C74`: a full party of three different members has at least two that aren't character 0.
+- `func_800B2224`: its caller returns first when the size is 0.
+- `buildGradientFade`: `g_gradFadeCallbacks` only has it for variants 3 and 4.
+- `getAbilityNamePtr`: `unk56` is only set to 0, 1 or 2 in `menujnc2.c`.
+- `func_800A9370`: character ids stop at 10. `func_800BEFD0`: its states stop at 2.
+- `func_800A8DAC`, `func_800A97E4`: no caller uses the result of a command that leaves it unset.
+- `RunMenu`: only its second argument is read, and only for the main menu (and ids not in `MenuId`),
+  `MENU_PARTY_JUNCTION`, `MENU_PET_SHOP` and `MENU_JUNCTION_TUTORIAL`. The calls that leave it out ask for a naming screen or the title.
+- `PrintDebugText`: the formats don't use the extra arguments.
+- `func_800AA034`: it never reads its fifth argument.

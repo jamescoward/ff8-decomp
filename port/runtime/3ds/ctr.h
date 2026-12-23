@@ -22,6 +22,21 @@ void ctr_log_close(void);
 /* The thread that calls it: its CPU exceptions go to the log too, under that name. Again does nothing. */
 void ctr_watch_thread(const char *name);
 
+/* How long things take (perf.c). Once the game starts, a line every 5 seconds in the log and one a second
+ * at the foot of the bottom screen. */
+void ctr_perf_start(void);
+/* After each VSync. */
+void ctr_perf_vsync(void);
+/* System ticks that core 2 has spent mixing, the longest tick of the sound driver, and the 11.6 ms buffers
+ * that came late or had no room, since the start (audio.c). */
+typedef struct {
+    uint64_t ticks, longest;
+    uint32_t late, dropped;
+} CtrAudioLoad;
+void ctr_audio_load(CtrAudioLoad *load);
+/* System ticks that the movie worker has worked since the start (async.c). */
+uint64_t ctr_movie_ticks(void);
+
 /* Whether [base, base + size) is the start of the application heap that PSY-Z kept for its arena,
  * mapped and outside malloc's reach (psyz/src/3ds/3ds_os.c). */
 int ctr_heap_reserved(uintptr_t base, size_t size);

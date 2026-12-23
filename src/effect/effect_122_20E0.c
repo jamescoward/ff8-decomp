@@ -65,7 +65,7 @@ void func_801A21E4(s32 *arg0, EffectPartPose *arg1, EffectDrawRequest *arg2) {
     pos.vx = arg1->pos[0];
     pos.vy = arg1->pos[1];
     pos.vz = arg1->pos[2];
-    if (arg1->unk004 & EFFECT_PART_POSE_UNK4_FLAG_UNK200) {
+    if (arg1->unk004 & EFFECT_PART_POSE_UNK004_FLAG_200) {
         gte_SetRotMatrix(&D_800F02C8);
         gte_ldv0(&req->unk0);
         gte_mvmva(1, 0, 0, 3, 0);
@@ -87,7 +87,7 @@ void func_801A21E4(s32 *arg0, EffectPartPose *arg1, EffectDrawRequest *arg2) {
     m.t[1] += D_800F02C8.t[1];
     m.t[2] += D_800F02C8.t[2];
     if (*(s32 *)arg1->scale != ((ONE << 16) | ONE) || arg1->scale[2] != ONE) {
-        if (arg1->unk004 & EFFECT_PART_POSE_UNK4_FLAG_UNK100) {
+        if (arg1->unk004 & EFFECT_PART_POSE_UNK004_FLAG_100) {
             scaleMtx.m[0][0] = arg1->scale[0];
             scaleMtx.m[1][1] = arg1->scale[1];
             scaleMtx.m[2][2] = arg1->scale[2];

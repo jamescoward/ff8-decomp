@@ -17,6 +17,11 @@
 #undef PSX_IS_PTR
 #define PSX_IS_PTR(v) ((u32)(v) - (u32)psx_ram < PSX_RAM_SIZE)
 
+/* PSY-Z runs the vblank handler from VSync(). */
+int VSync(int mode);
+#undef PSX_WAIT_INTERRUPT
+#define PSX_WAIT_INTERRUPT() ((void)VSync(0))
+
 #undef NOP
 #define NOP() ((void)0)
 #undef MTC0

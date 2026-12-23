@@ -24,22 +24,6 @@ typedef struct {
     /* 0x18 */ u32 unk018;
 } EffectQuad; /* 0x1C */
 
-/** @brief The textured triangle an emitter writes; nine words including its tag. */
-typedef struct {
-    /* 0x00 */ u32 tag;
-    /* 0x04 */ u32 rgb;
-    /* 0x08 */ u16 x0;
-    /* 0x0A */ u16 y0;
-    /* 0x0C */ EffectPrimUV uv0; /**< Its id half is the CLUT. */
-    /* 0x10 */ u16 x1;
-    /* 0x12 */ u16 y1;
-    /* 0x14 */ EffectPrimUV uv1; /**< Its id half is the texture page. */
-    /* 0x18 */ u16 x2;
-    /* 0x1A */ u16 y2;
-    /* 0x1C */ EffectPrimUV uv2;
-    /* 0x20 */ u32 unk020;
-} EffectTexTri; /* 0x24 */
-
 /** @brief The gouraud triangle an emitter writes; eight words including its tag. */
 typedef struct {
     /* 0x00 */ u32 tag;
@@ -72,65 +56,6 @@ typedef struct {
     /* 0x22 */ u16 y3;
     /* 0x24 */ u32 unk024;
 } EffectGouraudQuad; /* 0x28 */
-
-/** @brief The gouraud textured triangle an emitter writes; eleven words. */
-typedef struct {
-    /* 0x00 */ u32 tag;
-    /* 0x04 */ u32 rgb0;
-    /* 0x08 */ u16 x0;
-    /* 0x0A */ u16 y0;
-    /* 0x0C */ EffectPrimUV uv0; /**< Its id half is the CLUT. */
-    /* 0x10 */ u32 rgb1;
-    /* 0x14 */ u16 x1;
-    /* 0x16 */ u16 y1;
-    /* 0x18 */ EffectPrimUV uv1; /**< Its id half is the texture page. */
-    /* 0x1C */ u32 rgb2;
-    /* 0x20 */ u16 x2;
-    /* 0x22 */ u16 y2;
-    /* 0x24 */ EffectPrimUV uv2;
-    /* 0x28 */ u32 unk028;
-} EffectGouraudTexTri; /* 0x2C */
-
-/** @brief The gouraud textured quad an emitter writes; fourteen words. */
-typedef struct {
-    /* 0x00 */ u32 tag;
-    /* 0x04 */ u32 rgb0;
-    /* 0x08 */ u16 x0;
-    /* 0x0A */ u16 y0;
-    /* 0x0C */ EffectPrimUV uv0; /**< Its id half is the CLUT. */
-    /* 0x10 */ u32 rgb1;
-    /* 0x14 */ u16 x1;
-    /* 0x16 */ u16 y1;
-    /* 0x18 */ EffectPrimUV uv1; /**< Its id half is the texture page. */
-    /* 0x1C */ u32 rgb2;
-    /* 0x20 */ u16 x2;
-    /* 0x22 */ u16 y2;
-    /* 0x24 */ EffectPrimUV uv2;
-    /* 0x28 */ u32 rgb3;
-    /* 0x2C */ u16 x3;
-    /* 0x2E */ u16 y3;
-    /* 0x30 */ EffectPrimUV uv3;
-    /* 0x34 */ u32 unk034;
-} EffectGouraudTexQuad; /* 0x38 */
-
-/** @brief The textured quad an emitter writes; eleven words including its tag. */
-typedef struct {
-    /* 0x00 */ u32 tag;
-    /* 0x04 */ u32 rgb;
-    /* 0x08 */ u16 x0;
-    /* 0x0A */ u16 y0;
-    /* 0x0C */ EffectPrimUV uv0; /**< Its id half is the CLUT. */
-    /* 0x10 */ u16 x1;
-    /* 0x12 */ u16 y1;
-    /* 0x14 */ EffectPrimUV uv1; /**< Its id half is the texture page. */
-    /* 0x18 */ u16 x2;
-    /* 0x1A */ u16 y2;
-    /* 0x1C */ EffectPrimUV uv2;
-    /* 0x20 */ u16 x3;
-    /* 0x22 */ u16 y3;
-    /* 0x24 */ EffectPrimUV uv3;
-    /* 0x28 */ u32 unk028;
-} EffectTexQuad; /* 0x2C */
 
 static EffectTri *effectEmitTris(EffectPrimBuild *s, u32 *ot, s32 otShift,
                                  EffectTri *poly);
