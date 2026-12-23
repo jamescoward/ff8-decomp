@@ -1,0 +1,12 @@
+{
+ "asm/ovl/effect_146/nonmatchings/effect_146/func_801A0000": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Entry function of the effect_146 overlay (Tornado). It stores the animation set it is given, the first byte of that set's first part entry and the set's slot byte in globals, builds a pool of 2 tasks and a pool of 100 tasks, and starts one task in each (func_801A5440 and func_801A4EA4) with their counters cleared. It then passes two of the overlay's data blocks to func_800C3BE0 and func_800BB084, and returns the first pool."
+  ],
+  "status": "matched",
+  "updated": "2026-12-23"
+ }
+}
