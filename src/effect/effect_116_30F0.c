@@ -4,7 +4,9 @@
  */
 #include "common.h"
 #include "effect.h"
+#include "psxsdk/inline_c.h"
 #include "battle/bc_object11.h"
+#include "effect/gte_func_801A459C.h"
 #include "effect/lib/fill.h"
 #include "effect/lib/rot.h"
 #include "effect/lib/func_801A0370.h"
@@ -75,6 +77,8 @@ static void func_80194900(BattleEffectSlot *arg0, s16 arg1);
 static void func_80194930(BattleEffectSlot *arg0);
 
 static void func_80194A88(func_80194A88_arg0 *arg0, struct EffectAttachment *arg1);
+
+static void func_80194B64(BattleEffectSlot *arg0, s16 arg1, s16 arg2, SVECTOR *arg3);
 
 static void func_80194D10(s32 arg0, s32 arg1, MATRIX *arg2);
 
@@ -251,7 +255,23 @@ static void func_80194A88(func_80194A88_arg0 *arg0, struct EffectAttachment *arg
     }
 }
 
-INCLUDE_ASM("asm/ovl/effect_116/nonmatchings/effect_116_30F0", func_80194B64);
+static void func_80194B64(BattleEffectSlot *arg0, s16 arg1, s16 arg2, SVECTOR *arg3) {
+    struct EffectAttachment *attachment;
+    func_80194A88_arg0 *work = func_800B3698(sizeof(func_80194A88_arg0));
+
+    attachment = &arg0->unk060;
+    work->unkC = arg1;
+    work->unkE = arg2;
+    func_800BD1B4(attachment, &arg0->mtx);
+    func_80194A88(work, attachment);
+    SetRotMatrix(work->unk8);
+    SetTransMatrix(work->unk8);
+    gte_func_801A459C(work->unk4);
+    gte_rt();
+    gte_stsv(arg3);
+    func_800BC420(attachment);
+    func_800B36B8(sizeof(func_80194A88_arg0));
+}
 
 void func_80194C58(MATRIX *arg0) {
     ApplyMatrixLV(&D_800F02C8, (VECTOR *)arg0->t, (VECTOR *)arg0->t);
