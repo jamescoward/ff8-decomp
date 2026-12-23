@@ -41,6 +41,7 @@
 #define FUNC_801A6BD8_COUNT 3
 #define FUNC_801A6D28_SIZE 16
 #define FUNC_801A78B0_VALUE_8 8
+#define FUNC_801A79D8_COUNT 3
 #define FUNC_801A7E40_FLAG_8000 0x8000
 #define FUNC_801A7E40_MASK_7FFF 0x7FFF
 #define FUNC_801A8988_MASK_3FFF 0x3FFF
@@ -3021,7 +3022,78 @@ void func_801A795C(s32 arg0, s32 arg1) {
     }
 }
 
-INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A79D8);
+void func_801A79D8(void) {
+    s32 side = 0;
+    s32 first;
+    s32 count;
+    s32 mode;
+    s32 value;
+    BattleEffectSlot *slot;
+
+    value = D_801CCF64->unk90->unk18.bytes[3];
+    if (value < FUNC_801A79D8_COUNT) {
+        side = -1;
+    }
+    // The match needs the flag in the same local as the byte above.
+    value = BATTLE_SLOT_FLAG_UNK04;
+    mode = D_801CCF7C[1];
+    switch (mode) {
+    case 5:
+        // The match needs this loop and the two below to count down and step the pointer.
+        for (slot = D_800EF2D0, count = D_800EF2D0_COUNT; count > 0; count--, slot++) {
+            slot->flags |= value;
+        }
+        break;
+    case 4:
+        func_801A795C(0, D_800EF2D0_COUNT);
+        break;
+    case 3:
+        if (side == 0) {
+            first = 0;
+            count = FUNC_801A79D8_COUNT;
+        } else {
+            first = FUNC_801A79D8_COUNT;
+            count = D_800EF2D0_COUNT - FUNC_801A79D8_COUNT;
+        }
+        for (slot = &D_800EF2D0[first]; count > 0; count--, slot++) {
+            slot->flags |= value;
+        }
+        break;
+    case 2:
+        if (side == 0) {
+            first = 0;
+            count = FUNC_801A79D8_COUNT;
+        } else {
+            first = FUNC_801A79D8_COUNT;
+            count = D_800EF2D0_COUNT - FUNC_801A79D8_COUNT;
+        }
+        func_801A795C(first, count);
+        break;
+    case 1:
+        if (side != 0) {
+            first = 0;
+            count = FUNC_801A79D8_COUNT;
+        } else {
+            first = FUNC_801A79D8_COUNT;
+            count = D_800EF2D0_COUNT - FUNC_801A79D8_COUNT;
+        }
+        for (slot = &D_800EF2D0[first]; count > 0; count--, slot++) {
+            slot->flags |= value;
+        }
+        break;
+    default:
+        if (side != 0) {
+            first = 0;
+            count = FUNC_801A79D8_COUNT;
+        } else {
+            first = FUNC_801A79D8_COUNT;
+            count = D_800EF2D0_COUNT - FUNC_801A79D8_COUNT;
+        }
+        func_801A795C(first, count);
+        break;
+    }
+    D_801CCF7C += 2;
+}
 
 void func_801A7B8C(void) {
 }
