@@ -111,6 +111,25 @@ uint64_t plat_ticks(void) {
     return (uint64_t)now.tv_sec * 1000000000u + (uint64_t)now.tv_nsec;
 }
 
+/* PSY-Z tells VSync(-1) from the clock, so a frame that is late on a busy machine takes a vblank more there
+ * than VSync waited for, and two runs of a fixture differ. In a fixture this counts the vblanks VSync waits
+ * for instead (the link wraps Psyz_VideoVSync, port/Makefile). A run that doesn't wait keeps the clock, which
+ * the sound driver takes its tempo from. */
+int __real_Psyz_VideoVSync(int mode);
+int __wrap_Psyz_VideoVSync(int mode);
+int __wrap_Psyz_VideoVSync(int mode) {
+    static volatile int waited; /* the sound driver's thread reads it too */
+    int elapsed;
+    if (mode < 0 && port_scenario.kind != PORT_SCENARIO_NONE && Psyz_VideoGetVsyncMode() != PSYZ_VSYNC_LIMITLESS) {
+        return waited;
+    }
+    elapsed = __real_Psyz_VideoVSync(mode);
+    if (mode == 0 || mode > 1) {
+        waited += mode > 1 ? mode : 1;
+    }
+    return elapsed;
+}
+
 void plat_exit(int code) {
     fflush(stdout);
     fflush(stderr);

@@ -66,4 +66,6 @@ void InitGamePadSystem(void);
 void SetMouseBounds(RECT *rect);
 void SetMousePosition(s32 idx, s16 x, s16 y);
 
+s32 GetAutoRepeatedButtons(s32 idx, s32 offset);
+
 #endif /* PERIPHERALS_GAMEPAD_H */

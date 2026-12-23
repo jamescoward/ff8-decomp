@@ -8175,8 +8175,17 @@ binaries:
     target_path: original/bin/battle/mag/mag159.ovl
     src_path: src/effect
     symbol_addrs_path: [config/symbols.main.txt, config/symbols.battle.txt, config/symbols.effect_159.txt]
+    section_order: [.text, .rodata, .data, .bss]
   segments:
-  - [0x0, bin, effect_159]
+  - name: effect_159
+    type: code
+    start: 0x0
+    vram: 0x801A0000
+    subsegments:
+    - [0x0, c, effect_159]
+    - [0x8, textbin, effect_159_8]
+    - [0x4F34, c, effect_159_4F34]
+    - [0x8648, bin, effect_159]
   - [0x35F6C]
 - name: effect_160
   sha1: 22e0d0fa4077a8bdc92f65242b1dd5e7ef59eb83
@@ -8202,8 +8211,17 @@ binaries:
     target_path: original/bin/battle/mag/mag161.ovl
     src_path: src/effect
     symbol_addrs_path: [config/symbols.main.txt, config/symbols.battle.txt, config/symbols.effect_161.txt]
+    section_order: [.text, .rodata, .data, .bss]
   segments:
-  - [0x0, bin, effect_161]
+  - name: effect_161
+    type: code
+    start: 0x0
+    vram: 0x801A0000
+    subsegments:
+    - [0x0, c, effect_161]
+    - [0x8, textbin, effect_161_8]
+    - [0x67B0, c, effect_161_67B0]
+    - [0x9B78, bin, effect_161]
   - [0x35578]
 - name: effect_162
   sha1: ad996de9361a3a041c7e99a420674c6dd6f120e9
@@ -11199,8 +11217,17 @@ binaries:
     target_path: original/bin/battle/mag/mag334.ovl
     src_path: src/effect
     symbol_addrs_path: [config/symbols.main.txt, config/symbols.battle.txt, config/symbols.effect_334.txt]
+    section_order: [.text, .rodata, .data, .bss]
   segments:
-  - [0x0, bin, effect_334]
+  - name: effect_334
+    type: code
+    start: 0x0
+    vram: 0x801A0000
+    subsegments:
+    - [0x0, c, effect_334]
+    - [0x8, textbin, effect_334_8]
+    - [0x9990, c, effect_334_9990]
+    - [0xD2E8, bin, effect_334]
   - [0x3E178]
 - name: effect_335
   sha1: 9f111875f2419d9cd7344de468d044529e4eb76d
@@ -11208,8 +11235,17 @@ binaries:
     target_path: original/bin/battle/mag/mag335.ovl
     src_path: src/effect
     symbol_addrs_path: [config/symbols.main.txt, config/symbols.battle.txt, config/symbols.effect_335.txt]
+    section_order: [.text, .rodata, .data, .bss]
   segments:
-  - [0x0, bin, effect_335]
+  - name: effect_335
+    type: code
+    start: 0x0
+    vram: 0x801A0000
+    subsegments:
+    - [0x0, c, effect_335]
+    - [0x8, textbin, effect_335_8]
+    - [0x4BFC, c, effect_335_4BFC]
+    - [0x8044, bin, effect_335]
   - [0x38ED4]
 - name: effect_336
   sha1: 21f425ec7ccd054fde4151a277ec4174ec477049
@@ -11217,8 +11253,17 @@ binaries:
     target_path: original/bin/battle/mag/mag336.ovl
     src_path: src/effect
     symbol_addrs_path: [config/symbols.main.txt, config/symbols.battle.txt, config/symbols.effect_336.txt]
+    section_order: [.text, .rodata, .data, .bss]
   segments:
-  - [0x0, bin, effect_336]
+  - name: effect_336
+    type: code
+    start: 0x0
+    vram: 0x801A0000
+    subsegments:
+    - [0x0, c, effect_336]
+    - [0x8, textbin, effect_336_8]
+    - [0x8C3C, c, effect_336_8C3C]
+    - [0xC9F8, bin, effect_336]
   - [0x3D868]
 - name: effect_337
   sha1: 4a512125f49de36d88412e575823efba58eb7192
@@ -11226,8 +11271,17 @@ binaries:
     target_path: original/bin/battle/mag/mag337.ovl
     src_path: src/effect
     symbol_addrs_path: [config/symbols.main.txt, config/symbols.battle.txt, config/symbols.effect_337.txt]
+    section_order: [.text, .rodata, .data, .bss]
   segments:
-  - [0x0, bin, effect_337]
+  - name: effect_337
+    type: code
+    start: 0x0
+    vram: 0x801A0000
+    subsegments:
+    - [0x0, c, effect_337]
+    - [0x8, textbin, effect_337_8]
+    - [0x66D8, c, effect_337_66D8]
+    - [0xA490, bin, effect_337]
   - [0x3B310]
 - name: effect_338
   sha1: 066996ca12d6dc916c81c09659e3601a42680986
@@ -11258,8 +11312,17 @@ binaries:
     target_path: original/bin/battle/mag/mag339.ovl
     src_path: src/effect
     symbol_addrs_path: [config/symbols.main.txt, config/symbols.battle.txt, config/symbols.effect_339.txt]
+    section_order: [.text, .rodata, .data, .bss]
   segments:
-  - [0x0, bin, effect_339]
+  - name: effect_339
+    type: code
+    start: 0x0
+    vram: 0x801A0000
+    subsegments:
+    - [0x0, c, effect_339]
+    - [0x8, textbin, effect_339_8]
+    - [0x7D90, c, effect_339_7D90]
+    - [0xB6B8, bin, effect_339]
   - [0x3C538]
 - name: effect_340
   sha1: 6c10fdffc89d19149db4e08df8a6ea205ce76334
@@ -11267,8 +11330,17 @@ binaries:
     target_path: original/bin/battle/mag/mag340.ovl
     src_path: src/effect
     symbol_addrs_path: [config/symbols.main.txt, config/symbols.battle.txt, config/symbols.effect_340.txt]
+    section_order: [.text, .rodata, .data, .bss]
   segments:
-  - [0x0, bin, effect_340]
+  - name: effect_340
+    type: code
+    start: 0x0
+    vram: 0x801A0000
+    subsegments:
+    - [0x0, c, effect_340]
+    - [0x8, textbin, effect_340_8]
+    - [0x54C8, c, effect_340_54C8]
+    - [0x9828, bin, effect_340]
   - [0x3A6A8]
 - name: effect_341
   sha1: 4d0e47304d657829a5344586c2b011635f7de6ca
@@ -11276,8 +11348,17 @@ binaries:
     target_path: original/bin/battle/mag/mag341.ovl
     src_path: src/effect
     symbol_addrs_path: [config/symbols.main.txt, config/symbols.battle.txt, config/symbols.effect_341.txt]
+    section_order: [.text, .rodata, .data, .bss]
   segments:
-  - [0x0, bin, effect_341]
+  - name: effect_341
+    type: code
+    start: 0x0
+    vram: 0x801A0000
+    subsegments:
+    - [0x0, c, effect_341]
+    - [0x8, textbin, effect_341_8]
+    - [0x2384, c, effect_341_2384]
+    - [0x58AC, bin, effect_341]
   - [0x3672C]
 - name: effect_342
   sha1: b74258b14be2cfea8dd9ce25cf103792f18035a6
@@ -11285,8 +11366,17 @@ binaries:
     target_path: original/bin/battle/mag/mag342.ovl
     src_path: src/effect
     symbol_addrs_path: [config/symbols.main.txt, config/symbols.battle.txt, config/symbols.effect_342.txt]
+    section_order: [.text, .rodata, .data, .bss]
   segments:
-  - [0x0, bin, effect_342]
+  - name: effect_342
+    type: code
+    start: 0x0
+    vram: 0x801A0000
+    subsegments:
+    - [0x0, c, effect_342]
+    - [0x8, textbin, effect_342_8]
+    - [0x7EA4, c, effect_342_7EA4]
+    - [0xB898, bin, effect_342]
   - [0x3C718]
 - name: effect_343
   sha1: 91634ed8e0e43d84606c1ca04fecca73b53878da
@@ -11294,8 +11384,17 @@ binaries:
     target_path: original/bin/battle/mag/mag343.ovl
     src_path: src/effect
     symbol_addrs_path: [config/symbols.main.txt, config/symbols.battle.txt, config/symbols.effect_343.txt]
+    section_order: [.text, .rodata, .data, .bss]
   segments:
-  - [0x0, bin, effect_343]
+  - name: effect_343
+    type: code
+    start: 0x0
+    vram: 0x801A0000
+    subsegments:
+    - [0x0, c, effect_343]
+    - [0x8, textbin, effect_343_8]
+    - [0x51A4, c, effect_343_51A4]
+    - [0x8674, bin, effect_343]
   - [0x394E4]
 - name: effect_344
   sha1: 4122549ddafdfe80e51311a9c534748b5b0fe32e
