@@ -451,6 +451,23 @@ the ones the story needs in the summary.
    Battle 832 can stop for good on the PS1 too, so it's nothing to fix. It's a copy of battle 104
    whose second form is monster 142, with 10 HP. When its turn comes it uses ability 0x83 (effect 289), and
    after that nobody acts again, in the emulator as in the port. It can only be won before then.
+   Battle 981, the last boss's last form on its own, never ends on the PS1 either, and 982 is the same but for
+   her place in the list. The finale is battle 511, which goes through all her forms by itself. There she stands
+   in slot 5, and her script removes slots 5 and 6 at the end. In 981 she stands in slot 3, so it misses her.
+
+   What battles need from an effect besides its hits, from a search of the 333 effects with split asm for
+   what they call and store in the battle's code:
+
+   - **Needed:** the next monster of 20, 303 and 315, which the port brings in itself.
+   - **Only seen or heard, so a battle goes on without it:** what a monster says during 66, 76, 110, 218 and 227,
+     another stage's model in 69, 76 and 209, Scan's window (40 and 68), and the camera, tints and sounds of
+     many. 77, the last boss's death, also stops the fighters' time and takes the menus away. The port wins
+     battle 511 without it.
+   - **Never the effect's work:** monsters that a script brings in or removes, GFs and items to win, and how the battle
+     ends.
+
+   Effects 142, 143, 147, 150, 157, 158, 182, 305, 321 and 344 aren't split yet. Run the same search on them when
+   they are: calls of `func_800AB11C`, of `func_8009ACEC` and of anything else that changes `D_800ED148`.
 2. **Speed on the 3DS.** Keep the world map, busy fields and battles well inside their frame time
    in Azahar, with the pictures unchanged. The emulator's times are only a guide until item 4.
 
@@ -462,6 +479,11 @@ the ones the story needs in the summary.
    next to nothing in Azahar, happens in none of them. When reading Azahar's times, know that a call that
    flushes the CPU's cache costs 35 µs there whatever its size (measured with 1 KB to 128 KB), which makes
    loading and fades look slower than they need be. What is left needs the numbers of item 4.
+   Seventeen rooms of the other discs were timed too, those with the most models and the largest backgrounds
+   among them. They take 4 to 18 ms, with one exception: room 976 on disc 4 takes 34 ms, 21 pictures a second. Its models draw each
+   face twice, opaque and then as a glow on top, which makes some 530 draw calls. The renderer can't reorder
+   those, since faces next to each other overlap. It would have to draw both kinds with the same GPU state.
+   Holding back the second pass of textures that need two doesn't help there (tried).
 3. **The last battle stages** that aren't split yet: 37, 92, 137 and 147.
 
    So far: done. All 163 stages are split and have C.
@@ -485,10 +507,16 @@ the ones the story needs in the summary.
    - A `-` as the last route reads lines by hand, and `where` and `frame` say where the game is. That is the
      quickest way to find the next steps.
    - Fights go differently in each run. With attacks alone the party lost to Ifrit once in three tries. With
-     a GF and the GF command for each of them (`fight 900 down`) it won all three so far.
+     a GF and the GF command for each of them (`fight 900 down`) it won each time so far.
    - Don't look for battles on the beach. The fish there hide in the sand, and those fights cost much HP.
    - When Azahar and the host differ, suspect the port: the exits that threw the player back (#390) showed in
      Azahar only.
+
+   The systems around the story work on the host too. Triple Triad goes from a challenge in Balamb to the end,
+   with each rule and trade rule, won, lost and drawn. So do shops (buying and selling), the junk shop, the SeeD
+   test, draw points, items and magic from the menu, junctioning Guardian Forces and magic, refining, the junction
+   party for Laguna's dream, the tutorial and Information pages, and saving over an old save and loading it. Most
+   were started directly from a field, with a party and items set for the test, and none was compared with the PS1.
 
 After that: what is left of the other three discs (below), then what the end of Phase D leaves for later.
 
@@ -560,7 +588,8 @@ Discs 3 and 4 run the same way, with nothing added to the port. The story goes o
 (`disc=2` and `var256=900`, to room 245) and from disc 3 to disc 4 (`disc=3` and `var256=3855`, to room 352), the
 second in Azahar too. The first waits in room 95 for its music to fade, on the PS1 as well, so a fixture without
 music stops there; it was tried with that wait skipped. Of the rooms new to each disc whose model table can be
-read, all 232 of disc 3 and all 60 of disc 4 ran on the host with random buttons, for 400 or 2000 vblanks.
+read, all 232 of disc 3 and all 60 of disc 4 ran on the host with random buttons, for 400 or 2000 vblanks. They
+ran again for 200, with all but 628 and 710 of disc 2's, and every one drew its frames.
 Rooms 296 on disc 3 and 565 on disc 4 leave the same memory as on the PS1 at frame 100, but for clocks, particles
 that follow a clock, music tracks in other slots and which of the two draw buffers is up.
 In these runs a story room can leave for room 95, which goes to room 818 while variable 256 is under 216. Only

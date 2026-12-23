@@ -390,6 +390,9 @@ fixtures into `build/port/kit/ff8-console-kit.zip`. The zip is made from your di
 only; the disc itself isn't in it. What follows needs a New 3DS or New 2DS (XL) with Luma3DS and the Homebrew
 Launcher, its SD card and a card reader, and no PC on the network.
 
+Never send a kit that `python3 port/tools/console_kit.py --check "rom/<disc 1>.cue"` hasn't passed. It runs the packed
+program in Azahar, walks through a field exit and back, and checks that the scratchpad is at a multiple of 1 KiB.
+
 Copy, with the console off:
 
 1. The zip's `3ds` folder to the top of the SD card, into the `3ds` folder there. The program is then
@@ -406,7 +409,7 @@ seconds or more each:
 
 | Start | What to do and look for | Pictures a second |
 |---|---|---|
-| 1 A field | Walk with the Circle Pad or the d-pad. B (the PS1's Cross) talks, A (Circle) opens the menu. Is the picture whole, and the music clean? | 30 |
+| 1 A field | Walk with the Circle Pad or the d-pad. B (the PS1's Cross) talks, A (Circle) opens the menu. Squall starts small, in the middle. Hold Up: the next rooms come up, the gate and then the ticket gates. Walk on into the Garden, and back through a room or two: does each room come up, and does he stay in it? Is the picture whole, and the music clean? | 30 |
 | 2 A busy field | Only look: many people at once. | 30 |
 | 3 The world map | Walk until a battle starts: the change to it is the hardest thing for the picture. | 30 |
 | 4 A battle | Attack with B until it is won. It then goes to the world map, out at sea, where nothing more happens. | 15 |
@@ -416,6 +419,7 @@ seconds or more each:
 The foot of the bottom screen has the pictures shown in the last second, and how long the console was busy for each.
 Much of the game has no C yet: when it needs some, it stops, and the bottom screen names the function. That is
 expected; press START and go on with the next test.
+Some spells, summons and limit breaks show no picture of their own yet. They still do their damage.
 
 If the picture is garbage or stands still, start the same test again after pressing X in the menu ("careful
 drawing"), and say whether that helped.

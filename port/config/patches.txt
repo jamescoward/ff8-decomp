@@ -83,7 +83,7 @@ src/main.c | IntroMain(INTRO_SCREEN_INSERT_DISC);\n            ReloadDiscTables(
 
 # The top of the field's frame loop, where the runtime counts the game's frames to dump psx_ram at
 # one (--ram-at, docs/port-plan.md task C8). The emulator stops at the same call.
-src/field/fe_object1.c |     while (1) {\n        func_80099180();\n |     while (1) {\n        port_scenario_frame();\n        func_80099180();\n | 1
+src/field/fe_object1.c |     while (1) {\n        func_80099180();\n |     while (1) {\n        port_field_room(g_curFieldId);\n        port_scenario_frame();\n        func_80099180();\n | 1
 # The same for the world map's frame loop, and for the battle where its frame function sends the
 # frame's images to VRAM, which it does once a frame from when the stage shows. While the battle
 # loads, that function runs as often as the CPU allows, so its calls can't be counted.
@@ -196,3 +196,7 @@ include/field.h | extern u32 g_movieTable[]; | #define g_movieTable ((u32 *)port
 src/intro.c |     loadIntroSlide(g_fieldVars->expectedDiscId - 1);\n |     if (port_disc_insert(g_fieldVars->expectedDiscId)) {\n        g_cdReadState.discNum = detectDiscNumber();\n        if (getDiscId() == g_fieldVars->expectedDiscId) {\n            return;\n        }\n    }\n    loadIntroSlide(g_fieldVars->expectedDiscId - 1);\n | 1
 # A fixture can name the disc (port/include/port_scenario_main.h).
 src/main.c |         if (g_fieldVars->expectedDiscId != getDiscId()) {\n            LoadIntroOverlay(); |         port_scenario_disc();\n        if (g_fieldVars->expectedDiscId != getDiscId()) {\n            LoadIntroOverlay(); | 1
+
+# Triple Triad reads a node's counter before it has the node. On the PS1 the register still holds the
+# context of the only caller, runTriadSetupSequence, which passed that counter as the argument (R15).
+src/tripletriad/be_object3.c | } else if (D_801A2C70[node->counter] >= 3) { | } else if (D_801A2C70[arg0] >= 3) { | 1
