@@ -107,7 +107,6 @@ typedef union {
 
 #define D_800F02F4_FLAG_8000 0x8000
 
-extern u8 *D_800F085C;
 extern s16 D_800F0290[];
 extern s32 D_800EF734;
 #define D_800EF734_FLAG_1 0x1

@@ -21,6 +21,7 @@ extern s32 D_800E3F7C;
 extern s32 D_800E3F80;
 extern DRAWENV D_800FA508[2];
 extern u8 D_800E3F78;
+extern s16 D_800FA500;
 
 void func_800C52D0(s32 arg0, void *arg1);
 

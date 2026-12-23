@@ -173,7 +173,6 @@ extern u8 D_800E3DA5;
 extern u8 D_800E3DA6;
 extern s16 D_800F02EA;
 extern s16 D_800F02B8;
-extern s16 D_800FA500;
 extern SVECTOR D_800E3D80;
 extern SVECTOR D_800E3D88;
 extern u8 D_800F0578[];

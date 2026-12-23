@@ -1076,6 +1076,8 @@ typedef struct {
 
 extern BattleTint D_800EF738[];
 
+extern u8 *D_800F085C;
+
 /**
  * @name Battle state flags -- @ref D_800EEC5C
  *

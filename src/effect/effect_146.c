@@ -75,6 +75,19 @@ typedef struct {
     /** 0x118 */ u8 pad118[0x138 - 0x118];
 } func_801A3060_scratch;
 
+/**
+ * An entry of D_800EF738 (BattleTint) as the model drawn from it. BattleTint can't hold these
+ * fields: battle.h has no EffectMesh, and func_800B650C doesn't match with an EffectAttachment in it.
+ **/
+typedef struct {
+    /** 0x00 */ u8 unk0;
+    /** 0x01 */ int unk1_0 : 1; // the match needs int here, not s32 or u32
+    /** 0x02 */ u16 unk2;
+    /** 0x04 */ EffectMesh unk4;
+    /** 0x14 */ struct EffectAttachment unk14;
+    /** 0x28 */ CVECTOR unk28;
+} func_801A3370_entry;
+
 typedef struct {
     /** 0x00 */ s32 unk0;
     /** 0x04 */ s32 unk4;
@@ -122,6 +135,12 @@ extern s32 D_801CBD38[D_801CBCFC_COUNT];
 extern s32 D_801CBD74[D_801CBCFC_COUNT];
 extern s32 D_801CBDB0[D_801CBCFC_COUNT];
 extern MATRIX D_801CBDEC;
+extern POLY_F4 D_801CBE34;
+extern DR_ENV D_801CBE4C;
+extern DR_AREA D_801CBE8C;
+extern DR_OFFSET D_801CBE9C;
+extern DR_STP D_801CBEAC;
+extern u16 D_801CBEB8[2];
 extern EffectAnimSet *D_801CBEBC;
 extern s32 D_801CBEC0;
 extern s32 D_801CBEC4;
@@ -143,6 +162,9 @@ extern POLY_FT4 D_801DF8CC[D_801DF8CC_ROWS][D_801DF8CC_COLUMNS][D_801DF8CC_BUFFE
 extern SVECTOR D_801E48CC;
 extern SVECTOR D_801E48D4;
 
+// A libgte function that include/psxsdk/libgte.h doesn't declare yet.
+void ReadGeomOffset(s32 *ofx, s32 *ofy);
+
 u8 *func_801A0774(func_801A3060_scratch *arg0, u32 *arg1, s32 arg2, u8 *arg3);
 u8 *func_801A1144(func_801A3060_scratch *arg0, u32 *arg1, s32 arg2, u8 *arg3);
 void func_801A122C(func_801A140C_arg0 *arg0, s32 *arg1);
@@ -152,7 +174,7 @@ static void func_801A2520(void);
 void func_801A2890(s32 arg0, s32 arg1);
 void func_801A2C98(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5);
 static s32 func_801A3060(func_801A4EA4_arg0 *arg0);
-void func_801A3370(SVECTOR *arg0);
+static void func_801A3370(SVECTOR *arg0);
 static s32 func_801A382C(func_801A4EA4_arg0 *arg0);
 static s32 func_801A3944(func_801A4EA4_arg0 *arg0);
 static s32 func_801A3BF0(func_801A4EA4_arg0 *arg0);
@@ -405,7 +427,85 @@ static s32 func_801A3060(func_801A4EA4_arg0 *arg0) {
     return (arg0->unkC > 59) * 2;
 }
 
-INCLUDE_ASM("asm/ovl/effect_146/nonmatchings/effect_146", func_801A3370);
+static void func_801A3370(SVECTOR *arg0) {
+    SVECTOR rot;
+    MATRIX matrix;
+    VECTOR scale;
+    RECT rect;
+    s32 offsetX;
+    s32 offsetY;
+    func_801A3370_entry *entry;
+    struct EffectAttachment *attach;
+    func_800BB1B4_arg1 *scratch;
+    s32 stepX;
+    s32 stepZ;
+    s32 centerX;
+    s32 centerZ;
+
+    rect.x = 640;
+    rect.y = 256;
+    rect.w = 256;
+    rect.h = 256;
+    stepX = 4288 / rect.w;
+    stepZ = 4077 / rect.h;
+    if (stepX % rect.w) {
+        stepX++;
+    }
+    if (stepZ % rect.h) {
+        stepZ++;
+    }
+    centerX = 120 / stepX;
+    centerZ = 23 / stepZ;
+    rot.vx = ONE / 4;
+    rot.vy = 0;
+    rot.vz = 0;
+    matrix.t[0] = centerX - arg0->vx / stepX;
+    matrix.t[1] = arg0->vz / stepZ - centerZ;
+    matrix.t[2] = D_800FA500;
+    RotMatrix(&rot, &matrix);
+    scale.vx = ONE * ONE / (4288 * ONE / rect.w);
+    scale.vy = 0;
+    scale.vz = ONE * ONE / (4077 * ONE / rect.h);
+    ScaleMatrix(&matrix, &scale);
+    SetDrawEnv(&D_801CBE4C, &D_800FA508[D_800E3F78 ^ 1]);
+    AddPrim(D_800FA5E8->ot, &D_801CBE4C);
+    ReadGeomOffset(&offsetX, &offsetY);
+    SetGeomOffset(rect.w / 2, rect.h / 2);
+    SetRotMatrix(&matrix);
+    SetTransMatrix(&matrix);
+    scratch = func_800B3698(sizeof(*scratch));
+    scratch->unk18 = 320;
+    scratch->unk1A = 216;
+    scratch->unk14 = 0;
+    scratch->unk16 = 0;
+    entry = (func_801A3370_entry *)D_800EF738;
+    scratch->unk24 = entry[1].unk2;
+    // The colour is copied as one word; storing it through unk1C.word doesn't match.
+    *(s32 *)&scratch->unk1C.cv = *(s32 *)&entry[1].unk28;
+    // D_800F085C is a byte cursor reused here as this pointer type.
+    scratch->unk04 = (func_800BB368_out *)D_800F085C;
+    scratch->unk10 = -1;
+    scratch->unk20 = -1;
+    if (entry[1].unk1_0) {
+        attach = &entry[1].unk14;
+        func_800BC420(attach);
+        func_800BD1B4(attach, &matrix);
+        // func_800BB1B4 takes and returns the primitive pointer as an s32.
+        D_801DCD1C = (u8 *)func_800BB1B4(&entry[1].unk4, scratch, D_800FA5E8->ot, 16,
+                                         (s32)D_801DCD1C);
+    }
+    func_800B36B8(sizeof(*scratch));
+    SetGeomOffset(offsetX, offsetY);
+    AddPrim(D_800FA5E8->ot, &D_801CBE34);
+    SetDrawStp(&D_801CBEAC, 0);
+    AddPrim(D_800FA5E8->ot, &D_801CBEAC);
+    SetDrawArea(&D_801CBE8C, &rect);
+    AddPrim(D_800FA5E8->ot, &D_801CBE8C);
+    D_801CBEB8[0] = rect.x;
+    D_801CBEB8[1] = rect.y;
+    SetDrawOffset(&D_801CBE9C, D_801CBEB8);
+    AddPrim(D_800FA5E8->ot, &D_801CBE9C);
+}
 
 static s32 func_801A382C(func_801A4EA4_arg0 *arg0) {
     func_801A140C_arg0 *scratch;
