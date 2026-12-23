@@ -2933,7 +2933,7 @@
  },
  "asm/ovl/battle/nonmatchings/bc_object17/func_800D0D54": {
   "attempts": 4,
-  "best_diff": 66,
+  "best_diff": 7,
   "hint_rounds": [
    {
     "best_after": 66,
@@ -2944,10 +2944,7 @@
   ],
   "model": "fable",
   "notes": [
-   "The C matches the control flow, calls, loads and stores, but gcc 2.7.2 assigns different registers than the original. The original keeps the `0x07CFFFFF` and `0x38100000` loop-invariant constants in s0/s3 and computes the icon draw-mode word (`0xE100041E | (code & 3) << 5`) inside the cell loop, whi",
-   "out of time before round 2",
-   "for a person: blocked in round 2: The equiv.py gate cannot be passed from the C side: the default run reports `weak` because its 200 random states rarely enter the cell loop (61% of the original's instructions ran), and that coverage depends only on the original and the seed. Passing needs either a byte match or a line for this function in config/portability/equiv.txt, and config/ is off limits to me, so a person has to decide. The match itself is stuck at 66: the two constants 0x07CFFFFF and 0x38100000 should sit in s0/s3 with x in t4, but gcc ties x or y to arg1's s0.",
-   "Written in the style of drawIconClut (src/ui/icon.c) it has the original's 105 instructions, with 67 different, most of them only in their registers. Still open: 0xE100041E combines into one constant inside the loop, the constant 5 is loaded before the loop, flags >> 1 is computed inside the loop but flags & 3 before it, and the table's address is loaded before the loop."
+   "2026-12-23: now 7 of 105 instructions differ, and only in which registers x, y and one constant get. The original is a string loop that calls an inlined icon drawer, the same code as drawIconClut in src/ui/icon.c with its table passed in, and clut set to 0 in a local before the call. Three things decided the inner loop. (1) The UV word is stored without setIconUVClut: that macro's do { } while (0) leaves loop markers in the code, and gcc 2.7.2 moves nothing across them when it schedules. (2) gcc moves constants out of a loop in order until a budget runs out (cc1 -dL prints it), so val has to be built in steps, as in drawIconClut, for E100041E and 00FF00FF to stay inside. (3) color is copied into a local after cell. What is left: the original has y = arg1 >> 16 in t8, x in t4 made in two steps, and 07CFFFFF in s0, where the C puts y in s0. A test that kept arg1 in use just after x and y were made gave the original's registers, so the original used arg1 once more, or in more than one basic block, in a way that left no instruction. About 18,000 ways to write that part did not find it: every order and place of the two lines, unions, bit fields, s16 locals and parameters, masks, inline helpers, a second inlined level, goto and other loop forms."
   ],
   "status": "skipped",
   "updated": "2026-12-23"
@@ -4605,14 +4602,14 @@
  },
  "asm/ovl/battle/nonmatchings/bc_object6/func_800AB9B4": {
   "attempts": 7,
-  "best_diff": 185,
+  "best_diff": 0,
   "model": "opus",
   "notes": [
-   "for a person: blocked in round 2: The C is in src/ in the guarded NON_MATCHING form, but equiv.py's default run still reports `weak` (8% of instructions in 5 or more trials, floor 80%). That number depends only on the original asm and the tool's random states, so no change to the C can raise it; passing the gate needs a line for this function in config/portability/equiv.txt, which I may not touch. The match itself stopped at 185 of 1352 instructions for the reasons in the previous report (no new diff.sh runs this round).",
-   "Left out: the open pull request #218 already has C for it. This run's C passed equiv.py with a weak result and Opus accepted it, but it was stopped before the last effects build and never committed."
+   "Runs one of an enemy's battle scripts: arg1 is the bytecode, and each opcode tests a condition and jumps, picks a target or an action, shows a message, changes a variable or a status, or performs the action.",
+   "2026-12-23: matched. What the earlier C had wrong: the cases were in another order than the original, which the jump tables show, since gcc lays the code out in source order; the loop is a plain while ((opcode = *arg1++) != 0) that walks the arg1 parameter itself; each condition does its own if (... == 0) arg1 += words[0], and gcc merges the copies; the actions of 0x0B, 0x0C, 0x1E and 0x2A go to the code of 0x06, and 0x3B goes into 0x1F; and func_800AA034 is called with four arguments, so its declaration in bc_object5.h has no parameter list."
   ],
-  "status": "stuck",
-  "updated": "2026-12-22"
+  "status": "matched",
+  "updated": "2026-12-23"
  },
  "asm/ovl/battle/nonmatchings/bc_object6/func_800ACF84": {
   "attempts": 6,

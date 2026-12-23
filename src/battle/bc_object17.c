@@ -900,36 +900,80 @@ void func_800D0C3C(void) {
 }
 
 #ifdef NON_MATCHING
-void func_800D0D54(u32 *arg0, s32 arg1, u8 *arg2, u32 arg3) {
-    TSPRT *prim;
+static inline TSPRT *func_800D0D54_1(u32 *ot, TSPRT *p, IconTable *table, s32 idx, s32 x, s32 y, u32 color, s32 clut) {
     IconCell *cell;
     u32 word;
+    u32 val;
+    s32 tpage;
     u32 flags;
-    u32 color;
+    u32 rgbCode;
+    s32 n;
+
+    cell = (IconCell *)table;
+    rgbCode = color;
+    flags = rgbCode >> SPRT_CODE_SHIFT;
+    rgbCode &= 0xFFFFFF;
+    rgbCode |= SPRT_CODE;
+    word = table->descriptors[idx];
+    n = word >> 16;
+    word &= 0xFFFF;
+    // The descriptor's low half is a byte offset from the start of the table.
+    cell = (IconCell *)((u8 *)cell + word);
+
+    for (; n > 0; p++, cell++, n--) {
+        word = cell->texInfo;
+        val = word;
+        val &= ICON_UVCLUT_MASK;
+        val += getClut(ICON_CLUT_X, ICON_CLUT_Y) << 16;
+        val += clut << 16;
+        // setIconUVClut has a do while (0) around the same store, which changes the order of the instructions after it.
+        *(u32 *)&p->u0 = val;
+
+        val = getTPage(0, flags, 0, 0);
+        tpage = val;
+        tpage |= getTPage(0, 0, ICON_TPAGE_X, ICON_TPAGE_Y);
+        setTSprt(p, 1, 0, tpage);
+
+        val = (flags >> 1) & SPRT_CODE_ABE;
+        val <<= SPRT_CODE_SHIFT;
+        val |= rgbCode;
+        setIconRGBC(p, val);
+
+        word = cell->metrics;
+        val = word & ICON_WH_MASK;
+        setIconWH(p, val);
+        val = (s8)(word >> 24); // signed Y offset, byte 3
+        word <<= 16;
+        word = (s8)(word >> 24); // signed X offset, byte 1
+        setXY0(p, x + word, y + val);
+
+        addPrimFast(ot, p);
+    }
+    return p;
+}
+
+void func_800D0D54(u32 *arg0, s32 arg1, u8 *arg2, u32 arg3) {
+    TSPRT *prim;
+    IconTable *table;
+    s32 count;
     s32 icon;
-    s32 i;
     s32 x;
     s32 y;
+    s32 clut;
 
     prim = getDisplayListHead();
-    y = arg1 >> 16;
+    table = &g_iconTable;
+    count = table->iconCount;
     x = (s16)arg1;
-    flags = arg3 >> SPRT_CODE_SHIFT;
-    color = SPRT_CODE | (arg3 & 0xFFFFFF) | ((flags >> 1) & SPRT_CODE_ABE) << SPRT_CODE_SHIFT;
-    while ((icon = *arg2++) != 0) {
-        if (icon < g_iconTable.iconCount) {
-            word = g_iconTable.descriptors[icon];
-            cell = (IconCell *)((u8 *)&g_iconTable + (word & 0xFFFF));
-            for (i = 0; i < word >> 16; i++) {
-                setTSprt(prim, 1, 0, getTPage(0, flags, ICON_TPAGE_X, ICON_TPAGE_Y));
-                setIconRGBC(prim, color);
-                setIconUVClut(prim, (cell->texInfo & ICON_UVCLUT_MASK) + (getClut(ICON_CLUT_X, ICON_CLUT_Y) << 16));
-                setIconWH(prim, cell->metrics & ICON_WH_MASK);
-                setXY0(prim, x + (s8)(cell->metrics >> 8), y + (s8)(cell->metrics >> 24));
-                addPrimFast(arg0, prim);
-                prim++;
-                cell++;
-            }
+    y = arg1 >> 16;
+    while (1) {
+        icon = *arg2++;
+        if (icon == 0) {
+            break;
+        }
+        if (icon < count) {
+            clut = 0;
+            prim = func_800D0D54_1(arg0, prim, table, icon, x, y, arg3, clut);
         }
         x += 8;
     }
