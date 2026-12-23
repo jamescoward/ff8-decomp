@@ -37,6 +37,10 @@ typedef struct {
     /* 0x2A */ s16 frameB;
 } EffectPartPose; /* 0x2C */
 
+// EffectPartPose.unk004
+#define EFFECT_PART_POSE_UNK4_FLAG_UNK100 0x100
+#define EFFECT_PART_POSE_UNK4_FLAG_UNK200 0x200
+
 /** @brief What one pose walk draws: the matrix, its colours and its texture. */
 typedef struct {
     /* 0x00 */ MATRIX *m;
