@@ -495,6 +495,16 @@
   "status": "matched",
   "updated": "2026-12-23"
  },
+ "asm/ovl/effect_243/nonmatchings/effect_243/func_801A1EE4": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Clamps the word at 0xF4 of the memory D_801CCF5C points to into the range 0 to 256 and writes it back, then multiplies each of the three low bytes of the packed word at 0xF0 by it, divides by 256 and limits each result to 0 to 255. It stores the repacked word at 0xFC with the top byte of the original unchanged. No direct call or pointer to it was found in effect_243's asm, so its caller is unknown."
+  ],
+  "status": "matched",
+  "updated": "2026-12-23"
+ },
  "asm/ovl/effect_243/nonmatchings/effect_243/func_801A2040": {
   "attempts": 1,
   "best_diff": 36,
