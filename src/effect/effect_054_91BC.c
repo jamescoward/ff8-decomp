@@ -3,12 +3,17 @@
  * @brief Everyone's Grudge
  */
 #include "common.h"
+#include "effect/effect_054.h"
 #include "effect/effect_054_91BC.h"
 #include "effect.h"
+#include "psxsdk/libetc.h"
+#include "effect/lib/common.h"
 #include "effect/lib/entity.h"
 #include "effect/lib/bankclear.h"
 #include "effect/lib/drawscript.h"
 #include "effect/lib/tables.h"
+
+extern u8 *D_801D2ED4;
 
 void func_801A9694(EffectEntity *entity);
 
@@ -21,6 +26,8 @@ static void func_801A9580(EffectEntity *entity);
 #define EFFECT_TINT_MAX 0x400
 
 #define EFFECT_TINT_STEP 0x100
+
+#define FUNC_801A99C4_UNK5C_FLAG_1 0x1
 
 static s32 func_801A94E0(EffectEntity *entity);
 
@@ -271,7 +278,42 @@ static void func_801A99A0(EffectEntity *entity) {
     entity->pc++;
 }
 
-void func_801A99BC(void) {
+static void func_801A99BC(EffectEntity *entity) {
 }
 
-INCLUDE_ASM("asm/ovl/effect_054/nonmatchings/effect_054_91BC", func_801A99C4);
+s32 func_801A99C4(EffectEntity *entity) {
+    EffectHandler handlers[11] = {
+        func_801A9778, func_801A978C, func_801A97A0, func_801A982C, func_801A9884,
+        func_801A98E8, func_801A9950, func_801A9978, func_801A998C, func_801A99A0,
+        func_801A99BC
+    };
+    MATRIX *view = (MATRIX *)getScratchAddr(0xB8);
+
+    *view = D_800F02C8;
+    g_effectStackTop = (u8 *)view;
+    g_effectStackBase = view;
+    if (entity->unk05C & FUNC_801A99C4_UNK5C_FLAG_1) {
+        g_effectPrimCursor = D_801D2ED8;
+        D_801D2ED4 = D_801D2EE0;
+    } else {
+        g_effectPrimCursor = D_801D2EDC;
+        D_801D2ED4 = D_801D2EE4;
+    }
+    effectCacheAnimSlotAnchors(entity);
+    handlers[entity->pc](entity);
+    g_effectParticleTotal = 0;
+    entity->unk05E = 0;
+    g_effectLiveTotal = 0;
+    entity->unk05E += func_800B2B68(&D_801D3130);
+    entity->unk05E += func_800B2B68(&g_effectChildPool);
+    entity->unk05E += func_800B2B68(&D_801D26A0);
+    entity->unk05C++;
+    entity->unk024++;
+    if (entity->flags & EFFECT_FLAG_STOP) {
+        if (entity->wait == 0) {
+            effectReleaseWait(entity);
+            return 2;
+        }
+    }
+    return 0;
+}
