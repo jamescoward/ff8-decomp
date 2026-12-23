@@ -39,6 +39,16 @@
   "status": "matched",
   "updated": "2026-12-23"
  },
+ "asm/ovl/effect_146/nonmatchings/effect_146/func_801A382C": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "A per-frame task callback that func_801A4EA4 starts at its frame 18. For its first 68 frames it fills a scratch record with a data pointer, the task's position and a value that stays at 4096 and then drops by 1024 a frame from frame 64, and passes it to func_801A2468. It clears bit unk001_1 of the second D_800EF738 entry on every call; unless one of two battle state flags is set, it advances its counter, and once that passes 68 it sets the bit again and returns 2, otherwise 0."
+  ],
+  "status": "matched",
+  "updated": "2026-12-23"
+ },
  "asm/ovl/effect_146/nonmatchings/effect_146/func_801A4D10": {
   "attempts": 1,
   "best_diff": 0,
