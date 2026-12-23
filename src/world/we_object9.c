@@ -1363,7 +1363,7 @@ s32 func_800BD09C(SlotEntry *slot, s32 arg1, WorldBlockPolygon *poly, s32 worldA
     if (func_800A4670(poly->groundType | (poly->textureFlags << 8) | (poly->walkabilityFlags << 16), D_800C4D38) == 0) {
         if (trigger) return 0;
     }
-    insertResult = func_800A358C(ConvertModelIdToVehicleId(slot->marker), slot, &slot->vec, trigger);
+    insertResult = func_800A358C(ConvertModelIdToVehicleId(slot->marker), &slot->position, &slot->vec, trigger);
     if (insertResult < 0) return trigger;
     return 0;
 }
