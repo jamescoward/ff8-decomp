@@ -9,6 +9,24 @@
   "status": "matched",
   "updated": "2026-12-23"
  },
+ "asm/ovl/effect_146/nonmatchings/effect_146/func_801A122C": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-23",
+    "status": "matched"
+   }
+  ],
+  "model": "opus",
+  "notes": [
+   "Reads a count and then that many 12-byte records from the list at arg0->unk38. For each record it copies the three SVECTORs the record indexes from arg1, averages their x and z, and pushes a D_801DDEEC node pointing at the record onto the front of the linked list in the matching 512-unit cell of the D_801DDDBC grid. It leaves arg0->unk38 pointing past the last record. func_801A140C calls it once, right after resetting the grid and the nodes."
+  ],
+  "status": "matched",
+  "updated": "2026-12-23"
+ },
  "asm/ovl/effect_146/nonmatchings/effect_146/func_801A140C": {
   "attempts": 1,
   "best_diff": 0,
