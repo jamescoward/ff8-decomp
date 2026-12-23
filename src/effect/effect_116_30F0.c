@@ -13,6 +13,8 @@ extern s32 D_801B182C;
 
 static void func_80194900(BattleEffectSlot *arg0, s16 arg1);
 
+static void func_80194930(BattleEffectSlot *arg0);
+
 static void func_80194D74(s32 arg0);
 
 static void func_801969AC(void);
@@ -91,7 +93,11 @@ static void func_80194900(BattleEffectSlot *arg0, s16 arg1) {
     func_800BCF6C(&arg0->unk060, &arg0->unk060.unk00C, arg1);
 }
 
-INCLUDE_ASM("asm/ovl/effect_116/nonmatchings/effect_116_30F0", func_80194930);
+static void func_80194930(BattleEffectSlot *arg0) {
+    if (func_800BCA3C(&arg0->unk060, &arg0->unk060.unk00C) == 1) {
+        func_800BCF6C(&arg0->unk060, &arg0->unk060.unk00C, arg0->unk060.unk00C.unk0.b);
+    }
+}
 
 INCLUDE_ASM("asm/ovl/effect_116/nonmatchings/effect_116_30F0", func_80194990);
 
