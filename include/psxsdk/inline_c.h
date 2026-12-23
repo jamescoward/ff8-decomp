@@ -54,6 +54,21 @@
     ".word  0x4B400006"                                  \
     : : )
 
+/* Load LZCS, whose leading bits the GTE counts. */
+#define gte_ldlzc(r0) __asm__ volatile (                 \
+    "mtc2   %0, $30"                                     \
+    :                                                    \
+    : "r"(r0))
+
+/* Store LZCR (the number of leading bits of LZCS that are equal). */
+#define gte_stlzc(r0) __asm__ volatile (                 \
+    "swc2   $31, 0( %0 )"                                \
+    :                                                    \
+    : "r"(r0)                                            \
+    : "memory")
+
+#define gte_nop() __asm__ volatile ("nop")
+
 /* Store MAC0 (the NCLIP result). */
 #define gte_stopz(r0) __asm__ volatile (                 \
     "swc2   $24, 0( %0 )"                                \
