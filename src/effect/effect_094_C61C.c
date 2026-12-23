@@ -3,7 +3,10 @@
  * @brief Angelo Reverse
  */
 #include "common.h"
+#include "effect/lib/func_801A0370.h"
 
-INCLUDE_ASM("asm/ovl/effect_094/nonmatchings/effect_094_C61C", func_801AC61C);
+void func_801AC61C(EffectVertexAnim *anim, s32 frameA, s32 frameB, s32 t, SVECTOR *out) {
+    func_801A0370_1(anim, frameA, frameB, t, out);
+}
 
 INCLUDE_ASM("asm/ovl/effect_094/nonmatchings/effect_094_C61C", func_801AC720);

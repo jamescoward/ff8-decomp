@@ -6,6 +6,7 @@
 #include "effect/effect_086_7478.h"
 #include "effect.h"
 #include "effect/lib/entity.h"
+#include "effect/lib/func_801A0370.h"
 #include "effect/effect_086.h"
 #include "effect/effect_086_1F10.h"
 
@@ -57,7 +58,9 @@ void func_801A875C(EffectEntity *entity);
 
 void func_801A86F8(EffectEntity *entity);
 
-INCLUDE_ASM("asm/ovl/effect_086/nonmatchings/effect_086_7478", func_801A7478);
+void func_801A7478(EffectVertexAnim *anim, s32 frameA, s32 frameB, s32 t, SVECTOR *out) {
+    func_801A0370_1(anim, frameA, frameB, t, out);
+}
 
 INCLUDE_ASM("asm/ovl/effect_086/nonmatchings/effect_086_7478", func_801A757C);
 
