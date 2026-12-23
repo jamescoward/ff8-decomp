@@ -691,11 +691,9 @@ field, world, battle and menu sources (the effect overlays weren't looked at):
   `func_800C07B4` (`bc_object12`), `func_800C372C` (`bc_object13`).
 
   Answered: `func_8009B270`, `func_8009B390`, `func_8009BB98`, `func_800A7080`, `func_800AA71C`,
-  `func_800AA768`, `func_800AA840`, `func_800AA980`, `func_800AA9C8`, `func_800AAA10`, `func_800B00E8`
-  and `func_800BF0E8` now return what the PS1 leaves in `$v0`. The first two are still unset when
+  `func_800AA768`, `func_800AA840`, `func_800AA980`, `func_800AA9C8`, `func_800AAA10`, `func_800AE6F8`,
+  `func_800B00E8` and `func_800BF0E8` now return what the PS1 leaves in `$v0`. The first two are still unset when
   their count is 0, which no caller passes.
-  `func_800AE6F8` matches with its loop condition kept in a local and returned, as in
-  `func_8009BB98`, but hasn't been changed yet.
   No matching form was found for the rest. `func_800A774C`: nothing sets `$v0` on that path.
   `func_800A9370`: a character id above 10. `func_800AA88C`: a comparison other than 0 or 3.
   `func_800B0F9C`, `func_800B1050`: `0x30` set in the target info. `func_800BB084`: the queue is full.
