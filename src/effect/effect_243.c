@@ -20,6 +20,7 @@
 
 #define D_801CCF7C_VALUE_7654 0x7654
 #define D_801CCF88_FLAG_80 0x80
+#define D_801CCF88_VALUE_FF 0xFF
 #define D_801CD008_VALUE_FF 0xFF
 #define D_801CD008_FLAG_80 0x80
 #define FUNC_801A11DC_VALUE_FFF0 0xFFF0
@@ -100,6 +101,20 @@ typedef union {
     D_801CCF78_Struct *ptr;
     s32 word;
 } func_801AC448_saved;
+
+// The match needs one local for both the list index and the saved D_801CCF78; with two, gcc merges the saved
+// pointer with the local it is copied from.
+typedef union {
+    D_801CCF78_Struct *ptr;
+    s32 word;
+} func_801AA8F0_saved;
+
+// The match needs one local for both the copy's destination and the old value of the counter; with two, the
+// copy's pointers swap registers.
+typedef union {
+    s32 *words;
+    s32 word;
+} func_801AA8F0_dst;
 
 // The match needs one local for both the picked entry and the first byte of each of its parts.
 typedef union {
@@ -1197,7 +1212,7 @@ void func_801A34C4(void) {
 INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A3540);
 
 void func_801A3688(void) {
-    D_801CCF78_Struct *src = func_801A11DC(D_801CCF78->unkB0);
+    D_801CCF78_Struct *src = func_801A11DC(D_801CCF78->unkB0.parts.unk0);
     s32 angle = D_801CCF78->unk50[5].half.unk2;
     s32 offset;
     s32 val62;
@@ -2111,7 +2126,7 @@ void func_801A6898(void) {
 
 void func_801A68C8(void) {
     D_801CCF5C->unk44.ptr->unk37 = 3;
-    D_801CCF78->unkB6 = D_801CCF7C[1];
+    D_801CCF78->unkB0.parts.unk6 = D_801CCF7C[1];
     D_801CCF7C += 2;
 }
 
@@ -3073,7 +3088,7 @@ void func_801A98D8(void) {
 }
 
 void func_801A98E0(void) {
-    D_801CCF78->unkB0 = D_801CCF7C[1];
+    D_801CCF78->unkB0.parts.unk0 = D_801CCF7C[1];
     D_801CCF78->unk18.bytes[0] = 7;
     D_801AE2F0[D_801CCF78->unk18.bytes[0]]();
     D_801CCF7C += 2;
@@ -3291,7 +3306,78 @@ void func_801AA8CC(void) {
     D_801CCF78->unk12 = value;
 }
 
-INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801AA8F0);
+void func_801AA8F0(void) {
+    D_801CCF78_Struct *entry;
+    D_801CCF78_Struct *current;
+    func_801AA8F0_saved saved;
+    func_801AA8F0_dst dst;
+    s32 *src;
+    u8 *list;
+    s32 value;
+    s32 i;
+    s32 index;
+
+    list = D_801CCF88;
+    saved.word = D_801CCF6C->unk38 - 1;
+    value = list[saved.word];
+    if (value == D_801CCF88_VALUE_FF) { // when this fails, the original still stores entry at the end, unset
+        i = 0;
+        // Both loops use goto because gcc loads 0xFF only once, before the loop, in a while (1) loop, and copies
+        // the test of a while loop to its end.
+    find:
+        value = list[i];
+        if (value != D_801CCF88_VALUE_FF) {
+            i++;
+            goto find;
+        }
+        index = 0;
+        entry = D_801CCF64->unk90;
+    search:
+        if (entry->unk0[0] != 0) {
+            entry++;
+            index++;
+            goto search;
+        }
+        list[i] = index;
+        // unk0 holds addresses as s32. The match needs the offset read into the local before the address is added.
+        value = D_801CCF7C[1];
+        value += (s32)D_801CCF7C;
+        entry->unk0[0] = value;
+        D_801CCF6C->unk18++;
+        func_801A0FB4(index);
+        entry->unk50[3].word = D_801CCF78->unk50[3].word;
+        entry->unk50[4].word = D_801CCF78->unk50[4].word;
+        entry->unk50[5].word = D_801CCF78->unk50[5].word;
+        entry->unk50[0].word = D_801CCF78->unk50[0].word;
+        entry->unk50[1].word = D_801CCF78->unk50[1].word;
+        entry->unk50[2].word = D_801CCF78->unk50[2].word;
+        entry->unk18.bytes[0] = D_801CCF78->unk18.bytes[0];
+        entry->unk48 = D_801CCF78->unk48;
+        entry->unk18.bytes[3] = D_801CCF78->unk18.bytes[3];
+        // The match needs i cleared before the pointers are set, and the pointer walks.
+        i = 0;
+        src = D_801CCF78->unkB0.words;
+        dst.words = entry->unkB0.words;
+        for (; i < D_801CCF78_STRUCT_UNKB0_COUNT; i++) {
+            *dst.words++ = *src++;
+        }
+        current = D_801CCF78;
+        entry->unk14 = current->unk12;
+        entry->unk16 = current->unk14;
+        // The match needs the cast for an unsigned load; func_801AD464 needs the field to be signed.
+        dst.word = (u16)D_801CCF6C->unk0;
+        D_801CCF6C->unk0 = dst.word + 1;
+        entry->unk12 = dst.word;
+        D_801CCF78 = entry;
+        saved.ptr = current;
+        value = entry->unk18.bytes[0];
+        D_801AE2F0[value]();
+        func_801A3410();
+        D_801CCF78 = saved.ptr;
+    }
+    D_801CCF5C->unkF0.fields.unkC.structPtr = entry;
+    D_801CCF7C += 2;
+}
 
 void func_801AAB00(void) {
     func_801AA8F0();
@@ -3335,7 +3421,7 @@ static void func_801AAC40(void) {
 
 void func_801AAC6C(void) {
     D_801CCF78->unk18.bytes[0] = D_801CCF7C[1];
-    D_801CCF78->unkB0 = D_801CCF7C[2];
+    D_801CCF78->unkB0.parts.unk0 = D_801CCF7C[2];
     D_801AE2F0[D_801CCF78->unk18.bytes[0]]();
     D_801CCF7C += 3;
 }
