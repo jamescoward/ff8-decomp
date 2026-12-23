@@ -126,6 +126,23 @@
   "status": "matched",
   "updated": "2026-12-23"
  },
+ "asm/ovl/effect_146/nonmatchings/effect_146/func_801A2144": {
+  "attempts": 1,
+  "hint_rounds": [
+   {
+    "best_after": null,
+    "best_before": null,
+    "date": "2026-12-23",
+    "status": "skipped"
+   }
+  ],
+  "model": "opus",
+  "notes": [
+   "for a person: blocked in round 1: Two GTE sequences have no macro in include/psxsdk/, and gcc never emits mtc2/mfc2 itself. (1) 0x801A22B0-0x801A22C8 loads V0 from three packed halfwords (lhu $t4,0 / lhu $t5,2 / lhu $t6,4 / sll $t5,16 / or / mtc2 $t4,$0 / mtc2 $t6,$1). (2) 0x801A22E0-0x801A22F8 stores IR1-IR3 as an SVECTOR with its pad cleared (mfc2 $t4,$9 / $t5,$10 / $t6,$11 / sh 0 / sh 2 / andi $t6,0xFFFF / sw 4). The existing macros don't fit: gte_ldv0 uses lwc2, which needs a word-aligned vertex, gte_ldlv0 reads a VECTOR, and gte_stsv stores vz with sh and leaves the pad alone. With stand-in macros TEST_ldsv0 and TEST_stsv in base.c, all 201 instructions match. A person has to decide whether these two macros may go in, and where (include/psxsdk/inline_c.h or the .c file); I don't know their original SDK names. The $t6 \"mtc2 $1\" load appears in about 40 asm files and the \"andi $t6, 0xFFFF\" in about 20 (effect_148 and effect_181 have both sequences exactly), so the decision affects more than this function. If approved, base.c's other changes go in with it: unk2C, unk50, unk54, unk58 and unk5C split out of the padding in func_801A140C_arg0, and prototypes for func_801A14B0 and func_801A187C at the top of the .c file. The \"NOT ALLOWED\" comment must come out and the macros need real names. I did not write or test an SDK-macro-only version for a NON_MATCHING block, and I did not run make verify-effect_146 because src/ is unchanged."
+  ],
+  "status": "skipped",
+  "updated": "2026-12-23"
+ },
  "asm/ovl/effect_146/nonmatchings/effect_146/func_801A2468": {
   "attempts": 1,
   "best_diff": 0,
