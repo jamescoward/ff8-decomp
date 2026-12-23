@@ -591,8 +591,15 @@ field, world, battle and menu sources (the effect overlays weren't looked at):
   `func_800BB150` (`we_object9`), `func_800BD998`, `func_800BDEF4`, `func_800BE7FC`,
   `func_800BEED4` (`we_object10`).
 - `src/field/`: `func_800A9434` (`fe_object1b`).
+
+  Its callers ignore the value, and making it `void` changes its code, so it stays as it is.
+
 - `src/menu/`: `func_801F0994` (`menumain2`), `func_801E688C` (`menutips`).
 - `src/ui/`: `setDialogBrightness`, `getDialogChoice` (`dialog`).
+
+  Answered: `getDialogChoice` never got to its end, and now has a `return` there. No caller uses a
+  value from `setDialogBrightness`, but making it `void` changes the code of `opHandler_MESMODE`, so
+  it stays as it is.
 
 Each needs `return` in front of the call or value it leaves in `$v0`, or a `void` return type if no
 caller reads one.
