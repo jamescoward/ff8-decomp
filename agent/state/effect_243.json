@@ -732,6 +732,16 @@
   "status": "matched",
   "updated": "2026-12-23"
  },
+ "asm/ovl/effect_243/nonmatchings/effect_243/func_801A3540": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "It looks up another entry with func_801A11DC from the halfword at 0xB0 of the current entry (D_801CCF78), and saves the current entry's three words at 0x5C and six words at 0xB0 into the D_801CCF5C work area. It then copies the other entry's six words over its own, adds the other entry's three words at 0x5C to its own, calls the D_801AE2F0 function selected by the other entry's byte at 0x18, and restores the saved words."
+  ],
+  "status": "matched",
+  "updated": "2026-12-23"
+ },
  "asm/ovl/effect_243/nonmatchings/effect_243/func_801A3688": {
   "attempts": 1,
   "best_diff": 0,
