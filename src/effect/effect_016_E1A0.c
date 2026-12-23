@@ -34,6 +34,8 @@ static void func_801AE6E0(EffectEntity *entity);
 
 #define EFFECT_TINT_STEP 0x100
 
+static void func_801AE2EC(SVECTOR *arg0);
+
 void func_801AE244(EffectEntity *entity);
 
 void func_801AE1FC(EffectEntity *entity);
@@ -71,7 +73,30 @@ static s32 func_801AE24C(EffectEntity *entity) {
     return 0;
 }
 
-INCLUDE_ASM("asm/ovl/effect_016/nonmatchings/effect_016_E1A0", func_801AE2EC);
+static void func_801AE2EC(SVECTOR *arg0) {
+    MATRIX unused; // never used, but the stack frame only matches the original with it
+    DVECTOR sxy;
+    u32 *ot = D_800FA5E8->ot;
+    LINE_F2 *line;
+
+    gte_SetTransMatrix(&D_800F02C8);
+    gte_SetRotMatrix(&D_800F02C8);
+    gte_ldv0(arg0);
+    gte_rtps();
+    gte_stsxy(&sxy);
+    line = (LINE_F2 *)D_800FA5F0;
+    setLineF2(line);
+    setRGB0(line, 0, 255, 0);
+    setXY2(line, sxy.vx - 8, sxy.vy - 8, sxy.vx + 8, sxy.vy + 8);
+    AddPrim(ot, line);
+    line++;
+    setLineF2(line);
+    setRGB0(line, 0, 255, 0);
+    setXY2(line, sxy.vx + 8, sxy.vy - 8, sxy.vx - 8, sxy.vy + 8);
+    AddPrim(ot, line);
+    line++;
+    D_800FA5F0 = (s32)line;
+}
 
 INCLUDE_ASM("asm/ovl/effect_016/nonmatchings/effect_016_E1A0", func_801AE47C);
 
