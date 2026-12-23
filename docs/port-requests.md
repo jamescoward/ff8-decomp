@@ -561,10 +561,15 @@ addresses masked out, the 163 stages have 15 versions of it, and two versions co
 
 The port needs the stages split as overlays, with C for their code, stage 6 first.
 
-Answered in part: stage 6 is split as `stage_006`, and its six functions have C (two of them
-NON_MATCHING). The port loads it into a slot of its own. The other 162 stages aren't split.
+Answered in part: 139 stages are split and have C. They all work like stage 6, and build from one piece
+of code, `include/stage/stage_code.h`. What differs between them is a constant, which each file in
+`src/stage/` gives, and where the functions and the stage's model are, which each stage's symbols file
+gives. The port loads whichever one is read into a slot of its own.
 
-Until then: only a battle that uses stage 6 runs.
+The other 24 have code of their own on top, or in place of some of it: 8, 16, 19, 20, 30, 31, 37, 44, 45,
+46, 48, 51, 52, 54, 56, 79, 92, 107, 108, 136, 137, 142, 147 and 157.
+
+Until then: a battle in one of those 24 stages stops the port.
 
 ## R30. Functions that end without returning their value
 
