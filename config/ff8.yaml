@@ -773,6 +773,24 @@ binaries:
     - [0x590, data, stage_036_590]
     - [0x5D4, bin, stage_036]
   - [0x33764]
+- name: stage_037
+  sha1: 0086788058d535dcb4badf5377ce650544dbff50
+  options:
+    target_path: original/bin/battle/stage/a0stg037.x
+    src_path: src/stage
+    symbol_addrs_path: [config/symbols.main.txt, config/symbols.battle.txt, config/symbols.stage_037.txt]
+    section_order: [.text, .rodata, .data, .bss]
+  segments:
+  - name: stage_037
+    type: code
+    start: 0x0
+    vram: 0x8013E000
+    subsegments:
+    - [0x0, c, stage_037]
+    - [0xC30, rodata, stage_037_C30]
+    - [0xC38, data, stage_037_C38]
+    - [0xCC0, bin, stage_037]
+  - [0x35428]
 - name: stage_038
   sha1: e754ca7b4e80da449f76ca8bba680b984e908d9c
   options:

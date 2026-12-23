@@ -664,7 +664,7 @@ addresses masked out, the 163 stages have 15 versions of it, and two versions co
 
 The port needs the stages split as overlays, with C for their code, stage 6 first.
 
-Answered in part: 160 stages are split and have C. They all build on stage 6's code, which is in
+Answered in part: 161 stages are split and have C. They all build on stage 6's code, which is in
 `include/stage/stage_code.h`. What differs is in the files in `src/stage/`, each used by one or more
 stages: a constant, and in some a function or two of their own. Each stage's symbols file gives where the
 functions and the stage's data are. The port loads whichever stage is read into a slot of its own.
