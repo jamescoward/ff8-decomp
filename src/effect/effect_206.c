@@ -114,6 +114,18 @@ typedef union {
     MATRIX *mtx;
 } func_801914A0_matrix;
 
+// The match needs one local for the words cleared at the start and the file read after them.
+typedef union {
+    s32 *words;
+    D_801C55BC_Struct *file;
+} func_80190234_word;
+
+// The match needs one local for both the file read and the matrix copied to; with two, the registers differ.
+typedef union {
+    D_801C55BC_Struct *file;
+    D_801C668C_Struct *matrix;
+} func_80190234_data;
+
 // The match needs one local for both the index passed in and the pointer returned.
 typedef union {
     s32 word;
@@ -158,7 +170,7 @@ static void func_801900F0(void);
 static void func_80190120(void);
 static void func_80190184(void);
 static void func_80190214(void);
-void func_80190234(void);
+static void func_80190234(void);
 static void func_80190500(void);
 static void func_80190608(void);
 static u8 *func_80190BA4(s32 arg0);
@@ -286,7 +298,92 @@ static void func_80190214(void) {
     func_800B36B8(0x180);
 }
 
-INCLUDE_ASM("asm/ovl/effect_206/nonmatchings/effect_206", func_80190234);
+static void func_80190234(void) {
+    func_80190234_word word;
+    func_80190234_data data;
+    D_801C668C_Struct *matrix;
+    EffectAnim *anim;
+    s16 *half;
+    s32 i;
+
+    func_80190F9C();
+    word.words = D_801C5C4C.words;
+    for (i = 0; i < D_801C5C4C_WORDS_COUNT; i++) {
+        *word.words++ = 0;
+    }
+    // The match needs unk30 cleared through locals; direct stores don't match.
+    word.words = D_801C5B28->unk30.words;
+    *word.words = 0;
+    half = &D_801C5B28->unk30.sv.vz;
+    *half = 0;
+    D_801C5B28->unk2 = 512;
+    D_801C5B28->unk84 = PSX_RAM(u8, 0x803F4000);
+    D_801C5B28->unk8C = 0x4000;
+    D_801C5B24->unk40.half = 0;
+    D_801C5B30->unk1C = 0x3814;
+    data.file = D_801C55BC[0];
+    // The match needs the pointer added first in these three; GET_OFFSET swaps the operands.
+    D_801C5B28->unk94 = (s16 *)((u8 *)data.file + data.file->unk4);
+    D_801C5B28->unkC4 = (s32 *)((u8 *)data.file + data.file->unk10);
+    D_801C5B28->unkC8 = (s32 *)((u8 *)data.file + data.file->unk18);
+    word.file = &D_801A8404;
+    // The match needs the first offset read through words; as unk0 the registers change.
+    D_801C5B28->unk98 = GET_OFFSET(D_801C5B28_Struct_Unk9C, word.file, word.words[0]);
+    D_801C5B28->unk9C = GET_OFFSET(D_801C5B28_Struct_Unk9C, word.file, word.file->unk4);
+    D_801C5B28->unkA4 = GET_OFFSET(s8, word.file, word.file->unk8);
+    D_801C5B28->unkA8 = GET_OFFSET(u8, word.file, word.file->unkC);
+    D_801C5B28->unkAC = GET_OFFSET(u8, word.file, word.file->unk10);
+    D_801C5B28->unkB0 = GET_OFFSET(u8, word.file, word.file->unk18);
+    D_801C5C7C.vx = 256;
+    D_801C5C7C.vy = 768;
+    D_801C5C7C.vz = 0;
+    D_801C5C6C.vy = 512;
+    D_801C5C6C.vz = 0x4000;
+    matrix = D_801C668C;
+    D_801C5B20->unkF0.fields.unk0.word = 0;
+    D_801C5B20->unkF0.fields.unk4 = 0;
+    RotMatrix(&D_801C5B20->unkF0.sv, &matrix->mtx);
+    data.matrix = matrix + 1;
+    matrix->mtx.t[0] = matrix->mtx.t[1] = matrix->mtx.t[2] = 0;
+    for (i = 0; i < D_801C668C_COUNT - 1; i++) {
+        data.matrix->words[0] = matrix->words[0];
+        data.matrix->words[1] = matrix->words[1];
+        data.matrix->words[2] = matrix->words[2];
+        data.matrix->words[3] = matrix->words[3];
+        data.matrix->words[4] = matrix->words[4];
+        data.matrix->words[5] = matrix->words[5];
+        data.matrix->words[6] = matrix->words[6];
+        data.matrix->words[7] = matrix->words[7];
+        data.matrix++;
+    }
+    matrix++;
+    matrix->mtx.m[0][0] = -ONE;
+    matrix++;
+    matrix->mtx.m[1][1] = -ONE;
+    matrix++;
+    // These are m[0][0] and m[1][1]; the match needs the casts, storing to m moves a later load up.
+    *(s16 *)&matrix->words[0] = -ONE;
+    *(s16 *)&matrix->words[2] = -ONE;
+    D_801C5B28->unk74.ptr = D_801C5B28->unk70 = PSX_RAM(u8, 0x80400000);
+    if (D_801C5B28->unk0 & D_801C5B28_STRUCT_UNK0_FLAG_400) {
+        D_801C5B34->unk10 = PSX_RAM(u8, 0x80300000);
+        D_801C5B34->unk14 = 0x4000;
+        D_801C5B28->unk78 = PSX_RAM(u8, 0x80380000);
+        D_801C5B28->unk80 = 0x20000;
+        D_801C5B28->unk84 = PSX_RAM(u8, 0x80310000);
+        D_801C5B28->unk8C = 0x4000;
+    }
+    D_801C5B38->unk0 = D_801C5B38->unk6 = 0;
+    D_801C5B38->unk8.half[0] = 0;
+    // The first four bytes of each list are filled as one word.
+    *(s32 *)D_801C5BCC = -1;
+    *(s32 *)D_801C5B4C = -1;
+    anim = D_801C5B28->unkC0->anims;
+    D_801C5B28->unkD0 = 0;
+    D_801C5B28->unkD1 = anim->unk011;
+    D_801C6A08 = 0;
+    D_801C6A09 = 0xFF;
+}
 
 static void func_80190500(void) {
     if (D_801C5B28->unk0 & D_801C5B28_STRUCT_UNK0_FLAG_8000) {
@@ -1354,7 +1451,7 @@ static void func_80192D48(void) {
 
     gte_SetRotMatrix(&entry->mtx);
     gte_SetTransMatrix(&entry->mtx);
-    gte_ldv0(&D_801C5C4C);
+    gte_ldv0(&D_801C5C4C.sv[0]);
     gte_rt();
     gte_mvlvtr();
     view = (func_80192EB4_view *)D_801C5B20;
@@ -3157,7 +3254,7 @@ void func_801A1360(void) {
         entry = D_801C5B24;
         value = D_801C5B40[3] << 7;
         D_801C5B28->unkDC = value;
-        D_801C5B28->unkD8.ptr = D_801C5B28->unkD4 + entry->unk41 * value;
+        D_801C5B28->unkD8.ptr = D_801C5B28->unkD4 + entry->unk40.bytes[1] * value;
         break;
     default:
         D_801C5B28->unk70 = D_801C5B28->unk74.ptr = GET_OFFSET(u8, base, value);
@@ -5545,7 +5642,8 @@ void func_801A7694(void) {
         dst[0] = *(s32 *)&slot->unkC;
         dst[1] = *(s32 *)&slot->unk10;
     }
-    D_801C5B3C->unk0[0] = D_801C5B28->unk94;
+    // unk0 holds addresses as s32.
+    D_801C5B3C->unk0[0] = (s32)D_801C5B28->unk94;
 }
 
 static void func_801A78C0(void) {
