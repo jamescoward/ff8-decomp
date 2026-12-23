@@ -2,8 +2,9 @@
 #define EFFECT_EFFECT_095_C708_H
 
 #include "common.h"
+#include "effect.h"
 
-void func_801A6E9C(void);
+void func_801A6E9C(EffectEntity *entity);
 void func_801A8050(void);
 
 typedef struct {
