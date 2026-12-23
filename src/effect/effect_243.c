@@ -22,6 +22,10 @@
 #define D_801CCF88_FLAG_80 0x80
 #define D_801CD008_VALUE_FF 0xFF
 #define D_801CD008_FLAG_80 0x80
+#define FUNC_801A11DC_VALUE_FFF0 0xFFF0
+#define FUNC_801A11DC_FLAG_4000 0x4000
+#define FUNC_801A11DC_MASK_3FFF 0x3FFF
+#define FUNC_801A11DC_MASK_3 0x3
 #define FUNC_801A18F0_COUNT 12
 #define FUNC_801A5280_SIZE 20
 #define FUNC_801A6578_COUNT 4
@@ -477,7 +481,66 @@ loop:
     goto loop;
 }
 
-INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A11DC);
+D_801CCF78_Struct *func_801A11DC(s32 arg0) {
+    D_801CCF78_Struct *entry;
+    s8 *list;
+    s32 i;
+    s32 value;
+    s32 index;
+    s32 parent;
+
+    value = arg0 & 0xFFFF;
+    if (value >= FUNC_801A11DC_VALUE_FFF0) {
+        value = ~value & FUNC_801A11DC_MASK_3;
+        if (value == 0) {
+            value = D_801CCF78->unk14;
+        } else if (value == 1) {
+            value = D_801CCF78->unk16;
+        } else {
+            // The match needs the list read as signed bytes, here and below.
+            list = (s8 *)D_801CCF88;
+            i = 0;
+            parent = D_801CCF78->unk16;
+            // Both loops use goto because gcc loads -1 only once, before the loop, in a while (1) loop.
+        search:
+            index = list[i];
+            if (index == -1) {
+                goto missing;
+            }
+            // The match needs the byte offset added first; indexing unk90 swaps the operands.
+            entry = GET_OFFSET(D_801CCF78_Struct, D_801CCF64->unk90, (index & 0x7F) * sizeof(D_801CCF78_Struct));
+            i++;
+            if (entry->unk12 != parent) {
+                goto search;
+            }
+            if (value == 2) {
+                value = entry->unk14;
+            } else {
+                value = entry->unk16;
+            }
+        }
+    } else if (arg0 & FUNC_801A11DC_FLAG_4000) {
+        value = arg0 & FUNC_801A11DC_MASK_3FFF;
+        value += D_801CCF78->unk18.bytes[3];
+    }
+    list = (s8 *)D_801CCF88;
+    i = 0;
+find:
+    index = list[i];
+    if (index == -1) {
+        goto missing;
+    }
+    entry = GET_OFFSET(D_801CCF78_Struct, D_801CCF64->unk90, (index & 0x7F) * sizeof(D_801CCF78_Struct));
+    i++;
+    if (entry->unk12 == value) {
+        goto done;
+    }
+    goto find;
+missing:
+    entry = D_801CCF64->unk90;
+done:
+    return entry;
+}
 
 INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A1324);
 

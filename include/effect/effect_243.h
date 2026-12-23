@@ -217,8 +217,8 @@ typedef struct {
     /** 0x00 */ s32 unk0[3];
     /** 0x0C */ s16 unkC[3];
     /** 0x12 */ u16 unk12;
-    /** 0x14 */ s16 unk14;
-    /** 0x16 */ s16 unk16;
+    /** 0x14 */ u16 unk14;
+    /** 0x16 */ u16 unk16;
     /** 0x18 */ D_801CCF78_Struct_Unk18 unk18;
     /** 0x1C */ u8 unk1C;
     /** 0x1D */ u8 pad1D;
