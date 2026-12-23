@@ -51,7 +51,20 @@ void func_801A0364(void) {
     }
 }
 
-INCLUDE_ASM("asm/ovl/effect_045/nonmatchings/effect_045", func_801A03A4);
+void func_801A03A4(void) {
+    // The match needs a pointer walk here: neither D_800EF2D0[i] nor slot[i] compiles to the same code.
+    BattleEffectSlot *slot = D_800EF2D0;
+    D_801A7B80_Struct *state = D_801A7B80;
+    s32 i;
+
+    for (i = 0; i < D_800EF2D0_COUNT; i++) {
+        if (slot->flags & BATTLE_SLOT_FLAG_UNK02) {
+            state->unk20[i] = slot->flags;
+            slot->flags |= BATTLE_SLOT_FLAG_UNK04;
+        }
+        slot++;
+    }
+}
 
 void func_801A0404(void) {
     // The match needs a pointer walk here: neither D_800EF2D0[i] nor slot[i] compiles to the same code.

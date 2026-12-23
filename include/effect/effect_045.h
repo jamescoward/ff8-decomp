@@ -22,6 +22,7 @@ s32 func_801A02F0(s16 arg0);
 s32 func_801A0310(s16 arg0);
 void func_801A0330(void);
 void func_801A0364(void);
+void func_801A03A4(void);
 void func_801A0404(void);
 void func_801A058C(void);
 void effectMatrixIdentity(MATRIX *m);
