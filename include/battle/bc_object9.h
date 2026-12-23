@@ -122,6 +122,8 @@ func_800B2A84_Node *func_800B2A38(func_800B2A38_arg0 *pool);
  */
 void *func_800B2A84(void *pool, void *task);
 
+void func_800B2FF8(s32 a0, u8 *a1);
+
 void *func_800B2B00(void *list, s32 (*callback)(func_800B2A84_Node *));
 
 /**

@@ -4,10 +4,15 @@
  */
 #include "common.h"
 #include "effect/effect_076.h"
+#include "battle/bc_object1.h"
+#include "battle/bc_object14.h"
+#include "battle/bc_object17.h"
 #include "cdrom.h"
 #include "psxsdk/libcd.h"
+#include "psxsdk/libgpu.h"
 #include "snd_init.h"
 #include "sound.h"
+#include "stage/stage_142.h"
 
 #define SECTOR_SIZE 0x800
 // The data a sector of the stream carries after its headers, in words.
@@ -62,8 +67,35 @@ typedef struct {
     /** 0x00 */ func_800B2A84_Node node;
     /** 0x0C */ s16 unkC;
     /** 0x0E */ s16 unkE;
-    /** 0x10 */ u8 unk10[0x14];
+    /** 0x10 */ SVECTOR unk10;
+    /** 0x18 */ s16 unk18;
+    /** 0x1A */ s16 unk1A;
+    /** 0x1C */ s16 unk1C;
+    /** 0x1E */ s16 unk1E;
+    /** 0x20 */ s16 unk20;
 } D_801A969C_Node;
+
+typedef struct {
+    /** 0x00 */ func_800B2A84_Node node;
+    /** 0x0C */ s16 unkC;
+    /** 0x0E */ s16 unkE;
+    /** 0x10 */ s32 unk10;
+    /** 0x14 */ s32 unk14;
+    /** 0x18 */ s32 unk18;
+    /** 0x1C */ s32 unk1C;
+} func_801A1A30_arg0;
+
+typedef struct {
+    /** 0x00 */ u32 tag;
+    /** 0x04 */ u32 code;
+    /** 0x08 */ s16 x0;
+    /** 0x0A */ s16 y0;
+    /** 0x0C */ u8 u0;
+    /** 0x0D */ u8 v0;
+    /** 0x0E */ u16 clut;
+    /** 0x10 */ s16 w;
+    /** 0x12 */ s16 h;
+} func_801A2A18_sprite;
 
 extern EffectAnimSet *D_801A885C;
 extern s32 D_801A8860;
@@ -73,14 +105,21 @@ extern func_800B2A84_List D_801A887C;
 extern u8 D_801A888C[];
 extern func_800B2A84_List D_801A969C;
 extern u8 *D_801A96AC;
+extern s32 D_801A96B0;
+extern SVECTOR D_801A96B4;
 extern MATRIX D_801A96BC;
+extern SVECTOR D_801A96FC;
 extern D_801A970C_Struct D_801A970C[D_801A970C_COUNT];
 extern D_801A970C_Struct D_801AA38C[D_801AA38C_COUNT];
+extern u8 D_801ABC90;
 extern D_801ABC9C_Struct D_801ABC9C;
 extern D_801ABCAC_Struct D_801ABCAC;
 extern D_801ABCBC_Struct D_801ABCBC;
 extern u8 *D_801ABCC4;
 extern s32 D_801ABCC8;
+extern s16 D_801ABCCC[];
+extern s32 D_801ABDD0;
+extern func_800B3270_arg0 D_801ABDE4;
 extern u8 D_801CDA04[];
 
 static s32 func_801A0188(void);
@@ -90,8 +129,18 @@ static void func_801A04F8(void);
 static void func_801A05FC(void);
 static s32 func_801A0638(void);
 static s32 func_801A074C(void);
-s32 func_801A5970(D_801A969C_Node *arg0);
-s32 func_801A5BCC(D_801A969C_Node *arg0);
+s32 func_801A1A30(func_801A1A30_arg0 *arg0);
+static void func_801A2980(s32 (*arg0)(D_801A969C_Node *));
+static void func_801A29AC(CVECTOR arg0);
+static s32 func_801A2A18(D_801A969C_Node *arg0);
+static s32 func_801A2C6C(D_801A969C_Node *arg0);
+s32 func_801A3E1C(D_801A969C_Node *arg0);
+s32 func_801A429C(D_801A969C_Node *arg0);
+static s32 func_801A52E4(D_801A969C_Node *arg0);
+s32 func_801A538C(D_801A969C_Node *arg0);
+static s32 func_801A58F0(D_801A969C_Node *arg0);
+static s32 func_801A5970(D_801A969C_Node *arg0);
+static s32 func_801A5BCC(D_801A969C_Node *arg0);
 
 func_800B2A84_List *func_801A0000(EffectAnimSet *arg0) {
     D_801A969C_Node *task;
@@ -294,25 +343,191 @@ INCLUDE_ASM("asm/ovl/effect_076/nonmatchings/effect_076", func_801A12C8);
 
 INCLUDE_ASM("asm/ovl/effect_076/nonmatchings/effect_076", func_801A1724);
 
-INCLUDE_ASM("asm/ovl/effect_076/nonmatchings/effect_076", func_801A18B4);
+s32 func_801A18B4(s16 **arg0) {
+    s32 value;
 
-INCLUDE_ASM("asm/ovl/effect_076/nonmatchings/effect_076", func_801A18E8);
+    value = *(*arg0)++;
+    if (value < 0) {
+        value = D_801ABCCC[-value - 1];
+    }
+    return value;
+}
 
-INCLUDE_ASM("asm/ovl/effect_076/nonmatchings/effect_076", func_801A1938);
+void func_801A18E8(s16 **arg0, SVECTOR *arg1) {
+    arg1->vx = *(*arg0)++ * D_801ABDD0;
+    arg1->vy = *(*arg0)++;
+    arg1->vz = *(*arg0)++;
+}
+
+s32 func_801A1938(s32 arg0, s32 arg1) {
+    s32 start;
+    s32 count;
+    s32 i;
+
+    start = arg0;
+    if (arg1 > 0) {
+        count = arg1 >> 8;
+        for (i = 0; i < count; i++) {
+            arg0 = rsin(arg0 / 4);
+        }
+    } else if (arg1 < 0) {
+        arg1 = -arg1;
+        count = arg1 >> 8;
+        arg0 = ONE - arg0;
+        for (i = 0; i < count; i++) {
+            arg0 = rsin(arg0 / 4);
+        }
+        arg0 = ONE - arg0;
+    } else {
+        return arg0;
+    }
+    count = (arg1 & 0xFF) + 1;
+    arg0 *= count;
+    return (arg0 + start * (256 - count)) >> 8;
+}
 
 INCLUDE_ASM("asm/ovl/effect_076/nonmatchings/effect_076", func_801A1A30);
 
-INCLUDE_ASM("asm/ovl/effect_076/nonmatchings/effect_076", func_801A2910);
+void func_801A2910(s32 arg0, s32 arg1, s32 arg2) {
+    func_801A1A30_arg0 *task;
 
-INCLUDE_ASM("asm/ovl/effect_076/nonmatchings/effect_076", func_801A2980);
+    task = func_800B2A84(&D_801A969C, func_801A1A30);
+    task->unkC = 0;
+    task->unkE = 0;
+    task->unk14 = arg0;
+    task->unk18 = arg1;
+    task->unk1C = arg2;
+    D_801ABDD0 = 1;
+}
 
-INCLUDE_ASM("asm/ovl/effect_076/nonmatchings/effect_076", func_801A29AC);
+static void func_801A2980(s32 (*arg0)(D_801A969C_Node *)) {
+    D_801A969C_Node *task;
 
-INCLUDE_ASM("asm/ovl/effect_076/nonmatchings/effect_076", func_801A2A18);
+    task = func_800B2A84(&D_801A969C, arg0);
+    task->unkC = 0;
+    task->unkE = 0;
+}
 
-INCLUDE_ASM("asm/ovl/effect_076/nonmatchings/effect_076", func_801A2C6C);
+static void func_801A29AC(CVECTOR arg0) {
+    s32 i;
 
-INCLUDE_ASM("asm/ovl/effect_076/nonmatchings/effect_076", func_801A2EA8);
+    D_800E3E80 = arg0;
+    for (i = 0; i < D_800EF2D0_COUNT; i++) {
+        if (D_800EF2D0[i].flags & BATTLE_SLOT_FLAG_UNK02) {
+            D_800EF2D0[i].unk02C.cv = arg0;
+        }
+    }
+}
+
+static s32 func_801A2A18(D_801A969C_Node *arg0) {
+    DR_MOVE *move;
+    DR_TPAGE *prim;
+    func_801A2A18_sprite *sprite;
+    s32 i;
+    s32 j;
+
+    move = (DR_MOVE *)D_800FA5F0;
+    SetDrawMove(move, &D_800FA5C0[D_800E3F78].disp, 576, 256);
+    AddPrim(D_800FA5E8->ot, move);
+    move++;
+    D_800FA5F0 = (s32)move;
+    if (arg0->unkC > 0) {
+        prim = (DR_TPAGE *)move;
+        prim->tag = 0x01000000;
+        prim->code[0] = _get_mode(0, 1, 0x20);
+        addPrim(D_800FA5E8->ot, prim);
+        sprite = (func_801A2A18_sprite *)(prim + 1);
+        for (i = 0; i < 10; i++) {
+            for (j = 0; j < 7; j++) {
+                sprite->tag = 0x04000000;
+                sprite->code = 0x66808080;
+                sprite->x0 = i * 32;
+                sprite->y0 = j * 32;
+                if (i & 1) {
+                    sprite->u0 = 32;
+                } else {
+                    sprite->u0 = 0;
+                }
+                sprite->v0 = j * 32;
+                sprite->w = sprite->h = 32;
+                addPrim(D_800FA5E8->ot, sprite);
+                sprite++;
+            }
+            j = i / 2 + 0x119;
+            prim = (DR_TPAGE *)sprite;
+            prim->tag = 0x01000000;
+            prim->code[0] = _get_mode(0, 1, j);
+            addPrim(D_800FA5E8->ot, prim);
+            sprite = (func_801A2A18_sprite *)(prim + 1);
+        }
+        D_800FA5F0 = (s32)sprite;
+    }
+    if (!(D_800EEC5C & (BATTLE_STATE_UNK001 | BATTLE_STATE_UNK200))) {
+        arg0->unkC++;
+        return (arg0->unkC >= arg0->unkE) * 2;
+    }
+    return 0;
+}
+
+static s32 func_801A2C6C(D_801A969C_Node *arg0) {
+    DR_TPAGE *prim;
+    func_801A2A18_sprite *sprite;
+    s32 i;
+    s32 j;
+    s32 base;
+    DISPENV *disp;
+
+    if (arg0->unkC > 0) {
+        prim = (DR_TPAGE *)D_800FA5F0;
+        prim->tag = 0x01000000;
+        prim->code[0] = _get_mode(0, 1, 0x20);
+        addPrim(D_800FA5E8->ot, prim);
+        sprite = (func_801A2A18_sprite *)(prim + 1);
+        disp = &D_800FA5C0[D_800E3F78 ^ 1];
+        base = GetTPage(2, 0, disp->disp.x, disp->disp.y);
+        for (i = 0; i < 10; i++) {
+            for (j = 0; j < 7; j++) {
+                sprite->tag = 0x04000000;
+                sprite->code = 0x66808080;
+                sprite->x0 = i * 32;
+                sprite->y0 = j * 32;
+                if (i & 1) {
+                    sprite->u0 = 32;
+                } else {
+                    sprite->u0 = 0;
+                }
+                sprite->v0 = j * 32;
+                sprite->w = sprite->h = 32;
+                addPrim(D_800FA5E8->ot, sprite);
+                sprite++;
+            }
+            j = base + i / 2;
+            prim = (DR_TPAGE *)sprite;
+            prim->tag = 0x01000000;
+            prim->code[0] = _get_mode(0, 1, j);
+            addPrim(D_800FA5E8->ot, prim);
+            sprite = (func_801A2A18_sprite *)(prim + 1);
+        }
+        D_800FA5F0 = (s32)sprite;
+    }
+    if (!(D_800EEC5C & (BATTLE_STATE_UNK001 | BATTLE_STATE_UNK200))) {
+        arg0->unkC++;
+        return (arg0->unkC >= arg0->unkE) * 2;
+    }
+    return 0;
+}
+
+void func_801A2EA8(s32 arg0, s16 arg1) {
+    D_801A969C_Node *task;
+
+    if (arg0 != 0) {
+        task = func_800B2A84(&D_801A969C, func_801A2C6C);
+    } else {
+        task = func_800B2A84(&D_801A969C, func_801A2A18);
+    }
+    task->unkC = 0;
+    task->unkE = arg1;
+}
 
 INCLUDE_ASM("asm/ovl/effect_076/nonmatchings/effect_076", func_801A2F04);
 
@@ -322,7 +537,14 @@ INCLUDE_ASM("asm/ovl/effect_076/nonmatchings/effect_076", func_801A38CC);
 
 INCLUDE_ASM("asm/ovl/effect_076/nonmatchings/effect_076", func_801A3E1C);
 
-INCLUDE_ASM("asm/ovl/effect_076/nonmatchings/effect_076", func_801A4018);
+void func_801A4018(void) {
+    D_801A969C_Node *task;
+
+    task = func_800B2A84(&D_801A969C, func_801A3E1C);
+    task->unkC = 0;
+    task->unk1C = 0x800;
+    task->unk1E = 0x1800;
+}
 
 INCLUDE_ASM("asm/ovl/effect_076/nonmatchings/effect_076", func_801A4054);
 
@@ -330,7 +552,14 @@ INCLUDE_ASM("asm/ovl/effect_076/nonmatchings/effect_076", func_801A41F0);
 
 INCLUDE_ASM("asm/ovl/effect_076/nonmatchings/effect_076", func_801A429C);
 
-INCLUDE_ASM("asm/ovl/effect_076/nonmatchings/effect_076", func_801A4444);
+void func_801A4444(void) {
+    D_801A969C_Node *task;
+
+    task = func_800B2A84(&D_801A969C, func_801A429C);
+    task->unkC = 0;
+    task->unk10 = D_801A96B4;
+    task->unk1C = task->unk1E = 0x255;
+}
 
 INCLUDE_ASM("asm/ovl/effect_076/nonmatchings/effect_076", func_801A44A4);
 
@@ -340,14 +569,79 @@ INCLUDE_ASM("asm/ovl/effect_076/nonmatchings/effect_076", func_801A46F0);
 
 INCLUDE_ASM("asm/ovl/effect_076/nonmatchings/effect_076", func_801A4CA8);
 
-INCLUDE_ASM("asm/ovl/effect_076/nonmatchings/effect_076", func_801A52E4);
+static s32 func_801A52E4(D_801A969C_Node *arg0) {
+    if (arg0->unkC == 1) {
+        func_800B2FF8((s32)(D_801A96AC + 0x18000), (u8 *)&arg0->unkE);
+    }
+    arg0->unkC++;
+    return (arg0->unkE != 0) * 2;
+}
 
-INCLUDE_ASM("asm/ovl/effect_076/nonmatchings/effect_076", func_801A5348);
+s32 func_801A5348(D_801A969C_Node *arg0) {
+    arg0->unkC++;
+    if (func_801A0638() == 0) {
+        func_801A2980(func_801A52E4);
+        return 2;
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/ovl/effect_076/nonmatchings/effect_076", func_801A538C);
 
-INCLUDE_ASM("asm/ovl/effect_076/nonmatchings/effect_076", func_801A58F0);
+static s32 func_801A58F0(D_801A969C_Node *arg0) {
+    if (func_801A074C() != 0 && !(D_800EEC5C & (BATTLE_STATE_UNK001 | BATTLE_STATE_UNK200))) {
+        arg0->unkC++;
+        if (arg0->unkC >= 50) {
+            func_801A2980(func_801A538C);
+            return 2;
+        }
+    }
+    return 0;
+}
 
-INCLUDE_ASM("asm/ovl/effect_076/nonmatchings/effect_076", func_801A5970);
+static s32 func_801A5970(D_801A969C_Node *arg0) {
+    s32 lba;
+    s32 size;
 
-INCLUDE_ASM("asm/ovl/effect_076/nonmatchings/effect_076", func_801A5BCC);
+    if (!(D_800EEC5C & (BATTLE_STATE_UNK001 | BATTLE_STATE_UNK200)) || (!(D_800EEC5C & BATTLE_STATE_UNK001) && func_800C5490() >= 0)) {
+        if (arg0->unkC == 0) {
+            D_801A96FC = D_800EF2D0[D_801A8864].pos;
+            func_800C6DB4(ONE, 0);
+            D_800EF2D0[D_801A8864].pos.vy = 5000;
+            D_800EF2D0[D_801A8864].flags |= BATTLE_SLOT_FLAG_UNK04;
+            func_800D056C(0);
+            func_800B3270(&D_801ABDE4, &D_801ABC90);
+        }
+        if (D_801ABC90 != 0 || arg0->unkC == 0) {
+            if (arg0->unkC == 10) {
+                func_8013ECA8(1, D_801A96AC);
+            }
+            if (arg0->unkC == 38) {
+                if (func_800C5490() < 0) {
+                    return 0;
+                }
+                func_8013ECDC(1, D_801A96AC);
+                func_801A29AC(D_800E3E80);
+            }
+            if (arg0->unkC == 39) {
+                func_8009B59C(0x2FD, &lba, &size);
+                func_801A0538(lba, size, D_801A96AC + 0x18000);
+            }
+            arg0->unkC++;
+            if (arg0->unkC >= 40) {
+                func_801A2980(func_801A58F0);
+                return 2;
+            }
+        }
+    }
+    return 0;
+}
+
+static s32 func_801A5BCC(D_801A969C_Node *arg0) {
+    s32 done;
+
+    D_801A96B0 = (s32)((arg0->unkC & 1) ? D_801A96AC + 0xC000 : D_801A96AC);
+    done = (func_800B2B68(&D_801A969C) == 0) * 2;
+    arg0->unkC++;
+    return done;
+}

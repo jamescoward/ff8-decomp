@@ -22,7 +22,6 @@ typedef struct {
 
 extern s32 *D_800E662C[];
 extern u8 D_800FA4F8[];
-extern DISPENV D_800FA5C0[2];
 extern BattleGfx D_800F1BE8[2];
 extern CVECTOR D_800E3F74;
 extern u8 D_80106000[];
@@ -59,7 +58,6 @@ void func_800C5F98(BattleEffectSlot *arg0);
 void func_800C60A0(BattleEffectSlot *arg0);
 static void func_800C6198(BattleEffectSlot *arg0);
 static void func_800C62EC(BattleEffectSlot *arg0);
-static void func_800C6DB4(s32 level, s32 colour);
 
 typedef struct {
     /** 0x00 */ u8 pad0[0xC];
@@ -1204,7 +1202,7 @@ void func_800C6D3C(s32 a0, s32 a1, s32 a2, s32 a3) {
  * @param level  How far each tint has come up; @ref func_800B9078 steps it.
  * @param colour The three colour bytes, written together as one word.
  */
-static void func_800C6DB4(s32 level, s32 colour) {
+void func_800C6DB4(s32 level, s32 colour) {
     s32 i = 0;
     BattleTint *base = D_800EF738;
     u32 *rgb = (u32 *)&base->r;
