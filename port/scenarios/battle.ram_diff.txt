@@ -23,6 +23,13 @@ D_800E3F80 # VSync(1): the lines drawn since the last vblank
 0x800FF080-0x800FF083 # the end of the battle's first ordering table, where ContinueDraw links a packet of libgpu's own (D_8008E4F0)
 0x800FF2D0-0x800FF2D1 # the draw mode that func_8004D3E4 saves: the GPU's at that moment, and the last DRAWENV's in the port
 
+# Which of two tasks ended first. The screen's fade (func_800B8BEC) is the first task of this pool, and
+# func_800C430C, which waits for a sound bank to reach the SPU, the second. Both usually end in frame 18,
+# the fade first, and the slot it frees keeps its link to the second. When the SPU's transfer is over a
+# frame earlier, the wait ends first and func_800B2B68 clears that link. Both slots are free from then
+# on, and func_800B2A84 sets the link of a slot it gives out.
+D_800EEC68+0x4-0x8 # the first slot's link
+
 # Copied from the stack, where the original leaves it unset (docs/port-requests.md R15).
 # func_800DA984 copies seven entries a caller built in a local, where only the second and the fourth are set.
 D_80102F50+0x0-0x4@0x40x4 # the first entry

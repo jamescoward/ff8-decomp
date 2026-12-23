@@ -226,6 +226,17 @@ jobs:
           cat build/port/{field,world,battle}.ram.log
           exit $failed
 
+      # Task D3: the intro's music from the host program against the emulator's. The recordings come
+      # from the game: they stay in build/ and are never uploaded.
+      - name: The intro's sound matches the emulator's
+        run: |
+          if [ ! -x emu/squashfs-root/usr/bin/pcsx-redux ]; then
+            echo "::warning::the emulator couldn't be set up, so the sound comparison didn't run"
+            exit 0
+          fi
+          .venv/bin/pip install numpy
+          .venv/bin/python3 port/tools/audio_compare.py --disc "$(ls rom/*.cue | head -n 1)"
+
       - name: Portability checks
         run: .venv/bin/python3 tools/portability/run.py
 

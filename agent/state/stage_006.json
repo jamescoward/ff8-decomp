@@ -1,0 +1,22 @@
+{
+ "asm/ovl/stage_006/nonmatchings/stage_006/func_8013E0BC": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Sets up the stage's four model parts from the byte offsets in its data: for each part that has data it stores the pointers to the part's pieces in the part's entry of D_800EF738, sets the entry's three flag bits and starts its first animation, and for an empty part it clears the bits. It then stores the stage's extra data pointer (or NULL when it is empty), two colours and a count, and passes the texture data on to func_800B91B4."
+  ],
+  "status": "matched",
+  "updated": "2026-12-23"
+ },
+ "asm/ovl/stage_006/nonmatchings/stage_006/func_8013E2E0": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Draws the stage's four model parts for one frame. It steps each part's animation unless a pause flag is set, places the part with the battle's view matrix, and draws it into its ordering table when both of its flag bits are set. The fourth part also turns about its Y axis by a counter that goes up every frame. It takes 0x54 bytes of work memory at the start and gives them back at the end."
+  ],
+  "status": "matched",
+  "updated": "2026-12-23"
+ }
+}

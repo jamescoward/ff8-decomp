@@ -844,7 +844,8 @@ void *func_800A8DAC(s32 spatialIdx, s32 cmd, void *arg, void *out) {
         ret = &D_800D9630[spatialIdx]->bones[D_800D9630[spatialIdx]->bodyBone + 1].rotation;
         break;
     case 0x1E:
-        view = *(MATRIX *)arg;
+        // A field's scripts first run before its first frame has set the view, so arg can be NULL.
+        view = *PSX_NULLABLE((MATRIX *)arg);
         transposed.m[0][0] = view.m[0][0];
         transposed.m[0][1] = view.m[1][0];
         transposed.m[0][2] = view.m[2][0];
