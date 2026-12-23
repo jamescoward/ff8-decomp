@@ -44,6 +44,7 @@ extern s32 func_800BD7A4(s32 arg0, s32 arg1);
 extern s32 func_800BD7E4(s32 charIdx);
 extern s32 func_800BED90(s32 *arg0, s32 *arg1);
 extern void func_800BE9F8(s32 arg);
+extern s32 func_800BEAF4(s32 val);
 extern s32 func_800BEB84(s32 idx);
 extern void func_800BEECC(void);
 extern s32 func_800BEED4(void);

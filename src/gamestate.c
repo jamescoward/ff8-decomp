@@ -1,6 +1,7 @@
 #include "common.h"
 #include "gamestate.h"
 #include "battle.h"
+#include "gf.h"
 #include "party_stats.h"
 #include "render.h"
 
@@ -246,7 +247,7 @@ u32 func_80036EC0(void) {
  *
  * @return Bitmask where bit N is set if GF N is available.
  */
-u16 getGfAvailabilityMask(void) {
+s32 getGfAvailabilityMask(void) {
     u16 mask = 0;
     s32 i;
 

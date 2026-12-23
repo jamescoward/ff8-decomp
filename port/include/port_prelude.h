@@ -18,4 +18,7 @@
 #include "common.h"
 #include "port_gte.h"
 
+/* An enum has to be as wide as the PS1's, or the fields after one move (-fno-short-enums). */
+typedef char port_enum_is_4_bytes[sizeof(enum { PORT_ENUM_A }) == 4 ? 1 : -1];
+
 #endif

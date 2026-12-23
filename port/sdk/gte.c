@@ -3,7 +3,8 @@
  * The GTE macros of port/include/port_gte.h, on PSY-Z's software GTE. Each function does what the
  * macro's COP2 code does on the PS1 (include/psxsdk/libgte.h and inline_c.h), one register move or
  * command at a time, through PSY-Z's register interface: lwc2 and mtc2 are D_W, swc2 and mfc2 D_R,
- * ctc2 C_W, cfc2 C_R, and a command word goes to Psyz_GteCommand.
+ * ctc2 C_W, cfc2 C_R, and a command word goes to Psyz_GteCommand. The macros that run thousands of
+ * times a frame go to PSY-Z's own version of the macro, which moves the registers directly.
  *
  * The game passes its pointers as 32-bit words (port_gte.h): both targets are 32-bit.
  */
@@ -19,6 +20,7 @@
 
 #define W(p, off) (*(uint32_t *)((uintptr_t)(p) + (off)))
 #define H(p, off) (*(uint16_t *)((uintptr_t)(p) + (off)))
+#define P(type, address) ((type *)(uintptr_t)(address))
 #define SH(p, off) (*(int16_t *)((uintptr_t)(p) + (off)))
 
 /* The command words of include/psxsdk/libgte.h and inline_c.h. */
@@ -46,19 +48,19 @@ static void load_matrix(u32 m, unsigned first) {
     }
 }
 
-void port_gte_avsz3(void) { CMD(OP_AVSZ3); }
-void port_gte_avsz4(void) { CMD(OP_AVSZ4); }
+void port_gte_avsz3(void) { Psyz_GteAvsz3(); }
+void port_gte_avsz4(void) { Psyz_GteAvsz4(); }
 void port_gte_dpcs(void) { CMD(OP_DPCS); }
 void port_gte_dpct(void) { CMD(OP_DPCT); }
 void port_gte_gpf1(void) { CMD(OP_GPF1); }
 void port_gte_gpl1(void) { CMD(OP_GPL1); }
 void port_gte_intpl(void) { CMD(OP_INTPL); }
-void port_gte_nclip(void) { CMD(OP_NCLIP); }
+void port_gte_nclip(void) { Psyz_GteNclip(); }
 void port_gte_ncct(void) { CMD(OP_NCCT); }
 void port_gte_op0(void) { CMD(OP_OP0); }
 void port_gte_op12(void) { CMD(OP_OP12); }
-void port_gte_rtps(void) { CMD(OP_RTPS); }
-void port_gte_rtpt(void) { CMD(OP_RTPT); }
+void port_gte_rtps(void) { Psyz_GteRtps(); }
+void port_gte_rtpt(void) { Psyz_GteRtpt(); }
 void port_gte_SQR(u32 sf) { CMD(OP_SQR | sf << 19); }
 
 void port_gte_mvmva(u32 sf, u32 mx, u32 v, u32 cv, u32 lm) {
@@ -67,20 +69,16 @@ void port_gte_mvmva(u32 sf, u32 mx, u32 v, u32 cv, u32 lm) {
 void port_gte_rt(void) { port_gte_mvmva(1, 0, 0, 0, 0); }
 void port_gte_rtir(void) { port_gte_mvmva(1, 0, 3, 3, 0); }
 
-void port_gte_SetRotMatrix(u32 m) { load_matrix(m, 0); }
+void port_gte_SetRotMatrix(u32 m) { SetRotMatrix(P(MATRIX, m)); }
 void port_gte_SetLightMatrix(u32 m) { load_matrix(m, 8); }
 void port_gte_SetColorMatrix(u32 m) { load_matrix(m, 16); }
 
 void port_gte_SetTransMatrix(u32 m) {
-    C_W(5, W(m, 20));
-    C_W(6, W(m, 24));
-    C_W(7, W(m, 28));
+    SetTransMatrix(P(MATRIX, m));
 }
 
 void port_gte_SetTransVector(u32 v) {
-    C_W(5, W(v, 0));
-    C_W(6, W(v, 4));
-    C_W(7, W(v, 8));
+    SetTransVector(P(VECTOR, v));
 }
 
 void port_gte_ReadRotMatrix(u32 m) {
@@ -91,16 +89,14 @@ void port_gte_ReadRotMatrix(u32 m) {
 }
 
 void port_gte_sttr(u32 v) {
-    W(v, 0) = C_R(5);
-    W(v, 4) = C_R(6);
-    W(v, 8) = C_R(7);
+    Psyz_GteSttr(P(VECTOR, v));
 }
 
 void port_gte_ldtr(u32 x, u32 y, u32 z) {
-    C_W(5, x);
-    C_W(6, y);
-    C_W(7, z);
+    Psyz_GteLdTr(x, y, z);
 }
+
+void port_gte_mvlvtr(void) { port_gte_ldtr(D_R(25), D_R(26), D_R(27)); }
 
 void port_gte_ldbkdir(u32 r, u32 g, u32 b) {
     C_W(13, r);
@@ -129,8 +125,7 @@ void port_gte_ldfcdir(u32 r, u32 g, u32 b) {
 }
 
 void port_gte_ldv0(u32 v) {
-    D_W(0, W(v, 0));
-    D_W(1, W(v, 4));
+    Psyz_GteLdv0(P(SVECTOR, v));
 }
 
 void port_gte_ldVXY0(u32 xy) {
@@ -138,15 +133,10 @@ void port_gte_ldVXY0(u32 xy) {
 }
 
 void port_gte_ldv3(u32 v0, u32 v1, u32 v2) {
-    D_W(0, W(v0, 0));
-    D_W(1, W(v0, 4));
-    D_W(2, W(v1, 0));
-    D_W(3, W(v1, 4));
-    D_W(4, W(v2, 0));
-    D_W(5, W(v2, 4));
+    Psyz_GteLdv3(P(SVECTOR, v0), P(SVECTOR, v1), P(SVECTOR, v2));
 }
 
-void port_gte_ldv3c(u32 v) { port_gte_ldv3(v, v + 8, v + 16); }
+void port_gte_ldv3c(u32 v) { Psyz_GteLdv3c(P(SVECTOR, v)); }
 
 void port_gte_ldlv0(u32 v) {
     D_W(0, (u32)H(v, 0) | (u32)H(v, 4) << 16);
@@ -160,15 +150,11 @@ void port_gte_ldsv(u32 v) {
 }
 
 void port_gte_ldclmv(u32 m) {
-    D_W(9, H(m, 0));
-    D_W(10, H(m, 6));
-    D_W(11, H(m, 12));
+    Psyz_GteLdClmv(P(void, m));
 }
 
 void port_gte_stclmv(u32 m) {
-    H(m, 0) = (uint16_t)D_R(9);
-    H(m, 6) = (uint16_t)D_R(10);
-    H(m, 12) = (uint16_t)D_R(11);
+    Psyz_GteStClmv(P(void, m));
 }
 
 void port_gte_MulMatrix0(u32 m1, u32 m2, u32 out) {
@@ -208,7 +194,7 @@ void port_gte_ldopv2SV(u32 v) {
 }
 
 void port_gte_lddp(u32 p) { D_W(8, p); }
-void port_gte_ldrgb(u32 c) { D_W(6, W(c, 0)); }
+void port_gte_ldrgb(u32 c) { Psyz_GteLdRgb(P(CVECTOR, c)); }
 
 void port_gte_ldrgb3(u32 c0, u32 c1, u32 c2) {
     D_W(20, W(c0, 0));
@@ -218,15 +204,11 @@ void port_gte_ldrgb3(u32 c0, u32 c1, u32 c2) {
 }
 
 void port_gte_ldsxy3(u32 sxy0, u32 sxy1, u32 sxy2) {
-    D_W(12, sxy0);
-    D_W(14, sxy2);
-    D_W(13, sxy1);
+    Psyz_GteLdsxy3(sxy0, sxy1, sxy2);
 }
 
 void port_gte_ldsz3(u32 sz1, u32 sz2, u32 sz3) {
-    D_W(17, sz1);
-    D_W(18, sz2);
-    D_W(19, sz3);
+    Psyz_GteLdSz3(sz1, sz2, sz3);
 }
 
 void port_gte_ldsz4(u32 sz0, u32 sz1, u32 sz2, u32 sz3) {
@@ -236,18 +218,14 @@ void port_gte_ldsz4(u32 sz0, u32 sz1, u32 sz2, u32 sz3) {
 
 void port_gte_stflg(u32 out) { W(out, 0) = C_R(31); }
 void port_gte_stlvnl(u32 out) {
-    W(out, 0) = D_R(25);
-    W(out, 4) = D_R(26);
-    W(out, 8) = D_R(27);
+    Psyz_GteStlvnl(P(VECTOR, out));
 }
-void port_gte_stopz(u32 out) { W(out, 0) = D_R(24); }
-void port_gte_stotz(u32 out) { W(out, 0) = D_R(7); }
+void port_gte_stopz(u32 out) { Psyz_GteStopz(P(int, out)); }
+void port_gte_stotz(u32 out) { Psyz_GteStotz(P(unsigned int, out)); }
 void port_gte_strgb(u32 out) { W(out, 0) = D_R(22); }
 
 void port_gte_strgb3(u32 c0, u32 c1, u32 c2) {
-    W(c0, 0) = D_R(20);
-    W(c1, 0) = D_R(21);
-    W(c2, 0) = D_R(22);
+    Psyz_GteStRgb3(P(CVECTOR, c0), P(CVECTOR, c1), P(CVECTOR, c2));
 }
 
 void port_gte_strgb3_gt3(u32 poly) { port_gte_strgb3(poly + 4, poly + 16, poly + 28); }
@@ -258,27 +236,23 @@ void port_gte_stsv(u32 v) {
     H(v, 4) = (uint16_t)D_R(11);
 }
 
-void port_gte_stsxy(u32 out) { W(out, 0) = D_R(14); }
+void port_gte_stsxy(u32 out) { Psyz_GteStsxy2(P(unsigned int, out)); }
 
 void port_gte_stsxy3(u32 p0, u32 p1, u32 p2) {
-    W(p0, 0) = D_R(12);
-    W(p1, 0) = D_R(13);
-    W(p2, 0) = D_R(14);
+    Psyz_GteStsxy3(P(unsigned int, p0), P(unsigned int, p1), P(unsigned int, p2));
 }
 
-void port_gte_stsxy3c(u32 out) { port_gte_stsxy3(out, out + 4, out + 8); }
+void port_gte_stsxy3c(u32 out) { Psyz_GteStsxy3c(P(unsigned int, out)); }
 void port_gte_stsxy3_ft3(u32 poly) { port_gte_stsxy3(poly + 8, poly + 16, poly + 24); }
 void port_gte_stsxy3_gt3(u32 poly) { port_gte_stsxy3(poly + 8, poly + 20, poly + 32); }
 
-void port_gte_stsz(u32 out) { W(out, 0) = D_R(19); }
+void port_gte_stsz(u32 out) { Psyz_GteStsz(P(unsigned int, out)); }
 
 void port_gte_stsz3(u32 p1, u32 p2, u32 p3) {
-    W(p1, 0) = D_R(17);
-    W(p2, 0) = D_R(18);
-    W(p3, 0) = D_R(19);
+    Psyz_GteStsz3(P(unsigned int, p1), P(unsigned int, p2), P(unsigned int, p3));
 }
 
-void port_gte_stsz3c(u32 out) { port_gte_stsz3(out, out + 4, out + 8); }
+void port_gte_stsz3c(u32 out) { Psyz_GteStsz3c(P(unsigned int, out)); }
 
 /* SZ3 shifted right by 2, as the macro's sra does (SZ3 is 16 bits, so the shift is the same). */
 void port_gte_stszotz(u32 out) { W(out, 0) = (u32)((int32_t)D_R(19) >> 2); }
