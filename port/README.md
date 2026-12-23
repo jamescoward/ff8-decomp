@@ -313,7 +313,8 @@ python3 port/tools/gpu_capture.py --disc "rom/<disc 1>.cue" --frame 60 port/scen
 python3 port/tools/render_compare.py --disc "rom/<disc 1>.cue" --replay build/port/render/captures/world-60.gpu --at 5
 ```
 
-The second command also compares the two pictures with the emulator's. PCSX-Redux doesn't dither flat
+`--transition` walks until a battle starts, and captures the transition to it. The second command also
+compares the two pictures with the emulator's. PCSX-Redux doesn't dither flat
 textured polygons, which the PS1 and PSY-Z do, so a battle differs from it by one step in half its pixels.
 
 ### SDK functions PSY-Z doesn't have

@@ -3,7 +3,7 @@
 """Capture what the PS1 game sends the GPU in one frame, to draw it with the port's renderers
 (docs/port-plan.md task D2).
 
-    gpu_capture.py --disc DISC.cue --frame N [--out build/port/render/captures] FIXTURE
+    gpu_capture.py --disc DISC.cue --frame N [--transition] [--out build/port/render/captures] FIXTURE
 
 The PS1 emulator runs the fixture (port/scenarios/) up to frame N of its mode, counted as
 port/tools/ram_compare.py counts them, and this writes two files:
@@ -17,6 +17,10 @@ port/tools/ram_compare.py counts them, and this writes two files:
 then compares the host's, the 3DS's and the emulator's pictures. A frame goes from the list with
 its drawing environment to the next one. Lists at its end that only move images are left out: they
 prepare the next frame.
+
+With --transition and the world map's fixture, it walks until a battle starts and N counts vblanks
+from the start of the transition to it. Each of its frames is drawn from the one before, so only
+the replay's first (--at 1) can be the emulator's.
 
 Needs the emulator (bash tools/emu/setup.sh) and the host program. Everything it writes comes from
 the game and stays in build/.
@@ -132,6 +136,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--disc", required=True)
     ap.add_argument("--frame", type=int, required=True)
+    ap.add_argument("--transition", action="store_true")
     ap.add_argument("--lists", type=int, default=24, help="how many display lists to look for the frame in")
     ap.add_argument("--out", default=os.path.join(rc.ROOT, "build", "port", "render", "captures"))
     ap.add_argument("--seconds", type=int, default=1200)
@@ -140,7 +145,7 @@ def main():
     if not os.path.exists(rc.EMU):
         sys.exit("no emulator: bash tools/emu/setup.sh")
     disc, fixture = os.path.abspath(args.disc), os.path.abspath(args.fixture)
-    name = "%s-%d" % (os.path.splitext(os.path.basename(fixture))[0], args.frame)
+    name = "%s-%d" % ("transition" if args.transition else os.path.splitext(os.path.basename(fixture))[0], args.frame)
     out = os.path.abspath(args.out)
     work = os.path.join(out, name)
     shutil.rmtree(work, ignore_errors=True)
@@ -158,6 +163,9 @@ def main():
                                    "--only", mark], text=True).strip()
     env = dict(os.environ, EMU_SCENARIO=pokes, EMU_MARK=sig, CAPTURE_OUT=work, CAPTURE_FRAME=str(args.frame),
                CAPTURE_COUNT=str(args.lists))
+    if args.transition:
+        symbols = open(os.path.join(rc.ROOT, "config", "symbols.main.txt")).read()
+        env["CAPTURE_TRANSITION"] = re.search(r"^startBattleTransition = 0x(\w+)", symbols, re.M).group(1)
     rc.run([rc.EMU, "-no-ui", "-safe", "-testmode", "-noupdate", "-softgpu", "-memcard1=" +
             os.path.join(work, "card.mcd"), "-iso", disc, "-run", "-interpreter", "-debugger", "-dofile",
             os.path.join(rc.ROOT, "tools", "emu", "scenario.lua"), "-dofile",

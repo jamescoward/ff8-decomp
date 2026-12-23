@@ -359,10 +359,10 @@ Choose per subsystem between PSY-Z's code and ff9-3ds's, and write down why in e
    Built, in PSY-Z's `3ds` platform (`port/psyz/psyz/src/3ds/3ds_gpu.c`): its render target, blending
    and texture passes stay, with ff9-3ds's ideas for the cache by content hash, the 5-bit blending and
    the dithering. In Azahar the title, the menus and the fields compared so far match PSY-Z's software
-   renderer but for steps of one in 5 bits and pixels at the edges of the models. So do a frame of the
-   world map and one of a battle captured from the PS1 game (`port/tools/gpu_capture.py`), but for 2%
-   of the world map's pixels, where a shrunken texture gives a neighbouring texel. Not checked yet: a
-   real console, and the battle transition.
+   renderer but for steps of one in 5 bits and pixels at the edges of the models. So do frames of the
+   world map, of a battle and of the transition to it, captured from the PS1 game
+   (`port/tools/gpu_capture.py`), but for 2% of the world map's pixels, where a shrunken texture gives
+   a neighbouring texel. Not checked yet: a real console.
 3. **Sound**: FF8's driver writes SPU registers directly, so the SPU must be emulated at
    register level. Run it on the second core, fed by a ring of register writes
    (`ff9-3ds:port/3ds/spu_client.c`, `ff9-3ds:port/psx/spu_*.c`).
