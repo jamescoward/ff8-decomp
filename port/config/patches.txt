@@ -120,4 +120,3 @@ src/battle/bc_object9.c | if (func_800B2B68(D_800EEC58) == 0) { | if (port_effec
 # These end without a return on a path the game takes, and their caller uses the value. On the PS1
 # it is what is left in $v0, the same every time (docs/port-requests.md R30).
 src/battle/bc_object4.c |         return (g_gameState.mainData.array210[idx] & (1 << bit))? 1 : 0;\n    }\n} |         return (g_gameState.mainData.array210[idx] & (1 << bit))? 1 : 0;\n    }\n    return 1;\n} | 1
-src/battle/bc_object6.c |     for (i = 0; i < 3; i++) {\n        if (D_800ED148.entities[i].controlFlags & 1) {\n            return i;\n        }\n    }\n} |     for (i = 0; i < 3; i++) {\n        if (D_800ED148.entities[i].controlFlags & 1) {\n            return i;\n        }\n    }\n    return 0;\n} | 1
