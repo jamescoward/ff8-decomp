@@ -9,7 +9,16 @@
 #include "effect/lib/func_801A0370.h"
 #include "effect/effect_116_30F0.h"
 
+#define FUNC_80193F88_END (-1)
+
+typedef struct {
+    /** 0x00 */ s32 unk0;
+    /** 0x04 */ SVECTOR unk4;
+} func_80193F88_arg1;
+
 extern s32 D_801B182C;
+
+static void func_80193F88(s32 arg0, func_80193F88_arg1 *arg1, s16 *arg2);
 
 static void func_80194900(BattleEffectSlot *arg0, s16 arg1);
 
@@ -81,7 +90,26 @@ INCLUDE_ASM("asm/ovl/effect_116/nonmatchings/effect_116_30F0", func_8019389C);
 
 INCLUDE_ASM("asm/ovl/effect_116/nonmatchings/effect_116_30F0", func_80193E08);
 
-INCLUDE_ASM("asm/ovl/effect_116/nonmatchings/effect_116_30F0", func_80193F88);
+static void func_80193F88(s32 arg0, func_80193F88_arg1 *arg1, s16 *arg2) {
+    s32 recordId = arg1->unk0;
+    SVECTOR *vec;
+
+    while (recordId < arg0) {
+        if (recordId == FUNC_80193F88_END) {
+            return;
+        }
+        arg1++;
+        recordId = arg1->unk0;
+    }
+    vec = &arg1->unk4;
+    arg1++; // never used after this, but without it the compiler reads vx through arg1 instead of vec
+    if (recordId == arg0) {
+        // the match needs arg2 walked, indexing it gives other stores
+        *arg2++ = vec->vx;
+        *arg2++ = vec->vy;
+        *arg2 = vec->vz;
+    }
+}
 
 INCLUDE_ASM("asm/ovl/effect_116/nonmatchings/effect_116_30F0", func_80193FF0);
 
