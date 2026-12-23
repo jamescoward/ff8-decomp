@@ -126,7 +126,7 @@ typedef struct {
  * particle data via the absolute-offset view above.
  */
 typedef struct {
-    ParticleBlock slots[1];
+    ParticleBlock slots[0];
 } ParticleSystem;
 
 /**

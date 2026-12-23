@@ -60,7 +60,7 @@ typedef struct {
     /* 0x02 */ s16 quadCount;
     /* 0x04 */ u16 texturePage;
     /* 0x06 */ u16 vertexCount;
-    /* 0x08 */ WorldObjModelTriangle triangles[1];
+    /* 0x08 */ WorldObjModelTriangle triangles[0];
 } WorldObjModel;
 
 extern CVECTOR D_8009815C;
