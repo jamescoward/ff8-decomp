@@ -114,11 +114,6 @@ typedef struct {
 #define FUNC_800D26C4_FLAG_3E_1 0x1
 #define FUNC_800D26C4_UNK_30 48
 
-#define FUNC_800D2464_FLAG_1000000 0x1000000
-#define FUNC_800D2464_FLAG_2000000 0x2000000
-#define FUNC_800D2464_RGB_HALF_MASK 0x7F7F7F
-#define FUNC_800D2464_UNK_3A 0x3A
-
 #define FUNC_800D1E74_FLAG_3E_1 0x1
 #define FUNC_800D1E74_FLAG_C_1 0x1
 #define FUNC_800D1E74_UNK_40 0x40
@@ -276,33 +271,6 @@ typedef struct {
     /** 0x2F */ u8 pad2F[0x19];
     /** 0x48 */ func_800D0C3C_block unk48[2];
 } func_800D0C3C_scratch;
-
-typedef struct {
-    /** 0x00 */ u8 pad0[0x34];
-    /** 0x34 */ s16 unk34;
-    /** 0x36 */ s16 unk36;
-    /** 0x38 */ s16 unk38;
-    /** 0x3A */ s16 unk3A;
-} func_800D2464_scratch;
-
-typedef struct {
-    /** 0x00 */ u32 tag;
-    /** 0x04 */ u32 drawMode;
-    /** 0x08 */ union {
-        u32 word;
-        struct {
-            u8 pad[3];
-            /** 0x0B */ u8 unkB;
-        } byte;
-    } unk8;
-    /** 0x0C */ s16 x0, y0;
-    /** 0x10 */ u32 unk10;
-    /** 0x14 */ s16 x1, y1;
-    /** 0x18 */ u32 unk18;
-    /** 0x1C */ s16 x2, y2;
-    /** 0x20 */ u32 unk20;
-    /** 0x24 */ s16 x3, y3;
-} func_800D2464_poly;
 
 typedef struct func_800D26C4_arg0 {
     /** 0x00 */ u8 pad0[8];
@@ -1655,94 +1623,7 @@ TSPRT * func_800D2424(func_800D1E74_arg2 *a0, void *a1, TSPRT *a2) {
     return func_800D1E74(a1, a2, a0, field8 + 0x61, fieldA + 2);
 }
 
-#ifdef NON_MATCHING
-TSPRT *func_800D2464(u32 *arg0, TSPRT *arg1, u32 arg2, u32 arg3) {
-    func_800D2464_scratch *spad;
-    func_800D2464_poly *poly;
-    u32 halfColor;
-    s32 left;
-    s32 top;
-    s32 right;
-    s32 bottom;
-    s32 width;
-
-    spad = (func_800D2464_scratch *)getScratchAddr(0xE4);
-    poly = (func_800D2464_poly *)arg1;
-    left = spad->unk34;
-    right = spad->unk38;
-    top = spad->unk36;
-    bottom = spad->unk3A;
-    width = right - left;
-    if (width != 0 && width < FUNC_800D26C4_UNK_30) {
-        if (arg2 & FUNC_800D2464_FLAG_1000000) {
-            halfColor = (arg2 >> 1) & FUNC_800D2464_RGB_HALF_MASK;
-            if (width > 4) {
-                width = 4;
-            }
-            setlen(poly, 9);
-            poly->drawMode = getDrawTPage(1, 1, getTPage(0, BLEND_ADD, 0, 0));
-            poly->unk8.word = 0;
-            poly->unk8.byte.unkB = FUNC_800D2464_UNK_3A;
-            poly->unk18 = 0;
-            poly->unk10 = halfColor;
-            poly->unk20 = halfColor;
-            poly->x0 = right - width;
-            poly->x2 = right - width;
-            poly->x1 = right;
-            poly->x3 = right;
-            poly->y0 = top;
-            poly->y1 = top;
-            poly->y2 = bottom;
-            poly->y3 = bottom;
-            addPrimFast(arg0, poly);
-            poly++;
-        }
-        arg2 &= ~FUNC_800D2464_FLAG_1000000;
-        arg3 &= ~FUNC_800D2464_FLAG_1000000;
-        setlen(poly, 9);
-        poly->drawMode = getDrawTPage(1, 1, getTPage(0, BLEND_AVERAGE, 0, 0));
-        poly->unk8.word = arg2;
-        poly->unk18 = arg2;
-        poly->unk10 = arg3;
-        poly->unk20 = arg3;
-        poly->x0 = left;
-        poly->x2 = left;
-        poly->x1 = right;
-        poly->x3 = right;
-        poly->y0 = top;
-        poly->y1 = top;
-        poly->y2 = bottom;
-        poly->y3 = bottom;
-        addPrimFast(arg0, poly);
-        poly++;
-    } else if (width == FUNC_800D26C4_UNK_30) {
-        if (arg2 & FUNC_800D2464_FLAG_2000000) {
-            arg2 = (arg2 >> 1) & FUNC_800D2464_RGB_HALF_MASK;
-            arg3 = (arg3 >> 1) & FUNC_800D2464_RGB_HALF_MASK;
-        }
-        setlen(poly, 9);
-        poly->drawMode = getDrawTPage(1, 1, getTPage(0, BLEND_ADD, 0, 0));
-        poly->unk8.word = arg2;
-        poly->unk8.byte.unkB = FUNC_800D2464_UNK_3A;
-        poly->unk18 = arg2;
-        poly->unk10 = arg3;
-        poly->unk20 = arg3;
-        poly->x0 = left;
-        poly->x2 = left;
-        poly->x1 = right;
-        poly->x3 = right;
-        poly->y0 = top;
-        poly->y1 = top;
-        poly->y2 = bottom;
-        poly->y3 = bottom;
-        addPrimFast(arg0, poly);
-        poly++;
-    }
-    return (TSPRT *)poly;
-}
-#else
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object17", func_800D2464);
-#endif
 
 #ifdef NON_MATCHING
 u32 func_800D261C(u32 *arg0, u32 arg1, u32 arg2) {
