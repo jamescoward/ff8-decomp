@@ -45,6 +45,7 @@ void func_801A17B8(s16 arg0);
 static void func_801A19C4(u16 *arg0, s32 arg1);
 void func_801A19E4(s32 arg0);
 void func_801A1AA8(s32 arg0);
+void func_801A1BC4(s32 arg0);
 static void func_801A15C0(MATRIX *arg0, MATRIX *arg1);
 static s32 func_801A1604(s32 arg0);
 static void func_801A1638(void);
@@ -532,7 +533,28 @@ static s32 func_801A1B8C(s32 arg0) {
            ((D_801CCF64->unk9C[arg0].unk2 & 0x1FF) << 6);
 }
 
-INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A1BC4);
+void func_801A1BC4(s32 arg0) {
+    D_801CCF64_Struct_Unk9C *entry;
+    s32 window;
+    s32 value; // The match needs this reused for each part instead of one expression.
+
+    func_801A19E4(arg0);
+    entry = D_801CCF5C->unkF0.structPtr;
+    window = entry->unk0 & 0x38;
+    window <<= 7;
+    value = entry->unk2 & 0xF8;
+    value <<= 12;
+    window |= value;
+    value = entry->unk4;
+    if (D_801CCF5C->unkF8 & D_801CCF5C_STRUCT_UNKF8_FLAG_80) {
+        value *= 2;
+    }
+    value = ((~value + 1) & 0xF8) >> 3;
+    window |= value;
+    value = ((~entry->unk6 + 1) & 0xF8) << 2;
+    window |= value;
+    D_801CCF5C->unkF8 = window | 0xE2000000; // GP0(E2h), the GPU's texture window command
+}
 
 INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A1C64);
 
