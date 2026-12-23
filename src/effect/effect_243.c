@@ -33,6 +33,7 @@
 #define FUNC_801A1440_COUNT 6
 #define FUNC_801A18F0_COUNT 12
 #define FUNC_801A247C_MAX 10000
+#define FUNC_801A3540_COUNT 6
 #define FUNC_801A5280_SIZE 20
 #define FUNC_801A6578_COUNT 4
 #define FUNC_801A663C_COUNT 4
@@ -89,6 +90,18 @@ typedef union {
         /** 0xE0 */ D_801CD108_Struct unkE0;
     } matrix;
 } func_801A2E54_view;
+
+// func_801A3540 copies six words in a row from 0xB0, where D_801CCF78_Struct has both unkB0 and unkB8.
+typedef struct {
+    /** 0x00 */ u8 pad0[0xB0];
+    /** 0xB0 */ s32 unkB0[FUNC_801A3540_COUNT];
+} func_801A3540_entry;
+
+// func_801A3540 keeps six words in a row from 0x30, where D_801CCF5C_Struct has the end of unk20, unk40 and unk44.
+typedef struct {
+    /** 0x00 */ u8 pad0[0x30];
+    /** 0x30 */ s32 unk30[FUNC_801A3540_COUNT];
+} func_801A3540_scratch;
 
 // The match needs one local for both the word copied to and the matrix built there afterwards.
 typedef union {
@@ -1310,7 +1323,38 @@ void func_801A34C4(void) {
     dst->unk94.vz = src->unk94.vz + val66;
 }
 
-INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A3540);
+void func_801A3540(void) {
+    D_801CCF78_Struct *entry = func_801A11DC(D_801CCF78->unkB0.parts.unk0);
+    s32 *src = ((func_801A3540_entry *)entry)->unkB0;
+    s32 *cur;
+    s32 *saved;
+    s32 i;
+
+    D_801CCF5C->unk20.words.unk0 = D_801CCF78->unk50[3].word;
+    D_801CCF5C->unk20.words.unk4 = D_801CCF78->unk50[4].word;
+    D_801CCF5C->unk20.words.unk8 = D_801CCF78->unk50[5].word;
+    // Indexing the arrays in the two loops swaps registers and breaks the match.
+    cur = ((func_801A3540_entry *)D_801CCF78)->unkB0;
+    saved = ((func_801A3540_scratch *)D_801CCF5C)->unk30;
+    for (i = 0; i < FUNC_801A3540_COUNT; i++) {
+        *saved = *cur;
+        *cur = *src++;
+        saved++;
+        cur++;
+    }
+    D_801CCF78->unk50[3].word += entry->unk50[3].word;
+    D_801CCF78->unk50[4].word += entry->unk50[4].word;
+    D_801CCF78->unk50[5].word += entry->unk50[5].word;
+    D_801AE2F0[entry->unk18.bytes[0]]();
+    D_801CCF78->unk50[3].word = D_801CCF5C->unk20.words.unk0;
+    D_801CCF78->unk50[4].word = D_801CCF5C->unk20.words.unk4;
+    D_801CCF78->unk50[5].word = D_801CCF5C->unk20.words.unk8;
+    cur = ((func_801A3540_entry *)D_801CCF78)->unkB0;
+    saved = ((func_801A3540_scratch *)D_801CCF5C)->unk30;
+    for (i = 0; i < FUNC_801A3540_COUNT; i++) {
+        *cur++ = *saved++;
+    }
+}
 
 void func_801A3688(void) {
     D_801CCF78_Struct *src = func_801A11DC(D_801CCF78->unkB0.parts.unk0);
