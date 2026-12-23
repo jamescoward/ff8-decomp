@@ -478,7 +478,7 @@ RECT *func_801A18C4(void) {
     D_801CCF6C_Struct *p = D_801CCF6C;
     RECT *rect = D_801CDBC8;
 
-    rect += p->unk40.bytes[3]++ & 0xF;
+    rect += p->unk40.parts.unk3++ & 0xF;
     return rect;
 }
 
@@ -2169,7 +2169,19 @@ void func_801AAB00(void) {
     D_801CCF5C->unkF0.fields.unkC.structPtr->unk12 = *D_801CCF7C++;
 }
 
-INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801AAB40);
+void func_801AAB40(void) {
+    s32 remaining = D_801CCF6C->unk40.parts.unk1;
+    s32 i;
+
+    // The match needs the separate countdown; comparing i with the count adds instructions.
+    for (i = 0; remaining > 0; i++) {
+        remaining--;
+        func_801AA8F0();
+        D_801CCF5C->unkF0.fields.unkC.structPtr->unk18.bytes[3] = D_801CCF6C->unk48[i];
+        D_801CCF7C -= 2;
+    }
+    D_801CCF7C += 2;
+}
 
 void func_801AABF0(void) {
     D_801CCF78_Struct *current;

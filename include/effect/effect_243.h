@@ -93,7 +93,12 @@ typedef struct {
     /** 0x3B */ u8 pad3B[0x5];
     /** 0x40 */ union {
         /** 0x00 */ s32 word;
-        /** 0x00 */ u8 bytes[4];
+        struct {
+            /** 0x00 */ s8 unk0;
+            /** 0x01 */ s8 unk1;
+            /** 0x02 */ u8 unk2;
+            /** 0x03 */ u8 unk3;
+        } parts;
     } unk40;
     /** 0x44 */ u8 pad44[0x4];
     /** 0x48 */ s8 unk48[6];
