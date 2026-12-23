@@ -6,6 +6,8 @@
 #include "main.h"
 #include "sound.h"
 #include "imgtoc.h"
+#include "cdrom.h"
+#include "cdread.h"
 
 extern u8 *D_80085220;
 extern u8 D_8005644B[];

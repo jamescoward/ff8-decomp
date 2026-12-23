@@ -116,4 +116,7 @@ s32 func_801E2800(void);
 s32 func_801E2810(void);
 void func_801E2820(s32 index, s32 base);
 
+s32 func_801E28D4(void);
+void func_801E2ABC(TutoState *output);
+
 #endif /* MENUTUTO_H */

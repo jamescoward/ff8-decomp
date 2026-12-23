@@ -167,16 +167,9 @@ extern s32 *D_800D2268;
 extern s32 *D_800D245C;
 
 extern void func_8009C528(s32 rc);
-extern void func_8009FEDC(ST_D_800C9758 *work, u8 type);
-extern void func_800A5D10(void);
-extern s32 getFieldTextSpeed(void);
 extern s32  sndProcessAudio(s32 a, s32 b);
 extern s32  sndGetStatus(void);
-extern void func_8009CE40(void);
-extern s32  func_8009D7D8(s32 a);
 extern void func_8009C478(s32 *src, s32 x, s32 y);
-extern WorldBlockPolygon *glyphAt(GlyphQuery *v, AngleSlot *out);
-extern s32 func_800BEC1C(s32 kind);
 extern void sndSeqSetTempoAlt(s32 tempo);
 extern void sndSetMasterVolume(s32 vol);
 extern void sndCmdF1(void);
@@ -210,5 +203,10 @@ extern s32 func_8009CC98(void);
 extern void func_8009CCC8(s32 val);
 extern void func_8009CCDC(s32 val);
 extern void func_8009C6CC(s32 channel, s8 vol);
+
+void func_80099EDC(s32 idx);
+void func_8009A638(void);
+void func_8009C5FC(s32 *src);
+s32 func_8009CA34(s32 *src, ImageDesc *desc);
 
 #endif /* WORLD_WE_OBJECT1_H */

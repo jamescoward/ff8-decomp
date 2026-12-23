@@ -10,6 +10,7 @@
 #include "psxsdk/libgpu.h"
 #include "psxsdk/libetc.h"
 #include "psxsdk/libcd.h"
+#include "cdread.h"
 
 #define INTRO_MUSIC_BUFFER_ADDR 0x80110000
 

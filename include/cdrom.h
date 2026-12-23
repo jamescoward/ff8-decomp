@@ -34,5 +34,11 @@ void stopCdDrive(void);
 
 // Private data
 
+// Initiate an asynchronous CD read with a completion callback.
+s32 LoadDataFromDisc(s32 lba, u32 size, void *dest, void (*callback)(void));
+// Read LZS-compressed data from disc and decompress it into dest.
+s32 LoadCompressedDataFromDisc(s32 lba, u32 size, void *dest, void (*callback)(void));
+s32 cdReadAsyncSync(s32 lba, u32 size, void *dest, void (*callback)(void));
+s32 getDiscId(void);
 
 #endif /* CDROM_H */

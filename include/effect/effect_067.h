@@ -24,4 +24,6 @@ extern func_800B2A84_List D_801D519C;
 
 extern u8 D_801D51AC[];
 
+func_800B2A84_List *func_801A0000(EffectAnimSet *arg0);
+
 #endif /* EFFECT_EFFECT_067_H */

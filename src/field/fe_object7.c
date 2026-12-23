@@ -19,6 +19,7 @@
 #include "game.h"
 #include "party_stats.h"
 #include "item.h"
+#include "cdread.h"
 
 /**
  * @brief Pop a key item ID and store its value.

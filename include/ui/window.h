@@ -55,4 +55,6 @@ extern s32 getBattleEntityType(s32 idx);
 extern void setBattleEntityAnimSpeed(s32 idx, s32 val);
 extern void setBattleEntitySubField(s32 idx, s32 offset, s32 val);
 
+s32 func_8002B080(RECT *overlap, RECT *clip, RECT *src);
+
 #endif

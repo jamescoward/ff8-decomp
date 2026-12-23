@@ -240,4 +240,11 @@ void func_800B3470(void);
 
 void func_800B36D8(void);
 
+void func_800B17B8(s32 arg0);
+void func_800B1828(s32 arg0);
+void func_800B18A0(s32 arg0);
+void func_800B1C3C(s32 a0, s32 a1, u16 a2);
+void func_800B1C68(s32 arg0);
+s32 func_800B2128(void);
+
 #endif /* BC_OBJECT9_H */

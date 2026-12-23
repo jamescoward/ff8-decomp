@@ -12,6 +12,7 @@
 #include "field/fe_object12.h"
 #include "field/fe_object1b.h"
 #include "party_stats.h"
+#include "cdrom.h"
 /**
  * @brief Drain the @c D_800DE7B0 CD-load command queue.
  *

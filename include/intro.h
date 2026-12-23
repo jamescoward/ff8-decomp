@@ -49,6 +49,5 @@ void waitForCorrectDisc(void);
 void IntroMain(s32 mode);
 
 /* --- External helpers called by the intro overlay ------------------------ */
-extern s32  getDiscId(void);
 
 #endif /* INTRO_H */

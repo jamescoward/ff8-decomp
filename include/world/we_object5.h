@@ -44,9 +44,6 @@ extern CVECTOR    D_8009811C;
 extern VECTOR     D_800C9858;     /* live camera world position (VECTOR view)     */
 extern VECTOR     D_800DD658;     /* source position for func_800BC51C            */
 
-extern void func_800A84D0(void);
-extern s32  func_800A4700(s32 a, s32 b);
-extern s32  func_800A475C(s32 a, s32 b);
 extern void func_800AC9F4(SVECTOR *arg0, s16 arg1, s16 arg2);
 /* Rotates four corner offsets into place and projects them; @c outSXY takes
  * the four packed screen points and @c outOTZ their average depth. */

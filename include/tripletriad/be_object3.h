@@ -359,8 +359,10 @@ extern s32 g_lastActiveSlot;     /**< Last-active slot index (-1 = none). */
 /* Private prototypes — be_object3.c internal forward declaration */
 extern s32 updateScriptCardAnims(void); /**< Per-frame card slide/scale animation sweep. */
 
-/* Prototype imported by be_object3.c / be_object3b.c. */
-extern s32  func_800A20F4(s32 a0);           /**< Poll the player-input gate: <0 = still
-                                                  waiting, 0 or 1 = the player's decision. */
+
+s32 updateCardScaleSprite(ScriptStateNode *node);
+s32 updateCardScaleSpriteShort(ScriptStateNode *node);
+s32 buildGradientFade(GradientFadeNode *node);
+s32 updateCardColorFade(ScriptStateNode *node);
 
 #endif /* TRIPLETRIAD_BE_OBJECT3_H */

@@ -84,4 +84,8 @@ s32 func_801F6A5C(void);
 
 s32 func_801F6B28(s32 a0);
 
+s32 func_801F5984(const u16 *src, u16 *dst, s32 a2);
+void *func_801F6418(s32 a0, void *a1, void *a2, s32 a3, s32 a4);
+void func_801F6934(void);
+
 #endif /* MENUMAIN2B_H */

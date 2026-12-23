@@ -69,4 +69,7 @@ void func_800C3F88(s32 a0, s32 a1, s32 a2);
 
 void func_800C40B4(struct BattleEffectSlot *a0, struct BattleEffectSlot *a1, s32 a2);
 
+void func_800C3704(void);
+void func_800C47CC(s32 a0, s32 a1, s32 a2, s32 a3);
+
 #endif /* BATTLE_BC_OBJECT13_H */

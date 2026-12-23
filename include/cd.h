@@ -75,15 +75,8 @@ extern u8  D_8008A3DC[];        /**< CD command parameter buffer (aliases @c g_c
 extern s32 D_8008A3B8;          /**< Rolling read-cursor LBA. */
 extern u8  D_800853B8[];        /**< CD read staging buffer. */
 
-extern s32 cdReadAsyncSync(s32 lba, u32 size, void *dest, void (*callback)(void));
 
-/** @brief Initiate an asynchronous CD read with a completion callback. */
-extern s32 LoadDataFromDisc(s32 lba, u32 size, void *dest, void (*callback)(void));
 
-/** @brief Read LZS-compressed data from disc and decompress it into dest. */
-extern s32 LoadCompressedDataFromDisc(s32 lba, u32 size, void *dest, void (*callback)(void));
 
-/** @brief Run one step of the CD read state machine and return its status. */
-extern CdReadStatus UpdateCdRead(void);
 
 #endif /* CD_H */

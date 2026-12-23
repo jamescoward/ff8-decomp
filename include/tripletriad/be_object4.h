@@ -208,4 +208,7 @@ extern s32 getPadPressed(s32 a0);
 extern s32 getPadRepeat(s32 a0);
 extern void readPads(void);
 
+/** Poll the player-input gate: <0 = still waiting, 0 or 1 = the player's decision. */
+s32 func_800A20F4(s32 gate);
+
 #endif /* TRIPLETRIAD_BE_OBJECT4_H */

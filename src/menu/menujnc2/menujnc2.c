@@ -1218,7 +1218,7 @@ void renderStatDeltaEntry(JunctionMenuCtx *ctx, s32 renderCtx, s32 column) {
     }
 
     func_801F5984(D_801EEB1C, buffer1, 11);
-    func_801F5984((u8 *)ctx->dataPtr, buffer2, 11);
+    func_801F5984((u16 *)ctx->dataPtr, buffer2, 11);
 
     {
         s32 statIdx = ctx->unk4E;
