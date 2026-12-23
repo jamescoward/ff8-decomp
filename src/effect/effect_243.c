@@ -2409,7 +2409,14 @@ void func_801ACEF0(void) {
     *dest = *D_801CCF7C++;
 }
 
-INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801ACF38);
+void func_801ACF38(void) {
+    D_801CCF78->unkCC = (D_801CCF78->unkCC & D_801CCF78_STRUCT_UNKCC_FLAG_2000000) | 0x808080;
+    D_801CCF78->unkD8 = func_801A16FC(D_801CCF7C[2]);
+    D_801CCF78->unkB8[0].word = D_801CCF7C[3] << 4;
+    D_801CCF78->unkB8[1].ptr = NULL;
+    func_801A1188(D_801CCF7C[1]);
+    D_801CCF7C += 4;
+}
 
 void func_801ACFD0(void) {
     D_801CCF78->unkB8[1].ptr = NULL;
