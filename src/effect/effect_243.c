@@ -2140,7 +2140,16 @@ void func_801AD7CC(void) {
     }
 }
 
-INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801AD830);
+void func_801AD830(void) {
+    if (D_801CCF64->unkD0 >= D_801CCF64->unkD1) {
+        // The offset is in bytes.
+        D_801CCF7C = (s16 *)((u8 *)D_801CCF7C + D_801CCF7C[1]);
+    } else {
+        D_801CCF64->unkD0++;
+        func_801AD8C4();
+        D_801CCF7C += 2;
+    }
+}
 
 static void func_801AD8A4(void) {
     s32 *unk8 = &D_801CCF74->unk8.word; // a D_801CCF74_Struct pointer local here doesn't match, only a pointer to this field does
