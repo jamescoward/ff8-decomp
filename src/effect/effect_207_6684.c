@@ -23,7 +23,9 @@ typedef struct {
     /** 0x54 */ u8 pad54[0x58 - 0x54];
 } func_801A839C_scratch;
 
-void func_801A8274(func_801A839C_scratch *arg0);
+void func_801A7E60(func_801A839C_scratch *arg0);
+void func_801A8008(func_801A839C_scratch *arg0);
+static void func_801A8274(func_801A839C_scratch *arg0);
 void func_801A82CC(D_801A8E20_Struct *arg0);
 static void func_801A839C(D_801A8E20_Struct *arg0);
 
@@ -51,7 +53,12 @@ INCLUDE_ASM("asm/ovl/effect_207/nonmatchings/effect_207_6684", func_801A7E60);
 
 INCLUDE_ASM("asm/ovl/effect_207/nonmatchings/effect_207_6684", func_801A8008);
 
-INCLUDE_ASM("asm/ovl/effect_207/nonmatchings/effect_207_6684", func_801A8274);
+static void func_801A8274(func_801A839C_scratch *arg0) {
+    arg0->unk4 = arg0->unk0->unk8;
+    arg0->unk20 = (s32 *)((u8 *)arg0->unk0 + arg0->unk0->unk0) + 4; // unk0->unk0 is an offset in bytes
+    func_801A7E60(arg0);
+    func_801A8008(arg0);
+}
 
 INCLUDE_ASM("asm/ovl/effect_207/nonmatchings/effect_207_6684", func_801A82CC);
 
