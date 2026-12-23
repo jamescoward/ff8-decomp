@@ -112,7 +112,7 @@ static s32 *func_801A16FC(s32 arg0);
 D_801CCF78_Struct_UnkD0 *func_801A1768(s32 arg0);
 MATRIX *func_801A21F8(struct EffectAttachment *arg0, s32 arg1, s32 arg2, MATRIX *arg3);
 s32 func_801A247C(VECTOR *arg0, MATRIX *arg1);
-void func_801A299C(void);
+static void func_801A299C(void);
 static void func_801A2A48(void);
 static void func_801A2CE8(void);
 void func_801A2F20(SVECTOR *arg0, SVECTOR *arg1, s32 arg2, s32 arg3);
@@ -781,7 +781,15 @@ void func_801A2910(RECT *arg0, s16 arg1, s16 arg2) {
 void func_801A2994(void) {
 }
 
-INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A299C);
+static void func_801A299C(void) {
+    D_801CD108_Struct *entry = func_801A13B4(D_801CCF78->unk9C);
+
+    gte_SetRotMatrix(&entry->mtx);
+    gte_SetTransMatrix(&entry->mtx);
+    gte_ldv0(&D_801CCF78->unk94);
+    gte_rt();
+    gte_mvlvtr();
+}
 
 static void func_801A2A48(void) {
     D_801CD108_Struct *entry = func_801A13B4(D_801CCF78->unk9C);
