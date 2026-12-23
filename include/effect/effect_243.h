@@ -70,6 +70,11 @@ typedef struct {
     /** 0x0C */ s32 unkC;
 } D_801CC9F8_Struct;
 
+typedef union {
+    /** 0x00 */ s32 words[2];
+    /** 0x00 */ SVECTOR sv;
+} D_801CCF6C_Struct_Unk84;
+
 typedef struct {
     /** 0x00 */ s16 unk0;
     /** 0x02 */ s16 unk2;
@@ -94,7 +99,7 @@ typedef struct {
     /** 0x5C */ u8 pad5C[0x4];
     /** 0x60 */ BattleEffectSlot *unk60[D_800EF2D0_COUNT];
     /** 0x7C */ u8 pad7C[0x8];
-    /** 0x84 */ s32 unk84[D_800EF2D0_COUNT][2];
+    /** 0x84 */ D_801CCF6C_Struct_Unk84 unk84[D_800EF2D0_COUNT];
     /** 0xBC */ u8 padBC[0x10];
     /** 0xCC */ u8 unkCC[D_800EF2D0_COUNT];
     /** 0xD3 */ u8 padD3[0x5];

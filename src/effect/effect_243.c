@@ -1869,7 +1869,19 @@ void func_801A92A8(void) {
     D_801CCF7C++;
 }
 
-INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A9328);
+void func_801A9328(void) {
+    // The match needs the array in its own local; indexing it through D_801CCF6C adds the offset of unk84 last.
+    D_801CCF6C_Struct_Unk84 *base = D_801CCF6C->unk84;
+    D_801CCF78_Struct *entry = D_801CCF78;
+    SVECTOR *pos = &base[entry->unk18.bytes[3]].sv;
+
+    entry->unk50[3].word = pos->vx << 16;
+    entry->unk50[4].word = pos->vy << 16;
+    entry->unk50[5].word = pos->vz << 16;
+    D_801AE2F0[entry->unk18.bytes[0]]();
+    func_801A3410();
+    D_801CCF7C++;
+}
 
 void func_801A93C8(void) {
     s32 *ptr = D_801CCF78->unk68.words;
@@ -2609,8 +2621,8 @@ void func_801AD464(void) {
     func_801A0FB4(0);
     D_801CCF78->unk12 = 0;
     func_801AD8C4();
-    // The match needs word for unk84 here, so its rows are indexed by hand.
-    word = D_801CCF6C->unk84[0];
+    // The match needs word for unk84 here, so its entries are indexed by hand.
+    word = D_801CCF6C->unk84[0].words;
     unkD8 = D_801CCF6C->unkD8;
     unk120 = D_801CCF6C->unk120;
     for (i = 0; i < D_800EF2D0_COUNT; i++) {
