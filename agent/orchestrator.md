@@ -30,6 +30,13 @@ lane (the interval). If it gives no lane, your lane is `core`; if it gives no in
 `pi_pilot.py --batch` below. A hint round (`--key`) may take any function, but take only your
 lane's.
 
+Two runs can share a lane when the session gives each a set of binaries, such as
+`effect_006,effect_228-250` (names and number ranges, separated by commas). Then also pass
+`--only <set>` to every `pick.py next`, `stuck`, `stats` and `person`, to every `pi_pilot.py`
+(hint rounds included) and to `tools/dedup/propagate.py`: nothing outside the set is offered to
+you or given a copy. A function with copies in both sets is offered to both runs, each its own
+copy, and `"copies"` counts only those in your set. Still split and survey every effect overlay.
+
 Your lane's branches are those starting with `agent-run-<lane>-`. The `core` lane also owns
 the branches from before lanes: `agent-run-` followed by a digit, and `agent-work`. Leave
 every other lane's branches and pull requests alone: their runs handle them.
