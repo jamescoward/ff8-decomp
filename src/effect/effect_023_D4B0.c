@@ -7,6 +7,8 @@
 #include "effect.h"
 #include "effect/lib/entity.h"
 
+static void func_801AE1B4(SVECTOR *arg0);
+
 static s32 func_801AEFE8(EffectEntity *entity);
 
 void func_801AE940(EffectEntity *entity);
@@ -175,7 +177,12 @@ static void func_801AE1B4(SVECTOR *arg0) {
     D_800FA5F0 = (s32)line;
 }
 
-INCLUDE_ASM("asm/ovl/effect_023/nonmatchings/effect_023_D4B0", func_801AE344);
+static void func_801AE344(BattleEffectSlot *arg0, s16 arg1, s16 arg2) {
+    SVECTOR pos;
+
+    func_800B3960(arg0, arg1, arg2, &pos);
+    func_801AE1B4(&pos);
+}
 
 INCLUDE_ASM("asm/ovl/effect_023/nonmatchings/effect_023_D4B0", func_801AE37C);
 
@@ -311,9 +318,16 @@ static void func_801AF20C(EffectEntity *entity) {
     }
 }
 
-INCLUDE_ASM("asm/ovl/effect_023/nonmatchings/effect_023_D4B0", func_801AF234);
+static void func_801AF234(EffectEntity *entity) {
+    func_800B2FF8(D_801AFB34, &entity->unk060[2]);
+    entity->pc++;
+}
 
-INCLUDE_ASM("asm/ovl/effect_023/nonmatchings/effect_023_D4B0", func_801AF278);
+static void func_801AF278(EffectEntity *entity) {
+    if (entity->unk060[2] != 0) {
+        entity->pc++;
+    }
+}
 
 static void func_801AF2A0(EffectEntity *entity) {
     entity->flags |= EFFECT_FLAG_STOP;

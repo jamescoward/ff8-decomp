@@ -25,4 +25,6 @@ void func_801AEDBC(void);
 
 extern func_800B2A84_List D_801D90B4;
 
+extern u8 D_801AFB34[];
+
 #endif /* EFFECT_EFFECT_023_D4B0_H */

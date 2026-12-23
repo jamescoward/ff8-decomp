@@ -8,6 +8,8 @@
 typedef struct {
     /** 0x000 */ u8 pad0[0x164];
     /** 0x164 */ s16 unk164;
+    /** 0x166 */ u8 pad166[0x16A - 0x166];
+    /** 0x16A */ u8 unk16A;
 } D_801C9EF8_Struct;
 
 extern D_801C9EF8_Struct *D_801C9EF8;
@@ -15,5 +17,14 @@ extern D_801C9EF8_Struct *D_801C9EF8;
 void func_8019FB74(void);
 
 extern func_800B2A84_List D_801CAB4C;
+
+typedef struct {
+    /** 0x00 */ u16 unk0;
+    /** 0x02 */ u8 pad2[0x10 - 0x2];
+} D_801C9EFC_Struct;
+
+extern D_801C9EFC_Struct *D_801C9EFC;
+
+extern u8 D_801A0D00[];
 
 #endif /* EFFECT_EFFECT_097_A944_H */

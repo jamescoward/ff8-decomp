@@ -13,4 +13,8 @@ void func_80190390(void);
 
 void func_801903C4(void);
 
+void func_801904C0(void);
+
+void func_80190528(void);
+
 #endif /* EFFECT_EFFECT_099_H */

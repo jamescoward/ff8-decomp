@@ -10,6 +10,8 @@
 #include "effect/lib/entity.h"
 #include "effect/effect_061_D22C.h"
 
+static void func_801AE2F0(SVECTOR *arg0);
+
 static s32 func_801AEC8C(EffectEntity *entity);
 
 void func_801AEC84(EffectEntity *entity);
@@ -96,7 +98,12 @@ static void func_801AE2F0(SVECTOR *arg0) {
     D_800FA5F0 = (s32)line;
 }
 
-INCLUDE_ASM("asm/ovl/effect_061/nonmatchings/effect_061_E1A4", func_801AE480);
+static void func_801AE480(BattleEffectSlot *arg0, s16 arg1, s16 arg2) {
+    SVECTOR pos;
+
+    func_800B3960(arg0, arg1, arg2, &pos);
+    func_801AE2F0(&pos);
+}
 
 INCLUDE_ASM("asm/ovl/effect_061/nonmatchings/effect_061_E1A4", func_801AE4B8);
 

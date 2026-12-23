@@ -340,9 +340,16 @@ static void func_801A9E64(EffectEntity *entity) {
     }
 }
 
-INCLUDE_ASM("asm/ovl/effect_009/nonmatchings/effect_009_789C", func_801A9E8C);
+static void func_801A9E8C(EffectEntity *entity) {
+    func_800B2FF8(D_801AA6C0, &entity->unk060[2]);
+    entity->pc++;
+}
 
-INCLUDE_ASM("asm/ovl/effect_009/nonmatchings/effect_009_789C", func_801A9ED0);
+static void func_801A9ED0(EffectEntity *entity) {
+    if (entity->unk060[2] != 0) {
+        entity->pc++;
+    }
+}
 
 static void func_801A9EF8(EffectEntity *entity) {
     entity->flags |= EFFECT_FLAG_STOP;

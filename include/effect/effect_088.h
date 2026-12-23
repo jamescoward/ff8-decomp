@@ -13,4 +13,12 @@ void func_801A0394(void);
 
 void func_801A03C8(void);
 
+void func_801A04C4(void);
+
+void func_801A052C(void);
+
+void func_801A0590(void);
+
+void func_801A05F0(void);
+
 #endif /* EFFECT_EFFECT_088_H */

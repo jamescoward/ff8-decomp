@@ -6,6 +6,7 @@
 #include "battle.h"
 #include "effect/effect_008_B7C8.h"
 #include "effect/effect_008.h"
+#include "character.h"
 
 INCLUDE_ASM("asm/ovl/effect_008/nonmatchings/effect_008", func_801A0000);
 
@@ -51,22 +52,132 @@ void func_801A03D4(void) {
     }
 }
 
-INCLUDE_ASM("asm/ovl/effect_008/nonmatchings/effect_008", func_801A0414);
+void func_801A0414(void) {
 
-INCLUDE_ASM("asm/ovl/effect_008/nonmatchings/effect_008", func_801A0474);
+    BattleEffectSlot *slot = D_800EF2D0;
+    D_801B376C_Struct *state = D_801B376C;
+    s32 i;
 
-INCLUDE_ASM("asm/ovl/effect_008/nonmatchings/effect_008", func_801A04D0);
+    for (i = 0; i < D_800EF2D0_COUNT; i++) {
+        if (slot->flags & BATTLE_SLOT_FLAG_UNK02) {
+            state->unk20[i] = slot->flags;
+            slot->flags |= BATTLE_SLOT_FLAG_UNK04;
+        }
+        slot++;
+    }
+}
 
-INCLUDE_ASM("asm/ovl/effect_008/nonmatchings/effect_008", func_801A0538);
+void func_801A0474(void) {
 
-INCLUDE_ASM("asm/ovl/effect_008/nonmatchings/effect_008", func_801A059C);
+    BattleEffectSlot *slot = D_800EF2D0;
+    D_801B376C_Struct *state = D_801B376C;
+    s32 i;
 
-INCLUDE_ASM("asm/ovl/effect_008/nonmatchings/effect_008", func_801A05FC);
+    for (i = 0; i < D_800EF2D0_COUNT; i++) {
+        if (slot->flags & BATTLE_SLOT_FLAG_UNK02) {
+            slot->flags &= ~BATTLE_SLOT_FLAG_UNK04;
+            slot->flags |= state->unk20[i] & BATTLE_SLOT_FLAG_UNK04;
+        }
+        slot++;
+    }
+}
 
-INCLUDE_ASM("asm/ovl/effect_008/nonmatchings/effect_008", func_801A0658);
+void func_801A04D0(void) {
 
-INCLUDE_ASM("asm/ovl/effect_008/nonmatchings/effect_008", func_801A06C8);
+    BattleEffectSlot *slots = D_800EF2D0;
+    D_801B376C_Struct *state = D_801B376C;
+    s32 i;
 
-INCLUDE_ASM("asm/ovl/effect_008/nonmatchings/effect_008", func_801A0734);
+    for (i = PARTY_SLOT_COUNT; i < D_800EF2D0_COUNT; i++) {
+        if (slots[i].flags & BATTLE_SLOT_FLAG_UNK02) {
+            state->unk20[i] = slots[i].flags;
+            slots[i].flags |= BATTLE_SLOT_FLAG_UNK04;
+        }
+    }
+}
 
-INCLUDE_ASM("asm/ovl/effect_008/nonmatchings/effect_008", func_801A07A4);
+void func_801A0538(void) {
+
+    BattleEffectSlot *slots = D_800EF2D0;
+    D_801B376C_Struct *state = D_801B376C;
+    s32 i;
+
+    for (i = PARTY_SLOT_COUNT; i < D_800EF2D0_COUNT; i++) {
+        if (slots[i].flags & BATTLE_SLOT_FLAG_UNK02) {
+            slots[i].flags &= ~BATTLE_SLOT_FLAG_UNK04;
+            slots[i].flags |= state->unk20[i] & BATTLE_SLOT_FLAG_UNK04;
+        }
+    }
+}
+
+void func_801A059C(void) {
+    D_801B376C_Struct *state = D_801B376C;
+    s32 i;
+
+    for (i = 0; i < PARTY_SLOT_COUNT; i++) {
+        if (D_800EF2D0[i].flags & BATTLE_SLOT_FLAG_UNK02) {
+            state->unk20[i] = D_800EF2D0[i].flags;
+            D_800EF2D0[i].flags |= BATTLE_SLOT_FLAG_UNK04;
+        }
+    }
+}
+
+void func_801A05FC(void) {
+    D_801B376C_Struct *state = D_801B376C;
+    s32 i;
+
+    for (i = 0; i < PARTY_SLOT_COUNT; i++) {
+        if (D_800EF2D0[i].flags & BATTLE_SLOT_FLAG_UNK02) {
+            D_800EF2D0[i].flags &= ~BATTLE_SLOT_FLAG_UNK04;
+            D_800EF2D0[i].flags |= state->unk20[i] & BATTLE_SLOT_FLAG_UNK04;
+        }
+    }
+}
+
+void func_801A0658(s16 arg0) {
+    D_801B376C_Struct *state = D_801B376C;
+    s32 i;
+
+    for (i = 0; i < D_800EF2D0_COUNT; i++) {
+        if (i != arg0 && (D_800EF2D0[i].flags & BATTLE_SLOT_FLAG_UNK02)) {
+            state->unk20[i] = D_800EF2D0[i].flags;
+            D_800EF2D0[i].flags |= BATTLE_SLOT_FLAG_UNK04;
+        }
+    }
+}
+
+void func_801A06C8(s16 arg0) {
+    D_801B376C_Struct *state = D_801B376C;
+    s32 i;
+
+    for (i = 0; i < D_800EF2D0_COUNT; i++) {
+        if (i != arg0 && (D_800EF2D0[i].flags & BATTLE_SLOT_FLAG_UNK02)) {
+            D_800EF2D0[i].flags &= ~BATTLE_SLOT_FLAG_UNK04;
+            D_800EF2D0[i].flags |= state->unk20[i] & BATTLE_SLOT_FLAG_UNK04;
+        }
+    }
+}
+
+void func_801A0734(s16 arg0) {
+    D_801B376C_Struct *state = D_801B376C;
+    s32 i;
+
+    for (i = 0; i < PARTY_SLOT_COUNT; i++) {
+        if (i != arg0 && (D_800EF2D0[i].flags & BATTLE_SLOT_FLAG_UNK02)) {
+            state->unk20[i] = D_800EF2D0[i].flags;
+            D_800EF2D0[i].flags |= BATTLE_SLOT_FLAG_UNK04;
+        }
+    }
+}
+
+void func_801A07A4(s16 arg0) {
+    D_801B376C_Struct *state = D_801B376C;
+    s32 i;
+
+    for (i = 0; i < PARTY_SLOT_COUNT; i++) {
+        if (i != arg0 && (D_800EF2D0[i].flags & BATTLE_SLOT_FLAG_UNK02)) {
+            D_800EF2D0[i].flags &= ~BATTLE_SLOT_FLAG_UNK04;
+            D_800EF2D0[i].flags |= state->unk20[i] & BATTLE_SLOT_FLAG_UNK04;
+        }
+    }
+}
