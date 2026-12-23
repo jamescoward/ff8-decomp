@@ -6,6 +6,7 @@
 #include "battle/bc_object10.h"
 #include "battle/bc_object11.h"
 #include "battle/bc_object12.h"
+#include "battle/bc_object12b.h"
 #include "battle/bc_object13.h"
 #include "battle/bc_object15.h"
 

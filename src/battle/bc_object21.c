@@ -8,6 +8,7 @@
 #include "battle/bc_object4.h"
 #include "battle/bc_object9.h"
 #include "battle/bc_object12.h"
+#include "battle/bc_object12b.h"
 #include "battle/bc_object16.h"
 #include "battle/bc_object17.h"
 #include "battle/bc_object18.h"
