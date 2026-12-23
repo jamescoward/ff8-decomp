@@ -1241,7 +1241,32 @@ INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A3768);
 void func_801A3874(void) {
 }
 
-INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A387C);
+void func_801A387C(void) {
+    D_801CCF78_Struct *temp = D_801CCF78;
+    EffectSkeleton *skeleton = D_801CCF6C->unk60[temp->unk18.bytes[3]]->unk060.mesh->skeleton;
+    s32 flags = *temp->unkA0;
+    s32 scale = skeleton->unk002;
+    s32 value;
+
+    value = temp->unk50[3].half.unk2;
+    if (flags & D_801CCF78_STRUCT_UNKA0_FLAG_1000) {
+        temp->unk94.vx = value + skeleton->unk008 * scale / 256;
+    } else {
+        temp->unk94.vx = value;
+    }
+    value = temp->unk50[4].half.unk2;
+    if (flags & D_801CCF78_STRUCT_UNKA0_FLAG_800) {
+        temp->unk94.vy = value + skeleton->unk00A * scale / 256;
+    } else {
+        temp->unk94.vy = value;
+    }
+    value = temp->unk50[5].half.unk2;
+    if (flags & D_801CCF78_STRUCT_UNKA0_FLAG_400) {
+        temp->unk94.vz = value + skeleton->unk00C * scale / 256;
+    } else {
+        temp->unk94.vz = value;
+    }
+}
 
 void func_801A3978(void) {
     D_801CCF78_Struct *temp = D_801CCF78;
