@@ -57,7 +57,9 @@ typedef struct {
     /** 0x34 */ s32 *unk34;
     /** 0x38 */ s32 *unk38;
     /** 0x3C */ s32 unk3C;
-    /** 0x40 */ u8 pad40[0xB8 - 0x40];
+    /** 0x40 */ u8 pad40[0x68 - 0x40];
+    /** 0x68 */ SVECTOR unk68[3];
+    /** 0x80 */ u8 pad80[0xB8 - 0x80];
     /** 0xB8 */ SVECTOR unkB8;
     /** 0xC0 */ u8 padC0[0xC8 - 0xC0];
 } func_801A140C_arg0;
@@ -167,7 +169,7 @@ void ReadGeomOffset(s32 *ofx, s32 *ofy);
 
 u8 *func_801A0774(func_801A3060_scratch *arg0, u32 *arg1, s32 arg2, u8 *arg3);
 u8 *func_801A1144(func_801A3060_scratch *arg0, u32 *arg1, s32 arg2, u8 *arg3);
-void func_801A122C(func_801A140C_arg0 *arg0, s32 *arg1);
+static void func_801A122C(func_801A140C_arg0 *arg0, s32 *arg1);
 static void func_801A140C(func_801A140C_arg0 *arg0);
 void func_801A2468(func_801A140C_arg0 *arg0);
 static void func_801A2520(void);
@@ -217,7 +219,44 @@ INCLUDE_ASM("asm/ovl/effect_146/nonmatchings/effect_146", func_801A0CC0);
 
 INCLUDE_ASM("asm/ovl/effect_146/nonmatchings/effect_146", func_801A1144);
 
-INCLUDE_ASM("asm/ovl/effect_146/nonmatchings/effect_146", func_801A122C);
+static void func_801A122C(func_801A140C_arg0 *arg0, s32 *arg1) {
+    s32 *data;
+    s32 count;
+    D_801DDEEC_unk4 *entry;
+    D_801DDEEC_Struct *node;
+    s32 i;
+    s32 x;
+    s32 z;
+
+    data = arg0->unk38;
+    count = data[0];
+    arg0->unk38 = data + 1;
+    // after the count, the list at unk38 holds D_801DDEEC_unk4 records
+    entry = (D_801DDEEC_unk4 *)arg0->unk38;
+    for (i = 0; i < count; i++, entry++) {
+        // each index counts words, and an SVECTOR starts there
+        arg0->unk68[0] = *(SVECTOR *)&arg1[entry->unk4];
+        arg0->unk68[1] = *(SVECTOR *)&arg1[entry->unk6];
+        arg0->unk68[2] = *(SVECTOR *)&arg1[entry->unk8];
+        x = arg0->unk68[0].vx + arg0->unk68[1].vx + arg0->unk68[2].vx;
+        z = arg0->unk68[0].vz + arg0->unk68[1].vz + arg0->unk68[2].vz;
+        x /= 3;
+        z /= 3;
+        x += 2264;
+        z += 2062;
+        x /= 512;
+        z /= 512;
+        if (D_801DDDBC[z][x] != D_801DDEEC_UNK0_1) {
+            D_801DDEEC[D_801DDEDC].unk0 = D_801DDDBC[z][x];
+        }
+        node = &D_801DDEEC[D_801DDEDC];
+        D_801DDDBC[z][x] = node;
+        node->unk4 = entry;
+        D_801DDEDC++;
+        node->unk8 = 0;
+    }
+    arg0->unk38 = (s32 *)entry;
+}
 
 static void func_801A140C(func_801A140C_arg0 *arg0) {
     s32 *data;
