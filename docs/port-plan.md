@@ -439,6 +439,8 @@ the ones the story needs in the summary.
    that too. Without it the Fake President (battle 104) never became Gerogero and the battle couldn't end.
    A stopped effect also puts back the fighters it has moved: Elvoret's entrance (17) lifts him above the screen
    first, and he was out of sight for his whole battle (29).
+   It gives back the room it took in the scratchpad too, and the stage's tint. Summons take 0x180 bytes there, and
+   after two or three stopped ones the battle wrote over its own flags and stood still (309).
    In a limit break it also ends the character's pose, which goes round until the effect takes over: the next
    action waited for it for good. Every kind of limit break now goes on, but for the pictures of its effect.
    A battle on every stage but one, 162 in all, has been won on the host with random buttons and weakened
