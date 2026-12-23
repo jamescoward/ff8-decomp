@@ -1572,15 +1572,15 @@ s32 opHandler_SPLIT(Actor *actor) {
         return 1;
     }
 
-    if (D_800DE4F0->msgState == 2 && D_800DE4F0->field_0x24E != D_800DE4F0->field_0x24F) {
+    if (PSX_NULLABLE(D_800DE4F0)->msgState == 2 && D_800DE4F0->field_0x24E != D_800DE4F0->field_0x24F) {
         func_800B912C(D_800DE4F0, D_800DE4F0->field_0x24F);
         D_800DE4F0->context.flags |= 0x8000;
     }
-    if (D_800DE4F4->msgState == 2 && D_800DE4F4->field_0x24E != D_800DE4F4->field_0x24F) {
+    if (PSX_NULLABLE(D_800DE4F4)->msgState == 2 && D_800DE4F4->field_0x24E != D_800DE4F4->field_0x24F) {
         func_800B912C(D_800DE4F4, D_800DE4F4->field_0x24F);
         D_800DE4F4->context.flags |= 0x8000;
     }
-    if (D_800DE4F8->msgState == 2 && D_800DE4F8->field_0x24E != D_800DE4F8->field_0x24F) {
+    if (PSX_NULLABLE(D_800DE4F8)->msgState == 2 && D_800DE4F8->field_0x24E != D_800DE4F8->field_0x24F) {
         func_800B912C(D_800DE4F8, D_800DE4F8->field_0x24F);
         D_800DE4F8->context.flags |= 0x8000;
     }
