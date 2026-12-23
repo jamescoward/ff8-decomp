@@ -1,4 +1,14 @@
 {
+ "asm/ovl/effect_054/nonmatchings/effect_054/func_801A0000": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "The overlay's entry point, which battle code calls at the load address. It sets up four task pools, spawns the root entity running func_801A99C4 and fills it from the animation set, passes two data blocks to func_800C3BE0 and func_800BB084 unless the set's loaded flag is on, stores bank pointers 0x8000 bytes apart starting at D_801A9DE0, and returns the root entity's pool."
+  ],
+  "status": "matched",
+  "updated": "2026-12-23"
+ },
  "asm/ovl/effect_054/nonmatchings/effect_054_91BC/func_801A9278": {
   "attempts": 1,
   "best_diff": 0,
