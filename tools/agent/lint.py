@@ -179,7 +179,7 @@ ALLOWED_ASM = {
 INCLUDE_ASM_LINE_RE = re.compile(r'^INCLUDE_(ASM|RODATA)\("asm[\w./]*", \w+\);[ \t]*$', re.M)
 INCLUDE_ASM_RE = re.compile(r'INCLUDE_ASM\(\s*"([^"]+)"\s*,\s*(\w+)\s*\)')
 ASM_LABEL_RE = re.compile(r"\bglabel\s+(\w+)")
-ASM_USE_RE = re.compile(r"\b(?:jal|\.word)\s+(\w+)")
+ASM_USE_RE = re.compile(r"(?:\bjal|\.word)\s+(\w+)")
 
 # (pattern, message, which text it reads: "raw", "code" (comments blanked) or "bare"
 # (comments and string contents blanked))
