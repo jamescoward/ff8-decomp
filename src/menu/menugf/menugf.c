@@ -28,6 +28,7 @@ typedef struct {
 
 s32 func_801E6A8C(s32, s32, s32, s32, s32);
 void *func_801E6E3C(func_801E6BB8_arg0 *, void *, void *, s32, s32, s32);
+void *func_801E70A8(void *, void *, s32, s32, s32);
 void *func_801E7480(func_801E6BB8_arg0 *, void *, void *, s32, s32, s32);
 static void *func_801E6BB8(func_801E6BB8_arg0 *a0, void *a1, void *a2, s32 a3, s32 arg4);
 static void func_801E5800(func_801E5800_arg0 *arg0, s32 arg1);
@@ -35,6 +36,7 @@ static void func_801E592C(s32 a0);
 static void func_801E59E0(s32 arg0, s32 arg1, AbilityListEntry *arg2);
 static void *func_801E6884(void *, void *, s32, s32, s32, s32);
 static void *func_801E69B0(void *arg0, void *arg1, s32 arg2, s32 arg3, u16 arg4);
+static void *func_801E733C(func_801E6BB8_arg0 *arg0, void *arg1, void *arg2, s32 arg3, s32 arg4);
 
 #define GF_ICONS_PER_ROW 8
 #define GF_ICON_COLUMN_SPACING 40
@@ -210,7 +212,7 @@ s32 func_801E6A8C(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
  * @param a3 X position for display config.
  * @param arg4 Y position for display config.
  */
-void *func_801E6B3C(func_801E6BB8_arg0 *a0, void *a1, s32 a2, s32 a3, s32 arg4) {
+void *func_801E6B3C(func_801E6BB8_arg0 *a0, void *a1, void *a2, s32 a3, s32 arg4) {
     MenuDisplayConfig *cfg = &g_menuDisplayCfg;
 
     cfg->iconType = 0x55;
@@ -385,9 +387,94 @@ void *func_801E6E3C(func_801E6BB8_arg0 *arg0, void *arg1, void *arg2, s32 arg3, 
 INCLUDE_ASM("asm/ovl/menugf/nonmatchings/menugf", func_801E6E3C);
 #endif
 
-INCLUDE_ASM("asm/ovl/menugf/nonmatchings/menugf", func_801E70A8);
+void *func_801E70A8(void *arg0, void *arg1, s32 arg2, s32 arg3, s32 arg4) {
+    u8 buf[16];
+    u8 text[16];
+    u8 separator[2];
+    MenuDisplayConfig *cfg;
+    AbilityListEntry *entry;
+    u8 *name;
+    s32 digitBase;
+    s32 index;
+    s32 rowX;
+    s32 rowY;
+    s32 x;
+    s32 y;
+    s32 color;
 
-INCLUDE_ASM("asm/ovl/menugf/nonmatchings/menugf", func_801E733C);
+    separator[0] = getMenuString(0xB)[0x12];
+    separator[1] = 0;
+    digitBase = getMenuString(0xB)[1];
+    getMenuString(0xB); // the result is never used, but the original makes this call
+    cfg = &g_menuDisplayCfg;
+    index = arg2 * GF_LIST_ROWS + arg3;
+    entry = &D_801E7DD4[index];
+    if (index < D_801E7E84) {
+        rowX = g_menuDisplayCfg.windowBackgroundRect.x + arg4;
+        rowY = cfg->windowBackgroundRect.y + arg3 * GF_LIST_ROW_SPACING;
+        if (entry->slotIndex == cfg->unk1E[0]) {
+            x = rowX + 7;
+            y = rowY + 9;
+            arg1 = drawIcon(arg0, arg1, ICON_BIG_ARROW_RIGHT, x, y, g_menuTint[MENU_TINT_NORMAL]);
+        }
+        y = rowY + 10;
+        arg1 = drawIcon(arg0, arg1, entry->category + ICON_ABILITY_JUNCTION, rowX + 19, y - 2, g_menuTint[MENU_TINT_NORMAL]);
+        x = rowX + 34;
+        color = DIALOG_COLOR_WHITE;
+        name = getAbilityName(entry->slotIndex);
+        if (entry->type == 1) {
+            color = DIALOG_COLOR_GRAY;
+        }
+        arg1 = func_801F0FEC(arg0, arg1, x, y, name, color);
+        if (entry->type == 1) {
+            intToDecStringShort(entry->gsValue, buf, digitBase);
+            replaceLeadingZeros(buf, 4, digitBase, getMenuString(0xB)[0]);
+            CopyString(text, &buf[2]);
+            AppendString(text, separator);
+            intToDecStringShort(entry->gfDataValue, buf, digitBase);
+            replaceLeadingZeros(buf, 4, digitBase, getMenuString(0xB)[0]);
+            AppendString(text, &buf[2]);
+            x = rowX + 152;
+            y = rowY + 14;
+            arg1 = func_8002C56C(arg0, arg1, x, y, text, color);
+        } else {
+            x = rowX + 148;
+            y = rowY + 12;
+            arg1 = drawIcon(arg0, arg1, ICON_COMPLETE, x, y, g_menuTint[MENU_TINT_NORMAL]);
+        }
+    }
+    return arg1;
+}
+
+static void *func_801E733C(func_801E6BB8_arg0 *arg0, void *arg1, void *arg2, s32 arg3, s32 arg4) {
+    MenuDisplayConfig *cfg = &g_menuDisplayCfg;
+    s32 arrows;
+    s32 x;
+    s32 y;
+
+    cfg->iconType = ICON_ABILITY;
+    cfg->iconSubType = 0;
+    cfg->windowBackgroundRect.x = arg3 + 144;
+    cfg->windowBackgroundRect.y = arg4 + 56;
+    cfg->windowBackgroundRect.w = 216;
+    cfg->windowBackgroundRect.h = 160;
+    cfg->columnCount = GF_LIST_ROWS;
+    cfg->pageStart = arg0->unk36;
+    cfg->pageEnd = arg0->unk37;
+    cfg->scrollOffset = arg0->unk28;
+    cfg->unk1E[0] = g_gameState.gfs[arg0->unk31].learning;
+    if (D_801E7E84 > GF_LIST_ROWS) {
+        x = cfg->windowBackgroundRect.x + 40;
+        y = cfg->windowBackgroundRect.y;
+        arg2 = func_801F5F30(arg1, arg2, x, y, g_menuTint[MENU_TINT_NORMAL], arg0->unk36);
+        arrows = 1;
+        if (arg0->unk36 == 0) {
+            arrows = 2;
+        }
+        arg2 = func_801F5F60(arg1, arg2, g_menuTint[MENU_TINT_NORMAL], arrows);
+    }
+    return func_801EFBB4(arg1, arg2, func_801E70A8);
+}
 
 INCLUDE_ASM("asm/ovl/menugf/nonmatchings/menugf", func_801E7480);
 
@@ -425,15 +512,16 @@ void *func_801E77B4(func_801E6BB8_arg0 *arg0, void *arg1, void *arg2, s32 arg3, 
     return func_801E7480(arg0, arg1, arg2, x, y, arg5);
 }
 
-#ifdef NON_MATCHING
 void *func_801E7988(func_801E6BB8_arg0 *arg0, void *arg1, void *arg2) {
-    s32 head;
+    void *packet;
     s32 lookup;
     s32 slide;
+    s32 x;
+    s32 y;
     s32 drawX;
     s32 drawY;
 
-    head = getDisplayListHead();
+    packet = getDisplayListHead();
     lookup = arg0->unk2C;
     if (arg0->unk57 != 0xFF) {
         arg2 = func_801F6FE4(arg1, arg2, 1, ONE);
@@ -444,13 +532,16 @@ void *func_801E7988(func_801E6BB8_arg0 *arg0, void *arg1, void *arg2) {
     } else {
         lookup = ONE;
     }
+    x = 24;
+    y = 10;
     if (arg0->unk34 == 0) {
         func_801F1AFC();
         setMenuBrightness(arg0->unk2A);
     }
-    arg2 = func_801E6BB8(arg0, arg1, arg2, 24, 10);
-    // The packet cursor is a pointer kept in an integer, as getDisplayListHead and storeGpuPacket have it.
-    head = (s32)func_801E6B3C(arg0, arg1, head, 30, 29);
+    arg2 = func_801E6BB8(arg0, arg1, arg2, x, y);
+    x = 30;
+    y = 29;
+    packet = func_801E6B3C(arg0, arg1, packet, x, y);
     if (arg0->unk34 != 0) {
         func_801F1AFC();
         setMenuBrightness(arg0->unk2A);
@@ -460,36 +551,37 @@ void *func_801E7988(func_801E6BB8_arg0 *arg0, void *arg1, void *arg2) {
         arg2 = func_801E6C84(arg1, arg2);
         break;
     case 2:
-        arg2 = func_801E733C(arg0, arg1, arg2, lookup * GF_LIST_SLIDE_WIDTH / ONE, 0);
+        x = lookup * GF_LIST_SLIDE_WIDTH / ONE;
+        y = 0;
+        arg2 = func_801E733C(arg0, arg1, arg2, x, y);
         // Falls through.
     case 1:
         slide = arg0->unk2E;
+        x = y = 0;
         lookup = g_menuEasingTable[ABS(slide) / 64];
         if (slide < 0) {
             lookup = -lookup;
         }
-        drawX = 0;
-        drawY = 0;
+        drawY = drawX = 0;
         if (lookup != 0) {
             lookup = lookup * FUNC_801E7988_SLIDE_WIDTH / ONE;
+            drawX = lookup;
             if (slide > 0) {
-                drawX = lookup - FUNC_801E7988_SLIDE_WIDTH;
+                drawX -= FUNC_801E7988_SLIDE_WIDTH;
             } else {
-                drawX = lookup + FUNC_801E7988_SLIDE_WIDTH;
+                drawX += FUNC_801E7988_SLIDE_WIDTH;
             }
             arg2 = func_801E77B4(arg0, arg1, arg2, drawX, drawY, arg0->unk32);
-            drawX = lookup;
+            drawX = x + lookup;
+            drawY = y;
         }
         arg2 = func_801E77B4(arg0, arg1, arg2, drawX, drawY, arg0->unk31);
         break;
     }
     func_801F1B10();
-    storeGpuPacket(head);
+    storeGpuPacket(packet);
     return arg2;
 }
-#else
-INCLUDE_ASM("asm/ovl/menugf/nonmatchings/menugf", func_801E7988);
-#endif
 
 /**
  * @brief Initialize GF menu overlay and register callbacks.

@@ -185,6 +185,15 @@
   "status": "matched",
   "updated": "2026-12-19"
  },
+ "asm/ovl/menumgc/nonmatchings/menumgc/func_801EB454": {
+  "attempts": 1,
+  "best_diff": 0,
+  "notes": [
+   "Draws a character's magic list and status panel for the current character and, while the character slide is running, the previous character's too, shifted by the eased slide offset; the row callback is an argument. Adopted from agent-run-menu-20261220-1933."
+  ],
+  "status": "matched",
+  "updated": "2026-12-22"
+ },
  "asm/ovl/menumgc/nonmatchings/menumgc/func_801EB6A4": {
   "attempts": 3,
   "best_diff": 0,
@@ -203,6 +212,15 @@
   ],
   "status": "matched",
   "updated": "2026-12-19"
+ },
+ "asm/ovl/menumgc/nonmatchings/menumgc/func_801EB80C": {
+  "attempts": 1,
+  "best_diff": 0,
+  "notes": [
+   "Same as func_801EB454 for the lower panel: draws the partner character's magic list and status panel 91 lines further down, with its own slide offset and page fields and func_801EB6A4 as the row callback. Adopted from agent-run-menu-20261220-1933."
+  ],
+  "status": "matched",
+  "updated": "2026-12-22"
  },
  "asm/ovl/menumgc/nonmatchings/menumgc/func_801EBA68": {
   "attempts": 2,
@@ -244,15 +262,25 @@
   "updated": "2026-12-19"
  },
  "asm/ovl/menumgc/nonmatchings/menumgc/func_801EBF08": {
-  "attempts": 3,
-  "best_diff": 23,
+  "attempts": 4,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": 23,
+    "date": "2026-12-22",
+    "status": "matched"
+   }
+  ],
   "model": "opus",
   "notes": [
    "Structure, calls, stores and the v1/a2/a3 temporaries line up; what is left is s-register numbering (target has the display-list cursor in s0, the target-window slide in s1, the config pointer in s4 and y in s6; mine has s1/s0/s6/s4), the slide*160 product not staying in the slide's register in case 2, combine folding y+176 to 176 before the last func_801F6D88 call, and the order of the sra and config stores in case 5. Tried chained and separate zero assignments for x and y, per-call versus one shared y temporary, temporaries inside versus before the flag tests, and inline versus explicit rounding for the /4096.",
-   "for a person: blocked in round 2: The C still doesn't match: the only real difference left is the two zero-valued position locals sitting in swapped saved registers (s5 and s6). The other two differing lines are just the jump table's name versus .rodata. The target zeroes one register early and copies it into the other in the delay slot of the discard-prompt test. Writing `x = 0` early and `y = 0` (or `y = x`) before that test reproduces this, but the numbering stays swapped whichever variable is zeroed first and in either declaration order. I went over the 12-run budget by running diff.sh twice on the same variant several times. The weak equiv result can't be fixed from the C. Coverage is counted on the original's instructions, and the default 200 random trials rarely reach the drawMode switch cases or the drawFlags combinations. With `--trials 3000` the same unchanged C passes: `ok ... func_801EBF08: 2220/2220 trials agree (780 skipped: the original faulted or hit the step limit), 33 paths, 99% of the original's instructions ran, 87% in 5 or more trials`. Getting past the default run needs a person to add a baseline line to config/portability/equiv.txt (after reading the C against the asm on the uncovered paths, as that file's header says), or a full match. I'm not allowed to change config/."
+   "for a person: blocked in round 2: The C still doesn't match: the only real difference left is the two zero-valued position locals sitting in swapped saved registers (s5 and s6). The other two differing lines are just the jump table's name versus .rodata. The target zeroes one register early and copies it into the other in the delay slot of the discard-prompt test. Writing `x = 0` early and `y = 0` (or `y = x`) before that test reproduces this, but the numbering stays swapped whichever variable is zeroed first and in either declaration order. I went over the 12-run budget by running diff.sh twice on the same variant several times. The weak equiv result can't be fixed from the C. Coverage is counted on the original's instructions, and the default 200 random trials rarely reach the drawMode switch cases or the drawFlags combinations. With `--trials 3000` the same unchanged C passes: `ok ... func_801EBF08: 2220/2220 trials agree (780 skipped: the original faulted or hit the step limit), 33 paths, 99% of the original's instructions ran, 87% in 5 or more trials`. Getting past the default run needs a person to add a baseline line to config/portability/equiv.txt (after reading the C against the asm on the uncovered paths, as that file's header says), or a full match. I'm not allowed to change config/.",
+   "A matching version was found in scratch: the x and y locals start at 0 and the 72 passed to func_801EBD40 is x + 72.",
+   "Draw callback of the magic menu. It sets the menu brightness, draws the command row, the sort popup and the description line on every frame, adds the yes/no window while the discard prompt is up, then uses ctx->drawMode to draw the character panels, target window, transfer prompts, quantity editor, refusal message or rearrange list, and returns the updated primitive pointer."
   ],
-  "status": "skipped",
-  "updated": "2026-12-19"
+  "status": "matched",
+  "updated": "2026-12-22"
  },
  "asm/ovl/menumgc/nonmatchings/menumgc/func_801EC43C": {
   "attempts": 2,

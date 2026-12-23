@@ -22,6 +22,7 @@
 #define MENUGF_H
 
 #include "common.h"
+#include "ability_list.h"
 
 typedef struct {
     u8 pad00[0x20];
@@ -36,7 +37,10 @@ typedef struct {
     /** 0x32 */ u8 unk32;
     u8 pad33;
     /** 0x34 */ u8 unk34;
-    u8 pad35[0x22];
+    u8 pad35;
+    /** 0x36 */ u8 unk36;
+    /** 0x37 */ u8 unk37;
+    u8 pad38[0x1F];
     /** 0x57 */ u8 unk57;
 } func_801E6BB8_arg0;
 
@@ -46,6 +50,10 @@ typedef struct {
 
 /** @brief GF stat lookup table (8 halfwords), read by @ref func_801E58C8. */
 extern s16 D_801E7DD0[];
+
+extern AbilityListEntry D_801E7DD4[];
+
+extern s32 D_801E7E84;
 
 /** @brief Selected-GF index used by the panel renderers. */
 extern u8 D_801E7E88;
@@ -61,7 +69,7 @@ void func_801E58C8(u8 *a0, s32 a1);
 void func_801E5988(s32 a0, u8 *a1);
 
 /** @brief Render a GF detail row (menugf's own; see the file note). */
-void *func_801E6B3C(func_801E6BB8_arg0 *a0, void *a1, s32 a2, s32 a3, s32 arg4);
+void *func_801E6B3C(func_801E6BB8_arg0 *a0, void *a1, void *a2, s32 a3, s32 arg4);
 
 /** @brief Render the GF panel body for the selected GF. */
 void * func_801E6C84(void *a0, void *a1);
@@ -82,7 +90,6 @@ void func_801E7CF4(u8 *a0);
 /* Bodies still in assembly; used both as callbacks (cast to s32) and called
  * directly, so their argument lists are declared K&R-style until known. */
 extern void func_801E5A60();
-void *func_801E733C(func_801E6BB8_arg0 *, void *, void *, s32, s32);
 void *func_801E77B4(func_801E6BB8_arg0 *, void *, void *, s32, s32, s32);
 void *func_801E7988(func_801E6BB8_arg0 *arg0, void *arg1, void *arg2);
 
