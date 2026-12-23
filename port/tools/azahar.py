@@ -243,6 +243,8 @@ def play(args, user, folder):
                     happened, done = "stopped: " + said[7:], True
             if ended and not done:
                 happened, done = "the emulator ended with status %d" % azahar.returncode, True
+                with open(os.path.join(args.out, "azahar.out"), errors="replace") as out:
+                    print("".join(out.readlines()[-5:]), end="")
             if not done:
                 time.sleep(0.05)
         if happened:

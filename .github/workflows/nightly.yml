@@ -4,6 +4,9 @@ name: Nightly
 # original (tools/nightly.py, config/nightly.yaml, docs/port-plan.md "The nightly integration
 # check"). Report only for now: the job passes, and the summary says what differs.
 #
+# The second job runs the 3DS program in the Azahar emulator (port/README.md, "Running it in the
+# emulator"), which build.yml only builds. That one fails when the program does.
+#
 # Same rules as build.yml: the disc comes from R2 with this repository's secrets, which a fork
 # never gets, and the disc, anything extracted from it and anything built from it is never
 # cached or uploaded. The one upload is nightly.json, which holds counts, frames, addresses and
@@ -121,6 +124,69 @@ jobs:
           path: build/nightly/nightly.json
           if-no-files-found: warn
           retention-days: 90
+
+      - name: Game data is still untracked
+        if: always()
+        run: bash tools/check_no_game_data.sh
+
+  port-3ds:
+    name: The 3DS program in Azahar (disc)
+    if: github.repository == 'jamescoward/ff8-decomp'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Install system dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y binutils-mipsel-linux-gnu cpp cmake g++ p7zip-full
+
+      - name: Check out PSY-Z
+        run: git submodule update --init --checkout port/psyz
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Create venv and install Python dependencies
+        run: |
+          python3 -m venv .venv
+          .venv/bin/pip install -r requirements.txt numpy
+
+      - name: Fetch the disc
+        env:
+          R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+          R2_BUCKET: ${{ secrets.R2_BUCKET }}
+          FF8_DISC_PREFIX: ${{ secrets.FF8_DISC_PREFIX }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+        run: bash tools/fetch_disc.sh
+
+      - name: Extract
+        run: |
+          make mkpsxiso
+          make extract
+          make split
+
+      - name: Install devkitPro and Azahar
+        run: bash port/tools/setup_3ds.sh
+
+      - name: Build the 3DS program
+        run: make -f port/Makefile -j$(nproc) port-3ds PYTHON=.venv/bin/python3
+
+      # What the programs write comes from the game: it stays in build/ and is never uploaded.
+      - name: The field runs its 300 vblanks
+        run: |
+          .venv/bin/python3 port/tools/azahar.py --disc "$(ls rom/*.cue | head -n 1)" \
+            --scenario port/scenarios/field.txt --frame 299 --frames 300 --seconds 900
+
+      - name: Two movies play in step with their sound
+        run: .venv/bin/python3 port/tools/movie_check.py --disc "$(ls rom/*.cue | head -n 1)" --3ds --jobs 1 0 26
 
       - name: Game data is still untracked
         if: always()
