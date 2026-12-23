@@ -416,12 +416,15 @@ seconds or more each:
 | 3 The world map | Walk until a battle starts: the change to it is the hardest thing for the picture. | 30 |
 | 4 A battle | Attack with B until it is won. It then goes to the world map, out at sea, where nothing more happens. | 15 |
 | 5 The opening movie | Does the sound stay with the picture, and does either stutter? | 15 |
-| The game | Press B once for the title menu, then Up for NEW GAME and B, and play as far as it goes. | |
+| The game | Let the logos and the staff credits play for a minute: do the fades look jerky? Then press B once for the title menu, then Up for NEW GAME and B, and play as far as it goes. | |
 
 The foot of the bottom screen has the pictures shown in the last second, and how long the console was busy for each.
 Much of the game has no C yet: when it needs some, it stops, and the bottom screen names the function. That is
 expected; press START and go on with the next test.
 Some spells, summons and limit breaks show no picture of their own yet. They still do their damage.
+
+In two or three of the tests, press HOME and go back into the game, a few times. End some of them soon after HOME and
+some after a while. If the console shows an error, say whether it came on HOME itself or on closing.
 
 If the picture is garbage or stands still, start the same test again after pressing X in the menu ("careful
 drawing"), and say whether that helped.
