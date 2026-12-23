@@ -75,10 +75,11 @@ copy that failed is not built again while its C is the same (--retry builds
 it anyway).
 --new-since REF limits the run to copies of functions matched since REF, so
 a run of the agent loop only tries what it matched itself. --dry-run lists
-the copies without writing anything.
+the copies without writing anything. --only effect_006,effect_228-250 copies
+only into those overlays, whatever overlay the C comes from.
 
 Usage:
-    python3 tools/dedup/propagate.py [--asm-root DIR] [--new-since REF] [--retry] [--dry-run] [-j N] [effect_NNN ...]
+    python3 tools/dedup/propagate.py [--asm-root DIR] [--new-since REF] [--retry] [--dry-run] [-j N] [--only SET] [effect_NNN ...]
 """
 import argparse
 import concurrent.futures
@@ -93,6 +94,8 @@ from collections import defaultdict
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import fingerprint as F  # noqa: E402
+sys.path.insert(0, os.path.join(ROOT, "tools", "agent"))
+import pick  # noqa: E402
 
 GROUPS = os.path.join(ROOT, "build", "dedup", "groups.json")
 RESULTS = os.path.join(ROOT, "build", "dedup", "propagate.json")
@@ -1369,7 +1372,13 @@ def main():
                     help="also try the copies that failed before with the same C")
     ap.add_argument("-j", "--jobs", type=int, default=1,
                     help="overlays to build at once")
+    ap.add_argument("--only", type=pick.only_set, metavar="SET",
+                    help="only copy into these overlays, e.g. effect_006,effect_228-250")
     args = ap.parse_args()
+    if args.only is not None:
+        args.effects = sorted(args.only.intersection(args.effects or args.only))
+        if not args.effects:
+            ap.error("--only holds none of the overlays named")
     global ASM_ROOT
     ASM_ROOT = os.path.abspath(args.asm_root)
     with open(GROUPS) as f:
