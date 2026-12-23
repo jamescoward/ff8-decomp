@@ -40,6 +40,8 @@ typedef struct {
 // EffectPartPose.unk004
 #define EFFECT_PART_POSE_UNK4_FLAG_UNK100 0x100
 #define EFFECT_PART_POSE_UNK4_FLAG_UNK200 0x200
+#define EFFECT_PART_POSE_UNK4_FLAG_UNK8000 0x8000
+#define EFFECT_PART_POSE_UNK4_FLAG_UNK40000 0x40000
 
 /** @brief What one pose walk draws: the matrix, its colours and its texture. */
 typedef struct {
