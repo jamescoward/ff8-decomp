@@ -14,6 +14,7 @@
 #include "render.h"
 #include "gamestate.h"
 #include "kernel.h"
+#include "ui/display.h"
 #include "ui/icon.h"
 #include "ui/font.h"
 #include "game.h"
@@ -54,8 +55,7 @@ static void *func_801E750C(void *arg0, void *arg1, s32 arg2, s32 arg3, s32 arg4,
 void func_801E5928(s32 arg0);
 static void func_801E5D28(func_801E6254_arg0 *arg0, s32 arg1, s32 arg2, s32 arg3);
 s32 func_801E62A8(func_801E6254_arg0 *arg0);
-// Only this file calls this. Declared static, it would warn as used but never defined.
-void *func_801E8CE4(u8 *arg0, void *arg1, void *arg2);
+static void *func_801E8CE4(func_801E6254_arg0 *arg0, void *arg1, void *arg2);
 // Lives in the overlay loaded at 0x801E2800 under this one, which isn't in this overlay's symbol
 // chain, so no header this file includes declares it.
 void func_801E2ABC(MenuParentCtx *arg0);
@@ -68,7 +68,7 @@ void *func_801E81B8(func_801E6254_arg0 *arg0, void *arg1, LINE_F2 *arg2, s32 arg
 void *func_801E8598(s32 arg0, void *arg1, void *arg2, s32 arg3, s32 arg4, s32 arg5);
 static void *func_801E69E4(func_801E6254_arg0 *arg0, void *arg1, void *arg2, s32 arg3, s32 arg4, s32 arg5);
 static void *func_801E6B84(func_801E6254_arg0 *arg0, void *arg1, void *arg2, s32 arg3, s32 arg4, s32 arg5);
-static void *func_801E8A08(void *arg0, void *arg1, s32 arg2, s32 arg3, u8 *arg4);
+static void *func_801E8A08(void *arg0, void *arg1, s32 arg2, s32 arg3, BattleCharData *arg4);
 
 typedef struct {
     /** 0x00 */ u16 unk0;
@@ -572,7 +572,7 @@ static void *func_801E68A4(void *arg0, void *arg1, s32 arg2, s32 arg3, u8 *arg4)
  * @param a2 X position
  * @param a3 Y position
  */
-void * func_801E6994(s32 a0, s32 a1, s16 a2, s16 a3) {
+void * func_801E6994(void *a0, void *a1, s16 a2, s16 a3) {
 
     s32 cfg = (s32)&g_menuDisplayCfg;
 
@@ -805,7 +805,7 @@ s32 func_801E7278(BattleCharData *cd) {
  * @param mode        Render mode passed to DrawMenuWindow.
  * @return Updated OT pointer.
  */
-s32 func_801E72D8(s32 displayList, s32 ot, s32 x, s32 y, s32 mode) {
+void *func_801E72D8(void *displayList, void *ot, s32 x, s32 y, s32 mode) {
     u8 strBuf[16];
     StatusEntry *entry = D_801E95CC;
     s32 i = 0;
@@ -1382,13 +1382,13 @@ void func_801E8950(s32 a0, void *a1, void *a2, s32 a3, s32 arg5, s32 arg6) {
  * @param stackArg1 Passed as a3 to table function, then as stack arg to DrawMenuWindow
  * @param stackArg2 Passed as stack arg to table function, then as a2 to DrawMenuWindow
  */
-void * func_801E8990(s32 a0, s32 a1, s32 a2, s32 a3, s32 arg5, s32 arg6, s32 arg7) {
-    s32 (*fn)(s32, s32, s32, s32, s32, s32) = (void *)D_801E961C[a1];
-    s32 result = fn(a0, a2, a3, arg5, arg6, arg7);
+void * func_801E8990(func_801E6254_arg0 *a0, s32 a1, void *a2, void *a3, s32 arg5, s32 arg6, s32 arg7) {
+    void *(*fn)(func_801E6254_arg0 *, void *, void *, s32, s32, s32) = (void *)D_801E961C[a1];
+    void *result = fn(a0, a2, a3, arg5, arg6, arg7);
     return DrawMenuWindow(a2, result, arg7, g_menuTint[MENU_TINT_NORMAL]);
 }
 
-static void *func_801E8A08(void *arg0, void *arg1, s32 arg2, s32 arg3, u8 *arg4) {
+static void *func_801E8A08(void *arg0, void *arg1, s32 arg2, s32 arg3, BattleCharData *arg4) {
     D_801E954CEntry *entry = D_801E954C;
     s32 textColor = DIALOG_COLOR_WHITE;
     s32 x;
@@ -1405,7 +1405,8 @@ static void *func_801E8A08(void *arg0, void *arg1, s32 arg2, s32 arg3, u8 *arg4)
         y = arg3 + entry->unk8;
         arg1 = drawIconClut(arg0, arg1, entry->unk0, x, y, g_menuTint[MENU_TINT_NORMAL], textColor == DIALOG_COLOR_UNK0 ? 0x1C0 : 0x80);
         x += 56;
-        value = arg4[entry->unk4];
+        // The table stores byte offsets into the struct, so no single field can be named here.
+        value = ((u8 *)arg4)[entry->unk4];
         pos = (y << 16) | (x & 0xFFFF);
         if (entry->unk2 & D_801E954C_ENTRY_UNK2_FLAG_10) {
             value = func_801F7BAC(value);
@@ -1454,7 +1455,102 @@ void *func_801E8BAC(void *arg0, void *arg1, s32 arg2, s32 arg3, CharMenuInfo *ar
     return DrawMenuWindow(arg0, arg1, ONE, color);
 }
 
-INCLUDE_ASM("asm/ovl/menusts/nonmatchings/menusts", func_801E8CE4);
+static void *func_801E8CE4(func_801E6254_arg0 *arg0, void *arg1, void *arg2) {
+    void *packet;
+    BattleCharData *stats;
+    CharacterData *character;
+    CharMenuInfo *info;
+    s32 slide;
+    s32 easing;
+    s32 baseX;
+    s32 baseY;
+    s32 x;
+    s32 y;
+    s32 shift;
+    s32 lookup;
+    s32 offset;
+
+    packet = getDisplayListHead();
+    func_801F1AFC();
+    setMenuBrightness(arg0->unk2A);
+    // The do {} while (0) blocks below are needed for the match: without them the registers are assigned differently.
+    baseX = 0;
+    baseY = 0;
+    character = &g_gameState.chars[arg0->unk36];
+    if (arg0->unk2E[3] != 0) {
+        slide = arg0->unk2E[3];
+        lookup = func_801E5800(ONE - slide);
+        x = baseX - lookup * 384 / ONE;
+        arg2 = func_801E8990(arg0, character->characterId, arg1, arg2, x, baseY, ONE);
+    }
+    if (arg0->unk2E[2] != 0) {
+        x = baseX + 24;
+        slide = arg0->unk2E[2];
+        lookup = func_801E5800(ONE - slide);
+        do {
+            offset = lookup * 192 / ONE + 96;
+            y = baseY + offset;
+            arg2 = func_801E6B84(arg0, arg1, arg2, x, y, ONE);
+        } while (0);
+    }
+    if (arg0->unk2E[1] != 0) {
+        slide = arg0->unk2E[1];
+        easing = func_801E5800(ONE - slide);
+        shift = easing / 16;
+        offset = shift + 160;
+        x = baseX + offset;
+        arg2 = func_801E6C68(arg1, arg2, x, 56, ONE);
+        arg2 = func_801E6EA0(arg1, arg2, x, 116, ONE);
+        shift -= 30;
+        x = -shift;
+        arg2 = func_801E709C(arg1, arg2, x, 121, ONE);
+        do {
+            offset = easing / 16; // never used, but the compiled code only matches the original with it
+            arg2 = func_801E72D8(arg1, arg2, x, 160, ONE);
+        } while (0);
+    }
+    arg2 = func_801E6994(arg1, arg2, 24, 10);
+    packet = func_801E68A4(arg1, packet, 30, 29, arg0->unk24);
+    slide = arg0->unk2C;
+    easing = g_menuEasingTable[ABS(slide) / 64];
+    if (slide < 0) {
+        easing = -easing;
+    }
+    do {
+        x = baseX;
+        y = baseY;
+    } while (0);
+    if (easing != 0) {
+        easing = easing * 384 / ONE;
+        x += easing;
+        if (slide > 0) {
+            x -= 384;
+        } else {
+            x += 384;
+        }
+        stats = &D_801EA0B4;
+        character = &g_gameState.chars[arg0->unk37];
+        info = &g_charMenuInfo[arg0->unk37];
+        arg2 = func_801F65F0(arg1, arg2, x, y, character, info);
+        arg2 = func_801F66B0(arg1, arg2, x, y, stats->weaponId);
+        arg2 = func_801E8A08(arg1, arg2, x, y, stats);
+        arg2 = func_801E8BAC(arg1, arg2, x, y, info);
+        do {
+            x = baseX + easing;
+            y = baseY;
+        } while (0);
+    }
+    stats = &D_801E9EE4;
+    character = &g_gameState.chars[arg0->unk36];
+    info = &g_charMenuInfo[arg0->unk36];
+    arg2 = func_801F65F0(arg1, arg2, x, y, character, info);
+    arg2 = func_801F66B0(arg1, arg2, x, y, stats->weaponId);
+    arg2 = func_801E8A08(arg1, arg2, x, y, stats);
+    arg2 = func_801E8BAC(arg1, arg2, x, y, info);
+    func_801F1B10();
+    storeGpuPacket(packet);
+    return arg2;
+}
 
 /**
  * @brief Conditionally transform a value before passing to the status renderer.
@@ -1467,8 +1563,8 @@ INCLUDE_ASM("asm/ovl/menusts/nonmatchings/menusts", func_801E8CE4);
  * @param a1 First render parameter.
  * @param a2 Second render parameter (may be replaced by func_801F6FE4 result).
  */
-void *func_801E9118(u8 *a0, void *a1, void *a2) {
-    s8 val = *(s8 *)(a0 + 0x3B);
+void *func_801E9118(func_801E6254_arg0 *a0, void *a1, void *a2) {
+    s8 val = a0->unk3B;
     if (val >= 0) {
         a2 = func_801F6FE4(a1, a2, 1, 0x1000);
     }
