@@ -365,7 +365,7 @@ s32 lookupFieldTable(s32 tableIdx) {
  * @c config.fieldMsgSpeed is the Config menu slider position; @c g_textSpeeds maps
  * it to a text speed, from 0x1C00 (1.75 characters a frame) down to 0x0C00.
  */
-u16 getFieldTextSpeed(void) {
+s32 getFieldTextSpeed(void) {
     return g_textSpeeds[g_gameState.config.fieldMsgSpeed];
 }
 
