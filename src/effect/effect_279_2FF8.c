@@ -45,6 +45,19 @@ typedef struct {
     /** 0x7A6C */ SVECTOR unk7A6C[1];
 } D_801B198C_Struct;
 
+typedef struct {
+    /** 0x00 */ func_800B2A84_Node node;
+    /** 0x0C */ s8 unkC;
+    /** 0x0D */ s8 unkD;
+    /** 0x0E */ s8 unkE;
+    /** 0x0F */ s8 unkF;
+    /** 0x10 */ SVECTOR unk10;
+    /** 0x18 */ s32 unk18;
+    /** 0x1C */ s32 unk1C;
+    /** 0x20 */ DVECTOR unk20[8];
+} func_801A46F0_arg0;
+
+extern func_800B2A84_List D_801AC558;
 extern u8 D_801AC1EC[];
 extern EffectAnimSet *D_801AC510;
 extern BattleEffectSlot *D_801AC514;
@@ -54,6 +67,7 @@ extern s32 D_801AC5A0;
 extern D_801B198C_Struct *D_801AC5A4;
 extern D_801B198C_Struct D_801B198C;
 
+s32 func_801A46F0(func_801A46F0_arg0 *arg0);
 s32 func_801A54C0(func_801A54C0_arg0 *arg0);
 
 s32 func_801A2FF8(func_801A2FF8_arg0 *arg0) {
@@ -120,7 +134,27 @@ s32 func_801A46C4(void) {
 
 INCLUDE_ASM("asm/ovl/effect_279/nonmatchings/effect_279_2FF8", func_801A46F0);
 
-INCLUDE_ASM("asm/ovl/effect_279/nonmatchings/effect_279_2FF8", func_801A4D84);
+s32 func_801A4D84(s32 arg0, s32 arg1, SVECTOR *arg2, s32 arg3, s32 arg4, s32 arg5) {
+    func_801A46F0_arg0 *task;
+    DVECTOR *point;
+    s32 i;
+
+    task = func_800B2A84(&D_801AC558, func_801A46F0);
+    if (task != NULL) {
+        task->unkC = 0;
+        task->unkE = arg4;
+        task->unkF = arg5;
+        task->unkD = arg3;
+        task->unk10 = *arg2;
+        task->unk18 = arg1;
+        task->unk1C = arg0;
+        for (point = task->unk20, i = 0; i < 8; i++, point++) {
+            point->vx = 0x80;
+            point->vy = 0;
+        }
+    }
+    return 1;
+}
 
 void func_801A4E58(SVECTOR *arg0, VECTOR *arg1) {
     s32 index = arg0->pad;

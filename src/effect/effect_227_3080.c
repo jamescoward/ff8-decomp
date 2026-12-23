@@ -6,9 +6,11 @@
 #include "battle.h"
 #include "battle/bc_object9.h"
 #include "battle/bc_object15.h"
+#include "psxsdk/libc.h"
 #include "psxsdk/libgte.h"
 #include "psxsdk/libgpu.h"
 #include "psxsdk/inline_c.h"
+#include "effect/effect_227_20E0.h"
 #include "effect.h"
 #include "effect/lib/fill.h"
 #include "effect/effect_227_3080.h"
@@ -42,12 +44,33 @@ typedef struct {
 } func_801A3708_ret;
 
 typedef struct {
-    /** 0x000 */ u8 pad0[0x61C];
+    /** 0x00 */ func_800B2A84_Node node;
+    /** 0x0C */ u8 padC[0xC];
+} D_801A9478_Struct_Unk0;
+
+typedef struct {
+    /** 0x000 */ func_800B2A84_Node node;
+    /** 0x00C */ s32 unkC;
+    /** 0x010 */ s32 unk10;
+    /** 0x014 */ u8 pad14[0x488];
+} func_801A3BC4_arg0;
+
+typedef struct {
+    /** 0x000 */ D_801A9478_Struct_Unk0 unk0[16];
+    /** 0x180 */ func_801A3BC4_arg0 unk180;
     /** 0x61C */ func_801A3708_ret unk61C[128];
+    /** 0xE1C */ u8 unkE1C[2][0x10000];
 } D_801A9478_Struct;
 
+extern u8 D_801A43A8[];
+extern BattleSpriteAnim D_801A44C0;
+extern SVECTOR D_801A9408;
+extern void *D_801A9418;
+extern func_800B2A84_List D_801A9424;
+extern func_800B2A84_List D_801A9434;
+extern SVECTOR D_801A9464;
+
 extern func_801A3708_ret *D_801A9410;
-extern void *D_801A9414;
 extern u8 D_801A46A0[];
 extern EffectAnimSet *D_801A941C;
 extern BattleEffectSlot *D_801A9420;
@@ -56,6 +79,8 @@ extern func_801A4120_arg0 D_801A9454;
 extern D_801A9478_Struct *D_801A9474;
 extern D_801A9478_Struct D_801A9478;
 
+void func_801A3808(SVECTOR *arg0, SVECTOR *arg1);
+s32 func_801A3BC4(func_801A3BC4_arg0 *arg0);
 s32 func_801A4120(func_801A4120_arg0 *arg0);
 
 void func_801A3080(void) {
@@ -264,13 +289,61 @@ void func_801A3808(SVECTOR *arg0, SVECTOR *arg1) {
     gte_stsv(arg1);
 }
 
-INCLUDE_ASM("asm/ovl/effect_227/nonmatchings/effect_227_3080", func_801A38FC);
+void func_801A38FC(SVECTOR *arg0, s32 arg1) {
+    func_801A3708_ret *entry = func_801A3708();
+
+    if (entry != NULL) {
+        func_801A3808(&arg0[rand() * arg1 / 0x8000], (SVECTOR *)&entry->unk4);
+        entry->unk0 = &D_801A44C0;
+        entry->unkC = (rand() & 3) - 2;
+        entry->unkE = (rand() & 3) - 2;
+        entry->unkD = (rand() & 3) + 3;
+        entry->unkA = 0x200;
+        entry->unkF = 18;
+    }
+}
 
 INCLUDE_ASM("asm/ovl/effect_227/nonmatchings/effect_227_3080", func_801A39C0);
 
 INCLUDE_ASM("asm/ovl/effect_227/nonmatchings/effect_227_3080", func_801A3BC4);
 
-INCLUDE_ASM("asm/ovl/effect_227/nonmatchings/effect_227_3080", func_801A4120);
+s32 func_801A4120(func_801A4120_arg0 *arg0) {
+    func_801A3BC4_arg0 *task;
+    s32 running;
+
+    if (arg0->unkE != 0) {
+        D_801A9414 = D_801A9474->unkE1C[0];
+        D_801A9418 = D_801A9474->unkE1C[1];
+        arg0->unkE = 0;
+    } else {
+        D_801A9414 = D_801A9474->unkE1C[1];
+        D_801A9418 = D_801A9474->unkE1C[2];
+        arg0->unkE = 1;
+    }
+    if (arg0->unkC == 1) {
+        if (arg0->unkF != 0) {
+            goto run;
+        }
+        arg0->unkF = 1;
+        func_801A3080();
+        func_800B2A00(&D_801A9434, &D_801A9474->unk180, sizeof(D_801A9474->unk180), 1);
+        func_800B2A00(&D_801A9424, D_801A9474->unk0, sizeof(D_801A9474->unk0[0]), 16);
+        task = func_800B2A84(&D_801A9434, func_801A3BC4);
+        effectFillWords((s32 *)&task->unkC, 0, (sizeof(func_801A3BC4_arg0) - sizeof(func_800B2A84_Node)) / sizeof(s32));
+        task->unk10 = startVibration(D_801A43A8, 1, 0x80);
+    }
+    if (arg0->unkF != 0) {
+run:
+        func_801A3808(&D_801A9408, &D_801A9464);
+        running = func_800B2B68(&D_801A9434);
+        func_800B2B68(&D_801A9424);
+    }
+    if (arg0->unkF != 0 && running == 0) {
+        return 2;
+    }
+    arg0->unkC++;
+    return 0;
+}
 
 func_800B2A84_List *func_801A42CC(EffectAnimSet *arg0) {
     func_801A4120_arg0 *task;

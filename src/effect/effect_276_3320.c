@@ -5,6 +5,7 @@
 #include "common.h"
 #include "battle.h"
 #include "battle/bc_object9.h"
+#include "battle/bc_object15.h"
 #include "psxsdk/libgte.h"
 #include "psxsdk/libgpu.h"
 #include "psxsdk/inline_c.h"
@@ -68,6 +69,47 @@ typedef struct {
     /** 0x4084 */ SVECTOR unk4084[1];
 } D_801AE304_Struct;
 
+typedef struct {
+    /** 0x00 */ func_800B2A84_Node node;
+    /** 0x0C */ s32 unkC;
+    /** 0x10 */ s32 unk10;
+} func_801A54F8_arg0;
+
+typedef struct {
+    /** 0x00 */ u8 pad0[0x6];
+    /** 0x06 */ s16 unk6;
+    /** 0x08 */ u8 pad8[0x40];
+} func_801A596C_ret;
+
+typedef struct {
+    /** 0x00 */ u8 pad0[0x50];
+    /** 0x50 */ func_801A596C_ret *unk50;
+    /** 0x54 */ func_801A596C_ret unk54[128];
+} func_801A596C_arg0;
+
+typedef struct {
+    /** 0x00 */ func_800B2A84_Node node;
+    /** 0x0C */ SVECTOR unkC;
+    /** 0x14 */ s16 unk14;
+    /** 0x16 */ s16 unk16;
+    /** 0x18 */ s16 unk18;
+    /** 0x1A */ s16 unk1A;
+} func_801A3E54_arg0;
+
+typedef struct {
+    /** 0x00 */ func_800B2A84_Node node;
+    /** 0x0C */ s16 unkC;
+    /** 0x0E */ u8 unkE;
+    /** 0x0F */ u8 unkF;
+    /** 0x10 */ SVECTOR unk10;
+} func_801A41CC_arg0;
+
+extern BattleSpriteAnim D_801A7490;
+extern BattleSpriteAnim D_801A763C;
+extern BattleSpriteAnim D_801A77B4;
+extern func_800B2A84_List D_801A96EC;
+extern func_800B2A84_List D_801A96FC;
+extern func_800B2A84_List D_801A972C;
 extern u8 D_801AA184[][128];
 extern u8 D_801A9068[];
 extern func_800B2A84_List D_801A974C;
@@ -78,6 +120,9 @@ extern func_801A70CC_arg0 D_801D6B34;
 extern s32 D_801D6B4C;
 extern D_801AE304_Struct *D_801D6B50;
 
+void func_801A407C(BattleEffectSlot *arg0, s32 arg1, s32 arg2, SVECTOR *arg3);
+s32 func_801A4C64(void);
+s32 func_801A54F8(func_801A54F8_arg0 *arg0);
 s32 func_801A70CC(func_801A70CC_arg0 *arg0);
 
 void *func_801A3320(func_801A3320_arg0 *arg0, u32 *arg1, s32 arg2, void *arg3) {
@@ -162,9 +207,45 @@ INCLUDE_ASM("asm/ovl/effect_276/nonmatchings/effect_276_3320", func_801A3A78);
 
 INCLUDE_ASM("asm/ovl/effect_276/nonmatchings/effect_276_3320", func_801A3BC0);
 
-INCLUDE_ASM("asm/ovl/effect_276/nonmatchings/effect_276_3320", func_801A3D5C);
+s32 func_801A3D5C(func_801A3E54_arg0 *arg0) {
+    BattleSpritePrim *prim;
+    void **head;
 
-INCLUDE_ASM("asm/ovl/effect_276/nonmatchings/effect_276_3320", func_801A3E54);
+    prim = func_800B3698(sizeof(BattleSpritePrim));
+    func_800C96E4(&arg0->unkC, arg0->unk1A, -(arg0->unk1A >> 2));
+    head = &D_801D6B48;
+    prim->anim = &D_801A7490;
+    prim->frame = arg0->unkC.pad >> 1;
+    prim->flags = 0;
+    *head = func_800C9E10(prim, D_800FA5E8->ot, 2, *head);
+    func_800B36B8(sizeof(BattleSpritePrim));
+    arg0->unkC.vx += arg0->unk14;
+    arg0->unkC.vy += arg0->unk16;
+    arg0->unkC.vz += arg0->unk18;
+    arg0->unk16 += 16;
+    arg0->unkC.pad++;
+    return arg0->unkC.pad >= 16 ? 2 : 0;
+}
+
+s32 func_801A3E54(func_801A3E54_arg0 *arg0) {
+    BattleSpritePrim *prim;
+    void **head;
+
+    prim = func_800B3698(sizeof(BattleSpritePrim));
+    func_800C96E4(&arg0->unkC, arg0->unk1A, -(arg0->unk1A >> 2));
+    head = &D_801D6B48;
+    prim->anim = &D_801A763C;
+    prim->frame = arg0->unkC.pad >> 1;
+    prim->flags = 0;
+    *head = func_800C9E10(prim, D_800FA5E8->ot, 2, *head);
+    func_800B36B8(sizeof(BattleSpritePrim));
+    arg0->unkC.vx += arg0->unk14;
+    arg0->unkC.vy += arg0->unk16;
+    arg0->unkC.vz += arg0->unk18;
+    arg0->unk16 -= 5;
+    arg0->unkC.pad++;
+    return arg0->unkC.pad >= 28 ? 2 : 0;
+}
 
 s32 func_801A3F4C(func_801A3F4C_arg0 *arg0) {
     func_801A2398_arg2 req;
@@ -208,9 +289,59 @@ s32 func_801A3FE8(BattleEffectSlot *arg0, s32 arg1) {
 
 INCLUDE_ASM("asm/ovl/effect_276/nonmatchings/effect_276_3320", func_801A407C);
 
-INCLUDE_ASM("asm/ovl/effect_276/nonmatchings/effect_276_3320", func_801A41CC);
+s32 func_801A41CC(func_801A41CC_arg0 *arg0) {
+    BattleSpritePrim *prim;
+    func_801A3E54_arg0 *part;
+    void **head;
+    s32 count;
+    s32 frame;
+    u32 offset;
 
-INCLUDE_ASM("asm/ovl/effect_276/nonmatchings/effect_276_3320", func_801A4368);
+    prim = func_800B3698(sizeof(BattleSpritePrim));
+    func_800C96E4(&arg0->unk10, arg0->unk10.pad, -(arg0->unk10.pad >> 2));
+    head = &D_801D6B48;
+    prim->anim = &D_801A77B4;
+    prim->frame = arg0->unkC;
+    prim->flags = 0;
+    *head = func_800C9E10(prim, D_800FA5E8->ot, 2, *head);
+    func_800B36B8(sizeof(BattleSpritePrim));
+    if (arg0->unkC == 5) {
+        count = arg0->unkF & 0xF;
+        frame = arg0->unkF >> 4;
+        while (--count != -1) {
+            part = func_800B2A84(&D_801A96EC, func_801A3E54);
+            if (part != NULL) {
+                part->unkC = arg0->unk10;
+                offset = func_801A4C64() & 0xFF;
+                part->unkC.vy = part->unkC.vy - 0x80 - offset;
+                part->unkC.pad = frame;
+                part->unk14 = (func_801A4C64() & 0x7F) - 0x40;
+                part->unk18 = (func_801A4C64() & 0x7F) - 0x40;
+                part->unk16 = -50;
+                part->unk1A = (func_801A4C64() & 0x7FF) + 0x1000;
+            }
+        }
+    }
+    arg0->unkC += arg0->unkE;
+    return arg0->unkC >= 14 ? 2 : 0;
+}
+
+void func_801A4368(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5) {
+    func_801A41CC_arg0 *part;
+    s32 total = func_801A3FE8(D_801D6B28, arg0);
+
+    while (--arg4 != -1) {
+        part = func_800B2A84(&D_801A96FC, func_801A41CC);
+        if (part == NULL) {
+            break;
+        }
+        func_801A407C(D_801D6B28, arg0, func_801A4C64() * total >> 15, &part->unk10);
+        part->unk10.pad = arg2 << 6;
+        part->unkC = 0;
+        part->unkE = arg3;
+        part->unkF = arg5;
+    }
+}
 
 void func_801A4460(func_801A4460_arg0 *arg0, func_801A4460_arg0 *arg1, DVECTOR *arg2, DVECTOR *arg3) {
     s32 dx;
@@ -295,13 +426,58 @@ INCLUDE_ASM("asm/ovl/effect_276/nonmatchings/effect_276_3320", func_801A4C90);
 
 INCLUDE_ASM("asm/ovl/effect_276/nonmatchings/effect_276_3320", func_801A5240);
 
-INCLUDE_ASM("asm/ovl/effect_276/nonmatchings/effect_276_3320", func_801A5420);
+void func_801A5420(s32 arg0, s32 arg1, SVECTOR *arg2) {
+    SVECTOR pos;
+    EffectJoint *parent;
+    EffectJoint *joints = D_801D6B28->unk060.mesh->skeleton->joints;
+    EffectJoint *joint = &joints[arg0];
+
+    *(s32 *)&pos = 0; // vx and vy
+    if (joint->unk000 >= 0) {
+        parent = joints + joint->unk000;
+        pos.vz = parent->unk002 * arg1 >> 12;
+    } else {
+        pos.vz = 0;
+    }
+    SetRotMatrix(&joint->mtx);
+    SetTransMatrix(&joint->mtx);
+    gte_ldv0(&pos);
+    gte_rt();
+    gte_stsv(arg2);
+}
 
 INCLUDE_ASM("asm/ovl/effect_276/nonmatchings/effect_276_3320", func_801A54F8);
 
-INCLUDE_ASM("asm/ovl/effect_276/nonmatchings/effect_276_3320", func_801A5924);
+void func_801A5924(s32 arg0) {
+    func_801A54F8_arg0 *task = func_800B2A84(&D_801A972C, func_801A54F8);
 
-INCLUDE_ASM("asm/ovl/effect_276/nonmatchings/effect_276_3320", func_801A596C);
+    if (task != NULL) {
+        task->unkC = 0;
+        task->unk10 = arg0;
+    }
+}
+
+func_801A596C_ret *func_801A596C(func_801A596C_arg0 *arg0) {
+    func_801A596C_ret *entry = arg0->unk50;
+    s32 i;
+
+    if (entry->unk6 == 0) {
+found:
+        if (entry >= &arg0->unk54[127]) {
+            arg0->unk50 = arg0->unk54;
+        } else {
+            arg0->unk50 = entry + 1;
+        }
+        return entry;
+    }
+    // The match needs the count to go down.
+    for (entry = arg0->unk54, i = 128; i != 0; i--, entry++) {
+        if (entry->unk6 == 0) {
+            goto found;
+        }
+    }
+    return NULL;
+}
 
 s32 func_801A59D4(void) {
 
