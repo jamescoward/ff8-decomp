@@ -7,6 +7,7 @@
 #include "battle/bc_object11.h"
 #include "effect/lib/rot.h"
 #include "effect/lib/func_801A0370.h"
+#include "effect/effect_116.h"
 #include "effect/effect_116_30F0.h"
 
 #define FUNC_80193F88_END (-1)
@@ -31,6 +32,13 @@ typedef struct {
     /** 0x10 */ s32 unk10;
 } func_80194884_arg2; /* 0x14 */
 
+typedef struct {
+    /** 0x00 */ func_800B2A84_Node node;
+    /** 0x0C */ SVECTOR unkC;
+} func_80195104_arg0; /* 0x14 */
+
+extern BattleSpriteAnim D_801B0B64;
+
 extern void *D_801B17FC;
 extern s32 D_801B182C;
 
@@ -49,6 +57,8 @@ static void func_80194D10(s32 arg0, s32 arg1, MATRIX *arg2);
 static void func_80194D74(s32 arg0);
 
 static void func_80194DB8(u32 *arg0);
+
+static s32 func_80195104(func_80195104_arg0 *arg0);
 
 static void func_801969AC(void);
 
@@ -243,7 +253,23 @@ INCLUDE_ASM("asm/ovl/effect_116/nonmatchings/effect_116_30F0", func_80194E4C);
 
 INCLUDE_ASM("asm/ovl/effect_116/nonmatchings/effect_116_30F0", func_80194F7C);
 
-INCLUDE_ASM("asm/ovl/effect_116/nonmatchings/effect_116_30F0", func_80195104);
+static s32 func_80195104(func_80195104_arg0 *arg0) {
+    BattleSpritePrim *prim;
+    void **head;
+
+    func_800C96E4(&arg0->unkC, 0x800, -0x200);
+    prim = func_800B3698(sizeof(BattleSpritePrim));
+    head = &D_801B17FC;
+    prim->anim = &D_801B0B64;
+    prim->frame = arg0->unkC.pad;
+    prim->flags = 0;
+    *head = func_800C9E10(prim, D_800FA5E8->ot, 2, *head);
+    func_800B36B8(sizeof(BattleSpritePrim));
+    if (D_8019B3C8 == 0) {
+        return ++arg0->unkC.pad > 7 ? 2 : 0;
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/ovl/effect_116/nonmatchings/effect_116_30F0", func_801951BC);
 
