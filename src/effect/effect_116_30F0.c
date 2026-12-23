@@ -31,6 +31,7 @@ typedef struct {
     /** 0x10 */ s32 unk10;
 } func_80194884_arg2; /* 0x14 */
 
+extern void *D_801B17FC;
 extern s32 D_801B182C;
 
 static void func_80193F88(s32 arg0, func_80193F88_arg1 *arg1, s16 *arg2);
@@ -46,6 +47,8 @@ static void func_80194930(BattleEffectSlot *arg0);
 static void func_80194D10(s32 arg0, s32 arg1, MATRIX *arg2);
 
 static void func_80194D74(s32 arg0);
+
+static void func_80194DB8(u32 *arg0);
 
 static void func_801969AC(void);
 
@@ -209,7 +212,19 @@ static void func_80194D74(s32 arg0) {
     }
 }
 
-INCLUDE_ASM("asm/ovl/effect_116/nonmatchings/effect_116_30F0", func_80194DB8);
+static void func_80194DB8(u32 *arg0) {
+    POLY_F4 *prim = D_801B17FC;
+
+    D_801B17FC = prim + 1;
+    prim->x1 = prim->x3 = 320;
+    prim->x2 = prim->x0 = 0;
+    prim->y0 = prim->y1 = 0;
+    prim->y2 = prim->y3 = 216;
+    *(u32 *)&prim->r0 = *arg0; // r, g, b and code in one store
+    setPolyF4(prim);
+    setSemiTrans(prim, 1);
+    addPrim(&D_800FA5E8->frontOT[3], prim);
+}
 
 INCLUDE_ASM("asm/ovl/effect_116/nonmatchings/effect_116_30F0", func_80194E4C);
 
