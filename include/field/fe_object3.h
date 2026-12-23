@@ -15,7 +15,7 @@ typedef struct {
 typedef struct {
     /* 0x00 */ s32 count;
     /* 0x04 */ u8  pad4[4];
-    /* 0x08 */ CmdEntry entries[1];
+    /* 0x08 */ CmdEntry entries[0];
 } CmdQueue;
 
 extern CmdQueue D_800DE7B0;

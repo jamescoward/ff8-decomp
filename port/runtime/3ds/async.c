@@ -29,6 +29,7 @@ static struct Worker {
 
 static void worker_main(void *arg) {
     struct Worker *w = arg;
+    ctr_watch_thread(w == &workers[PORT_WORKER_DISC] ? "disc" : "movie");
     while (1) {
         LightEvent_Wait(&w->go);
         if (w->quit) {
