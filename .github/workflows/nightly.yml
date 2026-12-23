@@ -40,11 +40,7 @@ jobs:
           fetch-depth: 0
 
       - name: Install system dependencies
-        run: |
-          sudo dpkg --add-architecture i386
-          sudo apt-get update
-          sudo apt-get install -y binutils-mipsel-linux-gnu cpp cmake g++ p7zip-full gcc-multilib g++-multilib \
-            mesa-vulkan-drivers:i386 libvulkan1:i386
+        run: bash tools/ci_apt.sh disc
 
       - name: Check out PSY-Z
         run: |
@@ -141,9 +137,7 @@ jobs:
           submodules: recursive
 
       - name: Install system dependencies
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y binutils-mipsel-linux-gnu cpp cmake g++ p7zip-full
+        run: bash tools/ci_apt.sh disc
 
       - name: Check out PSY-Z
         run: git submodule update --init --checkout port/psyz

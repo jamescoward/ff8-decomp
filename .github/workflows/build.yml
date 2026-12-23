@@ -71,10 +71,23 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      # Ubuntu's packages for this job and for "Verify (disc)", saved once a day by this job on main.
+      # tools/ci_apt.sh checks each one against Ubuntu's index before it is used.
+      - name: Today's date
+        id: today
+        run: echo "date=$(date -u +%F)" >> "$GITHUB_OUTPUT"
+
+      - name: Restore the package cache
+        id: apt
+        uses: actions/cache/restore@v4
+        with:
+          path: .apt/*.deb
+          key: apt-ubuntu-24.04-${{ steps.today.outputs.date }}
+          restore-keys: apt-ubuntu-24.04-
+
       - name: Install the 32-bit toolchain
         run: |
-          sudo apt-get update
-          sudo apt-get install -y gcc-multilib g++-multilib cmake ccache
+          bash tools/ci_apt.sh port
           python3 -c 'import yaml' 2>/dev/null || pip install --break-system-packages pyyaml
 
       # port/psyz has update = none, so checkout leaves it empty.
@@ -109,6 +122,20 @@ jobs:
           path: ${{ github.workspace }}/.ccache
           key: port-host-ccache-${{ github.run_id }}
 
+      # Nothing is checked here, so a bad mirror only means that today's cache isn't saved.
+      - name: Fill the package cache
+        id: fill
+        continue-on-error: true
+        if: github.ref == 'refs/heads/main' && steps.apt.outputs.cache-hit != 'true'
+        run: bash tools/ci_apt.sh --fill
+
+      - name: Save the package cache
+        if: steps.fill.outcome == 'success'
+        uses: actions/cache/save@v4
+        with:
+          path: .apt/*.deb
+          key: apt-ubuntu-24.04-${{ steps.today.outputs.date }}
+
       - name: Functions the link needs that have no C
         run: cat build/port/host/missing.txt
 
@@ -122,9 +149,7 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Install Python
-        run: |
-          apt-get update
-          apt-get install -y python3-yaml
+        run: bash tools/ci_apt.sh yaml
 
       # port/psyz has update = none, so checkout leaves it empty. The 3DS build needs no SDL.
       - name: Check out PSY-Z
@@ -157,15 +182,18 @@ jobs:
           PR_HEAD: ${{ github.event.pull_request.head.sha }}
         run: echo "only=$(bash tools/docs_only.sh "$PR_HEAD")" >> "$GITHUB_OUTPUT"
 
+      # Restored only, never saved: this job has the disc. port-host saves it.
+      - name: Restore the package cache
+        if: steps.docs.outputs.only != 'true'
+        uses: actions/cache/restore@v4
+        with:
+          path: .apt/*.deb
+          key: apt-ubuntu-24.04-${{ github.run_id }}
+          restore-keys: apt-ubuntu-24.04-
+
       - name: Install system dependencies
         if: steps.docs.outputs.only != 'true'
-        run: |
-          # The host program is 32-bit and draws with SDL_GPU, which needs a Vulkan driver: Mesa's
-          # software one, as tools/agent/setup-cloud.sh installs.
-          sudo dpkg --add-architecture i386
-          sudo apt-get update
-          sudo apt-get install -y binutils-mipsel-linux-gnu cpp cmake g++ p7zip-full gcc-multilib g++-multilib ccache \
-            mesa-vulkan-drivers:i386 libvulkan1:i386
+        run: bash tools/ci_apt.sh disc
 
       - name: Check out PSY-Z
         if: steps.docs.outputs.only != 'true'
