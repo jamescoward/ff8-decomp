@@ -430,6 +430,12 @@ item.
    action waited for it for good. Every kind of limit break now goes on, but for the pictures of its effect.
    A battle on every stage but one, 162 in all, has been won on the host with random buttons and weakened
    monsters, and goes back to the world map. Losses and escapes work too, tried on a few.
+   All 281 different sets of monsters were won that way too, a few only after another start. Battle 510, a later
+   part of the last boss's fight, can stop for good when started on its own, and does so on the PS1 too: the
+   boss loads a monster into a place that is still taken. Battles started from a field go back to that field.
+   The effects were also tried in fights they don't belong to, and none leaves a battle stuck.
+   The 3DS program does the same in Azahar: a win with limit breaks back to the world map, a loss back to the
+   title, and the Fake President becoming Gerogero.
 2. **Speed on the 3DS.** Keep the world map, busy fields and battles well inside their frame time
    in Azahar, with the pictures unchanged. The emulator's times are only a guide until item 4.
 
@@ -440,6 +446,8 @@ item.
    CPU and the GPU for each other on a console and costs next to nothing in Azahar, now happens in none of
    them: the world map had 3.5 a frame, for the palettes it tints. What is left needs the numbers of item 4.
 3. **The last battle stages** that aren't split yet: 37, 92, 137 and 147.
+
+   So far: done. All 163 stages are split and have C.
 4. **A test on a New 3DS** (Ask). Only the owner can do this. Until then, keep
    `port/tools/hwrun.py` and its instructions in `port/README.md` ready, so that it takes a few
    minutes.
