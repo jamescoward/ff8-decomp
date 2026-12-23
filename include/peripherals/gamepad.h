@@ -49,6 +49,7 @@ s32 StickToDPadButton(s32 idx, s32 x, s32 y);
 void StopGamePadVibration(void);
 s32 IsVibrationEnabled(s32 idx);
 void SetStickDeadZone(s32 idx, s32 deadZoneLevel);
+s32 GetStickDeadZoneSquared(s32 idx);
 void SetSwapAnalogSticks(s32 idx, s32 enabled);
 void RequestActuatorSetup(s32 idx);
 s32 GetActuatorCountForGamePad(s32 idx);

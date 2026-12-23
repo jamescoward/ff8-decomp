@@ -89,21 +89,6 @@ typedef union {
     /** 0x00 */ u8 byte[4];
 } func_800C02D8_weight;
 
-typedef union {
-    SVECTOR sv;
-    struct {
-        /** 0x00 */ u32 unk0;
-        /** 0x04 */ s32 unk4;
-    } word;
-    struct {
-        /** 0x00 */ u8 pad0[6];
-        /** 0x06 */ u16 unk6;
-    } half;
-} func_800BFBFC_scratch;
-
-#define FUNC_800BFBFC_SCRATCH_UNK6_FLAG_1 0x1
-#define FUNC_800BFBFC_SCRATCH_UNK6_FLAG_100 0x100
-
 // These are private, but gcc warns about a static prototype while the body is still asm.
 u8 *func_800C02D8(void *arg0, s32 arg1, s32 arg2, s32 arg3);
 u8 *func_800C0CA4(s32 arg0, func_800C0CA4_arg1 *arg1, u8 *arg2);

@@ -45,6 +45,17 @@ static void load_rot(const MATRIX *m) {
     C_W(4, (u32)(int32_t)m->m[2][2]);
 }
 
+/* VectorNormal as FF8 calls it (port/config/patches.txt): the asm leaves the squared length in $v0,
+ * which the game uses, and PSY-Z's returns nothing. The normalised vector fits in shorts. */
+long port_VectorNormal(VECTOR *v0, VECTOR *v1) {
+    SVECTOR n;
+    long squared = VectorNormalS(v0, &n);
+    v1->vx = n.vx;
+    v1->vy = n.vy;
+    v1->vz = n.vz;
+    return squared;
+}
+
 SVECTOR *ApplyMatrixSV(MATRIX *m, SVECTOR *v, SVECTOR *r) {
     load_rot(m);
     D_W(0, PACK(v->vx, v->vy));
@@ -209,6 +220,24 @@ void func_8004D664(POLY_FT3 *p) { SetPolyFT3(p); }
 void func_8004D684(POLY_G3 *p) { SetPolyG3(p); }
 void func_8004D6A4(POLY_FT4 *p) { SetPolyFT4(p); }
 void func_8004D6C4(POLY_G4 *p) { SetPolyG4(p); }
+
+/* These save the GPU's draw mode, texture window, drawing area and drawing offset as packets that
+ * set them again. The asm asks the GPU for them, in the middle of an ordering table that BreakDraw
+ * stopped, to put them back before drawing the rest. PSY-Z has always drawn it all by then, so
+ * nothing depends on them, and they come from the drawing environment that was put last. */
+static DRAWENV *last_draw_env(void) {
+    static DRAWENV env;
+    return GetDrawEnv(&env);
+}
+
+void func_8004D3E4(DR_MODE *p) {
+    DRAWENV *env = last_draw_env();
+    SetDrawMode(p, env->dfe, env->dtd, env->tpage, &env->tw);
+}
+
+void func_8004D440(DR_TWIN *p) { SetTexWindow(p, &last_draw_env()->tw); }
+void func_8004D474(DR_AREA *p) { SetDrawArea(p, &last_draw_env()->clip); }
+void func_8004D4BC(DR_OFFSET *p) { SetDrawOffset(p, (u_short *)last_draw_env()->ofs); }
 
 /* --- libspu ------------------------------------------------------------------------------------- */
 
