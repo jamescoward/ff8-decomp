@@ -54,6 +54,7 @@ typedef struct {
         EffectEmitTexTri *texTri;
         EffectEmitTexQuad *texQuad;
         func_801A3ED4_entry *entry18;
+        EffectEmitGouraudTexTri *gouraudTexTri;
     } unk2C; // a count, then that many entries
     /** 0x30 */ s32 unk30;
     /** 0x34 */ u8 pad34[0x38 - 0x34];
