@@ -1,8 +1,7 @@
 # Functions with no C that the host program reached, in the order it reached them
-# (port/tools/host_trace.py; the program exited with status -11). Only the first is certain: the
+# (port/tools/host_trace.py; the program still running after 120 seconds). Only the first is certain: the
 # rest ran after earlier ones returned 0.
 # binary function calls
-world func_800B8C70 1
 world func_800C3278 1
-world func_800BF20C 1
-world func_800BF2E8 1
+world func_800B9D38 1
+world func_800B4AA0 1

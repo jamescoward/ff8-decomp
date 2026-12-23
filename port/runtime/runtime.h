@@ -44,13 +44,19 @@ extern uint32_t port_gp;
 #define PSX_SLOT_COUNT 7
 extern uint16_t psx_ovl_resident[PSX_SLOT_COUNT];
 
-/* --- a second core (host/async.c, 3ds/async.c) --------------------------------------------------- */
+/* --- worker threads (host/async.c, 3ds/async.c) -------------------------------------------------- */
 
-/* Run fn(arg) on the worker thread, once the job before it is done. Returns 0 when there is no worker:
- * the caller does the job itself. */
-int plat_async(void (*fn)(void *), void *arg);
+typedef enum {
+    PORT_WORKER_MOVIE, /* decoding: on a core of its own */
+    PORT_WORKER_DISC,  /* reading ahead: it mostly waits for the card */
+    PORT_WORKER_COUNT
+} PortWorker;
+
+/* Run fn(arg) on the worker, once its job before is done. Returns 0 when there is no such worker: the
+ * caller does the job itself. Only one thread may give a worker its jobs. */
+int plat_async(PortWorker worker, void (*fn)(void *), void *arg);
 /* Wait until the worker has nothing to do. */
-void plat_async_wait(void);
+void plat_async_wait(PortWorker worker);
 
 /* --- messages ------------------------------------------------------------------------------------ */
 
@@ -137,6 +143,12 @@ void port_scenario_write_pokes(const char *path);
  * (port_scenario_frame, port_mem.h). The program ends after the last one. Frames must rise;
  * returns -1 when they don't or there are too many. */
 int port_scenario_ram_at(unsigned int frame, const char *path);
+/* The field's overlay is in memory: put the fixture's movie in its table. */
+void port_scenario_field_landed(void);
+/* The movie player has a picture decoded: log a hash of the start of its data, and where the sound is
+ * (port/tools/movie_check.py). */
+#define PORT_SCENARIO_PICTURE_BYTES 1024
+void port_scenario_movie_picture(const void *data);
 
 /* --- the SPU (port/sdk/spu.c) --------------------------------------------------------------------- */
 
@@ -151,6 +163,10 @@ void *port_spu_reg(unsigned int offset);
 void port_wav_open(const char *path);
 /* 44.1 kHz stereo, into the file if there is one. */
 void port_wav_write(const int16_t *samples, unsigned int frames);
+/* How many samples a channel are in the file. */
+unsigned int port_wav_position(void);
+/* Close the file before the program ends, once nothing mixes sound any more. */
+void port_wav_close(void);
 
 /* --- scripted runs (script.c) --------------------------------------------------------------------- */
 

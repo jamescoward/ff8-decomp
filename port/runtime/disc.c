@@ -14,6 +14,20 @@
 static FILE *disc;
 static uint32_t raw_size;   /* bytes per sector in the file: 2352 or 2048 */
 static uint32_t data_at;    /* offset of the user data in a sector: 24 for MODE2/2352, 16 for MODE1 */
+static uint32_t sectors;    /* in the image */
+
+/* The image is read in blocks, since on an SD card a read costs as much as the first 3 KB it brings: a
+ * movie's ten sectors a frame took 22 ms one at a time. A block is short where the game has just gone
+ * to another place, and long once it reads on; then the one after it is read ahead by the disc's
+ * worker, so that the game doesn't wait for the card at all. */
+#define FIRST_BLOCK 8
+#define BLOCK 32
+typedef struct {
+    uint32_t lba, count; /* the sectors it holds: none after a read that failed */
+    unsigned char data[BLOCK * 2352];
+} Block;
+static Block blocks[2]; /* the one being used, and the one read ahead */
+static int current;
 
 static int ends_with(const char *s, const char *tail) {
     size_t n = port_strlen(s), m = port_strlen(tail);
@@ -86,20 +100,58 @@ void port_disc_open(const char *path) {
     } else {
         port_fatal("%s: not a disc image (%ld bytes is neither 2352- nor 2048-byte sectors)", path, size);
     }
+    sectors = (uint32_t)size / raw_size;
+    /* Straight into the blocks. */
+    setvbuf(disc, NULL, _IONBF, 0);
     port_log("disc: %s (%u-byte sectors)\n", path, raw_size);
+}
+
+static void read_block(void *arg) {
+    Block *b = arg;
+    if (fseek(disc, (long)b->lba * (long)raw_size, SEEK_SET) != 0 || fread(b->data, raw_size, b->count, disc) != b->count) {
+        b->count = 0;
+    }
+}
+
+static void place_block(Block *b, uint32_t lba, uint32_t count) {
+    b->lba = lba;
+    b->count = lba >= sectors ? 0 : sectors - lba < count ? sectors - lba : count;
+}
+
+/* A whole sector as the image has it. It stays there until the next call. */
+static const unsigned char *sector_at(uint32_t lba) {
+    Block *b = &blocks[current], *next = &blocks[!current];
+    if (!disc) {
+        port_fatal("no disc image is open");
+    }
+    if (lba - b->lba >= b->count) {
+        plat_async_wait(PORT_WORKER_DISC);
+        if (lba - next->lba >= next->count) {
+            place_block(next, lba, b->count && lba == b->lba + b->count ? BLOCK : FIRST_BLOCK);
+            read_block(next);
+            if (next->count == 0) {
+                port_fatal("can't read disc sector %lu", (unsigned long)lba);
+            }
+        }
+        current = !current;
+        b = next;
+        next = &blocks[!current];
+    }
+    if (lba - b->lba >= b->count / 2 && next->lba != b->lba + b->count) {
+        plat_async_wait(PORT_WORKER_DISC);
+        place_block(next, b->lba + b->count, BLOCK);
+        if (next->count && !plat_async(PORT_WORKER_DISC, read_block, next)) {
+            next->count = 0;
+        }
+    }
+    return b->data + (lba - b->lba) * raw_size;
 }
 
 void port_disc_read(uint32_t lba, void *dst, uint32_t count) {
     unsigned char *out = dst;
     uint32_t i;
-    if (!disc) {
-        port_fatal("no disc image is open");
-    }
     for (i = 0; i < count; i++) {
-        if (fseek(disc, (long)(lba + i) * raw_size + data_at, SEEK_SET) != 0 ||
-            fread(out + i * PORT_SECTOR, 1, PORT_SECTOR, disc) != PORT_SECTOR) {
-            port_fatal("can't read disc sector %u", lba + i);
-        }
+        port_copy(out + i * PORT_SECTOR, sector_at(lba + i) + data_at, PORT_SECTOR);
     }
 }
 
@@ -121,13 +173,8 @@ static unsigned char bcd(uint32_t n) {
 void port_disc_read_raw(uint32_t lba, void *dst) {
     unsigned char *out = dst;
     uint32_t at;
-    if (!disc) {
-        port_fatal("no disc image is open");
-    }
     if (raw_size == 2352) {
-        if (fseek(disc, (long)lba * 2352, SEEK_SET) != 0 || fread(out, 1, 2352, disc) != 2352) {
-            port_fatal("can't read disc sector %u", lba);
-        }
+        port_copy(out, sector_at(lba), 2352);
         return;
     }
     port_zero(out, 2352);

@@ -1532,7 +1532,7 @@ static s32 func_800AF28C(ScriptOp *p) {
         }
         break;
     case SCRIPT_OP_CODE_CHECK_BATTLEVAR:
-        if (p->param != g_gameState.mainData.unk1FC) {
+        if (p->param != g_gameState.mainData.unk1F0[3]) {
             result = -1;
         }
         break;
