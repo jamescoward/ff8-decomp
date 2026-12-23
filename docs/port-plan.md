@@ -454,13 +454,14 @@ request for disc 1. These 327 are on neither disc, so discs 3 and 4 may have som
 72, 76, 81, 84, 98, 111, 216, 294-306, 346-353, 359-380, 382-383, 385-386, 388-389, 391-392,
 394-497, 511-599, 623-624, 638-639, 823-826, 828-830, 832-833, 835-848, 859-878, 951-964, 967-981.
 
-**What disc 2 needs from the port.** Its main program is the same as disc 1's, byte for byte. Twelve
-other code files besides the field overlay differ (the intro, battle, the world map, cards, the
-debug menu and seven of the menus), in few words: the intro's and battle's look like file positions
-on the disc, and the rest like leftover padding. Nine battle effects differ too, and what changed in
-them hasn't been worked out. The field overlay is 4200 bytes longer, with a larger table of rooms,
-and the data after it moves. The host program relocates disc 1's layout, so it can't run a disc 2
-image as it is.
+**What disc 2 needs from the port.** No decompilation of its own: its code is disc 1's. The main
+program is the same byte for byte. In the field overlay, 741 instructions differ, all of them in an
+address: a larger table of rooms makes the overlay 4200 bytes longer and moves the data after it.
+That is the work for the port, since it relocates disc 1's layout and so can't run a disc 2 image as
+it is. The other overlays that differ keep their size. Battle and the intro have tables of file
+positions on the disc, which change. The world map, cards, the debug menu, seven of the menus and
+nine battle effects differ in at most five words each, which look like leftover bytes between
+strings and tables.
 
 Later, once the game plays through (the owner's idea, 23 December 2026): **one data file made ahead
 of time**. A tool on the player's PC would turn their own four discs into a single file for the
