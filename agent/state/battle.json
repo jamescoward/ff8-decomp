@@ -2333,12 +2333,12 @@
   ],
   "model": "deepseek-v4.1-flash",
   "notes": [
-   "for a person: blocked in round 3: The asm is marked \"Handwritten function\" by splat (cfc2 with hand-placed nops, $s1 used as scratch), so it can't match; the C is in the guarded NON_MATCHING form. equiv.py finds no difference, but its default 200-trial run reports weak (\"37/37 trials agree (163 skipped: the original faulted or hit the step limit) ... 9% in 5 or more trials\") because the original reads its loop count and vertex pointers from random memory, which no C change can affect. With --trials 2000 it reports \"ok ... 435/435 trials agree (1565 skipped), 84 paths, 82% ran, 82% in 5 or more trials\". A person needs to add \"battle func_800CA344\" to config/portability/equiv.txt with the default-run numbers, which I'm not allowed to touch.",
-   "equiv.txt now accepts its weak evidence; retried in a hint round",
+   "Matched. An earlier note said this hand-written asm couldn't match, but nobody had compared the instructions: the guarded C already compiled to exactly the original.",
    "Reads a count from arg0->unk20, then for each 12-byte record (a colour/code word and four u16 vertex indices into arg0->unk04) projects four vertices through the GTE into a POLY_F4 at arg3. It sets or clears the semi-transparent bit from flags 0x1 and 0x4, skips a quad on an overflow flag, on a negative NCLIP result unless flag 0x10 is set, or when all four points lie off-screen on one side (x>320 or y>216); otherwise it stores the average Z, optionally fades the colour toward the far colour using arg0->depth when flag 0x40 is set, links the packet into ot[unk2C >> arg2], and returns the next packet address with unk20 advanced past the records."
   ],
-  "status": "nonmatching",
-  "updated": "2026-12-18"
+  "status": "matched",
+  "updated": "2026-12-23",
+  "best_diff": 0
  },
  "asm/ovl/battle/nonmatchings/bc_object16/func_800CA668": {
   "attempts": 4,
