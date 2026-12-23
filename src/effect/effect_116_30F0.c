@@ -60,6 +60,8 @@ static void func_80197248(s16 *arg0, s32 arg1);
 
 static void func_8019727C(void);
 
+static D_801B3648_Unk3C9FC *func_801976D4(SVECTOR *arg0, s32 arg1);
+
 static s32 func_80197788(void);
 
 void func_801930F0(MATRIX *arg0, MATRIX *arg1) {
@@ -299,7 +301,7 @@ static void func_8019727C(void) {
 
     // the match needs the loop to count down and to end on i != 0
     for (i = D_801B3648_UNK3C9FC_COUNT; i != 0; i--, entry++) {
-        entry->unk6 = -1;
+        entry->unk0.pad = -1;
     }
     D_801B3648->unk3F1FC = NULL;
 }
@@ -308,7 +310,36 @@ INCLUDE_ASM("asm/ovl/effect_116/nonmatchings/effect_116_30F0", func_801972C4);
 
 INCLUDE_ASM("asm/ovl/effect_116/nonmatchings/effect_116_30F0", func_801974D8);
 
-INCLUDE_ASM("asm/ovl/effect_116/nonmatchings/effect_116_30F0", func_801976D4);
+static D_801B3648_Unk3C9FC *func_801976D4(SVECTOR *arg0, s32 arg1) {
+    D_801B3648_Unk3C9FC *entry;
+    s32 i;
+
+    if (D_801B3648->unk3F1FC != NULL) {
+        entry = D_801B3648->unk3F1FC;
+        D_801B3648->unk3F1FC = NULL;
+    } else {
+        entry = D_801B3648->unk3C9FC;
+        // the match needs i to count down, and the test for -1 inside a while (1)
+        i = D_801B3648_UNK3C9FC_COUNT;
+        while (1) {
+            if (entry->unk0.pad == -1) {
+                break;
+            }
+            entry++;
+            i--;
+            if (i == 0) {
+                return NULL;
+            }
+        }
+    }
+    entry->unk0 = *arg0;
+    entry->unk0.pad = arg1;
+    entry->unkE = 2;
+    entry->unk20 = 0x200;
+    entry->unk22 = 0x300;
+    entry->unk24 = NULL;
+    return entry;
+}
 
 static s32 func_80197788(void) {
     // written as * 125, the compiler picks other shifts and adds
