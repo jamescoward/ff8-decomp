@@ -121,10 +121,17 @@ src/battle/bc_object14.c |     D_800F1B90 = a0; |     port_scenario_read_done(&D
 # name of the effect that loads there, calls that effect through a cast of the buffer, and passes
 # all three effects' names as addresses to load to or copy to.
 include/battle/bc_object10.h | extern func_800B4BAC_buffer func_801A0000; | #define func_801A0000 (*(func_800B4BAC_buffer *)PSX_ADDR(0x801A0000)) | 1
-include/battle/bc_object11.h | #define FUNC_801A0000_ENTRY ((func_800B2A84_List *(*)(D_800F1698_Struct *))&func_801A0000) | #define FUNC_801A0000_ENTRY ((func_800B2A84_List *(*)(D_800F1698_Struct *))port_func_801A0000) | 1
+include/battle/bc_object11.h | #define FUNC_801A0000_ENTRY ((func_800B2A84_List *(*)(D_800F1698_Struct *))&func_801A0000) | #define FUNC_801A0000_ENTRY(arg) PORT_EFFECT(port_func_801A0000, arg) | 1
 src/battle/bc_object11.c | func_800BD5B0(D_800F16A4->unk6, FUNC_801A0000_ENTRY); | func_800BD5B0(D_800F16A4->unk6, (void *)PSX_ADDR(0x801A0000)); | 4
 src/battle/bc_object11.c | func_800BD5B0(D_800F16A4->unk6, func_801B0000); | func_800BD5B0(D_800F16A4->unk6, (void *)PSX_ADDR(0x801B0000)); | 1
-src/battle/bc_object11.c | func_800B3574(func_80190000, | func_800B3574((void *)PSX_ADDR(0x80190000), | 2
+# An effect that runs at 0x80190000 is read to 0x801A0000 and copied. And an effect the port has no C
+# for, or not all of it, ends where the first missing function is called (port_effect_start and
+# port_effect_run, port_mem.h).
+src/battle/bc_object11.c | func_800B3574(func_80190000, &func_801A0000, 0x60000); | func_800B3574((void *)PSX_ADDR(0x80190000), &func_801A0000, 0x60000);\n        port_overlay_copied((void *)PSX_ADDR(0x80190000), &func_801A0000); | 1
+src/battle/bc_object11.c | func_800B3574(func_80190000, &func_801A0000, 0x58000); | func_800B3574((void *)PSX_ADDR(0x80190000), &func_801A0000, 0x58000);\n        port_overlay_copied((void *)PSX_ADDR(0x80190000), &func_801A0000); | 1
+src/battle/bc_object11.c | func_80190000(&D_800F1698); | PORT_EFFECT(func_80190000, &D_800F1698); | 2
+src/battle/bc_object11.c | func_801B0000(&D_800F1698); | PORT_EFFECT(func_801B0000, &D_800F1698); | 1
+src/battle/bc_object9.c | if (func_800B2B68(D_800EEC58) == 0) { | if (port_effect_run((int (*)(void *))func_800B2B68, D_800EEC58) == 0) { | 1
 
 # These end without a return on a path the game takes, and their caller uses the value. On the PS1
 # it is what is left in $v0, the same every time (docs/port-requests.md R30).
