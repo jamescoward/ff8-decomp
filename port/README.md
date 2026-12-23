@@ -120,9 +120,9 @@ and PSY-Z's SDL: `git -C port/psyz submodule update --init external/SDL`. Everyt
   one colour; with `--allow-missing` a fixture may also stop at a function with no C yet, which it
   names. CI's disc job runs it on `field.txt`, `world.txt` and `battle.txt`. `pad=` in a fixture
   holds buttons from a frame on, on both sides of the comparison below. A fixture has a new game's
-  party and story state, which not every field can start from. Of fields 72 to 259, 87 crash: nearly all of them unpack a model past the end of main RAM, because a script asks for one
-  that the field's model table doesn't have in the form the loader reads. The PS1 stops in every one
-  of those that was tried there (72, 83, 93, 96, 100, 122, 186 and 200) too.
+  party and story state, which not every field can start from, and most field numbers have no room on
+  disc 1: those crash while loading, as on the PS1. Phase E of `docs/port-plan.md` lists the fields
+  that are on the disc and the ten of them that don't start this way.
 - `python3 port/tools/soak.py --disc DISC.cue --party 1,5` plays every field of the disc for 2000
   vblanks with random buttons and three characters in the party, and lists what stopped the program, with
   the stack where it crashed. It takes about an hour on four cores. `--kind battle` and `--kind world` do

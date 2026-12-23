@@ -130,3 +130,19 @@ src/battle/bc_object9.c | if (func_800B2B68(D_800EEC58) == 0) { | if (port_effec
 # These end without a return on a path the game takes, and their caller uses the value. On the PS1
 # it is what is left in $v0, the same every time (docs/port-requests.md R30).
 src/battle/bc_object4.c |         return (g_gameState.mainData.array210[idx] & (1 << bit))? 1 : 0;\n    }\n} |         return (g_gameState.mainData.array210[idx] & (1 << bit))? 1 : 0;\n    }\n    return 1;\n} | 1
+
+# The original reads a register or stack slot here that nothing on the path has set, and uses the value.
+# docs/port-requests.md, "What the port should do with the unset values", says what the PS1 has there.
+# The PS1 passes the card itself: the only caller has it in the register.
+src/peripherals/memcard.c | GetMemoryCardChannelPort(chanId) | GetMemoryCardChannelPort(chan) | 1
+src/peripherals/memcard.c | GetMemoryCardChannelSlot(chanId) | GetMemoryCardChannelSlot(chan) | 1
+# Which tracks to stop: 0 stops the ones the handle names. The PS1 has 0 unless a button repeats that frame.
+src/menu/menusav/menusav.c | sndCmd21(D_801EC2F8); | sndCmd21(D_801EC2F8, 0); | 1
+# A full queue of images: the PS1 returns the queue.
+src/battle/bc_object11.c |     // The original returns nothing when the queue is full, so callers must not rely on the result then.\n |     return (Tim *)D_800F1468;\n | 1
+# Command 1001 has no handler. The PS1 would stop at an unaligned write, so no working battle sends it.
+src/battle/bc_object10.c |         handler = func_800B853C(func_800B66E0);\n        break;\n    }\n |         handler = func_800B853C(func_800B66E0);\n        break;\n    default:\n        return 8;\n    }\n | 1
+# No caller asks for a node past the end of its list, and the caller takes 0 as no node.
+src/battle/bc_object10.c |         // The original leaves the result unset when that node has nothing after it.\n |         else {\n            result = 0;\n        }\n | 1
+# A point in no triangle: the stack slot still holds the last point's triangle on the PS1, so keep it.
+src/field/fe_object1.c |     u16 bestIdx;\n    s32 best;\n |     static u16 bestIdx;\n    s32 best;\n | 1

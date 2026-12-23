@@ -1,4 +1,14 @@
 {
+ "asm/ovl/effect_111/nonmatchings/effect_111/func_801A0020": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Fills the 3x3 part of the MATRIX in arg1 with a rotation about Z by the angle arg0, with the X and Y terms multiplied by arg2 (fixed point, 4096 is 1.0) and the Z term left at 1.0. It does not write the translation. func_801A10A4 calls it with two halfwords from its own argument (offsets 0x18 and 0x16), then sets the translation itself and passes the matrix to SetRotMatrix and SetTransMatrix."
+  ],
+  "status": "matched",
+  "updated": "2026-12-23"
+ },
  "asm/ovl/effect_111/nonmatchings/effect_111_02E0/func_801A02E0": {
   "attempts": 0,
   "notes": [

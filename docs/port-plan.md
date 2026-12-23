@@ -428,16 +428,21 @@ item.
 
 After that: the other three discs, then what the end of Phase D leaves for later.
 
-**With the other discs: the fields disc 1 can't load.** Of 60 fields tried from a new game (82 to
-849, every 13th), 40 crash while loading, on the host and the 3DS, because the loader unpacks a
-model past the end of RAM: 147, 173, 186, 199, 212, 277, 290, 303, 329, 368, 394, 407, 420, 433,
-446, 459, 472, 485, 498, 511, 524, 537, 550, 563, 576, 589, 602, 615, 628, 641, 654, 667, 693, 706,
-771, 797, 810, 823, 836 and 849. It isn't the port: started the same way on the PS1 emulator, 433,
-550 and 706 don't load either, and in 706 the PS1 writes to `0x80200000`, just past its RAM, as the
-port does. Nor does a new game's story state explain it. The model table on the disc has shorter
-entries in all 40 (five words) than the loader reads (eight), and full ones in the 20 that load. A
-guess nobody has confirmed: disc 1 has old copies of rooms that are only visited on a later disc.
-Look at the same fields' tables on the other discs first.
+**With the other discs: the fields that aren't on disc 1.** Of the field numbers 72 to 981, disc 1
+has 306 rooms. The field overlay's table at `0x800C2568` gives the other 604 its entry 0, one
+stand-in file whose model table the loader can't read, so starting there crashes while loading: on
+the host, the 3DS and the PS1 (tried in the emulator with 433, 550 and 706). It isn't a fault to
+look for. Presumably the other discs have those rooms and a table of their own, which nobody has
+checked. Disc 1 has:
+
+73-75, 77-80, 82-83, 85-97, 99-102, 104, 106, 108, 110, 112, 114, 116, 118, 120-121, 123, 125, 127,
+129-137, 139, 141, 145, 148, 150, 154, 156, 158-163, 165, 168, 170, 172, 174-175, 177-182, 185,
+214-215, 217-232, 234-249, 251, 260-275, 307-345, 354-358, 381, 384, 387, 390, 393, 676-677,
+679-682, 684-687, 690-692, 697, 700, 702-704, 708, 712-713, 716-768, 774, 783-792, 817-822, 892-932.
+
+From a new game, 296 of the 306 run for 200 vblanks on the host. The other ten don't, and don't
+reach frame 60 on the PS1 either: 83, 89, 93, 94, 96, 97, 99, 100, 329 and 718. Whether they work
+later in the story isn't known.
 
 Later, once the game plays through (the owner's idea, 23 December 2026): **one data file made ahead of
 time**. A tool on the player's PC would turn their own four discs into a single file for the console, or
