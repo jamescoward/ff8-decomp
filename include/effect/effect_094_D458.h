@@ -2,7 +2,11 @@
 #define EFFECT_EFFECT_094_D458_H
 
 #include "common.h"
+#include "effect.h"
+#include "battle/bc_object9.h"
 
 void func_801AF18C(void);
+
+extern func_800B2A84_List D_801DDB60;
 
 #endif /* EFFECT_EFFECT_094_D458_H */

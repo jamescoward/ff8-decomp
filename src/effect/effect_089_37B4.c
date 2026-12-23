@@ -3,6 +3,19 @@
  * @brief Wishing Star
  */
 #include "common.h"
+#include "battle.h"
+
+typedef struct {
+    /** 0x00 */ u8 unk0;
+    /** 0x01 */ u8 unk1;
+    /** 0x02 */ u8 unk2;
+    /** 0x03 */ u8 unk3;
+    /** 0x04 */ u8 unk4;
+} D_801C8410_Struct;
+
+extern D_801C8410_Struct *D_801C8410;
+
+void func_801A38F4(void);
 
 INCLUDE_ASM("asm/ovl/effect_089/nonmatchings/effect_089_37B4", func_801A37B4);
 
@@ -14,9 +27,29 @@ INCLUDE_ASM("asm/ovl/effect_089/nonmatchings/effect_089_37B4", func_801A38F4);
 
 INCLUDE_ASM("asm/ovl/effect_089/nonmatchings/effect_089_37B4", func_801A39A0);
 
-INCLUDE_ASM("asm/ovl/effect_089/nonmatchings/effect_089_37B4", func_801A3A28);
+s32 func_801A3A28(s32 arg0) {
+    s32 passed = 0;
 
-INCLUDE_ASM("asm/ovl/effect_089/nonmatchings/effect_089_37B4", func_801A3ABC);
+    if ((arg0 < D_801C8410->unk4 && D_801C8410->unk2 != 0 && D_801C8410->unk1 == 0) || arg0 + 1 < D_801C8410->unk4) {
+        passed = 1;
+    }
+    if (passed == 0) {
+        func_801A38F4();
+    }
+    return passed;
+}
+
+s32 func_801A3ABC(s32 arg0) {
+    s32 passed = 0;
+
+    if ((arg0 < D_801C8410->unk4 && D_801C8410->unk2 != 0 && D_801C8410->unk1 == 0) || arg0 + 1 < D_801C8410->unk4) {
+        passed = 1;
+    }
+    if (passed == 0) {
+        func_801A38F4();
+    }
+    return passed;
+}
 
 INCLUDE_ASM("asm/ovl/effect_089/nonmatchings/effect_089_37B4", func_801A3B50);
 

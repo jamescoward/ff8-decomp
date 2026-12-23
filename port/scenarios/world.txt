@@ -3,3 +3,6 @@ kind=world
 entrance=0
 vehicle=0
 seed=1
+# Walk down, away from the place, once the blocks around the player are loaded and drawn. Stop at frame
+# 200: a few steps more and a random encounter starts a battle.
+pad=60:0x4000,200:0
