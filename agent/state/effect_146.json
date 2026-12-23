@@ -9,6 +9,16 @@
   "status": "matched",
   "updated": "2026-12-23"
  },
+ "asm/ovl/effect_146/nonmatchings/effect_146/func_801A4D10": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "For each of the arg1 24-byte records at arg0, it uses the record's first byte as an index into D_800EF2D0 and gets a position for that entry from func_800C6DEC (the midpoint of two func_800B3960 results). It writes the average x, y and z of those positions to arg2, and also copies the fourth component, which it never sets. func_801A4EA4 calls it twice, with the part list and count of the current animation entry."
+  ],
+  "status": "matched",
+  "updated": "2026-12-23"
+ },
  "asm/ovl/effect_146/nonmatchings/effect_146/func_801A4EA4": {
   "attempts": 1,
   "best_diff": 0,
