@@ -59,6 +59,11 @@ typedef struct {
 } D_801ABCBC_Struct;
 
 typedef struct {
+    /** 0x00 */ s32 unk0;
+    /** 0x04 */ s16 unk4[16];
+} D_801ABCC8_Struct;
+
+typedef struct {
     /** 0x00 */ CdlLOC loc;
     /** 0x04 */ u8 unk4[8];
 } func_801A0258_header;
@@ -131,6 +136,31 @@ typedef struct {
 } func_801A1A30_arg0;
 
 typedef struct {
+    /** 0x00 */ s16 unk0;
+    /** 0x02 */ s16 unk2;
+    /** 0x04 */ s32 unk4;
+    /** 0x08 */ s32 unk8;
+    /** 0x0C */ s32 unkC;
+    /** 0x10 */ SVECTOR unk10;
+    /** 0x18 */ SVECTOR unk18;
+    /** 0x20 */ SVECTOR unk20;
+    /** 0x28 */ s16 unk28;
+    /** 0x2A */ s16 unk2A;
+    /** 0x2C */ SVECTOR unk2C[8];
+} D_801ABCEC_Struct;
+
+typedef struct {
+    /** 0x00 */ SVECTOR unk0;
+    /** 0x08 */ SVECTOR unk8;
+    /** 0x10 */ VECTOR unk10;
+    /** 0x20 */ func_800C71D8_arg1 unk20;
+} func_801A1A30_scratch;
+
+// Bits of a command word of the script func_801A1A30 runs.
+#define FUNC_801A1A30_FLAG_40 0x40
+#define FUNC_801A1A30_FLAG_80 0x80
+
+typedef struct {
     /** 0x00 */ u32 tag;
     /** 0x04 */ u32 code;
     /** 0x08 */ s16 x0;
@@ -181,9 +211,14 @@ extern D_801ABC9C_Struct D_801ABC9C;
 extern D_801ABCAC_Struct D_801ABCAC;
 extern D_801ABCBC_Struct D_801ABCBC;
 extern u8 *D_801ABCC4;
-extern s32 D_801ABCC8;
-extern s16 D_801ABCCC[];
+extern D_801ABCC8_Struct D_801ABCC8;
+extern D_801ABCEC_Struct D_801ABCEC;
+extern D_801ABCEC_Struct D_801ABD5C;
+extern D_801ABCEC_Struct *D_801ABDC8;
+extern D_801ABCEC_Struct *D_801ABDCC;
 extern s32 D_801ABDD0;
+extern SVECTOR D_801ABDD4;
+extern SVECTOR D_801ABDDC;
 extern func_800B3270_arg0 D_801ABDE4;
 extern u8 D_801CDA04[];
 
@@ -363,7 +398,7 @@ u8 *func_801A0538(s32 arg0, s32 arg1, u8 *arg2) {
     sndInitIrq(arg2, D_801ABCC4_SLOT_COUNT * D_801ABCC4_SLOT_SIZE);
     arg2 += D_801ABCC4_SLOT_COUNT * D_801ABCC4_SLOT_SIZE;
     sndCmdE4(0x7F);
-    D_801ABCC8 = 0;
+    D_801ABCC8.unk0 = 0;
     func_800387F8(D_801ABC9C.unk0, func_801A0440);
     return arg2;
 }
@@ -380,16 +415,16 @@ static s32 func_801A0638(void) {
 
     playing = D_801ABC9C.unkE;
     if (playing != 0) {
-        if (D_801ABCC8 != 0) {
+        if (D_801ABCC8.unk0 != 0) {
             if (D_801ABCAC.unk4 != 0 && g_sndStream.tickCounter - g_sndStream.unk20 >= D_801ABCC4_SLOT_COUNT / 2) {
                 sndDisableReverb(3);
-                D_801ABCC8 = 0;
+                D_801ABCC8.unk0 = 0;
             }
             D_801ABCAC.unk4 = 0;
         } else if (D_801ABC9C.unkD == g_sndStream.unk34) {
             D_801ABCAC.unk4 = 0;
             sndEnableReverb(3);
-            D_801ABCC8 = 1;
+            D_801ABCC8.unk0 = 1;
         }
         if (D_801ABCAC.unk4 == 0) {
             func_801A0188();
@@ -881,7 +916,8 @@ s32 func_801A18B4(s16 **arg0) {
 
     value = *(*arg0)++;
     if (value < 0) {
-        value = D_801ABCCC[-value - 1];
+        // -1 is the first entry. Written as unk4[-value - 1], the load gets an offset and doesn't match.
+        value = (D_801ABCC8.unk4 - 1)[-value];
     }
     return value;
 }
@@ -919,7 +955,217 @@ s32 func_801A1938(s32 arg0, s32 arg1) {
     return (arg0 + start * (256 - count)) >> 8;
 }
 
+// The C has the original's instructions, but gcc gives count and value each other's register.
+#ifdef NON_MATCHING
+s32 func_801A1A30(func_801A1A30_arg0 *arg0) {
+    MATRIX m;
+    func_801A1A30_scratch *work;
+    SVECTOR *other;
+    VECTOR *delta;
+    func_800C71D8_arg1 *points;
+    s32 i;
+    s32 count;
+    s32 value;
+    u16 command;
+
+    work = func_800B3698(sizeof(func_801A1A30_scratch));
+    other = &work->unk8;
+    delta = &work->unk10;
+    points = &work->unk20;
+    if (!(D_800EEC5C & (BATTLE_STATE_UNK001 | BATTLE_STATE_UNK200))) {
+        if (arg0->unkC == 0) {
+            D_801ABCEC.unk2 = D_801ABD5C.unk2 = 0;
+        }
+        while (D_801ABCEC.unk2 == 0 || D_801ABD5C.unk2 == 0) {
+            command = *arg0->unk14++;
+            if (command & FUNC_801A1A30_FLAG_40) {
+                D_801ABDC8 = &D_801ABCEC;
+                D_801ABDCC = &D_801ABD5C;
+            } else {
+                D_801ABDC8 = &D_801ABD5C;
+                D_801ABDCC = &D_801ABCEC;
+            }
+            D_801ABDC8->unk0 = command & (u16)~(FUNC_801A1A30_FLAG_40 | FUNC_801A1A30_FLAG_80);
+            switch (D_801ABDC8->unk0) {
+            case 0:
+                D_801ABDC8->unk2 = func_801A18B4(&arg0->unk14);
+                break;
+            case 1:
+                func_801A18E8(&arg0->unk14, &D_801ABDC8->unk10);
+                break;
+            case 2:
+                D_801ABDC8->unk2 = func_801A18B4(&arg0->unk14);
+                func_801A18E8(&arg0->unk14, &work->unk0);
+                D_801ABDC8->unk20.vx = (work->unk0.vx - D_801ABDC8->unk10.vx) / D_801ABDC8->unk2;
+                D_801ABDC8->unk20.vy = (work->unk0.vy - D_801ABDC8->unk10.vy) / D_801ABDC8->unk2;
+                D_801ABDC8->unk20.vz = (work->unk0.vz - D_801ABDC8->unk10.vz) / D_801ABDC8->unk2;
+                break;
+            case 3:
+                D_801ABDC8->unk2 = func_801A18B4(&arg0->unk14);
+                D_801ABDC8->unk28 = *arg0->unk14++;
+                D_801ABDC8->unk8 = ONE / D_801ABDC8->unk2;
+                D_801ABDC8->unk4 = 0;
+                D_801ABDC8->unk18.vx = D_801ABDC8->unk10.vx;
+                D_801ABDC8->unk18.vy = D_801ABDC8->unk10.vy;
+                D_801ABDC8->unk18.vz = D_801ABDC8->unk10.vz;
+                func_801A18E8(&arg0->unk14, &work->unk0);
+                D_801ABDC8->unk20.vx = work->unk0.vx - D_801ABDC8->unk10.vx;
+                D_801ABDC8->unk20.vy = work->unk0.vy - D_801ABDC8->unk10.vy;
+                D_801ABDC8->unk20.vz = work->unk0.vz - D_801ABDC8->unk10.vz;
+                break;
+            case 4:
+                D_801ABDC8->unk2 = func_801A18B4(&arg0->unk14);
+                i = *arg0->unk14++;
+                D_801ABDC8->unk28 = i & 0xFFF0;
+                D_801ABDC8->unk2A = i & 0xF;
+                D_801ABDC8->unk8 = ONE / D_801ABDC8->unk2;
+                D_801ABDC8->unk4 = 0;
+                D_801ABDC8->unk2C[0] = D_801ABDC8->unk10;
+                for (i = 1; i <= D_801ABDC8->unk2A; i++) {
+                    func_801A18E8(&arg0->unk14, &D_801ABDC8->unk2C[i]);
+                }
+                break;
+            case 5:
+                work->unk0.vx = D_801ABDCC->unk10.vx - D_801ABDC8->unk10.vx;
+                work->unk0.vy = D_801ABDCC->unk10.vy - D_801ABDC8->unk10.vy;
+                work->unk0.vz = D_801ABDCC->unk10.vz - D_801ABDC8->unk10.vz;
+                D_801ABDC8->unk4 = SquareRoot0(work->unk0.vx * work->unk0.vx + work->unk0.vy * work->unk0.vy + work->unk0.vz * work->unk0.vz);
+                D_801ABDC8->unk18 = D_801ABDC8->unk10;
+                D_801ABDC8->unk2 = func_801A18B4(&arg0->unk14);
+                func_801A18E8(&arg0->unk14, &work->unk0);
+                D_801ABDC8->unk20.vx = (work->unk0.vx - D_801ABDC8->unk10.vx) / D_801ABDC8->unk2;
+                D_801ABDC8->unk20.vy = (work->unk0.vy - D_801ABDC8->unk10.vy) / D_801ABDC8->unk2;
+                D_801ABDC8->unk20.vz = (work->unk0.vz - D_801ABDC8->unk10.vz) / D_801ABDC8->unk2;
+                switch (D_801ABDCC->unk0) {
+                case 2:
+                    other->vx = D_801ABDCC->unk10.vx + D_801ABDCC->unk20.vx * D_801ABDC8->unk2;
+                    other->vy = D_801ABDCC->unk10.vy + D_801ABDCC->unk20.vy * D_801ABDC8->unk2;
+                    other->vz = D_801ABDCC->unk10.vz + D_801ABDCC->unk20.vz * D_801ABDC8->unk2;
+                    break;
+                case 3:
+                    other->vx = D_801ABDCC->unk18.vx + D_801ABDCC->unk20.vx;
+                    other->vy = D_801ABDCC->unk18.vy + D_801ABDCC->unk20.vy;
+                    other->vz = D_801ABDCC->unk18.vz + D_801ABDCC->unk20.vz;
+                    break;
+                case 4:
+                    *other = D_801ABDC8->unk2C[D_801ABDC8->unk2A];
+                    break;
+                default:
+                    *other = D_801ABDCC->unk10;
+                    break;
+                }
+                work->unk0.vx -= other->vx;
+                work->unk0.vy -= other->vy;
+                work->unk0.vz -= other->vz;
+                D_801ABDC8->unk8 = (SquareRoot0(work->unk0.vx * work->unk0.vx + work->unk0.vy * work->unk0.vy + work->unk0.vz * work->unk0.vz) - D_801ABDC8->unk4) / D_801ABDC8->unk2;
+                break;
+            case 6:
+                D_800FA500 = *arg0->unk14++;
+                break;
+            case 7:
+                D_801ABDC8->unk2 = func_801A18B4(&arg0->unk14);
+                D_801ABDC8->unk4 = *arg0->unk14++ - D_800FA500;
+                D_801ABDC8->unk28 = D_800FA500;
+                D_801ABDC8->unk8 = D_801ABDC8->unk2;
+                break;
+            case 8:
+                D_800F02A0 = *arg0->unk14++ * D_801ABDD0;
+                break;
+            case 9:
+                D_801ABDC8->unk2 = func_801A18B4(&arg0->unk14);
+                D_801ABDC8->unk4 = *arg0->unk14++ * D_801ABDD0 - D_800F02A0;
+                D_801ABDC8->unk28 = D_800F02A0;
+                D_801ABDC8->unk8 = D_801ABDC8->unk2;
+                break;
+            case 10:
+                D_801ABDC8->unk10 = (command & FUNC_801A1A30_FLAG_40) ? D_800E3D70 : D_800E3D78;
+                TransposeMatrix(arg0->unk18, &m);
+                D_801ABDC8->unk10.vx -= arg0->unk18->t[0];
+                D_801ABDC8->unk10.vy -= arg0->unk18->t[1];
+                D_801ABDC8->unk10.vz -= arg0->unk18->t[2];
+                ApplyMatrixSV(&m, &D_801ABDC8->unk10, &D_801ABDC8->unk10);
+                break;
+            default:
+                func_800B36B8(sizeof(func_801A1A30_scratch));
+                return 2;
+            }
+        }
+        D_801ABDC8 = &D_801ABCEC;
+        D_801ABDCC = &D_801ABD5C;
+        for (i = 0; i < 2; i++) {
+            switch (D_801ABDC8->unk0) {
+            case 0:
+            case 1:
+                break;
+            case 2:
+                D_801ABDC8->unk10.vx += D_801ABDC8->unk20.vx;
+                D_801ABDC8->unk10.vy += D_801ABDC8->unk20.vy;
+                D_801ABDC8->unk10.vz += D_801ABDC8->unk20.vz;
+                break;
+            case 3:
+                D_801ABDC8->unk4 += D_801ABDC8->unk8;
+                value = func_801A1938(D_801ABDC8->unk4, D_801ABDC8->unk28);
+                D_801ABDC8->unk10.vx = D_801ABDC8->unk18.vx + (D_801ABDC8->unk20.vx * value >> 12);
+                D_801ABDC8->unk10.vy = D_801ABDC8->unk18.vy + (D_801ABDC8->unk20.vy * value >> 12);
+                D_801ABDC8->unk10.vz = D_801ABDC8->unk18.vz + (D_801ABDC8->unk20.vz * value >> 12);
+                break;
+            case 4:
+                D_801ABDC8->unk4 += D_801ABDC8->unk8;
+                value = func_801A1938(D_801ABDC8->unk4, D_801ABDC8->unk28);
+                count = D_801ABDC8->unk2A + 1;
+                func_800C7134(count, D_801ABDC8->unk2C, points->unk0);
+                func_800C71D8(count, points, &D_801ABDC8->unk10, value);
+                break;
+            case 5:
+                D_801ABDC8->unk18.vx += D_801ABDC8->unk20.vx;
+                D_801ABDC8->unk18.vy += D_801ABDC8->unk20.vy;
+                D_801ABDC8->unk18.vz += D_801ABDC8->unk20.vz;
+                D_801ABDC8->unk4 += D_801ABDC8->unk8;
+                delta->vx = D_801ABDCC->unk10.vx - D_801ABDC8->unk18.vx;
+                delta->vy = D_801ABDCC->unk10.vy - D_801ABDC8->unk18.vy;
+                delta->vz = D_801ABDCC->unk10.vz - D_801ABDC8->unk18.vz;
+                VectorNormalS(delta, &work->unk0);
+                D_801ABDC8->unk10.vx = D_801ABDCC->unk10.vx - (work->unk0.vx * D_801ABDC8->unk4 >> 12);
+                D_801ABDC8->unk10.vy = D_801ABDCC->unk10.vy - (work->unk0.vy * D_801ABDC8->unk4 >> 12);
+                D_801ABDC8->unk10.vz = D_801ABDCC->unk10.vz - (work->unk0.vz * D_801ABDC8->unk4 >> 12);
+                break;
+            case 7:
+                value = D_801ABDC8->unk4 * (D_801ABDC8->unk8 - D_801ABDC8->unk2 + 1) / D_801ABDC8->unk8;
+                D_800FA500 = D_801ABDC8->unk28 + value;
+                break;
+            case 9:
+                value = D_801ABDC8->unk4 * (D_801ABDC8->unk8 - D_801ABDC8->unk2 + 1) / D_801ABDC8->unk8;
+                D_800F02A0 = D_801ABDC8->unk28 + value;
+                break;
+            }
+            D_801ABDC8->unk2--;
+            D_801ABDC8 = &D_801ABD5C;
+            D_801ABDCC = &D_801ABCEC;
+        }
+    }
+    D_801ABDD4 = D_800E3D70;
+    D_801ABDDC = D_800E3D78;
+    ApplyMatrixSV(arg0->unk18, &D_801ABCEC.unk10, &work->unk0);
+    work->unk0.vx += arg0->unk18->t[0];
+    work->unk0.vy += arg0->unk18->t[1];
+    work->unk0.vz += arg0->unk18->t[2];
+    ApplyMatrixSV(arg0->unk18, &D_801ABD5C.unk10, other);
+    other->vx += arg0->unk18->t[0];
+    other->vy += arg0->unk18->t[1];
+    other->vz += arg0->unk18->t[2];
+    D_800E3D70 = work->unk0;
+    D_800E3D78 = *other;
+    func_800B36B8(sizeof(func_801A1A30_scratch));
+    if (!(D_800EEC5C & (BATTLE_STATE_UNK001 | BATTLE_STATE_UNK200))) {
+        arg0->unkC++;
+        // Returning here as well keeps the instructions the same as the original's.
+        return 0;
+    }
+    return 0;
+}
+#else
 INCLUDE_ASM("asm/ovl/effect_076/nonmatchings/effect_076", func_801A1A30);
+#endif
 
 void func_801A2910(s16 *arg0, MATRIX *arg1, BattleEffectSlot *arg2) {
     func_801A1A30_arg0 *task;
