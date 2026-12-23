@@ -2886,7 +2886,26 @@ void func_801A9968(void) {
     D_801CCF7C++;
 }
 
-INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A99B0);
+void func_801A99B0(void) {
+    D_801CCF78_Struct *from = func_801A11DC(D_801CCF7C[1]);
+    D_801CCF78_Struct *to = func_801A11DC(D_801CCF7C[2]);
+    D_801CCF78_Struct *entry;
+    s32 value; // the match needs this local reused for the first coordinate and the table index
+    s32 y;
+    s32 z;
+
+    D_801CCF78->unk18.bytes[0] = from->unk18.bytes[0];
+    value = from->unk50[3].word;
+    y = from->unk50[4].word;
+    z = from->unk50[5].word;
+    entry = D_801CCF78;
+    entry->unk50[3].word = (to->unk50[3].word - value) / 2 + value;
+    entry->unk50[4].word = (to->unk50[4].word - y) / 2 + y;
+    entry->unk50[5].word = (to->unk50[5].word - z) / 2 + z;
+    D_801CCF7C += 3;
+    value = entry->unk18.bytes[0];
+    D_801AE2F0[value]();
+}
 
 INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A9AA8);
 
