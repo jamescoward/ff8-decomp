@@ -3,8 +3,61 @@
  * @brief Tornado
  */
 #include "common.h"
+#include "effect.h"
+#include "battle/bc_object9.h"
+#include "battle/bc_object11.h"
+#include "battle/bc_object13.h"
+#include "effect/effect_146.h"
 
-INCLUDE_ASM("asm/ovl/effect_146/nonmatchings/effect_146", func_801A0000);
+#define D_801CBECC_COUNT 2
+#define D_801CBEFC_COUNT 100
+
+typedef struct {
+    /** 0x00 */ u8 pad0[0xC];
+    /** 0x0C */ s16 unkC;
+    /** 0x0E */ u8 padE[0x10 - 0xE];
+} func_801A5440_arg0;
+
+typedef struct {
+    /** 0x00 */ u8 pad0[0xC];
+    /** 0x0C */ s16 unkC;
+    /** 0x0E */ s16 unkE;
+    /** 0x10 */ SVECTOR unk10;
+    /** 0x18 */ u8 pad18[0x22 - 0x18];
+    /** 0x22 */ s16 unk22;
+} func_801A4EA4_arg0;
+
+extern u8 D_801A54B0[];
+extern u8 D_801A5838[];
+extern EffectAnimSet *D_801CBEBC;
+extern s32 D_801CBEC0;
+extern s32 D_801CBEC4;
+extern func_801A5440_arg0 D_801CBECC[D_801CBECC_COUNT];
+extern func_800B2A84_List D_801CBEEC;
+extern func_801A4EA4_arg0 D_801CBEFC[D_801CBEFC_COUNT];
+extern func_800B2A84_List D_801CCD0C;
+
+s32 func_801A4EA4(func_801A4EA4_arg0 *arg0);
+s32 func_801A5440(func_801A5440_arg0 *arg0);
+
+func_800B2A84_List *func_801A0000(EffectAnimSet *arg0) {
+    func_801A5440_arg0 *root;
+    func_801A4EA4_arg0 *task;
+
+    D_801CBEBC = arg0;
+    D_801CBEC0 = arg0->anims->parts->half[0].unk0;
+    D_801CBEC4 = arg0->slot;
+    func_800B2A00(&D_801CBEEC, D_801CBECC, sizeof(D_801CBECC[0]), D_801CBECC_COUNT);
+    root = func_800B2A84(&D_801CBEEC, func_801A5440);
+    root->unkC = 0;
+    func_800B2A00(&D_801CCD0C, D_801CBEFC, sizeof(D_801CBEFC[0]), D_801CBEFC_COUNT);
+    task = func_800B2A84(&D_801CCD0C, func_801A4EA4);
+    task->unkC = 0;
+    task->unkE = 0;
+    func_800C3BE0(D_801A54B0);
+    func_800BB084(D_801A5838);
+    return &D_801CBEEC;
+}
 
 INCLUDE_ASM("asm/ovl/effect_146/nonmatchings/effect_146", func_801A00DC);
 
