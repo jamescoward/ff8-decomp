@@ -51,6 +51,10 @@ void *port_func_801A0000(void *) __asm__("func_801A0000");
  * reach after different numbers of vblanks (docs/port-plan.md task C8). */
 void port_scenario_frame(void);
 
+/* Memory in psx_ram for a display list that the game builds on its stack (patches in
+ * port/config/patches.txt). *kept is NULL before the first call, and holds the memory after it. */
+void *port_list_memory(void **kept, unsigned int size);
+
 /* What a random sequence of the game's own starts from: the fixture's seed= in a scenario that has
  * one, else value, the game's (port/config/patches.txt). */
 int port_scenario_seed(int value);
