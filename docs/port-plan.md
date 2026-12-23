@@ -430,6 +430,10 @@ item.
    action waited for it for good. Every kind of limit break now goes on, but for the pictures of its effect.
    A battle on every stage but one, 162 in all, has been won on the host with random buttons and weakened
    monsters, and goes back to the world map. Losses and escapes work too, tried on a few.
+
+   Battle 832 can stop for good on the PS1 too, so it's nothing to fix. It's a copy of battle 104
+   whose second form is monster 142, with 10 HP. When its turn comes it uses ability 0x83 (effect 289), and
+   after that nobody acts again, in the emulator as in the port. It can only be won before then.
 2. **Speed on the 3DS.** Keep the world map, busy fields and battles well inside their frame time
    in Azahar, with the pictures unchanged. The emulator's times are only a guide until item 4.
 
