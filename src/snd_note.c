@@ -496,7 +496,7 @@ static u8 func_8001B1F4(SoundSeqTrack *track) {
                     loopId--;
                     loopId &= 3;
                 } else {
-                    p = track->unk04[loopId];
+                    p = PSX_NULLABLE(track->unk04[loopId]);
                 }
                 break;
             case 0xCB:
@@ -508,7 +508,7 @@ static u8 func_8001B1F4(SoundSeqTrack *track) {
                 break;
             case 0xCA:
                 if (!(track->flags & 0x200000)) {
-                    p = track->unk04[loopId];
+                    p = PSX_NULLABLE(track->unk04[loopId]);
                     break;
                 }
             default:

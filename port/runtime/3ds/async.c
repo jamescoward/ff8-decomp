@@ -53,6 +53,7 @@ uint64_t ctr_movie_ticks(void) {
 /* The program can't end while a thread of its own still runs. */
 static void stop_workers(void) {
     int i;
+    port_log("closing: stopping the workers\n");
     for (i = 0; i < PORT_WORKER_COUNT; i++) {
         struct Worker *w = &workers[i];
         if (w->thread) {

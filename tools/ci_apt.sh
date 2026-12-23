@@ -28,7 +28,7 @@ SUDO=""
 if [ "$(id -u)" != "0" ]; then SUDO="sudo"; fi
 mkdir -p .apt/partial
 options=(-o Dir::Cache::archives="$PWD/.apt" -o Acquire::Retries=3 -o Acquire::http::Timeout=20
-    -o Acquire::https::Timeout=20)
+    -o Acquire::https::Timeout=20 -o Acquire::Languages=none)
 
 # limited SECONDS ARG...: apt-get with a time limit
 limited() {
@@ -36,11 +36,12 @@ limited() {
 }
 
 # An index that can't be had is worth a second try. After that it is only a warning, as it is for
-# apt-get itself: it may belong to a repository none of these packages come from.
+# apt-get itself: it may belong to a repository none of these packages come from. The second try has
+# longer, for a mirror that is slow but still sending.
 update() {
     limited 90 update -o APT::Update::Error-Mode=any && return
     echo "ci_apt: the package index failed or took more than 90 s, trying once more"
-    limited 90 update
+    limited 300 update
 }
 
 # apt itself only checks the size of a package it already has, so remove those that aren't the

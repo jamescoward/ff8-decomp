@@ -130,7 +130,9 @@ and PSY-Z's SDL: `git -C port/psyz submodule update --init external/SDL`. Everyt
   the stack where it crashed. It takes about an hour on four cores. `--kind battle` and `--kind world` do
   the same for encounters and world map entrances. `--kind battle --fight 50` plays each battle to its end, with a
   party of level 50 that has every GF, item and limit break, and random choices in the menus. It runs on `--pad-random SEED` (random buttons),
-  `--no-wait` (no waiting for vblanks) and a fixture's `party1=`, `party2=` and `var256=`. Before calling a
+  `--no-wait` (no waiting for vblanks) and a fixture's `party1=`, `party2=` and `var256=`. Two
+  runs with the same seed do the same, to the last line of the log: a fixture's clock counts vblanks, whatever
+  else the machine is doing (`port/runtime/host/main.c`). Before calling a
   crash the port's, see whether the PS1 gets through the same place (`ram_compare.py`).
 - `python3 port/tools/play.py --disc DISC.cue port/scenarios/newgame.route` plays the real start of the game,
   with no fixture: NEW GAME, the infirmary, the class, Squall's desk, Selphie, the first save, Quistis at the
@@ -138,6 +140,8 @@ and PSY-Z's SDL: `git -C port/psyz submodule update --init external/SDL`. Everyt
   this, because movies and loading take a few vblanks more or less each time. So a route says what to do ("exit
   163", "talk 40"), and the tool asks the program where the game is (`--remote`, `port/runtime/remote.c`) and
   presses the buttons. A route `-` is read from standard input, to play on from there by hand.
+  `port/scenarios/firecavern.route` after it goes on to the Fire Cavern, beats Ifrit, comes back out and saves. It
+  can also start from a save on the world map: `--card DIR port/scenarios/load.route port/scenarios/firecavern.route`.
   `--azahar` plays the 3DS program in the emulator instead (`port/tools/setup_3ds.sh` installs it), at about a
   third of the console's speed on four cores. The program connects to the tool because its data folder has a
   `remote.txt` with the tool's address. That would work on a console too, but nobody has tried it.
@@ -412,12 +416,15 @@ seconds or more each:
 | 3 The world map | Walk until a battle starts: the change to it is the hardest thing for the picture. | 30 |
 | 4 A battle | Attack with B until it is won. It then goes to the world map, out at sea, where nothing more happens. | 15 |
 | 5 The opening movie | Does the sound stay with the picture, and does either stutter? | 15 |
-| The game | Press B once for the title menu, then Up for NEW GAME and B, and play as far as it goes. | |
+| The game | Let the logos and the staff credits play for a minute: do the fades look jerky? Then press B once for the title menu, then Up for NEW GAME and B, and play as far as it goes. | |
 
 The foot of the bottom screen has the pictures shown in the last second, and how long the console was busy for each.
 Much of the game has no C yet: when it needs some, it stops, and the bottom screen names the function. That is
 expected; press START and go on with the next test.
 Some spells, summons and limit breaks show no picture of their own yet. They still do their damage.
+
+In two or three of the tests, press HOME and go back into the game, a few times. End some of them soon after HOME and
+some after a while. If the console shows an error, say whether it came on HOME itself or on closing.
 
 If the picture is garbage or stands still, start the same test again after pressing X in the menu ("careful
 drawing"), and say whether that helped.

@@ -136,7 +136,7 @@ party 0 3
 cross 2
 mode world
 wait 300
-hold down 300
+hold down 60
 roam 6000
 mode battle
 fight 900
