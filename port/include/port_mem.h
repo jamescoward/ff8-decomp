@@ -32,6 +32,8 @@ unsigned int port_hw_addr(unsigned int addr);
  * about to call the read's callback: the runtime relocates an overlay it landed (port/runtime/load.c).
  * Called from src/cdread.c's cdClearStatusAndCallback, through port/config/patches.txt. */
 void port_cd_read_done(void *dest);
+/* The game has unpacked that overlay to its load address from memory, not from the disc (src/main.c). */
+void port_overlay_unpacked(const char *path);
 
 /* The first count words at p came from a file on the disc that holds main RAM addresses, such as
  * the header of a field's data archive: make each one that still is one a pointer into psx_ram. */

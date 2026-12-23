@@ -42,10 +42,12 @@ fixtures:
   battle:
     fixture: port/scenarios/battle.txt
     binary: battle
-    mark: func_800B26B8
-    # The battle's frame runs many times a vblank while it loads, then once every 4 vblanks from
-    # about frame 2000, when the stage shows. By frame 3000 the party is fighting.
-    frames: [2000, 3000]
+    # The battle's frame function calls this one only once the stage shows. Before that, how many
+    # frames go by depends on how fast the code runs, so loading frames can't be counted.
+    mark: func_800BAEE8
+    # The first frames of the stage, then the party fighting: vblanks 2355 and 6356
+    # with the original code.
+    frames: [25, 1025]
 
 checks:
   emu-boot-screens: {required: false}
