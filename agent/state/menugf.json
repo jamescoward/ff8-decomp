@@ -30,16 +30,25 @@
   "updated": "2026-12-18"
  },
  "asm/ovl/menugf/nonmatchings/menugf/func_801E5A60": {
-  "attempts": 2,
-  "best_diff": 56,
+  "attempts": 3,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": 56,
+    "date": "2026-12-23",
+    "status": "matched"
+   }
+  ],
   "model": "opus",
   "notes": [
    "The C is complete and equivalent in behaviour; equiv.py reports \"weak src/menu/menugf/menugf.c func_801E5A60: 133/133 trials agree (67 skipped: the original faulted or hit the step limit), 19 paths, 28% of the original's instructions ran, 10% in 5 or more trials\". A byte match reached 249 differing instructions, with remaining differences being callee-saved register allocation and branch-layout/instruction-order differences in the state 17 and state 20 blocks, which source-order variants did not change.",
    "for a person: blocked in round 3: The official equiv.py stays weak (133/133 trials agree, but only 10% of instructions ran in 5 or more trials): the state at +0x10 is random so it rarely lands in 0-30, the button words in g_menuDisplayCfg read as 0, and equiv.py has no option to steer its trials. Passing needs a baseline line in config/portability/equiv.txt, which a person has to add, e.g. `menugf func_801E5A60 src/menu/menugf/menugf.c # 133 trials ran (67 skipped), 19 paths, 28% of the instructions ran, 10% in 5 or more trials; with the state forced through 0-30 and random buttons, 20000 agree, 100% ran, 100% in 5 or more trials`. On the match: putting the zeroing block of state 17 in the if branch, with a goto into it from the learning == 0xFF test, brought the diff from 58 to 56 (in base.c only, not src). What's left is one extra register copy in the state 17 search loop, unk3B[page] loaded before unk39[unk37] in both state 20 page swaps, and unk38 loaded before unk36 in state 22. Reordering statements and using temporaries didn't change these.",
-   "Worth another try with a larger model. If it stays NON_MATCHING, the weak equiv.py line can go into config/portability/equiv.txt once every path is read against the asm."
+   "Worth another try with a larger model. If it stays NON_MATCHING, the weak equiv.py line can go into config/portability/equiv.txt once every path is read against the asm.",
+   "Per-frame update callback of the menugf screen, registered by func_801E7C20 together with the draw callback func_801E7988. It is a 31-state machine on the halfword at +0x10 that handles fades, moving a cursor over an 8-column grid of GFs, switching to the previous or next GF with L1/R1, and an ability list of 11 rows per page with sliding page changes. Confirming a list row stores that ability in the GF's learning field. Leaving the list after a choice opens a two-option prompt if the learning ability's list entry has type 2. It always returns 1."
   ],
-  "status": "stuck",
-  "updated": "2026-12-22"
+  "status": "matched",
+  "updated": "2026-12-23"
  },
  "asm/ovl/menugf/nonmatchings/menugf/func_801E6884": {
   "attempts": 2,
@@ -82,13 +91,23 @@
   "updated": "2026-12-18"
  },
  "asm/ovl/menugf/nonmatchings/menugf/func_801E6E3C": {
-  "attempts": 1,
+  "attempts": 2,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-23",
+    "status": "matched"
+   }
+  ],
   "model": "opus",
   "notes": [
-   "It draws a header string from func_801F08D4(1, 8, 2, 0), then one row per character through func_801E6D20, each row 13 pixels below the last. Each row gets that character's compatibility value for GF `arg5` and a colour derived from its status flags. If the party is locked (PARTY_LOCK_LOCKED), it lists only party members whose character ID is 8 to 10, in ID order; otherwise it lists every one of the 8 main characters whose CHAR_FLAG_PRESENT bit is set."
+   "It draws a header string from func_801F08D4(1, 8, 2, 0), then one row per character through func_801E6D20, each row 13 pixels below the last. Each row gets that character's compatibility value for GF `arg5` and a colour derived from its status flags. If the party is locked (PARTY_LOCK_LOCKED), it lists only party members whose character ID is 8 to 10, in ID order; otherwise it lists every one of the 8 main characters whose CHAR_FLAG_PRESENT bit is set.",
+   "It draws a header string from func_801F08D4(1, 8, 2, 0), then one row per character through func_801E6D20, each 13 pixels below the last, with that character's compatibility value for GF `arg5` and a colour derived from its status flags. If the party is locked (PARTY_LOCK_LOCKED) it lists only the party members, in order of character ID 8 to 10; otherwise it lists each of the 8 main characters whose CHAR_FLAG_PRESENT bit is set."
   ],
-  "status": "nonmatching",
-  "updated": "2026-12-19"
+  "status": "matched",
+  "updated": "2026-12-23"
  },
  "asm/ovl/menugf/nonmatchings/menugf/func_801E70A8": {
   "attempts": 1,
@@ -113,7 +132,7 @@
   "updated": "2026-12-22"
  },
  "asm/ovl/menugf/nonmatchings/menugf/func_801E7480": {
-  "attempts": 2,
+  "attempts": 6,
   "best_diff": 21,
   "hint_rounds": [
    {
@@ -121,17 +140,30 @@
     "best_before": 21,
     "date": "2026-12-19",
     "status": "skipped"
+   },
+   {
+    "best_after": null,
+    "best_before": 21,
+    "date": "2026-12-23",
+    "status": "stuck"
+   },
+   {
+    "best_after": 21,
+    "best_before": 21,
+    "date": "2026-12-23",
+    "status": "nonmatching"
    }
   ],
-  "model": "deepseek-v4.1-flash",
+  "model": "opus",
   "notes": [
-   "for a person: blocked in round 2: The match is stuck at 21 instructions: x and y land in s0/s1 where the asm has them in s1/s0, and one lw t0,72(sp) in the loop is scheduled earlier. Swapping the declaration order, the assignment order, and using arg3/arg4 directly (that one went to 50) didn't fix it. The weak equiv rating can't be fixed in C because it measures the original's instructions under random states; --trials 2000 gives \"ok ... 2000/2000 trials agree, 39 paths, 99% of the original's instructions ran, 99% in 5 or more trials\". A person needs to accept it in config/portability/equiv.txt, or the match needs finishing.",
    "best diff 21 (x/y register swap); C complete and equiv.py agrees at 3000 trials; weak at 200 trials, now baselined in config/portability/equiv.txt",
    "for a person: blocked in round 2: The only remaining review finding asks for `func_801F0FEC` in `include/menumain2.h` to return a pointer type instead of `u32`. Changing its prototype and definition changes code in matched callers (including `func_801F3ABC` in menumain2b, `func_801F66B0`, `func_801E5D04` in menusav, and `func_801E3EC0` in menututo) and raises about 115 compiler warnings across ten menu overlays because callers keep the cursor/result in `s32`. Clearing those warnings and restoring the matches requires retyping callers in many other overlays, outside this function, so a person must decide between that refactor and keeping the `u32` prototype.",
-   "Worth another try: later reviews accept a commented (void *) cast on func_801F0FEC's u32 result, because retyping it breaks menumain's match. Lesson from func_801E7988, func_801EBF08 and func_801E7318: the original passes positions through x and y locals that start at 0, sometimes with x + 72 where x is 0; literals lose the registers."
+   "Worth another try: later reviews accept a commented (void *) cast on func_801F0FEC's u32 result, because retyping it breaks menumain's match. Lesson from func_801E7988, func_801EBF08 and func_801E7318: the original passes positions through x and y locals that start at 0, sometimes with x + 72 where x is 0; literals lose the registers.",
+   "In the loop, the asm has \"addiu a1,sp,24 / lw t0,72(sp) / nop\" before \"addu v1,t0,v1\"; the C gives \"lw t0,72(sp) / addiu a1,sp,24\" and no nop. Every other instruction and register is the same. I tried ten new forms. The entry pointer written as in card.c's matched func_800369CC tied at 6. The others were worse: no info variable (92), &category[info] (87), a separate byte offset (56, two forms), and a pointer variable for buf (15 to 70, five forms).",
+   "Draws the ability a GF is currently learning: a heading string, then, if the GF's learning field is not 0, the ability's category icon and name. Below them it draws the \"complete\" icon if the ability's bit is set in completeAbilities, otherwise the AP stored for that ability slot, a separator and the value from the ability's kernel entry. It returns the updated display list pointer, and func_801E77B4 calls it last when drawing the GF panel."
   ],
-  "status": "stuck",
-  "updated": "2026-12-22"
+  "status": "nonmatching",
+  "updated": "2026-12-23"
  },
  "asm/ovl/menugf/nonmatchings/menugf/func_801E77B4": {
   "attempts": 2,
