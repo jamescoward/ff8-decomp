@@ -618,14 +618,16 @@ class Cpu:
 
 
 def definitions(text):
-    """The names of the functions a piece of C defines at its top level."""
+    """The names of the functions a piece of C defines at its top level, but for `static inline` ones:
+    the original has no such function, and its caller's check runs the code."""
     out, depth, head = [], 0, ""
     text = re.sub(r"/\*.*?\*/|//[^\n]*", " ", text, flags=re.S)
     for ch in re.sub(r"^\s*#.*$", "", text, flags=re.M):
         if ch == "{":
             if depth == 0:
                 m = re.search(r"\b(\w+)\s*\(([^()]|\([^()]*\))*\)\s*$", head)
-                if m and "=" not in head and m.group(1) not in ("if", "while", "for", "switch"):
+                if m and "=" not in head and m.group(1) not in ("if", "while", "for", "switch") \
+                        and not re.search(r"\bstatic\s+inline\b", head):
                     out.append(m.group(1))
             depth += 1
         elif ch == "}":
