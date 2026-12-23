@@ -10,6 +10,7 @@ enum PersistentStatusFlag {
     STATUS_SILENCE = 0x10,
     STATUS_BERSERK = 0x20,
     STATUS_ZOMBIE = 0x40,
+    STATUS_UNK80 = 0x80,
     STATUS_HP_CRITICAL = 0x100, // HP below a quarter of max
     STATUS_HP_LOW = 0x200 // HP below half of max
 };

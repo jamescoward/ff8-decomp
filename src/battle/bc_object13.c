@@ -479,9 +479,9 @@ s32 func_800C3418(func_800C3418_arg0 *arg0) {
  * @param a0 Value stored at handler offset 0xC.
  * @param a1 Byte stored at handler offset 0x10.
  */
-void func_800C3518(s32 a0, s32 a1) {
+void func_800C3518(BattleEffectSlot *a0, s32 a1) {
     u8 *result = func_800B2C58(func_800C3418);
-    *(s32 *)(result + 0xC) = a0;
+    *(BattleEffectSlot **)(result + 0xC) = a0;
     result[0x10] = a1;
     result[0x12] = 0;
     *(s32 *)(result + 0x1C) = 0xFF;
@@ -783,16 +783,16 @@ static s32 func_800C3C0C(func_800C3C0C_arg0 *arg0) {
  * @param a3 Halfword stored at handler offset 0x16.
  * @param a4 Word stored at handler offset 0x18.
  */
-void func_800C3DD4(s32 a0, s32 a1, s32 a2, s32 a3, s32 a4) {
+void func_800C3DD4(BattleEffectSlot *a0, BattleEffectSlot *a1, s32 a2, s32 a3, s32 a4) {
     u8 *result = func_800B2C58(func_800C3C0C);
     if (result != 0) {
-        *(s32 *)(result + 0xC) = a0;
-        *(s32 *)(result + 0x10) = a1;
+        *(BattleEffectSlot **)(result + 0xC) = a0;
+        *(BattleEffectSlot **)(result + 0x10) = a1;
         *(u8 *)(result + 0x14) = a2;
         *(u8 *)(result + 0x15) = 0xFF;
         *(u16 *)(result + 0x16) = a3;
         *(s32 *)(result + 0x18) = a4;
-        *(u16 *)(a1 + 2) |= 0x20;
+        a1->unk02 |= BATTLE_SLOT_UNK02_FLAG_UNK20;
     }
 }
 
@@ -809,16 +809,16 @@ void func_800C3DD4(s32 a0, s32 a1, s32 a2, s32 a3, s32 a4) {
  * @param a4 Halfword stored at handler offset 0x16.
  * @param a5 Word stored at handler offset 0x18.
  */
-void func_800C3E64(s32 a0, s32 a1, s32 a2, s32 a3, s32 a4, s32 a5) {
+void func_800C3E64(BattleEffectSlot *a0, BattleEffectSlot *a1, s32 a2, s32 a3, s32 a4, s32 a5) {
     u8 *result = func_800B2C58(func_800C3C0C);
     if (result != 0) {
-        *(s32 *)(result + 0xC) = a0;
-        *(s32 *)(result + 0x10) = a1;
+        *(BattleEffectSlot **)(result + 0xC) = a0;
+        *(BattleEffectSlot **)(result + 0x10) = a1;
         *(u8 *)(result + 0x14) = a2;
         *(u8 *)(result + 0x15) = a3;
         *(u16 *)(result + 0x16) = a4;
         *(s32 *)(result + 0x18) = a5;
-        *(u16 *)(a1 + 2) |= 0x20;
+        a1->unk02 |= BATTLE_SLOT_UNK02_FLAG_UNK20;
     }
 }
 
@@ -890,11 +890,11 @@ static s32 func_800C3FE8(func_800C3FE8_arg0 *arg0) {
  * @param a1 Second word value.
  * @param a2 Halfword value.
  */
-void func_800C40B4(s32 a0, s32 a1, s32 a2) {
+void func_800C40B4(BattleEffectSlot *a0, BattleEffectSlot *a1, s32 a2) {
     u8 *result = func_800B2C58(func_800C3FE8);
     if (result != 0) {
-        *(s32 *)(result + 0xC) = a0;
-        *(s32 *)(result + 0x10) = a1;
+        *(BattleEffectSlot **)(result + 0xC) = a0;
+        *(BattleEffectSlot **)(result + 0x10) = a1;
         *(u16 *)(result + 0x14) = a2;
         *(u16 *)(result + 0x16) = 0;
     }

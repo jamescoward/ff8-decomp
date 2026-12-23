@@ -31,9 +31,6 @@ s32 func_800CB0DC(BattleEffectPrim *arg0, u32 *arg1, s32 arg2, s32 arg3);
 s32 func_800CB464(BattleEffectPrim *arg0, u32 *arg1, s32 arg2, s32 arg3);
 s32 func_800CB820(BattleEffectPrim *arg0, u32 *arg1, s32 arg2, s32 arg3);
 
-/** @brief Per-frame step installed on the particle tasks. */
-extern void func_800CE158(s32 arg0);
-
 extern DR_AREA *func_800CEFA0(u32 *arg0, DR_AREA *arg1, RECT *arg2);
 
 void func_800CF3F0(DISPENV *a0);
@@ -44,7 +41,11 @@ void func_800CF4D4(s32 arg0);
 
 void func_800CF630(void);
 
+extern s32 D_800FB434;
 extern DRAWENV *D_800FB43C;
+extern u32 D_800FB458[];
+extern u32 *D_80102C58;
+extern u32 *D_80102C5C;
 
 void func_800CEC94(void);
 void func_800CED5C(void);
@@ -88,6 +89,8 @@ void func_800CF38C(void);
 s32 func_800CED3C(void);
 s32 func_800CED4C(void);
 s32 func_800CEDA4(void);
-s32 func_800CF3FC(void);
+s32 func_800CF3E0(void);
+
+DISPENV *func_800CF3FC(void);
 
 #endif /* BATTLE_BC_OBJECT16_H */

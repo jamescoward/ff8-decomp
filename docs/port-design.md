@@ -139,7 +139,7 @@ missing functions shows those.
 **Hardware registers.** The 47 SPU register addresses in matched sound C
 (sdk-replacement.md section 1) map to the emulated register file, like ff9-3ds's `PSX_HW`. D3
 replaces that mapping with the register ring. The MDEC-out DMA register polled in
-`src/movie/movie.c` maps to a port flag that says the decoder is idle. Any other
+`src/movie/movie.c` maps to a port flag that says the DMA is idle. Any other
 `0x1F80xxxx` address stops the program with its address.
 
 **Data defined in C.** Matched C has 13 definitions of initialised data, such as

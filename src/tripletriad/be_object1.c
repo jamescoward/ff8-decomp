@@ -7,9 +7,24 @@
 #include "tripletriad/be_object1.h"
 #include "tripletriad/be_object2.h"
 #include "tripletriad/be_object3.h"
+#include "tripletriad/be_object3b.h"
 #include "tripletriad/be_object4.h"
 #include "gamestate.h"
 
+static void func_800981BC(void) {
+    g_tripleTriadRules = D_80082C90.encounterPtr;
+    D_801A2C44 = D_80082C90.field_04;
+    if (g_tripleTriadRules & TT_RULE_UNK_80000000) {
+        D_801A2C70[0] = 2;
+        D_801A2C70[1] = 2;
+    } else if (g_tripleTriadRules & TT_RULE_UNK_40000000) {
+        D_801A2C70[0] = 3;
+        D_801A2C70[1] = 3;
+    } else {
+        D_801A2C70[0] = 3;
+        D_801A2C70[1] = 2;
+    }
+}
 
 /**
  * @brief Initialize the Triple Triad engine for a session: run the subsystem

@@ -253,11 +253,11 @@ void func_800C7354(struct EffectAttachment *arg0, MATRIX *arg1) {
  * @param a0 Source entity pointer (stored at result offset 0x20).
  * @param idx Index into D_800E6658 callback table.
  */
-void func_800C744C(s32 a0, s32 idx) {
+void func_800C744C(BattleEffectSlot *a0, s32 idx) {
     u8 *entry = func_800B2A84(D_800FB408, *(void **)(D_800E6658 + idx * 4));
     *(u16 *)(entry + 0xC) = 0;
     *(u16 *)(entry + 0xE) = 0;
-    *(s32 *)(entry + 0x20) = a0;
+    *(BattleEffectSlot **)(entry + 0x20) = a0;
 }
 
 /**

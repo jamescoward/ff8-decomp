@@ -109,3 +109,39 @@ src/world/we_object4.c | static DR_ENV      D_800D3D50 | extern DR_ENV      D_80
 src/world/we_object4.c | static OTSubSlot   D_800D3E50 | extern OTSubSlot   D_800D3E50 | 1
 src/world/we_object4.c | static OTSubSlot   D_800D4090 | extern OTSubSlot   D_800D4090 | 1
 src/world/we_object4.c | static DR_LOAD     D_800D42D0 | extern DR_LOAD     D_800D42D0 | 1
+
+# The game waits in an empty loop for its vblank handler to change a variable. PSY-Z has no
+# interrupts and runs the handler from VSync(), so the loop has to call it to end.
+src/battle/bc_object1.c |     while(g_renderMode != RENDER_IDLE);\n |     while (g_renderMode != RENDER_IDLE) { VSync(0); }\n | 1
+src/field/fe_object1.c |         while (g_fadeMode != 0) {}\n |         while (g_fadeMode != 0) { VSync(0); }\n | 1
+src/field/fe_object1.c |     while (g_renderMode == RENDER_BATTLE_RESULTS) {}\n |     while (g_renderMode == RENDER_BATTLE_RESULTS) { VSync(0); }\n | 1
+src/world/we_object0.c |         while (g_renderMode == RENDER_BATTLE_RESULTS) {\n        }\n |         while (g_renderMode == RENDER_BATTLE_RESULTS) {\n            VSync(0);\n        }\n | 1
+src/debug/debug.c |     while (g_renderMode != 0);\n |     while (g_renderMode != 0) { VSync(0); }\n | 1
+src/battle/bc_object17.c |     do {\n    } while (func_800CF3FC() != NULL);\n |     do {\n        VSync(0);\n    } while (func_800CF3FC() != NULL);\n | 1
+
+# A party member's ATB is 0 out of 0 until the battle sets it up, and this divides the two every
+# frame (docs/port-requests.md R31).
+src/battle/bc_object17.c | (s32)chr->currentAtb * 48 / (s32)chr->maxAtb | PORT_DIV((s32)chr->currentAtb * 48, (s32)chr->maxAtb) | 1
+
+# PSY-Z's VectorNormal returns nothing, and the battle uses the squared length the original leaves
+# in $v0 (port/sdk/psyq.c).
+include/psxsdk/libgte.h | s32 VectorNormal(VECTOR *v0, VECTOR *v1); | s32 port_VectorNormal(VECTOR *v0, VECTOR *v1);\n#define VectorNormal port_VectorNormal\n | 1
+
+# The battle and the world map start their own random sequences from the vblank count, which the
+# PS1 and the port reach at different numbers. In a fixture both start them from its seed=
+# (docs/port-plan.md task C8; SEEDS in port/tools/ram_compare.py for the emulator).
+src/battle/bc_object1.c | func_8009B198(VSync(-1)); | func_8009B198(port_scenario_seed(VSync(-1))); | 1
+src/world/we_object0.c | func_8009CCC8(VSync(-1));\n    func_8009C8CC(VSync(-1)); | func_8009CCC8(port_scenario_seed(VSync(-1)));\n    func_8009C8CC(port_scenario_seed(VSync(-1))); | 1
+
+# The battle's stage shows once its file has been read. A fixture picks the display buffer that
+# happens in, as if the read had ended a frame later (port_scenario_buffer).
+src/battle/bc_object10.c | if (D_800F1B90 >= 0) {\n            func_8013E000(0); | if (D_800F1B90 >= 0 && port_scenario_buffer(D_800E3F78)) {\n            func_8013E000(0); | 1
+
+# The same for the effects' load addresses (R24). The battle uses 0x801A0000 as a buffer under the
+# name of the effect that loads there, calls that effect through a cast of the buffer, and passes
+# all three effects' names as addresses to load to or copy to.
+include/battle/bc_object10.h | extern func_800B4BAC_buffer func_801A0000; | #define func_801A0000 (*(func_800B4BAC_buffer *)PSX_ADDR(0x801A0000)) | 1
+include/battle/bc_object11.h | #define FUNC_801A0000_ENTRY ((func_800B2A84_List *(*)(D_800F1698_Struct *))&func_801A0000) | #define FUNC_801A0000_ENTRY ((func_800B2A84_List *(*)(D_800F1698_Struct *))port_func_801A0000) | 1
+src/battle/bc_object11.c | func_800BD5B0(D_800F16A4->unk6, FUNC_801A0000_ENTRY); | func_800BD5B0(D_800F16A4->unk6, (void *)PSX_ADDR(0x801A0000)); | 4
+src/battle/bc_object11.c | func_800BD5B0(D_800F16A4->unk6, func_801B0000); | func_800BD5B0(D_800F16A4->unk6, (void *)PSX_ADDR(0x801B0000)); | 1
+src/battle/bc_object11.c | func_800B3574(func_80190000, | func_800B3574((void *)PSX_ADDR(0x80190000), | 2

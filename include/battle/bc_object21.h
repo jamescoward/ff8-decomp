@@ -9,6 +9,7 @@
 extern s32 func_800DD238(void);
 extern void func_800DD274(s32 a0);
 extern void func_800DD280(s32 a0);
+void func_800DDD70(s32 arg0);
 extern void func_800DD28C(void);
 extern void func_800DDEE0(void);
 extern void func_800DDF6C(void);
@@ -45,5 +46,7 @@ s32 func_800E0370(D_801032A0_Struct *arg0, s32 arg1, s32 arg2);
 void func_800E0478(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, BattleCommandArgument *(*arg5)(s32));
 
 BattleCommandArgument *func_800E034C(s32 index);
+
+void func_800DDD70(s32 arg0);
 
 #endif /* BC_OBJECT21_H */

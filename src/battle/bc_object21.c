@@ -36,6 +36,7 @@ extern u16 D_80103230;
 extern u8 D_80103340[];
 extern s16 D_801031A0;
 extern s16 D_80103198[];
+extern u8 D_801031B0[];
 extern u8 D_80103190[];
 extern u8 D_80103191[];
 void func_800DE0C0(void);
@@ -261,11 +262,6 @@ typedef struct {
 #define FUNC_800DE004_BUTTON_COUNT 5
 #define FUNC_800DE004_UNK20_UNK7 7
 #define FUNC_800DE004_UNK20_UNK80 0x80
-#define DUEL_BUTTON_FLAG_100 0x100
-#define DUEL_BUTTON_FLAG_200 0x200
-#define DUEL_BUTTON_FLAG_400 0x400
-#define DUEL_BUTTON_FLAG_800 0x800
-#define DUEL_BUTTON_UNK_FFFF 0xFFFF
 
 typedef struct {
     /** 0x00 */ s16 unk0;
@@ -376,6 +372,13 @@ typedef struct {
     /** 0x44 */ s16 unk44;
     /** 0x46 */ s16 unk46;
 } func_800DF310_scratch;
+
+typedef struct {
+    /** 0x00 */ u8 pad00[0x23];
+    /** 0x23 */ u8 unk23;
+    /** 0x24 */ u8 pad24[0x10];
+    /** 0x34 */ RECT unk34;
+} func_800DF4E4_scratch;
 
 static void func_800DDF98(func_800DDF98_arg0 *arg0);
 static TILE *func_800DD80C(u32 *arg0, TILE *arg1, u16 *arg2);
@@ -865,7 +868,52 @@ void func_800DDCC8(u8 *arg0) {
     work->unk58 = 0x1000;
 }
 
+#ifdef NON_MATCHING
+void func_800DDD70(s32 arg0) {
+    func_800DD28C_work *work;
+    func_800DD28C_scratch *spad;
+    u8 *savedGp;
+    u8 *usedGp;
+    s32 grey;
+    s32 i;
+
+    work = (func_800DD28C_work *)D_80103340;
+    work->unk48 = 0;
+    work->unk4A = 0;
+    D_80103188 = 0;
+    if (g_gameState.mainData.fieldD20 & (FIELD_D20_FLAG_1 | FIELD_D20_FLAG_8000)) {
+        arg0 = 0;
+    }
+    func_800DD274(arg0);
+    work->unk0 = 0;
+    func_800DD280(1);
+    EnterCriticalSection();
+    spad = (func_800DD28C_scratch *)getScratchAddr(0xE4);
+    GP_SAVE_SET(savedGp, spad);
+    if (arg0 != 0) {
+        for (i = 0; i < 32; i++) {
+            grey = i * 7;
+            work->unk5C[i] = grey | (grey << 16 | (grey << 8 | 0x62 << 24)); // code 0x62 in the top byte
+        }
+        work->unk52 = spad->unk2D;
+        work->unk53 = spad->unk2B;
+        work->unk54 = 0;
+        spad->unk2D = 6;
+        spad->unk2B = -2;
+        spad->unk1E |= FUNC_800DD28C_FLAG_1E_800 | FUNC_800DD28C_FLAG_1E_1000;
+        func_800D5C28(6, func_800DD28C, func_800DD86C, NULL);
+        func_800D5D08(6, 3);
+    } else {
+        spad->unk1E &= ~(FUNC_800DD28C_FLAG_1E_800 | FUNC_800DD28C_FLAG_1E_1000);
+        func_800D5C28(6, func_800DD28C, NULL, NULL);
+    }
+    ExitCriticalSection();
+    func_800DD28C();
+    GP_RESTORE_RET(savedGp, usedGp);
+}
+#else
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object21", func_800DDD70);
+#endif
 
 void func_800DDEE0(void) {
     s32 n;
@@ -1123,10 +1171,12 @@ INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object21", func_800DE6FC);
 #endif
 
 static inline s32 func_800DE8EC_unk(s32 arg0, s32 arg1) {
+    s32 mask;
     s32 i;
 
     for (i = 0; i < 32; i++) {
-        if (arg0 & (1 << i)) {
+        mask = 1 << i;
+        if (arg0 & mask) {
             if (arg1 == 0) {
                 return i;
             }
@@ -1136,19 +1186,16 @@ static inline s32 func_800DE8EC_unk(s32 arg0, s32 arg1) {
     return 0;
 }
 
-#ifdef NON_MATCHING
 void func_800DE8EC(func_800DE004_arg0 *arg0, s32 arg1) {
     DuelEntry *duels;
-    DuelEntry *duel;
     DuelSequence *sequences;
     u8 *nextSequence;
     u16 *buttons;
     s32 learned;
     s32 next;
     s32 id;
-    s32 flag;
+    u16 flag;
     s32 button;
-    s32 icon;
     s32 value;
     s32 i;
     s32 j;
@@ -1161,17 +1208,15 @@ void func_800DE8EC(func_800DE004_arg0 *arg0, s32 arg1) {
         next = *nextSequence++;
         id = sequences[next].startMove;
         arg0->unk1D[i] = next;
-        duel = &duels[id];
-        buttons = duel->buttons;
+        buttons = duels[id].buttons;
         flag = *buttons & DUEL_BUTTON_FLAG_100;
         for (j = 0; j < FUNC_800DE004_BUTTON_COUNT; j++) {
             button = *buttons++;
             if (button != DUEL_BUTTON_UNK_FFFF) {
-                icon = func_800DE8EC_unk(button & 0xF0FF, 0) - FUNC_800DE004_UNK20_UNK80;
+                arg0->unk20[i][j] = func_800DE8EC_unk(button & 0xF0FF, 0) - FUNC_800DE004_UNK20_UNK80;
             } else {
-                icon = FUNC_800DE004_UNK20_UNK7;
+                arg0->unk20[i][j] = FUNC_800DE004_UNK20_UNK7;
             }
-            arg0->unk20[i][j] = icon;
         }
         value = id;
         if (flag) {
@@ -1190,9 +1235,6 @@ void func_800DE8EC(func_800DE004_arg0 *arg0, s32 arg1) {
     arg0->unk16 = arg1;
     arg0->unk30 = 1;
 }
-#else
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object21", func_800DE8EC);
-#endif
 
 /**
  * @brief Process entity data inside a critical section.
@@ -1518,7 +1560,55 @@ TSPRT *func_800DF310(u32 *arg0, TSPRT *arg1) {
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object21", func_800DF310);
 #endif
 
+#ifdef NON_MATCHING
+TSPRT *func_800DF4E4(u32 *arg0, TSPRT *arg1) {
+    func_800DF4E4_scratch *spad;
+    u8 work[0x300]; // $gp points here while decodeMessage runs
+    u8 *savedGp;
+    u8 *workEnd;
+    u32 *ot;
+    TSPRT *prim;
+    s32 size;
+    s32 width;
+    s32 height;
+    s32 left;
+    s32 top;
+
+    func_800DF16C();
+    ot = &arg0[2];
+    if (func_8009A2E0() == 0) {
+        return arg1;
+    }
+    GP_SAVE_SET(savedGp, work);
+    decodeMessage(D_80103338, D_801031B0, -1);
+    GP_RESTORE_RET(savedGp, workEnd);
+    if (D_80103191[0] == 2) {
+        D_80103198[1] = 100;
+        return func_800DF310(ot, arg1);
+    }
+    size = getTextSizeB(D_801031B0);
+    height = size >> 16;
+    width = (size & 0xFFFF);
+    width = (width + 1) / 2 * 2;
+    left = (320 - width) / 2 - 1;
+    if (width < 36) {
+        width = 36;
+    }
+    top = (178 - height) / 2;
+    prim = func_800CEE34(ot, arg1, left, top + 8, D_801031B0, 7);
+    spad = (func_800DF4E4_scratch *)getScratchAddr(0xE4);
+    spad->unk34.w = width + 16;
+    spad->unk34.h = height + 14;
+    spad->unk34.y = top;
+    spad->unk34.x = (300 - width) / 2;
+    D_80103198[1] = top + height + 22;
+    spad->unk23 = 8;
+    prim = func_800CF1C0(ot, prim, ONE, (D_80103190[0] >> 4) & 1 ? 0 : 85);
+    return func_800DF310(ot, prim);
+}
+#else
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object21", func_800DF4E4);
+#endif
 
 /**
  * @brief Initialize display list handler and set screen parameters.
