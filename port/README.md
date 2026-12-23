@@ -64,20 +64,22 @@ and PSY-Z's SDL: `git -C port/psyz submodule update --init external/SDL`. Everyt
   then calls the game's `main`, which the link renames `ff8main`:
 
   ```
-  build/port/host/ff8 --disc "rom/<disc 1>.cue" [--overlay menumain] [--no-game] [--continue-missing]
+  build/port/host/ff8 --disc "rom/<disc 1>.cue" [--disc "<disc 2>.cue"]... [--overlay menumain] [--no-game] [--continue-missing]
                       [--software] [--scenario FILE] [--frames N] [--pad VBLANK:BUTTONS]... [--frame VBLANK:FILE]...
                       [--scenario-pokes FILE] [--ram-at FRAME:FILE]... [--watch-kernel] [--wav FILE]
   ```
 
   The disc may be a `.cue`, a raw `.bin` or an `.iso`. PSY-Z's libcd reads it through the
   runtime (`Psyz_CdSetReadCB`, with a Mode 2 header made up for an `.iso`'s sectors), so the game's
-  own reads work on all three; CD audio is PSY-Z's own, from a `.cue`'s tracks only. Overlays land
+  own reads work on all three; CD audio is PSY-Z's own, from a `.cue`'s tracks only. With several discs of
+  the game, it changes them by itself ("Several discs", below). Overlays land
   through the game's loader (task C5, `port/runtime/load.c`): the runtime follows the sectors
   libcd reads, and when the loader finishes a read (`port_cd_read_done`, from a patch to
   `src/cdread.c`, after an LZS-packed file is unpacked and before the read's callback runs) that
   covered an overlay's file and went to its load address, the overlay is relocated and made
   resident for the trampolines. Each overlay's place in `FF8DISC1.IMG` comes from
-  `config/SLUS_008.92_FF8DISC1.IMG.lock.yaml`, through `gen_link.py`'s overlay table. `--overlay`
+  `config/SLUS_008.92_FF8DISC1.IMG.lock.yaml`, through `gen_link.py`'s overlay table; on another disc, from
+  the disc's own tables. `--overlay`
   loads an overlay before the game starts by calling the same loader (`cdReadSync`, or
   `cdReadAsyncSync` for a packed file), by its file's name: `menumain`, `field`, `mag001` (the
   link's `effect_001`). `--continue-missing` logs each missing function once and returns 0 from
@@ -193,6 +195,32 @@ and PSY-Z's SDL: `git -C port/psyz submodule update --init external/SDL`. Everyt
   the disc binaries' data, other than what the C itself defines (with `--linkinfo`, the data
   objects in `gen_link.py`'s "defined in C" list). CI runs it on the host program.
 
+### Several discs
+
+All four discs have the same main program and the same overlays, but for tables of what is on each disc. So
+the program is built for disc 1, `psxrel.bin` is made from disc 1, and both run any disc. A few leftover bytes
+between strings and tables differ too, which nothing reads. `port/runtime/load.c` finds the rest when the
+disc is in the drive:
+
+- where the overlays are: from the disc's table of contents and the tables in the battle's and the field's
+  overlay. `psxrel.bin` says which entry is each overlay's;
+- the field overlay's tables of the disc's fields and movies. They are longer on disc 2 and move the data
+  behind them by 4200 bytes, and the addresses in the overlay's code with it. The runtime reads the new
+  addresses from that code, keeps the tables in memory of its own, and moves the rest back to where disc 1 has it.
+
+When the game asks for another disc, its screen calls `port_disc_insert` first (`port/config/patches.txt`).
+If the user has that disc's image, it is in the drive at once, and the screen doesn't show. Without it, the game
+asks, as on the PS1. `disc=2` in a fixture starts on disc 2:
+
+```
+build/port/host/ff8 --disc "rom/<disc 1>.cue" --disc "<disc 2>.cue" --scenario FIXTURE
+```
+
+A fixture for the world map with `disc=` needs that disc's image first, or alone: it starts as if from a field,
+and the change of discs has replaced the field's overlay. `ram_compare.py` runs a fixture with `disc=` on
+the PS1 emulator too, but the data after the field's tables has another address there, so its list of
+differences is long. Discs 3 and 4 haven't been tried.
+
 ### Sound
 
 The game's sound driver writes the SPU's registers itself, so the port emulates the SPU at register
@@ -268,8 +296,8 @@ clock, the pads, HOME and sleep, and the data folder before `main` runs:
 
 The data folder is the `.3dsx`'s folder on the SD card: put `ff8.3dsx` in `sdmc:/3ds/ff8/`. A
 `.3dsx` started without a folder (sent with `3dslink`, or by an emulator) uses `sdmc:/psyz/`. The
-folder holds disc 1 (a `.cue` with its `.bin`, a `.bin` or an `.iso`: the folder's only image, or
-the one whose name has "disc 1" in it, or the first argument, `3dslink ff8.3dsx -a DISC`), and
+folder holds disc 1 and any others of the game (each a `.cue` with its `.bin`, a `.bin` or an `.iso`; what they are
+called doesn't matter, and an argument, `3dslink ff8.3dsx -a DISC`, is used alone), and
 `psxrel.bin` made for the 3DS's link: `python3 port/tools/gen_relocs.py
 build/port/3ds/gen/linkinfo.json build/port/3ds/psxrel.bin build/port/3ds/relocs.txt`. The host's
 `psxrel.bin` is refused, since the two links differ. PSY-Z keeps the memory cards there (`bu00/`,

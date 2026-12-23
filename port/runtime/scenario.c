@@ -22,6 +22,8 @@
  *                   strong as the game starts them, 2 with 1 HP each, 3 at a high level
  *   var256=N        the field scripts' variable 256, which most of them look at to see how far the
  *                   story is
+ *   disc=N          the disc of the game it is on, 1 to 4, which the program needs the image of. Without it,
+ *                   disc 1: a new game asks for that one
  *   reads=F,F,...   battle: the frames, counted as --ram-at counts them, in which the first reads the
  *                   battle starts after frame 1 count as done. A PS1 takes longer over each than the port
  *   pad=F:B,F:B,... pad 1's buttons from frame F of the mode on, counted as --ram-at counts them, as
@@ -41,7 +43,8 @@
 PortScenario port_scenario = {
     PORT_SCENARIO_NONE,  PORT_SCENARIO_UNSET, PORT_SCENARIO_UNSET, PORT_SCENARIO_UNSET, PORT_SCENARIO_UNSET,
     PORT_SCENARIO_UNSET, PORT_SCENARIO_UNSET, PORT_SCENARIO_UNSET, PORT_SCENARIO_UNSET, PORT_SCENARIO_UNSET,
-    PORT_SCENARIO_UNSET, PORT_SCENARIO_UNSET, PORT_SCENARIO_UNSET, PORT_SCENARIO_UNSET, PORT_SCENARIO_UNSET, PORT_SCENARIO_UNSET,
+    PORT_SCENARIO_UNSET, PORT_SCENARIO_UNSET, PORT_SCENARIO_UNSET, PORT_SCENARIO_UNSET, PORT_SCENARIO_UNSET,
+    PORT_SCENARIO_UNSET, PORT_SCENARIO_UNSET,
 };
 
 #define MAX_READS 16
@@ -69,7 +72,7 @@ static const struct {
     {"seed", &port_scenario.seed},         {"buffer", &port_scenario.buffer},
     {"movie", &port_scenario.movie},       {"party1", &port_scenario.party1},
     {"party2", &port_scenario.party2},     {"var256", &port_scenario.var256},
-    {"kit", &port_scenario.kit},
+    {"kit", &port_scenario.kit},           {"disc", &port_scenario.disc},
 };
 
 /* A whole decimal or 0x number, with an optional minus sign. Returns 0 when s isn't one. */
@@ -254,6 +257,9 @@ void port_scenario_started(void) {
         if (port_scenario.seed != PORT_SCENARIO_UNSET) {
             fprintf(pokes, "seed %u\n", (unsigned int)port_scenario.seed);
         }
+        if (port_scenario.disc > 1) {
+            fprintf(pokes, "disc %d\n", port_scenario.disc);
+        }
         for (i = 0; i < npads; i++) {
             fprintf(pokes, "pad %u %u\n", pads[i].frame, pads[i].buttons);
         }
@@ -272,19 +278,16 @@ unsigned int port_scenario_pad(void) {
     return buttons;
 }
 
-/* The field overlay's table of movies (g_movieTable): the first sector and the size of movie.ovl, then
- * of each movie of the disc. */
-#define MOVIE_TABLE 0x800C2D14
-#define MOVIE_TABLE_ENTRIES 32
 #define OPENING_MOVIE 30
 
 void port_scenario_field_landed(void) {
-    uint32_t(*movies)[2] = (uint32_t(*)[2])(psx_ram + (MOVIE_TABLE & (PSX_RAM_SIZE - 1))) + 1;
+    /* The first sector and the size of movie.ovl, then of each movie of the disc. */
+    uint32_t(*movies)[2] = (uint32_t(*)[2])port_field_movies + 1;
     int movie = port_scenario.movie;
     if (movie == PORT_SCENARIO_UNSET) {
         return;
     }
-    if (movie < 0 || movie >= MOVIE_TABLE_ENTRIES - 1 || movies[movie][1] == 0) {
+    if (movie < 0 || movie >= (int)port_field_movie_count - 1 || movies[movie][1] == 0) {
         port_fatal("the disc has no movie %d", movie);
     }
     port_log("scenario: movie %d, %u bytes from sector %u\n", movie, (unsigned int)movies[movie][1],

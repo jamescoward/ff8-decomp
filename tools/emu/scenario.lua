@@ -10,6 +10,8 @@
 -- EMU_SCENARIO names the file the port wrote with --scenario-pokes. Its lines are
 --   ADDRESS HEXBYTES    put the bytes at the address
 --   seed N              call the game's srand with N
+--   disc N              the disc in the drive isn't the first: put the bytes there before main looks
+--                       whether it is the one a new game wants, too
 --   pad FRAME BUTTONS   hold these buttons on pad 1 from that frame on, counted as EMU_RAM_AT counts
 --                       them, as the game's pad word has them (0x0040 Cross, 0x1000 Up, 0 none)
 -- They are applied where main is about to enter the first mode of a new game, which is where
@@ -30,6 +32,8 @@ local mem = ffi.cast('uint8_t*', PCSX.getMemPtr())
 -- The top of the loop in main (src/main.c) that reads g_gameMode and runs that mode.
 local MODE_LOOP = 0x8001200C
 local SRAND = 0x80047D04
+-- Where main, once a new game is set up, starts to compare the disc in the drive with the one the game wants.
+local DISC_CHECK = 0x80011FA0
 
 -- In the title menu (menusav.ovl), right after it puts the hand on Continue: the call that
 -- follows the store to the menu's titleCursor, with the first bytes of its code and the
@@ -47,13 +51,15 @@ local function matches(a, sig)
   return true
 end
 
-local pokes, pads, seed = {}, {}, nil
+local pokes, pads, seed, disc = {}, {}, nil, nil
 for line in io.lines(os.getenv('EMU_SCENARIO')) do
   local addr, bytes = line:match('^(%x%x%x%x%x%x%x%x)%s+(%x+)')
   if addr then
     pokes[#pokes + 1] = { at = bit.band(tonumber(addr, 16), 0x1fffff), bytes = bytes }
   elseif line:match('^seed%s') then
     seed = tonumber(line:match('^seed%s+(%d+)'))
+  elseif line:match('^disc%s') then
+    disc = tonumber(line:match('^disc%s+(%d+)'))
   elseif line:match('^pad%s') then
     local frame, buttons = line:match('^pad%s+(%d+)%s+(%d+)')
     pads[#pads + 1] = { frame = tonumber(frame), buttons = tonumber(buttons) }
@@ -103,14 +109,25 @@ end)
 local saved = {}
 local frames, nextDump, nextPad = 0, 1, 1
 
+local function applyPokes()
+  for _, p in ipairs(pokes) do
+    for i = 0, #p.bytes / 2 - 1 do
+      mem[p.at + i] = tonumber(p.bytes:sub(i * 2 + 1, i * 2 + 2), 16)
+    end
+  end
+end
+
+if disc then
+  scenarioDisc = PCSX.addBreakpoint(DISC_CHECK, 'Exec', 4, 'scenario disc', function()
+    if state == 0 then applyPokes() end
+    return true
+  end)
+end
+
 scenarioStart = PCSX.addBreakpoint(MODE_LOOP, 'Exec', 4, 'scenario start', function()
   local regs = PCSX.getRegisters()
   if state == 0 then
-    for _, p in ipairs(pokes) do
-      for i = 0, #p.bytes / 2 - 1 do
-        mem[p.at + i] = tonumber(p.bytes:sub(i * 2 + 1, i * 2 + 2), 16)
-      end
-    end
+    applyPokes()
     if seed then
       -- Run srand(seed) and come back here: the BIOS keeps the seed, wherever it likes.
       for i = 0, 31 do saved[i] = regs.GPR.r[i] end
