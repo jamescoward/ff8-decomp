@@ -44,6 +44,14 @@ extern uint32_t port_gp;
 #define PSX_SLOT_COUNT 7
 extern uint16_t psx_ovl_resident[PSX_SLOT_COUNT];
 
+/* --- a second core (host/async.c, 3ds/async.c) --------------------------------------------------- */
+
+/* Run fn(arg) on the worker thread, once the job before it is done. Returns 0 when there is no worker:
+ * the caller does the job itself. */
+int plat_async(void (*fn)(void *), void *arg);
+/* Wait until the worker has nothing to do. */
+void plat_async_wait(void);
+
 /* --- messages ------------------------------------------------------------------------------------ */
 
 void port_log(const char *fmt, ...) __attribute__((format(printf, 1, 2)));

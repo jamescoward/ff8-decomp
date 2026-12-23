@@ -220,6 +220,7 @@ def play(args, user, folder):
         if happened:
             window_shot(screen, os.path.join(args.out, "end.window.png"))
     finally:
+        signal.signal(signal.SIGTERM, signal.SIG_IGN)
         if azahar:
             stop(azahar)
         for process in (manager, display):

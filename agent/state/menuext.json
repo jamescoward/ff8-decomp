@@ -27,9 +27,38 @@
   "status": "matched",
   "updated": "2026-12-20"
  },
+ "asm/ovl/menuext/nonmatchings/menuext/func_801E64B4": {
+  "attempts": 1,
+  "model": "opus",
+  "notes": [
+   "Carries out the exchange for the entry selected by unk4D, repeated unk4F times. Depending on unk45 (0 to 4), it adds the output item or magic, removes the input items, magic or cards, and refreshes the character's data in the cases that change magic. It then checks the entry list again with what is left of the input and returns 1 if another exchange is still possible, otherwise 0. func_801E6748 calls it in state 42 and uses the result to choose the next state."
+  ],
+  "status": "matched",
+  "updated": "2026-12-22"
+ },
+ "asm/ovl/menuext/nonmatchings/menuext/func_801E6748": {
+  "attempts": 2,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": 0,
+    "date": "2026-12-22",
+    "status": "matched"
+   }
+  ],
+  "model": "opus",
+  "notes": [
+   "for a person: blocked in round 2: The function matches, but arg_check fails on \"CALL menuext func_801E61B4 src/menu/menuext/menuext.c\", and only a config/ change can clear it. The already matched func_801E61B4 reads a leftover $a1 when unk45 is above 4, and both call sites set only $a0, so any C fix changes the bytes. A person needs to add the baseline line given above to config/portability/arg_check.txt; the other four portability checks have no new findings.",
+   "Unblocked: the arg_check finding for func_801E61B4 is now in the baseline; the C matches.",
+   "Per-frame state machine for the menuext screen. It reads the menu pad input and the state number at offset 0x10 of the context, then handles the opening and closing transitions, list cursor and page changes, picking a character or magic slot, message dialogs, and choosing an amount before calling func_801E64B4. It ends every call by passing the value at offset 0x38 to func_801F0948, and func_801E8840 is its only caller."
+  ],
+  "status": "matched",
+  "updated": "2026-12-22"
+ },
  "asm/ovl/menuext/nonmatchings/menuext/func_801E76D4": {
-  "attempts": 3,
-  "best_diff": 3,
+  "attempts": 4,
+  "best_diff": 0,
   "hint_rounds": [
    {
     "best_after": null,
@@ -38,13 +67,14 @@
     "status": "stuck"
    }
   ],
-  "model": "deepseek-v4.1-flash",
+  "model": "opus",
   "notes": [
    "Only the x coordinate is wrong (asm offsets 0xb0-0xb8). The target loads arg4 into v0, adds 13 and then adds windowBackgroundRect.x. gcc reassociates `rect.x + (arg4 + 13)` into `(rect.x + 13) + arg4`, so one instruction moves. Putting arg4 + 13 in a temporary or another local stops the reassociation, but then arg3 and the g_menuDisplayCfg %hi pointer swap s0/s1 (22 diffs) or the loads come out in another order (9-35 diffs). Changing the declaration order, the statement order, `+=` forms and writing into arg4 didn't help. Packing the final call's coordinate through a local, `x1 = x2 + 0x91`, fixed the scheduling at the end of the function.",
-   "out of time before round 3"
+   "out of time before round 3",
+   "Row callback that func_801E79C8 passes to func_801EFBB4 when ctx->unk45 is not 4. It reads a two-byte entry (id and quantity) at page * 11 + row from the table at ctx->unk30 and returns arg1 unchanged if either byte is 0. Otherwise it draws an icon chosen by func_801F6B28(id), the item name and the quantity, with the text and number colour taken from the sign of func_801E5B88's result."
   ],
-  "status": "stuck",
-  "updated": "2026-12-20"
+  "status": "matched",
+  "updated": "2026-12-22"
  },
  "asm/ovl/menuext/nonmatchings/menuext/func_801E7858": {
   "attempts": 2,
@@ -52,10 +82,11 @@
   "model": "deepseek-v4.1-flash",
   "notes": [
    "The function body and call sequence align instruction-for-instruction in control flow and arithmetic, but GCC 2.7.2 assigns the x/global-address value to s1 and the arg3/y value to s0, while the target has them swapped (s0 for x, s1 for arg3/y). Splitting x and y through temporaries fixed expression reassociation and shortened the diff to 21 instructions, but the remaining differences are all register swaps between those two values; I could not force the allocator to reverse them within the diff budget.",
-   "Uses the passed column/index to read an id and quantity from the context's table and returns the packet cursor unchanged when either is zero. Otherwise it derives a direction from the context state, computes the item's screen position from the window rectangle and offsets, and draws the icon, an item icon/name pair, and the quantity number in order."
+   "Uses the passed column/index to read an id and quantity from the context's table and returns the packet cursor unchanged when either is zero. Otherwise it derives a direction from the context state, computes the item's screen position from the window rectangle and offsets, and draws the icon, an item icon/name pair, and the quantity number in order.",
+   "The twin func_801E76D4 matched in this file: offsets in their own variables (offsetX, offsetY), and the packed number position built in one variable that first holds x + 145. The same shape should fix the s0/s1 swap here. Draws one row of the list: icon, name and quantity."
   ],
   "status": "nonmatching",
-  "updated": "2026-12-20"
+  "updated": "2026-12-22"
  },
  "asm/ovl/menuext/nonmatchings/menuext/func_801E79C8": {
   "attempts": 1,
@@ -72,10 +103,11 @@
   "best_diff": 12,
   "model": "deepseek-v4.1-flash",
   "notes": [
-   "The C is 12 instructions off: the global allocator assigns arg1 to s1 and textX to s2, while the target has textX in s1 and arg1 in s2. Tried statement reorderings, temporaries, block scoping, declaration order, type changes and redundant assignments; none changed the allocator priority ordering without disturbing other registers or instruction scheduling."
+   "The C is 12 instructions off: the global allocator assigns arg1 to s1 and textX to s2, while the target has textX in s1 and arg1 in s2. Tried statement reorderings, temporaries, block scoping, declaration order, type changes and redundant assignments; none changed the allocator priority ordering without disturbing other registers or instruction scheduling.",
+   "The twin func_801E76D4 matched in this file with offsets in their own variables and one variable reused for the x half and then the whole packed position; the arg1/textX swap here may have the same cause."
   ],
   "status": "stuck",
-  "updated": "2026-12-20"
+  "updated": "2026-12-22"
  },
  "asm/ovl/menuext/nonmatchings/menuext/func_801E7C9C": {
   "attempts": 1,
@@ -103,10 +135,11 @@
   "model": "opus",
   "notes": [
    "All register assignments and body instructions match, but the three-instruction address calculation for `&g_gameState.chars[arg4]` (`lui/lw/addiu`) is scheduled before the prologue saves/copies of s0 and s1 instead of after them. Tried declaration and initialization orders, separate assignments, expression forms, added temporaries, type changes, and register qualifiers; these either kept the group early or swapped the s0/s4 assignments.",
-   "for a person: blocked in round 2: The match is still 5 instructions off: the two argument copies `move s0,s6` and `move s1,a3` come out in the wrong order; adding x and y locals, moving the declarations and changing which name each call uses made it 10 to 45. equiv.py's only disagreement (trial 193) is a tool artifact: both versions pass 0x801F179C (arg2 + 0x74) to func_8002C56C, but equiv.py's `alias` table (equiv.py:1053) includes the absolute symbol func_801F179C = 0x801F179C, which the C's link needs because func_801E8840's INCLUDE_ASM calls it. So the C's argument shows as a number while the original's shows as \"stack\", and the hashed stub return differs. Fixing it needs a change in tools/ (alias only for symbols defined in the C's own image, or the stack check first) or a baseline entry under config/portability/, which is for a person to decide."
+   "for a person: blocked in round 2: The match is still 5 instructions off: the two argument copies `move s0,s6` and `move s1,a3` come out in the wrong order; adding x and y locals, moving the declarations and changing which name each call uses made it 10 to 45. equiv.py's only disagreement (trial 193) is a tool artifact: both versions pass 0x801F179C (arg2 + 0x74) to func_8002C56C, but equiv.py's `alias` table (equiv.py:1053) includes the absolute symbol func_801F179C = 0x801F179C, which the C's link needs because func_801E8840's INCLUDE_ASM calls it. So the C's argument shows as a number while the original's shows as \"stack\", and the hashed stub return differs. Fixing it needs a change in tools/ (alias only for symbols defined in the C's own image, or the stack check first) or a baseline entry under config/portability/, which is for a person to decide.",
+   "Worth another try: func_801E8840 is C now, so the equiv.py alias problem may be gone. Lesson from func_801E7988, func_801EBF08 and func_801E7318: the original passes positions through x and y locals that start at 0, sometimes with x + 72 where x is 0; literals lose the registers."
   ],
-  "status": "skipped",
-  "updated": "2026-12-20"
+  "status": "stuck",
+  "updated": "2026-12-22"
  },
  "asm/ovl/menuext/nonmatchings/menuext/func_801E81C8": {
   "attempts": 1,
@@ -117,6 +150,25 @@
   ],
   "status": "matched",
   "updated": "2026-12-20"
+ },
+ "asm/ovl/menuext/nonmatchings/menuext/func_801E82B4": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Draws a menu window for the currently selected entry (unk4D) of the unk24 table. It has a text line centred at the top, sized to fit the text (at least 206 wide, and centred on a 384 wide screen when the text is 190 or wider), then three label and number rows: the input's name with unk4E minus unk4F times the entry's unk06, menu text 9 with unk4F, and the output's name with unk50 plus unk4F times the entry's unk02, limited to 0 to 100. func_801E8598 calls it when unk51 is not zero, and it returns the advanced packet pointer."
+  ],
+  "status": "matched",
+  "updated": "2026-12-22"
+ },
+ "asm/ovl/menuext/nonmatchings/menuext/func_801E8598": {
+  "attempts": 1,
+  "model": "opus",
+  "notes": [
+   "Draw callback that func_801E8840 registers with func_801F179C for the menuext screen. When the context's unk38 is nonzero it sets the menu brightness from it, draws the ability name window and the message row, draws the func_801E82B4 panel if unk51 is set, then picks the remaining panels from unk45 (0: character list, character/magic panel and item list; 2: a panel whose x position follows the easing table, plus the character list; 1, 3 and 4: the item or card list). It returns the advanced packet cursor."
+  ],
+  "status": "matched",
+  "updated": "2026-12-22"
  },
  "asm/ovl/menuext/nonmatchings/menuext/func_801E8840": {
   "attempts": 1,

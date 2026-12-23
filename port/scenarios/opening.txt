@@ -1,0 +1,4 @@
+# The field a new game starts in, which plays the opening movie.
+kind=field
+field=74
+seed=1

@@ -180,8 +180,8 @@
   "updated": "2026-12-20"
  },
  "asm/ovl/menupty/nonmatchings/menupty/func_801E7318": {
-  "attempts": 8,
-  "best_diff": 6,
+  "attempts": 9,
+  "best_diff": 0,
   "hint_rounds": [
    {
     "best_after": 0,
@@ -200,18 +200,24 @@
     "best_before": 0,
     "date": "2026-12-20",
     "status": "stuck"
+   },
+   {
+    "best_after": 0,
+    "best_before": 6,
+    "date": "2026-12-22",
+    "status": "matched"
    }
   ],
-  "model": "deepseek-v4.1-flash",
+  "model": "opus",
   "notes": [
-   "out of time before round 2",
    "The C covers the whole function and matches every call and store; only the instruction scheduling around offset 0x64 differs. The target moves the call result into s0 before loading arg0->unk3E and fills the branch delay slot with move a0,s1, while the compiled C loads arg0->unk3E first and sinks the s0 move into the branch delay slot; none of the source-order, type, prototype, or control-flow variants tried changed this.",
    "None; matched after adding an empty do/while(0) basic-block boundary between the second call and the unk3E condition so the call result store stays ahead of the condition load.",
    "Matched, but only with a non-empty `do { if (arg0->unk3E != 0) {...} } while (0);` around the unk3E test; it is not the empty do/while, but it is the same loop-note effect, so the orchestrator should decide whether it is acceptable. No natural form matched: a second result local either leaves the 6-instruction difference or fixes the order and adds a `move v1,s0`, and the same block around the two unconditional calls moves a `sw zero,16(sp)` in the first call. The file now has 2 compiler warnings where it had 1 (the old \"declared static but never defined\" is gone): line 723, func_801E72BC returns the unprototyped func_801F4274 as a pointer, and line 830, func_801F179C takes a `MenuDrawCallback` typed as returning s32 while this callback returns the packet pointer. I found no way to remove either without a cast or a change outside this file.",
-   "out of time before round 2"
+   "out of time before round 2",
+   "Draw callback that func_801E7584 passes to func_801F179C together with func_801E5F94. It sets the menu brightness from unk26 and always makes the func_801E6898 and func_801E6948 draw calls. It then draws further parts depending on unk3E, unk3F, unk3A and unk3C, with the brightness scaled by unk3A or unk3C for the last two, and returns the updated primitive pointer."
   ],
-  "status": "stuck",
-  "updated": "2026-12-20"
+  "status": "matched",
+  "updated": "2026-12-22"
  },
  "asm/ovl/menupty/nonmatchings/menupty/func_801E7584": {
   "attempts": 2,
@@ -235,14 +241,44 @@
   "updated": "2026-12-20"
  },
  "asm/ovl/menupty/nonmatchings/menupty/func_801E7A6C": {
-  "attempts": 1,
+  "attempts": 2,
   "best_diff": 0,
-  "model": "deepseek-v4.1-flash",
-  "notes": [
-   "for a person: blocked in round 2: The function matches, but arg_check reports the 0-argument call to func_80036C74 as passing too few arguments because that function's uninitialized locals occupy $a0/$a1 (R15); the correct 0-argument call is already baselined for main, and adding the matching CALL menupty entry to config/portability/arg_check.txt is a config change workers are forbidden to make, while passing arguments changes the generated code."
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": 0,
+    "date": "2026-12-22",
+    "status": "matched"
+   }
   ],
-  "status": "skipped",
-  "updated": "2026-12-20"
+  "model": "opus",
+  "notes": [
+   "for a person: blocked in round 2: The function matches, but arg_check reports the 0-argument call to func_80036C74 as passing too few arguments because that function's uninitialized locals occupy $a0/$a1 (R15); the correct 0-argument call is already baselined for main, and adding the matching CALL menupty entry to config/portability/arg_check.txt is a config change workers are forbidden to make, while passing arguments changes the generated code.",
+   "Unblocked: the arg_check finding for func_80036C74 is now in the baseline.",
+   "Sets the first character's characterId to 0, sets the PARTY_LOCK_LOCKED bit, and empties the three partyMembers and battleParty slots. For each of the three bits set in func_801F0028()'s result whose byte in arg0->unk38 isn't 0xFF, it stores the bit index + 8 as that character's characterId and in the next battleParty slot, and the byte itself in the next partyMembers slot; it then swaps partyMembers 0 and 1 and calls func_80036C74(). Its caller func_801E7B9C runs it once arg0->unk26 has counted down to 0, just before recalcPartyStats()."
+  ],
+  "status": "matched",
+  "updated": "2026-12-22"
+ },
+ "asm/ovl/menupty/nonmatchings/menupty/func_801E7B9C": {
+  "attempts": 2,
+  "hint_rounds": [
+   {
+    "best_after": null,
+    "best_before": null,
+    "date": "2026-12-22",
+    "status": "nonmatching"
+   }
+  ],
+  "model": "opus",
+  "notes": [
+   "for a person: blocked in round 2: The guarded NON_MATCHING block is complete, but equiv.py still exits 1 as weak, and only a config/ change can clear that. It needs a plain weak-evidence line in config/portability/equiv.txt, which the orchestrator may add (proposed text in notes). Separately, a real match needs a person to split menupty.c in config/ff8.yaml, somewhere after func_801E5F94 and at or before func_801E7B9C: the two jump tables sit at 4 mod 8 and 0 mod 8, which one object can't produce.",
+   "Unblocked: its weak equiv.py evidence is now in the baseline; a real match still needs a config split for the jump table.",
+   "Per-frame input and state handler for the party menu screen, switching on the halfword at 0x10 of its work struct (states 0 to 23). It moves the cursors, swaps party members between slots, shows a confirmation prompt for some swaps, refuses to leave with an empty active slot or when every active member is knocked out, opens and closes a view of the selected member, and applies the party and recalculates stats on exit.",
+   "Per-frame update of the menupty screen: a 24-state machine on unk10 that reads the pad, moves the cursors, swaps characters between the 3-entry and 8-entry lists, fades the views and stores the party on leaving. For a person: every instruction matches when the state field is written through u16 *state = &arg0->unk10, and the PADRup loop in case 3 uses one local for both 1 << i and INVALID_ID and jumps with goto into the refuse branch. Only the jump table's alignment is left, which needs menupty.c split in config/ff8.yaml between func_801E5F94 and func_801E7B9C."
+  ],
+  "status": "nonmatching",
+  "updated": "2026-12-22"
  },
  "asm/ovl/menupty/nonmatchings/menupty/func_801E88B4": {
   "attempts": 1,
@@ -313,6 +349,25 @@
   ],
   "status": "matched",
   "updated": "2026-12-20"
+ },
+ "asm/ovl/menupty/nonmatchings/menupty/func_801E8E00": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Draws one 170x40 menu window at (arg3 + 192, arg4 + 176) and returns the advanced primitive pointer. When unk43 is 1 or 3 it shows a character's name, level and current/max HP, in a colour taken from their status flags. When unk43 is 2 it shows the name for id unk31 + 8, followed by the character stored in unk38[unk31] between two menu strings if that slot isn't empty. Its only caller is func_801E90D0, which calls it when unk2A is non-zero."
+  ],
+  "status": "matched",
+  "updated": "2026-12-22"
+ },
+ "asm/ovl/menupty/nonmatchings/menupty/func_801E90D0": {
+  "attempts": 1,
+  "best_diff": 0,
+  "notes": [
+   "Draws one frame of the party screen: sets the menu brightness, draws the optional message and window, the party and portrait panels faded by one brightness factor, and the selected member's detail panels faded by another. Adopted from agent-run-menu-20261220-1933."
+  ],
+  "status": "matched",
+  "updated": "2026-12-22"
  },
  "asm/ovl/menupty/nonmatchings/menupty/func_801E92B8": {
   "attempts": 1,

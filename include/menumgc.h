@@ -93,7 +93,7 @@ typedef struct {
     /* 0x6A */ u8 refreshHelpText;     /**< While set, a character switch re-fetches the current command's description into itemPtr. */
     /* 0x6B */ u8 pad6B[0x1];          /**< Padding; no reader in menumgc. */
     /* 0x6C */ u16 discardReturnState; /**< State to resume when the discard prompt closes. */
-    /* 0x6E */ u16 discardPromptOpen;  /**< Non-zero while the discard prompt is up; the draw callback then draws its yes/no window. */
+    /* 0x6E */ s16 discardPromptOpen;  /**< Non-zero while the discard prompt is up; the draw callback then draws its yes/no window. */
     /* 0x70 */ s8 yesNoCursor;         /**< Cursor in the yes/no boxes: 0 accepts, 1 (the preset on open) declines. */
     /* 0x71 */ s8 sortCursor;          /**< Selected line of the Sort popup, also the option handed to func_801E64FC. */
     /* 0x72 */ s8 sortOptionCount;     /**< Number of Sort popup lines, counted from D_801EC820 at entry; it also sets the popup's height. */

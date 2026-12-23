@@ -37,8 +37,12 @@ EMU = os.path.join(ROOT, "emu", "squashfs-root", "usr", "bin", "pcsx-redux")
 MARKS = {
     "field": ("field", "func_80099180", 300),
     "world": ("world", "func_800A01DC", 1),
-    "battle": ("battle", "func_800BAEE8", 25),
+    "battle": ("battle", "func_800BAEE8", 1),
 }
+
+# The functions of that overlay that start a random sequence from a vblank count, which the port
+# starts from the fixture's seed (port_scenario_seed, port/config/patches.txt).
+SEEDS = {"field": [], "world": ["func_8009CCC8", "func_8009C8CC"], "battle": ["func_8009B198"]}
 
 
 def kind_of(fixture):
@@ -56,6 +60,16 @@ def run(cmd, log_path, seconds, env=None, cwd=ROOT):
                                   timeout=seconds).returncode
         except subprocess.TimeoutExpired:
             return None
+
+
+def signature_of(binary, func):
+    """"ADDRESS SIGNATURE" of a function, as tools/emu/scenario.lua takes it."""
+    line = subprocess.check_output(
+        [sys.executable, os.path.join(ROOT, "tools", "emu", "sigs.py"), binary, "--only", func],
+        universal_newlines=True).strip()
+    if not line:
+        sys.exit("tools/emu/sigs.py doesn't know %s in %s" % (func, binary))
+    return " ".join(line.split()[:2])
 
 
 def main():
@@ -93,12 +107,9 @@ def main():
         sys.exit("the host program didn't reach frame %d of %s (%s)" % (
             frame, name, "still running" if status is None else "status %d" % status))
 
-    signature = subprocess.check_output(
-        [sys.executable, os.path.join(ROOT, "tools", "emu", "sigs.py"), binary, "--only", mark],
-        universal_newlines=True).strip()
-    if not signature:
-        sys.exit("tools/emu/sigs.py doesn't know %s in %s" % (mark, binary))
-    env = dict(os.environ, EMU_SCENARIO=path(".pokes"), EMU_MARK=signature,
+    signatures = [signature_of(binary, func) for func in [mark] + SEEDS[kind]]
+    env = dict(os.environ, EMU_SCENARIO=path(".pokes"), EMU_MARK=signatures[0],
+               EMU_SEED_AT=",".join(signatures[1:]),
                EMU_RAM_AT="%d:%s" % (frame, path(".emu.bin")))
     run([EMU, "-no-ui", "-safe", "-testmode", "-noupdate", "-softgpu",
          "-memcard1=" + os.path.join(out, "card.mcd"), "-iso", disc, "-run", "-interpreter", "-debugger",
