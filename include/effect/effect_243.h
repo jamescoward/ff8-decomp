@@ -33,18 +33,6 @@ typedef struct {
     /** 0x48 */ s16 unk48;
 } D_801CCF5C_Struct_Unk44;
 
-typedef struct {
-    /** 0x00 */ u8 pad0[0x3E];
-    /** 0x3E */ s16 unk3E;
-    /** 0x40 */ u8 pad40[0x2];
-    /** 0x42 */ u8 unk42;
-    /** 0x43 */ u8 unk43;
-    /** 0x44 */ u8 unk44;
-    /** 0x45 */ s8 unk45;
-    /** 0x46 */ u8 pad46[0x4];
-    /** 0x4A */ u16 unk4A;
-} D_801CCF60_Struct;
-
 #define D_801CCF60_STRUCT_UNK4A_FLAG_4000 0x4000
 #define D_801CCF60_STRUCT_UNK4A_FLAG_8000 0x8000
 
@@ -278,6 +266,39 @@ typedef struct {
     /** 0xFC */ D_801CCF5C_Struct_UnkFC unkFC;
 } D_801CCF5C_Struct;
 
+typedef struct {
+    /** 0x00 */ u8 pad0[0x4];
+    /** 0x04 */ s16 unk4;
+    /** 0x06 */ u8 pad6[0xA];
+    /** 0x10 */ s32 unk10;
+    /** 0x14 */ s32 unk14;
+    /** 0x18 */ u8 pad18[0xC];
+    /** 0x24 */ s16 unk24;
+} D_801CCF70_Struct;
+
+typedef struct {
+    /** 0x00 */ D_801CCF5C_Struct *unk0;
+    /** 0x04 */ struct D_801CCF60_Struct *unk4;
+    /** 0x08 */ D_801CCF64_Struct *unk8;
+    /** 0x0C */ void *unkC;
+    /** 0x10 */ D_801CCF6C_Struct *unk10;
+    /** 0x14 */ D_801CCF70_Struct *unk14;
+    /** 0x18 */ D_801CCF74_Struct *unk18;
+} D_801AE2C0_Struct;
+
+typedef struct D_801CCF60_Struct {
+    /** 0x00 */ D_801AE2C0_Struct unk0;
+    /** 0x1C */ u8 pad1C[0x22];
+    /** 0x3E */ s16 unk3E;
+    /** 0x40 */ u8 pad40[0x2];
+    /** 0x42 */ u8 unk42;
+    /** 0x43 */ u8 unk43;
+    /** 0x44 */ u8 unk44;
+    /** 0x45 */ s8 unk45;
+    /** 0x46 */ u8 pad46[0x4];
+    /** 0x4A */ u16 unk4A;
+} D_801CCF60_Struct;
+
 #define D_801AE294_COUNT 8
 #define D_801AE2F0_COUNT 12
 #define D_801CCF88_COUNT 128
@@ -289,12 +310,15 @@ typedef struct {
 #define D_801CDE48_COUNT 16
 
 extern s32 D_801AE294[D_801AE294_COUNT];
+extern D_801AE2C0_Struct D_801AE2C0;
 extern void (*D_801AE2F0[D_801AE2F0_COUNT])(void);
 extern D_801CC9F8_Struct *D_801CC9F8[];
 extern D_801CCF5C_Struct *D_801CCF5C;
 extern D_801CCF60_Struct *D_801CCF60;
 extern D_801CCF64_Struct *D_801CCF64;
+extern void *D_801CCF68;
 extern D_801CCF6C_Struct *D_801CCF6C;
+extern D_801CCF70_Struct *D_801CCF70;
 extern D_801CCF74_Struct *D_801CCF74;
 extern D_801CCF78_Struct *D_801CCF78;
 extern s16 *D_801CCF7C;

@@ -25,11 +25,17 @@
 #define FUNC_801A7E40_MASK_7FFF 0x7FFF
 #define FUNC_801ABA64_COUNT 128
 
+typedef struct {
+    /** 0x000 */ D_801CCF5C_Struct unk0;
+    /** 0x100 */ D_801CCF60_Struct unk100;
+    /** 0x14C */ u8 pad14C[0x34];
+} func_801A0184_scratch;
+
 static void func_801A008C(EffectAnimSet *arg0);
 static void func_801A00DC(void);
 static void func_801A00F0(void);
 static void func_801A0120(void);
-void func_801A0184(void);
+static void func_801A0184(void);
 static void func_801A0214(void);
 void func_801A0234(void);
 static void func_801A0E70(void);
@@ -105,7 +111,19 @@ static void func_801A0120(void) {
     func_801A0234();
 }
 
-INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A0184);
+static void func_801A0184(void) {
+    func_801A0184_scratch *scratch = func_800B3698(sizeof(func_801A0184_scratch));
+    D_801CCF60_Struct *entry;
+
+    D_801CCF5C = scratch->unk100.unk0.unk0 = &scratch->unk0;
+    entry = &scratch->unk100;
+    D_801CCF60 = entry->unk0.unk4 = entry;
+    D_801CCF64 = entry->unk0.unk8 = D_801AE2C0.unk8;
+    D_801CCF68 = entry->unk0.unkC = D_801AE2C0.unkC;
+    D_801CCF6C = entry->unk0.unk10 = D_801AE2C0.unk10;
+    D_801CCF70 = entry->unk0.unk14 = D_801AE2C0.unk14;
+    D_801CCF74 = entry->unk0.unk18 = D_801AE2C0.unk18;
+}
 
 static void func_801A0214(void) {
     func_800B36B8(0x180);
