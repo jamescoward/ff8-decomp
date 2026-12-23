@@ -245,7 +245,6 @@ u8 *func_800C2C80(s32 a0, u8 *a1) {
     return a1 + 3;
 }
 
-#ifdef NON_MATCHING
 u8 *func_800C2CBC(u8 *arg0, s32 (*arg1)(s32, u8 **), s32 (*arg2)(s16), void (*arg3)(s16, s32)) {
     s32 vars[16];
     s32 acc;
@@ -375,9 +374,6 @@ u8 *func_800C2CBC(u8 *arg0, s32 (*arg1)(s32, u8 **), s32 (*arg2)(s16), void (*ar
     }
     return arg0;
 }
-#else
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object13", func_800C2CBC);
-#endif
 
 void func_800C3014(func_800C3418_arg0 *arg0, MATRIX *arg1, func_800BB1B4_arg1 *arg2, s32 arg3) {
     func_800BD1B4(&arg0->unkC->unk060, arg1);
