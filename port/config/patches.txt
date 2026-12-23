@@ -179,3 +179,18 @@ src/battle/bc_object10.c |         handler = func_800B853C(func_800B66E0);\n    
 src/battle/bc_object10.c |         // The original leaves the result unset when that node has nothing after it.\n |         else {\n            result = 0;\n        }\n | 1
 # A point in no triangle: the stack slot still holds the last point's triangle on the PS1, so keep it.
 src/field/fe_object1.c |     u16 bestIdx;\n    s32 best;\n |     static u16 bestIdx;\n    s32 best;\n | 1
+
+# The field overlay's tables of the disc's fields and movies. They are longer on some discs than on disc 1, so the
+# runtime takes them out of the overlay (place_field_tables in port/runtime/load.c).
+include/field/fe_object1.h | extern u32 D_800C0900[]; | #define D_800C0900 ((u32 *)port_field_files) | 1
+include/field/fe_object1.h | extern u32 D_800C0904[]; | #define D_800C0904 ((u32 *)port_field_files + 1) | 1
+include/field/fe_object1.h | extern u32 D_800C0908[]; | #define D_800C0908 ((u32 *)port_field_files + 2) | 1
+include/field/fe_object1.h | extern CdFileDesc D_800C0910[]; | #define D_800C0910 ((CdFileDesc *)port_field_files + 2) | 1
+include/field/fe_object1.h | extern s16 D_800C2568[]; | #define D_800C2568 ((s16 *)port_field_index) | 1
+include/field.h | extern u32 g_movieTable[]; | #define g_movieTable ((u32 *)port_field_movies) | 1
+
+# The screen that asks for another disc: the runtime puts it in the drive when it has its image, and the
+# screen ends before it shows.
+src/intro.c |     loadIntroSlide(g_fieldVars->expectedDiscId - 1);\n |     if (port_disc_insert(g_fieldVars->expectedDiscId)) {\n        g_cdReadState.discNum = detectDiscNumber();\n        if (getDiscId() == g_fieldVars->expectedDiscId) {\n            return;\n        }\n    }\n    loadIntroSlide(g_fieldVars->expectedDiscId - 1);\n | 1
+# A fixture can name the disc (port/include/port_scenario_main.h).
+src/main.c |         if (g_fieldVars->expectedDiscId != getDiscId()) {\n            LoadIntroOverlay(); |         port_scenario_disc();\n        if (g_fieldVars->expectedDiscId != getDiscId()) {\n            LoadIntroOverlay(); | 1

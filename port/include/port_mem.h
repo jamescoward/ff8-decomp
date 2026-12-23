@@ -41,6 +41,16 @@ void port_overlay_unpacked(const char *path);
  * the header of a field's data archive: make each one that still is one a pointer into psx_ram. */
 void port_file_ptrs(void *p, unsigned int count);
 
+/* Put the image of that disc of the game in the drive (port/runtime/disc.c). Returns 0 when the user has none.
+ * The game's screen that asks for a disc calls it first, and doesn't show when there is one
+ * (port/config/patches.txt). */
+int port_disc_insert(int number);
+
+/* The field overlay's tables of what is on the disc, which have another length on each (port/runtime/load.c):
+ * the files of each field, the entry there of each field number, and the movies. */
+extern void *port_field_files, *port_field_index, *port_field_movies;
+extern unsigned int port_field_movie_count;
+
 /* A scenario fixture was read and the game hasn't reached it yet (port/runtime/scenario.c): the
  * runtime is pressing Cross to get through the intro and the title menu, which starts its hand on
  * NEW GAME for it (port/config/patches.txt). */

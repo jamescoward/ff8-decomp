@@ -6,3 +6,5 @@
 
 # The intro's ordering tables: PSY-Z follows the 24-bit links between primitives within psx_ram.
 g_introDispCtx
+# The intro's pictures and music, by their sectors: other ones on each disc.
+g_introAssetTable
