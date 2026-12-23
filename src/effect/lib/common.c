@@ -5,9 +5,11 @@
 #include "common.h"
 #include "game.h"
 #include "effect.h"
+#include "effect_params.h"
 #include "psxsdk/libgpu.h"
 #include "psxsdk/inline_c.h"
 #include "effect/lib/common.h"
+#include "battle.h"
 #include "ui/font.h"
 
 /**
@@ -50,8 +52,13 @@ void effectTextHex(u32 value) {
         value >>= 4;
     }
     text[8] = 0;
+#if EFFECT_TEXT_D_800FA5F0
+    D_800FA5F0 = (s32)func_8002C56C(ot, (void *)D_800FA5F0, g_effectTextX,
+                                    g_effectTextY, text, g_effectTextColour);
+#else
     g_effectPrimCursor = func_8002C56C(ot, g_effectPrimCursor, g_effectTextX,
                                        g_effectTextY, text, g_effectTextColour);
+#endif
     g_effectTextX += 0x48;
 }
 

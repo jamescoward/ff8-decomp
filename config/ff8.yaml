@@ -3863,6 +3863,7 @@ binaries:
     vram: 0x801A0000
     subsegments:
     - [0x0, c, effect_008]
+    - [0x810, c, lib/common]
     - [0xF80, c, lib/rotz]
     - [0x110C, c, lib/heading]
     - [0x113C, c, lib/aim]
@@ -3908,6 +3909,7 @@ binaries:
     vram: 0x801A0000
     subsegments:
     - [0x0, c, effect_009]
+    - [0x7D8, c, lib/common]
     - [0xF48, c, lib/rotz]
     - [0x10D4, c, lib/heading]
     - [0x1104, c, lib/scatter]
@@ -4109,6 +4111,7 @@ binaries:
     vram: 0x801A0000
     subsegments:
     - [0x0, c, effect_016]
+    - [0x7A0, c, lib/common]
     - [0xF10, c, lib/rotz]
     - [0x109C, c, lib/heading]
     - [0x10CC, c, lib/aim]
@@ -4305,6 +4308,7 @@ binaries:
     vram: 0x801A0000
     subsegments:
     - [0x0, c, effect_023]
+    - [0x7BC, c, lib/common]
     - [0xF2C, c, lib/rotz]
     - [0x10B8, c, lib/heading]
     - [0x10E8, c, lib/aim]
@@ -5120,6 +5124,7 @@ binaries:
     vram: 0x801A0000
     subsegments:
     - [0x0, c, effect_045]
+    - [0x7A0, c, lib/common]
     - [0xF10, c, lib/rotz]
     - [0x109C, c, lib/heading]
     - [0x10CC, c, lib/scatter]
@@ -5274,6 +5279,7 @@ binaries:
     vram: 0x801A0000
     subsegments:
     - [0x0, c, effect_049]
+    - [0x7A0, c, lib/common]
     - [0xF10, c, lib/rotz]
     - [0x109C, c, lib/heading]
     - [0x10CC, c, lib/scatter]
@@ -5485,6 +5491,7 @@ binaries:
     vram: 0x801A0000
     subsegments:
     - [0x0, c, effect_055]
+    - [0x7A0, c, lib/common]
     - [0xF10, c, lib/rotz]
     - [0x109C, c, lib/heading]
     - [0x10CC, c, lib/scatter]
@@ -5666,6 +5673,7 @@ binaries:
     vram: 0x801A0000
     subsegments:
     - [0x0, c, effect_060]
+    - [0x7BC, c, lib/common]
     - [0xF2C, c, lib/rotz]
     - [0x10B8, c, lib/heading]
     - [0x10E8, c, lib/aim]
@@ -5712,6 +5720,7 @@ binaries:
     vram: 0x801A0000
     subsegments:
     - [0x0, c, effect_061]
+    - [0x7A0, c, lib/common]
     - [0xF10, c, lib/rotz]
     - [0x109C, c, lib/heading]
     - [0x10CC, c, lib/aim]
@@ -6008,6 +6017,7 @@ binaries:
     vram: 0x801A0000
     subsegments:
     - [0x0, c, effect_072]
+    - [0x7A0, c, lib/common]
     - [0xF10, c, lib/rotz]
     - [0x109C, c, lib/heading]
     - [0x10CC, c, lib/scatter]
@@ -6198,6 +6208,7 @@ binaries:
     vram: 0x801A0000
     subsegments:
     - [0x0, c, effect_079]
+    - [0x810, c, lib/common]
     - [0xF80, c, lib/rotz]
     - [0x110C, c, lib/heading]
     - [0x113C, c, lib/aim]
@@ -6242,6 +6253,7 @@ binaries:
     vram: 0x801A0000
     subsegments:
     - [0x0, c, effect_080]
+    - [0x8C8, c, lib/common]
     - [0x1038, c, lib/rotz]
     - [0x11C4, c, lib/heading]
     - [0x11F4, c, lib/aim]
@@ -6287,6 +6299,7 @@ binaries:
     vram: 0x801A0000
     subsegments:
     - [0x0, c, effect_081]
+    - [0x7A0, c, lib/common]
     - [0xF10, c, lib/rotz]
     - [0x109C, c, lib/heading]
     - [0x10CC, c, lib/aim]
@@ -6329,6 +6342,7 @@ binaries:
     vram: 0x801A0000
     subsegments:
     - [0x0, c, effect_082]
+    - [0x7A0, c, lib/common]
     - [0xF10, c, lib/rotz]
     - [0x109C, c, lib/heading]
     - [0x10CC, c, lib/aim]
@@ -6371,6 +6385,7 @@ binaries:
     vram: 0x801A0000
     subsegments:
     - [0x0, c, effect_083]
+    - [0x7D8, c, lib/common]
     - [0xF48, c, lib/rotz]
     - [0x10D4, c, lib/heading]
     - [0x1104, c, lib/aim]
@@ -6460,6 +6475,7 @@ binaries:
     vram: 0x801A0000
     subsegments:
     - [0x0, c, effect_085]
+    - [0x7F4, c, lib/common]
     - [0xF64, c, lib/rotz]
     - [0x10F0, c, lib/heading]
     - [0x1120, c, lib/aim]
@@ -6504,6 +6520,7 @@ binaries:
     vram: 0x801A0000
     subsegments:
     - [0x0, c, effect_086]
+    - [0x7F4, c, lib/common]
     - [0xF64, c, lib/rotz]
     - [0x10F0, c, lib/heading]
     - [0x1120, c, lib/aim]
@@ -6533,6 +6550,7 @@ binaries:
     vram: 0x801A0000
     subsegments:
     - [0x0, c, effect_087]
+    - [0x804, c, lib/common]
     - [0xF74, c, lib/rotz]
     - [0x1100, c, lib/heading]
     - [0x1130, c, lib/aim]
@@ -6673,6 +6691,7 @@ binaries:
     vram: 0x801A0000
     subsegments:
     - [0x0, c, effect_091]
+    - [0x7F4, c, lib/common]
     - [0xF64, c, lib/rotz]
     - [0x10F0, c, lib/heading]
     - [0x1120, c, lib/aim]
@@ -6720,6 +6739,7 @@ binaries:
     vram: 0x801A0000
     subsegments:
     - [0x0, c, effect_092]
+    - [0x7D8, c, lib/common]
     - [0xF48, c, lib/rotz]
     - [0x10D4, c, lib/heading]
     - [0x1104, c, lib/aim]
@@ -6751,6 +6771,7 @@ binaries:
     vram: 0x801A0000
     subsegments:
     - [0x0, c, effect_093]
+    - [0x7F4, c, lib/common]
     - [0xF64, c, lib/rotz]
     - [0x10F0, c, lib/heading]
     - [0x1120, c, lib/aim]
@@ -6797,6 +6818,7 @@ binaries:
     vram: 0x801A0000
     subsegments:
     - [0x0, c, effect_094]
+    - [0x7F4, c, lib/common]
     - [0xF64, c, lib/rotz]
     - [0x10F0, c, lib/heading]
     - [0x1120, c, lib/aim]

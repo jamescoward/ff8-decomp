@@ -180,22 +180,3 @@ void func_801A0734(s16 arg0) {
         }
     }
 }
-
-INCLUDE_ASM("asm/ovl/effect_049/nonmatchings/effect_049", func_801A07A0);
-
-INCLUDE_ASM("asm/ovl/effect_049/nonmatchings/effect_049", func_801A08F0);
-
-INCLUDE_ASM("asm/ovl/effect_049/nonmatchings/effect_049", func_801A099C);
-
-void func_801A09BC(void) {
-}
-
-INCLUDE_ASM("asm/ovl/effect_049/nonmatchings/effect_049", func_801A09C4);
-
-INCLUDE_ASM("asm/ovl/effect_049/nonmatchings/effect_049", func_801A0AC0);
-
-INCLUDE_ASM("asm/ovl/effect_049/nonmatchings/effect_049", effectMatrixIdentity);
-
-INCLUDE_ASM("asm/ovl/effect_049/nonmatchings/effect_049", effectMatrixRotX);
-
-INCLUDE_ASM("asm/ovl/effect_049/nonmatchings/effect_049", effectMatrixRotY);

@@ -4,9 +4,6 @@
 #include "effect.h"
 #include "common.h"
 
-void effectMatrixIdentity(MATRIX *m);
-void effectMatrixRotX(MATRIX *m, s32 angle);
-void effectMatrixRotY(MATRIX *m, s32 angle);
 
 s32 func_801A0228(s16 arg0);
 
