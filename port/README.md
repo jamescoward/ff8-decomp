@@ -113,13 +113,14 @@ and PSY-Z's SDL: `git -C port/psyz submodule update --init external/SDL`. Everyt
   stands, the way out of a field onto the world map, or an encounter met on the world map. From
   there on pad 1 is a digital pad with nothing pressed until `--pad` says otherwise, and `--pad`,
   `--frame` and `--frames` count vblanks from the scenario's start. `seed=` in a fixture is what
-  the game's `rand` starts from. `--frames N` ends the program with status 0 at vblank N.
+  the game's `rand` starts from, and the random sequences the battle and the world map start from
+  the vblank count. `--frames N` ends the program with status 0 at vblank N.
   `python3 port/tools/scenario_check.py --disc DISC [--allow-missing] FIXTURE...` runs fixtures
   for 300 frames each and fails unless each one starts, runs them and ends on a frame that isn't
   one colour; with `--allow-missing` a fixture may also stop at a function with no C yet, which it
-  names. CI's disc job runs it. Today `field.txt` runs, and `world.txt` and `battle.txt` load
-  their overlay and stop at the first function with no C (`func_8009A954` in world,
-  `func_800DCC08` in battle). A fixture has a new game's party and story state, which not every
+  names. CI's disc job runs it. Today `field.txt` runs, and `world.txt` and `battle.txt` stop
+  at a function with no C (`func_800B8C70` in the world map's first frame, and `func_800ACF84` in
+  the battle, once its monsters have loaded). A fixture has a new game's party and story state, which not every
   field can start from: field 131 never finishes loading, and fields 100, 103 and 105 unpack a
   model past the end of main RAM. Task C8's emulator runs will show whether the PS1 does the same.
 - `python3 port/tools/ram_compare.py --disc DISC.cue port/scenarios/field.txt` compares the
@@ -136,12 +137,15 @@ and PSY-Z's SDL: `git -C port/psyz submodule update --init external/SDL`. Everyt
   link to the end of an ordering table as equal to their PS1 values, and fails on any byte that
   differs outside the ranges listed, each with its reason, in `port/config/ram_diff.txt` (any
   scenario: what the port doesn't keep in `psx_ram`, and clocks) and
-  `port/scenarios/NAME.ram_diff.txt` (this one). CI's disc job runs it on the field, and the nightly
-  check on all three. `field.txt` matches at frame 300 and `world.txt` at frame 1, the end of the
-  world map's setup, with every difference explained. `MARKS` in `ram_compare.py` has each mode's
-  frame. `world.txt` can't go further until `func_800B8C70` has C. `battle.txt` counts frames from
-  when its stage shows, and doesn't get there: it stops at the stage's own code, which isn't split
-  yet (R29). What the comparison found is in `docs/port-requests.md` (R15, R20 to R22, R28, R29).
+  `port/scenarios/NAME.ram_diff.txt` (this one). CI's disc job and the nightly
+  check run it on all three. Every difference is explained in each: `field.txt` at frame 300,
+  `world.txt` at frame 1, the end of the world map's setup, and `battle.txt` at frame 1, the first
+  that shows its stage. `MARKS` in `ram_compare.py` has each mode's frame, and `SEEDS` the functions
+  that take a random sequence's start from the vblank count, which get the fixture's seed on both
+  sides. `world.txt` can't go further until `func_800B8C70` has C. In the battle's next frames the
+  monsters load, and the PS1 and the port are at different points of that in any one frame, so the
+  next frame to compare is one after it, which needs C for `func_800ACF84` and `func_800AB9B4`. What
+  the comparison found is in `docs/port-requests.md` (R15, R20 to R22, R24, R28 to R33).
 - The host program's SDK is PSY-Z (`port/psyz`, task C5), built by its own CMake project into
   `build/port/host/psyz/` for 32-bit Linux, with the 24-bit primitive tag relative to `psx_ram`
   (`PSYZ_ARENA_TAG`). The program calls `Psyz_ArenaInit(psx_ram, 0x200000)` first and lets PSY-Z
@@ -165,6 +169,7 @@ and PSY-Z's SDL: `git -C port/psyz submodule update --init external/SDL`. Everyt
     `write`, `lseek` and `close` (the BIOS's flags and memory card paths), and the BIOS's
     15-bit `rand`.
   - `psyq.c`: what PSY-Z lacks (below).
+  - `press.c`: libpress, for the movies, in place of PSY-Z's (below).
   - `layout.h`: the PS1 sizes and offsets of the structs the game passes to the SDK, checked
     at compile time against both the decompilation's `include/psxsdk/` (`layout_game.c`) and
     PSY-Z's headers (`layout_psyz.c`).
@@ -286,6 +291,19 @@ cores with no GPU, 45 of them in the intro. The program sees the emulated consol
 slowly the emulator goes. Azahar doesn't model the GPU's speed or the CPU's caches, though, so frame
 rates in the log are not the console's.
 
+### Movies
+
+The game's own player runs unchanged (`src/movie/movie.c`): it reads the disc, keeps the picture in step
+with the sound, and shows the MDEC's strips. `port/sdk/press.c` is the libpress under it (task D4).
+`DecDCTvlc2` copies the frame's compressed data and hands it to a worker thread (`plat_async`:
+`runtime/3ds/async.c`, on core 2 below the sound, and `runtime/host/async.c`), which expands the codes
+(`movie_vlc.c`) and decodes the whole picture (`mdec_decode.c`) while the game shows the frame before.
+`DecDCTout` then copies the strips. The worker never writes into the game's memory.
+
+`port/scenarios/opening.txt` starts in a new game's first field, which plays the opening movie. In
+Azahar it runs at the PS1's 15 frames a second. A frame takes the worker some 19 ms and the game's core
+some 39, most of that uploading the strips and drawing, out of the 66 it has.
+
 ### Comparing its frames with the host's
 
 `port/tools/render_compare.py` (tasks D2 and D5) runs both programs from the same options and compares
@@ -309,15 +327,17 @@ copy of the SDK does (its asm under `asm/nonmatchings/psxsdk/`):
 - libgte: `ApplyMatrixSV`, `ApplyTransposeMatrixLV`, `LoadAverageCol`, `LoadAverageShort12`,
   `MulMatrix0`, `MulMatrix2` and `ScaleMatrixL`, through PSY-Z's GTE registers as the asm does.
   `RotMatrix_gte` is PSY-Z's `RotMatrix`, which may round differently (task C8 will show).
+- libgte: `VectorNormal` as `port_VectorNormal`, which returns the squared length as FF8's does
+  (R33).
 - libgpu: `SetDrawStp`, and the four unnamed function forms of `SetPolyFT3`, `SetPolyG3`,
   `SetPolyFT4` and `SetPolyG4` (`func_8004D664` to `func_8004D6C4`). PSY-Z draws an ordering
   table at once, so `BreakDraw` finds nothing to break, `IsIdleGPU` is always idle and
-  `ContinueDraw` draws what it is given.
+  `ContinueDraw` draws what it is given. `func_8004D3E4`, `func_8004D440`, `func_8004D474` and
+  `func_8004D4BC`, which save the GPU's draw mode, texture window, drawing area and offset between
+  those two, save the last `DRAWENV`'s.
 - libspu: `SpuGetReverbModeType`, `SpuSetReverbModeType` and `SpuSetReverbModeDepth` through
   PSY-Z's `SpuSetReverbModeParam`; `SpuGetVoiceEnvelope` reads the voice's register from the
   emulated SPU.
-- libpress: `DecDCTvlc2`, `DecDCTvlcBuild` and `DecDCTvlcSize2`, on PSY-Z's `DecDCTvlc`, which
-  has its own table.
 - libpad: `PadInitDirect` on PSY-Z's `InitPAD` buffers; `PadStopCom`, `PadChkVsync`,
   `PadEnableCom`, `PadInfoAct` (no actuators) and `PadSetMainMode` do nothing.
 - libapi and the BIOS: `EnterCriticalSection` and `ExitCriticalSection` (PSY-Z's `PS1_` names),
@@ -382,6 +402,14 @@ code from Mednafen). When you copy or adapt a file from another project:
   `tools/psxlink.py` and `tools/check_nodata.py` (commit `41c3c74`), CC0.
 - `port/runtime/3ds/ctr.c`: its exception handler adapted from ff9-3ds `port/3ds/platform.c`
   (commit `41c3c74`), GPL-3.0-or-later.
+- `port/sdk/mdec_decode.c` and `mdec_decode.h`: from ff9-3ds `port/psx/mdec_decode.c` and
+  `port/include/mdec_decode.h` (commit `c38de6b`), GPL-2.0-or-later. Their dequantization, clamps and
+  colour conversion are adapted from Mednafen's PSX module (`src/psx/mdec.cpp`, Copyright (C)
+  2011-2016 Mednafen Team).
+- `port/sdk/movie_vlc.c` and `movie_vlc.h`: from ff9-3ds `port/psx/movie_vlc.c` and
+  `port/include/movie_vlc.h` (commit `c38de6b`), GPL-3.0-or-later.
+- `port/sdk/press.c` and `port/runtime/3ds/async.c`: partly adapted from ff9-3ds `port/game/movie.c`
+  and `port/3ds/async.c` (commit `c38de6b`), GPL-3.0-or-later.
 - `port/tools/render_compare.py`: adapted from ff9-3ds `tools/render_diff.py` (commit `c38de6b`), CC0.
 - `port/runtime/3ds/spu_client.c` and `port/runtime/3ds/audio.c`: adapted from ff9-3ds
   `port/3ds/spu_client.c`, `port/include/spu7.h` and `port/3ds/audio.c` (commit `c38de6b`),

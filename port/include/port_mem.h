@@ -28,6 +28,11 @@ unsigned int port_hw_addr(unsigned int addr);
  * PS1 reads low RAM. */
 #define PSX_NZ(p) ({ __typeof__(p) port_nz_ = (p); port_nz_ == 0 ? (__typeof__(p))(void *)psx_ram : port_nz_; })
 
+/* n / d for a site where the game divides by zero. The PS1's div doesn't trap: it leaves -1, or 1
+ * when n is negative. A native division stops the program (x86) or gives 0 (ARM). */
+#define PORT_DIV(n, d) ({ int port_n_ = (n), port_d_ = (d); \
+    port_d_ == 0 ? (port_n_ < 0 ? 1 : -1) : port_n_ / port_d_; })
+
 /* The game's loader has finished a read from the disc into dest, LZS-packed data unpacked, and is
  * about to call the read's callback: the runtime relocates an overlay it landed (port/runtime/load.c).
  * Called from src/cdread.c's cdClearStatusAndCallback, through port/config/patches.txt. */
@@ -42,9 +47,23 @@ void port_file_ptrs(void *p, unsigned int count);
  * NEW GAME for it (port/config/patches.txt). */
 int port_scenario_waiting(void);
 
+/* The effect overlay loaded at 0x801A0000, for the battle, which uses the function's own name for the
+ * memory it loads into (port/config/patches.txt). */
+void *port_func_801A0000(void *) __asm__("func_801A0000");
+
 /* A frame of the scenario's mode is about to start: called at the top of the mode's frame loop
  * (port/config/patches.txt), so the runtime can count the game's frames, which the PS1 and the port
  * reach after different numbers of vblanks (docs/port-plan.md task C8). */
 void port_scenario_frame(void);
+
+/* What a random sequence of the game's own starts from: the fixture's seed= in a scenario that has
+ * one, else value, the game's (port/config/patches.txt). */
+int port_scenario_seed(int value);
+
+/* Whether the battle's stage may show while the battle uses this one of its two display buffers.
+ * It swaps them in every frame it spends loading, and the PS1 and the port spend different
+ * numbers: a fixture's buffer= has the port wait a frame longer when it is on the other one, so
+ * that both show the stage from the same buffer (port/config/patches.txt). */
+int port_scenario_buffer(int buffer);
 
 #endif

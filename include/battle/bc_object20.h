@@ -160,4 +160,12 @@ void func_800DC798(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s
 
 void func_800DC820(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6, s32 arg7);
 
+extern u8 D_80103238;
+
+void func_800DC3D0(void);
+
+void func_800DC62C(void);
+
+void func_800DD1A8(void);
+
 #endif /* BATTLE_BC_OBJECT20_H */

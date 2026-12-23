@@ -54,6 +54,16 @@ took the same path through a function that branches. config/portability/equiv.tx
 weak functions accepted for now, each with its numbers: read their uncovered paths against the
 asm, and remove a line once its function passes.
 
+A function that never returns (a thread's loop: neither a `jr` nor a jump out of it can be reached from its entry) is compared
+over its first ENDLESS_CALLS external calls: the calls, and the stores made by the last of them.
+The share of its instructions counts the ones that can be reached.
+
+A handwritten callee that can jump back into the middle of its caller through $at instead of
+returning isn't a call a C compiler could make, so it isn't compared as one: both versions run
+their own copy, the C's being a function of the same name that returns what to do. On its own such a
+callee has nothing to agree on, so it is listed as `part` of the functions that call it, and checked
+only by them. A callee like this that no checked function calls is still compared, and differs.
+
 What it still can't see:
   - a path behind a specific value that isn't a global compared with a constant (see above): a
     switch case, a field reached through a pointer, a value a callee returns, a flag combination.
@@ -137,8 +147,10 @@ BATTLE_GP = 0x1F800390
 MAX_STEPS = 400000
 MASK = 0xFFFFFFFF
 LEFTOVER = "leftover"
+PART = -1  # check()'s trial counts for a function that is only checked as part of its callers
 # What a clean result has to rest on (see "Evidence" in the docstring).
 MIN_RAN = 50
+ENDLESS_CALLS = 100
 MIN_SOLID = 80
 SOLID_TRIALS = 5
 
@@ -340,6 +352,7 @@ class Cpu:
         self.m = mem
         self.gte_ignore = gte_ignore  # GTE registers left out (see "Documented exceptions")
         self.lo, self.hi = lo, hi  # code range executed in place (everything else is an external call)
+        self.inline = ()  # address ranges outside [lo, hi) that run as part of the function
         self.stops = stops  # entry points inside that range that still count as external calls
         self.protos, self.names = protos, addr_names
         self.seed = seed
@@ -390,6 +403,8 @@ class Cpu:
         """The GTE registers as compared: the ignored ones read as 0."""
         return [0 if i in self.gte_ignore else v for i, v in enumerate(self.g)]
 
+    call_limit = None  # set for a function that never returns: stop at this many external calls
+
     def external(self, target):
         name = self.names.get(target, f"0x{target:08X}")
         # A call through a pointer goes by the pointer's type, not by whichever function the
@@ -431,8 +446,12 @@ class Cpu:
                 return
             if pc == RA_SENTINEL:
                 return
-            if not (self.lo <= pc < self.hi) or pc in self.stops:
+            inside = self.lo <= pc < self.hi or any(a <= pc < b for a, b in self.inline)
+            if not inside or pc in self.stops:
                 self.external(pc)
+                if len(self.calls) == self.call_limit:
+                    self.events.append("call limit")
+                    return
                 pc = r[31]
                 continue
             ins = m.fetch(pc)
@@ -884,6 +903,72 @@ def built_nonmatching(loaded):
     return sorted(out)
 
 
+def at_callees(images, lo, hi, starts):
+    """[(start, end)] of the functions the code calls that hold a `jr $at`. starts: every known
+    function's address, sorted."""
+    def words(a, b):
+        for start, data in images:
+            if start <= a and b <= start + len(data):
+                return struct.unpack_from("<%dI" % ((b - a) // 4), data, a - start)
+        return ()
+
+    out = set()
+    for w in words(lo, hi):
+        if w >> 26 == 3:
+            target = 0x80000000 | (w & 0x3FFFFFF) << 2
+            i = bisect.bisect_right(starts, target)
+            if starts[i - 1:i] == [target] and i < len(starts) and not lo <= target < hi:
+                if any(x >> 26 == 0 and x & 63 == 8 and x >> 21 & 31 == 1 for x in words(target, starts[i])):
+                    out.add((target, starts[i]))
+    return sorted(out)
+
+
+def inline_callers(src, func, oaddr, images, index, starts):
+    """The NON_MATCHING functions of the same file whose check runs func as part of them."""
+    out = []
+    for path, name in nonmatching_functions():
+        if path == src and name != func and name in index:
+            lo = index[name][0]
+            hi = next((s for s in starts if s > lo), lo + index[name][1])
+            if any(start == oaddr for start, _ in at_callees(images, lo, hi, starts)):
+                out.append(name)
+    return out
+
+
+def reachable(images, lo, hi):
+    """The addresses of the function's instructions that can run, and whether it can return: whether
+    a jump through a register (`jr`) or out of the function is one of them."""
+    def word(a):
+        for start, data in images:
+            if start <= a < start + len(data) - 3:
+                return struct.unpack_from("<I", data, a - start)[0]
+        return 0
+
+    seen, todo, returns = set(), [lo], False
+    while todo:
+        pc = todo.pop()
+        while lo <= pc < hi and pc not in seen:
+            seen.add(pc)
+            w = word(pc)
+            op, rs, rt = w >> 26, w >> 21 & 31, w >> 16 & 31
+            if op == 0 and w & 63 == 8:
+                returns = True
+                seen.add(pc + 4)
+                break
+            if op == 2:
+                seen.add(pc + 4)
+                pc = (pc + 4) & 0xF0000000 | (w & 0x3FFFFFF) << 2
+                returns |= not lo <= pc < hi  # a tail call: the other function returns
+                continue
+            if op in (1, 4, 5, 6, 7):
+                todo.append(pc + 4 + (sx16(w & 0xFFFF) << 2))
+                if op == 4 and rs == rt:  # b
+                    seen.add(pc + 4)
+                    break
+            pc += 4
+    return seen, returns
+
+
 def conditional_branches(images, lo, hi):
     n = 0
     for start, data in images:
@@ -1012,6 +1097,10 @@ def check(src, func, binary, trials, verbose, seed=0, opts=None):
     # nm sizes can stop short of a function's switch cases; run up to the next function instead
     osize = max(osize, min((v for v, _ in index.values() if v > oaddr), default=oaddr + osize) - oaddr)
 
+    callers = inline_callers(src, func, oaddr, images, index, sorted(set(syms.values())))
+    if callers:
+        return PART, PART, "returns through $at, so it is checked as part of %s" % ", ".join(callers), []
+
     for reg in sorted(gte_ignore):
         problem = gte_ignore_problem(images, oaddr, osize, reg)
         if problem:
@@ -1056,6 +1145,10 @@ def check(src, func, binary, trials, verbose, seed=0, opts=None):
     for k, v in dglobal.items():
         if k != func:
             names[v] = k
+    inline = at_callees(images, oaddr, oaddr + osize, sorted(set(syms.values())))
+    for name, a in dglobal.items():
+        if any(syms.get(name) == start for start, _ in inline):
+            stops.discard(a)
     n_args, is_void = protos.get(func, (4, False))
     n_args = 4 if n_args is None else n_args
     gp = BATTLE_GP if "battle" in loaded else None
@@ -1071,6 +1164,7 @@ def check(src, func, binary, trials, verbose, seed=0, opts=None):
     acknowledged = opts.get("undefined-return")
     undefined = 0
     targets = compared_globals(images, oaddr, oaddr + osize)
+    can_run, returns = reachable(images, oaddr, oaddr + osize)
     todo = [(t, False) for t in range(seed, seed + trials)]
     if targets:
         todo += [(t, True) for t in range(seed + trials, seed + trials + trials // 2)]
@@ -1104,6 +1198,10 @@ def check(src, func, binary, trials, verbose, seed=0, opts=None):
             cpu = Cpu(mem, lo, hi, protos, names, t, args, stops if which == "draft" else (), gp, gte_ignore)
             if which == "draft":
                 cpu.alias = alias
+            else:
+                cpu.inline = inline
+            if not returns:
+                cpu.call_limit = ENDLESS_CALLS
             try:
                 cpu.run(oaddr if which == "orig" else dsyms[func])
             except AddressError:
@@ -1118,7 +1216,8 @@ def check(src, func, binary, trials, verbose, seed=0, opts=None):
             continue
         paths.add(tuple(co.path[:4000]))
         for pc in co.seen:
-            hits[pc] = hits.get(pc, 0) + 1
+            if oaddr <= pc < oaddr + osize:
+                hits[pc] = hits.get(pc, 0) + 1
         diffs = []
         # An argument register the original never set isn't an argument, whatever the C left in it.
         calls_d = [(nd, tuple(LEFTOVER if x == LEFTOVER else y for x, y in zip(ao, ad)))
@@ -1139,13 +1238,13 @@ def check(src, func, binary, trials, verbose, seed=0, opts=None):
             ks = sorted(k for k in set(wo) | set(wd) if wo.get(k) != wd.get(k))
             diffs.append("%d memory bytes differ, first at %08X: orig %s, C %s" % (
                 len(ks), ks[0], wo.get(ks[0]), wd.get(ks[0])))
-        leftover_reg = co.entry.get(co.r[2]) if not is_void else None
+        leftover_reg = co.entry.get(co.r[2]) if not is_void and returns else None
         if leftover_reg is not None and leftover_reg == acknowledged:
             undefined += 1  # the caller's leftover, as the equiv.txt line acknowledges: not compared
         elif leftover_reg is not None:
             diffs.append("v0: the original returns the caller's $%s, which it never set in this trial%s" % (
                 leftover_reg, "" if acknowledged is None else " (equiv.txt acknowledges $%s)" % acknowledged))
-        elif not is_void and co.r[2] != cd.r[2]:
+        elif not is_void and returns and co.r[2] != cd.r[2]:
             diffs.append("v0: orig %08X, C %08X" % (co.r[2], cd.r[2]))
         if co.gte_seen() != cd.gte_seen():
             diffs.append("the GTE registers end up different")
@@ -1156,7 +1255,7 @@ def check(src, func, binary, trials, verbose, seed=0, opts=None):
             if len(first) < (5 if verbose else 1):
                 first.append("trial %d: args %s: %s" % (t, [hex(x) for x in args], "; ".join(diffs)))
     ran = len(todo) - skipped
-    size = max(1, osize // 4)
+    size = max(1, osize // 4) if returns else len(can_run)
     solid = 100 * sum(1 for n in hits.values() if n >= SOLID_TRIALS) // size
     msg = "%d/%d trials agree%s%s%s, %d paths, %d%% of the original's instructions ran, %d%% in %d or more trials" % (
         ran - bad, ran, " (%d skipped: the original faulted or hit the step limit)" % skipped if skipped else "",
@@ -1265,7 +1364,9 @@ def main(argv=None):
                 msg += "\n    GTE data registers %s left out, as %s documents" % (
                     ",".join(str(r) for r in sorted(opts["gte-ignore"])),
                     os.path.relpath(common.baseline_path("equiv"), ROOT))
-        if not total:
+        if total == PART:
+            status = "part"
+        elif not total:
             status = "ERR"
         elif agree != total:
             status = "DIFF"

@@ -15,7 +15,9 @@
  *   entrance=       world: the place the player comes out of, an index into wm2field.tbl
  *   vehicle=        world: what the player is on or in
  *   battle=ID       battle: the encounter, met on the world map
- *   seed=N          what the game's rand starts from (the BIOS's srand)
+ *   buffer=         battle: which of its two display buffers (0 or 1) is in use when the stage shows
+ *   seed=N          what the game's rand starts from (the BIOS's srand), and the random sequences
+ *                   the battle and the world map start from the vblank count
  *
  * Numbers are decimal or 0x hex. A key left out keeps the game's own value. Blank lines and
  * lines starting with # are skipped.
@@ -27,6 +29,7 @@
 PortScenario port_scenario = {
     PORT_SCENARIO_NONE,  PORT_SCENARIO_UNSET, PORT_SCENARIO_UNSET, PORT_SCENARIO_UNSET, PORT_SCENARIO_UNSET,
     PORT_SCENARIO_UNSET, PORT_SCENARIO_UNSET, PORT_SCENARIO_UNSET, PORT_SCENARIO_UNSET, PORT_SCENARIO_UNSET,
+    PORT_SCENARIO_UNSET,
 };
 
 static int started;
@@ -42,7 +45,7 @@ static const struct {
     {"y", &port_scenario.y},               {"triangle", &port_scenario.triangle},
     {"facing", &port_scenario.facing},     {"entrance", &port_scenario.entrance},
     {"vehicle", &port_scenario.vehicle},   {"battle", &port_scenario.battle},
-    {"seed", &port_scenario.seed},
+    {"seed", &port_scenario.seed},         {"buffer", &port_scenario.buffer},
 };
 
 /* A whole decimal or 0x number, with an optional minus sign. Returns 0 when s isn't one. */
@@ -192,6 +195,14 @@ void port_scenario_started(void) {
         }
         pokes = NULL;
     }
+}
+
+int port_scenario_seed(int value) {
+    return started && port_scenario.seed != PORT_SCENARIO_UNSET ? port_scenario.seed : value;
+}
+
+int port_scenario_buffer(int buffer) {
+    return !started || port_scenario.buffer == PORT_SCENARIO_UNSET || port_scenario.buffer == buffer;
 }
 
 void port_scenario_frame(void) {

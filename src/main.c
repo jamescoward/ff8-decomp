@@ -9,6 +9,7 @@
 #include "field.h"
 #include "gamestate.h"
 #include "battle.h"
+#include "battle/bc_object17.h"
 #include "peripherals/gamepad.h"
 #include "peripherals/memcard.h"
 #include "ui/display.h"

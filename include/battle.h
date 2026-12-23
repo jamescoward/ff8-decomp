@@ -849,11 +849,6 @@ u8 *func_800B04A0(u32 a0, u8 *buf);
 /** @brief Finalize the @c D_800EEBE8 message buffer. */
 //u8 *func_800B02AC(u8 *buf);
 
-/* --- Battle animation lifecycle --- */
-
-void func_800D0608(void); /* bc_object17: overlay VSync handler (RENDER_BATTLE) */
-
-
 
 /* ---------------------------------------------------------------- *
  * Records the effect overlays share with battle.bin

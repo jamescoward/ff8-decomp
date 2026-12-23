@@ -149,4 +149,6 @@ MATRIX *func_800C96E4(SVECTOR *pos, s32 scale, s32 arg2);
  */
 void *func_800C9E10(BattleSpritePrim *prim, u32 *ot, s32 otShift, void *head);
 
+void func_800C744C(struct BattleEffectSlot *a0, s32 idx);
+
 #endif /* BATTLE_BC_OBJECT15_H */

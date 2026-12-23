@@ -1,0 +1,31 @@
+# Differences from the PS1 expected in battle.txt at the start of the battle's frame 1, the first one
+# that shows the stage, on top of port/config/ram_diff.txt (port/tools/ram_compare.py,
+# docs/port-plan.md task C8). While the monsters load, the two are at different points of the disc's
+# reads in any one frame, so frames 2 to about 100 can't be compared.
+
+# The title menu, on the way to the fixture. The PS1 spends more frames in it than the port, which
+# waits less for the CD and the memory cards.
+0x800834D6-0x800834D7 # g_engine.countdown.blinkFrames, a counter of the frames the menu drew, up to 0x40 (updateCountdownBlink)
+D_800FB428 # a random sequence that func_800D0C3C starts from the play time in seconds: 3 in the port, 5 on the PS1
+
+# The battle music, which the sound driver plays from a root counter, not from the frames. The PS1's
+# tracks were compared with the port's at every vblank from 1400 to frame 1, at 2267. At vblank 2187
+# the script positions and settings are equal, and only the counters below are different, all by two
+# ticks. So the port is where the PS1 was 80 vblanks earlier.
+D_80070D60+0x0-0x1210 # tracks 0 to 16 (SoundSeqTrack, 0x110 bytes): the ticks left of the note (0x62, 0x64), the number of notes played (0x6E), and by frame 1 the position in the script, the note and its levels
+D_80072F70+0x660-0xCC0 # tracks 6 to 11 of the second array, the same way. Tracks 7 to 11 also keep fields from the title menu's NEW GAME sound that the music doesn't set (0x8, 0x18, 0x48, 0x70 to 0x7F, 0xA0 to 0xAB): that sound played from vblank 1990 to 2106 on the PS1, and the port's music cut it off sooner
+D_80072F70+0x440-0x660 # tracks 4 and 5: the NEW GAME sound itself. It has ended on the PS1, and at vblank 1999 the PS1 had the port's script position
+D_80073CB0+0x4-0x6@0x8x24 # each voice's level, which the driver reads from the SPU
+D_80073CB0+0xC0-0x140 # the music's own counters (SoundMusicConfig at D_80073D70), as for its tracks
+D_80075028+0x0-0x2C # the voices playing a sound effect and the sound effects' tick counter
+D_80077368+0x0-0xC # the voices with an effect on, which follow the notes above
+0x80077290-0x80077294 # D_80077288[2], flags the sound driver sets as notes and levels change, for what it has to write to the SPU
+
+# Padding (docs/port-requests.md R15).
+0x8013F412-0x8013F414 # MATRIX's two bytes after m, which CompMatrix fills on the PS1: it stores the last element with swc2, which writes 32 bits. PSY-Z writes 16
+0x8013F4AE-0x8013F4B0 # the same
+0x801407C2-0x801407C4 # the same
+0x8014326A-0x8014326C # the same
+
+# What the port doesn't keep in psx_ram.
+0x801EFF04-0x801EFFF8 # the stack of one of the battle's threads. The port's threads have stacks of the host

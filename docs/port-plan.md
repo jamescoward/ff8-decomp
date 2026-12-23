@@ -271,8 +271,8 @@ traces of the fixtures' runs to `agent/traces/`, so `pick.py` puts their functio
 Done when a fixture runs a set number of frames with the RAM matching the emulator's,
 apart from differences listed and explained.
 
-Built: `port/tools/ram_compare.py` (`port/README.md`), which CI's disc job runs on the field
-fixture. The host program and the emulator start the same new game, apply the same fixture and
+Built: `port/tools/ram_compare.py` (`port/README.md`), which CI's disc job runs on the
+three fixtures. The host program and the emulator start the same new game, apply the same fixture and
 seed, and write their RAM at the start of the field's frame 300, counted by the calls of the
 function the field makes first in each frame. `port/tools/ram_diff.py` compares the two with
 pointers taken as equal to their PS1 values, and every byte that differs is in a range with its
@@ -291,8 +291,12 @@ functions copy a halfword of stack padding into each model (R15).
 The world map is compared at the start of its frame 1, which covers its whole setup, and matches
 with every difference explained. That run found the world map's strip primitives outside
 `psx_ram`, where no ordering table could reach them (R28). Later frames wait for C for
-`func_800B8C70`. The battle's frames are counted from when its stage shows, and the port doesn't
-get there yet: it stops at the stage overlay's own code (R29).
+`func_800B8C70`. The battle is compared at the first frame that shows its stage, and matches with every
+difference explained. Getting there found what the port did differently: busy loops that waited for
+a vblank handler that never ran (R32), a division by zero (R31), a return value PSY-Z's
+`VectorNormal` doesn't give (R33), the effects' load addresses taken from function names (R24), and
+a data name of battle's that the link took for the movie overlay's first function
+(`port/tools/gen_link.py`).
 
 ### The nightly integration check
 
@@ -365,6 +369,10 @@ Choose per subsystem between PSY-Z's code and ff9-3ds's, and write down why in e
    among them. The time the SPU takes hasn't been measured on a console.
 4. **Movies**: MDEC decoding on a worker thread (`ff9-3ds:port/game/movie.c`). Note that
    `ff9-3ds:port/psx/mdec_decode.c` is GPL-2.0-or-later code from Mednafen.
+
+   Built: `port/sdk/press.c` (`port/README.md`, "Movies"), with ff9-3ds's decoder on a worker
+   thread. The opening movie plays on the host, and in Azahar at the PS1's 15 frames a second.
+   Its sound has not been checked yet (D3).
 5. **Testing**: the Azahar harness (`ff9-3ds:tools/azahar.sh`), frame comparison between the
    host's software renderer and the 3DS (`ff9-3ds:tools/render_diff.py`), and later the
    hardware harness (`ff9-3ds:docs/hardware-harness.md`).
