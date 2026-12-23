@@ -252,7 +252,10 @@ static uint32_t address_in_code(const uint32_t *pair) {
  * other in the middle of its data. Longer ones move what follows, and the addresses in its code with it. The
  * port's code has disc 1's addresses. So the tables go to memory of their own, where port/config/patches.txt
  * has the code find them, and what follows them goes back to where disc 1 has it. No word of the overlay's
- * data is a pointer. */
+ * data is a pointer.
+ *
+ * The first two tables overlap: fields start at number 72, so the code's address for the index is 72 halfwords
+ * before its first entry, inside the last six entries of the files. */
 static void place_field_tables(void) {
     static uint32_t files[0x8000 / 4], fields[0x1000 / 4], movies[0x400 / 4];
     static const struct {
@@ -274,6 +277,11 @@ static void place_field_tables(void) {
         }
         port_copy(copies[i].to, psx_ram + at[i], at[i + 1] - at[i]);
     }
+    /* The files' last entries reach into what the code calls the index. */
+    if (at[2] - at[0] > sizeof files) {
+        port_fatal("this disc's field overlay has too many files");
+    }
+    port_copy(files, psx_ram + at[0], at[2] - at[0]);
     port_field_files = files;
     port_field_index = fields;
     port_field_movies = movies;
