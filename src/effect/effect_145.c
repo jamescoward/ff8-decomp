@@ -18,7 +18,7 @@ typedef struct {
     /** 0x0C */ s16 unkC;
     /** 0x0E */ s16 unkE;
     /** 0x10 */ SVECTOR unk10;
-    /** 0x18 */ u8 unk18[8];
+    /** 0x18 */ SVECTOR unk18;
     /** 0x20 */ s16 unk20;
 } func_801A296C_arg0;
 
@@ -30,6 +30,7 @@ typedef struct {
 
 extern u8 D_801A3358[];
 extern u8 D_801A3B94[];
+extern BattleSpriteAnim D_801BBFB4;
 extern BattleSpriteAnim D_801BC0D8;
 extern EffectAnimSet *D_801BCA20;
 extern s32 D_801BCA24;
@@ -45,6 +46,7 @@ extern D_801CDB80_entry D_801CDB80[40];
 s32 func_801A296C(func_801A296C_arg0 *arg0);
 
 static void *func_801A0000(EffectAnimSet *arg0);
+static s32 func_801A15D4(func_801A296C_arg0 *arg0);
 static void func_801A31AC(void);
 static s32 func_801A32DC(func_801A32DC_arg0 *arg0);
 
@@ -82,7 +84,36 @@ INCLUDE_ASM("asm/ovl/effect_145/nonmatchings/effect_145", func_801A119C);
 
 INCLUDE_ASM("asm/ovl/effect_145/nonmatchings/effect_145", func_801A1440);
 
-INCLUDE_ASM("asm/ovl/effect_145/nonmatchings/effect_145", func_801A15D4);
+static s32 func_801A15D4(func_801A296C_arg0 *arg0) {
+    BattleSpritePrim *prim;
+    void **head;
+
+    if (arg0->unkE > 0) {
+        if (!(D_800EEC5C & (BATTLE_STATE_UNK001 | BATTLE_STATE_UNK200))) {
+            arg0->unkE--;
+        }
+        return 0;
+    }
+    func_800C96E4(&arg0->unk10, arg0->unk20, -(arg0->unk20 >> 3));
+    prim = func_800B3698(sizeof(BattleSpritePrim));
+    head = &D_801CD870;
+    prim->anim = &D_801BBFB4;
+    prim->frame = arg0->unkC;
+    prim->flags = 0;
+    *head = func_800C9E10(prim, D_800FA5E8->ot, 2, *head);
+    func_800B36B8(sizeof(BattleSpritePrim));
+    if (!(D_800EEC5C & (BATTLE_STATE_UNK001 | BATTLE_STATE_UNK200))) {
+        arg0->unk10.vx += arg0->unk18.vx;
+        arg0->unk18.vx -= arg0->unk18.vx >> 5;
+        arg0->unk10.vy += arg0->unk18.vy;
+        arg0->unk18.vy -= arg0->unk18.vy >> 5;
+        arg0->unk10.vz += arg0->unk18.vz;
+        arg0->unk18.vz -= arg0->unk18.vz >> 5;
+        arg0->unk20 -= 48;
+        return ++arg0->unkC > 8 ? 2 : 0;
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/ovl/effect_145/nonmatchings/effect_145", func_801A174C);
 
