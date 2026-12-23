@@ -828,6 +828,32 @@ def c_texts(cache={}):
     return cache
 
 
+def config_units(src_path, cache={}):
+    """[(asm folder of the binary, unit)] for each binary config/ff8.yaml builds src_path into."""
+    if "map" not in cache:
+        cache["map"] = {}
+        try:
+            import yaml
+        except ImportError:
+            return []
+        conf = yaml.safe_load(open(os.path.join(ROOT, "config", "ff8.yaml")))
+        for b in conf["binaries"]:
+            opts = dict(conf["defaults"]["options"], **b.get("options", {}))
+            src_dir, asm_dir = (opts[k].format(name=b["name"]) for k in ("src_path", "asm_path"))
+            for seg in b["segments"]:
+                for sub in seg.get("subsegments", []) if isinstance(seg, dict) else []:
+                    if isinstance(sub, list) and len(sub) >= 3 and sub[1] == "c":
+                        cache["map"].setdefault("%s/%s.c" % (src_dir, sub[2]), []).append((asm_dir, sub[2]))
+    return cache["map"].get(src_path, [])
+
+
+def own_header(src_path):
+    """The header of a source file. Some, like the menus', are directly in include/."""
+    header = "include/" + src_path[len("src/"):-len(".c")] + ".h"
+    flat = "include/" + os.path.basename(header)
+    return flat if read(header) is None and read(flat) is not None else header
+
+
 def users_outside(name, root, unit, src_path):
     """Places outside src_path's own unit that call or point at function `name`."""
     def in_own_unit(rel):
@@ -859,21 +885,25 @@ def users_outside(name, root, unit, src_path):
 
 
 def check_public_prototypes(defined):
-    """A function the change defines that other units use needs a prototype in its header."""
-    problems = []
+    """A function the change defines that other units use needs a prototype in its header. Returns
+    (errors, warnings); it's only a warning in a file with no INCLUDE_ASM left."""
+    errors, warnings = [], []
     for path, n, name in defined:
         root, unit = unit_of(path)
-        if root is None:
-            continue
-        users = users_outside(name, root, unit, path)
+        units = [(root, unit)] if root is not None else config_units(path)
+        users = next(filter(None, (users_outside(name, r, u, path) for r, u in units)), None)
         if not users:
             continue
-        header = "include/" + path[len("src/"):-len(".c")] + ".h"
+        header = own_header(path)
         if has_prototype(read(header) or "", name):
             continue
-        problems.append((path, n, "%s is used outside its file (%s) but has no prototype in %s"
-                         % (name, users[0], header)))
-    return problems
+        msg = "%s is used outside its file (%s) but has no prototype in %s" % (name, users[0], header)
+        if root is not None:
+            errors.append((path, n, msg))
+        else:
+            warnings.append((path, n, msg + ". A prototype can change the callers' code: leave it "
+                             "out if a binary stops matching"))
+    return errors, warnings
 
 
 def hasm_sources():
@@ -1058,7 +1088,9 @@ def main():
 
     if not args.all:
         if os.path.isdir(os.path.join(ROOT, "asm")):
-            errors.extend(check_public_prototypes(defined))
+            found, unsure = check_public_prototypes(defined)
+            errors.extend(found)
+            warnings.extend(unsure)
         elif defined:
             notes.append("asm/ is missing (no split tree), so the check that a function used "
                          "outside its file has a prototype in its header was skipped")
