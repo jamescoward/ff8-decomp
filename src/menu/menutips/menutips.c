@@ -705,6 +705,7 @@ u8 func_801E688C(void) {
     u8 var_a0;
     ChocoboWorldData *temp_v0_2;
     TipsEntry *var_s3;
+    s32 result;
 
     var_s3 = D_801E6AC0;
     temp_s4 = func_801F72B4();
@@ -727,9 +728,11 @@ u8 func_801E688C(void) {
     }
 
     temp_v0_2 = GetChocoboWorldData();
-    if (temp_v0_2->flags & CHOCOBO_WORLD_BOKO_ACQUIRED) {
-        return temp_v0_2->bokoAttack;
+    result = temp_v0_2->flags & CHOCOBO_WORLD_BOKO_ACQUIRED;
+    if (result) {
+        result = temp_v0_2->bokoAttack;
     }
+    return result;
 }
 
 /**
