@@ -130,7 +130,9 @@ and PSY-Z's SDL: `git -C port/psyz submodule update --init external/SDL`. Everyt
   the stack where it crashed. It takes about an hour on four cores. `--kind battle` and `--kind world` do
   the same for encounters and world map entrances. `--kind battle --fight 50` plays each battle to its end, with a
   party of level 50 that has every GF, item and limit break, and random choices in the menus. It runs on `--pad-random SEED` (random buttons),
-  `--no-wait` (no waiting for vblanks) and a fixture's `party1=`, `party2=` and `var256=`. Before calling a
+  `--no-wait` (no waiting for vblanks) and a fixture's `party1=`, `party2=` and `var256=`. Two
+  runs with the same seed do the same, to the last line of the log: a fixture's clock counts vblanks, whatever
+  else the machine is doing (`port/runtime/host/main.c`). Before calling a
   crash the port's, see whether the PS1 gets through the same place (`ram_compare.py`).
 - `python3 port/tools/play.py --disc DISC.cue port/scenarios/newgame.route` plays the real start of the game,
   with no fixture: NEW GAME, the infirmary, the class, Squall's desk, Selphie, the first save, Quistis at the

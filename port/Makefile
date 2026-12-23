@@ -70,7 +70,9 @@ host_LDR     := ld -m elf_i386 -r
 host_NM      := nm
 host_OBJCOPY := objcopy
 host_TRAMP   := x86
-host_LINK    := -m32 -no-pie -Wl,-z,noexecstack -Wl,--defsym=psx_ram=0x02000000 -Wl,--wrap=Psyz_VideoVSync
+host_LINK     = -m32 -no-pie -Wl,-z,noexecstack -Wl,--defsym=psx_ram=0x02000000 $(addprefix -Wl$(comma)--wrap=,$(host_CLOCK))
+# What a fixture's clock takes over from PSY-Z (runtime/host/main.c).
+host_CLOCK   := Psyz_VideoVSync Psyz_OsNowUs Psyz_OsThreadStart Psyz_KernelPostIn Psyz_KernelVBlank
 # The host maps the scratchpad's page right below psx_ram; the 3DS runtime defines it as an array.
 host_SCRATCH := -Wl,--defsym=psx_scratchpad=psx_ram-0x1000
 
