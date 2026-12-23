@@ -3,6 +3,20 @@
  * @brief Biggs + Wedge 1st Death
  */
 #include "common.h"
+#include "battle.h"
+#include "effect.h"
+
+extern void *D_801CE434;
+
+extern BattleSpriteAnim D_801A5034;
+
+typedef struct {
+    /** 0x00 */ u8 pad0[0xC];
+    /** 0x0C */ s16 unkC;
+    /** 0x0E */ u8 padE[2];
+    /** 0x10 */ SVECTOR unk10;
+    /** 0x18 */ SVECTOR unk18;
+} func_801A1334_arg0;
 
 INCLUDE_ASM("asm/ovl/effect_110/nonmatchings/effect_110_0044", func_801A0044);
 
@@ -26,7 +40,24 @@ INCLUDE_ASM("asm/ovl/effect_110/nonmatchings/effect_110_0044", func_801A0F68);
 
 INCLUDE_ASM("asm/ovl/effect_110/nonmatchings/effect_110_0044", func_801A1148);
 
-INCLUDE_ASM("asm/ovl/effect_110/nonmatchings/effect_110_0044", func_801A1334);
+s32 func_801A1334(func_801A1334_arg0 *arg0) {
+    void **head;
+    BattleSpritePrim *prim;
+
+    prim = func_800B3698(sizeof(BattleSpritePrim));
+    func_800C96E4(&arg0->unk10, arg0->unk10.pad, -(arg0->unk10.pad >> 2));
+    head = &D_801CE434;
+    prim->anim = &D_801A5034;
+    prim->frame = arg0->unkC;
+    prim->flags = 0;
+    *head = func_800C9E10(prim, D_800FA5E8->ot, 2, *head);
+    func_800B36B8(sizeof(BattleSpritePrim));
+    arg0->unk10.vx += arg0->unk18.vx;
+    arg0->unk10.vy += arg0->unk18.vy;
+    arg0->unk10.vz += arg0->unk18.vz;
+    arg0->unkC++;
+    return arg0->unkC > 12 ? 2 : 0;
+}
 
 INCLUDE_ASM("asm/ovl/effect_110/nonmatchings/effect_110_0044", func_801A1418);
 
