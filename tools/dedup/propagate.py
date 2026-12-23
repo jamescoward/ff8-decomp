@@ -337,13 +337,13 @@ def candidates(groups, only, new_since=None):
 
 
 def named_changes(src, dst):
-    """How many named symbols (a library function) the copy has to swap for another. The code
-    can be the same around calls of functions that take different types, so the C to copy
-    is the one that calls the same function."""
+    """How many symbols the copy has to swap where one side has a name (a library function).
+    The code can be the same around calls of functions that take different types, so the C
+    to copy is the one that calls the same function."""
     names = rename_map(src["asm"], dst["asm"])
     if names is None:
         return len(asm_names(dst["asm"])) + 1
-    return sum(not PLACEHOLDER_NAME_RE.match(a) and not PLACEHOLDER_NAME_RE.match(b) for a, b in names.items())
+    return sum(not (PLACEHOLDER_NAME_RE.match(a) and PLACEHOLDER_NAME_RE.match(b)) for a, b in names.items())
 
 
 def overlay_names(src_binary, dst_binary, cache={}):
