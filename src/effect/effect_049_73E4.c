@@ -6,6 +6,7 @@
 #include "effect/effect_049_73E4.h"
 #include "effect.h"
 #include "effect/lib/entity.h"
+#include "effect/effect_049.h"
 
 void func_801A79CC(EffectEntity *entity);
 
@@ -152,9 +153,17 @@ INCLUDE_ASM("asm/ovl/effect_049/nonmatchings/effect_049_73E4", func_801A9158);
 
 INCLUDE_ASM("asm/ovl/effect_049/nonmatchings/effect_049_73E4", func_801A91AC);
 
-INCLUDE_ASM("asm/ovl/effect_049/nonmatchings/effect_049_73E4", func_801A91E0);
+static void func_801A91E0(EffectEntity *entity) {
+    if (entity->wait == 0 || D_801A97AC->unk4C == 1) {
+        entity->pc++;
+    }
+}
 
-INCLUDE_ASM("asm/ovl/effect_049/nonmatchings/effect_049_73E4", func_801A9220);
+static void func_801A9220(EffectEntity *entity) {
+    entity->unk010->unk063 = 0;
+    entity->flags |= EFFECT_FLAG_STOP;
+    entity->pc++;
+}
 
 void func_801A9248(void) {
 }

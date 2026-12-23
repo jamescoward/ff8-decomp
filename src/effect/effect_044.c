@@ -43,4 +43,14 @@ s32 func_801A0294(s32 arg0) {
     return passed;
 }
 
-INCLUDE_ASM("asm/ovl/effect_044/nonmatchings/effect_044", func_801A0328);
+s32 func_801A0328(s32 arg0) {
+    s32 passed = 0;
+
+    if ((arg0 < D_801B06B4->unk4 && D_801B06B4->unk2 != 0 && D_801B06B4->unk1 == 0) || arg0 + 1 < D_801B06B4->unk4) {
+        passed = 1;
+    }
+    if (passed == 0) {
+        func_801A0160();
+    }
+    return passed;
+}

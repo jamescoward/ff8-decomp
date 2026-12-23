@@ -75,7 +75,6 @@ INCLUDE_ASM("asm/ovl/effect_081/nonmatchings/effect_081_C39C", func_801AC7C4);
 INCLUDE_ASM("asm/ovl/effect_081/nonmatchings/effect_081_C39C", func_801AC8DC);
 
 static void func_801AC93C(EffectEntity *entity) {
-    // The match needs a pointer walk here: neither D_800EF738[i] nor tint[i] compiles to the same code.
     BattleTint *tint = D_800EF738;
     s32 i;
 
@@ -93,7 +92,6 @@ static void func_801AC93C(EffectEntity *entity) {
 INCLUDE_ASM("asm/ovl/effect_081/nonmatchings/effect_081_C39C", func_801AC998);
 
 static void func_801AC9C4(EffectEntity *entity) {
-    // The match needs a pointer walk here: neither D_800EF738[i] nor tint[i] compiles to the same code.
     BattleTint *tint = D_800EF738;
     s32 i;
 
@@ -155,7 +153,11 @@ INCLUDE_ASM("asm/ovl/effect_081/nonmatchings/effect_081_C39C", func_801ACDB8);
 
 INCLUDE_ASM("asm/ovl/effect_081/nonmatchings/effect_081_C39C", func_801ACE0C);
 
-INCLUDE_ASM("asm/ovl/effect_081/nonmatchings/effect_081_C39C", func_801ACE8C);
+void func_801ACE8C(EffectEntity *entity) {
+    if (entity->wait == 0 || D_801AD488->unk4C == 1) {
+        entity->pc++;
+    }
+}
 
 void func_801ACECC(EffectEntity *entity) {
     entity->unk010->unk063 = 0;
