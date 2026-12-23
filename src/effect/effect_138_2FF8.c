@@ -3,7 +3,27 @@
  * @brief Saliva
  */
 #include "common.h"
+#include "battle.h"
+#include "effect.h"
+#include "effect/lib/fill.h"
 #include "effect/effect_138_2FF8.h"
+
+typedef struct {
+    /** 0x00 */ func_800B2A84_Node node;
+    /** 0x0C */ s16 unkC;
+    /** 0x0E */ s16 unkE;
+    /** 0x10 */ s32 unk10;
+} func_801A4B48_arg0;
+
+extern u8 D_801A89AC[];
+extern func_800B2A84_List D_801A8C44;
+extern u8 D_801AECB0[];
+extern EffectAnimSet *D_801D76D0;
+extern BattleEffectSlot *D_801D76D4;
+extern func_801A4B48_arg0 D_801D76E0;
+extern u8 *D_801D76F8;
+
+s32 func_801A4B48(func_801A4B48_arg0 *arg0);
 
 INCLUDE_ASM("asm/ovl/effect_138/nonmatchings/effect_138_2FF8", func_801A2FF8);
 
@@ -37,4 +57,16 @@ INCLUDE_ASM("asm/ovl/effect_138/nonmatchings/effect_138_2FF8", func_801A46D0);
 
 INCLUDE_ASM("asm/ovl/effect_138/nonmatchings/effect_138_2FF8", func_801A4B48);
 
-INCLUDE_ASM("asm/ovl/effect_138/nonmatchings/effect_138_2FF8", func_801A4D98);
+func_800B2A84_List *func_801A4D98(EffectAnimSet *arg0) {
+    func_801A4B48_arg0 *task;
+
+    func_800BB084(D_801AECB0);
+    D_801D76F8 = D_801AECB0;
+    D_801D76D0 = arg0;
+    D_801D76D4 = &D_800EF2D0[arg0->slot];
+    func_800B2A00(&D_801A8C44, &D_801D76E0, sizeof(D_801D76E0), 1);
+    task = func_800B2A84(&D_801A8C44, func_801A4B48);
+    effectFillWords((s32 *)&task->unkC, 0, 2); // clears unkC to unk10 as two words
+    func_800C3BE0(D_801A89AC);
+    return &D_801A8C44;
+}

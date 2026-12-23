@@ -3,11 +3,30 @@
  * @brief Oil Shot
  */
 #include "common.h"
+#include "battle.h"
+#include "effect/lib/fill.h"
 #include "effect/effect_136_31F8.h"
 #include "psxsdk/libgpu.h"
 #include "psxsdk/libgte.h"
 #include "psxsdk/inline_c.h"
 #include "effect.h"
+
+typedef struct {
+    /** 0x00 */ func_800B2A84_Node node;
+    /** 0x0C */ s16 unkC;
+    /** 0x0E */ s16 unkE;
+    /** 0x10 */ s32 unk10;
+} func_801A4F38_arg0;
+
+extern u8 D_801AAD9C[];
+extern func_800B2A84_List D_801AB1CC;
+extern u8 D_801AD228[];
+extern EffectAnimSet *D_801E1394;
+extern BattleEffectSlot *D_801E1398;
+extern func_801A4F38_arg0 D_801E13A4;
+extern u8 *D_801E13BC;
+
+s32 func_801A4F38(func_801A4F38_arg0 *arg0);
 
 #define FUNC_801A3890_SCREEN_HEIGHT 216
 
@@ -179,4 +198,16 @@ INCLUDE_ASM("asm/ovl/effect_136/nonmatchings/effect_136_31F8", func_801A45AC);
 
 INCLUDE_ASM("asm/ovl/effect_136/nonmatchings/effect_136_31F8", func_801A4F38);
 
-INCLUDE_ASM("asm/ovl/effect_136/nonmatchings/effect_136_31F8", func_801A5180);
+func_800B2A84_List *func_801A5180(EffectAnimSet *arg0) {
+    func_801A4F38_arg0 *task;
+
+    func_800BB084(D_801AD228);
+    D_801E13BC = D_801AD228;
+    D_801E1394 = arg0;
+    D_801E1398 = &D_800EF2D0[arg0->slot];
+    func_800B2A00(&D_801AB1CC, &D_801E13A4, sizeof(D_801E13A4), 1);
+    task = func_800B2A84(&D_801AB1CC, func_801A4F38);
+    effectFillWords((s32 *)&task->unkC, 0, 2); // clears unkC to unk10 as two words
+    func_800C3BE0(D_801AAD9C);
+    return &D_801AB1CC;
+}
