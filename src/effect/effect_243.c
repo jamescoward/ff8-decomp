@@ -15,6 +15,7 @@
 #include "battle/bc_object11.h"
 #include "battle/bc_object12.h"
 #include "battle/bc_object13.h"
+#include "battle/bc_object17.h"
 #include "effect/effect_243.h"
 #include "cd.h"
 #include "snd_init.h"
@@ -125,6 +126,9 @@ typedef union {
     EffectAnim *anim;
     s32 word;
 } func_801AD8C4_result;
+
+void func_800B8FE4(s32 arg0); // bc_object10.h declares battle's own func_801A0000, which clashes with this file's
+void func_800B9048(s32 a0); // bc_object10.h clashes here in the same way
 
 static void func_801A008C(EffectAnimSet *arg0);
 static void func_801A00DC(void);
@@ -2883,7 +2887,30 @@ void func_801A8544(void) {
     D_801CCF7C += 2;
 }
 
-INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A85B8);
+void func_801A85B8(void) {
+    EffectAnimSet *animSet;
+
+    switch (D_801CCF60->unk4A >> 12) {
+    case 3:
+        func_800D056C(0);
+        D_801CCF7C++;
+        break;
+    case 2:
+        func_800B8FE4(D_801CCF7C[1]);
+        D_801CCF7C += 2;
+        break;
+    case 1:
+        func_800B9048(D_801CCF7C[1]);
+        D_801CCF7C += 2;
+        break;
+    default:
+        animSet = D_801CCF64->unkC0;
+        animSet->unk00B = D_801CCF7C[1] + 1;
+        animSet->unk009 = D_801CCF7C[2];
+        D_801CCF7C += 3;
+        break;
+    }
+}
 
 void func_801A86C8(void) {
     BattleEffectSlot *slot = D_801CCF6C->unk60[D_801CCF78->unk18.bytes[3]];
