@@ -34,15 +34,21 @@ typedef struct {
     /** 0x150 */ u8 pad150[0x30];
 } func_801A0184_scratch;
 
+// func_801A510C fills the matrix a word at a time.
+typedef union {
+    /** 0x00 */ MATRIX mtx;
+    /** 0x00 */ s32 words[5];
+} func_801A54B0_view_UnkE0;
+
 /**
- * func_801A5340 and func_801A54B0 lay the end of D_801CCF5C_Struct out differently: their scale vector
- * overlaps unkD0, and their matrix overlaps both unkD0 and unkF0, so no field of the shared struct can
- * hold them.
+ * func_801A510C, func_801A5340 and func_801A54B0 lay the end of D_801CCF5C_Struct out differently: their
+ * matrix overlaps both unkD0 and unkF0, and the scale vector of the last two overlaps unkD0, so no field
+ * of the shared struct can hold them.
  */
 typedef struct {
     /** 0x00 */ u8 pad0[0xC0];
     /** 0xC0 */ D_801CCF5C_Struct_Unk20 unkC0;
-    /** 0xE0 */ MATRIX unkE0;
+    /** 0xE0 */ func_801A54B0_view_UnkE0 unkE0;
 } func_801A54B0_view;
 
 static void func_801A008C(EffectAnimSet *arg0);
@@ -85,6 +91,7 @@ void func_801A2A48(void);
 void func_801A2CE8(void);
 void func_801A2F20(SVECTOR *arg0, SVECTOR *arg1, s32 arg2, s32 arg3);
 void func_801A45AC(s16 *arg0);
+void func_801A510C(u32 arg0);
 static s32 func_801ABDFC(void);
 static s32 func_801ABE88(s32 arg0);
 void func_801A795C(s32 arg0, s32 arg1);
@@ -1113,7 +1120,27 @@ void func_801A50FC(void) {
 void func_801A5104(void) {
 }
 
-INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A510C);
+void func_801A510C(u32 arg0) {
+    func_801A54B0_view *view = (func_801A54B0_view *)D_801CCF5C;
+    func_801A54B0_view *vectorView; // reusing view for the last block swaps two registers and breaks the match
+
+    view->unkE0.words[0] = ONE;
+    view->unkE0.words[1] = ONE << 16;
+    view->unkE0.words[2] = 0;
+    view->unkE0.words[3] = ONE;
+    view->unkE0.words[4] = 0;
+    SetLightMatrix(&view->unkE0.mtx);
+    view = (func_801A54B0_view *)D_801CCF5C;
+    view->unkE0.words[0] = (arg0 & 0xFF) << 5;
+    view->unkE0.words[1] = (arg0 & 0xFF00) << 13;
+    view->unkE0.words[3] = ((arg0 >> 16) & 0xFF) << 5;
+    SetColorMatrix(&view->unkE0.mtx);
+    SetBackColor(0, 0, 0);
+    vectorView = (func_801A54B0_view *)D_801CCF5C;
+    vectorView->unkE0.words[0] = (ONE << 16) | ONE;
+    vectorView->unkE0.words[1] = ONE;
+    gte_ldv0(&vectorView->unkE0);
+}
 
 void func_801A51CC(void) {
 }
@@ -1200,7 +1227,7 @@ void func_801A5340(void) {
     D_801CD108_Struct *entry = func_801A13B4(D_801CCF78->unk9C);
     D_801CCF5C_Struct_Unk20 *unkC0 = &view->unkC0;
     // Using view here breaks the match: D_801CCF5C has to be read again after the call.
-    MATRIX *matrix = &((func_801A54B0_view *)D_801CCF5C)->unkE0;
+    MATRIX *matrix = &((func_801A54B0_view *)D_801CCF5C)->unkE0.mtx;
 
     unkC0->parts.unk10.vx = D_801CCF78->unk8C.vx << 4;
     unkC0->parts.unk10.vy = D_801CCF78->unk8C.vy << 4;
@@ -1247,7 +1274,7 @@ void func_801A54B0(void) {
     unkC0->parts.unk0.vx = 0;
     unkC0->parts.unk0.vy = 0;
     unkC0->parts.unk0.vz = D_801CCF78->unk8C.vz;
-    matrix = &view->unkE0;
+    matrix = &view->unkE0.mtx;
     value = (s32)&D_801CDAC8[D_801CCF78->unkDE & D_801CCF78_STRUCT_UNKDE_MASK_3];
     RotMatrix(&unkC0->parts.unk0, matrix);
     MulMatrix2((MATRIX *)value, matrix);
