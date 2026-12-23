@@ -127,6 +127,8 @@ static void func_80194D74(s32 arg0);
 
 static void func_80194DB8(u32 *arg0);
 
+static void func_80194E4C(u32 *arg0);
+
 static s32 func_80195104(func_80195104_arg0 *arg0);
 
 static void func_801969AC(void);
@@ -386,7 +388,31 @@ static void func_80194DB8(u32 *arg0) {
     addPrim(&D_800FA5E8->frontOT[3], prim);
 }
 
-INCLUDE_ASM("asm/ovl/effect_116/nonmatchings/effect_116_30F0", func_80194E4C);
+static void func_80194E4C(u32 *arg0) {
+    DR_TPAGE *tpage;
+    POLY_F4 *prim;
+
+    tpage = D_801B17FC;
+    D_801B17FC = tpage + 1;
+    setDrawTPage(tpage, 0, 1, getTPage(1, 1, 0, 0));
+    addPrim(&D_800FA5E8->frontOT[3], tpage);
+
+    prim = D_801B17FC;
+    D_801B17FC = prim + 1;
+    prim->x1 = prim->x3 = 320;
+    prim->x2 = prim->x0 = 0;
+    prim->y0 = prim->y1 = 0;
+    prim->y2 = prim->y3 = 216;
+    *(u32 *)&prim->r0 = *arg0; // r, g, b and code in one store
+    setPolyF4(prim);
+    setSemiTrans(prim, 1);
+    addPrim(&D_800FA5E8->frontOT[3], prim);
+
+    tpage = D_801B17FC;
+    D_801B17FC = tpage + 1;
+    setDrawTPage(tpage, 0, 1, getTPage(1, 2, 0, 0));
+    addPrim(&D_800FA5E8->frontOT[3], tpage);
+}
 
 INCLUDE_ASM("asm/ovl/effect_116/nonmatchings/effect_116_30F0", func_80194F7C);
 
