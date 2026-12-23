@@ -200,8 +200,12 @@ $(PORT_OUT)/addresses.txt: $(PORT_HDRS) $(foreach b,$(PORT_BINS),$(addprefix $(P
 3ds_CTRU := -L$(DEVKITPRO)/libctru/lib -lcitro3d -lctru -lm
 3ds_RT_CFLAGS := -Iport/runtime/3ds/include -I$(DEVKITPRO)/libctru/include
 # PSY-Z's start-up keeps the heap's first 2 MiB for its arena, which is psx_ram (psyz/src/3ds/3ds_os.c).
-3ds_WRAP := -Wl,--wrap=__system_allocateHeaps -Wl,--undefined=__wrap___system_allocateHeaps \
-            -Wl,--wrap=__aeabi_idivmod -Wl,--wrap=__aeabi_uidivmod
+comma := ,
+3ds_WRAP = -Wl,--wrap=__system_allocateHeaps -Wl,--undefined=__wrap___system_allocateHeaps \
+            -Wl,--wrap=__aeabi_idivmod -Wl,--wrap=__aeabi_uidivmod $(addprefix -Wl$(comma)--wrap=,$(3ds_TIMED))
+# The calls that port/runtime/3ds/perf.c times.
+3ds_TIMED := DrawOTag DrawOTagEnv DrawPrim DrawSync LoadImage StoreImage MoveImage ClearImage PutDrawEnv PutDispEnv \
+             Psyz_VideoVSync gspWaitForEvent C3D_FrameBegin C3D_SyncTextureCopy
 # What the libraries define, so that no stub stands in for it (gen_stubs.py --libs).
 3ds_LIBFILES = $(3ds_SDK_LIBS) $(DEVKITPRO)/libctru/lib/libctru.a $(DEVKITPRO)/libctru/lib/libcitro3d.a \
                $(shell $(3ds_CC) $(3ds_ARCH) -print-file-name=libc.a) $(shell $(3ds_CC) $(3ds_ARCH) -print-file-name=libm.a) \

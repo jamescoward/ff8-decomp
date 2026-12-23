@@ -39,6 +39,7 @@
  * 41c3c74), GPL-3.0-or-later.
  */
 #include <stdio.h>
+#include <time.h>
 #include <stdlib.h>
 #include <sys/mman.h>
 
@@ -101,6 +102,12 @@ void port_spu_output(const int16_t *samples, unsigned int frames) {
 }
 
 void ff8main(void); /* the game's main (src/main.c), renamed by port/tools/ff8link.py */
+
+uint64_t plat_ticks(void) {
+    struct timespec now;
+    clock_gettime(CLOCK_MONOTONIC, &now);
+    return (uint64_t)now.tv_sec * 1000000000u + (uint64_t)now.tv_nsec;
+}
 
 void plat_exit(int code) {
     fflush(stdout);

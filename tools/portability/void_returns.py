@@ -91,6 +91,31 @@ def v0_readers(lines):
     return used
 
 
+# What the processes that go through the binaries share: set before they are forked, never sent.
+SHARED = {}
+
+
+def binary_findings(b):
+    defs, void_decls = SHARED["defs"], SHARED["void_decls"]
+    findings = []
+    binaries = common.binaries()
+    lines, _labels = disassemble(binaries[b]["elf"])
+    loaded = {b, *binaries[b]["under"]}
+    for (callee, _target), sites in sorted(v0_readers(lines).items()):
+        why = []
+        for dloc, d in decl_check.resolve(defs, callee, b, set()):
+            if decl_check.kind(d[2]) == "void" and d[0] & loaded:
+                why.append("defined void at %s" % dloc)
+        why += ["declared void at %s" % loc for n, loc in sorted(void_decls[b]) if n == callee]
+        if why:
+            shown = " ".join(sorted(sites)[:4])
+            where = why[0].split(" at ")[1].split(":")[0]
+            findings.append(("%s %s %s" % (common.group(b), callee, where),
+                             "%-12s %-28s %3d caller(s): %s; %s" % (
+                                 common.short(b), callee, len(sites), shown, "; ".join(why[:2]))))
+    return findings
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--baseline", action="store_true", help="fail only on findings not in the baseline")
@@ -115,23 +140,8 @@ def main(argv=None):
             for b in bins:
                 void_decls[b].add((name, loc))
 
-    findings = []
-    binaries = common.binaries()
-    for b in built:
-        lines, _labels = disassemble(binaries[b]["elf"])
-        loaded = {b, *binaries[b]["under"]}
-        for (callee, _target), sites in sorted(v0_readers(lines).items()):
-            why = []
-            for dloc, d in decl_check.resolve(defs, callee, b, set()):
-                if decl_check.kind(d[2]) == "void" and d[0] & loaded:
-                    why.append("defined void at %s" % dloc)
-            why += ["declared void at %s" % loc for n, loc in sorted(void_decls[b]) if n == callee]
-            if why:
-                shown = " ".join(sorted(sites)[:4])
-                where = why[0].split(" at ")[1].split(":")[0]
-                findings.append(("%s %s %s" % (common.group(b), callee, where),
-                                 "%-12s %-28s %3d caller(s): %s; %s" % (
-                                     common.short(b), callee, len(sites), shown, "; ".join(why[:2]))))
+    SHARED.update(defs=defs, void_decls=void_decls)
+    findings = [f for fs in common.each(binary_findings, built, args.j) for f in fs]
     return common.report("void_returns", findings, ["--baseline"] if args.baseline else [], in_scope)
 
 

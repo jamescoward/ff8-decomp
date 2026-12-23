@@ -29,7 +29,7 @@ static unsigned int current, filled;
 static RecursiveLock lock;
 
 /* for PSY-Z's statistics on the bottom screen */
-static volatile u64 mix_ticks;
+static volatile u64 mix_ticks, mix_longest;
 static volatile u32 mix_calls, underruns, dropped;
 
 __attribute__((constructor)) static void init_lock(void) {
@@ -67,6 +67,17 @@ void ctr_audio_start(void) {
 void ctr_audio_mixed(uint64_t ticks) {
     mix_ticks += ticks;
     mix_calls++;
+    if (ticks > mix_longest) {
+        mix_longest = ticks;
+    }
+}
+
+void ctr_audio_load(CtrAudioLoad *load) {
+    load->ticks = mix_ticks;
+    load->longest = mix_longest;
+    load->late = underruns;
+    load->dropped = dropped / BUFFER_FRAMES;
+    mix_longest = 0;
 }
 
 /* On the audio thread. */
