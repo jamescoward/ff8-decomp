@@ -75,7 +75,6 @@ extern u8 D_801E8D00[];
 extern u8 D_801E8D80[];
 extern func_801E59A0_arg1 D_801E8E00[];
 extern u8 D_801E9600[];
-void *func_801E7858(void *, void *, s32, s32, s32);
 void *func_801E7B00(void *, void *, s32, s32, s32);
 void *func_801E7D88(void *, void *, s32, s32, s32);
 void *func_801E8058(void *, void *, s32, s32, s32);
@@ -101,6 +100,7 @@ static s32 func_801E6458(ExtMenuCtx *arg0, s32 arg1, s32 arg2);
 static s32 func_801E64B4(ExtMenuCtx *arg0);
 static void func_801E6748(ExtMenuCtx *arg0);
 static void *func_801E76D4(void *arg0, void *arg1, s32 arg2, s32 arg3, s32 arg4);
+static void *func_801E7858(void *arg0, void *arg1, s32 arg2, s32 arg3, s32 arg4);
 static void *func_801E82B4(ExtMenuCtx *arg0, u32 *arg1, void *arg2, s32 arg3, s32 arg4);
 static void *func_801E8598(ExtMenuCtx *arg0, void *arg1, void *arg2);
 
@@ -1373,14 +1373,16 @@ static void *func_801E76D4(void *arg0, void *arg1, s32 arg2, s32 arg3, s32 arg4)
     return drawNumberMenuTint(arg0, arg1, pos, quantity, dir);
 }
 
-#ifdef NON_MATCHING
-void *func_801E7858(void *arg0, void *arg1, s32 arg2, s32 arg3, s32 arg4) {
+static void *func_801E7858(void *arg0, void *arg1, s32 arg2, s32 arg3, s32 arg4) {
     MenuDisplayConfig *cfg = &g_menuDisplayCfg;
     ExtMenuCtx *ctx = (ExtMenuCtx *)cfg->dataPtr; // dataPtr is s32 and stores a pointer here.
     u8 *entry = &ctx->unk30[arg2 * 11 + arg3].id;
     s32 id = entry[0];
     s32 quantity = entry[1];
     s32 dir;
+    s32 offsetX;
+    s32 offsetY;
+    s32 pos;
     s32 x;
     s32 y;
 
@@ -1388,15 +1390,18 @@ void *func_801E7858(void *arg0, void *arg1, s32 arg2, s32 arg3, s32 arg4) {
         return arg1;
     }
     dir = func_801E76A8(func_801E5B88(ctx->unk45, ctx->unk24, ctx->unk46, id, quantity, ctx->unk47));
-    x = cfg->windowBackgroundRect.x + arg4 + 13;
-    y = cfg->windowBackgroundRect.y + arg3 * 13 + 9;
-    arg1 = drawIcon(arg0, arg1, 0xD7, x, y, g_menuTint[MENU_TINT_NORMAL]);
+    // The offsets go through their own variables because adding them inline puts the additions in a different order than the original.
+    offsetX = arg4 + 13;
+    x = cfg->windowBackgroundRect.x + offsetX;
+    offsetY = arg3 * 13 + 9;
+    y = cfg->windowBackgroundRect.y + offsetY;
+    arg1 = drawIcon(arg0, arg1, ICON_CARD, x, y, g_menuTint[MENU_TINT_NORMAL]);
     arg1 = func_801F0FEC(arg0, arg1, x + 13, y, func_80023A54(id - 1), dir);
-    return drawNumberMenuTint(arg0, arg1, (y << 16) | ((x + 145) & 0xFFFF), quantity, dir);
+    // The packed position reuses the variable for its x half because the registers only match the original this way.
+    pos = x + 145;
+    pos = (y << 16) | (pos & 0xFFFF);
+    return drawNumberMenuTint(arg0, arg1, pos, quantity, dir);
 }
-#else
-INCLUDE_ASM("asm/ovl/menuext/nonmatchings/menuext", func_801E7858);
-#endif
 
 void *func_801E79C8(ExtMenuCtx *ctx, void *ot, void *prim, s32 x, s32 y) {
     MenuDisplayConfig *cfg = &g_menuDisplayCfg;
