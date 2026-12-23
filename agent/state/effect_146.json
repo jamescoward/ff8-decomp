@@ -39,6 +39,16 @@
   "status": "matched",
   "updated": "2026-12-23"
  },
+ "asm/ovl/effect_146/nonmatchings/effect_146/func_801A3370": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Builds a rotation, translation and scale from the position it is given, then draws the model held in entry 1 of D_800EF738 into a 256x256 area of VRAM at (640, 256), if that entry's flag bit is set. It also links primitives that set the draw area and offset, draw a flat quad (D_801CBE34) and restore the normal draw environment; func_801A4EA4 calls it once, on its first frame."
+  ],
+  "status": "matched",
+  "updated": "2026-12-23"
+ },
  "asm/ovl/effect_146/nonmatchings/effect_146/func_801A382C": {
   "attempts": 1,
   "best_diff": 0,
