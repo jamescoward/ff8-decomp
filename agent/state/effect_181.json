@@ -1,0 +1,12 @@
+{
+ "asm/ovl/effect_181/nonmatchings/effect_181/func_801A1F68": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "A task callback that func_801A2070 registers several times in a loop, with randomised starting values. Each call draws one frame of the sprite animation D_801CBE28 at the task's position and scale; then, unless D_800EEC5C has bit 0x1 or 0x200 set, it moves the position by the task's x and z steps and by 2 in y, advances the frame, and returns 2 if bit 0x8000 of the sprite packet's nextOffset is set, otherwise 0."
+  ],
+  "status": "matched",
+  "updated": "2026-12-23"
+ }
+}
