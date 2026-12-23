@@ -3,7 +3,7 @@
 """Run the 3DS program on a console from a PC, and get back its log, frames and sound
 (docs/port-plan.md task D5).
 
-    hwrun.py [--build] [--update] [--scenario FIXTURE] [--frames N] [--frame VBLANK[:NAME]]...
+    hwrun.py [--build] [--update] [--scenario FIXTURE | --replay FILE] [--frames N] [--frame VBLANK[:NAME]]...
              [--pad VBLANK:BUTTONS]... [--wav FILE] [--continue-missing] [--port 5008]
              [--seconds N] [--out DIR] [--program build/port/3ds/ff8.3dsx]
     hwrun.py --quit [--port 5008]
