@@ -169,9 +169,9 @@ static void func_801A1938(u16 *arg0, s32 arg1, s32 arg2);
 void func_801A17B8(s16 arg0);
 static void func_801A19C4(u16 *arg0, s32 arg1);
 static void func_801A19E4(s32 arg0);
-void func_801A1AA8(s32 arg0);
+static void func_801A1AA8(s32 arg0);
 void func_801A1BC4(s32 arg0);
-void func_801A1C64(s32 arg0, s32 arg1, s32 arg2);
+static void func_801A1C64(s32 arg0, s32 arg1, s32 arg2);
 static void func_801A15C0(MATRIX *arg0, MATRIX *arg1);
 static void *func_801A1604(s32 arg0);
 static void func_801A1638(void);
@@ -842,7 +842,7 @@ static void func_801A19E4(s32 arg0) {
         (D_801CCF78->unk8C.pad & 0x60) | value | part | D_801CCF5C->unkF0.fields.unk8;
 }
 
-void func_801A1AA8(s32 arg0) {
+static void func_801A1AA8(s32 arg0) {
     s32 *ptr; // The match needs the same variable for the D_801CC9F8 entry and the table entry.
     s32 *table;
     s32 value;
@@ -903,7 +903,7 @@ void func_801A1BC4(s32 arg0) {
     D_801CCF5C->unkF0.fields.unk8 = window | 0xE2000000; // GP0(E2h), the GPU's texture window command
 }
 
-void func_801A1C64(s32 arg0, s32 arg1, s32 arg2) {
+static void func_801A1C64(s32 arg0, s32 arg1, s32 arg2) {
     s32 count;
     s16 *src;
     u16 *dst;
@@ -4328,7 +4328,46 @@ void func_801AB650(void) {
     D_801CCF78->unk94.pad = D_801CCF6C->unk1C + value + high;
 }
 
-INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801AB698);
+void func_801AB698(void) {
+    s16 value = D_801CCF7C[1];
+    // The match needs this second local; shifting value itself fills the delay slot of the first call differently.
+    s32 bank = value;
+    s32 position;
+    s32 offset; // The match needs this reused for the top four bits of unk4A.
+    s32 *copy;
+    D_801CCF78_Struct *source;
+
+    func_801A1AA8(value & 0xFF);
+    D_801CCF5C->unkF0.fields.unk0.word = D_801CCF5C->unkF0.fields.unkC.word;
+    // The match needs copy; indexing D_801CDEC8 directly loads its address too late.
+    copy = D_801CDEC8;
+    D_801CCF5C->unkF0.pointers.unk8 = (u16 *)&copy[(bank >> 8) * FUNC_801ABA64_COUNT];
+    position = D_801CCF7C[2];
+    offset = position & 0xFF;
+    // The match needs this line before the store to unkC; after it, position gets another register.
+    D_801CCF5C->unkF0.pointers.unk0 += offset;
+    D_801CCF5C->unkF0.pointers.unkC = position;
+    D_801CCF5C->unkF0.pointers.unk8 += offset;
+    offset = D_801CCF60->unk4A >> 12;
+    switch (offset) {
+    case 1:
+        D_801CCF5C->unkF0.pointers.unk4 = D_801CCF7C[3];
+        source = func_801A11DC(D_801CCF7C[4]);
+        func_801A1C64(source->unk8C.vx, source->unk8C.vy, source->unk8C.vz);
+        D_801CCF7C += 5;
+        break;
+    case 2:
+        D_801CCF5C->unkF0.pointers.unk4 = D_801CCF7C[3];
+        func_801A1C64(D_801CCF78->unk8C.vx, D_801CCF78->unk8C.vy, D_801CCF78->unk8C.vz);
+        D_801CCF7C += 4;
+        break;
+    default:
+        D_801CCF5C->unkF0.pointers.unk4 = 256;
+        func_801A1C64(D_801CCF78->unk8C.vx, D_801CCF78->unk8C.vy, D_801CCF78->unk8C.vz);
+        D_801CCF7C += 3;
+        break;
+    }
+}
 
 void func_801AB810(void) {
 }
