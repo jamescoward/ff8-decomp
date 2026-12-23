@@ -1112,24 +1112,25 @@
  },
  "asm/ovl/world/nonmatchings/we_object7/func_800B76F8": {
   "attempts": 2,
-  "best_diff": 60,
+  "best_diff": 0,
   "model": "opus",
   "notes": [
    "On its first call (D_800C4D2C negative) it sets up a 60-frame transition. It works out per-frame steps toward camera and position targets, using func_8009FF0C, func_800A009C, func_800A0000 and func_8009FF70 with 50 and D_800C4D3C, and the per-index values from func_800AC370 and func_800AC3EC. It then sets D_800C4D58 to 319 and a turn step for tail.vy. Each frame it applies those steps: for the first 41 frames it lowers D_800C4D58 by 8 (clamped to 0..319) and turns, and after that it moves the camera values. At frame 61 it snaps to the final values, clears the state, then updates the world cell and position copies and calls SetGeomScreen.",
-   "for a person: blocked in round 1: With the clamp rewritten in the timer-pointer form of func_800B816C, the only remaining difference is D_800DCB54. The target accesses 0x800DCB54 and 0x800DCB56 as two independent s16 scalars, each with its own lui, while the struct, sized-array and unsized-array forms all make gcc keep the base address in a saved register, which shifts allocation through the whole function. A test-only build with two separate s16 scalars (asm labels in permuter/func_800B76F8, not legal C for src/) matches every instruction except the jal relocation display shown for every build. A real match needs a person to add D_800DCB56 (size 2) to config/symbols.world.txt and run make split, then split D_800DCB54_Struct into two s16 externs in include/world/we_object7.h; func_800B7C70 probably needs the same change."
+   "Matches since 0x800DCB54 and 0x800DCB56 are two s16 symbols in config/symbols.world.txt instead of one 4-byte struct, which made gcc keep its address in a saved register."
   ],
-  "status": "skipped",
-  "updated": "2026-12-19"
+  "status": "matched",
+  "updated": "2026-12-23"
  },
  "asm/ovl/world/nonmatchings/we_object7/func_800B7C70": {
   "attempts": 2,
   "model": "opus",
   "notes": [
    "The first time it runs (when D_800C4D2C is negative), it sets a bitmask in D_800C4D2C and works out per-frame steps over 60 frames. These steps move the current camera and view values (D_800C9870, D_800C9730, D_800C4D30, D_800D2390 angles, and the tables from func_800AC370 and func_800AC3EC) towards targets taken from the func_8009FF0C, func_800A009C, func_800A0000 and func_8009FF70 helpers. After that it applies the steps frame by frame until they finish.",
-   "for a person: blocked in round 1: The match needs D_800DCB54_Struct split into two separate s16 globals at 0x800DCB54 and 0x800DCB56; the struct or an s16[2] array makes gcc keep the address in a register, which swaps s1/s2 for the whole function. With two globals the bytes match, but D_800DCB56 has no symbol, so config/symbols.world.txt needs a new D_800DCB56 entry (size 2), D_800DCB54 needs its size cut to 2, and make split must run. func_800B76F8 shows the same access pattern and may match after the same change (not tested)."
+   "Matches since 0x800DCB54 and 0x800DCB56 are two s16 symbols in config/symbols.world.txt instead of one 4-byte struct, which made gcc keep its address in a saved register."
   ],
-  "status": "skipped",
-  "updated": "2026-12-19"
+  "status": "matched",
+  "updated": "2026-12-23",
+  "best_diff": 0
  },
  "asm/ovl/world/nonmatchings/we_object7/func_800B816C": {
   "attempts": 1,
