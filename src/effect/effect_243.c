@@ -924,7 +924,19 @@ void func_801A2FF4(s32 arg0) {
     gte_mvlvtr();
 }
 
-INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A30A0);
+void func_801A30A0(void) {
+    D_801CD108_Struct *entry;
+
+    D_801CCF80 = D_801CCF78->unkD8;
+    D_801CCF5C->unk6C = *D_801CCF80++;
+    D_801CCF5C->unk64 = D_801CCF64->unk7C;
+    entry = func_801A13B4(D_801CCF78->unk9C);
+    gte_SetRotMatrix(&entry->mtx);
+    gte_SetTransMatrix(&entry->mtx);
+    gte_ldv0(&D_801CCF78->unk94);
+    gte_rt();
+    gte_mvlvtr();
+}
 
 INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A3184);
 
