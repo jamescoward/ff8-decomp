@@ -14,6 +14,7 @@
  *   bu00/, bu10/   the memory cards (PSY-Z)
  *   ff8.log        what the program logs, written at each start; the bottom screen shows it too
  *   scenario.txt   optional: a fixture to start in (port/runtime/scenario.c, port/scenarios/)
+ *   run.txt        optional: a scripted run, one option on each line (port/runtime/script.c)
  *
  * psx_ram is placed at 0x08000000 by the link (--defsym, port/Makefile), the start of the application
  * heap. PSY-Z's start-up keeps the heap's first 2 MiB for its arena before malloc sees them, so that
@@ -151,22 +152,15 @@ static void on_vsync(void) {
     unsigned int pressed = 0;
     vblanks++;
     Psyz_PadsGet(0, frame, sizeof frame);
-    if (port_scenario_waiting()) {
-        /* The runtime's own presses, as a digital pad, until the game reaches the fixture. */
-        pressed = port_scenario_title_pad();
-        frame[0] = 0x00;
-        frame[1] = 0x41;
-        frame[2] = (char)~(pressed >> 8);
-        frame[3] = (char)~(pressed & 0xFF);
-        Psyz_PadsSet(0, frame, sizeof frame);
-        return;
-    }
     if (frame[0] == 0x00) {
         pressed = ~((unsigned char)frame[2] << 8 | (unsigned char)frame[3]) & 0xFFFF;
     }
-    if (pressed != pad_last) {
+    if (pressed != pad_last && !port_scenario_waiting()) {
         port_log("pad: 0x%04X at vblank %u\n", pressed, vblanks);
         pad_last = pressed;
+    }
+    if (port_script_active()) {
+        port_script_vsync();
     }
 }
 
@@ -181,9 +175,16 @@ void plat_exit(int code) {
     exit(code);
 }
 
+static int file_exists(const char *path) {
+    FILE *f = fopen(path, "r");
+    if (f) {
+        fclose(f);
+    }
+    return f != NULL;
+}
+
 int main(int argc, char **argv) {
     const char *disc;
-    FILE *scenario;
     ctr_log_init("ff8.log");
     port_log("ff8 on the %s 3DS\n", ctr_is_new3ds() ? "New" : "old");
 
@@ -203,10 +204,11 @@ int main(int argc, char **argv) {
     port_gp = (uint32_t)(uintptr_t)psx_scratchpad + 0x390;
     port_log("psx_ram at %p, scratchpad at %p\n", (void *)psx_ram, (void *)psx_scratchpad);
 
-    scenario = fopen("scenario.txt", "r");
-    if (scenario) {
-        fclose(scenario);
+    if (file_exists("scenario.txt")) {
         port_scenario_load("scenario.txt");
+    }
+    if (file_exists("run.txt")) {
+        port_script_load("run.txt");
     }
     psx_relocs_load("psxrel.bin");
     disc = argc > 1 ? argv[1] : find_disc();
@@ -218,6 +220,8 @@ int main(int argc, char **argv) {
     psx_load_main();
     give_psyz_the_reverb_presets();
     Psyz_SetVSyncCb(on_vsync);
+    ctr_audio_start();
+    port_spu_start();
     port_log("ff8main: entering the game\n");
     ff8main();
     port_fatal("the game's main returned");
