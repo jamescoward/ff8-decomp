@@ -35,8 +35,9 @@ typedef struct {
 } func_801A0184_scratch;
 
 /**
- * func_801A54B0 lays the end of D_801CCF5C_Struct out differently: its scale vector overlaps unkD0,
- * and its matrix overlaps both unkD0 and unkF0, so no field of the shared struct can hold it.
+ * func_801A5340 and func_801A54B0 lay the end of D_801CCF5C_Struct out differently: their scale vector
+ * overlaps unkD0, and their matrix overlaps both unkD0 and unkF0, so no field of the shared struct can
+ * hold them.
  */
 typedef struct {
     /** 0x00 */ u8 pad0[0xC0];
@@ -1180,7 +1181,24 @@ void func_801A5330(void) {
 void func_801A5338(void) {
 }
 
-INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A5340);
+void func_801A5340(void) {
+    func_801A54B0_view *view = (func_801A54B0_view *)D_801CCF5C;
+    D_801CD108_Struct *entry = func_801A13B4(D_801CCF78->unk9C);
+    D_801CCF5C_Struct_Unk20 *unkC0 = &view->unkC0;
+    // Using view here breaks the match: D_801CCF5C has to be read again after the call.
+    MATRIX *matrix = &((func_801A54B0_view *)D_801CCF5C)->unkE0;
+
+    unkC0->parts.unk10.vx = D_801CCF78->unk8C.vx << 4;
+    unkC0->parts.unk10.vy = D_801CCF78->unk8C.vy << 4;
+    unkC0->parts.unk10.vz = ONE;
+    unkC0->parts.unk0.vx = 0x400;
+    unkC0->parts.unk0.vy = 0;
+    unkC0->parts.unk0.vz = D_801CCF78->unk8C.vz;
+    RotMatrix(&unkC0->parts.unk0, matrix);
+    MulMatrix2(&entry->mtx, matrix);
+    ScaleMatrix(matrix, &unkC0->parts.unk10);
+    SetRotMatrix(matrix);
+}
 
 void func_801A53FC(void) {
     D_801CCF5C_Struct *unk5C = D_801CCF5C;
