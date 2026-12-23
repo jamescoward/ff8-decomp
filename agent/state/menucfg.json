@@ -70,13 +70,23 @@
   "updated": "2026-12-18"
  },
  "asm/ovl/menucfg/nonmatchings/menucfg/func_801E698C": {
-  "attempts": 1,
+  "attempts": 2,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-23",
+    "status": "matched"
+   }
+  ],
   "model": "opus",
   "notes": [
-   "Draws each row of the config option table D_801E6FD4. Types 0\u20132 draw a pair of option labels, coloured by a config flag bit or greyed when flag_2D is clear. Types 3\u20135 draw a slider that moves its stored position (unkA) towards a target set by a 0\u20134 config byte, with either icons 320/321 or text strings 72/73 at its ends. Each row also gets its label text. Then it sets g_menuDisplayCfg's window rect at (arg3, arg4), 336x183, and calls DrawMenuWindow."
+   "Draws each row of the config option table D_801E6FD4. Types 0\u20132 draw a pair of option labels, coloured by a config flag bit or greyed when flag_2D is clear. Types 3\u20135 draw a slider that moves its stored position (unkA) towards a target set by a 0\u20134 config byte, with either icons 320/321 or text strings 72/73 at its ends. Each row also gets its label text. Then it sets g_menuDisplayCfg's window rect at (arg3, arg4), 336x183, and calls DrawMenuWindow.",
+   "Draws each row of the config option table D_801E6FD4 until its 0xFFFF end entry: types 0 to 2 draw a pair of option texts coloured by a config flag bit (type 2 is greyed when flag_2D is 0), and types 3 to 5 draw a slider that moves its stored position by up to 170 per call towards a target taken from a config byte, with an icon or a text at each end. Each row also gets its label text, and the function then sets the g_menuDisplayCfg window rect to 336x183 at (arg3, arg4) and returns the result of DrawMenuWindow."
   ],
-  "status": "nonmatching",
-  "updated": "2026-12-18"
+  "status": "matched",
+  "updated": "2026-12-23"
  },
  "asm/ovl/menucfg/nonmatchings/menucfg/func_801E6D34": {
   "attempts": 1,

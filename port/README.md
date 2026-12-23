@@ -65,7 +65,7 @@ and PSY-Z's SDL: `git -C port/psyz submodule update --init external/SDL`. Everyt
 
   ```
   build/port/host/ff8 --disc "rom/<disc 1>.cue" [--overlay menumain] [--no-game] [--continue-missing]
-                      [--scenario FILE] [--frames N] [--pad VBLANK:BUTTONS]... [--frame VBLANK:FILE]...
+                      [--software] [--scenario FILE] [--frames N] [--pad VBLANK:BUTTONS]... [--frame VBLANK:FILE]...
                       [--scenario-pokes FILE] [--ram-at FRAME:FILE]... [--watch-kernel] [--wav FILE]
   ```
 
@@ -266,8 +266,10 @@ In Azahar 2127.1 the program boots to the title menu as the host does (`field_in
 then `menumain` and `menusav` once a button is pressed), on PSY-Z's citro3d renderer, and the
 d-pad moves the hand. The intro's music plays, with the SPU on core 2. How much of that core it takes
 hasn't been measured on a console yet, and Azahar's clock doesn't tell (it counts up to 1 ms of each
-4.2 ms tick with no voice playing). Azahar's HOME button needs the console's HOME Menu, so pausing
-hasn't been seen working yet. The picture and the speed are task D2.
+4.2 ms tick with no voice playing). Azahar's HOME button needs the console's HOME Menu, so HOME and
+sleep themselves have not been tried. What the program does for them has: a test build told PSY-Z's
+clock and NDSP to pause, held the game's thread for 5 seconds and told them to go on, three times in
+the opening movie, and its sound went on each time where it had stopped.
 
 ### Running it in the emulator
 
@@ -346,7 +348,7 @@ thread (`port/runtime/disc.c`): one at a time, a movie's sectors cost the game's
 `port/tools/movie_check.py` does that for all 31 of disc 1 and compares each with the disc:
 
 ```
-xvfb-run -a python3 port/tools/movie_check.py --disc "rom/<disc 1>.cue" --jobs 4
+python3 port/tools/movie_check.py --disc "rom/<disc 1>.cue" --jobs 4
 python3 port/tools/movie_check.py --disc "rom/<disc 1>.cue" --3ds --jobs 3 0 24 30
 ```
 
@@ -358,7 +360,9 @@ them that close: it shows a frame for three blanks, or drops one, when the pictu
 ### Comparing its frames with the host's
 
 `port/tools/render_compare.py` (tasks D2 and D5) runs both programs from the same options and compares
-their frames at the same vblanks, with the host's renderer as the reference:
+their frames at the same vblanks. The reference is the host's `--software` option, PSY-Z's software
+renderer: it blends and dithers 15-bit pixels as the PS1 does, where the host's usual renderer works
+at 8 bits a channel and ignores the mask bit.
 
 ```
 python3 port/tools/render_compare.py --disc "rom/<disc 1>.cue" --scenario port/scenarios/field.txt --at 60 150 299
@@ -369,6 +373,22 @@ The second one compares the title menu. For each frame it prints how many pixels
 bits a channel, and `build/port/render/field-299.png` shows the host's frame, the 3DS's and their
 difference side by side. The 3DS program runs through `azahar.py`, whose output goes to
 `build/port/render/field/3ds/`.
+
+### Drawing frames of the PS1 game
+
+The renderers can draw a scene that the port can't reach yet, and be compared with the PS1's picture of
+it. `port/tools/gpu_capture.py` runs a fixture in the PS1 emulator (`bash tools/emu/setup.sh`) and
+writes what the game sends the GPU in one frame, with the VRAM before it. Both programs draw such a
+file at every vblank with `--replay`:
+
+```
+python3 port/tools/gpu_capture.py --disc "rom/<disc 1>.cue" --frame 60 port/scenarios/world.txt
+python3 port/tools/render_compare.py --disc "rom/<disc 1>.cue" --replay build/port/render/captures/world-60.gpu --at 5
+```
+
+`--transition` walks until a battle starts, and captures the transition to it. The second command also
+compares the two pictures with the emulator's. PCSX-Redux doesn't dither flat textured polygons, which
+the PS1 and PSY-Z do, so a battle differs from it by one step in half its pixels.
 
 ### SDK functions PSY-Z doesn't have
 

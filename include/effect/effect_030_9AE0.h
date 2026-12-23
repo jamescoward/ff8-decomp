@@ -8,4 +8,6 @@ extern func_800B2A84_List D_801D5884;
 
 extern func_800B2A84_List D_801D4DF4;
 
+extern u8 D_801AAC9C[];
+
 #endif /* EFFECT_EFFECT_030_9AE0_H */

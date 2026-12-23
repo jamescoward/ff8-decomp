@@ -5,8 +5,6 @@
 #include "psxsdk/libgte.h"
 #include "battle.h"
 
-extern u8 D_800E3F52;
-
 typedef struct {
     /** 0x0 */ u8 pad0[0xC];
     /** 0xC */ u8 unkC;
@@ -21,10 +19,6 @@ u8 *func_800C0134(void);
  * @file
  * @brief Battle animation part lists.
  */
-
-#define FUNC_800C2AB0_ARG1_UNK1000 0x1000
-
-void func_800C2AB0(struct BattleEffectSlot *slot, s32 arg1);
 
 void func_800C02D4(u8 arg0, u16 arg1);
 

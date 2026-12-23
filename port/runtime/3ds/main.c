@@ -233,6 +233,9 @@ int main(int argc, char **argv) {
     /* One pixel of the PS1's picture for each of the screen's: 320 wide in fields and battles and 384
      * in the menus, whose text the 4:3 shape would squeeze into 320. */
     Psyz_VideoSetAspectMode(PSYZ_ASPECT_SQUARE);
+    if (port_replay_active()) {
+        port_replay_run();
+    }
     ctr_audio_start();
     port_spu_start();
     port_log("ff8main: entering the game\n");

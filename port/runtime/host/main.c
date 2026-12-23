@@ -23,9 +23,11 @@
  *              with --scenario, write what the fixture changed in psx_ram to FILE, for the emulator
  * --ram-at     with --scenario, write psx_ram to FILE at the start of that frame of the scenario's
  *              mode (the game's frames, not vblanks), and end the program after the last one
- * --pad, --frame, --frames, --wav
- *              hold buttons, write frames and end the program at set vblanks, and write the sound to
- *              a WAV file (port/runtime/script.c)
+ * --pad, --frame, --frames, --wav, --replay
+ *              hold buttons, write frames and end the program at set vblanks, write the sound to a
+ *              WAV file, and draw a captured frame (port/runtime/script.c)
+ * --software   draw with PSY-Z's software renderer, which blends and dithers 15-bit pixels as the PS1
+ *              does: the reference for the 3DS's renderer (port/tools/render_compare.py)
  * --watch-kernel
  *              log each instruction that writes into psx_ram's kernel area, 0x80000000 to 0x80007FFF,
  *              and the function it is in (port/runtime/host/watch.c). Nothing should: debugging only
@@ -124,7 +126,7 @@ static void usage(void) {
     fputs("usage: ff8 --disc IMAGE [--psxrel FILE] [--overlay NAME]... [--no-game] [--ram-dump FILE]\n"
           "           [--continue-missing] [--scenario FILE] [--frames N] [--pad VBLANK:BUTTONS]...\n"
           "           [--frame VBLANK:FILE]... [--scenario-pokes FILE] [--ram-at FRAME:FILE]...\n"
-          "           [--watch-kernel] [--wav FILE]\n",
+          "           [--watch-kernel] [--wav FILE] [--software] [--replay FILE]\n",
           stderr);
     exit(2);
 }
@@ -144,6 +146,8 @@ int main(int argc, char **argv) {
             ram_dump = argv[++i];
         } else if (port_strcmp(argv[i], "--no-game") == 0) {
             no_game = 1;
+        } else if (port_strcmp(argv[i], "--software") == 0) {
+            Psyz_VideoSetSoftwareRenderer(1);
         } else if (port_strcmp(argv[i], "--watch-kernel") == 0) {
             watch_kernel = 1;
         } else if (port_strcmp(argv[i], "--scenario") == 0 && i + 1 < argc) {
@@ -179,6 +183,7 @@ int main(int argc, char **argv) {
         port_scenario_load(scenario);
     }
     map_psx_memory();
+    port_allow_divisions();
     /* PSY-Z's arena is psx_ram, and the buffers PSY-Z allocates for itself go in the kernel area,
      * which the game doesn't use (docs/port-design.md section 8). */
     if (Psyz_ArenaInit(psx_ram, PSX_RAM_SIZE) != 0 || Psyz_ArenaSetAllocRange(PSYZ_ALLOC_LO, PSYZ_ALLOC_HI) != 0) {
@@ -212,6 +217,9 @@ int main(int argc, char **argv) {
     port_spu_start();
     if (watch_kernel) {
         port_watch_kernel_area();
+    }
+    if (port_replay_active()) {
+        port_replay_run();
     }
     port_log("ff8main: entering the game\n");
     ff8main();
