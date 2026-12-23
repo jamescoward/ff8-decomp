@@ -39,6 +39,7 @@ void func_801A1AA8(s32 arg0);
 static void func_801A15C0(MATRIX *arg0, MATRIX *arg1);
 static s32 func_801A1604(s32 arg0);
 static void func_801A1638(void);
+static void func_801A1B14(s32 arg0);
 static s32 func_801A1B8C(s32 arg0);
 static s32 func_801A2194(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 RECT *func_801A18C4(void);
@@ -449,7 +450,21 @@ void func_801A1AA8(s32 arg0) {
         GET_OFFSET(D_801CCF64_Struct_Unk9C, D_801CCF64->unk9C, arg0 * sizeof(D_801CCF64_Struct_Unk9C));
 }
 
-INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A1B14);
+static void func_801A1B14(s32 arg0) {
+    D_801CCF64_Struct_Unk9C *entry;
+    s32 flag;
+    s32 x;
+    s16 y;
+
+    flag = D_801CCF64->unkA4[arg0] & D_801CCF64_STRUCT_UNKA4_FLAG_80;
+    // The match needs the byte offset added first; indexing unk98 swaps the operands.
+    entry = GET_OFFSET(D_801CCF64_Struct_Unk9C, D_801CCF64->unk98, arg0 * sizeof(D_801CCF64_Struct_Unk9C));
+    x = (entry->unk0 & 0xFC0) >> 6;
+    y = entry->unk2 & D_801CCF64_STRUCT_UNK9C_UNK2_FLAG_100;
+    y >>= 4;
+    D_801CCF5C->unkFC.word = (D_801CCF78->unk92 & 0x60) | flag | x | y;
+    D_801CCF5C->unkF8 = 0;
+}
 
 static s32 func_801A1B8C(s32 arg0) {
     return ((D_801CCF64->unk9C[arg0].unk0 & 0x3F0) >> 4) |
