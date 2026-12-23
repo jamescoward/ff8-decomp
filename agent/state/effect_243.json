@@ -1802,6 +1802,16 @@
   "status": "matched",
   "updated": "2026-12-22"
  },
+ "asm/ovl/effect_243/nonmatchings/effect_243/func_801AA220": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "For each of the top six bits set in D_801CCF60->unk4A, it reads an s16 from the entry that func_801A11DC returns for the next script value, passes it to func_801A1674 (which scales it by rand() and randomly negates it), and adds the result, shifted left by 16, to one of the six words at D_801CCF78->unk50. The byte tables D_801AE678 and D_801AE670 give the source offset (from unk8C) and the destination offset (from unk50). It then calls the D_801AE2F0 entry selected by D_801CCF78->unk18.bytes[0], calls func_801A3410, and advances the script pointer D_801CCF7C by two halfwords. No direct call to it was found in effect_243's asm."
+  ],
+  "status": "matched",
+  "updated": "2026-12-23"
+ },
  "asm/ovl/effect_243/nonmatchings/effect_243/func_801AA344": {
   "attempts": 1,
   "best_diff": 0,
