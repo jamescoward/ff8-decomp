@@ -30,7 +30,7 @@
 typedef struct {
     /** 0x00 */ u8 pad0[0xC];
     /** 0x0C */ s16 unkC;
-    /** 0x0E */ u8 padE[0x10 - 0xE];
+    /** 0x0E */ s16 unkE;
 } func_801A5440_arg0;
 
 #define FUNC_801A5440_ARG0_UNKC_FLAG_1 0x1
@@ -181,7 +181,7 @@ static s32 func_801A3BF0(func_801A4EA4_arg0 *arg0);
 static void func_801A4258(SVECTOR *arg0, SVECTOR *arg1);
 static s32 func_801A4314(func_801A4EA4_arg0 *arg0);
 s32 func_801A4548(func_801A4EA4_arg0 *arg0);
-s32 func_801A4CB4(func_801A5440_arg0 *arg0);
+static s32 func_801A4CB4(func_801A5440_arg0 *arg0);
 static void func_801A4D10(SubEntry *arg0, s32 arg1, SVECTOR *arg2);
 static s32 func_801A4EA4(func_801A4EA4_arg0 *arg0);
 static s32 func_801A5440(func_801A5440_arg0 *arg0);
@@ -739,7 +739,14 @@ static s32 func_801A4314(func_801A4EA4_arg0 *arg0) {
 
 INCLUDE_ASM("asm/ovl/effect_146/nonmatchings/effect_146", func_801A4548);
 
-INCLUDE_ASM("asm/ovl/effect_146/nonmatchings/effect_146", func_801A4CB4);
+static s32 func_801A4CB4(func_801A5440_arg0 *arg0) {
+    if (arg0->unkC == 0) {
+        arg0->unkE = 0;
+        func_800B2FF8(D_801A5838, (u8 *)&arg0->unkE); // func_800B2FF8 sets only the low byte of unkE
+    }
+    arg0->unkC++;
+    return arg0->unkE != 0 ? 2 : 0;
+}
 
 static void func_801A4D10(SubEntry *arg0, s32 arg1, SVECTOR *arg2) {
     SVECTOR sum;
