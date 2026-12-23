@@ -269,6 +269,89 @@ def sdk_functions():
     return names
 
 
+# What the processes that go through the binaries share: set before they are forked, never sent.
+SHARED = {}
+
+
+def visible_reads(b):
+    """name -> reads of every function b can call: its own, over those of the binaries under it."""
+    v = {}
+    for u in common.binaries()[b]["under"]:
+        v.update(SHARED["reads"].get(u, {}))
+    v.update(SHARED["reads"].get(b, {}))
+    return v
+
+
+def binary_params(b):
+    return c_params(SHARED["defs"], SHARED["decls"], b)
+
+
+def binary_reads(b):
+    """name -> reads of b's functions, iterated until nothing changes. The binaries under b come
+    first."""
+    funcs = load_funcs(common.binaries()[b]["elf"])
+    word = load_image(common.binaries()[b]["elf"])
+    # What analyse() depends on besides the code: its callees' reads. While those stay the same, so
+    # does its answer, and the function isn't gone through again.
+    callees = {name: {callee_of(ops) for _, mn, ops in ins if mn == "jal"} - {None} for name, ins in funcs.items()}
+    given = {}
+    visible = visible_reads(b)
+    reads = {}
+    for _ in range(30):
+        changed = False
+        for name, ins in funcs.items():
+            now = {c: visible.get(c) for c in callees[name]}
+            if given.get(name) == now:
+                continue
+            given[name] = now
+            r = set() if name in SHARED["opaque"] else analyse(ins, visible, None, word)
+            if r != reads.get(name):
+                reads[name] = r
+                visible[name] = r
+                changed = True
+        if not changed:
+            break
+    return reads
+
+
+def binary_findings(b):
+    params, lib = SHARED["params"][b], SHARED["lib"]
+    findings = []
+    g = common.group(b)
+    for name, r in sorted(SHARED["reads"][b].items()):
+        p = params.get(name)
+        if not r or p is None or p[0] is None or name in lib:
+            continue
+        need = max(r) + 1
+        if need > p[0]:
+            where = "a%d" % (need - 1) if need <= 4 else "stack"
+            findings.append((f"DECL {g} {name} {p[1].split(':')[0]}",
+                             f"DECL {common.short(b):12} {name:28} reads arg {need - 1} ({where}) "
+                             f"but {p[1]} declares {p[0]}"))
+    visible = visible_reads(b)
+    for callee, n, where in c_calls(b):
+        p = params.get(callee)
+        if p and p[0] is not None and p[2]:
+            n += 1
+        r = visible.get(callee)
+        if r and max(r) + 1 > n and callee not in lib:
+            findings.append((f"CALL {g} {callee} {where.split(':')[0]}",
+                             f"CALL {common.short(b):12} {where}: {callee}() gets {n} args, reads {max(r) + 1}"))
+    return findings
+
+
+def layers(built):
+    """The binaries in groups, each after the groups that hold the binaries loaded under it."""
+    left, out = list(built), []
+    while left:
+        ready = [b for b in left if not set(common.binaries()[b]["under"]) & set(left)]
+        if not ready:
+            sys.exit("arg_check: these binaries are loaded under each other: " + " ".join(left))
+        out.append(ready)
+        left = [b for b in left if b not in ready]
+    return out
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--baseline", action="store_true", help="fail only on findings not in the baseline")
@@ -287,73 +370,30 @@ def main(argv=None):
             sys.exit("arg_check: %s isn't built" % a.bin)
         built = [b for b in built if b == a.bin or b in binaries[a.bin]["under"]]
         in_scope = lambda key: key.split()[1] == common.group(a.bin)  # noqa: E731
-    funcs, words = {}, {}
-    for b in built:
-        funcs[b] = load_funcs(binaries[b]["elf"])
-        words[b] = load_image(binaries[b]["elf"])
     defs, decls, _implicit, _errors = decl_check.collect(a.j)
-    params = {b: c_params(defs, decls, b) for b in built}
     lib = sdk_functions()
+    SHARED.update(defs=defs, decls=decls, lib=lib, reads={})
+    SHARED["params"] = dict(zip(built, common.each(binary_params, built, a.j)))
     # SDK and variadic callees take exactly what C passes them; their asm spills every register.
-    opaque = lib | {n for d in params.values() for n, (k, _, _) in d.items() if k is None}
-    reads = {b: {} for b in funcs}
-
-    def visible_reads(b):
-        v = {}
-        for u in binaries[b]["under"]:
-            v.update(reads.get(u, {}))
-        v.update(reads[b])
-        return v
-
-    for _ in range(30):
-        changed = False
-        for b, fs in funcs.items():
-            visible = visible_reads(b)
-            for name, ins in fs.items():
-                r = set() if name in opaque else analyse(ins, visible, None, words[b])
-                if r != reads[b].get(name):
-                    reads[b][name] = r
-                    visible[name] = r
-                    changed = True
-        if not changed:
-            break
+    SHARED["opaque"] = lib | {n for d in SHARED["params"].values() for n, (k, _, _) in d.items() if k is None}
+    for layer in layers(built):
+        SHARED["reads"].update(zip(layer, common.each(binary_reads, layer, a.j)))
     if a.why:
         b = a.bin or common.MAIN
-        if a.why not in funcs[b]:
+        reads = SHARED["reads"]
+        if a.why not in reads[b]:
             # the function may belong to a binary loaded under this one
-            owners = [u for u in binaries[b]["under"] if a.why in funcs.get(u, {})]
+            owners = [u for u in binaries[b]["under"] if a.why in reads.get(u, {})]
             if not owners:
                 sys.exit("arg_check: no function %s in %s or the binaries under it" % (a.why, common.short(b)))
             b = owners[-1]
         w = set()
-        r = analyse(funcs[b][a.why], visible_reads(b), w, words[b])
+        r = analyse(load_funcs(binaries[b]["elf"])[a.why], visible_reads(b), w, load_image(binaries[b]["elf"]))
         print(f"{a.why} reads {sorted(r)}:")
         print("\n".join(sorted(w)))
         return 0
-    findings = []
-    for b in funcs:
-        if a.bin and b != a.bin:
-            continue
-        g = common.group(b)
-        for name, r in sorted(reads[b].items()):
-            p = params[b].get(name)
-            if not r or p is None or p[0] is None or name in lib:
-                continue
-            need = max(r) + 1
-            if need > p[0]:
-                where = "a%d" % (need - 1) if need <= 4 else "stack"
-                findings.append((f"DECL {g} {name} {p[1].split(':')[0]}",
-                                 f"DECL {common.short(b):12} {name:28} reads arg {need - 1} ({where}) "
-                                 f"but {p[1]} declares {p[0]}"))
-        visible = visible_reads(b)
-        for callee, n, where in c_calls(b):
-            p = params[b].get(callee)
-            if p and p[0] is not None and p[2]:
-                n += 1
-            r = visible.get(callee)
-            if r and max(r) + 1 > n and callee not in lib:
-                findings.append((f"CALL {g} {callee} {where.split(':')[0]}",
-                                 f"CALL {common.short(b):12} {where}: {callee}() gets {n} args, reads {max(r) + 1}"))
+    scanned = [b for b in built if not a.bin or b == a.bin]
+    findings = [f for fs in common.each(binary_findings, scanned, a.j) for f in fs]
     return common.report("arg_check", findings, ["--baseline"] if a.baseline else [], in_scope)
 
 

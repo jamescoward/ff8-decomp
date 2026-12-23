@@ -4,6 +4,7 @@ Each check finds C that matches the PS1 binary but breaks a native build. A find
 isn't fixed goes in the check's baseline file, config/portability/<check>.txt, one per line:
 the finding's key, then `#` and the reason (see run.py).
 """
+import multiprocessing
 import os
 import re
 import sys
@@ -70,6 +71,16 @@ def built_binaries():
     b = binaries()
     names = [n for n in b if os.path.exists(os.path.join(ROOT, b[n]["elf"]))]
     return sorted(names, key=lambda n: (n != MAIN, n.startswith("effect_"), n))
+
+
+def each(func, items, jobs):
+    """[func(item) for item in items] in up to `jobs` processes, in the items' order. They are
+    forked, so func sees the module's globals as they are now, and only its result is sent back."""
+    items = list(items)
+    if jobs < 2 or len(items) < 2:
+        return [func(item) for item in items]
+    with multiprocessing.get_context("fork").Pool(min(jobs, len(items))) as pool:
+        return pool.map(func, items, chunksize=1)
 
 
 def short(name):
