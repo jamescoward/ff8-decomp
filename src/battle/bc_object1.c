@@ -1119,12 +1119,12 @@ u8 func_8009B390(TaskLink* arg0, s32 arg1) {
  * @return Allocated slot index (sign-extended to s16).
  */
 
-s16 func_8009B3D0(void* arg0) {
+s32 func_8009B3D0(void* arg0) {
     s32 index;
     
     index = func_8009B2A4(D_800ED148.taskLinks, &D_800ED148.taskHead, 16);
     D_800ED148.taskData[index].callback = arg0;
-    return index;
+    return (s16)index; // the original narrows the slot here, though its callers read an int
 }
 
 

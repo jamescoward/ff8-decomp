@@ -150,6 +150,7 @@ the game's loader has finished a read (`cdread.c`). None of these needs to chang
   pinned `addu` in `menuabl.c`. These need a NON_MATCHING alternative or a macro.
 - **C newer compilers reject**: the untyped `register idx;` in `getBattleEntitySubField`
   (`ui/window.c`), and the call to `func_8009B3D0` before any prototype (`bc_object1.c`).
+  Answered for `func_8009B3D0`: it returns `s32` and narrows the slot itself, so its prototype is in the header.
 - **The asm label on `ff8main`** (`main.c`): the port calls `ff8main` itself.
 - **A kernel area address**: `initIntroOverlay` (`intro.c`) sets the CD mode from the byte at
   `0x80`, `CdControlB(0xE, (u8 *)0x80, 0)`, which is 0 on the PS1. A macro for a kernel area
