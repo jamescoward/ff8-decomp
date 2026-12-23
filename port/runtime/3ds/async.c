@@ -25,20 +25,29 @@ static struct Worker {
     void (*volatile fn)(void *);
     void *volatile arg;
     volatile int busy, quit;
+    volatile u64 ticks;
 } workers[PORT_WORKER_COUNT];
 
 static void worker_main(void *arg) {
     struct Worker *w = arg;
+    ctr_watch_thread(w == &workers[PORT_WORKER_DISC] ? "disc" : "movie");
     while (1) {
+        u64 start;
         LightEvent_Wait(&w->go);
         if (w->quit) {
             break;
         }
+        start = svcGetSystemTick();
         w->fn(w->arg);
+        w->ticks += svcGetSystemTick() - start;
         __sync_synchronize();
         w->busy = 0;
         LightEvent_Signal(&w->done);
     }
+}
+
+uint64_t ctr_movie_ticks(void) {
+    return workers[PORT_WORKER_MOVIE].ticks;
 }
 
 /* The program can't end while a thread of its own still runs. */

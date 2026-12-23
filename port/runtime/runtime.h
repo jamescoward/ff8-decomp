@@ -102,6 +102,16 @@ int port_disc_find(const char *path, uint32_t *lba, uint32_t *size);
  * header made up for them (sync, address, mode 2, a data subheader), and no EDC or ECC. */
 void port_disc_read_raw(uint32_t lba, void *dst);
 
+/* What the disc has cost since the start: the blocks and bytes read, the time they took, and
+ * how long the game waited for them; and the longest read since the last call. In plat_ticks. */
+typedef struct {
+    uint32_t reads, bytes;
+    uint64_t ticks, longest, waited;
+} PortDiscLoad;
+void port_disc_load(PortDiscLoad *load);
+/* The platform's clock, in ticks of its own. */
+uint64_t plat_ticks(void);
+
 /* --- relocation and loading (load.c) ------------------------------------------------------------- */
 
 /* Read psxrel.bin (port/tools/gen_relocs.py) and check it was made for this program. */
@@ -140,6 +150,8 @@ void port_scenario_load(const char *path);
 /* Pad 1's buttons for the next vblank while port_scenario_waiting() (port_mem.h): libetc's PAD*
  * bits, pressed = 1. They take the game through the intro and the title menu's NEW GAME. */
 unsigned int port_scenario_title_pad(void);
+/* Pad 1's buttons in this frame of the fixture (pad=). */
+unsigned int port_scenario_pad(void);
 /* Write what the fixture sets in psx_ram to path when the game applies it, for the emulator
  * (tools/emu/scenario.lua). */
 void port_scenario_write_pokes(const char *path);
@@ -158,8 +170,14 @@ void port_scenario_movie_picture(const void *data);
 
 /* Reset the emulated SPU and have it follow the sound driver's timer. Before the game starts. */
 void port_spu_start(void);
+/* The GPU commands PSY-Z should ignore, before the game starts (port/sdk/psyq.c). */
+void port_gpu_start(void);
 /* Where the game reads and writes the SPU register at that offset from 0x1F801C00. */
 void *port_spu_reg(unsigned int offset);
+
+/* A function with no C was called: ends the battle effect that called it, and doesn't return then
+ * (port_effect_start, port_mem.h). Returns when no effect is running. */
+void port_effect_missing(const char *name);
 
 /* --- the sound in a WAV file (wav.c) -------------------------------------------------------------- */
 

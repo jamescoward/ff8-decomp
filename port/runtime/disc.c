@@ -106,10 +106,25 @@ void port_disc_open(const char *path) {
     port_log("disc: %s (%u-byte sectors)\n", path, raw_size);
 }
 
+static PortDiscLoad load; /* read_block runs once at a time, and the rest is on the game's thread */
+
+void port_disc_load(PortDiscLoad *out) {
+    *out = load;
+    load.longest = 0;
+}
+
 static void read_block(void *arg) {
     Block *b = arg;
+    uint64_t start = plat_ticks();
     if (fseek(disc, (long)b->lba * (long)raw_size, SEEK_SET) != 0 || fread(b->data, raw_size, b->count, disc) != b->count) {
         b->count = 0;
+    }
+    start = plat_ticks() - start;
+    load.reads++;
+    load.bytes += b->count * raw_size;
+    load.ticks += start;
+    if (start > load.longest) {
+        load.longest = start;
     }
 }
 
@@ -125,6 +140,7 @@ static const unsigned char *sector_at(uint32_t lba) {
         port_fatal("no disc image is open");
     }
     if (lba - b->lba >= b->count) {
+        uint64_t start = plat_ticks();
         plat_async_wait(PORT_WORKER_DISC);
         if (lba - next->lba >= next->count) {
             place_block(next, lba, b->count && lba == b->lba + b->count ? BLOCK : FIRST_BLOCK);
@@ -136,9 +152,12 @@ static const unsigned char *sector_at(uint32_t lba) {
         current = !current;
         b = next;
         next = &blocks[!current];
+        load.waited += plat_ticks() - start;
     }
     if (lba - b->lba >= b->count / 2 && next->lba != b->lba + b->count) {
+        uint64_t start = plat_ticks();
         plat_async_wait(PORT_WORKER_DISC);
+        load.waited += plat_ticks() - start;
         place_block(next, b->lba + b->count, BLOCK);
         if (next->count && !plat_async(PORT_WORKER_DISC, read_block, next)) {
             next->count = 0;

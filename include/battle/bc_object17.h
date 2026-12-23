@@ -77,6 +77,8 @@ s32 func_800CFF2C(s32 a0);
 
 s32 func_800CFF7C(s32 a0);
 
+void func_800D056C(s32 a0);
+
 void func_800D0608(void); /* overlay VSync handler (RENDER_BATTLE) */
 
 extern void func_800D0F74(void);

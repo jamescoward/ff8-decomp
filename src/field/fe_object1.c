@@ -17,6 +17,7 @@
 #include "field/fe_object3.h"
 #include "field/fe_object10.h"
 #include "peripherals/gamepad.h"
+#include "peripherals/button_remap.h"
 #include "field/fe_object11.h"
 #include "field/fe_object2.h"
 #include "field/fe_object6.h"
@@ -232,9 +233,13 @@ s32 *func_800983F0(void) {
     }
 
     if (D_8007064D == 0) {
-        while (g_fadeMode != 0) {}
+        while (g_fadeMode != 0) {
+            PSX_WAIT_INTERRUPT();
+        }
     }
-    while (g_renderMode == RENDER_BATTLE_RESULTS) {}
+    while (g_renderMode == RENDER_BATTLE_RESULTS) {
+        PSX_WAIT_INTERRUPT();
+    }
     while (DrawSync(1) != 0) {}
 
     if (g_previousGameMode == GAME_MODE_BATTLE || g_previousGameMode == GAME_MODE_NONE) {
@@ -533,7 +538,6 @@ void func_8009912C(void) {
 
 extern s32  GetNewlyPressedButtons(s32 a, s32 b);          /* per-pad newly-pressed input */
 // TODO: Drop this and include the prototype from the owner.
-extern s32 applyButtonRemapTranslation(s32 arg); /* s32 view: peripherals/button_remap.h's u16 (u16) masks arg and result, changing codegen */
 
 /**
  * @brief Per-tick gamepad-input sampling for the field engine's two pad slots.

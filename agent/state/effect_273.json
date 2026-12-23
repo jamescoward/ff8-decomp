@@ -9,5 +9,45 @@
   ],
   "status": "skipped",
   "updated": "2026-12-16"
+ },
+ "asm/ovl/effect_273/nonmatchings/effect_273_0F9C/func_801A0F9C": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "A per-frame task callback that func_801A1074 creates in random numbers through func_800B2A84. Each call draws one frame of the sprite animation D_801A153C at the task's own position and scale, adds a per-task amount to its vertical position, and returns 2 instead of 0 once its frame counter reaches 13."
+  ],
+  "status": "matched",
+  "updated": "2026-12-23"
+ },
+ "asm/ovl/effect_273/nonmatchings/effect_273_0F9C/func_801A1074": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "A per-frame task callback that func_801A1230 creates once per part of the effect's first animation entry. While its counter is negative it only counts up; after that it advances and draws a posed model at the task's position through effectPoseWalk and func_801A0350, and for counter values 20 to 29 it also creates one or more func_801A0F9C sprite tasks at random offsets around that position. When the pose script has run out it calls func_800BFE1C on the task's part entry and returns 2; otherwise it returns 0."
+  ],
+  "status": "matched",
+  "updated": "2026-12-23"
+ },
+ "asm/ovl/effect_273/nonmatchings/effect_273_0F9C/func_801A1230": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "The per-frame callback of the single task that func_801A146C creates. Each call switches D_801C54E4 between the two 0x10000-byte halves of a double buffer; when its counter is 1 it sets up two task lists (3 and 64 entries) and creates one func_801A1074 task per part of the effect's first animation entry, each starting two frames after the previous one and positioned from the battle slot that part names. It runs both lists every frame and returns 2 once they have been set up and both are empty; otherwise it adds one to its counter and returns 0."
+  ],
+  "status": "matched",
+  "updated": "2026-12-23"
+ },
+ "asm/ovl/effect_273/nonmatchings/effect_273_0F9C/func_801A146C": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "It is called from the overlay's entry function. It passes an embedded data block to func_800BB084 and stores that block's address, the EffectAnimSet argument and the address of the battle slot the argument names in globals. It then sets up a one-entry task list running func_801A1230, clears that task's fields, passes a second data block to func_800C3BE0, and returns the list."
+  ],
+  "status": "matched",
+  "updated": "2026-12-23"
  }
 }

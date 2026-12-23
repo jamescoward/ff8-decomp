@@ -54,9 +54,11 @@ $(SDK_LIBC): port/config/sdk_libc.txt
 # decompilation declares arrays it indexes past as [1] (CmdQueue's entries, which made the
 # field's model loader read one model only). Static functions are always kept, and keep the
 # ordinary calling convention: some are only reached through a table in the disc's data, and gcc
-# drops those as unused. 1998-era C: gnu89, and -fpermissive for what newer compilers reject by
+# drops those as unused. Enums are 4 bytes, which devkitARM's gcc would otherwise make as small as
+# their values allow. The libraries and the runtime keep its default, so no enum may cross between
+# them and the game. 1998-era C: gnu89, and -fpermissive for what newer compilers reject by
 # default. Warnings are left to the PS1 build.
-DECOMP_CFLAGS := -std=gnu89 -fpermissive -O2 -fsigned-char -fwrapv -fno-strict-aliasing \
+DECOMP_CFLAGS := -std=gnu89 -fpermissive -O2 -fsigned-char -fno-short-enums -fwrapv -fno-strict-aliasing \
                  -fno-aggressive-loop-optimizations \
                  -fno-delete-null-pointer-checks -fno-builtin -fcommon -ffunction-sections \
                  -fdata-sections -fkeep-static-functions -w -DNON_MATCHING -DPORT \
@@ -78,7 +80,8 @@ host_SCRATCH := -Wl,--defsym=psx_scratchpad=psx_ram-0x1000
 3ds_NM       := $(DEVKITARM)/bin/arm-none-eabi-nm
 3ds_OBJCOPY  := $(DEVKITARM)/bin/arm-none-eabi-objcopy
 3ds_TRAMP    := arm
-3ds_LINK     := -Wl,--defsym=psx_ram=0x08000000
+# The game's enums are wider than the libraries' (DECOMP_CFLAGS), which ld warns of for every object.
+3ds_LINK     := -Wl,--defsym=psx_ram=0x08000000 -Wl,--no-enum-size-warning
 3ds_SCRATCH  :=
 
 PORT_CONFIG := port/tools/portify.py port/config/patches.txt port/config/addr_plain.txt
@@ -169,6 +172,7 @@ host_SDK_LIBS := $(host_PSYZ)/libpsyz.a $(host_PSYZ)/sdl/libSDL3.a
 # PSY-Z and SDL3 for 32-bit Linux. CMake tracks PSY-Z's own sources, so its build always runs and
 # is quick when nothing changed; the stamp only moves when a library did.
 $(host_PSYZ)/stamp: FORCE
+	@mkdir -p $(dir $@)
 	@test -f $(PSYZ_SRC)/psyz/CMakeLists.txt || { echo "port/psyz is empty: git submodule update --init --checkout port/psyz, then git -C port/psyz submodule update --init external/SDL" >&2; exit 1; }
 	@test -f $(host_PSYZ)/CMakeCache.txt || cmake -S $(PSYZ_SRC)/psyz -B $(host_PSYZ) --log-level=WARNING \
 		-DCMAKE_C_FLAGS='-m32 $(host_ARCH_LIB)' -DCMAKE_CXX_FLAGS='-m32 $(host_ARCH_LIB)' $(PSYZ_CMAKE) > $(host_PSYZ).log 2>&1 || { cat $(host_PSYZ).log; exit 1; }
@@ -196,8 +200,12 @@ $(PORT_OUT)/addresses.txt: $(PORT_HDRS) $(foreach b,$(PORT_BINS),$(addprefix $(P
 3ds_CTRU := -L$(DEVKITPRO)/libctru/lib -lcitro3d -lctru -lm
 3ds_RT_CFLAGS := -Iport/runtime/3ds/include -I$(DEVKITPRO)/libctru/include
 # PSY-Z's start-up keeps the heap's first 2 MiB for its arena, which is psx_ram (psyz/src/3ds/3ds_os.c).
-3ds_WRAP := -Wl,--wrap=__system_allocateHeaps -Wl,--undefined=__wrap___system_allocateHeaps \
-            -Wl,--wrap=__aeabi_idivmod -Wl,--wrap=__aeabi_uidivmod
+comma := ,
+3ds_WRAP = -Wl,--wrap=__system_allocateHeaps -Wl,--undefined=__wrap___system_allocateHeaps \
+            -Wl,--wrap=__aeabi_idivmod -Wl,--wrap=__aeabi_uidivmod $(addprefix -Wl$(comma)--wrap=,$(3ds_TIMED))
+# The calls that port/runtime/3ds/perf.c times.
+3ds_TIMED := DrawOTag DrawOTagEnv DrawPrim DrawSync LoadImage StoreImage MoveImage ClearImage PutDrawEnv PutDispEnv \
+             Psyz_VideoVSync gspWaitForEvent C3D_FrameBegin C3D_SyncTextureCopy
 # What the libraries define, so that no stub stands in for it (gen_stubs.py --libs).
 3ds_LIBFILES = $(3ds_SDK_LIBS) $(DEVKITPRO)/libctru/lib/libctru.a $(DEVKITPRO)/libctru/lib/libcitro3d.a \
                $(shell $(3ds_CC) $(3ds_ARCH) -print-file-name=libc.a) $(shell $(3ds_CC) $(3ds_ARCH) -print-file-name=libm.a) \
@@ -230,6 +238,7 @@ $(host_PROGRAM): $(host_NSOBJS) $(PORT_OUT)/host/gen/tramp.o $(host_RT_OBJS) $(P
 	@echo "$@: the host program (run it with --disc, port/README.md)"
 
 $(3ds_PSYZ)/stamp: FORCE
+	@mkdir -p $(dir $@)
 	@test -f $(PSYZ_SRC)/psyz/CMakeLists.txt || { echo "port/psyz is empty: git submodule update --init --checkout port/psyz" >&2; exit 1; }
 	@test -f $(3ds_PSYZ)/CMakeCache.txt || DEVKITPRO=$(DEVKITPRO) cmake -S $(PSYZ_SRC)/psyz -B $(3ds_PSYZ) --log-level=WARNING \
 		-DCMAKE_TOOLCHAIN_FILE=$(abspath $(PSYZ_SRC))/psyz/src/3ds/3ds.cmake $(PSYZ_CMAKE) > $(3ds_PSYZ).log 2>&1 || { cat $(3ds_PSYZ).log; exit 1; }
@@ -268,5 +277,3 @@ $(3ds_PROGRAM): $(PORT_OUT)/3ds/ff8.elf $(PORT_OUT)/3ds/ff8.smdh port/tools/chec
 	@echo "$@: the 3DS program (copy it to the SD card with the disc and psxrel.bin, port/README.md)"
 
 port: port-host port-3ds
-
-.SECONDARY:

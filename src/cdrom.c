@@ -477,7 +477,7 @@ s32 func_80038A60(void) {
  * @brief Get the current disc ID.
  * @return Disc identifier as a signed byte (D_8008A3C8.discId).
  */
-s8 getDiscId(void) {
+s32 getDiscId(void) {
     return D_8008A3C8.discId;
 }
 

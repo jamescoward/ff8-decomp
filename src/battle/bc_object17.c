@@ -4,6 +4,7 @@
 #include "ui/window.h"
 #include "ui/dialog.h"
 #include "peripherals/gamepad.h"
+#include "peripherals/button_remap.h"
 #include "peripherals/vibration.h"
 #include "psxsdk/libapi.h"
 #include "psxsdk/libetc.h"
@@ -669,6 +670,7 @@ void func_800D0714(s32 a0, DISPENV *a1, DRAWENV *a2) {
     func_800CF3F0(a1);
     func_800CF40C(a2);
     do {
+        PSX_WAIT_INTERRUPT();
     } while (func_800CF3FC() != NULL);
 }
 

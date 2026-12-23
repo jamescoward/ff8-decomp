@@ -2,8 +2,12 @@
 #define EFFECT_EFFECT_345_C564_H
 
 #include "common.h"
+#include "effect.h"
+#include "battle/bc_object9.h"
 
 void func_801AF700(void);
 void func_801AF708(void);
+
+extern func_800B2A84_List D_801DF0E4;
 
 #endif /* EFFECT_EFFECT_345_C564_H */

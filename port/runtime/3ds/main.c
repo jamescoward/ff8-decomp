@@ -165,6 +165,7 @@ static void on_vsync(void) {
     if (port_script_active()) {
         port_script_vsync();
     }
+    ctr_perf_vsync();
 }
 
 void ff8main(void); /* the game's main (src/main.c), renamed by port/tools/ff8link.py */
@@ -228,6 +229,7 @@ int main(int argc, char **argv) {
     }
     psx_load_main();
     give_psyz_the_reverb_presets();
+    port_gpu_start();
     Psyz_SetVSyncCb(on_vsync);
     /* One pixel of the PS1's picture for each of the screen's: 320 wide in fields and battles and 384
      * in the menus, whose text the 4:3 shape would squeeze into 320. */
@@ -238,6 +240,7 @@ int main(int argc, char **argv) {
     ctr_audio_start();
     port_spu_start();
     port_log("ff8main: entering the game\n");
+    ctr_perf_start();
     ff8main();
     port_fatal("the game's main returned");
 }
