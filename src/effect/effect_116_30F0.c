@@ -107,6 +107,20 @@ typedef struct {
 } func_80196ED4_arg0; /* 0x20 */
 
 typedef struct {
+    /** 0x00 */ func_800B2A84_Node node;
+    /** 0x0C */ s16 unkC;
+    /** 0x0E */ s16 unkE;
+    /** 0x10 */ D_801B3648_Unk3C9FC *unk10;
+    /** 0x14 */ D_801B3648_Unk3C9FC *unk14;
+    /** 0x18 */ SVECTOR unk18;
+    /** 0x20 */ SVECTOR unk20;
+    /** 0x28 */ SVECTOR unk28;
+    /** 0x30 */ SVECTOR unk30;
+    /** 0x38 */ s16 unk38;
+    /** 0x3A */ s16 unk3A;
+} func_801977B4_arg0; /* 0x3C */
+
+typedef struct {
     /** 0x00 */ s16 unk0;
     /** 0x02 */ s16 unk2;
     /** 0x04 */ s16 unk4;
@@ -151,6 +165,8 @@ extern BattleSpriteAnim D_801B0B64;
 extern BattleEffectSlot *D_801B1774;
 
 extern func_800B2A84_List D_801B1798;
+
+extern func_800B2A84_List D_801B17A8;
 
 extern func_800B2A84_List D_801B17B8;
 
@@ -216,6 +232,10 @@ static void func_8019727C(void);
 static D_801B3648_Unk3C9FC *func_801976D4(SVECTOR *arg0, s32 arg1);
 
 static s32 func_80197788(void);
+
+s32 func_801977B4(func_801977B4_arg0 *arg0);
+
+static D_801B3648_Unk3C9FC *func_80197FD0(SVECTOR *arg0, SVECTOR *arg1, SVECTOR *arg2, SVECTOR *arg3, s32 arg4, s32 arg5, s32 arg6, s32 arg7, s32 arg8, s32 arg9);
 
 s32 func_80198C34(func_80198C34_arg0 *arg0);
 
@@ -752,7 +772,7 @@ static D_801B3648_Unk3C9FC *func_801976D4(SVECTOR *arg0, s32 arg1) {
     }
     entry->unk0 = *arg0;
     entry->unk0.pad = arg1;
-    entry->unkE = 2;
+    entry->unk8.pad = 2;
     entry->unk20 = 0x200;
     entry->unk22 = 0x300;
     entry->unk24 = NULL;
@@ -767,7 +787,40 @@ static s32 func_80197788(void) {
 
 INCLUDE_ASM("asm/ovl/effect_116/nonmatchings/effect_116_30F0", func_801977B4);
 
-INCLUDE_ASM("asm/ovl/effect_116/nonmatchings/effect_116_30F0", func_80197FD0);
+static D_801B3648_Unk3C9FC *func_80197FD0(SVECTOR *arg0, SVECTOR *arg1, SVECTOR *arg2, SVECTOR *arg3, s32 arg4, s32 arg5, s32 arg6, s32 arg7, s32 arg8, s32 arg9) {
+    D_801B3648_Unk3C9FC *entry;
+    func_801977B4_arg0 *task;
+
+    entry = func_801976D4(arg1, arg7);
+    if (entry != NULL) {
+        task = func_800B2A84(&D_801B17A8, func_801977B4);
+        if (task != NULL) {
+            task->unkC = 0;
+            task->unk18 = *arg1;
+            task->unk20 = *arg2;
+            task->unk28 = *arg0;
+            task->unk18.pad = arg5;
+            task->unk20.pad = arg6;
+            task->unk28.pad = arg9;
+            task->unk10 = task->unk14 = entry;
+            task->unkE = 1;
+            if (arg3 == NULL) {
+                entry->unk8.vx = entry->unk8.vy = entry->unk8.vz = 0;
+                task->unk30.vx = (func_80197788() & 0xFF) - 128;
+                task->unk30.vy = (func_80197788() & 0xFF) - 128;
+                task->unk30.vz = (func_80197788() & 0xFF) - 128;
+            } else {
+                task->unk30 = *arg3;
+            }
+            task->unk30.pad = arg4;
+            task->unk38 = arg7;
+            task->unk3A = arg8;
+            return entry;
+        }
+        entry->unk0.pad = -1;
+    }
+    return NULL;
+}
 
 INCLUDE_ASM("asm/ovl/effect_116/nonmatchings/effect_116_30F0", func_80198184);
 

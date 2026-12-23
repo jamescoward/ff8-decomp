@@ -9,8 +9,7 @@
 
 typedef struct D_801B3648_Unk3C9FC {
     /** 0x00 */ SVECTOR unk0;
-    /** 0x08 */ u8 pad8[0x6];
-    /** 0x0E */ s16 unkE;
+    /** 0x08 */ SVECTOR unk8;
     /** 0x10 */ u8 pad10[0x10];
     /** 0x20 */ s16 unk20;
     /** 0x22 */ s16 unk22;
