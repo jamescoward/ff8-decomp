@@ -35,6 +35,7 @@
  * Set, the overlay skips publishing its table and uploading its TIM.
  */
 #define EFFECT_ANIMSET_FLAG_LOADED 0x1
+#define EFFECT_ANIMSET_FLAG_UNK02 0x2
 
 
 /**

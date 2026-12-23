@@ -9,6 +9,10 @@
 #include "effect/lib/drawscript.h"
 #include "effect/lib/entity.h"
 
+void func_801B0724(EffectEntity *entity);
+
+void func_801B0678(EffectEntity *entity);
+
 void func_801B2A38(EffectEntity *entity);
 
 void func_801B2A10(EffectEntity *entity);
@@ -213,10 +217,23 @@ INCLUDE_ASM("asm/ovl/effect_080/nonmatchings/effect_080_D638", func_801B052C);
 
 INCLUDE_ASM("asm/ovl/effect_080/nonmatchings/effect_080_D638", func_801B0678);
 
-void func_801B0724(void) {
+void func_801B0724(EffectEntity *entity) {
 }
 
-INCLUDE_ASM("asm/ovl/effect_080/nonmatchings/effect_080_D638", func_801B072C);
+static s32 func_801B072C(EffectEntity *entity) {
+    EffectHandler handlers[2] = { func_801B0678, func_801B0724 };
+
+    handlers[entity->pc](entity);
+    entity->unk024++;
+    if (entity->flags & EFFECT_FLAG_STOP) {
+        if (entity->wait != 0) {
+            return 0;
+        }
+        effectReleaseWait(entity);
+        return 2;
+    }
+    return 0;
+}
 
 static void func_801B07C4(EffectEntity *entity) {
     BattleTint *tint = D_800EF738;
