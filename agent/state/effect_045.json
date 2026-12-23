@@ -29,6 +29,186 @@
   "status": "matched",
   "updated": "2026-12-15"
  },
+ "asm/ovl/effect_045/nonmatchings/effect_045/func_801A0228": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "It stores its argument in the halfword at 0x44 of the struct D_801A7B80 points to, but only when that halfword equals the one at 0x40 and is exactly one less than the argument. It returns 1 if it stored the value and 0 otherwise; its one direct caller, func_801A729C, passes 1 and increments the byte at 0x29 of its own argument when the result is nonzero."
+  ],
+  "status": "matched",
+  "updated": "2026-12-23"
+ },
+ "asm/ovl/effect_045/nonmatchings/effect_045/func_801A02F0": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Returns 1 when the signed halfword at offset 0x40 of the struct D_801A7B80 points to is greater than or equal to the s16 argument, and 0 otherwise. func_801A72E0 calls it with 1 and, when it returns nonzero, calls func_800C4764 and advances the byte at offset 0x29 of its own argument."
+  ],
+  "status": "matched",
+  "updated": "2026-12-23"
+ },
+ "asm/ovl/effect_045/nonmatchings/effect_045/func_801A0310": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Returns 1 when the s16 at offset 0x42 of the struct D_801A7B80 points to is greater than or equal to the s16 argument, otherwise 0. It has the same shape as func_801A02F0, which tests the s16 at offset 0x40."
+  ],
+  "status": "matched",
+  "updated": "2026-12-23"
+ },
+ "asm/ovl/effect_045/nonmatchings/effect_045/func_801A0330": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Clears the one-bit field unk001_1 (bit 0x200 of the first word) in each of the four BattleTint entries at D_800EF738. No call or pointer to it was found in this overlay's asm, so the prototype is in the file's own header, like its uncalled neighbour func_801A0310."
+  ],
+  "status": "matched",
+  "updated": "2026-12-23"
+ },
+ "asm/ovl/effect_045/nonmatchings/effect_045/func_801A0364": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "For each of the four BattleTint entries in D_800EF738, it copies the one-bit field unk001_2 (bit 10 of the first word) into unk001_1 (bit 9), leaving the other bits alone. I found no reference to it by name in the effect_045 or battle asm, so what calls it is unknown."
+  ],
+  "status": "matched",
+  "updated": "2026-12-23"
+ },
+ "asm/ovl/effect_045/nonmatchings/effect_045/func_801A03A4": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Goes through all 7 entries of D_800EF2D0 and, for each one with flag bit 0x2 set, saves its flags into the unk20 array of the state D_801A7B80 points to, then sets flag bit 0x4 on the entry. func_801A0404 in the same file later restores bit 0x4 from those saved values; no direct call or .word reference to this function by name was found in the effect_045 asm."
+  ],
+  "status": "matched",
+  "updated": "2026-12-23"
+ },
+ "asm/ovl/effect_045/nonmatchings/effect_045/func_801A0404": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "For each of the seven D_800EF2D0 slots whose flags have bit 0x2 set, it clears bit 0x4 and then sets it again if bit 0x4 is set in that slot's word of the seven-word array at offset 0x20 of the struct D_801A7B80 points to. The still-unmatched func_801A03A4 just before it stores each such slot's flags into that same array and then sets bit 0x4, so this function puts back the bit 0x4 saved there. No direct call or pointer to it turned up in the effect_045 asm."
+  ],
+  "status": "matched",
+  "updated": "2026-12-23"
+ },
+ "asm/ovl/effect_045/nonmatchings/effect_045/func_801A0460": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "For entries 3 to 6 of D_800EF2D0 that have flag bit 0x2 set, it stores the entry's flags in the unk20 array of the struct D_801A7B80 points to, then sets flag bit 0x4 on the entry. func_801A04C8 covers the same entries and puts bit 0x4 back from those stored values; no direct call or .word reference to this function was found in asm/."
+  ],
+  "status": "matched",
+  "updated": "2026-12-23"
+ },
+ "asm/ovl/effect_045/nonmatchings/effect_045/func_801A04C8": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "For entries 3 to 6 of D_800EF2D0 that have flag bit 0x2 set, it clears flag bit 0x4 and then sets it again if it is set in the matching unk20 entry of the struct D_801A7B80 points to. It does the same as func_801A058C, which covers entries 0 to 2. No jal or .word reference to it was found in the effect_045 asm."
+  ],
+  "status": "matched",
+  "updated": "2026-12-23"
+ },
+ "asm/ovl/effect_045/nonmatchings/effect_045/func_801A052C": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "For each of the first three D_800EF2D0 slots whose flags have bit 0x2 set, it copies the slot's flags into the unk20 array of the struct D_801A7B80 points to, then sets bit 0x4 in the slot's flags. func_801A058C does the reverse, restoring bit 0x4 from the saved copy; no direct call or symbol reference to this function was found in the effect_045 asm."
+  ],
+  "status": "matched",
+  "updated": "2026-12-23"
+ },
+ "asm/ovl/effect_045/nonmatchings/effect_045/func_801A058C": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "For each of the first three D_800EF2D0 entries that has flag bit 0x2 set, it clears flag bit 0x4 and then sets it again if that bit is set in the matching D_801A7B80->unk20 word. func_801A052C, just before it, stores the same three entries' flags into unk20 and then sets bit 0x4, so this function puts that bit back to its stored value. No direct call or .word reference to it was found in the effect_045 asm."
+  ],
+  "status": "matched",
+  "updated": "2026-12-23"
+ },
+ "asm/ovl/effect_045/nonmatchings/effect_045/func_801A05E8": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Goes through all seven D_800EF2D0 entries except the one whose index is arg0. For each entry with flag 0x2 set, it saves the entry's flags in the effect state's unk20 array and then sets flag 0x4. func_801A0658 puts the saved 0x4 bit back for the same entries. No direct call or .word reference to this function was found in effect_045's asm."
+  ],
+  "status": "matched",
+  "updated": "2026-12-23"
+ },
+ "asm/ovl/effect_045/nonmatchings/effect_045/func_801A0658": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Goes through all 7 D_800EF2D0 slots except the one whose index is arg0. For each slot with flag 0x02 set, it restores flag 0x04 from the copy of the flags saved in D_801A7B80->unk20[i]. It is the same restore as func_801A0404 with one slot left out; no jal or .word reference to it was found in the effect_045 or battle asm, so its prototype sits in effect_045.h with its uncalled-looking siblings."
+  ],
+  "status": "matched",
+  "updated": "2026-12-23"
+ },
+ "asm/ovl/effect_045/nonmatchings/effect_045/func_801A06C4": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "For each of the first three battle effect slots except the one whose index is passed in, if flag bit 0x02 is set, it saves the slot's flags into the array at 0x20 of the effect state and then sets bit 0x04. func_801A0734 handles the same slots and puts bit 0x04 back from those saved flags. No direct call or pointer to it was found in the effect_045 asm."
+  ],
+  "status": "matched",
+  "updated": "2026-12-23"
+ },
+ "asm/ovl/effect_045/nonmatchings/effect_045/func_801A0734": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "For each of the first three D_800EF2D0 entries (PARTY_SLOT_COUNT) except the one whose index is arg0, if flag 0x2 is set, it replaces flag 0x4 with the value of that bit saved in D_801A7B80->unk20. It does the same as func_801A0658, which covers all the entries. I found no direct call or pointer to it in the effect_045 or battle asm."
+  ],
+  "status": "matched",
+  "updated": "2026-12-23"
+ },
+ "asm/ovl/effect_045/nonmatchings/effect_045_1D44/func_801A1D44": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Goes through the enemy slots (3 to 6) of D_800EF2D0 that have flag bit 0x02 set and finds the smallest and largest pos.vx and pos.vz among them. It writes the midpoint of those ranges to the SVECTOR it is given, with vy set to 0. It is the same as func_801A1F74 in this file, which does this for the party slots. No call or pointer to it was found in effect_045's asm or C, so it is static like its two neighbours."
+  ],
+  "status": "matched",
+  "updated": "2026-12-23"
+ },
+ "asm/ovl/effect_045/nonmatchings/effect_045_1D44/func_801A1E74": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Zeroes the vector it is given, then adds up the X and Z positions of the battle slots 3 to 6 that have flag 0x2 set and divides by how many there were, leaving their average X/Z position with Y at 0. If no slot has the flag, the vector stays zero. Nothing in effect_045's asm calls it or points at it."
+  ],
+  "status": "matched",
+  "updated": "2026-12-23"
+ },
+ "asm/ovl/effect_045/nonmatchings/effect_045_1D44/func_801A1F74": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Looks at the first three entries of D_800EF2D0, skips those without flag 0x2, and finds the smallest and largest X and Z positions among the rest. It writes the midpoint of each range to the vector it is given and sets Y to 0; if no entry has the flag, X and Z are 0 as well. Nothing in effect_045's asm or C refers to it by name, so it is static, like func_801A1E74 before it."
+  ],
+  "status": "matched",
+  "updated": "2026-12-23"
+ },
  "asm/ovl/effect_045/nonmatchings/effect_045_1D44/func_801A23AC": {
   "attempts": 1,
   "best_diff": 0,
@@ -56,5 +236,25 @@
   ],
   "status": "skipped",
   "updated": "2026-12-16"
+ },
+ "asm/ovl/effect_045/nonmatchings/effect_045_6820/func_801A7604": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "One step handler of an effect script, the third entry in the five-handler table D_801A7B40 used by func_801A7674. It advances the entity to the next step once the entity's wait count is zero, or once the s16 at offset 0x4C of the record D_801A7B80 points to equals 1; otherwise it does nothing and is run again on the next call."
+  ],
+  "status": "matched",
+  "updated": "2026-12-23"
+ },
+ "asm/ovl/effect_045/nonmatchings/effect_045_6820/func_801A7644": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "It clears the byte at 0x63 of the model the entity points to through unk010, sets the entity's stop flag and advances its pc by one. It is the fourth of five entries in the handler table D_801A7B40, which func_801A7674 calls through using the entity's pc."
+  ],
+  "status": "matched",
+  "updated": "2026-12-23"
  }
 }
