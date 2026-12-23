@@ -1486,7 +1486,19 @@ void func_801A7348(void) {
 void func_801A7350(void) {
 }
 
-INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A7358);
+void func_801A7358(void) {
+    u16 value = D_801CCF60->unk4A;
+
+    if (value & D_801CCF60_STRUCT_UNK4A_FLAG_8000) {
+        D_801CCF78->unk18.bytes[3] = D_801CCF64->unkC0->slot;
+    } else if (value & D_801CCF60_STRUCT_UNK4A_FLAG_1000) {
+        D_801CCF78->unk18.bytes[3] = D_801CCF7C[1];
+        D_801CCF7C++;
+    } else {
+        D_801CCF78->unk18.bytes[3] = D_801CCF6C->unk48[0];
+    }
+    D_801CCF7C++;
+}
 
 void func_801A7400(void) {
     D_801CCF7C++;

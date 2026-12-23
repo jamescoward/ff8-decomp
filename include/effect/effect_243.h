@@ -46,6 +46,7 @@ typedef struct {
     /** 0x4C */ s32 *unk4C;
 } D_801CCF5C_Struct_Unk44;
 
+#define D_801CCF60_STRUCT_UNK4A_FLAG_1000 0x1000
 #define D_801CCF60_STRUCT_UNK4A_FLAG_4000 0x4000
 #define D_801CCF60_STRUCT_UNK4A_FLAG_8000 0x8000
 #define D_801CCF60_STRUCT_UNK4A_MASK_7F00 0x7F00
@@ -94,7 +95,8 @@ typedef struct {
         /** 0x00 */ s32 word;
         /** 0x00 */ u8 bytes[4];
     } unk40;
-    /** 0x44 */ u8 pad44[0xA];
+    /** 0x44 */ u8 pad44[0x4];
+    /** 0x48 */ s8 unk48[6];
     /** 0x4E */ s16 unk4E[D_800EF2D0_COUNT];
     /** 0x5C */ u8 pad5C[0x4];
     /** 0x60 */ BattleEffectSlot *unk60[D_800EF2D0_COUNT];
