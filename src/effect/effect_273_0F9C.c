@@ -16,17 +16,45 @@ typedef struct {
     /** 0x10 */ s32 unk10;
 } func_801A1230_arg0;
 
+typedef struct {
+    /** 0x00 */ func_800B2A84_Node node;
+    /** 0x0C */ s16 unkC;
+    /** 0x0E */ s16 unkE;
+    /** 0x10 */ SVECTOR unk10;
+} func_801A0F9C_arg0;
+
+extern BattleSpriteAnim D_801A153C;
 extern u8 D_801A4114[];
 extern func_800B2A84_List D_801A4284;
 extern u8 D_801A4294[];
+extern void *D_801C54E4;
 extern EffectAnimSet *D_801C54E8;
 extern BattleEffectSlot *D_801C54EC;
 extern func_801A1230_arg0 D_801C54F4;
 extern u8 *D_801C5508;
 
+static s32 func_801A0F9C(func_801A0F9C_arg0 *arg0);
 s32 func_801A1230(func_801A1230_arg0 *arg0);
 
-INCLUDE_ASM("asm/ovl/effect_273/nonmatchings/effect_273_0F9C", func_801A0F9C);
+static s32 func_801A0F9C(func_801A0F9C_arg0 *arg0) {
+    BattleSpritePrim *prim;
+    void **head;
+
+    prim = func_800B3698(sizeof(BattleSpritePrim));
+    func_800C96E4(&arg0->unk10, arg0->unkE, -(arg0->unkE >> 2));
+    head = &D_801C54E4;
+    prim->anim = &D_801A153C;
+    prim->frame = arg0->unkC;
+    prim->flags = 0;
+    *head = func_800C9E10(prim, D_800FA5E8->ot, 2, *head);
+    func_800B36B8(sizeof(BattleSpritePrim));
+    arg0->unkC++;
+    if (arg0->unkC >= 13) {
+        return 2;
+    }
+    arg0->unk10.vy += arg0->unk10.pad;
+    return 0;
+}
 
 INCLUDE_ASM("asm/ovl/effect_273/nonmatchings/effect_273_0F9C", func_801A1074);
 
