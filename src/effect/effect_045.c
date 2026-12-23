@@ -12,7 +12,9 @@ INCLUDE_ASM("asm/ovl/effect_045/nonmatchings/effect_045", func_801A0228);
 
 INCLUDE_ASM("asm/ovl/effect_045/nonmatchings/effect_045", func_801A026C);
 
-INCLUDE_ASM("asm/ovl/effect_045/nonmatchings/effect_045", func_801A02F0);
+s32 func_801A02F0(s16 arg0) {
+    return D_801A7B80->unk40 >= arg0;
+}
 
 INCLUDE_ASM("asm/ovl/effect_045/nonmatchings/effect_045", func_801A0310);
 

@@ -3,8 +3,15 @@
 
 #include "effect.h"
 
+typedef struct {
+    /** 0x00 */ u8 pad0[0x40];
+    /** 0x40 */ s16 unk40;
+} D_801A7B80_Struct;
+
+extern D_801A7B80_Struct *D_801A7B80;
 extern s32 D_801D0D60;
 
+s32 func_801A02F0(s16 arg0);
 void effectMatrixIdentity(MATRIX *m);
 void effectMatrixRotX(MATRIX *m, s32 angle);
 void effectMatrixRotY(MATRIX *m, s32 angle);
