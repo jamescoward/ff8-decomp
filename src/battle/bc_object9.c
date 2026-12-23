@@ -1914,12 +1914,12 @@ static s32 func_800B2F3C(func_800B2F3C_arg0 *arg0) {
  * @param a0 Entity pointer stored at result offset 0x10.
  * @param a1 Pointer to completion flag byte, stored at result offset 0x14.
  */
-void func_800B2FF8(s32 a0, u8 *a1) {
-    u8 *result = func_800B2C58(func_800B2F3C);
-    if (result != 0) {
-        result[0xC] = 0;
-        *(s32 *)(result + 0x10) = a0;
-        *(s32 *)(result + 0x14) = (s32)a1;
+void func_800B2FF8(void *a0, u8 *a1) {
+    func_800B2F3C_arg0 *result = func_800B2C58(func_800B2F3C);
+    if (result != NULL) {
+        result->unkC = 0;
+        result->unk10 = a0;
+        result->unk14 = a1;
         *a1 = 0;
     }
 }

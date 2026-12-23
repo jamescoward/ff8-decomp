@@ -181,7 +181,7 @@ typedef struct {
     /* 0x000 */ u8  header[0x10];            /**< Validated by sndValidateBank. */
     /* 0x010 */ u16 sampleOffsets[0x200];    /**< Sample-offset pairs (base cached in D_80074ED0). */
     /* 0x410 */ u16 instrumentGroups[0x100]; /**< Instrument->group table (base cached in D_80074ED8). */
-    /* 0x610 */ u8  sampleData[1];           /**< Variable-length ADPCM sample data (base cached in D_80074EDC). */
+    /* 0x610 */ u8  sampleData[0];           /**< Variable-length ADPCM sample data (base cached in D_80074EDC). */
 } SoundBank;
 
 /** @brief Base of the loaded bank's sample-offset table (points into a @ref SoundBank). */

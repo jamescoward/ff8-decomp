@@ -319,7 +319,7 @@ typedef struct {
  */
 typedef struct {
     u16 count;      /**< 0x00: Number of strings. */
-    u16 offsets[1]; /**< 0x02: String offsets. */
+    u16 offsets[0]; /**< 0x02: String offsets. */
 } Mngrp_string;
 
 /**

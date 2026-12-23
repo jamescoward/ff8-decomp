@@ -16,7 +16,7 @@
 typedef struct {
     s32  len;       /**< 0x00: section length in bytes, including this header. */
     RECT rect;      /**< 0x04: destination rectangle in VRAM. */
-    u32 data[1]; /**< 0x0C: section data, as the words LoadImage takes. */
+    u32 data[0]; /**< 0x0C: section data, as the words LoadImage takes. */
 } TimSection;
 
 #define nextTimSection(section) ((TimSection *)((u8 *)(section) + (section)->len))

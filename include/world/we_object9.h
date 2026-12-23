@@ -19,7 +19,7 @@ typedef struct {
  * format strings containing @c 0x0A marker bytes.
  */
 typedef struct {
-    s32 offsets[1];
+    s32 offsets[0];
 } TemplateTable;
 
 typedef struct { s32 x, y, z; } Vec3;

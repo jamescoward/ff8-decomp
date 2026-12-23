@@ -42,7 +42,7 @@ typedef struct {
 
 typedef struct {
     s32 count;
-    ENTRY_D_800C97D0 entries[1];
+    ENTRY_D_800C97D0 entries[0];
 } ST_D_800C97D0;
 
 typedef struct {

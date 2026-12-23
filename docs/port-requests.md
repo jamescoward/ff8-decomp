@@ -229,6 +229,12 @@ Until then: the port is built with `-fno-aggressive-loop-optimizations` (`port/M
 flexible array member (`entries[]`) would make the flag unnecessary if the PS1 compiler takes it;
 otherwise a `VAR_ARRAY` macro that is `1` for the PS1 and empty for the port would do.
 
+Answered in part: the PS1 compiler rejects `entries[]`, but takes `entries[0]` with the same output, and
+modern gcc treats that as a flexible array member too. `CmdQueue`, `WorldBlock`'s polygons, the
+three in `bc_object11.c` and the other structs that end this way now use it. Still `[1]`: `Entry12`'s
+list in `include/world.h`, `unk8` and `unk4` in `include/battle/bc_object10.h`, and `unkC` and `unk8`
+in `src/battle/bc_object14.c`. They can change the same way.
+
 ## R14. Functions that use a value the original never set
 
 These match, so the original does the same, and a native build of the C is free to do something
@@ -246,12 +252,11 @@ else. Each site has a comment saying so:
 The last two are marked `PSX_NULLABLE`. On the PS1 the first three read whatever the register or
 stack slot held.
 
-`func_800C02D8` is a world function and a guarded NON_MATCHING block, unlike the rest. Its only
-caller, `func_800C0CA4`, passes 0x11, and the 0x11 pass calls it again only with 0x12, so the
-game never takes the unset path. Its C returns NULL there, as its comment says, and
-`config/portability/equiv.txt` acknowledges the leftover return (`undefined-return=s3`). If the
-value ever turns out to matter, task C8's RAM comparison is the place to see it, as it was for
-R22.
+`func_800C02D8`'s only caller, `func_800C0CA4`, passes 0x11, and the 0x11 pass calls it again only
+with 0x12, so the game never takes the unset path. It was a guarded NON_MATCHING block that returned
+NULL there until the owner accepted its matching C on 2026-12-23. That C returns the unset variable,
+as the original does. The owner allowed clang's unset-variable warning for this function only: the
+comment on the line it names is what lets it through (`host_warnings` in `tools/agent/pi_pilot.py`).
 
 Until then: the port builds them as they are. It should give the first three a defined value (0
 and NULL) under its own guard if a trace ever shows the unset path taken, and treat the small

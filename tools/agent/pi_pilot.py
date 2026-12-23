@@ -19,8 +19,8 @@ By default nothing is committed: a function that passes is left in the working t
 --commit, a pass is committed (staged by name, no attribution lines) and the result goes
 into agent/state/<binary>.json and a row of the run's log, agent/runs/<branch>.md, which
 are left uncommitted. --batch N
-does that for up to N functions in a row, picked by pick.py (from one lane with --lane),
-with two driver runs each by
+does that for up to N functions in a row, picked by pick.py (from one lane with --lane,
+and only from the binaries --only names), with two driver runs each by
 default (the second carries on from pi's base.c). A function that doesn't pass is reverted,
 and if the worker re-split asm/ along the way, asm/ is split again to match the reverted
 tree. Uncommitted changes under agent/state/ and agent/runs/ are allowed, so the
@@ -529,14 +529,17 @@ def pick_next(cmd):
     return result.stdout
 
 
-def pick_function(key):
+def pick_function(key, only):
     cmd = ["python3", "tools/agent/pick.py", "next", "--count", "50"]
     if key:
         cmd += ["--key", key, "--include-suspects"]
+    if only:
+        cmd += ["--only", only]
     items = json.loads(pick_next(cmd))
     if key:
         if not items:
-            sys.exit("pi_pilot: %s is not in the backlog, or is already matched or in progress" % key)
+            sys.exit("pi_pilot: %s is not in the backlog%s, or is already matched or in progress" %
+                     (key, " of the binaries --only names" if only else ""))
         return items[0]
     for item in items:
         if not item["needs_split"]:
@@ -1448,10 +1451,12 @@ def do_function(item, args, tries, deadline, save):
     return summary
 
 
-def batch_candidates(seen, lane):
+def batch_candidates(seen, lane, only):
     cmd = ["python3", "tools/agent/pick.py", "next", "--count", "50"]
     if lane:
         cmd += ["--lane", lane]
+    if only:
+        cmd += ["--only", only]
     out = pick_next(cmd)
     for item in json.loads(out):
         if item["key"] not in seen and not item["needs_split"]:
@@ -1510,6 +1515,8 @@ def main():
     p.add_argument("--batch", type=int, metavar="N",
                    help="work through up to N functions from pick.py, with --commit")
     p.add_argument("--lane", help="with --batch, pick only from this lane (pick.py LANES)")
+    p.add_argument("--only", metavar="SET",
+                   help="work only on functions of these binaries, e.g. effect_006,effect_228-250")
     p.add_argument("--max-minutes", type=float, default=75,
                    help="with --batch, start no new function after this long")
     p.add_argument("--record", action="store_true", help="write the result to agent/state/")
@@ -1540,7 +1547,7 @@ def main():
         path = os.path.join(LOG_DIR, "batch-%s.json" % time.strftime("%Y%m%d-%H%M%S"))
         os.makedirs(LOG_DIR, exist_ok=True)
         while len(summaries) < args.batch and time.time() - start < args.max_minutes * 60:
-            item = batch_candidates(seen, args.lane)
+            item = batch_candidates(seen, args.lane, args.only)
             if item is None:
                 print("no more candidates with split asm")
                 break
@@ -1563,7 +1570,7 @@ def main():
         print_batch(summaries, path)
         return 0
 
-    item = pick_function(args.key)
+    item = pick_function(args.key, args.only)
     if args.dry_run:
         print("function: %s (%s bytes, %s)" % (item["key"], item["size"], item["binary"]))
         print(worker_prompt(item, "", args.hint))
