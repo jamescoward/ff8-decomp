@@ -1137,6 +1137,6 @@ void func_801E7CF4(u8 *a0) {
     func_801F1DBC(4);
     D_801E7E88 = 1;
     func_801E2ABC(a0);
-    func_801F1210(0x801D1000, 0x801CD000);
+    func_801F1210(PSX_RAM(u8, 0x801D1000), PSX_RAM(u8, 0x801CD000));
     func_801E7C20(a0);
 }

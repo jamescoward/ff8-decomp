@@ -650,7 +650,7 @@ void func_801E67F0(void) {
     state->score = 0;
     g_testQuestionText[0] = 0;
     if (state->level < TEST_LEVEL_COUNT) {
-        loadSubOverlay(state->level + TEST_FIRST_SLICE, MENU_SUBOVERLAY_ADDR);
+        loadSubOverlay(state->level + TEST_FIRST_SLICE, PSX_RAM(u8, MENU_SUBOVERLAY_ADDR));
     }
     state->scroll = 0;
     func_801E5D74(state);
