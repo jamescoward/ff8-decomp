@@ -118,8 +118,10 @@ void func_80099F58(void) {
 }
 
 void func_80099FA0() {
-    while(g_renderMode != RENDER_IDLE);
-   
+    while (g_renderMode != RENDER_IDLE) {
+        PSX_WAIT_INTERRUPT();
+    }
+
     g_renderMode = RENDER_BATTLE;
     func_800D0FB0();
 }
@@ -262,6 +264,7 @@ void func_8009A308(void) {
     if (D_800ED148.unk12EA != 0) {
         while (func_800CEDA4() != 0) {
             D_800ED148.unk12E9 = 1;
+            PSX_WAIT_INTERRUPT();
             func_8009B690();
         }
     }

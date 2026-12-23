@@ -233,9 +233,13 @@ s32 *func_800983F0(void) {
     }
 
     if (D_8007064D == 0) {
-        while (g_fadeMode != 0) {}
+        while (g_fadeMode != 0) {
+            PSX_WAIT_INTERRUPT();
+        }
     }
-    while (g_renderMode == RENDER_BATTLE_RESULTS) {}
+    while (g_renderMode == RENDER_BATTLE_RESULTS) {
+        PSX_WAIT_INTERRUPT();
+    }
     while (DrawSync(1) != 0) {}
 
     if (g_previousGameMode == GAME_MODE_BATTLE || g_previousGameMode == GAME_MODE_NONE) {
