@@ -119,6 +119,8 @@ include/battle/bc_object10.h | extern func_800B4BAC_buffer func_801A0000; | #def
 include/battle/bc_object11.h | #define FUNC_801A0000_ENTRY ((func_800B2A84_List *(*)(D_800F1698_Struct *))&func_801A0000) | #define FUNC_801A0000_ENTRY(arg) PORT_EFFECT(port_func_801A0000, arg) | 1
 src/battle/bc_object11.c | func_800BD5B0(D_800F16A4->unk6, FUNC_801A0000_ENTRY); | func_800BD5B0(D_800F16A4->unk6, (void *)PSX_ADDR(0x801A0000)); | 4
 src/battle/bc_object11.c | func_800BD5B0(D_800F16A4->unk6, func_801B0000); | func_800BD5B0(D_800F16A4->unk6, (void *)PSX_ADDR(0x801B0000)); | 1
+# The log says which effect each action loads (port_effect_load, port_mem.h).
+src/battle/bc_object11.c | func_800C5304(a0 + 0x2FE, a1); | port_effect_load(a0, D_800F16A4->unk0[0], D_800F16A4->unk0[1], D_800F16A4->unk4);\n    func_800C5304(a0 + 0x2FE, a1); | 1
 # An effect that runs at 0x80190000 is read to 0x801A0000 and copied. And an effect the port has no C
 # for, or not all of it, ends where the first missing function is called (port_effect_start and
 # port_effect_run, port_mem.h).

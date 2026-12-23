@@ -300,6 +300,13 @@ void port_effect_missing(const char *name) {
     }
 }
 
+void port_effect_load(int effect, int entity, int command, int ability) {
+    char name[16];
+    snprintf(name, sizeof name, "mag%03d", effect);
+    port_log("effect: number %d loads, entity %d, command %d, ability %d%s\n", effect, entity, command, ability,
+             psx_overlay_by_name(name) ? "" : ", not in the port");
+}
+
 /* ------------------------------------------------------------------------------------------------- */
 
 void port_cd_read_done(void *dest) {

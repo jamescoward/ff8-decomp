@@ -50,6 +50,10 @@ int port_scenario_waiting(void);
  * memory it loads into (port/config/patches.txt). */
 void *port_func_801A0000(void *) __asm__("func_801A0000");
 
+/* The battle is about to read an effect from the disc: the log gets a line with its number, the acting
+ * entity (0 to 2 is the party, the enemies start at 3), and the action's command and ability. */
+void port_effect_load(int effect, int entity, int command, int ability);
+
 /* The battle starts the effect in memory by calling its first function, which returns its list of tasks,
  * NULL when there are none, and runs the list in every frame until it is empty. When there is no effect
  * the port knows, or one calls a function that has no C, the effect ends there: no list, and in *over
