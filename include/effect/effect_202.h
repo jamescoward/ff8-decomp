@@ -116,6 +116,11 @@ typedef struct {
     /** 0x1C */ s32 unk1C;
 } D_801BB89C_Struct;
 
+typedef struct {
+    /** 0x00 */ func_800B2A84_Node node;
+    /** 0x0C */ u8 padC[0x4];
+} D_801BB87C_Struct;
+
 typedef union {
     /** 0x00 */ s32 words[2];
     /** 0x00 */ SVECTOR sv;
@@ -520,6 +525,10 @@ extern D_801A2BF4_Struct D_801A2BF4;
 extern u8 D_801A2FA4[D_801BBE1C_STRUCT_UNK50_COUNT];
 extern u8 D_801A2FAC[D_801BBE1C_STRUCT_UNK50_COUNT];
 extern void (*D_801A2FB4[D_801A2FB4_COUNT])(void);
+extern D_801BB89C_Struct D_801A34D4;
+extern D_801BB89C_Struct D_801BCD70;
+extern D_801BB87C_Struct D_801BB87C;
+extern func_800B2A84_List D_801BB88C;
 
 extern void (*D_801A2C24[D_801A2C24_COUNT])(void);
 
@@ -561,5 +570,7 @@ extern D_801BB89C_Struct D_801A2698;
 void func_801910EC(s32 arg0);
 void func_80191188(s32 arg0);
 void func_8019366C(void);
+
+func_800B2A84_List *func_80190000(EffectAnimSet *arg0);
 
 #endif

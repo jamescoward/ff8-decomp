@@ -116,6 +116,11 @@ typedef struct {
     /** 0x1C */ s32 unk1C;
 } D_801C6EAC_Struct;
 
+typedef struct {
+    /** 0x00 */ func_800B2A84_Node node;
+    /** 0x0C */ u8 padC[0x4];
+} D_801C6E8C_Struct;
+
 typedef union {
     /** 0x00 */ s32 words[2];
     /** 0x00 */ SVECTOR sv;
@@ -519,6 +524,10 @@ extern D_801B484C_Struct D_801B484C;
 extern u8 D_801B4BFC[D_801C742C_STRUCT_UNK50_COUNT];
 extern u8 D_801B4C04[D_801C742C_STRUCT_UNK50_COUNT];
 extern void (*D_801B4C0C[D_801B4C0C_COUNT])(void);
+extern D_801C6EAC_Struct D_801B512C;
+extern D_801C6EAC_Struct D_801C8380;
+extern D_801C6E8C_Struct D_801C6E8C;
+extern func_800B2A84_List D_801C6E9C;
 
 extern void (*D_801B487C[D_801B487C_COUNT])(void);
 

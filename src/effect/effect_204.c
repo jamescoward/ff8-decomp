@@ -20,6 +20,7 @@
 #include "battle/bc_object17.h"
 #include "battle/bc_object2.h"
 #include "effect/gte_func_801934CC.h"
+#include "btl_transition.h"
 
 #define D_801B4980_VALUE_7654 0x7654
 #define D_801B498C_FLAG_80 0x80
@@ -160,6 +161,7 @@ static void func_80190214(void);
 void func_80190234(void);
 static void func_80190500(void);
 static u8 *func_80190B44(s32 arg0);
+s32 func_80190BAC(func_800B2A84_Node *arg0);
 static void func_80190E70(void);
 static void func_80190F3C(void);
 static void func_80191938(u16 *arg0, s32 arg1, s32 arg2);
@@ -217,8 +219,23 @@ static void func_801A1178(void);
 static void func_801A139C(void);
 static void func_801A0E38(void);
 static void func_801A172C(void);
+void func_801A191C(void);
 
-INCLUDE_ASM("asm/ovl/effect_204/nonmatchings/effect_204", func_80190000);
+func_800B2A84_List *func_80190000(EffectAnimSet *arg0) {
+    D_801B43FC_Struct *data; // the match needs one local for both addresses
+
+    func_80026CF0();
+    data = &D_801A24F8;
+    D_801B43FC[0] = data;
+    data = &D_801B60CC;
+    D_801B43FC[1] = data;
+    func_8019008C(arg0);
+    func_801A191C();
+    func_801A0E38();
+    func_800B2A00(&D_801B43EC, &D_801B43DC, sizeof(D_801B43DC), 1);
+    func_800B2A84(&D_801B43EC, func_80190BAC);
+    return &D_801B43EC;
+}
 
 static void func_8019008C(EffectAnimSet *arg0) {
     func_80190184();

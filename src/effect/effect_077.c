@@ -20,6 +20,7 @@
 #include "battle/bc_object17.h"
 #include "battle/bc_object2.h"
 #include "effect/gte_func_801934CC.h"
+#include "btl_transition.h"
 
 #define D_801C7430_VALUE_7654 0x7654
 #define D_801C743C_FLAG_80 0x80
@@ -160,6 +161,7 @@ static void func_801A0214(void);
 void func_801A0234(void);
 static void func_801A0500(void);
 static u8 *func_801A0BA4(s32 arg0);
+s32 func_801A0C0C(func_800B2A84_Node *arg0);
 static void func_801A0ED0(void);
 static void func_801A0F9C(void);
 static void func_801A1998(u16 *arg0, s32 arg1, s32 arg2);
@@ -217,11 +219,26 @@ static void func_801B3E5C(void);
 static void func_801B4080(void);
 static void func_801B3B1C(void);
 static void func_801B4410(void);
+void func_801B4600(void);
 
 void func_800B8FE4(s32 arg0); // bc_object10.h declares battle's own func_801A0000, which clashes with this file's
 void func_800B9048(s32 a0); // bc_object10.h clashes here in the same way
 
-INCLUDE_ASM("asm/ovl/effect_077/nonmatchings/effect_077", func_801A0000);
+func_800B2A84_List *func_801A0000(EffectAnimSet *arg0) {
+    D_801C6EAC_Struct *data; // the match needs one local for both addresses
+
+    func_80026CF0();
+    data = &D_801B512C;
+    D_801C6EAC[0] = data;
+    data = &D_801C8380;
+    D_801C6EAC[1] = data;
+    func_801A008C(arg0);
+    func_801B4600();
+    func_801B3B1C();
+    func_800B2A00(&D_801C6E9C, &D_801C6E8C, sizeof(D_801C6E8C), 1);
+    func_800B2A84(&D_801C6E9C, func_801A0C0C);
+    return &D_801C6E9C;
+}
 
 static void func_801A008C(EffectAnimSet *arg0) {
     func_801A0184();
