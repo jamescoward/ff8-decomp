@@ -8,5 +8,15 @@
   ],
   "status": "matched",
   "updated": "2026-12-23"
+ },
+ "asm/ovl/effect_146/nonmatchings/effect_146/func_801A5440": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Per-frame callback of the effect's root task, registered by func_801A0000 on the list D_801CBEEC. It stores the parity of its frame counter in D_801DCD20, points D_801DCD1C at one of the two 0x8000-byte halves of D_801CCD1C accordingly, runs the task list D_801CCD0C, increments the counter, and returns 2 when func_800B2B68 returns 0 for that list, otherwise 0."
+  ],
+  "status": "matched",
+  "updated": "2026-12-23"
  }
 }
