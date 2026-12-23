@@ -318,6 +318,15 @@ extern WorldBlockPolygon *D_800C4D70;
 extern s32 D_800C4D98;
 extern s32 D_800C4DA0;        /* = Entry12.val0 >> 1 (set by collectActiveKeyEntries) */
 extern s32 D_800C4DA4;        /* = Entry12.val1 >> 1 (set by collectActiveKeyEntries) */
+#define D_800C4D9C_STATE_0 0
+#define D_800C4D9C_STATE_1 1
+#define D_800C4D9C_STATE_2 2
+#define D_800C4D9C_STATE_3 3
+#define D_800C4D9C_STATE_4 4
+#define D_800C4D9C_STATE_5 5
+#define D_800C4D9C_STATE_6 6
+#define D_800C4D9C_STATE_7 7
+#define D_800C4D9C_STATE_8 8
 extern s32 D_800C4D9C;
 extern s32 D_800C4DC0;
 extern s32 D_800C4DC4;
@@ -378,6 +387,7 @@ extern s16 D_800C987C;
 #define D_800D23D8_STATE_7 7
 #define D_800D23D8_STATE_8 8
 #define D_800D23D8_STATE_9 9
+#define D_800D23D8_STATE_10 10
 #define D_800D23D8_STATE_12 12
 #define D_800D23D8_STATE_13 13
 #define D_800D23D8_STATE_14 14
