@@ -24,7 +24,7 @@ void func_801A9DDC(EffectEntity *entity);
 
 static void func_801A9D94(EffectEntity *entity);
 
-void func_801A9D38(EffectEntity *entity);
+static void func_801A9D38(EffectEntity *entity);
 
 void func_801A9C90(EffectEntity *entity);
 
@@ -45,6 +45,8 @@ s32 func_801A9C98(EffectEntity *entity);
 s32 func_801A9FA0(EffectEntity *entity);
 
 s32 func_801A9904(EffectEntity *entity);
+
+void func_801A9694(EffectDrawScript *script);
 
 INCLUDE_ASM("asm/ovl/effect_007/nonmatchings/effect_007_9694", func_801A9694);
 
@@ -140,7 +142,15 @@ s32 func_801A9C98(EffectEntity *entity) {
     return 0;
 }
 
-INCLUDE_ASM("asm/ovl/effect_007/nonmatchings/effect_007_9694", func_801A9D38);
+static void func_801A9D38(EffectEntity *entity) {
+    EffectDrawScript *script = (EffectDrawScript *)entity;
+
+    if (entity->unk024 >= script->stopFrame) {
+        func_801A9694(script);
+        func_801A9904(entity);
+        entity->pc++;
+    }
+}
 
 static void func_801A9D94(EffectEntity *entity) {
     if (func_801A9904(entity) != 0) {
