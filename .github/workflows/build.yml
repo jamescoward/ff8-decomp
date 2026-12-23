@@ -161,11 +161,11 @@ jobs:
 
       - name: Extract
         run: |
-          make mkpsxiso
+          CMAKE_BUILD_PARALLEL_LEVEL=$(nproc) make mkpsxiso
           make extract
 
       - name: Build and verify every binary, all effect overlays included
-        run: make full EFFECTS=all
+        run: make -j$(nproc) -O full EFFECTS=all
 
       # psxrel.bin is derived from the disc: it stays in build/ and is never uploaded.
       - name: Port relocation tables and no game data in the port
@@ -250,7 +250,9 @@ jobs:
         run: .venv/bin/python3 tools/portability/run.py
 
       - name: NON_MATCHING C behaves like its asm
-        run: .venv/bin/python3 tools/portability/equiv.py
+        run: |
+          .venv/bin/python3 tools/portability/test_equiv.py
+          .venv/bin/python3 tools/portability/equiv.py
 
       - name: Progress report
         continue-on-error: true

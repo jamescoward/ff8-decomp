@@ -119,6 +119,7 @@ uint32_t port_missing_call(const char *name) {
     static unsigned int nseen;
     unsigned int i;
     if (!port_missing_continue) {
+        port_effect_missing(name);
         port_fatal("the game called %s, which has no C yet", name);
     }
     for (i = 0; i < nseen; i++) {

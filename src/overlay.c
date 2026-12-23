@@ -230,8 +230,8 @@ void enqueueOverlayCmd(s32 cmd, s32 overlay_id, s32 param, s32 load_addr, s32 ca
  * @param a0 Parameter passed as the command param.
  * @param a1 Destination load address.
  */
-void loadSubOverlay(s32 a0, s32 a1) {
-    enqueueOverlayCmd(0, DISC_FILE_MNGRP, a0, a1, 0, 0);
+void loadSubOverlay(s32 a0, void *a1) {
+    enqueueOverlayCmd(0, DISC_FILE_MNGRP, a0, (s32)a1, 0, 0); // the queue stores addresses as numbers
 }
 
 
@@ -259,7 +259,7 @@ void loadOverlay(s32 overlay_id, s32 a1, s32 a2) {
     descriptor &= 0xFFFFFF00;
     if (dep != D_8008520A) {
         if (dep != 0) {
-            loadSubOverlay(dep, 0x801E0000);
+            loadSubOverlay(dep, PSX_RAM(u8, 0x801E0000));
             D_8008520A = dep;
         }
     }
@@ -272,8 +272,8 @@ void loadOverlay(s32 overlay_id, s32 a1, s32 a2) {
  * @param a0 Overlay identifier.
  * @param a1 Destination load address.
  */
-void LoadDiscFile(s32 a0, s32 a1) {
-    enqueueOverlayCmd(0, a0, -1, a1, 0, 0);
+void LoadDiscFile(s32 a0, void *a1) {
+    enqueueOverlayCmd(0, a0, -1, (s32)a1, 0, 0);
 }
 
 
@@ -287,8 +287,8 @@ void LoadDiscFile(s32 a0, s32 a1) {
  * @param a0 Parameter passed as the command param.
  * @param a1 Destination load address (also used as callback2).
  */
-void loadOverlayWithTimCallback(s32 a0, s32 a1) {
-    enqueueOverlayCmd(0, DISC_FILE_MNGRP, a0, a1, (s32)loadTimImage, a1);
+void loadOverlayWithTimCallback(s32 a0, void *a1) {
+    enqueueOverlayCmd(0, DISC_FILE_MNGRP, a0, (s32)a1, (s32)loadTimImage, (s32)a1);
 }
 
 
@@ -451,8 +451,8 @@ s32 RunMenu(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     }
 
     saveAndClearFramebuffer(arg0);
-    loadOverlayWithTimCallback(9, 0x801CD000);
-    loadOverlayWithTimCallback(0xA, 0x801D5000);
+    loadOverlayWithTimCallback(9, PSX_RAM(u8, 0x801CD000));
+    loadOverlayWithTimCallback(0xA, PSX_RAM(u8, 0x801D5000));
     RequestActuatorSetup(0);
     func_801F04E8(arg0 & ~MENU_FROM_WORLD_MAP, arg1, arg2, arg3);
 

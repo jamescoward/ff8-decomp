@@ -169,7 +169,7 @@ extern s32 *D_800D245C;
 extern void func_8009C528(s32 rc);
 extern void func_8009FEDC(ST_D_800C9758 *work, u8 type);
 extern void func_800A5D10(void);
-extern s32 getFieldTextSpeed(void); /* defined u16 in 283B0.c; read full-width here */
+extern s32 getFieldTextSpeed(void);
 extern s32  sndProcessAudio(s32 a, s32 b);
 extern s32  sndGetStatus(void);
 extern void func_8009CE40(void);
