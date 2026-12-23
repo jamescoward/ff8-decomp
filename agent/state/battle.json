@@ -4605,14 +4605,14 @@
  },
  "asm/ovl/battle/nonmatchings/bc_object6/func_800AB9B4": {
   "attempts": 7,
-  "best_diff": 185,
+  "best_diff": 0,
   "model": "opus",
   "notes": [
-   "for a person: blocked in round 2: The C is in src/ in the guarded NON_MATCHING form, but equiv.py's default run still reports `weak` (8% of instructions in 5 or more trials, floor 80%). That number depends only on the original asm and the tool's random states, so no change to the C can raise it; passing the gate needs a line for this function in config/portability/equiv.txt, which I may not touch. The match itself stopped at 185 of 1352 instructions for the reasons in the previous report (no new diff.sh runs this round).",
-   "Left out: the open pull request #218 already has C for it. This run's C passed equiv.py with a weak result and Opus accepted it, but it was stopped before the last effects build and never committed."
+   "Runs one of an enemy's battle scripts: arg1 is the bytecode, and each opcode tests a condition and jumps, picks a target or an action, shows a message, changes a variable or a status, or performs the action.",
+   "2026-12-23: matched. What the earlier C had wrong: the cases were in another order than the original, which the jump tables show, since gcc lays the code out in source order; the loop is a plain while ((opcode = *arg1++) != 0) that walks the arg1 parameter itself; each condition does its own if (... == 0) arg1 += words[0], and gcc merges the copies; the actions of 0x0B, 0x0C, 0x1E and 0x2A go to the code of 0x06, and 0x3B goes into 0x1F; and func_800AA034 is called with four arguments, so its declaration in bc_object5.h has no parameter list."
   ],
-  "status": "stuck",
-  "updated": "2026-12-22"
+  "status": "matched",
+  "updated": "2026-12-23"
  },
  "asm/ovl/battle/nonmatchings/bc_object6/func_800ACF84": {
   "attempts": 6,

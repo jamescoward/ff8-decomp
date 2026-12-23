@@ -368,7 +368,7 @@ arguments are leftover registers. Passing a value changes the output:
 - `PrintDebugText` in `src/debug/debug.c` and `src/debug/debug_menu.c` is called with the text
   only; it hands three more arguments to `sprintf`, which these formats don't use.
 - `func_800AB9B4` (`src/battle/bc_object6.c`) calls `func_800AA034` with four of its five. The fifth
-  is never used, and the guarded C passes 0.
+  is never used, and the C, which matches, leaves it out too.
 
 Answered in the port for one kind: about 40 effects call `effectDrawScriptStart` through a cast that
 passes nothing (`((void (*)())func)()`), as `lib/particlestep.c` and `lib/spawn.c` do with a function
