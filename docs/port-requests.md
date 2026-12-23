@@ -672,8 +672,6 @@ functions and the stage's data are. The port loads whichever stage is read into 
 Stage 142 has code of its own in `src/stage/stage_142.c`. Effect 076, which plays the
 sound-only stream, calls two of its functions.
 
-Until then: a battle in one of those four stages stops the port.
-
 ## R30. Functions that end without returning their value
 
 Some matched C functions are declared to return a value and end without a `return`. On the PS1
