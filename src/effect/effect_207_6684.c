@@ -7,6 +7,7 @@
 #include "effect.h"
 #include "effect/lib/fill.h"
 #include "effect/effect_207_6684.h"
+#include "psxsdk/inline_c.h"
 
 typedef struct {
     /** 0x00 */ func_800B2A84_Node node;
@@ -46,6 +47,23 @@ typedef struct {
 } func_801A839C_scratch;
 
 typedef struct {
+    /** 0x00 */ DVECTOR unk0;
+    /** 0x04 */ DVECTOR unk4;
+    /** 0x08 */ u16 unk8;
+    /** 0x0A */ u16 unkA;
+} func_801A70DC_vertex;
+
+typedef struct {
+    /** 0x00 */ D_801A8E20_Struct *unk0;
+    /** 0x04 */ s32 *unk4;
+    /** 0x08 */ s32 unk8;
+    /** 0x0C */ s32 unkC;
+    /** 0x10 */ s32 *unk10;
+    /** 0x14 */ u32 *unk14;
+    /** 0x18 */ func_801A70DC_vertex unk18[4];
+} func_801A70DC_scratch;
+
+typedef struct {
     /** 0x00 */ func_800B2A84_Node node;
     /** 0x0C */ s16 unkC;
     /** 0x0E */ u8 unkE;
@@ -71,6 +89,7 @@ extern void *D_801D3624;
 extern D_801B1BD4_data *D_801D3628;
 
 static s32 func_801A6684(func_801A6684_arg0 *arg0);
+static void func_801A6CAC(func_801A70DC_scratch *arg0);
 static s32 func_801A768C(RECT *arg0, SVECTOR *arg1, s32 *arg2);
 static s32 func_801A7738(RECT *arg0, BattleEffectSlot *arg1, s32 *arg2);
 static void func_801A7890(s32 arg0, s32 arg1, SVECTOR *arg2);
@@ -107,7 +126,46 @@ INCLUDE_ASM("asm/ovl/effect_207/nonmatchings/effect_207_6684", func_801A67A0);
 
 INCLUDE_ASM("asm/ovl/effect_207/nonmatchings/effect_207_6684", func_801A69EC);
 
-INCLUDE_ASM("asm/ovl/effect_207/nonmatchings/effect_207_6684", func_801A6CAC);
+static void func_801A6CAC(func_801A70DC_scratch *arg0) {
+    func_801A7E60_rec *rec;
+    POLY_G3 *prim;
+    s32 *data;
+    s32 count;
+
+    prim = D_801D3624;
+    data = arg0->unk10;
+    count = *data;
+    arg0->unk10 = data + 1;
+    // after the count, the list at unk10 holds func_801A7E60_rec records
+    rec = (func_801A7E60_rec *)arg0->unk10;
+    // counts down because an ascending loop doesn't match
+    while (--count != -1) {
+        // each index counts words, and a func_801A70DC_vertex starts there
+        arg0->unk18[0] = *(func_801A70DC_vertex *)&arg0->unk4[rec->unk4];
+        arg0->unk18[1] = *(func_801A70DC_vertex *)&arg0->unk4[rec->unk6];
+        arg0->unk18[2] = *(func_801A70DC_vertex *)&arg0->unk4[rec->unk8];
+        // x and y are copied together as one word
+        *(s32 *)&prim->x0 = *(s32 *)&arg0->unk18[0].unk4;
+        *(s32 *)&prim->x1 = *(s32 *)&arg0->unk18[1].unk4;
+        *(s32 *)&prim->x2 = *(s32 *)&arg0->unk18[2].unk4;
+        gte_ldrgb(&rec->unk0);
+        gte_dpcs();
+        gte_strgb(&prim->r0);
+        gte_ldrgb(&rec->unkC);
+        gte_dpcs();
+        gte_strgb(&prim->r1);
+        gte_ldrgb(&rec->unk10);
+        gte_dpcs();
+        gte_strgb(&prim->r2);
+        setlen(prim, 6);
+        setcode(prim, 0x32);
+        addPrim(arg0->unk14, prim);
+        prim++;
+        rec++;
+    }
+    arg0->unk10 = (s32 *)rec;
+    D_801D3624 = prim;
+}
 
 INCLUDE_ASM("asm/ovl/effect_207/nonmatchings/effect_207_6684", func_801A6E90);
 
