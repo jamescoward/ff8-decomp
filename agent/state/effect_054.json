@@ -71,11 +71,12 @@
  },
  "asm/ovl/effect_054/nonmatchings/effect_054_91BC/func_801A99C4": {
   "attempts": 1,
+  "best_diff": 0,
   "model": "opus",
   "notes": [
-   "for a person: blocked in round 1: The function copies an 11-entry handler table (D_801A9C2C) to the stack, as a local array initialiser does, but config/ff8.yaml has that table in a `bin`. The C puts it in the file's .rodata, which grows from 0x34 to 0x60 bytes, so the overlay can't match until the yaml gives the table to this file. In effect_054, change `[0x9C2C, bin, effect_054_9C2C]` to `[0x9C58, bin, effect_054_9C58]`, then run make split. The object's .rodata then ends exactly at 0x9C58, and its 11 table entries equal the original's. effect_027 already has its table in .rodata. pick.py's needs_config() describes this case but misses it here, I think because the copy is a loop storing through $a3 instead of $sp."
+   "The per-frame function of the root entity func_801A0000 starts. It copies D_800F02C8 to the scratchpad, picks one of two packet buffers by bit 0 of unk05C, runs the handler that pc selects from an eleven-entry table, then runs three task pools and adds up in unk05E what they return. It returns 2 once the stop flag is set and wait is 0, otherwise 0. Its handler table was outside the file's .rodata until config/ff8.yaml gave it to this file."
   ],
-  "status": "skipped",
+  "status": "matched",
   "updated": "2026-12-23"
  }
 }
