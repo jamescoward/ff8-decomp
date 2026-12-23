@@ -5,6 +5,7 @@
 #include "common.h"
 #include "effect.h"
 #include "battle/bc_object11.h"
+#include "effect/lib/fill.h"
 #include "effect/lib/rot.h"
 #include "effect/lib/func_801A0370.h"
 #include "effect/effect_116.h"
@@ -45,7 +46,20 @@ typedef struct {
     /** 0x0C */ SVECTOR unkC;
 } func_80195104_arg0; /* 0x14 */
 
+typedef struct {
+    /** 0x00 */ func_800B2A84_Node node;
+    /** 0x0C */ s16 unkC;
+    /** 0x0E */ s16 unkE;
+    /** 0x10 */ s16 unk10;
+    /** 0x12 */ s16 unk12;
+    /** 0x14 */ s16 *unk14;
+    /** 0x18 */ D_801B3648_Entry *unk18;
+    /** 0x1C */ D_801B3648_Entry *unk1C;
+} func_80196ED4_arg0; /* 0x20 */
+
 extern BattleSpriteAnim D_801B0B64;
+
+extern func_800B2A84_List D_801B1798;
 
 extern void *D_801B17FC;
 extern s32 D_801B182C;
@@ -74,7 +88,9 @@ static void func_801969AC(void);
 
 static D_801B3648_Entry *func_801969F0(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 
-void func_8019715C(s16 *arg0, s32 arg1);
+s32 func_80196ED4(func_80196ED4_arg0 *arg0);
+
+static void func_8019715C(s16 *arg0, s32 arg1);
 
 static void func_80197248(s16 *arg0, s32 arg1);
 
@@ -359,7 +375,31 @@ INCLUDE_ASM("asm/ovl/effect_116/nonmatchings/effect_116_30F0", func_80196C80);
 
 INCLUDE_ASM("asm/ovl/effect_116/nonmatchings/effect_116_30F0", func_80196ED4);
 
-INCLUDE_ASM("asm/ovl/effect_116/nonmatchings/effect_116_30F0", func_8019715C);
+static void func_8019715C(s16 *arg0, s32 arg1) {
+    func_80196ED4_arg0 *task;
+    D_801B3648_Entry *entry;
+    s16 index;
+    s16 brightness;
+    s16 step;
+
+    brightness = (func_80197788() & 0x3FF) + (func_80197788() & 0x1FF) + 0x100;
+    step = -(brightness >> 3);
+    index = *arg0++; // the match needs this local, passing *arg0++ directly gives another load
+    entry = func_801969F0(index, arg1, brightness, step);
+    if (entry != NULL) {
+        task = func_800B2A84(&D_801B1798, func_80196ED4);
+        if (task != NULL) {
+            // the fill clears everything after the node, as whole words
+            effectFillWords((s32 *)&task->unkC, 0, (sizeof(*task) - sizeof(task->node)) / sizeof(s32));
+            task->unk18 = task->unk1C = entry;
+            task->unk10 = brightness;
+            task->unk12 = step;
+            task->unk14 = arg0;
+            task->unkE = arg1;
+            task->unkC = 1;
+        }
+    }
+}
 
 static void func_80197248(s16 *arg0, s32 arg1) {
     func_8019715C(&arg0[arg0[arg1 + 1]], 0x104);
