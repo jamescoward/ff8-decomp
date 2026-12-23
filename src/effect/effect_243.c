@@ -227,7 +227,25 @@ void func_801A0F70(s32 arg0) {
     }
 }
 
-INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A0FB4);
+void func_801A0FB4(s32 arg0) {
+    D_801CCF78_Struct *entry;
+    s32 *word;
+    s32 i;
+
+    // The match needs the byte offset added first; indexing unk90 swaps the operands.
+    entry = GET_OFFSET(D_801CCF78_Struct, D_801CCF64->unk90, arg0 * sizeof(D_801CCF78_Struct));
+    word = &entry->unk0[1];
+    // The match needs the signed limit and the pointer walk; indexing word makes gcc clear it backwards.
+    for (i = 0; i < (s32)(sizeof(D_801CCF78_Struct) / sizeof(s32)) - 1; i++) {
+        *word++ = 0;
+    }
+    entry->unk18.word = 0x03000000;
+    entry->unkCC = 0x808080;
+    entry->unk92 |= D_801CCF78_STRUCT_UNK92_FLAG_20;
+    entry->unkC8 = D_801CCF74->unkC.half[0];
+    entry->unkCA = D_801CCF74->unkC.half[1];
+    entry->unk9A = D_801CCF6C->unk1C;
+}
 
 INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A1030);
 
@@ -793,7 +811,7 @@ void func_801A40AC(void) {
 }
 
 void func_801A40B4(void) {
-    D_801CCF78->unk18 = 0;
+    D_801CCF78->unk18.bytes[0] = 0;
     D_801CCF78->unk48 = 0;
     func_801A1188(4);
     D_801CCF7C++;
@@ -1221,7 +1239,7 @@ void func_801A729C(void) {
 }
 
 void func_801A72C0(void) {
-    D_801CCF78->unk12 = D_801CCF7C[1] + D_801CCF78->unk1B;
+    D_801CCF78->unk12 = D_801CCF7C[1] + D_801CCF78->unk18.bytes[3];
     D_801CCF7C += 2;
 }
 
@@ -1572,8 +1590,8 @@ void func_801A8C50(void) {
 }
 
 void func_801A8C68(void) {
-    D_801CCF78->unk18 = D_801CCF7C[1];
-    D_801AE2F0[D_801CCF78->unk18]();
+    D_801CCF78->unk18.bytes[0] = D_801CCF7C[1];
+    D_801AE2F0[D_801CCF78->unk18.bytes[0]]();
     D_801CCF7C += 2;
 }
 
@@ -1616,8 +1634,8 @@ void func_801A98D8(void) {
 
 void func_801A98E0(void) {
     D_801CCF78->unkB0 = D_801CCF7C[1];
-    D_801CCF78->unk18 = 7;
-    D_801AE2F0[D_801CCF78->unk18]();
+    D_801CCF78->unk18.bytes[0] = 7;
+    D_801AE2F0[D_801CCF78->unk18.bytes[0]]();
     D_801CCF7C += 2;
 }
 
@@ -1630,7 +1648,7 @@ void func_801A9960(void) {
 void func_801A9968(void) {
     D_801CCF78_Struct *temp = D_801CCF78;
 
-    temp->unk18 = 0;
+    temp->unk18.bytes[0] = 0;
     temp->unk5C.word = temp->unk94 << 16;
     temp->unk60.word = temp->unk96 << 16;
     temp->unk64.word = temp->unk98 << 16;
@@ -1656,7 +1674,7 @@ INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A9E6C);
 void func_801AA088(void) {
     s32 value = D_801CCF7C[1];
 
-    D_801CCF78->unk18 = value >> 8;
+    D_801CCF78->unk18.bytes[0] = value >> 8;
     D_801CCF78->unkA0 = D_801CCF7C + 2;
     D_801CCF7C += (value & 0xF) + 2;
 }
@@ -2140,7 +2158,7 @@ void func_801AD464(void) {
     D_801CCF6C->unk0 = -0x8000;
     D_801CCF6C->unk2 = 0;
     D_801CCF6C->unk1A = 0;
-    D_801CCF74->unkC = 0x04000080;
+    D_801CCF74->unkC.word = 0x04000080;
     D_801CCF6C->unk38 = 8;
     word = &D_801CCF6C->unk14.word;
     *word = 0;
@@ -2292,7 +2310,7 @@ void func_801ADE7C(void) {
 void func_801ADEF0(void) {
     s32 value = D_801CCF7C[1];
 
-    value *= D_801CCF6C->unkCC[D_801CCF78->unk1B];
+    value *= D_801CCF6C->unkCC[D_801CCF78->unk18.bytes[3]];
     D_801CCF7C += 2;
     D_801CCF60->unk3E = value << 7;
 }
