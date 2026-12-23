@@ -178,6 +178,8 @@ ALLOWED_ASM = {
 }
 INCLUDE_ASM_LINE_RE = re.compile(r'^INCLUDE_(ASM|RODATA)\("asm[\w./]*", \w+\);[ \t]*$', re.M)
 INCLUDE_ASM_RE = re.compile(r'INCLUDE_ASM\(\s*"([^"]+)"\s*,\s*(\w+)\s*\)')
+ASM_LABEL_RE = re.compile(r"\bglabel\s+(\w+)")
+ASM_USE_RE = re.compile(r"\b(?:jal|\.word)\s+(\w+)")
 
 # (pattern, message, which text it reads: "raw", "code" (comments blanked) or "bare"
 # (comments and string contents blanked))
@@ -796,49 +798,63 @@ def binaries_of_sources(cache={}):
     return cache["map"]
 
 
+def asm_index(cache={}):
+    """({name: asm files that define it}, {name: asm files that call or point at it}). A change
+    can define hundreds of functions, and asm/ is too big to read again for each of them."""
+    if not cache:
+        cache["defined"], cache["used"] = {}, {}
+        for dirpath, _, filenames in os.walk(os.path.join(ROOT, "asm")):
+            for fn in filenames:
+                if not fn.endswith(".s"):
+                    continue
+                rel = os.path.relpath(os.path.join(dirpath, fn), ROOT)
+                text = read(rel) or ""
+                for name in set(ASM_LABEL_RE.findall(text)):
+                    cache["defined"].setdefault(name, []).append(rel)
+                for name in set(ASM_USE_RE.findall(text)):
+                    cache["used"].setdefault(name, []).append(rel)
+    return cache["defined"], cache["used"]
+
+
+def c_texts(cache={}):
+    """{path: (text, the words in it)} for every C file under src/."""
+    if not cache:
+        for dirpath, _, filenames in os.walk(os.path.join(ROOT, "src")):
+            for fn in filenames:
+                if fn.endswith(".c"):
+                    rel = os.path.relpath(os.path.join(dirpath, fn), ROOT)
+                    text = read(rel) or ""
+                    cache[rel] = (text, set(re.findall(r"\w+", text)))
+    return cache
+
+
 def users_outside(name, root, unit, src_path):
     """Places outside src_path's own unit that call or point at function `name`."""
-    asm_hits, defined_in_asm = [], set()
-    use = re.compile(r"\b(jal|\.word)\s+%s\b" % re.escape(name))
-    for dirpath, _, filenames in os.walk(os.path.join(ROOT, "asm")):
-        for fn in filenames:
-            if not fn.endswith(".s"):
-                continue
-            rel = os.path.relpath(os.path.join(dirpath, fn), ROOT)
-            text = read(rel) or ""
-            if name not in text:
-                continue
-            here = binary_root(rel)
-            own_unit = here == root and (
-                "/%s/" % unit in rel or os.path.basename(rel).startswith(unit + "."))
-            if re.search(r"\bglabel\s+%s\b" % re.escape(name), text) and not own_unit:
-                defined_in_asm.add(here)
-            if use.search(text) and not own_unit:
-                asm_hits.append((here, rel))
+    def in_own_unit(rel):
+        return binary_root(rel) == root and (
+            "/%s/" % unit in rel or os.path.basename(rel).startswith(unit + "."))
+
+    defined, used = asm_index()
+    defined_in_asm = {binary_root(rel) for rel in defined.get(name, []) if not in_own_unit(rel)}
+    asm_hits = [(binary_root(rel), rel) for rel in used.get(name, []) if not in_own_unit(rel)]
     users = [rel for here, rel in asm_hits if here == root or here not in defined_in_asm]
-    word = re.compile(r"\b%s\b" % re.escape(name))
     # A C file counts only when it is built into a binary src_path is built into: another
     # overlay can have a function of the same placeholder name at the same address.
     built = binaries_of_sources()
     own = built.get(src_path) if built else None
-    for dirpath, _, filenames in os.walk(os.path.join(ROOT, "src")):
-        for fn in filenames:
-            rel = os.path.relpath(os.path.join(dirpath, fn), ROOT)
-            if not fn.endswith(".c") or rel == src_path:
-                continue
-            if own and rel in built and not built[rel] & own:
-                continue
-            text = read(rel) or ""
-            if not word.search(text):
-                continue
-            if any(m.group(2) == name for m in INCLUDE_ASM_RE.finditer(text)):
-                continue
-            if any(m.group(1) == name for m in DEFINITION_RE.finditer(text)):
-                continue
-            # A static function of the same name is that file's own (another binary's placeholder).
-            if re.search(r"^static\b[^;{(]*\b%s\s*\(" % re.escape(name), text, re.M):
-                continue
-            users.append(rel)
+    for rel, (text, words) in c_texts().items():
+        if name not in words or rel == src_path:
+            continue
+        if own and rel in built and not built[rel] & own:
+            continue
+        if any(m.group(2) == name for m in INCLUDE_ASM_RE.finditer(text)):
+            continue
+        if any(m.group(1) == name for m in DEFINITION_RE.finditer(text)):
+            continue
+        # A static function of the same name is that file's own (another binary's placeholder).
+        if re.search(r"^static\b[^;{(]*\b%s\s*\(" % re.escape(name), text, re.M):
+            continue
+        users.append(rel)
     return users
 
 
