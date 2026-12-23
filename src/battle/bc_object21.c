@@ -36,6 +36,7 @@ extern u16 D_80103230;
 extern u8 D_80103340[];
 extern s16 D_801031A0;
 extern s16 D_80103198[];
+extern u8 D_801031B0[];
 extern u8 D_80103190[];
 extern u8 D_80103191[];
 void func_800DE0C0(void);
@@ -376,6 +377,13 @@ typedef struct {
     /** 0x44 */ s16 unk44;
     /** 0x46 */ s16 unk46;
 } func_800DF310_scratch;
+
+typedef struct {
+    /** 0x00 */ u8 pad00[0x23];
+    /** 0x23 */ u8 unk23;
+    /** 0x24 */ u8 pad24[0x10];
+    /** 0x34 */ RECT unk34;
+} func_800DF4E4_scratch;
 
 static void func_800DDF98(func_800DDF98_arg0 *arg0);
 static TILE *func_800DD80C(u32 *arg0, TILE *arg1, u16 *arg2);
@@ -1518,7 +1526,55 @@ TSPRT *func_800DF310(u32 *arg0, TSPRT *arg1) {
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object21", func_800DF310);
 #endif
 
+#ifdef NON_MATCHING
+TSPRT *func_800DF4E4(u32 *arg0, TSPRT *arg1) {
+    func_800DF4E4_scratch *spad;
+    u8 work[0x300]; // $gp points here while decodeMessage runs
+    u8 *savedGp;
+    u8 *workEnd;
+    u32 *ot;
+    TSPRT *prim;
+    s32 size;
+    s32 width;
+    s32 height;
+    s32 left;
+    s32 top;
+
+    func_800DF16C();
+    ot = &arg0[2];
+    if (func_8009A2E0() == 0) {
+        return arg1;
+    }
+    GP_SAVE_SET(savedGp, work);
+    decodeMessage(D_80103338, D_801031B0, -1);
+    GP_RESTORE_RET(savedGp, workEnd);
+    if (D_80103191[0] == 2) {
+        D_80103198[1] = 100;
+        return func_800DF310(ot, arg1);
+    }
+    size = getTextSizeB(D_801031B0);
+    height = size >> 16;
+    width = (size & 0xFFFF);
+    width = (width + 1) / 2 * 2;
+    left = (320 - width) / 2 - 1;
+    if (width < 36) {
+        width = 36;
+    }
+    top = (178 - height) / 2;
+    prim = func_800CEE34(ot, arg1, left, top + 8, D_801031B0, 7);
+    spad = (func_800DF4E4_scratch *)getScratchAddr(0xE4);
+    spad->unk34.w = width + 16;
+    spad->unk34.h = height + 14;
+    spad->unk34.y = top;
+    spad->unk34.x = (300 - width) / 2;
+    D_80103198[1] = top + height + 22;
+    spad->unk23 = 8;
+    prim = func_800CF1C0(ot, prim, ONE, (D_80103190[0] >> 4) & 1 ? 0 : 85);
+    return func_800DF310(ot, prim);
+}
+#else
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object21", func_800DF4E4);
+#endif
 
 /**
  * @brief Initialize display list handler and set screen parameters.
