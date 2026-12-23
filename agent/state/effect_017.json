@@ -10,6 +10,16 @@
   "status": "skipped",
   "updated": "2026-12-16"
  },
+ "asm/ovl/effect_017/nonmatchings/effect_017_1038/func_801A1038": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Per-frame step of a task that func_801A111C puts on the pool at D_801A37F8. It draws one frame of the sprite animation D_801A188C at the task's position, using the position's fourth halfword as the scale and minus a quarter of it as the third argument of func_800C96E4, then adds the vector at 0x18 to the position and increments the counter at 0xC. It returns 2 once the counter passes 12, and 0 before that."
+  ],
+  "status": "matched",
+  "updated": "2026-12-23"
+ },
  "asm/ovl/effect_017/nonmatchings/effect_017_1038/func_801A17A8": {
   "attempts": 1,
   "best_diff": 0,
