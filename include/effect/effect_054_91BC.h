@@ -13,6 +13,7 @@ void func_801A938C(EffectEntity *entity);
 void func_801A94D8(EffectEntity *entity);
 void func_801A9694(EffectEntity *entity);
 s32 func_801A969C(EffectEntity *entity);
+s32 func_801A99C4(EffectEntity *entity);
 
 extern u8 *D_801D2410;
 
