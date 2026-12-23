@@ -1,0 +1,201 @@
+# Dollet, from the landing to the save point in the comm tower. It goes on from where exam.route ends:
+# play.py ... firecavern.route exam.route dollet.route
+exit 315
+wait 100
+walk -1550 -1830
+walk -1000 -1800
+wait 100
+# Up the stairs to the save point. Zell gets Ifrit and the GF command, and a Tent heals everyone. The save goes on
+# the card's next page, as the first can be full.
+walk -1226 -708
+wait 60
+tap cross
+wait 60
+tap circle
+wait 150
+tap cross
+wait 60
+tap cross
+wait 100
+tap cross
+wait 60
+tap cross
+wait 60
+tap down 2
+wait 20
+tap cross
+wait 60
+tap triangle
+wait 60
+tap triangle
+wait 60
+tap right 3
+wait 20
+tap cross
+wait 60
+tap down
+tap cross
+wait 60
+frame ifrit
+tap triangle
+wait 60
+tap triangle
+wait 100
+tap down
+wait 10
+tap cross
+wait 100
+tap down 3
+wait 20
+tap cross
+wait 60
+tap cross
+wait 100
+frame tent
+tap triangle
+wait 60
+tap triangle
+wait 60
+tap triangle
+wait 80
+tap up 2
+wait 20
+tap cross
+wait 200
+tap cross
+wait 200
+tap right
+wait 30
+tap cross
+wait 250
+frame saved-beach
+tap triangle
+wait 60
+tap triangle
+wait 60
+tap triangle
+mode field
+wait 100
+battles down
+exit 340
+wait 100
+talk 10
+wait 60
+exit 342
+wait 100
+exit 344
+wait 60
+talk 20
+exit 330
+# The square: a fight by the fountain, one in the eastern street, and back to Seifer.
+wait 60
+talk 60
+mode battle
+fight 900 down
+wait 100
+scene 100
+to 4
+mode battle
+fight 900 down
+wait 100
+scene 100
+to 2
+wait 60
+talk 100
+field 332
+# The wait there ends the second time Squall talks to Seifer. Zell can stand in the way, so he walks round him.
+scene 400
+walk -900 -2300
+walk -900 -2700
+to 2
+talk 16
+wait 200
+walk -900 -2300
+walk -900 -2700
+to 2
+wait 200
+scene 400
+frame summit
+cross 0
+# Over the bridge and up the hill, past the snake.
+field 321
+wait 100
+exit 322
+wait 100
+cross 1
+talk 40
+mode battle
+fight 900 down
+wait 100
+scene 100
+exit 328
+wait 100
+scene 100
+cross 1
+wait 100
+cross 0
+field 323
+# Selphie, and down the path after Seifer.
+scene 400
+cross 1
+field 327
+wait 100
+scene 100
+cross 1
+field 325
+wait 100
+scene 100
+cross 2
+wait 60
+scene 200
+exit 307
+wait 100
+scene 200
+cross 1
+# The tower's ground floor. A Tent at the save point, and a save.
+field 309
+wait 100
+scene 100
+walk 301 -1437
+wait 60
+talk 1
+wait 60
+tap circle
+wait 150
+tap down
+wait 10
+tap cross
+wait 100
+tap down 3
+wait 20
+tap cross
+wait 60
+tap cross
+wait 100
+tap triangle
+wait 60
+tap triangle
+wait 60
+tap triangle
+wait 80
+tap up 2
+wait 20
+tap cross
+wait 200
+tap cross
+wait 200
+tap down
+wait 20
+tap cross
+wait 250
+frame saved-tower
+tap triangle
+wait 60
+tap triangle
+wait 60
+tap triangle
+mode field
+wait 100
+party 0 1 5
+where
+frame tower

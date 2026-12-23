@@ -520,8 +520,11 @@ the ones the story needs in the summary.
 
    So far: `newgame.route` goes from NEW GAME through the first save and the first battle, and
    `firecavern.route` after it through the Fire Cavern: Ifrit is beaten and named, and the route ends with a save
-   on the world map outside the cave (player at 29839 29350). Next is the way back to the Garden, whose front is at
-   24576 29406, and the SeeD exam.
+   on the world map outside the cave (player at 29839 29350). `exam.route` goes on through the Garden, with a save in
+   the dormitory, to the landing at Dollet, and `dollet.route` through the town and up the hill to the save point on
+   the ground floor of the comm tower (field 309). Next is the lift there (`cross 0`), Biggs and Wedge, Elvoret
+   (battle 29), and the way back to the beach. By hand, on the host, the lift, the scenes at the top and those
+   fights have been seen to work, up to a party that was too weak to win.
 
    What the next route needs to know:
 
@@ -531,6 +534,10 @@ the ones the story needs in the summary.
      quickest way to find the next steps.
    - Fights go differently in each run. With attacks alone the party lost to Ifrit once in three tries. With
      a GF and the GF command for each of them (`fight 900 down`) it won each time so far.
+   - `scene N` presses Cross until the player can move again. Use it rather than guess how long a scene is.
+   - `to ACTOR` and `walk` don't go round people. When someone stands in the way, walk to a place beside them first.
+   - Heal and save at each save point (a Tent, in the menu there). The party of the exam is weak: in one try it
+     died on the hill without that.
    - Don't look for battles on the beach. The fish there hide in the sand, and those fights cost much HP.
    - When Azahar and the host differ, suspect the port: the exits that threw the player back (#390) showed in
      Azahar only.
