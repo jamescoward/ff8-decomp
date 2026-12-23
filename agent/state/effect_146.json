@@ -26,6 +26,24 @@
   "status": "skipped",
   "updated": "2026-12-23"
  },
+ "asm/ovl/effect_146/nonmatchings/effect_146/func_801A0878": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-23",
+    "status": "matched"
+   }
+  ],
+  "model": "opus",
+  "notes": [
+   "Draws the textured triangles in the list at unk20 of the scratch record. For each one it copies three vertices, subtracts the X and Z of unkD0 from them, builds a matrix from the rotation at unkE4, the position at unkD0 and the matrix at unkF8, and projects them. It skips triangles with GTE flag bit 0x20000 or 0x40000 set, or with all three points past the screen limit on the same axis. The rest are linked into the ordering table by average depth, with optional semi-transparency and depth fading. It leaves unk20 after the list and returns the advanced packet pointer; func_801A1144 calls it when the first count in the model's list is not zero."
+  ],
+  "status": "matched",
+  "updated": "2026-12-23"
+ },
  "asm/ovl/effect_146/nonmatchings/effect_146/func_801A1144": {
   "attempts": 1,
   "best_diff": 0,
