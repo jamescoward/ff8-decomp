@@ -5,9 +5,10 @@
     play.py --disc DISC [--out DIR] [--card DIR] [--real-time] [--program FILE] [--psxrel FILE] ROUTE...
     play.py --disc DISC [--out DIR] [--card DIR] --azahar ROUTE...
 
-A route that is "-" is read from standard input, and goes on after a line that fails. Movies and loading take a few vblanks more or less in each
-run, so buttons at fixed vblanks soon miss. A route says what to do instead, and this program reads where the
-game is from its memory (port/runtime/remote.c) and presses the buttons for it. The lines:
+A route that is "-" is read from standard input, and goes on after a line that fails. Movies and loading take
+a few vblanks more or less in each run, so buttons at fixed vblanks soon miss. A route says what to do instead,
+and this program reads where the game is from its memory (port/runtime/remote.c) and presses the buttons for it.
+The lines:
 
     wait N              let N vblanks pass
     hold BUTTONS N      hold them for N vblanks: up down left right cross circle square triangle start select
@@ -16,10 +17,13 @@ game is from its memory (port/runtime/remote.c) and presses the buttons for it. 
     talk N              tap Cross up to N times, but stop when the field or the mode changes
     walk X Y            walk there, the way the field's walkmesh allows
     to ACTOR            walk up to that actor of the field and tap Cross
-    exit FIELD          walk out through the exit to that field
+    exit FIELD          walk out through the exit to that field, and win the battles on the way
     cross LINE          walk over that trigger line of the field's script
+    go X Y [N]          on the world map, walk there, for up to N vblanks (default 20000), and win the battles on the
+                        way
     roam N              on the world map, walk about for up to N vblanks, until a battle starts
-    fight N             in a battle, tap Cross up to N times, until it is over and its result screens too
+    fight N [BUTTON]    in a battle, tap Cross up to N times, until it is over and its result screens too. With a
+                        button, tap that before every third Cross: "down" picks a character's second command
     field ID [N]        wait up to N vblanks (default 600) for that field, and fail without it
     mode NAME [N]       the same for the game's mode: field, world, battle, results, menu, script-menu
     party ID...         fail unless these characters, by number, are the battle party
@@ -57,6 +61,7 @@ ACTOR_SIZE, ACTOR_POS, ACTOR_TRIANGLE = 0x264, 0x190, 0x1FA
 LINE_SIZE, LINE_POINTS = 0x1A0, 0x188
 CONTEXT_PLAYER = 0x12
 BATTLE_PARTY = 0xD38  # in g_gameState (include/gamestate.h)
+WORLD_PLACE = 0x800C9748  # D_800C9748, x, height and y (include/world/we_object1.h)
 GATEWAYS, GATEWAY_SIZE, GATEWAY_COUNT, UNUSED = 0x64, 0x20, 12, (0x7FFF, 0xFFFF)
 
 
@@ -210,8 +215,8 @@ class Game:
     def path(self, x, y):
         """Points on the way to the place, or to the nearest one that can be reached."""
         corners, links = self.value("g_fieldWalkmeshVerts", "I"), self.value("g_fieldWalkmeshAdjacency", "I")
-        count = (links - corners) // 24
-        if not 0 < count < 4096:
+        count = self.triangles()
+        if not count:
             raise Stop("no walkmesh")
         flat, near = self.read(corners, "%dh" % (count * 12)), self.read(links, "%dh" % (count * 3))
         triangles = [[flat[i * 12 + c * 4:i * 12 + c * 4 + 2] for c in range(3)] for i in range(count)]
@@ -262,25 +267,34 @@ class Game:
         return buttons(min(WAYS, key=lambda w: abs((w[1] - want + 180) % 360 - 180))[0])
 
     def straight(self, x, y, near):
-        """Walk in a straight line until within near of the place, or stuck, or in another field."""
+        """Walk in a straight line until within near of the place, or stuck, or in another field. Returns False
+        when a scene holds the player."""
         field, best, stuck = self.field(), math.inf, 0
-        while stuck < 30 and self.field() == field:
+        while stuck < 30 and self.field() == field and not self.fighting():
             u, v = self.place()
             left = math.dist((x, y), (u, v))
             if left < near:
                 break
             stuck = 0 if left < best - 2 else stuck + 1
             best = min(best, left)
+            if stuck == 15:  # a scene may have moved the player when the pad's directions were worked out
+                turn = self.turn.pop(field, None)
+                try:
+                    self.way(1, 0)
+                except Stop:
+                    self.turn[field] = turn
+                    return False
             self.hold(self.way(x - u, y - v) | (BUTTONS["triangle"] if left < 150 else 0), 2)
         self.hold(0, 1)
+        return True
 
     def walk(self, x, y):
         field = self.field()
         self.way(1, 0)
         way = self.path(x, y) if self.field() == field else ()
         for i, point in enumerate(way):
-            self.straight(*point, 35 if i == len(way) - 1 else 70)
-            if self.field() != field:
+            free = self.straight(*point, 35 if i == len(way) - 1 else 70)
+            if not free or self.field() != field or self.fighting():
                 break
 
     def over(self, line):
@@ -294,10 +308,70 @@ class Game:
             nx, ny = -nx, -ny
         self.walk(x - nx / length * 90, y - ny / length * 90)
         for _ in range(45):
-            if self.field() != field:
+            if self.field() != field or self.fighting():
                 break
             self.hold(self.way(nx, ny), 2)
         self.hold(0, 1)
+
+    def world_place(self):
+        x, _, y = self.read(WORLD_PLACE, "3i")
+        return x, y
+
+    def fighting(self):
+        return self.mode() in (MODES["battle"], MODES["results"])
+
+    def loaded(self):
+        """Whether the field's or the world map's data is there. The battle results use the same memory."""
+        if self.mode() == MODES["world"]:
+            return max(map(abs, self.world_place())) < 0x100000
+        return self.mode() == MODES["field"] and self.triangles() > 0
+
+    def triangles(self):
+        """How many triangles the field's walkmesh has, or 0."""
+        count = (self.value("g_fieldWalkmeshAdjacency", "I") - self.value("g_fieldWalkmeshVerts", "I")) // 24
+        return count if 0 < count < 4096 else 0
+
+    def win(self):
+        """If a battle has started, win it, and go through its results, which show in the next mode."""
+        if not self.fighting():
+            return False
+        fight(self, 900)
+        if not tap(self, BUTTONS["cross"], 100, self.loaded):
+            raise Stop("the results don't end")
+        self.hold(0, 150)
+        return True
+
+    def go(self, x, y, vblanks):
+        """Walk on the world map until within 200 of the place, or into a field. The camera turns with the player,
+        so each step works out again which way the pad's directions point. When it gets no nearer, it walks to one
+        side, then to the other, further each time."""
+        end, turn, best, stuck, aside, tries = self.vblank + vblanks, 0, math.inf, 0, 0, 0
+        while self.vblank < end:
+            self.win()
+            if self.mode() != MODES["world"]:
+                return
+            u, v = self.world_place()
+            left = math.dist((x, y), (u, v))
+            if left < 200:
+                return
+            stuck = 0 if left < best - 50 else stuck + 1
+            best = min(best, left)
+            if aside:
+                aside -= 1
+                if not aside:
+                    best = left
+            elif stuck > 8:
+                tries += 1
+                stuck, aside = 0, tries * 8
+            want = math.degrees(math.atan2(y - v, x - u)) - turn + (0 if not aside else 100 if tries % 2 else -100)
+            name, angle = min(WAYS, key=lambda w: abs((w[1] - want + 180) % 360 - 180))
+            self.hold(buttons(name), 10)
+            if self.mode() != MODES["world"]:
+                continue
+            a, b = self.world_place()
+            if math.dist((a, b), (u, v)) > 20:
+                turn = math.degrees(math.atan2(b - v, a - u)) - angle
+        raise Stop("still at %d %d" % self.world_place())
 
     def await_(self, what, now, want, vblanks):
         for _ in range(0, vblanks, 4):
@@ -318,8 +392,20 @@ def tap(game, held, times, until=lambda: False):
     return until()
 
 
+def fight(game, times, other="none"):
+    for i in range(times):
+        if other != "none" and i % 3 == 0:
+            game.hold(0, 90)  # so that a command window is usually open already, with its cursor at the top
+            tap(game, buttons(other), 1)
+        if tap(game, BUTTONS["cross"], 1, lambda: not game.fighting()):
+            return
+    raise Stop("the battle isn't over")
+
+
 def where(game):
     print("  vblank %d, mode %d, field %d" % (game.vblank, game.mode(), game.field()))
+    if game.mode() == MODES["world"]:
+        print("  player at %d %d" % game.world_place())
     if game.mode() != MODES["field"]:
         return
     print("  player at %d %d" % game.place())
@@ -357,10 +443,21 @@ def do(game, line):
         lines = [p for f, p in game.exits() if f == n[0]]
         if not lines:
             raise Stop("field %d has no exit to %d" % (field, n[0]))
-        game.over(lines[0])
-        game.await_("field", game.field, n[0], 60)
+        for tries in range(3):
+            game.over(lines[0])
+            while game.win():
+                game.over(lines[0])
+            try:
+                game.await_("field", game.field, n[0], 120)
+                break
+            except Stop:
+                game.turn.pop(field, None)
+                if tries == 2 or game.field() != field:
+                    raise
     elif name == "cross":
         game.over(game.line(n[0]))
+    elif name == "go":
+        game.go(n[0], n[1], n[2] if len(n) > 2 else 20000)
     elif name == "roam":
         for i in range(0, n[0], 100):
             game.hold(BUTTONS["left" if i % 200 else "right"], 100)
@@ -370,8 +467,7 @@ def do(game, line):
             raise Stop("no battle in %d vblanks" % n[0])
         game.hold(0, 1)
     elif name == "fight":
-        if not tap(game, BUTTONS["cross"], n[0], lambda: game.mode() not in (MODES["battle"], MODES["results"])):
-            raise Stop("the battle isn't over")
+        fight(game, n[0], *words[1:])
     elif name == "field":
         game.await_("field", game.field, n[0], n[1] if len(n) > 1 else 600)
     elif name == "mode":
@@ -415,6 +511,9 @@ def main():
                     except Stop as e:
                         print("play: %s:%d: %s: %s" % (route, number, line, e), flush=True)
                         if route != "-" or game.program.poll() is not None:
+                            if game.program.poll() is None:
+                                game.frame("stopped")
+                                where(game)
                             sys.exit(1)
         print("play: reached the end at vblank %d" % game.vblank)
     finally:

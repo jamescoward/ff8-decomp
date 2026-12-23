@@ -1,0 +1,10 @@
+# From the title, load the only save on the card (play.py --card DIR). Put it before a route that goes on from there.
+wait 600
+tap cross 4
+wait 200
+tap cross
+wait 200
+tap cross
+wait 200
+tap cross 2
+wait 400

@@ -495,8 +495,23 @@ the ones the story needs in the summary.
    Azahar. Fix what breaks, compare it with the PS1 game in the emulator, and commit the longer route, so
    that the next session goes on from there.
 
-   So far: the committed route goes from NEW GAME through the first battle and the first save to the world
-   map on the host. The Fire Cavern has been played too, Ifrit included, from the save made there.
+   So far: `newgame.route` goes from NEW GAME through the first save and the first battle, and
+   `firecavern.route` after it through the Fire Cavern: Ifrit is beaten and named, and the route ends with a save
+   on the world map outside the cave (player at 29839 29350). Next is the way back to the Garden, whose front is at
+   24576 29406, and the SeeD exam.
+
+   What the next route needs to know:
+
+   - To go on without playing the start again, give the save of an earlier run (`--card`, a folder with only that
+     file from its `bu00`) and `load.route` before your own.
+   - A `-` as the last route reads lines by hand, and `where` and `frame` say where the game is. That is the
+     quickest way to find the next steps.
+   - Fights go differently in each run. With attacks alone the party lost to Ifrit once in three tries. With
+     a GF and the GF command for each of them (`fight 900 down`) it won each time so far.
+   - Don't look for battles on the beach. The fish there hide in the sand, and those fights cost much HP.
+   - When Azahar and the host differ, suspect the port: the exits that threw the player back (#390) showed in
+     Azahar only.
+
    The systems around the story work on the host too. Triple Triad goes from a challenge in Balamb to the end,
    with each rule and trade rule, won, lost and drawn. So do shops (buying and selling), the junk shop, the SeeD
    test, draw points, items and magic from the menu, junctioning Guardian Forces and magic, refining, the junction
