@@ -21,6 +21,8 @@ void func_8019715C(s16 *arg0, s32 arg1);
 
 static void func_80197248(s16 *arg0, s32 arg1);
 
+static void func_8019727C(void);
+
 static s32 func_80197788(void);
 
 void func_801930F0(MATRIX *arg0, MATRIX *arg1) {
@@ -151,7 +153,16 @@ static void func_80197248(s16 *arg0, s32 arg1) {
     func_8019715C(&arg0[arg0[arg1 + 1]], 0x104);
 }
 
-INCLUDE_ASM("asm/ovl/effect_116/nonmatchings/effect_116_30F0", func_8019727C);
+static void func_8019727C(void) {
+    D_801B3648_Unk3C9FC *entry = D_801B3648->unk3C9FC;
+    s32 i;
+
+    // the match needs the loop to count down and to end on i != 0
+    for (i = D_801B3648_UNK3C9FC_COUNT; i != 0; i--, entry++) {
+        entry->unk6 = -1;
+    }
+    D_801B3648->unk3F1FC = NULL;
+}
 
 INCLUDE_ASM("asm/ovl/effect_116/nonmatchings/effect_116_30F0", func_801972C4);
 

@@ -4,7 +4,15 @@
 #include "common.h"
 #include "effect.h"
 
+#define D_801B3648_UNK3C9FC_COUNT 256
 #define D_801B3648_UNK40200_COUNT 512
+
+typedef struct D_801B3648_Unk3C9FC {
+    /** 0x00 */ u8 pad0[6];
+    /** 0x06 */ s16 unk6;
+    /** 0x08 */ u8 pad8[0x1C];
+    /** 0x24 */ struct D_801B3648_Unk3C9FC *unk24;
+} D_801B3648_Unk3C9FC;
 
 typedef struct D_801B3648_Entry {
     /** 0x00 */ s16 unk0;
@@ -16,7 +24,10 @@ typedef struct D_801B3648_Entry {
 } D_801B3648_Entry;
 
 typedef struct {
-    /** 0x00000 */ u8 pad0[0x40200];
+    /** 0x00000 */ u8 pad0[0x3C9FC];
+    /** 0x3C9FC */ D_801B3648_Unk3C9FC unk3C9FC[D_801B3648_UNK3C9FC_COUNT];
+    /** 0x3F1FC */ D_801B3648_Unk3C9FC *unk3F1FC;
+    /** 0x3F200 */ u8 pad3F200[0x1000];
     /** 0x40200 */ D_801B3648_Entry unk40200[D_801B3648_UNK40200_COUNT];
     /** 0x43A00 */ D_801B3648_Entry *unk43A00;
 } D_801B3648_Struct;
