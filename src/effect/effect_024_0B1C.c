@@ -7,6 +7,7 @@
 #include "psxsdk/libgpu.h"
 #include "psxsdk/inline_c.h"
 #include "effect/lib/emit.h"
+#include "effect/effect_024_0B1C.h"
 
 #define EFFECT_REJECT_FLAG_UNK01 0x1
 #define EFFECT_REJECT_FLAG_UNK02 0x2
@@ -24,14 +25,6 @@
 #define EFFECT_GTE_FLAG_UNK40000 0x40000
 
 typedef struct {
-    /** 0x00 */ u32 unk0;
-    /** 0x04 */ u16 unk4;
-    /** 0x06 */ u16 unk6;
-    /** 0x08 */ u16 unk8;
-    /** 0x0A */ u16 unkA;
-} func_801A0B1C_entry; /* 0xC */
-
-typedef struct {
     /** 0x00 */ u32 tag;
     /** 0x04 */ u32 rgb;
     /** 0x08 */ u16 x0;
@@ -45,16 +38,6 @@ typedef struct {
 } func_801A0E04_prim; /* 0x18 */
 
 typedef struct {
-    /** 0x00 */ u32 unk0;
-    /** 0x04 */ u16 unk4;
-    /** 0x06 */ u16 unk6;
-    /** 0x08 */ u16 unk8;
-    /** 0x0A */ u8 padA[0xC - 0xA];
-    /** 0x0C */ u32 unkC;
-    /** 0x10 */ u32 unk10;
-} func_801A1CE4_entry; /* 0x14 */
-
-typedef struct {
     /** 0x00 */ u32 tag;
     /** 0x04 */ u32 rgb0;
     /** 0x08 */ u16 x0;
@@ -66,17 +49,6 @@ typedef struct {
     /** 0x18 */ u16 x2;
     /** 0x1A */ u16 y2;
 } func_801A1CE4_prim; /* 0x1C */
-
-typedef struct {
-    /** 0x00 */ u32 unk0;
-    /** 0x04 */ u16 unk4;
-    /** 0x06 */ u16 unk6;
-    /** 0x08 */ u16 unk8;
-    /** 0x0A */ u16 unkA;
-    /** 0x0C */ u32 unkC;
-    /** 0x10 */ u32 unk10;
-    /** 0x14 */ u32 unk14;
-} func_801A2008_entry; /* 0x18 */
 
 typedef struct {
     /** 0x00 */ u32 tag;
@@ -94,40 +66,14 @@ typedef struct {
     /** 0x22 */ u16 y3;
 } func_801A2008_prim; /* 0x24 */
 
-typedef struct {
-    /** 0x00 */ s32 *unk0;
-    /** 0x04 */ u32 *unk4;
-    /** 0x08 */ EffectPrimColor unk8;
-    /** 0x0C */ s32 unkC;
-    /** 0x10 */ s32 unk10;
-    /** 0x14 */ u32 unk14;
-    /** 0x18 */ s16 unk18;
-    /** 0x1A */ s16 unk1A;
-    /** 0x1C */ s16 unk1C;
-    /** 0x1E */ s16 unk1E;
-    /** 0x20 */ s16 unk20;
-    /** 0x22 */ s16 unk22;
-    /** 0x24 */ s16 unk24;
-    /** 0x26 */ s16 unk26;
-    /** 0x28 */ s16 unk28;
-    /** 0x2A */ s16 unk2A;
-    /** 0x2C */ union {
-        s32 *word;
-        func_801A0B1C_entry *entry;
-        func_801A1CE4_entry *entry14;
-        func_801A2008_entry *entry18;
-    } unk2C; // a count, then that many entries
-    /** 0x30 */ s32 unk30;
-    /** 0x34 */ u8 pad34[0x38 - 0x34];
-    /** 0x38 */ s32 unk38;
-    /** 0x3C */ u32 unk3C;
-    /** 0x40 */ u8 pad40[0x68 - 0x40];
-} func_801A2FF4_arg0; /* 0x68 */
-
 static EffectTri *func_801A0B1C(func_801A2FF4_arg0 *arg0, u32 *arg1, s32 arg2, EffectTri *arg3);
 static EffectTri *func_801A0E04(func_801A2FF4_arg0 *arg0, u32 *arg1, s32 arg2, EffectTri *arg3);
+EffectTri *func_801A1144(func_801A2FF4_arg0 *arg0, u32 *arg1, s32 arg2, EffectTri *arg3);
+EffectTri *func_801A16C4(func_801A2FF4_arg0 *arg0, u32 *arg1, s32 arg2, EffectTri *arg3);
 static EffectTri *func_801A1CE4(func_801A2FF4_arg0 *arg0, u32 *arg1, s32 arg2, EffectTri *arg3);
 static EffectTri *func_801A2008(func_801A2FF4_arg0 *arg0, u32 *arg1, s32 arg2, EffectTri *arg3);
+EffectTri *func_801A23AC(func_801A2FF4_arg0 *arg0, u32 *arg1, s32 arg2, EffectTri *arg3);
+EffectTri *func_801A296C(func_801A2FF4_arg0 *arg0, u32 *arg1, s32 arg2, EffectTri *arg3);
 
 static EffectTri *func_801A0B1C(func_801A2FF4_arg0 *arg0, u32 *arg1, s32 arg2, EffectTri *arg3) {
     func_801A0B1C_entry *tri;
@@ -487,4 +433,51 @@ INCLUDE_ASM("asm/ovl/effect_024/nonmatchings/effect_024_0B1C", func_801A23AC);
 
 INCLUDE_ASM("asm/ovl/effect_024/nonmatchings/effect_024_0B1C", func_801A296C);
 
-INCLUDE_ASM("asm/ovl/effect_024/nonmatchings/effect_024_0B1C", func_801A2FF4);
+EffectTri *func_801A2FF4(func_801A2FF4_arg0 *arg0, u32 *arg1, s32 arg2, EffectTri *arg3) {
+    if (!(arg0->unk14 & EFFECT_EMIT_VERTS_SET)) {
+        arg0->unk4 = (u32 *)(arg0->unk0 + 2);
+    }
+    arg0->unk2C.word = (s32 *)((u8 *)arg0->unk0 + arg0->unk0[0]);
+    gte_SetFarColor(arg0->unk8.r, arg0->unk8.g, arg0->unk8.b);
+    if (*arg0->unk2C.word != 0) {
+        arg3 = func_801A0B1C(arg0, arg1, arg2, arg3);
+    } else {
+        arg0->unk2C.word++;
+    }
+    if (*arg0->unk2C.word != 0) {
+        arg3 = func_801A0E04(arg0, arg1, arg2, arg3);
+    } else {
+        arg0->unk2C.word++;
+    }
+    if (*arg0->unk2C.word != 0) {
+        arg3 = func_801A1144(arg0, arg1, arg2, arg3);
+    } else {
+        arg0->unk2C.word++;
+    }
+    if (*arg0->unk2C.word != 0) {
+        arg3 = func_801A16C4(arg0, arg1, arg2, arg3);
+    } else {
+        arg0->unk2C.word++;
+    }
+    if (*arg0->unk2C.word != 0) {
+        arg3 = func_801A1CE4(arg0, arg1, arg2, arg3);
+    } else {
+        arg0->unk2C.word++;
+    }
+    if (*arg0->unk2C.word != 0) {
+        arg3 = func_801A2008(arg0, arg1, arg2, arg3);
+    } else {
+        arg0->unk2C.word++;
+    }
+    if (*arg0->unk2C.word != 0) {
+        arg3 = func_801A23AC(arg0, arg1, arg2, arg3);
+    } else {
+        arg0->unk2C.word++;
+    }
+    if (*arg0->unk2C.word != 0) {
+        arg3 = func_801A296C(arg0, arg1, arg2, arg3);
+    } else {
+        arg0->unk2C.word++;
+    }
+    return arg3;
+}
