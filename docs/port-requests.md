@@ -582,6 +582,19 @@ field, world, battle and menu sources (the effect overlays weren't looked at):
   `func_800B00E8` (`bc_object8`), `func_800B0F9C`, `func_800B1050` (`bc_object9`),
   `func_800BB084`, `func_800BEFD0` (`bc_object11`), `func_800BF0E8`,
   `func_800C07B4` (`bc_object12`), `func_800C372C` (`bc_object13`).
+
+  Answered: `func_8009B270`, `func_8009B390`, `func_8009BB98`, `func_800A7080`, `func_800AA71C`,
+  `func_800AA768`, `func_800AA840`, `func_800AA980`, `func_800AA9C8`, `func_800AAA10`, `func_800B00E8`
+  and `func_800BF0E8` now return what the PS1 leaves in `$v0`. The first two are still unset when
+  their count is 0, which no caller passes.
+  `func_800AE6F8` matches with its loop condition kept in a local and returned, as in
+  `func_8009BB98`, but hasn't been changed yet.
+  No matching form was found for the rest. `func_800A774C`: nothing sets `$v0` on that path.
+  `func_800A9370`: a character id above 10. `func_800AA88C`: a comparison other than 0 or 3.
+  `func_800B0F9C`, `func_800B1050`: `0x30` set in the target info. `func_800BB084`: the queue is full.
+  `func_800BEFD0`: a state above 2. `func_800C372C`: cases 0x12 and 0x14 and unlisted values.
+  `func_800A8B7C` and `func_800C07B4` cover every value, so they never get to their end.
+
 - `src/world/`: `func_8009AEE4`, `func_8009B358` (`we_object1`), `func_800AC0A0` (`we_object5`),
   `func_800BB150` (`we_object9`), `func_800BD998`, `func_800BDEF4`, `func_800BE7FC`,
   `func_800BEED4` (`we_object10`).
@@ -607,7 +620,7 @@ In these the caller reads the value, and on the PS1 it is always the same:
 In the rest, the path is one no caller has been seen to take (a `switch` with no `default`), or
 nothing reads the value.
 
-Until then: `port/config/patches.txt` adds these five values.
+Until then: `port/config/patches.txt` adds the values the C can't return.
 
 ## R31. A division by zero the PS1 allows
 
