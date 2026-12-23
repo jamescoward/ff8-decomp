@@ -1,9 +1,269 @@
 {
+ "asm/ovl/effect_116/nonmatchings/effect_116/func_80190060": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "It stores its argument in the global pointer D_801B364C, clears the byte fields at 0x00, 0x01, 0x03 and 0x04 of that struct, sets the byte at 0x02 to 1, and clears the word D_8019B3C8. func_8019AFE0 calls it once, during its first-time setup, with an address inside the buffer that D_801B3648 points at."
+  ],
+  "status": "matched",
+  "updated": "2026-12-23"
+ },
+ "asm/ovl/effect_116/nonmatchings/effect_116/func_801901C0": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Appends an 8-byte record to the array at offset 8 of the block D_801B364C points to, at the index held in the byte at offset 3, and increments that byte. The record holds arg2, arg0 and the pointer arg1; func_801901F8 later passes the record's arg0 and arg1 values to func_8009B5C4, and func_80199390 in effect_116_30F0 is the only caller."
+  ],
+  "status": "matched",
+  "updated": "2026-12-23"
+ },
+ "asm/ovl/effect_116/nonmatchings/effect_116/func_801901F8": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "When D_801B364C's unk0 is 0 and unk4 is below unk3, it takes the entry at index unk4; if unk1 is nonzero it only decrements unk1, otherwise it starts an uncompressed disc read through func_8009B5C4 using the entry's unk2 as the file index and unk4 as the destination, with func_801900A0 as the callback, and sets unk0 to 1. When unk4 has reached unk3, it only counts unk1 down to 0."
+  ],
+  "status": "matched",
+  "updated": "2026-12-23"
+ },
+ "asm/ovl/effect_116/nonmatchings/effect_116/func_801902A4": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Checks the state behind D_801B364C. If unk3 and unk4 differ, unk0 or unk1 is nonzero, or unk2 is zero, it calls func_801901F8 and func_80190020, sets D_8019B3C8 to 1 and returns 1. Otherwise it calls func_80190040, clears D_8019B3C8, unk3 and unk4, sets unk2 to 1 and returns 0; func_80199390 in effect_116_30F0 calls it repeatedly and branches on the result."
+  ],
+  "status": "matched",
+  "updated": "2026-12-23"
+ },
+ "asm/ovl/effect_116/nonmatchings/effect_116/func_8019035C": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Returns 1 when arg0 is below the D_801B364C unk4 counter with unk2 set and unk1 at zero, or when arg0 + 1 is below that counter; otherwise returns 0. When the result is 0 it calls func_801901F8 and func_80190020 (func_800C5338(1)), otherwise it calls func_80190040 (func_800C5338(0)), and it sets D_8019B3C8 to 1 when the result is 0 and to 0 otherwise."
+  ],
+  "status": "matched",
+  "updated": "2026-12-23"
+ },
+ "asm/ovl/effect_116/nonmatchings/effect_116/func_801904B0": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Goes through every part of the first animation entry in the effect's animation set (D_801B1770), takes the battle slot index in each part's first byte, and sets BATTLE_SLOT_FLAG_UNK04 on that slot in D_800EF2D0. func_80199390 calls it from two places, and func_8019054C next to it has the same loop but clears the flag."
+  ],
+  "status": "matched",
+  "updated": "2026-12-23"
+ },
+ "asm/ovl/effect_116/nonmatchings/effect_116/func_8019054C": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Goes through every entry in the parts array of the animation set that D_801B1770 points at, uses the first byte of each entry as an index into D_800EF2D0, and clears bit 0x4 of that battle slot's flags. It is the counterpart of func_801904B0, which sets the same bit in the same loop, and func_80199390 calls it in two places."
+  ],
+  "status": "matched",
+  "updated": "2026-12-23"
+ },
+ "asm/ovl/effect_116/nonmatchings/effect_116/func_80190FC0": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "It sets the pointer at offset 0x24 of its first argument to six words past the address found by adding the stream's first word to the stream's start. It then calls func_801905E8 and func_80190A80 in turn, passing the primitive buffer pointer returned by the first into the second and returning the second's result. func_801933A8 and func_8019389C call it on one path and func_801A1C88 on the other, with the same first argument."
+  ],
+  "status": "matched",
+  "updated": "2026-12-23"
+ },
  "asm/ovl/effect_116/nonmatchings/effect_116_30F0/func_801932A4": {
   "attempts": 0,
   "best_diff": 0,
   "notes": [
    "It matches through func_801A0370_1 in include/effect/lib/func_801A0370.h, which uses the macros gte_func_801A0370_ld and gte_func_801A0370_st. The blend is effectInterpolateFrames with a weighted difference added to the first frame."
+  ],
+  "status": "matched",
+  "updated": "2026-12-23"
+ },
+ "asm/ovl/effect_116/nonmatchings/effect_116_30F0/func_80193F88": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Searches a table of 12-byte entries, sorted by the word at the start of each entry and ended by -1, for the entry whose first word equals the first argument. If it finds one, it copies the three halfwords that follow that word to the output pointer; otherwise it writes nothing. Its only caller in this overlay is func_80194264, so it is static."
+  ],
+  "status": "matched",
+  "updated": "2026-12-23"
+ },
+ "asm/ovl/effect_116/nonmatchings/effect_116_30F0/func_80193FF0": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Walks a table of 16-byte records ordered by their first word until it reaches one whose first word is at least arg0, stopping early if it meets a -1 record. If that word equals arg0, it copies the record's other three words to arg2; otherwise it writes nothing. Its only caller in the overlay's asm is func_80194058, at three call sites."
+  ],
+  "status": "matched",
+  "updated": "2026-12-23"
+ },
+ "asm/ovl/effect_116/nonmatchings/effect_116_30F0/func_80194884": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Initialises a BattleEffectSlot: it sets flags to 2, unk07C to -1 and unk028 to 0x808080, clears unk08C, unk078, the first two bytes of unk060 and the second byte of unk060.unk00C, and points both mesh pointers of unk060 at arg1. It then fills arg1's four pointers by adding the byte offsets stored at 0x04 to 0x10 of arg2 to arg2's own address. Its only caller found in the overlay's asm is func_80199390, which calls func_80194900 on the same slot right after."
+  ],
+  "status": "matched",
+  "updated": "2026-12-23"
+ },
+ "asm/ovl/effect_116/nonmatchings/effect_116_30F0/func_80194900": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Calls func_800BCF6C on the attachment at offset 0x60 of a battle effect slot, passing that attachment's own state record at 0x6C and the s16 argument. func_800BCF6C stores that argument's low byte in the state record, resets the record's other fields and clears the skeleton's joint values, so this appears to restart the slot's model on a given animation. Its only caller, func_80199390, passes 0, 1 and 2 at different points in its timeline."
+  ],
+  "status": "matched",
+  "updated": "2026-12-23"
+ },
+ "asm/ovl/effect_116/nonmatchings/effect_116_30F0/func_80194930": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Calls func_800BCA3C on the attachment at offset 0x60 of the slot it is given, which advances that attachment's animation. When the call returns 1, meaning the animation's step counter has reached its end, it calls func_800BCF6C with the animation index already stored there, which starts the same animation again from the beginning. func_80199390 calls it from two places."
+  ],
+  "status": "matched",
+  "updated": "2026-12-23"
+ },
+ "asm/ovl/effect_116/nonmatchings/effect_116_30F0/func_80194A88": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Takes a part index (unkC) and a vertex index (unkE) and walks that part's vertex groups in the attachment's mesh until it reaches the group holding that vertex. It leaves a pointer to the vertex's three s16 values in unk4 and a pointer to the group's joint matrix in unk8; its only caller, func_80194B64, then transforms the vertex by that matrix."
+  ],
+  "status": "matched",
+  "updated": "2026-12-23"
+ },
+ "asm/ovl/effect_116/nonmatchings/effect_116_30F0/func_80194C58": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Takes a matrix and composes D_800F02C8, the frame's world matrix, onto its position: the translation is rotated by D_800F02C8 and D_800F02C8's translation is added. The matrix's own rotation is not combined but overwritten with D_800F02C8's rotation."
+  ],
+  "status": "matched",
+  "updated": "2026-12-23"
+ },
+ "asm/ovl/effect_116/nonmatchings/effect_116_30F0/func_80194D10": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Builds an X rotation matrix from the first angle and a Y rotation matrix from the second, then writes their product (Y times X) to the matrix passed as the third argument. Its only caller, func_80199390, calls it twice with -0x80 as the X angle and a negated halfword from its own data as the Y angle, then passes the result to CompMatrix with D_800F02C8."
+  ],
+  "status": "matched",
+  "updated": "2026-12-23"
+ },
+ "asm/ovl/effect_116/nonmatchings/effect_116_30F0/func_80194D74": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Sets bit 9 of the first word (the existing bitfield unk001_1) in all four D_800EF738 (BattleTint) entries to the low bit of its argument. Its only caller in this overlay, func_80199390, calls it three times, once with 0 and twice with 1."
+  ],
+  "status": "matched",
+  "updated": "2026-12-23"
+ },
+ "asm/ovl/effect_116/nonmatchings/effect_116_30F0/func_80194DB8": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "It takes a POLY_F4 from the buffer that D_801B17FC points into and moves that pointer past it. It makes the primitive a semi-transparent flat quad from (0, 0) to (320, 216), coloured with the word its argument points at, and links it into entry 3 of D_800FA5E8->frontOT. func_80199390 calls it from one place, passing the address of one of several colour words (D_801B1834, D_801B1838 or D_801B183C in the branches I read), chosen by comparing a counter-like value against constants such as 0x13C to 0x13F."
+  ],
+  "status": "matched",
+  "updated": "2026-12-23"
+ },
+ "asm/ovl/effect_116/nonmatchings/effect_116_30F0/func_80195104": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "A callback that func_801977B4 passes to func_800B2A84. It draws one frame of the sprite animation D_801B0B64 at the position stored in its node, using the pad field of that position as the frame number. While D_8019B3C8 is 0 it advances the frame, and it returns 2 once the frame number is above 7, otherwise 0."
+  ],
+  "status": "matched",
+  "updated": "2026-12-23"
+ },
+ "asm/ovl/effect_116/nonmatchings/effect_116_30F0/func_801969AC": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Sets the first halfword of all 512 records (0x1C bytes each) at offset 0x40200 of the memory D_801B3648 points to to -1, and clears the pointer at offset 0x43A00. func_801969F0 takes a record from that pointer when it is set, and otherwise searches the array for a record whose first halfword is -1, so this marks every record as free. Its only caller is func_80199390."
+  ],
+  "status": "matched",
+  "updated": "2026-12-23"
+ },
+ "asm/ovl/effect_116/nonmatchings/effect_116_30F0/func_801969F0": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Gets an entry for the caller: it takes the one pointed to by unk43A00 and clears that pointer, or if it is NULL, searches the 512 entries of unk40200 for the first whose unk0 is -1. It stores the four arguments in the entry's unk0, unk2, unk14 and unk16, sets unk18 to NULL and returns the entry, or returns NULL if the search finds none."
+  ],
+  "status": "matched",
+  "updated": "2026-12-23"
+ },
+ "asm/ovl/effect_116/nonmatchings/effect_116_30F0/func_8019715C": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "It adds two masked results of func_80197788 (0 to 0x3FF and 0 to 0x1FF) to 0x100, and takes minus an eighth of the sum as a per-step change. It passes the first s16 at arg0, arg1 and both values to func_801969F0 to get an entry, and if that succeeds it adds a task running func_80196ED4 to the list D_801B1798, with the entry as both first and last of its chain, the rest of the s16 list, arg1, both values and a count of 1. It is called by func_80197248, and by func_80196ED4 when that reads a negative value from its list."
+  ],
+  "status": "matched",
+  "updated": "2026-12-23"
+ },
+ "asm/ovl/effect_116/nonmatchings/effect_116_30F0/func_80197248": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Reads entry arg1 + 1 of the s16 array arg0, uses that value as an index in s16 units from the start of the same array, and passes the resulting address to func_8019715C with the constant 0x104. Its only caller, func_80199390, calls it four times in a loop with the array D_801B2EB0 and an index scaled from func_80197788's result by the array's first entry."
+  ],
+  "status": "matched",
+  "updated": "2026-12-23"
+ },
+ "asm/ovl/effect_116/nonmatchings/effect_116_30F0/func_8019727C": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Resets the 256-entry array of 0x28-byte records at offset 0x3C9FC of the memory D_801B3648 points to, by setting the s16 at offset 0x06 of every record to -1, and clears the record pointer stored right after the array at 0x3F1FC. func_801976D4 takes the record at that pointer if it is set and otherwise searches the array for one whose s16 at 0x06 is -1, so -1 appears to mark a record as free; func_80199390 calls this function just before func_801969AC, which does the same kind of reset on the array at 0x40200."
+  ],
+  "status": "matched",
+  "updated": "2026-12-23"
+ },
+ "asm/ovl/effect_116/nonmatchings/effect_116_30F0/func_801976D4": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Takes the entry held in D_801B3648->unk3F1FC if there is one (and clears that pointer), otherwise the first of the 256 entries at unk3C9FC whose halfword at 0x06 is -1, and returns NULL if none is found. It copies the 8-byte vector from the first argument into the entry, stores the second argument at 0x06, sets the fields at 0x0E, 0x20 and 0x22 to 2, 0x200 and 0x300, clears the pointer at 0x24 and returns the entry."
+  ],
+  "status": "matched",
+  "updated": "2026-12-23"
+ },
+ "asm/ovl/effect_116/nonmatchings/effect_116_30F0/func_80197788": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Multiplies the word at D_801B182C by 125, adds 14, keeps the low 15 bits, stores the result back and returns it. func_8019B25C stores the result of rand() in the same word, and callers mask the return value and use it as offsets, so it looks like a pseudo-random number step; battle's func_800CEBF8 does similar arithmetic."
   ],
   "status": "matched",
   "updated": "2026-12-23"
