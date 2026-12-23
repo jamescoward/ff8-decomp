@@ -78,7 +78,7 @@ def commands(args, out):
     options = [word for pad in args.pad for word in ("--pad", pad)]
     options += ["--scenario", args.scenario] if args.scenario else []
     options += ["--continue-missing"] if args.continue_missing else []
-    host, ctr = [args.host] + options, [sys.executable, os.path.join(ROOT, "port", "tools", "azahar.py")] + options
+    host, ctr = [args.host, "--software"] + options, [sys.executable, os.path.join(ROOT, "port", "tools", "azahar.py")] + options
     for at in args.at:
         host += ["--frame", "%d:%s" % (at, os.path.join(out, "host", "%d.ppm" % at))]
         ctr += ["--frame", str(at)]

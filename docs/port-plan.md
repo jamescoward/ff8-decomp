@@ -359,6 +359,12 @@ Choose per subsystem between PSY-Z's code and ff9-3ds's, and write down why in e
    alpha, CLUT pages converted to RGBA8 in 32x32 blocks and cached by content hash, PS1 blend
    modes as GL blend equations, semi-transparent textures drawn in two passes split on texel
    bit 15.
+
+   Built, in PSY-Z's `3ds` platform (`port/psyz/psyz/src/3ds/3ds_gpu.c`): its render target, blending
+   and texture passes stay, with ff9-3ds's ideas for the cache by content hash, the 5-bit blending and
+   the dithering. In Azahar the title, the menus and the fields compared so far match PSY-Z's software
+   renderer but for steps of one in 5 bits and pixels at the edges of the models. Not checked yet:
+   a real console, and the world map, battles and the battle transition, which the port can't reach.
 3. **Sound**: FF8's driver writes SPU registers directly, so the SPU must be emulated at
    register level. Run it on the second core, fed by a ring of register writes
    (`ff9-3ds:port/3ds/spu_client.c`, `ff9-3ds:port/psx/spu_*.c`).
@@ -382,8 +388,9 @@ Choose per subsystem between PSY-Z's code and ff9-3ds's, and write down why in e
 
    Built: `port/tools/azahar.py` runs a fixture in Azahar with no display and saves the frames the
    program shows (`port/README.md`, "Running it in the emulator"). The field fixture runs its 300
-   vblanks there. `port/tools/hwrun.py` does the same on a console over the network ("Running it on
-   a console"), tried only in Azahar so far. The frame comparison is still to do.
+   vblanks there. `port/tools/render_compare.py` compares its frames with the host's software renderer.
+   `port/tools/hwrun.py` does the same as `azahar.py` on a console over the network ("Running it on a
+   console"), tried only in Azahar so far.
 
 Stereoscopic 3D, the dual-screen UI and touch come after the game runs at full speed. ff9-3ds's
 `docs/ui-design.md` and its GTE depth capture (`docs/design.md` section 4.3) are the reference
