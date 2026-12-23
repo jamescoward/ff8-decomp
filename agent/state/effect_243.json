@@ -1,4 +1,14 @@
 {
+ "asm/ovl/effect_243/nonmatchings/effect_243/func_801A0000": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Not stuck. The last 6 differing instructions were scheduling around the two D_801CC9F8 stores; passing both addresses through one local fixed them."
+  ],
+  "status": "stuck",
+  "updated": "2026-12-23"
+ },
  "asm/ovl/effect_243/nonmatchings/effect_243/func_801A008C": {
   "attempts": 1,
   "best_diff": 0,
@@ -702,6 +712,16 @@
   "status": "matched",
   "updated": "2026-12-23"
  },
+ "asm/ovl/effect_243/nonmatchings/effect_243/func_801A387C": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "It sets the three components of unk94 in the current record (D_801CCF78) from the upper halfwords of unk50[3], unk50[4] and unk50[5]. For each component whose bit is set in the halfword unkA0 points to (0x1000 for x, 0x800 for y, 0x400 for z), it also adds the matching value at 0x08, 0x0A or 0x0C of the skeleton belonging to the battle slot selected by byte 0x1B, multiplied by the skeleton's halfword at 0x02 and divided by 256. Nothing in the overlay calls it with a direct jal; its address appears once in the original binary, at 0x801AE314, which is entry 9 of the handler table D_801AE2F0."
+  ],
+  "status": "matched",
+  "updated": "2026-12-23"
+ },
  "asm/ovl/effect_243/nonmatchings/effect_243/func_801A3A78": {
   "attempts": 1,
   "best_diff": 0,
@@ -1285,6 +1305,16 @@
   ],
   "status": "matched",
   "updated": "2026-12-16"
+ },
+ "asm/ovl/effect_243/nonmatchings/effect_243/func_801A78B0": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "It takes the part list and count from the EffectAnim at D_801CCF64->unkCC. If the top four bits of D_801CCF60->unk4A equal 8, it passes the whole list to func_800C00D8, which calls func_800BFE1C on every part; otherwise it calls func_800BFE1C only on the first part whose first byte equals byte 0x1B of D_801CCF78, if there is one. In every case it then advances D_801CCF7C by one halfword. No reference to this function by name was found in the effect_243 asm or the C sources, so its caller is unknown."
+  ],
+  "status": "matched",
+  "updated": "2026-12-23"
  },
  "asm/ovl/effect_243/nonmatchings/effect_243/func_801A795C": {
   "attempts": 1,
@@ -2102,6 +2132,16 @@
   "status": "matched",
   "updated": "2026-12-16"
  },
+ "asm/ovl/effect_243/nonmatchings/effect_243/func_801ABCDC": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Advances the s16 pointer D_801CCF7C by five halfwords (10 bytes) and does nothing else. Other functions in the file read values through this pointer and then advance it, so this one skips five halfwords of that data without reading them."
+  ],
+  "status": "matched",
+  "updated": "2026-12-23"
+ },
  "asm/ovl/effect_243/nonmatchings/effect_243/func_801ABCFC": {
   "attempts": 1,
   "best_diff": 0,
@@ -2572,5 +2612,15 @@
   ],
   "status": "matched",
   "updated": "2026-12-22"
+ },
+ "asm/ovl/effect_243/nonmatchings/effect_243/func_801AE174": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Stores the constant 563 in the signed halfword at offset 0xA0 of the struct D_801CCF64 points to. It is called once, from func_801A0000 right after func_801A008C, and func_801A7EE4 later adds that halfword to an index it is building."
+  ],
+  "status": "matched",
+  "updated": "2026-12-23"
  }
 }
