@@ -104,6 +104,9 @@ INS_RE = re.compile(r"^\s*/\*\s*[0-9A-F]+\s+([0-9A-F]{8})\s+[0-9A-F]{8}\s*\*/\s*
 SYM_RE = re.compile(r"(?<![\w.$%])([A-Za-z_][A-Za-z0-9_]*)")
 INCLUDE_ASM_RE = r'INCLUDE_ASM\("[^"]+",\s*%s\);[^\n]*\n'
 EFFECT_HEADER_RE = re.compile(r'#include "effect/effect_\d+')
+PLACEHOLDER_NAME_RE = re.compile(r"(?:func|D|jtbl)_[0-9A-F]{8}$")
+# How many matched copies of one function to choose the C from.
+SOURCES_TRIED = 200
 FAILED_BEFORE = "doesn't build or match as a copy (not tried again: the C hasn't changed)"
 
 ASM_ROOT = ROOT
@@ -240,6 +243,19 @@ def provides(include, cache={}):
     return out
 
 
+def shared_includes(includes):
+    """The headers of includes that any overlay may include, with those that the overlay's own
+    headers bring along in place of the own ones."""
+    out = []
+    for inc in includes:
+        found = [inc]
+        if EFFECT_HEADER_RE.match(inc):
+            with open(header_path(inc), errors="replace") as f:
+                found = shared_includes(re.findall(r"^#include [<\"][^>\"]+[>\"]", f.read(), re.M))
+        out += [i for i in found if i not in out]
+    return out
+
+
 def needed_includes(body, candidates, existing):
     """The fewest of candidates, in order, that declare what body uses."""
     words = set(re.findall(r"(?<!->)(?<!\.)\b([A-Za-z_]\w*)", body)) - KEYWORDS
@@ -295,7 +311,7 @@ def candidates(groups, only, new_since=None):
     for grp in groups:
         done = [m for m in grp["members"] if m["state"] == "c"]
         if done and grp.get("near") is not None:
-            near.setdefault(grp["near"], done)
+            near.setdefault(grp["near"], []).extend(done)
     for grp in groups:
         srcs = [m for m in grp["members"] if m["state"] == "c"]
         if not srcs and grp["size"] > 8:
@@ -309,14 +325,24 @@ def candidates(groups, only, new_since=None):
                 os.path.splitext(m["asm"])[0].replace("/matchings/", "/nonmatchings/") in new_since
                 for m in srcs):
             continue
-        src = srcs[0]
         for m in grp["members"]:
             if m["tier"] != "effects" or m["state"] != "asm":
                 continue
             if only and m["binary"] not in only:
                 continue
+            src = srcs[0] if grp["size"] <= 8 else min(srcs[:SOURCES_TRIED], key=lambda c: named_changes(c, m))
             out[m["binary"]].append((src, m, grp["size"] <= 8 and grp["instructions"] == 2))
     return out
+
+
+def named_changes(src, dst):
+    """How many named symbols (a library function) the copy has to swap for another. The code
+    can be the same around calls of functions that take different types, so the C to copy
+    is the one that calls the same function."""
+    names = rename_map(src["asm"], dst["asm"])
+    if names is None:
+        return len(asm_names(dst["asm"])) + 1
+    return sum(not PLACEHOLDER_NAME_RE.match(a) and not PLACEHOLDER_NAME_RE.match(b) for a, b in names.items())
 
 
 def immediates(src_asm, dst_asm):
@@ -436,7 +462,15 @@ def decl_includes(text, defined, prefer):
             if got and inc not in chosen:
                 chosen.append(inc)
                 want -= provides(inc)
-    return chosen, want
+    if any(i.startswith('#include "battle/') and not needs_nothing(i) for i in chosen):
+        chosen.insert(0, '#include "effect.h"')
+    return list(dict.fromkeys(chosen)), want
+
+
+def needs_nothing(include):
+    """Whether a header includes what its declarations need: one with no #include doesn't."""
+    with open(header_path(include), errors="replace") as f:
+        return re.search(r"^#include", f.read(), re.M) is not None
 
 
 def direct_provides(include, cache={}):
@@ -749,7 +783,7 @@ def plan_copy(src, dst, empty=False):
     path = target_file(dst["binary"], dst_name)
     if path is None:
         return None, "no INCLUDE_ASM for %s" % dst_name
-    includes = [i for i in includes if not EFFECT_HEADER_RE.match(i)]
+    includes = shared_includes(includes)
     with open(path) as f:
         target_text = f.read()
     existing = re.findall(r"^#include [<\"][^>\"]+[>\"]", target_text, re.M)
@@ -763,7 +797,8 @@ def plan_copy(src, dst, empty=False):
         found = [m.group(1) for m in map(decl.search, map(strip_comments, texts)) if m]
         body = (found[0] if found else "void %s(void)" % dst_name) + " {\n}"
         includes = []
-    chosen = needed_includes(body, includes, existing)
+    # Its own name can be another overlay's function in a shared header.
+    chosen = needed_includes(re.sub(r"\b%s\b" % re.escape(dst_name), "", body), includes, existing)
     # A target that already declares the function without static keeps it public.
     if body.startswith("static "):
         public = re.compile(r"^(?!static\b)[A-Za-z_][^\n;{]*\b%s\s*\([^;{]*\)\s*;" % re.escape(dst_name), re.M)
