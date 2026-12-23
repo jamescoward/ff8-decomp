@@ -70,6 +70,16 @@
   "status": "matched",
   "updated": "2026-12-15"
  },
+ "asm/ovl/effect_243/nonmatchings/effect_243/func_801A0234": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "It calls func_801A0F3C, then sets starting values in the overlay's work records: it clears the 32 bytes at D_801CD088, stores buffer addresses and sizes in D_801CCF64, and fills its pointers at 0x94 to 0xB0, 0xC4 and 0xC8 from the offset tables of D_801CC9F8[0] and D_801AE1D4. It builds a matrix from a rotation whose x, y and z are zero in D_801CDAC8[0], copies it to the other three entries and sets m[0][0], m[1][1] or both to -4096 in them; when bit 0x400 of D_801CCF64->unk0 is set it stores a different set of buffer addresses and sizes. func_801A008C and func_801A0120 call it."
+  ],
+  "status": "matched",
+  "updated": "2026-12-23"
+ },
  "asm/ovl/effect_243/nonmatchings/effect_243/func_801A0500": {
   "attempts": 1,
   "best_diff": 0,
@@ -89,6 +99,16 @@
   ],
   "status": "matched",
   "updated": "2026-12-15"
+ },
+ "asm/ovl/effect_243/nonmatchings/effect_243/func_801A0608": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "When bit 0x10 of `D_801CCF64->unk4C` is set, it adds or subtracts 32 on the three components of `D_801CD0B8` and on the z component of `D_801CD0A8`, depending on bits of `D_801CCF64->unk40`. When bit 0x40 is set, the same `unk40` bits change the x, y and z of `D_801CD0A8` by 256, or z by 16. The bits tested in `unk40` have the same values as the SDK's d-pad and shoulder button masks, but nothing I read shows where the word is written, so they have placeholder flags. Its only caller is `func_801A0BAC`, which calls it only when bit 0x8000 of `D_801CCF64->unk0` is set."
+  ],
+  "status": "matched",
+  "updated": "2026-12-23"
  },
  "asm/ovl/effect_243/nonmatchings/effect_243/func_801A0850": {
   "attempts": 1,
@@ -241,13 +261,22 @@
   "updated": "2026-12-23"
  },
  "asm/ovl/effect_243/nonmatchings/effect_243/func_801A1030": {
-  "attempts": 1,
+  "attempts": 2,
   "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": 0,
+    "date": "2026-12-23",
+    "status": "matched"
+   }
+  ],
   "model": "opus",
   "notes": [
-   "Not stuck. The match keeps two goto loops, byte offsets into D_801CD908, and shared locals; the notes give the reason for each."
+   "Not stuck. The match keeps two goto loops, byte offsets into D_801CD908, and shared locals; the notes give the reason for each.",
+   "It finds the first byte in the 0xFF-terminated list D_801CCF88 whose low 7 bits equal those of arg0, and removes it by moving the later bytes and the terminator down by one. It then takes unk12 of the D_801CCF64->unk90 record with that index and sets the first equal halfword among the 64 in D_801CD908 to 0. The first search has no end check, so it relies on the value being in the list. Its only caller in this overlay is func_801ADBF4."
   ],
-  "status": "stuck",
+  "status": "matched",
   "updated": "2026-12-23"
  },
  "asm/ovl/effect_243/nonmatchings/effect_243/func_801A10EC": {
@@ -291,23 +320,41 @@
   "updated": "2026-12-23"
  },
  "asm/ovl/effect_243/nonmatchings/effect_243/func_801A1324": {
-  "attempts": 3,
+  "attempts": 4,
   "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": 0,
+    "date": "2026-12-23",
+    "status": "matched"
+   }
+  ],
   "model": "opus",
   "notes": [
-   "Not stuck. `make verify-effect_243` reports MATCH (object rebuilt), with 0 compiler warnings in effect_243.c/.h before and after. Lint against HEAD gives 0 errors and 0 warnings, and the portability run on effect_243 has no new findings. For the reviewer: the match needs two odd forms, each with a comment in the code. (1) The loops step a byte offset built from sizeof, because an array index compiled to different code in every form tried. (2) One intrptr_t local holds first the compared value and then the address of D_801CD108; with separate variables the last address load used $v0 instead of $v1 (2 instructions off). There is also one `goto found`. 20 of the 30 diff runs went on re-measuring the earlier attempt's saved variants. `make full` was not run, as instructed."
+   "Not stuck. `make verify-effect_243` reports MATCH (object rebuilt), with 0 compiler warnings in effect_243.c/.h before and after. Lint against HEAD gives 0 errors and 0 warnings, and the portability run on effect_243 has no new findings. For the reviewer: the match needs two odd forms, each with a comment in the code. (1) The loops step a byte offset built from sizeof, because an array index compiled to different code in every form tried. (2) One intrptr_t local holds first the compared value and then the address of D_801CD108; with separate variables the last address load used $v0 instead of $v1 (2 instructions off). There is also one `goto found`. 20 of the 30 diff runs went on re-measuring the earlier attempt's saved variants. `make full` was not run, as instructed.",
+   "It searches entries 1 to 63 of the halfword list D_801CD908 for the value in unk12 of the entry D_801CCF78 points at. If the value isn't there, it writes it into the first zero entry, or into entry 63 when none is zero. It returns the address of the D_801CD108 element with the same index."
   ],
-  "status": "stuck",
+  "status": "matched",
   "updated": "2026-12-23"
  },
  "asm/ovl/effect_243/nonmatchings/effect_243/func_801A13B4": {
-  "attempts": 1,
-  "best_diff": 4,
+  "attempts": 2,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": 4,
+    "date": "2026-12-23",
+    "status": "matched"
+   }
+  ],
   "model": "opus",
   "notes": [
-   "Only the instruction order before the loop differs. The target has \"move v1,zero / lhu a0,0x12(v0) / lui v0 / addiu s0,v0\" for D_801CD908, while the best C puts \"lui v1 / addiu s0,v1\" ahead of the move and the lhu. Assigning offset before ptr swaps the registers of offset and id instead (12 differ); all six orders of the id, ptr and offset assignments, and reading unk12 inside the loop, gave 4 to 13. Not tried: assigning ptr inside the loop, other types for id, and other ways to write the final address."
+   "Only the instruction order before the loop differs. The target has \"move v1,zero / lhu a0,0x12(v0) / lui v0 / addiu s0,v0\" for D_801CD908, while the best C puts \"lui v1 / addiu s0,v1\" ahead of the move and the lhu. Assigning offset before ptr swaps the registers of offset and id instead (12 differ); all six orders of the id, ptr and offset assignments, and reading unk12 inside the loop, gave 4 to 13. Not tried: assigning ptr inside the loop, other types for id, and other ways to write the final address.",
+   "It gets a D_801CCF78_Struct entry from func_801A11DC for its argument, searches the 64 halfwords of D_801CD908 for that entry's unk12, and returns the D_801CD108 element at the same index, or the first element when none is found. Before returning, it calls SetGeomScreen with that element's unk12, or with D_800FA500 when unk12 is zero."
   ],
-  "status": "stuck",
+  "status": "matched",
   "updated": "2026-12-23"
  },
  "asm/ovl/effect_243/nonmatchings/effect_243/func_801A1440": {
@@ -722,6 +769,16 @@
   "status": "skipped",
   "updated": "2026-12-23"
  },
+ "asm/ovl/effect_243/nonmatchings/effect_243/func_801A321C": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "It walks the byte list D_801CCF88 until 0xFF, skipping entries without bit 0x80 when D_801CCF60->unk45 is nonzero, and points D_801CCF78 at the record each entry selects. For each record it adds the halfwords at 0x80 (shifted left by 12) to the words at 0x68 when flag bits 0x1 and 0x8 of byte 0x1A are set, adds those six words to the ones at 0x50, copies the upper halves of the first three into unk8C, and calls the D_801AE2F0 function picked by byte 0x18. func_801A0BAC calls it."
+  ],
+  "status": "matched",
+  "updated": "2026-12-23"
+ },
  "asm/ovl/effect_243/nonmatchings/effect_243/func_801A3410": {
   "attempts": 1,
   "best_diff": 0,
@@ -812,6 +869,16 @@
   "status": "matched",
   "updated": "2026-12-15"
  },
+ "asm/ovl/effect_243/nonmatchings/effect_243/func_801A3AB8": {
+  "attempts": 1,
+  "best_diff": 27,
+  "model": "opus",
+  "notes": [
+   "for a person: blocked in round 1: The original stores each packet's length as `ori $v0,$zero,9; sb $v0,3($a3)` (triangles) and `ori $v0,$zero,0xC; sb $v0,3($t1)` (quads), while the build's assembler step (maspsx) turns every small constant gcc loads into `addiu`. The SDK setPolyGT3/setPolyGT4 also let gcc move the store earlier and address it from $s1, which shifts two register choices ($t2/$t1); those two stores cause all 27 differences. As a scratch test only, I swapped in an inline asm macro of the same form as setPrimLen in src/btl_transition.c (`ori $2,$0,n; sb $2,3(p)`), and the whole function gave MATCH. A person must decide whether to allow that macro in the effect overlays (the port would need its own version) or to use the guarded NON_MATCHING form. The answer also covers the 58 copies; func_801A40F8 and func_801A5744 have the same `ori` length store, and func_801A4EA8 has a similar one through $at. Tests: permuter/func_801A3AB8/base.c is the C with no inline asm. asmtest.c is the matching test with the macro. I put the base.c code into src in the guarded form for one equiv.py run, then restored src. It reported \"weak: 74/74 trials agree (126 skipped: the original faulted or hit the step limit), 5 paths, 97% of the original's instructions ran, 17% in 5 or more trials\", where the floor is 80%. I didn't run make verify-effect_243 or a NON_MATCHING=1 build. If the C goes in: the function can be static, since I found no caller or pointer to it in the effect_243 asm, and both loops count down because the ascending form didn't match (132 differences with the macro)."
+  ],
+  "status": "skipped",
+  "updated": "2026-12-23"
+ },
  "asm/ovl/effect_243/nonmatchings/effect_243/func_801A3F88": {
   "attempts": 1,
   "model": "opus",
@@ -830,6 +897,16 @@
   ],
   "status": "matched",
   "updated": "2026-12-22"
+ },
+ "asm/ovl/effect_243/nonmatchings/effect_243/func_801A40F8": {
+  "attempts": 1,
+  "best_diff": 73,
+  "model": "opus",
+  "notes": [
+   "for a person: blocked in round 1: The match appears to need two hand-written inline asm macros, which only a person can allow. (1) The packet-link block, which appears twice: it reloads the masks 0xFFFFFF and 0xFF000000 into $a2/$a3 each time, works in $a0/$a1, and masks the packet pointer in place, so the code after it uses the masked pointer. In all the C I tried, including the SDK addPrim, gcc 2.7.2 loads each mask once and keeps it in an $s register across the SetDrawMode call. (2) The length store `ori $v0,$zero,5; sb $v0,3($s1)`: the SDK setlen gives addiu instead of ori here. With throwaway versions of both macros in scratch, everything matches except one temporary: the second packet pointer lands in $v1 instead of $s2. That shows as 24 differing instructions, many of them only the smaller stack frame and shifted branch offsets. So the macros are not yet proven to give a full match. A person needs to decide whether to allow the two macros (the port would need its own versions) or to use the guarded NON_MATCHING form. func_801A3F88 in this file has the same link block, and func_801A4EA8 has one like it with other registers, so the decision reaches beyond this function and its 58 copies."
+  ],
+  "status": "skipped",
+  "updated": "2026-12-23"
  },
  "asm/ovl/effect_243/nonmatchings/effect_243/func_801A4320": {
   "attempts": 1,
@@ -965,6 +1042,15 @@
    "When D_801CCF60->unk45 is 0 and D_801CCF78->unkCA is not negative, it subtracts unkCA from the countdown unkDC. When that reaches 0 or less, it takes the current 8-byte entry at unkD0, sets unkD8 to unkE4 plus the entry's offset, adds the entry's unk4 to the countdown and moves to the next entry; an entry whose unk6 is 2 restarts from unkD4, and one whose unk6 is 1 clears unk1C, calls func_801A10EC with D_801CCF60->unk42, decrements D_801CCF5C->unk0 and returns early. Otherwise it loads the matrix selected by unk9C into the GTE, with unk94 transformed as the translation, calls the D_801AE43C function selected by unk1E, copies four values into D_801CCF5C->unk90 and calls func_801A5744. No jal or .word in the split asm refers to it, but its address appears once in the overlay's unsplit data, at 0x801AE4F0."
   ],
   "status": "matched",
+  "updated": "2026-12-23"
+ },
+ "asm/ovl/effect_243/nonmatchings/effect_243/func_801A5744": {
+  "attempts": 1,
+  "model": "opus",
+  "notes": [
+   "for a person: blocked in round 1: The match appears to need three inline asm macros, and a person has to decide whether to allow them. (1) The packet-link block loads 0xFFFFFF and 0xFF000000 into $a2/$a3 on every pass, works in $a0/$a1 and masks the packet pointer in place without the compiler knowing: the code after it uses the masked $t3, while $t2, which gcc derived from the same pointer, stays unmasked. func_801A3F88 and func_801A40F8 are blocked on the same block. (2) The length store `ori $v0,$zero,9; sb $v0,3($t3)` has the same form as setPrimLen in src/btl_transition.c. (3) The tail `lui $v1,0xE100; ori $v0,$zero,10; ori $v1,$v1,0x220; sb; sw 0x28($t3)` has the same form as setFadeQuadTail there. permuter/func_801A5744/asmtest.c has all three and gives MATCH; with only the link macro, 40 instructions still differ. In plain C, explicit masks were the only form I tried for the link. If the macros are allowed, they would also serve this function's 58 copies, and the port would need its own versions."
+  ],
+  "status": "skipped",
   "updated": "2026-12-23"
  },
  "asm/ovl/effect_243/nonmatchings/effect_243/func_801A5AB8": {
@@ -1637,12 +1723,22 @@
   "updated": "2026-12-15"
  },
  "asm/ovl/effect_243/nonmatchings/effect_243/func_801A84B8": {
-  "attempts": 2,
+  "attempts": 4,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-23",
+    "status": "matched"
+   }
+  ],
   "model": "opus",
   "notes": [
-   "The asm masks with 0x7000, then does a single sra by 10 and adds that to the D_801CCF78 pointer. The array-indexed variants I re-scored, using >> 12 with separate or reused locals, a typed entry pointer, or the test inside the if, differ by 10 to 32 instructions. The only variant that matched is the rejected one, with a raw byte offset and an intrptr_t reused for pointers and values. I did not test the reviewer's (value >> 12) & 7 form, because the budget was already spent."
+   "The asm masks with 0x7000, then does a single sra by 10 and adds that to the D_801CCF78 pointer. The array-indexed variants I re-scored, using >> 12 with separate or reused locals, a typed entry pointer, or the test inside the if, differ by 10 to 32 instructions. The only variant that matched is the rejected one, with a raw byte offset and an intrptr_t reused for pointers and values. I did not test the reviewer's (value >> 12) & 7 form, because the budget was already spent.",
+   "It uses bits 12 to 14 of D_801CCF60->unk4A to pick an entry of D_801CCF78->unk50 and compares that entry's upper halfword with the second halfword at D_801CCF7C; bit 15 chooses which way round the less-than test goes. When the test is true it moves D_801CCF7C on by three halfwords, otherwise it adds the third halfword to D_801CCF7C as a signed byte offset."
   ],
-  "status": "stuck",
+  "status": "matched",
   "updated": "2026-12-23"
  },
  "asm/ovl/effect_243/nonmatchings/effect_243/func_801A8544": {
@@ -1758,6 +1854,16 @@
   "model": "opus",
   "notes": [
    "Clears the six words at offset 0x50 of the record D_801CCF78 points to, then calls the function in table D_801AE2F0 selected by that record's byte at 0x18. It then calls func_801A3410, which copies the upper halves of the first three of those words to the halfwords at 0x8C to 0x90, and advances the script pointer D_801CCF7C by one halfword. No direct call or pointer to it was found by name in effect_243's asm."
+  ],
+  "status": "matched",
+  "updated": "2026-12-23"
+ },
+ "asm/ovl/effect_243/nonmatchings/effect_243/func_801A8D5C": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Handles entries 10 to 23 of the script function table D_801AE680. The low nine bits of D_801CCF60->unk4A select a byte in D_801AE650, whose low four bits pick a D_801AE660 entry (byte offset into the D_801CCF78 record, shift, element size, and a number for the final step) and whose high bits pick one of six modes. For each of six consecutive elements whose flag bit is set, counting down from bit 0x8000 of unk4A, it sets the element or adds to it. The value comes from the script at D_801CCF7C, either one per element or one shared by all, and in three modes it goes through func_801A1674, which multiplies it by a rand() result; two modes skip script values of 0x7654. It then advances D_801CCF7C and, depending on the entry's last byte, calls either the D_801AE2F0 function selected by unk18 followed by func_801A3410, or func_801AA698. In mode 5 the result of the first func_801A1674 call is discarded, as in the original."
   ],
   "status": "matched",
   "updated": "2026-12-23"
@@ -1918,6 +2024,16 @@
   "model": "opus",
   "notes": [
    "It calls func_801A21F8 on the attachment at 0x60 of the battle slot picked by byte 0x1B of the current D_801CCF78 entry, passing the next script halfword, and reads the resulting x, y and z from D_801CCF5C at 0xF0. It stores them as 16.16 values in the entry's words at 0x5C, 0x60 and 0x64. When bit 0x8000 of D_801CCF60->unk4A is set, it first moves x and z along a script-given angle, by the slot's unk026 times a script-given scale. It then moves the script pointer on by 4 halfwords, or 2 without the bit, and calls the D_801AE2F0 handler selected by the entry's byte 0x18. No direct caller was found in the overlay's asm."
+  ],
+  "status": "matched",
+  "updated": "2026-12-23"
+ },
+ "asm/ovl/effect_243/nonmatchings/effect_243/func_801A9E6C": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "For each entry counted by D_801CCF6C's byte at 0x41, it looks up a battle effect slot through unk48, calls func_801A21F8 on that slot with the script's second halfword, and adds up the three result words in D_801CCF5C->unkF0. It then divides each sum by the count and stores it shifted left 16 in D_801CCF78->unk50[3], [4] and [5] where bits 0x1000, 0x2000 and 0x4000 of D_801CCF60->unk4A are set, calls the D_801AE2F0 entry chosen by unk18.bytes[0], and moves the script pointer on by two halfwords."
   ],
   "status": "matched",
   "updated": "2026-12-23"
@@ -2581,13 +2697,22 @@
   "updated": "2026-12-23"
  },
  "asm/ovl/effect_243/nonmatchings/effect_243/func_801AC764": {
-  "attempts": 2,
-  "best_diff": 3,
+  "attempts": 3,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": 3,
+    "date": "2026-12-23",
+    "status": "skipped"
+   }
+  ],
   "model": "opus",
   "notes": [
-   "out of time before round 2"
+   "out of time before round 2",
+   "for a person: blocked in round 3: permuter/func_801AC764/base.c reports MATCH, but only with a bare \"do { MulMatrix0(result, local, &base->mtx); } while (0);\". Without the wrapper, the same C swaps s1 and s2 (13 instructions differ). It doesn't hold any instruction in place: gcc 2.7.2 counts register uses inside a loop twice, and that makes it give s1 to local before base. Six rewrites without the wrapper didn't match: the symbol used directly, the address assigned twice, local stepped in place, base as an s16 pointer, a separate translation pointer, and a view pointer. A person has to decide whether to allow the wrapper with a comment, or keep the function as INCLUDE_ASM."
   ],
-  "status": "stuck",
+  "status": "skipped",
   "updated": "2026-12-23"
  },
  "asm/ovl/effect_243/nonmatchings/effect_243/func_801AC840": {
@@ -2615,6 +2740,16 @@
   "model": "opus",
   "notes": [
    "for a person: blocked in round 1: Six instructions at 0x801ACA0C (lh $at,0 / lh $v0,2 / lh $v1,4 / ctc2 $at,$5 / ctc2 $v0,$6 / ctc2 $v1,$7) load an SVECTOR's x, y and z into the GTE translation registers. gcc never allocates $at, and no macro in include/psxsdk/ produces this: gte_SetTransMatrix loads words through $12 to $14, and gte_ldtr takes values already in registers gcc picked. A person needs to decide whether a thirteenth macro may join the list in AGENTS.md, for example gte_func_801AC9AC in include/effect/gte_func_801AC9AC.h. Its body, tested in base.c, is \".set noat; lh $1,0(%0); lh $2,2(%0); lh $3,4(%0); ctc2 $1,$5; ctc2 $2,$6; ctc2 $3,$7; .set at\" with input \"r\"(r0) and clobbers $1, $2 and $3. If allowed, add the header and its include, and move the function from base.c into src/effect/effect_243.c; the prototypes and struct fields it needs already exist there. The port would need its own version of the macro. The picked JSON counts 58 copies, and a search found the same ctc2 $at, $5 instruction in functions of many other overlays, so the decision affects more than this function. If the macro is refused, a guarded NON_MATCHING version using gte_ldtr(unk94.vx, unk94.vy, unk94.vz) should behave the same; I have not built it or run equiv.py on it."
+  ],
+  "status": "skipped",
+  "updated": "2026-12-23"
+ },
+ "asm/ovl/effect_243/nonmatchings/effect_243/func_801ACAC8": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "for a person: blocked in round 2: The C matches (`make verify-effect_243` reports MATCH again this round), but the arg_check finding can't be fixed in the C without losing the match. It needs a line in config/portability/arg_check.txt, which I may not edit."
   ],
   "status": "skipped",
   "updated": "2026-12-23"
@@ -2836,6 +2971,16 @@
   "model": "opus",
   "notes": [
    "Stores a pointer to the EffectAnim entry picked by D_801CCF64->unkD0, copies the anim set's slot byte and the first anim's first part byte into D_801CCF6C, and copies the flags of all seven D_800EF2D0 entries into D_801CCF6C->unk4E. It then walks the picked entry's parts, lists each distinct first byte once in D_801CCF6C->unk48 with the reverse index in unkCC, stores how many there were at 0x41, and copies the first listed byte to D_801CCF78 at 0x1B; func_801AD464 calls it, and func_801AD830 calls it after increasing unkD0."
+  ],
+  "status": "matched",
+  "updated": "2026-12-23"
+ },
+ "asm/ovl/effect_243/nonmatchings/effect_243/func_801AD9D0": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "It copies D_801CCF60->unk38 to unk4C, then walks the byte list D_801CCF88 until 0xFF, skipping entries without bit 0x80 when D_801CCF60->unk45 is nonzero. For each entry it selects a D_801CCF78 record and goes through its three script pointers, handling only the ones whose value is negative as s32 (main RAM addresses): it either lowers that script's wait counter by the record's unkC8, or runs script commands through the D_801AE680 function table until one sets a new wait in unk3E, then saves the script position. func_801A0BAC calls it."
   ],
   "status": "matched",
   "updated": "2026-12-23"
