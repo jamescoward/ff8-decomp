@@ -21,6 +21,8 @@
 #define FUNC_80193F88_END (-1)
 #define FUNC_80193FF0_END (-1)
 
+#define FUNC_80196ED4_UNK14_7FFF 0x7FFF
+
 #define FUNC_80198C34_UNK20_COUNT 16
 
 #define D_801B3670_SIZE 128
@@ -991,7 +993,86 @@ static void func_80196C80(D_801B3648_Entry *arg0, s32 arg1) {
     }
 }
 
-INCLUDE_ASM("asm/ovl/effect_116/nonmatchings/effect_116_30F0", func_80196ED4);
+s32 func_80196ED4(func_80196ED4_arg0 *arg0) {
+    D_801B3648_Entry *entry;
+    s32 index;
+    s16 value;
+    s32 i;
+
+    if (D_8019B3C8 == 0) {
+        // the match needs i to count down
+        for (i = 4; i != 0; i--) {
+            if (arg0->unk14 != NULL) {
+                while (1) {
+                    // the match needs the s16 local, reading straight into index gives another load
+                    value = *arg0->unk14++;
+                    index = value;
+                    if (index >= 0) {
+                        break;
+                    }
+                    func_8019715C(arg0->unk14, arg0->unkE);
+                    arg0->unk14 -= index + 1;
+                }
+                value = *arg0->unk14;
+                if (value < 0) {
+                    value = arg0->unk14[-value];
+                }
+                if (value == FUNC_80196ED4_UNK14_7FFF) {
+                    if (arg0->unkC < 4) {
+                        goto release; // the match needs one copy of the release code
+                    }
+                    arg0->unk14 = NULL;
+                }
+                entry = func_801969F0(index, arg0->unkE + ((func_80197788() * arg0->unkE) >> 15), arg0->unk10, arg0->unk12);
+                if (entry == NULL) {
+                release:
+                    entry = arg0->unk18;
+                    D_801B3648->unk43A00 = entry;
+                    do {
+                        entry->unk0 = -1;
+                        entry = entry->unk18;
+                    } while (entry != NULL);
+                    return 2;
+                }
+                arg0->unk1C->unk18 = entry;
+                arg0->unk1C = entry;
+                arg0->unkC++;
+            }
+        }
+        entry = arg0->unk18;
+        do {
+            if (entry->unk14 > 0) {
+                entry->unk14 += entry->unk16;
+                if (entry->unk14 <= 0) {
+                    entry->unk14 = 0;
+                }
+            }
+            entry = entry->unk18;
+        } while (entry != NULL);
+    }
+    if (arg0->unkC >= 2) {
+        func_80196C80(arg0->unk18, arg0->unkC);
+    }
+    if (D_8019B3C8 == 0) {
+    loop: // the match needs a goto, a while or do loop moves the constants out of the loop
+        entry = arg0->unk18;
+        if (entry->unk14 > 32) {
+            return 0;
+        }
+        if (entry->unk18->unk14 > 32) {
+            return 0;
+        }
+        D_801B3648->unk43A00 = entry;
+        entry->unk0 = -1;
+        arg0->unk18 = entry->unk18;
+        arg0->unkC--;
+        if (arg0->unkC >= 2) {
+            goto loop;
+        }
+        return 2;
+    }
+    return 0;
+}
 
 static void func_8019715C(s16 *arg0, s32 arg1) {
     func_80196ED4_arg0 *task;
