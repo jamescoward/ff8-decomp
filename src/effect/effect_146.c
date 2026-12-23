@@ -84,6 +84,16 @@ typedef struct {
 
 typedef struct {
     /** 0x00 */ SVECTOR unk0;
+    /** 0x08 */ SVECTOR unk8[2][D_801DF8CC_COLUMNS + 1];
+    /** 0x118 */ s32 unk118;
+    /** 0x11C */ s32 unk11C;
+} func_801A2890_scratch;
+
+#define FUNC_801A2890_SCRATCH_UNK11C_FLAG_20000 0x20000
+#define FUNC_801A2890_SCRATCH_UNK11C_FLAG_40000 0x40000
+
+typedef struct {
+    /** 0x00 */ SVECTOR unk0;
     /** 0x08 */ MATRIX unk8;
 } func_801A2C98_scratch;
 
@@ -186,7 +196,7 @@ static void func_801A140C(func_801A140C_arg0 *arg0);
 s32 func_801A2144(EffectMesh *arg0, func_801A140C_arg0 *arg1, u32 *arg2, s32 arg3, s32 arg4);
 static void func_801A2468(func_801A140C_arg0 *arg0);
 static void func_801A2520(void);
-void func_801A2890(s32 arg0, s32 arg1);
+static void func_801A2890(s32 arg0, s32 arg1);
 static void func_801A2C98(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5);
 static s32 func_801A3060(func_801A4EA4_arg0 *arg0);
 static void func_801A3370(SVECTOR *arg0);
@@ -436,7 +446,57 @@ static void func_801A2520(void) {
     D_801E48D4.vx = D_801E48D4.vy = D_801E48D4.vz = 0;
 }
 
-INCLUDE_ASM("asm/ovl/effect_146/nonmatchings/effect_146", func_801A2890);
+static void func_801A2890(s32 arg0, s32 arg1) {
+    func_801A2890_scratch *scratch;
+    POLY_FT4 *prim;
+    s32 i;
+    s32 j;
+    s32 ring;
+    s32 radius; // also holds the index of the previous ring, which the match needs
+    u32 color;
+
+    scratch = func_800B3698(sizeof(*scratch));
+    color = arg1 | (arg1 << 8) | (arg1 << 16) | EFFECT_PRIM_CODE(0x2E);
+    scratch->unk0 = D_801DF76C[0].unk0;
+    radius = D_801DF76C[0].unk10;
+    ring = 0;
+    for (i = 0; i < D_801DF8CC_COLUMNS; i++) {
+        scratch->unk8[ring][i].vx = scratch->unk0.vx + (radius * rsin(arg0 + i * 256) >> 12);
+        scratch->unk8[ring][i].vy = scratch->unk0.vy;
+        scratch->unk8[ring][i].vz = scratch->unk0.vz + (radius * rcos(arg0 + i * 256) >> 12);
+    }
+    scratch->unk8[ring][i] = scratch->unk8[ring][0];
+    for (i = 1; i < D_801DF76C_COUNT; i++) {
+        scratch->unk0 = D_801DF76C[i].unk0;
+        ring ^= 1;
+        radius = D_801DF76C[i].unk10;
+        arg0 += 64;
+        for (j = 0; j < D_801DF8CC_COLUMNS; j++) {
+            scratch->unk8[ring][j].vx = scratch->unk0.vx + (radius * rsin(arg0 + j * 256) >> 12);
+            scratch->unk8[ring][j].vy = scratch->unk0.vy;
+            scratch->unk8[ring][j].vz = scratch->unk0.vz + (radius * rcos(arg0 + j * 256) >> 12);
+        }
+        scratch->unk8[ring][j] = scratch->unk8[ring][0];
+        radius = ring ^ 1;
+        for (j = 0; j < D_801DF8CC_COLUMNS; j++) {
+            prim = &D_801DF8CC[i - 1][j][D_801DCD20];
+            gte_ldv3(&scratch->unk8[ring][j], &scratch->unk8[ring][j + 1], &scratch->unk8[radius][j]);
+            gte_rtpt();
+            *(u32 *)&prim->r0 = color;
+            gte_stflg(&scratch->unk11C);
+            if (!(scratch->unk11C & (FUNC_801A2890_SCRATCH_UNK11C_FLAG_20000 | FUNC_801A2890_SCRATCH_UNK11C_FLAG_40000))) {
+                gte_stsxy3(&prim->x0, &prim->x1, &prim->x2);
+                gte_ldv0(&scratch->unk8[radius][j + 1]);
+                gte_rtps();
+                gte_stsxy(&prim->x3);
+                gte_avsz4();
+                gte_stotz(&scratch->unk118);
+                addPrim(&D_800FA5E8->ot[scratch->unk118 >> 2], prim);
+            }
+        }
+    }
+    func_800B36B8(sizeof(*scratch));
+}
 
 static void func_801A2C98(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5) {
     func_801A2C98_scratch *scratch;
