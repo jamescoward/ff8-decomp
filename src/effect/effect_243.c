@@ -564,7 +564,16 @@ void func_801A2894(RECT *arg0, u16 *arg1) {
     D_801CDE46++;
 }
 
-INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A2910);
+void func_801A2910(RECT *arg0, s16 arg1, s16 arg2) {
+    RECT *rect = &D_801CDE48[D_801CDE46 & (D_801CDE48_COUNT - 1)];
+
+    rect->x = arg0->x;
+    rect->y = arg0->y;
+    rect->w = arg0->w;
+    rect->h = arg0->h;
+    func_800BB140(rect, arg1, arg2);
+    D_801CDE46++;
+}
 
 void func_801A2994(void) {
 }
