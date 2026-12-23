@@ -151,7 +151,6 @@ s32 func_800B4BAC(func_800B4E54_handler *arg0);
 #define FUNC_800B5FD0_ARG1_UNK_NEG1111 (-1111)
 #define FUNC_800B5FD0_TEXT_UNK24 24
 #define FUNC_800B6334_UNK2_FLAG_8 0x8
-#define D_800EEC5C_FLAG_400 0x400
 #define D_800F02F4_FLAG_2000 0x2000
 #define FUNC_800B6100_FLAG_20000 0x20000
 #define FUNC_800B6100_FLAG_40000 0x40000
@@ -170,10 +169,7 @@ extern u8 *D_800E3DA0;
 extern u8 D_800E3DA4;
 extern u8 D_800E3DA5;
 extern u8 D_800E3DA6;
-extern s16 D_800F02EA;
 extern s16 D_800F02B8;
-extern SVECTOR D_800E3D80;
-extern SVECTOR D_800E3D88;
 extern u8 D_800F0578[];
 extern u8 *D_800F082C;
 extern func_800B2A84_List D_800F0830;
@@ -1226,7 +1222,7 @@ void func_800B6334(BattleEffectSlot *arg0) {
     if (!(arg0->flags & BATTLE_SLOT_FLAG_UNK1000) && (arg0->unk8 & BATTLE_SLOT_UNK8_FLAG_UNK200)) {
         func_800B6270(arg0);
     }
-    if (!(D_800EEC5C & (D_800EEC5C_FLAG_400 | BATTLE_STATE_UNK010))) {
+    if (!(D_800EEC5C & (BATTLE_STATE_UNK400 | BATTLE_STATE_UNK010))) {
         // The original tests flags and unk02 with one word load.
         if (!(*(u32 *)&arg0->flags & (BATTLE_SLOT_FLAG_UNK4000 | BATTLE_SLOT_FLAG_UNK04)) && (arg0->unk8 & (BATTLE_SLOT_UNK8_FLAG_UNK2000 | BATTLE_SLOT_UNK8_FLAG_UNK80000))) {
             func_800B6100(arg0);

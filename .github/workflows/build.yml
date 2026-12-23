@@ -55,6 +55,10 @@ jobs:
           python3 -c 'import yaml' 2>/dev/null || pip install --break-system-packages pyyaml
           python3 tools/portability/run.py --source-only
 
+      - name: equiv.py only groups exact copies
+        if: ${{ !cancelled() }}
+        run: python3 tools/portability/copies_test.py
+
       # 900-odd existing findings, so this only reports for now.
       - name: Symbol hygiene (report only)
         if: ${{ !cancelled() }}
@@ -122,8 +126,20 @@ jobs:
         uses: actions/checkout@v4
         with:
           submodules: recursive
+          # The merge commit and its parents, for the step below.
+          fetch-depth: 2
+
+      # A pull request that changes only documents skips the rest of the job, and the check still
+      # reports. Every step below needs the condition: one without it runs, and fails for want of
+      # what the others set up. Pushes to main always run everything.
+      - name: Are there only documents to check?
+        id: docs
+        env:
+          PR_HEAD: ${{ github.event.pull_request.head.sha }}
+        run: echo "only=$(bash tools/docs_only.sh "$PR_HEAD")" >> "$GITHUB_OUTPUT"
 
       - name: Install system dependencies
+        if: steps.docs.outputs.only != 'true'
         run: |
           # The host program is 32-bit and draws with SDL_GPU, which needs a Vulkan driver: Mesa's
           # software one, as tools/agent/setup-cloud.sh installs.
@@ -133,24 +149,29 @@ jobs:
             mesa-vulkan-drivers:i386 libvulkan1:i386
 
       - name: Check out PSY-Z
+        if: steps.docs.outputs.only != 'true'
         run: |
           git submodule update --init --checkout port/psyz
           git -C port/psyz submodule update --init external/SDL
 
       - name: Set up Python
+        if: steps.docs.outputs.only != 'true'
         uses: actions/setup-python@v5
         with:
           python-version: '3.12'
 
       - name: Create venv and install Python dependencies
+        if: steps.docs.outputs.only != 'true'
         run: |
           python3 -m venv .venv
           .venv/bin/pip install -r requirements.txt
 
       - name: Make toolchain binaries executable
+        if: steps.docs.outputs.only != 'true'
         run: chmod +x tools/gcc-2.7.2-cdk/cc1 tools/gcc-2.8.0-psx/cc1 tools/objdiff/objdiff
 
       - name: Fetch the disc
+        if: steps.docs.outputs.only != 'true'
         env:
           R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
           R2_BUCKET: ${{ secrets.R2_BUCKET }}
@@ -160,15 +181,18 @@ jobs:
         run: bash tools/fetch_disc.sh
 
       - name: Extract
+        if: steps.docs.outputs.only != 'true'
         run: |
           CMAKE_BUILD_PARALLEL_LEVEL=$(nproc) make mkpsxiso
           make extract
 
       - name: Build and verify every binary, all effect overlays included
+        if: steps.docs.outputs.only != 'true'
         run: make -j$(nproc) -O full EFFECTS=all
 
       # psxrel.bin is derived from the disc: it stays in build/ and is never uploaded.
       - name: Port relocation tables and no game data in the port
+        if: steps.docs.outputs.only != 'true'
         run: |
           make -f port/Makefile -j$(nproc) port-host PYTHON=.venv/bin/python3
           .venv/bin/python3 port/tools/gen_relocs.py build/port/host/gen/linkinfo.json build/port/psxrel.bin build/port/relocs.txt
@@ -181,6 +205,7 @@ jobs:
       # are on the disc, field and the effect (mag001.ovl, effect_001 in the link) LZS-packed. The
       # loader's state is in main's data, so main is checked on its own first.
       - name: The host program loads main and overlays, and reaches the game's main
+        if: steps.docs.outputs.only != 'true'
         run: |
           disc=$(ls rom/*.cue rom/*.bin rom/*.iso 2>/dev/null | head -n 1)
           check() { .venv/bin/python3 port/tools/check_load.py "$@"; }
@@ -201,6 +226,7 @@ jobs:
       # but doesn't fail the job: make them fail it too once they run their frames. The logs and
       # frames come from the game: they stay in build/ and are never uploaded.
       - name: The host program starts from the scenario fixtures
+        if: steps.docs.outputs.only != 'true'
         run: |
           disc=$(ls rom/*.cue rom/*.bin rom/*.iso 2>/dev/null | head -n 1)
           .venv/bin/python3 port/tools/scenario_check.py --disc "$disc" port/scenarios/field.txt
@@ -211,6 +237,7 @@ jobs:
       # emulator is a download: when it can't be had, this is skipped with a warning instead of
       # failing every pull request. The RAM images hold game data and stay in build/.
       - name: The fixtures' RAM matches the emulator's
+        if: steps.docs.outputs.only != 'true'
         run: |
           if ! bash tools/emu/setup.sh; then
             echo "::warning::the emulator couldn't be set up, so the RAM comparison didn't run"
@@ -231,6 +258,7 @@ jobs:
       # Task D3: the intro's music from the host program against the emulator's. The recordings come
       # from the game: they stay in build/ and are never uploaded.
       - name: The intro's sound matches the emulator's
+        if: steps.docs.outputs.only != 'true'
         run: |
           if [ ! -x emu/squashfs-root/usr/bin/pcsx-redux ]; then
             echo "::warning::the emulator couldn't be set up, so the sound comparison didn't run"
@@ -242,25 +270,30 @@ jobs:
       # Task D4: two short movies, the first with pictures in both 24 and 15 bits, against the disc's
       # own sound and pictures. The recordings come from the game: they stay in build/.
       - name: Two movies play in step with their sound
+        if: steps.docs.outputs.only != 'true'
         run: |
           .venv/bin/pip install numpy
           .venv/bin/python3 port/tools/movie_check.py --disc "$(ls rom/*.cue | head -n 1)" 0 26
 
       - name: Portability checks
+        if: steps.docs.outputs.only != 'true'
         run: .venv/bin/python3 tools/portability/run.py
 
       - name: NON_MATCHING C behaves like its asm
+        if: steps.docs.outputs.only != 'true'
         run: |
           .venv/bin/python3 tools/portability/test_equiv.py
           .venv/bin/python3 tools/portability/equiv.py
 
       - name: Progress report
+        if: steps.docs.outputs.only != 'true'
         continue-on-error: true
         run: |
           make expected EFFECTS=all
           make report
 
       - name: Upload progress report
+        if: steps.docs.outputs.only != 'true'
         continue-on-error: true
         uses: actions/upload-artifact@v4
         with:
@@ -270,7 +303,9 @@ jobs:
 
       # Last, since it leaves NON_MATCHING objects in build/.
       - name: NON_MATCHING C compiles and links
+        if: steps.docs.outputs.only != 'true'
         run: make build NON_MATCHING=1 EFFECTS=all
 
       - name: Game data is still untracked
+        if: steps.docs.outputs.only != 'true'
         run: bash tools/check_no_game_data.sh

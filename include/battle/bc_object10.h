@@ -124,8 +124,6 @@ extern u16 D_800F1A1C;
 extern s16 D_800F1A64;
 extern s16 D_800F1A66;
 extern u8 D_800F16BD;
-extern SVECTOR D_800E3D70;
-extern SVECTOR D_800E3D78;
 
 typedef struct func_800B9BF8_data {
     /** 0x00 */ EffectMesh unk0;
