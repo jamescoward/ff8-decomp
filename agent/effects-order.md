@@ -7,7 +7,7 @@ data uses it. The battles that missed it are from a run of the port (`agent/effe
 | Effect | Battles that missed it | Battles with a monster that uses it | Player, disc 1 | Player, any | Functions with no C |
 |---|---|---|---|---|---|
 | 207 | 0 | 3 |  |  | 38 |
-| 121 | 17 | 124 | yes | magic | 1 |
+| 121 | 18 | 124 | yes | magic | 1 |
 | 122 | 15 | 133 | yes | magic | 1 |
 | 109 | 1 | 136 | yes | magic | 1 |
 | 123 | 8 | 63 | yes | magic | 2 |
@@ -312,7 +312,7 @@ Notes:
 
 - **207:** the final battle calls `func_801A86B0`. A plain copy of effect 273's `func_801A146C` fails there, so it needs a worker.
 - **121:** only the vertex blend is left, which another session is matching in every effect. Leave it.
-- **145:** `func_801A0ED0`, `func_801A174C`, `func_801A1FCC` and `func_801A296C` need a worker.
+- **145:** `func_801A0ED0`, `func_801A174C`, `func_801A1FCC` and `func_801A296C` need a worker. `func_801A119C` is hand-written throughout and no approved macro fits, so it goes straight to guarded NON_MATCHING C with `equiv.py` agreeing. `func_801A0138` can be tried as a real match with the macro for loading IR0 from #341.
 - **281:** split, and not handwritten: the functions the split marks that way only move GTE registers or blend vertices.
 - **103:** split, and not handwritten: the functions the split marks that way only move GTE registers.
-- **12:** split, and not handwritten: the functions the split marks that way only move GTE registers or blend vertices.
+- **12:** split, and not handwritten: the functions the split marks that way only move GTE registers.

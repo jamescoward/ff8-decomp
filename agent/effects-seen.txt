@@ -4,14 +4,14 @@
 # older build stopped at its first missing effect counts for that one only.
 3 35
 281 21 # split, and not handwritten: the functions the split marks that way only move GTE registers or blend vertices.
-121 17 # only the vertex blend is left, which another session is matching in every effect. Leave it.
+121 18 # only the vertex blend is left, which another session is matching in every effect. Leave it.
 105 16
 122 15
-145 15 # `func_801A0ED0`, `func_801A174C`, `func_801A1FCC` and `func_801A296C` need a worker.
+145 15 # `func_801A0ED0`, `func_801A174C`, `func_801A1FCC` and `func_801A296C` need a worker. `func_801A119C` is hand-written throughout and no approved macro fits, so it goes straight to guarded NON_MATCHING C with `equiv.py` agreeing. `func_801A0138` can be tried as a real match with the macro for loading IR0 from #341.
 108 13
 107 8
 123 8
-12 7 # split, and not handwritten: the functions the split marks that way only move GTE registers or blend vertices.
+12 7 # split, and not handwritten: the functions the split marks that way only move GTE registers.
 22 7
 31 6
 103 6 # split, and not handwritten: the functions the split marks that way only move GTE registers.
