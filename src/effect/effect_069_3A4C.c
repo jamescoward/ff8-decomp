@@ -5,6 +5,8 @@
 #include "common.h"
 #include "effect/effect_069_3A4C.h"
 
+extern s32 D_801AE67C;
+
 INCLUDE_ASM("asm/ovl/effect_069/nonmatchings/effect_069_3A4C", func_801A3A4C);
 
 INCLUDE_ASM("asm/ovl/effect_069/nonmatchings/effect_069_3A4C", func_801A3FD8);
@@ -19,7 +21,11 @@ INCLUDE_ASM("asm/ovl/effect_069/nonmatchings/effect_069_3A4C", func_801A4534);
 
 INCLUDE_ASM("asm/ovl/effect_069/nonmatchings/effect_069_3A4C", func_801A4910);
 
-INCLUDE_ASM("asm/ovl/effect_069/nonmatchings/effect_069_3A4C", func_801A4B08);
+static s32 func_801A4B08(void) {
+
+    D_801AE67C = (D_801AE67C * 128 - D_801AE67C - D_801AE67C - D_801AE67C + 14) & 0x7FFF;
+    return D_801AE67C;
+}
 
 INCLUDE_ASM("asm/ovl/effect_069/nonmatchings/effect_069_3A4C", func_801A4B34);
 

@@ -2,6 +2,8 @@
 #include "effect/effect_060_D420.h"
 #include "effect.h"
 #include "effect/lib/entity.h"
+#include "effect/lib/bankclear.h"
+#include "effect/lib/drawscript.h"
 
 static void func_801AE1B4(SVECTOR *arg0);
 
@@ -118,7 +120,12 @@ static s32 func_801ADE10(EffectEntity *entity) {
 
 INCLUDE_ASM("asm/ovl/effect_060/nonmatchings/effect_060_D420", func_801ADEBC);
 
-INCLUDE_ASM("asm/ovl/effect_060/nonmatchings/effect_060_D420", func_801ADF48);
+void func_801ADF48(EffectEntity *entity) {
+    if (effectDrawScriptRun((EffectDrawScript *)entity) != 0) {
+        entity->flags |= EFFECT_FLAG_STOP;
+        entity->pc++;
+    }
+}
 
 void func_801ADF90(EffectEntity *entity) {
 }
@@ -140,7 +147,12 @@ static s32 func_801ADF98(EffectEntity *entity) {
 
 INCLUDE_ASM("asm/ovl/effect_060/nonmatchings/effect_060_D420", func_801AE038);
 
-INCLUDE_ASM("asm/ovl/effect_060/nonmatchings/effect_060_D420", func_801AE0C4);
+void func_801AE0C4(EffectEntity *entity) {
+    if (effectDrawScriptRun((EffectDrawScript *)entity) != 0) {
+        entity->flags |= EFFECT_FLAG_STOP;
+        entity->pc++;
+    }
+}
 
 void func_801AE10C(EffectEntity *entity) {
 }

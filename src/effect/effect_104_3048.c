@@ -3,6 +3,7 @@
  * @brief Blizzaga
  */
 #include "common.h"
+#include "effect/effect_104_3048.h"
 
 INCLUDE_ASM("asm/ovl/effect_104/nonmatchings/effect_104_3048", func_801A3048);
 

@@ -2,7 +2,8 @@
 #define EFFECT_EFFECT_320_6408_H
 
 #include "common.h"
+#include "effect.h"
 
-s32 func_801A70A4(s32 arg0);
+func_800B2A84_List *func_801A70A4(EffectAnimSet *arg0);
 
 #endif /* EFFECT_EFFECT_320_6408_H */

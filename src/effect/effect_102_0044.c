@@ -6,6 +6,7 @@
 #include "psxsdk/libgpu.h"
 #include "battle.h"
 #include "effect.h"
+#include "effect/effect_102_0044.h"
 
 INCLUDE_ASM("asm/ovl/effect_102/nonmatchings/effect_102_0044", func_801A0044);
 

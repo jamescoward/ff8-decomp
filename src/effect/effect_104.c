@@ -3,8 +3,12 @@
  * @brief Blizzaga
  */
 #include "common.h"
+#include "effect.h"
+#include "effect/effect_104_3048.h"
 
-INCLUDE_ASM("asm/ovl/effect_104/nonmatchings/effect_104", func_801A0000);
+static func_800B2A84_List *func_801A0000(EffectAnimSet *arg0) {
+    return func_801A5A48(arg0);
+}
 
 INCLUDE_ASM("asm/ovl/effect_104/nonmatchings/effect_104", func_801A0020);
 

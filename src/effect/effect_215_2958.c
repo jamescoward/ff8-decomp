@@ -5,6 +5,38 @@
 #include "common.h"
 #include "effect/lib/func_801A0370.h"
 
+#define FUNC_801A38D4_END (-1)
+
+typedef struct {
+    /** 0x00 */ s32 unk0;
+    /** 0x04 */ s32 unk4[3];
+} func_801A38D4_arg1;
+
+#define FUNC_801A386C_END (-1)
+
+typedef struct {
+    /** 0x00 */ s32 unk0;
+    /** 0x04 */ SVECTOR unk4;
+} func_801A386C_arg1;
+
+typedef struct {
+    /** 0x00 */ s16 unk0;
+    /** 0x02 */ s16 unk2;
+    /** 0x04 */ u8 *unk4;
+} D_801C156C_Entry;
+
+typedef struct {
+    /** 0x00 */ u8 unk0;
+    /** 0x01 */ u8 unk1;
+    /** 0x02 */ u8 unk2;
+    /** 0x03 */ u8 unk3;
+    /** 0x04 */ u8 unk4;
+    /** 0x05 */ u8 pad5[3];
+    /** 0x08 */ D_801C156C_Entry unk8[0];
+} D_801C156C_Struct;
+
+extern D_801C156C_Struct *D_801C156C;
+
 INCLUDE_ASM("asm/ovl/effect_215/nonmatchings/effect_215_2958", func_801A2958);
 
 INCLUDE_ASM("asm/ovl/effect_215/nonmatchings/effect_215_2958", func_801A29D0);
@@ -25,9 +57,47 @@ INCLUDE_ASM("asm/ovl/effect_215/nonmatchings/effect_215_2958", func_801A3164);
 
 INCLUDE_ASM("asm/ovl/effect_215/nonmatchings/effect_215_2958", func_801A36F0);
 
-INCLUDE_ASM("asm/ovl/effect_215/nonmatchings/effect_215_2958", func_801A386C);
+static void func_801A386C(s32 arg0, func_801A386C_arg1 *arg1, s16 *arg2) {
+    s32 recordId = arg1->unk0;
+    SVECTOR *vec;
 
-INCLUDE_ASM("asm/ovl/effect_215/nonmatchings/effect_215_2958", func_801A38D4);
+    while (recordId < arg0) {
+        if (recordId == FUNC_801A386C_END) {
+            return;
+        }
+        arg1++;
+        recordId = arg1->unk0;
+    }
+    vec = &arg1->unk4;
+    arg1++;
+    if (recordId == arg0) {
+
+        *arg2++ = vec->vx;
+        *arg2++ = vec->vy;
+        *arg2 = vec->vz;
+    }
+}
+
+static void func_801A38D4(s32 arg0, func_801A38D4_arg1 *arg1, s32 *arg2) {
+    s32 recordId = arg1->unk0;
+    s32 *words;
+
+    while (recordId < arg0) {
+        if (recordId == FUNC_801A38D4_END) {
+            return;
+        }
+        arg1++;
+        recordId = arg1->unk0;
+    }
+    words = arg1->unk4;
+    arg1++;
+    if (recordId == arg0) {
+
+        *arg2++ = *words++;
+        *arg2++ = *words++;
+        *arg2 = *words;
+    }
+}
 
 INCLUDE_ASM("asm/ovl/effect_215/nonmatchings/effect_215_2958", func_801A393C);
 
@@ -37,7 +107,14 @@ INCLUDE_ASM("asm/ovl/effect_215/nonmatchings/effect_215_2958", func_801A40E4);
 
 INCLUDE_ASM("asm/ovl/effect_215/nonmatchings/effect_215_2958", func_801A411C);
 
-INCLUDE_ASM("asm/ovl/effect_215/nonmatchings/effect_215_2958", func_801A41E8);
+void func_801A41E8(s16 arg0, u8 *arg1, s16 arg2) {
+    D_801C156C_Struct *queue = D_801C156C;
+    D_801C156C_Entry *entry = &queue->unk8[queue->unk3++];
+
+    entry->unk0 = arg2;
+    entry->unk2 = arg0;
+    entry->unk4 = arg1;
+}
 
 INCLUDE_ASM("asm/ovl/effect_215/nonmatchings/effect_215_2958", func_801A4220);
 

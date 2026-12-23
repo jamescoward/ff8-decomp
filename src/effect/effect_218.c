@@ -61,7 +61,9 @@ INCLUDE_ASM("asm/ovl/effect_218/nonmatchings/effect_218", func_80191C34);
 
 INCLUDE_ASM("asm/ovl/effect_218/nonmatchings/effect_218", func_80191ECC);
 
-INCLUDE_ASM("asm/ovl/effect_218/nonmatchings/effect_218", func_80191F54);
+static void func_80191F54(BattleEffectSlot *arg0, s16 arg1) {
+    func_800BCF6C(&arg0->unk060, &arg0->unk060.unk00C, arg1);
+}
 
 INCLUDE_ASM("asm/ovl/effect_218/nonmatchings/effect_218", func_80191F84);
 

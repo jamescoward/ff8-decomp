@@ -68,6 +68,7 @@ typedef union {
         /* 0x00 */ u16 uv;   /**< U in the low byte, V in the high. */
         /* 0x02 */ u16 id;   /**< CLUT id or texture page, by slot. */
     } h;
+    u8 byte[4];
 } EffectPrimUV; /* 0x4 */
 
 // One textured triangle in the mesh stream.
