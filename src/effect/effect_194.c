@@ -3,6 +3,8 @@
  * @brief Shot - Flame Shot
  */
 #include "common.h"
+#include "effect.h"
+#include "battle/bc_object14.h"
 
 INCLUDE_ASM("asm/ovl/effect_194/nonmatchings/effect_194", func_801A0000);
 
@@ -16,7 +18,23 @@ INCLUDE_ASM("asm/ovl/effect_194/nonmatchings/effect_194", func_801A1094);
 
 INCLUDE_ASM("asm/ovl/effect_194/nonmatchings/effect_194", func_801A16FC);
 
-INCLUDE_ASM("asm/ovl/effect_194/nonmatchings/effect_194", func_801A1994);
+static void func_801A1994(SubEntry *arg0, s32 arg1, SVECTOR *arg2) {
+    SVECTOR sum;
+    SVECTOR pos;
+    s32 i;
+
+    sum.vx = sum.vy = sum.vz = 0;
+    for (i = 0; i < arg1; i++) {
+        func_800C6DEC(&D_800EF2D0[arg0[i].half[0].unk0], &pos);
+        sum.vx += pos.vx;
+        sum.vy += pos.vy;
+        sum.vz += pos.vz;
+    }
+    sum.vx /= arg1;
+    sum.vy /= arg1;
+    sum.vz /= arg1;
+    *arg2 = sum;
+}
 
 INCLUDE_ASM("asm/ovl/effect_194/nonmatchings/effect_194", func_801A1B28);
 
