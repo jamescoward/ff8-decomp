@@ -281,6 +281,7 @@ output:
 | `func_80021B58` (`src/gf_curve.c`) | `val` | character id outside 8 to 10 while the party is locked |
 | `opHandler_ACTORMODE` (`src/field/fe_object5.c`) | `a2_val` | modes 2 and 3 |
 | `func_8009F6EC` (`src/world/we_object2.c`) | `target` | `D_800C4D3C` above 1 |
+| `func_801E6018` (`src/menu/menutips/menutips.c`) | `value`, passed to `intToDecString` | the text's first number code is one the function doesn't know |
 
 Task C8's RAM comparison found one more kind: `func_800A1CFC` (`src/field/fe_object1_2b.c`)
 passes `func_800A736C` and `func_800A7224` its locals `v38` and `v30`, three halfwords each, and
@@ -298,6 +299,10 @@ four), and `unk18` times a column that is always 0 for Rinoa's type 2.
 `func_800BD658` takes no arguments, so its callers can't pass the missing value either. The
 baseline lists it once for each file that calls it: `bc_object11.c` and `bc_object12.c`
 (`func_800BF168` and `func_800BF308`).
+
+No text of the game takes `func_801E6018`'s unset path. All 425 tips texts on disc 1 were checked, whatever
+the save says to show or hide: 10 of them hold number codes, 52 in all, and the function knows every one.
+Only 0xC4 to 0xCF would be unknown to it.
 
 The checker only sees such a local when it sits in an argument register, so there may be more.
 The port needs each one to start from a known value. A macro that initialises a local in the
