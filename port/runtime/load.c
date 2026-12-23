@@ -249,6 +249,9 @@ void port_cd_read_done(void *dest) {
     }
     psx_overlay_landed(o->id, off, o->size);
     port_log("overlay: %s (id %u) landed in slot %u at 0x%08X\n", o->path, o->id, o->slot, o->vram);
+    if (port_strcmp(o->path, "bin/field/field.ovl") == 0) {
+        port_scenario_field_landed();
+    }
 }
 
 void port_file_ptrs(void *p, unsigned int count) {

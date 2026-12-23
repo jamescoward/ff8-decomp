@@ -131,6 +131,7 @@ int DecDCTvlc2(u_long *bs, u_long *buf, DECDCTTAB table) {
     plat_async_wait(PORT_WORKER_MOVIE);
     frame.source_size = to_end < SOURCE_SIZE ? to_end : SOURCE_SIZE;
     memcpy(frame.source, bs, frame.source_size);
+    port_scenario_movie_picture(frame.source);
     frame.buffer = buf;
     frame.mode = last_mode;
     if (!plat_async(PORT_WORKER_MOVIE, decode_frame, NULL)) {
