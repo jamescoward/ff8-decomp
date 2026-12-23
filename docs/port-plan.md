@@ -420,3 +420,12 @@ item.
    minutes.
 
 After that: the other three discs, then what the end of Phase D leaves for later.
+
+Later, once the game plays through (the owner's idea, 23 December 2026): **one data file made ahead of
+time**. A tool on the player's PC would turn their own four discs into a single file for the console, or
+an installable app that holds it. It would do away with changing discs, make installing simpler, store
+once what several discs repeat, and could hold textures already converted to the 3DS's format and movies
+in a smaller one. Measure what the discs share and what converting textures costs on a console before
+choosing. If the console test shows that converting textures while playing is too slow, that part may come
+sooner. The file is made from the player's discs, so it is never shared or committed. Until then the port
+reads the discs as they are, which leaves fewer places for bugs.
