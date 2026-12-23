@@ -92,7 +92,7 @@ typedef struct {
     /** 0x0A */ s16 unkA;
     /** 0x0C */ s16 unkC;
     /** 0x0E */ u8 padE[2];
-    /** 0x10 */ EffectJoint entries[1];
+    /** 0x10 */ EffectJoint entries[0];
 } func_800BC420_skeleton;
 
 typedef struct {
@@ -117,7 +117,7 @@ typedef struct {
     /** 0x0A */ s16 unkA;
     /** 0x0C */ s16 unkC;
     /** 0x0E */ u8 pad0E[6];
-    /** 0x14 */ func_800BCF6C_joint unk14[1];
+    /** 0x14 */ func_800BCF6C_joint unk14[0];
 } func_800BCF6C_skeleton;
 
 typedef struct {
@@ -145,7 +145,7 @@ typedef struct {
     /** 0x0A */ u16 unkA;
     /** 0x0C */ u16 unkC;
     /** 0x0E */ u8 pad0E[2];
-    /** 0x10 */ func_800BCA3C_joint unk10[1];
+    /** 0x10 */ func_800BCA3C_joint unk10[0];
 } func_800BCA3C_skeleton;
 
 // EffectAttachment_unk00C is word aligned, so gcc writes a bitfield in it with word stores, and the original writes this one with halfword stores.
