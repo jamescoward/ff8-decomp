@@ -100,6 +100,24 @@
   "status": "matched",
   "updated": "2026-12-23"
  },
+ "asm/ovl/effect_146/nonmatchings/effect_146/func_801A2C98": {
+  "attempts": 1,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-23",
+    "status": "matched"
+   }
+  ],
+  "model": "opus",
+  "notes": [
+   "Updates the 17 entries of D_801DF76C from last to first: each entry takes the previous entry's three angles plus a random offset of -64 to 63, and entry 0 takes them from D_801E48CC, which then drifts by the sines of the randomly changing D_801E48D4. For each entry it then rotates a vector whose length grows with the index to get a position, moves that along Y in proportion to arg0, and sets unk10 to arg1 scaled by a sine-based factor from arg3, arg4 and arg5; func_801A3944 calls it on each update that isn't paused by the D_800EEC5C flags."
+  ],
+  "status": "matched",
+  "updated": "2026-12-23"
+ },
  "asm/ovl/effect_146/nonmatchings/effect_146/func_801A3060": {
   "attempts": 1,
   "best_diff": 0,
