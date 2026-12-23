@@ -363,7 +363,7 @@ seconds or more each:
 | 3 The world map | Walk until a battle starts: the change to it is the hardest thing for the picture. | 30 |
 | 4 A battle | Attack with B until it is won. It then goes to the world map, out at sea, where nothing more happens. | 12 to 15 |
 | 5 The opening movie | Does the sound stay with the picture, and does either stutter? | 15 |
-| The game | Press B until the title menu, then Up for NEW GAME and B, and play as far as it goes. | |
+| The game | Press B once for the title menu, then Up for NEW GAME and B, and play as far as it goes. | |
 
 The foot of the bottom screen has the pictures shown in the last second, and how long the console was busy for each.
 Much of the game has no C yet: when it needs some, it stops, and the bottom screen names the function. That is
