@@ -9,6 +9,20 @@
 #include "effect/effect_325_542C.h"
 #include "battle/bc_object1.h"
 
+#define FUNC_80195F70_END (-1)
+
+typedef struct {
+    /** 0x00 */ s32 unk0;
+    /** 0x04 */ s32 unk4[3];
+} func_80195F70_arg1;
+
+#define FUNC_80195F08_END (-1)
+
+typedef struct {
+    /** 0x00 */ s32 unk0;
+    /** 0x04 */ SVECTOR unk4;
+} func_80195F08_arg1;
+
 typedef struct {
     /** 0x00 */ u8 pad0[0x4];
     /** 0x04 */ s32 unk4;
@@ -95,9 +109,47 @@ INCLUDE_ASM("asm/ovl/effect_325/nonmatchings/effect_325_542C", func_801956E4);
 
 INCLUDE_ASM("asm/ovl/effect_325/nonmatchings/effect_325_542C", func_80195D88);
 
-INCLUDE_ASM("asm/ovl/effect_325/nonmatchings/effect_325_542C", func_80195F08);
+static void func_80195F08(s32 arg0, func_80195F08_arg1 *arg1, s16 *arg2) {
+    s32 recordId = arg1->unk0;
+    SVECTOR *vec;
 
-INCLUDE_ASM("asm/ovl/effect_325/nonmatchings/effect_325_542C", func_80195F70);
+    while (recordId < arg0) {
+        if (recordId == FUNC_80195F08_END) {
+            return;
+        }
+        arg1++;
+        recordId = arg1->unk0;
+    }
+    vec = &arg1->unk4;
+    arg1++;
+    if (recordId == arg0) {
+
+        *arg2++ = vec->vx;
+        *arg2++ = vec->vy;
+        *arg2 = vec->vz;
+    }
+}
+
+static void func_80195F70(s32 arg0, func_80195F70_arg1 *arg1, s32 *arg2) {
+    s32 recordId = arg1->unk0;
+    s32 *words;
+
+    while (recordId < arg0) {
+        if (recordId == FUNC_80195F70_END) {
+            return;
+        }
+        arg1++;
+        recordId = arg1->unk0;
+    }
+    words = arg1->unk4;
+    arg1++;
+    if (recordId == arg0) {
+
+        *arg2++ = *words++;
+        *arg2++ = *words++;
+        *arg2 = *words;
+    }
+}
 
 INCLUDE_ASM("asm/ovl/effect_325/nonmatchings/effect_325_542C", func_80195FD8);
 
