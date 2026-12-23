@@ -284,6 +284,7 @@ getMenuString = 0x80020F84; // type:func
 resolveKernelPtr = 0x80020FBC; // type:func
 decrementItemByType = 0x80020FEC; // type:func
 addItemToInventory = 0x80021034; // type:func
+giveCharacterMagic = 0x800211B4; // type:func size:0xDC
 hasJunctionedAbility = 0x80021290; // type:func
 isBossBattle = 0x80021300; // type:func
 RunBattleModes = 0x80021358; // type:func

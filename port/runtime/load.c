@@ -215,6 +215,24 @@ void psx_cd_sector_read(uint32_t lba) {
     run_next = lba + 1;
 }
 
+static void landed(const PsxOverlay *o) {
+    psx_overlay_landed(o->id, o->vram & (PSX_RAM_SIZE - 1), o->size);
+    port_log("overlay: %s (id %u) landed in slot %u at 0x%08X\n", o->path, o->id, o->slot, o->vram);
+    if (port_strcmp(o->path, "bin/field/field.ovl") == 0) {
+        port_scenario_field_landed();
+    }
+}
+
+void port_overlay_unpacked(const char *path) {
+    const PsxOverlay *o;
+    for (o = psx_overlays; o->id != 0 && port_strcmp(o->path, path) != 0; o++) {
+    }
+    if (o->id == 0) {
+        port_fatal("no overlay is %s", path);
+    }
+    landed(o);
+}
+
 void port_cd_read_done(void *dest) {
     const PsxOverlay *o;
     uint32_t base, off;
@@ -243,15 +261,11 @@ void port_cd_read_done(void *dest) {
     }
     off = o->vram & (PSX_RAM_SIZE - 1);
     if ((unsigned char *)dest != psx_ram + off) {
-        port_log("overlay: %s was read to %p, not its load address 0x%08X: not relocated\n", o->path, dest,
+        port_log("overlay: %s was read to %p, not its load address 0x%08X: not relocated there\n", o->path, dest,
                  o->vram);
         return;
     }
-    psx_overlay_landed(o->id, off, o->size);
-    port_log("overlay: %s (id %u) landed in slot %u at 0x%08X\n", o->path, o->id, o->slot, o->vram);
-    if (port_strcmp(o->path, "bin/field/field.ovl") == 0) {
-        port_scenario_field_landed();
-    }
+    landed(o);
 }
 
 void port_file_ptrs(void *p, unsigned int count) {

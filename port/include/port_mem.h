@@ -32,6 +32,8 @@ unsigned int port_hw_addr(unsigned int addr);
  * about to call the read's callback: the runtime relocates an overlay it landed (port/runtime/load.c).
  * Called from src/cdread.c's cdClearStatusAndCallback, through port/config/patches.txt. */
 void port_cd_read_done(void *dest);
+/* The game has unpacked that overlay to its load address from memory, not from the disc (src/main.c). */
+void port_overlay_unpacked(const char *path);
 
 /* The first count words at p came from a file on the disc that holds main RAM addresses, such as
  * the header of a field's data archive: make each one that still is one a pointer into psx_ram. */
@@ -50,6 +52,10 @@ void *port_func_801A0000(void *) __asm__("func_801A0000");
  * (port/config/patches.txt), so the runtime can count the game's frames, which the PS1 and the port
  * reach after different numbers of vblanks (docs/port-plan.md task C8). */
 void port_scenario_frame(void);
+
+/* Memory in psx_ram for a display list that the game builds on its stack (patches in
+ * port/config/patches.txt). *kept is NULL before the first call, and holds the memory after it. */
+void *port_list_memory(void **kept, unsigned int size);
 
 /* What a random sequence of the game's own starts from: the fixture's seed= in a scenario that has
  * one, else value, the game's (port/config/patches.txt). */

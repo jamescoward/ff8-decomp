@@ -1023,13 +1023,17 @@ u8 func_8009B238(TaskLink* arg0, s32 arg1) {
  */
 // TaskLink type is used as a generic 4 fields struct. This function seems to never be called
 s32 func_8009B270(TaskLink* arg0, s32 arg1) { 
-    s32 i;
+    s32 i = 0;
+    s32 more;
 
-    for (i = 0; i < arg1; i++) {
+    while (i < arg1) {
         if (arg0[i].bwd == 255) {        
             return i;
         }
+        i++;
+        more = i < arg1;
     }
+    return more; // 0 after the last entry. Setting it when arg1 is 0 breaks the match.
 }
 
 /**
@@ -1093,19 +1097,23 @@ void func_8009B320(u8 arg0, TaskLink* arg1, u8* arg2) {
  *
  * Scans up to a1 entries (4-byte stride). An entry is active if
  * either byte 0 or byte 1 is nonzero. Returns the index of the
- * first inactive (both zero) entry found, or falls through.
+ * first inactive (both zero) entry found, or 0 if there is none.
  * @param a0 Pointer to buffer entries.
  * @param a1 Maximum number of entries to scan.
  * @return Index of the first inactive entry.
  */
 u8 func_8009B390(TaskLink* arg0, s32 arg1) {
-    s32 i;
+    s32 i = 0;
+    s32 more;
 
-    for (i = 0; i < arg1; i++) {
+    while (i < arg1) {
         if (arg0[i].fwd == 0 && arg0[i].bwd == 0) {
             return i;
         }
+        i++;
+        more = i < arg1;
     }
+    return more; // 0 after the last entry. Setting it when arg1 is 0 breaks the match.
 }
 
 /**

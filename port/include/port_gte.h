@@ -38,6 +38,7 @@ void port_gte_ldsz4(u32, u32, u32, u32);
 void port_gte_ldsxy3(u32, u32, u32);
 void port_gte_ldtr(u32, u32, u32);
 void port_gte_ldv0(u32);
+void port_gte_ldVXY0(u32);
 void port_gte_ldv3(u32, u32, u32);
 void port_gte_ldv3c(u32);
 void port_gte_MulMatrix0(u32, u32, u32);
@@ -126,6 +127,8 @@ void port_gte_sttr(u32);
 #define gte_ldtr(x, y, z) port_gte_ldtr((u32)(x), (u32)(y), (u32)(z))
 #undef gte_ldv0
 #define gte_ldv0(r0) port_gte_ldv0((u32)(r0))
+#undef gte_ldVXY0
+#define gte_ldVXY0(r0) port_gte_ldVXY0((u32)(r0))
 #undef gte_ldv3
 #define gte_ldv3(r0, r1, r2) port_gte_ldv3((u32)(r0), (u32)(r1), (u32)(r2))
 #undef gte_ldv3c
