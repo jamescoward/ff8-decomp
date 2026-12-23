@@ -20,6 +20,7 @@
 - func_800B8C70 (24 bytes of stack frame short): I tried unused arrays in state 4 by hand, and none gives the right frame. Details in the state note.
 - For a person: func_800C02D8. The C below matches byte for byte (`make verify-world`, no new compiler warnings or portability findings). It returns a local that is unset when arg1 is neither 0x11 nor 0x12, because the original returns the caller's $s3 there, and clang's -Wsometimes-uninitialized check rejects that. No caller takes that path. Either allow the warning for this function and apply the patch, or keep the NON_MATCHING block.
 - For a person: func_800BA870 reads a sixth point from past the end of its five-point array. On the PS1 those are the first screen positions; in a native build they are whatever the compiler puts there, and that can change which depth the lines are sorted at, or whether they are drawn. The old NON_MATCHING C kept both arrays in one struct, but every form I tried with the struct loses the match (42 instructions or more).
+- CI: the first run on pull request #236 failed in "NON_MATCHING C behaves like its asm". equiv.py took the inline helper func_800B8C70_1, from the last world run, for a function of its own. #229 had already fixed that on `main`, so this run merged `main` again. That also brought in #227's C for func_800B9D38, whose record is now `nonmatching`; it is off the list of functions with no C above.
 
 ### func_800C02D8, matching C (not committed)
 
