@@ -230,6 +230,12 @@ Until then: the port is built with `-fno-aggressive-loop-optimizations` (`port/M
 flexible array member (`entries[]`) would make the flag unnecessary if the PS1 compiler takes it;
 otherwise a `VAR_ARRAY` macro that is `1` for the PS1 and empty for the port would do.
 
+Answered in part: the PS1 compiler rejects `entries[]`, but takes `entries[0]` with the same output, and
+modern gcc treats that as a flexible array member too. `CmdQueue`, `WorldBlock`'s polygons, the
+three in `bc_object11.c` and the other structs that end this way now use it. Still `[1]`: `Entry12`'s
+list in `include/world.h`, `unk8` and `unk4` in `include/battle/bc_object10.h`, and `unkC` and `unk8`
+in `src/battle/bc_object14.c`. They can change the same way.
+
 ## R14. Functions that use a value the original never set
 
 These match, so the original does the same, and a native build of the C is free to do something

@@ -27,7 +27,7 @@ typedef struct {
     /* 0x01 */ u8 vertCount;
     /* 0x02 */ u8 normalCount;
     /* 0x03 */ u8 pad;
-    /* 0x04 */ WorldBlockPolygon polygons[1];
+    /* 0x04 */ WorldBlockPolygon polygons[0];
 } WorldBlock;
 
 typedef struct {
