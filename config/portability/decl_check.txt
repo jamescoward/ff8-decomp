@@ -205,6 +205,7 @@ IMPLICIT func_801F5984 src/menu/menuitem/menuitem.c # no header declares it yet
 IMPLICIT func_801F5984 src/menu/menujnc2/menujnc2.c # no header declares it yet
 IMPLICIT func_801F5984 src/menu/menumgc/menumgc.c # no header declares it yet
 IMPLICIT func_801F5984 src/menu/menupty/menupty.c # no header declares it yet
+IMPLICIT func_801F5984 src/menu/menupty/menupty2.c # no header declares it yet
 IMPLICIT func_801F6418 src/menu/menuitem/menuitem.c # no header declares it yet
 IMPLICIT getMenuString src/battle/bc_object1.c # including game.h gives a compile error, new warnings or different code: the call and the declaration disagree
 IMPLICIT getMenuString src/menu/menutest/menutest.c # including game.h gives a compile error, new warnings or different code: the call and the declaration disagree

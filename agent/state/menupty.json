@@ -250,7 +250,7 @@
   "status": "matched",
   "updated": "2026-12-17"
  },
- "asm/ovl/menupty/nonmatchings/menupty/func_801E78BC": {
+ "asm/ovl/menupty/nonmatchings/menupty2/func_801E78BC": {
   "attempts": 1,
   "best_diff": 0,
   "model": "deepseek-v4.1-flash",
@@ -260,7 +260,7 @@
   "status": "matched",
   "updated": "2026-12-20"
  },
- "asm/ovl/menupty/nonmatchings/menupty/func_801E7A6C": {
+ "asm/ovl/menupty/nonmatchings/menupty2/func_801E7A6C": {
   "attempts": 2,
   "best_diff": 0,
   "hint_rounds": [
@@ -280,7 +280,7 @@
   "status": "matched",
   "updated": "2026-12-22"
  },
- "asm/ovl/menupty/nonmatchings/menupty/func_801E7B9C": {
+ "asm/ovl/menupty/nonmatchings/menupty2/func_801E7B9C": {
   "attempts": 2,
   "hint_rounds": [
    {
@@ -292,15 +292,14 @@
   ],
   "model": "opus",
   "notes": [
-   "for a person: blocked in round 2: The guarded NON_MATCHING block is complete, but equiv.py still exits 1 as weak, and only a config/ change can clear that. It needs a plain weak-evidence line in config/portability/equiv.txt, which the orchestrator may add (proposed text in notes). Separately, a real match needs a person to split menupty.c in config/ff8.yaml, somewhere after func_801E5F94 and at or before func_801E7B9C: the two jump tables sit at 4 mod 8 and 0 mod 8, which one object can't produce.",
-   "Unblocked: its weak equiv.py evidence is now in the baseline; a real match still needs a config split for the jump table.",
    "Per-frame input and state handler for the party menu screen, switching on the halfword at 0x10 of its work struct (states 0 to 23). It moves the cursors, swaps party members between slots, shows a confirmation prompt for some swaps, refuses to leave with an empty active slot or when every active member is knocked out, opens and closes a view of the selected member, and applies the party and recalculates stats on exit.",
-   "Per-frame update of the menupty screen: a 24-state machine on unk10 that reads the pad, moves the cursors, swaps characters between the 3-entry and 8-entry lists, fades the views and stores the party on leaving. For a person: every instruction matches when the state field is written through u16 *state = &arg0->unk10, and the PADRup loop in case 3 uses one local for both 1 << i and INVALID_ID and jumps with goto into the refuse branch. Only the jump table's alignment is left, which needs menupty.c split in config/ff8.yaml between func_801E5F94 and func_801E7B9C."
+   "Matches since menupty was split at func_801E7854 (menupty2), which puts its switch table at the start of its own .rodata. It needs the state field written through a pointer, one local for both 1 << i and INVALID_ID in the PADRup loop of case 3, and a goto into the refuse branch there."
   ],
-  "status": "nonmatching",
-  "updated": "2026-12-22"
+  "status": "matched",
+  "updated": "2026-12-23",
+  "best_diff": 0
  },
- "asm/ovl/menupty/nonmatchings/menupty/func_801E88B4": {
+ "asm/ovl/menupty/nonmatchings/menupty2/func_801E88B4": {
   "attempts": 1,
   "best_diff": 0,
   "model": "deepseek-v4.1-flash",
@@ -310,7 +309,7 @@
   "status": "matched",
   "updated": "2026-12-20"
  },
- "asm/ovl/menupty/nonmatchings/menupty/func_801E8964": {
+ "asm/ovl/menupty/nonmatchings/menupty2/func_801E8964": {
   "attempts": 1,
   "best_diff": 0,
   "model": "deepseek-v4.1-flash",
@@ -320,7 +319,7 @@
   "status": "matched",
   "updated": "2026-12-20"
  },
- "asm/ovl/menupty/nonmatchings/menupty/func_801E8A10": {
+ "asm/ovl/menupty/nonmatchings/menupty2/func_801E8A10": {
   "attempts": 1,
   "best_diff": 0,
   "model": "deepseek-v4.1-flash",
@@ -330,7 +329,7 @@
   "status": "matched",
   "updated": "2026-12-20"
  },
- "asm/ovl/menupty/nonmatchings/menupty/func_801E8AEC": {
+ "asm/ovl/menupty/nonmatchings/menupty2/func_801E8AEC": {
   "attempts": 1,
   "best_diff": 0,
   "model": "deepseek-v4.1-flash",
@@ -340,7 +339,7 @@
   "status": "matched",
   "updated": "2026-12-20"
  },
- "asm/ovl/menupty/nonmatchings/menupty/func_801E8BF4": {
+ "asm/ovl/menupty/nonmatchings/menupty2/func_801E8BF4": {
   "attempts": 1,
   "best_diff": 0,
   "model": "deepseek-v4.1-flash",
@@ -350,7 +349,7 @@
   "status": "matched",
   "updated": "2026-12-20"
  },
- "asm/ovl/menupty/nonmatchings/menupty/func_801E8C8C": {
+ "asm/ovl/menupty/nonmatchings/menupty2/func_801E8C8C": {
   "attempts": 1,
   "best_diff": 0,
   "model": "deepseek-v4.1-flash",
@@ -360,7 +359,7 @@
   "status": "matched",
   "updated": "2026-12-20"
  },
- "asm/ovl/menupty/nonmatchings/menupty/func_801E8D58": {
+ "asm/ovl/menupty/nonmatchings/menupty2/func_801E8D58": {
   "attempts": 1,
   "best_diff": 0,
   "model": "deepseek-v4.1-flash",
@@ -370,7 +369,7 @@
   "status": "matched",
   "updated": "2026-12-20"
  },
- "asm/ovl/menupty/nonmatchings/menupty/func_801E8E00": {
+ "asm/ovl/menupty/nonmatchings/menupty2/func_801E8E00": {
   "attempts": 1,
   "best_diff": 0,
   "model": "opus",
@@ -380,7 +379,7 @@
   "status": "matched",
   "updated": "2026-12-22"
  },
- "asm/ovl/menupty/nonmatchings/menupty/func_801E90D0": {
+ "asm/ovl/menupty/nonmatchings/menupty2/func_801E90D0": {
   "attempts": 1,
   "best_diff": 0,
   "notes": [
@@ -389,7 +388,7 @@
   "status": "matched",
   "updated": "2026-12-22"
  },
- "asm/ovl/menupty/nonmatchings/menupty/func_801E92B8": {
+ "asm/ovl/menupty/nonmatchings/menupty2/func_801E92B8": {
   "attempts": 1,
   "best_diff": 0,
   "model": "deepseek-v4.1-flash",
@@ -399,7 +398,7 @@
   "status": "matched",
   "updated": "2026-12-20"
  },
- "asm/ovl/menupty/nonmatchings/menupty/func_801E92FC": {
+ "asm/ovl/menupty/nonmatchings/menupty2/func_801E92FC": {
   "attempts": 1,
   "best_diff": 0,
   "model": "deepseek-v4.1-flash",
