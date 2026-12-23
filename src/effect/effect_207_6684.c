@@ -4,9 +4,12 @@
  */
 #include "common.h"
 #include "battle.h"
+#include "battle/bc_object14.h"
 #include "effect.h"
-#include "effect/lib/fill.h"
+#include "effect/effect_207_542C.h"
 #include "effect/effect_207_6684.h"
+#include "effect/lib/fill.h"
+#include "effect/lib/pose.h"
 #include "psxsdk/inline_c.h"
 
 typedef struct {
@@ -83,15 +86,32 @@ typedef struct {
 } func_801A83E0_arg0;
 
 typedef struct {
-    /** 0x0000 */ u8 unk0[64][0x20];
-    /** 0x0800 */ u8 unk800[0x4E8];
+    /** 0x00 */ func_800B2A84_Node node;
+    /** 0x0C */ s16 unkC;
+    /** 0x0E */ s16 unkE;
+    /** 0x10 */ s32 unk10;
+    /** 0x14 */ BattleEffectSlot *unk14[5];
+    /** 0x28 */ SVECTOR unk28;
+    /** 0x30 */ s32 unk30[302];
+} func_801A7918_arg0;
+
+#define D_801B1BD4_UNK0_COUNT 64
+
+typedef struct {
+    /** 0x0000 */ func_801A6684_arg0 unk0[D_801B1BD4_UNK0_COUNT];
+    /** 0x0800 */ func_801A7918_arg0 unk800;
     /** 0x0CE8 */ u8 unkCE8[0x1A2C - 0xCE8];
     /** 0x1A2C */ u8 unk1A2C[2][0x10000];
 } D_801B1BD4_data;
 
 extern u8 D_801A8A74[];
 extern BattleSpriteAnim D_801A8C10;
+extern D_801A8E20_Struct D_801A8E20;
+extern EffectPoseModel D_801AABF0;
+extern func_800B2A84_List D_801AF9E0;
+extern func_800B2A84_List D_801AF9F0;
 extern func_800B2A84_List D_801AFA00;
+extern MATRIX D_801AFA34;
 extern D_801B1BD4_data D_801B1BD4;
 extern EffectAnimSet *D_801D3600;
 extern BattleEffectSlot *D_801D3604;
@@ -107,12 +127,13 @@ static void func_801A6E90(func_801A70DC_scratch *arg0);
 static s32 func_801A768C(RECT *arg0, SVECTOR *arg1, s32 *arg2);
 static s32 func_801A7738(RECT *arg0, BattleEffectSlot *arg1, s32 *arg2);
 static void func_801A7890(s32 arg0, s32 arg1, SVECTOR *arg2);
+s32 func_801A7918(func_801A7918_arg0 *arg0);
 static void func_801A7E60(func_801A839C_scratch *arg0);
 static void func_801A8008(func_801A839C_scratch *arg0);
 static void func_801A8274(func_801A839C_scratch *arg0);
 void func_801A82CC(D_801A8E20_Struct *arg0);
 static void func_801A839C(D_801A8E20_Struct *arg0);
-s32 func_801A83E0(func_801A83E0_arg0 *arg0);
+static s32 func_801A83E0(func_801A83E0_arg0 *arg0);
 
 static s32 func_801A6684(func_801A6684_arg0 *arg0) {
     BattleSpritePrim *prim;
@@ -526,7 +547,55 @@ static void func_801A839C(D_801A8E20_Struct *arg0) {
     func_800B36B8(sizeof(func_801A839C_scratch));
 }
 
-INCLUDE_ASM("asm/ovl/effect_207/nonmatchings/effect_207_6684", func_801A83E0);
+static s32 func_801A83E0(func_801A83E0_arg0 *arg0) {
+    SVECTOR pos;
+    func_801A7918_arg0 *task;
+    s32 i;
+    s32 liveTasks;
+
+    if (arg0->unk10 != 0) {
+        arg0->unk10 = 0;
+        D_801D3624 = D_801D3628->unk1A2C[0];
+    } else {
+        arg0->unk10 = 1;
+        D_801D3624 = D_801D3628->unk1A2C[1];
+    }
+    if (arg0->unkC == 1) {
+        if (arg0->unkF == 0) {
+            func_801A839C(&D_801A8E20);
+            arg0->unkF = 1;
+            func_800B2A00(&D_801AF9F0, &D_801D3628->unk800, sizeof(D_801D3628->unk800), 1);
+            func_800B2A00(&D_801AF9E0, D_801D3628->unk0, sizeof(D_801D3628->unk0[0]), D_801B1BD4_UNK0_COUNT);
+            task = func_800B2A84(&D_801AF9F0, func_801A7918);
+            // the fill clears everything after the node, as whole words
+            effectFillWords((s32 *)&task->unkC, 0, (sizeof(*task) - sizeof(task->node)) / sizeof(s32));
+            effectPoseInit(&D_801AABF0, task->unk30, sizeof(task->unk30));
+            task->unkE = D_801D3600->anims->unk010;
+            task->unk28.vx = task->unk28.vy = task->unk28.vz = 0;
+            for (i = 0; i < task->unkE; i++) {
+                task->unk14[i] = &D_800EF2D0[D_801D3600->anims->parts[i].half[0].unk0];
+                func_800C6DEC(task->unk14[i], &pos);
+                pos.vy = task->unk14[i]->unk036 - 0x200;
+                task->unk28.vx += pos.vx;
+                task->unk28.vy += pos.vy;
+                task->unk28.vz += pos.vz;
+            }
+            task->unk28.vx /= task->unkE;
+            task->unk28.vy /= task->unkE;
+            task->unk28.vz /= task->unkE;
+        }
+    }
+    if (arg0->unkF != 0) {
+        func_801A542C(&D_800F02C8, &D_801AFA34);
+        liveTasks = func_800B2B68(&D_801AF9F0);
+        func_800B2B68(&D_801AF9E0);
+        if (arg0->unkF != 0 && liveTasks == 0) {
+            return 2;
+        }
+    }
+    arg0->unkC++;
+    return 0;
+}
 
 func_800B2A84_List *func_801A86B0(EffectAnimSet *arg0) {
     func_801A83E0_arg0 *task;
