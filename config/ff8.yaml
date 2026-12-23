@@ -4192,6 +4192,7 @@ binaries:
     vram: 0x801A0000
     subsegments:
     - [0x0, c, effect_019]
+    - [0x79C, c, lib/common]
     - [0xF0C, c, lib/rotz]
     - [0x1098, c, lib/heading]
     - [0x10C8, c, lib/entity]
@@ -5196,6 +5197,7 @@ binaries:
     vram: 0x801A0000
     subsegments:
     - [0x0, c, effect_047]
+    - [0x7D4, c, lib/common]
     - [0xF44, c, lib/rotz]
     - [0x10D0, c, lib/heading]
     - [0x1100, c, lib/scatter]
@@ -6865,6 +6867,7 @@ binaries:
     vram: 0x80190000
     subsegments:
     - [0x0, c, effect_095]
+    - [0x800, c, lib/common]
     - [0xF70, c, lib/rotz]
     - [0x10FC, c, lib/heading]
     - [0x112C, c, lib/scatter]
@@ -6907,6 +6910,7 @@ binaries:
     vram: 0x80190000
     subsegments:
     - [0x0, c, effect_096]
+    - [0x7E4, c, lib/common]
     - [0xF54, c, lib/rotz]
     - [0x10E0, c, lib/heading]
     - [0x1110, c, lib/scatter]
@@ -6950,6 +6954,7 @@ binaries:
     vram: 0x80190000
     subsegments:
     - [0x0, c, effect_097]
+    - [0x358, c, lib/common]
     - [0xAC8, c, lib/rotz]
     - [0xC54, c, lib/heading]
     - [0xC84, c, lib/scatter]
@@ -6992,6 +6997,7 @@ binaries:
     vram: 0x80190000
     subsegments:
     - [0x0, c, effect_098]
+    - [0x358, c, lib/common]
     - [0xAC8, c, lib/rotz]
     - [0xC54, c, lib/heading]
     - [0xC84, c, lib/scatter]
@@ -7035,6 +7041,7 @@ binaries:
     vram: 0x80190000
     subsegments:
     - [0x0, c, effect_099]
+    - [0x800, c, lib/common]
     - [0xF70, c, lib/rotz]
     - [0x10FC, c, lib/heading]
     - [0x112C, c, lib/scatter]
@@ -7081,6 +7088,7 @@ binaries:
     vram: 0x80190000
     subsegments:
     - [0x0, c, effect_100]
+    - [0x390, c, lib/common]
     - [0xB00, c, lib/rotz]
     - [0xC8C, c, lib/heading]
     - [0xCBC, c, lib/scatter]
