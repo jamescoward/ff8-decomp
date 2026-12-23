@@ -141,13 +141,23 @@
   "updated": "2026-12-20"
  },
  "asm/ovl/menupty/nonmatchings/menupty/func_801E6DDC": {
-  "attempts": 1,
-  "model": "deepseek-v4.1-flash",
-  "notes": [
-   "out of time before round 3"
+  "attempts": 2,
+  "best_diff": 0,
+  "hint_rounds": [
+   {
+    "best_after": 0,
+    "best_before": null,
+    "date": "2026-12-23",
+    "status": "matched"
+   }
   ],
-  "status": "stuck",
-  "updated": "2026-12-20"
+  "model": "opus",
+  "notes": [
+   "out of time before round 3",
+   "Gets a character index from func_801E59AC and, unless it is INVALID_ID, draws that character's name, current level, and current and maximum HP, in a colour chosen from their status flags. It then always draws a 170 by 40 menu window at arg3 + 192, arg4 + 176 and returns the result of DrawMenuWindow; its only caller is func_801E7318 in the same file."
+  ],
+  "status": "matched",
+  "updated": "2026-12-23"
  },
  "asm/ovl/menupty/nonmatchings/menupty/func_801E6F54": {
   "attempts": 1,
