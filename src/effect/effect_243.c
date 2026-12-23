@@ -3441,7 +3441,29 @@ void func_801AA088(void) {
 
 INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801AA0D0);
 
-INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801AA220);
+void func_801AA220(void) {
+    // The match needs the flags sign-extended when loaded but not on every pass, so an s32 and a cast.
+    s32 flags = (s16)D_801CCF60->unk4A;
+    // The tables hold byte offsets, and GET_OFFSET adds in the wrong order for the match.
+    u8 *src = (u8 *)&func_801A11DC(D_801CCF7C[1])->unk8C;
+    u8 *dst = (u8 *)D_801CCF78->unk50;
+    s32 offset; // the match needs one local for both byte offsets
+    s32 value;
+    s32 i;
+
+    for (i = 0; i < D_801CCF78_STRUCT_UNK50_COUNT; i++) {
+        if (flags & D_801CCF60_STRUCT_UNK4A_FLAG_8000) {
+            offset = D_801AE678[i];
+            value = func_801A1674(*(s16 *)&src[offset]) << 16;
+            offset = D_801AE670[i];
+            *(s32 *)&dst[offset] += value;
+        }
+        flags <<= 1;
+    }
+    D_801AE2F0[D_801CCF78->unk18.bytes[0]]();
+    func_801A3410();
+    D_801CCF7C += 2;
+}
 
 void func_801AA344(void) {
     s32 angle = func_801A1674(4096);
