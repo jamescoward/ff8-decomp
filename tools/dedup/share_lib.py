@@ -847,7 +847,7 @@ def apply_plan(plan):
             if kind != "lib" or not unit:
                 continue
             header = '#include "effect/%s.h"' % name
-            for old, new in renamed.items():
+            for old, new in {**{sym: sym for sym in plan.symbols}, **renamed}.items():
                 for path in list(files):
                     views = {v for v in re.findall(r"\b%s(_\w+)" % re.escape(old), files[path])
                              if new + v in P.direct_provides(header)}

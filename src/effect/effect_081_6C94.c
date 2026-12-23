@@ -7,6 +7,7 @@
 #include "effect/lib/particle.h"
 #include "effect/effect_081_1EBC.h"
 #include "effect/effect_081_6C94.h"
+#include "effect/lib/func_801A29E8.h"
 
 void effectBuildMeshPacket(EffectParticle *particle, EffectPoseStep *step) {
     func_801A4EC0_arg0 *prim;
@@ -24,16 +25,16 @@ void effectBuildMeshPacket(EffectParticle *particle, EffectPoseStep *step) {
         prim->unkC = particle->unk1CE;
     }
     prim->unk10 = 0;
-    prim->unk1E = 0;
-    prim->unk1C = 0;
-    prim->unk22 = 0x100;
-    prim->unk20 = 0x100;
+    prim->unk1C.y = 0;
+    prim->unk1C.x = 0;
+    prim->unk1C.h = 0x100;
+    prim->unk1C.w = 0x100;
     prim->unk18 = 0;
     prim->unk1A = 0;
-    prim->unk26 = 0;
-    prim->unk24 = 0;
-    prim->unk2A = 0x100;
-    prim->unk28 = 0x100;
+    prim->unk24.y = 0;
+    prim->unk24.x = 0;
+    prim->unk24.h = 0x100;
+    prim->unk24.w = 0x100;
     if (particle->copies == 1) {
         u32 *ot;
 
