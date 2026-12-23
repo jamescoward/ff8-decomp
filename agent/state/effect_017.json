@@ -20,6 +20,16 @@
   "status": "matched",
   "updated": "2026-12-23"
  },
+ "asm/ovl/effect_017/nonmatchings/effect_017_1038/func_801A15D4": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "The per-frame step of the task that func_801A17A8 installs for this effect. Each call it switches D_801C5088 between two buffers in the D_801C508C work area and sets flag 0x1000 on the battle slot in D_801C5068. When its counter is 1 it clears slot flag 0x4, sets up two task pools (1 entry and 128 entries), and starts func_801A111C with a vibration and a pose. It then runs both pools every frame, and once both are empty it clears flag 0x1000 and returns 2. Otherwise it returns 0, with the counter capped at 10."
+  ],
+  "status": "matched",
+  "updated": "2026-12-23"
+ },
  "asm/ovl/effect_017/nonmatchings/effect_017_1038/func_801A17A8": {
   "attempts": 1,
   "best_diff": 0,
