@@ -3,7 +3,6 @@
  * @brief Soft
  */
 #include "common.h"
-#include "effect/effect_292.h"
 #include "effect/effect_292_3038.h"
 
 static void func_801A0000(s32 arg0) {
