@@ -780,27 +780,33 @@ void func_800D0970(P_TAG *arg0, DRAWENV *arg1, s32 arg2) {
     func_800DAA30(D_800EF724);
 }
 
-#ifdef NON_MATCHING
-void func_800D09F0(s32 arg0, DISPENV *arg1, DRAWENV *arg2, DRAWENV *arg3) {
+/**
+ * Part of func_800D09F0 below, kept as a separate inline function because the
+ * match needs it: written inside func_800D09F0, gcc keeps the scratchpad address
+ * in one register instead of loading it for each access.
+ */
+static inline void func_800D09F0_inline(void) {
     func_800D09F0_scratch *spad;
 
     spad = (func_800D09F0_scratch *)getScratchAddr(0xE4);
-    g_activeDrawEnv = arg2;
-    if (arg0 == 0) {
-        arg0 = 1;
-    }
-    func_800D0714(arg0, arg1, arg3);
-    if (getOpenDialogScale(3) == ONE) {
-        getDialogRect(3, &D_800FB420);
-        spad->unk2E = 1;
-    } else {
-        spad->unk2E = 0;
-    }
-    func_800DDEE0();
     if (spad->unk1E & BATTLE_SCRATCH_UNK1E_FLAG_UNK80) {
         startVibration(g_unpauseVibrationPattern, 1, 1);
         spad->unk1E &= ~BATTLE_SCRATCH_UNK1E_FLAG_UNK80;
     }
+}
+
+void func_800D09F0(s32 arg0, DISPENV *arg1, DRAWENV *arg2, DRAWENV *arg3) {
+    g_activeDrawEnv = arg2;
+    arg0 = arg0 ? arg0 : 1;
+    func_800D0714(arg0, arg1, arg3);
+    if (getOpenDialogScale(3) == ONE) {
+        getDialogRect(3, &D_800FB420);
+        ((func_800D09F0_scratch *)getScratchAddr(0xE4))->unk2E = 1;
+    } else {
+        ((func_800D09F0_scratch *)getScratchAddr(0xE4))->unk2E = 0;
+    }
+    func_800DDEE0();
+    func_800D09F0_inline();
     if (D_800FB42C == 0) {
         stepVibrations();
     } else {
@@ -811,9 +817,6 @@ void func_800D09F0(s32 arg0, DISPENV *arg1, DRAWENV *arg2, DRAWENV *arg3) {
     PutDrawEnv(arg2);
     swapDisplayList();
 }
-#else
-INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object17", func_800D09F0);
-#endif
 
 #ifdef NON_MATCHING
 void func_800D0B0C(void) {
@@ -827,7 +830,37 @@ void func_800D0B0C(void) {
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object17", func_800D0B0C);
 #endif
 
+#ifdef NON_MATCHING
+void func_800D0B24(void) {
+    u8 *savedGp;
+    s32 i;
+
+    SetPlayTimePaused(0);
+    GP_SAVE_SET(savedGp, getScratchAddr(0xE4));
+    EnterCriticalSection();
+    resetAllDialogs();
+    stopVibration(-1);
+    closeThreadSafe(D_800FB44C);
+    setCountdownVisible(0);
+    ExitCriticalSection();
+    SetAutoRepeatButtonMask(0, 0, 0xFFF);
+    SetAutoRepeatButtonMask(0, 1, 0x5000);
+    SetAutoRepeatButtonMask(0, 2, 0xA000);
+    SetAutoRepeatButtonMask(0, 3, 0x900);
+    SetVibrationIntensity(0, 0, 0);
+    for (i = 0; i < 8; i++) {
+        func_800DF804(i, 0, 0);
+    }
+    if (((func_800D0C3C_scratch *)getScratchAddr(0xE4))->unk20 & 0xF) {
+        g_gameState.config.flags |= CONFIG_UNK_10;
+    } else {
+        g_gameState.config.flags &= ~CONFIG_UNK_10;
+    }
+    StopGamePadVibration();
+}
+#else
 INCLUDE_ASM("asm/ovl/battle/nonmatchings/bc_object17", func_800D0B24);
+#endif
 
 void func_800D0C3C(void) {
     func_800D0C3C_block *block;
