@@ -601,7 +601,17 @@ void func_801A3460(void) {
     dst->unk98 = src->unk98;
 }
 
-INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A34C4);
+void func_801A34C4(void) {
+    D_801CCF78_Struct *src = func_801A11DC(*D_801CCF78->unkA0);
+    D_801CCF78_Struct *dst = D_801CCF78;
+    s32 val5E = dst->unk5C.half.unk2;
+    s32 val62 = dst->unk60.half.unk2;
+    s32 val66 = dst->unk64.half.unk2;
+
+    dst->unk94 = src->unk94 + val5E;
+    dst->unk96 = src->unk96 + val62;
+    dst->unk98 = src->unk98 + val66;
+}
 
 INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A3540);
 
