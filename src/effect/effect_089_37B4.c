@@ -4,6 +4,8 @@
  */
 #include "common.h"
 #include "battle.h"
+#include "effect.h"
+#include "effect/effect_089_37B4.h"
 
 typedef struct {
     /** 0x00 */ u8 unk0;
@@ -75,7 +77,14 @@ INCLUDE_ASM("asm/ovl/effect_089/nonmatchings/effect_089_37B4", func_801A3F9C);
 
 INCLUDE_ASM("asm/ovl/effect_089/nonmatchings/effect_089_37B4", func_801A4248);
 
-INCLUDE_ASM("asm/ovl/effect_089/nonmatchings/effect_089_37B4", func_801A4494);
+static void func_801A4494(s32 arg0, s32 arg1, SVECTOR *arg2) {
+    s32 cosArg0;
+
+    cosArg0 = rcos(arg0);
+    arg2->vy = -rsin(arg0);
+    arg2->vx = (rsin(arg1) * cosArg0) >> 12;
+    arg2->vz = (-rcos(arg1) * cosArg0) >> 12;
+}
 
 INCLUDE_ASM("asm/ovl/effect_089/nonmatchings/effect_089_37B4", func_801A451C);
 
