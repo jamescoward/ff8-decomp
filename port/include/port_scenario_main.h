@@ -26,6 +26,14 @@
         }                                                   \
     } while (0)
 
+static void port_scenario_join(int slot, int character) {
+    if (character != PORT_SCENARIO_UNSET) {
+        PORT_SCENARIO_SET(g_gameState.mainData.party.partyMembers[slot], character);
+        PORT_SCENARIO_SET(g_gameState.battleParty[slot], character);
+        PORT_SCENARIO_SET(g_gameState.chars[character].exists, g_gameState.chars[character].exists | CHAR_FLAG_PRESENT);
+    }
+}
+
 static void port_scenario_apply(void) {
     if (port_scenario.kind == PORT_SCENARIO_NONE) {
         return;
@@ -38,6 +46,9 @@ static void port_scenario_apply(void) {
     PORT_SCENARIO_SET(g_fieldContext.position_y, port_scenario.y);
     PORT_SCENARIO_SET(g_fieldContext.spawnTriIdx, port_scenario.triangle);
     PORT_SCENARIO_SET(g_fieldContext.facingDirection, port_scenario.facing);
+    port_scenario_join(1, port_scenario.party1);
+    port_scenario_join(2, port_scenario.party2);
+    PORT_SCENARIO_SET(*(u16 *)((u8 *)&g_gameState.fieldVars + 256), port_scenario.var256);
     switch (port_scenario.kind) {
     case PORT_SCENARIO_WORLD:
         PORT_SCENARIO_SET(g_gameMode, GAME_MODE_WORLD);

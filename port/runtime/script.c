@@ -9,6 +9,9 @@
  *                          0x0040 Cross, 0 none), until the next --pad
  *   --frame VBLANK:FILE    write the frame shown at that vblank to FILE, a binary PPM
  *   --frames N             end the program, with status 0, at that vblank
+ *   --pad-random SEED      instead of --pad, press buttons at random: mostly walking and Cross, at times
+ *                          the others. The same seed presses the same buttons
+ *   --no-wait              don't wait for vblanks: the game runs as fast as it can, its sound as always
  *   --wav FILE             write the sound to FILE from the sound driver's start on (wav.c)
  *   --continue-missing     log a call to a function with no C and return 0 from it
  *
@@ -28,6 +31,9 @@ static struct {
 } pad_steps[MAX_PAD_STEPS];
 static int npad_steps, pad_step;
 static unsigned int vblanks, last_vblank;
+static uint32_t random_state;
+static unsigned int random_until;
+static int no_wait;
 
 /* The frames to write, in vblank order. */
 #define MAX_FRAMES 64
@@ -67,9 +73,40 @@ static void hold_pad(unsigned int pressed) {
     Psyz_PadsSet(1, frame, sizeof frame);
 }
 
+static unsigned int random_below(unsigned int n) {
+    random_state = random_state * 1103515245u + 12345u;
+    return (random_state >> 16) % n;
+}
+
+static void random_pad(void) {
+    static const unsigned short ways[] = {0x1000, 0x3000, 0x2000, 0x6000, 0x4000, 0xC000, 0x8000, 0x9000};
+    static const unsigned short others[] = {0x0010, 0x0020, 0x0080, 0x0004, 0x0008, 0x0001, 0x0002};
+    static unsigned int buttons;
+    static int paused;
+    if (vblanks >= random_until) {
+        unsigned int what = random_below(100);
+        if (paused) {
+            what = 99;
+        }
+        buttons = what < 55 ? ways[random_below(8)] : what < 85 ? 0x0040 : what < 93 ? 0 : others[random_below(7)];
+        if (what == 99) { /* the pause screen, which the next press leaves */
+            buttons = 0x0800;
+            paused = !paused;
+        }
+        random_until = vblanks + (what < 55 ? 10 + random_below(80) : 4 + random_below(8));
+    } else if (random_until - vblanks == 2) {
+        buttons = 0; /* released before the next one */
+    }
+    hold_pad(buttons);
+}
+
 /* A run from a fixture has a digital pad with nothing pressed until --pad says otherwise, so it
  * doesn't depend on what is plugged in. */
 static void script_pad(void) {
+    if (random_state) {
+        random_pad();
+        return;
+    }
     while (pad_step < npad_steps && pad_steps[pad_step].vblank <= vblanks) {
         pad_step++;
     }
@@ -81,10 +118,14 @@ static void script_pad(void) {
 }
 
 int port_script_active(void) {
-    return npad_steps || nframes || last_vblank || port_scenario.kind != PORT_SCENARIO_NONE;
+    return random_state || no_wait || npad_steps || nframes || last_vblank || port_scenario.kind != PORT_SCENARIO_NONE;
 }
 
 void port_script_vsync(void) {
+    if (no_wait) {
+        Psyz_VideoSetVsyncMode(PSYZ_VSYNC_LIMITLESS);
+        no_wait = 0;
+    }
     if (port_scenario_waiting()) {
         hold_pad(port_scenario_title_pad());
         return;
@@ -136,8 +177,16 @@ int port_script_option(const char *name, const char *value) {
         port_missing_continue = 1;
         return 1;
     }
+    if (port_strcmp(name, "--no-wait") == 0) {
+        no_wait = 1;
+        return 1;
+    }
     if (!value) {
         return 0;
+    }
+    if (port_strcmp(name, "--pad-random") == 0) {
+        random_state = (unsigned int)strtoul(value, NULL, 0) * 2 + 1;
+        return 2;
     }
     if (port_strcmp(name, "--pad") == 0) {
         return parse_pad(value) == 0 ? 2 : -1;
