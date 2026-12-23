@@ -144,6 +144,23 @@
   "status": "matched",
   "updated": "2026-12-23"
  },
+ "asm/ovl/effect_146/nonmatchings/effect_146/func_801A187C": {
+  "attempts": 1,
+  "hint_rounds": [
+   {
+    "best_after": null,
+    "best_before": null,
+    "date": "2026-12-23",
+    "status": "skipped"
+   }
+  ],
+  "model": "opus",
+  "notes": [
+   "for a person: blocked in round 1: One GTE sequence, used seven times (first at 0x801A1A38-0x801A1A44, last at 0x801A1ED0-0x801A1EDC), has no macro in include/psxsdk/: addiu $v0, <address of an SVECTOR's pad> / lh $t4, 0($v0) / nop / mtc2 $t4, $8, which loads IR0 from memory. The existing gte_lddp takes a value, so gcc loads the pad itself (lhu into $s5) and the result is 7 instructions short. gcc never emits mtc2, so only a new macro can produce it. With the stand-in gte_lddp_mem in permuter/func_801A187C/base.c, all 562 instructions match. A person has to decide whether that macro may go in, and where: include/psxsdk/inline_c.h, or the .c file, as menumain2b.c does with its own. I don't know its original SDK name. The same load into $8 also appears in effect_145 func_801A0138, effect_169 func_801A1248 and effect_172 func_801A00F4."
+  ],
+  "status": "skipped",
+  "updated": "2026-12-23"
+ },
  "asm/ovl/effect_146/nonmatchings/effect_146/func_801A2144": {
   "attempts": 1,
   "hint_rounds": [
