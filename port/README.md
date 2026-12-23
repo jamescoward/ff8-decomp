@@ -126,6 +126,12 @@ and PSY-Z's SDL: `git -C port/psyz submodule update --init external/SDL`. Everyt
   crash: nearly all of them unpack a model past the end of main RAM, because a script asks for one
   that the field's model table doesn't have in the form the loader reads. The PS1 stops in every one
   of those that was tried there (72, 83, 93, 96, 100, 122, 186 and 200) too.
+- `python3 port/tools/soak.py --disc DISC.cue --party 1,5` plays every field of the disc for 2000
+  vblanks with random buttons and three characters in the party, and lists what stopped the program, with
+  the stack where it crashed. It takes about an hour on four cores. `--kind battle` and `--kind world` do
+  the same for encounters and world map entrances. It runs on `--pad-random SEED` (random buttons),
+  `--no-wait` (no waiting for vblanks) and a fixture's `party1=`, `party2=` and `var256=`. Before calling a
+  crash the port's, see whether the PS1 gets through the same place (`ram_compare.py`).
 - `python3 port/tools/ram_compare.py --disc DISC.cue port/scenarios/field.txt` compares the
   program's `psx_ram` with a PS1's main RAM at the same frame of a fixture (task C8), which shows
   where the port behaves differently from the game. It needs the emulator (`bash

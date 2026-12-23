@@ -15,6 +15,7 @@
 #include <psyz/gpu.h>
 #include <psyz/gte.h>
 #include <psyz/spu.h>
+#include <psyz/arena.h>
 #include <kernel.h>
 #include <libapi.h>
 #include <libgpu.h>
@@ -210,6 +211,14 @@ void SetFogFar(long a, long h) {
 }
 
 /* --- libgpu ------------------------------------------------------------------------------------- */
+
+/* port_mem.h */
+void *port_list_memory(void **kept, unsigned int size) {
+    if (!*kept) {
+        *kept = Psyz_ArenaAlloc(size);
+    }
+    return *kept;
+}
 
 void SetDrawStp(DR_STP *p, int pbw) {
     setlen(p, 2);

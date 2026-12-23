@@ -26,16 +26,6 @@
   "status": "matched",
   "updated": "2026-12-19"
  },
- "asm/ovl/menucrd/nonmatchings/menucrd/GetCardAttribute": {
-  "attempts": 1,
-  "best_diff": 2,
-  "model": "deepseek-v4.1-flash",
-  "notes": [
-   "for a person: blocked in round 2: The plain switch matches the instruction sequence, but the two name-pointer paths require symbol-relative negative offsets: `(u8 *)D_801E7182 - 2` and `(u8 *)&D_801E7772 - 0x66`. Their real bases 0x801E7180 and 0x801E770C have no symbols and config is off limits; expressing them as fields of a struct over D_801E7090 changes the emitted immediates and relocations (34 instructions differ), so the match needs a human decision on the raw offsets or base symbols."
-  ],
-  "status": "skipped",
-  "updated": "2026-12-16"
- },
  "asm/ovl/menucrd/nonmatchings/menucrd/func_801E5ABC": {
   "attempts": 1,
   "best_diff": 0,
@@ -125,5 +115,16 @@
   ],
   "status": "matched",
   "updated": "2026-12-16"
+ },
+ "asm/ovl/menucrd/nonmatchings/menucrd2/GetCardAttribute": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Its switch table sits 4 bytes off the 8-byte alignment gcc gives a table inside a file, so the function is in a source file of its own, menucrd2. The table of the last function before it is menucrd's.",
+   "Returns one value about a card, picked by the second argument: its page, one of five bytes of its g_cardStats entry, or a pointer to its name."
+  ],
+  "status": "matched",
+  "updated": "2026-12-23"
  }
 }

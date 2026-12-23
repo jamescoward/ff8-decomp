@@ -16,6 +16,10 @@
  *   vehicle=        world: what the player is on or in
  *   battle=ID       battle: the encounter, met on the world map
  *   buffer=         battle: which of its two display buffers (0 or 1) is in use when the stage shows
+ *   party1= party2= the characters who are with Squall, by id (1 Zell, 2 Irvine, 3 Quistis, 4 Rinoa,
+ *                   5 Selphie)
+ *   var256=N        the field scripts' variable 256, which most of them look at to see how far the
+ *                   story is
  *   reads=F,F,...   battle: the frames, counted as --ram-at counts them, in which the first reads the
  *                   battle starts after frame 1 count as done. A PS1 takes longer over each than the port
  *   pad=F:B,F:B,... pad 1's buttons from frame F of the mode on, counted as --ram-at counts them, as
@@ -37,7 +41,7 @@
 PortScenario port_scenario = {
     PORT_SCENARIO_NONE,  PORT_SCENARIO_UNSET, PORT_SCENARIO_UNSET, PORT_SCENARIO_UNSET, PORT_SCENARIO_UNSET,
     PORT_SCENARIO_UNSET, PORT_SCENARIO_UNSET, PORT_SCENARIO_UNSET, PORT_SCENARIO_UNSET, PORT_SCENARIO_UNSET,
-    PORT_SCENARIO_UNSET, PORT_SCENARIO_UNSET,
+    PORT_SCENARIO_UNSET, PORT_SCENARIO_UNSET, PORT_SCENARIO_UNSET, PORT_SCENARIO_UNSET, PORT_SCENARIO_UNSET,
 };
 
 #define MAX_READS 16
@@ -64,7 +68,8 @@ static const struct {
     {"facing", &port_scenario.facing},     {"entrance", &port_scenario.entrance},
     {"vehicle", &port_scenario.vehicle},   {"battle", &port_scenario.battle},
     {"seed", &port_scenario.seed},         {"buffer", &port_scenario.buffer},
-    {"movie", &port_scenario.movie},
+    {"movie", &port_scenario.movie},       {"party1", &port_scenario.party1},
+    {"party2", &port_scenario.party2},     {"var256", &port_scenario.var256},
 };
 
 /* A whole decimal or 0x number, with an optional minus sign. Returns 0 when s isn't one. */
