@@ -18,6 +18,8 @@ typedef struct {
     /** 0x0E */ u8 padE[0x10 - 0xE];
 } func_801A5440_arg0;
 
+#define FUNC_801A5440_ARG0_UNKC_FLAG_1 0x1
+
 typedef struct {
     /** 0x00 */ u8 pad0[0xC];
     /** 0x0C */ s16 unkC;
@@ -36,9 +38,12 @@ extern func_801A5440_arg0 D_801CBECC[D_801CBECC_COUNT];
 extern func_800B2A84_List D_801CBEEC;
 extern func_801A4EA4_arg0 D_801CBEFC[D_801CBEFC_COUNT];
 extern func_800B2A84_List D_801CCD0C;
+extern u8 D_801CCD1C[2][0x8000];
+extern u8 *D_801DCD1C;
+extern s32 D_801DCD20;
 
 s32 func_801A4EA4(func_801A4EA4_arg0 *arg0);
-s32 func_801A5440(func_801A5440_arg0 *arg0);
+static s32 func_801A5440(func_801A5440_arg0 *arg0);
 
 func_800B2A84_List *func_801A0000(EffectAnimSet *arg0) {
     func_801A5440_arg0 *root;
@@ -113,4 +118,12 @@ INCLUDE_ASM("asm/ovl/effect_146/nonmatchings/effect_146", func_801A4D10);
 
 INCLUDE_ASM("asm/ovl/effect_146/nonmatchings/effect_146", func_801A4EA4);
 
-INCLUDE_ASM("asm/ovl/effect_146/nonmatchings/effect_146", func_801A5440);
+static s32 func_801A5440(func_801A5440_arg0 *arg0) {
+    s32 done;
+
+    D_801DCD20 = arg0->unkC & FUNC_801A5440_ARG0_UNKC_FLAG_1;
+    D_801DCD1C = D_801DCD20 ? D_801CCD1C[1] : D_801CCD1C[0];
+    done = func_800B2B68(&D_801CCD0C) == 0 ? 2 : 0;
+    arg0->unkC++;
+    return done;
+}
