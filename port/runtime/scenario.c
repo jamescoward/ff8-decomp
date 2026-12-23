@@ -96,7 +96,7 @@ static int parse_number(const char *s, int *out) {
 }
 
 void port_scenario_load(const char *path) {
-    char line[128];
+    char line[512]; /* pad= can be long */
     unsigned int lineno = 0, i;
     FILE *f = fopen(path, "r");
     if (!f) {
@@ -105,6 +105,9 @@ void port_scenario_load(const char *path) {
     while (fgets(line, sizeof line, f)) {
         char *value, *end = line + port_strlen(line);
         lineno++;
+        if (end == line + sizeof line - 1 && end[-1] != '\n') {
+            port_fatal("%s:%u: the line is longer than %d characters", path, lineno, (int)sizeof line - 2);
+        }
         while (end > line && (end[-1] == '\n' || end[-1] == '\r' || end[-1] == ' ' || end[-1] == '\t')) {
             *--end = 0;
         }
