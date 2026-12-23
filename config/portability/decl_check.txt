@@ -34,7 +34,6 @@ IMPLICIT cdReadSync src/ovl/field_init/field_init.c # including cdrom.h gives a 
 IMPLICIT decodeMessage src/menu/menushop/menushop.c # including numstr.h gives a compile error, new warnings or different code: the call and the declaration disagree
 IMPLICIT decodeMessage src/menu/menushop/menushop2.c # including numstr.h gives a compile error, new warnings or different code: the call and the declaration disagree
 IMPLICIT drawMessageText src/menu/menutest/menutest.c # including ui/text.h gives a compile error, new warnings or different code: the call and the declaration disagree
-IMPLICIT drawMessageText src/menu/menutips/menutips.c # including ui/text.h gives a compile error, new warnings or different code: the call and the declaration disagree
 IMPLICIT drawNumberMenuTint src/menu/menumain/menumain2b.c # including battle_results/number.h gives a compile error, new warnings or different code: the call and the declaration disagree
 IMPLICIT encodeCardFilename src/field/fe_object1.c # no header declares it yet
 IMPLICIT findBattlePartySlot src/field/fe_object4.c # no header declares it yet
@@ -199,7 +198,6 @@ IMPLICIT func_801E2ABC src/menu/menugf/menugf.c # no header declares it yet
 IMPLICIT func_801E2ABC src/menu/menujnc2/menujnc2.c # no header declares it yet
 IMPLICIT func_801E2ABC src/menu/menupty/menupty.c # no header declares it yet
 IMPLICIT func_801E59B4 src/menu/menutest/menutest.c # no header declares it yet
-IMPLICIT func_801E6018 src/menu/menutips/menutips.c # no header declares it yet
 IMPLICIT func_801F5984 src/menu/menugf/menugf.c # no header declares it yet
 IMPLICIT func_801F5984 src/menu/menuitem/menuitem.c # no header declares it yet
 IMPLICIT func_801F5984 src/menu/menujnc2/menujnc2.c # no header declares it yet
@@ -217,7 +215,6 @@ IMPLICIT intToDecStringShort src/menu/menutest/menutest.c # including numstr.h g
 IMPLICIT loadSubOverlay src/menu/menutips/menutips.c # including overlay.h gives a compile error, new warnings or different code: the call and the declaration disagree
 IMPLICIT lookupFieldTable src/field/fe_object7.c # no header declares it yet
 IMPLICIT measureMessage src/menu/menutest/menutest.c # including ui/text.h gives a compile error, new warnings or different code: the call and the declaration disagree
-IMPLICIT measureMessage src/menu/menutips/menutips.c # including ui/text.h gives a compile error, new warnings or different code: the call and the declaration disagree
 IMPLICIT memcopy src/battle/bc_object1.c # no header declares it yet
 IMPLICIT memcopy src/ovl/field_init/field_init.c # no header declares it yet
 IMPLICIT modifyItemQuantity src/menu/menusav/menusav.c # including item.h gives a compile error, new warnings or different code: the call and the declaration disagree
@@ -228,7 +225,6 @@ IMPLICIT resolveKernelPtr src/battle/bc_object7.c # no header declares it yet
 IMPLICIT resolveKernelPtr src/battle/bc_object9.c # no header declares it yet
 IMPLICIT setGaugeValue src/field/fe_object9.c # including ui/gauge.h gives a compile error, new warnings or different code: the call and the declaration disagree
 IMPLICIT setMenuBrightness src/menu/menutest/menutest.c # including ui/text.h gives a compile error, new warnings or different code: the call and the declaration disagree
-IMPLICIT setMenuBrightness src/menu/menutips/menutips.c # including ui/text.h gives a compile error, new warnings or different code: the call and the declaration disagree
 IMPLICIT setNodeDoneFlag src/tripletriad/be_object1b.c # including tripletriad/be_object3.h gives a compile error, new warnings or different code: the call and the declaration disagree
 IMPLICIT setupWorldMapView src/world/we_object0.c # no header declares it yet
 IMPLICIT setupWorldRender src/world/we_object0.c # no header declares it yet
