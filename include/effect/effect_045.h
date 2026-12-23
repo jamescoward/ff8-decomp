@@ -19,6 +19,7 @@ s32 func_801A0228(s16 arg0);
 s32 func_801A02F0(s16 arg0);
 s32 func_801A0310(s16 arg0);
 void func_801A0330(void);
+void func_801A0364(void);
 void effectMatrixIdentity(MATRIX *m);
 void effectMatrixRotX(MATRIX *m, s32 angle);
 void effectMatrixRotY(MATRIX *m, s32 angle);
