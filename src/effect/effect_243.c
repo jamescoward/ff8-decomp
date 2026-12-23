@@ -2975,7 +2975,38 @@ void func_801AB810(void) {
 void func_801AB818(void) {
 }
 
-INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801AB820);
+void func_801AB820(void) {
+    // The four bytes of the colour are read as one word.
+    u32 color = *(u32 *)&D_800E3D10;
+    SVECTOR *offset;
+    s32 channel;
+    s32 red;
+    s32 green;
+    s32 blue;
+    u32 *dest;
+
+    if (D_801CCF60->unk4A >> 9) {
+        offset = &D_801CCF78->unk8C;
+    } else {
+        offset = &D_801CCF78->unk94;
+    }
+    // The match needs channel shared by all three colours; separate expressions give other registers.
+    channel = color & 0xFF;
+    red = channel - 0x80;
+    // The match needs the cast; without it this is a logical shift.
+    channel = (s32)(color & 0xFF00) >> 8;
+    green = channel - 0x80;
+    channel = (color >> 16) & 0xFF;
+    blue = channel - 0x80;
+    D_801CCF5C->unkF0.fields.unk0.word = offset->vx + red;
+    D_801CCF5C->unkF0.fields.unk4 = offset->vy + green;
+    D_801CCF5C->unkF0.fields.unk8 = offset->vz + blue;
+    func_801A20C4();
+    // The match needs a pointer to the field; a direct store is moved after the D_801CCF7C update.
+    dest = &D_801CCF6C->unk60[D_801CCF78->unk18.bytes[3]]->unk028.word;
+    *dest = D_801CCF5C->unkF0.fields.unkC.word;
+    D_801CCF7C++;
+}
 
 void func_801AB908(void) {
     BattleTint *tint;
