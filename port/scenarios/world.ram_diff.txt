@@ -24,7 +24,6 @@ D_80075028+0x20-0x24 # the same voice's bit
 D_80077368+0x0-0x4 # the same voice's bit
 
 # Vblank counts, and how long the world map waited for the CD.
-0x800C4FD3-0x800C4FD7 # the seeds of the world map's two random sequences, set from VSync(-1) as it starts (func_8009CCC8, func_8009C8CC)
 D_800C8638 # frames spent waiting for the first blocks of the map
 D_800C53B0 # the countdown to a retry of the read under way, one step per frame of waiting
 D_800E3E70+0x14-0x1C # field_14 and field_18: VSync(-1) when the last streamed read was started
