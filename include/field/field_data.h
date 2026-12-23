@@ -132,13 +132,13 @@ typedef struct {
 /** @brief A field's walkmesh: @c count triangles, then one @ref AdjRec per triangle. */
 typedef struct {
     /* 0x0 */ s32 count;
-    /* 0x4 */ Triangle tris[1];        /* variable length */
+    /* 0x4 */ Triangle tris[0];        /* variable length */
 } TriangleList;
 
 typedef struct {
     /* 0x0 */ u16 count;
     /* 0x2 */ u16 pad2;
-    /* 0x4 */ Triangle tris[1];
+    /* 0x4 */ Triangle tris[0];
 } MovieMask;
 
 /** @brief 6-byte per-triangle adjacency record — neighbor triangle index per edge (0xFFFF = none). */

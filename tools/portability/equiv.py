@@ -124,6 +124,13 @@ and its reason has to say how it was checked (agent/review.md). The options:
     unchanged, is reported as a difference that names the register. With this option naming the
     same register, $v0 isn't compared in those trials only; everything else in them still is,
     and $v0 is compared in every other trial. The summary counts the trials it skipped.
+  - `undefined-arg=REG`: the same for a call argument. On some path the original passes one of $s0
+    to $s7 to a call without ever setting it, so the callee gets whatever the caller left there and
+    no C can pass the same. Such an argument is reported as a difference that names the register.
+    With this option naming the same register, that one argument of that one call isn't compared
+    when it holds the register's starting value and the register still holds it too. The call's
+    target and its other arguments still are, and so is everything else, the same argument in
+    every other call included. The summary counts the trials.
 
 Copies. Many effect overlays hold a copy of the same function. A run over every function checks one
 of them for all when both the original and the C are the same in each: the original's instructions
@@ -386,6 +393,7 @@ class Cpu:
         self.r[31] = RA_SENTINEL
         self.r[30] = 0x5E5E0030
         self.entry = {self.r[i]: REG_NAMES[i] for i in LEFTOVER_REGS}
+        self.unset_args = {}  # {(call number, argument): the saved register it is, never set}
         self.rhi = self.rlo = 0
         self.g = [0] * 64
         for i in range(64):
@@ -427,8 +435,15 @@ class Cpu:
         """The GTE registers as compared: the ignored ones read as 0."""
         return [0 if i in self.gte_ignore else v for i, v in enumerate(self.g)]
 
+    def acknowledge(self):
+        """The unset arguments the `undefined-arg` option covers, for the C's run to leave out too."""
+        return {(n, i, self.calls[n][0]): reg for (n, i), reg in self.unset_args.items()
+                if reg == self.undefined_arg}
+
     kept = {}  # {a handwritten callee's address: the caller-saved registers it leaves alone}
     max_steps = MAX_STEPS
+    undefined_arg = None  # the register an `undefined-arg` option names
+    acknowledged_args = {}  # for the C: the original's unset_args that the option covers, by (call, argument, target)
     call_limit = None  # set for a function that never returns: stop at this many external calls
 
     def external(self, target):
@@ -448,6 +463,14 @@ class Cpu:
         shown = [self.alias.get(a, "stack" if in_stack(a) else a) for a in args]
         if n is None:
             shown = [LEFTOVER if i and leftover(a, i) else s for i, (a, s) in enumerate(zip(args, shown))]
+        for i, a in enumerate(args):
+            reg = self.entry.get(a)
+            if reg is not None and self.r[REG_NAMES.index(reg)] == a:
+                self.unset_args[len(self.calls), i] = reg
+                if reg == self.undefined_arg:
+                    shown[i] = "unset $" + reg
+            if (len(self.calls), i, name) in self.acknowledged_args:
+                shown[i] = "unset $" + self.acknowledged_args[len(self.calls), i, name]
         self.calls.append((name, tuple(shown)))
         self.at_call.append((self.m.digest, hash(tuple(self.gte_seen()))))
         self.m.given += [(a, len(self.calls)) for a in args if sp <= a < STACK_TOP]
@@ -1225,6 +1248,51 @@ def same_as(jobs, imap):
     return {i: group[0] for group in groups.values() for i in group[1:]}
 
 
+def differences(co, wo, cd, wd, is_void, acknowledged=None):
+    """What a caller or a callee could tell apart between one trial's run of the original (co, with
+    the memory it wrote, wo) and of the C (cd, wd), and whether $v0 was left out of that because it
+    is the register `acknowledged` (`undefined-return=`), never set."""
+    diffs, returned = [], False
+    finished = "call limit" not in co.events
+    # An argument register the original never set isn't an argument, whatever the C left in it.
+    calls_d = [(nd, tuple(LEFTOVER if x == LEFTOVER else y for x, y in zip(ao, ad)))
+               if no == nd and len(ao) == len(ad) else (nd, ad)
+               for (no, ao), (nd, ad) in zip(co.calls, cd.calls)] + cd.calls[len(co.calls):]
+    if co.calls != calls_d:
+        i = next((k for k in range(min(len(co.calls), len(calls_d))) if co.calls[k] != calls_d[k]),
+                 min(len(co.calls), len(calls_d)))
+        diffs.append("call #%d: orig %s, C %s" % (i, co.calls[i] if i < len(co.calls) else None,
+                                                   calls_d[i] if i < len(calls_d) else None))
+        for (n, arg), reg in sorted(co.unset_args.items()):
+            if n == i and reg != co.undefined_arg:
+                diffs.append("argument %d of call #%d: the original passes the caller's $%s, which it never set "
+                             "in this trial%s" % (arg, i, reg, "" if co.undefined_arg is None else
+                                                  " (equiv.txt acknowledges $%s)" % co.undefined_arg))
+    elif co.at_call != cd.at_call:
+        i = next(k for k in range(len(co.calls)) if co.at_call[k] != cd.at_call[k])
+        diffs.append("call #%d (%s): %s differ by the time of the call" % (
+            i, co.calls[i][0], " and ".join(
+                what for what, k in (("the stores made", 0), ("the GTE registers", 1))
+                if co.at_call[i][k] != cd.at_call[i][k])))
+    if wo != wd:
+        ks = sorted(k for k in set(wo) | set(wd) if wo.get(k) != wd.get(k))
+        diffs.append("%d memory bytes differ, first at %08X: orig %s, C %s" % (
+            len(ks), ks[0], wo.get(ks[0]), wd.get(ks[0])))
+    leftover_reg = co.entry.get(co.r[2]) if not is_void and finished else None
+    if leftover_reg is not None and leftover_reg == acknowledged:
+        returned = True  # the caller's leftover, as the equiv.txt line acknowledges: not compared
+    elif leftover_reg is not None:
+        diffs.append("v0: the original returns the caller's $%s, which it never set in this trial%s" % (
+            leftover_reg, "" if acknowledged is None else " (equiv.txt acknowledges $%s)" % acknowledged))
+    elif not is_void and finished and co.r[2] != cd.r[2]:
+        diffs.append("v0: orig %08X, C %08X" % (co.r[2], cd.r[2]))
+    if co.gte_seen() != cd.gte_seen():
+        diffs.append("the GTE registers end up different")
+    if co.events != cd.events:
+        diffs.append("events: orig %s, C %s" % (co.events, cd.events))
+    return diffs, returned
+
+
 def check(src, func, binary, trials, verbose, seed=0, opts=None):
     """Returns (agree, total, message, weak): weak lists why agreeing trials are thin evidence.
     opts: the function's options from equiv.txt (see parse_baseline_key)."""
@@ -1308,14 +1376,14 @@ def check(src, func, binary, trials, verbose, seed=0, opts=None):
     seeded_args = opts.get("args", {})
     sites = call_sites(func, binary)
     acknowledged = opts.get("undefined-return")
-    undefined = 0
+    undefined = unset_args = 0
     targets = compared_globals(images, oaddr, oaddr + osize)
     can_run, returns = reachable(images, oaddr, oaddr + osize)
     todo = [(t, False) for t in range(seed, seed + trials)]
     if targets:
         todo += [(t, True) for t in range(seed + trials, seed + trials + trials // 2)]
     paths, bad, hits, skipped, first = set(), 0, {}, 0, []
-    def run_one(which, t, seeded, call_limit, again):
+    def run_one(which, t, seeded, call_limit, again, original=None):
         mem = Mem(t, (dimg if which == "draft" else []) + images, aligned=aligned, all_aligned=again)
         if seeded:
             for (addr, size), values in sorted(targets.items()):
@@ -1342,7 +1410,9 @@ def check(src, func, binary, trials, verbose, seed=0, opts=None):
         cpu = Cpu(mem, lo, hi, protos, names, t, args, stops if which == "draft" else (), gp, gte_ignore)
         if which == "draft":
             cpu.alias = alias
+            cpu.acknowledged_args = original.acknowledge()
         else:
+            cpu.undefined_arg = opts.get("undefined-arg")
             cpu.inline = inline
             cpu.kept = kept
         cpu.call_limit = call_limit
@@ -1379,44 +1449,14 @@ def check(src, func, binary, trials, verbose, seed=0, opts=None):
                 skipped += 1  # the original faults on a random pointer or doesn't finish: not a real state
             continue
         skipped -= again
-        finished = "call limit" not in co.events
-        cd, wd, _ = run_one("draft", t, seeded, call_limit, again)
+        cd, wd, _ = run_one("draft", t, seeded, call_limit, again, co)
         paths.add(tuple(co.path[:4000]))
         for pc in co.seen:
             if oaddr <= pc < oaddr + osize:
                 hits[pc] = hits.get(pc, 0) + 1
-        diffs = []
-        # An argument register the original never set isn't an argument, whatever the C left in it.
-        calls_d = [(nd, tuple(LEFTOVER if x == LEFTOVER else y for x, y in zip(ao, ad)))
-                   if no == nd and len(ao) == len(ad) else (nd, ad)
-                   for (no, ao), (nd, ad) in zip(co.calls, cd.calls)] + cd.calls[len(co.calls):]
-        if co.calls != calls_d:
-            i = next((k for k in range(min(len(co.calls), len(calls_d))) if co.calls[k] != calls_d[k]),
-                     min(len(co.calls), len(calls_d)))
-            diffs.append("call #%d: orig %s, C %s" % (i, co.calls[i] if i < len(co.calls) else None,
-                                                       calls_d[i] if i < len(calls_d) else None))
-        elif co.at_call != cd.at_call:
-            i = next(k for k in range(len(co.calls)) if co.at_call[k] != cd.at_call[k])
-            diffs.append("call #%d (%s): %s differ by the time of the call" % (
-                i, co.calls[i][0], " and ".join(
-                    what for what, k in (("the stores made", 0), ("the GTE registers", 1))
-                    if co.at_call[i][k] != cd.at_call[i][k])))
-        if wo != wd:
-            ks = sorted(k for k in set(wo) | set(wd) if wo.get(k) != wd.get(k))
-            diffs.append("%d memory bytes differ, first at %08X: orig %s, C %s" % (
-                len(ks), ks[0], wo.get(ks[0]), wd.get(ks[0])))
-        leftover_reg = co.entry.get(co.r[2]) if not is_void and finished else None
-        if leftover_reg is not None and leftover_reg == acknowledged:
-            undefined += 1  # the caller's leftover, as the equiv.txt line acknowledges: not compared
-        elif leftover_reg is not None:
-            diffs.append("v0: the original returns the caller's $%s, which it never set in this trial%s" % (
-                leftover_reg, "" if acknowledged is None else " (equiv.txt acknowledges $%s)" % acknowledged))
-        elif not is_void and finished and co.r[2] != cd.r[2]:
-            diffs.append("v0: orig %08X, C %08X" % (co.r[2], cd.r[2]))
-        if co.gte_seen() != cd.gte_seen():
-            diffs.append("the GTE registers end up different")
-        if co.events != cd.events:
-            diffs.append("events: orig %s, C %s" % (co.events, cd.events))
+        diffs, returned = differences(co, wo, cd, wd, is_void, acknowledged)
+        undefined += returned
+        unset_args += any(reg == co.undefined_arg for reg in co.unset_args.values())
         if diffs:
             bad += 1
             if len(first) < (5 if verbose else 1):
@@ -1424,10 +1464,12 @@ def check(src, func, binary, trials, verbose, seed=0, opts=None):
     ran = len(todo) - skipped
     size = max(1, osize // 4) if returns else len(can_run)
     solid = 100 * sum(1 for n in hits.values() if n >= SOLID_TRIALS) // size
-    msg = "%d/%d trials agree%s%s%s, %d paths, %d%% of the original's instructions ran, %d%% in %d or more trials" % (
+    msg = "%d/%d trials agree%s%s%s%s, %d paths, %d%% of the original's instructions ran, %d%% in %d or more trials" % (
         ran - bad, ran, " (%d skipped: the original faulted or hit the step limit)" % skipped if skipped else "",
         " ($v0 not compared in %d: the original returned the caller's $%s, as equiv.txt acknowledges)" % (
             undefined, acknowledged) if undefined else "",
+        " (a call argument not compared in %d: the original passed the caller's $%s, as equiv.txt acknowledges)" % (
+            unset_args, opts["undefined-arg"]) if unset_args else "",
         " (%d started with %d compared globals set)" % (len(todo) - trials, len(targets)) if len(todo) > trials else "",
         len(paths), 100 * len(hits) // size, solid, SOLID_TRIALS)
     weak = []
@@ -1460,9 +1502,9 @@ def parse_baseline_key(line):
             except ValueError:
                 sys.exit("equiv.txt: %s takes numbers or LO..HI: %s" % (name, line))
             opts.setdefault("args", {})[int(name[3])] = values
-        elif name == "undefined-return":
+        elif name in ("undefined-return", "undefined-arg"):
             if value not in [REG_NAMES[i] for i in LEFTOVER_REGS]:
-                sys.exit("equiv.txt: undefined-return takes a register name such as s3: %s" % line)
+                sys.exit("equiv.txt: %s takes a register name such as s3: %s" % (name, line))
             opts[name] = value
         else:
             sys.exit("equiv.txt: unknown option %s: %s" % (name, line))
@@ -1483,7 +1525,8 @@ def main(argv=None):
                "A line in config/portability/equiv.txt either accepts weak evidence (no option words) or "
                "sets options, never both: argN=V,... or argN=LO..HI adds argument values to the call-site "
                "trials; gte-ignore=N leaves a GTE data register out of the comparison; undefined-return=REG "
-               "skips $v0 in the trials where the original returns the caller's REG unchanged. Only a person "
+               "skips $v0 in the trials where the original returns the caller's REG unchanged; undefined-arg=REG "
+               "skips a call argument where the original passes the caller's REG unchanged. Only a person "
                "adds an option, with a reason that says how it was checked. See "
                "\"Per-function options\" in this file's docstring.")
     ap.add_argument("src", nargs="?", help="default: every NON_MATCHING function under src/")
