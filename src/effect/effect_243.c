@@ -2837,7 +2837,37 @@ void func_801AB330(void) {
 
 INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801AB3BC);
 
-INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801AB4E0);
+void func_801AB4E0(void) {
+    s32 color;
+    s32 green;
+    s32 blue;
+
+    color = D_801CCF78->unk8C.vx;
+    if (color > 0xFF) {
+        color = 0xFF;
+    } else if (color < 0) {
+        color = 0;
+    }
+    green = D_801CCF78->unk8C.vy;
+    if (green > 0xFF) {
+        green = 0xFF;
+    } else if (green < 0) {
+        green = 0;
+    }
+    blue = D_801CCF78->unk8C.vz;
+    if (blue > 0xFF) {
+        blue = 0xFF;
+    } else if (blue < 0) {
+        blue = 0;
+    }
+    green <<= 8;
+    blue <<= 16;
+    color = color | green | blue;
+    // The match needs the kept top byte in blue, as in func_801AB330.
+    blue = D_801CCF78->unkCC & D_801CCF78_STRUCT_UNKCC_MASK_FF000000;
+    D_801CCF78->unkCC = color | blue;
+    D_801CCF7C++;
+}
 
 void func_801AB5BC(void) {
     s32 value = D_801CCF60->unk4A >> 9;
