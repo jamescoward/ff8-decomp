@@ -1354,7 +1354,17 @@ void func_801A61C8(void) {
     D_801CCF5C->unkA0.vz = (unk44->unk10.words.unk4.words[2] >> 8) - D_801CCF5C->unk20.words.unk1C;
 }
 
-INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A6218);
+void func_801A6218(void) {
+    D_801CCF5C_Struct_Unk44 *unk44 = D_801CCF5C->unk44;
+    s32 angle = (unk44->unk10.words.unk4.words[2] >> 4) & 0xFFF;
+    s32 radius = unk44->unk10.words.unk4.words[0] >> 4;
+    s32 z = (rcos(angle) * radius) >> 16;
+    s32 x = (rsin(angle) * radius) >> 16;
+
+    D_801CCF5C->unkA0.vx = unk44->unk42[0] + x - D_801CCF5C->unk20.words.unk18;
+    D_801CCF5C->unkA0.vy = unk44->unk42[1] + (unk44->unk10.words.unk4.words[1] >> 8);
+    D_801CCF5C->unkA0.vz = unk44->unk42[2] + z - D_801CCF5C->unk20.words.unk1C;
+}
 
 INCLUDE_ASM("asm/ovl/effect_243/nonmatchings/effect_243", func_801A62DC);
 
