@@ -291,12 +291,13 @@ functions copy a halfword of stack padding into each model (R15).
 The world map is compared at the start of its frame 1, which covers its whole setup, and matches
 with every difference explained. That run found the world map's strip primitives outside
 `psx_ram`, where no ordering table could reach them (R28). Later frames wait for C for
-`func_800B8C70`. The battle is compared at the first frame that shows its stage, and matches with every
-difference explained. Getting there found what the port did differently: busy loops that waited for
+`func_800B8C70`. The battle is compared at frame 80, counted from the first that shows its stage, and matches with
+every difference explained. Its monsters are loaded and drawn by then; the next step waits for C for
+`func_800ACF84`. Getting there found what the port did differently: busy loops that waited for
 a vblank handler that never ran (R32), a division by zero (R31), a return value PSY-Z's
 `VectorNormal` doesn't give (R33), the effects' load addresses taken from function names (R24), and
 a data name of battle's that the link took for the movie overlay's first function
-(`port/tools/gen_link.py`).
+(`port/tools/gen_link.py`), and the host program running at twice the game's speed.
 
 ### The nightly integration check
 

@@ -126,6 +126,10 @@ src/battle/bc_object17.c | (s32)chr->currentAtb * 48 / (s32)chr->maxAtb | PORT_D
 # PSY-Z's VectorNormal returns nothing, and the battle uses the squared length the original leaves
 # in $v0 (port/sdk/psyq.c).
 include/psxsdk/libgte.h | s32 VectorNormal(VECTOR *v0, VECTOR *v1); | s32 port_VectorNormal(VECTOR *v0, VECTOR *v1);\n#define VectorNormal port_VectorNormal\n | 1
+# The originals store the last element of the matrix with swc2 and sw, which write 32 bits: its sign
+# fills the two bytes after it. PSY-Z copies those bytes from its stack, or leaves them.
+include/psxsdk/libgte.h | MATRIX *ScaleMatrix(MATRIX *m, VECTOR *scale); | MATRIX *port_ScaleMatrix(MATRIX *m, VECTOR *scale);\n#define ScaleMatrix port_ScaleMatrix\n | 1
+include/psxsdk/libgte.h | MATRIX *CompMatrix(MATRIX *m0, MATRIX *m1, MATRIX *m2); | MATRIX *port_CompMatrix(MATRIX *m0, MATRIX *m1, MATRIX *m2);\n#define CompMatrix port_CompMatrix\n | 1
 
 # The battle and the world map start their own random sequences from the vblank count, which the
 # PS1 and the port reach at different numbers. In a fixture both start them from its seed=
@@ -136,6 +140,8 @@ src/world/we_object0.c | func_8009CCC8(VSync(-1));\n    func_8009C8CC(VSync(-1))
 # The battle's stage shows once its file has been read. A fixture picks the display buffer that
 # happens in, as if the read had ended a frame later (port_scenario_buffer).
 src/battle/bc_object10.c | if (D_800F1B90 >= 0) {\n            func_8013E000(0); | if (D_800F1B90 >= 0 && port_scenario_buffer(D_800E3F78)) {\n            func_8013E000(0); | 1
+# The files it reads after that, the monsters', each end in the frame the fixture's reads= gives.
+src/battle/bc_object14.c |     D_800F1B90 = a0; |     port_scenario_read_done(&D_800F1B90, a0); | 1
 
 # The same for the effects' load addresses (R24). The battle uses 0x801A0000 as a buffer under the
 # name of the effect that loads there, calls that effect through a cast of the buffer, and passes

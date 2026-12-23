@@ -139,12 +139,13 @@ and PSY-Z's SDL: `git -C port/psyz submodule update --init external/SDL`. Everyt
   scenario: what the port doesn't keep in `psx_ram`, and clocks) and
   `port/scenarios/NAME.ram_diff.txt` (this one). CI's disc job and the nightly
   check run it on all three. Every difference is explained in each: `field.txt` at frame 300,
-  `world.txt` at frame 1, the end of the world map's setup, and `battle.txt` at frame 1, the first
-  that shows its stage. `MARKS` in `ram_compare.py` has each mode's frame, and `SEEDS` the functions
+  `world.txt` at frame 1, the end of the world map's setup, and `battle.txt` at frame 80, with
+  the stage and the monsters loaded and drawn. `MARKS` in `ram_compare.py` has each mode's frame, and `SEEDS` the functions
   that take a random sequence's start from the vblank count, which get the fixture's seed on both
-  sides. `world.txt` can't go further until `func_800B8C70` has C. In the battle's next frames the
-  monsters load, and the PS1 and the port are at different points of that in any one frame, so the
-  next frame to compare is one after it, which needs C for `func_800ACF84` and `func_800AB9B4`. What
+  sides. `world.txt` can't go further until `func_800B8C70` has C. The battle reads its files over
+  many frames on the PS1, and the port has them at once, so `buffer=` and `reads=` in the fixture hold
+  each read until the frame the PS1 had it. `battle.txt` can't go past frame 83 until `func_800ACF84`
+  has C: with a draft of it, the two match the same way through frame 850. What
   the comparison found is in `docs/port-requests.md` (R15, R20 to R22, R24, R28 to R33).
 - The host program's SDK is PSY-Z (`port/psyz`, task C5), built by its own CMake project into
   `build/port/host/psyz/` for 32-bit Linux, with the 24-bit primitive tag relative to `psx_ram`
@@ -299,7 +300,8 @@ copy of the SDK does (its asm under `asm/nonmatchings/psxsdk/`):
   `MulMatrix0`, `MulMatrix2` and `ScaleMatrixL`, through PSY-Z's GTE registers as the asm does.
   `RotMatrix_gte` is PSY-Z's `RotMatrix`, which may round differently (task C8 will show).
 - libgte: `VectorNormal` as `port_VectorNormal`, which returns the squared length as FF8's does
-  (R33).
+  (R33), and `CompMatrix` and `ScaleMatrix` as `port_CompMatrix` and `port_ScaleMatrix`, which also
+  write the two bytes after the matrix's last element, as the PS1's 32-bit store does.
 - libgpu: `SetDrawStp`, and the four unnamed function forms of `SetPolyFT3`, `SetPolyG3`,
   `SetPolyFT4` and `SetPolyG4` (`func_8004D664` to `func_8004D6C4`). PSY-Z draws an ordering
   table at once, so `BreakDraw` finds nothing to break, `IsIdleGPU` is always idle and

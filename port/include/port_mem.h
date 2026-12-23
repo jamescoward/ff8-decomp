@@ -66,4 +66,8 @@ int port_scenario_seed(int value);
  * that both show the stage from the same buffer (port/config/patches.txt). */
 int port_scenario_buffer(int buffer);
 
+/* A read of the battle's has ended: sets *done, which the battle waits on, to value. A fixture's reads=
+ * holds it until the frame in which a PS1 has the file (port/config/patches.txt). */
+void port_scenario_read_done(int *done, int value);
+
 #endif

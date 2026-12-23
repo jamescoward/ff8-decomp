@@ -3,4 +3,6 @@
 kind=battle
 battle=0
 buffer=1
+# The frames in which the PS1 has the next four files it reads, the monsters' among them.
+reads=17,24,33,38
 seed=1
