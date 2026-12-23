@@ -232,7 +232,7 @@ s32 opHandler_ISTOUCH(Actor *actor) {
     idx = actor->context.stackPtr;
     actor->context.stackPtr = idx - 1;
     val = actor->context.stack[(s8)idx];
-    actor->context.resultSlots[0] = func_8009F74C(actor, (s32)D_80085230[val]);
+    actor->context.resultSlots[0] = func_8009F74C(actor, PSX_NULLABLE(D_80085230[val]));
     return 2;
 }
 
