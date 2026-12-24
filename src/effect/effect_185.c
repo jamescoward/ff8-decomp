@@ -57,6 +57,10 @@ typedef struct {
     /** 0x1E */ s16 unk1E;
 } D_801AFD2C_Struct;
 
+extern s32 D_801A2A1C[];
+
+extern s32 D_801A50BC[];
+
 extern s32 D_801AC414[];
 
 extern D_801AFD2C_Struct *D_801AFD2C;
@@ -127,6 +131,7 @@ static void func_80198698(void);
 static void func_8019A0C8(void);
 static void func_8019C024(void);
 static void func_8019C6E0(void);
+static void func_8019CA98(void);
 static s32 func_8019D000(D_801B0E14_Node *arg0);
 static s32 func_8019DA0C(D_801B0E14_Node *arg0);
 
@@ -142,6 +147,7 @@ s32 func_801984FC(D_801B0E14_Node *arg0);
 s32 func_80199E58(D_801B0E14_Node *arg0);
 s32 func_8019BE18(D_801B0E14_Node *arg0);
 s32 func_8019C078(D_801B0E14_Node *arg0);
+s32 func_8019C71C(D_801B0E14_Node *arg0);
 
 INCLUDE_ASM("asm/ovl/effect_185/nonmatchings/effect_185", func_80190000);
 
@@ -502,7 +508,25 @@ static void func_8019C6E0(void) {
 
 INCLUDE_ASM("asm/ovl/effect_185/nonmatchings/effect_185", func_8019C71C);
 
-INCLUDE_ASM("asm/ovl/effect_185/nonmatchings/effect_185", func_8019CA98);
+static void func_8019CA98(void) {
+    D_801B0E14_Node *task;
+    func_80196BB4_arg0 *work;
+
+    task = func_800B2A84(&D_801B0E14, func_8019C71C);
+    task->unkC = 0;
+    task->unk10.vx = 0;
+    task->unk10.vy = 700;
+    task->unk10.vz = -7000;
+    work = func_800B3698(sizeof(func_80196BB4_arg0));
+    work->unk0 = D_801A2A1C;
+    // D_801B0E24 is a byte buffer that holds several kinds of data, so the records in it need a cast.
+    work->unk28 = (D_801AFD2C_Struct *)(D_801B0E24 + 0x20000);
+    func_801975BC(work);
+    work->unk0 = D_801A50BC;
+    work->unk28 = (D_801AFD2C_Struct *)(D_801B0E24 + 0x24000);
+    func_801975BC(work);
+    func_800B36B8(sizeof(func_80196BB4_arg0));
+}
 
 INCLUDE_ASM("asm/ovl/effect_185/nonmatchings/effect_185", func_8019CB50);
 
