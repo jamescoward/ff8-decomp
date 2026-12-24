@@ -68,6 +68,28 @@ typedef struct {
 } func_801A5B80_prim;
 
 typedef struct {
+    /** 0x00 */ BattleEffectPrim unk0;
+    /** 0x58 */ u32 unk58;
+    /** 0x5C */ u32 unk5C;
+} func_801A4298_arg0;
+
+func_801A5B80_prim *func_801A3E30(func_801A4298_arg0 *arg0, u32 *arg1, s32 arg2, func_801A5B80_prim *arg3);
+
+func_801A5B80_prim *func_801A3A54(func_801A4298_arg0 *arg0, u32 *arg1, s32 arg2, func_801A5B80_prim *arg3);
+
+func_801A5B80_prim *func_801A36AC(func_801A4298_arg0 *arg0, u32 *arg1, s32 arg2, func_801A5B80_prim *arg3);
+
+func_801A5B80_prim *func_801A3384(func_801A4298_arg0 *arg0, u32 *arg1, s32 arg2, func_801A5B80_prim *arg3);
+
+func_801A5B80_prim *func_801A2F84(func_801A4298_arg0 *arg0, u32 *arg1, s32 arg2, func_801A5B80_prim *arg3);
+
+func_801A5B80_prim *func_801A2BE8(func_801A4298_arg0 *arg0, u32 *arg1, s32 arg2, func_801A5B80_prim *arg3);
+
+func_801A5B80_prim *func_801A28A8(func_801A4298_arg0 *arg0, u32 *arg1, s32 arg2, func_801A5B80_prim *arg3);
+
+func_801A5B80_prim *func_801A25C0(func_801A4298_arg0 *arg0, u32 *arg1, s32 arg2, func_801A5B80_prim *arg3);
+
+typedef struct {
     /** 0x00 */ u32 tag;
     /** 0x04 */ u32 unk4;
     /** 0x08 */ u32 unk8;
@@ -167,7 +189,55 @@ INCLUDE_ASM("asm/ovl/effect_166/nonmatchings/effect_166", func_801A3A54);
 
 INCLUDE_ASM("asm/ovl/effect_166/nonmatchings/effect_166", func_801A3E30);
 
-INCLUDE_ASM("asm/ovl/effect_166/nonmatchings/effect_166", func_801A4298);
+static func_801A5B80_prim *func_801A4298(func_801A4298_arg0 *arg0, u32 *arg1, s32 arg2, func_801A5B80_prim *arg3) {
+    arg0->unk0.unk04 = arg0->unk0.dispatch + 2;
+    arg0->unk0.unk20 = (s32 *)((u8 *)arg0->unk0.dispatch + *arg0->unk0.dispatch);
+    if (!(arg0->unk0.flags & BATTLE_EFFECT_PRIM_FLAG_UNK1000)) {
+        arg0->unk0.unk18 = 0;
+    }
+    gte_ldfcb(arg0->unk0.unk08.bytes.bgR, arg0->unk0.unk08.bytes.bgG, arg0->unk0.unk08.bytes.bgB);
+    if (*arg0->unk0.unk20 != 0) {
+        arg3 = func_801A25C0(arg0, arg1, arg2, arg3);
+    } else {
+        arg0->unk0.unk20++;
+    }
+    if (*arg0->unk0.unk20 != 0) {
+        arg3 = func_801A28A8(arg0, arg1, arg2, arg3);
+    } else {
+        arg0->unk0.unk20++;
+    }
+    if (*arg0->unk0.unk20 != 0) {
+        arg3 = func_801A2BE8(arg0, arg1, arg2, arg3);
+    } else {
+        arg0->unk0.unk20++;
+    }
+    if (*arg0->unk0.unk20 != 0) {
+        arg3 = func_801A2F84(arg0, arg1, arg2, arg3);
+    } else {
+        arg0->unk0.unk20++;
+    }
+    if (*arg0->unk0.unk20 != 0) {
+        arg3 = func_801A3384(arg0, arg1, arg2, arg3);
+    } else {
+        arg0->unk0.unk20++;
+    }
+    if (*arg0->unk0.unk20 != 0) {
+        arg3 = func_801A36AC(arg0, arg1, arg2, arg3);
+    } else {
+        arg0->unk0.unk20++;
+    }
+    if (*arg0->unk0.unk20 != 0) {
+        arg3 = func_801A3A54(arg0, arg1, arg2, arg3);
+    } else {
+        arg0->unk0.unk20++;
+    }
+    if (*arg0->unk0.unk20 != 0) {
+        arg3 = func_801A3E30(arg0, arg1, arg2, arg3);
+    } else {
+        arg0->unk0.unk20++;
+    }
+    return arg3;
+}
 
 static func_801A5B80_prim *func_801A44C8(func_801A5B80_arg0 *arg0, u32 *arg1, s32 arg2, func_801A5B80_prim *arg3) {
     EffectEmitTexTri *tri;

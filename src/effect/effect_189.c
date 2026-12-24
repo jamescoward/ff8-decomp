@@ -10,6 +10,44 @@
 #include "effect/lib/emit_mode.h"
 #include "psxsdk/inline_c.h"
 
+typedef struct {
+    /** 0x00 */ u32 tag;
+    /** 0x04 */ u32 unk4;
+    /** 0x08 */ u32 unk8;
+    /** 0x0C */ u16 unkC;
+    /** 0x0E */ u16 unkE;
+    /** 0x10 */ EffectPrimUV unk10;
+    /** 0x14 */ u16 unk14;
+    /** 0x16 */ u16 unk16;
+    /** 0x18 */ EffectPrimUV unk18;
+    /** 0x1C */ u16 unk1C;
+    /** 0x1E */ u16 unk1E;
+    /** 0x20 */ EffectPrimUV unk20;
+    /** 0x24 */ u32 unk24;
+} func_801A36C4_prim;
+
+typedef struct {
+    /** 0x00 */ BattleEffectPrim unk0;
+    /** 0x58 */ u32 unk58;
+    /** 0x5C */ u32 unk5C;
+} func_801A3B64_arg0;
+
+func_801A36C4_prim *func_801A36FC(func_801A3B64_arg0 *arg0, u32 *arg1, s32 arg2, func_801A36C4_prim *arg3);
+
+func_801A36C4_prim *func_801A3320(func_801A3B64_arg0 *arg0, u32 *arg1, s32 arg2, func_801A36C4_prim *arg3);
+
+func_801A36C4_prim *func_801A2F78(func_801A3B64_arg0 *arg0, u32 *arg1, s32 arg2, func_801A36C4_prim *arg3);
+
+func_801A36C4_prim *func_801A2C50(func_801A3B64_arg0 *arg0, u32 *arg1, s32 arg2, func_801A36C4_prim *arg3);
+
+func_801A36C4_prim *func_801A2850(func_801A3B64_arg0 *arg0, u32 *arg1, s32 arg2, func_801A36C4_prim *arg3);
+
+func_801A36C4_prim *func_801A24B4(func_801A3B64_arg0 *arg0, u32 *arg1, s32 arg2, func_801A36C4_prim *arg3);
+
+func_801A36C4_prim *func_801A2174(func_801A3B64_arg0 *arg0, u32 *arg1, s32 arg2, func_801A36C4_prim *arg3);
+
+func_801A36C4_prim *func_801A1E8C(func_801A3B64_arg0 *arg0, u32 *arg1, s32 arg2, func_801A36C4_prim *arg3);
+
 static void func_801A0114(SVECTOR *arg0, SVECTOR *arg1, SVECTOR *arg2);
 
 extern MATRIX *D_801D6448;
@@ -615,7 +653,55 @@ INCLUDE_ASM("asm/ovl/effect_189/nonmatchings/effect_189", func_801A3320);
 
 INCLUDE_ASM("asm/ovl/effect_189/nonmatchings/effect_189", func_801A36FC);
 
-INCLUDE_ASM("asm/ovl/effect_189/nonmatchings/effect_189", func_801A3B64);
+static func_801A36C4_prim *func_801A3B64(func_801A3B64_arg0 *arg0, u32 *arg1, s32 arg2, func_801A36C4_prim *arg3) {
+    arg0->unk0.unk04 = arg0->unk0.dispatch + 2;
+    arg0->unk0.unk20 = (s32 *)((u8 *)arg0->unk0.dispatch + *arg0->unk0.dispatch);
+    if (!(arg0->unk0.flags & BATTLE_EFFECT_PRIM_FLAG_UNK1000)) {
+        arg0->unk0.unk18 = 0;
+    }
+    gte_ldfcb(arg0->unk0.unk08.bytes.bgR, arg0->unk0.unk08.bytes.bgG, arg0->unk0.unk08.bytes.bgB);
+    if (*arg0->unk0.unk20 != 0) {
+        arg3 = func_801A1E8C(arg0, arg1, arg2, arg3);
+    } else {
+        arg0->unk0.unk20++;
+    }
+    if (*arg0->unk0.unk20 != 0) {
+        arg3 = func_801A2174(arg0, arg1, arg2, arg3);
+    } else {
+        arg0->unk0.unk20++;
+    }
+    if (*arg0->unk0.unk20 != 0) {
+        arg3 = func_801A24B4(arg0, arg1, arg2, arg3);
+    } else {
+        arg0->unk0.unk20++;
+    }
+    if (*arg0->unk0.unk20 != 0) {
+        arg3 = func_801A2850(arg0, arg1, arg2, arg3);
+    } else {
+        arg0->unk0.unk20++;
+    }
+    if (*arg0->unk0.unk20 != 0) {
+        arg3 = func_801A2C50(arg0, arg1, arg2, arg3);
+    } else {
+        arg0->unk0.unk20++;
+    }
+    if (*arg0->unk0.unk20 != 0) {
+        arg3 = func_801A2F78(arg0, arg1, arg2, arg3);
+    } else {
+        arg0->unk0.unk20++;
+    }
+    if (*arg0->unk0.unk20 != 0) {
+        arg3 = func_801A3320(arg0, arg1, arg2, arg3);
+    } else {
+        arg0->unk0.unk20++;
+    }
+    if (*arg0->unk0.unk20 != 0) {
+        arg3 = func_801A36FC(arg0, arg1, arg2, arg3);
+    } else {
+        arg0->unk0.unk20++;
+    }
+    return arg3;
+}
 
 INCLUDE_ASM("asm/ovl/effect_189/nonmatchings/effect_189", func_801A3D94);
 
