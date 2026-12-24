@@ -4248,7 +4248,10 @@ binaries:
     - [0x1C78, c, lib/step]
     - [0x1CC0, c, lib/entity]
     - [0x2830, c, effect_020_2830]
+    - [0x3000, c, lib/func_801A29E8]
+    - [0x5704, c, effect_020_5704]
     - [0x6D88, .rodata, effect_020_2830]
+    - [0x6DA0, .rodata, effect_020_5704]
     - [0x6E1C, bin, effect_020]
   - [0x3579C]
 - name: effect_021

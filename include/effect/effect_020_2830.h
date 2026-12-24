@@ -2,16 +2,11 @@
 #define EFFECT_EFFECT_020_2830_H
 
 #include "common.h"
-#include "battle/bc_object9.h"
-
-extern func_800B2A84_List D_801D0810;
-
-extern func_800B2A84_List D_801D05A0;
-
-extern func_800B2A84_List D_801D1AE0;
+#include "effect.h"
 
 extern s32 D_801D0300;
 
-extern u8 D_801A6E1C[];
+s32 func_801A2B3C(EffectEntity *entity);
+s32 func_801A2F3C(EffectEntity *entity);
 
 #endif /* EFFECT_EFFECT_020_2830_H */
