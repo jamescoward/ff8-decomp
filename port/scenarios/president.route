@@ -1,0 +1,328 @@
+# The Forest Owls' plan: Rinoa, the president's train and its locks, the president himself, and the contract. It goes
+# on from where dream.route ends: play.py ... timber.route dream.route president.route
+saved
+battles down
+# Rinoa's room.
+cross 0
+exit 895
+cross 0
+wait 100
+scene 300
+wait 200
+scene 300
+to 1
+wait 60
+talk 100
+mode script-menu
+wait 100
+tap start
+wait 20
+tap cross
+mode field
+wait 100
+talk 200
+mode script-menu
+wait 100
+tap start
+wait 20
+tap cross
+mode field
+wait 100
+talk 200
+mode script-menu
+talk 400
+mode field
+wait 100
+scene 400
+exit 894
+wait 60
+exit 892
+wait 100
+scene 300
+exit 893
+wait 100
+scene 400
+field 896
+# The briefing. L1 ends the practice with the codes.
+wait 100
+talk 210
+hold l1 60
+wait 60
+tap cross
+wait 60
+tap cross
+wait 60
+tap cross
+wait 60
+tap cross
+wait 60
+tap cross
+wait 60
+tap cross
+wait 60
+tap cross 2
+wait 60
+tap cross 2
+wait 60
+tap cross 2
+wait 60
+tap cross
+wait 60
+tap cross
+wait 60
+tap cross
+wait 80
+tap cross
+wait 80
+tap cross
+wait 80
+tap cross
+wait 80
+tap cross
+wait 80
+field 893
+scene 300
+wait 60
+scene 100
+exit 892
+wait 100
+to 3
+wait 60
+tap cross
+wait 60
+tap cross
+wait 60
+tap cross
+wait 60
+tap down
+tap cross
+# On the roof of the president's train, with five minutes on the clock.
+field 930 1500
+wait 100
+scene 100
+to 3
+wait 60
+talk 6
+wait 60
+scene 100
+cross 0
+wait 60
+talk 60
+field 931 1500
+wait 200
+scene 300
+cross 0
+field 932
+wait 60
+scene 100
+cross 0
+wait 60
+talk 300
+field 925
+talk 300
+field 902 1500
+wait 60
+talk 20
+wait 60
+lock 3 5 6
+wait 400
+scene 60
+cross 0
+wait 60
+talk 300
+field 925 1500
+talk 300
+field 903 1500
+wait 60
+talk 20
+lock 5 3 4
+frame unlocked
+# The dream took the GFs from Zell and Selphie. Rinoa waits for "Yeah", so they get Ifrit, Quezacotl and the GF
+# command first.
+wait 200
+cross 0
+wait 100
+talk 300
+field 892
+wait 60
+talk 300
+mode script-menu
+wait 100
+tap triangle
+wait 60
+tap triangle
+wait 60
+tap triangle
+wait 60
+tap triangle
+mode field
+wait 60
+scene 100
+walk 156 -480
+wait 20
+tap circle
+mode menu
+wait 150
+tap cross
+wait 60
+tap cross
+wait 100
+tap cross
+wait 60
+tap cross
+wait 60
+tap down 2
+wait 20
+tap cross
+wait 60
+tap triangle
+wait 60
+tap triangle
+wait 60
+tap right 3
+wait 20
+tap cross
+wait 60
+tap down
+tap cross
+wait 60
+frame ifrit-zell
+tap triangle
+wait 60
+tap triangle
+wait 100
+tap cross
+wait 60
+tap down 2
+tap cross
+wait 100
+tap cross
+wait 60
+tap cross
+wait 60
+tap cross
+wait 60
+tap triangle
+wait 60
+tap triangle
+wait 60
+tap right 3
+wait 20
+tap cross
+wait 60
+tap down
+tap cross
+wait 60
+frame quezacotl-selphie
+tap triangle
+wait 60
+tap triangle
+wait 60
+tap triangle
+mode field
+wait 100
+talk 1
+wait 60
+tap down
+wait 10
+tap cross
+# The president isn't who he seems.
+wait 100
+talk 300
+mode battle
+fight 900 down
+frame president
+wait 100
+talk 300
+field 893 3000
+wait 100
+# What the president has planned, and what he needs a radio tower for.
+talk 300
+talk 1500 893
+wait 100
+scene 300
+wait 60
+scene 100
+to 8
+wait 60
+# The contract, and who goes to the TV station: Rinoa, Zell and Squall.
+talk 400
+talk 1500 893
+wait 60
+talk 400
+mode script-menu
+wait 100
+tap down 2
+wait 20
+tap cross
+wait 60
+tap right
+wait 30
+tap cross
+wait 60
+frame party
+tap triangle
+wait 60
+tap triangle
+mode field
+wait 100
+party 4 0 1
+tap cross
+wait 60
+tap cross
+wait 60
+exit 892
+wait 60
+exit 894
+wait 60
+# Rinoa takes over Selphie's Quezacotl.
+heal
+tap circle
+mode menu
+wait 150
+tap down 6
+wait 20
+tap cross
+wait 100
+tap cross
+wait 60
+tap right 2
+wait 30
+tap cross
+wait 100
+frame quezacotl-rinoa
+tap triangle
+wait 60
+tap triangle
+wait 60
+tap triangle
+mode field
+wait 60
+walk 243 -320
+wait 60
+talk 1
+wait 60
+tap circle
+mode menu
+wait 150
+tap up
+wait 20
+tap cross
+wait 200
+tap cross
+wait 200
+tap cross
+wait 60
+tap up
+wait 20
+tap cross
+wait 250
+frame saved-president
+tap triangle
+wait 60
+tap triangle
+wait 60
+tap triangle
+mode field
+wait 100
+where

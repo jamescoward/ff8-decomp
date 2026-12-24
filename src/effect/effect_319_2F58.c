@@ -150,10 +150,10 @@ void func_801A3060(s16 arg0, u8 *arg1, s16 arg2) {
 void func_801A3098(void) {
     D_801AA3DC_Struct_Unk8 *entry;
 
-    if (D_801AA3DC->unk0 != 0) {
+    if (PSX_NULLABLE(D_801AA3DC)->unk0 != 0) {
         return;
     }
-    if (D_801AA3DC->unk4 < D_801AA3DC->unk3) {
+    if (PSX_NULLABLE(D_801AA3DC)->unk4 < PSX_NULLABLE(D_801AA3DC)->unk3) {
         entry = &D_801AA3DC->unk8[D_801AA3DC->unk4];
         if (D_801AA3DC->unk1 != 0) {
             D_801AA3DC->unk1--;
@@ -161,7 +161,7 @@ void func_801A3098(void) {
             func_8009B5C4(entry->unk2, entry->unk4, 0, func_801A2F90);
             D_801AA3DC->unk0 = 1;
         }
-    } else if (D_801AA3DC->unk1 != 0) {
+    } else if (PSX_NULLABLE(D_801AA3DC)->unk1 != 0) {
         D_801AA3DC->unk1--;
     }
 }
