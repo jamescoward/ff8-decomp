@@ -9,6 +9,7 @@
 #include "effect/lib/drawscript.h"
 #include "effect/lib/entity.h"
 #include "effect/effect_016_D22C.h"
+#include "effect/effect_016.h"
 
 static s32 func_801AEC88(EffectEntity *entity);
 
@@ -183,13 +184,21 @@ static s32 func_801AE818(EffectEntity *entity) {
     return 0;
 }
 
-INCLUDE_ASM("asm/ovl/effect_016/nonmatchings/effect_016_E1A0", func_801AE8C8);
+void func_801AE8C8(EffectEntity *entity) {
+    if (func_801A0228(1) != 0) {
+        entity->pc++;
+    }
+}
 
 INCLUDE_ASM("asm/ovl/effect_016/nonmatchings/effect_016_E1A0", func_801AE90C);
 
 INCLUDE_ASM("asm/ovl/effect_016/nonmatchings/effect_016_E1A0", func_801AE960);
 
-INCLUDE_ASM("asm/ovl/effect_016/nonmatchings/effect_016_E1A0", func_801AE99C);
+void func_801AE99C(EffectEntity *entity) {
+    if (func_801A0228(2) != 0) {
+        entity->pc++;
+    }
+}
 
 static void func_801AE9E0(EffectEntity *entity) {
     entity->flags |= EFFECT_FLAG_STOP;

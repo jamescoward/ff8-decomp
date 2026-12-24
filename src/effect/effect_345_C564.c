@@ -9,6 +9,47 @@
 #include "effect/effect_345_BA54.h"
 #include "effect/lib/particle.h"
 #include "effect/lib/common.h"
+#include "battle/bc_object10.h"
+#include "character.h"
+
+typedef struct {
+    /** 0x00 */ u8 pad00[0x30];
+    /** 0x30 */ BattleEffectSlot unk30;
+    /** 0xCC */ u8 padCC[0x13C - 0xCC];
+    /** 0x13C */ s16 unk13C;
+} func_801ACE34_arg0;
+
+typedef struct {
+    /** 0x00 */ u8 pad00[0x30];
+    /** 0x30 */ BattleEffectSlot unk30;
+    /** 0xCC */ u8 padCC[0x13A - 0xCC];
+    /** 0x13A */ s16 unk13A;
+} func_801ACE04_arg0;
+
+void func_801ACADC(BattleEffectSlot *arg0, s16 arg1, s16 arg2);
+
+typedef struct {
+    /** 0x00 */ u8 pad00[0x04];
+    /** 0x04 */ s32 unk04;
+    /** 0x08 */ s32 unk08;
+    /** 0x0C */ s32 unk0C;
+    /** 0x10 */ s32 unk10;
+} func_801ACEBC_arg1;
+
+// unk30 overlaps EffectEntity's fields from unk030 to unk0C4, which hold separate values in other scripts.
+typedef union {
+    EffectEntity entity;
+    struct {
+        /** 0x000 */ u8 pad0[0x30];
+        /** 0x030 */ BattleEffectSlot unk30;
+        /** 0x0CC */ EffectMesh unkCC;
+        /** 0x0DC */ D_800F05F0_Entry unkDC;
+        /** 0x110 */ u8 pad110[0x13E - 0x110];
+        /** 0x13E */ s16 unk13E;
+    } parts;
+} func_801ACEBC_arg0;
+
+static void func_801ACEBC(func_801ACEBC_arg0 *arg0, func_801ACEBC_arg1 *arg1, u16 arg2);
 
 void func_801AC564(EffectDrawScript *script);
 
@@ -97,23 +138,105 @@ static s32 func_801ACA3C(EffectEntity *entity) {
 
 INCLUDE_ASM("asm/ovl/effect_345/nonmatchings/effect_345_C564", func_801ACADC);
 
-INCLUDE_ASM("asm/ovl/effect_345/nonmatchings/effect_345_C564", func_801ACC50);
+void func_801ACC50(s16 arg0, s16 arg1) {
+    BattleEffectSlot *slot = D_800EF2D0;
+    s32 i;
 
-INCLUDE_ASM("asm/ovl/effect_345/nonmatchings/effect_345_C564", func_801ACCD4);
+    for (i = 0; i < D_800EF2D0_COUNT; i++, slot++) {
+        if (slot->flags & BATTLE_SLOT_FLAG_UNK02) {
+            slot->flags |= BATTLE_SLOT_FLAG_UNK800;
+            func_801ACADC(slot, arg0, arg1);
+        }
+    }
+}
 
-INCLUDE_ASM("asm/ovl/effect_345/nonmatchings/effect_345_C564", func_801ACD6C);
+void func_801ACCD4(s16 arg0, s16 arg1) {
+    BattleEffectSlot *base;
+    BattleEffectSlot *slot;
+    s32 i;
 
-INCLUDE_ASM("asm/ovl/effect_345/nonmatchings/effect_345_C564", func_801ACE04);
+    for (i = PARTY_SLOT_COUNT; i < D_800EF2D0_COUNT; i++) {
+        // Same as slot = &D_800EF2D0[i], but the match needs it split into these three steps.
+        base = D_800EF2D0;
+        slot = base;
+        slot += i;
+        if (slot->flags & BATTLE_SLOT_FLAG_UNK02) {
+            slot->flags |= BATTLE_SLOT_FLAG_UNK800;
+            func_801ACADC(slot, arg0, arg1);
+        }
+    }
+}
 
-INCLUDE_ASM("asm/ovl/effect_345/nonmatchings/effect_345_C564", func_801ACE34);
+void func_801ACD6C(s16 arg0, s16 arg1) {
+    BattleEffectSlot *base;
+    BattleEffectSlot *slot;
+    s32 i;
 
-INCLUDE_ASM("asm/ovl/effect_345/nonmatchings/effect_345_C564", func_801ACEBC);
+    for (i = 0; i < PARTY_SLOT_COUNT; i++) {
+        // Same as slot = &D_800EF2D0[i], but the match needs it split into these three steps.
+        base = D_800EF2D0;
+        slot = base;
+        slot += i;
+        if (slot->flags & BATTLE_SLOT_FLAG_UNK02) {
+            slot->flags |= BATTLE_SLOT_FLAG_UNK800;
+            func_801ACADC(slot, arg0, arg1);
+        }
+    }
+}
 
-INCLUDE_ASM("asm/ovl/effect_345/nonmatchings/effect_345_C564", func_801ACF7C);
+void func_801ACE04(func_801ACE04_arg0 *arg0, s16 arg1) {
+    func_801ACADC(&arg0->unk30, arg0->unk13A, arg1);
+}
+
+void func_801ACE34(func_801ACE34_arg0 *arg0) {
+    BattleEffectSlot *slot = &arg0->unk30;
+    s16 scale = arg0->unk13C;
+
+    slot->unk02C.cv.r = D_800E3E80.r - (D_800E3E80.r * scale) / 0x1000;
+    slot->unk02C.cv.g = D_800E3E80.g - (D_800E3E80.g * scale) / 0x1000;
+    slot->unk02C.cv.b = D_800E3E80.b - (D_800E3E80.b * scale) / 0x1000;
+}
+
+static void func_801ACEBC(func_801ACEBC_arg0 *arg0, func_801ACEBC_arg1 *arg1, u16 arg2) {
+    BattleEffectSlot *slot = &arg0->parts.unk30;
+    EffectMesh *mesh = &arg0->parts.unkCC;
+    D_800F05F0_Entry *entry = &arg0->parts.unkDC;
+
+    slot->unk07C = -1;
+    slot->unk078 = NULL;
+    slot->unk060.unk001 = 0;
+    slot->unk060.unk000 = 0;
+    slot->flags |= BATTLE_SLOT_FLAG_UNK02;
+    slot->unk060.mesh = slot->unk060.unk008 = mesh;
+    slot->unk028.word = 0x808080;
+    slot->unk02C.cv = D_800E3E80;
+    mesh->skeleton = (EffectSkeleton *)((u8 *)arg1 + arg1->unk04);
+    mesh->parts = (u32 *)((u8 *)arg1 + arg1->unk08);
+    mesh->unk008 = (u8 *)arg1 + arg1->unk0C;
+    mesh->unk00C.u = (u16 *)((u8 *)arg1 + arg1->unk10);
+    arg0->parts.unk13E = 0x1000;
+    slot->unk084 = (u8 *)entry; // unk084 is a byte pointer in the shared slot struct
+    entry->unk2 = arg2;
+    entry->unk30 = (u8 *)arg1 + arg1->unk10;
+}
+
+void func_801ACF7C(EffectEntity *entity, s16 arg1) {
+    entity->unk136 = 0;
+    func_800BCF6C(&entity->unk090, &entity->unk090.unk00C, arg1);
+}
 
 INCLUDE_ASM("asm/ovl/effect_345/nonmatchings/effect_345_C564", func_801ACFB0);
 
-INCLUDE_ASM("asm/ovl/effect_345/nonmatchings/effect_345_C564", func_801AD04C);
+s32 func_801AD04C(EffectEntity *entity) {
+    s32 result = 0;
+
+    entity->unk136++;
+    if (func_800BCA3C(&entity->unk090, &entity->unk090.unk00C) == 1) {
+        entity->unk138 = 0;
+        result = 1;
+    }
+    return result;
+}
 
 INCLUDE_ASM("asm/ovl/effect_345/nonmatchings/effect_345_C564", func_801AD0AC);
 
@@ -129,7 +252,9 @@ INCLUDE_ASM("asm/ovl/effect_345/nonmatchings/effect_345_C564", func_801AD368);
 
 INCLUDE_ASM("asm/ovl/effect_345/nonmatchings/effect_345_C564", func_801AD478);
 
-INCLUDE_ASM("asm/ovl/effect_345/nonmatchings/effect_345_C564", func_801AD558);
+static void func_801AD558(EffectEntity *arg0, void *arg1, func_801ACEBC_arg1 *arg2, u16 arg3) {
+    func_801ACEBC(effectSpawnTask(&D_801E39E4, arg1, sizeof(func_801ACEBC_arg0), arg0), arg2, arg3);
+}
 
 void func_801AD5B0(SVECTOR *arg0) {
     MATRIX unused;

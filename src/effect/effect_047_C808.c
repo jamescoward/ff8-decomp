@@ -16,6 +16,8 @@
 #include "battle/bc_object14.h"
 #include "effect/lib/common.h"
 
+s32 func_801AD73C(EffectEntity *entity);
+
 typedef struct {
     /** 0x00 */ s32 unk0;
     /** 0x04 */ s32 unk4;
@@ -531,7 +533,12 @@ INCLUDE_ASM("asm/ovl/effect_047/nonmatchings/effect_047_C808", func_801AD998);
 
 INCLUDE_ASM("asm/ovl/effect_047/nonmatchings/effect_047_C808", func_801AD9FC);
 
-INCLUDE_ASM("asm/ovl/effect_047/nonmatchings/effect_047_C808", func_801ADA80);
+void func_801ADA80(EffectEntity *entity) {
+    if (func_801AD73C(entity) == 0) {
+        entity->flags |= EFFECT_FLAG_STOP;
+        entity->pc++;
+    }
+}
 
 void func_801ADAC8(EffectEntity *entity) {
 }
@@ -553,7 +560,12 @@ static s32 func_801ADAD0(EffectEntity *entity) {
 
 INCLUDE_ASM("asm/ovl/effect_047/nonmatchings/effect_047_C808", func_801ADB70);
 
-INCLUDE_ASM("asm/ovl/effect_047/nonmatchings/effect_047_C808", func_801ADBF4);
+void func_801ADBF4(EffectEntity *entity) {
+    if (func_801AD73C(entity) == 0) {
+        entity->flags |= EFFECT_FLAG_STOP;
+        entity->pc++;
+    }
+}
 
 void func_801ADC3C(EffectEntity *entity) {
 }
@@ -575,7 +587,12 @@ static s32 func_801ADC44(EffectEntity *entity) {
 
 INCLUDE_ASM("asm/ovl/effect_047/nonmatchings/effect_047_C808", func_801ADCE4);
 
-INCLUDE_ASM("asm/ovl/effect_047/nonmatchings/effect_047_C808", func_801ADDFC);
+void func_801ADDFC(EffectEntity *entity) {
+    if (func_801AD73C(entity) == 0) {
+        entity->flags |= EFFECT_FLAG_STOP;
+        entity->pc++;
+    }
+}
 
 void func_801ADE44(EffectEntity *entity) {
 }
@@ -599,13 +616,23 @@ INCLUDE_ASM("asm/ovl/effect_047/nonmatchings/effect_047_C808", func_801ADEEC);
 
 INCLUDE_ASM("asm/ovl/effect_047/nonmatchings/effect_047_C808", func_801ADF58);
 
-INCLUDE_ASM("asm/ovl/effect_047/nonmatchings/effect_047_C808", func_801ADFA0);
+void func_801ADFA0(void) {
+    func_800BB084(D_801D9560->unkC);
+    D_801D955C->unk164 = 0;
+}
 
-INCLUDE_ASM("asm/ovl/effect_047/nonmatchings/effect_047_C808", func_801ADFD4);
+void func_801ADFD4(void) {
+    D_801D955C->unk100 += D_801D9560->unk8;
+    D_801D955C->unk164 = 0;
+}
 
 INCLUDE_ASM("asm/ovl/effect_047/nonmatchings/effect_047_C808", func_801ADFFC);
 
-INCLUDE_ASM("asm/ovl/effect_047/nonmatchings/effect_047_C808", func_801AE044);
+void func_801AE044(void) {
+    D_801D955C->unk100 += D_801D9560->unk8;
+    D_801D955C->unk16A = 1;
+    D_801D955C->unk164 = 0;
+}
 
 void func_801AE078(void) {
     D_801D955C->unk164 = 0;

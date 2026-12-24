@@ -18,6 +18,36 @@
   "status": "matched",
   "updated": "2026-12-23"
  },
+ "asm/ovl/effect_047/nonmatchings/effect_047_C808/func_801ADFA0": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Calls func_800BB084 with the pointer stored at offset 0xC of the record pointed to by D_801D9560, then clears the 16-bit field at offset 0x164 of the struct pointed to by D_801D955C."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
+ },
+ "asm/ovl/effect_047/nonmatchings/effect_047_C808/func_801ADFD4": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Adds the value at offset 0x8 of the structure pointed to by D_801D9560 to the 32-bit value at offset 0x100 of the structure pointed to by D_801D955C, then zeroes the 16-bit value at offset 0x164 of D_801D955C."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
+ },
+ "asm/ovl/effect_047/nonmatchings/effect_047_C808/func_801AE044": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Adds D_801D9560->unk8 to D_801D955C->unk100, then sets D_801D955C->unk16A to 1 and clears its unk164 field. It is referenced as a callback from func_801AE60C in the same effect overlay."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
+ },
  "asm/ovl/effect_047/nonmatchings/effect_047_C808/func_801AE078": {
   "attempts": 1,
   "best_diff": 0,

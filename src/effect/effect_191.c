@@ -540,9 +540,21 @@ static void func_80193824(MATRIX *arg0) {
     arg0->m[0][0] = arg0->m[1][1] = arg0->m[2][2] = ONE;
 }
 
-INCLUDE_ASM("asm/ovl/effect_191/nonmatchings/effect_191", func_80193848);
+void func_80193848(void) {
+    s32 i;
 
-INCLUDE_ASM("asm/ovl/effect_191/nonmatchings/effect_191", func_80193878);
+    for (i = 0; i < 4; i++) {
+        D_800EF738[i].unk001_1 = 1;
+    }
+}
+
+void func_80193878(void) {
+    s32 i;
+
+    for (i = 0; i < 4; i++) {
+        D_800EF738[i].unk001_1 = 0;
+    }
+}
 
 INCLUDE_ASM("asm/ovl/effect_191/nonmatchings/effect_191", func_801938AC);
 

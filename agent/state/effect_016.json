@@ -216,5 +216,25 @@
   ],
   "status": "skipped",
   "updated": "2026-12-23"
+ },
+ "asm/ovl/effect_016/nonmatchings/effect_016_E1A0/func_801AE8C8": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "It calls func_801A0228 with argument 1 and, if that returns nonzero, advances the byte at offset 0x29 of the passed effect entity by one. The entity table at D_801AF1BC uses it as a script opcode handler."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
+ },
+ "asm/ovl/effect_016/nonmatchings/effect_016_E1A0/func_801AE99C": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Calls func_801A0228 with argument 2, and if it returns nonzero, increments the entity's byte field at offset 0x29 (the script pc)."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
  }
 }

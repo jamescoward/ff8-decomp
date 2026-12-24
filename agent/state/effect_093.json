@@ -8,6 +8,66 @@
   "status": "matched",
   "updated": "2026-12-23"
  },
+ "asm/ovl/effect_093/nonmatchings/effect_093_D458/func_801ADE20": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Forwards a pointer to the first argument's member at offset 0x30, the signed 16-bit value at offset 0x13A, and its signed 16-bit second argument to func_801ADAF8."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
+ },
+ "asm/ovl/effect_093/nonmatchings/effect_093_D458/func_801ADE50": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Writes the three color components of the battle effect slot's secondary color at offset 0x2C inside the slot (object offset 0x30) using the global color D_800E3E80 minus that color scaled by the signed 16-bit factor at object offset 0x13C and divided by 0x1000. The factor is truncated toward zero as a signed value before the subtraction."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
+ },
+ "asm/ovl/effect_093/nonmatchings/effect_093_D458/func_801ADED8": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Initializes a spawned 0x140-byte task: sets its flags, colour, defaults and pointers, builds four pointers from offsets relative to arg1, stores arg2 in an embedded record, and sets a 0x1000 value at offset 0x13E."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
+ },
+ "asm/ovl/effect_093/nonmatchings/effect_093_D458/func_801ADF98": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Clears a 16-bit field at offset 0x136 of the effect entity, then calls func_800BCF6C to pose the attachment at offset 0x90 using its state at offset 0x9C and the 16-bit argument."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
+ },
+ "asm/ovl/effect_093/nonmatchings/effect_093_D458/func_801ADFCC": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "matches, but review needs a change outside its overlay: include/effect.h, make the `BattleEffectSlot` at offset 0x30 of `EffectEntity` a union member over the existing fields from `unk030` to 0xCB (updating their users if those fields get a member name), so `func_801ADFCC` can take its address without a cast; needs the `EFFECTS=all` build. Review said: The logic looks fine, but the slot cast needs fixing: 1. `(BattleEffectSlot *)&entity->unk030` puts a second struct type over memory `EffectEntity` already describes. `slot->unk060` is the same memory as `entity->unk090`, which `func_801ADF98` just above uses directly. The code only works while `unk030` and `unk090` stay exactly 0x60 apart, so it's a hidden raw offset. It breaks if either struct changes. 2. The comment \"cast needed for the match\" doesn't justify it. A pointer cast generates no code. At most, the match needs the address to be formed through a base at 0x30, and correct types can express that without a cast. To fix it, first try `entity->unk090` directly, as in `func_801ADF98`, or a local pointer to `entity->unk090` with that field's own type. If the match really needs the 0x30 base, and the memory there really is a `BattleEffectSlot`, declare it as that type in `EffectEntity` (a union member if the existing fields must stay) and take its address without a cast. That is a shared header change, so it needs the `EFFECTS=all` build. If an intermediate pointer is still needed, the comment should say that the pointer is what the match needs. VERDICT: reject"
+  ],
+  "status": "stuck",
+  "updated": "2026-12-24"
+ },
+ "asm/ovl/effect_093/nonmatchings/effect_093_D458/func_801AE068": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Increments the 16-bit counter at offset 0x136 of the effect entity, then calls func_800BCA3C with the entity's attachment at 0x90 and its state at 0x9C. If that call returns 1, it clears the 16-bit field at offset 0x138 and returns 1; otherwise it returns 0."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
+ },
  "asm/ovl/effect_093/nonmatchings/effect_093_D458/func_801AE36C": {
   "attempts": 1,
   "best_diff": 0,
@@ -17,5 +77,24 @@
   ],
   "status": "matched",
   "updated": "2026-12-23"
+ },
+ "asm/ovl/effect_093/nonmatchings/effect_093_D458/func_801AE494": {
+  "attempts": 1,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "out of time before round 3"
+  ],
+  "status": "stuck",
+  "updated": "2026-12-24"
+ },
+ "asm/ovl/effect_093/nonmatchings/effect_093_D458/func_801AE574": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "deepseek-v4.1-flash",
+  "notes": [
+   "Spawns an effect task of size 0x140 from the overlay's task pool using the caller's task function and owner entity, then initializes the spawned task through func_801ADED8 with a mesh descriptor pointer and a 16-bit value."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
  }
 }
