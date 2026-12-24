@@ -27,4 +27,6 @@ extern D_801D1778_Struct *D_801D1778;
 
 extern u8 D_801A0D64[];
 
+extern s32 D_801D15EC;
+
 #endif /* EFFECT_EFFECT_096_ADB4_H */

@@ -27,4 +27,6 @@ extern D_801CDD58_Struct *D_801CDD58;
 
 extern u8 D_801A4930[];
 
+extern s32 D_801CDBCC;
+
 #endif /* EFFECT_EFFECT_099_B8C4_H */

@@ -27,4 +27,6 @@ extern D_801CE270_Struct *D_801CE270;
 
 extern u8 D_801A4EA8[];
 
+extern s32 D_801CE0E4;
+
 #endif /* EFFECT_EFFECT_100_CADC_H */
