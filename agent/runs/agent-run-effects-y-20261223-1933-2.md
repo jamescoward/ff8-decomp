@@ -31,3 +31,24 @@
 | 2026-12-24 | asm/ovl/effect_116/nonmatchings/effect_116_30F0/func_80198C34 | 9 effect | 0x644 | opus | 8 | no | 0 (401 of 401 instructions, but only with two GTE macros, plus gte_nop, defined in the scratch base.c; not in src/, and make verify not run) | blocked | 0 | 0 | for a person: blocked in round 1: For a person: the function uses the GTE leading-zero registers inline (mtc2 $a0,$30 / nop / nop / swc2 $31,0($v0)). From memory these are Psy-Q's gte_ldlzc, gte_nop and gte_stlzc, but include/psxsdk/ has none of them, I may not edit that directory, and the inline asm exceptions in AGENTS.md don't cover them. Someone has to check them against the real SDK and add them. effect_207's func_801A82CC is blocked on the same three, and func_80198988 and func_801985E0 in this file read the same D_801B75F0 table, with the same register sequence in func_80198988. cost: pi $1.3391, review $0.0000 |
 | 2026-12-24 | asm/ovl/effect_116/nonmatchings/effect_116_30F0/func_801977B4 | 9 effect | 0x81c | opus | 15 | no | 0 | matched | 1 | 0 | It is a task callback that func_80197FD0 passes to func_800B2A84, and it grows, moves and draws a linked chain of D_801B3648_Unk3C9FC records. While D_8019B3C8 is 0, it makes up to 8 steps per call: each moves the vector at 0x18 with random changes, blends it towards the vector at 0x20 by the pad field at 0x1E, adds a record there, and sometimes starts another chain through func_80197FD0. When the pad field reaches 0x1000, it may also start a func_80195104 task and, if the field at 0x3A is 1, three more chains. It then lowers the records' values at 0x20, projects every record with the GTE and draws the chain with func_801974D8. Finally, it moves the records by their own vectors and frees those at the front whose value at 0x20 is 0, provided the next record's is too; it returns 2 when fewer than two records are left, otherwise 0. commit d46dcbd. Opus fixed review findings before review accepted it (permuter/_pi/func_801977B4-round1-fix.log). review: The countdown loops, the `goto` and the unused local each have a comment giving the match as the reason, and I found no rule violations in the diff.. cost: pi $2.1324, review $0.4684 |
 | 2026-12-24 | asm/ovl/effect_116/nonmatchings/effect_116_30F0/func_801951BC | 9 effect | 0x1188 | opus | 0 | no | 0 (only with the two missing macros defined locally in permuter/func_801951BC/base.c) | blocked | 0 | 0 | for a person: blocked in round 1: The function loads three bytes into IR1-IR3 (lbu $12-$14, mtc2 $9-$11) and stores them back. cost: pi $2.2002, review $0.0000 |
+
+## Run summary
+
+Effects lane, track y, Opus only. This is the second part of the run that started at 19:33 UTC (the first part's log is
+agent-run-effects-y-20261223-1933.md). It went on with effect_116, in the order of agent/effects-order.md.
+
+- Matches per model: opus 25 of 29, all on the first driver run. func_80198398, func_801964F4, func_80198C34 and
+  func_801951BC are for a person: they use GTE instructions that no allowed macro has. No flash or Fable run to compare,
+  no hint rounds.
+- Match rate by size: under 0x100, 2 of 2; 0x100 to 0x300, 17 of 19; larger, 6 of 8 (up to 0x81c).
+- Copies: 143 functions. 64 are copies of effect_116's new matches, 20 of them func_80194264, the walk over a pose
+  script; 79 are copies of what track x matched in #417.
+- Review rejections: Opus fixed the findings of 3 matches (func_801933A8, func_80194264, func_801977B4) before review
+  accepted them. func_80193E08 moved the pose flags and two part structs from lib/pose.c to lib/pose.h unchanged.
+- Tools: propagate.py brings the source's own types that a copied view's fields name.
+- propagate.py refuses copies of effect_070's func_801A5478 and func_801A5440 in most overlays: they match, but these
+  overlays already declare the global with another type, and the copy would add compiler warnings.
+- Merging main after a squash repeated definitions in 15 files. A three-way merge from the last commit of part 1
+  gave the right files.
+- Cost: workers $31.00, review $5.08, $36.09 in all; $1.44 per matched function.
+- Port: none of these functions is on the port's path as pick.py counts it.
