@@ -8,6 +8,7 @@
 #include "psxsdk/libetc.h"
 #include "psxsdk/libgte.h"
 #include "psxsdk/inline_c.h"
+#include "effect/gte_func_801A459C.h"
 #include "battle.h"
 #include "battle/bc_object1.h"
 #include "battle/bc_object9.h"
@@ -387,6 +388,10 @@ static void func_801A1938(u16 *arg0, s32 arg1, s32 arg2);
 void func_801A17B8(s32 arg0);
 static void func_801A19C4(u16 *arg0, s32 arg1);
 static void func_801A19E4(s32 arg0);
+func_801A453C_triangle *func_801A453C(func_801A453C_arg0 *arg0, func_800BB368_out *arg1, s32 *arg2);
+func_801A47FC_quad *func_801A47FC(func_801A47FC_arg0 *arg0, func_800BB368_out *arg1, u8 *arg2);
+func_801A4B20_triangle *func_801A4B20(func_801A4B20_arg0 *arg0, func_800BB368_out *arg1, s32 *arg2);
+func_801A4DBC_quad *func_801A4DBC(func_801A4DBC_arg0 *arg0, func_800BB368_out *arg1, u8 *arg2);
 static void func_801A1AA8(s32 arg0);
 void func_801A1BC4(s32 arg0);
 static void func_801A1C64(s32 arg0, s32 arg1, s32 arg2);
@@ -2428,7 +2433,138 @@ void func_801A4004(void) {
 void func_801A400C(void) {
 }
 
+#ifdef NON_MATCHING
+void func_801A4014(void) {
+    func_801A4014_block *block;
+    D_801D752C_Struct *entry;
+    CVECTOR *colour;
+    CVECTOR *palette;
+    SVECTOR *vertex;
+    func_800BB368_out *point;
+    u16 *args;
+    s16 *source;
+    s32 *file;
+    s32 *out;
+    s32 count;
+    s32 value;
+    s32 level;
+    s32 rest;
+
+    if (D_801D752C->unkB8[1].blockPtr == NULL) {
+        args = (u16 *)D_801D752C->unkB8[0].ptr;
+        file = func_801A16FC(args[0]);
+        block = func_801A1604(sizeof(func_801A4014_block));
+        D_801D752C->unkB8[1].blockPtr = block;
+        block->unk0 = file;
+        if (args[2] == 0xFFFF) {
+            block->unk8 = NULL;
+        } else {
+            colour = func_801A1604(args[3] * sizeof(CVECTOR));
+            block->unk8 = colour;
+            func_801A1AA8(args[2]);
+            source = (s16 *)D_801D7510->unkF0.fields.unkC.word;
+            for (count = args[3]; count > 0; count--) {
+                value = *source++;
+                colour->r = (value & 0x1F) << 3;
+                colour->g = (value & 0x3E0) >> 2;
+                colour->b = (value & 0x7C00) >> 7;
+                colour->cd = 0;
+                colour++;
+            }
+        }
+    }
+    args = (u16 *)D_801D752C->unkB8[0].ptr;
+    block = D_801D752C->unkB8[1].blockPtr;
+    entry = func_801A11DC(args[5]);
+    out = (s32 *)D_801D7518->unk74.word;
+    D_801D7510->unk80 = out;
+    file = block->unk0;
+    palette = block->unk8;
+    D_801D7510->unkC0.sv.vx = entry->unk94.vx;
+    D_801D7510->unkC0.sv.vy = entry->unk94.vy;
+    D_801D7510->unkC0.sv.vz = entry->unk94.vz;
+    D_801D7510->unkF0.vec.vx = D_801D752C->unk8C.vx;
+    D_801D7510->unkF0.vec.vy = D_801D752C->unk8C.vy;
+    D_801D7510->unkF0.vec.vz = D_801D752C->unk8C.vz;
+    value = D_801D752C->unk94.vz;
+    vertex = GET_OFFSET(SVECTOR, file, file[5]);
+    D_801D7510->unkF0.vec.pad = value;
+    if (value <= 0) {
+        D_801D7510->unkF0.vec.pad = 1;
+    }
+    D_801D7510->unkD0.words[4] = args[3];
+    D_801D7510->unkD0.words[5] = args[4];
+    for (count = file[6]; count > 0; count--) {
+        s32 dx = vertex->vx - D_801D7510->unkC0.sv.vx;
+        s32 dy = vertex->vy - D_801D7510->unkC0.sv.vy;
+        s32 dz;
+
+        value = SquareRoot0(dx * dx + dy * dy);
+        dz = vertex->vz - D_801D7510->unkC0.sv.vz;
+        value = SquareRoot0(value * value + dz * dz);
+        rest = D_801D7510->unkF0.vec.vx - value;
+        if (rest <= 0) {
+            *out = 0;
+        } else {
+            level = rest * D_801D7510->unkF0.vec.vy / D_801D7510->unkF0.vec.vx;
+            if (level > D_801D7510->unkD0.words[5]) {
+                level = D_801D7510->unkD0.words[5];
+            }
+            if (level < 0) {
+                level = 0;
+            }
+            if (palette == NULL) {
+                value = D_801D752C->unkCC & D_801D752C_STRUCT_UNKCC_MASK_FFFFFF;
+            } else {
+                value = value / D_801D7510->unkF0.vec.pad + D_801D7510->unkF0.vec.vz;
+                if (value < 0) {
+                    value = 0;
+                }
+                value = *(s32 *)&palette[value % D_801D7510->unkD0.words[4]];
+            }
+            *out = func_801A2040(value, level);
+        }
+        vertex++;
+        out++;
+    }
+    D_801D7510->unk84 = (func_800BB368_out *)out;
+    func_801A2E54(&D_801D763C.sv[0], args[1] << 4);
+    SetRotMatrix((MATRIX *)&D_801D7510->unkD0.words[4]);
+    vertex = GET_OFFSET(SVECTOR, file, file[5]);
+    point = D_801D7510->unk84;
+    for (count = file[6]; count > 0; count--) {
+        gte_func_801A459C(vertex);
+        gte_rtps();
+        gte_stsxy(&point->unk0);
+        // The original stores the depth as a halfword, for which the SDK has no macro.
+        gte_stsz(&value);
+        *(s16 *)&point->unk4 = value;
+        vertex++;
+        point++;
+    }
+    source = GET_OFFSET(s16, file, file[2]);
+    while (1) {
+        value = *source;
+        // The original compares a signed halfword with 0xFFFF, which never succeeds.
+        if (value == 0xFFFF) {
+            return;
+        }
+        if (value == 9) {
+            source = (s16 *)func_801A453C((func_801A453C_arg0 *)source, D_801D7510->unk84, D_801D7510->unk80);
+        } else if (value == 19) {
+            source = (s16 *)func_801A47FC((func_801A47FC_arg0 *)source, D_801D7510->unk84, (u8 *)D_801D7510->unk80);
+        } else if (value == 8) {
+            source = (s16 *)func_801A4B20((func_801A4B20_arg0 *)source, D_801D7510->unk84, D_801D7510->unk80);
+        } else if (value == 18) {
+            source = (s16 *)func_801A4DBC((func_801A4DBC_arg0 *)source, D_801D7510->unk84, (u8 *)D_801D7510->unk80);
+        } else {
+            return;
+        }
+    }
+}
+#else
 INCLUDE_ASM("asm/ovl/effect_075/nonmatchings/effect_075", func_801A4014);
+#endif
 
 #ifdef NON_MATCHING
 func_801A453C_triangle *func_801A453C(func_801A453C_arg0 *arg0, func_800BB368_out *arg1, s32 *arg2) {
