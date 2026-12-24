@@ -714,7 +714,20 @@ void func_80190A20(void) {
 void func_80190A64(void) {
 }
 
-INCLUDE_ASM("asm/ovl/effect_206/nonmatchings/effect_206", func_80190A6C);
+void func_80190A6C(void) {
+    s32 value;
+
+    switch (D_801C5B24->unk4A >> 12) {
+    case 1:
+        value = D_801C5B40[1];
+        sndCmdE5(value, D_801C5B40[2]);
+        D_801C5B40 += 3;
+        break;
+    case 2:
+        value = D_801C5B40[1];
+        break;
+    }
+}
 
 void func_80190AD4(void) {
     s32 value = D_801C5B40[1];
@@ -7869,4 +7882,6 @@ run_script:
     goto script_done;
 }
 
-INCLUDE_ASM("asm/ovl/effect_206/nonmatchings/effect_206", func_801A83A4);
+void func_801A83A4(void) {
+    D_801C5B28->unkA0 = 0x287;
+}
