@@ -279,8 +279,9 @@ Decided by the owner on 24 December 2026:
 2. **All the menus first, then play.** That is steps 1 to 3 above.
 3. **Battle starts with the game's own windows** at the bottom. New large buttons can come later.
 4. **Going back** is a Back button on the screen, and B. This needs a change of buttons: PSY-Z's `3ds_input.c` maps them by
-   position, so B is Cross, which confirms in FF8's menus, and X is Triangle, which goes back. The prototype has to
-   settle which button confirms, and that the change doesn't upset the field and battle.
+   position, so B is Cross, which confirms in FF8's menus, and X is Triangle, which goes back. In the menus A
+   confirms and B goes back (decided by the owner on 24 December 2026). The prototype has to make sure
+   that the change doesn't upset the field and battle.
 5. **The room map shows exits**, with an option to hide them.
 6. **The log and statistics** go behind a button, and are still saved to the SD card.
 
