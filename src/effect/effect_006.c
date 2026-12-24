@@ -271,6 +271,8 @@ D_801A75A0_Struct_UnkBC_Struct *func_80195D94(s32 arg0);
 s32 func_80195EFC(D_801A75A0_Struct_UnkBC_Struct *arg0);
 void func_80195FE0(D_801A75A0_Struct_UnkBC_Struct *arg0);
 void func_8019602C(D_801A75A0_Struct_UnkBC_Struct *arg0);
+void func_801953DC(s16 *arg0, func_800BB368_out *arg1);
+s32 func_80195464(func_800BB1B4_arg1 *arg0, u32 *arg1, s32 arg2, s32 arg3);
 void func_80197E78(s16 *arg0);
 void func_80199628(u32 arg0);
 void func_80199C60(void);
@@ -2006,11 +2008,53 @@ INCLUDE_ASM("asm/ovl/effect_006/nonmatchings/effect_006", func_801953DC);
 
 INCLUDE_ASM("asm/ovl/effect_006/nonmatchings/effect_006", func_80195464);
 
-INCLUDE_ASM("asm/ovl/effect_006/nonmatchings/effect_006", func_80195798);
+s32 func_80195798(EffectMesh *arg0, func_800BB1B4_arg1 *arg1, u32 *arg2, s32 arg3, s32 arg4) {
+    EffectSkeleton *skeleton;
+    EffectJoint *joints;
+    EffectJoint *joint;
+    func_800BB368_out *points;
+    u32 *list;
+    s16 *data;
+    s32 count;
+    s32 parts;
+    s32 i;
+    s32 j;
 
-s32 func_80195950(func_80195950_arg0 *arg0) {
+    list = arg0->parts;
+    skeleton = arg0->skeleton;
+    joints = skeleton->joints;
+    count = *list++;
+    SetFarColor(arg1->unk1C.byte.unk1C, arg1->unk1C.byte.unk1D, arg1->unk1C.byte.unk1E);
+    for (i = 0; i < count; i++) {
+        data = (s16 *)((u8 *)arg0->parts + *list++);
+        if (arg1->unk20 & (1 << i)) {
+            parts = *data++;
+            points = arg1->unk04;
+            for (j = 0; j < parts; j++) {
+                joint = &joints[*data++];
+                SetRotMatrix(&joint->mtx);
+                SetTransMatrix(&joint->mtx);
+                func_801953DC(data, points);
+                data = (s16 *)D_801A7584->unkF0.fields.unk8;
+                points = (func_800BB368_out *)D_801A7584->unkF0.fields.unkC.word;
+            }
+            data = (s16 *)(((intrptr_t)data + 3) & ~3);
+            arg1->unk08 = *data++;
+            arg1->unk0A = *data;
+            data += 5;
+            arg1->unk0C = 0;
+            arg1->unk0E = 0;
+            arg1->unk00 = data;
+            arg1->unk10 = -1;
+            arg4 = func_80195464(arg1, arg2, arg3, arg4);
+        }
+    }
+    return arg4;
+}
+
+s32 func_80195950(EffectMesh *arg0) {
     s32 total = 0;
-    s32 *list;
+    u32 *list;
     s16 *data;
     s32 count;
     s32 parts;
@@ -2020,10 +2064,10 @@ s32 func_80195950(func_80195950_arg0 *arg0) {
 
     D_801A7584->unkF0.fields.unkC.word = 0;
     D_801A7584->unkF0.fields.unk8 = 0;
-    list = arg0->unk4;
+    list = arg0->parts;
     count = *list++;
     for (i = 0; i < count; i++) {
-        data = (s16 *)((u8 *)arg0->unk4 + *list++);
+        data = (s16 *)((u8 *)arg0->parts + *list++);
         parts = *data++;
         for (j = 0; j < parts; j++) {
             data++;
