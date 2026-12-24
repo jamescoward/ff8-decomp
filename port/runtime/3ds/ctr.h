@@ -49,6 +49,15 @@ int ctr_heap_reserved(uintptr_t base, size_t size);
 /* The New 3DS family: 804 MHz, the L2 cache and core 2. */
 int ctr_is_new3ds(void);
 
+/* The lower screen (bottom.c): the game's menu and the port's buttons, with the log behind one of them. Without
+ * port_touch_on (runtime.h) these do nothing, and the log has the screen. */
+void ctr_bottom_start(void);
+void ctr_bottom_vsync(void);
+/* The rows of text that the log and the statistics have. */
+int ctr_log_rows(void);
+/* The program has stopped: show what the log has now, and nothing else any more. */
+void ctr_bottom_log_only(void);
+
 /* Which button of the PS1 each of the 3DS's presses. */
 void ctr_set_buttons(void);
 

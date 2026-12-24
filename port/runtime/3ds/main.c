@@ -171,6 +171,7 @@ static void on_vsync(void) {
     if (!port_script_repeats() && !port_remote_active()) {
         raise_missed_vblanks();
     }
+    ctr_bottom_vsync();
     ctr_perf_vsync();
 }
 
@@ -268,6 +269,7 @@ int main(int argc, char **argv) {
     if (port_replay_active()) {
         port_replay_run();
     }
+    ctr_bottom_start();
     ctr_audio_start();
     port_spu_start();
     port_log("ff8main: entering the game\n");

@@ -7,6 +7,9 @@
  *   --pad VBLANK:BUTTONS   from that vblank on, hold BUTTONS on pad 1 instead of what the
  *                          platform's input gives: libetc's PAD* bits, pressed = 1 (0x0800 Start,
  *                          0x0040 Cross, 0 none), until the next --pad
+ *   --touch VBLANK:X,Y     from that vblank on, hold the stylus at that pixel of the lower screen (320 by 240).
+ *                          VBLANK:off lifts it. The host has no lower screen, but its menus answer the same
+ *   --one-screen           the menu on the upper screen and the log on the lower one, without touch (touch.c)
  *   --frame VBLANK:FILE    write the frame shown at that vblank to FILE, a binary PPM
  *   --after-battle N       say how the fixture's battle ended, and end the program N vblanks after the
  *                          game has left it for the map, the field or, after a defeat, the intro
@@ -36,6 +39,12 @@ static struct {
     unsigned int vblank, buttons;
 } pad_steps[MAX_PAD_STEPS];
 static int npad_steps, pad_step;
+#define MAX_TOUCH_STEPS 256
+static struct {
+    unsigned int vblank;
+    int held, x, y;
+} touch_steps[MAX_TOUCH_STEPS];
+static int ntouch_steps;
 static unsigned int vblanks, last_vblank, after_battle, after_battle_wait;
 static uint32_t random_state;
 static unsigned int random_until;
@@ -144,6 +153,15 @@ static void script_pad(void) {
     }
 }
 
+void port_script_touch(int *held, int *x, int *y) {
+    int i;
+    for (i = 0; i < ntouch_steps && touch_steps[i].vblank <= vblanks; i++) {
+        *held = touch_steps[i].held;
+        *x = touch_steps[i].x;
+        *y = touch_steps[i].y;
+    }
+}
+
 void port_script_player(void) {
     player = 1;
 }
@@ -157,7 +175,7 @@ unsigned int port_script_vblank(void) {
 }
 
 int port_script_active(void) {
-    return random_state || no_wait || npad_steps || nframes || last_vblank || port_scenario.kind != PORT_SCENARIO_NONE;
+    return random_state || no_wait || npad_steps || ntouch_steps || nframes || last_vblank || port_scenario.kind != PORT_SCENARIO_NONE;
 }
 
 void port_script_vsync(void) {
@@ -218,6 +236,35 @@ static int parse_pad(const char *arg) {
     return 0;
 }
 
+static int parse_touch(const char *arg) {
+    char *end;
+    unsigned long vblank = strtoul(arg, &end, 0);
+    int x = 0, y = 0, held;
+    if (end == arg || *end != ':' || ntouch_steps == MAX_TOUCH_STEPS ||
+        (ntouch_steps && vblank < touch_steps[ntouch_steps - 1].vblank)) {
+        return -1;
+    }
+    arg = end + 1;
+    held = port_strcmp(arg, "off") != 0;
+    if (held) {
+        x = (int)strtoul(arg, &end, 0);
+        if (end == arg || *end != ',') {
+            return -1;
+        }
+        arg = end + 1;
+        y = (int)strtoul(arg, &end, 0);
+        if (end == arg || *end || x >= PORT_BOTTOM_W || y >= PORT_BOTTOM_H) {
+            return -1;
+        }
+    }
+    touch_steps[ntouch_steps].vblank = (unsigned int)vblank;
+    touch_steps[ntouch_steps].held = held;
+    touch_steps[ntouch_steps].x = x;
+    touch_steps[ntouch_steps].y = y;
+    ntouch_steps++;
+    return 0;
+}
+
 int port_script_option(const char *name, const char *value) {
     if (port_strcmp(name, "--continue-missing") == 0) {
         port_missing_continue = 1;
@@ -227,8 +274,15 @@ int port_script_option(const char *name, const char *value) {
         no_wait = 1;
         return 1;
     }
+    if (port_strcmp(name, "--one-screen") == 0) {
+        port_touch_on = 0;
+        return 1;
+    }
     if (!value) {
         return 0;
+    }
+    if (port_strcmp(name, "--touch") == 0) {
+        return parse_touch(value) == 0 ? 2 : -1;
     }
     if (port_strcmp(name, "--pad-random") == 0) {
         random_state = (unsigned int)strtoul(value, NULL, 0) * 2 + 1;

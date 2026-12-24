@@ -65,6 +65,7 @@ static void draw(int chosen) {
         printf("%s %s\x1b[0m\n", i == chosen ? "\x1b[33m>" : " ", i ? tests[i - 1] : "The game");
     }
     printf("\nX: %s\n", ctr_flush_all ? "careful drawing is ON (slower)" : "careful drawing, if the picture was\nbroken last time");
+    printf("\nY: %s\n", port_touch_on ? "the menu is on the lower screen, with\ntouch" : "the menu is on the upper screen,\nwithout touch");
     printf("\n%s\n", ctr_is_new3ds() ? "New 3DS family: core 2 is there" : "An old 3DS: this is too slow for it");
     if (!exists("psxrel.bin")) {
         printf("\x1b[31mpsxrel.bin is missing\x1b[0m\n");
@@ -98,6 +99,10 @@ int ctr_menu(CtrStart *start) {
         }
         if (down & KEY_X) {
             ctr_flush_all = !ctr_flush_all;
+            draw(chosen);
+        }
+        if (down & KEY_Y) {
+            port_touch_on = !port_touch_on;
             draw(chosen);
         }
         if (down & (KEY_UP | KEY_DOWN)) {

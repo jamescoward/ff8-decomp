@@ -440,6 +440,11 @@ game on a New 2DS XL doing what an emulator can't. Until then this goes before t
    menus as they are, and get them all working. New layouts come after that, from what the owner finds when
    using them: don't redesign a screen before then. These have sessions of their own, so the two tracks leave
    them alone.
+
+   So far (24 December): the main menu is on the lower screen, with the room dimmed on the upper one. Its lines and
+   party members answer to the stylus, and Back and Log are on the screen ("The menu on the lower screen" in
+   `port/README.md`). The screens opened from it show there too, with buttons and Back only. The owner has yet to say
+   whether the squeezed text is readable. Next is touch for those screens.
 2. **From NEW GAME to the end of the Dollet mission, at full speed and without a fault.** Track battles compares
    this stretch with the PS1, and also plays it in ways the routes don't: other doors, optional talks and card games,
    losing, saving and loading. Track speed keeps every room, battle and load in it inside its frame time,
