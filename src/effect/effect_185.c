@@ -23,12 +23,15 @@ typedef struct {
     /** 0x1C */ s16 unk1C;
     /** 0x1E */ s16 unk1E;
     /** 0x20 */ s16 unk20;
+    /** 0x22 */ s16 unk22;
 } D_801B0E14_Node;
 
 static s32 func_80193C74(s16 **arg0);
 static void func_80197984(MATRIX *arg0);
+static void func_8019A0C8(void);
 static void func_8019C6E0(void);
 
+s32 func_80199E58(D_801B0E14_Node *arg0);
 s32 func_8019C078(D_801B0E14_Node *arg0);
 
 INCLUDE_ASM("asm/ovl/effect_185/nonmatchings/effect_185", func_80190000);
@@ -212,7 +215,14 @@ INCLUDE_ASM("asm/ovl/effect_185/nonmatchings/effect_185", func_80199A34);
 
 INCLUDE_ASM("asm/ovl/effect_185/nonmatchings/effect_185", func_80199E58);
 
-INCLUDE_ASM("asm/ovl/effect_185/nonmatchings/effect_185", func_8019A0C8);
+static void func_8019A0C8(void) {
+    D_801B0E14_Node *task;
+
+    task = func_800B2A84(&D_801B0E14, func_80199E58);
+    task->unkC = 0;
+    task->unk1C = task->unk1E = 35;
+    task->unk22 = 1228;
+}
 
 INCLUDE_ASM("asm/ovl/effect_185/nonmatchings/effect_185", func_8019A108);
 
