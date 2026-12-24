@@ -154,6 +154,12 @@ typedef struct {
     /** 0x7C */ MATRIX unk7C;
 } func_801A4570_arg0;
 
+typedef struct {
+    /** 0x00 */ BattleEffectPrim unk0;
+    /** 0x58 */ u32 unk58;
+    /** 0x5C */ u32 unk5C;
+} func_801A1DDC_arg0;
+
 #define D_801DB218_COUNT 2
 #define D_801DB248_COUNT 100
 #define D_801DC078_COUNT 200
@@ -161,6 +167,7 @@ typedef struct {
 extern u8 D_801A74E8[];
 extern u8 D_801A7624[];
 extern s32 D_801D8798[];
+extern s32 D_801D9048[];
 extern s32 D_801D9508[];
 extern s32 D_801D9DB0[];
 extern EffectAnimSet *D_801DB208;
@@ -174,6 +181,7 @@ extern u8 *D_801DC068;
 extern s32 D_801DC06C; // a packet pointer, kept as the integer func_800CBC68 takes and returns
 extern D_801DC078_Entry D_801DC078[D_801DC078_COUNT];
 
+func_801A36C4_prim *func_801A1DDC(func_801A1DDC_arg0 *arg0, u32 *arg1, s32 arg2, func_801A36C4_prim *arg3);
 static func_801A36C4_prim *func_801A200C(func_801A36C4_arg0 *arg0, u32 *arg1, s32 arg2, func_801A36C4_prim *arg3);
 static func_801A36C4_prim *func_801A2514(func_801A36C4_arg0 *arg0, u32 *arg1, s32 arg2, func_801A36C4_prim *arg3);
 static func_801A36C4_prim *func_801A2B14(func_801A36C4_arg0 *arg0, u32 *arg1, s32 arg2, func_801A36C4_prim *arg3);
@@ -185,6 +193,7 @@ static s32 func_801A55E8(D_801DC058_Node *arg0);
 static s32 func_801A5784(D_801DC058_Node *arg0);
 static s32 func_801A5950(D_801DC058_Node *arg0);
 static s32 func_801A5B2C(D_801DC058_Node *arg0);
+static s32 func_801A62A0(D_801DC058_Node *arg0);
 static s32 func_801A6498(D_801DC058_Node *arg0);
 s32 func_801A6A44(D_801DC058_Node *arg0);
 static s32 func_801A73F4(D_801DB238_Node *arg0);
@@ -1002,7 +1011,53 @@ static s32 func_801A5B2C(D_801DC058_Node *arg0) {
 
 INCLUDE_ASM("asm/ovl/effect_315/nonmatchings/effect_315", func_801A5D14);
 
-INCLUDE_ASM("asm/ovl/effect_315/nonmatchings/effect_315", func_801A62A0);
+static s32 func_801A62A0(D_801DC058_Node *arg0) {
+    SVECTOR rot;
+    MATRIX mtx;
+    VECTOR scale;
+    func_801A1DDC_arg0 *work;
+
+    if (arg0->unkE > 0) {
+        if (D_800EEC5C & (BATTLE_STATE_UNK001 | BATTLE_STATE_UNK200)) {
+            return 0;
+        }
+        arg0->unkE--;
+    } else {
+        rot.vx = 0;
+        rot.vy = arg0->unk18;
+        rot.vz = 0;
+        RotMatrixYXZ(&rot, &mtx);
+        mtx.t[0] = arg0->unk10.vx;
+        mtx.t[1] = arg0->unk10.vy;
+        mtx.t[2] = arg0->unk10.vz;
+        scale.vx = scale.vz = arg0->unk1C;
+        scale.vy = arg0->unk20;
+        ScaleMatrix(&mtx, &scale);
+        CompMatrix(&D_800F02C8, &mtx, &mtx);
+        SetRotMatrix(&mtx);
+        SetTransMatrix(&mtx);
+        work = func_800B3698(sizeof(func_801A1DDC_arg0));
+        work->unk0.dispatch = D_801D9048;
+        work->unk0.unk08.word = 0;
+        work->unk0.flags = BATTLE_EFFECT_PRIM_FLAG_UNK01 | BATTLE_EFFECT_PRIM_FLAG_UNK02 | BATTLE_EFFECT_PRIM_FLAG_UNK10 |
+                           BATTLE_EFFECT_PRIM_FLAG_UNK20;
+        work->unk58 = _get_mode(0, 1, getTPage(0, 1, 0, 0));
+        work->unk5C = _get_mode(0, 1, getTPage(0, 1, 0, 0));
+        if (arg0->unkC >= 8) {
+            work->unk0.depth = (arg0->unkC - 8) * (4096 / 12);
+            work->unk0.flags |= BATTLE_EFFECT_PRIM_FLAG_UNK40 | BATTLE_EFFECT_PRIM_FLAG_UNK80;
+        }
+        D_801DC06C = (s32)func_801A1DDC(work, D_800FA5E8->ot, 2, (func_801A36C4_prim *)D_801DC06C);
+        func_800B36B8(sizeof(func_801A1DDC_arg0));
+        if (D_800EEC5C & (BATTLE_STATE_UNK001 | BATTLE_STATE_UNK200)) {
+            return 0;
+        }
+        arg0->unk20 += arg0->unk22;
+        arg0->unk22 -= arg0->unk22 / 6;
+        return (++arg0->unkC >= 20) * 2;
+    }
+    return 0;
+}
 
 static s32 func_801A6498(D_801DC058_Node *arg0) {
     SVECTOR rot;
