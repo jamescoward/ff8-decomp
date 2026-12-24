@@ -11,6 +11,8 @@ extern s32 D_801B1088;
 
 extern func_800B2A84_List D_801B0E14;
 
+extern s16 D_801B0F82[]; // indexed from 1
+
 typedef struct {
     /** 0x00 */ func_800B2A84_Node node;
     /** 0x0C */ s16 unkC;
@@ -23,6 +25,7 @@ typedef struct {
     /** 0x20 */ s16 unk20;
 } D_801B0E14_Node;
 
+static s32 func_80193C74(s16 **arg0);
 static void func_80197984(MATRIX *arg0);
 
 INCLUDE_ASM("asm/ovl/effect_185/nonmatchings/effect_185", func_80190000);
@@ -79,7 +82,15 @@ INCLUDE_ASM("asm/ovl/effect_185/nonmatchings/effect_185", func_80193A20);
 
 INCLUDE_ASM("asm/ovl/effect_185/nonmatchings/effect_185", func_80193BD0);
 
-INCLUDE_ASM("asm/ovl/effect_185/nonmatchings/effect_185", func_80193C74);
+static s32 func_80193C74(s16 **arg0) {
+    s32 value;
+
+    value = *(*arg0)++;
+    if (value < 0) {
+        value = D_801B0F82[-value];
+    }
+    return value;
+}
 
 void func_80193CA8(s16 **arg0, SVECTOR *arg1) {
     arg1->vx = *(*arg0)++ * D_801B1088;
