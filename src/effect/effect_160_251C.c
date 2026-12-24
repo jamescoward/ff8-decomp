@@ -66,6 +66,7 @@ typedef struct {
     /** 0x1C */ s16 unk1C;
     /** 0x1E */ u8 pad1E[0x20 - 0x1E];
     /** 0x20 */ s16 unk20;
+    /** 0x22 */ s16 unk22;
 } func_801A2BB0_arg0;
 
 extern func_801A2BB0_arg0 D_801D0C48[D_801D0C48_COUNT];
@@ -150,6 +151,8 @@ extern s32 D_801D1A6C;
 extern VECTOR D_801D0BD8;
 
 extern s32 D_801D000C[];
+
+extern s32 D_801D02DC[];
 
 extern s32 D_801CF624[];
 
@@ -664,7 +667,52 @@ static s32 func_801A3AB4(func_801A3AB4_arg0 *arg0) {
 
 INCLUDE_ASM("asm/ovl/effect_160/nonmatchings/effect_160_251C", func_801A3E38);
 
-INCLUDE_ASM("asm/ovl/effect_160/nonmatchings/effect_160_251C", func_801A44C0);
+static s32 func_801A44C0(func_801A2BB0_arg0 *arg0) {
+    SVECTOR rot;
+    MATRIX mtx;
+    VECTOR scale;
+    BattleEffectPrim *prim;
+    s32 head;
+
+    rot.vx = 0;
+    rot.vy = arg0->unk18;
+    rot.vz = 0;
+    RotMatrix(&rot, &mtx);
+    mtx.t[0] = arg0->unk10.vx;
+    mtx.t[1] = arg0->unk10.vy;
+    mtx.t[2] = arg0->unk10.vz;
+    scale.vx = scale.vz = 6144;
+    scale.vy = arg0->unk20;
+    ScaleMatrix(&mtx, &scale);
+    rot.vx = 0;
+    rot.vy = 0;
+    rot.vz = -850;
+    ApplyMatrixSV(&D_800EF2D0[D_801D0C20].mtx, &rot, &rot);
+    mtx.t[0] += rot.vx;
+    mtx.t[1] += rot.vy;
+    mtx.t[2] += rot.vz;
+    CompMatrix(&D_800F02C8, &mtx, &mtx);
+    SetRotMatrix(&mtx);
+    SetTransMatrix(&mtx);
+    prim = func_800B3698(sizeof(BattleEffectPrim));
+    prim->dispatch = D_801D02DC;
+    prim->flags = 0;
+    if (arg0->unkC >= 6) {
+        prim->unk08.bytes.bgR = prim->unk08.bytes.bgG = prim->unk08.bytes.bgB = 0;
+        prim->depth = (arg0->unkC - 6) * (ONE / 6);
+        prim->flags |= BATTLE_EFFECT_PRIM_FLAG_UNK40 | BATTLE_EFFECT_PRIM_FLAG_UNK80;
+    }
+    head = D_801D1A6C;
+    D_801D1A6C = func_800CBC68(prim, D_800FA5E8->ot, 2, head);
+    func_800B36B8(sizeof(BattleEffectPrim));
+    if (D_800EEC5C & (BATTLE_STATE_UNK001 | BATTLE_STATE_UNK200)) {
+        return 0;
+    }
+    arg0->unk20 += arg0->unk22;
+    arg0->unk22 -= arg0->unk22 >> 2;
+    arg0->unkC++;
+    return (arg0->unkC >= 12) * 2;
+}
 
 INCLUDE_ASM("asm/ovl/effect_160/nonmatchings/effect_160_251C", func_801A46D8);
 
