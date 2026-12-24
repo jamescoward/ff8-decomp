@@ -144,6 +144,7 @@ static void func_80191BD8(BattleEffectSlot *arg0, D_800F05F0_Entry *arg1, func_8
 static void func_80191C90(BattleEffectSlot *arg0);
 static void func_80191D04(BattleEffectSlot *arg0, MATRIX *arg1);
 static void func_80191EFC(SVECTOR *arg0, SVECTOR *arg1, SVECTOR *arg2);
+static void func_80191F90(SVECTOR *arg0, SVECTOR *arg1, SVECTOR *arg2, SVECTOR *arg3);
 static void func_80192094(SVECTOR *arg0, SVECTOR *arg1);
 static void func_801924E8(func_80193BD0_arg0 *arg0);
 static void func_80193BD0(func_80193BD0_arg0 *arg0, BattleEffectSlot *arg1, MATRIX *arg2);
@@ -254,7 +255,20 @@ static void func_80191EFC(SVECTOR *arg0, SVECTOR *arg1, SVECTOR *arg2) {
     arg2->vz = arg0->vx * arg1->vy - arg1->vx * arg0->vy;
 }
 
-INCLUDE_ASM("asm/ovl/effect_185/nonmatchings/effect_185", func_80191F90);
+static void func_80191F90(SVECTOR *arg0, SVECTOR *arg1, SVECTOR *arg2, SVECTOR *arg3) {
+    SVECTOR edge1;
+    SVECTOR edge2;
+
+    edge1.vx = arg1->vx - arg0->vx;
+    edge1.vy = arg1->vy - arg0->vy;
+    edge1.vz = arg1->vz - arg0->vz;
+    edge2.vx = arg2->vx - arg0->vx;
+    edge2.vy = arg2->vy - arg0->vy;
+    edge2.vz = arg2->vz - arg0->vz;
+    func_80191EFC(&edge1, &edge2, arg3);
+    VectorNormalSS(arg3, arg3);
+    arg3->pad = -((arg3->vx * arg0->vx + arg3->vy * arg0->vy + arg3->vz * arg0->vz) >> 12);
+}
 
 static void func_80192094(SVECTOR *arg0, SVECTOR *arg1) {
     arg1->pad = -((arg1->vx * arg0->vx + arg1->vy * arg0->vy + arg1->vz * arg0->vz) >> 12);
