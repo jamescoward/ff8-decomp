@@ -13,9 +13,18 @@
 
 typedef struct {
     /** 0x000 */ func_800B2A84_Node node;
-    /** 0x00C */ u8 padC[0x2A - 0xC];
+    /** 0x00C */ s16 unkC;
+    /** 0x00E */ s16 unkE;
+    /** 0x010 */ BattleEffectSlot *unk10[3];
+    /** 0x01C */ u8 unk1C[3];
+    /** 0x01F */ u8 pad1F[0x22 - 0x1F];
+    /** 0x022 */ s16 unk22;
+    /** 0x024 */ u8 pad24[2];
+    /** 0x026 */ s16 unk26;
+    /** 0x028 */ u8 pad28[2];
     /** 0x02A */ s16 unk2A;
-    /** 0x02C */ u8 pad2C[4];
+    /** 0x02C */ s16 unk2C;
+    /** 0x02E */ u8 pad2E[2];
     /** 0x030 */ s32 unk30;
     /** 0x034 */ SVECTOR unk34;
     /** 0x03C */ u8 pad3C[8];
@@ -23,10 +32,41 @@ typedef struct {
     /** 0x064 */ u8 pad64[0x504 - 0x64];
 } func_801A2688_arg0;
 
+#define D_801A3A10_COUNT 308
+
 typedef struct {
-    /** 0x0000 */ u8 pad0[0x1614];
+    /** 0x00 */ u8 pad0[0xC];
+    /** 0x0C */ s16 unkC;
+    /** 0x0E */ u8 padE[2];
+    /** 0x10 */ SVECTOR unk10;
+    /** 0x18 */ SVECTOR unk18;
+} func_801A227C_arg0;
+
+typedef struct {
+    /** 0x00 */ func_800B2A84_Node node;
+    /** 0x0C */ u8 padC[2];
+    /** 0x0E */ s16 unkE;
+    /** 0x10 */ func_801A2688_arg0 *unk10;
+} func_801A2090_arg0;
+
+typedef struct {
+    /** 0x00 */ func_800B2A84_Node node;
+    /** 0x0C */ s16 unkC;
+    /** 0x0E */ u8 padE[2];
+    /** 0x10 */ SVECTOR unk10;
+    /** 0x18 */ SVECTOR unk18;
+    /** 0x20 */ SVECTOR unk20;
+    /** 0x28 */ SVECTOR unk28;
+} func_801A1EB0_arg0;
+
+typedef struct {
+    /** 0x0000 */ u8 pad0[0x1D4];
+    /** 0x01D4 */ func_801A1EB0_arg0 unk1D4[16];
+    /** 0x04D4 */ func_801A2090_arg0 unk4D4[16];
+    /** 0x0614 */ func_801A227C_arg0 unk614[128];
     /** 0x1614 */ func_801A2688_arg0 unk1614;
-    /** 0x1B18 */ u8 pad1B18[0x26B8 - 0x1B18];
+    /** 0x1B18 */ SVECTOR unk1B18[D_801A3A10_COUNT];
+    /** 0x24B8 */ u8 pad24B8[0x26B8 - 0x24B8];
     /** 0x26B8 */ u8 unk26B8[2][0x10000];
 } D_801A9F44_data;
 
@@ -49,6 +89,16 @@ extern EffectAnimSet *D_801D2FA8;
 extern D_801A9F44_data D_801A9F44;
 
 extern func_800B2A84_List D_801A9F34;
+
+extern func_800B2A84_List D_801A9F24;
+
+extern func_800B2A84_List D_801A9F14;
+
+extern func_800B2A84_List D_801A9F04;
+
+extern func_800B2A84_List D_801A9EF4;
+
+extern SVECTOR D_801A3A10[D_801A3A10_COUNT];
 
 extern u8 D_801A9D6C[];
 
@@ -116,7 +166,8 @@ static s32 func_801A1B14(EffectMesh *arg0, func_801A1B14_arg1 *arg1);
 static void func_801A1C8C(BattleEffectSlot *arg0, s32 arg1, SVECTOR *arg2);
 static s32 func_801A1D8C(EffectMesh *arg0, func_801A1B14_arg1 *arg1);
 static s32 func_801A1E24(BattleEffectSlot *arg0);
-s32 func_801A3510(func_801A3510_arg0 *arg0);
+s32 func_801A2688(func_801A2688_arg0 *arg0);
+static s32 func_801A3510(func_801A3510_arg0 *arg0);
 
 extern void *D_801D2FCC;
 
@@ -128,34 +179,9 @@ extern BattleSpriteAnim D_801A6724;
 
 extern BattleSpriteAnim D_801A6868;
 
-typedef struct {
-    /** 0x00 */ u8 pad0[0xC];
-    /** 0x0C */ s16 unkC;
-    /** 0x0E */ u8 padE[2];
-    /** 0x10 */ SVECTOR unk10;
-    /** 0x18 */ SVECTOR unk18;
-} func_801A227C_arg0;
-
-typedef struct {
-    /** 0x00 */ func_800B2A84_Node node;
-    /** 0x0C */ u8 padC[2];
-    /** 0x0E */ s16 unkE;
-    /** 0x10 */ func_801A2688_arg0 *unk10;
-} func_801A2090_arg0;
-
 extern s32 D_801A5F90[];
 
 extern s32 D_801A62F8[];
-
-typedef struct {
-    /** 0x00 */ func_800B2A84_Node node;
-    /** 0x0C */ s16 unkC;
-    /** 0x0E */ u8 padE[2];
-    /** 0x10 */ SVECTOR unk10;
-    /** 0x18 */ SVECTOR unk18;
-    /** 0x20 */ SVECTOR unk20;
-    /** 0x28 */ SVECTOR unk28;
-} func_801A1EB0_arg0;
 
 static s32 func_801A1EB0(func_801A1EB0_arg0 *arg0);
 static s32 func_801A25A4(func_801A227C_arg0 *arg0);
@@ -786,7 +812,99 @@ static s32 func_801A25A4(func_801A227C_arg0 *arg0) {
 
 INCLUDE_ASM("asm/ovl/effect_011/nonmatchings/effect_011_0D38", func_801A2688);
 
-INCLUDE_ASM("asm/ovl/effect_011/nonmatchings/effect_011_0D38", func_801A3510);
+static s32 func_801A3510(func_801A3510_arg0 *arg0) {
+    VECTOR unused; // never used, but the stack frame only matches with it
+    func_801A2688_arg0 *task;
+    SVECTOR *src;
+    SVECTOR *dst;
+    BattleEffectSlot *slotA;
+    BattleEffectSlot *slotB;
+    s32 countA;
+    s32 countB;
+    s32 countC;
+    s32 countD;
+    s32 min;
+    s32 max;
+    s32 i;
+    s32 j;
+    u8 index;
+
+    if (arg0->unk10 != 0) {
+        arg0->unk10 = 0;
+        D_801D2FCC = D_801D2FD0->unk26B8[0];
+    } else {
+        arg0->unk10 = 1;
+        D_801D2FCC = D_801D2FD0->unk26B8[1];
+    }
+    if (arg0->unkC == 1) {
+        if (arg0->unkF == 0) {
+            arg0->unkF = 1;
+            // The match needs this loop and the next one to count down.
+            src = D_801A3A10;
+            min = max = src->vz;
+            src++;
+            for (i = D_801A3A10_COUNT - 1; i != 0; src++, i--) {
+                if (src->vz < min) {
+                    min = src->vz;
+                } else if (src->vz > max) {
+                    max = src->vz;
+                }
+            }
+            max -= min;
+            src = D_801A3A10;
+            dst = D_801D2FD0->unk1B18;
+            for (i = D_801A3A10_COUNT; i != 0; src++, dst++, i--) {
+                *dst = *src;
+                dst->pad = (dst->vz << 12) / max;
+            }
+            func_800B2A00(&D_801A9F24, &D_801D2FD0->unk1614, sizeof(D_801D2FD0->unk1614), 1);
+            func_800B2A00(&D_801A9F14, D_801D2FD0->unk614, sizeof(D_801D2FD0->unk614[0]), 128);
+            func_800B2A00(&D_801A9F04, D_801D2FD0->unk4D4, sizeof(D_801D2FD0->unk4D4[0]), 16);
+            func_800B2A00(&D_801A9EF4, D_801D2FD0->unk1D4, sizeof(D_801D2FD0->unk1D4[0]), 16);
+        }
+        task = func_800B2A84(&D_801A9F24, func_801A2688);
+        if (task != NULL) {
+            effectFillWords((s32 *)&task->unkC, 0, (sizeof(*task) - sizeof(task->node)) / sizeof(s32));
+            task->unkE = D_801D2FA8->anims->unk010;
+            for (i = 0; i < task->unkE; i++) {
+                task->unk1C[i] = i;
+                task->unk10[i] = &D_800EF2D0[D_801D2FA8->anims->parts[i].half[0].unk0];
+            }
+            for (i = 0; i < task->unkE - 1; i++) {
+                for (j = i + 1; j < task->unkE; j++) {
+                    slotA = task->unk10[i];
+                    slotB = task->unk10[j];
+                    if (slotA->pos.vx < slotB->pos.vx) {
+                        task->unk10[i] = slotB;
+                        task->unk10[j] = slotA;
+                        index = task->unk1C[i];
+                        task->unk1C[i] = task->unk1C[j];
+                        task->unk1C[j] = index;
+                    }
+                }
+            }
+            if (task->unkE > 1) {
+                task->unk22 = 1;
+            } else {
+                task->unk22 = 0;
+            }
+            task->unk26 = (task->unkE << 12) / 40;
+            task->unk2C = func_801A1E24(task->unk10[0]);
+        }
+    }
+    countA = func_800B2B68(&D_801A9F24);
+    countB = func_800B2B68(&D_801A9F14);
+    countC = func_800B2B68(&D_801A9F04);
+    countD = func_800B2B68(&D_801A9EF4);
+    if (arg0->unkF != 0 && countA == 0 && countB == 0 && countC == 0 && countD == 0) {
+        return 2;
+    }
+    arg0->unkC++;
+    if (arg0->unkC >= 10) {
+        arg0->unkC = 10;
+    }
+    return 0;
+}
 
 func_800B2A84_List *func_801A3938(EffectAnimSet *arg0) {
     func_801A3510_arg0 *task;
