@@ -23,6 +23,8 @@ extern u8 *D_801B0E28;
 
 extern s32 D_801B0F5C;
 
+extern MATRIX D_801B0E54;
+
 extern MATRIX *D_801B0F7C;
 
 extern SVECTOR D_801B0F6C;
@@ -80,7 +82,9 @@ typedef struct {
     /** 0x08 */ u8 unk8;
     /** 0x09 */ u8 unk9;
     /** 0x0A */ u8 unkA;
-    /** 0x0B */ u8 padB[0x24 - 0xB];
+    /** 0x0B */ u8 padB[0x1C - 0xB];
+    /** 0x1C */ s32 unk1C;
+    /** 0x20 */ s32 unk20;
     /** 0x24 */ s32 unk24;
     /** 0x28 */ D_801AFD2C_Struct *unk28;
     /** 0x2C */ s32 *unk2C;
@@ -190,6 +194,7 @@ static void func_801975BC(func_80196BB4_arg0 *arg0);
 static POLY_FT3 *func_8019788C(func_80196BB4_arg0 *arg0, u32 *arg1, s32 arg2, POLY_FT3 *arg3);
 static void func_80197984(MATRIX *arg0);
 static s32 func_801983BC(D_801B0E14_Node *arg0);
+static s32 func_801984FC(D_801B0E14_Node *arg0);
 static void func_80198698(void);
 static s32 func_80198BE4(D_801B0E14_Node *arg0);
 static void func_8019A0C8(void);
@@ -217,7 +222,6 @@ void func_80197354(func_80196BB4_arg0 *arg0, s32 *arg1);
 POLY_FT3 *func_80197600(func_80196BB4_arg0 *arg0, u32 *arg1, s32 arg2, POLY_FT3 *arg3);
 void func_801979A8(s32 arg0);
 s32 func_80197D30(D_801B0E14_Node *arg0);
-s32 func_801984FC(D_801B0E14_Node *arg0);
 s32 func_80198714(D_801B0E14_Node *arg0);
 s32 func_80198A28(D_801B0E14_Node *arg0);
 s32 func_80199E58(D_801B0E14_Node *arg0);
@@ -771,7 +775,49 @@ static s32 func_801983BC(D_801B0E14_Node *arg0) {
     return (arg0->unkC > 59) * 2;
 }
 
-INCLUDE_ASM("asm/ovl/effect_185/nonmatchings/effect_185", func_801984FC);
+static s32 func_801984FC(D_801B0E14_Node *arg0) {
+    SVECTOR rot;
+    MATRIX mtx;
+    VECTOR scale;
+    func_80196BB4_arg0 *work;
+    POLY_FT4 *next;
+
+    rot.vx = 0;
+    rot.vy = 0;
+    rot.vz = 0;
+    RotMatrixYXZ(&rot, &mtx);
+    mtx.t[0] = arg0->unk10.vx;
+    mtx.t[1] = arg0->unk10.vy;
+    mtx.t[2] = arg0->unk10.vz;
+    scale.vx = scale.vz = arg0->unk1C;
+    scale.vy = arg0->unk20;
+    ScaleMatrix(&mtx, &scale);
+    work = func_800B3698(sizeof(func_80196BB4_arg0));
+    work->unk0 = D_801AC414;
+    work->unk1C = 0x33;
+    *(s32 *)&work->unk8 = 0; // unk8 to unkA and the byte after them are cleared as one word
+    work->unk20 = arg0->unkC;
+    work->unk28 = D_801AFD2C;
+    CompMatrix(&D_801B0E54, &mtx, &work->unk7C);
+    // storing the result through next, instead of directly in D_800FA5F0, is needed for the match
+    if (arg0->unkC >= 18) {
+        work->unk20 -= 18;
+        next = func_80196868(work, D_800FA5E8->ot, 2, (POLY_FT3 *)D_800FA5F0);
+        D_800FA5F0 = (s32)next;
+    } else {
+        next = func_80195B1C(work, D_800FA5E8->ot, 2, (POLY_FT3 *)D_800FA5F0);
+        D_800FA5F0 = (s32)next;
+    }
+    func_800B36B8(sizeof(func_80196BB4_arg0));
+    if (D_800EEC5C & (BATTLE_STATE_UNK001 | BATTLE_STATE_UNK200)) {
+        return 0;
+    }
+    arg0->unkC++;
+    if (arg0->unkC < 18 || work->unk24 != 0) {
+        return 0;
+    }
+    return 2;
+}
 
 static void func_80198698(void) {
     D_801B0E14_Node *task;
