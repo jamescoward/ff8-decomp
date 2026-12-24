@@ -28,13 +28,23 @@
   "updated": "2026-12-20"
  },
  "asm/ovl/effect_236/nonmatchings/effect_236/func_801A58C0": {
-  "attempts": 1,
+  "attempts": 2,
   "best_diff": 0,
   "model": "opus",
   "notes": [
-   "On first use it looks up the current record's model data and stores it. It then finds the largest z of the model's vertices, marks those at or below a share of that maximum given by the record's unk94.vz, and projects the unmarked ones to screen coordinates. Finally it walks the model's groups of primitives, calling func_801A5B70 for each group until a -1 count, and saves the advanced packet pointer."
+   "On first use it looks up the current record's model data and stores it. It then finds the largest z of the model's vertices, marks those at or below a share of that maximum given by the record's unk94.vz, and projects the unmarked ones to screen coordinates. Finally it walks the model's groups of primitives, calling func_801A5B70 for each group until a -1 count, and saves the advanced packet pointer.",
+   "Draws a model while hiding the vertices whose z value is at or below a moving limit. It projects the remaining vertices, then goes through the groups of faces and has each group drawn."
   ],
   "status": "matched",
+  "updated": "2026-12-24"
+ },
+ "asm/ovl/effect_236/nonmatchings/effect_236/func_801A5B70": {
+  "attempts": 1,
+  "model": "opus",
+  "notes": [
+   "Draws the quads of one group as shaded quads with corner colours calculated from light, leaving out every quad that has a hidden corner. Each quad gets its own blending setting in the draw list."
+  ],
+  "status": "nonmatching",
   "updated": "2026-12-24"
  },
  "asm/ovl/effect_236/nonmatchings/effect_236/func_801A5DC0": {

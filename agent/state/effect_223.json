@@ -20,7 +20,8 @@
   "attempts": 1,
   "model": "opus",
   "notes": [
-   "for a person: blocked in round 1: For a person: the owner has to decide whether to allow two inline asm macros, because they are all that stops the match."
+   "for a person: blocked in round 1: For a person: the owner has to decide whether to allow two inline asm macros, because they are all that stops the match.",
+   "for a person: complete C is in agent/attempts/effect_223_func_801A3D14.c. The original tests a stack slot it only sets when a flag is set, and that picks the depth buffer the first row uses, so equiv.py agrees in 73 of 76 trials. A person has to decide what the C should do there."
   ],
   "status": "skipped",
   "updated": "2026-12-24"

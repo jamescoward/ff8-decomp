@@ -20,13 +20,24 @@
   "status": "skipped",
   "updated": "2026-12-24"
  },
- "asm/ovl/effect_077/nonmatchings/effect_077/func_801A8BE8": {
+ "asm/ovl/effect_077/nonmatchings/effect_077/func_801A4DB4": {
   "attempts": 1,
+  "best_diff": 0,
   "model": "opus",
   "notes": [
-   "for a person: blocked in round 1: The original stores all four primitive lengths with `ori $v0,$zero,N; sb $v0,3(ptr)` (N is 5 twice and 7 twice). That is the form of the inline asm macro setPrimLen in src/btl_transition.c. The SDK setlen gives a shared `addiu` constant instead, which shifts the register allocation, and all 95 differences come from that. As a scratch test only, permuter/func_801A8BE8/asmtest.c swaps setlen for a local copy of setPrimLen and diff.sh reports MATCH for the whole function. I found no plain C form for the `ori`; I only reasoned about it and didn't try variants. A person must decide whether to allow that macro in the effect overlays (the port would need its own version) or to use the guarded NON_MATCHING form. The same question is already recorded for func_801A9598. func_80195C70 in effect_206 has the same instruction sequence, so the same answer should cover it."
+   "Colours a battle model by each vertex's distance from a point, using a shifting colour table that fades out at a set range on top of a base colour. The distances are measured on the first call and the model is drawn every time."
   ],
-  "status": "skipped",
+  "status": "matched",
+  "updated": "2026-12-24"
+ },
+ "asm/ovl/effect_077/nonmatchings/effect_077/func_801A8BE8": {
+  "attempts": 2,
+  "model": "opus",
+  "notes": [
+   "for a person: blocked in round 1: The original stores all four primitive lengths with `ori $v0,$zero,N; sb $v0,3(ptr)` (N is 5 twice and 7 twice). That is the form of the inline asm macro setPrimLen in src/btl_transition.c. The SDK setlen gives a shared `addiu` constant instead, which shifts the register allocation, and all 95 differences come from that. As a scratch test only, permuter/func_801A8BE8/asmtest.c swaps setlen for a local copy of setPrimLen and diff.sh reports MATCH for the whole function. I found no plain C form for the `ori`; I only reasoned about it and didn't try variants. A person must decide whether to allow that macro in the effect overlays (the port would need its own version) or to use the guarded NON_MATCHING form. The same question is already recorded for func_801A9598. func_80195C70 in effect_206 has the same instruction sequence, so the same answer should cover it.",
+   "Draws a 216 row picture as two sets of thin horizontal strips in different colours, each shifted sideways by its own random amount and stretched vertically. It adds black bars at the sides when asked and calls another function for up to three moving positions."
+  ],
+  "status": "nonmatching",
   "updated": "2026-12-24"
  },
  "asm/ovl/effect_077/nonmatchings/effect_077/func_801A93FC": {

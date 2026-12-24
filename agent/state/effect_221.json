@@ -17,13 +17,14 @@
   "updated": "2026-12-24"
  },
  "asm/ovl/effect_221/nonmatchings/effect_221/func_801A4198": {
-  "attempts": 0,
-  "best_diff": 31,
+  "attempts": 1,
+  "best_diff": 0,
   "model": "opus",
   "notes": [
-   "The loop index and the sign of the combined halfwords trade registers."
+   "The loop index and the sign of the combined halfwords trade registers.",
+   "Takes either the first three battle model slots or seven slots starting at the fourth, and changes them by three colour numbers. A negative number restores their saved flags, all zeros set two flags, and anything else gives them that colour with another flag set."
   ],
-  "status": "stuck",
+  "status": "matched",
   "updated": "2026-12-24"
  },
  "asm/ovl/effect_221/nonmatchings/effect_221/func_801A6F7C": {
@@ -62,30 +63,52 @@
   "updated": "2026-12-20"
  },
  "asm/ovl/effect_221/nonmatchings/effect_221/func_801A86DC": {
-  "attempts": 1,
+  "attempts": 2,
   "model": "opus",
   "notes": [
-   "for a person: blocked in round 1: The original stores the POLY_GT4 length as `ori $v0,$zero,0xC; sb $v0,3($fp)`, the form of the inline asm macro setPrimLen in src/btl_transition.c. The SDK setlen gives `addiu`, hoists the constant out of the loop and stores through $s0. A person must decide whether to allow that macro in the effect overlays or to use the guarded NON_MATCHING form. The same question is recorded for the sibling functions effect_202 func_80198E78 and effect_219 func_801A7A9C. The macro alone does not finish the match: with it, as a scratch test only (permuter/func_801A86DC/asmtest.c), 147 instructions still differ. In what remains, gcc turns the word load before SetFarColor into three byte loads, moves the unk60/unk64 loads above earlier stores, drops register copies the original keeps (`move $a0,$s1`, `move $v0,$t1`, `move $s1,$a0`), and swaps the saved registers in both loops. Reusing the inner loop counter for the colour word, reordering the unk74/unk78 stores, and making the reused locals unions did not fix these. I stopped after 7 of the 30 runs because the length store can't be written under the rules."
+   "for a person: blocked in round 1: The original stores the POLY_GT4 length as `ori $v0,$zero,0xC; sb $v0,3($fp)`, the form of the inline asm macro setPrimLen in src/btl_transition.c. The SDK setlen gives `addiu`, hoists the constant out of the loop and stores through $s0. A person must decide whether to allow that macro in the effect overlays or to use the guarded NON_MATCHING form. The same question is recorded for the sibling functions effect_202 func_80198E78 and effect_219 func_801A7A9C. The macro alone does not finish the match: with it, as a scratch test only (permuter/func_801A86DC/asmtest.c), 147 instructions still differ. In what remains, gcc turns the word load before SetFarColor into three byte loads, moves the unk60/unk64 loads above earlier stores, drops register copies the original keeps (`move $a0,$s1`, `move $v0,$t1`, `move $s1,$a0`), and swaps the saved registers in both loops. Reusing the inner loop counter for the colour word, reordering the unk74/unk78 stores, and making the reused locals unions did not fix these. I stopped after 7 of the 30 runs because the length store can't be written under the rules.",
+   "Draws a flat grid of textured squares that scrolls with the entry's position, each square covering 512 units and 32 texture pixels. The colours of the grid points are blended towards another colour with distance."
   ],
-  "status": "skipped",
+  "status": "nonmatching",
   "updated": "2026-12-24"
  },
  "asm/ovl/effect_221/nonmatchings/effect_221/func_801A8BE0": {
-  "attempts": 1,
+  "attempts": 2,
   "model": "opus",
   "notes": [
-   "for a person: blocked in round 1: The original stores the POLY_GT4 length as `ori $v0,$zero,0xC; sb $v0,3($fp)` at 0x801A8F2C, the form of the inline asm macro setPrimLen in src/btl_transition.c, and the SDK setlen doesn't produce it. A person must decide whether to allow that macro in the effect overlays or use the guarded NON_MATCHING form; the same question is recorded for its siblings func_801A86DC (effect_221), func_80198E78 (effect_202) and func_801A7A9C (effect_219). I stopped after 2 of the 30 runs for that reason and tried no other C form for the store. The macro alone doesn't finish the match: with it (permuter/func_801A8BE0/asmtest.c), 141 instructions still differ, some of them only in how the diff labels call targets. What remains: the unk78 computation is scheduled before unk70/unk74 are finished, the word load before SetFarColor becomes three byte loads, the unkC0/unkC8 setup is ordered differently, the saved registers in both loops are swapped, and some register copies are missing."
+   "for a person: blocked in round 1: The original stores the POLY_GT4 length as `ori $v0,$zero,0xC; sb $v0,3($fp)` at 0x801A8F2C, the form of the inline asm macro setPrimLen in src/btl_transition.c, and the SDK setlen doesn't produce it. A person must decide whether to allow that macro in the effect overlays or use the guarded NON_MATCHING form; the same question is recorded for its siblings func_801A86DC (effect_221), func_80198E78 (effect_202) and func_801A7A9C (effect_219). I stopped after 2 of the 30 runs for that reason and tried no other C form for the store. The macro alone doesn't finish the match: with it (permuter/func_801A8BE0/asmtest.c), 141 instructions still differ, some of them only in how the diff labels call targets. What remains: the unk78 computation is scheduled before unk70/unk74 are finished, the word load before SetFarColor becomes three byte loads, the unkC0/unkC8 setup is ordered differently, the saved registers in both loops are swapped, and some register copies are missing.",
+   "Draws a flat grid of textured squares that scrolls with the entry's position, taking the vertical texture coordinates of each row from a table instead of calculating them. The colours of the grid points are blended towards another colour with distance."
   ],
-  "status": "skipped",
+  "status": "nonmatching",
   "updated": "2026-12-24"
  },
  "asm/ovl/effect_221/nonmatchings/effect_221/func_801A9130": {
+  "attempts": 2,
+  "model": "opus",
+  "notes": [
+   "for a person: blocked in round 1: Blocked by six instructions at 0x801A9274 (lh $at,0 / lh $v0,2 / lh $v1,4 of D_801C5FC0's unk94, then ctc2 to $5, $6 and $7). gcc never allocates $at, and neither include/psxsdk/ nor the twelve allowed macros produce this; gte_ldtr takes values already in registers that gcc picked. A person must decide whether to allow a new gte_func macro or accept NON_MATCHING. The agent/state/effect_243.json notes record the same six-instruction gap at 0x801ACA0C, and in this file func_801B15A0 is already NON_MATCHING using gte_ldtr.",
+   "On the first call moves a model's vertices into place and makes a record for each triangle with its centre, direction and distance from a given point, speed and random spins. On every call it updates the records and has the triangles drawn."
+  ],
+  "status": "nonmatching",
+  "updated": "2026-12-24"
+ },
+ "asm/ovl/effect_221/nonmatchings/effect_221/func_801A9640": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Marks each record as started once its distance is below a given limit. When a flag is set it also picks out the records whose angle lies near one of two opposite directions, and gives each of those a speed towards a new random distance."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
+ },
+ "asm/ovl/effect_221/nonmatchings/effect_221/func_801A9818": {
   "attempts": 1,
   "model": "opus",
   "notes": [
-   "for a person: blocked in round 1: Blocked by six instructions at 0x801A9274 (lh $at,0 / lh $v0,2 / lh $v1,4 of D_801C5FC0's unk94, then ctc2 to $5, $6 and $7). gcc never allocates $at, and neither include/psxsdk/ nor the twelve allowed macros produce this; gte_ldtr takes values already in registers that gcc picked. A person must decide whether to allow a new gte_func macro or accept NON_MATCHING. The agent/state/effect_243.json notes record the same six-instruction gap at 0x801ACA0C, and in this file func_801B15A0 is already NON_MATCHING using gte_ldtr."
+   "Draws the triangles of a model from their records: those not started are drawn in place with a colour calculated from light, and started ones are moved, turned and scaled on their own around a centre with a colour from a table."
   ],
-  "status": "skipped",
+  "status": "nonmatching",
   "updated": "2026-12-24"
  },
  "asm/ovl/effect_221/nonmatchings/effect_221/func_801A9CF0": {

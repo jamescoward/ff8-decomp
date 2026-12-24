@@ -19,6 +19,16 @@
   "status": "skipped",
   "updated": "2026-12-24"
  },
+ "asm/ovl/effect_206/nonmatchings/effect_206/func_80194D7C": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Looks up the current animation frame in a table inside a data file, works out the frame's rectangle and a destination position, and passes both to a shared function. It then moves the script on by four values."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
+ },
  "asm/ovl/effect_206/nonmatchings/effect_206/func_80195718": {
   "attempts": 0,
   "best_diff": 0,
@@ -29,13 +39,42 @@
   "status": "matched",
   "updated": "2026-12-24"
  },
- "asm/ovl/effect_206/nonmatchings/effect_206/func_801963EC": {
+ "asm/ovl/effect_206/nonmatchings/effect_206/func_8019584C": {
   "attempts": 1,
   "model": "opus",
   "notes": [
-   "for a person: blocked in round 1: The original writes the primitive length twice as `ori $v0,$zero,6; sb $v0,3($s7); sw $zero,8($s7)`, but the build turns gcc's small constants into `addiu`, and the SDK setlen(prim, 6) doesn't give these bytes. This is the same `ori` + `sb` form as setPrimLen in src/btl_transition.c, but here the macro must also contain the zero store to offset 8: with a length-only macro, 2 instructions still differ. Using `__asm__ volatile (\"ori $2, $0, 6; sb $2, 3(%0); sw $0, 8(%0)\" : : \"r\"(p) : \"$2\")`, all 606 instructions match. A person has to decide whether to allow that macro. permuter/func_801963EC/scratch_asm.c holds the matching version, and base.c holds the same code with setlen and a plain store. Before either goes into src/: func_801920A0 needs a non-static prototype, with `static` dropped from its NON_MATCHING definition; the function's data types belong in effect_206.h, replacing the casts on unkB8 and unk74; and the match reuses locals, partly through a union, which needs a short comment. I haven't run equiv.py or make verify-effect_206."
+   "Turns and scales a battle model while keeping one chosen point of it in place, and stores the new position, angles and scaled values in the model. Depending on a counter it then calls another function for the model or clears a flag."
   ],
-  "status": "skipped",
+  "status": "nonmatching",
+  "updated": "2026-12-24"
+ },
+ "asm/ovl/effect_206/nonmatchings/effect_206/func_801963EC": {
+  "attempts": 2,
+  "model": "opus",
+  "notes": [
+   "for a person: blocked in round 1: The original writes the primitive length twice as `ori $v0,$zero,6; sb $v0,3($s7); sw $zero,8($s7)`, but the build turns gcc's small constants into `addiu`, and the SDK setlen(prim, 6) doesn't give these bytes. This is the same `ori` + `sb` form as setPrimLen in src/btl_transition.c, but here the macro must also contain the zero store to offset 8: with a length-only macro, 2 instructions still differ. Using `__asm__ volatile (\"ori $2, $0, 6; sb $2, 3(%0); sw $0, 8(%0)\" : : \"r\"(p) : \"$2\")`, all 606 instructions match. A person has to decide whether to allow that macro. permuter/func_801963EC/scratch_asm.c holds the matching version, and base.c holds the same code with setlen and a plain store. Before either goes into src/: func_801920A0 needs a non-static prototype, with `static` dropped from its NON_MATCHING definition; the function's data types belong in effect_206.h, replacing the casts on unkB8 and unk74; and the match reuses locals, partly through a union, which needs a short comment. I haven't run equiv.py or make verify-effect_206.",
+   "Draws a tube shaped net of shaded lines with 16 columns taken from the vertices of a model. The colours come from a table and travel along the net, the radius can change from ring to ring, and the brightness falls towards one end."
+  ],
+  "status": "nonmatching",
+  "updated": "2026-12-24"
+ },
+ "asm/ovl/effect_206/nonmatchings/effect_206/func_80196D64": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "On the first call allocates a work block with 128 bytes set to minus one. On every call it stores two line colours and two sizes, then calls one or two drawing functions depending on the lowest bits of the frame counter."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
+ },
+ "asm/ovl/effect_206/nonmatchings/effect_206/func_80196E80": {
+  "attempts": 1,
+  "model": "opus",
+  "notes": [
+   "Draws a flat grid of lines in which rows and columns light up outwards from the middle. Each line has a brightness level that rises to 16 after the line is reached, and a table makes parts of the grid dimmer."
+  ],
+  "status": "nonmatching",
   "updated": "2026-12-24"
  },
  "asm/ovl/effect_206/nonmatchings/effect_206/func_801974C4": {
@@ -45,6 +84,80 @@
    "for a person: blocked in round 1: A person has to decide whether to allow four inline asm sequences. I found none of them in the SDK macros or the allowed list, and gcc never allocates `$at`."
   ],
   "status": "skipped",
+  "updated": "2026-12-24"
+ },
+ "asm/ovl/effect_206/nonmatchings/effect_206/func_80198210": {
+  "attempts": 1,
+  "model": "opus",
+  "notes": [
+   "Places a battle model along a path that is flat at first and then curls through 32 pieces, each turned by the same angle, with the model tilted to match. The scaled position is also written back to the current entry."
+  ],
+  "status": "nonmatching",
+  "updated": "2026-12-24"
+ },
+ "asm/ovl/effect_206/nonmatchings/effect_206/func_80199750": {
+  "attempts": 1,
+  "model": "opus",
+  "notes": [
+   "Darkens a model around a point: each vertex gets a brightness that drops as it gets closer to the point, down to a set limit. It then projects the vertices and has the shaded triangles and quads drawn by two other functions."
+  ],
+  "status": "nonmatching",
+  "updated": "2026-12-24"
+ },
+ "asm/ovl/effect_206/nonmatchings/effect_206/func_80199AA8": {
+  "attempts": 1,
+  "model": "opus",
+  "notes": [
+   "Adds the triangles of a list that face the viewer to the draw list as textured, shaded triangles. Each corner colour is the model's own colour multiplied by the brightness calculated for that vertex."
+  ],
+  "status": "nonmatching",
+  "updated": "2026-12-24"
+ },
+ "asm/ovl/effect_206/nonmatchings/effect_206/func_80199CD4": {
+  "attempts": 1,
+  "model": "opus",
+  "notes": [
+   "Adds the quads of a list that face the viewer to the draw list as textured, shaded quads. Each corner colour is the model's own colour multiplied by the brightness calculated for that vertex."
+  ],
+  "status": "nonmatching",
+  "updated": "2026-12-24"
+ },
+ "asm/ovl/effect_206/nonmatchings/effect_206/func_80199F4C": {
+  "attempts": 1,
+  "model": "opus",
+  "notes": [
+   "Blends the vertices of a shape between two models by a given amount, projects them, and draws the outlines of all its quads as lines through another function."
+  ],
+  "status": "nonmatching",
+  "updated": "2026-12-24"
+ },
+ "asm/ovl/effect_206/nonmatchings/effect_206/func_8019A228": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Draws the outline of a four sided face as four lines. Flags kept with each vertex record which edges are already drawn, so three of the four edges are skipped when a neighbouring face drew them before, while the remaining one is always drawn."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
+ },
+ "asm/ovl/effect_206/nonmatchings/effect_206/func_8019A3DC": {
+  "attempts": 1,
+  "model": "opus",
+  "notes": [
+   "Adds one single coloured line between two projected points to the draw list, at a depth taken from the two points unless a fixed place in the list is set. It returns the address for the next line."
+  ],
+  "status": "nonmatching",
+  "updated": "2026-12-24"
+ },
+ "asm/ovl/effect_206/nonmatchings/effect_206/func_8019A488": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Moves a battle model towards or away from a given centre by a scale factor and scales three of its other values the same way. When the model is within a set distance of the centre, its height is changed more the closer it is."
+  ],
+  "status": "matched",
   "updated": "2026-12-24"
  },
  "asm/ovl/effect_206/nonmatchings/effect_206/func_8019C050": {
@@ -84,6 +197,15 @@
   ],
   "status": "skipped",
   "updated": "2026-12-20"
+ },
+ "asm/ovl/effect_206/nonmatchings/effect_206/func_8019E67C": {
+  "attempts": 1,
+  "model": "opus",
+  "notes": [
+   "Runs a set of single pixel particles: each call starts some new ones with random positions, speeds and accelerations, moves the active ones, and draws them in colours from a table. Positions can be straight or in a circle around the entry."
+  ],
+  "status": "nonmatching",
+  "updated": "2026-12-24"
  },
  "asm/ovl/effect_206/nonmatchings/effect_206/func_801A23B0": {
   "notes": [

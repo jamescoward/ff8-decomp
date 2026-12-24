@@ -16,6 +16,15 @@
   "status": "matched",
   "updated": "2026-12-24"
  },
+ "asm/ovl/effect_232/nonmatchings/effect_232/func_801A3FC0": {
+  "attempts": 1,
+  "model": "opus",
+  "notes": [
+   "On the first call makes a copy of a battle model with its own joints and starts a chosen animation on it. On every call it advances the copy, shifts its colour by the entry's colour within the range 0 to 255, and draws it."
+  ],
+  "status": "nonmatching",
+  "updated": "2026-12-24"
+ },
  "asm/ovl/effect_232/nonmatchings/effect_232/func_801A4D38": {
   "notes": [
    "for a person: hand-written assembly: splat marks it handwritten and it uses the trapping `sub`, which gcc never emits; it needs a hasm subsegment in config/ff8.yaml or a decision on a NON_MATCHING block"

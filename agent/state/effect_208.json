@@ -26,6 +26,24 @@
   "status": "matched",
   "updated": "2026-12-24"
  },
+ "asm/ovl/effect_208/nonmatchings/effect_208/func_801A655C": {
+  "attempts": 1,
+  "model": "opus",
+  "notes": [
+   "Moves a model's vertices into place and shifts those in a certain height range sideways, away from or towards the centre, by a wave table indexed by height. Vertices above zero are set to zero. It then projects them and has each part's faces drawn."
+  ],
+  "status": "nonmatching",
+  "updated": "2026-12-24"
+ },
+ "asm/ovl/effect_208/nonmatchings/effect_208/func_801A690C": {
+  "attempts": 1,
+  "model": "opus",
+  "notes": [
+   "Draws the triangles and quads of a model that face the viewer and have a non zero counter. Faces without a marked vertex are drawn normally at first, the others see through with a colour from a table that their counter steps through."
+  ],
+  "status": "nonmatching",
+  "updated": "2026-12-24"
+ },
  "asm/ovl/effect_208/nonmatchings/effect_208/func_801A738C": {
   "notes": [
    "for a person: hand-written assembly: splat marks it handwritten and it uses the trapping `sub`, which gcc never emits; it needs a hasm subsegment in config/ff8.yaml or a decision on a NON_MATCHING block"

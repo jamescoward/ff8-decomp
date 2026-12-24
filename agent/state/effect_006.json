@@ -6,6 +6,16 @@
   "status": "skipped",
   "updated": "2026-12-20"
  },
+ "asm/ovl/effect_006/nonmatchings/effect_006/func_80191748": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Fills one or two separate draw lists with a pair of battle models each, seen through a prepared view and rendered into their own 192 by 256 drawing area. The main draw list then runs them and restores the normal drawing area."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
+ },
  "asm/ovl/effect_006/nonmatchings/effect_006/func_801934CC": {
   "attempts": 1,
   "best_diff": 0,
@@ -15,13 +25,101 @@
   "status": "matched",
   "updated": "2026-12-23"
  },
- "asm/ovl/effect_006/nonmatchings/effect_006/func_80197350": {
+ "asm/ovl/effect_006/nonmatchings/effect_006/func_80193EEC": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Copies a picture row by row into a work buffer, sliding each row sideways by an amount that follows a cosine wave plus a fixed shift and wrapping at the edges. It then passes the buffer and its target rectangle to a shared function."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
+ },
+ "asm/ovl/effect_006/nonmatchings/effect_006/func_801942AC": {
   "attempts": 1,
   "model": "opus",
   "notes": [
-   "for a person: blocked in round 1: Eight instructions in each of the two loops look like an inline asm macro from the original, so a person has to decide whether to allow it. The block is `ori $v0,$zero,7; sb $v0,3(poly); ori $v0,$zero,0xB; sb $v0,3(packet); lui $v0,0xE200; sw $zero,8(packet); sw $v0,0x28(packet); sw $zero,0x2C(packet)`; the quad loop uses 9, 0xD, 0x30 and 0x34. gcc loads small constants with `addiu`, not `ori $v0,$zero`, and plain C also gives the packet pointer more references, which changes the register allocation. With that block as one asm statement taking the packet and polygon pointers and clobbering $2, the whole function matches (permuter/func_80197350/match_with_asm.c). Without it, the best plain C got to 72, and only with volatile casts. Decision needed: allow this macro like the twelve gte_func_ ones, or use the guarded NON_MATCHING form. func_8019688C has the same `ori $v0,$zero,9` and `0xC`, so it may have the same cause; I did not test that."
+   "Draws a round, rippling textured surface of 16 slices with 31 steps from the middle to the edge. Its heights come from a sine wave that changes along the radius, and positions worked out for one part of the circle are mirrored for the rest."
   ],
-  "status": "skipped",
+  "status": "nonmatching",
+  "updated": "2026-12-24"
+ },
+ "asm/ovl/effect_006/nonmatchings/effect_006/func_801953DC": {
+  "attempts": 1,
+  "model": "opus",
+  "notes": [
+   "Projects a list of vertices to screen positions and depths with the matrix already loaded, and stores where the input and output lists end. Each depth is written one entry further on than its screen position."
+  ],
+  "status": "nonmatching",
+  "updated": "2026-12-24"
+ },
+ "asm/ovl/effect_006/nonmatchings/effect_006/func_80195A18": {
+  "attempts": 1,
+  "model": "opus",
+  "notes": [
+   "Moves a model's vertices by its joint matrices and calculates, for every triangle and quad, the direction the face points in. The directions are written to the given list."
+  ],
+  "status": "nonmatching",
+  "updated": "2026-12-24"
+ },
+ "asm/ovl/effect_006/nonmatchings/effect_006/func_80196268": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "On the first call sets up a model and a table which pairs its vertices with those of a second shape. On every call it advances the model's animation, blends the vertices between the two shapes and draws the model."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
+ },
+ "asm/ovl/effect_006/nonmatchings/effect_006/func_80196474": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Walks through the vertices of two shapes together and writes a table holding, for each vertex, its position in the first shape and its position in the second shape scaled by a given ratio."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
+ },
+ "asm/ovl/effect_006/nonmatchings/effect_006/func_801966E4": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Rewrites the vertices of a model in place, moving each one from its first stored position towards its second by a separate amount for x, y and z, where 256 means all the way."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
+ },
+ "asm/ovl/effect_006/nonmatchings/effect_006/func_80196E28": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "On the first call sets up a model, a texture and, if requested, a table for blending between two shapes. On every call it updates the blended vertices when that table is used, places the model and draws it."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
+ },
+ "asm/ovl/effect_006/nonmatchings/effect_006/func_80197014": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Projects every part of a model twice, once with the current entry's transform and once with that of another entry. The first result gives the screen positions and the second the texture coordinates for the function that draws each part."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
+ },
+ "asm/ovl/effect_006/nonmatchings/effect_006/func_80197350": {
+  "attempts": 2,
+  "model": "opus",
+  "notes": [
+   "for a person: blocked in round 1: Eight instructions in each of the two loops look like an inline asm macro from the original, so a person has to decide whether to allow it. The block is `ori $v0,$zero,7; sb $v0,3(poly); ori $v0,$zero,0xB; sb $v0,3(packet); lui $v0,0xE200; sw $zero,8(packet); sw $v0,0x28(packet); sw $zero,0x2C(packet)`; the quad loop uses 9, 0xD, 0x30 and 0x34. gcc loads small constants with `addiu`, not `ori $v0,$zero`, and plain C also gives the packet pointer more references, which changes the register allocation. With that block as one asm statement taking the packet and polygon pointers and clobbering $2, the whole function matches (permuter/func_80197350/match_with_asm.c). Without it, the best plain C got to 72, and only with volatile casts. Decision needed: allow this macro like the twelve gte_func_ ones, or use the guarded NON_MATCHING form. func_8019688C has the same `ori $v0,$zero,9` and `0xC`, so it may have the same cause; I did not test that.",
+   "Draws every triangle and quad of a model part that faces the viewer twice, once with its own texture and once with a second texture. The second layer takes its texture coordinates from another set of projected points."
+  ],
+  "status": "nonmatching",
   "updated": "2026-12-24"
  },
  "asm/ovl/effect_006/nonmatchings/effect_006/func_80197E78": {
@@ -58,6 +156,16 @@
   "model": "opus",
   "notes": [
    "Walks the byte list D_801A7630 until 0xFF and makes the D_801A75A0 entry each byte selects current. If the entry's unkE1 is nonzero, it sets the GTE colour matrix, back colour and a scaled light matrix from D_801A7FB0, then in every case it calls the D_801A341C function chosen by the entry's unk1C, with the top bit of D_801A758C->unk7C set (built from unkD8 and restored afterwards when bit 0 of unk4C is set). func_80190BAC calls it once."
+  ],
+  "status": "matched",
+  "updated": "2026-12-24"
+ },
+ "asm/ovl/effect_006/nonmatchings/effect_006/func_8019C1F0": {
+  "attempts": 1,
+  "best_diff": 0,
+  "model": "opus",
+  "notes": [
+   "Reads one script command and, by its number, starts or stops controller vibration, passes on a data block, saves the current view values or changes a setting. The default case copies the positions of two entries into the view values."
   ],
   "status": "matched",
   "updated": "2026-12-24"

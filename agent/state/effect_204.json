@@ -7,22 +7,24 @@
   "updated": "2026-12-20"
  },
  "asm/ovl/effect_204/nonmatchings/effect_204/func_80195BF4": {
-  "attempts": 1,
+  "attempts": 2,
   "best_diff": 2,
   "model": "opus",
   "notes": [
-   "for a person: blocked in round 1: The original stores the primitive's length as `ori $v0,$zero,9; sb $v0,3($s2)`, the same form as the inline asm macro setPrimLen in src/btl_transition.c. The SDK setlen(poly, 9) gives `addiu $v0,$zero,9; sb $v0,-33($s1)`, and those 2 instructions are the only differences (203 instructions on both sides). I also tried a direct assignment to P_TAG's len field, which gave the same two instructions, and no other C form for the store. As a scratch test only, permuter/func_80195BF4/asmtest.c is base.c with a setPrimLen-style macro in place of setlen, and diff.sh reports MATCH for the whole function. A person must decide whether to allow that macro in the effect overlays (the port would need its own version) or to use the guarded NON_MATCHING form. To finish either way: (1) Run `patch -p1 < permuter/func_80195BF4/effect_204.h.patch` first, because base.c doesn't compile without it; it adds two union members (drEnvPtr, halfPtr) and three placeholder fields (unk60, unk68, unk80) to include/effect/effect_204.h. (2) Add `#include \"battle/bc_object14.h\"` to src/effect/effect_204.c; I have not tested that the file's other functions still match with it. (3) Leave out base.c's own D_801B4980_VALUE_7654 define and func_80191604 prototype, which effect_204.c already has. (4) base.c reads D_800E3F78 through a one-byte struct view (func_80195BF4_view), because a plain read is scheduled differently and breaks the match; review should look at that cast. I did not run make verify-effect_204 or equiv.py, since nothing went into src/."
+   "for a person: blocked in round 1: The original stores the primitive's length as `ori $v0,$zero,9; sb $v0,3($s2)`, the same form as the inline asm macro setPrimLen in src/btl_transition.c. The SDK setlen(poly, 9) gives `addiu $v0,$zero,9; sb $v0,-33($s1)`, and those 2 instructions are the only differences (203 instructions on both sides). I also tried a direct assignment to P_TAG's len field, which gave the same two instructions, and no other C form for the store. As a scratch test only, permuter/func_80195BF4/asmtest.c is base.c with a setPrimLen-style macro in place of setlen, and diff.sh reports MATCH for the whole function. A person must decide whether to allow that macro in the effect overlays (the port would need its own version) or to use the guarded NON_MATCHING form. To finish either way: (1) Run `patch -p1 < permuter/func_80195BF4/effect_204.h.patch` first, because base.c doesn't compile without it; it adds two union members (drEnvPtr, halfPtr) and three placeholder fields (unk60, unk68, unk80) to include/effect/effect_204.h. (2) Add `#include \"battle/bc_object14.h\"` to src/effect/effect_204.c; I have not tested that the file's other functions still match with it. (3) Leave out base.c's own D_801B4980_VALUE_7654 define and func_80191604 prototype, which effect_204.c already has. (4) base.c reads D_800E3F78 through a one-byte struct view (func_80195BF4_view), because a plain read is scheduled differently and breaks the match; review should look at that cast. I did not run make verify-effect_204 or equiv.py, since nothing went into src/.",
+   "Sets up drawing into an area of video memory and the return to the normal drawing area. It then shows that area as five textured strips side by side with a given position and scale, unless a special value turns this off."
   ],
-  "status": "skipped",
+  "status": "nonmatching",
   "updated": "2026-12-24"
  },
  "asm/ovl/effect_204/nonmatchings/effect_204/func_80195F20": {
-  "attempts": 1,
+  "attempts": 2,
   "model": "opus",
   "notes": [
-   "for a person: blocked in round 1: The original stores all eight packet lengths as `ori $v0,$zero,9` (or 0xC) then `sb $v0,3(reg)`, the form of the inline asm macro setPrimLen in src/btl_transition.c. The SDK setlen gives `addiu`, and no function with this store has been matched in the effect overlays yet. This is the question already recorded for func_80195BF4 in this overlay and for effects 202, 219, 221, 233, 258 and 265: a person must decide whether to allow that macro or use the guarded NON_MATCHING form."
+   "for a person: blocked in round 1: The original stores all eight packet lengths as `ori $v0,$zero,9` (or 0xC) then `sb $v0,3(reg)`, the form of the inline asm macro setPrimLen in src/btl_transition.c. The SDK setlen gives `addiu`, and no function with this store has been matched in the effect overlays yet. This is the question already recorded for func_80195BF4 in this overlay and for effects 202, 219, 221, 233, 258 and 265: a person must decide whether to allow that macro or use the guarded NON_MATCHING form.",
+   "Draws a circle of 16 textured wedges around a point, fading from a given colour at the centre to black at the edge. Wedges that would read above the top of the texture page are cut there, with position and colour adjusted to the cut."
   ],
-  "status": "skipped",
+  "status": "nonmatching",
   "updated": "2026-12-24"
  },
  "asm/ovl/effect_204/nonmatchings/effect_204/func_80197424": {

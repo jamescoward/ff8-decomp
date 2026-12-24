@@ -44,6 +44,15 @@
   "status": "skipped",
   "updated": "2026-12-20"
  },
+ "asm/ovl/effect_237/nonmatchings/effect_237/func_801AD8E4": {
+  "attempts": 1,
+  "model": "opus",
+  "notes": [
+   "Measures the distance between two entries along the axes chosen by flags, divides it by a script value and stores the result as a speed in the current entry. It then runs an update function and moves the script on by five values."
+  ],
+  "status": "nonmatching",
+  "updated": "2026-12-24"
+ },
  "asm/ovl/effect_237/nonmatchings/effect_237/func_801ADB00": {
   "attempts": 0,
   "best_diff": 0,
