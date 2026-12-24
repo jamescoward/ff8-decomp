@@ -105,11 +105,28 @@ typedef struct {
 } func_80191D04_work;
 
 typedef struct {
+    /** 0x00 */ SVECTOR unk0;
+    /** 0x08 */ s32 unk8;
+    /** 0x0C */ s32 unkC;
+} func_80193BD0_arg0_unk58;
+
+typedef struct {
     /** 0x00 */ u8 pad0[0x10];
     /** 0x10 */ CVECTOR unk10;
     /** 0x14 */ u32 unk14;
     /** 0x18 */ s16 unk18;
-    /** 0x1A */ u8 pad1A[0x1A8 - 0x1A];
+    /** 0x1A */ u8 pad1A[0x30 - 0x1A];
+    /** 0x30 */ u32 unk30;
+    /** 0x34 */ u32 unk34;
+    /** 0x38 */ u32 unk38;
+    /** 0x3C */ u32 *unk3C;
+    /** 0x40 */ s32 unk40;
+    /** 0x44 */ POLY_FT3 *unk44;
+    /** 0x48 */ u8 pad48[0x50 - 0x48];
+    /** 0x50 */ s32 unk50;
+    /** 0x54 */ u8 pad54[0x58 - 0x54];
+    /** 0x58 */ func_80193BD0_arg0_unk58 unk58[3];
+    /** 0x88 */ u8 pad88[0x1A8 - 0x88];
 } func_80193BD0_arg0;
 
 // The task func_80193DF0 runs keeps pointers where D_801B0E14_Node has a vector and halfwords.
@@ -128,6 +145,7 @@ static void func_80191C90(BattleEffectSlot *arg0);
 static void func_80191D04(BattleEffectSlot *arg0, MATRIX *arg1);
 static void func_80191EFC(SVECTOR *arg0, SVECTOR *arg1, SVECTOR *arg2);
 static void func_80192094(SVECTOR *arg0, SVECTOR *arg1);
+static void func_801924E8(func_80193BD0_arg0 *arg0);
 static void func_80193BD0(func_80193BD0_arg0 *arg0, BattleEffectSlot *arg1, MATRIX *arg2);
 static s32 func_80193C74(s16 **arg0);
 static void func_80194CD0(s16 *arg0, MATRIX *arg1, BattleEffectSlot *arg2);
@@ -248,7 +266,24 @@ INCLUDE_ASM("asm/ovl/effect_185/nonmatchings/effect_185", func_80192294);
 
 INCLUDE_ASM("asm/ovl/effect_185/nonmatchings/effect_185", func_801923D4);
 
-INCLUDE_ASM("asm/ovl/effect_185/nonmatchings/effect_185", func_801924E8);
+static void func_801924E8(func_80193BD0_arg0 *arg0) {
+    POLY_FT3 *prim = arg0->unk44;
+
+    setlen(prim, 7);
+    // The colour and code, and each corner's u, v and CLUT or texture page, are copied as one word.
+    *(u32 *)&prim->r0 = arg0->unk30 | EFFECT_PRIM_CODE(0x24);
+    *(u32 *)&prim->u0 = arg0->unk34;
+    *(u32 *)&prim->u1 = arg0->unk38;
+    gte_stsxy3(&prim->x0, &prim->x1, &prim->x2);
+    gte_avsz3();
+    // The pad of each vector holds the corner's u and v.
+    *(u16 *)&prim->u0 = arg0->unk58[0].unk0.pad;
+    *(u16 *)&prim->u1 = arg0->unk58[1].unk0.pad;
+    *(u16 *)&prim->u2 = arg0->unk58[2].unk0.pad;
+    gte_stotz(&arg0->unk50);
+    addPrim(&arg0->unk3C[arg0->unk50 >> arg0->unk40], prim);
+    arg0->unk44 = prim + 1;
+}
 
 INCLUDE_ASM("asm/ovl/effect_185/nonmatchings/effect_185", func_801925D8);
 
