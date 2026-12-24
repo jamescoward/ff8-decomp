@@ -52,9 +52,13 @@ static void func_801A5AD4(func_801A5AD4_arg0 *arg0);
 static void func_801A5B2C(func_801A5AD4_arg0 *arg0);
 static void func_801A5E40(EffectEntity *entity);
 static void func_801A5E6C(EffectEntity *entity);
+void func_801A5F88(EffectEntity *entity);
 void func_801A6130(EffectEntity *entity);
+void func_801A6498(EffectEntity *entity);
 static void func_801A6558(EffectEntity *entity);
-s32 func_801A66D0(EffectEntity *entity);
+void func_801A6600(EffectEntity *entity);
+static void func_801A66C8(EffectEntity *entity);
+static s32 func_801A66D0(EffectEntity *entity);
 static void func_801A6784(EffectEntity *entity);
 static void func_801A67D4(EffectEntity *entity);
 static void func_801A6808(EffectEntity *entity);
@@ -223,10 +227,26 @@ static void func_801A6558(EffectEntity *entity) {
 
 INCLUDE_ASM("asm/ovl/effect_020/nonmatchings/effect_020_5704", func_801A6600);
 
-void func_801A66C8(void) {
+static void func_801A66C8(EffectEntity *entity) {
 }
 
-INCLUDE_ASM("asm/ovl/effect_020/nonmatchings/effect_020_5704", func_801A66D0);
+static s32 func_801A66D0(EffectEntity *entity) {
+    EffectHandler handlers[4] = { func_801A6498, func_801A6558, func_801A6600,
+                                  func_801A66C8 };
+    s32 unused[2]; // never used, but the match needs its stack space
+
+    handlers[entity->pc](entity);
+    func_801A5F88(entity);
+    entity->unk024++;
+    if (entity->flags & EFFECT_FLAG_STOP) {
+        if (entity->wait != 0) {
+            return 0;
+        }
+        effectReleaseWait(entity);
+        return 2;
+    }
+    return 0;
+}
 
 static void func_801A6784(EffectEntity *entity) {
     effectSpawnTask(&D_801D1AE0, func_801A66D0, 0x78, entity);
